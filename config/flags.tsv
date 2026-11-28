@@ -64,7 +64,7 @@ source/enemyE.cpp	-O2	delay 0/7
 source/enemyF.cpp	-O2	delay 0/7
 source/enemyG.cpp	-O2	delay 0/15
 source/enemyH.cpp	-O2	delay 0/9
-source/enemyI.cpp	-O2	delay 0/7
+source/enemyI.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enemyK.cpp	-O2	delay 0/7
 source/enemyL.cpp	-O2	delay 0/21
 source/enemyP.cpp	-O2	delay 0/7
