@@ -342,12 +342,84 @@ void ccEnemyH::think()
 ccEnemyH::action
 ================
 */
-#ifdef NON_MATCHING // 00449810 action__8ccEnemyHFv
 void ccEnemyH::action()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        if ( !actCnt )
+        {
+            anmNum = 6;
+        }
+        break;
+    case 2:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        break;
+    case 3:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        break;
+    case 1:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        break;
+    case 4:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        break;
+    case 6:
+        if ( !actCnt )
+        {
+            atkCnt = 0;
+        }
+        else
+        {
+            atkCnt++;
+            if ( anmFlag )
+            {
+                actionFlag = 1;
+            }
+        }
+        break;
+    case 7:
+        if ( !actCnt )
+        {
+            anmNum = ( ccRand() & 1 ) + 8;
+        }
+        if ( anmFlag )
+        {
+            actionFlag = 1;
+        }
+        break;
+    case 8:
+        if ( !actCnt )
+        {
+            anmNum = 10;
+            speed = 0.0f;
+        }
+        break;
+    case 9:
+        break;
+    }
+    moveEH();
+    if ( anmNum == 7 )
+    {
+        moveFlag = 1;
+    }
+    else
+    {
+        moveFlag = 0;
+    }
 }
-#endif
 
 /*
 ================
