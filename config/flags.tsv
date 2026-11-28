@@ -53,7 +53,7 @@ source/effect2.h	-O2	default
 source/enemy.cpp	-O2	delay 0/38
 source/enemy.h	-O2	default
 source/enemy1.cpp	-O2	delay 0/7
-source/enemy2.cpp	-O2	delay 0/8
+source/enemy2.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p); -O2 loads them gp-relative
 source/enemy3.cpp	-O2	delay 0/8
 source/enemy4.cpp	-O2	delay 0/8
 source/enemyA.cpp	-O2	delay 0/7
