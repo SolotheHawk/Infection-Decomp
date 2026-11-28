@@ -53,13 +53,14 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 |---|---|
 | `build` | `make -j12` (every unit in `src/`, plus the tools) |
 | `match <unit>` | `tools/scripts/match [-n] source/area01.cpp [-v] [-s SYMBOL]` (`-n`: the parked bodies too, built into `build/parked/`, never into the default objects) |
-| `diff <function>` | `tools/scripts/diff [-n] source/area01.cpp SYMBOL` (retail left, compiled right; `*` marks each word fcheck rejects, with its reason; `-n` as for `match`) |
+| `diff <function>` | `tools/scripts/diff [-n] [-a \| -c N] source/area01.cpp SYMBOL` (retail left, compiled right; `*` marks each word fcheck rejects, with its reason; only differing words with 3 rows of context unless `-a`; `-n` as for `match`) |
 | `disasm` | `tools/scripts/disasm SYMBOL [OVERLAY]` (each relocated word annotated `<- TYPE symbol`, overlays included) |
 | debug info | `tools/build/dwarf1 func iso/SLUS_202.67 SYMBOL` (signature, locals and their registers), `dwarf1 type iso/SLUS_202.67 NAME [--all]` (layout; `--all`: every unit's definition, for unit-private types), `dwarf1 var iso/SLUS_202.67 NAME` (a global or file static: type, address, every unit that records it) |
 | `xref` | retail relocations: `tools/binutils/mips-ps2-decompals-readelf -r -W iso/SLUS_202.67` (every call and data reference, by name) |
 | `class` | the class's header in `include/`; vtable: the `__vt__<n><Class>` symbol's `R_MIPS_32` relocations, in slot order |
 | start a unit | `tools/scripts/scaffold source/area01.cpp` (every function parked, with banner, declaration and original locals) |
-| `unpark <unit> SYMBOL...` | `tools/scripts/unpark source/area01.cpp SYMBOL...` (moves matched functions out of `NON_MATCHING`, dropping park notes and register notes) |
+| `unpark <unit> SYMBOL...` | `tools/scripts/unpark source/area01.cpp SYMBOL...` (moves matched functions out of `NON_MATCHING`, dropping park notes and register notes); `unpark -a [UNIT...]`: every parked function that now matches, except blocks marked `MATCH-PENDING` |
+| `check` | `tools/scripts/check` (every merge check in one short summary: headers, rule findings, parked-but-exact functions, data, gate, both numbers) |
 | `gate` | `tools/scripts/gate` (clean rebuild, every compiled function checked, image hashed; needs a committed tree) |
 | `data` | `tools/build/fcheck -q -d OBJ...` (each defined data object against retail's; globals defined twice) |
 | `report` | `tools/scripts/report` (both progress numbers) |
@@ -106,7 +107,7 @@ Blind spots, on top of the template's:
 | placeholders (R7) | `FUN_`, `DAT_`, `sub_`, `unk_`, `local_`, `param_`, `field_0x`, `var\d+`, `iVar\d+`, `uStack` |
 | name evidence | `.symtab`, DWARF 1, vtable relocations, strings |
 | line information | in retail, not gated |
-| parking | `#ifdef NON_MATCHING` around the whole function; exempt from R37; `scaffold` writes it |
+| parking | `#ifdef NON_MATCHING` around the whole function; exempt from R37; `scaffold` writes it. A byte-exact body that isn't a match yet (stand-in helpers, a local census retail lacks) says so on its line: `#ifdef NON_MATCHING // ADDR SYMBOL MATCH-PENDING: reason` |
 | rule changes | R17: a member the retail debug info itself names `pad`/`pad0` is original (its comment says so) |
 | R18 ruling | **No exception for inline assembly, even one `nop` in a macro.** `ccASSERT` (`system.h`) halts with `asm( "nop" )`, the only spelling found that reproduces retail's unfilled nop after `sw zero,0(zero)`; every function using it is MATCH-PENDING until a C spelling is found. `rules` flags uses of any macro whose body holds assembly |
 
