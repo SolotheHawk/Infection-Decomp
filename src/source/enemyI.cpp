@@ -1,4 +1,4 @@
-// enemyI.cpp -- enemy I: its creation, its weapons, its actions and movement
+// enemyI.cpp -- enemy I: its creation, its weapons, its actions
 
 #include "source/enemyI.h"
 #include "source/enesub.h"
