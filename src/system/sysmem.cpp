@@ -13,8 +13,6 @@ extern void *_end[];
 // every engine halt in retail is this store followed by an unschedulable nop)
 #define ccASSERT( x ) if ( !( x ) ) { *(int *)0 = 0; asm( "nop" ); }
 
-static void *_ccMalloc( unsigned int align, unsigned int size, unsigned int, int flag );
-
 ccHeap *ccHeap::heapTop;
 ccHeap *ccHeap::heapEnd;
 ccHeap *ccHeap::heapNow;
@@ -164,12 +162,11 @@ void ccHeapFree::AddTbl( unsigned int l_size )
 _ccMalloc
 ================
 */
-#ifdef NON_MATCHING // 001006c0 _ccMalloc__FUiUiUii
 static void *_ccMalloc( unsigned int align, unsigned int size, unsigned int, int flag )
 {
     unsigned int al;
-    unsigned int fsize;
     ccHeap *top;
+    unsigned int fsize;
     ccHeapFree *free;
     ccHeap *now;
     ccHeap *next;
@@ -177,13 +174,11 @@ static void *_ccMalloc( unsigned int align, unsigned int size, unsigned int, int
     int dif;
 
     dif = DIntr();
-    size = ( size + align + sizeof( ccHeap ) + 15 ) & ~15;
+    size = ( align + sizeof( ccHeap ) + 15 + size ) & ~15;
     if ( !( flag & 2 ) )
     {
-        free = ccHeapFree::SearchFree( size );
-        if ( !free )
+        if ( !( free = ccHeapFree::SearchFree( size ) ) )
         {
-error:
             if ( dif )
             {
                 EIntr();
@@ -192,6 +187,7 @@ error:
             {
                 return 0;
             }
+halt:
             ccASSERT( 0 );
         }
         before = free->heap;
@@ -217,7 +213,15 @@ error:
         now = (ccHeap *)( (unsigned int)next - size );
         if ( (unsigned int)now < ccHeap::useEnd )
         {
-            goto error;
+            if ( dif )
+            {
+                EIntr();
+            }
+            if ( flag & 1 )
+            {
+                return 0;
+            }
+            goto halt;  // shares the halt above
         }
     }
     if ( align )
@@ -277,7 +281,6 @@ error:
     }
     return now + 1;
 }
-#endif
 
 /*
 ================
