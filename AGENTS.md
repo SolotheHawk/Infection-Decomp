@@ -55,10 +55,11 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 | `match <unit>` | `tools/scripts/match source/area01.cpp [-v] [-s SYMBOL]` |
 | `diff <function>` | `tools/scripts/diff source/area01.cpp SYMBOL` (retail left, compiled right; `*` marks each word fcheck rejects, with its reason) |
 | `disasm` | `tools/scripts/disasm SYMBOL [OVERLAY]` |
-| debug info | `tools/build/dwarf1 func iso/SLUS_202.67 SYMBOL` (signature, locals and their registers), `dwarf1 type iso/SLUS_202.67 NAME` (layout) |
+| debug info | `tools/build/dwarf1 func iso/SLUS_202.67 SYMBOL` (signature, locals and their registers), `dwarf1 type iso/SLUS_202.67 NAME` (layout), `dwarf1 var iso/SLUS_202.67 NAME` (a global or file static: type, address, every unit that records it) |
 | `xref` | retail relocations: `tools/binutils/mips-ps2-decompals-readelf -r -W iso/SLUS_202.67` (every call and data reference, by name) |
 | `class` | the class's header in `include/`; vtable: the `__vt__<n><Class>` symbol's `R_MIPS_32` relocations, in slot order |
 | start a unit | `tools/scripts/scaffold source/area01.cpp` (every function parked, with banner, declaration and original locals) |
+| `unpark <unit> SYMBOL...` | `tools/scripts/unpark source/area01.cpp SYMBOL...` (moves matched functions out of `NON_MATCHING`, dropping park notes and register notes) |
 | `gate` | `tools/scripts/gate` (clean rebuild, every compiled function checked, image hashed; needs a committed tree) |
 | `report` | `tools/scripts/report` (both progress numbers) |
 | `rules [<files>]` | `tools/build/rules FILE...` |
@@ -72,7 +73,10 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 
 Per function: every unrelocated word equals retail; every relocated word has a retail relocation of the same type
 in the same place, equal bits outside the field, and the same referent: a named target by name and addend, an
-anonymous `@N` literal (string, float constant) by its bytes. Sizes must agree. `fcheck -v` prints the word table.
+anonymous `@N` literal (string, float constant) by its bytes. Sizes must agree. Inside an anonymous referent, a word the object relocates (a switch table's case addresses) is
+compared by where it points. A word relocated against a linker-defined symbol (`__static_init`, ...), which
+retail resolved without leaving a relocation, is rebuilt from that symbol's retail value. `fcheck -v` prints
+the word table.
 
 ## The byte gate
 

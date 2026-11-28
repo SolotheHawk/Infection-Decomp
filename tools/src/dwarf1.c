@@ -694,26 +694,58 @@ static void PrintFunc( const Entry *f )
     printf( "}\n" );
 }
 
+/* KEY: an address, a mangled name, or a plain name. A mangled name that exists wins: the plain name `main`
+   would also find every class's main() */
 static void ModeFunc( const char *key )
 {
-    int i, found = 0;
+    int i, pass, found = 0;
     char *endp;
     unsigned long addr = strtoul( key, &endp, 16 );
     int byAddr = *endp == 0 && ( !strncmp( key, "0x", 2 ) || strlen( key ) == 8 );
+    for ( pass = byAddr ? 1 : 0; pass < 2 && !found; pass++ )
+        for ( i = 0; i < g_numEnt; i++ )
+        {
+            Entry *e = &g_ent[i];
+            Attr a;
+            int hit;
+            if ( !IsFunc( e ) || !GetAttr( e, AT_low_pc, &a ) ) continue;
+            if ( byAddr ) hit = U32( e, AT_low_pc, 0 ) == addr;
+            else if ( pass == 0 ) hit = GetAttr( e, AT_MW_mangled, &a ) ? !strcmp( (const char *)a.val, key )
+                                                            : Name( e ) && !strcmp( Name( e ), key );
+            else hit = Name( e ) && !strcmp( Name( e ), key );
+            if ( hit )
+            {
+                PrintFunc( e );
+                found++;
+            }
+        }
+    if ( !found ) die( "function not found" );
+}
+
+/* a global or file-static variable: its declaration, address, and every unit whose debug info records it */
+static void ModeVar( const char *name )
+{
+    int i, found = 0;
     for ( i = 0; i < g_numEnt; i++ )
     {
-        Entry *e = &g_ent[i];
-        Attr a;
-        if ( !IsFunc( e ) || !GetAttr( e, AT_low_pc, &a ) ) continue;
-        if ( byAddr ? U32( e, AT_low_pc, 0 ) == addr
-                    : ( ( Name( e ) && !strcmp( Name( e ), key ) ) ||
-                        ( GetAttr( e, AT_MW_mangled, &a ) && !strcmp( (const char *)a.val, key ) ) ) )
+        Entry *cu = &g_ent[i], *e;
+        if ( cu->tag != TAG_compile_unit ) continue;
+        /* unit-level entries only: a local variable there is a file static, not a function's local */
+        for ( e = FirstChild( cu ); e; e = NextChild( cu, e ) )
         {
-            PrintFunc( e );
-            found++;
+            char type[512], decl[640], loc[96];
+            int isStatic = e->tag == TAG_local_variable;
+            if ( e->tag != TAG_global_variable && !isStatic ) continue;
+            if ( !Name( e ) || strcmp( Name( e ), name ) ) continue;
+            TypeOfAttr( e, type, sizeof type );
+            Decl( type, name, decl, sizeof decl );
+            Location( e, loc, sizeof loc );
+            if ( !found++ ) printf( "%s%s;    // %s\n", isStatic ? "static " : "", decl, loc );
+            if ( isStatic ) printf( "//   in %s (its own copy, %s)\n", BaseName( Name( cu ) ), loc );
+            else printf( "//   in %s\n", BaseName( Name( cu ) ) );
         }
     }
-    if ( !found ) die( "function not found" );
+    if ( !found ) die( "variable not found" );
 }
 
 static void PrintAggregate( const Entry *t )
@@ -855,13 +887,14 @@ int main( int argc, char **argv )
 {
     if ( argc < 3 )
     {
-        fprintf( stderr, "usage: dwarf1 units|func|type|types|raw ELF [ARG]\n" );
+        fprintf( stderr, "usage: dwarf1 units|func|var|type|types|raw ELF [ARG]\n" );
         return 2;
     }
     LoadElf( argv[2] );
     ParseAll();
     if ( !strcmp( argv[1], "units" ) ) ModeUnits();
     else if ( !strcmp( argv[1], "func" ) && argc > 3 ) ModeFunc( argv[3] );
+    else if ( !strcmp( argv[1], "var" ) && argc > 3 ) ModeVar( argv[3] );
     else if ( !strcmp( argv[1], "type" ) && argc > 3 ) ModeType( argv[3] );
     else if ( !strcmp( argv[1], "types" ) && argc > 3 ) ModeTypes( argv[3] );
     else if ( !strcmp( argv[1], "raw" ) && argc > 3 ) ModeRaw( (uint32_t)strtoul( argv[3], NULL, 16 ), 0, argc > 4 ? atoi( argv[4] ) : 1 );

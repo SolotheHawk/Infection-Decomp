@@ -131,7 +131,6 @@ static void ccDestEnemy4( ccEntryObj *obj )
 ccEnemy4::ccEnemy4
 ================
 */
-#ifdef NON_MATCHING // 00440be0 __ct__8ccEnemy4FP7ccEntry: byte-exact; fcheck can't compare its switch table (relocated entries compared as raw bytes)
 ccEnemy4::ccEnemy4( ccEntry *ent )
 {
     ccEnemySkill *lst;
@@ -200,7 +199,6 @@ ccEnemy4::ccEnemy4( ccEntry *ent )
     }
     destFunc = ccDestEnemy4;
 }
-#endif
 
 /*
 ================
@@ -217,7 +215,6 @@ void ccEnemy4::think()
 ccEnemy4::action
 ================
 */
-#ifdef NON_MATCHING // 00440ea0 action__8ccEnemy4Fv: byte-exact; fcheck can't compare its switch table (relocated entries compared as raw bytes)
 // MSL's <math.h>: no MSL header declares it yet (a shared header is needed)
 
 void ccEnemy4::action()
@@ -314,7 +311,6 @@ void ccEnemy4::action()
         }
     }
 }
-#endif
 
 /*
 ================

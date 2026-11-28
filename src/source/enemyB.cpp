@@ -234,7 +234,6 @@ static void ccDestEnemyB( ccEntryObj *obj )
 ccEnemyB::ccEnemyB
 ================
 */
-#ifdef NON_MATCHING // 00442190 __ct__8ccEnemyBFP7ccEntry: byte-exact; fcheck can't compare its switch table (relocated entries compared as raw bytes)
 ccEnemyB::ccEnemyB( ccEntry *ent )
 {
     initEnemy( ent );
@@ -297,7 +296,6 @@ ccEnemyB::ccEnemyB( ccEntry *ent )
     }
     destFunc = ccDestEnemyB;
 }
-#endif
 
 /*
 ================
@@ -314,7 +312,6 @@ void ccEnemyB::think()
 ccEnemyB::action
 ================
 */
-#ifdef NON_MATCHING // 004424e0 action__8ccEnemyBFv: byte-exact; fcheck can't compare its switch table (relocated entries compared as raw bytes)
 void ccEnemyB::action()
 {
     switch ( actNum )
@@ -393,7 +390,6 @@ void ccEnemyB::action()
         moveFlag = 0;
     }
 }
-#endif
 
 /*
 ================

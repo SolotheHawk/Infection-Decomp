@@ -171,7 +171,6 @@ static void ccDestEnemyP( ccEntryObj *obj )
 ccEnemyP::ccEnemyP
 ================
 */
-#ifdef NON_MATCHING // 0044e550 __ct__8ccEnemyPFP7ccEntry: byte-exact; fcheck can't compare its switch table (relocated entries compared as raw bytes)
 ccEnemyP::ccEnemyP( ccEntry *ent )
 {
     initEnemy( ent );
@@ -231,7 +230,6 @@ ccEnemyP::ccEnemyP( ccEntry *ent )
     }
     destFunc = ccDestEnemyP;
 }
-#endif
 
 /*
 ================

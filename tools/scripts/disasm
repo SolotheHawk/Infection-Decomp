@@ -1,15 +1,23 @@
 #!/bin/bash
-# disasm SYMBOL [OVERLAY]     retail disassembly of one function (main from the ELF, overlays from their .PRG)
+# disasm SYMBOL [OVERLAY]     retail disassembly of one function (main from the ELF, overlays from their .PRG);
+# -z keeps runs of zero words (nops), which objdump would fold into "..."
 source "$(dirname "$0")/common.sh"
 s=${1:?usage: disasm SYMBOL [OVERLAY]}
-row=$(awk -F'\t' -v s="$s" -v o="$2" '($7==s || $6==s) && (o=="" || $1==o)' "$FT" | head -1)
-[ -n "$row" ] || { echo "$s not found"; exit 2; }
+# the mangled symbol first; a plain name only when it names one function (`main` would also find
+# ccPGuso::main)
+row=$(awk -F'\t' -v s="$s" -v o="$2" '$7==s && (o=="" || $1==o)' "$FT" | head -1)
+if [ -z "$row" ]; then
+  rows=$(awk -F'\t' -v s="$s" -v o="$2" '$6==s && (o=="" || $1==o)' "$FT")
+  [ -n "$rows" ] || { echo "$s not found"; exit 2; }
+  [ $(echo "$rows" | wc -l) -eq 1 ] || { echo "$s names several functions; give the symbol:"; echo "$rows" | cut -f7 | sed 's/^/  /'; exit 2; }
+  row=$rows
+fi
 IFS=$'\t' read -r ovl addr size unit kind name sym <<<"$row"
 a=$((16#$addr))
 echo "# $sym  $ovl  $addr  $size bytes  $unit"
 if [ "$ovl" = main ]; then
-  $OD -d -j main --start-address=$a --stop-address=$((a+size)) iso/SLUS_202.67 | awk '/^ +[0-9a-f]+:\t/'
+  $OD -d -z -j main --start-address=$a --stop-address=$((a+size)) iso/SLUS_202.67 | awk '/^ +[0-9a-f]+:\t/'
 else
   f=iso/DATA/${ovl^^}.PRG
-  $OD -D -b binary -m mips:5900 -EL --adjust-vma=$((0x400800)) --start-address=$a --stop-address=$((a+size)) "$f" | awk '/^ +[0-9a-f]+:\t/'
+  $OD -D -z -b binary -m mips:5900 -EL --adjust-vma=$((0x400800)) --start-address=$a --stop-address=$((a+size)) "$f" | awk '/^ +[0-9a-f]+:\t/'
 fi

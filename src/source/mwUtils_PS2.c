@@ -10,16 +10,11 @@
 mwInit
 ================
 */
-// complete, but fcheck can't confirm it: retail's linker left no relocations against the
-// linker-defined tables (__static_init, __exception_table_start__, ...), so the four
-// lui/addiu pairs read "relocated here only" though their values equal the retail symbols'
-#ifdef NON_MATCHING // 00100180 mwInit
 void mwInit( void )
 {
     __initialize_cpp_rts( __static_init, __static_init_end,
         __exception_table_start__, __exception_table_end__ );
 }
-#endif
 
 /*
 ================
