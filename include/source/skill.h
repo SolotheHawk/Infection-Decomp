@@ -111,4 +111,13 @@ int ccSkillDamage2( ccChar *attacker, ccChar *target, float *tPos, int tType, sh
 int ccSkillModifyCondition( ccChar *caster, ccChar *target, int skillID, int item, int successFlag );
 int ccSkillRecovery( ccChar *creator, ccChar *target, int id, int param );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern short FallSystemLevelTbl[4];
+extern short fsDelay[4];
+extern int SkillEntryNum;
+extern ccSkill *nowSkillPtr;
+extern ccSkill *SkillEntryTop;
+extern ccSkill *SkillEntryTail;
+extern ccStream *xnote_ccs;
+
 #endif // SKILL_H

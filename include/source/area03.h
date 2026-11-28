@@ -8,6 +8,8 @@
 #ifndef AREA03_H
 #define AREA03_H
 
+#include "source/area01.h"
+
 #include "source/eventarea.h"
 
 
@@ -25,5 +27,9 @@ public:
     int cnt;                                     // 0x1c4
     int flag;                                    // 0x1c8
 };
+
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern LIGHT_INFO eventarea03Light[1];
+extern STATIC_MODEL_INFO EA_MODELTABLE03[2];
 
 #endif // AREA03_H

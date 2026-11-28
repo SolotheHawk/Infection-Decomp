@@ -43,4 +43,7 @@ public:
 void ccFellowCheckNote( ccAnmNote *note );
 void fellowsAffectFunc( ccChar *p );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern ccFellow *nowFellowPtr;
+
 #endif // FELLOW_H

@@ -47,4 +47,9 @@ int ccFileListDeleteOne( ccFileList *fl );
 void ccAddFileListName( int c, char *n );
 void FileReadTh( ccTscb *tsm );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern int sceneFileListNum;
+extern int sceneFileListNumOld;
+extern FILELIST sceneFileList[128];
+
 #endif // FILELIB_H

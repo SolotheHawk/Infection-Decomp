@@ -240,4 +240,10 @@ int ccCheckParticleGenerator( ccParticleGenerator *gp );
 ccConditionEffect *setConditionEffect( ccChar *cp );
 void ccThParticleDelete( void * );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern float Polyhedron82Table[42][4];
+extern ccParticle particles[2000];
+extern ccParticle particlesStr[150];
+extern void *particleCcsAdrs[245];
+
 #endif // PARTICLE_H

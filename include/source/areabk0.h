@@ -8,6 +8,8 @@
 #ifndef AREABK0_H
 #define AREABK0_H
 
+#include "source/area01.h"
+
 #include "source/eventarea.h"
 #include "sdk/sce.h"
 
@@ -61,5 +63,10 @@ public:
     float discPrevPos[4];                        // 0xca0
     ccAnm *discAnm;                              // 0xcb0
 };
+
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern LIGHT_INFO eventareaB8Light[1];
+extern STATIC_MODEL_INFO EA_MODELTABLEB8[1];
+extern STATIC_OBJ_INFO EA_OBJTABLEB8[1];
 
 #endif // AREABK0_H

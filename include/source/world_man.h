@@ -197,4 +197,30 @@ EVENTAREA_INFO *ccGetEventAreaInfo( int num );
 void ccThFieldDisp( void *data );
 int ccCheckEventAreaNum( int A, int B, int C );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern WORDPARAM word_a1[29];
+extern WORDPARAM word_b1[28];
+extern WORDPARAM word_c1[28];
+extern WORDPARAM word_a2[25];
+extern WORDPARAM word_b2[25];
+extern WORDPARAM word_c2[26];
+extern WORDPARAM word_a3[22];
+extern WORDPARAM word_b3[24];
+extern WORDPARAM word_c3[23];
+extern WORDPARAM word_a4[24];
+extern WORDPARAM word_b4[26];
+extern WORDPARAM word_c4[25];
+extern DUNGEON_INFO dungeonData[11];
+extern EVENTAREA_INFO eventAreaInfo[126];
+extern EVENTAREACCS eventAreaCCS[20];
+extern FIELD_INFO FIELDINFO[11];
+extern FIELD_INFO FIELDINFO2[11];
+extern char *DungeonName[20];
+extern char *DungeonName2[20];
+extern char *TownCCS[5];
+extern char *TownDCCS[5];
+extern char *tobjName[5];
+extern unsigned int seed;
+extern int randcnt;
+
 #endif // WORLD_MAN_H

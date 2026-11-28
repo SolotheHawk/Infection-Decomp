@@ -8,6 +8,8 @@
 #ifndef TOWN01_H
 #define TOWN01_H
 
+#include "source/area01.h"
+
 #include "source/roottown.h"
 #include "system/libcc3d.h"
 
@@ -48,5 +50,13 @@ struct ICONPOS
     int tmpy2;                                   // 0x1c
     int alpha;                                   // 0x20
 };
+
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern STATIC_MODEL_INFO RT_MODELTABLE00[32];
+extern STATIC_OBJ_INFO RT_OBJTABLE00[11];
+extern char *watername[4];
+extern char *wateranmname[4];
+extern LIGHT_INFO town00Light[6];
+extern ICONPOS RT01ICONPOS[6];
 
 #endif // TOWN01_H

@@ -97,4 +97,14 @@ void ccSndStreamCtrl( int code, STREAMDATA *sdata, int param );
 void ccSqStop( int sqId );
 void tobjSeLoop( float *pos, float alpha );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern VOICE_DATA *evVoiceDataVol2M[];
+extern VOICE_DATA *evVoiceDataVol2P[];
+extern VOICE_DATA *evVoiceDataVol3M[];
+extern VOICE_DATA *evVoiceDataVol3S[];
+extern VOICE_DATA *evVoiceDataVol3P[];
+extern VOICE_DATA *evVoiceDataVol4M[];
+extern VOICE_DATA *evVoiceDataVol4S[];
+extern VOICE_DATA *evVoiceDataVol4P[];
+
 #endif // SNDLIB_H

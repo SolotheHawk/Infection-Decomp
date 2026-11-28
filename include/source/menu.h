@@ -314,4 +314,17 @@ void ccThMenu( void *data );
 
 extern ccMenuCtrl *ccMenu;         // camera.cpp
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern float breederCamPos[4][4];
+extern float breederCamView[4][4];
+extern int *itemShopItemList[5];
+extern int *equipShopItemList[5];
+extern int *magicShopItemList[5];
+extern int *ItemBoxList[30];
+extern int *idolItemList[30];
+extern int *idolSubItemList[5];
+extern int *areaItemList[];
+extern int *DangerItemBoxList[];
+extern int *SukaItemBoxList[];
+
 #endif // MENU_H

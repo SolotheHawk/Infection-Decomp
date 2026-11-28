@@ -201,4 +201,22 @@ void audioDecBeginPut( AudioDec *ad, unsigned char * *ptr0, int *len0, unsigned 
 int strFileRead( StrFile *file, void *buff, int size );
 int readBufBeginGet( ReadBuf *b, unsigned char * *ptr );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern int isWithAudio;
+extern ReadBuf *readBuf;
+extern VideoDec *videoDec;
+extern AudioDec *audioDec;
+extern VoBuf *voBuf;
+class ccTscb;
+extern ccTscb *wakeTesb;
+extern int videoDecTh;
+extern int defMainTh;
+extern int isCountVblank;
+extern int vblankCount;
+extern int isFrameEnd;
+extern int oddeven;
+extern int handler_error;
+extern int isStrFileInit;
+extern StrFile infile;
+
 #endif // MPEG_H

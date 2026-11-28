@@ -89,4 +89,7 @@ ccStream *ccGetStreamAdrs();
 
 extern unsigned char DESKTOP_FLG;  // stream.cpp
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern ccLayer *strEffLayer;
+
 #endif // STREAM_H

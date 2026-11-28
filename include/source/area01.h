@@ -55,4 +55,9 @@ struct LIGHT_INFO
     char *lightName;                             // 0x04
 };
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern STATIC_MODEL_INFO EA_MODELTABLE01[7];
+extern STATIC_OBJ_INFO EA_OBJTABLE01[1];
+extern LIGHT_INFO eventarea01Light[11];
+
 #endif // AREA01_H

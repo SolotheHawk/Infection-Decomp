@@ -894,4 +894,18 @@ extern void *_end[];
 // MATCH-PENDING by ruling (AGENTS.md, R18): a function using it doesn't count until a C spelling replaces the asm
 #define ccASSERT( x ) if ( !( x ) ) { *(int *)0 = 0; asm( "nop" ); }
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern float col255to1Vector[4];
+extern float FZeroVector[4];
+extern float FZeroPosition[4];
+extern ccChunkIndex nullTexIndex;
+extern ccChunkIndex nullClutIndex;
+extern float clipx;
+extern float clipy;
+extern unsigned char dma1trans;
+extern unsigned int tick;
+extern ccLayer sysLayer;
+class ccPcmSound;
+extern ccPcmSound sysPcmSound;
+
 #endif // SYSTEM_H

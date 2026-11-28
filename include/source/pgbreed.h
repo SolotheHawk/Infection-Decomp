@@ -116,4 +116,7 @@ void ccRegisterInu();
 int ccPgAdultCheck( int townNum, int pgType );
 void ccSetChibiGuso();
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern FOOD_PARAM foodTbl[16];
+
 #endif // PGBREED_H

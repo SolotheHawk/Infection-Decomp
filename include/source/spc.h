@@ -158,4 +158,17 @@ void ccGetStartPositions( int f1, int f2, int f3 );
 char *ccGateHackOutCcsName();
 void ccSpcSetOperation();
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern short spcOpnCnt;
+extern ccFileList GateHackOutFileList;
+extern int partyStrategy;
+extern unsigned char spcConditionEffectFlag;
+extern int spcMotherFlag;
+extern ccFileList spcTempFileList;
+extern int gateHackingOutID;
+extern short spcCheckInBattleOld;
+extern short spcBattleCondition;
+extern char *GateHackOutCcsName[27];
+extern unsigned short inviteOffsetTbl[5];
+
 #endif // SPC_H

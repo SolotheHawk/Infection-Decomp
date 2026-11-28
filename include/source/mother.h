@@ -366,4 +366,11 @@ extern unsigned char ResetOpFlg;  // mother.cpp
 class WORLD_MAN;
 extern WORLD_MAN *worldman;      // mother.cpp
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern void *overlay_tbl[2];
+struct ccFileList;
+extern ccFileList happyakuyujunFileList;
+extern void *overlay_loadaddr_1;
+extern void *overlay_loadaddr_2;
+
 #endif // MOTHER_H

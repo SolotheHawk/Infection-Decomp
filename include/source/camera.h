@@ -315,4 +315,26 @@ extern ccGame *game;        // camera.cpp
 
 extern short camID;               // camera.cpp
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern CAMERA *cameraList[4];
+extern CAMERA *activeCamPtr;
+extern short memDircZ;
+extern short camResetFlag;
+extern short camTypeLock;
+extern int camRevUD;
+extern int cameraControlType;
+extern int camDResetZ;
+extern int camDResetX;
+extern int camDResetD;
+extern short vibrateCycle;
+extern float vibrateForce;
+extern int vibrateRotate;
+extern short oscillator;
+extern CAMERA tcam;
+extern CAMERA bcam;
+extern CAMERA ecam;
+extern camShockForce sfList[8];
+extern float vibrateOffset[4];
+extern float vibrateMatrix[4][4];
+
 #endif // CAMERA_H

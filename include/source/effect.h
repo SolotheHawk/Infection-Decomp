@@ -216,4 +216,46 @@ int checkEffAbilityColor( int ab );
 ccEffect *effTransfer( ccChar *t );
 ccEffect *effSBLockon( float *p );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern ccEffectTbl effectTbl[173];
+extern ccEffectTbl effectTbl2[4];
+extern ccEffectTbl effectStrTbl[4];
+extern ccParticleForceFieldParam ccpffpSmoke1;
+extern ccParticleForceFieldParam ccpffpSmoke2;
+extern ccParticleForceFieldParam ccpffpSmoke3;
+extern ccParticleForceFieldParam ccpffpSmoke4;
+extern ccParticleForceFieldParam skillTornadeSmokePFF1[4];
+extern ccParticleForceFieldParam skillTornadeSmokePFF2[4];
+extern ccParticleForceFieldParam skillTornadeSmokePFF3[4];
+extern ccEffThunderData skillThunderEff;
+extern ccEffThunderData skillThunderEff2;
+extern ccEffTimeTbl tt10Tbl[8];
+extern ccEffTimeTbl tt20Tbl[10];
+extern ccEffTimeTbl tt30Tbl[12];
+extern ccEffTimeTbl tt40Tbl[14];
+extern ccEffTimeTbl *tornadeThunderTbl[16];
+extern int tableAbilityUpS1[7];
+extern int tableAbilityUpS2[7];
+extern int tableAbilityUpS3[7];
+extern int tableAbilityUpS4[7];
+extern int tableAbilityDownS1[7];
+extern int tableAbilityDownS2[7];
+extern int tableAbilityDownS3[7];
+extern ccParticleForceFieldParam hitPhotonDummyF1;
+extern ccParticleForceFieldParam hitPhotonDummyF2;
+extern int effDungeonEntranceColor[7];
+extern int strEffectStopFlag;
+extern ccLayer *effSBL;
+class ccClutChunk;
+extern ccClutChunk *hitRingStrClut2;
+extern ccChar *effAttributeGuardEntry[20];
+extern ccParticleForceField ccpfSmoke1;
+extern ccParticleForceField ccpfSmoke2;
+extern ccParticleForceField ccpfSmoke3;
+extern ccParticleForceField ccpfSmoke4;
+extern ccParticleGenerator ccpgSmoke;
+extern ccParticleGenerator ccpgPawSmoke;
+extern ccParticleGenerator hitPhotonDummyG;
+extern ccParticleGenerator hitPhotonDummyStrG;
+
 #endif // EFFECT_H

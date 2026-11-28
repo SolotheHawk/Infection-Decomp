@@ -186,4 +186,16 @@ int ccSndCommSeLoad();
 void ccSndSysWait();
 void ccSndGetStatus();
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern CCSND_ADD sndAddr;
+extern ccSound *ccSnd;
+extern sceCslCtx *msinCtxPtr;
+extern unsigned short hdSynPortVol[4];
+extern unsigned short hdSynPortVolR[4];
+extern int sqStFlag;
+extern int voiceStFlag;
+extern unsigned char rpc4called;
+extern int sqStatus[3];
+extern SND_STATUS sSt;
+
 #endif // SNDSYS_H

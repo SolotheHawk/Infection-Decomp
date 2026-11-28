@@ -60,4 +60,12 @@ public:
     unsigned int crc;                            // 0x40
 };
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern unsigned short mask_bits[17];
+extern int lbits;
+extern int dbits;
+extern unsigned int bb;
+extern unsigned int bk;
+extern unsigned int hufts;
+
 #endif // UNGZIP_H

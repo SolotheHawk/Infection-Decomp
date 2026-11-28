@@ -131,4 +131,20 @@ float collisionLP( float *ls, float *le, float *pv1, float *pv2, float *pv3, flo
 float ccModelHitCheckQZ( float *offset, float *pos, float radius, unsigned int mask, int maskType );
 float collisionQM( HIT_SPHERE *q, ccModelHit *mhit, int maskType );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern int ccCharHitEntryNum;
+extern ccCharHit *ccCharHitTop;
+extern ccCharHit *ccCharHitTail;
+extern short ccModelHitSerialNumber;
+extern int ccModelHitEntryNum;
+extern ccModelHit *ccModelHitTop;
+extern ccModelHit *ccModelHitTail;
+extern int hitResultNum;
+extern int hitResultPtr;
+extern unsigned int hitResultCharType;
+extern HIT_RESULT hitResult[32];
+extern HIT_RESULT hitResultNearest;
+extern HIT_LINE hitLine;
+extern HIT_SPHERE hitSphere;
+
 #endif // LIBHIT_H

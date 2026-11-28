@@ -1247,4 +1247,8 @@ _sceDmaTag *ccSetMaterialPacket( ccDrawModelParam *param );
 void ccSetBlendColor( float *color, unsigned int col1, unsigned int col2, float rate );
 unsigned int ccModelDmaST_GetUseSize( unsigned int vertexNum );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern ccCam defaultCamera;
+extern ccDistantLight defaultDistantLight;
+
 #endif // LIBCC3D_H

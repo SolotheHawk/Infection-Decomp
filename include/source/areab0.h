@@ -8,6 +8,8 @@
 #ifndef AREAB0_H
 #define AREAB0_H
 
+#include "source/area01.h"
+
 #include "source/eventarea.h"
 
 class FIREFLY2;
@@ -34,5 +36,8 @@ public:
     int stageSW;                                 // 0x2b0
     int layerSw;                                 // 0x2b4
 };
+
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern STATIC_MODEL_INFO EA_MODELTABLEB0[9];
 
 #endif // AREAB0_H

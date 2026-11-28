@@ -8,6 +8,10 @@
 #ifndef AREA06_H
 #define AREA06_H
 
+#include "source/world_man.h"
+
+#include "source/area01.h"
+
 #include "source/eventarea.h"
 #include "sdk/sce.h"
 
@@ -35,5 +39,9 @@ public:
     CLOUD * cloud[25];                           // 0x204
     ccStream *effccs;                            // 0x268
 };
+
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern STATIC_OBJ_INFO EA_OBJTABLE06[21];
+extern MOVETEX EA_moveTex06[1];
 
 #endif // AREA06_H

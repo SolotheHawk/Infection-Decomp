@@ -87,4 +87,16 @@ int ccTransPosW2P( float *p, float *w );
 int ccTransPosFW2LW( float *lw, float *fw );
 int ccCheckGtHackAnm();
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern float tsp;
+extern short DamActuTbl[3];
+extern int ghoFlag;
+extern ccAnm *ghoCam;
+extern ccObj *ghoCamPosM;
+extern ccObj *ghoCamPosC;
+extern ccObj *ghoCamPosV;
+extern float ghoCamArmsT;
+extern int dneFlag;
+extern int pgRideFlag;
+
 #endif // PLAYER_H

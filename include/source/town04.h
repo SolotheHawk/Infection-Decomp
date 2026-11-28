@@ -8,6 +8,10 @@
 #ifndef TOWN04_H
 #define TOWN04_H
 
+#include "source/town01.h"
+
+#include "source/area01.h"
+
 #include "source/roottown.h"
 
 class LENSFLARE;
@@ -32,5 +36,11 @@ public:
     CLOUD * cloud[25];                           // 0x1b8
     ccClump * bg2[5];                            // 0x21c
 };
+
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern STATIC_MODEL_INFO RT_MODELTABLE04[16];
+extern STATIC_OBJ_INFO RT_OBJTABLE04[1];
+extern LIGHT_INFO town04Light[6];
+extern ICONPOS RT04ICONPOS[6];
 
 #endif // TOWN04_H

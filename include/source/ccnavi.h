@@ -100,4 +100,18 @@ void ccSetNaviMap();
 int ccNaviSearchNearLandmarkN( float *pos, int n );
 void SetPathFindingMap();
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern int bufFlag;
+extern int searchDepth;
+extern int landMarkNum;
+extern ccLandmark *naviMapPtr;
+extern unsigned char **naviMainLineTbl;
+extern int linkCheckFlag;
+extern unsigned char buf[65536];
+extern short buf2[65536];
+extern char linkCheckMatrix[128][128];
+extern unsigned char jctLink[64];
+extern unsigned char ccNaviNearestRoute[16];
+extern unsigned char ccNaviTempRoute[16];
+
 #endif // CCNAVI_H

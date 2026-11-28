@@ -177,4 +177,17 @@ void ccInitRegisterAll();
 int ccCheckActiveEnemy();
 void ccInitRegisterNpc();
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern int ccRegisterEnemyRange;
+extern int ccRegisterEnemyNum;
+extern int ccRegisterDrainNum;
+extern int ccRegisterGimmickNum;
+extern int ccRegisterNpcNum;
+extern ccEntryList g_entryList;
+extern ccEnemyList ccEnemyListInfo[5][7];
+extern int ccRegisterEnemyTbl[8];
+extern int ccRegisterDrainTbl[16];
+extern int ccRegisterGimmickTbl[45];
+extern int ccRegisterNpcTbl[16];
+
 #endif // ENTCTRL_H

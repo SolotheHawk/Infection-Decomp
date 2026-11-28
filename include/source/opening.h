@@ -125,4 +125,8 @@ public:
     NextDataLoad_Control *m_APP_NextDataLoad;    // 0x240
 };
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+class ccSaveSys;
+extern ccSaveSys *saveSys;
+
 #endif // OPENING_H

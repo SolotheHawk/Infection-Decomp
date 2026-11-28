@@ -51,4 +51,13 @@ public:
 } __attribute__( ( aligned( 8 ) ) ); // alignment from the retail layout
 ccChar *ccEntryEnemyG( ccEntry *ent );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern char egx1AnmTbl[12][30];
+extern char egn1AnmTbl[12][30];
+extern char egf1AnmTbl[12][30];
+extern char egk1AnmTbl[12][30];
+extern char egmfAnmTbl[12][30];
+extern char ego1AnmTbl[12][30];
+extern char egg1AnmTbl[12][30];
+
 #endif // ENEMYG_H

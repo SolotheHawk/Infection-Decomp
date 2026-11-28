@@ -1453,4 +1453,7 @@ int ccBossEffBlazeMissileCreate( float (*Bdata)[4], int flg, int (*cbFunc)(float
 ccIBossEff *ccGetBossEffAdrs( int n );
 int ccBossEffThunderboltCreate( float *vec, int time, int ran, short num, ThunderData *dat );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern CINEMASKILLNAME_T _g_cinemaSkillName[72];
+
 #endif // BOSSEFF_H

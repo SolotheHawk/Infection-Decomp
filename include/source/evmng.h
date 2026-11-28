@@ -8,6 +8,8 @@
 #ifndef EVMNG_H
 #define EVMNG_H
 
+#include "source/sdmng.h"
+
 #include "source/camera.h"
 #include "system/font.h"
 #include "source/menuwin.h"
@@ -728,5 +730,12 @@ extern ccDtMenu *dtMenu;     // evmng.cpp
 extern ccEvent *eventMng;          // camera.cpp
 class ccEntryCtrl;
 extern ccEntryCtrl *g_entCtrl;     // evmng.cpp
+
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern ccEvTbl *eventTbl[10];
+extern ccEvMsgData ** evMsgTbl[10];
+extern ccEvMsgData ** evMsgTblp[10];
+extern int gtHackFlag;
+extern ccSprite *menuWin;
 
 #endif // EVMNG_H

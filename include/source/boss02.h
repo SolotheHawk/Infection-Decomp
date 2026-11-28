@@ -202,4 +202,10 @@ struct ccBossParamData
 };
 void ccThBoss02( ccTscb *tscb );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern int Pattern[150];
+extern int EPITAPH_Pattern[53];
+extern short Skill_VARIOUS_INIS[7];
+extern short Skill_DOWNER_INIS[12];
+
 #endif // BOSS02_H

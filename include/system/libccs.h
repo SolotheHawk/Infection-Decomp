@@ -217,4 +217,8 @@ struct ccAnmCtrlRotFix
     float vec[4];                                // 0x00
 };
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern ccStream *ccscRoot;
+extern void (*funcDefaultNoteProcess)(ccAnmNote *);
+
 #endif // LIBCCS_H

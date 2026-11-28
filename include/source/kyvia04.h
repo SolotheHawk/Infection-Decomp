@@ -148,4 +148,7 @@ public:
 };
 void ccThKyvia04( ccTscb *tscb );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern short Skill_KYVIA_VARIOUS[7];
+
 #endif // KYVIA04_H

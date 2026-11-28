@@ -8,6 +8,10 @@
 #ifndef COMMON_H
 #define COMMON_H
 
+#include "source/sdmng.h"
+
+#include "source/book.h"
+
 #include "source/camera.h"
 #include "sdk/sce.h"
 #include "system/font.h"
@@ -150,5 +154,16 @@ void ccAddTolerance( ccTolerance *d, ccTolerance *s, int limMax, int limMin );
 void ccAddBattleAbility( ccBattleAbility *d, ccBattleAbility *s, int limMax, int limMin );
 void ccMulAttribute( ccAttribute *d, ccAttribute *s, int m );
 void ccSetLevelParam( ccSpcParam *p, int lvs );
+
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern ccGimmickTable gimmickTbl[];
+extern ccSkillParam skillTbl[];
+extern ccItemParam itemTblR[24];
+extern ccItemParam itemTblD[72];
+extern ccItemParam itemTblU[34];
+extern ccItemParam itemTblX[3];
+extern ccItemParam itemTblT[22];
+extern ccItemParam itemTblE[291];
+extern short expCalcTbl[21];
 
 #endif // COMMON_H

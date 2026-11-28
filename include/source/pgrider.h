@@ -63,4 +63,10 @@ public:
 };
 void ccPuccigusoStart( int num );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern int pgR;
+extern int pgDIN;
+extern ccCharBaseParam pcgsTbl;
+extern unsigned short puccigusoAngleTbl[5];
+
 #endif // PGRIDER_H

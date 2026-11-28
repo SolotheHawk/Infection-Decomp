@@ -8,6 +8,10 @@
 #ifndef TOWN05_H
 #define TOWN05_H
 
+#include "source/town01.h"
+
+#include "source/area01.h"
+
 #include "source/roottown.h"
 #include "system/libcc3d.h"
 
@@ -38,5 +42,10 @@ public:
     ccStream *effccs;                            // 0x254
     ccClump * bg2[5];                            // 0x258
 };
+
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern STATIC_MODEL_INFO RT_MODELTABLE05[7];
+extern LIGHT_INFO town05Light[20];
+extern ICONPOS RT05ICONPOS[6];
 
 #endif // TOWN05_H

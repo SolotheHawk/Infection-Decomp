@@ -162,4 +162,13 @@ ccKanji *ccInitKanji( int m, int t );
 void fontInit();
 char *dec2sjis( int num, char *sj, int clm, int ctrl );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern ccLayer *fontLayer;
+extern ccFont *font;
+extern ccFont *fontDef;
+extern ccFont *fontSys;
+extern ccSprite *fontTex;
+class ccScFade;
+extern ccScFade *scFadeDef;
+
 #endif // FONT_H

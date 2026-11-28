@@ -66,4 +66,19 @@ void ccEntryRecoveryReq( ccChar *c, int r );
 void ccEntryCmnd( ccChar *cmnd );
 ccChar *ccSearchNearPerson( ccChar *ch, int type, int dcon, float lim );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern ccChar *cmndPcRoot;
+extern ccChar *cmndPcLast;
+extern ccChar *cmndEneRoot;
+extern ccChar *cmndEneLast;
+extern ccChar *cmndObjRoot;
+extern ccChar *cmndObjLast;
+extern ccChar *cmndSortRoot;
+extern ccChar *cmndTarget;
+extern ccChar *cmndTargetPrev;
+extern int cmndTargetFix;
+extern int cmndTargetPriNum;
+extern int compulsionGameOver;
+extern int menuClrWait;
+
 #endif // GAMECTRL_H

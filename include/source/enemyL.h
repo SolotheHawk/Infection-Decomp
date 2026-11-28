@@ -69,4 +69,20 @@ public:
 };
 ccChar *ccEntryEnemyL( ccEntry *ent );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern char elx1AnmTbl[11][30];
+extern char ell1AnmTbl[11][30];
+extern char elw1AnmTbl[11][30];
+extern char elwaAnmTbl[11][30];
+extern char eldfAnmTbl[11][30];
+extern char eldaAnmTbl[11][30];
+extern char eldwAnmTbl[11][30];
+extern char eldeAnmTbl[11][30];
+extern char eldlAnmTbl[11][30];
+extern char elddAnmTbl[11][30];
+extern char eldzAnmTbl[11][30];
+extern char elgxAnmTbl[11][30];
+extern char elg1AnmTbl[11][30];
+extern char elgaAnmTbl[11][30];
+
 #endif // ENEMYL_H

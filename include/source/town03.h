@@ -8,6 +8,10 @@
 #ifndef TOWN03_H
 #define TOWN03_H
 
+#include "source/town01.h"
+
+#include "source/area01.h"
+
 #include "source/roottown.h"
 #include "system/libcc3d.h"
 #include "sdk/sce.h"
@@ -59,5 +63,10 @@ public:
     ccAnm * ship[2];                             // 0xbc
     ccClump * light[2];                          // 0xc4
 };
+
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern STATIC_MODEL_INFO RT_MODELTABLE03[34];
+extern LIGHT_INFO town03Light[12];
+extern ICONPOS RT03ICONPOS[6];
 
 #endif // TOWN03_H

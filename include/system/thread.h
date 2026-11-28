@@ -70,4 +70,7 @@ ccTscb *ccCheckThreadMoving( int tid );
 void ccWakeAllThread();
 void ccSleepNoSleepThread( int mask, int compel );
 
+// globals this module defines, in address order (placed by tools/scripts/declare-globals)
+extern char *noname;
+
 #endif // THREAD_H
