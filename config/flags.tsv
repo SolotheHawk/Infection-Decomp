@@ -9,7 +9,7 @@ source/MediaTbl.cpp	-O2	default
 source/NameCodeTbl.cpp	-O2	default
 source/NameEntry.cpp	-O2	delay 0/49
 source/acces.cpp	-O2	delay 0/17
-source/area.cpp	-O2	delay 0/4
+source/area.cpp	-O2,p	probe (~EVENTAREA: the loop-exit nops need -O2,p)
 source/area01.cpp	-O2	delay 0/7
 source/area02.cpp	-O2	delay 0/9
 source/area03.cpp	-O2	delay 0/5
