@@ -25,10 +25,16 @@ These are primary evidence: names, signatures, types and local censuses come fro
 
 ## Toolchain
 
-- **Game code:** Metrowerks CodeWarrior for PS2, `.comment` = `MW MIPS C Compiler (2.4.1.01)`, install path in
-  DWARF `C:\CodeWarrior\2.4_FE_Based_4.2.5\PS2`. That string is shared by decomp.me's `mwcps2-2.4-001213`,
-  `mwcps2-3.0-011126` and `mwcps2-3.0.1-020123`; **the exact build is not yet pinned** (TODO: compile probes with
-  each and compare against retail). Flags: TODO.
+- **Game code: pinned to decomp.me's `mwcps2-3.0.1-020123`** (CodeWarrior PS2 3.0.1, built 2002-01-23), `-O4 -g
+  -lang c++`. Evidence: `tools/probe/pin_check.sh` compiles eight retail functions; 3.0.1-020123 matches 8/8,
+  3.0-011126 7/8, 2.4-001213 1/8. The deciding probe is `ccEffObj::Animate`, which 3.0 and 2.4 miss under every
+  flag set tried. All three builds write the same `.comment` (`MW MIPS C Compiler (2.4.1.01)`) and DWARF producer,
+  so those strings don't identify the build; retail's install path was `C:\CodeWarrior\2.4_FE_Based_4.2.5\PS2`.
+  - **Optimization level is provisional:** `-O3`, `-O4`, `-O4,p`, `-O4,s` and `-O4 -opt nopeephole|noschedule` all
+    match the probes; `-O2` matches none. Settle it with the first loop-heavy matches (`Del__7ccLayerFv` is an
+    open loop probe) and record per-unit overrides here.
+  - `-g` doesn't change code. With `-g` every function gets its own `.text` section, as in retail.
+  - Set `MWCIncludes` (any directory) to silence the compiler's usage warning.
 - **SCE SDK libraries** (libgraph, libdma, sif, libcdvd, libmc, libpad, ...): ee-gcc 2.9x (`gcc2_compiled.`).
   **Ruling: treated as prebuilt library code.** Linked from the original bytes, not decompiled, and left out of
   both progress numbers.
