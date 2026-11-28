@@ -320,7 +320,10 @@ static void CheckFile( const char *path )
         {
             /* self-assignment x = x; */
             char a[128], b[128];
-            if ( sscanf( s, "%127[A-Za-z0-9_.>-] = %127[A-Za-z0-9_.>-];", a, b ) == 2 && !strcmp( a, b ) )
+            int end = -1;
+            /* the whole statement must be `a = b;` (sscanf counts a and b even when the `;` doesn't follow) */
+            if ( sscanf( s, "%127[A-Za-z0-9_.>-] = %127[A-Za-z0-9_.>-];%n", a, b, &end ) == 2 && end > 0 &&
+                 s[end] == 0 && !strcmp( a, b ) )
                 Finding( path, ln, fn, "match", "R17", "self-assignment" );
         }
         if ( strstr( s, "+ 0)" ) || strstr( s, "+ 0;" ) || strstr( s, "+ 0 " ) || strstr( s, "* 1)" ) || strstr( s, "* 1;" ) || strstr( s, "* 1 " ) )
