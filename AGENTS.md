@@ -61,6 +61,7 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 | start a unit | `tools/scripts/scaffold source/area01.cpp` (every function parked, with banner, declaration and original locals) |
 | `unpark <unit> SYMBOL...` | `tools/scripts/unpark source/area01.cpp SYMBOL...` (moves matched functions out of `NON_MATCHING`, dropping park notes and register notes) |
 | `gate` | `tools/scripts/gate` (clean rebuild, every compiled function checked, image hashed; needs a committed tree) |
+| `data` | `tools/build/fcheck -q -d OBJ...` (each defined data object against retail's; globals defined twice) |
 | `report` | `tools/scripts/report` (both progress numbers) |
 | `rules [<files>]` | `tools/build/rules FILE...` |
 | headers | `tools/scripts/headertest` (headers compile; sizes, layouts and mangled names against retail) |
@@ -89,8 +90,9 @@ free except in units that embed `__LINE__`.
 Blind spots, on top of the template's:
 - the image is rebuilt by fcheck, not by the original linker: link order and section placement aren't proven
   until a real link exists;
-- data is not yet compiled into the image: data referents are checked through the functions that use them
-  (named globals by name, literals by content), not by placing the data.
+- data is not yet placed into the image. `fcheck -d` (run by the gate) checks every named data object the
+  build defines against retail's object of the same name: its bytes, and each pointer in it by target or, for a
+  literal, by content. A global defined by two units fails it. Where the data sits is not proven yet.
 
 `banked` means the gate printed `GATE OK`. Report only from that line.
 

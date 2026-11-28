@@ -13,5 +13,8 @@ if [ -n "$objs" ]; then
     u=${o#build/obj/}; u=${u%.o}; [ -f "src/$u.c" ] && u=$u.c || u=$u.cpp
     tools/build/fcheck -q -u "$u" -p build/gate "$o" || { echo "GATE FAILED: $u has non-matching functions"; exit 1; }
   done
+  # every defined data object must equal retail's of the same name, and no global may be defined twice
+  tools/build/fcheck -q -d $objs > build/gate/data.txt || { grep "^DATA" build/gate/data.txt; tail -1 build/gate/data.txt; echo "GATE FAILED: data"; exit 1; }
+  tail -1 build/gate/data.txt
 fi
 exec tools/build/gate

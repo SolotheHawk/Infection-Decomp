@@ -1,7 +1,7 @@
 /*
  * fcheck.c -- compare compiled functions with retail, relocation by relocation.
  *
- *   fcheck [-v] [-q] [-u UNIT] [-o OVERLAY] [-s SYMBOL] [-p PATCHDIR] OBJ...
+ *   fcheck [-v] [-q] [-d] [-u UNIT] [-o OVERLAY] [-s SYMBOL] [-p PATCHDIR] OBJ...
  *
  * For every function symbol in the objects that config/functions.tsv knows:
  *   - every word without a relocation must equal retail's word;
@@ -64,6 +64,7 @@ typedef struct
     int       nrel;
     uint8_t  *patch;     /* -p: rebuilt image */
     uint8_t  *mask;      /* -p: 1 where patch holds bytes rebuilt from source */
+    uint32_t  shndx;     /* the retail ELF section that holds it */
 } Image;
 
 static uint8_t *g_relf;
@@ -104,6 +105,7 @@ static void LoadRetail( const char *isoDir )
             if ( !strcmp( n, g_ovlSec[o] ) )
             {
                 g_ovl[o].base = rd32( sh + 12 );
+                g_ovl[o].shndx = i;
                 if ( o == OVL_MAIN ) { g_ovl[o].img = g_relf + rd32( sh + 16 ); g_ovl[o].size = rd32( sh + 20 ); }
             }
             if ( n[0] == '.' && !strncmp( n, ".rel", 4 ) && !strcmp( n + 4, g_ovlSec[o] ) )
@@ -589,6 +591,97 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
     free( lines );
 }
 
+/* -d: a data object the object defines against retail's object of the same name. Every byte must equal
+   retail's, except words the object relocates, which must point where retail's word points. A file static
+   (several retail copies of one name) passes if one copy agrees. */
+static int g_data, g_dmatch, g_ddiff;
+
+/* -d: every global data object defined so far, to catch one name defined by two units (a link error) */
+typedef struct { char name[256]; char obj[256]; } GDef;
+static GDef *g_gdef;
+static int g_ngdef, g_ndup;
+
+static void NoteGlobal( const char *name, const char *obj )
+{
+    int i;
+    for ( i = 0; i < g_ngdef; i++ )
+        if ( !strcmp( g_gdef[i].name, name ) )
+        {
+            if ( strcmp( g_gdef[i].obj, obj ) )
+            {
+                printf( "DATA DUP   %s  defined in %s and %s\n", name, g_gdef[i].obj, obj );
+                g_ndup++;
+            }
+            return;
+        }
+    g_gdef = realloc( g_gdef, ( g_ngdef + 1 ) * sizeof *g_gdef );
+    snprintf( g_gdef[g_ngdef].name, sizeof g_gdef[g_ngdef].name, "%s", name );
+    snprintf( g_gdef[g_ngdef].obj, sizeof g_gdef[g_ngdef].obj, "%s", obj );
+    g_ngdef++;
+}
+
+static void CheckData( const Obj *ob, uint32_t symIdx )
+{
+    const uint8_t *s = Sym( ob, symIdx );
+    const char *name = SymName( ob, symIdx );
+    uint16_t shndx = rd16( s + 14 );
+    const uint8_t *sec = Sh( ob, shndx );
+    uint32_t value = rd32( s + 4 ), size = rd32( s + 8 ), i, k;
+    const uint8_t *od;
+    char why[256] = "no retail object of this name";
+    int ncand = 0;
+
+    if ( g_onlySym && strcmp( name, g_onlySym ) ) return;
+    if ( rd32( sec + 4 ) == 8 ) return; /* .bss: no content */
+    od = ob->b + rd32( sec + 16 ) + value;
+    for ( i = 1; i < g_rnsym; i++ )
+    {
+        const uint8_t *r = g_relf + g_rsym + i * 16;
+        uint32_t raddr = rd32( r + 4 ), rsize = rd32( r + 8 );
+        int o, ovl = -1;
+        const uint8_t *rd;
+        if ( ( r[12] & 0xf ) != 1 || strcmp( RSymName( i ), name ) ) continue; /* STT_OBJECT of that name */
+        for ( o = 0; o < NUM_OVL; o++ ) if ( g_ovl[o].shndx == rd16( r + 14 ) ) ovl = o;
+        if ( ovl < 0 ) continue;
+        ncand++;
+        if ( rsize != size ) { snprintf( why, sizeof why, "size %u, retail %u", size, rsize ); continue; }
+        if ( !( rd = RetailAt( ovl, raddr, size ) ) ) { snprintf( why, sizeof why, "retail %08x outside image", raddr ); continue; }
+        for ( k = 0; k < size; k++ )
+        {
+            uint8_t rtype;
+            uint32_t rs = ( k & 3 ) == 0 && k + 4 <= size ? ObjRelAt( ob, shndx, value + k, &rtype ) : 0;
+            if ( rs && rtype == R_MIPS_32 )
+            {
+                uint32_t want;
+                if ( !RetailAddrOf( ob, rs - 1, (int32_t)rd32( od + k ), &want ) )
+                {
+                    /* an anonymous target (a string literal): compare what it points at by content */
+                    const uint8_t *ts = Sym( ob, rs - 1 );
+                    const uint8_t *tsec = Sh( ob, rd16( ts + 14 ) );
+                    uint32_t at = rd32( ts + 4 ) + rd32( od + k ), n;
+                    const uint8_t *a, *b;
+                    if ( rd16( ts + 14 ) == 0 || rd16( ts + 14 ) >= ob->shnum || at >= rd32( tsec + 20 ) )
+                    {
+                        snprintf( why, sizeof why, "+%u: pointer with no resolvable target", k );
+                        break;
+                    }
+                    a = ob->b + rd32( tsec + 16 ) + at;
+                    for ( n = 0; at + n < rd32( tsec + 20 ) && a[n] && n < 4096; n++ ) ;
+                    b = RetailAt( ovl, rd32( rd + k ), n + 1 );
+                    if ( !b || memcmp( a, b, n + 1 ) ) { snprintf( why, sizeof why, "+%u: points at different bytes (%.*s, retail %08x %.*s)", k, (int)n, a, rd32( rd + k ), b ? (int)n : 0, b ? (const char *)b : "" ); break; }
+                }
+                else if ( want != rd32( rd + k ) ) { snprintf( why, sizeof why, "+%u: points elsewhere than retail", k ); break; }
+                k += 3;
+                continue;
+            }
+            if ( od[k] != rd[k] ) { snprintf( why, sizeof why, "+%u: %02x, retail %02x (at %08x)", k, od[k], rd[k], raddr + k ); break; }
+        }
+        if ( k >= size ) { g_dmatch++; if ( !g_quiet ) printf( "DATA MATCH %s\n", name ); return; }
+    }
+    g_ddiff++;
+    printf( "DATA DIFF  %s  %s%s\n", name, why, ncand > 1 ? " (no retail copy agrees)" : "" );
+}
+
 static void CheckObj( const char *path, const char *unit )
 {
     Obj ob;
@@ -609,8 +702,14 @@ static void CheckObj( const char *path, const char *unit )
     for ( i = 0; i < ob.nsym; i++ )
     {
         const uint8_t *s = Sym( &ob, i );
-        if ( ( s[12] & 0xf ) == 2 && rd16( s + 14 ) && rd16( s + 14 ) < 0xff00 ) /* defined STT_FUNC */
+        if ( !g_data && ( s[12] & 0xf ) == 2 && rd16( s + 14 ) && rd16( s + 14 ) < 0xff00 ) /* defined STT_FUNC */
             CheckFunc( &ob, i, unit );
+        else if ( g_data && ( s[12] & 0xf ) == 1 && rd16( s + 14 ) && rd16( s + 14 ) < 0xff00 && rd32( s + 8 ) &&
+                  !IsAnonName( SymName( &ob, i ) ) ) /* a named, defined STT_OBJECT */
+        {
+            CheckData( &ob, i );
+            if ( ( s[12] >> 4 ) == 1 ) NoteGlobal( SymName( &ob, i ), path ); /* STB_GLOBAL */
+        }
     }
     free( ob.b );
 }
@@ -634,6 +733,7 @@ int main( int argc, char **argv )
     {
         if ( !strcmp( argv[i], "-v" ) ) g_verbose = 1;
         else if ( !strcmp( argv[i], "-q" ) ) g_quiet = 1;
+        else if ( !strcmp( argv[i], "-d" ) ) g_data = 1;
         else if ( !strcmp( argv[i], "-u" ) && i + 1 < argc ) g_onlyUnit = argv[++i];
         else if ( !strcmp( argv[i], "-o" ) && i + 1 < argc ) g_onlyOvl = argv[++i];
         else if ( !strcmp( argv[i], "-s" ) && i + 1 < argc ) g_onlySym = argv[++i];
@@ -669,6 +769,7 @@ int main( int argc, char **argv )
             if ( !( f = fopen( path, "wb" ) ) || fwrite( g_ovl[o].mask, 1, g_ovl[o].size, f ) != g_ovl[o].size ) die( "cannot write", path );
             fclose( f );
         }
-    if ( !g_quiet || g_ndiff ) printf( "%d match, %d differ, %d skipped\n", g_nmatch, g_ndiff, g_nskip );
-    return g_ndiff ? 1 : 0;
+    if ( !g_data && ( !g_quiet || g_ndiff ) ) printf( "%d match, %d differ, %d skipped\n", g_nmatch, g_ndiff, g_nskip );
+    if ( g_data ) printf( "data: %d match, %d differ, %d defined twice\n", g_dmatch, g_ddiff, g_ndup );
+    return g_ndiff || g_ddiff || g_ndup ? 1 : 0;
 }
