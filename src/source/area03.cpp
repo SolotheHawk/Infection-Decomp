@@ -170,7 +170,7 @@ void EVENTAREA03::Draw()
         }
     }
     worldman->SetActiveLayer( 1 );
-    DrawBG();
+    DrawFloor();
     for ( i = 0; i < modelNum; i++ )
     {
         if ( modelArray[i]->type == 0 )
