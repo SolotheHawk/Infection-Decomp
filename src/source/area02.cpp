@@ -63,10 +63,8 @@ LIGHT_INFO eventarea02Light[1] =
 };
 
 #ifdef NON_MATCHING // stand-ins used by the parked constructor and ChangeBlock
-// Stand-ins that belong in shared headers (invented names):
-//   ccDrawEnv::SetFog( near, far, max, col ) sysdrawenv.h (fogMin 0 is materialized first)
-//   ccClump::ccClump( ccClumpChunk * )       libcc3d.h   (inline: ccCoord constructor, then Init)
-//   ccEff::ccEff( ccEffChunk *, int )        libcc3d.h   (inline: Init)
+// The fog helper retail inlines (fogMin 0 materialized first) isn't settled: an inline in sysdrawenv.h
+// evaluates in a different order (AGENTS.md, inline definition order). Invented name.
 inline void SetFogX( float fogNear, float fogFar, float fogMax, unsigned int color )
 {
     cc3d->SetFog( fogNear, fogFar, 0.0f, fogMax, color );
