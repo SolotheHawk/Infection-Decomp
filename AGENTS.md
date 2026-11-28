@@ -144,6 +144,9 @@ What the debug info can't tell, and how it was resolved:
 ## Repository hygiene
 
 - `iso/`, `compilers/`, `tools/bin/`, `tools/binutils/`, `build/`, `tools/build/`: never committed.
+- Worker worktrees symlink `iso`, `compilers`, `tools/bin` and `tools/binutils` to the main checkout. Stage files by
+  name (`git add src/... include/...`), never `git add -A tools` or `git add .`: a committed symlink, once merged,
+  replaces the main checkout's real directory and deletes the downloaded toolchain.
 - Commit messages name the change: `match: ccLayer::Del`, `tools: ...`, `include: ...`.
 - Matching work runs no test suites: comparing with retail is the verification. Tooling changes run that tool's
   checks (`pin_check.sh`, `headertest`, the gate).
