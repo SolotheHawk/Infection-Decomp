@@ -259,7 +259,7 @@ void ccEnemy3::action()
 ccEnemy3::moveE3
 ================
 */
-#ifdef NON_MATCHING // 00440830 moveE3__8ccEnemy3Fv: argument order: float argument loads ordered differently in cases 0, 2-6, 8 (-O2 does no scheduling: evaluation order)
+#ifdef NON_MATCHING // 00440830 moveE3__8ccEnemy3Fv: argument order: float argument loads ordered differently (-O2 does no scheduling; the order depends on earlier functions in the unit)
 void ccEnemy3::moveE3()
 {
     switch ( actNum )

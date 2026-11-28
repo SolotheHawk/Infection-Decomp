@@ -284,7 +284,7 @@ void ccEnemy2::action()
 ccEnemy2::moveE2
 ================
 */
-#ifdef NON_MATCHING // 0043fed0 moveE2__8ccEnemy2Fv: argument order: float argument loads ordered differently in cases 0, 2-6, 8 (-O2 does no scheduling: evaluation order)
+#ifdef NON_MATCHING // 0043fed0 moveE2__8ccEnemy2Fv: argument order: float argument loads ordered differently (-O2 does no scheduling; the order depends on earlier functions in the unit)
 void ccEnemy2::moveE2()
 {
     float ls;
