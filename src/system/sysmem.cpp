@@ -1,4 +1,8 @@
-// sysmem.cpp -- TODO: one-line purpose
+// sysmem.cpp -- the heap: blocks linked by address, free gaps kept in size-binned freeTbl lists
+//
+// Each block starts with a ccHeap header. A gap of 32 bytes or more between two blocks holds a
+// ccHeapFree, listed in freeTbl[size / 16] below 4096 bytes and in freeTbl[256], by address, above.
+// Ordinary allocations take the first fitting gap; flag 2 allocates from the top of the heap down.
 
 #include "system/sysmem.h"
 #include "sdk/eekernel.h"
@@ -83,8 +87,7 @@ ccHeapFree *ccHeapFree::SearchFree( unsigned int l_size )
 
     if ( l_size < 4096 )
     {
-        lnow = &freeTbl[l_size >> 4];
-        for ( lend = &freeTbl[256]; lnow < lend; lnow++ )
+        for ( lnow = &freeTbl[l_size >> 4], lend = &freeTbl[256]; lnow < lend; lnow++ )
         {
             if ( lnow != lnow->next )
             {
@@ -125,6 +128,8 @@ void ccHeapFree::AddTbl( unsigned int l_size )
             ltop->next = &list;
             return;
         }
+        // shipped as is: the walk starts at the list's tail and steps forward, so it only ever
+        // tests the last block
         for ( lnow = ltop->before; lnow != ltop; lnow = lnow->next )
         {
             if ( lnow < &list )

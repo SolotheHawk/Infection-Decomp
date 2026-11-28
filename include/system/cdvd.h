@@ -32,6 +32,8 @@ public:
 };
 void ccLoadModule( char *name, int args, char *argp );
 void ccCdInit();
+extern ccCdvd *ccCd;    // cdvd.cpp
+
 int ccCdStRead( unsigned int sectSize, void *buf, unsigned int breath, unsigned int &readlsn, sceCdRMode &cdMode );
 
 #endif // CDVD_H
