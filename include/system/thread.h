@@ -20,7 +20,7 @@ public:
     void (*entry)(void *);                       // 0x00
     short tid;                                   // 0x04
     short priority;                              // 0x06
-    short sleep;                                 // 0x08
+    volatile short sleep;                               // 0x08
     char sr;                                     // 0x0a
     char del;                                    // 0x0b
     int size;                                    // 0x0c
