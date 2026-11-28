@@ -6,6 +6,10 @@
 #include "system/sysmem.h"
 #include "system/syslayer.h"
 
+static unsigned long latticeGIFtag2[2] = { 0x44, 0x42 };
+static unsigned long latticeGIFtag3[2] = { 0x4026400000008000, 0x5151 };
+static unsigned long latticeGIFtag11[2] = { 0x3000000000000001, 0xeee };
+
 // each colour code's RGBA, one word per channel pair
 static unsigned long latticeAttributeColorTable[8][2] =
 {
@@ -105,6 +109,7 @@ ccLattice::MakePacket
 ================
 */
 #ifdef NON_MATCHING // 00579cb0 MakePacket__9ccLatticeFiiii
+// open: not started (scratchpad frame with VU0 transform, sceVu0RotTransPers, GS packet words)
 void ccLattice::MakePacket( int x, int a, int b, int k )
 {
     unsigned int kick;                       // s0
@@ -120,12 +125,51 @@ ccLattice::SendPacket
 ================
 */
 #ifdef NON_MATCHING // 0057a0e0 SendPacket__9ccLatticeFv
+// 3 words off: retail loads sortZ ($f12) before ccLayer::active for the Add call; every other word matches
 void ccLattice::SendPacket()
 {
-    ccLayer *alp;                            // v0
-    unsigned int qwc;                        // v1
-    ccQW *pack;                              // s0
-    // TODO
+    ccLayer *alp;
+    unsigned int qwc;
+    ccQW *pack;
+    int j;
+    int i;
+
+    if ( iFlag && num >= 2 )
+    {
+        pack = packetTop + packetSize * flip;
+        qwc = ( ( num * 4 + 6 ) * 16 + 15u ) >> 4;
+        pack[0].ul128 = 0;
+        pack[0].ul64[0] = qwc + 0x1fffffff;
+        pack[0].ui32[2] = 0x11000000;
+        pack[0].ui32[3] = 0x50000000 | ( num * 4 + 5 );
+        pack[1].ul64[0] = latticeGIFtag11[0];
+        pack[1].ul64[1] = latticeGIFtag11[1];
+        pack[2].ul64[0] = 0x73001;
+        pack[2].ul64[1] = 71;
+        pack[3].ul64[0] = ccSys->zbuf_1;
+        pack[3].ul64[1] = 78;
+        pack[4].ul64[0] = latticeGIFtag2[0];
+        pack[4].ul64[1] = latticeGIFtag2[1];
+        pack[5].ul64[0] = latticeGIFtag3[0];
+        pack[5].ul64[1] = latticeGIFtag3[1];
+        pack[5].ui32[0] |= num;
+        sortZ = sortZ / ( 2.0f * num );
+        alp = ccLayer::active;
+        worldman->SetActiveLayer( 3 );
+        ccLayer::active->sort.Add( sortZ, (_sceDmaTag *)pack, (_sceDmaTag *)pack );
+        ccLayer::active = alp;
+    }
+    nFlag = 0;
+    num = 0;
+    sortZ = 0.0f;
+    for ( i = 0; i < maxX; i++ )
+    {
+        for ( j = 0; j < maxY; j++ )
+        {
+            vertex[i].calcFlag[j] = 0;
+        }
+    }
+    flip = ( flip + 1 ) & 1;
 }
 #endif
 
