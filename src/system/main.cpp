@@ -16,10 +16,6 @@
 main
 ================
 */
-// parked until the shared headers declare what it uses: static ccHeap::InitFirst (sysmem.h),
-// GetThreadId/WakeupThread/SleepThread (sdk/sce.h), tscbCtrl and mainTid (thread.h), ccSys
-// (system.h). With those declarations it matches.
-#ifdef NON_MATCHING // 0015a780 main
 int main( void )
 {
     ccHeap::InitFirst();
@@ -41,4 +37,3 @@ int main( void )
         ccAddPlayTime();
     }
 }
-#endif

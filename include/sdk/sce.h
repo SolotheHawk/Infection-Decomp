@@ -11,12 +11,9 @@
 // eetypes.h: MW records every 128-bit integer with one debug type; SCE's name for it
 typedef unsigned int u_long128 __attribute__( ( mode( TI ) ) );
 
-// libvu0.h: the VU vector and matrix types, 16-byte aligned; the debug info records them
-// as plain arrays, the retail layouts show the alignment
-typedef int   sceVu0IVECTOR[4] __attribute__( ( aligned( 16 ) ) );
-typedef float sceVu0FVECTOR[4] __attribute__( ( aligned( 16 ) ) );
-typedef float sceVu0FMATRIX[4][4] __attribute__( ( aligned( 16 ) ) );
-typedef int   sceVu0IMATRIX[4][4] __attribute__( ( aligned( 16 ) ) );
+#include "sdk/libvu0.h"
+#include "sdk/eekernel.h"
+#include "sdk/sifdev.h"
 
 struct _sceDmaTag;
 struct sceCslBuffCtx;

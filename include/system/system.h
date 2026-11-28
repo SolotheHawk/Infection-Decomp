@@ -872,4 +872,10 @@ public:
 };
 void InitCCSys();
 
+class ccStream;
+extern ccSystem *ccSys;              // system.cpp
+extern int pcmSetData;               // system.cpp
+extern ccStream *pcmTransStream;     // system.cpp
+extern unsigned char rpc3called;     // system.cpp
+
 #endif // SYSTEM_H

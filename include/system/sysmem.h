@@ -28,7 +28,7 @@ public:
 class ccHeap
 {   // size 0x10
 public:
-    void InitFirst();
+    static void InitFirst();
     static unsigned int useEndB;
     static unsigned int useMax;
     static ccHeap *heapEnd;

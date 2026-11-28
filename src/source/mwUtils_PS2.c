@@ -1,6 +1,9 @@
 // mwUtils_PS2.c -- Metrowerks runtime start-up: C++ static initialisation and overlay loading
 
 #include "source/mwUtils_PS2.h"
+#include <string.h>
+#include "sdk/eekernel.h"
+#include "sdk/sifdev.h"
 
 /*
 ================

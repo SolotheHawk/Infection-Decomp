@@ -37,6 +37,9 @@ public:
     unsigned char stackOverFlag;                 // 0x52
 };
 
+extern ccTscb *tscbCtrl;     // thread.cpp
+extern int mainTid;          // thread.cpp
+
 struct ThreadParam
 {   // size 0x30
     int status;                                  // 0x00

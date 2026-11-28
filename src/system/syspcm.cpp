@@ -3,7 +3,7 @@
 #include "system/syspcm.h"
 #include "system/system.h"
 #include "system/thread.h"
-#include "system/sysmem.h"
+#include "system/sysmemi.h"
 #include "source/sndSYS.h"
 
 
@@ -12,9 +12,6 @@
 ccPcmSound::Open
 ================
 */
-// parked: byte-exact once the shared headers declare pcmSetData and pcmTransStream (system.h),
-// CreateSema (sdk/sce.h), and make ccMemalign the inline wrapper of _ccMalloc (sysmem.h)
-#ifdef NON_MATCHING // 001092f0 Open__10ccPcmSoundFv
 void ccPcmSound::Open()
 {
     SemaParam semaParam;
@@ -37,15 +34,12 @@ void ccPcmSound::Open()
     tscb->param[2] = 0;
     tscb->mask |= 0x40;
 }
-#endif
 
 /*
 ================
 ccPcmSound::StartPlay
 ================
 */
-// parked: byte-exact once system.h declares pcmSetData and sdk/sce.h SignalSema
-#ifdef NON_MATCHING // 001093b0 StartPlay__10ccPcmSoundFv
 void ccPcmSound::StartPlay()
 {
     if ( pcmSetData )
@@ -58,15 +52,12 @@ void ccPcmSound::StartPlay()
         SignalSema( pcmSema );
     }
 }
-#endif
 
 /*
 ================
 ccPcmSound::NextData
 ================
 */
-// parked: byte-exact once system.h declares pcmSetData and sdk/sce.h DIntr/EIntr
-#ifdef NON_MATCHING // 00109400 NextData__10ccPcmSoundFv
 void ccPcmSound::NextData()
 {
     int f;
@@ -88,15 +79,12 @@ void ccPcmSound::NextData()
         }
     }
 }
-#endif
 
 /*
 ================
 ccPcmSound::EndPlay
 ================
 */
-// parked: byte-exact once system.h declares pcmSetData and sdk/sce.h SignalSema
-#ifdef NON_MATCHING // 00109470 EndPlay__10ccPcmSoundFv
 void ccPcmSound::EndPlay()
 {
     if ( pcmSetData )
@@ -109,29 +97,22 @@ void ccPcmSound::EndPlay()
         SignalSema( pcmSema );
     }
 }
-#endif
 
 /*
 ================
 ccPcmSound::~ccPcmSound
 ================
 */
-// parked: retail's deleting destructor calls _ccFree directly, so sysmem.h's operator delete
-// must be the inline wrapper of _ccFree; otherwise exact
-#ifdef NON_MATCHING // 001094c0 __dt__10ccPcmSoundFv
 ccPcmSound::~ccPcmSound()
 {
     Close();
 }
-#endif
 
 /*
 ================
 ccPcmSound::Close
 ================
 */
-// parked: byte-exact once system.h declares pcmTransStream and sdk/sce.h SignalSema
-#ifdef NON_MATCHING // 00109520 Close__10ccPcmSoundFv
 void ccPcmSound::Close()
 {
     pcmTransStream = 0;
@@ -142,7 +123,6 @@ void ccPcmSound::Close()
         SignalSema( pcmSema );
     }
 }
-#endif
 
 /*
 ================
@@ -168,8 +148,6 @@ char *ccPcmSound::GetWriteBlock()
 ccPcmSound::SetWriteBlock
 ================
 */
-// parked: byte-exact once system.h declares pcmSetData and sdk/sce.h DIntr/EIntr/SignalSema
-#ifdef NON_MATCHING // 001095c0 SetWriteBlock__10ccPcmSoundFv
 void ccPcmSound::SetWriteBlock()
 {
     int f;
@@ -187,7 +165,6 @@ void ccPcmSound::SetWriteBlock()
         SignalSema( pcmSema );
     }
 }
-#endif
 
 /*
 ================

@@ -1,6 +1,7 @@
 // sysaxis.cpp -- rotation axis and angle: matrix to axis-angle (m2a) and back (a2m)
 
 #include "system/sysaxis.h"
+#include <math.h>
 #include "sdk/sce.h"
 
 
@@ -63,9 +64,6 @@ int EigenVector( float *t, float *v0, float (*m)[4] )
 EigenVec2Mat
 ================
 */
-// parked: byte-exact once sdk/sce.h declares sceVu0UnitMatrix, sceVu0Normalize and
-// sceVu0OuterProduct
-#ifdef NON_MATCHING // 00105e00 EigenVec2Mat__FPA4_fPfPf
 void EigenVec2Mat( float (*smat)[4], float *ev, float *t )
 {
     float mv0[4];
@@ -87,15 +85,12 @@ void EigenVec2Mat( float (*smat)[4], float *ev, float *t )
     smat[1][2] = mv2[1];
     smat[2][2] = mv2[2];
 }
-#endif
 
 /*
 ================
 m2a
 ================
 */
-// parked: byte-exact once sdk/sce.h declares sceVu0TransposeMatrix, sceVu0MulMatrix and atan2
-#ifdef NON_MATCHING // 00105ec0 m2a__FPfPA4_f
 void m2a( float *a, float (*m)[4] )
 {
     float r1[4][4];
@@ -118,15 +113,12 @@ void m2a( float *a, float (*m)[4] )
     sceVu0MulMatrix( xrot, eig, r1 );
     a[3] = atan2( xrot[1][2], xrot[1][1] );
 }
-#endif
 
 /*
 ================
 a2m
 ================
 */
-// parked: byte-exact once sdk/sce.h declares sceVu0UnitMatrix, sceVu0ScaleVector, sinf and cosf
-#ifdef NON_MATCHING // 00105f80 a2m__FPA4_fPf
 void a2m( float (*m)[4], float *a )
 {
     float c;
@@ -173,5 +165,4 @@ void a2m( float (*m)[4], float *a )
         }
     }
 }
-#endif
 

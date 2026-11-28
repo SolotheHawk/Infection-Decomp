@@ -2,15 +2,13 @@
 
 #include "system/sysdl.h"
 #include "system/system.h"
+#include "system/sysmemi.h"
 
 /*
 ================
 ccDrawPacket::Init
 ================
 */
-// parked: retail calls _ccMalloc( 0, size, 0, 0 ) directly, so sysmem.h must declare _ccMalloc
-// and make ccMalloc the inline wrapper that expands to that call; untested until then
-#ifdef NON_MATCHING // 00103b10 Init__12ccDrawPacketFi
 void ccDrawPacket::Init( int size )
 {
     ccDrawPacket *p;
@@ -37,7 +35,6 @@ void ccDrawPacket::Init( int size )
         root = this;
     }
 }
-#endif
 
 /*
 ================
