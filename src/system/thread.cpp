@@ -62,7 +62,7 @@ ccTscb::ccTscb( int s )
 ccTscb::GoThread
 ================
 */
-#ifdef NON_MATCHING // 00159d40 GoThread__6ccTscbFPFPv_vi MATCH-PENDING: gpReg = the gp register (addiu v0,gp,0, no relocation): no C spelling found; also CreateThread, StartThread, ReferThreadStatus missing from sdk/eekernel.h
+#ifdef NON_MATCHING // 00159d40 GoThread__6ccTscbFPFPv_vi: gpReg = the gp register (addiu v0,gp,0, no relocation): no C spelling found; also CreateThread, StartThread, ReferThreadStatus missing from sdk/eekernel.h
 void ccTscb::GoThread( void (*func)(void *), int pri )
 {
     ThreadParam *t;
@@ -303,7 +303,7 @@ void ccWakeAllThread()
 ccBreathThread
 ================
 */
-#ifdef NON_MATCHING // 0015a320 ccBreathThread__Fi MATCH-PENDING: open: register allocation inside the sleep blocks (cnt in v1, a0/v1 mask temporaries), 32 words differ
+#ifdef NON_MATCHING // 0015a320 ccBreathThread__Fi open: register allocation inside the sleep blocks (cnt in v1, a0/v1 mask temporaries), 32 words differ
 void ccBreathThread( int cnt )
 {
     ccTscb *tscb;
@@ -395,7 +395,7 @@ ccTscb *ccCheckThreadMovingName( char *n )
 ccInitThread
 ================
 */
-#ifdef NON_MATCHING // 0015a510 ccInitThread__Fv MATCH-PENDING: open: tscbCtrl/tscbEnd load registers swapped (3 words)
+#ifdef NON_MATCHING // 0015a510 ccInitThread__Fv open: tscbCtrl/tscbEnd load registers swapped (3 words)
 void ccInitThread()
 {
     tscbCtrl = new ccTscb( 2048 );
@@ -411,7 +411,7 @@ void ccInitThread()
 ccThControl
 ================
 */
-#ifdef NON_MATCHING // 0015a5c0 ccThControl__FPv MATCH-PENDING: open: del dispatch layout (zero case last, no sign extension of del), 70 words differ; also StartThread, ResumeThread, TerminateThread, DeleteThread missing from sdk/eekernel.h
+#ifdef NON_MATCHING // 0015a5c0 ccThControl__FPv open: del dispatch layout (zero case last, no sign extension of del), 70 words differ; also StartThread, ResumeThread, TerminateThread, DeleteThread missing from sdk/eekernel.h
 void ccThControl( void * )
 {
     ccTscb *prev;

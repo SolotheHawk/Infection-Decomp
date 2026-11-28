@@ -33,7 +33,7 @@ void ccPrtChunkName( ccChunkIndex * )
 ccSysMenuItem::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00100cd0 MenuFunc__13ccSysMenuItemFv MATCH-PENDING: open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16)
+#ifdef NON_MATCHING // 00100cd0 MenuFunc__13ccSysMenuItemFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16)
 int ccSysMenuItem::MenuFunc()
 {
     switch ( status )
@@ -59,7 +59,7 @@ int ccSysMenuItem::MenuFunc()
 ccSysMenuItemOnOff::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00100e20 MenuFunc__18ccSysMenuItemOnOffFv MATCH-PENDING: open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16)
+#ifdef NON_MATCHING // 00100e20 MenuFunc__18ccSysMenuItemOnOffFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16)
 int ccSysMenuItemOnOff::MenuFunc()
 {
     char *str;
@@ -100,7 +100,7 @@ int ccSysMenuItemOnOff::MenuFunc()
 ccSysMenuItemPush::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00100fc0 MenuFunc__17ccSysMenuItemPushFv MATCH-PENDING: open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16)
+#ifdef NON_MATCHING // 00100fc0 MenuFunc__17ccSysMenuItemPushFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16)
 int ccSysMenuItemPush::MenuFunc()
 {
     switch ( status )
@@ -134,7 +134,7 @@ int ccSysMenuItemPush::MenuFunc()
 ccSysMenuItemSel::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00101140 MenuFunc__16ccSysMenuItemSelFv MATCH-PENDING: open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16)
+#ifdef NON_MATCHING // 00101140 MenuFunc__16ccSysMenuItemSelFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16)
 int ccSysMenuItemSel::MenuFunc()
 {
     switch ( status )
@@ -172,7 +172,7 @@ int ccSysMenuItemSel::MenuFunc()
 ccSysMenu::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00101310 MenuFunc__9ccSysMenuFv MATCH-PENDING: open: item->event = event keeps a dead zero-extension (dsll32/dsrl32) in retail that no spelling reproduced
+#ifdef NON_MATCHING // 00101310 MenuFunc__9ccSysMenuFv open: item->event = event keeps a dead zero-extension (dsll32/dsrl32) in retail that no spelling reproduced
 int ccSysMenu::MenuFunc()
 {
     ccSysMenuItem *item;
@@ -235,7 +235,7 @@ int ccSysMenu::MenuFunc()
 ccSysSubMenu::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00101480 MenuFunc__12ccSysSubMenuFv MATCH-PENDING: open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16); open: item->event = event keeps a dead zero-extension (dsll32/dsrl32) in retail that no spelling reproduced
+#ifdef NON_MATCHING // 00101480 MenuFunc__12ccSysSubMenuFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16); open: item->event = event keeps a dead zero-extension (dsll32/dsrl32) in retail that no spelling reproduced
 int ccSysSubMenu::MenuFunc()
 {
     ccSysMenuItem *item;

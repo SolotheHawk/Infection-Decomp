@@ -191,7 +191,7 @@ system/sysdebug.cpp	-O4,p	delay 6/6
 system/sysdl.cpp	-O4,p	ccDrawPacketCtrl ctor matches only at -O3 and up (its stores scheduled into the jr slot); GetFreeWork closest at -O4,p
 system/sysdrawenv.cpp	-O4,p	delay 13/13
 system/sysframe.cpp	-O4,p	probe (all 6 match; -O2 matches none, -O3/-O4 lose the constructor)
-system/syshelper.cpp	-O2	MIXED delay 8/13: check per function
+system/syshelper.cpp	-O4,p	MIXED delay 8/13: check per function
 system/syslayer.cpp	-O4,p	probe: ccLayer::Del
 system/sysmem.cpp	-O4,p	probe (ccMalloc, ccFree, operator new; -O2 schedules none of them)
 system/syspad.cpp	-O4,p	delay 5/6

@@ -214,12 +214,12 @@ void ccScFade::ContinueFade( int en, int t, int c1 )
 ccScFade::CheckFade
 ================
 */
-unsigned char ccScFade::CheckFade( int pn )
+int ccScFade::CheckFade( int pn )
 {
     ccScFadeElement *e;
 
     e = &elm[pn];
-    return e->cnt >= e->tcnt ? 0 : 1;
+    return (unsigned char)( e->cnt >= e->tcnt ? 0 : 1 );
 }
 
 /*
