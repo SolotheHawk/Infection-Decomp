@@ -8,8 +8,7 @@
 #ifndef SCE_H
 #define SCE_H
 
-// eetypes.h: MW records every 128-bit integer with one debug type; SCE's name for it
-typedef unsigned int u_long128 __attribute__( ( mode( TI ) ) );
+#include "sdk/eetypes.h"
 
 #include "sdk/libvu0.h"
 #include "sdk/eekernel.h"

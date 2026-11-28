@@ -4,6 +4,8 @@
 #ifndef LIBGRAPH_H
 #define LIBGRAPH_H
 
+#include "sdk/eetypes.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -7,7 +7,6 @@
 #include <math.h>
 #include "source/calc.h"
 
-// stand-ins for declarations sdk/libvu0.h and math.h lack (shared headers belong to the orchestrator)
 /*
 ================
 ccView::GetWindowPos

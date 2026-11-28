@@ -7,7 +7,6 @@
 #include "system/sysmem.h"
 #include "sdk/eekernel.h"
 
-// stand-ins for declarations sdk/eekernel.h and string.h lack (shared headers belong to the orchestrator)
 #ifdef NON_MATCHING
 extern "C" char _SDA_BASE_[];   // GoThread (open): retail addresses gp+0 with no relocation
 #endif

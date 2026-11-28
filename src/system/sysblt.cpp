@@ -6,7 +6,6 @@
 #include "system/sysmemi.h"
 #include "sdk/eekernel.h"
 
-// stand-ins for declarations the SDK headers lack (shared headers belong to the orchestrator)
 // GS pixel storage formats (the SDK's SCE_GS_PSM names)
 enum
 {
