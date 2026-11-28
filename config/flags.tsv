@@ -41,7 +41,7 @@ source/calc.cpp	-O2	delay 0/23
 source/camera.cpp	-O2	delay 0/28
 source/ccnavi.cpp	-O2	delay 0/32
 source/common.cpp	-O2	delay 0/59
-source/demo.cpp	-O2	default
+source/demo.cpp	-O2,p	probe (ccThDemo: the loop-exit nops need -O2,p; ccAddRequestFileListDemo, ccThDemoDelete, __sinit_demo.cpp match)
 source/desktop.cpp	-O2	default
 source/desktopMode.cpp	-O2	delay 0/16
 source/dfcomplete.cpp	-O2	delay 0/6
