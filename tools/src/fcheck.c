@@ -230,6 +230,9 @@ typedef struct
     uint32_t  shoff, shnum, sym, nsym, str, shstr;
 } Obj;
 
+/* referent name of an object symbol: "" for anonymous (@N, section) targets */
+static int IsAnonName( const char *n ) { return n[0] == 0 || n[0] == '@' || n[0] == '.'; }
+
 static const uint8_t *Sh( const Obj *o, uint32_t i ) { return o->b + o->shoff + i * 40; }
 static const char    *ShName( const Obj *o, uint32_t i ) { return (const char *)o->b + o->shstr + rd32( Sh( o, i ) ); }
 static const uint8_t *Sym( const Obj *o, uint32_t i ) { return o->b + o->sym + i * 16; }
@@ -237,11 +240,69 @@ static const char    *SymName( const Obj *o, uint32_t i ) { return (const char *
 
 static int g_verbose, g_quiet, g_ndiff, g_nmatch, g_nskip;
 static char g_patchDir[1024];
+static const char *g_curUnit; /* the unit of the object being checked */
+
+/* a retail symbol's value by name (a defined one); 0 if there is none */
+static int RSymByName( const char *name, uint32_t *value )
+{
+    uint32_t i;
+    for ( i = 1; i < g_rnsym; i++ )
+        if ( rd16( g_relf + g_rsym + i * 16 + 14 ) != 0 && !strcmp( RSymName( i ), name ) )
+        {
+            *value = RSymValue( i );
+            return 1;
+        }
+    return 0;
+}
+
+/* the object's REL entry at section `shndx` offset `off` (any type); returns its symbol index + 1, or 0 */
+static uint32_t ObjRelAt( const Obj *ob, uint32_t shndx, uint32_t off, uint8_t *type )
+{
+    uint32_t k, j;
+    for ( k = 1; k < ob->shnum; k++ )
+    {
+        const uint8_t *sh = Sh( ob, k );
+        if ( rd32( sh + 4 ) != 9 || rd32( sh + 28 ) != shndx ) continue;
+        for ( j = 0; j < rd32( sh + 20 ) / 8; j++ )
+        {
+            const uint8_t *r = ob->b + rd32( sh + 16 ) + j * 8;
+            if ( rd32( r ) == off ) { *type = r[4]; return ( rd32( r + 4 ) >> 8 ) + 1; }
+        }
+    }
+    return 0;
+}
+
+/* the retail address an object symbol + addend stands for: a named symbol through retail's symbol of that
+   name, a place inside a function's section (a switch's case label) through the function table */
+static int RetailAddrOf( const Obj *ob, uint32_t symIdx, int32_t add, uint32_t *addr )
+{
+    const uint8_t *s = Sym( ob, symIdx );
+    const char *n = SymName( ob, symIdx );
+    uint16_t shndx = rd16( s + 14 );
+    uint32_t i, v;
+    if ( ( s[12] & 0xf ) != 3 && !IsAnonName( n ) )
+    {
+        if ( !RSymByName( n, &v ) ) return 0;
+        *addr = v + add;
+        return 1;
+    }
+    add += rd32( s + 4 );
+    for ( i = 1; i < ob->nsym; i++ )
+    {
+        const uint8_t *f = Sym( ob, i );
+        Func *fn;
+        if ( ( f[12] & 0xf ) != 2 || rd16( f + 14 ) != shndx ) continue; /* STT_FUNC in that section */
+        if ( (uint32_t)add < rd32( f + 4 ) || (uint32_t)add >= rd32( f + 4 ) + rd32( f + 8 ) ) continue;
+        if ( !( fn = LookupFunc( SymName( ob, i ), g_curUnit ) ) ) return 0;
+        *addr = fn->addr + ( add - rd32( f + 4 ) );
+        return 1;
+    }
+    return 0;
+}
 
 typedef struct { uint32_t off; uint8_t type; uint32_t sym; } ORel;
 
-/* referent name of an object symbol: "" for anonymous (@N, section) targets */
-static int IsAnon( const char *n ) { return n[0] == 0 || n[0] == '@' || n[0] == '.'; }
+#define IsAnon IsAnonName
 
 /* compare referents; returns NULL if equal, else a short reason */
 static const char *SameReferent( const Obj *ob, const ORel *orl, int32_t oadd, const RRel *rr, uint32_t rtarget, int o )
@@ -284,14 +345,66 @@ static const char *SameReferent( const Obj *ob, const ORel *orl, int32_t oadd, c
         rd = RetailAt( o, rtarget, len );
         if ( !rd ) { snprintf( why, sizeof why, "-> retail %08x outside image", rtarget ); return why; }
         for ( k = 0; k < len; k++ )
+        {
+            /* a word the object relocates (a switch table's case addresses) is compared by its target */
+            uint8_t rtype;
+            uint32_t rs = ( ( at + k ) & 3 ) == 0 && k + 4 <= len ? ObjRelAt( ob, shndx, at + k, &rtype ) : 0;
+            if ( rs && rtype == R_MIPS_32 )
+            {
+                uint32_t want;
+                if ( !RetailAddrOf( ob, rs - 1, (int32_t)rd32( od + k ), &want ) || want != rd32( rd + k ) )
+                {
+                    snprintf( why, sizeof why, "-> %s+%d: word %u points elsewhere than retail %08x's", ShName( ob, shndx ),
+                              at, k / 4, rtarget );
+                    return why;
+                }
+                k += 3;
+                continue;
+            }
             if ( od[k] != rd[k] )
             {
                 snprintf( why, sizeof why, "-> %s+%d: %u bytes differ from retail %08x (%s)", ShName( ob, shndx ), at,
                           len, rtarget, RSymName( rr->sym ) );
                 return why;
             }
+        }
         return NULL;
     }
+}
+
+/* a word relocated against a symbol the object leaves undefined and retail defines without leaving a
+   relocation (linker-generated: __static_init, __exception_table_start__, ...): the word as the linker made
+   it, from the retail symbol's value; 0 if the symbol isn't such a one */
+static int LinkerWord( const Obj *ob, const ORel *rel, int nrel, const ORel *orl, const uint8_t *text, uint32_t ow,
+                       uint32_t *out )
+{
+    const uint8_t *s = Sym( ob, orl->sym );
+    uint32_t v, ohi = 0, olo = 0;
+    int m, found = 0;
+    int32_t add;
+    if ( rd16( s + 14 ) != 0 || !RSymByName( SymName( ob, orl->sym ), &v ) ) return 0;
+    switch ( orl->type )
+    {
+    case R_MIPS_32:
+        *out = v + ow;
+        return 1;
+    case R_MIPS_HI16:
+    case R_MIPS_LO16:
+        for ( m = 0; m < nrel; m++ )
+        {
+            const ORel *p = &rel[m];
+            if ( p->sym != orl->sym ) continue;
+            if ( orl->type == R_MIPS_HI16 && p->type == R_MIPS_LO16 && p->off > orl->off ) { ohi = ow; olo = rd32( text + p->off ); found = 1; break; }
+            if ( orl->type == R_MIPS_LO16 && p->type == R_MIPS_HI16 && p->off < orl->off ) { ohi = rd32( text + p->off ); olo = ow; found = 1; }
+        }
+        if ( !found ) return 0;
+        add = (int32_t)( ( ohi & 0xffff ) << 16 ) + (int16_t)( olo & 0xffff );
+        v += add;
+        *out = orl->type == R_MIPS_HI16 ? ( ow & 0xffff0000 ) | ( ( ( v + 0x8000 ) >> 16 ) & 0xffff )
+                                        : ( ow & 0xffff0000 ) | ( v & 0xffff );
+        return 1;
+    }
+    return 0;
 }
 
 static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
@@ -347,7 +460,7 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
         ORel *orl = NULL;
         RRel *rr;
         const char *why = NULL;
-        uint32_t mask = 0xffffffff;
+        uint32_t mask = 0xffffffff, final0 = 0;
         int ok;
         for ( k = 0; k < (uint32_t)nrel; k++ ) if ( rel[k].off == i * 4 ) { orl = &rel[k]; break; }
         rr = FindRRel( fn->ovl, addr, orl ? orl->type : 0 );
@@ -355,6 +468,14 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
 
         if ( i * 4 >= size || i * 4 >= fn->size ) ok = 0, why = "size";
         else if ( !orl && !rr ) ok = ow == rw;
+        else if ( orl && !rr && LinkerWord( ob, rel, nrel, orl, text, ow, &final0 ) )
+        {
+            /* the retail linker resolved a linker-defined symbol (__static_init, ...) and left no relocation:
+               the word, relocated with that symbol's retail value, must equal retail's */
+            ok = final0 == rw;
+            if ( ok ) wr32( built + i * 4, final0 );
+            else why = "linker-defined symbol: rebuilt word differs";
+        }
         else if ( !orl || !rr ) { ok = 0; why = orl ? "relocated here only" : "retail relocates this word"; }
         else if ( orl->type != rr->type ) { ok = 0; why = "relocation type differs"; }
         else
@@ -476,6 +597,7 @@ static void CheckObj( const char *path, const char *unit )
     memset( &ob, 0, sizeof ob );
     ob.b = Slurp( path, &size );
     if ( !ob.b || memcmp( ob.b, "\177ELF", 4 ) ) die( "not an ELF object", path );
+    g_curUnit = unit;
     ob.shoff = rd32( ob.b + 0x20 ); ob.shnum = rd16( ob.b + 0x30 );
     ob.shstr = rd32( Sh( &ob, rd16( ob.b + 0x32 ) ) + 16 );
     for ( i = 0; i < ob.shnum; i++ )
