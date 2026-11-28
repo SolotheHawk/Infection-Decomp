@@ -142,7 +142,7 @@ source/personal.cpp	-O2	delay 0/163
 source/pgbreed.cpp	-O2	delay 0/29
 source/pgrider.cpp	-O2	delay 0/17
 source/player.cpp	-O2	delay 0/33
-source/roottown.cpp	-O2	delay 0/4
+source/roottown.cpp	-O2,p	probe (~ROOTTOWN: the loop-exit nops need -O2,p)
 source/roottown.h	-O2	default
 source/rtownnpc.cpp	-O2	delay 0/15
 source/savedata.cpp	-O2	delay 0/20
