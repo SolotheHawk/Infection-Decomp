@@ -266,4 +266,7 @@ char *ccGetItemComment( int category, int id );
 char *ccGetItemName( int category, int id );
 int ccGetItemIcon( ccItemList *il );
 
+extern ccSaveData *saveData;     // font.cpp
+extern int ORIGINAL_WALL_1;      // sdmng.cpp
+
 #endif // SDMNG_H

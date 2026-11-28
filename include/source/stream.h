@@ -87,4 +87,6 @@ int ccGetStreamCode();
 short ccGetStreamNum();
 ccStream *ccGetStreamAdrs();
 
+extern unsigned char DESKTOP_FLG;  // stream.cpp
+
 #endif // STREAM_H

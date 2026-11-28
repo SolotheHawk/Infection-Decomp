@@ -723,4 +723,6 @@ void ccEntryEventMng();
 void ccRegisterEventMng( int flag );
 void ccStartEventConvert();
 
+extern ccDtMenu *dtMenu;     // evmng.cpp
+
 #endif // EVMNG_H

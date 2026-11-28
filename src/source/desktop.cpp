@@ -5,13 +5,12 @@
 #include "source/filelib.h"
 #include "source/namemsg.h"
 #include "source/sdmng.h"
+#include "source/stream.h"
 #include "system/libccs2.h"
 #include "system/thread.h"
 
 // globals the shared headers don't declare yet (where the debug info first
 // records each)
-extern unsigned char DESKTOP_FLG;   // stream.cpp
-extern ccSaveData *saveData;        // font.cpp
 
 static ccFileList desktopFileList[] =
 {
@@ -49,10 +48,6 @@ void ccAddRequestFileListDesktop()
 ccThDesktop
 ================
 */
-// parked until system/libccs2.h declares ccStream::GetCCSAdrs( char const * )
-// static: retail calls it with no this, and its debug info records none;
-// with that declaration this body matches
-#ifdef NON_MATCHING // 00400910 ccThDesktop__FPv
 void ccThDesktop( void *data )
 {
     ccTscb *tsm;
@@ -78,4 +73,3 @@ void ccThDesktop( void *data )
         desk->ChooseMode();
     }
 }
-#endif

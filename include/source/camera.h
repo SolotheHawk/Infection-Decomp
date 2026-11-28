@@ -309,4 +309,8 @@ void cameraShake( int power, int cycle, int time, int dirc );
 void cameraInit( int type );
 void changeCamera( int id );
 
+extern PLWORK plw;          // camera.cpp
+class ccGame;
+extern ccGame *game;        // camera.cpp
+
 #endif // CAMERA_H

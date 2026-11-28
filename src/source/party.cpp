@@ -7,9 +7,6 @@
 #include "source/spc.h"
 #include "system/font.h"
 
-// belongs in source/camera.h: the debug info records it in camera.cpp
-extern PLWORK plw;
-
 /*
 ================
 ccParty::InitParty

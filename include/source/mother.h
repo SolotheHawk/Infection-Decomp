@@ -362,4 +362,8 @@ int ccLoadOverlay( int num, char *fn );
 void ccSetFileListDungeon();
 void ccSetFileListField();
 
+extern unsigned char ResetOpFlg;  // mother.cpp
+class WORLD_MAN;
+extern WORLD_MAN *worldman;      // mother.cpp
+
 #endif // MOTHER_H

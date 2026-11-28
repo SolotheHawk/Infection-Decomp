@@ -1,6 +1,7 @@
 // roottown.cpp -- ROOTTOWN: a root town's teardown, centre and height
 
 #include "source/roottown.h"
+#include "source/mother.h"
 #include "source/sobj.h"
 #include "source/world_man.h"
 #include "system/libcc3d.h"
@@ -8,25 +9,6 @@
 #include "system/sprite.h"
 #include "system/sysdrawenv.h"
 #include "system/syslayer.h"
-
-// belongs in system/system.h: the debug info records it in system.cpp
-extern ccDrawEnv *cc3d;
-// belongs in a shared header (source/world_man.h)
-extern WORLD_MAN *worldman;
-
-/*
-================
-ccDelLight
-
-invented name: every caller of ccLightGrp::DelGrp on cc3d (gmetc, enesub,
-...) loads the light before cc3d, which only an inline helper taking the
-light as its argument explains; it belongs in a shared header
-================
-*/
-inline void ccDelLight( ccLight *light )
-{
-    cc3d->lightGrp.DelGrp( light );
-}
 
 /*
 ================

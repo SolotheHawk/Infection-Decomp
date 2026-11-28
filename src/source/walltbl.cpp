@@ -4,8 +4,6 @@
 // the unit's data tables (see its retail symbols) are still to do.
 
 #include "source/namemsg.h"
-
-// belongs in source/sdmng.h: the debug info records it in sdmng.cpp
-extern int ORIGINAL_WALL_1;
+#include "source/sdmng.h"
 
 int MAX_WALL_NUM = ORIGINAL_WALL_1;

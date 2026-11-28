@@ -3,6 +3,8 @@
 #include "source/demo.h"
 #include "source/evmng.h"
 #include "source/filelib.h"
+#include "source/camera.h"
+#include "source/mcard.h"
 #include "source/mother.h"
 #include "source/namemsg.h"
 #include "source/opening.h"
@@ -14,11 +16,6 @@
 // records each)
 // retail reaches volumeNum absolutely, never gp-relative: its declaration
 // keeps it out of small data
-extern int volumeNum __attribute__(( section( ".data" ) ));    // mcard.cpp
-extern unsigned char ResetOpFlg;    // mother.cpp
-extern ccDtMenu *dtMenu;        // evmng.cpp
-extern ccSaveData *saveData;    // font.cpp
-extern ccGame *game;            // camera.cpp
 
 // the title screen's model, one per volume
 static ccFileList DemoFileList[] =

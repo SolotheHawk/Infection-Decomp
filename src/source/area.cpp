@@ -6,23 +6,6 @@
 #include "system/libccs2.h"
 #include "system/sysdrawenv.h"
 
-// belongs in system/system.h: the debug info records it in system.cpp
-extern ccDrawEnv *cc3d;
-
-/*
-================
-ccDelLight
-
-invented name: every caller of ccLightGrp::DelGrp on cc3d (gmetc, enesub,
-...) loads the light before cc3d, which only an inline helper taking the
-light as its argument explains; it belongs in a shared header
-================
-*/
-inline void ccDelLight( ccLight *light )
-{
-    cc3d->lightGrp.DelGrp( light );
-}
-
 /*
 ================
 EVENTAREA::EVENTAREA

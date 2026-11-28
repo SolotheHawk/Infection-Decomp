@@ -57,4 +57,13 @@ public:
     unsigned int fogColor;                       // 0xd8
 };
 
+extern ccDrawEnv *cc3d;    // system.cpp
+
+// invented name: every caller of ccLightGrp::DelGrp on cc3d (area, roottown, gmetc, enesub, ...)
+// loads the light before cc3d, which only an inline helper taking the light explains
+inline void ccDelLight( ccLight *light )
+{
+    cc3d->lightGrp.DelGrp( light );
+}
+
 #endif // SYSDRAWENV_H

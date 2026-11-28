@@ -51,4 +51,8 @@ struct ccSaveDataInfo
 };
 void ccMcardInit();
 
+// every retail access to volumeNum, mcard.cpp's own included, is absolute (lui/lw), never
+// gp-relative: it lives in .data, not small data
+extern int volumeNum __attribute__( ( section( ".data" ) ) );
+
 #endif // MCARD_H

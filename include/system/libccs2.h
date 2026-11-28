@@ -91,7 +91,7 @@ public:
     void Decode_Camera();
     ~ccStream();
     void DecodeF_Ambient();
-    ccStream *GetCCSAdrs( char const *name );
+    static ccStream *GetCCSAdrs( char const *name );  // static: retail passes no this
     void DecodeF_OmniLight();
     void Decode_Eff();
     void DecodeF_Pcm();

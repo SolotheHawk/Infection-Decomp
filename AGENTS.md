@@ -33,8 +33,12 @@ info (every type, member, parameter and local, with locals' registers), line tab
   - Rows marked `default` or `MIXED` aren't confirmed: the first match in the unit settles the flags; record the
     evidence in the row. `-O2` and `-O1` have matched the same probes so far; `-opt noschedule` is not an option.
   - `-str readonly`: retail never reaches a string literal gp-relative (small initializer arrays and 8-byte
-    constants do sit in small data), so literals go to `.rodata`. Some game units are `-O2,p` (the `fellow` units:
-    a `nop` at a loop-exit label that only `,p` emits).
+    constants do sit in small data), so literals go to `.rodata`.
+  - Every game unit with a loop has needed `-O2,p` so far (a `nop` at a loop-exit label that only `,p`
+    emits): try it first. A unit whose function exists out of line *and* inlined into its callers in the same
+    unit needs `-inline auto` too (`party`).
+  - A global every retail access reaches absolutely (`lui`/`lw`), never gp-relative, is declared
+    `__attribute__( ( section( ".data" ) ) )` (`volumeNum` in `mcard.h`).
   - `-g` doesn't change code; it gives every function its own section, as in retail.
 - **SCE SDK libraries** (ee-gcc 2.9x): prebuilt library code, linked from the original bytes, not decompiled,
   not counted. **MSL** (Metrowerks' C++ library: `std::vector` and friends): the same.
