@@ -62,25 +62,33 @@ LIGHT_INFO eventarea02Light[1] =
     { 0, "LGT_se1_2lig1" },
 };
 
-/*
-================
-EVENTAREA02::EVENTAREA02
-================
-*/
-#ifdef NON_MATCHING // 00401e00 __ct__11EVENTAREA02Fv MATCH-PENDING: exact through stand-ins SetFogX and ccEffX (invented names)
-// Two stand-ins that belong in shared headers:
+#ifdef NON_MATCHING // stand-ins used by the parked constructor and ChangeBlock
+// Stand-ins that belong in shared headers (invented names):
 //   ccDrawEnv::SetFog( near, far, max, col ) sysdrawenv.h (fogMin 0 is materialized first)
+//   ccClump::ccClump( ccClumpChunk * )       libcc3d.h   (inline: ccCoord constructor, then Init)
 //   ccEff::ccEff( ccEffChunk *, int )        libcc3d.h   (inline: Init)
 inline void SetFogX( float fogNear, float fogFar, float fogMax, unsigned int color )
 {
     cc3d->SetFog( fogNear, fogFar, 0.0f, fogMax, color );
 }
 
+struct ccClumpX : public ccClump
+{
+    ccClumpX( ccClumpChunk *chunk ) { Init( chunk ); }
+};
+
 struct ccEffX : public ccEff
 {
     ccEffX( ccEffChunk *chunk, int fogSw ) { Init( chunk, fogSw ); }
 };
+#endif
 
+/*
+================
+EVENTAREA02::EVENTAREA02
+================
+*/
+#ifdef NON_MATCHING // 00401e00 __ct__11EVENTAREA02Fv MATCH-PENDING: exact through stand-ins SetFogX and ccEffX (invented names)
 EVENTAREA02::EVENTAREA02()
 {
     int i;
@@ -148,6 +156,167 @@ EVENTAREA02::~EVENTAREA02()
         delete LensFlare[i];
     }
 }
+
+/*
+================
+EVENTAREA02::ChangeBlock
+================
+*/
+#ifdef NON_MATCHING // 00402300 ChangeBlock__11EVENTAREA02Fi OPEN: needs stand-ins SetFogX, ccClumpX (invented names); teardown and light setup agree with retail, the ccClump inline constructor spills the new object
+void EVENTAREA02::ChangeBlock( int block )
+{
+    int i;
+    ccDistantLight *dist;
+    ccOmniLight *omni;
+    float amb[4];
+
+    blk = block;
+    for ( i = 0; i < 50; i++ )
+    {
+        delete modelArray[i];
+        modelArray[i] = 0;
+    }
+    for ( i = 0; i < 25; i++ )
+    {
+        delete anmArray[i];
+        anmArray[i] = 0;
+    }
+    for ( i = 0; i < 5; i++ )
+    {
+        delete bg[i];
+        bg[i] = 0;
+    }
+    if ( lightNum )
+    {
+        for ( i = lightNum - 1; i > 0; i-- )
+        {
+            ccDelLight( lightList[i] );
+        }
+    }
+    delete lgtAnm;
+    lgtAnm = 0;
+    delete revAnm;
+    revAnm = 0;
+    if ( block == 0 )
+    {
+        ccDummyPosRotChunk *dmy;
+
+        SetFogX( 250.0f, 7800.0f, 90.0f, 0x323232 );
+        modelNum = 4;
+        anmNum = 0;
+        for ( i = 0; i < modelNum; i++ )
+        {
+            modelArray[i] = new STATICMODEL( ccs, &EA_MODELTABLE02[i] );
+        }
+        for ( i = 0; i < anmNum; i++ )
+        {
+            anmArray[i] = new STATICOBJECT( ccs, &EA_OBJTABLE02[i] );
+        }
+        bg[3] = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2bg1_1", 0 ) );
+        bg[3]->SetFogSw( 0 );
+        bg[2] = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2wa1_1", 0 ) );
+        bg[2]->SetFogSw( 0 );
+        bg[1] = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2cl1_1", 0 ) );
+        bg[1]->SetFogSw( 0 );
+        bg[0] = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2cl2_1", 0 ) );
+        bg[0]->SetFogSw( 0 );
+        lgtAnm = new ccAnm;
+        lgtAnm->SetLightEnv( (ccAnmOption)1 );
+        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_2bac1a", 0 ), 0 );
+        lgtAnm->GetLight( eventarea02Light[0].lightName );
+        if ( lgtAnm->anmIndex )
+        {
+            lgtAnm->_AnimateForward( lgtAnm->frameSpd );
+        }
+        lightNum = 0;
+        lgtAnm->GetAmbient( amb );
+        cc3d->SetAmbient( amb );
+        for ( i = 0; i < sizeof( eventarea02Light ) / sizeof( eventarea02Light[0] ); i++ )
+        {
+            switch ( eventarea02Light[i].type )
+            {
+            case 0:
+                dist = (ccDistantLight *)lgtAnm->GetLight( eventarea02Light[i].lightName );
+                cc3d->lightGrp.AddGrp( dist );
+                worldman->SetLightDirection( dist );
+                lightList[lightNum] = dist;
+                lightNum++;
+                break;
+            case 1:
+                omni = (ccOmniLight *)lgtAnm->GetLight( eventarea02Light[i].lightName );
+                cc3d->lightGrp.AddGrp( omni );
+                lightList[lightNum] = omni;
+                lightNum++;
+                break;
+            }
+        }
+        bgTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_bg", 0 );
+        objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
+        objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
+        floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
+        dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker02", 0 );
+        dmy->pos[3] = dmy->rot[2];
+        worldman->SetStartPos( dmy->pos );
+    }
+    else
+    {
+        ccDummyPosRotChunk *dmy;
+
+        SetFogX( 10000.0f, 15000.0f, 90.0f, 0x323232 );
+        modelNum = 7;
+        anmNum = 1;
+        for ( i = 0; i < modelNum; i++ )
+        {
+            modelArray[i] = new STATICMODEL( ccs, &EA_MODELTABLE0202[i] );
+        }
+        for ( i = 0; i < anmNum; i++ )
+        {
+            anmArray[i] = new STATICOBJECT( ccs, &EA_OBJTABLE0202[i] );
+        }
+        bg[0] = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2bg1_2", 0 ) );
+        bg[0]->SetFogSw( 0 );
+        lgtAnm = new ccAnm;
+        lgtAnm->SetLightEnv( (ccAnmOption)1 );
+        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_2bac2a", 0 ), 0 );
+        lgtAnm->GetLight( eventarea0202Light[0].lightName );
+        if ( lgtAnm->anmIndex )
+        {
+            lgtAnm->_AnimateForward( lgtAnm->frameSpd );
+        }
+        lightNum = 0;
+        lgtAnm->GetAmbient( amb );
+        cc3d->SetAmbient( amb );
+        for ( i = 0; i < sizeof( eventarea0202Light ) / sizeof( eventarea0202Light[0] ); i++ )
+        {
+            switch ( eventarea0202Light[i].type )
+            {
+            case 0:
+                dist = (ccDistantLight *)lgtAnm->GetLight( eventarea0202Light[i].lightName );
+                cc3d->lightGrp.AddGrp( dist );
+                worldman->SetLightDirection( dist );
+                lightList[lightNum] = dist;
+                lightNum++;
+                break;
+            case 1:
+                omni = (ccOmniLight *)lgtAnm->GetLight( eventarea0202Light[i].lightName );
+                cc3d->lightGrp.AddGrp( omni );
+                lightList[lightNum] = omni;
+                lightNum++;
+                break;
+            }
+        }
+        bgTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_bg", 0 );
+        objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
+        objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
+        floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
+        dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker01_2", 0 );
+        dmy->pos[3] = dmy->rot[2];
+        worldman->SetStartPos( dmy->pos );
+        revAnm = new ccAnm;
+        revAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_2la1a", 0 ), 0 );
+    }
+}
+#endif
 
 /*
 ================
