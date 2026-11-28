@@ -1,4 +1,4 @@
-// lattice.cpp -- TODO: one-line purpose
+// lattice.cpp -- ccLattice: a grid of vertices drawn as GS packets (its trail kept in a 16-entry ring)
 
 #include "source/lattice.h"
 #include "source/mother.h"

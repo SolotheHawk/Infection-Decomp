@@ -1,4 +1,4 @@
-// gameover.cpp -- TODO: one-line purpose
+// gameover.cpp -- the game-over screen: its thread and the TV noise effect (ccGameOverNoise)
 
 #include <stdlib.h>
 

@@ -1,4 +1,4 @@
-// gmfood.cpp -- TODO: one-line purpose
+// gmfood.cpp -- ccGimFood: the food gimmick, its entry, rolling and removal
 
 #include "source/gmfood.h"
 #include <math.h>

@@ -1,4 +1,4 @@
-// sobj.cpp -- TODO: one-line purpose
+// sobj.cpp -- STATICOBJECT and STATICMODEL: a field's static objects and models, placed, animated and drawn
 
 #include "source/sobj.h"
 #include <math.h>

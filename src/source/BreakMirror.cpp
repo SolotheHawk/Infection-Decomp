@@ -1,4 +1,4 @@
-// BreakMirror.cpp -- TODO: one-line purpose
+// BreakMirror.cpp -- BreakMirror: the breaking-mirror effect, its pieces' setup and animation
 
 #include "source/BreakMirror.h"
 #include <math.h>
