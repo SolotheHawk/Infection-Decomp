@@ -1,6 +1,10 @@
 // lattice.cpp -- TODO: one-line purpose
 
 #include "source/lattice.h"
+#include "source/mother.h"
+#include "source/world_man.h"
+#include "system/sysmem.h"
+#include "system/syslayer.h"
 
 // each colour code's RGBA, one word per channel pair
 static unsigned long latticeAttributeColorTable[8][2] =
@@ -176,16 +180,79 @@ void ccLattice::NextVertex()
 ccLattice::Disp
 ================
 */
-#ifdef NON_MATCHING // 0057a470 Disp__9ccLatticeFv
 void ccLattice::Disp()
 {
-    ccLayer *alp;                            // v0
-    int y2;                                  // s2
-    int y1;                                  // s1
-    int x1;                                  // s0
-    int j;                                   // a1
-    int i;                                   // a0
-    // TODO
+    int i;
+    int j;
+    int x1;
+    int y1;
+    int y2;
+    ccLayer *alp;
+
+    if ( head != tail )
+    {
+        if ( !packetTop )
+        {
+            sortZ = 0.0f;
+            flip = 0;
+            packetSize = maxX * ( maxY - 1 ) * 4 + 6;
+            packetTop = (ccQW *)ccMalloc( packetSize * 32 );
+        }
+        alp = ccLayer::active;
+        worldman->SetActiveLayer( 3 );
+        y1 = 0;
+        MakePacket( head, y1, 1, 1 );
+        for ( ;; )
+        {
+            y2 = y1 + 1;
+            x1 = head + 1;
+            if ( x1 >= 16 )
+            {
+                x1 = 0;
+            }
+            while ( x1 != tail )
+            {
+                MakePacket( x1, y1, y2, 0 );
+                x1++;
+                if ( x1 >= 16 )
+                {
+                    x1 = 0;
+                }
+            }
+            MakePacket( x1, y1, y2, 0 );
+            y1++;
+            if ( y1 >= maxY - 1 )
+            {
+                break;
+            }
+            MakePacket( head, y1, y1 + 1, 1 );
+        }
+    }
+    // retail restores the active layer even when head == tail, where alp was never read
+    SendPacket();
+    ccLayer::active = alp;
+    for ( i = 0, j = 0; i < 16; i++ )
+    {
+        if ( vertex[i].cnt > 0 )
+        {
+            if ( --vertex[i].cnt <= 0 )
+            {
+                vertex[i].cnt = 0;
+                j++;
+                if ( --tail < 0 )
+                {
+                    tail = 15;
+                }
+            }
+        }
+        else
+        {
+            j++;
+        }
+    }
+    if ( j == 16 && head != tail )
+    {
+        tail = head;
+    }
 }
-#endif
 
