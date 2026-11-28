@@ -11,6 +11,15 @@
 class ccTscb;
 class ccPcmSound;
 
+// invented names: the PCM ring buffer is PCM_BLOCK_NUM blocks of PCM_BLOCK_SIZE bytes
+#define PCM_BLOCK_SIZE  1024
+#define PCM_BLOCK_NUM   256
+
+// invented names: the requests StartPlay, EndPlay and Close post to the play thread (param[1])
+#define PCM_CMD_START   0x01
+#define PCM_CMD_END     0x02
+#define PCM_CMD_CLOSE   0x04
+
 class ccPcmSound
 {   // size 0x1c
 public:

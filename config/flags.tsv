@@ -134,7 +134,7 @@ source/merchan.cpp	-O2	delay 0/9
 source/message.cpp	-O2	delay 0/23
 source/mother.cpp	-O2	delay 0/31
 source/mpeg.cpp	-O2	probe: voBufIsFull
-source/mwUtils_PS2.c	-O2	delay 0/3
+source/mwUtils_PS2.c	-O2	delay 0/3; mwLoadOverlay byte-exact at -O2 (probe SDK declarations); -O3 and up change mwInit and mwBload
 source/opening.cpp	-O2	delay 0/31
 source/particle.cpp	-O2	delay 0/41
 source/party.cpp	-O2	delay 0/10
@@ -180,8 +180,8 @@ system/libcc3d.cpp	-O4,p	probe: ccEffObj::Animate, CheckAnimate
 system/libccs.cpp	-O4,p	delay 35/36
 system/libccs2.cpp	-O4,p	delay 72/72
 system/libhit.cpp	-O2	delay 0/26
-system/main.cpp	-O2	default
-system/oakdebug.cpp	-O2	default
+system/main.cpp	-O2	main byte-exact at -O2 with the pending shared declarations
+system/oakdebug.cpp	-O2	default: both functions are an empty jr ra, which every level emits; unconfirmed
 system/ringbuff.cpp	-O2	delay 0/25
 system/shadow.cpp	-O4,p	delay 16/17
 system/sprite.cpp	-O2	delay 0/14
@@ -195,7 +195,7 @@ system/syshelper.cpp	-O2	MIXED delay 8/13: check per function
 system/syslayer.cpp	-O4,p	probe: ccLayer::Del
 system/sysmem.cpp	-O2	MIXED delay 4/6: check per function
 system/syspad.cpp	-O4,p	delay 5/6
-system/syspcm.cpp	-O4,p	delay 8/9
+system/syspcm.cpp	-O4,p	delay 8/9; GetWriteBlock, ccPsmSoundPlayTh match at -O4,p (seven more exact with probe declarations)
 system/system.cpp	-O4,p	delay 12/13
 system/sysview.cpp	-O4,p	delay 8/8
 system/thread.cpp	-O2	delay 0/13
