@@ -1,0 +1,106 @@
+// sprite.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef SPRITE_H
+#define SPRITE_H
+
+#include "sdk/sce.h"
+
+struct ccSpriteTex;
+class ccSprite;
+union ccDma;
+class ccLayer;
+class ccBltGrp;
+class ccTexChunk;
+class ccClutChunk;
+
+class ccSprite
+{   // size 0xd0
+public:
+    ccSprite();
+    void MakePacket(int code, int t);
+    ~ccSprite();
+    void Trans();
+    void MakePacketStr(char *str, int t);
+    void SetPrim(int m, int t);
+    void SetTag(ccSpriteTex *t);
+    void SetTex(char *ccs, char *chunk, int tr);
+    void CopyTex(ccSprite *m);
+    void SendPacket();
+
+    int flipFlag;                                // 0x00
+    int ctrl;                                    // 0x04
+    int type;                                    // 0x08
+    int nreg;                                    // 0x0c
+    unsigned long tag[2];                        // 0x10
+    int packetNum;                               // 0x20
+    int packetMax;                               // 0x24
+    int packetSize;                              // 0x28
+    ccDma *packet;                               // 0x2c
+    float transp;                                // 0x30
+    float cx;                                    // 0x34
+    float cy;                                    // 0x38
+    float rot;                                   // 0x3c
+    float dx;                                    // 0x40
+    float dy;                                    // 0x44
+    float sx;                                    // 0x48
+    float sy;                                    // 0x4c
+    int su;                                      // 0x50
+    int sv;                                      // 0x54
+    int wu;                                      // 0x58
+    int wv;                                      // 0x5c
+    int wi;                                      // 0x60
+    unsigned long color[4][2];                   // 0x68
+    ccLayer *layer;                              // 0xa8
+    int alphaBlendType;                          // 0xac
+    sceGsTex0 tex0;                              // 0xb0
+    sceGsTex1 tex1;                              // 0xb8
+    ccBltGrp *bltGrp;                            // 0xc0
+    ccTexChunk *texChunk;                        // 0xc4
+    ccClutChunk *clutChunk;                      // 0xc8
+};
+
+struct ccSpriteZbuf
+{   // size 0x30
+    _sceDmaTag nextTag;                          // 0x00
+    sceGifTag giftag;                            // 0x10
+    sceGsZbuf zbuf;                              // 0x20
+    long zbufaddr;                               // 0x28
+};
+
+class ccMask : public ccSprite
+{   // size 0xd8
+public:
+    void MakePacketS(int code, int t);
+    void SendPacketS();
+    ~ccMask();
+    ccMask(int m, int ms);
+
+    ccSprite *msp;                               // 0xd0
+};
+
+struct ccSpriteTex
+{   // size 0x90
+    _sceDmaTag nextTag;                          // 0x00
+    sceGifTag giftag;                            // 0x10
+    sceGsTest test;                              // 0x20
+    long testaddr;                               // 0x28
+    sceGsZbuf zbuf;                              // 0x30
+    long zbufaddr;                               // 0x38
+    sceGsTexflush texflush;                      // 0x40
+    long texflushaddr;                           // 0x48
+    sceGsTex0 tex0;                              // 0x50
+    long tex0addr;                               // 0x58
+    sceGsTex1 tex1;                              // 0x60
+    long tex1addr;                               // 0x68
+    sceGsClamp clamp1;                           // 0x70
+    long clamp1addr;                             // 0x78
+    sceGsAlpha alpha1;                           // 0x80
+    long alpha1addr;                             // 0x88
+};
+
+#endif // SPRITE_H

@@ -1,0 +1,255 @@
+// boss.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef BOSS_H
+#define BOSS_H
+
+#include "source/common.h"
+#include "system/font.h"
+#include "sdk/sce.h"
+#include "system/libhit.h"
+#include "system/libcc3d.h"
+#include "system/libccs2.h"
+
+class ccChar;
+class ccClump;
+class ccBoss;
+class ccBossAfterImageEx;
+struct ENTRYAFTERIMAGE_T;
+class ccAnm;
+class ccIBossEff;
+class ccBossBlur;
+class ccBossCam;
+class ccStream;
+class ccBossAfterImageManager;
+class ccLayer;
+class ccScFade;
+class ccTscb;
+struct ccSkillParam;
+
+struct ccBossParam
+{   // size 0x66
+    ccCharParamElement real;                     // 0x00
+    ccCharParamElement temp;                     // 0x20
+    ccCharParamElement time;                     // 0x40
+    short PP;                                    // 0x60
+    short PPcount;                               // 0x62
+    short PPrestore;                             // 0x64
+};
+
+struct ENTRYAFTERIMAGE_T
+{   // size 0x50
+    unsigned int color;                          // 0x00
+    float colorAlpha;                            // 0x04
+    float colorSpd;                              // 0x08
+    float maxFrame;                              // 0x0c
+    float transparency;                          // 0x10
+    float transSpd;                              // 0x14
+    sceVu0FVECTOR ss;                            // 0x20
+    float es[4];                                 // 0x30
+    float scaleTime;                             // 0x40
+};
+
+class ccBossAfterImageEx : public ccCoord
+{   // size 0x290
+public:
+    ~ccBossAfterImageEx();
+    void Init(ccAnm *l_anm, float *p, float *d, ENTRYAFTERIMAGE_T *eai, unsigned int );
+    int Draw();
+    void Release();
+    ccBossAfterImageEx();
+
+    ccBossAfterImageManager *m_mngr;             // 0x90
+    ccAnm m_anm __attribute__( ( aligned( 16 ) ) ); // 0xa0
+    float m_pos[4];                              // 0x1b0
+    float m_dirc[4];                             // 0x1c0
+    float m_scale[4];                            // 0x1d0
+    ENTRYAFTERIMAGE_T m_eai;                     // 0x1e0
+    int m_bDrawing;                              // 0x230
+    sceVu0FMATRIX dbg_mat;                       // 0x240
+    void (*m_preDrawCB)(ccAnm *);                // 0x280
+};
+
+class ccBossAfterImageManager
+{   // size 0x29050
+public:
+    ccBossAfterImageManager();
+    void Release();
+    ccBossAfterImageEx * EntryAfterImageAnm(ccAnm *a, ENTRYAFTERIMAGE_T *eai, float *p, float *d);
+
+    ccBossAfterImageEx afterImgs[256];           // 0x00
+    float pos[4];                                // 0x29000
+    float dirc[4];                               // 0x29010
+    int maxAfterImgs;                            // 0x29020
+    int bInitialized;                            // 0x29024
+    int blendType;                               // 0x29028
+
+    virtual ~ccBossAfterImageManager();
+    float m_shadowVector[4];                     // 0x29030
+    float m_shadowLength;                        // 0x29040
+    void (*m_setPreDrawCB)(ccAnm *);             // 0x29044
+};
+
+class ccBoss : public ccChar
+{   // size 0x29350
+public:
+    int CheckStageEffect(int id);
+    void DrawStageEffect();
+    void DrawBossEffect();
+    int BeginStageEffect(int rgba, int t0, int t1, int t2);
+    void Draw();
+    void SetBlendTypeAfterImage(unsigned char t);
+    void EndStageEffect(int &id, int rgba, int t);
+    void OffBossCamera();
+    void CalcEffectCameraPos(float *tpos, float d, float *p);
+    ccBoss();
+    ccBossAfterImageEx * EntryAfterImage(ENTRYAFTERIMAGE_T *eai);
+    void LockPlayer(int chatExcept);
+    void InitBossCamera(float height, float depth);
+    ccIBossEff * BeginDeadEffect(float dist, float height);
+    void EraseCmndTarget();
+    void InitAfterImage(ccAnm *, int );
+    void UnlockPlayer();
+    void DrawAfterImages();
+    void ReleaseAfterImage();
+    ccBossAfterImageEx * EntryAfterImageAnm(ccAnm *a, float *p, float *d, ENTRYAFTERIMAGE_T *eai);
+    void EntryCmndTarget();
+    void InitStageEffect();
+    void InitBossEffect(int );
+    void InitCenterPos();
+
+    ccBossParam param;                           // 0xe0
+    ccBossBlur *bossBlur;                        // 0x148
+    ccBossCam *bossCam;                          // 0x14c
+    int bossCamSW;                               // 0x150
+    ccStream *ccscEff;                           // 0x154
+    sceVu0FVECTOR targetPos;                     // 0x160
+    float targetPosP[4];                         // 0x170
+    float targetDist;                            // 0x180
+    float targetDirc;                            // 0x184
+    float moveSpd;                               // 0x188
+    float moveDirc;                              // 0x18c
+    float moveVector[4];                         // 0x190
+    short stopCount;                             // 0x1a0
+    short actNum;                                // 0x1a2
+    short actProccess;                           // 0x1a4
+    short actCount;                              // 0x1a6
+    char * *actAnmTbl;                           // 0x1a8
+
+    virtual void PreDrawAnm();
+    virtual ccChar * SelectTarget(int targetType, float radius);
+    virtual int IsValidArea(float *_posP);
+    virtual void CalcTargetInfo();
+    virtual ~ccBoss();
+    virtual void Main();
+    virtual void Move();
+    virtual void Affect();
+    virtual void ChangeAction(short n, short forbid, int af);
+    virtual int CheckActNum();
+    virtual void DrawParts(ccAnm *pa, int cf);
+    virtual void DrawPartsClump(ccClump *pa);
+    virtual void ExecPattern(int pat, int p0, int p1, int p2);
+    virtual int ExecPatternIndex(int *patTbl, int index);
+    virtual void SetPatternTbl(int *tbl);
+    virtual void ChangeNextPattern();
+    virtual int CheckEpitaph();
+    virtual int CheckExit();
+    virtual void OffExit();
+    virtual void OnExit();
+    virtual void OffDraw();
+    virtual void OnDraw();
+    virtual void OffBodyHit();
+    virtual void OnBodyHit();
+    virtual void OffCheatHP();
+    virtual void OnCheatHP();
+    virtual short GetPP();
+    virtual short GetMaxPP();
+    virtual void SpdUp(float ms, float rate);
+    virtual void SpdDown(float ms, float rate);
+    virtual void SetMaster(ccBoss *m, int n);
+    virtual void Order(int on);
+    virtual int CheckSlaveID();
+    virtual void Action();
+    virtual void Think();
+    virtual void Slave();
+    float actPos[4];                             // 0x1b0
+    float actDirc[4];                            // 0x1c0
+    char actForbid;                              // 0x1d0
+    char anmStatus;                              // 0x1d1
+    char stop;                                   // 0x1d2
+    char cheatHP;                                // 0x1d3
+    char exit;                                   // 0x1d4
+    char drawSW;                                 // 0x1d5
+    char bodyHitSW;                              // 0x1d6
+    char lockPlayer;                             // 0x1d7
+    char epitaph;                                // 0x1d8
+    int menuForbid;                              // 0x1dc
+    float centerPos[4];                          // 0x1e0
+    float centerPosP[4];                         // 0x1f0
+    float centerDist;                            // 0x200
+    float centerDirc;                            // 0x204
+    int *patTbl;                                 // 0x208
+    int patIndex;                                // 0x20c
+    int patNum;                                  // 0x210
+    int waitPatNum;                              // 0x214
+    sceVu0FVECTOR dashPos;                       // 0x220
+    float dashPrevPos[4];                        // 0x230
+    ccCharHit bodyHit;                           // 0x240
+    ccBoss * slaveCtrl[4];                       // 0x290
+    int slaveNum[4];                             // 0x2a0
+    ccBoss *master;                              // 0x2b0
+    int slaveID;                                 // 0x2b4
+    int orderNum;                                // 0x2b8
+    int m_bEraseTarget;                          // 0x2bc
+    int m_bBodyHitOnErase;                       // 0x2c0
+    ccBossAfterImageManager m_aiMngr;            // 0x2d0
+    unsigned char m_bUseAfterImage;              // 0x29320
+    char drawAfterImageSW;                       // 0x29321
+    int m_stopTime __attribute__( ( aligned( 8 ) ) ); // 0x29328
+    int m_stopCounter;                           // 0x2932c
+    char useBossEffect;                          // 0x29330
+    char effSW;                                  // 0x29331
+    int bReserveForbidMenu;                      // 0x29334
+    int bReserveForbidChatExcept;                // 0x29338
+    char stageSW;                                // 0x2933c
+    ccLayer *stageLayer;                         // 0x29340
+    ccScFade *scStageFade;                       // 0x29344
+    char useStageEff;                            // 0x29348
+    int bStageEffFlag;                           // 0x2934c
+};
+
+struct CinemaDataSet
+{   // size 0x10
+    float TopX;                                  // 0x00
+    float TopY;                                  // 0x04
+    float BotX;                                  // 0x08
+    float BotY;                                  // 0x0c
+};
+
+struct ccDispDrainBoss
+{   // size 0x14
+    int eflag;                                   // 0x00
+    ccClump *cmp;                                // 0x04
+    ccAnm *anm;                                  // 0x08
+    ccClump *cmpd;                               // 0x0c
+    ccAnm *anmd;                                 // 0x10
+};
+
+struct CINEMASKILLNAME_T
+{   // size 0xc
+    char *ccsName;                               // 0x00
+    char *texName;                               // 0x04
+    int nameIndex;                               // 0x08
+};
+void ccSetFileListBoss(int bn);
+ccTscb * ccBossEntryStart(int bn);
+int ccBossSkillDamage(ccBoss *attacker, ccChar *target, int skillID);
+int ccBossSkillDamage(ccBoss *attacker, float *tPos, ccSkillParam *skillParam);
+ccSkillParam * ccGetBossSkillParam(int skillID);
+int ccBossSkillDamage(ccBoss *attacker, float *tPos, int skillID);
+
+#endif // BOSS_H

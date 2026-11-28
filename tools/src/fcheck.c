@@ -128,10 +128,11 @@ static void LoadRetail( const char *isoDir )
         snprintf( path, sizeof path, "%s/%s", isoDir, g_ovlFile[o] );
         prg = Slurp( path, &size );
         if ( !prg || memcmp( prg, "MWo3", 4 ) ) die( "bad overlay", path );
-        /* MWo3: 0x40-byte header (magic, id, load address, text, data, bss sizes, ...), then text + data */
+        /* MWo3: the whole file loads at its load address, the 0x40-byte header included
+           (magic, id, load address, sizes, init addresses, name); the first function follows it */
         g_ovl[o].base = rd32( prg + 8 );
-        g_ovl[o].img  = prg + 0x40;
-        g_ovl[o].size = rd32( prg + 12 ) + rd32( prg + 16 );
+        g_ovl[o].img  = prg;
+        g_ovl[o].size = (uint32_t)size;
     }
     if ( !g_gp ) die( "no gp value in .reginfo", NULL );
 }

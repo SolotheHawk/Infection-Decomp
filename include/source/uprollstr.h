@@ -1,0 +1,57 @@
+// uprollstr.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef UPROLLSTR_H
+#define UPROLLSTR_H
+
+#include "source/gamectrl.h"
+
+class ccList2;
+class ccDamUprStr;
+class ccChar;
+
+class ccList2
+{   // size 0x8
+public:
+    ~ccList2();
+
+    ccList2 *before;                             // 0x00
+    ccList2 *next;                               // 0x04
+};
+
+class ccUprollStr
+{   // size 0x2cc
+public:
+    ccUprollStr();
+    void Draw();
+    void Ctrl();
+    void AddStr(char const *str, int fontColor, int fontType, float _sx, float _sy);
+
+    ccUprollStrLine line[16];                    // 0x00
+    short lineNum;                               // 0x2c0
+    short lineTop;                               // 0x2c2
+    short x;                                     // 0x2c4
+    short y;                                     // 0x2c6
+    unsigned char dispSw;                        // 0x2c8
+};
+
+class ccDamUprStr
+{   // size 0x2d8
+public:
+    void ResetAll();
+    void CtrlAll();
+    ccDamUprStr * AddStr(char const *str, int col, int ftype, ccChar *ch, float sx, float sy);
+    void DrawAll();
+    static ccList2 root;
+
+    ccList2 list;                                // 0x00
+    ccChar *ch;                                  // 0x08
+    ccUprollStr uproll;                          // 0x0c
+};
+int ccConditionIconNum(ccChar *cmnd);
+
+#endif // UPROLLSTR_H

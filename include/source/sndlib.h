@@ -1,0 +1,100 @@
+// sndlib.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef SNDLIB_H
+#define SNDLIB_H
+
+class ccChar;
+class ccAnmNote;
+struct STREAMDATA;
+
+struct VOICE_DATA
+{   // size 0x8
+    int ofs;                                     // 0x00
+    int siz;                                     // 0x04
+};
+
+struct SE_NT
+{   // size 0x8
+    int code;                                    // 0x00
+    char note;                                   // 0x04
+    char velocity;                               // 0x05
+    short dummy;                                 // 0x06
+};
+
+struct SETBL
+{   // size 0x8
+    char progNo;                                 // 0x00
+    char port;                                   // 0x01
+    char ch;                                     // 0x02
+    char note;                                   // 0x03
+    char velocity;                               // 0x04
+    char dummy;                                  // 0x05
+    short decay;                                 // 0x06
+};
+
+struct VOICE_BANK
+{   // size 0x40
+    unsigned int ofs;                            // 0x00
+    unsigned int siz;                            // 0x04
+    unsigned int mode;                           // 0x08
+    unsigned int vol;                            // 0x0c
+    char fName[48];                              // 0x10
+};
+void ccAllSoundOff(void);
+void ccSetOutputMode(int mode);
+int ccSeOn3DLoop(int code, float *pos);
+void ccSeOn3DNote(int code, float *pos, char note);
+void ccSeOn(int code);
+void ccSqFade(int sqId, unsigned short per, int t, unsigned char sw);
+void ccSeSetParamEnemy(unsigned int param, ccChar *ch, int category);
+void ccEvVoiceStop(void);
+void ccPortVolSet(int port, unsigned short vol);
+void ccSndGateHackCtrl(void);
+void ccSndGateHack(int sw);
+void ccPgBgmEnd(int param);
+void ccEvVoiceRequest(int evNum, int mesNum);
+void ccSoundFadeOut(void);
+void ccSndBgmCtrl(void);
+void waterTest(void);
+void ccSndEvRequest(int cmd, int param1, int param2, int param3);
+void ccPgBgmInit(void);
+void ccSeSetParamInu(unsigned int param, ccChar *ch);
+void wavPlay(void);
+void ccSetBgmVol(int vol);
+void ccVoiceRequest(int id, int mesNum);
+void ccSeSetParamSPC(unsigned int param, ccChar *ch);
+void ccSqPlayVol(int sqId, unsigned short vol);
+void ccSeOffLoop(int code, int id);
+int ccCheckVoiceGrp(int id);
+int ccWordsPlay(int code, ccChar *cp);
+void ccSndMoviePlayer(int sw, int playNum);
+void ccBgmPlay(int code);
+void skillVoicePlay(void);
+void ccMesVoicePlay(void);
+void ccSqPlay(int sqId);
+void ccSeOnPCStep(ccChar *pc);
+void ccSeSetParamPC(unsigned int param, ccChar *ch, int ccstype);
+void ccSeOn3D(int code, float *pos);
+void ccVoicePgFood(int id);
+void tobjSeLoopStart(float *);
+void ccSetInputVol(int vol);
+void ccBgmStop(void);
+void ccSndChangeOption(void);
+void ccSndGameOver(void);
+void ccSetMainVol(int vol);
+void bgmBreed(void);
+void ccSndStreamSE(ccAnmNote *note);
+void evVoicePlay(void);
+void bgmChurch(void);
+void ccSetSeVol(int vol);
+void ccSeOnNote(int code, char note);
+void ccSndStreamCtrl(int code, STREAMDATA *sdata, int param);
+void ccSqStop(int sqId);
+void tobjSeLoop(float *pos, float alpha);
+
+#endif // SNDLIB_H

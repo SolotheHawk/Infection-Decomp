@@ -1,0 +1,186 @@
+// book.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef BOOK_H
+#define BOOK_H
+
+#include "system/font.h"
+#include "source/filelib.h"
+#include "source/sdmng.h"
+#include "source/evmng.h"
+
+struct BOOKITEM;
+class ccMask;
+class ccMenuWindow;
+class ccLayer;
+class ccKanji;
+struct ccEntryParam;
+class ccStream;
+
+struct CHARINFO
+{   // size 0x78
+    char name[32];                               // 0x00
+    int tradeNum;                                // 0x20
+    int isFriend;                                // 0x24
+    int isOnline;                                // 0x28
+    ccItemList item[16];                         // 0x2c
+    int friendship;                              // 0x6c
+    int partyTime;                               // 0x70
+    int present;                                 // 0x74
+};
+
+struct ENEMYINFO
+{   // size 0x24
+    char name[32];                               // 0x00
+    int killCnt;                                 // 0x20
+};
+
+struct SCROLL_INFO
+{   // size 0x14
+    int pageIndexNum;                            // 0x00
+    int pageIndex;                               // 0x04
+    int allIndexNum;                             // 0x08
+    int allIndex;                                // 0x0c
+    int pageTop;                                 // 0x10
+};
+
+class BOOK
+{   // size 0x4d24
+public:
+    void PadControl();
+    void Draw();
+    void GetBookItem(BOOKITEM *itemtbl, int value, int type, int sel);
+    int BookAddItem(BOOKITEM *);
+    void PadControl08();
+    void PadControl03();
+    void PadControl02();
+    void PadControl01();
+    void PadControl07();
+    void PadControl06();
+    void PadControl05();
+    void PadControl04();
+    BOOK(int t);
+    int CheckBookLimit(int idx, int val);
+    void CheckItemGet08();
+    void CheckItemGet04();
+    void CheckItemGet05();
+    void CheckItemGet06();
+    void CheckItemGet07();
+    void CheckItemGet01();
+    void CheckItemGet02();
+    void CheckItemGet03();
+    void Disp06();
+    void Disp07();
+    void Disp04();
+    void Disp05();
+    void Disp02();
+    void Disp03();
+    void Disp01();
+    void GetBook08Item(BOOKITEM *itemtbl, int type, int sel, int num, int );
+    void GetBook04Item(BOOKITEM *itemtbl, int type, int sel, int num, int );
+    void GetBook07Item(BOOKITEM *itemtbl, int type, int sel, int num, int );
+    void GetBook06Item(BOOKITEM *itemtbl, int type, int sel, int num, int );
+    void GetBook01Item(BOOKITEM *itemtbl, int type, int sel, int num, int );
+    void Disp08();
+    void GetBook03Item(BOOKITEM *itemtbl, int type, int sel, int num, int );
+    void GetBook02Item(BOOKITEM *itemtbl, int type, int sel, int num, int );
+    void CheckItemGet();
+
+    int type;                                    // 0x00
+    ccMask *bg;                                  // 0x04
+    ccMenuWindow *win;                           // 0x08
+    ccMenuWindow *button;                        // 0x0c
+    ccLayer *buttonLayer;                        // 0x10
+    ccKanji *title;                              // 0x14
+    ccKanji * msg[140];                          // 0x18
+    int sel;                                     // 0x248
+    CHARINFO charData[68];                       // 0x24c
+    ENEMYINFO enemyData[303];                    // 0x222c
+    int scrollTop;                               // 0x4cc8
+    int isSubWinOpen;                            // 0x4ccc
+    int now;                                     // 0x4cd0
+    int wait;                                    // 0x4cd4
+    int msgDispFlag;                             // 0x4cd8
+    int countOver;                               // 0x4cdc
+    int checkValue[5];                           // 0x4ce0
+    int helpDisp;                                // 0x4cf4
+    SCROLL_INFO scrollInfo;                      // 0x4cf8
+    int keyWait;                                 // 0x4d0c
+    int curX;                                    // 0x4d10
+    int curY;                                    // 0x4d14
+    int selMax;                                  // 0x4d18
+    int cancelFlag;                              // 0x4d1c
+    int exit;                                    // 0x4d20
+};
+
+struct BOOKITEM
+{   // size 0xc
+    int cnt;                                     // 0x00
+    int category;                                // 0x04
+    int item;                                    // 0x08
+};
+
+struct ccEntry
+{   // size 0x48
+    int exist;                                   // 0x00
+    ccChar * (*func)(ccEntry *);                 // 0x04
+    int esize;                                   // 0x08
+    ccEntryParam *ep;                            // 0x0c
+    ccStream *ccsc;                              // 0x10
+    ccStream *ccsc2;                             // 0x14
+    char (*anm)[30];                             // 0x18
+    char clut[30] __attribute__( ( aligned( 8 ) ) ); // 0x20
+    ccFileList fileList;                         // 0x40
+};
+
+struct ccNpcParam
+{   // size 0x24
+    ccCharBaseParam base;                        // 0x00
+};
+
+struct ccEnemyParamData
+{   // size 0x68
+    ccCharBaseParam base;                        // 0x00
+    short maxHP;                                 // 0x24
+    short maxSP;                                 // 0x26
+    ccCharParamElement elm;                      // 0x28
+    ccBattleEffect beff;                         // 0x48
+    short maxPP;                                 // 0x52
+    short pDefPP;                                // 0x54
+    short mDefPP;                                // 0x56
+    int item[3];                                 // 0x58
+    short Exdefense;                             // 0x64
+};
+
+struct ccEnemyTable
+{   // size 0x1c0
+    ccEnemyParamData param;                      // 0x00
+    ccEntry entry;                               // 0x68
+    ccEnemyThinkParam think;                     // 0xb0
+    ccEnemySkillParam skill;                     // 0xd8
+};
+
+struct ccGimmickParam
+{   // size 0x24
+    ccCharBaseParam base;                        // 0x00
+};
+
+struct ccGimmickTable
+{   // size 0x70
+    ccGimmickParam param;                        // 0x00
+    ccEntry entry;                               // 0x28
+};
+
+struct BOOKITEMDATA
+{   // size 0x8
+    int category;                                // 0x00
+    int item;                                    // 0x04
+};
+void ccThBookDelete(void *);
+void ccThBook(void *data);
+
+#endif // BOOK_H

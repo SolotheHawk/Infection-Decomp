@@ -1,0 +1,60 @@
+// sysdrawenv.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef SYSDRAWENV_H
+#define SYSDRAWENV_H
+
+#include "system/libcc3d.h"
+#include "sdk/sce.h"
+
+class ccDrawEnv;
+class ccLightGrp;
+class ccShadowPacket;
+
+class ccDrawEnv
+{   // size 0xe0
+public:
+    void SetFogBlend(float rate, unsigned int color);
+    void SetLightNormal(float *n1, float *n2, float *n3);
+    void SetFog(float fogNear, float fogFar, unsigned int color);
+    void SetFog(float fogNear, float fogFar, float fogMin, float fogMax, unsigned int color);
+    void SetLightColor(float *c1, float *c2, float *c3, float *ambient);
+    void SetMipmap(int k, int l);
+    unsigned int GetAmbient();
+    ccDrawEnv();
+    void ResetFogBlend();
+    void Reset();
+    void SetLightMatrix(float (*lightNormal)[4], float (*lightColor)[4], float *checkPos);
+    void SetAmbient(float *ambient);
+    void SetAmbient(unsigned int amb);
+    void GetAmbient(float *amb);
+    void SetMipmapMode(int mmag, int mmin);
+    static ccDrawEnv *active;
+
+    float lightColor[4][4];                      // 0x00
+    float lightNormal[4][4];                     // 0x40
+    ccLightGrp lightGrp;                         // 0x80
+    ccLightGrp *localLightGrp;                   // 0x88
+    ccShadowPacket *shadowPacket;                // 0x8c
+    float shadowVector[4];                       // 0x90
+    float shadowLength;                          // 0xa0
+    unsigned char shadowAlpha;                   // 0xa4
+    sceGsTex1 tex1;                              // 0xa8
+    float blendRate;                             // 0xb0
+    unsigned int blendColor;                     // 0xb4
+    float fogNear;                               // 0xb8
+    float fogFar;                                // 0xbc
+    float nearRate;                              // 0xc0
+    float farRate;                               // 0xc4
+    float fMin;                                  // 0xc8
+    float fMax;                                  // 0xcc
+    float fogA;                                  // 0xd0
+    float fogB;                                  // 0xd4
+    unsigned int fogColor;                       // 0xd8
+};
+
+#endif // SYSDRAWENV_H

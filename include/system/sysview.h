@@ -1,0 +1,65 @@
+// sysview.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef SYSVIEW_H
+#define SYSVIEW_H
+
+#include "sdk/sce.h"
+
+class ccCam;
+class ccView;
+
+class ccView
+{   // size 0x280
+public:
+    void ApplyLayerScreenMatrix(int *ivec, float *fvec);
+    void GetWindowPos(int *pos);
+    void SetView(ccCam const &cam, float (*mat)[4]);
+    void GetScreenClip(float *pos);
+    void GetScreenClip(int *pos);
+    void SetLayerCenter(float _fcx, float _fcy);
+    void SetAspect(float _ax, float _ay);
+    void SetFrame(float x, float y, float w, float h, float cx, float cy, float ax, float ay);
+    static ccView *root;
+
+    ccView *next;                                // 0x00
+    sceVu0FMATRIX fview;                         // 0x10
+    float world_view[4][4];                      // 0x50
+    float view_screen[4][4];                     // 0x90
+    float world_screen[4][4];                    // 0xd0
+    float world_clip[4][4];                      // 0x110
+    float clip_screen[4][4];                     // 0x150
+    float layer_screen[4][4];                    // 0x190
+    float bboxClipMin[4];                        // 0x1d0
+    float bboxClipMax[4];                        // 0x1e0
+    float clipMin[4];                            // 0x1f0
+    float clipMax[4];                            // 0x200
+    float viewVector[4];                         // 0x210
+    sceGsScissor scissor;                        // 0x220
+    float scx;                                   // 0x228
+    float scy;                                   // 0x22c
+    float ax;                                    // 0x230
+    float ay;                                    // 0x234
+    float cx;                                    // 0x238
+    float cy;                                    // 0x23c
+    float x;                                     // 0x240
+    float y;                                     // 0x244
+    float w;                                     // 0x248
+    float h;                                     // 0x24c
+    float zmin;                                  // 0x250
+    float zmax;                                  // 0x254
+    float viewRange;                             // 0x258
+    float divZ;                                  // 0x25c
+    float screenZ;                               // 0x260
+    float nearClip;                              // 0x264
+    float farClip;                               // 0x268
+    float frot;                                  // 0x26c
+    float fcx;                                   // 0x270
+    float fcy;                                   // 0x274
+};
+
+#endif // SYSVIEW_H

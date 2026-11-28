@@ -10,7 +10,9 @@
 CC_DIR   := compilers/mwcps2-3.0.1-020123
 WIBO     := tools/bin/wibo
 MWCC     := $(WIBO) $(CC_DIR)/mwccps2.exe
-CFLAGS   := -c -O4,p -g -lang c++ -gccinc -Iinclude
+CFLAGS   := -c -g -lang c++ -gccinc -Iinclude
+# per-unit optimization flags: config/flags.tsv (unit, flags, evidence); -O2 if the unit isn't listed
+unitflags = $(or $(shell awk -F'\t' -v u='$(1)' '$$1==u{print $$2; exit}' config/flags.tsv),-O2)
 export MWCIncludes := include
 
 HOSTCC   := gcc
@@ -18,16 +20,16 @@ HOSTFLAGS:= -O2 -Wall -Wextra -Wno-format-truncation
 
 SRCS     := $(shell find src -name '*.cpp' 2>/dev/null)
 OBJS     := $(patsubst src/%.cpp,build/obj/%.o,$(SRCS))
-TOOLS    := tools/build/dwarf1 tools/build/functable tools/build/fcheck tools/build/gate tools/build/rules
+TOOLS    := tools/build/dwarf1 tools/build/functable tools/build/fcheck tools/build/gate tools/build/rules tools/build/headergen
 
 .PHONY: all tools clean
 all: tools $(OBJS)
 tools: $(TOOLS)
 
-build/obj/%.o: src/%.cpp $(shell find include -name '*.h' 2>/dev/null)
+build/obj/%.o: src/%.cpp config/flags.tsv $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
 	@rm -f $@
-	$(MWCC) $(CFLAGS) $(EXTRA) $< -o $@
+	$(MWCC) $(CFLAGS) $(call unitflags,$*.cpp) $(EXTRA) $< -o $@
 
 tools/build/%: tools/src/%.c
 	@mkdir -p tools/build
@@ -35,3 +37,7 @@ tools/build/%: tools/src/%.c
 
 clean:
 	rm -rf build/obj build/gate
+
+tools/build/headergen: tools/src/headergen.c tools/src/dwarf1.c
+	@mkdir -p tools/build
+	$(HOSTCC) $(HOSTFLAGS) -Wno-unused-function -o $@ $<

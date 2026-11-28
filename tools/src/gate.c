@@ -5,7 +5,8 @@
  *
  * Reads build/gate/<overlay>.bin and .mask, written by `fcheck -p` from the compiled objects:
  * bytes rebuilt from source where the mask is set. Every other byte falls back to retail.
- * The resulting image of each overlay (main segment, then each .PRG payload) is hashed with SHA-1
+ * The resulting image of each overlay (the ELF's main segment; each whole .PRG file, which loads
+ * header and all at 0x400800) is hashed with SHA-1
  * and compared with the contract in config/gate.sha1. The retail files are hashed too, so a
  * contract that doesn't belong to the configured original is caught.
  *
@@ -126,9 +127,10 @@ int main( int argc, char **argv )
         uint8_t *prg;
         snprintf( path, sizeof path, "%s/iso/%s", root, g_file[o] );
         if ( !( prg = Slurp( path, &fsize ) ) || memcmp( prg, "MWo3", 4 ) ) die( "bad overlay", path );
-        retail[o] = prg + 0x40;
+        /* the whole file loads at its load address, header included */
+        retail[o] = prg;
         base[o] = rd32( prg + 8 );
-        size[o] = rd32( prg + 12 ) + rd32( prg + 16 );
+        size[o] = (uint32_t)fsize;
     }
 
     snprintf( path, sizeof path, "%s/config/gate.sha1", root );

@@ -11,5 +11,5 @@ if [ "$ovl" = main ]; then
   $OD -d -j main --start-address=$a --stop-address=$((a+size)) iso/SLUS_202.67 | awk '/^ +[0-9a-f]+:\t/'
 else
   f=iso/DATA/${ovl^^}.PRG
-  $OD -D -b binary -m mips:5900 -EL --adjust-vma=$((0x400800 - 0x40)) --start-address=$a --stop-address=$((a+size)) "$f" | awk '/^ +[0-9a-f]+:\t/'
+  $OD -D -b binary -m mips:5900 -EL --adjust-vma=$((0x400800)) --start-address=$a --stop-address=$((a+size)) "$f" | awk '/^ +[0-9a-f]+:\t/'
 fi

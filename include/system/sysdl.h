@@ -1,0 +1,56 @@
+// sysdl.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef SYSDL_H
+#define SYSDL_H
+
+struct ccDrawPacketTag;
+struct _sceDmaTag;
+class ccDrawPacket;
+struct ccDrawPacketGrp;
+
+class ccDrawPacket
+{   // size 0x10
+public:
+    ccDrawPacketTag * GetFreeWork(int size, ccDrawPacketTag * &);
+    void UnifyFreeWorkAll();
+    void Init(int size);
+    _sceDmaTag * SearchFreeWork(int size, ccDrawPacketTag * &grpRoot, int csize1);
+    static unsigned short delGrpNum;
+    static ccDrawPacketTag *checkTag;
+    static int checkSize;
+    static ccDrawPacketTag * *checkRoot;
+    static unsigned char *checkAdrs;
+    static ccDrawPacketTag * delGrpTbl[64];
+    static ccDrawPacket *root;
+
+    ccDrawPacket *next;                          // 0x00
+    ccDrawPacketTag *searchTop;                  // 0x04
+    ccDrawPacketTag *workTop;                    // 0x08
+    ccDrawPacketTag *workEnd;                    // 0x0c
+};
+
+struct ccDrawPacketGrp
+{   // size 0xc
+    ccDrawPacketTag *grpRoot;                    // 0x00
+    _sceDmaTag *dtag0;                           // 0x04
+    _sceDmaTag *dtag1;                           // 0x08
+};
+
+class ccDrawPacketCtrl
+{   // size 0x20
+public:
+    void * GetWork(int size);
+    ccDrawPacketCtrl();
+    void AddPacketBack(_sceDmaTag *, _sceDmaTag *);
+
+    ccDrawPacketGrp *useGrp;                     // 0x00
+    ccDrawPacketGrp *drawGrp;                    // 0x04
+    ccDrawPacketGrp grp[2];                      // 0x08
+};
+
+#endif // SYSDL_H

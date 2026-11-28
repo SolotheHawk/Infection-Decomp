@@ -1,0 +1,33 @@
+#!/bin/bash
+# headertest [INCDIR]   compile every header in INCDIR (default include/) together, taking the address of
+# every non-virtual function through a typed pointer, and check each referenced symbol against retail's
+# mangled names (constructors, destructors and virtuals can't be referenced that way).
+source "$(dirname "$0")/common.sh"
+inc=${1:-include}; t=build/headertest; mkdir -p $t
+{ find "$inc" -name '*.h' | sed "s|^$inc/||" | sort | sed 's/.*/#include "&"/'; echo; cat build/headergen/refs.cpp; echo; echo '// layouts: a type whose size differs from retail fails to compile here'; cat build/headergen/layout.cpp; } > $t/all.cpp
+MWCIncludes=$inc tools/bin/wibo compilers/mwcps2-3.0.1-020123/mwccps2.exe -c -O2 -lang c++ -gccinc -I$inc -maxerrors 2000 $t/all.cpp -o $t/all.o > $t/compile.log 2>&1
+st=$?
+n=$(grep -c 'Error' $t/compile.log)
+echo "compile: exit $st, $n errors (build/headertest/compile.log)"
+[ $st -eq 0 ] || exit 1
+tools/binutils/mips-ps2-decompals-readelf -r -W $t/all.o | awk '/R_MIPS_32/{print $5}' | sort -u > $t/got.txt
+sort -u build/headergen/expected.txt > $t/want.txt
+echo "declarations: $(comm -12 $t/want.txt $t/got.txt | wc -l) of $(wc -l < $t/want.txt) mangle exactly as retail"
+comm -23 $t/want.txt $t/got.txt > $t/missing.txt
+comm -13 $t/want.txt $t/got.txt > $t/extra.txt
+echo "mismatched: build/headertest/missing.txt (retail names not produced), extra.txt (produced instead)"
+
+# layouts member by member: a pointer global per type makes MW write every type into the debug info;
+# dump each with dwarf1 and compare offsets and member names with retail's
+{ find "$inc" -name '*.h' | sed "s|^$inc/||" | sort | sed 's/.*/#include "&"/'
+  grep -oE '// [A-Za-z_0-9:]+$' build/headergen/layout.cpp | sed 's|// ||' | awk '{printf "%s *g_lay%d;\n", $1, NR}'; } > $t/lay.cpp
+MWCIncludes=$inc tools/bin/wibo compilers/mwcps2-3.0.1-020123/mwccps2.exe -c -O2 -g -lang c++ -gccinc -I$inc $t/lay.cpp -o $t/lay.o > $t/lay.log 2>&1 || { echo "layout build failed: $t/lay.log"; exit 1; }
+bad=0; n=0
+for T in $(grep -oE '// [A-Za-z_0-9]+$' build/headergen/layout.cpp | sed 's|// ||' | sort -u); do
+  n=$((n+1))
+  # member names and offsets only (our dump also lists VU types and placeholders the same way)
+  a=$(tools/build/dwarf1 type iso/SLUS_202.67 "$T" 2>/dev/null | tail -n +3 | grep -oE '[A-Za-z_0-9]+(\[[0-9]+\])*( : [0-9]+)?;\s+// 0x[0-9a-f]+' | sed -E 's/\[[0-9]+\]//g; s/\s+/ /g')
+  b=$(tools/build/dwarf1 type $t/lay.o "$T" 2>/dev/null | tail -n +3 | grep -oE '[A-Za-z_0-9]+(\[[0-9]+\])*( : [0-9]+)?;\s+// 0x[0-9a-f]+' | sed -E 's/\[[0-9]+\]//g; s/\s+/ /g' | grep -v '^unk_')
+  [ "$a" = "$b" ] || { bad=$((bad+1)); echo "$T" >> $t/layout-diff.txt; }
+done
+echo "layouts: $((n-bad)) of $n top-level types have retail's member offsets (differences: $t/layout-diff.txt)"

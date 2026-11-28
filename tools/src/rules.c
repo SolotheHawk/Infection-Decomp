@@ -243,8 +243,6 @@ static void CheckFile( const char *path )
         }
         if ( strstr( s, "+ 0)" ) || strstr( s, "+ 0;" ) || strstr( s, "+ 0 " ) || strstr( s, "* 1)" ) || strstr( s, "* 1;" ) || strstr( s, "* 1 " ) )
             Finding( path, ln, fn, "match", "R17", "+ 0 / * 1" );
-        if ( depth > 0 && !isSource && ( Token( s, "pad" ) || strstr( s, " _pad" ) ) )
-            Finding( path, ln, fn, "match", "R17", "padding member" );
         {
             /* padding member names: pad, pad1, _pad, padN[...] in a struct body */
             const char *p = s;
@@ -253,7 +251,9 @@ static void CheckFile( const char *path )
                 int start = p == s || !( isalnum( (unsigned char)p[-1] ) ) || p[-1] == '_';
                 const char *e = p + 3;
                 while ( isdigit( (unsigned char)*e ) ) e++;
-                if ( start && ( *e == '[' || *e == ';' ) && depth > 0 && !strstr( comment, "SDK" ) && !strstr( comment, "format" ) )
+                /* a name the SDK, a file format or the retail debug info records is the original's member */
+                if ( start && ( *e == '[' || *e == ';' ) && depth > 0 && !strstr( comment, "SDK" ) && !strstr( comment, "format" ) &&
+                     !strstr( comment, "retail debug info" ) )
                 {
                     Finding( path, ln, fn, "match", "R17", "padding member" );
                     break;
@@ -269,7 +269,8 @@ static void CheckFile( const char *path )
             {
                 char name[128];
                 const char *after = k + ( k[0] == 's' ? 6 : 5 );
-                if ( sscanf( after, " %127[A-Za-z0-9_]", name ) == 1 && !strchr( s, ';' ) )
+                /* only top-level definitions: nested types of different classes may share a name */
+                if ( depth == 0 && sscanf( after, " %127[A-Za-z0-9_]", name ) == 1 && !strchr( s, ';' ) )
                 {
                     if ( g_ntypes == g_captypes ) { g_captypes = g_captypes ? g_captypes * 2 : 256; g_types = realloc( g_types, g_captypes * sizeof( TypeDef ) ); }
                     snprintf( g_types[g_ntypes].name, 128, "%s", name );

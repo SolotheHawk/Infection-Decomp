@@ -1,0 +1,202 @@
+# unit	flags	evidence
+# Per-unit optimization flags. Every unit also gets -g -lang c++.
+# Evidence: "probe" = a function compiled and matched with these flags; "delay N/M" = of M leaf returns whose
+# last instruction could fill the jr delay slot, N did (-O4,p fills them, -O2 leaves a nop). "default" = no
+# evidence yet: confirm on the first match and update this row. -O2 and -O1 have matched the same probes so far.
+source/BreakMirror.cpp	-O2	delay 0/8
+source/DataControl.cpp	-O2	delay 0/26
+source/MediaTbl.cpp	-O2	default
+source/NameCodeTbl.cpp	-O2	default
+source/NameEntry.cpp	-O2	delay 0/49
+source/acces.cpp	-O2	delay 0/17
+source/area.cpp	-O2	delay 0/4
+source/area01.cpp	-O2	delay 0/7
+source/area02.cpp	-O2	delay 0/9
+source/area03.cpp	-O2	delay 0/5
+source/area04.cpp	-O2	delay 0/7
+source/area05.cpp	-O2	delay 0/7
+source/area06.cpp	-O2	delay 0/7
+source/area07.cpp	-O2	delay 0/8
+source/areab0.cpp	-O2	delay 0/8
+source/areabk0.cpp	-O2	delay 0/12
+source/audio.cpp	-O2	delay 0/21
+source/bbs.cpp	-O2	probe: ccScrollBar::Init
+source/book.cpp	-O2	delay 0/42
+source/boss.cpp	-O2	delay 0/56
+source/boss.h	-O2	delay 0/17
+source/boss01.cpp	-O2	delay 0/25
+source/boss02.cpp	-O2	delay 0/53
+source/boss03.cpp	-O2	delay 0/71
+source/boss04.cpp	-O2	delay 0/31
+source/boss05.cpp	-O2	delay 0/48
+source/boss06.cpp	-O2	delay 0/27
+source/boss07.cpp	-O2	delay 0/30
+source/boss08.cpp	-O2	delay 0/40
+source/boss08_b.cpp	-O2	delay 0/38
+source/boss08_c.cpp	-O2	delay 0/58
+source/bosscam.cpp	-O2	delay 0/12
+source/bosseff.cpp	-O2	delay 0/200
+source/bosseff.h	-O2	default
+source/calc.cpp	-O2	delay 0/23
+source/camera.cpp	-O2	delay 0/28
+source/ccnavi.cpp	-O2	delay 0/32
+source/common.cpp	-O2	delay 0/59
+source/demo.cpp	-O2	default
+source/desktop.cpp	-O2	default
+source/desktopMode.cpp	-O2	delay 0/16
+source/dfcomplete.cpp	-O2	delay 0/6
+source/dog.cpp	-O2	delay 0/8
+source/dungeon.cpp	-O2	delay 0/53
+source/effect.cpp	-O2	delay 0/111
+source/effect2.cpp	-O2	delay 0/170
+source/effect2.h	-O2	default
+source/enemy.cpp	-O2	delay 0/38
+source/enemy.h	-O2	default
+source/enemy1.cpp	-O2	delay 0/7
+source/enemy2.cpp	-O2	delay 0/8
+source/enemy3.cpp	-O2	delay 0/8
+source/enemy4.cpp	-O2	delay 0/8
+source/enemyA.cpp	-O2	delay 0/7
+source/enemyB.cpp	-O2	delay 0/8
+source/enemyC.cpp	-O2	delay 0/9
+source/enemyD.cpp	-O2	delay 0/9
+source/enemyE.cpp	-O2	delay 0/7
+source/enemyF.cpp	-O2	delay 0/7
+source/enemyG.cpp	-O2	delay 0/15
+source/enemyH.cpp	-O2	delay 0/9
+source/enemyI.cpp	-O2	delay 0/7
+source/enemyK.cpp	-O2	delay 0/7
+source/enemyL.cpp	-O2	delay 0/21
+source/enemyP.cpp	-O2	delay 0/7
+source/enemyS.cpp	-O2	delay 0/8
+source/enemyT.cpp	-O2	delay 0/7
+source/enemyU.cpp	-O2	delay 0/8
+source/enemyV.cpp	-O2	delay 0/7
+source/enemyW.cpp	-O2	delay 0/7
+source/enemyz.cpp	-O2	delay 0/8
+source/enesub.cpp	-O2	delay 0/62
+source/enesub.h	-O2	default
+source/entctrl.cpp	-O2	delay 0/49
+source/entctrl.h	-O2	default
+source/eventarea.h	-O2	default
+source/evmng.cpp	-O2	delay 0/35
+source/fellow.cpp	-O2	delay 0/11
+source/fellow.h	-O2	default
+source/fellow01.cpp	-O2	delay 0/4
+source/fellow02.cpp	-O2	delay 0/4
+source/fellow03.cpp	-O2	delay 0/4
+source/fellow04.cpp	-O2	delay 0/4
+source/fellow05.cpp	-O2	delay 0/4
+source/fellow06.cpp	-O2	delay 0/4
+source/fellow07.cpp	-O2	delay 0/4
+source/fellow08.cpp	-O2	delay 0/4
+source/fellow09.cpp	-O2	delay 0/4
+source/fellow10.cpp	-O2	delay 0/4
+source/fellow11.cpp	-O2	delay 0/4
+source/fellow12.cpp	-O2	delay 0/4
+source/fellow13.cpp	-O2	delay 0/4
+source/fellow14.cpp	-O2	delay 0/4
+source/fellow15.cpp	-O2	delay 0/4
+source/fellow16.cpp	-O2	delay 0/4
+source/fellow17.cpp	-O2	delay 0/4
+source/field.cpp	-O2	delay 0/16
+source/fieldmesh.cpp	-O2	delay 0/7
+source/filelib.cpp	-O2	delay 0/14
+source/fobject.cpp	-O2	delay 0/13
+source/fractal.cpp	-O2	delay 0/23
+source/gamectrl.cpp	-O2	delay 0/20
+source/gameover.cpp	-O2	delay 0/17
+source/gimmick.cpp	-O2	default
+source/gmbox.cpp	-O2	delay 0/9
+source/gmcircle.cpp	-O2	delay 0/8
+source/gmetc.cpp	-O2	delay 0/12
+source/gmfood.cpp	-O2	delay 0/4
+source/gmgate.cpp	-O2	delay 0/8
+source/gmidol.cpp	-O2	delay 0/4
+source/gmsymbol.cpp	-O2	delay 0/14
+source/hit.cpp	-O2	delay 0/3
+source/htmltbl.cpp	-O2	default
+source/kyvia01.cpp	-O2	delay 0/19
+source/kyvia02.cpp	-O2	delay 0/22
+source/kyvia03.cpp	-O2	delay 0/24
+source/kyvia04.cpp	-O2	delay 0/39
+source/kyviaCore.cpp	-O2	delay 0/45
+source/kyviaGomora.cpp	-O2	delay 0/32
+source/lattice.cpp	-O2	delay 0/8
+source/loaddisp.cpp	-O2	delay 0/13
+source/mailer.cpp	-O2	delay 0/35
+source/mailtbl.cpp	-O2	default
+source/mailtblp.cpp	-O2	default
+source/mcard.cpp	-O2	delay 0/10
+source/menu.cpp	-O2	delay 0/164
+source/menuwin.cpp	-O2	delay 0/30
+source/merchan.cpp	-O2	delay 0/9
+source/message.cpp	-O2	delay 0/23
+source/mother.cpp	-O2	delay 0/31
+source/mpeg.cpp	-O2	probe: voBufIsFull
+source/mwUtils_PS2.c	-O2	delay 0/3
+source/opening.cpp	-O2	delay 0/31
+source/particle.cpp	-O2	delay 0/41
+source/party.cpp	-O2	delay 0/10
+source/personal.cpp	-O2	delay 0/163
+source/pgbreed.cpp	-O2	delay 0/29
+source/pgrider.cpp	-O2	delay 0/17
+source/player.cpp	-O2	delay 0/33
+source/roottown.cpp	-O2	delay 0/4
+source/roottown.h	-O2	default
+source/rtownnpc.cpp	-O2	delay 0/15
+source/savedata.cpp	-O2	delay 0/20
+source/sdmng.cpp	-O2	delay 0/57
+source/skill.cpp	-O2	delay 0/53
+source/sndSYS.CPP	-O2	delay 0/28
+source/sndlib.cpp	-O2	delay 0/51
+source/snow.cpp	-O2	delay 0/22
+source/sobj.cpp	-O2	delay 0/11
+source/spc.cpp	-O2	delay 0/64
+source/stfroll.cpp	-O2	delay 0/22
+source/strdemo.cpp	-O2	delay 0/33
+source/stream.cpp	-O2	delay 0/22
+source/tobj.cpp	-O2	delay 0/11
+source/toppage.cpp	-O2	delay 0/13
+source/town01.cpp	-O2	delay 0/8
+source/town02.cpp	-O2	delay 0/8
+source/town03.cpp	-O2	delay 0/10
+source/town04.cpp	-O2	delay 0/8
+source/town05.cpp	-O2	delay 0/8
+source/uprollstr.cpp	-O2	delay 0/8
+source/uprollstr.h	-O2	default
+source/useitem.cpp	-O2	delay 0/4
+source/walltbl.cpp	-O2	default
+source/water.cpp	-O2	default
+source/wavetbl.cpp	-O2	default
+source/webnews.cpp	-O2	delay 0/21
+source/world.cpp	-O2	delay 0/40
+source/world_man.cpp	-O2	delay 0/68
+system/anmctrl.cpp	-O2	MIXED delay 8/13: check per function
+system/cdvd.cpp	-O2	delay 0/8
+system/fade.cpp	-O2	delay 0/7
+system/font.cpp	-O2	delay 0/23
+system/libcc3d.cpp	-O4,p	probe: ccEffObj::Animate, CheckAnimate
+system/libccs.cpp	-O4,p	delay 35/36
+system/libccs2.cpp	-O4,p	delay 72/72
+system/libhit.cpp	-O2	delay 0/26
+system/main.cpp	-O2	default
+system/oakdebug.cpp	-O2	default
+system/ringbuff.cpp	-O2	delay 0/25
+system/shadow.cpp	-O4,p	delay 16/17
+system/sprite.cpp	-O2	delay 0/14
+system/sysaxis.cpp	-O4,p	delay 4/4
+system/sysblt.cpp	-O4,p	delay 9/9
+system/sysdebug.cpp	-O4,p	delay 6/6
+system/sysdl.cpp	-O2	MIXED delay 4/5: check per function
+system/sysdrawenv.cpp	-O4,p	delay 13/13
+system/sysframe.cpp	-O4,p	delay 5/6
+system/syshelper.cpp	-O2	MIXED delay 8/13: check per function
+system/syslayer.cpp	-O4,p	probe: ccLayer::Del
+system/sysmem.cpp	-O2	MIXED delay 4/6: check per function
+system/syspad.cpp	-O4,p	delay 5/6
+system/syspcm.cpp	-O4,p	delay 8/9
+system/system.cpp	-O4,p	delay 12/13
+system/sysview.cpp	-O4,p	delay 8/8
+system/thread.cpp	-O2	delay 0/13
+system/ungzip.cpp	-O2	delay 0/15

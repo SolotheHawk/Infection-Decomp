@@ -242,6 +242,7 @@ static const char *FundName( uint16_t ft )
     case 0x8008: return "long long";
     case 0x8108: return "signed long long";
     case 0x8208: return "unsigned long long";
+    case 0xa510: return "u_long128"; /* MW records every 128-bit integer as 0xa510; SCE spells it u_long128 */
     }
     {
         static char buf[8][24];
@@ -269,6 +270,14 @@ static void ApplyMods( const uint8_t *mods, int n, char *base, size_t cap )
     int i;
     for ( i = n - 1; i >= 0; i-- )
     {
+        char *at = strchr( base, '@' );
+        if ( at && ( mods[i] == 1 || mods[i] == 2 ) )
+        {
+            /* function type "R (@)(P)": a pointer goes on the declarator, "R (*@)(P)" */
+            snprintf( tmp, sizeof tmp, "%.*s%c%s", (int)( at - base ), base, mods[i] == 1 ? '*' : '&', at );
+            snprintf( base, cap, "%s", tmp );
+            continue;
+        }
         switch ( mods[i] )
         {
         case 1: snprintf( tmp, sizeof tmp, "%s *", base ); break;
@@ -369,19 +378,41 @@ static void TypeName( const Entry *t, char *out, size_t cap )
     case TAG_array_type:
     {
         char dims[128], elem[384];
+        char *inner;
         ArrayDims( t, dims, sizeof dims, elem, sizeof elem );
-        snprintf( out, cap, "%s %s", elem, dims ); /* "T [n]": caller splices the name before [ */
+        /* an array of arrays: this (outer) dimension comes first, "U [inner]" -> "U [outer][inner]" */
+        if ( ( inner = strstr( elem, " [" ) ) && !strchr( elem, '@' ) )
+            snprintf( out, cap, "%.*s %s%s", (int)( inner - elem ), elem, dims, inner + 1 );
+        else
+            snprintf( out, cap, "%s %s", elem, dims ); /* "T [n]": caller splices the name before [ */
         return;
     }
     case TAG_pointer_type:
+    {
+        uint8_t ptr = 1;
         TypeOfAttr( t, out, cap );
-        strncat( out, " *", cap - strlen( out ) - 1 );
+        if ( strchr( out, '@' ) ) ApplyMods( &ptr, 1, out, cap );
+        else strncat( out, " *", cap - strlen( out ) - 1 );
         return;
+    }
     case TAG_subroutine_type:
     {
-        char ret[256];
+        /* "R (@)(P)": @ marks where a declarator goes; Decl puts the name there */
+        char ret[256], params[512] = "";
+        Entry *c;
+        int first = 1;
         TypeOfAttr( t, ret, sizeof ret );
-        snprintf( out, cap, "%s (*)(...)", ret );
+        for ( c = FirstChild( t ); c; c = NextChild( t, c ) )
+        {
+            char pt[256];
+            if ( c->tag == TAG_formal_parameter ) TypeOfAttr( c, pt, sizeof pt );
+            else if ( c->tag == TAG_unspecified_params ) snprintf( pt, sizeof pt, "..." );
+            else continue;
+            if ( !first ) strncat( params, ", ", sizeof params - strlen( params ) - 1 );
+            strncat( params, pt, sizeof params - strlen( params ) - 1 );
+            first = 0;
+        }
+        snprintf( out, cap, "%s (@)(%s)", ret, params );
         return;
     }
     case TAG_ptr_to_member_type:
@@ -395,6 +426,25 @@ static void TypeName( const Entry *t, char *out, size_t cap )
 static void Decl( const char *type, const char *name, char *out, size_t cap )
 {
     const char *br = strstr( type, " [" );
+    size_t tl = strlen( type );
+    const char *at = strchr( type, '@' );
+    if ( at ) /* function type or pointer to one: the name replaces the @ */
+    {
+        const char *dims = strstr( at, " [" );
+        if ( dims ) /* array of function pointers: "R (*@)(P) [n]" -> "R (*name[n])(P)" */
+            snprintf( out, cap, "%.*s%s%s%.*s", (int)( at - type ), type, name, dims + 1, (int)( dims - at - 1 ), at + 1 );
+        else
+            snprintf( out, cap, "%.*s%s%s", (int)( at - type ), type, name, at + 1 );
+        return;
+    }
+    /* pointer or reference to an array: "T [n] *" -> "T (*name)[n]" */
+    if ( br && tl > 2 && ( type[tl - 1] == '*' || type[tl - 1] == '&' ) )
+    {
+        const char *close = strrchr( type, ']' );
+        snprintf( out, cap, "%.*s (%s%s)%.*s", (int)( br - type ), type, type[tl - 1] == '*' ? "*" : "&", name,
+                  (int)( close - br ), br + 1 );
+        return;
+    }
     if ( br )
         snprintf( out, cap, "%.*s %s%s", (int)( br - type ), type, name, br + 1 );
     else if ( type[strlen( type ) - 1] == '*' || type[strlen( type ) - 1] == '&' )
@@ -490,6 +540,9 @@ static void ModeUnits( void )
             if ( GetAttr( e, AT_low_pc, &a ) && !( i + 1 < g_numEnt && IsFunc( &g_ent[i + 1] ) ) )
                 printf( "%s\t%08x\t%u\t%s\t-\t\tunit\n", g_ovlName[e->overlay], U32( e, AT_low_pc, 0 ),
                         U32( e, AT_high_pc, 0 ) - U32( e, AT_low_pc, 0 ), unit );
+            /* a unit with no code at all (data tables): listed so its name can be resolved */
+            else if ( !GetAttr( e, AT_low_pc, &a ) )
+                printf( "-\t00000000\t0\t%s\t-\t\tunit\n", unit );
             continue;
         }
         if ( !IsFunc( e ) || !GetAttr( e, AT_low_pc, &a ) ) continue;
@@ -547,8 +600,9 @@ static void PrintFunc( const Entry *f )
         }
     }
     TypeOfAttr( f, ret, sizeof ret );
-    printf( "// %s  %s  %08x-%08x  %s\n", BaseName( Name( CuOf( f ) ) ? Name( CuOf( f ) ) : "?" ),
-            g_ovlName[f->overlay], U32( f, AT_low_pc, 0 ), U32( f, AT_high_pc, 0 ),
+    /* no overlay here: the debug info's overlay markers don't bracket the units (see functable) */
+    printf( "// %s  %08x-%08x  %s\n", BaseName( Name( CuOf( f ) ) ? Name( CuOf( f ) ) : "?" ),
+            U32( f, AT_low_pc, 0 ), U32( f, AT_high_pc, 0 ),
             GetAttr( f, AT_MW_mangled, &a ) ? (const char *)a.val : "" );
     printf( "%s%s %s%s%s(", f->tag == TAG_subroutine ? "static " : "", ret,
             cls && Name( cls ) ? Name( cls ) : "", cls ? "::" : "", n ? n : "?" );
@@ -732,6 +786,7 @@ static void ModeRaw( uint32_t off, int depth, int maxDepth )
         for ( c = FirstChild( e ); c; c = NextChild( e, c ) ) ModeRaw( c->off, depth + 1, maxDepth );
 }
 
+#ifndef DWARF1_NO_MAIN
 int main( int argc, char **argv )
 {
     if ( argc < 3 )
@@ -749,3 +804,4 @@ int main( int argc, char **argv )
     else { fprintf( stderr, "bad mode\n" ); return 2; }
     return 0;
 }
+#endif /* DWARF1_NO_MAIN */

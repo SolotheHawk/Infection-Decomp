@@ -1,0 +1,62 @@
+// fade.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef FADE_H
+#define FADE_H
+
+#include "system/font.h"
+#include "sdk/sce.h"
+
+struct ccScFadeTexDL;
+class ccLayer;
+
+class ccScFade
+{   // size 0x98
+public:
+    void ContinueFade(int en, int t, int c1);
+    int EntryFlash2(int t0, int t1, int c0, float dx, float dy, float sx, float sy);
+    void SendPacket();
+    int EntryFlash3(int t0, int t1, int t2, int c0, float dx, float dy, float sx, float sy);
+    int EntryFade(int t, int c0, int c1, float dx, float dy, float sx, float sy);
+    void Init();
+    ccScFade();
+    void SetTag(ccScFadeTexDL *t);
+    ~ccScFade();
+    int EntryFlash(int t, int c0, float dx, float dy, float sx, float sy);
+    void DeleteFade(int pn);
+    int CheckFade(int pn);
+
+    int flipFlag;                                // 0x00
+    ccScFadeElement elm[4];                      // 0x04
+    ccLayer *layer;                              // 0x94
+};
+
+struct ccScFadeZbufDL
+{   // size 0x30
+    _sceDmaTag nextTag;                          // 0x00
+    sceGifTag giftag;                            // 0x10
+    sceGsZbuf zbuf;                              // 0x20
+    long zbufaddr;                               // 0x28
+};
+
+struct ccScFadeTexDL
+{   // size 0x70
+    _sceDmaTag nextTag;                          // 0x00
+    sceGifTag giftag;                            // 0x10
+    sceGsTest test;                              // 0x20
+    long testaddr;                               // 0x28
+    sceGsZbuf zbuf;                              // 0x30
+    long zbufaddr;                               // 0x38
+    sceGsAlpha alpha1;                           // 0x40
+    long alpha1addr;                             // 0x48
+    sceGsPabe pabe;                              // 0x50
+    long pabeaddr;                               // 0x58
+    sceGsFba fba1;                               // 0x60
+    long fba1addr;                               // 0x68
+};
+
+#endif // FADE_H

@@ -1,0 +1,32 @@
+// party.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef PARTY_H
+#define PARTY_H
+
+class ccChar;
+
+class ccParty
+{   // size 0x1c
+public:
+    void DelMember(int listNum);
+    void InitParty();
+    int CheckMemberID(int spcID);
+    int AddMember(int spcID);
+
+    ccChar * memberChar[3];                      // 0x00
+    int memberID[3];                             // 0x0c
+    int num;                                     // 0x18
+};
+int checkPartyMenberNum(int n);
+int getPartyMenberID(int n);
+int getPartyMenberNum(void);
+unsigned char checkPartyAnnihilation(void);
+ccChar * getPartyMenberChar(int n);
+void resignParty(int spcID);
+
+#endif // PARTY_H

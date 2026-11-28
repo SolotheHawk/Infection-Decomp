@@ -1,0 +1,52 @@
+// sysblt.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef SYSBLT_H
+#define SYSBLT_H
+
+#include "sdk/sce.h"
+
+class ccLayer;
+class ccBltData;
+struct _sceDmaTag;
+
+class ccBltGrp
+{   // size 0x8
+public:
+    void SetBuffAdrs(short adrs);
+    void AddLoadImageDL(ccLayer *layer);
+    ccBltGrp();
+    ~ccBltGrp();
+    void AddBltInfo(ccBltData *blt);
+
+    ccBltData *infoRoot;                         // 0x00
+    ccBltData *infoEnd;                          // 0x04
+};
+
+class ccBltData
+{   // size 0x28
+public:
+    void MakePacketLoadDataSub(ccLayer *layer, _sceDmaTag *tag);
+    void SetDataAdrs(u_long128 *dataAdrs);
+    ~ccBltData();
+    void MakePacketLoadDataSub(ccLayer *layer, int num, _sceDmaTag *tag);
+    void Init(unsigned char type, unsigned char psm, unsigned short w, unsigned short h);
+    void LoadData();
+    ccBltData();
+
+    ccBltData *next;                             // 0x00
+    u_long128 *dataAdrs;                         // 0x04
+    unsigned int dataSize;                       // 0x08
+    short buffSize;                              // 0x0c
+    unsigned char type;                          // 0x0e
+    unsigned char flag;                          // 0x0f
+    sceGsBitbltbuf bitbltbuf;                    // 0x10
+    sceGsTrxreg trxreg;                          // 0x18
+    unsigned char dupFlag;                       // 0x20
+};
+
+#endif // SYSBLT_H

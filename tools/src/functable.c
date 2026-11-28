@@ -90,6 +90,15 @@ static void LoadUnits( const char *path )
         u->size = (uint32_t)strtoul( fld[2], NULL, 10 );
         /* link order: main first, then each overlay restarting at 0x400800 */
         if ( seg < 0 ) seg = 0;
+        if ( !strcmp( fld[0], "-" ) )
+        {
+            /* data-only unit: a name to resolve against, never a function or range */
+            ShortUnit( fld[3], u->unit, sizeof u->unit );
+            snprintf( u->ovl, sizeof u->ovl, "-" );
+            u->isRange = 1;
+            u->size = 0;
+            continue;
+        }
         if ( u->addr >= 0x400800 && ( seg == 0 || u->addr + 0x1000 < prevEnd ) ) seg++;
         prevEnd = u->addr + u->size;
         snprintf( u->ovl, sizeof u->ovl, "%s", g_ovl[seg < 5 ? seg : 4] );
@@ -163,8 +172,17 @@ int main( int argc, char **argv )
         }
         if ( !u && !strncmp( sym, "__sinit_", 8 ) )
         {
-            /* compiler-generated static initializer of a game unit */
-            printf( "%s\t%08x\t%u\t%s\tgame\t%s\t%s\n", g_ovl[ovl], addr, sz, sym + 8, sym, sym );
+            /* compiler-generated static initializer: resolve the bare file name to its unit */
+            const char *file = sym + 8, *unitPath = NULL;
+            char guess[200];
+            for ( j = 0; j < g_nu && !unitPath; j++ )
+            {
+                const char *b = strrchr( g_u[j].unit, '/' );
+                if ( b && !strcmp( b + 1, file ) ) unitPath = g_u[j].unit;
+            }
+            if ( !unitPath ) { snprintf( guess, sizeof guess, "?/%s", file ); unitPath = guess; }
+            printf( "%s\t%08x\t%u\t%s\t%s\t%s\t%s\n", g_ovl[ovl], addr, sz, unitPath,
+                    !strncmp( unitPath, "msl/", 4 ) ? "msl" : "game", sym, sym );
             rows++;
             continue;
         }

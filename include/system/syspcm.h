@@ -1,0 +1,42 @@
+// syspcm.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef SYSPCM_H
+#define SYSPCM_H
+
+class ccTscb;
+class ccPcmSound;
+
+class ccPcmSound
+{   // size 0x1c
+public:
+    void EndPlay();
+    void NextData();
+    void PlayThread(ccTscb *tsm);
+    void Close();
+    char * GetWriteBlock();
+    void SetWriteBlock();
+    void StartPlay();
+    void Open();
+    ~ccPcmSound();
+    static int sbuff[16];
+    static ccPcmSound *active;
+
+    char *pcmBuff;                               // 0x00
+    int pcmSema;                                 // 0x04
+    ccTscb *tscb;                                // 0x08
+    short pcmBuffCnt;                            // 0x0c
+    short pcmBuffWNum;                           // 0x0e
+    short pcmBuffRNum;                           // 0x10
+    short pcmBuffCntNext;                        // 0x12
+    short pcmBuffMax;                            // 0x14
+    short thPri;                                 // 0x16
+    int pcmErr0;                                 // 0x18
+};
+void ccPsmSoundPlayTh(ccTscb *tsm);
+
+#endif // SYSPCM_H

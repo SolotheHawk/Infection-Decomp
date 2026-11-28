@@ -1,0 +1,42 @@
+// mwUtils_PS2.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef MWUTILS_PS2_H
+#define MWUTILS_PS2_H
+
+
+struct mwOverlayHeader
+{   // size 0x40
+    unsigned char identifier[3];                 // 0x00
+    unsigned char version;                       // 0x03
+    unsigned int id;                             // 0x04
+    unsigned int address;                        // 0x08
+    unsigned int sz_text;                        // 0x0c
+    unsigned int sz_data;                        // 0x10
+    unsigned int sz_bss;                         // 0x14
+    unsigned int _static_init;                   // 0x18
+    unsigned int _static_init_end;               // 0x1c
+    unsigned char name[32];                      // 0x20
+};
+
+struct ExceptionTableIndex
+{   // size 0xc
+    char *function_address;                      // 0x00
+    unsigned int function_size;                  // 0x04
+    char *exception_table;                       // 0x08
+};
+
+union tVIF_MARK
+{   // size 0x4
+    unsigned int MARK : 16;                       // 0x00
+    unsigned int p0 : 16;                         // 0x00
+};
+extern "C" void mwInit(void);
+extern "C" int mwLoadOverlay(char *pFilePath, void *pAddress);
+extern "C" int mwBload(char *pFilePath, void *pAddress);
+
+#endif // MWUTILS_PS2_H

@@ -1,0 +1,130 @@
+// syslayer.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef SYSLAYER_H
+#define SYSLAYER_H
+
+#include "system/sysdl.h"
+#include "sdk/sce.h"
+
+class ccDrawPacketCtrl;
+class ccDLSortNode;
+struct _sceDmaTag;
+class ccView;
+class ccTexChunk;
+class ccLayer;
+class ccDrawPacket;
+
+class ccDLSortNode
+{   // size 0x14
+public:
+    void StoreDLNode(ccDrawPacketCtrl *packetCtrl);
+
+    float z;                                     // 0x00
+    ccDLSortNode *front;                         // 0x04
+    ccDLSortNode *back;                          // 0x08
+    _sceDmaTag *headTag;                         // 0x0c
+    _sceDmaTag *tailTag;                         // 0x10
+};
+
+class ccDLSort
+{   // size 0x4
+public:
+    void Add(float z, _sceDmaTag *headTag, _sceDmaTag *tailTag);
+    static ccDLSortNode *buffTop;
+    static ccDLSortNode *buffNow;
+    static ccDLSortNode *buffEnd;
+
+    ccDLSortNode *root;                          // 0x00
+};
+
+class ccLayer
+{   // size 0x40
+public:
+    void Add();
+    void Refresh();
+    void Init(short pri, ccView *view);
+    ~ccLayer();
+    void OffFlipExcept();
+    void OnFlipExcept();
+    void AddAll(_sceDmaTag *tag);
+    void Del();
+    void MakePacketDrawBuffTrans(ccTexChunk *texChunk);
+    static ccLayer *active;
+    static ccLayer *root;
+
+    ccLayer *next;                               // 0x00
+    short priority;                              // 0x04
+    signed char flipFlag;                        // 0x06
+    ccDrawPacketCtrl packetCtrl;                 // 0x08
+    ccDLSort sort;                               // 0x28
+    ccView *view;                                // 0x2c
+    unsigned char viewFlag;                      // 0x30
+    unsigned char page;                          // 0x31
+    ccDrawPacket *dl;                            // 0x34
+} __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
+
+class ccRasterNoize
+{   // size 0x54
+public:
+    void SetNoize(int max);
+    void SetYH(int l_y, int l_h);
+    void MakePacket();
+    void SetY(int l_y);
+    void Init(ccLayer *l_layer);
+    void SetTex(unsigned int fx, unsigned int fy);
+
+    ccLayer *layer;                              // 0x00
+    short y;                                     // 0x04
+    short h;                                     // 0x06
+    unsigned int color;                          // 0x08
+    unsigned short tbp0;                         // 0x0c
+    unsigned short tbw;                          // 0x0e
+    unsigned short tpsm;                         // 0x10
+    short ampli[32];                             // 0x12
+};
+
+class ccBufferSampling
+{   // size 0x38
+public:
+    void MakePacket(ccLayer *layer);
+    void SetShade(int blockSize, float zpos, unsigned int abgr);
+    void Init();
+    void SetShade(int _psm, int fx, int fy, int _tw, int _th, float zpos, unsigned int abgr);
+    void SetReflex(float scale, float r, unsigned int abgr);
+    ccBufferSampling();
+
+    sceGsClamp clamp;                            // 0x00
+    float z;                                     // 0x08
+    float roll;                                  // 0x0c
+    float sx;                                    // 0x10
+    float sy;                                    // 0x14
+    float cx;                                    // 0x18
+    float cy;                                    // 0x1c
+    float ox;                                    // 0x20
+    float oy;                                    // 0x24
+    unsigned int color;                          // 0x28
+    unsigned char page;                          // 0x2c
+    unsigned char blend;                         // 0x2d
+    unsigned char texuse;                        // 0x2e
+    short tbp;                                   // 0x30
+    short tw;                                    // 0x32
+    short th;                                    // 0x34
+    short psm;                                   // 0x36
+};
+
+class ccBufferReverce
+{   // size 0x1
+public:
+    ccBufferReverce();
+    void Init();
+    void MakePacket();
+
+};
+void * ccMakePacketDrawBuffTrans(unsigned int tbp0, unsigned int tbw, unsigned int tpsm, unsigned int texw, unsigned int texh, int *wpos, ccLayer *layer);
+
+#endif // SYSLAYER_H

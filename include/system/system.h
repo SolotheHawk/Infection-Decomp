@@ -1,0 +1,875 @@
+// system.h -- declarations shared by this module
+//
+// Bootstrapped from the retail debug info by tools/src/headergen.c; maintained by hand from here.
+
+// The debug info doesn't record class vs struct: plain data is written struct, the rest class;
+// member access isn't recorded either, so everything is public.
+
+#ifndef SYSTEM_H
+#define SYSTEM_H
+
+#include "sdk/sce.h"
+#include "system/libcc3d.h"
+#include "system/sysdebug.h"
+#include "system/syslayer.h"
+#include "system/syspad.h"
+#include "system/sysframe.h"
+#include "system/sysdl.h"
+#include "system/shadow.h"
+
+struct ccDrawPacketTag;
+struct ccChunkBasis;
+struct ccAnmIndex;
+class ccMaterialChunk;
+struct ccChunkIndex;
+class ccDrawPacket;
+struct _sceDmaTag;
+class ccEffChunk;
+struct ccEffUVPat;
+struct ccBltGrpClutList;
+class ccClutChunk;
+struct ccAnmClumpList;
+class ccClump;
+struct ccAnmCtrl;
+class ccBboxChunk;
+class ccExtObjChunk;
+struct ccHeapFreeList2;
+struct ccBltGrpTexList;
+class ccTexChunk;
+class ccMaterial;
+struct ccFBSwapTbl;
+struct ccFBTex;
+class ccClumpChunk;
+class ccModelChunk;
+struct ccModelDmaVertex;
+struct ccModelDmaNormal;
+struct ccModelDmaColor;
+struct ccModelDmaST;
+struct ccBoneData;
+class ccObjChunk;
+class ccDummyPosRotChunk;
+class ccHitChunk;
+struct HIT_MODEL;
+struct ccStreamDrawObj;
+class ccCoord;
+class ccStreamShadow;
+class ccDummyPosChunk;
+struct ccAnmCtrlWork;
+struct ccBltGrpTex;
+class ccBltGrp;
+class ccLightChunk;
+struct ccStreamDrawLayer;
+class ccLayer;
+class ccCamChunk;
+class ccPartChunk;
+
+struct packet_line0
+{   // size 0x40
+    sceGsUv uv0;                                 // 0x00
+    unsigned long uv0Adrs;                       // 0x08
+    sceGsXyz xyz0;                               // 0x10
+    unsigned long xyz0Adrs;                      // 0x18
+    sceGsUv uv1;                                 // 0x20
+    unsigned long uv1Adrs;                       // 0x28
+    sceGsXyz xyz1;                               // 0x30
+    unsigned long xyz1Adrs;                      // 0x38
+};
+
+struct ccDrawPacketTag
+{   // size 0x10
+    ccDrawPacketTag *next;                       // 0x00
+    ccDrawPacketTag * *grpRootPtr;               // 0x04
+    unsigned int size;                           // 0x08
+} __attribute__( ( aligned( 8 ) ) ); // alignment from the retail layout
+
+struct ccChunkIndex
+{   // size 0x40
+    char *path;                                  // 0x00
+    char name[30] __attribute__( ( aligned( 8 ) ) ); // 0x08
+    unsigned short ccstag;                       // 0x26
+    void *subst;                                 // 0x28
+    ccChunkBasis *chunk;                         // 0x2c
+    ccAnmIndex *anmIndex;                        // 0x30
+} __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
+
+struct ccSearchChunkName
+{   // size 0x20
+    char name[30];                               // 0x00
+    unsigned char flag;                          // 0x1e
+} __attribute__( ( aligned( 2 ) ) ); // alignment from the retail layout
+
+struct ccDmaFuncTag
+{   // size 0x20
+    _sceDmaTag dmaTag;                           // 0x00
+    _sceDmaTag dmaTag2;                          // 0x10
+};
+
+struct ccBufferSamplingBox
+{   // size 0x20
+    sceGsUv uv;                                  // 0x00
+    long uvaddr;                                 // 0x08
+    sceGsXyz xyz;                                // 0x10
+    long xyzaddr;                                // 0x18
+};
+
+struct ccBufferSamplingPacket0
+{   // size 0x150
+    _sceDmaTag nextTag;                          // 0x00
+    sceGifTag giftag;                            // 0x10
+    sceGsTexflush texflush;                      // 0x20
+    long texflushaddr;                           // 0x28
+    sceGsTex0 tex0;                              // 0x30
+    long tex0addr;                               // 0x38
+    sceGsTex1 tex1;                              // 0x40
+    long tex1addr;                               // 0x48
+    sceGsClamp clamp1;                           // 0x50
+    long clamp1addr;                             // 0x58
+    sceGsAlpha alpha1;                           // 0x60
+    long alpha1addr;                             // 0x68
+    sceGsPabe pabe;                              // 0x70
+    long pabeaddr;                               // 0x78
+    sceGsTexa texa;                              // 0x80
+    long texaaddr;                               // 0x88
+    sceGsRgbaq rgbaq;                            // 0x90
+    long rgbaqaddr;                              // 0x98
+    sceGsFba fba1;                               // 0xa0
+    long fba1addr;                               // 0xa8
+    sceGsZbuf zbuf;                              // 0xb0
+    unsigned long zbufaddr;                      // 0xb8
+    sceGsTest test;                              // 0xc0
+    long testaddr;                               // 0xc8
+    ccBufferSamplingBox box[4];                  // 0xd0
+};
+
+struct bsPacket0
+{   // size 0x170
+    ccDmaFuncTag df;                             // 0x00
+    ccBufferSamplingPacket0 bs0;                 // 0x20
+};
+
+class ccMaterialChunk : public ccChunkBasis
+{   // size 0x18
+public:
+    ccMaterialChunk *next;                       // 0x08
+    ccChunkIndex *texIndex;                      // 0x0c
+    float transparency;                          // 0x10
+    unsigned short cropU;                        // 0x14
+    unsigned short cropV;                        // 0x16
+};
+
+struct ccModelDmaST
+{   // size 0x4
+    unsigned short s;                            // 0x00
+    unsigned short t;                            // 0x02
+};
+
+struct tGS_DISPLAY1
+{   // size 0x8
+    unsigned int DX : 12;                         // 0x00
+    unsigned int DY : 11;                         // 0x00
+    unsigned int MAGH : 4;                       // 0x00
+    unsigned int MAGV : 2;                       // 0x00
+    unsigned int p0 : 3;                         // 0x00
+    unsigned int DW : 12;                         // 0x04
+    unsigned int DH : 11;                         // 0x04
+    unsigned int p1 : 9;                         // 0x04
+};
+
+struct tGS_DISPFB1
+{   // size 0x8
+    unsigned int FBP : 9;                        // 0x00
+    unsigned int FBW : 6;                        // 0x00
+    unsigned int PSM : 5;                        // 0x00
+    unsigned int p0 : 12;                         // 0x00
+    unsigned int DBX : 11;                        // 0x04
+    unsigned int DBY : 11;                        // 0x04
+    unsigned int p1 : 10;                         // 0x04
+};
+
+struct ccFSAAInfo
+{   // size 0x10
+    tGS_DISPLAY1 display1;                       // 0x00
+    tGS_DISPFB1 dispfb1;                         // 0x08
+};
+
+class ccSystem
+{   // size 0xe40
+public:
+    void SetScreenModeMain();
+    void RefrashDMA();
+    void SetFrameRate(int frame);
+    int GetFrameRate();
+    void SendDMA();
+    void SwapDoubleBuffer(int l_page);
+    void Ctrl();
+    void Init();
+    void SetScreenMode(unsigned short w, unsigned short h, unsigned int hf);
+    void SetDisplayOffset(int x, int y);
+
+    int frameRate;                               // 0x00
+    int frameRateCnt;                            // 0x04
+    unsigned short cpuPcount;                    // 0x08
+    unsigned short vif1Pcount;                   // 0x0a
+    unsigned short screenW;                      // 0x0c
+    unsigned short screenH;                      // 0x0e
+    unsigned short displayH;                     // 0x10
+    float screenAspect;                          // 0x14
+    unsigned int bgColor;                        // 0x18
+    short gsDisplayDx;                           // 0x1c
+    short gsDisplayDy;                           // 0x1e
+    short gsDisplayDxOffs;                       // 0x20
+    short gsDisplayDyOffs;                       // 0x22
+    char *dataFileDir;                           // 0x24
+    unsigned char rootMenuFlag;                  // 0x28
+    ccSysMenu rootMenu;                          // 0x2c
+    ccSysSubMenu systemMenu;                     // 0x50
+    ccSysMenuItemPush memmapMenuItem;            // 0x78
+    ccSysMenuItemOnOff loadMenuItem;             // 0x94
+    ccSysMenuItemOnOff stillMenuItem;            // 0xb0
+    ccSysMenuItemSel memMenuItem;                // 0xcc
+    ccSysSubMenu modelMenu;                      // 0xf0
+    ccSysMenuItemOnOff bboxMenuItem;             // 0x118
+    ccDrawPacket *sysPacket;                     // 0x134
+    ccLayer debugLayer;                          // 0x140
+    ccLayer stillLayer;                          // 0x180
+    _sceDmaTag *sendTagDMAOld;                   // 0x1c0
+    _sceDmaTag *sendTagDMA1;                     // 0x1c4
+    _sceDmaTag *rootTagDMA1;                     // 0x1c8
+    _sceDmaTag rootTagBuff[2][4] __attribute__( ( aligned( 8 ) ) ); // 0x1d0
+    unsigned char stillFlag;                     // 0x250
+    unsigned char pMeterSW;                      // 0x251
+    unsigned char memStatusSW;                   // 0x252
+    unsigned char pad0[2];                       // 0x253 (named so in the retail debug info)
+    unsigned int spadCallAdrs;                   // 0x258
+    unsigned int spadAdrs;                       // 0x25c
+    unsigned int spadWork;                       // 0x260
+    unsigned char spadSw;                        // 0x264
+    ccPad pad[2];                                // 0x268 (named so in the retail debug info)
+    int padfd;                                   // 0x350 (named so in the retail debug info)
+    unsigned int tick;                           // 0x354
+    unsigned int count;                          // 0x358
+    ccFrameBuffer frameBuffer;                   // 0x35c
+    unsigned int texBase;                        // 0xba8
+    unsigned int fbuffAdrs[2];                   // 0xbac
+    unsigned int zbuffAdrs;                      // 0xbb4
+    unsigned int sbuffAdrs;                      // 0xbb8
+    unsigned int buffEndAdrs;                    // 0xbbc
+    unsigned char fbuffType;                     // 0xbc0
+    unsigned char zbuffType;                     // 0xbc1
+    unsigned char sbuffType;                     // 0xbc2
+    unsigned char zbuffSw;                       // 0xbc3
+    unsigned char sbuffSw;                       // 0xbc4
+    unsigned char field;                         // 0xbc5
+    char pad1[2];                                // 0xbc6 (named so in the retail debug info)
+    unsigned long zbuf_1;                        // 0xbc8
+    unsigned short changeScreen_w;               // 0xbd0
+    unsigned short changeScreen_h;               // 0xbd2
+    signed char changeScreen_hf;                 // 0xbd4
+    unsigned char vblankMode;                    // 0xbd5
+    unsigned char harfMode;                      // 0xbd6
+    unsigned char noendThreadCnt;                // 0xbd7
+    unsigned char page;                          // 0xbd8
+    sceGsDBuff db;                               // 0xbe0
+    ccFSAAInfo fsaaInfo[2];                      // 0xe10
+    ccDrawPacket stillDL;                        // 0xe30
+};
+
+struct BuffTransGif0
+{   // size 0xe0
+    sceGsFrame frame;                            // 0x00
+    unsigned long framea;                        // 0x08
+    sceGsScissor scissor;                        // 0x10
+    unsigned long scissora;                      // 0x18
+    sceGsXyoffset xyoffset;                      // 0x20
+    unsigned long xyoffseta;                     // 0x28
+    sceGsTest test;                              // 0x30
+    unsigned long testa;                         // 0x38
+    sceGsZbuf zbuf;                              // 0x40
+    unsigned long zbufa;                         // 0x48
+    sceGsTex0 tex0;                              // 0x50
+    unsigned long tex0a;                         // 0x58
+    sceGsTex1 tex1;                              // 0x60
+    unsigned long tex1a;                         // 0x68
+    sceGsClamp clamp;                            // 0x70
+    unsigned long clampa;                        // 0x78
+    sceGsTexflush texflush;                      // 0x80
+    unsigned long texflusha;                     // 0x88
+    sceGsRgbaq rgbaq;                            // 0x90
+    unsigned long rgbaqa;                        // 0x98
+    sceGsUv uv0;                                 // 0xa0
+    unsigned long uv0a;                          // 0xa8
+    sceGsXyz xyz0;                               // 0xb0
+    unsigned long xyz0a;                         // 0xb8
+    sceGsUv uv1;                                 // 0xc0
+    unsigned long uv1a;                          // 0xc8
+    sceGsXyz xyz1;                               // 0xd0
+    unsigned long xyz1a;                         // 0xd8
+};
+
+struct BuffTransVif0
+{   // size 0xf0
+    sceGifTag gif0Tag;                           // 0x00
+    BuffTransGif0 gif0;                          // 0x10
+};
+
+struct BuffTransDma0
+{   // size 0x110
+    _sceDmaTag nextTag;                          // 0x00
+    unsigned int vif0Tag[4];                     // 0x10
+    BuffTransVif0 vif0;                          // 0x20
+};
+
+struct BuffTransPacket
+{   // size 0x130
+    ccDmaFuncTag df;                             // 0x00
+    BuffTransDma0 d0;                            // 0x20
+};
+
+struct SemaParam
+{   // size 0x18
+    int currentCount;                            // 0x00
+    int maxCount;                                // 0x04
+    int initCount;                               // 0x08
+    int numWaitThreads;                          // 0x0c
+    unsigned int attr;                           // 0x10
+    unsigned int option;                         // 0x14
+};
+
+class ccEffChunk : public ccChunkBasis
+{   // size 0x38
+public:
+    ccEffChunk *next;                            // 0x08
+    ccChunkIndex *texIndex;                      // 0x0c
+    unsigned int succession;                     // 0x10
+    ccChunkIndex *layerIndex;                    // 0x14
+    unsigned short flag;                         // 0x18
+    short zoffs;                                 // 0x1a
+    unsigned short patNum;                       // 0x1c
+    unsigned char blendType;                     // 0x1e
+    float x0;                                    // 0x20
+    float y0;                                    // 0x24
+    float x1;                                    // 0x28
+    float y1;                                    // 0x2c
+    unsigned int wh;                             // 0x30
+    ccEffUVPat *pat;                             // 0x34
+};
+
+struct ccChunkSearchTbl
+{   // size 0x8
+    ccChunkBasis *adrs;                          // 0x00
+    short ccstag;                                // 0x04
+};
+
+struct ccBltGrpClutList
+{   // size 0x8
+    ccBltGrpClutList *next;                      // 0x00
+    ccClutChunk *clutChunk;                      // 0x04
+};
+
+struct CCS_DEBUG_CAM
+{   // size 0x50
+    sceVu0FMATRIX mat;                           // 0x00
+    float spd;                                   // 0x40
+};
+
+struct ccAnmClumpList
+{   // size 0x8
+    ccAnmClumpList *next;                        // 0x00
+    ccClump *clump;                              // 0x04
+};
+
+struct ClearZBuffPos
+{   // size 0x10
+    sceGsXyz xyz;                                // 0x00
+    unsigned long adrs;                          // 0x08
+};
+
+struct ccBbox
+{   // size 0x30
+    float vertex[2][4];                          // 0x00
+    float center[4];                             // 0x20
+};
+
+struct ccModelDmaColor
+{   // size 0x4
+    unsigned char r;                             // 0x00
+    unsigned char g;                             // 0x01
+    unsigned char b;                             // 0x02
+    unsigned char a;                             // 0x03
+};
+
+struct INTCList
+{   // size 0x8
+    int cause;                                   // 0x00
+    int (*handler)(int);                         // 0x04
+};
+
+struct ccAnmIndexTbl
+{   // size 0x8
+    ccChunkIndex *index;                         // 0x00
+    ccAnmCtrl *ctrl;                             // 0x04
+};
+
+class ccBboxChunk : public ccChunkBasis
+{   // size 0x40
+public:
+    ccBboxChunk *next;                           // 0x08
+    ccChunkIndex *modelIndex;                    // 0x0c
+    ccBbox bbox;                                 // 0x10
+};
+
+class ccCoordChunk : public ccChunkBasis
+{   // size 0x10
+public:
+    ccChunkIndex *parentIndex;                   // 0x08
+    unsigned int succession;                     // 0x0c
+};
+
+class ccExtObjChunk : public ccCoordChunk
+{   // size 0x24
+public:
+    ccExtObjChunk *next;                         // 0x10
+    ccChunkIndex *objIndex;                      // 0x14
+    ccChunkIndex *modifierIndex;                 // 0x18
+    ccChunkIndex *layerIndex;                    // 0x1c
+    ccChunkIndex *slayerIndex;                   // 0x20
+};
+
+struct ccHeapFreeList2
+{   // size 0x8
+    ccHeapFreeList2 *next;                       // 0x00
+    ccHeapFreeList2 *before;                     // 0x04
+};
+
+struct ccSubstSearchTbl
+{   // size 0x8
+    void *adrs;                                  // 0x00
+    short ccstag;                                // 0x04
+};
+
+struct ccBltGrpTexList
+{   // size 0x8
+    ccBltGrpTexList *next;                       // 0x00
+    ccTexChunk *texChunk;                        // 0x04
+};
+
+struct HIT_MODEL
+{   // size 0x20
+    float xmin;                                  // 0x00
+    float ymin;                                  // 0x04
+    float zmin;                                  // 0x08
+    float dummy;                                 // 0x0c
+    float xmax;                                  // 0x10
+    float ymax;                                  // 0x14
+    float zmax;                                  // 0x18
+    int objectNum;                               // 0x1c
+};
+
+struct ccAnmModifyMat
+{   // size 0xc
+    ccMaterial * *substTbl;                      // 0x00
+    short substNum;                              // 0x04
+    char (*name)[30];                            // 0x08
+};
+
+struct ccAnmModifyMatAll
+{   // size 0x8
+    ccMaterial * *substTbl;                      // 0x00
+    short modifyMatNum;                          // 0x04
+    short matNum;                                // 0x06
+    ccAnmModifyMat modifyMatTbl[0];              // 0x08
+};
+
+class ccLayerChunk : public ccChunkBasis
+{   // size 0xc
+public:
+    short pri;                                   // 0x08
+};
+
+struct ccFBSwapTbl
+{   // size 0xc
+    ccFBSwapTbl *next;                           // 0x00
+    unsigned int num;                            // 0x04
+    ccFBTex * tbl[1];                            // 0x08
+};
+
+struct ClearZBuffGif0
+{   // size 0x50
+    sceGsTest rgbaq;                             // 0x00
+    unsigned long rgbaqAdrs;                     // 0x08
+    sceGsTest test;                              // 0x10
+    unsigned long testAdrs;                      // 0x18
+    sceGsZbuf zbuf;                              // 0x20
+    unsigned long zbufAdrs;                      // 0x28
+    ClearZBuffPos pos[2];                        // 0x30
+};
+
+class ccClumpChunk : public ccChunkBasis
+{   // size 0x18
+public:
+    ccClumpChunk *next;                          // 0x08
+    unsigned short objNum;                       // 0x0c
+    unsigned short shadowCheckFlag : 1;          // 0x0e
+    ccChunkIndex * *objIndexTbl;                 // 0x10
+    short *parentTbl;                            // 0x14
+};
+
+struct ccModelDmaNormal
+{   // size 0x4
+    signed char x;                               // 0x00
+    signed char y;                               // 0x01
+    signed char z;                               // 0x02
+    signed char s;                               // 0x03
+};
+
+struct ccLayer_g0
+{   // size 0x10
+    sceGsScissor scissor;                        // 0x00
+    unsigned long scissorAdrs;                   // 0x08
+};
+
+struct ccLayer_d0
+{   // size 0x30
+    _sceDmaTag nextTag;                          // 0x00
+    sceGifTag gifTag;                            // 0x10
+    ccLayer_g0 g0;                               // 0x20
+};
+
+struct ccLayer_Packet
+{   // size 0x30
+    ccLayer_d0 d0;                               // 0x00
+};
+
+class ccMmatChunk : public ccChunkBasis
+{   // size 0x50
+public:
+    ccChunkIndex *materialIndex;                 // 0x08
+    unsigned int vertexNum;                      // 0x0c
+    unsigned short dmaTagSize;                   // 0x10
+    _sceDmaTag *dmaTagData;                      // 0x14
+    ccModelDmaVertex *vertexData;                // 0x18
+    ccModelDmaNormal *normalData;                // 0x1c
+    ccModelDmaColor *colorData;                  // 0x20
+    ccModelDmaST *stData;                        // 0x24
+    ccChunkIndex * *boneData;                    // 0x28
+    unsigned int boneNum;                        // 0x2c
+    ccBoneData *offsetTbl;                       // 0x30
+    unsigned int offsetNum;                      // 0x34
+    ccBoneData * *bone2Id;                       // 0x38
+    unsigned short matrixNum;                    // 0x3c
+    void *csBoneData;                            // 0x40
+    unsigned int csBoneSize;                     // 0x44
+} __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
+
+class ccModelChunk : public ccChunkBasis
+{   // size 0x60
+public:
+    ccModelChunk *next;                          // 0x08
+    ccChunkIndex *hitIndex;                      // 0x0c
+    ccBbox bbox;                                 // 0x10
+    float vertexScale;                           // 0x40
+    ccChunkIndex * *objIndexTbl;                 // 0x44
+    int objIndexNum;                             // 0x48
+    unsigned char blendType;                     // 0x4c
+    short zoffs;                                 // 0x4e
+    unsigned short type;                         // 0x50
+    unsigned short mmatNum;                      // 0x52
+    ccMmatChunk mmat[0];                         // 0x60
+};
+
+struct ccDmaTagInfo
+{   // size 0x30
+    _sceDmaTag *now;                             // 0x00
+    _sceDmaTag *next;                            // 0x04
+    _sceDmaTag *trans;                           // 0x08
+    _sceDmaTag * pushAdrs[4];                    // 0x0c
+    int pushNum;                                 // 0x1c
+    int qwc;                                     // 0x20
+    char *tagName;                               // 0x24
+    signed char tte;                             // 0x28
+    signed char end;                             // 0x29
+    signed char error;                           // 0x2a
+} __attribute__( ( aligned( 8 ) ) ); // alignment from the retail layout
+
+struct ccBufferSamplingPacket2
+{   // size 0x140
+    _sceDmaTag nextTag;                          // 0x00
+    sceGifTag giftag;                            // 0x10
+    sceGsFba fba1;                               // 0x20
+    long fba1addr;                               // 0x28
+    sceGsTexflush texflush;                      // 0x30
+    long texflushaddr;                           // 0x38
+    sceGsTex0 tex0;                              // 0x40
+    long tex0addr;                               // 0x48
+    sceGsTex1 tex1;                              // 0x50
+    long tex1addr;                               // 0x58
+    sceGsClamp clamp1;                           // 0x60
+    long clamp1addr;                             // 0x68
+    sceGsAlpha alpha1;                           // 0x70
+    long alpha1addr;                             // 0x78
+    sceGsTest test;                              // 0x80
+    long testaddr;                               // 0x88
+    sceGsRgbaq rgbaq;                            // 0x90
+    long rgbaqaddr;                              // 0x98
+    sceGsZbuf zbuf;                              // 0xa0
+    unsigned long zbufaddr;                      // 0xa8
+    sceGsFrame frame1;                           // 0xb0
+    long frame1addr;                             // 0xb8
+    ccBufferSamplingBox box[4];                  // 0xc0
+};
+
+struct ccAnmIndex
+{   // size 0xc
+    void *work;                                  // 0x00
+    void *subst;                                 // 0x04
+    unsigned short ccstag;                       // 0x08
+    unsigned char flag;                          // 0x0a
+};
+
+union ccDma
+{   // size 0x10
+    u_long128 ul128;                             // 0x00
+    unsigned long ul64[2];                       // 0x00
+    unsigned int ul32[4];                        // 0x00
+    _sceDmaTag dmaTag;                           // 0x00
+    sceGifTag gifTag;                            // 0x00
+};
+
+class ccObjChunk : public ccCoordChunk
+{   // size 0x28
+public:
+    ccObjChunk *next;                            // 0x10
+    ccChunkIndex *modelIndex;                    // 0x14
+    ccChunkIndex *shadowIndex;                   // 0x18
+    ccChunkIndex *modifierIndex;                 // 0x1c
+    ccChunkIndex *layerIndex;                    // 0x20
+    ccChunkIndex *slayerIndex;                   // 0x24
+};
+
+struct ccLoadImageDL
+{   // size 0x90
+    _sceDmaTag dmaTag0;                          // 0x00
+    sceGifTag gifTag0;                           // 0x10
+    sceGsBitbltbuf bitbltbuf;                    // 0x20
+    long bitbltbufAdrs;                          // 0x28
+    sceGsTrxpos trxpos;                          // 0x30
+    long trxposAdrs;                             // 0x38
+    sceGsTrxreg trxreg;                          // 0x40
+    long trxregAdrs;                             // 0x48
+    sceGsTrxdir trxdir;                          // 0x50
+    long trxdirAdrs;                             // 0x58
+    sceGifTag gifTag1;                           // 0x60
+    _sceDmaTag dmaTag1;                          // 0x70
+    _sceDmaTag dmaTag2;                          // 0x80
+};
+
+struct ccLightSetInfo
+{   // size 0x30
+    sceVu0FVECTOR color;                         // 0x00
+    sceVu0FVECTOR normal;                        // 0x10
+    float intensity;                             // 0x20
+};
+
+struct PriorityTblItem
+{   // size 0x2
+    signed char pri;                             // 0x00
+    signed char num;                             // 0x01
+};
+
+union PriorityTbl
+{   // size 0x4
+    unsigned int value;                          // 0x00
+    PriorityTblItem item;                        // 0x00
+};
+
+struct SetLightMatrixWork
+{   // size 0x50
+    ccLightSetInfo lightInfo;                    // 0x00
+    float (*lightNormalPtr)[4][4];               // 0x30
+    float (*lightColorPtr)[4][4];                // 0x34
+    PriorityTbl ptbl[3];                         // 0x38
+};
+
+class ccDummyPosRotChunk : public ccChunkBasis
+{   // size 0x30
+public:
+    ccDummyPosRotChunk *next;                    // 0x08
+    sceVu0FVECTOR pos;                           // 0x10
+    float rot[4];                                // 0x20
+};
+
+class ccHitChunk : public ccChunkBasis
+{   // size 0x14
+public:
+    ccHitChunk *next;                            // 0x08
+    ccChunkIndex *modelIndex;                    // 0x0c
+    HIT_MODEL *hitModel;                         // 0x10
+};
+
+struct ccModelDmaVertex
+{   // size 0x6
+    short x;                                     // 0x00
+    short y;                                     // 0x02
+    short z;                                     // 0x04
+};
+
+struct ccStreamDrawObj
+{   // size 0xc
+    ccStreamDrawObj *next;                       // 0x00
+    ccCoord *coord;                              // 0x04
+    ccStreamShadow *shadow;                      // 0x08
+};
+
+struct BlockInfo
+{   // size 0xc
+    unsigned int size;                           // 0x00
+    char *adrs;                                  // 0x04
+    unsigned char state;                         // 0x08
+};
+
+struct ClearZBuffVif0
+{   // size 0x60
+    sceGifTag gif0Tag;                           // 0x00
+    ClearZBuffGif0 gif0;                         // 0x10
+};
+
+struct ccIndexSearchResult
+{   // size 0x8
+    ccChunkIndex * *tbl;                         // 0x00
+    unsigned short num;                          // 0x04
+    unsigned short tblSize;                      // 0x06
+};
+
+struct ccBufferSamplingPacket1
+{   // size 0x170
+    _sceDmaTag nextTag;                          // 0x00
+    sceGifTag giftag;                            // 0x10
+    sceGsPabe pabe;                              // 0x20
+    long pabeaddr;                               // 0x28
+    sceGsFba fba1;                               // 0x30
+    long fba1addr;                               // 0x38
+    sceGsTexa texa;                              // 0x40
+    long texaaddr;                               // 0x48
+    sceGsTexflush texflush;                      // 0x50
+    long texflushaddr;                           // 0x58
+    sceGsTex0 tex0;                              // 0x60
+    long tex0addr;                               // 0x68
+    sceGsTex1 tex1;                              // 0x70
+    long tex1addr;                               // 0x78
+    sceGsClamp clamp1;                           // 0x80
+    long clamp1addr;                             // 0x88
+    sceGsTest test;                              // 0x90
+    long testaddr;                               // 0x98
+    sceGsRgbaq rgbaq;                            // 0xa0
+    long rgbaqaddr;                              // 0xa8
+    sceGsXyoffset xyoffs;                        // 0xb0
+    long xyoffsaddr;                             // 0xb8
+    sceGsScissor scissor;                        // 0xc0
+    long scissoraddr;                            // 0xc8
+    sceGsZbuf zbuf;                              // 0xd0
+    unsigned long zbufaddr;                      // 0xd8
+    sceGsFrame frame1;                           // 0xe0
+    long frame1addr;                             // 0xe8
+    ccBufferSamplingBox box[4];                  // 0xf0
+};
+
+struct bsPacket1
+{   // size 0x2d0
+    ccDmaFuncTag df;                             // 0x00
+    ccBufferSamplingPacket1 bs1;                 // 0x20
+    ccBufferSamplingPacket2 bs2;                 // 0x190
+};
+
+class ccDummyPosChunk : public ccChunkBasis
+{   // size 0x20
+public:
+    ccDummyPosChunk *next;                       // 0x08
+    sceVu0FVECTOR pos;                           // 0x10
+};
+
+struct ccEffUVPat
+{   // size 0x8
+    unsigned short u;                            // 0x00
+    unsigned short v;                            // 0x02
+    unsigned short transparency;                 // 0x04
+    short pad0;                                  // 0x06 (named so in the retail debug info)
+};
+
+struct ccAnmCtrlWork
+{   // size 0x10
+    ccAnmCtrlWork *next;                         // 0x00
+    ccAnmCtrl *ctrl;                             // 0x04
+    ccAnmIndex *anmIndex;                        // 0x08
+} __attribute__( ( aligned( 8 ) ) ); // alignment from the retail layout
+
+struct ccBltGrpTbl
+{   // size 0x8
+    ccBltGrpTex *texTbl;                         // 0x00
+    ccBltGrp *bltGrp;                            // 0x04
+};
+
+struct ClearZBuffPacket
+{   // size 0x80
+    _sceDmaTag nextTag;                          // 0x00
+    unsigned int vif0Tag[4];                     // 0x10
+    ClearZBuffVif0 vif0;                         // 0x20
+};
+
+class ccLightChunk : public ccChunkBasis
+{   // size 0x10
+public:
+    ccLightChunk *next;                          // 0x08
+    short type;                                  // 0x0c
+};
+
+struct ccStreamDrawLayer
+{   // size 0xc
+    ccStreamDrawLayer *next;                     // 0x00
+    ccLayer *layer;                              // 0x04
+    ccStreamDrawObj *root;                       // 0x08
+};
+
+class ccStreamShadow : public ccShadowPacket
+{   // size 0x180
+public:
+    float dirc[4];                               // 0x160
+    float length;                                // 0x170
+    float alpha;                                 // 0x174
+};
+
+struct ccBoneData
+{   // size 0x8
+    short x;                                     // 0x00
+    short y;                                     // 0x02
+    short z;                                     // 0x04
+    unsigned short pow : 9;                      // 0x06
+    unsigned short flag : 1;                     // 0x06
+    unsigned short id : 6;                       // 0x06
+};
+
+struct ccBltGrpTex
+{   // size 0x8
+    char *ccsName;                               // 0x00
+    char *texName;                               // 0x04
+};
+
+struct ccCpathIndex
+{   // size 0x20
+    char name[32];                               // 0x00
+};
+
+class ccCamChunk : public ccChunkBasis
+{   // size 0xc
+public:
+    ccCamChunk *next;                            // 0x08
+};
+
+class ccPartChunk : public ccChunkBasis
+{   // size 0x10
+public:
+    ccPartChunk *next;                           // 0x08
+    ccChunkIndex *parentIndex;                   // 0x0c
+};
+void InitCCSys(void);
+
+#endif // SYSTEM_H
