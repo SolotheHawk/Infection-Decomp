@@ -81,12 +81,54 @@ STATICOBJECT::STATICOBJECT
 ================
 */
 #ifdef NON_MATCHING // 005cfbc0 __ct__12STATICOBJECTFP8ccStreamP15STATIC_OBJ_INFOi
-STATICOBJECT::STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info, int  )
+STATICOBJECT::STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info, int )
 {
-    ccDummyPosRotChunk *dmy2;                // s1
-    ccDummyPosChunk *dmy;                    // v0
-    int i;                                   // v1
-    // TODO
+    ccDummyPosRotChunk *dmy2;
+    ccDummyPosChunk *dmy;
+    int i;
+
+    clump = 0;
+    anm = 0;
+    for ( i = 0; i < 3; i++ )
+    {
+        pos[i] = 0.0f;
+        rot[i] = 0.0f;
+    }
+    if ( info->anmname )
+    {
+        anm = new ccAnm;
+        anm->SetLightEnv( (ccAnmOption)1 );
+        anm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( info->anmname, 0 ), 0 );
+    }
+    else
+    {
+        clump = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( info->clumpname, 0 ) );
+    }
+    if ( info->posname )
+    {
+        switch ( info->postype )
+        {
+        case 1:
+            dmy = (ccDummyPosChunk *)ccs->GetChunkAdrsF( info->posname, 0 );
+            sceVu0CopyVector( pos, dmy->pos );
+            break;
+        case 2:
+            dmy2 = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( info->posname, 0 );
+            sceVu0CopyVector( pos, dmy2->pos );
+            sceVu0CopyVector( rot, dmy2->rot );
+            break;
+        }
+    }
+    clip = info->clip;
+    type = info->type;
+    if ( anm )
+    {
+        anm->SetMatrix_PosRotZYX( pos, rot );
+    }
+    if ( clump )
+    {
+        clump->SetMatrix_PosRotZYX( pos, rot );
+    }
 }
 #endif
 
@@ -174,12 +216,50 @@ STATICMODEL::STATICMODEL
 ================
 */
 #ifdef NON_MATCHING // 005cffd0 __ct__11STATICMODELFP8ccStreamP17STATIC_MODEL_INFO
+// Parked: retail expands an inline ccModel( ccModelChunk * ) constructor (it would belong in
+// libcc3d.h); ccModelX stands in for it.
+struct ccModelX : public ccModel
+{
+    ccModelX( ccModelChunk *chunk ) { Init( chunk, 0, 0 ); }
+};
+
 STATICMODEL::STATICMODEL( ccStream *ccs, STATIC_MODEL_INFO *info )
 {
-    ccDummyPosRotChunk *dmy2;                // s1
-    ccDummyPosChunk *dmy;                    // v0
-    int i;                                   // v1
-    // TODO
+    ccDummyPosRotChunk *dmy2;
+    ccDummyPosChunk *dmy;
+    int i;
+
+    model = 0;
+    for ( i = 0; i < 3; i++ )
+    {
+        pos[i] = 0.0f;
+        rot[i] = 0.0f;
+    }
+    model = new ccModelX( (ccModelChunk *)ccs->GetChunkAdrsF( info->modelname, 0 ) );
+    if ( model->hit )
+    {
+        if ( model->hit )
+        {
+            model->hit->HitEnable( 0 );
+        }
+    }
+    if ( info->posname )
+    {
+        switch ( info->postype )
+        {
+        case 1:
+            dmy = (ccDummyPosChunk *)ccs->GetChunkAdrsF( info->posname, 0 );
+            sceVu0CopyVector( pos, dmy->pos );
+            break;
+        case 2:
+            dmy2 = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( info->posname, 0 );
+            sceVu0CopyVector( pos, dmy2->pos );
+            sceVu0CopyVector( rot, dmy2->rot );
+            break;
+        }
+    }
+    clip = info->clip;
+    type = info->type;
 }
 #endif
 
