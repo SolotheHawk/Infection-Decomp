@@ -4,6 +4,17 @@
 #include "system/system.h"
 #include "system/sysframe.h"
 #include "system/sysmemi.h"
+#include "sdk/eekernel.h"
+
+// stand-ins for declarations the SDK headers lack (shared headers belong to the orchestrator)
+#ifdef NON_MATCHING
+extern "C" {
+void sceGsSetDefLoadImage( sceGsLoadImage *lp, short dbp, short dbw, short dpsm, short x, short y, short w,
+    short h );
+void sceGsExecLoadImage( sceGsLoadImage *lp, u_long128 *srcaddr );
+void sceGsSyncPath( int mode, int timeout );
+}
+#endif
 
 // GS pixel storage formats (the SDK's SCE_GS_PSM names)
 enum
@@ -85,19 +96,22 @@ void ccBltData::Init( unsigned char type, unsigned char psm, unsigned short w, u
 ccBltData::MakePacketLoadDataSub
 ================
 */
-#ifdef NON_MATCHING // 00104120 MakePacketLoadDataSub__9ccBltDataFP7ccLayeriP10_sceDmaTag
 void ccBltData::MakePacketLoadDataSub( ccLayer *layer, int num, _sceDmaTag *tag )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < num; i++ )
+    {
+        this[i].MakePacketLoadDataSub( layer, tag );
+    }
 }
-#endif
 
 /*
 ================
 ccBltData::MakePacketLoadDataSub
 ================
 */
+// open: allocates through the ccDrawPacket::GetCheckWork inline (body only in sysdl.cpp) and links the packet into the layer inline
 #ifdef NON_MATCHING // 001041b0 MakePacketLoadDataSub__9ccBltDataFP7ccLayerP10_sceDmaTag
 void ccBltData::MakePacketLoadDataSub( ccLayer *layer, _sceDmaTag *tag )
 {
@@ -111,11 +125,16 @@ void ccBltData::MakePacketLoadDataSub( ccLayer *layer, _sceDmaTag *tag )
 ccBltData::LoadData
 ================
 */
-#ifdef NON_MATCHING // 001044d0 LoadData__9ccBltDataFv
+#ifdef NON_MATCHING // 001044d0 LoadData__9ccBltDataFv MATCH-PENDING: sceGsSetDefLoadImage, sceGsExecLoadImage and sceGsSyncPath missing from the SDK headers (stand-in externs)
 void ccBltData::LoadData()
 {
-    sceGsLoadImage gsLdImage;                // sp+32
-    // TODO
+    sceGsLoadImage gsLdImage;
+
+    sceGsSetDefLoadImage( &gsLdImage, bitbltbuf.DBP, bitbltbuf.DBW, bitbltbuf.DPSM, 0, 0, trxreg.RRW,
+        trxreg.RRH );
+    FlushCache( 0 );
+    sceGsExecLoadImage( &gsLdImage, dataAdrs );
+    sceGsSyncPath( 0, 0 );
 }
 #endif
 
@@ -202,6 +221,7 @@ void ccBltGrp::AddBltInfo( ccBltData *blt )
 ccBltGrp::AddLoadImageDL
 ================
 */
+// open: same GetCheckWork inline and layer packet linking as MakePacketLoadDataSub
 #ifdef NON_MATCHING // 001046f0 AddLoadImageDL__8ccBltGrpFP7ccLayer
 void ccBltGrp::AddLoadImageDL( ccLayer *layer )
 {
