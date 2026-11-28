@@ -1,5 +1,6 @@
 // enemy4.cpp -- enemy 4: its creation, its weapons, its actions and movement
 
+#include <math.h>
 #include "source/enemy4.h"
 #include "source/enesub.h"
 #include "source/calc.h"
@@ -218,7 +219,6 @@ ccEnemy4::action
 */
 #ifdef NON_MATCHING // 00440ea0 action__8ccEnemy4Fv: byte-exact; fcheck can't compare its switch table (relocated entries compared as raw bytes)
 // MSL's <math.h>: no MSL header declares it yet (a shared header is needed)
-extern "C" double fabs( double x );
 
 void ccEnemy4::action()
 {
