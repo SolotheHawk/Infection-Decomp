@@ -214,8 +214,11 @@ static void CheckFile( const char *path )
                     if ( !strncmp( q, "char", 4 ) || !strncmp( q, "unsigned char", 13 ) || !strncmp( q, "u8", 2 ) ||
                          !strncmp( q, "BYTE", 4 ) || !strncmp( q, "signed char", 11 ) )
                     {
-                        /* a byte-pointer cast with an offset added, under a dereference cast */
-                        if ( strchr( q, '+' ) )
+                        /* a byte-pointer cast with a constant offset added, under a dereference cast;
+                           a computed byte count (`(char *)buf + size`, a buffer's end) is not a member offset */
+                        const char *plus = strchr( q, '+' );
+                        while ( plus && plus[1] == ' ' ) plus++;
+                        if ( plus && isdigit( (unsigned char)plus[1] ) )
                         {
                             Finding( path, ln, fn, "match", "R4", "fixed-offset cast" );
                             break;
