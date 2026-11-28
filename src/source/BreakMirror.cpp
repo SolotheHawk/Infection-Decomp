@@ -2,6 +2,7 @@
 
 #include "source/BreakMirror.h"
 #include "system/libcc3d.h"
+#include "system/libccs2.h"
 
 /*
 ================
@@ -30,11 +31,53 @@ BreakMirror::SetStream
 ================
 */
 #ifdef NON_MATCHING // 00515da0 SetStream__11BreakMirrorFP8ccStreami
+// Parked: retail expands an inline ccClump( ccClumpChunk * ) constructor (it would belong in
+// libcc3d.h); ccClumpX stands in for it.
+struct ccClumpX : public ccClump
+{
+    ccClumpX( ccClumpChunk *chunk ) { Init( chunk ); }
+};
+
 void BreakMirror::SetStream( ccStream *Setccs, int ID )
 {
-    int i;                                   // s1
-    int n;                                   // s0
-    // TODO
+    int n;
+    int i;
+
+    n = 0;
+    ccsc = Setccs;
+    switch ( ID )
+    {
+    case 0:
+        CluName[0] = "CMP_ex21ef01";
+        CluName[1] = "CMP_ex21ef02";
+        CluName[2] = "CMP_ex21ef03";
+        CluName[3] = "CMP_ex21ef04";
+        CluName[4] = "CMP_ex21ef05";
+        break;
+    case 1:
+        CluName[0] = "CMP_ex21ef11";
+        CluName[1] = "CMP_ex21ef12";
+        CluName[2] = "CMP_ex21ef13";
+        CluName[3] = "CMP_ex21ef14";
+        CluName[4] = "CMP_ex21ef15";
+        break;
+    case 2:
+        CluName[0] = "CMP_ex21ef21";
+        CluName[1] = "CMP_ex21ef22";
+        CluName[2] = "CMP_ex21ef23";
+        CluName[3] = "CMP_ex21ef24";
+        CluName[4] = "CMP_ex21ef25";
+        break;
+    }
+    for ( i = 0; i < 60; i++ )
+    {
+        if ( n >= 5 )
+        {
+            n = 0;
+        }
+        Mirclump[i] = new ccClumpX( (ccClumpChunk *)ccsc->GetChunkAdrsF( CluName[n], 0 ) );
+        n++;
+    }
 }
 #endif
 
