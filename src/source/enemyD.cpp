@@ -416,12 +416,32 @@ void ccEnemyD::moveEDD()
 ccEnemyD::exclusive
 ================
 */
-#ifdef NON_MATCHING // 004446a0 exclusive__8ccEnemyDFv
 void ccEnemyD::exclusive()
 {
-    // TODO
+    if ( wc )
+    {
+        wc->ctrl( this );
+    }
+    if ( dc )
+    {
+        dc->ctrl( this, 0 );
+    }
+    switch ( eneType )
+    {
+    case 3:
+        switch ( actNum )
+        {
+        case 8:
+        case 9:
+            ccSetDist( &zoffs, -50.0f, 0.08f );
+            break;
+        default:
+            ccSetDist( &zoffs, 0.0f, 0.2f );
+            break;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================

@@ -4,6 +4,7 @@
 #include "source/enesub.h"
 #include "source/calc.h"
 #include "system/libccs.h"
+#include "system/libccs2.h"
 
 #define PI  3.14159265f
 
@@ -146,6 +147,15 @@ static ccEnemyDustInfo ecs1DustInfo[] =
     { 10, 6, 30, 4, 30, 38, 4.0f, 0.0f, { 0.0f, 500.0f, 0.0f, 1.0f } },
     { 1, 6, 20, 1, 38, 40, 3.0f, 0.0f, { 200.0f, -300.0f, 0.0f, 1.0f } },
     { 1, 6, 20, 1, 38, 40, 3.0f, 0.0f, { -200.0f, -300.0f, 0.0f, 1.0f } },
+};
+
+// where the wheels touch the ground, in the model's space: dust is raised there while the enemy drifts
+static float wheelPos[4][4] =
+{
+    { 200.0f, -300.0f, 0.0f, 1.0f },
+    { -200.0f, -300.0f, 0.0f, 1.0f },
+    { 130.0f, 200.0f, 0.0f, 1.0f },
+    { -130.0f, 200.0f, 0.0f, 1.0f },
 };
 
 
@@ -301,12 +311,40 @@ ccEnemyC::exclusive
 ================
 */
 #ifdef NON_MATCHING // 00443780 exclusive__8ccEnemyCFv
+// sceVu0CopyVector and sceVu0ApplyMatrix belong in sdk/libvu0.h (a shared header): declared here
+// only while the function is parked
+extern "C" void sceVu0CopyVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1 );
+extern "C" void sceVu0ApplyMatrix( sceVu0FVECTOR v0, sceVu0FMATRIX m, sceVu0FVECTOR v1 );
+
 void ccEnemyC::exclusive()
 {
-    int i;                                   // s1
-    float lmat[4][4];                        // sp+64
-    float lpos[4];                           // sp+48
-    // TODO
+    int i;
+    float lpos[4];
+    float lmat[4][4];
+
+    if ( wc )
+    {
+        wc->ctrl( this );
+    }
+    if ( dc )
+    {
+        dc->ctrl( this, 0 );
+    }
+    switch ( eneType )
+    {
+    case 3:
+        if ( actNum == 5 && ( actCnt & 1 ) )
+        {
+            for ( i = 0; i < 4; i++ )
+            {
+                sceVu0CopyMatrix( lmat, anm->lwMatrix );
+                sceVu0CopyVector( lpos, wheelPos[i] );
+                sceVu0ApplyMatrix( lpos, lmat, lpos );
+                ccEnemyEffDust( lpos, 2, 3.0f, 20, eneSmoke );
+            }
+        }
+        break;
+    }
 }
 #endif
 

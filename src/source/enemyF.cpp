@@ -329,12 +329,35 @@ void ccEnemyF::action()
 ccEnemyF::exclusive
 ================
 */
-#ifdef NON_MATCHING // 00445e20 exclusive__8ccEnemyFFv
 void ccEnemyF::exclusive()
 {
-    // TODO
+    if ( wc )
+    {
+        wc->ctrl( this );
+    }
+    if ( dc )
+    {
+        dc->ctrl( this, 0 );
+    }
+    if ( eneType == 2 )
+    {
+        if ( actNum == 6 && ( atkNum == 2 || atkNum == 3 ) )
+        {
+            if ( actCnt < 50 )
+            {
+                ccSetDist( &yoffs, -300.0f, 0.04f );
+            }
+            else
+            {
+                ccSetDist( &yoffs, 0.0f, 0.1f );
+            }
+        }
+        else
+        {
+            ccSetDist( &yoffs, 0.0f, 0.1f );
+        }
+    }
 }
-#endif
 
 /*
 ================

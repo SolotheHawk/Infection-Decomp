@@ -366,26 +366,48 @@ void ccEnemyH::moveEH()
 ccEnemyH::exclusive
 ================
 */
-#ifdef NON_MATCHING // 00449cc0 exclusive__8ccEnemyHFv
 void ccEnemyH::exclusive()
 {
-    // TODO
+    if ( wc )
+    {
+        wc->ctrl( this );
+    }
+    if ( dc )
+    {
+        dc->ctrl( this, 0 );
+    }
+    switch ( eneType )
+    {
+    case 3:
+    case 4:
+        exclEHK();
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyH::exclEHK
 ================
 */
-#ifdef NON_MATCHING // 00449d50 exclEHK__8ccEnemyHFv
 void ccEnemyH::exclEHK()
 {
-    int i;                                   // s1
-    ccEnemyBrParam *bp;                      // v0
-    // TODO
+    int i;
+    ccEnemyBrParam *bp;
+
+    if ( dispSW )
+    {
+        for ( i = 0; i < 2; i++ )
+        {
+            br[i]->ctrlBreath();
+        }
+        if ( targetFlag && actNum == 6 && atkNum == 4 )
+        {
+            bp = ehkBrParam;
+            br[actCnt & 1]->setBreath( bp, this );
+        }
+    }
 }
-#endif
 
 /*
 ================
