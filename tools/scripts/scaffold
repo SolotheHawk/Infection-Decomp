@@ -7,6 +7,8 @@ source "$(dirname "$0")/common.sh"
 u=${1:?usage: scaffold UNIT   e.g. scaffold source/gmfood.cpp}
 out=src/$u
 [ -e "$out" ] && { echo "$out exists"; exit 2; }
+# exact declarations come from a throwaway run of the header generator (include/ itself isn't touched)
+[ -f build/headergen/decls.tsv ] || tools/build/headergen iso/SLUS_202.67 "$FT" build/headergen/hdr >/dev/null
 mkdir -p "$(dirname "$out")"
 hdr=${u%.cpp}.h
 base=$(basename "$u")
@@ -18,10 +20,12 @@ base=$(basename "$u")
   awk -F'\t' -v u="$u" '$4==u && ($5=="game") {print $2 "\t" $7}' "$FT" | sort | while IFS=$'\t' read -r addr sym; do
     case "$sym" in __sinit_*) echo "// $sym: the compiler's static initializer for this unit's globals"; echo; continue;; esac
     tools/build/dwarf1 func iso/SLUS_202.67 "$sym" 2>/dev/null > /tmp/scaffold.$$ || { echo "// $sym: no debug info"; echo; continue; }
-    sig=$(sed -n 2p /tmp/scaffold.$$)
+    # the exact declaration (mangled-name parameter types) from the header generator, else the debug info's
+    sig=$(awk -F'\t' -v s="$sym" '$1==s{print $2; exit}' build/headergen/decls.tsv 2>/dev/null)
+    [ -n "$sig" ] || sig="$(sed -n 2p /tmp/scaffold.$$) /* from the debug info: check the parameter types */"
     name=$(echo "$sig" | grep -oE '[A-Za-z_0-9:~]+\(' | head -1 | tr -d '(')
     echo "/*"; echo "================"; echo "$name"; echo "================"; echo "*/"
-    echo "#ifdef NON_MATCHING // $addr $sym (parameter types: the header's declaration is exact; the debug info drops const)"
+    echo "#ifdef NON_MATCHING // $addr $sym"
     echo "$sig"
     echo "{"
     # original locals, with the registers/stack slots retail used (a lexical block's are indented)

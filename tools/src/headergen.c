@@ -1150,7 +1150,7 @@ typedef struct Header_
 
 static Header g_hdr[512];
 static int    g_nhdr;
-static FILE  *g_refs, *g_expect, *g_report, *g_layout;
+static FILE  *g_refs, *g_expect, *g_report, *g_layout, *g_decls;
 
 static Header *HeaderFor( const char *path )
 {
@@ -1816,6 +1816,12 @@ static void EmitClass( Header *h, Type *t, int depth )
             snprintf( text, sizeof text, "%s( /* TODO: params of %s */ )", name, g_fn[j].sym );
             fprintf( g_report, "no debug signature: %s\n", g_fn[j].sym );
         }
+        {
+            /* the definition head for scaffold: Q::name(...), without static */
+            const char *body = !strncmp( text, "static ", 7 ) ? text + 7 : text;
+            const char *at = strstr( body, name );
+            if ( at ) fprintf( g_decls, "%s\t%.*s%s::%s\n", g_fn[j].sym, (int)( at - body ), body, q, at );
+        }
         for ( k = 0; k < nother; k++ ) if ( !strcmp( other[k].text, text ) ) dup = 1;
         for ( k = 0; k < nvirt; k++ ) if ( !strcmp( virt[k].text, text ) ) dup = 1;
         if ( dup ) continue; /* e.g. a constructor emitted in several overlays */
@@ -1975,6 +1981,7 @@ static void EmitFreeFunctions( void )
         SpecialName( &m, "", name, sizeof name );
         FuncDecl( h, f, &m, name, 0, text, sizeof text );
         Emit( h, "%s%s;\n", isC ? "extern \"C\" " : "", text );
+        fprintf( g_decls, "%s\t%s\n", g_fn[j].sym, text );
         if ( g_lastRet[0] && !strchr( g_lastRet, '@' ) )
         {
             static int nfref;
@@ -2044,7 +2051,8 @@ int main( int argc, char **argv )
     g_refs = fopen( "build/headergen/refs.cpp", "w" );
     g_expect = fopen( "build/headergen/expected.txt", "w" );
     g_layout = fopen( "build/headergen/layout.cpp", "w" );
-    if ( !g_report || !g_refs || !g_expect || !g_layout ) die( "cannot write build/headergen" );
+    g_decls = fopen( "build/headergen/decls.tsv", "w" );
+    if ( !g_report || !g_refs || !g_expect || !g_layout || !g_decls ) die( "cannot write build/headergen" );
     Collect( g_report );
     BreakCycles( g_report );
     for ( i = 0; i < g_ntypes; i++ ) if ( g_types[i].shared ) PlanLayout( &g_types[i] );
@@ -2062,6 +2070,7 @@ int main( int argc, char **argv )
     fclose( g_refs );
     fclose( g_expect );
     fclose( g_layout );
+    fclose( g_decls );
     fprintf( g_report, "%d types, %d headers\n", g_ntypes, g_nhdr );
     fclose( g_report );
     snprintf( path, sizeof path, "%d types into %d headers; see build/headergen/report.txt", g_ntypes, g_nhdr );
