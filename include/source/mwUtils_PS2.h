@@ -35,8 +35,26 @@ union tVIF_MARK
     unsigned int MARK : 16;                       // 0x00
     unsigned int p0 : 16;                         // 0x00
 };
-extern "C" void mwInit( void );
-extern "C" int mwLoadOverlay( char *pFilePath, void *pAddress );
-extern "C" int mwBload( char *pFilePath, void *pAddress );
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// the linker's tables: the static initialisers to run and the exception-table index
+extern void *__static_init[];
+extern void *__static_init_end[];
+extern struct ExceptionTableIndex __exception_table_start__[];
+extern struct ExceptionTableIndex __exception_table_end__[];
+
+// the Metrowerks C++ runtime (MSL): run static initialisers, register exception tables
+void __initialize_cpp_rts( void **si, void **sic, struct ExceptionTableIndex *eti,
+    struct ExceptionTableIndex *etic );
+
+void mwInit( void );
+int mwLoadOverlay( char *pFilePath, void *pAddress );
+int mwBload( char *pFilePath, void *pAddress );
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif // MWUTILS_PS2_H
