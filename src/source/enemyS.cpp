@@ -78,6 +78,7 @@ static ccEnemyWpInfo esx1WpInfo[] =
     },
 };
 
+// "OBJ_t0\xce...": the Shift-JIS half-width katakana ﾎﾟﾆｰﾃｰﾙ (ponytail), kept as bytes
 static ccEnemyWpInfo esf1WpInfo[] =
 {
     {
@@ -90,13 +91,13 @@ static ccEnemyWpInfo esf1WpInfo[] =
         },
     },
     {
-        "", "OBJ_t0 ÎßÆ°Ã°Ù 23", 6546, 0.8f, 0.0f, 0, 1, 1,
+        "", "OBJ_t0 \xce\xdf\xc6\xb0\xc3\xb0\xd9 23", 6546, 0.8f, 0.0f, 0, 1, 1,
         {
             { 30.0f, 5.0f, 0.0f, 1.0f },
         },
     },
     {
-        "", "OBJ_t0 ÎßÆ°Ã°Ù 13", 6546, 0.8f, 0.0f, 0, 1, 1,
+        "", "OBJ_t0 \xce\xdf\xc6\xb0\xc3\xb0\xd9 13", 6546, 0.8f, 0.0f, 0, 1, 1,
         {
             { 30.0f, 5.0f, 0.0f, 1.0f },
         },

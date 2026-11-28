@@ -8,65 +8,66 @@
 #define PI  3.14159265f
 
 // the motion tables: char[30] names, indexed by anmNum (a book table points the entry at them)
-char ebx1AnmTbl[11][30] =
+char ekx1AnmTbl[11][30] =
 {
-    "ANM_ebx1atc0",
+    "ANM_ekx1atc0",
     "",
     "",
     "",
     "",
     "",
-    "ANM_ebx1nut0",
-    "ANM_ebx1mov0",
-    "ANM_ebx1dmg0",
-    "ANM_ebx1dmg1",
-    "ANM_ebx1dwn0",
+    "ANM_ekx1nut0",
+    "ANM_ekx1nut0",
+    "ANM_ekx1dmg0",
+    "ANM_ekx1dmg0",
+    "ANM_ekx1dwn0",
 };
 
-char ebl1AnmTbl[11][30] =
+char ekd1AnmTbl[11][30] =
 {
-    "ANM_ebl1atc0",
-    "ANM_ebl1atc1",
+    "ANM_ekd1atc0",
+    "ANM_ekd1atc1",
     "",
     "",
     "",
     "",
-    "ANM_ebl1nut0",
-    "ANM_ebl1mov0",
-    "ANM_ebl1dmg0",
-    "ANM_ebl1dmg1",
-    "ANM_ebl1dwn0",
+    "ANM_ekd1nut0",
+    "ANM_ekd1mov0",
+    "ANM_ekd1dmg0",
+    "ANM_ekd1dmg1",
+    "ANM_ekd1dwn0",
 };
 
-char ebq1AnmTbl[11][30] =
+char eks1AnmTbl[11][30] =
 {
-    "ANM_ebq1atc0",
-    "ANM_ebq1atc1",
-    "ANM_ebq1mag0",
-    "ANM_ebq1mag0",
-    "ANM_ebq1ski0",
+    "ANM_eks1atc0",
+    "ANM_eks1atc1",
     "",
-    "ANM_ebq1nut0",
-    "ANM_ebq1mov0",
-    "ANM_ebq1dmg0",
-    "ANM_ebq1dmg1",
-    "ANM_ebq1dwn0",
+    "",
+    "ANM_eks1ski0",
+    "",
+    "ANM_eks1nut0",
+    "ANM_eks1nut0",
+    "ANM_eks1dmg0",
+    "ANM_eks1dmg1",
+    "ANM_eks1dwn0",
 };
 
-char ebk1AnmTbl[11][30] =
+char eka1AnmTbl[11][30] =
 {
-    "ANM_ebk1atc0",
-    "ANM_ebk1atc1",
-    "ANM_ebk1mag0",
-    "ANM_ebk1mag0",
+    "ANM_eka1atc0",
+    "ANM_eka1atc1",
     "",
     "",
-    "ANM_ebk1nut0",
-    "ANM_ebk1mov0",
-    "ANM_ebk1dmg0",
-    "ANM_ebk1dmg1",
-    "ANM_ebk1dwn0",
+    "ANM_eka1ski0",
+    "",
+    "ANM_eka1nut0",
+    "ANM_eka1mov0",
+    "ANM_eka1dmg0",
+    "ANM_eka1dmg1",
+    "ANM_eka1dwn0",
 };
+
 
 static ccEnemyWpInfo ekx1WpInfo[] =
 {
