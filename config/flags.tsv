@@ -185,7 +185,7 @@ system/oakdebug.cpp	-O2	default
 system/ringbuff.cpp	-O2	delay 0/25
 system/shadow.cpp	-O4,p	delay 16/17
 system/sprite.cpp	-O2	delay 0/14
-system/sysaxis.cpp	-O4,p	delay 4/4
+system/sysaxis.cpp	-O4,p	delay 4/4; EigenVec2Mat, m2a, a2m byte-exact at -O4,p (probe SDK declarations)
 system/sysblt.cpp	-O4,p	delay 9/9
 system/sysdebug.cpp	-O4,p	delay 6/6
 system/sysdl.cpp	-O4,p	ccDrawPacketCtrl ctor matches only at -O3 and up (its stores scheduled into the jr slot); GetFreeWork closest at -O4,p
