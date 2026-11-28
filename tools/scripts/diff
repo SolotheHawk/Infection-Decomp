@@ -1,0 +1,13 @@
+#!/bin/bash
+# diff UNIT SYMBOL     side-by-side disassembly, retail (left) vs compiled (right), with fcheck's verdict per word
+source "$(dirname "$0")/common.sh"
+u=${1:?usage: diff UNIT SYMBOL}; s=${2:?usage: diff UNIT SYMBOL}
+make -s tools "$(obj_of "$u")" || exit 2
+row=$(awk -F'\t' -v s="$s" -v u="$u" '$7==s && ($4==u || $4=="?")' "$FT" | head -1)
+[ -n "$row" ] || { echo "$s not in config/functions.tsv for $u"; exit 2; }
+IFS=$'\t' read -r ovl addr size _ <<<"$row"
+L=$(mktemp); R=$(mktemp); trap 'rm -f $L $R' EXIT
+tools/scripts/disasm "$s" "$ovl" | sed -E 's/^ *[0-9a-f]+:\t[0-9a-f]+ \t//' > "$L"
+$OD -dr --disassemble="$s" "$(obj_of "$u")" | awk '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,""); line=$0; print line; next} /R_MIPS/{print "        ^ " $2 " " $3}' > "$R"
+paste -d'|' <(awk '{printf "%-44.44s\n",$0}' "$L") "$R" | sed 's/|/ | /'
+tools/build/fcheck -v -u "$u" -s "$s" "$(obj_of "$u")" | head -1

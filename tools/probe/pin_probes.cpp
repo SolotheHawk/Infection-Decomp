@@ -48,35 +48,34 @@ unsigned int ccAnmCtrlColor_GetSize(unsigned int type)
     return 0;
 }
 
-unsigned int ccAnmCtrlFloat_GetSize(unsigned int type)
+class ccLayer
 {
-    if (type == 2)
-        return 16;
-    if (type == 1)
-        return 16;
-    return 0;
-}
-
-struct ccLayer {
+public:
     ccLayer *next;
     void Del();
+    static ccLayer *root;
 };
-static ccLayer *s_layerTop;
 
+/* loop rotation here is what pins -O4,p: -O4, -O3 and -O4,s all miss it */
 void ccLayer::Del()
 {
-    ccLayer **pp = &s_layerTop;
-    ccLayer *p;
-    for (p = *pp; p != 0; p = p->next)
+    ccLayer *now;
+    ccLayer *old;
+
+    old = (ccLayer *)&root;
+    now = old->next;
+    while ( now )
     {
-        if (p == this)
+        if ( now == this )
         {
-            *pp = p->next;
+            old->next = now->next;
             return;
         }
-        pp = &p->next;
+        old = now;
+        now = now->next;
     }
 }
+
 struct ccChunkIndex;
 struct ccClump;
 struct ccExtRef {

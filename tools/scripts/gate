@@ -1,0 +1,17 @@
+#!/bin/bash
+# gate     the byte gate, from a clean rebuild into a fresh directory (AGENTS.md, "The byte gate")
+source "$(dirname "$0")/common.sh"
+if [ -n "$(git status --porcelain -- src include config 2>/dev/null)" ]; then
+  echo "gate: uncommitted changes in src/ include/ config/: commit first"; echo "GATE FAILED"; exit 1
+fi
+rm -rf build/obj build/gate; mkdir -p build/gate
+make -s -j"$(nproc)" all || { echo "build failed"; echo "GATE FAILED"; exit 1; }
+objs=$(find build/obj -name '*.o' | sort)
+if [ -n "$objs" ]; then
+  # every compiled function must match: unfinished ones belong under NON_MATCHING
+  for o in $objs; do
+    u=${o#build/obj/}; u=${u%.o}.cpp
+    tools/build/fcheck -q -u "$u" -p build/gate "$o" || { echo "GATE FAILED: $u has non-matching functions"; exit 1; }
+  done
+fi
+exec tools/build/gate

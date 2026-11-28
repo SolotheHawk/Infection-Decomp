@@ -1,0 +1,332 @@
+/*
+ * rules.c -- the decomp-code-rules checker (the mechanical rows of rules.md, "Making [match] mechanical").
+ *
+ *   rules FILE...          one finding per line:  file:line<TAB>function<TAB>tier<TAB>rule<TAB>text
+ *
+ * tier "match"    blocks a match: the function is MATCH-PENDING (R1, R2, R4, R17, R18).
+ * tier "advisory" open work that doesn't block: R7 placeholders, R33 banners, R35 braces, R37 #if 0.
+ * R13 (declared virtual without a retail vtable slot) needs vtable data and is not checked yet.
+ *
+ * Deliberately narrow: hardware volatile with a `// volatile: <evidence>` note, offsetof tables,
+ * the project's NON_MATCHING parking blocks and macro bodies are not flagged.
+ * Exit status 1 if any [match] finding was printed.
+ */
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAXLINE 4096
+
+static int g_matchFindings;
+
+typedef struct { char name[128]; char file[512]; int line; char body[256]; } TypeDef;
+static TypeDef *g_types;
+static int      g_ntypes, g_captypes;
+
+static void Finding( const char *file, int line, const char *fn, const char *tier, const char *rule, const char *text )
+{
+    printf( "%s:%d\t%s\t%s\t%s\t%s\n", file, line, fn[0] ? fn : "-", tier, rule, text );
+    if ( !strcmp( tier, "match" ) ) g_matchFindings++;
+}
+
+/* is `word` present as a whole token in s */
+static const char *Token( const char *s, const char *word )
+{
+    size_t n = strlen( word );
+    const char *p = s;
+    while ( ( p = strstr( p, word ) ) )
+    {
+        int before = p == s || !( isalnum( (unsigned char)p[-1] ) || p[-1] == '_' );
+        int after = !( isalnum( (unsigned char)p[n] ) || p[n] == '_' );
+        if ( before && after ) return p;
+        p += n;
+    }
+    return NULL;
+}
+
+static int Placeholder( const char *s, char *hit, size_t cap )
+{
+    static const char *pre[] = { "FUN_", "DAT_", "sub_", "unk_", "local_", "param_", "field_0x", "uStack", "iVar", "uVar", "pvVar", "fVar", NULL };
+    const char *p = s;
+    int i;
+    for ( i = 0; pre[i]; i++ )
+    {
+        const char *q = s;
+        while ( ( q = strstr( q, pre[i] ) ) )
+        {
+            if ( q == s || !( isalnum( (unsigned char)q[-1] ) || q[-1] == '_' ) )
+            {
+                size_t n = 0;
+                while ( isalnum( (unsigned char)q[n] ) || q[n] == '_' ) n++;
+                snprintf( hit, cap, "%.*s", (int)n, q );
+                return 1;
+            }
+            q++;
+        }
+    }
+    /* address-like identifier: 6-8 hex digits containing a digit, optionally after a prefix */
+    for ( p = s; *p; p++ )
+    {
+        if ( ( isalpha( (unsigned char)*p ) || *p == '_' ) && ( p == s || !( isalnum( (unsigned char)p[-1] ) || p[-1] == '_' ) ) )
+        {
+            const char *e = p;
+            while ( isalnum( (unsigned char)*e ) || *e == '_' ) e++;
+            /* trailing hex run */
+            {
+                const char *h = e;
+                int digit = 0, n = 0;
+                while ( h > p && isxdigit( (unsigned char)h[-1] ) ) { h--; n++; if ( isdigit( (unsigned char)*h ) ) digit = 1; }
+                if ( n >= 6 && n <= 8 && digit && ( h == p || h[-1] == '_' || !isxdigit( (unsigned char)h[-1] ) ) &&
+                     !( h - p >= 2 && h[-1] == 'x' && h[-2] == '0' ) )
+                {
+                    snprintf( hit, cap, "%.*s", (int)( e - p ), p );
+                    return 1;
+                }
+            }
+            p = e - 1;
+        }
+    }
+    return 0;
+}
+
+/* strip // and block comments and string/char literals; keeps a copy of the trailing // comment */
+static void Strip( char *line, int *inBlock, char *comment, size_t ccap )
+{
+    char *r = line, *w = line;
+    comment[0] = 0;
+    while ( *r )
+    {
+        if ( *inBlock )
+        {
+            if ( r[0] == '*' && r[1] == '/' ) { *inBlock = 0; r += 2; }
+            else r++;
+            continue;
+        }
+        if ( r[0] == '/' && r[1] == '*' ) { *inBlock = 1; r += 2; *w++ = ' '; continue; }
+        if ( r[0] == '/' && r[1] == '/' ) { snprintf( comment, ccap, "%s", r + 2 ); break; }
+        if ( *r == '"' || *r == '\'' )
+        {
+            char q = *r++;
+            *w++ = q;
+            while ( *r && *r != q ) { if ( *r == '\\' && r[1] ) r++; r++; }
+            if ( *r ) r++;
+            *w++ = q;
+            continue;
+        }
+        *w++ = *r++;
+    }
+    *w = 0;
+}
+
+static void CheckFile( const char *path )
+{
+    FILE *f = fopen( path, "r" );
+    char raw[MAXLINE], line[MAXLINE], comment[MAXLINE], fn[256] = "", prevComment[MAXLINE] = "";
+    int ln = 0, depth = 0, inBlock = 0, inMacro = 0, parked = 0, ifdepth = 0, parkDepth = -1, if0 = 0;
+    int isSource = strstr( path, ".cpp" ) || strstr( path, ".c" );
+    int bannerSeen = 0;
+    char pendingName[256] = "";
+    int recentBanner = 0;
+
+    if ( !f ) { fprintf( stderr, "rules: cannot open %s\n", path ); return; }
+    while ( fgets( raw, sizeof raw, f ) )
+    {
+        char *s;
+        int opens = 0, closes = 0;
+        char hit[128];
+        ln++;
+        raw[strcspn( raw, "\r\n" )] = 0;
+        {
+            /* a banner: a line made of '=' (inside a block comment, id style) or one with both slash-star and === */
+            const char *b = raw;
+            while ( *b == ' ' || *b == '\t' ) b++;
+            if ( ( !strncmp( b, "====", 4 ) && strspn( b, "=" ) == strlen( b ) ) || ( strstr( raw, "/*" ) && strstr( raw, "===" ) ) )
+                bannerSeen = 1;
+        }
+        snprintf( line, sizeof line, "%s", raw );
+        Strip( line, &inBlock, comment, sizeof comment );
+        s = line;
+        while ( isspace( (unsigned char)*s ) ) s++;
+        {
+            size_t n = strlen( s );
+            while ( n && isspace( (unsigned char)s[n - 1] ) ) s[--n] = 0;
+        }
+
+        /* preprocessor */
+        if ( *s == '#' )
+        {
+            if ( strstr( s, "NON_MATCHING" ) && ( strstr( s, "ifdef" ) || strstr( s, "#if" ) ) ) { parked = 1; parkDepth = ifdepth; }
+            if ( !strncmp( s, "#if", 3 ) ) { ifdepth++; if ( strstr( s, "#if 0" ) ) { if0 = ifdepth; Finding( path, ln, fn, "advisory", "R37", "#if 0 block" ); } }
+            if ( !strncmp( s, "#endif", 6 ) ) { if ( parked && ifdepth - 1 == parkDepth ) parked = 0; if ( if0 == ifdepth ) if0 = 0; ifdepth--; }
+            if ( !strncmp( s, "#else", 5 ) && parked && ifdepth - 1 == parkDepth ) parked = 0; /* the #else of a parking block is live */
+            inMacro = s[strlen( s ) - 1] == '\\';
+            if ( !strncmp( s, "#define", 7 ) ) continue;
+            if ( Token( s, "INCLUDE_ASM" ) ) Finding( path, ln, fn, "match", "R18", "INCLUDE_ASM" );
+            continue;
+        }
+        if ( inMacro ) { inMacro = line[strlen( line ) ? strlen( line ) - 1 : 0] == '\\'; continue; }
+        if ( parked || if0 ) goto count;
+
+        /* function start: an identifier followed by ( at depth 0, the body opening on this or a later line */
+        if ( depth == 0 && isSource && strchr( s, '(' ) && !strchr( s, ';' ) && !Token( s, "typedef" ) )
+        {
+            char *p = strchr( s, '(' ), *e = p;
+            while ( e > s && isspace( (unsigned char)e[-1] ) ) e--;
+            p = e;
+            while ( p > s && ( isalnum( (unsigned char)p[-1] ) || p[-1] == '_' || p[-1] == ':' || p[-1] == '~' ) ) p--;
+            if ( e > p ) snprintf( pendingName, sizeof pendingName, "%.*s", (int)( e - p ), p );
+        }
+
+        /* R2: extern outside a header */
+        if ( isSource && Token( s, "extern" ) && !strstr( s, "\"C\"" ) )
+            Finding( path, ln, fn, "match", "R2", "extern declaration outside a header" );
+
+        /* R18: inline assembly */
+        if ( Token( s, "asm" ) || Token( s, "__asm" ) || Token( s, "__asm__" ) )
+            Finding( path, ln, fn, "match", "R18", "inline assembly" );
+
+        /* R4: dereference of a byte-pointer offset cast:  *(T *)((char *)p + N)  */
+        {
+            const char *c = s;
+            while ( ( c = strstr( c, "*)" ) ) )
+            {
+                const char *q = c + 2;
+                while ( *q == ' ' ) q++;
+                if ( *q == '(' )
+                {
+                    q++;
+                    while ( *q == ' ' || *q == '(' ) q++;
+                    if ( !strncmp( q, "char", 4 ) || !strncmp( q, "unsigned char", 13 ) || !strncmp( q, "u8", 2 ) ||
+                         !strncmp( q, "BYTE", 4 ) || !strncmp( q, "signed char", 11 ) )
+                    {
+                        const char *plus = strchr( q, '+' );
+                        if ( plus && ( Token( s, "this" ) || 1 ) )
+                        {
+                            Finding( path, ln, fn, "match", "R4", "fixed-offset cast" );
+                            break;
+                        }
+                    }
+                }
+                c += 2;
+            }
+        }
+
+        /* R17: fake code */
+        if ( depth > 0 && Token( s, "volatile" ) && !strstr( comment, "volatile:" ) )
+            Finding( path, ln, fn, "match", "R17", "volatile without a // volatile: <evidence> note" );
+        if ( depth > 0 && !strcmp( s, ";" ) )
+            Finding( path, ln, fn, "match", "R17", "bare ; statement" );
+        {
+            const char *b = s;
+            while ( ( b = strchr( b, '{' ) ) )
+            {
+                const char *q = b + 1;
+                while ( *q == ' ' || *q == '\t' ) q++;
+                if ( *q == '}' && depth > 0 )
+                {
+                    /* allowed: empty loop bodies; flagged: empty if/else/plain blocks */
+                    const char *head = s;
+                    if ( !Token( head, "for" ) && !Token( head, "while" ) )
+                        Finding( path, ln, fn, "match", "R17", "empty block" );
+                }
+                b++;
+            }
+        }
+        if ( Token( s, "do" ) && strstr( s, "while" ) && strstr( s, "0" ) && strstr( s, "{" ) && strchr( s, '}' ) )
+            Finding( path, ln, fn, "match", "R17", "do { } while ( 0 ) outside a macro" );
+        {
+            /* self-assignment x = x; */
+            char a[128], b[128];
+            if ( sscanf( s, "%127[A-Za-z0-9_.>-] = %127[A-Za-z0-9_.>-];", a, b ) == 2 && !strcmp( a, b ) )
+                Finding( path, ln, fn, "match", "R17", "self-assignment" );
+        }
+        if ( strstr( s, "+ 0)" ) || strstr( s, "+ 0;" ) || strstr( s, "+ 0 " ) || strstr( s, "* 1)" ) || strstr( s, "* 1;" ) || strstr( s, "* 1 " ) )
+            Finding( path, ln, fn, "match", "R17", "+ 0 / * 1" );
+        if ( depth > 0 && !isSource && ( Token( s, "pad" ) || strstr( s, " _pad" ) ) )
+            Finding( path, ln, fn, "match", "R17", "padding member" );
+        {
+            /* padding member names: pad, pad1, _pad, padN[...] in a struct body */
+            const char *p = s;
+            while ( ( p = strstr( p, "pad" ) ) )
+            {
+                int start = p == s || !( isalnum( (unsigned char)p[-1] ) ) || p[-1] == '_';
+                const char *e = p + 3;
+                while ( isdigit( (unsigned char)*e ) ) e++;
+                if ( start && ( *e == '[' || *e == ';' ) && depth > 0 && !strstr( comment, "SDK" ) && !strstr( comment, "format" ) )
+                {
+                    Finding( path, ln, fn, "match", "R17", "padding member" );
+                    break;
+                }
+                p++;
+            }
+        }
+
+        /* R1: record type definitions to compare across files */
+        {
+            const char *k = NULL;
+            if ( ( k = Token( s, "struct" ) ) || ( k = Token( s, "class" ) ) || ( k = Token( s, "union" ) ) )
+            {
+                char name[128];
+                const char *after = k + ( k[0] == 's' ? 6 : 5 );
+                if ( sscanf( after, " %127[A-Za-z0-9_]", name ) == 1 && !strchr( s, ';' ) )
+                {
+                    if ( g_ntypes == g_captypes ) { g_captypes = g_captypes ? g_captypes * 2 : 256; g_types = realloc( g_types, g_captypes * sizeof( TypeDef ) ); }
+                    snprintf( g_types[g_ntypes].name, 128, "%s", name );
+                    snprintf( g_types[g_ntypes].file, 512, "%s", path );
+                    g_types[g_ntypes].line = ln;
+                    g_types[g_ntypes].body[0] = 0;
+                    g_ntypes++;
+                }
+            }
+        }
+
+        /* advisory */
+        if ( Placeholder( s, hit, sizeof hit ) )
+        {
+            char t[200];
+            snprintf( t, sizeof t, "placeholder name %s", hit );
+            Finding( path, ln, fn, "advisory", "R7", t );
+        }
+        if ( depth > 0 && isSource && ( !strncmp( s, "if", 2 ) || !strncmp( s, "else", 4 ) || !strncmp( s, "for", 3 ) || !strncmp( s, "while", 5 ) ) &&
+             !strchr( s, '{' ) && strchr( s, ';' ) &&
+             /* an empty-bodied loop, `while ( *s++ ) ;`, is an era idiom (R35), not a missing brace */
+             !( ( !strncmp( s, "while", 5 ) || !strncmp( s, "for", 3 ) ) && strlen( s ) > 2 &&
+                ( !strcmp( s + strlen( s ) - 2, " ;" ) || !strcmp( s + strlen( s ) - 2, ");" ) ) ) )
+            Finding( path, ln, fn, "advisory", "R35", "body without braces" );
+
+    count:
+        for ( s = line; *s; s++ ) { if ( *s == '{' ) opens++; if ( *s == '}' ) closes++; }
+        if ( depth == 0 && opens && pendingName[0] && isSource && !parked && !if0 )
+        {
+            snprintf( fn, sizeof fn, "%s", pendingName );
+            if ( !recentBanner ) Finding( path, ln, fn, "advisory", "R33", "no header comment" );
+        }
+        depth += opens - closes;
+        if ( depth <= 0 ) { depth = 0; if ( closes ) { fn[0] = 0; pendingName[0] = 0; } }
+        /* a banner counts for the function that follows within a few lines */
+        if ( bannerSeen ) { recentBanner = 6; bannerSeen = 0; }
+        else if ( recentBanner && depth == 0 ) recentBanner--;
+        if ( strchr( line, ';' ) && depth == 0 ) pendingName[0] = 0;
+    }
+    (void)prevComment;
+    fclose( f );
+}
+
+int main( int argc, char **argv )
+{
+    int i, j;
+    if ( argc < 2 ) { fprintf( stderr, "usage: rules FILE...\n" ); return 2; }
+    for ( i = 1; i < argc; i++ ) CheckFile( argv[i] );
+    /* R1: one type defined in two files */
+    for ( i = 0; i < g_ntypes; i++ )
+        for ( j = i + 1; j < g_ntypes; j++ )
+            if ( !strcmp( g_types[i].name, g_types[j].name ) && strcmp( g_types[i].file, g_types[j].file ) )
+            {
+                char t[700];
+                snprintf( t, sizeof t, "%s also defined at %s:%d", g_types[i].name, g_types[i].file, g_types[i].line );
+                printf( "%s:%d\t-\tmatch\tR1\t%s\n", g_types[j].file, g_types[j].line, t );
+                g_matchFindings++;
+            }
+    return g_matchFindings ? 1 : 0;
+}

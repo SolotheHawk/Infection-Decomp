@@ -1,0 +1,8 @@
+#!/bin/bash
+# match UNIT [-v] [-s SYMBOL]     e.g. match source/area01.cpp
+# Compile one unit and check every function it defines against retail.
+source "$(dirname "$0")/common.sh"
+u=${1:?usage: match UNIT [-v] [-s SYMBOL]}; shift
+[ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
+make -s tools "$(obj_of "$u")" || exit 2
+exec tools/build/fcheck -u "$u" "$@" "$(obj_of "$u")"

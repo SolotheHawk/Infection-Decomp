@@ -1,0 +1,545 @@
+/*
+ * fcheck.c -- compare compiled functions with retail, relocation by relocation.
+ *
+ *   fcheck [-v] [-q] [-u UNIT] [-o OVERLAY] [-s SYMBOL] [-p PATCHDIR] OBJ...
+ *
+ * For every function symbol in the objects that config/functions.tsv knows:
+ *   - every word without a relocation must equal retail's word;
+ *   - every relocated word must have a retail relocation of the same type at the same place,
+ *     equal bits outside the relocated field, and the same referent:
+ *       named target   same symbol name and the same addend;
+ *       @N / section   (anonymous literals, whose numbers differ per unit) the same bytes
+ *                      at the target, so a pooled string or float constant is checked by content;
+ *   - the sizes must agree.
+ * The function's final bytes are then rebuilt from the object by applying its relocations with
+ * retail addresses. With -p, those rebuilt bytes are written into images of main and each
+ * overlay (PATCHDIR/<overlay>.bin), which `gate` hashes.
+ *
+ * Prints one line per function: MATCH, or DIFF with the count of differing words.
+ * -v prints the word table of each non-matching function. Exit status 1 if any function differs.
+ */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#define R_MIPS_32       2
+#define R_MIPS_26       4
+#define R_MIPS_HI16     5
+#define R_MIPS_LO16     6
+#define R_MIPS_GPREL16  7
+
+static uint16_t rd16( const uint8_t *p ) { return p[0] | p[1] << 8; }
+static uint32_t rd32( const uint8_t *p ) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
+static void     wr32( uint8_t *p, uint32_t v ) { p[0] = v; p[1] = v >> 8; p[2] = v >> 16; p[3] = v >> 24; }
+static void     die( const char *m, const char *a ) { fprintf( stderr, "fcheck: %s%s%s\n", m, a ? ": " : "", a ? a : "" ); exit( 2 ); }
+
+static uint8_t *Slurp( const char *path, long *size )
+{
+    FILE *f = fopen( path, "rb" );
+    uint8_t *b;
+    if ( !f ) return NULL;
+    fseek( f, 0, SEEK_END ); *size = ftell( f ); fseek( f, 0, SEEK_SET );
+    b = malloc( *size + 1 );
+    if ( fread( b, 1, *size, f ) != (size_t)*size ) die( "short read", path );
+    fclose( f );
+    return b;
+}
+
+/* ---------------------------------------------------------------- retail */
+
+enum { OVL_MAIN, OVL_GCMN, OVL_DEMO, OVL_DESKTOP, OVL_TOPPAGE, NUM_OVL };
+static const char *g_ovlName[NUM_OVL] = { "main", "gcmn", "demo", "desktop", "toppage" };
+static const char *g_ovlSec[NUM_OVL]  = { "main", "gcmn.prg", "demo.prg", "desktop.prg", "toppage.prg" };
+static const char *g_ovlFile[NUM_OVL] = { NULL, "DATA/GCMN.PRG", "DATA/DEMO.PRG", "DATA/DESKTOP.PRG", "DATA/TOPPAGE.PRG" };
+
+typedef struct { uint32_t addr; uint8_t type; uint32_t sym; } RRel;   /* retail relocation */
+
+typedef struct
+{
+    uint8_t  *img;       /* loaded bytes (text + data), starting at base */
+    uint32_t  base, size;
+    RRel     *rel;
+    int       nrel;
+    uint8_t  *patch;     /* -p: rebuilt image */
+    uint8_t  *mask;      /* -p: 1 where patch holds bytes rebuilt from source */
+} Image;
+
+static uint8_t *g_relf;
+static uint32_t g_rsym, g_rnsym, g_rstr, g_gp;
+static Image    g_ovl[NUM_OVL];
+
+static const char *RSymName( uint32_t i ) { return (const char *)g_relf + g_rstr + rd32( g_relf + g_rsym + i * 16 ); }
+static uint32_t    RSymValue( uint32_t i ) { return rd32( g_relf + g_rsym + i * 16 + 4 ); }
+
+static int CmpRRel( const void *a, const void *b )
+{
+    const RRel *x = a, *y = b;
+    return x->addr < y->addr ? -1 : x->addr > y->addr;
+}
+
+static void LoadRetail( const char *isoDir )
+{
+    char path[1024];
+    long size;
+    uint32_t shoff, shnum, i;
+    const uint8_t *shstr;
+    int o;
+
+    snprintf( path, sizeof path, "%s/SLUS_202.67", isoDir );
+    g_relf = Slurp( path, &size );
+    if ( !g_relf ) die( "cannot read retail ELF", path );
+    shoff = rd32( g_relf + 0x20 ); shnum = rd16( g_relf + 0x30 );
+    shstr = g_relf + rd32( g_relf + shoff + rd16( g_relf + 0x32 ) * 40 + 16 );
+    for ( i = 0; i < shnum; i++ )
+    {
+        const uint8_t *sh = g_relf + shoff + i * 40;
+        const char *n = (const char *)shstr + rd32( sh );
+        if ( !strcmp( n, ".symtab" ) ) { g_rsym = rd32( sh + 16 ); g_rnsym = rd32( sh + 20 ) / 16; }
+        if ( !strcmp( n, ".strtab" ) ) g_rstr = rd32( sh + 16 );
+        if ( !strcmp( n, ".reginfo" ) ) g_gp = rd32( g_relf + rd32( sh + 16 ) + 20 );
+        for ( o = 0; o < NUM_OVL; o++ )
+        {
+            if ( !strcmp( n, g_ovlSec[o] ) )
+            {
+                g_ovl[o].base = rd32( sh + 12 );
+                if ( o == OVL_MAIN ) { g_ovl[o].img = g_relf + rd32( sh + 16 ); g_ovl[o].size = rd32( sh + 20 ); }
+            }
+            if ( n[0] == '.' && !strncmp( n, ".rel", 4 ) && !strcmp( n + 4, g_ovlSec[o] ) )
+            {
+                uint32_t k, cnt = rd32( sh + 20 ) / 8;
+                const uint8_t *r = g_relf + rd32( sh + 16 );
+                g_ovl[o].rel = malloc( cnt * sizeof( RRel ) );
+                for ( k = 0; k < cnt; k++ )
+                {
+                    g_ovl[o].rel[k].addr = rd32( r + k * 8 );
+                    g_ovl[o].rel[k].type = r[k * 8 + 4];
+                    g_ovl[o].rel[k].sym  = rd32( r + k * 8 + 4 ) >> 8;
+                }
+                g_ovl[o].nrel = cnt;
+                qsort( g_ovl[o].rel, cnt, sizeof( RRel ), CmpRRel );
+            }
+        }
+    }
+    for ( o = OVL_GCMN; o < NUM_OVL; o++ )
+    {
+        uint8_t *prg;
+        snprintf( path, sizeof path, "%s/%s", isoDir, g_ovlFile[o] );
+        prg = Slurp( path, &size );
+        if ( !prg || memcmp( prg, "MWo3", 4 ) ) die( "bad overlay", path );
+        /* MWo3: 0x40-byte header (magic, id, load address, text, data, bss sizes, ...), then text + data */
+        g_ovl[o].base = rd32( prg + 8 );
+        g_ovl[o].img  = prg + 0x40;
+        g_ovl[o].size = rd32( prg + 12 ) + rd32( prg + 16 );
+    }
+    if ( !g_gp ) die( "no gp value in .reginfo", NULL );
+}
+
+static RRel *FindRRel( int o, uint32_t addr, uint8_t type )
+{
+    int lo = 0, hi = g_ovl[o].nrel - 1;
+    while ( lo <= hi )
+    {
+        int mid = ( lo + hi ) / 2;
+        if ( g_ovl[o].rel[mid].addr < addr ) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    /* several relocations can share one address; pick the one with the asked type, else any */
+    {
+        int k, any = -1;
+        for ( k = lo; k < g_ovl[o].nrel && g_ovl[o].rel[k].addr == addr; k++ )
+        {
+            if ( g_ovl[o].rel[k].type == type ) return &g_ovl[o].rel[k];
+            if ( any < 0 ) any = k;
+        }
+        return any >= 0 ? &g_ovl[o].rel[any] : NULL;
+    }
+}
+
+static uint8_t *RetailAt( int o, uint32_t addr, uint32_t len )
+{
+    int k;
+    if ( addr >= g_ovl[o].base && addr + len <= g_ovl[o].base + g_ovl[o].size ) return g_ovl[o].img + ( addr - g_ovl[o].base );
+    /* a referent in main is visible from every overlay */
+    for ( k = 0; k < NUM_OVL; k++ )
+        if ( k == OVL_MAIN && addr >= g_ovl[k].base && addr + len <= g_ovl[k].base + g_ovl[k].size )
+            return g_ovl[k].img + ( addr - g_ovl[k].base );
+    return NULL;
+}
+
+/* ---------------------------------------------------------------- function table */
+
+typedef struct { int ovl; uint32_t addr, size; char unit[128]; char sym[512]; } Func;
+static Func *g_fn;
+static int   g_nfn;
+
+static void LoadTable( const char *path )
+{
+    FILE *f = fopen( path, "r" );
+    char line[2048];
+    int cap = 8192;
+    if ( !f ) die( "cannot open", path );
+    g_fn = calloc( cap, sizeof( Func ) );
+    while ( fgets( line, sizeof line, f ) )
+    {
+        char *fld[7], *s = line;
+        int n = 0, o;
+        if ( line[0] == '#' ) continue;
+        line[strcspn( line, "\n" )] = 0;
+        while ( n < 7 ) { fld[n++] = s; s = strchr( s, '\t' ); if ( !s ) break; *s++ = 0; }
+        if ( n < 7 || g_nfn == cap ) continue;
+        for ( o = 0; o < NUM_OVL && strcmp( g_ovlName[o], fld[0] ); o++ ) ;
+        g_fn[g_nfn].ovl = o;
+        g_fn[g_nfn].addr = (uint32_t)strtoul( fld[1], NULL, 16 );
+        g_fn[g_nfn].size = (uint32_t)strtoul( fld[2], NULL, 10 );
+        snprintf( g_fn[g_nfn].unit, 128, "%s", fld[3] );
+        snprintf( g_fn[g_nfn].sym, 512, "%s", fld[6] );
+        g_nfn++;
+    }
+    fclose( f );
+}
+
+static const char *g_onlyUnit, *g_onlyOvl, *g_onlySym;
+
+static Func *LookupFunc( const char *sym, const char *objUnit )
+{
+    int i;
+    Func *hit = NULL;
+    int nhit = 0;
+    for ( i = 0; i < g_nfn; i++ )
+    {
+        if ( strcmp( g_fn[i].sym, sym ) ) continue;
+        if ( g_onlyOvl && strcmp( g_ovlName[g_fn[i].ovl], g_onlyOvl ) ) continue;
+        if ( objUnit && strcmp( g_fn[i].unit, objUnit ) && strcmp( g_fn[i].unit, "?" ) ) continue;
+        hit = &g_fn[i];
+        nhit++;
+    }
+    return nhit == 1 ? hit : NULL;
+}
+
+/* ---------------------------------------------------------------- objects */
+
+typedef struct
+{
+    uint8_t  *b;
+    uint32_t  shoff, shnum, sym, nsym, str, shstr;
+} Obj;
+
+static const uint8_t *Sh( const Obj *o, uint32_t i ) { return o->b + o->shoff + i * 40; }
+static const char    *ShName( const Obj *o, uint32_t i ) { return (const char *)o->b + o->shstr + rd32( Sh( o, i ) ); }
+static const uint8_t *Sym( const Obj *o, uint32_t i ) { return o->b + o->sym + i * 16; }
+static const char    *SymName( const Obj *o, uint32_t i ) { return (const char *)o->b + o->str + rd32( Sym( o, i ) ); }
+
+static int g_verbose, g_quiet, g_ndiff, g_nmatch, g_nskip;
+static char g_patchDir[1024];
+
+typedef struct { uint32_t off; uint8_t type; uint32_t sym; } ORel;
+
+/* referent name of an object symbol: "" for anonymous (@N, section) targets */
+static int IsAnon( const char *n ) { return n[0] == 0 || n[0] == '@' || n[0] == '.'; }
+
+/* compare referents; returns NULL if equal, else a short reason */
+static const char *SameReferent( const Obj *ob, const ORel *orl, int32_t oadd, const RRel *rr, uint32_t rtarget, int o )
+{
+    const uint8_t *s = Sym( ob, orl->sym );
+    const char *on = SymName( ob, orl->sym );
+    uint16_t shndx = rd16( s + 14 );
+    static char why[600];
+
+    if ( ( s[12] & 0xf ) == 3 ) on = ""; /* STT_SECTION */
+    if ( !IsAnon( on ) )
+    {
+        const char *rn = RSymName( rr->sym );
+        if ( strcmp( on, rn ) ) { snprintf( why, sizeof why, "-> %s, retail %s", on, rn ); return why; }
+        if ( (uint32_t)( (int32_t)RSymValue( rr->sym ) + oadd ) != rtarget )
+        {
+            snprintf( why, sizeof why, "-> %s%+d, retail %s%+d", on, oadd, rn, (int)( rtarget - RSymValue( rr->sym ) ) );
+            return why;
+        }
+        return NULL;
+    }
+    /* anonymous: compare the bytes the reference points at */
+    if ( shndx == 0 || shndx >= ob->shnum ) return "anonymous referent with no section";
+    {
+        const uint8_t *sec = Sh( ob, shndx );
+        uint32_t secType = rd32( sec + 4 ), secSize = rd32( sec + 20 );
+        uint32_t at = rd32( s + 4 ) + oadd, len = rd32( s + 8 ), k;
+        const uint8_t *od, *rd;
+        if ( secType == 8 ) /* .bss/.sbss: no content to compare; accept, the data pass checks layout */
+            return NULL;
+        if ( at >= secSize ) return "referent past its section";
+        od = ob->b + rd32( sec + 16 ) + at;
+        if ( !len || at - rd32( s + 4 ) >= len ) /* unknown extent: a string, else one doubleword */
+        {
+            for ( len = 0; at + len < secSize && od[len] && len < 256; len++ ) ;
+            len = ( len >= 1 && at + len < secSize ) ? len + 1 : ( secSize - at < 8 ? secSize - at : 8 );
+        }
+        else
+            len -= at - rd32( s + 4 );
+        rd = RetailAt( o, rtarget, len );
+        if ( !rd ) { snprintf( why, sizeof why, "-> retail %08x outside image", rtarget ); return why; }
+        for ( k = 0; k < len; k++ )
+            if ( od[k] != rd[k] )
+            {
+                snprintf( why, sizeof why, "-> %s+%d: %u bytes differ from retail %08x (%s)", ShName( ob, shndx ), at,
+                          len, rtarget, RSymName( rr->sym ) );
+                return why;
+            }
+        return NULL;
+    }
+}
+
+static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
+{
+    const uint8_t *s = Sym( ob, symIdx );
+    const char *name = SymName( ob, symIdx );
+    uint16_t shndx = rd16( s + 14 );
+    uint32_t value = rd32( s + 4 ), size = rd32( s + 8 );
+    Func *fn = LookupFunc( name, objUnit );
+    const uint8_t *text;
+    ORel *rel = NULL;
+    int nrel = 0, bad = 0;
+    uint32_t i, k, nwords;
+    uint8_t *built;
+    const uint8_t *ret;
+    char lines[256][160];
+    int nl = 0;
+
+    if ( g_onlySym && strcmp( name, g_onlySym ) ) return;
+    if ( !fn ) { if ( !g_quiet ) printf( "SKIP  %s (not in function table%s)\n", name, objUnit ? " for this unit" : "" ); g_nskip++; return; }
+    ret = RetailAt( fn->ovl, fn->addr, fn->size );
+    if ( !ret ) die( "function outside retail image", name );
+    text = ob->b + rd32( Sh( ob, shndx ) + 16 ) + value;
+
+    /* this function's relocations */
+    for ( k = 1; k < ob->shnum; k++ )
+    {
+        const uint8_t *sh = Sh( ob, k );
+        uint32_t j, cnt;
+        if ( rd32( sh + 4 ) != 9 || rd32( sh + 28 ) != shndx ) continue; /* SHT_REL against our section */
+        cnt = rd32( sh + 20 ) / 8;
+        for ( j = 0; j < cnt; j++ )
+        {
+            const uint8_t *r = ob->b + rd32( sh + 16 ) + j * 8;
+            uint32_t off = rd32( r );
+            if ( off < value || off >= value + size ) continue;
+            rel = realloc( rel, ( nrel + 1 ) * sizeof( ORel ) );
+            rel[nrel].off = off - value; rel[nrel].type = r[4]; rel[nrel].sym = rd32( r + 4 ) >> 8;
+            nrel++;
+        }
+    }
+
+    nwords = ( size > fn->size ? size : fn->size ) / 4;
+    built = calloc( 1, nwords * 4 + 4 );
+    memcpy( built, text, size );
+    if ( size != fn->size ) bad++;
+
+    for ( i = 0; i < nwords; i++ )
+    {
+        uint32_t addr = fn->addr + i * 4;
+        uint32_t ow = i * 4 < size ? rd32( text + i * 4 ) : 0, rw = i * 4 < fn->size ? rd32( ret + i * 4 ) : 0;
+        ORel *orl = NULL;
+        RRel *rr;
+        const char *why = NULL;
+        uint32_t mask = 0xffffffff;
+        int ok;
+        for ( k = 0; k < (uint32_t)nrel; k++ ) if ( rel[k].off == i * 4 ) { orl = &rel[k]; break; }
+        rr = FindRRel( fn->ovl, addr, orl ? orl->type : 0 );
+        if ( rr && ( rr->addr != addr ) ) rr = NULL;
+
+        if ( i * 4 >= size || i * 4 >= fn->size ) ok = 0, why = "size";
+        else if ( !orl && !rr ) ok = ow == rw;
+        else if ( !orl || !rr ) { ok = 0; why = orl ? "relocated here only" : "retail relocates this word"; }
+        else if ( orl->type != rr->type ) { ok = 0; why = "relocation type differs"; }
+        else
+        {
+            int32_t oadd = 0;
+            uint32_t rtarget = 0, final = ow;
+            switch ( orl->type )
+            {
+            case R_MIPS_26:
+                mask = 0xfc000000;
+                oadd = (int32_t)( ( ow & 0x3ffffff ) << 2 );
+                rtarget = ( ( rw & 0x3ffffff ) << 2 ) | ( addr & 0xf0000000 );
+                final = ( ow & mask ) | ( ( ( RSymValue( rr->sym ) + oadd ) >> 2 ) & 0x3ffffff );
+                break;
+            case R_MIPS_GPREL16:
+                mask = 0xffff0000;
+                oadd = (int16_t)( ow & 0xffff );
+                rtarget = g_gp + (int16_t)( rw & 0xffff );
+                final = ( ow & mask ) | ( ( RSymValue( rr->sym ) + oadd - g_gp ) & 0xffff );
+                break;
+            case R_MIPS_HI16:
+            case R_MIPS_LO16:
+            {
+                /* pair HI16 with the next LO16 of the same symbol (and LO16 with its HI16) on both sides */
+                uint32_t ohi = 0, olo = 0, rhi = 0, rlo = 0, m;
+                int found = 0;
+                mask = 0xffff0000;
+                for ( m = 0; m < (uint32_t)nrel; m++ )
+                {
+                    ORel *p = &rel[m];
+                    if ( p->sym != orl->sym ) continue;
+                    if ( orl->type == R_MIPS_HI16 && p->type == R_MIPS_LO16 && p->off > orl->off ) { ohi = ow; olo = rd32( text + p->off ); found = 1; break; }
+                    if ( orl->type == R_MIPS_LO16 && p->type == R_MIPS_HI16 && p->off < orl->off ) { ohi = rd32( text + p->off ); olo = ow; found = 1; }
+                }
+                if ( !found ) { ohi = orl->type == R_MIPS_HI16 ? ow : 0; olo = orl->type == R_MIPS_LO16 ? ow : 0; }
+                oadd = (int32_t)( ( ohi & 0xffff ) << 16 ) + (int16_t)( olo & 0xffff );
+                /* retail: same pairing over its own relocations, by symbol */
+                found = 0;
+                for ( m = 0; m < 64 && !found; m++ )
+                {
+                    uint32_t a2 = orl->type == R_MIPS_HI16 ? addr + m * 4 : addr - m * 4;
+                    RRel *q = FindRRel( fn->ovl, a2, orl->type == R_MIPS_HI16 ? R_MIPS_LO16 : R_MIPS_HI16 );
+                    const uint8_t *w = RetailAt( fn->ovl, a2, 4 );
+                    if ( q && q->addr == a2 && q->sym == rr->sym && q->type != orl->type && w )
+                    {
+                        if ( orl->type == R_MIPS_HI16 ) { rhi = rw; rlo = rd32( w ); }
+                        else { rhi = rd32( w ); rlo = rw; }
+                        found = 1;
+                    }
+                }
+                rtarget = ( ( rhi & 0xffff ) << 16 ) + (int16_t)( rlo & 0xffff );
+                {
+                    uint32_t full = RSymValue( rr->sym ) + oadd;
+                    final = orl->type == R_MIPS_HI16 ? ( ow & mask ) | ( ( ( full + 0x8000 ) >> 16 ) & 0xffff )
+                                                     : ( ow & mask ) | ( full & 0xffff );
+                }
+                if ( !found ) { why = "unpaired retail HI16/LO16"; }
+                break;
+            }
+            case R_MIPS_32:
+                mask = 0;
+                oadd = (int32_t)ow;
+                rtarget = rw;
+                final = RSymValue( rr->sym ) + oadd;
+                break;
+            default:
+                why = "unsupported relocation type";
+            }
+            ok = !why && ( ow & mask ) == ( rw & mask );
+            if ( ok )
+            {
+                why = SameReferent( ob, orl, oadd, rr, rtarget, fn->ovl );
+                if ( why ) ok = 0;
+                else
+                {
+                    /* named targets were rebuilt from the symbol; anonymous ones take retail's address,
+                       which SameReferent has just shown holds the same bytes */
+                    if ( IsAnon( SymName( ob, orl->sym ) ) || ( Sym( ob, orl->sym )[12] & 0xf ) == 3 ) final = rw;
+                    wr32( built + i * 4, final );
+                    if ( final != rw ) { ok = 0; why = "rebuilt word differs"; }
+                }
+            }
+            else if ( !why )
+                why = "instruction differs";
+        }
+        if ( !ok ) bad++;
+        if ( g_verbose && nl < 256 )
+            snprintf( lines[nl++], 160, "%4x %c %08x | %08x %s%s%s", i * 4, ok ? ' ' : '*', rw, ow,
+                      orl ? SymName( ob, orl->sym ) : "", why ? "  " : "", why ? why : "" );
+    }
+
+    if ( !bad )
+    {
+        g_nmatch++;
+        if ( !g_quiet ) printf( "MATCH %s\n", name );
+        if ( g_patchDir[0] && g_ovl[fn->ovl].patch )
+        {
+            memcpy( g_ovl[fn->ovl].patch + ( fn->addr - g_ovl[fn->ovl].base ), built, fn->size );
+            memset( g_ovl[fn->ovl].mask + ( fn->addr - g_ovl[fn->ovl].base ), 1, fn->size );
+        }
+    }
+    else
+    {
+        g_ndiff++;
+        printf( "DIFF  %s  %d of %u words%s\n", name, bad, nwords, size != fn->size ? "  (size differs)" : "" );
+        if ( g_verbose ) for ( k = 0; k < (uint32_t)nl; k++ ) printf( "    %s\n", lines[k] );
+    }
+    free( built );
+    free( rel );
+}
+
+static void CheckObj( const char *path, const char *unit )
+{
+    Obj ob;
+    long size;
+    uint32_t i;
+    memset( &ob, 0, sizeof ob );
+    ob.b = Slurp( path, &size );
+    if ( !ob.b || memcmp( ob.b, "\177ELF", 4 ) ) die( "not an ELF object", path );
+    ob.shoff = rd32( ob.b + 0x20 ); ob.shnum = rd16( ob.b + 0x30 );
+    ob.shstr = rd32( Sh( &ob, rd16( ob.b + 0x32 ) ) + 16 );
+    for ( i = 0; i < ob.shnum; i++ )
+        if ( rd32( Sh( &ob, i ) + 4 ) == 2 ) /* SHT_SYMTAB */
+        {
+            ob.sym = rd32( Sh( &ob, i ) + 16 ); ob.nsym = rd32( Sh( &ob, i ) + 20 ) / 16;
+            ob.str = rd32( Sh( &ob, rd32( Sh( &ob, i ) + 24 ) ) + 16 );
+        }
+    for ( i = 0; i < ob.nsym; i++ )
+    {
+        const uint8_t *s = Sym( &ob, i );
+        if ( ( s[12] & 0xf ) == 2 && rd16( s + 14 ) && rd16( s + 14 ) < 0xff00 ) /* defined STT_FUNC */
+            CheckFunc( &ob, i, unit );
+    }
+    free( ob.b );
+}
+
+int main( int argc, char **argv )
+{
+    const char *root = getenv( "DECOMP_ROOT" );
+    char path[1024], self[1024];
+    int i, o;
+    if ( !root )
+    {
+        /* the repository is two levels above this binary (tools/build/fcheck) */
+        ssize_t n = readlink( "/proc/self/exe", self, sizeof self - 1 );
+        char *s;
+        if ( n <= 0 ) die( "cannot locate repository; set DECOMP_ROOT", NULL );
+        self[n] = 0;
+        for ( int up = 0; up < 3 && ( s = strrchr( self, '/' ) ); up++ ) *s = 0;
+        root = self;
+    }
+    for ( i = 1; i < argc && argv[i][0] == '-'; i++ )
+    {
+        if ( !strcmp( argv[i], "-v" ) ) g_verbose = 1;
+        else if ( !strcmp( argv[i], "-q" ) ) g_quiet = 1;
+        else if ( !strcmp( argv[i], "-u" ) && i + 1 < argc ) g_onlyUnit = argv[++i];
+        else if ( !strcmp( argv[i], "-o" ) && i + 1 < argc ) g_onlyOvl = argv[++i];
+        else if ( !strcmp( argv[i], "-s" ) && i + 1 < argc ) g_onlySym = argv[++i];
+        else if ( !strcmp( argv[i], "-p" ) && i + 1 < argc ) snprintf( g_patchDir, sizeof g_patchDir, "%s", argv[++i] );
+        else die( "unknown option", argv[i] );
+    }
+    if ( i >= argc ) { fprintf( stderr, "usage: fcheck [-v] [-q] [-u UNIT] [-o OVL] [-s SYM] [-p DIR] OBJ...\n" ); return 2; }
+    snprintf( path, sizeof path, "%s/iso", root );
+    LoadRetail( path );
+    snprintf( path, sizeof path, "%s/config/functions.tsv", root );
+    LoadTable( path );
+    if ( g_patchDir[0] )
+        for ( o = 0; o < NUM_OVL; o++ )
+        {
+            FILE *f;
+            /* start from the image as written so far by earlier runs, else zeroes: never from retail */
+            g_ovl[o].patch = calloc( 1, g_ovl[o].size );
+            g_ovl[o].mask = calloc( 1, g_ovl[o].size );
+            snprintf( path, sizeof path, "%s/%s.bin", g_patchDir, g_ovlName[o] );
+            if ( ( f = fopen( path, "rb" ) ) ) { if ( fread( g_ovl[o].patch, 1, g_ovl[o].size, f ) ) {} fclose( f ); }
+            snprintf( path, sizeof path, "%s/%s.mask", g_patchDir, g_ovlName[o] );
+            if ( ( f = fopen( path, "rb" ) ) ) { if ( fread( g_ovl[o].mask, 1, g_ovl[o].size, f ) ) {} fclose( f ); }
+        }
+    for ( ; i < argc; i++ ) CheckObj( argv[i], g_onlyUnit );
+    if ( g_patchDir[0] )
+        for ( o = 0; o < NUM_OVL; o++ )
+        {
+            FILE *f;
+            snprintf( path, sizeof path, "%s/%s.bin", g_patchDir, g_ovlName[o] );
+            if ( !( f = fopen( path, "wb" ) ) || fwrite( g_ovl[o].patch, 1, g_ovl[o].size, f ) != g_ovl[o].size ) die( "cannot write", path );
+            fclose( f );
+            snprintf( path, sizeof path, "%s/%s.mask", g_patchDir, g_ovlName[o] );
+            if ( !( f = fopen( path, "wb" ) ) || fwrite( g_ovl[o].mask, 1, g_ovl[o].size, f ) != g_ovl[o].size ) die( "cannot write", path );
+            fclose( f );
+        }
+    if ( !g_quiet || g_ndiff ) printf( "%d match, %d differ, %d skipped\n", g_nmatch, g_ndiff, g_nskip );
+    return g_ndiff ? 1 : 0;
+}
