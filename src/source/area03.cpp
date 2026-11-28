@@ -20,21 +20,121 @@
 EVENTAREA03::EVENTAREA03
 ================
 */
+STATIC_MODEL_INFO EA_MODELTABLE03[2] =
+{
+    { 0, "MDL_se2_1fl1", 0, 0, 100000.0f },
+    { 0, "MDL_se2_1ba1", 0, 0, 100000.0f },
+};
+
+LIGHT_INFO eventarea03Light[1] =
+{
+    { 0, "LGT_se2_1lig1" },
+};
+
 #ifdef NON_MATCHING // 00403590 __ct__11EVENTAREA03Fv
+// Byte-exact, parked: retail inlines four helpers whose classes live in shared headers. These are
+// stand-ins with invented names; each belongs in its class's header as an inline member:
+//   ccSystem::SetBGColor( color )            system.h     (26 GCMN sites store bgColor and both clear rgbaq)
+//   ccAnm::GetLight( name )                  libccs2.h    (the name is evaluated before lgtAnm)
+//   ccSaveData::GetGateListMark( t, n )      sdmng.h      (saveData is loaded before the index)
+//   ccDrawEnv::SetFog( near, far, max, col ) sysdrawenv.h (fogMin 0 is materialized first)
+inline void SetBGColorX( ccSystem *sys, unsigned int color )
+{
+    sys->bgColor = color;
+    *(unsigned long *)&sys->db.clear0.rgbaq = *(unsigned long *)&sys->db.clear1.rgbaq =
+        (unsigned long)( sys->bgColor | 0x80000000 ) | ( (unsigned long)0x3f800000 << 32 );
+}
+
+inline void *GetLightX( ccAnm *anm, char const *name )
+{
+    return anm->GetSubstAdrsF( name, 0 );
+}
+
+inline int GetGateListMarkX( ccSaveData *sd, int t, int n )
+{
+    return sd->gateListMark[t][n];
+}
+
+inline void SetFogX( float fogNear, float fogFar, float fogMax, unsigned int color )
+{
+    cc3d->SetFog( fogNear, fogFar, 0.0f, fogMax, color );
+}
+
 EVENTAREA03::EVENTAREA03()
 {
-    float tpos[4];                           // sp+112
-    unsigned int fogcolor;                   // v0
-    float rot[4];                            // sp+96
-    float pos[4];                            // sp+80
-    ccOmniLight *omni;                       // s1
-    ccDistantLight *dist;                    // s1
-    float amb[4];                            // sp+64
-    int b;                                   // v0
-    int g;                                   // v0
-    int r;                                   // v0
-    int i;                                   // s0
-    // TODO
+    int i;
+    int r;
+    int g;
+    int b;
+    float amb[4];
+    ccDistantLight *dist;
+    ccOmniLight *omni;
+    float pos[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    unsigned int fogcolor;
+
+    cnt = 0;
+    flag = GetGateListMarkX( saveData, game->server, 1 ) & 0x800;
+    ccs = ccStream::GetCCSAdrs( "se2_1" );
+    r = 30;
+    g = 30;
+    b = 30;
+    fogcolor = r | ( g << 8 ) | ( b << 16 );
+    SetFogX( 150.0f, 4000.0f, 80.0f, fogcolor );
+    SetBGColorX( ccSys, fogcolor );
+    for ( i = 0; i < 50; i++ )
+    {
+        modelArray[i] = 0;
+    }
+    for ( i = 0; i < 25; i++ )
+    {
+        anmArray[i] = 0;
+    }
+    for ( i = 0; i < 5; i++ )
+    {
+        bg[i] = 0;
+    }
+    modelNum = 2;
+    anmNum = 0;
+    for ( i = 0; i < modelNum; i++ )
+    {
+        modelArray[i] = new STATICMODEL( ccs, &EA_MODELTABLE03[i] );
+    }
+    lgtAnm = new ccAnm;
+    lgtAnm->SetLightEnv( (ccAnmOption)1 );
+    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se2_1_1a", 0 ), 0 );
+    GetLightX( lgtAnm, eventarea03Light[0].lightName );
+    if ( lgtAnm->anmIndex )
+    {
+        lgtAnm->_AnimateForward( lgtAnm->frameSpd );
+    }
+    lightNum = 0;
+    lgtAnm->GetAmbient( amb );
+    cc3d->SetAmbient( amb );
+    for ( i = 0; i < sizeof( eventarea03Light ) / sizeof( eventarea03Light[0] ); i++ )
+    {
+        switch ( eventarea03Light[i].type )
+        {
+        case 0:
+            dist = (ccDistantLight *)GetLightX( lgtAnm, eventarea03Light[i].lightName );
+            cc3d->lightGrp.AddGrp( dist );
+            worldman->SetLightDirection( dist );
+            lightList[lightNum] = dist;
+            lightNum++;
+            break;
+        case 1:
+            omni = (ccOmniLight *)GetLightX( lgtAnm, eventarea03Light[i].lightName );
+            cc3d->lightGrp.AddGrp( omni );
+            lightList[lightNum] = omni;
+            lightNum++;
+            break;
+        }
+    }
+    bgTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_bg", 0 );
+    objTexGrp = 0;
+    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
+    float tpos[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    worldman->SetStartPos( tpos );
 }
 #endif
 
