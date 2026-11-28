@@ -61,6 +61,8 @@ struct ccMailData
     ccReMailData oneRes;                         // 0x20
     ccReMailData twoRes;                         // 0x34
 };
+extern WallData WallTbl[];    // walltbl.cpp
+
 void ccThDesktop( void *data );
 void ccAddRequestFileListDesktop();
 void ccThDesktopDelete( void *data );
