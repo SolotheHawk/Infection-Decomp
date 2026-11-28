@@ -248,10 +248,144 @@ void ccEnemyP::think()
 ccEnemyP::action
 ================
 */
-#ifdef NON_MATCHING // 0044e860 action__8ccEnemyPFv: not reconstructed yet
+#ifdef NON_MATCHING // 0044e860 action__8ccEnemyPFv: argument order: float argument loads ordered differently (-O2 does no scheduling; the order depends on earlier functions in the unit)
 void ccEnemyP::action()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        if ( !actCnt )
+        {
+            anmNum = 6;
+        }
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 2 );
+        }
+        switch ( eneType )
+        {
+        case 0:
+        case 1:
+        case 3:
+            actFollow( targetDirc, 0.05f, 0.5f * maxSpd, 0.05f, 1.0f );
+            break;
+        case 2:
+            actFollow( targetDirc, 0.005f, 0.5f * maxSpd, 0.03f, 1.0f );
+            break;
+        }
+        break;
+    case 3:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.03f, maxSpd, 0.02f, 1.0f );
+        }
+        break;
+    case 1:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+            optFlag0 = ccRand() & 1;
+            optFlag1 = ccRand() & 1;
+        }
+        actEscape();
+        break;
+    case 4:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        actFollow( baseDirc, 0.06f, 0.5f * maxSpd, 0.1f, 1.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        if ( !actCnt )
+        {
+            atkCnt = 0;
+        }
+        else
+        {
+            atkCnt++;
+            if ( anmFlag )
+            {
+                actionFlag = 1;
+            }
+        }
+        if ( targetFlag )
+        {
+            switch ( eneId )
+            {
+            case 218:
+                if ( atkCnt < 16 )
+                {
+                    actFollow( targetDirc, 0.08f, 40.0f, 0.3f, 0.0f );
+                }
+                else
+                {
+                    actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+                }
+                break;
+            default:
+                actFollow( targetDirc, 0.125f, 0.0f, 0.3f, 0.0f );
+                break;
+            }
+        }
+        break;
+    case 7:
+        if ( !actCnt )
+        {
+            anmNum = ( ccRand() & 1 ) + 8;
+        }
+        if ( anmFlag )
+        {
+            actionFlag = 1;
+        }
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        if ( !actCnt )
+        {
+            anmNum = 10;
+            speed = 0.0f;
+        }
+        break;
+    case 9:
+        break;
+    }
+    if ( anmNum == 7 )
+    {
+        moveFlag = 1;
+    }
+    else
+    {
+        moveFlag = 0;
+    }
 }
 #endif
 
