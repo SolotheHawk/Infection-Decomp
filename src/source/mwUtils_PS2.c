@@ -21,8 +21,7 @@ void mwInit( void )
 mwBload
 ================
 */
-// parked: needs sceOpen, sceLseek, sceRead, sceClose, sceDevctl (and SCE_RDONLY, SCE_SEEK_*)
-// declared in sdk/sce.h. Open: retail stores argp[0] through the address it passes
+// parked: retail stores argp[0] through the address it passes
 // (addiu a2,sp,80; sb v0,0(a2)), this stores sp-relative first (the same in mpeg.cpp)
 #ifdef NON_MATCHING // 001001c0 mwBload
 int mwBload( char *pFilePath, void *pAddress )
@@ -64,8 +63,8 @@ int mwBload( char *pFilePath, void *pAddress )
 mwLoadOverlay
 ================
 */
-// parked: needs FlushCache and memset declared in sdk/sce.h. With them it is byte-exact,
-// but MATCH-PENDING: retail's debug info records no bss or header local
+// parked: byte-exact only with bss and header locals, which retail's debug info doesn't record (a
+// fakematch: the original kept the values in compiler temporaries)
 #ifdef NON_MATCHING // 001002c0 mwLoadOverlay
 int mwLoadOverlay( char *pFilePath, void *pAddress )
 {

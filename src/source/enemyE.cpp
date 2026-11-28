@@ -6,8 +6,6 @@
 #include "system/libccs.h"
 #include "system/libcc3d.h"
 
-#define PI  3.14159265f
-
 // the motion tables: char[30] names, indexed by anmNum (a book table points the entry at them)
 char eex1AnmTbl[11][30] =
 {

@@ -10,8 +10,7 @@
 EigenVector
 ================
 */
-// parked: needs sceVu0CopyMatrix/OuterProduct/Normalize and fabs declared in sdk/sce.h.
-// Open even then: register residue only (the constant 3 and the index temporaries get
+// parked: register residue only (the constant 3 and the index temporaries get
 // t0/a3/a2 in retail, a2/a1/a0 here); same calls, same CFG
 #ifdef NON_MATCHING // 00105be0 EigenVector__FPfPfPA4_f
 int EigenVector( float *t, float *v0, float (*m)[4] )

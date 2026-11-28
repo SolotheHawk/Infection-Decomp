@@ -171,8 +171,7 @@ void ccPcmSound::SetWriteBlock()
 ccPcmSound::PlayThread
 ================
 */
-// parked: needs rpc3called (system.h), WaitSema/DeleteSema/DIntr/EIntr (sdk/sce.h) and an
-// inline ccFree over _ccFree (sysmem.h). Open even then: retail reloads pcmBuffCntNext after
+// parked: retail reloads pcmBuffCntNext after
 // testing it (one lh), this reuses the loaded value; everything else exact
 #ifdef NON_MATCHING // 00109640 PlayThread__10ccPcmSoundFP6ccTscb
 void ccPcmSound::PlayThread( ccTscb *tsm )

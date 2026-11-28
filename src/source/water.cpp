@@ -1,4 +1,4 @@
-// water.cpp -- TODO: one-line purpose
+// water.cpp -- the water surface: UV modification of a water object's texture (waterUVModifi, waterUVModifi2)
 
 #include "source/water.h"
 

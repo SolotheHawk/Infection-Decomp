@@ -6,6 +6,7 @@
 #include "source/camera.h"
 #include "source/world_man.h"
 #include "system/sprite.h"
+#include "system/system.h"
 #include "system/thread.h"
 
 /*
@@ -56,8 +57,7 @@ ccDfComp::Main
 #ifdef NON_MATCHING // 00400980 Main__8ccDfCompFv
 // Parked at 19/244 words (register choice: m_n2/m_n0 and the color helper's sprite/colour
 // registers). Retail expands ccSprite inline helpers, which belong in sprite.h. These stand-ins have
-// invented names; ccSpriteColorTable has no declaration in a header yet.
-extern unsigned long ccSpriteColorTable[];  // system.cpp
+// invented names.
 
 inline void SetColorX( ccSprite *sp, int idx )
 {

@@ -877,6 +877,7 @@ extern ccSystem *ccSys;              // system.cpp
 extern int pcmSetData;               // system.cpp
 extern ccStream *pcmTransStream;     // system.cpp
 extern unsigned char rpc3called;     // system.cpp
+extern unsigned long ccSpriteColorTable[];   // system.cpp
 
 extern float lightVector[4];         // system.cpp
 extern float ccDefLightColor[4];     // system.cpp

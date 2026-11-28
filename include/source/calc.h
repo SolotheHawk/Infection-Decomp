@@ -31,4 +31,6 @@ void ccInitRand();
 float ccGetDircChgF( float nd, float td, int param );
 float DEG2RAD( short d );
 
+#define PI  3.14159265f
+
 #endif // CALC_H
