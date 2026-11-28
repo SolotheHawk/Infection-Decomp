@@ -106,7 +106,7 @@ source/fobject.cpp	-O2	delay 0/13
 source/fractal.cpp	-O2	delay 0/23
 source/gamectrl.cpp	-O2	delay 0/20
 source/gameover.cpp	-O2	delay 0/17
-source/gimmick.cpp	-O2	default
+source/gimmick.cpp	-O2	probe (ccGimmick ctor, ccGimmickAffect; no loop to tell ,p)
 source/gmbox.cpp	-O2	delay 0/9
 source/gmcircle.cpp	-O2	delay 0/8
 source/gmetc.cpp	-O2	delay 0/12
