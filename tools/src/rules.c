@@ -24,7 +24,9 @@
 
 static int g_matchFindings;
 
-typedef struct { char name[128]; char file[512]; int line; char body[256]; } TypeDef;
+/* a top-level type definition; hash: of its body's text (spaces dropped), to tell a copied type (the same
+   body) from a unit-private one (S: one name, a different layout in each unit) */
+typedef struct { char name[128]; char file[512]; int line; unsigned long hash; } TypeDef;
 static TypeDef *g_types;
 static int      g_ntypes, g_captypes;
 
@@ -73,7 +75,10 @@ static int Placeholder( const char *s, char *hit, size_t cap )
         const char *q = s;
         while ( ( q = strstr( q, pre[i] ) ) )
         {
-            if ( q == s || !( isalnum( (unsigned char)q[-1] ) || q[-1] == '_' ) )
+            /* local_ and param_ are placeholders only as the decompiler writes them, with a number or an
+               offset after them (local_3c, param_1): retail's own names like local_world are original */
+            int numbered = ( strcmp( pre[i], "local_" ) && strcmp( pre[i], "param_" ) ) || isxdigit( (unsigned char)q[strlen( pre[i] )] );
+            if ( numbered && ( q == s || !( isalnum( (unsigned char)q[-1] ) || q[-1] == '_' ) ) )
             {
                 size_t n = 0;
                 while ( isalnum( (unsigned char)q[n] ) || q[n] == '_' ) n++;
@@ -199,6 +204,7 @@ static void CheckFile( const char *path )
     int ln = 0, depth = 0, inBlock = 0, inMacro = 0, parked = 0, ifdepth = 0, parkDepth = -1, if0 = 0;
     int isSource = strstr( path, ".cpp" ) || strstr( path, ".c" );
     int bannerSeen = 0;
+    int bodyOf = -1, bodyDepth = 0;   /* the type definition whose body is being hashed, and its depth */
     char pendingName[256] = "";
     int recentBanner = 0;
 
@@ -354,6 +360,13 @@ static void CheckFile( const char *path )
             }
         }
 
+        /* the body of the type definition being read */
+        if ( bodyOf >= 0 )
+        {
+            const char *c;
+            for ( c = s; *c; c++ ) if ( !isspace( (unsigned char)*c ) ) g_types[bodyOf].hash = g_types[bodyOf].hash * 33 + (unsigned char)*c;
+        }
+
         /* R1: record type definitions to compare across files */
         {
             const char *k = NULL;
@@ -368,8 +381,10 @@ static void CheckFile( const char *path )
                     snprintf( g_types[g_ntypes].name, 128, "%s", name );
                     snprintf( g_types[g_ntypes].file, 512, "%s", path );
                     g_types[g_ntypes].line = ln;
-                    g_types[g_ntypes].body[0] = 0;
+                    g_types[g_ntypes].hash = 5381;
                     g_ntypes++;
+                    bodyOf = g_ntypes - 1;
+                    bodyDepth = depth;
                 }
             }
         }
@@ -396,6 +411,7 @@ static void CheckFile( const char *path )
             if ( !recentBanner ) Finding( path, ln, fn, "advisory", "R33", "no header comment" );
         }
         depth += opens - closes;
+        if ( bodyOf >= 0 && closes && depth <= bodyDepth ) bodyOf = -1;
         if ( depth <= 0 ) { depth = 0; if ( closes ) { fn[0] = 0; pendingName[0] = 0; } }
         /* a banner counts for the function that follows within a few lines */
         if ( bannerSeen ) { recentBanner = 6; bannerSeen = 0; }
@@ -415,7 +431,10 @@ int main( int argc, char **argv )
     /* R1: one type defined in two files */
     for ( i = 0; i < g_ntypes; i++ )
         for ( j = i + 1; j < g_ntypes; j++ )
-            if ( !strcmp( g_types[i].name, g_types[j].name ) && strcmp( g_types[i].file, g_types[j].file ) )
+            /* two definitions in two files: a copy when either is in a header or both have the same body;
+               two different bodies in two source files are unit-private types (AGENTS.md), which R1 allows */
+            if ( !strcmp( g_types[i].name, g_types[j].name ) && strcmp( g_types[i].file, g_types[j].file ) &&
+                 ( strstr( g_types[i].file, ".h" ) || strstr( g_types[j].file, ".h" ) || g_types[i].hash == g_types[j].hash ) )
             {
                 char t[700];
                 snprintf( t, sizeof t, "%s also defined at %s:%d", g_types[i].name, g_types[i].file, g_types[i].line );
