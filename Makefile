@@ -10,7 +10,7 @@
 CC_DIR   := compilers/mwcps2-3.0.1-020123
 WIBO     := tools/bin/wibo
 MWCC     := $(WIBO) $(CC_DIR)/mwccps2.exe
-CFLAGS   := -c -g -lang c++ -Cpp_exceptions off -RTTI off -gccinc -Iinclude
+CFLAGS   := -c -g -lang c++ -Cpp_exceptions off -RTTI off -str readonly -gccinc -Iinclude
 # per-unit optimization flags: config/flags.tsv (unit, flags, evidence); -O2 if the unit isn't listed
 unitflags = $(or $(shell awk -F'\t' -v u='$(1)' '$$1==u{print $$2; exit}' config/flags.tsv),-O2)
 export MWCIncludes := include

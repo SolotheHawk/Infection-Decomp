@@ -27,11 +27,14 @@ info (every type, member, parameter and local, with locals' registers), line tab
 - **Compiler:** decomp.me's `mwcps2-3.0.1-020123` (CodeWarrior PS2 3.0.1, 2002-01-23), run with `wibo`.
   Pinned by `tools/probe/pin_check.sh` (9 retail functions; 3.0-011126 and 2.4-001213 fail). All three builds
   write the same `.comment` (`MW MIPS C Compiler (2.4.1.01)`): that string doesn't identify the build.
-- **Flags:** `-c -g -lang c++` plus the unit's optimization flags from `config/flags.tsv`:
+- **Flags:** `-c -g -lang c++ -Cpp_exceptions off -RTTI off -str readonly` plus the unit's optimization flags from `config/flags.tsv`:
   - `source/` (game) units: `-O2`. `system/` (engine) units: `-O4,p` for the core library (libcc3d, syslayer,
     ...), `-O2` for the I/O-style ones (cdvd, font, ringbuff, ...). Each row records its evidence.
   - Rows marked `default` or `MIXED` aren't confirmed: the first match in the unit settles the flags; record the
     evidence in the row. `-O2` and `-O1` have matched the same probes so far; `-opt noschedule` is not an option.
+  - `-str readonly`: retail never reaches a string literal gp-relative (small initializer arrays and 8-byte
+    constants do sit in small data), so literals go to `.rodata`. Some game units are `-O2,p` (the `fellow` units:
+    a `nop` at a loop-exit label that only `,p` emits).
   - `-g` doesn't change code; it gives every function its own section, as in retail.
 - **SCE SDK libraries** (ee-gcc 2.9x): prebuilt library code, linked from the original bytes, not decompiled,
   not counted. **MSL** (Metrowerks' C++ library: `std::vector` and friends): the same.
@@ -119,7 +122,8 @@ What the debug info can't tell, and how it was resolved:
 
 1. Pick a unit; `scaffold` it if it has no source yet.
 2. For each function, in binary order: read `disasm`, `dwarf1 func` (locals, their registers: strong evidence
-   for the local census and declaration order), callers and callees through the relocations.
+   for the local census; the listed order is usually, not always, declaration order: try the reverse when the
+   registers disagree), callers and callees through the relocations.
 3. Write the body inside its `NON_MATCHING` block; iterate with `match UNIT`/`diff`.
 4. When `match` reports `MATCH`: move the function out of the `#ifdef`, drop the scaffold's register notes on the
    locals (`// v0`, `// sp+80`: working evidence, not source), commit, run `rules`, then finish the source

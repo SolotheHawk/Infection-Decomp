@@ -129,6 +129,9 @@ public:
     ccSPCRegistry registry[5];                   // 0x00
     int registryNum;                             // 0xdc
 };
+
+extern ccSPC ccSpcManager;
+
 void ccSpcShoutOperationName();
 int ccSpcRegistryNum();
 void ccSpcConditionEffectON();

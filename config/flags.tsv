@@ -82,23 +82,23 @@ source/eventarea.h	-O2	default
 source/evmng.cpp	-O2	delay 0/35
 source/fellow.cpp	-O2	delay 0/11
 source/fellow.h	-O2	default
-source/fellow01.cpp	-O2	delay 0/4
-source/fellow02.cpp	-O2	delay 0/4
-source/fellow03.cpp	-O2	delay 0/4
-source/fellow04.cpp	-O2	delay 0/4
-source/fellow05.cpp	-O2	delay 0/4
-source/fellow06.cpp	-O2	delay 0/4
-source/fellow07.cpp	-O2	delay 0/4
-source/fellow08.cpp	-O2	delay 0/4
-source/fellow09.cpp	-O2	delay 0/4
-source/fellow10.cpp	-O2	delay 0/4
-source/fellow11.cpp	-O2	delay 0/4
-source/fellow12.cpp	-O2	delay 0/4
-source/fellow13.cpp	-O2	delay 0/4
-source/fellow14.cpp	-O2	delay 0/4
-source/fellow15.cpp	-O2	delay 0/4
-source/fellow16.cpp	-O2	delay 0/4
-source/fellow17.cpp	-O2	delay 0/4
+source/fellow01.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow02.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow03.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow04.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow05.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow06.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow07.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow08.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow09.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow10.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow11.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow12.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow13.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow14.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow15.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow16.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
+source/fellow17.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
 source/field.cpp	-O2	delay 0/16
 source/fieldmesh.cpp	-O2	delay 0/7
 source/filelib.cpp	-O2	delay 0/14

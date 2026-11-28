@@ -3,9 +3,6 @@
 #include "source/fellow10.h"
 #include "system/thread.h"
 
-// TODO(header): belongs in source/spc.h, beside class ccSPC (spc.cpp defines it)
-extern ccSPC ccSpcManager;
-
 static ccFellow10 *fw;  // the fellow ccFellow10Start creates and ccThFellow10Delete deletes
 
 // the fellow's motion names: ccFellow::Initialize takes them as its motion table
@@ -40,8 +37,6 @@ static const char *fellowAnimTbl[] =
 ccThFellow10
 ================
 */
-// matches with the unit compiled -O2,p -str readonly (not yet in config/flags.tsv and the Makefile)
-#ifdef NON_MATCHING // 004200e0 ccThFellow10__FPv
 void ccThFellow10( void *data )
 {
     int cmd;    // recorded by the debug info, never used
@@ -64,7 +59,6 @@ void ccThFellow10( void *data )
     expulsionSpc( fw->SpcListNum );
     ccDeleteThread( tsm );
 }
-#endif
 
 /*
 ================
