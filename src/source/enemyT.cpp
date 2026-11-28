@@ -206,10 +206,229 @@ void ccEnemyT::think()
 ccEnemyT::action
 ================
 */
-#ifdef NON_MATCHING // 0044fbf0 action__8ccEnemyTFv: not reconstructed yet
+#ifdef NON_MATCHING // 0044fbf0 action__8ccEnemyTFv: argument order: float argument loads ordered differently (-O2 does no scheduling; the order depends on earlier functions in the unit)
 void ccEnemyT::action()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        switch ( eneType )
+        {
+        case 0:
+            if ( !actCnt )
+            {
+                anmNum = 6;
+            }
+            break;
+        case 1:
+            if ( !actCnt )
+            {
+                if ( anmNumOld == 7 )
+                {
+                    anmNum = 12;
+                }
+                else
+                {
+                    anmNum = 6;
+                }
+            }
+            if ( anmNumOld == 12 && anmFlag )
+            {
+                anmNum = 6;
+            }
+            break;
+        }
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        switch ( eneType )
+        {
+        case 0:
+            if ( !actCnt )
+            {
+                anmNum = 7;
+            }
+            break;
+        case 1:
+            if ( !actCnt )
+            {
+                if ( anmNumOld != 7 )
+                {
+                    anmNum = 11;
+                }
+            }
+            if ( anmNumOld == 11 && anmFlag )
+            {
+                anmNum = 7;
+            }
+            break;
+        }
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 2 );
+        }
+        actFollow( targetDirc, 0.1f, 0.5f * maxSpd, 0.06f, 1.0f );
+        break;
+    case 3:
+        switch ( eneType )
+        {
+        case 0:
+            if ( !actCnt )
+            {
+                anmNum = 7;
+            }
+            break;
+        case 1:
+            if ( !actCnt )
+            {
+                if ( anmNumOld != 7 )
+                {
+                    anmNum = 11;
+                }
+            }
+            if ( anmNumOld == 11 && anmFlag )
+            {
+                anmNum = 7;
+            }
+            break;
+        }
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.03f, maxSpd, 0.02f, 1.0f );
+        }
+        break;
+    case 1:
+        switch ( eneType )
+        {
+        case 0:
+            if ( !actCnt )
+            {
+                anmNum = 7;
+            }
+            break;
+        case 1:
+            if ( !actCnt )
+            {
+                if ( anmNumOld != 7 )
+                {
+                    anmNum = 11;
+                }
+            }
+            if ( anmNumOld == 11 && anmFlag )
+            {
+                anmNum = 7;
+            }
+            break;
+        }
+        if ( actCnt > 48 )
+        {
+            actNum = 5;
+            actCnt = 0;
+            return;
+        }
+        actEscape();
+        break;
+    case 4:
+        switch ( eneType )
+        {
+        case 0:
+            if ( !actCnt )
+            {
+                anmNum = 7;
+            }
+            break;
+        case 1:
+            if ( !actCnt )
+            {
+                if ( anmNumOld != 7 )
+                {
+                    anmNum = 11;
+                }
+            }
+            if ( anmNumOld == 11 && anmFlag )
+            {
+                anmNum = 7;
+            }
+            break;
+        }
+        actFollow( baseDirc, 0.06f, 0.5f * maxSpd, 0.1f, 1.0f );
+        break;
+    case 5:
+        switch ( eneType )
+        {
+        case 0:
+            break;
+        case 1:
+            if ( !actCnt )
+            {
+                anmNum = 12;
+            }
+            break;
+        }
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        if ( !actCnt )
+        {
+            atkCnt = 0;
+        }
+        else
+        {
+            atkCnt++;
+            if ( anmFlag )
+            {
+                actionFlag = 1;
+            }
+        }
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.125f, 0.0f, 0.3f, 0.0f );
+        }
+        break;
+    case 7:
+        if ( !actCnt )
+        {
+            anmNum = 8;
+            actCnt++;
+        }
+        if ( anmFlag )
+        {
+            actionFlag = 1;
+        }
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        if ( !actCnt )
+        {
+            anmNum = 10;
+            speed = 0.0f;
+        }
+        break;
+    case 9:
+        break;
+    }
+    if ( anmNum == 7 )
+    {
+        moveFlag = 1;
+    }
+    else
+    {
+        moveFlag = 0;
+    }
 }
 #endif
 
