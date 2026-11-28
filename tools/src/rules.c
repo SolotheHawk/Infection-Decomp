@@ -307,9 +307,16 @@ static void CheckFile( const char *path )
                 while ( *q == ' ' || *q == '\t' ) q++;
                 if ( *q == '}' && depth > 0 )
                 {
-                    /* allowed: empty loop bodies; flagged: empty if/else/plain blocks */
-                    const char *head = s;
-                    if ( !Token( head, "for" ) && !Token( head, "while" ) )
+                    /* allowed: empty loop bodies, and an empty function body (`ccClump() {}`: `)` or
+                       `) const` before the brace on a line that isn't an if/else/switch); flagged: empty
+                       if/else/plain blocks */
+                    const char *head = s, *p = b;
+                    int fnBody;
+                    while ( p > s && isspace( (unsigned char)p[-1] ) ) p--;
+                    if ( p - s >= 5 && !strncmp( p - 5, "const", 5 ) ) { p -= 5; while ( p > s && isspace( (unsigned char)p[-1] ) ) p--; }
+                    fnBody = p > s && p[-1] == ')' && strncmp( head, "if", 2 ) && strncmp( head, "else", 4 ) &&
+                             strncmp( head, "switch", 6 ) && !strstr( head, " if (" );
+                    if ( !Token( head, "for" ) && !Token( head, "while" ) && !fnBody )
                         Finding( path, ln, fn, "match", "R17", "empty block" );
                 }
                 b++;
