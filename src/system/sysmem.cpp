@@ -27,6 +27,10 @@ ccHeapFreeList2 ccHeapFree::freeTbl[257];
 ccHeap::InitFirst
 ================
 */
+// open: 55 words, register/schedule. Retail keeps ht/he in a3/t0 (this: t4/t5), counts the unrolled
+// freeTbl loop in a1 with the byte offset in a0 (swapped here) and schedules the useSize/useMax stores
+// among the he/ht masks. The heap_size spelling is the only one tried that keeps retail's
+// ( _stack_size + 0x1000 ) + _end + 0x1000 order unfolded.
 #ifdef NON_MATCHING // 00100370 InitFirst__6ccHeapFv
 void ccHeap::InitFirst()
 {
