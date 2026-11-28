@@ -17,14 +17,6 @@
 STATICOBJECT::STATICOBJECT
 ================
 */
-#ifdef NON_MATCHING // 005cf9b0 __ct__12STATICOBJECTFP8ccStreamP15STATIC_OBJ_INFO
-// Parked: retail expands an inline ccClump( ccClumpChunk * ) constructor (it would belong in
-// libcc3d.h); ccClumpX stands in for it.
-struct ccClumpX : public ccClump
-{
-    ccClumpX( ccClumpChunk *chunk ) { Init( chunk ); }
-};
-
 STATICOBJECT::STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info )
 {
     ccDummyPosRotChunk *dmy2;
@@ -45,7 +37,7 @@ STATICOBJECT::STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info )
     }
     else
     {
-        clump = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( info->clumpname, 0 ) );
+        clump = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( info->clumpname, 0 ) );
     }
     if ( info->posname )
     {
@@ -73,14 +65,12 @@ STATICOBJECT::STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info )
         clump->SetMatrix_PosRotZYX( pos, rot );
     }
 }
-#endif
 
 /*
 ================
 STATICOBJECT::STATICOBJECT
 ================
 */
-#ifdef NON_MATCHING // 005cfbc0 __ct__12STATICOBJECTFP8ccStreamP15STATIC_OBJ_INFOi
 STATICOBJECT::STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info, int )
 {
     ccDummyPosRotChunk *dmy2;
@@ -102,7 +92,7 @@ STATICOBJECT::STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info, int )
     }
     else
     {
-        clump = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( info->clumpname, 0 ) );
+        clump = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( info->clumpname, 0 ) );
     }
     if ( info->posname )
     {
@@ -130,7 +120,6 @@ STATICOBJECT::STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info, int )
         clump->SetMatrix_PosRotZYX( pos, rot );
     }
 }
-#endif
 
 /*
 ================
@@ -154,8 +143,7 @@ STATICOBJECT::~STATICOBJECT()
 STATICOBJECT::Draw
 ================
 */
-#ifdef NON_MATCHING // 005cfe70 Draw__12STATICOBJECTFv MATCH-PENDING: exact through stand-in AnimateX and a local sceVu0SubVector declaration
-// Parked: libvu0.h lacks sceVu0SubVector (extern declared here until it does).
+#ifdef NON_MATCHING // 005cfe70 Draw__12STATICOBJECTFv MATCH-PENDING: exact through the stand-in AnimateX
 extern "C" void sceVu0SubVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2 );
 
 // Parked: retail expands the ccAnm helper that steps an animation if it has one (libccs2.h);
@@ -215,14 +203,6 @@ void STATICOBJECT::SetPos( float *p )
 STATICMODEL::STATICMODEL
 ================
 */
-#ifdef NON_MATCHING // 005cffd0 __ct__11STATICMODELFP8ccStreamP17STATIC_MODEL_INFO
-// Parked: retail expands an inline ccModel( ccModelChunk * ) constructor (it would belong in
-// libcc3d.h); ccModelX stands in for it.
-struct ccModelX : public ccModel
-{
-    ccModelX( ccModelChunk *chunk ) { Init( chunk, 0, 0 ); }
-};
-
 STATICMODEL::STATICMODEL( ccStream *ccs, STATIC_MODEL_INFO *info )
 {
     ccDummyPosRotChunk *dmy2;
@@ -235,7 +215,7 @@ STATICMODEL::STATICMODEL( ccStream *ccs, STATIC_MODEL_INFO *info )
         pos[i] = 0.0f;
         rot[i] = 0.0f;
     }
-    model = new ccModelX( (ccModelChunk *)ccs->GetChunkAdrsF( info->modelname, 0 ) );
+    model = new ccModel( (ccModelChunk *)ccs->GetChunkAdrsF( info->modelname, 0 ) );
     if ( model->hit )
     {
         if ( model->hit )
@@ -261,7 +241,6 @@ STATICMODEL::STATICMODEL( ccStream *ccs, STATIC_MODEL_INFO *info )
     clip = info->clip;
     type = info->type;
 }
-#endif
 
 /*
 ================
@@ -282,7 +261,6 @@ STATICMODEL::Draw
 ================
 */
 #ifdef NON_MATCHING // 005d01c0 Draw__11STATICMODELFv MATCH-PENDING: exact through a local sceVu0SubVector/TransMatrix declaration
-// Parked: libvu0.h lacks sceVu0TransMatrix and sceVu0InversMatrix (extern declared here until it does).
 extern "C" void sceVu0TransMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FVECTOR tv );
 extern "C" void sceVu0InversMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1 );
 
@@ -360,7 +338,7 @@ void STATICMODEL::DrawWithOutFog()
 STATICMODEL::SetPos
 ================
 */
-#ifdef NON_MATCHING // 005d03f0 SetPos__11STATICMODELFPf MATCH-PENDING: exact through stand-in SetHitMatrixX and local sceVu0TransMatrix/InversMatrix declarations
+#ifdef NON_MATCHING // 005d03f0 SetPos__11STATICMODELFPf MATCH-PENDING: exact through the stand-in SetHitMatrixX
 // retail expands an inline ccModel helper that sets the hit matrices (it would belong in
 // libcc3d.h); SetHitMatrixX stands in for it
 inline void SetHitMatrixX( ccModel *m, float hm[4][4] )

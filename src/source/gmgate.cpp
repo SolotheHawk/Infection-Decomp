@@ -80,14 +80,6 @@ static void ccDestChaosGate( ccEntryObj *obj )
 ccChgate::ccChgate
 ================
 */
-#ifdef NON_MATCHING // 00458f60 __ct__8ccChgateFP7ccEntry
-// Parked: retail expands an inline ccClump( ccClumpChunk * ) constructor (it would belong in
-// libcc3d.h). ccClumpX stands in for it here.
-struct ccClumpX : public ccClump
-{
-    ccClumpX( ccClumpChunk *chunk ) { Init( chunk ); }
-};
-
 ccChgate::ccChgate( ccEntry *ent )
 {
     ccEntryParam *lep;
@@ -103,13 +95,13 @@ ccChgate::ccChgate( ccEntry *ent )
     seCnt = 0;
     anm1end = 0;
     ccsc = ent->ccsc;
-    clump = new ccClumpX( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_xmgtwav0", 0 ) );
+    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_xmgtwav0", 0 ) );
     anm = new ccAnm;
     anm->SetLightEnv( (ccAnmOption)1 );
     anm->ApplyClump( clump, ccsc );
     anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xmgtcir1", 0 ), 0 );
     anm->SetFogSw( 0 );
-    clump1 = new ccClumpX( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_xmgtcir0", 0 ) );
+    clump1 = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_xmgtcir0", 0 ) );
     anm1 = new ccAnm;
     anm1->SetLightEnv( (ccAnmOption)1 );
     anm1->ApplyClump( clump1, ccsc );
@@ -119,7 +111,6 @@ ccChgate::ccChgate( ccEntry *ent )
     sceVu0CopyVector( gateDirc, dirc );
     destFunc = ccDestChaosGate;
 }
-#endif
 
 /*
 ================

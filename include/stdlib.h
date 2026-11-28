@@ -8,6 +8,8 @@ extern "C" {
 #endif
 
 void *malloc( unsigned int size );
+int abs( int x );
+int rand( void );
 
 #ifdef __cplusplus
 }

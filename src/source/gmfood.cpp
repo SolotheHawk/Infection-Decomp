@@ -60,11 +60,6 @@ ccGimFood::ccGimFood
 ================
 */
 #ifdef NON_MATCHING // 00458280 __ct__9ccGimFoodFP7ccEntry
-struct ccClumpX : public ccClump
-{
-    ccClumpX( ccClumpChunk *chunk ) { Init( chunk ); }
-};
-
 ccGimFood::ccGimFood( ccEntry *ent )
 {
     ccAnm *lanm;
@@ -104,7 +99,7 @@ ccGimFood::ccGimFood( ccEntry *ent )
     bodyHit.SetHitSW( 1 );
     lccsc = ent->ccsc;
     ccsc = lccsc;
-    lclump = new ccClumpX( (ccClumpChunk *)lccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
+    lclump = new ccClump( (ccClumpChunk *)lccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
     clump = lclump;
     lanm = new ccAnm;
     anm = lanm;

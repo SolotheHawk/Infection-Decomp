@@ -34,13 +34,6 @@ BreakMirror::SetStream
 ================
 */
 #ifdef NON_MATCHING // 00515da0 SetStream__11BreakMirrorFP8ccStreami
-// Parked: retail expands an inline ccClump( ccClumpChunk * ) constructor (it would belong in
-// libcc3d.h); ccClumpX stands in for it.
-struct ccClumpX : public ccClump
-{
-    ccClumpX( ccClumpChunk *chunk ) { Init( chunk ); }
-};
-
 void BreakMirror::SetStream( ccStream *Setccs, int ID )
 {
     int n;
@@ -78,7 +71,7 @@ void BreakMirror::SetStream( ccStream *Setccs, int ID )
         {
             n = 0;
         }
-        Mirclump[i] = new ccClumpX( (ccClumpChunk *)ccsc->GetChunkAdrsF( CluName[n], 0 ) );
+        Mirclump[i] = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( CluName[n], 0 ) );
         n++;
     }
 }

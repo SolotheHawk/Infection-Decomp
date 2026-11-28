@@ -152,6 +152,9 @@ enum CC_RENDER_STATE_TYPE
 class ccModel
 {   // size 0x40
 public:
+    // inline constructors (retail has no out-of-line copy)
+    ccModel() {}
+    ccModel( ccModelChunk *chunk ) { Init( chunk, 0, 0 ); }
     void ChangeClut( ccClutChunk *clutChunk, ccClutChunk *check );
     void SetUV( int u, int v, ccMaterialChunk *check, int mask );
     void DrawBoneType( ccDrawModelParam *param );
@@ -349,6 +352,9 @@ public:
 class ccClump : public ccCoord
 {   // size 0xa0
 public:
+    // inline constructors (retail has no out-of-line copy; the clump-chunk one is expanded at each new)
+    ccClump() {}
+    ccClump( ccClumpChunk *chunk ) { Init( chunk ); }
     void SetHitMatrix( ccCoord *coord );
     void Init( ccClumpChunk *chunk );
     void HitEnable( int type );
@@ -375,6 +381,9 @@ public:
 class ccEff
 {   // size 0x70
 public:
+    // inline constructors (retail has no out-of-line copy)
+    ccEff() {}
+    ccEff( ccEffChunk *chunk, int fogSw ) { Init( chunk, fogSw ); }
     void Draw( unsigned short patNum );
     void SetRenderState( CC_RENDER_STATE_TYPE state, int value );
     void SetBlendType( int type );
