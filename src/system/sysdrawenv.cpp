@@ -12,18 +12,6 @@ struct S
     sceVu0FVECTOR c3;                            // 0x20
 };
 
-#ifdef NON_MATCHING
-// pending: these belong in shared headers (sdk/libvu0.h; the globals' module header)
-extern "C" void sceVu0CopyVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1 );
-extern "C" void sceVu0NormalLightMatrix( sceVu0FMATRIX m, sceVu0FVECTOR l0, sceVu0FVECTOR l1, sceVu0FVECTOR l2 );
-extern "C" void sceVu0LightColorMatrix( sceVu0FMATRIX m, sceVu0FVECTOR c0, sceVu0FVECTOR c1, sceVu0FVECTOR c2,
-                                        sceVu0FVECTOR a );
-extern float lightVector[4];
-extern float ccDefBlackColor[4];
-extern float ccDefLightColor[4];
-extern float ccDefAmbientColor[4];
-#endif
-
 /*
 ================
 ccDrawEnv::ccDrawEnv
@@ -41,9 +29,6 @@ ccDrawEnv::ccDrawEnv()
 ccDrawEnv::Reset
 ================
 */
-// matches (NON_MATCHING build); parked pending shared declarations: sceVu0CopyVector,
-// sceVu0NormalLightMatrix, sceVu0LightColorMatrix (sdk/libvu0.h), lightVector and ccDef*Color
-#ifdef NON_MATCHING // 001054d0 Reset__9ccDrawEnvFv
 void ccDrawEnv::Reset()
 {
     SetFog( 0.1f, 16777215.0f, 0.0f, 0.0f, 0 );
@@ -59,58 +44,44 @@ void ccDrawEnv::Reset()
     shadowLength = 1000.0f;
     shadowAlpha = 128;
 }
-#endif
 
 /*
 ================
 ccDrawEnv::SetMipmap
 ================
 */
-// matches with sceGsTex1 a struct; parked: sdk/sce.h declares it (and the other GS registers) a union
-#ifdef NON_MATCHING // 001055b0 SetMipmap__9ccDrawEnvFii
 void ccDrawEnv::SetMipmap( int k, int l )
 {
     tex1.L = l;
     tex1.K = k;
 }
-#endif
 
 /*
 ================
 ccDrawEnv::SetMipmapMode
 ================
 */
-// matches with sceGsTex1 a struct; parked: sdk/sce.h declares it (and the other GS registers) a union
-#ifdef NON_MATCHING // 001055f0 SetMipmapMode__9ccDrawEnvFii
 void ccDrawEnv::SetMipmapMode( int mmag, int mmin )
 {
     tex1.MMAG = mmag;
     tex1.MMIN = mmin;
 }
-#endif
 
 /*
 ================
 ccDrawEnv::SetLightNormal
 ================
 */
-// matches (NON_MATCHING build); parked pending shared declarations: sceVu0CopyVector,
-// sceVu0NormalLightMatrix, sceVu0LightColorMatrix (sdk/libvu0.h), lightVector and ccDef*Color
-#ifdef NON_MATCHING // 00105630 SetLightNormal__9ccDrawEnvFPfPfPf
 void ccDrawEnv::SetLightNormal( float *n1, float *n2, float *n3 )
 {
     sceVu0NormalLightMatrix( lightNormal, n1, n2, n3 );
 }
-#endif
 
 /*
 ================
 ccDrawEnv::SetLightColor
 ================
 */
-// matches (NON_MATCHING build); parked pending shared declarations: sceVu0CopyVector,
-// sceVu0NormalLightMatrix, sceVu0LightColorMatrix (sdk/libvu0.h), lightVector and ccDef*Color
-#ifdef NON_MATCHING // 00105640 SetLightColor__9ccDrawEnvFPfPfPfPf
 void ccDrawEnv::SetLightColor( float *c1, float *c2, float *c3, float *ambient )
 {
     S *s;
@@ -123,7 +94,6 @@ void ccDrawEnv::SetLightColor( float *c1, float *c2, float *c3, float *ambient )
     sceVu0LightColorMatrix( lightColor, s->c1, s->c2, s->c3, ambient );
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================

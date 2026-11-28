@@ -5,19 +5,8 @@
 // Ordinary allocations take the first fitting gap; flag 2 allocates from the top of the heap down.
 
 #include "system/sysmem.h"
+#include <stdlib.h>
 #include "sdk/eekernel.h"
-
-#ifdef NON_MATCHING
-// pending shared declarations: malloc belongs in <stdlib.h> (include/ has none yet); _stack_size and
-// _end (linker-defined: their addresses are the values) are recorded as system.cpp's, void *[0]
-extern "C" void *malloc( unsigned int size );
-extern void *_stack_size[];
-extern void *_end[];
-#endif
-
-// halts on a write to address 0, then a nop (invented name: the engine's own macro isn't recorded;
-// every engine halt in retail is this store followed by an unschedulable nop)
-#define ccASSERT( x ) if ( !( x ) ) { *(int *)0 = 0; asm( "nop" ); }
 
 ccHeap *ccHeap::heapTop;
 ccHeap *ccHeap::heapEnd;

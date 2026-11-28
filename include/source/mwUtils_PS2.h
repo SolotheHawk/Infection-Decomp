@@ -30,7 +30,7 @@ struct ExceptionTableIndex
     char *exception_table;                       // 0x08
 };
 
-union tVIF_MARK
+struct tVIF_MARK
 {   // size 0x4
     unsigned int MARK : 16;                       // 0x00
     unsigned int p0 : 16;                         // 0x00

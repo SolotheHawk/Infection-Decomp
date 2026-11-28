@@ -1,10 +1,7 @@
 // sysframe.cpp -- the GS frame buffer: texture sizes, block and page addresses
 
 #include "system/sysframe.h"
-
-// halts on a write to address 0, then a nop (invented name: the engine's own macro isn't recorded;
-// every engine halt in retail is this store followed by an unschedulable nop)
-#define ccASSERT( x ) if ( !( x ) ) { *(int *)0 = 0; asm( "nop" ); }
+#include "system/system.h"
 
 // block numbers inside a page, by block row and column: -1 where the page has no such block
 static short psmct32Tbl[4][8] =

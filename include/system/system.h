@@ -878,4 +878,18 @@ extern int pcmSetData;               // system.cpp
 extern ccStream *pcmTransStream;     // system.cpp
 extern unsigned char rpc3called;     // system.cpp
 
+extern float lightVector[4];         // system.cpp
+extern float ccDefLightColor[4];     // system.cpp
+extern float ccDefBlackColor[4];     // system.cpp
+extern float ccDefAmbientColor[4];   // system.cpp
+
+// linker-defined: their addresses are the values (the debug info records them in system.cpp, as void *[0])
+extern void *_stack_size[];
+extern void *_end[];
+
+// halts on a write to address 0 followed by a nop (invented name: the engine's own macro isn't recorded).
+// All 98 halt sites in retail are `sw zero,0(zero)` plus a nop the scheduler never fills, which only an
+// explicit nop reproduces
+#define ccASSERT( x ) if ( !( x ) ) { *(int *)0 = 0; asm( "nop" ); }
+
 #endif // SYSTEM_H

@@ -210,7 +210,7 @@ struct P_CCS
     char *anm;                                   // 0x04
 };
 
-union ccParticleParam
+struct ccParticleParam
 {   // size 0x2
     unsigned short style : 4;                    // 0x00
     unsigned short anm : 4;                      // 0x00

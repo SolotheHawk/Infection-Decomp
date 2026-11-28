@@ -240,7 +240,7 @@ public:
     ccLightGrp *grpRoot;                         // 0xa0
 
     virtual ~ccLight();
-    virtual void CheckRange(ccLightSetInfo *, float *);
+    virtual int CheckRange( ccLightSetInfo *, float * );
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
 
 class ccClutChunk : public ccChunkBasis
@@ -737,7 +737,7 @@ struct ccShadowDmaSide
     short idn2;                                  // 0x0e
 };
 
-union ccAnmObjCtrlFlag
+struct ccAnmObjCtrlFlag
 {   // size 0x4
     unsigned int trans : 3;                      // 0x00
     unsigned int rot : 3;                        // 0x00
@@ -872,7 +872,7 @@ struct ttbl
     ccModelDmaVertex *vertex;                    // 0x08
 };
 
-union ccAnmLightCtrlFlag
+struct ccAnmLightCtrlFlag
 {   // size 0x4
     unsigned int trans : 3;                      // 0x00
     unsigned int rot : 3;                        // 0x00
@@ -1034,7 +1034,7 @@ struct fsb_Gif0
     fsb_Gif00 f1;                                // 0x10
 };
 
-union ccAnmMatCtrlFlag
+struct ccAnmMatCtrlFlag
 {   // size 0x4
     unsigned int upos : 3;                       // 0x00
     unsigned int vpos : 3;                       // 0x00

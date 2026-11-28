@@ -19,6 +19,9 @@ int sceRead( int fd, void *buf, int nbyte );
 int sceLseek( int fd, int offset, int where );
 int sceDevctl( const char *devname, int cmd, const void *arg, unsigned int arglen, void *bufp,
                unsigned int buflen );
+int sceFsReset( void );
+int sceSifInitIopHeap( void );
+void *sceSifAllocIopHeap( int size );
 
 #ifdef __cplusplus
 }

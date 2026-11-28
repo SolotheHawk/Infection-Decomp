@@ -41,8 +41,8 @@ bad=0; n=0; : > $t/layout-diff.txt
 for T in $(grep -oE '// [A-Za-z_0-9]+$' build/headergen/layout.cpp | sed 's|// ||' | sort -u); do
   n=$((n+1))
   # member names and offsets only (our dump also lists VU types and placeholders the same way)
-  a=$(tools/build/dwarf1 type iso/SLUS_202.67 "$T" 2>/dev/null | tail -n +3 | grep -oE '[A-Za-z_0-9]+(\[[0-9]+\])*( : [0-9]+)?;\s+// 0x[0-9a-f]+' | sed -E 's/\[[0-9]+\]//g; s/\s+/ /g')
-  b=$(tools/build/dwarf1 type $t/lay.o "$T" 2>/dev/null | tail -n +3 | grep -oE '[A-Za-z_0-9]+(\[[0-9]+\])*( : [0-9]+)?;\s+// 0x[0-9a-f]+' | sed -E 's/\[[0-9]+\]//g; s/\s+/ /g' | grep -v '^unk_')
+  a=$(tools/build/dwarf1 type iso/SLUS_202.67 "$T" 2>/dev/null | tail -n +3 | grep -oE '[A-Za-z_0-9]+(\[[0-9]+\])*( : [0-9]+)?;\s+// 0x[0-9a-f]+( bit [0-9]+)?' | sed -E 's/\[[0-9]+\]//g; s/\s+/ /g')
+  b=$(tools/build/dwarf1 type $t/lay.o "$T" 2>/dev/null | tail -n +3 | grep -oE '[A-Za-z_0-9]+(\[[0-9]+\])*( : [0-9]+)?;\s+// 0x[0-9a-f]+( bit [0-9]+)?' | sed -E 's/\[[0-9]+\]//g; s/\s+/ /g' | grep -v '^unk_')
   [ "$a" = "$b" ] || { bad=$((bad+1)); echo "$T" >> $t/layout-diff.txt; }
 done
 echo "layouts: $((n-bad)) of $n top-level types have retail's member offsets (differences: $t/layout-diff.txt)"

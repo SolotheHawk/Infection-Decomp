@@ -3,49 +3,9 @@
 #include "system/cdvd.h"
 #include "system/thread.h"
 #include <string.h>
-
-#ifdef NON_MATCHING
-// pending shared declarations (the SDK's libcdvd.h, sifrpc.h, sifdev.h, sifcmd.h; MSL's string.h)
-#define SCECdINIT       0x00
-#define SCECdDVD        2
-#define SCECdComplete   0x02
-#define SCECdSpinNom    0x01
-#define SCECdSecS2048   0
-#define SCECdStatShellOpen 0x01
-#define STMBLK          1
-#define SCECdErFAIL     -1
-#define SCECdErNO       0x00
-#define SCECdErABRT     0x01
-#define SCECdErNORDY    0x13
-#define SCECdErCUD      0x14
-#define SCECdErREAD     0x30
-#define SCECdErEOM      0x32
-extern "C"
-{
-void sceSifInitRpc( unsigned int mode );
-int sceCdInit( int init_mode );
-int sceCdMmode( int media );
-int sceSifRebootIop( const char *img );
-int sceSifSyncIop( void );
-int sceFsReset( void );
-int sceCdSearchFile( sceCdlFILE *fp, const char *name );
-int sceSifInitIopHeap( void );
-void *sceSifAllocIopHeap( int size );
-int sceCdDiskReady( int mode );
-int sceCdRead( unsigned int lbn, unsigned int sectors, void *buf, sceCdRMode *mode );
-int sceCdSync( int mode );
-int sceCdGetError( void );
-int sceSifLoadModule( const char *filename, int args, const char *argp );
-int sceCdStatus( void );
-int sceCdStRead( unsigned int sectors, unsigned int *buf, unsigned int mode, unsigned int *err );
-int sceCdStStop( void );
-int sceCdStStart( unsigned int lbn, sceCdRMode *mode );
-int sceCdStInit( unsigned int bufmax, unsigned int bankmax, unsigned int iop_bufaddr );
-char *strcpy( char *dst, const char *src );
-char *strcat( char *dst, const char *src );
-char *strupr( char *str );
-}
-#endif
+#include "sdk/libcdvd.h"
+#include "sdk/sifdev.h"
+#include "sdk/sifrpc.h"
 
 ccCdvd *ccCd;
 static unsigned int iop_buf;
@@ -123,8 +83,6 @@ ccCdvd::ccCdvd()
 ccCdvd::Read2
 ================
 */
-// matches (NON_MATCHING build); parked pending the SDK and string declarations above
-#ifdef NON_MATCHING // 001598a0 Read2__6ccCdvdFUiUiPv
 int ccCdvd::Read2( unsigned int lsn, unsigned int sectSize, void *buf )
 {
     int err;
@@ -146,15 +104,12 @@ int ccCdvd::Read2( unsigned int lsn, unsigned int sectSize, void *buf )
     } while ( err );
     return 1;
 }
-#endif
 
 /*
 ================
 ccLoadModule
 ================
 */
-// matches (NON_MATCHING build); parked pending the SDK and string declarations above
-#ifdef NON_MATCHING // 00159980 ccLoadModule__FPciPc
 void ccLoadModule( char *name, int args, char *argp )
 {
     char module[64];
@@ -169,15 +124,12 @@ void ccLoadModule( char *name, int args, char *argp )
     {
     }
 }
-#endif
 
 /*
 ================
 ccCdStRead
 ================
 */
-// matches (NON_MATCHING build); parked pending the SDK and string declarations above
-#ifdef NON_MATCHING // 00159a40 ccCdStRead__FUiPvUiRUiR10sceCdRMode
 int ccCdStRead( unsigned int sectSize, void *buf, unsigned int breath, unsigned int &readlsn, sceCdRMode &cdMode )
 {
     int status;
@@ -232,7 +184,6 @@ int ccCdStRead( unsigned int sectSize, void *buf, unsigned int breath, unsigned 
         }
     }
 }
-#endif
 
 /*
 ================
@@ -250,8 +201,6 @@ int ccCdvd::ReadSt( unsigned int sectSize, void *buf )
 ccCdvd::StStart
 ================
 */
-// matches (NON_MATCHING build); parked pending the SDK and string declarations above
-#ifdef NON_MATCHING // 00159c00 StStart__6ccCdvdFUi
 void ccCdvd::StStart( unsigned int lsn )
 {
     int errCnt;
@@ -273,19 +222,15 @@ void ccCdvd::StStart( unsigned int lsn )
     }
     readlsn = lsn;
 }
-#endif
 
 /*
 ================
 ccCdvd::StInit
 ================
 */
-// matches (NON_MATCHING build); parked pending the SDK and string declarations above
-#ifdef NON_MATCHING // 00159c80 StInit__6ccCdvdFv
 void ccCdvd::StInit()
 {
     sceCdDiskReady( 0 );
     sceCdStInit( 64, 4, iop_buf );
 }
-#endif
 

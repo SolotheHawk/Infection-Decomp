@@ -19,7 +19,7 @@ struct _sceDmaTag;
 struct sceCslBuffCtx;
 struct sceCslBuffGrp;
 
-union sceGsTexa
+struct sceGsTexa
 {   // size 0x8
     unsigned long TA0 : 8;                       // 0x00
     unsigned long pad08 : 7;                     // 0x00
@@ -29,7 +29,7 @@ union sceGsTexa
     unsigned long pad40 : 24;                     // 0x00
 };
 
-union sceGsTest
+struct sceGsTest
 {   // size 0x8
     unsigned long ATE : 1;                       // 0x00
     unsigned long ATST : 3;                      // 0x00
@@ -42,7 +42,7 @@ union sceGsTest
     unsigned long pad19 : 45;                     // 0x00
 };
 
-union sceGsMiptbp1
+struct sceGsMiptbp1
 {   // size 0x8
     unsigned long TBP1 : 14;                      // 0x00
     unsigned long TBW1 : 6;                      // 0x00
@@ -62,7 +62,7 @@ struct _sceDmaTag
     unsigned int p[2];                           // 0x08
 };
 
-union tD_CHCR
+struct tD_CHCR
 {   // size 0x4
     unsigned int DIR : 1;                        // 0x00
     unsigned int p0 : 1;                         // 0x00
@@ -104,7 +104,7 @@ struct tGS_BGCOLOR
     unsigned int p1;                             // 0x04
 };
 
-union sceGsScissor
+struct sceGsScissor
 {   // size 0x8
     unsigned long SCAX0 : 11;                     // 0x00
     unsigned long pad11 : 5;                     // 0x00
@@ -116,7 +116,7 @@ union sceGsScissor
     unsigned long pad59 : 5;                     // 0x00
 };
 
-union sceGsUv
+struct sceGsUv
 {   // size 0x8
     unsigned long U : 14;                         // 0x00
     unsigned long pad14 : 2;                     // 0x00
@@ -124,7 +124,7 @@ union sceGsUv
     unsigned long pad30 : 34;                     // 0x00
 };
 
-union sceGsTrxreg
+struct sceGsTrxreg
 {   // size 0x8
     unsigned long RRW : 12;                       // 0x00
     unsigned long pad12 : 20;                     // 0x00
@@ -132,7 +132,7 @@ union sceGsTrxreg
     unsigned long pad44 : 20;                     // 0x00
 };
 
-union sceGsPabe
+struct sceGsPabe
 {   // size 0x8
     unsigned long PABE : 1;                      // 0x00
     unsigned long pad01 : 63;                     // 0x00
@@ -150,14 +150,14 @@ struct tGS_DISPLAY2
     unsigned int p1 : 9;                         // 0x04
 };
 
-union sceGsXyz
+struct sceGsXyz
 {   // size 0x8
     unsigned long X : 16;                         // 0x00
     unsigned long Y : 16;                         // 0x00
     unsigned long Z : 32;                         // 0x00
 };
 
-union sceGsXyoffset
+struct sceGsXyoffset
 {   // size 0x8
     unsigned long OFX : 16;                       // 0x00
     unsigned long pad16 : 16;                     // 0x00
@@ -165,7 +165,7 @@ union sceGsXyoffset
     unsigned long pad48 : 16;                     // 0x00
 };
 
-union sceGsBitbltbuf
+struct sceGsBitbltbuf
 {   // size 0x8
     unsigned long SBP : 14;                       // 0x00
     unsigned long pad14 : 2;                     // 0x00
@@ -209,7 +209,7 @@ struct sceGifTag
     unsigned long REGS15 : 4;                    // 0x08
 };
 
-union sceGsTrxpos
+struct sceGsTrxpos
 {   // size 0x8
     unsigned long SSAX : 11;                      // 0x00
     unsigned long pad11 : 5;                     // 0x00
@@ -222,7 +222,7 @@ union sceGsTrxpos
     unsigned long pad61 : 3;                     // 0x00
 };
 
-union sceGsTrxdir
+struct sceGsTrxdir
 {   // size 0x8
     unsigned long XDR : 2;                       // 0x00
     unsigned long pad02 : 62;                     // 0x00
@@ -242,7 +242,7 @@ struct sceGsLoadImage
     sceGifTag giftag1;                           // 0x50
 };
 
-union sceGsTex1
+struct sceGsTex1
 {   // size 0x8
     unsigned long LCM : 1;                       // 0x00
     unsigned long pad01 : 1;                     // 0x00
@@ -268,7 +268,7 @@ struct tGS_DISPFB2
     unsigned int p1 : 10;                         // 0x04
 };
 
-union sceGsFrame
+struct sceGsFrame
 {   // size 0x8
     unsigned long FBP : 9;                       // 0x00
     unsigned long pad09 : 7;                     // 0x00
@@ -279,7 +279,7 @@ union sceGsFrame
     unsigned long FBMSK : 32;                     // 0x00
 };
 
-union sceGsPrim
+struct sceGsPrim
 {   // size 0x8
     unsigned long PRIM : 3;                      // 0x00
     unsigned long IIP : 1;                       // 0x00
@@ -293,7 +293,7 @@ union sceGsPrim
     unsigned long pad11 : 53;                     // 0x00
 };
 
-union sceGsZbuf
+struct sceGsZbuf
 {   // size 0x8
     unsigned long ZBP : 9;                       // 0x00
     unsigned long pad09 : 15;                     // 0x00
@@ -312,25 +312,25 @@ struct tGS_SMODE2
     unsigned int p1;                             // 0x04
 };
 
-union sceGsFba
+struct sceGsFba
 {   // size 0x8
     unsigned long FBA : 1;                       // 0x00
     unsigned long pad01 : 63;                     // 0x00
 };
 
-union sceGsPrmodecont
+struct sceGsPrmodecont
 {   // size 0x8
     unsigned long AC : 1;                        // 0x00
     unsigned long pad01 : 63;                     // 0x00
 };
 
-union sceGsColclamp
+struct sceGsColclamp
 {   // size 0x8
     unsigned long CLAMP : 1;                     // 0x00
     unsigned long pad01 : 63;                     // 0x00
 };
 
-union sceGsDthe
+struct sceGsDthe
 {   // size 0x8
     unsigned long DTHE : 1;                      // 0x00
     unsigned long pad01 : 63;                     // 0x00
@@ -404,7 +404,7 @@ struct sceGsStoreImage
     long trxdiraddr;                             // 0x68
 };
 
-union sceGsClamp
+struct sceGsClamp
 {   // size 0x8
     unsigned long WMS : 2;                       // 0x00
     unsigned long WMT : 2;                       // 0x00
@@ -415,7 +415,7 @@ union sceGsClamp
     unsigned long pad44 : 20;                     // 0x00
 };
 
-union sceGsTex0
+struct sceGsTex0
 {   // size 0x8
     unsigned long TBP0 : 14;                      // 0x00
     unsigned long TBW : 6;                       // 0x00
@@ -467,7 +467,7 @@ struct sceGsDBuff
     sceGsClear clear1;                           // 0x1d0
 };
 
-union sceGsAlpha
+struct sceGsAlpha
 {   // size 0x8
     unsigned long A : 2;                         // 0x00
     unsigned long B : 2;                         // 0x00
@@ -478,7 +478,7 @@ union sceGsAlpha
     unsigned long pad40 : 24;                     // 0x00
 };
 
-union sceGsFogcol
+struct sceGsFogcol
 {   // size 0x8
     unsigned long FCR : 8;                       // 0x00
     unsigned long FCG : 8;                       // 0x00

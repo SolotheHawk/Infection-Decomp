@@ -8,6 +8,9 @@ extern "C" {
 #endif
 
 void *memset( void *s, int c, unsigned int n );
+char *strcpy( char *dst, const char *src );
+char *strcat( char *dst, const char *src );
+char *strupr( char *str );      // MSL's extension
 
 #ifdef __cplusplus
 }
