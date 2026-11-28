@@ -135,17 +135,23 @@ ccChgate::main
 ================
 */
 #ifdef NON_MATCHING // 00459280 main__8ccChgateFv
-// Parked: retail expands an inline ccAnm animate helper (libccs2.h); AnimateX stands in for it.
+// Parked: retail expands two inline ccAnm animate helpers (they belong in libccs2.h): one that
+// steps an animation if it has one, and one that returns _AnimateForward's result, 0 without an
+// animation. AnimateX and AnimateY stand in for them.
 // sqrt has no declaration in math.h yet.
 extern "C" double sqrt( double x );
 
-inline int AnimateX( ccAnm *anm )
+inline void AnimateX( ccAnm *anm )
 {
     if ( anm->anmIndex )
     {
-        return anm->_AnimateForward( anm->frameSpd );
+        anm->_AnimateForward( anm->frameSpd );
     }
-    return 0;
+}
+
+inline int AnimateY( ccAnm *anm )
+{
+    return anm->anmIndex == 0 ? 0 : anm->_AnimateForward( anm->frameSpd );
 }
 
 unsigned char ccChgate::main()
@@ -163,7 +169,7 @@ unsigned char ccChgate::main()
         Draw();
         if ( gateSw )
         {
-            anm1end = AnimateX( anm1 ) != 0;
+            anm1end = AnimateY( anm1 ) != 0;
             anm1->SetMatrix_PosRotZYX( pos, dirc );
             anm1->Draw();
         }
