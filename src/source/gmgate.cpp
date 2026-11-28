@@ -1,4 +1,6 @@
-// gmgate.cpp -- TODO: one-line purpose
+// gmgate.cpp -- ccChgate: the chaos gate gimmick, its rings' animation and its sound cues
+
+#include <math.h>
 
 #include "source/gmgate.h"
 #include "source/book.h"
@@ -7,12 +9,16 @@
 #include "source/entctrl.h"
 #include "source/evmng.h"
 #include "source/mother.h"
+#include "source/player.h"
 #include "source/roottown.h"
+#include "source/sndlib.h"
 #include "source/world_man.h"
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 
 static ccChgate *chgate;    // the chaos gate ccEntryGimGate created
+
+static void chaosGateInfluence( ccChar *p );
 
 #ifdef NON_MATCHING
 extern "C" void sceVu0CopyVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1 );   // libvu0: stand-in for sce.h
@@ -83,10 +89,43 @@ ccChgate::ccChgate
 ================
 */
 #ifdef NON_MATCHING // 00458f60 __ct__8ccChgateFP7ccEntry
+// Parked: retail expands an inline ccClump( ccClumpChunk * ) constructor (it would belong in
+// libcc3d.h). ccClumpX stands in for it here.
+struct ccClumpX : public ccClump
+{
+    ccClumpX( ccClumpChunk *chunk ) { Init( chunk ); }
+};
+
 ccChgate::ccChgate( ccEntry *ent )
 {
-    ccEntryParam *lep;                       // s1
-    // TODO
+    ccEntryParam *lep;
+
+    lep = ent->ep;
+    ccEntryParamCopy( &entParam, lep );
+    sceVu0CopyVector( pos, lep->pos );
+    sceVu0CopyVector( dirc, lep->dirc );
+    gimId = lep->id;
+    SetBaseParam( ccGetGimmickParam( 16 ) );
+    affectFunc = chaosGateInfluence;
+    gateSw = 0;
+    seCnt = 0;
+    anm1end = 0;
+    ccsc = ent->ccsc;
+    clump = new ccClumpX( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_xmgtwav0", 0 ) );
+    anm = new ccAnm;
+    anm->SetLightEnv( (ccAnmOption)1 );
+    anm->ApplyClump( clump, ccsc );
+    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xmgtcir1", 0 ), 0 );
+    anm->SetFogSw( 0 );
+    clump1 = new ccClumpX( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_xmgtcir0", 0 ) );
+    anm1 = new ccAnm;
+    anm1->SetLightEnv( (ccAnmOption)1 );
+    anm1->ApplyClump( clump1, ccsc );
+    anm1->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xmgtcir2", 0 ), 0 );
+    anm1->SetFogSw( 0 );
+    sceVu0CopyVector( gatePos, pos );
+    sceVu0CopyVector( gateDirc, dirc );
+    destFunc = ccDestChaosGate;
 }
 #endif
 
@@ -96,10 +135,41 @@ ccChgate::main
 ================
 */
 #ifdef NON_MATCHING // 00459280 main__8ccChgateFv
+// Parked: retail expands an inline ccAnm animate helper (libccs2.h); AnimateX stands in for it.
+// sqrt has no declaration in math.h yet.
+extern "C" double sqrt( double x );
+
+inline int AnimateX( ccAnm *anm )
+{
+    if ( anm->anmIndex )
+    {
+        return anm->_AnimateForward( anm->frameSpd );
+    }
+    return 0;
+}
+
 unsigned char ccChgate::main()
 {
-    float l;                                 // sp+32
-    // TODO
+    float l;
+
+    gateAnm();
+    ccTransPosW2P( posP, pos );
+    l = sqrt( posP[0] * posP[0] + posP[1] * posP[1] + posP[2] * posP[2] );
+    if ( l < 4500.0f )
+    {
+        AnimateX( anm );
+        anm->SetMatrix_PosRotZYX( pos, dirc );
+        worldman->SetActiveLayer( 5 );
+        Draw();
+        if ( gateSw )
+        {
+            anm1end = AnimateX( anm1 ) != 0;
+            anm1->SetMatrix_PosRotZYX( pos, dirc );
+            anm1->Draw();
+        }
+        worldman->SetActiveLayer( 0 );
+    }
+    return 0;
 }
 #endif
 
@@ -108,12 +178,48 @@ unsigned char ccChgate::main()
 ccChgate::gateAnm
 ================
 */
-#ifdef NON_MATCHING // 004593e0 gateAnm__8ccChgateFv
 void ccChgate::gateAnm()
 {
-    // TODO
+    switch ( gateSw )
+    {
+    case 0:
+        break;
+    case 1:
+        anm1->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xmgtcir2", 0 ), 0 );
+        gateSw++;
+        seCnt = 0;
+        break;
+    case 2:
+        if ( anm1end )
+        {
+            anm1end = 0;
+            gateSw++;
+        }
+        if ( seCnt++ == 30 )
+        {
+            ccSeOn3D( 71, pos );
+        }
+        break;
+    case 3:
+        anm1->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xmgtcir3", 0 ), 0 );
+        gateSw++;
+        break;
+    case 4:
+        break;
+    case 5:
+        anm1->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xmgtcir4", 0 ), 0 );
+        gateSw++;
+        ccSeOn3D( 72, pos );
+        break;
+    case 6:
+        if ( anm1end )
+        {
+            anm1end = 0;
+            gateSw = 0;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
