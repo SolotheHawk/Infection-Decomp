@@ -6,6 +6,52 @@
 
 #define PI  3.14159265f
 
+// the motion tables: char[30] names, indexed by anmNum (a book table points the entry at them)
+char e4x1AnmTbl[11][30] =
+{
+    "ANM_e4x1atc0",
+    "ANM_e4x1atc1",
+    "",
+    "",
+    "",
+    "",
+    "ANM_e4x1nut0",
+    "ANM_e4x1mov0",
+    "ANM_e4x1dmg0",
+    "ANM_e4x1dmg0",
+    "ANM_e4x1dwn0",
+};
+
+char e4m1AnmTbl[11][30] =
+{
+    "ANM_e4m1atc0",
+    "ANM_e4m1atc1",
+    "ANM_e4m1mag0",
+    "ANM_e4m1mag0",
+    "",
+    "",
+    "ANM_e4m1nut0",
+    "ANM_e4m1mov0",
+    "ANM_e4m1dmg0",
+    "ANM_e4m1dmg1",
+    "ANM_e4m1dwn0",
+};
+
+char e4w1AnmTbl[11][30] =
+{
+    "ANM_e4w1atc0",
+    "ANM_e4w1atc1",
+    "ANM_e4w1mag0",
+    "ANM_e4w1mag0",
+    "",
+    "",
+    "ANM_e4w1nut0",
+    "ANM_e4w1mov0",
+    "ANM_e4w1dmg0",
+    "ANM_e4w1dmg1",
+    "ANM_e4w1dwn0",
+};
+
 static ccEnemyWpInfo e4x1WpInfo[] =
 {
     {
