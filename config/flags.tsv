@@ -111,7 +111,7 @@ source/gmbox.cpp	-O2	delay 0/9
 source/gmcircle.cpp	-O2	delay 0/8
 source/gmetc.cpp	-O2	delay 0/12
 source/gmfood.cpp	-O2	delay 0/4
-source/gmgate.cpp	-O2	delay 0/8
+source/gmgate.cpp	-O2,p	delay 0/8
 source/gmidol.cpp	-O2	delay 0/4
 source/gmsymbol.cpp	-O2	delay 0/14
 source/hit.cpp	-O2	delay 0/3

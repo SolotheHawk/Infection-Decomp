@@ -1,4 +1,4 @@
-// dfcomplete.cpp -- ccDfComp: the "complete" banner thread shown when an area is cleared
+// dfcomplete.cpp -- ccDfComp: the DF_COMP thread, which slides a two-part xwindow banner in and out
 
 #include "source/dfcomplete.h"
 #include "source/menu.h"
