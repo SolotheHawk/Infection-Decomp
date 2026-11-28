@@ -620,7 +620,24 @@ static void NoteGlobal( const char *name, const char *obj )
     g_ngdef++;
 }
 
-static void CheckData( const Obj *ob, uint32_t symIdx )
+/* the overlay an object's unit belongs to (from its path: build/obj/source/area03.o), or -1 */
+static int UnitOvl( const char *objPath )
+{
+    char u[256];
+    const char *p = strstr( objPath, "obj/" );
+    int i;
+    size_t n;
+    if ( !p ) return -1;
+    snprintf( u, sizeof u, "%s", p + 4 );
+    n = strlen( u );
+    if ( n < 2 || strcmp( u + n - 2, ".o" ) ) return -1;
+    u[n - 2] = 0;
+    for ( i = 0; i < g_nfn; i++ )
+        if ( !strncmp( g_fn[i].unit, u, strlen( u ) ) && g_fn[i].unit[strlen( u )] == '.' ) return g_fn[i].ovl;
+    return -1;
+}
+
+static void CheckData( const Obj *ob, uint32_t symIdx, int unitOvl )
 {
     const uint8_t *s = Sym( ob, symIdx );
     const char *name = SymName( ob, symIdx );
@@ -667,7 +684,9 @@ static void CheckData( const Obj *ob, uint32_t symIdx )
                     }
                     a = ob->b + rd32( tsec + 16 ) + at;
                     for ( n = 0; at + n < rd32( tsec + 20 ) && a[n] && n < 4096; n++ ) ;
-                    b = RetailAt( ovl, rd32( rd + k ), n + 1 );
+                    /* the target may sit in the unit's overlay while the object itself is in main's small data */
+                    b = RetailAt( unitOvl >= 0 ? unitOvl : ovl, rd32( rd + k ), n + 1 );
+                    if ( !b && unitOvl >= 0 ) b = RetailAt( ovl, rd32( rd + k ), n + 1 );
                     if ( !b || memcmp( a, b, n + 1 ) ) { snprintf( why, sizeof why, "+%u: points at different bytes (%.*s, retail %08x %.*s)", k, (int)n, a, rd32( rd + k ), b ? (int)n : 0, b ? (const char *)b : "" ); break; }
                 }
                 else if ( want != rd32( rd + k ) ) { snprintf( why, sizeof why, "+%u: points elsewhere than retail", k ); break; }
@@ -707,7 +726,7 @@ static void CheckObj( const char *path, const char *unit )
         else if ( g_data && ( s[12] & 0xf ) == 1 && rd16( s + 14 ) && rd16( s + 14 ) < 0xff00 && rd32( s + 8 ) &&
                   !IsAnonName( SymName( &ob, i ) ) ) /* a named, defined STT_OBJECT */
         {
-            CheckData( &ob, i );
+            CheckData( &ob, i, UnitOvl( path ) );
             if ( ( s[12] >> 4 ) == 1 ) NoteGlobal( SymName( &ob, i ), path ); /* STB_GLOBAL */
         }
     }
