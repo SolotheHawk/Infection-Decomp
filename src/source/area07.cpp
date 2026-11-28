@@ -64,6 +64,45 @@ static LIGHT_INFO eventarea07Light[1] =
 
 /*
 ================
+EVENTAREA07::EVENTAREA07
+================
+*/
+EVENTAREA07::EVENTAREA07()
+{
+    int i;
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+    anmFlag = 0;
+    ccs = ccStream::GetCCSAdrs( "se1_7_1" );
+    effccs = ccStream::GetCCSAdrs( "town_z" );
+    lensflare = new LENSFLARE( effccs );
+    for ( i = 0; i < 25; i++ )
+    {
+        cloud[i] = 0;
+    }
+    for ( i = 0; i < 50; i++ )
+    {
+        modelArray[i] = 0;
+    }
+    for ( i = 0; i < 25; i++ )
+    {
+        anmArray[i] = 0;
+    }
+    for ( i = 0; i < 5; i++ )
+    {
+        bg[i] = 0;
+    }
+    lgtAnm = 0;
+    pos[0] = 0.0f;
+    pos[1] = 0.0f;
+    pos[2] = 0.0f;
+    dirc = 0;
+    lightNum = 0;
+    ChangeBlock( 0 );
+}
+
+/*
+================
 EVENTAREA07::~EVENTAREA07
 ================
 */
