@@ -79,7 +79,7 @@ inline void SetFogX( float fogNear, float fogFar, float fogMax, unsigned int col
 EVENTAREA02::EVENTAREA02
 ================
 */
-#ifdef NON_MATCHING // 00401e00 __ct__11EVENTAREA02Fv MATCH-PENDING: exact through stand-ins SetFogX and ccEff (invented names)
+#ifdef NON_MATCHING // 00401e00 __ct__11EVENTAREA02Fv MATCH-PENDING: exact through the stand-in SetFogX (invented name)
 EVENTAREA02::EVENTAREA02()
 {
     int i;
@@ -153,7 +153,7 @@ EVENTAREA02::~EVENTAREA02()
 EVENTAREA02::ChangeBlock
 ================
 */
-#ifdef NON_MATCHING // 00402300 ChangeBlock__11EVENTAREA02Fi OPEN: needs stand-ins SetFogX, ccClump (invented names); teardown and light setup agree with retail, the ccClump inline constructor spills the new object
+#ifdef NON_MATCHING // 00402300 ChangeBlock__11EVENTAREA02Fi OPEN: 4 words, argument load order around the SetFogX stand-in
 void EVENTAREA02::ChangeBlock( int block )
 {
     int i;
@@ -314,8 +314,6 @@ void EVENTAREA02::ChangeBlock( int block )
 EVENTAREA02::DrawLensFlare
 ================
 */
-#ifdef NON_MATCHING // 00402dc0 DrawLensFlare__11EVENTAREA02Fv MATCH-PENDING: local extern declarations (sce.h lacks them)
-// Byte-exact once libvu0.h declares these (SCE SDK signatures); until then they are local stand-ins.
 
 void EVENTAREA02::DrawLensFlare()
 {
@@ -363,7 +361,6 @@ void EVENTAREA02::DrawLensFlare()
         LensFlare[i]->Draw( cpos, 0 );
     }
 }
-#endif
 
 /*
 ================
