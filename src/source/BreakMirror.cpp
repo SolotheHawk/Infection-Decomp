@@ -1,6 +1,9 @@
 // BreakMirror.cpp -- TODO: one-line purpose
 
 #include "source/BreakMirror.h"
+#include <math.h>
+
+#include "source/calc.h"
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 
@@ -126,12 +129,60 @@ BreakMirror::SetData
 ================
 */
 #ifdef NON_MATCHING // 00516080 SetData__11BreakMirrorFv
+// Parked: stdlib.h lacks rand and abs, math.h cos and sin (extern declared here until it has them).
+// Open: retail clears m_pos[i] and m_rot[i] with one inline "sqc2 $vf0" store each (a vector
+// initialiser with no C spelling; it would need inline assembly), and its V0 and spin loops
+// schedule differently (V0's sum stays in $f12; spin[i] is re-addressed per store).
+extern "C" int rand();
+extern "C" int abs( int );
+extern "C" double cos( double x );
+extern "C" double sin( double x );
+
 void BreakMirror::SetData()
 {
-    float SubV0;                             // sp+64
-    int i;                                   // s0
-    float subT;                              // $f1
-    // TODO
+    int i;
+
+    SetPointFlg = 1;
+    for ( i = 0; i < 60; i++ )
+    {
+        m_pos[i][0] = 0.0f;
+        m_pos[i][1] = 0.0f;
+        m_pos[i][2] = 0.0f;
+        m_pos[i][3] = 1.0f;
+        m_rot[i][0] = 0.0f;
+        m_rot[i][1] = 0.0f;
+        m_rot[i][2] = 0.0f;
+        m_rot[i][3] = 1.0f;
+    }
+    for ( i = 0; i < 60; i++ )
+    {
+        V0[i] = 80.0f + abs( (int)(float)( ccRand() % 6 * 10 ) );
+    }
+    for ( i = 0; i < 60; i++ )
+    {
+        spin[i][0] = ccRandF( 0.4f );
+        spin[i][1] = ccRandF( 0.6f );
+        spin[i][2] = ccRandF( 0.5f );
+    }
+    for ( i = 0; i < 60; i++ )
+    {
+        theta[i] = ( (float)( rand() % 1 * 10 ) + 55.0f ) * PI / 180.0f;
+    }
+    for ( i = 0; i < 60; i++ )
+    {
+        Zrot[i] = ccRandF( 3.14f );
+    }
+    for ( i = 0; i < 60; i++ )
+    {
+        VX[i] = V0[i] * cos( theta[i] );
+        VZ[i] = V0[i] * sin( theta[i] );
+    }
+    for ( i = 0; i < 60; i++ )
+    {
+        X[i] = 0.0f;
+        Z[i] = 0.0f;
+    }
+    f = 1;
 }
 #endif
 
