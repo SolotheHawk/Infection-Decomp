@@ -23,11 +23,11 @@ class ccRtownPC : public ccGimmick
 public:
     virtual unsigned char main();
     int whatShop();
-    void changeRoute(int changetype);
+    void changeRoute( int changetype );
     void move();
     void returnRoute();
     int normalMode();
-    ccRtownPC(ccEntry *ent);
+    ccRtownPC( ccEntry *ent );
     int eventMode();
 
     unsigned char thinkMode;                     // 0x1e0
@@ -66,8 +66,8 @@ public:
     ccModel *weaponR;                            // 0x2e0
     ccStream *ccsWeapon;                         // 0x2e4
 };
-ccChar * ccSetRtownPC(int npcId, int marker);
-void ccAddRtpcWeapon(int id);
-ccChar * ccEntryRtownPC(ccEntry *ent);
+ccChar *ccSetRtownPC( int npcId, int marker );
+void ccAddRtpcWeapon( int id );
+ccChar *ccEntryRtownPC( ccEntry *ent );
 
 #endif // RTOWNNPC_H

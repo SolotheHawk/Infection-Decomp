@@ -18,24 +18,24 @@ class ccDistantLight;
 class FIELD
 {   // size 0xcfd40
 public:
-    float GetHeight(int x, int y);
-    void SetSmallMESH(int x, int y, ccModel *model);
-    void SetCCS(ccStream *p);
-    void SetHeight(int x, int y, float z);
+    float GetHeight( int x, int y );
+    void SetSmallMESH( int x, int y, ccModel *model );
+    void SetCCS( ccStream *p );
+    void SetHeight( int x, int y, float z );
     ~FIELD();
     FIELD();
-    int CheckAreaHeight(int x, int y, int w, int h);
-    void Flat(int x, int y, int w, int h);
-    int CheckArea(int x, int y, int x2, int y2);
+    int CheckAreaHeight( int x, int y, int w, int h );
+    void Flat( int x, int y, int w, int h );
+    int CheckArea( int x, int y, int x2, int y2 );
     void CalcQuadVertexNormal();
     void InitQuad();
-    void MakeField(int type);
-    int CheckMount(int x, int y, int x2, int y2);
-    void SetObjectPosition2(unsigned int x, unsigned int y, int w, int h, ccClump *, int flatflag, float );
-    void CalcWorldMeshPosition(float *pos, int x, int y);
-    void GetColor(float *n, int x, int y);
-    void Hide(int x, int y, int w, int h);
-    void CalcVertexColor(float *ambient, ccDistantLight *light);
+    void MakeField( int type );
+    int CheckMount( int x, int y, int x2, int y2 );
+    void SetObjectPosition2( unsigned int x, unsigned int y, int w, int h, ccClump *, int flatflag, float  );
+    void CalcWorldMeshPosition( float *pos, int x, int y );
+    void GetColor( float *n, int x, int y );
+    void Hide( int x, int y, int w, int h );
+    void CalcVertexColor( float *ambient, ccDistantLight *light );
 
     tagQUAD quad[80][80];                        // 0x00
     float vn[80][80][4];                         // 0x96000
@@ -58,6 +58,6 @@ public:
     char mnt[40][40];                            // 0xcf6f0
     ccStream *ccsc;                              // 0xcfd30
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
-void Lambert(float *light, float *n, float *color, float *ambient, float *lightcolor);
+void Lambert( float *light, float *n, float *color, float *ambient, float *lightcolor );
 
 #endif // FIELD_H

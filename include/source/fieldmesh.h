@@ -18,12 +18,12 @@ class FIELD_MESH
 {   // size 0x60
 public:
     FIELD_MESH();
-    void RelocateMesh(int x, int y);
-    void SetParent(FIELD *p);
+    void RelocateMesh( int x, int y );
+    void SetParent( FIELD *p );
     void draw();
     ~FIELD_MESH();
-    void SetMESH2(int x, int y, int , int );
-    void SetClump(ccStream *ccs, char *name);
+    void SetMESH2( int x, int y, int , int  );
+    void SetClump( ccStream *ccs, char *name );
 
     FIELD *parent;                               // 0x00
     float minz;                                  // 0x04

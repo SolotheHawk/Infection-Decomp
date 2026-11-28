@@ -39,14 +39,14 @@ class ccMagicCircle : public ccGimmick
 {   // size 0x39f0
 public:
     virtual unsigned char main();
-    ccMagicCircle(ccEntry *ent);
+    ccMagicCircle( ccEntry *ent );
     void createPart();
-    void setPart(int ptype, float (*lmat)[4], int num);
+    void setPart( int ptype, float (*lmat)[4], int num );
 
     unsigned char partFlag : 1;                  // 0x1e0
     int partTop;                                 // 0x1e4
     ccMcPart mcpart[128];                        // 0x1f0
 };
-ccChar * ccEntryGimCircle(ccEntry *ent);
+ccChar *ccEntryGimCircle( ccEntry *ent );
 
 #endif // GMCIRCLE_H

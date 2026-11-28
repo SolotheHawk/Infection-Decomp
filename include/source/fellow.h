@@ -21,11 +21,11 @@ public:
     virtual void Move();
     virtual void Privately();
     virtual void Main();
-    virtual int Attack(ccChar *tp, int );
+    virtual int Attack( ccChar *tp, int  );
     virtual void Influence();
-    virtual void CheckNote(ccAnmNote *note);
-    virtual int UseSkill(int sid, ccChar *tp);
-    void Initialize(char * *mtbl);
+    virtual void CheckNote( ccAnmNote *note );
+    virtual int UseSkill( int sid, ccChar *tp );
+    void Initialize( char * *mtbl );
     void Action();
     ~ccFellow();
 
@@ -40,7 +40,7 @@ public:
     float movePos[4];                            // 0x230
     char * *motionTbl;                           // 0x240
 };
-void ccFellowCheckNote(ccAnmNote *note);
-void fellowsAffectFunc(ccChar *p);
+void ccFellowCheckNote( ccAnmNote *note );
+void fellowsAffectFunc( ccChar *p );
 
 #endif // FELLOW_H

@@ -17,11 +17,11 @@ struct _sceDmaTag;
 class ccBltGrp
 {   // size 0x8
 public:
-    void SetBuffAdrs(short adrs);
-    void AddLoadImageDL(ccLayer *layer);
+    void SetBuffAdrs( short adrs );
+    void AddLoadImageDL( ccLayer *layer );
     ccBltGrp();
     ~ccBltGrp();
-    void AddBltInfo(ccBltData *blt);
+    void AddBltInfo( ccBltData *blt );
 
     ccBltData *infoRoot;                         // 0x00
     ccBltData *infoEnd;                          // 0x04
@@ -30,11 +30,11 @@ public:
 class ccBltData
 {   // size 0x28
 public:
-    void MakePacketLoadDataSub(ccLayer *layer, _sceDmaTag *tag);
-    void SetDataAdrs(u_long128 *dataAdrs);
+    void MakePacketLoadDataSub( ccLayer *layer, _sceDmaTag *tag );
+    void SetDataAdrs( u_long128 *dataAdrs );
     ~ccBltData();
-    void MakePacketLoadDataSub(ccLayer *layer, int num, _sceDmaTag *tag);
-    void Init(unsigned char type, unsigned char psm, unsigned short w, unsigned short h);
+    void MakePacketLoadDataSub( ccLayer *layer, int num, _sceDmaTag *tag );
+    void Init( unsigned char type, unsigned char psm, unsigned short w, unsigned short h );
     void LoadData();
     ccBltData();
 

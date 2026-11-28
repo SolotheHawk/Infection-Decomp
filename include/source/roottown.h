@@ -20,10 +20,10 @@ class ccStream;
 class ROOTTOWN
 {   // size 0x1b0
 public:
-    void SetCenter(float x, float y);
-    void AddCenter(float x, float y);
+    void SetCenter( float x, float y );
+    void AddCenter( float x, float y );
     ~ROOTTOWN();
-    float GetHeight(float , float );
+    float GetHeight( float , float  );
 
     int townCode;                                // 0x00
     int cloudFlag;                               // 0x04
@@ -53,9 +53,9 @@ public:
     virtual void DrawObj2();
     virtual void DrawFloor();
     virtual void DrawMap();
-    virtual void DrawObj(float *);
-    virtual void DrawObj2(float *);
-    virtual void DrawFloor(float *);
+    virtual void DrawObj( float * );
+    virtual void DrawObj2( float * );
+    virtual void DrawFloor( float * );
 };
 
 #endif // ROOTTOWN_H

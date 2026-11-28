@@ -8,7 +8,7 @@
 #ifndef OAKDEBUG_H
 #define OAKDEBUG_H
 
-void vLineSysInit(int );
-void vLineSend(void);
+void vLineSysInit( int  );
+void vLineSend();
 
 #endif // OAKDEBUG_H

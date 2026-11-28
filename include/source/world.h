@@ -40,45 +40,45 @@ class ccDistantLight;
 class WORLD
 {   // size 0x61e0
 public:
-    void SetTreeObject_B(FOBJECT_TABLE *tbl, int loop);
-    void SetSubObject(FOBJECT_TABLE *tbl, int loop);
+    void SetTreeObject_B( FOBJECT_TABLE *tbl, int loop );
+    void SetSubObject( FOBJECT_TABLE *tbl, int loop );
     void DrawMiniMap();
     void SetFood();
     void Quit();
     void DrawRain();
     void SetCover();
-    void SetKeyObject(FOBJECT_TABLE *tbl, int loop);
+    void SetKeyObject( FOBJECT_TABLE *tbl, int loop );
     void DrawMesh();
-    int MakeHill(int size);
+    int MakeHill( int size );
     void SetSpecialObj();
-    void SetCenter(float x, float y);
-    void AddCenter(float x, float y);
+    void SetCenter( float x, float y );
+    void AddCenter( float x, float y );
     void Draw();
-    void SetTreeObject(FOBJECT_TABLE *tbl, int loop);
-    void DrawKeyObjectOnMiniMap(int subx, int suby, int *xpos, int *ypos, float rate);
-    void SetLake(FOBJECT_TABLE *tbl);
-    void DrawSteam(int flag);
-    void SetSmoke2d(int i);
+    void SetTreeObject( FOBJECT_TABLE *tbl, int loop );
+    void DrawKeyObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, float rate );
+    void SetLake( FOBJECT_TABLE *tbl );
+    void DrawSteam( int flag );
+    void SetSmoke2d( int i );
     void DrawSnow();
-    void SetHackFlag(int f);
-    void DrawDungeonOnMiniMap(int subx, int suby, int *xpos, int *ypos);
-    void SetBaseObject(FOBJECT_TABLE *tbl, int loop);
+    void SetHackFlag( int f );
+    void DrawDungeonOnMiniMap( int subx, int suby, int *xpos, int *ypos );
+    void SetBaseObject( FOBJECT_TABLE *tbl, int loop );
     void ShowMap();
     void DrawBG();
-    void SetDungeonEnter(int index, FOBJECT_TABLE *tbl);
+    void SetDungeonEnter( int index, FOBJECT_TABLE *tbl );
     void DrawObject();
     void Init();
-    float GetHeight(float xpos, float ypos);
+    float GetHeight( float xpos, float ypos );
     void Generate();
-    void DrawSubObjectOnMiniMap(int subx, int suby, int *xpos, int *ypos, float rate);
+    void DrawSubObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, float rate );
     void SetMagicCircle();
     ~WORLD();
     WORLD();
     void DrawEffect();
-    void DrawHeightOnMiniMap(int subx, int suby, int *xpos, int *ypos, float rate);
-    void DrawLakeOnMiniMap(int subx, int suby, int *xpos, int *ypos);
+    void DrawHeightOnMiniMap( int subx, int suby, int *xpos, int *ypos, float rate );
+    void DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos );
     void SetRainEffect();
-    void DrawCircleOnMiniMap(int subx, int suby, int *xpos, int *ypos);
+    void DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos );
 
     int maxKeyObj;                               // 0x00
     int maxBaseObj;                              // 0x04
@@ -201,6 +201,6 @@ struct FOBJECT_INFO_TABLE
     int rotflag;                                 // 0x14
     int flat;                                    // 0x18
 };
-void CalcObjectVertexColor(float *amb, ccStream *, ccObj *obj, ccDistantLight *light);
+void CalcObjectVertexColor( float *amb, ccStream *, ccObj *obj, ccDistantLight *light );
 
 #endif // WORLD_H

@@ -20,7 +20,7 @@ public:
     virtual unsigned char main();
     void breederAct();
     int sysopeAct();
-    ccMerchan(ccEntry *ent);
+    ccMerchan( ccEntry *ent );
 
     float defaultDirc[4];                        // 0x1e0
     int npcID;                                   // 0x1f0
@@ -32,8 +32,8 @@ public:
     char * *anmTbl;                              // 0x204
     float transrate;                             // 0x208
 };
-ccChar * ccEntryRtownMerchant(ccEntry *ent);
-ccEntryObj * ccSetMerchant(int flag);
-void ccRegisterMerchant(void);
+ccChar *ccEntryRtownMerchant( ccEntry *ent );
+ccEntryObj *ccSetMerchant( int flag );
+void ccRegisterMerchant();
 
 #endif // MERCHAN_H

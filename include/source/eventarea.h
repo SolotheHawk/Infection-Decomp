@@ -19,9 +19,9 @@ class ccClump;
 class EVENTAREA
 {   // size 0x1c4
 public:
-    void AddCenter(float x, float y);
+    void AddCenter( float x, float y );
     EVENTAREA();
-    void SetCenter(float x, float y);
+    void SetCenter( float x, float y );
     ~EVENTAREA();
 
     int modelNum;                                // 0x00

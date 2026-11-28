@@ -19,26 +19,26 @@ class ccSpcChar;
 class ccPlayer : public ccSpcChar
 {   // size 0x2f0
 public:
-    int W2MPos(float *mp, float *wp);
-    void DamageActuate(int dmg);
+    int W2MPos( float *mp, float *wp );
+    void DamageActuate( int dmg );
     void AnimCtrl();
     int ControlMove();
     void AttackCancel();
     void CameraPosSet();
-    void CheckNote(ccAnmNote *note);
-    void BreakSomething(ccChar *tp);
-    int W2PPos(float *pp, float *wp);
-    int Attack(ccChar *tp, int );
-    float PadLeverPower(float p);
+    void CheckNote( ccAnmNote *note );
+    void BreakSomething( ccChar *tp );
+    int W2PPos( float *pp, float *wp );
+    int Attack( ccChar *tp, int  );
+    float PadLeverPower( float p );
     void Main();
     void ResultOfConditions();
     void CollisionTest();
-    ccPlayer(int listNum);
+    ccPlayer( int listNum );
     void MapLoopAdjustPos();
     void CameraPosCalc();
     ~ccPlayer();
     void GateHackingOut();
-    int P2WPos(float *wp, float *pp);
+    int P2WPos( float *wp, float *pp );
     void SetTargetDirc();
     void SetTargetDist();
 
@@ -75,16 +75,16 @@ public:
     short actOneTwoCnt;                          // 0x2e6
     short stressMeter;                           // 0x2e8
 };
-int ccPlayerMenuCheck(void);
-void ccPlayerCheckNote(ccAnmNote *note);
-ccSpcChar * ccPlayerStart(int listNum, int cmd);
-void ccThPlayer(void *data);
-void ccThPlayerDelete(void *);
-float ccSetGroundHeight(float x, float y);
-int ccTransPosW2M(float *m, float *w);
-int ccTransPosP2W(float *w, float *p);
-int ccTransPosW2P(float *p, float *w);
-int ccTransPosFW2LW(float *lw, float *fw);
-int ccCheckGtHackAnm(void);
+int ccPlayerMenuCheck();
+void ccPlayerCheckNote( ccAnmNote *note );
+ccSpcChar *ccPlayerStart( int listNum, int cmd );
+void ccThPlayer( void *data );
+void ccThPlayerDelete( void * );
+float ccSetGroundHeight( float x, float y );
+int ccTransPosW2M( float *m, float *w );
+int ccTransPosP2W( float *w, float *p );
+int ccTransPosW2P( float *p, float *w );
+int ccTransPosFW2LW( float *lw, float *fw );
+int ccCheckGtHackAnm();
 
 #endif // PLAYER_H

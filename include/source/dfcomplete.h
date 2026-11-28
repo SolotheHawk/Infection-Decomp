@@ -32,6 +32,6 @@ public:
     ccSprite *m_dfInfo;                          // 0x24
     ccLayer *m_layer;                            // 0x28
 };
-void ccThDfComp(ccTscb *tscb);
+void ccThDfComp( ccTscb *tscb );
 
 #endif // DFCOMPLETE_H

@@ -35,8 +35,8 @@ union tVIF_MARK
     unsigned int MARK : 16;                       // 0x00
     unsigned int p0 : 16;                         // 0x00
 };
-extern "C" void mwInit(void);
-extern "C" int mwLoadOverlay(char *pFilePath, void *pAddress);
-extern "C" int mwBload(char *pFilePath, void *pAddress);
+extern "C" void mwInit( void );
+extern "C" int mwLoadOverlay( char *pFilePath, void *pAddress );
+extern "C" int mwBload( char *pFilePath, void *pAddress );
 
 #endif // MWUTILS_PS2_H

@@ -15,11 +15,11 @@ class ccSpcChar;
 class ccFellow05 : public ccFellow
 {   // size 0x250
 public:
-    ccFellow05(int listNum);
+    ccFellow05( int listNum );
 
 };
-ccSpcChar * ccFellow05Start(int listNum, int cmd);
-void ccThFellow05Delete(void *);
-void ccThFellow05(void *data);
+ccSpcChar *ccFellow05Start( int listNum, int cmd );
+void ccThFellow05Delete( void * );
+void ccThFellow05( void *data );
 
 #endif // FELLOW05_H

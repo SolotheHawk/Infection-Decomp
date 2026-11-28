@@ -33,14 +33,14 @@ class ccThStaffRollLine
 {   // size 0x104
 public:
     void Except();
-    void Draw(char const *str);
-    void SetLink(ccSRData *data);
+    void Draw( char const *str );
+    void SetLink( ccSRData *data );
     void Init();
-    void StopChar(int n);
+    void StopChar( int n );
     void Build();
     ~ccThStaffRollLine();
     ccThStaffRollLine();
-    void DrawBackShadow(ccMask *);
+    void DrawBackShadow( ccMask * );
     void ClearLink();
     void DrawFix();
 
@@ -73,13 +73,13 @@ public:
     void Main();
     void _BGOnly();
     void _Fix();
-    void ChangeStatus(int s);
+    void ChangeStatus( int s );
     ccThStaffRollCtrl();
     ~ccThStaffRollCtrl();
     void _End();
-    void BuildPage(int page);
+    void BuildPage( int page );
     void _Random();
-    void ChangePage(int n);
+    void ChangePage( int n );
 
     ccThStaffRollLine m_lineTbl[19];             // 0x00
     ccKanji *m_kDataTbl;                         // 0x134c
@@ -117,7 +117,7 @@ struct ccSRDataGrp
     int dataNum;                                 // 0x04
     char *bgName;                                // 0x08
 };
-void ccThStaffRollDelete(void *data);
-void ccThStaffRoll(void *data);
+void ccThStaffRollDelete( void *data );
+void ccThStaffRoll( void *data );
 
 #endif // STFROLL_H

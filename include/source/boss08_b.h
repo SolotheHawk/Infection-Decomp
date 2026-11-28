@@ -22,7 +22,7 @@ class ccBoss08Root : public ccBoss
 public:
     virtual void PreDrawAnm();
     virtual ~ccBoss08Root();
-    virtual void Order(int order);
+    virtual void Order( int order );
     virtual void Think();
     ccBoss08Root();
 
@@ -75,17 +75,17 @@ public:
         sceVu0FVECTOR dirc;                          // 0x170
     };
     virtual void PreDrawAnm();
-    virtual int IsValidArea(float *_posP);
+    virtual int IsValidArea( float *_posP );
     virtual ~ccBoss08_b();
     virtual void Main();
     virtual void Affect();
-    virtual void ChangeAction(short n, short forbid, int af);
-    virtual int ExecPatternIndex(int *_patTbl, int _index);
+    virtual void ChangeAction( short n, short forbid, int af );
+    virtual int ExecPatternIndex( int *_patTbl, int _index );
     virtual void ChangeNextPattern();
     virtual void Think();
     virtual void Slave();
     int EntryRoot();
-    void SetPatternMode(int m);
+    void SetPatternMode( int m );
     void OnThinkWave();
     void OnThinkSybly();
     void OnThinkEscape();
@@ -102,7 +102,7 @@ public:
     ccBoss08_b();
     void OnThinkRandomDrive();
     void OnThinkSetupBarrier();
-    void OnMagicCamera(float *vp, float *d, float *offset, int id);
+    void OnMagicCamera( float *vp, float *d, float *offset, int id );
     void OnThinkMagic();
 
     ccAnm *anmw;                                 // 0x29350
@@ -133,6 +133,6 @@ public:
     int m_bDrawElementsFlag;                     // 0xfa5b0
     RDINFO_T m_rdInfo __attribute__( ( aligned( 16 ) ) ); // 0xfa5c0
 };
-void ccThBoss08b_Main(ccTscb *tscb);
+void ccThBoss08b_Main( ccTscb *tscb );
 
 #endif // BOSS08_B_H

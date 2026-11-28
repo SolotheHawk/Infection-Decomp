@@ -22,13 +22,13 @@ class ccKanji;
 class ccNoiz
 {   // size 0x20
 public:
-    void SetNoiz(int rn, int bs, int br);
+    void SetNoiz( int rn, int bs, int br );
     ccNoiz();
     ~ccNoiz();
     void Draw();
-    void SetNoizBr(int br);
-    void SetNoizBs(int bs);
-    void SetNoizRn(int rn);
+    void SetNoizBr( int br );
+    void SetNoizBs( int bs );
+    void SetNoizRn( int rn );
 
     int cntRn;                                   // 0x00
     int cntBs;                                   // 0x04
@@ -43,23 +43,23 @@ public:
 class ccMenuWindow : public ccSprite
 {   // size 0x1b0
 public:
-    void DispPageCursol(int f);
-    void DispSelectCursol(float x, float y, int w, int sn, int a, int df);
-    void DispSquareTag(int w, int h, int n, int m, int sn);
-    void DispSquareW2(int w0, int w1, int h, char *str);
+    void DispPageCursol( int f );
+    void DispSelectCursol( float x, float y, int w, int sn, int a, int df );
+    void DispSquareTag( int w, int h, int n, int m, int sn );
+    void DispSquareW2( int w0, int w1, int h, char *str );
     ccMenuWindow();
-    void DispButton(int bn);
-    void DispSquare(int w, int h, char *str);
-    void SetType(int t);
-    void DispLineH(int h);
-    void DispScrollBar(int w, int h, int n, int m);
-    void DispSquareName(int w, int h);
-    void InitCursol(int f);
-    void DispSquareSB(int w, int h, int n0, int n1, int , char *str);
-    void DispSlideBar(int w, int now, int m);
-    void DispTarget(int sn, int df);
-    void DispLineV(int v);
-    void DispLine(int cn, int len, char *str);
+    void DispButton( int bn );
+    void DispSquare( int w, int h, char *str );
+    void SetType( int t );
+    void DispLineH( int h );
+    void DispScrollBar( int w, int h, int n, int m );
+    void DispSquareName( int w, int h );
+    void InitCursol( int f );
+    void DispSquareSB( int w, int h, int n0, int n1, int , char *str );
+    void DispSlideBar( int w, int now, int m );
+    void DispTarget( int sn, int df );
+    void DispLineV( int v );
+    void DispLine( int cn, int len, char *str );
 
     short cursolSelNum;                          // 0xd0
     short cursolIndex;                           // 0xd2
@@ -97,15 +97,15 @@ public:
 class ccFacePanel
 {   // size 0xc
 public:
-    ccFacePanel(ccLayer *layer);
+    ccFacePanel( ccLayer *layer );
     ~ccFacePanel();
-    void Draw(float x, float y, int a);
+    void Draw( float x, float y, int a );
 
     ccSprite *face;                              // 0x00
     ccMenuWindow *win;                           // 0x04
     ccKanji *kanji;                              // 0x08
 };
-void ccInitMenuWindow(ccLayer *layer);
-void ccDelMenuWindow(void);
+void ccInitMenuWindow( ccLayer *layer );
+void ccDelMenuWindow();
 
 #endif // MENUWIN_H

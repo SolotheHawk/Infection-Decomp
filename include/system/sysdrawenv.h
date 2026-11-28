@@ -18,21 +18,21 @@ class ccShadowPacket;
 class ccDrawEnv
 {   // size 0xe0
 public:
-    void SetFogBlend(float rate, unsigned int color);
-    void SetLightNormal(float *n1, float *n2, float *n3);
-    void SetFog(float fogNear, float fogFar, unsigned int color);
-    void SetFog(float fogNear, float fogFar, float fogMin, float fogMax, unsigned int color);
-    void SetLightColor(float *c1, float *c2, float *c3, float *ambient);
-    void SetMipmap(int k, int l);
+    void SetFogBlend( float rate, unsigned int color );
+    void SetLightNormal( float *n1, float *n2, float *n3 );
+    void SetFog( float fogNear, float fogFar, unsigned int color );
+    void SetFog( float fogNear, float fogFar, float fogMin, float fogMax, unsigned int color );
+    void SetLightColor( float *c1, float *c2, float *c3, float *ambient );
+    void SetMipmap( int k, int l );
     unsigned int GetAmbient();
     ccDrawEnv();
     void ResetFogBlend();
     void Reset();
-    void SetLightMatrix(float (*lightNormal)[4], float (*lightColor)[4], float *checkPos);
-    void SetAmbient(float *ambient);
-    void SetAmbient(unsigned int amb);
-    void GetAmbient(float *amb);
-    void SetMipmapMode(int mmag, int mmin);
+    void SetLightMatrix( float (*lightNormal)[4], float (*lightColor)[4], float *checkPos );
+    void SetAmbient( float *ambient );
+    void SetAmbient( unsigned int amb );
+    void GetAmbient( float *amb );
+    void SetMipmapMode( int mmag, int mmin );
     static ccDrawEnv *active;
 
     float lightColor[4][4];                      // 0x00

@@ -9,7 +9,7 @@
 #define WATER_H
 
 class ccObj;
-int waterUVModifi2(ccObj *obj, float *camPos, float clp);
-void waterUVModifi(ccObj *obj);
+int waterUVModifi2( ccObj *obj, float *camPos, float clp );
+void waterUVModifi( ccObj *obj );
 
 #endif // WATER_H

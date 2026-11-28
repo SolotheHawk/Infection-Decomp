@@ -70,14 +70,14 @@ class ccBltGrpChunk : public ccChunkBasis
 {   // size 0x38
 public:
     void LockBlt();
-    ccBltGrpChunk * SearchChunk(ccChunkIndex *index);
+    ccBltGrpChunk *SearchChunk( ccChunkIndex *index );
     ~ccBltGrpChunk();
-    void DelChunk(ccClutChunk *chunk);
-    void DelChunk(ccTexChunk *chunk);
-    void MakePacketLoadData(ccLayer *layer);
+    void DelChunk( ccClutChunk *chunk );
+    void DelChunk( ccTexChunk *chunk );
+    void MakePacketLoadData( ccLayer *layer );
     void UnlockBlt();
-    void AddChunk(ccClutChunk *chunk);
-    void AddChunk(ccTexChunk *chunk);
+    void AddChunk( ccClutChunk *chunk );
+    void AddChunk( ccTexChunk *chunk );
     static ccBltGrpChunk *root;
 
     char name[30];                               // 0x08
@@ -92,11 +92,11 @@ public:
     void _SetLWMatrix();
     float _GetTransparency();
     ccCoord();
-    void SetMatrix_PosRotZYX(float *pos, float *rot);
-    void SetMatrix_PosRotXYZ(float *pos, float *rot);
-    void SetMatrix_PosRotXYZScale(float *pos, float *rot, float *scale);
-    void SetMatrix_PosRotZYXScale(float *pos, float *rot, float *scale);
-    void SetMatrix_RotZYX(float *rot);
+    void SetMatrix_PosRotZYX( float *pos, float *rot );
+    void SetMatrix_PosRotXYZ( float *pos, float *rot );
+    void SetMatrix_PosRotXYZScale( float *pos, float *rot, float *scale );
+    void SetMatrix_PosRotZYXScale( float *pos, float *rot, float *scale );
+    void SetMatrix_RotZYX( float *rot );
 
     float lwMatrix[4][4];                        // 0x00
     float matrix[4][4];                          // 0x40
@@ -118,7 +118,7 @@ struct ccTex
 class ccMaterial
 {   // size 0x18
 public:
-    void Init(ccMaterialChunk *chunk);
+    void Init( ccMaterialChunk *chunk );
 
     ccTex tex;                                   // 0x00
     ccMaterialChunk *chunk;                      // 0x0c
@@ -130,11 +130,11 @@ public:
 class ccCam
 {   // size 0x50
 public:
-    void SetMatrix_PosRotXYZDebug(float *pos, float *rot, float (*debugMat)[4]);
-    void Init(ccCamChunk *chunk);
-    void SetMatrix_PosTarget(float *pos, float *view);
+    void SetMatrix_PosRotXYZDebug( float *pos, float *rot, float (*debugMat)[4] );
+    void Init( ccCamChunk *chunk );
+    void SetMatrix_PosTarget( float *pos, float *view );
     ~ccCam();
-    void SetMatrix_PosRotXYZ(float *pos, float *rot);
+    void SetMatrix_PosRotXYZ( float *pos, float *rot );
 
     ccChunkIndex *index;                         // 0x00
     ccCam *next;                                 // 0x04
@@ -152,16 +152,16 @@ enum CC_RENDER_STATE_TYPE
 class ccModel
 {   // size 0x40
 public:
-    void ChangeClut(ccClutChunk *clutChunk, ccClutChunk *check);
-    void SetUV(int u, int v, ccMaterialChunk *check, int mask);
-    void DrawBoneType(ccDrawModelParam *param);
-    void Duplicate(unsigned int dup);
-    void ChangeTex(ccTexChunk *texChunk, ccTexChunk *check);
+    void ChangeClut( ccClutChunk *clutChunk, ccClutChunk *check );
+    void SetUV( int u, int v, ccMaterialChunk *check, int mask );
+    void DrawBoneType( ccDrawModelParam *param );
+    void Duplicate( unsigned int dup );
+    void ChangeTex( ccTexChunk *texChunk, ccTexChunk *check );
     void SetUseMaterialTbl();
-    void SetRenderState(CC_RENDER_STATE_TYPE state, int value);
-    void Copy(ccModel const &orig);
-    void Init(ccModelChunk *chunk, ccCoord * *boneObjTbl, unsigned int boneObjNum);
-    void Draw(ccDrawModelParam *param);
+    void SetRenderState( CC_RENDER_STATE_TYPE state, int value );
+    void Copy( ccModel const &orig );
+    void Init( ccModelChunk *chunk, ccCoord * *boneObjTbl, unsigned int boneObjNum );
+    void Draw( ccDrawModelParam *param );
     ~ccModel();
 
     ccChunkIndex *index;                         // 0x00
@@ -186,13 +186,13 @@ public:
 class ccTexChunk : public ccChunkBasis
 {   // size 0x48
 public:
-    void Init(ccChunkIndex *index, ccChunkIndex *clutIndex, ccTexChunkDesc *desc);
-    void AddBltGrp(ccChunkIndex *index);
-    void SetBuffAdrs(short *buffAdrs);
+    void Init( ccChunkIndex *index, ccChunkIndex *clutIndex, ccTexChunkDesc *desc );
+    void AddBltGrp( ccChunkIndex *index );
+    void SetBuffAdrs( short *buffAdrs );
     ~ccTexChunk();
-    void SetBltData(ccTexChunkDesc *desc);
+    void SetBltData( ccTexChunkDesc *desc );
     void DelBltData();
-    void SetBuffAdrs(ccBuffPos *buffPos);
+    void SetBuffAdrs( ccBuffPos *buffPos );
 
     sceGsTex0 tex0;                              // 0x08
     sceGsTex1 tex1;                              // 0x10
@@ -229,8 +229,8 @@ public:
 class ccLight : public ccCoord
 {   // size 0xb0
 public:
-    ccLight(short typ, signed char pri);
-    ccLight(ccLightChunk *chunk, signed char pri);
+    ccLight( short typ, signed char pri );
+    ccLight( ccLightChunk *chunk, signed char pri );
 
     ccLightChunk *chunk;                         // 0x90
     short type;                                  // 0x94
@@ -246,12 +246,12 @@ public:
 class ccClutChunk : public ccChunkBasis
 {   // size 0x28
 public:
-    void SetBuffAdrs(short fx, short fy);
+    void SetBuffAdrs( short fx, short fy );
     ~ccClutChunk();
-    void SetBltData(ccClutChunkDesc *desc);
+    void SetBltData( ccClutChunkDesc *desc );
     void DelBltData();
-    void Init(ccChunkIndex *index, ccClutChunkDesc *desc);
-    void AddBltGrp(ccChunkIndex *index);
+    void Init( ccChunkIndex *index, ccClutChunkDesc *desc );
+    void AddBltGrp( ccChunkIndex *index );
 
     sceGsTex0 tex0;                              // 0x08
     ccBltData *bltData;                          // 0x10
@@ -269,13 +269,13 @@ public:
 class ccObj : public ccCoord
 {   // size 0xb0
 public:
-    void Init(ccObjChunk *chunk, ccCoord * *boneObjTbl, unsigned int boneObjNum);
+    void Init( ccObjChunk *chunk, ccCoord * *boneObjTbl, unsigned int boneObjNum );
     int CheckBoundingBox();
     ~ccObj();
-    void SetModel(ccModel *model);
-    void Duplicate(unsigned int dup);
-    void Draw(float tp);
-    void SetRenderState(CC_RENDER_STATE_TYPE state, int value);
+    void SetModel( ccModel *model );
+    void Duplicate( unsigned int dup );
+    void Draw( float tp );
+    void SetRenderState( CC_RENDER_STATE_TYPE state, int value );
 
     ccChunkIndex *index;                         // 0x90
     ccModel *model;                              // 0x94
@@ -295,10 +295,10 @@ class ccMmat
 {   // size 0x40
 public:
     ccMmat();
-    void Duplicate(unsigned int dup, unsigned short type);
+    void Duplicate( unsigned int dup, unsigned short type );
     ~ccMmat();
-    void Init(ccMmatChunk *chunk);
-    void Copy(ccMmat const &orig);
+    void Init( ccMmatChunk *chunk );
+    void Copy( ccMmat const &orig );
 
     ccMaterial *material;                        // 0x00
     unsigned int vertexNum;                      // 0x04
@@ -326,9 +326,9 @@ class ccDistantLight : public ccLight
 {   // size 0xe0
 public:
     virtual ~ccDistantLight();
-    virtual int CheckRange(ccLightSetInfo *setInfo, float *);
-    void Init(ccLightChunk *);
-    void GetDirc(float *d);
+    virtual int CheckRange( ccLightSetInfo *setInfo, float * );
+    void Init( ccLightChunk * );
+    void GetDirc( float *d );
 
     float intensity;                             // 0xb0
     sceVu0FVECTOR color;                         // 0xc0
@@ -338,9 +338,9 @@ public:
 class ccLightGrp
 {   // size 0x8
 public:
-    void AddNext(ccLight *l1, ccLight *l2);
-    void AddGrp(ccLight *light);
-    void DelGrp(ccLight *light);
+    void AddNext( ccLight *l1, ccLight *l2 );
+    void AddGrp( ccLight *light );
+    void DelGrp( ccLight *light );
 
     ccLight *begin;                              // 0x00
     ccLight *end;                                // 0x04
@@ -349,22 +349,22 @@ public:
 class ccClump : public ccCoord
 {   // size 0xa0
 public:
-    void SetHitMatrix(ccCoord *coord);
-    void Init(ccClumpChunk *chunk);
-    void HitEnable(int type);
+    void SetHitMatrix( ccCoord *coord );
+    void Init( ccClumpChunk *chunk );
+    void HitEnable( int type );
     void HitEnable();
-    void ChangeClut(ccClutChunk *clutChunk, ccMaterialChunk *check);
+    void ChangeClut( ccClutChunk *clutChunk, ccMaterialChunk *check );
     void Draw();
     ~ccClump();
-    void SetHitMatrix(float (*lwMatrix)[4]);
-    void ChangeClut(ccClutChunk *clutChunk, ccClutChunk *check);
-    void ChangeTex(ccTexChunk *texChunk, ccMaterialChunk *check);
-    void SetFogSw(int sw);
+    void SetHitMatrix( float (*lwMatrix)[4] );
+    void ChangeClut( ccClutChunk *clutChunk, ccClutChunk *check );
+    void ChangeTex( ccTexChunk *texChunk, ccMaterialChunk *check );
+    void SetFogSw( int sw );
     void HitDisable();
-    void SetShadowSw(int sw);
-    ccCoord * GetObjAdrsF(char const *name, int f, ccSubstSearchResult *result);
-    void SetTransparency(float t);
-    void Duplicate(unsigned int dup);
+    void SetShadowSw( int sw );
+    ccCoord *GetObjAdrsF( char const *name, int f, ccSubstSearchResult *result );
+    void SetTransparency( float t );
+    void Duplicate( unsigned int dup );
 
     ccChunkIndex *index;                         // 0x90
     ccCoord * *objTbl;                           // 0x94
@@ -375,12 +375,12 @@ public:
 class ccEff
 {   // size 0x70
 public:
-    void Draw(unsigned short patNum);
-    void SetRenderState(CC_RENDER_STATE_TYPE state, int value);
-    void SetBlendType(int type);
-    void Init(ccEffChunk *chunk, int fogSw);
-    void ChangeClut(ccClutChunk *clutChunk, ccClutChunk *chunk);
-    void Draw(float *pos, unsigned short patNum);
+    void Draw( unsigned short patNum );
+    void SetRenderState( CC_RENDER_STATE_TYPE state, int value );
+    void SetBlendType( int type );
+    void Init( ccEffChunk *chunk, int fogSw );
+    void ChangeClut( ccClutChunk *clutChunk, ccClutChunk *chunk );
+    void Draw( float *pos, unsigned short patNum );
 
     float x0;                                    // 0x00
     float y0;                                    // 0x04
@@ -470,12 +470,12 @@ class ccEffObj : public ccCoord
 public:
     void EndAnm();
     void DrawNoAnm();
-    void SetRenderState(CC_RENDER_STATE_TYPE state, int value);
+    void SetRenderState( CC_RENDER_STATE_TYPE state, int value );
     int CheckAnimate();
-    void ChangeClut(ccClutChunk *clutChunk, ccClutChunk *chunk);
-    int Animate(int frame);
+    void ChangeClut( ccClutChunk *clutChunk, ccClutChunk *chunk );
+    int Animate( int frame );
     void StartAnm();
-    void Init(ccEffChunk *chunk);
+    void Init( ccEffChunk *chunk );
 
     ccEff eff;                                   // 0x90
     ccChunkIndex *index;                         // 0x100
@@ -715,9 +715,9 @@ class ccMorpher : public ccModifier
 {   // size 0x94
 public:
     virtual ~ccMorpher();
-    virtual void Modify(ccDrawModelParam *param);
-    void SetTargetNum(int num);
-    void SetTarget(ccModel *model, float rate, int num);
+    virtual void Modify( ccDrawModelParam *param );
+    void SetTargetNum( int num );
+    void SetTarget( ccModel *model, float rate, int num );
 
     unsigned short targetNum;                    // 0x10
     ccMorphTarget targetTbl[16];                 // 0x14
@@ -957,8 +957,8 @@ class ccOmniLight : public ccLight
 {   // size 0xd0
 public:
     virtual ~ccOmniLight();
-    virtual int CheckRange(ccLightSetInfo *setInfo, float *checkPos);
-    void Init(ccLightChunk *);
+    virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
+    void Init( ccLightChunk * );
 
     float color[4];                              // 0xb0
     float intensity;                             // 0xc0
@@ -975,7 +975,7 @@ struct sdpVif0
 class ccPart : public ccCoord
 {   // size 0xa0
 public:
-    void Init(ccPartChunk *chunk);
+    void Init( ccPartChunk *chunk );
 
     ccChunkIndex *index;                         // 0x90
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
@@ -1052,8 +1052,8 @@ class ccDirectLight : public ccLight
 {   // size 0x160
 public:
     virtual ~ccDirectLight();
-    virtual int CheckRange(ccLightSetInfo *setInfo, float *checkPos);
-    void Init(ccLightChunk *);
+    virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
+    void Init( ccLightChunk * );
 
     sceVu0FMATRIX matrix;                        // 0xb0
     sceVu0FMATRIX invertMatrix;                  // 0xf0
@@ -1172,8 +1172,8 @@ class ccSpotLight : public ccLight
 {   // size 0x160
 public:
     virtual ~ccSpotLight();
-    virtual int CheckRange(ccLightSetInfo *setInfo, float *checkPos);
-    void Init(ccLightChunk *);
+    virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
+    void Init( ccLightChunk * );
 
     float matrix[4][4];                          // 0xb0
     float invertMatrix[4][4];                    // 0xf0
@@ -1227,24 +1227,24 @@ struct ccModel_ModelPacket
     ccModel_ModelD0 d0;                          // 0x00
     ccModel_ModelD1 d1;                          // 0x30
 };
-void ccModelDmaTag_SetST(_sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaST *stData);
-int _ccCheckBoundingBoxEx(float (*vec)[4], ccView *view, float (*localScreen)[4], int func);
-void ccModelDmaTag_SetTag(_sceDmaTag *dp, unsigned int vertexNum, unsigned short type);
-unsigned int ccModelDmaTag_GetUseSize(unsigned int vertexNum, unsigned short type);
-ccLight * ccCreateLight(ccLightChunk *chunk);
-unsigned int ccModelDmaColor_GetUseSize(unsigned int vertexNum);
-void ccBbox_SetBox(ccBbox *bbox, ccVertexMinMum *vmm, float scale);
-unsigned int ccModelDmaNormal_GetUseSize(unsigned int vertexNum);
-void ccModelDmaTag_SetColor(_sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaColor *colorData);
-void ccModelDmaTag_SetVertex(_sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaVertex *vertexData);
-_sceDmaTag * ccSetModelPacket(ccDrawModelParam *param);
-void ccSetColor(float *vec, unsigned int col, float rate);
-void ccModelDmaTag_SetNormal(_sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaNormal *normalData);
-unsigned int ccModelDmaVertex_GetUseSize(unsigned int vertexNum);
-void ccModelDmaData_SetDmaTag(ccMmat *mmat, unsigned short type);
-void sceVu0InversMatrix2(float (*m0)[4], float (*m2)[4]);
-_sceDmaTag * ccSetMaterialPacket(ccDrawModelParam *param);
-void ccSetBlendColor(float *color, unsigned int col1, unsigned int col2, float rate);
-unsigned int ccModelDmaST_GetUseSize(unsigned int vertexNum);
+void ccModelDmaTag_SetST( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaST *stData );
+int _ccCheckBoundingBoxEx( float (*vec)[4], ccView *view, float (*localScreen)[4], int func );
+void ccModelDmaTag_SetTag( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type );
+unsigned int ccModelDmaTag_GetUseSize( unsigned int vertexNum, unsigned short type );
+ccLight *ccCreateLight( ccLightChunk *chunk );
+unsigned int ccModelDmaColor_GetUseSize( unsigned int vertexNum );
+void ccBbox_SetBox( ccBbox *bbox, ccVertexMinMum *vmm, float scale );
+unsigned int ccModelDmaNormal_GetUseSize( unsigned int vertexNum );
+void ccModelDmaTag_SetColor( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaColor *colorData );
+void ccModelDmaTag_SetVertex( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaVertex *vertexData );
+_sceDmaTag *ccSetModelPacket( ccDrawModelParam *param );
+void ccSetColor( float *vec, unsigned int col, float rate );
+void ccModelDmaTag_SetNormal( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaNormal *normalData );
+unsigned int ccModelDmaVertex_GetUseSize( unsigned int vertexNum );
+void ccModelDmaData_SetDmaTag( ccMmat *mmat, unsigned short type );
+void sceVu0InversMatrix2( float (*m0)[4], float (*m2)[4] );
+_sceDmaTag *ccSetMaterialPacket( ccDrawModelParam *param );
+void ccSetBlendColor( float *color, unsigned int col1, unsigned int col2, float rate );
+unsigned int ccModelDmaST_GetUseSize( unsigned int vertexNum );
 
 #endif // LIBCC3D_H

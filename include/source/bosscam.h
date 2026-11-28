@@ -15,18 +15,18 @@ class ccChar;
 class ccBossCam
 {   // size 0x140
 public:
-    void SetRotXLimit(float rot);
-    void QuakeCam(float *vec);
-    void SetMode(int mode, float SetRenge, float *SetHi, ccChar *tmpchar);
+    void SetRotXLimit( float rot );
+    void QuakeCam( float *vec );
+    void SetMode( int mode, float SetRenge, float *SetHi, ccChar *tmpchar );
     void SetTransfer();
     int CheckMoveCamera();
     void Pad_Control();
-    void GetPosViewDirc(float *SetRot);
+    void GetPosViewDirc( float *SetRot );
     ~ccBossCam();
-    ccBossCam(float *pos, float (*view)[4]);
-    void SetFreeCamPosView(float *pos, float *view);
+    ccBossCam( float *pos, float (*view)[4] );
+    void SetFreeCamPosView( float *pos, float *view );
     void CamMain();
-    float CamZRotDeg2Dad(short memDircZ, short deg);
+    float CamZRotDeg2Dad( short memDircZ, short deg );
 
     unsigned char lock;                          // 0x00
     unsigned char InitLock;                      // 0x01

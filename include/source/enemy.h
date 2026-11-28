@@ -28,13 +28,13 @@ public:
     virtual void think();
     virtual void action();
     virtual void exclusive();
-    virtual void note(ccAnmNote *);
+    virtual void note( ccAnmNote * );
     void moveEnemy();
-    void actMove(float targetMd, float paramMd, float targetDd, float paramDd, float targetSpd, float paramSpd, float paramReduce);
+    void actMove( float targetMd, float paramMd, float targetDd, float paramDd, float targetSpd, float paramSpd, float paramReduce );
     void noteEnemy();
-    void setAct(int act);
-    void actEscape(int escType, float escReduce);
-    void actFollow(float tMd, float pMd, float tSpd, float pSpd, float pRed);
+    void setAct( int act );
+    void actEscape( int escType, float escReduce );
+    void actFollow( float tMd, float pMd, float tSpd, float pSpd, float pRed );
     void defaultThink();
     unsigned char affectEnemy();
     void initSkillList();
@@ -42,27 +42,27 @@ public:
     void clearConditionEnemy();
     void checkCrisisRate();
     void clearTarget();
-    void initEnemyCCS(ccEntry *ent);
-    unsigned char checkSkillRange(ccChar *ch, float range);
+    void initEnemyCCS( ccEntry *ent );
+    unsigned char checkSkillRange( ccChar *ch, float range );
     void affectSkill();
     void checkEnemy();
     void actEscape();
     void actEscapeX();
     void setSkillRate();
-    void actSlide(float tMd, float pMd, float tSpd, float pSpd, float pRed);
+    void actSlide( float tMd, float pMd, float tSpd, float pSpd, float pRed );
     void entryDrainEnemy();
     int checkSkillList();
     void dispEnemy();
     void interruptThink();
     void clearSkillList();
-    ccChar * selectSkillTarget(int sid, ccSkillParam *spp);
+    ccChar *selectSkillTarget( int sid, ccSkillParam *spp );
     unsigned char selectAttack();
     void startSkill();
-    unsigned char selectTarget(int lttype);
+    unsigned char selectTarget( int lttype );
     unsigned char selectTarget();
     ccEnemy();
     void animEnemy();
-    void initEnemy(ccEntry *ent);
+    void initEnemy( ccEntry *ent );
     void setInterval();
 
     ccEnemyParam eParam;                         // 0x1d0
@@ -118,7 +118,7 @@ public:
     int skillNum;                                // 0x2d4
     ccEnemySkill skillList[6];                   // 0x2d8
 };
-void ccEnemyCheckNote(ccAnmNote *note);
-void ccEnemyInfluence(ccChar *p);
+void ccEnemyCheckNote( ccAnmNote *note );
+void ccEnemyInfluence( ccChar *p );
 
 #endif // ENEMY_H

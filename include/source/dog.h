@@ -19,7 +19,7 @@ class ccDog : public ccGimmick
 public:
     virtual unsigned char main();
     void effect();
-    ccDog(ccEntry *ent);
+    ccDog( ccEntry *ent );
     void move();
     static int inuNum;
 
@@ -41,7 +41,7 @@ public:
     char * *markPosOld;                          // 0x230
     char * *anmTbl;                              // 0x234
 };
-void ccSetDog(void);
-ccChar * ccEntryDog(ccEntry *ent);
+void ccSetDog();
+ccChar *ccEntryDog( ccEntry *ent );
 
 #endif // DOG_H

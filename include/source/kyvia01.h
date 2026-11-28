@@ -28,7 +28,7 @@ public:
     virtual void Slave();
     void CheckDiscMove();
     void HandAtk();
-    ccBossKyvia01(int kLv);
+    ccBossKyvia01( int kLv );
     void LightAtk();
     void SetBPos();
     int CheckDmgSmokeEff();
@@ -36,8 +36,8 @@ public:
     void SwitchActionPattern();
     void DeadKyviaCam();
     void DeadKyviaVoice();
-    int EntrySlave(int sn, int on);
-    int KyviaMagicDamage(float *);
+    int EntrySlave( int sn, int on );
+    int KyviaMagicDamage( float * );
     void MegidFlame();
     static kyviaCore *CORE_THIS;
 
@@ -100,6 +100,6 @@ public:
     short MaxPoint;                              // 0x2968e
     unsigned char DiscExFlg;                     // 0x29690
 };
-void ccThKyvia01(ccTscb *tscb);
+void ccThKyvia01( ccTscb *tscb );
 
 #endif // KYVIA01_H

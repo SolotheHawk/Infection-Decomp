@@ -22,7 +22,7 @@ public:
     virtual void DrawObj();
     virtual void DrawObj2();
     virtual void DrawFloor();
-    void ChangeBlock(int block);
+    void ChangeBlock( int block );
     void DrawLensFlare();
     EVENTAREA02();
     ~EVENTAREA02();

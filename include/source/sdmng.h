@@ -20,51 +20,51 @@ struct ccSpcParam;
 class ccSaveData
 {   // size 0x8530
 public:
-    void DelPlItem(int ca, int iid, int n);
+    void DelPlItem( int ca, int iid, int n );
     void InitSpcParam();
-    int CheckEventEntry(int num);
+    int CheckEventEntry( int num );
     int GetPlItemSlot();
     void SetTradeItemTown();
-    void NewMail(int num);
+    void NewMail( int num );
     void SetSpcItemTown();
-    int CheckFountain(int w);
-    void SetGateRecord(int t, int n);
-    void Init(int flag);
-    void AddPlItem(int ca, int iid, int n);
-    void ClearEventEntry(int num);
-    void NewGame(int f);
+    int CheckFountain( int w );
+    void SetGateRecord( int t, int n );
+    void Init( int flag );
+    void AddPlItem( int ca, int iid, int n );
+    void ClearEventEntry( int num );
+    void NewGame( int f );
     void SetSoundEnv();
-    int GetEquipmentNum(int id, int type);
-    void ChangeEquipment(int id, int type, int e);
-    int GetPlItemNum(int ca, int iid);
+    int GetEquipmentNum( int id, int type );
+    void ChangeEquipment( int id, int type, int e );
+    int GetPlItemNum( int ca, int iid );
     void SetSpcBaseMsg();
-    void SetTimeIdolRank(int r, char *n, char *t);
+    void SetTimeIdolRank( int r, char *n, char *t );
     ~ccSaveData();
-    int CheckMail(int num);
-    void AddLvErosion(int n, float f);
-    void ReadNewMail(int num);
-    void AddItem(int pid, int ca, int iid, int n);
-    void AddSkill(int pid, int n);
-    void CheckWriteBbs(int &t, int &m);
-    void SetGateList(int t, int n);
-    void SetFountain(int w);
-    int CheckAreaBan(int field, int dungeon, int floor, int block);
-    void ClearAreaBan(int field, int dungeon, int floor, int block);
+    int CheckMail( int num );
+    void AddLvErosion( int n, float f );
+    void ReadNewMail( int num );
+    void AddItem( int pid, int ca, int iid, int n );
+    void AddSkill( int pid, int n );
+    void CheckWriteBbs( int &t, int &m );
+    void SetGateList( int t, int n );
+    void SetFountain( int w );
+    int CheckAreaBan( int field, int dungeon, int floor, int block );
+    void ClearAreaBan( int field, int dungeon, int floor, int block );
     void SetDefaultWord();
-    void AddFriendship(int sid, int num);
-    int CheckTimeIdolRankIn(int t);
-    int CheckTradeCount(int charType, int id);
+    void AddFriendship( int sid, int num );
+    int CheckTimeIdolRankIn( int t );
+    int CheckTradeCount( int charType, int id );
     void InitTradeItem();
-    int GetItemSlot(int pid);
-    void DelItem(int pid, int ca, int iid, int n);
-    int GetItemNum(int pid, int ca, int iid);
+    int GetItemSlot( int pid );
+    void DelItem( int pid, int ca, int iid, int n );
+    int GetItemNum( int pid, int ca, int iid );
     void ConvGame();
-    void SetAreaBan(int field, int dungeon, int floor, int block);
-    void AddTradeCount(int charType, int id);
+    void SetAreaBan( int field, int dungeon, int floor, int block );
+    void AddTradeCount( int charType, int id );
     ccSaveData();
     void LoadGame();
-    void DelNpcTradeList(int pid, int n);
-    void DelSpcTradeList(int pid, int n);
+    void DelNpcTradeList( int pid, int n );
+    void DelSpcTradeList( int pid, int n );
 
     char plName[24];                             // 0x00
     char plRealName[24];                         // 0x18
@@ -166,22 +166,22 @@ public:
 class ccSaveSys
 {   // size 0x2b8
 public:
-    void LoadInfoPrevReq(int pn);
-    void LoadDataReq(int fn);
-    void NextProccess(int sel);
-    int CheckRightInfo(ccSaveDataInfo *inf);
-    void LoadDataPrevReq(int fn);
+    void LoadInfoPrevReq( int pn );
+    void LoadDataReq( int fn );
+    void NextProccess( int sel );
+    int CheckRightInfo( ccSaveDataInfo *inf );
+    void LoadDataPrevReq( int fn );
     ccSaveSys();
     void InitInfo();
     void SaveSelectReq();
     void MainProccess();
     void LoadSelectReq();
-    void StartReq(int op);
+    void StartReq( int op );
     void BootCheckProccess();
-    void SaveDataReq(int fn);
-    char * GetMessage(int pn);
+    void SaveDataReq( int fn );
+    char *GetMessage( int pn );
     void BootCheckReq();
-    void LoadInfoReq(int pn);
+    void LoadInfoReq( int pn );
     void SlotSelectReq();
     void EndReq();
 
@@ -251,19 +251,19 @@ struct ccEvMsgData
     char *name;                                  // 0x04
     char *str;                                   // 0x08
 };
-int ccGetItemIcon(int category, int );
-int ccGetItemEditCode(int code);
-int ccGetItemPrice(ccItemList *il);
-int ccGetItemTradeRate(short *tbl, int category, int id);
-int ccGetEquipmentNum(ccEquipment *eq, int type);
-void ccChangeEquipment(ccEquipment *eq, short *sl, int type, int e, ccSpcParam *d);
-int ccCheckSkillCount(ccEquipment *eq, int sn, ccSpcParam *d);
-char * ccGetItemName(ccItemList *il);
-int ccGetItemPrice(int category, int id);
-void ccAddSkill(short *sl, int n);
-void ccDelSkill(short *sl, int n);
-char * ccGetItemComment(int category, int id);
-char * ccGetItemName(int category, int id);
-int ccGetItemIcon(ccItemList *il);
+int ccGetItemIcon( int category, int  );
+int ccGetItemEditCode( int code );
+int ccGetItemPrice( ccItemList *il );
+int ccGetItemTradeRate( short *tbl, int category, int id );
+int ccGetEquipmentNum( ccEquipment *eq, int type );
+void ccChangeEquipment( ccEquipment *eq, short *sl, int type, int e, ccSpcParam *d );
+int ccCheckSkillCount( ccEquipment *eq, int sn, ccSpcParam *d );
+char *ccGetItemName( ccItemList *il );
+int ccGetItemPrice( int category, int id );
+void ccAddSkill( short *sl, int n );
+void ccDelSkill( short *sl, int n );
+char *ccGetItemComment( int category, int id );
+char *ccGetItemName( int category, int id );
+int ccGetItemIcon( ccItemList *il );
 
 #endif // SDMNG_H

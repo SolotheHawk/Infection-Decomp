@@ -23,16 +23,16 @@ struct MC_INFO
 class ccMcard
 {   // size 0x42c
 public:
-    int CheckPort(int portNum, int slot);
-    int getInfo(int portNum, int slot);
-    int MakeDir(int portNum, int slot);
-    int DataWrite(int portNum, int slot, int fileNum, void *buf, int size);
-    int DataRead(int portNum, int slot, int fileNum, void *buf, int size, int vol);
-    void errorCheck(int , int );
-    int Format(int portNum, int slot);
-    int ReadSys(int portNum, int slot, void *buf, int size, int vol);
+    int CheckPort( int portNum, int slot );
+    int getInfo( int portNum, int slot );
+    int MakeDir( int portNum, int slot );
+    int DataWrite( int portNum, int slot, int fileNum, void *buf, int size );
+    int DataRead( int portNum, int slot, int fileNum, void *buf, int size, int vol );
+    void errorCheck( int , int  );
+    int Format( int portNum, int slot );
+    int ReadSys( int portNum, int slot, void *buf, int size, int vol );
     ccMcard();
-    int SaveSys(int portNum, int slot, void *buf, int size);
+    int SaveSys( int portNum, int slot, void *buf, int size );
 
     char dirName[64];                            // 0x00
     sceMcIconSys icon;                           // 0x40
@@ -49,6 +49,6 @@ struct ccSaveDataInfo
     unsigned short sum;                          // 0x16
     int playtime;                                // 0x18
 };
-void ccMcardInit(void);
+void ccMcardInit();
 
 #endif // MCARD_H

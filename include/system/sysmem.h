@@ -16,8 +16,8 @@ class ccHeap;
 class ccHeapFree
 {   // size 0x10
 public:
-    ccHeapFree * SearchFree(unsigned int l_size);
-    void AddTbl(unsigned int l_size);
+    ccHeapFree *SearchFree( unsigned int l_size );
+    void AddTbl( unsigned int l_size );
     static ccHeapFreeList2 freeTbl[257];
 
     ccHeapFreeList2 list;                        // 0x00
@@ -41,13 +41,13 @@ public:
     ccHeap *next;                                // 0x04
     unsigned int size;                           // 0x08
 } __attribute__( ( aligned( 8 ) ) ); // alignment from the retail layout
-int ccMemReduce(void *adrs, unsigned int newsize);
-void * ccMalloc(unsigned int size);
-void * ccMemalign(unsigned int align, unsigned int size);
-void operator delete(void *adrs);
-void ccFree(void *adrs);
-void * ccMemalignB(unsigned int align, unsigned int size);
-void * ccMallocB(unsigned int size);
-void * operator new(unsigned int size);
+int ccMemReduce( void *adrs, unsigned int newsize );
+void *ccMalloc( unsigned int size );
+void *ccMemalign( unsigned int align, unsigned int size );
+void operator delete( void *adrs );
+void ccFree( void *adrs );
+void *ccMemalignB( unsigned int align, unsigned int size );
+void *ccMallocB( unsigned int size );
+void *operator new( unsigned int size );
 
 #endif // SYSMEM_H

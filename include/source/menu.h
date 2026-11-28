@@ -39,23 +39,23 @@ public:
     void CloseMenuDisp();
     void GtRecordMenuDisp();
     void PartyMenu();
-    void ConditionIconDisp(ccChar *cmnd, float x, float y, int a);
+    void ConditionIconDisp( ccChar *cmnd, float x, float y, int a );
     void ItemDepositMenuDisp();
     void SystemMenu();
     void TradeMenuDisp();
     void ChangeMenu();
-    void ChangeMenu(int m);
+    void ChangeMenu( int m );
     void ImportantItemMenu();
     void TradeSubMenu();
     void NpcMenu();
     void VoiceMenuDisp();
-    int SelectScr(int pn, int lim, int ofs);
+    int SelectScr( int pn, int lim, int ofs );
     void GtNewMenuDisp();
-    int AreaItem(int in, int ltype);
+    int AreaItem( int in, int ltype );
     void ItemMenuDisp();
     void VirusMenu();
-    int SelectXY(int x0, int x1, int y0, int y1, int lim, int xs, int ys);
-    void SetPanelBure(int id, short bure);
+    int SelectXY( int x0, int x1, int y0, int y1, int lim, int xs, int ys );
+    void SetPanelBure( int id, short bure );
     void GateMenuT();
     void BreedingMenuDisp();
     void GtTownMenu();
@@ -70,16 +70,16 @@ public:
     ~ccMenuCtrl();
     void DataDrainMenu();
     void ChatMenuT();
-    void BeffDisp(float x, float y, ccBattleEffect *cono, ccBattleEffect *con);
-    void SetProtect(int pn, ccChar *c);
+    void BeffDisp( float x, float y, ccBattleEffect *cono, ccBattleEffect *con );
+    void SetProtect( int pn, ccChar *c );
     void ScreenMenu();
     void VibrationMenu();
     void ItemObjMenu();
     void ScreenMenuDisp();
     void SkillMenu();
     void StatusMenu();
-    void SetSkillList(int sid, int ca, short *sklist, int flag);
-    int AddSpcItem(ccChar *spc, int ca, int id, int num, int tf);
+    void SetSkillList( int sid, int ca, short *sklist, int flag );
+    int AddSpcItem( ccChar *spc, int ca, int id, int num, int tf );
     void GateoutMenu();
     void GetItemMenu();
     void PersonalMenuT();
@@ -88,7 +88,7 @@ public:
     void TrapObjMenu();
     void CloseMenu();
     void LogoutMenu();
-    void AddSpcItemSub(ccChar *spc, int ca, int id, int num);
+    void AddSpcItemSub( ccChar *spc, int ca, int id, int num );
     void TimeIdolMenu();
     void GtNewMenuT();
     void ExceptionDisp();
@@ -96,7 +96,7 @@ public:
     void TradeMenu();
     void FountainMenuDisp2();
     void EquipStatusMenu();
-    void SetImportantItemList(int ca, ccItemList *itlist, int flag);
+    void SetImportantItemList( int ca, ccItemList *itlist, int flag );
     void FountainMenuDisp3();
     void DataDrainDemoMenu();
     void EquipStatusMenuDisp();
@@ -104,19 +104,19 @@ public:
     void DataDrainSubMenu();
     void NorainuMenu();
     void ThrowItemMenu();
-    void ParameterDisp(float x, float y, ccBattleAbility *btr, ccBattleAbility *bto, ccAttribute *atr, ccAttribute *ato, ccTolerance *tor, ccTolerance *too);
+    void ParameterDisp( float x, float y, ccBattleAbility *btr, ccBattleAbility *bto, ccAttribute *atr, ccAttribute *ato, ccTolerance *tor, ccTolerance *too );
     void ItemIdolMenu();
     void ItemBoxMenu();
     void SymbolMenu();
     void FountainMenu2();
     void PartyInMenuDisp();
-    void LevelDisp(float x, float y, int cnum, int wf);
+    void LevelDisp( float x, float y, int cnum, int wf );
     void FountainMenu3();
     void ItemDrawMenuDisp();
     void PresentMenu();
     void BuyMenuDisp();
     void InitMenuList();
-    void OpenMenu(int t);
+    void OpenMenu( int t );
     void ChatMenu();
     void SoundMenu();
     void GtTownMenuDisp();
@@ -127,7 +127,7 @@ public:
     void RecorderMenu();
     void PcMenu();
     void ResetMenu();
-    void FacePanelDisp(float x, float y, int a, int cnum, int id, int hp, int mhp, int sp, int msp, int fcol, int fcol2);
+    void FacePanelDisp( float x, float y, int a, int cnum, int id, int hp, int mhp, int sp, int msp, int fcol, int fcol2 );
     void ChatMenu1();
     void GtNewMenu();
     void GateMenu();
@@ -157,11 +157,11 @@ public:
     void ControllerMenuDisp();
     void GtListMenuDisp();
     void PartyDisbandMenu();
-    void BeffDisp(float x, float y, ccCondition *cono, ccCondition *con);
+    void BeffDisp( float x, float y, ccCondition *cono, ccCondition *con );
     void ChatMenuDisp();
     void PresentMenuDisp();
     void SkillMenuDisp();
-    void OpenMenuNWD(int t);
+    void OpenMenuNWD( int t );
     void SetMerchantCamera();
     void RecordMenu();
     void TrapBoxMenu();
@@ -170,15 +170,15 @@ public:
     void FoodMenu();
     void AreaInfoMenu();
     void ItemStatusMenuDisp();
-    void SetItemList(int sid, int ca, ccItemList *itlist, int flag);
-    void SetPlItemList(int ca, ccItemList *itlist, int flag);
-    int Select(int pn, int lim, int af);
+    void SetItemList( int sid, int ca, ccItemList *itlist, int flag );
+    void SetPlItemList( int ca, ccItemList *itlist, int flag );
+    int Select( int pn, int lim, int af );
     void ReplaceItemMenu();
     void ItemDepositMenu();
-    void SkillDisp(float x, float y, short *sklist);
+    void SkillDisp( float x, float y, short *sklist );
     void SellMenuDisp();
     void ItemDrawMenu();
-    void SetMenuFace(int code);
+    void SetMenuFace( int code );
     void GtHackMenuDisp();
     void StillOff();
     void TransFieldMenu();
@@ -278,7 +278,7 @@ class ccHackMenu
 {   // size 0xa0
 public:
     int Select();
-    ccHackMenu(ccStream *c);
+    ccHackMenu( ccStream *c );
     void Draw();
 
     int crystal;                                 // 0x00
@@ -307,9 +307,9 @@ struct ccStrParty
     ccClump * cmp[3];                            // 0x00
     ccAnm * anm[3];                              // 0x0c
 };
-int ccGetNowMaxColor(int n, int m);
-void ccOpenGameOverMenu(void);
-int ccGetParamColor(int n0, int n1);
-void ccThMenu(void *data);
+int ccGetNowMaxColor( int n, int m );
+void ccOpenGameOverMenu();
+int ccGetParamColor( int n0, int n1 );
+void ccThMenu( void *data );
 
 #endif // MENU_H

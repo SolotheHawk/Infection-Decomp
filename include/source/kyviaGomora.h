@@ -32,27 +32,27 @@ public:
     void KyviaExModeOn_G();
     void NextGList();
     void ResetData();
-    void MoveSpline(float *point1, float *point2, float *point3, float *point4, float SetT);
-    void GomoraInit(int kLv);
+    void MoveSpline( float *point1, float *point2, float *point3, float *point4, float SetT );
+    void GomoraInit( int kLv );
     void ActionEnd();
-    int GetRndSkill(int atb);
+    int GetRndSkill( int atb );
     int DepartureMove();
     void CheckCountAtkTime();
-    void SetDiscPos(float *POS);
+    void SetDiscPos( float *POS );
     void SwitchActionPattern();
     void SetSpPoint();
     void TargetSetting();
-    ccChar * RndTarget();
+    ccChar *RndTarget();
     void TimeAuraCount();
     void ActionDecision();
     kyviaGomora();
     void MoveGomora();
-    void ListStepUp(int num);
+    void ListStepUp( int num );
     int GetAttribute();
     void SetAtkPoint();
     void InitData();
-    void SetGomoraState(int sta);
-    void SetMasterPos(float (*POS)[4]);
+    void SetGomoraState( int sta );
+    void SetMasterPos( float (*POS)[4] );
 
     ccClump *clumpx;                             // 0x29350
     ccClump *clumpw;                             // 0x29354

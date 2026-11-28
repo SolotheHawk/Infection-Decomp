@@ -30,14 +30,14 @@ struct CCSND_STR_BGM;
 class ccGame
 {   // size 0x88
 public:
-    void SetInBattle(int n);
+    void SetInBattle( int n );
     int CompTown();
     void InitScene();
     int CompArea();
     int CompDungeon();
-    void ChangeRequest(int num, int sf);
-    void ChangeScene(int a, int t, int fd, int d, int f, int b);
-    void ChangeArea(int a, int n);
+    void ChangeRequest( int num, int sf );
+    void ChangeScene( int a, int t, int fd, int d, int f, int b );
+    void ChangeArea( int a, int n );
     void Init();
     int CompField();
     int CheckSceneReplace();
@@ -348,18 +348,18 @@ struct THUNDER
     int cnt;                                     // 0x10
     int type;                                    // 0x14
 };
-void ccThMother(void *data);
-void ccSetFileListTown(void);
-void ccSetFileListGcmn(void);
-void ccThExecuteStream(ccTscb *tscb);
-void ccSetFileListFieldDel(void);
-void ccSetFileListDungeonDel(void);
-void ccSetFileListCmn(void);
-void ccAddPlayTime(void);
-void ccResetPlayTime(void);
-void ccSetFileListTownDel(void);
-int ccLoadOverlay(int num, char *fn);
-void ccSetFileListDungeon(void);
-void ccSetFileListField(void);
+void ccThMother( void *data );
+void ccSetFileListTown();
+void ccSetFileListGcmn();
+void ccThExecuteStream( ccTscb *tscb );
+void ccSetFileListFieldDel();
+void ccSetFileListDungeonDel();
+void ccSetFileListCmn();
+void ccAddPlayTime();
+void ccResetPlayTime();
+void ccSetFileListTownDel();
+int ccLoadOverlay( int num, char *fn );
+void ccSetFileListDungeon();
+void ccSetFileListField();
 
 #endif // MOTHER_H

@@ -22,14 +22,14 @@ class ccSprite
 {   // size 0xd0
 public:
     ccSprite();
-    void MakePacket(int code, int t);
+    void MakePacket( int code, int t );
     ~ccSprite();
     void Trans();
-    void MakePacketStr(char *str, int t);
-    void SetPrim(int m, int t);
-    void SetTag(ccSpriteTex *t);
-    void SetTex(char *ccs, char *chunk, int tr);
-    void CopyTex(ccSprite *m);
+    void MakePacketStr( char *str, int t );
+    void SetPrim( int m, int t );
+    void SetTag( ccSpriteTex *t );
+    void SetTex( char *ccs, char *chunk, int tr );
+    void CopyTex( ccSprite *m );
     void SendPacket();
 
     int flipFlag;                                // 0x00
@@ -75,10 +75,10 @@ struct ccSpriteZbuf
 class ccMask : public ccSprite
 {   // size 0xd8
 public:
-    void MakePacketS(int code, int t);
+    void MakePacketS( int code, int t );
     void SendPacketS();
     ~ccMask();
-    ccMask(int m, int ms);
+    ccMask( int m, int ms );
 
     ccSprite *msp;                               // 0xd0
 };

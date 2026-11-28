@@ -18,10 +18,10 @@ class BIRD
 {   // size 0x50
 public:
     void Draw();
-    void Init(ccStream *ccs, char *name, int t);
+    void Init( ccStream *ccs, char *name, int t );
     void Move();
     ~BIRD();
-    void SetPos(float x, float y);
+    void SetPos( float x, float y );
     BIRD();
 
     int type;                                    // 0x00
@@ -39,7 +39,7 @@ public:
 class TOBJ
 {   // size 0x50
 public:
-    void Init(ccStream *ccsp, char *name, int t);
+    void Init( ccStream *ccsp, char *name, int t );
     void Draw();
     void Move();
     ~TOBJ();

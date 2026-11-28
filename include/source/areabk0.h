@@ -39,9 +39,9 @@ public:
     virtual void DrawObj2();
     virtual void DrawFloor();
     void Move();
-    void HitEnable(int num);
+    void HitEnable( int num );
     int IsMove();
-    void HitDisable(int num);
+    void HitDisable( int num );
     void DrawRock();
     EVENTAREAB8();
     ~EVENTAREAB8();

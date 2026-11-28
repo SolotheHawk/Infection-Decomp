@@ -22,6 +22,6 @@ public:
     int actCnt;                                  // 0x1d8
     int anmFlag;                                 // 0x1dc
 };
-void ccGimmickAffect(ccChar *p);
+void ccGimmickAffect( ccChar *p );
 
 #endif // GIMMICK_H

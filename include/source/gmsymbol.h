@@ -19,8 +19,8 @@ class ccChar;
 class ccSymFire
 {   // size 0x20
 public:
-    void main(int sw);
-    void fade(int act, int var);
+    void main( int sw );
+    void fade( int act, int var );
 
     int status;                                  // 0x00
     int actNum;                                  // 0x04
@@ -36,12 +36,12 @@ class ccGimSymbol : public ccGimmick
 {   // size 0x710
 public:
     virtual unsigned char main();
-    ccGimSymbol(ccEntry *ent);
+    ccGimSymbol( ccEntry *ent );
     unsigned char symMain();
     void initFire();
     void invokeEff();
     void deleteFire();
-    void setFire(int ftype, int fnum);
+    void setFire( int ftype, int fnum );
     unsigned char objMain();
     void symDelLight();
     void advanceFire();
@@ -52,6 +52,6 @@ public:
     unsigned char lgtFlag : 1;                   // 0x700
     ccOmniLight *lgt;                            // 0x704
 };
-ccChar * ccEntryGimSymbol(ccEntry *ent);
+ccChar *ccEntryGimSymbol( ccEntry *ent );
 
 #endif // GMSYMBOL_H

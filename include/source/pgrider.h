@@ -22,12 +22,12 @@ public:
     void MapLoopAdjustPos();
     void AnimCtrl();
     ~ccPucciguso();
-    ccPucciguso(int n);
+    ccPucciguso( int n );
     void DrawPG();
     void Main();
     void CameraPosSet();
-    float PadLeverPower(float p);
-    void PawSmoke(float d, int mask);
+    float PadLeverPower( float p );
+    void PawSmoke( float d, int mask );
     void CameraPosCalc();
     void CollisionTest();
     int ControlMove();
@@ -61,6 +61,6 @@ public:
     ccClump *clumpPG;                            // 0x1c4
     ccAnm *anmPG;                                // 0x1c8
 };
-void ccPuccigusoStart(int num);
+void ccPuccigusoStart( int num );
 
 #endif // PGRIDER_H

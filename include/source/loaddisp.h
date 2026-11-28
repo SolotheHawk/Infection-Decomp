@@ -21,7 +21,7 @@ public:
     void serverSetup();
     void fieldSetup();
     void townDisp();
-    void allDisp(int sw);
+    void allDisp( int sw );
     void setupInit();
     ~ccLoadDisp();
     void serverDisp();
@@ -54,9 +54,9 @@ public:
     float y3;                                    // 0x198
     int loadDispFlag;                            // 0x19c
 };
-void ccLoadDispThDel(void *);
-void ccLoadDispTh(void *data);
-int ccLoadDispCheck(void);
-ccTscb * ccLoadDispInit(void);
+void ccLoadDispThDel( void * );
+void ccLoadDispTh( void *data );
+int ccLoadDispCheck();
+ccTscb *ccLoadDispInit();
 
 #endif // LOADDISP_H

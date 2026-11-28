@@ -17,18 +17,18 @@ class ccLayer;
 class ccScFade
 {   // size 0x98
 public:
-    void ContinueFade(int en, int t, int c1);
-    int EntryFlash2(int t0, int t1, int c0, float dx, float dy, float sx, float sy);
+    void ContinueFade( int en, int t, int c1 );
+    int EntryFlash2( int t0, int t1, int c0, float dx, float dy, float sx, float sy );
     void SendPacket();
-    int EntryFlash3(int t0, int t1, int t2, int c0, float dx, float dy, float sx, float sy);
-    int EntryFade(int t, int c0, int c1, float dx, float dy, float sx, float sy);
+    int EntryFlash3( int t0, int t1, int t2, int c0, float dx, float dy, float sx, float sy );
+    int EntryFade( int t, int c0, int c1, float dx, float dy, float sx, float sy );
     void Init();
     ccScFade();
-    void SetTag(ccScFadeTexDL *t);
+    void SetTag( ccScFadeTexDL *t );
     ~ccScFade();
-    int EntryFlash(int t, int c0, float dx, float dy, float sx, float sy);
-    void DeleteFade(int pn);
-    int CheckFade(int pn);
+    int EntryFlash( int t, int c0, float dx, float dy, float sx, float sy );
+    void DeleteFade( int pn );
+    int CheckFade( int pn );
 
     int flipFlag;                                // 0x00
     ccScFadeElement elm[4];                      // 0x04

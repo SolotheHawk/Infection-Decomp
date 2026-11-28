@@ -18,12 +18,12 @@ class ccGimIdol : public ccGimmick
 {   // size 0x1f0
 public:
     virtual unsigned char main();
-    ccGimIdol(ccEntry *ent);
+    ccGimIdol( ccEntry *ent );
 
     int effsw;                                   // 0x1e0
     int idolId;                                  // 0x1e4
     ccPrimRadiate *boxRadiate;                   // 0x1e8
 } __attribute__( ( aligned( 8 ) ) ); // alignment from the retail layout
-ccChar * ccEntryGimIdol(ccEntry *ent);
+ccChar *ccEntryGimIdol( ccEntry *ent );
 
 #endif // GMIDOL_H

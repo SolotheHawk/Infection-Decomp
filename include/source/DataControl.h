@@ -18,15 +18,15 @@ class ccMask;
 class Data_Control
 {   // size 0x8c
 public:
-    void DispButton(int dx, int dy);
+    void DispButton( int dx, int dy );
     int Data_Select();
-    void TimeAlphaCurDraw(int x, int y, int Modeflg);
+    void TimeAlphaCurDraw( int x, int y, int Modeflg );
     int SlotStateData();
-    void YesNoDialogue(int dialog, bool );
+    void YesNoDialogue( int dialog, bool  );
     void WriteDataList();
-    void InfoMessage(int pn, bool );
-    unsigned char CurRepeat(unsigned int key);
-    void SetLoadPar(ccSaveDataInfo *infoState, int no);
+    void InfoMessage( int pn, bool  );
+    unsigned char CurRepeat( unsigned int key );
+    void SetLoadPar( ccSaveDataInfo *infoState, int no );
     void LoadData();
     int Slot_Select();
 

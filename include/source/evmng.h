@@ -34,36 +34,36 @@ class ccNoiz;
 class ccEvent
 {   // size 0x7e0
 public:
-    void AddOperate(int num, int except, int sf);
-    ccEntryObj * GetNpc(int code);
-    short * SetCurrentOpen(short *tbl);
-    int Execute(short * &eot, int grp, int ev, int lv);
-    void SetEventPos(int floor, int block, int posnum, float dirc, float *pos);
+    void AddOperate( int num, int except, int sf );
+    ccEntryObj *GetNpc( int code );
+    short *SetCurrentOpen( short *tbl );
+    int Execute( short * &eot, int grp, int ev, int lv );
+    void SetEventPos( int floor, int block, int posnum, float dirc, float *pos );
     void Init();
-    void CamzInpMain(ccEvCamz *lzp);
+    void CamzInpMain( ccEvCamz *lzp );
     void MenuClr();
-    ccSpcChar * GetSpc(int code);
+    ccSpcChar *GetSpc( int code );
     void CamCtrl();
-    ccEntryObj * GetEnemy(int code);
+    ccEntryObj *GetEnemy( int code );
     void ClearCurrentOpen();
     ccEvent();
-    void AddAreaCode(ccEvAreaCode *e);
-    int CheckOpen(short * &eot, int grp, int ev, int lv);
+    void AddAreaCode( ccEvAreaCode *e );
+    int CheckOpen( short * &eot, int grp, int ev, int lv );
     void MenuBan();
     void CamzCtrl();
-    int CheckOperate(int num, int flag);
-    int CheckCurrentOpen(int grp);
-    void CamzMovMain(ccEvCamz *lzp);
-    void SetEventPoint(int floor, int block, int evnum);
-    int AddEntry(ccEvEntry *e);
-    void DelOperate(int num, int except, int sf);
-    int AddEntryMc(ccEvEntryMc *e);
-    int AddTarget(ccEvTarget *e);
-    void DelTarget(ccEvTarget *e);
-    void DelAreaCode(ccEvAreaCode *e);
-    int CheckAreaCode(short c0, short c1, short c2);
+    int CheckOperate( int num, int flag );
+    int CheckCurrentOpen( int grp );
+    void CamzMovMain( ccEvCamz *lzp );
+    void SetEventPoint( int floor, int block, int evnum );
+    int AddEntry( ccEvEntry *e );
+    void DelOperate( int num, int except, int sf );
+    int AddEntryMc( ccEvEntryMc *e );
+    int AddTarget( ccEvTarget *e );
+    void DelTarget( ccEvTarget *e );
+    void DelAreaCode( ccEvAreaCode *e );
+    int CheckAreaCode( short c0, short c1, short c2 );
     void CamzInpCtrl();
-    void DispInfo(char *str0, char *str1, char *str2);
+    void DispInfo( char *str0, char *str1, char *str2 );
 
     int actEvent;                                // 0x00
     int status;                                  // 0x04
@@ -709,18 +709,18 @@ struct CUR_XY
     int X;                                       // 0x00
     int Y;                                       // 0x04
 };
-void ccClearGtHack(void);
-void ccDisableThEvent(void);
-void ccEventFlagSet(int grp);
-void ccEventStream(int num, int mf);
-void ccStartThEvent(void);
-void ccThEvent(ccTscb *tscb);
-void ccEnableThEvent(int lv);
-void ccStartEvent(int vol, int sf);
-int ccCheckGtHack(void);
-void ccSetGtHack(void);
-void ccEntryEventMng(void);
-void ccRegisterEventMng(int flag);
-void ccStartEventConvert(void);
+void ccClearGtHack();
+void ccDisableThEvent();
+void ccEventFlagSet( int grp );
+void ccEventStream( int num, int mf );
+void ccStartThEvent();
+void ccThEvent( ccTscb *tscb );
+void ccEnableThEvent( int lv );
+void ccStartEvent( int vol, int sf );
+int ccCheckGtHack();
+void ccSetGtHack();
+void ccEntryEventMng();
+void ccRegisterEventMng( int flag );
+void ccStartEventConvert();
 
 #endif // EVMNG_H

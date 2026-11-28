@@ -1241,6 +1241,26 @@ static Entry *Lookup( NameIx *ix, int n, const char *name )
 static Entry *FuncEntry( const char *sym ) { return Lookup( g_fix, g_nfix, sym ); }
 
 static int DemangleParamList( const char *p, char types[][600], int max, int *n );
+
+/* the project's layout (id Tech 4): "Foo( int a, int b )", "Foo()"; the parameter list is the first
+   parenthesis after the name and its matching close */
+static void SpaceParams( char *decl, size_t cap )
+{
+    char out[1600];
+    char *open = strchr( decl, '(' ), *close;
+    int depth = 0;
+    /* a function-pointer return type puts a '(' before the name: skip "(*" groups */
+    while ( open && open[1] == '*' ) open = strchr( open + 1, '(' );
+    if ( !open || open[1] == ')' ) return;
+    for ( close = open; *close; close++ )
+    {
+        if ( *close == '(' ) depth++;
+        if ( *close == ')' && --depth == 0 ) break;
+    }
+    if ( !*close ) return;
+    snprintf( out, sizeof out, "%.*s( %.*s )%s", (int)( open - decl ), decl, (int)( close - open - 1 ), open + 1, close + 1 );
+    snprintf( decl, cap, "%s", out );
+}
 static int SameTypeLoosely( const char *a, const char *b );
 
 static char g_lastRet[512], g_lastTypes[1024];   /* FuncDecl's return type and parameter types, for refs */
@@ -1253,7 +1273,7 @@ static void FuncDecl( Header *h, const Entry *f, const Mangled *m, const char *d
     int first = 1, special = !strcmp( m->base, "__ct" ) || !strcmp( m->base, "__dt" );
     g_lastTypes[0] = 0;
     if ( special ) { ret[0] = 0; g_lastRet[0] = 0; }
-    else { TypeOfAttr( f, ret, sizeof ret ); Need( h, f, 1 ); snprintf( g_lastRet, sizeof g_lastRet, "%s", ret ); strncat( ret, " ", sizeof ret - strlen( ret ) - 1 ); }
+    else { TypeOfAttr( f, ret, sizeof ret ); Need( h, f, 1 ); snprintf( g_lastRet, sizeof g_lastRet, "%s", ret ); if ( !strchr( "*&", ret[strlen( ret ) - 1] ) ) strncat( ret, " ", sizeof ret - strlen( ret ) - 1 ); }
     snprintf( out, cap, "%s%s(", ret, declName );
     {
         /* parameter types from the mangled name (exact, with const and every parameter), names from
@@ -1318,7 +1338,8 @@ static void FuncDecl( Header *h, const Entry *f, const Mangled *m, const char *d
             }
             if ( di < dwN ) fprintf( g_report, "debug parameters not matched to mangled types: %s\n", declName );
             l = strlen( out );
-            snprintf( out + l, cap - l, "%s)%s", !nm && !isMember ? "void" : "", m->isConst ? " const" : "" );
+            snprintf( out + l, cap - l, ")%s", m->isConst ? " const" : "" );
+            SpaceParams( out, cap );
             return;
         }
     }
@@ -1349,7 +1370,8 @@ static void FuncDecl( Header *h, const Entry *f, const Mangled *m, const char *d
         }
     }
     l = strlen( out );
-    snprintf( out + l, cap - l, "%s)%s", first && !isMember ? "void" : "", m->isConst ? " const" : "" );
+    snprintf( out + l, cap - l, ")%s", m->isConst ? " const" : "" );
+    SpaceParams( out, cap );
 }
 
 /* MW parameter list -> C++ parameter types (no names): enough for declarations without debug info */
@@ -1925,6 +1947,13 @@ static void EmitFreeFunctions( void )
         if ( isC ) { memset( &m, 0, sizeof m ); snprintf( m.base, sizeof m.base, "%s", g_fn[j].sym ); h->isC = 1; }
         SpecialName( &m, "", name, sizeof name );
         FuncDecl( h, f, &m, name, 0, text, sizeof text );
+        if ( isC && strstr( text, "()" ) )
+        {
+            /* in C an empty list means unprototyped (R25): write ( void ) */
+            char *e = strstr( text, "()" ), t2[900];
+            snprintf( t2, sizeof t2, "%.*s( void )%s", (int)( e - text ), text, e + 2 );
+            snprintf( text, sizeof text, "%s", t2 );
+        }
         Emit( h, "%s%s;\n", isC ? "extern \"C\" " : "", text );
         fprintf( g_decls, "%s\t%s\n", g_fn[j].sym, text );
         if ( g_lastRet[0] && !strchr( g_lastRet, '@' ) )

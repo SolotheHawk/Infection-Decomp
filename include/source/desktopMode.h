@@ -24,13 +24,13 @@ class Desktop_control
 public:
     void DrawMailer();
     void SelectMode();
-    void DrawWebnews(int );
+    void DrawWebnews( int  );
     void ChooseMode();
     void DrawAudio();
     void DrawAccess();
     ~Desktop_control();
     Desktop_control();
-    void SetStream(ccStream *ccsc1);
+    void SetStream( ccStream *ccsc1 );
     void DrawData();
     int DrawLogo();
     void NewIconDraw();

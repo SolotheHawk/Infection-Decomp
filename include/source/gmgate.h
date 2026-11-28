@@ -20,7 +20,7 @@ class ccChgate : public ccGimmick
 {   // size 0x220
 public:
     virtual unsigned char main();
-    ccChgate(ccEntry *ent);
+    ccChgate( ccEntry *ent );
     void gateAnm();
 
     ccClump *clump1;                             // 0x1e0
@@ -31,8 +31,8 @@ public:
     sceVu0FVECTOR gatePos;                       // 0x200
     float gateDirc[4];                           // 0x210
 };
-ccChar * ccEntryGimGate(ccEntry *ent);
-void ccSetChaosGate(void);
-void ccGetChgatePosDirc(float *p, float *d);
+ccChar *ccEntryGimGate( ccEntry *ent );
+void ccSetChaosGate();
+void ccGetChgatePosDirc( float *p, float *d );
 
 #endif // GMGATE_H

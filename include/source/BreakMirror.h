@@ -17,7 +17,7 @@ class BreakMirror
 public:
     void SetData();
     void Mbreak();
-    void SetStream(ccStream *Setccs, int ID);
+    void SetStream( ccStream *Setccs, int ID );
     unsigned char CheckAnmEnd();
     void MainMirror();
     ~BreakMirror();

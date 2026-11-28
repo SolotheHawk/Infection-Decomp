@@ -20,7 +20,7 @@ struct ccBBSMsgList;
 class ccThToppageCtrl
 {   // size 0x44
 public:
-    void _ChangeMode(int mode);
+    void _ChangeMode( int mode );
     void _BBS();
     void _Normal();
     void Init();
@@ -28,7 +28,7 @@ public:
     ccThToppageCtrl();
     ~ccThToppageCtrl();
     void _Enter();
-    void _SetCommand(int cmd);
+    void _SetCommand( int cmd );
     void Main();
 
     ccThBBSCtrl *m_bc;                           // 0x00
@@ -89,9 +89,9 @@ struct ccBBSThreadList
     ccBBSMsgList *msgList;                       // 0x04
     int msgNum;                                  // 0x08
 };
-void ccThToppage(void *data);
-void ccThToppageDelete(void *data);
-void ccAddRequestFileListToppage(void);
-unsigned char ccIsKeyRepeat(unsigned int key, unsigned int interval);
+void ccThToppage( void *data );
+void ccThToppageDelete( void *data );
+void ccAddRequestFileListToppage();
+unsigned char ccIsKeyRepeat( unsigned int key, unsigned int interval );
 
 #endif // TOPPAGE_H

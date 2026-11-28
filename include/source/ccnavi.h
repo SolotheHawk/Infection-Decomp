@@ -17,33 +17,33 @@ struct ccPathPos;
 class ccNavi
 {   // size 0x70
 public:
-    unsigned char * SearchRouteMainLineLink(unsigned char *rt, int startJCT, int goalJCT);
-    int GetDestination(float *p);
-    int LinkNum(short *bp, int x, int y);
-    int PathFindingInDungeon(int sx, int sy, int gx, int gy);
-    int MinimumLinkDirc(short *bp, int x, int y);
-    void CheckBeaconPos(float *p, int n);
+    unsigned char *SearchRouteMainLineLink( unsigned char *rt, int startJCT, int goalJCT );
+    int GetDestination( float *p );
+    int LinkNum( short *bp, int x, int y );
+    int PathFindingInDungeon( int sx, int sy, int gx, int gy );
+    int MinimumLinkDirc( short *bp, int x, int y );
+    void CheckBeaconPos( float *p, int n );
     ~ccNavi();
-    int HeuristicType1(short *bp);
-    void SetRouteOptimize(unsigned char *rt, float *, float *);
-    void CheckBeaconPos2D(float *p, int n);
-    unsigned char * SetRouteMainLine(unsigned char *rt, int num, int start, int goal);
-    float CheckMainLineLink(unsigned char *path, int sml, int gml, int sjct, int gjct, int sw);
+    int HeuristicType1( short *bp );
+    void SetRouteOptimize( unsigned char *rt, float *, float * );
+    void CheckBeaconPos2D( float *p, int n );
+    unsigned char *SetRouteMainLine( unsigned char *rt, int num, int start, int goal );
+    float CheckMainLineLink( unsigned char *path, int sml, int gml, int sjct, int gjct, int sw );
     ccNavi();
-    unsigned char * SetRouteL2L(unsigned char *rt, int startJCT, int goalJCT);
-    unsigned char * SetRouteM2M(unsigned char *rt, int start, int goal);
-    int SetBeacon(ccPath *tbl);
-    int ShortPath(short *bp, int x, int y);
-    int LinkInfo(short *bp, int x, int y);
-    void DispNaviRoute(int );
-    int RouteSearchByMap(float *start, float *goal);
-    int MakeBeaconTbl(ccPath *tbl, short *bp, int gx, int gy);
-    unsigned int CheckCommonMainLine(int jct1, int jct2);
-    float CheckDistMainLine(int ml, int sjct, int gjct);
-    int PathFindingInDungeon(float *s, float *g);
-    unsigned char * SetRouteMainLineLink(unsigned char *rt, unsigned char *link);
-    unsigned char * SetRouteM2P(unsigned char *rt, int start, int goal);
-    unsigned char * SetRouteP2M(unsigned char *rt, int start, int goal);
+    unsigned char *SetRouteL2L( unsigned char *rt, int startJCT, int goalJCT );
+    unsigned char *SetRouteM2M( unsigned char *rt, int start, int goal );
+    int SetBeacon( ccPath *tbl );
+    int ShortPath( short *bp, int x, int y );
+    int LinkInfo( short *bp, int x, int y );
+    void DispNaviRoute( int  );
+    int RouteSearchByMap( float *start, float *goal );
+    int MakeBeaconTbl( ccPath *tbl, short *bp, int gx, int gy );
+    unsigned int CheckCommonMainLine( int jct1, int jct2 );
+    float CheckDistMainLine( int ml, int sjct, int gjct );
+    int PathFindingInDungeon( float *s, float *g );
+    unsigned char *SetRouteMainLineLink( unsigned char *rt, unsigned char *link );
+    unsigned char *SetRouteM2P( unsigned char *rt, int start, int goal );
+    unsigned char *SetRouteP2M( unsigned char *rt, int start, int goal );
     void SetDungeonMapInfo();
 
     sceVu0FVECTOR goalPos;                       // 0x00
@@ -93,11 +93,11 @@ struct list
     char num;                                    // 0x00
     float dist;                                  // 0x04
 };
-int ccNaviGetLandmarkPos(float *pos, int num);
-int ccNaviSearchLandmark(int name);
-int ccNaviSearchNearLandmark(float *pos);
-void ccSetNaviMap(void);
-int ccNaviSearchNearLandmarkN(float *pos, int n);
-void SetPathFindingMap(void);
+int ccNaviGetLandmarkPos( float *pos, int num );
+int ccNaviSearchLandmark( int name );
+int ccNaviSearchNearLandmark( float *pos );
+void ccSetNaviMap();
+int ccNaviSearchNearLandmarkN( float *pos, int n );
+void SetPathFindingMap();
 
 #endif // CCNAVI_H

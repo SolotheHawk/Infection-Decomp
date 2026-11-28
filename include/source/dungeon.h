@@ -43,50 +43,50 @@ class DUNGEON
 public:
     void SetMagicCircle();
     void EntryBreakObject();
-    void CloseDoor2(int , int );
-    void RoomSelect(float *nxt, int floor, int block);
-    void SetCenter(float x, float y);
-    float GetHeight(float , float );
-    void SetAllGim(int idx);
+    void CloseDoor2( int , int  );
+    void RoomSelect( float *nxt, int floor, int block );
+    void SetCenter( float x, float y );
+    float GetHeight( float , float  );
+    void SetAllGim( int idx );
     void ClearRoom();
     void Generate();
-    void SetObject(int lvl, int idx);
-    void EntryBreakObjectMain(char *name, int gimID);
-    void SetAnmObject(int lvl, int idx);
-    void CloseDoor(int lvl, int idx);
-    void AddCenter(float x, float y);
-    void MoveDoor(int here);
+    void SetObject( int lvl, int idx );
+    void EntryBreakObjectMain( char *name, int gimID );
+    void SetAnmObject( int lvl, int idx );
+    void CloseDoor( int lvl, int idx );
+    void AddCenter( float x, float y );
+    void MoveDoor( int here );
     void MakeRealMap();
-    void DeleteRoom(int lvl, int idx);
-    void SetWater(int lvl, int idx);
-    int GotoNextRoom(float *nxt, float *now);
+    void DeleteRoom( int lvl, int idx );
+    void SetWater( int lvl, int idx );
+    int GotoNextRoom( float *nxt, float *now );
     void Draw();
-    DUNGEON(int c);
+    DUNGEON( int c );
     ~DUNGEON();
-    int GetNearDoorPosition(float *nxt, float *now, int floor, int block);
-    void SetLight(int lvl, int idx);
+    int GetNearDoorPosition( float *nxt, float *now, int floor, int block );
+    void SetLight( int lvl, int idx );
     void DrawEff();
-    void ChangeClut(ccEff *eff, char *add);
-    void SetDoor(int lvl, int idx);
-    void MakeRoom(ROOMDATA *roomdata, ROOM_INFO *info, int num);
-    int MakeMiniMap(int here);
-    void SetClutList(char *add);
+    void ChangeClut( ccEff *eff, char *add );
+    void SetDoor( int lvl, int idx );
+    void MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num );
+    int MakeMiniMap( int here );
+    void SetClutList( char *add );
     void SetIDOL();
     void DrawWater();
-    void GetStartPosition(float *p);
+    void GetStartPosition( float *p );
     void MakeFloor();
     int ShowMap();
-    void SetRoom(int lvl, int idx);
-    void GetRoom2DPos(int *pos2d);
+    void SetRoom( int lvl, int idx );
+    void GetRoom2DPos( int *pos2d );
     void SetItemBox();
-    void MakeRoom(int idx, FOOT *foot, ROOM_INFO *info, int num);
-    void DrawBG(int here);
-    int CheckEntryCircle(int lvl, int idx);
+    void MakeRoom( int idx, FOOT *foot, ROOM_INFO *info, int num );
+    void DrawBG( int here );
+    int CheckEntryCircle( int lvl, int idx );
     void DrawMap();
-    void OpenDoor(int lvl, int idx);
-    void EntryObject(ccCoord *coord, int lvl, int idx, char *name, int num);
-    void GetBanRoom(BLOCKOBJECT_INFO *info);
-    int CheckEntryItemBox(int lvl, int idx);
+    void OpenDoor( int lvl, int idx );
+    void EntryObject( ccCoord *coord, int lvl, int idx, char *name, int num );
+    void GetBanRoom( BLOCKOBJECT_INFO *info );
+    int CheckEntryItemBox( int lvl, int idx );
 
     int code;                                    // 0x00
     int level;                                   // 0x04
@@ -180,10 +180,10 @@ public:
 class FOOT
 {   // size 0x60
 public:
-    FOOT(int level, MAP_INFO (*RealMap)[80][80]);
-    int Move(int level, int d, MAP_INFO (*RealMap)[80][80], int flag, int );
-    unsigned char CheckDirection(int level, MAP_INFO (*RealMap)[80][80]);
-    FOOT(int level, int n, int xpos, int ypos, int s, unsigned char d, MAP_INFO (*RealMap)[80][80]);
+    FOOT( int level, MAP_INFO (*RealMap)[80][80] );
+    int Move( int level, int d, MAP_INFO (*RealMap)[80][80], int flag, int  );
+    unsigned char CheckDirection( int level, MAP_INFO (*RealMap)[80][80] );
+    FOOT( int level, int n, int xpos, int ypos, int s, unsigned char d, MAP_INFO (*RealMap)[80][80] );
 
     int x;                                       // 0x00
     int y;                                       // 0x04
@@ -218,6 +218,6 @@ struct BLOCKOBJECT_INFO
     int roomNum;                                 // 0x04
     int prevRoom;                                // 0x08
 };
-EDITDUNGEON * GetEditDungeonPtr(int val);
+EDITDUNGEON *GetEditDungeonPtr( int val );
 
 #endif // DUNGEON_H

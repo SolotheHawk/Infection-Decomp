@@ -9,8 +9,8 @@
 #define USEITEM_H
 
 class ccChar;
-void ccUseItemRequest(ccChar *cp, ccChar *tp, int itemID, int pn);
-int ccCheckSkillUseful(int sid);
-int ccCheckItemUseful(int ca, int id);
+void ccUseItemRequest( ccChar *cp, ccChar *tp, int itemID, int pn );
+int ccCheckSkillUseful( int sid );
+int ccCheckItemUseful( int ca, int id );
 
 #endif // USEITEM_H

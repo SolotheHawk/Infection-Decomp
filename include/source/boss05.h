@@ -24,33 +24,33 @@ class ccBoss05 : public ccBoss
 {   // size 0x29410
 public:
     virtual void PreDrawAnm();
-    virtual int IsValidArea(float *_posP);
+    virtual int IsValidArea( float *_posP );
     virtual ~ccBoss05();
     virtual void Main();
     virtual void Move();
     virtual void Affect();
-    virtual void ChangeAction(short act, short forbid, int af);
-    virtual int ExecPatternIndex(int *patTbl, int index);
+    virtual void ChangeAction( short act, short forbid, int af );
+    virtual int ExecPatternIndex( int *patTbl, int index );
     virtual void Think();
     virtual void Slave();
-    void CalcRealEx(int flag);
-    int EntrySlave(int sn, int on);
+    void CalcRealEx( int flag );
+    int EntrySlave( int sn, int on );
     void OnThinkSkill();
     void OnThinkMagic();
     void OnThinkDataDrainAtk();
-    void TransPosB2W(float *o, float *i);
+    void TransPosB2W( float *o, float *i );
     void OnThinkWander();
     void OnThinkChase();
     void OnThinkDashCenter();
     void OnThinkEpitaphWave();
     void OnThinkTalk();
-    void SendMessage(ccBoss05Brother *br, int msg);
+    void SendMessage( ccBoss05Brother *br, int msg );
     void OnThinkTornade();
     void OnThinkDmg();
     ccBoss05();
     void OnThinkEscape();
     void OnThinkKerse();
-    void SetPatternMode(int m);
+    void SetPatternMode( int m );
     void OnThinkNeutral();
     void OnThinkDead();
     void OnThinkDrain();
@@ -86,7 +86,7 @@ public:
     virtual void Move();
     virtual void Affect();
     virtual void OnExit();
-    virtual void Order(int on);
+    virtual void Order( int on );
     virtual void Think();
     ccBoss05Brother();
     void OnThinkNeutral();
@@ -94,7 +94,7 @@ public:
     void OnThinkWave();
     void OnThinkTornade();
     void OnThinkDead();
-    void Init(ccBoss05 *_master, float *offset, int id);
+    void Init( ccBoss05 *_master, float *offset, int id );
     void OnThinkEpitaphWave();
 
     ccBoss05 *m_parent;                          // 0x29350
@@ -119,6 +119,6 @@ public:
     int m_bWaveEnd;                              // 0x294d0
     int m_bTransInvOffset;                       // 0x294d4
 };
-void ccThBoss05(ccTscb *tscb);
+void ccThBoss05( ccTscb *tscb );
 
 #endif // BOSS05_H

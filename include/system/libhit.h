@@ -21,7 +21,7 @@ class ccModelHit
 {   // size 0xa0
 public:
     ccModelHit();
-    void HitEnable(int t);
+    void HitEnable( int t );
     void HitDisable();
     void MultiplexEntryCheck();
     ~ccModelHit();
@@ -43,7 +43,7 @@ public:
     void HitEnable();
     void HitDisable();
     ~ccCharHit();
-    void SetHitSW(int sw);
+    void SetHitSW( int sw );
     int CollisionDetection();
     ccCharHit();
 
@@ -117,18 +117,18 @@ struct HIT_SPHERE
     float r2;                                    // 0x20
     sceVu0FVECTOR cp;                            // 0x30
 };
-float ccHitCheckLM(float *sp, float *ep, unsigned int mask);
-unsigned int checkHitResultAttlibute(void);
-void normal2Angle(float *av, float *nv);
-void initHitCheck1(void);
-float collisionLM(HIT_LINE *line, ccModelHit *mhit, int maskType);
-float ccModelHitCheckQ(float *offset, float *pos, float radius, unsigned int mask, int maskType);
-int ccHitResultGrouping(void);
-void makeNormal(float *v1, float *v2, float *v3, float *nv);
-float ccHitCheckLM2(float *sp, float *ep, unsigned int mask);
-float _ccHitCheckLM(float *sp, float *ep, unsigned int mask, int maskType);
-float collisionLP(float *ls, float *le, float *pv1, float *pv2, float *pv3, float *pn);
-float ccModelHitCheckQZ(float *offset, float *pos, float radius, unsigned int mask, int maskType);
-float collisionQM(HIT_SPHERE *q, ccModelHit *mhit, int maskType);
+float ccHitCheckLM( float *sp, float *ep, unsigned int mask );
+unsigned int checkHitResultAttlibute();
+void normal2Angle( float *av, float *nv );
+void initHitCheck1();
+float collisionLM( HIT_LINE *line, ccModelHit *mhit, int maskType );
+float ccModelHitCheckQ( float *offset, float *pos, float radius, unsigned int mask, int maskType );
+int ccHitResultGrouping();
+void makeNormal( float *v1, float *v2, float *v3, float *nv );
+float ccHitCheckLM2( float *sp, float *ep, unsigned int mask );
+float _ccHitCheckLM( float *sp, float *ep, unsigned int mask, int maskType );
+float collisionLP( float *ls, float *le, float *pv1, float *pv2, float *pv3, float *pn );
+float ccModelHitCheckQZ( float *offset, float *pos, float radius, unsigned int mask, int maskType );
+float collisionQM( HIT_SPHERE *q, ccModelHit *mhit, int maskType );
 
 #endif // LIBHIT_H

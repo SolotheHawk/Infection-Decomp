@@ -45,7 +45,7 @@ class ccBoss04 : public ccBoss
 public:
     virtual ~ccBoss04();
     virtual void Affect();
-    virtual int ExecPatternIndex(int *patTbl, int index);
+    virtual int ExecPatternIndex( int *patTbl, int index );
     virtual void Think();
     int OnGroundQuake();
     void OnThinkWander();
@@ -54,7 +54,7 @@ public:
     void OnThinkDashCenter();
     void OnThinkBackDash();
     void OnThinkTransfer();
-    void OnMagicCamera(float *vp, float *d, float *offset, short cameraID);
+    void OnMagicCamera( float *vp, float *d, float *offset, short cameraID );
     void OnThinkSkill();
     int OnMeteoSworm();
     void OnThinkMagic();
@@ -67,12 +67,12 @@ public:
     void OnThinkJump();
     void OnThinkNeutral();
     void OnThinkDead();
-    void OffMagicCamera(int resetMode);
+    void OffMagicCamera( int resetMode );
     void OnThinkDrain();
     void OnThinkEpitaph();
     void OnThinkWave();
     void OnThinkEpitaphWave();
-    void OnMagicCamera(ccChar *tp);
+    void OnMagicCamera( ccChar *tp );
     void OnThinkDmg();
 
     ccClump *clumpx;                             // 0x29350
@@ -95,6 +95,6 @@ public:
     PREDICTION_T m_predInfo;                     // 0x29530
     int m_patMode;                               // 0x29570
 };
-void ccThBoss04(ccTscb *tscb);
+void ccThBoss04( ccTscb *tscb );
 
 #endif // BOSS04_H

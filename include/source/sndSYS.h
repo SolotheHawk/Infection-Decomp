@@ -29,7 +29,7 @@ public:
     void sdCommand();
     void bgmChange();
     void initAfterLoad();
-    void strSeInit(int code);
+    void strSeInit( int code );
 
     int mainVol;                                 // 0x00
     int bgmVol;                                  // 0x04
@@ -171,19 +171,19 @@ struct SND_STATUS
     sceHSynChStat cSt[3];                        // 0x00
     unsigned char voice_state[2][24];            // 0x30
 };
-int sewordCmd(int command, int data);
-void ccSoundMain(void *data);
-int sewordCmd2a(int command, int data);
-void ccSoundRpc(void *data);
-int sewordCmd2(int command, void *dataAdrs, int dataSize);
-int ccSndSQLoad(int param);
-void ccLoad_SndModules(void);
-int ccSndCmd3(int command, int data);
-void ccSndChangeData(WaveData *wave, int oldNum);
-int ccSndCmd(int command, int data);
-void ccSndInit(void);
-int ccSndCommSeLoad(void);
-void ccSndSysWait(void);
-void ccSndGetStatus(void);
+int sewordCmd( int command, int data );
+void ccSoundMain( void *data );
+int sewordCmd2a( int command, int data );
+void ccSoundRpc( void *data );
+int sewordCmd2( int command, void *dataAdrs, int dataSize );
+int ccSndSQLoad( int param );
+void ccLoad_SndModules();
+int ccSndCmd3( int command, int data );
+void ccSndChangeData( WaveData *wave, int oldNum );
+int ccSndCmd( int command, int data );
+void ccSndInit();
+int ccSndCommSeLoad();
+void ccSndSysWait();
+void ccSndGetStatus();
 
 #endif // SNDSYS_H

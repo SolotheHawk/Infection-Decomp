@@ -26,19 +26,19 @@ public:
         } v;
     };
     ~ccUngzip();
-    unsigned int Decode(unsigned int );
+    unsigned int Decode( unsigned int  );
     ccUngzip();
     int inflate();
-    void SetBuffer(ccRingBufferTh *_rb, ccRingBufferTh *_wb);
-    unsigned int updcrc(unsigned char *s, unsigned int n);
-    int inflate_codes(ccUngzip::huft *, ccUngzip::huft *, int , int );
+    void SetBuffer( ccRingBufferTh *_rb, ccRingBufferTh *_wb );
+    unsigned int updcrc( unsigned char *s, unsigned int n );
+    int inflate_codes( ccUngzip::huft *, ccUngzip::huft *, int , int  );
     void flush_window();
     int inflate_fixed();
-    int GetMethod(int );
-    int huft_build(unsigned int *b, unsigned int n, unsigned int s, unsigned short *d, unsigned short *e, ccUngzip::huft * *, int *);
-    int inflate_block(int *e);
+    int GetMethod( int  );
+    int huft_build( unsigned int *b, unsigned int n, unsigned int s, unsigned short *d, unsigned short *e, ccUngzip::huft * *, int * );
+    int inflate_block( int *e );
     int inflate_stored();
-    int huft_free(ccUngzip::huft *);
+    int huft_free( ccUngzip::huft * );
     int inflate_dynamic();
 
     ccRingBufferTh *rb;                          // 0x00

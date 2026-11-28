@@ -19,16 +19,16 @@ class NSPLINE;
 class FIREFLY2
 {   // size 0x120
 public:
-    void Init(ccStream *c, char *name, float *p, float *d);
-    void Init(ccStream *c, char *name, float *p, float *d, int l);
-    void SetBasePosition2(float *b);
-    void SetDirc(float *v);
+    void Init( ccStream *c, char *name, float *p, float *d );
+    void Init( ccStream *c, char *name, float *p, float *d, int l );
+    void SetBasePosition2( float *b );
+    void SetDirc( float *v );
     FIREFLY2();
     void Move();
     ~FIREFLY2();
-    void SetBasePosition(float *b);
+    void SetBasePosition( float *b );
     void Draw();
-    void Init(ccStream *c, char *name);
+    void Init( ccStream *c, char *name );
 
     int type;                                    // 0x00
     ccStream *ccs;                               // 0x04
@@ -67,12 +67,12 @@ public:
 class FIREFLY
 {   // size 0x1e0
 public:
-    void Init(ccStream *c, int l);
-    void Init(ccStream *c, char *name, char *name2, int l);
+    void Init( ccStream *c, int l );
+    void Init( ccStream *c, char *name, char *name2, int l );
     void Move();
     ~FIREFLY();
     FIREFLY();
-    void SetBasePosition(float *p);
+    void SetBasePosition( float *p );
     void Draw();
 
     ccStream *ccs;                               // 0x00
@@ -104,10 +104,10 @@ class FRACTAL2
 {   // size 0x20
 public:
     void Generate();
-    float getHeight(int x, int y);
+    float getHeight( int x, int y );
     ~FRACTAL2();
-    FRACTAL2(int len);
-    void InitNaturalSpline(tagNSPLINEDATA *data);
+    FRACTAL2( int len );
+    void InitNaturalSpline( tagNSPLINEDATA *data );
 
     int keyNum;                                  // 0x00
     int nowFrame;                                // 0x04

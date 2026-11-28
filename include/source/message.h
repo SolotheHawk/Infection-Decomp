@@ -21,12 +21,12 @@ class ccMenuWindow;
 class ccChatMsg
 {   // size 0x1a0
 public:
-    void Disp(int t);
+    void Disp( int t );
     void CheckScope();
     ccChatMsg();
-    void DrawWindow(int h, int v, int n, int col, int a);
+    void DrawWindow( int h, int v, int n, int col, int a );
     void CloseChat();
-    int OpenChat(ccChar *c, char *m);
+    int OpenChat( ccChar *c, char *m );
     ~ccChatMsg();
 
     ccSprite *window;                            // 0x00
@@ -50,23 +50,23 @@ class ccMessage
 {   // size 0x198
 public:
     ~ccMessage();
-    void SetInfo(char * *mc);
+    void SetInfo( char * *mc );
     void Close();
-    void Change(ccEvMsgData *m, char *n, int grp, int msgnum);
-    int Check(int chk);
-    void DispMsg(ccMsgData *m, char *n);
+    void Change( ccEvMsgData *m, char *n, int grp, int msgnum );
+    int Check( int chk );
+    void DispMsg( ccMsgData *m, char *n );
     ccMessage();
-    void OpenInfo(char *m0, char *m1, char *m2, char *m3, int grp, int msgnum);
+    void OpenInfo( char *m0, char *m1, char *m2, char *m3, int grp, int msgnum );
     void CloseInstant();
-    void DispMsg(ccEvMsgData *m, char *n);
-    void Open(ccMsgData *m, char *n, int grp, int msgnum);
-    void Open(ccEvMsgData *m, char *n, int grp, int msgnum);
-    void SetMsg(ccMsgData *m, char *n);
+    void DispMsg( ccEvMsgData *m, char *n );
+    void Open( ccMsgData *m, char *n, int grp, int msgnum );
+    void Open( ccEvMsgData *m, char *n, int grp, int msgnum );
+    void SetMsg( ccMsgData *m, char *n );
     void Disp();
-    void Change(ccMsgData *m, char *n, int grp, int msgnum);
-    void ChangeInfo(char *m0, char *m1, char *m2, char *m3, int grp, int msgnum);
-    void DispInfo(char *m0, char *m1, char *m2, char *m3);
-    void SetMsg(ccEvMsgData *m, char *n);
+    void Change( ccMsgData *m, char *n, int grp, int msgnum );
+    void ChangeInfo( char *m0, char *m1, char *m2, char *m3, int grp, int msgnum );
+    void DispInfo( char *m0, char *m1, char *m2, char *m3 );
+    void SetMsg( ccEvMsgData *m, char *n );
 
     ccMenuWindow *window;                        // 0x00
     ccKanji * kanji[4];                          // 0x04

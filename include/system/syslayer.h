@@ -22,7 +22,7 @@ class ccDrawPacket;
 class ccDLSortNode
 {   // size 0x14
 public:
-    void StoreDLNode(ccDrawPacketCtrl *packetCtrl);
+    void StoreDLNode( ccDrawPacketCtrl *packetCtrl );
 
     float z;                                     // 0x00
     ccDLSortNode *front;                         // 0x04
@@ -34,7 +34,7 @@ public:
 class ccDLSort
 {   // size 0x4
 public:
-    void Add(float z, _sceDmaTag *headTag, _sceDmaTag *tailTag);
+    void Add( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag );
     static ccDLSortNode *buffTop;
     static ccDLSortNode *buffNow;
     static ccDLSortNode *buffEnd;
@@ -47,13 +47,13 @@ class ccLayer
 public:
     void Add();
     void Refresh();
-    void Init(short pri, ccView *view);
+    void Init( short pri, ccView *view );
     ~ccLayer();
     void OffFlipExcept();
     void OnFlipExcept();
-    void AddAll(_sceDmaTag *tag);
+    void AddAll( _sceDmaTag *tag );
     void Del();
-    void MakePacketDrawBuffTrans(ccTexChunk *texChunk);
+    void MakePacketDrawBuffTrans( ccTexChunk *texChunk );
     static ccLayer *active;
     static ccLayer *root;
 
@@ -71,12 +71,12 @@ public:
 class ccRasterNoize
 {   // size 0x54
 public:
-    void SetNoize(int max);
-    void SetYH(int l_y, int l_h);
+    void SetNoize( int max );
+    void SetYH( int l_y, int l_h );
     void MakePacket();
-    void SetY(int l_y);
-    void Init(ccLayer *l_layer);
-    void SetTex(unsigned int fx, unsigned int fy);
+    void SetY( int l_y );
+    void Init( ccLayer *l_layer );
+    void SetTex( unsigned int fx, unsigned int fy );
 
     ccLayer *layer;                              // 0x00
     short y;                                     // 0x04
@@ -91,11 +91,11 @@ public:
 class ccBufferSampling
 {   // size 0x38
 public:
-    void MakePacket(ccLayer *layer);
-    void SetShade(int blockSize, float zpos, unsigned int abgr);
+    void MakePacket( ccLayer *layer );
+    void SetShade( int blockSize, float zpos, unsigned int abgr );
     void Init();
-    void SetShade(int _psm, int fx, int fy, int _tw, int _th, float zpos, unsigned int abgr);
-    void SetReflex(float scale, float r, unsigned int abgr);
+    void SetShade( int _psm, int fx, int fy, int _tw, int _th, float zpos, unsigned int abgr );
+    void SetReflex( float scale, float r, unsigned int abgr );
     ccBufferSampling();
 
     sceGsClamp clamp;                            // 0x00
@@ -125,6 +125,6 @@ public:
     void MakePacket();
 
 };
-void * ccMakePacketDrawBuffTrans(unsigned int tbp0, unsigned int tbw, unsigned int tpsm, unsigned int texw, unsigned int texh, int *wpos, ccLayer *layer);
+void *ccMakePacketDrawBuffTrans( unsigned int tbp0, unsigned int tbw, unsigned int tpsm, unsigned int texw, unsigned int texh, int *wpos, ccLayer *layer );
 
 #endif // SYSLAYER_H

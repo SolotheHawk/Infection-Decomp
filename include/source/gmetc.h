@@ -22,12 +22,12 @@ class ccGimEtc : public ccGimmick
 {   // size 0x270
 public:
     virtual unsigned char main();
-    ccGimEtc(ccEntry *ent);
+    ccGimEtc( ccEntry *ent );
     void delLight();
-    void setGimRadPos(ccSpcChar *lspc);
+    void setGimRadPos( ccSpcChar *lspc );
     unsigned char ctrlEntrance();
     unsigned char ctrlWarning();
-    void initFountain(ccEntry *ent);
+    void initFountain( ccEntry *ent );
     unsigned char ctrlFountain();
     unsigned char ctrlGimRadiator();
 
@@ -57,6 +57,6 @@ public:
     virtual void ctrl();
 
 };
-ccChar * ccEntryGimEtc(ccEntry *ent);
+ccChar *ccEntryGimEtc( ccEntry *ent );
 
 #endif // GMETC_H

@@ -31,16 +31,16 @@ public:
     void ThunderDmg();
     void DeadKyviaVoice();
     void MagicBallAtk();
-    int KyviaMagicalBallDamage(float *pos, int atkFlg);
+    int KyviaMagicalBallDamage( float *pos, int atkFlg );
     unsigned char ThunderSound();
     void MegidFlame();
     void CheckDiscMove();
     void HandAtk();
-    ccBossKyvia03(int kLv);
+    ccBossKyvia03( int kLv );
     void LightAtk();
     void SetBPos();
-    int EntrySlave(int sn, int on);
-    int KyviaMagicDamage(float *);
+    int EntrySlave( int sn, int on );
+    int KyviaMagicDamage( float * );
     void ThunderboltAtk();
     int CheckDmgSmokeEff();
     void SwitchDeadCheck();
@@ -116,6 +116,6 @@ public:
     unsigned char DiscExFlg;                     // 0x29720
     int StageID;                                 // 0x29724
 };
-void ccThKyvia03(ccTscb *tscb);
+void ccThKyvia03( ccTscb *tscb );
 
 #endif // KYVIA03_H

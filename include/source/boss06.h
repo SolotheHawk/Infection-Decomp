@@ -23,13 +23,13 @@ public:
     virtual ~ccBoss06();
     virtual void Main();
     virtual void Affect();
-    virtual void ChangeAction(short n, short forbid, int af);
-    virtual int ExecPatternIndex(int *_patTbl, int _index);
+    virtual void ChangeAction( short n, short forbid, int af );
+    virtual int ExecPatternIndex( int *_patTbl, int _index );
     virtual void Action();
     virtual void Think();
     ccBoss06();
     void OnThinkEscape();
-    void SetPatternMode(int m);
+    void SetPatternMode( int m );
     void OnThinkNeutral();
     void OnThinkDead();
     void OnThinkDrain();
@@ -66,6 +66,6 @@ public:
     float m_ballSpeed;                           // 0x293c0
     void (*m_orgBlurParamFunc)(float *, float *, unsigned int *); // 0x293c4
 };
-void ccThBoss06(ccTscb *tscb);
+void ccThBoss06( ccTscb *tscb );
 
 #endif // BOSS06_H

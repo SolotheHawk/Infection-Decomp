@@ -61,8 +61,8 @@ struct ccMailData
     ccReMailData oneRes;                         // 0x20
     ccReMailData twoRes;                         // 0x34
 };
-void ccThDesktop(void *data);
-void ccAddRequestFileListDesktop(void);
-void ccThDesktopDelete(void *data);
+void ccThDesktop( void *data );
+void ccAddRequestFileListDesktop();
+void ccThDesktopDelete( void *data );
 
 #endif // DESKTOP_H

@@ -29,7 +29,7 @@ struct ccAnmCtrlFVec3Fix;
 class ccAnmChunk : public ccChunkBasis
 {   // size 0x30
 public:
-    void ConvLCNum2ALCNum(ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned short );
+    void ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned short  );
     ~ccAnmChunk();
 
     ccAnmChunk *next;                            // 0x08
@@ -66,7 +66,7 @@ class ccStreamDrawLayerList
 {   // size 0x4
 public:
     ~ccStreamDrawLayerList();
-    void SetTransparency(float t);
+    void SetTransparency( float t );
     void Draw();
 
     ccStreamDrawLayer *root;                     // 0x00
@@ -76,9 +76,9 @@ class ccStreamReader : public ccRingBufferTh
 {   // size 0x40
 public:
     ~ccStreamReader();
-    void SetDataAdrs(void *dataAdrs);
+    void SetDataAdrs( void *dataAdrs );
     ccStreamReader();
-    void SetStreamBuffer(void *blockAdrs, int blockSize, short blockNum, short (*)(), short );
+    void SetStreamBuffer( void *blockAdrs, int blockSize, short blockNum, short (*)(), short  );
 
 };
 

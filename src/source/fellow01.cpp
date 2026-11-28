@@ -1,17 +1,17 @@
-// fellow01.cpp -- TODO: one-line purpose
+// fellow01.cpp -- fellow 01: its creation, its thread and its removal
 
 #include "source/fellow01.h"
 #include "system/thread.h"
 
-static ccFellow01 *fw;
+static ccFellow01 *fw;  // the fellow ccFellow01Start creates and ccThFellow01Delete deletes
 
 /*
 ================
 ccThFellow01
 ================
 */
-#ifdef NON_MATCHING // 0041eaf0 ccThFellow01__FPv (parameter types: the header's declaration is exact; the debug info drops const)
-void ccThFellow01(void *data)
+#ifdef NON_MATCHING // 0041eaf0 ccThFellow01__FPv
+void ccThFellow01( void *data )
 {
     int cmd;                                 // v0
     ccTscb *tsm;                             // s0
@@ -29,7 +29,7 @@ ccSpcChar *ccFellow01Start( int listNum, int cmd )
     ccTscb *fTscb;
 
     fw = new ccFellow01( listNum );
-    fTscb = ccStartThread( ccThFellow01, 50, 0x1000 );
+    fTscb = ccStartThread( ccThFellow01, 50, 4096 );
     fTscb->param[0] = cmd;
     return fw;
 }
@@ -39,8 +39,8 @@ ccSpcChar *ccFellow01Start( int listNum, int cmd )
 ccThFellow01Delete
 ================
 */
-#ifdef NON_MATCHING // 0041ec20 ccThFellow01Delete__FPv (parameter types: the header's declaration is exact; the debug info drops const)
-void ccThFellow01Delete()
+#ifdef NON_MATCHING // 0041ec20 ccThFellow01Delete__FPv
+void ccThFellow01Delete( void * )
 {
     int pf;                                  // s1
     int del;                                 // v0
@@ -54,8 +54,8 @@ void ccThFellow01Delete()
 ccFellow01::ccFellow01
 ================
 */
-#ifdef NON_MATCHING // 0041ecc0 __ct__10ccFellow01Fi (parameter types: the header's declaration is exact; the debug info drops const)
-ccFellow01::ccFellow01(int listNum)
+#ifdef NON_MATCHING // 0041ecc0 __ct__10ccFellow01Fi
+ccFellow01::ccFellow01( int listNum )
 {
     // TODO
 }

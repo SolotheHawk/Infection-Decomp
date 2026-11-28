@@ -23,7 +23,7 @@ public:
     void Init();
     void PlayKigou();
     void PlayEigo();
-    void CutInBlock(char *cblk, int point);
+    void CutInBlock( char *cblk, int point );
     void SetSaveData();
     NameEntry_Control();
     void SetBufBlock();
@@ -31,18 +31,18 @@ public:
     void ChangeACT();
     void NameSelSet();
     void MenuMoveCUr();
-    void SubSetKanji(int mode);
+    void SubSetKanji( int mode );
     void JudgmentProcess();
     void SetKigou();
     void InfoMoveCur();
     void KanjiDraw();
     void Delete();
-    unsigned char CurRepeat(unsigned int key);
+    unsigned char CurRepeat( unsigned int key );
     void MoveCur();
     void PlayStartInfoMsg();
     void SetEigo();
     void DiaMoveCur();
-    void InitCurXY(CUR_XY &xypos);
+    void InitCurXY( CUR_XY &xypos );
     void SetStartInfoMsg();
     void SearchPoint();
     void SetNameThree();
@@ -56,7 +56,7 @@ public:
     void PlayKanji();
     int Main();
     void SetALLPos();
-    void EXMoveCur(int key, int Cur_SW);
+    void EXMoveCur( int key, int Cur_SW );
     void SetKana();
     void NormalMoveCur();
     void PlayKana();
@@ -67,7 +67,7 @@ public:
     void AllTlans();
     void PlayNameOne();
     void SetKanji();
-    int CheckName(char (*TmpName)[20], int NameAct);
+    int CheckName( char (*TmpName)[20], int NameAct );
     void SelName();
 
     short m_NowMode;                             // 0x00

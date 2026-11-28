@@ -24,7 +24,7 @@ public:
     virtual ~ccBoss07();
     virtual void Main();
     virtual void Affect();
-    virtual int ExecPatternIndex(int *_patTbl, int _index);
+    virtual int ExecPatternIndex( int *_patTbl, int _index );
     virtual void Think();
     void OnThinkPhantom();
     void OnThinkEpitaphWave();
@@ -32,11 +32,11 @@ public:
     void OnThinkReturn();
     void OnThinkPoison();
     void OnThinkEscape();
-    void SetPatternMode(int m);
+    void SetPatternMode( int m );
     void OnThinkNeutral();
     void OnThinkDead();
-    void OnMagicCamera(float *vp, float *d, float *offset, int id);
-    void SetDefMode(int d);
+    void OnMagicCamera( float *vp, float *d, float *offset, int id );
+    void SetDefMode( int d );
     void OnThinkDrain();
     void OnThinkEpitaph();
     void OnThinkWave();
@@ -46,7 +46,7 @@ public:
     void OnThinkSpikeShot();
     void OnThinkSacrifice();
     void OnThinkDataDrainAtk();
-    void _SpikeShotCB(ccChar *ch, float *pos, int index);
+    void _SpikeShotCB( ccChar *ch, float *pos, int index );
     void OnThinkWander();
     void OnThinkChase();
     void OnThinkDashCenter();
@@ -74,6 +74,6 @@ public:
     float m_blendRate;                           // 0x2939c
     unsigned int m_blendColor;                   // 0x293a0
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
-void ccThBoss07(ccTscb *tscb);
+void ccThBoss07( ccTscb *tscb );
 
 #endif // BOSS07_H

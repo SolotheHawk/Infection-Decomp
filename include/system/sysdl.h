@@ -16,10 +16,10 @@ struct ccDrawPacketGrp;
 class ccDrawPacket
 {   // size 0x10
 public:
-    ccDrawPacketTag * GetFreeWork(int size, ccDrawPacketTag * &);
+    ccDrawPacketTag *GetFreeWork( int size, ccDrawPacketTag * & );
     void UnifyFreeWorkAll();
-    void Init(int size);
-    _sceDmaTag * SearchFreeWork(int size, ccDrawPacketTag * &grpRoot, int csize1);
+    void Init( int size );
+    _sceDmaTag *SearchFreeWork( int size, ccDrawPacketTag * &grpRoot, int csize1 );
     static unsigned short delGrpNum;
     static ccDrawPacketTag *checkTag;
     static int checkSize;
@@ -44,7 +44,7 @@ struct ccDrawPacketGrp
 class ccDrawPacketCtrl
 {   // size 0x20
 public:
-    void * GetWork(int size);
+    void *GetWork( int size );
     ccDrawPacketCtrl();
     void AddPacketBack(_sceDmaTag *, _sceDmaTag *);
 

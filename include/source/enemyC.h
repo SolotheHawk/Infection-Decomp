@@ -22,9 +22,9 @@ public:
     virtual void think();
     virtual void action();
     virtual void exclusive();
-    virtual void note(ccAnmNote *note);
+    virtual void note( ccAnmNote *note );
     void moveEC();
-    ccEnemyC(ccEntry *ent);
+    ccEnemyC( ccEntry *ent );
     void moveECS();
 
     float driftAngle;                            // 0x340
@@ -32,6 +32,6 @@ public:
     ccEnemyWeaponCtrl *wc;                       // 0x348
     ccEnemyDustCtrl *dc;                         // 0x34c
 };
-ccChar * ccEntryEnemyC(ccEntry *ent);
+ccChar *ccEntryEnemyC( ccEntry *ent );
 
 #endif // ENEMYC_H

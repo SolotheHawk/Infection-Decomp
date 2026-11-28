@@ -197,14 +197,14 @@ class ccSystem
 public:
     void SetScreenModeMain();
     void RefrashDMA();
-    void SetFrameRate(int frame);
+    void SetFrameRate( int frame );
     int GetFrameRate();
     void SendDMA();
-    void SwapDoubleBuffer(int l_page);
+    void SwapDoubleBuffer( int l_page );
     void Ctrl();
     void Init();
-    void SetScreenMode(unsigned short w, unsigned short h, unsigned int hf);
-    void SetDisplayOffset(int x, int y);
+    void SetScreenMode( unsigned short w, unsigned short h, unsigned int hf );
+    void SetDisplayOffset( int x, int y );
 
     int frameRate;                               // 0x00
     int frameRateCnt;                            // 0x04
@@ -870,6 +870,6 @@ public:
     ccPartChunk *next;                           // 0x08
     ccChunkIndex *parentIndex;                   // 0x0c
 };
-void InitCCSys(void);
+void InitCCSys();
 
 #endif // SYSTEM_H

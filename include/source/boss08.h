@@ -26,7 +26,7 @@ public:
     virtual void Main();
     virtual void Affect();
     virtual void OnExit();
-    virtual void Order(int order);
+    virtual void Order( int order );
     virtual void Think();
     ccBoss08Seed();
     void OnThinkDead();
@@ -59,28 +59,28 @@ public:
     virtual ~ccBoss08();
     virtual void Main();
     virtual void Affect();
-    virtual int ExecPatternIndex(int *_patTbl, int _index);
+    virtual int ExecPatternIndex( int *_patTbl, int _index );
     virtual void ChangeNextPattern();
     virtual void Think();
     virtual void Slave();
-    void WaveFuncCB(ccAnm *anm, float *pos);
+    void WaveFuncCB( ccAnm *anm, float *pos );
     void OnThinkPollen();
-    void _ChangeVibeType(int n);
-    void SendMessage(ccBoss08Seed *seedPtr, int msg);
+    void _ChangeVibeType( int n );
+    void SendMessage( ccBoss08Seed *seedPtr, int msg );
     void _InitPress();
     void OnThinkMagic();
     void OnThinkBodyPress();
     ccBoss08();
     void OnThinkEscape();
-    void SetPatternMode(int mode);
-    void OnMagicCamera(float *vp, float *d, float *offset, int id);
+    void SetPatternMode( int mode );
+    void OnMagicCamera( float *vp, float *d, float *offset, int id );
     void OnThinkNeutral();
     void OnThinkWave();
     void OnThinkFlash();
     void OnThinkSeed();
     void OnThinkDie();
     void OnThinkDmg();
-    void _BeginBlink(int time, unsigned int color);
+    void _BeginBlink( int time, unsigned int color );
     static ccBoss08 *cmn_thisPtr;
 
     ccBoss08Seed m_seedTbl[8];                   // 0x29350
@@ -114,6 +114,6 @@ public:
     int m_pauseCntDownFlag;                      // 0x1732b0
     int m_entrySeedNum;                          // 0x1732b4
 };
-void ccThBoss08(ccTscb *tscb);
+void ccThBoss08( ccTscb *tscb );
 
 #endif // BOSS08_H

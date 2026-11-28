@@ -24,9 +24,9 @@ class ccPad
 {   // size 0x74
 public:
     void Ctrl();
-    void Init(unsigned char _port, unsigned char _slot);
+    void Init( unsigned char _port, unsigned char _slot );
     void Read();
-    void SetActuater(int act0, int act1, int time);
+    void SetActuater( int act0, int act1, int time );
     static unsigned char actuaterSw;
 
     u_long128 *dmaBuff;                          // 0x00
@@ -55,6 +55,6 @@ public:
     unsigned int unpush;                         // 0x6c
     unsigned int repeat;                         // 0x70
 };
-void ccPadThread(ccTscb *tscb);
+void ccPadThread( ccTscb *tscb );
 
 #endif // SYSPAD_H

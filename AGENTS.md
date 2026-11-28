@@ -46,7 +46,7 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 |---|---|
 | `build` | `make -j12` (every unit in `src/`, plus the tools) |
 | `match <unit>` | `tools/scripts/match source/area01.cpp [-v] [-s SYMBOL]` |
-| `diff <function>` | `tools/scripts/diff source/area01.cpp SYMBOL` (retail left, compiled right, with fcheck's verdict) |
+| `diff <function>` | `tools/scripts/diff source/area01.cpp SYMBOL` (retail left, compiled right; `*` marks each word fcheck rejects, with its reason) |
 | `disasm` | `tools/scripts/disasm SYMBOL [OVERLAY]` |
 | debug info | `tools/build/dwarf1 func iso/SLUS_202.67 SYMBOL` (signature, locals and their registers), `dwarf1 type iso/SLUS_202.67 NAME` (layout) |
 | `xref` | retail relocations: `tools/binutils/mips-ps2-decompals-readelf -r -W iso/SLUS_202.67` (every call and data reference, by name) |
@@ -89,7 +89,7 @@ Blind spots, on top of the template's:
 |---|---|
 | dialect (R22) | Metrowerks C++ (2002): no `nullptr`, `auto`, `enum class`; `long` is **8 bytes** (EE), `u_long128` 16; enums 4; `bool` 1 |
 | naming (R7, R8) | original names from symbols and debug info, verbatim (`ccMenuWindow`, `WORLD_MAN`, `m_` and bare members as recorded); invented names only where nothing is recorded, marked as invented |
-| layout (R23, R32, R33) | **Ruling: id Tech 4 C++** (`style-defaults.md` Table 2): Allman braces, 4-space indent, `/* ==== Class::Method ==== */` banners, 79-column soft limit |
+| layout (R23, R32, R33) | **Ruling: id Tech 4 C++** (`style-defaults.md` Table 2): Allman braces, 4-space indent, spaces inside non-empty parentheses (`Foo( a, b )`, `Foo()`, `if ( x )`), the pointer on the name (`ccChar *ch`), the multi-line `/* ==== Name ==== */` function banner `scaffold` writes, 79-column soft limit. C functions with no parameters are `( void )` (R25) |
 | placeholders (R7) | `FUN_`, `DAT_`, `sub_`, `unk_`, `local_`, `param_`, `field_0x`, `var\d+`, `iVar\d+`, `uStack` |
 | name evidence | `.symtab`, DWARF 1, vtable relocations, strings |
 | line information | in retail, not gated |
@@ -105,7 +105,8 @@ here** (regenerating would overwrite hand work). One header per module, `include
 What the debug info can't tell, and how it was resolved:
 - **class vs struct, access:** not recorded. Plain data is `struct`, the rest `class`, all public.
 - **Parameters:** types come from the mangled names (the debug info drops `const` and unused parameters); names
-  from the debug info. An unnamed parameter is one the debug info didn't record.
+  from the debug info. An unnamed parameter is one the debug info didn't record. C functions (`mwUtils_PS2.c`)
+  have no mangled names: their parameter types are the debug info's, so a lost `const` there can't be seen.
 - **vptr position:** MW puts the vptr where the first virtual is declared among the data members. A class that
   introduces virtuals declares them at the 4-byte gap retail's offsets show. Moving them moves every member after.
 - **VU types:** a `float[4]`/`int[4]`/`float[4][4]` member whose retail offset needs 16-byte alignment is
@@ -120,7 +121,8 @@ What the debug info can't tell, and how it was resolved:
 2. For each function, in binary order: read `disasm`, `dwarf1 func` (locals, their registers: strong evidence
    for the local census and declaration order), callers and callees through the relocations.
 3. Write the body inside its `NON_MATCHING` block; iterate with `match UNIT`/`diff`.
-4. When `match` reports `MATCH`: move the function out of the `#ifdef`, commit, run `rules`, then finish the source
+4. When `match` reports `MATCH`: move the function out of the `#ifdef`, drop the scaffold's register notes on the
+   locals (`// v0`, `// sp+80`: working evidence, not source), commit, run `rules`, then finish the source
    (`matcher`, "Finish the source").
 5. A header change (a member retyped, a missing declaration) goes in the module's header; check with
    `headertest`. Shared headers belong to the orchestrator during parallel lanes.

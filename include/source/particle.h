@@ -26,8 +26,8 @@ public:
     void Main();
     ~ccParticleGenerator();
     void ParticleDelete();
-    ccParticleGenerator(ccParticleGeneratorParam *p, ccParticleForceFieldParam *f1, ccParticleForceFieldParam *f2, ccParticleForceFieldParam *f3, ccParticleForceFieldParam *f4);
-    void * Generate();
+    ccParticleGenerator( ccParticleGeneratorParam *p, ccParticleForceFieldParam *f1, ccParticleForceFieldParam *f2, ccParticleForceFieldParam *f3, ccParticleForceFieldParam *f4 );
+    void *Generate();
 
     ccParticleGeneratorParam *param;             // 0x00
     unsigned char distSW : 1;                    // 0x04
@@ -79,7 +79,7 @@ struct ccParticleForceFieldParam
 class ccParticle
 {   // size 0xb0
 public:
-    void Setup(ccParticleGenerator *genPtr, int pTex, int patNum, int distCheck);
+    void Setup( ccParticleGenerator *genPtr, int pTex, int patNum, int distCheck );
     void MainStr();
     void Main();
 
@@ -123,7 +123,7 @@ class ccConditionEffect
 {   // size 0x20
 public:
     ~ccConditionEffect();
-    ccConditionEffect(ccChar *cp, int num);
+    ccConditionEffect( ccChar *cp, int num );
 
     ccParticleGenerator * gene[5];               // 0x00
     void *eff;                                   // 0x14
@@ -134,7 +134,7 @@ public:
 class ccParticleForceField
 {   // size 0x30
 public:
-    int Calc(void *p);
+    int Calc( void *p );
 
     ccParticleForceFieldParam *param;            // 0x00
     sceVu0FVECTOR pos;                           // 0x10
@@ -145,12 +145,12 @@ class ccParticleCtrl
 {   // size 0x18
 public:
     ~ccParticleCtrl();
-    void InitParticleCtrl(int sw);
+    void InitParticleCtrl( int sw );
     void FreeParticleCtrl();
-    void DelGenerator(ccParticleGenerator *p);
-    ccParticle * GenerateParticle();
+    void DelGenerator( ccParticleGenerator *p );
+    ccParticle *GenerateParticle();
     void Main();
-    ccParticleCtrl(int n);
+    ccParticleCtrl( int n );
 
     ccParticleGenerator *gTop;                   // 0x00
     ccParticleGenerator *gTail;                  // 0x04
@@ -216,28 +216,28 @@ union ccParticleParam
     unsigned short anm : 4;                      // 0x00
     unsigned short pat : 8;                      // 0x00
 };
-void deleteConditionEffect(ccConditionEffect *ep);
-void ccParticleCtrlAddGenerator(ccParticleGenerator *gp);
-void * ccParticleAdrs(int t);
-void ccParticleAttributeCritical(ccChar *target);
-void ccParticleAttributeGuard(ccChar *target, ccChar *attacker);
-ccParticle * ccParticleSetup(int t, float *p, int life, int pat, ccParticleGenerator *gp);
-void ccParticleNoDamage(ccChar *target);
-ccParticle * ccParticleCtrlGenerateParticle(void);
-void ccParticleHitMark(float *pos);
-void startParticleEffect2(float (*s)[4], float (*e)[4], int num, int *sw);
-void killConditionEffect(ccConditionEffect *ep);
-void ccParticleCtrlParticleCountUp(void);
-void ccParticleDying(ccChar *target);
-void ccThParticleStrDelete(void *);
-void ccParticleExplode(float *pos, float *speed, float scale, int type);
-void startParticleGenerator(ccParticleGenerator *gp);
-void ccParticleCritical(ccChar *target);
-void startParticleEffect(ccChar *cp, int num);
-void ccParticleHeal(ccChar *target, int );
-void ccThParticle(void *data);
-int ccCheckParticleGenerator(ccParticleGenerator *gp);
-ccConditionEffect * setConditionEffect(ccChar *cp);
-void ccThParticleDelete(void *);
+void deleteConditionEffect( ccConditionEffect *ep );
+void ccParticleCtrlAddGenerator( ccParticleGenerator *gp );
+void *ccParticleAdrs( int t );
+void ccParticleAttributeCritical( ccChar *target );
+void ccParticleAttributeGuard( ccChar *target, ccChar *attacker );
+ccParticle *ccParticleSetup( int t, float *p, int life, int pat, ccParticleGenerator *gp );
+void ccParticleNoDamage( ccChar *target );
+ccParticle *ccParticleCtrlGenerateParticle();
+void ccParticleHitMark( float *pos );
+void startParticleEffect2( float (*s)[4], float (*e)[4], int num, int *sw );
+void killConditionEffect( ccConditionEffect *ep );
+void ccParticleCtrlParticleCountUp();
+void ccParticleDying( ccChar *target );
+void ccThParticleStrDelete( void * );
+void ccParticleExplode( float *pos, float *speed, float scale, int type );
+void startParticleGenerator( ccParticleGenerator *gp );
+void ccParticleCritical( ccChar *target );
+void startParticleEffect( ccChar *cp, int num );
+void ccParticleHeal( ccChar *target, int  );
+void ccThParticle( void *data );
+int ccCheckParticleGenerator( ccParticleGenerator *gp );
+ccConditionEffect *setConditionEffect( ccChar *cp );
+void ccThParticleDelete( void * );
 
 #endif // PARTICLE_H

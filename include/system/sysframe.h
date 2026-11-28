@@ -43,10 +43,10 @@ public:
     ccFBPage fbPage[512];                        // 0x48
     ccBltGrpChunk *bltGrpChunkRoot;              // 0x848
 };
-int ccGetTexBuffSizeSub(unsigned char psm, unsigned short w, unsigned short h);
-short ccGetBuffAdrs(unsigned char type, short fx, short fy);
-short ccGetPageAdrs(unsigned char type, short fx, short fy);
-unsigned int ccGetTexTransSize(unsigned char psm, unsigned short w, unsigned short h);
-unsigned short ccGetTexTransW(unsigned char psm, unsigned short w);
+int ccGetTexBuffSizeSub( unsigned char psm, unsigned short w, unsigned short h );
+short ccGetBuffAdrs( unsigned char type, short fx, short fy );
+short ccGetPageAdrs( unsigned char type, short fx, short fy );
+unsigned int ccGetTexTransSize( unsigned char psm, unsigned short w, unsigned short h );
+unsigned short ccGetTexTransW( unsigned char psm, unsigned short w );
 
 #endif // SYSFRAME_H

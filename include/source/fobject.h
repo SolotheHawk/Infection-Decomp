@@ -19,10 +19,10 @@ class ccModel;
 class FOBJECT
 {   // size 0x50
 public:
-    void Draw(float *);
+    void Draw( float * );
     FOBJECT();
     ~FOBJECT();
-    void SetPosition2(int x, int y, int w, int h, FIELD *f, ccStream *ccs, char *name, char *anmname);
+    void SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs, char *name, char *anmname );
 
     int type;                                    // 0x00
     int idx;                                     // 0x04
@@ -42,8 +42,8 @@ class FCOVER
 public:
     FCOVER();
     ~FCOVER();
-    void SetPosition(int t, int , int , FIELD *, ccStream *ccs, char *name, float z);
-    void Draw(float *p);
+    void SetPosition( int t, int , int , FIELD *, ccStream *ccs, char *name, float z );
+    void Draw( float *p );
 
     int type;                                    // 0x00
     sceVu0FVECTOR pos;                           // 0x10
@@ -58,7 +58,7 @@ class FOBJECT2
 public:
     ~FOBJECT2();
     FOBJECT2();
-    void SetPosition2(int x, int y, int w, int h, FIELD *f, ccStream *ccs, char *name, char *anmname);
+    void SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs, char *name, char *anmname );
     void HitEnable();
     void Draw();
 

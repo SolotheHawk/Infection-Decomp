@@ -40,8 +40,8 @@ public:
     void effect();
     void paramCalc();
     void evoEff();
-    ccPGuso(ccEntry *ent);
-    void changeAnmPG(int anmNo, int level);
+    ccPGuso( ccEntry *ent );
+    void changeAnmPG( int anmNo, int level );
     void evoAct();
     void move();
     void adultMain();
@@ -110,10 +110,10 @@ public:
     float testScale;                             // 0x314
     sceVu0FVECTOR testpos;                       // 0x320
 };
-void ccAddRequestFileListInu(void);
-ccChar * ccEntryChibiGuso(ccEntry *ent);
-void ccRegisterInu(void);
-int ccPgAdultCheck(int townNum, int pgType);
-void ccSetChibiGuso(void);
+void ccAddRequestFileListInu();
+ccChar *ccEntryChibiGuso( ccEntry *ent );
+void ccRegisterInu();
+int ccPgAdultCheck( int townNum, int pgType );
+void ccSetChibiGuso();
 
 #endif // PGBREED_H

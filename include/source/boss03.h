@@ -51,7 +51,7 @@ class ccBoss03LeafExplode
 public:
     ccBoss03LeafExplode();
     int Draw();
-    void SetMatrix_PosRotZYX(float *_pos, float *_rot);
+    void SetMatrix_PosRotZYX( float *_pos, float *_rot );
     void Init();
 
     ccStream *ccs;                               // 0x00
@@ -74,9 +74,9 @@ public:
     virtual void Main();
     virtual void Move();
     virtual void Affect();
-    virtual void ChangeAction(short act, short forbid, int af);
+    virtual void ChangeAction( short act, short forbid, int af );
     virtual void OnExit();
-    virtual void Order(int n);
+    virtual void Order( int n );
     virtual void Think();
     int CheckBlink();
     void OnThinkDie();
@@ -84,7 +84,7 @@ public:
     void OnThinkDrop();
     void OnThinkDestroy();
     void Init();
-    void SetBlinkTime(unsigned int t);
+    void SetBlinkTime( unsigned int t );
     void PrepareExplode();
     void OnThinkCountDown();
     void DeadEffect();
@@ -131,8 +131,8 @@ class ccBoss03LaserShock
 public:
     float Draw();
     ~ccBoss03LaserShock();
-    void Init(ccObj *o, ccObj *l, int idx);
-    void SetDirc(float *d);
+    void Init( ccObj *o, ccObj *l, int idx );
+    void SetDirc( float *d );
     ccBoss03LaserShock();
 
     ccStream *m_ccs;                             // 0x00
@@ -154,8 +154,8 @@ public:
     virtual ~ccBoss03();
     virtual void Main();
     virtual void Affect();
-    virtual void ChangeAction(short n, short forbid, int af);
-    virtual int ExecPatternIndex(int *tbl, int _index);
+    virtual void ChangeAction( short n, short forbid, int af );
+    virtual int ExecPatternIndex( int *tbl, int _index );
     virtual int CheckEpitaph();
     virtual void Action();
     virtual void Think();
@@ -167,7 +167,7 @@ public:
     void OnThinkDash();
     void OnThinkDie();
     void OnFireEnd();
-    int _GetLeafIndex(ccSubstSearchTbl *tbl);
+    int _GetLeafIndex( ccSubstSearchTbl *tbl );
     void OnThinkDestroyLeaf();
     ccBoss03();
     void OnThinkReturn();
@@ -230,6 +230,6 @@ public:
     sceVu0FVECTOR m_vecPrevLaser;                // 0x52a40
     float m_vecPrevDirc[4];                      // 0x52a50
 };
-void ccThBoss03(ccTscb *tscb);
+void ccThBoss03( ccTscb *tscb );
 
 #endif // BOSS03_H

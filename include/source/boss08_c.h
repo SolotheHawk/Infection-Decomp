@@ -25,7 +25,7 @@ public:
     virtual ~ccBoss08KillerEye();
     virtual void Main();
     virtual void Affect();
-    virtual int ExecPatternIndex(int *_patTbl, int _index);
+    virtual int ExecPatternIndex( int *_patTbl, int _index );
     virtual void ChangeNextPattern();
     virtual void Think();
     void OnThinkDead();
@@ -49,7 +49,7 @@ public:
     virtual ~ccBoss08Eye();
     virtual void Main();
     virtual void Move();
-    virtual void Order(int cmd);
+    virtual void Order( int cmd );
     virtual void Think();
     void OnThinkTeraLaser();
     void OnThinkLaser();
@@ -70,19 +70,19 @@ class ccBoss08_c : public ccBoss
 {   // size 0xa4f30
 public:
     virtual void PreDrawAnm();
-    virtual int IsValidArea(float *p);
+    virtual int IsValidArea( float *p );
     virtual ~ccBoss08_c();
     virtual void Main();
     virtual void Affect();
-    virtual void ChangeAction(short n, short forbid, int af);
-    virtual int ExecPatternIndex(int *_patTbl, int _index);
+    virtual void ChangeAction( short n, short forbid, int af );
+    virtual int ExecPatternIndex( int *_patTbl, int _index );
     virtual void OnExit();
     virtual void Think();
     virtual void Slave();
     void OnThinkSlaveAttack();
     void OnThinkTeraLaser();
     void OnThinkWander();
-    void SetPatternMode(int m);
+    void SetPatternMode( int m );
     void OnThinkWave();
     void CalcTeraLaserPos();
     void OnThinkDataDrain();
@@ -90,15 +90,15 @@ public:
     void OnThinkEntryEye();
     void SetupRefrectLaserPos();
     void OnThinkLaser();
-    int TeraLaserDamageCB(float *p);
+    int TeraLaserDamageCB( float *p );
     void ResetRefrectLaserPos();
-    void CalcLaserTurningPoints(ccChar * *chTbl, int *ptNum);
+    void CalcLaserTurningPoints( ccChar * *chTbl, int *ptNum );
     void OffPauseSlave();
     void OnThinkNeutral();
-    void OnMagicCamera(float *vp, float *d, float *offset, int id);
+    void OnMagicCamera( float *vp, float *d, float *offset, int id );
     void OnThinkDmg();
     void SetupSlave();
-    void EntryKiller(int );
+    void EntryKiller( int  );
     ccBoss08_c();
     static ccBoss08_c *cmn_thisPtr;
 
@@ -118,7 +118,7 @@ public:
     int m_attackSlave;                           // 0xa4f28
     int m_slvAtkMode;                            // 0xa4f2c
 };
-void ccThBoss08c_Main(ccTscb *tscb);
-void _RefrectLaserCB(ccChar *ch);
+void ccThBoss08c_Main( ccTscb *tscb );
+void _RefrectLaserCB( ccChar *ch );
 
 #endif // BOSS08_C_H

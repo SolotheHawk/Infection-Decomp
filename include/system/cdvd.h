@@ -16,9 +16,9 @@ class ccCdvd
 {   // size 0x1c4
 public:
     ccCdvd();
-    int ReadSt(unsigned int sectSize, void *buf);
-    int Read2(unsigned int lsn, unsigned int sectSize, void *buf);
-    void StStart(unsigned int lsn);
+    int ReadSt( unsigned int sectSize, void *buf );
+    int Read2( unsigned int lsn, unsigned int sectSize, void *buf );
+    void StStart( unsigned int lsn );
     void StInit();
 
     sceCdRMode cdMode;                           // 0x00
@@ -30,8 +30,8 @@ public:
     sceCdlFILE fpStreamP[5];                     // 0x108
     sceCdCLOCK clock;                            // 0x1bc
 };
-void ccLoadModule(char *name, int args, char *argp);
-void ccCdInit(void);
-int ccCdStRead(unsigned int sectSize, void *buf, unsigned int breath, unsigned int &readlsn, sceCdRMode &cdMode);
+void ccLoadModule( char *name, int args, char *argp );
+void ccCdInit();
+int ccCdStRead( unsigned int sectSize, void *buf, unsigned int breath, unsigned int &readlsn, sceCdRMode &cdMode );
 
 #endif // CDVD_H

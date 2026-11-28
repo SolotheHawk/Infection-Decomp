@@ -39,13 +39,13 @@ struct ENERGY_T;
 class ccAnimateObject
 {   // size 0x130
 public:
-    void SetScaleAnm(float *ss, float *es, float time);
+    void SetScaleAnm( float *ss, float *es, float time );
     int AnimatePos();
     int AnimateScale();
     int AnimateFade();
-    void SetFade(float st, float et, float time);
+    void SetFade( float st, float et, float time );
     int AnimateSpeed();
-    void SetScaleAnm(float ss, float es, float time);
+    void SetScaleAnm( float ss, float es, float time );
 
     float m_startFade;                           // 0x00
     float m_endFade;                             // 0x04
@@ -106,7 +106,7 @@ public:
     virtual void Main();
     virtual ~ccThunderBoltElement();
     void SetBreakPoint();
-    ccThunderBoltElement(float *vec, int SetTime, float Ran, int num, ccEffThunderData *dat);
+    ccThunderBoltElement( float *vec, int SetTime, float Ran, int num, ccEffThunderData *dat );
     void UnitPoint();
     void Draw();
 
@@ -182,7 +182,7 @@ class ccLightBallElement : public ccDrawElement
 public:
     virtual ~ccLightBallElement();
     virtual void Draw();
-    void Init(float *pos, short attr);
+    void Init( float *pos, short attr );
 
     ccParticleGenerator *m_gpBall;               // 0x190
     ccClump *m_cmpBall;                          // 0x194
@@ -225,8 +225,8 @@ class ccTreeUpheavalMngrElement : public ccMoveElement
 public:
     virtual void Main();
     virtual ~ccTreeUpheavalMngrElement();
-    ccTreeUpheavalMngrElement(ccSkill *skillPtr, int level);
-    ccEffectElement * _EntryLevel4(int s);
+    ccTreeUpheavalMngrElement( ccSkill *skillPtr, int level );
+    ccEffectElement *_EntryLevel4( int s );
     void _SetupLevel3();
     void _Level4();
     void _SetupLevel4();
@@ -306,8 +306,8 @@ class ccDarkUpheavalMngrElement : public ccMoveElement
 public:
     virtual void Main();
     virtual ~ccDarkUpheavalMngrElement();
-    ccDarkUpheavalMngrElement(ccSkill *skillPtr, int level);
-    ccEffectElement * _Entry(int s);
+    ccDarkUpheavalMngrElement( ccSkill *skillPtr, int level );
+    ccEffectElement *_Entry( int s );
 
     ccSkill *m_skillPtr;                         // 0x5a0
     sceVu0FVECTOR m_tPos;                        // 0x5b0
@@ -325,8 +325,8 @@ public:
     };
     virtual void Main();
     virtual ~ccThunderFallElement();
-    void Shock(float *pos);
-    ccThunderFallElement(ccSkill *skillPtr, int level);
+    void Shock( float *pos );
+    ccThunderFallElement( ccSkill *skillPtr, int level );
 
     ELEMENT_T *m_elements;                       // 0x5a0
     ccSkill *m_skillPtr;                         // 0x5a4
@@ -344,7 +344,7 @@ class ccTornadeElement : public ccEffectElement
 public:
     virtual void Main();
     virtual ~ccTornadeElement();
-    ccTornadeElement(ccSkill *skillPtr, int level);
+    ccTornadeElement( ccSkill *skillPtr, int level );
     void _Level4();
     void _Level3();
 
@@ -381,11 +381,11 @@ public:
     };
     virtual void Main();
     virtual ~ccConvergenceElement();
-    ccConvergenceElement(ccSkill *skillPtr, int attr, int level);
-    void MoveSE(float *pos);
+    ccConvergenceElement( ccSkill *skillPtr, int attr, int level );
+    void MoveSE( float *pos );
     void ShockSE();
-    void Shock4(float *_pos);
-    void Shock3(float *_pos);
+    void Shock4( float *_pos );
+    void Shock3( float *_pos );
 
     ELEMENT_T *m_elements;                       // 0x5a0
     ccSkill *m_skillPtr;                         // 0x5a4
@@ -407,8 +407,8 @@ public:
     virtual void Main();
     virtual ~ccIceUpheavalMngrElement();
     void Delete();
-    ccIceUpheavalMngrElement(ccSkill *skillPtr, int level);
-    int _Entry(int elmMax, int cnt);
+    ccIceUpheavalMngrElement( ccSkill *skillPtr, int level );
+    int _Entry( int elmMax, int cnt );
     void _Level3();
     void _Level4();
     void _SetupLevel4();
@@ -436,8 +436,8 @@ public:
     virtual void Main();
     virtual ~ccThunderSummonsElement();
     void _Init();
-    void _EntryThunder(int num);
-    ccThunderSummonsElement(ccSkill *skillPtr, int level);
+    void _EntryThunder( int num );
+    ccThunderSummonsElement( ccSkill *skillPtr, int level );
 
     THUNDER_T m_thunderTbl[6];                   // 0x5a0
     S_THUNDER_T m_smallThunderTbl[16];           // 0x1f20
@@ -462,8 +462,8 @@ public:
     };
     virtual void Main();
     virtual ~ccFallElement();
-    ccFallElement(ccSkill *skillPtr, int atr, int level);
-    void Shock(float *pos);
+    ccFallElement( ccSkill *skillPtr, int atr, int level );
+    void Shock( float *pos );
 
     float SPIRAL_RADIUS;                         // 0x5a0
     float SPIRAL_HEIGHT;                         // 0x5a4
@@ -479,7 +479,7 @@ class ccIceElement : public ccDrawElement
 public:
     virtual ~ccIceElement();
     virtual void Draw();
-    ccIceElement(int type);
+    ccIceElement( int type );
 
     ccClump *m_cmpIce;                           // 0x190
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
@@ -499,7 +499,7 @@ class ccSummonsSystemElement : public ccMoveElement
 public:
     virtual void Main();
     virtual ~ccSummonsSystemElement();
-    ccSummonsSystemElement(ccSkill *skillPtr, int attr, int level);
+    ccSummonsSystemElement( ccSkill *skillPtr, int attr, int level );
 
     ccMagicCircleElement *m_effCircle;           // 0x5a0
     ccEffectElement *m_effSummon;                // 0x5a4
@@ -541,9 +541,9 @@ public:
     virtual void Main();
     virtual ~ccDarkSummonsElement();
     void EntryBat();
-    ccDarkSummonsElement(ccSkill *skillPtr, int level);
-    void EntryBall(int num);
-    void CalcSplinePoint(ccDarkSummonsElement::BALL_T *);
+    ccDarkSummonsElement( ccSkill *skillPtr, int level );
+    void EntryBall( int num );
+    void CalcSplinePoint( ccDarkSummonsElement::BALL_T * );
 
     ELEMENT_T *m_elements;                       // 0x5a0
     int m_batGenerateSE;                         // 0x5a4
@@ -571,8 +571,8 @@ class ccRingElement : public ccDrawElement
 public:
     virtual ~ccRingElement();
     virtual void Draw();
-    void SetModel(int Mode);
-    ccRingElement(float *VP, float *VR, float *VS, int Mode);
+    void SetModel( int Mode );
+    ccRingElement( float *VP, float *VR, float *VS, int Mode );
 
     sceVu0FVECTOR Pos;                           // 0x190
     sceVu0FVECTOR Rot;                           // 0x1a0
@@ -615,7 +615,7 @@ public:
     };
     virtual void Main();
     virtual ~ccWaterSummonsElement();
-    ccWaterSummonsElement(ccSkill *skillPtr, int level);
+    ccWaterSummonsElement( ccSkill *skillPtr, int level );
     void Level4();
     void Level3();
 
@@ -636,7 +636,7 @@ public:
     };
     virtual void Main();
     virtual ~ccFireSummonElement();
-    ccFireSummonElement(ccSkill *skillPtr, int level);
+    ccFireSummonElement( ccSkill *skillPtr, int level );
 
     ELEMENT_T *m_elements;                       // 0x5a0
     sceVu0FVECTOR m_tPos;                        // 0x5b0
@@ -657,7 +657,7 @@ public:
     };
     virtual void Main();
     virtual ~ccSoilSummonsElement();
-    ccSoilSummonsElement(ccSkill *skillPtr, int level);
+    ccSoilSummonsElement( ccSkill *skillPtr, int level );
 
     ELEMENT_T *m_elements;                       // 0x5a0
     sceVu0FVECTOR m_tPos;                        // 0x5b0
@@ -668,7 +668,7 @@ class ccMagicCircleElement : public ccDrawElement
 public:
     virtual ~ccMagicCircleElement();
     virtual void Draw();
-    ccMagicCircleElement(int attr);
+    ccMagicCircleElement( int attr );
 
     ccClump *m_cmpCircle;                        // 0x190
     float m_scaleSpd;                            // 0x194
@@ -709,8 +709,8 @@ public:
     } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
     virtual void Main();
     virtual ~ccGoblinSummonsElement();
-    ccGoblinSummonsElement(ccSkill *skillPtr, int level);
-    void _EntryElement(int n);
+    ccGoblinSummonsElement( ccSkill *skillPtr, int level );
+    void _EntryElement( int n );
 
     float m_genPos[4];                           // 0x5a0
     float m_genPosP[4];                          // 0x5b0
@@ -751,7 +751,7 @@ public:
     };
     virtual void Main();
     virtual ~ccTreeSummonsElement();
-    ccTreeSummonsElement(ccSkill *skillPtr, int level);
+    ccTreeSummonsElement( ccSkill *skillPtr, int level );
 
     NEEDLE_T *m_needleTbl;                       // 0x5a0
     ROOTS_T m_rootsTbl[8] __attribute__( ( aligned( 16 ) ) ); // 0x5b0
@@ -777,7 +777,7 @@ class ccExplodeElement : public ccDrawElement
 public:
     virtual ~ccExplodeElement();
     virtual void Draw();
-    ccExplodeElement(int attr);
+    ccExplodeElement( int attr );
 
     ccAnm *m_anm;                                // 0x190
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
@@ -788,8 +788,8 @@ public:
     virtual void Main();
     virtual ~ccEnergyGrowElement();
     virtual void Draw();
-    void _Entry(int n);
-    ccEnergyGrowElement(float *gp, float *vp, float *rp, float *fp, int type);
+    void _Entry( int n );
+    ccEnergyGrowElement( float *gp, float *vp, float *rp, float *fp, int type );
 
     ccEff m_energy;                              // 0x190
     ENERGY_T *m_energyTbl;                       // 0x200
@@ -818,7 +818,7 @@ public:
     virtual ~ccSoilUpheavalMngrElement();
     void _Level4();
     void _Level3();
-    ccEffectElement * _Entry(int s);
+    ccEffectElement *_Entry( int s );
 
     ccSkill *m_skillPtr;                         // 0x5a0
     sceVu0FVECTOR m_tPos;                        // 0x5b0
@@ -848,7 +848,7 @@ class ccTreeUpheavalElement : public ccDrawElement
 public:
     virtual ~ccTreeUpheavalElement();
     virtual void Draw();
-    ccTreeUpheavalElement(int type);
+    ccTreeUpheavalElement( int type );
 
     ccClump m_tree;                              // 0x190
 };
@@ -858,20 +858,20 @@ class ccSoilUpheavalElement : public ccDrawElement
 public:
     virtual ~ccSoilUpheavalElement();
     virtual void Draw();
-    ccSoilUpheavalElement(int type);
+    ccSoilUpheavalElement( int type );
 
     ccClump m_rock;                              // 0x190
 };
-ccEffectElement * effResistantShield(ccChar *ch, int type, float *scale);
-ccEffectElement * ccSkillTornadeElementsGenerate(ccSkill *skillPtr, int level);
-ccEffectElement * ccUpheavalElementGenerate(ccSkill *skillPtr, int level);
-ccEffectElement * ccConvergenceElementGenerate(ccSkill *skillPtr, int attr, int level);
-void effSummonRingElement(float *pos, float *dirc, int type);
-void effThunderShock(float *pos, int type);
-ccEffectElement * ccFallElementGenerate(ccSkill *skillPtr, int atr, int level);
-ccEffectElement * ccSummonsElementGenerate(ccSkill *skillPtr, int attr, int level);
-ccEffectElement * effExplode3(float *pos, float *spd, float scale, int attr);
-ccEffectElement * effResistantShield(ccChar *ch, int type, int size);
-ccEffectElement * effEnergyGrow(float *pos, float *gp, float *vp, float *rp, float *fp, int life, int type);
+ccEffectElement *effResistantShield( ccChar *ch, int type, float *scale );
+ccEffectElement *ccSkillTornadeElementsGenerate( ccSkill *skillPtr, int level );
+ccEffectElement *ccUpheavalElementGenerate( ccSkill *skillPtr, int level );
+ccEffectElement *ccConvergenceElementGenerate( ccSkill *skillPtr, int attr, int level );
+void effSummonRingElement( float *pos, float *dirc, int type );
+void effThunderShock( float *pos, int type );
+ccEffectElement *ccFallElementGenerate( ccSkill *skillPtr, int atr, int level );
+ccEffectElement *ccSummonsElementGenerate( ccSkill *skillPtr, int attr, int level );
+ccEffectElement *effExplode3( float *pos, float *spd, float scale, int attr );
+ccEffectElement *effResistantShield( ccChar *ch, int type, int size );
+ccEffectElement *effEnergyGrow( float *pos, float *gp, float *vp, float *rp, float *fp, int life, int type );
 
 #endif // EFFECT2_H

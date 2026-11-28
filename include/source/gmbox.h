@@ -21,12 +21,12 @@ public:
     void invokeTrap();
     unsigned char boxMain();
     unsigned char objectMain();
-    ccGimBox(ccEntry *ent);
+    ccGimBox( ccEntry *ent );
     unsigned char virusMain();
     void breakObject();
 
     ccPrimRadiate *boxRadiate;                   // 0x1e0
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
-ccChar * ccEntryGimBox(ccEntry *ent);
+ccChar *ccEntryGimBox( ccEntry *ent );
 
 #endif // GMBOX_H

@@ -13,9 +13,9 @@ class ccTscb;
 class ccTscb
 {   // size 0x54
 public:
-    ccTscb(int s);
-    void Breath(int cnt);
-    void GoThread(void (*func)(void *), int pri);
+    ccTscb( int s );
+    void Breath( int cnt );
+    void GoThread( void (*func)(void *), int pri );
 
     void (*entry)(void *);                       // 0x00
     short tid;                                   // 0x04
@@ -52,19 +52,19 @@ struct ThreadParam
     int waitId;                                  // 0x28
     int wakeupCount;                             // 0x2c
 };
-void ccSleepThread(ccTscb *tscb);
-void ccThControl(void *);
-void ccWakeThread(ccTscb *tscb);
-ccTscb * ccStartThread(void (*func)(void *), int pri, int size);
-void ccSleepAllThread(void);
-void ccInitThread(void);
-void ccDeleteAllThread(void);
-void ccDeleteThread(ccTscb *tscb);
-ccTscb * ccCheckThreadMovingName(char *n);
-void ccThEndProcess(void *);
-void ccBreathThread(int cnt);
-ccTscb * ccCheckThreadMoving(int tid);
-void ccWakeAllThread(void);
-void ccSleepNoSleepThread(int mask, int compel);
+void ccSleepThread( ccTscb *tscb );
+void ccThControl( void * );
+void ccWakeThread( ccTscb *tscb );
+ccTscb *ccStartThread( void (*func)(void *), int pri, int size );
+void ccSleepAllThread();
+void ccInitThread();
+void ccDeleteAllThread();
+void ccDeleteThread( ccTscb *tscb );
+ccTscb *ccCheckThreadMovingName( char *n );
+void ccThEndProcess( void * );
+void ccBreathThread( int cnt );
+ccTscb *ccCheckThreadMoving( int tid );
+void ccWakeAllThread();
+void ccSleepNoSleepThread( int mask, int compel );
 
 #endif // THREAD_H

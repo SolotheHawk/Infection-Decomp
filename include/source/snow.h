@@ -17,9 +17,9 @@ class ccModel;
 class LENSFLARE
 {   // size 0x18
 public:
-    void Draw(ccStream *flare, char *target, int flag);
+    void Draw( ccStream *flare, char *target, int flag );
     ~LENSFLARE();
-    LENSFLARE(ccStream *ccs);
+    LENSFLARE( ccStream *ccs );
 
     ccEff * eff[6];                              // 0x00
 };
@@ -27,8 +27,8 @@ public:
 class SNOW
 {   // size 0x50
 public:
-    SNOW(ccStream *ccs, int tp);
-    SNOW(ccStream *ccs, float *base);
+    SNOW( ccStream *ccs, int tp );
+    SNOW( ccStream *ccs, float *base );
     void Draw();
     ~SNOW();
     void Move();
@@ -49,7 +49,7 @@ class LEAF
 public:
     ~LEAF();
     void Move();
-    LEAF(ccStream *ccs, float *p);
+    LEAF( ccStream *ccs, float *p );
     void Draw();
 
     int life;                                    // 0x00
@@ -70,7 +70,7 @@ class CLOUD
 public:
     void SetPos();
     void Draw();
-    void Init(ccStream *ccs, int t);
+    void Init( ccStream *ccs, int t );
     ~CLOUD();
     CLOUD();
     void Move();

@@ -22,9 +22,9 @@ public:
     virtual void Draw();
     virtual void DrawBG();
     virtual void DrawMap();
-    virtual void DrawObj(float *camPos);
-    virtual void DrawObj2(float *camPos);
-    virtual void DrawFloor(float *camPos);
+    virtual void DrawObj( float *camPos );
+    virtual void DrawObj2( float *camPos );
+    virtual void DrawFloor( float *camPos );
     ~ROOTTOWN01();
     ROOTTOWN01();
 

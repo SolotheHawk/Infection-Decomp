@@ -34,17 +34,17 @@ struct FILEDATA
     int size;                                    // 0x24
     int flag;                                    // 0x28
 };
-void ccLoadFLAdd(ccFileList *fl);
-void UngzipTh(ccTscb *tsm);
-void ccFileExistCheck(int loadtype);
-void ccLoadResourceFL(void);
-FILEDATA * searchFname(FILELIST *list);
-void ccAddFileListOne(ccFileList *fl);
-void ccLoadFLAddOne(ccFileList *fl);
-void ccAddFileList(ccFileList *fl);
-void ccInitFileList(void);
-int ccFileListDeleteOne(ccFileList *fl);
-void ccAddFileListName(int c, char *n);
-void FileReadTh(ccTscb *tsm);
+void ccLoadFLAdd( ccFileList *fl );
+void UngzipTh( ccTscb *tsm );
+void ccFileExistCheck( int loadtype );
+void ccLoadResourceFL();
+FILEDATA *searchFname( FILELIST *list );
+void ccAddFileListOne( ccFileList *fl );
+void ccLoadFLAddOne( ccFileList *fl );
+void ccAddFileList( ccFileList *fl );
+void ccInitFileList();
+int ccFileListDeleteOne( ccFileList *fl );
+void ccAddFileListName( int c, char *n );
+void FileReadTh( ccTscb *tsm );
 
 #endif // FILELIB_H

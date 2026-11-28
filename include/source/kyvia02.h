@@ -36,11 +36,11 @@ public:
     void SwitchDeadCheck();
     void SwitchActionPattern();
     void DeadKyviaCam();
-    int EntrySlave(int sn, int on);
+    int EntrySlave( int sn, int on );
     void CheckDiscMove();
-    int KyviaMagicDamage(float *);
+    int KyviaMagicDamage( float * );
     void HandAtk();
-    ccBossKyvia02(int kLv);
+    ccBossKyvia02( int kLv );
     void LightAtk();
     void SetBPos();
     static kyviaCore *CORE_THIS;
@@ -111,6 +111,6 @@ public:
     unsigned char DiscExFlg;                     // 0x29720
     int StageID;                                 // 0x29724
 };
-void ccThKyvia02(ccTscb *tscb);
+void ccThKyvia02( ccTscb *tscb );
 
 #endif // KYVIA02_H

@@ -8,6 +8,6 @@
 #ifndef MAIN_H
 #define MAIN_H
 
-extern "C" int main(void);
+extern "C" int main( void );
 
 #endif // MAIN_H

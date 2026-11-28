@@ -23,13 +23,13 @@ public:
     virtual void think();
     virtual void action();
     virtual void exclusive();
-    virtual void note(ccAnmNote *note);
+    virtual void note( ccAnmNote *note );
     void moveEG();
     void checkGold();
-    ccEnemyG(ccEntry *ent);
-    void setActGold(int act);
+    ccEnemyG( ccEntry *ent );
+    void setActGold( int act );
     void thinkGold();
-    void actEscapeGold(float zoom);
+    void actEscapeGold( float zoom );
     void moveEGG();
     void moveGold();
 
@@ -49,6 +49,6 @@ public:
     ccEnemyWeaponCtrl *wc;                       // 0x374
     ccEnemyDustCtrl *dc;                         // 0x378
 } __attribute__( ( aligned( 8 ) ) ); // alignment from the retail layout
-ccChar * ccEntryEnemyG(ccEntry *ent);
+ccChar *ccEntryEnemyG( ccEntry *ent );
 
 #endif // ENEMYG_H

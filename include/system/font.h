@@ -17,9 +17,9 @@ class ccKanji;
 class ccFont : public ccSprite
 {   // size 0xd0
 public:
-    void MakeSignedNum(int clm, long num);
-    void MakeNum(int t, int clm, unsigned long num);
-    void SetType(int t);
+    void MakeSignedNum( int clm, long num );
+    void MakeNum( int t, int clm, unsigned long num );
+    void SetType( int t );
 
 };
 
@@ -88,12 +88,12 @@ struct GROWTH_PARAM
 class ccKanji : public ccSprite
 {   // size 0xe8
 public:
-    void Init(int l, int m);
-    void SetClm(int c, int u, int v, int wi);
+    void Init( int l, int m );
+    void SetClm( int c, int u, int v, int wi );
     ~ccKanji();
     ccKanji();
-    void Disp(char *str, int c, float , float );
-    void Extract(char *str);
+    void Disp( char *str, int c, float , float  );
+    void Extract( char *str );
 
     ccBltData *biT;                              // 0xd0
     short kt;                                    // 0xd4
@@ -149,17 +149,17 @@ struct ccScFadeElement
     int col0;                                    // 0x1c
     int col1;                                    // 0x20
 };
-int ccKanjiStrlen(char *m);
-int sjis2dec(char *sj);
-void fontOffFlip(void);
-void fontOnFlip(void);
-void fontSend(ccLayer *sl);
-int ccKanjiStrWidth(char *m, int kt);
-void fontSetup(void);
-char * ccKanjiStrSeparate(char *m, int n);
-void ccKanjiStrcat(char *s0, char *s1, int m);
-ccKanji * ccInitKanji(int m, int t);
-void fontInit(void);
-char * dec2sjis(int num, char *sj, int clm, int ctrl);
+int ccKanjiStrlen( char *m );
+int sjis2dec( char *sj );
+void fontOffFlip();
+void fontOnFlip();
+void fontSend( ccLayer *sl );
+int ccKanjiStrWidth( char *m, int kt );
+void fontSetup();
+char *ccKanjiStrSeparate( char *m, int n );
+void ccKanjiStrcat( char *s0, char *s1, int m );
+ccKanji *ccInitKanji( int m, int t );
+void fontInit();
+char *dec2sjis( int num, char *sj, int clm, int ctrl );
 
 #endif // FONT_H

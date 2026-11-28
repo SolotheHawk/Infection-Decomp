@@ -16,9 +16,9 @@ class ccPcmSound
 public:
     void EndPlay();
     void NextData();
-    void PlayThread(ccTscb *tsm);
+    void PlayThread( ccTscb *tsm );
     void Close();
-    char * GetWriteBlock();
+    char *GetWriteBlock();
     void SetWriteBlock();
     void StartPlay();
     void Open();
@@ -37,6 +37,6 @@ public:
     short thPri;                                 // 0x16
     int pcmErr0;                                 // 0x18
 };
-void ccPsmSoundPlayTh(ccTscb *tsm);
+void ccPsmSoundPlayTh( ccTscb *tsm );
 
 #endif // SYSPCM_H

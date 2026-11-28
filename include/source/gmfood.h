@@ -19,7 +19,7 @@ class ccGimFood : public ccGimmick
 public:
     virtual unsigned char main();
     void actRolling();
-    ccGimFood(ccEntry *ent);
+    ccGimFood( ccEntry *ent );
 
     unsigned char perceive : 1;                  // 0x1e0
     int foodId;                                  // 0x1e4
@@ -34,6 +34,6 @@ public:
     short deg[4];                                // 0x228
     float initDirc;                              // 0x230
 };
-ccChar * ccEntryGimFood(ccEntry *ent);
+ccChar *ccEntryGimFood( ccEntry *ent );
 
 #endif // GMFOOD_H

@@ -53,8 +53,8 @@ class BOOK
 public:
     void PadControl();
     void Draw();
-    void GetBookItem(BOOKITEM *itemtbl, int value, int type, int sel);
-    int BookAddItem(BOOKITEM *);
+    void GetBookItem( BOOKITEM *itemtbl, int value, int type, int sel );
+    int BookAddItem( BOOKITEM * );
     void PadControl08();
     void PadControl03();
     void PadControl02();
@@ -63,8 +63,8 @@ public:
     void PadControl06();
     void PadControl05();
     void PadControl04();
-    BOOK(int t);
-    int CheckBookLimit(int idx, int val);
+    BOOK( int t );
+    int CheckBookLimit( int idx, int val );
     void CheckItemGet08();
     void CheckItemGet04();
     void CheckItemGet05();
@@ -80,14 +80,14 @@ public:
     void Disp02();
     void Disp03();
     void Disp01();
-    void GetBook08Item(BOOKITEM *itemtbl, int type, int sel, int num, int );
-    void GetBook04Item(BOOKITEM *itemtbl, int type, int sel, int num, int );
-    void GetBook07Item(BOOKITEM *itemtbl, int type, int sel, int num, int );
-    void GetBook06Item(BOOKITEM *itemtbl, int type, int sel, int num, int );
-    void GetBook01Item(BOOKITEM *itemtbl, int type, int sel, int num, int );
+    void GetBook08Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
+    void GetBook04Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
+    void GetBook07Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
+    void GetBook06Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
+    void GetBook01Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
     void Disp08();
-    void GetBook03Item(BOOKITEM *itemtbl, int type, int sel, int num, int );
-    void GetBook02Item(BOOKITEM *itemtbl, int type, int sel, int num, int );
+    void GetBook03Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
+    void GetBook02Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
     void CheckItemGet();
 
     int type;                                    // 0x00
@@ -180,7 +180,7 @@ struct BOOKITEMDATA
     int category;                                // 0x00
     int item;                                    // 0x04
 };
-void ccThBookDelete(void *);
-void ccThBook(void *data);
+void ccThBookDelete( void * );
+void ccThBook( void *data );
 
 #endif // BOOK_H

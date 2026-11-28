@@ -27,7 +27,7 @@ struct ccVertexMinMum;
 class ccShadowModel : public ccModel
 {   // size 0x50
 public:
-    void Draw(ccDrawModelParam *param);
+    void Draw( ccDrawModelParam *param );
 
     ccCoord *coord;                              // 0x40
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
@@ -44,16 +44,16 @@ class ccShadowPacket
 {   // size 0x160
 public:
     void SetShadowPacketAll();
-    ccShadowPacket(ccShadowChunk *chunk, ccView *view);
-    void AddPacket(int alpha, void *tag1, void *tag2);
+    ccShadowPacket( ccShadowChunk *chunk, ccView *view );
+    void AddPacket( int alpha, void *tag1, void *tag2 );
     void SetShadowPacket();
-    void TransShadowTex(int flag);
+    void TransShadowTex( int flag );
     ~ccShadowPacket();
-    ccShadowPacket(short pri, ccView *view);
-    void SetBuffer(int x, int y, int w, int h);
-    void FillShadowBuff(unsigned char alpha);
-    void SetShadowGSReg(ccLayer *layer, short tbp0, short zbp0, short tpsm, unsigned char tw, unsigned char th);
-    ccShadowPacketList * GetPacketList(int alpha);
+    ccShadowPacket( short pri, ccView *view );
+    void SetBuffer( int x, int y, int w, int h );
+    void FillShadowBuff( unsigned char alpha );
+    void SetShadowGSReg( ccLayer *layer, short tbp0, short zbp0, short tpsm, unsigned char tw, unsigned char th );
+    ccShadowPacketList *GetPacketList( int alpha );
     static ccShadowPacket *root;
 
     ccShadowPacket *next;                        // 0x00
@@ -70,6 +70,6 @@ public:
     unsigned char multi;                         // 0x15e
     unsigned char shift;                         // 0x15f
 };
-int DecodeShadowModel(ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *readBuff, ccVertexMinMum &vmm);
+int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *readBuff, ccVertexMinMum &vmm );
 
 #endif // SHADOW_H

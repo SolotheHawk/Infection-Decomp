@@ -16,14 +16,14 @@ class ccView;
 class ccView
 {   // size 0x280
 public:
-    void ApplyLayerScreenMatrix(int *ivec, float *fvec);
-    void GetWindowPos(int *pos);
-    void SetView(ccCam const &cam, float (*mat)[4]);
-    void GetScreenClip(float *pos);
-    void GetScreenClip(int *pos);
-    void SetLayerCenter(float _fcx, float _fcy);
-    void SetAspect(float _ax, float _ay);
-    void SetFrame(float x, float y, float w, float h, float cx, float cy, float ax, float ay);
+    void ApplyLayerScreenMatrix( int *ivec, float *fvec );
+    void GetWindowPos( int *pos );
+    void SetView( ccCam const &cam, float (*mat)[4] );
+    void GetScreenClip( float *pos );
+    void GetScreenClip( int *pos );
+    void SetLayerCenter( float _fcx, float _fcy );
+    void SetAspect( float _ax, float _ay );
+    void SetFrame( float x, float y, float w, float h, float cx, float cy, float ax, float ay );
     static ccView *root;
 
     ccView *next;                                // 0x00

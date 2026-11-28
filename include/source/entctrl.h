@@ -24,7 +24,7 @@ class ccChar;
 class ccEntryObj : public ccChar
 {   // size 0x1d0
 public:
-    void deleteCmnd(int flg);
+    void deleteCmnd( int flg );
     ~ccEntryObj();
     void routine();
     ccEntryObj();
@@ -61,27 +61,27 @@ class ccEntryCtrl
 {   // size 0x40
 public:
     void restoreEntry();
-    void deleteNpc(ccEntryObj *npc);
-    void deleteEventEntry(ccEntryParam *ep);
+    void deleteNpc( ccEntryObj *npc );
+    void deleteEventEntry( ccEntryParam *ep );
     void deleteAllEnemy();
-    void deleteGimmick(ccEntryObj *gim);
-    unsigned char entryObjectCheck(ccEntryParam *ep, ccEntryObj *ret);
+    void deleteGimmick( ccEntryObj *gim );
+    unsigned char entryObjectCheck( ccEntryParam *ep, ccEntryObj *ret );
     void initEntryCCS();
-    ccEntryObj * entryMagicCircle(ccEntryParam *param);
-    void entryCircleObject(ccEntryObj *obj);
-    ccEntryObj * entryObject(ccEntryParam *ep);
-    ccEntryObj * entryEnemy(ccEntryParam *param);
-    void deleteEnemy(ccEntryObj *en);
-    void initObject(ccEntryObj *lobj);
+    ccEntryObj *entryMagicCircle( ccEntryParam *param );
+    void entryCircleObject( ccEntryObj *obj );
+    ccEntryObj *entryObject( ccEntryParam *ep );
+    ccEntryObj *entryEnemy( ccEntryParam *param );
+    void deleteEnemy( ccEntryObj *en );
+    void initObject( ccEntryObj *lobj );
     void deleteAllMagicCircle();
-    ccEntryObj * entryGimmick(ccEntryParam *param);
+    ccEntryObj *entryGimmick( ccEntryParam *param );
     void deleteAllObject();
     void deleteAllGimmick();
     void deleteAllNpc();
-    void entryEnemyObject(ccEntryObj *obj);
-    void deleteMagicCircle(ccEntryObj *mc);
-    ccEntryObj * entryObject(ccEntryParam *ep, int objNum);
-    ccEntryObj * entryNpc(ccEntryParam *param);
+    void entryEnemyObject( ccEntryObj *obj );
+    void deleteMagicCircle( ccEntryObj *mc );
+    ccEntryObj *entryObject( ccEntryParam *ep, int objNum );
+    ccEntryObj *entryNpc( ccEntryParam *param );
 
     int area;                                    // 0x00
     int areaNum;                                 // 0x04
@@ -147,34 +147,34 @@ struct ccNpcTable
     ccNpcParam param;                            // 0x00
     ccEntry entry __attribute__( ( aligned( 8 ) ) ); // 0x28
 };
-unsigned char ccCheckDrainEnemy(int id);
-void ccThDrainEnemy(void *data);
-void ccGetEnemyRace(int id, int *race, int *raceId);
-void ccThEntryCtrl(void *data);
-void ccRegisterGimmick(int lid);
-void ccThDrainEnemyDelete(void *t);
-int ccCheckMiddleBoss(int lid);
-void ccGetNameBossAnm(char *sp, char *dp);
-void ccRegisterEnemyList(int lsv, int ltp, int lrk);
-void ccRegisterEnemyOne(int lid);
-void ccEntryChangeCLUT(ccEntry *ent, ccClump *clump);
-void ccInitRegisterEnemy(void);
-unsigned char ccCheckFountain(void);
-void ccClearConditionAllEnemy(void);
-void ccThEntryCtrlDelete(void *t);
-int ccAnalyzeEnemyList(int lsv, int ltp, int lrk);
-int ccGetDrainId(int id);
-unsigned char ccCheckActiveObject(void);
-void ccEntryParamCopy(ccEntryParam *dst, ccEntryParam *src);
-void ccInitRegisterGimmick(void);
-void ccRegisterNpc(int lid);
-unsigned char ccCheckNameExtObject(char const *name);
-void ccEntryParamClear(ccEntryParam *p);
-unsigned char ccCheckActiveObject(int floor, int block);
-int ccCheckObjectSize(ccChar *tptr);
-void ccAddRequestFileListEntry(void);
-void ccInitRegisterAll(void);
-int ccCheckActiveEnemy(void);
-void ccInitRegisterNpc(void);
+unsigned char ccCheckDrainEnemy( int id );
+void ccThDrainEnemy( void *data );
+void ccGetEnemyRace( int id, int *race, int *raceId );
+void ccThEntryCtrl( void *data );
+void ccRegisterGimmick( int lid );
+void ccThDrainEnemyDelete( void *t );
+int ccCheckMiddleBoss( int lid );
+void ccGetNameBossAnm( char *sp, char *dp );
+void ccRegisterEnemyList( int lsv, int ltp, int lrk );
+void ccRegisterEnemyOne( int lid );
+void ccEntryChangeCLUT( ccEntry *ent, ccClump *clump );
+void ccInitRegisterEnemy();
+unsigned char ccCheckFountain();
+void ccClearConditionAllEnemy();
+void ccThEntryCtrlDelete( void *t );
+int ccAnalyzeEnemyList( int lsv, int ltp, int lrk );
+int ccGetDrainId( int id );
+unsigned char ccCheckActiveObject();
+void ccEntryParamCopy( ccEntryParam *dst, ccEntryParam *src );
+void ccInitRegisterGimmick();
+void ccRegisterNpc( int lid );
+unsigned char ccCheckNameExtObject( char const *name );
+void ccEntryParamClear( ccEntryParam *p );
+unsigned char ccCheckActiveObject( int floor, int block );
+int ccCheckObjectSize( ccChar *tptr );
+void ccAddRequestFileListEntry();
+void ccInitRegisterAll();
+int ccCheckActiveEnemy();
+void ccInitRegisterNpc();
 
 #endif // ENTCTRL_H

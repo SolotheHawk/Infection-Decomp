@@ -29,7 +29,7 @@ public:
     ccUprollStr();
     void Draw();
     void Ctrl();
-    void AddStr(char const *str, int fontColor, int fontType, float _sx, float _sy);
+    void AddStr( char const *str, int fontColor, int fontType, float _sx, float _sy );
 
     ccUprollStrLine line[16];                    // 0x00
     short lineNum;                               // 0x2c0
@@ -44,7 +44,7 @@ class ccDamUprStr
 public:
     void ResetAll();
     void CtrlAll();
-    ccDamUprStr * AddStr(char const *str, int col, int ftype, ccChar *ch, float sx, float sy);
+    ccDamUprStr *AddStr( char const *str, int col, int ftype, ccChar *ch, float sx, float sy );
     void DrawAll();
     static ccList2 root;
 
@@ -52,6 +52,6 @@ public:
     ccChar *ch;                                  // 0x08
     ccUprollStr uproll;                          // 0x0c
 };
-int ccConditionIconNum(ccChar *cmnd);
+int ccConditionIconNum( ccChar *cmnd );
 
 #endif // UPROLLSTR_H

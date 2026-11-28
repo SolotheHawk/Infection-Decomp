@@ -24,20 +24,20 @@ class SaveData_control
 {   // size 0x108
 public:
     void DelData();
-    void InfoWindow(char *str, int pn);
+    void InfoWindow( char *str, int pn );
     void ResetData();
     void SlotStateData();
     void SlotSelect();
     void ListMove();
-    void SetSavePar(ccSaveDataInfo *infoState, int no);
-    void SetData(ccStream *ccsc, ccLayer *TempLay);
+    void SetSavePar( ccSaveDataInfo *infoState, int no );
+    void SetData( ccStream *ccsc, ccLayer *TempLay );
     void Slot_control();
     int MainSaveData_control();
     SaveData_control();
     ~SaveData_control();
     void ResWindow();
-    void DispButton(int dx, int dy);
-    void TimeAlphaCurDraw(int x, int y, int Modeflg);
+    void DispButton( int dx, int dy );
+    void TimeAlphaCurDraw( int x, int y, int Modeflg );
     void DrawBack();
     void DrawCur();
     void ReCheckData();

@@ -40,7 +40,7 @@ public:
     void TV();
     void StretchTV_Init();
     void StretchTV_Y();
-    void GetLayerState(ccView *view, FrameRECT *rect);
+    void GetLayerState( ccView *view, FrameRECT *rect );
     void Noise();
     void NOISE();
     void Noise3();
@@ -72,7 +72,7 @@ public:
     float as2;                                   // 0xa0
     ccScFade *SF1;                               // 0xa4
 };
-void ccAddRequestFileListGameOver(void);
-void ccThGameOver(ccTscb *tscb);
+void ccAddRequestFileListGameOver();
+void ccThGameOver( ccTscb *tscb );
 
 #endif // GAMEOVER_H

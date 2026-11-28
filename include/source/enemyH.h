@@ -23,8 +23,8 @@ public:
     virtual void think();
     virtual void action();
     virtual void exclusive();
-    virtual void note(ccAnmNote *note);
-    ccEnemyH(ccEntry *ent);
+    virtual void note( ccAnmNote *note );
+    ccEnemyH( ccEntry *ent );
     void exclEHK();
     void moveEH();
 
@@ -32,6 +32,6 @@ public:
     ccEnemyDustCtrl *dc;                         // 0x344
     ccEnemyBreath * br[2];                       // 0x348
 };
-ccChar * ccEntryEnemyH(ccEntry *ent);
+ccChar *ccEntryEnemyH( ccEntry *ent );
 
 #endif // ENEMYH_H

@@ -667,8 +667,8 @@ static void PrintFunc( const Entry *f )
         if ( n && !strcmp( n, "__ct" ) ) { snprintf( shown, sizeof shown, "%s", cn ); special = 1; }
         else if ( n && !strcmp( n, "__dt" ) ) { snprintf( shown, sizeof shown, "~%s", cn ); special = 1; }
         else for ( k = 0; n && ops[k].mw; k++ ) if ( !strcmp( n, ops[k].mw ) ) snprintf( shown, sizeof shown, "%s", ops[k].op );
-        printf( "%s%s%s%s%s%s(", f->tag == TAG_subroutine ? "static " : "", special ? "" : ret, special ? "" : " ",
-                cn, cls ? "::" : "", shown );
+        printf( "%s%s%s%s%s%s(", f->tag == TAG_subroutine ? "static " : "", special ? "" : ret,
+                special || strchr( "*&", ret[strlen( ret ) - 1] ) ? "" : " ", cn, cls ? "::" : "", shown );
     }
     for ( c = FirstChild( f ); c; c = NextChild( f, c ) )
     {
@@ -680,16 +680,16 @@ static void PrintFunc( const Entry *f )
             if ( cls && pn && !strcmp( pn, "this" ) ) continue;
             Decl( type, pn ? pn : "", buf, sizeof buf );
             /* MW writes the same register for every parameter: not evidence, so not printed */
-            printf( "%s%s", first ? "" : ", ", buf );
+            printf( "%s%s", first ? " " : ", ", buf );
             first = 0;
         }
         else if ( c->tag == TAG_unspecified_params )
         {
-            printf( "%s...", first ? "" : ", " );
+            printf( "%s...", first ? " " : ", " );
             first = 0;
         }
     }
-    printf( ")\n{\n" );
+    printf( "%s)\n{\n", first ? "" : " " );
     PrintVars( f, 1 );
     printf( "}\n" );
 }

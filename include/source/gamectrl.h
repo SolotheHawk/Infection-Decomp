@@ -46,24 +46,24 @@ struct ccUprollStrLine
     float sx;                                    // 0x24
     float sy;                                    // 0x28
 };
-int ccCalcTagPosChar(ccChar *cmnd, int (&hv)[4], float *ofs, int fl);
-void ccInitFlyFont(void);
-ccChar * ccCheckTargetTypeId(int type, int id);
-int ccCalcTagPos(float (&pos)[4], int (&hv)[4], float *ofs);
-void ccInitRecoveryReq(void);
-ccDamUprStr * ccEntryFlyFontNewLevelDown(int col, float *, ccChar *ch);
-ccDamUprStr * ccEntryFlyFontNew(int col, int num, float *, ccChar *ch, float sx, float sy);
-void ccCtrlRecoveryReq(void);
-ccDamUprStr * ccEntryFlyFontNewExp(int col, int exp, float *, ccChar *ch);
-ccDamUprStr * ccEntryFlyFontNewMiss(float *, ccChar *ch);
-void ccEntryFlyFontNum(int col, int num, float *pos, float x, float y, int xofs);
-void ccCtrlFlyFont(int t);
-unsigned char ccCheckTarget(ccChar *cmnd);
-void ccThGameCtrl(ccTscb *tsm);
-void ccDeleteCmnd(ccChar *cmnd);
-void ccChangeCmndTarget(ccChar *cmnd);
-void ccEntryRecoveryReq(ccChar *c, int r);
-void ccEntryCmnd(ccChar *cmnd);
-ccChar * ccSearchNearPerson(ccChar *ch, int type, int dcon, float lim);
+int ccCalcTagPosChar( ccChar *cmnd, int (&hv)[4], float *ofs, int fl );
+void ccInitFlyFont();
+ccChar *ccCheckTargetTypeId( int type, int id );
+int ccCalcTagPos( float (&pos)[4], int (&hv)[4], float *ofs );
+void ccInitRecoveryReq();
+ccDamUprStr *ccEntryFlyFontNewLevelDown( int col, float *, ccChar *ch );
+ccDamUprStr *ccEntryFlyFontNew( int col, int num, float *, ccChar *ch, float sx, float sy );
+void ccCtrlRecoveryReq();
+ccDamUprStr *ccEntryFlyFontNewExp( int col, int exp, float *, ccChar *ch );
+ccDamUprStr *ccEntryFlyFontNewMiss( float *, ccChar *ch );
+void ccEntryFlyFontNum( int col, int num, float *pos, float x, float y, int xofs );
+void ccCtrlFlyFont( int t );
+unsigned char ccCheckTarget( ccChar *cmnd );
+void ccThGameCtrl( ccTscb *tsm );
+void ccDeleteCmnd( ccChar *cmnd );
+void ccChangeCmndTarget( ccChar *cmnd );
+void ccEntryRecoveryReq( ccChar *c, int r );
+void ccEntryCmnd( ccChar *cmnd );
+ccChar *ccSearchNearPerson( ccChar *ch, int type, int dcon, float lim );
 
 #endif // GAMECTRL_H

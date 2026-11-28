@@ -38,11 +38,11 @@ class ccBoss01 : public ccBoss
 {   // size 0x296b0
 public:
     virtual void PreDrawAnm();
-    virtual int IsValidArea(float *_posP);
+    virtual int IsValidArea( float *_posP );
     virtual ~ccBoss01();
     virtual void Main();
     virtual void Affect();
-    virtual int ExecPatternIndex(int *patTbl, int _index);
+    virtual int ExecPatternIndex( int *patTbl, int _index );
     virtual void Action();
     virtual void Think();
     void OnThinkEpitaphNeutral();
@@ -84,6 +84,6 @@ public:
     float m_actPos[4];                           // 0x29660
     RANDDRIVEINFO m_rdInfo;                      // 0x29670
 };
-void ccThBoss01(ccTscb *tscb);
+void ccThBoss01( ccTscb *tscb );
 
 #endif // BOSS01_H

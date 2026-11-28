@@ -96,7 +96,7 @@ class ccEffPart0580 : public ccStrPart
 public:
     virtual ~ccEffPart0580();
     virtual int Ctrl();
-    void Create(ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord, ccEffPartParam0580 *param);
+    void Create( ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord, ccEffPartParam0580 *param );
 
     ccEff eff;                                   // 0x10
     float pos[4];                                // 0x80
@@ -130,7 +130,7 @@ struct demoFuncTbl
 class ccEventObj
 {   // size 0xc
 public:
-    ccCoord * SetObj(unsigned int eventNum);
+    ccCoord *SetObj( unsigned int eventNum );
 
     ccStream *ccs;                               // 0x00
     ccCoord *coord;                              // 0x04
@@ -313,9 +313,9 @@ struct ccPartParam0580
     ccEffPartParam0580 *param0;                  // 0x00
     ccObjPartParam0580 *param1;                  // 0x04
 };
-void ccSetStreamDemoThread(ccStream *ccs);
-void ccEndStreamDemoThread(void);
-void ccInitStreamDemoThread(void);
-int ccGetStreamDemoMsg(void);
+void ccSetStreamDemoThread( ccStream *ccs );
+void ccEndStreamDemoThread();
+void ccInitStreamDemoThread();
+int ccGetStreamDemoMsg();
 
 #endif // STRDEMO_H

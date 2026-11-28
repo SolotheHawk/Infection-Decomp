@@ -21,12 +21,12 @@ class ccAnm;
 class STATICMODEL
 {   // size 0x220
 public:
-    void GetPos(float *p);
+    void GetPos( float *p );
     void DrawWithOutFog();
     void Draw();
     ~STATICMODEL();
-    void SetPos(float *p);
-    STATICMODEL(ccStream *ccs, STATIC_MODEL_INFO *info);
+    void SetPos( float *p );
+    STATICMODEL( ccStream *ccs, STATIC_MODEL_INFO *info );
 
     int type;                                    // 0x00
     ccModel *model;                              // 0x04
@@ -40,11 +40,11 @@ public:
 class STATICOBJECT
 {   // size 0x40
 public:
-    void SetPos(float *p);
+    void SetPos( float *p );
     void Draw();
-    STATICOBJECT(ccStream *ccs, STATIC_OBJ_INFO *info);
+    STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info );
     ~STATICOBJECT();
-    STATICOBJECT(ccStream *ccs, STATIC_OBJ_INFO *info, int );
+    STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info, int  );
 
     int type;                                    // 0x00
     ccClump *clump;                              // 0x04

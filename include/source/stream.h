@@ -21,16 +21,16 @@ class ccStreamLoadPlay;
 class ccStreamLoadPlay
 {   // size 0x334
 public:
-    void DecodeThread(ccTscb *tsm);
-    void RequestStrPlay(int param);
-    void PrtBlock(int , int );
-    void ReadThread(ccTscb *tsm);
-    ccStream * CheckPause();
+    void DecodeThread( ccTscb *tsm );
+    void RequestStrPlay( int param );
+    void PrtBlock( int , int  );
+    void ReadThread( ccTscb *tsm );
+    ccStream *CheckPause();
     void ExitScene();
-    void RequestStrPlayGH(int nowArea, int afterArea);
-    void ccLoadStreamOnMem(STREAMDATA *sd, int *param);
+    void RequestStrPlayGH( int nowArea, int afterArea );
+    void ccLoadStreamOnMem( STREAMDATA *sd, int *param );
     void ResetPause();
-    void GzipDecodeThread(ccTscb *tsm);
+    void GzipDecodeThread( ccTscb *tsm );
     void WaitEnd();
     ccStreamLoadPlay();
     void searchPreLoad();
@@ -79,12 +79,12 @@ struct ccGateHackOut
     short areaNum;                               // 0x00
     short tblNum;                                // 0x02
 };
-ccStreamLoadPlay * ccStreamInit(int code);
-unsigned int ccGetStreamFrame(void);
-void ccRequestLoadStreamGateHack(int code, int nowArea, int afterArea);
-void ccRequestLoadStream(int code);
-int ccGetStreamCode(void);
-short ccGetStreamNum(void);
-ccStream * ccGetStreamAdrs(void);
+ccStreamLoadPlay *ccStreamInit( int code );
+unsigned int ccGetStreamFrame();
+void ccRequestLoadStreamGateHack( int code, int nowArea, int afterArea );
+void ccRequestLoadStream( int code );
+int ccGetStreamCode();
+short ccGetStreamNum();
+ccStream *ccGetStreamAdrs();
 
 #endif // STREAM_H

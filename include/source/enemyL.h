@@ -27,11 +27,11 @@ public:
     virtual void think();
     virtual void action();
     virtual void exclusive();
-    virtual void note(ccAnmNote *note);
+    virtual void note( ccAnmNote *note );
     void setLight();
     void moveEL2();
     void moveELG();
-    ccEnemyL(ccEntry *ent);
+    ccEnemyL( ccEntry *ent );
     void animTexture();
     void dispELG();
     void animScale();
@@ -67,6 +67,6 @@ public:
     short lgtDeg;                                // 0x39e
     ccOmniLight * lgt[2];                        // 0x3a0
 };
-ccChar * ccEntryEnemyL(ccEntry *ent);
+ccChar *ccEntryEnemyL( ccEntry *ent );
 
 #endif // ENEMYL_H

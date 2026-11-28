@@ -24,11 +24,11 @@ class ccMask;
 class ccScrollBar
 {   // size 0x20
 public:
-    void Init(int sPos, int sLength, int nPage);
+    void Init( int sPos, int sLength, int nPage );
     ccScrollBar();
     ~ccScrollBar();
-    void SetRange(int lmin, int lmax);
-    void SetPos(int lpos);
+    void SetRange( int lmin, int lmax );
+    void SetPos( int lpos );
 
     int m_sPos;                                  // 0x00
     int m_sLength;                               // 0x04
@@ -55,7 +55,7 @@ public:
     int BbsCheck();
     ~ccBBSThreadObj();
     void CreateViewTbl();
-    void Init(ccBBSThreadList *th, int logic);
+    void Init( ccBBSThreadList *th, int logic );
     ccBBSThreadObj();
 
     int m_logicalindex;                          // 0x00
@@ -68,13 +68,13 @@ public:
 class ccBBSMsgObj
 {   // size 0x480
 public:
-    char * GetLineText(int line);
-    int GetLineLengthNoColor(int line);
-    void SetSaveState(int state);
+    char *GetLineText( int line );
+    int GetLineLengthNoColor( int line );
+    void SetSaveState( int state );
     void _SetupTimeIdolMessage();
     ~ccBBSMsgObj();
     ccBBSMsgObj();
-    void Init(ccBBSThreadObj *parent, int logic, ccBBSMsgList *list, int state);
+    void Init( ccBBSThreadObj *parent, int logic, ccBBSMsgList *list, int state );
 
     char m_timeRankName[5][61];                  // 0x00
     char m_timeRankTime[5][61];                  // 0x131
@@ -114,7 +114,7 @@ public:
     void InitMessagePage();
     void ShowMessage();
     void ExitWritingMsgPage();
-    void Init(ccThToppageCtrl *tc);
+    void Init( ccThToppageCtrl *tc );
     void DrawThreadPage();
     void DrawBBS();
     void InitWritingMsgPage();
@@ -123,7 +123,7 @@ public:
     ~ccThBBSCtrl();
     ccThBBSCtrl();
     void InitThreadPage();
-    ccBBSThreadList * CheckThreadData();
+    ccBBSThreadList *CheckThreadData();
     void SelectMessage();
 
     ccThreadPage m_ThreadPage;                   // 0x00

@@ -21,12 +21,12 @@ public:
     virtual void think();
     virtual void action();
     virtual void exclusive();
-    virtual void note(ccAnmNote *note);
-    ccEnemy4(ccEntry *ent);
+    virtual void note( ccAnmNote *note );
+    ccEnemy4( ccEntry *ent );
     void moveE4();
 
     ccEnemyWeaponCtrl *wc;                       // 0x340
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
-ccChar * ccEntryEnemy4(ccEntry *ent);
+ccChar *ccEntryEnemy4( ccEntry *ent );
 
 #endif // ENEMY4_H

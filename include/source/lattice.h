@@ -18,12 +18,12 @@ class ccLattice
 public:
     void Disp();
     void NextVertex();
-    void Init(int n, int c);
+    void Init( int n, int c );
     void ClearCnt();
-    ccLattice(int n, int c);
-    void MakePacket(int x, int a, int b, int k);
+    ccLattice( int n, int c );
+    void MakePacket( int x, int a, int b, int k );
     ~ccLattice();
-    void SetPos(float *pos, int number);
+    void SetPos( float *pos, int number );
     void SendPacket();
 
     short nFlag;                                 // 0x00

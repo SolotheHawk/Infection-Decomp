@@ -39,7 +39,7 @@ public:
 class AIRSHIP
 {   // size 0xd0
 public:
-    AIRSHIP(ccStream *ccs);
+    AIRSHIP( ccStream *ccs );
     void Move();
 
     unsigned char isMove;                        // 0x00

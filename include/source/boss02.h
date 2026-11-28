@@ -41,8 +41,8 @@ public:
     void UnLockTarget();
     void ActionEnd();
     void Checkstate();
-    void SwitchActionPattern(int pattern);
-    int EntrySlave(int sn, int on);
+    void SwitchActionPattern( int pattern );
+    int EntrySlave( int sn, int on );
     void CharALLHold();
     void DataDrainAtk();
     void LockTarget();
@@ -52,23 +52,23 @@ public:
     void ActionDecision();
     void ParticularCount();
     void ResetData();
-    unsigned char CheckRange(float *pos);
+    unsigned char CheckRange( float *pos );
     void EnemyAttack();
     void SetCameraEyes();
-    int MagicDamage(float *, int mode);
-    ccChar * RndTarget();
+    int MagicDamage( float *, int mode );
+    ccChar *RndTarget();
     void BlazeAttack();
-    void Pattern11(int dist);
+    void Pattern11( int dist );
     void Pattern10();
-    void Pattern03(int time);
-    void Pattern05(int dist);
+    void Pattern03( int time );
+    void Pattern05( int dist );
     void Pattern08();
     void Pattern06();
     void Pattern07();
     void Pattern02();
     void Pattern01();
     void ThunderAttack();
-    int GetRndSkill_INIS(int atb);
+    int GetRndSkill_INIS( int atb );
     void IceAttack();
     void DmgCheckCount();
     static ccBoss02 *THIS;
@@ -155,11 +155,11 @@ public:
     virtual void Think();
     void EnemyBurst();
     void SetTan();
-    void SetMonster(int ID);
+    void SetMonster( int ID );
     void SetLotate();
-    void GetPosRot(float (*Getpos)[4], float (*Getrot)[4]);
+    void GetPosRot( float (*Getpos)[4], float (*Getrot)[4] );
     ccBoss02Slave();
-    void EnemyAttackStream(int ID);
+    void EnemyAttackStream( int ID );
     void GetMasterTarget();
     void SetStartPosition();
 
@@ -200,6 +200,6 @@ struct ccBossParamData
     int item[3];                                 // 0x58
     short Exdefense;                             // 0x64
 };
-void ccThBoss02(ccTscb *tscb);
+void ccThBoss02( ccTscb *tscb );
 
 #endif // BOSS02_H

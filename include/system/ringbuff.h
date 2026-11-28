@@ -13,31 +13,31 @@ struct BlockInfo;
 class ccRingBufferTh
 {   // size 0x40
 public:
-    void OpenData(void *adrs);
+    void OpenData( void *adrs );
     void EndWriteBlock();
     unsigned short ReadU16();
     short ReadS16();
     unsigned char ReadU8();
-    void OpenBuffer(unsigned int bsize, unsigned int bnum);
-    void SetReadPointer(void *adrs);
-    void ReadPadding(int val);
+    void OpenBuffer( unsigned int bsize, unsigned int bnum );
+    void SetReadPointer( void *adrs );
+    void ReadPadding( int val );
     int ReadS32();
     int CheckCancelWriteBlock();
     unsigned int ReadU32();
     ccRingBufferTh();
-    void OpenBuffer(void *adrs, unsigned int bsize, unsigned int bnum);
+    void OpenBuffer( void *adrs, unsigned int bsize, unsigned int bnum );
     float ReadFloat();
     void ResetBuffer();
-    void * GetReadPointer();
+    void *GetReadPointer();
     ~ccRingBufferTh();
     void CloseBuffer();
-    void SetReadBlock(unsigned int rsize);
-    void ReadStruct(void *data, unsigned int size);
-    unsigned int CheckReadBlock(char * *radrs);
+    void SetReadBlock( unsigned int rsize );
+    void ReadStruct( void *data, unsigned int size );
+    unsigned int CheckReadBlock( char * *radrs );
     void EndReadBlock();
-    unsigned int CheckWriteBlock(char * *wadrs);
-    void OpenBufferData(void *adrs, unsigned int size, unsigned int bsize);
-    void SetWriteBlock(unsigned int wsize);
+    unsigned int CheckWriteBlock( char * *wadrs );
+    void OpenBufferData( void *adrs, unsigned int size, unsigned int bsize );
+    void SetWriteBlock( unsigned int wsize );
     void CancelReadBlock();
 
     unsigned int buffSize;                       // 0x00

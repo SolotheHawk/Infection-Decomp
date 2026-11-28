@@ -70,6 +70,6 @@ public:
 
     unsigned char flag;                          // 0x24
 };
-void ccPrtChunkName(ccChunkIndex *);
+void ccPrtChunkName( ccChunkIndex * );
 
 #endif // SYSDEBUG_H

@@ -35,8 +35,8 @@ class ccEff;
 class ccPrimPacket
 {   // size 0x14
 public:
-    void sendPacket(int sw);
-    void makePacket(cczQW , cczQW , cczQW , cczQW , int k);
+    void sendPacket( int sw );
+    void makePacket( cczQW , cczQW , cczQW , cczQW , int k );
 
     int flip;                                    // 0x00
     float sortZ;                                 // 0x04
@@ -50,18 +50,18 @@ class ccEnemyWeapon
 public:
     void setEdgeRate();
     void ctrlRadiate();
-    ccEnemyWeapon(ccEnemyWpInfo *wi, ccEntryObj *op);
-    void initCellColorHSV(ccEnemyCell *lc);
+    ccEnemyWeapon( ccEnemyWpInfo *wi, ccEntryObj *op );
+    void initCellColorHSV( ccEnemyCell *lc );
     void interpolateCell();
     void dispCell();
-    unsigned char checkWeapon(int lact, int latk);
-    ccEnemyCell * getNewCell();
+    unsigned char checkWeapon( int lact, int latk );
+    ccEnemyCell *getNewCell();
     void setCell();
     ~ccEnemyWeapon();
-    void makePacketCell(ccPrimVert *lv0, int k);
+    void makePacketCell( ccPrimVert *lv0, int k );
     void ctrlCell();
-    void initCell(ccEnemyCell *lc);
-    void init(int stype);
+    void initCell( ccEnemyCell *lc );
+    void init( int stype );
 
     int extObjFlag : 1;                          // 0x00
     int flashFlag : 1;                           // 0x00
@@ -89,8 +89,8 @@ public:
 class ccEnemyDustCtrl
 {   // size 0x8
 public:
-    void ctrl(ccEntryObj *lobj, int note);
-    ccEnemyDustCtrl(int dn, ccEnemyDustInfo *di, ccEntryObj *op);
+    void ctrl( ccEntryObj *lobj, int note );
+    ccEnemyDustCtrl( int dn, ccEnemyDustInfo *di, ccEntryObj *op );
     ~ccEnemyDustCtrl();
 
     int dsNum;                                   // 0x00
@@ -119,8 +119,8 @@ class ccEnemyBreath
 {   // size 0x10
 public:
     void ctrlBreath();
-    void initBreath(ccEnemyBrInfo *bi);
-    void setBreath(ccEnemyBrParam *pa, ccEntryObj *en);
+    void initBreath( ccEnemyBrInfo *bi );
+    void setBreath( ccEnemyBrParam *pa, ccEntryObj *en );
     ccEnemyBreath();
     ~ccEnemyBreath();
 
@@ -133,9 +133,9 @@ public:
 class ccEnemyWeaponCtrl
 {   // size 0x8
 public:
-    void ctrl(ccEntryObj *lobj);
-    ccEnemyWeaponCtrl(int wn, ccEnemyWpInfo *wi, ccEntryObj *op);
-    void note(ccEntryObj *lobj, ccAnmNote *note);
+    void ctrl( ccEntryObj *lobj );
+    ccEnemyWeaponCtrl( int wn, ccEnemyWpInfo *wi, ccEntryObj *op );
+    void note( ccEntryObj *lobj, ccAnmNote *note );
     ~ccEnemyWeaponCtrl();
 
     int wpNum;                                   // 0x00
@@ -145,17 +145,17 @@ public:
 class ccPrimRadiate
 {   // size 0xa0
 public:
-    void createRing(float (*mat0)[4]);
+    void createRing( float (*mat0)[4] );
     void init();
     ~ccPrimRadiate();
-    void disp(ccPrimPart *ptop);
-    void setLight(float *lp);
+    void disp( ccPrimPart *ptop );
+    void setLight( float *lp );
     void delLight();
     void create();
-    ccPrimRadiate(ccPrimRadInfo *inf, ccChar *chr);
-    void setColorRadiate(unsigned int col0, unsigned int col1);
+    ccPrimRadiate( ccPrimRadInfo *inf, ccChar *chr );
+    void setColorRadiate( unsigned int col0, unsigned int col1 );
     void main();
-    void createPlate(float (*mat0)[4]);
+    void createPlate( float (*mat0)[4] );
 
     unsigned char radFlag : 1;                   // 0x00
     unsigned char lgtFlag : 1;                   // 0x00
@@ -271,7 +271,7 @@ public:
     void move();
     void anim();
     void explode();
-    void init(float (*lmat)[4], ccEnemyBrParam *pa);
+    void init( float (*lmat)[4], ccEnemyBrParam *pa );
 
     unsigned char landFlag : 1;                  // 0x00
     unsigned char wallFlag : 1;                  // 0x00
@@ -294,7 +294,7 @@ public:
 class ccPrimPart
 {   // size 0xd0
 public:
-    void setAlphaPart(float rate);
+    void setAlphaPart( float rate );
 
     int life;                                    // 0x00
     float alpha;                                 // 0x04
@@ -337,20 +337,20 @@ struct cczEffDl
     sceGifTag giftag2;                           // 0x50
     cczEffDlVert vert[0][2];                     // 0x60
 };
-ccPrimRadiate * entryBoxRadiate(ccChar *user);
-void eneSplineB(float *dp, float *p0, float *p1, float *p2, float *p3, float t);
-void ccEnemyEffDustRing(float *lpos, float scale, float radius, int div, int life, int ptcl);
-void lwmat2lmat(float (*lmat)[4], int type);
-void ccEnemyEffDust(float *lpos, int num, float scale);
-unsigned int ccFractionalHsv(unsigned int c0, float per0, float per1);
-void ccEnemyEffDustRing(ccChar *chr, float *opos, float scale, float radius, int div, int life, int ptcl);
-float ccPiLimit(float rot);
-int ccCheckDustColor(ccChar *tp);
-unsigned int hsv2rgb(unsigned int col);
-void eneSplineH(float *dp, float *p0, float *p1, float *p2, float *p3, float t, float alpha);
-void ccPiLimit(float *rot);
-void ccEnemyEffDust(float *lpos, int num, float scale, int life, int ptcl);
-void ccSetMat2Rot(float (*mat)[4], float *rot);
-unsigned int ccFractionalRgba(unsigned int c0, unsigned int c1, float per);
+ccPrimRadiate *entryBoxRadiate( ccChar *user );
+void eneSplineB( float *dp, float *p0, float *p1, float *p2, float *p3, float t );
+void ccEnemyEffDustRing( float *lpos, float scale, float radius, int div, int life, int ptcl );
+void lwmat2lmat( float (*lmat)[4], int type );
+void ccEnemyEffDust( float *lpos, int num, float scale );
+unsigned int ccFractionalHsv( unsigned int c0, float per0, float per1 );
+void ccEnemyEffDustRing( ccChar *chr, float *opos, float scale, float radius, int div, int life, int ptcl );
+float ccPiLimit( float rot );
+int ccCheckDustColor( ccChar *tp );
+unsigned int hsv2rgb( unsigned int col );
+void eneSplineH( float *dp, float *p0, float *p1, float *p2, float *p3, float t, float alpha );
+void ccPiLimit( float *rot );
+void ccEnemyEffDust( float *lpos, int num, float scale, int life, int ptcl );
+void ccSetMat2Rot( float (*mat)[4], float *rot );
+unsigned int ccFractionalRgba( unsigned int c0, unsigned int c1, float per );
 
 #endif // ENESUB_H

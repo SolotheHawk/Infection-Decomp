@@ -32,7 +32,7 @@ public:
     virtual void Think();
     virtual void Slave();
     void ThunderboltAtk();
-    ccChar * KyviaRndTarget();
+    ccChar *KyviaRndTarget();
     int CheckDmgSmokeEff();
     void InitWallGpStart();
     void SwitchDeadCheck();
@@ -41,25 +41,25 @@ public:
     void KyviaSwitchActionPattern();
     int CheckCorePoint();
     void CheckDiscMove();
-    void SwitchGateOFF(int gateNum);
+    void SwitchGateOFF( int gateNum );
     void HandAtk();
-    void SwitchGateON(int gateNum);
+    void SwitchGateON( int gateNum );
     void DeadKyviaRipus();
-    void TogetherCharPos(float *Pos, int ExFlg);
-    ccBossKyvia04(int kLv);
+    void TogetherCharPos( float *Pos, int ExFlg );
+    ccBossKyvia04( int kLv );
     void BIGMegidFlame();
     void DeadCheck();
     void LightAtk();
     void SetBPos();
     int KyviaScene();
-    int KyviaMagicalBallDamage(float *pos, int atkFlg);
+    int KyviaMagicalBallDamage( float *pos, int atkFlg );
     unsigned char ThunderSound();
     void Skill_Atk();
     void MegidFlame();
     void HellE_Atk();
-    void Kyvia_HellE_Damage(ccChar *target);
-    int KyviaMagicDamage(float *);
-    int EntrySlave(int sn, int on);
+    void Kyvia_HellE_Damage( ccChar *target );
+    int KyviaMagicDamage( float * );
+    int EntrySlave( int sn, int on );
     void ThunderDmg();
     void DeadKyviaVoice();
     void MagicBallAtk();
@@ -146,6 +146,6 @@ public:
     int StageID;                                 // 0x29880
     int FadeNum;                                 // 0x29884
 };
-void ccThKyvia04(ccTscb *tscb);
+void ccThKyvia04( ccTscb *tscb );
 
 #endif // KYVIA04_H
