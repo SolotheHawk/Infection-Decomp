@@ -1,4 +1,4 @@
-// dfcomplete.cpp -- TODO: one-line purpose
+// dfcomplete.cpp -- ccDfComp: the "complete" banner thread shown when an area is cleared
 
 #include "source/dfcomplete.h"
 #include "source/menu.h"
@@ -54,15 +54,125 @@ ccDfComp::Main
 ================
 */
 #ifdef NON_MATCHING // 00400980 Main__8ccDfCompFv
+// Parked at 19/244 words (register choice: m_n2/m_n0 and the color helper's sprite/colour
+// registers). Retail expands ccSprite inline helpers, which belong in sprite.h. These stand-ins have
+// invented names; ccSpriteColorTable has no declaration in a header yet.
+extern unsigned long ccSpriteColorTable[];  // system.cpp
+
+inline void SetColorX( ccSprite *sp, int idx )
+{
+    unsigned long col = ccSpriteColorTable[idx];
+
+    sp->color[0][0] = ( col & 0xff ) | ( ( col & 0xff00 ) << 24 );
+    sp->color[0][1] = ( sp->color[0][1] & 0xffffffff00000000 ) | ( ( col & 0xff0000 ) >> 16 );
+}
+
+inline void SetAlphaX( ccSprite *sp, int a )
+{
+    sp->color[0][1] = ( sp->color[0][1] & 0xff ) | ( (unsigned long)a << 32 );
+}
+
+inline void SetSizeX( ccSprite *sp, int w, int h )
+{
+    sp->sx = w;
+    sp->su = w;
+    sp->sy = h;
+    sp->sv = h;
+}
+
+inline void SetUVX( ccSprite *sp, int u, int v )
+{
+    sp->wu = u;
+    sp->wv = v * 16;
+    sp->wi = 1;
+}
+
+inline void SetCenterX( ccSprite *sp, float x, float y )
+{
+    sp->cx = x;
+    sp->cy = y;
+}
+
+inline void ScaleX( ccSprite *sp, float s )
+{
+    sp->sx *= s;
+    sp->sy *= s;
+    sp->cx *= s;
+    sp->cy *= s;
+}
+
+inline void SetPosX( ccSprite *sp, float x, float y )
+{
+    sp->dx = x;
+    sp->dy = y;
+}
+
 int ccDfComp::Main()
 {
-    int i;                                   // a0
-    float xo;                                // $f20
-    float xs;                                // sp+48
-    int cou1;                                // v0
-    int cou0;                                // v0
-    int EndCou;                              // v0
-    // TODO
+    int i;
+    float xo;
+    float xs;
+    int cou1;
+    int cou0;
+    int EndCou;
+
+    EndCou = m_n2 - 15;
+    if ( m_n0 > 5 )
+    {
+        if ( m_n0 > EndCou )
+        {
+            cou0 = m_n2 - m_n0;
+            m_n1 = cou0 * 96 / 15;
+        }
+        else if ( m_n0 >= 16 )
+        {
+            m_n1 = 96;
+        }
+        else
+        {
+            cou1 = m_n0 - 5;
+            m_n1 = cou1 * 96 / 10;
+        }
+        xo = xs = 0.0f;
+        if ( m_n0 > EndCou )
+        {
+            xs = 0.5f;
+            for ( i = 0; i < m_n0 - EndCou; i++ )
+            {
+                xs += xs / 2.75f;
+                xo += xs;
+            }
+        }
+        SetColorX( m_dfInfo, 6 );
+        SetAlphaX( m_dfInfo, m_n1 );
+        if ( m_n0 < 15 )
+        {
+            m_scale += 0.06f;
+            m_Y += 0.5f;
+        }
+        SetSizeX( m_dfInfo, 128, 16 );
+        SetUVX( m_dfInfo, 0, m_Sy );
+        SetCenterX( m_dfInfo, -64.0f, -9.0f );
+        ScaleX( m_dfInfo, m_scale );
+        SetPosX( m_dfInfo, 252.0f - xo + m_Sx, 110.0f - m_Y );
+        m_dfInfo->MakePacket( 0, 1 );
+        SetUVX( m_dfInfo, 0, m_Sy + 16 );
+        SetSizeX( m_dfInfo, 128, 15 );
+        SetCenterX( m_dfInfo, -64.0f, -9.0f );
+        ScaleX( m_dfInfo, m_scale );
+        SetPosX( m_dfInfo, 260.0f + xo, 147.0f + m_Y );
+        m_dfInfo->MakePacket( 0, 1 );
+    }
+    else if ( m_n0 == 0 )
+    {
+        m_n0 = m_n2;
+        m_scale = 2.0f;
+        m_Y = 0.0f;
+        return 0;
+    }
+    m_n0--;
+    m_dfInfo->SendPacket();
+    return 1;
 }
 #endif
 
