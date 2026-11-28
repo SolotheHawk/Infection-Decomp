@@ -186,6 +186,7 @@ ccChgate::gateAnm
 */
 void ccChgate::gateAnm()
 {
+    // 0 is closed, 4 waits for chaosGateInfluence to move the gate on
     switch ( gateSw )
     {
     case 0:
