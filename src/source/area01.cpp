@@ -41,7 +41,7 @@ LIGHT_INFO eventarea01Light[11] =
     { 1, "LGT_se1_1omn10" },
 };
 
-#ifdef NON_MATCHING // 00401110 __ct__11EVENTAREA01Fv OPEN: stand-ins SetFogX, ccClumpX, ccEffX (invented names); see note
+#ifdef NON_MATCHING // 00401110 __ct__11EVENTAREA01Fv OPEN: stand-ins SetFogX, ccClump, ccEff (invented names); see note
 // With the real ccClump( ccClumpChunk * ) inline constructor in libcc3d.h (probed) only 7 words differ: the last loop's
 // argument evaluation order (name before ccs), and effPosName, whose pointer words fcheck can't compare.
 // Two stand-ins that belong in shared headers:
@@ -53,16 +53,6 @@ inline void SetFogX( float fogNear, float fogFar, float fogMax, unsigned int col
     cc3d->SetFog( fogNear, fogFar, 0.0f, fogMax, color );
 }
 
-
-struct ccClumpX : public ccClump
-{
-    ccClumpX( ccClumpChunk *chunk ) { Init( chunk ); }
-};
-
-struct ccEffX : public ccEff
-{
-    ccEffX( ccEffChunk *chunk, int fogSw ) { Init( chunk, fogSw ); }
-};
 
 /*
 ================
@@ -113,7 +103,7 @@ EVENTAREA01::EVENTAREA01()
     {
         anmArray[i] = new STATICOBJECT( ccs, &EA_OBJTABLE01[i] );
     }
-    bg[0] = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_1bg1", 0 ) );
+    bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_1bg1", 0 ) );
     bg[0]->SetFogSw( 0 );
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( (ccAnmOption)1 );
@@ -159,7 +149,7 @@ EVENTAREA01::EVENTAREA01()
     };
     for ( i = 0; i < 7; i++ )
     {
-        eff[i] = new ccEffX( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_se1_1ef1", 0 ), 1 );
+        eff[i] = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_se1_1ef1", 0 ), 1 );
         eff[i]->prim = eff[i]->prim & ~0x20u; // clear the fog bit of the GS primitive
         effCnt[i] = fieldrand( eff[i]->patNum );
         effLife[i] = fieldrand( 100 ) + 30;

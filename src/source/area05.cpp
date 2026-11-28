@@ -55,7 +55,7 @@ static LIGHT_INFO eventarea05Light[1] =
 EVENTAREA05::EVENTAREA05
 ================
 */
-#ifdef NON_MATCHING // 00404cc0 __ct__11EVENTAREA05Fv OPEN: needs stand-ins SetFogX and ccClumpX (invented names); the ccClump inline constructor still differs (spill of the new object), SetFog argument order
+#ifdef NON_MATCHING // 00404cc0 __ct__11EVENTAREA05Fv OPEN: needs stand-ins SetFogX and ccClump (invented names); the ccClump inline constructor still differs (spill of the new object), SetFog argument order
 // Byte-exact through two stand-ins that belong in shared headers:
 //   ccDrawEnv::SetFog( near, far, max, col ) sysdrawenv.h (fogMin 0 is materialized first)
 //   ccClump::ccClump( ccClumpChunk * )       libcc3d.h   (inline: ccCoord constructor, then Init)
@@ -63,11 +63,6 @@ inline void SetFogX( float fogNear, float fogFar, float fogMax, unsigned int col
 {
     cc3d->SetFog( fogNear, fogFar, 0.0f, fogMax, color );
 }
-
-struct ccClumpX : public ccClump
-{
-    ccClumpX( ccClumpChunk *chunk ) { Init( chunk ); }
-};
 
 EVENTAREA05::EVENTAREA05()
 {
@@ -139,7 +134,7 @@ EVENTAREA05::EVENTAREA05()
     }
     for ( i = 0; i < sizeof( EA_BGNAME05 ) / sizeof( EA_BGNAME05[0] ); i++ )
     {
-        bg[i] = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( EA_BGNAME05[i], 0 ) );
+        bg[i] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( EA_BGNAME05[i], 0 ) );
         bg[i]->SetFogSw( 0 );
     }
     lgtAnm = new ccAnm;

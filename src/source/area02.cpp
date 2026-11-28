@@ -72,15 +72,6 @@ inline void SetFogX( float fogNear, float fogFar, float fogMax, unsigned int col
     cc3d->SetFog( fogNear, fogFar, 0.0f, fogMax, color );
 }
 
-struct ccClumpX : public ccClump
-{
-    ccClumpX( ccClumpChunk *chunk ) { Init( chunk ); }
-};
-
-struct ccEffX : public ccEff
-{
-    ccEffX( ccEffChunk *chunk, int fogSw ) { Init( chunk, fogSw ); }
-};
 #endif
 
 /*
@@ -88,7 +79,7 @@ struct ccEffX : public ccEff
 EVENTAREA02::EVENTAREA02
 ================
 */
-#ifdef NON_MATCHING // 00401e00 __ct__11EVENTAREA02Fv MATCH-PENDING: exact through stand-ins SetFogX and ccEffX (invented names)
+#ifdef NON_MATCHING // 00401e00 __ct__11EVENTAREA02Fv MATCH-PENDING: exact through stand-ins SetFogX and ccEff (invented names)
 EVENTAREA02::EVENTAREA02()
 {
     int i;
@@ -127,12 +118,12 @@ EVENTAREA02::EVENTAREA02()
     dmy->pos[3] = dmy->rot[2];
     worldman->SetStartPos( dmy->pos );
     effccs = ccStream::GetCCSAdrs( "town_z" );
-    LensFlare[0] = new ccEffX( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_2", 0 ), 1 );
-    LensFlare[1] = new ccEffX( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_3", 0 ), 1 );
-    LensFlare[2] = new ccEffX( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_4", 0 ), 1 );
-    LensFlare[3] = new ccEffX( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_5", 0 ), 1 );
-    LensFlare[4] = new ccEffX( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_6", 0 ), 1 );
-    LensFlare[5] = new ccEffX( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_1", 0 ), 1 );
+    LensFlare[0] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_2", 0 ), 1 );
+    LensFlare[1] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_3", 0 ), 1 );
+    LensFlare[2] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_4", 0 ), 1 );
+    LensFlare[3] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_5", 0 ), 1 );
+    LensFlare[4] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_6", 0 ), 1 );
+    LensFlare[5] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_1", 0 ), 1 );
     for ( i = 0; i < 6; i++ )
     {
         LensFlare[i]->SetRenderState( (CC_RENDER_STATE_TYPE)0, 0 );
@@ -162,7 +153,7 @@ EVENTAREA02::~EVENTAREA02()
 EVENTAREA02::ChangeBlock
 ================
 */
-#ifdef NON_MATCHING // 00402300 ChangeBlock__11EVENTAREA02Fi OPEN: needs stand-ins SetFogX, ccClumpX (invented names); teardown and light setup agree with retail, the ccClump inline constructor spills the new object
+#ifdef NON_MATCHING // 00402300 ChangeBlock__11EVENTAREA02Fi OPEN: needs stand-ins SetFogX, ccClump (invented names); teardown and light setup agree with retail, the ccClump inline constructor spills the new object
 void EVENTAREA02::ChangeBlock( int block )
 {
     int i;
@@ -212,13 +203,13 @@ void EVENTAREA02::ChangeBlock( int block )
         {
             anmArray[i] = new STATICOBJECT( ccs, &EA_OBJTABLE02[i] );
         }
-        bg[3] = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2bg1_1", 0 ) );
+        bg[3] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2bg1_1", 0 ) );
         bg[3]->SetFogSw( 0 );
-        bg[2] = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2wa1_1", 0 ) );
+        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2wa1_1", 0 ) );
         bg[2]->SetFogSw( 0 );
-        bg[1] = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2cl1_1", 0 ) );
+        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2cl1_1", 0 ) );
         bg[1]->SetFogSw( 0 );
-        bg[0] = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2cl2_1", 0 ) );
+        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2cl2_1", 0 ) );
         bg[0]->SetFogSw( 0 );
         lgtAnm = new ccAnm;
         lgtAnm->SetLightEnv( (ccAnmOption)1 );
@@ -273,7 +264,7 @@ void EVENTAREA02::ChangeBlock( int block )
         {
             anmArray[i] = new STATICOBJECT( ccs, &EA_OBJTABLE0202[i] );
         }
-        bg[0] = new ccClumpX( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2bg1_2", 0 ) );
+        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2bg1_2", 0 ) );
         bg[0]->SetFogSw( 0 );
         lgtAnm = new ccAnm;
         lgtAnm->SetLightEnv( (ccAnmOption)1 );
@@ -325,9 +316,6 @@ EVENTAREA02::DrawLensFlare
 */
 #ifdef NON_MATCHING // 00402dc0 DrawLensFlare__11EVENTAREA02Fv MATCH-PENDING: local extern declarations (sce.h lacks them)
 // Byte-exact once libvu0.h declares these (SCE SDK signatures); until then they are local stand-ins.
-extern "C" void sceVu0RotMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FVECTOR rot );
-extern "C" void sceVu0AddVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2 );
-extern "C" void sceVu0SubVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2 );
 
 void EVENTAREA02::DrawLensFlare()
 {
