@@ -5,7 +5,7 @@
 # The deciding probes: ccEffObj::Animate (3.0.1 vs 3.0) and ccLayer::Del (-O4,p vs -O4/-O3/-O4,s).
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 CC=${1:-$ROOT/compilers/mwcps2-3.0.1-020123}; shift
-FLAGS=${*:--O4,p -g}
+FLAGS=${*:--O4,p -g -Cpp_exceptions off -RTTI off}
 OUT=$ROOT/build/probe; mkdir -p "$OUT"
 export MWCIncludes=.
 "$ROOT/tools/bin/wibo" "$CC/mwccps2.exe" -c $FLAGS -lang c++ "$ROOT/tools/probe/pin_probes.cpp" -o "$OUT/pin.o" || exit 1
