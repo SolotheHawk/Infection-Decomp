@@ -4,7 +4,22 @@
 # mangled names (constructors, destructors and virtuals can't be referenced that way).
 source "$(dirname "$0")/common.sh"
 inc=${1:-include}; t=build/headertest; mkdir -p $t
-{ find "$inc" -name '*.h' | sed "s|^$inc/||" | sort | sed 's/.*/#include "&"/'; echo; cat build/headergen/refs.cpp; echo; echo '// layouts: a type whose size differs from retail fails to compile here'; cat build/headergen/layout.cpp; } > $t/all.cpp
+# a static member function is referenced through a plain function pointer: list the headers' static members
+# as Class::Name (Class: the innermost class or struct line above the declaration)
+awk '/^ *(class|struct) [A-Za-z_0-9]+/ && !/; *$/ { cls = $2 }
+     /^ +static [^(]*[A-Za-z_0-9]+\(/ { s = $0; sub(/\(.*/, "", s); n = split(s, w, /[ *&]+/); print cls "::" w[n] }' \
+    $(find "$inc" -name '*.h') | sort -u > $t/static.txt
+# rewrite "R (Q::*g)(A) = &Q::F;" as "R (*g)(A) = &Q::F;" for those members (Q may be nested: match on its last part)
+refs() {
+    awk 'NR == FNR { st[$1] = 1; next }
+         match($0, /= &[A-Za-z_0-9:]+;$/) {
+             q = substr($0, RSTART + 3, RLENGTH - 4); n = split(q, p, "::")
+             if (n >= 2 && (p[n-1] "::" p[n]) in st) { c = substr(q, 1, length(q) - length(p[n]) - 2); i = index($0, "(" c "::*")
+                 if (i) $0 = substr($0, 1, i) substr($0, i + length(c) + 3) }
+         }
+         { print }' $t/static.txt build/headergen/refs.cpp
+}
+{ find "$inc" -name '*.h' | sed "s|^$inc/||" | sort | sed 's/.*/#include "&"/'; echo; refs; echo; echo '// layouts: a type whose size differs from retail fails to compile here'; cat build/headergen/layout.cpp; } > $t/all.cpp
 MWCIncludes=$inc tools/bin/wibo compilers/mwcps2-3.0.1-020123/mwccps2.exe -c -O2 -lang c++ -gccinc -I$inc -maxerrors 2000 $t/all.cpp -o $t/all.o > $t/compile.log 2>&1
 st=$?
 n=$(grep -c 'Error' $t/compile.log)
