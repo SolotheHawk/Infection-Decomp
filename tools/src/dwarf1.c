@@ -742,7 +742,7 @@ static void ModeVar( const char *name )
             Location( e, loc, sizeof loc );
             if ( !found++ ) printf( "%s%s;    // %s\n", isStatic ? "static " : "", decl, loc );
             if ( isStatic ) printf( "//   in %s (its own copy, %s)\n", BaseName( Name( cu ) ), loc );
-            else printf( "//   in %s\n", BaseName( Name( cu ) ) );
+            else printf( "//   in %s (entry %x)\n", BaseName( Name( cu ) ), e->off );
         }
     }
     if ( !found ) die( "variable not found" );

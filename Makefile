@@ -22,7 +22,7 @@ HOSTFLAGS:= -O2 -Wall -Wextra -Wno-format-truncation
 SRCS     := $(shell find src -name '*.cpp' 2>/dev/null)
 CSRCS    := $(shell find src -name '*.c' 2>/dev/null)
 OBJS     := $(patsubst src/%.cpp,build/obj/%.o,$(SRCS)) $(patsubst src/%.c,build/obj/%.o,$(CSRCS))
-TOOLS    := tools/build/dwarf1 tools/build/functable tools/build/fcheck tools/build/gate tools/build/rules tools/build/headergen
+TOOLS    := tools/build/dwarf1 tools/build/functable tools/build/fcheck tools/build/gate tools/build/rules tools/build/headergen tools/build/globals
 
 .PHONY: all tools clean
 all: tools $(OBJS)
@@ -59,5 +59,9 @@ clean:
 	rm -rf build/obj build/gate
 
 tools/build/headergen: tools/src/headergen.c tools/src/dwarf1.c
+	@mkdir -p tools/build
+	$(HOSTCC) $(HOSTFLAGS) -Wno-unused-function -o $@ $<
+
+tools/build/globals: tools/src/globals.c tools/src/dwarf1.c
 	@mkdir -p tools/build
 	$(HOSTCC) $(HOSTFLAGS) -Wno-unused-function -o $@ $<

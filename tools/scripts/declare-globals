@@ -1,0 +1,87 @@
+#!/bin/bash
+# declare-globals     add an extern declaration for every global the debug info records and no header
+# declares yet, in the header of the unit that defines it (tools/build/globals infers the unit from the data
+# layout; rows it can't place are left out). Each header is then compiled on its own: a declaration whose
+# type the header can't see gets a forward declaration when it is a pointer to a class, else is left out
+# again and listed. A misplaced declaration only misfiles it: it can't change the code compiled.
+# Types: a class object or pointer gets a forward declaration; an array of a type, or a typedef, gets an
+# #include of the header that defines it, unless that header already includes this one (a cycle).
+# Writes build/globals.tsv, build/globals-left.txt (rows not placed, and why).
+source "$(dirname "$0")/common.sh"
+make -s tools || exit 2
+tools/build/globals iso/SLUS_202.67 "$FT" > build/globals.tsv || exit 2
+# names some header already declares
+grep -rhoE '^extern [^;(]*[ *&]([A-Za-z_][A-Za-z0-9_]*)(\[[^]]*\])*( __attribute__.*)?;' include |
+  sed -E 's/\[[^]]*\]//g; s/ __attribute__.*//; s/;$//' | awk '{print $NF}' | tr -d '*&' | sort -u > build/declared.txt
+: > build/globals-left.txt
+awk -F'\t' 'NR > 1 && ( $1 == "?" || $1 !~ /^(source|system)\// ) { print $2 "\t" $5 > "build/globals-left.txt" }' build/globals.tsv
+
+# headers a header includes, directly or not (include/-relative)
+closure() {
+  local todo=("$1") seen=" " h
+  while [ ${#todo[@]} -gt 0 ]; do
+    h=${todo[0]}; todo=("${todo[@]:1}")
+    case "$seen" in *" $h "*) continue;; esac
+    seen="$seen$h "
+    [ -f "include/$h" ] && for i in $(grep -oE '^#include "[^"]+"' "include/$h" | cut -d'"' -f2); do todo+=("$i"); done
+  done
+  echo "$seen"
+}
+
+mwcc_check() { # header: compiles on its own?
+  printf '#include "%s"\n' "${1#include/}" > build/declare-check.cpp
+  MWCIncludes=include tools/bin/wibo compilers/mwcps2-3.0.1-020123/mwccps2.exe -c -O2 -lang c++ -gccinc -Iinclude \
+    build/declare-check.cpp -o build/declare-check.o > build/declare-check.log 2>&1
+}
+
+awk -F'\t' 'NR == FNR { d[$1] = 1; next }
+  FNR > 1 && $1 != "?" && $1 ~ /^(source|system)\// && !($2 in d) {
+    u = $1; sub(/\.[A-Za-z]+$/, "", u); decl = $3; gsub(/\[0\]/, "[]", decl); gsub(/ \* /, " *", decl)
+    if ($6 == "abs") decl = decl " __attribute__( ( section( \".data\" ) ) )"
+    print "include/" u ".h\t" decl "\t" $2 "\t" $5 "\t" $4 }' build/declared.txt build/globals.tsv |
+  sort -t$'\t' -k1,1 -k5,5 > build/declare-plan.tsv   # by header, then address: the order they were defined in
+
+for h in $(cut -f1 build/declare-plan.tsv | sort -u); do
+  if [ ! -f "$h" ]; then
+    g=$(basename "$h" .h | tr '[:lower:]' '[:upper:]' | tr -c 'A-Z0-9\n' '_')_H
+    printf '// %s -- declarations shared by this module\n\n#ifndef %s\n#define %s\n\n#endif // %s\n' "$(basename "$h")" "$g" "$g" "$g" > "$h"
+  fi
+  block=$(awk -F'\t' -v h="$h" '$1 == h { print "extern " $2 ";" }' build/declare-plan.tsv)
+  head='// globals this module defines, in address order (placed by tools/scripts/declare-globals)'
+  B="$head"$'\n'"$block" perl -0pi -e 's/\n(#endif \/\/ [A-Za-z_0-9]+\s*)\z/\n$ENV{B}\n\n$1/' "$h"
+  # compile on its own; on errors, forward-declare pointer-to-class types, then drop what still fails
+  for pass in 1 2 3; do
+    mwcc_check "$h" && break
+    lines=$(tr -d '\r' < build/declare-check.log | grep -oE '^#\s+[0-9]+: ' | awk '{print $2+0}' | sort -un)
+    [ -n "$lines" ] || break
+    incs=""   # includes this pass needs: added after it, so its line numbers stay valid
+    for l in $(echo "$lines" | sort -rn); do
+      text=$(sed -n "${l}p" "$h")
+      case "$text" in extern\ *) ;; *) continue;; esac
+      t=$(echo "$text" | sed -nE 's/^extern (const )?(unsigned )?([A-Za-z_][A-Za-z0-9_]*)[ *].*/\3/p')
+      if [ "$pass" -le 2 ] && [ -n "$t" ]; then
+        # the header defining the type: a class/struct/union body or a typedef
+        def=$(grep -rlE "^(class|struct|union) $t\b[^;]*$|^typedef .*\b$t( *\[.*\])*( __attribute__.*)?;" include | head -1)
+        array=$(echo "$text" | grep -c '\[')
+        if [ -n "$def" ] && [ "$def" != "$h" ] && { [ "$array" = 1 ] || grep -qE "^typedef .*\b$t\b" "$def"; }; then
+          inc=${def#include/}
+          if ! closure "$inc" | grep -q " ${h#include/} "; then
+            grep -q "^#include \"$inc\"" "$h" || incs="$incs $inc"
+            continue
+          fi
+        elif [ "$array" = 0 ] && [ -n "$def" ] && ! grep -qE "^(class|struct|union) $t;" "$h"; then
+          kw=$(grep -hoE "^(class|struct|union) $t\b" "$def" | head -1 | awk '{print $1}')
+          [ -n "$kw" ] && sed -i "${l}i $kw $t;" "$h" && continue
+        fi
+      fi
+      echo "$(echo "$text" | sed -E 's/.* \**([A-Za-z_][A-Za-z0-9_]*)(\[.*)?( __attribute__.*)?;/\1/')	type not visible in $h" >> build/globals-left.txt
+      sed -i "${l}d" "$h"
+    done
+    for inc in $(echo $incs | tr ' ' '\n' | sort -u); do
+      INC="$inc" perl -0pi -e 's/(\n#define [A-Za-z_0-9]+_H\n)/$1\n#include "$ENV{INC}"\n/' "$h"
+    done
+  done
+  mwcc_check "$h" || echo "still failing: $h (build/declare-check.log)"
+done
+rm -f build/declare-check.cpp build/declare-check.o
+echo "declared: $(wc -l < build/declare-plan.tsv) planned, $(awk -F'\t' '$2 ~ /type not visible/' build/globals-left.txt | grep -c .) dropped; left out: $(grep -c . build/globals-left.txt) (build/globals-left.txt)"

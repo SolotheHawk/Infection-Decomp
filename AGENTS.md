@@ -61,6 +61,7 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 | start a unit | `tools/scripts/scaffold source/area01.cpp` (every function parked, with banner, declaration and original locals) |
 | `unpark <unit> SYMBOL...` | `tools/scripts/unpark source/area01.cpp SYMBOL...` (moves matched functions out of `NON_MATCHING`, dropping park notes and register notes); `unpark -a [UNIT...]`: every parked function that now matches, except blocks marked `MATCH-PENDING` |
 | `check` | `tools/scripts/check` (every merge check in one short summary: headers, rule findings, parked-but-exact functions, data, gate, both numbers) |
+| `globals` | `tools/build/globals iso/SLUS_202.67 config/functions.tsv` (every global: the unit that defines it, inferred from the data layout, its declaration, address, evidence); `tools/scripts/declare-globals` puts the missing externs in those units' headers |
 | `gate` | `tools/scripts/gate` (clean rebuild, every compiled function checked, image hashed; needs a committed tree) |
 | `data` | `tools/build/fcheck -q -d OBJ...` (each defined data object against retail's; globals defined twice) |
 | `report` | `tools/scripts/report` (both progress numbers) |
@@ -141,7 +142,8 @@ What the debug info can't tell, and how it was resolved:
    locals (`// v0`, `// sp+80`: working evidence, not source), commit, run `rules`, then finish the source
    (`matcher`, "Finish the source").
 5. A header change (a member retyped, a missing declaration) goes in the module's header; check with
-   `headertest`. Shared headers belong to the orchestrator during parallel lanes.
+   `headertest`. Shared headers belong to the orchestrator during parallel lanes. Most globals are already declared (in
+   the defining module's header, placed by `declare-globals`); `build/globals-left.txt` lists the ones that aren't, and why.
 
 ## Repository hygiene
 
