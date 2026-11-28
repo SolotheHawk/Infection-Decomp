@@ -188,7 +188,7 @@ system/sprite.cpp	-O2	delay 0/14
 system/sysaxis.cpp	-O4,p	delay 4/4
 system/sysblt.cpp	-O4,p	delay 9/9
 system/sysdebug.cpp	-O4,p	delay 6/6
-system/sysdl.cpp	-O2	MIXED delay 4/5: check per function
+system/sysdl.cpp	-O4,p	ccDrawPacketCtrl ctor matches only at -O3 and up (its stores scheduled into the jr slot); GetFreeWork closest at -O4,p
 system/sysdrawenv.cpp	-O4,p	delay 13/13
 system/sysframe.cpp	-O4,p	delay 5/6
 system/syshelper.cpp	-O2	MIXED delay 8/13: check per function

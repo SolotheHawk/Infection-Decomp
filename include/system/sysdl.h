@@ -17,9 +17,11 @@ class ccDrawPacket
 {   // size 0x10
 public:
     ccDrawPacketTag *GetFreeWork( int size, ccDrawPacketTag * & );
-    void UnifyFreeWorkAll();
+    static void UnifyFreeWorkAll();
     void Init( int size );
-    _sceDmaTag *SearchFreeWork( int size, ccDrawPacketTag * &grpRoot, int csize1 );
+    static _sceDmaTag *SearchFreeWork( int size, ccDrawPacketTag * &grpRoot, int csize1 );
+    static void *GetCheckWork( int size, ccDrawPacketTag * &grpRoot, int csize1 );  // invented name (inline, sysdl.cpp)
+    void UnifyFreeWork();   // invented name: merges neighbouring free tags (inline, sysdl.cpp)
     static unsigned short delGrpNum;
     static ccDrawPacketTag *checkTag;
     static int checkSize;
