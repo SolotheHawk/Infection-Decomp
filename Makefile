@@ -3,6 +3,7 @@
 #   make                build every unit in src/ and the C tools
 #   make tools          build the C tools only
 #   make build/obj/source/area01.o
+#   make build/parked/source/area01.o   the same with its parked (NON_MATCHING) bodies
 #
 # Units mirror the original tree: src/source/*.cpp, src/system/*.cpp.
 # Unfinished functions live under #ifdef NON_MATCHING and are not built by default.
@@ -37,6 +38,18 @@ build/obj/%.o: src/%.c config/flags.tsv $(shell find include -name '*.h' 2>/dev/
 	@mkdir -p $(dir $@)
 	@rm -f $@
 	$(MWCC) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) $(EXTRA) $< -o $@
+
+# the same units with their parked (NON_MATCHING) bodies compiled in, kept apart from build/obj so a check of
+# unfinished work never leaves a stale default object behind (`match -n`)
+build/parked/%.o: src/%.cpp config/flags.tsv $(shell find include -name '*.h' 2>/dev/null)
+	@mkdir -p $(dir $@)
+	@rm -f $@
+	$(MWCC) $(CFLAGS) $(call unitflags,$*.cpp) -DNON_MATCHING $(EXTRA) $< -o $@
+
+build/parked/%.o: src/%.c config/flags.tsv $(shell find include -name '*.h' 2>/dev/null)
+	@mkdir -p $(dir $@)
+	@rm -f $@
+	$(MWCC) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) -DNON_MATCHING $(EXTRA) $< -o $@
 
 tools/build/%: tools/src/%.c
 	@mkdir -p tools/build

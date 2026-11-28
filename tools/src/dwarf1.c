@@ -816,22 +816,43 @@ static int IsTypeTag( uint16_t tag )
            tag == TAG_enumeration_type || tag == TAG_typedef;
 }
 
-static void ModeType( const char *name )
+/* print the type NAME: its first complete definition (each unit repeats its types), or with `all` every
+   complete definition, unit by unit (a unit-private type such as S has one layout per unit); returns how many */
+static int PrintType( const char *name, int all )
 {
-    int i;
+    int i, found = 0;
     for ( i = 0; i < g_numEnt; i++ )
     {
         const char *n = Name( &g_ent[i] );
-        /* each unit repeats its types; the first complete definition is enough */
         if ( IsTypeTag( g_ent[i].tag ) && n && !strcmp( n, name ) &&
              ( g_ent[i].tag == TAG_typedef || g_ent[i].tag == TAG_enumeration_type || U32( &g_ent[i], AT_byte_size, 0 ) ) )
         {
-            printf( "// first defined in %s\n", BaseName( Name( CuOf( &g_ent[i] ) ) ) );
+            if ( found++ ) printf( "\n" );
+            printf( "// %s %s (entry %x)\n", all ? "defined in" : "first defined in",
+                    BaseName( Name( CuOf( &g_ent[i] ) ) ), g_ent[i].off );
             PrintAggregate( &g_ent[i] );
-            return;
+            if ( !all ) break;
         }
     }
-    die( "type not found" );
+    return found;
+}
+
+static void ModeType( const char *name, int all )
+{
+    if ( !PrintType( name, all ) ) die( "type not found" );
+}
+
+/* type names on stdin, one per line: each layout after a "== NAME" line, in one pass over the debug info */
+static void ModeLayouts( void )
+{
+    char name[512];
+    while ( fgets( name, sizeof name, stdin ) )
+    {
+        name[strcspn( name, "\r\n" )] = 0;
+        if ( !name[0] ) continue;
+        printf( "== %s\n", name );
+        if ( !PrintType( name, 0 ) ) printf( "// not found\n" );
+    }
 }
 
 static void ModeTypes( const char *unit )
@@ -887,7 +908,8 @@ int main( int argc, char **argv )
 {
     if ( argc < 3 )
     {
-        fprintf( stderr, "usage: dwarf1 units|func|var|type|types|raw ELF [ARG]\n" );
+        fprintf( stderr, "usage: dwarf1 units ELF | func ELF SYMBOL|ADDR | var ELF NAME | type ELF NAME [--all] |\n"
+                         "              types ELF UNIT.cpp | layouts ELF < NAMES | raw ELF OFFSET [DEPTH]\n" );
         return 2;
     }
     LoadElf( argv[2] );
@@ -895,10 +917,11 @@ int main( int argc, char **argv )
     if ( !strcmp( argv[1], "units" ) ) ModeUnits();
     else if ( !strcmp( argv[1], "func" ) && argc > 3 ) ModeFunc( argv[3] );
     else if ( !strcmp( argv[1], "var" ) && argc > 3 ) ModeVar( argv[3] );
-    else if ( !strcmp( argv[1], "type" ) && argc > 3 ) ModeType( argv[3] );
+    else if ( !strcmp( argv[1], "type" ) && argc > 3 ) ModeType( argv[3], argc > 4 && !strcmp( argv[4], "--all" ) );
     else if ( !strcmp( argv[1], "types" ) && argc > 3 ) ModeTypes( argv[3] );
+    else if ( !strcmp( argv[1], "layouts" ) ) ModeLayouts();
     else if ( !strcmp( argv[1], "raw" ) && argc > 3 ) ModeRaw( (uint32_t)strtoul( argv[3], NULL, 16 ), 0, argc > 4 ? atoi( argv[4] ) : 1 );
-    else { fprintf( stderr, "bad mode\n" ); return 2; }
+    else { fprintf( stderr, "dwarf1: unknown mode or missing argument (run with no arguments for usage)\n" ); return 2; }
     return 0;
 }
 #endif /* DWARF1_NO_MAIN */

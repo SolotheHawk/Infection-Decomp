@@ -52,10 +52,10 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 | verb | command |
 |---|---|
 | `build` | `make -j12` (every unit in `src/`, plus the tools) |
-| `match <unit>` | `tools/scripts/match source/area01.cpp [-v] [-s SYMBOL]` |
-| `diff <function>` | `tools/scripts/diff source/area01.cpp SYMBOL` (retail left, compiled right; `*` marks each word fcheck rejects, with its reason) |
-| `disasm` | `tools/scripts/disasm SYMBOL [OVERLAY]` |
-| debug info | `tools/build/dwarf1 func iso/SLUS_202.67 SYMBOL` (signature, locals and their registers), `dwarf1 type iso/SLUS_202.67 NAME` (layout), `dwarf1 var iso/SLUS_202.67 NAME` (a global or file static: type, address, every unit that records it) |
+| `match <unit>` | `tools/scripts/match [-n] source/area01.cpp [-v] [-s SYMBOL]` (`-n`: the parked bodies too, built into `build/parked/`, never into the default objects) |
+| `diff <function>` | `tools/scripts/diff [-n] source/area01.cpp SYMBOL` (retail left, compiled right; `*` marks each word fcheck rejects, with its reason; `-n` as for `match`) |
+| `disasm` | `tools/scripts/disasm SYMBOL [OVERLAY]` (each relocated word annotated `<- TYPE symbol`, overlays included) |
+| debug info | `tools/build/dwarf1 func iso/SLUS_202.67 SYMBOL` (signature, locals and their registers), `dwarf1 type iso/SLUS_202.67 NAME [--all]` (layout; `--all`: every unit's definition, for unit-private types), `dwarf1 var iso/SLUS_202.67 NAME` (a global or file static: type, address, every unit that records it) |
 | `xref` | retail relocations: `tools/binutils/mips-ps2-decompals-readelf -r -W iso/SLUS_202.67` (every call and data reference, by name) |
 | `class` | the class's header in `include/`; vtable: the `__vt__<n><Class>` symbol's `R_MIPS_32` relocations, in slot order |
 | start a unit | `tools/scripts/scaffold source/area01.cpp` (every function parked, with banner, declaration and original locals) |

@@ -1,7 +1,7 @@
 /*
  * fcheck.c -- compare compiled functions with retail, relocation by relocation.
  *
- *   fcheck [-v] [-q] [-d] [-u UNIT] [-o OVERLAY] [-s SYMBOL] [-p PATCHDIR] OBJ...
+ *   fcheck [-v] [-q] [-d] [-U | -u UNIT] [-o OVERLAY] [-s SYMBOL] [-p PATCHDIR] OBJ...
  *
  * For every function symbol in the objects that config/functions.tsv knows:
  *   - every word without a relocation must equal retail's word;
@@ -243,15 +243,47 @@ static const char    *SymName( const Obj *o, uint32_t i ) { return (const char *
 static int g_verbose, g_quiet, g_ndiff, g_nmatch, g_nskip;
 static char g_patchDir[1024];
 static const char *g_curUnit; /* the unit of the object being checked */
+static char g_tag[256];      /* -U: the unit, printed before each function's line */
+static int  g_autoUnit;      /* -U: each object's unit from its path (build/obj/source/x.o: source/x.cpp or .c) */
+
+/* a retail symbol's value by name (a defined one); 0 if there is none */
+/* retail symbol indices sorted by name (built once): lookups by name are binary searches, not scans */
+static uint32_t *g_rbyName;
+
+static int CmpRSymName( const void *a, const void *b )
+{
+    int c = strcmp( RSymName( *(const uint32_t *)a ), RSymName( *(const uint32_t *)b ) );
+    return c ? c : ( *(const uint32_t *)a > *(const uint32_t *)b ) - ( *(const uint32_t *)a < *(const uint32_t *)b );
+}
+
+/* the first index in g_rbyName whose symbol is named `name` (several may share it: file statics), or -1 */
+static int RSymFirst( const char *name )
+{
+    int lo = 0, hi = (int)g_rnsym - 2, hit = -1;
+    if ( !g_rbyName )
+    {
+        uint32_t i;
+        g_rbyName = malloc( ( g_rnsym - 1 ) * sizeof *g_rbyName );
+        for ( i = 1; i < g_rnsym; i++ ) g_rbyName[i - 1] = i;
+        qsort( g_rbyName, g_rnsym - 1, sizeof *g_rbyName, CmpRSymName );
+    }
+    while ( lo <= hi )
+    {
+        int mid = ( lo + hi ) / 2, c = strcmp( RSymName( g_rbyName[mid] ), name );
+        if ( c < 0 ) lo = mid + 1;
+        else { if ( !c ) hit = mid; hi = mid - 1; }
+    }
+    return hit;
+}
 
 /* a retail symbol's value by name (a defined one); 0 if there is none */
 static int RSymByName( const char *name, uint32_t *value )
 {
-    uint32_t i;
-    for ( i = 1; i < g_rnsym; i++ )
-        if ( rd16( g_relf + g_rsym + i * 16 + 14 ) != 0 && !strcmp( RSymName( i ), name ) )
+    int k = RSymFirst( name );
+    for ( ; k >= 0 && k < (int)g_rnsym - 1 && !strcmp( RSymName( g_rbyName[k] ), name ); k++ )
+        if ( rd16( g_relf + g_rsym + g_rbyName[k] * 16 + 14 ) != 0 )
         {
-            *value = RSymValue( i );
+            *value = RSymValue( g_rbyName[k] );
             return 1;
         }
     return 0;
@@ -426,7 +458,7 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
     int nl = 0;
 
     if ( g_onlySym && strcmp( name, g_onlySym ) ) return;
-    if ( !fn ) { if ( !g_quiet ) printf( "SKIP  %s (not in function table%s)\n", name, objUnit ? " for this unit" : "" ); g_nskip++; return; }
+    if ( !fn ) { if ( !g_quiet ) printf( "%s%sSKIP  %s (not in function table%s)\n", g_tag, g_tag[0] ? "\t" : "", name, objUnit ? " for this unit" : "" ); g_nskip++; return; }
     ret = RetailAt( fn->ovl, fn->addr, fn->size );
     if ( !ret ) die( "function outside retail image", name );
     text = ob->b + rd32( Sh( ob, shndx ) + 16 ) + value;
@@ -573,7 +605,7 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
     if ( !bad )
     {
         g_nmatch++;
-        if ( !g_quiet ) printf( "MATCH %s\n", name );
+        if ( !g_quiet ) printf( "%s%sMATCH %s\n", g_tag, g_tag[0] ? "\t" : "", name );
         if ( g_patchDir[0] && g_ovl[fn->ovl].patch )
         {
             memcpy( g_ovl[fn->ovl].patch + ( fn->addr - g_ovl[fn->ovl].base ), built, fn->size );
@@ -583,7 +615,7 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
     else
     {
         g_ndiff++;
-        printf( "DIFF  %s  %d of %u words%s\n", name, bad, nwords, size != fn->size ? "  (size differs)" : "" );
+        printf( "%s%sDIFF  %s  %d of %u words%s\n", g_tag, g_tag[0] ? "\t" : "", name, bad, nwords, size != fn->size ? "  (size differs)" : "" );
         if ( g_verbose ) for ( k = 0; k < (uint32_t)nl; k++ ) printf( "    %s\n", lines[k] );
     }
     free( built );
@@ -620,18 +652,38 @@ static void NoteGlobal( const char *name, const char *obj )
     g_ngdef++;
 }
 
-/* the overlay an object's unit belongs to (from its path: build/obj/source/area03.o), or -1 */
+/* an object's unit without its extension, from its path (build/obj/source/area03.o: source/area03); 0 if the
+   path isn't under an obj/ directory */
+static int ObjStem( const char *objPath, char *u, size_t cap )
+{
+    const char *p = strstr( objPath, "obj/" );
+    size_t n;
+    if ( !p ) return 0;
+    snprintf( u, cap, "%s", p + 4 );
+    n = strlen( u );
+    if ( n < 2 || strcmp( u + n - 2, ".o" ) ) return 0;
+    u[n - 2] = 0;
+    return 1;
+}
+
+/* -U: the object's unit as the function table names it: src/STEM.c when that file exists, else STEM.cpp */
+static int ObjUnit( const char *root, const char *objPath, char *unit, size_t cap )
+{
+    char stem[256], path[1024];
+    FILE *f;
+    if ( !ObjStem( objPath, stem, sizeof stem ) ) return 0;
+    snprintf( path, sizeof path, "%s/src/%s.c", root, stem );
+    if ( ( f = fopen( path, "r" ) ) ) { fclose( f ); snprintf( unit, cap, "%s.c", stem ); }
+    else snprintf( unit, cap, "%s.cpp", stem );
+    return 1;
+}
+
+/* the overlay an object's unit belongs to, or -1 */
 static int UnitOvl( const char *objPath )
 {
     char u[256];
-    const char *p = strstr( objPath, "obj/" );
     int i;
-    size_t n;
-    if ( !p ) return -1;
-    snprintf( u, sizeof u, "%s", p + 4 );
-    n = strlen( u );
-    if ( n < 2 || strcmp( u + n - 2, ".o" ) ) return -1;
-    u[n - 2] = 0;
+    if ( !ObjStem( objPath, u, sizeof u ) ) return -1;
     for ( i = 0; i < g_nfn; i++ )
         if ( !strncmp( g_fn[i].unit, u, strlen( u ) ) && g_fn[i].unit[strlen( u )] == '.' ) return g_fn[i].ovl;
     return -1;
@@ -651,9 +703,9 @@ static void CheckData( const Obj *ob, uint32_t symIdx, int unitOvl )
     if ( g_onlySym && strcmp( name, g_onlySym ) ) return;
     if ( rd32( sec + 4 ) == 8 ) return; /* .bss: no content */
     od = ob->b + rd32( sec + 16 ) + value;
-    for ( i = 1; i < g_rnsym; i++ )
+    for ( int c = RSymFirst( name ); c >= 0 && c < (int)g_rnsym - 1 && !strcmp( RSymName( g_rbyName[c] ), name ); c++ )
     {
-        const uint8_t *r = g_relf + g_rsym + i * 16;
+        const uint8_t *r = g_relf + g_rsym + ( i = g_rbyName[c] ) * 16;
         uint32_t raddr = rd32( r + 4 ), rsize = rd32( r + 8 );
         int o, ovl = -1;
         const uint8_t *rd;
@@ -753,6 +805,7 @@ int main( int argc, char **argv )
         if ( !strcmp( argv[i], "-v" ) ) g_verbose = 1;
         else if ( !strcmp( argv[i], "-q" ) ) g_quiet = 1;
         else if ( !strcmp( argv[i], "-d" ) ) g_data = 1;
+        else if ( !strcmp( argv[i], "-U" ) ) g_autoUnit = 1;
         else if ( !strcmp( argv[i], "-u" ) && i + 1 < argc ) g_onlyUnit = argv[++i];
         else if ( !strcmp( argv[i], "-o" ) && i + 1 < argc ) g_onlyOvl = argv[++i];
         else if ( !strcmp( argv[i], "-s" ) && i + 1 < argc ) g_onlySym = argv[++i];
@@ -776,7 +829,16 @@ int main( int argc, char **argv )
             snprintf( path, sizeof path, "%s/%s.mask", g_patchDir, g_ovlName[o] );
             if ( ( f = fopen( path, "rb" ) ) ) { if ( fread( g_ovl[o].mask, 1, g_ovl[o].size, f ) ) {} fclose( f ); }
         }
-    for ( ; i < argc; i++ ) CheckObj( argv[i], g_onlyUnit );
+    for ( ; i < argc; i++ )
+    {
+        char unit[256];
+        if ( g_autoUnit && ObjUnit( root, argv[i], unit, sizeof unit ) )
+        {
+            snprintf( g_tag, sizeof g_tag, "%s", unit );
+            CheckObj( argv[i], unit );
+        }
+        else CheckObj( argv[i], g_onlyUnit );
+    }
     if ( g_patchDir[0] )
         for ( o = 0; o < NUM_OVL; o++ )
         {

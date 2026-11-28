@@ -15,9 +15,14 @@ fi
 IFS=$'\t' read -r ovl addr size unit kind name sym <<<"$row"
 a=$((16#$addr))
 echo "# $sym  $ovl  $addr  $size bytes  $unit"
-if [ "$ovl" = main ]; then
-  $OD -d -z -j main --start-address=$a --stop-address=$((a+size)) iso/SLUS_202.67 | awk '/^ +[0-9a-f]+:\t/'
-else
-  f=iso/DATA/${ovl^^}.PRG
-  $OD -D -z -b binary -m mips:5900 -EL --adjust-vma=$((0x400800)) --start-address=$a --stop-address=$((a+size)) "$f" | awk '/^ +[0-9a-f]+:\t/'
-fi
+# each instruction a retail relocation touches gets "  <- TYPE symbol" (from the relocation table: the
+# overlays' raw .PRG bytes carry none)
+{
+  if [ "$ovl" = main ]; then
+    $OD -d -z -j main --start-address=$a --stop-address=$((a+size)) iso/SLUS_202.67
+  else
+    $OD -D -z -b binary -m mips:5900 -EL --adjust-vma=$((0x400800)) --start-address=$a --stop-address=$((a+size)) "iso/DATA/${ovl^^}.PRG"
+  fi
+} | awk -F'\t' -v o="$ovl" -v lo=$a -v hi=$((a+size)) '
+  FNR == NR { if ($1 == o) { v = strtonum("0x" $2); if (v >= lo && v < hi) r[v] = r[v] "  <- " $3 " " $4 } next }
+  /^ +[0-9a-f]+:\t/ { v = $1; sub(/^ +/, "", v); sub(/:$/, "", v); v = strtonum("0x" v); print $0 (v in r ? r[v] : "") }' "$(xref_table)" -

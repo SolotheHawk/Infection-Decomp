@@ -960,7 +960,7 @@ static int IntroducesVptr( const Type *t )
 static void PlanLayout( Type *t )
 {
     Entry *c;
-    int cur = 0, maxAlign = 1, i = 0, size, vptrPending, nmem = 0, allZero = 1, k;
+    int cur = 0, maxAlign = 1, i = 0, size, vptrPending, nmem = 0, allZero = 1, bitOff = -1, k;
     if ( t->planned ) return;
     t->planned = 1;
     t->vptrBefore = -1;
@@ -973,13 +973,19 @@ static void PlanLayout( Type *t )
         if ( c->tag != TAG_member ) continue;
         nmem++;
         if ( MemberOffset( c ) ) allZero = 0;
+        /* bitfields sharing byte offset 0 but at different bit offsets are one struct's fields, not a union */
+        if ( U32( c, AT_bit_size, 0 ) )
+        {
+            if ( bitOff < 0 ) bitOff = (int)U32( c, AT_bit_offset, 0 );
+            else if ( bitOff != (int)U32( c, AT_bit_offset, 0 ) ) allZero = 0;
+        }
     }
     if ( nmem >= 2 && allZero )
     {
         /* every member at offset 0: a union (MW's debug info tags it class_type) */
         t->isUnion = 1;
         snprintf( t->kw, sizeof t->kw, "union" );
-        t->align = AlignOfEntry( NULL ) * 0 + 1;
+        t->align = 1;
         for ( c = FirstChild( t->e ); c; c = NextChild( t->e, c ) ) { int s, a; if ( c->tag == TAG_member ) { SizeAlignOfAttr( c, &s, &a ); if ( a > t->align ) t->align = a; } }
         if ( RoundUp( size, t->align ) != size ) t->conflict = 1;
         return;

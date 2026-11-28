@@ -5,3 +5,16 @@ FT=$ROOT/config/functions.tsv
 cd "$ROOT"
 # unit path (source/area01.cpp, source/mwUtils_PS2.c) -> object path
 obj_of() { local u=${1%.cpp}; echo "build/obj/${u%.c}.o"; }
+# retail relocations as "overlay<tab>address<tab>type<tab>symbol[+addend]" rows (build/xref.tsv, made once
+# from the ELF's .rel<section> tables; overlay names as in config/functions.tsv)
+xref_table() {
+  local x=build/xref.tsv
+  if [ ! -s "$x" ] || [ "$x" -ot iso/SLUS_202.67 ]; then
+    mkdir -p build
+    $ROOT/tools/binutils/mips-ps2-decompals-readelf -r -W iso/SLUS_202.67 | awk '
+      /^Relocation section/ { s = $3; gsub(/\x27/, "", s); sub(/^\.rel/, "", s); sub(/\.prg$/, "", s); next }
+      s != "" && $1 ~ /^[0-9a-f]+$/ && $3 ~ /^R_MIPS_/ { n = $5; if ($6 != "") n = n $6 $7; print s "\t" $1 "\t" $3 "\t" n }' > "$x.tmp" &&
+      mv "$x.tmp" "$x"
+  fi
+  echo "$x"
+}

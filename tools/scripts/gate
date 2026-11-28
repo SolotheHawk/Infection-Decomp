@@ -8,11 +8,9 @@ rm -rf build/obj build/gate; mkdir -p build/gate
 make -s -j"$(nproc)" all || { echo "build failed"; echo "GATE FAILED"; exit 1; }
 mkdir -p build/obj; objs=$(find build/obj -name '*.o' | sort)
 if [ -n "$objs" ]; then
-  # every compiled function must match: unfinished ones belong under NON_MATCHING
-  for o in $objs; do
-    u=${o#build/obj/}; u=${u%.o}; [ -f "src/$u.c" ] && u=$u.c || u=$u.cpp
-    tools/build/fcheck -q -u "$u" -p build/gate "$o" || { echo "GATE FAILED: $u has non-matching functions"; exit 1; }
-  done
+  # every compiled function must match: unfinished ones belong under NON_MATCHING (one fcheck run; -U takes
+  # each object's unit from its path)
+  tools/build/fcheck -q -U -p build/gate $objs || { echo "GATE FAILED: non-matching functions (above)"; exit 1; }
   # every defined data object must equal retail's of the same name, and no global may be defined twice
   tools/build/fcheck -q -d $objs > build/gate/data.txt || { grep "^DATA" build/gate/data.txt; tail -1 build/gate/data.txt; echo "GATE FAILED: data"; exit 1; }
   tail -1 build/gate/data.txt

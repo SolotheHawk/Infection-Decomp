@@ -37,12 +37,25 @@ echo "mismatched: build/headertest/missing.txt (retail names not produced), extr
 { find "$inc" -name '*.h' | sed "s|^$inc/||" | sort | sed 's/.*/#include "&"/'
   grep -oE '// [A-Za-z_0-9:]+$' build/headergen/layout.cpp | sed 's|// ||' | awk '{printf "%s *g_lay%d;\n", $1, NR}'; } > $t/lay.cpp
 MWCIncludes=$inc tools/bin/wibo compilers/mwcps2-3.0.1-020123/mwccps2.exe -c -O2 -g -lang c++ -gccinc -I$inc $t/lay.cpp -o $t/lay.o > $t/lay.log 2>&1 || { echo "layout build failed: $t/lay.log"; exit 1; }
-bad=0; n=0; : > $t/layout-diff.txt
-for T in $(grep -oE '// [A-Za-z_0-9]+$' build/headergen/layout.cpp | sed 's|// ||' | sort -u); do
-  n=$((n+1))
-  # member names and offsets only (our dump also lists VU types and placeholders the same way)
-  a=$(tools/build/dwarf1 type iso/SLUS_202.67 "$T" 2>/dev/null | tail -n +3 | grep -oE '[A-Za-z_0-9]+(\[[0-9]+\])*( : [0-9]+)?;\s+// 0x[0-9a-f]+( bit [0-9]+)?' | sed -E 's/\[[0-9]+\]//g; s/\s+/ /g')
-  b=$(tools/build/dwarf1 type $t/lay.o "$T" 2>/dev/null | tail -n +3 | grep -oE '[A-Za-z_0-9]+(\[[0-9]+\])*( : [0-9]+)?;\s+// 0x[0-9a-f]+( bit [0-9]+)?' | sed -E 's/\[[0-9]+\]//g; s/\s+/ /g' | grep -v '^unk_')
-  [ "$a" = "$b" ] || { bad=$((bad+1)); echo "$T" >> $t/layout-diff.txt; }
-done
+bad=0; : > $t/layout-diff.txt
+grep -oE '// [A-Za-z_0-9]+$' build/headergen/layout.cpp | sed 's|// ||' | sort -u > $t/lay-types.txt
+# member names and offsets only (our dump also lists VU types and placeholders the same way), one dwarf1 run
+# per side: "TYPE<tab>member ; // 0xNN [bit N]" rows
+norm() {
+  tools/build/dwarf1 layouts "$1" < $t/lay-types.txt 2>/dev/null | awk -v skip="$2" '
+    /^== / { T = substr($0, 4); next }
+    { s = $0
+      while (match(s, /[A-Za-z_0-9]+(\[[0-9]+\])*( : [0-9]+)?;[ \t]+\/\/ 0x[0-9a-f]+( bit [0-9]+)?/)) {
+        m = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
+        gsub(/\[[0-9]+\]/, "", m); gsub(/[ \t]+/, " ", m)
+        if (!(skip && m ~ /^unk_/)) print T "\t" m
+      } }'
+}
+norm iso/SLUS_202.67 0 > $t/lay-retail.txt
+norm $t/lay.o 1 > $t/lay-ours.txt
+n=$(wc -l < $t/lay-types.txt)
+# a type differs when its row sequences differ: compare per type
+awk -F'\t' 'FNR == NR { a[$1] = a[$1] "\n" $2; next } { b[$1] = b[$1] "\n" $2 }
+  END { while ((getline T < TYPES) > 0) if (a[T] != b[T]) print T }' TYPES=$t/lay-types.txt $t/lay-retail.txt $t/lay-ours.txt > $t/layout-diff.txt
+bad=$(wc -l < $t/layout-diff.txt)
 echo "layouts: $((n-bad)) of $n top-level types have retail's member offsets (differences: $t/layout-diff.txt)"

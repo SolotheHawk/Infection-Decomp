@@ -8,10 +8,9 @@
 source "$(dirname "$0")/common.sh"
 make -s -j"$(nproc)" all >/dev/null || { echo "build failed"; exit 1; }
 out=build/report.tsv; : > "$out.match"; : > "$out.rules"
-for o in $(find build/obj -name '*.o' 2>/dev/null | sort); do
-  u=${o#build/obj/}; u=${u%.o}; [ -f "src/$u.c" ] && u=$u.c || u=$u.cpp
-  tools/build/fcheck -u "$u" "$o" | awk -v u="$u" '/^(MATCH|DIFF)/{print u "\t" $2 "\t" $1}' >> "$out.match"
-done
+objs=$(find build/obj -name '*.o' 2>/dev/null | sort)
+# one fcheck run: -U prefixes each line with the object's unit
+[ -z "$objs" ] || tools/build/fcheck -U $objs | awk -F'\t' '$2 ~ /^(MATCH|DIFF)/ { split($2, w, " "); print $1 "\t" w[2] "\t" w[1] }' > "$out.match"
 find src include -name '*.cpp' -o -name '*.h' 2>/dev/null | sort | xargs -r tools/build/rules > "$out.rules"
 awk -F'\t' '
   FNR==NR { if ($3=="match") { split($1,f,":"); u=f[1]; sub(/^src\//,"",u);

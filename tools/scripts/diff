@@ -1,16 +1,20 @@
 #!/bin/bash
-# diff UNIT SYMBOL     retail (left) and compiled (right) disassembly side by side; a * marks each word
-# fcheck rejects, with its reason after the compiled side; relocations are shown under their word.
+# diff [-n] UNIT SYMBOL     retail (left) and compiled (right) disassembly side by side; a * marks each word
+# fcheck rejects; after the compiled side, the relocated word's symbol and the reason fcheck gives.
+#   -n   the parked (NON_MATCHING) body, from build/parked/ (as `match -n`)
 source "$(dirname "$0")/common.sh"
-u=${1:?usage: diff UNIT SYMBOL}; s=${2:?usage: diff UNIT SYMBOL}
-make -s tools "$(obj_of "$u")" || exit 2
+dir=obj
+[ "$1" = -n ] && { dir=parked; shift; }
+u=${1:?usage: diff [-n] UNIT SYMBOL}; s=${2:?usage: diff [-n] UNIT SYMBOL}
+o=$(obj_of "$u"); o=${o/build\/obj\//build/$dir/}
+make -s tools "$o" || exit 2
 row=$(awk -F'\t' -v s="$s" -v u="$u" '$7==s && ($4==u || $4=="?" || $4 ~ /\.h$/)' "$FT" | head -1)
 [ -n "$row" ] || { echo "$s not in config/functions.tsv for $u"; exit 2; }
 IFS=$'\t' read -r ovl _ <<<"$row"
 L=$(mktemp); R=$(mktemp); V=$(mktemp); trap 'rm -f "$L" "$R" "$V"' EXIT
 tools/scripts/disasm "$s" "$ovl" | awk '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,""); print}' > "$L"
-$OD -d -z --disassemble="$s" "$(obj_of "$u")" | awk '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,""); print}' > "$R"
-tools/build/fcheck -v -u "$u" -s "$s" "$(obj_of "$u")" > "$V"
+$OD -d -z --disassemble="$s" "$o" | awk '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,""); print}' > "$R"
+tools/build/fcheck -v -u "$u" -s "$s" "$o" > "$V"
 # fcheck -v word lines: "  offset mark retail | compiled [symbol] [reason]"
 awk 'FNR==NR { if ($0 ~ /^    +[0-9a-f]+ /) { n++; mark[n] = ($2 == "*") ? "*" : " "; r = $0; sub(/.*\| [0-9a-f]+ ?/, "", r); why[n] = r } next }
      FILENAME == ARGV[2] { left[++nl] = $0; next }
