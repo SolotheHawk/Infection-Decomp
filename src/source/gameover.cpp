@@ -10,6 +10,7 @@ extern "C" int abs( int );
 #include "source/filelib.h"
 #include "source/camera.h"
 #include "source/dungeon.h"
+#include "source/menu.h"
 #include "source/menuwin.h"
 #include "source/mother.h"
 #include "source/world_man.h"
@@ -17,6 +18,8 @@ extern "C" int abs( int );
 #include "system/fade.h"
 #include "system/libccs2.h"
 #include "system/sysview.h"
+#include "system/syslayer.h"
+#include "system/thread.h"
 #include "system/system.h"
 
 // the files the game over screen loads
@@ -55,17 +58,77 @@ ccThGameOver
 ================
 */
 #ifdef NON_MATCHING // 00516a80 ccThGameOver__FP6ccTscb
+// Parked: retail expands an inline ccLayer constructor (packetCtrl, sort.root = 0, Init( 129, 0 ));
+// it would belong in syslayer.h. ccLayerX stands in for it; 16 words differ (the stand-in's
+// temporaries: retail keeps the new result in s1 and tests it directly).
+struct ccLayerX : public ccLayer
+{
+    ccLayerX()
+    {
+        sort.root = 0;
+        Init( 129, 0 );
+    }
+};
+
+// Retail also expands an inline ccAnm helper (it would belong in libccs2.h): _AnimateForward's
+// result, 0 without an animation. AnimateY stands in for it.
+inline int AnimateY( ccAnm *anm )
+{
+    return anm->anmIndex == 0 ? 0 : anm->_AnimateForward( anm->frameSpd );
+}
+
 void ccThGameOver( ccTscb *tscb )
 {
-    ccLayer *OverLay;                        // v0
-    ccStream *ccsc;                          // s3
-    ccAnm *over;                             // v0
-    int Wait;                                // s1
-    int AnmSW;                               // s0
-    unsigned char MainSW;                    // v0
-    int br;                                  // s0
-    ccGameOverNoise *GOnoiz;                 // v0
-    // TODO
+    ccLayer *OverLay;
+    ccStream *ccsc;
+    ccAnm *over;
+    int Wait;
+    int AnmSW;
+    unsigned char MainSW;
+    int br;
+    ccGameOverNoise *GOnoiz;
+
+    tscb->name = "GAME OVER";
+    tscb->mask |= 3;
+    GOnoiz = new ccGameOverNoise;
+    tscb->func = ccThGameOverDelete;
+    tscb->tmng = GOnoiz;
+    for ( br = 0; br < 180; br++ )
+    {
+        tscb->Breath( 1 );
+    }
+    MainSW = 1;
+    AnmSW = 0;
+    while ( MainSW )
+    {
+        tscb->Breath( 1 );
+        MainSW = GOnoiz->Main();
+    }
+    tscb->param[0] = 1;
+    while ( tscb->param[0] < 2 )
+    {
+        tscb->Breath( 1 );
+    }
+    for ( Wait = 0; Wait < 40; Wait++ )
+    {
+        tscb->Breath( 1 );
+    }
+    ccsc = ccStream::GetCCSAdrs( "over" );
+    OverLay = new ccLayerX;
+    over = new ccAnm;
+    over->SetAnm( ccsc, "ANM_xdggame0", 0 );
+    over->SetFogSw( 0 );
+    ccLayer::active = OverLay;
+    while ( !AnmSW )
+    {
+        tscb->Breath( 1 );
+        AnmSW = AnimateY( over );
+        over->Draw();
+    }
+    delete over;
+    delete OverLay;
+    tscb->mask &= ~1;
+    ccOpenGameOverMenu();
 }
 #endif
 
