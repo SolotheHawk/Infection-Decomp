@@ -10,7 +10,7 @@
 CC_DIR   := compilers/mwcps2-3.0.1-020123
 WIBO     := tools/bin/wibo
 MWCC     := $(WIBO) $(CC_DIR)/mwccps2.exe
-CFLAGS   := -c -O4,p -g -lang c++ -gccinc -I include
+CFLAGS   := -c -O4,p -g -lang c++ -gccinc -Iinclude
 export MWCIncludes := include
 
 HOSTCC   := gcc
