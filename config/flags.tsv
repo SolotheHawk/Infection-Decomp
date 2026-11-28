@@ -3,7 +3,7 @@
 # Evidence: "probe" = a function compiled and matched with these flags; "delay N/M" = of M leaf returns whose
 # last instruction could fill the jr delay slot, N did (-O4,p fills them, -O2 leaves a nop). "default" = no
 # evidence yet: confirm on the first match and update this row. -O2 and -O1 have matched the same probes so far.
-source/BreakMirror.cpp	-O2	delay 0/8
+source/BreakMirror.cpp	-O2,p	delay 0/8
 source/DataControl.cpp	-O2	delay 0/26
 source/MediaTbl.cpp	-O2	default (__sinit_MediaTbl.cpp matches, but tells no flags apart)
 source/NameCodeTbl.cpp	-O2	default (__sinit_NameCodeTbl.cpp matches, but tells no flags apart)
@@ -105,12 +105,12 @@ source/filelib.cpp	-O2	delay 0/14
 source/fobject.cpp	-O2	delay 0/13
 source/fractal.cpp	-O2	delay 0/23
 source/gamectrl.cpp	-O2	delay 0/20
-source/gameover.cpp	-O2	delay 0/17
+source/gameover.cpp	-O2,p	delay 0/17
 source/gimmick.cpp	-O2	probe (ccGimmick ctor, ccGimmickAffect; no loop to tell ,p)
 source/gmbox.cpp	-O2	delay 0/9
 source/gmcircle.cpp	-O2	delay 0/8
 source/gmetc.cpp	-O2	delay 0/12
-source/gmfood.cpp	-O2	delay 0/4
+source/gmfood.cpp	-O2,p	delay 0/4
 source/gmgate.cpp	-O2,p	delay 0/8
 source/gmidol.cpp	-O2,p	delay 0/4
 source/gmsymbol.cpp	-O2	delay 0/14
@@ -122,7 +122,7 @@ source/kyvia03.cpp	-O2	delay 0/24
 source/kyvia04.cpp	-O2	delay 0/39
 source/kyviaCore.cpp	-O2	delay 0/45
 source/kyviaGomora.cpp	-O2	delay 0/32
-source/lattice.cpp	-O2	delay 0/8
+source/lattice.cpp	-O2,p	delay 0/8
 source/loaddisp.cpp	-O2	delay 0/13
 source/mailer.cpp	-O2	delay 0/35
 source/mailtbl.cpp	-O2	default
@@ -151,7 +151,7 @@ source/skill.cpp	-O2	delay 0/53
 source/sndSYS.CPP	-O2	delay 0/28
 source/sndlib.cpp	-O2	delay 0/51
 source/snow.cpp	-O2	delay 0/22
-source/sobj.cpp	-O2	delay 0/11
+source/sobj.cpp	-O2,p	delay 0/11
 source/spc.cpp	-O2	delay 0/64
 source/stfroll.cpp	-O2	delay 0/22
 source/strdemo.cpp	-O2	delay 0/33

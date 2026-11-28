@@ -1,6 +1,36 @@
 // gmfood.cpp -- TODO: one-line purpose
 
 #include "source/gmfood.h"
+#include <math.h>
+
+#include "source/calc.h"
+#include "source/enesub.h"
+#include "source/entctrl.h"
+#include "source/player.h"
+#include "system/libcc3d.h"
+#include "system/libccs2.h"
+#include "system/libhit.h"
+
+// each food's motion, indexed by foodId
+static char foodAnimTbl[16][1][30] =
+{
+    { "ANM_xgfood00a" },
+    { "ANM_xgfood01a" },
+    { "ANM_xgfood02a" },
+    { "ANM_xgfood03a" },
+    { "ANM_xgfood04a" },
+    { "ANM_xgfood05a" },
+    { "ANM_xgfood06a" },
+    { "ANM_xgfood07a" },
+    { "ANM_xgfood08a" },
+    { "ANM_xgfood09a" },
+    { "ANM_xgfood0aa" },
+    { "ANM_xgfood0ba" },
+    { "ANM_xgfood0ca" },
+    { "ANM_xgfood0da" },
+    { "ANM_xgfood0ea" },
+    { "ANM_xgfood0fa" },
+};
 
 /*
 ================
@@ -30,15 +60,57 @@ ccGimFood::ccGimFood
 ================
 */
 #ifdef NON_MATCHING // 00458280 __ct__9ccGimFoodFP7ccEntry
+struct ccClumpX : public ccClump
+{
+    ccClumpX( ccClumpChunk *chunk ) { Init( chunk ); }
+};
+
 ccGimFood::ccGimFood( ccEntry *ent )
 {
-    ccAnm *lanm;                             // s1
-    ccClump *lclump;                         // v0
-    ccStream *lccsc;                         // s0
-    ccCharBaseParam *bParam;                 // v0
-    float lposp[4];                          // sp+80
-    ccEntryParam *lep;                       // s1
-    // TODO
+    ccAnm *lanm;
+    ccClump *lclump;
+    ccStream *lccsc;
+    ccCharBaseParam *bParam;
+    float lposp[4];
+    ccEntryParam *lep;
+
+    lep = ent->ep;
+    ccEntryParamCopy( &entParam, lep );
+    sceVu0CopyVector( pos, lep->pos );
+    ccTransPosW2P( lposp, lep->pos );
+    sceVu0CopyVector( posP, lposp );
+    sceVu0CopyVector( dirc, lep->dirc );
+    gimId = lep->id;
+    foodId = gimId - 22;
+    SetBaseParam( ccGetGimmickParam( gimId ) );
+    actNum = 0;
+    scale[0] = scale[1] = scale[2] = scale[3] = 1.0f;
+    deg[0] = 0;
+    deg[1] = 0;
+    deg[2] = 0;
+    initDirc = dirc[2];
+    springCnt = springDec = springZoom = 0.0f;
+    rollCnt = rollStab = rollDump = 0;
+    roll[0] = 0.0f;
+    roll[1] = 0.0f;
+    roll[2] = 0.0f;
+    roll[3] = 1.0f;
+    perceive = 0;
+    bParam = base;
+    sceVu0CopyVector( bodyHit.pos, pos );
+    bodyHit.radius = bParam->width;
+    bodyHit.height = bParam->height / 2;
+    bodyHit.type = bParam->type;
+    bodyHit.SetHitSW( 1 );
+    lccsc = ent->ccsc;
+    ccsc = lccsc;
+    lclump = new ccClumpX( (ccClumpChunk *)lccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
+    clump = lclump;
+    lanm = new ccAnm;
+    anm = lanm;
+    lanm->ApplyClump( lclump, lccsc );
+    lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunkAdrsF( foodAnimTbl[foodId][0], 0 ), 0 );
+    destFunc = ccDestGimFood;
 }
 #endif
 
@@ -47,13 +119,41 @@ ccGimFood::ccGimFood( ccEntry *ent )
 ccGimFood::actRolling
 ================
 */
-#ifdef NON_MATCHING // 00458580 actRolling__9ccGimFoodFv
 void ccGimFood::actRolling()
 {
-    int yrollEnd;                            // s0
-    // TODO
+    int yrollEnd;
+
+    yrollEnd = 0;
+    if ( fabs( roll[1] ) < 0.01f )
+    {
+        roll[1] = ccGetDircChgF( dirc[1], 0.0f, rollStab );
+        if ( fabs( roll[1] ) < 0.01f )
+        {
+            yrollEnd = 1;
+        }
+    }
+    else
+    {
+        dirc[1] += roll[1];
+        if ( dirc[1] > PI )
+        {
+            dirc[1] -= 2.0f * PI;
+        }
+        if ( dirc[1] < -PI )
+        {
+            dirc[1] += 2.0f * PI;
+        }
+        ccSetDirc( &roll[1], 0.0f, rollDump );
+    }
+    if ( yrollEnd )
+    {
+        roll[1] = 0.0f;
+        roll[0] = 0.0f;
+        dirc[1] = 0.0f;
+        dirc[0] = 0.0f;
+        rollCnt = 0;
+    }
 }
-#endif
 
 /*
 ================
