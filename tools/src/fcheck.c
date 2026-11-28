@@ -406,6 +406,31 @@ static const char *SameReferent( const Obj *ob, const ORel *orl, int32_t oadd, c
     }
 }
 
+/* the addend of an object HI16/LO16 relocation: paired with the next LO16 of the same symbol (a LO16 with
+   the HI16 before it), the two halves combined; returns 0 when it has no partner (the addend is then its
+   own half alone) */
+static int ObjHiLoAddend( const ORel *rel, int nrel, const ORel *orl, const uint8_t *text, uint32_t ow, int32_t *add )
+{
+    uint32_t ohi = orl->type == R_MIPS_HI16 ? ow : 0, olo = orl->type == R_MIPS_LO16 ? ow : 0;
+    int m, found = 0;
+    for ( m = 0; m < nrel; m++ )
+    {
+        const ORel *p = &rel[m];
+        if ( p->sym != orl->sym ) continue;
+        if ( orl->type == R_MIPS_HI16 && p->type == R_MIPS_LO16 && p->off > orl->off ) { olo = rd32( text + p->off ); found = 1; break; }
+        if ( orl->type == R_MIPS_LO16 && p->type == R_MIPS_HI16 && p->off < orl->off ) { ohi = rd32( text + p->off ); found = 1; }
+    }
+    *add = (int32_t)( ( ohi & 0xffff ) << 16 ) + (int16_t)( olo & 0xffff );
+    return found;
+}
+
+/* a HI16 or LO16 word with the address `full` written into its field (HI16 rounded for the signed LO16) */
+static uint32_t HiLoField( uint32_t ow, uint8_t type, uint32_t full )
+{
+    return type == R_MIPS_HI16 ? ( ow & 0xffff0000 ) | ( ( ( full + 0x8000 ) >> 16 ) & 0xffff )
+                               : ( ow & 0xffff0000 ) | ( full & 0xffff );
+}
+
 /* a word relocated against a symbol the object leaves undefined and retail defines without leaving a
    relocation (linker-generated: __static_init, __exception_table_start__, ...): the word as the linker made
    it, from the retail symbol's value; 0 if the symbol isn't such a one */
@@ -413,8 +438,7 @@ static int LinkerWord( const Obj *ob, const ORel *rel, int nrel, const ORel *orl
                        uint32_t *out )
 {
     const uint8_t *s = Sym( ob, orl->sym );
-    uint32_t v, ohi = 0, olo = 0;
-    int m, found = 0;
+    uint32_t v;
     int32_t add;
     if ( rd16( s + 14 ) != 0 || !RSymByName( SymName( ob, orl->sym ), &v ) ) return 0;
     switch ( orl->type )
@@ -424,18 +448,8 @@ static int LinkerWord( const Obj *ob, const ORel *rel, int nrel, const ORel *orl
         return 1;
     case R_MIPS_HI16:
     case R_MIPS_LO16:
-        for ( m = 0; m < nrel; m++ )
-        {
-            const ORel *p = &rel[m];
-            if ( p->sym != orl->sym ) continue;
-            if ( orl->type == R_MIPS_HI16 && p->type == R_MIPS_LO16 && p->off > orl->off ) { ohi = ow; olo = rd32( text + p->off ); found = 1; break; }
-            if ( orl->type == R_MIPS_LO16 && p->type == R_MIPS_HI16 && p->off < orl->off ) { ohi = rd32( text + p->off ); olo = ow; found = 1; }
-        }
-        if ( !found ) return 0;
-        add = (int32_t)( ( ohi & 0xffff ) << 16 ) + (int16_t)( olo & 0xffff );
-        v += add;
-        *out = orl->type == R_MIPS_HI16 ? ( ow & 0xffff0000 ) | ( ( ( v + 0x8000 ) >> 16 ) & 0xffff )
-                                        : ( ow & 0xffff0000 ) | ( v & 0xffff );
+        if ( !ObjHiLoAddend( rel, nrel, orl, text, ow, &add ) ) return 0;
+        *out = HiLoField( ow, orl->type, v + add );
         return 1;
     }
     return 0;
@@ -534,18 +548,10 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
             case R_MIPS_LO16:
             {
                 /* pair HI16 with the next LO16 of the same symbol (and LO16 with its HI16) on both sides */
-                uint32_t ohi = 0, olo = 0, rhi = 0, rlo = 0, m;
-                int found = 0;
+                uint32_t rhi = 0, rlo = 0, m;
+                int found;
                 mask = 0xffff0000;
-                for ( m = 0; m < (uint32_t)nrel; m++ )
-                {
-                    ORel *p = &rel[m];
-                    if ( p->sym != orl->sym ) continue;
-                    if ( orl->type == R_MIPS_HI16 && p->type == R_MIPS_LO16 && p->off > orl->off ) { ohi = ow; olo = rd32( text + p->off ); found = 1; break; }
-                    if ( orl->type == R_MIPS_LO16 && p->type == R_MIPS_HI16 && p->off < orl->off ) { ohi = rd32( text + p->off ); olo = ow; found = 1; }
-                }
-                if ( !found ) { ohi = orl->type == R_MIPS_HI16 ? ow : 0; olo = orl->type == R_MIPS_LO16 ? ow : 0; }
-                oadd = (int32_t)( ( ohi & 0xffff ) << 16 ) + (int16_t)( olo & 0xffff );
+                ObjHiLoAddend( rel, nrel, orl, text, ow, &oadd );
                 /* retail: the same pairing over its own relocations, by symbol, anywhere in the function
                    (a lui can be scheduled far from its addiu, and one lui can serve several) */
                 found = 0;
@@ -562,11 +568,7 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
                     }
                 }
                 rtarget = ( ( rhi & 0xffff ) << 16 ) + (int16_t)( rlo & 0xffff );
-                {
-                    uint32_t full = RSymValue( rr->sym ) + oadd;
-                    final = orl->type == R_MIPS_HI16 ? ( ow & mask ) | ( ( ( full + 0x8000 ) >> 16 ) & 0xffff )
-                                                     : ( ow & mask ) | ( full & 0xffff );
-                }
+                final = HiLoField( ow, orl->type, RSymValue( rr->sym ) + oadd );
                 if ( !found ) { why = "unpaired retail HI16/LO16"; }
                 break;
             }
