@@ -1,6 +1,7 @@
-// fade.cpp -- TODO: one-line purpose
+// fade.cpp -- screen fade and flash effects
 
 #include "system/fade.h"
+#include "system/system.h"
 
 /*
 ================
@@ -48,6 +49,7 @@ void ccScFade::Init()
 ccScFade::SendPacket
 ================
 */
+// open: not started (64-bit colour lerp over scratchpad S, ccDma packet build, ccFadeGIFtag)
 #ifdef NON_MATCHING // 0015fb80 SendPacket__8ccScFadeFv
 void ccScFade::SendPacket()
 {
@@ -235,10 +237,25 @@ void ccScFade::DeleteFade( int pn )
 ccScFade::SetTag
 ================
 */
-#ifdef NON_MATCHING // 00160530 SetTag__8ccScFadeFP13ccScFadeTexDL
 void ccScFade::SetTag( ccScFadeTexDL *t )
 {
-    // TODO
+    *(u_long128 *)&t->nextTag = 0;
+    t->nextTag.p[0] = 0x11000000;
+    t->nextTag.p[1] = 0x50000006;
+    *(u_long128 *)&t->giftag = 0;
+    t->giftag.NLOOP = 5;
+    t->giftag.EOP = 1;
+    t->giftag.NREG = 1;
+    t->giftag.REGS0 = 14;
+    t->testaddr = 0x47;
+    *(unsigned long *)&t->test = 0x30000;
+    t->zbufaddr = 0x4e;
+    *(unsigned long *)&t->zbuf = ccSys->zbuf_1 | (unsigned long)1 << 32;
+    t->alpha1addr = 0x42;
+    *(unsigned long *)&t->alpha1 = 0x44;
+    t->pabeaddr = 0x49;
+    *(unsigned long *)&t->pabe = 0;
+    t->fba1addr = 0x4a;
+    *(unsigned long *)&t->fba1 = 0;
 }
-#endif
 
