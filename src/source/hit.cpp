@@ -1,4 +1,4 @@
-// hit.cpp -- TODO: one-line purpose
+// hit.cpp -- land hit checks against the current area
 
 #include "source/hit.h"
 #include "source/camera.h"
