@@ -253,6 +253,8 @@ public:
     int _AnimateForward( unsigned int addframe );
     void SetAnmCtrlWork( ccAnmCtrlWork *wp, int time );
     void *GetSubstAdrsF( char const *name, bool  );
+    // invented name: a light of the animation, by name (retail evaluates the name before the ccAnm)
+    void *GetLight( char const *name ) { return GetSubstAdrsF( name, 0 ); }
     void Draw();
     void SetUV( int u, int v, ccMaterialChunk *check, int mask );
     void SetAnm( ccStream *ccsc, char *name, unsigned int chgframe );

@@ -195,6 +195,14 @@ struct ccFSAAInfo
 class ccSystem
 {   // size 0xe40
 public:
+    // invented name: stores the background colour and writes it, opaque, into both frame buffers' clear
+    // colour (retail inlines this at 26 GCMN sites)
+    void SetBGColor( unsigned int color )
+    {
+        bgColor = color;
+        *(unsigned long *)&db.clear0.rgbaq = *(unsigned long *)&db.clear1.rgbaq =
+            (unsigned long)( bgColor | 0x80000000 ) | ( (unsigned long)0x3f800000 << 32 );
+    }
     void SetScreenModeMain();
     void RefrashDMA();
     void SetFrameRate( int frame );

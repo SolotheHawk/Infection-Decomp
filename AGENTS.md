@@ -40,6 +40,10 @@ info (every type, member, parameter and local, with locals' registers), line tab
   - A global every retail access reaches absolutely (`lui`/`lw`), never gp-relative, is declared
     `__attribute__( ( section( ".data" ) ) )` (`volumeNum` in `mcard.h`).
   - `-g` doesn't change code; it gives every function its own section, as in retail.
+  - **Inline definition order changes code.** How many inline functions a unit has seen defined before a call
+    changes the order MW evaluates an inlined helper's arguments in (area03's fog helper matches only after three
+    other inlines; the enemy units' float-argument walls look the same). When the order of argument loads is
+    the only difference, look for a missing or misplaced inline helper before calling it a wall.
 - **SCE SDK libraries** (ee-gcc 2.9x): prebuilt library code, linked from the original bytes, not decompiled,
   not counted. **MSL** (Metrowerks' C++ library: `std::vector` and friends): the same.
 - Disassembler: `tools/binutils/mips-ps2-decompals-objdump`. Downloaded toolchains live in `compilers/`,

@@ -20,6 +20,8 @@ struct ccSpcParam;
 class ccSaveData
 {   // size 0x8530
 public:
+    // invented name: a gate list mark (retail loads saveData before computing the index)
+    int GetGateListMark( int t, int n ) { return gateListMark[t][n]; }
     void DelPlItem( int ca, int iid, int n );
     void InitSpcParam();
     int CheckEventEntry( int num );
