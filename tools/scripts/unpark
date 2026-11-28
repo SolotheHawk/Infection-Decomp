@@ -2,19 +2,48 @@
 # unpark UNIT SYMBOL...     move matched functions out of their NON_MATCHING blocks: drops the park note
 # above each (the // lines between its banner and the #ifdef), the #ifdef, its #endif, and the scaffold's
 # register notes on the locals (`// v0`, `// sp+80`). Run `match UNIT` afterwards.
+# unpark -a [UNIT...]       every parked function that now matches (all units if none given), found by
+#                           compiling the parked bodies (build/parked/, as `match -n`); prints what moved.
+#                           Skips a block whose #ifdef line says MATCH-PENDING (byte-exact but not
+#                           a match: stand-in helpers, a local census retail doesn't have). Anything it
+#                           moves still needs `rules` and the reader test before it is kept.
 source "$(dirname "$0")/common.sh"
-u=${1:?usage: unpark UNIT SYMBOL...}; shift
+
+unpark_syms() {
+  perl -e '
+      my ( $file, @syms ) = @ARGV;
+      local $/; open my $f, "<", $file or die "$file: $!\n"; my $t = <$f>; close $f;
+      for my $s ( @syms )
+      {
+          # the park note: the // lines directly above the #ifdef (after the banner, or after data the
+          # unit defines between banner and function)
+          $t =~ s{(^|\n)(?://[^\n]*\n)*#ifdef NON_MATCHING // [0-9a-f]+ \Q$s\E(?![A-Za-z0-9_])[^\n]*\n(.*?)\n#endif\n}{
+              my ( $lead, $b ) = ( $1, $2 );
+              $b =~ s{^(    \S[^\n]*?;)\s+// (?:[vast]\d|s8|fp|ra|\$?f\d+|sp\+\d+)\s*$}{$1}mg;
+              "$lead$b\n" }se or die "$file: $s is not parked\n";
+      }
+      open $f, ">", $file or die; print $f $t; close $f;
+  ' "src/$1" "${@:2}"
+}
+
+if [ "$1" = -a ]; then
+  shift
+  units=("$@")
+  [ ${#units[@]} -gt 0 ] || mapfile -t units < <(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.c' . | sed 's|^\./||' | sort)
+  for u in "${units[@]}"; do
+    o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}
+    make -s tools "$o" >/dev/null 2>&1 || { echo "$u: parked build fails (match -n $u)"; continue; }
+    parked=$(grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | grep -v 'MATCH-PENDING' |
+             grep -oE '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' | awk '{print $NF}' | sort)
+    ok=$(tools/build/fcheck -u "$u" "$o" | awk '/^MATCH/{print $2}' | sort)
+    todo=$(comm -12 <(echo "$parked") <(echo "$ok"))
+    [ -n "$todo" ] || continue
+    unpark_syms "$u" $todo && echo "$u: $(echo $todo)"
+  done
+  exit 0
+fi
+
+u=${1:?usage: unpark UNIT SYMBOL... | unpark -a [UNIT...]}; shift
 [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
-[ $# -gt 0 ] || { echo "usage: unpark UNIT SYMBOL..."; exit 2; }
-perl -e '
-    my ( $file, @syms ) = @ARGV;
-    local $/; open my $f, "<", $file or die "$file: $!\n"; my $t = <$f>; close $f;
-    for my $s ( @syms )
-    {
-        $t =~ s{\*/\n((?://[^\n]*\n)*)#ifdef NON_MATCHING // [0-9a-f]+ \Q$s\E(?![A-Za-z0-9_])[^\n]*\n(.*?)\n#endif\n}{
-            my $b = $2;
-            $b =~ s{^(    \S[^\n]*?;)\s+// (?:[vast]\d|s8|fp|ra|\$?f\d+|sp\+\d+)\s*$}{$1}mg;
-            "*/\n$b\n" }se or die "$file: $s is not parked\n";
-    }
-    open $f, ">", $file or die; print $f $t; close $f;
-' "src/$u" "$@"
+[ $# -gt 0 ] || { echo "usage: unpark UNIT SYMBOL... | unpark -a [UNIT...]"; exit 2; }
+unpark_syms "$u" "$@"

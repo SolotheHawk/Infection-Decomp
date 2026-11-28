@@ -200,7 +200,7 @@ void ccDfComp::Clear()
 ccDfComp::Init
 ================
 */
-#ifdef NON_MATCHING // 00400da0 Init__8ccDfCompFv
+#ifdef NON_MATCHING // 00400da0 Init__8ccDfCompFv MATCH-PENDING: exact through a stand-in area accessor
 // Byte-exact, parked: ccMenu has no declaration in menu.h yet, and retail reads game->area with a
 // full lw, which a direct member read narrows to lh; an inline ccGame accessor explains it. Both
 // below are stand-ins: the accessor (invented name) belongs in mother.h as ccGame::GetArea.

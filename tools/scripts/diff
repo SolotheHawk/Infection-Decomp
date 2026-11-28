@@ -1,11 +1,20 @@
 #!/bin/bash
 # diff [-n] UNIT SYMBOL     retail (left) and compiled (right) disassembly side by side; a * marks each word
 # fcheck rejects; after the compiled side, the relocated word's symbol and the reason fcheck gives.
-#   -n   the parked (NON_MATCHING) body, from build/parked/ (as `match -n`)
+#   -n     the parked (NON_MATCHING) body, from build/parked/ (as `match -n`)
+#   -c N   rows of context around each differing word (default 3); -a every row
+# Rows with no differing word within the context are folded into one "... N matching rows" line.
 source "$(dirname "$0")/common.sh"
-dir=obj
-[ "$1" = -n ] && { dir=parked; shift; }
-u=${1:?usage: diff [-n] UNIT SYMBOL}; s=${2:?usage: diff [-n] UNIT SYMBOL}
+dir=obj; ctx=3
+while [ "${1#-}" != "$1" ]; do
+  case "$1" in
+    -n) dir=parked; shift;;
+    -a) ctx=-1; shift;;
+    -c) ctx=${2:?-c needs a number}; shift 2;;
+    *) echo "usage: diff [-n] [-a | -c N] UNIT SYMBOL"; exit 2;;
+  esac
+done
+u=${1:?usage: diff [-n] [-a | -c N] UNIT SYMBOL}; s=${2:?usage: diff [-n] [-a | -c N] UNIT SYMBOL}
 o=$(obj_of "$u"); o=${o/build\/obj\//build/$dir/}
 make -s tools "$o" || exit 2
 row=$(awk -F'\t' -v s="$s" -v u="$u" '$7==s && ($4==u || $4=="?" || $4 ~ /\.h$/)' "$FT" | head -1)
@@ -16,9 +25,18 @@ tools/scripts/disasm "$s" "$ovl" | awk '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0
 $OD -d -z --disassemble="$s" "$o" | awk '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,""); print}' > "$R"
 tools/build/fcheck -v -u "$u" -s "$s" "$o" > "$V"
 # fcheck -v word lines: "  offset mark retail | compiled [symbol] [reason]"
-awk 'FNR==NR { if ($0 ~ /^    +[0-9a-f]+ /) { n++; mark[n] = ($2 == "*") ? "*" : " "; r = $0; sub(/.*\| [0-9a-f]+ ?/, "", r); why[n] = r } next }
+awk -v ctx="$ctx" 'FNR==NR { if ($0 ~ /^    +[0-9a-f]+ /) { n++; mark[n] = ($2 == "*") ? "*" : " "; r = $0; sub(/.*\| [0-9a-f]+ ?/, "", r); why[n] = r } next }
      FILENAME == ARGV[2] { left[++nl] = $0; next }
      { right[++nr] = $0 }
      END { m = nl > nr ? nl : nr
-           for (i = 1; i <= m; i++) printf "%4x %s %-40.40s | %-40.40s %s\n", (i - 1) * 4, (i in mark) ? mark[i] : " ", left[i], right[i], why[i] }' "$V" "$L" "$R"
+           # a row is shown when a differing word (or a size difference: rows past either end) is within ctx
+           for (i = 1; i <= m; i++) bad[i] = (mark[i] == "*") || i > nl || i > nr
+           for (i = 1; i <= m; i++) {
+             show = ctx < 0
+             for (k = i - ctx; !show && k <= i + ctx; k++) if (k >= 1 && k <= m && bad[k]) show = 1
+             if (!show) { skip++; continue }
+             if (skip) { printf "     ... %d matching rows\n", skip; skip = 0 }
+             printf "%4x %s %-40.40s | %-40.40s %s\n", (i - 1) * 4, (i in mark) ? mark[i] : " ", left[i], right[i], why[i]
+           }
+           if (skip) printf "     ... %d matching rows\n", skip }' "$V" "$L" "$R"
 head -1 "$V"

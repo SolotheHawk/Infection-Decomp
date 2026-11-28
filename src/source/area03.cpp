@@ -32,7 +32,7 @@ LIGHT_INFO eventarea03Light[1] =
     { 0, "LGT_se2_1lig1" },
 };
 
-#ifdef NON_MATCHING // 00403590 __ct__11EVENTAREA03Fv
+#ifdef NON_MATCHING // 00403590 __ct__11EVENTAREA03Fv MATCH-PENDING: exact through stand-in helpers (invented names)
 // Byte-exact, parked: retail inlines four helpers whose classes live in shared headers. These are
 // stand-ins with invented names; each belongs in its class's header as an inline member:
 //   ccSystem::SetBGColor( color )            system.h     (26 GCMN sites store bgColor and both clear rgbaq)

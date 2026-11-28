@@ -1,0 +1,35 @@
+#!/bin/bash
+# check     every merge check in one run, with a short summary (a lane before its merge, main after one):
+#           headers, rule findings, parked functions that now match, the byte gate, both progress numbers.
+#           Needs a committed tree (the gate does). Prints only summary lines, plus the findings that block.
+source "$(dirname "$0")/common.sh"
+fail=0
+make -s tools || exit 2
+
+ht=$(tools/scripts/headertest 2>&1)
+echo "$ht" | grep -E '^(compile|declarations|layouts):' | sed 's/ (.*//'
+echo "$ht" | grep -q '^compile: exit 0' || fail=1
+
+# [match] findings block a match; advisories are only counted
+r=$(find src include -name '*.cpp' -o -name '*.c' -o -name '*.h' | sort | xargs tools/build/rules)
+nm=$(echo "$r" | awk -F'\t' '$3=="match"' | grep -c .); na=$(echo "$r" | awk -F'\t' '$3=="advisory"' | grep -c .)
+echo "rules: $nm [match] findings, $na advisory"
+echo "$r" | awk -F'\t' '$3=="match" { print "  " $1 "  " $2 "  " $4 "  " $5 }'
+
+# parked functions that compile byte-exact now (not MATCH-PENDING-marked): candidates for `unpark -a`
+cand=""
+for u in $(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.c' . | sed 's|^\./||' | sort); do
+  o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}
+  make -s "$o" >/dev/null 2>&1 || continue
+  parked=$(grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | grep -v MATCH-PENDING |
+           grep -oE '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' | awk '{print $NF}' | sort)
+  hit=$(comm -12 <(echo "$parked") <(tools/build/fcheck -u "$u" "$o" | awk '/^MATCH/{print $2}' | sort))
+  [ -n "$hit" ] && cand="$cand  $u: $(echo $hit)"$'\n'
+done
+echo "parked but exact: $(printf '%s' "$cand" | grep -c .) units (unpark -a, after reading them)"
+printf '%s' "$cand"
+
+g=$(tools/scripts/gate 2>&1)
+echo "$g" | grep -E '^data:' ; echo "$g" | grep -E '^GATE' || { echo "$g" | tail -5; fail=1; }
+tools/scripts/report | tail -3
+exit $fail

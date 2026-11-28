@@ -126,7 +126,7 @@ ccChgate::ccChgate( ccEntry *ent )
 ccChgate::main
 ================
 */
-#ifdef NON_MATCHING // 00459280 main__8ccChgateFv
+#ifdef NON_MATCHING // 00459280 main__8ccChgateFv MATCH-PENDING: exact through stand-in ccAnm helpers
 // Parked: retail expands two inline ccAnm animate helpers (they belong in libccs2.h): one that
 // steps an animation if it has one, and one that returns _AnimateForward's result, 0 without an
 // animation. AnimateX and AnimateY stand in for them.

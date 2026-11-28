@@ -65,7 +65,7 @@ mwLoadOverlay
 */
 // parked: byte-exact only with bss and header locals, which retail's debug info doesn't record (a
 // fakematch: the original kept the values in compiler temporaries)
-#ifdef NON_MATCHING // 001002c0 mwLoadOverlay
+#ifdef NON_MATCHING // 001002c0 mwLoadOverlay MATCH-PENDING: needs bss and header locals retail doesn't record
 int mwLoadOverlay( char *pFilePath, void *pAddress )
 {
     int size;
