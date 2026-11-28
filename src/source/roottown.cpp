@@ -14,9 +14,15 @@ extern ccDrawEnv *cc3d;
 // belongs in a shared header (source/world_man.h)
 extern WORLD_MAN *worldman;
 
-// invented name: every caller of ccLightGrp::DelGrp on cc3d (gmetc, enesub,
-// ...) loads the light before cc3d, which only an inline helper taking the
-// light as its argument explains; it belongs in a shared header
+/*
+================
+ccDelLight
+
+invented name: every caller of ccLightGrp::DelGrp on cc3d (gmetc, enesub,
+...) loads the light before cc3d, which only an inline helper taking the
+light as its argument explains; it belongs in a shared header
+================
+*/
 inline void ccDelLight( ccLight *light )
 {
     cc3d->lightGrp.DelGrp( light );

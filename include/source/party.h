@@ -17,11 +17,14 @@ public:
     void InitParty();
     int CheckMemberID( int spcID );
     int AddMember( int spcID );
+    unsigned char CheckAnnihilation();      // invented name: inline, see party.cpp
 
     ccChar * memberChar[3];                      // 0x00
     int memberID[3];                             // 0x0c
     int num;                                     // 0x18
 };
+extern ccParty ccPartyManager;
+
 int checkPartyMenberNum( int n );
 int getPartyMenberID( int n );
 int getPartyMenberNum();

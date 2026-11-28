@@ -137,7 +137,7 @@ source/mpeg.cpp	-O2	probe: voBufIsFull
 source/mwUtils_PS2.c	-O2	delay 0/3; mwLoadOverlay byte-exact at -O2 (probe SDK declarations); -O3 and up change mwInit and mwBload
 source/opening.cpp	-O2	delay 0/31
 source/particle.cpp	-O2	delay 0/41
-source/party.cpp	-O2	delay 0/10
+source/party.cpp	-O2,p -inline auto	probe (CheckMemberID, DelMember: out-of-line and also inlined into checkPartyMenberNum, resignParty, which only -inline auto does; loop-exit nops need ,p)
 source/personal.cpp	-O2	delay 0/163
 source/pgbreed.cpp	-O2	delay 0/29
 source/pgrider.cpp	-O2	delay 0/17
