@@ -57,7 +57,7 @@ source/enemy2.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after 
 source/enemy3.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1, nop at the ctor loop exit (,p)
 source/enemy4.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1, nop at the ctor loop exit (,p)
 source/enemyA.cpp	-O2	delay 0/7
-source/enemyB.cpp	-O2	delay 0/8
+source/enemyB.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enemyC.cpp	-O2	delay 0/9
 source/enemyD.cpp	-O2	delay 0/9
 source/enemyE.cpp	-O2	delay 0/7
