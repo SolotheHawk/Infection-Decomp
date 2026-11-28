@@ -10,13 +10,13 @@ source/NameCodeTbl.cpp	-O2	default (__sinit_NameCodeTbl.cpp matches, but tells n
 source/NameEntry.cpp	-O2	delay 0/49
 source/acces.cpp	-O2	delay 0/17
 source/area.cpp	-O2,p	probe (~EVENTAREA: the loop-exit nops need -O2,p)
-source/area01.cpp	-O2	delay 0/7
-source/area02.cpp	-O2	delay 0/9
+source/area01.cpp	-O2,p	probe: DrawBG/DrawFloor (loop-exit nop needs ,p)
+source/area02.cpp	-O2,p	probe: DrawBG/DrawFloor (loop-exit nop needs ,p)
 source/area03.cpp	-O2,p	delay 0/5; probe: DrawFloor (loop-exit nop needs ,p)
-source/area04.cpp	-O2	delay 0/7
-source/area05.cpp	-O2	delay 0/7
-source/area06.cpp	-O2	delay 0/7
-source/area07.cpp	-O2	delay 0/8
+source/area04.cpp	-O2,p	probe: DrawBG/DrawFloor (loop-exit nop needs ,p)
+source/area05.cpp	-O2,p	probe: DrawBG/DrawFloor (loop-exit nop needs ,p)
+source/area06.cpp	-O2,p	probe: DrawBG/DrawFloor (loop-exit nop needs ,p)
+source/area07.cpp	-O2,p	probe: DrawBG/DrawFloor (loop-exit nop needs ,p)
 source/areab0.cpp	-O2	delay 0/8
 source/areabk0.cpp	-O2	delay 0/12
 source/audio.cpp	-O2	delay 0/21
