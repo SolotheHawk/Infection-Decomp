@@ -11,6 +11,7 @@ void *memset( void *s, int c, unsigned int n );
 char *strcpy( char *dst, const char *src );
 char *strcat( char *dst, const char *src );
 char *strupr( char *str );      // MSL's extension
+int strcmp( const char *s1, const char *s2 );
 
 #ifdef __cplusplus
 }

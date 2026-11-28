@@ -10,6 +10,7 @@ extern "C" {
 #endif
 
 struct SemaParam;   // system/system.h (its layout is in the retail debug info)
+struct ThreadParam; // system/thread.h (its layout is in the retail debug info)
 
 int FlushCache( int operation );
 int GetThreadId( void );
@@ -21,6 +22,12 @@ int SignalSema( int semaId );
 int WaitSema( int semaId );
 int DIntr( void );
 int EIntr( void );
+int CreateThread( struct ThreadParam *param );
+int StartThread( int threadId, void *arg );
+int ReferThreadStatus( int threadId, struct ThreadParam *status );
+int TerminateThread( int threadId );
+int DeleteThread( int threadId );
+int ResumeThread( int threadId );
 
 #ifdef __cplusplus
 }

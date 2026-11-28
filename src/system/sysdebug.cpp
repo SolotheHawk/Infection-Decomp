@@ -121,7 +121,7 @@ int ccSysMenuItemPush::MenuFunc()
     {
         if ( func )
         {
-            func( this );
+            ( (void (*)( ccSysMenuItemPush * ))func )( this );
         }
         resetEvent = 0x800;
     }
@@ -160,7 +160,7 @@ int ccSysMenuItemSel::MenuFunc()
         }
         if ( ( event & 0x800 ) && func )
         {
-            func( this );
+            ( (void (*)( ccSysMenuItemSel * ))func )( this );
         }
     }
     return 0;

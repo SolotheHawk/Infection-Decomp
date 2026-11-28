@@ -8,16 +8,6 @@
 #include "source/calc.h"
 
 // stand-ins for declarations sdk/libvu0.h and math.h lack (shared headers belong to the orchestrator)
-#ifdef NON_MATCHING
-extern "C" {
-void sceVu0RotMatrixX( sceVu0FMATRIX m0, sceVu0FMATRIX m1, float rx );
-void sceVu0RotMatrixZ( sceVu0FMATRIX m0, sceVu0FMATRIX m1, float rz );
-void sceVu0InversMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1 );
-void sceVu0FTOI4Vector( sceVu0IVECTOR v0, sceVu0FVECTOR v1 );
-float tanf( float x );
-}
-#endif
-
 /*
 ================
 ccView::GetWindowPos
@@ -49,7 +39,6 @@ void ccView::GetScreenClip( float *pos )
 ccView::GetScreenClip
 ================
 */
-#ifdef NON_MATCHING // 00104a60 GetScreenClip__6ccViewFPi MATCH-PENDING: sceVu0 declaration missing from sdk/libvu0.h (stand-in extern in this unit)
 void ccView::GetScreenClip( int *pos )
 {
     sceVu0FVECTOR v;
@@ -60,14 +49,12 @@ void ccView::GetScreenClip( int *pos )
     v[3] = bboxClipMax[1];
     sceVu0FTOI4Vector( pos, v );
 }
-#endif
 
 /*
 ================
 ccView::SetAspect
 ================
 */
-#ifdef NON_MATCHING // 00104e40 SetAspect__6ccViewFff MATCH-PENDING: sceVu0 declaration missing from sdk/libvu0.h (stand-in extern in this unit)
 void ccView::SetAspect( float _ax, float _ay )
 {
     struct S
@@ -96,14 +83,12 @@ void ccView::SetAspect( float _ax, float _ay )
     sceVu0MulMatrix( layer_screen, s->m1, s->m0 );
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
 ccView::SetLayerCenter
 ================
 */
-#ifdef NON_MATCHING // 00105080 SetLayerCenter__6ccViewFff MATCH-PENDING: sceVu0 declaration missing from sdk/libvu0.h (stand-in extern in this unit)
 void ccView::SetLayerCenter( float _fcx, float _fcy )
 {
     struct S
@@ -132,7 +117,6 @@ void ccView::SetLayerCenter( float _fcx, float _fcy )
     sceVu0MulMatrix( layer_screen, s->m1, s->m0 );
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
@@ -181,7 +165,6 @@ void ccView::SetFrame( float x, float y, float w, float h, float cx, float cy, f
 ccView::SetView
 ================
 */
-#ifdef NON_MATCHING // 001052c0 SetView__6ccViewFRC5ccCamPA4_f MATCH-PENDING: sceVu0 declaration missing from sdk/libvu0.h (stand-in extern in this unit); tanf missing from math.h
 void ccView::SetView( ccCam const &cam, float (*mat)[4] )
 {
     struct S
@@ -224,7 +207,6 @@ void ccView::SetView( ccCam const &cam, float (*mat)[4] )
     sceVu0MulMatrix( world_screen, s->m1, s->m0 );
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================

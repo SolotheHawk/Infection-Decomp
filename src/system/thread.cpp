@@ -1,5 +1,7 @@
 // thread.cpp -- cooperative thread control blocks (ccTscb) over the EE kernel threads
 
+#include <math.h>
+#include <string.h>
 #include "system/thread.h"
 #include "system/system.h"
 #include "system/sysmem.h"
@@ -7,16 +9,7 @@
 
 // stand-ins for declarations sdk/eekernel.h and string.h lack (shared headers belong to the orchestrator)
 #ifdef NON_MATCHING
-extern "C" {
-int CreateThread( ThreadParam *param );
-int StartThread( int threadId, void *arg );
-int ReferThreadStatus( int threadId, ThreadParam *status );
-int TerminateThread( int threadId );
-int DeleteThread( int threadId );
-int ResumeThread( int threadId );
-int strcmp( const char *s1, const char *s2 );
-extern char _SDA_BASE_[];
-}
+extern "C" char _SDA_BASE_[];   // GoThread (open): retail addresses gp+0 with no relocation
 #endif
 
 // ccTscb::mask bits (invented names)
@@ -367,7 +360,6 @@ ccTscb *ccCheckThreadMoving( int tid )
 ccCheckThreadMovingName
 ================
 */
-#ifdef NON_MATCHING // 0015a480 ccCheckThreadMovingName__FPc MATCH-PENDING: strcmp missing from string.h
 ccTscb *ccCheckThreadMovingName( char *n )
 {
     ccTscb *tscb;
@@ -388,7 +380,6 @@ ccTscb *ccCheckThreadMovingName( char *n )
     }
     return ret;
 }
-#endif
 
 /*
 ================

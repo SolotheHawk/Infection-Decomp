@@ -14,6 +14,7 @@ typedef unsigned int u_long128 __attribute__( ( mode( TI ) ) );
 #include "sdk/libvu0.h"
 #include "sdk/eekernel.h"
 #include "sdk/sifdev.h"
+#include "sdk/libgraph.h"
 
 struct _sceDmaTag;
 struct sceCslBuffCtx;

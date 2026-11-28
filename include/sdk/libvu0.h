@@ -30,6 +30,10 @@ void sceVu0SubVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2 );
 void sceVu0TransMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FVECTOR tv );
 void sceVu0InversMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1 );
 void sceVu0RotMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FVECTOR rot );
+void sceVu0RotMatrixX( sceVu0FMATRIX m0, sceVu0FMATRIX m1, float rx );
+void sceVu0RotMatrixZ( sceVu0FMATRIX m0, sceVu0FMATRIX m1, float rz );
+void sceVu0FTOI0Vector( sceVu0IVECTOR v0, sceVu0FVECTOR v1 );
+void sceVu0FTOI4Vector( sceVu0IVECTOR v0, sceVu0FVECTOR v1 );
 void sceVu0NormalLightMatrix( sceVu0FMATRIX m, sceVu0FVECTOR l0, sceVu0FVECTOR l1, sceVu0FVECTOR l2 );
 void sceVu0LightColorMatrix( sceVu0FMATRIX m, sceVu0FVECTOR c0, sceVu0FVECTOR c1, sceVu0FVECTOR c2,
                              sceVu0FVECTOR a );

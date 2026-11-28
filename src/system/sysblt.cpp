@@ -7,15 +7,6 @@
 #include "sdk/eekernel.h"
 
 // stand-ins for declarations the SDK headers lack (shared headers belong to the orchestrator)
-#ifdef NON_MATCHING
-extern "C" {
-void sceGsSetDefLoadImage( sceGsLoadImage *lp, short dbp, short dbw, short dpsm, short x, short y, short w,
-    short h );
-void sceGsExecLoadImage( sceGsLoadImage *lp, u_long128 *srcaddr );
-void sceGsSyncPath( int mode, int timeout );
-}
-#endif
-
 // GS pixel storage formats (the SDK's SCE_GS_PSM names)
 enum
 {
@@ -125,7 +116,6 @@ void ccBltData::MakePacketLoadDataSub( ccLayer *layer, _sceDmaTag *tag )
 ccBltData::LoadData
 ================
 */
-#ifdef NON_MATCHING // 001044d0 LoadData__9ccBltDataFv MATCH-PENDING: sceGsSetDefLoadImage, sceGsExecLoadImage and sceGsSyncPath missing from the SDK headers (stand-in externs)
 void ccBltData::LoadData()
 {
     sceGsLoadImage gsLdImage;
@@ -136,7 +126,6 @@ void ccBltData::LoadData()
     sceGsExecLoadImage( &gsLdImage, dataAdrs );
     sceGsSyncPath( 0, 0 );
 }
-#endif
 
 /*
 ================

@@ -214,6 +214,7 @@ void ccScFade::ContinueFade( int en, int t, int c1 )
 ccScFade::CheckFade
 ================
 */
+#ifdef NON_MATCHING // 001604d0 CheckFade__8ccScFadeFi MATCH-PENDING: exact only through an (unsigned char) cast on a 0/1 result: retail's andi 0xff suggests an inline helper returning unsigned char
 int ccScFade::CheckFade( int pn )
 {
     ccScFadeElement *e;
@@ -221,6 +222,7 @@ int ccScFade::CheckFade( int pn )
     e = &elm[pn];
     return (unsigned char)( e->cnt >= e->tcnt ? 0 : 1 );
 }
+#endif
 
 /*
 ================
