@@ -2,9 +2,6 @@
 
 #include <stdlib.h>
 
-// stdlib.h lacks abs (MSL): needs int abs( int ) there
-extern "C" int abs( int );
-
 #include "source/gameover.h"
 #include "source/calc.h"
 #include "source/filelib.h"

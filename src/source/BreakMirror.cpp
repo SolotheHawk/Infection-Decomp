@@ -2,6 +2,7 @@
 
 #include "source/BreakMirror.h"
 #include <math.h>
+#include <stdlib.h>
 
 #include "source/calc.h"
 #include "system/libcc3d.h"
@@ -122,14 +123,9 @@ BreakMirror::SetData
 ================
 */
 #ifdef NON_MATCHING // 00516080 SetData__11BreakMirrorFv
-// Parked: stdlib.h lacks rand and abs, math.h cos and sin (extern declared here until it has them).
 // Open: retail clears m_pos[i] and m_rot[i] with one inline "sqc2 $vf0" store each (a vector
 // initialiser with no C spelling; it would need inline assembly), and its V0 and spin loops
 // schedule differently (V0's sum stays in $f12; spin[i] is re-addressed per store).
-extern "C" int rand();
-extern "C" int abs( int );
-extern "C" double cos( double x );
-extern "C" double sin( double x );
 
 void BreakMirror::SetData()
 {

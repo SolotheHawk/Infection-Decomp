@@ -144,7 +144,6 @@ STATICOBJECT::Draw
 ================
 */
 #ifdef NON_MATCHING // 005cfe70 Draw__12STATICOBJECTFv MATCH-PENDING: exact through the stand-in AnimateX
-extern "C" void sceVu0SubVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2 );
 
 // Parked: retail expands the ccAnm helper that steps an animation if it has one (libccs2.h);
 // AnimateX stands in for it.
@@ -260,9 +259,6 @@ STATICMODEL::~STATICMODEL()
 STATICMODEL::Draw
 ================
 */
-#ifdef NON_MATCHING // 005d01c0 Draw__11STATICMODELFv MATCH-PENDING: exact through a local sceVu0SubVector/TransMatrix declaration
-extern "C" void sceVu0TransMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FVECTOR tv );
-extern "C" void sceVu0InversMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1 );
 
 // the scratchpad frame Draw and DrawWithOutFog build their draw parameters in (unit-private, as the
 // debug info records it)
@@ -297,14 +293,12 @@ void STATICMODEL::Draw()
     model->Draw( &s->param );
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
 STATICMODEL::DrawWithOutFog
 ================
 */
-#ifdef NON_MATCHING // 005d02d0 DrawWithOutFog__11STATICMODELFv MATCH-PENDING: exact through a local sceVu0TransMatrix declaration
 void STATICMODEL::DrawWithOutFog()
 {
     S *s;
@@ -331,7 +325,6 @@ void STATICMODEL::DrawWithOutFog()
         ccSys->spadAdrs = (unsigned int)s;
     }
 }
-#endif
 
 /*
 ================
