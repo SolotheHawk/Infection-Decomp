@@ -52,27 +52,27 @@ source/effect2.cpp	-O2	delay 0/170
 source/effect2.h	-O2	default
 source/enemy.cpp	-O2	delay 0/38
 source/enemy.h	-O2	default
-source/enemy1.cpp	-O2	delay 0/7
+source/enemy1.cpp	-O2,p	probe: sibling-pattern functions match; ctor jump tables and float constants as in enemyB
 source/enemy2.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p); -O2 loads them gp-relative
 source/enemy3.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1, nop at the ctor loop exit (,p)
 source/enemy4.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1, nop at the ctor loop exit (,p)
-source/enemyA.cpp	-O2	delay 0/7
+source/enemyA.cpp	-O2,p	probe: sibling-pattern functions match; ctor jump tables and float constants as in enemyB
 source/enemyB.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
-source/enemyC.cpp	-O2	delay 0/9
-source/enemyD.cpp	-O2	delay 0/9
-source/enemyE.cpp	-O2	delay 0/7
-source/enemyF.cpp	-O2	delay 0/7
+source/enemyC.cpp	-O2,p	probe: sibling-pattern functions match; ctor jump tables and float constants as in enemyB
+source/enemyD.cpp	-O2,p	probe: sibling-pattern functions match; ctor jump tables and float constants as in enemyB
+source/enemyE.cpp	-O2,p	probe: sibling-pattern functions match; ctor jump tables and float constants as in enemyB
+source/enemyF.cpp	-O2,p	probe: sibling-pattern functions match; ctor jump tables and float constants as in enemyB
 source/enemyG.cpp	-O2	delay 0/15
-source/enemyH.cpp	-O2	delay 0/9
+source/enemyH.cpp	-O2,p	probe: sibling-pattern functions match; ctor jump tables and float constants as in enemyB
 source/enemyI.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enemyK.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enemyL.cpp	-O2	delay 0/21
 source/enemyP.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
-source/enemyS.cpp	-O2	delay 0/8
+source/enemyS.cpp	-O2,p	probe: sibling-pattern functions match; ctor jump tables and float constants as in enemyB
 source/enemyT.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
-source/enemyU.cpp	-O2	delay 0/8
-source/enemyV.cpp	-O2	delay 0/7
-source/enemyW.cpp	-O2	delay 0/7
+source/enemyU.cpp	-O2,p	probe: sibling-pattern functions match; ctor jump tables and float constants as in enemyB
+source/enemyV.cpp	-O2,p	probe: sibling-pattern functions match; ctor jump tables and float constants as in enemyB
+source/enemyW.cpp	-O2,p	probe: sibling-pattern functions match; ctor jump tables and float constants as in enemyB
 source/enemyz.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enesub.cpp	-O2	delay 0/62
 source/enesub.h	-O2	default

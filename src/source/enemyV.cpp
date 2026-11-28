@@ -1,0 +1,422 @@
+// enemyV.cpp -- enemy V: its creation, its weapons, its actions and movement
+
+#include "source/enemyV.h"
+#include "source/enesub.h"
+#include "source/calc.h"
+#include "system/libccs.h"
+
+#define PI  3.14159265f
+
+// the motion tables: char[30] names, indexed by anmNum (a book table points the entry at them)
+char evx1AnmTbl[11][30] =
+{
+    "ANM_evx1atc0",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "ANM_evx1nut0",
+    "ANM_evx1mov0",
+    "ANM_evx1dmg0",
+    "ANM_evx1dmg0",
+    "ANM_evx1dwn0",
+};
+
+char evm1AnmTbl[11][30] =
+{
+    "ANM_evm1atc0",
+    "",
+    "ANM_evm1mag0",
+    "ANM_evm1mag0",
+    "",
+    "",
+    "ANM_evm1nut0",
+    "ANM_evm1mov0",
+    "ANM_evm1dmg0",
+    "ANM_evm1dmg1",
+    "ANM_evm1dwn0",
+};
+
+char evb1AnmTbl[11][30] =
+{
+    "ANM_evb1atc0",
+    "",
+    "ANM_evb1mag0",
+    "ANM_evb1mag0",
+    "",
+    "",
+    "ANM_evb1nut0",
+    "ANM_evb1nut0",
+    "ANM_evb1dmg0",
+    "ANM_evb1dmg0",
+    "ANM_evb1dwn0",
+};
+
+char evbaAnmTbl[11][30] =
+{
+    "ANM_evbaatc0",
+    "",
+    "ANM_evbamag0",
+    "ANM_evbamag0",
+    "",
+    "",
+    "ANM_evbanut0",
+    "ANM_evbanut0",
+    "ANM_evbadmg0",
+    "ANM_evbadmg0",
+    "ANM_evbadwn0",
+};
+
+char evbbAnmTbl[11][30] =
+{
+    "ANM_evbbatc0",
+    "",
+    "ANM_evbbmag0",
+    "ANM_evbbmag0",
+    "",
+    "",
+    "ANM_evbbnut0",
+    "ANM_evbbnut0",
+    "ANM_evbbdmg0",
+    "ANM_evbbdmg0",
+    "ANM_evbbdwn0",
+};
+
+char evr1AnmTbl[11][30] =
+{
+    "ANM_evr1atc0",
+    "ANM_evr1atc1",
+    "ANM_evr1mag0",
+    "ANM_evr1mag0",
+    "",
+    "",
+    "ANM_evr1nut0",
+    "ANM_evr1mov0",
+    "ANM_evr1dmg0",
+    "ANM_evr1dmg1",
+    "ANM_evr1dwn0",
+};
+
+char evg1AnmTbl[11][30] =
+{
+    "ANM_evg1atc0",
+    "ANM_evg1atc1",
+    "ANM_evg1mag0",
+    "ANM_evg1mag0",
+    "",
+    "",
+    "ANM_evg1nut0",
+    "ANM_evg1mov0",
+    "ANM_evg1dmg0",
+    "ANM_evg1dmg1",
+    "ANM_evg1dwn0",
+};
+
+static ccEnemyWpInfo evx1WpInfo[] =
+{
+    {
+        "", "OBJ_evx1body", 6546, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, -200.0f, 0.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo evm1WpInfo[] =
+{
+    {
+        "", "OBJ_evm1mou1", 6546, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { -300.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_evm1head", 1554, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 32.0f, -23.0f, 45.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_evm1head", 1554, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { -32.0f, -23.0f, 45.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo evb1WpInfo[] =
+{
+    {
+        "", "EXT_evb1body01", 8082, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "EXT_evb1body02", 8082, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "EXT_evb1body03", 8082, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "EXT_evb1body", 8082, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo evbaWpInfo[] =
+{
+    {
+        "", "EXT_evbabody03", 8082, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "EXT_evbabody01", 8082, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "EXT_evbabody07", 8082, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "EXT_evbabody02", 8082, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo evbbWpInfo[] =
+{
+    {
+        "", "EXT_evbbbody06", 8082, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "EXT_evbbbody01", 8082, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "EXT_evbbbody15", 8082, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "EXT_evbbbody08", 8082, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo evr1WpInfo[] =
+{
+    {
+        "", "OBJ_evr1body", 146, 1.2f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 500.0f, 100.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_evr1body", 274, 1.2f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, -600.0f, 150.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_evr1body", 1554, 1.5f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, -300.0f, 450.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo evg1WpInfo[] =
+{
+    {
+        "", "OBJ_t0 head", 146, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 130.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 tail", 350, 1.0f, -1.0f, 2, 24, 4,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+            { 60.0f, -10.0f, 0.0f, 1.0f },
+            { 120.0f, -30.0f, 0.0f, 1.0f },
+            { 150.0f, -80.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_dummy22", 1618, 1.5f, 0.0f, 0, 24, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_dummy01", 1598, 1.5f, -1.0f, 2, 24, 4,
+        {
+            { -80.0f, 0.0f, 0.0f, 1.0f },
+            { -40.0f, 0.0f, 0.0f, 1.0f },
+            { -10.0f, 0.0f, 0.0f, 1.0f },
+            { 10.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_dummy06", 1598, 1.5f, -1.0f, 2, 24, 4,
+        {
+            { -80.0f, 0.0f, 0.0f, 1.0f },
+            { -40.0f, 0.0f, 0.0f, 1.0f },
+            { -10.0f, 0.0f, 0.0f, 1.0f },
+            { 10.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyDustInfo evm1DustInfo[] =
+{
+    { 10, 8, 30, 8, 20, 28, 3.0f, 0.0f, { 100.0f, 100.0f, 0.0f, 1.0f } },
+    { 7, 4, 10, 9, 0, 90, 2.8f, 30.0f, { 0.0f, -50.0f, 0.0f, 1.0f } },
+    { 6, 3, 10, 9, 0, 90, 2.8f, 30.0f, { 0.0f, -30.0f, 0.0f, 1.0f } },
+    { 0, 3, 10, 9, 0, 60, 2.8f, 30.0f, { 0.0f, -30.0f, 0.0f, 1.0f } },
+    { 2, 3, 10, 9, 0, 90, 2.8f, 30.0f, { 0.0f, -30.0f, 0.0f, 1.0f } },
+};
+
+static ccEnemyDustInfo evr1DustInfo[] =
+{
+    { 10, 8, 30, 8, 24, 40, 4.0f, 50.0f, { -300.0f, 100.0f, 0.0f, 1.0f } },
+    { 0, 8, 20, 4, 12, 44, 4.0f, 200.0f, { 0.0f, 0.0f, 0.0f, 1.0f } },
+    { 1, 8, 30, 8, 59, 67, 4.0f, 0.0f, { 0.0f, -400.0f, 0.0f, 1.0f } },
+    { 7, 4, 20, 12, 0, 90, 3.0f, 60.0f, { 0.0f, -250.0f, 0.0f, 1.0f } },
+};
+
+static ccEnemyDustInfo evg1DustInfo[] =
+{
+    { 10, 8, 30, 8, 34, 42, 3.0f, 0.0f, { -60.0f, 60.0f, 0.0f, 1.0f } },
+    { 6, 3, 10, 12, 0, 85, 2.5f, 30.0f, { 0.0f, 0.0f, 0.0f, 1.0f } },
+    { 7, 4, 10, 12, 0, 180, 2.5f, 30.0f, { 0.0f, 0.0f, 0.0f, 1.0f } },
+};
+
+
+/*
+================
+ccEntryEnemyV
+================
+*/
+ccChar *ccEntryEnemyV( ccEntry *ent )
+{
+    ccEnemy *ew;
+
+    ew = new ccEnemyV( ent );
+    return ew;
+}
+
+/*
+================
+ccDestEnemyV
+================
+*/
+static void ccDestEnemyV( ccEntryObj *obj )
+{
+    ccEnemyDustCtrl *dc;
+    ccEnemyWeaponCtrl *wc;
+    ccEnemyV *gw;
+
+    gw = (ccEnemyV *)obj;
+    wc = gw->wc;
+    if ( wc )
+    {
+        delete wc;
+    }
+    dc = gw->dc;
+    if ( dc )
+    {
+        delete dc;
+    }
+}
+
+/*
+================
+ccEnemyV::ccEnemyV
+================
+*/
+#ifdef NON_MATCHING // 00451460 __ct__8ccEnemyVFP7ccEntry
+ccEnemyV::ccEnemyV( ccEntry *ent )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEnemyV::think
+================
+*/
+void ccEnemyV::think()
+{
+    defaultThink();
+}
+
+/*
+================
+ccEnemyV::action
+================
+*/
+#ifdef NON_MATCHING // 004518d0 action__8ccEnemyVFv
+void ccEnemyV::action()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEnemyV::exclusive
+================
+*/
+void ccEnemyV::exclusive()
+{
+    if ( wc )
+    {
+        wc->ctrl( this );
+    }
+    if ( dc )
+    {
+        dc->ctrl( this, 0 );
+    }
+}
+
+/*
+================
+ccEnemyV::note
+================
+*/
+void ccEnemyV::note( ccAnmNote *note )
+{
+    if ( wc )
+    {
+        wc->note( this, note );
+    }
+}
+

@@ -1,0 +1,506 @@
+// enemyU.cpp -- enemy U: its creation, its weapons, its actions and movement
+
+#include "source/enemyU.h"
+#include "source/enesub.h"
+#include "source/calc.h"
+#include "system/libccs.h"
+
+#define PI  3.14159265f
+
+// the motion tables: char[30] names, indexed by anmNum (a book table points the entry at them)
+char eux1AnmTbl[11][30] =
+{
+    "ANM_eux1atc0",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "ANM_eux1nut0",
+    "ANM_eux1nut0",
+    "ANM_eux1dmg0",
+    "ANM_eux1dmg0",
+    "ANM_eux1dwn0",
+};
+
+char eus1AnmTbl[11][30] =
+{
+    "ANM_eus1atc0",
+    "ANM_eus1atc1",
+    "",
+    "",
+    "ANM_eus1ski0",
+    "",
+    "ANM_eus1nut0",
+    "ANM_eus1mov0",
+    "ANM_eus1dmg0",
+    "ANM_eus1dmg1",
+    "ANM_eus1dwn0",
+};
+
+char euz1AnmTbl[11][30] =
+{
+    "ANM_euz1atc0",
+    "ANM_euz1atc1",
+    "ANM_euz1mag0",
+    "ANM_euz1mag0",
+    "",
+    "",
+    "ANM_euz1nut0",
+    "ANM_euz1mov0",
+    "ANM_euz1dmg0",
+    "ANM_euz1dmg1",
+    "ANM_euz1dwn0",
+};
+
+char eud1AnmTbl[11][30] =
+{
+    "ANM_eud1atc0",
+    "ANM_eud1atc1",
+    "ANM_eud1mag0",
+    "ANM_eud1mag0",
+    "",
+    "",
+    "ANM_eud1nut0",
+    "ANM_eud1mov0",
+    "ANM_eud1dmg0",
+    "ANM_eud1dmg1",
+    "ANM_eud1dwn0",
+};
+
+char eug1AnmTbl[11][30] =
+{
+    "ANM_eug1atc0",
+    "ANM_eug1atc1",
+    "",
+    "",
+    "ANM_eug1ski0",
+    "ANM_eug1ski2",
+    "ANM_eug1nut0",
+    "ANM_eug1mov0",
+    "ANM_eug1dmg0",
+    "ANM_eug1dmg1",
+    "ANM_eug1dwn0",
+};
+
+char eugaAnmTbl[11][30] =
+{
+    "ANM_eugaatc0",
+    "ANM_eugaatc1",
+    "",
+    "",
+    "ANM_eugaski0",
+    "ANM_eugaski1",
+    "ANM_euganut0",
+    "ANM_eugamov0",
+    "ANM_eugadmg0",
+    "ANM_eugadmg1",
+    "ANM_eugadwn0",
+};
+
+char eugzAnmTbl[11][30] =
+{
+    "ANM_eugzatc0",
+    "ANM_eugzatc1",
+    "ANM_eugzmag0",
+    "ANM_eugzmag0",
+    "ANM_eugzski0",
+    "ANM_eugzski1",
+    "ANM_eugznut0",
+    "ANM_eugzmov0",
+    "ANM_eugzdmg0",
+    "ANM_eugzdmg1",
+    "ANM_eugzdwn0",
+};
+
+char euc1AnmTbl[11][30] =
+{
+    "ANM_euc1atc0",
+    "ANM_euc1atc1",
+    "ANM_euc1mag0",
+    "ANM_euc1mag0",
+    "",
+    "",
+    "ANM_euc1nut0",
+    "ANM_euc1mov0",
+    "ANM_euc1dmg0",
+    "ANM_euc1dmg1",
+    "ANM_euc1dwn0",
+};
+
+static ccEnemyWpInfo eux1WpInfo[] =
+{
+    {
+        "", "OBJ_eux1bdy1", 6546, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, -50.0f, 0.0f, 1.0f },
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo eus1WpInfo[] =
+{
+    {
+        "", "OBJ_t0 r hand", 6614, 0.5f, -1.0f, 2, 12, 4,
+        {
+            { 25.0f, 0.0f, 15.0f, 1.0f },
+            { 25.0f, 0.0f, 50.0f, 1.0f },
+            { 25.0f, 0.0f, 75.0f, 1.0f },
+            { 15.0f, 0.0f, 90.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo euz1WpInfo[] =
+{
+    {
+        "", "OBJ_euz1han1", 6546, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, -70.0f, 0.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo eud1WpInfo[] =
+{
+    {
+        "", "OBJ_eud1swol", 214, 1.0f, -1.0f, 2, 12, 4,
+        {
+            { 15.0f, -75.0f, 0.0f, 1.0f },
+            { 15.0f, -150.0f, 0.0f, 1.0f },
+            { 15.0f, -230.0f, 0.0f, 1.0f },
+            { 0.0f, -265.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 r toe0", 274, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 20.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 head", 1554, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 50.0f, -30.0f, 0.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo eug1WpInfo[] =
+{
+    {
+        "", "OBJ_t0 l hand", 6358, 1.5f, 0.0f, 2, 16, 4,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+            { 132.0f, -55.0f, 0.0f, 1.0f },
+            { 210.0f, -70.0f, 0.0f, 1.0f },
+            { 310.0f, -120.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 r hand", 6358, 1.5f, 0.0f, 2, 16, 4,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+            { 132.0f, -55.0f, 0.0f, 1.0f },
+            { 210.0f, -70.0f, 0.0f, 1.0f },
+            { 310.0f, -120.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 r toe0", 6546, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 50.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo eugaWpInfo[] =
+{
+    {
+        "", "OBJ_t0 l hand", 6546, 1.2f, 0.0f, 0, 1, 1,
+        {
+            { 160.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 r hand", 6546, 1.2f, 0.0f, 0, 1, 1,
+        {
+            { 160.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 r toe0", 6546, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 r foot", 4182, 1.5f, 0.0f, 2, 16, 4,
+        {
+            { -100.0f, -50.0f, 0.0f, 1.0f },
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+            { 50.0f, 50.0f, 0.0f, 1.0f },
+            { 100.0f, 100.0f, 0.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo eugzWpInfo[] =
+{
+    {
+        "", "OBJ_t0 l forearm", 3798, 2.0f, 0.0f, 2, 12, 4,
+        {
+            { 255.0f, 0.0f, -50.0f, 1.0f },
+            { 320.0f, 0.0f, -40.0f, 1.0f },
+            { 390.0f, 0.0f, -30.0f, 1.0f },
+            { 460.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 l2 forearm", 3798, 2.0f, 0.0f, 2, 12, 4,
+        {
+            { 255.0f, -50.0f, 0.0f, 1.0f },
+            { 320.0f, -40.0f, 0.0f, 1.0f },
+            { 390.0f, -30.0f, 0.0f, 1.0f },
+            { 460.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 r forearm", 3798, 2.0f, 0.0f, 2, 12, 4,
+        {
+            { 255.0f, 0.0f, 50.0f, 1.0f },
+            { 320.0f, 0.0f, 40.0f, 1.0f },
+            { 390.0f, 0.0f, 30.0f, 1.0f },
+            { 460.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 r2 forearm", 3798, 2.0f, 0.0f, 2, 12, 4,
+        {
+            { 255.0f, -50.0f, 0.0f, 1.0f },
+            { 320.0f, -40.0f, 0.0f, 1.0f },
+            { 390.0f, -30.0f, 0.0f, 1.0f },
+            { 460.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 l toe0", 6546, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 50.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 r toe0", 6546, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 50.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo euc1WpInfo[] =
+{
+    {
+        "", "OBJ_t0 head", 6546, 1.2f, 0.0f, 0, 1, 1,
+        {
+            { 20.0f, 100.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 r hand", 6546, 1.2f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 head", 1554, 0.5f, 0.0f, 0, 1, 1,
+        {
+            { 48.0f, 80.0f, -18.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 head", 1554, 0.5f, 0.0f, 0, 1, 1,
+        {
+            { 48.0f, 80.0f, 18.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyDustInfo eus1DustInfo[] =
+{
+    { 10, 8, 30, 8, 48, 56, 2.0f, 0.0f, { 0.0f, 0.0f, 0.0f, 1.0f } },
+};
+
+static ccEnemyDustInfo euz1DustInfo[] =
+{
+    { 10, 8, 30, 8, 16, 32, 2.0f, 0.0f, { 0.0f, 0.0f, 0.0f, 1.0f } },
+    { 0, 8, 30, 8, 40, 48, 3.0f, 0.0f, { 0.0f, -200.0f, 0.0f, 1.0f } },
+};
+
+static ccEnemyDustInfo eud1DustInfo[] =
+{
+    { 7, 6, 30, 0, 0, 30, 2.0f, 10.0f, { -60.0f, -100.0f, 0.0f, 1.0f } },
+    { 7, 6, 30, 0, 30, 60, 2.0f, 10.0f, { 60.0f, -100.0f, 0.0f, 1.0f } },
+};
+
+static ccEnemyDustInfo eug1DustInfo[] =
+{
+    { 10, 8, 30, 8, 56, 72, 4.0f, 0.0f, { 0.0f, 0.0f, 0.0f, 1.0f } },
+    { 7, 6, 30, 0, 0, 60, 3.0f, 10.0f, { 80.0f, -140.0f, 0.0f, 1.0f } },
+    { 7, 6, 30, 0, 60, 120, 3.0f, 10.0f, { -80.0f, -140.0f, 0.0f, 1.0f } },
+};
+
+static ccEnemyDustInfo eugzDustInfo[] =
+{
+    { 10, 8, 30, 8, 56, 72, 4.0f, 0.0f, { 0.0f, 0.0f, 0.0f, 1.0f } },
+    { 5, 8, 20, 8, 26, 34, 3.0f, 0.0f, { -60.0f, -200.0f, 0.0f, 1.0f } },
+    { 5, 8, 20, 8, 39, 48, 3.0f, 0.0f, { -60.0f, -200.0f, 0.0f, 1.0f } },
+    { 5, 8, 20, 4, 106, 114, 4.0f, 0.0f, { -80.0f, -270.0f, 0.0f, 1.0f } },
+    { 5, 8, 20, 4, 106, 114, 4.0f, 0.0f, { 80.0f, -270.0f, 0.0f, 1.0f } },
+    { 7, 6, 30, 0, 0, 60, 3.0f, 10.0f, { 80.0f, -140.0f, 0.0f, 1.0f } },
+    { 7, 6, 30, 0, 60, 120, 3.0f, 10.0f, { -80.0f, -140.0f, 0.0f, 1.0f } },
+};
+
+static ccEnemyDustInfo euc1DustInfo[] =
+{
+    { 10, 8, 30, 8, 60, 76, 4.0f, 0.0f, { 0.0f, 0.0f, 0.0f, 1.0f } },
+    { 7, 6, 30, 0, 0, 60, 3.0f, 10.0f, { 180.0f, -220.0f, 0.0f, 1.0f } },
+    { 7, 6, 30, 0, 60, 120, 3.0f, 10.0f, { -180.0f, -220.0f, 0.0f, 1.0f } },
+};
+
+
+/*
+================
+ccEntryEnemyU
+================
+*/
+ccChar *ccEntryEnemyU( ccEntry *ent )
+{
+    ccEnemy *ew;
+
+    ew = new ccEnemyU( ent );
+    return ew;
+}
+
+/*
+================
+ccDestEnemyU
+================
+*/
+static void ccDestEnemyU( ccEntryObj *obj )
+{
+    ccEnemyDustCtrl *dc;
+    ccEnemyWeaponCtrl *wc;
+    ccEnemyU *gw;
+
+    gw = (ccEnemyU *)obj;
+    wc = gw->wc;
+    if ( wc )
+    {
+        delete wc;
+    }
+    dc = gw->dc;
+    if ( dc )
+    {
+        delete dc;
+    }
+}
+
+/*
+================
+ccEnemyU::ccEnemyU
+================
+*/
+#ifdef NON_MATCHING // 004503e0 __ct__8ccEnemyUFP7ccEntry
+ccEnemyU::ccEnemyU( ccEntry *ent )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEnemyU::think
+================
+*/
+void ccEnemyU::think()
+{
+    defaultThink();
+}
+
+/*
+================
+ccEnemyU::action
+================
+*/
+#ifdef NON_MATCHING // 00450940 action__8ccEnemyUFv
+void ccEnemyU::action()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEnemyU::moveEU
+================
+*/
+#ifdef NON_MATCHING // 00450b30 moveEU__8ccEnemyUFv
+void ccEnemyU::moveEU()
+{
+    float lrd;                               // $f23
+    float lsp;                               // $f22
+    float ldd;                               // $f21
+    float lmd;                               // $f20
+    float ldo;                               // sp+96
+    float ls;                                // sp+96
+    int le;                                  // s0
+    int lrnd;                                // v1
+    int ldirc;                               // s2
+    int *ldircP;                             // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEnemyU::exclusive
+================
+*/
+void ccEnemyU::exclusive()
+{
+    if ( wc )
+    {
+        wc->ctrl( this );
+    }
+    if ( dc )
+    {
+        dc->ctrl( this, 0 );
+    }
+}
+
+/*
+================
+ccEnemyU::note
+================
+*/
+void ccEnemyU::note( ccAnmNote *note )
+{
+    if ( wc )
+    {
+        wc->note( this, note );
+    }
+    switch ( note->event )
+    {
+    case 1:
+    case 2:
+        if ( dc )
+        {
+            dc->ctrl( this, 1 );
+        }
+        break;
+    }
+}
+

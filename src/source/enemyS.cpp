@@ -1,0 +1,285 @@
+// enemyS.cpp -- enemy S: its creation, its weapons, its actions and movement
+
+#include "source/enemyS.h"
+#include "source/enesub.h"
+#include "source/calc.h"
+#include "system/libccs.h"
+
+#define PI  3.14159265f
+
+// the motion tables: char[30] names, indexed by anmNum (a book table points the entry at them)
+char esx1AnmTbl[11][30] =
+{
+    "ANM_esx1atc0",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "ANM_esx1nut0",
+    "ANM_esx1mov0",
+    "ANM_esx1dmg0",
+    "ANM_esx1dmg0",
+    "ANM_esx1dwn0",
+};
+
+char esf1AnmTbl[11][30] =
+{
+    "ANM_esf1atc0",
+    "ANM_esf1atc1",
+    "",
+    "",
+    "ANM_esf1ski0",
+    "",
+    "ANM_esf1nut0",
+    "ANM_esf1mov0",
+    "ANM_esf1dmg0",
+    "ANM_esf1dmg1",
+    "ANM_esf1dwn0",
+};
+
+char ess1AnmTbl[11][30] =
+{
+    "ANM_ess1atc0",
+    "ANM_ess1atc1",
+    "ANM_ess1mag0",
+    "ANM_ess1mag0",
+    "",
+    "",
+    "ANM_ess1nut0",
+    "ANM_ess1mov0",
+    "ANM_ess1dmg0",
+    "ANM_ess1dmg1",
+    "ANM_ess1dwn0",
+};
+
+char est1AnmTbl[11][30] =
+{
+    "ANM_est1atc0",
+    "ANM_est1atc1",
+    "ANM_est1mag0",
+    "ANM_est1mag0",
+    "",
+    "",
+    "ANM_est1nut0",
+    "ANM_est1mov0",
+    "ANM_est1dmg0",
+    "ANM_est1dmg1",
+    "ANM_est1dwn0",
+};
+
+static ccEnemyWpInfo esx1WpInfo[] =
+{
+    {
+        "", "OBJ_t0snake07", 8082, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 100.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo esf1WpInfo[] =
+{
+    {
+        "", "OBJ_sword01", 6614, 0.8f, 0.0f, 2, 16, 4,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+            { -18.0f, -148.0f, 0.0f, 1.0f },
+            { -10.0f, -177.0f, 0.0f, 1.0f },
+            { 43.0f, -199.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 ÎßÆ°Ã°Ù 23", 6546, 0.8f, 0.0f, 0, 1, 1,
+        {
+            { 30.0f, 5.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 ÎßÆ°Ã°Ù 13", 6546, 0.8f, 0.0f, 0, 1, 1,
+        {
+            { 30.0f, 5.0f, 0.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo ess1WpInfo[] =
+{
+    {
+        "", "OBJ_t0 head", 8082, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 20.0f, 100.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 l hand", 1554, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 r hand", 1554, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyWpInfo est1WpInfo[] =
+{
+    {
+        "", "OBJ_tail12", 6546, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { -150.0f, -50.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 tail3", 6546, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 150.0f, 50.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_tail07", 6546, 0.7f, 0.0f, 0, 1, 1,
+        {
+            { 150.0f, 50.0f, 0.0f, 1.0f },
+        },
+    },
+    {
+        "", "OBJ_t0 r hand", 1554, 1.0f, 0.0f, 0, 1, 1,
+        {
+            { 20.0f, 0.0f, 0.0f, 1.0f },
+        },
+    },
+};
+
+static ccEnemyDustInfo ess1DustInfo[] =
+{
+    { 10, 8, 30, 8, 48, 56, 4.0f, 0.0f, { 50.0f, 400.0f, 0.0f, 1.0f } },
+    { 10, 8, 30, 8, 72, 88, 4.0f, 0.0f, { -150.0f, -150.0f, 0.0f, 1.0f } },
+    { 7, 4, 30, 14, 0, 80, 3.0f, 20.0f, { 0.0f, -100.0f, 0.0f, 1.0f } },
+};
+
+static ccEnemyDustInfo est1DustInfo[] =
+{
+    { 10, 8, 20, 8, 34, 42, 2.0f, 0.0f, { 150.0f, -230.0f, 0.0f, 1.0f } },
+    { 10, 8, 20, 8, 40, 48, 2.0f, 0.0f, { -200.0f, -220.0f, 0.0f, 1.0f } },
+    { 10, 8, 30, 8, 60, 68, 2.0f, 0.0f, { 0.0f, -300.0f, 0.0f, 1.0f } },
+    { 10, 8, 20, 8, 35, 43, 1.5f, 0.0f, { 0.0f, 180.0f, 0.0f, 1.0f } },
+    { 7, 4, 30, 14, 0, 70, 2.5f, 20.0f, { 0.0f, 0.0f, 0.0f, 1.0f } },
+};
+
+
+/*
+================
+ccEntryEnemyS
+================
+*/
+ccChar *ccEntryEnemyS( ccEntry *ent )
+{
+    ccEnemy *ew;
+
+    ew = new ccEnemyS( ent );
+    return ew;
+}
+
+/*
+================
+ccDestEnemyS
+================
+*/
+static void ccDestEnemyS( ccEntryObj *obj )
+{
+    ccEnemyDustCtrl *dc;
+    ccEnemyWeaponCtrl *wc;
+    ccEnemyS *gw;
+
+    gw = (ccEnemyS *)obj;
+    wc = gw->wc;
+    if ( wc )
+    {
+        delete wc;
+    }
+    dc = gw->dc;
+    if ( dc )
+    {
+        delete dc;
+    }
+}
+
+/*
+================
+ccEnemyS::ccEnemyS
+================
+*/
+#ifdef NON_MATCHING // 0044ef20 __ct__8ccEnemySFP7ccEntry
+ccEnemyS::ccEnemyS( ccEntry *ent )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEnemyS::think
+================
+*/
+void ccEnemyS::think()
+{
+    defaultThink();
+}
+
+/*
+================
+ccEnemyS::action
+================
+*/
+#ifdef NON_MATCHING // 0044f220 action__8ccEnemySFv
+void ccEnemyS::action()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEnemyS::moveES
+================
+*/
+#ifdef NON_MATCHING // 0044f410 moveES__8ccEnemySFv
+void ccEnemyS::moveES()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEnemyS::exclusive
+================
+*/
+void ccEnemyS::exclusive()
+{
+    if ( wc )
+    {
+        wc->ctrl( this );
+    }
+    if ( dc )
+    {
+        dc->ctrl( this, 0 );
+    }
+}
+
+/*
+================
+ccEnemyS::note
+================
+*/
+void ccEnemyS::note( ccAnmNote *note )
+{
+    if ( wc )
+    {
+        wc->note( this, note );
+    }
+}
+

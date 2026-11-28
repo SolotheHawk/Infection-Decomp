@@ -32,4 +32,10 @@ public:
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
 ccChar *ccEntryEnemyD( ccEntry *ent );
 
+extern char edx1AnmTbl[11][30];
+extern char edi1AnmTbl[11][30];
+extern char edd1AnmTbl[11][30];
+extern char edv1AnmTbl[11][30];
+extern char ede1AnmTbl[11][30];
+
 #endif // ENEMYD_H

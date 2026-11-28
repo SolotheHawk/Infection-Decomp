@@ -34,4 +34,9 @@ public:
 };
 ccChar *ccEntryEnemyC( ccEntry *ent );
 
+extern char ecx1AnmTbl[11][30];
+extern char ecc1AnmTbl[11][30];
+extern char ecm1AnmTbl[11][30];
+extern char ecs1AnmTbl[11][30];
+
 #endif // ENEMYC_H
