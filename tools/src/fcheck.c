@@ -339,6 +339,24 @@ typedef struct { uint32_t off; uint8_t type; uint32_t sym; } ORel;
 #define IsAnon IsAnonName
 
 /* compare referents; returns NULL if equal, else a short reason */
+/* a pointer to an anonymous target (a string literal): 1 if what it points at, up to its NUL, equals the
+   bytes at retail's pointer value (looked up in overlay o, then in main), 0 if they differ, -1 if the
+   object's target can't be read */
+static int SamePointee( const Obj *ob, uint32_t symIdx, uint32_t add, uint32_t rptr, int o, int alt )
+{
+    const uint8_t *ts = Sym( ob, symIdx ), *tsec, *a, *b;
+    uint32_t at, n;
+    if ( rd16( ts + 14 ) == 0 || rd16( ts + 14 ) >= ob->shnum ) return -1;
+    tsec = Sh( ob, rd16( ts + 14 ) );
+    at = rd32( ts + 4 ) + add;
+    if ( rd32( tsec + 4 ) == 8 || at >= rd32( tsec + 20 ) ) return -1;
+    a = ob->b + rd32( tsec + 16 ) + at;
+    for ( n = 0; at + n < rd32( tsec + 20 ) && a[n] && n < 4096; n++ ) ;
+    b = RetailAt( o, rptr, n + 1 );
+    if ( !b && alt >= 0 ) b = RetailAt( alt, rptr, n + 1 );
+    return b && !memcmp( a, b, n + 1 );
+}
+
 static const char *SameReferent( const Obj *ob, const ORel *orl, int32_t oadd, const RRel *rr, uint32_t rtarget, int o )
 {
     const uint8_t *s = Sym( ob, orl->sym );
@@ -386,10 +404,12 @@ static const char *SameReferent( const Obj *ob, const ORel *orl, int32_t oadd, c
             if ( rs && rtype == R_MIPS_32 )
             {
                 uint32_t want;
-                if ( !RetailAddrOf( ob, rs - 1, (int32_t)rd32( od + k ), &want ) || want != rd32( rd + k ) )
+                int named = RetailAddrOf( ob, rs - 1, (int32_t)rd32( od + k ), &want );
+                /* a table of string pointers (char *names[] = { "...", ... }) points at anonymous literals */
+                if ( named ? want != rd32( rd + k ) : SamePointee( ob, rs - 1, rd32( od + k ), rd32( rd + k ), o, OVL_MAIN ) != 1 )
                 {
-                    snprintf( why, sizeof why, "-> %s+%d: word %u points elsewhere than retail %08x's", ShName( ob, shndx ),
-                              at, k / 4, rtarget );
+                    snprintf( why, sizeof why, "-> %s+%d: word %u points elsewhere than retail %08x's (%s)", ShName( ob, shndx ),
+                              at, k / 4, rtarget, named ? "named target" : SamePointee( ob, rs - 1, rd32( od + k ), rd32( rd + k ), o, OVL_MAIN ) < 0 ? "target unreadable" : "different bytes" );
                     return why;
                 }
                 k += 3;
@@ -726,22 +746,11 @@ static void CheckData( const Obj *ob, uint32_t symIdx, int unitOvl )
                 uint32_t want;
                 if ( !RetailAddrOf( ob, rs - 1, (int32_t)rd32( od + k ), &want ) )
                 {
-                    /* an anonymous target (a string literal): compare what it points at by content */
-                    const uint8_t *ts = Sym( ob, rs - 1 );
-                    const uint8_t *tsec = Sh( ob, rd16( ts + 14 ) );
-                    uint32_t at = rd32( ts + 4 ) + rd32( od + k ), n;
-                    const uint8_t *a, *b;
-                    if ( rd16( ts + 14 ) == 0 || rd16( ts + 14 ) >= ob->shnum || at >= rd32( tsec + 20 ) )
-                    {
-                        snprintf( why, sizeof why, "+%u: pointer with no resolvable target", k );
-                        break;
-                    }
-                    a = ob->b + rd32( tsec + 16 ) + at;
-                    for ( n = 0; at + n < rd32( tsec + 20 ) && a[n] && n < 4096; n++ ) ;
-                    /* the target may sit in the unit's overlay while the object itself is in main's small data */
-                    b = RetailAt( unitOvl >= 0 ? unitOvl : ovl, rd32( rd + k ), n + 1 );
-                    if ( !b && unitOvl >= 0 ) b = RetailAt( ovl, rd32( rd + k ), n + 1 );
-                    if ( !b || memcmp( a, b, n + 1 ) ) { snprintf( why, sizeof why, "+%u: points at different bytes (%.*s, retail %08x %.*s)", k, (int)n, a, rd32( rd + k ), b ? (int)n : 0, b ? (const char *)b : "" ); break; }
+                    /* an anonymous target (a string literal): compare what it points at by content; the target
+                       may sit in the unit's overlay while the object itself is in main's small data */
+                    int same = SamePointee( ob, rs - 1, rd32( od + k ), rd32( rd + k ), unitOvl >= 0 ? unitOvl : ovl, ovl );
+                    if ( same < 0 ) { snprintf( why, sizeof why, "+%u: pointer with no resolvable target", k ); break; }
+                    if ( !same ) { snprintf( why, sizeof why, "+%u: points at different bytes (retail %08x)", k, rd32( rd + k ) ); break; }
                 }
                 else if ( want != rd32( rd + k ) ) { snprintf( why, sizeof why, "+%u: points elsewhere than retail", k ); break; }
                 k += 3;
