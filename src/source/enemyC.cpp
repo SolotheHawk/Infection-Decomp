@@ -191,12 +191,62 @@ static void ccDestEnemyC( ccEntryObj *obj )
 ccEnemyC::ccEnemyC
 ================
 */
-#ifdef NON_MATCHING // 00442b30 __ct__8ccEnemyCFP7ccEntry
 ccEnemyC::ccEnemyC( ccEntry *ent )
 {
-    // TODO
+    initEnemy( ent );
+    actNum = 0;
+    actCnt = 0;
+    anmNumOld = -1;
+    anmNum = 6;
+    switch ( eneId )
+    {
+    case 79:
+        eneType = 0;
+        break;
+    case 80:
+    case 81:
+    case 82:
+        eneType = 1;
+        break;
+    case 83:
+    case 84:
+    case 85:
+        eneType = 2;
+        break;
+    case 86:
+    case 87:
+    case 88:
+        eneType = 3;
+        break;
+    }
+    wc = 0;
+    switch ( eneType )
+    {
+    case 0:
+        wc = new ccEnemyWeaponCtrl( 1, ecx1WpInfo, this );
+        break;
+    case 1:
+        wc = new ccEnemyWeaponCtrl( 2, ecc1WpInfo, this );
+        break;
+    case 2:
+        wc = new ccEnemyWeaponCtrl( 2, ecm1WpInfo, this );
+        break;
+    case 3:
+        wc = new ccEnemyWeaponCtrl( 2, ecs1WpInfo, this );
+        break;
+    }
+    dc = 0;
+    switch ( eneType )
+    {
+    case 1:
+        dc = new ccEnemyDustCtrl( 1, ecc1DustInfo, this );
+        break;
+    case 3:
+        dc = new ccEnemyDustCtrl( 4, ecs1DustInfo, this );
+        break;
+    }
+    destFunc = ccDestEnemyC;
 }
-#endif
 
 /*
 ================

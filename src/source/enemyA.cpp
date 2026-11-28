@@ -344,12 +344,100 @@ static void ccDestEnemyA( ccEntryObj *obj )
 ccEnemyA::ccEnemyA
 ================
 */
-#ifdef NON_MATCHING // 00441600 __ct__8ccEnemyAFP7ccEntry
 ccEnemyA::ccEnemyA( ccEntry *ent )
 {
-    // TODO
+    initEnemy( ent );
+    actNum = 0;
+    actCnt = 0;
+    anmNumOld = -1;
+    anmNum = 6;
+    anmFlag = 1;
+    frameNum = 0xffff;
+    switch ( eneId )
+    {
+    case 48:
+        eneType = 0;
+        break;
+    case 49:
+    case 50:
+    case 51:
+        eneType = 1;
+        break;
+    case 52:
+    case 53:
+    case 54:
+    case 55:
+        eneType = 2;
+        break;
+    case 56:
+    case 57:
+    case 58:
+    case 59:
+    case 60:
+        eneType = 3;
+        break;
+    case 61:
+    case 62:
+    case 63:
+    case 64:
+    case 65:
+        eneType = 4;
+        break;
+    }
+    wc = 0;
+    switch ( eneId )
+    {
+    case 48:
+        wc = new ccEnemyWeaponCtrl( 2, eax1WpInfo, this );
+        break;
+    case 49:
+        wc = new ccEnemyWeaponCtrl( 2, eag1WpInfo, this );
+        break;
+    case 50:
+        wc = new ccEnemyWeaponCtrl( 2, eagaWpInfo, this );
+        break;
+    case 51:
+        wc = new ccEnemyWeaponCtrl( 2, eagbWpInfo, this );
+        break;
+    case 52:
+    case 53:
+    case 54:
+    case 55:
+        wc = new ccEnemyWeaponCtrl( 2, eac1WpInfo, this );
+        break;
+    case 56:
+    case 57:
+    case 58:
+    case 59:
+    case 60:
+        wc = new ccEnemyWeaponCtrl( 2, ea11WpInfo, this );
+        break;
+    case 61:
+    case 62:
+    case 63:
+    case 64:
+    case 65:
+        wc = new ccEnemyWeaponCtrl( 6, eak1WpInfo, this );
+        break;
+    }
+    dc = 0;
+    switch ( eneType )
+    {
+    case 1:
+        dc = new ccEnemyDustCtrl( 3, eag1DustInfo, this );
+        break;
+    case 2:
+        dc = new ccEnemyDustCtrl( 4, eac1DustInfo, this );
+        break;
+    case 3:
+        dc = new ccEnemyDustCtrl( 1, ea11DustInfo, this );
+        break;
+    case 4:
+        dc = new ccEnemyDustCtrl( 4, eak1DustInfo, this );
+        break;
+    }
+    destFunc = ccDestEnemyA;
 }
-#endif
 
 /*
 ================

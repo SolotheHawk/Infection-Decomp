@@ -232,12 +232,75 @@ static void ccDestEnemyF( ccEntryObj *obj )
 ccEnemyF::ccEnemyF
 ================
 */
-#ifdef NON_MATCHING // 00445550 __ct__8ccEnemyFFP7ccEntry
 ccEnemyF::ccEnemyF( ccEntry *ent )
 {
-    // TODO
+    initEnemy( ent );
+    actNum = 0;
+    actCnt = 0;
+    anmNumOld = -1;
+    anmNum = 6;
+    anmFlag = 1;
+    frameNum = 0xffff;
+    switch ( eneId )
+    {
+    case 116:
+        eneType = 0;
+        break;
+    case 117:
+    case 118:
+    case 119:
+        eneType = 1;
+        break;
+    case 120:
+    case 121:
+        eneType = 2;
+        break;
+    case 122:
+    case 123:
+        eneType = 3;
+        break;
+    case 124:
+    case 125:
+    case 126:
+    case 127:
+    case 128:
+        eneType = 4;
+        break;
+    }
+    wc = 0;
+    switch ( eneType )
+    {
+    case 0:
+        wc = new ccEnemyWeaponCtrl( 1, efx1WpInfo, this );
+        break;
+    case 1:
+        wc = new ccEnemyWeaponCtrl( 3, eff1WpInfo, this );
+        break;
+    case 2:
+        wc = new ccEnemyWeaponCtrl( 1, efm1WpInfo, this );
+        break;
+    case 3:
+        wc = new ccEnemyWeaponCtrl( 1, efs1WpInfo, this );
+        break;
+    case 4:
+        wc = new ccEnemyWeaponCtrl( 5, efe1WpInfo, this );
+        break;
+    }
+    dc = 0;
+    switch ( eneType )
+    {
+    case 2:
+        dc = new ccEnemyDustCtrl( 1, efm1DustInfo, this );
+        break;
+    case 3:
+        dc = new ccEnemyDustCtrl( 1, efs1DustInfo, this );
+        break;
+    case 4:
+        dc = new ccEnemyDustCtrl( 3, efe1DustInfo, this );
+        break;
+    }
+    destFunc = ccDestEnemyF;
 }
-#endif
 
 /*
 ================

@@ -83,6 +83,22 @@ char ehkzAnmTbl[11][30] =
     "ANM_ehkzdwn0",
 };
 
+static ccEnemyBrParam ehkBrParam[] =
+{
+    {
+        24, 48, 108, 0,
+        { 50.0f, 0.0f, 0.0f, 2.5f },
+        { -0.03f, 0.0f, 0.0f, 0.08f },
+        { -0.04f, 0.0f, 0.0f, -0.08f },
+    },
+};
+
+static ccEnemyBrInfo ehkBreathInfo[] =
+{
+    { 1, 204, 0, 0, "OBJ_neckr04", "EFF_ehk1fire", "" },
+    { 1, 204, 0, 0, "OBJ_neckl04", "EFF_ehk1fire", "" },
+};
+
 static ccEnemyWpInfo ehx1WpInfo[] =
 {
     {
@@ -194,31 +210,122 @@ ccChar *ccEntryEnemyH( ccEntry *ent )
 ccDestEnemyH
 ================
 */
-#ifdef NON_MATCHING // 00449320 ccDestEnemyH__FP10ccEntryObj
-static void ccDestEnemyH( ccEntryObj *obj ) /* from the debug info: check the parameter types */
+static void ccDestEnemyH( ccEntryObj *obj )
 {
-    ccEnemyBreath *br;                       // v0
-    ccEnemyDustCtrl *dc;                     // v0
-    ccEnemyWeaponCtrl *wc;                   // v0
-    int i;                                   // s1
-    ccEnemyH *gw;                            // s0
-    // TODO
+    ccEnemyBreath *br;
+    ccEnemyDustCtrl *dc;
+    ccEnemyWeaponCtrl *wc;
+    ccEnemyH *gw;
+    int i;
+
+    gw = (ccEnemyH *)obj;
+    wc = gw->wc;
+    if ( wc )
+    {
+        delete wc;
+    }
+    dc = gw->dc;
+    if ( dc )
+    {
+        delete dc;
+    }
+    for ( i = 0; i < 2; i++ )
+    {
+        br = gw->br[i];
+        if ( br )
+        {
+            delete br;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyH::ccEnemyH
 ================
 */
-#ifdef NON_MATCHING // 004493c0 __ct__8ccEnemyHFP7ccEntry
 ccEnemyH::ccEnemyH( ccEntry *ent )
 {
-    int i;                                   // s1
-    ccEnemyBrInfo *bi;                       // s0
-    // TODO
+    ccEnemyBrInfo *bi;
+    int i;
+
+    initEnemy( ent );
+    actNum = 0;
+    actCnt = 0;
+    anmNumOld = -1;
+    anmNum = 6;
+    switch ( eneId )
+    {
+    case 167:
+        eneType = 0;
+        break;
+    case 168:
+    case 169:
+    case 170:
+        eneType = 1;
+        break;
+    case 171:
+    case 172:
+    case 173:
+        eneType = 2;
+        break;
+    case 174:
+    case 175:
+    case 177:
+        eneType = 3;
+        break;
+    case 176:
+        eneType = 4;
+        break;
+    }
+    for ( i = 0; i < 2; i++ )
+    {
+        br[i] = 0;
+    }
+    if ( eneType == 3 || eneType == 4 )
+    {
+        for ( i = 0; i < 2; i++ )
+        {
+            br[i] = new ccEnemyBreath;
+            if ( br[i] )
+            {
+                bi = &ehkBreathInfo[i];
+                bi->objp = (ccObj *)clump->GetObjAdrsF( bi->objName, 0, 0 );
+                bi->ccsc = ccsc;
+                br[i]->initBreath( bi );
+            }
+        }
+    }
+    wc = 0;
+    switch ( eneType )
+    {
+    case 0:
+        wc = new ccEnemyWeaponCtrl( 1, ehx1WpInfo, this );
+        break;
+    case 1:
+        wc = new ccEnemyWeaponCtrl( 4, ehs1WpInfo, this );
+        break;
+    case 2:
+        wc = new ccEnemyWeaponCtrl( 3, ehh1WpInfo, this );
+        break;
+    case 3:
+    case 4:
+        wc = new ccEnemyWeaponCtrl( 3, ehk1WpInfo, this );
+        break;
+    }
+    dc = 0;
+    switch ( eneType )
+    {
+    case 2:
+        dc = new ccEnemyDustCtrl( 1, ehh1DustInfo, this );
+        break;
+    case 3:
+    case 4:
+        dc = new ccEnemyDustCtrl( 1, ehk1DustInfo, this );
+        break;
+    }
+    destFunc = ccDestEnemyH;
 }
-#endif
 
 /*
 ================

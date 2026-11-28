@@ -413,12 +413,111 @@ static void ccDestEnemyU( ccEntryObj *obj )
 ccEnemyU::ccEnemyU
 ================
 */
-#ifdef NON_MATCHING // 004503e0 __ct__8ccEnemyUFP7ccEntry
 ccEnemyU::ccEnemyU( ccEntry *ent )
 {
-    // TODO
+    initEnemy( ent );
+    actNum = 0;
+    actCnt = 0;
+    anmNumOld = -1;
+    anmNum = 6;
+    switch ( eneId )
+    {
+    case 245:
+        eneType = 0;
+        break;
+    case 246:
+    case 247:
+    case 248:
+        eneType = 1;
+        break;
+    case 249:
+    case 250:
+    case 251:
+        eneType = 2;
+        break;
+    case 252:
+    case 253:
+    case 254:
+    case 255:
+    case 256:
+    case 257:
+        eneType = 3;
+        break;
+    case 258:
+    case 259:
+    case 260:
+    case 261:
+        eneType = 4;
+        break;
+    case 262:
+        eneType = 5;
+        break;
+    case 263:
+    case 264:
+    case 265:
+    case 266:
+        eneType = 6;
+        break;
+    }
+    wc = 0;
+    switch ( eneType )
+    {
+    case 0:
+        wc = new ccEnemyWeaponCtrl( 1, eux1WpInfo, this );
+        break;
+    case 1:
+        wc = new ccEnemyWeaponCtrl( 1, eus1WpInfo, this );
+        break;
+    case 2:
+        wc = new ccEnemyWeaponCtrl( 1, euz1WpInfo, this );
+        break;
+    case 3:
+        wc = new ccEnemyWeaponCtrl( 3, eud1WpInfo, this );
+        break;
+    case 4:
+        switch ( eneId )
+        {
+        case 258:
+        case 260:
+        case 261:
+            wc = new ccEnemyWeaponCtrl( 3, eug1WpInfo, this );
+            break;
+        case 259:
+            wc = new ccEnemyWeaponCtrl( 4, eugaWpInfo, this );
+            break;
+        }
+        break;
+    case 5:
+        wc = new ccEnemyWeaponCtrl( 6, eugzWpInfo, this );
+        break;
+    case 6:
+        wc = new ccEnemyWeaponCtrl( 4, euc1WpInfo, this );
+        break;
+    }
+    dc = 0;
+    switch ( eneType )
+    {
+    case 1:
+        dc = new ccEnemyDustCtrl( 1, eus1DustInfo, this );
+        break;
+    case 2:
+        dc = new ccEnemyDustCtrl( 2, euz1DustInfo, this );
+        break;
+    case 3:
+        dc = new ccEnemyDustCtrl( 2, eud1DustInfo, this );
+        break;
+    case 4:
+        dc = new ccEnemyDustCtrl( 3, eug1DustInfo, this );
+        break;
+    case 5:
+        dc = new ccEnemyDustCtrl( 7, eugzDustInfo, this );
+        break;
+    case 6:
+        dc = new ccEnemyDustCtrl( 3, euc1DustInfo, this );
+        break;
+    }
+    destFunc = ccDestEnemyU;
 }
-#endif
 
 /*
 ================
