@@ -1,10 +1,10 @@
 # retail game data: never commit
 *.iso
-iso/
+iso
 # downloaded toolchains (fetched by script, not versioned)
-compilers/
-tools/bin/
-tools/binutils/
+compilers
+tools/bin
+tools/binutils
 # generated
 build/
 tools/build/
