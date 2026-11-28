@@ -447,12 +447,6 @@ void ccEnemyC::moveECS()
 ccEnemyC::exclusive
 ================
 */
-#ifdef NON_MATCHING // 00443780 exclusive__8ccEnemyCFv: matches; parked until sdk/libvu0.h declares sceVu0CopyVector and sceVu0ApplyMatrix
-// sceVu0CopyVector and sceVu0ApplyMatrix belong in sdk/libvu0.h (a shared header): declared here
-// only while the function is parked
-extern "C" void sceVu0CopyVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1 );
-extern "C" void sceVu0ApplyMatrix( sceVu0FVECTOR v0, sceVu0FMATRIX m, sceVu0FVECTOR v1 );
-
 void ccEnemyC::exclusive()
 {
     int i;
@@ -483,7 +477,6 @@ void ccEnemyC::exclusive()
         break;
     }
 }
-#endif
 
 /*
 ================

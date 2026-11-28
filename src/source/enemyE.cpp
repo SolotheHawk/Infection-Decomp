@@ -345,11 +345,7 @@ void ccEnemyE::exclusive()
 ccEnemyE::note
 ================
 */
-#ifdef NON_MATCHING // 004452b0 note__8ccEnemyEFP9ccAnmNote: this->clump is loaded before the name argument in retail, after it here (15 words); also needs sceVu0CopyVector in sdk/libvu0.h
-// sceVu0CopyVector belongs in sdk/libvu0.h (a shared header): declared here only while the
-// function is parked
-extern "C" void sceVu0CopyVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1 );
-
+#ifdef NON_MATCHING // 004452b0 note__8ccEnemyEFP9ccAnmNote: this->clump is loaded before the name argument in retail, after it here (15 words)
 void ccEnemyE::note( ccAnmNote *note )
 {
     ccObj *lobj;

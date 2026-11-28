@@ -17,7 +17,9 @@ extern "C" {
 #endif
 
 void sceVu0UnitMatrix( sceVu0FMATRIX m );
+void sceVu0CopyVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1 );
 void sceVu0CopyMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1 );
+void sceVu0ApplyMatrix( sceVu0FVECTOR v0, sceVu0FMATRIX m, sceVu0FVECTOR v1 );
 void sceVu0TransposeMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1 );
 void sceVu0MulMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FMATRIX m2 );
 void sceVu0Normalize( sceVu0FVECTOR v0, sceVu0FVECTOR v1 );
