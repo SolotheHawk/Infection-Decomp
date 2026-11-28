@@ -4,6 +4,7 @@
 #include "source/enesub.h"
 #include "source/calc.h"
 #include "system/libccs.h"
+#include "system/libcc3d.h"
 
 #define PI  3.14159265f
 
@@ -187,6 +188,15 @@ static ccEnemyDustInfo eet1DustInfo[] =
     { 7, 8, 20, 1, 45, 90, 4.0f, 50.0f, { -170.0f, 150.0f, 0.0f, 1.0f } },
 };
 
+// the feet that raise dust when the enemy lands: the left and right fingers and toes
+static char footObjTbl[4][30] =
+{
+    "OBJ_t0 l finger0",
+    "OBJ_t0 l toe0",
+    "OBJ_t0 r finger0",
+    "OBJ_t0 r toe0",
+};
+
 
 /*
 ================
@@ -335,14 +345,53 @@ void ccEnemyE::exclusive()
 ccEnemyE::note
 ================
 */
-#ifdef NON_MATCHING // 004452b0 note__8ccEnemyEFP9ccAnmNote
+#ifdef NON_MATCHING // 004452b0 note__8ccEnemyEFP9ccAnmNote: this->clump is loaded before the name argument in retail, after it here (15 words); also needs sceVu0CopyVector in sdk/libvu0.h
+// sceVu0CopyVector belongs in sdk/libvu0.h (a shared header): declared here only while the
+// function is parked
+extern "C" void sceVu0CopyVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1 );
+
 void ccEnemyE::note( ccAnmNote *note )
 {
-    int i;                                   // s1
-    float lpos[4];                           // sp+64
-    ccEnemyDustInfo *linf;                   // s0
-    ccObj *lobj;                             // v0
-    // TODO
+    ccObj *lobj;
+    ccEnemyDustInfo *linf;
+    float lpos[4];
+    int i;
+
+    if ( wc )
+    {
+        wc->note( this, note );
+    }
+    if ( eneType == 3 && anmNum == 7 && ( note->event == 1 || note->event == 2 ) )
+    {
+        if ( frameNum < 46 )
+        {
+            for ( i = 0; i < 2; i++ )
+            {
+                linf = &eet1DustInfo[i + 8];
+                lobj = (ccObj *)clump->GetObjAdrsF( footObjTbl[i], 0, 0 );
+                if ( lobj )
+                {
+                    sceVu0CopyVector( lpos, lobj->lwMatrix[3] );
+                    ccEnemyEffDustRing( lpos, linf->scale, linf->radius, linf->div, linf->life,
+                                        eneSmoke );
+                }
+            }
+        }
+        else
+        {
+            for ( i = 0; i < 2; i++ )
+            {
+                linf = &eet1DustInfo[i + 10];
+                lobj = (ccObj *)clump->GetObjAdrsF( footObjTbl[i + 2], 0, 0 );
+                if ( lobj )
+                {
+                    sceVu0CopyVector( lpos, lobj->lwMatrix[3] );
+                    ccEnemyEffDustRing( lpos, linf->scale, linf->radius, linf->div, linf->life,
+                                        eneSmoke );
+                }
+            }
+        }
+    }
 }
 #endif
 
