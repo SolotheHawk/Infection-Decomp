@@ -174,7 +174,7 @@ source/world.cpp	-O2	delay 0/40
 source/world_man.cpp	-O2	delay 0/68
 system/anmctrl.cpp	-O2	MIXED delay 8/13: check per function
 system/cdvd.cpp	-O2,p	probe (ccLoadModule, Read2: the loop-exit nops need ,p)
-system/fade.cpp	-O2	delay 0/7
+system/fade.cpp	-O2,p	delay 0/7
 system/font.cpp	-O2	delay 0/23
 system/libcc3d.cpp	-O4,p	probe: ccEffObj::Animate, CheckAnimate
 system/libccs.cpp	-O4,p	delay 35/36

@@ -28,7 +28,7 @@ public:
     ~ccScFade();
     int EntryFlash( int t, int c0, float dx, float dy, float sx, float sy );
     void DeleteFade( int pn );
-    int CheckFade( int pn );
+    unsigned char CheckFade( int pn );
 
     int flipFlag;                                // 0x00
     ccScFadeElement elm[4];                      // 0x04
