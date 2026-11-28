@@ -426,10 +426,65 @@ void ccEnemyH::action()
 ccEnemyH::moveEH
 ================
 */
-#ifdef NON_MATCHING // 00449a00 moveEH__8ccEnemyHFv
+#ifdef NON_MATCHING // 00449a00 moveEH__8ccEnemyHFv: argument order: float argument loads ordered differently (-O2 does no scheduling; the order depends on earlier functions in the unit)
 void ccEnemyH::moveEH()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 2 );
+        }
+        actFollow( targetDirc, 0.01f, 0.5f * maxSpd, 0.06f, 1.0f );
+        break;
+    case 3:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.03f, maxSpd, 0.02f, 1.5f );
+        }
+        break;
+    case 1:
+        actEscape();
+        break;
+    case 4:
+        actFollow( baseDirc, 0.06f, 0.5f * maxSpd, 0.1f, 1.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 1.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        break;
+    case 7:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 9:
+        break;
+    }
 }
 #endif
 

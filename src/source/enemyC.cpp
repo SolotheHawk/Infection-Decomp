@@ -367,10 +367,65 @@ void ccEnemyC::action()
 ccEnemyC::moveEC
 ================
 */
-#ifdef NON_MATCHING // 00443070 moveEC__8ccEnemyCFv
+#ifdef NON_MATCHING // 00443070 moveEC__8ccEnemyCFv: argument order: float argument loads ordered differently (-O2 does no scheduling; the order depends on earlier functions in the unit)
 void ccEnemyC::moveEC()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 2 );
+        }
+        actFollow( targetDirc, 0.01f, 0.5f * maxSpd, 0.06f, 1.0f );
+        break;
+    case 3:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.03f, maxSpd, 0.02f, 1.0f );
+        }
+        break;
+    case 1:
+        actEscape();
+        break;
+    case 4:
+        actFollow( baseDirc, 0.06f, 0.5f * maxSpd, 0.1f, 1.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 1.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        break;
+    case 7:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 9:
+        break;
+    }
 }
 #endif
 
@@ -392,7 +447,7 @@ void ccEnemyC::moveECS()
 ccEnemyC::exclusive
 ================
 */
-#ifdef NON_MATCHING // 00443780 exclusive__8ccEnemyCFv
+#ifdef NON_MATCHING // 00443780 exclusive__8ccEnemyCFv: matches; parked until sdk/libvu0.h declares sceVu0CopyVector and sceVu0ApplyMatrix
 // sceVu0CopyVector and sceVu0ApplyMatrix belong in sdk/libvu0.h (a shared header): declared here
 // only while the function is parked
 extern "C" void sceVu0CopyVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1 );
