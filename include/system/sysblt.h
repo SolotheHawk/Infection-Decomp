@@ -32,11 +32,11 @@ class ccBltData
 public:
     void MakePacketLoadDataSub( ccLayer *layer, _sceDmaTag *tag );
     void SetDataAdrs( u_long128 *dataAdrs );
-    ~ccBltData();
     void MakePacketLoadDataSub( ccLayer *layer, int num, _sceDmaTag *tag );
     void Init( unsigned char type, unsigned char psm, unsigned short w, unsigned short h );
     void LoadData();
     ccBltData();
+    ~ccBltData();
 
     ccBltData *next;                             // 0x00
     u_long128 *dataAdrs;                         // 0x04
