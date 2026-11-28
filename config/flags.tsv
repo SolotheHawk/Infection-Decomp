@@ -12,7 +12,7 @@ source/acces.cpp	-O2	delay 0/17
 source/area.cpp	-O2,p	probe (~EVENTAREA: the loop-exit nops need -O2,p)
 source/area01.cpp	-O2	delay 0/7
 source/area02.cpp	-O2	delay 0/9
-source/area03.cpp	-O2	delay 0/5
+source/area03.cpp	-O2,p	delay 0/5; probe: DrawFloor (loop-exit nop needs ,p)
 source/area04.cpp	-O2	delay 0/7
 source/area05.cpp	-O2	delay 0/7
 source/area06.cpp	-O2	delay 0/7
