@@ -30,6 +30,20 @@ static void Finding( const char *file, int line, const char *fn, const char *tie
     if ( !strcmp( tier, "match" ) ) g_matchFindings++;
 }
 
+/* the text after a control statement's parenthesized head (`for ( a; b; c )`), or s if it has none */
+static const char *AfterHead( const char *s )
+{
+    const char *p = strchr( s, '(' );
+    int depth = 0;
+    if ( !p ) return s;
+    for ( ; *p; p++ )
+    {
+        if ( *p == '(' ) depth++;
+        if ( *p == ')' && --depth == 0 ) return p + 1;
+    }
+    return p;
+}
+
 /* is `word` present as a whole token in s */
 static const char *Token( const char *s, const char *word )
 {
@@ -290,7 +304,7 @@ static void CheckFile( const char *path )
             Finding( path, ln, fn, "advisory", "R7", t );
         }
         if ( depth > 0 && isSource && ( !strncmp( s, "if", 2 ) || !strncmp( s, "else", 4 ) || !strncmp( s, "for", 3 ) || !strncmp( s, "while", 5 ) ) &&
-             !strchr( s, '{' ) && strchr( s, ';' ) &&
+             !strchr( s, '{' ) && strchr( AfterHead( s ), ';' ) &&
              /* an empty-bodied loop, `while ( *s++ ) ;`, is an era idiom (R35), not a missing brace */
              !( ( !strncmp( s, "while", 5 ) || !strncmp( s, "for", 3 ) ) && strlen( s ) > 2 &&
                 ( !strcmp( s + strlen( s ) - 2, " ;" ) || !strcmp( s + strlen( s ) - 2, ");" ) ) ) )
