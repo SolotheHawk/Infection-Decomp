@@ -80,6 +80,65 @@ EVENTAREA02::~EVENTAREA02()
 
 /*
 ================
+EVENTAREA02::DrawLensFlare
+================
+*/
+#ifdef NON_MATCHING // 00402dc0 DrawLensFlare__11EVENTAREA02Fv MATCH-PENDING: local extern declarations (sce.h lacks them)
+// Byte-exact once libvu0.h declares these (SCE SDK signatures); until then they are local stand-ins.
+extern "C" void sceVu0RotMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FVECTOR rot );
+extern "C" void sceVu0AddVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2 );
+extern "C" void sceVu0SubVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2 );
+
+void EVENTAREA02::DrawLensFlare()
+{
+    int i;
+    float cpos[4];
+    float crot[4];
+    float lpos[4];
+    ccDummyPosChunk *dmy;
+    float m[4][4];
+    float viewPos[4];
+    float targetPos[4];
+    float dist[6] = { 0.2f, 0.3f, 0.5f, 0.55f, 0.75f, 0.8f };
+
+    dmy = (ccDummyPosChunk *)ccs->GetChunkAdrsF( "DMY_se1_2lig1point", 0 );
+    for ( i = 0; i < 6; i++ )
+    {
+        sceVu0CopyVector( lpos, dmy->pos );
+        cameraGetPos( cpos, camID );
+        if ( checkCameraType() == 1 )
+        {
+            cameraGetRot2( crot, 1 );
+        }
+        else
+        {
+            cameraGetRot( crot, 1 );
+        }
+        cameraGetView( viewPos, camID );
+        viewPos[0] = 0.0f;
+        viewPos[1] = -2500.0f;
+        viewPos[2] = 0.0f;
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, crot );
+        sceVu0ApplyMatrix( viewPos, m, viewPos );
+        sceVu0AddVector( viewPos, viewPos, cpos );
+        viewPos[2] += 500.0f;
+        sceVu0SubVector( targetPos, lpos, viewPos );
+        targetPos[0] *= -0.2f;
+        targetPos[1] *= -0.2f;
+        targetPos[2] = 0.0f;
+        sceVu0AddVector( targetPos, targetPos, viewPos );
+        targetPos[2] = -200.0f;
+        sceVu0SubVector( cpos, targetPos, lpos );
+        sceVu0ScaleVector( cpos, cpos, dist[i] );
+        sceVu0AddVector( cpos, cpos, lpos );
+        LensFlare[i]->Draw( cpos, 0 );
+    }
+}
+#endif
+
+/*
+================
 EVENTAREA02::DrawBG
 ================
 */
