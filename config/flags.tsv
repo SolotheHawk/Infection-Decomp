@@ -65,15 +65,15 @@ source/enemyF.cpp	-O2	delay 0/7
 source/enemyG.cpp	-O2	delay 0/15
 source/enemyH.cpp	-O2	delay 0/9
 source/enemyI.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
-source/enemyK.cpp	-O2	delay 0/7
+source/enemyK.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enemyL.cpp	-O2	delay 0/21
-source/enemyP.cpp	-O2	delay 0/7
+source/enemyP.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enemyS.cpp	-O2	delay 0/8
-source/enemyT.cpp	-O2	delay 0/7
+source/enemyT.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enemyU.cpp	-O2	delay 0/8
 source/enemyV.cpp	-O2	delay 0/7
 source/enemyW.cpp	-O2	delay 0/7
-source/enemyz.cpp	-O2	delay 0/8
+source/enemyz.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enesub.cpp	-O2	delay 0/62
 source/enesub.h	-O2	default
 source/entctrl.cpp	-O2	delay 0/49
