@@ -3,7 +3,8 @@
  *
  *   rules FILE...          one finding per line:  file:line<TAB>function<TAB>tier<TAB>rule<TAB>text
  *
- * tier "match"    blocks a match: the function is MATCH-PENDING (R1, R2, R4, R17, R18).
+ * tier "match"    blocks a match: the function is MATCH-PENDING (R1, R2, R4, R17, R18; R18 also where a
+ *                  function uses a macro whose body holds inline assembly).
  * tier "advisory" open work that doesn't block: R7 placeholders, R33 banners, R35 braces, R37 #if 0.
  * R13 (declared virtual without a retail vtable slot) needs vtable data and is not checked yet.
  *
@@ -11,7 +12,10 @@
  * the project's NON_MATCHING parking blocks and macro bodies are not flagged.
  * Exit status 1 if any [match] finding was printed.
  */
+#define _XOPEN_SOURCE 700
 #include <ctype.h>
+#include <ftw.h>
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -133,6 +137,61 @@ static void Strip( char *line, int *inBlock, char *comment, size_t ccap )
     *w = 0;
 }
 
+/* R18 through a macro: macros whose body holds inline assembly, collected before the checks from the files
+   given and every header under include/, so a use in a function counts as that function's assembly */
+static char g_asmMacro[64][128];
+static int  g_nasmMacro;
+
+static void CollectAsmMacros( const char *path )
+{
+    FILE *f = fopen( path, "r" );
+    char raw[MAXLINE], name[128] = "";
+    int cont = 0;
+    if ( !f ) return;
+    while ( fgets( raw, sizeof raw, f ) )
+    {
+        const char *s = raw;
+        size_t n;
+        raw[strcspn( raw, "\r\n" )] = 0;
+        while ( isspace( (unsigned char)*s ) ) s++;
+        if ( !cont )
+        {
+            const char *p;
+            if ( strncmp( s, "#define", 7 ) ) continue;
+            p = s + 7;
+            while ( isspace( (unsigned char)*p ) ) p++;
+            n = strspn( p, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_" );
+            snprintf( name, sizeof name, "%.*s", (int)n, p );
+        }
+        if ( name[0] && ( Token( s, "asm" ) || Token( s, "__asm" ) || Token( s, "__asm__" ) ) && g_nasmMacro < 64 )
+        {
+            int i, dup = 0;
+            for ( i = 0; i < g_nasmMacro; i++ ) dup |= !strcmp( g_asmMacro[i], name );
+            if ( !dup ) snprintf( g_asmMacro[g_nasmMacro++], sizeof g_asmMacro[0], "%s", name );
+        }
+        n = strlen( raw );
+        cont = n && raw[n - 1] == '\\';
+        if ( !cont ) name[0] = 0;
+    }
+    fclose( f );
+}
+
+static int CollectHeader( const char *path, const struct stat *st, int type, struct FTW *ftw )
+{
+    size_t n = strlen( path );
+    (void)st; (void)ftw;
+    if ( type == FTW_F && n > 2 && !strcmp( path + n - 2, ".h" ) ) CollectAsmMacros( path );
+    return 0;
+}
+
+static const char *AsmMacroUse( const char *s )
+{
+    int i;
+    for ( i = 0; i < g_nasmMacro; i++ )
+        if ( Token( s, g_asmMacro[i] ) ) return g_asmMacro[i];
+    return NULL;
+}
+
 static void CheckFile( const char *path )
 {
     FILE *f = fopen( path, "r" );
@@ -199,6 +258,12 @@ static void CheckFile( const char *path )
         /* R18: inline assembly */
         if ( Token( s, "asm" ) || Token( s, "__asm" ) || Token( s, "__asm__" ) )
             Finding( path, ln, fn, "match", "R18", "inline assembly" );
+        else if ( depth > 0 && AsmMacroUse( s ) )
+        {
+            char t[200];
+            snprintf( t, sizeof t, "inline assembly through macro %s", AsmMacroUse( s ) );
+            Finding( path, ln, fn, "match", "R18", t );
+        }
 
         /* R4: dereference of a byte-pointer offset cast:  *(T *)((char *)p + N)  */
         {
@@ -334,6 +399,8 @@ int main( int argc, char **argv )
 {
     int i, j;
     if ( argc < 2 ) { fprintf( stderr, "usage: rules FILE...\n" ); return 2; }
+    nftw( "include", CollectHeader, 16, FTW_PHYS );
+    for ( i = 1; i < argc; i++ ) CollectAsmMacros( argv[i] );
     for ( i = 1; i < argc; i++ ) CheckFile( argv[i] );
     /* R1: one type defined in two files */
     for ( i = 0; i < g_ntypes; i++ )

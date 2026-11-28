@@ -108,6 +108,7 @@ Blind spots, on top of the template's:
 | line information | in retail, not gated |
 | parking | `#ifdef NON_MATCHING` around the whole function; exempt from R37; `scaffold` writes it |
 | rule changes | R17: a member the retail debug info itself names `pad`/`pad0` is original (its comment says so) |
+| R18 ruling | **No exception for inline assembly, even one `nop` in a macro.** `ccASSERT` (`system.h`) halts with `asm( "nop" )`, the only spelling found that reproduces retail's unfilled nop after `sw zero,0(zero)`; every function using it is MATCH-PENDING until a C spelling is found. `rules` flags uses of any macro whose body holds assembly |
 
 ## Headers (`include/`)
 

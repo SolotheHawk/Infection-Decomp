@@ -890,6 +890,7 @@ extern void *_end[];
 // halts on a write to address 0 followed by a nop (invented name: the engine's own macro isn't recorded).
 // All 98 halt sites in retail are `sw zero,0(zero)` plus a nop the scheduler never fills, which only an
 // explicit nop reproduces
+// MATCH-PENDING by ruling (AGENTS.md, R18): a function using it doesn't count until a C spelling replaces the asm
 #define ccASSERT( x ) if ( !( x ) ) { *(int *)0 = 0; asm( "nop" ); }
 
 #endif // SYSTEM_H
