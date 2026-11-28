@@ -290,75 +290,123 @@ static void ApplyMods( const uint8_t *mods, int n, char *base, size_t cap )
     }
 }
 
-/* the type carried by an entry's type attribute (variables, members, params, returns) */
-static int TypeOfAttr( const Entry *e, char *out, size_t cap )
+/* An entry's type attribute (variables, members, parameters, returns, typedefs, pointer types): one of
+   fund_type, user_def_type, mod_fund_type (modifiers, then a fundamental type) or mod_u_d_type
+   (modifiers, then an entry reference). Returns 0 for an entry without one (void). */
+static int TypeAttr( const Entry *e, Attr *out )
 {
-    Attr a;
-    if ( GetAttr( e, AT_fund_type, &a ) ) { snprintf( out, cap, "%s", FundName( rd16( a.val ) ) ); return 1; }
-    if ( GetAttr( e, AT_user_def_type, &a ) ) { UdtName( rd32( a.val ), out, cap ); return 1; }
-    if ( GetAttr( e, AT_mod_fund_type, &a ) )
-    {
-        snprintf( out, cap, "%s", FundName( rd16( a.val + a.len - 2 ) ) );
-        ApplyMods( a.val, a.len - 2, out, cap );
-        return 1;
-    }
-    if ( GetAttr( e, AT_mod_u_d_type, &a ) )
-    {
-        UdtName( rd32( a.val + a.len - 4 ), out, cap );
-        ApplyMods( a.val, a.len - 4, out, cap );
-        return 1;
-    }
-    snprintf( out, cap, "void" );
+    return GetAttr( e, AT_fund_type, out ) || GetAttr( e, AT_user_def_type, out ) ||
+           GetAttr( e, AT_mod_fund_type, out ) || GetAttr( e, AT_mod_u_d_type, out );
+}
+
+/* The entry a type attribute refers to (NULL for a fundamental type), and whether a pointer or
+   reference modifier comes between. */
+static inline Entry *AttrTarget( const Attr *a, int *viaPtr )
+{
+    int k, mods = a->at == AT_mod_fund_type ? (int)a->len - 2 : a->at == AT_mod_u_d_type ? (int)a->len - 4 : 0;
+    *viaPtr = 0;
+    for ( k = 0; k < mods; k++ ) if ( a->val[k] == 1 || a->val[k] == 2 ) *viaPtr = 1;
+    if ( a->at == AT_user_def_type ) return At( rd32( a->val ) );
+    if ( a->at == AT_mod_u_d_type ) return At( rd32( a->val + a->len - 4 ) );
+    return NULL;
+}
+
+/* The fundamental type a type attribute names, or 0 if it names an entry. */
+static inline uint16_t AttrFund( const Attr *a )
+{
+    if ( a->at == AT_fund_type ) return rd16( a->val );
+    if ( a->at == AT_mod_fund_type ) return rd16( a->val + a->len - 2 );
     return 0;
 }
 
-static void ArrayDims( const Entry *e, char *dims, size_t cap, char *elem, size_t ecap )
+/* An array type: its dimensions and its element type. The subscript data holds one FT_C_C entry
+   (format 0: index type, low, high bound) per dimension, then the element type as an attribute
+   (format 8), which is returned in the same form GetAttr gives. Other formats don't occur here. */
+typedef struct
+{
+    int     ndims;
+    int32_t dims[8];    /* element counts, outermost first */
+    Attr    elem;
+    int     hasElem;
+} ArrayShape;
+
+static int GetArrayShape( const Entry *arr, ArrayShape *s )
 {
     Attr a;
     const uint8_t *p, *end;
-    dims[0] = 0;
-    snprintf( elem, ecap, "?" );
-    if ( !GetAttr( e, AT_subscr_data, &a ) ) return;
+    memset( s, 0, sizeof *s );
+    if ( !GetAttr( arr, AT_subscr_data, &a ) ) return 0;
     p = a.val; end = a.val + a.len;
     while ( p < end )
     {
         uint8_t fmt = *p++;
-        if ( fmt == 0 ) /* FT_C_C: fund type, low, high */
+        if ( fmt == 0 )
         {
-            int32_t hi = (int32_t)rd32( p + 6 );
-            size_t l = strlen( dims );
-            snprintf( dims + l, cap - l, "[%d]", hi + 1 );
+            /* C arrays start at 0: the count is the high bound + 1 (a zero-length array has high -1) */
+            if ( s->ndims < 8 ) s->dims[s->ndims++] = (int32_t)rd32( p + 6 ) + 1;
             p += 10;
         }
-        else if ( fmt == 8 ) /* element type: an attribute */
+        else if ( fmt == 8 )
         {
-            uint16_t at = rd16( p ); p += 2;
-            switch ( at )
+            s->elem.at = rd16( p ); p += 2;
+            switch ( s->elem.at )
             {
-            case AT_fund_type: snprintf( elem, ecap, "%s", FundName( rd16( p ) ) ); p += 2; break;
-            case AT_user_def_type: UdtName( rd32( p ), elem, ecap ); p += 4; break;
+            case AT_fund_type: s->elem.val = p; s->elem.len = 2; break;
+            case AT_user_def_type: s->elem.val = p; s->elem.len = 4; break;
             case AT_mod_fund_type:
-            {
-                uint16_t n = rd16( p );
-                snprintf( elem, ecap, "%s", FundName( rd16( p + 2 + n - 2 ) ) );
-                ApplyMods( p + 2, n - 2, elem, ecap );
-                p += 2 + n;
-                break;
+            case AT_mod_u_d_type: s->elem.len = rd16( p ); s->elem.val = p + 2; break;
+            default: return 0;
             }
-            case AT_mod_u_d_type:
-            {
-                uint16_t n = rd16( p );
-                UdtName( rd32( p + 2 + n - 4 ), elem, ecap );
-                ApplyMods( p + 2, n - 4, elem, ecap );
-                p += 2 + n;
-                break;
-            }
-            default: return;
-            }
+            s->hasElem = 1;
+            return 1;
         }
         else
-            return; /* other formats not seen in this binary */
+            return 0;
     }
+    return 0;
+}
+
+/* the type a type attribute names, as text (see Decl for the "[n]" and "@" forms) */
+static void TypeFromAttr( const Attr *a, char *out, size_t cap )
+{
+    switch ( a->at )
+    {
+    case AT_fund_type: snprintf( out, cap, "%s", FundName( rd16( a->val ) ) ); return;
+    case AT_user_def_type: UdtName( rd32( a->val ), out, cap ); return;
+    case AT_mod_fund_type:
+        snprintf( out, cap, "%s", FundName( rd16( a->val + a->len - 2 ) ) );
+        ApplyMods( a->val, (int)a->len - 2, out, cap );
+        return;
+    case AT_mod_u_d_type:
+        UdtName( rd32( a->val + a->len - 4 ), out, cap );
+        ApplyMods( a->val, (int)a->len - 4, out, cap );
+        return;
+    }
+    snprintf( out, cap, "void" );
+}
+
+/* the type carried by an entry's type attribute (variables, members, params, returns) */
+static int TypeOfAttr( const Entry *e, char *out, size_t cap )
+{
+    Attr a;
+    if ( !TypeAttr( e, &a ) ) { snprintf( out, cap, "void" ); return 0; }
+    TypeFromAttr( &a, out, cap );
+    return 1;
+}
+
+static void ArrayDims( const Entry *e, char *dims, size_t cap, char *elem, size_t ecap )
+{
+    ArrayShape s;
+    int k;
+    dims[0] = 0;
+    snprintf( elem, ecap, "?" );
+    GetArrayShape( e, &s );
+    for ( k = 0; k < s.ndims; k++ )
+    {
+        size_t l = strlen( dims );
+        snprintf( dims + l, cap - l, "[%d]", s.dims[k] );
+    }
+    if ( s.hasElem ) TypeFromAttr( &s.elem, elem, ecap );
 }
 
 static void TypeName( const Entry *t, char *out, size_t cap )

@@ -264,37 +264,55 @@ static void HeaderOfUnit( const char *unit, char *out, size_t cap )
     snprintf( out, cap, "%.*s.h", dot ? (int)( dot - unit ) : (int)strlen( unit ), unit );
 }
 
+/* Follow a type attribute through pointer types and arrays to the entry it ultimately names (an
+   array's element, a pointer's pointee); NULL when that is a fundamental type. *viaPtr reports a
+   pointer or reference on the way: then only a forward declaration of the result is needed. */
+static Entry *Underlying( const Attr *a, int *viaPtr )
+{
+    Attr cur = *a;
+    int guard, ptr;
+    Entry *t;
+    *viaPtr = 0;
+    for ( guard = 0; guard < 16; guard++ )
+    {
+        if ( !( t = AttrTarget( &cur, &ptr ) ) ) return NULL;
+        if ( ptr ) *viaPtr = 1;
+        if ( t->tag == TAG_pointer_type )
+        {
+            *viaPtr = 1;
+            if ( !TypeAttr( t, &cur ) ) return NULL;
+            continue;
+        }
+        if ( t->tag == TAG_array_type )
+        {
+            ArrayShape s;
+            if ( !GetArrayShape( t, &s ) || !s.hasElem ) return NULL;
+            cur = s.elem;
+            continue;
+        }
+        return t;
+    }
+    return NULL;
+}
+
+/* Underlying() for an entry's own type attribute */
+static Entry *UnderlyingOf( const Entry *e, int *viaPtr )
+{
+    Attr a;
+    *viaPtr = 0;
+    return TypeAttr( e, &a ) ? Underlying( &a, viaPtr ) : NULL;
+}
+
 /* the Inner-named, complete entry that one of outer's members references (through pointers/arrays) */
 static Entry *MemberTypeNamed( const Entry *outer, const char *name )
 {
     Entry *c;
     for ( c = FirstChild( outer ); c; c = NextChild( outer, c ) )
     {
-        Attr a;
-        Entry *t = NULL;
+        int ptr;
+        Entry *t;
         if ( c->tag != TAG_member ) continue;
-        if ( GetAttr( c, AT_user_def_type, &a ) ) t = At( rd32( a.val ) );
-        else if ( GetAttr( c, AT_mod_u_d_type, &a ) ) t = At( rd32( a.val + a.len - 4 ) );
-        while ( t && ( t->tag == TAG_pointer_type || t->tag == TAG_array_type ) )
-        {
-            if ( t->tag == TAG_pointer_type )
-            {
-                if ( GetAttr( t, AT_user_def_type, &a ) ) t = At( rd32( a.val ) );
-                else if ( GetAttr( t, AT_mod_u_d_type, &a ) ) t = At( rd32( a.val + a.len - 4 ) );
-                else t = NULL;
-                continue;
-            }
-            {
-                Attr sd;
-                const uint8_t *p;
-                if ( !GetAttr( t, AT_subscr_data, &sd ) ) { t = NULL; break; }
-                p = sd.val;
-                while ( p < sd.val + sd.len && *p == 0 ) p += 11;
-                if ( p < sd.val + sd.len && *p == 8 && rd16( p + 1 ) == AT_user_def_type ) t = At( rd32( p + 3 ) );
-                else if ( p < sd.val + sd.len && *p == 8 && rd16( p + 1 ) == AT_mod_u_d_type ) t = At( rd32( p + 3 + 2 + rd16( p + 3 ) - 4 ) );
-                else t = NULL;
-            }
-        }
+        t = UnderlyingOf( c, &ptr );
         if ( t && Name( t ) && !strcmp( Name( t ), name ) )
         {
             if ( U32( t, AT_byte_size, 0 ) ) return t;
@@ -363,21 +381,11 @@ static const char *EmbedsPrivate( const Type *ctx, const Entry *agg, int depth )
     }
     for ( c = FirstChild( agg ); c; c = NextChild( agg, c ) )
     {
+        int ptr;
         Entry *t;
         if ( c->tag != TAG_member && c->tag != TAG_inheritance ) continue;
-        if ( !GetAttr( c, AT_user_def_type, &a ) ) continue; /* pointers come through mod_u_d_type: fine */
-        t = At( rd32( a.val ) );
-        while ( t && t->tag == TAG_array_type )
-        {
-            Attr sd;
-            const uint8_t *p;
-            if ( !GetAttr( t, AT_subscr_data, &sd ) ) { t = NULL; break; }
-            p = sd.val;
-            while ( p < sd.val + sd.len && *p == 0 ) p += 11;
-            if ( p < sd.val + sd.len && *p == 8 && rd16( p + 1 ) == AT_user_def_type ) t = At( rd32( p + 3 ) );
-            else t = NULL;
-        }
-        if ( !t || t->tag == TAG_pointer_type ) continue;
+        t = UnderlyingOf( c, &ptr );
+        if ( !t || ptr ) continue; /* reached through a pointer: not embedded */
         if ( Name( t ) && Name( t )[0] != '@' )
         {
             Type *ty;
@@ -610,70 +618,20 @@ static Entry *FuncEntry( const char *sym );
 
 static Type *Outermost( Type *t ) { int g = 0; while ( t && t->outer && g++ < 8 ) t = t->outer; return t; }
 
-/* the named shared type a reference resolves to; *viaPtr is set when it is reached through a pointer/reference */
-static Type *TypeOfRef( const Entry *ref, int *viaPtr )
-{
-    Attr a;
-    Entry *t = NULL;
-    int guard = 0;
-    *viaPtr = 0;
-    if ( GetAttr( ref, AT_user_def_type, &a ) ) t = At( rd32( a.val ) );
-    else if ( GetAttr( ref, AT_mod_u_d_type, &a ) )
-    {
-        int k;
-        t = At( rd32( a.val + a.len - 4 ) );
-        for ( k = 0; k < (int)a.len - 4; k++ ) if ( a.val[k] == 1 || a.val[k] == 2 ) *viaPtr = 1;
-    }
-    while ( t && guard++ < 8 )
-    {
-        if ( t->tag == TAG_pointer_type )
-        {
-            *viaPtr = 1;
-            if ( GetAttr( t, AT_user_def_type, &a ) ) t = At( rd32( a.val ) );
-            else if ( GetAttr( t, AT_mod_u_d_type, &a ) ) t = At( rd32( a.val + a.len - 4 ) );
-            else return NULL;
-            continue;
-        }
-        if ( t->tag == TAG_array_type )
-        {
-            Attr sd;
-            const uint8_t *p, *end;
-            Entry *el = NULL;
-            if ( !GetAttr( t, AT_subscr_data, &sd ) ) return NULL;
-            p = sd.val; end = sd.val + sd.len;
-            while ( p < end )
-            {
-                uint8_t fmt = *p++;
-                if ( fmt == 0 ) { p += 10; continue; }
-                if ( fmt == 8 )
-                {
-                    uint16_t at = rd16( p );
-                    if ( at == AT_user_def_type ) el = At( rd32( p + 2 ) );
-                    else if ( at == AT_mod_u_d_type ) { uint16_t n = rd16( p + 2 ); el = At( rd32( p + 4 + n - 4 ) ); *viaPtr = 1; }
-                }
-                break;
-            }
-            t = el;
-            continue;
-        }
-        break;
-    }
-    if ( !t || !Name( t ) || Name( t )[0] == '@' ) return NULL;
-    {
-        Type *ty = FindType( Name( t ) );
-        return ty && ty->shared ? ty : NULL;
-    }
-}
-
+/* the named top-level type a reference resolves to, shared or not; *viaPtr is set when it is reached
+   through a pointer/reference */
 static Type *TypeOfRefAny( const Entry *ref, int *viaPtr )
 {
-    /* TypeOfRef's resolution, keeping non-shared types too */
-    int i, saved[4096] = { 0 };
-    Type *r;
-    for ( i = 0; i < g_ntypes && i < 4096; i++ ) { saved[i] = g_types[i].shared; if ( !g_types[i].nested ) g_types[i].shared = 1; }
-    r = TypeOfRef( ref, viaPtr );
-    for ( i = 0; i < g_ntypes && i < 4096; i++ ) g_types[i].shared = saved[i];
-    return r;
+    Entry *t = UnderlyingOf( ref, viaPtr );
+    if ( !t || !Name( t ) || Name( t )[0] == '@' ) return NULL;
+    return FindType( Name( t ) );
+}
+
+/* the same, for a shared type only (one a header declares) */
+static Type *TypeOfRef( const Entry *ref, int *viaPtr )
+{
+    Type *ty = TypeOfRefAny( ref, viaPtr );
+    return ty && ty->shared ? ty : NULL;
 }
 
 typedef struct { Type *from, *to; } Dep;
@@ -869,69 +827,50 @@ static int FundSize( uint16_t ft )
     }
 }
 
+static void SizeAlignOfValue( const Attr *a, int *size, int *align );
+
+/* size and alignment of a type entry (as a member's or an element's type) */
+static void SizeAlignOfType( const Entry *t, int *size, int *align )
+{
+    Attr a;
+    *size = 4; *align = 4;
+    if ( !t || t->tag == TAG_pointer_type || t->tag == TAG_ptr_to_member_type ) return;
+    if ( t->tag == TAG_enumeration_type ) return; /* MW enums are 4 bytes */
+    if ( t->tag == TAG_array_type ) { ArraySizeAlign( t, size, align ); return; }
+    if ( t->tag == TAG_typedef ) { if ( TypeAttr( t, &a ) ) SizeAlignOfValue( &a, size, align ); return; } /* typedefs have no size of their own */
+    *size = (int)U32( t, AT_byte_size, 4 );
+    *align = AlignOfEntry( t );
+}
+
+/* size and alignment of the type a type attribute names */
+static void SizeAlignOfValue( const Attr *a, int *size, int *align )
+{
+    int ptr;
+    uint16_t ft = AttrFund( a );
+    Entry *t = AttrTarget( a, &ptr );
+    *size = 4; *align = 4;
+    if ( ptr ) return; /* a pointer or reference */
+    if ( ft ) { *size = FundSize( ft ); *align = FundAlign( ft ); return; }
+    SizeAlignOfType( t, size, align );
+}
+
 /* size and alignment of whatever type attribute an entry (member, typedef) carries */
 static void SizeAlignOfAttr( const Entry *e, int *size, int *align )
 {
     Attr a;
     *size = 4; *align = 4;
-    if ( GetAttr( e, AT_fund_type, &a ) ) { *size = FundSize( rd16( a.val ) ); *align = FundAlign( rd16( a.val ) ); return; }
-    if ( GetAttr( e, AT_mod_fund_type, &a ) || GetAttr( e, AT_mod_u_d_type, &a ) )
-    {
-        int k, ptr = 0, isFund = a.at == AT_mod_fund_type;
-        for ( k = 0; k < (int)a.len - ( isFund ? 2 : 4 ); k++ ) if ( a.val[k] == 1 || a.val[k] == 2 ) ptr = 1;
-        if ( ptr ) return;
-        if ( isFund ) { *size = FundSize( rd16( a.val + a.len - 2 ) ); *align = FundAlign( rd16( a.val + a.len - 2 ) ); return; }
-        {
-            Entry *t = At( rd32( a.val + a.len - 4 ) );
-            if ( t ) { *size = (int)U32( t, AT_byte_size, 4 ); *align = AlignOfEntry( t ); }
-        }
-        return;
-    }
-    if ( GetAttr( e, AT_user_def_type, &a ) )
-    {
-        Entry *t = At( rd32( a.val ) );
-        if ( !t ) return;
-        if ( t->tag == TAG_pointer_type ) return;
-        if ( t->tag == TAG_array_type ) { ArraySizeAlign( t, size, align ); return; }
-        *size = (int)U32( t, AT_byte_size, 4 );
-        *align = AlignOfEntry( t );
-        if ( t->tag == TAG_enumeration_type ) { *align = 4; *size = 4; }
-    }
+    if ( TypeAttr( e, &a ) ) SizeAlignOfValue( &a, size, align );
 }
 
 static void ArraySizeAlign( const Entry *arr, int *size, int *align )
 {
-    /* an array type entry as if it were a member's type */
-    Entry fake;
-    uint8_t buf[16];
-    (void)fake; (void)buf;
-    {
-        Attr sd;
-        const uint8_t *p, *end;
-        int n = 1;
-        *size = 4; *align = 4;
-        if ( !GetAttr( arr, AT_subscr_data, &sd ) ) return;
-        p = sd.val; end = sd.val + sd.len;
-        while ( p < end )
-        {
-            uint8_t fmt = *p++;
-            if ( fmt == 0 ) { n *= (int32_t)rd32( p + 6 ) + 1; p += 10; continue; }
-            if ( fmt == 8 )
-            {
-                uint16_t at = rd16( p );
-                int es = 4, ea = 4;
-                if ( at == AT_fund_type ) { es = FundSize( rd16( p + 2 ) ); ea = FundAlign( rd16( p + 2 ) ); }
-                else if ( at == AT_user_def_type )
-                {
-                    Entry *el = At( rd32( p + 2 ) );
-                    if ( el && el->tag == TAG_array_type ) ArraySizeAlign( el, &es, &ea );
-                    else if ( el && el->tag != TAG_pointer_type ) { es = (int)U32( el, AT_byte_size, 4 ); ea = AlignOfEntry( el ); }
-                }
-                *size = n * es; *align = ea;
-            }
-            break;
-        }
-    }
+    ArrayShape s;
+    int k, n = 1;
+    *size = 4; *align = 4;
+    if ( !GetArrayShape( arr, &s ) || !s.hasElem ) return;
+    SizeAlignOfValue( &s.elem, size, align );
+    for ( k = 0; k < s.ndims; k++ ) n *= s.dims[k];
+    *size *= n;
 }
 
 /* the alignment a type has once its plan is applied */
@@ -969,11 +908,23 @@ static int IsVuShape( const Entry *member, const char **vuName )
 
 static int IntroducesVptr( const Type *t );
 
-static int HasVtableSym( const char *cls )
+/* a class's vtable symbol: __vt__7ccLayer, or __vt__Q2<outer><inner> for a nested class */
+static void VtableSymbol( const Type *t, char *out, size_t cap )
+{
+    const Type *chain[8];
+    int n = 0, k;
+    size_t l;
+    for ( ; t && n < 8; t = t->outer ) chain[n++] = t;
+    if ( n == 1 ) { snprintf( out, cap, "__vt__%zu%s", strlen( chain[0]->name ), chain[0]->name ); return; }
+    l = snprintf( out, cap, "__vt__Q%d", n );
+    for ( k = n - 1; k >= 0 && l < cap; k-- ) l += snprintf( out + l, cap - l, "%zu%s", strlen( chain[k]->name ), chain[k]->name );
+}
+
+static int HasVtableSym( const Type *t )
 {
     char vt[300];
     uint32_t i;
-    snprintf( vt, sizeof vt, "__vt__%zu%s", strlen( cls ), cls );
+    VtableSymbol( t, vt, sizeof vt );
     for ( i = 0; i < g_nsym; i++ ) if ( g_sym[i].type == 1 && !strcmp( g_sym[i].name, vt ) ) return 1;
     return 0;
 }
@@ -981,7 +932,7 @@ static int HasVtableSym( const char *cls )
 static int IsPolymorphic( const Type *t )
 {
     Entry *c;
-    if ( HasVtableSym( t->name ) ) return 1;
+    if ( HasVtableSym( t ) ) return 1;
     for ( c = FirstChild( t->e ); c; c = NextChild( t->e, c ) )
     {
         int ptr;
@@ -1009,7 +960,7 @@ static int IntroducesVptr( const Type *t )
 static void PlanLayout( Type *t )
 {
     Entry *c;
-    int cur = 0, maxAlign = 1, i = 0, size, vptrPending, hasBits = 0, nmem = 0, allZero = 1, k;
+    int cur = 0, maxAlign = 1, i = 0, size, vptrPending, nmem = 0, allZero = 1, k;
     if ( t->planned ) return;
     t->planned = 1;
     t->vptrBefore = -1;
@@ -1022,7 +973,6 @@ static void PlanLayout( Type *t )
         if ( c->tag != TAG_member ) continue;
         nmem++;
         if ( MemberOffset( c ) ) allZero = 0;
-        if ( U32( c, AT_bit_size, 0 ) ) hasBits = 1;
     }
     if ( nmem >= 2 && allZero )
     {
@@ -1049,7 +999,6 @@ static void PlanLayout( Type *t )
             if ( !empty ) cur = (int)MemberOffset( c ) + s;
         }
     }
-    (void)hasBits;
     for ( c = FirstChild( t->e ); c && i < 256; c = NextChild( t->e, c ) )
     {
         int s, a, act, nat, p;
@@ -1059,14 +1008,12 @@ static void PlanLayout( Type *t )
         act = (int)MemberOffset( c );
         if ( U32( c, AT_bit_size, 0 ) )
         {
-            /* a bitfield's offset is its storage unit's: it occupies its declared type there, and
-               bitfields sharing a unit share the offset */
-            /* MW packs by the bytes the bits use: six bits of an unsigned short at 0xa0 leave 0xa1 free
+            /* a bitfield's offset is its storage unit's, and bitfields sharing a unit share it. MW packs
+               by the bytes the bits use: six bits of an unsigned short at 0xa0 leave 0xa1 free
                (ccObj::partFlag); bit offsets count from the least significant bit */
             int used = (int)( ( U32( c, AT_bit_offset, 0 ) + U32( c, AT_bit_size, 0 ) + 7 ) / 8 );
             if ( a > maxAlign ) maxAlign = a;
             if ( act + used > cur ) cur = act + used;
-            (void)s;
             i++;
             continue;
         }
@@ -1176,12 +1123,15 @@ static void Emit( Header *h, const char *fmt, ... )
 {
     va_list ap;
     int n;
-    char tmp[4096];
+    /* measure, grow, then format in place: no line is too long */
     va_start( ap, fmt );
-    n = vsnprintf( tmp, sizeof tmp, fmt, ap );
+    n = vsnprintf( NULL, 0, fmt, ap );
     va_end( ap );
-    if ( h->len + n + 1 > h->cap ) { h->cap = ( h->cap + n + 1 ) * 2; h->body = realloc( h->body, h->cap ); }
-    memcpy( h->body + h->len, tmp, n + 1 );
+    if ( n < 0 ) die( "formatting failed" );
+    if ( h->len + n + 1 > h->cap ) { h->cap = ( h->len + n + 1 ) * 2; h->body = realloc( h->body, h->cap ); }
+    va_start( ap, fmt );
+    vsnprintf( h->body + h->len, n + 1, fmt, ap );
+    va_end( ap );
     h->len += n;
 }
 
@@ -1600,10 +1550,7 @@ static int IsVirtualSlotOf( const char *sym, const Type *t, int *slotOut )
     /* is sym in this class's own vtable? */
     char vt[300];
     uint32_t i;
-    char q[256];
-    QualName( t, q, sizeof q );
-    (void)q;
-    snprintf( vt, sizeof vt, "__vt__%zu%s", strlen( t->name ), t->name );
+    VtableSymbol( t, vt, sizeof vt );
     for ( i = 0; i < g_nsym; i++ )
     {
         int lo = 0, hi = g_nrel32 - 1, k;
@@ -1860,7 +1807,6 @@ static void EmitClass( Header *h, Type *t, int depth )
     for ( i = 0; i < (int)g_nsym; i++ )
     {
         Mangled m;
-        int k;
         char mq[512];
         if ( g_sym[i].type != 1 || !Demangle( g_sym[i].name, &m ) || m.isFunc || !m.ncls ) continue;
         QualOfMangled( &m, mq, sizeof mq );
@@ -1869,7 +1815,6 @@ static void EmitClass( Header *h, Type *t, int depth )
         /* the type comes from the debug entry of that variable, if any */
         {
             Entry *v = Lookup( g_vix, g_nvix, g_sym[i].name );
-            (void)k;
             if ( v )
             {
                 char type[512], decl[700];

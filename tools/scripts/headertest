@@ -22,7 +22,7 @@ echo "mismatched: build/headertest/missing.txt (retail names not produced), extr
 { find "$inc" -name '*.h' | sed "s|^$inc/||" | sort | sed 's/.*/#include "&"/'
   grep -oE '// [A-Za-z_0-9:]+$' build/headergen/layout.cpp | sed 's|// ||' | awk '{printf "%s *g_lay%d;\n", $1, NR}'; } > $t/lay.cpp
 MWCIncludes=$inc tools/bin/wibo compilers/mwcps2-3.0.1-020123/mwccps2.exe -c -O2 -g -lang c++ -gccinc -I$inc $t/lay.cpp -o $t/lay.o > $t/lay.log 2>&1 || { echo "layout build failed: $t/lay.log"; exit 1; }
-bad=0; n=0
+bad=0; n=0; : > $t/layout-diff.txt
 for T in $(grep -oE '// [A-Za-z_0-9]+$' build/headergen/layout.cpp | sed 's|// ||' | sort -u); do
   n=$((n+1))
   # member names and offsets only (our dump also lists VU types and placeholders the same way)

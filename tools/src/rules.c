@@ -122,7 +122,7 @@ static void Strip( char *line, int *inBlock, char *comment, size_t ccap )
 static void CheckFile( const char *path )
 {
     FILE *f = fopen( path, "r" );
-    char raw[MAXLINE], line[MAXLINE], comment[MAXLINE], fn[256] = "", prevComment[MAXLINE] = "";
+    char raw[MAXLINE], line[MAXLINE], comment[MAXLINE], fn[256] = "";
     int ln = 0, depth = 0, inBlock = 0, inMacro = 0, parked = 0, ifdepth = 0, parkDepth = -1, if0 = 0;
     int isSource = strstr( path, ".cpp" ) || strstr( path, ".c" );
     int bannerSeen = 0;
@@ -200,8 +200,8 @@ static void CheckFile( const char *path )
                     if ( !strncmp( q, "char", 4 ) || !strncmp( q, "unsigned char", 13 ) || !strncmp( q, "u8", 2 ) ||
                          !strncmp( q, "BYTE", 4 ) || !strncmp( q, "signed char", 11 ) )
                     {
-                        const char *plus = strchr( q, '+' );
-                        if ( plus && ( Token( s, "this" ) || 1 ) )
+                        /* a byte-pointer cast with an offset added, under a dereference cast */
+                        if ( strchr( q, '+' ) )
                         {
                             Finding( path, ln, fn, "match", "R4", "fixed-offset cast" );
                             break;
@@ -310,7 +310,6 @@ static void CheckFile( const char *path )
         else if ( recentBanner && depth == 0 ) recentBanner--;
         if ( strchr( line, ';' ) && depth == 0 ) pendingName[0] = 0;
     }
-    (void)prevComment;
     fclose( f );
 }
 

@@ -307,7 +307,7 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
     uint32_t i, k, nwords;
     uint8_t *built;
     const uint8_t *ret;
-    char lines[256][160];
+    char ( *lines )[160] = NULL; /* -v: one line per word */
     int nl = 0;
 
     if ( g_onlySym && strcmp( name, g_onlySym ) ) return;
@@ -336,6 +336,7 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
 
     nwords = ( size > fn->size ? size : fn->size ) / 4;
     built = calloc( 1, nwords * 4 + 4 );
+    if ( g_verbose ) lines = calloc( nwords + 1, sizeof *lines );
     memcpy( built, text, size );
     if ( size != fn->size ) bad++;
 
@@ -390,9 +391,10 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
                 }
                 if ( !found ) { ohi = orl->type == R_MIPS_HI16 ? ow : 0; olo = orl->type == R_MIPS_LO16 ? ow : 0; }
                 oadd = (int32_t)( ( ohi & 0xffff ) << 16 ) + (int16_t)( olo & 0xffff );
-                /* retail: same pairing over its own relocations, by symbol */
+                /* retail: the same pairing over its own relocations, by symbol, anywhere in the function
+                   (a lui can be scheduled far from its addiu, and one lui can serve several) */
                 found = 0;
-                for ( m = 0; m < 64 && !found; m++ )
+                for ( m = 0; !found && ( orl->type == R_MIPS_HI16 ? addr + m * 4 < fn->addr + fn->size : addr >= fn->addr + m * 4 ); m++ )
                 {
                     uint32_t a2 = orl->type == R_MIPS_HI16 ? addr + m * 4 : addr - m * 4;
                     RRel *q = FindRRel( fn->ovl, a2, orl->type == R_MIPS_HI16 ? R_MIPS_LO16 : R_MIPS_HI16 );
@@ -440,7 +442,7 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
                 why = "instruction differs";
         }
         if ( !ok ) bad++;
-        if ( g_verbose && nl < 256 )
+        if ( lines )
             snprintf( lines[nl++], 160, "%4x %c %08x | %08x %s%s%s", i * 4, ok ? ' ' : '*', rw, ow,
                       orl ? SymName( ob, orl->sym ) : "", why ? "  " : "", why ? why : "" );
     }
@@ -463,6 +465,7 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
     }
     free( built );
     free( rel );
+    free( lines );
 }
 
 static void CheckObj( const char *path, const char *unit )
