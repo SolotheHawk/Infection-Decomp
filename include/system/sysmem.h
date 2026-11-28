@@ -16,8 +16,9 @@ class ccHeap;
 class ccHeapFree
 {   // size 0x10
 public:
-    ccHeapFree *SearchFree( unsigned int l_size );
+    static ccHeapFree *SearchFree( unsigned int l_size );
     void AddTbl( unsigned int l_size );
+    void DelTbl();
     static ccHeapFreeList2 freeTbl[257];
 
     ccHeapFreeList2 list;                        // 0x00
@@ -41,6 +42,17 @@ public:
     ccHeap *next;                                // 0x04
     unsigned int size;                           // 0x08
 } __attribute__( ( aligned( 8 ) ) ); // alignment from the retail layout
+
+// unlinks a free block from its freeTbl list (invented name: inline, no out-of-line copy survives)
+inline void ccHeapFree::DelTbl()
+{
+    if ( &list != list.next )
+    {
+        list.next->before = list.before;
+        list.before->next = list.next;
+    }
+}
+
 int ccMemReduce( void *adrs, unsigned int newsize );
 void *ccMalloc( unsigned int size );
 void *ccMemalign( unsigned int align, unsigned int size );

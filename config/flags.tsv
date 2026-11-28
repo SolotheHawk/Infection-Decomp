@@ -193,7 +193,7 @@ system/sysdrawenv.cpp	-O4,p	delay 13/13
 system/sysframe.cpp	-O4,p	delay 5/6
 system/syshelper.cpp	-O2	MIXED delay 8/13: check per function
 system/syslayer.cpp	-O4,p	probe: ccLayer::Del
-system/sysmem.cpp	-O2	MIXED delay 4/6: check per function
+system/sysmem.cpp	-O4,p	probe (ccMalloc, ccFree, operator new; -O2 schedules none of them)
 system/syspad.cpp	-O4,p	delay 5/6
 system/syspcm.cpp	-O4,p	delay 8/9; GetWriteBlock, ccPsmSoundPlayTh match at -O4,p (seven more exact with probe declarations)
 system/system.cpp	-O4,p	delay 12/13
