@@ -64,6 +64,77 @@ LIGHT_INFO eventarea02Light[1] =
 
 /*
 ================
+EVENTAREA02::EVENTAREA02
+================
+*/
+#ifdef NON_MATCHING // 00401e00 __ct__11EVENTAREA02Fv MATCH-PENDING: exact through stand-ins SetFogX and ccEffX (invented names)
+// Two stand-ins that belong in shared headers:
+//   ccDrawEnv::SetFog( near, far, max, col ) sysdrawenv.h (fogMin 0 is materialized first)
+//   ccEff::ccEff( ccEffChunk *, int )        libcc3d.h   (inline: Init)
+inline void SetFogX( float fogNear, float fogFar, float fogMax, unsigned int color )
+{
+    cc3d->SetFog( fogNear, fogFar, 0.0f, fogMax, color );
+}
+
+struct ccEffX : public ccEff
+{
+    ccEffX( ccEffChunk *chunk, int fogSw ) { Init( chunk, fogSw ); }
+};
+
+EVENTAREA02::EVENTAREA02()
+{
+    int i;
+    int r;
+    int g;
+    int b;
+    unsigned int fogcolor;
+    float pos[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    ccDummyPosRotChunk *dmy;
+
+    ccs = ccStream::GetCCSAdrs( "se1_2" );
+    r = 30;
+    g = 30;
+    b = 30;
+    fogcolor = r | ( g << 8 ) | ( b << 16 );
+    SetFogX( 1500.0f, 12000.0f, 70.0f, fogcolor );
+    ccSys->SetBGColor( fogcolor );
+    for ( i = 0; i < 50; i++ )
+    {
+        modelArray[i] = 0;
+    }
+    for ( i = 0; i < 25; i++ )
+    {
+        anmArray[i] = 0;
+    }
+    for ( i = 0; i < 5; i++ )
+    {
+        bg[i] = 0;
+    }
+    lightNum = 0;
+    lgtAnm = 0;
+    revAnm = 0;
+    ChangeBlock( 0 );
+    dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+    dmy->pos[3] = dmy->rot[2];
+    worldman->SetStartPos( dmy->pos );
+    effccs = ccStream::GetCCSAdrs( "town_z" );
+    LensFlare[0] = new ccEffX( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_2", 0 ), 1 );
+    LensFlare[1] = new ccEffX( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_3", 0 ), 1 );
+    LensFlare[2] = new ccEffX( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_4", 0 ), 1 );
+    LensFlare[3] = new ccEffX( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_5", 0 ), 1 );
+    LensFlare[4] = new ccEffX( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_6", 0 ), 1 );
+    LensFlare[5] = new ccEffX( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_1", 0 ), 1 );
+    for ( i = 0; i < 6; i++ )
+    {
+        LensFlare[i]->SetRenderState( (CC_RENDER_STATE_TYPE)0, 0 );
+        LensFlare[i]->prim = LensFlare[i]->prim & ~0x20u; // clear the fog bit of the GS primitive
+    }
+}
+#endif
+
+/*
+================
 EVENTAREA02::~EVENTAREA02
 ================
 */
