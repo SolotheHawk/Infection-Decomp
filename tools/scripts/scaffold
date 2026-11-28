@@ -1,0 +1,36 @@
+#!/bin/bash
+# scaffold UNIT     write src/UNIT: the unit's functions in binary order, each with its banner, its exact
+# declaration (from the headers' generator: mangled-name types, debug-info names) and its original
+# locals, all parked under NON_MATCHING. Fill in bodies one function at a time; unpark a function
+# (move it out of the #ifdef) when `match UNIT` reports it MATCH.
+source "$(dirname "$0")/common.sh"
+u=${1:?usage: scaffold UNIT   e.g. scaffold source/gmfood.cpp}
+out=src/$u
+[ -e "$out" ] && { echo "$out exists"; exit 2; }
+mkdir -p "$(dirname "$out")"
+hdr=${u%.cpp}.h
+base=$(basename "$u")
+{
+  echo "// $base -- TODO: one-line purpose"
+  echo
+  [ -f "include/$hdr" ] && echo "#include \"$hdr\"" || echo "// no header of its own: include what its functions use"
+  echo
+  awk -F'\t' -v u="$u" '$4==u && ($5=="game") {print $2 "\t" $7}' "$FT" | sort | while IFS=$'\t' read -r addr sym; do
+    case "$sym" in __sinit_*) echo "// $sym: the compiler's static initializer for this unit's globals"; echo; continue;; esac
+    tools/build/dwarf1 func iso/SLUS_202.67 "$sym" 2>/dev/null > /tmp/scaffold.$$ || { echo "// $sym: no debug info"; echo; continue; }
+    sig=$(sed -n 2p /tmp/scaffold.$$)
+    name=$(echo "$sig" | grep -oE '[A-Za-z_0-9:~]+\(' | head -1 | tr -d '(')
+    echo "/*"; echo "================"; echo "$name"; echo "================"; echo "*/"
+    echo "#ifdef NON_MATCHING // $addr $sym (parameter types: the header's declaration is exact; the debug info drops const)"
+    echo "$sig"
+    echo "{"
+    # original locals, with the registers/stack slots retail used (a lexical block's are indented)
+    sed -n '4,$p' /tmp/scaffold.$$ | grep -vE '^\s*\{   //|^\s*\}$' | sed 's/^    //'
+    echo "    // TODO"
+    echo "}"
+    echo "#endif"
+    echo
+  done
+} > "$out"
+rm -f /tmp/scaffold.$$
+echo "wrote $out: $(grep -c '^#ifdef NON_MATCHING' "$out") functions parked"

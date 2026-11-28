@@ -604,8 +604,24 @@ static void PrintFunc( const Entry *f )
     printf( "// %s  %08x-%08x  %s\n", BaseName( Name( CuOf( f ) ) ? Name( CuOf( f ) ) : "?" ),
             U32( f, AT_low_pc, 0 ), U32( f, AT_high_pc, 0 ),
             GetAttr( f, AT_MW_mangled, &a ) ? (const char *)a.val : "" );
-    printf( "%s%s %s%s%s(", f->tag == TAG_subroutine ? "static " : "", ret,
-            cls && Name( cls ) ? Name( cls ) : "", cls ? "::" : "", n ? n : "?" );
+    {
+        /* constructors and destructors: MW records them as returning this; operators by their MW names */
+        static const struct { const char *mw, *op; } ops[] = {
+            { "__as", "operator=" }, { "__eq", "operator==" }, { "__ne", "operator!=" }, { "__pl", "operator+" },
+            { "__mi", "operator-" }, { "__ml", "operator*" }, { "__dv", "operator/" }, { "__apl", "operator+=" },
+            { "__ami", "operator-=" }, { "__amu", "operator*=" }, { "__adv", "operator/=" }, { "__vc", "operator[]" },
+            { "__cl", "operator()" }, { "__lt", "operator<" }, { "__gt", "operator>" }, { "__nw", "operator new" },
+            { "__dl", "operator delete" }, { "__nwa", "operator new[]" }, { "__dla", "operator delete[]" }, { NULL, NULL } };
+        const char *cn = cls && Name( cls ) ? Name( cls ) : "";
+        char shown[300];
+        int k, special = 0;
+        snprintf( shown, sizeof shown, "%s", n ? n : "?" );
+        if ( n && !strcmp( n, "__ct" ) ) { snprintf( shown, sizeof shown, "%s", cn ); special = 1; }
+        else if ( n && !strcmp( n, "__dt" ) ) { snprintf( shown, sizeof shown, "~%s", cn ); special = 1; }
+        else for ( k = 0; n && ops[k].mw; k++ ) if ( !strcmp( n, ops[k].mw ) ) snprintf( shown, sizeof shown, "%s", ops[k].op );
+        printf( "%s%s%s%s%s%s(", f->tag == TAG_subroutine ? "static " : "", special ? "" : ret, special ? "" : " ",
+                cn, cls ? "::" : "", shown );
+    }
     for ( c = FirstChild( f ); c; c = NextChild( f, c ) )
     {
         if ( c->tag == TAG_formal_parameter )

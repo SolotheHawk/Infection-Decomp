@@ -212,7 +212,10 @@ static Func *LookupFunc( const char *sym, const char *objUnit )
     {
         if ( strcmp( g_fn[i].sym, sym ) ) continue;
         if ( g_onlyOvl && strcmp( g_ovlName[g_fn[i].ovl], g_onlyOvl ) ) continue;
-        if ( objUnit && strcmp( g_fn[i].unit, objUnit ) && strcmp( g_fn[i].unit, "?" ) ) continue;
+        /* header-defined inline functions (unit source/boss.h, or ? for merged copies) come out of
+           whichever unit uses them */
+        if ( objUnit && strcmp( g_fn[i].unit, objUnit ) && strcmp( g_fn[i].unit, "?" ) &&
+             !( strlen( g_fn[i].unit ) > 2 && !strcmp( g_fn[i].unit + strlen( g_fn[i].unit ) - 2, ".h" ) ) ) continue;
         hit = &g_fn[i];
         nhit++;
     }

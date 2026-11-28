@@ -19,7 +19,8 @@ HOSTCC   := gcc
 HOSTFLAGS:= -O2 -Wall -Wextra -Wno-format-truncation
 
 SRCS     := $(shell find src -name '*.cpp' 2>/dev/null)
-OBJS     := $(patsubst src/%.cpp,build/obj/%.o,$(SRCS))
+CSRCS    := $(shell find src -name '*.c' 2>/dev/null)
+OBJS     := $(patsubst src/%.cpp,build/obj/%.o,$(SRCS)) $(patsubst src/%.c,build/obj/%.o,$(CSRCS))
 TOOLS    := tools/build/dwarf1 tools/build/functable tools/build/fcheck tools/build/gate tools/build/rules tools/build/headergen
 
 .PHONY: all tools clean
@@ -30,6 +31,12 @@ build/obj/%.o: src/%.cpp config/flags.tsv $(shell find include -name '*.h' 2>/de
 	@mkdir -p $(dir $@)
 	@rm -f $@
 	$(MWCC) $(CFLAGS) $(call unitflags,$*.cpp) $(EXTRA) $< -o $@
+
+# mwUtils_PS2.c, the one C unit: its symbols are unmangled
+build/obj/%.o: src/%.c config/flags.tsv $(shell find include -name '*.h' 2>/dev/null)
+	@mkdir -p $(dir $@)
+	@rm -f $@
+	$(MWCC) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) $(EXTRA) $< -o $@
 
 tools/build/%: tools/src/%.c
 	@mkdir -p tools/build

@@ -4,82 +4,130 @@ Reconstruct CyberConnect2's original C++ source so the original compiler emits o
 retail binary byte for byte, function by function. Correct structure outranks any score. Every function must also
 pass the `decomp-code-rules` reader test: a fakematch is not a match.
 
-This file takes precedence over the skills' defaults.
+This file takes precedence over the skills' defaults. It describes current usage only: no history or scores.
 
 ## Target
 
 | item | value |
 |---|---|
 | game | .hack//Infection Part 1, NTSC-U, `SLUS_202.67` (CyberConnect2 / Bandai, 2002) |
-| retail inputs | `iso/SLUS_202.67` (ELF, `main` section at 0x100000); overlays `iso/DATA/{GCMN,DEMO,DESKTOP,TOPPAGE}.PRG` (Metrowerks `MWo3` format, all load at 0x400800) |
-| size | ~5,290 functions: main 2,210 (incl. SCE libs), gcmn 2,673, desktop 225, demo 130, toppage 49 |
-| original tree | `D:\usr\RpgUS\prog\source\*.cpp` (game) and `D:\usr\RpgUS\prog\system\*.cpp` (engine), ~230 units, plus `crt0.s` and `mwUtils_PS2.c` |
+| retail inputs | `iso/SLUS_202.67` (ELF; `main` section at 0x100000) and `iso/DATA/{GCMN,DEMO,DESKTOP,TOPPAGE}.PRG` |
+| overlays | Metrowerks `MWo3` files: the **whole file**, its 0x40-byte header included, loads at 0x400800; the first function follows the header |
+| size | 5,411 functions: 4,418 game + 49 merged inline copies (the targets, 2.78 MB), 936 SCE SDK, 8 MSL |
+| original tree | `D:\usr\RpgUS\prog\source\*.cpp` (game) and `...\prog\system\*.cpp` (engine), ~190 code units |
 
-The retail ELF is **not stripped**. It carries:
-- the full symbol table with Metrowerks-mangled C++ names (`DispTarget__12ccMenuWindowFii`);
-- DWARF 1 `.debug` (types, struct layouts, parameters, locals, compile-unit names);
-- `.line` line tables;
-- `.rel*` relocations for `main` and every overlay.
+The retail ELF is **not stripped**. It carries the full symbol table (Metrowerks-mangled C++ names), DWARF 1 debug
+info (every type, member, parameter and local, with locals' registers), line tables, and every relocation of
+`main` and the overlays. This is the primary evidence for names, types, signatures and local censuses.
 
-These are primary evidence: names, signatures, types and local censuses come from them before anything else.
+`crt0.s` (0x100000-0x1000c8) is `ORIGINAL-ASM`.
 
 ## Toolchain
 
-- **Game code: pinned to decomp.me's `mwcps2-3.0.1-020123`** (CodeWarrior PS2 3.0.1, built 2002-01-23), `-O4 -g
-  -lang c++`. Evidence: `tools/probe/pin_check.sh` compiles eight retail functions; 3.0.1-020123 matches 8/8,
-  3.0-011126 7/8, 2.4-001213 1/8. The deciding probe is `ccEffObj::Animate`, which 3.0 and 2.4 miss under every
-  flag set tried. All three builds write the same `.comment` (`MW MIPS C Compiler (2.4.1.01)`) and DWARF producer,
-  so those strings don't identify the build; retail's install path was `C:\CodeWarrior\2.4_FE_Based_4.2.5\PS2`.
-  - **Optimization level is provisional:** `-O3`, `-O4`, `-O4,p`, `-O4,s` and `-O4 -opt nopeephole|noschedule` all
-    match the probes; `-O2` matches none. Settle it with the first loop-heavy matches (`Del__7ccLayerFv` is an
-    open loop probe) and record per-unit overrides here.
-  - `-g` doesn't change code. With `-g` every function gets its own `.text` section, as in retail.
-  - Set `MWCIncludes` (any directory) to silence the compiler's usage warning.
-- **SCE SDK libraries** (libgraph, libdma, sif, libcdvd, libmc, libpad, ...): ee-gcc 2.9x (`gcc2_compiled.`).
-  **Ruling: treated as prebuilt library code.** Linked from the original bytes, not decompiled, and left out of
-  both progress numbers.
-- Compilers come from decomp.me's public images (`compilers/`, not versioned), run with `wibo` (`tools/bin/`).
-  Disassembly: `tools/binutils/mips-ps2-decompals-objdump`.
-- A native rebuild of several mwccps2 builds exists at github.com/sozud/mwcc-decomp, but **not of the 2.4 line**.
+- **Compiler:** decomp.me's `mwcps2-3.0.1-020123` (CodeWarrior PS2 3.0.1, 2002-01-23), run with `wibo`.
+  Pinned by `tools/probe/pin_check.sh` (9 retail functions; 3.0-011126 and 2.4-001213 fail). All three builds
+  write the same `.comment` (`MW MIPS C Compiler (2.4.1.01)`): that string doesn't identify the build.
+- **Flags:** `-c -g -lang c++` plus the unit's optimization flags from `config/flags.tsv`:
+  - `source/` (game) units: `-O2`. `system/` (engine) units: `-O4,p` for the core library (libcc3d, syslayer,
+    ...), `-O2` for the I/O-style ones (cdvd, font, ringbuff, ...). Each row records its evidence.
+  - Rows marked `default` or `MIXED` aren't confirmed: the first match in the unit settles the flags; record the
+    evidence in the row. `-O2` and `-O1` have matched the same probes so far; `-opt noschedule` is not an option.
+  - `-g` doesn't change code; it gives every function its own section, as in retail.
+- **SCE SDK libraries** (ee-gcc 2.9x): prebuilt library code, linked from the original bytes, not decompiled,
+  not counted. **MSL** (Metrowerks' C++ library: `std::vector` and friends): the same.
+- Disassembler: `tools/binutils/mips-ps2-decompals-objdump`. Downloaded toolchains live in `compilers/`,
+  `tools/bin/`, `tools/binutils/` (never committed).
 
 ## Project adapter
 
-| verb | meaning | this project's command |
-|---|---|---|
-| `build` | compile every unit, compare every annotated function | TODO |
-| `match <unit>` | compile and compare one unit (inner loop) | TODO |
-| `diff <function>` | side-by-side disassembly, compiled vs retail | TODO |
-| `report` | refresh the progress report | TODO |
-| `gate` | byte gate (below) | TODO |
-| `disasm` / `xref` / `class` | retail assembly; callers/callees; vtable and hierarchy evidence (from DWARF) | TODO |
-| `permute <function>` | permuter | TODO |
-| `rules [<unit>]` | rule checker | TODO |
+All commands run from the repository root. Tools are C (`tools/src/`, built by `make tools` into `tools/build/`).
+
+| verb | command |
+|---|---|
+| `build` | `make -j12` (every unit in `src/`, plus the tools) |
+| `match <unit>` | `tools/scripts/match source/area01.cpp [-v] [-s SYMBOL]` |
+| `diff <function>` | `tools/scripts/diff source/area01.cpp SYMBOL` (retail left, compiled right, with fcheck's verdict) |
+| `disasm` | `tools/scripts/disasm SYMBOL [OVERLAY]` |
+| debug info | `tools/build/dwarf1 func iso/SLUS_202.67 SYMBOL` (signature, locals and their registers), `dwarf1 type iso/SLUS_202.67 NAME` (layout) |
+| `xref` | retail relocations: `tools/binutils/mips-ps2-decompals-readelf -r -W iso/SLUS_202.67` (every call and data reference, by name) |
+| `class` | the class's header in `include/`; vtable: the `__vt__<n><Class>` symbol's `R_MIPS_32` relocations, in slot order |
+| start a unit | `tools/scripts/scaffold source/area01.cpp` (every function parked, with banner, declaration and original locals) |
+| `gate` | `tools/scripts/gate` (clean rebuild, every compiled function checked, image hashed; needs a committed tree) |
+| `report` | `tools/scripts/report` (both progress numbers) |
+| `rules [<files>]` | `tools/build/rules FILE...` |
+| headers | `tools/scripts/headertest` (headers compile; sizes, layouts and mangled names against retail) |
+| `permute` | none yet |
+
+`config/functions.tsv` is the function table (overlay, address, size, unit, kind, name, symbol), generated by
+`tools/build/functable` from `tools/build/dwarf1 units`; regenerate, don't edit.
+
+### What fcheck checks
+
+Per function: every unrelocated word equals retail; every relocated word has a retail relocation of the same type
+in the same place, equal bits outside the field, and the same referent: a named target by name and addend, an
+anonymous `@N` literal (string, float constant) by its bytes. Sizes must agree. `fcheck -v` prints the word table.
 
 ## The byte gate
 
-**Ruling: code + data.** The gate checks the loaded image: the `main` segment of `SLUS_202.67` and the four `.PRG`
-overlays must be byte-identical to retail. Debug sections (`.debug`, `.line`, `.mwcats`, `.symtab`) are evidence,
-not gated.
+**Ruling: code + data.** The gate hashes the loaded images (the ELF's `main` segment and each whole `.PRG`)
+against `config/gate.sha1`. Each image is rebuilt from the compiled objects (fcheck applies their relocations with
+retail addresses), falling back to retail bytes where no source exists yet. Every function compiled by the default
+build must match, so unfinished work stays parked. Debug sections are evidence, not gated: layout changes are
+free except in units that embed `__LINE__`.
 
-Consequence: layout changes are [free] here (R23 does not bite through line info), **except** in units that embed
-`__LINE__` (asserts, allocator tags).
+Blind spots, on top of the template's:
+- the image is rebuilt by fcheck, not by the original linker: link order and section placement aren't proven
+  until a real link exists;
+- data is not yet compiled into the image: data referents are checked through the functions that use them
+  (named globals by name, literals by content), not by placing the data.
+
+`banked` means the gate printed `GATE OK`. Report only from that line.
 
 ## Code-rules profile
 
 | item | this project |
 |---|---|
-| compiler dialect (R22) | Metrowerks C++ of ~2000-2002 (pre-C++11): no `nullptr`, `auto`, `enum class`; MW `for`-scope and mangling rules apply. Details TODO once the build is pinned. |
-| naming (R7, R8) | **Original names from the symbol table and DWARF, verbatim** (`ccMenuWindow`, `WORLD_MAN`, `ROOTTOWN04`, `cc` prefixes). Invented names only where no symbol exists, marked as invented. Mixed original styles (e.g. `ccChar`, `BOOK`, `Acces_control`) are kept as recorded. |
-| layout (R23, R32, R33) | **Ruling: id Tech 4 C++ table** (`decomp-code-rules/references/style-defaults.md`, Table 2): Allman braces, 4-space indent, `/* ==== Class::Method ==== */` function banners, 79-column soft limit. |
-| placeholder patterns (R7) | `FUN_`, `DAT_`, `sub_`, `unk_`, `local_`, `param_`, `field_0x`, `var\d+`, `iVar\d+`, `uStack` |
-| name evidence | `.symtab` mangled names, DWARF 1 (types, members, params, locals), strings, compile-unit names |
-| line information | present in retail, **not gated** (see byte gate) |
-| parking mechanism | TODO (proposed: `#ifdef NON_MATCHING` around the C body, `INCLUDE_ASM` fallback in `#else`) |
-| rule changes | none yet |
+| dialect (R22) | Metrowerks C++ (2002): no `nullptr`, `auto`, `enum class`; `long` is **8 bytes** (EE), `u_long128` 16; enums 4; `bool` 1 |
+| naming (R7, R8) | original names from symbols and debug info, verbatim (`ccMenuWindow`, `WORLD_MAN`, `m_` and bare members as recorded); invented names only where nothing is recorded, marked as invented |
+| layout (R23, R32, R33) | **Ruling: id Tech 4 C++** (`style-defaults.md` Table 2): Allman braces, 4-space indent, `/* ==== Class::Method ==== */` banners, 79-column soft limit |
+| placeholders (R7) | `FUN_`, `DAT_`, `sub_`, `unk_`, `local_`, `param_`, `field_0x`, `var\d+`, `iVar\d+`, `uStack` |
+| name evidence | `.symtab`, DWARF 1, vtable relocations, strings |
+| line information | in retail, not gated |
+| parking | `#ifdef NON_MATCHING` around the whole function; exempt from R37; `scaffold` writes it |
+| rule changes | R17: a member the retail debug info itself names `pad`/`pad0` is original (its comment says so) |
 
-## Repository layout
+## Headers (`include/`)
 
-- `iso/`: extracted retail files (never committed).
-- `compilers/`, `tools/bin/`, `tools/binutils/`: downloaded toolchains (never committed).
-- `build/`: generated output (ignored).
-- Tooling: prefer C over Python.
+Bootstrapped by `tools/src/headergen.c` and verified by `tools/scripts/headertest`; **maintained by hand from
+here** (regenerating would overwrite hand work). One header per module, `include/<dir>/<unit>.h`, plus
+`include/sdk/sce.h` (SCE declarations reconstructed from the debug info: no SDK headers are available).
+
+What the debug info can't tell, and how it was resolved:
+- **class vs struct, access:** not recorded. Plain data is `struct`, the rest `class`, all public.
+- **Parameters:** types come from the mangled names (the debug info drops `const` and unused parameters); names
+  from the debug info. An unnamed parameter is one the debug info didn't record.
+- **vptr position:** MW puts the vptr where the first virtual is declared among the data members. A class that
+  introduces virtuals declares them at the 4-byte gap retail's offsets show. Moving them moves every member after.
+- **VU types:** a `float[4]`/`int[4]`/`float[4][4]` member whose retail offset needs 16-byte alignment is
+  `sceVu0FVECTOR`/`IVECTOR`/`FMATRIX`. One at a 16-aligned offset by luck stays `float[4]`: change it only with
+  evidence (sibling members, `lqc2`/`sqc2` VU0 quad loads on it in the code).
+- **Unknown ranges** keep `unk_<offset>` placeholders (R27). **Unit-private types** (one name, several layouts:
+  `S`, `packet_*`) are defined in their own unit, as R1 allows; `build/headergen/report.txt` lists them.
+
+## Workflow
+
+1. Pick a unit; `scaffold` it if it has no source yet.
+2. For each function, in binary order: read `disasm`, `dwarf1 func` (locals, their registers: strong evidence
+   for the local census and declaration order), callers and callees through the relocations.
+3. Write the body inside its `NON_MATCHING` block; iterate with `match UNIT`/`diff`.
+4. When `match` reports `MATCH`: move the function out of the `#ifdef`, commit, run `rules`, then finish the source
+   (`matcher`, "Finish the source").
+5. A header change (a member retyped, a missing declaration) goes in the module's header; check with
+   `headertest`. Shared headers belong to the orchestrator during parallel lanes.
+
+## Repository hygiene
+
+- `iso/`, `compilers/`, `tools/bin/`, `tools/binutils/`, `build/`, `tools/build/`: never committed.
+- Commit messages name the change: `match: ccLayer::Del`, `tools: ...`, `include: ...`.
+- Matching work runs no test suites: comparing with retail is the verification. Tooling changes run that tool's
+  checks (`pin_check.sh`, `headertest`, the gate).
