@@ -3,11 +3,13 @@
 #include "system/sysmem.h"
 #include "sdk/eekernel.h"
 
-extern "C" void *malloc( unsigned int size );   // MSL's: no <stdlib.h> in include/ yet
-
-// linker-defined (the linker script): their addresses are the values
+#ifdef NON_MATCHING
+// pending shared declarations: malloc belongs in <stdlib.h> (include/ has none yet); _stack_size and
+// _end (linker-defined: their addresses are the values) are recorded as system.cpp's, void *[0]
+extern "C" void *malloc( unsigned int size );
 extern void *_stack_size[];
 extern void *_end[];
+#endif
 
 // halts on a write to address 0, then a nop (invented name: the engine's own macro isn't recorded;
 // every engine halt in retail is this store followed by an unschedulable nop)
