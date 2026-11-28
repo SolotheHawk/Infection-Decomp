@@ -96,4 +96,6 @@ public:
     int msgNum;                                  // 0x194
 };
 
+extern ccMessage *ccMsg;          // message.cpp
+
 #endif // MESSAGE_H

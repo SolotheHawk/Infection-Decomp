@@ -56,7 +56,6 @@ ccGimIdol::ccGimIdol
 #ifdef NON_MATCHING // 004596a0 __ct__9ccGimIdolFP7ccEntry
 // Parked: retail expands an inline ccClump( ccClumpChunk * ) constructor (it would belong in
 // libcc3d.h; ccClumpX stands in for it), and sceVu0CopyVector has no declaration in sce.h yet.
-extern "C" void sceVu0CopyVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1 );
 
 struct ccClumpX : public ccClump
 {

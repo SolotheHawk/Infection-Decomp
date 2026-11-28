@@ -6,6 +6,7 @@
 #include "source/evmng.h"
 #include "source/message.h"
 #include "source/mother.h"
+#include "source/msgtbl.h"
 #include "source/sdmng.h"
 #include "source/sobj.h"
 #include "source/world_man.h"
@@ -209,12 +210,6 @@ void EVENTAREA03::DrawFloor()
 EVENTAREA03::Draw
 ================
 */
-#ifdef NON_MATCHING // 00403bf0 Draw__11EVENTAREA03Fv
-extern short camID;         // camera.cpp
-extern ccMessage *ccMsg;    // message.cpp
-extern ccEvent *eventMng;   // evmng.cpp
-extern ccEvMsgData kiteSelfTalk[];
-
 void EVENTAREA03::Draw()
 {
     int i;
@@ -279,4 +274,3 @@ void EVENTAREA03::Draw()
         }
     }
 }
-#endif

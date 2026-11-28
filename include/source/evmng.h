@@ -725,4 +725,8 @@ void ccStartEventConvert();
 
 extern ccDtMenu *dtMenu;     // evmng.cpp
 
+extern ccEvent *eventMng;          // camera.cpp
+class ccEntryCtrl;
+extern ccEntryCtrl *g_entCtrl;     // evmng.cpp
+
 #endif // EVMNG_H

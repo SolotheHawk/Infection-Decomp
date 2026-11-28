@@ -312,4 +312,6 @@ void ccOpenGameOverMenu();
 int ccGetParamColor( int n0, int n1 );
 void ccThMenu( void *data );
 
+extern ccMenuCtrl *ccMenu;         // camera.cpp
+
 #endif // MENU_H

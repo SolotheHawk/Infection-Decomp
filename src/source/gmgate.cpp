@@ -20,18 +20,11 @@ static ccChgate *chgate;    // the chaos gate ccEntryGimGate created
 
 static void chaosGateInfluence( ccChar *p );
 
-#ifdef NON_MATCHING
-extern "C" void sceVu0CopyVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1 );   // libvu0: stand-in for sce.h
-#endif
-
 /*
 ================
 ccSetChaosGate
 ================
 */
-#ifdef NON_MATCHING // 00458df0 ccSetChaosGate__Fv
-extern ccEntryCtrl *g_entCtrl;  // evmng.cpp: stand-in until a header declares it
-
 void ccSetChaosGate()
 {
     ccEntryParam ep;
@@ -53,7 +46,6 @@ void ccSetChaosGate()
     ep.entRoot = -1;
     g_entCtrl->entryObject( &ep );
 }
-#endif
 
 /*
 ================
@@ -139,7 +131,6 @@ ccChgate::main
 // steps an animation if it has one, and one that returns _AnimateForward's result, 0 without an
 // animation. AnimateX and AnimateY stand in for them.
 // sqrt has no declaration in math.h yet.
-extern "C" double sqrt( double x );
 
 inline void AnimateX( ccAnm *anm )
 {
@@ -261,11 +252,9 @@ static void chaosGateInfluence( ccChar *p )
 ccGetChgatePosDirc
 ================
 */
-#ifdef NON_MATCHING // 004595d0 ccGetChgatePosDirc__FPfPf
 void ccGetChgatePosDirc( float *p, float *d )
 {
     sceVu0CopyVector( p, chgate->pos );
     sceVu0CopyVector( d, chgate->dirc );
 }
-#endif
 

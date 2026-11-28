@@ -313,4 +313,6 @@ extern PLWORK plw;          // camera.cpp
 class ccGame;
 extern ccGame *game;        // camera.cpp
 
+extern short camID;               // camera.cpp
+
 #endif // CAMERA_H

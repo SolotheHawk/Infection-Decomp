@@ -11,6 +11,7 @@ double atan2( double y, double x );
 double fabs( double x );
 float sinf( float x );
 float cosf( float x );
+double sqrt( double x );
 
 #ifdef __cplusplus
 }
