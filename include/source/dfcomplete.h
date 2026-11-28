@@ -15,6 +15,7 @@ class ccTscb;
 class ccDfComp
 {   // size 0x2c
 public:
+    ccDfComp() { Clear(); }  // inline: retail null-checks the new and calls Clear
     void Delete();
     int Main();
     void Clear();

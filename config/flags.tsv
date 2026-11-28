@@ -44,7 +44,7 @@ source/common.cpp	-O2	delay 0/59
 source/demo.cpp	-O2,p	probe (ccThDemo: the loop-exit nops need -O2,p; ccAddRequestFileListDemo, ccThDemoDelete, __sinit_demo.cpp match)
 source/desktop.cpp	-O2	probe (ccThDesktopDelete, ccAddRequestFileListDesktop, __sinit_desktop.cpp; no loop exit to tell ,p)
 source/desktopMode.cpp	-O2	delay 0/16
-source/dfcomplete.cpp	-O2	delay 0/6
+source/dfcomplete.cpp	-O2,p	delay 0/6
 source/dog.cpp	-O2	delay 0/8
 source/dungeon.cpp	-O2	delay 0/53
 source/effect.cpp	-O2	delay 0/111
