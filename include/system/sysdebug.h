@@ -34,7 +34,7 @@ public:
     char * *swmes;                               // 0x18
     unsigned char swnum;                         // 0x1c
     unsigned char sw;                            // 0x1d
-    void *func;                                  // 0x20
+    void (*func)( ccSysMenuItemSel * );          // 0x20
 };
 
 class ccSysMenuItemPush : public ccSysMenuItem
@@ -42,7 +42,7 @@ class ccSysMenuItemPush : public ccSysMenuItem
 public:
     virtual int MenuFunc();
 
-    void *func;                                  // 0x18
+    void (*func)( ccSysMenuItemPush * );         // 0x18
 };
 
 class ccSysMenu : public ccSysMenuItem
