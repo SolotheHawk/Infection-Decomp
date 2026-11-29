@@ -76,6 +76,7 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 | `class` | the class's header in `include/`; vtable: the `__vt__<n><Class>` symbol's `R_MIPS_32` relocations, in slot order |
 | start a unit | `tools/scripts/scaffold source/area01.cpp` (every function parked, with banner, declaration and original locals) |
 | `unpark <unit> SYMBOL...` | `tools/scripts/unpark source/area01.cpp SYMBOL...` (moves matched functions out of `NON_MATCHING`, dropping park notes and register notes); `unpark -a [UNIT...]`: every parked function that now matches, except blocks marked `MATCH-PENDING` |
+| `census [OBJ...]` | `tools/scripts/census` (each compiled function's locals, every scope, against retail's debug info: `not in retail` is an invented local and makes the function MATCH-PENDING in `report` and `check`; `retail only` is a local the source lacks or names differently: advisory, fix it); `dwarf1` reads our objects too |
 | `check` | `tools/scripts/check` (every merge check in one short summary: headers, rule findings, parked-but-exact functions, data, gate, both numbers) |
 | `globals` | `tools/build/globals iso/SLUS_202.67 config/functions.tsv` (every global: the unit that defines it, inferred from the data layout, its declaration, address, evidence); `tools/scripts/declare-globals` puts the missing externs in those units' headers |
 | `gate` | `tools/scripts/gate` (clean rebuild, every compiled function checked, image hashed; needs a committed tree) |
@@ -150,8 +151,10 @@ What the debug info can't tell, and how it was resolved:
 ## Workflow
 
 1. Pick a unit; `scaffold` it if it has no source yet.
-2. For each function, in binary order: read `disasm`, `dwarf1 func` (locals, their registers: strong evidence
-   for the local census; the listed order is usually, not always, declaration order: try the reverse when the
+2. For each function, in binary order: read `disasm`, `dwarf1 func` (locals, their registers: the local census
+   is **complete**: MW records every local of every scope, inner blocks flattened into one list (two `int i`
+   from two loops show twice); a function retail lists with no locals had none, so a local the source adds is
+   invented, even inside a `case` or loop block (`census` checks it); the listed order is usually, not always, declaration order: try the reverse when the
    registers disagree), callers and callees through the relocations.
 3. Write the body inside its `NON_MATCHING` block; iterate with `match UNIT`/`diff`.
 4. When `match` reports `MATCH`: move the function out of the `#ifdef`, drop the scaffold's register notes on the

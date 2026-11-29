@@ -16,6 +16,12 @@ nm=$(echo "$r" | awk -F'\t' '$3=="match"' | grep -c .); na=$(echo "$r" | awk -F'
 echo "rules: $nm [match] findings, $na advisory"
 echo "$r" | awk -F'\t' '$3=="match" { print "  " $1 "  " $2 "  " $4 "  " $5 }'
 
+# locals against retail's debug info: an invented one blocks the match, a missing one is listed
+cs=$(tools/scripts/census 2>&1)
+echo "$cs" | tail -1
+echo "$cs" | grep '  not in retail:' | sed 's/^/  /'
+echo "  ($(echo "$cs" | grep -c '  retail only:') functions miss a local retail records: advisory, tools/scripts/census)"
+
 # parked functions that compile byte-exact now (not MATCH-PENDING-marked): candidates for `unpark -a`
 cand=""
 for u in $(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.c' . | sed 's|^\./||' | sort); do

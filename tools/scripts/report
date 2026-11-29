@@ -3,7 +3,8 @@
 #
 # A function is "bytes matched" when fcheck reports MATCH. It is "matched under the rules" when, in
 # addition, rules reports no [match] finding for it. A [match] finding outside any function (a file-scope
-# extern, a duplicated type) makes every matched function of that unit MATCH-PENDING: conservative.
+# extern, a duplicated type) makes every matched function of that unit MATCH-PENDING: conservative. So does a
+# local the function declares that retail's debug info doesn't record (tools/scripts/census: invented).
 # Writes build/report.tsv (one row per function: unit, symbol, status) and prints the totals.
 source "$(dirname "$0")/common.sh"
 make -s -j"$(nproc)" all >/dev/null || { echo "build failed"; exit 1; }
@@ -12,12 +13,15 @@ objs=$(find build/obj -name '*.o' 2>/dev/null | sort)
 # one fcheck run: -U prefixes each line with the object's unit
 [ -z "$objs" ] || tools/build/fcheck -U $objs | awk -F'\t' '$2 ~ /^(MATCH|DIFF)/ { split($2, w, " "); print $1 "\t" w[2] "\t" w[1] }' > "$out.match"
 find src include -name '*.cpp' -o -name '*.h' 2>/dev/null | sort | xargs -r tools/build/rules > "$out.rules"
+# a local retail's debug info doesn't record (any scope) is invented: census lines "unit  symbol  not in retail: ..."
+tools/scripts/census $objs 2>/dev/null | awk '/  not in retail:/ { split($0, f, "  "); print f[1] "\t" f[2] }' > "$out.census"
 awk -F'\t' '
   FNR==NR { if ($3=="match") { split($1,f,":"); u=f[1]; sub(/^src\//,"",u);
             if ($2=="-") filewide[u]=1; else { n=$2; sub(/.*::/,"",n); bad[u SUBSEP n]=1 } } next }
-  { u=$1; sym=$2; st=$3; base=sym; sub(/__.*/,"",base)
-    if (st=="MATCH" && (filewide[u] || bad[u SUBSEP base])) st="MATCH-PENDING"
-    print u "\t" sym "\t" st }' "$out.rules" "$out.match" > "$out"
+  FILENAME == ARGV[2] { inv[$1 SUBSEP $2] = 1; next }
+  { u=$1; sym=$2; st=$3; base=sym; sub(/__.*/,"",base); ub=u; sub(/.*\//,"",ub)
+    if (st=="MATCH" && (filewide[u] || bad[u SUBSEP base] || inv[ub SUBSEP sym])) st="MATCH-PENDING"
+    print u "\t" sym "\t" st }' "$out.rules" "$out.census" "$out.match" > "$out"
 awk -F'\t' 'FNR==NR{ if($5=="game"||$5=="inline"){ total++; bytes+=$3; size[$7]=$3 } next }
   { if($3=="MATCH"){ ok++; okb+=size[$2] } if($3=="MATCH"||$3=="MATCH-PENDING"){ bm++; bmb+=size[$2] } if($3=="MATCH-PENDING") pend++ }
   END{ printf "matched under the rules: %d of %d functions (%.2f%%), %d bytes (%.2f%%)\n", ok, total, 100*ok/total, okb, 100*okb/bytes

@@ -81,6 +81,54 @@ static void die( const char *msg ) { fprintf( stderr, "dwarf1: %s\n", msg ); exi
 
 /* ---------------------------------------------------------------- ELF */
 
+/* an object (`-g` gives each function its own section) has one .debug section per section of code or data,
+   each referring to the others through .rel.debug: join them in section order and apply the R_MIPS_32
+   relocations against .debug sections, so references are offsets into the joined buffer as in a linked ELF */
+static void LinkObjDebug( uint32_t shoff, uint32_t shnum, const uint8_t *shstr )
+{
+    uint32_t *base = calloc( shnum, 4 ), total = 0, i, k, symtab = 0;
+    uint8_t *buf;
+    for ( i = 0; i < shnum; i++ )
+    {
+        const uint8_t *sh = g_elf + shoff + i * 40;
+        if ( rd32( sh + 4 ) == 2 ) symtab = i;
+        if ( !strcmp( (const char *)shstr + rd32( sh ), ".debug" ) ) { base[i] = total; total += rd32( sh + 20 ); }
+    }
+    buf = malloc( total ? total : 1 );
+    for ( i = 0; i < shnum; i++ )
+    {
+        const uint8_t *sh = g_elf + shoff + i * 40;
+        if ( !strcmp( (const char *)shstr + rd32( sh ), ".debug" ) ) memcpy( buf + base[i], g_elf + rd32( sh + 16 ), rd32( sh + 20 ) );
+    }
+    for ( i = 0; i < shnum && symtab; i++ )
+    {
+        const uint8_t *sh = g_elf + shoff + i * 40, *tsh, *syms, *r;
+        uint32_t tgt = rd32( sh + 28 );
+        if ( rd32( sh + 4 ) != 9 || tgt >= shnum ) continue; /* SHT_REL */
+        tsh = g_elf + shoff + tgt * 40;
+        if ( strcmp( (const char *)shstr + rd32( tsh ), ".debug" ) ) continue;
+        syms = g_elf + rd32( g_elf + shoff + symtab * 40 + 16 );
+        for ( k = 0; k < rd32( sh + 20 ) / 8; k++ )
+        {
+            const uint8_t *sym;
+            uint32_t at, ss;
+            r = g_elf + rd32( sh + 16 ) + k * 8;
+            if ( ( rd32( r + 4 ) & 0xff ) != 2 ) continue; /* R_MIPS_32 */
+            sym = syms + ( rd32( r + 4 ) >> 8 ) * 16;
+            ss = rd16( sym + 14 );
+            if ( ss >= shnum || strcmp( (const char *)shstr + rd32( g_elf + shoff + ss * 40 ), ".debug" ) ) continue;
+            at = base[tgt] + rd32( r );
+            if ( at + 4 > total ) continue;
+            {
+                uint32_t v = rd32( buf + at ) + rd32( sym + 4 ) + base[ss];
+                buf[at] = v; buf[at + 1] = v >> 8; buf[at + 2] = v >> 16; buf[at + 3] = v >> 24;
+            }
+        }
+    }
+    g_dbg = buf; g_dbgSize = total;
+    free( base );
+}
+
 static void LoadElf( const char *path )
 {
     FILE *f = fopen( path, "rb" );
@@ -105,6 +153,7 @@ static void LoadElf( const char *path )
             g_dbgSize = rd32( sh + 20 );
         }
     }
+    if ( rd16( g_elf + 0x10 ) == 1 ) LinkObjDebug( shoff, shnum, shstr ); /* ET_REL: an object */
     if ( !g_dbg ) die( "no .debug section" );
 }
 
@@ -694,6 +743,42 @@ static void PrintFunc( const Entry *f )
     printf( "}\n" );
 }
 
+/* locals: every function's locals, all scopes, one line each: unit, mangled name, declaration (no location;
+   a function with none gets one line with an empty declaration). For tools/scripts/census */
+static void PrintLocals( const char *unit, const char *fn, const Entry *parent, int *n )
+{
+    Entry *c;
+    for ( c = FirstChild( parent ); c; c = NextChild( parent, c ) )
+    {
+        char type[512], decl[640];
+        if ( c->tag == TAG_local_variable )
+        {
+            TypeOfAttr( c, type, sizeof type );
+            Decl( type, Name( c ) ? Name( c ) : "?", decl, sizeof decl );
+            printf( "%s\t%s\t%s\n", unit, fn, decl ); ( *n )++;
+        }
+        else if ( c->tag == TAG_lexical_block ) PrintLocals( unit, fn, c, n );
+    }
+}
+
+static void ModeLocals( void )
+{
+    int i;
+    for ( i = 0; i < g_numEnt; i++ )
+    {
+        Entry *e = &g_ent[i];
+        Attr a;
+        const char *fn, *unit;
+        int n = 0;
+        if ( !IsFunc( e ) || !GetAttr( e, AT_low_pc, &a ) ) continue;
+        fn = GetAttr( e, AT_MW_mangled, &a ) ? (const char *)a.val : Name( e );
+        if ( !fn ) continue;
+        unit = Name( CuOf( e ) ) ? BaseName( Name( CuOf( e ) ) ) : "?";
+        PrintLocals( unit, fn, e, &n );
+        if ( !n ) printf( "%s\t%s\t\n", unit, fn );
+    }
+}
+
 /* KEY: an address, a mangled name, or a plain name. A mangled name that exists wins: the plain name `main`
    would also find every class's main() */
 static void ModeFunc( const char *key )
@@ -909,7 +994,8 @@ int main( int argc, char **argv )
     if ( argc < 3 )
     {
         fprintf( stderr, "usage: dwarf1 units ELF | func ELF SYMBOL|ADDR | var ELF NAME | type ELF NAME [--all] |\n"
-                         "              types ELF UNIT.cpp | layouts ELF < NAMES | raw ELF OFFSET [DEPTH]\n" );
+                         "              types ELF UNIT.cpp | layouts ELF < NAMES | locals ELF | raw ELF OFFSET [DEPTH]\n"
+                         "       ELF may be an object: its per-section .debug parts are joined\n" );
         return 2;
     }
     LoadElf( argv[2] );
@@ -920,6 +1006,7 @@ int main( int argc, char **argv )
     else if ( !strcmp( argv[1], "type" ) && argc > 3 ) ModeType( argv[3], argc > 4 && !strcmp( argv[4], "--all" ) );
     else if ( !strcmp( argv[1], "types" ) && argc > 3 ) ModeTypes( argv[3] );
     else if ( !strcmp( argv[1], "layouts" ) ) ModeLayouts();
+    else if ( !strcmp( argv[1], "locals" ) ) ModeLocals();
     else if ( !strcmp( argv[1], "raw" ) && argc > 3 ) ModeRaw( (uint32_t)strtoul( argv[3], NULL, 16 ), 0, argc > 4 ? atoi( argv[4] ) : 1 );
     else { fprintf( stderr, "dwarf1: unknown mode or missing argument (run with no arguments for usage)\n" ); return 2; }
     return 0;

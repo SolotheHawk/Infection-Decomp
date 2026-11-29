@@ -1,0 +1,33 @@
+#!/bin/bash
+# census [OBJ...]     each compiled function's locals (every scope, by type and name) against the ones retail's
+# debug info records for it: a local retail doesn't record is invented (a fakematch: MATCH-PENDING), one it
+# records that the source lacks is a merged or missing variable. Order and registers aren't compared.
+# Default: every object of the default build (matched functions only). Prints one line per difference and a
+# summary line; exit 1 if any.
+source "$(dirname "$0")/common.sh"
+make -s tools || exit 2
+objs=("$@")
+[ ${#objs[@]} -gt 0 ] || mapfile -t objs < <(find build/obj -name '*.o' | sort)
+R=$(mktemp); O=$(mktemp); trap 'rm -f "$R" "$O"' EXIT
+tools/build/dwarf1 locals iso/SLUS_202.67 > "$R"
+for o in "${objs[@]}"; do tools/build/dwarf1 locals "$o" 2>/dev/null; done > "$O"
+awk -F'\t' '
+  # key: unit + function; value: sorted multiset of declarations
+  FNR == NR { k = $1 SUBSEP $2; if ($3 != "") r[k] = r[k] $3 "\n"; rk[k] = 1; next }
+  { k = $1 SUBSEP $2; if ($3 != "") o[k] = o[k] $3 "\n"; ok[k] = 1 }
+  function ms(s, a,   n, i, t) { n = split(s, a, "\n"); delete c; for (i = 1; i <= n; i++) if (a[i] != "") c[a[i]]++ }
+  END {
+    for (k in ok) {
+      if (!(k in rk)) continue   # not a retail function of this unit (a stand-in helper, an inline copy)
+      checked++
+      split(k, kk, SUBSEP)
+      ms(o[k]); for (d in c) oc[d] = c[d]
+      ms(r[k]); for (d in c) rc[d] = c[d]
+      bad = 0; extra = ""; miss = ""
+      for (d in oc) if (oc[d] > rc[d] + 0) { extra = extra " [" d "]"; bad = 1 }
+      for (d in rc) if (rc[d] > oc[d] + 0) { miss = miss " [" d "]"; bad = 1 }
+      if (bad) { nbad++; printf "%s  %s%s%s\n", kk[1], kk[2], extra != "" ? "  not in retail:" extra : "", miss != "" ? "  retail only:" miss : "" }
+      delete oc; delete rc
+    }
+    printf "census: %d functions checked, %d differ from retail'"'"'s locals\n", checked, nbad + 0
+    exit nbad > 0 }' "$R" "$O"
