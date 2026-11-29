@@ -110,10 +110,12 @@ ccStartThread
 */
 ccTscb *ccStartThread( void (*func)(void *), int pri, int size )
 {
+    ccTscb *start;
     ccTscb *tscb;
 
     tscb = new ccTscb( size );
-    tscbEnd->link->link = tscb;
+    start = tscbEnd->link;
+    start->link = tscb;
     tscbEnd->link = tscb;
     tscb->GoThread( func, pri );
     return tscb;
