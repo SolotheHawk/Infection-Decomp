@@ -11,6 +11,7 @@ for u in "${units[@]}"; do
   make -s tools "$o" >/dev/null 2>&1 || { printf '%s\t-\t-\tparked build fails\t\n' "$u" >> "$out"; continue; }
   fc=$(tools/build/fcheck -u "$u" "$o")
   grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | while read -r _ _ _ _ sym why; do
+    sym=${sym%:}
     w=$(echo "$fc" | awk -v s="$sym" '$2 == s { if ($1 == "MATCH") print "exact"; else { for (i = 3; i <= NF; i++) if ($(i+1) == "of") { print $i "/" $(i+2); break } } }')
     [ -n "$w" ] || w="not compiled"
     d=${w%/*}; t=${w#*/}
