@@ -177,7 +177,7 @@ void ccEnemyT::think()
 ccEnemyT::action
 ================
 */
-#ifdef NON_MATCHING // 0044fbf0 action__8ccEnemyTFv: argument order: float argument loads ordered differently (-O2 does no scheduling; the order depends on earlier functions in the unit)
+#ifdef NON_MATCHING // 0044fbf0 action__8ccEnemyTFv OPEN: 20 words, float constant arguments materialized in another order at three calls (actFollow at the actNum 2 and 3 sites: retail builds the 4th, 5th, then 2nd argument; one ccSetDist: 3rd before 2nd); the other actFollow/ccSetDist sites match in source order (AGENTS.md, inline context)
 void ccEnemyT::action()
 {
     switch ( actNum )
