@@ -4,6 +4,8 @@
 
 #include "source/tobj.h"
 #include "source/player.h"
+#include "source/sndlib.h"
+#include "source/world_man.h"
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 
@@ -34,13 +36,59 @@ TOBJ::~TOBJ()
 TOBJ::Init
 ================
 */
-#ifdef NON_MATCHING // 005d0560 Init__4TOBJFP8ccStreamPci
 void TOBJ::Init( ccStream *ccsp, char *name, int t )
 {
-    int tmp;                                 // v0
-    // TODO
+    int tmp;
+
+    type = t;
+    pai = 0;
+    ccs = ccsp;
+    rot[0] = 0.0f;
+    rot[1] = 0.0f;
+    rot[2] = 0.0f;
+    rot[3] = 1.0f;
+    anm = new ccAnm;
+    anm->SetAnm( (ccAnmChunk *)ccs->GetChunk( name ), 0 );
+    dog[0] = 0;
+    dog[1] = 0;
+    if ( type == 4 )
+    {
+        dog[0] = new ccAnm;
+        dog[0]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sft5run0" ), 0 );
+        dog[1] = new ccAnm;
+        dog[1]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sft5run0" ), 0 );
+    }
+    tmp = fieldrand( 360 ) - 180;
+    r = tmp / 57.295776f;
+    speed = 10.0f;
+    life = fieldrand( 600 ) + 630;
+    if ( type != 3 )
+    {
+        pos[0] = fieldrand( 12000 );
+        pos[1] = fieldrand( 12000 );
+    }
+    else
+    {
+        pos[0] = fieldrand( 5000 );
+        pos[1] = fieldrand( 5000 );
+        pos[0] -= 2500.0f;
+        pos[1] -= 2500.0f;
+    }
+    alpha = 0;
+    rot[2] = r;
+    sleep = 0;
+    if ( type == 3 )
+    {
+        rot[0] = 1.0471976f;
+        rot[1] = 0.0f;
+        rot[2] = 0.0f;
+        life = 1;
+    }
+    if ( type == 0 || type == 2 )
+    {
+        tobjSeLoopStart( pos );
+    }
 }
-#endif
 
 /*
 ================
