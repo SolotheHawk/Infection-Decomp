@@ -444,7 +444,7 @@ unsigned char ccGimSymbol::symMain()
             entParam.param[2] = 0;
             ccSeOn3D( 35, pos );
             effUseSymbol( effPos );
-            SkillX( affectPerson, this );
+            SkillRequestX( affectPerson, this );
             break;
         case 30:
             actNum = 2;
