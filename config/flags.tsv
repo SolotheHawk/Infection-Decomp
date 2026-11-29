@@ -100,7 +100,7 @@ source/fellow15.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
 source/fellow16.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
 source/fellow17.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
 source/field.cpp	-O2	delay 0/16
-source/fieldmesh.cpp	-O2	delay 0/7
+source/fieldmesh.cpp	-O2	probe (constructor, destructor, SetParent, SetClump match at -O2 and -O2,p; no loops)
 source/filelib.cpp	-O2	delay 0/14
 source/fobject.cpp	-O2,p	delay 0/13
 source/fractal.cpp	-O2	delay 0/23

@@ -13,6 +13,8 @@
 class FIELD;
 class ccStream;
 class ccModel;
+class ccModelDmaVertex;
+class ccModelDmaColor;
 
 class FIELD_MESH
 {   // size 0x60
@@ -24,6 +26,10 @@ public:
     ~FIELD_MESH();
     void SetMESH2( int x, int y, int , int  );
     void SetClump( ccStream *ccs, char *name );
+    // invented names: SetMESH2's per-vertex steps (defined in fieldmesh.cpp,
+    // inlined 24 times each)
+    void SetHeight( ccModelDmaVertex *v, int x, int y );
+    void SetColor( ccModelDmaColor *c, int x, int y );
 
     FIELD *parent;                               // 0x00
     float minz;                                  // 0x04
