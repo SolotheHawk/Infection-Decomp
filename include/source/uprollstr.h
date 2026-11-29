@@ -17,7 +17,8 @@ class ccChar;
 class ccList2
 {   // size 0x8
 public:
-    ~ccList2();
+    ccList2() { before = this; next = this; }
+    ~ccList2() { next->before = before; before->next = next; }
 
     ccList2 *before;                             // 0x00
     ccList2 *next;                               // 0x04
@@ -42,9 +43,32 @@ public:
 class ccDamUprStr
 {   // size 0x2d8
 public:
+    // the constructor links the new entry in at the front of root (retail inlines it into AddStr)
+    ccDamUprStr()
+    {
+        list.next = root.next;
+        list.before = &root;
+        root.next->before = &list;
+        root.next = &list;
+        ch = 0;
+    }
+    // invented name: the entry of a character, 0 without one (retail inlines the search into AddStr)
+    static ccDamUprStr *Find( ccChar *ch )
+    {
+        ccDamUprStr *damupr;
+
+        for ( damupr = (ccDamUprStr *)root.next; &damupr->list != &root; damupr = (ccDamUprStr *)damupr->list.next )
+        {
+            if ( damupr->ch == ch )
+            {
+                return damupr;
+            }
+        }
+        return 0;
+    }
     void ResetAll();
     void CtrlAll();
-    ccDamUprStr *AddStr( char const *str, int col, int ftype, ccChar *ch, float sx, float sy );
+    static ccDamUprStr *AddStr( char const *str, int col, int ftype, ccChar *ch, float sx, float sy );
     void DrawAll();
     static ccList2 root;
 
