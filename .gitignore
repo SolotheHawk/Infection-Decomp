@@ -9,3 +9,4 @@ tools/permuter
 # generated
 build/
 tools/build/
+__pycache__/
