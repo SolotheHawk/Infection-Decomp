@@ -26,13 +26,14 @@ echo "  ($(echo "$cs" | grep -c '  retail only:') functions miss a local retail 
 cand=""
 for u in $(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.c' . | sed 's|^\./||' | sort); do
   o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}
-  make -s "$o" >/dev/null 2>&1 || continue
+  make -s "$o" >/dev/null 2>&1 || { pfail="$pfail $u"; continue; }
   parked=$(grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | grep -v MATCH-PENDING |
            grep -oE '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' | awk '{print $NF}' | sort)
   hit=$(comm -12 <(echo "$parked") <(tools/build/fcheck -u "$u" "$o" | awk '/^MATCH/{print $2}' | sort))
   [ -n "$hit" ] && cand="$cand  $u: $(echo $hit)"$'\n'
 done
 echo "parked but exact: $(printf '%s' "$cand" | grep -c .) units (unpark -a, after reading them)"
+[ -z "$pfail" ] || echo "parked bodies that don't compile (match -n UNIT):$pfail"
 printf '%s' "$cand"
 
 g=$(tools/scripts/gate 2>&1)

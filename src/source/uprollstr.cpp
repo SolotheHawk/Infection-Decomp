@@ -7,6 +7,7 @@
 #include "source/party.h"
 #include "system/font.h"
 #include "system/system.h"
+#include "system/sysview.h"
 
 /*
 ================

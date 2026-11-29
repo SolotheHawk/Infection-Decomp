@@ -1,0 +1,25 @@
+#!/bin/bash
+# walls [UNIT...]     every parked function (all units if none given): words differing, the wall's class (diff's
+# `class:` line), and the reason its #ifdef line gives (OPEN: ..., MATCH-PENDING: ...). Writes build/walls.tsv
+# (unit, symbol, differing/total words, class, reason) and prints it grouped by class, for planning wall lanes.
+source "$(dirname "$0")/common.sh"
+units=("$@")
+[ ${#units[@]} -gt 0 ] || mapfile -t units < <(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.c' . | sed 's|^\./||' | sort)
+out=build/walls.tsv; : > "$out"
+for u in "${units[@]}"; do
+  o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}
+  make -s tools "$o" >/dev/null 2>&1 || { printf '%s\t-\t-\tparked build fails\t\n' "$u" >> "$out"; continue; }
+  fc=$(tools/build/fcheck -u "$u" "$o")
+  grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | while read -r _ _ _ _ sym why; do
+    w=$(echo "$fc" | awk -v s="$sym" '$2 == s { if ($1 == "MATCH") print "exact"; else { for (i = 3; i <= NF; i++) if ($(i+1) == "of") { print $i "/" $(i+2); break } } }')
+    [ -n "$w" ] || w="not compiled"
+    d=${w%/*}; t=${w#*/}
+    if [ "$w" = exact ]; then cls="byte-exact"
+    elif [[ $d =~ ^[0-9]+$ && $t =~ ^[0-9]+$ ]] && [ $(( d * 100 )) -ge $(( t * 95 )) ]; then cls="unwritten (nearly every word differs)"
+    else cls=$(tools/scripts/diff -n -c 0 "$u" "$sym" 2>/dev/null | sed -n 's/^class: //p' | sed 's/ (.*//'); fi
+    printf '%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "$w" "${cls:-?}" "$why" >> "$out"
+  done
+done
+awk -F'\t' '{ c[$4] = c[$4] sprintf("  %-28s %-48s %-9s %s\n", $1, $2, $3, substr($5, 1, 70)); n[$4]++ }
+  END { for (k in c) { printf "%s  (%d)\n%s", k, n[k], c[k] } }' "$out"
+echo "walls: $(grep -c . "$out") parked functions ($out)"
