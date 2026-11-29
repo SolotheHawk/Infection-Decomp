@@ -238,30 +238,29 @@ unsigned int ccRingBufferTh::CheckWriteBlock( char * *wadrs )
     if ( wbend )
     {
         wsize = wbend - wbptr;
-        if ( wsize == 0 )
+        if ( wsize != 0 )
         {
-            wblock->size = wbptr - wblock->adrs;
-            wblock->state = 1;
-            wbyte += wblock->size;
-            wblock = NextBlock( wblock );
-            wbend = 0;
+            goto done;
         }
+        wblock->size = wbptr - wblock->adrs;
+        wblock->state = 1;
+        wbyte += wblock->size;
+        wblock = NextBlock( wblock );
+        wbend = 0;
     }
-    if ( !wbend )
+    if ( f )
     {
-        if ( f )
-        {
-            EIntr();
-        }
-        while ( wblock->state )
-        {
-            ccBreathThread( 1 );
-        }
-        f = DIntr();
-        wbptr = wblock->adrs;
-        wbend = wblock->adrs + blockSize;
-        wsize = blockSize;
+        EIntr();
     }
+    while ( wblock->state )
+    {
+        ccBreathThread( 1 );
+    }
+    f = DIntr();
+    wbptr = wblock->adrs;
+    wbend = wblock->adrs + blockSize;
+    wsize = blockSize;
+done:
     if ( f )
     {
         EIntr();
@@ -364,33 +363,32 @@ unsigned int ccRingBufferTh::CheckReadBlock( char * *radrs )
     if ( rbend )
     {
         rsize = rbend - rbptr;
-        if ( rsize == 0 && rblock->state != 2 )
+        if ( rsize != 0 || rblock->state == 2 )
         {
-            if ( buffType == 0 )
-            {
-                rbyte += rblock->size;
-                rblock->size = 0;
-                rblock->state = 0;
-            }
-            rblock = NextBlock( rblock );
-            rbend = 0;
+            goto done;
         }
+        if ( buffType == 0 )
+        {
+            rbyte += rblock->size;
+            rblock->size = 0;
+            rblock->state = 0;
+        }
+        rblock = NextBlock( rblock );
+        rbend = 0;
     }
-    if ( !rbend )
+    if ( f )
     {
-        if ( f )
-        {
-            EIntr();
-        }
-        while ( !rblock->state )
-        {
-            ccBreathThread( 1 );
-        }
-        f = DIntr();
-        rbptr = rblock->adrs;
-        rbend = rblock->adrs + blockSize;
-        rsize = rblock->size;
+        EIntr();
     }
+    while ( !rblock->state )
+    {
+        ccBreathThread( 1 );
+    }
+    f = DIntr();
+    rbptr = rblock->adrs;
+    rbend = rblock->adrs + blockSize;
+    rsize = rblock->size;
+done:
     if ( f )
     {
         EIntr();
