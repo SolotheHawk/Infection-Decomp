@@ -37,14 +37,11 @@ inline void sgenrand( unsigned long seed )
     mti = N;
 }
 
-static unsigned long genrand();
-
 /*
 ================
 genrand
 ================
 */
-#ifdef NON_MATCHING // 001d9620 genrand__Fv MATCH-PENDING: code exact; the static local is mag01$9 here, retail's is mag01$752 (the suffix counts the code compiled before it)
 static unsigned long genrand()
 {
     int kk;
@@ -78,7 +75,6 @@ static unsigned long genrand()
     y ^= y >> 18;
     return y;
 }
-#endif
 
 /*
 ================
