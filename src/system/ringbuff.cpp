@@ -602,6 +602,6 @@ void ccRingBufferTh::ReadPadding( int val )
 {
     if ( val )
     {
-        rbptr = (char *)( ( (unsigned int)rbptr + val - 1 ) & ~( val - 1 ) );
+        rbptr = (char *)( ( (unsigned int)rbptr + ( val - 1 ) ) & ~( val - 1 ) );
     }
 }
