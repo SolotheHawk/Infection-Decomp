@@ -53,10 +53,6 @@ static void ccDestGimIdol( ccEntryObj *obj )
 ccGimIdol::ccGimIdol
 ================
 */
-#ifdef NON_MATCHING // 004596a0 __ct__9ccGimIdolFP7ccEntry
-// Parked: retail expands an inline ccClump( ccClumpChunk * ) constructor (it would belong in
-// libcc3d.h; ccClump stands in for it), and sceVu0CopyVector has no declaration in sce.h yet.
-
 ccGimIdol::ccGimIdol( ccEntry *ent )
 {
     ccEntryParam *lep;
@@ -75,6 +71,7 @@ ccGimIdol::ccGimIdol( ccEntry *ent )
     gimId = lep->id;
     idolId = gimId - 38;
     SetBaseParam( ccGetGimmickParam( gimId ) );
+    bParam = base;
     effsw = 1;
     switch ( entParam.param[2] )
     {
@@ -91,14 +88,12 @@ ccGimIdol::ccGimIdol( ccEntry *ent )
     ccsc = lccsc;
     lclump = new ccClump( (ccClumpChunk *)lccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
     clump = lclump;
-    lanm = new ccAnm;
-    anm = lanm;
+    lanm = anm = new ccAnm;
     lanm->ApplyClump( lclump, lccsc );
     lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunkAdrsF( idolAnimTbl[idolId][actNum], 0 ), 0 );
     boxRadiate = entryBoxRadiate( this );
     destFunc = ccDestGimIdol;
 }
-#endif
 
 /*
 ================
