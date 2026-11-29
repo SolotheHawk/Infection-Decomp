@@ -6,6 +6,8 @@
 #include "source/player.h"
 #include "source/sndlib.h"
 #include "source/world_man.h"
+#include "system/syshelper.h"
+#include "system/sysdrawenv.h"
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 
@@ -95,14 +97,158 @@ void TOBJ::Init( ccStream *ccsp, char *name, int t )
 TOBJ::Draw
 ================
 */
-#ifdef NON_MATCHING // 005d08d0 Draw__4TOBJFv
+#ifdef NON_MATCHING // 005d08d0 Draw__4TOBJFv OPEN: 60 of 309 words, ccDrawEnv::active loaded before the shadowAlpha value, anm->localtp constant order, type in a2 (AGENTS.md, inline context); also stand-ins (ccAnm animate helper, ccSubstSearchResult inline ctor/dtor, ccSubstSearchTbl layout)
+// Parked: retail expands an inline ccAnm animate helper (it belongs in libccs2.h) and
+// ccSubstSearchResult's inline constructor and destructor (they belong in syshelper.h, with
+// ccSubstSearchTbl's definition). AnimateX, the explicit Reset and delete[] and the adrs cast stand
+// in for them.
+
+inline void AnimateX( ccAnm *anm )
+{
+    if ( anm->anmIndex )
+    {
+        anm->_AnimateForward( anm->frameSpd );
+    }
+}
+
 void TOBJ::Draw()
 {
-    float dogRot[4];                         // sp+80
-    float dogPos[4];                         // sp+64
-    ccCoord *coord;                          // s1
-    ccSubstSearchResult result;              // sp+104
-    // TODO
+    float dogPos[4];
+    float dogRot[4];
+    ccCoord *coord;
+    ccSubstSearchResult result;
+
+    result.tbl = 0;
+    result.Reset( 64 );
+    if ( sleep )
+    {
+        if ( result.tbl )
+        {
+            delete[] result.tbl;
+        }
+        return;
+    }
+    AnimateX( anm );
+    if ( type == 4 )
+    {
+        AnimateX( dog[0] );
+        AnimateX( dog[1] );
+    }
+    if ( type == 0 )
+    {
+        anm->localtp = 0.8f;
+    }
+    else
+    {
+        anm->localtp = 1.0f;
+    }
+    if ( life > 100 && alpha < 1.0f )
+    {
+        alpha += 0.01f;
+        if ( type == 0 || type == 2 )
+        {
+            if ( alpha > 0.8f )
+            {
+                alpha = 0.8f;
+            }
+        }
+        else
+        {
+            if ( alpha > 1.0f )
+            {
+                alpha = 1.0f;
+            }
+        }
+        anm->localtp = alpha;
+        if ( type == 4 )
+        {
+            dog[0]->localtp = alpha;
+            dog[1]->localtp = alpha;
+        }
+    }
+    if ( life < 100 )
+    {
+        alpha -= 0.01f;
+        if ( alpha < 0.0f )
+        {
+            alpha = 0.0f;
+        }
+        anm->localtp = alpha;
+        if ( type == 4 )
+        {
+            dog[0]->localtp = alpha;
+            dog[1]->localtp = alpha;
+        }
+    }
+    if ( type != 3 )
+    {
+        anm->SetMatrix_PosRotZYX( pos, rot );
+        if ( type == 4 )
+        {
+            dogRot[0] = rot[0];
+            dogRot[1] = 0.0f;
+            dogRot[2] = rot[2];
+            result.num = 0;
+            anm->GetSubstAdrs( "OBJ_dummy_rei0", &result );
+            coord = *(ccCoord **)result.tbl;
+            if ( coord->parent == 0 )
+            {
+                sceVu0CopyMatrix( coord->lwMatrix, coord->matrix );
+                coord->matCalcSW = 0;
+            }
+            else
+            {
+                coord->_SetLWMatrix();
+            }
+            sceVu0CopyVector( dogPos, coord->lwMatrix[3] );
+            dog[0]->SetMatrix_PosRotZYX( dogPos, dogRot );
+            result.num = 0;
+            anm->GetSubstAdrs( "OBJ_dummy_rei1", &result );
+            coord = *(ccCoord **)result.tbl;
+            if ( coord->parent == 0 )
+            {
+                sceVu0CopyMatrix( coord->lwMatrix, coord->matrix );
+                coord->matCalcSW = 0;
+            }
+            else
+            {
+                coord->_SetLWMatrix();
+            }
+            sceVu0CopyVector( dogPos, coord->lwMatrix[3] );
+            dog[1]->SetMatrix_PosRotZYX( dogPos, dogRot );
+        }
+    }
+    else
+    {
+        rot[0] = 1.0471976f;
+        rot[1] = 0.0f;
+        rot[2] = 0.0f;
+        anm->SetMatrix_PosRotZYX( pos, rot );
+    }
+    if ( type == 0 || type == 2 || type == 4 )
+    {
+        if ( alpha != 0.0f )
+        {
+            tobjSeLoop( pos, alpha );
+        }
+    }
+    if ( clip == 0 )
+    {
+        ccDrawEnv::active->shadowLength = 3.0f * pos[2];
+        ccDrawEnv::active->shadowAlpha = ( (int)( 256.0f * alpha ) + 1 ) >> 1;
+        ccDrawEnv::active->shadowPacket = worldman->shadow2;
+        anm->Draw();
+        if ( type == 4 )
+        {
+            dog[0]->Draw();
+            dog[1]->Draw();
+        }
+        ccDrawEnv::active->shadowPacket = worldman->shadow;
+    }
+    if ( result.tbl )
+    {
+        delete[] result.tbl;
+    }
 }
 #endif
 
@@ -111,19 +257,9 @@ void TOBJ::Draw()
 TOBJ::Move
 ================
 */
-#ifdef NON_MATCHING // 005d0db0 Move__4TOBJFv
+#ifdef NON_MATCHING // 005d0db0 Move__4TOBJFv OPEN: not reconstructed; two function-static floats (u, v) with init guards, and VU0 vftoi12 conversions (no C spelling)
 void TOBJ::Move()
 {
-    float tp[4];                             // sp+64
-    float h;                                 // sp+80
-    float lp[4];                             // sp+48
-    float add[4];                            // sp+32
-    int tmp;                                 // v0
-    ccMaterial *mat;                         // v0
-    float v;                                 // 0x00378da8
-    float u;                                 // 0x00378da0
-    signed char init;                        // 0x00378dac
-    signed char init;                        // 0x00378da4
     // TODO
 }
 #endif
