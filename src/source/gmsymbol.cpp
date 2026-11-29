@@ -1,6 +1,7 @@
 // gmsymbol.cpp -- TODO: one-line purpose
 
 #include "source/gmsymbol.h"
+#include "source/calc.h"
 #include "source/enesub.h"
 #include "source/entctrl.h"
 #include "source/player.h"
@@ -8,6 +9,12 @@
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 #include "system/sysdrawenv.h"
+
+// each symbol's skill, picked at random
+static int symbolSkillTbl[16] =
+{
+    296, 296, 297, 298, 299, 300, 301, 302, 303, 187, 188, 189, 190, 191, 192, 296
+};
 
 /*
 ================
@@ -177,16 +184,64 @@ static void ccDestGimSymbol( ccEntryObj *obj )
 ccGimSymbol::ccGimSymbol
 ================
 */
-#ifdef NON_MATCHING // 0045a0d0 __ct__11ccGimSymbolFP7ccEntry
+#ifdef NON_MATCHING // 0045a0d0 __ct__11ccGimSymbolFP7ccEntry MATCH-PENDING: ccOmniLight's inline constructor is missing from libcc3d.h
+// Parked: retail expands ccOmniLight's constructor inline (ccLight( 4, 1 ), the vtable, Init( chunk )); it
+// would belong in libcc3d.h. newOmniLight stands in for `new ccOmniLight`.
+ccOmniLight *newOmniLight();
+
 ccGimSymbol::ccGimSymbol( ccEntry *ent )
 {
-    ccAnm *lanm;                             // s1
-    ccClump *lclump;                         // v0
-    ccStream *lccsc;                         // s0
-    ccCharBaseParam *bParam;                 // v0
-    float lposp[4];                          // sp+80
-    ccEntryParam *lep;                       // s0
-    // TODO
+    ccAnm *lanm;
+    ccClump *lclump;
+    ccStream *lccsc;
+    ccCharBaseParam *bParam;
+    float lposp[4];
+    ccEntryParam *lep;
+
+    lep = ent->ep;
+    ccEntryParamCopy( &entParam, lep );
+    sceVu0CopyVector( pos, lep->pos );
+    ccTransPosW2P( lposp, lep->pos );
+    sceVu0CopyVector( posP, lposp );
+    sceVu0CopyVector( dirc, lep->dirc );
+    gimId = lep->id;
+    SetBaseParam( ccGetGimmickParam( gimId ) );
+    bParam = base;
+    actNum = 0;
+    skillID = symbolSkillTbl[ccRand() & 15];
+    fireFlag = 0;
+    lgtFlag = 0;
+    lgt = newOmniLight();
+    lgt->farDownStart = 0.0f;
+    lgt->farDownEnd = 1000.0f;
+    lgt->farDownEnd2 = 1000000.0f;
+    ccSetColor( lgt->color, 32767, 1.0f );
+    destFunc = ccDestGimSymbol;
+    if ( gimId != 17 )
+    {
+        sceVu0CopyVector( lposp, pos );
+        lposp[2] += 60.0f;
+        sceVu0CopyVector( effPos, lposp );
+        return;
+    }
+    sceVu0CopyVector( lposp, pos );
+    lposp[2] += 160.0f;
+    sceVu0CopyVector( effPos, lposp );
+    sceVu0CopyVector( bodyHit.pos, pos );
+    bodyHit.radius = bParam->width;
+    bodyHit.height = bParam->height / 2;
+    bodyHit.type = bParam->type;
+    bodyHit.SetHitSW( 1 );
+    lccsc = ent->ccsc;
+    ccsc = lccsc;
+    lclump = new ccClump( (ccClumpChunk *)lccsc->GetChunk( "CMP_xgsymbo0" ) );
+    clump = lclump;
+    lanm = new ccAnm;
+    anm = lanm;
+    lanm->ApplyClump( lclump, lccsc );
+    lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunk( "ANM_xgsymbol" ), 0 );
+    initFire();
+    advanceFire();
 }
 #endif
 
@@ -305,13 +360,27 @@ void ccGimSymbol::symDelLight()
 ccGimSymbol::main
 ================
 */
-#ifdef NON_MATCHING // 0045aa40 main__11ccGimSymbolFv
 unsigned char ccGimSymbol::main()
 {
-    unsigned char ret;                       // s1
-    // TODO
+    unsigned char ret;
+
+    if ( freezeFlag )
+    {
+        return 0;
+    }
+    ccTransPosW2P( posP, pos );
+    ccTransPosP2W( pos, posP );
+    switch ( gimId )
+    {
+    case 17:
+        ret = symMain();
+        break;
+    case 18:
+        ret = objMain();
+        break;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
