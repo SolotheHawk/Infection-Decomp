@@ -154,7 +154,10 @@ What the debug info can't tell, and how it was resolved:
 2. For each function, in binary order: read `disasm`, `dwarf1 func` (locals, their registers: the local census
    is **complete**: MW records every local of every scope, inner blocks flattened into one list (two `int i`
    from two loops show twice); a function retail lists with no locals had none, so a local the source adds is
-   invented, even inside a `case` or loop block (`census` checks it); the listed order is usually, not always, declaration order: try the reverse when the
+   invented, even inside a `case` or loop block (`census` checks it). MW records **no** entry for an inlined
+   helper's locals and parameters, a local never used, one assigned straight from an inline call's result, or a small
+   array it promotes to registers: so a value retail computes with no local to hold it usually lives in an inline
+   helper, and a local retail does record was used; the listed order is usually, not always, declaration order: try the reverse when the
    registers disagree), callers and callees through the relocations.
 3. Write the body inside its `NON_MATCHING` block; iterate with `match UNIT`/`diff`.
 4. When `match` reports `MATCH`: move the function out of the `#ifdef`, drop the scaffold's register notes on the
