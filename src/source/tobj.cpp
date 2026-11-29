@@ -1,6 +1,9 @@
 // tobj.cpp -- TODO: one-line purpose
 
+#include <math.h>
+
 #include "source/tobj.h"
+#include "source/player.h"
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 
@@ -102,12 +105,21 @@ BIRD::~BIRD()
 BIRD::Init
 ================
 */
-#ifdef NON_MATCHING // 005d1440 Init__4BIRDFP8ccStreamPci
 void BIRD::Init( ccStream *ccs, char *name, int t )
 {
-    // TODO
+    type = t;
+    clump = new ccClump( (ccClumpChunk *)ccs->GetChunk( name ) );
+    step = 0.031415927f;
+    rot = 3.1415927f;
+    center = -200.0f;
+    bank = 0.785f;
+    startpos[0] = 24000.0f;
+    startpos[1] = 24000.0f;
+    startpos[2] = 800.0f;
+    pos[0] = startpos[0];
+    pos[1] = startpos[1];
+    pos[2] = startpos[2];
 }
-#endif
 
 /*
 ================
@@ -137,15 +149,50 @@ void BIRD::Draw()
 BIRD::Move
 ================
 */
-#ifdef NON_MATCHING // 005d1590 Move__4BIRDFv
 void BIRD::Move()
 {
-    float lp[4];                             // sp+80
-    float rot2[4];                           // sp+64
-    float add[4];                            // sp+48
-    int y;                                   // v0
-    int x;                                   // s1
-    // TODO
+    float add[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float rot2[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+    float lp[4];
+    int y;
+    int x;
+
+    x = (int)( 20.0f * sinf( rot ) );
+    y = (int)( -20.0f * cosf( rot ) );
+    add[0] = x;
+    add[1] = y;
+    ccTransPosW2P( lp, pos );
+    ccTransPosP2W( pos, lp );
+    sceVu0AddVector( pos, pos, add );
+    clip = 0;
+    if ( sqrt( lp[0] * lp[0] + lp[1] + lp[1] ) > 9600.0 )
+    {
+        clip = 1;
+    }
+    rot2[2] = rot;
+    clump->SetMatrix_PosRotZYX( pos, rot2 );
+    rot += step;
+    if ( step > 0.0f )
+    {
+        if ( rot >= 3.1415927f )
+        {
+            rot -= step;
+            step = -0.031415927f;
+            pos[0] = startpos[0];
+            pos[1] = startpos[1];
+            pos[2] = startpos[2];
+        }
+    }
+    else
+    {
+        if ( rot <= -3.1415927f )
+        {
+            rot -= step;
+            step = 0.031415927f;
+            pos[0] = startpos[0];
+            pos[1] = startpos[1];
+            pos[2] = startpos[2];
+        }
+    }
 }
-#endif
 
