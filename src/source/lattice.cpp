@@ -129,8 +129,6 @@ void ccLattice::SendPacket()
     ccLayer *alp;
     unsigned int qwc;
     ccQW *pack;
-    int j;
-    int i;
 
     if ( iFlag && num >= 2 )
     {
@@ -160,13 +158,7 @@ void ccLattice::SendPacket()
     nFlag = 0;
     num = 0;
     sortZ = 0.0f;
-    for ( i = 0; i < maxX; i++ )
-    {
-        for ( j = 0; j < maxY; j++ )
-        {
-            vertex[i].calcFlag[j] = 0;
-        }
-    }
+    ClearCalcFlag();
     flip = ( flip + 1 ) & 1;
 }
 
@@ -191,6 +183,9 @@ ccLattice::NextVertex
 */
 void ccLattice::NextVertex()
 {
+    int n;
+
+    n = maxX - 1;
     if ( head == tail )
     {
         nFlag = 1;

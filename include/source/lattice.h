@@ -25,6 +25,20 @@ public:
     ~ccLattice();
     void SetPos( float *pos, int number );
     void SendPacket();
+    // invented name: clears every vertex's calculated flags
+    void ClearCalcFlag()
+    {
+        int i;
+        int j;
+
+        for ( i = 0; i < maxX; i++ )
+        {
+            for ( j = 0; j < maxY; j++ )
+            {
+                vertex[i].calcFlag[j] = 0;
+            }
+        }
+    }
 
     short nFlag;                                 // 0x00
     short num;                                   // 0x02
