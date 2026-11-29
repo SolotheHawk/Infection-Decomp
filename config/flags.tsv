@@ -102,18 +102,18 @@ source/fellow17.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
 source/field.cpp	-O2	delay 0/16
 source/fieldmesh.cpp	-O2	delay 0/7
 source/filelib.cpp	-O2	delay 0/14
-source/fobject.cpp	-O2	delay 0/13
+source/fobject.cpp	-O2,p	delay 0/13
 source/fractal.cpp	-O2	delay 0/23
 source/gamectrl.cpp	-O2	delay 0/20
 source/gameover.cpp	-O2,p	delay 0/17
 source/gimmick.cpp	-O2	probe (ccGimmick ctor, ccGimmickAffect; no loop to tell ,p)
-source/gmbox.cpp	-O2	delay 0/9
-source/gmcircle.cpp	-O2	delay 0/8
+source/gmbox.cpp	-O2,p	delay 0/9
+source/gmcircle.cpp	-O2,p	delay 0/8
 source/gmetc.cpp	-O2	delay 0/12
 source/gmfood.cpp	-O2,p	delay 0/4
 source/gmgate.cpp	-O2,p	delay 0/8
 source/gmidol.cpp	-O2,p	delay 0/4
-source/gmsymbol.cpp	-O2	delay 0/14
+source/gmsymbol.cpp	-O2,p	delay 0/14
 source/hit.cpp	-O2	delay 0/3
 source/htmltbl.cpp	-O2	default (__sinit_htmltbl.cpp matches, but tells no flags apart)
 source/kyvia01.cpp	-O2	delay 0/19
@@ -156,7 +156,7 @@ source/spc.cpp	-O2	delay 0/64
 source/stfroll.cpp	-O2	delay 0/22
 source/strdemo.cpp	-O2	delay 0/33
 source/stream.cpp	-O2	delay 0/22
-source/tobj.cpp	-O2	delay 0/11
+source/tobj.cpp	-O2,p	delay 0/11
 source/toppage.cpp	-O2	delay 0/13
 source/town01.cpp	-O2	delay 0/8
 source/town02.cpp	-O2	delay 0/8
