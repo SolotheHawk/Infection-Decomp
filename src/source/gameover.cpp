@@ -196,7 +196,7 @@ void ccGameOverNoise::NOISE()
         }
         break;
     case 3:
-        ccSys->SetBGColor( 0 );
+        ccSetBGColor( ccSys, 0 );
         if ( game->area == 2 )
         {
             dng = worldman->dungeon[game->dungeon];
