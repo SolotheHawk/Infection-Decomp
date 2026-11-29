@@ -357,6 +357,16 @@ static int SamePointee( const Obj *ob, uint32_t symIdx, uint32_t add, uint32_t r
     return b && !memcmp( a, b, n + 1 );
 }
 
+/* a function's static local is named `name$N`, N a counter of what the unit compiled before it: the same
+   static in retail and in a unit built from fewer or more functions differs only in N, which no source spells */
+static int SameStaticLocal( const char *a, const char *b )
+{
+    const char *da = strrchr( a, '$' ), *db = strrchr( b, '$' );
+    if ( !da || !db || da - a != db - b || strncmp( a, b, da - a ) ) return 0;
+    if ( !da[1] || !db[1] || strspn( da + 1, "0123456789" ) != strlen( da + 1 ) || strspn( db + 1, "0123456789" ) != strlen( db + 1 ) ) return 0;
+    return 1;
+}
+
 static const char *SameReferent( const Obj *ob, const ORel *orl, int32_t oadd, const RRel *rr, uint32_t rtarget, int o )
 {
     const uint8_t *s = Sym( ob, orl->sym );
@@ -368,7 +378,7 @@ static const char *SameReferent( const Obj *ob, const ORel *orl, int32_t oadd, c
     if ( !IsAnon( on ) )
     {
         const char *rn = RSymName( rr->sym );
-        if ( strcmp( on, rn ) ) { snprintf( why, sizeof why, "-> %s, retail %s", on, rn ); return why; }
+        if ( strcmp( on, rn ) && !SameStaticLocal( on, rn ) ) { snprintf( why, sizeof why, "-> %s, retail %s", on, rn ); return why; }
         if ( (uint32_t)( (int32_t)RSymValue( rr->sym ) + oadd ) != rtarget )
         {
             snprintf( why, sizeof why, "-> %s%+d, retail %s%+d", on, oadd, rn, (int)( rtarget - RSymValue( rr->sym ) ) );

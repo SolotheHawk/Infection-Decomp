@@ -92,7 +92,7 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 
 Per function: every unrelocated word equals retail; every relocated word has a retail relocation of the same type
 in the same place, equal bits outside the field, and the same referent: a named target by name and addend, an
-anonymous `@N` literal (string, float constant) by its bytes. Sizes must agree. Inside an anonymous referent, a word the object relocates (a switch table's case addresses) is
+anonymous `@N` literal (string, float constant) by its bytes. A function's static local (`mag01$752`) is compared by name up to its `$N` counter: MW numbers it by what the unit compiled before it, which no source spells. Sizes must agree. Inside an anonymous referent, a word the object relocates (a switch table's case addresses) is
 compared by where it points. A word relocated against a linker-defined symbol (`__static_init`, ...), which
 retail resolved without leaving a relocation, is rebuilt from that symbol's retail value. `fcheck -v` prints
 the word table.

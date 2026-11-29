@@ -429,7 +429,7 @@ BEGIN {
 {
   a = $1; sub(/:.*/, "", a); gsub(/ /, "", a); a = strtonum("0x" a)
   w = $2; gsub(/ /, "", w); w = strtonum("0x" w)
-  n++; ad[n] = a; wd[n] = w; mn[n] = $3; op[n] = $4
+  n++; ad[n] = a; wd[n] = w; mn[n] = $3; op[n] = $4; sub(/ *<[^>]*>$/, "", op[n]); if ($3 ~ /^(b|j|b[a-z0-9]+)$/ && $3 != "break" && op[n] !~ /0x[0-9a-f]+$/) sub(/[0-9a-f]+$/, "0x&", op[n])
 }
 END {
   # branch/jump targets inside the function become labels
