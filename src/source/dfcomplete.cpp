@@ -54,17 +54,20 @@ void ccThDfComp( ccTscb *tscb )
 ccDfComp::Main
 ================
 */
-#ifdef NON_MATCHING // 00400980 Main__8ccDfCompFv
-// Parked at 19/244 words (register choice: m_n2/m_n0 and the color helper's sprite/colour
-// registers). Retail expands ccSprite inline helpers, which belong in sprite.h. These stand-ins have
-// invented names.
+#ifdef NON_MATCHING // 00400980 Main__8ccDfCompFv MATCH-PENDING: byte-exact with stand-in helpers (invented names) for ccSprite inlines that belong in sprite.h
+// Retail expands ccSprite inline helpers. The colour one takes a ccSpriteColorTable index and passes the
+// entry on to a helper taking the colour value (one helper reading the entry itself loads the sprite
+// and the colour into each other's registers).
+
+inline void SetRGBX( ccSprite *sp, unsigned long col )
+{
+    sp->color[0][0] = ( col & 0xff ) | ( ( col & 0xff00 ) << 24 );
+    sp->color[0][1] = ( sp->color[0][1] & 0xffffffff00000000 ) | ( ( col & 0xff0000 ) >> 16 );
+}
 
 inline void SetColorX( ccSprite *sp, int idx )
 {
-    unsigned long col = ccSpriteColorTable[idx];
-
-    sp->color[0][0] = ( col & 0xff ) | ( ( col & 0xff00 ) << 24 );
-    sp->color[0][1] = ( sp->color[0][1] & 0xffffffff00000000 ) | ( ( col & 0xff0000 ) >> 16 );
+    SetRGBX( sp, ccSpriteColorTable[idx] );
 }
 
 inline void SetAlphaX( ccSprite *sp, int a )
@@ -124,7 +127,7 @@ int ccDfComp::Main()
             cou0 = m_n2 - m_n0;
             m_n1 = cou0 * 96 / 15;
         }
-        else if ( m_n0 >= 16 )
+        else if ( m_n0 > 15 )
         {
             m_n1 = 96;
         }
