@@ -20,6 +20,23 @@ void ccView::GetWindowPos( int *pos )
     pos[3] = ( scissor.SCAY1 + 1 ) << 4;
 }
 
+// the two scratch-pad matrices SetAspect and SetLayerCenter build the layer screen matrix from
+struct S
+{
+    float m0[4][4];
+    float m1[4][4];
+};
+
+// invented name: takes one S off the scratch-pad stack (the caller gives it back)
+inline S *ccSpadAllocS()
+{
+    S *p;
+
+    p = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( p + 1 );
+    return p;
+}
+
 /*
 ================
 ccView::GetScreenClip
@@ -40,13 +57,13 @@ ccView::GetScreenClip
 */
 void ccView::GetScreenClip( int *pos )
 {
-    sceVu0FVECTOR v;
+    sceVu0FVECTOR vec;
 
-    v[0] = bboxClipMin[0];
-    v[1] = bboxClipMin[1];
-    v[2] = bboxClipMax[0];
-    v[3] = bboxClipMax[1];
-    sceVu0FTOI4Vector( pos, v );
+    vec[0] = bboxClipMin[0];
+    vec[1] = bboxClipMin[1];
+    vec[2] = bboxClipMax[0];
+    vec[3] = bboxClipMax[1];
+    sceVu0FTOI4Vector( pos, vec );
 }
 
 /*
@@ -56,17 +73,11 @@ ccView::SetAspect
 */
 void ccView::SetAspect( float _ax, float _ay )
 {
-    struct S
-    {
-        float m0[4][4];
-        float m1[4][4];
-    };
     S *s;
 
     ax = _ax;
     ay = _ay;
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = ccSpadAllocS();
     sceVu0UnitMatrix( s->m0 );
     if ( frot != 0.0f )
     {
@@ -90,17 +101,11 @@ ccView::SetLayerCenter
 */
 void ccView::SetLayerCenter( float _fcx, float _fcy )
 {
-    struct S
-    {
-        float m0[4][4];
-        float m1[4][4];
-    };
     S *s;
 
     fcx = _fcx;
     fcy = _fcy;
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = ccSpadAllocS();
     sceVu0UnitMatrix( s->m0 );
     if ( frot != 0.0f )
     {
