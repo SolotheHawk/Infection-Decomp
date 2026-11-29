@@ -14,17 +14,69 @@
 ccSymFire::fade
 ================
 */
-#ifdef NON_MATCHING // 00459d50 fade__9ccSymFireFii
 void ccSymFire::fade( int act, int var )
 {
-    int a;                                   // a0
-    int b;                                   // t1
-    int g;                                   // t0
-    int r;                                   // a3
-    unsigned int lcol;                       // a0
-    // TODO
+    int a;
+    int r;
+    int g;
+    int b;
+    unsigned int lcol;
+
+    lcol = eff->color;
+    r = lcol & 0xff;
+    g = ( lcol >> 8 ) & 0xff;
+    b = ( lcol >> 16 ) & 0xff;
+    a = ( lcol >> 24 ) & 0xff;
+    switch ( act )
+    {
+    case 0:
+        r += var;
+        if ( r > 255 )
+        {
+            r = 255;
+        }
+        g += var;
+        if ( g > 255 )
+        {
+            g = 255;
+        }
+        b += var;
+        if ( b > 255 )
+        {
+            b = 255;
+        }
+        a += var;
+        if ( a > 255 )
+        {
+            a = 255;
+        }
+        break;
+    case 1:
+        r -= var;
+        if ( r < 0 )
+        {
+            r = 255;
+        }
+        g -= var;
+        if ( g < 0 )
+        {
+            g = 255;
+        }
+        b -= var;
+        if ( b < 0 )
+        {
+            b = 255;
+        }
+        a -= var;
+        if ( a < 0 )
+        {
+            a = 255;
+        }
+        break;
+    }
+    lcol = ( a << 24 ) | ( b << 16 ) | ( g << 8 ) | r;
+    eff->color = lcol;
 }
-#endif
 
 /*
 ================
