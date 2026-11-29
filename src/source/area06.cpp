@@ -69,7 +69,6 @@ static LIGHT_INFO eventarea06Light[1] =
 EVENTAREA06::EVENTAREA06
 ================
 */
-#ifdef NON_MATCHING // 00406ce0 __ct__11EVENTAREA06Fv OPEN: 8 words, argument load order only (AGENTS.md, inline context)
 EVENTAREA06::EVENTAREA06()
 {
     int i;
@@ -139,7 +138,7 @@ EVENTAREA06::EVENTAREA06()
     }
     for ( i = 0; i < sizeof( EA_BGNAME06 ) / sizeof( EA_BGNAME06[0] ); i++ )
     {
-        bg[i] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( EA_BGNAME06[i], 0 ) );
+        bg[i] = new ccClump( (ccClumpChunk *)ccs->GetChunk( EA_BGNAME06[i] ) );
         bg[i]->SetFogSw( 0 );
     }
     lgtAnm = new ccAnm;
@@ -172,7 +171,7 @@ EVENTAREA06::EVENTAREA06()
             break;
         }
     }
-    if ( game->server == 2 )
+    if ( game->areaPrev == 2 )
     {
         dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker02", 0 );
     }
@@ -187,7 +186,6 @@ EVENTAREA06::EVENTAREA06()
         cloud[i] = new CLOUD;
     }
 }
-#endif
 
 /*
 ================

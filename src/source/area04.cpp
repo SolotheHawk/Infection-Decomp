@@ -57,7 +57,6 @@ static LIGHT_INFO eventarea04Light[1] =
 EVENTAREA04::EVENTAREA04
 ================
 */
-#ifdef NON_MATCHING // 00403f00 __ct__11EVENTAREA04Fv OPEN: 8 words, argument load order only (AGENTS.md, inline context)
 EVENTAREA04::EVENTAREA04()
 {
     int i;
@@ -127,7 +126,7 @@ EVENTAREA04::EVENTAREA04()
     }
     for ( i = 0; i < sizeof( EA_BGNAME04 ) / sizeof( EA_BGNAME04[0] ); i++ )
     {
-        bg[i] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( EA_BGNAME04[i], 0 ) );
+        bg[i] = new ccClump( (ccClumpChunk *)ccs->GetChunk( EA_BGNAME04[i] ) );
         bg[i]->SetFogSw( 0 );
     }
     bg[2]->SetFogSw( 1 );
@@ -163,7 +162,7 @@ EVENTAREA04::EVENTAREA04()
             break;
         }
     }
-    if ( game->server == 2 )
+    if ( game->areaPrev == 2 )
     {
         dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_dummy2", 0 );
         dmy->pos[0] = -8000.0f;
@@ -186,7 +185,6 @@ EVENTAREA04::EVENTAREA04()
     }
     lensflare = new LENSFLARE( effccs );
 }
-#endif
 
 /*
 ================

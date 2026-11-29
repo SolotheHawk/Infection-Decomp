@@ -55,7 +55,7 @@ static LIGHT_INFO eventarea05Light[1] =
 EVENTAREA05::EVENTAREA05
 ================
 */
-#ifdef NON_MATCHING // 00404cc0 __ct__11EVENTAREA05Fv OPEN: 13 words, argument load order only (AGENTS.md, inline context)
+#ifdef NON_MATCHING // 00404cc0 __ct__11EVENTAREA05Fv OPEN: 6 words, ccSetFog near/far load order only (AGENTS.md, inline context)
 EVENTAREA05::EVENTAREA05()
 {
     int i;
@@ -126,7 +126,7 @@ EVENTAREA05::EVENTAREA05()
     }
     for ( i = 0; i < sizeof( EA_BGNAME05 ) / sizeof( EA_BGNAME05[0] ); i++ )
     {
-        bg[i] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( EA_BGNAME05[i], 0 ) );
+        bg[i] = new ccClump( (ccClumpChunk *)ccs->GetChunk( EA_BGNAME05[i] ) );
         bg[i]->SetFogSw( 0 );
     }
     lgtAnm = new ccAnm;

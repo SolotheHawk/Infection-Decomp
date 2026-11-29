@@ -106,7 +106,7 @@ EVENTAREA07::EVENTAREA07()
 EVENTAREA07::ChangeBlock
 ================
 */
-#ifdef NON_MATCHING // 00405c80 ChangeBlock__11EVENTAREA07Fi OPEN: 7 words, argument load order only (AGENTS.md, inline context)
+#ifdef NON_MATCHING // 00405c80 ChangeBlock__11EVENTAREA07Fi OPEN: 6 words, ccSetFog near/far load order only (AGENTS.md, inline context)
 void EVENTAREA07::ChangeBlock( int block )
 {
     int i;
@@ -214,11 +214,11 @@ void EVENTAREA07::ChangeBlock( int block )
                 break;
             }
         }
-        bgTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_bg", 0 );
+        bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
         objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
         objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
         floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
-        if ( game->server == 2 )
+        if ( game->areaPrev == 2 )
         {
             dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker02", 0 );
         }
@@ -292,7 +292,7 @@ void EVENTAREA07::ChangeBlock( int block )
                 break;
             }
         }
-        bgTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_bg", 0 );
+        bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
         objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
         objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
         floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
