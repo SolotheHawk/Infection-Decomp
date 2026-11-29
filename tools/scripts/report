@@ -26,4 +26,7 @@ awk -F'\t' 'FNR==NR{ if($5=="game"||$5=="inline"){ total++; bytes+=$3; size[$7]=
   { if($3=="MATCH"){ ok++; okb+=size[$2] } if($3=="MATCH"||$3=="MATCH-PENDING"){ bm++; bmb+=size[$2] } if($3=="MATCH-PENDING") pend++ }
   END{ printf "matched under the rules: %d of %d functions (%.2f%%), %d bytes (%.2f%%)\n", ok, total, 100*ok/total, okb, 100*okb/bytes
        printf "bytes matched:           %d of %d functions (%.2f%%), %d bytes (%.2f%%)\n", bm, total, 100*bm/total, bmb, 100*bmb/bytes
-       printf "MATCH-PENDING:           %d\n", pend }' "$FT" "$out"
+       printf "MATCH-PENDING:           %d compiled", pend }' "$FT" "$out"
+# byte-exact bodies kept parked because they fail a rule: the #ifdef line says MATCH-PENDING
+pp=$(grep -rhE '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+ MATCH-PENDING' src | wc -l)
+echo ", $pp parked (#ifdef NON_MATCHING ... MATCH-PENDING)"
