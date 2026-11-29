@@ -56,34 +56,33 @@ static int SetAnalogStick( float *dirc, unsigned char *pow, int x, int y )
     {
         yy = 0;
     }
+    // the clamped magnitude reuses xx: retail records no other local (reusing yy compiles the same)
+    xx = (int)( 255.0f * sqrtf( (float)( xx * xx + yy * yy ) ) / 80.0f );
+    if ( xx > 255 )
     {
-        int n = (int)( 255.0f * sqrtf( (float)( xx * xx + yy * yy ) ) / 80.0f );
-        if ( n > 255 )
-        {
-            n = 255;
-        }
-        if ( n != 0 )
-        {
-            if ( y - 128 != 0 )
-            {
-                f = atan2f( (float)-( x - 128 ), (float)( y - 128 ) );
-                if ( f < -3.1415927f )
-                {
-                    f = 6.2831855f + f;
-                }
-                *dirc = f;
-            }
-            else
-            {
-                *dirc = 0.0f;
-            }
-            *pow = n;
-            return 0;
-        }
-        *dirc = 0.0f;
-        *pow = 0;
-        return 1;
+        xx = 255;
     }
+    if ( xx != 0 )
+    {
+        if ( y - 128 != 0 )
+        {
+            f = atan2f( (float)-( x - 128 ), (float)( y - 128 ) );
+            if ( f < -3.1415927f )
+            {
+                f = 6.2831855f + f;
+            }
+            *dirc = f;
+        }
+        else
+        {
+            *dirc = 0.0f;
+        }
+        *pow = xx;
+        return 0;
+    }
+    *dirc = 0.0f;
+    *pow = 0;
+    return 1;
 }
 
 /*
