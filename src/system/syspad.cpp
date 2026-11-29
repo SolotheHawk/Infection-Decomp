@@ -214,3 +214,225 @@ void ccPad::SetActuater( int act0, int act1, int time )
         }
     }
 }
+
+/*
+================
+ccPad::Ctrl
+================
+*/
+void ccPad::Ctrl()
+{
+    int stat;
+    int nowid;
+
+    nowid = id;
+    switch ( connect )
+    {
+    case PADCON_IDENT:
+        press = 0;
+        if ( nowid == 4 )
+        {
+            goto modeInfo;
+        }
+        if ( nowid == 7 )
+        {
+            goto pressInfo;
+        }
+        if ( nowid == 5 )
+        {
+            goto ready;
+        }
+        break;
+    modeInfo:
+        connect = PADCON_MODE_INFO;
+    case PADCON_MODE_INFO:
+        if ( scePadInfoMode( port, slot, InfoModeIdTable, -1 ) == 0 )
+        {
+            goto actInfo;
+        }
+        connect = PADCON_MODE_SET;
+        retry = 0;
+    case PADCON_MODE_SET:
+        stat = scePadSetMainMode( port, slot, 1, 3 );
+        if ( stat == 1 )
+        {
+            connect = PADCON_MODE_WAIT;
+            break;
+        }
+        if ( ++retry > PAD_RETRY_MAX )
+        {
+            goto actInfo;
+        }
+        break;
+    case PADCON_MODE_WAIT:
+        stat = scePadGetReqState( port, slot );
+        if ( stat == 0 )
+        {
+            connect = PADCON_IDENT;
+        }
+        else if ( stat == 1 )
+        {
+            connect = PADCON_MODE_SET;
+        }
+        break;
+    pressInfo:
+        connect = PADCON_PRESS_INFO;
+    case PADCON_PRESS_INFO:
+        if ( scePadInfoPressMode( port, slot ) != 1 )
+        {
+            goto actInfo;
+        }
+        connect = PADCON_PRESS_ENTER;
+        retry = 0;
+    case PADCON_PRESS_ENTER:
+        press = 1;
+        if ( scePadEnterPressMode( port, slot ) == 1 )
+        {
+            connect = PADCON_PRESS_WAIT;
+            break;
+        }
+        if ( ++retry > PAD_RETRY_MAX )
+        {
+            goto ready;
+        }
+        break;
+    case PADCON_PRESS_WAIT:
+        stat = scePadGetReqState( port, slot );
+        if ( stat == 0 )
+        {
+            goto actInfo;
+        }
+        if ( stat == 1 )
+        {
+            connect = PADCON_PRESS_ENTER;
+        }
+        break;
+    actInfo:
+        actFlag = 0;
+        retry = 0;
+        connect = PADCON_ACT_INFO;
+    case PADCON_ACT_INFO:
+        if ( status != scePadStateStable )
+        {
+            if ( ++retry > PAD_RETRY_MAX )
+            {
+                goto ready;
+            }
+        }
+        else
+        {
+            if ( scePadInfoAct( port, slot, -1, 0 ) != 2 )
+            {
+                goto ready;
+            }
+            if ( scePadInfoAct( port, slot, 0, InfoActFunc ) != 1 )
+            {
+                goto ready;
+            }
+            if ( scePadInfoAct( port, slot, 1, InfoActFunc ) != 1 )
+            {
+                goto ready;
+            }
+            if ( scePadInfoAct( port, slot, 0, InfoActSub1 ) != 2 )
+            {
+                goto ready;
+            }
+            if ( scePadInfoAct( port, slot, 1, InfoActSub1 ) != 1 )
+            {
+                goto ready;
+            }
+            if ( scePadInfoAct( port, slot, 0, InfoActSub2 ) != 0 )
+            {
+                goto ready;
+            }
+            if ( scePadInfoAct( port, slot, 1, InfoActSub2 ) != 1 )
+            {
+                goto ready;
+            }
+        }
+        connect = PADCON_ACT_ALIGN;
+        retry = 0;
+    case PADCON_ACT_ALIGN:
+        actData[0] = 0;
+        actData[1] = 1;
+        if ( scePadSetActAlign( port, slot, actData ) == 1 )
+        {
+            connect = PADCON_ACT_WAIT;
+            break;
+        }
+        if ( ++retry > PAD_RETRY_MAX )
+        {
+            goto ready;
+        }
+        break;
+    case PADCON_ACT_WAIT:
+        stat = scePadGetReqState( port, slot );
+        if ( stat == 0 )
+        {
+            actFlag = PADACT_CHECK;
+            actCtrlNum = 0;
+            actCtrl[0].issue = 1;
+            goto ready;
+        }
+        if ( stat == 1 )
+        {
+            connect = PADCON_ACT_ALIGN;
+        }
+        break;
+    ready:
+        connect = PADCON_READY;
+    case PADCON_READY:
+        switch ( actFlag )
+        {
+        case PADACT_CHECK:
+            if ( actCtrlNum == 0 )
+            {
+                if ( actCtrl[0].issue )
+                {
+                    actCtrl[0].issue = 0;
+                    actData[0] = 0;
+                    actData[1] = 0;
+                    actFlag = PADACT_SEND;
+                }
+            }
+            else if ( actCtrl[actCtrlNum].time >= 6 && actCtrl[actCtrlNum].issue )
+            {
+                actCtrl[actCtrlNum].issue = 0;
+                actData[0] = actCtrl[actCtrlNum].act0;
+                actData[1] = actCtrl[actCtrlNum].act1;
+                actFlag = PADACT_SEND_ACTIVE;
+            }
+            break;
+        case PADACT_SEND:
+            if ( scePadSetActDirect( port, slot, actData ) == 1 )
+            {
+                actFlag = PADACT_WAIT;
+            }
+            break;
+        case PADACT_SEND_ACTIVE:
+            if ( scePadSetActDirect( port, slot, actData ) == 1 )
+            {
+                actFlag = PADACT_WAIT;
+            }
+            else
+            {
+                actFlag = PADACT_SEND;
+                actErr++;
+            }
+            break;
+        case PADACT_WAIT:
+            stat = scePadGetReqState( port, slot );
+            if ( stat == 0 )
+            {
+                actFlag = PADACT_CHECK;
+            }
+            else if ( stat == 1 )
+            {
+                actFlag = PADACT_CHECK;
+                actErr++;
+            }
+            break;
+        }
+        break;
+    }
+}
