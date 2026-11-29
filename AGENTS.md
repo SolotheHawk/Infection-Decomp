@@ -158,7 +158,9 @@ What the debug info can't tell, and how it was resolved:
    invented, even inside a `case` or loop block (`census` checks it). MW records **no** entry for an inlined
    helper's locals and parameters, a local never used, one assigned straight from an inline call's result, or a small
    array it promotes to registers: so a value retail computes with no local to hold it usually lives in an inline
-   helper, and a local retail does record was used; the listed order is usually, not always, declaration order: try the reverse when the
+   helper, and a local retail does record was used. When that use left no trace in the bytes, declare it with a
+   neutral initializer (`int cnt = 0;`, or the cast of the parameter it names) and a comment saying the debug info
+   records it and nothing reads it; a specific guessed value (`n = maxX - 1`) is invention: MATCH-PENDING; the listed order is usually, not always, declaration order: try the reverse when the
    registers disagree), callers and callees through the relocations.
 3. Write the body inside its `NON_MATCHING` block; iterate with `match UNIT`/`diff`.
 4. When `match` reports `MATCH`: move the function out of the `#ifdef`, drop the scaffold's register notes on the
