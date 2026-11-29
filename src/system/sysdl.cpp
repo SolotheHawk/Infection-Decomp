@@ -115,8 +115,6 @@ void ccDrawPacket::UnifyFreeWorkAll()
 ccDrawPacket::GetFreeWork
 ================
 */
-// open: one word short; retail has a nop between the workTop load and the searchTop store
-#ifdef NON_MATCHING // 00103cd0 GetFreeWork__12ccDrawPacketFiRP15ccDrawPacketTag
 ccDrawPacketTag *ccDrawPacket::GetFreeWork( int size, ccDrawPacketTag * & )
 {
     ccDrawPacketTag *ctag;
@@ -142,17 +140,10 @@ ccDrawPacketTag *ccDrawPacket::GetFreeWork( int size, ccDrawPacketTag * & )
     return 0;
 
 found:
-    if ( (ccDrawPacketTag *)( (unsigned char *)tag + tag->size ) == workEnd )
-    {
-        searchTop = (ccDrawPacketTag *)( (unsigned char *)tag + tag->size );
-    }
-    else
-    {
-        searchTop = workTop;
-    }
+    searchTop = (ccDrawPacketTag *)( (unsigned char *)tag + tag->size ) == workEnd
+        ? (ccDrawPacketTag *)( (unsigned char *)tag + tag->size ) : workTop;
     return tag;
 }
-#endif
 
 /*
 ================
