@@ -9,7 +9,6 @@
 #define SYSLAYER_H
 
 #include "system/sysdl.h"
-#include "system/sysview.h"
 #include "sdk/sce.h"
 
 class ccDrawPacketCtrl;
@@ -59,9 +58,6 @@ public:
     // invented name: adds a packet to the active layer's sort list (retail evaluates z before reading active,
     // as a call through a static helper does)
     static void AddActive( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag ) { active->sort.Add( z, headTag, tailTag ); }
-    // invented name: sets the active layer's view from a camera (retail evaluates the camera before reading
-    // active, as a call through a static helper does)
-    static void SetActiveView( ccCam const &cam ) { active->view->SetView( cam, 0 ); }
     static ccLayer *root;
 
     ccLayer *next;                               // 0x00

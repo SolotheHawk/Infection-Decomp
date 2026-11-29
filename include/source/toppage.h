@@ -9,6 +9,8 @@
 #define TOPPAGE_H
 
 #include "system/font.h"
+#include "system/syslayer.h"
+#include "system/sysview.h"
 
 class ccThBBSCtrl;
 class ccAnm;
@@ -30,6 +32,9 @@ public:
     void _Enter();
     void _SetCommand( int cmd );
     void Main();
+    // invented name: sets the active layer's view from a camera (retail evaluates the camera before reading
+    // ccLayer::active, as a call through a helper does)
+    static void SetActiveView( ccCam const &cam ) { ccLayer::active->view->SetView( cam, 0 ); }
 
     ccThBBSCtrl *m_bc;                           // 0x00
     ccAnm *m_anmEnter;                           // 0x04

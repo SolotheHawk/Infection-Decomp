@@ -213,7 +213,7 @@ void ccThToppageCtrl::Main()
     ccAnm *anm;
 
     anm = m_anmCamera;
-    ccLayer::SetActiveView( *anm->cam );
+    SetActiveView( *anm->cam );
     switch ( m_mode )
     {
     case 0:
