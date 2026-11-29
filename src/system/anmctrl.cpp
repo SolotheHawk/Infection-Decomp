@@ -3,6 +3,7 @@
 #include "system/anmctrl.h"
 #include "system/libccs.h"
 #include "system/sysmem.h"
+#include "sdk/libvu0.h"
 
 // Controller kinds in an animation chunk (invented names; the retail code only compares against 1 and 2).
 enum
@@ -327,66 +328,229 @@ void *ccAnmCtrlFloat_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
 ccAnmCtrlFVec3_GetSize
 ================
 */
-#ifdef NON_MATCHING // 001467f0 ccAnmCtrlFVec3_GetSize__FUi
 unsigned int ccAnmCtrlFVec3_GetSize( unsigned int flag )
 {
-    // TODO
+    unsigned int size;
+
+    switch ( flag )
+    {
+    case ANMCTRL_FIX:
+        size = sizeof( ccAnmCtrlFVec3FixWork );
+        break;
+    case ANMCTRL_LINER:
+        size = sizeof( ccAnmCtrlFVec3LinerWork );
+        break;
+    default:
+        size = 0;
+        break;
+    }
+    return size;
 }
-#endif
 
 /*
 ================
 ccAnmCtrlFVec3_Init
 ================
 */
-#ifdef NON_MATCHING // 00146820 ccAnmCtrlFVec3_Init__FRPcPvUi
 void ccAnmCtrlFVec3_Init( char * &work, void *ctrl, unsigned int flag )
 {
-    // TODO
+    switch ( flag )
+    {
+    case ANMCTRL_FIX:
+        ( (ccAnmCtrlFVec3FixWork *)work )->fix = (ccAnmCtrlFVec3Fix *)ctrl;
+        work += sizeof( ccAnmCtrlFVec3FixWork );
+        break;
+    case ANMCTRL_LINER:
+    {
+        ccAnmCtrlFVec3Liner *liner = (ccAnmCtrlFVec3Liner *)ctrl;
+        ccAnmCtrlFVec3LinerWork *w = (ccAnmCtrlFVec3LinerWork *)work;
+
+        w->x = liner->keyTbl[0].x;
+        w->y = liner->keyTbl[0].y;
+        w->z = liner->keyTbl[0].z;
+        w->key = &liner->keyTbl[1];
+        w->fcnt = 0;
+        work += sizeof( ccAnmCtrlFVec3LinerWork );
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
 ccAnmCtrlFVec3_Set
 ================
 */
-#ifdef NON_MATCHING // 00146890 ccAnmCtrlFVec3_Set__FPfRPcUiUi
 void ccAnmCtrlFVec3_Set( float *vec, char * &work, unsigned int time, unsigned int flag )
 {
-    // TODO
+    switch ( flag )
+    {
+    case ANMCTRL_NONE:
+        vec[0] = vec[1] = vec[2] = 0.0f;
+        break;
+    case ANMCTRL_FIX:
+    {
+        ccAnmCtrlFVec3Fix *fix = ( (ccAnmCtrlFVec3FixWork *)work )->fix;
+
+        vec[0] = fix->x;
+        vec[1] = fix->y;
+        vec[2] = fix->z;
+        work += sizeof( ccAnmCtrlFVec3FixWork );
+        break;
+    }
+    case ANMCTRL_LINER:
+    {
+        ccAnmCtrlFVec3LinerKey *key;
+        ccAnmCtrlFVec3LinerWork *w;
+        float rate;
+
+        w = (ccAnmCtrlFVec3LinerWork *)work;
+        key = w->key;
+        time += w->fcnt;
+        while ( time > key->time )
+        {
+            w->x += key->x;
+            w->y += key->y;
+            w->z += key->z;
+            time -= key->time;
+            key++;
+            w->key = key;
+        }
+        w->fcnt = time;
+        rate = (float)time / (float)key->time;
+        vec[0] = w->x + key->x * rate;
+        vec[1] = w->y + key->y * rate;
+        vec[2] = w->z + key->z * rate;
+        work += sizeof( ccAnmCtrlFVec3LinerWork );
+        break;
+    }
+    default:
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccAnmCtrlFVec3_Set
 ================
 */
-#ifdef NON_MATCHING // 00146a20 ccAnmCtrlFVec3_Set__FPA4_fRPcUiUi
 void ccAnmCtrlFVec3_Set( float (*m1)[4], char * &work, unsigned int time, unsigned int flag )
 {
-    // TODO
+    sceVu0UnitMatrix( m1 );
+    switch ( flag )
+    {
+    case ANMCTRL_NONE:
+        break;
+    case ANMCTRL_FIX:
+    {
+        ccAnmCtrlFVec3Fix *fix = ( (ccAnmCtrlFVec3FixWork *)work )->fix;
+
+        m1[0][0] = fix->x;
+        m1[1][1] = fix->y;
+        m1[2][2] = fix->z;
+        work += sizeof( ccAnmCtrlFVec3FixWork );
+        break;
+    }
+    case ANMCTRL_LINER:
+    {
+        ccAnmCtrlFVec3LinerKey *key;
+        ccAnmCtrlFVec3LinerWork *w;
+        float rate;
+
+        w = (ccAnmCtrlFVec3LinerWork *)work;
+        key = w->key;
+        time += w->fcnt;
+        while ( time > key->time )
+        {
+            w->x += key->x;
+            w->y += key->y;
+            w->z += key->z;
+            time -= key->time;
+            key++;
+            w->key = key;
+        }
+        w->fcnt = time;
+        rate = (float)time / (float)key->time;
+        m1[0][0] = w->x + key->x * rate;
+        m1[1][1] = w->y + key->y * rate;
+        m1[2][2] = w->z + key->z * rate;
+        work += sizeof( ccAnmCtrlFVec3LinerWork );
+        break;
+    }
+    default:
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccAnmCtrlFVec3_SetCtrl
 ================
 */
-#ifdef NON_MATCHING // 00146be0 ccAnmCtrlFVec3_SetCtrl__FP14ccStreamReaderRPUcUiUi
 void *ccAnmCtrlFVec3_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag, unsigned int frameMax )
 {
-    ccAnmCtrlFVec3LinerKey *key;             // s0
-    unsigned int tf;                         // s4
-    unsigned int time;                       // s6
-    ccAnmCtrlFVec3Liner *liner;              // s5
-    void *fix;                               // s1
-    unsigned int i;                          // s4
-    // TODO
+    unsigned int i;
+    ccAnmCtrlFVec3Liner *liner;
+    unsigned int num;
+    unsigned int time;
+    float x;
+    float y;
+    unsigned int tf;
+    void *fix;
+    ccAnmCtrlFVec3LinerKey *key;
+    unsigned int keyNum;
+    float z;
+
+    switch ( flag & 7 )
+    {
+    case ANMCTRL_FIX:
+        fix = dataPtr;
+        *( (float *&)dataPtr )++ = readPtr->ReadFloat();
+        *( (float *&)dataPtr )++ = readPtr->ReadFloat();
+        *( (float *&)dataPtr )++ = readPtr->ReadFloat();
+        return fix;
+    case ANMCTRL_LINER:
+        keyNum = readPtr->ReadU32();
+        time = readPtr->ReadU32() << 8;
+        x = readPtr->ReadFloat();
+        y = readPtr->ReadFloat();
+        z = readPtr->ReadFloat();
+        tf = time ? 1 : 0;
+        num = keyNum + tf;
+        liner = (ccAnmCtrlFVec3Liner *)ccMalloc( sizeof( ccAnmCtrlFVec3Liner ) + ( num + 1 ) * sizeof( ccAnmCtrlFVec3LinerKey ) );
+        key = liner->keyTbl;
+        key->time = 0;
+        key->x = x;
+        key->y = y;
+        key->z = z;
+        key++;
+        if ( tf )
+        {
+            key->time = time;
+            key->x = key->y = key->z = 0.0f;
+            key++;
+        }
+        for ( i = 1; i < keyNum; i++ )
+        {
+            unsigned int dt = ( readPtr->ReadU32() << 8 ) - time;
+
+            key->time = dt;
+            time += dt;
+            key->x = readPtr->ReadFloat() - x;
+            x += key->x;
+            key->y = readPtr->ReadFloat() - y;
+            y += key->y;
+            key->z = readPtr->ReadFloat() - z;
+            z += key->z;
+            key++;
+        }
+        liner->keyNum = num + ( ( time < ( frameMax << 8 ) ) ? 1 : 0 );
+        key->time = ( frameMax << 8 ) - time;
+        key->x = key->y = key->z = 0.0f;
+        return liner;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
