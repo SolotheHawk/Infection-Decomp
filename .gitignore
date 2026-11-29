@@ -5,6 +5,7 @@ iso
 compilers
 tools/bin
 tools/binutils
+tools/permuter
 # generated
 build/
 tools/build/
