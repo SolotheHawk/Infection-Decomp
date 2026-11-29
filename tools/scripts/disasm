@@ -1,6 +1,7 @@
 #!/bin/bash
 # disasm SYMBOL [OVERLAY]     retail disassembly of one function (main from the ELF, overlays from their .PRG);
-# -z keeps runs of zero words (nops), which objdump would fold into "..."
+# -z keeps runs of zero words (nops), which objdump would fold into "...". Ends with the anonymous literals the
+# function reaches (@N: strings, float constants, switch tables with their cases as offsets), decoded.
 source "$(dirname "$0")/common.sh"
 s=${1:?usage: disasm SYMBOL [OVERLAY]}
 # the mangled symbol first; a plain name only when it names one function (`main` would also find
@@ -23,6 +24,20 @@ echo "# $sym  $ovl  $addr  $size bytes  $unit"
   else
     $OD -D -z -b binary -m mips:5900 -EL --adjust-vma=$((0x400800)) --start-address=$a --stop-address=$((a+size)) "iso/DATA/${ovl^^}.PRG"
   fi
-} | awk -F'\t' -v o="$ovl" -v lo=$a -v hi=$((a+size)) '
+} > "${T:=$(mktemp)}"; trap 'rm -f "$T" "$T.l"' EXIT
+awk -F'\t' -v o="$ovl" -v lo=$a -v hi=$((a+size)) '
   FNR == NR { if ($1 == o) { v = strtonum("0x" $2); if (v >= lo && v < hi) r[v] = r[v] "  <- " $3 " " $4 } next }
-  /^ +[0-9a-f]+:\t/ { v = $1; sub(/^ +/, "", v); sub(/:$/, "", v); v = strtonum("0x" v); print $0 (v in r ? r[v] : "") }' "$(xref_table)" -
+  /^ +[0-9a-f]+:\t/ { v = $1; sub(/^ +/, "", v); sub(/:$/, "", v); v = strtonum("0x" v); print $0 (v in r ? r[v] : "") }' "$(xref_table)" "$T" | tee "$T.l"
+# the anonymous literals it reaches (strings, float constants, switch tables), decoded by tools/build/lit:
+# HI16/LO16 pairs give the address, a GPREL16 one is gp + offset (gp from .reginfo)
+gp=$($ROOT/tools/binutils/mips-ps2-decompals-readelf -x .reginfo iso/SLUS_202.67 | awk '/^  0x00000010/ { w = $3; print substr(w,7,2) substr(w,5,2) substr(w,3,2) substr(w,1,2) }')
+lits=$(awk -v gp=$((16#${gp:-0})) '
+  function imm(l,   t) { t = l; sub(/  <-.*/, "", t); sub(/\(.*/, "", t); sub(/.*[,\t]/, "", t); return t ~ /^0x/ ? strtonum(t) : t + 0 }
+  / <- R_MIPS_HI16 @/ { s = $NF; hi[s] = imm($0) }
+  / <- R_MIPS_LO16 @/ { s = $NF; if (s in hi) { v = imm($0); if (v > 32767) v -= 65536; a = hi[s] * 65536 + v; if (!(a in seen)) { seen[a] = 1; printf "%x\n", a } } }
+  / <- R_MIPS_GPREL16 @/ { v = imm($0); if (v > 32767) v -= 65536; a = gp + v; if (!(a in seen)) { seen[a] = 1; printf "%x\n", a } }' "$T.l")
+if [ -n "$lits" ]; then
+  make -s -C "$ROOT" tools/build/lit >/dev/null
+  echo "# literals"
+  $ROOT/tools/build/lit iso/SLUS_202.67 "$(xref_table)" "$ovl" $lits | sed 's/^/# /'
+fi
