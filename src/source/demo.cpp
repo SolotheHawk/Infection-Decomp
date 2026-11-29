@@ -77,7 +77,7 @@ ccThDemo
 */
 void ccThDemo( void *data )
 {
-    int cnt;    // recorded by the debug info, never used
+    int cnt = 0;    // recorded by the debug info, never read
     ccTscb *tsm;
     int flg = 0;
     int ExitFlg = 0;
