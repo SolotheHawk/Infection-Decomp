@@ -146,10 +146,34 @@ void FOBJECT2::Draw()
 FOBJECT2::HitEnable
 ================
 */
-#ifdef NON_MATCHING // 005b1700 HitEnable__8FOBJECT2Fv
+#ifdef NON_MATCHING // 005b1700 HitEnable__8FOBJECT2Fv MATCH-PENDING: exact through the stand-in SetTransMatrix
+// Parked: retail expands an inline ccCoord helper (it would belong in libcc3d.h) that builds a
+// translation matrix from a position and sets matCalcSW. SetTransMatrix stands in for it.
+
+inline void SetTransMatrix( ccCoord *c, float *p )
+{
+    sceVu0UnitMatrix( c->matrix );
+    sceVu0TransMatrix( c->matrix, c->matrix, p );
+    c->matCalcSW = 1;
+}
+
 void FOBJECT2::HitEnable()
 {
-    // TODO
+    if ( clump || anm )
+    {
+        if ( anm )
+        {
+            SetTransMatrix( anm, wp );
+            anm->HitEnable();
+            anm->SetHitMatrix();
+        }
+        else
+        {
+            SetTransMatrix( clump, wp );
+            clump->SetHitMatrix( clump );
+            clump->HitEnable();
+        }
+    }
 }
 #endif
 
@@ -188,12 +212,31 @@ FCOVER::~FCOVER()
 FCOVER::SetPosition
 ================
 */
-#ifdef NON_MATCHING // 005b1890 SetPosition__6FCOVERFiiiP5FIELDP8ccStreamPcf
-void FCOVER::SetPosition( int t, int , int , FIELD *, ccStream *ccs, char *name, float z )
+void FCOVER::SetPosition( int , int , int t, FIELD *, ccStream *ccs, char *name, float z )
 {
-    // TODO
+    model = new ccModel( (ccModelChunk *)ccs->GetChunk( name ) );
+    model->Duplicate( 39 );
+    switch ( t )
+    {
+    case 0:
+        pos[0] = -300.0f;
+        pos[1] = -300.0f;
+        break;
+    case 1:
+        pos[0] = 300.0f;
+        pos[1] = -300.0f;
+        break;
+    case 2:
+        pos[0] = -300.0f;
+        pos[1] = 300.0f;
+        break;
+    case 3:
+        pos[0] = 300.0f;
+        pos[1] = 300.0f;
+        break;
+    }
+    pos[2] = 2.5f;
 }
-#endif
 
 /*
 ================

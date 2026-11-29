@@ -42,7 +42,7 @@ class FCOVER
 public:
     FCOVER();
     ~FCOVER();
-    void SetPosition( int t, int , int , FIELD *, ccStream *ccs, char *name, float z );
+    void SetPosition( int , int , int t, FIELD *, ccStream *ccs, char *name, float z );
     void Draw( float *p );
 
     int type;                                    // 0x00
