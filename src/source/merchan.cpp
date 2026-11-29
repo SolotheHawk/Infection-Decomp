@@ -502,7 +502,7 @@ void ccMerchan::breederAct()
 ccMerchan::sysopeAct
 ================
 */
-#ifdef NON_MATCHING // 00506170 sysopeAct__9ccMerchanFv
+#ifdef NON_MATCHING // 00506170 sysopeAct__9ccMerchanFv OPEN: offs is cleared by one inline "sqc2 $vf0" vector store (no C spelling, AGENTS.md wall); retail also keeps attr = 4 in s1 across the three effect calls, as if the clear's asm blocked constant propagation. diff class: register/schedule, size or frame differs (words 278/273, frame 64/32); the rest of the body is in place
 int ccMerchan::sysopeAct()
 {
     int attr;
