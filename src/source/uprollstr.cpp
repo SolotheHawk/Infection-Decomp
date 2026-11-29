@@ -275,21 +275,21 @@ void ccDamUprStr::ResetAll()
 ccDamUprStr::CtrlAll
 ================
 */
-#ifdef NON_MATCHING // 0051b780 CtrlAll__11ccDamUprStrFv OPEN: class control flow (branches 24/25, returns 1/1; 206 of 237 words) and the inline "sqc2 $vf0" clear of vec2 (no C spelling, AGENTS.md wall); retail tests chtype & 2 once and jumps past the world-position block after the party-list placement, and keeps ccCheckTarget's unsigned char result masked
+#ifdef NON_MATCHING // 0051b780 CtrlAll__11ccDamUprStrFv OPEN: 40 of 231 words, same calls/branches/size/frame (also uses ccVu0ClearVector, R18); left: retail keeps nowl/damupr in s3 (this build s1, n and meterOfsY rotate with it; every order of the locals tried), and after the delete retail branches to a padded label then to the loop test where this build branches straight to the test
 void ccDamUprStr::CtrlAll()
 {
-    int n1;
-    int n;
-    int meterOfsY;
-    int tpc;
-    int f;
-    unsigned int chtype;
-    int ivec[4];
-    float vec2[4];
-    float vec[4];
-    ccDamUprStr *damupr;
-    ccList2 *nextl;
     ccList2 *nowl;
+    ccList2 *nextl;
+    ccDamUprStr *damupr;
+    float vec[4];
+    float vec2[4];
+    int ivec[4];
+    unsigned int chtype;
+    int f;
+    int tpc;
+    int meterOfsY;
+    int n;
+    int n1;
 
     for ( nowl = root.next; nowl != &root; nowl = nextl )
     {
@@ -297,29 +297,30 @@ void ccDamUprStr::CtrlAll()
         damupr = (ccDamUprStr *)nowl;
         if ( damupr->ch )
         {
-            if ( !ccCheckTarget( damupr->ch ) )
+            if ( ccCheckTarget( damupr->ch ) == 0 )
             {
                 if ( damupr->uproll.lineNum == 0 )
                 {
                     delete damupr;
+                    continue;
                 }
-                continue;
-            }
-            chtype = damupr->ch->base->type;
-            meterOfsY = 0;
-            if ( ( chtype & 2 ) && checkCameraID() == 1 && checkCameraType() == 1 )
-            {
-                tpc = damupr->ch->base->id;
-                n = checkPartyMenberNum( tpc );
-                n1 = ccConditionIconNum( damupr->ch ) + 4;
-                damupr->uproll.x = n * 170 + 60;
-                damupr->uproll.y = 360 - ( n1 / 5 ) * 32;
-                damupr->uproll.dispSw = 1;
             }
             else
             {
+                chtype = damupr->ch->base->type;
+                meterOfsY = 0;
                 if ( chtype & 2 )
                 {
+                    if ( checkCameraID() == 1 && checkCameraType() == 1 )
+                    {
+                        tpc = damupr->ch->base->id;
+                        n = checkPartyMenberNum( tpc );
+                        n1 = ccConditionIconNum( damupr->ch ) + 4;
+                        damupr->uproll.x = n * 170 + 60;
+                        damupr->uproll.y = 360 - ( n1 / 5 ) * 32;
+                        damupr->uproll.dispSw = 1;
+                        goto ctrl;
+                    }
                     sceVu0CopyVector( vec, damupr->ch->pos );
                 }
                 else
@@ -328,46 +329,47 @@ void ccDamUprStr::CtrlAll()
                     vec[2] += 0.9f * damupr->ch->base->height;
                     meterOfsY = 16;
                 }
-                f = 0;
-                vec2[0] = 0.0f;
-                vec2[1] = 0.0f;
-                vec2[2] = 160.0f;
-                vec2[3] = 1.0f;
-                if ( ccCalcTagPosChar( damupr->ch, ivec, vec2, 1 ) == 1 )
                 {
-                    sceVu0AddVector( vec, vec, FZeroVector );
-                    vec[3] = 1.0f;
-                    sceVu0RotTransPers( ivec, sysLayer.view->world_screen, vec, 0 );
-                    if ( (unsigned int)ivec[2] < 0x0fffffff && ivec[2] > 0 )
+                    f = 0;
+                    ccVu0ClearVector( vec2 );
+                    vec2[2] = 160.0f;
+                    if ( ccCalcTagPosChar( damupr->ch, ivec, vec2, 1 ) == 1 )
                     {
-                        ivec[0] = (int)( (float)ivec[0] - 28672.0f );
-                        ivec[0] /= 16;
-                        ivec[1] -= 32768;
-                        ivec[1] += 3584;
-                        ivec[1] /= 16;
+                        sceVu0AddVector( vec, vec, FZeroVector );
+                        vec[3] = 1.0f;
+                        sceVu0RotTransPers( ivec, sysLayer.view->world_screen, vec, 0 );
+                        if ( (unsigned int)ivec[2] < 0x0fffffff && ivec[2] > 0 )
+                        {
+                            ivec[0] = (int)( (float)ivec[0] - 28672.0f );
+                            ivec[0] /= 16;
+                            ivec[1] -= 32768;
+                            ivec[1] += 3584;
+                            ivec[1] /= 16;
+                        }
+                        if ( ivec[0] < 26 )
+                        {
+                            ivec[0] = 26;
+                        }
+                        else if ( ivec[0] > 486 )
+                        {
+                            ivec[0] = 486;
+                        }
+                        if ( ivec[1] < 90 )
+                        {
+                            ivec[1] = 90;
+                        }
+                        else if ( ivec[1] > 436 )
+                        {
+                            ivec[1] = 436;
+                        }
+                        damupr->uproll.x = ivec[0];
+                        damupr->uproll.y = ivec[1] + meterOfsY;
+                        f = 1;
                     }
-                    if ( ivec[0] < 26 )
-                    {
-                        ivec[0] = 26;
-                    }
-                    else if ( ivec[0] > 486 )
-                    {
-                        ivec[0] = 486;
-                    }
-                    if ( ivec[1] < 90 )
-                    {
-                        ivec[1] = 90;
-                    }
-                    else if ( ivec[1] > 436 )
-                    {
-                        ivec[1] = 436;
-                    }
-                    damupr->uproll.x = ivec[0];
-                    damupr->uproll.y = ivec[1] + meterOfsY;
-                    f = 1;
+                    damupr->uproll.dispSw = f != 0;
                 }
-                damupr->uproll.dispSw = f != 0;
             }
+ctrl:
             damupr->uproll.Ctrl();
         }
     }
