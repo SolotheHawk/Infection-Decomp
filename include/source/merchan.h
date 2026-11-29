@@ -36,4 +36,8 @@ ccChar *ccEntryRtownMerchant( ccEntry *ent );
 ccEntryObj *ccSetMerchant( int flag );
 void ccRegisterMerchant();
 
+// globals this module defines, in address order
+extern float breederCamPos[4][4];
+extern float breederCamView[4][4];
+
 #endif // MERCHAN_H
