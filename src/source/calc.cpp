@@ -729,11 +729,11 @@ float ccGetCameraTransparency( float *pos, float lw, float lh, float farDist, fl
 RAD2DEG
 ================
 */
-#ifdef NON_MATCHING // 001dab50 RAD2DEG__Ff OPEN: retail keeps the short result in a stack slot (sh/lh 30(sp)) with a 32-byte frame; no spelling found that spills it without a second fptosi call
+#ifdef NON_MATCHING // 001dab50 RAD2DEG__Ff MATCH-PENDING: byte-exact only with result volatile (R17): retail stores the short to 30(sp) and reloads it; the same short round trip as DEG2RAD and anmctrl ccAnmCtrlRot_SetCtrl
 short RAD2DEG( float r )
 {
     float t;
-    short result;
+    volatile short result;
 
     t = 32768.0f * ( PI + r ) / PI - 32768.0f;
     result = (int)t;
@@ -746,12 +746,14 @@ short RAD2DEG( float r )
 DEG2RAD
 ================
 */
-#ifdef NON_MATCHING // 001dabb0 DEG2RAD__Fs OPEN: retail spills the short parameter copy to 14(sp) and reloads it (16-byte frame); this body is frameless
+#ifdef NON_MATCHING // 001dabb0 DEG2RAD__Fs MATCH-PENDING: byte-exact only with t volatile (R17): retail stores the short copy to 14(sp) and reloads it; the same short round trip as RAD2DEG and anmctrl ccAnmCtrlRot_SetCtrl
 float DEG2RAD( short d )
 {
     float result;
+    volatile short t;
 
-    result = PI * d / 32768.0f;
+    t = d;
+    result = PI * t / 32768.0f;
     return result;
 }
 #endif

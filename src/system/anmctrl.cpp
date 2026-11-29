@@ -713,23 +713,36 @@ void ccAnmCtrlRot_Set( float (*m0)[4], char * &work, unsigned int time, unsigned
 ccAnmCtrlRot_SetCtrl
 ================
 */
-#ifdef NON_MATCHING // 001470c0 ccAnmCtrlRot_SetCtrl__FP14ccStreamReaderRPUcUiUi OPEN: each of the six angle conversions (deg*32768/180 -> short -> *PI/32768) keeps its short in its own stack slot (sh/lh 404..414(sp), 416-byte frame) at constant offsets; a short array here is promoted to registers (384-byte frame), a loop spills it through a pointer; same wall as calc.cpp RAD2DEG/DEG2RAD
+#ifdef NON_MATCHING // 001470c0 ccAnmCtrlRot_SetCtrl__FP14ccStreamReaderRPUcUiUi MATCH-PENDING: byte-exact only with DegToRad's short volatile (R17): retail sends each of the six converted angles through its own stack slot (sh/lh 404..414(sp)); the same short round trip as calc.cpp RAD2DEG/DEG2RAD
+/*
+================
+DegToRad
+================
+*/
+// degrees to radians through a 16-bit angle (invented name: retail inlines it; its short leaves no
+// debug-info entry)
+static inline float DegToRad( float deg )
+{
+    volatile short t;
+
+    t = (short)( deg * ( 32768.0f / 180.0f ) );
+    return t * ( PI / 32768.0f );
+}
+
 void *ccAnmCtrlRot_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag, unsigned int frameMax )
 {
-    short deg[3];
-    float a[4];
-    sceVu0FMATRIX md;
-    sceVu0FMATRIX m1;
-    sceVu0FMATRIX m0;
-    sceVu0FVECTOR rot;
-    ccAnmCtrlRotLiner *liner;
-    unsigned int tf;
-    unsigned int t1;
-    unsigned int t0;
-    void *fix;
-    unsigned int keyNum;
     unsigned int i;
-    unsigned int num;
+    unsigned int keyNum;
+    void *fix;
+    unsigned int t0;
+    unsigned int t1;
+    unsigned int tf;
+    ccAnmCtrlRotLiner *liner;
+    float rot[4];
+    float m0[4][4];
+    float m1[4][4];
+    float md[4][4];
+    float a[4];
 
     switch ( flag & 7 )
     {
@@ -743,8 +756,7 @@ void *ccAnmCtrlRot_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, u
         keyNum = readPtr->GetU32() - 1;
         t1 = readPtr->GetU32() << 8;
         tf = t1 ? 1 : 0;
-        num = keyNum + tf;
-        liner = (ccAnmCtrlRotLiner *)ccMalloc( sizeof( ccAnmCtrlRotLiner ) + ( num + 1 ) * sizeof( ccAnmCtrlRotLinerKey ) );
+        liner = (ccAnmCtrlRotLiner *)ccMalloc( sizeof( ccAnmCtrlRotLiner ) + ( keyNum + tf + 1 ) * sizeof( ccAnmCtrlRotLinerKey ) );
         if ( tf )
         {
             liner->keyTbl[0].time = t1;
@@ -753,27 +765,21 @@ void *ccAnmCtrlRot_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, u
             liner->keyTbl[0].axis[2] = 0.0f;
             liner->keyTbl[0].axis[3] = 0.0f;
         }
-        deg[0] = (short)( readPtr->GetFloat() * ( 32768.0f / 180.0f ) );
-        rot[0] = deg[0] * ( PI / 32768.0f );
-        deg[1] = (short)( readPtr->GetFloat() * ( 32768.0f / 180.0f ) );
-        rot[1] = deg[1] * ( PI / 32768.0f );
-        deg[2] = (short)( readPtr->GetFloat() * ( 32768.0f / 180.0f ) );
-        rot[2] = deg[2] * ( PI / 32768.0f );
+        rot[0] = DegToRad( readPtr->GetFloat() );
+        rot[1] = DegToRad( readPtr->GetFloat() );
+        rot[2] = DegToRad( readPtr->GetFloat() );
         rot[3] = 0.0f;
         sceVu0UnitMatrix( m0 );
         sceVu0RotMatrix( m0, m0, rot );
-        sceVu0CopyMatrix( liner->mat, m0 );
         liner->keyNum = keyNum;
-        for ( i = tf; i < num; i++ )
+        sceVu0CopyMatrix( liner->mat, m0 );
+        for ( i = tf; i < keyNum + tf; i++ )
         {
             t0 = t1;
             t1 = readPtr->GetU32() << 8;
-            deg[0] = (short)( readPtr->GetFloat() * ( 32768.0f / 180.0f ) );
-            rot[0] = deg[0] * ( PI / 32768.0f );
-            deg[1] = (short)( readPtr->GetFloat() * ( 32768.0f / 180.0f ) );
-            rot[1] = deg[1] * ( PI / 32768.0f );
-            deg[2] = (short)( readPtr->GetFloat() * ( 32768.0f / 180.0f ) );
-            rot[2] = deg[2] * ( PI / 32768.0f );
+            rot[0] = DegToRad( readPtr->GetFloat() );
+            rot[1] = DegToRad( readPtr->GetFloat() );
+            rot[2] = DegToRad( readPtr->GetFloat() );
             sceVu0UnitMatrix( m1 );
             sceVu0RotMatrix( m1, m1, rot );
             sceVu0TransposeMatrix( md, m0 );
@@ -789,7 +795,7 @@ void *ccAnmCtrlRot_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, u
         if ( t1 < ( frameMax << 8 ) )
         {
             liner->keyNum++;
-            liner->keyTbl[i].time = ( frameMax << 8 ) - t1;
+            liner->keyTbl[i].time = t1 - ( frameMax << 8 );
             liner->keyTbl[i].axis[0] = a[0];
             liner->keyTbl[i].axis[1] = a[1];
             liner->keyTbl[i].axis[2] = a[2];
