@@ -16,7 +16,10 @@ ccCdInit
 ================
 */
 // open: 3 words (register order of the spindlctrl store: retail reloads ccCd into v1 before loading
-// the 1); also pending the SDK declarations above
+// the 1); also pending the SDK declarations above. Permuter: every exact state reaches ccCd early (a
+// copy, or an inline helper whose parameter is ccCd); a one-field inline setter for spindlctrl alone
+// matches, a three-field read-mode setter does not (retail reloads ccCd for each store): no
+// defensible helper found yet
 #ifdef NON_MATCHING // 00159620 ccCdInit__Fv
 void ccCdInit()
 {
