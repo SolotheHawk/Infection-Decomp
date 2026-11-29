@@ -170,55 +170,157 @@ void *ccAnmCtrlColor_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
 ccAnmCtrlFloat_GetSize
 ================
 */
-#ifdef NON_MATCHING // 00146490 ccAnmCtrlFloat_GetSize__FUi
 unsigned int ccAnmCtrlFloat_GetSize( unsigned int flag )
 {
-    // TODO
+    unsigned int size;
+
+    switch ( flag )
+    {
+    case ANMCTRL_FIX:
+        size = sizeof( ccAnmCtrlFloatFixWork );
+        break;
+    case ANMCTRL_LINER:
+        size = sizeof( ccAnmCtrlFloatLinerWork );
+        break;
+    default:
+        size = 0;
+        break;
+    }
+    return size;
 }
-#endif
 
 /*
 ================
 ccAnmCtrlFloat_Init
 ================
 */
-#ifdef NON_MATCHING // 001464c0 ccAnmCtrlFloat_Init__FRPcPvUi
 void ccAnmCtrlFloat_Init( char * &work, void *ctrl, unsigned int flag )
 {
-    // TODO
+    switch ( flag )
+    {
+    case ANMCTRL_FIX:
+        ( (ccAnmCtrlFloatFixWork *)work )->val = ( (ccAnmCtrlFloatFix *)ctrl )->val;
+        work += sizeof( ccAnmCtrlFloatFixWork );
+        break;
+    case ANMCTRL_LINER:
+    {
+        ccAnmCtrlFloatLiner *liner = (ccAnmCtrlFloatLiner *)ctrl;
+        ccAnmCtrlFloatLinerWork *w = (ccAnmCtrlFloatLinerWork *)work;
+
+        w->val = liner->keyTbl[0].val;
+        w->key = &liner->keyTbl[1];
+        w->fcnt = 0;
+        work += sizeof( ccAnmCtrlFloatLinerWork );
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
 ccAnmCtrlFloat_Set
 ================
 */
-#ifdef NON_MATCHING // 00146530 ccAnmCtrlFloat_Set__FRfRPcUiUif
 void ccAnmCtrlFloat_Set( float &val, char * &work, unsigned int time, unsigned int flag, float defval )
 {
-    // TODO
+    switch ( flag )
+    {
+    case ANMCTRL_NONE:
+        val = defval;
+        break;
+    case ANMCTRL_FIX:
+    {
+        ccAnmCtrlFloatFixWork *w = (ccAnmCtrlFloatFixWork *)work;
+
+        val = w->val;
+        work += sizeof( ccAnmCtrlFloatFixWork );
+        break;
+    }
+    case ANMCTRL_LINER:
+    {
+        ccAnmCtrlFloatLinerKey *key;
+        ccAnmCtrlFloatLinerWork *w;
+        float rate;
+
+        w = (ccAnmCtrlFloatLinerWork *)work;
+        key = w->key;
+        time += w->fcnt;
+        while ( time > key->time )
+        {
+            w->val += key->val;
+            time -= key->time;
+            key++;
+            w->key = key;
+        }
+        w->fcnt = time;
+        rate = (float)time / (float)key->time;
+        val = w->val + key->val * rate;
+        work += sizeof( ccAnmCtrlFloatLinerWork );
+        break;
+    }
+    default:
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccAnmCtrlFloat_SetCtrl
 ================
 */
-#ifdef NON_MATCHING // 00146660 ccAnmCtrlFloat_SetCtrl__FP14ccStreamReaderRPUcUiUi
 void *ccAnmCtrlFloat_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag, unsigned int frameMax )
 {
-    ccAnmCtrlFloatLinerKey *key;             // s0
-    float val;                               // sp+160
-    unsigned int tf;                         // s4
-    unsigned int time;                       // s6
-    ccAnmCtrlFloatLiner *liner;              // s5
-    void *fix;                               // s1
-    unsigned int i;                          // s4
-    // TODO
+    unsigned int num;
+    unsigned int tf;
+    float val;
+    void *fix;
+    ccAnmCtrlFloatLiner *liner;
+    unsigned int time;
+    unsigned int i;
+    ccAnmCtrlFloatLinerKey *key;
+    unsigned int keyNum;
+
+    switch ( flag & 7 )
+    {
+    case ANMCTRL_FIX:
+        fix = dataPtr;
+        val = readPtr->ReadFloat();
+        *( (float *&)dataPtr )++ = val;
+        return fix;
+    case ANMCTRL_LINER:
+        keyNum = readPtr->ReadU32();
+        time = readPtr->ReadU32() << 8;
+        val = readPtr->ReadFloat();
+        tf = time ? 1 : 0;
+        num = keyNum + tf;
+        liner = (ccAnmCtrlFloatLiner *)ccMalloc( sizeof( ccAnmCtrlFloatLiner ) + ( num + 1 ) * sizeof( ccAnmCtrlFloatLinerKey ) );
+        key = liner->keyTbl;
+        key->time = 0;
+        key->val = val;
+        key++;
+        if ( tf )
+        {
+            key->time = time;
+            key->val = 0.0f;
+            key++;
+        }
+        for ( i = 1; i < keyNum; i++ )
+        {
+            unsigned int dt = ( readPtr->ReadU32() << 8 ) - time;
+
+            key->time = dt;
+            time += dt;
+            key->val = readPtr->ReadFloat() - val;
+            val += key->val;
+            key++;
+        }
+        liner->keyNum = num + ( ( time < ( frameMax << 8 ) ) ? 1 : 0 );
+        key->time = ( frameMax << 8 ) - time;
+        key->val = 0.0f;
+        return liner;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
