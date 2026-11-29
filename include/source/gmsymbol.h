@@ -45,6 +45,21 @@ public:
     unsigned char objMain();
     void symDelLight();
     void advanceFire();
+    // invented name: steps every live fire
+    void MainFire( int sw )
+    {
+        int j;
+        ccSymFire *fr;
+
+        for ( j = 0; j < 40; j++ )
+        {
+            fr = &symFire[j];
+            if ( fr->status )
+            {
+                fr->main( sw );
+            }
+        }
+    }
 
     unsigned char fireFlag : 1;                  // 0x1e0
     ccSymFire symFire[40];                       // 0x1e4

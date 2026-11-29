@@ -312,20 +312,11 @@ ccGimSymbol::advanceFire
 void ccGimSymbol::advanceFire()
 {
     int i;
-    int j;
-    ccSymFire *fr;
 
     for ( i = 0; i < 20; i++ )
     {
         setFire( 1, 1 );
-        for ( j = 0; j < 40; j++ )
-        {
-            fr = &symFire[j];
-            if ( fr->status )
-            {
-                fr->main( 0 );
-            }
-        }
+        MainFire( 0 );
     }
 }
 
@@ -394,7 +385,6 @@ ccGimSymbol::symMain
 
 unsigned char ccGimSymbol::symMain()
 {
-    int i;
     int j;
     ccSymFire *fr;
 
@@ -475,14 +465,7 @@ unsigned char ccGimSymbol::symMain()
             anm->SetMatrix_PosRotZYX( pos, dirc );
             Draw();
             worldman->SetActiveLayer( 3 );
-            for ( i = 0; i < 40; i++ )
-            {
-                fr = &symFire[i];
-                if ( fr->status )
-                {
-                    fr->main( 1 );
-                }
-            }
+            MainFire( 1 );
             worldman->SetActiveLayer( 0 );
         }
     }
