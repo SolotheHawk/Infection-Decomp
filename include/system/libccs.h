@@ -80,6 +80,10 @@ public:
     ccStreamReader();
     void SetStreamBuffer( void *blockAdrs, int blockSize, short blockNum, short (*)(), short  );
 
+    // the next word of the stream (invented names: retail inlines them; a local assigned from one
+    // leaves no debug-info entry, as the animation controllers' key counts show)
+    unsigned int GetU32() { return ReadU32(); }
+    float GetFloat() { return ReadFloat(); }
 };
 
 class ccAnmNote

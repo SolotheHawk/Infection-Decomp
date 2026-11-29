@@ -31,21 +31,27 @@ ccAnmCtrlColor_GetSize
 */
 unsigned int ccAnmCtrlColor_GetSize( unsigned int flag )
 {
-    unsigned int size;
-
     switch ( flag )
     {
     case ANMCTRL_FIX:
-        size = sizeof( ccAnmCtrlColorFixWork );
-        break;
+        return sizeof( ccAnmCtrlColorFixWork );
     case ANMCTRL_LINER:
-        size = sizeof( ccAnmCtrlColorLinerWork );
-        break;
-    default:
-        size = 0;
-        break;
+        return sizeof( ccAnmCtrlColorLinerWork );
     }
-    return size;
+    return 0;
+}
+
+/*
+================
+InitLiner
+================
+*/
+// invented name: retail inlines this case; its locals leave no debug-info entry
+static inline void InitLiner( ccAnmCtrlColorLinerWork *w, ccAnmCtrlColorLiner *liner )
+{
+    w->val = liner->keyTbl[0].val;
+    w->key = &liner->keyTbl[1];
+    w->fcnt = 0;
 }
 
 /*
@@ -62,17 +68,32 @@ void ccAnmCtrlColor_Init( char * &work, void *ctrl, unsigned int flag )
         work += sizeof( ccAnmCtrlColorFixWork );
         break;
     case ANMCTRL_LINER:
-    {
-        ccAnmCtrlColorLiner *liner = (ccAnmCtrlColorLiner *)ctrl;
-        ccAnmCtrlColorLinerWork *w = (ccAnmCtrlColorLinerWork *)work;
-
-        w->val = liner->keyTbl[0].val;
-        w->key = &liner->keyTbl[1];
-        w->fcnt = 0;
+        InitLiner( (ccAnmCtrlColorLinerWork *)work, (ccAnmCtrlColorLiner *)ctrl );
         work += sizeof( ccAnmCtrlColorLinerWork );
         break;
     }
+}
+
+/*
+================
+SetLiner
+================
+*/
+// invented name: retail inlines this case; its locals leave no debug-info entry
+static inline void SetLiner( float *val, ccAnmCtrlColorLinerWork *w, unsigned int time )
+{
+    ccAnmCtrlColorLinerKey *key = w->key;
+
+    time += w->fcnt;
+    while ( time > key->time )
+    {
+        w->val = key->val;
+        time -= key->time;
+        key++;
+        w->key = key;
     }
+    w->fcnt = time;
+    ccSetBlendColor( val, w->val, key->val, (float)time / (float)key->time );
 }
 
 /*
@@ -93,23 +114,9 @@ void ccAnmCtrlColor_Set( float *val, char * &work, unsigned int time, unsigned i
         break;
     }
     case ANMCTRL_LINER:
-    {
-        ccAnmCtrlColorLinerWork *w = (ccAnmCtrlColorLinerWork *)work;
-        ccAnmCtrlColorLinerKey *key = w->key;
-
-        time += w->fcnt;
-        while ( time > key->time )
-        {
-            w->val = key->val;
-            time -= key->time;
-            key++;
-            w->key = key;
-        }
-        w->fcnt = time;
-        ccSetBlendColor( val, w->val, key->val, (float)time / (float)key->time );
+        SetLiner( val, (ccAnmCtrlColorLinerWork *)work, time );
         work += sizeof( ccAnmCtrlColorLinerWork );
         break;
-    }
     default:
         break;
     }
@@ -134,20 +141,18 @@ void *ccAnmCtrlColor_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
     {
     case ANMCTRL_FIX:
         fix = dataPtr;
-        val = readPtr->ReadU32();
+        val = readPtr->GetU32();
         *( (unsigned int *&)dataPtr )++ = val;
         return fix;
     case ANMCTRL_LINER:
     {
-        unsigned int keyNum;
-        unsigned int num;
+        unsigned int keyNum;    // invented name: read through an inline, it leaves no debug-info entry
 
-        keyNum = readPtr->ReadU32();
-        time = readPtr->ReadU32() << 8;
-        val = readPtr->ReadU32();
+        keyNum = readPtr->GetU32();
+        time = readPtr->GetU32() << 8;
+        val = readPtr->GetU32();
         tf = time ? 1 : 0;
-        num = keyNum + tf;
-        liner = (ccAnmCtrlColorLiner *)ccMalloc( sizeof( ccAnmCtrlColorLiner ) + ( num + 1 ) * sizeof( ccAnmCtrlColorLinerKey ) );
+        liner = (ccAnmCtrlColorLiner *)ccMalloc( sizeof( ccAnmCtrlColorLiner ) + ( keyNum + tf + 1 ) * sizeof( ccAnmCtrlColorLinerKey ) );
         key = liner->keyTbl;
         key->time = 0;
         key->val = val;
@@ -160,13 +165,11 @@ void *ccAnmCtrlColor_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
         }
         for ( i = 1; i < keyNum; i++ )
         {
-            unsigned int dt = ( readPtr->ReadU32() << 8 ) - time;
-            key->time = dt;
-            time += dt;
-            key->val = val = readPtr->ReadU32();
+            time += key->time = ( readPtr->GetU32() << 8 ) - time;
+            key->val = val = readPtr->GetU32();
             key++;
         }
-        liner->keyNum = num + ( ( time < ( frameMax << 8 ) ) ? 1 : 0 );
+        liner->keyNum = keyNum + tf + ( ( time < ( frameMax << 8 ) ) ? 1 : 0 );
         key->time = ( frameMax << 8 ) - time;
         key->val = val;
         return liner;
@@ -182,21 +185,27 @@ ccAnmCtrlFloat_GetSize
 */
 unsigned int ccAnmCtrlFloat_GetSize( unsigned int flag )
 {
-    unsigned int size;
-
     switch ( flag )
     {
     case ANMCTRL_FIX:
-        size = sizeof( ccAnmCtrlFloatFixWork );
-        break;
+        return sizeof( ccAnmCtrlFloatFixWork );
     case ANMCTRL_LINER:
-        size = sizeof( ccAnmCtrlFloatLinerWork );
-        break;
-    default:
-        size = 0;
-        break;
+        return sizeof( ccAnmCtrlFloatLinerWork );
     }
-    return size;
+    return 0;
+}
+
+/*
+================
+InitLiner
+================
+*/
+// invented name: retail inlines this case; its locals leave no debug-info entry
+static inline void InitLiner( ccAnmCtrlFloatLinerWork *w, ccAnmCtrlFloatLiner *liner )
+{
+    w->val = liner->keyTbl[0].val;
+    w->key = &liner->keyTbl[1];
+    w->fcnt = 0;
 }
 
 /*
@@ -213,17 +222,35 @@ void ccAnmCtrlFloat_Init( char * &work, void *ctrl, unsigned int flag )
         work += sizeof( ccAnmCtrlFloatFixWork );
         break;
     case ANMCTRL_LINER:
-    {
-        ccAnmCtrlFloatLiner *liner = (ccAnmCtrlFloatLiner *)ctrl;
-        ccAnmCtrlFloatLinerWork *w = (ccAnmCtrlFloatLinerWork *)work;
-
-        w->val = liner->keyTbl[0].val;
-        w->key = &liner->keyTbl[1];
-        w->fcnt = 0;
+        InitLiner( (ccAnmCtrlFloatLinerWork *)work, (ccAnmCtrlFloatLiner *)ctrl );
         work += sizeof( ccAnmCtrlFloatLinerWork );
         break;
     }
+}
+
+/*
+================
+SetLiner
+================
+*/
+// invented name: retail inlines this case; its locals leave no debug-info entry
+static inline void SetLiner( float &val, ccAnmCtrlFloatLinerWork *w, unsigned int time )
+{
+    ccAnmCtrlFloatLinerKey *key;
+    float rate;
+
+    key = w->key;
+    time += w->fcnt;
+    while ( time > key->time )
+    {
+        w->val += key->val;
+        time -= key->time;
+        key++;
+        w->key = key;
     }
+    w->fcnt = time;
+    rate = (float)time / (float)key->time;
+    val = w->val + key->val * rate;
 }
 
 /*
@@ -239,35 +266,13 @@ void ccAnmCtrlFloat_Set( float &val, char * &work, unsigned int time, unsigned i
         val = defval;
         break;
     case ANMCTRL_FIX:
-    {
-        ccAnmCtrlFloatFixWork *w = (ccAnmCtrlFloatFixWork *)work;
-
-        val = w->val;
+        val = ( (ccAnmCtrlFloatFixWork *)work )->val;
         work += sizeof( ccAnmCtrlFloatFixWork );
         break;
-    }
     case ANMCTRL_LINER:
-    {
-        ccAnmCtrlFloatLinerKey *key;
-        ccAnmCtrlFloatLinerWork *w;
-        float rate;
-
-        w = (ccAnmCtrlFloatLinerWork *)work;
-        key = w->key;
-        time += w->fcnt;
-        while ( time > key->time )
-        {
-            w->val += key->val;
-            time -= key->time;
-            key++;
-            w->key = key;
-        }
-        w->fcnt = time;
-        rate = (float)time / (float)key->time;
-        val = w->val + key->val * rate;
+        SetLiner( val, (ccAnmCtrlFloatLinerWork *)work, time );
         work += sizeof( ccAnmCtrlFloatLinerWork );
         break;
-    }
     default:
         break;
     }
@@ -292,20 +297,18 @@ void *ccAnmCtrlFloat_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
     {
     case ANMCTRL_FIX:
         fix = dataPtr;
-        val = readPtr->ReadFloat();
+        val = readPtr->GetFloat();
         *( (float *&)dataPtr )++ = val;
         return fix;
     case ANMCTRL_LINER:
     {
-        unsigned int keyNum;
-        unsigned int num;
+        unsigned int keyNum;    // invented name: read through an inline, it leaves no debug-info entry
 
-        keyNum = readPtr->ReadU32();
-        time = readPtr->ReadU32() << 8;
-        val = readPtr->ReadFloat();
+        keyNum = readPtr->GetU32();
+        time = readPtr->GetU32() << 8;
+        val = readPtr->GetFloat();
         tf = time ? 1 : 0;
-        num = keyNum + tf;
-        liner = (ccAnmCtrlFloatLiner *)ccMalloc( sizeof( ccAnmCtrlFloatLiner ) + ( num + 1 ) * sizeof( ccAnmCtrlFloatLinerKey ) );
+        liner = (ccAnmCtrlFloatLiner *)ccMalloc( sizeof( ccAnmCtrlFloatLiner ) + ( keyNum + tf + 1 ) * sizeof( ccAnmCtrlFloatLinerKey ) );
         key = liner->keyTbl;
         key->time = 0;
         key->val = val;
@@ -318,15 +321,12 @@ void *ccAnmCtrlFloat_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
         }
         for ( i = 1; i < keyNum; i++ )
         {
-            unsigned int dt = ( readPtr->ReadU32() << 8 ) - time;
-
-            key->time = dt;
-            time += dt;
-            key->val = readPtr->ReadFloat() - val;
+            time += key->time = ( readPtr->GetU32() << 8 ) - time;
+            key->val = readPtr->GetFloat() - val;
             val += key->val;
             key++;
         }
-        liner->keyNum = num + ( ( time < ( frameMax << 8 ) ) ? 1 : 0 );
+        liner->keyNum = keyNum + tf + ( ( time < ( frameMax << 8 ) ) ? 1 : 0 );
         key->time = ( frameMax << 8 ) - time;
         key->val = 0.0f;
         return liner;
@@ -342,21 +342,29 @@ ccAnmCtrlFVec3_GetSize
 */
 unsigned int ccAnmCtrlFVec3_GetSize( unsigned int flag )
 {
-    unsigned int size;
-
     switch ( flag )
     {
     case ANMCTRL_FIX:
-        size = sizeof( ccAnmCtrlFVec3FixWork );
-        break;
+        return sizeof( ccAnmCtrlFVec3FixWork );
     case ANMCTRL_LINER:
-        size = sizeof( ccAnmCtrlFVec3LinerWork );
-        break;
-    default:
-        size = 0;
-        break;
+        return sizeof( ccAnmCtrlFVec3LinerWork );
     }
-    return size;
+    return 0;
+}
+
+/*
+================
+InitLiner
+================
+*/
+// invented name: retail inlines this case; its locals leave no debug-info entry
+static inline void InitLiner( ccAnmCtrlFVec3LinerWork *w, ccAnmCtrlFVec3Liner *liner )
+{
+    w->x = liner->keyTbl[0].x;
+    w->y = liner->keyTbl[0].y;
+    w->z = liner->keyTbl[0].z;
+    w->key = &liner->keyTbl[1];
+    w->fcnt = 0;
 }
 
 /*
@@ -373,19 +381,94 @@ void ccAnmCtrlFVec3_Init( char * &work, void *ctrl, unsigned int flag )
         work += sizeof( ccAnmCtrlFVec3FixWork );
         break;
     case ANMCTRL_LINER:
-    {
-        ccAnmCtrlFVec3Liner *liner = (ccAnmCtrlFVec3Liner *)ctrl;
-        ccAnmCtrlFVec3LinerWork *w = (ccAnmCtrlFVec3LinerWork *)work;
-
-        w->x = liner->keyTbl[0].x;
-        w->y = liner->keyTbl[0].y;
-        w->z = liner->keyTbl[0].z;
-        w->key = &liner->keyTbl[1];
-        w->fcnt = 0;
+        InitLiner( (ccAnmCtrlFVec3LinerWork *)work, (ccAnmCtrlFVec3Liner *)ctrl );
         work += sizeof( ccAnmCtrlFVec3LinerWork );
         break;
     }
+}
+
+/*
+================
+SetFix
+================
+*/
+// invented name: retail inlines this case; its locals leave no debug-info entry
+static inline void SetFix( float *vec, ccAnmCtrlFVec3Fix *fix )
+{
+    vec[0] = fix->x;
+    vec[1] = fix->y;
+    vec[2] = fix->z;
+}
+
+/*
+================
+SetLiner
+================
+*/
+// invented name: retail inlines this case; its locals leave no debug-info entry
+static inline void SetLiner( float *vec, ccAnmCtrlFVec3LinerWork *w, unsigned int time )
+{
+    ccAnmCtrlFVec3LinerKey *key;
+    float rate;
+
+    key = w->key;
+    time += w->fcnt;
+    while ( time > key->time )
+    {
+        w->x += key->x;
+        w->y += key->y;
+        w->z += key->z;
+        time -= key->time;
+        key++;
+        w->key = key;
     }
+    w->fcnt = time;
+    rate = (float)time / (float)key->time;
+    vec[0] = w->x + key->x * rate;
+    vec[1] = w->y + key->y * rate;
+    vec[2] = w->z + key->z * rate;
+}
+
+/*
+================
+SetFix
+================
+*/
+// invented name: retail inlines this case; its locals leave no debug-info entry
+static inline void SetFix( float (*m1)[4], ccAnmCtrlFVec3Fix *fix )
+{
+    m1[0][0] = fix->x;
+    m1[1][1] = fix->y;
+    m1[2][2] = fix->z;
+}
+
+/*
+================
+SetLiner
+================
+*/
+// invented name: retail inlines this case; its locals leave no debug-info entry
+static inline void SetLiner( float (*m1)[4], ccAnmCtrlFVec3LinerWork *w, unsigned int time )
+{
+    ccAnmCtrlFVec3LinerKey *key;
+    float rate;
+
+    key = w->key;
+    time += w->fcnt;
+    while ( time > key->time )
+    {
+        w->x += key->x;
+        w->y += key->y;
+        w->z += key->z;
+        time -= key->time;
+        key++;
+        w->key = key;
+    }
+    w->fcnt = time;
+    rate = (float)time / (float)key->time;
+    m1[0][0] = w->x + key->x * rate;
+    m1[1][1] = w->y + key->y * rate;
+    m1[2][2] = w->z + key->z * rate;
 }
 
 /*
@@ -401,41 +484,13 @@ void ccAnmCtrlFVec3_Set( float *vec, char * &work, unsigned int time, unsigned i
         vec[0] = vec[1] = vec[2] = 0.0f;
         break;
     case ANMCTRL_FIX:
-    {
-        ccAnmCtrlFVec3Fix *fix = ( (ccAnmCtrlFVec3FixWork *)work )->fix;
-
-        vec[0] = fix->x;
-        vec[1] = fix->y;
-        vec[2] = fix->z;
+        SetFix( vec, ( (ccAnmCtrlFVec3FixWork *)work )->fix );
         work += sizeof( ccAnmCtrlFVec3FixWork );
         break;
-    }
     case ANMCTRL_LINER:
-    {
-        ccAnmCtrlFVec3LinerKey *key;
-        ccAnmCtrlFVec3LinerWork *w;
-        float rate;
-
-        w = (ccAnmCtrlFVec3LinerWork *)work;
-        key = w->key;
-        time += w->fcnt;
-        while ( time > key->time )
-        {
-            w->x += key->x;
-            w->y += key->y;
-            w->z += key->z;
-            time -= key->time;
-            key++;
-            w->key = key;
-        }
-        w->fcnt = time;
-        rate = (float)time / (float)key->time;
-        vec[0] = w->x + key->x * rate;
-        vec[1] = w->y + key->y * rate;
-        vec[2] = w->z + key->z * rate;
+        SetLiner( vec, (ccAnmCtrlFVec3LinerWork *)work, time );
         work += sizeof( ccAnmCtrlFVec3LinerWork );
         break;
-    }
     default:
         break;
     }
@@ -454,41 +509,13 @@ void ccAnmCtrlFVec3_Set( float (*m1)[4], char * &work, unsigned int time, unsign
     case ANMCTRL_NONE:
         break;
     case ANMCTRL_FIX:
-    {
-        ccAnmCtrlFVec3Fix *fix = ( (ccAnmCtrlFVec3FixWork *)work )->fix;
-
-        m1[0][0] = fix->x;
-        m1[1][1] = fix->y;
-        m1[2][2] = fix->z;
+        SetFix( m1, ( (ccAnmCtrlFVec3FixWork *)work )->fix );
         work += sizeof( ccAnmCtrlFVec3FixWork );
         break;
-    }
     case ANMCTRL_LINER:
-    {
-        ccAnmCtrlFVec3LinerKey *key;
-        ccAnmCtrlFVec3LinerWork *w;
-        float rate;
-
-        w = (ccAnmCtrlFVec3LinerWork *)work;
-        key = w->key;
-        time += w->fcnt;
-        while ( time > key->time )
-        {
-            w->x += key->x;
-            w->y += key->y;
-            w->z += key->z;
-            time -= key->time;
-            key++;
-            w->key = key;
-        }
-        w->fcnt = time;
-        rate = (float)time / (float)key->time;
-        m1[0][0] = w->x + key->x * rate;
-        m1[1][1] = w->y + key->y * rate;
-        m1[2][2] = w->z + key->z * rate;
+        SetLiner( m1, (ccAnmCtrlFVec3LinerWork *)work, time );
         work += sizeof( ccAnmCtrlFVec3LinerWork );
         break;
-    }
     default:
         break;
     }
@@ -512,31 +539,27 @@ void *ccAnmCtrlFVec3_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
     {
     case ANMCTRL_FIX:
         fix = dataPtr;
-        *( (float *&)dataPtr )++ = readPtr->ReadFloat();
-        *( (float *&)dataPtr )++ = readPtr->ReadFloat();
-        *( (float *&)dataPtr )++ = readPtr->ReadFloat();
+        *( (float *&)dataPtr )++ = readPtr->GetFloat();
+        *( (float *&)dataPtr )++ = readPtr->GetFloat();
+        *( (float *&)dataPtr )++ = readPtr->GetFloat();
         return fix;
     case ANMCTRL_LINER:
     {
-        unsigned int keyNum;
-        unsigned int num;
-        float x;
-        float y;
-        float z;
+        unsigned int keyNum;    // invented name: read through an inline, it leaves no debug-info entry
+        float val[3];   // invented name: promoted to registers, the array leaves no debug-info entry
 
-        keyNum = readPtr->ReadU32();
-        time = readPtr->ReadU32() << 8;
-        x = readPtr->ReadFloat();
-        y = readPtr->ReadFloat();
-        z = readPtr->ReadFloat();
+        keyNum = readPtr->GetU32();
+        time = readPtr->GetU32() << 8;
+        val[0] = readPtr->GetFloat();
+        val[1] = readPtr->GetFloat();
+        val[2] = readPtr->GetFloat();
         tf = time ? 1 : 0;
-        num = keyNum + tf;
-        liner = (ccAnmCtrlFVec3Liner *)ccMalloc( sizeof( ccAnmCtrlFVec3Liner ) + ( num + 1 ) * sizeof( ccAnmCtrlFVec3LinerKey ) );
+        liner = (ccAnmCtrlFVec3Liner *)ccMalloc( sizeof( ccAnmCtrlFVec3Liner ) + ( keyNum + tf + 1 ) * sizeof( ccAnmCtrlFVec3LinerKey ) );
         key = liner->keyTbl;
         key->time = 0;
-        key->x = x;
-        key->y = y;
-        key->z = z;
+        key->x = val[0];
+        key->y = val[1];
+        key->z = val[2];
         key++;
         if ( tf )
         {
@@ -546,19 +569,16 @@ void *ccAnmCtrlFVec3_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
         }
         for ( i = 1; i < keyNum; i++ )
         {
-            unsigned int dt = ( readPtr->ReadU32() << 8 ) - time;
-
-            key->time = dt;
-            time += dt;
-            key->x = readPtr->ReadFloat() - x;
-            x += key->x;
-            key->y = readPtr->ReadFloat() - y;
-            y += key->y;
-            key->z = readPtr->ReadFloat() - z;
-            z += key->z;
+            time += key->time = ( readPtr->GetU32() << 8 ) - time;
+            key->x = readPtr->GetFloat() - val[0];
+            val[0] += key->x;
+            key->y = readPtr->GetFloat() - val[1];
+            val[1] += key->y;
+            key->z = readPtr->GetFloat() - val[2];
+            val[2] += key->z;
             key++;
         }
-        liner->keyNum = num + ( ( time < ( frameMax << 8 ) ) ? 1 : 0 );
+        liner->keyNum = keyNum + tf + ( ( time < ( frameMax << 8 ) ) ? 1 : 0 );
         key->time = ( frameMax << 8 ) - time;
         key->x = key->y = key->z = 0.0f;
         return liner;
@@ -574,21 +594,45 @@ ccAnmCtrlRot_GetSize
 */
 unsigned int ccAnmCtrlRot_GetSize( unsigned int flag )
 {
-    unsigned int size;
-
     switch ( flag )
     {
     case ANMCTRL_FIX:
-        size = sizeof( ccAnmCtrlRotFixWork );
-        break;
+        return sizeof( ccAnmCtrlRotFixWork );
     case ANMCTRL_LINER:
-        size = sizeof( ccAnmCtrlRotLinerWork );
-        break;
-    default:
-        size = 0;
-        break;
+        return sizeof( ccAnmCtrlRotLinerWork );
     }
-    return size;
+    return 0;
+}
+
+/*
+================
+InitFix
+================
+*/
+// invented name: retail inlines this case; its locals leave no debug-info entry
+static inline void InitFix( ccAnmCtrlRotFixWork *w, ccAnmCtrlRotFix *fix )
+{
+    sceVu0FVECTOR rot;
+
+    rot[0] = PI * fix->vec[0] / 180.0f;
+    rot[1] = PI * fix->vec[1] / 180.0f;
+    rot[2] = PI * fix->vec[2] / 180.0f;
+    rot[3] = 1.0f;
+    sceVu0UnitMatrix( w->mat );
+    sceVu0RotMatrix( w->mat, w->mat, rot );
+}
+
+/*
+================
+InitLiner
+================
+*/
+// invented name: retail inlines this case; its locals leave no debug-info entry
+static inline void InitLiner( ccAnmCtrlRotLinerWork *w, ccAnmCtrlRotLiner *liner )
+{
+    sceVu0CopyMatrix( w->mat, liner->mat );
+    w->key = liner->keyTbl;
+    w->fcnt = 0;
 }
 
 /*
@@ -601,31 +645,46 @@ void ccAnmCtrlRot_Init( char * &work, void *ctrl, unsigned int flag )
     switch ( flag )
     {
     case ANMCTRL_FIX:
-    {
-        ccAnmCtrlRotFix *fix = (ccAnmCtrlRotFix *)ctrl;
-        ccAnmCtrlRotFixWork *w = (ccAnmCtrlRotFixWork *)work;
-        sceVu0FVECTOR rot;
-
-        rot[0] = PI * fix->vec[0] / 180.0f;
-        rot[1] = PI * fix->vec[1] / 180.0f;
-        rot[2] = PI * fix->vec[2] / 180.0f;
-        rot[3] = 1.0f;
-        sceVu0UnitMatrix( w->mat );
-        sceVu0RotMatrix( w->mat, w->mat, rot );
+        InitFix( (ccAnmCtrlRotFixWork *)work, (ccAnmCtrlRotFix *)ctrl );
         work += sizeof( ccAnmCtrlRotFixWork );
         break;
-    }
     case ANMCTRL_LINER:
-    {
-        ccAnmCtrlRotLinerWork *w = (ccAnmCtrlRotLinerWork *)work;
-
-        sceVu0CopyMatrix( w->mat, ( (ccAnmCtrlRotLiner *)ctrl )->mat );
-        w->key = ( (ccAnmCtrlRotLiner *)ctrl )->keyTbl;
-        w->fcnt = 0;
+        InitLiner( (ccAnmCtrlRotLinerWork *)work, (ccAnmCtrlRotLiner *)ctrl );
         work += sizeof( ccAnmCtrlRotLinerWork );
         break;
     }
+}
+
+/*
+================
+SetLiner
+================
+*/
+// invented name: retail inlines this case; its locals leave no debug-info entry
+static inline void SetLiner( float (*m0)[4], ccAnmCtrlRotLinerWork *w, unsigned int time )
+{
+    ccAnmCtrlRotLinerKey *key;
+    float rate;
+    sceVu0FVECTOR axis;
+
+    key = w->key;
+    time += w->fcnt;
+    while ( time > key->time )
+    {
+        a2m( m0, key->axis );
+        sceVu0MulMatrix( w->mat, m0, w->mat );
+        time -= key->time;
+        key++;
+        w->key = key;
     }
+    w->fcnt = time;
+    rate = (float)time / (float)key->time;
+    axis[0] = key->axis[0];
+    axis[1] = key->axis[1];
+    axis[2] = key->axis[2];
+    axis[3] = key->axis[3] * rate;
+    a2m( m0, axis );
+    sceVu0MulMatrix( m0, m0, w->mat );
 }
 
 /*
@@ -639,42 +698,13 @@ void ccAnmCtrlRot_Set( float (*m0)[4], char * &work, unsigned int time, unsigned
     switch ( flag )
     {
     case ANMCTRL_FIX:
-    {
-        ccAnmCtrlRotFixWork *w = (ccAnmCtrlRotFixWork *)work;
-
-        sceVu0CopyMatrix( m0, w->mat );
+        sceVu0CopyMatrix( m0, ( (ccAnmCtrlRotFixWork *)work )->mat );
         work += sizeof( ccAnmCtrlRotFixWork );
         break;
-    }
     case ANMCTRL_LINER:
-    {
-        ccAnmCtrlRotLinerKey *key;
-        ccAnmCtrlRotLinerWork *w;
-        float rate;
-        sceVu0FVECTOR axis;
-
-        w = (ccAnmCtrlRotLinerWork *)work;
-        key = w->key;
-        time += w->fcnt;
-        while ( time > key->time )
-        {
-            a2m( m0, key->axis );
-            sceVu0MulMatrix( w->mat, m0, w->mat );
-            time -= key->time;
-            key++;
-            w->key = key;
-        }
-        w->fcnt = time;
-        rate = (float)time / (float)key->time;
-        axis[0] = key->axis[0];
-        axis[1] = key->axis[1];
-        axis[2] = key->axis[2];
-        axis[3] = key->axis[3] * rate;
-        a2m( m0, axis );
-        sceVu0MulMatrix( m0, m0, w->mat );
+        SetLiner( m0, (ccAnmCtrlRotLinerWork *)work, time );
         work += sizeof( ccAnmCtrlRotLinerWork );
         break;
-    }
     }
 }
 
@@ -705,13 +735,13 @@ void *ccAnmCtrlRot_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, u
     {
     case ANMCTRL_FIX:
         fix = dataPtr;
-        *( (float *&)dataPtr )++ = readPtr->ReadFloat();
-        *( (float *&)dataPtr )++ = readPtr->ReadFloat();
-        *( (float *&)dataPtr )++ = readPtr->ReadFloat();
+        *( (float *&)dataPtr )++ = readPtr->GetFloat();
+        *( (float *&)dataPtr )++ = readPtr->GetFloat();
+        *( (float *&)dataPtr )++ = readPtr->GetFloat();
         return fix;
     case ANMCTRL_LINER:
-        keyNum = readPtr->ReadU32() - 1;
-        t1 = readPtr->ReadU32() << 8;
+        keyNum = readPtr->GetU32() - 1;
+        t1 = readPtr->GetU32() << 8;
         tf = t1 ? 1 : 0;
         num = keyNum + tf;
         liner = (ccAnmCtrlRotLiner *)ccMalloc( sizeof( ccAnmCtrlRotLiner ) + ( num + 1 ) * sizeof( ccAnmCtrlRotLinerKey ) );
@@ -723,11 +753,11 @@ void *ccAnmCtrlRot_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, u
             liner->keyTbl[0].axis[2] = 0.0f;
             liner->keyTbl[0].axis[3] = 0.0f;
         }
-        deg[0] = (short)( readPtr->ReadFloat() * ( 32768.0f / 180.0f ) );
+        deg[0] = (short)( readPtr->GetFloat() * ( 32768.0f / 180.0f ) );
         rot[0] = deg[0] * ( PI / 32768.0f );
-        deg[1] = (short)( readPtr->ReadFloat() * ( 32768.0f / 180.0f ) );
+        deg[1] = (short)( readPtr->GetFloat() * ( 32768.0f / 180.0f ) );
         rot[1] = deg[1] * ( PI / 32768.0f );
-        deg[2] = (short)( readPtr->ReadFloat() * ( 32768.0f / 180.0f ) );
+        deg[2] = (short)( readPtr->GetFloat() * ( 32768.0f / 180.0f ) );
         rot[2] = deg[2] * ( PI / 32768.0f );
         rot[3] = 0.0f;
         sceVu0UnitMatrix( m0 );
@@ -737,12 +767,12 @@ void *ccAnmCtrlRot_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, u
         for ( i = tf; i < num; i++ )
         {
             t0 = t1;
-            t1 = readPtr->ReadU32() << 8;
-            deg[0] = (short)( readPtr->ReadFloat() * ( 32768.0f / 180.0f ) );
+            t1 = readPtr->GetU32() << 8;
+            deg[0] = (short)( readPtr->GetFloat() * ( 32768.0f / 180.0f ) );
             rot[0] = deg[0] * ( PI / 32768.0f );
-            deg[1] = (short)( readPtr->ReadFloat() * ( 32768.0f / 180.0f ) );
+            deg[1] = (short)( readPtr->GetFloat() * ( 32768.0f / 180.0f ) );
             rot[1] = deg[1] * ( PI / 32768.0f );
-            deg[2] = (short)( readPtr->ReadFloat() * ( 32768.0f / 180.0f ) );
+            deg[2] = (short)( readPtr->GetFloat() * ( 32768.0f / 180.0f ) );
             rot[2] = deg[2] * ( PI / 32768.0f );
             sceVu0UnitMatrix( m1 );
             sceVu0RotMatrix( m1, m1, rot );
