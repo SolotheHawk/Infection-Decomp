@@ -381,7 +381,13 @@ unsigned char ccGimSymbol::main()
 ccGimSymbol::symMain
 ================
 */
-#ifdef NON_MATCHING // 0045ab00 symMain__11ccGimSymbolFv OPEN: 3 words, retail loads affectPerson before skillID for the ccItemSkillRequest arguments (AGENTS.md, inline context); also stand-ins (ccAnm animate helper, ccCoord translation-matrix helper, ccAddLight)
+#ifdef NON_MATCHING // 0045ab00 symMain__11ccGimSymbolFv MATCH-PENDING: byte-exact with stand-ins (SkillRequestX for a ccChar helper; ccAnm animate helper, ccCoord translation-matrix helper, ccAddLight); j and fr are not in retail's locals
+// SkillRequestX (invented name) stands in for a ccChar inline helper taking the target (common.h):
+// retail loads affectPerson, then skillID, then this, as for a helper's argument before its object.
+static inline void SkillRequestX( ccChar *tp, ccChar *cp )
+{
+    ccItemSkillRequest( cp, tp, cp->skillID, 0 );
+}
 
 unsigned char ccGimSymbol::symMain()
 {
@@ -438,7 +444,7 @@ unsigned char ccGimSymbol::symMain()
             entParam.param[2] = 0;
             ccSeOn3D( 35, pos );
             effUseSymbol( effPos );
-            ccItemSkillRequest( this, affectPerson, skillID, 0 );
+            SkillX( affectPerson, this );
             break;
         case 30:
             actNum = 2;
