@@ -30,6 +30,8 @@ struct CCSND_STR_BGM;
 class ccGame
 {   // size 0x88
 public:
+    // invented name: retail reads area through an inline accessor (merchan setMerchant, dfcomplete ccDfComp::Init)
+    int GetArea() { return area; }
     void SetInBattle( int n );
     int CompTown();
     void InitScene();
