@@ -63,15 +63,15 @@ static void ccDestGimFood( ccEntryObj *obj )
 ccGimFood::ccGimFood
 ================
 */
-#ifdef NON_MATCHING // 00458280 __ct__9ccGimFoodFP7ccEntry
+#ifdef NON_MATCHING // 00458280 __ct__9ccGimFoodFP7ccEntry MATCH-PENDING: byte-exact through ccVu0ClearVector (R18: inline asm, awaiting a user ruling)
 ccGimFood::ccGimFood( ccEntry *ent )
 {
-    ccAnm *lanm;
-    ccClump *lclump;
-    ccStream *lccsc;
-    ccCharBaseParam *bParam;
-    float lposp[4];
     ccEntryParam *lep;
+    float lposp[4];
+    ccCharBaseParam *bParam;
+    ccStream *lccsc;
+    ccClump *lclump;
+    ccAnm *lanm;
 
     lep = ent->ep;
     ccEntryParamCopy( &entParam, lep );
@@ -90,10 +90,7 @@ ccGimFood::ccGimFood( ccEntry *ent )
     initDirc = dirc[2];
     springCnt = springDec = springZoom = 0.0f;
     rollCnt = rollStab = rollDump = 0;
-    roll[0] = 0.0f;
-    roll[1] = 0.0f;
-    roll[2] = 0.0f;
-    roll[3] = 1.0f;
+    ccVu0ClearVector( roll );
     perceive = 0;
     bParam = base;
     sceVu0CopyVector( bodyHit.pos, pos );
@@ -105,8 +102,7 @@ ccGimFood::ccGimFood( ccEntry *ent )
     ccsc = lccsc;
     lclump = new ccClump( (ccClumpChunk *)lccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
     clump = lclump;
-    lanm = new ccAnm;
-    anm = lanm;
+    lanm = anm = new ccAnm;
     lanm->ApplyClump( lclump, lccsc );
     lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunkAdrsF( foodAnimTbl[foodId][0], 0 ), 0 );
     destFunc = ccDestGimFood;
