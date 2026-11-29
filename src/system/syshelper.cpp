@@ -4,6 +4,12 @@
 #include "system/system.h"
 #include "source/calc.h"
 
+// invented name: the i-th 8 bytes of a chunk name
+inline unsigned long ccChunkNameWord( char const *name, int i )
+{
+    return ( (unsigned long *)name )[i];
+}
+
 /*
 ================
 ccCmpChunkName
@@ -11,18 +17,14 @@ ccCmpChunkName
 */
 int ccCmpChunkName( char const *name1, char const *name2 )
 {
-    unsigned long *n1;
-    unsigned long *n2;
-
-    n1 = (unsigned long *)name1;
-    n2 = (unsigned long *)name2;
-    if ( n1[0] == n2[0] )
+    if ( ccChunkNameWord( name1, 0 ) == ccChunkNameWord( name2, 0 ) )
     {
-        if ( n1[1] == n2[1] )
+        if ( ccChunkNameWord( name1, 1 ) == ccChunkNameWord( name2, 1 ) )
         {
-            if ( n1[2] == n2[2] )
+            if ( ccChunkNameWord( name1, 2 ) == ccChunkNameWord( name2, 2 ) )
             {
-                if ( ( ( n1[3] ^ n2[3] ) & 0xffffffffffff ) == 0 )
+                if ( ( ( ccChunkNameWord( name1, 3 ) ^ ccChunkNameWord( name2, 3 ) )
+                    & 0xffffffffffff ) == 0 )
                 {
                     return 1;
                 }
