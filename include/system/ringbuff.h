@@ -62,6 +62,8 @@ public:
 
     // next block of the ring, wrapping at the end (invented name: not in the debug info)
     BlockInfo *NextBlock( BlockInfo *b );
+    // the write and read semaphores, one count each (invented name: not in the debug info)
+    void CreateSemas();
 };
 
 #endif // RINGBUFF_H

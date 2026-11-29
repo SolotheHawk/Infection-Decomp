@@ -20,6 +20,22 @@ inline BlockInfo *ccRingBufferTh::NextBlock( BlockInfo *b )
 
 /*
 ================
+ccRingBufferTh::CreateSemas
+================
+*/
+inline void ccRingBufferTh::CreateSemas()
+{
+    SemaParam sema;
+
+    sema.currentCount = 1;
+    sema.maxCount = 1;
+    sema.initCount = 0;
+    wsema = CreateSema( &sema );
+    rsema = CreateSema( &sema );
+}
+
+/*
+================
 ccRingBufferTh::ccRingBufferTh
 ================
 */
@@ -81,9 +97,11 @@ ccRingBufferTh::OpenBufferData
 */
 void ccRingBufferTh::OpenBufferData( void *adrs, unsigned int size, unsigned int bsize )
 {
+    unsigned int brest;
     unsigned int bnum;
 
-    bnum = ( size + bsize - 1 ) / bsize;
+    brest = size + bsize - 1;
+    bnum = brest / bsize;
     OpenBuffer( adrs, bsize, bnum );
     buffType = 1;
 }
@@ -105,14 +123,8 @@ ccRingBufferTh::OpenBuffer
 */
 void ccRingBufferTh::OpenBuffer( void *adrs, unsigned int bsize, unsigned int bnum )
 {
-    SemaParam sema;
-
     CloseBuffer();
-    sema.currentCount = 1;
-    sema.maxCount = 1;
-    sema.initCount = 0;
-    wsema = CreateSema( &sema );
-    rsema = CreateSema( &sema );
+    CreateSemas();
     blockSize = bsize;
     blockNum = bnum;
     buffSize = bsize * bnum;
@@ -438,7 +450,10 @@ ccRingBufferTh::SetReadPointer
 */
 void ccRingBufferTh::SetReadPointer( void *adrs )
 {
-    rblock = &blockInfo[( (char *)adrs - buffAdrs ) / blockSize];
+    unsigned int cnt;
+
+    cnt = ( (char *)adrs - buffAdrs ) / blockSize;
+    rblock = &blockInfo[cnt];
     rbptr = (char *)adrs;
     rbend = rblock->adrs + blockSize;
 }
@@ -464,13 +479,9 @@ ccRingBufferTh::ReadU16
 */
 unsigned short ccRingBufferTh::ReadU16()
 {
-    char *p;
-
     if ( rbptr < rbend || CheckReadBlock( 0 ) )
     {
-        p = rbptr;
-        rbptr = p + 2;
-        return *(unsigned short *)p;
+        return *( (unsigned short *&)rbptr )++;
     }
     return 0;
 }
@@ -482,13 +493,9 @@ ccRingBufferTh::ReadS16
 */
 short ccRingBufferTh::ReadS16()
 {
-    char *p;
-
     if ( rbptr < rbend || CheckReadBlock( 0 ) )
     {
-        p = rbptr;
-        rbptr = p + 2;
-        return *(short *)p;
+        return *( (short *&)rbptr )++;
     }
     return 0;
 }
@@ -500,13 +507,9 @@ ccRingBufferTh::ReadU32
 */
 unsigned int ccRingBufferTh::ReadU32()
 {
-    char *p;
-
     if ( rbptr < rbend || CheckReadBlock( 0 ) )
     {
-        p = rbptr;
-        rbptr = p + 4;
-        return *(unsigned int *)p;
+        return *( (unsigned int *&)rbptr )++;
     }
     return 0;
 }
@@ -518,13 +521,9 @@ ccRingBufferTh::ReadS32
 */
 int ccRingBufferTh::ReadS32()
 {
-    char *p;
-
     if ( rbptr < rbend || CheckReadBlock( 0 ) )
     {
-        p = rbptr;
-        rbptr = p + 4;
-        return *(int *)p;
+        return *( (int *&)rbptr )++;
     }
     return 0;
 }
@@ -536,13 +535,9 @@ ccRingBufferTh::ReadFloat
 */
 float ccRingBufferTh::ReadFloat()
 {
-    char *p;
-
     if ( rbptr < rbend || CheckReadBlock( 0 ) )
     {
-        p = rbptr;
-        rbptr = p + 4;
-        return *(float *)p;
+        return *( (float *&)rbptr )++;
     }
     return 0.0f;
 }
@@ -554,7 +549,6 @@ ccRingBufferTh::ReadStruct
 */
 void ccRingBufferTh::ReadStruct( void *data, unsigned int size )
 {
-    char *p;
     unsigned int i;
     unsigned int size1;
     unsigned int rsize;
@@ -574,23 +568,17 @@ void ccRingBufferTh::ReadStruct( void *data, unsigned int size )
         }
         for ( i = 0; i < size1 / 4; i++ )
         {
-            p = rbptr;
-            rbptr = p + 4;
-            *(unsigned int *)data = *(unsigned int *)p;
+            *(unsigned int *)data = *( (unsigned int *&)rbptr )++;
             data = (char *)data + 4;
         }
         if ( size1 / 2 % 2 )
         {
-            p = rbptr;
-            rbptr = p + 2;
-            *(unsigned short *)data = *(unsigned short *)p;
+            *(unsigned short *)data = *( (unsigned short *&)rbptr )++;
             data = (char *)data + 2;
         }
         if ( size1 % 2 )
         {
-            p = rbptr;
-            rbptr = p + 1;
-            *(unsigned char *)data = *(unsigned char *)p;
+            *(unsigned char *)data = *( (unsigned char *&)rbptr )++;
             data = (char *)data + 1;
         }
     }
