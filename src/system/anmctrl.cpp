@@ -87,9 +87,11 @@ void ccAnmCtrlColor_Set( float *val, char * &work, unsigned int time, unsigned i
     case ANMCTRL_NONE:
         break;
     case ANMCTRL_FIX:
+    {
         ccSetColor( val, ( (ccAnmCtrlColorFix *)work )->val, 1.0f );
         work += sizeof( ccAnmCtrlColorFixWork );
         break;
+    }
     case ANMCTRL_LINER:
     {
         ccAnmCtrlColorLinerWork *w = (ccAnmCtrlColorLinerWork *)work;
