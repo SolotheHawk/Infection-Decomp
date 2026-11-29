@@ -49,18 +49,17 @@ static void ccDestGimBox( ccEntryObj *obj )
 ccGimBox::ccGimBox
 ================
 */
-#ifdef NON_MATCHING // 004534a0 __ct__8ccGimBoxFP7ccEntry OPEN: lccsc/clump/chunk register assignment differs (s0/s3/s2 vs s2/s0/s3), 138 words (AGENTS.md, inline context)
 ccGimBox::ccGimBox( ccEntry *ent )
 {
-    ccCondition *mycon;
+    ccEntryParam *lep;
     float lposp[4];
+    ccCharBaseParam *bParam;
+    ccStream *lccsc;
+    ccClump *lclump;
+    ccAnm *lanm;
     char cmpName[30];
     char anmName[30];
-    ccAnm *lanm;
-    ccClump *lclump;
-    ccStream *lccsc;
-    ccCharBaseParam *bParam;
-    ccEntryParam *lep;
+    ccCondition *mycon;
 
     lep = ent->ep;
     ccEntryParamCopy( &entParam, lep );
@@ -136,8 +135,7 @@ ccGimBox::ccGimBox( ccEntry *ent )
     lclump = new ccClump( (ccClumpChunk *)lccsc->GetChunk( cmpName ) );
     clump = lclump;
     ccEntryChangeCLUT( ent, lclump );
-    lanm = new ccAnm;
-    anm = lanm;
+    lanm = anm = new ccAnm;
     lanm->ApplyClump( lclump, lccsc );
     lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunk( anmName ), 0 );
     switch ( gimId )
@@ -147,11 +145,8 @@ ccGimBox::ccGimBox( ccEntry *ent )
     case 5:
         switch ( entParam.param[2] )
         {
-        case 0:
-        case 1:
-        case 2:
-            break;
         case -1:
+        default:
             switch ( ccRand() & 3 )
             {
             case 0:
@@ -165,6 +160,10 @@ ccGimBox::ccGimBox( ccEntry *ent )
                 entParam.param[2] = 2;
                 break;
             }
+            break;
+        case 0:
+        case 1:
+        case 2:
             break;
         }
         break;
@@ -190,7 +189,6 @@ ccGimBox::ccGimBox( ccEntry *ent )
     boxRadiate = entryBoxRadiate( this );
     destFunc = ccDestGimBox;
 }
-#endif
 
 /*
 ================
