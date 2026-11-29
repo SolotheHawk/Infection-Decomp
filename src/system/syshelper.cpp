@@ -52,37 +52,30 @@ int ccCmpChunkPathName( char const *cpath, char const *cname, ccChunkIndex *inde
 ccSetSearchChunkName
 ================
 */
-#ifdef NON_MATCHING // 001019d0 ccSetSearchChunkName__FR17ccSearchChunkNamePCc open: retail enters the first loop through its bottom test (i not constant-folded) and keeps f in t1/i in t0 (22 of 35 words)
 void ccSetSearchChunkName( ccSearchChunkName &tmp, char const *name )
 {
-    unsigned int i;
+    int i;
     int f;
-    char c;
 
     f = 0;
-    i = 0;
-    while ( i < 30 )
+    for ( i = 0; i < sizeof( tmp.name ); i++ )
     {
-        c = name[i];
-        if ( c == '?' || c == '*' )
+        if ( name[i] == '?' || name[i] == '*' )
         {
             f = 1;
         }
-        if ( c == 0 )
+        if ( name[i] == 0 )
         {
             break;
         }
-        tmp.name[i] = c;
-        i++;
+        tmp.name[i] = name[i];
     }
-    while ( i < 30 )
+    for ( ; i < sizeof( tmp.name ); i++ )
     {
         tmp.name[i] = 0;
-        i++;
     }
     tmp.flag = f != 0;
 }
-#endif
 
 /*
 ================
