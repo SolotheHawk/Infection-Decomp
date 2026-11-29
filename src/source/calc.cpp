@@ -285,7 +285,6 @@ float ccGetDist3D( float *pos0, float *pos1 )
 ccGetDircChg
 ================
 */
-#ifdef NON_MATCHING // 001d9eb0 ccGetDircChg__Fssi OPEN: 5 words differ: retail keeps the sign-extended difference and ld in a0, this body puts the difference in v0 and hoists nothing else
 short ccGetDircChg( short nd, short td, int param )
 {
     long rd;
@@ -294,12 +293,13 @@ short ccGetDircChg( short nd, short td, int param )
     long hd;
     long d;
 
-    rd = td - nd;
+    ld = rd = td - nd;
     if ( rd == 0 )
     {
         return 0;
     }
-    ld = ( rd & 0xffff ) << 4;
+    ld &= 0xffff;
+    ld <<= 4;
     fd = 0x100000;
     hd = 0x80000;
     if ( ld > hd )
@@ -360,7 +360,6 @@ short ccGetDircChg( short nd, short td, int param )
     }
     return d;
 }
-#endif
 
 /*
 ================
