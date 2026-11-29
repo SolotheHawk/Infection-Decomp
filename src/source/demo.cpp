@@ -59,13 +59,22 @@ static void ccThDemoDelete( void *data )
 
 /*
 ================
+SetDispFlag
+
+invented name: sets dtMenu's display flag (retail inlines it: the LogoMain loop loads
+dtMenu before the flag, as for an inline helper's object; it belongs to ccDtMenu in evmng.h)
+================
+*/
+static inline void SetDispFlag( ccDtMenu *menu, short flag )
+{
+    menu->dispFlag = flag;
+}
+
+/*
+================
 ccThDemo
 ================
 */
-// 3 words off: in the LogoMain loop retail loads dtMenu into v1 before the 1
-// it stores (the else branch above loads it after); a block-local copy of
-// dtMenu reproduces that, but retail's debug info records no such block
-#ifdef NON_MATCHING // 00400900 ccThDemo__FPv
 void ccThDemo( void *data )
 {
     int cnt;    // recorded by the debug info, never used
@@ -89,12 +98,12 @@ void ccThDemo( void *data )
     {
         flg = 0;
         ResetOpFlg = 1;
-        dtMenu->dispFlag = 0;
+        SetDispFlag( dtMenu, 0 );
     }
     else
     {
         flg = 1;
-        dtMenu->dispFlag = 1;
+        SetDispFlag( dtMenu, 1 );
         ccSetMainVol( saveData->mainVol );
         ccSqPlay( 0 );
     }
@@ -108,7 +117,7 @@ void ccThDemo( void *data )
             tsm->Breath( 1 );
             if ( flg )
             {
-                dtMenu->dispFlag = 1;
+                SetDispFlag( dtMenu, 1 );
             }
         }
         open->PlayOpeningStream();
@@ -136,7 +145,7 @@ void ccThDemo( void *data )
         case 5:
             ccSqStop( 0 );
             flg = 0;
-            dtMenu->dispFlag = 0;
+            SetDispFlag( dtMenu, 0 );
             open->m_LogoAct = 3;
             break;
         }
@@ -149,4 +158,3 @@ void ccThDemo( void *data )
         tsm->Breath( 1 );
     }
 }
-#endif
