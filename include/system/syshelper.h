@@ -17,6 +17,9 @@ struct ccSearchChunkName;
 class ccSubstSearchResult
 {   // size 0x8
 public:
+    // inline constructor and destructor (retail has no out-of-line copy; TOBJ::Draw expands both)
+    ccSubstSearchResult( unsigned short tSize ) { tbl = 0; Reset( tSize ); }
+    ~ccSubstSearchResult() { if ( tbl ) { delete[] tbl; } }
     void SetTbl( void *data, unsigned short ccstag );
     void Reset( unsigned short tSize );
 

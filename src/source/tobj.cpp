@@ -97,27 +97,16 @@ void TOBJ::Init( ccStream *ccsp, char *name, int t )
 TOBJ::Draw
 ================
 */
-#ifdef NON_MATCHING // 005d08d0 Draw__4TOBJFv OPEN: 60 of 309 words, ccDrawEnv::active loaded before the shadowAlpha value, anm->localtp constant order, type in a2 (AGENTS.md, inline context); also stand-ins (ccAnm animate helper, ccSubstSearchResult inline ctor/dtor, ccSubstSearchTbl layout)
-// Parked: retail expands an inline ccAnm animate helper (it belongs in libccs2.h) and
-// ccSubstSearchResult's inline constructor and destructor (they belong in syshelper.h, with
-// ccSubstSearchTbl's definition). the explicit Reset and delete[] and the adrs cast stand
-// in for them.
-
+#ifdef NON_MATCHING // 005d08d0 Draw__4TOBJFv OPEN: 60 of 309 words; retail loads anm before the localtp constant (both stores), keeps type in a2 where this build uses a0, and one word of size elsewhere (AGENTS.md, inline context)
 void TOBJ::Draw()
 {
     float dogPos[4];
     float dogRot[4];
     ccCoord *coord;
-    ccSubstSearchResult result;
+    ccSubstSearchResult result( 64 );
 
-    result.tbl = 0;
-    result.Reset( 64 );
     if ( sleep )
     {
-        if ( result.tbl )
-        {
-            delete[] result.tbl;
-        }
         return;
     }
     anm->Animate();
@@ -182,7 +171,7 @@ void TOBJ::Draw()
             dogRot[2] = rot[2];
             result.num = 0;
             anm->GetSubstAdrs( "OBJ_dummy_rei0", &result );
-            coord = *(ccCoord **)result.tbl;
+            coord = (ccCoord *)result.tbl[0].adrs;
             if ( coord->parent == 0 )
             {
                 sceVu0CopyMatrix( coord->lwMatrix, coord->matrix );
@@ -196,7 +185,7 @@ void TOBJ::Draw()
             dog[0]->SetMatrix_PosRotZYX( dogPos, dogRot );
             result.num = 0;
             anm->GetSubstAdrs( "OBJ_dummy_rei1", &result );
-            coord = *(ccCoord **)result.tbl;
+            coord = (ccCoord *)result.tbl[0].adrs;
             if ( coord->parent == 0 )
             {
                 sceVu0CopyMatrix( coord->lwMatrix, coord->matrix );
@@ -236,10 +225,6 @@ void TOBJ::Draw()
             dog[1]->Draw();
         }
         ccDrawEnv::active->shadowPacket = worldman->shadow;
-    }
-    if ( result.tbl )
-    {
-        delete[] result.tbl;
     }
 }
 #endif
