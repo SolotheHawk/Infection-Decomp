@@ -57,7 +57,10 @@ ccThGameOver
 #ifdef NON_MATCHING // 00516a80 ccThGameOver__FP6ccTscb
 // Parked: retail expands an inline ccLayer constructor (packetCtrl, sort.root = 0, Init( 129, 0 ));
 // it would belong in syslayer.h. ccLayerX stands in for it; 16 words differ (the stand-in's
-// temporaries: retail keeps the new result in s1 and tests it directly).
+// temporaries: retail keeps the new result in s1 and tests it directly). Tried in syslayer.h:
+// ccLayer( short pri, ccView *view ) { sort.root = 0; Init( pri, view ); }: 77 words (size differs,
+// frame 96 for retail's 112: retail keeps the object on the stack at sp+108 inside the constructor,
+// as a nested inline would).
 struct ccLayerX : public ccLayer
 {
     ccLayerX()
