@@ -513,19 +513,13 @@ void ccSetRad( float *ndp, float td, float param )
 
 /*
 ================
-ccSetRadDisperse
+AddRad
 ================
 */
-#ifdef NON_MATCHING // 001da4a0 ccSetRadDisperse__FPff MATCH-PENDING: byte-exact only with the unrecorded float temp r (retail converts the double product to float twice); the inlined ccRandF does not reproduce it
-void ccSetRadDisperse( float *nrp, float dsp )
+// adds r to the angle nr and wraps it into -PI..PI (invented name: retail inlines it into
+// ccSetRadDisperse; the double offset converts to its float parameter)
+static inline void AddRad( float &nr, float r )
 {
-    float nr;
-    float r;
-    int rnd;
-
-    nr = *nrp;
-    rnd = genrand();
-    r = dsp * ( rnd / 2147483648.0 );
     nr += r;
     if ( nr > PI )
     {
@@ -535,9 +529,21 @@ void ccSetRadDisperse( float *nrp, float dsp )
     {
         nr += PI * 2;
     }
+}
+
+/*
+================
+ccSetRadDisperse
+================
+*/
+void ccSetRadDisperse( float *nrp, float dsp )
+{
+    float nr;
+
+    nr = *nrp;
+    AddRad( nr, dsp * ( ccRand() / 2147483648.0 ) );
     *nrp = nr;
 }
-#endif
 
 /*
 ================
