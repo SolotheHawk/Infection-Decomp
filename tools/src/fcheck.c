@@ -277,18 +277,6 @@ static int RSymFirst( const char *name )
 }
 
 /* a retail symbol's value by name (a defined one); 0 if there is none */
-static int RSymByName( const char *name, uint32_t *value )
-{
-    int k = RSymFirst( name );
-    for ( ; k >= 0 && k < (int)g_rnsym - 1 && !strcmp( RSymName( g_rbyName[k] ), name ); k++ )
-        if ( rd16( g_relf + g_rsym + g_rbyName[k] * 16 + 14 ) != 0 )
-        {
-            *value = RSymValue( g_rbyName[k] );
-            return 1;
-        }
-    return 0;
-}
-
 /* the object's REL entry at section `shndx` offset `off` (any type); returns its symbol index + 1, or 0 */
 static uint32_t ObjRelAt( const Obj *ob, uint32_t shndx, uint32_t off, uint8_t *type )
 {
@@ -308,7 +296,24 @@ static uint32_t ObjRelAt( const Obj *ob, uint32_t shndx, uint32_t off, uint8_t *
 
 /* the retail address an object symbol + addend stands for: a named symbol through retail's symbol of that
    name, a place inside a function's section (a switch's case label) through the function table */
-static int RetailAddrOf( const Obj *ob, uint32_t symIdx, int32_t add, uint32_t *addr )
+/* several retail objects can share a name (file statics: three units each have a markPosTbl and markerTbl1..4):
+   the one nearest NEAR, the retail address of the object holding the pointer, is the same unit's copy */
+static int RSymByNameNear( const char *name, uint32_t near, uint32_t *value )
+{
+    int k = RSymFirst( name ), found = 0;
+    uint32_t best = 0;
+    for ( ; k >= 0 && k < (int)g_rnsym - 1 && !strcmp( RSymName( g_rbyName[k] ), name ); k++ )
+    {
+        uint32_t v = RSymValue( g_rbyName[k] ), d, bd;
+        if ( rd16( g_relf + g_rsym + g_rbyName[k] * 16 + 14 ) == 0 ) continue;
+        d = v > near ? v - near : near - v; bd = best > near ? best - near : near - best;
+        if ( !found || d < bd ) { best = v; found = 1; }
+    }
+    if ( found ) *value = best;
+    return found;
+}
+
+static int RetailAddrOf( const Obj *ob, uint32_t symIdx, int32_t add, uint32_t *addr, uint32_t near )
 {
     const uint8_t *s = Sym( ob, symIdx );
     const char *n = SymName( ob, symIdx );
@@ -316,7 +321,7 @@ static int RetailAddrOf( const Obj *ob, uint32_t symIdx, int32_t add, uint32_t *
     uint32_t i, v;
     if ( ( s[12] & 0xf ) != 3 && !IsAnonName( n ) )
     {
-        if ( !RSymByName( n, &v ) ) return 0;
+        if ( !RSymByNameNear( n, near, &v ) ) return 0;
         *addr = v + add;
         return 1;
     }
@@ -414,7 +419,7 @@ static const char *SameReferent( const Obj *ob, const ORel *orl, int32_t oadd, c
             if ( rs && rtype == R_MIPS_32 )
             {
                 uint32_t want;
-                int named = RetailAddrOf( ob, rs - 1, (int32_t)rd32( od + k ), &want );
+                int named = RetailAddrOf( ob, rs - 1, (int32_t)rd32( od + k ), &want, rtarget );
                 /* a table of string pointers (char *names[] = { "...", ... }) points at anonymous literals */
                 if ( named ? want != rd32( rd + k ) : SamePointee( ob, rs - 1, rd32( od + k ), rd32( rd + k ), o, OVL_MAIN ) != 1 )
                 {
@@ -769,7 +774,7 @@ static void CheckData( const Obj *ob, uint32_t symIdx, int unitOvl )
             if ( rs && rtype == R_MIPS_32 )
             {
                 uint32_t want;
-                if ( !RetailAddrOf( ob, rs - 1, (int32_t)rd32( od + k ), &want ) )
+                if ( !RetailAddrOf( ob, rs - 1, (int32_t)rd32( od + k ), &want, raddr ) )
                 {
                     /* an anonymous target (a string literal): compare what it points at by content; the target
                        may sit in the unit's overlay while the object itself is in main's small data */
