@@ -546,8 +546,8 @@ int ccBossCam::CheckMoveCamera()
     short cou;
     int FLG;
 
-    cou = 0xffff;
-    FLG = cou;
+    FLG = 0xffff;
+    cou = count;
     FLG &= count;
     return FLG;
 }
