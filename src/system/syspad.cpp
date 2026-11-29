@@ -117,7 +117,7 @@ void ccPad::Init( unsigned char _port, unsigned char _slot )
     repeatCnt = 0;
     for ( i = 0; i < 12; i++ )
     {
-        pow[0] = 0;
+        pow[0] = 0;   // retail clears only pow[0], twelve times
     }
     status = 0;
     id = 0;
@@ -568,13 +568,13 @@ ccPadThread
 */
 void ccPadThread( ccTscb *tscb )
 {
-    ccPad *pad0;
-    ccPad *pad1;
+    ccPad *pad0;                             // named so in the retail debug info
+    ccPad *pad1;                             // named so in the retail debug info
 
     tscb->name = "PAD";
     tscb->mask |= 3;
-    pad0 = &ccSys->pad[0];
-    pad1 = &ccSys->pad[1];
+    pad0 = &ccSys->pad[0];                   // ccSystem::pad: named so in the retail debug info
+    pad1 = &ccSys->pad[1];                   // ccSystem::pad: retail debug info
     while ( scePadInit( 0 ) != 1 )
     {
         tscb->Breath( 1 );

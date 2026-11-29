@@ -194,7 +194,7 @@ system/sysframe.cpp	-O4,p	probe (all 6 match; -O2 matches none, -O3/-O4 lose the
 system/syshelper.cpp	-O4,p	MIXED delay 8/13: check per function
 system/syslayer.cpp	-O4,p	probe: ccLayer::Del
 system/sysmem.cpp	-O4,p	probe (ccMalloc, ccFree, operator new; -O2 schedules none of them)
-system/syspad.cpp	-O4,p	delay 5/6
+system/syspad.cpp	-O4,p	all 6 match at -O4,p (delay 5/6)
 system/syspcm.cpp	-O4,p	delay 8/9; GetWriteBlock, ccPsmSoundPlayTh match at -O4,p (seven more exact with probe declarations)
 system/system.cpp	-O4,p	delay 12/13
 system/sysview.cpp	-O4,p	delay 8/8
