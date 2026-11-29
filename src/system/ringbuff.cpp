@@ -288,6 +288,10 @@ void ccRingBufferTh::SetWriteBlock( unsigned int wsize )
 ccRingBufferTh::CancelReadBlock
 ================
 */
+// 00156300 CancelReadBlock__14ccRingBufferThFv: 55 words differ. Retail tests rblock->state twice through
+// separate loads (the second via a precomputed &rblock->state in a1), keeps rblock in a2 for the size
+// store, and uses movz for the wrap; this body compiles to a CSE'd state load and a branch for the wrap
+#ifdef NON_MATCHING // 00156300 CancelReadBlock__14ccRingBufferThFv
 void ccRingBufferTh::CancelReadBlock()
 {
     int f;
@@ -320,6 +324,7 @@ void ccRingBufferTh::CancelReadBlock()
         EIntr();
     }
 }
+#endif
 
 /*
 ================
@@ -547,16 +552,14 @@ ccRingBufferTh::ReadStruct
 */
 void ccRingBufferTh::ReadStruct( void *data, unsigned int size )
 {
+    char *p;
     unsigned int i;
     unsigned int size1;
     unsigned int rsize;
-    char *dst;
-    char *p;
 
-    dst = (char *)data;
     while ( size )
     {
-        if ( rbptr >= rbend && CheckReadBlock( 0 ) < size )
+        if ( rbptr >= rbend && size > CheckReadBlock( 0 ) )
         {
             continue;
         }
@@ -565,28 +568,28 @@ void ccRingBufferTh::ReadStruct( void *data, unsigned int size )
         size -= size1;
         if ( !size1 )
         {
-            break;
+            continue;
         }
         for ( i = 0; i < size1 / 4; i++ )
         {
             p = rbptr;
             rbptr = p + 4;
-            *(unsigned int *)dst = *(unsigned int *)p;
-            dst += 4;
+            *(unsigned int *)data = *(unsigned int *)p;
+            data = (char *)data + 4;
         }
-        if ( size1 & 2 )
+        if ( size1 / 2 % 2 )
         {
             p = rbptr;
             rbptr = p + 2;
-            *(unsigned short *)dst = *(unsigned short *)p;
-            dst += 2;
+            *(unsigned short *)data = *(unsigned short *)p;
+            data = (char *)data + 2;
         }
-        if ( size1 & 1 )
+        if ( size1 % 2 )
         {
             p = rbptr;
             rbptr = p + 1;
-            *dst = *p;
-            dst += 1;
+            *(unsigned char *)data = *(unsigned char *)p;
+            data = (char *)data + 1;
         }
     }
 }
