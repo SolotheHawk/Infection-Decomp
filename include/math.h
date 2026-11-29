@@ -8,6 +8,8 @@ extern "C" {
 #endif
 
 double atan2( double y, double x );
+float atan2f( float y, float x );
+float sqrtf( float x );
 double fabs( double x );
 float sinf( float x );
 float cosf( float x );

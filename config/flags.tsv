@@ -37,7 +37,7 @@ source/boss08_c.cpp	-O2	delay 0/58
 source/bosscam.cpp	-O2	delay 0/12
 source/bosseff.cpp	-O2	delay 0/200
 source/bosseff.h	-O2	default
-source/calc.cpp	-O2	delay 0/23
+source/calc.cpp	-O2,p -inline auto	probe (ccGetDirc0, ccGetCameraTransparency and 14 more match; loop-exit nop needs ,p; ccGetDist3D is out of line and inlined into ccGetCameraTransparency, which only -inline auto does)
 source/camera.cpp	-O2	delay 0/28
 source/ccnavi.cpp	-O2	delay 0/32
 source/common.cpp	-O2	delay 0/59
