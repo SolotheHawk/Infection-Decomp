@@ -742,13 +742,21 @@ static void CheckData( const Obj *ob, uint32_t symIdx, int unitOvl )
     if ( g_onlySym && strcmp( name, g_onlySym ) ) return;
     if ( rd32( sec + 4 ) == 8 ) return; /* .bss: no content */
     od = ob->b + rd32( sec + 16 ) + value;
-    for ( int c = RSymFirst( name ); c >= 0 && c < (int)g_rnsym - 1 && !strcmp( RSymName( g_rbyName[c] ), name ); c++ )
+    /* retail objects of this name; a static local (`name$N`) by name up to its counter, as SameReferent */
+    uint32_t cand[64];
+    int nc = 0;
+    for ( int c = RSymFirst( name ); c >= 0 && c < (int)g_rnsym - 1 && !strcmp( RSymName( g_rbyName[c] ), name ) && nc < 64; c++ )
+        cand[nc++] = g_rbyName[c];
+    if ( !nc && strchr( name, '$' ) )
+        for ( i = 1; i < g_rnsym && nc < 64; i++ )
+            if ( SameStaticLocal( RSymName( i ), name ) ) cand[nc++] = i;
+    for ( int c = 0; c < nc; c++ )
     {
-        const uint8_t *r = g_relf + g_rsym + ( i = g_rbyName[c] ) * 16;
+        const uint8_t *r = g_relf + g_rsym + ( i = cand[c] ) * 16;
         uint32_t raddr = rd32( r + 4 ), rsize = rd32( r + 8 );
         int o, ovl = -1;
         const uint8_t *rd;
-        if ( ( r[12] & 0xf ) != 1 || strcmp( RSymName( i ), name ) ) continue; /* STT_OBJECT of that name */
+        if ( ( r[12] & 0xf ) != 1 ) continue; /* STT_OBJECT */
         for ( o = 0; o < NUM_OVL; o++ ) if ( g_ovl[o].shndx == rd16( r + 14 ) ) ovl = o;
         if ( ovl < 0 ) continue;
         ncand++;
