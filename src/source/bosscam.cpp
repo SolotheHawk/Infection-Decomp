@@ -260,27 +260,30 @@ void ccBossCam::SetFreeCamPosView( float *pos, float *view )
 ccBossCam::Pad_Control
 ================
 */
-#ifdef NON_MATCHING // 004602a0 Pad_Control__9ccBossCamFv
 void ccBossCam::Pad_Control()
 {
     float pow;
     float DircR;
-    int PadMoveFlg;
     char ExLockFlg;
+    int PadMoveFlg;
 
     PadMoveFlg = -1;
-    ExLockFlg = ( ExLock >> 4 | ExLock & 1 ) ^ 1;
+    ExLockFlg = (char)( ExLock >> 4 | ExLock & 1 ) ^ 1;
     DircR = ccSys->pad[0].dircR;
     CameraType = checkCameraCtrlType();
     switch ( CameraType )
     {
-    case 0:
     case 1:
+    case 0:
         if ( ExLockFlg )
         {
-            if ( ccSys->pad[0].powR >= 2 )
+            if ( ccSys->pad[0].powR > 1 )
             {
-                if ( DircR > 2.3561945f || DircR < -2.3561945f )
+                if ( DircR > 2.3561945f )
+                {
+                    PadMoveFlg = 0;
+                }
+                else if ( DircR < -2.3561945f )
                 {
                     PadMoveFlg = 0;
                 }
@@ -334,7 +337,7 @@ void ccBossCam::Pad_Control()
                 }
                 else if ( ccSys->pad[0].direct & 4 )
                 {
-                    if ( ccSys->pad[0].pow[8] >= 156 )
+                    if ( ccSys->pad[0].pow[8] > 155 )
                     {
                         pow += 0.0008f * ( ccSys->pad[0].pow[8] - 155 );
                     }
@@ -353,7 +356,7 @@ void ccBossCam::Pad_Control()
                 }
                 else if ( ccSys->pad[0].direct & 8 )
                 {
-                    if ( ccSys->pad[0].pow[9] >= 156 )
+                    if ( ccSys->pad[0].pow[9] > 155 )
                     {
                         pow += 0.0008f * ( ccSys->pad[0].pow[9] - 155 );
                     }
@@ -381,8 +384,8 @@ void ccBossCam::Pad_Control()
             }
         }
         break;
-    case 2:
     case 3:
+    case 2:
         if ( ExLockFlg )
         {
             if ( ccSys->pad[0].direct & 2 )
@@ -439,7 +442,6 @@ void ccBossCam::Pad_Control()
         break;
     }
 }
-#endif
 
 /*
 ================
