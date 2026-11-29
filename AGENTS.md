@@ -40,10 +40,14 @@ info (every type, member, parameter and local, with locals' registers), line tab
   - A global every retail access reaches absolutely (`lui`/`lw`), never gp-relative, is declared
     `__attribute__( ( section( ".data" ) ) )` (`volumeNum` in `mcard.h`).
   - `-g` doesn't change code; it gives every function its own section, as in retail.
-  - **Inline definition order changes code.** How many inline functions a unit has seen defined before a call
-    changes the order MW evaluates an inlined helper's arguments in (area03's fog helper matches only after three
-    other inlines; the enemy units' float-argument walls look the same). When the order of argument loads is
-    the only difference, look for a missing or misplaced inline helper before calling it a wall.
+  - **Inline context changes argument order.** When an inlined helper's argument loads come out in a different
+    order and nothing else differs, the cause is compile context, not the call: the definition parsed just
+    before the helper changes the order, together with the unit's own code. Tested and ruled out: the number
+    of inline definitions, identifier lengths, header declarations, include order, data-table order, and
+    compiling units in one invocation. Retail itself orders the same helper differently in area02 and area03,
+    so one header placement can't satisfy every unit (`ccSetFog` and `ccSetBGColor` in `system.h` are placed
+    for area02 and area07). Treat such a function as a permuter-class wall: park it
+    `OPEN: ... (AGENTS.md, inline context)` and move on.
 - **SCE SDK libraries** (ee-gcc 2.9x): prebuilt library code, linked from the original bytes, not decompiled,
   not counted. **MSL** (Metrowerks' C++ library: `std::vector` and friends): the same.
 - Disassembler: `tools/binutils/mips-ps2-decompals-objdump`. Downloaded toolchains live in `compilers/`,
