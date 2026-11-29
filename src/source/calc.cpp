@@ -81,19 +81,18 @@ static unsigned long genrand()
 ccInitRand
 ================
 */
-#ifdef NON_MATCHING // 001d9900 ccInitRand__Fv MATCH-PENDING: byte-exact only with "& 0x1f" on the loop condition (retail masks the sltu result with 0x1f); source for that mask not found
 void ccInitRand()
 {
     int i;
 
     sgenrand( 4352 );
-    for ( i = 0; ( (unsigned int)i < ccSys->count ) & 0x1f; i++ )
+    // as retail: '<' binds tighter than '&', so the mask applies to the comparison, not to count
+    for ( i = 0; i < ccSys->count & 0x1f; i++ )
     {
         ccRand();
         ccRandS();
     }
 }
-#endif
 
 /*
 ================
