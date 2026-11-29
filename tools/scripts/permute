@@ -49,6 +49,8 @@ src=src/$u
 export MWCIncludes=include
 $CC $cflags $uflags -DNON_MATCHING -Isrc -E "$src" > "$tmp/unit.i" 2> "$tmp/unit.err" ||
   { echo "permute: preprocessing failed"; cat "$tmp/unit.err"; exit 2; }
+# the compiler's output has CRLF line ends
+tr -d '\r' < "$tmp/unit.i" > "$tmp/unit.lf" && mv "$tmp/unit.lf" "$tmp/unit.i"
 span=$(awk -v q="$name" '
   # the character walk skips strings, character literals and comments; a definition is a depth-0 line that
   # names q followed by "(" and reaches "{" before ";"
@@ -140,59 +142,202 @@ fn=$decl$body
 defstr=""
 for d in "${defs[@]}"; do defstr="$defstr '$d'"; done
 
-# type names the body (or the signature) uses, declared to the parser only
+# ---- declarations for the parser only (PERM_PRETEND: parsed by pycparser, never compiled) -------------------
+# The permuter types every expression, so each name the body uses needs a declaration: data members and called
+# methods of the class and its bases, globals and file statics (dwarf1 var), enumerators, functions, and the
+# classes they reach as real struct definitions (flattened bases; dwarf1 type), a few levels deep.
+DW=iso/SLUS_202.67
+KWRE='unsigned|signed|short|int|long|char|float|double|void|const|struct|class|enum|union|static|inline|extern|volatile'
+mkdir -p "$tmp/ty"
 declared=$(grep -ohE '(\b(class|struct|union|enum)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*|\btypedef\b[^;{}]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*(\[[^]]*\])?[[:space:]]*;)' "$tmp/P.i" |
   sed -E 's/^(class|struct|union|enum)[[:space:]]+//; s/[[:space:]]*(\[[^]]*\])?[[:space:]]*;$//; s/^typedef.*[^A-Za-z0-9_]//' | sort -u)
 used=$(printf '%s' "$fn" | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | sort -u)
-pretend=$(comm -12 <(printf '%s\n' "$declared") <(printf '%s\n' "$used") | grep -v '^permuter_fn$' | sed 's/.*/typedef int &;/')
-# data members the body uses unqualified: the permuter types every name an expression names, so the members the
-# debug info records (class and bases) are declared to the parser as variables
-members=""
-if [[ $sym =~ ^(.+)__([0-9]+)([A-Za-z_].*)$ ]]; then
-  c=${BASH_REMATCH[3]:0:${BASH_REMATCH[2]}}
-  for ((depth = 0; depth < 8 && ${#c}; depth++)); do
-    t=$(tools/build/dwarf1 type iso/SLUS_202.67 "$c" 2>/dev/null)
-    members+=$(printf '%s\n' "$t" | sed -nE 's/^    (.*[^A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]*)((\[[0-9]+\])*)( : [0-9]+)?;  +\/\/.*$/\1\t\2\t\3/p')$'\n'
+grep -E '^typedef [^{}]*;$' "$tmp/P.i" | sed -E 's/ *__attribute__\( *\( *[A-Za-z_]+\( *[A-Za-z_0-9]+ *\) *\) *\)//' | sort -u > "$tmp/typedefs.txt"
+# the class's own data and its bases'
+dtype() { # NAME -> the dwarf1 type dump (cached), empty if none
+  [ -e "$tmp/ty/$1" ] || tools/build/dwarf1 type $DW "$1" 2>/dev/null | grep -v '^dwarf1:' > "$tmp/ty/$1"
+  cat "$tmp/ty/$1"
+}
+chain() { # CLASS -> CLASS and its bases, derived first
+  local c=$1 d t
+  for ((d = 0; d < 8 && ${#c}; d++)); do
+    echo "$c"; t=$(dtype "$c")
     c=$(printf '%s\n' "$t" | sed -nE '2s/^(class|struct) [A-Za-z0-9_]+ *: *([A-Za-z0-9_]+).*/\2/p')
   done
+}
+fields() { # CLASS -> "TYPE NAME[arr]" declarations, bit-field widths dropped, derived first, a name once
+  local c
+  for c in $(chain "$1"); do dtype "$c"; done | sed -nE 's/^    (.*[^A-Za-z0-9_ ].*|.*[A-Za-z0-9_]+.*);  +\/\/.*$/\1/p' |
+    sed -E 's/ : [0-9]+$//' | awk '{ n = $0; if (match(n, /\(\*[A-Za-z_0-9]+\)/)) n = substr(n, RSTART + 2, RLENGTH - 3); else { sub(/\[.*$/, "", n); sub(/^.*[^A-Za-z0-9_]/, "", n) } if (!(n in s)) { s[n] = 1; print } }'
+}
+hdr_sig() { # CLASS NAME -> "RET (*NAME)( PARAMS )" from the class declaration in the unit's text (first overload)
+  awk -v c="$1" -v m="$2" '
+    !inb && $0 ~ ("^(class|struct) " c "( *:.*)?( *\\{.*)?$") { inb = 1; depth = 0; started = 0 }
+    inb {
+      line = $0
+      if (depth == 1 && match(line, "(^|[^A-Za-z0-9_])" m " *\\(")) {
+        d = line; sub(/^(public|private|protected): */, "", d); sub(/^(virtual|static|inline) +/, "", d); sub(/^(virtual|static|inline) +/, "", d)
+        sub(/ *\{.*$/, "", d); sub(/ *;$/, "", d); sub(/\) *const$/, ")", d)
+        if (match(d, "^(.*[^A-Za-z0-9_])" m " *\\((.*)\\)$")) {
+          pre = substr(d, 1, index(d, m "(") - 1); if (pre == "") pre = substr(d, 1, index(d, m " (") - 1)
+          post = substr(d, length(pre) + length(m) + 1); sub(/^ */, "", post)
+          if (pre != "" && pre !~ /^ *$/) { print pre "(*" m ")" post; exit }
+        }
+      }
+      n = gsub(/\{/, "{", line); k = gsub(/\}/, "}", line); depth += n - k
+      if (depth > 0) started = 1
+      if (started && depth <= 0) exit
+    }' "$tmp/P.i"
+}
+method_sig() { # CLASSCHAIN NAME -> a member function pointer declaration "RET (*NAME)( PARAMS )" ; one definition only
+  local c f rows s sg
+  for c in $1; do
+    rows=$(awk -F'\t' -v f="$2" -v pat="__${#c}$c" '$6 == f && index($7, f pat) == 1' "$FT")
+    if [ -z "$rows" ]; then
+      hs=$(hdr_sig "$c" "$2"); [ -n "$hs" ] && { printf '%s\n' "$hs"; return 0; }
+      continue
+    fi
+    rows=$(printf '%s\n' "$rows" | head -1)   # an overload: the first
+    s=$(printf '%s' "$rows" | cut -f7)
+    sg=$(tools/build/dwarf1 func $DW "$s" 2>/dev/null | sed -n 2p)
+    case $sg in ""|*"&"*) return 1 ;; esac
+    printf '%s\n' "$sg" | sed -E "s/^(.*[^A-Za-z0-9_])$c::$2\((.*)\)\$/\1(*$2)(\2)/; s/^$c::$2\(/int (*$2)(/" | grep -q '(\*' || return 1
+    printf '%s\n' "$sg" | sed -E "s/^(.*[^A-Za-z0-9_ ] ?)$c::$2\((.*)\)\$/\1(*$2)(\2)/; s/^(.*[A-Za-z0-9_]) +$c::$2\((.*)\)\$/\1 (*$2)(\2)/"
+    return 0
+  done
+  return 1
+}
+cls=""; clschain=""
+if [[ $sym =~ ^(.+)__([0-9]+)([A-Za-z_].*)$ ]]; then cls=${BASH_REMATCH[3]:0:${BASH_REMATCH[2]}}; clschain=$(chain "$cls"); fi
+decls=""   # extern declarations, in order
+tq=""      # type names to define
+# the type names in a declaration: not the declared name, nor a function's parameter names
+typenames() {
+  printf '%s\n' "$1" | sed -E 's/^(extern|static) +//; s/\(\*[A-Za-z_0-9]+\)/(*)/g' |
+    awk '{
+      line = $0
+      # a function: return type, then each parameter without its name
+      if (match(line, /[A-Za-z_0-9]+ *\(/) && line !~ /^[^(]*\(\*\)/ ) {
+        pre = substr(line, 1, RSTART - 1); rest = substr(line, RSTART + RLENGTH); sub(/\).*$/, "", rest)
+        print pre; n = split(rest, ps, ",")
+        for (i = 1; i <= n; i++) { q = ps[i]; if (q !~ /\(/) sub(/[A-Za-z_0-9]+ *(\[[^]]*\])*;? *$/, "", q); print q }
+        next
+      }
+      if (line ~ /\(\*\)/) { print line; next }
+      sub(/[A-Za-z_0-9]+ *(\[[^]]*\])*;? *$/, "", line); print line
+    }' | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | grep -vxE "$KWRE"
+}
+addtypes() { tq+=$(printf '%s\n' "$1" | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | grep -vxE "$KWRE")$'\n'; }
+addvar() { decls+="$1"$'\n'; tq+=$(typenames "$1")$'\n'; }
+isdeclared() { grep -qxF -- "$1" <<<"$declared_names"; }
+declared_names=""
+# 1. data members of the class and its bases that the body names
+if [ -n "$cls" ]; then
+  while read -r fd; do
+    [ -n "$fd" ] || continue
+    n=$(printf '%s' "$fd" | awk '{ n = $0; if (match(n, /\(\*[A-Za-z_0-9]+\)/)) n = substr(n, RSTART + 2, RLENGTH - 3); else { sub(/\[.*$/, "", n); sub(/^.*[^A-Za-z0-9_]/, "", n) } print n }')
+    grep -qx "$n" <<<"$used" || continue
+    addvar "extern $fd;"; declared_names+="$n"$'\n'
+  done < <(fields "$cls")
 fi
-mtypes=""; mdecl=""
-while IFS=$'\t' read -r mt mn ma; do
-  [ -n "$mn" ] || continue
-  grep -qx "$mn" <<<"$used" || continue
-  grep -q "^extern .* $mn\b" <<<"$mdecl" && continue
-  mdecl+="extern $mt$mn$ma;"$'\n'
-  mtypes+=$(printf '%s' "$mt" | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | grep -vxE 'unsigned|signed|short|int|long|char|float|double|void|const|struct|class|enum|union')$'\n'
-done <<<"$members"
-# functions the body names, called or passed as a pointer (ccStartThread( ccThFellow01, ... )): prototypes from
-# the debug info (one definition by that name, no references)
-fdecl=""
-for f in $(printf '%s\n' "$used"); do
+# 2. member functions the body calls unqualified, and the classes' static members
+for f in $used; do
   case $f in permuter_*|if|while|for|switch|sizeof|return) continue ;; esac
-  [ "$(awk -F'\t' -v f="$f" '$6 == f' "$FT" | wc -l)" = 1 ] || continue
-  fs=$(awk -F'\t' -v f="$f" '$6 == f { print $7 }' "$FT")
-  sg=$(tools/build/dwarf1 func iso/SLUS_202.67 "$fs" 2>/dev/null | sed -n 2p)
-  case $sg in *"&"*|"") continue ;; esac
-  sg=$(printf '%s' "$sg" | sed -E "s/[A-Za-z_0-9]+::($f)\(/\1(/")
-  case $sg in *::*) continue ;; esac
-  fdecl+="extern $sg;"$'\n'
-  mtypes+=$(printf '%s' "$sg" | sed -E "s/\b$f\b.*//" | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | grep -vxE 'unsigned|signed|short|int|long|char|float|double|void|const|struct|class|enum|union|static|inline')$'\n'
-  mtypes+=$(printf '%s' "$sg" | sed -E "s/^[^(]*\(//; s/\)[^)]*\$//" | tr ',' '\n' | sed -E 's/[[:space:]]*$//; s/\(\*[[:space:]]*[A-Za-z_0-9]+[[:space:]]*\)/(*)/; /\(/!s/[A-Za-z_0-9]+$//' | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | grep -vxE 'unsigned|signed|short|int|long|char|float|double|void|const|struct|class|enum|union')$'\n'
+  grep -qxF "$f" <<<"$declared_names" && continue
+  sg=""
+  if [ -n "$clschain" ] && printf '%s' "$fn" | grep -qE "(^|[^A-Za-z0-9_>.])$f[[:space:]]*\("; then
+    sg=$(method_sig "$clschain" "$f") && { :; } || sg=""
+    if [ -n "$sg" ]; then
+      # as a plain function prototype for a bare call
+      proto=$(printf '%s' "$sg" | sed -E "s/\(\*$f\)/$f/")
+      addvar "extern $proto;"; declared_names+="$f"$'\n'; continue
+    fi
+  fi
+  # a free function named once
+  if [ "$(awk -F'\t' -v f="$f" '$6 == f && $7 !~ /__[0-9]/' "$FT" | wc -l)" = 1 ]; then
+    fs=$(awk -F'\t' -v f="$f" '$6 == f && $7 !~ /__[0-9]/ { print $7 }' "$FT")
+    sg=$(tools/build/dwarf1 func $DW "$fs" 2>/dev/null | sed -n 2p)
+    case $sg in ""|*"&"*|*::*) ;; *) addvar "extern $sg;"; declared_names+="$f"$'\n'; continue ;; esac
+  fi
+  # a global or file static
+  v=$(tools/build/dwarf1 var $DW "$f" 2>/dev/null | sed -n 1p)
+  case $v in ""|"dwarf1:"*) ;; *)
+    v=$(printf '%s' "$v" | sed -E 's/^static +//; s/;  +\/\/.*$//')
+    addvar "extern $v;"; declared_names+="$f"$'\n' ;;
+  esac
 done
-for t in $(printf '%s' "$mtypes" | sort -u); do
-  # a name already declared above (typedef int T;) needs no second declaration
-  grep -qE "^typedef .*\b$t;$" <<<"$pretend" && continue
-  # a plain scalar typedef of the unit is kept; anything else is an opaque struct to the parser
-  d=$(grep -hE "^typedef (unsigned |signed )?(char|short|int|long|float|double) $t;" "$tmp/P.i" | head -1)
-  pretend+=$'\n'${d:-typedef struct $t $t;}
+# 3. enumerators
+enums=$(grep -oE 'enum[^{;]*\{[^}]*\}' "$tmp/P.i" | sed -E 's/^[^{]*\{//; s/\}$//' | tr ',' '\n' | sed -E 's/^[[:space:]]*//; s/[[:space:]]*=.*$//; s/[[:space:]]*$//' | grep -E '^[A-Za-z_][A-Za-z0-9_]*$' | sort -u)
+for e in $(comm -12 <(printf '%s\n' "$enums") <(printf '%s\n' "$used")); do
+  grep -qxF "$e" <<<"$declared_names" || decls+="extern int $e;"$'\n'
 done
-pretend=$(printf '%s\n' "$pretend" | awk 'NF && !seen[$0]++')
-[ -n "$mdecl$fdecl" ] && pretend=$(printf '%s\n%s%s' "$pretend" "$mdecl" "$fdecl")
-# the aliases this script writes for C++-only tokens (new A, A::b, delete): declared to the parser as functions
-# where the body calls them, as variables where it names them
+# 4. the adapter's own aliases: typed where the debug info or the headers say
 for a in $(printf '%s' "$fn" | grep -oE '\bpermuter_(new|scope|delete)[A-Za-z0-9_]*' | sort -u); do
-  if printf '%s' "$fn" | grep -qE "\b$a[[:space:]]*\("; then pretend+=$'\n'"extern int $a();"; else pretend+=$'\n'"extern int $a;"; fi
+  call=0; printf '%s' "$fn" | grep -qE "\b$a[[:space:]]*\(" && call=1
+  case $a in
+    permuter_new_*) c=${a#permuter_new_}; addtypes "$c"; decls+="extern $c *$a();"$'\n' ;;
+    permuter_scope_*)
+      al=${a#permuter_scope_}; ac=""; ab=""
+      for c in $(grep -oE '[A-Za-z_][A-Za-z0-9_]*::~?[A-Za-z_][A-Za-z0-9_]*' <<<"$(printf '%s' "$decl$body" | sed 's/^$//')" ; true); do :; done
+      for d in "${defs[@]}"; do case $d in "-D$a="*) q=${d#*=}; ac=${q%%::*}; ab=${q#*::} ;; esac; done
+      if [ "$call" = 1 ]; then
+        sg=$(method_sig "$(chain "$ac")" "$ab") && decls+="extern $(printf '%s' "$sg" | sed -E "s/\(\*$ab\)/$a/");"$'\n' && addtypes "$sg" || decls+="extern int $a();"$'\n'
+      else
+        st=$(grep -ohE "static [A-Za-z_][A-Za-z0-9_ ]*[ *]+$ab(\[[^]]*\])*;" "$tmp/P.i" | head -1 | sed -E "s/^static +//; s/\b$ab\b/$a/")
+        if [ -n "$st" ]; then decls+="extern $st"$'\n'; addtypes "$st"; else decls+="extern int $a;"$'\n'; fi
+      fi ;;
+    *) if [ "$call" = 1 ]; then decls+="extern int $a();"$'\n'; else decls+="extern int $a;"$'\n'; fi ;;
+  esac
 done
+addtypes "$used"
+called=$(printf '%s' "$fn" | grep -oE '(->|\.)[[:space:]]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(' | sed -E 's/^(->|\.)[[:space:]]*//; s/[[:space:]]*\($//' | sort -u)
+# 5. types: real struct definitions (flattened) down a few levels, scalar typedefs copied, the rest opaque
+tdefs=""; sdefs=""; seen=" "
+level=0
+while [ $level -lt 2 ] && [ -n "$(printf '%s' "$tq" | tr -d '\n ')" ]; do
+  cur=$(printf '%s' "$tq" | sort -u); tq=""
+  for t in $cur; do
+    case "$seen" in *" $t "*) continue ;; esac
+    case $t in permuter_*) continue ;; esac
+    ty=$(dtype "$t")
+    if [ -n "$ty" ] && ! grep -qE "^typedef [^;]* $t;\$" "$tmp/typedefs.txt"; then
+      seen+="$t "
+      tdefs+="typedef struct $t $t;"$'\n'
+      body_=$(fields "$t")
+      # the member functions the body calls on objects (x->m( ... ), x.m( ... )), as function-pointer fields
+      tch=$(chain "$t")
+      for m in $called; do
+        ms=$(method_sig "$tch" "$m") || continue
+        body_+=$'\n'"$ms"
+      done
+      body_=$(printf '%s\n' "$body_" | awk 'NF')
+      [ -n "$body_" ] && sdefs+="struct $t"$'\n'"{"$'\n'"$(printf '%s\n' "$body_" | sed 's/$/;/')"$'\n'"};"$'\n'
+      [ -n "$body_" ] && while IFS= read -r fl; do tq+=$(typenames "$fl")$'\n'; done <<<"$body_"
+    elif grep -qE "^typedef [^;]* $t;\$" "$tmp/typedefs.txt"; then
+      seen+="$t "
+      d=$(grep -E "^typedef [^;]* $t;\$" "$tmp/typedefs.txt" | head -1)
+      tdefs+="$d"$'\n'; addtypes "$(printf '%s' "$d" | sed -E 's/^typedef//')"
+    elif grep -qxF "$t" <<<"$declared"; then
+      seen+="$t "; tdefs+="typedef int $t;"$'\n'
+    fi
+  done
+  level=$((level + 1))
+done
+# types left in the queue at the depth limit: opaque
+# the rest: scalar typedefs are copied (they can chain), classes are opaque, other known names are ints
+for pass in 1 2 3 4; do
+  cur=$(printf '%s' "$tq" | sort -u); tq=""
+  for t in $cur; do
+    case "$seen" in *" $t "*) continue ;; esac
+    if grep -qE "^typedef [^;]* $t;\$" "$tmp/typedefs.txt"; then
+      seen+="$t "; d=$(grep -E "^typedef [^;]* $t;\$" "$tmp/typedefs.txt" | head -1)
+      tdefs+="$d"$'\n'; addtypes "$(printf '%s' "$d" | sed -E 's/^typedef//')"
+    elif [ -n "$(dtype "$t")" ]; then seen+="$t "; tdefs+="typedef struct $t $t;"$'\n'
+    elif grep -qxF "$t" <<<"$declared"; then seen+="$t "; tdefs+="typedef int $t;"$'\n'
+    fi
+  done
+done
+pretend=$(printf '%s%s%s' "$tdefs" "$sdefs" "$decls" | awk 'NF && !(($0 ~ /^(typedef|extern)/) && seen[$0]++)')
 [ "$isctor" = 1 ] && pretend=$(printf '%s\ntypedef int permuter_ctor;' "$pretend")
 printf '%s' "$fn" | grep -qE '\bbool\b' && pretend=$(printf '%s\ntypedef int bool;' "$pretend")
 
