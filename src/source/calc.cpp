@@ -166,7 +166,7 @@ float ccRandF( float sc, float abs )
 ccRandS
 ================
 */
-#ifdef NON_MATCHING // 001d9c10 ccRandS__Fv
+#ifdef NON_MATCHING // 001d9c10 ccRandS__Fv OPEN: retail has dsll32/dsra32 after the sra (int widened and narrowed), and loads lastRnd with lhu; this body differs in those 3 words
 short ccRandS()
 {
     int r;
@@ -295,7 +295,7 @@ float ccGetDist3D( float *pos0, float *pos1 )
 ccGetDircChg
 ================
 */
-#ifdef NON_MATCHING // 001d9eb0 ccGetDircChg__Fssi
+#ifdef NON_MATCHING // 001d9eb0 ccGetDircChg__Fssi OPEN: 5 words differ: retail keeps the sign-extended difference and ld in a0, this body puts the difference in v0 and hoists nothing else
 short ccGetDircChg( short nd, short td, int param )
 {
     long rd;
@@ -520,13 +520,17 @@ void ccSetRad( float *ndp, float td, float param )
 ccSetRadDisperse
 ================
 */
-#ifdef NON_MATCHING // 001da4a0 ccSetRadDisperse__FPff
+#ifdef NON_MATCHING // 001da4a0 ccSetRadDisperse__FPff MATCH-PENDING: byte-exact only with the unrecorded float temp r (retail converts the double product to float twice); the inlined ccRandF does not reproduce it
 void ccSetRadDisperse( float *nrp, float dsp )
 {
     float nr;
+    float r;
+    int rnd;
 
     nr = *nrp;
-    nr += ccRandF( dsp ) * 1.0f;
+    rnd = genrand();
+    r = dsp * ( rnd / 2147483648.0 );
+    nr += r;
     if ( nr > PI )
     {
         nr -= PI * 2;
@@ -727,7 +731,7 @@ float ccGetCameraTransparency( float *pos, float lw, float lh, float farDist, fl
 RAD2DEG
 ================
 */
-#ifdef NON_MATCHING // 001dab50 RAD2DEG__Ff
+#ifdef NON_MATCHING // 001dab50 RAD2DEG__Ff OPEN: retail keeps the short result in a stack slot (sh/lh 30(sp)) with a 32-byte frame; no spelling found that spills it without a second fptosi call
 short RAD2DEG( float r )
 {
     float t;
@@ -744,7 +748,7 @@ short RAD2DEG( float r )
 DEG2RAD
 ================
 */
-#ifdef NON_MATCHING // 001dabb0 DEG2RAD__Fs
+#ifdef NON_MATCHING // 001dabb0 DEG2RAD__Fs OPEN: retail spills the short parameter copy to 14(sp) and reloads it (16-byte frame); this body is frameless
 float DEG2RAD( short d )
 {
     float result;
