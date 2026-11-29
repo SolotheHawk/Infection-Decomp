@@ -59,6 +59,9 @@ public:
     unsigned short blockNum;                     // 0x38
     short overCheck;                             // 0x3a
     BlockInfo *blockInfo;                        // 0x3c
+
+    // next block of the ring, wrapping at the end (invented name: not in the debug info)
+    BlockInfo *NextBlock( BlockInfo *b );
 };
 
 #endif // RINGBUFF_H
