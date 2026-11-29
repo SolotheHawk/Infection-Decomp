@@ -350,7 +350,8 @@ static void CheckFile( const char *path )
                 const char *e = p + 3;
                 while ( isdigit( (unsigned char)*e ) ) e++;
                 /* a name the SDK, a file format or the retail debug info records is the original's member */
-                if ( start && ( *e == '[' || *e == ';' ) && depth > 0 && !strstr( comment, "SDK" ) && !strstr( comment, "format" ) &&
+                /* only a declaration in a type's body: a use (`ccSys->pad[0]`) or a local in a function is not one */
+                if ( start && ( *e == '[' || *e == ';' ) && depth > 0 && !fn[0] && !strstr( comment, "SDK" ) && !strstr( comment, "format" ) &&
                      !strstr( comment, "retail debug info" ) )
                 {
                     Finding( path, ln, fn, "match", "R17", "padding member" );

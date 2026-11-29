@@ -252,7 +252,7 @@ void ccThToppageCtrl::_Enter()
     {
         ccSeOn( 10 );
     }
-    else if ( anmEnd != 0 || ( ccSys->pad[0].push & saveData->assignPADcancel ) ) // pad is named in the retail debug info
+    else if ( anmEnd != 0 || ( ccSys->pad[0].push & saveData->assignPADcancel ) )
     {
         scFadeDef->EntryFlash( 30, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
         _ChangeMode( 1 );
@@ -292,7 +292,7 @@ void ccThToppageCtrl::_Normal()
         tsel = 0;
     }
     _SetCommand( tsel );
-    if ( ccSys->pad[0].push & saveData->assignPADok ) // pad is named in the retail debug info
+    if ( ccSys->pad[0].push & saveData->assignPADok )
     {
         if ( eventMng->CheckOperate( tsel + 6, 0 ) && eventMng->CheckOperate( tsel + 25, 0 ) )
         {
@@ -383,17 +383,17 @@ ccIsKeyRepeat
 */
 unsigned char ccIsKeyRepeat( unsigned int key, unsigned int interval )
 {
-    if ( ccSys->pad[0].push & key ) // pad is named in the retail debug info
+    if ( ccSys->pad[0].push & key )
     {
         g_TP_pushFlag = 1;
         return 1;
     }
-    if ( ccSys->pad[0].unpush & key ) // pad is named in the retail debug info
+    if ( ccSys->pad[0].unpush & key )
     {
         g_TP_pushFlag = 0;
         return 0;
     }
-    if ( ccSys->pad[0].repeat & key ) // pad is named in the retail debug info
+    if ( ccSys->pad[0].repeat & key )
     {
         g_TP_pushCntr++;
         if ( g_TP_pushCntr == interval )

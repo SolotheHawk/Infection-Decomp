@@ -581,13 +581,13 @@ ccPadThread
 */
 void ccPadThread( ccTscb *tscb )
 {
-    ccPad *pad0;                             // named so in the retail debug info
-    ccPad *pad1;                             // named so in the retail debug info
+    ccPad *pad0;
+    ccPad *pad1;
 
     tscb->name = "PAD";
     tscb->mask |= 3;
-    pad0 = &ccSys->pad[0];                   // ccSystem::pad: named so in the retail debug info
-    pad1 = &ccSys->pad[1];                   // ccSystem::pad: retail debug info
+    pad0 = &ccSys->pad[0];
+    pad1 = &ccSys->pad[1];
     while ( scePadInit( 0 ) != 1 )
     {
         tscb->Breath( 1 );
