@@ -33,7 +33,7 @@ void ccPrtChunkName( ccChunkIndex * )
 ccSysMenuItem::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00100cd0 MenuFunc__13ccSysMenuItemFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16)
+#ifdef NON_MATCHING // 00100cd0 MenuFunc__13ccSysMenuItemFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16): a tool artifact, fcheck pairs each retail HI16 with the next LO16 by address while retail's .rel.text, like ours, pairs them in table order (HI 100ce4 with LO 100d90, +16), so the words and relocations are identical
 int ccSysMenuItem::MenuFunc()
 {
     switch ( status )
@@ -59,7 +59,7 @@ int ccSysMenuItem::MenuFunc()
 ccSysMenuItemOnOff::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00100e20 MenuFunc__18ccSysMenuItemOnOffFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16)
+#ifdef NON_MATCHING // 00100e20 MenuFunc__18ccSysMenuItemOnOffFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16): a tool artifact, fcheck pairs each retail HI16 with the next LO16 by address while retail's .rel.text, like ours, pairs them in table order (HI 100ce4 with LO 100d90, +16), so the words and relocations are identical
 int ccSysMenuItemOnOff::MenuFunc()
 {
     char *str;
@@ -100,7 +100,7 @@ int ccSysMenuItemOnOff::MenuFunc()
 ccSysMenuItemPush::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00100fc0 MenuFunc__17ccSysMenuItemPushFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16)
+#ifdef NON_MATCHING // 00100fc0 MenuFunc__17ccSysMenuItemPushFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16): a tool artifact, fcheck pairs each retail HI16 with the next LO16 by address while retail's .rel.text, like ours, pairs them in table order (HI 100ce4 with LO 100d90, +16), so the words and relocations are identical
 int ccSysMenuItemPush::MenuFunc()
 {
     switch ( status )
@@ -134,7 +134,7 @@ int ccSysMenuItemPush::MenuFunc()
 ccSysMenuItemSel::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00101140 MenuFunc__16ccSysMenuItemSelFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16)
+#ifdef NON_MATCHING // 00101140 MenuFunc__16ccSysMenuItemSelFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16): a tool artifact, fcheck pairs each retail HI16 with the next LO16 by address while retail's .rel.text, like ours, pairs them in table order (HI 100ce4 with LO 100d90, +16), so the words and relocations are identical
 int ccSysMenuItemSel::MenuFunc()
 {
     switch ( status )
@@ -172,7 +172,7 @@ int ccSysMenuItemSel::MenuFunc()
 ccSysMenu::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00101310 MenuFunc__9ccSysMenuFv open: item->event = event keeps a dead zero-extension (dsll32/dsrl32) in retail that no spelling reproduced
+#ifdef NON_MATCHING // 00101310 MenuFunc__9ccSysMenuFv open: item->event = event keeps a dead zero-extension (dsll32/dsrl32) in retail; a no-op 64-bit mask (event & 0xffffffffUL) reproduces it exactly, a u_long setter parameter does not (MW folds that one)
 int ccSysMenu::MenuFunc()
 {
     ccSysMenuItem *item;
@@ -195,12 +195,12 @@ int ccSysMenu::MenuFunc()
         item->y = iy;
         if ( i == activeItem )
         {
-            item->event = event; 0xffffffffUL;
+            item->event = event;
             item->status = 1;
         }
         else
         {
-            item->event = event; 0xffffffffUL;
+            item->event = 0;
             item->status = 0;
         }
         ret |= item->MenuFunc();
@@ -235,7 +235,7 @@ int ccSysMenu::MenuFunc()
 ccSysSubMenu::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00101480 MenuFunc__12ccSysSubMenuFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16); open: item->event = event keeps a dead zero-extension (dsll32/dsrl32) in retail that no spelling reproduced
+#ifdef NON_MATCHING // 00101480 MenuFunc__12ccSysSubMenuFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16): a tool artifact, fcheck pairs each retail HI16 with the next LO16 by address while retail's .rel.text, like ours, pairs them in table order (HI 100ce4 with LO 100d90, +16), so the words and relocations are identical; open: item->event = event keeps a dead zero-extension (dsll32/dsrl32) in retail; a no-op 64-bit mask (event & 0xffffffffUL) reproduces it exactly, a u_long setter parameter does not (MW folds that one)
 int ccSysSubMenu::MenuFunc()
 {
     ccSysMenuItem *item;
@@ -282,12 +282,12 @@ int ccSysSubMenu::MenuFunc()
         item->y = iy;
         if ( i == activeItem )
         {
-            item->event = event; 0xffffffffUL;
+            item->event = event;
             item->status = 1;
         }
         else
         {
-            item->event = event; 0xffffffffUL;
+            item->event = 0;
             item->status = 0;
         }
         ret |= item->MenuFunc();
