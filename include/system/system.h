@@ -897,6 +897,14 @@ extern void *_end[];
 // spelling reproduces; retail has it at 95 sites in 49 functions and this macro matches every one (AGENTS.md, R18 ruling)
 #define ccASSERT( x ) if ( !( x ) ) { *(int *)0 = 0; asm( "nop" ); }
 
+// stores VU0's constant register vf0, (0, 0, 0, 1), to a 16-byte-aligned vector (invented name: the engine's own
+// macro isn't recorded). Retail has `sqc2 $vf0,0(reg)` at about 220 sites in 37 functions (engine and game) and
+// MW emits COP2 stores only from assembly, so no C spelling exists. The asm must be volatile: a volatile asm
+// keeps the function's constants from propagating across it (ccDog::effect keeps c = 1 in s0, as retail); a
+// non-volatile one doesn't. A macro and an inline function holding the same asm compile identically there
+// MATCH-PENDING by ruling (AGENTS.md, R18): a function using it doesn't count until the user rules on it
+#define ccVu0ClearVector( v ) asm __volatile__( "sqc2 $vf0, 0(%0)" : : "r"( v ) )
+
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern float col255to1Vector[4];
 extern float FZeroVector[4];

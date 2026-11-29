@@ -45,7 +45,7 @@ source/demo.cpp	-O2,p	probe (ccThDemo: the loop-exit nops need -O2,p; ccAddReque
 source/desktop.cpp	-O2	probe (ccThDesktopDelete, ccAddRequestFileListDesktop, __sinit_desktop.cpp; no loop exit to tell ,p)
 source/desktopMode.cpp	-O2	delay 0/16
 source/dfcomplete.cpp	-O2,p	delay 0/6
-source/dog.cpp	-O2	probe (ccDog::main, move, ccSetDog, ccDog constructor and 3 more match; no loops, so no ,p; -inline auto not needed)
+source/dog.cpp	-O2,p	probe (every function matches; ccDog::effect needs ,p: its float constants are built with lui/ori+mtc1, -O2 loads them gp-relative)
 source/dungeon.cpp	-O2	delay 0/53
 source/effect.cpp	-O2	delay 0/111
 source/effect2.cpp	-O2	delay 0/170

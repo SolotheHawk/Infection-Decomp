@@ -488,7 +488,7 @@ static void inuCheckNote( ccAnmNote *note )
 ccDog::effect
 ================
 */
-#ifdef NON_MATCHING // 0050a2e0 effect__5ccDogFv OPEN: s is cleared by one inline "sqc2 $vf0" vector store (no C spelling, AGENTS.md wall); the rest of the body is in place
+#ifdef NON_MATCHING // 0050a2e0 effect__5ccDogFv MATCH-PENDING: byte-exact through ccVu0ClearVector (R18: inline asm, awaiting a user ruling)
 void ccDog::effect()
 {
     int c;
@@ -506,10 +506,7 @@ void ccDog::effect()
         op = (ccObj *)clump->GetObjAdrsF( "OBJ_t0 fl leg2", 0, 0 );
         sceVu0CopyVector( p, pos );
         p[3] = 1.0f;
-        s[0] = 0.0f;
-        s[1] = 0.0f;
-        s[2] = 0.0f;
-        s[3] = 1.0f;
+        ccVu0ClearVector( s );
         s[1] = 0.1f * ( 0.075f * ( -1.0f * speed ) * (float)( 10 - rand() % 5 ) );
         sceVu0ApplyMatrix( s, m, s );
         effSmoke( p, s, 3.0f, 10, c, 512, 32 );
