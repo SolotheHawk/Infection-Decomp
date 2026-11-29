@@ -253,10 +253,177 @@ ccMagicCircle::ccMagicCircle( ccEntry *ent )
 ccMagicCircle::main
 ================
 */
-#ifdef NON_MATCHING // 00455b60 main__13ccMagicCircleFv
+#ifdef NON_MATCHING // 00455b60 main__13ccMagicCircleFv OPEN: 276 of 439 words, this and pa swap s1/s2 (AGENTS.md, inline context); also stand-in ccAnm helper
+// Parked: retail expands an inline ccAnm animate helper (it belongs in libccs2.h) that returns
+// _AnimateForward's result, 0 without an animation. AnimateY stands in for it.
+
+inline int AnimateY( ccAnm *anm )
+{
+    return anm->anmIndex == 0 ? 0 : anm->_AnimateForward( anm->frameSpd );
+}
+
 unsigned char ccMagicCircle::main()
 {
-    // TODO
+    float rate;
+    int i;
+    ccMcPart *pa;
+
+    if ( actNum == 0 && freezeFlag )
+    {
+        if ( partFlag )
+        {
+            for ( i = 0; i < 128; i++ )
+            {
+                pa = &mcpart[i];
+                delete pa->eff;
+            }
+            partFlag = 0;
+        }
+        return 0;
+    }
+    if ( !partFlag )
+    {
+        for ( i = 0; i < 128; i++ )
+        {
+            pa = &mcpart[i];
+            pa->status = 0;
+            pa->eff = new ccEff( (ccEffChunk *)ccsc->GetChunk( "EFF_xmagpat1" ), 0 );
+        }
+        partFlag = 1;
+        partTop = 0;
+    }
+    ccTransPosW2P( posP, pos );
+    ccTransPosP2W( pos, posP );
+    switch ( actNum )
+    {
+    case 0:
+        if ( ccCheckTarget( plw.pw ) && plDist <= 3000.0f )
+        {
+            ccSeOn3D( 216, pos );
+            ccSeOn3D( 217, pos );
+            actNum = 1;
+            actCnt = 0;
+        }
+        break;
+    case 1:
+        if ( actCnt++ > 30 )
+        {
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( "ANM_xmagcir2" ), 0 );
+            actNum = 2;
+            actCnt = 0;
+            destFlag = 1;
+        }
+        break;
+    case 2:
+        if ( actCnt++ > 20 )
+        {
+            ccSeOn3D( 215, pos );
+            g_entCtrl->entryCircleObject( this );
+            actNum = 3;
+            actCnt = 0;
+        }
+        break;
+    case 3:
+        actCnt++;
+        if ( anmFlag )
+        {
+            actNum = 4;
+            actCnt = 0;
+        }
+        break;
+    case 4:
+        if ( actCnt++ > 64 )
+        {
+            if ( entParam.entRoot )
+            {
+                saveData->circleCount++;
+                if ( saveData->circleCount > 10000 )
+                {
+                    saveData->circleCount = 10000;
+                }
+                if ( g_entCtrl->mcNum == 1 )
+                {
+                    ccStartThread( (void (*)( void * ))ccThDfComp, 33, 4096 );
+                    switch ( game->area )
+                    {
+                    case 1:
+                        saveData->circleCompleteFieldCount++;
+                        if ( saveData->circleCompleteFieldCount > 10000 )
+                        {
+                            saveData->circleCompleteFieldCount = 10000;
+                        }
+                        break;
+                    case 2:
+                        if ( worldman->GetFieldType() == 4 && game->dungeon == 0 )
+                        {
+                            saveData->circleCompleteFieldCount++;
+                            if ( saveData->circleCompleteFieldCount > 10000 )
+                            {
+                                saveData->circleCompleteFieldCount = 10000;
+                            }
+                        }
+                        else
+                        {
+                            saveData->circleCompleteDungeonCount++;
+                            if ( saveData->circleCompleteDungeonCount > 10000 )
+                            {
+                                saveData->circleCompleteDungeonCount = 10000;
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+            return 1;
+        }
+        break;
+    }
+    createPart();
+    for ( i = 0; i < 128; i++ )
+    {
+        pa = &mcpart[i];
+        if ( pa->status )
+        {
+            pa->main();
+        }
+    }
+    if ( actNum == 0 || plDist < 7000.0f )
+    {
+        anmFlag = AnimateY( anm );
+        if ( dispSW )
+        {
+            dispSW = ccCheckCameraDeg( pos, 12288 ) != 0;
+            if ( dispSW )
+            {
+                rate = ccGetCameraTransparency( pos, 0.0f, 0.0f, 7000.0f, 600.0f );
+                rate *= setTransparency;
+                anm->localtp = rate;
+                worldman->SetActiveLayer( 3 );
+                anm->SetMatrix_PosRotZYX( pos, dirc );
+                anm->Draw();
+                for ( i = 0; i < 128; i++ )
+                {
+                    pa = &mcpart[i];
+                    if ( pa->status )
+                    {
+                        rate *= pa->transparency;
+                        if ( rate > 1.0f )
+                        {
+                            rate = 1.0f;
+                        }
+                        if ( rate < 0.0f )
+                        {
+                            rate = 0.0f;
+                        }
+                        pa->eff->transparency = rate;
+                        pa->eff->Draw( pa->effAnmPat );
+                    }
+                }
+                worldman->SetActiveLayer( 0 );
+            }
+        }
+    }
+    return 0;
 }
 #endif
 
