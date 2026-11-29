@@ -41,7 +41,7 @@ public:
     short pcmBuffCnt;                            // 0x0c
     short pcmBuffWNum;                           // 0x0e
     short pcmBuffRNum;                           // 0x10
-    short pcmBuffCntNext;                        // 0x12
+    volatile short pcmBuffCntNext;               // 0x12  // volatile: shared between the PlayThread consumer and the NextData producer; retail rereads it at each test (all 10 syspcm functions match only with it)
     short pcmBuffMax;                            // 0x14
     short thPri;                                 // 0x16
     int pcmErr0;                                 // 0x18
