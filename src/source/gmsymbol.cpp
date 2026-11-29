@@ -2,10 +2,13 @@
 
 #include "source/gmsymbol.h"
 #include "source/calc.h"
+#include "source/effect.h"
 #include "source/enesub.h"
 #include "source/entctrl.h"
 #include "source/player.h"
+#include "source/skill.h"
 #include "source/sndlib.h"
+#include "source/world_man.h"
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 #include "system/sysdrawenv.h"
@@ -387,10 +390,123 @@ unsigned char ccGimSymbol::main()
 ccGimSymbol::symMain
 ================
 */
-#ifdef NON_MATCHING // 0045ab00 symMain__11ccGimSymbolFv
+#ifdef NON_MATCHING // 0045ab00 symMain__11ccGimSymbolFv OPEN: 3 words, retail loads affectPerson before skillID for the ccItemSkillRequest arguments (AGENTS.md, inline context); also stand-ins (ccAnm animate helper, ccCoord translation-matrix helper, ccAddLight)
+// Parked: retail expands an inline ccAnm animate helper (libccs2.h) and an inline ccCoord helper
+// that builds a translation matrix (libcc3d.h; the same one FOBJECT2::HitEnable uses).
+// AnimateY and SetTransMatrix stand in for them.
+
+inline int AnimateY( ccAnm *anm )
+{
+    return anm->anmIndex == 0 ? 0 : anm->_AnimateForward( anm->frameSpd );
+}
+
+inline void SetTransMatrix( ccCoord *c, float *p )
+{
+    sceVu0UnitMatrix( c->matrix );
+    sceVu0TransMatrix( c->matrix, c->matrix, p );
+    c->matCalcSW = 1;
+}
+
+inline void ccAddLight( ccLight *light )
+{
+    cc3d->lightGrp.AddGrp( light );
+}
+
 unsigned char ccGimSymbol::symMain()
 {
-    // TODO
+    int i;
+    int j;
+    ccSymFire *fr;
+
+    if ( initFlag )
+    {
+        if ( actNum )
+        {
+            for ( j = 0; j < 40; j++ )
+            {
+                fr = &symFire[j];
+                fr->status = 0;
+            }
+            actNum = 2;
+            actCnt = 0;
+        }
+        initFlag = 0;
+    }
+    if ( actNum != 2 )
+    {
+        lgt->intensity = 1.0f + ccRandF( 0.2f );
+        ccTransPosFW2LW( effPos, effPos );
+        SetTransMatrix( lgt, effPos );
+        ccAddLight( lgt );
+        lgtFlag = 1;
+    }
+    switch ( actNum )
+    {
+    case 0:
+        if ( actCnt & 1 )
+        {
+            setFire( 1, 1 );
+        }
+        actCnt++;
+        if ( affectFlag )
+        {
+            affectFlag = 0;
+            switch ( affectType )
+            {
+            case 11:
+                actNum = 1;
+                actCnt = 0;
+                break;
+            }
+        }
+        break;
+    case 1:
+        switch ( actCnt++ )
+        {
+        case 0:
+            deleteCmnd( 1 );
+            entParam.param[2] = 0;
+            ccSeOn3D( 35, pos );
+            effUseSymbol( effPos );
+            ccItemSkillRequest( this, affectPerson, skillID, 0 );
+            break;
+        case 30:
+            actNum = 2;
+            actCnt = 0;
+            if ( lgtFlag )
+            {
+                ccDelLight( lgt );
+                lgtFlag = 0;
+            }
+            break;
+        }
+        setFire( 1, 1 );
+        invokeEff();
+        break;
+    case 2:
+        break;
+    }
+    if ( dispSW )
+    {
+        dispSW = ccCheckCameraDeg( pos, 12288 ) != 0;
+        if ( dispSW )
+        {
+            anmFlag = AnimateY( anm );
+            anm->SetMatrix_PosRotZYX( pos, dirc );
+            Draw();
+            worldman->SetActiveLayer( 3 );
+            for ( i = 0; i < 40; i++ )
+            {
+                fr = &symFire[i];
+                if ( fr->status )
+                {
+                    fr->main( 1 );
+                }
+            }
+            worldman->SetActiveLayer( 0 );
+        }
+    }
+    return 0;
 }
 #endif
 
