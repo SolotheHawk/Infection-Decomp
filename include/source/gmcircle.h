@@ -18,6 +18,7 @@ class ccChar;
 class ccMcPart
 {   // size 0x70
 public:
+    ccMcPart() { status = 0; }                   // invented: no out-of-line copy survives
     void main();
     void fade();
 

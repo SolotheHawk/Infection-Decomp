@@ -218,14 +218,7 @@ ccMagicCircle::ccMagicCircle( ccEntry *ent )
 {
     float lposp[4];
     ccEntryParam *lep;
-    ccMcPart *pa;
 
-    pa = mcpart;
-    do
-    {
-        pa->status = 0;
-        pa++;
-    } while ( pa < &mcpart[128] );
     lep = ent->ep;
     ccEntryParamCopy( &entParam, lep );
     sceVu0CopyVector( pos, lep->pos );
