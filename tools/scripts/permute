@@ -1,0 +1,360 @@
+#!/bin/bash
+# permute UNIT SYMBOL     e.g. permute source/enemyT.cpp action__8ccEnemyTFv
+# Prepare a decomp-permuter directory, build/permute/SYMBOL/, for one function of a unit (a parked body, or a
+# function that already matches). Run the search with
+#     python3 -I tools/permuter/permuter.py build/permute/SYMBOL -j8
+# The directory holds
+#   base.c         the unit up to and including the function, as the permuter needs it: everything before the
+#                  function is the unit's preprocessed C++ (mwcc -E, -DNON_MATCHING), carried as PERM_IGNORE text
+#                  the permuter never parses; the function is its own preprocessed C++ with its qualified name
+#                  replaced by the C identifier permuter_fn, so pycparser can parse and permute the body.
+#                  compile.sh defines permuter_fn back to the qualified name (-Dpermuter_fn=Class::name).
+#                  Classes the body names are declared to the parser only (PERM_PRETEND typedefs).
+#   compile.sh     the unit's compiler command: flags from the Makefile's CFLAGS plus the unit's row of
+#                  config/flags.tsv, -DNON_MATCHING
+#   target.o       retail's function, assembled from tools/scripts/disasm with relocated operands written as
+#                  symbol references (addends recomputed from the retail relocation values); checked against
+#                  retail with fcheck
+#   objdump.sh     the permuter's disassembler: this function only, literal numbers (@123) made equal
+#   settings.toml  func_name = permuter_fn, mwcc weights, objdump.sh
+# The permuter scores the function's disassembly (mnemonics, operands, relocation names), not fcheck's words:
+# a score of 0 is a candidate, never a match. Check every candidate with `match -n` / `fcheck`.
+source "$(dirname "$0")/common.sh"
+u=${1:?usage: permute UNIT SYMBOL}
+sym=${2:?usage: permute UNIT SYMBOL}
+case $u in *.cpp) ;; *) echo "permute: $u is not a C++ unit (a C unit can be permuted directly)"; exit 2 ;; esac
+[ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
+row=$(awk -F'\t' -v s="$sym" -v u="$u" '$7==s && $4==u' "$FT" | head -1)
+[ -n "$row" ] || { echo "permute: $sym is not a function of $u"; exit 2; }
+IFS=$'\t' read -r ovl addr size unit kind name _ <<<"$row"
+# the qualified name: functions.tsv records the bare name; the class is in the mangled symbol (name__<len><Class>F...)
+if [[ $sym =~ ^(.+)__([0-9]+)([A-Za-z_].*)$ ]]; then
+  cls=${BASH_REMATCH[3]:0:${BASH_REMATCH[2]}}
+  case ${BASH_REMATCH[1]} in __ct) name=$cls::$cls ;; __dt) name=$cls::~$cls ;; *) name=$cls::${BASH_REMATCH[1]} ;; esac
+fi
+CC="tools/bin/wibo compilers/mwcps2-3.0.1-020123/mwccps2.exe"
+out=build/permute/$sym
+mkdir -p "$out"
+rm -rf "$out"; mkdir -p "$out"
+tmp=$out/.tmp
+mkdir -p "$tmp"
+
+# flags exactly as the Makefile's parked rule builds the unit
+cflags=$(make -s -f Makefile -f <(printf 'print-cflags:\n\t@echo $(CFLAGS)\n') print-cflags) || exit 2
+uflags=$(awk -F'\t' -v u="$u" '$1==u{print $2; exit}' config/flags.tsv)
+uflags=${uflags:--O2}
+
+# the unit, preprocessed with the parked bodies in: the function's definition is found at brace depth 0
+src=src/$u
+export MWCIncludes=include
+$CC $cflags $uflags -DNON_MATCHING -Isrc -E "$src" > "$tmp/unit.i" 2> "$tmp/unit.err" ||
+  { echo "permute: preprocessing failed"; cat "$tmp/unit.err"; exit 2; }
+span=$(awk -v q="$name" '
+  # the character walk skips strings, character literals and comments; a definition is a depth-0 line that
+  # names q followed by "(" and reaches "{" before ";"
+  function scan(line,   i, c, out) {
+    out = ""
+    for (i = 1; i <= length(line); i++) {
+      c = substr(line, i, 1)
+      if (incom) { if (c == "*" && substr(line, i + 1, 1) == "/") { incom = 0; i++ } continue }
+      if (instr) { if (c == "\\") i++; else if (c == "\"") instr = 0; continue }
+      if (inchr) { if (c == "\\") i++; else if (c == "\x27") inchr = 0; continue }
+      if (c == "/" && substr(line, i + 1, 1) == "*") { incom = 1; i++; continue }
+      if (c == "/" && substr(line, i + 1, 1) == "/") break
+      if (c == "\"") { instr = 1; continue }
+      if (c == "\x27") { inchr = 1; continue }
+      out = out c
+    }
+    return out
+  }
+  { txt[NR] = scan($0) }
+  END {
+    depth = 0; cand = 0; hits = 0
+    for (n = 1; n <= NR; n++) {
+      t = txt[n]
+      if (!cand && depth == 0) {
+        i = index(t, q "(")
+        if (i == 0) i = index(t, q " (")
+        if (i > 0 && (i == 1 || substr(t, i - 1, 1) !~ /[A-Za-z0-9_:~]/)) cand = n
+      }
+      for (i = 1; i <= length(t); i++) {
+        c = substr(t, i, 1)
+        if (c == "{") { if (cand && depth == 0) open = 1; depth++ }
+        else if (c == "}") { depth--; if (cand && open && depth == 0) { print cand, n; hits++; cand = 0; open = 0 } }
+        else if (c == ";" && cand && depth == 0 && !open) cand = 0
+      }
+    }
+    if (hits == 0) print "NONE"
+  }' "$tmp/unit.i")
+case $span in NONE|"") echo "permute: no definition of $name in $u"; exit 2 ;; esac
+[ "$(echo "$span" | wc -l)" = 1 ] || echo "permute: several definitions of $name; using the first" >&2
+span=$(echo "$span" | head -1)
+s0=${span% *}; s1=${span#* }
+head -n $((s0 - 1)) "$tmp/unit.i" > "$tmp/P.i"
+sed -n "${s0},${s1}p" "$tmp/unit.i" > "$tmp/fn.i"
+
+# the function: its qualified name becomes permuter_fn
+qname=$name
+# a constructor or destructor has no return type: pycparser would print int, so the type is an alias that
+# compile.sh defines to nothing
+isctor=0
+[[ $qname =~ ^([A-Za-z_0-9]+)::~?([A-Za-z_0-9]+)$ && ${BASH_REMATCH[1]} == "${BASH_REMATCH[2]}" ]] && isctor=1
+[[ $qname =~ ::~ ]] && isctor=1
+fn=$(awk -v q="$qname" -v ctor="$isctor" '
+  { t = t $0 "\n" }
+  END {
+    i = index(t, q "(")
+    if (i == 0) { print "NOTFOUND"; exit }
+    # the declarator must be before the first brace, and the name must be at a token boundary
+    b = index(t, "{")
+    if (i > b || (i > 1 && substr(t, i - 1, 1) ~ /[A-Za-z0-9_:]/)) { print "NOTFOUND"; exit }
+    printf "%s", substr(t, 1, i - 1) (ctor ? "permuter_ctor " : "") "permuter_fn" substr(t, i + length(q))
+  }' "$tmp/fn.i")
+[ "$fn" != NOTFOUND ] || { echo "permute: no definition of $qname in the function text"; head -5 "$tmp/fn.i"; exit 2; }
+decl=${fn%%\{*}
+case $decl in
+  *::*) echo "permute: the declarator still names a scope ($decl): not expressible in C"; exit 2 ;;
+  *") const"*|*":"*) echo "permute: const member or initializer list in the declarator: not expressible in C"; exit 2 ;;
+esac
+
+# C++ the parser cannot read, spelled as identifiers: A::b, new A( ... ) and delete x, each an alias for pycparser
+# that compile.sh defines back (-Dpermuter_scope_A_b=A::b). The aliased text is the same tokens, only
+# the permuter sees the alias. (new A[n], placement new and casts to C++ types are not handled.)
+body=${fn#"$decl"}
+defs=()
+while read -r q; do
+  [ -n "$q" ] || continue
+  a=${q%%::*}; b=${q#*::}
+  defs+=( "-Dpermuter_scope_${a}_${b#\~}=$q" )
+  body=${body//"$q"/permuter_scope_${a}_${b#\~}}
+done < <(printf '%s' "$body" | grep -oE '[A-Za-z_][A-Za-z0-9_]*::~?[A-Za-z_][A-Za-z0-9_]*' | sort -u)
+while read -r c; do
+  [ -n "$c" ] || continue
+  defs+=( "-Dpermuter_new_$c=new $c" )
+done < <(printf '%s' "$body" | grep -oE '\bnew[[:space:]]+[A-Za-z_][A-Za-z0-9_]*' | sed -E 's/^new[[:space:]]+//' | sort -u)
+body=$(printf '%s' "$body" | sed -E 's/\bnew[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)/permuter_new_\1/g; s/\bdelete\[\][[:space:]]*([^;]+);/permuter_delete_array( \1 );/g; s/\bdelete[[:space:]]+([^;]+);/permuter_delete( \1 );/g')
+printf '%s' "$body" | grep -q permuter_delete_array && defs+=( '-Dpermuter_delete_array(x)=delete[] x' )
+printf '%s' "$body" | grep -qE 'permuter_delete\(' && defs+=( '-Dpermuter_delete(x)=delete x' )
+fn=$decl$body
+[ "$isctor" = 1 ] && defs+=( '-Dpermuter_ctor=' )
+defstr=""
+for d in "${defs[@]}"; do defstr="$defstr '$d'"; done
+
+# type names the body (or the signature) uses, declared to the parser only
+declared=$(grep -ohE '(\b(class|struct|union|enum)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*|\btypedef\b[^;{}]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*(\[[^]]*\])?[[:space:]]*;)' "$tmp/P.i" |
+  sed -E 's/^(class|struct|union|enum)[[:space:]]+//; s/[[:space:]]*(\[[^]]*\])?[[:space:]]*;$//; s/^typedef.*[^A-Za-z0-9_]//' | sort -u)
+used=$(printf '%s' "$fn" | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | sort -u)
+pretend=$(comm -12 <(printf '%s\n' "$declared") <(printf '%s\n' "$used") | grep -v '^permuter_fn$' | sed 's/.*/typedef int &;/')
+# data members the body uses unqualified: the permuter types every name an expression names, so the members the
+# debug info records (class and bases) are declared to the parser as variables
+members=""
+if [[ $sym =~ ^(.+)__([0-9]+)([A-Za-z_].*)$ ]]; then
+  c=${BASH_REMATCH[3]:0:${BASH_REMATCH[2]}}
+  for ((depth = 0; depth < 8 && ${#c}; depth++)); do
+    t=$(tools/build/dwarf1 type iso/SLUS_202.67 "$c" 2>/dev/null)
+    members+=$(printf '%s\n' "$t" | sed -nE 's/^    (.*[^A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]*)((\[[0-9]+\])*)( : [0-9]+)?;  +\/\/.*$/\1\t\2\t\3/p')$'\n'
+    c=$(printf '%s\n' "$t" | sed -nE '2s/^(class|struct) [A-Za-z0-9_]+ *: *([A-Za-z0-9_]+).*/\2/p')
+  done
+fi
+mtypes=""; mdecl=""
+while IFS=$'\t' read -r mt mn ma; do
+  [ -n "$mn" ] || continue
+  grep -qx "$mn" <<<"$used" || continue
+  grep -q "^extern .* $mn\b" <<<"$mdecl" && continue
+  mdecl+="extern $mt$mn$ma;"$'\n'
+  mtypes+=$(printf '%s' "$mt" | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | grep -vxE 'unsigned|signed|short|int|long|char|float|double|void|const|struct|class|enum|union')$'\n'
+done <<<"$members"
+# functions the body calls: prototypes from the debug info (one definition by that name, no references)
+fdecl=""
+for f in $(printf '%s' "$fn" | grep -oE '[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(' | sed -E 's/[[:space:]]*\($//' | sort -u); do
+  case $f in permuter_*|if|while|for|switch|sizeof|return) continue ;; esac
+  [ "$(awk -F'\t' -v f="$f" '$6 == f' "$FT" | wc -l)" = 1 ] || continue
+  fs=$(awk -F'\t' -v f="$f" '$6 == f { print $7 }' "$FT")
+  sg=$(tools/build/dwarf1 func iso/SLUS_202.67 "$fs" 2>/dev/null | sed -n 2p)
+  case $sg in *"&"*|"") continue ;; esac
+  sg=$(printf '%s' "$sg" | sed -E "s/[A-Za-z_0-9]+::($f)\(/\1(/")
+  case $sg in *::*) continue ;; esac
+  fdecl+="extern $sg;"$'\n'
+  mtypes+=$(printf '%s' "$sg" | sed -E "s/\b$f\b.*//" | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | grep -vxE 'unsigned|signed|short|int|long|char|float|double|void|const|struct|class|enum|union|static|inline')$'\n'
+  mtypes+=$(printf '%s' "$sg" | sed -E "s/^[^(]*\(//; s/\)[^)]*\$//" | tr ',' '\n' | sed -E 's/[[:space:]]*$//; /\(/!s/[A-Za-z_0-9]+$//' | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | grep -vxE 'unsigned|signed|short|int|long|char|float|double|void|const|struct|class|enum|union')$'\n'
+done
+for t in $(printf '%s' "$mtypes" | sort -u); do
+  # a plain scalar typedef of the unit is kept; anything else is an opaque struct to the parser
+  d=$(grep -hE "^typedef (unsigned |signed )?(char|short|int|long|float|double) $t;" "$tmp/P.i" | head -1)
+  pretend+=$'\n'${d:-typedef struct $t $t;}
+done
+pretend=$(printf '%s\n' "$pretend" | awk 'NF && !seen[$0]++')
+[ -n "$mdecl$fdecl" ] && pretend=$(printf '%s\n%s%s' "$pretend" "$mdecl" "$fdecl")
+[ "$isctor" = 1 ] && pretend=$(printf '%s\ntypedef int permuter_ctor;' "$pretend")
+printf '%s' "$fn" | grep -qE '\bbool\b' && pretend=$(printf '%s\ntypedef int bool;' "$pretend")
+
+# PERM_IGNORE text is parenthesis-counted by the permuter, and PERM_ in it would start a macro
+pre=$(cat "$tmp/P.i")
+[ "$(printf '%s' "$pre" | tr -cd '(' | wc -c)" = "$(printf '%s' "$pre" | tr -cd ')' | wc -c)" ] ||
+  { echo "permute: unbalanced parentheses in the unit's preprocessed text (a string literal?): PERM_IGNORE cannot carry it"; exit 2; }
+printf '%s' "$pre" | grep -q 'PERM_' && { echo "permute: PERM_ appears in the unit's text"; exit 2; }
+
+{
+  echo "PERM_IGNORE("
+  cat "$tmp/P.i"
+  echo ")"
+  [ -n "$pretend" ] && printf 'PERM_PRETEND(\n%s\n)\n' "$pretend"
+  printf '%s\n' "$fn"
+} > "$out/base.c"
+
+# compile.sh
+R=$ROOT
+cat > "$out/compile.sh" <<EOF
+#!/bin/bash
+# compile.sh input.c -o output.o   ($u: $uflags)
+cd "$R" || exit 1
+export MWCIncludes=include
+exec $CC $cflags $uflags -DNON_MATCHING '-Dpermuter_fn=$qname'$defstr "\$1" -o "\$3"
+EOF
+chmod +x "$out/compile.sh"
+
+# objdump.sh: this function only; the compiler's literal numbers (@184) differ with every candidate
+cat > "$out/objdump.sh" <<EOF
+#!/bin/bash
+$OD -drz -m mips:5900 --disassemble=$sym "\$1" | sed -E 's/@[0-9]+/@lit/g'
+EOF
+chmod +x "$out/objdump.sh"
+cat > "$out/settings.toml" <<EOF
+func_name = "permuter_fn"
+compiler_type = "mwcc"
+objdump_command = "$R/$out/objdump.sh"
+EOF
+# the permuter passes the object as the last argument: objdump_command is a bare command, args follow it
+
+# ---- target.o: retail's bytes, assembled ---------------------------------------------------------------------
+# retail relocations with their symbol values, by overlay and address (readelf's Sym. Value column)
+xv=build/xrefv.tsv
+if [ ! -s "$xv" ] || [ "$xv" -ot iso/SLUS_202.67 ]; then
+  $ROOT/tools/binutils/mips-ps2-decompals-readelf -r -W iso/SLUS_202.67 | awk '
+    /^Relocation section/ { s = $3; gsub(/\x27/, "", s); sub(/^\.rel/, "", s); sub(/\.prg$/, "", s); next }
+    s != "" && $1 ~ /^[0-9a-f]+$/ && $3 ~ /^R_MIPS_/ { print s "\t" $1 "\t" $3 "\t" $5 "\t" $4 }' > "$xv.tmp" && mv "$xv.tmp" "$xv"
+fi
+gp=$($ROOT/tools/binutils/mips-ps2-decompals-readelf -s -W iso/SLUS_202.67 | awk '$8=="_gp"{print $2; exit}')
+tools/scripts/disasm "$sym" "$ovl" | grep -E '^ +[0-9a-f]+:' | sed -E 's/  <- .*$//' > "$tmp/dis.txt"
+awk -F'\t' -v o="$ovl" -v lo=$((16#$addr)) -v hi=$((16#$addr + size)) '$1 == o { v = strtonum("0x" $2); if (v >= lo && v < hi) print v "\t" $3 "\t" $4 "\t" $5 }' "$xv" > "$tmp/rel.txt"
+# anonymous literals the function reaches (@N: strings, float constants, switch tables): retail's bytes, the
+# size from the symbol table (the section index tells which overlay's @N it is)
+declare -A NDX=( [main]=4 [gcmn]=6 [demo]=8 [desktop]=10 [toppage]=12 )
+if [ "$ovl" = main ]; then
+  img=iso/SLUS_202.67
+  base=$(( 0x$($ROOT/tools/binutils/mips-ps2-decompals-readelf -S -W "$img" | awk '$2 == "main" || $3 == "main" { for (i = 1; i <= NF; i++) if ($i ~ /^0010/) { print $(i + 1); exit } }') - 0x100000 ))
+else
+  img=iso/DATA/${ovl^^}.PRG
+  base=$(( -0x400800 ))
+fi
+# a literal can point at further literals (a table of strings): follow them
+: > "$tmp/lits.dat"
+awk -F'\t' '$3 ~ /^@[0-9]+$/ { print $3 "\t" $4 }' "$tmp/rel.txt" | sort -u > "$tmp/work.txt"
+done_=" "
+while [ -s "$tmp/work.txt" ]; do
+  IFS=$'\t' read -r l vh < "$tmp/work.txt"
+  sed -i 1d "$tmp/work.txt"
+  case $done_ in *" $l@$vh "*) continue ;; esac
+  done_="$done_$l@$vh "
+  v=$(( 16#$vh ))
+  lsz=$($ROOT/tools/binutils/mips-ps2-decompals-readelf -s -W iso/SLUS_202.67 | awk -v n="$l" -v v="$vh" -v x="${NDX[$ovl]}" '$8 == n && $2 == v && $7 == x { print $3; exit }')
+  [ -n "$lsz" ] || { echo "permute: no symbol size for $l at $vh"; exit 2; }
+  hex=$(od -An -tx1 -v -j $(( v + base )) -N "$lsz" "$img" | tr -d ' \n')
+  printf '%s\t%s\t%s\n' "$l" "$v" "$hex" >> "$tmp/lits.dat"
+  awk -F'\t' -v o="$ovl" -v lo=$v -v hi=$(( v + lsz )) '$1 == o && $3 == "R_MIPS_32" && $4 ~ /^@[0-9]+$/ { a = strtonum("0x" $2); if (a >= lo && a < hi) print $4 "\t" $5 }' "$xv" >> "$tmp/work.txt"
+done
+gawk -F'\t' -v sym="$sym" -v gp="0x$gp" -v lo=$((16#$addr)) -v hi=$((16#$addr + size)) -v relfile="$tmp/rel.txt" -v litfile="$tmp/lits.dat" -v xvfile="$xv" -v ovl="$ovl" -v outlits="$tmp/lits.txt" '
+function sx(v) { v = and(v, 65535); return v >= 32768 ? v - 65536 : v }
+function ex(a) { return a == 0 ? "" : (a > 0 ? "+0x" sprintf("%x", a) : "-0x" sprintf("%x", -a)) }
+function nm(s) { if (s ~ /^@[0-9]+$/) { lit[s] = 1; return "lit_" substr(s, 2) } return s }
+BEGIN {
+  while ((getline l < relfile) > 0) { split(l, f, "\t"); rt[f[1] + 0] = f[2]; rs[f[1] + 0] = f[3]; rv[f[1] + 0] = strtonum("0x" f[4]) }
+  gp = strtonum(gp)
+  while ((getline l < litfile) > 0) { split(l, f, "\t"); nl++; ln[nl] = f[1]; lv[nl] = f[2] + 0; lh[nl] = f[3] }
+  while ((getline l < xvfile) > 0) { split(l, f, "\t"); if (f[1] == ovl && f[3] == "R_MIPS_32") { r32s[strtonum("0x" f[2])] = f[4]; r32v[strtonum("0x" f[2])] = strtonum("0x" f[5]) } }
+}
+{
+  a = $1; sub(/:.*/, "", a); gsub(/ /, "", a); a = strtonum("0x" a)
+  w = $2; gsub(/ /, "", w); w = strtonum("0x" w)
+  n++; ad[n] = a; wd[n] = w; mn[n] = $3; op[n] = $4
+}
+END {
+  # branch/jump targets inside the function become labels
+  for (i = 1; i <= n; i++)
+    if (mn[i] ~ /^(b|j|b[a-z0-9]+)$/ && mn[i] != "break" && !(ad[i] in rt) && op[i] ~ /0x[0-9a-f]+$/) {
+      t = op[i]; sub(/.*0x/, "", t); t = strtonum("0x" t)
+      if (t < lo || t >= hi) { print "permute: " mn[i] " at " sprintf("%x", ad[i]) " leaves the function" > "/dev/stderr"; exit 3 }
+      lab[t] = 1
+    }
+  print ".set noreorder\n.set noat\n.text\n.globl " sym "\n.type " sym ",@function\n.align 4\n" sym ":"
+  for (i = 1; i <= n; i++) {
+    a = ad[i]; o = op[i]
+    if (a in lab) printf ".L%x:\n", a
+    if (a in rt) {
+      t = rt[a]; s = rs[a]; v = rv[a]; w = wd[i]
+      if (t == "R_MIPS_26") {
+        e = ex(and(w, 67108863) * 4 + and(a, 4026531840) - v); o = nm(s) e
+      } else if (t == "R_MIPS_HI16") {
+        full = -1
+        for (j = i + 1; j <= n; j++) if ((ad[j] in rt) && rt[ad[j]] == "R_MIPS_LO16" && rs[ad[j]] == s) { full = and(w, 65535) * 65536 + sx(wd[j]); break }
+        if (full < 0) { print "permute: no LO16 for the HI16 at " sprintf("%x", a) > "/dev/stderr"; exit 3 }
+        r = "%hi(" nm(s) ex(full - v) ")"
+        k = split(o, q, ","); q[k] = r; o = q[1]; for (j = 2; j <= k; j++) o = o "," q[j]
+      } else if (t == "R_MIPS_LO16") {
+        full = -1
+        for (j = i - 1; j >= 1; j--) if ((ad[j] in rt) && rt[ad[j]] == "R_MIPS_HI16" && rs[ad[j]] == s) { full = and(wd[j], 65535) * 65536 + sx(w); break }
+        if (full < 0) { print "permute: no HI16 for the LO16 at " sprintf("%x", a) > "/dev/stderr"; exit 3 }
+        r = "%lo(" nm(s) ex(full - v) ")"
+        if (o ~ /\(/) sub(/[^,(]*\(/, r "(", o)
+        else { k = split(o, q, ","); q[k] = r; o = q[1]; for (j = 2; j <= k; j++) o = o "," q[j] }
+      } else if (t == "R_MIPS_GPREL16") {
+        r = "%gp_rel(" nm(s) ex(sx(w) + gp - v) ")"
+        if (o ~ /\(/) sub(/[^,(]*\(/, r "(", o)
+        else { k = split(o, q, ","); q[k] = r; o = q[1]; for (j = 2; j <= k; j++) o = o "," q[j] }
+      } else { print "permute: relocation " t " at " sprintf("%x", a) " not handled" > "/dev/stderr"; exit 3 }
+    } else if (mn[i] ~ /^(b|j|b[a-z0-9]+)$/ && mn[i] != "break" && o ~ /0x[0-9a-f]+$/) {
+      t = o; sub(/.*0x/, "", t); t = strtonum("0x" t); sub(/0x[0-9a-f]+$/, "", o); o = o sprintf(".L%x", t)
+    } else if (mn[i] == "jal" || mn[i] == "jalr" && 0) { print "permute: jal without a relocation at " sprintf("%x", a) > "/dev/stderr"; exit 3 }
+    # objdump aliases name no opcode: move is addu, or or daddu; li is addiu, ori or daddiu; assemble the
+    # instruction the word really is
+    w = wd[i]
+    if (mn[i] == "move" || mn[i] == "li") {
+      op6 = rshift(w, 26); r_s = and(rshift(w, 21), 31); r_t = and(rshift(w, 16), 31); r_d = and(rshift(w, 11), 31)
+      if (mn[i] == "move" && op6 == 0 && (and(w, 63) == 33 || and(w, 63) == 37 || and(w, 63) == 45)) {
+        fn_ = and(w, 63) == 33 ? "addu" : (and(w, 63) == 37 ? "or" : "daddu")
+        printf "\t%s\t$%d,$%d,$%d\n", fn_, r_d, r_s, r_t; continue
+      }
+      if (mn[i] == "li" && (op6 == 9 || op6 == 13 || op6 == 25) && r_s == 0) {
+        fn_ = op6 == 9 ? "addiu" : (op6 == 13 ? "ori" : "daddiu")
+        printf "\t%s\t$%d,$0,%d\n", fn_, r_t, op6 == 13 ? and(w, 65535) : sx(w); continue
+      }
+      print "permute: cannot decode alias " mn[i] " at " sprintf("%x", a) > "/dev/stderr"; exit 3
+    }
+    printf "\t%s\t%s\n", mn[i], o
+  }
+  print ".size " sym ", . - " sym
+  for (L = 1; L <= nl; L++) {
+    nb = length(lh[L]) / 2
+    print ".section .rodata\n.align 3\n.globl lit_" substr(ln[L], 2) "\n.type lit_" substr(ln[L], 2) ",@object\nlit_" substr(ln[L], 2) ":"; lit[ln[L]] = 1
+    for (k = 0; k < nb; ) {
+      p = lv[L] + k
+      if (p in r32s && k + 4 <= nb) {
+        w = 0; for (j = 3; j >= 0; j--) w = w * 256 + strtonum("0x" substr(lh[L], (k + j) * 2 + 1, 2))
+        printf "\t.word\t%s%s\n", nm(r32s[p]), ex(w - r32v[p]); k += 4
+      } else { printf "\t.byte\t0x%s\n", substr(lh[L], k * 2 + 1, 2); k++ }
+    }
+    print ".size lit_" substr(ln[L], 2) ", " nb
+  }
+  for (s in lit) print s > outlits
+}' "$tmp/dis.txt" > "$tmp/target.s" || { echo "permute: could not rebuild retail's function as assembly"; exit 2; }
+# bare register names need a leading $ for gas
+sed -E -i '/^\t/ { s/(^|[ ,(\t])(zero|at|v[01]|a[0-3]|t[0-9]|s[0-8]|k[01]|gp|sp|fp|ra)\b/\1$\2/g }' "$tmp/target.s"
+$ROOT/tools/binutils/mips-ps2-decompals-as -march=r5900 -EL -mabi=eabi "$tmp/target.s" -o "$tmp/t0.o" || { echo "permute: assembling failed (see $tmp/target.s)"; exit 2; }
+redef=()
+if [ -s "$tmp/lits.txt" ]; then while read -r l; do redef+=( --redefine-sym "lit_${l#@}=$l" --localize-symbol "$l" ); done < "$tmp/lits.txt"; fi
+$ROOT/tools/binutils/mips-ps2-decompals-objcopy "${redef[@]}" "$tmp/t0.o" "$out/target.o"
+cp "$tmp/target.s" "$out/target.s"
+
+echo "== target.o against retail:"
+tools/build/fcheck -u "$u" -s "$sym" "$out/target.o" || { echo "permute: target.o is not retail's function (target.s kept)"; exit 2; }
+echo "== $out ready: python3 -I tools/permuter/permuter.py $out -j8"
