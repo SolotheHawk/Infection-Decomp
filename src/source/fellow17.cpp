@@ -39,10 +39,11 @@ ccThFellow17
 */
 void ccThFellow17( void *data )
 {
-    int cmd;    // recorded by the debug info, never used
+    int cmd;
     ccTscb *tsm;
 
     tsm = (ccTscb *)data;
+    cmd = tsm->param[0];
     tsm->name = "SPC_17";
     tsm->func = ccThFellow17Delete;
     tsm->tmng = 0;
@@ -83,14 +84,15 @@ ccThFellow17Delete
 void ccThFellow17Delete( void * )
 {
     int num;
-    int del;    // recorded by the debug info, never used
+    int del;
     int pf;
 
     num = fw->SpcListNum;
     pf = fw->partyFlag;
+    del = 1;
     delete fw;
     fw = 0;
-    if ( pf != 1 )
+    if ( pf != del )
     {
         ccSpcManager.DelSpc( num );
     }
