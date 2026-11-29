@@ -23,6 +23,24 @@ static unsigned char padDeviceFlag;
 
 /*
 ================
+StickPow
+================
+*/
+// the stick's deflection as a 0..255 power (invented name: retail inlines it into SetAnalogStick)
+static inline int StickPow( int xx, int yy )
+{
+    int n;
+
+    n = (int)( 255.0f * sqrtf( (float)( xx * xx + yy * yy ) ) / 80.0f );
+    if ( n > 255 )
+    {
+        n = 255;
+    }
+    return n;
+}
+
+/*
+================
 SetAnalogStick
 ================
 */
@@ -31,6 +49,7 @@ static int SetAnalogStick( float *dirc, unsigned char *pow, int x, int y )
     float f;
     int yy;
     int xx;
+    int n;      // invented name: assigned from an inline, it leaves no debug-info entry
 
     if ( x - 128 > 48 )
     {
@@ -56,13 +75,8 @@ static int SetAnalogStick( float *dirc, unsigned char *pow, int x, int y )
     {
         yy = 0;
     }
-    // the clamped magnitude reuses xx: retail records no other local (reusing yy compiles the same)
-    xx = (int)( 255.0f * sqrtf( (float)( xx * xx + yy * yy ) ) / 80.0f );
-    if ( xx > 255 )
-    {
-        xx = 255;
-    }
-    if ( xx != 0 )
+    n = StickPow( xx, yy );
+    if ( n != 0 )
     {
         if ( y - 128 != 0 )
         {
@@ -77,7 +91,7 @@ static int SetAnalogStick( float *dirc, unsigned char *pow, int x, int y )
         {
             *dirc = 0.0f;
         }
-        *pow = xx;
+        *pow = n;
         return 0;
     }
     *dirc = 0.0f;
