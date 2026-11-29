@@ -127,7 +127,10 @@ void ccView::SetLayerCenter( float _fcx, float _fcy )
 ccView::SetFrame
 ================
 */
-// MATCH-PENDING note: the 64-bit scissor build is byte-exact except one OR operand order and a2/a0 for ccSys
+// MATCH-PENDING note: the 64-bit scissor build is byte-exact except one OR operand order and a2/a0 for ccSys.
+// An inline helper taking the four converted edges (a | b << 16 | c << 32 | d << 48) fixes the OR order
+// (13 words left); the a2/a0 temporaries remain: retail keeps a0 and a1 out of every temporary here,
+// as if both were still live (an inline boundary or signature not yet found). Permuter: no state below 70.
 #ifdef NON_MATCHING // 00104ae0 SetFrame__6ccViewFffffffff
 void ccView::SetFrame( float x, float y, float w, float h, float cx, float cy, float ax, float ay )
 {
