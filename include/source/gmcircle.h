@@ -43,6 +43,15 @@ public:
     ccMagicCircle( ccEntry *ent );
     void createPart();
     void setPart( int ptype, float (*lmat)[4], int num );
+    void deletePart()                            // invented: frees the parts' effects (retail inlines it in ccDestMagicCircle)
+    {
+        int i;
+
+        for ( i = 0; i < 128; i++ )
+        {
+            delete mcpart[i].eff;
+        }
+    }
 
     unsigned char partFlag : 1;                  // 0x1e0
     int partTop;                                 // 0x1e4

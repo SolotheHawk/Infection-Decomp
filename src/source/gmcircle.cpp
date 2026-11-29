@@ -191,19 +191,15 @@ ccChar *ccEntryGimCircle( ccEntry *ent )
 ccDestMagicCircle
 ================
 */
-#ifdef NON_MATCHING // 00455870 ccDestMagicCircle__FP10ccEntryObj OPEN: 1 word, addu operand order of the mcpart index (AGENTS.md, inline context)
+#ifdef NON_MATCHING // 00455870 ccDestMagicCircle__FP10ccEntryObj OPEN: 1 word, addu operand order of the mcpart index: retail records no i, so the loop is an inline helper (deletePart, invented); it matches only when the helper is called through a fresh (ccMagicCircle *)obj instead of gw, a steering cast (AGENTS.md, inline context)
 static void ccDestMagicCircle( ccEntryObj *obj )
 {
     ccMagicCircle *gw;
-    int i;
 
     gw = (ccMagicCircle *)obj;
     if ( gw->partFlag )
     {
-        for ( i = 0; i < 128; i++ )
-        {
-            delete gw->mcpart[i].eff;
-        }
+        gw->deletePart();
         gw->partFlag = 0;
     }
 }
