@@ -61,7 +61,7 @@ ccRingBufferTh::OpenData
 void ccRingBufferTh::OpenData( void *adrs )
 {
     CloseBuffer();
-    blockSize = -(int)adrs & ~0x3f;
+    blockSize = ( 0xffffffff - (unsigned int)adrs ) & ~0x40;
     blockNum = 1;
     buffSize = blockSize;
     buffMine = 0;
@@ -445,11 +445,11 @@ ccRingBufferTh::ReadU8
 */
 unsigned char ccRingBufferTh::ReadU8()
 {
-    if ( rbptr >= rbend && !CheckReadBlock( 0 ) )
+    if ( rbptr < rbend || CheckReadBlock( 0 ) )
     {
-        return 0;
+        return *(unsigned char *)rbptr++;
     }
-    return *(unsigned char *)rbptr++;
+    return 0;
 }
 
 /*
@@ -461,13 +461,13 @@ unsigned short ccRingBufferTh::ReadU16()
 {
     char *p;
 
-    if ( rbptr >= rbend && !CheckReadBlock( 0 ) )
+    if ( rbptr < rbend || CheckReadBlock( 0 ) )
     {
-        return 0;
+        p = rbptr;
+        rbptr = p + 2;
+        return *(unsigned short *)p;
     }
-    p = rbptr;
-    rbptr = p + 2;
-    return *(unsigned short *)p;
+    return 0;
 }
 
 /*
@@ -479,13 +479,13 @@ short ccRingBufferTh::ReadS16()
 {
     char *p;
 
-    if ( rbptr >= rbend && !CheckReadBlock( 0 ) )
+    if ( rbptr < rbend || CheckReadBlock( 0 ) )
     {
-        return 0;
+        p = rbptr;
+        rbptr = p + 2;
+        return *(short *)p;
     }
-    p = rbptr;
-    rbptr = p + 2;
-    return *(short *)p;
+    return 0;
 }
 
 /*
@@ -497,13 +497,13 @@ unsigned int ccRingBufferTh::ReadU32()
 {
     char *p;
 
-    if ( rbptr >= rbend && !CheckReadBlock( 0 ) )
+    if ( rbptr < rbend || CheckReadBlock( 0 ) )
     {
-        return 0;
+        p = rbptr;
+        rbptr = p + 4;
+        return *(unsigned int *)p;
     }
-    p = rbptr;
-    rbptr = p + 4;
-    return *(unsigned int *)p;
+    return 0;
 }
 
 /*
@@ -515,13 +515,13 @@ int ccRingBufferTh::ReadS32()
 {
     char *p;
 
-    if ( rbptr >= rbend && !CheckReadBlock( 0 ) )
+    if ( rbptr < rbend || CheckReadBlock( 0 ) )
     {
-        return 0;
+        p = rbptr;
+        rbptr = p + 4;
+        return *(int *)p;
     }
-    p = rbptr;
-    rbptr = p + 4;
-    return *(int *)p;
+    return 0;
 }
 
 /*
@@ -533,13 +533,13 @@ float ccRingBufferTh::ReadFloat()
 {
     char *p;
 
-    if ( rbptr >= rbend && !CheckReadBlock( 0 ) )
+    if ( rbptr < rbend || CheckReadBlock( 0 ) )
     {
-        return 0.0f;
+        p = rbptr;
+        rbptr = p + 4;
+        return *(float *)p;
     }
-    p = rbptr;
-    rbptr = p + 4;
-    return *(float *)p;
+    return 0.0f;
 }
 
 /*
