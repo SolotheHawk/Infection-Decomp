@@ -119,6 +119,14 @@ case $decl in
   *") const"*|*":"*) echo "permute: const member or initializer list in the declarator: not expressible in C"; exit 2 ;;
 esac
 
+# a reference parameter (T &x) becomes permuter_ref(x): to pycparser a parameter of function type, which it
+# reprints as it found it; compile.sh defines it back (-Dpermuter_ref(x)=&x)
+if printf '%s' "$decl" | grep -qE '&[[:space:]]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*[,)]'; then
+  nd=$(printf '%s' "$decl" | sed -E 's/&[[:space:]]*([A-Za-z_][A-Za-z0-9_]*)([[:space:]]*[,)])/permuter_ref(\1)\2/g')
+  fn=$nd${fn#"$decl"}; decl=$nd
+  refdef=1
+fi
+
 # C++ the parser cannot read, spelled as identifiers: A::b, new A( ... ) and delete x, each an alias for pycparser
 # that compile.sh defines back (-Dpermuter_scope_A_b=A::b). The aliased text is the same tokens, only
 # the permuter sees the alias. (new A[n], placement new and casts to C++ types are not handled.)
@@ -139,6 +147,7 @@ printf '%s' "$body" | grep -q permuter_delete_array && defs+=( '-Dpermuter_delet
 printf '%s' "$body" | grep -qE 'permuter_delete\(' && defs+=( '-Dpermuter_delete(x)=delete x' )
 fn=$decl$body
 [ "$isctor" = 1 ] && defs+=( '-Dpermuter_ctor=' )
+[ "${refdef:-0}" = 1 ] && defs+=( '-Dpermuter_ref(x)=&x' )
 defstr=""
 for d in "${defs[@]}"; do defstr="$defstr '$d'"; done
 
