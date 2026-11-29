@@ -17,7 +17,7 @@
 ccBossCam::CamMain
 ================
 */
-#ifdef NON_MATCHING // 0045fbe0 CamMain__9ccBossCamFv
+#ifdef NON_MATCHING // 0045fbe0 CamMain__9ccBossCamFv OPEN: rot, Temprot, tempPos, TtempPos and Quakevector are cleared by inline "sqc2 $vf0" vector stores (no C spelling, AGENTS.md wall); the rest of the body is in place; diff class: register/schedule, size or frame differs (words 231/254, frame 224/272)
 void ccBossCam::CamMain()
 {
     float Qview[4];
@@ -158,7 +158,7 @@ void ccBossCam::SetRotXLimit( float rot )
 ccBossCam::GetPosViewDirc
 ================
 */
-#ifdef NON_MATCHING // 00460010 GetPosViewDirc__9ccBossCamFPf
+#ifdef NON_MATCHING // 00460010 GetPosViewDirc__9ccBossCamFPf OPEN: PosP, TPosP and Rot are cleared by inline "sqc2 $vf0" vector stores (no C spelling, AGENTS.md wall); the rest of the body is in place; diff class: register/schedule, size or frame differs (words 32/34, frame 96/80)
 void ccBossCam::GetPosViewDirc( float *SetRot )
 {
     float Rot[4];
@@ -560,7 +560,7 @@ int ccBossCam::CheckMoveCamera()
 ccBossCam::ccBossCam
 ================
 */
-#ifdef NON_MATCHING // 00460ca0 __ct__9ccBossCamFPfPA4_f
+#ifdef NON_MATCHING // 00460ca0 __ct__9ccBossCamFPfPA4_f OPEN: tempPos, Quakevector, MoveTransfer and CamRot are cleared by inline "sqc2 $vf0" vector stores (no C spelling, AGENTS.md wall); the rest of the body is in place; retail also inlines GetPosViewDirc( RotZ ) (-inline auto), which the element-wise clears make too big to inline; diff class: inline/call set (calls differ: retail 12, compiled 10)
 ccBossCam::ccBossCam( float *pos, float (*view)[4] )
 {
     float Mat[4][4];
