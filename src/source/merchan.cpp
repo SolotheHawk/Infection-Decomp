@@ -141,7 +141,17 @@ void ccRegisterMerchant()
 setMerchant
 ================
 */
-#ifdef NON_MATCHING // 00505590 setMerchant__Fi
+#ifdef NON_MATCHING // 00505590 setMerchant__Fi MATCH-PENDING: exact through a stand-in area accessor
+// Byte-exact, parked: retail reads game->area for ep.area through an inline
+// ccGame accessor (the argument is loaded before the member, AGENTS.md
+// "inline context"; dfcomplete's ccDfComp::Init needs the same one). The
+// accessor (invented name) belongs in mother.h as ccGame::GetArea.
+
+inline int GetAreaX( ccGame *g )
+{
+    return g->area;
+}
+
 static ccEntryObj *setMerchant( int npcId )
 {
     int i;
@@ -151,7 +161,7 @@ static ccEntryObj *setMerchant( int npcId )
     ccEntryParamClear( &ep );
     ep.type = 2;
     ep.id = npcId;
-    ep.area = game->area;
+    ep.area = GetAreaX( game );
     switch ( game->area )
     {
     case 0:
