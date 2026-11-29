@@ -52,6 +52,9 @@ ccDestGimFood
 */
 static void ccDestGimFood( ccEntryObj *obj )
 {
+    ccGimFood *gw;
+
+    gw = (ccGimFood *)obj;
 }
 
 /*
