@@ -115,7 +115,7 @@ ccRandF
 */
 float ccRandF()
 {
-    return (int)genrand() / 4294967296.0f;
+    return ccRand() / 4294967296.0f;
 }
 
 /*
@@ -125,10 +125,7 @@ ccRandF
 */
 float ccRandF( float sc )
 {
-    int rnd;
-
-    rnd = genrand();
-    return sc * ( rnd / 2147483648.0 );
+    return sc * ( ccRand() / 2147483648.0 );
 }
 
 /*
@@ -139,10 +136,8 @@ ccRandF
 float ccRandF( float sc, float abs )
 {
     float ret;
-    int rnd;
 
-    rnd = genrand();
-    ret = sc * ( rnd / 2147483648.0 );
+    ret = sc * ( ccRand() / 2147483648.0 );
     if ( ret < 0 )
     {
         if ( ret < -abs )
@@ -409,11 +404,18 @@ ccSetRad
 */
 void ccSetRad( float *ndp, float td, float param )
 {
-    int flg;
-    float hd;
     float d;
     float nd;
+    float hd;
+    float fd;
+    float ld;
+    float rd;
+    int flg;
 
+    rd = PI;
+    ld = -PI;
+    fd = PI * 2;
+    hd = PI;
     nd = *ndp;
     if ( param > 1.0f )
     {
@@ -425,26 +427,25 @@ void ccSetRad( float *ndp, float td, float param )
     }
     if ( param < 0.0f )
     {
-        td += PI;
-        if ( td > PI )
+        td += hd;
+        if ( td > rd )
         {
-            td -= PI * 2;
+            td -= fd;
         }
-        if ( td < -PI )
+        if ( td < ld )
         {
-            td += PI * 2;
+            td += fd;
         }
         param = -param;
         d = td - nd;
-        hd = PI;
         if ( d > hd )
         {
-            d = PI * 2 - d;
+            d = fd - d;
             flg = 1;
         }
         else if ( d < -hd )
         {
-            d = PI * 2 + d;
+            d = fd + d;
             flg = 0;
         }
         else
@@ -457,36 +458,35 @@ void ccSetRad( float *ndp, float td, float param )
             d = -d;
         }
         td = nd + d;
-        if ( td > PI )
+        if ( td > rd )
         {
-            td -= PI * 2;
+            td -= fd;
         }
-        if ( td < -PI )
+        if ( td < ld )
         {
-            td += PI * 2;
+            td += fd;
         }
         param = 1.0f;
     }
     if ( nd < 0.0f )
     {
-        nd += PI * 2;
+        nd += fd;
     }
     if ( td < 0.0f )
     {
-        td += PI * 2;
+        td += fd;
     }
     d = td - nd;
     if ( d != 0.0f )
     {
-        hd = PI;
         if ( d > hd )
         {
-            d = PI * 2 - d;
+            d = fd - d;
             flg = 1;
         }
         else if ( d < -hd )
         {
-            d = PI * 2 + d;
+            d = fd + d;
             flg = 0;
         }
         else
@@ -499,13 +499,13 @@ void ccSetRad( float *ndp, float td, float param )
             d = -d;
         }
         nd = *ndp + d;
-        if ( nd > PI )
+        if ( nd > rd )
         {
-            nd -= PI * 2;
+            nd -= fd;
         }
-        if ( nd < -PI )
+        if ( nd < ld )
         {
-            nd += PI * 2;
+            nd += fd;
         }
         *ndp = nd;
     }
@@ -671,15 +671,17 @@ float ccGetCameraTransparency( float *pos, float lw, float lh, float farDist, fl
         float nearBegin;
         float nearEnd;
     };
+    float trans;
     S s0;
     S *s;
-    float trans;
+    short d;
 
     s = &s0;
     ccTransPosW2P( s->pos, pos );
     ccTransPosW2P( s->campos, activeCamPtr->pos );
     s->dist = ccGetDist3D( s->pos, s->campos );
-    s->nearBegin = 8192 - activeCamPtr->deg[1];
+    d = activeCamPtr->deg[1];
+    s->nearBegin = 8192 - d;
     s->nearBegin /= 8192.0f;
     s->nearEnd = 1.0f - s->nearBegin;
     s->size = lw * s->nearBegin + lh * s->nearEnd;
