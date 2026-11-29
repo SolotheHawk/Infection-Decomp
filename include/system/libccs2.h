@@ -253,6 +253,10 @@ public:
     void SetAnm( ccAnmChunk *l_anmChunk, unsigned int  );
     void ChangeClut( ccClutChunk *clut1, ccClutChunk *clut2 );
     int _AnimateForward( unsigned int addframe );
+    // invented names: step the animation at its own speed, if it has one (retail inlines these at many sites);
+    // AnimateForward returns _AnimateForward's result, 0 without an animation
+    void Animate() { if ( anmIndex ) _AnimateForward( frameSpd ); }
+    int AnimateForward() { return anmIndex == 0 ? 0 : _AnimateForward( frameSpd ); }
     void SetAnmCtrlWork( ccAnmCtrlWork *wp, int time );
     void *GetSubstAdrsF( char const *name, bool  );
     // invented name: a light of the animation, by name (retail evaluates the name before the ccAnm)

@@ -66,4 +66,10 @@ inline void ccDelLight( ccLight *light )
     cc3d->lightGrp.DelGrp( light );
 }
 
+// invented name: its sibling, adding a light (the light is loaded before cc3d, as through a helper)
+inline void ccAddLight( ccLight *light )
+{
+    cc3d->lightGrp.AddGrp( light );
+}
+
 #endif // SYSDRAWENV_H

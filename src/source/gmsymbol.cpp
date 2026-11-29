@@ -391,26 +391,6 @@ ccGimSymbol::symMain
 ================
 */
 #ifdef NON_MATCHING // 0045ab00 symMain__11ccGimSymbolFv OPEN: 3 words, retail loads affectPerson before skillID for the ccItemSkillRequest arguments (AGENTS.md, inline context); also stand-ins (ccAnm animate helper, ccCoord translation-matrix helper, ccAddLight)
-// Parked: retail expands an inline ccAnm animate helper (libccs2.h) and an inline ccCoord helper
-// that builds a translation matrix (libcc3d.h; the same one FOBJECT2::HitEnable uses).
-// AnimateY and SetTransMatrix stand in for them.
-
-inline int AnimateY( ccAnm *anm )
-{
-    return anm->anmIndex == 0 ? 0 : anm->_AnimateForward( anm->frameSpd );
-}
-
-inline void SetTransMatrix( ccCoord *c, float *p )
-{
-    sceVu0UnitMatrix( c->matrix );
-    sceVu0TransMatrix( c->matrix, c->matrix, p );
-    c->matCalcSW = 1;
-}
-
-inline void ccAddLight( ccLight *light )
-{
-    cc3d->lightGrp.AddGrp( light );
-}
 
 unsigned char ccGimSymbol::symMain()
 {
@@ -436,7 +416,7 @@ unsigned char ccGimSymbol::symMain()
     {
         lgt->intensity = 1.0f + ccRandF( 0.2f );
         ccTransPosFW2LW( effPos, effPos );
-        SetTransMatrix( lgt, effPos );
+        lgt->SetTransMatrix( effPos );
         ccAddLight( lgt );
         lgtFlag = 1;
     }
@@ -491,7 +471,7 @@ unsigned char ccGimSymbol::symMain()
         dispSW = ccCheckCameraDeg( pos, 12288 ) != 0;
         if ( dispSW )
         {
-            anmFlag = AnimateY( anm );
+            anmFlag = anm->AnimateForward();
             anm->SetMatrix_PosRotZYX( pos, dirc );
             Draw();
             worldman->SetActiveLayer( 3 );

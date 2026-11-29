@@ -67,13 +67,6 @@ struct ccLayerX : public ccLayer
     }
 };
 
-// Retail also expands an inline ccAnm helper (it would belong in libccs2.h): _AnimateForward's
-// result, 0 without an animation. AnimateY stands in for it.
-inline int AnimateY( ccAnm *anm )
-{
-    return anm->anmIndex == 0 ? 0 : anm->_AnimateForward( anm->frameSpd );
-}
-
 void ccThGameOver( ccTscb *tscb )
 {
     ccLayer *OverLay;
@@ -119,7 +112,7 @@ void ccThGameOver( ccTscb *tscb )
     while ( !AnmSW )
     {
         tscb->Breath( 1 );
-        AnmSW = AnimateY( over );
+        AnmSW = over->AnimateForward();
         over->Draw();
     }
     delete over;

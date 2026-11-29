@@ -254,13 +254,6 @@ ccMagicCircle::main
 ================
 */
 #ifdef NON_MATCHING // 00455b60 main__13ccMagicCircleFv OPEN: 276 of 439 words, this and pa swap s1/s2 (AGENTS.md, inline context); also stand-in ccAnm helper
-// Parked: retail expands an inline ccAnm animate helper (it belongs in libccs2.h) that returns
-// _AnimateForward's result, 0 without an animation. AnimateY stands in for it.
-
-inline int AnimateY( ccAnm *anm )
-{
-    return anm->anmIndex == 0 ? 0 : anm->_AnimateForward( anm->frameSpd );
-}
 
 unsigned char ccMagicCircle::main()
 {
@@ -389,7 +382,7 @@ unsigned char ccMagicCircle::main()
     }
     if ( actNum == 0 || plDist < 7000.0f )
     {
-        anmFlag = AnimateY( anm );
+        anmFlag = anm->AnimateForward();
         if ( dispSW )
         {
             dispSW = ccCheckCameraDeg( pos, 12288 ) != 0;

@@ -90,6 +90,14 @@ class ccCoord
 {   // size 0x90
 public:
     void _SetLWMatrix();
+    // invented name: the matrix of a plain translation to pos (retail inlines it; pos is held across the two
+    // VU0 calls, as an inline helper's parameter is)
+    void SetTransMatrix( float *pos )
+    {
+        sceVu0UnitMatrix( matrix );
+        sceVu0TransMatrix( matrix, matrix, pos );
+        matCalcSW = 1;
+    }
     float _GetTransparency();
     ccCoord();
     void SetMatrix_PosRotZYX( float *pos, float *rot );

@@ -100,16 +100,8 @@ TOBJ::Draw
 #ifdef NON_MATCHING // 005d08d0 Draw__4TOBJFv OPEN: 60 of 309 words, ccDrawEnv::active loaded before the shadowAlpha value, anm->localtp constant order, type in a2 (AGENTS.md, inline context); also stand-ins (ccAnm animate helper, ccSubstSearchResult inline ctor/dtor, ccSubstSearchTbl layout)
 // Parked: retail expands an inline ccAnm animate helper (it belongs in libccs2.h) and
 // ccSubstSearchResult's inline constructor and destructor (they belong in syshelper.h, with
-// ccSubstSearchTbl's definition). AnimateX, the explicit Reset and delete[] and the adrs cast stand
+// ccSubstSearchTbl's definition). the explicit Reset and delete[] and the adrs cast stand
 // in for them.
-
-inline void AnimateX( ccAnm *anm )
-{
-    if ( anm->anmIndex )
-    {
-        anm->_AnimateForward( anm->frameSpd );
-    }
-}
 
 void TOBJ::Draw()
 {
@@ -128,11 +120,11 @@ void TOBJ::Draw()
         }
         return;
     }
-    AnimateX( anm );
+    anm->Animate();
     if ( type == 4 )
     {
-        AnimateX( dog[0] );
-        AnimateX( dog[1] );
+        dog[0]->Animate();
+        dog[1]->Animate();
     }
     if ( type == 0 )
     {

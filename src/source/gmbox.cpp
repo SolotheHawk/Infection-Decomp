@@ -579,13 +579,6 @@ ccGimBox::main
 ================
 */
 #ifdef NON_MATCHING // 004545d0 main__8ccGimBoxFv OPEN: 17 words, retail loads ccDrawEnv::active before the shadowAlpha value (a helper taking the env, AGENTS.md inline context); also stand-in ccAnm helper
-// Parked: retail expands an inline ccAnm animate helper (it belongs in libccs2.h) that returns
-// _AnimateForward's result, 0 without an animation. AnimateY stands in for it.
-
-inline int AnimateY( ccAnm *anm )
-{
-    return anm->anmIndex == 0 ? 0 : anm->_AnimateForward( anm->frameSpd );
-}
 
 unsigned char ccGimBox::main()
 {
@@ -630,7 +623,7 @@ unsigned char ccGimBox::main()
         layer = 3;
         break;
     }
-    anmFlag = AnimateY( anm );
+    anmFlag = anm->AnimateForward();
     if ( dispSW )
     {
         dispSW = ccCheckCameraDeg( pos, 12288 ) != 0;

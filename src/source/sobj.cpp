@@ -143,17 +143,6 @@ STATICOBJECT::~STATICOBJECT()
 STATICOBJECT::Draw
 ================
 */
-#ifdef NON_MATCHING // 005cfe70 Draw__12STATICOBJECTFv MATCH-PENDING: exact through the stand-in AnimateX
-
-// Parked: retail expands the ccAnm helper that steps an animation if it has one (libccs2.h);
-// AnimateX stands in for it.
-inline void AnimateX( ccAnm *anm )
-{
-    if ( anm->anmIndex )
-    {
-        anm->_AnimateForward( anm->frameSpd );
-    }
-}
 
 void STATICOBJECT::Draw()
 {
@@ -168,7 +157,7 @@ void STATICOBJECT::Draw()
     {
         if ( anm )
         {
-            AnimateX( anm );
+            anm->Animate();
             anm->Draw();
         }
         else
@@ -177,7 +166,6 @@ void STATICOBJECT::Draw()
         }
     }
 }
-#endif
 
 /*
 ================

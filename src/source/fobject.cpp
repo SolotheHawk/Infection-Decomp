@@ -11,16 +11,6 @@
 #include "source/player.h"
 
 #ifdef NON_MATCHING
-// Stand-in for an inline ccAnm helper that steps an animation if it has one (retail expands it in
-// the parked functions below; it belongs in libccs2.h).
-inline void AnimateX( ccAnm *anm )
-{
-    if ( anm->anmIndex )
-    {
-        anm->_AnimateForward( anm->frameSpd );
-    }
-}
-
 #endif
 
 /*
@@ -63,8 +53,6 @@ FOBJECT::~FOBJECT()
 FOBJECT::SetPosition2
 ================
 */
-#ifdef NON_MATCHING // 005b0c50 SetPosition2__7FOBJECTFiiiiP5FIELDP8ccStreamPcPc MATCH-PENDING: exact through the stand-in AnimateX (ccAnm animate helper)
-// Parked: retail expands an inline ccAnm animate helper (it belongs in libccs2.h). AnimateX (above) stands in for it.
 void FOBJECT::SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs, char *name, char *anmname )
 {
     float ypos;
@@ -74,7 +62,7 @@ void FOBJECT::SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs,
     {
         anm = new ccAnm;
         anm->SetAnm( (ccAnmChunk *)ccs->GetChunk( anmname ), 0 );
-        AnimateX( anm );
+        anm->Animate();
     }
     else
     {
@@ -89,15 +77,13 @@ void FOBJECT::SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs,
     mx = (int)( xpos / 600.0f );
     my = (int)( ypos / 600.0f );
 }
-#endif
 
 /*
 ================
 FOBJECT::Draw
 ================
 */
-#ifdef NON_MATCHING // 005b0e90 Draw__7FOBJECTFPf OPEN: 24 of 117 words, retail loads the ccAnm/ccClump pointer before the fade value and computes the fade in f12 (a distance-fade helper, AGENTS.md inline context); also stand-in ccAnm animate helper
-// Parked: retail expands an inline ccAnm animate helper (it belongs in libccs2.h). AnimateX (above) stands in for it.
+#ifdef NON_MATCHING // 005b0e90 Draw__7FOBJECTFPf OPEN: 24 of 117 words, retail loads the ccAnm/ccClump pointer before the fade value and computes the fade in f12 (a distance-fade helper, AGENTS.md inline context)
 void FOBJECT::Draw( float * )
 {
     float lp[4];
@@ -116,7 +102,7 @@ void FOBJECT::Draw( float * )
     }
     else
     {
-        AnimateX( anm );
+        anm->Animate();
         anm->localtp = len < 6700.0f ? 1.0f : ( 7200.0f - len ) / 500.0f;
         anm->SetMatrix_PosRotZYX( pos, rot );
         anm->SetHitMatrix();
@@ -172,8 +158,7 @@ FOBJECT2::~FOBJECT2()
 FOBJECT2::SetPosition2
 ================
 */
-#ifdef NON_MATCHING // 005b1160 SetPosition2__8FOBJECT2FiiiiP5FIELDP8ccStreamPcPc OPEN: 5 words, the inner loop counter takes a1 where retail has a3 (AGENTS.md, inline context); also stand-in ccAnm animate helper
-// Parked: retail expands an inline ccAnm animate helper (it belongs in libccs2.h). AnimateX (above) stands in for it.
+#ifdef NON_MATCHING // 005b1160 SetPosition2__8FOBJECT2FiiiiP5FIELDP8ccStreamPcPc OPEN: 5 words, the inner loop counter takes a1 where retail has a3 (AGENTS.md, inline context)
 void FOBJECT2::SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs, char *name, char *anmname )
 {
     int i;
@@ -186,7 +171,7 @@ void FOBJECT2::SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs
     {
         anm = new ccAnm;
         anm->SetAnm( (ccAnmChunk *)ccs->GetChunk( anmname ), 0 );
-        AnimateX( anm );
+        anm->Animate();
     }
     else
     {
@@ -214,8 +199,7 @@ void FOBJECT2::SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs
 FOBJECT2::Draw
 ================
 */
-#ifdef NON_MATCHING // 005b13f0 Draw__8FOBJECT2Fv OPEN: 24 of 194 words, same fade-value order as FOBJECT::Draw; also stand-in ccAnm animate helper
-// Parked: retail expands an inline ccAnm animate helper (it belongs in libccs2.h). AnimateX (above) stands in for it.
+#ifdef NON_MATCHING // 005b13f0 Draw__8FOBJECT2Fv OPEN: 24 of 194 words, same fade-value order as FOBJECT::Draw
 void FOBJECT2::Draw()
 {
     struct S
@@ -250,7 +234,7 @@ void FOBJECT2::Draw()
     {
         if ( anm )
         {
-            AnimateX( anm );
+            anm->Animate();
             anm->localtp = l < 8600.0f ? 1.0f : ( 9600.0f - l ) / 1000.0f;
             anm->SetMatrix_PosRotZYX( pos, rot );
             anm->HitEnable();
@@ -291,16 +275,6 @@ void FOBJECT2::Draw()
 FOBJECT2::HitEnable
 ================
 */
-#ifdef NON_MATCHING // 005b1700 HitEnable__8FOBJECT2Fv MATCH-PENDING: exact through the stand-in SetTransMatrix
-// Parked: retail expands an inline ccCoord helper (it would belong in libcc3d.h) that builds a
-// translation matrix from a position and sets matCalcSW. SetTransMatrix stands in for it.
-
-inline void SetTransMatrix( ccCoord *c, float *p )
-{
-    sceVu0UnitMatrix( c->matrix );
-    sceVu0TransMatrix( c->matrix, c->matrix, p );
-    c->matCalcSW = 1;
-}
 
 void FOBJECT2::HitEnable()
 {
@@ -308,19 +282,18 @@ void FOBJECT2::HitEnable()
     {
         if ( anm )
         {
-            SetTransMatrix( anm, wp );
+            anm->SetTransMatrix( wp );
             anm->HitEnable();
             anm->SetHitMatrix();
         }
         else
         {
-            SetTransMatrix( clump, wp );
+            clump->SetTransMatrix( wp );
             clump->SetHitMatrix( clump );
             clump->HitEnable();
         }
     }
 }
-#endif
 
 /*
 ================
