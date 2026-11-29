@@ -510,4 +510,4 @@ cp "$tmp/target.s" "$out/target.s"
 
 echo "== target.o against retail:"
 tools/build/fcheck -u "$u" -s "$sym" "$out/target.o" || { echo "permute: target.o is not retail's function (target.s kept)"; exit 2; }
-echo "== $out ready: python3 -I tools/permuter/permuter.py $out -j8"
+echo "== $out ready: tools/scripts/permuter $out -j8"
