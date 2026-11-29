@@ -257,6 +257,8 @@ public:
     // AnimateForward returns _AnimateForward's result, 0 without an animation
     void Animate() { if ( anmIndex ) _AnimateForward( frameSpd ); }
     int AnimateForward() { return anmIndex == 0 ? 0 : _AnimateForward( frameSpd ); }
+    // invented name: sets the function that processes the animation's notes (retail inlines it)
+    void SetNoteProcess( void (*func)(ccAnmNote *) ) { funcNoteProcess = func; }
     void SetAnmCtrlWork( ccAnmCtrlWork *wp, int time );
     void *GetSubstAdrsF( char const *name, bool  );
     // invented name: a light of the animation, by name (retail evaluates the name before the ccAnm)

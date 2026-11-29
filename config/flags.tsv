@@ -45,7 +45,7 @@ source/demo.cpp	-O2,p	probe (ccThDemo: the loop-exit nops need -O2,p; ccAddReque
 source/desktop.cpp	-O2	probe (ccThDesktopDelete, ccAddRequestFileListDesktop, __sinit_desktop.cpp; no loop exit to tell ,p)
 source/desktopMode.cpp	-O2	delay 0/16
 source/dfcomplete.cpp	-O2,p	delay 0/6
-source/dog.cpp	-O2	delay 0/8
+source/dog.cpp	-O2,p	delay 0/8
 source/dungeon.cpp	-O2	delay 0/53
 source/effect.cpp	-O2	delay 0/111
 source/effect2.cpp	-O2	delay 0/170
@@ -163,7 +163,7 @@ source/town02.cpp	-O2	delay 0/8
 source/town03.cpp	-O2	delay 0/10
 source/town04.cpp	-O2	delay 0/8
 source/town05.cpp	-O2	delay 0/8
-source/uprollstr.cpp	-O2	delay 0/8
+source/uprollstr.cpp	-O2,p -inline auto	delay 0/8
 source/uprollstr.h	-O2	default
 source/useitem.cpp	-O2	delay 0/4
 source/walltbl.cpp	-O2	default (__sinit_walltbl.cpp matches, but tells no flags apart)
