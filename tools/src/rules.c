@@ -145,13 +145,14 @@ static void Strip( char *line, int *inBlock, char *comment, size_t ccap )
 /* R18 through a macro: macros whose body holds inline assembly, collected before the checks from the files
    given and every header under include/, so a use in a function counts as that function's assembly */
 static char g_asmMacro[64][128];
+static int  g_asmAllowed[64]; /* the line above its #define says `RULE-EXCEPTION: R18`: an original asm helper (AGENTS.md) */
 static int  g_nasmMacro;
 
 static void CollectAsmMacros( const char *path )
 {
     FILE *f = fopen( path, "r" );
     char raw[MAXLINE], name[128] = "";
-    int cont = 0;
+    int cont = 0, marked = 0, prevMarked = 0;
     if ( !f ) return;
     while ( fgets( raw, sizeof raw, f ) )
     {
@@ -162,7 +163,14 @@ static void CollectAsmMacros( const char *path )
         if ( !cont )
         {
             const char *p;
-            if ( strncmp( s, "#define", 7 ) ) continue;
+            if ( strncmp( s, "#define", 7 ) )
+            {
+                /* the marker may be on any line of the comment block right above the #define */
+                int mk = strstr( s, "RULE-EXCEPTION: R18" ) != NULL;
+                prevMarked = !strncmp( s, "//", 2 ) ? ( prevMarked || mk ) : mk;
+                continue;
+            }
+            marked = prevMarked; prevMarked = 0;
             p = s + 7;
             while ( isspace( (unsigned char)*p ) ) p++;
             n = strspn( p, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_" );
@@ -172,7 +180,7 @@ static void CollectAsmMacros( const char *path )
         {
             int i, dup = 0;
             for ( i = 0; i < g_nasmMacro; i++ ) dup |= !strcmp( g_asmMacro[i], name );
-            if ( !dup ) snprintf( g_asmMacro[g_nasmMacro++], sizeof g_asmMacro[0], "%s", name );
+            if ( !dup ) { g_asmAllowed[g_nasmMacro] = marked; snprintf( g_asmMacro[g_nasmMacro++], sizeof g_asmMacro[0], "%s", name ); }
         }
         n = strlen( raw );
         cont = n && raw[n - 1] == '\\';
@@ -189,11 +197,11 @@ static int CollectHeader( const char *path, const struct stat *st, int type, str
     return 0;
 }
 
-static const char *AsmMacroUse( const char *s )
+static const char *AsmMacroUse( const char *s, int *allowed )
 {
     int i;
     for ( i = 0; i < g_nasmMacro; i++ )
-        if ( Token( s, g_asmMacro[i] ) ) return g_asmMacro[i];
+        if ( Token( s, g_asmMacro[i] ) ) { *allowed = g_asmAllowed[i]; return g_asmMacro[i]; }
     return NULL;
 }
 
@@ -203,7 +211,7 @@ static void CheckFile( const char *path )
     char raw[MAXLINE], line[MAXLINE], comment[MAXLINE], fn[256] = "";
     int ln = 0, depth = 0, inBlock = 0, inMacro = 0, parked = 0, ifdepth = 0, parkDepth = -1, if0 = 0;
     int isSource = strstr( path, ".cpp" ) || strstr( path, ".c" );
-    int bannerSeen = 0;
+    int bannerSeen = 0, allowed = 0;
     int bodyOf = -1, bodyDepth = 0;   /* the type definition whose body is being hashed, and its depth */
     char pendingName[256] = "";
     int recentBanner = 0;
@@ -264,11 +272,20 @@ static void CheckFile( const char *path )
         /* R18: inline assembly */
         if ( Token( s, "asm" ) || Token( s, "__asm" ) || Token( s, "__asm__" ) )
             Finding( path, ln, fn, "match", "R18", "inline assembly" );
-        else if ( depth > 0 && AsmMacroUse( s ) )
+        else if ( depth > 0 && AsmMacroUse( s, &allowed ) )
         {
             char t[200];
-            snprintf( t, sizeof t, "inline assembly through macro %s", AsmMacroUse( s ) );
-            Finding( path, ln, fn, "match", "R18", t );
+            if ( allowed )
+            {
+                /* an original asm helper by ruling: listed, counted (decomp-code-rules R18's first exception) */
+                snprintf( t, sizeof t, "original asm helper %s (RULE-EXCEPTION at its #define)", AsmMacroUse( s, &allowed ) );
+                Finding( path, ln, fn, "advisory", "R18", t );
+            }
+            else
+            {
+                snprintf( t, sizeof t, "inline assembly through macro %s", AsmMacroUse( s, &allowed ) );
+                Finding( path, ln, fn, "match", "R18", t );
+            }
         }
 
         /* R4: dereference of a byte-pointer offset cast:  *(T *)((char *)p + N)  */

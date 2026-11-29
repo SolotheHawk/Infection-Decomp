@@ -241,7 +241,6 @@ void ccRingBufferTh::EndWriteBlock()
 ccRingBufferTh::CheckWriteBlock
 ================
 */
-#ifdef NON_MATCHING // 00156170 CheckWriteBlock__14ccRingBufferThFPPc MATCH-PENDING: exact through ccASSERT (R18 inline asm nop)
 unsigned int ccRingBufferTh::CheckWriteBlock( char * *wadrs )
 {
     unsigned int wsize;
@@ -285,7 +284,6 @@ done:
     ccASSERT( !wblock->state );
     return wsize;
 }
-#endif
 
 /*
 ================

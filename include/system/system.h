@@ -893,6 +893,8 @@ extern void *_end[];
 // All 98 halt sites in retail are `sw zero,0(zero)` plus a nop the scheduler never fills, which only an
 // explicit nop reproduces
 // MATCH-PENDING by ruling (AGENTS.md, R18): a function using it doesn't count until a C spelling replaces the asm
+// RULE-EXCEPTION: R18, ccASSERT is the original's halt: a store to address 0, then an unfilled nop that no C
+// spelling reproduces; retail has it at 95 sites in 49 functions and this macro matches every one (AGENTS.md, R18 ruling)
 #define ccASSERT( x ) if ( !( x ) ) { *(int *)0 = 0; asm( "nop" ); }
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)

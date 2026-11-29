@@ -128,7 +128,7 @@ Blind spots, on top of the template's:
 | line information | in retail, not gated |
 | parking | `#ifdef NON_MATCHING` around the whole function; exempt from R37; `scaffold` writes it. A byte-exact body that isn't a match yet (stand-in helpers, a local census retail lacks) says so on its line: `#ifdef NON_MATCHING // ADDR SYMBOL MATCH-PENDING: reason` |
 | rule changes | R17: a member the retail debug info itself names `pad`/`pad0` is original (its comment says so) |
-| R18 ruling | **No exception for inline assembly, even one `nop` in a macro.** `ccASSERT` (`system.h`) halts with `asm( "nop" )`, the only spelling found that reproduces retail's unfilled nop after `sw zero,0(zero)`; every function using it is MATCH-PENDING until a C spelling is found. `rules` flags uses of any macro whose body holds assembly |
+| R18 ruling | **One original asm helper is allowed: `ccASSERT`** (`system.h`), retail's halt: a store to address 0, then an unfilled nop that no C spelling reproduces. Retail has it at 95 sites in 49 functions and the macro's `asm( "nop" )` matches every variant (the store scheduled into a branch delay slot too). Its users count as matched; `rules` lists them as R18 advisories. The exception is a `// RULE-EXCEPTION: R18, ...` comment block right above the macro's `#define`, which `rules` honours; adding one to any other macro is a user ruling. Inline assembly anywhere else blocks a match, even one `nop`. If a C spelling turns up, the macro changes and every user follows |
 
 ## Headers (`include/`)
 
