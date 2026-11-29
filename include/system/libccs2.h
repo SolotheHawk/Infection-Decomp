@@ -86,6 +86,8 @@ public:
     void Decode_FBPage();
     void *GetSubstAdrsF( char const *name, int f );
     ccChunkBasis *GetChunkAdrsF( char const *name, int f );
+    // invented name: a chunk by name (retail evaluates the name before the ccStream, as through a helper)
+    ccChunkBasis *GetChunk( char const *name ) { return GetChunkAdrsF( name, 0 ); }
     void DelBboxChunk( ccBboxChunk *chunk );
     void Decode_Shadow();
     void Decode_Camera();

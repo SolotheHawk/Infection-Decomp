@@ -55,6 +55,9 @@ public:
     void Del();
     void MakePacketDrawBuffTrans( ccTexChunk *texChunk );
     static ccLayer *active;
+    // invented name: adds a packet to the active layer's sort list (retail evaluates z before reading active,
+    // as a call through a static helper does)
+    static void AddActive( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag ) { active->sort.Add( z, headTag, tailTag ); }
     static ccLayer *root;
 
     ccLayer *next;                               // 0x00

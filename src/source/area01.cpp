@@ -41,7 +41,6 @@ LIGHT_INFO eventarea01Light[11] =
     { 1, "LGT_se1_1omn10" },
 };
 
-#ifdef NON_MATCHING // 00401110 __ct__11EVENTAREA01Fv OPEN: 5 words, argument load order only (AGENTS.md, inline context)
 
 /*
 ================
@@ -146,11 +145,10 @@ EVENTAREA01::EVENTAREA01()
     }
     for ( i = 0; i < 7; i++ )
     {
-        dmyPos = (ccDummyPosChunk *)ccs->GetChunkAdrsF( effPosName[i], 0 );
+        dmyPos = (ccDummyPosChunk *)ccs->GetChunk( effPosName[i] );
         sceVu0CopyVector( effPos[i], dmyPos->pos );
     }
 }
-#endif
 
 /*
 ================

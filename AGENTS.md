@@ -40,14 +40,14 @@ info (every type, member, parameter and local, with locals' registers), line tab
   - A global every retail access reaches absolutely (`lui`/`lw`), never gp-relative, is declared
     `__attribute__( ( section( ".data" ) ) )` (`volumeNum` in `mcard.h`).
   - `-g` doesn't change code; it gives every function its own section, as in retail.
-  - **Inline context changes argument order.** When an inlined helper's argument loads come out in a different
-    order and nothing else differs, the cause is compile context, not the call: the definition parsed just
-    before the helper changes the order, together with the unit's own code. Tested and ruled out: the number
-    of inline definitions, identifier lengths, header declarations, include order, data-table order, and
-    compiling units in one invocation. Retail itself orders the same helper differently in area02 and area03,
-    so one header placement can't satisfy every unit (`ccSetFog` and `ccSetBGColor` in `system.h` are placed
-    for area02 and area07). Treat such a function as a permuter-class wall: park it
-    `OPEN: ... (AGENTS.md, inline context)` and move on.
+  - **An argument loaded early marks a missing inline helper.** When an argument's load comes out too late and
+    nothing else differs, run `permute`: if its best state pre-loads that argument into a temporary the debug
+    info doesn't record, the temporary is an inline helper's parameter (MW evaluates a helper's arguments before
+    the object or global the helper then reaches). Restore the helper in its class's header, invented name
+    marked: `ccLayer::AddActive( z, ... )` (lattice SendPacket), `ccStream::GetChunk( name )` (area01),
+    `ccAnm::GetLight( name )`, `ccDelLight`. Never keep the temporary itself. Where no helper explains it yet,
+    the order also moves with compile context (the definition parsed just before a helper): park it
+    `OPEN: ... (AGENTS.md, inline context)`.
 - **SCE SDK libraries** (ee-gcc 2.9x): prebuilt library code, linked from the original bytes, not decompiled,
   not counted. **MSL** (Metrowerks' C++ library: `std::vector` and friends): the same.
 - Disassembler: `tools/binutils/mips-ps2-decompals-objdump`. Downloaded toolchains live in `compilers/`,

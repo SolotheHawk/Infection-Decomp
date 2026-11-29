@@ -124,8 +124,6 @@ void ccLattice::MakePacket( int x, int a, int b, int k )
 ccLattice::SendPacket
 ================
 */
-#ifdef NON_MATCHING // 0057a0e0 SendPacket__9ccLatticeFv
-// 3 words off: retail loads sortZ ($f12) before ccLayer::active for the Add call; every other word matches
 void ccLattice::SendPacket()
 {
     ccLayer *alp;
@@ -156,7 +154,7 @@ void ccLattice::SendPacket()
         sortZ = sortZ / ( 2.0f * num );
         alp = ccLayer::active;
         worldman->SetActiveLayer( 3 );
-        ccLayer::active->sort.Add( sortZ, (_sceDmaTag *)pack, (_sceDmaTag *)pack );
+        ccLayer::AddActive( sortZ, (_sceDmaTag *)pack, (_sceDmaTag *)pack );
         ccLayer::active = alp;
     }
     nFlag = 0;
@@ -171,7 +169,6 @@ void ccLattice::SendPacket()
     }
     flip = ( flip + 1 ) & 1;
 }
-#endif
 
 /*
 ================
