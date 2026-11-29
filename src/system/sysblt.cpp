@@ -29,15 +29,10 @@ inline ccBltData::~ccBltData()
     }
 }
 
-/*
-================
-ccBltData::Init
-================
-*/
-void ccBltData::Init( unsigned char type, unsigned char psm, unsigned short w, unsigned short h )
+// invented name: the GS texture buffer width, in 64-pixel blocks, of a w-wide image
+inline unsigned short ccGetBltBufW( unsigned char psm, unsigned short w )
 {
     unsigned short tbw;
-    unsigned int bits;
 
     switch ( psm )
     {
@@ -49,7 +44,14 @@ void ccBltData::Init( unsigned char type, unsigned char psm, unsigned short w, u
         tbw = ( ( w + 127 ) >> 7 ) << 1;
         break;
     }
-    this->type = type;
+    return tbw;
+}
+
+// invented name: the size, in quadwords, of a w by h image of format psm
+inline unsigned int ccGetBltDataSize( unsigned char psm, unsigned short w, unsigned short h )
+{
+    unsigned int bits;
+
     switch ( psm )
     {
     default:
@@ -71,7 +73,21 @@ void ccBltData::Init( unsigned char type, unsigned char psm, unsigned short w, u
         bits = 4;
         break;
     }
-    dataSize = ( bits * ( w * h ) + 127 ) >> 7;
+    return ( bits * ( w * h ) + 127 ) >> 7;
+}
+
+/*
+================
+ccBltData::Init
+================
+*/
+void ccBltData::Init( unsigned char type, unsigned char psm, unsigned short w, unsigned short h )
+{
+    unsigned short tbw;
+
+    tbw = ccGetBltBufW( psm, w );
+    this->type = type;
+    dataSize = ccGetBltDataSize( psm, w, h );
     buffSize = ccGetTexBuffSizeSub( psm, w, h );
     dataAdrs = (u_long128 *)ccMalloc( dataSize << 4 );
     flag = 0;
