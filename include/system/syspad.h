@@ -9,6 +9,7 @@
 #define SYSPAD_H
 
 #include "sdk/sce.h"
+#include "sdk/libpad.h"
 
 class ccTscb;
 
@@ -20,6 +21,35 @@ struct ccPadActCtrl
     unsigned char act1;                          // 0x03
 };
 
+// ccPad::connect states (invented names; the values are retail's)
+enum
+{
+    PADCON_NONE = 0x00,
+    PADCON_FOUND = 0x01,
+    PADCON_IDENT = 0x02,
+    PADCON_MODE_INFO = 0x10,
+    PADCON_MODE_SET = 0x11,
+    PADCON_MODE_WAIT = 0x12,
+    PADCON_PRESS_INFO = 0x20,
+    PADCON_PRESS_ENTER = 0x21,
+    PADCON_PRESS_WAIT = 0x22,
+    PADCON_ACT_INFO = 0x30,
+    PADCON_ACT_ALIGN = 0x31,
+    PADCON_ACT_WAIT = 0x32,
+    PADCON_READY = 0x40,
+    PADCON_CLOSED = 0x50
+};
+
+// ccPad::actFlag states (invented names)
+enum
+{
+    PADACT_IDLE = 0,
+    PADACT_CHECK = 1,
+    PADACT_SEND = 2,
+    PADACT_SEND_ACTIVE = 3,
+    PADACT_WAIT = 4
+};
+
 class ccPad
 {   // size 0x74
 public:
@@ -27,6 +57,29 @@ public:
     void Init( unsigned char _port, unsigned char _slot );
     void Read();
     void SetActuater( int act0, int act1, int time );
+    // PortOpen and PortClose are always inlined (invented names)
+    int PortOpen()
+    {
+        int r;
+
+        r = scePadPortOpen( port, slot, dmaBuff );
+        if ( r == 1 )
+        {
+            connect = PADCON_FOUND;
+        }
+        return r;
+    }
+    int PortClose()
+    {
+        int r;
+
+        r = scePadPortClose( port, slot );
+        if ( r == 1 )
+        {
+            connect = PADCON_CLOSED;
+        }
+        return r;
+    }
     static unsigned char actuaterSw;
 
     u_long128 *dmaBuff;                          // 0x00

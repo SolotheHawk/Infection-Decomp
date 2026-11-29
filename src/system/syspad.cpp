@@ -6,35 +6,6 @@
 #include "sdk/libpad.h"
 #include <math.h>
 
-// ccPad::connect states (invented names; the values are retail's)
-enum
-{
-    PADCON_NONE = 0x00,
-    PADCON_FOUND = 0x01,
-    PADCON_IDENT = 0x02,
-    PADCON_MODE_INFO = 0x10,
-    PADCON_MODE_SET = 0x11,
-    PADCON_MODE_WAIT = 0x12,
-    PADCON_PRESS_INFO = 0x20,
-    PADCON_PRESS_ENTER = 0x21,
-    PADCON_PRESS_WAIT = 0x22,
-    PADCON_ACT_INFO = 0x30,
-    PADCON_ACT_ALIGN = 0x31,
-    PADCON_ACT_WAIT = 0x32,
-    PADCON_READY = 0x40,
-    PADCON_CLOSED = 0x50
-};
-
-// ccPad::actFlag states (invented names)
-enum
-{
-    PADACT_IDLE = 0,
-    PADACT_CHECK = 1,
-    PADACT_SEND = 2,
-    PADACT_SEND_ACTIVE = 3,
-    PADACT_WAIT = 4
-};
-
 #define PAD_RETRY_MAX 20
 
 unsigned char ccPad::actuaterSw = 1;
@@ -588,4 +559,53 @@ void ccPad::Read()
         }
         direct = p0;
     }
+}
+
+/*
+================
+ccPadThread
+================
+*/
+void ccPadThread( ccTscb *tscb )
+{
+    ccPad *pad0;
+    ccPad *pad1;
+
+    tscb->name = "PAD";
+    tscb->mask |= 3;
+    pad0 = &ccSys->pad[0];
+    pad1 = &ccSys->pad[1];
+    while ( scePadInit( 0 ) != 1 )
+    {
+        tscb->Breath( 1 );
+    }
+    scePadSetWarningLevel( 0 );
+    while ( pad0->PortOpen() != 1 )
+    {
+        tscb->Breath( 1 );
+    }
+    while ( pad1->PortOpen() != 1 )
+    {
+        tscb->Breath( 1 );
+    }
+    padDeviceFlag = 1;
+    while ( padDeviceFlag != 2 )
+    {
+        pad0->Ctrl();
+        pad1->Ctrl();
+        tscb->Breath( 1 );
+    }
+    while ( pad0->PortClose() != 1 )
+    {
+        tscb->Breath( 1 );
+    }
+    while ( pad1->PortClose() != 1 )
+    {
+        tscb->Breath( 1 );
+    }
+    while ( scePadEnd() != 1 )
+    {
+        tscb->Breath( 1 );
+    }
+    padDeviceFlag = 3;
 }
