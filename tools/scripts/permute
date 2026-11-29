@@ -346,7 +346,14 @@ for pass in 1 2 3 4; do
     fi
   done
 done
-pretend=$(printf '%s%s%s' "$tdefs" "$sdefs" "$decls" | awk 'NF && !(($0 ~ /^(typedef|extern)/) && seen[$0]++)')
+pretend=$(printf '%s%s%s' "$tdefs" "$sdefs" "$decls" | awk 'NF && !(($0 ~ /^(typedef|extern)/) && seen[$0]++)' |
+  # a name that is both a type and a variable (a struct `id` and an `extern id id;`): C cannot say both, and
+  # the body uses the variable, so the type goes; an extern whose type is its own name goes with it
+  awk '{ l[NR] = $0 } /^extern [A-Za-z_][A-Za-z0-9_]* [A-Za-z_][A-Za-z0-9_]*;$/ { split($0, w, /[ ;]/); if (w[2] == w[3]) self[w[3]] = 1 }
+       END { for (i = 1; i <= NR; i++) { t = l[i]
+               if (t ~ /^typedef struct [A-Za-z_][A-Za-z0-9_]* [A-Za-z_][A-Za-z0-9_]*;$/) { split(t, w, /[ ;]/); if (w[4] in self) continue }
+               if (t ~ /^extern [A-Za-z_][A-Za-z0-9_]* [A-Za-z_][A-Za-z0-9_]*;$/) { split(t, w, /[ ;]/); if (w[2] == w[3]) continue }
+               print t } }')
 [ "$isctor" = 1 ] && pretend=$(printf '%s\ntypedef int permuter_ctor;' "$pretend")
 printf '%s' "$fn" | grep -qE '\bbool\b' && pretend=$(printf '%s\ntypedef int bool;' "$pretend")
 
