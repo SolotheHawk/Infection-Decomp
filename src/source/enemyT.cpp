@@ -296,13 +296,13 @@ void ccEnemyT::action()
             {
                 anmNum = 7;
             }
+            if ( actCnt > 48 )
+            {
+                actNum = 5;
+                actCnt = 0;
+                return;
+            }
             break;
-        }
-        if ( actCnt > 48 )
-        {
-            actNum = 5;
-            actCnt = 0;
-            return;
         }
         actEscape();
         break;
