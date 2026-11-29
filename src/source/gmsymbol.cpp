@@ -83,12 +83,60 @@ void ccSymFire::fade( int act, int var )
 ccSymFire::main
 ================
 */
-#ifdef NON_MATCHING // 00459e50 main__9ccSymFireFi
 void ccSymFire::main( int sw )
 {
-    // TODO
+    ccTransPosFW2LW( eff->pos, eff->pos );
+    switch ( status )
+    {
+    case 0:
+        break;
+    case 1:
+        switch ( actNum )
+        {
+        case 0:
+            if ( actCnt == 0 )
+            {
+                eff->scaleY = 1.2f;
+                eff->scaleX = 1.2f;
+                actCnt++;
+            }
+            eff->pos[2] += 0.8f;
+            if ( anmFlag )
+            {
+                anmFlag = 0;
+                actNum = 1;
+                actCnt = 0;
+                effAnmPat = 0;
+            }
+            fade( actNum, 3 );
+            break;
+        case 1:
+            eff->pos[2] += 1.6f;
+            fade( actNum, 3 );
+            break;
+        }
+        break;
+    case 2:
+    case 3:
+        break;
+    }
+    if ( anmFlag == 1 )
+    {
+        status = 0;
+    }
+    if ( status )
+    {
+        if ( sw )
+        {
+            eff->Draw( effAnmPat );
+        }
+        effAnmPat++;
+        if ( effAnmPat == eff->patNum )
+        {
+            anmFlag = 1;
+        }
+    }
 }
-#endif
 
 /*
 ================
