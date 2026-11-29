@@ -7,7 +7,10 @@
 source "$(dirname "$0")/common.sh"
 make -s tools || exit 2
 objs=("$@")
-[ ${#objs[@]} -gt 0 ] || mapfile -t objs < <(find build/obj -name '*.o' | sort)
+if [ ${#objs[@]} -eq 0 ]; then
+  make -s -j"$(nproc)" all >/dev/null || { echo "census: build failed"; exit 2; }   # never stale objects
+  mapfile -t objs < <(find build/obj -name '*.o' | sort)
+fi
 R=$(mktemp); O=$(mktemp); trap 'rm -f "$R" "$O"' EXIT
 tools/build/dwarf1 locals iso/SLUS_202.67 > "$R"
 for o in "${objs[@]}"; do tools/build/dwarf1 locals "$o" 2>/dev/null; done > "$O"
