@@ -32,35 +32,9 @@ LIGHT_INFO eventarea03Light[1] =
     { 0, "LGT_se2_1lig1" },
 };
 
-#ifdef NON_MATCHING // 00403590 __ct__11EVENTAREA03Fv MATCH-PENDING: exact through stand-in helpers (invented names)
-// Byte-exact, parked: retail inlines four helpers whose classes live in shared headers. These are
-// stand-ins with invented names; each belongs in its class's header as an inline member:
-//   ccSystem::SetBGColor( color )            system.h     (26 GCMN sites store bgColor and both clear rgbaq)
-//   ccAnm::GetLight( name )                  libccs2.h    (the name is evaluated before lgtAnm)
-//   ccSaveData::GetGateListMark( t, n )      sdmng.h      (saveData is loaded before the index)
-//   ccDrawEnv::SetFog( near, far, max, col ) sysdrawenv.h (fogMin 0 is materialized first)
-inline void SetBGColorX( ccSystem *sys, unsigned int color )
-{
-    sys->bgColor = color;
-    *(unsigned long *)&sys->db.clear0.rgbaq = *(unsigned long *)&sys->db.clear1.rgbaq =
-        (unsigned long)( sys->bgColor | 0x80000000 ) | ( (unsigned long)0x3f800000 << 32 );
-}
-
-inline void *GetLightX( ccAnm *anm, char const *name )
-{
-    return anm->GetSubstAdrsF( name, 0 );
-}
-
-inline int GetGateListMarkX( ccSaveData *sd, int t, int n )
-{
-    return sd->gateListMark[t][n];
-}
-
-inline void SetFogX( float fogNear, float fogFar, float fogMax, unsigned int color )
-{
-    cc3d->SetFog( fogNear, fogFar, 0.0f, fogMax, color );
-}
-
+#ifdef NON_MATCHING // 00403590 __ct__11EVENTAREA03Fv OPEN: 5 words, argument load order only (AGENTS.md, inline context)
+// Matches with the fog helper defined after ccSetBGColor instead of before it (system.h): the other
+// order matches area02's and area07's constructors. See AGENTS.md, inline context.
 EVENTAREA03::EVENTAREA03()
 {
     int i;
@@ -75,14 +49,14 @@ EVENTAREA03::EVENTAREA03()
     unsigned int fogcolor;
 
     cnt = 0;
-    flag = GetGateListMarkX( saveData, game->server, 1 ) & 0x800;
+    flag = saveData->GetGateListMark( game->server, 1 ) & 0x800;
     ccs = ccStream::GetCCSAdrs( "se2_1" );
     r = 30;
     g = 30;
     b = 30;
     fogcolor = r | ( g << 8 ) | ( b << 16 );
-    SetFogX( 150.0f, 4000.0f, 80.0f, fogcolor );
-    SetBGColorX( ccSys, fogcolor );
+    ccSetFog( 150.0f, 4000.0f, 80.0f, fogcolor );
+    ccSetBGColor( ccSys, fogcolor );
     for ( i = 0; i < 50; i++ )
     {
         modelArray[i] = 0;
@@ -104,7 +78,7 @@ EVENTAREA03::EVENTAREA03()
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( (ccAnmOption)1 );
     lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se2_1_1a", 0 ), 0 );
-    GetLightX( lgtAnm, eventarea03Light[0].lightName );
+    lgtAnm->GetLight( eventarea03Light[0].lightName );
     if ( lgtAnm->anmIndex )
     {
         lgtAnm->_AnimateForward( lgtAnm->frameSpd );
@@ -117,14 +91,14 @@ EVENTAREA03::EVENTAREA03()
         switch ( eventarea03Light[i].type )
         {
         case 0:
-            dist = (ccDistantLight *)GetLightX( lgtAnm, eventarea03Light[i].lightName );
+            dist = (ccDistantLight *)lgtAnm->GetLight( eventarea03Light[i].lightName );
             cc3d->lightGrp.AddGrp( dist );
             worldman->SetLightDirection( dist );
             lightList[lightNum] = dist;
             lightNum++;
             break;
         case 1:
-            omni = (ccOmniLight *)GetLightX( lgtAnm, eventarea03Light[i].lightName );
+            omni = (ccOmniLight *)lgtAnm->GetLight( eventarea03Light[i].lightName );
             cc3d->lightGrp.AddGrp( omni );
             lightList[lightNum] = omni;
             lightNum++;

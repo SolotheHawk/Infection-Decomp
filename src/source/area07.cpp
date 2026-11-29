@@ -106,15 +106,7 @@ EVENTAREA07::EVENTAREA07()
 EVENTAREA07::ChangeBlock
 ================
 */
-#ifdef NON_MATCHING // 00405c80 ChangeBlock__11EVENTAREA07Fi OPEN: needs stand-ins SetFogX, ccClump (invented names); teardown and block 1 agree with retail, the ccClump inline constructor spills the new object
-// Stand-ins that belong in shared headers (invented names):
-//   ccDrawEnv::SetFog( near, far, max, col ) sysdrawenv.h (fogMin 0 is materialized first)
-//   ccClump::ccClump( ccClumpChunk * )       libcc3d.h   (inline: ccCoord constructor, then Init)
-inline void SetFogX( float fogNear, float fogFar, float fogMax, unsigned int color )
-{
-    cc3d->SetFog( fogNear, fogFar, 0.0f, fogMax, color );
-}
-
+#ifdef NON_MATCHING // 00405c80 ChangeBlock__11EVENTAREA07Fi OPEN: 7 words, argument load order only (AGENTS.md, inline context)
 void EVENTAREA07::ChangeBlock( int block )
 {
     int i;
@@ -163,8 +155,8 @@ void EVENTAREA07::ChangeBlock( int block )
         g = 250;
         b = 220;
         fogcolor = r | ( g << 8 ) | ( b << 16 );
-        SetFogX( 15000.0f, 35000.0f, 80.0f, fogcolor );
-        ccSys->SetBGColor( fogcolor );
+        ccSetFog( 15000.0f, 35000.0f, 80.0f, fogcolor );
+        ccSetBGColor( ccSys, fogcolor );
         for ( i = 0; i < 50; i++ )
         {
             modelArray[i] = 0;
@@ -251,7 +243,7 @@ void EVENTAREA07::ChangeBlock( int block )
         unsigned int fogcolor;
 
         fogcolor = 0;
-        SetFogX( 500.0f, 5000.0f, 80.0f, fogcolor );
+        ccSetFog( 500.0f, 5000.0f, 80.0f, fogcolor );
         for ( i = 0; i < 50; i++ )
         {
             modelArray[i] = 0;

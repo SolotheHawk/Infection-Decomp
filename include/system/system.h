@@ -16,6 +16,7 @@
 #include "system/sysframe.h"
 #include "system/sysdl.h"
 #include "system/shadow.h"
+#include "system/sysdrawenv.h"
 
 struct ccDrawPacketTag;
 struct ccChunkBasis;
@@ -195,14 +196,6 @@ struct ccFSAAInfo
 class ccSystem
 {   // size 0xe40
 public:
-    // invented name: stores the background colour and writes it, opaque, into both frame buffers' clear
-    // colour (retail inlines this at 26 GCMN sites)
-    void SetBGColor( unsigned int color )
-    {
-        bgColor = color;
-        *(unsigned long *)&db.clear0.rgbaq = *(unsigned long *)&db.clear1.rgbaq =
-            (unsigned long)( bgColor | 0x80000000 ) | ( (unsigned long)0x3f800000 << 32 );
-    }
     void SetScreenModeMain();
     void RefrashDMA();
     void SetFrameRate( int frame );
@@ -915,5 +908,22 @@ extern unsigned int tick;
 extern ccLayer sysLayer;
 class ccPcmSound;
 extern ccPcmSound sysPcmSound;
+
+// invented names: two helpers on the engine's singletons, in the family of ccDelLight (sysdrawenv.h).
+// ccSetBGColor stores the background colour and writes it, opaque, into both frame buffers' clear colour
+// (retail inlines it at 26 GCMN sites). ccSetFog sets the fog with no near limit (retail materializes the
+// 0 and the arguments before loading cc3d). Their order matters (AGENTS.md, inline
+// context): in this order area02's and area07's constructors match; area03's wants the reverse.
+inline void ccSetFog( float fogNear, float fogFar, float fogMax, unsigned int color )
+{
+    cc3d->SetFog( fogNear, fogFar, 0.0f, fogMax, color );
+}
+
+inline void ccSetBGColor( ccSystem *sys, unsigned int color )
+{
+    sys->bgColor = color;
+    *(unsigned long *)&sys->db.clear0.rgbaq = *(unsigned long *)&sys->db.clear1.rgbaq =
+        (unsigned long)( sys->bgColor | 0x80000000 ) | ( (unsigned long)0x3f800000 << 32 );
+}
 
 #endif // SYSTEM_H

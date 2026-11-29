@@ -69,15 +69,7 @@ static LIGHT_INFO eventarea06Light[1] =
 EVENTAREA06::EVENTAREA06
 ================
 */
-#ifdef NON_MATCHING // 00406ce0 __ct__11EVENTAREA06Fv OPEN: needs stand-ins SetFogX and ccClump (invented names); the ccClump inline constructor still differs (spill of the new object, argument order)
-// Byte-exact through two stand-ins that belong in shared headers:
-//   ccDrawEnv::SetFog( near, far, max, col ) sysdrawenv.h (fogMin 0 is materialized first)
-//   ccClump::ccClump( ccClumpChunk * )       libcc3d.h   (inline: ccCoord constructor, then Init)
-inline void SetFogX( float fogNear, float fogFar, float fogMax, unsigned int color )
-{
-    cc3d->SetFog( fogNear, fogFar, 0.0f, fogMax, color );
-}
-
+#ifdef NON_MATCHING // 00406ce0 __ct__11EVENTAREA06Fv OPEN: 8 words, argument load order only (AGENTS.md, inline context)
 EVENTAREA06::EVENTAREA06()
 {
     int i;
@@ -121,8 +113,8 @@ EVENTAREA06::EVENTAREA06()
     g = 122;
     b = 167;
     fogcolor = r | ( g << 8 ) | ( b << 16 );
-    SetFogX( 15000.0f, 35000.0f, 80.0f, fogcolor );
-    ccSys->SetBGColor( fogcolor );
+    ccSetFog( 15000.0f, 35000.0f, 80.0f, fogcolor );
+    ccSetBGColor( ccSys, fogcolor );
     for ( i = 0; i < 50; i++ )
     {
         modelArray[i] = 0;

@@ -62,22 +62,11 @@ LIGHT_INFO eventarea02Light[1] =
     { 0, "LGT_se1_2lig1" },
 };
 
-#ifdef NON_MATCHING // stand-ins used by the parked constructor and ChangeBlock
-// The fog helper retail inlines (fogMin 0 materialized first) isn't settled: an inline in sysdrawenv.h
-// evaluates in a different order (AGENTS.md, inline definition order). Invented name.
-inline void SetFogX( float fogNear, float fogFar, float fogMax, unsigned int color )
-{
-    cc3d->SetFog( fogNear, fogFar, 0.0f, fogMax, color );
-}
-
-#endif
-
 /*
 ================
 EVENTAREA02::EVENTAREA02
 ================
 */
-#ifdef NON_MATCHING // 00401e00 __ct__11EVENTAREA02Fv MATCH-PENDING: exact through the stand-in SetFogX (invented name)
 EVENTAREA02::EVENTAREA02()
 {
     int i;
@@ -94,8 +83,8 @@ EVENTAREA02::EVENTAREA02()
     g = 30;
     b = 30;
     fogcolor = r | ( g << 8 ) | ( b << 16 );
-    SetFogX( 1500.0f, 12000.0f, 70.0f, fogcolor );
-    ccSys->SetBGColor( fogcolor );
+    ccSetFog( 1500.0f, 12000.0f, 70.0f, fogcolor );
+    ccSetBGColor( ccSys, fogcolor );
     for ( i = 0; i < 50; i++ )
     {
         modelArray[i] = 0;
@@ -128,7 +117,6 @@ EVENTAREA02::EVENTAREA02()
         LensFlare[i]->prim = LensFlare[i]->prim & ~0x20u; // clear the fog bit of the GS primitive
     }
 }
-#endif
 
 /*
 ================
@@ -151,7 +139,7 @@ EVENTAREA02::~EVENTAREA02()
 EVENTAREA02::ChangeBlock
 ================
 */
-#ifdef NON_MATCHING // 00402300 ChangeBlock__11EVENTAREA02Fi OPEN: 4 words, argument load order around the SetFogX stand-in
+#ifdef NON_MATCHING // 00402300 ChangeBlock__11EVENTAREA02Fi OPEN: 4 words, argument load order only (AGENTS.md, inline context)
 void EVENTAREA02::ChangeBlock( int block )
 {
     int i;
@@ -190,7 +178,7 @@ void EVENTAREA02::ChangeBlock( int block )
     {
         ccDummyPosRotChunk *dmy;
 
-        SetFogX( 250.0f, 7800.0f, 90.0f, 0x323232 );
+        ccSetFog( 250.0f, 7800.0f, 90.0f, 0x323232 );
         modelNum = 4;
         anmNum = 0;
         for ( i = 0; i < modelNum; i++ )
@@ -251,7 +239,7 @@ void EVENTAREA02::ChangeBlock( int block )
     {
         ccDummyPosRotChunk *dmy;
 
-        SetFogX( 10000.0f, 15000.0f, 90.0f, 0x323232 );
+        ccSetFog( 10000.0f, 15000.0f, 90.0f, 0x323232 );
         modelNum = 7;
         anmNum = 1;
         for ( i = 0; i < modelNum; i++ )
