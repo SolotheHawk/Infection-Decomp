@@ -87,15 +87,9 @@ void ccAnmCtrlColor_Set( float *val, char * &work, unsigned int time, unsigned i
     case ANMCTRL_NONE:
         break;
     case ANMCTRL_FIX:
-    {
-        ccAnmCtrlColorFixWork *w = (ccAnmCtrlColorFixWork *)work;
-
-        float rate = 1.0f;
-
-        ccSetColor( val, w->val, rate );
+        ccSetColor( val, ( (ccAnmCtrlColorFix *)work )->val, 1.0f );
         work += sizeof( ccAnmCtrlColorFixWork );
         break;
-    }
     case ANMCTRL_LINER:
     {
         ccAnmCtrlColorLinerWork *w = (ccAnmCtrlColorLinerWork *)work;
@@ -130,12 +124,9 @@ void *ccAnmCtrlColor_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
     unsigned int val;
     unsigned int time;
     void *fix;
-    unsigned int dt;
     unsigned int i;
     ccAnmCtrlColorLinerKey *key;
-    unsigned int num;
     ccAnmCtrlColorLiner *liner;
-    unsigned int keyNum;
 
     switch ( flag & 7 )
     {
@@ -145,6 +136,10 @@ void *ccAnmCtrlColor_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
         *( (unsigned int *&)dataPtr )++ = val;
         return fix;
     case ANMCTRL_LINER:
+    {
+        unsigned int keyNum;
+        unsigned int num;
+
         keyNum = readPtr->ReadU32();
         time = readPtr->ReadU32() << 8;
         val = readPtr->ReadU32();
@@ -163,7 +158,7 @@ void *ccAnmCtrlColor_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
         }
         for ( i = 1; i < keyNum; i++ )
         {
-            dt = ( readPtr->ReadU32() << 8 ) - time;
+            unsigned int dt = ( readPtr->ReadU32() << 8 ) - time;
             key->time = dt;
             time += dt;
             key->val = val = readPtr->ReadU32();
@@ -173,6 +168,7 @@ void *ccAnmCtrlColor_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
         key->time = ( frameMax << 8 ) - time;
         key->val = val;
         return liner;
+    }
     }
     return 0;
 }
@@ -282,15 +278,13 @@ ccAnmCtrlFloat_SetCtrl
 */
 void *ccAnmCtrlFloat_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag, unsigned int frameMax )
 {
-    unsigned int num;
-    unsigned int tf;
-    float val;
-    void *fix;
+    unsigned int i;
     ccAnmCtrlFloatLiner *liner;
     unsigned int time;
-    unsigned int i;
+    float val;
+    unsigned int tf;
     ccAnmCtrlFloatLinerKey *key;
-    unsigned int keyNum;
+    void *fix;
 
     switch ( flag & 7 )
     {
@@ -300,6 +294,10 @@ void *ccAnmCtrlFloat_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
         *( (float *&)dataPtr )++ = val;
         return fix;
     case ANMCTRL_LINER:
+    {
+        unsigned int keyNum;
+        unsigned int num;
+
         keyNum = readPtr->ReadU32();
         time = readPtr->ReadU32() << 8;
         val = readPtr->ReadFloat();
@@ -330,6 +328,7 @@ void *ccAnmCtrlFloat_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
         key->time = ( frameMax << 8 ) - time;
         key->val = 0.0f;
         return liner;
+    }
     }
     return 0;
 }
@@ -502,15 +501,10 @@ void *ccAnmCtrlFVec3_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
 {
     unsigned int i;
     ccAnmCtrlFVec3Liner *liner;
-    unsigned int num;
-    unsigned int time;
-    float x;
-    float y;
-    unsigned int tf;
     void *fix;
+    unsigned int time;
+    unsigned int tf;
     ccAnmCtrlFVec3LinerKey *key;
-    unsigned int keyNum;
-    float z;
 
     switch ( flag & 7 )
     {
@@ -521,6 +515,13 @@ void *ccAnmCtrlFVec3_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
         *( (float *&)dataPtr )++ = readPtr->ReadFloat();
         return fix;
     case ANMCTRL_LINER:
+    {
+        unsigned int keyNum;
+        unsigned int num;
+        float x;
+        float y;
+        float z;
+
         keyNum = readPtr->ReadU32();
         time = readPtr->ReadU32() << 8;
         x = readPtr->ReadFloat();
@@ -559,6 +560,7 @@ void *ccAnmCtrlFVec3_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
         key->time = ( frameMax << 8 ) - time;
         key->x = key->y = key->z = 0.0f;
         return liner;
+    }
     }
     return 0;
 }
