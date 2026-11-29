@@ -40,6 +40,14 @@ info (every type, member, parameter and local, with locals' registers), line tab
   - A global every retail access reaches absolutely (`lui`/`lw`), never gp-relative, is declared
     `__attribute__( ( section( ".data" ) ) )` (`volumeNum` in `mcard.h`).
   - `-g` doesn't change code; it gives every function its own section, as in retail.
+  - **Where an order difference comes from.** The scheduler breaks a tie between ready instructions by
+    deadline, then successors released, then critical path, and on an exact tie keeps the earlier one
+    (recovered from MW 3.0.1 b210 by github.com/Raikaru/mwccps2-debugger; our 2002 build agrees on that repo's
+    `scheduler_ready_tie` A/B, not proven further). So same operations in a different order usually come from
+    the frontend's evaluation order, not the scheduler: look at helpers, expression shape and statement order.
+    First suspects by what differs: same operations, different order: evaluation order or block construction;
+    same order, different registers: live ranges or coloring; different extensions: types, casts, parameters;
+    different block order: control-flow shape; only relocation fields: symbol or address identity.
   - **An argument loaded early marks a missing inline helper.** When an argument's load comes out too late and
     nothing else differs, run `permute`: if its best state pre-loads that argument into a temporary the debug
     info doesn't record, the temporary is an inline helper's parameter (MW evaluates a helper's arguments before
