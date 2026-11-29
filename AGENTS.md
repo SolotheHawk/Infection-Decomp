@@ -35,7 +35,7 @@ info (every type, member, parameter and local, with locals' registers), line tab
   - `-str readonly`: retail never reaches a string literal gp-relative (small initializer arrays and 8-byte
     constants do sit in small data), so literals go to `.rodata`.
   - Every game unit with a loop has needed `-O2,p` so far (a `nop` at a loop-exit label that only `,p`
-    emits): try it first. A unit whose function exists out of line *and* inlined into its callers in the same
+    emits): try it first. `-O2` engine units too (`ringbuff`). A unit whose function exists out of line *and* inlined into its callers in the same
     unit needs `-inline auto` too (`party`).
   - A global every retail access reaches absolutely (`lui`/`lw`), never gp-relative, is declared
     `__attribute__( ( section( ".data" ) ) )` (`volumeNum` in `mcard.h`).
@@ -69,7 +69,7 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 |---|---|
 | `build` | `make -j12` (every unit in `src/`, plus the tools) |
 | `match <unit>` | `tools/scripts/match [-n] source/area01.cpp [-v] [-s SYMBOL]` (`-n`: the parked bodies too, built into `build/parked/`, never into the default objects) |
-| `diff <function>` | `tools/scripts/diff [-n] [-a \| -c N] source/area01.cpp SYMBOL` (retail left, compiled right; `*` marks each word fcheck rejects, with its reason; only differing words with 3 rows of context unless `-a`; `-n` as for `match`) |
+| `diff <function>` | `tools/scripts/diff [-n] [-a \| -c N] source/area01.cpp SYMBOL` (retail left, compiled right; `*` marks each word fcheck rejects, with its reason; only differing words with 3 rows of context unless `-a`; `-n` as for `match`; the last line names the wall's class in `wall-identifier`'s routing order: call set, control flow, size/frame, register/schedule) |
 | `disasm` | `tools/scripts/disasm SYMBOL [OVERLAY]` (each relocated word annotated `<- TYPE symbol`, overlays included) |
 | debug info | `tools/build/dwarf1 func iso/SLUS_202.67 SYMBOL` (signature, locals and their registers), `dwarf1 type iso/SLUS_202.67 NAME [--all]` (layout; `--all`: every unit's definition, for unit-private types), `dwarf1 var iso/SLUS_202.67 NAME` (a global or file static: type, address, every unit that records it) |
 | `xref` | retail relocations: `tools/binutils/mips-ps2-decompals-readelf -r -W iso/SLUS_202.67` (every call and data reference, by name) |
