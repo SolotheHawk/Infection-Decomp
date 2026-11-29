@@ -34,7 +34,6 @@ void BreakMirror::MainMirror()
 BreakMirror::SetStream
 ================
 */
-#ifdef NON_MATCHING // 00515da0 SetStream__11BreakMirrorFP8ccStreami
 void BreakMirror::SetStream( ccStream *Setccs, int ID )
 {
     int n;
@@ -68,7 +67,7 @@ void BreakMirror::SetStream( ccStream *Setccs, int ID )
     }
     for ( i = 0; i < 60; i++ )
     {
-        if ( n >= 5 )
+        if ( n > 4 )
         {
             n = 0;
         }
@@ -76,7 +75,6 @@ void BreakMirror::SetStream( ccStream *Setccs, int ID )
         n++;
     }
 }
-#endif
 
 /*
 ================
