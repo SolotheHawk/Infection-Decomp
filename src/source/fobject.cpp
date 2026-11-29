@@ -1,4 +1,4 @@
-// fobject.cpp -- TODO: one-line purpose
+// fobject.cpp -- FOBJECT, FOBJECT2 and FCOVER: the field's placed objects and cover models
 
 #include <math.h>
 

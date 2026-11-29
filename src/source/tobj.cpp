@@ -1,4 +1,4 @@
-// tobj.cpp -- TODO: one-line purpose
+// tobj.cpp -- TOBJ and BIRD: the field's wandering objects and flying birds
 
 #include <math.h>
 

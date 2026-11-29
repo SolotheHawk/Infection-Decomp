@@ -1,4 +1,4 @@
-// gmsymbol.cpp -- TODO: one-line purpose
+// gmsymbol.cpp -- ccGimSymbol: the symbol gimmick, its fire particles and light
 
 #include "source/gmsymbol.h"
 #include "source/calc.h"
@@ -291,7 +291,7 @@ void ccGimSymbol::deleteFire()
 ccGimSymbol::setFire
 ================
 */
-#ifdef NON_MATCHING // 0045a600 setFire__11ccGimSymbolFii
+#ifdef NON_MATCHING // 0045a600 setFire__11ccGimSymbolFii OPEN: not reconstructed; two inline sqc2 $vf0 vector clears (no C spelling, AGENTS.md wall)
 void ccGimSymbol::setFire( int ftype, int fnum )
 {
     float lpos[4];                           // sp+176
@@ -334,7 +334,7 @@ void ccGimSymbol::advanceFire()
 ccGimSymbol::invokeEff
 ================
 */
-#ifdef NON_MATCHING // 0045a860 invokeEff__11ccGimSymbolFv
+#ifdef NON_MATCHING // 0045a860 invokeEff__11ccGimSymbolFv OPEN: not reconstructed; two inline sqc2 $vf0 vector clears (no C spelling, AGENTS.md wall)
 void ccGimSymbol::invokeEff()
 {
     float lmat[4][4];                        // sp+64
@@ -515,7 +515,7 @@ unsigned char ccGimSymbol::symMain()
 ccGimSymbol::objMain
 ================
 */
-#ifdef NON_MATCHING // 0045aed0 objMain__11ccGimSymbolFv
+#ifdef NON_MATCHING // 0045aed0 objMain__11ccGimSymbolFv OPEN: not reconstructed; two inline sqc2 $vf0 vector clears (no C spelling, AGENTS.md wall)
 unsigned char ccGimSymbol::objMain()
 {
     float lmat[4][4];                        // sp+80

@@ -1,4 +1,4 @@
-// gmbox.cpp -- TODO: one-line purpose
+// gmbox.cpp -- ccGimBox: the box gimmick (trap boxes, breakable objects, virus crystal)
 
 #include <string.h>
 

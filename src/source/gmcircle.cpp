@@ -1,4 +1,4 @@
-// gmcircle.cpp -- TODO: one-line purpose
+// gmcircle.cpp -- ccMagicCircle: the magic circle gimmick and its particle parts
 
 #include "source/gmcircle.h"
 #include "source/calc.h"
@@ -64,7 +64,7 @@ void ccMcPart::fade()
 ccMcPart::main
 ================
 */
-#ifdef NON_MATCHING // 004548e0 main__8ccMcPartFv
+#ifdef NON_MATCHING // 004548e0 main__8ccMcPartFv OPEN: not reconstructed (3108 bytes)
 void ccMcPart::main()
 {
     short deg;                               // v0
