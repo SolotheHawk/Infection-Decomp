@@ -54,6 +54,7 @@ static void ccDestGimFood( ccEntryObj *obj )
 {
     ccGimFood *gw;
 
+    // retail's body is empty but records gw: a leftover of removed code
     gw = (ccGimFood *)obj;
 }
 

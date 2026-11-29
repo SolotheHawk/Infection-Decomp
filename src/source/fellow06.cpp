@@ -89,7 +89,7 @@ void ccThFellow06Delete( void * )
 
     num = fw->SpcListNum;
     pf = fw->partyFlag;
-    del = 1;
+    del = 1;    // inferred from the compare: retail records del, the bytes only show it compared against pf
     delete fw;
     fw = 0;
     if ( pf != del )

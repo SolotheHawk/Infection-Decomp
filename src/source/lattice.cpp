@@ -181,6 +181,7 @@ void ccLattice::SetPos( float *pos, int number )
 ccLattice::NextVertex
 ================
 */
+#ifdef NON_MATCHING // 0057a3a0 NextVertex__9ccLatticeFv MATCH-PENDING: retail records int n (v0) that no code reads; value unknown
 void ccLattice::NextVertex()
 {
     int n;
@@ -210,6 +211,7 @@ void ccLattice::NextVertex()
         }
     }
 }
+#endif
 
 /*
 ================
