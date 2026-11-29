@@ -34,7 +34,7 @@ source/boss07.cpp	-O2	delay 0/30
 source/boss08.cpp	-O2	delay 0/40
 source/boss08_b.cpp	-O2	delay 0/38
 source/boss08_c.cpp	-O2	delay 0/58
-source/bosscam.cpp	-O2	delay 0/12
+source/bosscam.cpp	-O2,p -inline auto	delay 0/12
 source/bosseff.cpp	-O2	delay 0/200
 source/bosseff.h	-O2	default
 source/calc.cpp	-O2,p -inline auto	probe (ccGetDirc0, ccGetCameraTransparency and 14 more match; genrand's loops need ,p (139 of 184 words differ without); ccGetDist3D is out of line and inlined into ccGetCameraTransparency, which only -inline auto does)
