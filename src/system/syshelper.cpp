@@ -270,7 +270,6 @@ nomatch:
 ccMatchStr
 ================
 */
-#ifdef NON_MATCHING // 001022c0 ccMatchStr__FPCcPCc open: branch layout of the pattern-end and return tails differs (26 of 49 words); body is the best-known reading
 int ccMatchStr( char const *sp, char const *p0 )
 {
     char const *p1;
@@ -285,15 +284,11 @@ int ccMatchStr( char const *sp, char const *p0 )
     {
         if ( *p0 == 0 )
         {
-            if ( f == 1 )
+            if ( f == 1 || *sp == 0 )
             {
                 return 1;
             }
-            if ( *sp != 0 )
-            {
-                return 0;
-            }
-            return 1;
+            return 0;
         }
         if ( *p0 == '*' )
         {
@@ -301,15 +296,12 @@ int ccMatchStr( char const *sp, char const *p0 )
             p0++;
             continue;
         }
-        for ( p1 = p0; *p1; p1++ )
+        p1 = p0;
+        while ( *p1 != 0 && *p1 != '*' )
         {
-            if ( *p1 == '*' )
-            {
-                break;
-            }
+            p1++;
         }
-        sp = ccMatchStr2( sp, p0, p1, f );
-        if ( sp == 0 )
+        if ( ( sp = ccMatchStr2( sp, p0, p1, f ) ) == 0 )
         {
             return 0;
         }
@@ -317,5 +309,4 @@ int ccMatchStr( char const *sp, char const *p0 )
         f = 0;
     }
 }
-#endif
 
