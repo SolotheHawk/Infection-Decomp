@@ -19,10 +19,19 @@ o=$(obj_of "$u"); o=${o/build\/obj\//build/$dir/}
 make -s tools "$o" || exit 2
 row=$(awk -F'\t' -v s="$s" -v u="$u" '$7==s && ($4==u || $4=="?" || $4 ~ /\.h$/)' "$FT" | head -1)
 [ -n "$row" ] || { echo "$s not in config/functions.tsv for $u"; exit 2; }
-IFS=$'\t' read -r ovl _ <<<"$row"
+IFS=$'\t' read -r ovl addr _ <<<"$row"
 L=$(mktemp); R=$(mktemp); V=$(mktemp); trap 'rm -f "$L" "$R" "$V"' EXIT
-tools/scripts/disasm "$s" "$ovl" | awk '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,""); print}' > "$L"
-$OD -d -z --disassemble="$s" "$o" | awk '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,""); print}' > "$R"
+# branch targets as an offset from the function's start on both sides (retail prints absolute addresses, the
+# object its own offsets), so a branch whose word matches reads the same
+tools/scripts/disasm "$s" "$ovl" | awk -v base=$((16#$addr)) '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,"")
+    if (match($0, /0x[0-9a-f]+ <[^>]*>|0x[0-9a-f]+$/)) { t = substr($0, RSTART, RLENGTH); sub(/ <.*/, "", t)
+      v = strtonum(t); if (v >= base && v < base + 0x100000) $0 = substr($0, 1, RSTART - 1) sprintf("+0x%x", v - base) substr($0, RSTART + RLENGTH) }
+    print}' > "$L"
+$OD -d -z --disassemble="$s" "$o" | awk '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,"")
+    if (match($0, /[0-9a-f]+ <[^>+]*(\+0x[0-9a-f]+)?>/)) { t = substr($0, RSTART, RLENGTH); off = "+0x0"
+      if (match(t, /\+0x[0-9a-f]+/)) off = substr(t, RSTART, RLENGTH); m = $0; i = index(m, t)
+      if (t !~ /^0 </ || off != "+0x0") $0 = substr(m, 1, i - 1) off substr(m, i + length(t)) }
+    print}' > "$R"
 tools/build/fcheck -v -u "$u" -s "$s" "$o" > "$V"
 # fcheck -v word lines: "  offset mark retail | compiled [symbol] [reason]"
 awk -v ctx="$ctx" 'FNR==NR { if ($0 ~ /^    +[0-9a-f]+ /) { n++; mark[n] = ($2 == "*") ? "*" : " "; r = $0; sub(/.*\| [0-9a-f]+ ?/, "", r); why[n] = r } next }

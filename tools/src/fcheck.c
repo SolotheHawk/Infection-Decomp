@@ -460,7 +460,14 @@ static int LinkerWord( const Obj *ob, const ORel *rel, int nrel, const ORel *orl
     const uint8_t *s = Sym( ob, orl->sym );
     uint32_t v;
     int32_t add;
-    if ( rd16( s + 14 ) != 0 || !RSymByName( SymName( ob, orl->sym ), &v ) ) return 0;
+    int k;
+    if ( rd16( s + 14 ) != 0 ) return 0;
+    /* only a symbol the linker makes: NOTYPE in retail's table (__static_init, _end, ...), never a function or
+       object, whose missing relocation means the words differ */
+    for ( k = RSymFirst( SymName( ob, orl->sym ) ); k >= 0 && k < (int)g_rnsym - 1 && !strcmp( RSymName( g_rbyName[k] ), SymName( ob, orl->sym ) ); k++ )
+        if ( rd16( g_relf + g_rsym + g_rbyName[k] * 16 + 14 ) != 0 && ( g_relf[g_rsym + g_rbyName[k] * 16 + 12] & 0xf ) == 0 ) break;
+    if ( k < 0 || k >= (int)g_rnsym - 1 || strcmp( RSymName( g_rbyName[k] ), SymName( ob, orl->sym ) ) ) return 0;
+    v = RSymValue( g_rbyName[k] );
     switch ( orl->type )
     {
     case R_MIPS_32:

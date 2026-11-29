@@ -29,8 +29,19 @@ base=$(basename "$u")
     echo "#ifdef NON_MATCHING // $addr $sym"
     echo "$sig"
     echo "{"
-    # original locals, with the registers/stack slots retail used (a lexical block's are indented)
-    sed -n '4,$p' "$dbg" | grep -vE '^\s*\{   //|^\s*\}$' | sed 's/^    //'
+    # original locals, with the registers/stack slots retail used. The function's own block is the body;
+    # an inner lexical block stays a nested block, so names it reuses don't collide. A local at a fixed
+    # address is a function static; a `signed char init` there is the guard MW makes for a static with a
+    # run-time initializer, which the compiler writes itself, so it is left out with a note.
+    sed -n '4,$p' "$dbg" | sed '$d' | awk '
+      /^ *\{   \/\// { d++; if (d > 1) { ind = sprintf("%*s", 4 * (d - 1), ""); print ind "{   // inner block (debug info)" } next }
+      /^ *\}$/ { if (d > 1) print sprintf("%*s", 4 * (d - 1), "") "}"; d--; next }
+      { line = $0; sub(/^    /, "", line)
+        if (line ~ /\/\/ 0x[0-9a-f]+[ \t]*$/) {
+          if (line ~ /^ *signed char init;/) { sub(/signed char init;.*/, "// (MW'"'"'s init guard for a function static: compiler-made)", line); print line; next }
+          sub(/^ */, "&static ", line)
+        }
+        print line }'
     echo "    // TODO"
     echo "}"
     echo "#endif"
