@@ -157,7 +157,7 @@ source/stfroll.cpp	-O2	delay 0/22
 source/strdemo.cpp	-O2	delay 0/33
 source/stream.cpp	-O2	delay 0/22
 source/tobj.cpp	-O2,p	delay 0/11
-source/toppage.cpp	-O2	delay 0/13
+source/toppage.cpp	-O2,p -inline auto	probe (_SetCommand is out of line and inlined into _Normal, Init into _BBS: only -inline auto does; loop-exit nop in ccThToppage needs ,p)
 source/town01.cpp	-O2	delay 0/8
 source/town02.cpp	-O2	delay 0/8
 source/town03.cpp	-O2	delay 0/10
