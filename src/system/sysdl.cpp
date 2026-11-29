@@ -38,12 +38,37 @@ void ccDrawPacket::Init( int size )
 
 /*
 ================
+ccDrawPacket::FreeTag
+
+invented name: no out-of-line copy survives
+================
+*/
+inline void ccDrawPacket::FreeTag( ccDrawPacketTag *tag, unsigned int size )
+{
+    tag->size = size;
+    tag->grpRootPtr = 0;
+}
+
+/*
+================
+ccDrawPacket::ReleaseCheckWork
+
+invented name: no out-of-line copy survives; gives the unused rest of the check work back to its free tag
+================
+*/
+inline void ccDrawPacket::ReleaseCheckWork( int size )
+{
+    checkTag->size -= size;
+    FreeTag( (ccDrawPacketTag *)checkAdrs, size );
+}
+
+/*
+================
 ccDrawPacket::UnifyFreeWork
 
 invented name: no out-of-line copy survives
 ================
 */
-#ifdef NON_MATCHING // 00103bc0 (helper of UnifyFreeWorkAll)
 inline void ccDrawPacket::UnifyFreeWork()
 {
     ccDrawPacketTag *tag;
@@ -57,7 +82,7 @@ inline void ccDrawPacket::UnifyFreeWork()
     while ( ntag != workEnd )
     {
         nGrpRootPtr = ntag->grpRootPtr;
-        if ( !grpRootPtr && !nGrpRootPtr )
+        if ( ( (int)grpRootPtr | (int)nGrpRootPtr ) == 0 )
         {
             tag->size += ntag->size;
         }
@@ -69,16 +94,12 @@ inline void ccDrawPacket::UnifyFreeWork()
         ntag = (ccDrawPacketTag *)( (unsigned char *)ntag + ntag->size );
     }
 }
-#endif
 
 /*
 ================
 ccDrawPacket::UnifyFreeWorkAll
 ================
 */
-// open: retail keeps checkSize + 16 in a register across the checkTag store (this reloads it),
-// and tests the two grpRootPtrs with one or (this branches twice)
-#ifdef NON_MATCHING // 00103bc0 UnifyFreeWorkAll__12ccDrawPacketFv
 void ccDrawPacket::UnifyFreeWorkAll()
 {
     ccDrawPacket *now;
@@ -97,9 +118,7 @@ void ccDrawPacket::UnifyFreeWorkAll()
     delGrpNum = 0;
     if ( checkSize )
     {
-        checkTag->size -= checkSize + 16;
-        ((ccDrawPacketTag *)checkAdrs)->size = checkSize + 16;
-        ((ccDrawPacketTag *)checkAdrs)->grpRootPtr = 0;
+        ReleaseCheckWork( checkSize + 16 );
         checkSize = 0;
         checkTag = 0;
     }
@@ -108,7 +127,6 @@ void ccDrawPacket::UnifyFreeWorkAll()
         now->UnifyFreeWork();
     }
 }
-#endif
 
 /*
 ================
@@ -175,8 +193,7 @@ _sceDmaTag *ccDrawPacket::SearchFreeWork( int size, ccDrawPacketTag * &grpRoot, 
                 if ( csize2 > sizeof( ccDrawPacketTag ) * 2 )
                 {
                     tag->size = size + 16;
-                    ((ccDrawPacketTag *)cadrs2)->size = csize2;
-                    ((ccDrawPacketTag *)cadrs2)->grpRootPtr = 0;
+                    FreeTag( (ccDrawPacketTag *)cadrs2, csize2 );
                 }
             }
             else
@@ -187,8 +204,7 @@ _sceDmaTag *ccDrawPacket::SearchFreeWork( int size, ccDrawPacketTag * &grpRoot, 
                 checkTag = tag;
                 if ( csize1 != sizeof( ccDrawPacketTag ) )
                 {
-                    ((ccDrawPacketTag *)cadrs1)->size = csize1;
-                    ((ccDrawPacketTag *)cadrs1)->grpRootPtr = 0;
+                    FreeTag( (ccDrawPacketTag *)cadrs1, csize1 );
                 }
             }
             return (_sceDmaTag *)( tag + 1 );
