@@ -299,21 +299,28 @@ void ccRingBufferTh::SetWriteBlock( unsigned int wsize )
 
 /*
 ================
+BlockState
+================
+*/
+// the block's state, as an lvalue (invented name: retail inlines it into CancelReadBlock's loop test)
+static inline unsigned char &BlockState( BlockInfo *b )
+{
+    return b->state;
+}
+
+/*
+================
 ccRingBufferTh::CancelReadBlock
 ================
 */
-// 00156300 CancelReadBlock__14ccRingBufferThFv: 55 words differ. Retail tests rblock->state twice through
-// separate loads (the second via a precomputed &rblock->state in a1), keeps rblock in a2 for the size
-// store, and uses movz for the wrap; this body compiles to a CSE'd state load and a branch for the wrap
-#ifdef NON_MATCHING // 00156300 CancelReadBlock__14ccRingBufferThFv
 void ccRingBufferTh::CancelReadBlock()
 {
     int f;
 
     f = DIntr();
-    while ( rblock->state != 2 )
+    while ( BlockState( rblock ) != 2 )
     {
-        if ( rblock->state == 0 )
+        if ( !rblock->state )
         {
             exitWrite = 1;
             if ( f )
@@ -330,7 +337,7 @@ void ccRingBufferTh::CancelReadBlock()
         {
             rblock->size = 0;
             rblock->state = 0;
-            rblock = NextBlock( rblock );
+            rblock = rblock + 1 < blockInfo + blockNum ? rblock + 1 : blockInfo;
         }
     }
     if ( f )
@@ -338,7 +345,6 @@ void ccRingBufferTh::CancelReadBlock()
         EIntr();
     }
 }
-#endif
 
 /*
 ================
