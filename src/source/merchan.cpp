@@ -606,7 +606,7 @@ int ccMerchan::sysopeAct()
             offs[0] = 0.0f;
             offs[1] = 0.0f;
             offs[2] = 0.0f;
-            offs[3] = 0.0f;
+            offs[3] = 1.0f;
             effSkillExecForceRing( this, attr, 1 );
             effSkillExecForceRing2( this, attr, 1 );
             effSkillTornadeRings( this, attr, 3 );
