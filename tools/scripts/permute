@@ -164,9 +164,10 @@ while IFS=$'\t' read -r mt mn ma; do
   mdecl+="extern $mt$mn$ma;"$'\n'
   mtypes+=$(printf '%s' "$mt" | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | grep -vxE 'unsigned|signed|short|int|long|char|float|double|void|const|struct|class|enum|union')$'\n'
 done <<<"$members"
-# functions the body calls: prototypes from the debug info (one definition by that name, no references)
+# functions the body names, called or passed as a pointer (ccStartThread( ccThFellow01, ... )): prototypes from
+# the debug info (one definition by that name, no references)
 fdecl=""
-for f in $(printf '%s' "$fn" | grep -oE '[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(' | sed -E 's/[[:space:]]*\($//' | sort -u); do
+for f in $(printf '%s\n' "$used"); do
   case $f in permuter_*|if|while|for|switch|sizeof|return) continue ;; esac
   [ "$(awk -F'\t' -v f="$f" '$6 == f' "$FT" | wc -l)" = 1 ] || continue
   fs=$(awk -F'\t' -v f="$f" '$6 == f { print $7 }' "$FT")
@@ -176,15 +177,22 @@ for f in $(printf '%s' "$fn" | grep -oE '[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(' |
   case $sg in *::*) continue ;; esac
   fdecl+="extern $sg;"$'\n'
   mtypes+=$(printf '%s' "$sg" | sed -E "s/\b$f\b.*//" | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | grep -vxE 'unsigned|signed|short|int|long|char|float|double|void|const|struct|class|enum|union|static|inline')$'\n'
-  mtypes+=$(printf '%s' "$sg" | sed -E "s/^[^(]*\(//; s/\)[^)]*\$//" | tr ',' '\n' | sed -E 's/[[:space:]]*$//; /\(/!s/[A-Za-z_0-9]+$//' | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | grep -vxE 'unsigned|signed|short|int|long|char|float|double|void|const|struct|class|enum|union')$'\n'
+  mtypes+=$(printf '%s' "$sg" | sed -E "s/^[^(]*\(//; s/\)[^)]*\$//" | tr ',' '\n' | sed -E 's/[[:space:]]*$//; s/\(\*[[:space:]]*[A-Za-z_0-9]+[[:space:]]*\)/(*)/; /\(/!s/[A-Za-z_0-9]+$//' | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | grep -vxE 'unsigned|signed|short|int|long|char|float|double|void|const|struct|class|enum|union')$'\n'
 done
 for t in $(printf '%s' "$mtypes" | sort -u); do
+  # a name already declared above (typedef int T;) needs no second declaration
+  grep -qE "^typedef .*\b$t;$" <<<"$pretend" && continue
   # a plain scalar typedef of the unit is kept; anything else is an opaque struct to the parser
   d=$(grep -hE "^typedef (unsigned |signed )?(char|short|int|long|float|double) $t;" "$tmp/P.i" | head -1)
   pretend+=$'\n'${d:-typedef struct $t $t;}
 done
 pretend=$(printf '%s\n' "$pretend" | awk 'NF && !seen[$0]++')
 [ -n "$mdecl$fdecl" ] && pretend=$(printf '%s\n%s%s' "$pretend" "$mdecl" "$fdecl")
+# the aliases this script writes for C++-only tokens (new A, A::b, delete): declared to the parser as functions
+# where the body calls them, as variables where it names them
+for a in $(printf '%s' "$fn" | grep -oE '\bpermuter_(new|scope|delete)[A-Za-z0-9_]*' | sort -u); do
+  if printf '%s' "$fn" | grep -qE "\b$a[[:space:]]*\("; then pretend+=$'\n'"extern int $a();"; else pretend+=$'\n'"extern int $a;"; fi
+done
 [ "$isctor" = 1 ] && pretend=$(printf '%s\ntypedef int permuter_ctor;' "$pretend")
 printf '%s' "$fn" | grep -qE '\bbool\b' && pretend=$(printf '%s\ntypedef int bool;' "$pretend")
 

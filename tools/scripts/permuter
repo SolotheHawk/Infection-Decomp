@@ -1,0 +1,10 @@
+#!/bin/bash
+# permuter ARGS...     run decomp-permuter (tools/permuter, a git-ignored clone) with python -I and the toml
+# stand-in in tools/scripts/permuter-shim, e.g. permuter -j6 build/permute/SYMBOL
+source "$(dirname "$0")/common.sh"
+P=$ROOT/tools/permuter
+[ -f "$P/permuter.py" ] || { echo "no $P: git clone https://github.com/simonlindholm/decomp-permuter $P"; exit 2; }
+exec python3 -I -c 'import sys, runpy
+sys.path[:0] = [sys.argv[1], sys.argv[2]]
+sys.argv = ["permuter.py"] + sys.argv[3:]
+runpy.run_path(sys.argv and sys.path[1] + "/permuter.py", run_name="__main__")' "$ROOT/tools/scripts/permuter-shim" "$P" "$@"
