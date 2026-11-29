@@ -4,6 +4,8 @@
 #include "system/libccs.h"
 #include "system/sysmem.h"
 #include "sdk/libvu0.h"
+#include "system/sysaxis.h"
+#include "source/calc.h"
 
 // Controller kinds in an animation chunk (invented names; the retail code only compares against 1 and 2).
 enum
@@ -11,6 +13,15 @@ enum
     ANMCTRL_NONE = 0,
     ANMCTRL_FIX = 1,
     ANMCTRL_LINER = 2
+};
+
+// Work area of a linear rotation controller (invented: retail records no such type, only the 0x50 size
+// ccAnmCtrlRot_GetSize reports). The accumulated rotation, the elapsed frames and the current key.
+struct ccAnmCtrlRotLinerWork
+{
+    sceVu0FMATRIX mat;                           // 0x00
+    unsigned int fcnt;                           // 0x40
+    ccAnmCtrlRotLinerKey *key;                   // 0x44
 };
 
 /*
@@ -557,58 +568,202 @@ void *ccAnmCtrlFVec3_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
 ccAnmCtrlRot_GetSize
 ================
 */
-#ifdef NON_MATCHING // 00146e00 ccAnmCtrlRot_GetSize__FUi
 unsigned int ccAnmCtrlRot_GetSize( unsigned int flag )
 {
-    // TODO
+    unsigned int size;
+
+    switch ( flag )
+    {
+    case ANMCTRL_FIX:
+        size = sizeof( ccAnmCtrlRotFixWork );
+        break;
+    case ANMCTRL_LINER:
+        size = sizeof( ccAnmCtrlRotLinerWork );
+        break;
+    default:
+        size = 0;
+        break;
+    }
+    return size;
 }
-#endif
 
 /*
 ================
 ccAnmCtrlRot_Init
 ================
 */
-#ifdef NON_MATCHING // 00146e30 ccAnmCtrlRot_Init__FRPcPvUi
 void ccAnmCtrlRot_Init( char * &work, void *ctrl, unsigned int flag )
 {
-    // TODO
+    switch ( flag )
+    {
+    case ANMCTRL_FIX:
+    {
+        ccAnmCtrlRotFix *fix = (ccAnmCtrlRotFix *)ctrl;
+        ccAnmCtrlRotFixWork *w = (ccAnmCtrlRotFixWork *)work;
+        sceVu0FVECTOR rot;
+
+        rot[0] = PI * fix->vec[0] / 180.0f;
+        rot[1] = PI * fix->vec[1] / 180.0f;
+        rot[2] = PI * fix->vec[2] / 180.0f;
+        rot[3] = 1.0f;
+        sceVu0UnitMatrix( w->mat );
+        sceVu0RotMatrix( w->mat, w->mat, rot );
+        work += sizeof( ccAnmCtrlRotFixWork );
+        break;
+    }
+    case ANMCTRL_LINER:
+    {
+        ccAnmCtrlRotLinerWork *w = (ccAnmCtrlRotLinerWork *)work;
+
+        sceVu0CopyMatrix( w->mat, ( (ccAnmCtrlRotLiner *)ctrl )->mat );
+        w->key = ( (ccAnmCtrlRotLiner *)ctrl )->keyTbl;
+        w->fcnt = 0;
+        work += sizeof( ccAnmCtrlRotLinerWork );
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
 ccAnmCtrlRot_Set
 ================
 */
-#ifdef NON_MATCHING // 00146f30 ccAnmCtrlRot_Set__FPA4_fRPcUiUi
 void ccAnmCtrlRot_Set( float (*m0)[4], char * &work, unsigned int time, unsigned int flag )
 {
-    // TODO
+    sceVu0UnitMatrix( m0 );
+    switch ( flag )
+    {
+    case ANMCTRL_FIX:
+    {
+        ccAnmCtrlRotFixWork *w = (ccAnmCtrlRotFixWork *)work;
+
+        sceVu0CopyMatrix( m0, w->mat );
+        work += sizeof( ccAnmCtrlRotFixWork );
+        break;
+    }
+    case ANMCTRL_LINER:
+    {
+        ccAnmCtrlRotLinerKey *key;
+        ccAnmCtrlRotLinerWork *w;
+        float rate;
+        sceVu0FVECTOR axis;
+
+        w = (ccAnmCtrlRotLinerWork *)work;
+        key = w->key;
+        time += w->fcnt;
+        while ( time > key->time )
+        {
+            a2m( m0, key->axis );
+            sceVu0MulMatrix( w->mat, m0, w->mat );
+            time -= key->time;
+            key++;
+            w->key = key;
+        }
+        w->fcnt = time;
+        rate = (float)time / (float)key->time;
+        axis[0] = key->axis[0];
+        axis[1] = key->axis[1];
+        axis[2] = key->axis[2];
+        axis[3] = key->axis[3] * rate;
+        a2m( m0, axis );
+        sceVu0MulMatrix( m0, m0, w->mat );
+        work += sizeof( ccAnmCtrlRotLinerWork );
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
 ccAnmCtrlRot_SetCtrl
 ================
 */
-#ifdef NON_MATCHING // 001470c0 ccAnmCtrlRot_SetCtrl__FP14ccStreamReaderRPUcUiUi
+#ifdef NON_MATCHING // 001470c0 ccAnmCtrlRot_SetCtrl__FP14ccStreamReaderRPUcUiUi OPEN: each of the six angle conversions (deg*32768/180 -> short -> *PI/32768) keeps its short in its own stack slot (sh/lh 404..414(sp), 416-byte frame) at constant offsets; a short array here is promoted to registers (384-byte frame), a loop spills it through a pointer; same wall as calc.cpp RAD2DEG/DEG2RAD
 void *ccAnmCtrlRot_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag, unsigned int frameMax )
 {
-    float a[4];                              // sp+384
-    float md[4][4];                          // sp+320
-    float m1[4][4];                          // sp+256
-    float m0[4][4];                          // sp+192
-    float rot[4];                            // sp+176
-    ccAnmCtrlRotLiner *liner;                // s5
-    unsigned int tf;                         // s4
-    unsigned int t1;                         // s3
-    unsigned int t0;                         // s2
-    void *fix;                               // s2
-    unsigned int keyNum;                     // s2
-    unsigned int i;                          // v0
-    // TODO
+    short deg[3];
+    float a[4];
+    sceVu0FMATRIX md;
+    sceVu0FMATRIX m1;
+    sceVu0FMATRIX m0;
+    sceVu0FVECTOR rot;
+    ccAnmCtrlRotLiner *liner;
+    unsigned int tf;
+    unsigned int t1;
+    unsigned int t0;
+    void *fix;
+    unsigned int keyNum;
+    unsigned int i;
+    unsigned int num;
+
+    switch ( flag & 7 )
+    {
+    case ANMCTRL_FIX:
+        fix = dataPtr;
+        *( (float *&)dataPtr )++ = readPtr->ReadFloat();
+        *( (float *&)dataPtr )++ = readPtr->ReadFloat();
+        *( (float *&)dataPtr )++ = readPtr->ReadFloat();
+        return fix;
+    case ANMCTRL_LINER:
+        keyNum = readPtr->ReadU32() - 1;
+        t1 = readPtr->ReadU32() << 8;
+        tf = t1 ? 1 : 0;
+        num = keyNum + tf;
+        liner = (ccAnmCtrlRotLiner *)ccMalloc( sizeof( ccAnmCtrlRotLiner ) + ( num + 1 ) * sizeof( ccAnmCtrlRotLinerKey ) );
+        if ( tf )
+        {
+            liner->keyTbl[0].time = t1;
+            liner->keyTbl[0].axis[0] = 0.0f;
+            liner->keyTbl[0].axis[1] = 0.0f;
+            liner->keyTbl[0].axis[2] = 0.0f;
+            liner->keyTbl[0].axis[3] = 0.0f;
+        }
+        deg[0] = (short)( readPtr->ReadFloat() * ( 32768.0f / 180.0f ) );
+        rot[0] = deg[0] * ( PI / 32768.0f );
+        deg[1] = (short)( readPtr->ReadFloat() * ( 32768.0f / 180.0f ) );
+        rot[1] = deg[1] * ( PI / 32768.0f );
+        deg[2] = (short)( readPtr->ReadFloat() * ( 32768.0f / 180.0f ) );
+        rot[2] = deg[2] * ( PI / 32768.0f );
+        rot[3] = 0.0f;
+        sceVu0UnitMatrix( m0 );
+        sceVu0RotMatrix( m0, m0, rot );
+        sceVu0CopyMatrix( liner->mat, m0 );
+        liner->keyNum = keyNum;
+        for ( i = tf; i < num; i++ )
+        {
+            t0 = t1;
+            t1 = readPtr->ReadU32() << 8;
+            deg[0] = (short)( readPtr->ReadFloat() * ( 32768.0f / 180.0f ) );
+            rot[0] = deg[0] * ( PI / 32768.0f );
+            deg[1] = (short)( readPtr->ReadFloat() * ( 32768.0f / 180.0f ) );
+            rot[1] = deg[1] * ( PI / 32768.0f );
+            deg[2] = (short)( readPtr->ReadFloat() * ( 32768.0f / 180.0f ) );
+            rot[2] = deg[2] * ( PI / 32768.0f );
+            sceVu0UnitMatrix( m1 );
+            sceVu0RotMatrix( m1, m1, rot );
+            sceVu0TransposeMatrix( md, m0 );
+            sceVu0MulMatrix( md, m1, md );
+            m2a( a, md );
+            liner->keyTbl[i].time = t1 - t0;
+            liner->keyTbl[i].axis[0] = a[0];
+            liner->keyTbl[i].axis[1] = a[1];
+            liner->keyTbl[i].axis[2] = a[2];
+            liner->keyTbl[i].axis[3] = a[3];
+            sceVu0CopyMatrix( m0, m1 );
+        }
+        if ( t1 < ( frameMax << 8 ) )
+        {
+            liner->keyNum++;
+            liner->keyTbl[i].time = ( frameMax << 8 ) - t1;
+            liner->keyTbl[i].axis[0] = a[0];
+            liner->keyTbl[i].axis[1] = a[1];
+            liner->keyTbl[i].axis[2] = a[2];
+            liner->keyTbl[i].axis[3] = a[3];
+        }
+        return liner;
+    }
+    return 0;
 }
 #endif
 

@@ -172,7 +172,7 @@ source/wavetbl.cpp	-O2	default (__sinit_wavetbl.cpp matches, but tells no flags 
 source/webnews.cpp	-O2	delay 0/21
 source/world.cpp	-O2	delay 0/40
 source/world_man.cpp	-O2	delay 0/68
-system/anmctrl.cpp	-O4,p	probe
+system/anmctrl.cpp	-O4,p	all 16 matched functions need -O4,p (delay slots filled as retail, loop test 'sltu at'): -O2/-O2,p leave delay slots as nop and differ in 15 of 17 GetSize words, -O3,p matches too; one flag set for the whole unit
 system/cdvd.cpp	-O2,p	probe (ccLoadModule, Read2: the loop-exit nops need ,p)
 system/fade.cpp	-O2,p	probe (ccScFade::Init, EntryFade: the loop-exit nops need ,p)
 system/font.cpp	-O2	delay 0/23
