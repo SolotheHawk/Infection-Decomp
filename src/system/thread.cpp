@@ -24,6 +24,19 @@ static ccTscb *tscbEnd;     // its link is the last block of the list
 
 /*
 ================
+SetLink
+
+invented name: links a block to the next one (retail inlines it: ccInitThread's arguments are
+loaded before the block, as for an inline helper's parameters; it belongs to ccTscb)
+================
+*/
+static inline void SetLink( ccTscb *tscb, ccTscb *next )
+{
+    tscb->link = next;
+}
+
+/*
+================
 ccTscb::ccTscb
 ================
 */
@@ -115,8 +128,8 @@ ccTscb *ccStartThread( void (*func)(void *), int pri, int size )
 
     tscb = new ccTscb( size );
     start = tscbEnd->link;
-    start->link = tscb;
-    tscbEnd->link = tscb;
+    SetLink( start, tscb );
+    SetLink( tscbEnd, tscb );
     tscb->GoThread( func, pri );
     return tscb;
 }
@@ -387,16 +400,14 @@ ccTscb *ccCheckThreadMovingName( char *n )
 ccInitThread
 ================
 */
-#ifdef NON_MATCHING // 0015a510 ccInitThread__Fv open: tscbCtrl/tscbEnd load registers swapped (3 words)
 void ccInitThread()
 {
     tscbCtrl = new ccTscb( 2048 );
     tscbCtrl->GoThread( ccThControl, 1 );
     tscbEnd = new ccTscb( 2048 );
     tscbEnd->GoThread( ccThEndProcess, 127 );
-    tscbEnd->link = tscbCtrl;
+    SetLink( tscbEnd, tscbCtrl );
 }
-#endif
 
 /*
 ================
@@ -443,10 +454,10 @@ void ccThControl( void * )
                 }
                 if ( tscb->del >= 3 )
                 {
-                    prev->link = tscb->link;
+                    SetLink( prev, tscb->link );
                     if ( tscbEnd->link == tscb )
                     {
-                        tscbEnd->link = prev;
+                        SetLink( tscbEnd, prev );
                     }
                     if ( tscb->func )
                     {
