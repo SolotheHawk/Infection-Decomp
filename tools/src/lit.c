@@ -140,7 +140,11 @@ static void Decode( uint32_t addr )
     int s = Covering( addr, &st, &sz );
     const uint8_t *p;
     int rel = 0;
+    static uint32_t done[256];
+    static int ndone;
     if ( s < 0 || sz == 0 ) { printf( "%08x: no object covers it\n", addr ); return; }
+    for ( k = 0; k < (uint32_t)ndone; k++ ) if ( done[k] == st ) return; /* one object reached twice */
+    if ( ndone < 256 ) done[ndone++] = st;
     if ( !( p = At( st, sz ) ) ) { printf( "%08x: %s outside the image\n", addr, Name( s ) ); return; }
     printf( "%s  %08x  %u bytes", Name( s ), st, sz );
     if ( addr != st ) printf( "  (+0x%x)", addr - st );
