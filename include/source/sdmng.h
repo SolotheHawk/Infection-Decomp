@@ -17,6 +17,22 @@ struct ccItemList;
 struct ccEquipment;
 struct ccSpcParam;
 
+// the controller's button bits, as the assignPAD members hold them (invented
+// names)
+enum
+{
+    PADBTN_L2 = 0x0001,
+    PADBTN_R2 = 0x0002,
+    PADBTN_L1 = 0x0004,
+    PADBTN_R1 = 0x0008,
+    PADBTN_TRIANGLE = 0x0010,
+    PADBTN_CIRCLE = 0x0020,
+    PADBTN_CROSS = 0x0040,
+    PADBTN_SQUARE = 0x0080,
+    PADBTN_SELECT = 0x0100,
+    PADBTN_START = 0x0800
+};
+
 class ccSaveData
 {   // size 0x8530
 public:
@@ -273,5 +289,7 @@ int ccGetItemIcon( ccItemList *il );
 
 extern ccSaveData *saveData;     // font.cpp
 extern int ORIGINAL_WALL_1;      // sdmng.cpp
+extern int MAX_WAVE_NUM;         // wavetbl.cpp
+extern ccSpcParamData charTbl[]; // chartbl.cpp
 
 #endif // SDMNG_H

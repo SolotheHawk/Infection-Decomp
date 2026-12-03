@@ -1,9 +1,21 @@
 // sdmng.cpp -- the save data (ccSaveData) and the memory card save/load
 // sequencer (ccSaveSys), with the item, equipment and skill queries
 
+#include <string.h>
+
 #include "source/sdmng.h"
+#include "source/camera.h"
+#include "source/menumsg.h"
+#include "source/mother.h"
 #include "source/opening.h"
+#include "source/sndSYS.h"
+#include "system/syspad.h"
+#include "system/system.h"
 #include "system/thread.h"
+
+// each party member's name and CCS file name, copied out of charTbl
+static char spcNameList[17][24];
+static char ccsNameList[18][32];
 
 // the memory card messages: four lines each, every line NUL terminated
 static char *saveSysMsgNOCARD1 =
@@ -549,15 +561,252 @@ ccSaveData::~ccSaveData()
 ccSaveData::Init
 ================
 */
-#ifdef NON_MATCHING // 001743d0 Init__10ccSaveDataFi
+#ifdef NON_MATCHING // 001743d0 Init__10ccSaveDataFi OPEN: 4 words, needs ccSound getters (sndSYS.h)
 void ccSaveData::Init( int flag )
 {
-    GROWTH_PARAM *g;                         // v0
-    short *sl;                               // a0
-    ccItemList *il;                          // a0
-    int j;                                   // s1
     int i;                                   // s0
-    // TODO
+    int j;                                   // s1
+    ccItemList *il;                          // a0
+    short *sl;                               // a0
+    GROWTH_PARAM *g;                         // v0
+
+    plRealName[0] = 0;
+    il = plItemList;
+    for ( j = 0; j < 99; j++ )
+    {
+        il->id = -1;
+        il->category = -1;
+        il->num = 0;
+        il++;
+    }
+    for ( j = 0; j < 320; j++ )
+    {
+        impItemList[j] = 0;
+    }
+    for ( i = 0; i < 18; i++ )
+    {
+        il = itemList[i];
+        for ( j = 0; j < 40; j++ )
+        {
+            il->id = -1;
+            il->category = -1;
+            il->num = 0;
+            il++;
+        }
+        sl = skillList[i];
+        for ( j = 0; j < 20; j++ )
+        {
+            *sl++ = -1;
+        }
+    }
+    partyMemberFlag = 0;
+    partyMemberCall = 0x3fffe;
+    partyMemberExp = 0;
+    partyMemberSave = 0;
+    townMoveFlag = 1;
+    lastTown = 0;
+    assignPADaction = PADBTN_CROSS;
+    assignPADpersonal = PADBTN_TRIANGLE;
+    assignPADchat = PADBTN_SQUARE;
+    assignPADoption = PADBTN_START;
+    assignPADmap = PADBTN_SELECT;
+    assignPADok = PADBTN_CROSS;
+    assignPADcancel = PADBTN_CIRCLE;
+    assignPADcamIn = PADBTN_R1;
+    assignPADcamOut = PADBTN_R2;
+    assignPADcamReset = PADBTN_L1;
+    assignPADcamMode = PADBTN_L2;
+    newGameFlag = 0;
+    if ( !flag )
+    {
+        camType = 0;
+        vibration = 1;
+        voice = 1;
+        screenX = 0;
+        screenY = 0;
+        mainVol = ccSnd->mainVol;
+        seVol = ccSnd->seVol;
+        bgmVol = ccSnd->bgmVol;
+        output = ccSnd->outputMode;
+        drainDemo = 1;
+    }
+    playTime = 0;
+    clearFlag = 0;
+    parodyFlag = 0;
+    for ( i = 0; i < 5; i++ )
+    {
+        for ( j = 0; j < 5; j++ )
+        {
+            gateList[i][j] = 0;
+            gateListMark[i][j] = 0;
+        }
+    }
+    for ( i = 0; i < 5; i++ )
+    {
+        for ( j = 0; j < 64; j++ )
+        {
+            gateOrderList[i][j] = -1;
+        }
+    }
+    for ( i = 0; i < 5; i++ )
+    {
+        for ( j = 0; j < 20; j++ )
+        {
+            gateRecord[i][j] = -1;
+        }
+    }
+    for ( i = 0; i < 15; i++ )
+    {
+        wordList[i] = 0;
+    }
+    for ( i = 0; i < 512; i++ )
+    {
+        eventFlag[i] = 0;
+    }
+    for ( i = 0; i < 80; i++ )
+    {
+        eventStatus[i] = 0;
+    }
+    for ( i = 0; i < 160; i++ )
+    {
+        for ( j = 0; j < 6; j++ )
+        {
+            eventEntry[i][j] = -1;
+        }
+    }
+    dtWallpaper = ORIGINAL_WALL_1;
+    for ( i = 0; i < 3; i++ )
+    {
+        dtWallpaperList[i] = 0;
+    }
+    dtBgm = MAX_WAVE_NUM;
+    for ( i = 0; i < 3; i++ )
+    {
+        dtBgmList[i] = 0;
+    }
+    for ( i = 0; i < 5; i++ )
+    {
+        dtStrList[i] = 0;
+    }
+    for ( i = 0; i < 512; i++ )
+    {
+        mailList[i] = 0;
+        mailOrderList[i] = -1;
+    }
+    for ( i = 0; i < 128; i++ )
+    {
+        webnewsList[i] = 0;
+    }
+    for ( i = 0; i < 128; i++ )
+    {
+        for ( j = 0; j < 48; j++ )
+        {
+            bbsList[i][j] = 0;
+        }
+    }
+    fountainNum = 0;
+    for ( i = 0; i < 100; i++ )
+    {
+        fountainRecord[i] = -1;
+    }
+    for ( i = 0; i < 32; i++ )
+    {
+        areaBan[i][0] = -1;
+        areaBan[i][1] = -1;
+        areaBan[i][2] = -1;
+        areaBan[i][3] = -1;
+    }
+    // shipped bug: protectArea holds 5; this also clears the start of
+    // fountainRecord
+    for ( i = 0; i < 32; i++ )
+    {
+        protectArea[i] = 0;
+    }
+    erosion = 0;
+    crisis = 0;
+    tactics = 7;
+    plcol = 0;
+    for ( i = 0; i < 5; i++ )
+    {
+        g = &growth[i];
+        g->level = 0;
+        g->size = 0;
+        g->smell = 0;
+        g->crooked = 0;
+        g->cruel = 0;
+        g->iq = 0;
+        g->pure = 0;
+        g->type[0] = g->type[1] = g->type[2] = 0;
+        g->foodNum = -1;
+    }
+    for ( i = 0; i < 18; i++ )
+    {
+        talkNum[i] = 0;
+    }
+    timeIdolRank = -1;
+    for ( i = 0; i < 5; i++ )
+    {
+        for ( j = 0; j < 2; j++ )
+        {
+            strcpy( timeIdolRankStr[i][j], timeIdolRankDefStr[i * 2 + j] );
+        }
+    }
+    for ( i = 0; i < 8; i++ )
+    {
+        hyProccess[i][0] = 0;
+        hyProccess[i][1] = 0;
+        hyProccess[i][2] = 0;
+        hyProccess[i][3] = 0;
+    }
+    hyItem = 0;
+    drainCount = 0;
+    drainEvolution = 0;
+    areaCount = 0;
+    circleCount = 0;
+    circleCompleteFieldCount = 0;
+    circleCompleteDungeonCount = 0;
+    for ( i = 0; i < 77; i++ )
+    {
+        pcTradeCount[i] = -1;
+    }
+    for ( i = 0; i < 313; i++ )
+    {
+        enemyKillCount[i] = 0;
+        enemyKillArea[i][0] = -1;
+        enemyKillArea[i][1] = -1;
+        enemyKillArea[i][2] = -1;
+        enemyKillArea[i][3] = -1;
+    }
+    for ( i = 0; i < 17; i++ )
+    {
+        partyTime[i] = 0;
+    }
+    for ( i = 0; i < 17; i++ )
+    {
+        spcPresent[i] = 0;
+    }
+    itemBoxCount = 0;
+    itemObjCount = 0;
+    symbolCount = 0;
+    for ( i = 0; i < 20; i++ )
+    {
+        pucciFoodCount[i] = 0;
+    }
+    itemIdolCount = 0;
+    fountainCount[0] = 0;
+    fountainCount[1] = 0;
+    for ( i = 0; i < 9; i++ )
+    {
+        inuCount[i] = 0;
+    }
+    mapMode[0] = 0;
+    mapMode[1] = 0;
+    mapMode[2] = 0;
+    if ( !flag )
+    {
+        strWinMode = 1;
+    }
+    cameraMode = 3;
 }
 #endif
 
@@ -566,18 +815,93 @@ void ccSaveData::Init( int flag )
 ccSaveData::NewGame
 ================
 */
-#ifdef NON_MATCHING // 00174d70 NewGame__10ccSaveDataFi
 void ccSaveData::NewGame( int f )
 {
-    char *nl;                                // t1
-    ccCharBaseParam *base;                   // a0
-    ccSpcParam *d;                           // v0
-    ccSpcParamData *s;                       // v1
-    int j;                                   // t0
-    int i;                                   // v0
-    // TODO
+    int i;
+    int j;
+    ccSpcParamData *s;
+    ccSpcParam *d;
+    ccCharBaseParam *base;
+    char *nl;
+    for ( i = 0; i < 18; i++ )
+    {
+        s = &charTbl[i];
+        d = &spcParam[i];
+        d->base = s->base;
+        d->maxHP = s->maxHP;
+        d->maxSP = s->maxSP;
+        d->elm = s->elm;
+        d->equipment = s->equipment;
+        d->velocity = s->velocity;
+        d->job = s->job;
+        d->friendship = s->friendship;
+        base = &d->base;
+        if ( i == 0 )
+        {
+            nl = plName;
+        }
+        else
+        {
+            nl = spcNameList[i - 1];
+        }
+        if ( base->name )
+        {
+            for ( j = 0; j < 20; j++ )
+            {
+                if ( !( nl[j] = base->name[j] ) )
+                {
+                    break;
+                }
+            }
+        }
+        else
+        {
+            nl[0] = 0;
+        }
+        base->name = nl;
+        nl = ccsNameList[i];
+        if ( s->base.ccsname )
+        {
+            for ( j = 0; j < 32; j++ )
+            {
+                if ( !( nl[j] = base->ccsname[j] ) )
+                {
+                    break;
+                }
+            }
+        }
+        else
+        {
+            nl[0] = 0;
+        }
+        base->ccsname = nl;
+        if ( !f && i == 0 && parodyFlag )
+        {
+            switch ( volumeNum )
+            {
+            default:
+                base->level = 20;
+                break;
+            case 2:
+                base->level = 50;
+                break;
+            case 3:
+                base->level = 70;
+                break;
+            case 4:
+                base->level = 90;
+                break;
+            }
+        }
+    }
+    ccResetPlayTime();
+    SetDefaultWord();
+    InitTradeItem();
+    setCameraCtrlType( camType );
+    ccPad::actuaterSw = vibration;
+    ccSys->SetDisplayOffset( screenX, screenY );
+    SetSoundEnv();
 }
-#endif
 
 /*
 ================
