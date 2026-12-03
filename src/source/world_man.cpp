@@ -16,6 +16,7 @@
 #include "source/area07.h"
 #include "source/areabk0.h"
 #include "source/mcard.h"
+#include "source/sdmng.h"
 #include "source/roottown.h"
 #include "source/world.h"
 #include "system/libccs2.h"
@@ -217,13 +218,165 @@ int WORLD_MAN::IsProtectArea()
 WORLD_MAN::SetDungeonTypeFromField
 ================
 */
-#ifdef NON_MATCHING // 0019cf50 SetDungeonTypeFromField__9WORLD_MANFv
 void WORLD_MAN::SetDungeonTypeFromField()
 {
-    EVENTAREA_INFO *info;                    // v0
-    // TODO
+    EVENTAREA_INFO *info;
+
+    info = SearchEventAreaInfo( eventAreaNumber );
+    if ( eventAreaNumber == 0 )
+    {
+        switch ( fieldtype )
+        {
+        case 0:
+            dungeonType[0] = 2;
+            break;
+        case 1:
+            dungeonType[0] = 1;
+            break;
+        case 2:
+        case 3:
+            dungeonType[0] = 3;
+            break;
+        case 4:
+            dungeonType[0] = 8;
+            dungeonType[1] = 2;
+            break;
+        case 5:
+        case 6:
+            dungeonType[0] = 1;
+            break;
+        case 7:
+            dungeonType[0] = 0;
+            break;
+        case 8:
+            dungeonType[0] = 3;
+            break;
+        case 9:
+            dungeonType[0] = 2;
+            break;
+        case 10:
+            dungeonType[0] = 0;
+            break;
+        default:
+            dungeonType[0] = 0;
+            break;
+        }
+    }
+    else
+    {
+        switch ( eventAreaNumber )
+        {
+        case -1:
+            break;
+        case 21:
+            dungeonType[0] = 6;
+            break;
+        case 18:
+            dungeonType[0] = 4;
+            break;
+        case 16:
+        case 91:
+            dungeonType[0] = 7;
+            break;
+        case 66:
+            dungeonType[0] = 5;
+            break;
+        case 120:
+            dungeonType[0] = 3;
+            break;
+        default:
+            switch ( fieldtype )
+            {
+            case 0:
+                if ( info->flag == 3 || saveData->crisis )
+                {
+                    dungeonType[0] = 6;
+                }
+                else
+                {
+                    dungeonType[0] = 2;
+                }
+                break;
+            case 1:
+                if ( info->flag == 3 || saveData->crisis )
+                {
+                    dungeonType[0] = 5;
+                }
+                else
+                {
+                    dungeonType[0] = 1;
+                }
+                break;
+            case 9:
+                if ( info->flag == 3 || saveData->crisis )
+                {
+                    dungeonType[0] = 6;
+                }
+                else
+                {
+                    dungeonType[0] = 2;
+                }
+                break;
+            case 2:
+            case 3:
+            case 8:
+                if ( info->flag == 3 || saveData->crisis )
+                {
+                    dungeonType[0] = 7;
+                }
+                else
+                {
+                    dungeonType[0] = 3;
+                }
+                break;
+            case 4:
+                if ( info->flag == 3 || saveData->crisis )
+                {
+                    dungeonType[0] = 9;
+                }
+                else
+                {
+                    dungeonType[0] = 8;
+                }
+                if ( info->flag == 3 || saveData->crisis )
+                {
+                    dungeonType[1] = 6;
+                }
+                else
+                {
+                    dungeonType[1] = 2;
+                }
+                break;
+            case 5:
+            case 6:
+                if ( info->flag == 3 || saveData->crisis )
+                {
+                    dungeonType[0] = 5;
+                }
+                else
+                {
+                    dungeonType[0] = 1;
+                }
+                break;
+            case 7:
+            case 10:
+                if ( info->flag == 3 || saveData->crisis )
+                {
+                    dungeonType[0] = 4;
+                }
+                else
+                {
+                    dungeonType[0] = 0;
+                }
+                break;
+            default:
+                dungeonType[0] = 4;
+                break;
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -636,14 +789,219 @@ void WORLD_MAN::DeleteEvent()
 WORLD_MAN::SetDungeonTexClut
 ================
 */
-#ifdef NON_MATCHING // 0019f4b0 SetDungeonTexClut__9WORLD_MANFv
 void WORLD_MAN::SetDungeonTexClut()
 {
-    EVENTAREA_INFO *info;                    // v0
-    int flag;                                // v1
-    // TODO
+    EVENTAREA_INFO *info;
+    int flag;
+
+    flag = 2;
+    texType = 0;
+    clutType = flag;
+    if ( eventAreaNumber != 120 )
+    {
+        if ( eventAreaNumber != 0 )
+        {
+            info = SearchEventAreaInfo( eventAreaNumber );
+        }
+        switch ( game->server )
+        {
+        case 0:
+            switch ( fieldtype )
+            {
+            case 0:
+                texType = 1;
+                break;
+            case 1:
+                texType = 1;
+                break;
+            case 2:
+                break;
+            case 3:
+                break;
+            case 4:
+                break;
+            case 5:
+                break;
+            case 6:
+                break;
+            case 7:
+                break;
+            case 8:
+                texType = 1;
+                break;
+            case 9:
+                break;
+            case 10:
+                texType = 1;
+                break;
+            }
+            break;
+        case 1:
+            switch ( fieldtype )
+            {
+            case 0:
+                texType = 1;
+                break;
+            case 1:
+                texType = 1;
+                clutType = 3;
+                break;
+            case 2:
+                clutType = 3;
+                break;
+            case 3:
+                clutType = 3;
+                break;
+            case 4:
+                clutType = 3;
+                break;
+            case 5:
+                break;
+            case 6:
+                break;
+            case 7:
+                clutType = 3;
+                break;
+            case 8:
+                texType = 1;
+                break;
+            case 9:
+                clutType = 3;
+                break;
+            case 10:
+                texType = 1;
+                break;
+            }
+            break;
+        case 2:
+            switch ( fieldtype )
+            {
+            case 0:
+                texType = 1;
+                clutType = 3;
+                break;
+            case 1:
+                texType = 1;
+                clutType = 3;
+                break;
+            case 2:
+                clutType = 3;
+                break;
+            case 3:
+                clutType = 3;
+                break;
+            case 4:
+                clutType = 3;
+                break;
+            case 5:
+                clutType = 3;
+                break;
+            case 6:
+                clutType = 3;
+                break;
+            case 7:
+                clutType = 3;
+                break;
+            case 8:
+                texType = 1;
+                clutType = 3;
+                break;
+            case 9:
+                clutType = 3;
+                break;
+            case 10:
+                texType = 1;
+                clutType = 3;
+                break;
+            }
+            break;
+        case 3:
+            switch ( fieldtype )
+            {
+            case 0:
+                texType = 1;
+                clutType = 3;
+                break;
+            case 1:
+                texType = 1;
+                clutType = 4;
+                break;
+            case 2:
+                clutType = 4;
+                break;
+            case 3:
+                clutType = 4;
+                break;
+            case 4:
+                clutType = 4;
+                break;
+            case 5:
+                clutType = 3;
+                break;
+            case 6:
+                clutType = 3;
+                break;
+            case 7:
+                clutType = 3;
+                break;
+            case 8:
+                texType = 1;
+                clutType = 3;
+                break;
+            case 9:
+                clutType = 4;
+                break;
+            case 10:
+                texType = 1;
+                clutType = 3;
+                break;
+            }
+            break;
+        case 4:
+            switch ( fieldtype )
+            {
+            case 0:
+                texType = 1;
+                clutType = 4;
+                break;
+            case 1:
+                texType = 1;
+                clutType = 4;
+                break;
+            case 2:
+                clutType = 4;
+                break;
+            case 3:
+                clutType = 4;
+                break;
+            case 4:
+                clutType = 4;
+                break;
+            case 5:
+                clutType = 4;
+                break;
+            case 6:
+                clutType = 4;
+                break;
+            case 7:
+                clutType = 4;
+                break;
+            case 8:
+                texType = 1;
+                clutType = 4;
+                break;
+            case 9:
+                clutType = 4;
+                break;
+            case 10:
+                texType = 1;
+                clutType = 4;
+                break;
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
