@@ -904,6 +904,24 @@ extern void *_end[];
 // RULE-EXCEPTION: R18, an original asm helper: its one instruction is a VU0 store (AGENTS.md, R18 ruling)
 #define ccVu0ClearVector( v ) asm __volatile__( "sqc2 $vf0, 0(%0)" : : "r"( v ) )
 
+// converts a float to 12-bit fixed point with VU0's vftoi12 (invented name: the engine's own macro isn't
+// recorded). Retail has `qmtc2; vftoi12.x $vf1x,$vf1x; qmfc2` at about 40 sites (ccMorpher::Modify, MoveTexture,
+// the field objects' texture scrolls in GCMN, TOBJ::Move among them); no C spelling reaches VU0's registers. d is the
+// quadword qmfc2 reads (retail sign-extends the word it takes from it), f a float
+// RULE-EXCEPTION: R18, an original asm helper: its three instructions are VU0 moves and a VU0 conversion
+// (AGENTS.md, R18 ruling)
+#define ccVu0FtoI12( d, f ) \
+    asm( "qmtc2 %1, $vf1 \n vftoi12.x $vf1x, $vf1x \n qmfc2 %0, $vf1" : "=r"( d ) : "r"( f ) )
+
+// invented name: the conversion as a value (retail records no local for the VU0 result)
+inline int ccFtoI12( float f )
+{
+    u_long128 d;
+
+    ccVu0FtoI12( d, f );
+    return (int)d;
+}
+
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern float col255to1Vector[4];
 extern float FZeroVector[4];

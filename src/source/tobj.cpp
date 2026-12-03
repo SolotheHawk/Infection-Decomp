@@ -10,6 +10,8 @@
 #include "system/sysdrawenv.h"
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
+#include "system/system.h"
+#include "source/calc.h"
 
 /*
 ================
@@ -234,10 +236,134 @@ void TOBJ::Draw()
 TOBJ::Move
 ================
 */
-#ifdef NON_MATCHING // 005d0db0 Move__4TOBJFv OPEN: not reconstructed; two function-static floats (u, v) with init guards, and VU0 vftoi12 conversions (no C spelling)
+#ifdef NON_MATCHING // 005d0db0 Move__4TOBJFv OPEN: 4 of 388 words, register only: after both vftoi12 conversions retail does qmfc2 into a0 and sign-extends in place, this build does qmfc2 into v1 (the dead input) and sign-extends into a0; tried int, long and u_long128 results, early-clobber, clobbers, split asm statements, several wrapper shapes
 void TOBJ::Move()
 {
-    // TODO
+    float add[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    static float u = 0.0f;
+    static float v = 0.0f;
+    ccMaterial *mat;
+    int tmp;
+    float lp[4];
+    float h;
+    float tp[4];
+
+    if ( sleep )
+    {
+        sleep--;
+        return;
+    }
+    switch ( type )
+    {
+    case 0:
+    case 2:
+    case 4:
+        add[0] = speed * sinf( r );
+        add[1] = -speed * cosf( r );
+        sceVu0AddVector( pos, pos, add );
+        ccTransPosW2P( lp, pos );
+        ccTransPosP2W( pos, lp );
+        clip = 0;
+        if ( sqrt( lp[0] * lp[0] + lp[1] * lp[1] ) > 19200.0 )
+        {
+            clip = 1;
+        }
+        h = worldman->GetHeight( pos[0], pos[1] );
+        if ( h > 0.0f )
+        {
+            pos[2] = h + 2400.0f;
+        }
+        else
+        {
+            pos[2] = 2400.0f;
+        }
+        break;
+    case 1:
+        clip = 0;
+        mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sft2clo1", 0 );
+        mat->v = ccFtoI12( u ) - mat->chunk->cropV;
+        u += 0.003f;
+        if ( u > 1.0f )
+        {
+            u -= 1.0f;
+        }
+        mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sft2clo2", 0 );
+        mat->v = ccFtoI12( v ) - mat->chunk->cropV;
+        v += 0.0015f;
+        if ( v > 1.0f )
+        {
+            v -= 1.0f;
+        }
+        ccTransPosW2P( lp, pos );
+        ccTransPosP2W( pos, lp );
+        h = worldman->GetHeight( pos[0], pos[1] );
+        if ( h > 0.0f )
+        {
+            pos[2] = h + 4000.0f;
+        }
+        else
+        {
+            pos[2] = 4000.0f;
+        }
+        break;
+    case 3:
+        clip = 0;
+        ccTransPosW2P( lp, pos );
+        ccTransPosP2W( pos, lp );
+        h = worldman->GetHeight( pos[0], pos[1] );
+        if ( h > 0.0f )
+        {
+            pos[2] = h + 6000.0f;
+        }
+        else
+        {
+            pos[2] = 6000.0f;
+        }
+        break;
+    }
+    life--;
+    if ( life == 0 )
+    {
+        tmp = fieldrand( 360 ) - 180;
+        r = tmp / 57.295776f;
+        rot[2] = r;
+        life = fieldrand( 500 ) + 230;
+        alpha = 0.0f;
+        sceVu0CopyVector( pos, plw.pw->pos );
+        tmp = fieldrand( 15000 ) - 7500;
+        pos[0] += tmp;
+        tmp = fieldrand( 15000 ) - 7500;
+        pos[1] += tmp;
+        h = worldman->GetHeight( pos[0], pos[1] );
+        if ( h > 0.0f )
+        {
+            pos[2] = h + 2400.0f;
+        }
+        else
+        {
+            pos[2] = 2400.0f;
+        }
+        if ( type == 1 )
+        {
+            pos[2] += 1600.0f;
+            rot[2] = 0.0f;
+            tp[0] = pos[0];
+            tp[1] = pos[1];
+            rot[0] = ccGetDirc( tp, lp );
+            rot[0] /= 4.0f;
+            tp[0] = pos[0];
+            tp[1] = pos[2];
+        }
+        if ( type == 3 )
+        {
+            sceVu0CopyVector( pos, plw.pw->pos );
+            tmp = fieldrand( 4000 );
+            pos[0] += tmp - 2000.0f;
+            tmp = fieldrand( 4000 );
+            pos[1] += tmp - 2000.0f;
+        }
+        sleep = fieldrand( 100 ) + 30;
+    }
 }
 #endif
 
