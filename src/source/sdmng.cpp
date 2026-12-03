@@ -475,14 +475,11 @@ void ccSaveSys::BootCheckReq()
 ccSaveSys::BootCheckProccess
 ================
 */
-#ifdef NON_MATCHING // 00171a80 BootCheckProccess__9ccSaveSysFv OPEN: ccMc is declared nowhere (mcard.h); with it the body matches
 void ccSaveSys::BootCheckProccess()
 {
-#if 0 // needs `extern ccMcard *ccMc;` in mcard.h
-    int pr;                                  // s0
-    int chk0;                                // s1
-    int chk1;                                // s2
-
+    int pr;
+    int chk0;
+    int chk1;
     pr = 0;
     while ( 1 )
     {
@@ -534,19 +531,16 @@ void ccSaveSys::BootCheckProccess()
             break;
         }
     }
-#endif
 }
-#endif
 
 /*
 ================
 ccSaveSys::MainProccess
 ================
 */
-#ifdef NON_MATCHING // 00171c20 MainProccess__9ccSaveSysFv OPEN: needs ccMc (mcard.h); with it 164 words, 2 short (SaveSys buffer in a3, retail s3 then move; second idle test colors differently)
+#ifdef NON_MATCHING // 00171c20 MainProccess__9ccSaveSysFv OPEN: 164 words, 2 short (SaveSys buffer in a3, retail s3 then move; second idle test colors differently)
 void ccSaveSys::MainProccess()
 {
-#if 0 // needs `extern ccMcard *ccMc;` in mcard.h
     int chk;                                 // v0
     int ret;                                 // v0
     ccSaveDataInfo infoTemp[12];             // sp+80
@@ -1078,7 +1072,6 @@ void ccSaveSys::MainProccess()
             }
         }
     }
-#endif
 }
 #endif
 
@@ -1329,15 +1322,13 @@ ccSaveData::~ccSaveData()
 ccSaveData::Init
 ================
 */
-#ifdef NON_MATCHING // 001743d0 Init__10ccSaveDataFi OPEN: 4 words, needs ccSound getters (sndSYS.h)
 void ccSaveData::Init( int flag )
 {
-    int i;                                   // s0
-    int j;                                   // s1
-    ccItemList *il;                          // a0
-    short *sl;                               // a0
-    GROWTH_PARAM *g;                         // v0
-
+    int i;
+    int j;
+    ccItemList *il;
+    short *sl;
+    GROWTH_PARAM *g;
     plRealName[0] = 0;
     il = plItemList;
     for ( j = 0; j < 99; j++ )
@@ -1392,10 +1383,10 @@ void ccSaveData::Init( int flag )
         voice = 1;
         screenX = 0;
         screenY = 0;
-        mainVol = ccSnd->mainVol;
-        seVol = ccSnd->seVol;
-        bgmVol = ccSnd->bgmVol;
-        output = ccSnd->outputMode;
+        mainVol = ccSnd->GetMainVol();
+        seVol = ccSnd->GetSeVol();
+        bgmVol = ccSnd->GetBgmVol();
+        output = ccSnd->GetOutputMode();
         drainDemo = 1;
     }
     playTime = 0;
@@ -1576,7 +1567,6 @@ void ccSaveData::Init( int flag )
     }
     cameraMode = 3;
 }
-#endif
 
 /*
 ================

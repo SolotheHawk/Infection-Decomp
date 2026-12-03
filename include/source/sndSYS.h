@@ -31,6 +31,12 @@ public:
     void initAfterLoad();
     void strSeInit( int code );
 
+    // invented names: inline getters (ccSaveData::Init reads each volume as a word before narrowing it)
+    int GetMainVol() { return mainVol; }
+    int GetBgmVol() { return bgmVol; }
+    int GetSeVol() { return seVol; }
+    int GetOutputMode() { return outputMode; }
+
     int mainVol;                                 // 0x00
     int bgmVol;                                  // 0x04
     int seVol;                                   // 0x08

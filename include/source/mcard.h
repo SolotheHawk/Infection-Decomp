@@ -55,4 +55,6 @@ void ccMcardInit();
 // gp-relative: it lives in .data, not small data
 extern int volumeNum __attribute__( ( section( ".data" ) ) );
 
+extern ccMcard *ccMc;     // mcard.cpp
+
 #endif // MCARD_H
