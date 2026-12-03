@@ -9,6 +9,7 @@
 #define LIBCC3D_H
 
 #include "sdk/sce.h"
+#include "system/sysblt.h"
 
 struct ccChunkIndex;
 class ccBltGrpChunk;
@@ -278,6 +279,16 @@ class ccClutChunk : public ccChunkBasis
 {   // size 0x28
 public:
     void SetBuffAdrs( short fx, short fy );
+    // invented name: moves the clut's image and its TEX0 to the GS buffer address adrs (retail inlines it in
+    // SetBuffAdrs, which holds adrs without a local)
+    void SetClutBase( short adrs )
+    {
+        if ( bltData )
+        {
+            bltData->SetBuffBase( adrs );
+        }
+        tex0.CBP = adrs;
+    }
     ~ccClutChunk();
     void SetBltData( ccClutChunkDesc *desc );
     void DelBltData();

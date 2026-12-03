@@ -37,6 +37,9 @@ public:
     void LoadData();
     ccBltData();
     ~ccBltData();
+    // invented name: the image's GS base pointers, both the same (retail inlines it in the texture and clut
+    // chunks' SetBuffAdrs, holding the block's address once)
+    void SetBuffBase( short adrs ) { bitbltbuf.DBP = bitbltbuf.SBP = adrs; }
 
     ccBltData *next;                             // 0x00
     u_long128 *dataAdrs;                         // 0x04
