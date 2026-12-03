@@ -101,11 +101,20 @@ public:
     ccTscb *tptr;                                // 0x1f0
 
     virtual int CheckAction( int actType );
+
+    void ResetArmsEffect();                 // invented name: inline, see spc.cpp
 };
 
 class ccSPC
 {   // size 0xe0
 public:
+    // inline constructor (retail has no out-of-line copy; __sinit_spc.cpp expands it)
+    ccSPC() { Initialise(); }
+    // invented names: inline, see spc.cpp
+    int SearchFreeRegistry();
+    ccStream *LoadBodyCcs( int spcID );
+    ccStream *LoadWeaponCcs( int listNum, int weaponID );
+    void Sleep();
     void DelSpc( int listNum );
     void DelWeaponCcs( int listNum, int weaponID );
     void DeleteNoPartyMember();
@@ -170,5 +179,7 @@ extern short spcCheckInBattleOld;
 extern short spcBattleCondition;
 extern char *GateHackOutCcsName[27];
 extern unsigned short inviteOffsetTbl[5];
+struct STPOS;
+extern STPOS StartPos[5];
 
 #endif // SPC_H
