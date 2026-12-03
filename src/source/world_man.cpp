@@ -6,10 +6,14 @@
 #include "source/areab0.h"
 #include "source/camera.h"
 #include "source/dungeon.h"
+#include "source/eventarea.h"
+#include "source/roottown.h"
+#include "source/world.h"
 #include "system/libccs2.h"
 #include "system/syslayer.h"
 #include "system/libcc3d.h"
 #include "system/system.h"
+#include "system/thread.h"
 
 // size of eventAreaInfo, kept as a variable
 static int eventAreaInfoNum = 126;
@@ -373,12 +377,52 @@ void WORLD_MAN::SetGenerateCode( int w0, int w1, int w2 )
 WORLD_MAN::GetTime
 ================
 */
-#ifdef NON_MATCHING // 0019ef50 GetTime__9WORLD_MANFv
 int WORLD_MAN::GetTime()
 {
-    // TODO
+    if ( fieldtype == 4 || fieldtype == 7 || fieldtype == 8 || fieldtype == 9
+         || fieldtype == 10 )
+    {
+        switch ( bgnum )
+        {
+        case 0:
+        case 3:
+        case 4:
+        case 6:
+            return 0;
+        case 1:
+            return 1;
+        default:
+            return 2;
+        }
+    }
+    else if ( fieldtype == 5 || fieldtype == 6 )
+    {
+        switch ( bgnum )
+        {
+        case 0:
+        case 3:
+        case 4:
+            return 0;
+        case 1:
+            return 1;
+        default:
+            return 2;
+        }
+    }
+    else
+    {
+        switch ( bgnum )
+        {
+        case 0:
+        case 3:
+            return 0;
+        case 1:
+            return 1;
+        default:
+            return 2;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -426,12 +470,71 @@ int WORLD_MAN::CheckLensFlare()
 WORLD_MAN::GetWeather
 ================
 */
-#ifdef NON_MATCHING // 0019f190 GetWeather__9WORLD_MANFv
+// invented names: the weather of the two families of field type (retail records no local for either result)
+static inline int FieldWeather( int bg )
+{
+    switch ( bg )
+    {
+    case 0:
+    case 1:
+    case 2:
+        return 0;
+    case 3:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+static inline int FieldWeather2( int bg )
+{
+    switch ( bg )
+    {
+    case 0:
+    case 1:
+    case 2:
+        return 0;
+    case 3:
+        return 1;
+    case 4:
+    case 5:
+        return 2;
+    case 6:
+    case 7:
+        return 3;
+    default:
+        return 0;
+    }
+}
+
 int WORLD_MAN::GetWeather()
 {
-    // TODO
+    switch ( fieldtype )
+    {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        return FieldWeather( bgnum );
+    case 4:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+        return FieldWeather2( bgnum );
+    default:
+        switch ( bgnum )
+        {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            return 4;
+        default:
+            return 5;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -818,24 +921,99 @@ int WORLD_MAN::GetWordParamID( char *str )
 WORLD_MAN::GetFieldAttrb
 ================
 */
-#ifdef NON_MATCHING // 001a3830 GetFieldAttrb__9WORLD_MANFv
 int WORLD_MAN::GetFieldAttrb()
 {
-    // TODO
+    switch ( wordparam->fieldType )
+    {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        return 2;
+    case 4:
+        return wordparam->weather > 5 ? 4 : 3;
+    case 5:
+    case 6:
+        return 1;
+    case 7:
+        return 0;
+    case 8:
+        return wordparam->weather > 5 ? 4 : 5;
+    case 9:
+        if ( wordparam->weather < 4 )
+        {
+            return 3;
+        }
+        return wordparam->weather < 6 ? 1 : 4;
+    case 10:
+        if ( wordparam->weather < 4 )
+        {
+            return 3;
+        }
+        return wordparam->weather < 6 ? 5 : 4;
+    }
+    return 2;
 }
-#endif
 
 /*
 ================
 WORLD_MAN::GetFood
 ================
 */
-#ifdef NON_MATCHING // 001a3960 GetFood__9WORLD_MANFv
 int WORLD_MAN::GetFood()
 {
-    // TODO
+    switch ( flag )
+    {
+    case 1:
+        switch ( fieldtype )
+        {
+        case 0:
+            return 23;
+        case 1:
+            return 24;
+        case 2:
+            return 25;
+        case 3:
+            return 26;
+        case 5:
+            return 27;
+        case 6:
+            return 28;
+        case 7:
+            return 29;
+        case 8:
+            return 30;
+        case 9:
+            return 31;
+        case 10:
+            return 32;
+        case 4:
+            return 33;
+        }
+        break;
+    case 2:
+        switch ( dungeonType[game->dungeon] )
+        {
+        case 0:
+        case 4:
+            return 34;
+        case 1:
+        case 5:
+            return 35;
+        case 2:
+        case 6:
+            return 36;
+        case 3:
+        case 7:
+            return 37;
+        case 8:
+        case 9:
+            return 33;
+        }
+        break;
+    }
+    return 23;
 }
-#endif
 
 /*
 ================
@@ -951,13 +1129,28 @@ void WORLD_MAN::SetEventData()
 WORLD_MAN::ShowMap
 ================
 */
-#ifdef NON_MATCHING // 001a3ee0 ShowMap__9WORLD_MANFv
 int WORLD_MAN::ShowMap()
 {
-    EVENTAREA_INFO *info;                    // v0
-    // TODO
+    EVENTAREA_INFO *info;
+
+    switch ( flag )
+    {
+    case 1:
+        if ( eventAreaNumber != 0 )
+        {
+            info = SearchEventAreaInfo( eventAreaNumber );
+            if ( info->model == 1 )
+            {
+                return 1;
+            }
+        }
+        world->ShowMap();
+        return 1;
+    case 2:
+        return dungeon[game->dungeon]->ShowMap();
+    }
+    return 1;
 }
-#endif
 
 /*
 ================
@@ -1112,13 +1305,42 @@ void ccThFieldDispDelete( void * )
 ccThFieldDisp
 ================
 */
-#ifdef NON_MATCHING // 001a4430 ccThFieldDisp__FPv
 void ccThFieldDisp( void *data )
 {
-    ccTscb *tsm;                             // s0
-    // TODO
+    ccTscb *tsm = (ccTscb *)data;
+
+    tsm->name = "WORLD";
+    tsm->func = ccThFieldDispDelete;
+    tsm->tmng = 0;
+    tsm->Breath( 1 );
+    while ( 1 )
+    {
+        tsm->Breath( 1 );
+        switch ( worldman->flag )
+        {
+        case 0:
+            worldman->roottown->Draw();
+            break;
+        case 1:
+            if ( game->field == 0 )
+            {
+                worldman->world->Draw();
+            }
+            else if ( worldman->eventAreaFlag == 1 )
+            {
+                worldman->eventmap->Draw();
+            }
+            else
+            {
+                worldman->world->Draw();
+            }
+            break;
+        case 2:
+            worldman->dungeon[game->dungeon]->Draw();
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
