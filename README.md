@@ -12,11 +12,11 @@ This repository holds no game data. To build or check anything you need your own
 
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **669 of 4,467 (14.98%)** | 151,456 (5.44%) |
-| byte-exact (including the matches above) | 669 | 151,456 |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **671 of 4,467 (15.02%)** | 152,212 (5.47%) |
+| byte-exact (including the matches above) | 671 | 152,212 |
 | byte-exact but held back (`MATCH-PENDING`, kept parked) | 13 | |
 
-- **Byte gate:** `GATE OK`, 150,672 bytes from source. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 151,428 bytes from source. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
 - **Data check:** all 506 data objects the build defines match retail's.
 - **Units:** 97 of about 190 have source. The rest still come from the retail bytes.
