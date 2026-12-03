@@ -8,17 +8,17 @@ This repository holds no game data. To build or check anything you need your own
 
 ## Status
 
-**On hold** since December 2026. Figures from the last `tools/scripts/check` on `main`:
+**In progress.** Figures from the last `tools/scripts/check` on `main`:
 
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **601 of 4,467 (13.45%)** | 134,944 (4.85%) |
-| byte-exact (including the matches above) | 601 | 134,944 |
-| byte-exact but held back (`MATCH-PENDING`, kept parked) | 15 | |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **603 of 4,467 (13.50%)** | 136,072 (4.89%) |
+| byte-exact (including the matches above) | 603 | 136,072 |
+| byte-exact but held back (`MATCH-PENDING`, kept parked) | 13 | |
 
-- **Byte gate:** `GATE OK`, 134,160 bytes from source. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 135,288 bytes from source. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
-- **Data check:** all 499 data objects the build defines match retail's.
+- **Data check:** all 500 data objects the build defines match retail's.
 - **Units:** 96 of about 190 have source. The rest still come from the retail bytes.
 
 The 4,467 targets are the game's own functions, plus 49 inline copies the compiler merged. The SCE SDK
@@ -97,16 +97,13 @@ not counted.
 Two project rulings shape that:
 - **Style:** id Tech 4-flavoured C++ (Allman braces, spaces inside parentheses), with original names from
   the symbols and debug info verbatim. Invented names are marked as invented.
-- **Assembly:** exactly one original inline-asm helper is allowed, `ccASSERT`'s `asm( "nop" )`, the game's halt.
-  It appears at 95 retail sites, and no C spelling reproduces it. Any other assembly blocks a match.
+- **Assembly:** only where it is evidently original: instructions the compiler can't produce from C++ (the PS2
+  vector unit's), each in one shared helper macro in a header, with its retail evidence. `tools/build/rules` checks
+  this. The one other helper is `ccASSERT`'s `asm( "nop" )`, the game's halt, at 95 retail sites. Assembly used to
+  steer the compiler or get past a hard function blocks a match.
 
-## Open questions, where work stopped
+## Open questions
 
-- **`sqc2 $vf0` vector clears.** VU0's constant register is stored to clear a vector at about 180 sites in `main`
-  alone. Investigation found no C spelling: only `asm __volatile__( "sqc2 $vf0, 0(%0)" : : "r"( v ) )`
-  reproduces it. It is held in `ccVu0ClearVector` (`include/system/system.h`), and its users are `MATCH-PENDING`
-  until a ruling decides whether it joins `ccASSERT` as an allowed original helper. It blocks about a dozen
-  functions so far.
 - **Order-only walls.** About eleven functions differ only in the order float-constant arguments are loaded
   (the enemy `moveE*` family, toppage `_BBS`, and the area `ccSetFog` sites). The order moves with what the compiler
   parsed earlier, not with anything in the function. The next tool to try is a port of
