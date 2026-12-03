@@ -1256,18 +1256,18 @@ void ccSaveData::InitSpcParam()
                 ccSetLevelParam( &spcParam[0], 90 );
                 break;
             }
-            AddItem( 0, 15, 0, 50 );
-            AddItem( 0, 15, 1, 50 );
-            AddItem( 0, 15, 2, 50 );
-            AddItem( 0, 15, 3, 50 );
-            AddItem( 0, 15, 4, 50 );
-            AddItem( 0, 15, 5, 50 );
-            AddItem( 0, 15, 6, 50 );
-            AddItem( 0, 15, 7, 50 );
-            AddItem( 0, 15, 8, 50 );
-            AddItem( 0, 15, 9, 50 );
-            AddItem( 0, 15, 10, 50 );
-            AddItem( 0, 15, 11, 50 );
+            AddItem( 0, ITEM_CATEGORY_IMPORTANT, 0, 50 );
+            AddItem( 0, ITEM_CATEGORY_IMPORTANT, 1, 50 );
+            AddItem( 0, ITEM_CATEGORY_IMPORTANT, 2, 50 );
+            AddItem( 0, ITEM_CATEGORY_IMPORTANT, 3, 50 );
+            AddItem( 0, ITEM_CATEGORY_IMPORTANT, 4, 50 );
+            AddItem( 0, ITEM_CATEGORY_IMPORTANT, 5, 50 );
+            AddItem( 0, ITEM_CATEGORY_IMPORTANT, 6, 50 );
+            AddItem( 0, ITEM_CATEGORY_IMPORTANT, 7, 50 );
+            AddItem( 0, ITEM_CATEGORY_IMPORTANT, 8, 50 );
+            AddItem( 0, ITEM_CATEGORY_IMPORTANT, 9, 50 );
+            AddItem( 0, ITEM_CATEGORY_IMPORTANT, 10, 50 );
+            AddItem( 0, ITEM_CATEGORY_IMPORTANT, 11, 50 );
         }
     }
 }
@@ -1751,7 +1751,7 @@ ccSaveData::AddItem
 */
 void ccSaveData::AddItem( int pid, int ca, int iid, int n )
 {
-    if ( pid == 0 && ca == 15 )
+    if ( pid == 0 && ca == ITEM_CATEGORY_IMPORTANT )
     {
         n += impItemList[iid];
         if ( n > 99 )
@@ -1842,7 +1842,7 @@ int ccSaveData::GetItemNum( int pid, int ca, int iid )
 {
     int ret;
     ret = 0;
-    if ( pid == 0 && ca == 15 )
+    if ( pid == 0 && ca == ITEM_CATEGORY_IMPORTANT )
     {
         ret = impItemList[iid];
     }
@@ -1920,7 +1920,7 @@ ccSaveData::DelItem
 */
 void ccSaveData::DelItem( int pid, int ca, int iid, int n )
 {
-    if ( pid == 0 && ca == 15 )
+    if ( pid == 0 && ca == ITEM_CATEGORY_IMPORTANT )
     {
         int n0;                              // v1
 
@@ -2592,88 +2592,197 @@ void ccSaveData::ReadNewMail( int num )
 ccGetItemName
 ================
 */
-#ifdef NON_MATCHING // 00178c10 ccGetItemName__Fii
 char *ccGetItemName( int category, int id )
 {
-    char *str;                               // v0
-    // TODO
+    char *str;
+    str = 0;
+    switch ( category )
+    {
+    case EQUIP_WEAPON1:
+    case EQUIP_WEAPON2:
+    case EQUIP_WEAPON3:
+    case EQUIP_WEAPON4:
+    case EQUIP_WEAPON5:
+    case EQUIP_WEAPON6:
+    case EQUIP_HEAD:
+    case EQUIP_BODY:
+    case EQUIP_ARM:
+    case EQUIP_LEG:
+        str = ccGetEquipParam( category, id )->name;
+        break;
+    case ITEM_CATEGORY10:
+    case ITEM_CATEGORY11:
+    case ITEM_CATEGORY12:
+    case ITEM_CATEGORY13:
+    case ITEM_CATEGORY14:
+    case ITEM_CATEGORY_IMPORTANT:
+        str = ccGetItemParam( ITEM_CODE( category, id ) )->name;
+        break;
+    }
+    return str;
 }
-#endif
 
 /*
 ================
 ccGetItemName
 ================
 */
-#ifdef NON_MATCHING // 00178c90 ccGetItemName__FP10ccItemList
 char *ccGetItemName( ccItemList *il )
 {
-    // TODO
+    return ccGetItemName( il->category, il->id );
 }
-#endif
 
 /*
 ================
 ccGetItemComment
 ================
 */
-#ifdef NON_MATCHING // 00178d10 ccGetItemComment__Fii
 char *ccGetItemComment( int category, int id )
 {
-    char *str;                               // v0
-    // TODO
+    char *str;
+    str = 0;
+    switch ( category )
+    {
+    case EQUIP_WEAPON1:
+    case EQUIP_WEAPON2:
+    case EQUIP_WEAPON3:
+    case EQUIP_WEAPON4:
+    case EQUIP_WEAPON5:
+    case EQUIP_WEAPON6:
+    case EQUIP_HEAD:
+    case EQUIP_BODY:
+    case EQUIP_ARM:
+    case EQUIP_LEG:
+        str = ccGetEquipParam( category, id )->str;
+        break;
+    case ITEM_CATEGORY10:
+    case ITEM_CATEGORY11:
+    case ITEM_CATEGORY12:
+    case ITEM_CATEGORY13:
+    case ITEM_CATEGORY14:
+    case ITEM_CATEGORY_IMPORTANT:
+        str = ccGetItemParam( ITEM_CODE( category, id ) )->str;
+        break;
+    }
+    return str;
 }
-#endif
 
 /*
 ================
 ccGetItemIcon
 ================
 */
-#ifdef NON_MATCHING // 00178d90 ccGetItemIcon__Fii
 int ccGetItemIcon( int category, int  )
 {
-    int ret;                                 // v0
-    // TODO
+    int ret;
+    switch ( category )
+    {
+    case EQUIP_HEAD:
+        ret = 9;
+        break;
+    case EQUIP_BODY:
+        ret = 12;
+        break;
+    case EQUIP_ARM:
+        ret = 11;
+        break;
+    case EQUIP_LEG:
+        ret = 13;
+        break;
+    case EQUIP_WEAPON1:
+        ret = 0;
+        break;
+    case EQUIP_WEAPON2:
+        ret = 3;
+        break;
+    case EQUIP_WEAPON3:
+        ret = 5;
+        break;
+    case EQUIP_WEAPON4:
+        ret = 6;
+        break;
+    case EQUIP_WEAPON5:
+        ret = 7;
+        break;
+    case EQUIP_WEAPON6:
+        ret = 1;
+        break;
+    case ITEM_CATEGORY10:
+        ret = 14;
+        break;
+    case ITEM_CATEGORY11:
+        ret = 15;
+        break;
+    case ITEM_CATEGORY12:
+        ret = 16;
+        break;
+    case ITEM_CATEGORY13:
+        ret = 17;
+        break;
+    case ITEM_CATEGORY14:
+        ret = 17;
+        break;
+    case ITEM_CATEGORY_IMPORTANT:
+        ret = 8;
+        break;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccGetItemIcon
 ================
 */
-#ifdef NON_MATCHING // 00178e80 ccGetItemIcon__FP10ccItemList
 int ccGetItemIcon( ccItemList *il )
 {
-    // TODO
+    return ccGetItemIcon( il->category, il->id );
 }
-#endif
 
 /*
 ================
 ccGetItemPrice
 ================
 */
-#ifdef NON_MATCHING // 00178eb0 ccGetItemPrice__Fii
 int ccGetItemPrice( int category, int id )
 {
-    int r;                                   // v0
-    // TODO
+    int r;
+    r = 0;
+    switch ( category )
+    {
+    case EQUIP_WEAPON1:
+    case EQUIP_WEAPON2:
+    case EQUIP_WEAPON3:
+    case EQUIP_WEAPON4:
+    case EQUIP_WEAPON5:
+    case EQUIP_WEAPON6:
+    case EQUIP_HEAD:
+    case EQUIP_BODY:
+    case EQUIP_ARM:
+    case EQUIP_LEG:
+        r = ccGetEquipParam( category, id )->price;
+        break;
+    case ITEM_CATEGORY10:
+    case ITEM_CATEGORY11:
+    case ITEM_CATEGORY12:
+    case ITEM_CATEGORY13:
+    case ITEM_CATEGORY14:
+    case ITEM_CATEGORY_IMPORTANT:
+        r = ccGetItemParam( ITEM_CODE( category, id ) )->price;
+        break;
+    }
+    return r;
 }
-#endif
 
 /*
 ================
 ccGetItemPrice
 ================
 */
-#ifdef NON_MATCHING // 00178f30 ccGetItemPrice__FP10ccItemList
 int ccGetItemPrice( ccItemList *il )
 {
-    // TODO
+    return ccGetItemPrice( il->category, il->id );
 }
-#endif
 
 /*
 ================

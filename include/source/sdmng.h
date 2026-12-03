@@ -49,6 +49,22 @@ enum
     EQUIP_LEG
 };
 
+// item categories past the equipment types (invented names; 15 holds the
+// important items, counted in ccSaveData::impItemList)
+enum
+{
+    ITEM_CATEGORY10 = 10,
+    ITEM_CATEGORY11,
+    ITEM_CATEGORY12,
+    ITEM_CATEGORY13,
+    ITEM_CATEGORY14,
+    ITEM_CATEGORY_IMPORTANT
+};
+
+// the code ccGetItemParam takes (invented name)
+#define ITEM_CODE( category, id ) \
+    ( ( ( category ) << 16 ) + (unsigned short)( id ) )
+
 // the skills a matching set of armour grants (invented names)
 enum
 {
