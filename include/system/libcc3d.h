@@ -1333,14 +1333,6 @@ _sceDmaTag *ccSetMaterialPacket( ccDrawModelParam *param );
 void ccSetBlendColor( float *color, unsigned int col1, unsigned int col2, float rate );
 unsigned int ccModelDmaST_GetUseSize( unsigned int vertexNum );
 
-// the inline destructor (retail has only the merged out-of-line copy, which it never schedules, so
-// scheduling is off over it)
-#pragma schedule off
-inline ccCam::~ccCam()
-{
-}
-#pragma schedule reset
-
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern ccCam defaultCamera;
 extern ccDistantLight defaultDistantLight;
