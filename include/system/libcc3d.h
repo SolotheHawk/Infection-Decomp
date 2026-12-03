@@ -237,6 +237,9 @@ public:
     virtual void Modify(ccDrawModelParam *);
 };
 
+// invented name: the type ccOmniLight's constructor gives its ccLight
+#define CC_LIGHT_OMNI   4
+
 class ccLight : public ccCoord
 {   // size 0xb0
 public:
@@ -973,6 +976,16 @@ struct BuffTransShdGif0
 class ccOmniLight : public ccLight
 {   // size 0xd0
 public:
+    // retail inlines it at every `new ccOmniLight` (no out-of-line copy)
+    ccOmniLight() : ccLight( CC_LIGHT_OMNI, 1 ) { Init( chunk ); }
+    // invented names: set the far end of the fall-off (with its square) and the colour; in
+    // ccGimSymbol's constructor retail loads the light once, before the constants, as through members
+    void SetFarDownEnd( float end )
+    {
+        farDownEnd = end;
+        farDownEnd2 = end * end;
+    }
+    void SetColor( unsigned int col, float rate );
     virtual ~ccOmniLight();
     virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
     void Init( ccLightChunk * );
@@ -1256,6 +1269,11 @@ void ccModelDmaTag_SetColor( _sceDmaTag *dp, unsigned int vertexNum, unsigned sh
 void ccModelDmaTag_SetVertex( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaVertex *vertexData );
 _sceDmaTag *ccSetModelPacket( ccDrawModelParam *param );
 void ccSetColor( float *vec, unsigned int col, float rate );
+
+inline void ccOmniLight::SetColor( unsigned int col, float rate )
+{
+    ccSetColor( color, col, rate );
+}
 void ccModelDmaTag_SetNormal( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaNormal *normalData );
 unsigned int ccModelDmaVertex_GetUseSize( unsigned int vertexNum );
 void ccModelDmaData_SetDmaTag( ccMmat *mmat, unsigned short type );

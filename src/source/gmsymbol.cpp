@@ -187,19 +187,14 @@ static void ccDestGimSymbol( ccEntryObj *obj )
 ccGimSymbol::ccGimSymbol
 ================
 */
-#ifdef NON_MATCHING // 0045a0d0 __ct__11ccGimSymbolFP7ccEntry MATCH-PENDING: ccOmniLight's inline constructor is missing from libcc3d.h
-// Parked: retail expands ccOmniLight's constructor inline (ccLight( 4, 1 ), the vtable, Init( chunk )); it
-// would belong in libcc3d.h. newOmniLight stands in for `new ccOmniLight`.
-ccOmniLight *newOmniLight();
-
 ccGimSymbol::ccGimSymbol( ccEntry *ent )
 {
-    ccAnm *lanm;
-    ccClump *lclump;
-    ccStream *lccsc;
-    ccCharBaseParam *bParam;
-    float lposp[4];
     ccEntryParam *lep;
+    float lposp[4];
+    ccCharBaseParam *bParam;
+    ccStream *lccsc;
+    ccClump *lclump;
+    ccAnm *lanm;
 
     lep = ent->ep;
     ccEntryParamCopy( &entParam, lep );
@@ -214,11 +209,10 @@ ccGimSymbol::ccGimSymbol( ccEntry *ent )
     skillID = symbolSkillTbl[ccRand() & 15];
     fireFlag = 0;
     lgtFlag = 0;
-    lgt = newOmniLight();
+    lgt = new ccOmniLight;
     lgt->farDownStart = 0.0f;
-    lgt->farDownEnd = 1000.0f;
-    lgt->farDownEnd2 = 1000000.0f;
-    ccSetColor( lgt->color, 32767, 1.0f );
+    lgt->SetFarDownEnd( 1000.0f );
+    lgt->SetColor( 32767, 1.0f );
     destFunc = ccDestGimSymbol;
     if ( gimId != 17 )
     {
@@ -239,14 +233,12 @@ ccGimSymbol::ccGimSymbol( ccEntry *ent )
     ccsc = lccsc;
     lclump = new ccClump( (ccClumpChunk *)lccsc->GetChunk( "CMP_xgsymbo0" ) );
     clump = lclump;
-    lanm = new ccAnm;
-    anm = lanm;
+    lanm = anm = new ccAnm;
     lanm->ApplyClump( lclump, lccsc );
     lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunk( "ANM_xgsymbol" ), 0 );
     initFire();
     advanceFire();
 }
-#endif
 
 /*
 ================
