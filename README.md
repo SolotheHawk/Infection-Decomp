@@ -12,14 +12,14 @@ This repository holds no game data. To build or check anything you need your own
 
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **771 of 4,467 (17.26%)** | 191,672 (6.88%) |
-| byte-exact (including the matches above) | 771 | 191,672 |
-| byte-exact but held back (`MATCH-PENDING`, kept parked) | 10 | |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **841 of 4,467 (18.83%)** | 216,264 (7.77%) |
+| byte-exact (including the matches above) | 841 | 216,264 |
+| byte-exact but held back (`MATCH-PENDING`, kept parked) | 11 | |
 
-- **Byte gate:** `GATE OK`, 191,672 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 216,264 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
-- **Data check:** all 565 data objects the build defines match retail's.
-- **Units:** 98 of 198 have source. The rest still come from the retail bytes.
+- **Data check:** all 566 data objects the build defines match retail's.
+- **Units:** 99 of 198 have source. The rest still come from the retail bytes.
 - **Independent check:** a separate script that parses the ELF files itself agrees with `fcheck` on every matched
   function.
 
@@ -111,6 +111,6 @@ Two project rulings shape that:
   parsed earlier, not with anything in the function. The next tool to try is a port of
   [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger)'s pass tracing: this compiler build contains the
   same trace hooks.
-- **Parked work.** 81 functions are parked: 10 byte-exact but `MATCH-PENDING` and 71 written walls; none has an
+- **Parked work.** 84 functions are parked: 11 byte-exact but `MATCH-PENDING` and 73 written walls; none has an
   empty body. `tools/scripts/walls` lists each with its class and reason.
-- **Unwritten units.** 100 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
+- **Unwritten units.** 99 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
