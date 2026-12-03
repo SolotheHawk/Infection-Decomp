@@ -605,14 +605,177 @@ void WORLD_MAN::RoomSelect( int floor, int block )
 WORLD_MAN::Enter
 ================
 */
-#ifdef NON_MATCHING // 0019dda0 Enter__9WORLD_MANFPf
 void WORLD_MAN::Enter( float *pos )
 {
-    int n;                                   // v0
-    EVENTAREA_INFO *info;                    // v0
-    // TODO
+    int n;
+    EVENTAREA_INFO *info;
+
+    warpFlag = 0;
+    switch ( flag )
+    {
+    case 0:
+        break;
+    case 1:
+        eventAreaNumber = game->field;
+        info = SearchEventAreaInfo( eventAreaNumber );
+        if ( game->field != 0 )
+        {
+            if ( info->model == 1 )
+            {
+                switch ( eventAreaNumber )
+                {
+                case 15:
+                    if ( game->block == 0 || game->block == -1 )
+                    {
+                        ( (EVENTAREA02 *)eventmap )->ChangeBlock( 1 );
+                        game->ChangeScene( -2, -2, -2, -2, -2, 1 );
+                    }
+                    else
+                    {
+                        ( (EVENTAREA02 *)eventmap )->ChangeBlock( 0 );
+                        game->ChangeScene( -2, -2, -2, -2, -2, 0 );
+                    }
+                    break;
+                case 16:
+                case 91:
+                    if ( game->block == 0 || game->block == -1 )
+                    {
+                        game->ChangeArea( 2, 0 );
+                    }
+                    else
+                    {
+                        ( (EVENTAREA07 *)eventmap )->ChangeBlock( 0 );
+                        game->ChangeScene( -2, -2, -2, -2, -2, 0 );
+                    }
+                    break;
+                case 66:
+                    game->ChangeArea( 2, 0 );
+                    break;
+                case 67:
+                    break;
+                }
+            }
+            else
+            {
+                position[0] = 0.0f;
+                position[1] = 0.0f;
+                position[2] = 0.0f;
+                position[3] = 0.0f;
+                game->ChangeArea( 2, 0 );
+            }
+        }
+        else
+        {
+            position[0] = 0.0f;
+            position[1] = 0.0f;
+            position[2] = 0.0f;
+            position[3] = 0.0f;
+            game->ChangeArea( 2, 0 );
+        }
+        break;
+    case 2:
+        n = dungeon[game->dungeon]->GotoNextRoom( position, pos );
+        if ( n != -100 )
+        {
+            if ( n != 15 && n != -1 && n != -255 )
+            {
+                game->ChangeScene( -2, -2, -2, -2, -2, n );
+            }
+            else
+            {
+                if ( n == 15 )
+                {
+                    if ( game->floor == 0 )
+                    {
+                        if ( fieldtype != 4 )
+                        {
+                            if ( eventAreaNumber != 0 )
+                            {
+                                game->ChangeArea( 1, eventAreaNumber );
+                            }
+                            else
+                            {
+                                game->ChangeArea( 1, 0 );
+                            }
+                        }
+                        else
+                        {
+                            entryFlag[game->dungeon + 1] = 0;
+                            game->ChangeScene( 2, -2, -2, 0, 0,
+                                               GetLastRoom() );
+                        }
+                    }
+                    else
+                    {
+                        dungeon[game->dungeon]->level--;
+                        game->ChangeScene(
+                            2, -2, -2, -2, dungeon[game->dungeon]->GetLevel(),
+                            dungeon[game->dungeon]->GetDownRoom() );
+                    }
+                }
+                else if ( n == -1 )
+                {
+                    if ( fieldtype != 4 )
+                    {
+                        dungeon[game->dungeon]->level++;
+                        game->ChangeScene(
+                            2, -2, -2, -2, dungeon[game->dungeon]->GetLevel(),
+                            0 );
+                    }
+                    else
+                    {
+                        switch ( game->dungeon )
+                        {
+                        case 0:
+                            entryFlag[game->dungeon + 1] = 0;
+                            lastRoom = game->block;
+                            game->ChangeScene( 2, -2, -2, 1, 0, 0 );
+                            break;
+                        case 1:
+                            dungeon[game->dungeon]->level++;
+                            game->ChangeScene(
+                                2, -2, -2, -2,
+                                dungeon[game->dungeon]->GetLevel(), 0 );
+                            break;
+                        }
+                    }
+                }
+                else if ( n == -255 )
+                {
+                    switch ( eventAreaNumber )
+                    {
+                    case 27:
+                        game->ChangeArea( 1, 1 );
+                        // falls into the next case, as retail does
+                    case 46:
+                        game->ChangeArea( 1, 2 );
+                        break;
+                    case 73:
+                        game->ChangeArea( 1, 4 );
+                        break;
+                    case 47:
+                        if ( volumeNum == 2 )
+                        {
+                            game->ChangeArea( 1, 9 );
+                        }
+                        else
+                        {
+                            game->ChangeArea( 1, 10 );
+                        }
+                        break;
+                    case 108:
+                        game->ChangeArea( 1, 9 );
+                        break;
+                    case 66:
+                        game->ChangeArea( 1, 67 );
+                        break;
+                    }
+                }
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
