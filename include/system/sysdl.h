@@ -8,9 +8,8 @@
 #ifndef SYSDL_H
 #define SYSDL_H
 
-#include "sdk/sce.h"
-
 struct ccDrawPacketTag;
+struct _sceDmaTag;
 class ccDrawPacket;
 struct ccDrawPacketGrp;
 
