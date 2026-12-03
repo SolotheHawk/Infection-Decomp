@@ -237,6 +237,16 @@ TOBJ::Move
 ================
 */
 #ifdef NON_MATCHING // 005d0db0 Move__4TOBJFv OPEN: 4 of 388 words, register only: after both vftoi12 conversions retail does qmfc2 into a0 and sign-extends in place, this build does qmfc2 into v1 (the dead input) and sign-extends into a0; tried int, long and u_long128 results, early-clobber, clobbers, split asm statements, several wrapper shapes
+// invented name: the conversion as a value (retail records no local for the VU0 result). It belongs beside
+// ccVu0FtoI12 in system.h once a compiled function uses it; there it shifts other units' inline context
+static inline int ccFtoI12( float f )
+{
+    u_long128 d;
+
+    ccVu0FtoI12( d, f );
+    return (int)d;
+}
+
 void TOBJ::Move()
 {
     float add[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
