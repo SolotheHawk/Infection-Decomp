@@ -32,6 +32,7 @@ void sceVu0TransMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FVECTOR tv );
 void sceVu0InversMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1 );
 void sceVu0RotMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FVECTOR rot );
 void sceVu0RotMatrixX( sceVu0FMATRIX m0, sceVu0FMATRIX m1, float rx );
+void sceVu0RotMatrixY( sceVu0FMATRIX m0, sceVu0FMATRIX m1, float ry );
 void sceVu0RotMatrixZ( sceVu0FMATRIX m0, sceVu0FMATRIX m1, float rz );
 void sceVu0RotTransPers( sceVu0IVECTOR v0, sceVu0FMATRIX m, sceVu0FVECTOR v1, int mode );
 void sceVu0FTOI0Vector( sceVu0IVECTOR v0, sceVu0FVECTOR v1 );

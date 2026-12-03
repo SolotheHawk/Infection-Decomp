@@ -12,6 +12,8 @@
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 #include "system/sysdrawenv.h"
+#include "system/system.h"
+#include "source/particle.h"
 
 // each symbol's skill, picked at random
 static int symbolSkillTbl[16] =
@@ -283,18 +285,45 @@ void ccGimSymbol::deleteFire()
 ccGimSymbol::setFire
 ================
 */
-#ifdef NON_MATCHING // 0045a600 setFire__11ccGimSymbolFii OPEN: not reconstructed; two inline sqc2 $vf0 vector clears (no C spelling, AGENTS.md wall)
 void ccGimSymbol::setFire( int ftype, int fnum )
 {
-    float lpos[4];                           // sp+176
-    float lvec[4];                           // sp+160
-    float lmat[4][4];                        // sp+96
-    int j;                                   // s1
-    int i;                                   // a0
-    ccSymFire *fr;                           // s0
-    // TODO
+    ccSymFire *fr;
+    int i;
+    int j;
+    float lmat[4][4];
+    float lvec[4];
+    float lpos[4];
+
+    for ( j = 0; j < fnum; j++ )
+    {
+        for ( i = 0; i < 40; i++ )
+        {
+            fr = &symFire[i];
+            if ( fr->status == 0 )
+            {
+                fr->actNum = 0;
+                fr->actCnt = 0;
+                fr->speed = 0.0f;
+                fr->radCnt = 0.0f;
+                fr->anmFlag = 0;
+                fr->effAnmPat = 0;
+                ccVu0ClearVector( fr->eff->pos );
+                fr->eff->color = 0;
+                fr->status = ftype;
+                sceVu0CopyVector( lpos, effPos );
+                sceVu0UnitMatrix( lmat );
+                sceVu0RotMatrixZ( lmat, lmat, DEG2RAD( ccRand() & 0xffff ) );
+                ccVu0ClearVector( lvec );
+                lvec[0] += ccRandF( 10.0f );
+                sceVu0ApplyMatrix( lvec, lmat, lvec );
+                sceVu0AddVector( lpos, lpos, lvec );
+                lpos[2] += ccRandF( 10.0f );
+                sceVu0CopyVector( fr->eff->pos, lpos );
+                break;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -317,15 +346,29 @@ void ccGimSymbol::advanceFire()
 ccGimSymbol::invokeEff
 ================
 */
-#ifdef NON_MATCHING // 0045a860 invokeEff__11ccGimSymbolFv OPEN: not reconstructed; two inline sqc2 $vf0 vector clears (no C spelling, AGENTS.md wall)
 void ccGimSymbol::invokeEff()
 {
-    float lmat[4][4];                        // sp+64
-    float expSpd[4];                         // sp+48
-    float expPos[4];                         // sp+32
-    // TODO
+    float expPos[4];
+    float expSpd[4];
+    float lmat[4][4];
+
+    sceVu0UnitMatrix( lmat );
+    sceVu0RotMatrixX( lmat, lmat, DEG2RAD( ccRand() & 0xffff ) );
+    sceVu0RotMatrixY( lmat, lmat, DEG2RAD( ccRand() & 0xffff ) );
+    sceVu0RotMatrixZ( lmat, lmat, DEG2RAD( ccRand() & 0xffff ) );
+    ccVu0ClearVector( expSpd );
+    expSpd[0] = 10.0f;
+    sceVu0ApplyMatrix( expSpd, lmat, expSpd );
+    sceVu0CopyVector( expPos, effPos );
+    expPos[0] += expSpd[0];
+    expPos[1] += expSpd[1];
+    expPos[2] += expSpd[2];
+    ccVu0ClearVector( expSpd );
+    expSpd[0] = 1.0f;
+    sceVu0ApplyMatrix( expSpd, lmat, expSpd );
+    expSpd[2] += 2.0f;
+    ccParticleExplode( expPos, expSpd, 1.5f, 1 );
 }
-#endif
 
 /*
 ================
@@ -426,11 +469,7 @@ unsigned char ccGimSymbol::symMain()
         case 30:
             actNum = 2;
             actCnt = 0;
-            if ( lgtFlag )
-            {
-                ccDelLight( lgt );
-                lgtFlag = 0;
-            }
+            symDelLight();
             break;
         }
         setFire( 1, 1 );
@@ -460,13 +499,71 @@ unsigned char ccGimSymbol::symMain()
 ccGimSymbol::objMain
 ================
 */
-#ifdef NON_MATCHING // 0045aed0 objMain__11ccGimSymbolFv OPEN: not reconstructed; two inline sqc2 $vf0 vector clears (no C spelling, AGENTS.md wall)
 unsigned char ccGimSymbol::objMain()
 {
-    float lmat[4][4];                        // sp+80
-    float expSpd[4];                         // sp+64
-    float expPos[4];                         // sp+48
-    // TODO
+    float expPos[4];
+    float expSpd[4];
+    float lmat[4][4];
+
+    lgt->intensity = 1.0f + ccRandF( 0.2f );
+    ccTransPosFW2LW( effPos, effPos );
+    lgt->SetTransMatrix( effPos );
+    ccAddLight( lgt );
+    lgtFlag = 1;
+    switch ( actNum )
+    {
+    case 0:
+        actCnt++;
+        if ( affectFlag )
+        {
+            affectFlag = 0;
+            switch ( affectType )
+            {
+            case 11:
+                actNum = 1;
+                actCnt = 0;
+                break;
+            }
+        }
+        break;
+    case 1:
+        switch ( actCnt++ )
+        {
+        case 0:
+            deleteCmnd( 1 );
+            ccSeOn3D( 35, pos );
+            effUseSymbol( effPos );
+            InvokeSkill( affectPerson );
+            break;
+        case 30:
+            actNum = 2;
+            actCnt = 0;
+            symDelLight();
+            break;
+        }
+        break;
+    case 2:
+        return 1;
+    }
+    if ( !( actCnt & 1 ) )
+    {
+        sceVu0UnitMatrix( lmat );
+        sceVu0RotMatrixX( lmat, lmat, DEG2RAD( ccRand() & 0xffff ) );
+        sceVu0RotMatrixY( lmat, lmat, DEG2RAD( ccRand() & 0xffff ) );
+        sceVu0RotMatrixZ( lmat, lmat, DEG2RAD( ccRand() & 0xffff ) );
+        ccVu0ClearVector( expSpd );
+        expSpd[0] = 10.0f;
+        sceVu0ApplyMatrix( expSpd, lmat, expSpd );
+        sceVu0CopyVector( expPos, effPos );
+        expPos[0] += expSpd[0];
+        expPos[1] += expSpd[1];
+        expPos[2] += expSpd[2];
+        ccVu0ClearVector( expSpd );
+        expSpd[0] = 1.0f;
+        sceVu0ApplyMatrix( expSpd, lmat, expSpd );
+        expSpd[2] += 2.5f;
+        effSmoke( expPos, expSpd, 1.0f, 8, 204, 512, 32 );
+    }
+    return 0;
 }
-#endif
 
