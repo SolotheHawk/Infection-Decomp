@@ -39,6 +39,8 @@ public:
     void SleepDistantLight();
     void GO( int f );
     void GoField();
+    // invented name: retail loads lastRoom before game (GoField)
+    int GetLastRoom() { return lastRoom; }
     int GetEventAreaNumber();
     WORDPARAM *GetWordParamPtr( int id );
     void SetCenter( float x, float y );

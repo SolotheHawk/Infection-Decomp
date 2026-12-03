@@ -2,9 +2,12 @@
 
 #include "source/world_man.h"
 #include "sdk/libvu0.h"
+#include "string.h"
 #include "source/areab0.h"
 #include "source/camera.h"
 #include "source/dungeon.h"
+#include "system/libccs2.h"
+#include "system/syslayer.h"
 #include "system/libcc3d.h"
 #include "system/system.h"
 
@@ -12,6 +15,21 @@
 static int eventAreaInfoNum = 126;
 
 WORLD_MAN *worldman = new WORLD_MAN;
+
+// invented name: retail expands this search in IsProtectArea, both GetEventAreaInfo and others
+static inline EVENTAREA_INFO *SearchEventAreaInfo( int code )
+{
+    unsigned int i;
+
+    for ( i = 0; i < sizeof( eventAreaInfo ) / sizeof( eventAreaInfo[0] ); i++ )
+    {
+        if ( code == eventAreaInfo[i].code )
+        {
+            return &eventAreaInfo[i];
+        }
+    }
+    return 0;
+}
 
 /*
 ================
@@ -30,11 +48,33 @@ unsigned int fieldrand( unsigned int range )
 MoveTexture
 ================
 */
-#ifdef NON_MATCHING // 0019c4b0 MoveTexture__FP7MOVETEXP8ccStream
+#ifdef NON_MATCHING // 0019c4b0 MoveTexture__FP7MOVETEXP8ccStream OPEN: 4 of 63 words, register only: after both vftoi12 conversions retail does qmfc2 into a0 and sign-extends in place, this build does qmfc2 into v1 (the dead input) and sign-extends into a0 (TOBJ::Move's wall)
+// invented name: the conversion as a value (retail records no local for the VU0 result); also in tobj.cpp, parked
+static inline int ccFtoI12( float f )
+{
+    u_long128 d;
+
+    ccVu0FtoI12( d, f );
+    return (int)d;
+}
+
 void MoveTexture( MOVETEX *tex, ccStream *ccs )
 {
-    ccMaterial *mat;                         // v0
-    // TODO
+    ccMaterial *mat;
+
+    tex->u += tex->u_step;
+    tex->v += tex->v_step;
+    if ( tex->u > 1.0f )
+    {
+        tex->u = 0.0f;
+    }
+    if ( tex->v > 1.0f )
+    {
+        tex->v = 0.0f;
+    }
+    mat = (ccMaterial *)ccs->GetSubstAdrsF( tex->matname, 0 );
+    mat->u = ccFtoI12( tex->u ) - mat->chunk->cropU;
+    mat->v = ccFtoI12( tex->v ) - mat->chunk->cropV;
 }
 #endif
 
@@ -43,13 +83,38 @@ void MoveTexture( MOVETEX *tex, ccStream *ccs )
 WORLD_MAN::WORLD_MAN
 ================
 */
-#ifdef NON_MATCHING // 0019c5b0 __ct__9WORLD_MANFv
 WORLD_MAN::WORLD_MAN()
 {
-    int i;                                   // v1
-    // TODO
+    int i;
+
+    flag = 0;
+    roottown = 0;
+    world = 0;
+    eventmap = 0;
+    for ( i = 0; i < 4; i++ )
+    {
+        entryFlag[i] = 0;
+    }
+    for ( i = 0; i < 3; i++ )
+    {
+        dungeon[i] = 0;
+    }
+    bgnum = 0;
+    GateNum = 0;
+    fieldtype = 0;
+    shadow = 0;
+    shadow2 = 0;
+    dof = new ccBufferSampling;
+    dof->SetShade( 0, 896, 0, 8, 7, 3000.0f, 0x48808080 );
+    dof2 = new ccBufferSampling;
+    dof2->SetShade( 0, 896, 0, 7, 6, 6000.0f, 0x48808080 );
+    dungeonType[0] = 0;
+    dungeonType[1] = 0;
+    dungeonType[2] = 0;
+    wordparam = new WORDPARAM;
+    memset( wordparam, 0, sizeof( WORDPARAM ) );
+    transMode = 0;
 }
-#endif
 
 /*
 ================
@@ -82,13 +147,22 @@ void WORLD_MAN::Init()
 WORLD_MAN::IsProtectArea
 ================
 */
-#ifdef NON_MATCHING // 0019ceb0 IsProtectArea__9WORLD_MANFv
 int WORLD_MAN::IsProtectArea()
 {
-    EVENTAREA_INFO *info;                    // v0
-    // TODO
+    EVENTAREA_INFO *info;
+
+    info = SearchEventAreaInfo( eventAreaNumber );
+    if ( eventAreaNumber == 0 )
+    {
+        return 0;
+    }
+    if ( info == 0 )
+    {
+        return 0;
+    }
+    // retail inverts the test with an xor, which ! doesn't give an int
+    return ( info->protect[1] == 0 ) ^ 1;
 }
-#endif
 
 /*
 ================
@@ -108,24 +182,20 @@ void WORLD_MAN::SetDungeonTypeFromField()
 WORLD_MAN::GetEventAreaInfo
 ================
 */
-#ifdef NON_MATCHING // 0019d350 GetEventAreaInfo__9WORLD_MANFv
 EVENTAREA_INFO *WORLD_MAN::GetEventAreaInfo()
 {
-    // TODO
+    return SearchEventAreaInfo( eventAreaNumber );
 }
-#endif
 
 /*
 ================
 WORLD_MAN::GetEventAreaInfo
 ================
 */
-#ifdef NON_MATCHING // 0019d3b0 GetEventAreaInfo__9WORLD_MANFi
 EVENTAREA_INFO *WORLD_MAN::GetEventAreaInfo( int n )
 {
-    // TODO
+    return SearchEventAreaInfo( n );
 }
-#endif
 
 /*
 ================
@@ -146,13 +216,17 @@ void WORLD_MAN::RequestCCS( int f )
 WORLD_MAN::RoomSelect
 ================
 */
-#ifdef NON_MATCHING // 0019dca0 RoomSelect__9WORLD_MANFii
 void WORLD_MAN::RoomSelect( int floor, int block )
 {
-    unsigned int bgcol;                      // v0
-    // TODO
+    unsigned int bgcol;
+
+    bgcol = 0;
+    ccSetBGColor( ccSys, bgcol );
+    dungeon[game->dungeon]->ClearRoom();
+    dungeon[game->dungeon]->SetRoom( floor, block );
+    dungeon[game->dungeon]->RoomSelect( position, floor, block );
+    game->ChangeScene( -2, -2, -2, -2, floor, block );
 }
-#endif
 
 /*
 ================
@@ -173,12 +247,30 @@ void WORLD_MAN::Enter( float *pos )
 WORLD_MAN::GoField
 ================
 */
-#ifdef NON_MATCHING // 0019e410 GoField__9WORLD_MANFv
 void WORLD_MAN::GoField()
 {
-    // TODO
+    switch ( flag )
+    {
+    case 2:
+        if ( fieldtype == 4 )
+        {
+            if ( game->dungeon == 1 )
+            {
+                entryFlag[game->dungeon + 1] = 0;
+                game->ChangeScene( 2, -2, -2, 0, 0, GetLastRoom() );
+            }
+        }
+        else if ( eventAreaNumber != 0 )
+        {
+            game->ChangeArea( 1, eventAreaNumber );
+        }
+        else
+        {
+            game->ChangeArea( 1, 0 );
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -313,12 +405,21 @@ int WORLD_MAN::GetFieldType()
 WORLD_MAN::CheckLensFlare
 ================
 */
-#ifdef NON_MATCHING // 0019f0d0 CheckLensFlare__9WORLD_MANFv
 int WORLD_MAN::CheckLensFlare()
 {
-    // TODO
+    if ( hackFlag == 3 )
+    {
+        return 0;
+    }
+    if ( GetWeather() == 0 || GetWeather() == 1 || GetWeather() == 4 )
+    {
+        if ( GetTime() == 0 || GetTime() == 1 )
+        {
+            return 1;
+        }
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
