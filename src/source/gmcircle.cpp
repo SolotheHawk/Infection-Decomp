@@ -80,16 +80,12 @@ void ccMcPart::main()
 ccMagicCircle::setPart
 ================
 */
-#ifdef NON_MATCHING // 00455510 setPart__13ccMagicCircleFiPA4_fi OPEN: inline sqc2 $vf0 vector clear (no C spelling, AGENTS wall); also actCnt is loaded before the stores (a hoisted temporary retail names nowhere)
-// sceVu0ClearVector stands in for the inline clear, which the headers don't declare.
-void sceVu0ClearVector( float *v );
-
 void ccMagicCircle::setPart( int ptype, float (*lmat)[4], int num )
 {
-    int k;
-    int j;
-    int i;
     ccMcPart *pa;
+    int i;
+    int j;
+    int k;
 
     for ( j = 0; j < num; j++ )
     {
@@ -103,32 +99,12 @@ void ccMagicCircle::setPart( int ptype, float (*lmat)[4], int num )
             pa = &mcpart[k];
             if ( pa->status == 0 )
             {
-                pa->status = ptype;
-                pa->anmFlag = 0;
-                pa->radCnt = 0;
-                pa->cnt = 0;
-                pa->effAnmPat = 0;
-                pa->transparency = 1.0f;
-                sceVu0CopyMatrix( pa->mat, lmat );
-                pa->mcActCnt = actCnt;
-                sceVu0ClearVector( pa->eff->pos );
-                pa->eff->rotate = 0;
-                pa->eff->color = 0x808080;
+                pa->set( ptype, lmat, actCnt );
                 goto next;
             }
         }
         pa = &mcpart[partTop];
-        pa->status = ptype;
-        pa->anmFlag = 0;
-        pa->radCnt = 0;
-        pa->cnt = 0;
-        pa->effAnmPat = 0;
-        pa->transparency = 1.0f;
-        sceVu0CopyMatrix( pa->mat, lmat );
-        pa->mcActCnt = actCnt;
-        sceVu0ClearVector( pa->eff->pos );
-        pa->eff->rotate = 0;
-        pa->eff->color = 0x808080;
+        pa->set( ptype, lmat, actCnt );
         partTop++;
         if ( partTop >= 128 )
         {
@@ -137,7 +113,6 @@ void ccMagicCircle::setPart( int ptype, float (*lmat)[4], int num )
 next:;
     }
 }
-#endif
 
 /*
 ================

@@ -10,6 +10,8 @@
 
 #include "source/gimmick.h"
 #include "sdk/sce.h"
+#include "system/libccs2.h"
+#include "system/system.h"
 
 struct ccEntry;
 class ccEff;
@@ -21,6 +23,20 @@ public:
     ccMcPart() { status = 0; }                   // invented: no out-of-line copy survives
     void main();
     void fade();
+    void set( int ptype, float (*lmat)[4], int actCnt )   // invented: setPart's two inline copies read actCnt before
+    {                                                     // the first store, as a helper's argument
+        status = ptype;
+        anmFlag = 0;
+        radCnt = 0.0f;
+        cnt = 0;
+        effAnmPat = 0;
+        transparency = 1.0f;
+        sceVu0CopyMatrix( mat, lmat );
+        mcActCnt = actCnt;
+        ccVu0ClearVector( eff->pos );
+        eff->rotate = 0;
+        eff->color = 0x808080;
+    }
 
     unsigned char anmFlag : 1;                   // 0x00
     int status;                                  // 0x04
