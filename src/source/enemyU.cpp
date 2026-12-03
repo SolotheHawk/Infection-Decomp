@@ -4,6 +4,7 @@
 #include "source/enesub.h"
 #include "source/calc.h"
 #include "system/libccs.h"
+#include <math.h>
 
 // the motion tables: char[30] names, indexed by anmNum (a book table points the entry at them)
 char eux1AnmTbl[11][30] =
@@ -616,20 +617,192 @@ void ccEnemyU::action()
 ccEnemyU::moveEU
 ================
 */
-#ifdef NON_MATCHING // 00450b30 moveEU__8ccEnemyUFv
+#ifdef NON_MATCHING // 00450b30 moveEU__8ccEnemyUFv OPEN: 71 of 484 words, order only: float argument loads ordered differently, every basic block holds retail's instructions (AGENTS.md, inline context)
 void ccEnemyU::moveEU()
 {
-    float lrd;                               // $f23
-    float lsp;                               // $f22
-    float ldd;                               // $f21
-    float lmd;                               // $f20
-    float ldo;                               // sp+96
-    float ls;                                // sp+96
-    int le;                                  // s0
-    int lrnd;                                // v1
-    int ldirc;                               // s2
-    int *ldircP;                             // s0
-    // TODO
+    int *ldircP;
+    int ldirc;
+    int lrnd;
+    int le;
+    float ls;
+    float ldo;
+    float lmd;
+    float ldd;
+    float lsp;
+    float lrd;
+
+    ldircP = (int *)&targetDirc;
+    ldirc = *ldircP;
+    lrnd = ( ccRand() & 3 ) + 18;
+    ldirc >>= lrnd;
+    ldirc <<= lrnd;
+    *ldircP = ldirc;
+
+    switch ( actNum )
+    {
+    case 0:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 2 );
+        }
+        switch ( eneType )
+        {
+        case 0:
+        case 1:
+            actFollow( targetDirc, 0.05f, 0.5f * maxSpd, 0.03f, 1.0f );
+            break;
+        case 2:
+        case 3:
+            actFollow( targetDirc, 0.02f, 0.5f * maxSpd, 0.03f, 0.8f );
+            break;
+        case 4:
+        case 5:
+        case 6:
+            actFollow( targetDirc, 0.005f, 0.5f * maxSpd, 0.03f, 0.6f );
+            break;
+        }
+        ccSetRad( &dirc[2], mdirc[2], 0.05f );
+        break;
+    case 3:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.03f, maxSpd, 0.02f, 1.0f );
+        }
+        break;
+    case 1:
+        switch ( eneType )
+        {
+        case 0:
+        case 1:
+        case 2:
+            actEscape();
+            break;
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            if ( !actCnt )
+            {
+                optFlag0 = ccRand() & 1;
+                optFlag1 = ccRand() & 1;
+            }
+            if ( !optFlag0 )
+            {
+                le = 2;
+                ls = 0.8f;
+                if ( !actCnt )
+                {
+                    lmd = mdirc[2];
+                    ldd = dirc[2];
+                    lsp = speed;
+                    actEscape( le, ls );
+                    if ( mdirc[2] > lmd )
+                    {
+                        lrd = 1.0f;
+                    }
+                    else
+                    {
+                        lrd = -1.0f;
+                    }
+                    mdirc[2] = lmd;
+                    dirc[2] = ldd;
+                    speed = lsp;
+                    ldo = ccRandF( PI * 3 / 4, PI * 3 / 4 );
+                    if ( ldo < 0.0f )
+                    {
+                        ldo *= -1.0f;
+                    }
+                    mdirc[2] = ccPiLimit( mdirc[2] + ldo * lrd );
+                }
+            }
+            else
+            {
+                le = 1;
+                ls = 0.8f;
+            }
+            actEscape( le, ls );
+            break;
+        }
+        break;
+    case 4:
+        actFollow( baseDirc, 0.06f, 0.5f * maxSpd, 0.1f, 1.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 1.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        if ( targetFlag )
+        {
+            switch ( eneId )
+            {
+            case 245:
+                if ( !atkCnt )
+                {
+                    dirc[2] = mdirc[2] = targetDirc;
+                }
+                if ( atkCnt < 32 && targetDist > tParam->atkRangeA )
+                {
+                    actFollow( targetDirc, 0.08f, 1.5f * maxSpd, 0.3f, 0.0f );
+                }
+                else
+                {
+                    actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+                }
+                break;
+            default:
+                actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+                break;
+            }
+        }
+        break;
+    case 7:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 9:
+        break;
+    }
+    switch ( eneId )
+    {
+    case 245:
+        switch ( actNum )
+        {
+        case 6:
+            if ( atkNum == 0 || atkNum == 1 )
+            {
+                radCnt = DEG2RAD( RAD2DEG( radCnt ) + 291 );
+            }
+            break;
+        case 8:
+        case 9:
+            ccSetDist( &zoffs, 0.0f, 0.08f );
+            break;
+        default:
+            radCnt = DEG2RAD( RAD2DEG( radCnt ) + 584 );
+            zoffs = 80.0f + 30.0f * sinf( radCnt );
+            break;
+        }
+        break;
+    }
 }
 #endif
 
