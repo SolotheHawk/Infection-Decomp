@@ -203,16 +203,6 @@ void ccDfComp::Clear()
 ccDfComp::Init
 ================
 */
-#ifdef NON_MATCHING // 00400da0 Init__8ccDfCompFv MATCH-PENDING: exact through a stand-in area accessor
-// Byte-exact, parked: ccMenu has no declaration in menu.h yet, and retail reads game->area with a
-// full lw, which a direct member read narrows to lh; an inline ccGame accessor explains it. Both
-// below are stand-ins: the accessor (invented name) belongs in mother.h as ccGame::GetArea.
-
-inline int GetAreaX( ccGame *g )
-{
-    return g->area;
-}
-
 void ccDfComp::Init()
 {
     ccLayer *m_layer;   // shadows the member, which Init never sets
@@ -221,7 +211,7 @@ void ccDfComp::Init()
     m_n0 = m_n2;
     m_layer = ccMenu->menuLayer;
     m_scale = 2.0f;
-    m_Mode = GetAreaX( game );
+    m_Mode = game->GetArea();
     m_dfInfo = new ccSprite;
     m_dfInfo->SetPrim( 20, 0 );
     m_dfInfo->SetTex( "xwindow", "TEX_xwindo01", 1 );
@@ -243,7 +233,6 @@ void ccDfComp::Init()
         break;
     }
 }
-#endif
 
 /*
 ================
