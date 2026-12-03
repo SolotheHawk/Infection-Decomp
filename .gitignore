@@ -6,6 +6,7 @@ compilers
 tools/bin
 tools/binutils
 tools/permuter
+tools/ghidra
 # generated
 build/
 tools/build/

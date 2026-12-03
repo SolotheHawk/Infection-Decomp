@@ -75,7 +75,7 @@ The skills hold the method; this file holds the project's commands and rulings, 
 - **SCE SDK libraries** (ee-gcc 2.9x): prebuilt library code, linked from the original bytes, not decompiled,
   not counted. **MSL** (Metrowerks' C++ library: `std::vector` and friends): the same.
 - Disassembler: `tools/binutils/mips-ps2-decompals-objdump`. Downloaded toolchains live in `compilers/`,
-  `tools/bin/`, `tools/binutils/` (never committed).
+  `tools/bin/`, `tools/binutils/`, `tools/ghidra/` (Ghidra with its own JDK 25; never committed).
 
 ## Project adapter
 
@@ -87,6 +87,7 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 | `match <unit>` | `tools/scripts/match [-n] source/area01.cpp [-v] [-s SYMBOL]` (`-n`: the parked bodies too, built into `build/parked/`, never into the default objects; `census:` lines follow when a function's locals differ from retail's) |
 | `diff <function>` | `tools/scripts/diff [-n] [-a \| -c N] source/area01.cpp SYMBOL` (retail left, compiled right; `*` marks each word fcheck rejects, with its reason; only differing words with 3 rows of context unless `-a`; `-n` as for `match`; the last line names the wall's class in `wall-identifier`'s routing order: call set, control flow, size/frame, register/schedule) |
 | `disasm` | `tools/scripts/disasm SYMBOL [OVERLAY]` (each relocated word annotated `<- TYPE symbol`, overlays included; ends with every `@N` literal the function reaches decoded: strings, float constants, switch tables with cases as `func+0xOFF`; `tools/build/lit iso/SLUS_202.67 build/xref.tsv OVERLAY ADDR...` decodes any retail address) |
+| `decompile` | `tools/scripts/decompile SYMBOL...` (Ghidra 12.2 + ghidra-emotionengine-reloaded's R5900, `main` and every overlay, overlays labelled from `config/functions.tsv` and the ELF's symbols; a first draft only, see Repository hygiene; the first use of each image imports and analyzes it into `build/ghidra/`, several minutes) |
 | debug info | `tools/build/dwarf1 func iso/SLUS_202.67 SYMBOL` (signature, locals and their registers), `dwarf1 type iso/SLUS_202.67 NAME [--all]` (layout; `--all`: every unit's definition, for unit-private types), `dwarf1 var iso/SLUS_202.67 NAME` (a global or file static: type, address, every unit that records it) |
 | `xref` | retail relocations: `tools/binutils/mips-ps2-decompals-readelf -r -W iso/SLUS_202.67` (every call and data reference, by name) |
 | `class` | the class's header in `include/`; vtable: the `__vt__<n><Class>` symbol's `R_MIPS_32` relocations, in slot order |
@@ -228,8 +229,10 @@ a merge, `check` runs in the slot (rebased on `main`), then `main` fast-forwards
 
 ## Repository hygiene
 
-- `iso/`, `compilers/`, `tools/bin/`, `tools/binutils/`, `build/`, `tools/build/`: never committed.
-- Worker worktrees symlink `iso`, `compilers`, `tools/bin` and `tools/binutils` to the main checkout. Stage files by
+- `iso/`, `compilers/`, `tools/bin/`, `tools/binutils/`, `tools/ghidra/`, `tools/permuter/`, `build/`, `tools/build/`:
+  never committed.
+- Worker worktrees symlink `iso`, `compilers`, `tools/bin`, `tools/binutils` and `tools/ghidra` to the main
+  checkout. Stage files by
   name (`git add src/... include/...`), never `git add -A tools` or `git add .`: a committed symlink, once merged,
   replaces the main checkout's real directory and deletes the downloaded toolchain.
 - Commit messages name the change: `match: ccLayer::Del`, `tools: ...`, `include: ...`.

@@ -1,0 +1,66 @@
+#!/bin/bash
+# decompile SYMBOL...     Ghidra's C for retail functions (main or any overlay), as a first draft only: names,
+# types and locals still come from the debug info (tools/build/dwarf1), and no decompiler placeholder
+# (iVar1, local_10, uStack_8) or cast of its making survives into src/ (AGENTS.md, repository hygiene).
+# The first run builds build/ghidra/ (each image imported and analyzed once, several minutes); later runs only
+# decompile. Ghidra 12.2 with the ghidra-emotionengine-reloaded extension (R5900) and its own JDK live in
+# tools/ghidra/ (git-ignored).
+source "$(dirname "$0")/common.sh"
+[ $# -gt 0 ] || { echo "usage: decompile SYMBOL..."; exit 2; }
+GH=$(ls -d "$ROOT"/tools/ghidra/ghidra_*_PUBLIC 2>/dev/null | tail -1)
+[ -x "$GH/support/analyzeHeadless" ] || { echo "decompile: no Ghidra in tools/ghidra/"; exit 2; }
+JAVA_HOME=$(ls -d "$ROOT"/tools/ghidra/jdk-* 2>/dev/null | tail -1); export JAVA_HOME PATH=$JAVA_HOME/bin:$PATH
+[ -x "$JAVA_HOME/bin/java" ] || { echo "decompile: no JDK in tools/ghidra/"; exit 2; }
+LANG_ID=r5900:LE:32:default
+# analysis of the 2.5 MB main image runs out of the launcher's default 2G heap
+export GHIDRA_HEADLESS_MAXMEM=${GHIDRA_HEADLESS_MAXMEM:-4G}
+PROJ=$ROOT/build/ghidra; mkdir -p "$PROJ"
+SP=$ROOT/tools/scripts/ghidra
+headless() { "$GH/support/analyzeHeadless" "$PROJ" infection -scriptPath "$SP" -log "$PROJ/last.log" "$@" >> "$PROJ/last.out" 2>&1; }
+: > "$PROJ/last.out"
+
+# the program holding an overlay, imported on first use
+ensure() {
+  local o=$1 prog
+  if [ "$o" = main ]; then prog=SLUS_202.67; else prog=${o^^}.PRG; fi
+  if [ ! -f "$PROJ/$o.imported" ]; then
+    echo "decompile: importing and analyzing $prog (first use only)..." >&2
+    if [ "$o" = main ]; then
+      headless -import iso/SLUS_202.67 -overwrite -processor $LANG_ID || { echo "decompile: import failed ($PROJ/last.out)" >&2; exit 1; }
+    else
+      # the whole .PRG loads at 0x400800 (header included); label it from the function table and the ELF's
+      # symbols for that overlay's section, name main's functions and objects it reaches, and set $gp, all
+      # before analysis
+      local sec t=$PROJ/$o.symbols.tsv
+      sec=$(tools/binutils/mips-ps2-decompals-readelf -S -W iso/SLUS_202.67 | sed -n 's/^ *\[ *\([0-9]*\)\] *'"$o"'\.prg .*/\1/p')
+      { awk -F'\t' -v o="$o" '$1 == o && $7 != "" { print $2 "\t" $7 "\tfunc" }' "$FT"
+        tools/binutils/mips-ps2-decompals-readelf -s -W iso/SLUS_202.67 |
+          awk -v s="$sec" '$7 == s && $8 != "" && $4 != "SECTION" && $4 != "FILE" { print $2 "\t" $8 "\t" ($4 == "FUNC" ? "func" : "data") }
+                           $7 == 4 && $8 != "" && ($4 == "FUNC" || $4 == "OBJECT") { print $2 "\t" $8 "\text" }'
+      } | sort -u -t$'\t' -k1,2 > "$t"
+      gp=$(tools/binutils/mips-ps2-decompals-readelf -s -W iso/SLUS_202.67 | awk '$8 == "_gp" { print $2; exit }')
+      headless -import "iso/DATA/${o^^}.PRG" -overwrite -loader BinaryLoader -loader-baseAddr 0x400800 -processor $LANG_ID \
+        -preScript LabelSymbols.java "$t" "$gp" || { echo "decompile: import failed ($PROJ/last.out)" >&2; exit 1; }
+    fi
+    touch "$PROJ/$o.imported"
+  fi
+  echo "$prog"
+}
+
+# each argument to "overlay<TAB>address": the mangled symbol first, a plain name only when it names one function
+declare -A want
+for s in "$@"; do
+  row=$(awk -F'\t' -v s="$s" '$7 == s' "$FT")
+  [ -n "$row" ] || row=$(awk -F'\t' -v s="$s" '$6 == s' "$FT")
+  [ -n "$row" ] || { echo "decompile: no function $s"; exit 2; }
+  [ $(echo "$row" | wc -l) -eq 1 ] || { echo "$s names several functions; give the symbol:"; echo "$row" | cut -f7 | sed 's/^/  /'; exit 2; }
+  o=$(echo "$row" | cut -f1); a=$(echo "$row" | cut -f2)
+  want[$o]="${want[$o]} $a"
+done
+for o in "${!want[@]}"; do
+  prog=$(ensure "$o") || exit 1
+  headless -process "$prog" -noanalysis -readOnly -postScript Decompile.java ${want[$o]} ||
+    { echo "decompile: run failed ($PROJ/last.out)"; exit 1; }
+done
+# the script's output, without Ghidra's log lines
+awk '/^==== end/ { p = 0; print ""; next } /^==== / { p = 1 } p' "$PROJ/last.out"
