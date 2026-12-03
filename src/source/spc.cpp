@@ -203,29 +203,6 @@ inline void ccSetParamWeapon( ccSpcParam *param, short weaponID )
 }
 
 #ifdef NON_MATCHING
-// stand-ins for ccLattice, ccChar and ccGame inline members that their headers don't
-// declare yet (the callers are MATCH-PENDING)
-inline ccCharBaseParam *ccGetBaseParam( ccChar *c )
-{
-    return c->base;
-}
-
-inline int ccGetInBattle( ccGame *g )
-{
-    return g->inBattle;
-}
-
-inline void ccRequestClear( ccLattice *lattice )
-{
-    lattice->cFlag = 1;
-}
-
-inline void ccResetCnt( ccLattice *lattice )
-{
-    lattice->iNum = 0;
-    lattice->iFlag = 0;
-}
-
 /*
 ================
 ccSpcChar::ResetArmsEffect
@@ -239,17 +216,21 @@ inline void ccSpcChar::ResetArmsEffect()
         switch ( ( (ccSpcParam *)personality )->job )
         {
         case 0:
-            ccResetCnt( weaponEffR );
-            ccResetCnt( weaponEffL );
+            weaponEffR->iNum = 0;
+            weaponEffR->iFlag = 0;
+            weaponEffL->iNum = 0;
+            weaponEffL->iFlag = 0;
             break;
         case 1:
         case 2:
         case 4:
         case 5:
-            ccResetCnt( weaponEffR );
+            weaponEffR->iNum = 0;
+            weaponEffR->iFlag = 0;
             break;
         case 3:
-            ccResetCnt( weaponEffL );
+            weaponEffL->iNum = 0;
+            weaponEffL->iFlag = 0;
             break;
         }
     }
@@ -606,7 +587,10 @@ void ccSpcChar::ArmsEffect()
 ccSpcChar::ClearArmsEffect
 ================
 */
-#ifdef NON_MATCHING // 0059e3b0 ClearArmsEffect__9ccSpcCharFv MATCH-PENDING: stand-in ccRequestClear for a ccLattice inline lattice.h lacks
+// OPEN: 11 of 41 words, register/schedule: retail loads the lattice pointer
+// before the constant. Exact when the four stores are a ccLattice inline
+// setting cFlag = 1, which lattice.h lacks (checked on a scratch copy).
+#ifdef NON_MATCHING // 0059e3b0 ClearArmsEffect__9ccSpcCharFv
 void ccSpcChar::ClearArmsEffect()
 {
     if ( weaponPos[0] || weaponPos[1] || weaponPos[2] || weaponPos[3] )
@@ -614,17 +598,17 @@ void ccSpcChar::ClearArmsEffect()
         switch ( ( (ccSpcParam *)personality )->job )
         {
         case 0:
-            ccRequestClear( weaponEffR );
-            ccRequestClear( weaponEffL );
+            weaponEffR->cFlag = 1;
+            weaponEffL->cFlag = 1;
             break;
         case 1:
         case 2:
         case 4:
         case 5:
-            ccRequestClear( weaponEffR );
+            weaponEffR->cFlag = 1;
             break;
         case 3:
-            ccRequestClear( weaponEffL );
+            weaponEffL->cFlag = 1;
             break;
         }
     }
@@ -788,7 +772,11 @@ int ccSpcChar::CheckAction( int actType )
 ccSpcChar::DistanceToTarget
 ================
 */
-#ifdef NON_MATCHING // 0059e860 DistanceToTarget__9ccSpcCharFP6ccChar MATCH-PENDING: stand-in ccGetBaseParam for a ccChar inline accessor common.h lacks
+// OPEN: 16 of 48 words, register/schedule: this and tt swap registers and the
+// base loads come early. Exact when both widths go through an inline accessor
+// ccCharBaseParam *GetBaseParam() of ccChar, which common.h lacks (checked on
+// a scratch copy).
+#ifdef NON_MATCHING // 0059e860 DistanceToTarget__9ccSpcCharFP6ccChar
 float ccSpcChar::DistanceToTarget( ccChar *tt )
 {
     float result;
@@ -802,7 +790,8 @@ float ccSpcChar::DistanceToTarget( ccChar *tt )
         sceVu0SubVector( ap, tp, posP );
         ap[2] = 0.0f;
         ap[3] = 1.0f;
-        result = sqrtf( sceVu0InnerProduct( ap, ap ) ) - ( ccGetBaseParam( tt )->width + ccGetBaseParam( this )->width );
+        result = sqrtf( sceVu0InnerProduct( ap, ap ) ) -
+                 ( tt->base->width + base->width );
     }
     return result;
 }
@@ -1592,6 +1581,9 @@ void ccSPC::ClearReserveWeapon( int listNum )
 ccSPC::SetParty
 ================
 */
+// OPEN: 32 of 49 words, register/schedule: retail keeps i in a2, j in a3 and
+// the member id in t0; retail records n in v0 with no visible use. Tried every
+// declaration order, n holding the member id, swapped compare operands.
 #ifdef NON_MATCHING // 0059fe80 SetParty__5ccSPCFv
 void ccSPC::SetParty()
 {
@@ -1691,6 +1683,10 @@ inline ccSpcChar *ccSPC::BootRegistry( int listNum, int spcID )
 }
 #endif
 
+// OPEN: 54 of 125 words, register/schedule: retail forms &registry[i].charPtr
+// in s3 before the clearing stores, ours keeps the i * 44 offset. Tried the
+// body without a helper (130 words), BootRegistry taking a pointer or a
+// reference (130), a local registry pointer (54, kept).
 #ifdef NON_MATCHING // 005a00d0 Reboot__5ccSPCFv
 void ccSPC::Reboot()
 {
@@ -1734,6 +1730,10 @@ void ccSPC::DeleteNoPartyMember()
 ccSPC::Wakeup
 ================
 */
+// OPEN: 58 of 148 words, size differs. Exact with two inlines the headers lack
+// (checked on a scratch copy): one of ccLattice setting iNum = 0 and iFlag = 0,
+// for ResetArmsEffect's stores, and an id accessor of ccAIEntry, for
+// CheckSysMsgID (without it, 6 words: its result lands in v0, retail's in v1).
 #ifdef NON_MATCHING // 005a02e0 Wakeup__5ccSPCFv
 void ccSPC::Wakeup()
 {
@@ -1776,7 +1776,11 @@ void ccSPC::Wakeup()
 ccThSpc
 ================
 */
-#ifdef NON_MATCHING // 005a0530 ccThSpc__FPv MATCH-PENDING: stand-in ccGetInBattle for a ccGame inline accessor mother.h lacks
+// OPEN: 2 of 104 words, extension: retail reads game->inBattle for
+// spcCheckInBattleOld with lw, the member read narrows to lh. Exact with an
+// inline int GetInBattle() of ccGame, which mother.h lacks (checked on a
+// scratch copy).
+#ifdef NON_MATCHING // 005a0530 ccThSpc__FPv
 void ccThSpc( void *data )
 {
     ccTscb *tsm;
@@ -1790,7 +1794,7 @@ void ccThSpc( void *data )
     ccSpcSetOperation();
     ccStartThread( ccThAISystem, 48, 0x800 );
     SetPathFindingMap();
-    spcCheckInBattleOld = ccGetInBattle( game );
+    spcCheckInBattleOld = game->inBattle;
     while ( 1 )
     {
         ccSpcCheckLevelUp();
@@ -1841,7 +1845,7 @@ void ccThSpc( void *data )
             }
             break;
         }
-        spcCheckInBattleOld = ccGetInBattle( game );
+        spcCheckInBattleOld = game->inBattle;
         tsm->Breath( 1 );
     }
 }
@@ -1955,6 +1959,8 @@ inline void ccSPC::LoadSpc( int listNum, int spcID )
 }
 #endif
 
+// OPEN: 31 of 412 words, register/schedule: registers only (retail ap in s0 and
+// sw in s3; ours sw in s0, ap in s1). All 24 declaration orders tried.
 #ifdef NON_MATCHING // 005a08e0 inviteSpc__Fi
 ccChar *inviteSpc( int spcID )
 {
@@ -2249,40 +2255,47 @@ int ccSpcRegistryNum()
 ccSpcCheckLevelUp
 ================
 */
-#ifdef NON_MATCHING // 005a1630 ccSpcCheckLevelUp__Fv OPEN: LevelUpParamTbl is declared in no header (LvUpPar.h)
+// OPEN: does not compile: needs extern ccLevelUpTbl LevelUpParamTbl[18]; in
+// LvUpPar.h. Checked on a scratch copy of the headers: as written 6 of 107
+// words (register/schedule); exact when the two party bit tests are inline
+// accessors of ccSaveData returning partyMemberFlag & ( 1 << n ) and
+// partyMemberExp & ( 1 << n ).
+#ifdef NON_MATCHING // 005a1630 ccSpcCheckLevelUp__Fv
 #if 0 // does not compile until the header declares it
 void ccSpcCheckLevelUp()
 {
-    ccCharParamElement *elm;
-    ccLevelUpTbl *tbl;
-    ccSpcParam *p;
     int n;
+    ccSpcParam *p;
+    ccLevelUpTbl *tbl;
+    ccCharParamElement *elm;
 
-    if ( game->area != 0 )
+    if ( game->area == 0 )
     {
-        for ( n = 1; n < 18; n++ )
+        return;
+    }
+    for ( n = 1; n < 18; n++ )
+    {
+        if ( ( saveData->partyMemberFlag & ( 1 << n ) ) &&
+             ( saveData->partyMemberExp & ( 1 << n ) ) &&
+             checkPartyMenberNum( n ) == -1 )
         {
-            if ( ( saveData->partyMemberFlag & ( 1 << n ) ) && ( saveData->partyMemberExp & ( 1 << n ) ) &&
-                 checkPartyMenberNum( n ) == -1 )
+            p = &saveData->spcParam[n];
+            tbl = &LevelUpParamTbl[p->base.id];
+            elm = &p->elm;
+            while ( p->base.exp - 999 > 0 )
             {
-                p = &saveData->spcParam[n];
-                tbl = &LevelUpParamTbl[p->base.id];
-                elm = &p->elm;
-                while ( p->base.exp - 999 > 0 )
+                p->base.exp -= 1000;
+                p->base.level++;
+                ccAddBattleAbility( &elm->battleAbility, &tbl->battleAbility, 999, 0 );
+                ccAddAttribute( &elm->attribute, &tbl->attribute, 999, 0 );
+                ccAddTolerance( &elm->tolerance, &tbl->tolerance, 999, 0 );
+                p->maxHP += tbl->maxHP;
+                p->maxSP += tbl->maxSP;
+                if ( p->base.level >= 99 )
                 {
-                    p->base.exp -= 1000;
-                    p->base.level++;
-                    ccAddBattleAbility( &elm->battleAbility, &tbl->battleAbility, 999, 0 );
-                    ccAddAttribute( &elm->attribute, &tbl->attribute, 999, 0 );
-                    ccAddTolerance( &elm->tolerance, &tbl->tolerance, 999, 0 );
-                    p->maxHP += tbl->maxHP;
-                    p->maxSP += tbl->maxSP;
-                    if ( p->base.level >= 99 )
-                    {
-                        p->base.level = 99;
-                        p->base.exp = 0;
-                        break;
-                    }
+                    p->base.level = 99;
+                    p->base.exp = 0;
+                    break;
                 }
             }
         }
@@ -2296,13 +2309,15 @@ void ccSpcCheckLevelUp()
 ccSpcShoutOperationName
 ================
 */
-#ifdef NON_MATCHING // 005a17e0 ccSpcShoutOperationName__Fv OPEN: ccChat is declared in no header (message.h)
+// OPEN: does not compile: needs extern ccChatMsg *ccChat; in message.h. Exact
+// as written on a scratch copy of the headers carrying that declaration.
+#ifdef NON_MATCHING // 005a17e0 ccSpcShoutOperationName__Fv
 #if 0 // does not compile until the header declares it
 void ccSpcShoutOperationName()
 {
     char chatText[40];
 
-    if ( game->area != 0 && getPartyMenberNum() >= 2 )
+    if ( game->area != 0 && getPartyMenberNum() > 1 )
     {
         switch ( game->inBattle )
         {
@@ -2366,6 +2381,10 @@ void ccSpcSetOperation()
 ccSpcMessageOpenTrapBox
 ================
 */
+// OPEN: 6 of 23 words, register/schedule: CheckSysMsgID's inlined result lands
+// in v0, retail's in v1. Exact when CheckSysMsgID reads ai->sysMsg.id through
+// an id accessor of ccAIEntry, which camera.h lacks (checked on a scratch
+// copy).
 #ifdef NON_MATCHING // 005a19b0 ccSpcMessageOpenTrapBox__Fv
 void ccSpcMessageOpenTrapBox()
 {
@@ -2378,6 +2397,10 @@ void ccSpcMessageOpenTrapBox()
 ccSpcMessageOpenTreasureBox
 ================
 */
+// OPEN: 6 of 23 words, register/schedule: CheckSysMsgID's inlined result lands
+// in v0, retail's in v1. Exact when CheckSysMsgID reads ai->sysMsg.id through
+// an id accessor of ccAIEntry, which camera.h lacks (checked on a scratch
+// copy).
 #ifdef NON_MATCHING // 005a1a10 ccSpcMessageOpenTreasureBox__Fv
 void ccSpcMessageOpenTreasureBox()
 {

@@ -152,7 +152,7 @@ source/sndSYS.CPP	-O2	delay 0/28
 source/sndlib.cpp	-O2	delay 0/51
 source/snow.cpp	-O2	delay 0/22
 source/sobj.cpp	-O2,p	delay 0/11
-source/spc.cpp	-O2,p -inline auto	probe
+source/spc.cpp	-O2,p -inline auto	probe: 60 functions match; without -inline auto 5 differ (EntrySpc, ChangeWeapon, ChangeWeaponOldNewCcs, disbandSpc, ccSpcMessagePresentOtherFellow); without ,p 11 differ (HitCheck, CheckSpc, ccSpcSleep, ...)
 source/stfroll.cpp	-O2	delay 0/22
 source/strdemo.cpp	-O2	delay 0/33
 source/stream.cpp	-O2	delay 0/22
