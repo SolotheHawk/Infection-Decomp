@@ -240,5 +240,10 @@ a merge, `check` runs in the slot (rebased on `main`), then `main` fast-forwards
 - Matching work runs no test suites: comparing with retail is the verification. Tooling changes run that tool's
   checks (`pin_check.sh`, `headertest`, the gate). Claim a match only from `match`'s `MATCH` line and `check`'s
   `GATE OK`.
+- Running the game in an emulator is allowed when the static evidence (disassembly, debug info, relocations)
+  can't settle a question, such as what a value holds at run time. It is a last resort, not a routine step.
+- A decompiler (Ghidra or similar) is allowed for a first draft when it saves effort over reading the
+  disassembly by hand. Its output is a draft: names, types and locals still come from the debug info, and none
+  of its placeholders (`iVar1`, `local_10`) or casts survive into the source.
 - Pushing to `origin` (GitHub) is the user's call: only `main`, and only when the matched-under-the-rules
   percentage crosses the next 10% step.
