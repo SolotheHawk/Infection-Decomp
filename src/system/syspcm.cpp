@@ -171,14 +171,11 @@ void ccPcmSound::SetWriteBlock()
 ccPcmSound::PlayThread
 ================
 */
-// parked: retail reloads pcmBuffCntNext after
-// testing it (one lh), this reuses the loaded value; everything else exact
-#ifdef NON_MATCHING // 00109640 PlayThread__10ccPcmSoundFP6ccTscb
 void ccPcmSound::PlayThread( ccTscb *tsm )
 {
-    int f;
-    void *data;
     int playflag;
+    void *data;
+    int f;
 
     while ( rpc3called == 1 )
     {
@@ -194,9 +191,9 @@ void ccPcmSound::PlayThread( ccTscb *tsm )
         WaitSema( pcmSema );
         f = tsm->param[1];
         tsm->param[1] = 0;
-        if ( tsm->param[2] )
+        data = (void *)tsm->param[2];
+        if ( data )
         {
-            data = (void *)tsm->param[2];
             tsm->param[2] = 0;
             sewordCmd2a( 0x250, (int)data );
         }
@@ -256,7 +253,6 @@ void ccPcmSound::PlayThread( ccTscb *tsm )
     ccDeleteThread( tsm );
     tsm->Breath( 1 );
 }
-#endif
 
 /*
 ================
