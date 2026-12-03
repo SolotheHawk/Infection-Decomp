@@ -9,8 +9,10 @@
 #include "source/mcard.h"
 #include "source/menumsg.h"
 #include "source/mother.h"
+#include "source/msgtbl.h"
 #include "source/opening.h"
 #include "source/sndSYS.h"
+#include "source/tradelst.h"
 #include "system/syspad.h"
 #include "system/system.h"
 #include "system/thread.h"
@@ -1267,14 +1269,16 @@ void ccSaveData::InitSpcParam()
 ccSaveData::SetSpcBaseMsg
 ================
 */
-#ifdef NON_MATCHING // 00176200 SetSpcBaseMsg__10ccSaveDataFv
 void ccSaveData::SetSpcBaseMsg()
 {
-    ccCharBaseParam *base;                   // v0
-    int i;                                   // a2
-    // TODO
+    int i;
+    ccCharBaseParam *base;
+    for ( i = 1; i < 18; i++ )
+    {
+        base = &spcParam[i].base;
+        base->msg = spcMsgTbl[i];
+    }
 }
-#endif
 
 /*
 ================
@@ -1308,22 +1312,53 @@ void ccSaveData::SetSpcItemTown()
 ccSaveData::InitTradeItem
 ================
 */
-#ifdef NON_MATCHING // 00176610 InitTradeItem__10ccSaveDataFv
 void ccSaveData::InitTradeItem()
 {
-    int j;                                   // t0
-    int i;                                   // a3
-    // int j;                                   // t0
-    ccTradeList *tl;                         // a1
-    ccItemList *il;                          // a3
-    // int i;                                   // a2
-    // int j;                                   // t0
-    // ccTradeList *tl;                         // a1
-    // ccItemList *il;                          // a3
-    // int i;                                   // a2
-    // TODO
+    for ( int i = 1; i < 18; i++ )
+    {
+        ccItemList *il = spcTradeList[i - 1];
+        ccTradeList *tl = spcDefTradeList[i - 1];
+
+        for ( int j = 0; j < 16; j++ )
+        {
+            il->id = tl->lst.id;
+            il->category = tl->lst.category;
+            il->num = tl->lst.num;
+            tl++;
+            il++;
+        }
+    }
+    for ( int i = 0; i < 48; i++ )
+    {
+        ccItemList *il = npcTradeList[i];
+        ccTradeList *tl = npcDefTradeList[i];
+
+        for ( int j = 0; j < 16; j++ )
+        {
+            il->id = tl->lst.id;
+            il->category = tl->lst.category;
+            il->num = tl->lst.num;
+            tl++;
+            il++;
+        }
+    }
+    for ( int i = 0; i < 24; i++ )
+    {
+        for ( int j = 0; j < 3; j++ )
+        {
+            // shipped bug: every switch is set from the first of the three
+            // lists, tpcTradeList[i][0], not from list j
+            if ( tpcTradeList[i][0][0].category >= 0 )
+            {
+                tpcTradeListSW[i][j] = 1;
+            }
+            else
+            {
+                tpcTradeListSW[i][j] = 0;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
