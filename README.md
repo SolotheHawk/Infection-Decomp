@@ -12,13 +12,13 @@ This repository holds no game data. To build or check anything you need your own
 
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **747 of 4,467 (16.72%)** | 174,756 (6.28%) |
-| byte-exact (including the matches above) | 747 | 174,756 |
-| byte-exact but held back (`MATCH-PENDING`, kept parked) | 14 | |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **758 of 4,467 (16.97%)** | 182,172 (6.54%) |
+| byte-exact (including the matches above) | 758 | 182,172 |
+| byte-exact but held back (`MATCH-PENDING`, kept parked) | 12 | |
 
-- **Byte gate:** `GATE OK`, 173,972 bytes from source. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 181,388 bytes from source. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
-- **Data check:** all 562 data objects the build defines match retail's.
+- **Data check:** all 563 data objects the build defines match retail's.
 - **Units:** 98 of about 190 have source. The rest still come from the retail bytes.
 
 The 4,467 targets are the game's own functions, plus 49 inline copies the compiler merged. The SCE SDK
@@ -109,6 +109,5 @@ Two project rulings shape that:
   parsed earlier, not with anything in the function. The next tool to try is a port of
   [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger)'s pass tracing: this compiler build contains the
   same trace hooks.
-- **Parked work.** `tools/scripts/walls` lists every parked function with its class and reason. One parked function
-  (`ccPcmSound::PlayThread`) is already byte-exact and only waits on its local census.
+- **Parked work.** `tools/scripts/walls` lists every parked function with its class and reason.
 - **Unwritten units.** About 92 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
