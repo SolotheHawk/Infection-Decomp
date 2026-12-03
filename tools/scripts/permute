@@ -403,7 +403,7 @@ if [ ! -s "$xv" ] || [ "$xv" -ot iso/SLUS_202.67 ]; then
     /^Relocation section/ { s = $3; gsub(/\x27/, "", s); sub(/^\.rel/, "", s); sub(/\.prg$/, "", s); next }
     s != "" && $1 ~ /^[0-9a-f]+$/ && $3 ~ /^R_MIPS_/ { print s "\t" $1 "\t" $3 "\t" $5 "\t" $4 }' > "$xv.tmp" && mv "$xv.tmp" "$xv"
 fi
-gp=$($ROOT/tools/binutils/mips-ps2-decompals-readelf -s -W iso/SLUS_202.67 | awk '$8=="_gp"{print $2; exit}')
+gp=$(sym_table iso/SLUS_202.67 | awk '$8=="_gp"{print $2; exit}')
 tools/scripts/disasm "$sym" "$ovl" | grep -E '^ +[0-9a-f]+:' | sed -E 's/  <- .*$//' > "$tmp/dis.txt"
 awk -F'\t' -v o="$ovl" -v lo=$((16#$addr)) -v hi=$((16#$addr + size)) '$1 == o { v = strtonum("0x" $2); if (v >= lo && v < hi) print v "\t" $3 "\t" $4 "\t" $5 }' "$xv" > "$tmp/rel.txt"
 # anonymous literals the function reaches (@N: strings, float constants, switch tables): retail's bytes, the
@@ -426,7 +426,7 @@ while [ -s "$tmp/work.txt" ]; do
   case $done_ in *" $l@$vh "*) continue ;; esac
   done_="$done_$l@$vh "
   v=$(( 16#$vh ))
-  lsz=$($ROOT/tools/binutils/mips-ps2-decompals-readelf -s -W iso/SLUS_202.67 | awk -v n="$l" -v v="$vh" -v x="${NDX[$ovl]}" '$8 == n && $2 == v && $7 == x { print $3; exit }')
+  lsz=$(sym_table iso/SLUS_202.67 | awk -v n="$l" -v v="$vh" -v x="${NDX[$ovl]}" '$8 == n && $2 == v && $7 == x { print $3; exit }')
   [ -n "$lsz" ] || { echo "permute: no symbol size for $l at $vh"; exit 2; }
   hex=$(od -An -tx1 -v -j $(( v + base )) -N "$lsz" "$img" | tr -d ' \n')
   printf '%s\t%s\t%s\n' "$l" "$v" "$hex" >> "$tmp/lits.dat"

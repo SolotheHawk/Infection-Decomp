@@ -34,11 +34,11 @@ ensure() {
       local sec t=$PROJ/$o.symbols.tsv
       sec=$(tools/binutils/mips-ps2-decompals-readelf -S -W iso/SLUS_202.67 | sed -n 's/^ *\[ *\([0-9]*\)\] *'"$o"'\.prg .*/\1/p')
       { awk -F'\t' -v o="$o" '$1 == o && $7 != "" { print $2 "\t" $7 "\tfunc" }' "$FT"
-        tools/binutils/mips-ps2-decompals-readelf -s -W iso/SLUS_202.67 |
+        sym_table iso/SLUS_202.67 |
           awk -v s="$sec" '$7 == s && $8 != "" && $4 != "SECTION" && $4 != "FILE" { print $2 "\t" $8 "\t" ($4 == "FUNC" ? "func" : "data") }
                            $7 == 4 && $8 != "" && ($4 == "FUNC" || $4 == "OBJECT") { print $2 "\t" $8 "\text" }'
       } | sort -u -t$'\t' -k1,2 > "$t"
-      gp=$(tools/binutils/mips-ps2-decompals-readelf -s -W iso/SLUS_202.67 | awk '$8 == "_gp" { print $2; exit }')
+      gp=$(sym_table iso/SLUS_202.67 | awk '$8 == "_gp" { print $2; exit }')
       headless -import "iso/DATA/${o^^}.PRG" -overwrite -loader BinaryLoader -loader-baseAddr 0x400800 -processor $LANG_ID \
         -preScript LabelSymbols.java "$t" "$gp" || { echo "decompile: import failed ($PROJ/last.out)" >&2; exit 1; }
     fi

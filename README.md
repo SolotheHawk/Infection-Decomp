@@ -12,13 +12,13 @@ This repository holds no game data. To build or check anything you need your own
 
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **760 of 4,467 (17.01%)** | 181,896 (6.53%) |
-| byte-exact (including the matches above) | 760 | 181,896 |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **771 of 4,467 (17.26%)** | 191,672 (6.88%) |
+| byte-exact (including the matches above) | 771 | 191,672 |
 | byte-exact but held back (`MATCH-PENDING`, kept parked) | 10 | |
 
-- **Byte gate:** `GATE OK`, 181,896 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 191,672 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
-- **Data check:** all 563 data objects the build defines match retail's.
+- **Data check:** all 565 data objects the build defines match retail's.
 - **Units:** 98 of 198 have source. The rest still come from the retail bytes.
 - **Independent check:** a separate script that parses the ELF files itself agrees with `fcheck` on every matched
   function.
@@ -106,11 +106,11 @@ Two project rulings shape that:
 
 ## Open questions
 
-- **Order-only walls.** About sixteen functions differ only in the order arguments are loaded (the enemy
+- **Order-only walls.** About thirty functions differ mainly in the order arguments are loaded (the enemy
   `move*`/`action` family, toppage `_BBS`, and the area constructors and `ChangeBlock`s). The order moves with what the compiler
   parsed earlier, not with anything in the function. The next tool to try is a port of
   [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger)'s pass tracing: this compiler build contains the
   same trace hooks.
-- **Parked work.** 92 functions are parked: 10 byte-exact but `MATCH-PENDING`, 53 written walls, 29 empty bodies
-  not yet written. `tools/scripts/walls` lists each with its class and reason.
+- **Parked work.** 81 functions are parked: 10 byte-exact but `MATCH-PENDING` and 71 written walls; none has an
+  empty body. `tools/scripts/walls` lists each with its class and reason.
 - **Unwritten units.** 100 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
