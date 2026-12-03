@@ -31,6 +31,9 @@
 #include "system/syslayer.h"
 #include "system/libcc3d.h"
 #include "system/system.h"
+#include "system/sysdrawenv.h"
+#include "system/sysframe.h"
+#include "system/sysview.h"
 #include "system/thread.h"
 
 // size of eventAreaInfo, kept as a variable
@@ -1650,15 +1653,312 @@ void WORLD_MAN::SetDungeonTexClut()
 WORLD_MAN::GO
 ================
 */
-#ifdef NON_MATCHING // 0019f8e0 GO__9WORLD_MANFi
+#ifdef NON_MATCHING // 0019f8e0 GO__9WORLD_MANFi OPEN: size differs (1345 of 1404 words): retail keeps each of the 16 new ccLayers in its own stack slot (sp+64..124) through the inline constructor, this build keeps it in s3 (frame 80 for 128; ccThGameOver's wall)
+// Besides that: both zbuffAdrs stores load the ccShadowPacket before calling ccGetPageAdrs (a missing
+// inline setter?), the lastRoom test's bne takes its operands the other way round, and one loop nop.
+// Compiling with exceptions on gives the stack slot but also a register copy, and breaks the constructor.
 void WORLD_MAN::GO( int f )
 {
-    int dseed;                               // s0
-    EVENTAREA_INFO *info;                    // v0
-    int i;                                   // v1
-    // (MW's init guard for a function static: compiler-made)
-    static int fogflag;                             // 0x00378a84
-    // TODO
+    int dseed;
+    EVENTAREA_INFO *info;
+    int i;
+    static int fogflag = 0; // the debug info records it; nothing reads it
+
+    mapAlpha = 1.0f;
+    dof->ox = 0.0f;
+    dof2->ox = 0.0f;
+    bgLayer[0] = new ccLayer( -100, sysLayer.view );
+    bgLayer[0]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[1] = new ccLayer( -90, sysLayer.view );
+    bgLayer[1]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[2] = new ccLayer( -80, sysLayer.view );
+    bgLayer[2]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[3] = new ccLayer( -70, sysLayer.view );
+    bgLayer[3]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[4] = new ccLayer( -60, sysLayer.view );
+    bgLayer[4]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[5] = new ccLayer( -50, sysLayer.view );
+    bgLayer[5]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[6] = new ccLayer( -45, sysLayer.view );
+    bgLayer[6]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[7] = new ccLayer( -40, sysLayer.view );
+    bgLayer[7]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[8] = new ccLayer( -35, sysLayer.view );
+    bgLayer[8]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[9] = new ccLayer( -30, sysLayer.view );
+    bgLayer[9]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    objLayer = new ccLayer( 0, sysLayer.view );
+    objLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    obj2Layer = new ccLayer( -10, sysLayer.view );
+    obj2Layer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    floorLayer = new ccLayer( -20, sysLayer.view );
+    floorLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    charLayer = new ccLayer( 10, sysLayer.view );
+    charLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    effLayer = new ccLayer( 20, sysLayer.view );
+    effLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    refLayer = new ccLayer( 30, sysLayer.view );
+    refLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    if ( shadow )
+    {
+        delete shadow;
+        shadow = 0;
+    }
+    if ( shadow2 )
+    {
+        delete shadow2;
+        shadow2 = 0;
+    }
+    centerPos[0] = 0.0f;
+    centerPos[1] = 0.0f;
+    hackFlag = 2;
+    if ( saveData->crisis )
+    {
+        hackFlag = 3;
+    }
+    flag = f;
+    switch ( f )
+    {
+    case 0:
+        for ( i = 0; i < 4; i++ )
+        {
+            entryFlag[i] = 0;
+        }
+        position[0] = 0.0f;
+        position[1] = 0.0f;
+        position[2] = 0.0f;
+        position[3] = 0.0f;
+        minx = -24000.0f;
+        miny = -24000.0f;
+        maxx = 24000.0f;
+        maxy = 24000.0f;
+        if ( !roottown )
+        {
+            switch ( game->town )
+            {
+            case 0:
+                roottown = new ROOTTOWN01;
+                break;
+            case 1:
+                roottown = new ROOTTOWN02;
+                break;
+            case 2:
+                roottown = new ROOTTOWN03;
+                break;
+            case 3:
+                roottown = new ROOTTOWN04;
+                break;
+            case 4:
+                roottown = new ROOTTOWN05;
+                break;
+            }
+        }
+        GateNum = 0;
+        break;
+    case 1:
+        for ( i = 1; i < 4; i++ )
+        {
+            entryFlag[i] = 0;
+        }
+        eventAreaNumber = game->field;
+        info = SearchEventAreaInfo( eventAreaNumber );
+        switch ( fieldtype )
+        {
+        case 0:
+            defSE = 0x20f0;
+            break;
+        case 1:
+            defSE = 0x20f0;
+            break;
+        case 2:
+            defSE = 0x90b0c0;
+            break;
+        case 3:
+            defSE = 0x90b0c0;
+            break;
+        case 5:
+            defSE = 0xe0e0e0;
+            break;
+        case 6:
+            defSE = 0xd0d0d0;
+            break;
+        case 7:
+            defSE = 0x405060;
+            break;
+        case 8:
+            defSE = 0x6040;
+            break;
+        case 9:
+            defSE = 0x6040;
+            break;
+        case 10:
+            defSE = 0xc000;
+            break;
+        default:
+            defSE = 0xc000;
+            break;
+        }
+        if ( game->field == 0 )
+        {
+            seed = fieldSeed;
+            randcnt = 0;
+            eventAreaFlag = 0;
+            position[0] = 0.0f;
+            position[1] = 0.0f;
+            position[2] = 0.0f;
+            position[3] = 0.0f;
+            minx = 0.0f;
+            miny = 0.0f;
+            maxx = 48000.0f;
+            maxy = 48000.0f;
+            if ( !world )
+            {
+                world = new WORLD;
+                world->SetHackFlag( hackFlag );
+                world->Init();
+                world->Generate();
+            }
+        }
+        else if ( info->model == 0 )
+        {
+            seed = fieldSeed;
+            randcnt = 0;
+            eventAreaFlag = 0;
+            position[0] = 0.0f;
+            position[1] = 0.0f;
+            position[2] = 0.0f;
+            position[3] = 0.0f;
+            minx = 0.0f;
+            miny = 0.0f;
+            maxx = 48000.0f;
+            maxy = 48000.0f;
+            if ( !world )
+            {
+                world = new WORLD;
+                world->SetHackFlag( info->flag );
+                worldman->hackFlag = info->flag;
+                if ( saveData->crisis )
+                {
+                    world->SetHackFlag( 3 );
+                    worldman->hackFlag = 3;
+                }
+                world->Init();
+                world->Generate();
+            }
+        }
+        else
+        {
+            eventAreaFlag = 1;
+            position[0] = 0.0f;
+            position[1] = 0.0f;
+            position[2] = 0.0f;
+            position[3] = 0.0f;
+            minx = -48000.0f;
+            miny = -48000.0f;
+            maxx = 48000.0f;
+            maxy = 48000.0f;
+            if ( !eventmap )
+            {
+                switch ( eventAreaNumber )
+                {
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                    eventmap = new EVENTAREAB0;
+                    break;
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                    eventmap = new EVENTAREAB8;
+                    break;
+                case 13:
+                    eventmap = new EVENTAREA01;
+                    break;
+                case 15:
+                    eventmap = new EVENTAREA02;
+                    break;
+                case 16:
+                    eventmap = new EVENTAREA07;
+                    break;
+                case 66:
+                    eventmap = new EVENTAREA04;
+                    break;
+                case 91:
+                    eventmap = new EVENTAREA06;
+                    break;
+                case 67:
+                    eventmap = new EVENTAREA05;
+                    break;
+                case 43:
+                    eventmap = new EVENTAREA03;
+                    break;
+                default:
+                    ccASSERT( 0 );
+                    break;
+                }
+            }
+        }
+        break;
+    case 2:
+        minx = 0.0f;
+        miny = 0.0f;
+        maxx = 60000.0f;
+        maxy = 60000.0f;
+        dungeonback = 0;
+        info = SearchEventAreaInfo( eventAreaNumber );
+        if ( eventAreaNumber != 0 && info != 0 )
+        {
+            worldman->hackFlag = info->flag;
+            if ( saveData->crisis )
+            {
+                worldman->hackFlag = 3;
+            }
+        }
+        if ( !dungeon[game->dungeon] )
+        {
+            seed = dungeonSeed[game->dungeon];
+            randcnt = 0;
+            dungeon[game->dungeon] = new DUNGEON( game->GetDungeon() );
+            dungeon[game->dungeon]->Generate();
+            dungeon[game->dungeon]->GetStartPosition( position );
+        }
+        else if ( worldman->prevFlag )
+        {
+            dungeon[game->dungeon]->ClearRoom();
+            dungeon[game->GetDungeon()]->SetRoom( worldman->prevFloor, worldman->prevBlock );
+            worldman->prevFlag = 0;
+        }
+        if ( worldman->fieldtype == 4 && game->dungeonPrev == 1 && lastRoom == game->block && game->dungeon == 0 )
+        {
+            dseed = seed;
+            sceVu0CopyVector( position, dungeon[0]->startpos[1][0] );
+            dungeon[game->dungeon]->ClearRoom();
+            dungeon[game->dungeon]->SetRoom( 0, lastRoom );
+            seed = dseed;
+            randcnt = 0;
+            dungeonback = 1;
+        }
+        break;
+    }
+    shadow = new ccShadowPacket( objLayer->priority + 2, sysLayer.view );
+    shadow->SetBuffer( 0x380, 0, 0x100, 0x100 );
+    shadow->zbuffAdrs = ccGetPageAdrs( 0x30, 0x3c0, 0 ) << 5;
+    shadow->shift = 14;
+    shadow->alpha = 0x30;
+    shadow2 = new ccShadowPacket( objLayer->priority + 2, sysLayer.view );
+    shadow2->SetBuffer( 0x380, 0, 0x80, 0x80 );
+    shadow2->zbuffAdrs = ccGetPageAdrs( 0x30, 0x3c0, 0 ) << 5;
+    shadow2->multi = 2;
+    shadow2->shift = 14;
+    shadow2->alpha = 0x20;
+    ccDrawEnv::active->shadowPacket = shadow;
+    sceVu0CopyVector( ccDrawEnv::active->shadowVector, lightDirc );
 }
 #endif
 
@@ -2127,7 +2427,6 @@ void WORLD_MAN::SetStartPos( float *pos )
 WORLD_MAN::EntryGimmick
 ================
 */
-#ifdef NON_MATCHING // 001a1f20 EntryGimmick__9WORLD_MANFv
 void WORLD_MAN::EntryGimmick()
 {
     switch ( flag )
@@ -2162,12 +2461,11 @@ void WORLD_MAN::EntryGimmick()
             }
             dungeon[game->dungeon]->SetIDOL();
             entryFlag[game->GetDungeon() + 1] = 1;
-            dungeon[game->dungeon]->EntryBreakObject();
         }
+        dungeon[game->dungeon]->EntryBreakObject();
         break;
     }
 }
-#endif
 
 /*
 ================
