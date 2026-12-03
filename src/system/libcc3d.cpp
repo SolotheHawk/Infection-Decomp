@@ -53,13 +53,29 @@ inline ccBltData::~ccBltData()
 }
 #pragma schedule reset
 
+// invented name: ccChunkIndex::chunk of a blt group name not yet looked up
+#define CC_CHUNK_NO_BLTGRP  ( (ccChunkBasis *)4 )
+
 // invented names: the CCS chunk type tags
 #define CC_CCS_OBJECT   0x100
+#define CC_CCS_BLTGRP   0x1000
 #define CC_CCS_PART     0xd00
 
 // invented names: ccEffObj::pat past the last pattern, and just restarted
 #define CC_EFF_PAT_END      0xffff
 #define CC_EFF_PAT_START    0xfffe
+
+ccBltGrpChunk *ccBltGrpChunk::root;
+
+// inline constructor (retail has no out-of-line copy; SearchChunk expands it)
+inline ccBltGrpChunk::ccBltGrpChunk( ccChunkIndex *index )
+{
+    texRoot = 0;
+    clutRoot = 0;
+    name[0] = index->name[0];
+    next = root;
+    root = this;
+}
 
 // invented name: takes size bytes off the scratch-pad stack (ccSpadFree gives them back)
 inline void *ccSpadAlloc( unsigned int size )
@@ -405,30 +421,64 @@ ccAnmChunk::~ccAnmChunk()
 ccBltGrpChunk::~ccBltGrpChunk
 ================
 */
-#ifdef NON_MATCHING // 00137a90 __dt__13ccBltGrpChunkFv
 ccBltGrpChunk::~ccBltGrpChunk()
 {
-    ccBltGrpChunk *chunk;                    // v0
-    ccBltGrpClutList *cnxt;                  // s1
-    ccBltGrpClutList *cnow;                  // v0
-    ccBltGrpTexList *tnxt;                   // s1
-    ccBltGrpTexList *tnow;                   // v0
-    // TODO
+    ccBltGrpChunk *chunk;
+    ccBltGrpClutList *cnxt;
+    ccBltGrpClutList *cnow;
+    ccBltGrpTexList *tnxt;
+    ccBltGrpTexList *tnow;
+
+    tnow = texRoot;
+    while ( tnow )
+    {
+        tnxt = tnow->next;
+        delete tnow;
+        tnow = tnxt;
+    }
+    cnow = clutRoot;
+    while ( cnow )
+    {
+        cnxt = cnow->next;
+        delete cnow;
+        cnow = cnxt;
+    }
+    // original bug: unlinking a group that isn't the root sets nothing, and the walk stops only at it
+    for ( chunk = root; chunk; chunk = chunk->next )
+    {
+        if ( chunk == this )
+        {
+            root = chunk->next;
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBltGrpChunk::SearchChunk
 ================
 */
-#ifdef NON_MATCHING // 00137b80 SearchChunk__13ccBltGrpChunkFP12ccChunkIndex
 ccBltGrpChunk *ccBltGrpChunk::SearchChunk( ccChunkIndex *index )
 {
-    ccBltGrpChunk *chunk;                    // v0
-    // TODO
+    ccBltGrpChunk *chunk;
+
+    if ( index->chunk != CC_CHUNK_NO_BLTGRP )
+    {
+        return (ccBltGrpChunk *)index->chunk;
+    }
+    for ( chunk = root; chunk; chunk = chunk->next )
+    {
+        if ( ccCmpChunkName( chunk->name, index->name ) )
+        {
+            return chunk;
+        }
+    }
+    chunk = new ccBltGrpChunk( index );
+    index->chunk = chunk;
+    index->ccstag = CC_CCS_BLTGRP;
+    return chunk;
 }
-#endif
 
 /*
 ================
@@ -465,70 +515,146 @@ void ccBltGrpChunk::AddChunk( ccClutChunk *chunk )
 ccBltGrpChunk::DelChunk
 ================
 */
-#ifdef NON_MATCHING // 00137cd0 DelChunk__13ccBltGrpChunkFP10ccTexChunk
 void ccBltGrpChunk::DelChunk( ccTexChunk *chunk )
 {
-    ccBltGrpTexList *old;                    // a2
-    ccBltGrpTexList *now;                    // v0
-    // TODO
+    ccBltGrpTexList *old;
+    ccBltGrpTexList *now;
+
+    old = 0;
+    for ( now = texRoot; now; now = now->next )
+    {
+        if ( now->texChunk == chunk )
+        {
+            if ( old == 0 )
+            {
+                texRoot = now->next;
+            }
+            else
+            {
+                old->next = now->next;
+            }
+            delete now;
+            break;
+        }
+        old = now;
+    }
+    if ( IsEmpty() )
+    {
+        delete this;
+    }
 }
-#endif
 
 /*
 ================
 ccBltGrpChunk::DelChunk
 ================
 */
-#ifdef NON_MATCHING // 00137d80 DelChunk__13ccBltGrpChunkFP11ccClutChunk
 void ccBltGrpChunk::DelChunk( ccClutChunk *chunk )
 {
-    ccBltGrpClutList *old;                   // a2
-    ccBltGrpClutList *now;                   // v0
-    // TODO
+    ccBltGrpClutList *old;
+    ccBltGrpClutList *now;
+
+    old = 0;
+    for ( now = clutRoot; now; now = now->next )
+    {
+        if ( now->clutChunk == chunk )
+        {
+            if ( old == 0 )
+            {
+                clutRoot = now->next;
+            }
+            else
+            {
+                old->next = now->next;
+            }
+            delete now;
+            break;
+        }
+        old = now;
+    }
+    if ( IsEmpty() )
+    {
+        delete this;
+    }
 }
-#endif
 
 /*
 ================
 ccBltGrpChunk::LockBlt
 ================
 */
-#ifdef NON_MATCHING // 00137e30 LockBlt__13ccBltGrpChunkFv
 void ccBltGrpChunk::LockBlt()
 {
-    ccBltGrpClutList *cnow;                  // a0
-    ccBltGrpTexList *tnow;                   // a1
-    // TODO
+    ccBltGrpClutList *cnow;
+    ccBltGrpTexList *tnow;
+
+    for ( tnow = texRoot; tnow; tnow = tnow->next )
+    {
+        if ( tnow->texChunk->bltData )
+        {
+            tnow->texChunk->bltData->flag |= CC_BLT_LOCK;
+        }
+    }
+    for ( cnow = clutRoot; cnow; cnow = cnow->next )
+    {
+        if ( cnow->clutChunk->bltData )
+        {
+            cnow->clutChunk->bltData->flag |= CC_BLT_LOCK;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBltGrpChunk::UnlockBlt
 ================
 */
-#ifdef NON_MATCHING // 00137eb0 UnlockBlt__13ccBltGrpChunkFv
 void ccBltGrpChunk::UnlockBlt()
 {
-    ccBltGrpClutList *cnow;                  // a0
-    ccBltGrpTexList *tnow;                   // a1
-    // TODO
+    ccBltGrpClutList *cnow;
+    ccBltGrpTexList *tnow;
+
+    for ( tnow = texRoot; tnow; tnow = tnow->next )
+    {
+        if ( tnow->texChunk->bltData )
+        {
+            tnow->texChunk->bltData->flag &= ~CC_BLT_LOCK;
+        }
+    }
+    for ( cnow = clutRoot; cnow; cnow = cnow->next )
+    {
+        if ( cnow->clutChunk->bltData )
+        {
+            cnow->clutChunk->bltData->flag &= ~CC_BLT_LOCK;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBltGrpChunk::MakePacketLoadData
 ================
 */
-#ifdef NON_MATCHING // 00137f30 MakePacketLoadData__13ccBltGrpChunkFP7ccLayer
 void ccBltGrpChunk::MakePacketLoadData( ccLayer *layer )
 {
-    ccBltGrpClutList *cnow;                  // s1
-    ccBltGrpTexList *tnow;                   // s2
-    // TODO
+    ccBltGrpClutList *cnow;
+    ccBltGrpTexList *tnow;
+
+    for ( tnow = texRoot; tnow; tnow = tnow->next )
+    {
+        if ( tnow->texChunk->bltData )
+        {
+            tnow->texChunk->bltData->SendUnlocked( layer, tnow->texChunk->mipmap + 1 );
+        }
+    }
+    for ( cnow = clutRoot; cnow; cnow = cnow->next )
+    {
+        if ( cnow->clutChunk->bltData )
+        {
+            cnow->clutChunk->bltData->SendUnlocked( layer );
+        }
+    }
 }
-#endif
 
 /*
 ================
