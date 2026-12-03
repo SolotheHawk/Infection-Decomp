@@ -121,6 +121,7 @@ public:
     ccStream *LoadBodyCcs( int spcID );
     ccStream *LoadWeaponCcs( int listNum, int weaponID );
     void Sleep();
+    ccSpcChar *BootRegistry( int listNum, int spcID );
     void DelSpc( int listNum );
     void DelWeaponCcs( int listNum, int weaponID );
     void DeleteNoPartyMember();

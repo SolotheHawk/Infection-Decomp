@@ -173,8 +173,8 @@ ccSPC::Sleep
 // invented name: stops every registered character and puts its thread to sleep
 inline void ccSPC::Sleep()
 {
-    ccSpcChar *sp;
     int i;
+    ccSpcChar *sp;
 
     for ( i = 0; i < 5; i++ )
     {
@@ -1673,6 +1673,24 @@ void ccGetStartPositions( int f1, int f2, int f3 )
 ccSPC::Reboot
 ================
 */
+#ifdef NON_MATCHING
+// invented name: reloads a registry's files and recreates its character
+inline ccSpcChar *ccSPC::BootRegistry( int listNum, int spcID )
+{
+    ccSPCRegistry *rp;
+
+    rp = &registry[listNum];
+    rp->charPtr = 0;
+    rp->body = 0;
+    rp->weapon = 0;
+    rp->body = ccStream::GetCCSAdrs( ccGetCharParam( rp->id )->base.ccsname );
+    rp->equip = ccGetCharParam( rp->id )->equipment;
+    rp->weapon = ccStream::GetCCSAdrs(
+        ccGetJobWeaponParam( ccGetCharParam( rp->id )->job, rp->equip.weapon )->ccsname );
+    return ccSpcStart[(unsigned short)spcID]( listNum, 0 );
+}
+#endif
+
 #ifdef NON_MATCHING // 005a00d0 Reboot__5ccSPCFv
 void ccSPC::Reboot()
 {
@@ -1686,15 +1704,7 @@ void ccSPC::Reboot()
         spcID = registry[i].id;
         if ( spcID != -1 )
         {
-            registry[i].charPtr = 0;
-            registry[i].body = 0;
-            registry[i].weapon = 0;
-            registry[i].body = ccStream::GetCCSAdrs( ccGetCharParam( registry[i].id )->base.ccsname );
-            registry[i].equip = ccGetCharParam( registry[i].id )->equipment;
-            registry[i].weapon = ccStream::GetCCSAdrs(
-                ccGetJobWeaponParam( ccGetCharParam( registry[i].id )->job, registry[i].equip.weapon )->ccsname );
-            sp = ccSpcStart[(unsigned short)spcID]( i, 0 );
-            registry[i].charPtr = sp;
+            sp = registry[i].charPtr = BootRegistry( i, spcID );
             ap = new ccAI( (unsigned short)spcID );
             sp->ai = ap;
             sp->ai->bodyPtr = sp;
@@ -1869,12 +1879,10 @@ void rebootSpcManager()
 ccSpcSleep
 ================
 */
-#ifdef NON_MATCHING // 005a0760 ccSpcSleep__Fv
 void ccSpcSleep()
 {
     ccSpcManager.Sleep();
 }
-#endif
 
 /*
 ================
