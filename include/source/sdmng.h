@@ -291,5 +291,9 @@ extern ccSaveData *saveData;     // font.cpp
 extern int ORIGINAL_WALL_1;      // sdmng.cpp
 extern int MAX_WAVE_NUM;         // wavetbl.cpp
 extern ccSpcParamData charTbl[]; // chartbl.cpp
+// charitem.cpp
+extern ccItemList playerDefaultItemList[24];
+extern ccItemList playerDefaultImportantItemList[24];
+extern ccItemList spcDefaultItemList[18][10];
 
 #endif // SDMNG_H

@@ -5,6 +5,7 @@
 
 #include "source/sdmng.h"
 #include "source/camera.h"
+#include "source/common.h"
 #include "source/mcard.h"
 #include "source/menumsg.h"
 #include "source/mother.h"
@@ -1174,17 +1175,92 @@ void ccSaveData::SetDefaultWord()
 ccSaveData::InitSpcParam
 ================
 */
-#ifdef NON_MATCHING // 00175d30 InitSpcParam__10ccSaveDataFv
 void ccSaveData::InitSpcParam()
 {
-    ccItemList *il;                          // s2
-    ccSpcParam *spc;                         // v0
-    ccItemList *il1;                         // s3
-    int j;                                   // s2
-    int i;                                   // s0
-    // TODO
+    int i;
+    int j;
+    ccItemList *il1;
+    ccSpcParam *spc;
+    ccItemList *il;
+    if ( newGameFlag == 0 || newGameFlag == 2 )
+    {
+        for ( i = 1; i < 18; i++ )
+        {
+            if ( newGameFlag == 0 || !CheckPartyMember( i ) )
+            {
+                spc = spcParam;
+                ChangeEquipment( i, ccGetJobWeaponCategory( spc[i].job ), -1 );
+                ChangeEquipment( i, 6, -1 );
+                ChangeEquipment( i, 7, -1 );
+                ChangeEquipment( i, 8, -1 );
+                ChangeEquipment( i, 9, -1 );
+                il1 = spcDefaultItemList[i];
+                for ( j = 0; j < 10; j++ )
+                {
+                    if ( il1->category >= 0 )
+                    {
+                        AddItem( i, il1->category, il1->id, il1->num );
+                    }
+                    il1++;
+                }
+            }
+        }
+    }
+    if ( newGameFlag == 0 )
+    {
+        ChangeEquipment( 0, ccGetJobWeaponCategory( spcParam[0].job ), -1 );
+        ChangeEquipment( 0, 6, -1 );
+        ChangeEquipment( 0, 7, -1 );
+        ChangeEquipment( 0, 8, -1 );
+        ChangeEquipment( 0, 9, -1 );
+        il = playerDefaultItemList;
+        for ( i = 0; i < 24; i++ )
+        {
+            AddItem( 0, il->category, il->id, il->num );
+            il++;
+        }
+        il = playerDefaultImportantItemList;
+        for ( i = 0; i < 24; i++ )
+        {
+            AddItem( 0, il->category, il->id, il->num );
+            il++;
+        }
+        if ( parodyFlag )
+        {
+            switch ( volumeNum )
+            {
+            default:
+                spcParam[0].base.level = 1;
+                ccSetLevelParam( &spcParam[0], 20 );
+                break;
+            case 2:
+                spcParam[0].base.level = 30;
+                ccSetLevelParam( &spcParam[0], 50 );
+                break;
+            case 3:
+                spcParam[0].base.level = 50;
+                ccSetLevelParam( &spcParam[0], 70 );
+                break;
+            case 4:
+                spcParam[0].base.level = 70;
+                ccSetLevelParam( &spcParam[0], 90 );
+                break;
+            }
+            AddItem( 0, 15, 0, 50 );
+            AddItem( 0, 15, 1, 50 );
+            AddItem( 0, 15, 2, 50 );
+            AddItem( 0, 15, 3, 50 );
+            AddItem( 0, 15, 4, 50 );
+            AddItem( 0, 15, 5, 50 );
+            AddItem( 0, 15, 6, 50 );
+            AddItem( 0, 15, 7, 50 );
+            AddItem( 0, 15, 8, 50 );
+            AddItem( 0, 15, 9, 50 );
+            AddItem( 0, 15, 10, 50 );
+            AddItem( 0, 15, 11, 50 );
+        }
+    }
 }
-#endif
 
 /*
 ================
