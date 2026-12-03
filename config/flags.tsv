@@ -167,7 +167,7 @@ source/uprollstr.cpp	-O2,p	probe (ccUprollStr::Ctrl, AddStr, ccDamUprStr::ResetA
 source/uprollstr.h	-O2	default
 source/useitem.cpp	-O2	delay 0/4
 source/walltbl.cpp	-O2	default (__sinit_walltbl.cpp matches, but tells no flags apart)
-source/water.cpp	-O2	default
+source/water.cpp	-O3,p	unconfirmed: both parked bodies are retail but for 7 register words at -O3,p or -O4,p (scheduled prologue and constant loads; 170+ words off at -O2,p)
 source/wavetbl.cpp	-O2	default (__sinit_wavetbl.cpp matches, but tells no flags apart)
 source/webnews.cpp	-O2	delay 0/21
 source/world.cpp	-O2	delay 0/40
