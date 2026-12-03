@@ -220,10 +220,7 @@ void ccView::SetView( ccCam const &cam, float (*mat)[4] )
 ccView::ApplyLayerScreenMatrix
 ================
 */
-// open: retail is a hand-written VU0 asm sequence (lqc2/vmulax.../sqc2), no C spelling found
-#ifdef NON_MATCHING // 00104aa0 ApplyLayerScreenMatrix__6ccViewFPiPf
 void ccView::ApplyLayerScreenMatrix( int *ivec, float *fvec )
 {
-    // TODO
+    ccVu0ApplyMatrixFtoI0( ivec, layer_screen, fvec );
 }
-#endif

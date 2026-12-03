@@ -13,6 +13,18 @@
 class ccCam;
 class ccView;
 
+// applies a 4x4 matrix to a quadword vector with VU0 and stores the result converted to int (invented name:
+// the engine's own macro isn't recorded). Retail's ccView::ApplyLayerScreenMatrix is `lqc2` of the vector and
+// of the four matrix rows, `vmulax; vmadday; vmaddaz; vmaddw; vftoi0; sqc2`: no C spelling reaches VU0's
+// registers. o, m and v are quadword-aligned addresses
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one
+// (AGENTS.md, R18 ruling)
+#define ccVu0ApplyMatrixFtoI0( o, m, v ) \
+    asm( "lqc2 $vf8, 0(%2) \n lqc2 $vf4, 0(%1) \n lqc2 $vf5, 16(%1) \n lqc2 $vf6, 32(%1) \n lqc2 $vf7, 48(%1) \n" \
+         "vmulax.xyzw $ACC, $vf4, $vf8x \n vmadday.xyzw $ACC, $vf5, $vf8y \n vmaddaz.xyzw $ACC, $vf6, $vf8z \n" \
+         "vmaddw.xyzw $vf9, $vf7, $vf8w \n vftoi0.xyzw $vf9, $vf9 \n sqc2 $vf9, 0(%0)" \
+         : : "r"( o ), "r"( m ), "r"( v ) )
+
 class ccView
 {   // size 0x280
 public:
