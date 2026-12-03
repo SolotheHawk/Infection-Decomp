@@ -1,0 +1,1041 @@
+// world_man.cpp -- TODO: one-line purpose
+
+#include "source/world_man.h"
+#include "sdk/libvu0.h"
+#include "source/areab0.h"
+#include "source/camera.h"
+#include "source/dungeon.h"
+#include "system/libcc3d.h"
+#include "system/system.h"
+
+// size of eventAreaInfo, kept as a variable
+static int eventAreaInfoNum = 126;
+
+WORLD_MAN *worldman = new WORLD_MAN;
+
+/*
+================
+fieldrand
+================
+*/
+unsigned int fieldrand( unsigned int range )
+{
+    randcnt++;
+    seed = ( seed * 109 + 1021 ) % 0xfffffffe;
+    return seed % range;
+}
+
+/*
+================
+MoveTexture
+================
+*/
+#ifdef NON_MATCHING // 0019c4b0 MoveTexture__FP7MOVETEXP8ccStream
+void MoveTexture( MOVETEX *tex, ccStream *ccs )
+{
+    ccMaterial *mat;                         // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::WORLD_MAN
+================
+*/
+#ifdef NON_MATCHING // 0019c5b0 __ct__9WORLD_MANFv
+WORLD_MAN::WORLD_MAN()
+{
+    int i;                                   // v1
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::Quit
+================
+*/
+#ifdef NON_MATCHING // 0019c740 Quit__9WORLD_MANFv
+void WORLD_MAN::Quit()
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::Init
+================
+*/
+#ifdef NON_MATCHING // 0019ccb0 Init__9WORLD_MANFv
+void WORLD_MAN::Init()
+{
+    int err;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::IsProtectArea
+================
+*/
+#ifdef NON_MATCHING // 0019ceb0 IsProtectArea__9WORLD_MANFv
+int WORLD_MAN::IsProtectArea()
+{
+    EVENTAREA_INFO *info;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::SetDungeonTypeFromField
+================
+*/
+#ifdef NON_MATCHING // 0019cf50 SetDungeonTypeFromField__9WORLD_MANFv
+void WORLD_MAN::SetDungeonTypeFromField()
+{
+    EVENTAREA_INFO *info;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::GetEventAreaInfo
+================
+*/
+#ifdef NON_MATCHING // 0019d350 GetEventAreaInfo__9WORLD_MANFv
+EVENTAREA_INFO *WORLD_MAN::GetEventAreaInfo()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::GetEventAreaInfo
+================
+*/
+#ifdef NON_MATCHING // 0019d3b0 GetEventAreaInfo__9WORLD_MANFi
+EVENTAREA_INFO *WORLD_MAN::GetEventAreaInfo( int n )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::RequestCCS
+================
+*/
+#ifdef NON_MATCHING // 0019d410 RequestCCS__9WORLD_MANFi
+void WORLD_MAN::RequestCCS( int f )
+{
+    EVENTAREACCS *evarea;                    // v0
+    EVENTAREA_INFO *info;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::RoomSelect
+================
+*/
+#ifdef NON_MATCHING // 0019dca0 RoomSelect__9WORLD_MANFii
+void WORLD_MAN::RoomSelect( int floor, int block )
+{
+    unsigned int bgcol;                      // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::Enter
+================
+*/
+#ifdef NON_MATCHING // 0019dda0 Enter__9WORLD_MANFPf
+void WORLD_MAN::Enter( float *pos )
+{
+    int n;                                   // v0
+    EVENTAREA_INFO *info;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::GoField
+================
+*/
+#ifdef NON_MATCHING // 0019e410 GoField__9WORLD_MANFv
+void WORLD_MAN::GoField()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::GetCenter
+================
+*/
+void WORLD_MAN::GetCenter( float *c )
+{
+    sceVu0CopyVector( c, centerPos );
+}
+
+/*
+================
+CopyWordParam
+================
+*/
+static void CopyWordParam( WORDPARAM *wp, WORDPARAM *wp2 )
+{
+    if ( wp2->fieldType != 0xff )
+    {
+        wp->fieldType = wp2->fieldType;
+    }
+    if ( wp2->dungeonSize != 0 )
+    {
+        wp->dungeonSize = wp2->dungeonSize;
+    }
+    if ( wp2->weather != 0xff )
+    {
+        wp->weather = wp2->weather;
+    }
+    if ( wp2->ground != 0xff )
+    {
+        wp->ground = wp2->ground;
+    }
+    if ( wp2->object != 0xff )
+    {
+        wp->object = wp2->object;
+    }
+    if ( wp2->areaLevel != 0xff )
+    {
+        wp->areaLevel = wp2->areaLevel;
+    }
+    if ( wp2->enemyOfs != 0xff )
+    {
+        wp->enemyOfs = wp2->enemyOfs;
+    }
+    if ( wp2->itemOfs != 0xff )
+    {
+        wp->itemOfs = wp2->itemOfs;
+    }
+    if ( wp2->circleOfs != 0xff )
+    {
+        wp->circleOfs = wp2->circleOfs;
+    }
+}
+
+/*
+================
+WORLD_MAN::SimGenerateCode
+================
+*/
+#ifdef NON_MATCHING // 0019e5c0 SimGenerateCode__9WORLD_MANFiii
+void WORLD_MAN::SimGenerateCode( int w0, int w1, int w2 )
+{
+    EVENTAREA_INFO *areaInfo;                // v0
+    WORDPARAM tmpparam[3];                   // sp+128
+    WORDPARAM *tmp;                          // v0
+    WORDPARAM * paramsort[3];                // sp+272
+    int root;                                // s5
+    int j;                                   // a0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::SetGenerateCode
+================
+*/
+void WORLD_MAN::SetGenerateCode( int w0, int w1, int w2 )
+{
+    SimGenerateCode( w0, w1, w2 );
+    if ( wordparam->fieldType != 4 )
+    {
+        game->ChangeArea( 1, eventAreaNumber );
+    }
+    else if ( eventAreaNumber == 0 )
+    {
+        game->ChangeArea( 2, 0 );
+    }
+    else
+    {
+        game->ChangeScene( 2, -2, eventAreaNumber, 0, 0, 0 );
+    }
+}
+
+/*
+================
+WORLD_MAN::GetTime
+================
+*/
+#ifdef NON_MATCHING // 0019ef50 GetTime__9WORLD_MANFv
+int WORLD_MAN::GetTime()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::GetBG
+================
+*/
+int WORLD_MAN::GetBG()
+{
+    return bgnum;
+}
+
+/*
+================
+WORLD_MAN::GetFieldType
+================
+*/
+int WORLD_MAN::GetFieldType()
+{
+    return fieldtype;
+}
+
+/*
+================
+WORLD_MAN::CheckLensFlare
+================
+*/
+#ifdef NON_MATCHING // 0019f0d0 CheckLensFlare__9WORLD_MANFv
+int WORLD_MAN::CheckLensFlare()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::GetWeather
+================
+*/
+#ifdef NON_MATCHING // 0019f190 GetWeather__9WORLD_MANFv
+int WORLD_MAN::GetWeather()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::DeleteEvent
+================
+*/
+#ifdef NON_MATCHING // 0019f2d0 DeleteEvent__9WORLD_MANFv
+void WORLD_MAN::DeleteEvent()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::SetDungeonTexClut
+================
+*/
+#ifdef NON_MATCHING // 0019f4b0 SetDungeonTexClut__9WORLD_MANFv
+void WORLD_MAN::SetDungeonTexClut()
+{
+    EVENTAREA_INFO *info;                    // v0
+    int flag;                                // v1
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::GO
+================
+*/
+#ifdef NON_MATCHING // 0019f8e0 GO__9WORLD_MANFi
+void WORLD_MAN::GO( int f )
+{
+    int dseed;                               // s0
+    EVENTAREA_INFO *info;                    // v0
+    int i;                                   // v1
+    // (MW's init guard for a function static: compiler-made)
+    static int fogflag;                             // 0x00378a84
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::SetCenter
+================
+*/
+#ifdef NON_MATCHING // 001a0ef0 SetCenter__9WORLD_MANFff
+void WORLD_MAN::SetCenter( float x, float y )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::AddCenter
+================
+*/
+#ifdef NON_MATCHING // 001a0fd0 AddCenter__9WORLD_MANFff
+void WORLD_MAN::AddCenter( float x, float y )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::GetHeight
+================
+*/
+#ifdef NON_MATCHING // 001a10c0 GetHeight__9WORLD_MANFff
+float WORLD_MAN::GetHeight( float x, float y )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::SetCharPosition
+================
+*/
+#ifdef NON_MATCHING // 001a1190 SetCharPosition__9WORLD_MANFPfPfPfPf
+void WORLD_MAN::SetCharPosition( float *p, float *f0, float *f1, float *f2 )
+{
+    float m[4][4];                           // sp+128
+    float rot[4];                            // sp+112
+    float temp[4];                           // sp+96
+    float pos[4];                            // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::SetStartPos
+================
+*/
+void WORLD_MAN::SetStartPos( float *pos )
+{
+    switch ( flag )
+    {
+    case 1:
+        if ( game->field != 0 )
+        {
+            if ( eventAreaFlag == 1 )
+            {
+                sceVu0CopyVector( eventStartPos, pos );
+            }
+            else
+            {
+                sceVu0CopyVector( fieldStartPos, pos );
+            }
+        }
+        else
+        {
+            sceVu0CopyVector( fieldStartPos, pos );
+        }
+        break;
+    }
+}
+
+/*
+================
+WORLD_MAN::EntryGimmick
+================
+*/
+#ifdef NON_MATCHING // 001a1f20 EntryGimmick__9WORLD_MANFv
+void WORLD_MAN::EntryGimmick()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::SetActiveLayer
+================
+*/
+void WORLD_MAN::SetActiveLayer( int layer )
+{
+    switch ( layer )
+    {
+    case 0:
+        ccLayer::active = &sysLayer;
+        break;
+    case 1:
+        ccLayer::active = objLayer;
+        break;
+    case 2:
+        ccLayer::active = obj2Layer;
+        break;
+    case 4:
+        ccLayer::active = floorLayer;
+        break;
+    case 3:
+        ccLayer::active = effLayer;
+        break;
+    case 6:
+        ccLayer::active = refLayer;
+        break;
+    case 5:
+        ccLayer::active = charLayer;
+        break;
+    }
+}
+
+/*
+================
+WORLD_MAN::GetTownType
+================
+*/
+int WORLD_MAN::GetTownType()
+{
+    return game->town;
+}
+
+/*
+================
+WORLD_MAN::GetDungeonType
+================
+*/
+int WORLD_MAN::GetDungeonType()
+{
+    return dungeonType[game->dungeon];
+}
+
+/*
+================
+WORLD_MAN::CheckEventArea
+================
+*/
+int WORLD_MAN::CheckEventArea()
+{
+    return eventAreaFlag;
+}
+
+/*
+================
+WORLD_MAN::GetEventAreaNumber
+================
+*/
+int WORLD_MAN::GetEventAreaNumber()
+{
+    return eventAreaNumber;
+}
+
+/*
+================
+WORLD_MAN::SetLightDirection
+================
+*/
+void WORLD_MAN::SetLightDirection( ccDistantLight *light )
+{
+    mainLight = light;
+    light->GetDirc( lightDirc );
+}
+
+/*
+================
+WORLD_MAN::SleepDistantLight
+================
+*/
+void WORLD_MAN::SleepDistantLight()
+{
+    mainLight->SetIntensity( 0.3f );
+}
+
+/*
+================
+WORLD_MAN::AwakeDistantLight
+================
+*/
+void WORLD_MAN::AwakeDistantLight()
+{
+    mainLight->SetIntensity( 1.0f );
+}
+
+/*
+================
+WORLD_MAN::Get2DPos
+================
+*/
+void WORLD_MAN::Get2DPos( float *pos3d, float *pos2d )
+{
+    switch ( flag )
+    {
+    case 2:
+        pos2d[0] = pos3d[0] / 300.0f;
+        pos2d[1] = pos3d[1] / 300.0f;
+        break;
+    }
+}
+
+/*
+================
+WORLD_MAN::Get3DPos
+================
+*/
+void WORLD_MAN::Get3DPos( float *pos3d, float *pos2d )
+{
+    switch ( flag )
+    {
+    case 2:
+        pos3d[0] = 150.0f + 300.0f * pos2d[0];
+        pos3d[1] = 150.0f + 300.0f * pos2d[1];
+        pos3d[2] = 0.0f;
+        pos3d[3] = 1.0f;
+        break;
+    }
+}
+
+/*
+================
+WORLD_MAN::Get2DMapPtr
+================
+*/
+unsigned char *WORLD_MAN::Get2DMapPtr()
+{
+    return &dungeon[game->dungeon]->smallmap[dungeon[game->dungeon]->level][0][0];
+}
+
+/*
+================
+WORLD_MAN::Get2DMapInfo
+================
+*/
+void WORLD_MAN::Get2DMapInfo( int *data )
+{
+    switch ( flag )
+    {
+    case 2:
+        dungeon[game->dungeon]->GetRoom2DPos( data );
+        break;
+    }
+}
+
+/*
+================
+WORLD_MAN::GetWordParamPtr
+================
+*/
+#ifdef NON_MATCHING // 001a2340 GetWordParamPtr__9WORLD_MANFiii
+WORDPARAM *WORLD_MAN::GetWordParamPtr( int part, int id, int  )
+{
+    int num;                                 // a0
+    int i;                                   // t0
+    WORDPARAM *top;                          // v1
+    WORDPARAM *res;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::GetWordParamPtr
+================
+*/
+#ifdef NON_MATCHING // 001a25d0 GetWordParamPtr__9WORLD_MANFi
+WORDPARAM *WORLD_MAN::GetWordParamPtr( int id )
+{
+    int num;                                 // v0
+    int i;                                   // a0
+    WORDPARAM *top;                          // v1
+    WORDPARAM *res;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::GetWordParamFromEvCode
+================
+*/
+#ifdef NON_MATCHING // 001a29a0 GetWordParamFromEvCode__9WORLD_MANFii
+WORDPARAM *WORLD_MAN::GetWordParamFromEvCode( int evcode, int part )
+{
+    EVENTAREA_INFO *info;                    // v0
+    int num;                                 // v0
+    int i;                                   // s1
+    WORDPARAM *top;                          // s0
+    WORDPARAM *res;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::GetWordParamPart
+================
+*/
+#ifdef NON_MATCHING // 001a2fa0 GetWordParamPart__9WORLD_MANFi
+int WORLD_MAN::GetWordParamPart( int id )
+{
+    int num;                                 // v0
+    int i;                                   // v1
+    WORDPARAM *top;                          // v0
+    WORDPARAM *res;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::GetWordParamID
+================
+*/
+#ifdef NON_MATCHING // 001a3370 GetWordParamID__9WORLD_MANFPc
+int WORLD_MAN::GetWordParamID( char *str )
+{
+    int num;                                 // v0
+    int i;                                   // s1
+    WORDPARAM *top;                          // s0
+    WORDPARAM *res;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::GetFieldAttrb
+================
+*/
+#ifdef NON_MATCHING // 001a3830 GetFieldAttrb__9WORLD_MANFv
+int WORLD_MAN::GetFieldAttrb()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::GetFood
+================
+*/
+#ifdef NON_MATCHING // 001a3960 GetFood__9WORLD_MANFv
+int WORLD_MAN::GetFood()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::SetTransMode
+================
+*/
+void WORLD_MAN::SetTransMode( int m )
+{
+    transMode = m;
+}
+
+/*
+================
+WORLD_MAN::GetTransMode
+================
+*/
+int WORLD_MAN::GetTransMode()
+{
+    return transMode;
+}
+
+/*
+================
+WORLD_MAN::SetTransCenter
+================
+*/
+void WORLD_MAN::SetTransCenter( float *p )
+{
+    sceVu0CopyVector( transCenter, p );
+}
+
+/*
+================
+WORLD_MAN::GetTransCenter
+================
+*/
+void WORLD_MAN::GetTransCenter( float *p )
+{
+    sceVu0CopyVector( p, transCenter );
+}
+
+/*
+================
+WORLD_MAN::SetTransDiff
+================
+*/
+void WORLD_MAN::SetTransDiff( float *p )
+{
+    sceVu0CopyVector( transDiff, p );
+}
+
+/*
+================
+WORLD_MAN::SetMapAlpha
+================
+*/
+void WORLD_MAN::SetMapAlpha( float a )
+{
+    mapAlpha = a;
+}
+
+/*
+================
+WORLD_MAN::GetMapAlpha
+================
+*/
+float WORLD_MAN::GetMapAlpha()
+{
+    return mapAlpha;
+}
+
+/*
+================
+WORLD_MAN::SetABC
+================
+*/
+void WORLD_MAN::SetABC()
+{
+    EVENTAREA_INFO *code;
+
+    if ( eventAreaNumber > 12 )
+    {
+        code = ccGetEventAreaInfo( eventAreaNumber );
+        if ( code )
+        {
+            A = GetWordParamID( code->wordA );
+            B = GetWordParamID( code->wordB );
+            C = GetWordParamID( code->wordC );
+            SimGenerateCode( A, B, C );
+        }
+    }
+}
+
+/*
+================
+WORLD_MAN::SetEventData
+================
+*/
+#ifdef NON_MATCHING // 001a3c40 SetEventData__9WORLD_MANFv
+void WORLD_MAN::SetEventData()
+{
+    int i;                                   // s2
+    float dirc;                              // $f20
+    float dmy[4];                            // sp+96
+    ROOMDATA *roomdata;                      // s1
+    EDITDUNGEON *now;                        // s0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::ShowMap
+================
+*/
+#ifdef NON_MATCHING // 001a3ee0 ShowMap__9WORLD_MANFv
+int WORLD_MAN::ShowMap()
+{
+    EVENTAREA_INFO *info;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD_MAN::ChangeMapMode
+================
+*/
+void WORLD_MAN::ChangeMapMode()
+{
+    switch ( flag )
+    {
+    case 0:
+        townMapMode++;
+        if ( townMapMode == 2 )
+        {
+            townMapMode = 0;
+        }
+        break;
+    case 1:
+        fieldMapMode++;
+        if ( fieldMapMode == 3 )
+        {
+            fieldMapMode = 0;
+        }
+        break;
+    case 2:
+        dungeonMapMode++;
+        if ( dungeonMapMode == 2 )
+        {
+            dungeonMapMode = 0;
+        }
+        break;
+    }
+}
+
+/*
+================
+WORLD_MAN::SetPrevRoom
+================
+*/
+void WORLD_MAN::SetPrevRoom( float *pos )
+{
+    prevBlock = game->block;
+    prevFloor = game->floor;
+    sceVu0CopyVector( prevPos, pos );
+}
+
+/*
+================
+WORLD_MAN::GoPrevRoom
+================
+*/
+void WORLD_MAN::GoPrevRoom()
+{
+    prevFlag = 1;
+    eventAreaNumber = ccCheckEventAreaNum( A, B, C );
+    sceVu0CopyVector( position, prevPos );
+    game->ChangeScene( 2, game->GetTown(), game->GetField(),
+                       game->GetDungeon(), prevFloor, prevBlock );
+}
+
+/*
+================
+WORLD_MAN::SetDungeonMarkerPoint
+================
+*/
+void WORLD_MAN::SetDungeonMarkerPoint( float *in0, float *in1 )
+{
+    sceVu0CopyVector( inPoint[0], in0 );
+    sceVu0CopyVector( inPoint[1], in1 );
+}
+
+/*
+================
+WORLD_MAN::GetDungeonMarkerPoint
+================
+*/
+void WORLD_MAN::GetDungeonMarkerPoint( float *in0, float *in1 )
+{
+    sceVu0CopyVector( in0, inPoint[0] );
+    sceVu0CopyVector( in1, inPoint[1] );
+}
+
+/*
+================
+WORLD_MAN::SetLastStage
+================
+*/
+void WORLD_MAN::SetLastStage()
+{
+    switch ( flag )
+    {
+    case 1:
+        if ( eventAreaNumber < 9 )
+        {
+            ( (EVENTAREAB0 *)eventmap )->NextStage();
+        }
+        break;
+    }
+}
+
+/*
+================
+ccGetEventAreaInfo
+================
+*/
+EVENTAREA_INFO *ccGetEventAreaInfo( int num )
+{
+    int i;
+    EVENTAREA_INFO *ret;
+
+    ret = 0;
+    for ( i = 0; i < eventAreaInfoNum; i++ )
+    {
+        if ( num == eventAreaInfo[i].code )
+        {
+            ret = &eventAreaInfo[i];
+            break;
+        }
+    }
+    return ret;
+}
+
+/*
+================
+ccCheckEventAreaNum
+================
+*/
+#ifdef NON_MATCHING // 001a4290 ccCheckEventAreaNum__Fiii
+int ccCheckEventAreaNum( int A, int B, int C )
+{
+    int i;                                   // s3
+    int ret;                                 // v0
+    WORDPARAM *wC;                           // s2
+    WORDPARAM *wB;                           // s1
+    WORDPARAM *wA;                           // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThFieldDispDelete
+================
+*/
+void ccThFieldDispDelete( void * )
+{
+    worldman->Quit();
+}
+
+/*
+================
+ccThFieldDisp
+================
+*/
+#ifdef NON_MATCHING // 001a4430 ccThFieldDisp__FPv
+void ccThFieldDisp( void *data )
+{
+    ccTscb *tsm;                             // s0
+    // TODO
+}
+#endif
+
+/*
+================
+fieldSel
+================
+*/
+void fieldSel()
+{
+}
+
+/*
+================
+dungeonSel
+================
+*/
+void dungeonSel()
+{
+}
+
+// __sinit_world_man.cpp: the compiler's static initializer for this unit's globals
+
