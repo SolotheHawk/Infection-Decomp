@@ -879,6 +879,8 @@ extern int pcmSetData;               // system.cpp
 extern ccStream *pcmTransStream;     // system.cpp
 extern unsigned char rpc3called;     // system.cpp
 extern unsigned long ccSpriteColorTable[];   // system.cpp
+// the ALPHA register value of each blend type; its defining unit is not settled by the data layout
+extern unsigned long alphaBlendTbl[9];
 
 extern float lightVector[4];         // system.cpp
 extern float ccDefLightColor[4];     // system.cpp

@@ -105,6 +105,19 @@ class ccCoord
 {   // size 0x90
 public:
     void _SetLWMatrix();
+    // invented name: brings lwMatrix up to date (retail inlines it: ccEffObj::DrawNoAnm, ccClump::SetHitMatrix)
+    void SetLWMatrix()
+    {
+        if ( parent == 0 )
+        {
+            sceVu0CopyMatrix( lwMatrix, matrix );
+            matCalcSW = 0;
+        }
+        else
+        {
+            _SetLWMatrix();
+        }
+    }
     // invented name: sets the local transparency (retail inlines it: ccEffObj::EndAnm, ccClump::SetTransparency)
     void SetTransparency( float t )
     {
@@ -149,6 +162,9 @@ struct ccTex
     ccTexChunk *texChunk;                        // 0x00
     ccClutChunk *clutChunk;                      // 0x04
     unsigned int dupFlag;                        // 0x08
+    // invented name: takes the texture and, when its clut chunk is loaded, the clut it names (retail inlines
+    // it in both ChangeTex)
+    void SetTexChunk( ccTexChunk *chunk );
 };
 
 class ccMaterial
@@ -179,11 +195,15 @@ public:
     float matrix[4][4];                          // 0x10
 };
 
+// a one-byte enum in the debug info (ccModel::SetRenderState narrows it); the upper bytes of the values the
+// debug info lists are not part of them
+#pragma enumsalwaysint off
 enum CC_RENDER_STATE_TYPE
 {
-    S_ZWRITEENABLE = 1380139777,
-    S_ZENABLE = 1380139776,
+    S_ZENABLE = 0,
+    S_ZWRITEENABLE = 1,
 };
+#pragma enumsalwaysint reset
 
 class ccModel
 {   // size 0x40
@@ -191,6 +211,14 @@ public:
     // inline constructors (retail has no out-of-line copy)
     ccModel() {}
     ccModel( ccModelChunk *chunk ) { Init( chunk, 0, 0 ); }
+    // invented names (retail inlines all of these in ccClump's loops and ccModel::Duplicate)
+    void ChangeClut( ccClutChunk *clutChunk, ccMaterialChunk *check );
+    void ChangeTex( ccTexChunk *texChunk, ccMaterialChunk *check );
+    void SetHitMatrix( ccCoord *coord );
+    void SetHitMatrix( float (*lwMatrix)[4] );
+    void HitEnable( int type );
+    void DuplicateBbox();
+    void SetBlendType( int type );
     void ChangeClut( ccClutChunk *clutChunk, ccClutChunk *check );
     void SetUV( int u, int v, ccMaterialChunk *check, int mask );
     void DrawBoneType( ccDrawModelParam *param );
@@ -435,6 +463,9 @@ public:
     unsigned short dupObj : 1;                   // 0x9a
 } __attribute__( ( aligned( 8 ) ) ); // alignment from the retail layout
 
+// invented name: the PRIM register's fog bit
+#define CC_PRIM_FGE ( 1UL << 5 )
+
 class ccEff
 {   // size 0x70
 public:
@@ -443,6 +474,8 @@ public:
     ccEff( ccEffChunk *chunk, int fogSw ) { Init( chunk, fogSw ); }
     void Draw( unsigned short patNum );
     void SetRenderState( CC_RENDER_STATE_TYPE state, int value );
+    // invented name: the fog bit of the sprite's PRIM (retail inlines it in ccClump::SetFogSw)
+    void SetFogSw( unsigned short sw ) { prim = ( prim & ~CC_PRIM_FGE ) | ( (unsigned long)sw << 5 ); }
     void SetBlendType( int type );
     void Init( ccEffChunk *chunk, int fogSw );
     void ChangeClut( ccClutChunk *clutChunk, ccClutChunk *chunk );
