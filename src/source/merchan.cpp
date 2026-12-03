@@ -16,6 +16,7 @@
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 #include "system/libhit.h"
+#include "system/system.h"
 
 // each merchant's motions: idle, act, act 2
 static char *merchan1AnmTbl[3] =
@@ -490,11 +491,10 @@ void ccMerchan::breederAct()
 ccMerchan::sysopeAct
 ================
 */
-#ifdef NON_MATCHING // 00506170 sysopeAct__9ccMerchanFv OPEN: offs is cleared by one inline "sqc2 $vf0" vector store (no C spelling, AGENTS.md wall); retail also keeps attr = 4 in s1 across the three effect calls, as if the clear's asm blocked constant propagation. diff class: register/schedule, size or frame differs (words 278/273, frame 64/32); the rest of the body is in place
 int ccMerchan::sysopeAct()
 {
-    int attr;
     float offs[4];
+    int attr;
 
     switch ( actNum )
     {
@@ -591,10 +591,7 @@ int ccMerchan::sysopeAct()
             anm->frameSpd = 384;
             ccSeOn( 217 );
             attr = 4;
-            offs[0] = 0.0f;
-            offs[1] = 0.0f;
-            offs[2] = 0.0f;
-            offs[3] = 1.0f;
+            ccVu0ClearVector( offs );
             effSkillExecForceRing( this, attr, 1 );
             effSkillExecForceRing2( this, attr, 1 );
             effSkillTornadeRings( this, attr, 3 );
@@ -616,7 +613,6 @@ int ccMerchan::sysopeAct()
     }
     return 0;
 }
-#endif
 
 /*
 ================
