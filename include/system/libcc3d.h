@@ -70,6 +70,16 @@ struct ccChunkBasis
 class ccBltGrpChunk : public ccChunkBasis
 {   // size 0x38
 public:
+    ccBltGrpChunk( ccChunkIndex *index );
+    // invented name: neither list holds a chunk (retail inlines it in both DelChunks)
+    int IsEmpty()
+    {
+        if ( !texRoot && !clutRoot )
+        {
+            return 1;
+        }
+        return 0;
+    }
     void LockBlt();
     static ccBltGrpChunk *SearchChunk( ccChunkIndex *index );
     ~ccBltGrpChunk();

@@ -27,6 +27,9 @@ public:
     ccBltData *infoEnd;                          // 0x04
 };
 
+// invented name: ccBltData::flag's lock bit: a locked image isn't sent
+#define CC_BLT_LOCK 0x02
+
 class ccBltData
 {   // size 0x28
 public:
@@ -40,6 +43,22 @@ public:
     // invented name: the image's GS base pointers, both the same (retail inlines it in the texture and clut
     // chunks' SetBuffAdrs, holding the block's address once)
     void SetBuffBase( short adrs ) { bitbltbuf.DBP = bitbltbuf.SBP = adrs; }
+    // invented names: send the image (or num images from this one) unless it is locked (retail inlines both
+    // in ccBltGrpChunk::MakePacketLoadData, num read before the lock bit)
+    void SendUnlocked( ccLayer *layer )
+    {
+        if ( ~flag & CC_BLT_LOCK )
+        {
+            MakePacketLoadDataSub( layer, 0 );
+        }
+    }
+    void SendUnlocked( ccLayer *layer, int num )
+    {
+        if ( ~flag & CC_BLT_LOCK )
+        {
+            MakePacketLoadDataSub( layer, num, 0 );
+        }
+    }
 
     ccBltData *next;                             // 0x00
     u_long128 *dataAdrs;                         // 0x04
