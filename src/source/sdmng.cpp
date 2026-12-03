@@ -1393,15 +1393,83 @@ void ccSaveData::SetTradeItemTown()
 ccCheckSkillCount
 ================
 */
-#ifdef NON_MATCHING // 00176ce0 ccCheckSkillCount__FP11ccEquipmentiP10ccSpcParam
 int ccCheckSkillCount( ccEquipment *eq, int sn, ccSpcParam *d )
 {
-    int i;                                   // v1
-    int ret;                                 // s0
-    ccEquipmentParam *eqp;                   // v0
-    // TODO
+    ccEquipmentParam *eqp;
+    int ret;
+    int i;
+    ret = 0;
+    if ( sn != -1 )
+    {
+        eqp = ccGetEquipHeadParam( eq->head );
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( eqp->skillID[i] == sn )
+            {
+                ret++;
+            }
+        }
+        eqp = ccGetEquipBodyParam( eq->body );
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( eqp->skillID[i] == sn )
+            {
+                ret++;
+            }
+        }
+        eqp = ccGetEquipArmParam( eq->arm );
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( eqp->skillID[i] == sn )
+            {
+                ret++;
+            }
+        }
+        eqp = ccGetEquipLegParam( eq->leg );
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( eqp->skillID[i] == sn )
+            {
+                ret++;
+            }
+        }
+        switch ( d->job )
+        {
+        case 0:
+            eqp = ccGetEquipWeapon1Param( eq->weapon );
+            break;
+        case 1:
+            eqp = ccGetEquipWeapon2Param( eq->weapon );
+            break;
+        case 2:
+            eqp = ccGetEquipWeapon3Param( eq->weapon );
+            break;
+        case 3:
+            eqp = ccGetEquipWeapon4Param( eq->weapon );
+            break;
+        case 4:
+            eqp = ccGetEquipWeapon5Param( eq->weapon );
+            break;
+        case 5:
+            eqp = ccGetEquipWeapon6Param( eq->weapon );
+            break;
+        default:
+            eqp = 0;
+            break;
+        }
+        if ( eqp )
+        {
+            for ( i = 0; i < 3; i++ )
+            {
+                if ( eqp->skillID[i] == sn )
+                {
+                    ret++;
+                }
+            }
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
