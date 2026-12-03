@@ -34,6 +34,10 @@ public:
     int GetArea() { return area; }
     // invented name: inline accessor (ccThSpc reads inBattle as a word before narrowing it)
     int GetInBattle() { return inBattle; }
+    // invented names: retail reads the three as inline accessors' results (WORLD_MAN::GoPrevRoom)
+    int GetTown() { return town; }
+    int GetField() { return field; }
+    int GetDungeon() { return dungeon; }
     void SetInBattle( int n );
     int CompTown();
     void InitScene();
