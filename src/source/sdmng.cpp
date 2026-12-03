@@ -2203,93 +2203,159 @@ void ccSaveData::ClearEventEntry( int num )
 ccSaveData::SetGateList
 ================
 */
-#ifdef NON_MATCHING // 00178160 SetGateList__10ccSaveDataFii
 void ccSaveData::SetGateList( int t, int n )
 {
-    int i;                                   // t0
-    // TODO
+    int i;
+    gateList[t][n / 32] |= 1 << ( n % 32 );
+    for ( i = 0; i < 64; i++ )
+    {
+        if ( gateOrderList[t][i] == n )
+        {
+            gateOrderList[t][i] = -1;
+        }
+    }
+    for ( i = 63; i > 0; i-- )
+    {
+        gateOrderList[t][i] = gateOrderList[t][i - 1];
+    }
+    gateOrderList[t][0] = n;
 }
-#endif
 
 /*
 ================
 ccSaveData::SetGateRecord
 ================
 */
-#ifdef NON_MATCHING // 00178250 SetGateRecord__10ccSaveDataFii
 void ccSaveData::SetGateRecord( int t, int n )
 {
-    int i;                                   // t0
-    // TODO
+    int i;
+    for ( i = 0; i < 20; i++ )
+    {
+        if ( gateRecord[t][i] == n )
+        {
+            return;
+        }
+    }
+    for ( i = 19; i > 0; i-- )
+    {
+        gateRecord[t][i] = gateRecord[t][i - 1];
+    }
+    gateRecord[t][0] = n;
 }
-#endif
 
 /*
 ================
 ccSaveData::CheckFountain
 ================
 */
-#ifdef NON_MATCHING // 001782f0 CheckFountain__10ccSaveDataFi
 int ccSaveData::CheckFountain( int w )
 {
-    int i;                                   // a2
-    int ret;                                 // v0
-    // TODO
+    int ret;
+    int i;
+    // a fountain record keeps the server in the top three bits
+    w |= (unsigned int)game->server << 29;
+    ret = 0;
+    for ( i = 0; i < 100; i++ )
+    {
+        if ( fountainRecord[i] == w )
+        {
+            ret = 1;
+            break;
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccSaveData::SetFountain
 ================
 */
-#ifdef NON_MATCHING // 00178350 SetFountain__10ccSaveDataFi
 void ccSaveData::SetFountain( int w )
 {
-    // TODO
+    if ( !CheckFountain( w ) )
+    {
+        w |= game->server << 29;
+        fountainRecord[fountainNum] = w;
+        fountainNum++;
+        if ( fountainNum >= 100 )
+        {
+            fountainNum = 0;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccSaveData::CheckAreaBan
 ================
 */
-#ifdef NON_MATCHING // 00178400 CheckAreaBan__10ccSaveDataFiiii
 int ccSaveData::CheckAreaBan( int field, int dungeon, int floor, int block )
 {
-    int i;                                   // t2
-    int ret;                                 // v0
-    // TODO
+    int ret;
+    int i;
+    ret = 0;
+    for ( i = 0; i < 32; i++ )
+    {
+        if ( areaBan[i][0] == field && areaBan[i][1] == dungeon
+            && areaBan[i][2] == floor && areaBan[i][3] == block )
+        {
+            ret = 1;
+            break;
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccSaveData::SetAreaBan
 ================
 */
-#ifdef NON_MATCHING // 00178480 SetAreaBan__10ccSaveDataFiiii
 void ccSaveData::SetAreaBan( int field, int dungeon, int floor, int block )
 {
-    int i;                                   // t3
-    // int i;                                   // t2
-    // TODO
+    for ( int i = 0; i < 32; i++ )
+    {
+        if ( areaBan[i][0] == field && areaBan[i][1] == dungeon
+            && areaBan[i][2] == floor && areaBan[i][3] == block )
+        {
+            return;
+        }
+    }
+    for ( int i = 0; i < 32; i++ )
+    {
+        if ( areaBan[i][0] == -1 && areaBan[i][1] == -1
+            && areaBan[i][2] == -1 && areaBan[i][3] == -1 )
+        {
+            areaBan[i][0] = field;
+            areaBan[i][1] = dungeon;
+            areaBan[i][2] = floor;
+            areaBan[i][3] = block;
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccSaveData::ClearAreaBan
 ================
 */
-#ifdef NON_MATCHING // 00178570 ClearAreaBan__10ccSaveDataFiiii
 void ccSaveData::ClearAreaBan( int field, int dungeon, int floor, int block )
 {
-    int i;                                   // t2
-    // TODO
+    int i;
+    for ( i = 0; i < 32; i++ )
+    {
+        if ( areaBan[i][0] == field && areaBan[i][1] == dungeon
+            && areaBan[i][2] == floor && areaBan[i][3] == block )
+        {
+            areaBan[i][0] = -1;
+            areaBan[i][1] = -1;
+            areaBan[i][2] = -1;
+            areaBan[i][3] = -1;
+        }
+    }
 }
-#endif
 
 /*
 ================
