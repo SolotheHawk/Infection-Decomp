@@ -1836,110 +1836,256 @@ void ccSaveData::AddItem( int pid, int ca, int iid, int n )
 ccSaveData::GetItemNum
 ================
 */
-#ifdef NON_MATCHING // 00177990 GetItemNum__10ccSaveDataFiii
 int ccSaveData::GetItemNum( int pid, int ca, int iid )
 {
-    int i;                                   // a1
-    ccItemList *il;                          // a0
-    int ret;                                 // v0
-    // TODO
+    int ret;
+    ret = 0;
+    if ( pid == 0 && ca == 15 )
+    {
+        ret = impItemList[iid];
+    }
+    else
+    {
+        ccItemList *il;                      // a0
+        int i;                               // a1
+
+        il = itemList[pid];
+        for ( i = 0; i < 40; i++ )
+        {
+            if ( il->id == iid && il->category == ca )
+            {
+                ret = il->num;
+                break;
+            }
+            il++;
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccSaveData::GetItemSlot
 ================
 */
-#ifdef NON_MATCHING // 00177a20 GetItemSlot__10ccSaveDataFi
 int ccSaveData::GetItemSlot( int pid )
 {
-    int i;                                   // a1
-    ccItemList *il;                          // a0
-    int ret;                                 // v0
-    // TODO
+    int ret;
+    ccItemList *il;
+    int i;
+    ret = -1;
+    il = itemList[pid];
+    for ( i = 0; i < 40; i++ )
+    {
+        if ( il->id < 0 && il->category < 0 )
+        {
+            ret = i;
+            break;
+        }
+        il++;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccSaveData::GetPlItemSlot
 ================
 */
-#ifdef NON_MATCHING // 00177a90 GetPlItemSlot__10ccSaveDataFv
 int ccSaveData::GetPlItemSlot()
 {
-    int i;                                   // a1
-    ccItemList *il;                          // a0
-    int ret;                                 // v0
-    // TODO
+    int ret;
+    ccItemList *il;
+    int i;
+    ret = -1;
+    il = plItemList;
+    for ( i = 0; i < 99; i++ )
+    {
+        if ( il->id < 0 && il->category < 0 )
+        {
+            ret = i;
+            break;
+        }
+        il++;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccSaveData::DelItem
 ================
 */
-#ifdef NON_MATCHING // 00177af0 DelItem__10ccSaveDataFiiii
 void ccSaveData::DelItem( int pid, int ca, int iid, int n )
 {
-    int i;                                   // a1
-    ccItemList *il;                          // a0
-    int n0;                                  // v1
-    // TODO
+    if ( pid == 0 && ca == 15 )
+    {
+        int n0;                              // v1
+
+        n0 = impItemList[iid] - n;
+        if ( n0 < 0 )
+        {
+            n0 = 0;
+        }
+        impItemList[iid] = n0;
+    }
+    else
+    {
+        ccItemList *il;                      // a0
+        int i;                               // a1
+
+        il = itemList[pid];
+        for ( i = 0; i < 40; i++ )
+        {
+            if ( il->id == iid && il->category == ca )
+            {
+                if ( il->num > n )
+                {
+                    il->num -= n;
+                }
+                else
+                {
+                    il->id = -1;
+                    il->category = -1;
+                    il->num = 0;
+                }
+                break;
+            }
+            il++;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccSaveData::AddPlItem
 ================
 */
-#ifdef NON_MATCHING // 00177bc0 AddPlItem__10ccSaveDataFiii
 void ccSaveData::AddPlItem( int ca, int iid, int n )
 {
-    int j;                                   // t1
-    // int j;                                   // t5
-    int ix;                                  // t4
-    int i;                                   // t3
-    int c;                                   // t2
-    // int i;                                   // t3
+    ccItemList *il0;
+    ccItemList *il1;
     ccItemList ils[99];                      // sp
-    ccItemList *il1;                         // t2
-    ccItemList *il0;                         // v1
-    // TODO
+
+    il0 = plItemList;
+    il1 = 0;
+    for ( int i = 0; i < 99; i++ )
+    {
+        ils[i] = *il0;
+        if ( il0->id == iid && il0->category == ca )
+        {
+            il1 = &ils[i];
+        }
+        else if ( !il1 && il0->id < 0 )
+        {
+            il1 = &ils[i];
+        }
+        il0->category = -1;
+        il0->id = -1;
+        il0->num = 0;
+        il0++;
+    }
+    if ( il1 )
+    {
+        il1->id = iid;
+        il1->category = ca;
+        il1->num += n;
+        if ( il1->num > 99 )
+        {
+            il1->num = 99;
+        }
+    }
+    il0 = plItemList;
+    for ( int c = 0; c < 15; c++ )
+    {
+        ca = addItemCategoryTbl[c][0];
+        for ( int i = 0; i < 99; i++ )
+        {
+            iid = addItemCategoryTbl[c][1];
+            int ix = -1;
+            for ( int j = 0; j < 99; j++ )
+            {
+                if ( ils[j].category == ca && ils[j].id < iid )
+                {
+                    iid = ils[j].id;
+                    n = ils[j].num;
+                    ix = j;
+                }
+            }
+            if ( ix < 0 )
+            {
+                break;
+            }
+            ils[ix].category = -1;
+            ils[ix].id = -1;
+            ils[ix].num = 0;
+            for ( int j = 0; j < 99; j++ )
+            {
+                if ( il0[j].id < 0 )
+                {
+                    il0[j].category = ca;
+                    il0[j].id = iid;
+                    il0[j].num = n;
+                    break;
+                }
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccSaveData::DelPlItem
 ================
 */
-#ifdef NON_MATCHING // 00177dd0 DelPlItem__10ccSaveDataFiii
 void ccSaveData::DelPlItem( int ca, int iid, int n )
 {
-    int i;                                   // t0
-    ccItemList *il;                          // a0
-    // TODO
+    ccItemList *il;
+    int i;
+    il = plItemList;
+    for ( i = 0; i < 99; i++ )
+    {
+        if ( il->id == iid && il->category == ca )
+        {
+            if ( il->num > n )
+            {
+                il->num -= n;
+            }
+            else
+            {
+                il->id = -1;
+                il->category = -1;
+                il->num = 0;
+            }
+            break;
+        }
+        il++;
+    }
 }
-#endif
 
 /*
 ================
 ccSaveData::GetPlItemNum
 ================
 */
-#ifdef NON_MATCHING // 00177e50 GetPlItemNum__10ccSaveDataFii
 int ccSaveData::GetPlItemNum( int ca, int iid )
 {
-    int i;                                   // a3
-    ccItemList *il;                          // a0
-    int ret;                                 // v0
-    // TODO
+    int ret;
+    ccItemList *il;
+    int i;
+    ret = 0;
+    il = plItemList;
+    for ( i = 0; i < 99; i++ )
+    {
+        if ( il->id == iid && il->category == ca )
+        {
+            ret = il->num;
+            break;
+        }
+        il++;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
@@ -1967,67 +2113,90 @@ void ccSaveData::AddFriendship( int sid, int num )
 ccSaveData::DelSpcTradeList
 ================
 */
-#ifdef NON_MATCHING // 00177f40 DelSpcTradeList__10ccSaveDataFii
 void ccSaveData::DelSpcTradeList( int pid, int n )
 {
-    ccItemList *il;                          // v0
-    // TODO
+    ccItemList *il;
+    il = &spcTradeList[pid][n];
+    il->category = -1;
+    il->id = -1;
+    il->num = 0;
 }
-#endif
 
 /*
 ================
 ccSaveData::DelNpcTradeList
 ================
 */
-#ifdef NON_MATCHING // 00177f70 DelNpcTradeList__10ccSaveDataFii
 void ccSaveData::DelNpcTradeList( int pid, int n )
 {
-    ccItemList *il;                          // v0
-    // TODO
+    ccItemList *il;
+    il = &npcTradeList[pid][n];
+    il->category = -1;
+    il->id = -1;
+    il->num = 0;
 }
-#endif
 
 /*
 ================
 ccSaveData::CheckWriteBbs
 ================
 */
-#ifdef NON_MATCHING // 00177fa0 CheckWriteBbs__10ccSaveDataFRiRi
 void ccSaveData::CheckWriteBbs( int &t, int &m )
 {
-    int mn;                                  // t1
-    int tn;                                  // t0
-    // TODO
+    int tn;
+    int mn;
+    t = -1;
+    m = -1;
+    for ( tn = 0; tn < 128; tn++ )
+    {
+        for ( mn = 0; mn < 48; mn++ )
+        {
+            if ( bbsList[tn][mn] == 7 )
+            {
+                t = tn;
+                m = mn;
+                return;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccSaveData::CheckEventEntry
 ================
 */
-#ifdef NON_MATCHING // 00178030 CheckEventEntry__10ccSaveDataFi
 int ccSaveData::CheckEventEntry( int num )
 {
-    int fn;                                  // v0
-    int ret;                                 // v0
-    // TODO
+    int ret;
+    int fn;
+    ret = 0;
+    fn = game->field;
+    if ( fn && fn <= 160 && num / 32 < 6 )
+    {
+        ret = eventEntry[fn - 1][num / 32] & ( 1 << ( num % 32 ) );
+        if ( ret )
+        {
+            ret = 1;
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccSaveData::ClearEventEntry
 ================
 */
-#ifdef NON_MATCHING // 001780d0 ClearEventEntry__10ccSaveDataFi
 void ccSaveData::ClearEventEntry( int num )
 {
-    int fn;                                  // v0
-    // TODO
+    int fn;
+    fn = game->field;
+    if ( fn && fn <= 160 && num / 32 < 6 )
+    {
+        eventEntry[fn - 1][num / 32] &= ~( 1 << ( num % 32 ) );
+    }
 }
-#endif
 
 /*
 ================
