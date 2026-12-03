@@ -3,6 +3,7 @@
 #include "source/enemy1.h"
 #include "source/enesub.h"
 #include "source/calc.h"
+#include <math.h>
 #include "system/libccs.h"
 
 // the motion tables: char[30] names, indexed by anmNum (a book table points the entry at them)
@@ -424,15 +425,174 @@ void ccEnemy1::think()
 ccEnemy1::action
 ================
 */
-#ifdef NON_MATCHING // 0043f200 action__8ccEnemy1Fv
+#ifdef NON_MATCHING // 0043f200 action__8ccEnemy1Fv OPEN: 151 of 390 words: float argument loads ordered differently (AGENTS.md, inline context), and the tail's dd stays in f0 where retail keeps it in f20; every other basic block holds retail's instructions
 void ccEnemy1::action()
 {
-    float dd;                                // $f20
-    float ls;                                // $f20
-    int lrnd;                                // v0
-    int ldirc;                               // a0
-    int *ldircP;                             // v0
-    // TODO
+    float dd;
+    float ls;
+    int lrnd;
+    int ldirc;
+    int *ldircP;
+
+    if ( anmNum == 7 && eneType )
+    {
+        ldircP = (int *)&targetDirc;
+        ldirc = *ldircP;
+        lrnd = 22;
+        ldirc >>= lrnd;
+        ldirc <<= lrnd;
+        *ldircP = ldirc;
+    }
+    switch ( actNum )
+    {
+    case 0:
+        if ( !actCnt )
+        {
+            anmNum = 6;
+        }
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 2 );
+        }
+        actFollow( targetDirc, 0.05f, 0.5f * maxSpd, 0.06f, 1.0f );
+        break;
+    case 3:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.03f, maxSpd, 0.02f, 1.5f );
+        }
+        break;
+    case 1:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        if ( !actCnt )
+        {
+            optFlag0 = ccRand() & 1;
+        }
+        switch ( eneType )
+        {
+        case 0:
+        case 1:
+        case 2:
+            ls = 0.8f;
+            break;
+        case 3:
+        case 4:
+        case 5:
+            ls = 0.5f;
+            break;
+        }
+        switch ( optFlag0 )
+        {
+        case 0:
+            actEscape( 0, ls );
+            break;
+        case 1:
+            actEscape( 2, ls );
+            break;
+        }
+        break;
+    case 4:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        actFollow( baseDirc, 0.06f, 0.6f * maxSpd, 0.1f, 1.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        if ( !actCnt )
+        {
+            atkCnt = 0;
+        }
+        else
+        {
+            atkCnt++;
+            if ( anmFlag )
+            {
+                actionFlag = 1;
+            }
+        }
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        break;
+    case 7:
+        if ( !actCnt )
+        {
+            anmNum = ( ccRand() & 1 ) + 8;
+        }
+        if ( anmFlag )
+        {
+            actionFlag = 1;
+        }
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        if ( !actCnt )
+        {
+            anmNum = 10;
+            speed = 0.0f;
+        }
+        break;
+    case 9:
+        break;
+    }
+    if ( anmNum == 7 )
+    {
+        moveFlag = 1;
+    }
+    else
+    {
+        moveFlag = 0;
+        if ( eneType == 2 || eneType == 3 )
+        {
+            if ( anmNum == 2 || anmNum == 3 )
+            {
+                moveFlag = 2;
+            }
+        }
+    }
+    if ( moveFlag == 1 )
+    {
+        dd = fabs( ccPiLimit( mdirc[2] - dirc[2] ) );
+        if ( dd > PI / 4 )
+        {
+            ls = dd / ( PI * 0.45f ) * 0.1f;
+            ccSetDist( &speed, 0.0f, ls );
+            ccSetRad( &dirc[2], mdirc[2], ls );
+        }
+    }
 }
 #endif
 
