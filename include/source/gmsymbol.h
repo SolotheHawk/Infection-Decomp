@@ -9,6 +9,7 @@
 #define GMSYMBOL_H
 
 #include "source/gimmick.h"
+#include "source/skill.h"
 #include "sdk/sce.h"
 
 struct ccEntry;
@@ -45,6 +46,21 @@ public:
     unsigned char objMain();
     void symDelLight();
     void advanceFire();
+    // invented name: asks for the symbol's skill on tp (retail loads tp, then skillID, then this, as for a
+    // member helper's argument before its object)
+    void InvokeSkill( ccChar *tp ) { ccItemSkillRequest( this, tp, skillID, 0 ); }
+    // invented name: puts every fire out (symMain inlines it: retail records none of its locals there)
+    void ClearFire()
+    {
+        int j;
+        ccSymFire *fr;
+
+        for ( j = 0; j < 40; j++ )
+        {
+            fr = &symFire[j];
+            fr->status = 0;
+        }
+    }
     // invented name: steps every live fire
     void MainFire( int sw )
     {
