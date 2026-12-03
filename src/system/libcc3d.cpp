@@ -118,8 +118,8 @@ inline ccBltData::~ccBltData()
 #define CC_EFF_PAT_END      0xffff
 #define CC_EFF_PAT_START    0xfffe
 
-// the VU0 microprogram the bounding box check runs (its address in VU memory, in 8-byte instructions)
-extern "C" void mc0_CheckBoundingBox( void );
+// defined here and not in shadow.h: see the declaration there
+inline ccShadowModel::ccShadowModel( ccModelChunk *chunk ) : ccModel( chunk ) {}
 
 ccBltGrpChunk *ccBltGrpChunk::root;
 
