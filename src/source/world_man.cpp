@@ -17,6 +17,7 @@
 #include "source/areabk0.h"
 #include "source/mcard.h"
 #include "source/sdmng.h"
+#include "source/evmng.h"
 #include "source/roottown.h"
 #include "source/world.h"
 #include "system/libccs2.h"
@@ -2288,17 +2289,74 @@ void WORLD_MAN::SetABC()
 WORLD_MAN::SetEventData
 ================
 */
-#ifdef NON_MATCHING // 001a3c40 SetEventData__9WORLD_MANFv
 void WORLD_MAN::SetEventData()
 {
-    int i;                                   // s2
-    float dirc;                              // $f20
-    float dmy[4];                            // sp+96
-    ROOMDATA *roomdata;                      // s1
-    EDITDUNGEON *now;                        // s0
-    // TODO
+    EDITDUNGEON *now;
+    ROOMDATA *roomdata;
+    float dmy[4];
+    float dirc;
+    int i;
+
+    now = GetEditDungeonPtr( eventAreaNumber );
+    if ( now != 0 && game->area == 2 )
+    {
+        if ( now != 0 )
+        {
+            roomdata = now->roomname;
+            for ( i = 0; i < now->roomnum; i++ )
+            {
+                if ( roomdata[i].eventFlag )
+                {
+                    eventMng->SetEventPoint( roomdata[i].floor,
+                                             roomdata[i].index,
+                                             roomdata[i].eventFlag );
+                }
+            }
+            for ( i = 0; i < now->gimnum; i++ )
+            {
+                switch ( now->gimname[i].type )
+                {
+                case 2:
+                    dmy[0] = now->gimname[i].x;
+                    dmy[1] = now->gimname[i].y;
+                    dmy[2] = 0.0f;
+                    switch ( now->gimname[i].direc )
+                    {
+                    case 0:
+                        dirc = 0.0f;
+                        break;
+                    case 1:
+                        dirc = 3.1415927f;
+                        break;
+                    case 2:
+                        dirc = 1.5707964f;
+                        break;
+                    case 3:
+                        dirc = -1.5707964f;
+                        break;
+                    }
+                    eventMng->SetEventPos( now->gimname[i].floor,
+                                           now->gimname[i].index,
+                                           now->gimname[i].kind, dirc, dmy );
+                    break;
+                case 3:
+                    if ( now->gimname[i].kind >= 7
+                         && now->gimname[i].kind < 27 )
+                    {
+                        dmy[0] = now->gimname[i].x;
+                        dmy[1] = now->gimname[i].y;
+                        dmy[2] = 0.0f;
+                        sceVu0CopyVector( warpPoint[now->gimname[i].kind - 7].pos,
+                                          dmy );
+                        warpPoint[now->gimname[i].kind - 7].block =
+                            now->gimname[i].index;
+                    }
+                    break;
+                }
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
