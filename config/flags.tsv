@@ -176,7 +176,7 @@ system/anmctrl.cpp	-O4,p	all 16 matched functions need -O4,p (delay slots filled
 system/cdvd.cpp	-O2,p	probe (ccLoadModule, Read2: the loop-exit nops need ,p)
 system/fade.cpp	-O2,p	probe (ccScFade::Init, EntryFade: the loop-exit nops need ,p)
 system/font.cpp	-O2	delay 0/23
-system/libcc3d.cpp	-O4,p	probe: ccEffObj::Animate, CheckAnimate
+system/libcc3d.cpp	-O4,p -inline auto	matches: 41 small functions; -inline auto: ccLight ctors expand ccCoord(), ccEffObj::ChangeClut expands ccEff::ChangeClut
 system/libccs.cpp	-O4,p	delay 35/36
 system/libccs2.cpp	-O4,p	delay 72/72
 system/libhit.cpp	-O2	delay 0/26

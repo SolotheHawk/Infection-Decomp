@@ -1,0 +1,2008 @@
+// libcc3d.cpp -- the 3D object library: textures, CLUTs, coordinates, cameras, lights, models, effects and clumps
+
+#include "system/libcc3d.h"
+#include "system/sysblt.h"
+#include "system/sysmem.h"
+#include "system/syshelper.h"
+#include "system/system.h"
+#include "sdk/libvu0.h"
+
+// the SDK's TEX0 register packer (written from the SDK's documented interface: no SDK headers are available)
+#define SCE_GS_SET_TEX0( tbp0, tbw, psm, tw, th, tcc, tfx, cbp, cpsm, csm, csa, cld ) \
+    ( (unsigned long)( tbp0 ) | ( (unsigned long)( tbw ) << 14 ) | ( (unsigned long)( psm ) << 20 ) \
+        | ( (unsigned long)( tw ) << 26 ) | ( (unsigned long)( th ) << 30 ) | ( (unsigned long)( tcc ) << 34 ) \
+        | ( (unsigned long)( tfx ) << 35 ) | ( (unsigned long)( cbp ) << 37 ) | ( (unsigned long)( cpsm ) << 51 ) \
+        | ( (unsigned long)( csm ) << 55 ) | ( (unsigned long)( csa ) << 56 ) | ( (unsigned long)( cld ) << 61 ) )
+
+// invented names: the CCS chunk type tags
+#define CC_CCS_OBJECT   0x100
+#define CC_CCS_PART     0xd00
+
+// invented names: ccEffObj::pat past the last pattern, and just restarted
+#define CC_EFF_PAT_END      0xffff
+#define CC_EFF_PAT_START    0xfffe
+
+// invented name: takes size bytes off the scratch-pad stack (ccSpadFree gives them back)
+inline void *ccSpadAlloc( unsigned int size )
+{
+    void *p;
+
+    p = (void *)ccSys->spadAdrs;
+    ccSys->spadAdrs += size;
+    return p;
+}
+
+// invented name: gives back the scratch-pad stack from p up
+inline void ccSpadFree( void *p )
+{
+    ccSys->spadAdrs = (unsigned int)p;
+}
+
+/*
+================
+ccClutChunk::Init
+================
+*/
+void ccClutChunk::Init( ccChunkIndex *index, ccClutChunkDesc *desc )
+{
+    this->index = index;
+    bltData = 0;
+    bltGrpChunk = 0;
+    dupBltData = 0;
+    dupGrpChunk = 0;
+    *(unsigned long *)&tex0 = SCE_GS_SET_TEX0( 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 );
+    SetBltData( desc );
+}
+
+/*
+================
+ccClutChunk::~ccClutChunk
+================
+*/
+#ifdef NON_MATCHING // 00136870 __dt__11ccClutChunkFv
+ccClutChunk::~ccClutChunk()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccClutChunk::AddBltGrp
+================
+*/
+void ccClutChunk::AddBltGrp( ccChunkIndex *index )
+{
+    bltGrpChunk = ccBltGrpChunk::SearchChunk( index );
+    bltGrpChunk->AddChunk( this );
+    dupGrpChunk = 1;
+}
+
+/*
+================
+ccClutChunk::SetBltData
+================
+*/
+#ifdef NON_MATCHING // 00136980 SetBltData__11ccClutChunkFP15ccClutChunkDesc
+void ccClutChunk::SetBltData( ccClutChunkDesc *desc )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccClutChunk::DelBltData
+================
+*/
+#ifdef NON_MATCHING // 00136ab0 DelBltData__11ccClutChunkFv
+void ccClutChunk::DelBltData()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccClutChunk::SetBuffAdrs
+================
+*/
+#ifdef NON_MATCHING // 00136b40 SetBuffAdrs__11ccClutChunkFss
+void ccClutChunk::SetBuffAdrs( short fx, short fy )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccClutRoll::~ccClutRoll
+================
+*/
+ccClutRoll::~ccClutRoll()
+{
+    ClearRollRange();
+}
+
+/*
+================
+ccClutRoll::ClearRollRange
+================
+*/
+void ccClutRoll::ClearRollRange()
+{
+    if ( data )
+    {
+        ccFree( data );
+        data = 0;
+    }
+    clutChunk = 0;
+    start = 0;
+    end = 0;
+}
+
+/*
+================
+ccTexChunk::Init
+================
+*/
+void ccTexChunk::Init( ccChunkIndex *index, ccChunkIndex *clutIndex, ccTexChunkDesc *desc )
+{
+    this->index = index;
+    this->clutIndex = clutIndex;
+    bltData = 0;
+    bltGrpChunk = 0;
+    dupBltData = 0;
+    dupGrpChunk = 0;
+    SetBltData( desc );
+}
+
+/*
+================
+ccTexChunk::~ccTexChunk
+================
+*/
+#ifdef NON_MATCHING // 00136ce0 __dt__10ccTexChunkFv
+ccTexChunk::~ccTexChunk()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccTexChunk::AddBltGrp
+================
+*/
+void ccTexChunk::AddBltGrp( ccChunkIndex *index )
+{
+    bltGrpChunk = ccBltGrpChunk::SearchChunk( index );
+    bltGrpChunk->AddChunk( this );
+    dupGrpChunk = 1;
+}
+
+/*
+================
+ccTexChunk::SetBltData
+================
+*/
+#ifdef NON_MATCHING // 00136e50 SetBltData__10ccTexChunkFP14ccTexChunkDesc
+void ccTexChunk::SetBltData( ccTexChunkDesc *desc )
+{
+    int i;                                   // s2
+    unsigned short h;                        // s1
+    unsigned short w;                        // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccTexChunk::DelBltData
+================
+*/
+#ifdef NON_MATCHING // 00137020 DelBltData__10ccTexChunkFv
+void ccTexChunk::DelBltData()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccTexChunk::SetBuffAdrs
+================
+*/
+#ifdef NON_MATCHING // 00137090 SetBuffAdrs__10ccTexChunkFPs
+void ccTexChunk::SetBuffAdrs( short *buffAdrs )
+{
+    unsigned short w;                        // s0
+    unsigned int i;                          // a2
+    // TODO
+}
+#endif
+
+/*
+================
+ccTexChunk::SetBuffAdrs
+================
+*/
+#ifdef NON_MATCHING // 00137320 SetBuffAdrs__10ccTexChunkFP9ccBuffPos
+void ccTexChunk::SetBuffAdrs( ccBuffPos *buffPos )
+{
+    int i;                                   // s2
+    short buffAdrs[4];                       // sp+104
+    // TODO
+}
+#endif
+
+/*
+================
+ccAnmChunk::~ccAnmChunk
+================
+*/
+#ifdef NON_MATCHING // 001373c0 __dt__10ccAnmChunkFv
+ccAnmChunk::~ccAnmChunk()
+{
+    ccAnmOmniLightCtrl *ctrl;                // v0
+    ccAnmSpotLightCtrl *ctrl;                // v0
+    ccAnmDirectLightCtrl *ctrl;              // v0
+    ccAnmDistantLightCtrl *ctrl;             // v0
+    ccAnmMatCtrl *ctrl;                      // v0
+    ccAnmObjCtrl *ctrl;                      // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBltGrpChunk::~ccBltGrpChunk
+================
+*/
+#ifdef NON_MATCHING // 00137a90 __dt__13ccBltGrpChunkFv
+ccBltGrpChunk::~ccBltGrpChunk()
+{
+    ccBltGrpChunk *chunk;                    // v0
+    ccBltGrpClutList *cnxt;                  // s1
+    ccBltGrpClutList *cnow;                  // v0
+    ccBltGrpTexList *tnxt;                   // s1
+    ccBltGrpTexList *tnow;                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBltGrpChunk::SearchChunk
+================
+*/
+#ifdef NON_MATCHING // 00137b80 SearchChunk__13ccBltGrpChunkFP12ccChunkIndex
+ccBltGrpChunk *ccBltGrpChunk::SearchChunk( ccChunkIndex *index )
+{
+    ccBltGrpChunk *chunk;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBltGrpChunk::AddChunk
+================
+*/
+void ccBltGrpChunk::AddChunk( ccTexChunk *chunk )
+{
+    ccBltGrpTexList *now;
+
+    now = new ccBltGrpTexList;
+    now->texChunk = chunk;
+    now->next = texRoot;
+    texRoot = now;
+}
+
+/*
+================
+ccBltGrpChunk::AddChunk
+================
+*/
+void ccBltGrpChunk::AddChunk( ccClutChunk *chunk )
+{
+    ccBltGrpClutList *now;
+
+    now = new ccBltGrpClutList;
+    now->clutChunk = chunk;
+    now->next = clutRoot;
+    clutRoot = now;
+}
+
+/*
+================
+ccBltGrpChunk::DelChunk
+================
+*/
+#ifdef NON_MATCHING // 00137cd0 DelChunk__13ccBltGrpChunkFP10ccTexChunk
+void ccBltGrpChunk::DelChunk( ccTexChunk *chunk )
+{
+    ccBltGrpTexList *old;                    // a2
+    ccBltGrpTexList *now;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBltGrpChunk::DelChunk
+================
+*/
+#ifdef NON_MATCHING // 00137d80 DelChunk__13ccBltGrpChunkFP11ccClutChunk
+void ccBltGrpChunk::DelChunk( ccClutChunk *chunk )
+{
+    ccBltGrpClutList *old;                   // a2
+    ccBltGrpClutList *now;                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBltGrpChunk::LockBlt
+================
+*/
+#ifdef NON_MATCHING // 00137e30 LockBlt__13ccBltGrpChunkFv
+void ccBltGrpChunk::LockBlt()
+{
+    ccBltGrpClutList *cnow;                  // a0
+    ccBltGrpTexList *tnow;                   // a1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBltGrpChunk::UnlockBlt
+================
+*/
+#ifdef NON_MATCHING // 00137eb0 UnlockBlt__13ccBltGrpChunkFv
+void ccBltGrpChunk::UnlockBlt()
+{
+    ccBltGrpClutList *cnow;                  // a0
+    ccBltGrpTexList *tnow;                   // a1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBltGrpChunk::MakePacketLoadData
+================
+*/
+#ifdef NON_MATCHING // 00137f30 MakePacketLoadData__13ccBltGrpChunkFP7ccLayer
+void ccBltGrpChunk::MakePacketLoadData( ccLayer *layer )
+{
+    ccBltGrpClutList *cnow;                  // s1
+    ccBltGrpTexList *tnow;                   // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccCoord::ccCoord
+================
+*/
+ccCoord::ccCoord()
+{
+    sceVu0UnitMatrix( matrix );
+    sceVu0UnitMatrix( lwMatrix );
+    parent = 0;
+    flag = 0;
+    matCalcSW = 1;
+    worldtp = 1.0f;
+    localtp = 1.0f;
+}
+
+/*
+================
+ccCoord::SetMatrix_PosRotXYZScale
+================
+*/
+void ccCoord::SetMatrix_PosRotXYZScale( float *pos, float *rot, float *scale )
+{
+    struct S
+    {
+        float m1[4][4];
+    };
+
+    S *s;
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    sceVu0UnitMatrix( s->m1 );
+    s->m1[0][0] = scale[0];
+    s->m1[1][1] = scale[1];
+    s->m1[2][2] = scale[2];
+    sceVu0RotMatrixX( s->m1, s->m1, rot[0] );
+    sceVu0RotMatrixY( s->m1, s->m1, rot[1] );
+    sceVu0RotMatrixZ( s->m1, s->m1, rot[2] );
+    sceVu0TransMatrix( matrix, s->m1, pos );
+    matCalcSW = 1;
+    ccSpadFree( s );
+}
+
+/*
+================
+ccCoord::SetMatrix_PosRotZYXScale
+================
+*/
+void ccCoord::SetMatrix_PosRotZYXScale( float *pos, float *rot, float *scale )
+{
+    struct S
+    {
+        float m1[4][4];
+    };
+
+    S *s;
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    sceVu0UnitMatrix( s->m1 );
+    s->m1[0][0] = scale[0];
+    s->m1[1][1] = scale[1];
+    s->m1[2][2] = scale[2];
+    sceVu0RotMatrix( s->m1, s->m1, rot );
+    sceVu0TransMatrix( matrix, s->m1, pos );
+    matCalcSW = 1;
+    ccSpadFree( s );
+}
+
+/*
+================
+ccCoord::SetMatrix_RotZYX
+================
+*/
+void ccCoord::SetMatrix_RotZYX( float *rot )
+{
+    struct S
+    {
+        float m1[4][4];
+    };
+
+    S *s;
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    sceVu0UnitMatrix( s->m1 );
+    sceVu0RotMatrix( matrix, s->m1, rot );
+    matCalcSW = 1;
+    ccSpadFree( s );
+}
+
+/*
+================
+ccCoord::SetMatrix_PosRotXYZ
+================
+*/
+void ccCoord::SetMatrix_PosRotXYZ( float *pos, float *rot )
+{
+    struct S
+    {
+        float m1[4][4];
+    };
+
+    S *s;
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    sceVu0UnitMatrix( s->m1 );
+    sceVu0RotMatrixX( s->m1, s->m1, rot[0] );
+    sceVu0RotMatrixY( s->m1, s->m1, rot[1] );
+    sceVu0RotMatrixZ( s->m1, s->m1, rot[2] );
+    sceVu0TransMatrix( matrix, s->m1, pos );
+    matCalcSW = 1;
+    ccSpadFree( s );
+}
+
+/*
+================
+ccCoord::SetMatrix_PosRotZYX
+================
+*/
+void ccCoord::SetMatrix_PosRotZYX( float *pos, float *rot )
+{
+    struct S
+    {
+        float m1[4][4];
+    };
+
+    S *s;
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    sceVu0UnitMatrix( s->m1 );
+    sceVu0RotMatrix( s->m1, s->m1, rot );
+    sceVu0TransMatrix( matrix, s->m1, pos );
+    matCalcSW = 1;
+    ccSpadFree( s );
+}
+
+/*
+================
+ccCoord::_SetLWMatrix
+================
+*/
+#ifdef NON_MATCHING // 00138380 _SetLWMatrix__7ccCoordFv
+void ccCoord::_SetLWMatrix()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccCoord::_GetTransparency
+================
+*/
+float ccCoord::_GetTransparency()
+{
+    struct S
+    {
+        ccCoord *cdTbl[64];
+        float m0[4][4];
+    };
+
+    S *s;
+    ccCoord *cp;
+    ccCoord **cpp;
+    ccCoord **cpp2;
+    int flag;
+    float tp;
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    cpp = s->cdTbl;
+    cpp2 = s->cdTbl;
+    cp = this;
+    do
+    {
+        if ( cp->flag & CC_COORD_TP_DIRTY )
+        {
+            cpp2 = cpp;
+        }
+        *cpp++ = cp;
+    } while ( ( cp->flag & CC_COORD_TP_INHERIT ) && ( cp = cp->parent ) );
+    *cpp = 0;
+    cp = *cpp2;
+    flag = cp->flag;
+    if ( cpp2[1] && ( flag & CC_COORD_TP_INHERIT ) )
+    {
+        tp = cp->localtp * cpp2[1]->worldtp;
+        cp->worldtp = tp;
+    }
+    else
+    {
+        tp = cp->worldtp;
+    }
+    cp->flag = flag & ~CC_COORD_TP_DIRTY;
+    for ( cpp2--; cpp2 >= s->cdTbl; cpp2-- )
+    {
+        cp = *cpp2;
+        tp *= cp->localtp;
+        flag = cp->flag;
+        cp->worldtp = tp;
+        cp->flag = flag & ~CC_COORD_TP_DIRTY;
+    }
+    ccSpadFree( s );
+    return tp;
+}
+
+/*
+================
+ccCam::Init
+================
+*/
+void ccCam::Init( ccCamChunk *chunk )
+{
+    viewRange = 45.0f;
+    index = chunk ? chunk->index : 0;
+    next = 0;
+    parent = 0;
+    sceVu0UnitMatrix( matrix );
+}
+
+/*
+================
+ccCam::SetMatrix_PosRotXYZDebug
+================
+*/
+#ifdef NON_MATCHING // 001385a0 SetMatrix_PosRotXYZDebug__5ccCamFPfPfPA4_f
+void ccCam::SetMatrix_PosRotXYZDebug( float *pos, float *rot, float (*debugMat)[4] )
+{
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccCam::SetMatrix_PosRotXYZ
+================
+*/
+#ifdef NON_MATCHING // 001386b0 SetMatrix_PosRotXYZ__5ccCamFPfPf
+void ccCam::SetMatrix_PosRotXYZ( float *pos, float *rot )
+{
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccCam::SetMatrix_PosTarget
+================
+*/
+#ifdef NON_MATCHING // 001387a0 SetMatrix_PosTarget__5ccCamFPfPf
+void ccCam::SetMatrix_PosTarget( float *pos, float *view )
+{
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBbox_SetBox
+================
+*/
+#ifdef NON_MATCHING // 001388c0 ccBbox_SetBox__FP6ccBboxP14ccVertexMinMumf
+void ccBbox_SetBox( ccBbox *bbox, ccVertexMinMum *vmm, float scale )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccCreateLight
+================
+*/
+#ifdef NON_MATCHING // 001389b0 ccCreateLight__FP12ccLightChunk
+ccLight *ccCreateLight( ccLightChunk *chunk )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSetColor
+================
+*/
+#ifdef NON_MATCHING // 00138b60 ccSetColor__FPfUif
+void ccSetColor( float *vec, unsigned int col, float rate )
+{
+    int i;                                   // a2
+    float p3;                                // sp+64
+    float p2;                                // $f1
+    float p1;                                // $f2
+    float v;                                 // $f4
+    float s;                                 // $f3
+    float h;                                 // $f2
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSetBlendColor
+================
+*/
+#ifdef NON_MATCHING // 00138db0 ccSetBlendColor__FPfUiUif
+void ccSetBlendColor( float *color, unsigned int col1, unsigned int col2, float rate )
+{
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccLight::ccLight
+================
+*/
+ccLight::ccLight( short typ, signed char pri )
+{
+    chunk = 0;
+    type = typ;
+    priority = pri;
+    grpRoot = 0;
+}
+
+/*
+================
+ccLight::ccLight
+================
+*/
+ccLight::ccLight( ccLightChunk *chunk, signed char pri )
+{
+    this->chunk = chunk;
+    type = chunk->type;
+    priority = pri;
+    grpRoot = 0;
+}
+
+/*
+================
+ccLight::~ccLight
+================
+*/
+ccLight::~ccLight()
+{
+    if ( grpRoot )
+    {
+        grpRoot->DelGrp( this );
+    }
+}
+
+/*
+================
+ccLightGrp::AddNext
+================
+*/
+void ccLightGrp::AddNext( ccLight *l1, ccLight *l2 )
+{
+    if ( l2->grpRoot == 0 )
+    {
+        l2->grpRoot = this;
+        if ( l1 == 0 )
+        {
+            l2->before = 0;
+            l2->next = begin;
+            if ( begin )
+            {
+                begin->before = l2;
+            }
+            begin = l2;
+        }
+        else
+        {
+            l2->before = l1;
+            l2->next = l1->next;
+            if ( l1->next )
+            {
+                l1->next->before = l2;
+            }
+            l1->next = l2;
+        }
+        if ( l2->next == 0 )
+        {
+            end = l2;
+        }
+    }
+}
+
+/*
+================
+ccLightGrp::AddGrp
+================
+*/
+void ccLightGrp::AddGrp( ccLight *light )
+{
+    ccLight *now;
+    ccLight *old;
+
+    if ( light->grpRoot == 0 )
+    {
+        old = 0;
+        for ( now = begin; now; now = now->next )
+        {
+            if ( light->priority > now->priority )
+            {
+                break;
+            }
+            old = now;
+        }
+        AddNext( old, light );
+    }
+}
+
+/*
+================
+ccLightGrp::DelGrp
+================
+*/
+void ccLightGrp::DelGrp( ccLight *light )
+{
+    if ( light->grpRoot == 0 || light->grpRoot != this )
+    {
+        return;
+    }
+    if ( light->next )
+    {
+        light->next->before = light->before;
+    }
+    else
+    {
+        end = light->before;
+    }
+    if ( light->before )
+    {
+        light->before->next = light->next;
+    }
+    else
+    {
+        begin = light->next;
+    }
+    light->grpRoot = 0;
+    light->before = 0;
+    light->next = 0;
+}
+
+/*
+================
+ccDistantLight::Init
+================
+*/
+void ccDistantLight::Init( ccLightChunk * )
+{
+    sceVu0CopyVector( color, ccDefBlackColor );
+    intensity = 1.0f;
+}
+
+/*
+================
+ccDistantLight::CheckRange
+================
+*/
+#ifdef NON_MATCHING // 00139170 CheckRange__14ccDistantLightFP14ccLightSetInfoPf
+int ccDistantLight::CheckRange( ccLightSetInfo *setInfo, float * )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccDistantLight::GetDirc
+================
+*/
+#ifdef NON_MATCHING // 00139240 GetDirc__14ccDistantLightFPf
+void ccDistantLight::GetDirc( float *d )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccDirectLight::Init
+================
+*/
+void ccDirectLight::Init( ccLightChunk * )
+{
+    sceVu0UnitMatrix( matrix );
+    sceVu0UnitMatrix( invertMatrix );
+    sceVu0CopyVector( color, ccDefBlackColor );
+    intensity = 1.0f;
+    farDownStart = farDownEnd = 0.0f;
+    hotSpot = 1000.0f;
+    fallOff = 2000.0f;
+}
+
+/*
+================
+ccDirectLight::CheckRange
+================
+*/
+#ifdef NON_MATCHING // 00139330 CheckRange__13ccDirectLightFP14ccLightSetInfoPf
+int ccDirectLight::CheckRange( ccLightSetInfo *setInfo, float *checkPos )
+{
+    float v;                                 // $f20
+    float rr;                                // sp+96
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSpotLight::Init
+================
+*/
+void ccSpotLight::Init( ccLightChunk * )
+{
+    sceVu0UnitMatrix( matrix );
+    sceVu0UnitMatrix( invertMatrix );
+    sceVu0CopyVector( color, ccDefBlackColor );
+    intensity = 1.0f;
+    farDownStart = farDownEnd = 0.0f;
+    hotSpot = 1000.0f;
+    fallOff = 2000.0f;
+}
+
+/*
+================
+ccSpotLight::CheckRange
+================
+*/
+#ifdef NON_MATCHING // 001395b0 CheckRange__11ccSpotLightFP14ccLightSetInfoPf
+int ccSpotLight::CheckRange( ccLightSetInfo *setInfo, float *checkPos )
+{
+    float hotSpotR;                          // $f2
+    float v;                                 // $f20
+    float fallOffR;                          // $f4
+    float r;                                 // sp+96
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccOmniLight::Init
+================
+*/
+void ccOmniLight::Init( ccLightChunk * )
+{
+    type = CC_LIGHT_OMNI;
+    sceVu0CopyVector( color, ccDefBlackColor );
+    intensity = 1.0f;
+    farDownStart = farDownEnd = 0.0f;
+}
+
+/*
+================
+ccOmniLight::CheckRange
+================
+*/
+#ifdef NON_MATCHING // 00139830 CheckRange__11ccOmniLightFP14ccLightSetInfoPf
+int ccOmniLight::CheckRange( ccLightSetInfo *setInfo, float *checkPos )
+{
+    float r;                                 // sp+96
+    float v;                                 // $f20
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMaterial::Init
+================
+*/
+#ifdef NON_MATCHING // 001399f0 Init__10ccMaterialFP15ccMaterialChunk
+void ccMaterial::Init( ccMaterialChunk *chunk )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccMmat::Init
+================
+*/
+#ifdef NON_MATCHING // 00139ab0 Init__6ccMmatFP11ccMmatChunk
+void ccMmat::Init( ccMmatChunk *chunk )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccMmat::Copy
+================
+*/
+#ifdef NON_MATCHING // 00139b30 Copy__6ccMmatFRC6ccMmat
+void ccMmat::Copy( ccMmat const &orig )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccMmat::Duplicate
+================
+*/
+#ifdef NON_MATCHING // 00139ba0 Duplicate__6ccMmatFUiUs
+void ccMmat::Duplicate( unsigned int dup, unsigned short type )
+{
+    int i;                                   // a1
+    u_long128 *dp1;                          // v0
+    u_long128 *dp0;                          // v0
+    unsigned char f;                         // a0
+    void *data;                              // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccModel::Init
+================
+*/
+#ifdef NON_MATCHING // 0013a440 Init__7ccModelFP12ccModelChunkPP7ccCoordUi
+void ccModel::Init( ccModelChunk *chunk, ccCoord * *boneObjTbl, unsigned int boneObjNum )
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMmat::~ccMmat
+================
+*/
+#ifdef NON_MATCHING // 0013a620 __dt__6ccMmatFv
+ccMmat::~ccMmat()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccModel::~ccModel
+================
+*/
+#ifdef NON_MATCHING // 0013a780 __dt__7ccModelFv
+ccModel::~ccModel()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccModel::Copy
+================
+*/
+#ifdef NON_MATCHING // 0013a860 Copy__7ccModelFRC7ccModel
+void ccModel::Copy( ccModel const &orig )
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccModel::Duplicate
+================
+*/
+#ifdef NON_MATCHING // 0013a9a0 Duplicate__7ccModelFUi
+void ccModel::Duplicate( unsigned int dup )
+{
+    int i;                                   // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccModel::ChangeClut
+================
+*/
+#ifdef NON_MATCHING // 0013aad0 ChangeClut__7ccModelFP11ccClutChunkP11ccClutChunk
+void ccModel::ChangeClut( ccClutChunk *clutChunk, ccClutChunk *check )
+{
+    int i;                                   // a3
+    // TODO
+}
+#endif
+
+/*
+================
+ccModel::ChangeTex
+================
+*/
+#ifdef NON_MATCHING // 0013ab30 ChangeTex__7ccModelFP10ccTexChunkP10ccTexChunk
+void ccModel::ChangeTex( ccTexChunk *texChunk, ccTexChunk *check )
+{
+    int i;                                   // t0
+    // TODO
+}
+#endif
+
+/*
+================
+ccModel::SetUV
+================
+*/
+#ifdef NON_MATCHING // 0013abe0 SetUV__7ccModelFiiP15ccMaterialChunki
+void ccModel::SetUV( int u, int v, ccMaterialChunk *check, int mask )
+{
+    int i;                                   // v1
+    // TODO
+}
+#endif
+
+/*
+================
+ccModel::SetUseMaterialTbl
+================
+*/
+#ifdef NON_MATCHING // 0013ac90 SetUseMaterialTbl__7ccModelFv
+void ccModel::SetUseMaterialTbl()
+{
+    int j;                                   // a1
+    int i;                                   // a0
+    int matNum;                              // s1
+    ccMaterial *mat;                         // v1
+    CreateTbl *create;                       // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccModel::SetRenderState
+================
+*/
+#ifdef NON_MATCHING // 0013ae60 SetRenderState__7ccModelF20CC_RENDER_STATE_TYPEi
+void ccModel::SetRenderState( CC_RENDER_STATE_TYPE state, int value )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccMorpher::SetTarget
+================
+*/
+void ccMorpher::SetTarget( ccModel *model, float rate, int num )
+{
+    targetTbl[num].targetModel = model;
+    targetTbl[num].rate = rate;
+}
+
+/*
+================
+ccMorpher::SetTargetNum
+================
+*/
+void ccMorpher::SetTargetNum( int num )
+{
+    targetNum = num;
+}
+
+/*
+================
+ccMorpher::Modify
+================
+*/
+#ifdef NON_MATCHING // 0013af10 Modify__9ccMorpherFP16ccDrawModelParam
+void ccMorpher::Modify( ccDrawModelParam *param )
+{
+    unsigned long lrate;                     // t1
+    float frate;                             // sp+80
+    unsigned int j;                          // t7
+    unsigned int vnum;                       // t6
+    ccModelDmaVertex *vdata;                 // t4
+    unsigned int k;                          // t3
+    ccMmat *l_mmat;                          // t2
+    unsigned int l_mmatNum;                  // t1
+    float l_scale;                           // sp+80
+    ccModelChunk *modelChunk;                // t0
+    ccModel *targetModel;                    // a3
+    int i;                                   // a2
+    int vnum;                                // v0
+    int num;                                 // v0
+    ccMorphTarget *tbl;                      // a1
+    S *s;                                    // v0
+    ccModelDmaVertex *v1;                    // v0
+    ccModelDmaVertex *v0;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccObj::Duplicate
+================
+*/
+#ifdef NON_MATCHING // 0013b290 Duplicate__5ccObjFUi
+void ccObj::Duplicate( unsigned int dup )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccObj::Init
+================
+*/
+#ifdef NON_MATCHING // 0013b5c0 Init__5ccObjFP10ccObjChunkPP7ccCoordUi
+void ccObj::Init( ccObjChunk *chunk, ccCoord * *boneObjTbl, unsigned int boneObjNum )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccObj::~ccObj
+================
+*/
+#ifdef NON_MATCHING // 0013b840 __dt__5ccObjFv
+ccObj::~ccObj()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccObj::SetModel
+================
+*/
+#ifdef NON_MATCHING // 0013b8f0 SetModel__5ccObjFP7ccModel
+void ccObj::SetModel( ccModel *model )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccObj::SetRenderState
+================
+*/
+#ifdef NON_MATCHING // 0013b970 SetRenderState__5ccObjF20CC_RENDER_STATE_TYPEi
+void ccObj::SetRenderState( CC_RENDER_STATE_TYPE state, int value )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccPart::Init
+================
+*/
+void ccPart::Init( ccPartChunk *chunk )
+{
+    ccstag = CC_CCS_PART;
+    index = chunk->index;
+    parent = 0;
+}
+
+/*
+================
+ccEff::Init
+================
+*/
+#ifdef NON_MATCHING // 0013ba20 Init__5ccEffFP10ccEffChunki
+void ccEff::Init( ccEffChunk *chunk, int fogSw )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEff::ChangeClut
+================
+*/
+void ccEff::ChangeClut( ccClutChunk *clutChunk, ccClutChunk *chunk )
+{
+    if ( chunk == tex.clutChunk )
+    {
+        tex.clutChunk = clutChunk;
+    }
+}
+
+/*
+================
+ccEff::SetRenderState
+================
+*/
+#ifdef NON_MATCHING // 0013bb40 SetRenderState__5ccEffF20CC_RENDER_STATE_TYPEi
+void ccEff::SetRenderState( CC_RENDER_STATE_TYPE state, int value )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEff::SetBlendType
+================
+*/
+#ifdef NON_MATCHING // 0013bc00 SetBlendType__5ccEffFi
+void ccEff::SetBlendType( int type )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEff::Draw
+================
+*/
+void ccEff::Draw( float *pos, unsigned short patNum )
+{
+    this->pos[0] = pos[0];
+    this->pos[1] = pos[1];
+    this->pos[2] = pos[2];
+    Draw( patNum );
+}
+
+/*
+================
+ccEff::Draw
+================
+*/
+#ifdef NON_MATCHING // 0013bcb0 Draw__5ccEffFUs
+void ccEff::Draw( unsigned short patNum )
+{
+    int aref;                                // v0
+    unsigned long test1;                     // a2
+    unsigned long gif1Tbl[2];                // sp+128
+    unsigned long gif0Tbl[2];                // sp+112
+    ccEffPac0 *dl;                           // v0
+    ccView *view;                            // s3
+    ccLayer *layer;                          // s2
+    S *s;                                    // v0
+    unsigned int uv;                         // s5
+    int t;                                   // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffObj::Init
+================
+*/
+#ifdef NON_MATCHING // 0013c330 Init__8ccEffObjFP10ccEffChunk
+void ccEffObj::Init( ccEffChunk *chunk )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffObj::ChangeClut
+================
+*/
+void ccEffObj::ChangeClut( ccClutChunk *clutChunk, ccClutChunk *chunk )
+{
+    eff.ChangeClut( clutChunk, chunk );
+}
+
+/*
+================
+ccEffObj::SetRenderState
+================
+*/
+#ifdef NON_MATCHING // 0013c3d0 SetRenderState__8ccEffObjF20CC_RENDER_STATE_TYPEi
+void ccEffObj::SetRenderState( CC_RENDER_STATE_TYPE state, int value )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffObj::DrawNoAnm
+================
+*/
+void ccEffObj::DrawNoAnm()
+{
+    if ( pat != CC_EFF_PAT_END )
+    {
+        if ( parent == 0 )
+        {
+            sceVu0CopyMatrix( lwMatrix, matrix );
+            matCalcSW = 0;
+        }
+        else
+        {
+            _SetLWMatrix();
+        }
+        eff.Draw( lwMatrix[3], pat );
+    }
+}
+
+/*
+================
+ccEffObj::Animate
+================
+*/
+int ccEffObj::Animate( int frame )
+{
+    if ( pat == CC_EFF_PAT_END )
+    {
+        return -1;
+    }
+    if ( pat == CC_EFF_PAT_START )
+    {
+        pat = frame - 1;
+    }
+    else
+    {
+        pat += (unsigned short)frame;
+    }
+    if ( pat >= eff.patNum )
+    {
+        pat = CC_EFF_PAT_END;
+    }
+    return pat;
+}
+
+/*
+================
+ccEffObj::StartAnm
+================
+*/
+void ccEffObj::StartAnm()
+{
+    pat = CC_EFF_PAT_START;
+}
+
+/*
+================
+ccEffObj::EndAnm
+================
+*/
+void ccEffObj::EndAnm()
+{
+    SetTransparency( 0.0f );
+    eff.transparency = 0.0f;
+    pat = CC_EFF_PAT_END;
+}
+
+/*
+================
+ccEffObj::CheckAnimate
+================
+*/
+int ccEffObj::CheckAnimate()
+{
+    return ( pat == CC_EFF_PAT_END ) ? 0 : 1;
+}
+
+/*
+================
+ccClump::Init
+================
+*/
+#ifdef NON_MATCHING // 0013c5e0 Init__7ccClumpFP12ccClumpChunk
+void ccClump::Init( ccClumpChunk *chunk )
+{
+    ccChunkIndex *baseIndex;                 // s3
+    ccChunkIndex *objIndex;                  // s2
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::~ccClump
+================
+*/
+#ifdef NON_MATCHING // 0013c9c0 __dt__7ccClumpFv
+ccClump::~ccClump()
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::Duplicate
+================
+*/
+#ifdef NON_MATCHING // 0013cb30 Duplicate__7ccClumpFUi
+void ccClump::Duplicate( unsigned int dup )
+{
+    ccCoord * *oldObjTbl;                    // s7
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::HitEnable
+================
+*/
+#ifdef NON_MATCHING // 0013cf50 HitEnable__7ccClumpFv
+void ccClump::HitEnable()
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::HitEnable
+================
+*/
+#ifdef NON_MATCHING // 0013cff0 HitEnable__7ccClumpFi
+void ccClump::HitEnable( int type )
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::HitDisable
+================
+*/
+#ifdef NON_MATCHING // 0013d0b0 HitDisable__7ccClumpFv
+void ccClump::HitDisable()
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::SetHitMatrix
+================
+*/
+#ifdef NON_MATCHING // 0013d150 SetHitMatrix__7ccClumpFP7ccCoord
+void ccClump::SetHitMatrix( ccCoord *coord )
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::SetHitMatrix
+================
+*/
+#ifdef NON_MATCHING // 0013d240 SetHitMatrix__7ccClumpFPA4_f
+void ccClump::SetHitMatrix( float (*lwMatrix)[4] )
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::GetObjAdrsF
+================
+*/
+#ifdef NON_MATCHING // 0013d300 GetObjAdrsF__7ccClumpFPCciP19ccSubstSearchResult
+ccCoord *ccClump::GetObjAdrsF( char const *name, int f, ccSubstSearchResult *result )
+{
+    ccChunkIndex *index;                     // v0
+    int i;                                   // s0
+    ccSearchChunkName tmp;                   // sp+96
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::ChangeTex
+================
+*/
+#ifdef NON_MATCHING // 0013d440 ChangeTex__7ccClumpFP10ccTexChunkP15ccMaterialChunk
+void ccClump::ChangeTex( ccTexChunk *texChunk, ccMaterialChunk *check )
+{
+    int i;                                   // t2
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::ChangeClut
+================
+*/
+#ifdef NON_MATCHING // 0013d530 ChangeClut__7ccClumpFP11ccClutChunkP11ccClutChunk
+void ccClump::ChangeClut( ccClutChunk *clutChunk, ccClutChunk *check )
+{
+    int i;                                   // t2
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::ChangeClut
+================
+*/
+#ifdef NON_MATCHING // 0013d610 ChangeClut__7ccClumpFP11ccClutChunkP15ccMaterialChunk
+void ccClump::ChangeClut( ccClutChunk *clutChunk, ccMaterialChunk *check )
+{
+    int i;                                   // t1
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::SetFogSw
+================
+*/
+#ifdef NON_MATCHING // 0013d6c0 SetFogSw__7ccClumpFi
+void ccClump::SetFogSw( int sw )
+{
+    int i;                                   // t3
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::SetShadowSw
+================
+*/
+#ifdef NON_MATCHING // 0013d760 SetShadowSw__7ccClumpFi
+void ccClump::SetShadowSw( int sw )
+{
+    int i;                                   // t0
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::SetTransparency
+================
+*/
+#ifdef NON_MATCHING // 0013d7d0 SetTransparency__7ccClumpFf
+void ccClump::SetTransparency( float t )
+{
+    int i;                                   // a3
+    // TODO
+}
+#endif
+
+/*
+================
+ccModelDmaTag_GetUseSize
+================
+*/
+#ifdef NON_MATCHING // 0013d850 ccModelDmaTag_GetUseSize__FUiUs
+unsigned int ccModelDmaTag_GetUseSize( unsigned int vertexNum, unsigned short type )
+{
+    unsigned int n;                          // v1
+    // TODO
+}
+#endif
+
+/*
+================
+ccModelDmaVertex_GetUseSize
+================
+*/
+unsigned int ccModelDmaVertex_GetUseSize( unsigned int vertexNum )
+{
+    unsigned int size;
+
+    size = vertexNum * 6;
+    size = ( size + 15 ) & ~15;
+    return size;
+}
+
+/*
+================
+ccModelDmaNormal_GetUseSize
+================
+*/
+unsigned int ccModelDmaNormal_GetUseSize( unsigned int vertexNum )
+{
+    unsigned int size;
+
+    size = vertexNum * 4;
+    size = ( size + 15 ) & ~15;
+    return size;
+}
+
+/*
+================
+ccModelDmaColor_GetUseSize
+================
+*/
+unsigned int ccModelDmaColor_GetUseSize( unsigned int vertexNum )
+{
+    unsigned int size;
+
+    size = vertexNum * 4;
+    size = ( size + 15 ) & ~15;
+    return size;
+}
+
+/*
+================
+ccModelDmaST_GetUseSize
+================
+*/
+unsigned int ccModelDmaST_GetUseSize( unsigned int vertexNum )
+{
+    unsigned int size;
+
+    size = vertexNum * 4;
+    size = ( size + 15 ) & ~15;
+    return size;
+}
+
+/*
+================
+ccModelDmaTag_SetTag
+================
+*/
+#ifdef NON_MATCHING // 0013d930 ccModelDmaTag_SetTag__FP10_sceDmaTagUiUs
+void ccModelDmaTag_SetTag( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type )
+{
+    int sk2;                                 // a3
+    int cnt;                                 // t6
+    int num;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccModelDmaTag_SetVertex
+================
+*/
+#ifdef NON_MATCHING // 0013dae0 ccModelDmaTag_SetVertex__FP10_sceDmaTagUiUsP16ccModelDmaVertex
+void ccModelDmaTag_SetVertex( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaVertex *vertexData )
+{
+    int sk2;                                 // v1
+    int num;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccModelDmaTag_SetNormal
+================
+*/
+#ifdef NON_MATCHING // 0013dba0 ccModelDmaTag_SetNormal__FP10_sceDmaTagUiUsP16ccModelDmaNormal
+void ccModelDmaTag_SetNormal( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaNormal *normalData )
+{
+    int sk2;                                 // v1
+    int num;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccModelDmaTag_SetColor
+================
+*/
+#ifdef NON_MATCHING // 0013dcc0 ccModelDmaTag_SetColor__FP10_sceDmaTagUiUsP15ccModelDmaColor
+void ccModelDmaTag_SetColor( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaColor *colorData )
+{
+    int sk2;                                 // a2
+    int sk1;                                 // t2
+    int num;                                 // v0
+    static colorTbl defaultDmaColorData[4];         // 0x0034ac10
+    // TODO
+}
+#endif
+
+/*
+================
+ccModelDmaTag_SetST
+================
+*/
+#ifdef NON_MATCHING // 0013dde0 ccModelDmaTag_SetST__FP10_sceDmaTagUiUsP12ccModelDmaST
+void ccModelDmaTag_SetST( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaST *stData )
+{
+    int sk1;                                 // v1
+    int num;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccModelDmaData_SetDmaTag
+================
+*/
+#ifdef NON_MATCHING // 0013de90 ccModelDmaData_SetDmaTag__FP6ccMmatUs
+void ccModelDmaData_SetDmaTag( ccMmat *mmat, unsigned short type )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSetFogBlendColor
+================
+*/
+#ifdef NON_MATCHING // 0013df20 ccSetFogBlendColor__FRfRUifi
+static void ccSetFogBlendColor( float &fog, unsigned int &fogCol, float zz, int flag ) /* from the debug info: check the parameter types */
+{
+    int b0;                                  // s0
+    int g0;                                  // s2
+    int r0;                                  // v1
+    float tr;                                // $f22
+    float fr;                                // $f21
+    float br;                                // $f20
+    float nz;                                // sp+112
+    float fz;                                // sp+112
+    // TODO
+}
+#endif
+
+/*
+================
+ccSetModelPacket
+================
+*/
+#ifdef NON_MATCHING // 0013e130 ccSetModelPacket__FP16ccDrawModelParam
+_sceDmaTag *ccSetModelPacket( ccDrawModelParam *param )
+{
+    ccModel_ModelPacket *pk;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSetMatrixPacket
+================
+*/
+#ifdef NON_MATCHING // 0013e350 ccSetMatrixPacket__FP16ccDrawModelParam
+static ccModel_MatrixPacket *ccSetMatrixPacket( ccDrawModelParam *param ) /* from the debug info: check the parameter types */
+{
+    float fog;                               // sp+124
+    unsigned int fogCol;                     // sp+120
+    ccDrawEnv *env;                          // s3
+    ccView *view;                            // s2
+    S *s;                                    // v0
+    ccModel_MatrixPacket *pk;                // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccSetMaterialPacket
+================
+*/
+#ifdef NON_MATCHING // 0013e6c0 ccSetMaterialPacket__FP16ccDrawModelParam
+_sceDmaTag *ccSetMaterialPacket( ccDrawModelParam *param )
+{
+    ccTexChunk *texChunk;                    // v0
+    unsigned long test1;                     // v1
+    unsigned long prim;                      // v0
+    ccModel_MaterialPacket *pk;              // s0
+    // TODO
+}
+#endif
+
+/*
+================
+_ccCheckBoundingBoxEx
+================
+*/
+#ifdef NON_MATCHING // 0013e9e0 _ccCheckBoundingBoxEx__FPA4_fP6ccViewPA4_fi
+int _ccCheckBoundingBoxEx( float (*vec)[4], ccView *view, float (*localScreen)[4], int func )
+{
+    int res;                                 // v0
+    float (*scissorMax)[4];                  // v0
+    float (*scissorMin)[4];                  // v0
+    float (*clipMax)[4];                     // v0
+    float (*clipMin)[4];                     // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccModel::Draw
+================
+*/
+#ifdef NON_MATCHING // 0013eab0 Draw__7ccModelFP16ccDrawModelParam
+void ccModel::Draw( ccDrawModelParam *param )
+{
+    ccMmat *l_mmat;                          // s3
+    unsigned int l_mmatNum;                  // s7
+    unsigned int i;                          // s2
+    ccMaterial *nowMat;                      // s4
+    _sceDmaTag *matpk;                       // v0
+    _sceDmaTag *mdlpk;                       // s4
+    ccModel_MatrixPacket *smdl;              // s1
+    ccModel_MatrixPacket *nmdl;              // s0
+    int bf;                                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccObj::Draw
+================
+*/
+#ifdef NON_MATCHING // 0013f220 Draw__5ccObjFf
+void ccObj::Draw( float tp )
+{
+    ccDrawModelParam *param;                 // v0
+    unsigned int f;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccObj::CheckBoundingBox
+================
+*/
+#ifdef NON_MATCHING // 0013f3b0 CheckBoundingBox__5ccObjFv
+int ccObj::CheckBoundingBox()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccClump::Draw
+================
+*/
+#ifdef NON_MATCHING // 0013f470 Draw__7ccClumpFv
+void ccClump::Draw()
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+sceVu0InversMatrix2
+================
+*/
+#ifdef NON_MATCHING // 0013f580 sceVu0InversMatrix2__FPA4_fPA4_f
+void sceVu0InversMatrix2( float (*m0)[4], float (*m2)[4] )
+{
+    float tmp;                               // $f1
+    unsigned int row;                        // a2
+    unsigned int rowMax;                     // s2
+    unsigned int cc;                         // t0
+    unsigned int c;                          // s1
+    unsigned int r;                          // a0
+    float m1[4][4];                          // sp+96
+    // TODO
+}
+#endif
+
+/*
+================
+ccModel::DrawBoneType
+================
+*/
+#ifdef NON_MATCHING // 0013f860 DrawBoneType__7ccModelFP16ccDrawModelParam
+void ccModel::DrawBoneType( ccDrawModelParam *param )
+{
+    ccMaterial *matNow;                      // s0
+    ccMaterial *matOld;                      // t7
+    unsigned long test1;                     // a2
+    unsigned int fogCol;                     // sp+204
+    float fog;                               // sp+200
+    ccDma *dp0;                              // sp+172
+    ccMaterial *mat;                         // v0
+    int i;                                   // s5
+    S *s;                                    // v0
+    ccDma *dp;                               // v0
+    unsigned int qwc0;                       // s0
+    // TODO
+}
+#endif
+
+// __sinit_libcc3d.cpp: the compiler's static initializer for this unit's globals
+
