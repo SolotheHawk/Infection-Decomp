@@ -1,0 +1,1404 @@
+// sdmng.cpp -- the save data (ccSaveData) and the memory card save/load
+// sequencer (ccSaveSys), with the item, equipment and skill queries
+
+#include "source/sdmng.h"
+#include "source/opening.h"
+#include "system/thread.h"
+
+// the memory card messages: four lines each, every line NUL terminated
+static char *saveSysMsgNOCARD1 =
+    "memory card (8MB) (for\0"
+    "PlayStation%E2) is not inserted\0"
+    "in MEMORY CARD slot 1.\0\0";
+static char *saveSysMsgNOCARD2 =
+    "memory card (8MB) (for\0"
+    "PlayStation%E2) is not inserted\0"
+    "in MEMORY CARD slot 2.\0\0";
+static char *saveSysMsgTYPE =
+    "This is not a memory card (8MB)\0"
+    "(for PlayStation%E2).\0\0\0";
+static char *saveSysMsgMEMFULL =
+    "There is not enough space on\0"
+    "this memory card (8MB) (for\0"
+    "PlayStation%E2).\0\0";
+static char *saveSysMsgMEMFULL2 =
+    "To save this game, at least\0"
+    "685KB is needed.\0\0\0";
+static char *saveSysMsgNOFORMAT =
+    "This memory card (8MB) (for\0"
+    "PlayStation%E2) is not formatted.\0\0\0";
+static char *saveSysMsgNOFORMAT2 =
+    "Format this memory card (8MB)\0"
+    "(for PlayStation%E2)?\0\0\0";
+static char *saveSysMsgSLOTSEL = "Select MEMORY CARD slot. \0\0\0\0";
+static char *saveSysMsgLOADSEL = "Select data to load.\0\0\0\0";
+static char *saveSysMsgLOAD = "Load this data?\0\0\0\0";
+static char *saveSysMsgLOADING1 =
+    "Loading....\0"
+    "Do not remove memory card\0"
+    "(8MB) (for PlayStation%E2)\0"
+    "in MEMORY CARD slot 1.\0";
+static char *saveSysMsgLOADING2 =
+    "Loading....\0"
+    "Do not remove memory card\0"
+    "(8MB) (for PlayStation%E2)\0"
+    "in MEMORY CARD slot 2.\0";
+static char *saveSysMsgLOADEND = "Data loaded.\0\0\0\0";
+static char *saveSysMsgLOADERR = "Load failed.\0\0\0\0";
+static char *saveSysMsgSAVESEL = "Select a place to save.\0\0\0\0";
+static char *saveSysMsgSAVE1 =
+    "Saving....\0"
+    "Do not remove memory card\0"
+    "(8MB) (for PlayStation%E2)\0"
+    "in MEMORY CARD slot 1.\0";
+static char *saveSysMsgSAVE2 =
+    "Saving....\0"
+    "Do not remove memory card\0"
+    "(8MB) (for PlayStation%E2)\0"
+    "in MEMORY CARD slot 2.\0";
+static char *saveSysMsgSAVEEND = "Data saved.\0\0\0\0";
+static char *saveSysMsgSAVEERR = "Save failed.\0\0\0\0";
+static char *saveSysMsgNEWWRITE = "Create new data?\0\0\0\0";
+static char *saveSysMsgOVERWRITE =
+    "Data already exists.\0"
+    "Overwrite data?\0\0\0";
+static char *saveSysMsgFORMAT1 =
+    "Formatting....\0"
+    "Do not remove memory card\0"
+    "(8MB) (for PlayStation%E2)\0"
+    "in MEMORY CARD slot 1.\0";
+static char *saveSysMsgFORMAT2 =
+    "Formatting....\0"
+    "Do not remove memory card\0"
+    "(8MB) (for PlayStation%E2)\0"
+    "in MEMORY CARD slot 2.\0";
+static char *saveSysMsgFORMATEND =
+    "Formatted memory card (8MB)\0"
+    "(for PlayStation%E2).\0\0\0";
+static char *saveSysMsgFORMATERR = "Format failed.\0\0\0\0";
+static char *saveSysMsgMKDIR1 =
+    "Creating save data.\0"
+    "Do not remove memory card\0"
+    "(8MB) (for PlayStation%E2)\0"
+    "in MEMORY CARD slot 1.\0";
+static char *saveSysMsgMKDIR2 =
+    "Creating save data.\0"
+    "Do not remove memory card\0"
+    "(8MB) (for PlayStation%E2)\0"
+    "in MEMORY CARD slot 2.\0";
+static char *saveSysMsgMKDIREND = "Save data created.\0\0\0\0";
+static char *saveSysMsgMKDIRERR = "Data creation failed.\0\0\0\0";
+static char *saveSysMsgClrDataOVERWRITE_10 =
+    "Data about to be overwritten is\0"
+    "#R.hack//INFECTION Clear Data#W.\0"
+    "This is required to transfer data\0"
+    "to the next volume.\0";
+static char *saveSysMsgClrDataOVERWRITE_11 =
+    "Saving will result in loss of\0"
+    "#R.hack//INFECTION Clear Data#W.\0"
+    "Overwrite data?\0\0";
+static char *saveSysMsgClrDataOVERWRITE_20 =
+    "Data about to be overwritten is\0"
+    "#R.hack//MUTATION Clear Data#W.\0"
+    "This is required to transfer data\0"
+    "to the next volume.\0";
+static char *saveSysMsgClrDataOVERWRITE_21 =
+    "Saving will result in loss of\0"
+    "#R.hack//MUTATION Clear Data#W.\0"
+    "Overwrite data?\0\0";
+static char *saveSysMsgClrDataOVERWRITE_30 =
+    "Data about to be overwritten is\0"
+    "#R.hack//OUTBREAK Clear Data#W.\0"
+    "This is required to transfer data\0"
+    "to the next volume.\0";
+static char *saveSysMsgClrDataOVERWRITE_31 =
+    "Saving will result in loss of\0"
+    "#R.hack//OUTBREAK Clear Data#W.\0"
+    "Overwrite data?\0\0";
+static char *saveSysMsgClrDataOVERWRITE_40 =
+    "Data about to be overwritten is\0"
+    "#R.hack//QUARANTINE Clear Data#W.\0\0\0";
+static char *saveSysMsgClrDataOVERWRITE_41 =
+    "Saving will result in loss of\0"
+    "#R.hack//QUARANTINE Clear Data#W.\0"
+    "Overwrite data?\0\0";
+static char *saveSysMsgNODIR =
+    "There is no saved data for this\0"
+    "game. Create new save data?\0\0\0";
+static char *saveSysMsgNODIR_10 =
+    "There is no saved data for\0"
+    ".hack//INFECTION (each volume\0"
+    "requires its own saved data).\0\0";
+static char *saveSysMsgNODIR_11 =
+    "Create new save data for\0"
+    ".hack//INFECTION?\0\0\0";
+static char *saveSysMsgNODIR_20 =
+    "There is no saved data for\0"
+    ".hack//MUTATION (each volume\0"
+    "requires its own saved data).\0\0";
+static char *saveSysMsgNODIR_21 =
+    "Create new save data for\0"
+    ".hack//MUTATION?\0\0\0";
+static char *saveSysMsgNODIR_30 =
+    "There is no saved data for\0"
+    ".hack//OUTBREAK. (each volume\0"
+    "requires its own saved data).\0\0";
+static char *saveSysMsgNODIR_31 =
+    "Create new save data for\0"
+    ".hack//OUTBREAK?\0\0\0";
+static char *saveSysMsgNODIR_40 =
+    "There is no saved data for\0"
+    ".hack//QUARANTINE (each volume\0"
+    "requires its own saved data).\0\0";
+static char *saveSysMsgNODIR_41 =
+    "Create new save data for\0"
+    ".hack//QUARANTINE?\0\0\0";
+static char *saveSysMsgNODIR_10_LD =
+    "There is no .hack//INFECTION\0"
+    "saved data.\0\0\0";
+static char *saveSysMsgNODIR_20_LD =
+    "There is no .hack//MUTATION\0"
+    "saved data.\0\0\0";
+static char *saveSysMsgNODIR_30_LD =
+    "There is no .hack//OUTBREAK\0"
+    "saved data.\0\0\0";
+static char *saveSysMsgNODIR_40_LD =
+    "There is no .hack//QUARANTINE\0"
+    "saved data.\0\0\0";
+static char *saveSysMsgDATA_BRK = "Data is corrupted.\0\0\0\0";
+static char *saveSysMsgNOCARD_Boot =
+    "memory card (8MB) (for PlayStation%E2) is not\0"
+    "inserted. At least 685KB is needed to\0"
+    "save this game.\0"
+    "Start the game anyway?\0";
+static char *saveSysMsgMEMFULL_Boot =
+    "There is not enough space in this memory card\0"
+    "(8MB) (for PlayStation%E2). At least 685KB\0"
+    "is needed to save this game.\0"
+    "Start the game anyway?\0";
+
+// the message of each ccSaveSys result (SAVE_MSG)
+static char *saveSysMsg[64] =
+{
+    0, 0, 0, 0, 0, saveSysMsgNOCARD1, saveSysMsgNOCARD2, saveSysMsgTYPE,
+    saveSysMsgMEMFULL, saveSysMsgMEMFULL2, saveSysMsgNOFORMAT,
+    saveSysMsgNOFORMAT2, saveSysMsgNODIR, saveSysMsgSLOTSEL, 0, 0,
+    saveSysMsgLOADSEL, saveSysMsgLOAD, saveSysMsgLOAD, saveSysMsgLOADING1,
+    saveSysMsgLOADING2, saveSysMsgLOADING1, saveSysMsgLOADING2,
+    saveSysMsgLOADEND, saveSysMsgLOADERR, saveSysMsgSAVESEL, saveSysMsgSAVE1,
+    saveSysMsgSAVE2, saveSysMsgSAVEEND, saveSysMsgSAVEERR, saveSysMsgNEWWRITE,
+    saveSysMsgOVERWRITE, saveSysMsgFORMAT1, saveSysMsgFORMAT2,
+    saveSysMsgFORMATEND, saveSysMsgFORMATERR, saveSysMsgMKDIR1,
+    saveSysMsgMKDIR2, saveSysMsgMKDIREND, saveSysMsgMKDIRERR,
+    saveSysMsgNOCARD_Boot, saveSysMsgMEMFULL_Boot,
+    saveSysMsgClrDataOVERWRITE_10, saveSysMsgClrDataOVERWRITE_11,
+    saveSysMsgClrDataOVERWRITE_20, saveSysMsgClrDataOVERWRITE_21,
+    saveSysMsgClrDataOVERWRITE_30, saveSysMsgClrDataOVERWRITE_31,
+    saveSysMsgClrDataOVERWRITE_40, saveSysMsgClrDataOVERWRITE_41,
+    saveSysMsgNODIR_10, saveSysMsgNODIR_11, saveSysMsgNODIR_20,
+    saveSysMsgNODIR_21, saveSysMsgNODIR_30, saveSysMsgNODIR_31,
+    saveSysMsgNODIR_40, saveSysMsgNODIR_41, saveSysMsgNOFORMAT,
+    saveSysMsgNODIR_10_LD, saveSysMsgNODIR_20_LD, saveSysMsgNODIR_30_LD,
+    saveSysMsgNODIR_40_LD, saveSysMsgDATA_BRK
+};
+
+/*
+================
+ccThSaveSys
+================
+*/
+static void ccThSaveSys( ccTscb *tscb ) /* from the debug info: check the parameter types */
+{
+    tscb->name = "SAVE SYS";
+    while ( 1 )
+    {
+        tscb->Breath( 1 );
+        saveSys->MainProccess();
+    }
+}
+
+/*
+================
+ccSaveSys::ccSaveSys
+================
+*/
+ccSaveSys::ccSaveSys()
+{
+    InitInfo();
+    port = 0;
+    fileNum = 0;
+    result = 4;
+    proccess = 1;
+    operate = 0;
+    tscb = 0;
+}
+
+/*
+================
+ccSaveSys::InitInfo
+================
+*/
+void ccSaveSys::InitInfo()
+{
+    int i;
+    for ( i = 0; i < 12; i++ )
+    {
+        info[i].status = 0;
+        info[i].level = 0;
+        info[i].clearFlag = 0;
+        info[i].parodyFlag = 0;
+        info[i].sum = 0;
+        info[i].playtime = 0;
+        infoPrev[i].status = 0;
+        infoPrev[i].level = 0;
+        infoPrev[i].clearFlag = 0;
+        infoPrev[i].parodyFlag = 0;
+        infoPrev[i].sum = 0;
+        infoPrev[i].playtime = 0;
+    }
+}
+
+/*
+================
+ccSaveSys::CheckRightInfo
+================
+*/
+int ccSaveSys::CheckRightInfo( ccSaveDataInfo *inf )
+{
+    int i;
+    int ret;
+    ret = 1;
+    for ( i = 0; i < 12; i++ )
+    {
+        switch ( inf[i].status )
+        {
+        default:
+            ret = 0;
+            break;
+        case 0:
+            if ( inf[i].level || inf[i].clearFlag || inf[i].parodyFlag
+                || inf[i].sum || inf[i].playtime )
+            {
+                ret = 0;
+            }
+            break;
+        case 1:
+            if ( inf[i].level < 0 || inf[i].level >= 100
+                || inf[i].clearFlag < 0 || inf[i].clearFlag >= 5
+                || inf[i].parodyFlag < 0 || inf[i].parodyFlag >= 2
+                || inf[i].playtime < 0 || inf[i].playtime > 215999940 )
+            {
+                ret = 0;
+            }
+            break;
+        }
+        if ( !ret )
+        {
+            break;
+        }
+    }
+    return ret;
+}
+
+/*
+================
+ccSaveSys::StartReq
+================
+*/
+void ccSaveSys::StartReq( int op )
+{
+    tscb = ccStartThread( (void (*)( void * ))ccThSaveSys, 20, 4096 );
+    result = 4;
+    proccess = 0;
+    operate = op;
+}
+
+/*
+================
+ccSaveSys::EndReq
+================
+*/
+void ccSaveSys::EndReq()
+{
+    if ( tscb )
+    {
+        ccDeleteThread( tscb );
+        tscb = 0;
+    }
+}
+
+/*
+================
+ccSaveSys::SlotSelectReq
+================
+*/
+void ccSaveSys::SlotSelectReq()
+{
+    proccess = 2;
+    result = 13;
+}
+
+/*
+================
+ccSaveSys::LoadInfoReq
+================
+*/
+void ccSaveSys::LoadInfoReq( int pn )
+{
+    InitInfo();
+    proccess = 3;
+    result = 4;
+    port = pn;
+    if ( operate == 2 )
+    {
+        operate = 1;
+    }
+}
+
+/*
+================
+ccSaveSys::LoadInfoPrevReq
+================
+*/
+void ccSaveSys::LoadInfoPrevReq( int pn )
+{
+    InitInfo();
+    result = proccess = 4;
+    operate = 2;
+    port = pn;
+}
+
+/*
+================
+ccSaveSys::LoadSelectReq
+================
+*/
+void ccSaveSys::LoadSelectReq()
+{
+    proccess = 5;
+    result = 16;
+}
+
+/*
+================
+ccSaveSys::LoadDataReq
+================
+*/
+void ccSaveSys::LoadDataReq( int fn )
+{
+    proccess = 6;
+    result = 4;
+    fileNum = fn;
+    if ( operate == 2 )
+    {
+        operate = 1;
+    }
+}
+
+/*
+================
+ccSaveSys::LoadDataPrevReq
+================
+*/
+void ccSaveSys::LoadDataPrevReq( int fn )
+{
+    proccess = 7;
+    result = 4;
+    fileNum = fn;
+    operate = 2;
+}
+
+/*
+================
+ccSaveSys::SaveSelectReq
+================
+*/
+void ccSaveSys::SaveSelectReq()
+{
+    proccess = 10;
+    result = 25;
+}
+
+/*
+================
+ccSaveSys::SaveDataReq
+================
+*/
+void ccSaveSys::SaveDataReq( int fn )
+{
+    proccess = 11;
+    result = 4;
+    fileNum = fn;
+}
+
+/*
+================
+ccSaveSys::BootCheckReq
+================
+*/
+void ccSaveSys::BootCheckReq()
+{
+    proccess = 16;
+    result = 4;
+}
+
+/*
+================
+ccSaveSys::BootCheckProccess
+================
+*/
+#ifdef NON_MATCHING // 00171a80 BootCheckProccess__9ccSaveSysFv
+void ccSaveSys::BootCheckProccess()
+{
+    int chk1;                                // s2
+    int chk0;                                // s1
+    int pr;                                  // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveSys::MainProccess
+================
+*/
+#ifdef NON_MATCHING // 00171c20 MainProccess__9ccSaveSysFv
+void ccSaveSys::MainProccess()
+{
+    int mkdirres;                            // v0
+    int i;                                   // a0
+    int im;                                  // v0
+    unsigned char *sdc;                      // v1
+    unsigned short sum1;                     // v0
+    unsigned short sum0;                     // s1
+    // int i;                                   // v1
+    // int im;                                  // v0
+    // unsigned char *sdc;                      // s2
+    // unsigned short sum1;                     // v0
+    // unsigned short sum0;                     // a0
+    // int i;                                   // v1
+    // int im;                                  // v0
+    // unsigned char *sdc;                      // v0
+    // unsigned short sum1;                     // v0
+    // unsigned short sum0;                     // a0
+    // int i;                                   // t0
+    // int i;                                   // t0
+    int vol;                                 // s1
+    ccSaveData *sd;                          // v0
+    ccSaveDataInfo *info;                    // v0
+    ccSaveDataInfo infoTemp[12];             // sp+80
+    int ret;                                 // v0
+    int chk;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveSys::NextProccess
+================
+*/
+#ifdef NON_MATCHING // 00173f90 NextProccess__9ccSaveSysFi
+void ccSaveSys::NextProccess( int sel )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveSys::GetMessage
+================
+*/
+char *ccSaveSys::GetMessage( int pn )
+{
+    char *str;
+    str = saveSysMsg[pn & 0xfff];
+    return str;
+}
+
+/*
+================
+ccSaveData::ccSaveData
+================
+*/
+ccSaveData::ccSaveData()
+{
+    int i;
+    char *sdc;
+    for ( i = 0; i < sizeof( ccSaveData ); i++ )
+    {
+        sdc = (char *)this + i;
+        *sdc = 0;
+    }
+    Init( 0 );
+}
+
+/*
+================
+ccSaveData::~ccSaveData
+================
+*/
+ccSaveData::~ccSaveData()
+{
+
+}
+
+/*
+================
+ccSaveData::Init
+================
+*/
+#ifdef NON_MATCHING // 001743d0 Init__10ccSaveDataFi
+void ccSaveData::Init( int flag )
+{
+    GROWTH_PARAM *g;                         // v0
+    short *sl;                               // a0
+    ccItemList *il;                          // a0
+    int j;                                   // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::NewGame
+================
+*/
+#ifdef NON_MATCHING // 00174d70 NewGame__10ccSaveDataFi
+void ccSaveData::NewGame( int f )
+{
+    char *nl;                                // t1
+    ccCharBaseParam *base;                   // a0
+    ccSpcParam *d;                           // v0
+    ccSpcParamData *s;                       // v1
+    int j;                                   // t0
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::LoadGame
+================
+*/
+#ifdef NON_MATCHING // 00175110 LoadGame__10ccSaveDataFv
+void ccSaveData::LoadGame()
+{
+    int j;                                   // t1
+    char *nl;                                // t0
+    ccSpcParamData *s;                       // a3
+    ccCharBaseParam *base;                   // v1
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::ConvGame
+================
+*/
+#ifdef NON_MATCHING // 001752a0 ConvGame__10ccSaveDataFv
+void ccSaveData::ConvGame()
+{
+    short *sl;                               // a1
+    ccItemList *il;                          // a1
+    ccSpcParam *d;                           // a0
+    ccSpcParamData *s;                       // v1
+    int j;                                   // a0
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::SetDefaultWord
+================
+*/
+#ifdef NON_MATCHING // 00175500 SetDefaultWord__10ccSaveDataFv
+void ccSaveData::SetDefaultWord()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::InitSpcParam
+================
+*/
+#ifdef NON_MATCHING // 00175d30 InitSpcParam__10ccSaveDataFv
+void ccSaveData::InitSpcParam()
+{
+    ccItemList *il;                          // s2
+    ccSpcParam *spc;                         // v0
+    ccItemList *il1;                         // s3
+    int j;                                   // s2
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::SetSpcBaseMsg
+================
+*/
+#ifdef NON_MATCHING // 00176200 SetSpcBaseMsg__10ccSaveDataFv
+void ccSaveData::SetSpcBaseMsg()
+{
+    ccCharBaseParam *base;                   // v0
+    int i;                                   // a2
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::SetSpcItemTown
+================
+*/
+#ifdef NON_MATCHING // 00176260 SetSpcItemTown__10ccSaveDataFv
+void ccSaveData::SetSpcItemTown()
+{
+    int n;                                   // s4
+    int pr;                                  // s1
+    // int pr;                                  // v0
+    int vpr;                                 // v0
+    int j;                                   // s3
+    int vpn;                                 // s5
+    int vp;                                  // v0
+    int dn;                                  // fp
+    int mn;                                  // s7
+    ccSpcParam *spc;                         // v0
+    ccItemList *il1;                         // s2
+    ccItemList *il0;                         // sp+160
+    ccItemList *il;                          // s1
+    // int j;                                   // s3
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::InitTradeItem
+================
+*/
+#ifdef NON_MATCHING // 00176610 InitTradeItem__10ccSaveDataFv
+void ccSaveData::InitTradeItem()
+{
+    int j;                                   // t0
+    int i;                                   // a3
+    // int j;                                   // t0
+    ccTradeList *tl;                         // a1
+    ccItemList *il;                          // a3
+    // int i;                                   // a2
+    // int j;                                   // t0
+    // ccTradeList *tl;                         // a1
+    // ccItemList *il;                          // a3
+    // int i;                                   // a2
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::SetTradeItemTown
+================
+*/
+#ifdef NON_MATCHING // 001767a0 SetTradeItemTown__10ccSaveDataFv
+void ccSaveData::SetTradeItemTown()
+{
+    int j;                                   // a1
+    ccItemList *ilt;                         // v0
+    // int j;                                   // s3
+    short *fe0;                              // a0
+    short *fe;                               // s2
+    int im;                                  // s1
+    int id;                                  // v1
+    int ca;                                  // s7
+    // int j;                                   // a0
+    ccTradeList *tl;                         // v1
+    ccItemList *il;                          // s0
+    int i;                                   // s6
+    // int j;                                   // a3
+    // ccTradeList *tl;                         // a0
+    // ccItemList *il;                          // a2
+    // int i;                                   // a1
+    // TODO
+}
+#endif
+
+/*
+================
+ccCheckSkillCount
+================
+*/
+#ifdef NON_MATCHING // 00176ce0 ccCheckSkillCount__FP11ccEquipmentiP10ccSpcParam
+int ccCheckSkillCount( ccEquipment *eq, int sn, ccSpcParam *d )
+{
+    int i;                                   // v1
+    int ret;                                 // s0
+    ccEquipmentParam *eqp;                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::GetEquipmentNum
+================
+*/
+#ifdef NON_MATCHING // 00176f50 GetEquipmentNum__10ccSaveDataFii
+int ccSaveData::GetEquipmentNum( int id, int type )
+{
+    ccEquipment *eq;                         // v0
+    ccSpcParam *d;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetEquipmentNum
+================
+*/
+#ifdef NON_MATCHING // 00176fa0 ccGetEquipmentNum__FP11ccEquipmenti
+int ccGetEquipmentNum( ccEquipment *eq, int type )
+{
+    int e;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::ChangeEquipment
+================
+*/
+#ifdef NON_MATCHING // 00177010 ChangeEquipment__10ccSaveDataFiii
+void ccSaveData::ChangeEquipment( int id, int type, int e )
+{
+    ccEquipment *eq;                         // v1
+    ccSpcParam *d;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccChangeEquipment
+================
+*/
+#ifdef NON_MATCHING // 00177070 ccChangeEquipment__FP11ccEquipmentPsiiP10ccSpcParam
+void ccChangeEquipment( ccEquipment *eq, short *sl, int type, int e, ccSpcParam *d )
+{
+    short list[3];                           // sp+168
+    int j;                                   // v1
+    int i;                                   // s1
+    ccEquipmentParam *eqp;                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::AddSkill
+================
+*/
+#ifdef NON_MATCHING // 00177550 AddSkill__10ccSaveDataFii
+void ccSaveData::AddSkill( int pid, int n )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccAddSkill
+================
+*/
+#ifdef NON_MATCHING // 00177590 ccAddSkill__FPsi
+void ccAddSkill( short *sl, int n )
+{
+    int j;                                   // a2
+    int i;                                   // t0
+    // int i;                                   // a2
+    int ix;                                  // a3
+    short sls[20];                           // sp
+    // TODO
+}
+#endif
+
+/*
+================
+ccDelSkill
+================
+*/
+#ifdef NON_MATCHING // 001776e0 ccDelSkill__FPsi
+void ccDelSkill( short *sl, int n )
+{
+    int i;                                   // a2
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::AddItem
+================
+*/
+#ifdef NON_MATCHING // 00177730 AddItem__10ccSaveDataFiiii
+void ccSaveData::AddItem( int pid, int ca, int iid, int n )
+{
+    int j;                                   // t1
+    // int j;                                   // t5
+    int ix;                                  // t4
+    int i;                                   // t3
+    int c;                                   // t2
+    int in;                                  // a0
+    // int i;                                   // t3
+    ccItemList ils[40];                      // sp
+    ccItemList *il1;                         // t2
+    ccItemList *il0;                         // t1
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::GetItemNum
+================
+*/
+#ifdef NON_MATCHING // 00177990 GetItemNum__10ccSaveDataFiii
+int ccSaveData::GetItemNum( int pid, int ca, int iid )
+{
+    int i;                                   // a1
+    ccItemList *il;                          // a0
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::GetItemSlot
+================
+*/
+#ifdef NON_MATCHING // 00177a20 GetItemSlot__10ccSaveDataFi
+int ccSaveData::GetItemSlot( int pid )
+{
+    int i;                                   // a1
+    ccItemList *il;                          // a0
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::GetPlItemSlot
+================
+*/
+#ifdef NON_MATCHING // 00177a90 GetPlItemSlot__10ccSaveDataFv
+int ccSaveData::GetPlItemSlot()
+{
+    int i;                                   // a1
+    ccItemList *il;                          // a0
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::DelItem
+================
+*/
+#ifdef NON_MATCHING // 00177af0 DelItem__10ccSaveDataFiiii
+void ccSaveData::DelItem( int pid, int ca, int iid, int n )
+{
+    int i;                                   // a1
+    ccItemList *il;                          // a0
+    int n0;                                  // v1
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::AddPlItem
+================
+*/
+#ifdef NON_MATCHING // 00177bc0 AddPlItem__10ccSaveDataFiii
+void ccSaveData::AddPlItem( int ca, int iid, int n )
+{
+    int j;                                   // t1
+    // int j;                                   // t5
+    int ix;                                  // t4
+    int i;                                   // t3
+    int c;                                   // t2
+    // int i;                                   // t3
+    ccItemList ils[99];                      // sp
+    ccItemList *il1;                         // t2
+    ccItemList *il0;                         // v1
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::DelPlItem
+================
+*/
+#ifdef NON_MATCHING // 00177dd0 DelPlItem__10ccSaveDataFiii
+void ccSaveData::DelPlItem( int ca, int iid, int n )
+{
+    int i;                                   // t0
+    ccItemList *il;                          // a0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::GetPlItemNum
+================
+*/
+#ifdef NON_MATCHING // 00177e50 GetPlItemNum__10ccSaveDataFii
+int ccSaveData::GetPlItemNum( int ca, int iid )
+{
+    int i;                                   // a3
+    ccItemList *il;                          // a0
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::AddFriendship
+================
+*/
+#ifdef NON_MATCHING // 00177eb0 AddFriendship__10ccSaveDataFii
+void ccSaveData::AddFriendship( int sid, int num )
+{
+    ccSpcParam *d;                           // a1
+    int lim[5];                              // sp
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::DelSpcTradeList
+================
+*/
+#ifdef NON_MATCHING // 00177f40 DelSpcTradeList__10ccSaveDataFii
+void ccSaveData::DelSpcTradeList( int pid, int n )
+{
+    ccItemList *il;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::DelNpcTradeList
+================
+*/
+#ifdef NON_MATCHING // 00177f70 DelNpcTradeList__10ccSaveDataFii
+void ccSaveData::DelNpcTradeList( int pid, int n )
+{
+    ccItemList *il;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::CheckWriteBbs
+================
+*/
+#ifdef NON_MATCHING // 00177fa0 CheckWriteBbs__10ccSaveDataFRiRi
+void ccSaveData::CheckWriteBbs( int &t, int &m )
+{
+    int mn;                                  // t1
+    int tn;                                  // t0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::CheckEventEntry
+================
+*/
+#ifdef NON_MATCHING // 00178030 CheckEventEntry__10ccSaveDataFi
+int ccSaveData::CheckEventEntry( int num )
+{
+    int fn;                                  // v0
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::ClearEventEntry
+================
+*/
+#ifdef NON_MATCHING // 001780d0 ClearEventEntry__10ccSaveDataFi
+void ccSaveData::ClearEventEntry( int num )
+{
+    int fn;                                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::SetGateList
+================
+*/
+#ifdef NON_MATCHING // 00178160 SetGateList__10ccSaveDataFii
+void ccSaveData::SetGateList( int t, int n )
+{
+    int i;                                   // t0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::SetGateRecord
+================
+*/
+#ifdef NON_MATCHING // 00178250 SetGateRecord__10ccSaveDataFii
+void ccSaveData::SetGateRecord( int t, int n )
+{
+    int i;                                   // t0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::CheckFountain
+================
+*/
+#ifdef NON_MATCHING // 001782f0 CheckFountain__10ccSaveDataFi
+int ccSaveData::CheckFountain( int w )
+{
+    int i;                                   // a2
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::SetFountain
+================
+*/
+#ifdef NON_MATCHING // 00178350 SetFountain__10ccSaveDataFi
+void ccSaveData::SetFountain( int w )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::CheckAreaBan
+================
+*/
+#ifdef NON_MATCHING // 00178400 CheckAreaBan__10ccSaveDataFiiii
+int ccSaveData::CheckAreaBan( int field, int dungeon, int floor, int block )
+{
+    int i;                                   // t2
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::SetAreaBan
+================
+*/
+#ifdef NON_MATCHING // 00178480 SetAreaBan__10ccSaveDataFiiii
+void ccSaveData::SetAreaBan( int field, int dungeon, int floor, int block )
+{
+    int i;                                   // t3
+    // int i;                                   // t2
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::ClearAreaBan
+================
+*/
+#ifdef NON_MATCHING // 00178570 ClearAreaBan__10ccSaveDataFiiii
+void ccSaveData::ClearAreaBan( int field, int dungeon, int floor, int block )
+{
+    int i;                                   // t2
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::SetSoundEnv
+================
+*/
+#ifdef NON_MATCHING // 00178600 SetSoundEnv__10ccSaveDataFv
+void ccSaveData::SetSoundEnv()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::CheckTradeCount
+================
+*/
+#ifdef NON_MATCHING // 00178680 CheckTradeCount__10ccSaveDataFii
+int ccSaveData::CheckTradeCount( int charType, int id )
+{
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::AddTradeCount
+================
+*/
+#ifdef NON_MATCHING // 00178700 AddTradeCount__10ccSaveDataFii
+void ccSaveData::AddTradeCount( int charType, int id )
+{
+    int idn;                                 // a3
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::AddLvErosion
+================
+*/
+#ifdef NON_MATCHING // 001787a0 AddLvErosion__10ccSaveDataFif
+void ccSaveData::AddLvErosion( int n, float f )
+{
+    int erosionTbl[16];                      // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::SetTimeIdolRank
+================
+*/
+#ifdef NON_MATCHING // 00178870 SetTimeIdolRank__10ccSaveDataFiPcPc
+void ccSaveData::SetTimeIdolRank( int r, char *n, char *t )
+{
+    int i;                                   // v0
+    int ro;                                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::CheckTimeIdolRankIn
+================
+*/
+#ifdef NON_MATCHING // 001789a0 CheckTimeIdolRankIn__10ccSaveDataFi
+int ccSaveData::CheckTimeIdolRankIn( int t )
+{
+    int tt;                                  // v0
+    int s;                                   // v0
+    int m;                                   // s2
+    int h;                                   // s6
+    char *strt;                              // s5
+    int i;                                   // s1
+    int ret;                                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::CheckMail
+================
+*/
+#ifdef NON_MATCHING // 00178ac0 CheckMail__10ccSaveDataFi
+int ccSaveData::CheckMail( int num )
+{
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::NewMail
+================
+*/
+#ifdef NON_MATCHING // 00178af0 NewMail__10ccSaveDataFi
+void ccSaveData::NewMail( int num )
+{
+    int i;                                   // a2
+    // int i;                                   // a2
+    // TODO
+}
+#endif
+
+/*
+================
+ccSaveData::ReadNewMail
+================
+*/
+#ifdef NON_MATCHING // 00178b80 ReadNewMail__10ccSaveDataFi
+void ccSaveData::ReadNewMail( int num )
+{
+    int i;                                   // a2
+    // int i;                                   // a2
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetItemName
+================
+*/
+#ifdef NON_MATCHING // 00178c10 ccGetItemName__Fii
+char *ccGetItemName( int category, int id )
+{
+    char *str;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetItemName
+================
+*/
+#ifdef NON_MATCHING // 00178c90 ccGetItemName__FP10ccItemList
+char *ccGetItemName( ccItemList *il )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetItemComment
+================
+*/
+#ifdef NON_MATCHING // 00178d10 ccGetItemComment__Fii
+char *ccGetItemComment( int category, int id )
+{
+    char *str;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetItemIcon
+================
+*/
+#ifdef NON_MATCHING // 00178d90 ccGetItemIcon__Fii
+int ccGetItemIcon( int category, int  )
+{
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetItemIcon
+================
+*/
+#ifdef NON_MATCHING // 00178e80 ccGetItemIcon__FP10ccItemList
+int ccGetItemIcon( ccItemList *il )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetItemPrice
+================
+*/
+#ifdef NON_MATCHING // 00178eb0 ccGetItemPrice__Fii
+int ccGetItemPrice( int category, int id )
+{
+    int r;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetItemPrice
+================
+*/
+#ifdef NON_MATCHING // 00178f30 ccGetItemPrice__FP10ccItemList
+int ccGetItemPrice( ccItemList *il )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetItemTradeRate
+================
+*/
+#ifdef NON_MATCHING // 00178fb0 ccGetItemTradeRate__FPsii
+int ccGetItemTradeRate( short *tbl, int category, int id )
+{
+    ccEquipmentParam *ep;                    // v0
+    int ret;                                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetItemEditCode
+================
+*/
+#ifdef NON_MATCHING // 00179100 ccGetItemEditCode__Fi
+int ccGetItemEditCode( int code )
+{
+    int i;                                   // a1
+    // int i;                                   // a0
+    int ipn;                                 // v1
+    ccEquipmentParam *ep;                    // v0
+    ccItemParam *ip;                         // s2
+    int low;                                 // s1
+    int hi;                                  // s0
+    // TODO
+}
+#endif
+
+// __sinit_sdmng.cpp: the compiler's static initializer for this unit's globals
+

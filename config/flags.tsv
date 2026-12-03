@@ -146,7 +146,7 @@ source/roottown.cpp	-O2,p	probe (~ROOTTOWN: the loop-exit nops need -O2,p)
 source/roottown.h	-O2	default
 source/rtownnpc.cpp	-O2	delay 0/15
 source/savedata.cpp	-O2	delay 0/20
-source/sdmng.cpp	-O2	delay 0/57
+source/sdmng.cpp	-O2,p -inline auto	default
 source/skill.cpp	-O2	delay 0/53
 source/sndSYS.CPP	-O2	delay 0/28
 source/sndlib.cpp	-O2	delay 0/51
