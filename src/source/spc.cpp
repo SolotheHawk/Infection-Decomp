@@ -2226,13 +2226,6 @@ int ccSpcRegistryNum()
 ccSpcCheckLevelUp
 ================
 */
-// OPEN: does not compile: needs extern ccLevelUpTbl LevelUpParamTbl[18]; in
-// LvUpPar.h. Checked on a scratch copy of the headers: as written 6 of 107
-// words (register/schedule); exact when the two party bit tests are inline
-// accessors of ccSaveData returning partyMemberFlag & ( 1 << n ) and
-// partyMemberExp & ( 1 << n ).
-#ifdef NON_MATCHING // 005a1630 ccSpcCheckLevelUp__Fv
-#if 0 // does not compile until the header declares it
 void ccSpcCheckLevelUp()
 {
     int n;
@@ -2246,8 +2239,8 @@ void ccSpcCheckLevelUp()
     }
     for ( n = 1; n < 18; n++ )
     {
-        if ( ( saveData->partyMemberFlag & ( 1 << n ) ) &&
-             ( saveData->partyMemberExp & ( 1 << n ) ) &&
+        if ( saveData->CheckPartyMember( n ) &&
+             saveData->CheckPartyMemberExp( n ) &&
              checkPartyMenberNum( n ) == -1 )
         {
             p = &saveData->spcParam[n];
@@ -2272,18 +2265,12 @@ void ccSpcCheckLevelUp()
         }
     }
 }
-#endif
-#endif
 
 /*
 ================
 ccSpcShoutOperationName
 ================
 */
-// OPEN: does not compile: needs extern ccChatMsg *ccChat; in message.h. Exact
-// as written on a scratch copy of the headers carrying that declaration.
-#ifdef NON_MATCHING // 005a17e0 ccSpcShoutOperationName__Fv
-#if 0 // does not compile until the header declares it
 void ccSpcShoutOperationName()
 {
     char chatText[40];
@@ -2319,8 +2306,6 @@ void ccSpcShoutOperationName()
         spcOpnCnt = 60;
     }
 }
-#endif
-#endif
 
 /*
 ================

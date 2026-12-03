@@ -20,4 +20,6 @@ struct ccLevelUpTbl
     ccTolerance tolerance;                       // 0x20
 };
 
+extern ccLevelUpTbl LevelUpParamTbl[18];
+
 #endif // LVUPPAR_H

@@ -163,6 +163,9 @@ public:
     char strWinMode;                             // 0x8430
     char cameraMode;                             // 0x8431
     char reserved[250];                          // 0x8432
+    // invented names: inline bit tests (ccSpcCheckLevelUp)
+    int CheckPartyMember( int n ) { return partyMemberFlag & ( 1 << n ); }
+    int CheckPartyMemberExp( int n ) { return partyMemberExp & ( 1 << n ); }
 };
 
 class ccSaveSys

@@ -98,4 +98,6 @@ public:
 
 extern ccMessage *ccMsg;          // message.cpp
 
+extern ccChatMsg *ccChat;
+
 #endif // MESSAGE_H
