@@ -14,6 +14,7 @@
 #include "source/sndSYS.h"
 #include "source/sndlib.h"
 #include "source/tradelst.h"
+#include "system/font.h"
 #include "system/syspad.h"
 #include "system/system.h"
 #include "system/thread.h"
@@ -2494,60 +2495,97 @@ void ccSaveData::SetTimeIdolRank( int r, char *n, char *t )
 ccSaveData::CheckTimeIdolRankIn
 ================
 */
-#ifdef NON_MATCHING // 001789a0 CheckTimeIdolRankIn__10ccSaveDataFi
 int ccSaveData::CheckTimeIdolRankIn( int t )
 {
-    int tt;                                  // v0
-    int s;                                   // v0
-    int m;                                   // s2
-    int h;                                   // s6
-    char *strt;                              // s5
-    int i;                                   // s1
-    int ret;                                 // s0
-    // TODO
+    int ret;
+    int i;
+    char *strt;
+    int h;
+    int m;
+    int s;
+    int tt;
+    ret = -1;
+    for ( i = 0; i < 5; i++ )
+    {
+        strt = timeIdolRankStr[i][1];
+        h = sjis2dec( strt );
+        m = sjis2dec( strt + 3 );
+        s = sjis2dec( strt + 6 );
+        tt = h * 216000 + m * 3600 + s * 60;
+        if ( t < tt )
+        {
+            ret = i;
+            break;
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccSaveData::CheckMail
 ================
 */
-#ifdef NON_MATCHING // 00178ac0 CheckMail__10ccSaveDataFi
 int ccSaveData::CheckMail( int num )
 {
-    int ret;                                 // v0
-    // TODO
+    int ret;
+    ret = mailList[num];
+    if ( ret == 1 )
+    {
+        mailList[num] = 2;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccSaveData::NewMail
 ================
 */
-#ifdef NON_MATCHING // 00178af0 NewMail__10ccSaveDataFi
 void ccSaveData::NewMail( int num )
 {
-    int i;                                   // a2
-    // int i;                                   // a2
-    // TODO
+    for ( int i = 0; i < 512; i++ )
+    {
+        if ( mailOrderList[i] == num )
+        {
+            return;
+        }
+    }
+    mailList[num] = 1;
+    for ( int i = 0; i < 512; i++ )
+    {
+        if ( mailOrderList[i] < 0 )
+        {
+            mailOrderList[i] = num;
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccSaveData::ReadNewMail
 ================
 */
-#ifdef NON_MATCHING // 00178b80 ReadNewMail__10ccSaveDataFi
 void ccSaveData::ReadNewMail( int num )
 {
-    int i;                                   // a2
-    // int i;                                   // a2
-    // TODO
+    for ( int i = 0; i < 512; i++ )
+    {
+        if ( mailOrderList[i] == num )
+        {
+            return;
+        }
+    }
+    mailList[num] = 4;
+    for ( int i = 0; i < 512; i++ )
+    {
+        if ( mailOrderList[i] < 0 )
+        {
+            mailOrderList[i] = num;
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
