@@ -5,6 +5,10 @@
 #include <stdlib.h>
 
 #include "source/calc.h"
+#include "system/system.h"
+#include "sdk/libvu0.h"
+#include "source/hit.h"
+#include "source/boss02.h"
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 
@@ -178,17 +182,106 @@ void BreakMirror::SetData()
 BreakMirror::Mbreak
 ================
 */
-#ifdef NON_MATCHING // 005163d0 Mbreak__11BreakMirrorFv
+#ifdef NON_MATCHING // 005163d0 Mbreak__11BreakMirrorFv OPEN: 41 of 359 words, referent and register: boss.h's ccBoss vptr is at 0x1ac, retail's at 0x29324
+// Open: with ccBoss's virtuals moved to the gap at 0x29324 (and actPos made sceVu0FVECTOR) 6 words
+// are left: retail compiles the first test of the piece's rest as c.le.s, and masks check with
+// andi 0xff before testing it at i == 59 (a redundant "check & 0xff" is exact there: not source).
 void BreakMirror::Mbreak()
 {
-    float hi;                                // $f20
-    int i;                                   // s0
-    unsigned char check;                     // v0
-    unsigned char Flg[60];                   // sp+160
-    float Mat[4][4];                         // sp+96
-    float tes[4];                            // sp+80
-    float pos[4];                            // sp+64
-    // TODO
+    float pos[4];
+    float tes[4];
+    float Mat[4][4];
+    unsigned char check;
+    int i;
+    float hi;
+
+    sceVu0UnitMatrix( Mat );
+    ccVu0ClearVector( pos );
+    ccVu0ClearVector( tes );
+    unsigned char Flg[60] = { 0 };
+    if ( SetPointFlg )
+    {
+        SlaveMaster->GetPosRot( &Nut_Pos, &Nut_Rot );
+        SetPointFlg = 0;
+    }
+    for ( i = 0; i < 60; i++ )
+    {
+        ccVu0ClearVector( m_pos[i] );
+        VX[i] = VX[i] + AX * dt;
+        VZ[i] = VZ[i] + AZ * dt;
+        X[i] += VX[i] * dt;
+        Z[i] += VZ[i] * dt;
+        m_pos[i][0] = X[i];
+        m_pos[i][1] = 0.0f;
+        m_pos[i][2] = Z[i];
+        m_rot[i][0] += spin[i][0];
+        m_rot[i][2] += spin[i][2];
+        if ( m_rot[i][0] > PI )
+        {
+            m_rot[i][0] -= 2.0f * PI;
+        }
+        if ( m_rot[i][1] > PI )
+        {
+            m_rot[i][1] -= 2.0f * PI;
+        }
+        if ( m_rot[i][2] > PI )
+        {
+            m_rot[i][2] -= 2.0f * PI;
+        }
+        if ( m_rot[i][0] < -PI )
+        {
+            m_rot[i][0] += 2.0f * PI;
+        }
+        if ( m_rot[i][1] < -PI )
+        {
+            m_rot[i][1] += 2.0f * PI;
+        }
+        if ( m_rot[i][2] < -PI )
+        {
+            m_rot[i][2] += 2.0f * PI;
+        }
+        sceVu0RotMatrixZ( Mat, Mat, -PI / 2.0f );
+        sceVu0RotMatrixZ( Mat, Mat, Zrot[i] );
+        sceVu0ApplyMatrix( tes, Mat, m_pos[i] );
+        sceVu0AddVector( tes, tes, Nut_Pos );
+        if ( tes[2] < 5.0f && VZ[i] < 0.0f )
+        {
+            hi = ccLandHitCheck( tes, 0x20000000 );
+            if ( tes[2] < hi )
+            {
+                VX[i] = VX[i] * 0.7;
+                VZ[i] = -bound * VZ[i];
+                tes[2] = hi;
+            }
+        }
+        Mirclump[i]->SetMatrix_PosRotZYX( tes, m_rot[i] );
+        if ( ( 20.0f > VX[i] ) | ( tes[2] < -300.0f ) )
+        {
+            Flg[i] = 0;
+        }
+        else
+        {
+            Flg[i] = 1;
+        }
+        if ( Flg[i] == 1 )
+        {
+            SlaveMaster->DrawPartsClump( Mirclump[i] );
+        }
+    }
+    for ( i = 0; i < 60; i++ )
+    {
+        check = Flg[i];
+        switch ( check )
+        {
+        case 0:
+            if ( i == 59 && !check )
+            {
+                f = 2;
+            }
+            continue;
+        }
+        break;
+    }
 }
 #endif
 
