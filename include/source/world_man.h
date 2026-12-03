@@ -59,7 +59,7 @@ public:
     int ShowMap();
     void SetLastStage();
     void AwakeDistantLight();
-    WORDPARAM *GetWordParamPtr( int part, int id, int  );
+    WORDPARAM *GetWordParamPtr( int , int part, int id );
     void Get3DPos( float *pos3d, float *pos2d );
     void Quit();
     void SetStartPos( float *pos );

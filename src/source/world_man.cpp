@@ -1017,81 +1017,722 @@ void WORLD_MAN::Get2DMapInfo( int *data )
 WORLD_MAN::GetWordParamPtr
 ================
 */
-#ifdef NON_MATCHING // 001a2340 GetWordParamPtr__9WORLD_MANFiii
-WORDPARAM *WORLD_MAN::GetWordParamPtr( int part, int id, int  )
+WORDPARAM *WORLD_MAN::GetWordParamPtr( int , int part, int id )
 {
-    int num;                                 // a0
-    int i;                                   // t0
-    WORDPARAM *top;                          // v1
-    WORDPARAM *res;                          // v0
-    // TODO
+    WORDPARAM *res;
+    WORDPARAM *top;
+    int i;
+    int num;
+
+    switch ( part )
+    {
+    case 0:
+        top = word_a1;
+        num = sizeof( word_a1 ) / sizeof( word_a1[0] );
+        break;
+    case 1:
+        top = word_b1;
+        num = sizeof( word_b1 ) / sizeof( word_b1[0] );
+        break;
+    case 2:
+        top = word_c1;
+        num = sizeof( word_c1 ) / sizeof( word_c1[0] );
+        break;
+    }
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+
+    switch ( part )
+    {
+    case 0:
+        top = word_a2;
+        num = sizeof( word_a2 ) / sizeof( word_a2[0] );
+        break;
+    case 1:
+        top = word_b2;
+        num = sizeof( word_b2 ) / sizeof( word_b2[0] );
+        break;
+    case 2:
+        top = word_c2;
+        num = sizeof( word_c2 ) / sizeof( word_c2[0] );
+        break;
+    }
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+
+    switch ( part )
+    {
+    case 0:
+        top = word_a3;
+        num = sizeof( word_a3 ) / sizeof( word_a3[0] );
+        break;
+    case 1:
+        top = word_b3;
+        num = sizeof( word_b3 ) / sizeof( word_b3[0] );
+        break;
+    case 2:
+        top = word_c3;
+        num = sizeof( word_c3 ) / sizeof( word_c3[0] );
+        break;
+    }
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+
+    switch ( part )
+    {
+    case 0:
+        top = word_a4;
+        num = sizeof( word_a4 ) / sizeof( word_a4[0] );
+        break;
+    case 1:
+        top = word_b4;
+        num = sizeof( word_b4 ) / sizeof( word_b4[0] );
+        break;
+    case 2:
+        top = word_c4;
+        num = sizeof( word_c4 ) / sizeof( word_c4[0] );
+        break;
+    }
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 WORLD_MAN::GetWordParamPtr
 ================
 */
-#ifdef NON_MATCHING // 001a25d0 GetWordParamPtr__9WORLD_MANFi
 WORDPARAM *WORLD_MAN::GetWordParamPtr( int id )
 {
-    int num;                                 // v0
-    int i;                                   // a0
-    WORDPARAM *top;                          // v1
-    WORDPARAM *res;                          // v0
-    // TODO
+    WORDPARAM *res;
+    WORDPARAM *top;
+    int i;
+    int num;
+
+    top = word_a1;
+    num = sizeof( word_a1 ) / sizeof( word_a1[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+
+    top = word_b1;
+    num = sizeof( word_b1 ) / sizeof( word_b1[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+
+    top = word_c1;
+    num = sizeof( word_c1 ) / sizeof( word_c1[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+
+    top = word_a2;
+    num = sizeof( word_a2 ) / sizeof( word_a2[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+
+    top = word_b2;
+    num = sizeof( word_b2 ) / sizeof( word_b2[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+
+    top = word_c2;
+    num = sizeof( word_c2 ) / sizeof( word_c2[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+
+    top = word_a3;
+    num = sizeof( word_a3 ) / sizeof( word_a3[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+
+    top = word_b3;
+    num = sizeof( word_b3 ) / sizeof( word_b3[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+
+    top = word_c3;
+    num = sizeof( word_c3 ) / sizeof( word_c3[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+
+    top = word_a4;
+    num = sizeof( word_a4 ) / sizeof( word_a4[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+
+    top = word_b4;
+    num = sizeof( word_b4 ) / sizeof( word_b4[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+
+    top = word_c4;
+    num = sizeof( word_c4 ) / sizeof( word_c4[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return res;
+        }
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 WORLD_MAN::GetWordParamFromEvCode
 ================
 */
-#ifdef NON_MATCHING // 001a29a0 GetWordParamFromEvCode__9WORLD_MANFii
 WORDPARAM *WORLD_MAN::GetWordParamFromEvCode( int evcode, int part )
 {
-    EVENTAREA_INFO *info;                    // v0
-    int num;                                 // v0
-    int i;                                   // s1
-    WORDPARAM *top;                          // s0
-    WORDPARAM *res;                          // v0
-    // TODO
+    EVENTAREA_INFO *info;
+    WORDPARAM *res;
+    WORDPARAM *top;
+    int i;
+    int num;
+
+    info = SearchEventAreaInfo( evcode );
+
+    switch ( part )
+    {
+    case 0:
+        top = word_a1;
+        num = sizeof( word_a1 ) / sizeof( word_a1[0] );
+        for ( i = 0; i < num; i++ )
+        {
+            res = &top[i];
+            if ( strcmp( res->word, info->wordA ) == 0 )
+            {
+                return res;
+            }
+        }
+        break;
+    case 1:
+        top = word_b1;
+        num = sizeof( word_b1 ) / sizeof( word_b1[0] );
+        for ( i = 0; i < num; i++ )
+        {
+            res = &top[i];
+            if ( strcmp( res->word, info->wordB ) == 0 )
+            {
+                return res;
+            }
+        }
+        break;
+    case 2:
+        top = word_c1;
+        num = sizeof( word_c1 ) / sizeof( word_c1[0] );
+        for ( i = 0; i < num; i++ )
+        {
+            res = &top[i];
+            if ( strcmp( res->word, info->wordC ) == 0 )
+            {
+                return res;
+            }
+        }
+        break;
+    }
+
+    switch ( part )
+    {
+    case 0:
+        top = word_a2;
+        num = sizeof( word_a2 ) / sizeof( word_a2[0] );
+        for ( i = 0; i < num; i++ )
+        {
+            res = &top[i];
+            if ( strcmp( res->word, info->wordA ) == 0 )
+            {
+                return res;
+            }
+        }
+        break;
+    case 1:
+        top = word_b2;
+        num = sizeof( word_b2 ) / sizeof( word_b2[0] );
+        for ( i = 0; i < num; i++ )
+        {
+            res = &top[i];
+            if ( strcmp( res->word, info->wordB ) == 0 )
+            {
+                return res;
+            }
+        }
+        break;
+    case 2:
+        top = word_c2;
+        num = sizeof( word_c2 ) / sizeof( word_c2[0] );
+        for ( i = 0; i < num; i++ )
+        {
+            res = &top[i];
+            if ( strcmp( res->word, info->wordC ) == 0 )
+            {
+                return res;
+            }
+        }
+        break;
+    }
+
+    switch ( part )
+    {
+    case 0:
+        top = word_a3;
+        num = sizeof( word_a3 ) / sizeof( word_a3[0] );
+        for ( i = 0; i < num; i++ )
+        {
+            res = &top[i];
+            if ( strcmp( res->word, info->wordA ) == 0 )
+            {
+                return res;
+            }
+        }
+        break;
+    case 1:
+        top = word_b3;
+        num = sizeof( word_b3 ) / sizeof( word_b3[0] );
+        for ( i = 0; i < num; i++ )
+        {
+            res = &top[i];
+            if ( strcmp( res->word, info->wordB ) == 0 )
+            {
+                return res;
+            }
+        }
+        break;
+    case 2:
+        top = word_c3;
+        num = sizeof( word_c3 ) / sizeof( word_c3[0] );
+        for ( i = 0; i < num; i++ )
+        {
+            res = &top[i];
+            if ( strcmp( res->word, info->wordC ) == 0 )
+            {
+                return res;
+            }
+        }
+        break;
+    }
+
+    switch ( part )
+    {
+    case 0:
+        top = word_a4;
+        num = sizeof( word_a4 ) / sizeof( word_a4[0] );
+        for ( i = 0; i < num; i++ )
+        {
+            if ( strcmp( top[i].word, info->wordA ) == 0 )
+            {
+                return &top[i];
+            }
+        }
+        break;
+    case 1:
+        top = word_b4;
+        num = sizeof( word_b4 ) / sizeof( word_b4[0] );
+        for ( i = 0; i < num; i++ )
+        {
+            if ( strcmp( top[i].word, info->wordB ) == 0 )
+            {
+                return &top[i];
+            }
+        }
+        break;
+    case 2:
+        top = word_c4;
+        num = sizeof( word_c4 ) / sizeof( word_c4[0] );
+        for ( i = 0; i < num; i++ )
+        {
+            if ( strcmp( top[i].word, info->wordC ) == 0 )
+            {
+                return &top[i];
+            }
+        }
+        break;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 WORLD_MAN::GetWordParamPart
 ================
 */
-#ifdef NON_MATCHING // 001a2fa0 GetWordParamPart__9WORLD_MANFi
 int WORLD_MAN::GetWordParamPart( int id )
 {
-    int num;                                 // v0
-    int i;                                   // v1
-    WORDPARAM *top;                          // v0
-    WORDPARAM *res;                          // v0
-    // TODO
+    WORDPARAM *res;
+    WORDPARAM *top;
+    int i;
+    int num;
+
+    top = word_a1;
+    num = sizeof( word_a1 ) / sizeof( word_a1[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return 0;
+        }
+    }
+
+    top = word_b1;
+    num = sizeof( word_b1 ) / sizeof( word_b1[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return 1;
+        }
+    }
+
+    top = word_c1;
+    num = sizeof( word_c1 ) / sizeof( word_c1[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return 2;
+        }
+    }
+
+    top = word_a2;
+    num = sizeof( word_a2 ) / sizeof( word_a2[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return 0;
+        }
+    }
+
+    top = word_b2;
+    num = sizeof( word_b2 ) / sizeof( word_b2[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return 1;
+        }
+    }
+
+    top = word_c2;
+    num = sizeof( word_c2 ) / sizeof( word_c2[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return 2;
+        }
+    }
+
+    top = word_a3;
+    num = sizeof( word_a3 ) / sizeof( word_a3[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return 0;
+        }
+    }
+
+    top = word_b3;
+    num = sizeof( word_b3 ) / sizeof( word_b3[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return 1;
+        }
+    }
+
+    top = word_c3;
+    num = sizeof( word_c3 ) / sizeof( word_c3[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return 2;
+        }
+    }
+
+    top = word_a4;
+    num = sizeof( word_a4 ) / sizeof( word_a4[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return 0;
+        }
+    }
+
+    top = word_b4;
+    num = sizeof( word_b4 ) / sizeof( word_b4[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return 1;
+        }
+    }
+
+    top = word_c4;
+    num = sizeof( word_c4 ) / sizeof( word_c4[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        if ( id == top[i].ID )
+        {
+            res = &top[i];
+            return 2;
+        }
+    }
+    return -1;
 }
-#endif
 
 /*
 ================
 WORLD_MAN::GetWordParamID
 ================
 */
-#ifdef NON_MATCHING // 001a3370 GetWordParamID__9WORLD_MANFPc
 int WORLD_MAN::GetWordParamID( char *str )
 {
-    int num;                                 // v0
-    int i;                                   // s1
-    WORDPARAM *top;                          // s0
-    WORDPARAM *res;                          // v0
-    // TODO
+    WORDPARAM *res;
+    WORDPARAM *top;
+    int i;
+    int num;
+
+    top = word_a1;
+    num = sizeof( word_a1 ) / sizeof( word_a1[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        res = &top[i];
+        if ( strcmp( res->word, str ) == 0 )
+        {
+            return top[i].ID;
+        }
+    }
+
+    top = word_b1;
+    num = sizeof( word_b1 ) / sizeof( word_b1[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        res = &top[i];
+        if ( strcmp( res->word, str ) == 0 )
+        {
+            return top[i].ID;
+        }
+    }
+
+    top = word_c1;
+    num = sizeof( word_c1 ) / sizeof( word_c1[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        res = &top[i];
+        if ( strcmp( res->word, str ) == 0 )
+        {
+            return top[i].ID;
+        }
+    }
+
+    top = word_a2;
+    num = sizeof( word_a2 ) / sizeof( word_a2[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        res = &top[i];
+        if ( strcmp( res->word, str ) == 0 )
+        {
+            return top[i].ID;
+        }
+    }
+
+    top = word_b2;
+    num = sizeof( word_b2 ) / sizeof( word_b2[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        res = &top[i];
+        if ( strcmp( res->word, str ) == 0 )
+        {
+            return top[i].ID;
+        }
+    }
+
+    top = word_c2;
+    num = sizeof( word_c2 ) / sizeof( word_c2[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        res = &top[i];
+        if ( strcmp( res->word, str ) == 0 )
+        {
+            return top[i].ID;
+        }
+    }
+
+    top = word_a3;
+    num = sizeof( word_a3 ) / sizeof( word_a3[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        res = &top[i];
+        if ( strcmp( res->word, str ) == 0 )
+        {
+            return top[i].ID;
+        }
+    }
+
+    top = word_b3;
+    num = sizeof( word_b3 ) / sizeof( word_b3[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        res = &top[i];
+        if ( strcmp( res->word, str ) == 0 )
+        {
+            return top[i].ID;
+        }
+    }
+
+    top = word_c3;
+    num = sizeof( word_c3 ) / sizeof( word_c3[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        res = &top[i];
+        if ( strcmp( res->word, str ) == 0 )
+        {
+            return top[i].ID;
+        }
+    }
+
+    top = word_a4;
+    num = sizeof( word_a4 ) / sizeof( word_a4[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        res = &top[i];
+        if ( strcmp( res->word, str ) == 0 )
+        {
+            return top[i].ID;
+        }
+    }
+
+    top = word_b4;
+    num = sizeof( word_b4 ) / sizeof( word_b4[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        res = &top[i];
+        if ( strcmp( res->word, str ) == 0 )
+        {
+            return top[i].ID;
+        }
+    }
+
+    top = word_c4;
+    num = sizeof( word_c4 ) / sizeof( word_c4[0] );
+    for ( i = 0; i < num; i++ )
+    {
+        res = &top[i];
+        if ( strcmp( res->word, str ) == 0 )
+        {
+            return top[i].ID;
+        }
+    }
+    return -1;
 }
-#endif
 
 /*
 ================
