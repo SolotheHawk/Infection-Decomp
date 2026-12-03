@@ -12,7 +12,7 @@ out=build/report.tsv; : > "$out.match"; : > "$out.rules"
 objs=$(find build/obj -name '*.o' 2>/dev/null | sort)
 # one fcheck run: -U prefixes each line with the object's unit
 [ -z "$objs" ] || tools/build/fcheck -U $objs | awk -F'\t' '$2 ~ /^(MATCH|DIFF)/ { split($2, w, " "); print $1 "\t" w[2] "\t" w[1] }' > "$out.match"
-find src include -name '*.cpp' -o -name '*.h' 2>/dev/null | sort | xargs -r tools/build/rules > "$out.rules"
+find src include -name '*.cpp' -o -name '*.c' -o -name '*.h' 2>/dev/null | sort | xargs -r tools/build/rules > "$out.rules"
 # a local retail's debug info doesn't record (any scope) is invented: census lines "unit  symbol  not in retail: ..."
 tools/scripts/census $objs 2>/dev/null | awk '/  not in retail:/ { split($0, f, "  "); print f[1] "\t" f[2] }' > "$out.census"
 awk -F'\t' '

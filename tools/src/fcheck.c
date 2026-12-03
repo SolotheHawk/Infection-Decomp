@@ -478,9 +478,14 @@ static int LinkerWord( const Obj *ob, const ORel *rel, int nrel, const ORel *orl
     int k;
     if ( rd16( s + 14 ) != 0 ) return 0;
     /* only a symbol the linker makes: NOTYPE in retail's table (__static_init, _end, ...), never a function or
-       object, whose missing relocation means the words differ */
+       object, whose missing relocation means the words differ. The linker's absolute values (_stack_size)
+       sit in the table as undefined with their value set; an undefined one it never set reads 0 or -1 */
     for ( k = RSymFirst( SymName( ob, orl->sym ) ); k >= 0 && k < (int)g_rnsym - 1 && !strcmp( RSymName( g_rbyName[k] ), SymName( ob, orl->sym ) ); k++ )
-        if ( rd16( g_relf + g_rsym + g_rbyName[k] * 16 + 14 ) != 0 && ( g_relf[g_rsym + g_rbyName[k] * 16 + 12] & 0xf ) == 0 ) break;
+    {
+        const uint8_t *rs = g_relf + g_rsym + g_rbyName[k] * 16;
+        if ( ( rs[12] & 0xf ) == 0
+             && ( rd16( rs + 14 ) != 0 || ( rd32( rs + 4 ) != 0 && rd32( rs + 4 ) != 0xffffffff ) ) ) break;
+    }
     if ( k < 0 || k >= (int)g_rnsym - 1 || strcmp( RSymName( g_rbyName[k] ), SymName( ob, orl->sym ) ) ) return 0;
     v = RSymValue( g_rbyName[k] );
     switch ( orl->type )

@@ -76,8 +76,8 @@ static uint8_t *Slurp( const char *path, long *size )
     uint8_t *b;
     if ( !f ) return NULL;
     fseek( f, 0, SEEK_END ); *size = ftell( f ); fseek( f, 0, SEEK_SET );
-    b = malloc( *size ? *size : 1 );
-    if ( fread( b, 1, *size, f ) != (size_t)*size ) { fclose( f ); return NULL; }
+    if ( *size < 0 || !( b = malloc( *size ? *size : 1 ) ) ) { fclose( f ); return NULL; }
+    if ( fread( b, 1, *size, f ) != (size_t)*size ) { fclose( f ); free( b ); return NULL; }
     fclose( f );
     return b;
 }
@@ -180,6 +180,7 @@ int main( int argc, char **argv )
     {
         char hr[41], hb[41];
         uint8_t *patch, *mask, *img = malloc( size[o] );
+        if ( !img ) die( "out of memory", g_name[o] );
         long ps = 0, ms = 0;
         uint32_t i, src = 0;
 
@@ -190,11 +191,13 @@ int main( int argc, char **argv )
         patch = Slurp( path, &ps );
         snprintf( path, sizeof path, "%s/build/gate/%s.mask", root, g_name[o] );
         mask = Slurp( path, &ms );
-        if ( !patch || !mask || ps != (long)size[o] || ms != (long)size[o] )
+        if ( !patch && !mask )
         {
-            /* no image from this build: everything is fallback */
+            /* no image from this build (no compiled object reaches this image): everything is fallback */
             memcpy( img, retail[o], size[o] );
         }
+        else if ( !patch || !mask || ps != (long)size[o] || ms != (long)size[o] )
+            die( "image from this build is incomplete or the wrong size", g_name[o] );
         else
             for ( i = 0; i < size[o]; i++ )
             {
@@ -211,7 +214,7 @@ int main( int argc, char **argv )
             ok = 0;
         }
         fromSource += src;
-        free( img );
+        free( img ); free( patch ); free( mask );
     }
     if ( !ok ) { printf( "GATE FAILED\n" ); return 1; }
     printf( "GATE OK: %llu bytes from source (%.2f%% of game code)\n", (unsigned long long)fromSource,

@@ -2,7 +2,7 @@
 # permute UNIT SYMBOL     e.g. permute source/enemyT.cpp action__8ccEnemyTFv
 # Prepare a decomp-permuter directory, build/permute/SYMBOL/, for one function of a unit (a parked body, or a
 # function that already matches). Run the search with
-#     python3 -I tools/permuter/permuter.py build/permute/SYMBOL -j8
+#     tools/scripts/permuter build/permute/SYMBOL -j8 --better-only
 # The directory holds
 #   base.c         the unit up to and including the function, as the permuter needs it: everything before the
 #                  function is the unit's preprocessed C++ (mwcc -E, -DNON_MATCHING), carried as PERM_IGNORE text

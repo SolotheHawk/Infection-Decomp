@@ -10,13 +10,15 @@ for u in "${units[@]}"; do
   o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}
   make -s tools "$o" >/dev/null 2>&1 || { printf '%s\t-\t-\tparked build fails\t\n' "$u" >> "$out"; continue; }
   fc=$(tools/build/fcheck -u "$u" "$o")
+  # each compiled function's size: a body still empty compiles to `jr ra; nop` (8 bytes)
+  sz=$(tools/binutils/mips-ps2-decompals-readelf -s -W "$o" | awk '$4 == "FUNC" { print $8 "\t" $3 }')
   grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | while read -r _ _ _ _ sym why; do
     sym=${sym%:}
     w=$(echo "$fc" | awk -v s="$sym" '$2 == s { if ($1 == "MATCH") print "exact"; else { for (i = 3; i <= NF; i++) if ($(i+1) == "of") { print $i "/" $(i+2); break } } }')
     [ -n "$w" ] || w="not compiled"
     d=${w%/*}; t=${w#*/}
     if [ "$w" = exact ]; then cls="byte-exact"
-    elif [[ $d =~ ^[0-9]+$ && $t =~ ^[0-9]+$ ]] && [ $(( d * 100 )) -ge $(( t * 95 )) ]; then cls="unwritten (nearly every word differs)"
+    elif [ "$(echo "$sz" | awk -F'\t' -v s="$sym" '$1 == s { print $2; exit }')" = 8 ]; then cls="unwritten (empty body)"
     else cls=$(tools/scripts/diff -n -c 0 "$u" "$sym" 2>/dev/null | sed -n 's/^class: //p' | sed 's/ (.*//'); fi
     printf '%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "$w" "${cls:-?}" "$why" >> "$out"
   done

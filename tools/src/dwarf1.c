@@ -16,6 +16,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* the command-line modes: unused when another tool includes this file as a library (DWARF1_NO_MAIN) */
+#ifdef DWARF1_NO_MAIN
+#define MODE static __attribute__( ( unused ) )
+#else
+#define MODE static
+#endif
+
 /* tags */
 #define TAG_array_type          0x01
 #define TAG_class_type          0x02
@@ -620,7 +627,7 @@ static const char *BaseName( const char *path )
     return s ? s + 1 : path;
 }
 
-static void ModeUnits( void )
+MODE void ModeUnits( void )
 {
     int i;
     const char *unit = "?";
@@ -761,7 +768,7 @@ static void PrintLocals( const char *unit, const char *fn, const Entry *parent, 
     }
 }
 
-static void ModeLocals( void )
+MODE void ModeLocals( void )
 {
     int i;
     for ( i = 0; i < g_numEnt; i++ )
@@ -781,7 +788,7 @@ static void ModeLocals( void )
 
 /* KEY: an address, a mangled name, or a plain name. A mangled name that exists wins: the plain name `main`
    would also find every class's main() */
-static void ModeFunc( const char *key )
+MODE void ModeFunc( const char *key )
 {
     int i, pass, found = 0;
     char *endp;
@@ -808,7 +815,7 @@ static void ModeFunc( const char *key )
 }
 
 /* a global or file-static variable: its declaration, address, and every unit whose debug info records it */
-static void ModeVar( const char *name )
+MODE void ModeVar( const char *name )
 {
     int i, found = 0;
     for ( i = 0; i < g_numEnt; i++ )
@@ -922,13 +929,13 @@ static int PrintType( const char *name, int all )
     return found;
 }
 
-static void ModeType( const char *name, int all )
+MODE void ModeType( const char *name, int all )
 {
     if ( !PrintType( name, all ) ) die( "type not found" );
 }
 
 /* type names on stdin, one per line: each layout after a "== NAME" line, in one pass over the debug info */
-static void ModeLayouts( void )
+MODE void ModeLayouts( void )
 {
     char name[512];
     while ( fgets( name, sizeof name, stdin ) )
@@ -940,7 +947,7 @@ static void ModeLayouts( void )
     }
 }
 
-static void ModeTypes( const char *unit )
+MODE void ModeTypes( const char *unit )
 {
     int i;
     char seen[4096][64];
@@ -968,7 +975,7 @@ static void ModeTypes( const char *unit )
     if ( !nseen ) die( "unit not found or has no types" );
 }
 
-static void ModeRaw( uint32_t off, int depth, int maxDepth )
+MODE void ModeRaw( uint32_t off, int depth, int maxDepth )
 {
     Entry *e = At( off ), *c;
     const uint8_t *cur;

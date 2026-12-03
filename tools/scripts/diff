@@ -4,7 +4,8 @@
 #   -n     the parked (NON_MATCHING) body, from build/parked/ (as `match -n`)
 #   -c N   rows of context around each differing word (default 3); -a every row
 # Rows with no differing word within the context are folded into one "... N matching rows" line.
-# The last line names the wall's class (wall-identifier routing): call set, control flow, register/schedule.
+# The last line names the wall's class (wall-identifier routing): call set, control flow, size/frame,
+# register/schedule.
 source "$(dirname "$0")/common.sh"
 dir=obj; ctx=3
 while [ "${1#-}" != "$1" ]; do
