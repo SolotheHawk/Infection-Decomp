@@ -17,40 +17,27 @@
 ccBossCam::CamMain
 ================
 */
-#ifdef NON_MATCHING // 0045fbe0 CamMain__9ccBossCamFv OPEN: rot, Temprot, tempPos, TtempPos and Quakevector are cleared by inline "sqc2 $vf0" vector stores (no C spelling, AGENTS.md wall); the rest of the body is in place; diff class: register/schedule, size or frame differs (words 231/254, frame 224/272)
 void ccBossCam::CamMain()
 {
-    float Qview[4];
-    float Qpos[4];
-    float ren;
-    float Renp;
-    float TempZrot;
-    float TempXrot;
-    float Mat[4][4];
-    float n[4];
-    float Temprot[4];
-    float rot[4];
-    float TtempPos[4];
     float tempPos[4];
+    float TtempPos[4];
+    float rot[4];
+    float Temprot[4];
+    float n[4];
+    float Mat[4][4];
+    float TempXrot;
+    float TempZrot;
+    float Renp;
+    float ren;
+    float Qpos[4];
+    float Qview[4];
 
     if ( lock != 1 )
     {
-        rot[0] = 0.0f;
-        rot[1] = 0.0f;
-        rot[2] = 0.0f;
-        rot[3] = 1.0f;
-        Temprot[0] = 0.0f;
-        Temprot[1] = 0.0f;
-        Temprot[2] = 0.0f;
-        Temprot[3] = 1.0f;
-        tempPos[0] = 0.0f;
-        tempPos[1] = 0.0f;
-        tempPos[2] = 0.0f;
-        tempPos[3] = 1.0f;
-        TtempPos[0] = 0.0f;
-        TtempPos[1] = 0.0f;
-        TtempPos[2] = 0.0f;
-        TtempPos[3] = 1.0f;
+        ccVu0ClearVector( rot );
+        ccVu0ClearVector( Temprot );
+        ccVu0ClearVector( tempPos );
+        ccVu0ClearVector( TtempPos );
         sceVu0UnitMatrix( Mat );
         sceVu0CopyVector( CamView, *PView );
         SetTransfer();
@@ -89,10 +76,7 @@ void ccBossCam::CamMain()
             sceVu0RotMatrixZ( Mat, Mat, TempZrot );
             sceVu0ApplyMatrix( tempPos, Mat, MoveTransfer );
             sceVu0AddVector( CamPos, CamPos, tempPos );
-            TtempPos[0] = 0.0f;
-            TtempPos[1] = 0.0f;
-            TtempPos[2] = 0.0f;
-            TtempPos[3] = 1.0f;
+            ccVu0ClearVector( TtempPos );
             TtempPos[1] = -1000.0f;
             sceVu0UnitMatrix( Mat );
             sceVu0RotMatrixX( Mat, Mat, TempXrot );
@@ -121,13 +105,9 @@ void ccBossCam::CamMain()
         cameraSetPos( CamPos, 2 );
         cameraSetView( CamView, 2 );
     }
-    Quakevector[0] = 0.0f;
-    Quakevector[1] = 0.0f;
-    Quakevector[2] = 0.0f;
-    Quakevector[3] = 1.0f;
+    ccVu0ClearVector( Quakevector );
     QuakeFlg = 0;
 }
-#endif
 
 /*
 ================
@@ -158,30 +138,19 @@ void ccBossCam::SetRotXLimit( float rot )
 ccBossCam::GetPosViewDirc
 ================
 */
-#ifdef NON_MATCHING // 00460010 GetPosViewDirc__9ccBossCamFPf OPEN: PosP, TPosP and Rot are cleared by inline "sqc2 $vf0" vector stores (no C spelling, AGENTS.md wall); the rest of the body is in place; diff class: register/schedule, size or frame differs (words 32/34, frame 96/80)
 void ccBossCam::GetPosViewDirc( float *SetRot )
 {
-    float Rot[4];
-    float TPosP[4];
     float PosP[4];
+    float TPosP[4];
+    float Rot[4];
 
-    PosP[0] = 0.0f;
-    PosP[1] = 0.0f;
-    PosP[2] = 0.0f;
-    PosP[3] = 1.0f;
-    TPosP[0] = 0.0f;
-    TPosP[1] = 0.0f;
-    TPosP[2] = 0.0f;
-    TPosP[3] = 1.0f;
-    Rot[0] = 0.0f;
-    Rot[1] = 0.0f;
-    Rot[2] = 0.0f;
-    Rot[3] = 1.0f;
+    ccVu0ClearVector( PosP );
+    ccVu0ClearVector( TPosP );
+    ccVu0ClearVector( Rot );
     sceVu0CopyVector( CamPos, tempChar->pos );
     Rot[2] = ccGetDirc( CamPos, *PView );
     sceVu0CopyVector( SetRot, Rot );
 }
-#endif
 
 /*
 ================
@@ -560,16 +529,12 @@ int ccBossCam::CheckMoveCamera()
 ccBossCam::ccBossCam
 ================
 */
-#ifdef NON_MATCHING // 00460ca0 __ct__9ccBossCamFPfPA4_f OPEN: tempPos, Quakevector, MoveTransfer and CamRot are cleared by inline "sqc2 $vf0" vector stores (no C spelling, AGENTS.md wall); the rest of the body is in place; retail also inlines GetPosViewDirc( RotZ ) (-inline auto), which the element-wise clears make too big to inline; diff class: inline/call set (calls differ: retail 12, compiled 10)
 ccBossCam::ccBossCam( float *pos, float (*view)[4] )
 {
-    float Mat[4][4];
     float tempPos[4];
+    float Mat[4][4];
 
-    tempPos[0] = 0.0f;
-    tempPos[1] = 0.0f;
-    tempPos[2] = 0.0f;
-    tempPos[3] = 1.0f;
+    ccVu0ClearVector( tempPos );
     sceVu0UnitMatrix( Mat );
     count = 0;
     lock = 0;
@@ -590,24 +555,15 @@ ccBossCam::ccBossCam( float *pos, float (*view)[4] )
     CameraType = 0;
     BasisRot = 0.0f;
     LimitRot = 1.0f;
-    Quakevector[0] = 0.0f;
-    Quakevector[1] = 0.0f;
-    Quakevector[2] = 0.0f;
-    Quakevector[3] = 1.0f;
+    ccVu0ClearVector( Quakevector );
     ZrotControlFlg = 0;
     PView = view;
-    MoveTransfer[0] = 0.0f;
-    MoveTransfer[1] = 0.0f;
-    MoveTransfer[2] = 0.0f;
-    MoveTransfer[3] = 1.0f;
+    ccVu0ClearVector( MoveTransfer );
     sceVu0CopyVector( transfer, pos );
     sceVu0CopyVector( MoveTransfer, transfer );
     changeCamera( 2 );
     activeCamPtr->type = 3;
-    CamRot[0] = 0.0f;
-    CamRot[1] = 0.0f;
-    CamRot[2] = 0.0f;
-    CamRot[3] = 1.0f;
+    ccVu0ClearVector( CamRot );
     sceVu0CopyVector( CamPos, tempChar->pos );
     sceVu0RotMatrixZ( Mat, Mat, CamRot[2] );
     sceVu0ApplyMatrix( tempPos, Mat, transfer );
@@ -625,7 +581,6 @@ ccBossCam::ccBossCam( float *pos, float (*view)[4] )
         break;
     }
 }
-#endif
 
 /*
 ================

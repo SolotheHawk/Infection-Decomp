@@ -34,7 +34,7 @@ source/boss07.cpp	-O2	delay 0/30
 source/boss08.cpp	-O2	delay 0/40
 source/boss08_b.cpp	-O2	delay 0/38
 source/boss08_c.cpp	-O2	delay 0/58
-source/bosscam.cpp	-O2,p -inline auto	probe (9 of 12 exact; plain -O2 loses one; -inline auto: retail inlines GetPosViewDirc into the constructor after its out-of-line copy)
+source/bosscam.cpp	-O2,p -inline auto	11 of 12 match, CheckMoveCamera exact but MATCH-PENDING; plain -O2 loses one; -inline auto: retail inlines GetPosViewDirc into the constructor after its out-of-line copy
 source/bosseff.cpp	-O2	delay 0/200
 source/bosseff.h	-O2	default
 source/calc.cpp	-O2,p -inline auto	probe (ccGetDirc0, ccGetCameraTransparency and 14 more match; genrand's loops need ,p (139 of 184 words differ without); ccGetDist3D is out of line and inlined into ccGetCameraTransparency, which only -inline auto does)
@@ -195,7 +195,7 @@ system/syshelper.cpp	-O4,p	MIXED delay 8/13: check per function
 system/syslayer.cpp	-O4,p	probe: ccLayer::Del
 system/sysmem.cpp	-O4,p	probe (ccMalloc, ccFree, operator new; -O2 schedules none of them)
 system/syspad.cpp	-O4,p	all 6 match at -O4,p (delay 5/6)
-system/syspcm.cpp	-O4,p	delay 8/9; GetWriteBlock, ccPsmSoundPlayTh match at -O4,p (seven more exact with probe declarations)
+system/syspcm.cpp	-O4,p	delay 8/9; all ten functions match at -O4,p
 system/system.cpp	-O4,p	delay 12/13
 system/sysview.cpp	-O4,p	delay 8/8
 system/thread.cpp	-O2,p	probe (ccSleepThread, ccWakeAllThread: the loop-exit nops need ,p; -inline auto not needed)
