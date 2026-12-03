@@ -4,7 +4,7 @@
  *   rules FILE...          one finding per line:  file:line<TAB>function<TAB>tier<TAB>rule<TAB>text
  *
  * tier "match"    blocks a match: the function is MATCH-PENDING (R1, R2, R4, R17, R18; R18 also where a
- *                  function uses a macro whose body holds inline assembly).
+ *                  function uses a macro whose body holds inline assembly that isn't an original helper).
  * tier "advisory" open work that doesn't block: R7 placeholders, R33 banners, R35 braces, R37 #if 0.
  * R13 (declared virtual without a retail vtable slot) needs vtable data and is not checked yet.
  *
@@ -145,14 +145,89 @@ static void Strip( char *line, int *inBlock, char *comment, size_t ccap )
 /* R18 through a macro: macros whose body holds inline assembly, collected before the checks from the files
    given and every header under include/, so a use in a function counts as that function's assembly */
 static char g_asmMacro[64][128];
-static int  g_asmAllowed[64]; /* the line above its #define says `RULE-EXCEPTION: R18`: an original asm helper (AGENTS.md) */
+static int  g_asmAllowed[64]; /* an original asm helper: passes every test of AGENTS.md's R18 ruling */
 static int  g_nasmMacro;
+
+/* is the mnemonic one the compiler can't produce from C++: a VU0 (COP2) instruction. Another class goes in
+   only with a probe recorded in AGENTS.md (R18 ruling) */
+static int Unreachable( const char *m )
+{
+    static const char *cop2[] = { "lqc2", "sqc2", "qmfc2", "qmtc2", "cfc2", "ctc2", "bc2f", "bc2t", "bc2fl", "bc2tl", NULL };
+    size_t n = strcspn( m, ". \t" );
+    int i;
+    if ( m[0] == 'v' ) return 1;    /* the VU0 macro-mode operations; no EE core mnemonic starts with v */
+    for ( i = 0; cop2[i]; i++ )
+        if ( strlen( cop2[i] ) == n && !strncmp( m, cop2[i], n ) ) return 1;
+    return 0;
+}
+
+/* do the asm templates in a macro body hold only unreachable instructions? An asm without a string template
+   (a `asm { }` block) can't be checked, so it doesn't pass */
+static int OnlyUnreachable( const char *body )
+{
+    const char *p = body;
+    int found = 0;
+    while ( ( p = strstr( p, "asm" ) ) )
+    {
+        int before = p == body || !( isalnum( (unsigned char)p[-1] ) || p[-1] == '_' ) || ( p - body >= 2 && p[-1] == '_' && p[-2] == '_' );
+        const char *q = p + 3;
+        int ninsn = 0;
+        p = q;
+        if ( q[0] == '_' && q[1] == '_' ) q += 2;
+        if ( !before || isalnum( (unsigned char)*q ) || *q == '_' ) continue;
+        while ( isspace( (unsigned char)*q ) ) q++;
+        if ( !strncmp( q, "__volatile__", 12 ) ) q += 12;
+        else if ( !strncmp( q, "volatile", 8 ) ) q += 8;
+        while ( isspace( (unsigned char)*q ) ) q++;
+        if ( *q++ != '(' ) return 0;
+        /* the template: the adjacent string literals before the first constraint colon */
+        for ( ;; )
+        {
+            char insn[MAXLINE];
+            size_t n = 0;
+            while ( isspace( (unsigned char)*q ) ) q++;
+            if ( *q != '"' ) break;
+            for ( q++; ; q++ )
+            {
+                int end = !*q || *q == '"', sep = end || *q == ';' || ( q[0] == '\\' && q[1] == 'n' );
+                if ( sep )
+                {
+                    insn[n] = 0;
+                    if ( n ) { if ( !Unreachable( insn ) ) return 0; ninsn++; n = 0; }
+                    if ( end ) break;
+                    if ( *q == '\\' ) q++;
+                    continue;
+                }
+                if ( q[0] == '\\' && q[1] == 't' ) { q++; if ( n ) insn[n++] = ' '; continue; }
+                if ( ( n || !isspace( (unsigned char)*q ) ) && n < sizeof insn - 1 ) insn[n++] = *q;
+            }
+            if ( *q == '"' ) q++;
+        }
+        if ( !ninsn ) return 0;
+        found = 1;
+    }
+    return found;
+}
+
+/* a macro holding assembly is complete: it is an original helper when it is marked, sits in a header under
+   include/, and its templates hold only unreachable instructions (ccASSERT's nop: the one named exception) */
+static void AddAsmMacro( const char *path, const char *name, const char *body, int marked )
+{
+    int i;
+    if ( g_nasmMacro >= 64 ) return;
+    for ( i = 0; i < g_nasmMacro; i++ )
+        if ( !strcmp( g_asmMacro[i], name ) ) return;
+    g_asmAllowed[g_nasmMacro] = marked && !strncmp( path, "include/", 8 ) &&
+                                ( !strcmp( name, "ccASSERT" ) || OnlyUnreachable( body ) );
+    snprintf( g_asmMacro[g_nasmMacro++], sizeof g_asmMacro[0], "%s", name );
+}
 
 static void CollectAsmMacros( const char *path )
 {
     FILE *f = fopen( path, "r" );
-    char raw[MAXLINE], name[128] = "";
-    int cont = 0, marked = 0, prevMarked = 0;
+    char raw[MAXLINE], name[128] = "", body[4 * MAXLINE];
+    size_t len = 0;
+    int cont = 0, marked = 0, prevMarked = 0, hasAsm = 0;
     if ( !f ) return;
     while ( fgets( raw, sizeof raw, f ) )
     {
@@ -175,16 +250,20 @@ static void CollectAsmMacros( const char *path )
             while ( isspace( (unsigned char)*p ) ) p++;
             n = strspn( p, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_" );
             snprintf( name, sizeof name, "%.*s", (int)n, p );
+            len = 0;
+            hasAsm = 0;
         }
-        if ( name[0] && ( Token( s, "asm" ) || Token( s, "__asm" ) || Token( s, "__asm__" ) ) && g_nasmMacro < 64 )
-        {
-            int i, dup = 0;
-            for ( i = 0; i < g_nasmMacro; i++ ) dup |= !strcmp( g_asmMacro[i], name );
-            if ( !dup ) { g_asmAllowed[g_nasmMacro] = marked; snprintf( g_asmMacro[g_nasmMacro++], sizeof g_asmMacro[0], "%s", name ); }
-        }
+        hasAsm |= Token( s, "asm" ) || Token( s, "__asm" ) || Token( s, "__asm__" );
         n = strlen( raw );
         cont = n && raw[n - 1] == '\\';
-        if ( !cont ) name[0] = 0;
+        /* the body so far, continuation backslashes dropped */
+        if ( len + strlen( s ) + 2 < sizeof body )
+            len += snprintf( body + len, sizeof body - len, "%.*s ", (int)( strlen( s ) - ( cont ? 1 : 0 ) ), s );
+        if ( !cont )
+        {
+            if ( name[0] && hasAsm ) AddAsmMacro( path, name, body, marked );
+            name[0] = 0;
+        }
     }
     fclose( f );
 }
@@ -278,7 +357,7 @@ static void CheckFile( const char *path )
             if ( allowed )
             {
                 /* an original asm helper by ruling: listed, counted (decomp-code-rules R18's first exception) */
-                snprintf( t, sizeof t, "original asm helper %s (RULE-EXCEPTION at its #define)", AsmMacroUse( s, &allowed ) );
+                snprintf( t, sizeof t, "original asm helper %s (AGENTS.md, R18 ruling)", AsmMacroUse( s, &allowed ) );
                 Finding( path, ln, fn, "advisory", "R18", t );
             }
             else

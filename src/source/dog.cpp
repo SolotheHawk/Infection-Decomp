@@ -488,7 +488,6 @@ static void inuCheckNote( ccAnmNote *note )
 ccDog::effect
 ================
 */
-#ifdef NON_MATCHING // 0050a2e0 effect__5ccDogFv MATCH-PENDING: byte-exact through ccVu0ClearVector (R18: inline asm, awaiting a user ruling)
 void ccDog::effect()
 {
     int c;
@@ -512,4 +511,3 @@ void ccDog::effect()
         effSmoke( p, s, 3.0f, 10, c, 512, 32 );
     }
 }
-#endif

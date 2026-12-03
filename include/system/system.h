@@ -892,7 +892,6 @@ extern void *_end[];
 // halts on a write to address 0 followed by a nop (invented name: the engine's own macro isn't recorded).
 // All 98 halt sites in retail are `sw zero,0(zero)` plus a nop the scheduler never fills, which only an
 // explicit nop reproduces
-// MATCH-PENDING by ruling (AGENTS.md, R18): a function using it doesn't count until a C spelling replaces the asm
 // RULE-EXCEPTION: R18, ccASSERT is the original's halt: a store to address 0, then an unfilled nop that no C
 // spelling reproduces; retail has it at 95 sites in 49 functions and this macro matches every one (AGENTS.md, R18 ruling)
 #define ccASSERT( x ) if ( !( x ) ) { *(int *)0 = 0; asm( "nop" ); }
@@ -902,7 +901,7 @@ extern void *_end[];
 // MW emits COP2 stores only from assembly, so no C spelling exists. The asm must be volatile: a volatile asm
 // keeps the function's constants from propagating across it (ccDog::effect keeps c = 1 in s0, as retail); a
 // non-volatile one doesn't. A macro and an inline function holding the same asm compile identically there
-// MATCH-PENDING by ruling (AGENTS.md, R18): a function using it doesn't count until the user rules on it
+// RULE-EXCEPTION: R18, an original asm helper: its one instruction is a VU0 store (AGENTS.md, R18 ruling)
 #define ccVu0ClearVector( v ) asm __volatile__( "sqc2 $vf0, 0(%0)" : : "r"( v ) )
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)

@@ -63,7 +63,6 @@ static void ccDestGimFood( ccEntryObj *obj )
 ccGimFood::ccGimFood
 ================
 */
-#ifdef NON_MATCHING // 00458280 __ct__9ccGimFoodFP7ccEntry MATCH-PENDING: byte-exact through ccVu0ClearVector (R18: inline asm, awaiting a user ruling)
 ccGimFood::ccGimFood( ccEntry *ent )
 {
     ccEntryParam *lep;
@@ -107,7 +106,6 @@ ccGimFood::ccGimFood( ccEntry *ent )
     lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunkAdrsF( foodAnimTbl[foodId][0], 0 ), 0 );
     destFunc = ccDestGimFood;
 }
-#endif
 
 /*
 ================
