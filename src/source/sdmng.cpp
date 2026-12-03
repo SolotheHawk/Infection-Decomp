@@ -1192,10 +1192,10 @@ void ccSaveData::InitSpcParam()
             {
                 spc = spcParam;
                 ChangeEquipment( i, ccGetJobWeaponCategory( spc[i].job ), -1 );
-                ChangeEquipment( i, 6, -1 );
-                ChangeEquipment( i, 7, -1 );
-                ChangeEquipment( i, 8, -1 );
-                ChangeEquipment( i, 9, -1 );
+                ChangeEquipment( i, EQUIP_HEAD, -1 );
+                ChangeEquipment( i, EQUIP_BODY, -1 );
+                ChangeEquipment( i, EQUIP_ARM, -1 );
+                ChangeEquipment( i, EQUIP_LEG, -1 );
                 il1 = spcDefaultItemList[i];
                 for ( j = 0; j < 10; j++ )
                 {
@@ -1211,10 +1211,10 @@ void ccSaveData::InitSpcParam()
     if ( newGameFlag == 0 )
     {
         ChangeEquipment( 0, ccGetJobWeaponCategory( spcParam[0].job ), -1 );
-        ChangeEquipment( 0, 6, -1 );
-        ChangeEquipment( 0, 7, -1 );
-        ChangeEquipment( 0, 8, -1 );
-        ChangeEquipment( 0, 9, -1 );
+        ChangeEquipment( 0, EQUIP_HEAD, -1 );
+        ChangeEquipment( 0, EQUIP_BODY, -1 );
+        ChangeEquipment( 0, EQUIP_ARM, -1 );
+        ChangeEquipment( 0, EQUIP_LEG, -1 );
         il = playerDefaultItemList;
         for ( i = 0; i < 24; i++ )
         {
@@ -1476,57 +1476,175 @@ int ccCheckSkillCount( ccEquipment *eq, int sn, ccSpcParam *d )
 ccSaveData::GetEquipmentNum
 ================
 */
-#ifdef NON_MATCHING // 00176f50 GetEquipmentNum__10ccSaveDataFii
 int ccSaveData::GetEquipmentNum( int id, int type )
 {
-    ccEquipment *eq;                         // v0
-    ccSpcParam *d;                           // v0
-    // TODO
+    ccSpcParam *d;
+    ccEquipment *eq;
+    d = &spcParam[id];
+    eq = &d->equipment;
+    return ccGetEquipmentNum( eq, type );
 }
-#endif
 
 /*
 ================
 ccGetEquipmentNum
 ================
 */
-#ifdef NON_MATCHING // 00176fa0 ccGetEquipmentNum__FP11ccEquipmenti
 int ccGetEquipmentNum( ccEquipment *eq, int type )
 {
-    int e;                                   // v0
-    // TODO
+    int e;
+    e = -1;
+    switch ( type )
+    {
+    case EQUIP_HEAD:
+        e = eq->head;
+        break;
+    case EQUIP_BODY:
+        e = eq->body;
+        break;
+    case EQUIP_ARM:
+        e = eq->arm;
+        break;
+    case EQUIP_LEG:
+        e = eq->leg;
+        break;
+    case EQUIP_WEAPON1:
+    case EQUIP_WEAPON2:
+    case EQUIP_WEAPON3:
+    case EQUIP_WEAPON4:
+    case EQUIP_WEAPON5:
+    case EQUIP_WEAPON6:
+        e = eq->weapon;
+        break;
+    }
+    return e;
 }
-#endif
 
 /*
 ================
 ccSaveData::ChangeEquipment
 ================
 */
-#ifdef NON_MATCHING // 00177010 ChangeEquipment__10ccSaveDataFiii
 void ccSaveData::ChangeEquipment( int id, int type, int e )
 {
-    ccEquipment *eq;                         // v1
-    ccSpcParam *d;                           // v0
-    // TODO
+    ccSpcParam *d;
+    ccEquipment *eq;
+    d = &spcParam[id];
+    eq = &d->equipment;
+    ccChangeEquipment( eq, skillList[id], type, e, d );
 }
-#endif
 
 /*
 ================
 ccChangeEquipment
 ================
 */
-#ifdef NON_MATCHING // 00177070 ccChangeEquipment__FP11ccEquipmentPsiiP10ccSpcParam
 void ccChangeEquipment( ccEquipment *eq, short *sl, int type, int e, ccSpcParam *d )
 {
-    short list[3];                           // sp+168
-    int j;                                   // v1
-    int i;                                   // s1
-    ccEquipmentParam *eqp;                   // s0
-    // TODO
+    ccEquipmentParam *eqp;
+    int i;
+    int j;
+    short list[3];
+    if ( e != -1 )
+    {
+        eqp = ccGetEquipParam( type, ccGetEquipmentNum( eq, type ) );
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( ccCheckSkillCount( eq, eqp->skillID[i], d ) < 2 )
+            {
+                list[i] = eqp->skillID[i];
+            }
+            else
+            {
+                list[i] = -1;
+            }
+        }
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( list[i] != -1 )
+            {
+                for ( j = 0; j < 20; j++ )
+                {
+                    if ( sl[j] == list[i] )
+                    {
+                        sl[j] = -1;
+                        break;
+                    }
+                }
+            }
+        }
+        switch ( type )
+        {
+        case EQUIP_HEAD:
+            eq->head = e;
+            break;
+        case EQUIP_BODY:
+            eq->body = e;
+            break;
+        case EQUIP_ARM:
+            eq->arm = e;
+            break;
+        case EQUIP_LEG:
+            eq->leg = e;
+            break;
+        case EQUIP_WEAPON1:
+        case EQUIP_WEAPON2:
+        case EQUIP_WEAPON3:
+        case EQUIP_WEAPON4:
+        case EQUIP_WEAPON5:
+        case EQUIP_WEAPON6:
+            eq->weapon = e;
+            break;
+        }
+    }
+    else
+    {
+        e = ccGetEquipmentNum( eq, type );
+    }
+    eqp = ccGetEquipParam( type, e );
+    for ( i = 0; i < 3; i++ )
+    {
+        if ( eqp->skillID[i] != -1 )
+        {
+            ccAddSkill( sl, eqp->skillID[i] );
+        }
+    }
+    if ( eq->head == 60 && eq->body == 60 && eq->arm == 60 && eq->leg == 60 )
+    {
+        ccAddSkill( sl, SKILLID_SET_60 );
+    }
+    else if ( eq->head == 61 && eq->body == 61 && eq->arm == 61
+        && eq->leg == 61 )
+    {
+        ccAddSkill( sl, SKILLID_SET_61 );
+    }
+    else if ( eq->head == 62 && eq->body == 62 && eq->arm == 62
+        && eq->leg == 62 )
+    {
+        ccAddSkill( sl, SKILLID_SET_62 );
+    }
+    else if ( eq->head == 63 && eq->body == 63 && eq->arm == 63
+        && eq->leg == 63 )
+    {
+        ccAddSkill( sl, SKILLID_SET_63 );
+    }
+    else
+    {
+        ccDelSkill( sl, SKILLID_SET_60 );
+        ccDelSkill( sl, SKILLID_SET_61 );
+        ccDelSkill( sl, SKILLID_SET_62 );
+        ccDelSkill( sl, SKILLID_SET_63 );
+    }
+    if ( eq->head == 68 && eq->body == 67 && eq->arm == 66 && eq->leg == 67
+        && eq->weapon == 8 )
+    {
+        ccAddSkill( sl, SKILLID_SET_MIXED );
+    }
+    else
+    {
+        ccDelSkill( sl, SKILLID_SET_MIXED );
+    }
 }
-#endif
 
 /*
 ================

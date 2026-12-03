@@ -33,6 +33,32 @@ enum
     PADBTN_START = 0x0800
 };
 
+// equipment types, as the equipment functions take them (invented names):
+// 0-5 are the weapon categories, one for each job, then the armour pieces
+enum
+{
+    EQUIP_WEAPON1,
+    EQUIP_WEAPON2,
+    EQUIP_WEAPON3,
+    EQUIP_WEAPON4,
+    EQUIP_WEAPON5,
+    EQUIP_WEAPON6,
+    EQUIP_HEAD,
+    EQUIP_BODY,
+    EQUIP_ARM,
+    EQUIP_LEG
+};
+
+// the skills a matching set of armour grants (invented names)
+enum
+{
+    SKILLID_SET_MIXED = 289,    // armour 68/67/66/67 with weapon 8
+    SKILLID_SET_60 = 291,       // all four pieces numbered 60
+    SKILLID_SET_61 = 292,
+    SKILLID_SET_62 = 293,
+    SKILLID_SET_63 = 294
+};
+
 class ccSaveData
 {   // size 0x8530
 public:
