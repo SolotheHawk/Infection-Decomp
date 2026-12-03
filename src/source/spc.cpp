@@ -104,6 +104,11 @@ inline float ccVectorLength2D( float *pos )
     return sqrtf( sceVu0InnerProduct( temp, temp ) );
 }
 
+/*
+================
+ccSPC::SearchFreeRegistry
+================
+*/
 // invented name: the index of the first unused registry, -1 when all are used
 inline int ccSPC::SearchFreeRegistry()
 {
@@ -119,6 +124,11 @@ inline int ccSPC::SearchFreeRegistry()
     return -1;
 }
 
+/*
+================
+ccSPC::LoadBodyCcs
+================
+*/
 // invented name: queues a character's body file and returns its stream
 inline ccStream *ccSPC::LoadBodyCcs( int spcID )
 {
@@ -132,6 +142,11 @@ inline ccStream *ccSPC::LoadBodyCcs( int spcID )
     return ccStream::GetCCSAdrs( ccGetCharParam( (unsigned short)spcID )->base.ccsname );
 }
 
+/*
+================
+ccSPC::LoadWeaponCcs
+================
+*/
 // invented name: queues a weapon's file and returns its stream
 inline ccStream *ccSPC::LoadWeaponCcs( int listNum, int weaponID )
 {
@@ -150,6 +165,11 @@ inline ccStream *ccSPC::LoadWeaponCcs( int listNum, int weaponID )
     return ccStream::GetCCSAdrs( ep->ccsname );
 }
 
+/*
+================
+ccSPC::Sleep
+================
+*/
 // invented name: stops every registered character and puts its thread to sleep
 inline void ccSPC::Sleep()
 {
@@ -170,6 +190,37 @@ inline void ccSPC::Sleep()
     }
 }
 
+/*
+================
+ccSetParamWeapon
+================
+*/
+// invented name: records a weapon in a character's parameters (retail loads
+// the weapon before the parameters, as for a helper's arguments)
+inline void ccSetParamWeapon( ccSpcParam *param, short weaponID )
+{
+    param->equipment.weapon = weaponID;
+}
+
+#ifdef NON_MATCHING
+// stand-ins for ccLattice inline members that lattice.h doesn't declare yet
+// (the callers are MATCH-PENDING)
+inline void ccRequestClear( ccLattice *lattice )
+{
+    lattice->cFlag = 1;
+}
+
+inline void ccResetCnt( ccLattice *lattice )
+{
+    lattice->iNum = 0;
+    lattice->iFlag = 0;
+}
+
+/*
+================
+ccSpcChar::ResetArmsEffect
+================
+*/
 // invented name: restarts the arms effect's trails
 inline void ccSpcChar::ResetArmsEffect()
 {
@@ -178,25 +229,22 @@ inline void ccSpcChar::ResetArmsEffect()
         switch ( ( (ccSpcParam *)personality )->job )
         {
         case 0:
-            weaponEffR->iNum = 0;
-            weaponEffR->iFlag = 0;
-            weaponEffL->iNum = 0;
-            weaponEffL->iFlag = 0;
+            ccResetCnt( weaponEffR );
+            ccResetCnt( weaponEffL );
             break;
         case 1:
         case 2:
         case 4:
         case 5:
-            weaponEffR->iNum = 0;
-            weaponEffR->iFlag = 0;
+            ccResetCnt( weaponEffR );
             break;
         case 3:
-            weaponEffL->iNum = 0;
-            weaponEffL->iFlag = 0;
+            ccResetCnt( weaponEffL );
             break;
         }
     }
 }
+#endif
 
 /*
 ================
@@ -258,16 +306,29 @@ ccSpcChar::ccSpcChar()
 ccSpcChar::~ccSpcChar
 ================
 */
-#ifdef NON_MATCHING // 0059d510 __dt__9ccSpcCharFv
 ccSpcChar::~ccSpcChar()
 {
-    delete modelWeaponL;
-    delete modelWeaponR;
-    delete weaponEffL;
-    delete weaponEffR;
-    delete ai;
+    if ( modelWeaponL )
+    {
+        delete modelWeaponL;
+    }
+    if ( modelWeaponR )
+    {
+        delete modelWeaponR;
+    }
+    if ( weaponEffL )
+    {
+        delete weaponEffL;
+    }
+    if ( weaponEffR )
+    {
+        delete weaponEffR;
+    }
+    if ( ai )
+    {
+        delete ai;
+    }
 }
-#endif
 
 /*
 ================
@@ -294,7 +355,6 @@ void ccSpcChar::SetActNumOld( int n )
 ccSpcChar::EquipWeapon
 ================
 */
-#ifdef NON_MATCHING // 0059d650 EquipWeapon__9ccSpcCharFv
 void ccSpcChar::EquipWeapon()
 {
     char name[32];
@@ -302,8 +362,8 @@ void ccSpcChar::EquipWeapon()
     if ( weaponChangeSW == 1 )
     {
         ccsWeapon = ccSpcManager.registry[SpcListNum].weaponNew;
-        ( (ccSpcParam *)personality )->equipment.weapon =
-            ccSpcManager.registry[SpcListNum].equip.weapon;
+        ccSetParamWeapon( (ccSpcParam *)personality,
+                          ccSpcManager.registry[SpcListNum].equip.weapon );
     }
     else
     {
@@ -315,7 +375,10 @@ void ccSpcChar::EquipWeapon()
     case 1:
     case 2:
         ccMakeModelName( name, ccsWeapon->ccsName, 0 );
-        delete modelWeaponR;
+        if ( modelWeaponR )
+        {
+            delete modelWeaponR;
+        }
         modelWeaponR = new ccModel( (ccModelChunk *)ccsWeapon->GetChunk( name ) );
         objHandR->SetModel( modelWeaponR );
         weaponPos[0] = (ccDummyPosRotChunk *)ccsWeapon->GetChunkAdrsF( "DMY_xdummy_w01", 1 );
@@ -327,11 +390,17 @@ void ccSpcChar::EquipWeapon()
         break;
     case 0:
         ccMakeModelName( name, ccsWeapon->ccsName, 1 );
-        delete modelWeaponR;
+        if ( modelWeaponR )
+        {
+            delete modelWeaponR;
+        }
         modelWeaponR = new ccModel( (ccModelChunk *)ccsWeapon->GetChunk( name ) );
         objHandR->SetModel( modelWeaponR );
         ccMakeModelName( name, ccsWeapon->ccsName, 2 );
-        delete modelWeaponL;
+        if ( modelWeaponL )
+        {
+            delete modelWeaponL;
+        }
         modelWeaponL = new ccModel( (ccModelChunk *)ccsWeapon->GetChunk( name ) );
         objHandL->SetModel( modelWeaponL );
         weaponPos[0] = (ccDummyPosRotChunk *)ccsWeapon->GetChunkAdrsF( "DMY_xdummy_w01", 1 );
@@ -349,7 +418,10 @@ void ccSpcChar::EquipWeapon()
         break;
     case 3:
         ccMakeModelName( name, ccsWeapon->ccsName, 0 );
-        delete modelWeaponL;
+        if ( modelWeaponL )
+        {
+            delete modelWeaponL;
+        }
         modelWeaponL = new ccModel( (ccModelChunk *)ccsWeapon->GetChunk( name ) );
         objHandL->SetModel( modelWeaponL );
         weaponPos[0] = (ccDummyPosRotChunk *)ccsWeapon->GetChunkAdrsF( "DMY_xdummy_w01", 1 );
@@ -361,7 +433,10 @@ void ccSpcChar::EquipWeapon()
         break;
     case 5:
         ccMakeModelName( name, ccsWeapon->ccsName, 0 );
-        delete modelWeaponR;
+        if ( modelWeaponR )
+        {
+            delete modelWeaponR;
+        }
         modelWeaponR = new ccModel( (ccModelChunk *)ccsWeapon->GetChunk( name ) );
         objHandR->SetModel( modelWeaponR );
         weaponPos[0] = (ccDummyPosRotChunk *)ccsWeapon->GetChunkAdrsF( "DMY_xdummy_w01", 1 );
@@ -373,7 +448,10 @@ void ccSpcChar::EquipWeapon()
         break;
     case 4:
         ccMakeModelName( name, ccsWeapon->ccsName, 0 );
-        delete modelWeaponR;
+        if ( modelWeaponR )
+        {
+            delete modelWeaponR;
+        }
         modelWeaponR = new ccModel( (ccModelChunk *)ccsWeapon->GetChunk( name ) );
         objHandR->SetModel( modelWeaponR );
         weaponPos[0] = (ccDummyPosRotChunk *)ccsWeapon->GetChunkAdrsF( "DMY_xdummy_w02", 1 );
@@ -388,7 +466,6 @@ void ccSpcChar::EquipWeapon()
         ccASSERT( 0 );
     }
 }
-#endif
 
 /*
 ================
@@ -405,7 +482,6 @@ void ccSpcChar::DeleteWeaponCCS()
 ccSpcChar::ArmsEffect
 ================
 */
-#ifdef NON_MATCHING // 0059ddd0 ArmsEffect__9ccSpcCharFv
 void ccSpcChar::ArmsEffect()
 {
     int asw;
@@ -434,7 +510,7 @@ void ccSpcChar::ArmsEffect()
                 weaponEffL->NextVertex();
                 weaponEffL->SetPos( weaponEffPos[1], 0 );
                 weaponEffL->SetPos( weaponEffPos[3], 1 );
-                if ( trajectorySW == 0 || ( trajectorySW == 1 && asw != -1 && skillID == 1 ) )
+                if ( !GetTrajectorySW() || ( GetTrajectorySW() == 1 && asw != -1 && skillID == 1 ) )
                 {
                     _SetArmsEffectColor( asw );
                 }
@@ -457,7 +533,7 @@ void ccSpcChar::ArmsEffect()
                 weaponEffR->SetPos( weaponEffPos[1], 0 );
                 weaponEffR->SetPos( weaponEffPos[0], 1 );
                 weaponEffR->SetPos( weaponEffPos[2], 2 );
-                if ( trajectorySW == 0 || ( trajectorySW == 1 && asw != -1 && skillID == 1 ) )
+                if ( !GetTrajectorySW() || ( GetTrajectorySW() == 1 && asw != -1 && skillID == 1 ) )
                 {
                     _SetArmsEffectColor( asw );
                 }
@@ -483,7 +559,7 @@ void ccSpcChar::ArmsEffect()
                 weaponEffR->NextVertex();
                 weaponEffR->SetPos( weaponEffPos[1], 0 );
                 weaponEffR->SetPos( weaponEffPos[0], 1 );
-                if ( trajectorySW == 0 || ( trajectorySW == 1 && asw != -1 && skillID == 1 ) )
+                if ( !GetTrajectorySW() || ( GetTrajectorySW() == 1 && asw != -1 && skillID == 1 ) )
                 {
                     _SetArmsEffectColor( asw );
                 }
@@ -502,7 +578,7 @@ void ccSpcChar::ArmsEffect()
                 weaponEffL->NextVertex();
                 weaponEffL->SetPos( weaponEffPos[1], 0 );
                 weaponEffL->SetPos( weaponEffPos[0], 1 );
-                if ( trajectorySW == 0 || ( trajectorySW == 1 && asw != -1 && skillID == 1 ) )
+                if ( !GetTrajectorySW() || ( GetTrajectorySW() == 1 && asw != -1 && skillID == 1 ) )
                 {
                     _SetArmsEffectColor( asw );
                 }
@@ -514,14 +590,13 @@ void ccSpcChar::ArmsEffect()
         }
     }
 }
-#endif
 
 /*
 ================
 ccSpcChar::ClearArmsEffect
 ================
 */
-#ifdef NON_MATCHING // 0059e3b0 ClearArmsEffect__9ccSpcCharFv
+#ifdef NON_MATCHING // 0059e3b0 ClearArmsEffect__9ccSpcCharFv MATCH-PENDING: stand-in ccRequestClear for a ccLattice inline lattice.h lacks
 void ccSpcChar::ClearArmsEffect()
 {
     if ( weaponPos[0] || weaponPos[1] || weaponPos[2] || weaponPos[3] )
@@ -529,17 +604,17 @@ void ccSpcChar::ClearArmsEffect()
         switch ( ( (ccSpcParam *)personality )->job )
         {
         case 0:
-            weaponEffR->cFlag = 1;
-            weaponEffL->cFlag = 1;
+            ccRequestClear( weaponEffR );
+            ccRequestClear( weaponEffL );
             break;
         case 1:
         case 2:
         case 4:
         case 5:
-            weaponEffR->cFlag = 1;
+            ccRequestClear( weaponEffR );
             break;
         case 3:
-            weaponEffL->cFlag = 1;
+            ccRequestClear( weaponEffL );
             break;
         }
     }
@@ -1962,18 +2037,16 @@ void disbandSpc( int spcID )
 expulsionSpc
 ================
 */
-#ifdef NON_MATCHING // 005a1070 expulsionSpc__Fi
 void expulsionSpc( int listNum )
 {
     int partyCheck;
 
-    partyCheck = ccPartyManager.CheckMemberID( ccSpcManager.registry[listNum].id );
+    partyCheck = ccPartyManager.CheckMemberID( ccSpcManager.GetID( listNum ) );
     if ( partyCheck != -1 )
     {
         ccPartyManager.DelMember( partyCheck );
     }
 }
-#endif
 
 /*
 ================
@@ -2095,7 +2168,6 @@ char *ccGateHackOutCcsName()
 ccAddRequestFileListEquip
 ================
 */
-#ifdef NON_MATCHING // 005a14b0 ccAddRequestFileListEquip__Fi
 void ccAddRequestFileListEquip( int spcID )
 {
     ccEquipmentParam *ep;
@@ -2106,13 +2178,11 @@ void ccAddRequestFileListEquip( int spcID )
     id = param->weapon;
     ep = ccGetJobWeaponParam( ccGetCharParam( spcID )->job, id );
     spcTempFileList.category = 7;
-    spcTempFileList.name = ep->ccsname;
-    if ( spcTempFileList.name )
+    if ( ( spcTempFileList.name = ep->ccsname ) != 0 )
     {
         ccAddFileListOne( &spcTempFileList );
     }
 }
-#endif
 
 /*
 ================

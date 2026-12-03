@@ -103,6 +103,9 @@ public:
     virtual int CheckAction( int actType );
 
     void ResetArmsEffect();                 // invented name: inline, see spc.cpp
+    // invented name: inline accessor (ArmsEffect keeps its converted value
+    // between the two tests)
+    unsigned char GetTrajectorySW() { return trajectorySW; }
 };
 
 class ccSPC
@@ -110,6 +113,9 @@ class ccSPC
 public:
     // inline constructor (retail has no out-of-line copy; __sinit_spc.cpp expands it)
     ccSPC() { Initialise(); }
+    // invented name: inline accessor (expulsionSpc reads the id before it
+    // loads the party)
+    int GetID( int listNum ) { return registry[listNum].id; }
     // invented names: inline, see spc.cpp
     int SearchFreeRegistry();
     ccStream *LoadBodyCcs( int spcID );
