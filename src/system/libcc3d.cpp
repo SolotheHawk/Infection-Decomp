@@ -5,6 +5,7 @@
 #include "system/sysmem.h"
 #include "system/syshelper.h"
 #include "system/sysframe.h"
+#include "system/libhit.h"
 #include "system/system.h"
 #include "sdk/libvu0.h"
 
@@ -53,22 +54,150 @@ inline ccBltData::~ccBltData()
 }
 #pragma schedule reset
 
-// invented name: ccChunkIndex::chunk of a blt group name not yet looked up
-#define CC_CHUNK_NO_BLTGRP  ( (ccChunkBasis *)4 )
+// invented name: the placeholder ccChunkIndex::chunk holds before its chunk is looked up
+#define CC_CHUNK_UNSET      ( (ccChunkBasis *)4 )
 
 // pi, as the engine writes it (invented name)
 #define CC_PI   3.14159265f
+
+// invented names: ccModel::SetUV's mask bits
+#define CC_UV_KEEP_U        0x01
+#define CC_UV_KEEP_V        0x02
+
+// invented names: the bits of a TEST register ccModel changes (its ZTE bit; the alpha test fields, set to
+// pass nothing and so write no depth, or to GEQUAL), and the value ccModel::Init starts from
+#define CC_TEST_ZTE         0x10000
+#define CC_TEST_ALPHA       0x300f
+#define CC_TEST_ALPHA_NOZ   0x1001
+#define CC_TEST_ALPHA_Z     0x100b
+#define CC_TEST_DEFAULT     0x50000
+
+// invented names: ccModel::flag's blend bit, ccModel::type's bits without a bounding box, and the dup bits
+#define CC_MODEL_BLEND      0x20
+#define CC_MODEL_NOBBOX     0x06
+#define CC_DUP_BBOX         0x20
+#define CC_DUP_OBJTBL       0x40
 
 // invented names: the CCS chunk type tags
 #define CC_CCS_OBJECT   0x100
 #define CC_CCS_BLTGRP   0x1000
 #define CC_CCS_PART     0xd00
+#define CC_CCS_EFFECT   0xe00
 
 // invented names: ccEffObj::pat past the last pattern, and just restarted
 #define CC_EFF_PAT_END      0xffff
 #define CC_EFF_PAT_START    0xfffe
 
 ccBltGrpChunk *ccBltGrpChunk::root;
+
+// invented name: the index's chunk, 0 while there is none
+inline ccChunkBasis *ccIndexChunk( ccChunkIndex *index )
+{
+    if ( index->chunk != 0 && index->chunk != CC_CHUNK_UNSET )
+    {
+        return index->chunk;
+    }
+    return 0;
+}
+
+inline void ccTex::SetTexChunk( ccTexChunk *chunk )
+{
+    texChunk = chunk;
+    if ( texChunk->clutIndex && texChunk->clutIndex->chunk != CC_CHUNK_UNSET )
+    {
+        clutChunk = (ccClutChunk *)ccIndexChunk( texChunk->clutIndex );
+    }
+}
+
+inline void ccModel::ChangeClut( ccClutChunk *clutChunk, ccMaterialChunk *check )
+{
+    int i;
+
+    for ( i = 0; i < useMatNum; i++ )
+    {
+        if ( check == useMatTbl[i]->chunk )
+        {
+            useMatTbl[i]->tex.clutChunk = clutChunk;
+        }
+    }
+}
+
+inline void ccModel::ChangeTex( ccTexChunk *texChunk, ccMaterialChunk *check )
+{
+    int i;
+
+    for ( i = 0; i < useMatNum; i++ )
+    {
+        if ( check == useMatTbl[i]->chunk )
+        {
+            useMatTbl[i]->tex.SetTexChunk( texChunk );
+        }
+    }
+}
+
+inline void ccModel::SetHitMatrix( float (*lwMatrix)[4] )
+{
+    if ( hit )
+    {
+        sceVu0CopyMatrix( hit->rm, lwMatrix );
+        sceVu0InversMatrix( hit->im, lwMatrix );
+    }
+}
+
+inline void ccModel::SetHitMatrix( ccCoord *coord )
+{
+    if ( hit )
+    {
+        coord->SetLWMatrix();
+        sceVu0CopyMatrix( hit->rm, coord->lwMatrix );
+        sceVu0InversMatrix( hit->im, coord->lwMatrix );
+    }
+}
+
+// ccMmat's inline constructor (retail has only the merged out-of-line copy, which it never schedules)
+#pragma schedule off
+inline ccMmat::ccMmat()
+{
+}
+#pragma schedule reset
+
+inline void ccModel::SetBlendType( int type )
+{
+    *(unsigned long *)&alpha = alphaBlendTbl[type];
+    if ( type == 0 )
+    {
+        SetRenderState( S_ZWRITEENABLE, 1 );
+        flag &= ~CC_MODEL_BLEND;
+    }
+    else
+    {
+        SetRenderState( S_ZWRITEENABLE, 0 );
+        flag |= CC_MODEL_BLEND;
+    }
+}
+
+inline void ccModel::DuplicateBbox()
+{
+    ccBbox *old;
+
+    old = bbox;
+    bbox = new ccBbox;
+    *bbox = *old;
+    if ( dupFlag & CC_DUP_BBOX )
+    {
+        delete old;
+    }
+    dupFlag |= CC_DUP_BBOX;
+}
+
+inline void ccModel::HitEnable( int type )
+{
+    if ( hit )
+    {
+        hit->HitEnable( 0 );
+        hit->type = type;
+    }
+}
 // ccCam's inline destructor (retail has only the merged out-of-line copy, which it never schedules). It stands
 // here and not in libcc3d.h: from the header it moves the argument loads in EVENTAREA02's constructor
 #pragma schedule off
@@ -476,7 +605,7 @@ ccBltGrpChunk *ccBltGrpChunk::SearchChunk( ccChunkIndex *index )
 {
     ccBltGrpChunk *chunk;
 
-    if ( index->chunk != CC_CHUNK_NO_BLTGRP )
+    if ( index->chunk != CC_CHUNK_UNSET )
     {
         return (ccBltGrpChunk *)index->chunk;
     }
@@ -1380,13 +1509,48 @@ void ccMmat::Duplicate( unsigned int dup, unsigned short type )
 ccModel::Init
 ================
 */
-#ifdef NON_MATCHING // 0013a440 Init__7ccModelFP12ccModelChunkPP7ccCoordUi
 void ccModel::Init( ccModelChunk *chunk, ccCoord * *boneObjTbl, unsigned int boneObjNum )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    index = chunk->index;
+    vertexScale = chunk->vertexScale;
+    objTbl = boneObjTbl;
+    objNum = boneObjNum;
+    type = chunk->type;
+    mmatNum = chunk->mmatNum;
+    mmat = new ccMmat[chunk->mmatNum];
+    zoffs = chunk->zoffs;
+    useMatNum = 0;
+    useMatTbl = 0;
+    dupFlag = 0;
+    boneFlag = 0;
+    flag = 0;
+    test = CC_TEST_DEFAULT;
+    SetBlendType( chunk->blendType );
+    if ( type & CC_MODEL_NOBBOX )
+    {
+        bbox = 0;
+    }
+    else
+    {
+        bbox = &chunk->bbox;
+    }
+    if ( chunk->hitIndex )
+    {
+        hit = new ccModelHit;
+        hit->data = ( (ccHitChunk *)chunk->hitIndex->chunk )->hitModel;
+    }
+    else
+    {
+        hit = 0;
+    }
+    for ( i = 0; i < mmatNum; i++ )
+    {
+        mmat[i].Init( &chunk->mmat[i] );
+    }
+    SetUseMaterialTbl();
 }
-#endif
 
 /*
 ================
@@ -1405,104 +1569,223 @@ ccMmat::~ccMmat()
 ccModel::~ccModel
 ================
 */
-#ifdef NON_MATCHING // 0013a780 __dt__7ccModelFv
 ccModel::~ccModel()
 {
-    // TODO
+    if ( useMatTbl )
+    {
+        delete[] useMatTbl;
+    }
+    if ( ( dupFlag & CC_DUP_OBJTBL ) && objTbl )
+    {
+        ccFree( objTbl );
+    }
+    if ( ( dupFlag & CC_DUP_BBOX ) && bbox )
+    {
+        delete bbox;
+    }
+    if ( hit )
+    {
+        delete hit;
+    }
+    if ( mmat )
+    {
+        delete[] mmat;
+    }
 }
-#endif
 
 /*
 ================
 ccModel::Copy
 ================
 */
-#ifdef NON_MATCHING // 0013a860 Copy__7ccModelFRC7ccModel
 void ccModel::Copy( ccModel const &orig )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    if ( orig.mmat )
+    {
+        mmat = new ccMmat[orig.mmatNum];
+        for ( i = 0; i < orig.mmatNum; i++ )
+        {
+            mmat[i].Copy( orig.mmat[i] );
+        }
+    }
+    if ( orig.useMatTbl )
+    {
+        useMatTbl = 0;
+        useMatNum = 0;
+        SetUseMaterialTbl();
+    }
+    index = orig.index;
+    bbox = orig.bbox;
+    vertexScale = orig.vertexScale;
+    objTbl = orig.objTbl;
+    objNum = orig.objNum;
+    flag = orig.flag;
+    boneFlag = orig.boneFlag;
+    zoffs = orig.zoffs;
+    type = orig.type;
+    mmatNum = orig.mmatNum;
+    dupFlag = 0;
+    alpha = orig.alpha;
+    test = orig.test;
+    hit = 0;
 }
-#endif
 
 /*
 ================
 ccModel::Duplicate
 ================
 */
-#ifdef NON_MATCHING // 0013a9a0 Duplicate__7ccModelFUi
 void ccModel::Duplicate( unsigned int dup )
 {
-    int i;                                   // s2
-    // TODO
+    int i;
+
+    if ( ( dup & CC_DUP_BBOX ) && bbox )
+    {
+        DuplicateBbox();
+    }
+    for ( i = 0; i < mmatNum; i++ )
+    {
+        mmat[i].Duplicate( dup, type );
+    }
+    SetUseMaterialTbl();
 }
-#endif
 
 /*
 ================
 ccModel::ChangeClut
 ================
 */
-#ifdef NON_MATCHING // 0013aad0 ChangeClut__7ccModelFP11ccClutChunkP11ccClutChunk
 void ccModel::ChangeClut( ccClutChunk *clutChunk, ccClutChunk *check )
 {
-    int i;                                   // a3
-    // TODO
+    int i;
+
+    for ( i = 0; i < mmatNum; i++ )
+    {
+        if ( check == 0 || check == mmat[i].material->tex.clutChunk )
+        {
+            mmat[i].material->tex.clutChunk = clutChunk;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccModel::ChangeTex
 ================
 */
-#ifdef NON_MATCHING // 0013ab30 ChangeTex__7ccModelFP10ccTexChunkP10ccTexChunk
 void ccModel::ChangeTex( ccTexChunk *texChunk, ccTexChunk *check )
 {
-    int i;                                   // t0
-    // TODO
+    int i;
+
+    for ( i = 0; i < mmatNum; i++ )
+    {
+        if ( check == 0 || check == mmat[i].material->tex.texChunk )
+        {
+            mmat[i].material->tex.SetTexChunk( texChunk );
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccModel::SetUV
 ================
 */
-#ifdef NON_MATCHING // 0013abe0 SetUV__7ccModelFiiP15ccMaterialChunki
 void ccModel::SetUV( int u, int v, ccMaterialChunk *check, int mask )
 {
-    int i;                                   // v1
-    // TODO
+    int i;
+
+    for ( i = 0; i < useMatNum; i++ )
+    {
+        if ( check == 0 || check == useMatTbl[i]->chunk )
+        {
+            if ( !( mask & CC_UV_KEEP_U ) )
+            {
+                useMatTbl[i]->u = u - useMatTbl[i]->chunk->cropU;
+            }
+            if ( !( mask & CC_UV_KEEP_V ) )
+            {
+                useMatTbl[i]->v = v - useMatTbl[i]->chunk->cropV;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccModel::SetUseMaterialTbl
 ================
 */
-#ifdef NON_MATCHING // 0013ac90 SetUseMaterialTbl__7ccModelFv
 void ccModel::SetUseMaterialTbl()
 {
-    int j;                                   // a1
-    int i;                                   // a0
-    int matNum;                              // s1
-    ccMaterial *mat;                         // v1
-    CreateTbl *create;                       // s0
-    // TODO
+    CreateTbl *create;
+    ccMaterial *mat;
+    int matNum;
+    int i;
+    int j;
+
+    if ( useMatTbl )
+    {
+        delete[] useMatTbl;
+    }
+    create = new CreateTbl[mmatNum];
+    matNum = 0;
+    for ( i = 0; i < mmatNum; i++ )
+    {
+        mat = mmat[i].material;
+        if ( mat )
+        {
+            for ( j = 0; j < matNum; j++ )
+            {
+                if ( create[j].mat == mat )
+                {
+                    goto next;
+                }
+            }
+            create[matNum].mat = mat;
+            matNum++;
+        }
+next:;
+    }
+    useMatNum = matNum;
+    useMatTbl = 0;
+    if ( matNum )
+    {
+        useMatTbl = new ccMaterial *[matNum];
+        for ( i = 0; i < matNum; i++ )
+        {
+            useMatTbl[i] = create[i].mat;
+        }
+    }
+    delete[] create;
 }
-#endif
 
 /*
 ================
 ccModel::SetRenderState
 ================
 */
-#ifdef NON_MATCHING // 0013ae60 SetRenderState__7ccModelF20CC_RENDER_STATE_TYPEi
+#ifdef NON_MATCHING // 0013ae60 SetRenderState__7ccModelF20CC_RENDER_STATE_TYPEi OPEN: 27 of 31 words, register/schedule: retail copies the S_ZENABLE case's shift into the branch's delay slot and keeps the unreachable original; this build moves it
 void ccModel::SetRenderState( CC_RENDER_STATE_TYPE state, int value )
 {
-    // TODO
+    switch ( state )
+    {
+    case S_ZENABLE:
+        test = ( test & ~CC_TEST_ZTE ) | ( value << 16 );
+        break;
+    case S_ZWRITEENABLE:
+        if ( value == 0 )
+        {
+            test = ( test & ~CC_TEST_ALPHA ) | CC_TEST_ALPHA_NOZ;
+        }
+        else
+        {
+            test = ( test & ~CC_TEST_ALPHA ) | CC_TEST_ALPHA_Z;
+        }
+        break;
+    }
 }
 #endif
 
@@ -1756,15 +2039,7 @@ void ccEffObj::DrawNoAnm()
 {
     if ( pat != CC_EFF_PAT_END )
     {
-        if ( parent == 0 )
-        {
-            sceVu0CopyMatrix( lwMatrix, matrix );
-            matCalcSW = 0;
-        }
-        else
-        {
-            _SetLWMatrix();
-        }
+        SetLWMatrix();
         eff.Draw( lwMatrix[3], pat );
     }
 }
@@ -1874,158 +2149,302 @@ void ccClump::Duplicate( unsigned int dup )
 ccClump::HitEnable
 ================
 */
-#ifdef NON_MATCHING // 0013cf50 HitEnable__7ccClumpFv
 void ccClump::HitEnable()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < objNum; i++ )
+    {
+        switch ( objTbl[i]->ccstag )
+        {
+        case CC_CCS_OBJECT:
+            if ( ( (ccObj *)objTbl[i] )->model && ( (ccObj *)objTbl[i] )->model->hit )
+            {
+                ( (ccObj *)objTbl[i] )->model->hit->HitEnable( 0 );
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccClump::HitEnable
 ================
 */
-#ifdef NON_MATCHING // 0013cff0 HitEnable__7ccClumpFi
 void ccClump::HitEnable( int type )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < objNum; i++ )
+    {
+        switch ( objTbl[i]->ccstag )
+        {
+        case CC_CCS_OBJECT:
+            if ( ( (ccObj *)objTbl[i] )->model )
+            {
+                ( (ccObj *)objTbl[i] )->model->HitEnable( type );
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccClump::HitDisable
 ================
 */
-#ifdef NON_MATCHING // 0013d0b0 HitDisable__7ccClumpFv
 void ccClump::HitDisable()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < objNum; i++ )
+    {
+        switch ( objTbl[i]->ccstag )
+        {
+        case CC_CCS_OBJECT:
+            if ( ( (ccObj *)objTbl[i] )->model && ( (ccObj *)objTbl[i] )->model->hit )
+            {
+                ( (ccObj *)objTbl[i] )->model->hit->HitDisable();
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccClump::SetHitMatrix
 ================
 */
-#ifdef NON_MATCHING // 0013d150 SetHitMatrix__7ccClumpFP7ccCoord
 void ccClump::SetHitMatrix( ccCoord *coord )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < objNum; i++ )
+    {
+        switch ( objTbl[i]->ccstag )
+        {
+        case CC_CCS_OBJECT:
+            if ( ( (ccObj *)objTbl[i] )->model )
+            {
+                ( (ccObj *)objTbl[i] )->model->SetHitMatrix( coord );
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccClump::SetHitMatrix
 ================
 */
-#ifdef NON_MATCHING // 0013d240 SetHitMatrix__7ccClumpFPA4_f
 void ccClump::SetHitMatrix( float (*lwMatrix)[4] )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < objNum; i++ )
+    {
+        switch ( objTbl[i]->ccstag )
+        {
+        case CC_CCS_OBJECT:
+            if ( ( (ccObj *)objTbl[i] )->model )
+            {
+                ( (ccObj *)objTbl[i] )->model->SetHitMatrix( lwMatrix );
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccClump::GetObjAdrsF
 ================
 */
-#ifdef NON_MATCHING // 0013d300 GetObjAdrsF__7ccClumpFPCciP19ccSubstSearchResult
 ccCoord *ccClump::GetObjAdrsF( char const *name, int f, ccSubstSearchResult *result )
 {
-    ccChunkIndex *index;                     // v0
-    int i;                                   // s0
-    ccSearchChunkName tmp;                   // sp+96
-    // TODO
+    ccChunkIndex *index;
+    int i;
+    ccSearchChunkName tmp;
+
+    ccSetSearchChunkName( tmp, name );
+    for ( i = 0; i < objNum; i++ )
+    {
+        switch ( objTbl[i]->ccstag )
+        {
+        case CC_CCS_OBJECT:
+            index = ( (ccObj *)objTbl[i] )->index;
+            break;
+        case CC_CCS_EFFECT:
+            index = ( (ccEffObj *)objTbl[i] )->index;
+            break;
+        case CC_CCS_PART:
+            index = ( (ccPart *)objTbl[i] )->index;
+            break;
+        default:
+            continue;
+        }
+        index = ccMatchIndex( tmp, index );
+        if ( index )
+        {
+            if ( result )
+            {
+                result->SetTbl( objTbl[i], objTbl[i]->ccstag );
+            }
+            else
+            {
+                return objTbl[i];
+            }
+        }
+    }
+    if ( result == 0 )
+    {
+        ccASSERT( f );
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 ccClump::ChangeTex
 ================
 */
-#ifdef NON_MATCHING // 0013d440 ChangeTex__7ccClumpFP10ccTexChunkP15ccMaterialChunk
 void ccClump::ChangeTex( ccTexChunk *texChunk, ccMaterialChunk *check )
 {
-    int i;                                   // t2
-    // TODO
+    int i;
+
+    for ( i = 0; i < objNum; i++ )
+    {
+        switch ( objTbl[i]->ccstag )
+        {
+        case CC_CCS_OBJECT:
+            if ( ( (ccObj *)objTbl[i] )->model )
+            {
+                ( (ccObj *)objTbl[i] )->model->ChangeTex( texChunk, check );
+            }
+            break;
+        case CC_CCS_EFFECT:
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccClump::ChangeClut
 ================
 */
-#ifdef NON_MATCHING // 0013d530 ChangeClut__7ccClumpFP11ccClutChunkP11ccClutChunk
 void ccClump::ChangeClut( ccClutChunk *clutChunk, ccClutChunk *check )
 {
-    int i;                                   // t2
-    // TODO
+    int i;
+
+    for ( i = 0; i < objNum; i++ )
+    {
+        switch ( objTbl[i]->ccstag )
+        {
+        case CC_CCS_OBJECT:
+            if ( ( (ccObj *)objTbl[i] )->model )
+            {
+                ( (ccObj *)objTbl[i] )->model->ChangeClut( clutChunk, check );
+            }
+            break;
+        case CC_CCS_EFFECT:
+            ( (ccEffObj *)objTbl[i] )->ChangeClut( clutChunk, check );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccClump::ChangeClut
 ================
 */
-#ifdef NON_MATCHING // 0013d610 ChangeClut__7ccClumpFP11ccClutChunkP15ccMaterialChunk
 void ccClump::ChangeClut( ccClutChunk *clutChunk, ccMaterialChunk *check )
 {
-    int i;                                   // t1
-    // TODO
+    int i;
+
+    for ( i = 0; i < objNum; i++ )
+    {
+        switch ( objTbl[i]->ccstag )
+        {
+        case CC_CCS_OBJECT:
+            if ( ( (ccObj *)objTbl[i] )->model )
+            {
+                ( (ccObj *)objTbl[i] )->model->ChangeClut( clutChunk, check );
+            }
+            break;
+        case CC_CCS_EFFECT:
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccClump::SetFogSw
 ================
 */
-#ifdef NON_MATCHING // 0013d6c0 SetFogSw__7ccClumpFi
 void ccClump::SetFogSw( int sw )
 {
-    int i;                                   // t3
-    // TODO
+    int i;
+
+    for ( i = 0; i < objNum; i++ )
+    {
+        switch ( objTbl[i]->ccstag )
+        {
+        case CC_CCS_OBJECT:
+            ( (ccObj *)objTbl[i] )->fogSW = sw;
+            break;
+        case CC_CCS_EFFECT:
+            ( (ccEffObj *)objTbl[i] )->eff.SetFogSw( sw );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccClump::SetShadowSw
 ================
 */
-#ifdef NON_MATCHING // 0013d760 SetShadowSw__7ccClumpFi
 void ccClump::SetShadowSw( int sw )
 {
-    int i;                                   // t0
-    // TODO
+    int i;
+
+    for ( i = 0; i < objNum; i++ )
+    {
+        switch ( objTbl[i]->ccstag )
+        {
+        case CC_CCS_OBJECT:
+            ( (ccObj *)objTbl[i] )->shadowSW = sw;
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccClump::SetTransparency
 ================
 */
-#ifdef NON_MATCHING // 0013d7d0 SetTransparency__7ccClumpFf
 void ccClump::SetTransparency( float t )
 {
-    int i;                                   // a3
-    // TODO
+    int i;
+
+    for ( i = 0; i < objNum; i++ )
+    {
+        switch ( objTbl[i]->ccstag )
+        {
+        case CC_CCS_OBJECT:
+            objTbl[i]->SetTransparency( t );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -2317,13 +2736,23 @@ int ccObj::CheckBoundingBox()
 ccClump::Draw
 ================
 */
-#ifdef NON_MATCHING // 0013f470 Draw__7ccClumpFv
 void ccClump::Draw()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < objNum; i++ )
+    {
+        switch ( objTbl[i]->ccstag )
+        {
+        case CC_CCS_OBJECT:
+            ( (ccObj *)objTbl[i] )->Draw( 1.0f );
+            break;
+        case CC_CCS_EFFECT:
+            ( (ccEffObj *)objTbl[i] )->DrawNoAnm();
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
