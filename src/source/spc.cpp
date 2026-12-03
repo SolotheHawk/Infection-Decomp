@@ -1687,17 +1687,17 @@ inline ccSpcChar *ccSPC::BootRegistry( int listNum, int spcID )
     rp->equip = ccGetCharParam( rp->id )->equipment;
     rp->weapon = ccStream::GetCCSAdrs(
         ccGetJobWeaponParam( ccGetCharParam( rp->id )->job, rp->equip.weapon )->ccsname );
-    return ccSpcStart[(unsigned short)spcID]( listNum, 0 );
+    return ccSpcStart[( spcID & 0xffff )]( listNum, 0 );
 }
 #endif
 
 #ifdef NON_MATCHING // 005a00d0 Reboot__5ccSPCFv
 void ccSPC::Reboot()
 {
-    ccAI *ap;
-    ccSpcChar *sp;
-    int spcID;
     int i;
+    int spcID;
+    ccSpcChar *sp;
+    ccAI *ap;
 
     for ( i = 0; i < 5; i++ )
     {
@@ -1705,7 +1705,7 @@ void ccSPC::Reboot()
         if ( spcID != -1 )
         {
             sp = registry[i].charPtr = BootRegistry( i, spcID );
-            ap = new ccAI( (unsigned short)spcID );
+            ap = new ccAI( ( spcID & 0xffff ) );
             sp->ai = ap;
             sp->ai->bodyPtr = sp;
             sp->ai->levelOld = sp->base->level;
@@ -1737,9 +1737,9 @@ ccSPC::Wakeup
 #ifdef NON_MATCHING // 005a02e0 Wakeup__5ccSPCFv
 void ccSPC::Wakeup()
 {
-    ccSpcChar *sp;
-    int spcID;
     int i;
+    int spcID;
+    ccSpcChar *sp;
 
     for ( i = 0; i < 5; i++ )
     {
@@ -1939,6 +1939,22 @@ ccChar *ccSpcGetCharPtr( int n )
 inviteSpc
 ================
 */
+#ifdef NON_MATCHING
+// invented name: loads a newly entered character's body and equipment
+inline void ccSPC::LoadSpc( int listNum, int spcID )
+{
+    ccSPCRegistry *rp;
+
+    rp = &registry[listNum];
+    rp->body = LoadBodyCcs( spcID );
+    ChangeHelmet( listNum, ccGetCharParam( rp->id )->equipment.head );
+    ChangeArmor( listNum, ccGetCharParam( rp->id )->equipment.body );
+    ChangeGlove( listNum, ccGetCharParam( rp->id )->equipment.arm );
+    ChangeBoots( listNum, ccGetCharParam( rp->id )->equipment.leg );
+    ChangeWeapon( listNum, ccGetCharParam( rp->id )->equipment.weapon );
+}
+#endif
+
 #ifdef NON_MATCHING // 005a08e0 inviteSpc__Fi
 ccChar *inviteSpc( int spcID )
 {
@@ -1953,12 +1969,7 @@ ccChar *inviteSpc( int spcID )
         listNum = ccSpcManager.EntrySpc( spcID );
         if ( listNum != -1 )
         {
-            ccSpcManager.registry[listNum].body = ccSpcManager.LoadBodyCcs( spcID );
-            ccSpcManager.ChangeHelmet( listNum, ccGetCharParam( ccSpcManager.registry[listNum].id )->equipment.head );
-            ccSpcManager.ChangeArmor( listNum, ccGetCharParam( ccSpcManager.registry[listNum].id )->equipment.body );
-            ccSpcManager.ChangeGlove( listNum, ccGetCharParam( ccSpcManager.registry[listNum].id )->equipment.arm );
-            ccSpcManager.ChangeBoots( listNum, ccGetCharParam( ccSpcManager.registry[listNum].id )->equipment.leg );
-            ccSpcManager.ChangeWeapon( listNum, ccGetCharParam( ccSpcManager.registry[listNum].id )->equipment.weapon );
+            ccSpcManager.LoadSpc( listNum, spcID );
         }
         if ( listNum == -1 )
         {
@@ -1971,11 +1982,11 @@ ccChar *inviteSpc( int spcID )
         StartPos[listNum].pos[3] = 1.0f;
         StartPos[listNum].dirc[2] = DEG2RAD( (short)( RAD2DEG( StartPos[listNum].dirc[2] ) + 0x8000 ) );
         ccSpcManager.registry[listNum].partyFlag = 1;
-        sw = ccSpcStart[(unsigned short)spcID]( listNum, 0 );
+        sw = ccSpcStart[( spcID & 0xffff )]( listNum, 0 );
         ccSpcManager.registry[listNum].charPtr = sw;
-        if ( (unsigned short)spcID )
+        if ( ( spcID & 0xffff ) )
         {
-            ap = new ccAI( (unsigned short)spcID );
+            ap = new ccAI( ( spcID & 0xffff ) );
             sw->ai = ap;
             sw->ai->bodyPtr = sw;
             sw->ai->levelOld = sw->base->level;
@@ -2379,32 +2390,32 @@ void ccSpcMessageOpenTreasureBox()
 ccSpcMessagePresentOtherFellow
 ================
 */
-#ifdef NON_MATCHING // 005a1a70 ccSpcMessagePresentOtherFellow__FP6ccChar
 void ccSpcMessagePresentOtherFellow( ccChar *target )
 {
-    int m;
-    int n;
-    int i;
     ccSpcChar *tp;
+    int i;
+    int n;
+    int m;
 
-    if ( getPartyMenberNum() >= 3 )
+    if ( getPartyMenberNum() < 3 )
     {
-        n = checkPartyMenberNum( target->base->id );
-        if ( n != -1 )
+        return;
+    }
+    n = checkPartyMenberNum( target->base->id );
+    if ( n == -1 )
+    {
+        return;
+    }
+    for ( i = 0; i < 3; i++ )
+    {
+        if ( i != 0 && i != n )
         {
-            for ( i = 0; i < 3; i++ )
-            {
-                if ( i != 0 && i != n )
-                {
-                    tp = (ccSpcChar *)getPartyMenberChar( i );
-                    m = tp->CheckSysMsgID();
-                    ccAISysMsgSendP( 0x10011, -1, m, m, 0, 30, -1, target );
-                }
-            }
+            tp = (ccSpcChar *)getPartyMenberChar( i );
+            m = tp->CheckSysMsgID();
+            ccAISysMsgSendP( 0x10011, -1, m, m, 0, 30, -1, target );
         }
     }
 }
-#endif
 
 // __sinit_spc.cpp: the compiler's static initializer for this unit's globals
 
