@@ -2789,33 +2789,209 @@ int ccGetItemPrice( ccItemList *il )
 ccGetItemTradeRate
 ================
 */
-#ifdef NON_MATCHING // 00178fb0 ccGetItemTradeRate__FPsii
 int ccGetItemTradeRate( short *tbl, int category, int id )
 {
-    ccEquipmentParam *ep;                    // v0
-    int ret;                                 // s0
-    // TODO
+    int ret;
+    ccEquipmentParam *ep;
+    ret = 10;
+    switch ( category )
+    {
+    case ITEM_CATEGORY10:
+        ret = tbl[0];
+        break;
+    case ITEM_CATEGORY11:
+        ret = tbl[1];
+        break;
+    case ITEM_CATEGORY12:
+        ret = tbl[2];
+        break;
+    case ITEM_CATEGORY13:
+        ret = tbl[3];
+        break;
+    case ITEM_CATEGORY14:
+        ret = tbl[4];
+        break;
+    case EQUIP_HEAD:
+    case EQUIP_BODY:
+    case EQUIP_ARM:
+    case EQUIP_LEG:
+        ep = ccGetEquipParam( category, id );
+        if ( ep )
+        {
+            switch ( ep->level )
+            {
+            case 1:
+                ret = tbl[5];
+                break;
+            case 2:
+                ret = tbl[6];
+                break;
+            case 3:
+                ret = tbl[7];
+                break;
+            }
+        }
+        break;
+    case EQUIP_WEAPON1:
+        ret = tbl[8];
+        break;
+    case EQUIP_WEAPON2:
+        ret = tbl[9];
+        break;
+    case EQUIP_WEAPON3:
+        ret = tbl[10];
+        break;
+    case EQUIP_WEAPON4:
+        ret = tbl[11];
+        break;
+    case EQUIP_WEAPON5:
+        ret = tbl[12];
+        break;
+    case EQUIP_WEAPON6:
+        ret = tbl[13];
+        break;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccGetItemEditCode
 ================
 */
-#ifdef NON_MATCHING // 00179100 ccGetItemEditCode__Fi
 int ccGetItemEditCode( int code )
 {
-    int i;                                   // a1
-    // int i;                                   // a0
-    int ipn;                                 // v1
-    ccEquipmentParam *ep;                    // v0
-    ccItemParam *ip;                         // s2
-    int low;                                 // s1
-    int hi;                                  // s0
-    // TODO
+    int hi;
+    int low;
+    ccItemParam *ip;
+    ccEquipmentParam *ep;
+    int ipn;
+    hi = code >> 24;
+    low = code & 0xffffff;
+    ip = 0;
+    ep = 0;
+    ipn = 0;
+    switch ( hi )
+    {
+    case 'R':
+        hi = ITEM_CATEGORY10;
+        ip = ccGetItemParam( ITEM_CODE( ITEM_CATEGORY10, 0 ) );
+        ep = 0;
+        ipn = 24;
+        break;
+    case 'D':
+        hi = ITEM_CATEGORY11;
+        ip = ccGetItemParam( ITEM_CODE( ITEM_CATEGORY11, 0 ) );
+        ep = 0;
+        ipn = 72;
+        break;
+    case 'U':
+        hi = ITEM_CATEGORY12;
+        ip = ccGetItemParam( ITEM_CODE( ITEM_CATEGORY12, 0 ) );
+        ep = 0;
+        ipn = 34;
+        break;
+    case 'X':
+        hi = ITEM_CATEGORY13;
+        ip = ccGetItemParam( ITEM_CODE( ITEM_CATEGORY13, 0 ) );
+        ep = 0;
+        ipn = 3;
+        break;
+    case 'T':
+        hi = ITEM_CATEGORY14;
+        ip = ccGetItemParam( ITEM_CODE( ITEM_CATEGORY14, 0 ) );
+        ep = 0;
+        ipn = 22;
+        break;
+    case 'E':
+        hi = ITEM_CATEGORY_IMPORTANT;
+        ip = ccGetItemParam( ITEM_CODE( ITEM_CATEGORY_IMPORTANT, 0 ) );
+        ep = 0;
+        ipn = 291;
+        break;
+    case 'G':
+        hi = EQUIP_ARM;
+        ep = ccGetEquipParam( ITEM_CODE( EQUIP_ARM, 0 ) );
+        ipn = 67;
+        break;
+    case 'B':
+        hi = EQUIP_LEG;
+        ep = ccGetEquipParam( ITEM_CODE( EQUIP_LEG, 0 ) );
+        ipn = 68;
+        break;
+    case 'H':
+        hi = EQUIP_HEAD;
+        ep = ccGetEquipParam( ITEM_CODE( EQUIP_HEAD, 0 ) );
+        ipn = 69;
+        break;
+    case 'A':
+        hi = EQUIP_BODY;
+        ep = ccGetEquipParam( ITEM_CODE( EQUIP_BODY, 0 ) );
+        ipn = 68;
+        break;
+    case '1':
+        hi = EQUIP_WEAPON1;
+        ep = ccGetEquipParam( ITEM_CODE( EQUIP_WEAPON1, 0 ) );
+        ipn = 82;
+        break;
+    case '2':
+        hi = EQUIP_WEAPON2;
+        ep = ccGetEquipParam( ITEM_CODE( EQUIP_WEAPON2, 0 ) );
+        ipn = 77;
+        break;
+    case '3':
+        hi = EQUIP_WEAPON3;
+        ep = ccGetEquipParam( ITEM_CODE( EQUIP_WEAPON3, 0 ) );
+        ipn = 97;
+        break;
+    case '4':
+        hi = EQUIP_WEAPON4;
+        ep = ccGetEquipParam( ITEM_CODE( EQUIP_WEAPON4, 0 ) );
+        ipn = 75;
+        break;
+    case '5':
+        hi = EQUIP_WEAPON5;
+        ep = ccGetEquipParam( ITEM_CODE( EQUIP_WEAPON5, 0 ) );
+        ipn = 74;
+        break;
+    case '6':
+        hi = EQUIP_WEAPON6;
+        ep = ccGetEquipParam( ITEM_CODE( EQUIP_WEAPON6, 0 ) );
+        ipn = 76;
+        break;
+    }
+    if ( ip )
+    {
+        for ( int i = 0; i < ipn; i++ )
+        {
+            if ( ip->code == code )
+            {
+                low = i;
+                break;
+            }
+            ip++;
+        }
+    }
+    else if ( ep )
+    {
+        for ( int i = 0; i < ipn; i++ )
+        {
+            if ( ep->code == code )
+            {
+                low = i;
+                break;
+            }
+            ep++;
+        }
+    }
+    else
+    {
+        hi = 0;
+        low = 0;
+    }
+    code = ( hi << 16 ) | low;
+    return code;
 }
-#endif
 
 // __sinit_sdmng.cpp: the compiler's static initializer for this unit's globals
 
