@@ -56,6 +56,9 @@ inline ccBltData::~ccBltData()
 // invented name: ccChunkIndex::chunk of a blt group name not yet looked up
 #define CC_CHUNK_NO_BLTGRP  ( (ccChunkBasis *)4 )
 
+// pi, as the engine writes it (invented name)
+#define CC_PI   3.14159265f
+
 // invented names: the CCS chunk type tags
 #define CC_CCS_OBJECT   0x100
 #define CC_CCS_BLTGRP   0x1000
@@ -66,6 +69,8 @@ inline ccBltData::~ccBltData()
 #define CC_EFF_PAT_START    0xfffe
 
 ccBltGrpChunk *ccBltGrpChunk::root;
+ccCam defaultCamera;
+ccDistantLight defaultDistantLight;
 
 // inline constructor (retail has no out-of-line copy; SearchChunk expands it)
 inline ccBltGrpChunk::ccBltGrpChunk( ccChunkIndex *index )
@@ -879,63 +884,142 @@ void ccCam::Init( ccCamChunk *chunk )
 ccCam::SetMatrix_PosRotXYZDebug
 ================
 */
-#ifdef NON_MATCHING // 001385a0 SetMatrix_PosRotXYZDebug__5ccCamFPfPfPA4_f
 void ccCam::SetMatrix_PosRotXYZDebug( float *pos, float *rot, float (*debugMat)[4] )
 {
-    S *s;                                    // v0
-    // TODO
+    struct S
+    {
+        float v0[4];
+        float m0[4][4];
+    };
+
+    S *s;
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    sceVu0UnitMatrix( s->m0 );
+    sceVu0RotMatrixX( s->m0, s->m0, CC_PI );
+    if ( debugMat )
+    {
+        sceVu0MulMatrix( s->m0, s->m0, debugMat );
+    }
+    sceVu0RotMatrixX( s->m0, s->m0, rot[0] );
+    sceVu0RotMatrixY( s->m0, s->m0, rot[1] );
+    sceVu0RotMatrixZ( s->m0, s->m0, rot[2] );
+    s->v0[0] = pos[0];
+    s->v0[1] = pos[1];
+    s->v0[2] = pos[2];
+    s->v0[3] = 1.0f;
+    sceVu0TransMatrix( s->m0, s->m0, s->v0 );
+    sceVu0InversMatrix( s->m0, s->m0 );
+    sceVu0CopyMatrix( matrix, s->m0 );
+    ccSpadFree( s );
 }
-#endif
 
 /*
 ================
 ccCam::SetMatrix_PosRotXYZ
 ================
 */
-#ifdef NON_MATCHING // 001386b0 SetMatrix_PosRotXYZ__5ccCamFPfPf
 void ccCam::SetMatrix_PosRotXYZ( float *pos, float *rot )
 {
-    S *s;                                    // v0
-    // TODO
+    struct S
+    {
+        float v0[4];
+        float m0[4][4];
+    };
+
+    S *s;
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    sceVu0UnitMatrix( s->m0 );
+    sceVu0RotMatrixX( s->m0, s->m0, CC_PI );
+    sceVu0RotMatrixX( s->m0, s->m0, rot[0] );
+    sceVu0RotMatrixY( s->m0, s->m0, rot[1] );
+    sceVu0RotMatrixZ( s->m0, s->m0, rot[2] );
+    s->v0[0] = pos[0];
+    s->v0[1] = pos[1];
+    s->v0[2] = pos[2];
+    s->v0[3] = 1.0f;
+    sceVu0TransMatrix( s->m0, s->m0, s->v0 );
+    sceVu0InversMatrix( s->m0, s->m0 );
+    sceVu0CopyMatrix( matrix, s->m0 );
+    ccSpadFree( s );
 }
-#endif
 
 /*
 ================
 ccCam::SetMatrix_PosTarget
 ================
 */
-#ifdef NON_MATCHING // 001387a0 SetMatrix_PosTarget__5ccCamFPfPf
 void ccCam::SetMatrix_PosTarget( float *pos, float *view )
 {
-    S *s;                                    // v0
-    // TODO
+    struct S
+    {
+        float v0[4];
+        float v1[4];
+    };
+
+    S *s;
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    sceVu0SubVector( s->v0, view, pos );
+    if ( s->v0[0] == 0.0f && s->v0[1] == 0.0f )
+    {
+        s->v1[0] = 1.0f;
+        s->v1[1] = 0.0f;
+        s->v1[2] = 0.0f;
+        s->v1[3] = 0.0f;
+    }
+    else
+    {
+        s->v1[0] = 0.0f;
+        s->v1[1] = 0.0f;
+        s->v1[2] = -1.0f;
+        s->v1[3] = 0.0f;
+    }
+    sceVu0CameraMatrix( matrix, pos, s->v0, s->v1 );
+    ccSpadFree( s );
 }
-#endif
 
 /*
 ================
 ccBbox_SetBox
 ================
 */
-#ifdef NON_MATCHING // 001388c0 ccBbox_SetBox__FP6ccBboxP14ccVertexMinMumf
 void ccBbox_SetBox( ccBbox *bbox, ccVertexMinMum *vmm, float scale )
 {
-    // TODO
+    bbox->center[0] = ( scale / 4096.0f ) * ( ( vmm->minx + vmm->maxx ) >> 1 );
+    bbox->center[1] = ( scale / 4096.0f ) * ( ( vmm->miny + vmm->maxy ) >> 1 );
+    bbox->center[2] = ( scale / 4096.0f ) * ( ( vmm->minz + vmm->maxz ) >> 1 );
+    bbox->center[3] = 1.0f;
+    bbox->vertex[0][0] = vmm->minx * ( scale / 4096.0f );
+    bbox->vertex[1][0] = vmm->maxx * ( scale / 4096.0f );
+    bbox->vertex[0][1] = vmm->miny * ( scale / 4096.0f );
+    bbox->vertex[1][1] = vmm->maxy * ( scale / 4096.0f );
+    bbox->vertex[0][2] = vmm->minz * ( scale / 4096.0f );
+    bbox->vertex[1][2] = vmm->maxz * ( scale / 4096.0f );
+    bbox->vertex[0][3] = bbox->vertex[1][3] = 1.0f;
 }
-#endif
 
 /*
 ================
 ccCreateLight
 ================
 */
-#ifdef NON_MATCHING // 001389b0 ccCreateLight__FP12ccLightChunk
 ccLight *ccCreateLight( ccLightChunk *chunk )
 {
-    // TODO
+    switch ( chunk->type )
+    {
+    case CC_LIGHT_DISTANT:
+        return new ccDistantLight( chunk );
+    case CC_LIGHT_DIRECT:
+        return new ccDirectLight( chunk );
+    case CC_LIGHT_SPOT:
+        return new ccSpotLight( chunk );
+    case CC_LIGHT_OMNI:
+        return new ccOmniLight( chunk );
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
