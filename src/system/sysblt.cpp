@@ -2,6 +2,8 @@
 
 #include "system/sysblt.h"
 #include "system/system.h"
+#include "system/syslayer.h"
+#include "system/sysdl.h"
 #include "system/sysframe.h"
 #include "system/sysmemi.h"
 #include "sdk/eekernel.h"
@@ -112,17 +114,85 @@ void ccBltData::MakePacketLoadDataSub( ccLayer *layer, int num, _sceDmaTag *tag 
     }
 }
 
+#ifdef NON_MATCHING
+// invented names: one image's transfer packet, and a tag list linked in behind another
+static inline void ccSetLoadImageDL( ccLoadImageDL *dl, ccBltData *blt )
+{
+    *(u_long128 *)&dl->dmaTag0 = 0;
+    dl->dmaTag0.qwc = 6;
+    dl->dmaTag0.id = 0x10;
+    dl->dmaTag0.p[0] = 0x13000000;
+    dl->dmaTag0.p[1] = 0x51000006;
+    *(u_long128 *)&dl->gifTag0 = 0;
+    dl->gifTag0.NLOOP = 4;
+    dl->gifTag0.EOP = 1;
+    dl->gifTag0.NREG = 1;
+    dl->gifTag0.REGS0 = 14;
+    *(unsigned long *)&dl->bitbltbuf = *(unsigned long *)&blt->bitbltbuf & 0xffffffff00000000UL;
+    dl->bitbltbufAdrs = 80;
+    *(unsigned long *)&dl->trxpos = 0;
+    dl->trxposAdrs = 81;
+    *(unsigned long *)&dl->trxreg = *(unsigned long *)&blt->trxreg;
+    dl->trxregAdrs = 82;
+    *(unsigned long *)&dl->trxdir = 0;
+    dl->trxdirAdrs = 83;
+    *(u_long128 *)&dl->gifTag1 = 0;
+    dl->gifTag1.NLOOP = blt->dataSize;
+    dl->gifTag1.EOP = 1;
+    dl->gifTag1.FLG = 2;
+    *(u_long128 *)&dl->dmaTag1 = 0;
+    dl->dmaTag1.qwc = blt->dataSize;
+    dl->dmaTag1.next = (_sceDmaTag *)blt->dataAdrs;
+    dl->dmaTag1.id = 0x30;
+    dl->dmaTag1.p[1] = blt->dataSize | 0x51000000;
+    *(u_long128 *)&dl->dmaTag2 = 0;
+    dl->dmaTag2.id = 0x20;
+}
+
+static inline void ccLinkPacketAfter( _sceDmaTag *tag, _sceDmaTag *headTag, _sceDmaTag *tailTag )
+{
+    if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )
+    {
+        tag += tag->qwc + 1;
+    }
+    if ( ( 1 << ( tailTag->id >> 4 ) ) & 0x39 )
+    {
+        tailTag += tailTag->qwc + 1;
+    }
+    tailTag->next = tag->next;
+    tag->next = headTag;
+}
+
+#endif
+
 /*
 ================
 ccBltData::MakePacketLoadDataSub
 ================
 */
-// open: allocates through the ccDrawPacket::GetCheckWork inline (body only in sysdl.cpp) and links the packet into the layer inline
-#ifdef NON_MATCHING // 001041b0 MakePacketLoadDataSub__9ccBltDataFP7ccLayerP10_sceDmaTag
+#ifdef NON_MATCHING // 001041b0 MakePacketLoadDataSub__9ccBltDataFP7ccLayerP10_sceDmaTag OPEN: 191 of 200 words, call set: GetCheckWork and AddPacketFront are inline in retail
+// Open: ccDrawPacket::GetCheckWork's body is only in sysdl.cpp (parked there, GetWork) and
+// AddPacketFront's in fade.cpp. With both copied here: 97 of 201 words (dl takes t0 for retail's t1,
+// and the tail tag is re-derived from dl in the layer link).
 void ccBltData::MakePacketLoadDataSub( ccLayer *layer, _sceDmaTag *tag )
 {
-    ccLoadImageDL *dl;                       // v0
-    // TODO
+    ccLoadImageDL *dl;
+
+    dl = (ccLoadImageDL *)ccDrawPacket::GetCheckWork( sizeof( ccLoadImageDL ),
+                                                      layer->packetCtrl.useGrp->grpRoot,
+                                                      ccDrawPacket::checkSize );
+    if ( dl )
+    {
+        ccSetLoadImageDL( dl, this );
+        if ( tag )
+        {
+            ccLinkPacketAfter( tag, &dl->dmaTag0, &dl->dmaTag2 );
+        }
+        else
+        {
+            layer->packetCtrl.AddPacketFront( &dl->dmaTag0, &dl->dmaTag2 );
+        }
+    }
 }
 #endif
 
@@ -225,13 +295,25 @@ void ccBltGrp::AddBltInfo( ccBltData *blt )
 ccBltGrp::AddLoadImageDL
 ================
 */
-// open: same GetCheckWork inline and layer packet linking as MakePacketLoadDataSub
-#ifdef NON_MATCHING // 001046f0 AddLoadImageDL__8ccBltGrpFP7ccLayer
+#ifdef NON_MATCHING // 001046f0 AddLoadImageDL__8ccBltGrpFP7ccLayer OPEN: 184 of 185 words, call set: GetCheckWork and AddPacketFront are inline in retail
+// Open: as MakePacketLoadDataSub; with both bodies copied here: 135 of 185 words.
 void ccBltGrp::AddLoadImageDL( ccLayer *layer )
 {
-    ccLoadImageDL *dl;                       // v0
-    ccBltData *blt;                          // s0
-    // TODO
+    ccLoadImageDL *dl;
+    ccBltData *blt;
+
+    FlushCache( 0 );
+    for ( blt = infoRoot; blt; blt = blt->next )
+    {
+        dl = (ccLoadImageDL *)ccDrawPacket::GetCheckWork( sizeof( ccLoadImageDL ),
+                                                          layer->packetCtrl.useGrp->grpRoot,
+                                                          ccDrawPacket::checkSize );
+        if ( dl )
+        {
+            ccSetLoadImageDL( dl, blt );
+            layer->packetCtrl.AddPacketFront( &dl->dmaTag0, &dl->dmaTag2 );
+        }
+    }
 }
 #endif
 
