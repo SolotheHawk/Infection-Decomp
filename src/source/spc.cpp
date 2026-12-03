@@ -203,8 +203,13 @@ inline void ccSetParamWeapon( ccSpcParam *param, short weaponID )
 }
 
 #ifdef NON_MATCHING
-// stand-ins for ccLattice and ccGame inline members that their headers don't
+// stand-ins for ccLattice, ccChar and ccGame inline members that their headers don't
 // declare yet (the callers are MATCH-PENDING)
+inline ccCharBaseParam *ccGetBaseParam( ccChar *c )
+{
+    return c->base;
+}
+
 inline int ccGetInBattle( ccGame *g )
 {
     return g->inBattle;
@@ -783,12 +788,12 @@ int ccSpcChar::CheckAction( int actType )
 ccSpcChar::DistanceToTarget
 ================
 */
-#ifdef NON_MATCHING // 0059e860 DistanceToTarget__9ccSpcCharFP6ccChar
+#ifdef NON_MATCHING // 0059e860 DistanceToTarget__9ccSpcCharFP6ccChar MATCH-PENDING: stand-in ccGetBaseParam for a ccChar inline accessor common.h lacks
 float ccSpcChar::DistanceToTarget( ccChar *tt )
 {
     float result;
-    float tp[4];
     float ap[4];
+    float tp[4];
 
     result = 100000.0f;
     if ( ccCheckTarget( tt ) )
@@ -797,7 +802,7 @@ float ccSpcChar::DistanceToTarget( ccChar *tt )
         sceVu0SubVector( ap, tp, posP );
         ap[2] = 0.0f;
         ap[3] = 1.0f;
-        result = sqrtf( sceVu0InnerProduct( ap, ap ) ) - ( base->width + tt->base->width );
+        result = sqrtf( sceVu0InnerProduct( ap, ap ) ) - ( ccGetBaseParam( tt )->width + ccGetBaseParam( this )->width );
     }
     return result;
 }
@@ -994,17 +999,16 @@ void ccSpcChar::ConditionAdjustment()
 ccSpcChar::HitCheck
 ================
 */
-#ifdef NON_MATCHING // 0059ee20 HitCheck__9ccSpcCharFPf
 int ccSpcChar::HitCheck( float *movePos )
 {
-    float hp2[4];
-    float hp1[4];
-    float bp[4];
-    float ap[4];
-    float spd;
-    float dd;
-    int msk;
     int result;
+    int msk;
+    float dd;
+    float spd;
+    float ap[4];
+    float bp[4];
+    float hp1[4];
+    float hp2[4];
 
     result = 0;
     sceVu0CopyVector( hp1, movePos );
@@ -1106,7 +1110,6 @@ int ccSpcChar::HitCheck( float *movePos )
     }
     return result;
 }
-#endif
 
 /*
 ================
