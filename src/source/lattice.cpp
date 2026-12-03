@@ -2,6 +2,11 @@
 
 #include "source/lattice.h"
 #include "source/mother.h"
+#include "source/player.h"
+#include "system/sysview.h"
+#include "system/system.h"
+#include "sdk/libvu0.h"
+#include <stdlib.h>
 #include "source/world_man.h"
 #include "system/sysmem.h"
 #include "system/syslayer.h"
@@ -108,14 +113,100 @@ void ccLattice::ClearCnt()
 ccLattice::MakePacket
 ================
 */
-#ifdef NON_MATCHING // 00579cb0 MakePacket__9ccLatticeFiiii
-// open: not started (scratchpad frame with VU0 transform, sceVu0RotTransPers, GS packet words)
+#ifdef NON_MATCHING // 00579cb0 MakePacket__9ccLatticeFiiii OPEN: 187 of 267 words, size: retail keeps an unsigned z > 0xffffffff test
+// Open: MW folds "v1.i32[2] > 0xffffffffu" away here, retail has li -1, sltu, bnez; and retail
+// gives kick s0 and the scratchpad frame s1, this build the reverse. The rest is retail's,
+// block for block.
+// one strip's scratchpad frame (unit-private)
+class S
+{   // size 0x50
+public:
+    ccQW *pack;                                  // 0x00
+    ccQW v1;                                     // 0x10
+    ccQW v2;                                     // 0x20
+    ccQW c;                                      // 0x30
+    sceVu0FVECTOR tp;                            // 0x40
+};
+
 void ccLattice::MakePacket( int x, int a, int b, int k )
 {
-    unsigned int kick;                       // s0
-    int n;                                   // a1
-    int ptr;                                 // v1
-    // TODO
+    S *s;
+    int ptr;
+    int n;
+    unsigned int kick;
+
+    kick = 0;
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs += sizeof( S );
+    if ( vertex[x].calcFlag[a] )
+    {
+        sceVu0CopyVector( s->v1.fv, (float *)vertex[x].pos2[a] );
+    }
+    else
+    {
+        ccTransPosFW2LW( s->tp, vertex[x].pos[a] );
+        sceVu0RotTransPers( s->v1.i32, ccLayer::active->view->world_screen,
+                            s->tp, 0 );
+        sceVu0CopyVector( (float *)vertex[x].pos2[a], s->v1.fv );
+        vertex[x].calcFlag[a] = 1;
+        sortZ += vertex[x].pos[a][2];
+    }
+    if ( vertex[x].calcFlag[b] )
+    {
+        sceVu0CopyVector( s->v2.fv, (float *)vertex[x].pos2[b] );
+    }
+    else
+    {
+        ccTransPosFW2LW( s->tp, vertex[x].pos[b] );
+        sceVu0RotTransPers( s->v2.i32, ccLayer::active->view->world_screen,
+                            s->tp, 0 );
+        sceVu0CopyVector( (float *)vertex[x].pos2[b], s->v2.fv );
+        vertex[x].calcFlag[b] = 1;
+        sortZ += vertex[x].pos[b][2];
+    }
+    if ( s->v1.i32[2] > 0xffffffffu || s->v1.i32[2] < 0 || s->v2.i32[2] < 0 )
+    {
+        kick = 0x8000;
+    }
+    s->v1.i32[0] -= 0x7000;
+    s->v1.i32[1] -= 0x7200;
+    s->v2.i32[0] -= 0x7000;
+    s->v2.i32[1] -= 0x7200;
+    if ( abs( s->v1.i32[0] ) > 0x2800 || abs( s->v1.i32[1] ) > 0x2400
+         || abs( s->v2.i32[0] ) > 0x2800 || abs( s->v2.i32[1] ) > 0x2400 )
+    {
+        kick = 0x8000;
+    }
+    if ( vertex[x].cnt < 5 )
+    {
+        n = alpha * vertex[x].cnt / 5;
+    }
+    else
+    {
+        n = alpha;
+    }
+    s->c.ul128 = *(u_long128 *)latticeAttributeColorTable[color & 0xf];
+    s->c.i32[3] = n;
+    ptr = num * 4 + 6;
+    s->pack = packetTop + packetSize * flip;
+    if ( k )
+    {
+        kick = 0x8000;
+    }
+    s->pack[ptr++].ul128 = s->c.ul128;
+    s->pack[ptr].ul128 = 0;
+    s->pack[ptr].i32[0] = s->v1.i32[0] + 0x7000;
+    s->pack[ptr].i32[1] = s->v1.i32[1] + 0x7200;
+    s->pack[ptr].i32[2] = s->v1.i32[2];
+    s->pack[ptr++].i32[3] = kick;
+    s->pack[ptr++].ul128 = s->c.ul128;
+    s->pack[ptr].ul128 = 0;
+    s->pack[ptr].i32[0] = s->v2.i32[0] + 0x7000;
+    s->pack[ptr].i32[1] = s->v2.i32[1] + 0x7200;
+    s->pack[ptr].i32[2] = s->v2.i32[2];
+    s->pack[ptr].i32[3] = kick;
+    num++;
+    ccSys->spadAdrs = (unsigned int)s;
 }
 #endif
 
