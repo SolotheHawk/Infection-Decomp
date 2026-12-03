@@ -17,6 +17,7 @@
 #include "source/areabk0.h"
 #include "source/mcard.h"
 #include "source/sdmng.h"
+#include "source/filelib.h"
 #include "source/evmng.h"
 #include "source/roottown.h"
 #include "source/world.h"
@@ -574,14 +575,173 @@ EVENTAREA_INFO *WORLD_MAN::GetEventAreaInfo( int n )
 WORLD_MAN::RequestCCS
 ================
 */
-#ifdef NON_MATCHING // 0019d410 RequestCCS__9WORLD_MANFi
+// invented name: the event area's CCS file entry (retail records no local for the search)
+static inline EVENTAREACCS *SearchEventAreaCCS( int code )
+{
+    unsigned int i;
+
+    for ( i = 0; i < sizeof( eventAreaCCS ) / sizeof( eventAreaCCS[0] ); i++ )
+    {
+        if ( code == eventAreaCCS[i].code )
+        {
+            return &eventAreaCCS[i];
+        }
+    }
+    return 0;
+}
+
 void WORLD_MAN::RequestCCS( int f )
 {
-    EVENTAREACCS *evarea;                    // v0
-    EVENTAREA_INFO *info;                    // v0
-    // TODO
+    EVENTAREACCS *evarea;
+    EVENTAREA_INFO *info;
+
+    ccAddFileListName( 0, "xallow0.ccs" );
+    switch ( f )
+    {
+    case 0:
+        if ( saveData->crisis )
+        {
+            ccAddFileListName( 15, TownDCCS[game->town] );
+        }
+        else
+        {
+            ccAddFileListName( 15, TownCCS[game->town] );
+        }
+        switch ( game->town )
+        {
+        case 0:
+            ccAddFileListName( 15, "WAT1.CCS" );
+            break;
+        case 1:
+        case 4:
+            ccAddFileListName( 15, "town_z.CCS" );
+            break;
+        case 3:
+            ccAddFileListName( 15, "town_z.CCS" );
+            break;
+        }
+        break;
+    case 1:
+        eventAreaNumber = game->field;
+        info = SearchEventAreaInfo( eventAreaNumber );
+        if ( game->field != 0 )
+        {
+            if ( info->model == 0 )
+            {
+                if ( info->flag == 3 || saveData->crisis )
+                {
+                    FIELDINFO2[fieldtype].backname[6] = (char)bgnum + '1';
+                    ccAddFileListName( 16, FIELDINFO2[fieldtype].ccsname );
+                    ccAddFileListName( 16, FIELDINFO2[fieldtype].backname );
+                }
+                else
+                {
+                    ccAddFileListName( 16, FIELDINFO[fieldtype].ccsname );
+                    FIELDINFO[fieldtype].backname[4] = (char)bgnum + '1';
+                    ccAddFileListName( 16, FIELDINFO[fieldtype].backname );
+                }
+                if ( game->server == 0 || game->server == 1 || game->server == 2
+                     || game->server == 3 || game->server == 4 )
+                {
+                    ccAddFileListName( 16, tobjName[game->server] );
+                }
+                ccAddFileListName( 16, "field_eff.CCS" );
+                if ( fieldtype == 0 || fieldtype == 1 || fieldtype == 2 || fieldtype == 3 )
+                {
+                    ccAddFileListName( 16, "sfzair1.CCS" );
+                }
+            }
+            else
+            {
+                evarea = SearchEventAreaCCS( eventAreaNumber );
+                ccAddFileListName( 18, evarea->ccsname );
+                if ( eventAreaNumber == 8 )
+                {
+                    ccAddFileListName( 18, "se4_8.CCS" );
+                }
+                if ( eventAreaNumber == 12 )
+                {
+                    ccAddFileListName( 18, "se4_9.CCS" );
+                }
+                ccAddFileListName( 15, "town_z.CCS" );
+            }
+        }
+        else
+        {
+            if ( worldman->hackFlag != 3 )
+            {
+                ccAddFileListName( 16, FIELDINFO[fieldtype].ccsname );
+                FIELDINFO[fieldtype].backname[4] = (char)bgnum + '1';
+                ccAddFileListName( 16, FIELDINFO[fieldtype].backname );
+            }
+            else
+            {
+                FIELDINFO2[fieldtype].backname[6] = (char)bgnum + '1';
+                ccAddFileListName( 16, FIELDINFO2[fieldtype].ccsname );
+                ccAddFileListName( 16, FIELDINFO2[fieldtype].backname );
+            }
+            if ( game->server == 0 || game->server == 1 || game->server == 2
+                 || game->server == 3 || game->server == 4 )
+            {
+                ccAddFileListName( 16, tobjName[game->server] );
+            }
+            ccAddFileListName( 16, "field_eff.CCS" );
+            if ( fieldtype == 0 || fieldtype == 1 || fieldtype == 2 || fieldtype == 3 )
+            {
+                ccAddFileListName( 16, "sfzair1.CCS" );
+            }
+        }
+        break;
+    case 2:
+        SetDungeonTexClut();
+        if ( texType == 1 )
+        {
+            ccAddFileListName( 17,
+                               DungeonName2[dungeonType[game->dungeon] * 2] );
+        }
+        else
+        {
+            ccAddFileListName( 17,
+                               DungeonName[dungeonType[game->dungeon] * 2] );
+        }
+        if ( dungeonType[game->dungeon] == 8
+             || dungeonType[game->dungeon] == 9 )
+        {
+            ccAddFileListName( 16, "field_eff.CCS" );
+        }
+        switch ( eventAreaNumber )
+        {
+        case 16:
+            ccAddFileListName( 18, "se1_7_2.ccs" );
+            break;
+        case 91:
+            ccAddFileListName( 18, "se3_5_2.ccs" );
+            break;
+        case 23:
+            ccAddFileListName( 18, "se1_3.ccs" );
+            break;
+        case 25:
+            ccAddFileListName( 18, "se1_4.ccs" );
+            break;
+        case 71:
+            ccAddFileListName( 18, "se3_1.ccs" );
+            break;
+        case 77:
+            ccAddFileListName( 18, "se3_3.ccs" );
+            break;
+        case 101:
+            ccAddFileListName( 18, "se4_2.ccs" );
+            break;
+        case 48:
+            if ( game->dungeon == 1 )
+            {
+                ccAddFileListName( 18, "se2_2.ccs" );
+            }
+            break;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
