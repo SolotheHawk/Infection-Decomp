@@ -543,16 +543,16 @@ void ccSaveSys::BootCheckProccess()
 ccSaveSys::MainProccess
 ================
 */
-#ifdef NON_MATCHING // 00171c20 MainProccess__9ccSaveSysFv OPEN: needs ccMc (mcard.h); with it 164 words differ, register/schedule and size (2 words)
+#ifdef NON_MATCHING // 00171c20 MainProccess__9ccSaveSysFv OPEN: needs ccMc (mcard.h); with it 164 words, 2 short (SaveSys buffer in a3, retail s3 then move; second idle test colors differently)
 void ccSaveSys::MainProccess()
 {
 #if 0 // needs `extern ccMcard *ccMc;` in mcard.h
-    int vol;                                 // s1
-    ccSaveData *sd;                          // v0
-    ccSaveDataInfo *info;                    // v0
-    ccSaveDataInfo infoTemp[12];             // sp+80
-    int ret;                                 // v0
     int chk;                                 // v0
+    int ret;                                 // v0
+    ccSaveDataInfo infoTemp[12];             // sp+80
+    ccSaveDataInfo *info;                    // v0
+    ccSaveData *sd;                          // v0
+    int vol;                                 // s1
 
     if ( proccess )
     {
@@ -825,6 +825,7 @@ void ccSaveSys::MainProccess()
                 case SAVESYS_LOAD:
                 {
                     unsigned short sum0;
+                    unsigned short sum1;
                     unsigned char *sdc;
                     int im;
 
@@ -855,7 +856,8 @@ void ccSaveSys::MainProccess()
                         sum0 = 0;
                         for ( int i = 0; i < im; i++ )
                         {
-                            sum0 += sdc[i];
+                            sum1 = sdc[i];
+                            sum0 += sum1;
                         }
                         if ( info->sum == sum0 )
                         {
@@ -877,6 +879,7 @@ void ccSaveSys::MainProccess()
                 case SAVESYS_LOADPREV:
                 {
                     unsigned short sum0;
+                    unsigned short sum1;
                     unsigned char *sdc;
                     int im;
 
@@ -912,7 +915,8 @@ void ccSaveSys::MainProccess()
                         sum0 = 0;
                         for ( int i = 0; i < im; i++ )
                         {
-                            sum0 += sdc[i];
+                            sum1 = sdc[i];
+                            sum0 += sum1;
                         }
                         if ( info->sum == sum0 )
                         {
@@ -974,6 +978,7 @@ void ccSaveSys::MainProccess()
                 case SAVESYS_OVERWRITE:
                 {
                     unsigned short sum0;
+                    unsigned short sum1;
                     unsigned char *sdc;
                     int im;
 
@@ -995,7 +1000,8 @@ void ccSaveSys::MainProccess()
                     sdc = (unsigned char *)saveData;
                     for ( int i = 0; i < im; i++ )
                     {
-                        sum0 += sdc[i];
+                        sum1 = sdc[i];
+                        sum0 += sum1;
                     }
                     info = saveSys->GetInfo( fileNum );
                     info->status = 1;
