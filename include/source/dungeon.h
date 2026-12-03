@@ -87,6 +87,10 @@ public:
     void EntryObject( ccCoord *coord, int lvl, int idx, char *name, int num );
     void GetBanRoom( BLOCKOBJECT_INFO *info );
     int CheckEntryItemBox( int lvl, int idx );
+    // invented names: retail loads the level, and the room it leads down to, before ChangeScene's constants
+    // (WORLD_MAN::Enter)
+    int GetLevel() { return level; }
+    int GetDownRoom() { return DownRoom[level]; }
 
     int code;                                    // 0x00
     int level;                                   // 0x04
