@@ -908,35 +908,96 @@ void ccSaveData::NewGame( int f )
 ccSaveData::LoadGame
 ================
 */
-#ifdef NON_MATCHING // 00175110 LoadGame__10ccSaveDataFv
 void ccSaveData::LoadGame()
 {
-    int j;                                   // t1
-    char *nl;                                // t0
-    ccSpcParamData *s;                       // a3
-    ccCharBaseParam *base;                   // v1
-    int i;                                   // v0
-    // TODO
+    int i;
+    ccCharBaseParam *base;
+    ccSpcParamData *s;
+    char *nl;
+    int j;
+    for ( i = 0; i < 18; i++ )
+    {
+        base = &spcParam[i].base;
+        if ( i == 0 )
+        {
+            base->name = plName;
+        }
+        else
+        {
+            base->name = spcNameList[i - 1];
+        }
+        s = &charTbl[i];
+        nl = ccsNameList[i];
+        if ( s->base.ccsname )
+        {
+            for ( j = 0; j < 32; j++ )
+            {
+                if ( !( nl[j] = s->base.ccsname[j] ) )
+                {
+                    break;
+                }
+            }
+        }
+        else
+        {
+            nl[0] = 0;
+        }
+        base->ccsname = nl;
+        spcParam[i].velocity = s->velocity;
+    }
+    SetDefaultWord();
+    setCameraCtrlType( camType );
+    ccPad::actuaterSw = vibration;
+    ccSys->SetDisplayOffset( screenX, screenY );
+    SetSoundEnv();
 }
-#endif
 
 /*
 ================
 ccSaveData::ConvGame
 ================
 */
-#ifdef NON_MATCHING // 001752a0 ConvGame__10ccSaveDataFv
 void ccSaveData::ConvGame()
 {
-    short *sl;                               // a1
-    ccItemList *il;                          // a1
-    ccSpcParam *d;                           // a0
-    ccSpcParamData *s;                       // v1
-    int j;                                   // a0
-    int i;                                   // v0
-    // TODO
+    int i;
+    int j;
+    ccSpcParamData *s;
+    ccSpcParam *d;
+    ccItemList *il;
+    short *sl;
+    for ( i = 1; i < 18; i++ )
+    {
+        if ( !CheckPartyMember( i ) )
+        {
+            s = &charTbl[i];
+            d = &spcParam[i];
+            d->base = s->base;
+            d->maxHP = s->maxHP;
+            d->maxSP = s->maxSP;
+            d->elm = s->elm;
+            d->equipment = s->equipment;
+            d->velocity = s->velocity;
+            d->job = s->job;
+            d->friendship = s->friendship;
+            il = itemList[i];
+            for ( j = 0; j < 40; j++ )
+            {
+                il->id = -1;
+                il->category = -1;
+                il->num = 0;
+                il++;
+            }
+            sl = skillList[i];
+            for ( j = 0; j < 20; j++ )
+            {
+                *sl++ = -1;
+            }
+        }
+    }
+    LoadGame();
+    saveData->InitTradeItem();
+    newGameFlag = 2;
 }
-#endif
 
 /*
 ================
