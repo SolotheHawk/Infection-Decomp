@@ -1762,16 +1762,336 @@ float WORLD_MAN::GetHeight( float x, float y )
 WORLD_MAN::SetCharPosition
 ================
 */
-#ifdef NON_MATCHING // 001a1190 SetCharPosition__9WORLD_MANFPfPfPfPf
+// p and f0..f2 are the player's and the party's STPOS records seen as floats:
+// type, then x, y, z and the heading; a record of type -1 is left alone
 void WORLD_MAN::SetCharPosition( float *p, float *f0, float *f1, float *f2 )
 {
-    float m[4][4];                           // sp+128
-    float rot[4];                            // sp+112
-    float temp[4];                           // sp+96
-    float pos[4];                            // sp+80
-    // TODO
+    float pos[4];
+    float temp[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float m[4][4];
+
+    switch ( flag )
+    {
+    case 0:
+        switch ( game->town )
+        {
+        case 0:
+            p[1] = 0.0f;
+            p[2] = 5600.0f;
+            p[3] = 600.0f;
+            p[4] = 0.0f;
+            break;
+        case 1:
+            p[1] = 0.0f;
+            p[2] = 3500.0f;
+            p[3] = 0.0f;
+            p[4] = 0.0f;
+            break;
+        case 2:
+            p[1] = 0.0f;
+            p[2] = 600.0f;
+            p[3] = 0.0f;
+            p[4] = 0.0f;
+            break;
+        case 3:
+            p[1] = 0.0f;
+            p[2] = 6000.0f;
+            p[3] = 0.0f;
+            p[4] = 0.0f;
+            break;
+        case 4:
+            p[1] = 600.0f;
+            p[2] = -3900.0f;
+            p[3] = 0.0f;
+            p[4] = 3.1415927f;
+            break;
+        }
+        if ( f0[0] != -1.0f )
+        {
+            f0[1] = p[1] + 200.0f;
+            f0[2] = p[2] + 100.0f;
+            f0[3] = p[3];
+            f0[4] = p[4];
+        }
+        if ( f1[0] != -1.0f )
+        {
+            f1[1] = p[1] - 200.0f;
+            f1[2] = p[2] + 100.0f;
+            f1[3] = p[3];
+            f1[4] = p[4];
+        }
+        if ( f2[0] != -1.0f )
+        {
+            f2[1] = p[1];
+            f2[2] = p[2] + 300.0f;
+            f2[3] = p[3];
+            f2[4] = p[4];
+        }
+        break;
+    case 1:
+        if ( game->field != 0 )
+        {
+            if ( eventAreaFlag == 1 )
+            {
+                p[1] = eventStartPos[0];
+                p[2] = eventStartPos[1];
+                p[3] = eventStartPos[2];
+                p[4] = eventStartPos[3];
+                switch ( game->field )
+                {
+                case 16:
+                case 66:
+                    if ( f0[0] != -1.0f )
+                    {
+                        f0[1] = p[1] + 200.0f;
+                        f0[2] = p[2] - 150.0f;
+                        f0[3] = p[3];
+                        f0[4] = p[4];
+                    }
+                    if ( f1[0] != -1.0f )
+                    {
+                        f1[1] = p[1] - 200.0f;
+                        f1[2] = p[2] - 150.0f;
+                        f1[3] = p[3];
+                        f1[4] = p[4];
+                    }
+                    if ( f2[0] != -1.0f )
+                    {
+                        f2[1] = p[1];
+                        f2[2] = p[2] + 300.0f;
+                        f2[3] = p[3];
+                        f2[4] = p[4];
+                    }
+                    break;
+                case 12:
+                    p[1] = 82.0f;
+                    p[2] = -11122.0f;
+                    p[3] = 910.0f;
+                    p[4] = 3.1415927f;
+                    if ( f0[0] != -1.0f )
+                    {
+                        f0[1] = -54.0f;
+                        f0[2] = -11525.0f;
+                        f0[3] = 910.0f;
+                        f0[4] = p[4];
+                    }
+                    if ( f1[0] != -1.0f )
+                    {
+                        f1[1] = 256.0f;
+                        f1[2] = -11519.0f;
+                        f1[3] = 910.0f;
+                        f1[4] = p[4];
+                    }
+                    if ( f2[0] != -1.0f )
+                    {
+                        f2[1] = p[1];
+                        f2[2] = p[2] + 300.0f;
+                        f2[3] = p[3];
+                        f2[4] = p[4];
+                    }
+                    break;
+                default:
+                    if ( f0[0] != -1.0f )
+                    {
+                        f0[1] = p[1] + 300.0f;
+                        f0[2] = p[2] + 150.0f;
+                        f0[3] = p[3];
+                        f0[4] = p[4];
+                    }
+                    if ( f1[0] != -1.0f )
+                    {
+                        f1[1] = p[1] - 300.0f;
+                        f1[2] = p[2] + 150.0f;
+                        f1[3] = p[3];
+                        f1[4] = p[4];
+                    }
+                    if ( f2[0] != -1.0f )
+                    {
+                        f2[1] = p[1];
+                        f2[2] = p[2] + 300.0f;
+                        f2[3] = p[3];
+                        f2[4] = p[4];
+                    }
+                    break;
+                }
+            }
+            else
+            {
+                if ( game->areaPrev == 2 )
+                {
+                    switch ( fieldtype )
+                    {
+                    case 10:
+                        position[0] = dungeonPos[0][0] + 900.0f;
+                        position[1] = dungeonPos[0][1];
+                        position[2] = dungeonPos[0][2] + 500.0f;
+                        position[3] = 1.57f;
+                        break;
+                    case 6:
+                        position[0] = dungeonPos[0][0];
+                        position[1] = dungeonPos[0][1] + 900.0f;
+                        position[2] = dungeonPos[0][2] + 500.0f;
+                        position[3] = 3.1415927f;
+                        break;
+                    default:
+                        position[0] = dungeonPos[0][0];
+                        position[1] = dungeonPos[0][1] - 900.0f;
+                        position[2] = dungeonPos[0][2] + 500.0f;
+                        position[3] = 0.0f;
+                        break;
+                    }
+                }
+                else
+                {
+                    position[0] = fieldStartPos[0];
+                    position[1] = fieldStartPos[1];
+                    position[2] = fieldStartPos[2];
+                    position[3] = 0.0f;
+                }
+                p[1] = position[0];
+                p[2] = position[1];
+                p[3] = position[2];
+                p[4] = position[3];
+                if ( f0[0] != -1.0f )
+                {
+                    f0[1] = p[1] + 200.0f;
+                    f0[2] = p[2] + 100.0f;
+                    f0[3] = p[3];
+                    f0[4] = p[4];
+                }
+                if ( f1[0] != -1.0f )
+                {
+                    f1[1] = p[1] - 200.0f;
+                    f1[2] = p[2] + 100.0f;
+                    f1[3] = p[3];
+                    f1[4] = p[4];
+                }
+                if ( f2[0] != -1.0f )
+                {
+                    f2[1] = p[1];
+                    f2[2] = p[2] + 300.0f;
+                    f2[3] = p[3];
+                    f2[4] = p[4];
+                }
+            }
+        }
+        else
+        {
+            if ( game->areaPrev == 2 )
+            {
+                switch ( fieldtype )
+                {
+                case 10:
+                    position[0] = dungeonPos[0][0] + 900.0f;
+                    position[1] = dungeonPos[0][1];
+                    position[2] = dungeonPos[0][2] + 500.0f;
+                    position[3] = 1.57f;
+                    break;
+                case 6:
+                    position[0] = dungeonPos[0][0];
+                    position[1] = dungeonPos[0][1] + 900.0f;
+                    position[2] = dungeonPos[0][2] + 500.0f;
+                    position[3] = 3.1415927f;
+                    break;
+                default:
+                    position[0] = dungeonPos[0][0];
+                    position[1] = dungeonPos[0][1] - 900.0f;
+                    position[2] = dungeonPos[0][2] + 500.0f;
+                    position[3] = 0.0f;
+                    break;
+                }
+            }
+            else
+            {
+                position[0] = fieldStartPos[0];
+                position[1] = fieldStartPos[1];
+                position[2] = fieldStartPos[2];
+                position[3] = 0.0f;
+            }
+            p[1] = position[0];
+            p[2] = position[1];
+            p[3] = position[2];
+            p[4] = position[3];
+            if ( f0[0] != -1.0f )
+            {
+                f0[1] = p[1] + 200.0f;
+                f0[2] = p[2] + 100.0f;
+                f0[3] = p[3];
+                f0[4] = p[4];
+            }
+            if ( f1[0] != -1.0f )
+            {
+                f1[1] = p[1] - 200.0f;
+                f1[2] = p[2] + 100.0f;
+                f1[3] = p[3];
+                f1[4] = p[4];
+            }
+            if ( f2[0] != -1.0f )
+            {
+                f2[1] = p[1];
+                f2[2] = p[2] + 300.0f;
+                f2[3] = p[3];
+                f2[4] = p[4];
+            }
+        }
+        break;
+    case 2:
+        p[1] = position[0];
+        p[2] = position[1];
+        p[3] = position[2];
+        rot[2] = p[4] = position[3];
+        if ( f0[0] != -1.0f )
+        {
+            temp[0] = 300.0f;
+            temp[1] = -150.0f;
+            temp[2] = 0.0f;
+            sceVu0UnitMatrix( m );
+            sceVu0RotMatrix( m, m, rot );
+            sceVu0ApplyMatrix( pos, m, temp );
+            pos[0] += p[1];
+            pos[1] += p[2];
+            pos[2] += p[3];
+            f0[1] = pos[0];
+            f0[2] = pos[1];
+            f0[3] = pos[2];
+            f0[4] = p[4];
+        }
+        if ( f1[0] != -1.0f )
+        {
+            temp[0] = -300.0f;
+            temp[1] = -150.0f;
+            temp[2] = 0.0f;
+            sceVu0UnitMatrix( m );
+            sceVu0RotMatrix( m, m, rot );
+            sceVu0ApplyMatrix( pos, m, temp );
+            pos[0] += p[1];
+            pos[1] += p[2];
+            pos[2] += p[3];
+            f1[1] = pos[0];
+            f1[2] = pos[1];
+            f1[3] = pos[2];
+            f1[4] = p[4];
+        }
+        if ( f2[0] != -1.0f )
+        {
+            temp[0] = 0.0f;
+            temp[1] = -300.0f;
+            temp[2] = 0.0f;
+            sceVu0UnitMatrix( m );
+            sceVu0RotMatrix( m, m, rot );
+            sceVu0ApplyMatrix( pos, m, temp );
+            pos[0] += p[1];
+            pos[1] += p[2];
+            pos[2] += p[3];
+            f2[1] = pos[0];
+            f2[2] = pos[1];
+            f2[3] = pos[2];
+            f2[4] = p[4];
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
