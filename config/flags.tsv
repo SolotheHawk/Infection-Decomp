@@ -146,7 +146,7 @@ source/roottown.cpp	-O2,p	probe (~ROOTTOWN: the loop-exit nops need -O2,p)
 source/roottown.h	-O2	default
 source/rtownnpc.cpp	-O2	delay 0/15
 source/savedata.cpp	-O2	delay 0/20
-source/sdmng.cpp	-O2,p -inline auto	default
+source/sdmng.cpp	-O2,p -inline auto	probe: all 74 compiled functions match; -O2 without ,p fails 32 (loop-exit nops: CheckRightInfo, NewGame, InitSpcParam); without -inline auto 4 differ (ccGetItemName/Price(ccItemList*) inline the (int,int) forms, ccChangeEquipment inlines ccGetEquipmentNum, SetFountain inlines CheckFountain); -O4,p 0 match, -O1 26
 source/skill.cpp	-O2	delay 0/53
 source/sndSYS.CPP	-O2	delay 0/28
 source/sndlib.cpp	-O2	delay 0/51

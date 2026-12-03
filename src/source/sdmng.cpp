@@ -18,6 +18,7 @@
 #include "source/tradelst.h"
 #include "system/font.h"
 #include "system/syspad.h"
+#include "system/sysmem.h"
 #include "system/system.h"
 #include "system/thread.h"
 
@@ -203,7 +204,7 @@ static char *saveSysMsgMEMFULL_Boot =
     "is needed to save this game.\0"
     "Start the game anyway?\0";
 
-// the message of each ccSaveSys result (SAVE_MSG)
+// the message of each ccSaveSys result, by its number (SAVEMSG_)
 static char *saveSysMsg[64] =
 {
     0, 0, 0, 0, 0, saveSysMsgNOCARD1, saveSysMsgNOCARD2, saveSysMsgTYPE,
@@ -233,7 +234,7 @@ static char *saveSysMsg[64] =
 ccThSaveSys
 ================
 */
-static void ccThSaveSys( ccTscb *tscb ) /* from the debug info: check the parameter types */
+static void ccThSaveSys( ccTscb *tscb )
 {
     tscb->name = "SAVE SYS";
     while ( 1 )
@@ -253,9 +254,9 @@ ccSaveSys::ccSaveSys()
     InitInfo();
     port = 0;
     fileNum = 0;
-    result = 4;
-    proccess = 1;
-    operate = 0;
+    result = SAVERES_BUSY;
+    proccess = SAVESYS_WAIT;
+    operate = SAVEOP_SAVE;
     tscb = 0;
 }
 
@@ -267,7 +268,7 @@ ccSaveSys::InitInfo
 void ccSaveSys::InitInfo()
 {
     int i;
-    for ( i = 0; i < 12; i++ )
+    for ( i = 0; i < SAVE_FILE_NUM; i++ )
     {
         info[i].status = 0;
         info[i].level = 0;
@@ -294,7 +295,7 @@ int ccSaveSys::CheckRightInfo( ccSaveDataInfo *inf )
     int i;
     int ret;
     ret = 1;
-    for ( i = 0; i < 12; i++ )
+    for ( i = 0; i < SAVE_FILE_NUM; i++ )
     {
         switch ( inf[i].status )
         {
@@ -334,8 +335,8 @@ ccSaveSys::StartReq
 void ccSaveSys::StartReq( int op )
 {
     tscb = ccStartThread( (void (*)( void * ))ccThSaveSys, 20, 4096 );
-    result = 4;
-    proccess = 0;
+    result = SAVERES_BUSY;
+    proccess = SAVESYS_IDLE;
     operate = op;
 }
 
@@ -360,8 +361,8 @@ ccSaveSys::SlotSelectReq
 */
 void ccSaveSys::SlotSelectReq()
 {
-    proccess = 2;
-    result = 13;
+    proccess = SAVESYS_SLOTSEL;
+    result = SAVEMSG_SLOTSEL;
 }
 
 /*
@@ -372,12 +373,12 @@ ccSaveSys::LoadInfoReq
 void ccSaveSys::LoadInfoReq( int pn )
 {
     InitInfo();
-    proccess = 3;
-    result = 4;
+    proccess = SAVESYS_LOADINFO;
+    result = SAVERES_BUSY;
     port = pn;
-    if ( operate == 2 )
+    if ( operate == SAVEOP_LOADPREV )
     {
-        operate = 1;
+        operate = SAVEOP_LOAD;
     }
 }
 
@@ -389,8 +390,9 @@ ccSaveSys::LoadInfoPrevReq
 void ccSaveSys::LoadInfoPrevReq( int pn )
 {
     InitInfo();
-    result = proccess = 4;
-    operate = 2;
+    proccess = SAVESYS_LOADINFOPREV;
+    result = SAVERES_BUSY;
+    operate = SAVEOP_LOADPREV;
     port = pn;
 }
 
@@ -401,8 +403,8 @@ ccSaveSys::LoadSelectReq
 */
 void ccSaveSys::LoadSelectReq()
 {
-    proccess = 5;
-    result = 16;
+    proccess = SAVESYS_LOADSEL;
+    result = SAVEMSG_LOADSEL;
 }
 
 /*
@@ -412,12 +414,12 @@ ccSaveSys::LoadDataReq
 */
 void ccSaveSys::LoadDataReq( int fn )
 {
-    proccess = 6;
-    result = 4;
+    proccess = SAVESYS_LOADCHECK;
+    result = SAVERES_BUSY;
     fileNum = fn;
-    if ( operate == 2 )
+    if ( operate == SAVEOP_LOADPREV )
     {
-        operate = 1;
+        operate = SAVEOP_LOAD;
     }
 }
 
@@ -428,10 +430,10 @@ ccSaveSys::LoadDataPrevReq
 */
 void ccSaveSys::LoadDataPrevReq( int fn )
 {
-    proccess = 7;
-    result = 4;
+    proccess = SAVESYS_LOADPREVCHECK;
+    result = SAVERES_BUSY;
     fileNum = fn;
-    operate = 2;
+    operate = SAVEOP_LOADPREV;
 }
 
 /*
@@ -441,8 +443,8 @@ ccSaveSys::SaveSelectReq
 */
 void ccSaveSys::SaveSelectReq()
 {
-    proccess = 10;
-    result = 25;
+    proccess = SAVESYS_SAVESEL;
+    result = SAVEMSG_SAVESEL;
 }
 
 /*
@@ -452,8 +454,8 @@ ccSaveSys::SaveDataReq
 */
 void ccSaveSys::SaveDataReq( int fn )
 {
-    proccess = 11;
-    result = 4;
+    proccess = SAVESYS_SAVECHECK;
+    result = SAVERES_BUSY;
     fileNum = fn;
 }
 
@@ -464,8 +466,8 @@ ccSaveSys::BootCheckReq
 */
 void ccSaveSys::BootCheckReq()
 {
-    proccess = 16;
-    result = 4;
+    proccess = SAVESYS_BOOTCHECK;
+    result = SAVERES_BUSY;
 }
 
 /*
@@ -473,13 +475,66 @@ void ccSaveSys::BootCheckReq()
 ccSaveSys::BootCheckProccess
 ================
 */
-#ifdef NON_MATCHING // 00171a80 BootCheckProccess__9ccSaveSysFv
+#ifdef NON_MATCHING // 00171a80 BootCheckProccess__9ccSaveSysFv OPEN: ccMc is declared nowhere (mcard.h); with it the body matches
 void ccSaveSys::BootCheckProccess()
 {
-    int chk1;                                // s2
-    int chk0;                                // s1
+#if 0 // needs `extern ccMcard *ccMc;` in mcard.h
     int pr;                                  // s0
-    // TODO
+    int chk0;                                // s1
+    int chk1;                                // s2
+
+    pr = 0;
+    while ( 1 )
+    {
+        ccBreathThread( 1 );
+        if ( result == SAVERES_DONE )
+        {
+            break;
+        }
+        switch ( pr )
+        {
+        case 0:
+            chk0 = ccMc->CheckPort( 0, 0 );
+            if ( chk0 != MCPORT_FULL && chk0 != MCPORT_BADTYPE
+                && chk0 != MCPORT_NOCARD )
+            {
+                proccess = SAVESYS_WAIT;
+                result = SAVERES_DONE;
+            }
+            pr++;
+            break;
+        case 1:
+            chk1 = ccMc->CheckPort( 1, 0 );
+            if ( chk1 != MCPORT_FULL && chk1 != MCPORT_BADTYPE
+                && chk1 != MCPORT_NOCARD )
+            {
+                proccess = SAVESYS_WAIT;
+                result = SAVERES_DONE;
+            }
+            pr++;
+            break;
+        case 2:
+            if ( chk0 == MCPORT_FULL )
+            {
+                result = SAVEMSG_YESNO | SAVEMSG_MEMFULL_Boot;
+            }
+            else if ( chk1 == MCPORT_FULL )
+            {
+                result = SAVEMSG_YESNO | SAVEMSG_MEMFULL_Boot;
+            }
+            else if ( chk0 == MCPORT_BADTYPE || chk0 == MCPORT_NOCARD )
+            {
+                result = SAVEMSG_YESNO | SAVEMSG_NOCARD_Boot;
+            }
+            else if ( chk1 == MCPORT_BADTYPE || chk1 == MCPORT_NOCARD )
+            {
+                result = SAVEMSG_YESNO | SAVEMSG_NOCARD_Boot;
+            }
+            pr = 0;
+            break;
+        }
+    }
+#endif
 }
 #endif
 
@@ -488,34 +543,536 @@ void ccSaveSys::BootCheckProccess()
 ccSaveSys::MainProccess
 ================
 */
-#ifdef NON_MATCHING // 00171c20 MainProccess__9ccSaveSysFv
+#ifdef NON_MATCHING // 00171c20 MainProccess__9ccSaveSysFv OPEN: needs ccMc (mcard.h); with it 164 words differ, register/schedule and size (2 words)
 void ccSaveSys::MainProccess()
 {
-    int mkdirres;                            // v0
-    int i;                                   // a0
-    int im;                                  // v0
-    unsigned char *sdc;                      // v1
-    unsigned short sum1;                     // v0
-    unsigned short sum0;                     // s1
-    // int i;                                   // v1
-    // int im;                                  // v0
-    // unsigned char *sdc;                      // s2
-    // unsigned short sum1;                     // v0
-    // unsigned short sum0;                     // a0
-    // int i;                                   // v1
-    // int im;                                  // v0
-    // unsigned char *sdc;                      // v0
-    // unsigned short sum1;                     // v0
-    // unsigned short sum0;                     // a0
-    // int i;                                   // t0
-    // int i;                                   // t0
+#if 0 // needs `extern ccMcard *ccMc;` in mcard.h
     int vol;                                 // s1
     ccSaveData *sd;                          // v0
     ccSaveDataInfo *info;                    // v0
     ccSaveDataInfo infoTemp[12];             // sp+80
     int ret;                                 // v0
     int chk;                                 // v0
-    // TODO
+
+    if ( proccess )
+    {
+        if ( proccess == SAVESYS_BOOTCHECK )
+        {
+            BootCheckProccess();
+        }
+        else if ( proccess != SAVESYS_SLOTSEL && !( result & SAVEMSG_OK )
+            && ( result & SAVEMSG_ID_MASK )
+            && ( result & SAVEMSG_ID_MASK ) != SAVERES_DONE )
+        {
+            chk = ccMc->CheckPort( port, 0 );
+            if ( chk == MCPORT_NOCARD )
+            {
+                if ( !port )
+                {
+                    result = SAVEMSG_OK | SAVEMSG_NOCARD1;
+                }
+                else
+                {
+                    result = SAVEMSG_OK | SAVEMSG_NOCARD2;
+                }
+                proccess = SAVESYS_WAIT;
+            }
+            else if ( proccess != SAVESYS_SLOTSEL && !( result & SAVEMSG_OK )
+                && ( result & SAVEMSG_ID_MASK )
+                && ( result & SAVEMSG_ID_MASK ) != SAVERES_DONE
+                && proccess != SAVESYS_WAIT )
+            {
+                // the card may have gone, or changed, since the last message
+                if ( !( result & ( SAVEMSG_OK | SAVEMSG_NOTE ) )
+                    && !( result & SAVEMSG_YESNO )
+                    && ( result & SAVEMSG_ID_MASK )
+                    && ( result & SAVEMSG_ID_MASK ) != SAVEMSG_FORMAT1
+                    && ( result & SAVEMSG_ID_MASK ) != SAVEMSG_FORMAT2
+                    && ( result & SAVEMSG_ID_MASK ) != SAVEMSG_MKDIR1
+                    && ( result & SAVEMSG_ID_MASK ) != SAVEMSG_MKDIR2
+                    && chk >= 0 )
+                {
+                    switch ( chk )
+                    {
+                    case MCPORT_BADTYPE:
+                        result = SAVEMSG_OK | SAVEMSG_TYPE;
+                        proccess = SAVESYS_WAIT;
+                        return;
+                    case MCPORT_FULL:
+                        if ( operate == SAVEOP_LOADPREV )
+                        {
+                            break;
+                        }
+                        if ( operate == SAVEOP_LOAD )
+                        {
+                            switch ( volumeNum )
+                            {
+                            default:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_10_LD;
+                                break;
+                            case 2:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_20_LD;
+                                break;
+                            case 3:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_30_LD;
+                                break;
+                            case 4:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_40_LD;
+                                break;
+                            }
+                            proccess = SAVESYS_WAIT;
+                        }
+                        else
+                        {
+                            result = SAVEMSG_OK | SAVEMSG_MEMFULL;
+                            proccess = SAVESYS_WAIT;
+                        }
+                        return;
+                    case MCPORT_NOFORMAT:
+                        if ( operate == SAVEOP_LOAD
+                            || operate == SAVEOP_LOADPREV )
+                        {
+                            result = SAVEMSG_NOTE | SAVEMSG_NOFORMAT_LD;
+                            proccess = SAVESYS_WAIT;
+                        }
+                        else
+                        {
+                            result = SAVEMSG_NOTE | SAVEMSG_NOFORMAT;
+                            proccess = SAVESYS_WAIT;
+                        }
+                        return;
+                    case MCPORT_NODIR:
+                        if ( operate == SAVEOP_LOADPREV )
+                        {
+                            break;
+                        }
+                        if ( operate == SAVEOP_LOAD )
+                        {
+                            switch ( volumeNum )
+                            {
+                            default:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_10_LD;
+                                break;
+                            case 2:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_20_LD;
+                                break;
+                            case 3:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_30_LD;
+                                break;
+                            case 4:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_40_LD;
+                                break;
+                            }
+                            proccess = SAVESYS_WAIT;
+                        }
+                        else
+                        {
+                            switch ( volumeNum )
+                            {
+                            default:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_10;
+                                break;
+                            case 2:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_20;
+                                break;
+                            case 3:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_30;
+                                break;
+                            case 4:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_40;
+                                break;
+                            }
+                            proccess = SAVESYS_WAIT;
+                        }
+                        return;
+                    }
+                }
+                memset( infoTemp, -1, sizeof( infoTemp ) );
+                switch ( proccess )
+                {
+                case SAVESYS_LOADINFO:
+                    proccess = SAVESYS_WAIT;
+                    info = infoTemp;
+                    ret = ccMc->ReadSys( port, 0, info, sizeof( infoTemp ),
+                                         volumeNum );
+                    if ( ret == MCERR_READ )
+                    {
+                        if ( operate == SAVEOP_LOAD
+                            || operate == SAVEOP_LOADPREV )
+                        {
+                            switch ( volumeNum )
+                            {
+                            default:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_10_LD;
+                                break;
+                            case 2:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_20_LD;
+                                break;
+                            case 3:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_30_LD;
+                                break;
+                            case 4:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_40_LD;
+                                break;
+                            }
+                        }
+                        else
+                        {
+                            switch ( volumeNum )
+                            {
+                            default:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_10;
+                                break;
+                            case 2:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_20;
+                                break;
+                            case 3:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_30;
+                                break;
+                            case 4:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_40;
+                                break;
+                            }
+                        }
+                    }
+                    else if ( saveSys->CheckRightInfo( info ) )
+                    {
+                        info = saveSys->info;
+                        for ( int i = 0; i < SAVE_FILE_NUM; i++ )
+                        {
+                            info[i] = infoTemp[i];
+                        }
+                        result = SAVERES_DONE;
+                    }
+                    else
+                    {
+                        result = SAVERES_DONE;
+                    }
+                    break;
+                case SAVESYS_LOADINFOPREV:
+                    proccess = SAVESYS_WAIT;
+                    info = infoTemp;
+                    // the saves of the volume before this one
+                    vol = volumeNum - 1;
+                    if ( vol <= 0 || vol > 3 )
+                    {
+                        vol = 1;
+                    }
+                    ret = ccMc->ReadSys( port, 0, info, sizeof( infoTemp ),
+                                         vol );
+                    if ( ret == MCERR_READ )
+                    {
+                        if ( operate == SAVEOP_LOAD
+                            || operate == SAVEOP_LOADPREV )
+                        {
+                            switch ( vol )
+                            {
+                            default:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_10_LD;
+                                break;
+                            case 2:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_20_LD;
+                                break;
+                            case 3:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_30_LD;
+                                break;
+                            case 4:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_40_LD;
+                                break;
+                            }
+                        }
+                        else
+                        {
+                            switch ( vol )
+                            {
+                            default:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_10;
+                                break;
+                            case 2:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_20;
+                                break;
+                            case 3:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_30;
+                                break;
+                            case 4:
+                                result = SAVEMSG_NOTE | SAVEMSG_NODIR_40;
+                                break;
+                            }
+                        }
+                    }
+                    else if ( saveSys->CheckRightInfo( info ) )
+                    {
+                        info = saveSys->infoPrev;
+                        for ( int i = 0; i < SAVE_FILE_NUM; i++ )
+                        {
+                            info[i] = infoTemp[i];
+                        }
+                        result = SAVERES_DONE;
+                    }
+                    else
+                    {
+                        result = SAVERES_DONE;
+                    }
+                    break;
+                case SAVESYS_LOADCHECK:
+                    proccess = SAVESYS_WAIT;
+                    result = SAVEMSG_YESNO | SAVEMSG_LOAD;
+                    break;
+                case SAVESYS_LOADPREVCHECK:
+                    proccess = SAVESYS_WAIT;
+                    result = SAVEMSG_YESNO | SAVEMSG_LOADPREV;
+                    break;
+                case SAVESYS_LOAD:
+                {
+                    unsigned short sum0;
+                    unsigned char *sdc;
+                    int im;
+
+                    proccess = SAVESYS_WAIT;
+                    if ( game )
+                    {
+                        game->gameCntStop = 1;
+                    }
+                    if ( !port )
+                    {
+                        result = SAVEMSG_BUSY | SAVEMSG_LOADING1;
+                    }
+                    else
+                    {
+                        result = SAVEMSG_BUSY | SAVEMSG_LOADING2;
+                    }
+                    sd = (ccSaveData *)ccMalloc( sizeof( ccSaveData ) );
+                    im = sizeof( ccSaveData );
+                    if ( ccMc->DataRead( port, 0, fileNum, sd, im, volumeNum )
+                        == MCERR_READ )
+                    {
+                        result = SAVEMSG_OK | SAVEMSG_LOADERR;
+                    }
+                    else
+                    {
+                        info = saveSys->GetInfo( fileNum );
+                        sdc = (unsigned char *)sd;
+                        sum0 = 0;
+                        for ( int i = 0; i < im; i++ )
+                        {
+                            sum0 += sdc[i];
+                        }
+                        if ( info->sum == sum0 )
+                        {
+                            *saveData = *sd;
+                            result = SAVEMSG_OK | SAVEMSG_LOADEND;
+                        }
+                        else
+                        {
+                            result = SAVEMSG_OK | SAVEMSG_DATA_BRK;
+                        }
+                    }
+                    ccFree( sd );
+                    if ( game )
+                    {
+                        game->gameCntStop = 0;
+                    }
+                    break;
+                }
+                case SAVESYS_LOADPREV:
+                {
+                    unsigned short sum0;
+                    unsigned char *sdc;
+                    int im;
+
+                    proccess = SAVESYS_WAIT;
+                    if ( game )
+                    {
+                        game->gameCntStop = 1;
+                    }
+                    if ( !port )
+                    {
+                        result = SAVEMSG_BUSY | SAVEMSG_LOADING1;
+                    }
+                    else
+                    {
+                        result = SAVEMSG_BUSY | SAVEMSG_LOADING2;
+                    }
+                    sd = (ccSaveData *)ccMalloc( sizeof( ccSaveData ) );
+                    vol = volumeNum - 1;
+                    if ( vol <= 0 || vol > 3 )
+                    {
+                        vol = 1;
+                    }
+                    im = sizeof( ccSaveData );
+                    if ( ccMc->DataRead( port, 0, fileNum, sd, im, vol )
+                        == MCERR_READ )
+                    {
+                        result = SAVEMSG_OK | SAVEMSG_LOADERR;
+                    }
+                    else
+                    {
+                        info = saveSys->GetInfoPrev( fileNum );
+                        sdc = (unsigned char *)sd;
+                        sum0 = 0;
+                        for ( int i = 0; i < im; i++ )
+                        {
+                            sum0 += sdc[i];
+                        }
+                        if ( info->sum == sum0 )
+                        {
+                            *saveData = *sd;
+                            result = SAVEMSG_OK | SAVEMSG_LOADEND;
+                        }
+                        else
+                        {
+                            result = SAVEMSG_OK | SAVEMSG_DATA_BRK;
+                        }
+                    }
+                    ccFree( sd );
+                    if ( game )
+                    {
+                        game->gameCntStop = 0;
+                    }
+                    break;
+                }
+                case SAVESYS_SAVECHECK:
+                    proccess = SAVESYS_WAIT;
+                    info = saveSys->GetInfo( fileNum );
+                    if ( info->status )
+                    {
+                        // an earlier volume's clear data gets its own warning
+                        if ( info->clearFlag < volumeNum
+                            || info->clearFlag == saveData->clearFlag )
+                        {
+                            result = SAVEMSG_YESNO | SAVEMSG_OVERWRITE;
+                        }
+                        else
+                        {
+                            switch ( volumeNum )
+                            {
+                            case 1:
+                                result = SAVEMSG_NOTE
+                                         | SAVEMSG_ClrDataOVERWRITE_10;
+                                break;
+                            case 2:
+                                result = SAVEMSG_NOTE
+                                         | SAVEMSG_ClrDataOVERWRITE_20;
+                                break;
+                            case 3:
+                                result = SAVEMSG_NOTE
+                                         | SAVEMSG_ClrDataOVERWRITE_30;
+                                break;
+                            case 4:
+                                result = SAVEMSG_NOTE
+                                         | SAVEMSG_ClrDataOVERWRITE_40;
+                                break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        result = SAVEMSG_YESNO | SAVEMSG_NEWWRITE;
+                    }
+                    break;
+                case SAVESYS_SAVE:
+                case SAVESYS_OVERWRITE:
+                {
+                    unsigned short sum0;
+                    unsigned char *sdc;
+                    int im;
+
+                    proccess = SAVESYS_WAIT;
+                    if ( game )
+                    {
+                        game->gameCntStop = 1;
+                    }
+                    if ( !port )
+                    {
+                        result = SAVEMSG_BUSY | SAVEMSG_SAVE1;
+                    }
+                    else
+                    {
+                        result = SAVEMSG_BUSY | SAVEMSG_SAVE2;
+                    }
+                    im = sizeof( ccSaveData );
+                    sum0 = 0;
+                    sdc = (unsigned char *)saveData;
+                    for ( int i = 0; i < im; i++ )
+                    {
+                        sum0 += sdc[i];
+                    }
+                    info = saveSys->GetInfo( fileNum );
+                    info->status = 1;
+                    info->level = saveData->spcParam[0].base.level;
+                    strcpy( info->name, saveData->spcParam[0].base.name );
+                    info->playtime = saveData->playTime;
+                    info->clearFlag = saveData->clearFlag;
+                    info->parodyFlag = saveData->parodyFlag;
+                    info->sum = sum0;
+                    info = saveSys->info;
+                    if ( ccMc->SaveSys( port, 0, info,
+                                        sizeof( saveSys->info ) )
+                        == MCERR_WRITE )
+                    {
+                        result = SAVEMSG_OK | SAVEMSG_SAVEERR;
+                    }
+                    else if ( ccMc->DataWrite( port, 0, fileNum, saveData,
+                                               sizeof( ccSaveData ) )
+                        == MCERR_WRITE )
+                    {
+                        result = SAVEMSG_OK | SAVEMSG_SAVEERR;
+                    }
+                    else
+                    {
+                        result = SAVEMSG_NOTE | SAVEMSG_SAVEEND;
+                    }
+                    if ( game )
+                    {
+                        game->gameCntStop = 0;
+                    }
+                    break;
+                }
+                case SAVESYS_FORMAT:
+                    proccess = SAVESYS_WAIT;
+                    if ( ccMc->Format( port, 0 ) == MCERR_FORMAT )
+                    {
+                        result = SAVEMSG_OK | SAVEMSG_FORMATERR;
+                    }
+                    else
+                    {
+                        result = SAVEMSG_NOTE | SAVEMSG_FORMATEND;
+                    }
+                    break;
+                case SAVESYS_MKDIR:
+                {
+                    int mkdirres;                            // v0
+
+                    proccess = SAVESYS_WAIT;
+                    mkdirres = ccMc->MakeDir( port, 0 );
+                    if ( mkdirres == MCERR_MKDIR || mkdirres == MCERR_WRITE )
+                    {
+                        result = SAVEMSG_OK | SAVEMSG_MKDIRERR;
+                    }
+                    else
+                    {
+                        InitInfo();
+                        info = saveSys->info;
+                        // SaveSys is checked for the read error here, not the
+                        // write error
+                        if ( ccMc->SaveSys( port, 0, info,
+                                            sizeof( saveSys->info ) )
+                            == MCERR_READ )
+                        {
+                            result = SAVEMSG_OK | SAVEMSG_MKDIRERR;
+                        }
+                        else
+                        {
+                            result = SAVEMSG_NOTE | SAVEMSG_MKDIREND;
+                        }
+                    }
+                    break;
+                }
+                }
+            }
+        }
+    }
+#endif
 }
 #endif
 
@@ -524,10 +1081,201 @@ void ccSaveSys::MainProccess()
 ccSaveSys::NextProccess
 ================
 */
-#ifdef NON_MATCHING // 00173f90 NextProccess__9ccSaveSysFi
+#ifdef NON_MATCHING // 00173f90 NextProccess__9ccSaveSysFi MATCH-PENDING: case NOCARD_Boot keeps an empty then-branch that only a dead store to sel reproduces
 void ccSaveSys::NextProccess( int sel )
 {
-    // TODO
+    switch ( result & SAVEMSG_ID_MASK )
+    {
+    case SAVEMSG_NOCARD1:
+    case SAVEMSG_NOCARD2:
+    case SAVEMSG_TYPE:
+    case SAVEMSG_LOADERR:
+    case SAVEMSG_SAVEERR:
+    case SAVEMSG_FORMATERR:
+    case SAVEMSG_MKDIRERR:
+    case SAVEMSG_NOFORMAT_LD:
+    case SAVEMSG_NODIR_10_LD:
+    case SAVEMSG_NODIR_20_LD:
+    case SAVEMSG_NODIR_30_LD:
+    case SAVEMSG_NODIR_40_LD:
+    case SAVEMSG_DATA_BRK:
+        result = SAVERES_CANCEL;
+        proccess = SAVESYS_WAIT;
+        break;
+    case SAVEMSG_MEMFULL:
+        result = SAVEMSG_OK | SAVEMSG_MEMFULL2;
+        proccess = SAVESYS_WAIT;
+        break;
+    case SAVEMSG_MEMFULL2:
+        result = SAVERES_CANCEL;
+        proccess = SAVESYS_WAIT;
+        break;
+    case SAVEMSG_NOFORMAT:
+        result = SAVEMSG_YESNO | SAVEMSG_NOFORMAT2;
+        proccess = SAVESYS_WAIT;
+        break;
+    case SAVEMSG_NOFORMAT2:
+        if ( !sel )
+        {
+            result = SAVERES_CANCEL;
+            proccess = SAVESYS_WAIT;
+        }
+        else
+        {
+            if ( !port )
+            {
+                result = SAVEMSG_BUSY | SAVEMSG_FORMAT1;
+            }
+            else
+            {
+                result = SAVEMSG_BUSY | SAVEMSG_FORMAT2;
+            }
+            proccess = SAVESYS_FORMAT;
+        }
+        break;
+    case SAVEMSG_FORMATEND:
+        result = SAVERES_RETRY;
+        proccess = SAVESYS_WAIT;
+        break;
+    case SAVEMSG_NODIR_10:
+        result = SAVEMSG_YESNO | SAVEMSG_NODIR_11;
+        proccess = SAVESYS_WAIT;
+        break;
+    case SAVEMSG_NODIR_20:
+        result = SAVEMSG_YESNO | SAVEMSG_NODIR_21;
+        proccess = SAVESYS_WAIT;
+        break;
+    case SAVEMSG_NODIR_30:
+        result = SAVEMSG_YESNO | SAVEMSG_NODIR_31;
+        proccess = SAVESYS_WAIT;
+        break;
+    case SAVEMSG_NODIR_40:
+        result = SAVEMSG_YESNO | SAVEMSG_NODIR_41;
+        proccess = SAVESYS_WAIT;
+        break;
+    case SAVEMSG_NODIR_11:
+    case SAVEMSG_NODIR_21:
+    case SAVEMSG_NODIR_31:
+    case SAVEMSG_NODIR_41:
+        if ( !sel )
+        {
+            result = SAVERES_CANCEL;
+            proccess = SAVESYS_WAIT;
+        }
+        else
+        {
+            if ( !port )
+            {
+                result = SAVEMSG_BUSY | SAVEMSG_MKDIR1;
+            }
+            else
+            {
+                result = SAVEMSG_BUSY | SAVEMSG_MKDIR2;
+            }
+            proccess = SAVESYS_MKDIR;
+        }
+        break;
+    case SAVEMSG_MKDIREND:
+        result = SAVERES_RETRY;
+        proccess = SAVESYS_WAIT;
+        break;
+    case SAVEMSG_NEWWRITE:
+        if ( !sel )
+        {
+            result = SAVERES_DONE;
+            proccess = SAVESYS_WAIT;
+        }
+        else
+        {
+            result = SAVERES_BUSY;
+            proccess = SAVESYS_SAVE;
+        }
+        break;
+    case SAVEMSG_OVERWRITE:
+        if ( !sel )
+        {
+            result = SAVERES_DONE;
+            proccess = SAVESYS_WAIT;
+        }
+        else
+        {
+            result = SAVERES_BUSY;
+            proccess = SAVESYS_OVERWRITE;
+        }
+        break;
+    case SAVEMSG_LOAD:
+        if ( !sel )
+        {
+            result = SAVERES_DONE;
+            proccess = SAVESYS_WAIT;
+        }
+        else
+        {
+            result = SAVERES_BUSY;
+            proccess = SAVESYS_LOAD;
+        }
+        break;
+    case SAVEMSG_LOADPREV:
+        if ( !sel )
+        {
+            result = SAVERES_DONE;
+            proccess = SAVESYS_WAIT;
+        }
+        else
+        {
+            result = SAVERES_BUSY;
+            proccess = SAVESYS_LOADPREV;
+        }
+        break;
+    case SAVEMSG_NOCARD_Boot:
+    case SAVEMSG_MEMFULL_Boot:
+        if ( !sel )
+        {
+            // stands in for what retail had here: the branch stays, with
+            // nothing emitted in it
+            sel = 0;
+        }
+        else
+        {
+            result = SAVERES_DONE;
+            proccess = SAVESYS_WAIT;
+        }
+        break;
+    case SAVEMSG_ClrDataOVERWRITE_10:
+        result = SAVEMSG_YESNO | SAVEMSG_ClrDataOVERWRITE_11;
+        proccess = SAVESYS_WAIT;
+        break;
+    case SAVEMSG_ClrDataOVERWRITE_20:
+        result = SAVEMSG_YESNO | SAVEMSG_ClrDataOVERWRITE_21;
+        proccess = SAVESYS_WAIT;
+        break;
+    case SAVEMSG_ClrDataOVERWRITE_30:
+        result = SAVEMSG_YESNO | SAVEMSG_ClrDataOVERWRITE_31;
+        proccess = SAVESYS_WAIT;
+        break;
+    case SAVEMSG_ClrDataOVERWRITE_40:
+        result = SAVEMSG_YESNO | SAVEMSG_ClrDataOVERWRITE_41;
+        proccess = SAVESYS_WAIT;
+        break;
+    case SAVEMSG_ClrDataOVERWRITE_11:
+    case SAVEMSG_ClrDataOVERWRITE_21:
+    case SAVEMSG_ClrDataOVERWRITE_31:
+    case SAVEMSG_ClrDataOVERWRITE_41:
+        if ( !sel )
+        {
+            result = SAVERES_DONE;
+            proccess = SAVESYS_WAIT;
+        }
+        else
+        {
+            result = SAVERES_BUSY;
+            proccess = SAVESYS_OVERWRITE;
+        }
+        break;
+    default:
+        result = SAVERES_DONE;
+        break;
+    }
 }
 #endif
 
@@ -539,7 +1287,7 @@ ccSaveSys::GetMessage
 char *ccSaveSys::GetMessage( int pn )
 {
     char *str;
-    str = saveSysMsg[pn & 0xfff];
+    str = saveSysMsg[pn & SAVEMSG_ID_MASK];
     return str;
 }
 

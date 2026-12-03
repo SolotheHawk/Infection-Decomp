@@ -75,6 +75,137 @@ enum
     SKILLID_SET_63 = 294
 };
 
+// ccSaveSys::result: a message of sdmng.cpp's saveSysMsg table in the low
+// twelve bits (invented names, after the strings' names), or one of the three
+// states below the first message
+enum
+{
+    SAVERES_CANCEL,             // 0
+    SAVERES_DONE,
+    SAVERES_RETRY,
+    SAVERES_BUSY = 4,
+    SAVEMSG_NOCARD1 = 5,
+    SAVEMSG_NOCARD2,
+    SAVEMSG_TYPE,
+    SAVEMSG_MEMFULL,
+    SAVEMSG_MEMFULL2,
+    SAVEMSG_NOFORMAT,
+    SAVEMSG_NOFORMAT2,
+    SAVEMSG_NODIR,
+    SAVEMSG_SLOTSEL,
+    SAVEMSG_LOADSEL = 16,
+    SAVEMSG_LOAD,
+    SAVEMSG_LOADPREV,
+    SAVEMSG_LOADING1,
+    SAVEMSG_LOADING2,
+    SAVEMSG_LOADINGPREV1,
+    SAVEMSG_LOADINGPREV2,
+    SAVEMSG_LOADEND,
+    SAVEMSG_LOADERR,
+    SAVEMSG_SAVESEL,
+    SAVEMSG_SAVE1,
+    SAVEMSG_SAVE2,
+    SAVEMSG_SAVEEND,
+    SAVEMSG_SAVEERR,
+    SAVEMSG_NEWWRITE,
+    SAVEMSG_OVERWRITE,
+    SAVEMSG_FORMAT1,
+    SAVEMSG_FORMAT2,
+    SAVEMSG_FORMATEND,
+    SAVEMSG_FORMATERR,
+    SAVEMSG_MKDIR1,
+    SAVEMSG_MKDIR2,
+    SAVEMSG_MKDIREND,
+    SAVEMSG_MKDIRERR,
+    SAVEMSG_NOCARD_Boot,
+    SAVEMSG_MEMFULL_Boot,
+    SAVEMSG_ClrDataOVERWRITE_10,
+    SAVEMSG_ClrDataOVERWRITE_11,
+    SAVEMSG_ClrDataOVERWRITE_20,
+    SAVEMSG_ClrDataOVERWRITE_21,
+    SAVEMSG_ClrDataOVERWRITE_30,
+    SAVEMSG_ClrDataOVERWRITE_31,
+    SAVEMSG_ClrDataOVERWRITE_40,
+    SAVEMSG_ClrDataOVERWRITE_41,
+    SAVEMSG_NODIR_10,
+    SAVEMSG_NODIR_11,
+    SAVEMSG_NODIR_20,
+    SAVEMSG_NODIR_21,
+    SAVEMSG_NODIR_30,
+    SAVEMSG_NODIR_31,
+    SAVEMSG_NODIR_40,
+    SAVEMSG_NODIR_41,
+    SAVEMSG_NOFORMAT_LD,
+    SAVEMSG_NODIR_10_LD,
+    SAVEMSG_NODIR_20_LD,
+    SAVEMSG_NODIR_30_LD,
+    SAVEMSG_NODIR_40_LD,
+    SAVEMSG_DATA_BRK
+};
+
+// the kind of a message, in ccSaveSys::result above the number (invented
+// names)
+enum
+{
+    SAVEMSG_ID_MASK = 0xfff,
+    SAVEMSG_NOTE = 0x1000,      // goes on once the player answers
+    SAVEMSG_OK = 0x2000,        // the sequence stops on it
+    SAVEMSG_YESNO = 0x8000,     // asks a question
+    SAVEMSG_BUSY = 0x10000      // the card is being accessed
+};
+
+// ccSaveSys::proccess: what MainProccess does next (invented names)
+enum
+{
+    SAVESYS_IDLE,
+    SAVESYS_WAIT,
+    SAVESYS_SLOTSEL,
+    SAVESYS_LOADINFO,
+    SAVESYS_LOADINFOPREV,
+    SAVESYS_LOADSEL,
+    SAVESYS_LOADCHECK,
+    SAVESYS_LOADPREVCHECK,
+    SAVESYS_LOAD,
+    SAVESYS_LOADPREV,
+    SAVESYS_SAVESEL,
+    SAVESYS_SAVECHECK,
+    SAVESYS_SAVE,
+    SAVESYS_OVERWRITE,
+    SAVESYS_FORMAT,
+    SAVESYS_MKDIR,
+    SAVESYS_BOOTCHECK
+};
+
+// ccSaveSys::operate (invented names)
+enum
+{
+    SAVEOP_SAVE,
+    SAVEOP_LOAD,
+    SAVEOP_LOADPREV             // the saves of the volume before this one
+};
+
+// ccMcard::CheckPort's results, and the ccMcard error results the save
+// sequencer tests (invented names)
+enum
+{
+    MCPORT_NOCARD,
+    MCPORT_BADTYPE,
+    MCPORT_NOFORMAT,
+    MCPORT_FULL,
+    MCPORT_NODIR
+};
+
+enum
+{
+    MCERR_READ = 5,
+    MCERR_WRITE = 6,
+    MCERR_FORMAT = 8,
+    MCERR_MKDIR = 9
+};
+
+// the save files on a card (invented name)
+#define SAVE_FILE_NUM 12
+
 class ccSaveData
 {   // size 0x8530
 public:
@@ -231,6 +362,9 @@ public:
 class ccSaveSys
 {   // size 0x2b8
 public:
+    // invented names: a save file's header
+    ccSaveDataInfo *GetInfo( int n ) { return &info[n]; }
+    ccSaveDataInfo *GetInfoPrev( int n ) { return &infoPrev[n]; }
     void LoadInfoPrevReq( int pn );
     void LoadDataReq( int fn );
     void NextProccess( int sel );
@@ -250,8 +384,8 @@ public:
     void SlotSelectReq();
     void EndReq();
 
-    ccSaveDataInfo info[12];                     // 0x00
-    ccSaveDataInfo infoPrev[12];                 // 0x150
+    ccSaveDataInfo info[SAVE_FILE_NUM];          // 0x00
+    ccSaveDataInfo infoPrev[SAVE_FILE_NUM];      // 0x150
     int port;                                    // 0x2a0
     int fileNum;                                 // 0x2a4
     int result;                                  // 0x2a8
