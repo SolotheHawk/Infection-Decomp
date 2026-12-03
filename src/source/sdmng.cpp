@@ -12,6 +12,7 @@
 #include "source/msgtbl.h"
 #include "source/opening.h"
 #include "source/sndSYS.h"
+#include "source/sndlib.h"
 #include "source/tradelst.h"
 #include "system/syspad.h"
 #include "system/system.h"
@@ -2362,49 +2363,98 @@ void ccSaveData::ClearAreaBan( int field, int dungeon, int floor, int block )
 ccSaveData::SetSoundEnv
 ================
 */
-#ifdef NON_MATCHING // 00178600 SetSoundEnv__10ccSaveDataFv
 void ccSaveData::SetSoundEnv()
 {
-    // TODO
+    ccSetMainVol( mainVol );
+    ccSetBgmVol( bgmVol );
+    ccSetSeVol( seVol );
+    ccSetOutputMode( output );
 }
-#endif
 
 /*
 ================
 ccSaveData::CheckTradeCount
 ================
 */
-#ifdef NON_MATCHING // 00178680 CheckTradeCount__10ccSaveDataFii
 int ccSaveData::CheckTradeCount( int charType, int id )
 {
-    int ret;                                 // v0
-    // TODO
+    int ret;
+    ret = -1;
+    if ( charType & 4 )
+    {
+        ret = pcTradeCount[id - 1];
+    }
+    else if ( charType & 0x18 )
+    {
+        if ( id >= 30 && id < 66 )
+        {
+            ret = pcTradeCount[id - 13];
+        }
+        else if ( id >= 66 && id < 80 )
+        {
+            ret = pcTradeCount[id - 13];
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccSaveData::AddTradeCount
 ================
 */
-#ifdef NON_MATCHING // 00178700 AddTradeCount__10ccSaveDataFii
 void ccSaveData::AddTradeCount( int charType, int id )
 {
-    int idn;                                 // a3
-    // TODO
+    int idn;
+    idn = 0;
+    if ( charType & 4 )
+    {
+        idn = id - 1;
+    }
+    else if ( charType & 0x18 )
+    {
+        if ( id >= 30 && id < 66 )
+        {
+            idn = id - 13;
+        }
+        else if ( id >= 66 && id < 80 )
+        {
+            idn = id - 13;
+        }
+    }
+    pcTradeCount[idn]++;
+    if ( pcTradeCount[idn] > 99 )
+    {
+        pcTradeCount[idn] = 99;
+    }
 }
-#endif
 
 /*
 ================
 ccSaveData::AddLvErosion
 ================
 */
-#ifdef NON_MATCHING // 001787a0 AddLvErosion__10ccSaveDataFif
+#ifdef NON_MATCHING // 001787a0 AddLvErosion__10ccSaveDataFif OPEN: 47 words, register/size: retail copies n to t1 before the table init and sign-extends fptosi's result
 void ccSaveData::AddLvErosion( int n, float f )
 {
-    int erosionTbl[16];                      // sp+32
-    // TODO
+    int erosionTbl[16] =
+    {
+        7, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 20
+    };
+
+    if ( n < -5 )
+    {
+        n = -5;
+    }
+    else if ( n > 10 )
+    {
+        n = 10;
+    }
+    erosion += f * erosionTbl[n + 5];
+    if ( erosion > 100 )
+    {
+        erosion = 100;
+    }
 }
 #endif
 
@@ -2413,14 +2463,31 @@ void ccSaveData::AddLvErosion( int n, float f )
 ccSaveData::SetTimeIdolRank
 ================
 */
-#ifdef NON_MATCHING // 00178870 SetTimeIdolRank__10ccSaveDataFiPcPc
 void ccSaveData::SetTimeIdolRank( int r, char *n, char *t )
 {
-    int i;                                   // v0
-    int ro;                                  // v0
-    // TODO
+    int ro;
+    int i;
+    if ( r < 0 || r > 4 )
+    {
+        return;
+    }
+    ro = timeIdolRank;
+    if ( r != ro )
+    {
+        if ( ro < 0 )
+        {
+            ro = 4;
+        }
+        timeIdolRank = r;
+        for ( i = ro; i > r; i-- )
+        {
+            strcpy( timeIdolRankStr[i][0], timeIdolRankStr[i - 1][0] );
+            strcpy( timeIdolRankStr[i][1], timeIdolRankStr[i - 1][1] );
+        }
+    }
+    strcpy( timeIdolRankStr[r][0], n );
+    strcpy( timeIdolRankStr[r][1], t );
 }
-#endif
 
 /*
 ================
