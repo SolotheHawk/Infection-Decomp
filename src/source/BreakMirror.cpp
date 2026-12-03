@@ -120,7 +120,7 @@ BreakMirror::~BreakMirror()
 BreakMirror::SetData
 ================
 */
-#ifdef NON_MATCHING // 00516080 SetData__11BreakMirrorFv
+#ifdef NON_MATCHING // 00516080 SetData__11BreakMirrorFv OPEN: not yet retail's shape: frame 112 against retail's 64 (three more saved registers), 198 of 210 words
 // Open: retail clears m_pos[i] and m_rot[i] with one inline "sqc2 $vf0" store each (a vector
 // initialiser with no C spelling; it would need inline assembly), and its V0 and spin loops
 // schedule differently (V0's sum stays in $f12; spin[i] is re-addressed per store).

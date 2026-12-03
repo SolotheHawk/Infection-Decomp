@@ -217,7 +217,7 @@ ccMagicCircle::ccMagicCircle( ccEntry *ent )
 ccMagicCircle::main
 ================
 */
-#ifdef NON_MATCHING // 00455b60 main__13ccMagicCircleFv OPEN: 276 of 439 words, this and pa swap s1/s2 (AGENTS.md, inline context); also stand-in ccAnm helper
+#ifdef NON_MATCHING // 00455b60 main__13ccMagicCircleFv OPEN: 276 of 439 words, 8 words longer than retail: this and pa swap s1/s2 (AGENTS.md, inline context), and retail reaches saveData's counter with one folded lh where this build forms the address first
 
 unsigned char ccMagicCircle::main()
 {

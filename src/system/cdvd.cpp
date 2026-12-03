@@ -20,7 +20,7 @@ ccCdInit
 // copy, or an inline helper whose parameter is ccCd); a one-field inline setter for spindlctrl alone
 // matches, a three-field read-mode setter does not (retail reloads ccCd for each store): no
 // defensible helper found yet
-#ifdef NON_MATCHING // 00159620 ccCdInit__Fv
+#ifdef NON_MATCHING // 00159620 ccCdInit__Fv OPEN: 3 of 156 words, order: retail loads ccCd before the constant 1
 void ccCdInit()
 {
     sceSifInitRpc( 0 );

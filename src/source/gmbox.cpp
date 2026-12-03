@@ -576,7 +576,7 @@ unsigned char ccGimBox::virusMain()
 ccGimBox::main
 ================
 */
-#ifdef NON_MATCHING // 004545d0 main__8ccGimBoxFv OPEN: 17 words, retail loads ccDrawEnv::active before the shadowAlpha value (a helper taking the env, AGENTS.md inline context); also stand-in ccAnm helper
+#ifdef NON_MATCHING // 004545d0 main__8ccGimBoxFv OPEN: not yet retail's shape: retail saves s3 and keeps limit at sp+96, which this body never uses (154 of 154 words, frame 96 against 80)
 
 unsigned char ccGimBox::main()
 {

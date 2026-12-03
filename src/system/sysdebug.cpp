@@ -217,7 +217,7 @@ int ccSysMenu::MenuFunc()
 ccSysSubMenu::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00101480 MenuFunc__12ccSysSubMenuFv open: byte-exact except the HI16 addend of ccSpriteColorTable (retail +56 on all three hoisted lui, we emit +16): a tool artifact, fcheck pairs each retail HI16 with the next LO16 by address while retail's .rel.text, like ours, pairs them in table order (HI 100ce4 with LO 100d90, +16), so the words and relocations are identical; open: item->event = event keeps a dead zero-extension (dsll32/dsrl32) in retail; a no-op 64-bit mask (event & 0xffffffffUL) reproduces it exactly, a u_long setter parameter does not (MW folds that one)
+#ifdef NON_MATCHING // 00101480 MenuFunc__12ccSysSubMenuFv open: item->event = event keeps a dead zero-extension (dsll32/dsrl32) in retail, as in ccSysMenu::MenuFunc; a no-op 64-bit mask reproduces it, which is steering (74 of 201 words, most of them shifted branches)
 int ccSysSubMenu::MenuFunc()
 {
     ccSysMenuItem *item;

@@ -1567,7 +1567,7 @@ ccSPC::SetParty
 // OPEN: 32 of 49 words, register/schedule: retail keeps i in a2, j in a3 and
 // the member id in t0; retail records n in v0 with no visible use. Tried every
 // declaration order, n holding the member id, swapped compare operands.
-#ifdef NON_MATCHING // 0059fe80 SetParty__5ccSPCFv
+#ifdef NON_MATCHING // 0059fe80 SetParty__5ccSPCFv OPEN: 32 of 49 words, register only: the loop counter in a2 (this build v1) and the ccPartyManager address in a1
 void ccSPC::SetParty()
 {
     int i;
@@ -1670,7 +1670,7 @@ inline ccSpcChar *ccSPC::BootRegistry( int listNum, int spcID )
 // in s3 before the clearing stores, ours keeps the i * 44 offset. Tried the
 // body without a helper (130 words), BootRegistry taking a pointer or a
 // reference (130), a local registry pointer (54, kept).
-#ifdef NON_MATCHING // 005a00d0 Reboot__5ccSPCFv
+#ifdef NON_MATCHING // 005a00d0 Reboot__5ccSPCFv OPEN: 54 of 125 words, register/order: retail keeps the address of the 28 member in s3 (addiu s3,s2,28) where this build keeps the scaled index
 void ccSPC::Reboot()
 {
     int i;
@@ -1932,7 +1932,7 @@ inline void ccSPC::LoadSpc( int listNum, int spcID )
 
 // OPEN: 31 of 412 words, register/schedule: registers only (retail ap in s0 and
 // sw in s3; ours sw in s0, ap in s1). All 24 declaration orders tried.
-#ifdef NON_MATCHING // 005a08e0 inviteSpc__Fi
+#ifdef NON_MATCHING // 005a08e0 inviteSpc__Fi OPEN: 31 of 412 words, register only: s3/s0/s1 rotate from word 0x474 on
 ccChar *inviteSpc( int spcID )
 {
     ccAI *ap;

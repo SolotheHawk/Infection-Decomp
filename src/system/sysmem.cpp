@@ -26,7 +26,7 @@ ccHeap::InitFirst
 // freeTbl loop in a1 with the byte offset in a0 (swapped here) and schedules the useSize/useMax stores
 // among the he/ht masks. The heap_size spelling is the only one tried that keeps retail's
 // ( _stack_size + 0x1000 ) + _end + 0x1000 order unfolded.
-#ifdef NON_MATCHING // 00100370 InitFirst__6ccHeapFv
+#ifdef NON_MATCHING // 00100370 InitFirst__6ccHeapFv OPEN: 53 of 97 words, order and registers around the heap alignment: retail clears useSize/useMax before the masks
 void ccHeap::InitFirst()
 {
     ccHeapFree *free;

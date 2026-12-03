@@ -131,7 +131,7 @@ ccView::SetFrame
 // An inline helper taking the four converted edges (a | b << 16 | c << 32 | d << 48) fixes the OR order
 // (13 words left); the a2/a0 temporaries remain: retail keeps a0 and a1 out of every temporary here,
 // as if both were still live (an inline boundary or signature not yet found). Permuter: no state below 70.
-#ifdef NON_MATCHING // 00104ae0 SetFrame__6ccViewFffffffff
+#ifdef NON_MATCHING // 00104ae0 SetFrame__6ccViewFffffffff OPEN: 14 of 216 words, register only: ccSys in a2 (this build a0)
 void ccView::SetFrame( float x, float y, float w, float h, float cx, float cy, float ax, float ay )
 {
     float xs;

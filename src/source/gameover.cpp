@@ -54,7 +54,7 @@ static void ccThGameOverDelete( void *data )
 ccThGameOver
 ================
 */
-#ifdef NON_MATCHING // 00516a80 ccThGameOver__FP6ccTscb
+#ifdef NON_MATCHING // 00516a80 ccThGameOver__FP6ccTscb OPEN: 16 of 169 words, register: retail keeps the new ccDrawPacketCtrl in s1 as well as at 108(sp), this build reloads it from the stack
 // Parked: retail expands an inline ccLayer constructor (packetCtrl, sort.root = 0, Init( 129, 0 ));
 // it would belong in syslayer.h. ccLayerX stands in for it; 16 words differ (the stand-in's
 // temporaries: retail keeps the new result in s1 and tests it directly). Tried in syslayer.h:
@@ -149,7 +149,7 @@ unsigned char ccGameOverNoise::Main()
 ccGameOverNoise::NOISE
 ================
 */
-#ifdef NON_MATCHING // 00516d90 NOISE__15ccGameOverNoiseFv
+#ifdef NON_MATCHING // 00516d90 NOISE__15ccGameOverNoiseFv OPEN: 110 of 202 words (most are shifted branches), one word longer than retail: retail adds 1080 to worldman before indexing, this build indexes first
 // 1 word off in case 3: retail forms the address of worldman->dungeon (addiu a0,v0,1080), then
 // indexes it; the plain subscript indexes straight from worldman
 void ccGameOverNoise::NOISE()
@@ -324,7 +324,7 @@ void ccGameOverNoise::Noise4()
 ccGameOverNoise::StretchTV_Y
 ================
 */
-#ifdef NON_MATCHING // 00517330 StretchTV_Y__15ccGameOverNoiseFv
+#ifdef NON_MATCHING // 00517330 StretchTV_Y__15ccGameOverNoiseFv OPEN: 13 of 101 words, order: retail loads the 164 member before sysLayer, and materializes the float constants in another order
 // argument load order only: retail loads SF1 before &sysLayer, and the 1.0f for SetFrame before 0.0f
 void ccGameOverNoise::StretchTV_Y()
 {
