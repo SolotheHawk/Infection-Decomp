@@ -6,6 +6,10 @@
 #include "system/syshelper.h"
 #include "system/sysframe.h"
 #include "system/libhit.h"
+#include "system/shadow.h"
+#include "system/sysdrawenv.h"
+#include "system/syslayer.h"
+#include "system/sysview.h"
 #include "system/system.h"
 #include "sdk/libvu0.h"
 
@@ -77,6 +81,32 @@ inline ccBltData::~ccBltData()
 #define CC_MODEL_NOBBOX     0x06
 #define CC_DUP_BBOX         0x20
 #define CC_DUP_OBJTBL       0x40
+#define CC_DUP_MODELS       0x4000
+
+// invented names: ccMmat::dupFlag's bits
+#define CC_DUP_VERTEX       0x0001
+#define CC_DUP_NORMAL       0x0002
+#define CC_DUP_COLOR        0x0004
+#define CC_DUP_ST           0x0008
+#define CC_DUP_CSBONE       0x000f
+#define CC_DUP_DMATAG       0x0100
+#define CC_DUP_MATERIAL     0x2000
+
+// invented names: ccObj::dispSW, the transparency below which an object is not drawn, and ccObjChunk::succession bits
+#define CC_OBJ_DISP         3
+#define CC_OBJ_TP_MIN       0.0078125f
+#define CC_CHUNK_TP_INHERIT 0x01
+#define CC_CHUNK_PART       0x02
+
+// invented names: ccObj::Draw's flags: the model and the shadow are to be drawn
+#define CC_DRAW_MODEL       0x01
+#define CC_DRAW_SHADOW      0x02
+
+#define SCE_GS_SET_PRIM( prim, iip, tme, fge, abe, aa1, fst, ctxt, fix ) \
+    ( (unsigned long)( prim ) | ( (unsigned long)( iip ) << 3 ) | ( (unsigned long)( tme ) << 4 ) \
+        | ( (unsigned long)( fge ) << 5 ) | ( (unsigned long)( abe ) << 6 ) | ( (unsigned long)( aa1 ) << 7 ) \
+        | ( (unsigned long)( fst ) << 8 ) | ( (unsigned long)( ctxt ) << 9 ) | ( (unsigned long)( fix ) << 10 ) )
+#define SCE_GS_PRIM_TRISTRIP    4
 
 // invented names: the CCS chunk type tags
 #define CC_CCS_OBJECT   0x100
@@ -88,6 +118,9 @@ inline ccBltData::~ccBltData()
 #define CC_EFF_PAT_END      0xffff
 #define CC_EFF_PAT_START    0xfffe
 
+// the VU0 microprogram the bounding box check runs (its address in VU memory, in 8-byte instructions)
+extern "C" void mc0_CheckBoundingBox( void );
+
 ccBltGrpChunk *ccBltGrpChunk::root;
 
 // invented name: the index's chunk, 0 while there is none
@@ -98,6 +131,20 @@ inline ccChunkBasis *ccIndexChunk( ccChunkIndex *index )
         return index->chunk;
     }
     return 0;
+}
+
+inline void ccTex::Set( ccTexChunk *chunk )
+{
+    texChunk = chunk;
+    if ( chunk && chunk->clutIndex )
+    {
+        clutChunk = (ccClutChunk *)ccIndexChunk( chunk->clutIndex );
+    }
+    else
+    {
+        clutChunk = 0;
+    }
+    dupFlag = 0;
 }
 
 inline void ccTex::SetTexChunk( ccTexChunk *chunk )
@@ -188,6 +235,65 @@ inline void ccModel::DuplicateBbox()
         delete old;
     }
     dupFlag |= CC_DUP_BBOX;
+}
+
+inline int ccModel::CheckBoundingBox( float (*lwMatrix)[4] )
+{
+    sceVu0FMATRIX localScreen;
+
+    if ( bbox )
+    {
+        sceVu0MulMatrix( localScreen, ccLayer::active->view->world_screen, lwMatrix );
+        if ( !_ccCheckBoundingBoxEx( bbox->vertex, ccLayer::active->view, localScreen,
+                                     (int)mc0_CheckBoundingBox >> 3 ) )
+        {
+            return 0;
+        }
+        return 1;
+    }
+    return 1;
+}
+
+inline void ccObj::DuplicateModel( unsigned int dup )
+{
+    ccModel *old;
+
+    if ( model )
+    {
+        old = model;
+        if ( dup & CC_DUP_MODELS )
+        {
+            model = new ccModel( *model );
+            if ( dupModel )
+            {
+                ccASSERT( 0 );
+                delete old;
+            }
+            dupModel = 1;
+        }
+        model->Duplicate( dup );
+    }
+}
+
+inline void ccObj::DuplicateShadow( unsigned int dup )
+{
+    ccShadowModel *old;
+
+    if ( shadow )
+    {
+        old = shadow;
+        if ( dup & CC_DUP_MODELS )
+        {
+            shadow = new ccShadowModel( *shadow );
+            if ( dupShadow )
+            {
+                ccASSERT( 0 );
+                delete old;
+            }
+            dupShadow = 1;
+        }
+        shadow->Duplicate( dup );
+    }
 }
 
 inline void ccModel::HitEnable( int type )
@@ -1456,36 +1562,91 @@ int ccOmniLight::CheckRange( ccLightSetInfo *setInfo, float *checkPos )
 ccMaterial::Init
 ================
 */
-#ifdef NON_MATCHING // 001399f0 Init__10ccMaterialFP15ccMaterialChunk
 void ccMaterial::Init( ccMaterialChunk *chunk )
 {
-    // TODO
+    if ( chunk )
+    {
+        this->chunk = chunk;
+        transparency = chunk->transparency;
+        u = 0;
+        v = 0;
+        if ( chunk->texIndex && chunk->texIndex->chunk != CC_CHUNK_UNSET )
+        {
+            tex.Set( (ccTexChunk *)chunk->texIndex->chunk );
+        }
+        else
+        {
+            tex.texChunk = 0;
+            tex.clutChunk = 0;
+            tex.dupFlag = 0;
+        }
+    }
+    else
+    {
+        this->chunk = 0;
+        u = 0;
+        v = 0;
+        transparency = 1.0f;
+        tex.texChunk = 0;
+        tex.clutChunk = 0;
+        tex.dupFlag = 0;
+    }
 }
-#endif
 
 /*
 ================
 ccMmat::Init
 ================
 */
-#ifdef NON_MATCHING // 00139ab0 Init__6ccMmatFP11ccMmatChunk
 void ccMmat::Init( ccMmatChunk *chunk )
 {
-    // TODO
+    vertexNum = chunk->vertexNum;
+    if ( chunk->materialIndex->subst )
+    {
+        material = (ccMaterial *)chunk->materialIndex->subst;
+    }
+    else
+    {
+        material = 0;
+    }
+    dmaTagSize = chunk->dmaTagSize;
+    dmaTagData = chunk->dmaTagData;
+    vertexData = chunk->vertexData;
+    normalData = chunk->normalData;
+    colorData = chunk->colorData;
+    stData = chunk->stData;
+    boneNum = 0;
+    offsetNum = 0;
+    offsetTbl = 0;
+    bone2Id = 0;
+    csBoneData = chunk->csBoneData;
+    csBoneSize = chunk->csBoneSize;
+    dupFlag = 0;
 }
-#endif
 
 /*
 ================
 ccMmat::Copy
 ================
 */
-#ifdef NON_MATCHING // 00139b30 Copy__6ccMmatFRC6ccMmat
 void ccMmat::Copy( ccMmat const &orig )
 {
-    // TODO
+    vertexNum = orig.vertexNum;
+    material = orig.material;
+    dmaTagSize = orig.dmaTagSize;
+    dmaTagData = orig.dmaTagData;
+    vertexData = orig.vertexData;
+    normalData = orig.normalData;
+    colorData = orig.colorData;
+    stData = orig.stData;
+    boneNum = 0;
+    offsetNum = 0;
+    offsetTbl = 0;
+    bone2Id = 0;
+    csBoneData = orig.csBoneData;
+    csBoneSize = orig.csBoneSize;
+    dupFlag = 0;
 }
-#endif
 
 /*
 ================
@@ -1557,12 +1718,37 @@ void ccModel::Init( ccModelChunk *chunk, ccCoord * *boneObjTbl, unsigned int bon
 ccMmat::~ccMmat
 ================
 */
-#ifdef NON_MATCHING // 0013a620 __dt__6ccMmatFv
 ccMmat::~ccMmat()
 {
-    // TODO
+    if ( ( dupFlag & CC_DUP_CSBONE ) && csBoneData )
+    {
+        ccFree( csBoneData );
+    }
+    if ( ( dupFlag & CC_DUP_VERTEX ) && vertexData )
+    {
+        ccFree( vertexData );
+    }
+    if ( ( dupFlag & CC_DUP_NORMAL ) && normalData )
+    {
+        ccFree( normalData );
+    }
+    if ( ( dupFlag & CC_DUP_COLOR ) && colorData )
+    {
+        ccFree( colorData );
+    }
+    if ( ( dupFlag & CC_DUP_ST ) && stData )
+    {
+        ccFree( stData );
+    }
+    if ( ( dupFlag & CC_DUP_DMATAG ) && dmaTagData )
+    {
+        ccFree( dmaTagData );
+    }
+    if ( ( dupFlag & CC_DUP_MATERIAL ) && material )
+    {
+        delete material;
+    }
 }
-#endif
 
 /*
 ================
@@ -1845,48 +2031,95 @@ void ccMorpher::Modify( ccDrawModelParam *param )
 ccObj::Duplicate
 ================
 */
-#ifdef NON_MATCHING // 0013b290 Duplicate__5ccObjFUi
 void ccObj::Duplicate( unsigned int dup )
 {
-    // TODO
+    DuplicateModel( dup );
+    DuplicateShadow( dup );
 }
-#endif
 
 /*
 ================
 ccObj::Init
 ================
 */
-#ifdef NON_MATCHING // 0013b5c0 Init__5ccObjFP10ccObjChunkPP7ccCoordUi
 void ccObj::Init( ccObjChunk *chunk, ccCoord * *boneObjTbl, unsigned int boneObjNum )
 {
-    // TODO
+    ccstag = CC_CCS_OBJECT;
+    parent = 0;
+    if ( ccIndexChunk( chunk->modelIndex ) )
+    {
+        dupModel = 1;
+        model = new ccModel( (ccModelChunk *)ccIndexChunk( chunk->modelIndex ), boneObjTbl, boneObjNum );
+        dispSW = CC_OBJ_DISP;
+    }
+    else
+    {
+        dupModel = 0;
+        model = 0;
+        dispSW = 0;
+    }
+    if ( chunk->shadowIndex && ccIndexChunk( chunk->shadowIndex ) )
+    {
+        dupShadow = 1;
+        shadow = new ccShadowModel( (ccModelChunk *)ccIndexChunk( chunk->shadowIndex ) );
+        shadowSW = 1;
+    }
+    else
+    {
+        dupShadow = 0;
+        shadow = 0;
+        shadowSW = 0;
+    }
+    index = chunk->index;
+    modifier = 0;
+    fogSW = 1;
+    aa1SW = 0;
+    if ( chunk->succession & CC_CHUNK_TP_INHERIT )
+    {
+        flag |= CC_COORD_TP_INHERIT;
+    }
+    if ( chunk->succession & CC_CHUNK_PART )
+    {
+        partFlag = 1;
+    }
+    else
+    {
+        partFlag = 0;
+    }
 }
-#endif
 
 /*
 ================
 ccObj::~ccObj
 ================
 */
-#ifdef NON_MATCHING // 0013b840 __dt__5ccObjFv
 ccObj::~ccObj()
 {
-    // TODO
+    if ( dupModel && model )
+    {
+        delete model;
+    }
+    if ( dupShadow && shadow )
+    {
+        delete shadow;
+    }
 }
-#endif
 
 /*
 ================
 ccObj::SetModel
 ================
 */
-#ifdef NON_MATCHING // 0013b8f0 SetModel__5ccObjFP7ccModel
 void ccObj::SetModel( ccModel *model )
 {
-    // TODO
+    if ( this->model && dupModel )
+    {
+        delete this->model;
+    }
+    dispSW = model ? CC_OBJ_DISP : 0;
+    dupModel = 0;
+    this->model = model;
 }
-#endif
 
 /*
 ================
@@ -2710,24 +2943,59 @@ void ccModel::Draw( ccDrawModelParam *param )
 ccObj::Draw
 ================
 */
-#ifdef NON_MATCHING // 0013f220 Draw__5ccObjFf
 void ccObj::Draw( float tp )
 {
-    ccDrawModelParam *param;                 // v0
-    unsigned int f;                          // s0
-    // TODO
+    ccDrawModelParam *param;
+    unsigned int f;
+
+    SetLWMatrix();
+    tp *= GetTransparency();
+    f = 0;
+    if ( model && dispSW == CC_OBJ_DISP && !( tp <= CC_OBJ_TP_MIN ) )
+    {
+        f |= CC_DRAW_MODEL;
+    }
+    if ( shadow && shadowSW )
+    {
+        f |= CC_DRAW_SHADOW;
+    }
+    if ( f )
+    {
+        param = (ccDrawModelParam *)ccSpadAlloc( sizeof( ccDrawModelParam ) );
+        param->modifier = modifier;
+        param->local_world = &lwMatrix;
+        param->layer = ccLayer::active;
+        param->view = param->layer->view;
+        param->env = ccDrawEnv::active;
+        param->transparency = tp;
+        param->tex1 = *(unsigned long *)&param->env->tex1;
+        param->prim = SCE_GS_SET_PRIM( SCE_GS_PRIM_TRISTRIP, 1, 0, fogSW, 0, aa1SW, 0, 0, 0 );
+        if ( f & CC_DRAW_MODEL )
+        {
+            model->Draw( param );
+        }
+        if ( f & CC_DRAW_SHADOW )
+        {
+            shadow->Draw( param );
+        }
+        ccSpadFree( param );
+    }
 }
-#endif
 
 /*
 ================
 ccObj::CheckBoundingBox
 ================
 */
-#ifdef NON_MATCHING // 0013f3b0 CheckBoundingBox__5ccObjFv
+#ifdef NON_MATCHING // 0013f3b0 CheckBoundingBox__5ccObjFv OPEN: 2 of 47 words, referent: retail's mc0_CheckBoundingBox relocations carry the VU address 0xf8, which the object's against the undefined symbol lack
 int ccObj::CheckBoundingBox()
 {
-    // TODO
+    if ( model )
+    {
+        SetLWMatrix();
+        return model->CheckBoundingBox( lwMatrix );
+    }
+    return 0;
 }
 #endif
 

@@ -176,7 +176,7 @@ system/anmctrl.cpp	-O4,p	all 16 matched functions need -O4,p (delay slots filled
 system/cdvd.cpp	-O2,p	probe (ccLoadModule, Read2: the loop-exit nops need ,p)
 system/fade.cpp	-O2,p	probe (ccScFade::Init, EntryFade: the loop-exit nops need ,p)
 system/font.cpp	-O2	delay 0/23
-system/libcc3d.cpp	-O4,p -inline auto,level=3	matches: -inline auto: ccLight ctors expand ccCoord(), ccEffObj::ChangeClut expands ccEff::ChangeClut; level=3 (2 fails): __sinit expands ccCoord() under ccDistantLight() and ccLight()
+system/libcc3d.cpp	-O4,p -inline auto,level=4	matches: -inline auto: ccLight ctors expand ccCoord(), ccEffObj::ChangeClut expands ccEff::ChangeClut; level=4: ccObj::Duplicate expands ccModel::Duplicate down to the ccBbox assignment (3 leaves it a call; 2 also leaves ccCoord() a call in __sinit)
 system/libccs.cpp	-O4,p	delay 35/36
 system/libccs2.cpp	-O4,p	delay 72/72
 system/libhit.cpp	-O2	delay 0/26
