@@ -25,6 +25,14 @@ public:
     ~ccLattice();
     void SetPos( float *pos, int number );
     void SendPacket();
+    // invented names: ask for a clear (ccSpcChar::ClearArmsEffect), and restart the vertex count
+    // (ccSpcChar::ResetArmsEffect); retail loads the lattice pointer before the stored constant
+    void RequestClear() { cFlag = 1; }
+    void ResetCnt()
+    {
+        iNum = 0;
+        iFlag = 0;
+    }
     // invented name: clears every vertex's calculated flags
     void ClearCalcFlag()
     {

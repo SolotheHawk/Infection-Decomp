@@ -279,6 +279,8 @@ struct ccAIEntry
     short msgTop;                                // 0x06
     short msgTail;                               // 0x08
     ccAISysMsg msgBuff[10];                      // 0x0c
+    // invented name: inline accessor (retail's inlined ccSpcChar::CheckSysMsgID returns through it)
+    int GetID() { return id; }
 };
 void cameraPosCalc( float *target, CAMERA *cam );
 void cameraGetView( float *pos, int id );

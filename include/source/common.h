@@ -62,6 +62,8 @@ public:
     void ClearCondition();
     void DispConditionEffect();
     void ClearCondition( ccSpcParam *sp );
+    // invented name: inline accessor (ccSpcChar::DistanceToTarget reads both widths through it)
+    ccCharBaseParam *GetBaseParam() { return base; }
     ccChar();
 
     ccCharBaseParam *base;                       // 0x00

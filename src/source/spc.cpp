@@ -202,7 +202,6 @@ inline void ccSetParamWeapon( ccSpcParam *param, short weaponID )
     param->equipment.weapon = weaponID;
 }
 
-#ifdef NON_MATCHING
 /*
 ================
 ccSpcChar::ResetArmsEffect
@@ -216,26 +215,21 @@ inline void ccSpcChar::ResetArmsEffect()
         switch ( ( (ccSpcParam *)personality )->job )
         {
         case 0:
-            weaponEffR->iNum = 0;
-            weaponEffR->iFlag = 0;
-            weaponEffL->iNum = 0;
-            weaponEffL->iFlag = 0;
+            weaponEffR->ResetCnt();
+            weaponEffL->ResetCnt();
             break;
         case 1:
         case 2:
         case 4:
         case 5:
-            weaponEffR->iNum = 0;
-            weaponEffR->iFlag = 0;
+            weaponEffR->ResetCnt();
             break;
         case 3:
-            weaponEffL->iNum = 0;
-            weaponEffL->iFlag = 0;
+            weaponEffL->ResetCnt();
             break;
         }
     }
 }
-#endif
 
 /*
 ================
@@ -587,10 +581,6 @@ void ccSpcChar::ArmsEffect()
 ccSpcChar::ClearArmsEffect
 ================
 */
-// OPEN: 11 of 41 words, register/schedule: retail loads the lattice pointer
-// before the constant. Exact when the four stores are a ccLattice inline
-// setting cFlag = 1, which lattice.h lacks (checked on a scratch copy).
-#ifdef NON_MATCHING // 0059e3b0 ClearArmsEffect__9ccSpcCharFv
 void ccSpcChar::ClearArmsEffect()
 {
     if ( weaponPos[0] || weaponPos[1] || weaponPos[2] || weaponPos[3] )
@@ -598,22 +588,21 @@ void ccSpcChar::ClearArmsEffect()
         switch ( ( (ccSpcParam *)personality )->job )
         {
         case 0:
-            weaponEffR->cFlag = 1;
-            weaponEffL->cFlag = 1;
+            weaponEffR->RequestClear();
+            weaponEffL->RequestClear();
             break;
         case 1:
         case 2:
         case 4:
         case 5:
-            weaponEffR->cFlag = 1;
+            weaponEffR->RequestClear();
             break;
         case 3:
-            weaponEffL->cFlag = 1;
+            weaponEffL->RequestClear();
             break;
         }
     }
 }
-#endif
 
 /*
 ================
@@ -772,11 +761,6 @@ int ccSpcChar::CheckAction( int actType )
 ccSpcChar::DistanceToTarget
 ================
 */
-// OPEN: 16 of 48 words, register/schedule: this and tt swap registers and the
-// base loads come early. Exact when both widths go through an inline accessor
-// ccCharBaseParam *GetBaseParam() of ccChar, which common.h lacks (checked on
-// a scratch copy).
-#ifdef NON_MATCHING // 0059e860 DistanceToTarget__9ccSpcCharFP6ccChar
 float ccSpcChar::DistanceToTarget( ccChar *tt )
 {
     float result;
@@ -791,11 +775,10 @@ float ccSpcChar::DistanceToTarget( ccChar *tt )
         ap[2] = 0.0f;
         ap[3] = 1.0f;
         result = sqrtf( sceVu0InnerProduct( ap, ap ) ) -
-                 ( tt->base->width + base->width );
+                 ( tt->GetBaseParam()->width + GetBaseParam()->width );
     }
     return result;
 }
-#endif
 
 /*
 ================
@@ -1200,7 +1183,7 @@ int ccSpcChar::CheckSysMsgID()
     result = -1;
     if ( ai )
     {
-        result = ai->sysMsg.id;
+        result = ai->sysMsg.GetID();
     }
     return result;
 }
@@ -1730,11 +1713,6 @@ void ccSPC::DeleteNoPartyMember()
 ccSPC::Wakeup
 ================
 */
-// OPEN: 58 of 148 words, size differs. Exact with two inlines the headers lack
-// (checked on a scratch copy): one of ccLattice setting iNum = 0 and iFlag = 0,
-// for ResetArmsEffect's stores, and an id accessor of ccAIEntry, for
-// CheckSysMsgID (without it, 6 words: its result lands in v0, retail's in v1).
-#ifdef NON_MATCHING // 005a02e0 Wakeup__5ccSPCFv
 void ccSPC::Wakeup()
 {
     int i;
@@ -1769,18 +1747,12 @@ void ccSPC::Wakeup()
     }
     ccAISysMsgSend( 0x1000e, -1, registry[0].charPtr->CheckSysMsgID(), 0xffff, 0, 15 );
 }
-#endif
 
 /*
 ================
 ccThSpc
 ================
 */
-// OPEN: 2 of 104 words, extension: retail reads game->inBattle for
-// spcCheckInBattleOld with lw, the member read narrows to lh. Exact with an
-// inline int GetInBattle() of ccGame, which mother.h lacks (checked on a
-// scratch copy).
-#ifdef NON_MATCHING // 005a0530 ccThSpc__FPv
 void ccThSpc( void *data )
 {
     ccTscb *tsm;
@@ -1794,7 +1766,7 @@ void ccThSpc( void *data )
     ccSpcSetOperation();
     ccStartThread( ccThAISystem, 48, 0x800 );
     SetPathFindingMap();
-    spcCheckInBattleOld = game->inBattle;
+    spcCheckInBattleOld = game->GetInBattle();
     while ( 1 )
     {
         ccSpcCheckLevelUp();
@@ -1845,11 +1817,10 @@ void ccThSpc( void *data )
             }
             break;
         }
-        spcCheckInBattleOld = game->inBattle;
+        spcCheckInBattleOld = game->GetInBattle();
         tsm->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================
@@ -2381,32 +2352,20 @@ void ccSpcSetOperation()
 ccSpcMessageOpenTrapBox
 ================
 */
-// OPEN: 6 of 23 words, register/schedule: CheckSysMsgID's inlined result lands
-// in v0, retail's in v1. Exact when CheckSysMsgID reads ai->sysMsg.id through
-// an id accessor of ccAIEntry, which camera.h lacks (checked on a scratch
-// copy).
-#ifdef NON_MATCHING // 005a19b0 ccSpcMessageOpenTrapBox__Fv
 void ccSpcMessageOpenTrapBox()
 {
     ccAISysMsgSend( 0x1000f, -1, plw.pw->CheckSysMsgID(), 0xffff, 0, 30 );
 }
-#endif
 
 /*
 ================
 ccSpcMessageOpenTreasureBox
 ================
 */
-// OPEN: 6 of 23 words, register/schedule: CheckSysMsgID's inlined result lands
-// in v0, retail's in v1. Exact when CheckSysMsgID reads ai->sysMsg.id through
-// an id accessor of ccAIEntry, which camera.h lacks (checked on a scratch
-// copy).
-#ifdef NON_MATCHING // 005a1a10 ccSpcMessageOpenTreasureBox__Fv
 void ccSpcMessageOpenTreasureBox()
 {
     ccAISysMsgSend( 0x10010, -1, plw.pw->CheckSysMsgID(), 0xffff, 0, 30 );
 }
-#endif
 
 /*
 ================

@@ -32,6 +32,8 @@ class ccGame
 public:
     // invented name: retail reads area through an inline accessor (merchan setMerchant, dfcomplete ccDfComp::Init)
     int GetArea() { return area; }
+    // invented name: inline accessor (ccThSpc reads inBattle as a word before narrowing it)
+    int GetInBattle() { return inBattle; }
     void SetInBattle( int n );
     int CompTown();
     void InitScene();
