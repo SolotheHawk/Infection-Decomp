@@ -114,7 +114,7 @@ source/gmfood.cpp	-O2,p	delay 0/4
 source/gmgate.cpp	-O2,p	delay 0/8
 source/gmidol.cpp	-O2,p	delay 0/4
 source/gmsymbol.cpp	-O2,p -inline auto	all functions match; -inline auto: symMain and objMain expand symDelLight, which also exists out of line
-source/hit.cpp	-O2	delay 0/3
+source/hit.cpp	-O2,p	probe (ccLandHitCheck2: float constants built with lui/ori+mtc1 and a nop after mtc1; all 3 functions match)
 source/htmltbl.cpp	-O2	default (__sinit_htmltbl.cpp matches, but tells no flags apart)
 source/kyvia01.cpp	-O2	delay 0/19
 source/kyvia02.cpp	-O2	delay 0/22
