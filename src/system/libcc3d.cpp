@@ -69,6 +69,14 @@ inline ccBltData::~ccBltData()
 #define CC_EFF_PAT_START    0xfffe
 
 ccBltGrpChunk *ccBltGrpChunk::root;
+// ccCam's inline destructor (retail has only the merged out-of-line copy, which it never schedules). It stands
+// here and not in libcc3d.h: from the header it moves the argument loads in EVENTAREA02's constructor
+#pragma schedule off
+inline ccCam::~ccCam()
+{
+}
+#pragma schedule reset
+
 ccCam defaultCamera;
 ccDistantLight defaultDistantLight;
 
