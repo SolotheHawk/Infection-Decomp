@@ -7,6 +7,15 @@
 #include "source/camera.h"
 #include "source/dungeon.h"
 #include "source/eventarea.h"
+#include "source/area01.h"
+#include "source/area02.h"
+#include "source/area03.h"
+#include "source/area04.h"
+#include "source/area05.h"
+#include "source/area06.h"
+#include "source/area07.h"
+#include "source/areabk0.h"
+#include "source/mcard.h"
 #include "source/roottown.h"
 #include "source/world.h"
 #include "system/libccs2.h"
@@ -138,13 +147,48 @@ void WORLD_MAN::Quit()
 WORLD_MAN::Init
 ================
 */
-#ifdef NON_MATCHING // 0019ccb0 Init__9WORLD_MANFv
 void WORLD_MAN::Init()
 {
-    int err;                                 // v0
-    // TODO
+    int err;
+
+    mirageFlag = 0;
+    warpFlag = 0;
+    hackFlag = 2;
+    prevFlag = 0;
+    eventAreaNumber = 0;
+    townMapMode = 0;
+    fieldMapMode = 0;
+    dungeonMapMode = 0;
+    position[0] = 0.0f;
+    position[1] = 0.0f;
+    position[2] = 0.0f;
+    position[3] = 0.0f;
+    seed = ccSys->count;
+    while ( 1 )
+    {
+        SimGenerateCode( word_a1[fieldrand( 29 )].ID,
+                         word_b1[fieldrand( 28 )].ID,
+                         word_c1[fieldrand( 28 )].ID );
+        err = ccCheckEventAreaNum( A, B, C );
+        if ( err )
+        {
+            seed++;
+            continue;
+        }
+        if ( fieldtype == 4 )
+        {
+            continue;
+        }
+        break;
+    }
+    if ( game->field != 0 )
+    {
+        eventAreaNumber = game->field;
+        SetABC();
+    }
+    randcnt = 0;
+    SetDungeonTypeFromField();
 }
-#endif
 
 /*
 ================
@@ -541,12 +585,51 @@ int WORLD_MAN::GetWeather()
 WORLD_MAN::DeleteEvent
 ================
 */
-#ifdef NON_MATCHING // 0019f2d0 DeleteEvent__9WORLD_MANFv
 void WORLD_MAN::DeleteEvent()
 {
-    // TODO
+    switch ( eventAreaNumber )
+    {
+    case 0:
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+        delete (EVENTAREAB0 *)eventmap;
+        break;
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+        delete (EVENTAREAB8 *)eventmap;
+        break;
+    case 13:
+        delete (EVENTAREA01 *)eventmap;
+        break;
+    case 15:
+        delete (EVENTAREA02 *)eventmap;
+        break;
+    case 16:
+        delete (EVENTAREA07 *)eventmap;
+        break;
+    case 66:
+        delete (EVENTAREA04 *)eventmap;
+        break;
+    case 91:
+        delete (EVENTAREA06 *)eventmap;
+        break;
+    case 67:
+        delete (EVENTAREA05 *)eventmap;
+        break;
+    case 43:
+        delete (EVENTAREA03 *)eventmap;
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -584,36 +667,95 @@ void WORLD_MAN::GO( int f )
 WORLD_MAN::SetCenter
 ================
 */
-#ifdef NON_MATCHING // 001a0ef0 SetCenter__9WORLD_MANFff
 void WORLD_MAN::SetCenter( float x, float y )
 {
-    // TODO
+    centerPos[0] = x;
+    centerPos[1] = y;
+    switch ( flag )
+    {
+    case 0:
+        roottown->SetCenter( x, y );
+        break;
+    case 1:
+        if ( game->field == 0 )
+        {
+            world->SetCenter( x, y );
+        }
+        else if ( eventAreaFlag == 1 )
+        {
+            eventmap->SetCenter( x, y );
+        }
+        else
+        {
+            world->SetCenter( x, y );
+        }
+        break;
+    case 2:
+        dungeon[game->dungeon]->SetCenter( x, y );
+        break;
+    }
 }
-#endif
 
 /*
 ================
 WORLD_MAN::AddCenter
 ================
 */
-#ifdef NON_MATCHING // 001a0fd0 AddCenter__9WORLD_MANFff
 void WORLD_MAN::AddCenter( float x, float y )
 {
-    // TODO
+    centerPos[0] += x;
+    centerPos[1] += y;
+    switch ( flag )
+    {
+    case 0:
+        roottown->AddCenter( x, y );
+        break;
+    case 1:
+        if ( game->field == 0 )
+        {
+            world->AddCenter( x, y );
+        }
+        else if ( eventAreaFlag == 1 )
+        {
+            eventmap->AddCenter( x, y );
+        }
+        else
+        {
+            world->AddCenter( x, y );
+        }
+        break;
+    case 2:
+        dungeon[game->dungeon]->AddCenter( x, y );
+        break;
+    }
 }
-#endif
 
 /*
 ================
 WORLD_MAN::GetHeight
 ================
 */
-#ifdef NON_MATCHING // 001a10c0 GetHeight__9WORLD_MANFff
 float WORLD_MAN::GetHeight( float x, float y )
 {
-    // TODO
+    switch ( flag )
+    {
+    case 0:
+        return roottown->GetHeight( x, y );
+    case 1:
+        if ( game->field == 0 )
+        {
+            return world->GetHeight( x, y );
+        }
+        else if ( eventAreaFlag == 0 )
+        {
+            return world->GetHeight( x, y );
+        }
+        break;
+    case 2:
+        return dungeon[game->dungeon]->GetHeight( x, y );
+    }
+    return 0.0f;
 }
-#endif
 
 /*
 ================
@@ -668,7 +810,42 @@ WORLD_MAN::EntryGimmick
 #ifdef NON_MATCHING // 001a1f20 EntryGimmick__9WORLD_MANFv
 void WORLD_MAN::EntryGimmick()
 {
-    // TODO
+    switch ( flag )
+    {
+    case 1:
+        if ( game->field == 0 )
+        {
+            if ( entryFlag[0] == 0 )
+            {
+                world->SetFood();
+                world->SetMagicCircle();
+                world->SetSpecialObj();
+            }
+        }
+        else if ( eventAreaFlag == 0 )
+        {
+            if ( entryFlag[0] == 0 )
+            {
+                world->SetFood();
+                world->SetMagicCircle();
+                world->SetSpecialObj();
+            }
+        }
+        break;
+    case 2:
+        if ( entryFlag[game->GetDungeon() + 1] == 0 )
+        {
+            dungeon[game->dungeon]->SetItemBox();
+            if ( volumeNum != 2 || game->field != 27 )
+            {
+                dungeon[game->dungeon]->SetMagicCircle();
+            }
+            dungeon[game->dungeon]->SetIDOL();
+            entryFlag[game->GetDungeon() + 1] = 1;
+            dungeon[game->dungeon]->EntryBreakObject();
+        }
+        break;
+    }
 }
 #endif
 
@@ -1278,17 +1455,31 @@ EVENTAREA_INFO *ccGetEventAreaInfo( int num )
 ccCheckEventAreaNum
 ================
 */
-#ifdef NON_MATCHING // 001a4290 ccCheckEventAreaNum__Fiii
 int ccCheckEventAreaNum( int A, int B, int C )
 {
-    int i;                                   // s3
-    int ret;                                 // v0
-    WORDPARAM *wC;                           // s2
-    WORDPARAM *wB;                           // s1
-    WORDPARAM *wA;                           // s0
-    // TODO
+    WORDPARAM *wA;
+    WORDPARAM *wB;
+    WORDPARAM *wC;
+    int ret;
+    int i;
+
+    wA = worldman->GetWordParamPtr( A );
+    wB = worldman->GetWordParamPtr( B );
+    wC = worldman->GetWordParamPtr( C );
+    for ( i = 0; i < eventAreaInfoNum; i++ )
+    {
+        if ( eventAreaInfo[i].wordA
+             && eventAreaInfo[i].server == game->GetServer()
+             && strcmp( eventAreaInfo[i].wordA, wA->word ) == 0
+             && strcmp( eventAreaInfo[i].wordB, wB->word ) == 0
+             && strcmp( eventAreaInfo[i].wordC, wC->word ) == 0 )
+        {
+            ret = eventAreaInfo[i].code;
+            return ret;
+        }
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
