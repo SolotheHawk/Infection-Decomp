@@ -1,11 +1,13 @@
 // sdmng.cpp -- the save data (ccSaveData) and the memory card save/load
 // sequencer (ccSaveSys), with the item, equipment and skill queries
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "source/sdmng.h"
 #include "source/camera.h"
 #include "source/common.h"
+#include "source/fetbl.h"
 #include "source/mcard.h"
 #include "source/menumsg.h"
 #include "source/mother.h"
@@ -1463,28 +1465,162 @@ void ccSaveData::InitTradeItem()
 ccSaveData::SetTradeItemTown
 ================
 */
-#ifdef NON_MATCHING // 001767a0 SetTradeItemTown__10ccSaveDataFv
 void ccSaveData::SetTradeItemTown()
 {
-    int j;                                   // a1
-    ccItemList *ilt;                         // v0
-    // int j;                                   // s3
-    short *fe0;                              // a0
-    short *fe;                               // s2
-    int im;                                  // s1
-    int id;                                  // v1
-    int ca;                                  // s7
-    // int j;                                   // a0
-    ccTradeList *tl;                         // v1
-    ccItemList *il;                          // s0
-    int i;                                   // s6
-    // int j;                                   // a3
-    // ccTradeList *tl;                         // a0
-    // ccItemList *il;                          // a2
-    // int i;                                   // a1
-    // TODO
+    for ( int i = 1; i < 18; i++ )
+    {
+        ccItemList *il = spcTradeList[i - 1];
+        ccTradeList *tl = spcDefTradeList[i - 1];
+
+        for ( int j = 0; j < 16; j++ )
+        {
+            if ( tl->sw )
+            {
+                il->id = tl->lst.id;
+                il->category = tl->lst.category;
+                il->num = tl->lst.num;
+            }
+            tl++;
+            il++;
+        }
+    }
+    for ( int i = 0; i < 48; i++ )
+    {
+        ccItemList *il = npcTradeList[i];
+        ccTradeList *tl = npcDefTradeList[i];
+
+        for ( int j = 0; j < 15; j++ )
+        {
+            if ( tl->sw )
+            {
+                il->id = tl->lst.id;
+                il->category = tl->lst.category;
+                il->num = tl->lst.num;
+            }
+            tl++;
+            il++;
+        }
+        // half the time the last slot offers an item near the player's own
+        // equipment, unless the list already has it
+        if ( rand() & 1 )
+        {
+            int ca;                          // s7
+            int id;                          // v1
+            int im;                          // s1
+            short *fe;                       // s2
+            short *fe0;                      // a0
+
+            ca = rand() % 10;
+            id = 0;
+            im = 0;
+            fe = 0;
+            fe0 = 0;
+            switch ( ca )
+            {
+            case EQUIP_WEAPON1:
+                id = spcParam[0].equipment.weapon;
+                fe0 = fe = feTbl1;
+                im = f_limitTbl[game->server + 10];
+                break;
+            case EQUIP_WEAPON2:
+                id = spcParam[0].equipment.weapon;
+                fe = feTbl2;
+                fe0 = feTbl1;
+                im = f_limitTbl[game->server + 10];
+                break;
+            case EQUIP_WEAPON4:
+                id = spcParam[0].equipment.weapon;
+                fe = feTbl4;
+                fe0 = feTbl1;
+                im = f_limitTbl[game->server + 10];
+                break;
+            case EQUIP_WEAPON5:
+                id = spcParam[0].equipment.weapon;
+                fe = feTbl5;
+                fe0 = feTbl1;
+                im = f_limitTbl[game->server + 10];
+                break;
+            case EQUIP_WEAPON6:
+                id = spcParam[0].equipment.weapon;
+                fe = feTbl6;
+                fe0 = feTbl1;
+                im = f_limitTbl[game->server + 10];
+                break;
+            case EQUIP_WEAPON3:
+                id = spcParam[0].equipment.weapon;
+                fe = feTbl3;
+                fe0 = feTbl1;
+                im = f_limitTbl[game->server + 15];
+                break;
+            case EQUIP_HEAD:
+                id = spcParam[0].equipment.head;
+                fe0 = fe = feTblH;
+                im = f_limitTbl[game->server + 10];
+                break;
+            case EQUIP_BODY:
+                id = spcParam[0].equipment.body;
+                fe0 = fe = feTblA;
+                im = f_limitTbl[game->server + 10];
+                break;
+            case EQUIP_ARM:
+                id = spcParam[0].equipment.arm;
+                fe0 = fe = feTblG;
+                im = f_limitTbl[game->server + 10];
+                break;
+            case EQUIP_LEG:
+                id = spcParam[0].equipment.leg;
+                fe0 = fe = feTblB;
+                im = f_limitTbl[game->server + 10];
+                break;
+            }
+            if ( im )
+            {
+                int j;                       // s3
+
+                for ( j = 0; j < im; j++ )
+                {
+                    if ( id == fe0[j] )
+                    {
+                        j += rand() % 4 - 1;
+                        if ( j > im )
+                        {
+                            j = im;
+                        }
+                        else if ( j < 0 )
+                        {
+                            j = 0;
+                        }
+                        id = fe[j];
+                        im = 0;
+                        break;
+                    }
+                }
+                if ( !im )
+                {
+                    ccItemList *ilt;         // v0
+
+                    im = 0;
+                    ilt = npcTradeList[i];
+                    for ( int j = 0; j < 15; j++ )
+                    {
+                        if ( ilt->category == ca && ilt->id == id )
+                        {
+                            im++;
+                            break;
+                        }
+                        ilt++;
+                    }
+                    if ( !im )
+                    {
+                        il->category = ca;
+                        il->id = id;
+                        il->num = 1;
+                    }
+                }
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================

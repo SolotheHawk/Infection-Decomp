@@ -339,5 +339,6 @@ extern ccSpcParamData charTbl[]; // chartbl.cpp
 extern ccItemList playerDefaultItemList[24];
 extern ccItemList playerDefaultImportantItemList[24];
 extern ccItemList spcDefaultItemList[18][10];
+extern short f_limitTbl[20];     // sdmng.cpp
 
 #endif // SDMNG_H
