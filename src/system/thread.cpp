@@ -310,7 +310,7 @@ void ccWakeAllThread()
 ccBreathThread
 ================
 */
-#ifdef NON_MATCHING // 0015a320 ccBreathThread__Fi open: register allocation inside the sleep blocks (cnt in v1, a0/v1 mask temporaries), 32 words differ
+#ifdef NON_MATCHING // 0015a320 ccBreathThread__Fi open: register allocation inside the sleep blocks (cnt in v1, a0/v1 mask temporaries), 32 words differ; control flow: branch 8 of 9 lands in another block (retail +0xf8)
 void ccBreathThread( int cnt )
 {
     ccTscb *tscb;

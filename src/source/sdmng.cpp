@@ -538,7 +538,7 @@ void ccSaveSys::BootCheckProccess()
 ccSaveSys::MainProccess
 ================
 */
-#ifdef NON_MATCHING // 00171c20 MainProccess__9ccSaveSysFv OPEN: 164 words, 2 short (SaveSys buffer in a3, retail s3 then move; second idle test colors differently)
+#ifdef NON_MATCHING // 00171c20 MainProccess__9ccSaveSysFv OPEN: 164 words, 2 short (SaveSys buffer in a3, retail s3 then move; second idle test colors differently); also control flow: branch 39 of 240 lands in another block (retail +0x234c)
 void ccSaveSys::MainProccess()
 {
     int chk;                                 // v0

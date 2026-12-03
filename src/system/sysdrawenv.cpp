@@ -222,7 +222,7 @@ ccDrawEnv::SetLightMatrix
 // result) and the sceVu0 declarations. With those, this body is close but not exact: retail keeps the
 // scratchpad size unfolded (( 80 + 15 ) & ~15: an inline allocator?) and tests each light loop at the
 // bottom; register assignment differs from the parameters on
-#ifdef NON_MATCHING // 00105900 SetLightMatrix__9ccDrawEnvFPA4_fPA4_fPf OPEN: 180 of 183 words, 15 words short: retail opens with an aligned scratchpad allocation ((80 + 15) & -16, an inline helper) that this body lacks
+#ifdef NON_MATCHING // 00105900 SetLightMatrix__9ccDrawEnvFPA4_fPA4_fPf OPEN: 180 of 183 words, 15 words short: retail opens with an aligned scratchpad allocation ((80 + 15) & -16, an inline helper) that this body lacks; branch 2 of 17 lands in another block
 void ccDrawEnv::SetLightMatrix( float (*lightNormal)[4], float (*lightColor)[4], float *checkPos )
 {
     SetLightMatrixWork *s;

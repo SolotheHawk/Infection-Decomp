@@ -63,7 +63,8 @@ The skills hold the method; this file holds the project's commands and rulings, 
     the frontend's evaluation order, not the scheduler: look at helpers, expression shape and statement order.
     First suspects by what differs: same operations, different order: evaluation order or block construction;
     same order, different registers: live ranges or coloring; different extensions: types, casts, parameters;
-    different block order: control-flow shape; only relocation fields: symbol or address identity.
+    different block order, or a branch that lands in another block: control-flow shape; only relocation fields:
+    symbol or address identity.
   - **An argument loaded early marks a missing inline helper.** When an argument's load comes out too late and
     nothing else differs, run `permute`: if its best state pre-loads that argument into a temporary the debug
     info doesn't record, the temporary is an inline helper's parameter (MW evaluates a helper's arguments before
@@ -251,5 +252,5 @@ a merge, `check` runs in the slot (rebased on `main`), then `main` fast-forwards
 - A decompiler (Ghidra or similar) is allowed for a first draft when it saves effort over reading the
   disassembly by hand. Its output is a draft: names, types and locals still come from the debug info, and none
   of its placeholders (`iVar1`, `local_10`) or casts survive into the source.
-- Pushing to `origin` (GitHub) is the user's call: only `main`, and only when the matched-under-the-rules
-  percentage crosses the next 10% step.
+- Pushing to `origin` (GitHub): only `main`, after every third lane is merged (and `check` has passed on
+  `main`). Anything else is the user's call.

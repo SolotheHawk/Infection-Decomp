@@ -275,7 +275,7 @@ void ccDamUprStr::ResetAll()
 ccDamUprStr::CtrlAll
 ================
 */
-#ifdef NON_MATCHING // 0051b780 CtrlAll__11ccDamUprStrFv OPEN: 40 of 231 words, same calls/branches/size/frame; left: retail keeps nowl/damupr in s3 (this build s1, n and meterOfsY rotate with it; every order of the locals tried), and after the delete retail branches to a padded label then to the loop test where this build branches straight to the test
+#ifdef NON_MATCHING // 0051b780 CtrlAll__11ccDamUprStrFv OPEN: 40 of 231 words, same calls/branches/size/frame; left: retail keeps nowl/damupr in s3 (this build s1, n and meterOfsY rotate with it; every order of the locals tried), and after the delete retail branches to a padded label then to the loop test where this build branches straight to the test; also control flow: branch 5 of 24 lands in another block (retail +0x8c)
 void ccDamUprStr::CtrlAll()
 {
     ccList2 *nowl;

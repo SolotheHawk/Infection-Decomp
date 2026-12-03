@@ -4,8 +4,8 @@
 #   -n     the parked (NON_MATCHING) body, from build/parked/ (as `match -n`)
 #   -c N   rows of context around each differing word (default 3); -a every row
 # Rows with no differing word within the context are folded into one "... N matching rows" line.
-# The last line names the wall's class (wall-identifier routing): call set, control flow, size/frame,
-# register/schedule.
+# The last line names the wall's class (wall-identifier routing): call set, control flow (another number of
+# branches or returns, or a branch that lands in another block), size/frame, register/schedule.
 source "$(dirname "$0")/common.sh"
 dir=obj; ctx=3
 while [ "${1#-}" != "$1" ]; do
@@ -55,12 +55,22 @@ head -1 "$V"
 C=$(mktemp); trap 'rm -f "$L" "$R" "$V" "$C"' EXIT
 $OD -dr -z --disassemble="$s" "$o" | awk '/R_MIPS_26/ { print $NF }' | sort > "$C"
 awk -v cf="$C" '
-  function cnt(f, side,   l) { while ((getline l < f) > 0) {
-      if (l ~ /(^|\t)(b|beq|bne|beqz|bnez|blez|bgtz|bltz|bgez|beql|bnel|beqzl|bnezl|blezl|bgtzl|bltzl|bgezl|bc1t|bc1f|bc1tl|bc1fl)\t/) br[side]++
+  function cnt(f, side,   l, t) { while ((getline l < f) > 0) {
+      if (l ~ /(^|\t)(b|beq|bne|beqz|bnez|blez|bgtz|bltz|bgez|beql|bnel|beqzl|bnezl|blezl|bgtzl|bltzl|bgezl|bc1t|bc1f|bc1tl|bc1fl)\t/) {
+        br[side]++; t = 0; if (match(l, /\+0x[0-9a-f]+/)) t = strtonum(substr(l, RSTART + 1, RLENGTH - 1))
+        to[side, br[side]] = t }
+      # where each control instruction sits, to name a branch target by the control instructions before it
+      if (l ~ /(^|\t)(b[a-z0-9]*|j|jr|jal|jalr)(\t|$)/) at[side, ++nc[side]] = n[side] * 4
       if (l ~ /(^|\t)jr\tra/) ret[side]++
       if (l ~ /(^|\t)addiu\tsp,sp,-/ && !(side in fr)) { fr[side] = l; sub(/.*,-/, "", fr[side]) }
       if (side == "L" && l ~ /<- R_MIPS_26 /) { c = l; sub(/.*<- R_MIPS_26 /, "", c); calls["L"] = calls["L"] c "\n" }
       n[side]++ } }
+  function moved(   i, a, b) { for (i = 1; i <= br["L"]; i++) { a = block("L", to["L", i]); b = block("R", to["R", i])
+      if (a != b) return "branch " i " of " br["L"] " lands elsewhere: retail +" sprintf("0x%x", to["L", i]) ", compiled +" sprintf("0x%x", to["R", i]) }
+    return "" }
+  # the block a target lands in: how many branches, jumps and calls come before it. Inserted or reordered
+  # straight-line words do not change it
+  function block(side, t,   i, k) { k = 0; for (i = 1; i <= nc[side]; i++) if (at[side, i] < t) k++; return k }
   BEGIN { cnt(ARGV[1], "L"); cnt(ARGV[2], "R"); while ((getline l < cf) > 0) calls["R"] = calls["R"] l "\n"
     split(calls["L"], a, "\n"); split(calls["R"], b, "\n"); asort(a); asort(b); la = ""; lb = ""
     for (i in a) if (a[i] != "") la = la " " a[i]; for (i in b) if (b[i] != "") lb = lb " " b[i]
@@ -69,6 +79,7 @@ awk -v cf="$C" '
     for (i = 1; i <= nla; i++) sa = sa A[i] " "; for (i = 1; i <= nlb; i++) sb = sb B[i] " "
     if (sa != sb) cls = "inline/call set (calls differ: retail " nla ", compiled " nlb "): body completeness or an inline boundary"
     else if (br["L"] + 0 != br["R"] + 0 || ret["L"] + 0 != ret["R"] + 0) cls = "control flow (branches " br["L"]+0 "/" br["R"]+0 ", returns " ret["L"]+0 "/" ret["R"]+0 "): a source construct"
+    else if ((k = moved()) != "") cls = "control flow (" k "): a source construct"
     else if (n["L"] != n["R"] || fr["L"] != fr["R"]) cls = "register/schedule, size or frame differs (words " n["L"] "/" n["R"] ", frame " (fr["L"] == "" ? 0 : fr["L"]) "/" (fr["R"] == "" ? 0 : fr["R"]) "): types, lifetimes, spills"
     else cls = "register/schedule or referent (same calls, branches, size, frame): source-shape checklist, then permute"
     print "class: " cls }' "$L" "$R"

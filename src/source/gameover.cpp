@@ -324,7 +324,7 @@ void ccGameOverNoise::Noise4()
 ccGameOverNoise::StretchTV_Y
 ================
 */
-#ifdef NON_MATCHING // 00517330 StretchTV_Y__15ccGameOverNoiseFv OPEN: 13 of 101 words, order: retail loads the 164 member before sysLayer, and materializes the float constants in another order
+#ifdef NON_MATCHING // 00517330 StretchTV_Y__15ccGameOverNoiseFv OPEN: 11 of 101 words, order: retail loads the 164 member before sysLayer, and materializes the float constants in another order
 // argument load order only: retail loads SF1 before &sysLayer, and the 1.0f for SetFrame before 0.0f
 void ccGameOverNoise::StretchTV_Y()
 {
@@ -350,8 +350,8 @@ void ccGameOverNoise::StretchTV_Y()
         SF1->layer = &sysLayer;
         SF1->EntryFlash( 6, 0x80ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
         FlashSW = 0;
-        SF1->SendPacket();
     }
+    SF1->SendPacket();
     view->SetFrame( 0.0f, (float)Cy, 512.0f, (float)Ay, 256.0f, (float)Ay / 2.0f, 1.0f, as );
 }
 #endif
