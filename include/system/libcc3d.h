@@ -343,6 +343,8 @@ public:
     virtual int CheckRange( ccLightSetInfo *setInfo, float * );
     void Init( ccLightChunk * );
     void GetDirc( float *d );
+    // invented name: retail loads the light before the constant (WORLD_MAN::SleepDistantLight)
+    void SetIntensity( float i ) { intensity = i; }
 
     float intensity;                             // 0xb0
     sceVu0FVECTOR color;                         // 0xc0
