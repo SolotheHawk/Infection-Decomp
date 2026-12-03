@@ -3,6 +3,7 @@
 #include "system/syshelper.h"
 #include "system/system.h"
 #include "source/calc.h"
+#include "sdk/libvu0.h"
 
 // invented name: the i-th 8 bytes of a chunk name
 inline unsigned long ccChunkNameWord( char const *name, int i )
@@ -319,15 +320,47 @@ void ccSubstSearchResult::SetTbl( void *data, unsigned short ccstag )
 ccSetViewScreenClipMatrix
 ================
 */
-#ifdef NON_MATCHING // 00101f60 ccSetViewScreenClipMatrix__FPA4_fPA4_fPA4_ffffffffff
-void ccSetViewScreenClipMatrix( float (*m)[4], float (*mc)[4], float (*mcs)[4], float scrz, float ax, float ay, float cx, float cy, float zmin, float zmax, float nearz, float farz )
+void ccSetViewScreenClipMatrix( float (*m)[4], float (*mc)[4],
+    float (*mcs)[4], float scrz, float ax, float ay, float cx, float cy,
+    float zmin, float zmax, float nearz, float farz )
 {
-    float mt[4][4];                          // sp+128
-    float gsy;                               // $f21
-    float gsx;                               // $f20
-    // TODO
+    float mt[4][4];
+    float gsx;
+    float gsy;
+
+    gsx = nearz * clipx / scrz;
+    gsy = nearz * clipy / scrz;
+    sceVu0UnitMatrix( m );
+    m[0][0] = scrz;
+    m[1][1] = scrz;
+    m[2][2] = 0.0f;
+    m[3][3] = 0.0f;
+    m[3][2] = 1.0f;
+    m[2][3] = 1.0f;
+    sceVu0UnitMatrix( mt );
+    mt[0][0] = ax;
+    mt[1][1] = ay;
+    mt[3][0] = cx;
+    mt[2][2] = farz * nearz * ( -zmin + zmax ) / ( -nearz + farz );
+    mt[3][2] = ( -zmax * nearz + zmin * farz ) / ( -nearz + farz );
+    mt[3][1] = cy;
+    sceVu0MulMatrix( m, mt, m );
+    sceVu0UnitMatrix( mc );
+    mc[0][0] = 2.0f * nearz / ( gsx + gsx );
+    mc[1][1] = 2.0f * nearz / ( gsy + gsy );
+    mc[2][2] = ( farz + nearz ) / ( farz - nearz );
+    mc[3][2] = -2.0f * ( farz * nearz ) / ( farz - nearz );
+    mc[2][3] = 1.0f;
+    mc[3][3] = 0.0f;
+    sceVu0UnitMatrix( mcs );
+    mcs[0][0] = gsx * ( scrz * ax ) / nearz;
+    mcs[1][1] = gsy * ( scrz * ay ) / nearz;
+    mcs[2][2] = ( -zmax + zmin ) / 2.0f;
+    mcs[3][2] = ( zmax + zmin ) / 2.0f;
+    mcs[3][0] = cx;
+    mcs[3][1] = cy;
+    mcs[3][3] = 1.0f;
 }
-#endif
 
 /*
 ================
