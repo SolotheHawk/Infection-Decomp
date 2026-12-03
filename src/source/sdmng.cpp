@@ -21,6 +21,12 @@
 static char spcNameList[17][24];
 static char ccsNameList[18][32];
 
+short f_limitTbl[20] =
+{
+    5, 15, 26, 38, 51, 11, 21, 36, 52, 69,
+    9, 19, 30, 42, 55, 15, 25, 40, 56, 73
+};
+
 // the memory card messages: four lines each, every line NUL terminated
 static char *saveSysMsgNOCARD1 =
     "memory card (8MB) (for\0"
@@ -1646,69 +1652,184 @@ void ccChangeEquipment( ccEquipment *eq, short *sl, int type, int e, ccSpcParam 
     }
 }
 
+// where each category's items go when AddItem sorts a list: the category and
+// the first id past its last (invented names for the columns)
+static short addItemCategoryTbl[15][2] =
+{
+    { 10, 24 }, { 13, 3 }, { 11, 72 }, { 12, 34 }, { 14, 22 },
+    { 0, 82 }, { 1, 77 }, { 2, 97 }, { 3, 75 }, { 4, 74 },
+    { 5, 76 }, { 6, 69 }, { 7, 68 }, { 8, 67 }, { 9, 68 }
+};
+
 /*
 ================
 ccSaveData::AddSkill
 ================
 */
-#ifdef NON_MATCHING // 00177550 AddSkill__10ccSaveDataFii
 void ccSaveData::AddSkill( int pid, int n )
 {
-    // TODO
+    ccAddSkill( skillList[pid], n );
 }
-#endif
 
 /*
 ================
 ccAddSkill
 ================
 */
-#ifdef NON_MATCHING // 00177590 ccAddSkill__FPsi
 void ccAddSkill( short *sl, int n )
 {
-    int j;                                   // a2
-    int i;                                   // t0
-    // int i;                                   // a2
-    int ix;                                  // a3
     short sls[20];                           // sp
-    // TODO
+    int ix;
+    if ( n >= 2 && n < 6 )
+    {
+        n = 2;
+    }
+    ix = -1;
+    for ( int i = 0; i < 20; i++ )
+    {
+        if ( sl[i] == n )
+        {
+            return;
+        }
+        if ( ix < 0 && sl[i] == -1 )
+        {
+            ix = i;
+        }
+        sls[i] = sl[i];
+    }
+    if ( ix >= 0 )
+    {
+        sl[ix] = n;
+        sls[ix] = n;
+    }
+    for ( int i = 0; i < 20; i++ )
+    {
+        n = 304;
+        ix = -1;
+        for ( int j = 0; j < 20; j++ )
+        {
+            if ( sls[j] >= 0 && sls[j] < n )
+            {
+                n = sls[j];
+                ix = j;
+            }
+        }
+        if ( n == 304 )
+        {
+            n = -1;
+        }
+        else
+        {
+            sls[ix] = -1;
+        }
+        sl[i] = n;
+    }
 }
-#endif
 
 /*
 ================
 ccDelSkill
 ================
 */
-#ifdef NON_MATCHING // 001776e0 ccDelSkill__FPsi
 void ccDelSkill( short *sl, int n )
 {
-    int i;                                   // a2
-    // TODO
+    for ( int i = 0; i < 20; i++ )
+    {
+        if ( sl[i] == n )
+        {
+            sl[i] = -1;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccSaveData::AddItem
 ================
 */
-#ifdef NON_MATCHING // 00177730 AddItem__10ccSaveDataFiiii
 void ccSaveData::AddItem( int pid, int ca, int iid, int n )
 {
-    int j;                                   // t1
-    // int j;                                   // t5
-    int ix;                                  // t4
-    int i;                                   // t3
-    int c;                                   // t2
-    int in;                                  // a0
-    // int i;                                   // t3
-    ccItemList ils[40];                      // sp
-    ccItemList *il1;                         // t2
-    ccItemList *il0;                         // t1
-    // TODO
+    if ( pid == 0 && ca == 15 )
+    {
+        n += impItemList[iid];
+        if ( n > 99 )
+        {
+            n = 99;
+        }
+        impItemList[iid] = n;
+    }
+    else
+    {
+        ccItemList *il0;                     // t1
+        ccItemList *il1;                     // t2
+        ccItemList ils[40];                  // sp
+
+        il0 = GetItemList( pid );
+        il1 = 0;
+        for ( int i = 0; i < 40; i++ )
+        {
+            ils[i] = *il0;
+            if ( il0->id == iid && il0->category == ca )
+            {
+                il1 = &ils[i];
+            }
+            else if ( !il1 && il0->id < 0 )
+            {
+                il1 = &ils[i];
+            }
+            il0->category = -1;
+            il0->id = -1;
+            il0->num = 0;
+            il0++;
+        }
+        if ( il1 )
+        {
+            il1->id = iid;
+            il1->category = ca;
+            int in = il1->num + n;
+            if ( in > 99 )
+            {
+                in = 99;
+            }
+            il1->num = in;
+        }
+        for ( int c = 0; c < 15; c++ )
+        {
+            ca = addItemCategoryTbl[c][0];
+            for ( int i = 0; i < 40; i++ )
+            {
+                iid = addItemCategoryTbl[c][1];
+                int ix = -1;
+                for ( int j = 0; j < 40; j++ )
+                {
+                    if ( ils[j].category == ca && ils[j].id < iid )
+                    {
+                        iid = ils[j].id;
+                        n = ils[j].num;
+                        ix = j;
+                    }
+                }
+                if ( ix < 0 )
+                {
+                    break;
+                }
+                ils[ix].category = -1;
+                ils[ix].id = -1;
+                ils[ix].num = 0;
+                for ( int j = 0; j < 40; j++ )
+                {
+                    if ( GetItemList( pid )[j].id < 0 )
+                    {
+                        GetItemList( pid )[j].category = ca;
+                        GetItemList( pid )[j].id = iid;
+                        GetItemList( pid )[j].num = n;
+                        break;
+                    }
+                }
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -1825,14 +1946,21 @@ int ccSaveData::GetPlItemNum( int ca, int iid )
 ccSaveData::AddFriendship
 ================
 */
-#ifdef NON_MATCHING // 00177eb0 AddFriendship__10ccSaveDataFii
 void ccSaveData::AddFriendship( int sid, int num )
 {
-    ccSpcParam *d;                           // a1
-    int lim[5];                              // sp
-    // TODO
+    int lim[5] = { 1000, 250, 500, 750, 1000 };
+    ccSpcParam *d;
+    d = &spcParam[sid];
+    spcParam[sid].friendship += num;
+    if ( spcParam[sid].friendship < 0 )
+    {
+        d->friendship = 0;
+    }
+    else if ( spcParam[sid].friendship > lim[volumeNum] )
+    {
+        d->friendship = lim[volumeNum];
+    }
 }
-#endif
 
 /*
 ================

@@ -62,6 +62,8 @@ enum
 class ccSaveData
 {   // size 0x8530
 public:
+    // invented name: a character's item list
+    ccItemList *GetItemList( int pid ) { return itemList[pid]; }
     // invented name: a gate list mark (retail loads saveData before computing the index)
     int GetGateListMark( int t, int n ) { return gateListMark[t][n]; }
     void DelPlItem( int ca, int iid, int n );
