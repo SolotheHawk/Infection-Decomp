@@ -20,6 +20,12 @@
 #include "source/evmng.h"
 #include "source/roottown.h"
 #include "source/world.h"
+#include "source/town01.h"
+#include "source/town02.h"
+#include "source/town03.h"
+#include "source/town04.h"
+#include "source/town05.h"
+#include "system/shadow.h"
 #include "system/libccs2.h"
 #include "system/syslayer.h"
 #include "system/libcc3d.h"
@@ -136,13 +142,177 @@ WORLD_MAN::WORLD_MAN()
 WORLD_MAN::Quit
 ================
 */
-#ifdef NON_MATCHING // 0019c740 Quit__9WORLD_MANFv
 void WORLD_MAN::Quit()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < 10; i++ )
+    {
+        delete bgLayer[i];
+        bgLayer[i] = 0;
+    }
+    delete objLayer;
+    objLayer = 0;
+    delete obj2Layer;
+    obj2Layer = 0;
+    delete floorLayer;
+    floorLayer = 0;
+    delete effLayer;
+    effLayer = 0;
+    delete charLayer;
+    charLayer = 0;
+    delete refLayer;
+    refLayer = 0;
+    if ( shadow )
+    {
+        delete shadow;
+        shadow = 0;
+    }
+    if ( shadow2 )
+    {
+        delete shadow2;
+        shadow2 = 0;
+    }
+    switch ( game->area )
+    {
+    case 0:
+        if ( roottown )
+        {
+            switch ( roottown->townCode )
+            {
+            case 0:
+                delete (ROOTTOWN01 *)roottown;
+                break;
+            case 1:
+                delete (ROOTTOWN02 *)roottown;
+                break;
+            case 2:
+                delete (ROOTTOWN03 *)roottown;
+                break;
+            case 3:
+                delete (ROOTTOWN04 *)roottown;
+                break;
+            case 4:
+                delete (ROOTTOWN05 *)roottown;
+                break;
+            }
+        }
+        roottown = 0;
+        delete world;
+        world = 0;
+        DeleteEvent();
+        eventmap = 0;
+        for ( i = 0; i < 3; i++ )
+        {
+            delete dungeon[i];
+            dungeon[i] = 0;
+        }
+        break;
+    case 1:
+        if ( roottown )
+        {
+            switch ( roottown->townCode )
+            {
+            case 0:
+                delete (ROOTTOWN01 *)roottown;
+                break;
+            case 1:
+                delete (ROOTTOWN02 *)roottown;
+                break;
+            case 2:
+                delete (ROOTTOWN03 *)roottown;
+                break;
+            case 3:
+                delete (ROOTTOWN04 *)roottown;
+                break;
+            case 4:
+                delete (ROOTTOWN05 *)roottown;
+                break;
+            }
+        }
+        roottown = 0;
+        if ( eventAreaNumber != 15 )
+        {
+            DeleteEvent();
+            eventmap = 0;
+        }
+        for ( i = 0; i < 3; i++ )
+        {
+            delete dungeon[i];
+            dungeon[i] = 0;
+        }
+        break;
+    case 2:
+        if ( world )
+        {
+            delete world;
+        }
+        world = 0;
+        DeleteEvent();
+        eventmap = 0;
+        if ( roottown )
+        {
+            switch ( roottown->townCode )
+            {
+            case 0:
+                delete (ROOTTOWN01 *)roottown;
+                break;
+            case 1:
+                delete (ROOTTOWN02 *)roottown;
+                break;
+            case 2:
+                delete (ROOTTOWN03 *)roottown;
+                break;
+            case 3:
+                delete (ROOTTOWN04 *)roottown;
+                break;
+            case 4:
+                delete (ROOTTOWN05 *)roottown;
+                break;
+            }
+        }
+        roottown = 0;
+        if ( !game->CompDungeon() )
+        {
+            delete dungeon[game->dungeonPrev];
+            dungeon[game->dungeonPrev] = 0;
+        }
+        break;
+    default:
+        if ( roottown )
+        {
+            switch ( roottown->townCode )
+            {
+            case 0:
+                delete (ROOTTOWN01 *)roottown;
+                break;
+            case 1:
+                delete (ROOTTOWN02 *)roottown;
+                break;
+            case 2:
+                delete (ROOTTOWN03 *)roottown;
+                break;
+            case 3:
+                delete (ROOTTOWN04 *)roottown;
+                break;
+            case 4:
+                delete (ROOTTOWN05 *)roottown;
+                break;
+            }
+        }
+        roottown = 0;
+        delete world;
+        world = 0;
+        DeleteEvent();
+        eventmap = 0;
+        for ( i = 0; i < 3; i++ )
+        {
+            delete dungeon[i];
+            dungeon[i] = 0;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
