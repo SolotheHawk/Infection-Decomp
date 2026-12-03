@@ -66,7 +66,7 @@ void FIELD_MESH::SetClump( ccStream *ccs, char *name )
 FIELD_MESH::draw
 ================
 */
-#ifdef NON_MATCHING // 005af5c0 draw__10FIELD_MESHFv OPEN: 3 of 110 words; retail evaluates S::t before the draw-parameter stores, which a shared inline helper taking t explains (SetDrawParamX below is a stand-in: the same block is open in fobject's FCOVER::Draw and written out in sobj, so it belongs in a shared header, request to lane C); left: retail keeps &lp[1] in a2, this build in a0. diff class: register/schedule or referent (same calls, branches, size, frame)
+#ifdef NON_MATCHING // 005af5c0 draw__10FIELD_MESHFv OPEN: 11 of 110 words, the order moving with compile context (AGENTS.md, inline context); retail evaluates S::t before the draw-parameter stores, which a shared inline helper taking t explains (SetDrawParamX below is a stand-in: the same block is open in fobject's FCOVER::Draw and written out in sobj, so it belongs in a shared header, request to lane C); left: retail keeps &lp[1] in a2, this build in a0. diff class: register/schedule or referent (same calls, branches, size, frame)
 inline void SetDrawParamX( ccDrawModelParam *p, float (*lw)[4][4], float trans )
 {
     p->modifier = 0;
@@ -128,7 +128,7 @@ void FIELD_MESH::draw()
 FIELD_MESH::SetMESH2
 ================
 */
-#ifdef NON_MATCHING // 005af780 SetMESH2__10FIELD_MESHFiiii OPEN: 1144 of 1223 words; calls, stores and helpers in place, but this build keeps x * 2, y * 2 and their +1/+2 forms in saved registers across the 48 helper expansions, where retail recomputes each from x and y at every call (tried: the doubling inside the helpers, -O1, -O3, -opt nocse); the scaled height also goes through $f0 before $f12 in retail. diff class: register/schedule, size or frame differs (frame 480/528)
+#ifdef NON_MATCHING // 005af780 SetMESH2__10FIELD_MESHFiiii OPEN: 1159 of 1223 words; calls, stores and helpers in place, but this build keeps x * 2, y * 2 and their +1/+2 forms in saved registers across the 48 helper expansions, where retail recomputes each from x and y at every call (tried: the doubling inside the helpers, -O1, -O3, -opt nocse); the scaled height also goes through $f0 before $f12 in retail. diff class: register/schedule, size or frame differs (frame 480/528)
 // invented names: one vertex's height (which also widens the mesh's z range)
 // and colour, read from the field grid
 inline void FIELD_MESH::SetHeight( ccModelDmaVertex *v, int x, int y )

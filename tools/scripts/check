@@ -1,6 +1,7 @@
 #!/bin/bash
 # check     every merge check in one run, with a short summary (a lane before its merge, main after one):
-#           headers, rule findings, parked functions that now match, the byte gate, both progress numbers.
+#           headers, rule findings, census, parked functions that now match, park notes, data, the byte gate,
+#           both progress numbers.
 #           Needs a committed tree (the gate does). Prints only summary lines, plus the findings that block.
 source "$(dirname "$0")/common.sh"
 fail=0
@@ -35,6 +36,12 @@ done
 echo "parked but exact: $(printf '%s' "$cand" | grep -c .) units (unpark -a, after reading them)"
 [ -z "$pfail" ] || echo "parked bodies that don't compile (match -n UNIT):$pfail"
 printf '%s' "$cand"
+
+# park notes: a written wall needs a reason, and a word count it quotes must still be true
+tools/scripts/walls >/dev/null 2>&1
+nn=$(awk -F'\t' '$6 != "ok"' build/walls.tsv | grep -c .)
+echo "park notes: $nn missing or stale (tools/scripts/walls)"
+awk -F'\t' '$6 != "ok" { print "  " $1 "  " $2 "  " $6 }' build/walls.tsv
 
 g=$(tools/scripts/gate 2>&1)
 echo "$g" | grep -E '^data:' ; echo "$g" | grep -E '^GATE' || { echo "$g" | tail -5; fail=1; }

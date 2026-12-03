@@ -370,7 +370,7 @@ void ccGameOverNoise::StretchTV_X()
     {
         Ax2 = 1;
     }
-    // RULE-EXCEPTION: R17, "Ax -= Ax2" reloads Ax after the Ax2 test; retail subtracts the value it already holds
+    // written out: "Ax -= Ax2" reloads Ax after the Ax2 test; retail subtracts the value it already holds
     Ax = Ax - Ax2;
     if ( Ax == 1 )
     {
