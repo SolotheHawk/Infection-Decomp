@@ -1,4 +1,4 @@
-// world_man.cpp -- TODO: one-line purpose
+// world_man.cpp -- WORLD_MAN: the manager of towns, fields, dungeons and event areas, and the Chaos Gate words
 
 #include "source/world_man.h"
 #include "sdk/libvu0.h"
@@ -41,6 +41,11 @@ static int eventAreaInfoNum = 126;
 
 WORLD_MAN *worldman = new WORLD_MAN;
 
+/*
+================
+SearchEventAreaInfo
+================
+*/
 // invented name: retail expands this search in IsProtectArea, both GetEventAreaInfo and others
 static inline EVENTAREA_INFO *SearchEventAreaInfo( int code )
 {
@@ -575,7 +580,7 @@ EVENTAREA_INFO *WORLD_MAN::GetEventAreaInfo( int n )
 
 /*
 ================
-WORLD_MAN::RequestCCS
+SearchEventAreaCCS
 ================
 */
 // invented name: the event area's CCS file entry (retail records no local for the search)
@@ -593,6 +598,11 @@ static inline EVENTAREACCS *SearchEventAreaCCS( int code )
     return 0;
 }
 
+/*
+================
+WORLD_MAN::RequestCCS
+================
+*/
 void WORLD_MAN::RequestCCS( int f )
 {
     EVENTAREACCS *evarea;
@@ -1309,7 +1319,7 @@ int WORLD_MAN::CheckLensFlare()
 
 /*
 ================
-WORLD_MAN::GetWeather
+FieldWeather
 ================
 */
 // invented names: the weather of the two families of field type (retail records no local for either result)
@@ -1328,6 +1338,11 @@ static inline int FieldWeather( int bg )
     }
 }
 
+/*
+================
+FieldWeather2
+================
+*/
 static inline int FieldWeather2( int bg )
 {
     switch ( bg )
@@ -1349,6 +1364,11 @@ static inline int FieldWeather2( int bg )
     }
 }
 
+/*
+================
+WORLD_MAN::GetWeather
+================
+*/
 int WORLD_MAN::GetWeather()
 {
     switch ( fieldtype )
@@ -1434,6 +1454,7 @@ void WORLD_MAN::DeleteEvent()
 WORLD_MAN::SetDungeonTexClut
 ================
 */
+// shipped as is: the event area is looked up and never read
 void WORLD_MAN::SetDungeonTexClut()
 {
     EVENTAREA_INFO *info;
@@ -2063,7 +2084,8 @@ WORLD_MAN::SetCharPosition
 ================
 */
 // p and f0..f2 are the player's and the party's STPOS records seen as floats:
-// type, then x, y, z and the heading; a record of type -1 is left alone
+// type, then x, y, z and the heading; a record of type -1 is left alone. Retail
+// carries the field's start-position block twice
 void WORLD_MAN::SetCharPosition( float *p, float *f0, float *f1, float *f2 )
 {
     float pos[4];
@@ -2635,6 +2657,7 @@ void WORLD_MAN::Get2DMapInfo( int *data )
 WORLD_MAN::GetWordParamPtr
 ================
 */
+// shipped as is: for a part other than 0..2, top and num are never set
 WORDPARAM *WORLD_MAN::GetWordParamPtr( int , int part, int id )
 {
     WORDPARAM *res;
@@ -3065,6 +3088,7 @@ WORDPARAM *WORLD_MAN::GetWordParamFromEvCode( int evcode, int part )
 WORLD_MAN::GetWordParamPart
 ================
 */
+// res is stored on a hit and never read
 int WORLD_MAN::GetWordParamPart( int id )
 {
     WORDPARAM *res;
