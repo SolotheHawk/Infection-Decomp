@@ -12,14 +12,14 @@ This repository holds no game data. To build or check anything you need your own
 
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **671 of 4,467 (15.02%)** | 152,212 (5.47%) |
-| byte-exact (including the matches above) | 671 | 152,212 |
-| byte-exact but held back (`MATCH-PENDING`, kept parked) | 13 | |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **747 of 4,467 (16.72%)** | 174,756 (6.28%) |
+| byte-exact (including the matches above) | 747 | 174,756 |
+| byte-exact but held back (`MATCH-PENDING`, kept parked) | 14 | |
 
-- **Byte gate:** `GATE OK`, 151,428 bytes from source. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 173,972 bytes from source. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
-- **Data check:** all 506 data objects the build defines match retail's.
-- **Units:** 97 of about 190 have source. The rest still come from the retail bytes.
+- **Data check:** all 562 data objects the build defines match retail's.
+- **Units:** 98 of about 190 have source. The rest still come from the retail bytes.
 
 The 4,467 targets are the game's own functions, plus 49 inline copies the compiler merged. The SCE SDK
 libraries (936 functions) and Metrowerks' C++ library (8) are vendor code: linked from the original bytes, not
@@ -111,4 +111,4 @@ Two project rulings shape that:
   same trace hooks.
 - **Parked work.** `tools/scripts/walls` lists every parked function with its class and reason. One parked function
   (`ccPcmSound::PlayThread`) is already byte-exact and only waits on its local census.
-- **Unwritten units.** About 93 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
+- **Unwritten units.** About 92 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
