@@ -704,17 +704,165 @@ static void CopyWordParam( WORDPARAM *wp, WORDPARAM *wp2 )
 WORLD_MAN::SimGenerateCode
 ================
 */
-#ifdef NON_MATCHING // 0019e5c0 SimGenerateCode__9WORLD_MANFiii
+#ifdef NON_MATCHING // 0019e5c0 SimGenerateCode__9WORLD_MANFiii MATCH-PENDING: R30, p0-p2 are stand-ins: retail holds the three GetWordParamPtr results in registers across the seeding and records no local for them; assigning paramsort directly stores each at once (537 of 567 words)
+// invented name: the weather a field type allows (retail expands it twice in SimGenerateCode)
+static inline int LimitWeather( int fieldType, int weather )
+{
+    switch ( fieldType )
+    {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        if ( weather > 3 )
+        {
+            weather = 0;
+        }
+        break;
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+        if ( weather > 7 )
+        {
+            weather = 0;
+        }
+        break;
+    case 5:
+    case 6:
+        if ( weather == 8 )
+        {
+            weather = 4;
+        }
+        else if ( weather == 9 )
+        {
+            weather = 5;
+        }
+        else if ( weather > 3 )
+        {
+            weather = 0;
+        }
+        break;
+    }
+    return weather;
+}
+
 void WORLD_MAN::SimGenerateCode( int w0, int w1, int w2 )
 {
-    EVENTAREA_INFO *areaInfo;                // v0
-    WORDPARAM tmpparam[3];                   // sp+128
-    WORDPARAM *tmp;                          // v0
-    WORDPARAM * paramsort[3];                // sp+272
-    int root;                                // s5
-    int j;                                   // a0
-    int i;                                   // s0
-    // TODO
+    EVENTAREA_INFO *areaInfo;
+    WORDPARAM tmpparam[3];
+    WORDPARAM *tmp;
+    WORDPARAM *paramsort[3];
+    int root;
+    int j;
+    int i;
+
+    A = w0;
+    B = w1;
+    C = w2;
+    // invented locals: see the note on the #ifdef line
+    WORDPARAM *p0 = GetWordParamPtr( 0, 0, w0 );
+    WORDPARAM *p1 = GetWordParamPtr( 0, 1, w1 );
+    WORDPARAM *p2 = GetWordParamPtr( 0, 2, w2 );
+    root = w0 * 1000000 + w1 * 1000 + w2;
+    seed = root;
+    fieldSeed = fieldrand( 0xfffffffe );
+    dungeonSeed[0] = fieldrand( 0xfffffffe );
+    dungeonSeed[1] = fieldrand( 0xfffffffe );
+    dungeonSeed[2] = fieldrand( 0xfffffffe );
+    paramsort[0] = p0;
+    paramsort[1] = p1;
+    paramsort[2] = p2;
+    for ( i = 1; i < 3; i++ )
+    {
+        for ( j = i - 1; j >= 0; j-- )
+        {
+            if ( paramsort[j]->pri > paramsort[j + 1]->pri )
+            {
+                tmp = paramsort[j];
+                paramsort[j] = paramsort[j + 1];
+                paramsort[j + 1] = tmp;
+            }
+            else
+            {
+                break;
+            }
+        }
+    }
+    wordparam->fieldType = fieldrand( 11 );
+    wordparam->weather = LimitWeather( wordparam->fieldType, fieldrand( 10 ) );
+    wordparam->dungeonSize = fieldrand( 10 ) + 1;
+    wordparam->ground = fieldrand( 3 );
+    wordparam->object = fieldrand( 3 );
+    wordparam->areaLevel = fieldrand( 5 ) + 1;
+    wordparam->enemyOfs = fieldrand( 20 ) - 9;
+    wordparam->itemOfs = fieldrand( 20 ) - 9;
+    wordparam->circleOfs = fieldrand( 3 );
+    for ( i = 0; i < 3; i++ )
+    {
+        memcpy( &tmpparam[i], paramsort[i], sizeof( WORDPARAM ) );
+    }
+    CopyWordParam( &tmpparam[0], &tmpparam[1] );
+    CopyWordParam( &tmpparam[0], &tmpparam[2] );
+    CopyWordParam( wordparam, &tmpparam[0] );
+    eventAreaNumber = ccCheckEventAreaNum( w0, w1, w2 );
+    if ( eventAreaNumber != 0 )
+    {
+        areaInfo = ccGetEventAreaInfo( eventAreaNumber );
+        if ( areaInfo->circle != 0xff )
+        {
+            wordparam->circleOfs = areaInfo->circle;
+        }
+        if ( areaInfo->enemy != 0xff )
+        {
+            wordparam->enemyOfs = areaInfo->enemy;
+        }
+        if ( areaInfo->item != 0xff )
+        {
+            wordparam->itemOfs = areaInfo->item;
+        }
+        if ( areaInfo->type != 0xff )
+        {
+            wordparam->fieldType = areaInfo->type;
+        }
+        if ( areaInfo->bgnum != 0xff )
+        {
+            wordparam->weather = areaInfo->bgnum;
+        }
+        if ( eventAreaNumber == 71
+             && ( saveData->eventFlag[217] & ( (long)1 << 62 ) ) )
+        {
+            wordparam->enemyOfs = 119;
+            wordparam->itemOfs = 119;
+        }
+        if ( eventAreaNumber == 47 && volumeNum >= 3 )
+        {
+            wordparam->enemyOfs = 78;
+            wordparam->itemOfs = 122;
+        }
+    }
+    wordparam->weather =
+        LimitWeather( wordparam->fieldType, wordparam->weather );
+    fieldtype = wordparam->fieldType;
+    bgnum = wordparam->weather;
+    dungeonType[0] = 0;
+    SetDungeonTypeFromField();
+    wordparam->ID = root;
+    if ( A == 131 )
+    {
+        timeSym = 1;
+    }
+    else
+    {
+        timeSym = 0;
+    }
+    if ( wordparam->dungeonSize > 10 )
+    {
+        wordparam->dungeonSize = 1;
+    }
+    dungeonLevelNum = dungeonData[wordparam->dungeonSize].levelMax;
+    dungeonRoomNum = dungeonData[wordparam->dungeonSize].roomMax;
 }
 #endif
 
