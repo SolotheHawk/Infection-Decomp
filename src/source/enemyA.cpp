@@ -452,12 +452,167 @@ void ccEnemyA::think()
 ccEnemyA::action
 ================
 */
-#ifdef NON_MATCHING // 00441a70 action__8ccEnemyAFv
+#ifdef NON_MATCHING // 00441a70 action__8ccEnemyAFv OPEN: 110 of 350 words (one nop more than retail), order only: float argument loads ordered differently, every basic block holds retail's instructions (AGENTS.md, inline context)
 void ccEnemyA::action()
 {
-    float ls;                                // $f20
-    int le;                                  // s0
-    // TODO
+    float ls;
+    int le;
+
+    switch ( actNum )
+    {
+    case 0:
+        if ( !actCnt )
+        {
+            anmNum = 6;
+        }
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 4 );
+        }
+        actFollow( targetDirc, 0.01f, 0.6f * maxSpd, 0.06f, 1.0f );
+        break;
+    case 3:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.03f, maxSpd, 0.02f, 1.5f );
+        }
+        break;
+    case 1:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+            optFlag0 = ccRand() & 1;
+            optFlag1 = ccRand() & 1;
+        }
+        if ( eneType == 0 )
+        {
+            actEscape();
+            break;
+        }
+        switch ( eneType )
+        {
+        case 1:
+            if ( !optFlag0 )
+            {
+                le = 0;
+            }
+            else
+            {
+                le = 2;
+            }
+            ls = 0.8f;
+            break;
+        case 2:
+            if ( !optFlag0 )
+            {
+                le = 0;
+            }
+            else
+            {
+                le = 2;
+            }
+            ls = 0.6f;
+            break;
+        case 3:
+            if ( !optFlag0 )
+            {
+                le = 1;
+            }
+            else
+            {
+                le = 2;
+            }
+            ls = 0.8f;
+            break;
+        case 4:
+            le = 1;
+            ls = 1.0f;
+            break;
+        }
+        actEscape( le, ls );
+        break;
+    case 4:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        actFollow( baseDirc, 0.01f, 0.6f * maxSpd, 0.06f, 0.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        if ( !actCnt )
+        {
+            atkCnt = 0;
+        }
+        else
+        {
+            atkCnt++;
+            if ( anmFlag )
+            {
+                actionFlag = 1;
+            }
+        }
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        break;
+    case 7:
+        if ( !actCnt )
+        {
+            anmNum = ( ccRand() & 1 ) + 8;
+        }
+        if ( anmFlag )
+        {
+            actionFlag = 1;
+        }
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        if ( !actCnt )
+        {
+            anmNum = 10;
+            speed = 0.0f;
+        }
+        break;
+    case 9:
+        break;
+    }
+    if ( anmNum == 7 )
+    {
+        moveFlag = 1;
+    }
+    else
+    {
+        moveFlag = 0;
+    }
 }
 #endif
 
