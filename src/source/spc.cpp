@@ -1253,11 +1253,10 @@ ccSPC::~ccSPC()
 ccSPC::Initialise
 ================
 */
-#ifdef NON_MATCHING // 0059f5f0 Initialise__5ccSPCFv
 void ccSPC::Initialise()
 {
-    ccSPCRegistry *rp;
     int i;
+    ccSPCRegistry *rp;
 
     registryNum = 1;
     spcConditionEffectFlag = 1;
@@ -1287,7 +1286,6 @@ void ccSPC::Initialise()
         rp->weaponNew = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -1597,18 +1595,17 @@ ccSPC::SetParty
 #ifdef NON_MATCHING // 0059fe80 SetParty__5ccSPCFv
 void ccSPC::SetParty()
 {
-    int n;
-    int j;
     int i;
+    int j;
+    int n = 0;  // the debug info records it; nothing reads it
 
     for ( i = 0; i < 3; i++ )
     {
-        n = ccPartyManager.memberID[i];
-        if ( n != -1 )
+        if ( ccPartyManager.memberID[i] != -1 )
         {
             for ( j = 0; j < 5; j++ )
             {
-                if ( n == registry[j].id )
+                if ( ccPartyManager.memberID[i] == registry[j].id )
                 {
                     goto found;
                 }
@@ -1626,20 +1623,21 @@ void ccSPC::SetParty()
 ccGetStartPositions
 ================
 */
-#ifdef NON_MATCHING // 0059ff50 ccGetStartPositions__Fiii
 void ccGetStartPositions( int f1, int f2, int f3 )
 {
-    int spcID;
-    int n;
-    int i;
     STPOS *sp;
+    int i;
+    int n;
+    int spcID;
 
     sp = StartPos;
     sp[0].type = 0.0f;
     sp[1].type = f1;
     sp[2].type = f2;
     sp[3].type = f3;
-    worldman->SetCharPosition( &sp[0].type, &sp[1].type, &sp[2].type, &sp[3].type );
+    // the world places each STPOS: its position follows the leading float
+    worldman->SetCharPosition( (float *)&sp[0], (float *)&sp[1],
+                               (float *)&sp[2], (float *)&sp[3] );
     sp[0].pos[0] = sp[0].xp;
     sp[0].pos[1] = sp[0].yp;
     sp[0].pos[2] = sp[0].zp;
@@ -1669,7 +1667,6 @@ void ccGetStartPositions( int f1, int f2, int f3 )
         }
     }
 }
-#endif
 
 /*
 ================
