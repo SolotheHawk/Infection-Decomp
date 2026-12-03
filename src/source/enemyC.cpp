@@ -2,6 +2,7 @@
 
 #include "source/enemyC.h"
 #include "source/enesub.h"
+#include "source/sndlib.h"
 #include "source/calc.h"
 #include "system/libccs.h"
 #include "system/libccs2.h"
@@ -432,11 +433,111 @@ void ccEnemyC::moveEC()
 ccEnemyC::moveECS
 ================
 */
-#ifdef NON_MATCHING // 00443330 moveECS__8ccEnemyCFv
+#ifdef NON_MATCHING // 00443330 moveECS__8ccEnemyCFv OPEN: 86 of 274 words, order only: float argument loads ordered differently, every basic block holds retail's instructions (AGENTS.md, inline context)
 void ccEnemyC::moveECS()
 {
-    float ldirc;                             // $f20
-    // TODO
+    float ldirc;
+
+    switch ( actNum )
+    {
+    case 0:
+        if ( targetFlag )
+        {
+            actSlide( targetDirc, 0.03f, 0.0f, 0.06f, 0.0f );
+        }
+        break;
+    case 2:
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 2 );
+        }
+        actSlide( targetDirc, 0.03f, 0.5f * maxSpd, 0.06f, 1.0f );
+        break;
+    case 3:
+        if ( targetFlag )
+        {
+            actSlide( targetDirc, 0.09f, maxSpd, 0.28f, 1.0f );
+        }
+        break;
+    case 1:
+        if ( !actCnt )
+        {
+            ccSeOn3D( 0xb3, pos );
+        }
+        actEscape( 2, 1.8f );
+        break;
+    case 4:
+        actSlide( baseDirc, 0.06f, 0.5f * maxSpd, 0.1f, 1.0f );
+        break;
+    case 5:
+        if ( !actCnt )
+        {
+            ldirc = PI / 2;
+            ldirc *= speed / maxSpd;
+            optFlag0 = ccRand() & 1;
+            if ( targetFlag )
+            {
+                if ( optFlag0 )
+                {
+                    driftAngle = targetDirc + ldirc;
+                }
+                else
+                {
+                    driftAngle = targetDirc - ldirc;
+                }
+            }
+            else
+            {
+                if ( optFlag0 )
+                {
+                    driftAngle = dirc[2] + ldirc;
+                }
+                else
+                {
+                    driftAngle = dirc[2] - ldirc;
+                }
+            }
+            if ( driftAngle > PI )
+            {
+                driftAngle -= PI * 2.0f;
+            }
+            if ( driftAngle < -PI )
+            {
+                driftAngle += PI * 2.0f;
+            }
+        }
+        ldirc = driftAngle;
+        actMove( dirc[2], 0.0f, ldirc, 0.1f, 0.0f, 0.1f, 0.0f );
+        if ( !actCnt )
+        {
+            ccSeOn3D( 0xb3, pos );
+        }
+        if ( !( actCnt & 7 ) )
+        {
+            ccSeOn3D( 0x24, pos );
+        }
+        if ( speed < 5.0f )
+        {
+            speed = 0.0f;
+            actNum = 0;
+            actCnt = 0;
+        }
+        break;
+    case 6:
+        if ( targetFlag )
+        {
+            actSlide( targetDirc, 0.24f, 0.0f, 0.3f, 0.0f );
+        }
+        break;
+    case 7:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 9:
+        break;
+    }
 }
 #endif
 
