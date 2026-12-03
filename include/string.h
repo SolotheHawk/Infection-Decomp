@@ -7,6 +7,7 @@
 extern "C" {
 #endif
 
+void *memcpy( void *dst, const void *src, unsigned int n );
 void *memset( void *s, int c, unsigned int n );
 char *strcpy( char *dst, const char *src );
 char *strcat( char *dst, const char *src );
