@@ -87,11 +87,10 @@ public:
     int maxAfterImgs;                            // 0x29020
     int bInitialized;                            // 0x29024
     int blendType;                               // 0x29028
-
-    virtual ~ccBossAfterImageManager();
-    float m_shadowVector[4];                     // 0x29030
+    sceVu0FVECTOR m_shadowVector;                // 0x29030
     float m_shadowLength;                        // 0x29040
     void (*m_setPreDrawCB)(ccAnm *);             // 0x29044
+    virtual ~ccBossAfterImageManager();          // the vptr: 0x29048
 };
 
 class ccBoss : public ccChar

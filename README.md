@@ -82,7 +82,7 @@ ruling. Read it before changing anything.
 | `config/functions.tsv` | every function: overlay, address, size, unit, kind, name, symbol (generated) |
 | `config/flags.tsv` | each unit's optimization flags, with the evidence for them |
 | `config/gate.sha1` | the retail image hashes the gate compares against |
-| `tools/src/` | C tools: `fcheck` (function and data comparison), `gate`, `rules` (code-rules checker), `dwarf1` (debug-info reader), `lit` (literal decoder), `functable`, `headergen`, `globals` |
+| `tools/src/` | C tools: `fcheck` (function and data comparison), `gate`, `rules` (code-rules checker), `dwarf1` (debug-info reader), `lit` (literal decoder), `vptr` (vtable-pointer positions against retail's constructors), `functable`, `headergen`, `globals` |
 | `tools/scripts/` | `match`, `diff`, `disasm`, `scaffold`, `unpark`, `census`, `walls`, `permute`, `check`, `gate`, `report`, ... |
 
 Unfinished functions stay in the source under `#ifdef NON_MATCHING` ("parked"). The default build leaves them out,

@@ -22,7 +22,7 @@ HOSTFLAGS:= -O2 -Wall -Wextra -Wno-format-truncation
 SRCS     := $(shell find src -name '*.cpp' 2>/dev/null)
 CSRCS    := $(shell find src -name '*.c' 2>/dev/null)
 OBJS     := $(patsubst src/%.cpp,build/obj/%.o,$(SRCS)) $(patsubst src/%.c,build/obj/%.o,$(CSRCS))
-TOOLS    := tools/build/dwarf1 tools/build/functable tools/build/fcheck tools/build/gate tools/build/rules tools/build/headergen tools/build/globals tools/build/lit
+TOOLS    := tools/build/dwarf1 tools/build/functable tools/build/fcheck tools/build/gate tools/build/rules tools/build/headergen tools/build/globals tools/build/lit tools/build/vptr
 
 .PHONY: all tools clean
 all: tools $(OBJS)
@@ -50,6 +50,9 @@ build/parked/%.o: src/%.c config/flags.tsv $(shell find include -name '*.h' 2>/d
 	@mkdir -p $(dir $@)
 	@rm -f $@
 	$(MWCC) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) -DNON_MATCHING $(EXTRA) $< -o $@
+
+# these include dwarf1.c as a library
+tools/build/globals tools/build/headergen tools/build/vptr: tools/src/dwarf1.c
 
 tools/build/%: tools/src/%.c
 	@mkdir -p tools/build

@@ -57,13 +57,11 @@ public:
     ccStream *ccs;                               // 0x00
     ccEffObj *m_eff;                             // 0x04
     ccObj *m_exp;                                // 0x08
-
-    virtual ~ccBoss03LeafExplode();
-    float pos[4];                                // 0x10
+    sceVu0FVECTOR pos;                           // 0x10
     float dirc[4];                               // 0x20
     DRAWSTATUS m_stEff;                          // 0x30
     DRAWSTATUS m_stExp;                          // 0x48
-    unsigned char unk_60[16];                    // 0x60: unknown range (retail layout)
+    virtual ~ccBoss03LeafExplode();              // the vptr: 0x60
 };
 
 class ccBoss03Leaf : public ccBoss

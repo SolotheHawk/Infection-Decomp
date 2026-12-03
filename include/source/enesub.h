@@ -179,7 +179,6 @@ public:
     ccPrimPacket packet;                         // 0x44
     ccOmniLight *lgt;                            // 0x58
 
-    virtual void ctrl();
     sceVu0FVECTOR pos;                           // 0x60
     sceVu0FVECTOR rot;                           // 0x70
     short attr;                                  // 0x80
@@ -187,6 +186,7 @@ public:
     short actNum;                                // 0x84
     short actCnt;                                // 0x86
     float param[4];                              // 0x88
+    virtual void ctrl();                         // the vptr: 0x98
 };
 
 class ccGimBoxRad : public ccPrimRadiate
