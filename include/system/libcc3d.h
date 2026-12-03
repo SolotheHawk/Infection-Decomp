@@ -265,8 +265,11 @@ public:
     virtual void Modify(ccDrawModelParam *);
 };
 
-// invented name: the type ccOmniLight's constructor gives its ccLight
-#define CC_LIGHT_OMNI   4
+// invented names: ccLight::type, as the constructors give it and ccCreateLight switches on it
+#define CC_LIGHT_DISTANT    1
+#define CC_LIGHT_DIRECT     2
+#define CC_LIGHT_SPOT       3
+#define CC_LIGHT_OMNI       4
 
 class ccLight : public ccCoord
 {   // size 0xb0
@@ -377,6 +380,9 @@ struct ccAnmCtrl
 class ccDistantLight : public ccLight
 {   // size 0xe0
 public:
+    // inline constructors (retail has no out-of-line copy: defaultDistantLight's initializer, ccCreateLight)
+    ccDistantLight() : ccLight( CC_LIGHT_DISTANT, 0 ) { Init( chunk ); }
+    ccDistantLight( ccLightChunk *chunk ) : ccLight( chunk, -1 ) { Init( chunk ); }
     virtual ~ccDistantLight();
     virtual int CheckRange( ccLightSetInfo *setInfo, float * );
     void Init( ccLightChunk * );
@@ -1018,6 +1024,7 @@ class ccOmniLight : public ccLight
 public:
     // retail inlines it at every `new ccOmniLight` (no out-of-line copy)
     ccOmniLight() : ccLight( CC_LIGHT_OMNI, 1 ) { Init( chunk ); }
+    ccOmniLight( ccLightChunk *chunk ) : ccLight( chunk, 0 ) { Init( chunk ); }
     // invented names: set the far end of the fall-off (with its square) and the colour; in
     // ccGimSymbol's constructor retail loads the light once, before the constants, as through members
     void SetFarDownEnd( float end )
@@ -1121,6 +1128,8 @@ public:
 class ccDirectLight : public ccLight
 {   // size 0x160
 public:
+    // inline constructor (retail has no out-of-line copy: ccCreateLight)
+    ccDirectLight( ccLightChunk *chunk ) : ccLight( chunk, 0 ) { Init( chunk ); }
     virtual ~ccDirectLight();
     virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
     void Init( ccLightChunk * );
@@ -1241,6 +1250,8 @@ struct ccShadowPolyWork
 class ccSpotLight : public ccLight
 {   // size 0x160
 public:
+    // inline constructor (retail has no out-of-line copy: ccCreateLight)
+    ccSpotLight( ccLightChunk *chunk ) : ccLight( chunk, 0 ) { Init( chunk ); }
     virtual ~ccSpotLight();
     virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
     void Init( ccLightChunk * );
@@ -1321,6 +1332,14 @@ void sceVu0InversMatrix2( float (*m0)[4], float (*m2)[4] );
 _sceDmaTag *ccSetMaterialPacket( ccDrawModelParam *param );
 void ccSetBlendColor( float *color, unsigned int col1, unsigned int col2, float rate );
 unsigned int ccModelDmaST_GetUseSize( unsigned int vertexNum );
+
+// the inline destructor (retail has only the merged out-of-line copy, which it never schedules, so
+// scheduling is off over it)
+#pragma schedule off
+inline ccCam::~ccCam()
+{
+}
+#pragma schedule reset
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern ccCam defaultCamera;
