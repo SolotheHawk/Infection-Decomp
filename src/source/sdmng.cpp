@@ -1293,27 +1293,117 @@ void ccSaveData::SetSpcBaseMsg()
 ccSaveData::SetSpcItemTown
 ================
 */
-#ifdef NON_MATCHING // 00176260 SetSpcItemTown__10ccSaveDataFv
 void ccSaveData::SetSpcItemTown()
 {
-    int n;                                   // s4
-    int pr;                                  // s1
-    // int pr;                                  // v0
-    int vpr;                                 // v0
-    int j;                                   // s3
-    int vpn;                                 // s5
-    int vp;                                  // v0
-    int dn;                                  // fp
-    int mn;                                  // s7
-    ccSpcParam *spc;                         // v0
-    ccItemList *il1;                         // s2
-    ccItemList *il0;                         // sp+160
-    ccItemList *il;                          // s1
-    // int j;                                   // s3
-    int i;                                   // s0
-    // TODO
+    for ( int i = 1; i < 18; i++ )
+    {
+        if ( CheckPartyMember( i ) && ( partyMemberCall & ( 1 << i ) ) )
+        {
+            int j;                           // s3
+            ccItemList *il;                  // s1
+            ccItemList *il0;                 // sp+160
+            ccItemList *il1;                 // s2
+            ccSpcParam *spc;                 // v0
+            int mn;                          // s7
+            int pr;                          // v0
+
+            il0 = GetItemList( i );
+            il1 = spcDefaultItemList[i];
+            spc = &spcParam[i];
+            mn = 0;
+            il = il0;
+            for ( j = 0; j < 40; j++ )
+            {
+                if ( il->category >= 0 )
+                {
+                    mn++;
+                }
+                il++;
+            }
+            if ( mn - 20 > 0 )
+            {
+                for ( int dn = 0; mn - 20 > dn; dn++ )
+                {
+                    int vp;                  // v0
+                    int vpn;                 // s5
+
+                    vp = 9999999;
+                    vpn = -1;
+                    il = il0;
+                    for ( int j = 0; j < 40; j++, il++ )
+                    {
+                        if ( il->category >= 0 )
+                        {
+                            if ( il->category == ITEM_CATEGORY10 && il->id >= 0
+                                && il->id <= 5 )
+                            {
+                                continue;
+                            }
+                            if ( il->category == ITEM_CATEGORY10 && il->id >= 18
+                                && il->id <= 23 )
+                            {
+                                continue;
+                            }
+                            if ( il->category == ITEM_CATEGORY13
+                                && il->id == 1 )
+                            {
+                                continue;
+                            }
+                            if ( i == 1 && il->category == ITEM_CATEGORY14
+                                && il->id == 10 )
+                            {
+                                continue;
+                            }
+                            pr = ccGetItemPrice( il->category, il->id );
+                            if ( vp >= pr )
+                            {
+                                vp = pr;
+                                vpn = j;
+                            }
+                        }
+                    }
+                    if ( vpn < 0 )
+                    {
+                        break;
+                    }
+                    il = &saveData->GetItemList( i )[vpn];
+                    int vpr = il->num * vp / 2;
+                    pr = spc->base.gold + vpr;
+                    if ( pr > 9999999 )
+                    {
+                        pr = 9999999;
+                    }
+                    spc->base.gold = pr;
+                    saveData->DelItem( i, il->category, il->id, il->num );
+                }
+            }
+            for ( j = 0; j < 10; j++ )
+            {
+                if ( il1->category >= 0 )
+                {
+                    int pr;                  // s1
+                    int n;                   // s4
+
+                    pr = 0;
+                    n = GetItemNum( i, il1->category, il1->id );
+                    if ( n < il1->num )
+                    {
+                        pr = ( il1->num - n )
+                            * ccGetItemPrice( il1->category, il1->id );
+                        AddItem( i, il1->category, il1->id, il1->num - n );
+                    }
+                    pr = spc->base.gold - pr;
+                    if ( pr < 0 )
+                    {
+                        pr = 0;
+                    }
+                    spc->base.gold = pr;
+                }
+                il1++;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
