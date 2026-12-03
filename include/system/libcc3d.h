@@ -70,7 +70,7 @@ class ccBltGrpChunk : public ccChunkBasis
 {   // size 0x38
 public:
     void LockBlt();
-    ccBltGrpChunk *SearchChunk( ccChunkIndex *index );
+    static ccBltGrpChunk *SearchChunk( ccChunkIndex *index );
     ~ccBltGrpChunk();
     void DelChunk( ccClutChunk *chunk );
     void DelChunk( ccTexChunk *chunk );
@@ -86,10 +86,27 @@ public:
     ccBltGrpChunk *next;                         // 0x30
 } __attribute__( ( aligned( 8 ) ) ); // alignment from the retail layout
 
+// invented names: ccCoord::flag bits: the transparency is the parent's times localtp; worldtp is out of date
+#define CC_COORD_TP_INHERIT 0x01
+#define CC_COORD_TP_DIRTY   0x04
+
 class ccCoord
 {   // size 0x90
 public:
     void _SetLWMatrix();
+    // invented name: sets the local transparency (retail inlines it: ccEffObj::EndAnm, ccClump::SetTransparency)
+    void SetTransparency( float t )
+    {
+        localtp = t;
+        if ( flag & CC_COORD_TP_INHERIT )
+        {
+            flag |= CC_COORD_TP_DIRTY;
+        }
+        else
+        {
+            worldtp = t;
+        }
+    }
     // invented name: the matrix of a plain translation to pos (retail inlines it; pos is held across the two
     // VU0 calls, as an inline helper's parameter is)
     void SetTransMatrix( float *pos )
