@@ -5,6 +5,7 @@
 
 #include "source/sdmng.h"
 #include "source/camera.h"
+#include "source/mcard.h"
 #include "source/menumsg.h"
 #include "source/mother.h"
 #include "source/opening.h"
@@ -1004,12 +1005,169 @@ void ccSaveData::ConvGame()
 ccSaveData::SetDefaultWord
 ================
 */
-#ifdef NON_MATCHING // 00175500 SetDefaultWord__10ccSaveDataFv
 void ccSaveData::SetDefaultWord()
 {
-    // TODO
+    if ( volumeNum >= 1 )
+    {
+        wordList[3] |= 1 << 20;
+        wordList[3] |= 1 << 21;
+        wordList[3] |= 1 << 22;
+        wordList[3] |= 1 << 23;
+        wordList[3] |= 1 << 24;
+        wordList[3] |= 1 << 25;
+        wordList[3] |= 1 << 26;
+        wordList[3] |= 1 << 27;
+        wordList[3] |= 1 << 28;
+        wordList[3] |= 1 << 29;
+        wordList[3] |= 1 << 30;
+        wordList[3] |= 1 << 31;
+        wordList[4] |= 1 << 0;
+        wordList[4] |= 1 << 1;
+        wordList[4] |= 1 << 3;
+        wordList[4] |= 1 << 4;
+        wordList[4] |= 1 << 5;
+        wordList[4] |= 1 << 6;
+        wordList[4] |= 1 << 7;
+        wordList[4] |= 1 << 8;
+        wordList[4] |= 1 << 9;
+        wordList[4] |= 1 << 10;
+        wordList[4] |= 1 << 11;
+        wordList[4] |= 1 << 12;
+        wordList[4] |= 1 << 13;
+        wordList[4] |= 1 << 14;
+        wordList[4] |= 1 << 15;
+        wordList[4] |= 1 << 16;
+        wordList[4] |= 1 << 18;
+        wordList[4] |= 1 << 19;
+        wordList[4] |= 1 << 20;
+    }
+    if ( volumeNum >= 2 )
+    {
+        wordList[3] |= 1 << 23;
+        wordList[4] |= 1 << 9;
+        wordList[4] |= 1 << 21;
+        wordList[5] |= 1 << 1;
+        wordList[5] |= 1 << 2;
+        wordList[5] |= 1 << 3;
+        wordList[5] |= 1 << 4;
+        wordList[5] |= 1 << 5;
+        wordList[5] |= 1 << 6;
+        wordList[5] |= 1 << 7;
+        wordList[5] |= 1 << 8;
+        wordList[5] |= 1 << 9;
+        wordList[5] |= 1 << 10;
+        wordList[5] |= 1 << 11;
+        wordList[5] |= 1 << 12;
+        wordList[5] |= 1 << 16;
+        wordList[5] |= 1 << 17;
+        wordList[5] |= 1 << 18;
+        wordList[5] |= 1 << 19;
+        wordList[5] |= 1 << 20;
+        wordList[5] |= 1 << 21;
+        wordList[5] |= 1 << 22;
+        wordList[5] |= 1 << 23;
+        wordList[5] |= 1 << 24;
+        wordList[5] |= 1 << 25;
+        wordList[5] |= 1 << 26;
+        wordList[5] |= 1 << 27;
+        wordList[5] |= 1 << 28;
+        wordList[5] |= 1 << 31;
+        wordList[6] |= 1 << 0;
+        wordList[6] |= 1 << 1;
+        wordList[6] |= 1 << 2;
+        wordList[6] |= 1 << 3;
+        wordList[6] |= 1 << 4;
+        wordList[6] |= 1 << 5;
+        wordList[6] |= 1 << 6;
+        wordList[6] |= 1 << 7;
+    }
+    if ( volumeNum >= 3 )
+    {
+        wordList[5] |= 1 << 2;
+        wordList[5] |= 1 << 30;
+        wordList[6] |= 1 << 13;
+        wordList[6] |= 1 << 14;
+        wordList[6] |= 1 << 15;
+        wordList[6] |= 1 << 16;
+        wordList[6] |= 1 << 17;
+        wordList[6] |= 1 << 18;
+        wordList[6] |= 1 << 19;
+        wordList[6] |= 1 << 20;
+        wordList[6] |= 1 << 21;
+        wordList[6] |= 1 << 22;
+        wordList[6] |= 1 << 23;
+        wordList[6] |= 1 << 24;
+        wordList[6] |= 1 << 25;
+        wordList[6] |= 1 << 26;
+        wordList[6] |= 1 << 27;
+        wordList[6] |= 1 << 29;
+        wordList[6] |= 1 << 30;
+        wordList[6] |= 1 << 31;
+        wordList[7] |= 1 << 0;
+        wordList[7] |= 1 << 1;
+        wordList[7] |= 1 << 2;
+        wordList[7] |= 1 << 3;
+        wordList[7] |= 1 << 4;
+        wordList[7] |= 1 << 5;
+        wordList[7] |= 1 << 6;
+        wordList[7] |= 1 << 7;
+        wordList[7] |= 1 << 8;
+        wordList[7] |= 1 << 12;
+        wordList[7] |= 1 << 13;
+        wordList[7] |= 1 << 14;
+        wordList[7] |= 1 << 15;
+        wordList[7] |= 1 << 16;
+        wordList[7] |= 1 << 17;
+        wordList[7] |= 1 << 18;
+        wordList[7] |= 1 << 19;
+    }
+    if ( volumeNum >= 4 )
+    {
+        wordList[1] |= 1 << 16;
+        wordList[6] |= 1 << 30;
+        wordList[7] |= 1 << 26;
+        wordList[7] |= 1 << 27;
+        wordList[7] |= 1 << 28;
+        wordList[7] |= 1 << 29;
+        wordList[7] |= 1 << 30;
+        wordList[7] |= 1 << 31;
+        wordList[8] |= 1 << 0;
+        wordList[8] |= 1 << 1;
+        wordList[8] |= 1 << 2;
+        wordList[8] |= 1 << 3;
+        wordList[8] |= 1 << 4;
+        wordList[8] |= 1 << 5;
+        wordList[8] |= 1 << 6;
+        wordList[8] |= 1 << 7;
+        wordList[8] |= 1 << 10;
+        wordList[8] |= 1 << 11;
+        wordList[8] |= 1 << 12;
+        wordList[8] |= 1 << 13;
+        wordList[8] |= 1 << 14;
+        wordList[8] |= 1 << 15;
+        wordList[8] |= 1 << 16;
+        wordList[8] |= 1 << 17;
+        wordList[8] |= 1 << 18;
+        wordList[8] |= 1 << 19;
+        wordList[8] |= 1 << 20;
+        wordList[8] |= 1 << 21;
+        wordList[8] |= 1 << 25;
+        wordList[8] |= 1 << 26;
+        wordList[8] |= 1 << 27;
+        wordList[8] |= 1 << 28;
+        wordList[8] |= 1 << 29;
+        wordList[8] |= 1 << 30;
+        wordList[8] |= 1 << 31;
+        wordList[9] |= 1 << 0;
+        wordList[9] |= 1 << 1;
+        wordList[9] |= 1 << 2;
+        wordList[9] |= 1 << 3;
+        wordList[9] |= 1 << 4;
+        wordList[9] |= 1 << 5;
+        wordList[9] |= 1 << 6;
+        wordList[9] |= 1 << 7;
+    }
 }
-#endif
 
 /*
 ================
