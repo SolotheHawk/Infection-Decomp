@@ -12,14 +12,16 @@ This repository holds no game data. To build or check anything you need your own
 
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **758 of 4,467 (16.97%)** | 182,172 (6.54%) |
-| byte-exact (including the matches above) | 758 | 182,172 |
-| byte-exact but held back (`MATCH-PENDING`, kept parked) | 12 | |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **760 of 4,467 (17.01%)** | 181,896 (6.53%) |
+| byte-exact (including the matches above) | 760 | 181,896 |
+| byte-exact but held back (`MATCH-PENDING`, kept parked) | 10 | |
 
-- **Byte gate:** `GATE OK`, 181,388 bytes from source. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 181,896 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
 - **Data check:** all 563 data objects the build defines match retail's.
-- **Units:** 98 of about 190 have source. The rest still come from the retail bytes.
+- **Units:** 98 of 198 have source. The rest still come from the retail bytes.
+- **Independent check:** a separate script that parses the ELF files itself agrees with `fcheck` on every matched
+  function.
 
 The 4,467 targets are the game's own functions, plus 49 inline copies the compiler merged. The SCE SDK
 libraries (936 functions) and Metrowerks' C++ library (8) are vendor code: linked from the original bytes, not
@@ -104,10 +106,11 @@ Two project rulings shape that:
 
 ## Open questions
 
-- **Order-only walls.** About eleven functions differ only in the order float-constant arguments are loaded
-  (the enemy `moveE*` family, toppage `_BBS`, and the area `ccSetFog` sites). The order moves with what the compiler
+- **Order-only walls.** About sixteen functions differ only in the order arguments are loaded (the enemy
+  `move*`/`action` family, toppage `_BBS`, and the area constructors and `ChangeBlock`s). The order moves with what the compiler
   parsed earlier, not with anything in the function. The next tool to try is a port of
   [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger)'s pass tracing: this compiler build contains the
   same trace hooks.
-- **Parked work.** `tools/scripts/walls` lists every parked function with its class and reason.
-- **Unwritten units.** About 92 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
+- **Parked work.** 92 functions are parked: 10 byte-exact but `MATCH-PENDING`, 53 written walls, 29 empty bodies
+  not yet written. `tools/scripts/walls` lists each with its class and reason.
+- **Unwritten units.** 100 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
