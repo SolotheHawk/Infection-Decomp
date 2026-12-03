@@ -22,8 +22,10 @@ awk -F'\t' '
   { u=$1; sym=$2; st=$3; base=sym; sub(/__.*/,"",base); ub=u; sub(/.*\//,"",ub)
     if (st=="MATCH" && (filewide[u] || bad[u SUBSEP base] || inv[ub SUBSEP sym])) st="MATCH-PENDING"
     print u "\t" sym "\t" st }' "$out.rules" "$out.census" "$out.match" > "$out"
-awk -F'\t' 'FNR==NR{ if($5=="game"||$5=="inline"){ total++; bytes+=$3; size[$7]=$3 } next }
-  { if($3=="MATCH"){ ok++; okb+=size[$2] } if($3=="MATCH"||$3=="MATCH-PENDING"){ bm++; bmb+=size[$2] } if($3=="MATCH-PENDING") pend++ }
+# sizes by unit and symbol: two units can each have a file-static function of the same name (dogAction);
+# by symbol alone when the debug info files the function under a header (an inline destructor: uprollstr.h)
+awk -F'\t' 'FNR==NR{ if($5=="game"||$5=="inline"){ total++; bytes+=$3; size[$4 SUBSEP $7]=$3; bysym[$7]=$3 } next }
+  { k = $1 SUBSEP $2; if(!(k in size)) size[k]=bysym[$2]; if($3=="MATCH"){ ok++; okb+=size[k] } if($3=="MATCH"||$3=="MATCH-PENDING"){ bm++; bmb+=size[k] } if($3=="MATCH-PENDING") pend++ }
   END{ printf "matched under the rules: %d of %d functions (%.2f%%), %d bytes (%.2f%%)\n", ok, total, 100*ok/total, okb, 100*okb/bytes
        printf "bytes matched:           %d of %d functions (%.2f%%), %d bytes (%.2f%%)\n", bm, total, 100*bm/total, bmb, 100*bmb/bytes
        printf "MATCH-PENDING:           %d compiled", pend }' "$FT" "$out"
