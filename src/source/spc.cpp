@@ -203,8 +203,13 @@ inline void ccSetParamWeapon( ccSpcParam *param, short weaponID )
 }
 
 #ifdef NON_MATCHING
-// stand-ins for ccLattice inline members that lattice.h doesn't declare yet
-// (the callers are MATCH-PENDING)
+// stand-ins for ccLattice and ccGame inline members that their headers don't
+// declare yet (the callers are MATCH-PENDING)
+inline int ccGetInBattle( ccGame *g )
+{
+    return g->inBattle;
+}
+
 inline void ccRequestClear( ccLattice *lattice )
 {
     lattice->cFlag = 1;
@@ -913,10 +918,9 @@ void ccSpcChar::TransferOut()
 ccSpcChar::ManualModeAI
 ================
 */
-#ifdef NON_MATCHING // 0059eba0 ManualModeAI__9ccSpcCharFi
 void ccSpcChar::ManualModeAI( int ev )
 {
-    if ( ev == 1 && !checkPartyAnnihilation() )
+    if ( ev == 1 && checkPartyAnnihilation() == 0 )
     {
         if ( condition.dead )
         {
@@ -936,7 +940,6 @@ void ccSpcChar::ManualModeAI( int ev )
         ai->ManualMode();
     }
 }
-#endif
 
 /*
 ================
@@ -1124,7 +1127,6 @@ int ccSpcChar::CheckSpRegeneSpeed()
 ccSpcChar::CheckChangeEquip
 ================
 */
-#ifdef NON_MATCHING // 0059f3c0 CheckChangeEquip__9ccSpcCharFv
 int ccSpcChar::CheckChangeEquip()
 {
     if ( condition.hold )
@@ -1147,7 +1149,7 @@ int ccSpcChar::CheckChangeEquip()
     {
         return 5;
     }
-    if ( skillID >= 2 )
+    if ( skillID > 1 )
     {
         return 7;
     }
@@ -1161,7 +1163,6 @@ int ccSpcChar::CheckChangeEquip()
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -1765,7 +1766,7 @@ void ccSPC::Wakeup()
 ccThSpc
 ================
 */
-#ifdef NON_MATCHING // 005a0530 ccThSpc__FPv
+#ifdef NON_MATCHING // 005a0530 ccThSpc__FPv MATCH-PENDING: stand-in ccGetInBattle for a ccGame inline accessor mother.h lacks
 void ccThSpc( void *data )
 {
     ccTscb *tsm;
@@ -1779,7 +1780,7 @@ void ccThSpc( void *data )
     ccSpcSetOperation();
     ccStartThread( ccThAISystem, 48, 0x800 );
     SetPathFindingMap();
-    spcCheckInBattleOld = game->inBattle;
+    spcCheckInBattleOld = ccGetInBattle( game );
     while ( 1 )
     {
         ccSpcCheckLevelUp();
@@ -1830,7 +1831,7 @@ void ccThSpc( void *data )
             }
             break;
         }
-        spcCheckInBattleOld = game->inBattle;
+        spcCheckInBattleOld = ccGetInBattle( game );
         tsm->Breath( 1 );
     }
 }
