@@ -1357,6 +1357,8 @@ struct ccModel_ModelPacket
 };
 void ccModelDmaTag_SetST( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaST *stData );
 int _ccCheckBoundingBoxEx( float (*vec)[4], ccView *view, float (*localScreen)[4], int func );
+// the VU0 microprogram the bounding box check runs (func is its address in VU memory, in 8-byte instructions)
+extern "C" void mc0_CheckBoundingBox( void );
 void ccModelDmaTag_SetTag( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type );
 unsigned int ccModelDmaTag_GetUseSize( unsigned int vertexNum, unsigned short type );
 ccLight *ccCreateLight( ccLightChunk *chunk );
