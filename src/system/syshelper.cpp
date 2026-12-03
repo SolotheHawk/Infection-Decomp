@@ -7,7 +7,23 @@
 // invented name: the i-th 8 bytes of a chunk name
 inline unsigned long ccChunkNameWord( char const *name, int i )
 {
-    return ( (unsigned long *)name )[i];
+    return *(unsigned long *)&name[i * 8];
+}
+
+// invented names: the i-th 4, 2 and 1 bytes of a chunk path name
+inline int ccChunkPathInt( char const *name, int i )
+{
+    return ( (int *)name )[i];
+}
+
+inline unsigned char ccChunkPathByte( char const *name, int i )
+{
+    return ( (unsigned char *)name )[i];
+}
+
+inline unsigned short ccChunkPathHalf( char const *name, int i )
+{
+    return ( (unsigned short *)name )[i];
 }
 
 /*
@@ -39,13 +55,59 @@ int ccCmpChunkName( char const *name1, char const *name2 )
 ccCmpChunkPathName
 ================
 */
-#ifdef NON_MATCHING // 00101820 ccCmpChunkPathName__FPCcPCcP12ccChunkIndexi
 int ccCmpChunkPathName( char const *cpath, char const *cname, ccChunkIndex *index, int flag )
 {
-    char *s1;                                // v0
-    // TODO
+    char *s1;
+
+    if ( ccCmpChunkName( cname, index->name ) )
+    {
+        s1 = index->path;
+        switch ( flag )
+        {
+        case 0:
+            if ( ccChunkPathInt( cpath, 0 ) != ccChunkPathInt( s1, 0 ) )
+            {
+                return 0;
+            }
+            break;
+        case 1:
+            if ( ccChunkPathByte( cpath, 1 ) != ccChunkPathByte( s1, 1 )
+                || ccChunkPathHalf( cpath, 1 ) != ccChunkPathHalf( s1, 1 ) )
+            {
+                return 0;
+            }
+            break;
+        case 2:
+            if ( s1[0] == '#' || ccChunkPathByte( cpath, 1 ) != ccChunkPathByte( s1, 1 )
+                || ccChunkPathHalf( cpath, 1 ) != ccChunkPathHalf( s1, 1 ) )
+            {
+                return 0;
+            }
+            break;
+        case 3:
+            if ( s1[0] != '#' || ccChunkPathByte( cpath, 1 ) != ccChunkPathByte( s1, 1 )
+                || ccChunkPathHalf( cpath, 1 ) != ccChunkPathHalf( s1, 1 ) )
+            {
+                return 0;
+            }
+            break;
+        }
+        if ( ccChunkPathInt( cpath, 1 ) == ccChunkPathInt( s1, 1 ) )
+        {
+            if ( ccChunkNameWord( cpath, 1 ) == ccChunkNameWord( s1, 1 ) )
+            {
+                if ( ccChunkNameWord( cpath, 2 ) == ccChunkNameWord( s1, 2 ) )
+                {
+                    if ( ccChunkNameWord( cpath, 3 ) == ccChunkNameWord( s1, 3 ) )
+                    {
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
@@ -117,13 +179,35 @@ ccChunkIndex *ccGetExternalCCSIndex( ccChunkIndex const *index )
 ccMatchIndex
 ================
 */
-#ifdef NON_MATCHING // 00101ad0 ccMatchIndex__FRC17ccSearchChunkNamePC12ccChunkIndex
 ccChunkIndex *ccMatchIndex( ccSearchChunkName const &match, ccChunkIndex const *index )
 {
-    int f;                                   // v0
-    // TODO
+    int f;
+
+    if ( match.name[0] == 'E' && match.name[1] == 'X' && match.name[2] == 'T' )
+    {
+        if ( index->ccstag != 0xa00 )
+        {
+            return 0;
+        }
+    }
+    else
+    {
+        index = ccGetExternalIndex( index );
+        if ( index == 0 )
+        {
+            return 0;
+        }
+    }
+    if ( match.flag )
+    {
+        f = ccMatchStr( index->name, match.name );
+    }
+    else
+    {
+        f = ccCmpChunkName( index->name, match.name );
+    }
+    return (ccChunkIndex *)( f ? index : 0 );
 }
-#endif
 
 /*
 ================
@@ -150,14 +234,32 @@ void ccChunkSearchResult::Reset( unsigned short tSize )
 ccChunkSearchResult::SetTbl
 ================
 */
-#ifdef NON_MATCHING // 00101c90 SetTbl__19ccChunkSearchResultFP12ccChunkBasis
 void ccChunkSearchResult::SetTbl( ccChunkBasis *data )
 {
-    ccChunkSearchTbl *newTbl;                // s0
-    int i;                                   // a1
-    // TODO
+    ccChunkSearchTbl *newTbl;
+    int i;
+
+    for ( i = 0; i < num; i++ )
+    {
+        if ( tbl[i].adrs == data )
+        {
+            return;
+        }
+    }
+    if ( num == tblSize )
+    {
+        ccASSERT( tblSize < 0x8000 );
+        tblSize <<= 1;
+        newTbl = new ccChunkSearchTbl[tblSize];
+        for ( i = 0; i < num; i++ )
+        {
+            newTbl[i] = tbl[i];
+        }
+        delete [] tbl;
+        tbl = newTbl;
+    }
+    tbl[num++].adrs = data;
 }
-#endif
 
 /*
 ================
@@ -184,14 +286,33 @@ void ccSubstSearchResult::Reset( unsigned short tSize )
 ccSubstSearchResult::SetTbl
 ================
 */
-#ifdef NON_MATCHING // 00101e20 SetTbl__19ccSubstSearchResultFPvUs
 void ccSubstSearchResult::SetTbl( void *data, unsigned short ccstag )
 {
-    ccSubstSearchTbl *newTbl;                // s0
-    int i;                                   // a1
-    // TODO
+    ccSubstSearchTbl *newTbl;
+    int i;
+
+    for ( i = 0; i < num; i++ )
+    {
+        if ( tbl[i].adrs == data )
+        {
+            return;
+        }
+    }
+    if ( num == tblSize )
+    {
+        ccASSERT( tblSize < 0x8000 );
+        tblSize <<= 1;
+        newTbl = new ccSubstSearchTbl[tblSize];
+        for ( i = 0; i < num; i++ )
+        {
+            newTbl[i] = tbl[i];
+        }
+        delete [] tbl;
+        tbl = newTbl;
+    }
+    tbl[num].adrs = data;
+    tbl[num++].ccstag = ccstag;
 }
-#endif
 
 /*
 ================
