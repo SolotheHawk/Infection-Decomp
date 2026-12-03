@@ -4,6 +4,7 @@
 #include "system/sysblt.h"
 #include "system/sysmem.h"
 #include "system/syshelper.h"
+#include "system/sysframe.h"
 #include "system/system.h"
 #include "sdk/libvu0.h"
 
@@ -13,6 +14,44 @@
         | ( (unsigned long)( tw ) << 26 ) | ( (unsigned long)( th ) << 30 ) | ( (unsigned long)( tcc ) << 34 ) \
         | ( (unsigned long)( tfx ) << 35 ) | ( (unsigned long)( cbp ) << 37 ) | ( (unsigned long)( cpsm ) << 51 ) \
         | ( (unsigned long)( csm ) << 55 ) | ( (unsigned long)( csa ) << 56 ) | ( (unsigned long)( cld ) << 61 ) )
+
+#define SCE_GS_SET_TEX1( lcm, mxl, mmag, mmin, mtba, l, k ) \
+    ( (unsigned long)( lcm ) | ( (unsigned long)( mxl ) << 2 ) | ( (unsigned long)( mmag ) << 5 ) \
+        | ( (unsigned long)( mmin ) << 6 ) | ( (unsigned long)( mtba ) << 9 ) | ( (unsigned long)( l ) << 19 ) \
+        | ( (unsigned long)( k ) << 32 ) )
+#define SCE_GS_SET_CLAMP( wms, wmt, minu, maxu, minv, maxv ) \
+    ( (unsigned long)( wms ) | ( (unsigned long)( wmt ) << 2 ) | ( (unsigned long)( minu ) << 4 ) \
+        | ( (unsigned long)( maxu ) << 14 ) | ( (unsigned long)( minv ) << 24 ) | ( (unsigned long)( maxv ) << 34 ) )
+
+// GS pixel storage format and clamp mode (the SDK's names)
+#define SCE_GS_PSMT8    19
+#define SCE_GS_CLAMP    1
+
+// invented names: the bits of a ccTexChunkDesc's and a ccClutChunkDesc's flag word
+#define CC_TEX_DESC_FLAGS   0x1d
+#define CC_TEX_DESC_CLAMP   0x10
+#define CC_TEX_DESC_NOBLT   0x40
+#define CC_CLUT_DESC_FLAGS  0x05
+
+// invented name: the chunk flag bits DelBltData drops
+#define CC_BLT_FLAGS        0x03
+
+// ccBltData's inline constructor and destructor (retail's merged copies of both sit in this unit). sysblt.cpp
+// defines the destructor a second time; both belong in sysblt.h. Retail never schedules the merged
+// out-of-line copy of an inline function, so scheduling is off over their definitions
+#pragma schedule off
+inline ccBltData::ccBltData()
+{
+}
+
+inline ccBltData::~ccBltData()
+{
+    if ( dupFlag )
+    {
+        ccFree( dataAdrs );
+    }
+}
+#pragma schedule reset
 
 // invented names: the CCS chunk type tags
 #define CC_CCS_OBJECT   0x100
@@ -59,12 +98,17 @@ void ccClutChunk::Init( ccChunkIndex *index, ccClutChunkDesc *desc )
 ccClutChunk::~ccClutChunk
 ================
 */
-#ifdef NON_MATCHING // 00136870 __dt__11ccClutChunkFv
 ccClutChunk::~ccClutChunk()
 {
-    // TODO
+    if ( dupBltData && bltData )
+    {
+        delete bltData;
+    }
+    if ( dupGrpChunk && bltGrpChunk )
+    {
+        bltGrpChunk->DelChunk( this );
+    }
 }
-#endif
 
 /*
 ================
@@ -83,36 +127,57 @@ void ccClutChunk::AddBltGrp( ccChunkIndex *index )
 ccClutChunk::SetBltData
 ================
 */
-#ifdef NON_MATCHING // 00136980 SetBltData__11ccClutChunkFP15ccClutChunkDesc
 void ccClutChunk::SetBltData( ccClutChunkDesc *desc )
 {
-    // TODO
+    if ( desc->psm == SCE_GS_PSMT8 )
+    {
+        w = 16;
+        h = 16;
+    }
+    else
+    {
+        w = 8;
+        h = 2;
+    }
+    flag = desc->flag & CC_CLUT_DESC_FLAGS;
+    cpsm = desc->cpsm;
+    psm = desc->psm;
+    tex0.CPSM = desc->cpsm;
+    if ( dupBltData && bltData )
+    {
+        delete bltData;
+    }
+    dupBltData = 1;
+    bltData = new ccBltData;
+    bltData->Init( 1, desc->cpsm, w, h );
+    SetBuffAdrs( desc->pos.x, desc->pos.y );
 }
-#endif
 
 /*
 ================
 ccClutChunk::DelBltData
 ================
 */
-#ifdef NON_MATCHING // 00136ab0 DelBltData__11ccClutChunkFv
 void ccClutChunk::DelBltData()
 {
-    // TODO
+    if ( bltData && dupBltData )
+    {
+        delete bltData;
+    }
+    bltData = 0;
+    dupBltData = 0;
+    flag &= ~CC_BLT_FLAGS;
 }
-#endif
 
 /*
 ================
 ccClutChunk::SetBuffAdrs
 ================
 */
-#ifdef NON_MATCHING // 00136b40 SetBuffAdrs__11ccClutChunkFss
 void ccClutChunk::SetBuffAdrs( short fx, short fy )
 {
-    // TODO
+    SetClutBase( ccGetBuffAdrs( cpsm, fx, fy ) );
 }
-#endif
 
 /*
 ================
@@ -162,12 +227,17 @@ void ccTexChunk::Init( ccChunkIndex *index, ccChunkIndex *clutIndex, ccTexChunkD
 ccTexChunk::~ccTexChunk
 ================
 */
-#ifdef NON_MATCHING // 00136ce0 __dt__10ccTexChunkFv
 ccTexChunk::~ccTexChunk()
 {
-    // TODO
+    if ( dupBltData && bltData )
+    {
+        delete[] bltData;
+    }
+    if ( dupGrpChunk && bltGrpChunk )
+    {
+        bltGrpChunk->DelChunk( this );
+    }
 }
-#endif
 
 /*
 ================
@@ -186,55 +256,130 @@ void ccTexChunk::AddBltGrp( ccChunkIndex *index )
 ccTexChunk::SetBltData
 ================
 */
-#ifdef NON_MATCHING // 00136e50 SetBltData__10ccTexChunkFP14ccTexChunkDesc
 void ccTexChunk::SetBltData( ccTexChunkDesc *desc )
 {
-    int i;                                   // s2
-    unsigned short h;                        // s1
-    unsigned short w;                        // s0
-    // TODO
+    unsigned short w;
+    unsigned short h;
+    int i;
+
+    w = 1 << desc->tw;
+    h = 1 << desc->th;
+    flag = desc->flag & CC_TEX_DESC_FLAGS;
+    this->w = w;
+    this->h = h;
+    mipmap = desc->mipmap;
+    psm = desc->psm;
+    aref = desc->aref;
+    tw = desc->tw;
+    th = desc->th;
+    if ( desc->flag & CC_TEX_DESC_CLAMP )
+    {
+        *(unsigned long *)&clamp = SCE_GS_SET_CLAMP( SCE_GS_CLAMP, SCE_GS_CLAMP, 0, 0, 0, 0 );
+    }
+    else
+    {
+        *(unsigned long *)&clamp = 0;
+    }
+    if ( dupBltData && bltData )
+    {
+        delete[] bltData;
+    }
+    if ( ~desc->flag & CC_TEX_DESC_NOBLT )
+    {
+        bltData = new ccBltData[mipmap + 1];
+        for ( i = 0; i <= mipmap; i++ )
+        {
+            bltData[i].Init( 0, desc->psm, w, h );
+            w >>= 1;
+            h >>= 1;
+        }
+        dupBltData = 1;
+    }
+    else
+    {
+        bltData = 0;
+        dupBltData = 0;
+    }
+    SetBuffAdrs( desc->pos );
 }
-#endif
 
 /*
 ================
 ccTexChunk::DelBltData
 ================
 */
-#ifdef NON_MATCHING // 00137020 DelBltData__10ccTexChunkFv
 void ccTexChunk::DelBltData()
 {
-    // TODO
+    if ( dupBltData && bltData )
+    {
+        delete[] bltData;
+    }
+    dupBltData = 0;
+    bltData = 0;
+    flag &= ~CC_BLT_FLAGS;
 }
-#endif
 
 /*
 ================
 ccTexChunk::SetBuffAdrs
 ================
 */
-#ifdef NON_MATCHING // 00137090 SetBuffAdrs__10ccTexChunkFPs
 void ccTexChunk::SetBuffAdrs( short *buffAdrs )
 {
-    unsigned short w;                        // s0
-    unsigned int i;                          // a2
-    // TODO
+    unsigned short w;
+    unsigned int i;
+
+    if ( bltData )
+    {
+        for ( i = 0; i <= mipmap; i++ )
+        {
+            bltData[i].SetBuffBase( buffAdrs[i] );
+        }
+    }
+    w = 1 << tw;
+    for ( i = 0; i <= mipmap; i++ )
+    {
+        switch ( i )
+        {
+        case 0:
+            *(unsigned long *)&tex0 = SCE_GS_SET_TEX0( buffAdrs[0], ccGetTexTransW( psm, w ), psm, tw, th, 1, 0,
+                                                       0, 0, 0, 0, 0 );
+            *(unsigned long *)&tex1 = SCE_GS_SET_TEX1( 0, mipmap, 0, 0, 0, 0, 0 );
+            *(unsigned long *)&miptbp1 = 0;
+            break;
+        case 1:
+            miptbp1.TBP1 = buffAdrs[1];
+            miptbp1.TBW1 = ccGetTexTransW( psm, w );
+            break;
+        case 2:
+            miptbp1.TBP2 = buffAdrs[2];
+            miptbp1.TBW2 = ccGetTexTransW( psm, w );
+            break;
+        case 3:
+            miptbp1.TBP3 = buffAdrs[3];
+            miptbp1.TBW3 = ccGetTexTransW( psm, w );
+            break;
+        }
+        w >>= 1;
+    }
 }
-#endif
 
 /*
 ================
 ccTexChunk::SetBuffAdrs
 ================
 */
-#ifdef NON_MATCHING // 00137320 SetBuffAdrs__10ccTexChunkFP9ccBuffPos
 void ccTexChunk::SetBuffAdrs( ccBuffPos *buffPos )
 {
-    int i;                                   // s2
-    short buffAdrs[4];                       // sp+104
-    // TODO
+    int i;
+    short buffAdrs[4];
+
+    for ( i = 0; i <= mipmap; i++ )
+    {
+        buffAdrs[i] = ccGetBuffAdrs( psm, buffPos[i].x, buffPos[i].y );
+    }
+    SetBuffAdrs( buffAdrs );
 }
-#endif
 
 /*
 ================
