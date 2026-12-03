@@ -477,10 +477,80 @@ void ccEnemyD::action()
 ccEnemyD::moveED
 ================
 */
-#ifdef NON_MATCHING // 00443ff0 moveED__8ccEnemyDFv
+#ifdef NON_MATCHING // 00443ff0 moveED__8ccEnemyDFv OPEN: 122 of 219 words (one nop more than retail), order only: float argument loads ordered differently, every basic block holds retail's instructions (AGENTS.md, inline context)
 void ccEnemyD::moveED()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 2 );
+        }
+        actFollow( targetDirc, 0.01f, 0.5f * maxSpd, 0.06f, 1.0f );
+        break;
+    case 3:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.03f, maxSpd, 0.02f, 1.0f );
+        }
+        break;
+    case 1:
+        actEscape();
+        break;
+    case 4:
+        actFollow( baseDirc, 0.06f, 0.5f * maxSpd, 0.1f, 1.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 1.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        if ( targetFlag )
+        {
+            switch ( eneId )
+            {
+            case 89:
+                if ( atkCnt < 48 && targetDist > 200.0f )
+                {
+                    actFollow( targetDirc, 0.08f, 30.0f, 0.3f, 0.0f );
+                }
+                else
+                {
+                    actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+                }
+                break;
+            default:
+                actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+                break;
+            }
+        }
+        break;
+    case 7:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 9:
+        break;
+    }
 }
 #endif
 
@@ -489,11 +559,80 @@ void ccEnemyD::moveED()
 ccEnemyD::moveEDD
 ================
 */
-#ifdef NON_MATCHING // 00444360 moveEDD__8ccEnemyDFv
+#ifdef NON_MATCHING // 00444360 moveEDD__8ccEnemyDFv OPEN: 26 of 207 words, order only: float argument loads ordered differently, every basic block holds retail's instructions (AGENTS.md, inline context)
 void ccEnemyD::moveEDD()
 {
-    float ls;                                // sp+32
-    // TODO
+    // recorded in the debug info (sp+32); nothing in the bytes reads or writes it
+    float ls;
+
+    switch ( actNum )
+    {
+    case 0:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 2 );
+        }
+        actFollow( targetDirc, 0.004f, 0.6f * maxSpd, 0.2f, 1.0f );
+        break;
+    case 3:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.0625f, maxSpd, 0.3f, 1.0f );
+        }
+        break;
+    case 1:
+        if ( !actCnt )
+        {
+            optFlag0 = ccRand() & 1;
+        }
+        switch ( optFlag0 )
+        {
+        case 0:
+            actEscape( 2, 0.8f );
+            break;
+        case 1:
+            actEscape( 1, 0.8f );
+            break;
+        }
+        break;
+    case 4:
+        actFollow( baseDirc, 0.04f, 0.6f * maxSpd, 0.3f, 1.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.125f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.125f, 0.0f, 0.3f, 0.0f );
+        }
+        break;
+    case 7:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 9:
+        break;
+    }
 }
 #endif
 

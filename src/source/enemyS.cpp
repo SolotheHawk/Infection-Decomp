@@ -367,10 +367,102 @@ void ccEnemyS::action()
 ccEnemyS::moveES
 ================
 */
-#ifdef NON_MATCHING // 0044f410 moveES__8ccEnemySFv
+#ifdef NON_MATCHING // 0044f410 moveES__8ccEnemySFv OPEN: 49 of 289 words, order only: float argument loads ordered differently, every basic block holds retail's instructions (AGENTS.md, inline context)
 void ccEnemyS::moveES()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 2 );
+        }
+        switch ( eneType )
+        {
+        case 0:
+        case 1:
+            actFollow( targetDirc, 0.05f, 0.5f * maxSpd, 0.06f, 1.0f );
+            break;
+        case 3:
+            actFollow( targetDirc, 0.03f, 0.5f * maxSpd, 0.03f, 1.2f );
+            break;
+        case 2:
+            actFollow( targetDirc, 0.02f, 0.5f * maxSpd, 0.02f, 1.5f );
+            break;
+        }
+        break;
+    case 3:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.03f, maxSpd, 0.02f, 1.0f );
+        }
+        break;
+    case 1:
+        switch ( eneType )
+        {
+        case 0:
+        case 1:
+        case 3:
+            actEscape();
+            break;
+        case 2:
+            actEscape( 2, 0.3f );
+            break;
+        }
+        break;
+    case 4:
+        actFollow( baseDirc, 0.06f, 0.5f * maxSpd, 0.1f, 1.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 1.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        if ( targetFlag )
+        {
+            switch ( eneId )
+            {
+            case 89:
+                if ( atkCnt < 48 && targetDist > 200.0f )
+                {
+                    actFollow( targetDirc, 0.08f, 30.0f, 0.3f, 0.0f );
+                }
+                else
+                {
+                    actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+                }
+                break;
+            default:
+                actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+                break;
+            }
+        }
+        break;
+    case 7:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 9:
+        break;
+    }
 }
 #endif
 
