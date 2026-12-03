@@ -140,6 +140,41 @@ public:
     short actCount;                              // 0x1a6
     char * *actAnmTbl;                           // 0x1a8
 
+    sceVu0FVECTOR actPos;                        // 0x1b0
+    float actDirc[4];                            // 0x1c0
+    char actForbid;                              // 0x1d0
+    char anmStatus;                              // 0x1d1
+    char stop;                                   // 0x1d2
+    char cheatHP;                                // 0x1d3
+    char exit;                                   // 0x1d4
+    char drawSW;                                 // 0x1d5
+    char bodyHitSW;                              // 0x1d6
+    char lockPlayer;                             // 0x1d7
+    char epitaph;                                // 0x1d8
+    int menuForbid;                              // 0x1dc
+    float centerPos[4];                          // 0x1e0
+    float centerPosP[4];                         // 0x1f0
+    float centerDist;                            // 0x200
+    float centerDirc;                            // 0x204
+    int *patTbl;                                 // 0x208
+    int patIndex;                                // 0x20c
+    int patNum;                                  // 0x210
+    int waitPatNum;                              // 0x214
+    sceVu0FVECTOR dashPos;                       // 0x220
+    float dashPrevPos[4];                        // 0x230
+    ccCharHit bodyHit;                           // 0x240
+    ccBoss * slaveCtrl[4];                       // 0x290
+    int slaveNum[4];                             // 0x2a0
+    ccBoss *master;                              // 0x2b0
+    int slaveID;                                 // 0x2b4
+    int orderNum;                                // 0x2b8
+    int m_bEraseTarget;                          // 0x2bc
+    int m_bBodyHitOnErase;                       // 0x2c0
+    ccBossAfterImageManager m_aiMngr;            // 0x2d0
+    unsigned char m_bUseAfterImage;              // 0x29320
+    char drawAfterImageSW;                       // 0x29321
+    // the vptr is at 0x29324: the first virtual is declared here (ccBoss's constructor stores __vt__6ccBoss
+    // there, and virtual calls load it from there)
     virtual void PreDrawAnm();
     virtual ccChar *SelectTarget( int targetType, float radius );
     virtual int IsValidArea( float *_posP );
@@ -176,40 +211,7 @@ public:
     virtual void Action();
     virtual void Think();
     virtual void Slave();
-    float actPos[4];                             // 0x1b0
-    float actDirc[4];                            // 0x1c0
-    char actForbid;                              // 0x1d0
-    char anmStatus;                              // 0x1d1
-    char stop;                                   // 0x1d2
-    char cheatHP;                                // 0x1d3
-    char exit;                                   // 0x1d4
-    char drawSW;                                 // 0x1d5
-    char bodyHitSW;                              // 0x1d6
-    char lockPlayer;                             // 0x1d7
-    char epitaph;                                // 0x1d8
-    int menuForbid;                              // 0x1dc
-    float centerPos[4];                          // 0x1e0
-    float centerPosP[4];                         // 0x1f0
-    float centerDist;                            // 0x200
-    float centerDirc;                            // 0x204
-    int *patTbl;                                 // 0x208
-    int patIndex;                                // 0x20c
-    int patNum;                                  // 0x210
-    int waitPatNum;                              // 0x214
-    sceVu0FVECTOR dashPos;                       // 0x220
-    float dashPrevPos[4];                        // 0x230
-    ccCharHit bodyHit;                           // 0x240
-    ccBoss * slaveCtrl[4];                       // 0x290
-    int slaveNum[4];                             // 0x2a0
-    ccBoss *master;                              // 0x2b0
-    int slaveID;                                 // 0x2b4
-    int orderNum;                                // 0x2b8
-    int m_bEraseTarget;                          // 0x2bc
-    int m_bBodyHitOnErase;                       // 0x2c0
-    ccBossAfterImageManager m_aiMngr;            // 0x2d0
-    unsigned char m_bUseAfterImage;              // 0x29320
-    char drawAfterImageSW;                       // 0x29321
-    int m_stopTime __attribute__( ( aligned( 8 ) ) ); // 0x29328
+    int m_stopTime;                              // 0x29328
     int m_stopCounter;                           // 0x2932c
     char useBossEffect;                          // 0x29330
     char effSW;                                  // 0x29331

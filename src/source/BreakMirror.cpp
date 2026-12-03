@@ -182,10 +182,8 @@ void BreakMirror::SetData()
 BreakMirror::Mbreak
 ================
 */
-#ifdef NON_MATCHING // 005163d0 Mbreak__11BreakMirrorFv OPEN: 41 of 359 words, referent and register: boss.h's ccBoss vptr is at 0x1ac, retail's at 0x29324
-// Open: with ccBoss's virtuals moved to the gap at 0x29324 (and actPos made sceVu0FVECTOR) 6 words
-// are left: retail compiles the first test of the piece's rest as c.le.s, and masks check with
-// andi 0xff before testing it at i == 59 (a redundant "check & 0xff" is exact there: not source).
+#ifdef NON_MATCHING // 005163d0 Mbreak__11BreakMirrorFv OPEN: 6 of 359 words, register/extension: retail masks check with andi 0xff before testing it at i == 59
+// a redundant "check & 0xff" in that test reproduces retail exactly, and is steering, not source
 void BreakMirror::Mbreak()
 {
     float pos[4];
