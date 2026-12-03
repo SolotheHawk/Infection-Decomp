@@ -27,6 +27,8 @@ struct ccVertexMinMum;
 class ccShadowModel : public ccModel
 {   // size 0x50
 public:
+    // inline constructors (retail has no out-of-line copy: ccObj::Init and ccObj::Duplicate)
+    ccShadowModel( ccModelChunk *chunk ) : ccModel( chunk ) {}
     void Draw( ccDrawModelParam *param );
 
     ccCoord *coord;                              // 0x40

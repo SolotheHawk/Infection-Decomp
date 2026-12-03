@@ -140,6 +140,8 @@ public:
         matCalcSW = 1;
     }
     float _GetTransparency();
+    // invented name: the transparency in effect (retail inlines it: ccObj::Draw)
+    float GetTransparency() { return ( flag & CC_COORD_TP_INHERIT ) ? _GetTransparency() : worldtp; }
     ccCoord();
     void SetMatrix_PosRotZYX( float *pos, float *rot );
     void SetMatrix_PosRotXYZ( float *pos, float *rot );
@@ -165,6 +167,9 @@ struct ccTex
     // invented name: takes the texture and, when its clut chunk is loaded, the clut it names (retail inlines
     // it in both ChangeTex)
     void SetTexChunk( ccTexChunk *chunk );
+    // invented name: a texture of its own, with the clut its chunk names (retail inlines it in
+    // ccMaterial::Init, holding the chunk)
+    void Set( ccTexChunk *chunk );
 };
 
 class ccMaterial
@@ -211,6 +216,11 @@ public:
     // inline constructors (retail has no out-of-line copy)
     ccModel() {}
     ccModel( ccModelChunk *chunk ) { Init( chunk, 0, 0 ); }
+    ccModel( ccModelChunk *chunk, ccCoord **boneObjTbl, unsigned int boneObjNum )
+    {
+        Init( chunk, boneObjTbl, boneObjNum );
+    }
+    ccModel( ccModel const &orig ) { Copy( orig ); }
     // invented names (retail inlines all of these in ccClump's loops and ccModel::Duplicate)
     void ChangeClut( ccClutChunk *clutChunk, ccMaterialChunk *check );
     void ChangeTex( ccTexChunk *texChunk, ccMaterialChunk *check );
@@ -219,6 +229,7 @@ public:
     void HitEnable( int type );
     void DuplicateBbox();
     void SetBlendType( int type );
+    int CheckBoundingBox( float (*lwMatrix)[4] );
     void ChangeClut( ccClutChunk *clutChunk, ccClutChunk *check );
     void SetUV( int u, int v, ccMaterialChunk *check, int mask );
     void DrawBoneType( ccDrawModelParam *param );
@@ -354,6 +365,9 @@ class ccObj : public ccCoord
 public:
     void Init( ccObjChunk *chunk, ccCoord * *boneObjTbl, unsigned int boneObjNum );
     int CheckBoundingBox();
+    // invented names: the two halves of Duplicate (retail inlines both, holding the old model without a local)
+    void DuplicateModel( unsigned int dup );
+    void DuplicateShadow( unsigned int dup );
     ~ccObj();
     void SetModel( ccModel *model );
     void Duplicate( unsigned int dup );
