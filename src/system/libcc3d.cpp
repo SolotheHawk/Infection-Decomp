@@ -110,6 +110,7 @@ inline ccBltData::~ccBltData()
 #define SCE_GS_PRIM_TRISTRIP    4
 
 // invented names: the CCS chunk type tags
+#define CC_CCS_CLUMP    0x900
 #define CC_CCS_OBJECT   0x100
 #define CC_CCS_BLTGRP   0x1000
 #define CC_CCS_PART     0xd00
@@ -2682,33 +2683,141 @@ int ccEffObj::CheckAnimate()
     return ( pat == CC_EFF_PAT_END ) ? 0 : 1;
 }
 
+// the inline constructors of a clump's three kinds of node (see libcc3d.h)
+inline ccObj::ccObj( ccCoordChunk *own, ccObjChunk *chunk, ccCoord **boneObjTbl, unsigned int boneObjNum )
+{
+    Init( chunk, boneObjTbl, boneObjNum );
+    index = own->index;
+    if ( own->succession & CC_CHUNK_TP_INHERIT )
+    {
+        flag |= CC_COORD_TP_INHERIT;
+    }
+    if ( own->succession & CC_CHUNK_PART )
+    {
+        partFlag = 1;
+    }
+    else
+    {
+        partFlag = 0;
+    }
+}
+
+inline ccEffObj::ccEffObj( ccEffChunk *chunk, ccCoordChunk *own )
+{
+    Init( chunk );
+    index = own->index;
+    if ( own->succession & CC_CHUNK_TP_INHERIT )
+    {
+        flag |= CC_COORD_TP_INHERIT;
+    }
+    if ( own->succession & CC_CHUNK_PART )
+    {
+        partFlag = 1;
+    }
+    else
+    {
+        partFlag = 0;
+    }
+}
+
+inline ccPart::ccPart( ccPartChunk *chunk, ccCoordChunk *own )
+{
+    Init( chunk );
+    index = own->index;
+}
+
+inline void ccClump::LinkObjects()
+{
+    for ( int i = 0; i < objNum; i++ )
+    {
+        if ( ( (ccClumpChunk *)index->chunk )->parentTbl[i] != -1 )
+        {
+            objTbl[i]->parent = objTbl[( (ccClumpChunk *)index->chunk )->parentTbl[i]];
+        }
+        else
+        {
+            objTbl[i]->parent = this;
+        }
+    }
+}
+
 /*
 ================
 ccClump::Init
 ================
 */
-#ifdef NON_MATCHING // 0013c5e0 Init__7ccClumpFP12ccClumpChunk
 void ccClump::Init( ccClumpChunk *chunk )
 {
-    ccChunkIndex *baseIndex;                 // s3
-    ccChunkIndex *objIndex;                  // s2
-    int i;                                   // s0
-    // TODO
+    ccChunkIndex *baseIndex;
+    ccChunkIndex *objIndex;
+    int i;
+
+    index = chunk->index;
+    ccstag = CC_CCS_CLUMP;
+    if ( chunk )
+    {
+        dupObj = 1;
+        objTbl = (ccCoord **)ccMalloc( chunk->objNum * 4 );
+        objNum = chunk->objNum;
+        for ( i = 0; i < objNum; i++ )
+        {
+            objIndex = chunk->objIndexTbl[i];
+            if ( ( baseIndex = ccGetExternalIndex( objIndex ) ) != 0 )
+            {
+                switch ( baseIndex->ccstag )
+                {
+                case CC_CCS_OBJECT:
+                    objTbl[i] = new ccObj( (ccCoordChunk *)objIndex->chunk, (ccObjChunk *)baseIndex->chunk,
+                        objTbl, objNum );
+                    break;
+                case CC_CCS_EFFECT:
+                    objTbl[i] = new ccEffObj( (ccEffChunk *)baseIndex->chunk, (ccCoordChunk *)objIndex->chunk );
+                    break;
+                case CC_CCS_PART:
+                    objTbl[i] = new ccPart( (ccPartChunk *)baseIndex->chunk, (ccCoordChunk *)objIndex->chunk );
+                    break;
+                }
+            }
+        }
+        LinkObjects();
+    }
+    else
+    {
+        objTbl = 0;
+        objNum = 0;
+        dupObj = 0;
+    }
 }
-#endif
 
 /*
 ================
 ccClump::~ccClump
 ================
 */
-#ifdef NON_MATCHING // 0013c9c0 __dt__7ccClumpFv
 ccClump::~ccClump()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    if ( dupObj )
+    {
+        for ( i = 0; i < objNum; i++ )
+        {
+            switch ( objTbl[i]->ccstag )
+            {
+            case CC_CCS_OBJECT:
+                delete (ccObj *)objTbl[i];
+                break;
+            case CC_CCS_EFFECT:
+                delete (ccEffObj *)objTbl[i];
+                break;
+            case CC_CCS_PART:
+                delete (ccPart *)objTbl[i];
+                break;
+            }
+        }
+        ccFree( objTbl );
+    }
 }
-#endif
 
 /*
 ================
