@@ -139,6 +139,31 @@ public:
         sceVu0TransMatrix( matrix, matrix, pos );
         matCalcSW = 1;
     }
+    // invented names: works out a stale lwMatrix, leaving the stale mark to the caller; the up-to-date
+    // lwMatrix (retail inlines both in the lights' CheckRange and ccDistantLight::GetDirc)
+    void UpdateLWMatrix()
+    {
+        if ( matCalcSW )
+        {
+            matCalcSW = 1;
+            if ( parent == 0 )
+            {
+                sceVu0CopyMatrix( lwMatrix, matrix );
+            }
+            else
+            {
+                _SetLWMatrix();
+            }
+        }
+    }
+    float (*GetLWMatrix())[4]
+    {
+        if ( matCalcSW )
+        {
+            UpdateLWMatrix();
+        }
+        return lwMatrix;
+    }
     float _GetTransparency();
     // invented name: the transparency in effect (retail inlines it: ccObj::Draw)
     float GetTransparency() { return ( flag & CC_COORD_TP_INHERIT ) ? _GetTransparency() : worldtp; }
@@ -428,6 +453,9 @@ public:
     virtual ~ccDistantLight();
     virtual int CheckRange( ccLightSetInfo *setInfo, float * );
     void Init( ccLightChunk * );
+    // invented name: brings dirc up to date with a stale lwMatrix (retail inlines it in CheckRange and
+    // GetDirc)
+    void UpdateDirc();
     void GetDirc( float *d );
     // invented name: retail loads the light before the constant (WORLD_MAN::SleepDistantLight)
     void SetIntensity( float i ) { intensity = i; }
@@ -1177,6 +1205,33 @@ class ccDirectLight : public ccLight
 public:
     // inline constructor (retail has no out-of-line copy: ccCreateLight)
     ccDirectLight( ccLightChunk *chunk ) : ccLight( chunk, 0 ) { Init( chunk ); }
+    // invented names: the inverse of lwMatrix, worked out again when lwMatrix is stale (retail inlines
+    // them in CheckRange)
+    void UpdateInvertMatrix()
+    {
+        if ( matCalcSW )
+        {
+            matCalcSW = 1;
+            if ( parent == 0 )
+            {
+                sceVu0CopyMatrix( lwMatrix, ccCoord::matrix );
+                sceVu0InversMatrix( invertMatrix, lwMatrix );
+            }
+            else
+            {
+                _SetLWMatrix();
+                sceVu0InversMatrix( invertMatrix, lwMatrix );
+            }
+        }
+    }
+    float (*GetInvertMatrix())[4]
+    {
+        if ( matCalcSW )
+        {
+            UpdateInvertMatrix();
+        }
+        return invertMatrix;
+    }
     virtual ~ccDirectLight();
     virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
     void Init( ccLightChunk * );
@@ -1299,6 +1354,33 @@ class ccSpotLight : public ccLight
 public:
     // inline constructor (retail has no out-of-line copy: ccCreateLight)
     ccSpotLight( ccLightChunk *chunk ) : ccLight( chunk, 0 ) { Init( chunk ); }
+    // invented names: the inverse of lwMatrix, worked out again when lwMatrix is stale (retail inlines
+    // them in CheckRange)
+    void UpdateInvertMatrix()
+    {
+        if ( matCalcSW )
+        {
+            matCalcSW = 1;
+            if ( parent == 0 )
+            {
+                sceVu0CopyMatrix( lwMatrix, ccCoord::matrix );
+                sceVu0InversMatrix( invertMatrix, lwMatrix );
+            }
+            else
+            {
+                _SetLWMatrix();
+                sceVu0InversMatrix( invertMatrix, lwMatrix );
+            }
+        }
+    }
+    float (*GetInvertMatrix())[4]
+    {
+        if ( matCalcSW )
+        {
+            UpdateInvertMatrix();
+        }
+        return invertMatrix;
+    }
     virtual ~ccSpotLight();
     virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
     void Init( ccLightChunk * );
