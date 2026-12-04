@@ -59,6 +59,7 @@ class ccDrawEnv;
 class ccView;
 class ccShadowPacket;
 class ccPartChunk;
+class ccCoordChunk;
 struct ccVertexMinMum;
 
 struct ccChunkBasis
@@ -388,6 +389,10 @@ public:
 class ccObj : public ccCoord
 {   // size 0xb0
 public:
+    // inline constructors (retail has no out-of-line copy); a clump's object takes its index and its
+    // succession from the chunk its table names (bodies in libcc3d.cpp)
+    ccObj() {}
+    ccObj( ccCoordChunk *own, ccObjChunk *chunk, ccCoord **boneObjTbl, unsigned int boneObjNum );
     void Init( ccObjChunk *chunk, ccCoord * *boneObjTbl, unsigned int boneObjNum );
     int CheckBoundingBox();
     // invented names: the two halves of Duplicate (retail inlines both, holding the old model without a local)
@@ -484,6 +489,9 @@ public:
     ccClump( ccClumpChunk *chunk ) { Init( chunk ); }
     void SetHitMatrix( ccCoord *coord );
     void Init( ccClumpChunk *chunk );
+    // invented name: hangs each node on the parent the chunk's table names, or on the clump (retail inlines
+    // it in Init; body in libcc3d.cpp)
+    void LinkObjects();
     void HitEnable( int type );
     void HitEnable();
     void ChangeClut( ccClutChunk *clutChunk, ccMaterialChunk *check );
@@ -609,6 +617,9 @@ struct sdsVif1
 class ccEffObj : public ccCoord
 {   // size 0x110
 public:
+    // inline constructors, as ccObj's
+    ccEffObj() {}
+    ccEffObj( ccEffChunk *chunk, ccCoordChunk *own );
     void EndAnm();
     void DrawNoAnm();
     void SetRenderState( CC_RENDER_STATE_TYPE state, int value );
@@ -1127,6 +1138,9 @@ struct sdpVif0
 class ccPart : public ccCoord
 {   // size 0xa0
 public:
+    // inline constructors, as ccObj's
+    ccPart() {}
+    ccPart( ccPartChunk *chunk, ccCoordChunk *own );
     void Init( ccPartChunk *chunk );
 
     ccChunkIndex *index;                         // 0x90
