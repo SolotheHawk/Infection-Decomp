@@ -656,15 +656,16 @@ ccAnmChunk::~ccAnmChunk
 ================
 */
 #ifdef NON_MATCHING // 001373c0 __dt__10ccAnmChunkFv
+#include "system/libccs.h"
 ccAnmChunk::~ccAnmChunk()
 {
-    ccAnmOmniLightCtrl *ctrl;                // v0
-    ccAnmSpotLightCtrl *ctrl;                // v0
-    ccAnmDirectLightCtrl *ctrl;              // v0
-    ccAnmDistantLightCtrl *ctrl;             // v0
-    ccAnmMatCtrl *ctrl;                      // v0
-    ccAnmObjCtrl *ctrl;                      // v0
-    int i;                                   // s0
+    // ccAnmOmniLightCtrl *ctrl;                // v0
+    // ccAnmSpotLightCtrl *ctrl;                // v0
+    // ccAnmDirectLightCtrl *ctrl;              // v0
+    // ccAnmDistantLightCtrl *ctrl;             // v0
+    // ccAnmMatCtrl *ctrl;                      // v0
+    // ccAnmObjCtrl *ctrl;                      // v0
+    // int i;                                   // s0
     // TODO
 }
 #endif
@@ -1944,11 +1945,11 @@ ccMmat::Duplicate
 #ifdef NON_MATCHING // 00139ba0 Duplicate__6ccMmatFUiUs
 void ccMmat::Duplicate( unsigned int dup, unsigned short type )
 {
-    int i;                                   // a1
-    u_long128 *dp1;                          // v0
-    u_long128 *dp0;                          // v0
-    unsigned char f;                         // a0
-    void *data;                              // v0
+    // int i;                                   // a1
+    // u_long128 *dp1;                          // v0
+    // u_long128 *dp0;                          // v0
+    // unsigned char f;                         // a0
+    // void *data;                              // v0
     // TODO
 }
 #endif
@@ -2292,24 +2293,24 @@ ccMorpher::Modify
 #ifdef NON_MATCHING // 0013af10 Modify__9ccMorpherFP16ccDrawModelParam
 void ccMorpher::Modify( ccDrawModelParam *param )
 {
-    unsigned long lrate;                     // t1
-    float frate;                             // sp+80
-    unsigned int j;                          // t7
-    unsigned int vnum;                       // t6
-    ccModelDmaVertex *vdata;                 // t4
-    unsigned int k;                          // t3
-    ccMmat *l_mmat;                          // t2
-    unsigned int l_mmatNum;                  // t1
-    float l_scale;                           // sp+80
-    ccModelChunk *modelChunk;                // t0
-    ccModel *targetModel;                    // a3
-    int i;                                   // a2
-    int vnum;                                // v0
-    int num;                                 // v0
-    ccMorphTarget *tbl;                      // a1
-    S *s;                                    // v0
-    ccModelDmaVertex *v1;                    // v0
-    ccModelDmaVertex *v0;                    // v0
+    // unsigned long lrate;                     // t1
+    // float frate;                             // sp+80
+    // unsigned int j;                          // t7
+    // unsigned int vnum;                       // t6
+    // ccModelDmaVertex *vdata;                 // t4
+    // unsigned int k;                          // t3
+    // ccMmat *l_mmat;                          // t2
+    // unsigned int l_mmatNum;                  // t1
+    // float l_scale;                           // sp+80
+    // ccModelChunk *modelChunk;                // t0
+    // ccModel *targetModel;                    // a3
+    // int i;                                   // a2
+    // int vnum;                                // v0
+    // int num;                                 // v0
+    // ccMorphTarget *tbl;                      // a1
+    // S *s;                                    // v0
+    // ccModelDmaVertex *v1;                    // v0
+    // ccModelDmaVertex *v0;                    // v0
     // TODO
 }
 #endif
@@ -2551,16 +2552,16 @@ ccEff::Draw
 #ifdef NON_MATCHING // 0013bcb0 Draw__5ccEffFUs
 void ccEff::Draw( unsigned short patNum )
 {
-    int aref;                                // v0
-    unsigned long test1;                     // a2
-    unsigned long gif1Tbl[2];                // sp+128
-    unsigned long gif0Tbl[2];                // sp+112
-    ccEffPac0 *dl;                           // v0
-    ccView *view;                            // s3
-    ccLayer *layer;                          // s2
-    S *s;                                    // v0
-    unsigned int uv;                         // s5
-    int t;                                   // s1
+    // int aref;                                // v0
+    // unsigned long test1;                     // a2
+    // unsigned long gif1Tbl[2];                // sp+128
+    // unsigned long gif0Tbl[2];                // sp+112
+    // ccEffPac0 *dl;                           // v0
+    // ccView *view;                            // s3
+    // ccLayer *layer;                          // s2
+    // S *s;                                    // v0
+    // unsigned int uv;                         // s5
+    // int t;                                   // s1
     // TODO
 }
 #endif
@@ -2827,8 +2828,8 @@ ccClump::Duplicate
 #ifdef NON_MATCHING // 0013cb30 Duplicate__7ccClumpFUi
 void ccClump::Duplicate( unsigned int dup )
 {
-    ccCoord * *oldObjTbl;                    // s7
-    int i;                                   // s0
+    // ccCoord * *oldObjTbl;                    // s7
+    // int i;                                   // s0
     // TODO
 }
 #endif
@@ -3466,14 +3467,14 @@ ccSetFogBlendColor
 #ifdef NON_MATCHING // 0013df20 ccSetFogBlendColor__FRfRUifi
 static void ccSetFogBlendColor( float &fog, unsigned int &fogCol, float zz, int flag ) /* from the debug info: check the parameter types */
 {
-    int b0;                                  // s0
-    int g0;                                  // s2
-    int r0;                                  // v1
-    float tr;                                // $f22
-    float fr;                                // $f21
-    float br;                                // $f20
-    float nz;                                // sp+112
-    float fz;                                // sp+112
+    // int b0;                                  // s0
+    // int g0;                                  // s2
+    // int r0;                                  // v1
+    // float tr;                                // $f22
+    // float fr;                                // $f21
+    // float br;                                // $f20
+    // float nz;                                // sp+112
+    // float fz;                                // sp+112
     // TODO
 }
 #endif
@@ -3486,7 +3487,7 @@ ccSetModelPacket
 #ifdef NON_MATCHING // 0013e130 ccSetModelPacket__FP16ccDrawModelParam
 _sceDmaTag *ccSetModelPacket( ccDrawModelParam *param )
 {
-    ccModel_ModelPacket *pk;                 // v0
+    // ccModel_ModelPacket *pk;                 // v0
     // TODO
 }
 #endif
@@ -3499,12 +3500,12 @@ ccSetMatrixPacket
 #ifdef NON_MATCHING // 0013e350 ccSetMatrixPacket__FP16ccDrawModelParam
 static ccModel_MatrixPacket *ccSetMatrixPacket( ccDrawModelParam *param ) /* from the debug info: check the parameter types */
 {
-    float fog;                               // sp+124
-    unsigned int fogCol;                     // sp+120
-    ccDrawEnv *env;                          // s3
-    ccView *view;                            // s2
-    S *s;                                    // v0
-    ccModel_MatrixPacket *pk;                // s1
+    // float fog;                               // sp+124
+    // unsigned int fogCol;                     // sp+120
+    // ccDrawEnv *env;                          // s3
+    // ccView *view;                            // s2
+    // S *s;                                    // v0
+    // ccModel_MatrixPacket *pk;                // s1
     // TODO
 }
 #endif
@@ -3517,10 +3518,10 @@ ccSetMaterialPacket
 #ifdef NON_MATCHING // 0013e6c0 ccSetMaterialPacket__FP16ccDrawModelParam
 _sceDmaTag *ccSetMaterialPacket( ccDrawModelParam *param )
 {
-    ccTexChunk *texChunk;                    // v0
-    unsigned long test1;                     // v1
-    unsigned long prim;                      // v0
-    ccModel_MaterialPacket *pk;              // s0
+    // ccTexChunk *texChunk;                    // v0
+    // unsigned long test1;                     // v1
+    // unsigned long prim;                      // v0
+    // ccModel_MaterialPacket *pk;              // s0
     // TODO
 }
 #endif
@@ -3533,11 +3534,11 @@ _ccCheckBoundingBoxEx
 #ifdef NON_MATCHING // 0013e9e0 _ccCheckBoundingBoxEx__FPA4_fP6ccViewPA4_fi
 int _ccCheckBoundingBoxEx( float (*vec)[4], ccView *view, float (*localScreen)[4], int func )
 {
-    int res;                                 // v0
-    float (*scissorMax)[4];                  // v0
-    float (*scissorMin)[4];                  // v0
-    float (*clipMax)[4];                     // v0
-    float (*clipMin)[4];                     // v0
+    // int res;                                 // v0
+    // float (*scissorMax)[4];                  // v0
+    // float (*scissorMin)[4];                  // v0
+    // float (*clipMax)[4];                     // v0
+    // float (*clipMin)[4];                     // v0
     // TODO
 }
 #endif
@@ -3550,15 +3551,15 @@ ccModel::Draw
 #ifdef NON_MATCHING // 0013eab0 Draw__7ccModelFP16ccDrawModelParam
 void ccModel::Draw( ccDrawModelParam *param )
 {
-    ccMmat *l_mmat;                          // s3
-    unsigned int l_mmatNum;                  // s7
-    unsigned int i;                          // s2
-    ccMaterial *nowMat;                      // s4
-    _sceDmaTag *matpk;                       // v0
-    _sceDmaTag *mdlpk;                       // s4
-    ccModel_MatrixPacket *smdl;              // s1
-    ccModel_MatrixPacket *nmdl;              // s0
-    int bf;                                  // v0
+    // ccMmat *l_mmat;                          // s3
+    // unsigned int l_mmatNum;                  // s7
+    // unsigned int i;                          // s2
+    // ccMaterial *nowMat;                      // s4
+    // _sceDmaTag *matpk;                       // v0
+    // _sceDmaTag *mdlpk;                       // s4
+    // ccModel_MatrixPacket *smdl;              // s1
+    // ccModel_MatrixPacket *nmdl;              // s0
+    // int bf;                                  // v0
     // TODO
 }
 #endif
@@ -3655,13 +3656,13 @@ sceVu0InversMatrix2
 #ifdef NON_MATCHING // 0013f580 sceVu0InversMatrix2__FPA4_fPA4_f
 void sceVu0InversMatrix2( float (*m0)[4], float (*m2)[4] )
 {
-    float tmp;                               // $f1
-    unsigned int row;                        // a2
-    unsigned int rowMax;                     // s2
-    unsigned int cc;                         // t0
-    unsigned int c;                          // s1
-    unsigned int r;                          // a0
-    float m1[4][4];                          // sp+96
+    // float tmp;                               // $f1
+    // unsigned int row;                        // a2
+    // unsigned int rowMax;                     // s2
+    // unsigned int cc;                         // t0
+    // unsigned int c;                          // s1
+    // unsigned int r;                          // a0
+    // float m1[4][4];                          // sp+96
     // TODO
 }
 #endif
@@ -3674,17 +3675,17 @@ ccModel::DrawBoneType
 #ifdef NON_MATCHING // 0013f860 DrawBoneType__7ccModelFP16ccDrawModelParam
 void ccModel::DrawBoneType( ccDrawModelParam *param )
 {
-    ccMaterial *matNow;                      // s0
-    ccMaterial *matOld;                      // t7
-    unsigned long test1;                     // a2
-    unsigned int fogCol;                     // sp+204
-    float fog;                               // sp+200
-    ccDma *dp0;                              // sp+172
-    ccMaterial *mat;                         // v0
-    int i;                                   // s5
-    S *s;                                    // v0
-    ccDma *dp;                               // v0
-    unsigned int qwc0;                       // s0
+    // ccMaterial *matNow;                      // s0
+    // ccMaterial *matOld;                      // t7
+    // unsigned long test1;                     // a2
+    // unsigned int fogCol;                     // sp+204
+    // float fog;                               // sp+200
+    // ccDma *dp0;                              // sp+172
+    // ccMaterial *mat;                         // v0
+    // int i;                                   // s5
+    // S *s;                                    // v0
+    // ccDma *dp;                               // v0
+    // unsigned int qwc0;                       // s0
     // TODO
 }
 #endif
