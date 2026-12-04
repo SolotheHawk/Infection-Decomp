@@ -1,4 +1,4 @@
-# .hack//Infection decompilation
+# .hack//Infection Decompilation
 
 A matching decompilation of **.hack//Infection Part 1** (PlayStation 2, NTSC-U, `SLUS_202.67`, CyberConnect2 /
 Bandai, 2002): C++ source that the original compiler turns back into the retail game's code byte for byte,
@@ -12,14 +12,14 @@ This repository holds no game data. To build or check anything you need your own
 
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **841 of 4,467 (18.83%)** | 216,264 (7.77%) |
-| byte-exact (including the matches above) | 841 | 216,264 |
-| byte-exact but held back (`MATCH-PENDING`, kept parked) | 11 | |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **954 of 4,467 (21.36%)** | 237,392 (8.52%) |
+| byte-exact (including the matches above) | 954 | 237,392 |
+| byte-exact but held back (`MATCH-PENDING`, kept parked) | 14 | |
 
-- **Byte gate:** `GATE OK`, 216,264 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 237,392 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
-- **Data check:** all 566 data objects the build defines match retail's.
-- **Units:** 99 of 198 have source. The rest still come from the retail bytes.
+- **Data check:** all 569 data objects the build defines match retail's.
+- **Units:** 100 of 198 have source. The rest still come from the retail bytes.
 - **Independent check:** a separate script that parses the ELF files itself agrees with `fcheck` on every matched
   function.
 
@@ -106,11 +106,14 @@ Two project rulings shape that:
 
 ## Open questions
 
+- **Merged inline copies.** Four functions in `libcc3d.cpp` (`ccBltData`'s constructor and destructor, `ccMmat()`,
+  `~ccCam`) are byte-exact only with `#pragma schedule off` around them. Retail left 44 of its 49 merged inline copies
+  unscheduled, but nothing shows the original source had the pragma. They are counted until ruled on.
 - **Order-only walls.** About thirty functions differ mainly in the order arguments are loaded (the enemy
   `move*`/`action` family, toppage `_BBS`, and the area constructors and `ChangeBlock`s). The order moves with what the compiler
   parsed earlier, not with anything in the function. The next tool to try is a port of
   [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger)'s pass tracing: this compiler build contains the
   same trace hooks.
-- **Parked work.** 84 functions are parked: 11 byte-exact but `MATCH-PENDING` and 73 written walls; none has an
-  empty body. `tools/scripts/walls` lists each with its class and reason.
-- **Unwritten units.** 99 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
+- **Parked work.** 106 functions are parked: 14 byte-exact but `MATCH-PENDING`, 79 written walls and 13 not yet
+  written (all in `libcc3d.cpp`). `tools/scripts/walls` lists each with its class and reason.
+- **Unwritten units.** 98 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
