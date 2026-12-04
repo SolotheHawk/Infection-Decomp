@@ -24,6 +24,10 @@
 
 static int g_matchFindings;
 
+/* AGENTS.md, "PROVISIONAL-PRAGMA ruling": 1 counts a marked `#pragma schedule off` over an inline copy (listed
+   as advisory); set to 0 to revoke the ruling, which makes every such function MATCH-PENDING */
+#define PROVISIONAL_PRAGMA 1
+
 /* a top-level type definition; hash: of its body's text (spaces dropped), to tell a copied type (the same
    body) from a unit-private one (S: one name, a different layout in each unit) */
 typedef struct { char name[128]; char file[512]; int line; unsigned long hash; } TypeDef;
@@ -294,6 +298,7 @@ static void CheckFile( const char *path )
     int bodyOf = -1, bodyDepth = 0;   /* the type definition whose body is being hashed, and its depth */
     char pendingName[256] = "";
     int recentBanner = 0;
+    int markLine = -100, schedOff = 0, schedMarked = 0;   /* the last PROVISIONAL-PRAGMA marker, and the region */
 
     if ( !f ) { fprintf( stderr, "rules: cannot open %s\n", path ); return; }
     while ( fgets( raw, sizeof raw, f ) )
@@ -310,6 +315,7 @@ static void CheckFile( const char *path )
             if ( ( !strncmp( b, "====", 4 ) && strspn( b, "=" ) == strlen( b ) ) || ( strstr( raw, "/*" ) && strstr( raw, "===" ) ) )
                 bannerSeen = 1;
         }
+        if ( strstr( raw, "RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA" ) ) markLine = ln;
         snprintf( line, sizeof line, "%s", raw );
         Strip( line, &inBlock, comment, sizeof comment );
         s = line;
@@ -328,6 +334,13 @@ static void CheckFile( const char *path )
             if ( !strncmp( s, "#else", 5 ) && parked && ifdepth - 1 == parkDepth ) parked = 0; /* the #else of a parking block is live */
             inMacro = s[strlen( s ) - 1] == '\\';
             if ( !strncmp( s, "#define", 7 ) ) continue;
+            /* R17: scheduling switched off steers the compiler; only the marked, ruled use may count */
+            if ( strstr( s, "pragma" ) && strstr( s, "schedule" ) && !parked && !if0 )
+            {
+                schedOff = strstr( s, "off" ) != NULL;
+                if ( schedOff ) schedMarked = ln - markLine <= 6;
+                if ( schedOff && !isSource ) Finding( path, ln, fn, "match", "R17", "#pragma schedule off in a header" );
+            }
             if ( Token( s, "INCLUDE_ASM" ) ) Finding( path, ln, fn, "match", "R18", "INCLUDE_ASM" );
             continue;
         }
@@ -506,6 +519,12 @@ static void CheckFile( const char *path )
         {
             snprintf( fn, sizeof fn, "%s", pendingName );
             if ( !recentBanner ) Finding( path, ln, fn, "advisory", "R33", "no header comment" );
+            if ( schedOff && schedMarked && PROVISIONAL_PRAGMA )
+                Finding( path, ln, fn, "advisory", "R17", "provisional: counted under the PROVISIONAL-PRAGMA ruling" );
+            else if ( schedOff )
+                Finding( path, ln, fn, "match", "R17",
+                         schedMarked ? "#pragma schedule off (the PROVISIONAL-PRAGMA ruling is revoked)"
+                                     : "#pragma schedule off without the PROVISIONAL-PRAGMA marker" );
         }
         depth += opens - closes;
         if ( bodyOf >= 0 && closes && depth <= bodyDepth ) bodyOf = -1;

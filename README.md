@@ -106,9 +106,10 @@ Two project rulings shape that:
 
 ## Open questions
 
-- **Merged inline copies.** Four functions in `libcc3d.cpp` (`ccBltData`'s constructor and destructor, `ccMmat()`,
-  `~ccCam`) are byte-exact only with `#pragma schedule off` around them. Retail left 44 of its 49 merged inline copies
-  unscheduled, but nothing shows the original source had the pragma. They are counted until ruled on.
+- **Merged inline copies (provisional).** Four of the matched functions (`ccBltData`'s constructor and destructor,
+  `ccMmat()`, `~ccCam`, in `libcc3d.cpp`) are byte-exact only with `#pragma schedule off` around them. Retail left 44
+  of its 49 merged inline copies unscheduled, but nothing shows the original source had the pragma. They are counted
+  for now, marked `PROVISIONAL-PRAGMA` at the code; without them the count is 4 lower.
 - **Order-only walls.** About thirty functions differ mainly in the order arguments are loaded (the enemy
   `move*`/`action` family, toppage `_BBS`, and the area constructors and `ChangeBlock`s). The order moves with what the compiler
   parsed earlier, not with anything in the function. The next tool to try is a port of

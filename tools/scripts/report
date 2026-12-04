@@ -19,7 +19,11 @@ awk -F'\t' '
   FNR==NR { if ($3=="match") { split($1,f,":"); u=f[1]; sub(/^src\//,"",u);
             if ($2=="-") filewide[u]=1; else { n=$2; sub(/.*::/,"",n); bad[u SUBSEP n]=1 } } next }
   FILENAME == ARGV[2] { inv[$1 SUBSEP $2] = 1; next }
-  { u=$1; sym=$2; st=$3; base=sym; sub(/__.*/,"",base); ub=u; sub(/.*\//,"",ub)
+  # the name rules gives a function: a constructor is its class, a destructor ~class
+  function short(sym,   s, n) { if (sym ~ /^__[cd]t__[0-9]/) { s = substr(sym, 7); n = s + 0; sub(/^[0-9]+/, "", s)
+      return (sym ~ /^__dt/ ? "~" : "") substr(s, 1, n) }
+    s = sym; sub(/__.*/, "", s); return s }
+  { u=$1; sym=$2; st=$3; base=short(sym); ub=u; sub(/.*\//,"",ub)
     if (st=="MATCH" && (filewide[u] || bad[u SUBSEP base] || inv[ub SUBSEP sym])) st="MATCH-PENDING"
     print u "\t" sym "\t" st }' "$out.rules" "$out.census" "$out.match" > "$out"
 # sizes by unit and symbol: two units can each have a file-static function of the same name (dogAction);
@@ -32,3 +36,11 @@ awk -F'\t' 'FNR==NR{ if($5=="game"||$5=="inline"){ total++; bytes+=$3; size[$4 S
 # byte-exact bodies kept parked because they fail a rule: the #ifdef line says MATCH-PENDING
 pp=$(grep -rhE '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+ MATCH-PENDING' src | wc -l)
 echo ", $pp parked (#ifdef NON_MATCHING ... MATCH-PENDING)"
+# functions counted only by a provisional ruling (marked at the code; rules lists them as advisories)
+prov=$(awk -F'\t' '
+  function short(sym,   s, n) { if (sym ~ /^__[cd]t__[0-9]/) { s = substr(sym, 7); n = s + 0; sub(/^[0-9]+/, "", s)
+      return (sym ~ /^__dt/ ? "~" : "") substr(s, 1, n) }
+    s = sym; sub(/__.*/, "", s); return s }
+  FNR==NR { if ($3=="advisory" && $5 ~ /^provisional:/) { split($1,f,":"); u=f[1]; sub(/^src\//,"",u); n=$2; sub(/.*::/,"",n); p[u SUBSEP n]=1 } next }
+  $3=="MATCH" && (($1 SUBSEP short($2)) in p) { c++ } END { print c + 0 }' "$out.rules" "$out")
+[ "$prov" = 0 ] || printf 'provisional:             %d of the matched count under the PROVISIONAL-PRAGMA ruling\n' "$prov"

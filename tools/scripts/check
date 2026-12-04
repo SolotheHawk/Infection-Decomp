@@ -49,5 +49,5 @@ awk -F'\t' '$6 != "ok" { print "  " $1 "  " $2 "  " $6 }' build/walls.tsv
 
 g=$(tools/scripts/gate 2>&1)
 echo "$g" | grep -E '^data:' ; echo "$g" | grep -E '^GATE' || { echo "$g" | tail -5; fail=1; }
-tools/scripts/report | tail -3
+tools/scripts/report | grep -E '^(matched|bytes|provisional|MATCH)'
 exit $fail

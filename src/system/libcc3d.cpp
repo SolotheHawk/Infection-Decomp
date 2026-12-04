@@ -45,6 +45,7 @@
 // ccBltData's inline constructor and destructor (retail's merged copies of both sit in this unit). sysblt.cpp
 // defines the destructor a second time; both belong in sysblt.h. Retail never schedules the merged
 // out-of-line copy of an inline function, so scheduling is off over their definitions
+// RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: ccBltData::ccBltData and ccBltData::~ccBltData (AGENTS.md; may be revoked)
 #pragma schedule off
 inline ccBltData::ccBltData()
 {
@@ -207,6 +208,7 @@ inline void ccModel::SetHitMatrix( ccCoord *coord )
 }
 
 // ccMmat's inline constructor (retail has only the merged out-of-line copy, which it never schedules)
+// RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: ccMmat::ccMmat (AGENTS.md; may be revoked)
 #pragma schedule off
 inline ccMmat::ccMmat()
 {
@@ -311,6 +313,7 @@ inline void ccModel::HitEnable( int type )
 }
 // ccCam's inline destructor (retail has only the merged out-of-line copy, which it never schedules). It stands
 // here and not in libcc3d.h: from the header it moves the argument loads in EVENTAREA02's constructor
+// RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: ccCam::~ccCam (AGENTS.md; may be revoked)
 #pragma schedule off
 inline ccCam::~ccCam()
 {
