@@ -1509,6 +1509,34 @@ void ccDirectLight::Init( ccLightChunk * )
     fallOff = 2000.0f;
 }
 
+// defined here and not in libcc3d.h: see the declarations there
+inline void ccDirectLight::UpdateInvertMatrix()
+{
+    if ( matCalcSW )
+    {
+        matCalcSW = 1;
+        if ( parent == 0 )
+        {
+            sceVu0CopyMatrix( lwMatrix, ccCoord::matrix );
+            sceVu0InversMatrix( invertMatrix, lwMatrix );
+        }
+        else
+        {
+            _SetLWMatrix();
+            sceVu0InversMatrix( invertMatrix, lwMatrix );
+        }
+    }
+}
+
+inline float (*ccDirectLight::GetInvertMatrix())[4]
+{
+    if ( matCalcSW )
+    {
+        UpdateInvertMatrix();
+    }
+    return invertMatrix;
+}
+
 /*
 ================
 ccDirectLight::CheckRange
@@ -1584,6 +1612,34 @@ void ccSpotLight::Init( ccLightChunk * )
     farDownStart = farDownEnd = 0.0f;
     hotSpot = 1000.0f;
     fallOff = 2000.0f;
+}
+
+// defined here and not in libcc3d.h: see the declarations there
+inline void ccSpotLight::UpdateInvertMatrix()
+{
+    if ( matCalcSW )
+    {
+        matCalcSW = 1;
+        if ( parent == 0 )
+        {
+            sceVu0CopyMatrix( lwMatrix, ccCoord::matrix );
+            sceVu0InversMatrix( invertMatrix, lwMatrix );
+        }
+        else
+        {
+            _SetLWMatrix();
+            sceVu0InversMatrix( invertMatrix, lwMatrix );
+        }
+    }
+}
+
+inline float (*ccSpotLight::GetInvertMatrix())[4]
+{
+    if ( matCalcSW )
+    {
+        UpdateInvertMatrix();
+    }
+    return invertMatrix;
 }
 
 /*
