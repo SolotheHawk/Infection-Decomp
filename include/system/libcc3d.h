@@ -1397,6 +1397,11 @@ void ccModelDmaTag_SetST( _sceDmaTag *dp, unsigned int vertexNum, unsigned short
 int _ccCheckBoundingBoxEx( float (*vec)[4], ccView *view, float (*localScreen)[4], int func );
 // the VU0 microprogram the bounding box check runs (func is its address in VU memory, in 8-byte instructions)
 extern "C" void mc0_CheckBoundingBox( void );
+// the VU1 microprograms that draw a strip: the entry for the first strip and for the ones after it
+extern "C" void mc01_Start00( void );
+extern "C" void mc01_Start01( void );
+extern "C" void mc02_Start00( void );
+extern "C" void mc02_Start01( void );
 void ccModelDmaTag_SetTag( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type );
 unsigned int ccModelDmaTag_GetUseSize( unsigned int vertexNum, unsigned short type );
 ccLight *ccCreateLight( ccLightChunk *chunk );
