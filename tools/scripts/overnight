@@ -1,0 +1,54 @@
+#!/bin/bash
+# overnight [HOURS]       run the permuter over every parked register/schedule wall, unattended (default 8 hours,
+#                         shared equally). No AI is involved: it only uses this machine's processors.
+# overnight -p            prepare only: show which walls can be searched, then stop
+# Results: build/permute/overnight.tsv (unit, symbol, words differing, base score, best score found, state).
+# A lower best score is a lead to translate into real source; 0 is a candidate, not a match. Each search's
+# output stays in build/permute/SYMBOL/ (output-<score>-<n>/diff.txt). Ctrl-C stops; the results so far remain.
+source "$(dirname "$0")/common.sh"
+prep_only=0
+[ "$1" = -p ] && { prep_only=1; shift; }
+hours=${1:-8}
+[[ $hours =~ ^[0-9]+$ ]] && [ "$hours" -gt 0 ] || { echo "usage: overnight [-p] [HOURS]"; exit 2; }
+[ -f tools/permuter/permuter.py ] || { echo "no tools/permuter (see tools/scripts/permuter)"; exit 2; }
+# keep the machine from sleeping while the search runs
+if [ $prep_only = 0 ] && [ -z "$OVERNIGHT_AWAKE" ] && systemd-inhibit --what=sleep:idle true 2>/dev/null; then
+  OVERNIGHT_AWAKE=1 exec systemd-inhibit --what=sleep:idle --why="permuter search" "$0" "$hours"
+fi
+mkdir -p build/permute
+echo "overnight: listing the parked functions (a few minutes)..."
+tools/scripts/walls >/dev/null || exit 1
+# register/schedule residues only, fewest differing words first
+queue=() skipped=0
+while IFS=$'\t' read -r u sym words; do
+  if tools/scripts/permute "$u" "$sym" >"build/permute/$sym.prepare.log" 2>&1; then queue+=("$u $sym $words")
+  else skipped=$((skipped + 1)); echo "  cannot prepare: $u $sym (build/permute/$sym.prepare.log)"; fi
+done < <(awk -F'\t' '$4 ~ /^register\/schedule/ && $5 !~ /MATCH-PENDING/ { split($3, w, "/"); print w[1] "\t" $1 "\t" $2 "\t" $3 }' \
+         build/walls.tsv | sort -n | cut -f2-)
+n=${#queue[@]}
+echo "overnight: $n functions to search, $skipped cannot be prepared"
+[ $prep_only = 1 ] || [ "$n" = 0 ] && exit 0
+secs=$((hours * 3600 / n))
+out=build/permute/overnight.tsv
+printf '#unit\tsymbol\twords\tbase\tbest\tstate\n' > "$out"
+pid=
+trap '[ -n "$pid" ] && kill -TERM "$pid" 2>/dev/null; echo; echo "stopped: $out"; exit 130' INT TERM
+i=0
+for q in "${queue[@]}"; do
+  read -r u sym words <<<"$q"; i=$((i + 1)); d=build/permute/$sym
+  rm -rf "$d"/output-*
+  echo "[$i/$n] $(date +%H:%M) $u $sym ($words words differ, $((secs / 60)) min)"
+  timeout --kill-after=20 -s INT "$secs" tools/scripts/permuter "$d" -j"$(nproc)" --better-only --stop-on-zero >"$d/search.log" 2>&1 &
+  pid=$!; wait "$pid"; rc=$?; pid=
+  base=$(tr '\r' '\n' <"$d/search.log" | sed -nE 's/.*base score = ([0-9]+).*/\1/p' | head -1)
+  best=$(ls -d "$d"/output-* 2>/dev/null | sed -nE 's/.*output-([0-9]+)-[0-9]+$/\1/p' | sort -n | head -1)
+  if [ -z "$base" ]; then state="search failed"
+  elif [ "$best" = 0 ]; then state="candidate"
+  elif [ -n "$best" ] && [ "$best" -lt "$base" ]; then state="improved"
+  else state="nothing"; fi
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "$words" "${base:--}" "${best:--}" "$state" >>"$out"
+  echo "      $state (base ${base:--}, best ${best:--}, exit $rc)"
+done
+echo "overnight: done"
+awk -F'\t' '!/^#/ { c[$6]++ } END { for (k in c) printf "  %-14s %d\n", k, c[k] }' "$out"
+echo "results: $out"
