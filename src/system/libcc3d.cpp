@@ -2372,12 +2372,32 @@ void ccPart::Init( ccPartChunk *chunk )
 ccEff::Init
 ================
 */
-#ifdef NON_MATCHING // 0013ba20 Init__5ccEffFP10ccEffChunki
 void ccEff::Init( ccEffChunk *chunk, int fogSw )
 {
-    // TODO
+    index = chunk->index;
+    pos[0] = 0.0f;
+    pos[1] = 0.0f;
+    pos[2] = 0.0f;
+    pos[3] = 1.0f;
+    scaleX = 1.0f;
+    scaleY = 1.0f;
+    transparency = 1.0f;
+    rotate = 0.0f;
+    color = 0x808080;
+    patNum = chunk->patNum;
+    pat = chunk->pat;
+    wh = chunk->wh;
+    x0 = chunk->x0;
+    x1 = chunk->x1;
+    y0 = chunk->y0;
+    y1 = chunk->y1;
+    zoffs = chunk->zoffs;
+    flag = chunk->flag;
+    tex.Set( (ccTexChunk *)chunk->texIndex->chunk );
+    prim = SCE_GS_SET_PRIM( SCE_GS_PRIM_TRISTRIP, 0, 1, (unsigned short)fogSw, 1, 0, 0, 0, 0 );
+    test = CC_TEST_DEFAULT;
+    SetBlendType( chunk->flag & 7 );
 }
-#endif
 
 /*
 ================
@@ -3008,18 +3028,70 @@ unsigned int ccModelDmaST_GetUseSize( unsigned int vertexNum )
     return size;
 }
 
+// invented names: what starts a strip's packet: the DMA tag, the VIF codes and the GIF tag they unpack
+struct ccStripTop
+{   // size 0x30
+    _sceDmaTag tag;                              // 0x00
+    unsigned int vif[4];                         // 0x10
+    unsigned long gifTag[2];                     // 0x20
+};
+
+// the first strip's offset in the VU's double buffer, by the buffer
+static int triOffsTbl[2] = { 0x276, 0xec };
+
 /*
 ================
 ccModelDmaTag_SetTag
 ================
 */
-#ifdef NON_MATCHING // 0013d930 ccModelDmaTag_SetTag__FP10_sceDmaTagUiUs
+#ifdef NON_MATCHING // 0013d930 ccModelDmaTag_SetTag__FP10_sceDmaTagUiUs OPEN: 8 of 108 words, referent: retail's relocations against the undefined VU1 program symbols carry their VU addresses, which the object's lack
 void ccModelDmaTag_SetTag( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type )
 {
-    int sk2;                                 // a3
-    int cnt;                                 // t6
-    int num;                                 // v0
-    // TODO
+    int sk2;
+    int cnt;
+    int num;
+
+    sk2 = ( ( type & 1 ) ? 0 : 1 ) + ( ( ( type & 1 ) ? 1 : 2 ) + 1 + ( ( type & 0x400 ) ? 0 : 1 ) );
+    *(u_long128 *)dp = 0;
+    dp->id = 0x10;
+    dp->qwc = 0;
+    dp->p[0] = 0x030000ec;
+    dp->p[1] = 0x0200018a;
+    dp += 1;
+    for ( cnt = 0, num = vertexNum; num > 0; cnt++, num -= 48 )
+    {
+        int size = num < 48 ? num : 48;
+        *(u_long128 *)dp = 0;
+        dp->id = 0x10;
+        dp->qwc = 2;
+        ( (ccStripTop *)dp )->vif[0] = 0;
+        ( (ccStripTop *)dp )->vif[1] = 0x10000000;
+        ( (ccStripTop *)dp )->vif[2] = 0x05000000;
+        ( (ccStripTop *)dp )->vif[3] = 0x6c01c000;
+        *(u_long128 *)( (ccStripTop *)dp )->gifTag = 0;
+        ( (ccStripTop *)dp )->gifTag[0] = (long)size | 0x4000000000008000;
+        ( (ccStripTop *)dp )->gifTag[1] = 0x512a;
+        dp += 3;
+        dp += sk2;
+        *(u_long128 *)dp = 0;
+        dp->id = 0x10;
+        dp->qwc = 0;
+        dp->p[0] = triOffsTbl[cnt & 1] | 0x04000000;
+        if ( type & 1 )
+        {
+            dp->p[1] = ( (int)( cnt == 0 ? mc02_Start00 : mc02_Start01 ) >> 3 ) | 0x14000000;
+        }
+        else
+        {
+            dp->p[1] = ( (int)( cnt == 0 ? mc01_Start00 : mc01_Start01 ) >> 3 ) | 0x14000000;
+        }
+        dp += 1;
+    }
+    *(u_long128 *)dp = 0;
+    dp->id = 0x60;
+    dp->qwc = 0;
+    dp->p[0] = 0;
+    dp->p[1] = 0x01000404;
 }
 #endif
 
@@ -3028,58 +3100,172 @@ void ccModelDmaTag_SetTag( _sceDmaTag *dp, unsigned int vertexNum, unsigned shor
 ccModelDmaTag_SetVertex
 ================
 */
-#ifdef NON_MATCHING // 0013dae0 ccModelDmaTag_SetVertex__FP10_sceDmaTagUiUsP16ccModelDmaVertex
-void ccModelDmaTag_SetVertex( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaVertex *vertexData )
+void ccModelDmaTag_SetVertex( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type,
+    ccModelDmaVertex *vertexData )
 {
-    int sk2;                                 // v1
-    int num;                                 // v0
-    // TODO
+    int sk2;
+    int cnt;
+    int num;
+
+    sk2 = ( ( type & 1 ) ? 1 : 2 ) + ( ( type & 1 ) ? 0 : 1 ) + ( ( type & 0x400 ) ? 0 : 1 ) + 1;
+    dp += 1;
+    for ( cnt = 0, num = vertexNum; num > 0; cnt++, num -= 48 )
+    {
+        int size = num < 48 ? num : 48;
+        dp += 3;
+        *(u_long128 *)dp = 0;
+        dp->id = 0x30;
+        dp->qwc = ( size * sizeof( ccModelDmaVertex ) + 15 ) >> 4;
+        dp->next = (_sceDmaTag *)&vertexData[cnt * 48];
+        dp->p[0] = 0x05000000;
+        dp->p[1] = ( size << 16 ) | 0x69008009;
+        dp += 1;
+        dp += sk2;
+    }
 }
-#endif
 
 /*
 ================
 ccModelDmaTag_SetNormal
 ================
 */
-#ifdef NON_MATCHING // 0013dba0 ccModelDmaTag_SetNormal__FP10_sceDmaTagUiUsP16ccModelDmaNormal
-void ccModelDmaTag_SetNormal( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaNormal *normalData )
+void ccModelDmaTag_SetNormal( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type,
+    ccModelDmaNormal *normalData )
 {
-    int sk2;                                 // v1
-    int num;                                 // v0
-    // TODO
+    int sk2;
+    int cnt;
+    int num;
+
+    if ( normalData == 0 )
+    {
+        return;
+    }
+    dp += 1;
+    sk2 = ( ( type & 1 ) ? 0 : 1 ) + ( ( type & 0x400 ) ? 0 : 1 ) + 1;
+    for ( cnt = 0, num = vertexNum; num > 0; cnt++, num -= 48 )
+    {
+        int size = num < 48 ? num : 48;
+        if ( type & 1 )
+        {
+            dp += 4;
+            *(u_long128 *)dp = 0;
+            dp->id = 0x30;
+            dp->qwc = ( size * sizeof( ccModelDmaNormal ) + 15 ) >> 4;
+            dp->next = (_sceDmaTag *)&normalData[cnt * 48];
+            dp->p[0] = 0x05000000;
+            dp->p[1] = ( size << 16 ) | 0x6e00800a;
+            dp += 1;
+        }
+        else
+        {
+            dp += 4;
+            *(u_long128 *)dp = 0;
+            dp->id = 0x10;
+            dp->qwc = 0;
+            dp->p[0] = 0x20000000;
+            dp->p[1] = 0x3f3f3f3f;
+            dp += 1;
+            *(u_long128 *)dp = 0;
+            dp->id = 0x30;
+            dp->qwc = ( size * sizeof( ccModelDmaNormal ) + 15 ) >> 4;
+            dp->next = (_sceDmaTag *)&normalData[cnt * 48];
+            dp->p[0] = 0x05000000;
+            dp->p[1] = ( size << 16 ) | 0x7e008009;
+            dp += 1;
+        }
+        dp += sk2;
+    }
 }
-#endif
 
 /*
 ================
 ccModelDmaTag_SetColor
 ================
 */
-#ifdef NON_MATCHING // 0013dcc0 ccModelDmaTag_SetColor__FP10_sceDmaTagUiUsP15ccModelDmaColor
-void ccModelDmaTag_SetColor( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaColor *colorData )
+void ccModelDmaTag_SetColor( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type,
+    ccModelDmaColor *colorData )
 {
-    int sk2;                                 // a2
-    int sk1;                                 // t2
-    int num;                                 // v0
-    static colorTbl defaultDmaColorData[4];         // 0x0034ac10
-    // TODO
+    int sk2;
+    int sk1;
+    int cnt;
+    int num;
+    static colorTbl defaultDmaColorData[4] = {
+        { { 0x80808080, 0x80808080, 0x80808080, 0x80808080 } },
+        { { 0x80808080, 0x80808080, 0x80808080, 0x80808080 } },
+        { { 0x80808080, 0x80808080, 0x80808080, 0x80808080 } },
+        { { 0x80808080, 0x80808080, 0x80808080, 0x80808080 } },
+    };
+
+    if ( type & 1 )
+    {
+        return;
+    }
+    sk1 = ( ( type & 1 ) ? 1 : 2 ) + 4;
+    sk2 = ( ( type & 0x400 ) ? 0 : 1 ) + 1;
+    dp += 1;
+    if ( type & 0x200 )
+    {
+        for ( num = vertexNum; num > 0; num -= 48 )
+        {
+            dp += sk1;
+            *(u_long128 *)dp = 0;
+            dp->id = 0x30;
+            dp->qwc = 3;
+            dp->next = (_sceDmaTag *)defaultDmaColorData;
+            dp->p[0] = 0x05000000;
+            dp->p[1] = 0x6230c00a;
+            dp += 1;
+            dp += sk2;
+        }
+    }
+    else
+    {
+        for ( cnt = 0, num = vertexNum; num > 0; cnt++, num -= 48 )
+        {
+            int size = num < 48 ? num : 48;
+            dp += sk1;
+            *(u_long128 *)dp = 0;
+            dp->id = 0x30;
+            dp->qwc = ( size * sizeof( ccModelDmaColor ) + 15 ) >> 4;
+            dp->next = (_sceDmaTag *)&colorData[cnt * 48];
+            dp->p[0] = 0x05000000;
+            dp->p[1] = ( size << 16 ) | 0x6e00c00a;
+            dp += 1;
+            dp += sk2;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccModelDmaTag_SetST
 ================
 */
-#ifdef NON_MATCHING // 0013dde0 ccModelDmaTag_SetST__FP10_sceDmaTagUiUsP12ccModelDmaST
 void ccModelDmaTag_SetST( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaST *stData )
 {
-    int sk1;                                 // v1
-    int num;                                 // v0
-    // TODO
+    int sk1;
+    int cnt;
+    int num;
+
+    if ( type & 0x400 )
+    {
+        return;
+    }
+    sk1 = ( ( type & 1 ) ? 1 : 2 ) + 4 + ( ( type & 1 ) ? 0 : 1 );
+    dp += 1;
+    for ( cnt = 0, num = vertexNum; num > 0; cnt++, num -= 48 )
+    {
+        int size = num < 48 ? num : 48;
+        dp += sk1;
+        *(u_long128 *)dp = 0;
+        dp->id = 0x30;
+        dp->qwc = ( size * sizeof( ccModelDmaST ) + 15 ) >> 4;
+        dp->next = (_sceDmaTag *)&stData[cnt * 48];
+        dp->p[0] = 0x05000001;
+        dp->p[1] = ( size << 16 ) | 0x6500c00b;
+        dp += 2;
+    }
 }
-#endif
 
 /*
 ================
