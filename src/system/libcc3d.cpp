@@ -1273,18 +1273,86 @@ ccLight *ccCreateLight( ccLightChunk *chunk )
 ccSetColor
 ================
 */
-#ifdef NON_MATCHING // 00138b60 ccSetColor__FPfUif
+#ifdef NON_MATCHING // 00138b60 ccSetColor__FPfUif OPEN: 4 of 148 words, register/schedule: after the division retail scales h first (reusing its constant register for 1/255), this build scales v first
 void ccSetColor( float *vec, unsigned int col, float rate )
 {
-    int i;                                   // a2
-    float p3;                                // sp+64
-    float p2;                                // $f1
-    float p1;                                // $f2
-    float v;                                 // $f4
-    float s;                                 // $f3
-    float h;                                 // $f2
-    S *s;                                    // v0
-    // TODO
+    struct S
+    {
+        int col[4];
+        float fcol[4];
+    };
+    int i;
+    float p3;
+    float p2;
+    float p1;
+    float s;
+    float v;
+    float h;
+
+    if ( ( col >> 24 ) == 0 )
+    {
+        S *s = (S *)ccSpadAlloc( sizeof( S ) );
+        s->col[0] = col & 0xff;
+        s->col[1] = ( col >> 8 ) & 0xff;
+        s->col[2] = ( col >> 16 ) & 0xff;
+        s->col[3] = 0;
+        sceVu0ITOF0Vector( s->fcol, s->col );
+        if ( rate == 1.0f )
+        {
+            sceVu0ScaleVector( vec, s->fcol, 1.0f / 255.0f );
+        }
+        else
+        {
+            sceVu0ScaleVector( vec, s->fcol, rate / 255.0f );
+        }
+        ccSpadFree( s );
+    }
+    else
+    {
+        i = ( col & 0xff ) * 6;
+        h = i & 0xff;
+        s = ( col >> 8 ) & 0xff;
+        v = ( col >> 16 ) & 0xff;
+        h *= 1.0f / 256.0f;
+        v *= rate / 255.0f;
+        s *= 1.0f / 255.0f;
+        p1 = v * ( 1.0f - s );
+        p2 = v * ( 1.0f - s * h );
+        p3 = v * ( 1.0f + s * h - s );
+        switch ( i / 256 )
+        {
+        case 0:
+            vec[0] = v;
+            vec[1] = p3;
+            vec[2] = p1;
+            break;
+        case 1:
+            vec[0] = p2;
+            vec[1] = v;
+            vec[2] = p1;
+            break;
+        case 2:
+            vec[0] = p1;
+            vec[1] = v;
+            vec[2] = p3;
+            break;
+        case 3:
+            vec[0] = p1;
+            vec[1] = p2;
+            vec[2] = v;
+            break;
+        case 4:
+            vec[0] = p3;
+            vec[1] = p1;
+            vec[2] = v;
+            break;
+        case 5:
+            vec[0] = v;
+            vec[1] = p1;
+            vec[2] = p2;
+            break;
+        }
+    }
 }
 #endif
 
