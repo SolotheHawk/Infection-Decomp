@@ -2126,10 +2126,13 @@ void ccObj::SetModel( ccModel *model )
 ccObj::SetRenderState
 ================
 */
-#ifdef NON_MATCHING // 0013b970 SetRenderState__5ccObjF20CC_RENDER_STATE_TYPEi
+#ifdef NON_MATCHING // 0013b970 SetRenderState__5ccObjF20CC_RENDER_STATE_TYPEi MATCH-PENDING: byte-exact in the parked build, where the parked ccModel::SetRenderState is there to inline
 void ccObj::SetRenderState( CC_RENDER_STATE_TYPE state, int value )
 {
-    // TODO
+    if ( model )
+    {
+        model->SetRenderState( state, value );
+    }
 }
 #endif
 
@@ -2175,10 +2178,25 @@ void ccEff::ChangeClut( ccClutChunk *clutChunk, ccClutChunk *chunk )
 ccEff::SetRenderState
 ================
 */
-#ifdef NON_MATCHING // 0013bb40 SetRenderState__5ccEffF20CC_RENDER_STATE_TYPEi
+#ifdef NON_MATCHING // 0013bb40 SetRenderState__5ccEffF20CC_RENDER_STATE_TYPEi OPEN: 42 of 47 words, register/schedule: retail copies the S_ZENABLE case's first shift into the branch's delay slot and keeps the unreachable original; this build moves it (the copies inlined elsewhere match)
 void ccEff::SetRenderState( CC_RENDER_STATE_TYPE state, int value )
 {
-    // TODO
+    switch ( state )
+    {
+    case S_ZENABLE:
+        test = ( test & ~(unsigned long)CC_TEST_ZTE ) | ( (long)value << 16 );
+        break;
+    case S_ZWRITEENABLE:
+        if ( value == 0 )
+        {
+            test = ( test & ~(unsigned long)CC_TEST_ALPHA ) | CC_TEST_ALPHA_NOZ;
+        }
+        else
+        {
+            test = ( test & ~(unsigned long)CC_TEST_ALPHA ) | CC_TEST_ALPHA_Z;
+        }
+        break;
+    }
 }
 #endif
 
@@ -2187,10 +2205,20 @@ void ccEff::SetRenderState( CC_RENDER_STATE_TYPE state, int value )
 ccEff::SetBlendType
 ================
 */
-#ifdef NON_MATCHING // 0013bc00 SetBlendType__5ccEffFi
+#ifdef NON_MATCHING // 0013bc00 SetBlendType__5ccEffFi MATCH-PENDING: byte-exact in the parked build, where the parked ccEff::SetRenderState is there to inline
 void ccEff::SetBlendType( int type )
 {
-    // TODO
+    *(unsigned long *)&alpha = alphaBlendTbl[type];
+    if ( type == 0 )
+    {
+        SetRenderState( S_ZWRITEENABLE, 1 );
+        flag &= ~CC_MODEL_BLEND;
+    }
+    else
+    {
+        SetRenderState( S_ZWRITEENABLE, 0 );
+        flag |= CC_MODEL_BLEND;
+    }
 }
 #endif
 
@@ -2234,12 +2262,24 @@ void ccEff::Draw( unsigned short patNum )
 ccEffObj::Init
 ================
 */
-#ifdef NON_MATCHING // 0013c330 Init__8ccEffObjFP10ccEffChunk
 void ccEffObj::Init( ccEffChunk *chunk )
 {
-    // TODO
+    eff.Init( chunk, 1 );
+    ccstag = CC_CCS_EFFECT;
+    pat = 0;
+    if ( chunk->succession & CC_CHUNK_TP_INHERIT )
+    {
+        flag |= CC_COORD_TP_INHERIT;
+    }
+    if ( chunk->succession & CC_CHUNK_PART )
+    {
+        partFlag = 1;
+    }
+    else
+    {
+        partFlag = 0;
+    }
 }
-#endif
 
 /*
 ================
@@ -2256,10 +2296,10 @@ void ccEffObj::ChangeClut( ccClutChunk *clutChunk, ccClutChunk *chunk )
 ccEffObj::SetRenderState
 ================
 */
-#ifdef NON_MATCHING // 0013c3d0 SetRenderState__8ccEffObjF20CC_RENDER_STATE_TYPEi
+#ifdef NON_MATCHING // 0013c3d0 SetRenderState__8ccEffObjF20CC_RENDER_STATE_TYPEi MATCH-PENDING: byte-exact in the parked build, where the parked ccEff::SetRenderState is there to inline
 void ccEffObj::SetRenderState( CC_RENDER_STATE_TYPE state, int value )
 {
-    // TODO
+    eff.SetRenderState( state, value );
 }
 #endif
 
