@@ -1,5 +1,6 @@
 // libcc3d.cpp -- the 3D object library: textures, CLUTs, coordinates, cameras, lights, models, effects and clumps
 
+#include <math.h>
 #include "system/libcc3d.h"
 #include "system/sysblt.h"
 #include "system/sysmem.h"
@@ -117,6 +118,9 @@ inline ccBltData::~ccBltData()
 // invented names: ccEffObj::pat past the last pattern, and just restarted
 #define CC_EFF_PAT_END      0xffff
 #define CC_EFF_PAT_START    0xfffe
+
+// invented name: a light no brighter than this lights nothing
+#define CC_LIGHT_MIN_INTENSITY  0.0078125f
 
 // defined here and not in shadow.h: see the declaration there
 inline ccShadowModel::ccShadowModel( ccModelChunk *chunk ) : ccModel( chunk ) {}
@@ -1289,13 +1293,22 @@ void ccSetColor( float *vec, unsigned int col, float rate )
 ccSetBlendColor
 ================
 */
-#ifdef NON_MATCHING // 00138db0 ccSetBlendColor__FPfUiUif
 void ccSetBlendColor( float *color, unsigned int col1, unsigned int col2, float rate )
 {
-    S *s;                                    // v0
-    // TODO
+    struct S
+    {
+        float col1[4];
+        float col2[4];
+    };
+
+    S *s = (S *)ccSpadAlloc( sizeof( S ) );
+    ccSetColor( s->col1, col1, 1.0f - rate );
+    ccSetColor( s->col2, col2, rate );
+    color[0] = s->col1[0] + s->col2[0];
+    color[1] = s->col1[1] + s->col2[1];
+    color[2] = s->col1[2] + s->col2[2];
+    ccSpadFree( s );
 }
-#endif
 
 /*
 ================
@@ -1441,29 +1454,44 @@ void ccDistantLight::Init( ccLightChunk * )
     intensity = 1.0f;
 }
 
+// in the unit and not in libcc3d.h, which cannot include lightVector's header
+inline void ccDistantLight::UpdateDirc()
+{
+    if ( matCalcSW )
+    {
+        UpdateLWMatrix();
+        sceVu0ApplyMatrix( dirc, lwMatrix, lightVector );
+        matCalcSW = 0;
+    }
+}
+
 /*
 ================
 ccDistantLight::CheckRange
 ================
 */
-#ifdef NON_MATCHING // 00139170 CheckRange__14ccDistantLightFP14ccLightSetInfoPf
 int ccDistantLight::CheckRange( ccLightSetInfo *setInfo, float * )
 {
-    // TODO
+    if ( intensity <= CC_LIGHT_MIN_INTENSITY )
+    {
+        return 0;
+    }
+    UpdateDirc();
+    sceVu0CopyVector( setInfo->normal, dirc );
+    sceVu0ScaleVector( setInfo->color, color, intensity );
+    return 1;
 }
-#endif
 
 /*
 ================
 ccDistantLight::GetDirc
 ================
 */
-#ifdef NON_MATCHING // 00139240 GetDirc__14ccDistantLightFPf
 void ccDistantLight::GetDirc( float *d )
 {
-    // TODO
+    UpdateDirc();
+    sceVu0CopyVector( d, dirc );
 }
-#endif
 
 /*
 ================
@@ -1486,15 +1514,61 @@ void ccDirectLight::Init( ccLightChunk * )
 ccDirectLight::CheckRange
 ================
 */
-#ifdef NON_MATCHING // 00139330 CheckRange__13ccDirectLightFP14ccLightSetInfoPf
 int ccDirectLight::CheckRange( ccLightSetInfo *setInfo, float *checkPos )
 {
-    float v;                                 // $f20
-    float rr;                                // sp+96
-    S *s;                                    // v0
-    // TODO
+    struct S
+    {
+        float v[4];
+    };
+    float v;
+    float rr;
+
+    if ( intensity <= CC_LIGHT_MIN_INTENSITY )
+    {
+        return 0;
+    }
+    S *s = (S *)ccSpadAlloc( sizeof( S ) );
+    sceVu0ApplyMatrix( s->v, GetInvertMatrix(), checkPos );
+    s->v[2] = -s->v[2];
+    if ( s->v[2] < 0.0f )
+    {
+        goto fail;
+    }
+    if ( farDownEnd != 0.0f && s->v[2] > farDownEnd )
+    {
+        goto fail;
+    }
+    rr = s->v[0] * s->v[0] + s->v[1] * s->v[1];
+    if ( rr > fallOff2 )
+    {
+        goto fail;
+    }
+    if ( farDownEnd != 0.0f && s->v[2] > farDownStart )
+    {
+        v = intensity * ( farDownEnd - s->v[2] ) / ( farDownEnd - farDownStart );
+    }
+    else
+    {
+        v = intensity;
+    }
+    rr = sqrtf( rr );
+    if ( rr > hotSpot )
+    {
+        v = v * ( fallOff - rr ) / ( fallOff - hotSpot );
+    }
+    if ( v <= CC_LIGHT_MIN_INTENSITY )
+    {
+        goto fail;
+    }
+    sceVu0ApplyMatrix( setInfo->normal, lwMatrix, lightVector );
+    sceVu0ScaleVector( setInfo->color, color, v );
+    ccSpadFree( s );
+    return 1;
+
+fail:
+    ccSpadFree( s );
+    return 0;
 }
-#endif
 
 /*
 ================
@@ -1517,17 +1591,64 @@ void ccSpotLight::Init( ccLightChunk * )
 ccSpotLight::CheckRange
 ================
 */
-#ifdef NON_MATCHING // 001395b0 CheckRange__11ccSpotLightFP14ccLightSetInfoPf
 int ccSpotLight::CheckRange( ccLightSetInfo *setInfo, float *checkPos )
 {
-    float hotSpotR;                          // $f2
-    float v;                                 // $f20
-    float fallOffR;                          // $f4
-    float r;                                 // sp+96
-    S *s;                                    // v0
-    // TODO
+    struct S
+    {
+        float v[4];
+    };
+    float hotSpotR;
+    float v;
+    float fallOffR;
+    float r;
+
+    if ( intensity <= CC_LIGHT_MIN_INTENSITY )
+    {
+        return 0;
+    }
+    S *s = (S *)ccSpadAlloc( sizeof( S ) );
+    sceVu0ApplyMatrix( s->v, GetInvertMatrix(), checkPos );
+    s->v[2] = -s->v[2];
+    if ( s->v[2] < 0.0f )
+    {
+        goto fail;
+    }
+    if ( farDownEnd != 0.0f && s->v[2] > farDownEnd )
+    {
+        goto fail;
+    }
+    r = sqrtf( s->v[0] * s->v[0] + s->v[1] * s->v[1] );
+    fallOffR = fallOffTan * s->v[2];
+    if ( r > fallOffR )
+    {
+        goto fail;
+    }
+    if ( farDownEnd != 0.0f && s->v[2] > farDownStart )
+    {
+        v = intensity * ( farDownEnd - s->v[2] ) / ( farDownEnd - farDownStart );
+    }
+    else
+    {
+        v = intensity;
+    }
+    hotSpotR = hotSpotTan * s->v[2];
+    if ( r > hotSpotR )
+    {
+        v = v * ( fallOffR - r ) / ( fallOffR - hotSpotR );
+    }
+    if ( v <= CC_LIGHT_MIN_INTENSITY )
+    {
+        goto fail;
+    }
+    sceVu0ApplyMatrix( setInfo->normal, lwMatrix, lightVector );
+    sceVu0ScaleVector( setInfo->color, color, v );
+    ccSpadFree( s );
+    return 1;
+
+fail:
+    ccSpadFree( s );
+    return 0;
 }
-#endif
 
 /*
 ================
@@ -1547,15 +1668,57 @@ void ccOmniLight::Init( ccLightChunk * )
 ccOmniLight::CheckRange
 ================
 */
-#ifdef NON_MATCHING // 00139830 CheckRange__11ccOmniLightFP14ccLightSetInfoPf
 int ccOmniLight::CheckRange( ccLightSetInfo *setInfo, float *checkPos )
 {
-    float r;                                 // sp+96
-    float v;                                 // $f20
-    S *s;                                    // v0
-    // TODO
+    struct S
+    {
+        float v[4];
+        float sq[4];
+    };
+    float r;
+    float v;
+
+    if ( intensity <= CC_LIGHT_MIN_INTENSITY )
+    {
+        return 0;
+    }
+    S *s = (S *)ccSpadAlloc( sizeof( S ) );
+    sceVu0SubVector( s->v, checkPos, GetLWMatrix()[3] );
+    sceVu0MulVector( s->sq, s->v, s->v );
+    r = s->sq[0] + s->sq[1] + s->sq[2];
+    if ( farDownEnd != 0.0f )
+    {
+        if ( r > farDownEnd2 )
+        {
+            goto fail;
+        }
+        r = sqrtf( r );
+        if ( r > farDownStart )
+        {
+            v = intensity * ( farDownEnd - r ) / ( farDownEnd - farDownStart );
+            if ( v <= CC_LIGHT_MIN_INTENSITY )
+            {
+                goto fail;
+            }
+        }
+        else
+        {
+            v = intensity;
+        }
+    }
+    else
+    {
+        v = intensity;
+    }
+    sceVu0Normalize( setInfo->normal, s->v );
+    sceVu0ScaleVector( setInfo->color, color, v );
+    ccSpadFree( s );
+    return 1;
+
+fail:
+    ccSpadFree( s );
+    return 0;
 }
-#endif
 
 /*
 ================
@@ -2724,13 +2887,14 @@ void ccClump::SetTransparency( float t )
 ccModelDmaTag_GetUseSize
 ================
 */
-#ifdef NON_MATCHING // 0013d850 ccModelDmaTag_GetUseSize__FUiUs
 unsigned int ccModelDmaTag_GetUseSize( unsigned int vertexNum, unsigned short type )
 {
-    unsigned int n;                          // v1
-    // TODO
+    unsigned int n;
+
+    n = ( vertexNum + 47 ) / 48;
+    return ( n * ( ( ( type & 1 ) ? 1 : 2 ) + 5 + ( ( type & 1 ) ? 0 : 1 ) + ( ( type & 0x400 ) ? 0 : 1 ) ) + 2 )
+        * 16;
 }
-#endif
 
 /*
 ================
@@ -2866,12 +3030,14 @@ void ccModelDmaTag_SetST( _sceDmaTag *dp, unsigned int vertexNum, unsigned short
 ccModelDmaData_SetDmaTag
 ================
 */
-#ifdef NON_MATCHING // 0013de90 ccModelDmaData_SetDmaTag__FP6ccMmatUs
 void ccModelDmaData_SetDmaTag( ccMmat *mmat, unsigned short type )
 {
-    // TODO
+    ccModelDmaTag_SetTag( mmat->dmaTagData, mmat->vertexNum, type );
+    ccModelDmaTag_SetVertex( mmat->dmaTagData, mmat->vertexNum, type, mmat->vertexData );
+    ccModelDmaTag_SetNormal( mmat->dmaTagData, mmat->vertexNum, type, mmat->normalData );
+    ccModelDmaTag_SetColor( mmat->dmaTagData, mmat->vertexNum, type, mmat->colorData );
+    ccModelDmaTag_SetST( mmat->dmaTagData, mmat->vertexNum, type, mmat->stData );
 }
-#endif
 
 /*
 ================
