@@ -1206,32 +1206,10 @@ public:
     // inline constructor (retail has no out-of-line copy: ccCreateLight)
     ccDirectLight( ccLightChunk *chunk ) : ccLight( chunk, 0 ) { Init( chunk ); }
     // invented names: the inverse of lwMatrix, worked out again when lwMatrix is stale (retail inlines
-    // them in CheckRange)
-    void UpdateInvertMatrix()
-    {
-        if ( matCalcSW )
-        {
-            matCalcSW = 1;
-            if ( parent == 0 )
-            {
-                sceVu0CopyMatrix( lwMatrix, ccCoord::matrix );
-                sceVu0InversMatrix( invertMatrix, lwMatrix );
-            }
-            else
-            {
-                _SetLWMatrix();
-                sceVu0InversMatrix( invertMatrix, lwMatrix );
-            }
-        }
-    }
-    float (*GetInvertMatrix())[4]
-    {
-        if ( matCalcSW )
-        {
-            UpdateInvertMatrix();
-        }
-        return invertMatrix;
-    }
+    // them in CheckRange); the bodies are in libcc3d.cpp, since here they change how EVENTAREA01's
+    // constructor compiles
+    void UpdateInvertMatrix();
+    float (*GetInvertMatrix())[4];
     virtual ~ccDirectLight();
     virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
     void Init( ccLightChunk * );
@@ -1355,32 +1333,10 @@ public:
     // inline constructor (retail has no out-of-line copy: ccCreateLight)
     ccSpotLight( ccLightChunk *chunk ) : ccLight( chunk, 0 ) { Init( chunk ); }
     // invented names: the inverse of lwMatrix, worked out again when lwMatrix is stale (retail inlines
-    // them in CheckRange)
-    void UpdateInvertMatrix()
-    {
-        if ( matCalcSW )
-        {
-            matCalcSW = 1;
-            if ( parent == 0 )
-            {
-                sceVu0CopyMatrix( lwMatrix, ccCoord::matrix );
-                sceVu0InversMatrix( invertMatrix, lwMatrix );
-            }
-            else
-            {
-                _SetLWMatrix();
-                sceVu0InversMatrix( invertMatrix, lwMatrix );
-            }
-        }
-    }
-    float (*GetInvertMatrix())[4]
-    {
-        if ( matCalcSW )
-        {
-            UpdateInvertMatrix();
-        }
-        return invertMatrix;
-    }
+    // them in CheckRange); the bodies are in libcc3d.cpp, since here they change how EVENTAREA01's
+    // constructor compiles
+    void UpdateInvertMatrix();
+    float (*GetInvertMatrix())[4];
     virtual ~ccSpotLight();
     virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
     void Init( ccLightChunk * );
