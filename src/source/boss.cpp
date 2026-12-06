@@ -630,6 +630,7 @@ void ccBoss::Move()
 ccBoss::Affect
 ================
 */
+#ifdef NON_MATCHING // 0045c730 Affect__6ccBossFv OPEN: 231 of 235 words, size/frame: retail keeps a fifth saved register (s3, a sign-extended copy of the damage that ccEntryFlyFontNew, the p0 < 0 test and the cheatHP branch use while the other branch reads s2), which suggests a short-parameter inline helper; the switch chain itself matches
 void ccBoss::Affect()
 {
     short p0;
@@ -719,6 +720,7 @@ void ccBoss::Affect()
         break;
     }
 }
+#endif
 
 /*
 ================
