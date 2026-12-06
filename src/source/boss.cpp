@@ -6,6 +6,7 @@
 #include "source/calc.h"
 #include "source/camera.h"
 #include "source/player.h"
+#include "source/sndlib.h"
 #include "source/boss02.h"
 #include "source/boss03.h"
 #include "source/boss04.h"
@@ -27,6 +28,7 @@
 #include "source/world_man.h"
 #include "system/fade.h"
 #include "system/syslayer.h"
+#include "system/sysview.h"
 #include "system/sysdrawenv.h"
 #include <math.h>
 #include <string.h>
@@ -1036,12 +1038,15 @@ void ccBoss::UnlockPlayer()
 ccBoss::BeginStageEffect
 ================
 */
-#ifdef NON_MATCHING // 0045e8d0 BeginStageEffect__6ccBossFiiii
 int ccBoss::BeginStageEffect( int rgba, int t0, int t1, int t2 )
 {
-    // TODO
+    if ( useStageEff )
+    {
+        bStageEffFlag = 1;
+        return scStageFade->EntryFlash3( t0, t1, t2, rgba, 0.0f, 0.0f, 512.0f, 384.0f );
+    }
+    return -1;
 }
-#endif
 
 /*
 ================
@@ -1062,22 +1067,40 @@ int ccBoss::CheckStageEffect( int id )
 ccBoss::EndStageEffect
 ================
 */
-#ifdef NON_MATCHING // 0045e9b0 EndStageEffect__6ccBossFRiii
 void ccBoss::EndStageEffect( int &id, int rgba, int t )
 {
-    // TODO
+    if ( useStageEff )
+    {
+        if ( CheckStageEffect( id ) )
+        {
+            scStageFade->DeleteFade( id );
+            if ( t > 0 )
+            {
+                bStageEffFlag = 0;
+                scStageFade->EntryFlash( t, rgba, 0.0f, 0.0f, 512.0f, 384.0f );
+            }
+            id = -1;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBoss::InitStageEffect
 ================
 */
-#ifdef NON_MATCHING // 0045eac0 InitStageEffect__6ccBossFv
+#ifdef NON_MATCHING // 0045eac0 InitStageEffect__6ccBossFv OPEN: 74 of 87 words, control flow: retail's inline new ccLayer also clears the sort list (sw zero,40) before the packet-controller-only constructor path's store; ccLayer's default constructor leaves it uninitialised
 void ccBoss::InitStageEffect()
 {
-    // TODO
+    stageLayer = new ccLayer;
+    scStageFade = new ccScFade;
+    stageLayer->Init( 2, sysLayer.view );
+    stageLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    scStageFade->Init();
+    scStageFade->layer = stageLayer;
+    useStageEff = 1;
+    bStageEffFlag = 0;
+    stageSW = 1;
 }
 #endif
 
@@ -1166,14 +1189,34 @@ void ccBoss::OffBossCamera()
 ccBoss::BeginDeadEffect
 ================
 */
-#ifdef NON_MATCHING // 0045ee90 BeginDeadEffect__6ccBossFff
+#ifdef NON_MATCHING // 0045ee90 BeginDeadEffect__6ccBossFff OPEN: 2 of 126 words, register/schedule: the boss-id range test's second slti lands in v0 where retail uses at
 ccIBossEff *ccBoss::BeginDeadEffect( float dist, float height )
 {
-    short bossID;                            // v0
-    float mat[4][4];                         // sp+80
-    float cp[4];                             // sp+64
-    float offset[4];                         // sp+48
-    // TODO
+    short bossID;
+    float offset[4];
+    float cp[4];
+    float mat[4][4];
+
+    ccVu0ClearVector( offset );
+    sceVu0UnitMatrix( mat );
+    offset[0] = dist;
+    offset[2] = height;
+    sceVu0RotMatrixZ( mat, mat, dirc[2] );
+    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+    sceVu0ApplyMatrix( offset, mat, offset );
+    sceVu0AddVector( cp, posP, offset );
+    ccTransPosP2W( cp, cp );
+    OffBossCamera();
+    changeCamera( 3 );
+    cameraSetPos( cp, 3 );
+    cameraSetView( pos, camID );
+    LockPlayer( 0 );
+    bossID = base->id;
+    if ( bossID < 7 || bossID >= 10 )
+    {
+        ccSqFade( 0, 0, 30, 3 );
+    }
+    return ccGetBossEffAdrs( ccBossEffDeadCreate( pos, pos, 0 ) );
 }
 #endif
 
