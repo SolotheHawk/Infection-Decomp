@@ -23,7 +23,6 @@ static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, un
 // the stream header the decoder collects before the audio data: SpuStreamHeader, then SpuStreamBody
 #define AUDIO_HDR_SIZE ( sizeof( SpuStreamHeader ) + sizeof( SpuStreamBody ) )
 
-extern "C" char _SDA_BASE_[];   // initAll (open): retail addresses gp+0 with no relocation
 static char _0_buf[2048];
 static unsigned char *mpegWork;
 static u_long128 *viBufData;
@@ -767,7 +766,7 @@ int strFileOpen( StrFile *file, char *filename )
     sceCdRMode mode;
     char fn[256];
     char fn2[128];
-    int ret;
+    int ret = 0;                             // recorded in the debug info; nothing reads it
     file->isOnCD = 1;
     strcpy( fn2, filename );
     strupr( fn2 );
@@ -942,19 +941,72 @@ void viBufBeginPut( ViBuf *f, unsigned char * *ptr0, int *len0, unsigned char * 
 viBufAddDMA
 ================
 */
-#ifdef NON_MATCHING // 0040bb00 viBufAddDMA__FP5ViBuf
+#ifdef NON_MATCHING // 0040bb00 viBufAddDMA__FP5ViBuf OPEN: 35 of 200 words, register/schedule: the tag stores compute the address after the value in retail; i and the loop temporaries land in a3/a2 instead of a2/a3
 int viBufAddDMA( ViBuf *f )
 {
     int read_n;                              // v0
     int read_start;                          // v0
     int consume;                             // v1
-    int isNewData;                           // s1
     unsigned int d4chcr;                     // s0
+    int isNewData;                           // s1
     int last;                                // a2
     int id;                                  // v0
     int index;                               // v0
     int i;                                   // a2
-    // TODO
+    isNewData = 0;
+    WaitSema( f->sema );
+    if ( f->isActive == 0 )
+    {
+        return 0;
+    }
+    DIntr();
+    DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
+    *D4_CHCR = 5;
+    DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
+    EIntr();
+    d4chcr = *D4_CHCR;
+    read_start = *D4_MADR;
+    if ( read_start == (int)( (unsigned int)f->tag + ( f->n + 1 ) * 16 & 0x0fffffff ) )
+    {
+        read_start = 0;
+    }
+    else
+    {
+        read_start = ( (unsigned int)read_start - (unsigned int)f->data ) >> 11;
+    }
+    consume = ( read_start + f->n - f->dmaStart ) % f->n;
+    f->dmaStart = ( f->dmaStart + consume ) % f->n;
+    f->dmaN -= consume;
+    index = ( f->dmaStart + f->dmaN ) % f->n;
+    read_n = f->readBytes / 2048;
+    f->readBytes %= 2048;
+    if ( read_n > 0 )
+    {
+        last = ( f->n + ( f->dmaStart + f->dmaN - 1 ) ) % f->n;
+        ( (QWORD *)f->tag )[last].l[0] = (unsigned long)( (unsigned int)f->data + last * 2048 ) << 32 | 0x30000080;
+        isNewData = 1;
+    }
+    for ( i = 0; i < read_n; i++ )
+    {
+        id = i == read_n - 1 ? 0 : 3;
+        ( (QWORD *)f->tag )[index].l[0] = (unsigned long)( (unsigned int)f->data + index * 2048 ) << 32 | (unsigned long)id << 28 | 0x80;
+        index = ( index + 1 ) % f->n;
+    }
+    f->dmaN += read_n;
+    if ( f->dmaN != 0 )
+    {
+        if ( isNewData )
+        {
+            d4chcr = d4chcr & 0x0fffffff | 0x30000000;
+        }
+        DIntr();
+        DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
+        *D4_CHCR = d4chcr | 0x100;
+        DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
+        EIntr();
+    }
+    SignalSema( f->sema );
+    return 1;
 }
 #endif
 
@@ -1075,23 +1127,53 @@ int viBufModifyPts( ViBuf *f, TimeStamp *new_ts )
 viBufGetTs
 ================
 */
-#ifdef NON_MATCHING // 0040c520 viBufGetTs__FP5ViBufP9TimeStamp
+#ifdef NON_MATCHING // 0040c520 viBufGetTs__FP5ViBufP9TimeStamp OPEN: 53 of 118 words, register/schedule: d4madr/ipubp/bp and isEnd land in other registers than retail, and the second modulo is signed in retail
 int viBufGetTs( ViBuf *f, TimeStamp *ts )
 {
-    int rd;                                  // a3
-    int i;                                   // a1
-    int wt;                                  // a0
-    int tscount;                             // v1
-    int isEnd;                               // s4
-    int datasize;                            // v0
-    unsigned int stop;                       // v0
-    unsigned int d4madr_next;                // v0
-    int ifc;                                 // v0
-    int fp;                                  // v0
-    int bp;                                  // s3
-    unsigned int ipubp;                      // a1
     unsigned int d4madr;                     // v1
-    // TODO
+    unsigned int ipubp;                      // a1
+    int bp;                                  // s3
+    int fp;                                  // v0
+    int ifc;                                 // v0
+    unsigned int d4madr_next;                // v0
+    unsigned int stop;                       // v0
+    int datasize;                            // v0
+    int isEnd;                               // s4
+    int tscount;                             // v1
+    int wt;                                  // a0
+    int i;                                   // a1
+    int rd;                                  // a3
+
+    d4madr = *D4_MADR;
+    ipubp = *IPU_BP;
+    stop = f->env.ipubp;
+    bp = stop & 0x7f;
+    fp = ( ipubp >> 16 ) & 3;
+    ifc = ( ipubp >> 8 ) & 0xf;
+    d4madr_next = d4madr - ( fp + ifc ) * 16;
+    datasize = f->n << 11;
+    isEnd = 0;
+    WaitSema( f->sema );
+    ts->pts = -1;
+    ts->dts = -1;
+    stop = ( datasize + ( d4madr_next + ( bp >> 3 ) ) - (unsigned int)f->data ) % datasize;
+    tscount = f->count_ts;
+    wt = f->wt_ts;
+    for ( i = 0; i < tscount && !isEnd; i++ )
+    {
+        rd = ( i + ( f->n_ts + ( wt - tscount ) ) ) % f->n_ts;
+        if ( ( (int)stop + datasize - f->ts[rd].pos ) % datasize < f->ts[rd].len )
+        {
+            ts->pts = f->ts[rd].pts;
+            ts->dts = f->ts[rd].dts;
+            f->ts[rd].pts = -1;
+            f->ts[rd].dts = -1;
+            isEnd = 1;
+            f->count_ts -= f->count_ts > 0 ? isEnd : f->count_ts;
+        }
+    }
+    SignalSema( f->sema );
+    return 1;
 }
 #endif
 

@@ -23,6 +23,9 @@ int WaitSema( int semaId );
 int DIntr( void );
 int EIntr( void );
 int iSuspendThread( int threadId );
+
+// the linker-defined small-data base: retail addresses it as gp+0 with no relocation
+extern char _SDA_BASE_[];
 int DisableDmac( int dmac_ch );
 int EnableDmac( int dmac_ch );
 int AddDmacHandler( int dmac_ch, int ( *handler )( int ), int next );
