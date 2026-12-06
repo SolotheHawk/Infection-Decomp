@@ -405,9 +405,9 @@ ccRegisterEnemyOne
 */
 void ccRegisterEnemyOne( int lid )
 {
+    ccEntry *ent;
     int did;
     int mid;
-    ccEntry *ent;
 
     ent = &enemyTbl[lid].entry;
     ent->exist = 1;
@@ -431,16 +431,32 @@ void ccRegisterEnemyOne( int lid )
 ccRegisterEnemyList
 ================
 */
-#ifdef NON_MATCHING // 0042ed70 ccRegisterEnemyList__Fiii
+#ifdef NON_MATCHING // 0042ed70 ccRegisterEnemyList__Fiii OPEN: 26 of 328 words, register/schedule: the inlined ccRegisterEnemyOne keeps its entry pointer in t3 where retail uses t4
 void ccRegisterEnemyList( int lsv, int ltp, int lrk )
 {
-    int eneListEnd;                          // v0
-    int *eneListP;                           // v0
-    ccEnemyList *eneList;                    // a3
-    int *registerTable;                      // a1
-    int lid;                                 // a0
-    int i;                                   // v1
-    // TODO
+    int eneListEnd;
+    int i;
+    int lid;
+    int *eneListP;
+    ccEnemyList *eneList;
+    int *registerTable;
+
+    eneList = &ccEnemyListInfo[lsv][ltp];
+    registerTable = eneList->list;
+    eneListP = registerTable + lrk;
+    for ( i = 0; i < ccRegisterEnemyRange; i++ )
+    {
+        lid = *eneListP;
+        ccRegisterEnemyOne( lid );
+        eneListP++;
+        eneListEnd = eneList->num;
+        lrk++;
+        if ( lrk == eneListEnd )
+        {
+            lrk--;
+            eneListP--;
+        }
+    }
 }
 #endif
 
@@ -449,21 +465,44 @@ void ccRegisterEnemyList( int lsv, int ltp, int lrk )
 ccAnalyzeEnemyList
 ================
 */
-#ifdef NON_MATCHING // 0042f290 ccAnalyzeEnemyList__Fiii
 int ccAnalyzeEnemyList( int lsv, int ltp, int lrk )
 {
-    ccCharBaseParam *bParam;                 // v0
-    int ret;                                 // v0
-    int eneLevel[3];                         // sp
-    int eneListEnd;                          // v0
-    int *eneListP;                           // v0
-    ccEnemyList *eneList;                    // a3
-    int *registerTable;                      // a1
-    int lid;                                 // v0
-    int i;                                   // a0
-    // TODO
+    int eneListEnd;
+    int i;
+    int lid;
+    int *eneListP;
+    ccEnemyList *eneList;
+    int *registerTable;
+    int eneLevel[3];
+    int ret;
+    ccCharBaseParam *bParam;
+
+    eneList = &ccEnemyListInfo[lsv][ltp];
+    registerTable = eneList->list;
+    eneListP = registerTable + lrk;
+    for ( i = 0; i < 3; i++ )
+    {
+        lid = *eneListP;
+        bParam = &enemyTbl[lid].param.base;
+        eneLevel[i] = bParam->level;
+        eneListP++;
+        eneListEnd = eneList->num;
+        lrk++;
+        if ( lrk == eneListEnd )
+        {
+            lrk--;
+            eneListP--;
+        }
+    }
+    for ( i = 0, ret = 0; i < 3; i++ )
+    {
+        if ( ret < eneLevel[i] )
+        {
+            ret = eneLevel[i];
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
