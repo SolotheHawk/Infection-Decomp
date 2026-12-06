@@ -10,6 +10,8 @@
 #include "sdk/sifdev.h"
 #include "sdk/libcdvd.h"
 #include "sdk/libsd.h"
+#include "sdk/libmpeg.h"
+#include "sdk/eeregs.h"
 #include "sdk/sifrpc.h"
 #include <string.h>
 
@@ -588,7 +590,34 @@ viBufReset
 int viBufReset( ViBuf *f )
 {
     int i;                                   // v0
-    // TODO
+
+    f->dmaStart = 0;
+    f->dmaN = 0;
+    f->readBytes = 0;
+    f->isActive = 1;
+    f->wt_ts = 0;
+    f->count_ts = 0;
+    for ( i = 0; i < f->n_ts; i++ )
+    {
+        f->ts[i].pts = -1;
+        f->ts[i].dts = -1;
+        f->ts[i].pos = 0;
+        f->ts[i].len = 0;
+    }
+    for ( i = 0; i < f->n; i++ )
+    {
+        f->tag[i] = (unsigned long)( ( (unsigned long)( (unsigned int)f->data + i * 2048 ) & 0x0fffffff ) << 32 ) | 0x30000080;
+    }
+    f->tag[i] = 0;
+    *D4_QWC = 0;
+    *D4_MADR = (unsigned int)f->data & 0x0fffffff;
+    *D4_TADR = (unsigned int)f->tag & 0x0fffffff;
+    DIntr();
+    DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
+    *D4_CHCR = 5;
+    DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
+    EIntr();
+    return 1;
 }
 #endif
 
@@ -637,7 +666,32 @@ viBufStopDMA
 #ifdef NON_MATCHING // 0040be20 viBufStopDMA__FP5ViBuf
 int viBufStopDMA( ViBuf *f )
 {
-    // TODO
+    WaitSema( f->sema );
+    f->isActive = 0;
+    DIntr();
+    DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
+    *D4_CHCR = 5;
+    DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
+    EIntr();
+    f->env.d4madr = *D4_MADR;
+    f->env.d4tadr = *D4_TADR;
+    f->env.d4qwc = *D4_QWC;
+    f->env.d4chcr = *D4_CHCR;
+    while ( *IPU_CTRL & 0xf0 )
+    {
+    }
+    DIntr();
+    DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
+    *D3_CHCR = 0;
+    DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
+    EIntr();
+    f->env.d3madr = *D3_MADR;
+    f->env.d3qwc = *D3_QWC;
+    f->env.d3chcr = *D3_CHCR;
+    f->env.ipubp = *IPU_BP;
+    f->env.ipuctrl = *IPU_CTRL;
+    SignalSema( f->sema );
+    return 1;
 }
 #endif
 
@@ -725,7 +779,8 @@ videoDecSetStream
 #ifdef NON_MATCHING // 0040c860 videoDecSetStream__FP8VideoDeciiPFP7sceMpegP13sceMpegCbDataPv_iPv
 int videoDecSetStream( VideoDec *vd, int strType, int ch, int (*cb)(sceMpeg *, sceMpegCbData *, void *), void *data )
 {
-    // TODO
+    sceMpegAddStrCallback( &vd->mpeg, strType, ch, cb, data );
+    return 1;
 }
 #endif
 
@@ -737,7 +792,7 @@ videoDecBeginPut
 #ifdef NON_MATCHING // 0040c890 videoDecBeginPut__FP8VideoDecPPUcPiPPUcPi
 void videoDecBeginPut( VideoDec *vd, unsigned char * *ptr0, int *len0, unsigned char * *ptr1, int *len1 )
 {
-    // TODO
+    viBufBeginPut( &vd->vibuf, ptr0, len0, ptr1, len1 );
 }
 #endif
 
@@ -749,7 +804,10 @@ videoDecEndPut
 #ifdef NON_MATCHING // 0040c8c0 videoDecEndPut__FP8VideoDeci
 void videoDecEndPut( VideoDec *vd, int size )
 {
-    // TODO
+    WaitSema( vd->vibuf.sema );
+    vd->vibuf.readBytes += size;
+    vd->vibuf.totalBytes += size;
+    SignalSema( vd->vibuf.sema );
 }
 #endif
 
@@ -771,7 +829,17 @@ videoDecDelete
 #ifdef NON_MATCHING // 0040c940 videoDecDelete__FP8VideoDec
 int videoDecDelete( VideoDec *vd )
 {
-    // TODO
+    DIntr();
+    DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
+    *D4_CHCR = 5;
+    DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
+    EIntr();
+    *D4_QWC = 0;
+    *D4_MADR = 0;
+    *D4_TADR = 0;
+    DeleteSema( vd->vibuf.sema );
+    sceMpegDelete( &vd->mpeg );
+    return 1;
 }
 #endif
 
@@ -836,7 +904,7 @@ videoDecIsFlushed
 #ifdef NON_MATCHING // 0040ccf0 videoDecIsFlushed__FP8VideoDec
 int videoDecIsFlushed( VideoDec *vd )
 {
-    // TODO
+    return viBufPending( &vd->vibuf ) == 0 && sceMpegIsRefBuffEmpty( &vd->mpeg );
 }
 #endif
 
@@ -848,7 +916,13 @@ videoDecMain
 #ifdef NON_MATCHING // 0040cd80 videoDecMain__FP8VideoDec
 void videoDecMain( VideoDec *vd )
 {
-    // TODO
+    viBufReset( &vd->vibuf );
+    voBufClear( voBuf );
+    decBs0( vd );
+    while ( voBuf->count )
+    {
+    }
+    vd->state = 3;
 }
 #endif
 

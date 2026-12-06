@@ -145,6 +145,26 @@ struct VoTag
     int dummy[15];                               // 0x04
     unsigned int v[2][32896];                    // 0x40
 };
+// INVENTED NAME: the bytes the decoder still holds (queued DMA and unread input), read under the buffer's
+// semaphore. Retail records no local for the sum, so it lives in an inline helper.
+inline int viBufPending( ViBuf *f )
+{
+    int pending;
+
+    WaitSema( f->sema );
+    pending = f->readBytes + ( f->dmaN << 11 );
+    SignalSema( f->sema );
+    return pending;
+}
+
+// INVENTED NAME: empties the output ring. A helper because retail's videoDecMain loads the global voBuf once
+// for both stores.
+inline void voBufClear( VoBuf *f )
+{
+    f->count = 0;
+    f->write = 0;
+}
+
 void startDisplay( int waitEven );
 int voBufIsFull( VoBuf *f );
 void switchThread();
