@@ -16,6 +16,9 @@
 #include "source/kyvia02.h"
 #include "source/kyvia03.h"
 #include "source/kyvia04.h"
+#include "source/world_man.h"
+#include "system/sysdrawenv.h"
+#include <math.h>
 #include <string.h>
 
 #include "system/system.h"
@@ -286,25 +289,106 @@ void ccBossAfterImageEx::Release()
 ccBossAfterImageEx::Draw
 ================
 */
-#ifdef NON_MATCHING // 0045b980 Draw__18ccBossAfterImageExFv
+#ifdef NON_MATCHING // 0045b980 Draw__18ccBossAfterImageExFv OPEN: 5 of 219 words, register/schedule: the manager (v1) and the shadow packet (v0) take other registers around the ccDrawEnv::active load
 int ccBossAfterImageEx::Draw()
 {
-    ccAnm *anm;                              // s0
-    ccBossAfterImageManager *mngr;           // v1
-    int i;                                   // s3
-    float sv[4];                             // sp+208
-    float s[4];                              // sp+192
-    float es[4];                             // sp+176
-    float ss[4];                             // sp+160
-    float scaleTime;                         // $f25
-    float transSpd;                          // $f24
-    float transparency;                      // $f23
-    float colorSpd;                          // $f22
-    float colorAlpha;                        // $f21
-    float maxFrame;                          // $f20
-    unsigned int color;                      // s6
-    ENTRYAFTERIMAGE_T *eai;                  // s5
-    // TODO
+    ccAnm *anm;
+    ccBossAfterImageManager *mngr;
+    int i;
+    float ss[4];
+    float es[4];
+    float s[4];
+    float sv[4];
+    float maxFrame;
+    float colorAlpha;
+    float colorSpd;
+    float transparency;
+    float transSpd;
+    float scaleTime;
+    unsigned int color;
+    ENTRYAFTERIMAGE_T *eai;
+
+    if ( !m_bDrawing )
+    {
+        return 0;
+    }
+    eai = &m_eai;
+    color = eai->color;
+    maxFrame = eai->maxFrame;
+    colorAlpha = eai->colorAlpha;
+    colorSpd = eai->colorSpd;
+    transparency = eai->transparency;
+    transSpd = eai->transSpd;
+    scaleTime = eai->scaleTime;
+    sceVu0CopyVector( ss, eai->ss );
+    sceVu0CopyVector( es, eai->es );
+    maxFrame -= 1.0f;
+    if ( maxFrame <= 0.0f )
+    {
+        maxFrame = 0.0f;
+    }
+    if ( colorSpd != 0.0f )
+    {
+        colorAlpha += colorSpd;
+        if ( colorAlpha < 0.0f )
+        {
+            colorAlpha = 0.0f;
+        }
+        if ( colorAlpha > 100.0f )
+        {
+            colorAlpha = 100.0f;
+        }
+    }
+    transparency += transSpd;
+    if ( transparency <= 0.0f )
+    {
+        transparency = 0.0f;
+        m_bDrawing = 0;
+    }
+    if ( transparency >= 1.0f )
+    {
+        transparency = 1.0f;
+        m_bDrawing = 0;
+    }
+    if ( scaleTime > 0.0f )
+    {
+        sceVu0SubVector( sv, es, ss );
+        sceVu0ScaleVector( sv, sv, 1.0f / scaleTime );
+        sceVu0CopyVector( s, m_scale );
+        sceVu0AddVector( s, s, sv );
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( fabs( s[i] ) > fabs( es[i] ) )
+            {
+                s[i] = es[i];
+            }
+        }
+        sceVu0CopyVector( m_scale, s );
+    }
+    if ( color != -1 )
+    {
+        ccDrawEnv::active->SetFogBlend( colorAlpha, color );
+    }
+    mngr = m_mngr;
+    ccDrawEnv::active->shadowPacket = worldman->shadow;
+    ccDrawEnv::active->shadowLength = mngr->m_shadowLength;
+    ccDrawEnv::active->shadowAlpha = 0;
+    anm = &m_anm;
+    anm->localtp = transparency;
+    anm->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+    if ( m_preDrawCB )
+    {
+        m_preDrawCB( anm );
+    }
+    anm->Draw();
+    if ( color != -1 )
+    {
+        ccDrawEnv::active->ResetFogBlend();
+    }
+    eai->maxFrame = maxFrame;
+    eai->colorAlpha = colorAlpha;
+    eai->transparency = transparency;
+    return 1;
 }
 #endif
 
