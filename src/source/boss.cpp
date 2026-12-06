@@ -56,6 +56,8 @@ static void ( *bossFunc[16] )( ccTscb * ) =
     ccThKyvia01, ccThKyvia02, ccThKyvia03, ccThKyvia04,
 };
 
+static void bossAffectFunc( ccChar *ch );
+
 /*
 ================
 ccSetFileListBoss
@@ -397,11 +399,64 @@ int ccBossAfterImageEx::Draw()
 ccBoss::ccBoss
 ================
 */
-#ifdef NON_MATCHING // 0045bcf0 __ct__6ccBossFv
+#ifdef NON_MATCHING // 0045bcf0 __ct__6ccBossFv OPEN: 1 of 243 words, register/schedule: the inlined ccBossAfterImageManager loop adds its base as addu v0,s0,v0 where the out-of-line copy has addu v0,v0,s0
 ccBoss::ccBoss()
 {
-    int i;                                   // a0
-    // TODO
+    int i;
+
+    ccVu0ClearVector( targetPos );
+    moveSpd = 0;
+    moveVector[0] = 0;
+    moveVector[1] = 0;
+    moveVector[2] = 0;
+    moveVector[3] = 0;
+    actNum = 0;
+    actProccess = 0;
+    actCount = 0;
+    actForbid = 0;
+    anmStatus = 0;
+    stopCount = 0;
+    stop = 0;
+    lockPlayer = 0;
+    OnExit();
+    OffDraw();
+    OffBodyHit();
+    OffCheatHP();
+    stageSW = 0;
+    effSW = 0;
+    bossCamSW = 0;
+    master = 0;
+    for ( i = 0; i < 4; i++ )
+    {
+        slaveNum[i] = 0;
+        slaveCtrl[i] = 0;
+    }
+    affectFunc = bossAffectFunc;
+    m_bUseAfterImage = 0;
+    useBossEffect = 0;
+    ccscEff = ccStream::GetCCSAdrs( "xeffect" );
+    bossCam = 0;
+    stageLayer = 0;
+    scStageFade = 0;
+    useStageEff = 0;
+    bStageEffFlag = 0;
+    bossBlur = &_g_bossEffManager->m_blur;
+    m_stopTime = 0;
+    m_stopCounter = 0;
+    epitaph = 0;
+    waitPatNum = -2;
+    SetPatternTbl( 0 );
+    patIndex = 0;
+    patNum = 13;
+    menuForbid = 0;
+    sceVu0CopyVector( dashPos, pos );
+    sceVu0CopyVector( dashPrevPos, pos );
+    m_bEraseTarget = 0;
+    m_bBodyHitOnErase = 0;
+    ccVu0ClearVector( actPos );
+    ccVu0ClearVector( actDirc );
+    bReserveForbidMenu = 0;
+    bReserveForbidChatExcept = 0;
 }
 #endif
 

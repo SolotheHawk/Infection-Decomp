@@ -1455,5 +1455,6 @@ int ccBossEffThunderboltCreate( float *vec, int time, int ran, short num, Thunde
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern CINEMASKILLNAME_T _g_cinemaSkillName[72];
+extern ccBossEffManager *_g_bossEffManager;
 
 #endif // BOSSEFF_H

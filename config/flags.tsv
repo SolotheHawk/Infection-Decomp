@@ -22,7 +22,7 @@ source/areabk0.cpp	-O2	delay 0/12
 source/audio.cpp	-O2	delay 0/21
 source/bbs.cpp	-O2	probe: ccScrollBar::Init
 source/book.cpp	-O2	delay 0/42
-source/boss.cpp	-O2,p	-O2,p: the loop-exit nop of the after-image manager constructor appears only with ,p
+source/boss.cpp	-O2,p -inline auto	-O2,p: the loop-exit nop of the after-image manager constructor appears only with ,p; -inline auto: retail expands that constructor into ccBoss::ccBoss after its out-of-line copy
 source/boss.h	-O2	delay 0/17
 source/boss01.cpp	-O2	delay 0/25
 source/boss02.cpp	-O2	delay 0/53
