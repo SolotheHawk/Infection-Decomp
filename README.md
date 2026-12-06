@@ -152,4 +152,5 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Cybe
 *.hack//Infection* and everything in the game belong to their owners. The repository holds no game data, no
 disc images, no compilers and no SDK files: the source and headers are reconstructions written for study, and the
 SDK declarations in `include/sdk/` are rebuilt from the debug information in a disc the user owns. You need your
-own copy of the game to build or check anything. There is no license file yet.
+own copy of the game to build or check anything. The tools and build files are MIT-licensed; the reconstructed
+source and headers are not (see [LICENSE](LICENSE)).
