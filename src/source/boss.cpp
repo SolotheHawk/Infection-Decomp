@@ -10,6 +10,7 @@
 #include "source/boss06.h"
 #include "source/boss07.h"
 #include "source/boss08.h"
+#include "source/bosscam.h"
 #include "source/bosseff.h"
 #include "source/filelib.h"
 #include "source/kyvia01.h"
@@ -17,6 +18,8 @@
 #include "source/kyvia03.h"
 #include "source/kyvia04.h"
 #include "source/world_man.h"
+#include "system/fade.h"
+#include "system/syslayer.h"
 #include "system/sysdrawenv.h"
 #include <math.h>
 #include <string.h>
@@ -465,12 +468,22 @@ ccBoss::ccBoss()
 ccBoss::~ccBoss
 ================
 */
-#ifdef NON_MATCHING // 0045c110 __dt__6ccBossFv
 ccBoss::~ccBoss()
 {
-    // TODO
+    if ( useStageEff )
+    {
+        delete stageLayer;
+        delete scStageFade;
+    }
+    if ( bossCam )
+    {
+        delete bossCam;
+        bossCam = 0;
+        ccIBossEff::cmn_bossCam = 0;
+    }
+    UnlockPlayer();
+    ReleaseAfterImage();
 }
-#endif
 
 /*
 ================
