@@ -5,6 +5,7 @@
 #include "source/boss01.h"
 #include "source/calc.h"
 #include "source/camera.h"
+#include "source/party.h"
 #include "source/player.h"
 #include "source/sndlib.h"
 #include "source/boss02.h"
@@ -499,12 +500,96 @@ ccBoss::~ccBoss()
 ccBoss::Main
 ================
 */
-#ifdef NON_MATCHING // 0045c270 Main__6ccBossFv
+#ifdef NON_MATCHING // 0045c270 Main__6ccBossFv OPEN: 121 of 216 words, control flow: bReserveForbidMenu tests are value-materialised in retail, slti at-form at stopCount
 void ccBoss::Main()
 {
-    int i;                                   // s1
-    ccChar *ch;                              // v0
-    // TODO
+    int i;
+    ccChar *ch;
+
+    if ( !exit )
+    {
+        CalcReal( 0 );
+        CalcTargetInfo();
+        ccTransPosW2P( centerPosP, centerPos );
+        centerDist = ccGetDist( posP, centerPosP );
+        centerDirc = ccGetDirc( posP, centerPosP );
+        if ( stop )
+        {
+            stopCount++;
+            if ( stopCount >= 61 )
+            {
+                stopCount = 0;
+                stop = 0;
+            }
+            moveSpd = 0;
+        }
+        else
+        {
+            stopCount = 0;
+        }
+        Think();
+        Action();
+        if ( lockPlayer )
+        {
+            for ( i = 0; i < 3; i++ )
+            {
+                ch = ccPartyManager.memberChar[i];
+                if ( ccCheckTarget( ch ) )
+                {
+                    ch->EntryAffect( this, 5, 32767, 0, 0 );
+                }
+            }
+            if ( bReserveForbidMenu == 1 )
+            {
+                if ( ccMenu->forbid == 0 )
+                {
+                    if ( ccMenu->CheckMenuType() == -1 )
+                    {
+                        ccMenu->forbid = 1;
+                        if ( bReserveForbidChatExcept )
+                        {
+                            ccMenu->forbidChatExcept = 1;
+                        }
+                        bReserveForbidMenu = 0;
+                        bReserveForbidChatExcept = 0;
+                    }
+                }
+            }
+        }
+        else
+        {
+            if ( bReserveForbidMenu == -1 )
+            {
+                if ( ccMenu->CheckMenuType() == -1 )
+                {
+                    ccMenu->forbid = 0;
+                    ccMenu->forbidChatExcept = 0;
+                    bReserveForbidMenu = 0;
+                    bReserveForbidChatExcept = 0;
+                }
+            }
+        }
+        Move();
+        if ( bossCam )
+        {
+            if ( bossCamSW )
+            {
+                bossCam->CamMain();
+            }
+        }
+        if ( stageSW )
+        {
+            DrawStageEffect();
+        }
+        if ( drawSW )
+        {
+            PreDrawAnm();
+            Draw();
+            DrawAfterImages();
+        }
+        Slave();
+        condition.hold = 0;
+    }
 }
 #endif
 
@@ -513,13 +598,32 @@ void ccBoss::Main()
 ccBoss::Move
 ================
 */
-#ifdef NON_MATCHING // 0045c600 Move__6ccBossFv
 void ccBoss::Move()
 {
-    float spd;                               // sp+48
-    // TODO
+    float spd;
+
+    ccTransPosW2P( posP, pos );
+    spd = moveSpd;
+    if ( spd != 0.0f )
+    {
+        posP[0] += spd * sinf( moveDirc );
+        posP[1] -= spd * cosf( moveDirc );
+    }
+    sceVu0AddVector( posP, posP, moveVector );
+    ccTransPosP2W( pos, posP );
+    bodyHit.SetHitSW( bodyHitSW );
+    if ( bodyHitSW )
+    {
+        sceVu0CopyVector( bodyHit.pos, pos );
+        if ( bodyHit.CollisionDetection() )
+        {
+            bodyHit.offset[2] = 0;
+            sceVu0AddVector( pos, pos, bodyHit.offset );
+            sceVu0AddVector( posP, posP, bodyHit.offset );
+            sceVu0CopyVector( bodyHit.pos, pos );
+        }
+    }
 }
-#endif
 
 /*
 ================
