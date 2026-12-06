@@ -197,11 +197,12 @@ extern int ccRegisterNpcTbl[16];
 // invented name: retail expands an integer absolute value into ccEntryCtrl::entryCircleObject
 inline int ccAbsInt( int v )
 {
+    int r = v;
     if ( v < 0 )
     {
-        return -v;
+        r = -v;
     }
-    return v;
+    return r;
 }
 
 // invented name: retail expands this twice into ccRegisterEnemyOne

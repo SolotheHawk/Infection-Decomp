@@ -791,7 +791,7 @@ void ccEntryCtrl::entryEnemyObject( ccEntryObj *obj )
 ccEntryCtrl::entryCircleObject
 ================
 */
-#ifdef NON_MATCHING // 00430360 entryCircleObject__11ccEntryCtrlFP10ccEntryObj
+#ifdef NON_MATCHING // 00430360 entryCircleObject__11ccEntryCtrlFP10ccEntryObj OPEN: 7 of 114 words, control flow: the two-case switch on ccRand() & 1 tests case 1 first in retail, then branches on zero; no case order reproduces it
 void ccEntryCtrl::entryCircleObject( ccEntryObj *obj )
 {
     ccEntryParam ep;
@@ -949,35 +949,162 @@ unsigned char ccEntryCtrl::entryObjectCheck( ccEntryParam *ep, ccEntryObj *ret )
 ccEntryCtrl::entryObject
 ================
 */
-#ifdef NON_MATCHING // 004307f0 entryObject__11ccEntryCtrlFP12ccEntryParami
 ccEntryObj *ccEntryCtrl::entryObject( ccEntryParam *ep, int objNum )
 {
-    int lid;                                 // v0
-    ccEntry *entT;                           // v0
-    float lmat[4][4];                        // sp+160
-    float epos[4];                           // sp+144
-    float rzd;                               // $f22
-    float ezd;                               // $f20
-    float czd;                               // $f21
-    int i;                                   // s1
-    float ldirc[4];                          // sp+128
-    float lpos[4];                           // sp+112
-    ccEntryObj *ret;                         // s0
-    // TODO
+    ccEntryObj *ret;
+    float lpos[4];
+    float ldirc[4];
+    int i;
+    float czd;
+    float ezd;
+    float rzd;
+    float epos[4];
+    float lmat[4][4];
+    ccEntry *entT;
+    int lid;
+
+    ret = 0;
+    if ( entryObjectCheck( ep, ret ) )
+    {
+        return ret;
+    }
+    if ( objNum == 1 )
+    {
+        if ( ep->land == -1 )
+        {
+            sceVu0CopyVector( lpos, ep->pos );
+            lpos[2] = ccLandHitCheck( lpos, 0x20000002 );
+            sceVu0CopyVector( ep->pos, lpos );
+        }
+        switch ( ep->type )
+        {
+        case 0:
+            ep->param[3] = 0;
+            ret = entryEnemy( ep );
+            break;
+        case 1:
+            ret = entryGimmick( ep );
+            break;
+        case 2:
+            ret = entryNpc( ep );
+            break;
+        }
+    }
+    else
+    {
+        sceVu0CopyVector( epos, ep->pos );
+        ezd = ep->dirc[2];
+        czd = DEG2RAD( RAD2DEG( 2.0f * PI / objNum ) );
+        ezd = DEG2RAD( RAD2DEG( ezd ) - 0x4000 );
+        for ( i = 0; i < objNum; i++ )
+        {
+            sceVu0UnitMatrix( lmat );
+            rzd = ezd + czd * i + czd / 2.0f;
+            if ( rzd > PI )
+            {
+                rzd -= 2.0f * PI;
+            }
+            if ( rzd < -PI )
+            {
+                rzd += 2.0f * PI;
+            }
+            sceVu0RotMatrixZ( lmat, lmat, rzd );
+            ccVu0ClearVector( lpos );
+            lpos[0] = 300.0f;
+            sceVu0ApplyMatrix( lpos, lmat, lpos );
+            sceVu0AddVector( lpos, lpos, epos );
+            if ( ep->land == -1 )
+            {
+                lpos[2] = ccLandHitCheck( lpos, 0x20000002 );
+            }
+            ccVu0ClearVector( ldirc );
+            ldirc[2] = DEG2RAD( RAD2DEG( rzd ) + 0x4000 );
+            sceVu0CopyVector( ep->pos, lpos );
+            sceVu0CopyVector( ep->dirc, ldirc );
+            switch ( ep->type )
+            {
+            case 0:
+                ep->param[3] = i;
+                ret = entryEnemy( ep );
+                if ( ep->entRoot != 0 && ep->entRoot != 3 )
+                {
+                    lid = ccRegisterEnemyTbl[ccAbsInt( ccRand() % ccRegisterEnemyNum )];
+                    entT = &enemyTbl[lid].entry;
+                    switch ( entT->esize )
+                    {
+                    case 4:
+                    case 3:
+                        ep->id = lid;
+                        break;
+                    case 1:
+                        break;
+                    }
+                }
+                break;
+            case 1:
+                ret = entryGimmick( ep );
+                break;
+            case 2:
+                ret = entryNpc( ep );
+                break;
+            }
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccEntryCtrl::entryObject
 ================
 */
-#ifdef NON_MATCHING // 00430c90 entryObject__11ccEntryCtrlFP12ccEntryParam
+#ifdef NON_MATCHING // 00430c90 entryObject__11ccEntryCtrlFP12ccEntryParam OPEN: 4 of 118 words, register/schedule: retail keeps the inlined absolute value in s0 (objNum), compiled uses v0
 ccEntryObj *ccEntryCtrl::entryObject( ccEntryParam *ep )
 {
-    int objNum;                              // s0
-    ccEntry *entT;                           // s3
-    // TODO
+    ccEntry *entT;
+    int objNum;
+
+    switch ( ep->type )
+    {
+    case 0:
+        if ( ep->id == -1 )
+        {
+            ep->id = ccRegisterEnemyTbl[ccAbsInt( ccRand() % ccRegisterEnemyNum )];
+        }
+        entT = &enemyTbl[ep->id].entry;
+        objNum = entT->esize;
+        objNum = ccAbsInt( ccRand() % objNum ) + 1;
+        switch ( entT->esize )
+        {
+        case 4:
+            if ( objNum == 1 )
+            {
+                objNum++;
+            }
+            break;
+        case 3:
+            if ( objNum == 1 )
+            {
+                if ( ( ccRand() >> 2 ) & 1 )
+                {
+                    objNum++;
+                }
+            }
+            break;
+        case 1:
+            break;
+        }
+        break;
+    case 1:
+        entT = &gimmickTbl[ep->id].entry;
+        objNum = entT->esize;
+        break;
+    case 2:
+        entT = &npcTbl[ep->id].entry;
+        objNum = entT->esize;
+        break;
+    }
+    return entryObject( ep, objNum );
 }
 #endif
 
