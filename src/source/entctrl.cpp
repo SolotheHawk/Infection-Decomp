@@ -5,6 +5,8 @@
 #include "source/calc.h"
 #include "source/effect.h"
 #include "source/gamectrl.h"
+#include "source/hit.h"
+#include "source/player.h"
 #include "source/sdmng.h"
 #include "source/sndlib.h"
 #include "system/libccs2.h"
@@ -924,15 +926,40 @@ void ccEntryCtrl::deleteAllObject()
 ccEntryCtrl::initObject
 ================
 */
-#ifdef NON_MATCHING // 00430ec0 initObject__11ccEntryCtrlFP10ccEntryObj
 void ccEntryCtrl::initObject( ccEntryObj *lobj )
 {
-    float lposp[4];                          // sp+64
-    float lpos[4];                           // sp+48
-    ccEntryParam *ep;                        // s0
-    // TODO
+    ccEntryParam *ep;
+    float lpos[4];
+    float lposp[4];
+
+    if ( lobj->entParam.area == area && lobj->entParam.areaNum == areaNum && lobj->entParam.floor == floor
+         && lobj->entParam.block == block )
+    {
+        lobj->objFlag = 1;
+        lobj->initFlag = 1;
+        lobj->bodyHit.SetHitSW( 1 );
+        ep = &lobj->entParam;
+        if ( ep->land == -1 )
+        {
+            sceVu0CopyVector( lpos, lobj->pos );
+            lpos[2] = ccLandHitCheck( lpos, 0x20000002 );
+            if ( ep->type == 1 && ep->id == 15 )
+            {
+                lpos[2] += 250.0f;
+            }
+            sceVu0CopyVector( ep->pos, lpos );
+            sceVu0CopyVector( lobj->pos, ep->pos );
+            ccTransPosW2P( lposp, ep->pos );
+            sceVu0CopyVector( lobj->posP, lposp );
+        }
+    }
+    else
+    {
+        lobj->objFlag = 0;
+        lobj->initFlag = 0;
+        lobj->bodyHit.SetHitSW( 0 );
+    }
 }
-#endif
 
 /*
 ================
@@ -954,16 +981,33 @@ void ccEntryCtrl::restoreEntry()
 ccEntryCtrl::entryEnemy
 ================
 */
-#ifdef NON_MATCHING // 00431220 entryEnemy__11ccEntryCtrlFP12ccEntryParam
 ccEntryObj *ccEntryCtrl::entryEnemy( ccEntryParam *param )
 {
-    int eneId;                               // v0
-    ccEntry *entT;                           // v0
-    ccEntryObj *lenNow;                      // s1
-    ccEntryObj *lenPre;                      // v0
-    // TODO
+    ccEntryObj *lenPre;
+    ccEntryObj *lenNow;
+    ccEntry *entT;
+    int eneId;
+
+    eneId = param->id;
+    entT = &enemyTbl[eneId].entry;
+    entT->ep = param;
+    lenNow = (ccEntryObj *)entT->func( entT );
+    initObject( lenNow );
+    lenPre = enFoot;
+    if ( lenPre == 0 )
+    {
+        enHead = lenNow;
+    }
+    else
+    {
+        lenPre->next = lenNow;
+    }
+    lenNow->pre = lenPre;
+    lenNow->next = 0;
+    enFoot = lenNow;
+    enNum++;
+    return lenNow;
 }
-#endif
 
 /*
 ================
@@ -1032,18 +1076,38 @@ void ccEntryCtrl::deleteAllEnemy()
 ccEntryCtrl::entryMagicCircle
 ================
 */
-#ifdef NON_MATCHING // 004313f0 entryMagicCircle__11ccEntryCtrlFP12ccEntryParam
 ccEntryObj *ccEntryCtrl::entryMagicCircle( ccEntryParam *param )
 {
-    float lpos[4];                           // sp+64
-    ccEntryParam *ep;                        // v0
-    int gimId;                               // v0
-    ccEntry *entT;                           // s1
-    ccEntryObj *lmcNow;                      // s1
-    ccEntryObj *lmcPre;                      // v0
-    // TODO
+    ccEntryObj *lmcPre;
+    ccEntryObj *lmcNow;
+    ccEntry *entT;
+    int gimId;
+    float lpos[4];
+
+    gimId = 15;
+    entT = &gimmickTbl[gimId].entry;
+    sceVu0CopyVector( lpos, param->pos );
+    lpos[2] = ccLandHitCheck( lpos, 0x20000002 );
+    lpos[2] += 250.0f;
+    sceVu0CopyVector( param->pos, lpos );
+    entT->ep = param;
+    lmcNow = (ccEntryObj *)entT->func( entT );
+    initObject( lmcNow );
+    lmcPre = mcFoot;
+    if ( lmcPre == 0 )
+    {
+        mcHead = lmcNow;
+    }
+    else
+    {
+        lmcPre->next = lmcNow;
+    }
+    lmcNow->pre = lmcPre;
+    lmcNow->next = 0;
+    mcFoot = lmcNow;
+    mcNum++;
+    return lmcNow;
 }
-#endif
 
 /*
 ================
@@ -1112,16 +1176,33 @@ void ccEntryCtrl::deleteAllMagicCircle()
 ccEntryCtrl::entryGimmick
 ================
 */
-#ifdef NON_MATCHING // 004315f0 entryGimmick__11ccEntryCtrlFP12ccEntryParam
 ccEntryObj *ccEntryCtrl::entryGimmick( ccEntryParam *param )
 {
-    int gimId;                               // v0
-    ccEntry *entT;                           // v0
-    ccEntryObj *lgimNow;                     // s1
-    ccEntryObj *lgimPre;                     // v0
-    // TODO
+    ccEntryObj *lgimPre;
+    ccEntryObj *lgimNow;
+    ccEntry *entT;
+    int gimId;
+
+    gimId = param->id;
+    entT = &gimmickTbl[gimId].entry;
+    entT->ep = param;
+    lgimNow = (ccEntryObj *)entT->func( entT );
+    initObject( lgimNow );
+    lgimPre = gimFoot;
+    if ( lgimPre == 0 )
+    {
+        gimHead = lgimNow;
+    }
+    else
+    {
+        lgimPre->next = lgimNow;
+    }
+    lgimNow->pre = lgimPre;
+    lgimNow->next = 0;
+    gimFoot = lgimNow;
+    gimNum++;
+    return lgimNow;
 }
-#endif
 
 /*
 ================
@@ -1190,16 +1271,33 @@ void ccEntryCtrl::deleteAllGimmick()
 ccEntryCtrl::entryNpc
 ================
 */
-#ifdef NON_MATCHING // 004317b0 entryNpc__11ccEntryCtrlFP12ccEntryParam
 ccEntryObj *ccEntryCtrl::entryNpc( ccEntryParam *param )
 {
-    int npcId;                               // v0
-    ccEntry *entT;                           // v0
-    ccEntryObj *lnpcNow;                     // s1
-    ccEntryObj *lnpcPre;                     // v0
-    // TODO
+    ccEntryObj *lnpcPre;
+    ccEntryObj *lnpcNow;
+    ccEntry *entT;
+    int npcId;
+
+    npcId = param->id;
+    entT = &npcTbl[npcId].entry;
+    entT->ep = param;
+    lnpcNow = (ccEntryObj *)entT->func( entT );
+    initObject( lnpcNow );
+    lnpcPre = npcFoot;
+    if ( lnpcPre == 0 )
+    {
+        npcHead = lnpcNow;
+    }
+    else
+    {
+        lnpcPre->next = lnpcNow;
+    }
+    lnpcNow->pre = lnpcPre;
+    lnpcNow->next = 0;
+    npcFoot = lnpcNow;
+    npcNum++;
+    return lnpcNow;
 }
-#endif
 
 /*
 ================
