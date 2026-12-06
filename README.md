@@ -14,14 +14,14 @@ This repository holds no game data. To build or check anything you need your own
 
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **954 of 4,467 (21.36%)** | 237,392 (8.52%) |
-| byte-exact (including the matches above) | 954 | 237,392 |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **1,007 of 4,467 (22.54%)** | 245,152 (8.80%) |
+| byte-exact (including the matches above) | 1,007 | 245,152 |
 | byte-exact but held back (`MATCH-PENDING`, kept parked) | 14 | |
 
-- **Byte gate:** `GATE OK`, 237,392 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 245,152 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
 - **Data check:** all 569 data objects the build defines match retail's.
-- **Units:** 100 of 198 have source. The rest still come from the retail bytes.
+- **Units:** 101 of 198 have source. The rest still come from the retail bytes.
 - **Independent check:** a separate script that parses the ELF files itself agrees with `fcheck` on every matched
   function.
 
@@ -117,9 +117,9 @@ Two project rulings shape that:
   parsed earlier, not with anything in the function. The next tool to try is a port of
   [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger)'s pass tracing: this compiler build contains the
   same trace hooks.
-- **Parked work.** 106 functions are parked: 14 byte-exact but `MATCH-PENDING`, 79 written walls and 13 not yet
-  written (all in `libcc3d.cpp`). `tools/scripts/walls` lists each with its class and reason.
-- **Unwritten units.** 98 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
+- **Parked work.** 120 functions are parked: 14 byte-exact but `MATCH-PENDING`, 92 written walls and 14 not yet
+  written (13 in `libcc3d.cpp`, one in `mpeg.cpp`). `tools/scripts/walls` lists each with its class and reason.
+- **Unwritten units.** 97 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
 
 ## How this is made
 
