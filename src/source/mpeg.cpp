@@ -11,6 +11,9 @@
 #include "sdk/libcdvd.h"
 #include <string.h>
 
+static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
+static int cpy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
+
 /*
 ================
 ccDecodeMpeg
@@ -266,22 +269,45 @@ void endDisplay()
 videoCallback
 ================
 */
-#ifdef NON_MATCHING // 0040b010 videoCallback__FP7sceMpegP16sceMpegCbDataStrPv
+#ifdef NON_MATCHING // 0040b010 videoCallback__FP7sceMpegP16sceMpegCbDataStrPv OPEN: 8 of 75 words, register/schedule: ps1/s0/s1 land in s3/s1/s0 instead of s0/s1/s3
 int videoCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
 {
     int len;                                 // s0
-    int d1;                                  // sp+108
-    int d0;                                  // sp+104
-    unsigned char *pd1Unc;                   // v0
-    unsigned char *pd0Unc;                   // v0
-    unsigned char *pd1;                      // sp+100
     unsigned char *pd0;                      // sp+96
+    unsigned char *pd1;                      // sp+100
+    int d0;                                  // sp+104
+    int d1;                                  // sp+108
+    unsigned char *pd0Unc;                   // v0
+    unsigned char *pd1Unc;                   // v0
     int s1;                                  // s1
     int s0;                                  // v0
     unsigned char *ps1;                      // s0
     unsigned char *ps0;                      // v0
     ReadBuf *rb;                             // v0
-    // TODO
+
+    rb = (ReadBuf *)data;
+    ps1 = rb->data;
+    ps0 = str->data;
+    s0 = rb->data + rb->size - ps0;
+    if ( str->len < s0 )
+    {
+        s0 = str->len;
+    }
+    s1 = str->len - s0;
+    videoDecBeginPut( videoDec, &pd0, &d0, &pd1, &d1 );
+    pd0Unc = (unsigned char *)( (unsigned int)pd0 & 0x0fffffff | 0x20000000 );
+    pd1Unc = (unsigned char *)( (unsigned int)pd1 & 0x0fffffff | 0x20000000 );
+    len = copy2area( pd0Unc, d0, pd1Unc, d1, ps0, s0, ps1, s1 );
+    if ( len > 0 )
+    {
+        videoDecPutTs( videoDec, str->pts, str->dts, pd0, len );
+    }
+    videoDecEndPut( videoDec, len );
+    if ( len > 0 )
+    {
+        return 1;
+    }
+    return 0;
 }
 #endif
 
@@ -290,35 +316,74 @@ int videoCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
 pcmCallback
 ================
 */
-#ifdef NON_MATCHING // 0040b140 pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv
 int pcmCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
 {
-    int ret;                                 // s0
-    int len;                                 // v0
-    int d1;                                  // sp+92
-    int d0;                                  // sp+88
-    unsigned char *pd1;                      // sp+84
-    unsigned char *pd0;                      // sp+80
-    int s1;                                  // v0
-    int s0;                                  // v0
-    unsigned char *ps1;                      // s0
-    unsigned char *ps0;                      // v0
-    ReadBuf *rb;                             // v0
-    // TODO
+    ReadBuf *rb;
+    unsigned char *ps1;
+    unsigned char *ps0;
+    int s0;
+    int s1;
+    unsigned char *pd0;
+    unsigned char *pd1;
+    int d0;
+    int d1;
+    int len;
+    int ret;
+    rb = (ReadBuf *)data;
+    ps1 = rb->data;
+    ps0 = str->data;
+    ps0 += 4;
+    if ( ps0 >= rb->data + rb->size )
+    {
+        ps0 -= rb->size;
+    }
+    len = str->len - 4;
+    s0 = rb->data + rb->size - ps0;
+    if ( len < s0 )
+    {
+        s0 = len;
+    }
+    s1 = len - s0;
+    audioDecBeginPut( audioDec, &pd0, &d0, &pd1, &d1 );
+    ret = copy2area( pd0, d0, pd1, d1, ps0, s0, ps1, s1 );
+    audioDecEndPut( audioDec, ret );
+    if ( ret > 0 )
+    {
+        return 1;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 copy2area
 ================
 */
-#ifdef NON_MATCHING // 0040b240 copy2area__FPUciPUciPUciPUci
-static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 ) /* from the debug info: check the parameter types */
+static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 )
 {
-    // TODO
+    if ( d0 + d1 < s0 + s1 )
+    {
+        return 0;
+    }
+    if ( s0 >= d0 )
+    {
+        memcpy( pd0, ps0, d0 );
+        memcpy( pd1, ps0 + d0, s0 - d0 );
+        memcpy( pd1 + s0 - d0, ps1, s1 );
+    }
+    else if ( s1 >= d0 - s0 )
+    {
+        memcpy( pd0, ps0, s0 );
+        memcpy( pd0 + s0, ps1, d0 - s0 );
+        memcpy( pd1, ps1 + d0 - s0, s1 - ( d0 - s0 ) );
+    }
+    else
+    {
+        memcpy( pd0, ps0, s0 );
+        memcpy( pd0 + s0, ps1, s1 );
+    }
+    return s0 + s1;
 }
-#endif
 
 /*
 ================
