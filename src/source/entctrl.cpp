@@ -193,45 +193,76 @@ int ccCheckMiddleBoss( int lid )
 ccGetEnemyRace
 ================
 */
-#ifdef NON_MATCHING // 0042e2b0 ccGetEnemyRace__FiPiPi
 void ccGetEnemyRace( int id, int *race, int *raceId )
 {
-    int i;                                   // t2
-    int total;                               // t1
-    int old;                                 // t0
-    // TODO
+    int old;
+    int total = 0;
+    int i;
+
+    for ( i = 0; i < 22; i++ )
+    {
+        old = total;
+        total += ccEntryRaceTbl[i].raceNum;
+        if ( id < total )
+        {
+            *race = i;
+            *raceId = id - old;
+            return;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccCheckDrainEnemy
 ================
 */
-#ifdef NON_MATCHING // 0042e330 ccCheckDrainEnemy__Fi
 unsigned char ccCheckDrainEnemy( int id )
 {
-    int raceId;                              // a0
-    int race;                                // v0
-    // TODO
+    int raceId;
+    int race;
+
+    ccGetEnemyRace( id, &race, &raceId );
+    if ( raceId == 0 )
+    {
+        return 1;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 ccGetDrainId
 ================
 */
-#ifdef NON_MATCHING // 0042e3c0 ccGetDrainId__Fi
 int ccGetDrainId( int id )
 {
-    int i;                                   // a3
-    int raceId;                              // v0
-    int race;                                // a2
-    int drainId;                             // v0
-    // TODO
+    int drainId;
+    int race;
+    int raceId;
+    int i;
+
+    drainId = ccCheckMiddleBoss( id );
+    if ( drainId < 0 )
+    {
+        ccGetEnemyRace( id, &race, &raceId );
+        drainId = 0;
+        for ( i = 0; i < race; i++ )
+        {
+            drainId += ccEntryRaceTbl[i].raceNum;
+        }
+        switch ( id )
+        {
+        case 203:
+        case 204:
+        case 205:
+        case 206:
+            drainId = 203;
+            break;
+        }
+    }
+    return drainId;
 }
-#endif
 
 /*
 ================
