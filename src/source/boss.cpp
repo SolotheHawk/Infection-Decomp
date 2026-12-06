@@ -977,16 +977,145 @@ void ccBoss::PreDrawAnm()
 ccBoss::Draw
 ================
 */
-#ifdef NON_MATCHING // 0045d4b0 Draw__6ccBossFv
+#ifdef NON_MATCHING // 0045d4b0 Draw__6ccBossFv OPEN: 312 of 318 words, size/frame: retail loads ccDrawEnv::active into s1 before the fptosi call that computes the shadow alpha (frame 96, one more saved register) and the stack slots of near and the ambient vectors follow; compiled reloads active after the call; control flow, constants and calls otherwise agree
 void ccBoss::Draw()
 {
-    float ambs[4];                           // sp+64
-    float amb[4];                            // sp+48
-    float limit;                             // sp+96
-    int near;                                // sp+92
-    short conCol;                            // v0
-    float rate;                              // sp+96
-    // TODO
+    float ambs[4];
+    float amb[4];
+    int near;
+
+    worldman->SetActiveLayer( 5 );
+    if ( condition.dead != 0 )
+    {
+        if ( condition.dead == 4 )
+        {
+            ccDrawEnv::active->SetFogBlend( 60.0f, 0xc0c060 );
+        }
+        else if ( condition.dead == 5 )
+        {
+            if ( affectColorFix == 0 )
+            {
+                affectColorRate = 0;
+                affectColor = 0;
+            }
+        }
+        else if ( condition.dead != 5 )
+        {
+            if ( condition.dead != 1 || m_bEraseTarget == 0 )
+            {
+                ccDrawEnv::active->SetFogBlend( 60.0f, 0 );
+            }
+        }
+    }
+    else
+    {
+        if ( affectColorFix )
+        {
+            ccDrawEnv::active->SetFogBlend( affectColorRate, affectColor );
+        }
+        else if ( affectColorRate )
+        {
+            affectColorRate = affectColorRate + affectColorCnt;
+            if ( affectColorRate <= 0 )
+            {
+                affectColorRate = 0;
+                affectColor = 0;
+            }
+            ccDrawEnv::active->SetFogBlend( affectColorRate, affectColor );
+        }
+        else
+        {
+            conditionColor = 0;
+            if ( conditionNum != -1 && eventMng->status == 0 )
+            {
+                switch ( conditionNum )
+                {
+                case 0:
+                    conditionColor = 0x7000e0;
+                    break;
+                case 1:
+                    conditionColor = 0xe0e0;
+                    break;
+                case 3:
+                    conditionColor = 0xb070e0;
+                    break;
+                case 4:
+                    conditionColor = 0xe0;
+                    break;
+                case 5:
+                    conditionColor = 0xe0e0;
+                    break;
+                case 6:
+                    conditionColor = 0x100010;
+                    break;
+                }
+            }
+            if ( conditionColor )
+            {
+                conditionColorRate = conditionColorRate + conditionColorCnt;
+                if ( conditionColorRate >= 60 )
+                {
+                    conditionColorRate = 60;
+                    conditionColorCnt = -2;
+                }
+                else if ( conditionColorRate <= 0 )
+                {
+                    conditionColorRate = 0;
+                    conditionColorCnt = 12;
+                }
+                ccDrawEnv::active->SetFogBlend( conditionColorRate, conditionColor );
+            }
+        }
+    }
+    near = 0;
+    if ( transDist && checkCameraType() != 1 )
+    {
+        if ( game->area == 0 )
+        {
+            transparency = setTransparency * ccGetCameraTransparency( pos, base->width, base->height, 4000.0f, 400.0f, near );
+        }
+        else
+        {
+            transparency = setTransparency * ccGetCameraTransparency( pos, base->width, base->height, 7000.0f, 600.0f, near );
+        }
+        if ( near )
+        {
+            ccDrawEnv::active->shadowAlpha = ( (int)( 256.0f * setTransparency ) + 1 ) >> 1;
+        }
+        else
+        {
+            ccDrawEnv::active->shadowAlpha = ( (int)( 256.0f * transparency ) + 1 ) >> 1;
+        }
+    }
+    else
+    {
+        transparency = setTransparency;
+        ccDrawEnv::active->shadowAlpha = ( (int)( 256.0f * setTransparency ) + 1 ) >> 1;
+    }
+    anm->localtp = transparency;
+    if ( !( transparency < 0.05f ) || near )
+    {
+        ccDrawEnv::active->shadowLength = base->height + 2.0f * base->height;
+        if ( hitAttribute & 0x40000 )
+        {
+            ccDrawEnv::active->GetAmbient( amb );
+            ambs[0] = amb[0];
+            ambs[1] = amb[1];
+            ambs[2] = amb[2];
+            ccDrawEnv::active->SetAmbient( ambs );
+            worldman->SleepDistantLight();
+            anm->Draw();
+            worldman->AwakeDistantLight();
+            ccDrawEnv::active->SetAmbient( amb );
+        }
+        else
+        {
+            anm->Draw();
+        }
+    }
+    ccDrawEnv::active->shadowAlpha = 128;
+    ccDrawEnv::active->ResetFogBlend();
+    worldman->SetActiveLayer( 0 );
 }
 #endif
 
