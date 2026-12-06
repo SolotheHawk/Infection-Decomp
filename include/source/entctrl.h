@@ -194,6 +194,16 @@ extern int ccRegisterDrainTbl[16];
 extern int ccRegisterGimmickTbl[45];
 extern int ccRegisterNpcTbl[16];
 
+// invented name: retail expands an integer absolute value into ccEntryCtrl::entryCircleObject
+inline int ccAbsInt( int v )
+{
+    if ( v < 0 )
+    {
+        return -v;
+    }
+    return v;
+}
+
 // invented name: retail expands this twice into ccRegisterEnemyOne
 inline void ccRegisterDrainEnemy( int did )
 {

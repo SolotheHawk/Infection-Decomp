@@ -2,8 +2,13 @@
 
 #include "source/entctrl.h"
 #include "source/enemy.h"
+#include "source/calc.h"
+#include "source/effect.h"
 #include "source/gamectrl.h"
+#include "source/sdmng.h"
+#include "source/sndlib.h"
 #include "system/libccs2.h"
+#include <stdlib.h>
 #include <string.h>
 
 /*
@@ -724,26 +729,59 @@ void ccEntryCtrl::initEntryCCS()
 ccEntryCtrl::deleteEventEntry
 ================
 */
-#ifdef NON_MATCHING // 00430200 deleteEventEntry__11ccEntryCtrlFP12ccEntryParam
 void ccEntryCtrl::deleteEventEntry( ccEntryParam *ep )
 {
-    // TODO
+    switch ( ep->entRoot )
+    {
+    case 0:
+        if ( ep->param[0] != -1 )
+        {
+            saveData->ClearEventEntry( ep->param[0] );
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccEntryCtrl::entryEnemyObject
 ================
 */
-#ifdef NON_MATCHING // 00430250 entryEnemyObject__11ccEntryCtrlFP10ccEntryObj
 void ccEntryCtrl::entryEnemyObject( ccEntryObj *obj )
 {
-    ccEntryParam ep;                         // sp+64
-    int lid;                                 // s0
-    // TODO
+    ccEntryParam ep;
+    int lid;
+
+    if ( obj->entParam.param[2] )
+    {
+        if ( ( ccRand() & 3 ) == 0 )
+        {
+            switch ( ccRand() & 1 )
+            {
+            case 0:
+                lid = 0;
+                break;
+            case 1:
+                lid = 1;
+                break;
+            }
+            ccEntryParamCopy( &ep, &obj->entParam );
+            sceVu0CopyVector( ep.pos, obj->pos );
+            sceVu0CopyVector( ep.dirc, obj->dirc );
+            ep.type = 1;
+            ep.id = lid;
+            ep.entRoot = 1;
+            ep.land = -1;
+            ep.param[3] = -1;
+            ep.param[2] = -1;
+            ep.param[1] = -1;
+            ep.param[0] = -1;
+            entryObject( &ep );
+            effRemoveTrap( ep.pos, 103, 121 );
+            ccSeOn3D( 215, ep.pos );
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -753,11 +791,69 @@ ccEntryCtrl::entryCircleObject
 #ifdef NON_MATCHING // 00430360 entryCircleObject__11ccEntryCtrlFP10ccEntryObj
 void ccEntryCtrl::entryCircleObject( ccEntryObj *obj )
 {
-    int lnum;                                // v0
-    int lid;                                 // v0
-    int ltype;                               // s0
-    ccEntryParam ep;                         // sp+80
-    // TODO
+    ccEntryParam ep;
+    int ltype;
+    int lid;
+    int lnum;
+
+    ltype = obj->entParam.param[1];
+    if ( ltype == -1 )
+    {
+        if ( ( ccRand() & 7 ) == 3 )
+        {
+            ltype = 1;
+        }
+        else
+        {
+            ltype = 0;
+        }
+    }
+    lid = obj->entParam.param[2];
+    if ( lid == -1 )
+    {
+        switch ( ltype )
+        {
+        case 1:
+            switch ( ccRand() & 1 )
+            {
+            case 1:
+                lid = 1;
+                break;
+            case 0:
+                lid = 0;
+                break;
+            }
+            break;
+        case 0:
+            lid = ccRegisterEnemyTbl[ccAbsInt( ccRand() % ccRegisterEnemyNum )];
+            break;
+        }
+    }
+    ccEntryParamCopy( &ep, &obj->entParam );
+    ep.type = ltype;
+    ep.id = lid;
+    ep.entRoot = 2;
+    ep.land = -1;
+    ccVu0ClearVector( ep.dirc );
+    ep.dirc[2] = obj->plDirc;
+    ep.param[3] = -1;
+    ep.param[2] = -1;
+    ep.param[1] = -1;
+    ep.param[0] = -1;
+    if ( obj->entParam.entRoot == 0 && ep.type == 0 )
+    {
+        ep.param[2] = 0;
+        ep.entRoot = 0;
+    }
+    lnum = obj->entParam.param[3];
+    if ( lnum == -1 )
+    {
+        entryObject( &ep );
+    }
+    else
+    {
+        entryObject( &ep, lnum );
+    }
 }
 #endif
 
