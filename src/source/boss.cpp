@@ -649,13 +649,11 @@ ccBoss::ExecPatternIndex
 int ccBoss::ExecPatternIndex( int *patTbl, int index )
 {
     int i;                                   // s4
-    int i;                                   // s4
     ccChar *lastChar;                        // s3
     ccChar *ch;                              // v0
     int bAnm;                                // v0
     int id;                                  // s2
     ccChar *target;                          // v0
-    int id;                                  // s4
     int ttype;                               // v1
     float offset[4];                         // sp+192
     float mat[4][4];                         // sp+128
@@ -1033,7 +1031,6 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
     float tposP[4];                          // sp+96
     ccChar *ret;                             // s0
     short sn;                                // t3
-    short sn;                                // t3
     int i;                                   // t1
     ccCondition *cd;                         // v0
     ccBattleAbility *tba;                    // t0
@@ -1042,14 +1039,10 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
     ccChar *maxChar;                         // a0
     ccChar *minChar;                         // v1
     ccChar *tt;                              // v0
-    float tposP[4];                          // sp+80
-    ccCondition *cd;                         // v0
     float dist1;                             // sp+128
     float dist0;                             // $f20
-    ccChar *ret;                             // s2
     ccChar *pc;                              // v0
     ccCondition *tcon;                       // v0
-    ccChar *pc;                              // v0
     int pcnum;                               // v0
     // TODO
 }
@@ -1356,14 +1349,12 @@ _ccBossSkillDamage
 static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *skillParam ) /* from the debug info: check the parameter types */
 {
     int i;                                   // s1
-    int i;                                   // s1
     short damage;                            // v0
     float range;                             // $f20
     int halfDmgFlag;                         // fp
     int result;                              // s0
     int rType;                               // v0
     ccChar *cmnd;                            // v0
-    S *s;                                    // v0
     // TODO
 }
 #endif
@@ -1376,15 +1367,6 @@ _ccBossSkillDamage
 #ifdef NON_MATCHING // 0045f470 _ccBossSkillDamage__FP6ccBossPfP12ccSkillParam
 static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam ) /* from the debug info: check the parameter types */
 {
-    int i;                                   // s1
-    int i;                                   // s1
-    short damage;                            // v0
-    float range;                             // $f20
-    int halfDmgFlag;                         // s7
-    int result;                              // s0
-    int rType;                               // v0
-    ccChar *cmnd;                            // v0
-    S *s;                                    // v0
     // TODO
 }
 #endif
