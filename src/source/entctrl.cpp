@@ -355,28 +355,48 @@ void ccEntryChangeCLUT( ccEntry *ent, ccClump *clump )
 ccInitRegisterAll
 ================
 */
-#ifdef NON_MATCHING // 0042e720 ccInitRegisterAll__Fv
 void ccInitRegisterAll()
 {
-    // TODO
+    ccInitRegisterEnemy();
+    ccInitRegisterGimmick();
+    ccInitRegisterNpc();
 }
-#endif
 
 /*
 ================
 ccInitRegisterEnemy
 ================
 */
-#ifdef NON_MATCHING // 0042e750 ccInitRegisterEnemy__Fv
 void ccInitRegisterEnemy()
 {
-    int lrid;                                // v0
-    int lrace;                               // a3
-    int i;                                   // v1
-    ccEntry *ent;                            // a2
-    // TODO
+    ccEntry *ent;
+    int i;
+    int lrace;
+    int lrid;
+
+    for ( i = 0; i < 303; i++ )
+    {
+        ent = &enemyTbl[i].entry;
+        ccGetEnemyRace( i, &lrace, &lrid );
+        ent->func = ccEntryRaceTbl[lrace].func;
+    }
+    for ( i = 0; i < 303; i++ )
+    {
+        ent = &enemyTbl[i].entry;
+        ent->exist = 0;
+    }
+    for ( i = 0; i < 8; i++ )
+    {
+        ccRegisterEnemyTbl[i] = -1;
+    }
+    for ( i = 0; i < 16; i++ )
+    {
+        ccRegisterDrainTbl[i] = -1;
+    }
+    ccRegisterEnemyRange = 3;
+    ccRegisterEnemyNum = 0;
+    ccRegisterDrainNum = 0;
 }
-#endif
 
 /*
 ================
@@ -436,56 +456,90 @@ int ccAnalyzeEnemyList( int lsv, int ltp, int lrk )
 ccInitRegisterGimmick
 ================
 */
-#ifdef NON_MATCHING // 0042f380 ccInitRegisterGimmick__Fv
 void ccInitRegisterGimmick()
 {
-    int i;                                   // a2
-    ccEntry *ent;                            // v0
-    // TODO
+    ccEntry *ent;
+    int i;
+
+    for ( i = 0; i < 45; i++ )
+    {
+        ent = &gimmickTbl[i].entry;
+        ent->exist = 0;
+    }
+    for ( i = 0; i < 45; i++ )
+    {
+        ccRegisterGimmickTbl[i] = -1;
+    }
+    ccRegisterGimmickNum = 0;
 }
-#endif
 
 /*
 ================
 ccRegisterGimmick
 ================
 */
-#ifdef NON_MATCHING // 0042f400 ccRegisterGimmick__Fi
 void ccRegisterGimmick( int lid )
 {
-    int i;                                   // a2
-    ccEntry *ent;                            // v0
-    // TODO
+    ccEntry *ent;
+    int i;
+
+    ent = &gimmickTbl[lid].entry;
+    ent->exist = 1;
+    for ( i = 0; i < ccRegisterGimmickNum; i++ )
+    {
+        if ( ccRegisterGimmickTbl[i] == lid )
+        {
+            return;
+        }
+    }
+    ccRegisterGimmickTbl[ccRegisterGimmickNum] = lid;
+    ccRegisterGimmickNum++;
 }
-#endif
 
 /*
 ================
 ccInitRegisterNpc
 ================
 */
-#ifdef NON_MATCHING // 0042f490 ccInitRegisterNpc__Fv
 void ccInitRegisterNpc()
 {
-    int i;                                   // a2
-    ccEntry *ent;                            // v0
-    // TODO
+    ccEntry *ent;
+    int i;
+
+    for ( i = 0; i < 175; i++ )
+    {
+        ent = &npcTbl[i].entry;
+        ent->exist = 0;
+    }
+    for ( i = 0; i < 16; i++ )
+    {
+        ccRegisterNpcTbl[i] = -1;
+    }
+    ccRegisterNpcNum = 0;
 }
-#endif
 
 /*
 ================
 ccRegisterNpc
 ================
 */
-#ifdef NON_MATCHING // 0042f510 ccRegisterNpc__Fi
 void ccRegisterNpc( int lid )
 {
-    int i;                                   // a2
-    ccEntry *ent;                            // v0
-    // TODO
+    ccEntry *ent;
+    int i;
+
+    ent = &npcTbl[lid].entry;
+    ent->exist = 1;
+    for ( i = 0; i < ccRegisterNpcNum; i++ )
+    {
+        if ( ccRegisterNpcTbl[i] == lid )
+        {
+            return;
+        }
+    }
+    ccRegisterNpcTbl[ccRegisterNpcNum] = lid;
+    ccRegisterNpcNum++;
 }
-#endif
 
 /*
 ================
