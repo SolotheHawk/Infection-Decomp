@@ -101,7 +101,7 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 | `gate` | `tools/scripts/gate` (clean rebuild, every compiled function checked, image hashed; needs a committed tree) |
 | `data` | `tools/build/fcheck -q -d OBJ...` (each defined data object against retail's; globals defined twice) |
 | `report` | `tools/scripts/report` (both progress numbers; its byte count equals the gate's bytes from source, and a difference between them is a tool bug) |
-| `progress` | `tools/scripts/progress` (rewrites `docs/progress.svg`, the README's progress image, from `report`: run it with the README's figures after `check` passes on `main`) |
+| `progress` | `tools/scripts/progress` (rewrites `docs/progress.svg`, the README's progress map, from `tools/src/progressmap.c`: every function a box sized by its bytes, grouped by unit; it stops if its totals differ from `report`'s; run it with the README's figures after `check` passes on `main`) |
 | `rules [<files>]` | `tools/build/rules FILE...` |
 | headers | `tools/scripts/headertest` (headers compile; sizes, layouts and mangled names against retail) |
 | `vptr` | `tools/build/vptr [-v] iso/SLUS_202.67 HEADER...` (each class's vtable pointer against the offset retail's constructors and destructors store the vtable at; run over `include/` and `src/` by `check`, which fails on a misplaced one) |
