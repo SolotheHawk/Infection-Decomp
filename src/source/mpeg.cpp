@@ -19,6 +19,8 @@ static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, un
 
 static char _0_buf[2048];
 static int sendToIOP( int dst, unsigned char *src, int size );
+static void iopGetArea( int *pd0, int *d0, int *pd1, int *d1, AudioDec *ad, int pos );
+static int sendToIOP2area( int pd0, int d0, int pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
 static void changeInputVolume( unsigned int val );
 static int cpy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
 
@@ -1110,23 +1112,55 @@ int audioDecIsPreset( AudioDec *ad )
 audioDecSendToIOP
 ================
 */
-#ifdef NON_MATCHING // 0040d690 audioDecSendToIOP__FP8AudioDec
 int audioDecSendToIOP( AudioDec *ad )
 {
-    int pos;                                 // v0
-    int countAdj;                            // v1
-    int count_sent;                          // s0
-    int s1;                                  // v0
-    int s0;                                  // v0
-    unsigned char *ps1;                      // v0
-    unsigned char *ps0;                      // v0
-    int d1;                                  // sp+60
-    int d0;                                  // sp+56
-    int pd1;                                 // sp+52
-    int pd0;                                 // sp+48
-    // TODO
+    int pos;
+    int countAdj;
+    int count_sent;
+    int s1;
+    int s0;
+    unsigned char *ps1;
+    unsigned char *ps0;
+    int pd0;
+    int pd1;
+    int d0;
+    int d1;
+    count_sent = 0;
+    switch ( ad->state )
+    {
+    case 0:
+        return 0;
+    case 1:
+        pd0 = ad->iopBuff + ad->totalBytesSent % ad->iopBuffSize;
+        d0 = ad->iopBuffSize - ad->totalBytesSent;
+        pd1 = 0;
+        d1 = 0;
+        break;
+    case 2:
+        pos = ( sceSdRemote( 1, 0x8100, 0 ) & 0x00ffffff ) - ad->iopBuff;
+        iopGetArea( &pd0, &d0, &pd1, &d1, ad, pos );
+        break;
+    case 3:
+        return 0;
+    }
+    ps0 = ad->data + ( ad->put - ad->count + ad->size ) % ad->size;
+    countAdj = ad->count / 1024 * 1024;
+    s0 = ad->data + ad->size - ps0;
+    if ( countAdj < s0 )
+    {
+        s0 = countAdj;
+    }
+    s1 = countAdj - s0;
+    ps1 = ad->data;
+    if ( d0 + d1 >= 1024 && s0 + s1 >= 1024 )
+    {
+        count_sent = sendToIOP2area( pd0, d0, pd1, d1, ps0, s0, ps1, s1 );
+    }
+    ad->count -= count_sent;
+    ad->totalBytesSent += count_sent;
+    ad->iopLastPos = ( ad->iopLastPos + count_sent ) % ad->iopBuffSize;
+    return count_sent;
 }
-#endif
 
 /*
 ================
@@ -1158,13 +1192,41 @@ static void iopGetArea( int *pd0, int *d0, int *pd1, int *d1, AudioDec *ad, int 
 sendToIOP2area
 ================
 */
-#ifdef NON_MATCHING // 0040d930 sendToIOP2area__FiiiiPUciPUci
-static int sendToIOP2area( int pd0, int d0, int pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 ) /* from the debug info: check the parameter types */
+static int sendToIOP2area( int pd0, int d0, int pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 )
 {
-    int diff;                                // v1
-    // TODO
+    int diff;
+    if ( d0 + d1 < s0 + s1 )
+    {
+        diff = s0 + s1 - ( d0 + d1 );
+        if ( diff >= s1 )
+        {
+            s0 -= diff - s1;
+            s1 = 0;
+        }
+        else
+        {
+            s1 -= diff;
+        }
+    }
+    if ( s0 >= d0 )
+    {
+        sendToIOP( pd0, ps0, d0 );
+        sendToIOP( pd1, ps0 + d0, s0 - d0 );
+        sendToIOP( pd1 + s0 - d0, ps1, s1 );
+    }
+    else if ( s1 >= d0 - s0 )
+    {
+        sendToIOP( pd0, ps0, s0 );
+        sendToIOP( pd0 + s0, ps1, d0 - s0 );
+        sendToIOP( pd1, ps1 + d0 - s0, s1 - ( d0 - s0 ) );
+    }
+    else
+    {
+        sendToIOP( pd0, ps0, s0 );
+        sendToIOP( pd0 + s0, ps1, s1 );
+    }
+    return s0 + s1;
 }
-#endif
 
 /*
 ================
