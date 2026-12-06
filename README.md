@@ -34,7 +34,7 @@ decompiled.
 | item | where it goes | notes |
 |---|---|---|
 | `SLUS_202.67` and `DATA/{GCMN,DEMO,DESKTOP,TOPPAGE}.PRG` from your own disc | `iso/` | the ELF is not stripped: symbols, DWARF 1 debug info and every relocation are the main evidence |
-| Metrowerks CodeWarrior PS2 3.0.1 (build `020123`), as packaged by decomp.me | `compilers/mwcps2-3.0.1-020123/` | pinned by `tools/probe/pin_check.sh`; the 3.0 and 2.4 builds fail it |
+| Metrowerks CodeWarrior PS2 3.0.1 (build `020123`), from [decompme/compilers](https://github.com/decompme/compilers/releases) | `compilers/mwcps2-3.0.1-020123/` | pinned by `tools/probe/pin_check.sh`; the 3.0 and 2.4 builds fail it |
 | [wibo](https://github.com/decompals/wibo) 1.2.0 (`wibo-x86_64`) | `tools/bin/wibo` | runs the Windows compiler on Linux |
 | [binutils-mips-ps2-decompals](https://github.com/decompals/binutils-mips-ps2-decompals) v0.10 | `tools/binutils/` | objdump, readelf, as, objcopy |
 | [decomp-permuter](https://github.com/simonlindholm/decomp-permuter) (optional) | `tools/permuter/` | used through `tools/scripts/permute` and `tools/scripts/permuter`; no Python modules to install |
@@ -134,10 +134,13 @@ the AI.
 - [lemiur/Game-Decompilation-Skill-For-Claude](https://github.com/lemiur/Game-Decompilation-Skill-For-Claude)
   (CC BY 4.0): the Claude Code skills this project's method and `AGENTS.md` follow, adapted here with project
   rulings of its own.
-- [sozud/mwcc-decomp](https://github.com/sozud/mwcc-decomp) (CC0): decompilations of the Metrowerks CodeWarrior
-  PS2 and PSP compilers, the work that makes this toolchain understandable and reproducible.
-- [decomp.me](https://decomp.me) for packaging the `mwcps2-3.0.1-020123` compiler this project is pinned to, and
-  [decompals](https://github.com/decompals) for [wibo](https://github.com/decompals/wibo) and
+- [decompme/compilers](https://github.com/decompme/compilers) (the compilers behind [decomp.me](https://decomp.me)):
+  the packaged `mwcps2-3.0.1-020123` compiler this project builds with and is pinned to.
+- [sozud/mwcc-decomp](https://github.com/sozud/mwcc-decomp) (CC0) and its companion
+  [sozud/mwcc-info](https://github.com/sozud/mwcc-info): decompilations of the Metrowerks CodeWarrior PS2 and PSP
+  compilers and the data on their builds, which were the starting point for working out which compiler the game
+  needed.
+- [decompals](https://github.com/decompals) for [wibo](https://github.com/decompals/wibo) and
   [binutils-mips-ps2-decompals](https://github.com/decompals/binutils-mips-ps2-decompals).
 - [decomp-permuter](https://github.com/simonlindholm/decomp-permuter) (simonlindholm) and
   [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger) (Raikaru), whose findings on the compiler's
