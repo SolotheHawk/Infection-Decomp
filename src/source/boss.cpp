@@ -500,7 +500,7 @@ ccBoss::~ccBoss()
 ccBoss::Main
 ================
 */
-#ifdef NON_MATCHING // 0045c270 Main__6ccBossFv OPEN: 121 of 216 words, control flow: bReserveForbidMenu tests are value-materialised in retail, slti at-form at stopCount
+#ifdef NON_MATCHING // 0045c270 Main__6ccBossFv OPEN: 122 of 216 words, control flow: bReserveForbidMenu tests are value-materialised in retail, slti at-form at stopCount
 void ccBoss::Main()
 {
     int i;
