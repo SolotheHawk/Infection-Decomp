@@ -1,0 +1,868 @@
+// boss.cpp -- ccBoss: the base class of the boss characters, its after-image
+// effects, stage effects and the boss skill damage
+
+#include "source/boss.h"
+#include "source/boss01.h"
+#include "source/boss02.h"
+#include "source/boss03.h"
+#include "source/boss04.h"
+#include "source/boss05.h"
+#include "source/boss06.h"
+#include "source/boss07.h"
+#include "source/boss08.h"
+#include "source/bosseff.h"
+#include "source/filelib.h"
+#include "source/kyvia01.h"
+#include "source/kyvia02.h"
+#include "source/kyvia03.h"
+#include "source/kyvia04.h"
+#include "system/thread.h"
+
+// the boss models of each fight; the empty slots are the unused fights
+static ccFileList bossFileList[16] =
+{
+    { 14, "X11.CCS" },
+    { 14, "X21.CCS" },
+    { 14, "X31.CCS" },
+    { 14, "X41.CCS" },
+    { 14, "X51.CCS" },
+    { 14, "X61.CCS" },
+    { 14, "X71.CCS" },
+    { 14, "X81.CCS" },
+    { 0, "NULL" },
+    { 0, "NULL" },
+    { 0, "NULL" },
+    { 0, "NULL" },
+    { 14, "X01.CCS" },
+    { 14, "X02.CCS" },
+    { 14, "X03.CCS" },
+    { 14, "X04.CCS" },
+};
+
+static ccFileList bossEffect = { 14, "XEFFECT.CCS" };
+
+// the thread of each fight
+static void ( *bossFunc[16] )( ccTscb * ) =
+{
+    ccThBoss01, ccThBoss02, ccThBoss03, ccThBoss04,
+    ccThBoss05, ccThBoss06, ccThBoss07, ccThBoss08,
+    0, 0, 0, 0,
+    ccThKyvia01, ccThKyvia02, ccThKyvia03, ccThKyvia04,
+};
+
+/*
+================
+ccSetFileListBoss
+================
+*/
+void ccSetFileListBoss( int bn )
+{
+    ccAddFileListOne( &bossFileList[bn] );
+    ccAddFileListOne( &bossEffect );
+}
+
+/*
+================
+ccBossEntryStart
+================
+*/
+ccTscb *ccBossEntryStart( int bn )
+{
+    ccTscb *tscb;
+
+    ccStartThread( ccThBossEffect, 66, 2048 );
+    tscb = ccStartThread( (void (*)( void * ))bossFunc[bn], 66, 4096 );
+    tscb->param[0] = 0;
+    return tscb;
+}
+
+/*
+================
+ccBossAfterImageManager::ccBossAfterImageManager
+================
+*/
+#ifdef NON_MATCHING // 0045b310 __ct__23ccBossAfterImageManagerFv
+ccBossAfterImageManager::ccBossAfterImageManager()
+{
+    int i;                                   // v1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossAfterImageManager::~ccBossAfterImageManager
+================
+*/
+#ifdef NON_MATCHING // 0045b3d0 __dt__23ccBossAfterImageManagerFv
+ccBossAfterImageManager::~ccBossAfterImageManager()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossAfterImageManager::EntryAfterImageAnm
+================
+*/
+#ifdef NON_MATCHING // 0045b460 EntryAfterImageAnm__23ccBossAfterImageManagerFP5ccAnmP17ENTRYAFTERIMAGE_TPfPf
+ccBossAfterImageEx *ccBossAfterImageManager::EntryAfterImageAnm( ccAnm *a, ENTRYAFTERIMAGE_T *eai, float *p, float *d )
+{
+    ENTRYAFTERIMAGE_T t;                     // sp+32
+    int i;                                   // a0
+    ccBossAfterImageEx *img;                 // s0
+    int newImage;                            // a2
+    int m;                                   // v1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossAfterImageManager::Release
+================
+*/
+#ifdef NON_MATCHING // 0045b5a0 Release__23ccBossAfterImageManagerFv
+void ccBossAfterImageManager::Release()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossAfterImageEx::ccBossAfterImageEx
+================
+*/
+#ifdef NON_MATCHING // 0045b5c0 __ct__18ccBossAfterImageExFv
+ccBossAfterImageEx::ccBossAfterImageEx()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossAfterImageEx::~ccBossAfterImageEx
+================
+*/
+#ifdef NON_MATCHING // 0045b6a0 __dt__18ccBossAfterImageExFv
+ccBossAfterImageEx::~ccBossAfterImageEx()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossAfterImageEx::Init
+================
+*/
+#ifdef NON_MATCHING // 0045b710 Init__18ccBossAfterImageExFP5ccAnmPfPfP17ENTRYAFTERIMAGE_TUi
+void ccBossAfterImageEx::Init( ccAnm *l_anm, float *p, float *d, ENTRYAFTERIMAGE_T *eai, unsigned int  )
+{
+    ccAnm *anm;                              // s0
+    int anmEnd;                              // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossAfterImageEx::Release
+================
+*/
+#ifdef NON_MATCHING // 0045b940 Release__18ccBossAfterImageExFv
+void ccBossAfterImageEx::Release()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossAfterImageEx::Draw
+================
+*/
+#ifdef NON_MATCHING // 0045b980 Draw__18ccBossAfterImageExFv
+int ccBossAfterImageEx::Draw()
+{
+    ccAnm *anm;                              // s0
+    ccBossAfterImageManager *mngr;           // v1
+    int i;                                   // s3
+    float sv[4];                             // sp+208
+    float s[4];                              // sp+192
+    float es[4];                             // sp+176
+    float ss[4];                             // sp+160
+    float scaleTime;                         // $f25
+    float transSpd;                          // $f24
+    float transparency;                      // $f23
+    float colorSpd;                          // $f22
+    float colorAlpha;                        // $f21
+    float maxFrame;                          // $f20
+    unsigned int color;                      // s6
+    ENTRYAFTERIMAGE_T *eai;                  // s5
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::ccBoss
+================
+*/
+#ifdef NON_MATCHING // 0045bcf0 __ct__6ccBossFv
+ccBoss::ccBoss()
+{
+    int i;                                   // a0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::~ccBoss
+================
+*/
+#ifdef NON_MATCHING // 0045c110 __dt__6ccBossFv
+ccBoss::~ccBoss()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::Main
+================
+*/
+#ifdef NON_MATCHING // 0045c270 Main__6ccBossFv
+void ccBoss::Main()
+{
+    int i;                                   // s1
+    ccChar *ch;                              // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::Move
+================
+*/
+#ifdef NON_MATCHING // 0045c600 Move__6ccBossFv
+void ccBoss::Move()
+{
+    float spd;                               // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::Affect
+================
+*/
+#ifdef NON_MATCHING // 0045c730 Affect__6ccBossFv
+void ccBoss::Affect()
+{
+    short p0;                                // v0
+    short mhp;                               // v0
+    short hp;                                // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::ExecPatternIndex
+================
+*/
+#ifdef NON_MATCHING // 0045cad0 ExecPatternIndex__6ccBossFPii
+int ccBoss::ExecPatternIndex( int *patTbl, int index )
+{
+    int i;                                   // s4
+    int i;                                   // s4
+    ccChar *lastChar;                        // s3
+    ccChar *ch;                              // v0
+    int bAnm;                                // v0
+    int id;                                  // s2
+    ccChar *target;                          // v0
+    int id;                                  // s4
+    int ttype;                               // v1
+    float offset[4];                         // sp+192
+    float mat[4][4];                         // sp+128
+    float tp[4];                             // sp+112
+    int st;                                  // s2
+    short an;                                // v0
+    int af;                                  // v1
+    int pattern;                             // s3
+    int _index;                              // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::ExecPattern
+================
+*/
+#ifdef NON_MATCHING // 0045d1a0 ExecPattern__6ccBossFiiii
+void ccBoss::ExecPattern( int pat, int p0, int p1, int p2 )
+{
+    int patTbl[5];                           // sp+16
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::ChangeNextPattern
+================
+*/
+#ifdef NON_MATCHING // 0045d210 ChangeNextPattern__6ccBossFv
+void ccBoss::ChangeNextPattern()
+{
+    int action;                              // v1
+    int *tbl;                                // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::ChangeAction
+================
+*/
+#ifdef NON_MATCHING // 0045d310 ChangeAction__6ccBossFssi
+void ccBoss::ChangeAction( short n, short forbid, int af )
+{
+    int chg;                                 // t1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::PreDrawAnm
+================
+*/
+#ifdef NON_MATCHING // 0045d440 PreDrawAnm__6ccBossFv
+void ccBoss::PreDrawAnm()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::Draw
+================
+*/
+#ifdef NON_MATCHING // 0045d4b0 Draw__6ccBossFv
+void ccBoss::Draw()
+{
+    float ambs[4];                           // sp+64
+    float amb[4];                            // sp+48
+    float limit;                             // sp+96
+    int near;                                // sp+92
+    short conCol;                            // v0
+    float rate;                              // sp+96
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::DrawParts
+================
+*/
+#ifdef NON_MATCHING // 0045d9b0 DrawParts__6ccBossFP5ccAnmi
+void ccBoss::DrawParts( ccAnm *pa, int cf )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::DrawPartsClump
+================
+*/
+#ifdef NON_MATCHING // 0045da90 DrawPartsClump__6ccBossFP7ccClump
+void ccBoss::DrawPartsClump( ccClump *pa )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::SpdUp
+================
+*/
+#ifdef NON_MATCHING // 0045dae0 SpdUp__6ccBossFff
+void ccBoss::SpdUp( float ms, float rate )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::SpdDown
+================
+*/
+#ifdef NON_MATCHING // 0045db20 SpdDown__6ccBossFff
+void ccBoss::SpdDown( float ms, float rate )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::InitAfterImage
+================
+*/
+#ifdef NON_MATCHING // 0045db60 InitAfterImage__6ccBossFP5ccAnmi
+void ccBoss::InitAfterImage( ccAnm *, int  )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::ReleaseAfterImage
+================
+*/
+#ifdef NON_MATCHING // 0045dc30 ReleaseAfterImage__6ccBossFv
+void ccBoss::ReleaseAfterImage()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::EntryAfterImage
+================
+*/
+#ifdef NON_MATCHING // 0045dc80 EntryAfterImage__6ccBossFP17ENTRYAFTERIMAGE_T
+ccBossAfterImageEx *ccBoss::EntryAfterImage( ENTRYAFTERIMAGE_T *eai )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::DrawAfterImages
+================
+*/
+#ifdef NON_MATCHING // 0045dce0 DrawAfterImages__6ccBossFv
+void ccBoss::DrawAfterImages()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::SetBlendTypeAfterImage
+================
+*/
+#ifdef NON_MATCHING // 0045ddc0 SetBlendTypeAfterImage__6ccBossFUc
+void ccBoss::SetBlendTypeAfterImage( unsigned char t )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::EntryAfterImageAnm
+================
+*/
+#ifdef NON_MATCHING // 0045dde0 EntryAfterImageAnm__6ccBossFP5ccAnmPfPfP17ENTRYAFTERIMAGE_T
+ccBossAfterImageEx *ccBoss::EntryAfterImageAnm( ccAnm *a, float *p, float *d, ENTRYAFTERIMAGE_T *eai )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::IsValidArea
+================
+*/
+#ifdef NON_MATCHING // 0045de40 IsValidArea__6ccBossFPf
+int ccBoss::IsValidArea( float *_posP )
+{
+    float _pos[4];                           // sp+48
+    float y;                                 // sp+64
+    float x;                                 // $f22
+    float my;                                // $f21
+    float mx;                                // $f20
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::EraseCmndTarget
+================
+*/
+#ifdef NON_MATCHING // 0045df40 EraseCmndTarget__6ccBossFv
+void ccBoss::EraseCmndTarget()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::EntryCmndTarget
+================
+*/
+#ifdef NON_MATCHING // 0045dfc0 EntryCmndTarget__6ccBossFv
+void ccBoss::EntryCmndTarget()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::SelectTarget
+================
+*/
+#ifdef NON_MATCHING // 0045e070 SelectTarget__6ccBossFif
+ccChar *ccBoss::SelectTarget( int targetType, float radius )
+{
+    float p[4];                              // sp+112
+    float tposP[4];                          // sp+96
+    ccChar *ret;                             // s0
+    short sn;                                // t3
+    short sn;                                // t3
+    int i;                                   // t1
+    ccCondition *cd;                         // v0
+    ccBattleAbility *tba;                    // t0
+    short maxV;                              // a3
+    short minV;                              // a2
+    ccChar *maxChar;                         // a0
+    ccChar *minChar;                         // v1
+    ccChar *tt;                              // v0
+    float tposP[4];                          // sp+80
+    ccCondition *cd;                         // v0
+    float dist1;                             // sp+128
+    float dist0;                             // $f20
+    ccChar *ret;                             // s2
+    ccChar *pc;                              // v0
+    ccCondition *tcon;                       // v0
+    ccChar *pc;                              // v0
+    int pcnum;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::InitBossEffect
+================
+*/
+#ifdef NON_MATCHING // 0045e730 InitBossEffect__6ccBossFi
+void ccBoss::InitBossEffect( int  )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::DrawBossEffect
+================
+*/
+#ifdef NON_MATCHING // 0045e740 DrawBossEffect__6ccBossFv
+void ccBoss::DrawBossEffect()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::InitBossCamera
+================
+*/
+#ifdef NON_MATCHING // 0045e750 InitBossCamera__6ccBossFff
+void ccBoss::InitBossCamera( float height, float depth )
+{
+    float v[4];                              // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::InitCenterPos
+================
+*/
+#ifdef NON_MATCHING // 0045e800 InitCenterPos__6ccBossFv
+void ccBoss::InitCenterPos()
+{
+    ccDummyPosChunk *dmy;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::LockPlayer
+================
+*/
+#ifdef NON_MATCHING // 0045e870 LockPlayer__6ccBossFi
+void ccBoss::LockPlayer( int chatExcept )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::UnlockPlayer
+================
+*/
+#ifdef NON_MATCHING // 0045e8b0 UnlockPlayer__6ccBossFv
+void ccBoss::UnlockPlayer()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::BeginStageEffect
+================
+*/
+#ifdef NON_MATCHING // 0045e8d0 BeginStageEffect__6ccBossFiiii
+int ccBoss::BeginStageEffect( int rgba, int t0, int t1, int t2 )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::CheckStageEffect
+================
+*/
+#ifdef NON_MATCHING // 0045e960 CheckStageEffect__6ccBossFi
+int ccBoss::CheckStageEffect( int id )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::EndStageEffect
+================
+*/
+#ifdef NON_MATCHING // 0045e9b0 EndStageEffect__6ccBossFRiii
+void ccBoss::EndStageEffect( int &id, int rgba, int t )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::InitStageEffect
+================
+*/
+#ifdef NON_MATCHING // 0045eac0 InitStageEffect__6ccBossFv
+void ccBoss::InitStageEffect()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::DrawStageEffect
+================
+*/
+#ifdef NON_MATCHING // 0045ec20 DrawStageEffect__6ccBossFv
+void ccBoss::DrawStageEffect()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::CalcTargetInfo
+================
+*/
+#ifdef NON_MATCHING // 0045ec60 CalcTargetInfo__6ccBossFv
+void ccBoss::CalcTargetInfo()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::CalcEffectCameraPos
+================
+*/
+#ifdef NON_MATCHING // 0045ecf0 CalcEffectCameraPos__6ccBossFPffPf
+void ccBoss::CalcEffectCameraPos( float *tpos, float d, float *p )
+{
+    float tdirc;                             // $f20
+    float offset[4];                         // sp+144
+    float mat[4][4];                         // sp+80
+    float tposP[4];                          // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::OffBossCamera
+================
+*/
+#ifdef NON_MATCHING // 0045ede0 OffBossCamera__6ccBossFv
+void ccBoss::OffBossCamera()
+{
+    float cr[4];                             // sp+64
+    float cv[4];                             // sp+48
+    float cp[4];                             // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss::BeginDeadEffect
+================
+*/
+#ifdef NON_MATCHING // 0045ee90 BeginDeadEffect__6ccBossFff
+ccIBossEff *ccBoss::BeginDeadEffect( float dist, float height )
+{
+    short bossID;                            // v0
+    float mat[4][4];                         // sp+80
+    float cp[4];                             // sp+64
+    float offset[4];                         // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+bossAffectFunc
+================
+*/
+#ifdef NON_MATCHING // 0045f090 bossAffectFunc__FP6ccChar
+static void bossAffectFunc( ccChar *ch ) /* from the debug info: check the parameter types */
+{
+    ccBoss *bs;                              // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetBossSkillParam
+================
+*/
+#ifdef NON_MATCHING // 0045f0c0 ccGetBossSkillParam__Fi
+ccSkillParam *ccGetBossSkillParam( int skillID )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+_ccBossSkillDamage
+================
+*/
+#ifdef NON_MATCHING // 0045f0e0 _ccBossSkillDamage__FP6ccBossP6ccCharP12ccSkillParam
+static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *skillParam ) /* from the debug info: check the parameter types */
+{
+    int i;                                   // s1
+    int i;                                   // s1
+    short damage;                            // v0
+    float range;                             // $f20
+    int halfDmgFlag;                         // fp
+    int result;                              // s0
+    int rType;                               // v0
+    ccChar *cmnd;                            // v0
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+_ccBossSkillDamage
+================
+*/
+#ifdef NON_MATCHING // 0045f470 _ccBossSkillDamage__FP6ccBossPfP12ccSkillParam
+static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam ) /* from the debug info: check the parameter types */
+{
+    int i;                                   // s1
+    int i;                                   // s1
+    short damage;                            // v0
+    float range;                             // $f20
+    int halfDmgFlag;                         // s7
+    int result;                              // s0
+    int rType;                               // v0
+    ccChar *cmnd;                            // v0
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossSkillDamage
+================
+*/
+#ifdef NON_MATCHING // 0045f780 ccBossSkillDamage__FP6ccBossPfP12ccSkillParam
+int ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam )
+{
+    int bEraseCmnd;                          // v0
+    int result;                              // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossSkillDamage
+================
+*/
+#ifdef NON_MATCHING // 0045f8b0 ccBossSkillDamage__FP6ccBossP6ccChari
+int ccBossSkillDamage( ccBoss *attacker, ccChar *target, int skillID )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossSkillDamage
+================
+*/
+#ifdef NON_MATCHING // 0045f9f0 ccBossSkillDamage__FP6ccBossPfi
+int ccBossSkillDamage( ccBoss *attacker, float *tPos, int skillID )
+{
+    // TODO
+}
+#endif
+
