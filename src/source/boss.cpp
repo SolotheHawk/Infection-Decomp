@@ -2097,7 +2097,7 @@ int ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam )
     return result;
 }
 
-#ifdef NON_MATCHING // 0045f8b0 ccBossSkillDamage__FP6ccBossP6ccChari OPEN: 65 of 79 words, call set: register/schedule: needs ccBossSkillDamage, EntryCmndTarget and EraseCmndTarget expanded three levels deep; the unit's -inline auto stops at the second, leaving calls to EntryCmndTarget/EraseCmndTarget/ccCheckTarget (flags.tsv would need level=4)
+#ifdef NON_MATCHING // 0045f8b0 ccBossSkillDamage__FP6ccBossP6ccChari OPEN: 4 of 79 words, register/schedule: the target-wrapper list in s2/s3 is swapped; needs the invented static wrapper below, expanded three levels deep (flags.tsv level=4)
 // invented name: the Entry/EraseCmndTarget wrapper around the ccChar target version, expanded
 // into ccBossSkillDamage( ccBoss *, ccChar *, int ) (retail has no out-of-line copy)
 static int ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *skillParam )
@@ -2120,11 +2120,6 @@ static int ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *sk
 ccBossSkillDamage
 ================
 */
-/*
-================
-ccBossSkillDamage
-================
-*/
 int ccBossSkillDamage( ccBoss *attacker, ccChar *target, int skillID )
 {
     return ccBossSkillDamage( attacker, target, ccGetBossSkillParam( skillID ) );
@@ -2136,7 +2131,7 @@ int ccBossSkillDamage( ccBoss *attacker, ccChar *target, int skillID )
 ccBossSkillDamage
 ================
 */
-#ifdef NON_MATCHING // 0045f9f0 ccBossSkillDamage__FP6ccBossPfi OPEN: 65 of 79 words, call set: register/schedule: needs ccBossSkillDamage, EntryCmndTarget and EraseCmndTarget expanded three levels deep; the unit's -inline auto stops at the second, leaving calls to EntryCmndTarget/EraseCmndTarget/ccCheckTarget (flags.tsv would need level=4)
+#ifdef NON_MATCHING // 0045f9f0 ccBossSkillDamage__FP6ccBossPfi OPEN: 4 of 79 words, register/schedule: the target-wrapper list in s2/s3 is swapped (flags.tsv level=4)
 int ccBossSkillDamage( ccBoss *attacker, float *tPos, int skillID )
 {
     return ccBossSkillDamage( attacker, tPos, ccGetBossSkillParam( skillID ) );
