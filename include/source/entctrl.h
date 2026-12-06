@@ -178,6 +178,9 @@ int ccCheckActiveEnemy();
 void ccInitRegisterNpc();
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
+// tables entctrl.cpp reads (defined in the table units)
+extern ccEnemyTable enemyTbl[];
+extern ccNpcTable npcTbl[];
 extern int ccRegisterEnemyRange;
 extern int ccRegisterEnemyNum;
 extern int ccRegisterDrainNum;

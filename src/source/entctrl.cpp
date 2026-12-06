@@ -1,0 +1,903 @@
+// entctrl.cpp -- entry control: spawning and deleting enemies, gimmicks, NPCs and magic circles
+
+#include "source/entctrl.h"
+#include "source/enemy.h"
+#include "system/libccs2.h"
+#include <string.h>
+
+/*
+================
+ccCheckActiveEnemy
+================
+*/
+int ccCheckActiveEnemy()
+{
+    ccEntryObj *lobj;
+    int active = 0;
+    int i;
+
+    lobj = g_entCtrl->enHead;
+    for ( i = 0; i < g_entCtrl->enNum; i++ )
+    {
+        if ( lobj->objFlag == 1 && !lobj->freezeFlag )
+        {
+            active++;
+        }
+        lobj = lobj->next;
+    }
+    return active;
+}
+
+/*
+================
+ccCheckActiveObject
+================
+*/
+unsigned char ccCheckActiveObject()
+{
+    ccEntryObj *lobj;
+    int i;
+
+    lobj = g_entCtrl->enHead;
+
+    for ( i = 0; i < g_entCtrl->enNum; i++ )
+    {
+        if ( lobj->objFlag )
+        {
+            return 0;
+        }
+        lobj = lobj->next;
+    }
+    lobj = g_entCtrl->mcHead;
+    for ( i = 0; i < g_entCtrl->mcNum; i++ )
+    {
+        if ( lobj->objFlag )
+        {
+            return 0;
+        }
+        lobj = lobj->next;
+    }
+    return 1;
+}
+
+/*
+================
+ccCheckActiveObject
+================
+*/
+unsigned char ccCheckActiveObject( int floor, int block )
+{
+    ccEntryObj *lobj;
+    int i;
+
+    lobj = g_entCtrl->enHead;
+
+    for ( i = 0; i < g_entCtrl->enNum; i++ )
+    {
+        if ( lobj->entParam.floor == floor && lobj->entParam.block == block )
+        {
+            return 0;
+        }
+        lobj = lobj->next;
+    }
+    lobj = g_entCtrl->mcHead;
+    for ( i = 0; i < g_entCtrl->mcNum; i++ )
+    {
+        if ( lobj->entParam.floor == floor && lobj->entParam.block == block )
+        {
+            return 0;
+        }
+        lobj = lobj->next;
+    }
+    return 1;
+}
+
+/*
+================
+ccCheckFountain
+================
+*/
+unsigned char ccCheckFountain()
+{
+    ccEntryObj *lobj;
+    int i;
+
+    lobj = g_entCtrl->gimHead;
+
+    for ( i = 0; i < g_entCtrl->gimNum; i++ )
+    {
+        if ( lobj->entParam.id == 20 )
+        {
+            return 1;
+        }
+        lobj = lobj->next;
+    }
+    return 0;
+}
+
+/*
+================
+ccCheckObjectSize
+================
+*/
+int ccCheckObjectSize( ccChar *tptr )
+{
+    ccEntryObj *tobj;
+    ccEntryParam *ep;
+    ccEntry *entT;
+    int esize;
+
+    tobj = (ccEntryObj *)tptr;
+    ep = &tobj->entParam;
+
+    switch ( ep->type )
+    {
+    case 0:
+        entT = &enemyTbl[ep->id].entry;
+        esize = entT->esize;
+        break;
+    case 1:
+        entT = &gimmickTbl[ep->id].entry;
+        esize = entT->esize;
+        break;
+    case 2:
+        entT = &npcTbl[ep->id].entry;
+        esize = entT->esize;
+        break;
+    }
+    return esize;
+}
+
+/*
+================
+ccEntryParamClear
+================
+*/
+void ccEntryParamClear( ccEntryParam *p )
+{
+    memset( p, -1, sizeof( ccEntryParam ) );
+    p->type = 0;
+    p->id = 0;
+    sceVu0CopyVector( p->pos, FZeroPosition );
+    sceVu0CopyVector( p->dirc, FZeroPosition );
+}
+
+/*
+================
+ccEntryParamCopy
+================
+*/
+void ccEntryParamCopy( ccEntryParam *dst, ccEntryParam *src )
+{
+    memcpy( dst, src, sizeof( ccEntryParam ) );
+}
+
+/*
+================
+ccCheckMiddleBoss
+================
+*/
+int ccCheckMiddleBoss( int lid )
+{
+    ccCharBaseParam *bp = &enemyTbl[lid].param.base;
+
+    if ( bp->type == 64 )
+    {
+        return bp->gold;
+    }
+    return -1;
+}
+
+/*
+================
+ccGetEnemyRace
+================
+*/
+#ifdef NON_MATCHING // 0042e2b0 ccGetEnemyRace__FiPiPi
+void ccGetEnemyRace( int id, int *race, int *raceId )
+{
+    int i;                                   // t2
+    int total;                               // t1
+    int old;                                 // t0
+    // TODO
+}
+#endif
+
+/*
+================
+ccCheckDrainEnemy
+================
+*/
+#ifdef NON_MATCHING // 0042e330 ccCheckDrainEnemy__Fi
+unsigned char ccCheckDrainEnemy( int id )
+{
+    int raceId;                              // a0
+    int race;                                // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetDrainId
+================
+*/
+#ifdef NON_MATCHING // 0042e3c0 ccGetDrainId__Fi
+int ccGetDrainId( int id )
+{
+    int i;                                   // a3
+    int raceId;                              // v0
+    int race;                                // a2
+    int drainId;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccClearConditionAllEnemy
+================
+*/
+#ifdef NON_MATCHING // 0042e4f0 ccClearConditionAllEnemy__Fv
+void ccClearConditionAllEnemy()
+{
+    int i;                                   // s1
+    ccEnemy *lene;                           // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetNameBossAnm
+================
+*/
+#ifdef NON_MATCHING // 0042e580 ccGetNameBossAnm__FPcPc
+void ccGetNameBossAnm( char *sp, char *dp )
+{
+    char *cp;                                // v0
+    char cname[30];                          // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccCheckNameExtObject
+================
+*/
+#ifdef NON_MATCHING // 0042e5d0 ccCheckNameExtObject__FPCc
+unsigned char ccCheckNameExtObject( char const *name )
+{
+    char *cp;                                // v0
+    char cname[30];                          // sp+16
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryChangeCLUT
+================
+*/
+#ifdef NON_MATCHING // 0042e670 ccEntryChangeCLUT__FP7ccEntryP7ccClump
+void ccEntryChangeCLUT( ccEntry *ent, ccClump *clump )
+{
+    char *cp;                                // s1
+    ccClutChunk *clut;                       // v0
+    ccMaterialChunk *mater;                  // v0
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccInitRegisterAll
+================
+*/
+#ifdef NON_MATCHING // 0042e720 ccInitRegisterAll__Fv
+void ccInitRegisterAll()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccInitRegisterEnemy
+================
+*/
+#ifdef NON_MATCHING // 0042e750 ccInitRegisterEnemy__Fv
+void ccInitRegisterEnemy()
+{
+    int lrid;                                // v0
+    int lrace;                               // a3
+    int i;                                   // v1
+    ccEntry *ent;                            // a2
+    // TODO
+}
+#endif
+
+/*
+================
+ccRegisterEnemyOne
+================
+*/
+#ifdef NON_MATCHING // 0042e8d0 ccRegisterEnemyOne__Fi
+void ccRegisterEnemyOne( int lid )
+{
+    int did;                                 // v0
+    int mid;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccRegisterEnemyList
+================
+*/
+#ifdef NON_MATCHING // 0042ed70 ccRegisterEnemyList__Fiii
+void ccRegisterEnemyList( int lsv, int ltp, int lrk )
+{
+    int eneListEnd;                          // v0
+    int *eneListP;                           // v0
+    ccEnemyList *eneList;                    // a3
+    int *registerTable;                      // a1
+    int lid;                                 // a0
+    int i;                                   // v1
+    // TODO
+}
+#endif
+
+/*
+================
+ccAnalyzeEnemyList
+================
+*/
+#ifdef NON_MATCHING // 0042f290 ccAnalyzeEnemyList__Fiii
+int ccAnalyzeEnemyList( int lsv, int ltp, int lrk )
+{
+    ccCharBaseParam *bParam;                 // v0
+    int ret;                                 // v0
+    int eneLevel[3];                         // sp
+    int eneListEnd;                          // v0
+    int *eneListP;                           // v0
+    ccEnemyList *eneList;                    // a3
+    int *registerTable;                      // a1
+    int lid;                                 // v0
+    int i;                                   // a0
+    // TODO
+}
+#endif
+
+/*
+================
+ccInitRegisterGimmick
+================
+*/
+#ifdef NON_MATCHING // 0042f380 ccInitRegisterGimmick__Fv
+void ccInitRegisterGimmick()
+{
+    int i;                                   // a2
+    ccEntry *ent;                            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccRegisterGimmick
+================
+*/
+#ifdef NON_MATCHING // 0042f400 ccRegisterGimmick__Fi
+void ccRegisterGimmick( int lid )
+{
+    int i;                                   // a2
+    ccEntry *ent;                            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccInitRegisterNpc
+================
+*/
+#ifdef NON_MATCHING // 0042f490 ccInitRegisterNpc__Fv
+void ccInitRegisterNpc()
+{
+    int i;                                   // a2
+    ccEntry *ent;                            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccRegisterNpc
+================
+*/
+#ifdef NON_MATCHING // 0042f510 ccRegisterNpc__Fi
+void ccRegisterNpc( int lid )
+{
+    int i;                                   // a2
+    ccEntry *ent;                            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccAddRequestFileListEntry
+================
+*/
+#ifdef NON_MATCHING // 0042f5a0 ccAddRequestFileListEntry__Fv
+void ccAddRequestFileListEntry()
+{
+    ccFileList bossFileList;                 // sp+104
+    ccEntry *entB;                           // a3
+    int bid;                                 // v0
+    int i;                                   // s1
+    ccEntry *ent;                            // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryObj::ccEntryObj
+================
+*/
+#ifdef NON_MATCHING // 0042f7d0 __ct__10ccEntryObjFv
+ccEntryObj::ccEntryObj()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryObj::~ccEntryObj
+================
+*/
+#ifdef NON_MATCHING // 0042f950 __dt__10ccEntryObjFv
+ccEntryObj::~ccEntryObj()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryObj::routine
+================
+*/
+#ifdef NON_MATCHING // 0042fa60 routine__10ccEntryObjFv
+void ccEntryObj::routine()
+{
+    float ltr;                               // sp+80
+    //S *s;                                  // v0
+    float trad;                              // $f20
+    float grad[4];                           // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryObj::deleteCmnd
+================
+*/
+#ifdef NON_MATCHING // 0042fe40 deleteCmnd__10ccEntryObjFi
+void ccEntryObj::deleteCmnd( int flg )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::initEntryCCS
+================
+*/
+#ifdef NON_MATCHING // 0042feb0 initEntryCCS__11ccEntryCtrlFv
+void ccEntryCtrl::initEntryCCS()
+{
+    char ccsName[30];                        // sp+272
+    ccFileList bossFileList;                 // sp+264
+    int ctype;                               // v0
+//    char ccsName[30];                        // sp+232
+    int i;                                   // s1
+    ccEntry *ent;                            // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::deleteEventEntry
+================
+*/
+#ifdef NON_MATCHING // 00430200 deleteEventEntry__11ccEntryCtrlFP12ccEntryParam
+void ccEntryCtrl::deleteEventEntry( ccEntryParam *ep )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::entryEnemyObject
+================
+*/
+#ifdef NON_MATCHING // 00430250 entryEnemyObject__11ccEntryCtrlFP10ccEntryObj
+void ccEntryCtrl::entryEnemyObject( ccEntryObj *obj )
+{
+    ccEntryParam ep;                         // sp+64
+    int lid;                                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::entryCircleObject
+================
+*/
+#ifdef NON_MATCHING // 00430360 entryCircleObject__11ccEntryCtrlFP10ccEntryObj
+void ccEntryCtrl::entryCircleObject( ccEntryObj *obj )
+{
+    int lnum;                                // v0
+    int lid;                                 // v0
+    int ltype;                               // s0
+    ccEntryParam ep;                         // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::entryObjectCheck
+================
+*/
+#ifdef NON_MATCHING // 00430530 entryObjectCheck__11ccEntryCtrlFP12ccEntryParamP10ccEntryObj
+unsigned char ccEntryCtrl::entryObjectCheck( ccEntryParam *ep, ccEntryObj *ret )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::entryObject
+================
+*/
+#ifdef NON_MATCHING // 004307f0 entryObject__11ccEntryCtrlFP12ccEntryParami
+ccEntryObj *ccEntryCtrl::entryObject( ccEntryParam *ep, int objNum )
+{
+    int lid;                                 // v0
+    ccEntry *entT;                           // v0
+    float lmat[4][4];                        // sp+160
+    float epos[4];                           // sp+144
+    float rzd;                               // $f22
+    float ezd;                               // $f20
+    float czd;                               // $f21
+    int i;                                   // s1
+    float ldirc[4];                          // sp+128
+    float lpos[4];                           // sp+112
+    ccEntryObj *ret;                         // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::entryObject
+================
+*/
+#ifdef NON_MATCHING // 00430c90 entryObject__11ccEntryCtrlFP12ccEntryParam
+ccEntryObj *ccEntryCtrl::entryObject( ccEntryParam *ep )
+{
+    int objNum;                              // s0
+    ccEntry *entT;                           // s3
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::deleteAllObject
+================
+*/
+#ifdef NON_MATCHING // 00430e70 deleteAllObject__11ccEntryCtrlFv
+void ccEntryCtrl::deleteAllObject()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::initObject
+================
+*/
+#ifdef NON_MATCHING // 00430ec0 initObject__11ccEntryCtrlFP10ccEntryObj
+void ccEntryCtrl::initObject( ccEntryObj *lobj )
+{
+    float lposp[4];                          // sp+64
+    float lpos[4];                           // sp+48
+    ccEntryParam *ep;                        // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::restoreEntry
+================
+*/
+#ifdef NON_MATCHING // 00431070 restoreEntry__11ccEntryCtrlFv
+void ccEntryCtrl::restoreEntry()
+{
+    int i;                                   // s1
+    ccEntryObj *lobj;                        // s0
+    ccEntryList *el;                         // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::entryEnemy
+================
+*/
+#ifdef NON_MATCHING // 00431220 entryEnemy__11ccEntryCtrlFP12ccEntryParam
+ccEntryObj *ccEntryCtrl::entryEnemy( ccEntryParam *param )
+{
+    int eneId;                               // v0
+    ccEntry *entT;                           // v0
+    ccEntryObj *lenNow;                      // s1
+    ccEntryObj *lenPre;                      // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::deleteEnemy
+================
+*/
+#ifdef NON_MATCHING // 004312d0 deleteEnemy__11ccEntryCtrlFP10ccEntryObj
+void ccEntryCtrl::deleteEnemy( ccEntryObj *en )
+{
+    ccEntryObj *lenNext;                     // v1
+    ccEntryObj *lenPre;                      // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::deleteAllEnemy
+================
+*/
+#ifdef NON_MATCHING // 00431370 deleteAllEnemy__11ccEntryCtrlFv
+void ccEntryCtrl::deleteAllEnemy()
+{
+    int j;                                   // s2
+    int i;                                   // s1
+    ccEntryObj *lenNext;                     // s0
+    ccEntryObj *len;                         // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::entryMagicCircle
+================
+*/
+#ifdef NON_MATCHING // 004313f0 entryMagicCircle__11ccEntryCtrlFP12ccEntryParam
+ccEntryObj *ccEntryCtrl::entryMagicCircle( ccEntryParam *param )
+{
+    float lpos[4];                           // sp+64
+    ccEntryParam *ep;                        // v0
+    int gimId;                               // v0
+    ccEntry *entT;                           // s1
+    ccEntryObj *lmcNow;                      // s1
+    ccEntryObj *lmcPre;                      // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::deleteMagicCircle
+================
+*/
+#ifdef NON_MATCHING // 004314e0 deleteMagicCircle__11ccEntryCtrlFP10ccEntryObj
+void ccEntryCtrl::deleteMagicCircle( ccEntryObj *mc )
+{
+    ccEntryObj *lmcNext;                     // v1
+    ccEntryObj *lmcPre;                      // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::deleteAllMagicCircle
+================
+*/
+#ifdef NON_MATCHING // 00431570 deleteAllMagicCircle__11ccEntryCtrlFv
+void ccEntryCtrl::deleteAllMagicCircle()
+{
+    int j;                                   // s2
+    int i;                                   // s1
+    ccEntryObj *lmcNext;                     // s0
+    ccEntryObj *lmc;                         // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::entryGimmick
+================
+*/
+#ifdef NON_MATCHING // 004315f0 entryGimmick__11ccEntryCtrlFP12ccEntryParam
+ccEntryObj *ccEntryCtrl::entryGimmick( ccEntryParam *param )
+{
+    int gimId;                               // v0
+    ccEntry *entT;                           // v0
+    ccEntryObj *lgimNow;                     // s1
+    ccEntryObj *lgimPre;                     // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::deleteGimmick
+================
+*/
+#ifdef NON_MATCHING // 004316a0 deleteGimmick__11ccEntryCtrlFP10ccEntryObj
+void ccEntryCtrl::deleteGimmick( ccEntryObj *gim )
+{
+    ccEntryObj *lgimNext;                    // v1
+    ccEntryObj *lgimPre;                     // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::deleteAllGimmick
+================
+*/
+#ifdef NON_MATCHING // 00431730 deleteAllGimmick__11ccEntryCtrlFv
+void ccEntryCtrl::deleteAllGimmick()
+{
+    int j;                                   // s2
+    int i;                                   // s1
+    ccEntryObj *lgimNext;                    // s0
+    ccEntryObj *lgim;                        // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::entryNpc
+================
+*/
+#ifdef NON_MATCHING // 004317b0 entryNpc__11ccEntryCtrlFP12ccEntryParam
+ccEntryObj *ccEntryCtrl::entryNpc( ccEntryParam *param )
+{
+    int npcId;                               // v0
+    ccEntry *entT;                           // v0
+    ccEntryObj *lnpcNow;                     // s1
+    ccEntryObj *lnpcPre;                     // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::deleteNpc
+================
+*/
+#ifdef NON_MATCHING // 00431860 deleteNpc__11ccEntryCtrlFP10ccEntryObj
+void ccEntryCtrl::deleteNpc( ccEntryObj *npc )
+{
+    ccEntryObj *lnpcNext;                    // v1
+    ccEntryObj *lnpcPre;                     // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryCtrl::deleteAllNpc
+================
+*/
+#ifdef NON_MATCHING // 004318f0 deleteAllNpc__11ccEntryCtrlFv
+void ccEntryCtrl::deleteAllNpc()
+{
+    int j;                                   // s2
+    int i;                                   // s1
+    ccEntryObj *lnpcNext;                    // s0
+    ccEntryObj *lnpc;                        // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThEntryCtrl
+================
+*/
+#ifdef NON_MATCHING // 00431970 ccThEntryCtrl__FPv
+void ccThEntryCtrl( void *data )
+{
+    ccEntryCtrl *entc;                       // v0
+    ccTscb *tsm;                             // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccThEntryCtrlDelete
+================
+*/
+#ifdef NON_MATCHING // 00431d10 ccThEntryCtrlDelete__FPv
+void ccThEntryCtrlDelete( void *t )
+{
+    int gameSta;                             // v0
+    ccEntryCtrl *entc;                       // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThDrainEnemy
+================
+*/
+#ifdef NON_MATCHING // 00432000 ccThDrainEnemy__FPv
+void ccThDrainEnemy( void *data )
+{
+    ccStream *strmccs;                       // v0
+    char cname[30];                          // sp+272
+    ccDispDrainEnemy *wk;                    // s1
+    int did;                                 // v0
+    int id;                                  // v0
+    float dirc[4];                           // sp+224
+    float pos[4];                            // sp+208
+    ccStream *ccsd;                          // sp+160
+    ccStream *ccs2;                          // fp
+    ccStream *ccs1;                          // s7
+    ccEntry *entd;                           // s6
+    ccEntry *ent1;                           // s0
+    ccEnemy *ene;                            // v0
+    ccTscb *tsm;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThDrainEnemyDelete
+================
+*/
+#ifdef NON_MATCHING // 004327a0 ccThDrainEnemyDelete__FPv
+void ccThDrainEnemyDelete( void *t )
+{
+    ccDispDrainEnemy *wk;                    // s0
+    // TODO
+}
+#endif
+
