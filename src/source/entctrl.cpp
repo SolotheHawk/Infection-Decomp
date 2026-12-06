@@ -737,11 +737,6 @@ ccEntryObj::~ccEntryObj()
     }
 }
 
-/*
-================
-ccEntryObj::routine
-================
-*/
 // the scratchpad frame routine builds the player-relative position in (unit-private, as the debug info records it)
 struct S
 {
@@ -749,12 +744,18 @@ struct S
     float dirc;
 };
 
+/*
+================
+ccEntryObj::routine
+================
+*/
 void ccEntryObj::routine()
 {
     float ltr;
     S *s;
     float trad;
     float grad[4];
+
     if ( grotSpd )
     {
         sceVu0CopyVector( grad, dirc );
@@ -857,12 +858,12 @@ void ccEntryObj::deleteCmnd( int flg )
 }
 
 // invented name: retail expands this (a file name without its extension, lower-cased) into ccEntryCtrl::initEntryCCS
-static inline void ccGetNameCCS( char *dp, char const *sp )
+static inline void ccGetNameCCS( char *dp, ccFileList *fl )
 {
     char *cp;
     char name[30];
 
-    strcpy( name, sp );
+    strcpy( name, fl->name );
     cp = strchr( name, '.' );
     if ( cp )
     {
@@ -880,7 +881,7 @@ static inline void ccGetNameCCS( char *dp, char const *sp )
 ccEntryCtrl::initEntryCCS
 ================
 */
-#ifdef NON_MATCHING // 0042feb0 initEntryCCS__11ccEntryCtrlFv
+#ifdef NON_MATCHING // 0042feb0 initEntryCCS__11ccEntryCtrlFv OPEN: 38 of 210 words, size/frame: retail puts the inlined name helper's buffers below the function-scope ccsName (sp+64.. then sp+232), compiled puts ccsName first; arguments load in the other order
 void ccEntryCtrl::initEntryCCS()
 {
     ccEntry *ent;                            // s0
@@ -892,7 +893,7 @@ void ccEntryCtrl::initEntryCCS()
         ent = &enemyTbl[i].entry;
         if ( ent->exist )
         {
-            ccGetNameCCS( ccsName, ent->fileList.name );
+            ccGetNameCCS( ccsName, &ent->fileList );
             ent->ccsc = ccStream::GetCCSAdrs( ccsName );
             ccFileList bossFileList = { 13, "EUGX.CCS" };
             int ctype = enemyTbl[i].param.base.type;
@@ -903,7 +904,7 @@ void ccEntryCtrl::initEntryCCS()
                 bossFileList.category = ent->fileList.category;
                 ccGetNameBossCCS( ent->fileList.name, &bossFileList );
                 bossFileList.category = ent->fileList.category;
-                ccGetNameCCS( ccsName, bossFileList.name );
+                ccGetNameCCS( ccsName, &bossFileList );
                 ent->ccsc2 = ccStream::GetCCSAdrs( ccsName );
             }
         }
@@ -913,7 +914,7 @@ void ccEntryCtrl::initEntryCCS()
         ent = &gimmickTbl[i].entry;
         if ( ent->exist )
         {
-            ccGetNameCCS( ccsName, ent->fileList.name );
+            ccGetNameCCS( ccsName, &ent->fileList );
             ent->ccsc = ccStream::GetCCSAdrs( ccsName );
         }
     }
@@ -922,7 +923,7 @@ void ccEntryCtrl::initEntryCCS()
         ent = &npcTbl[i].entry;
         if ( ent->exist )
         {
-            ccGetNameCCS( ccsName, ent->fileList.name );
+            ccGetNameCCS( ccsName, &ent->fileList );
             ent->ccsc = ccStream::GetCCSAdrs( ccsName );
         }
     }
