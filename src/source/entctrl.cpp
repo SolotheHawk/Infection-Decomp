@@ -856,6 +856,25 @@ void ccEntryObj::deleteCmnd( int flg )
     }
 }
 
+// invented name: retail expands this (a file name without its extension, lower-cased) into ccEntryCtrl::initEntryCCS
+static inline void ccGetNameCCS( char *dp, char const *sp )
+{
+    char *cp;
+    char name[30];
+
+    strcpy( name, sp );
+    cp = strchr( name, '.' );
+    if ( cp )
+    {
+        while ( *cp )
+        {
+            *cp++ = 0;
+        }
+    }
+    strlwr( name );
+    strcpy( dp, name );
+}
+
 /*
 ================
 ccEntryCtrl::initEntryCCS
@@ -864,13 +883,49 @@ ccEntryCtrl::initEntryCCS
 #ifdef NON_MATCHING // 0042feb0 initEntryCCS__11ccEntryCtrlFv
 void ccEntryCtrl::initEntryCCS()
 {
-    char ccsName[30];                        // sp+272
-    ccFileList bossFileList;                 // sp+264
-    int ctype;                               // v0
-//    char ccsName[30];                        // sp+232
-    int i;                                   // s1
     ccEntry *ent;                            // s0
-    // TODO
+    int i;                                   // s1
+    char ccsName[30];                        // sp+232
+
+    for ( i = 0; i < 303; i++ )
+    {
+        ent = &enemyTbl[i].entry;
+        if ( ent->exist )
+        {
+            ccGetNameCCS( ccsName, ent->fileList.name );
+            ent->ccsc = ccStream::GetCCSAdrs( ccsName );
+            ccFileList bossFileList = { 13, "EUGX.CCS" };
+            int ctype = enemyTbl[i].param.base.type;
+            if ( ctype == 64 )
+            {
+                char ccsName[30];            // sp+272
+
+                bossFileList.category = ent->fileList.category;
+                ccGetNameBossCCS( ent->fileList.name, &bossFileList );
+                bossFileList.category = ent->fileList.category;
+                ccGetNameCCS( ccsName, bossFileList.name );
+                ent->ccsc2 = ccStream::GetCCSAdrs( ccsName );
+            }
+        }
+    }
+    for ( i = 0; i < 45; i++ )
+    {
+        ent = &gimmickTbl[i].entry;
+        if ( ent->exist )
+        {
+            ccGetNameCCS( ccsName, ent->fileList.name );
+            ent->ccsc = ccStream::GetCCSAdrs( ccsName );
+        }
+    }
+    for ( i = 0; i < 175; i++ )
+    {
+        ent = &npcTbl[i].entry;
+        if ( ent->exist )
+        {
+            ccGetNameCCS( ccsName, ent->fileList.name );
+            ent->ccsc = ccStream::GetCCSAdrs( ccsName );
+        }
+    }
 }
 #endif
 
@@ -1843,12 +1898,10 @@ static inline void ccRoutineNpcList( ccEntryCtrl *entc )
 ccThEntryCtrl
 ================
 */
-#ifdef NON_MATCHING // 00431970 ccThEntryCtrl__FPv
 void ccThEntryCtrl( void *data )
 {
-    ccEntryCtrl *entc;                       // v0
-    ccTscb *tsm;                             // s1
-
+    ccEntryCtrl *entc;
+    ccTscb *tsm;
     tsm = (ccTscb *)data;
     tsm->name = "ENTRY";
     tsm->mask |= 0x10;
@@ -1889,9 +1942,9 @@ void ccThEntryCtrl( void *data )
         worldman->EntryGimmick();
         break;
     }
+    ccEntryEventMng();
     while ( 1 )
     {
-        ccEntryEventMng();
         tsm->Breath( 1 );
         ccRoutineEnemyList( entc );
         ccRoutineMagicCircleList( entc );
@@ -1899,7 +1952,6 @@ void ccThEntryCtrl( void *data )
         ccRoutineNpcList( entc );
     }
 }
-#endif
 
 // invented name: retail expands this selective delete into ccThEntryCtrlDelete
 static inline void ccDeleteEnemyOutsideRoot( ccEntryCtrl *entc )

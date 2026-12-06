@@ -13,6 +13,7 @@ char *strcpy( char *dst, const char *src );
 char *strchr( const char *s, int c );
 char *strcat( char *dst, const char *src );
 char *strupr( char *str );      // MSL's extension
+char *strlwr( char *str );      // MSL's extension
 int strcmp( const char *s1, const char *s2 );
 
 #ifdef __cplusplus
