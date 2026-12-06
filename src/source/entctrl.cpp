@@ -14,6 +14,7 @@
 #include "source/world_man.h"
 #include "system/libccs2.h"
 #include "system/thread.h"
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -741,16 +742,105 @@ ccEntryObj::~ccEntryObj()
 ccEntryObj::routine
 ================
 */
-#ifdef NON_MATCHING // 0042fa60 routine__10ccEntryObjFv
+// the scratchpad frame routine builds the player-relative position in (unit-private, as the debug info records it)
+struct S
+{
+    sceVu0FVECTOR fv;
+    float dirc;
+};
+
 void ccEntryObj::routine()
 {
-    float ltr;                               // sp+80
-    //S *s;                                  // v0
-    float trad;                              // $f20
-    float grad[4];                           // sp+64
-    // TODO
+    float ltr;
+    S *s;
+    float trad;
+    float grad[4];
+    if ( grotSpd )
+    {
+        sceVu0CopyVector( grad, dirc );
+        trad = DEG2RAD( grotDeg );
+        ccSetDirc( &grad[2], trad, grotSpd );
+        sceVu0CopyVector( dirc, grad );
+        if ( fabs( grad[2] - trad ) < 0.003f )
+        {
+            grotSpd = 0;
+        }
+    }
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    ccTransPosW2P( s->fv, pos );
+    s->fv[0] *= -1.0f;
+    s->fv[1] *= -1.0f;
+    s->fv[2] = 0.0f;
+    s->fv[3] = 1.0f;
+    plDist = sqrtf( sceVu0InnerProduct( s->fv, s->fv ) );
+    s->dirc = atan2f( s->fv[1], s->fv[0] ) + 1.5707964f;
+    if ( s->dirc > 3.1415927f )
+    {
+        s->dirc -= 6.2831855f;
+    }
+    if ( s->dirc < -3.1415927f )
+    {
+        s->dirc += 6.2831855f;
+    }
+    plDirc = s->dirc;
+    ccSys->spadAdrs = (unsigned int)s;
+    if ( plDist > 7000.0f )
+    {
+        dispSW = 0;
+    }
+    else
+    {
+        dispSW = 1;
+    }
+    if ( plDist > 10000.0f )
+    {
+        freezeFlag = 1;
+        if ( entParam.entRoot != -1 && entParam.entRoot != 0 )
+        {
+            deleteCmnd( 1 );
+        }
+        else
+        {
+            deleteCmnd( 0 );
+        }
+    }
+    else
+    {
+        freezeFlag = 0;
+        if ( !cmndFlag )
+        {
+            ccEntryCmnd( this );
+        }
+    }
+    switch ( fadeFlag )
+    {
+    case 0:
+        break;
+    case 1:
+        ltr = setTransparency;
+        ltr += 1.0f / fadeCnt;
+        if ( ltr > 1.0f )
+        {
+            ltr = 1.0f;
+            fadeFlag = 0;
+        }
+        transparency = ltr;
+        setTransparency = ltr;
+        break;
+    case 2:
+        ltr = setTransparency;
+        ltr -= 1.0f / fadeCnt;
+        if ( ltr < 0.0f )
+        {
+            ltr = 0.0f;
+            fadeFlag = 0;
+        }
+        transparency = ltr;
+        setTransparency = ltr;
+        break;
+    }
 }
-#endif
 
 /*
 ================
