@@ -80,6 +80,27 @@ public:
     ccBossAfterImageManager();
     void Release();
     ccBossAfterImageEx *EntryAfterImageAnm( ccAnm *a, ENTRYAFTERIMAGE_T *eai, float *p, float *d );
+    // invented name: draws every live after-image (retail inlines it into ccBoss::DrawAfterImages)
+    void DrawAll()
+    {
+        int n;
+        ccBossAfterImageEx *img;
+        int i;
+
+        if ( bInitialized )
+        {
+            n = maxAfterImgs;
+            img = afterImgs;
+            for ( i = 0; i < n; i++ )
+            {
+                if ( img->m_bDrawing )
+                {
+                    img->Draw();
+                }
+                img++;
+            }
+        }
+    }
 
     ccBossAfterImageEx afterImgs[256];           // 0x00
     float pos[4];                                // 0x29000

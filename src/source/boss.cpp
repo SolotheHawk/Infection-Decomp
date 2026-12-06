@@ -633,24 +633,36 @@ void ccBoss::Draw()
 ccBoss::DrawParts
 ================
 */
-#ifdef NON_MATCHING // 0045d9b0 DrawParts__6ccBossFP5ccAnmi
 void ccBoss::DrawParts( ccAnm *pa, int cf )
 {
-    // TODO
+    worldman->SetActiveLayer( 1 );
+    if ( cf )
+    {
+        if ( affectColor )
+        {
+            ccDrawEnv::active->SetFogBlend( affectColorRate, affectColor );
+        }
+        else if ( conditionColor )
+        {
+            ccDrawEnv::active->SetFogBlend( conditionColorRate, conditionColor );
+        }
+    }
+    pa->Draw();
+    ccDrawEnv::active->ResetFogBlend();
+    worldman->SetActiveLayer( 0 );
 }
-#endif
 
 /*
 ================
 ccBoss::DrawPartsClump
 ================
 */
-#ifdef NON_MATCHING // 0045da90 DrawPartsClump__6ccBossFP7ccClump
 void ccBoss::DrawPartsClump( ccClump *pa )
 {
-    // TODO
+    worldman->SetActiveLayer( 1 );
+    pa->Draw();
+    worldman->SetActiveLayer( 0 );
 }
-#endif
 
 /*
 ================
@@ -691,12 +703,20 @@ void ccBoss::SpdDown( float ms, float rate )
 ccBoss::InitAfterImage
 ================
 */
-#ifdef NON_MATCHING // 0045db60 InitAfterImage__6ccBossFP5ccAnmi
 void ccBoss::InitAfterImage( ccAnm *, int  )
 {
-    // TODO
+    ReleaseAfterImage();
+    m_aiMngr.maxAfterImgs = 0;
+    m_aiMngr.bInitialized = 0;
+    m_aiMngr.maxAfterImgs = 256;
+    m_aiMngr.bInitialized = 1;
+    m_aiMngr.m_shadowLength = base->height + 2.0f * base->height;
+    ccVu0ClearVector( m_aiMngr.m_shadowVector );
+    m_aiMngr.m_setPreDrawCB = 0;
+    m_bUseAfterImage = 1;
+    drawAfterImageSW = 1;
+    SetBlendTypeAfterImage( 1 );
 }
-#endif
 
 /*
 ================
@@ -718,24 +738,29 @@ void ccBoss::ReleaseAfterImage()
 ccBoss::EntryAfterImage
 ================
 */
-#ifdef NON_MATCHING // 0045dc80 EntryAfterImage__6ccBossFP17ENTRYAFTERIMAGE_T
 ccBossAfterImageEx *ccBoss::EntryAfterImage( ENTRYAFTERIMAGE_T *eai )
 {
-    // TODO
+    if ( m_bUseAfterImage == 1 )
+    {
+        return m_aiMngr.EntryAfterImageAnm( anm, eai, pos, dirc );
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 ccBoss::DrawAfterImages
 ================
 */
-#ifdef NON_MATCHING // 0045dce0 DrawAfterImages__6ccBossFv
 void ccBoss::DrawAfterImages()
 {
-    // TODO
+    if ( m_bUseAfterImage && drawAfterImageSW )
+    {
+        worldman->SetActiveLayer( 3 );
+        m_aiMngr.DrawAll();
+        worldman->SetActiveLayer( 0 );
+    }
 }
-#endif
 
 /*
 ================
@@ -752,12 +777,14 @@ void ccBoss::SetBlendTypeAfterImage( unsigned char t )
 ccBoss::EntryAfterImageAnm
 ================
 */
-#ifdef NON_MATCHING // 0045dde0 EntryAfterImageAnm__6ccBossFP5ccAnmPfPfP17ENTRYAFTERIMAGE_T
 ccBossAfterImageEx *ccBoss::EntryAfterImageAnm( ccAnm *a, float *p, float *d, ENTRYAFTERIMAGE_T *eai )
 {
-    // TODO
+    if ( m_bUseAfterImage == 1 )
+    {
+        return m_aiMngr.EntryAfterImageAnm( a, eai, p, d );
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
