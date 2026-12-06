@@ -1345,20 +1345,23 @@ ccSkillParam *ccGetBossSkillParam( int skillID )
 _ccBossSkillDamage
 ================
 */
+static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *skillParam );
+
+#ifdef NON_MATCHING // 0045f0e0 _ccBossSkillDamage__FP6ccBossP6ccCharP12ccSkillParam OPEN: 13 of 228 words, register/schedule: the halved damage converts to float before the 0.5f constant loads in retail; compiled loads the constant first
 static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *skillParam )
 {
     struct S
     {
         float dist;
-        float pos0[4];
-        float pos1[4];
+        sceVu0FVECTOR pos0;
+        sceVu0FVECTOR pos1;
     };
-    S *s;
+    int result;
     int i;
     short damage;
     float range;
     int halfDmgFlag;
-    int result;
+    S *s;
 
     s = (S *)ccSys->spadAdrs;
     ccSys->spadAdrs = (unsigned int)( s + 1 );
@@ -1397,7 +1400,7 @@ static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *s
                     damage = attacker->CalcBattleDamage( cmnd, skillParam, 1.0f, -1 );
                     if ( halfDmgFlag && target != cmnd )
                     {
-                        damage = (int)( damage * 0.5f );
+                        damage = damage * 0.5f;
                     }
                     cmnd->EntryAffect( attacker, 1, damage, 0, 0 );
                     result++;
@@ -1428,26 +1431,30 @@ static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *s
     ccSys->spadAdrs = (unsigned int)s;
     return result;
 }
+#endif
 
 /*
 ================
 _ccBossSkillDamage
 ================
 */
+static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam );
+
+#ifdef NON_MATCHING // 0045f470 _ccBossSkillDamage__FP6ccBossPfP12ccSkillParam OPEN: 14 of 194 words, register/schedule: the halved damage converts to float before the 0.5f constant loads in retail; compiled loads the constant first
 static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam )
 {
     struct S
     {
         float dist;
-        float pos0[4];
-        float pos1[4];
+        sceVu0FVECTOR pos0;
+        sceVu0FVECTOR pos1;
     };
-    S *s;
+    int result;
     int i;
     short damage;
     float range;
     int halfDmgFlag;
-    int result;
+    S *s;
 
     s = (S *)ccSys->spadAdrs;
     ccSys->spadAdrs = (unsigned int)( s + 1 );
@@ -1485,7 +1492,7 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
                     damage = attacker->CalcBattleDamage( cmnd, skillParam, 1.0f, -1 );
                     if ( halfDmgFlag )
                     {
-                        damage = (int)( damage * 0.5f );
+                        damage = damage * 0.5f;
                     }
                     cmnd->EntryAffect( attacker, 1, damage, 0, 0 );
                     result++;
@@ -1514,6 +1521,7 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
     ccSys->spadAdrs = (unsigned int)s;
     return result;
 }
+#endif
 
 /*
 ================
@@ -1535,6 +1543,7 @@ int ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam )
     return result;
 }
 
+#ifdef NON_MATCHING // 0045f8b0 ccBossSkillDamage__FP6ccBossP6ccChari OPEN: 65 of 79 words, call set: register/schedule: needs ccBossSkillDamage, EntryCmndTarget and EraseCmndTarget expanded three levels deep; the unit's -inline auto stops at the second, leaving calls to EntryCmndTarget/EraseCmndTarget/ccCheckTarget (flags.tsv would need level=4)
 // invented name: the Entry/EraseCmndTarget wrapper around the ccChar target version, expanded
 // into ccBossSkillDamage( ccBoss *, ccChar *, int ) (retail has no out-of-line copy)
 static int ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *skillParam )
@@ -1566,15 +1575,18 @@ int ccBossSkillDamage( ccBoss *attacker, ccChar *target, int skillID )
 {
     return ccBossSkillDamage( attacker, target, ccGetBossSkillParam( skillID ) );
 }
+#endif
 
 /*
 ================
 ccBossSkillDamage
 ================
 */
+#ifdef NON_MATCHING // 0045f9f0 ccBossSkillDamage__FP6ccBossPfi OPEN: 65 of 79 words, call set: register/schedule: needs ccBossSkillDamage, EntryCmndTarget and EraseCmndTarget expanded three levels deep; the unit's -inline auto stops at the second, leaving calls to EntryCmndTarget/EraseCmndTarget/ccCheckTarget (flags.tsv would need level=4)
 int ccBossSkillDamage( ccBoss *attacker, float *tPos, int skillID )
 {
     return ccBossSkillDamage( attacker, tPos, ccGetBossSkillParam( skillID ) );
 }
+#endif
 
 
