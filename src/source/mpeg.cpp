@@ -1292,7 +1292,7 @@ unsigned int videoDecGetState( VideoDec *vd )
 videoDecPutTs
 ================
 */
-#ifdef NON_MATCHING // 0040ca10 videoDecPutTs__FP8VideoDecllPUci
+#ifdef NON_MATCHING // 0040ca10 videoDecPutTs__FP8VideoDecllPUci OPEN: 86 of 93 words, call set: the parked viBufModifyPts body is inlined here by -n; retail calls it out of line
 int videoDecPutTs( VideoDec *vd, long pts_val, long dts_val, unsigned char *start, int len )
 {
     TimeStamp ts;                            // sp+96

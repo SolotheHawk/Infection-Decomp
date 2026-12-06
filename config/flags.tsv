@@ -133,7 +133,7 @@ source/menuwin.cpp	-O2	delay 0/30
 source/merchan.cpp	-O2,p	all 9 compiled functions match; plain -O2 loses setMerchant's loop exit nop
 source/message.cpp	-O2	delay 0/23
 source/mother.cpp	-O2	delay 0/31
-source/mpeg.cpp	-O2,p	probe: voBufIsFull
+source/mpeg.cpp	-O2,p -inline auto	voBufIsFull probe; startDisplay and WakeThread loops need ,p; videoDecFlush expands videoDecEndPut, which also exists out of line
 source/mwUtils_PS2.c	-O2	delay 0/3; mwLoadOverlay byte-exact at -O2 (probe SDK declarations); -O3 and up change mwInit and mwBload
 source/opening.cpp	-O2	delay 0/31
 source/particle.cpp	-O2	delay 0/41
