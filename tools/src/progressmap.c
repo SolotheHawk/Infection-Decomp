@@ -294,7 +294,7 @@ int main( int argc, char **argv )
             ".rg{font-size:11px;font-weight:600;fill:#9aa1b2;letter-spacing:.5px}"
             ".k,.kb{font-size:9.5px;fill:#e6e8ee}.kb{stroke:#14161b;stroke-width:2.5px;stroke-linejoin:round}"
             ".m{fill:#4cc38a}.p{fill:#e5b567}.s{fill:#5d6f99}.n{fill:#3a3e49}.u{fill:#14161b}.g{fill:#1b1e25}"
-            "rect{shape-rendering:crispEdges}</style>\n" );
+            ".f{stroke:#14161b;stroke-width:.35}</style>\n" );
     printf( "<rect width=\"%.0f\" height=\"%.0f\" rx=\"10\" fill=\"#22252d\"/>\n", W, PAGEH );
     printf( "<text x=\"24\" y=\"32\" class=\"t\">.hack//Infection: map of the code</text>\n" );
     Bar( 24, 62, "Functions", 100 * fm / ft, fm, ft, "functions" );
@@ -385,11 +385,12 @@ int main( int argc, char **argv )
                     for ( j = 0; j < nf; j++ )
                     {
                         Rect q2 = fr[fi[j].id];
-                        if ( q2.w > 0.2 && q2.h > 0.2 )
+                        // full-size boxes with a thin outline in the unit's colour: they keep their shape when the
+                        // image is scaled down (a 0.15 gap and crisp edges vanish below a pixel)
+                        if ( q2.w > 0.1 && q2.h > 0.1 )
                         {
-                            printf( "<rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" class=\"%c\"/>\n",
-                                    q2.x + .15, q2.y + .15, q2.w - .3 > .2 ? q2.w - .3 : .2,
-                                    q2.h - .3 > .2 ? q2.h - .3 : .2, fn[un1->first + fi[j].id].st );
+                            printf( "<rect x=\"%.2f\" y=\"%.2f\" width=\"%.2f\" height=\"%.2f\" class=\"f %c\"/>\n",
+                                    q2.x, q2.y, q2.w, q2.h, fn[un1->first + fi[j].id].st );
                         }
                     }
                 }
