@@ -22,6 +22,13 @@ static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, un
 #define AUDIO_HDR_SIZE ( sizeof( SpuStreamHeader ) + sizeof( SpuStreamBody ) )
 
 static char _0_buf[2048];
+static unsigned char *mpegWork;
+static u_long128 *viBufData;
+static u_long128 *viBufTag;
+static TimeStamp *timeStamp;
+static unsigned char *audioBuff;
+static char *defMainStack;
+static char *videoDecStack;
 static int sendToIOP( int dst, unsigned char *src, int size );
 static void iopGetArea( int *pd0, int *d0, int *pd1, int *d1, AudioDec *ad, int pos );
 static int sendToIOP2area( int pd0, int d0, int pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
@@ -141,12 +148,32 @@ static void initAll( char *bsfilename ) /* from the debug info: check the parame
 termAll
 ================
 */
-#ifdef NON_MATCHING // 0040a680 termAll__Fv
-static void termAll() /* from the debug info: check the parameter types */
+static void termAll()
 {
-    // TODO
+    voBufDelete( voBuf );
+    ccFree( voBuf );
+    readBufDelete( readBuf );
+    ccFree( readBuf );
+    TerminateThread( videoDecTh );
+    DeleteThread( videoDecTh );
+    ccFree( videoDecStack );
+    TerminateThread( defMainTh );
+    DeleteThread( defMainTh );
+    ccFree( defMainStack );
+    ccDeleteThread( wakeTesb );
+    DisableDmac( 2 );
+    RemoveDmacHandler( 2, videoDec->hid_endimage );
+    audioDecDelete( audioDec );
+    ccFree( audioBuff );
+    videoDecDelete( videoDec );
+    ccFree( audioDec );
+    ccFree( videoDec );
+    ccFree( viBufTag );
+    ccFree( viBufData );
+    ccFree( timeStamp );
+    ccFree( mpegWork );
+    strFileClose( &infile );
 }
-#endif
 
 /*
 ================
@@ -793,15 +820,53 @@ int viBufRestartDMA( ViBuf *f )
 viBufModifyPts
 ================
 */
-#ifdef NON_MATCHING // 0040c3b0 viBufModifyPts__FP5ViBufP9TimeStamp
+#ifdef NON_MATCHING // 0040c3b0 viBufModifyPts__FP5ViBufP9TimeStamp OPEN: 12 of 89 words, register/schedule: ts->len, ts->pos and new_ts->pos load into different temporaries
 int viBufModifyPts( ViBuf *f, TimeStamp *new_ts )
 {
-    int len;                                 // v0
-    int loop;                                // t0
-    int datasize;                            // a3
-    int rd;                                  // a2
     TimeStamp *ts;                           // v1
-    // TODO
+    int rd;                                  // a2
+    int datasize;                            // a3
+    int loop;                                // t0
+    int len;                                 // v0
+
+    rd = ( f->n_ts + ( f->wt_ts - f->count_ts ) ) % f->n_ts;
+    datasize = f->n << 11;
+    loop = 1;
+    if ( f->count_ts > 0 )
+    {
+        while ( loop )
+        {
+            ts = &f->ts[rd];
+            if ( ts->len == 0 || new_ts->len == 0 )
+            {
+                break;
+            }
+            if ( ( ts->pos + datasize - new_ts->pos ) % datasize < new_ts->len )
+            {
+                len = ts->len;
+                len = len < new_ts->pos + new_ts->len - ts->pos ? len : new_ts->pos + new_ts->len - ts->pos;
+                ts->pos = ( ts->pos + len ) % datasize;
+                ts->len -= len;
+                if ( ts->len == 0 )
+                {
+                    if ( ts->pts >= 0 )
+                    {
+                        ts->pts = -1;
+                        ts->dts = -1;
+                        ts->pos = 0;
+                        ts->len = 0;
+                    }
+                    f->count_ts = f->count_ts - 1 < 0 ? 0 : f->count_ts - 1;
+                }
+            }
+            else
+            {
+                loop = 0;
+            }
+            rd = ( rd + 1 ) % f->n_ts;
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -835,12 +900,26 @@ int viBufGetTs( ViBuf *f, TimeStamp *ts )
 videoDecCreate
 ================
 */
-#ifdef NON_MATCHING // 0040c700 videoDecCreate__FP8VideoDecPUciP1P1iP9TimeStampi
 int videoDecCreate( VideoDec *vd, unsigned char *mpegWork, int mpegWorkSize, u_long128 *data, u_long128 *tag, int tagSize, TimeStamp *pts, int n_pts )
 {
-    // TODO
+    sceMpegCreate( &vd->mpeg, mpegWork, mpegWorkSize );
+    sceMpegAddCallback( &vd->mpeg, sceMpegCbError, (sceMpegCallback)mpegError, 0 );
+    sceMpegAddCallback( &vd->mpeg, sceMpegCbNodata, mpegNodata, 0 );
+    sceMpegAddCallback( &vd->mpeg, sceMpegCbStopDMA, mpegStopDMA, 0 );
+    sceMpegAddCallback( &vd->mpeg, sceMpegCbRestartDMA, mpegRestartDMA, 0 );
+    sceMpegAddCallback( &vd->mpeg, sceMpegCbTimeStamp, (sceMpegCallback)mpegTS, 0 );
+    videoDecReset( vd );
+    vd->vibuf.data = data;
+    vd->vibuf.tag = (u_long128 *)( (unsigned int)tag & 0x0fffffff | 0x20000000 );
+    vd->vibuf.n = tagSize;
+    vd->vibuf.buffSize = tagSize << 11;
+    vd->vibuf.ts = pts;
+    vd->vibuf.n_ts = n_pts;
+    vd->vibuf.sema = createBinarySema();
+    viBufReset( &vd->vibuf );
+    vd->vibuf.totalBytes = 0;
+    return 1;
 }
-#endif
 
 /*
 ================
@@ -940,7 +1019,7 @@ int videoDecPutTs( VideoDec *vd, long pts_val, long dts_val, unsigned char *star
     ts.dts = dts_val;
     ts.pos = start - (unsigned char *)vd->vibuf.data;
     ts.len = len;
-    return viBufPutTs( &videoDec->vibuf, &ts );
+    return viBufPutTs( &vd->vibuf, &ts );
 }
 #endif
 
@@ -1009,18 +1088,16 @@ void videoDecMain( VideoDec *vd )
 decBs0
 ================
 */
-#ifdef NON_MATCHING // 0040cdf0 decBs0__FP8VideoDec
 int decBs0( VideoDec *vd )
 {
-    int image_h;                             // s2
-    int image_w;                             // s1
-    int i;                                   // s0
-    sceMpeg *mp;                             // v0
-    int status;                              // s6
-    int ret;                                 // v0
-    sceIpuRGB32 *rgb32;                      // v0
-    VoData *voData;                          // v0
-
+    int i;
+    int image_w;
+    int image_h;
+    sceMpeg *mp;
+    int status;
+    int ret;
+    sceIpuRGB32 *rgb32;
+    VoData *voData;
     mp = &vd->mpeg;
     status = 1;
     while ( !sceMpegIsEnd( mp ) )
@@ -1052,7 +1129,6 @@ int decBs0( VideoDec *vd )
     sceMpegReset( mp );
     return status;
 }
-#endif
 
 /*
 ================

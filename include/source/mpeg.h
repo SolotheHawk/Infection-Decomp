@@ -9,6 +9,7 @@
 #define MPEG_H
 
 #include "sdk/sce.h"
+#include "system/system.h"
 
 struct TimeStamp;
 struct VoData;
@@ -220,6 +221,37 @@ int videoDecFlush( VideoDec *vd );
 void audioDecBeginPut( AudioDec *ad, unsigned char * *ptr0, int *len0, unsigned char * *ptr1, int *len1 );
 int strFileRead( StrFile *file, void *buff, int size );
 int readBufBeginGet( ReadBuf *b, unsigned char * *ptr );
+
+// INVENTED NAME: creates a binary semaphore. Retail's videoDecCreate records no SemaParam local, so the parameter block is
+// an inline helper's.
+inline int createBinarySema()
+{
+    SemaParam param;
+
+    param.initCount = 1;
+    param.maxCount = 1;
+    return CreateSema( &param );
+}
+
+// INVENTED NAME: the next free picture slot of the output ring, or 0 when the ring is full.
+inline VoData *voBufBeginPut( VoBuf *f )
+{
+    if ( voBufIsFull( f ) )
+    {
+        return 0;
+    }
+    return f->data + f->write;
+}
+
+// INVENTED NAME: publishes the slot voBufBeginPut returned; the display side drains it in handler_endimage.
+inline void voBufEndPut( VoBuf *f )
+{
+    DIntr();
+    f->tag[f->write].status = 2;
+    f->count++;
+    f->write = ( f->write + 1 ) % f->size;
+    EIntr();
+}
 
 // INVENTED NAME: queues one timestamp for the input just written, unless the ring is full. A helper because
 // retail's videoDecPutTs reaches the timestamp's fields through registers and keeps ViBuf in a register.
