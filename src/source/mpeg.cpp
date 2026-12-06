@@ -9,9 +9,13 @@
 #include "system/cdvd.h"
 #include "sdk/sifdev.h"
 #include "sdk/libcdvd.h"
+#include "sdk/libsd.h"
 #include <string.h>
 
 static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
+static char _0_buf[2048];
+static int sendToIOP( int dst, unsigned char *src, int size );
+static void changeInputVolume( unsigned int val );
 static int cpy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
 
 /*
@@ -925,60 +929,109 @@ int mpegTS( sceMpeg *, sceMpegCbDataTimeStamp *cbts, void * )
 cpy2area
 ================
 */
-#ifdef NON_MATCHING // 0040d150 cpy2area__FPUciPUciPUciPUci
-static int cpy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 ) /* from the debug info: check the parameter types */
+static int cpy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 )
 {
-    // TODO
+    if ( d0 + d1 < s0 + s1 )
+    {
+        return 0;
+    }
+    if ( s0 >= d0 )
+    {
+        memcpy( pd0, ps0, d0 );
+        memcpy( pd1, ps0 + d0, s0 - d0 );
+        memcpy( pd1 + s0 - d0, ps1, s1 );
+    }
+    else if ( s1 >= d0 - s0 )
+    {
+        memcpy( pd0, ps0, s0 );
+        memcpy( pd0 + s0, ps1, d0 - s0 );
+        memcpy( pd1, ps1 + d0 - s0, s1 - ( d0 - s0 ) );
+    }
+    else
+    {
+        memcpy( pd0, ps0, s0 );
+        memcpy( pd0 + s0, ps1, s1 );
+    }
+    return s0 + s1;
 }
-#endif
 
 /*
 ================
 audioDecCreate
 ================
 */
-#ifdef NON_MATCHING // 0040d2c0 audioDecCreate__FP8AudioDecPUcii
 int audioDecCreate( AudioDec *ad, unsigned char *buff, int buffSize, int iopBuffSize )
 {
-    // TODO
+    ad->state = 0;
+    ad->hdrCount = 0;
+    ad->data = buff;
+    ad->put = 0;
+    ad->count = 0;
+    ad->size = buffSize;
+    ad->totalBytes = 0;
+    ad->totalBytesSent = 0;
+    ad->iopBuffSize = iopBuffSize;
+    ad->iopLastPos = 0;
+    ad->iopPausePos = 0;
+    ad->iopBuff = (int)sceSifAllocIopHeap( iopBuffSize );
+    if ( ad->iopBuff < 0 )
+    {
+        return 0;
+    }
+    ad->iopZero = (int)sceSifAllocIopHeap( 2048 );
+    if ( ad->iopZero < 0 )
+    {
+        return 0;
+    }
+    memset( _0_buf, 0, 2048 );
+    sendToIOP( ad->iopZero, (unsigned char *)_0_buf, 2048 );
+    return 1;
 }
-#endif
 
 /*
 ================
 audioDecDelete
 ================
 */
-#ifdef NON_MATCHING // 0040d3a0 audioDecDelete__FP8AudioDec
 int audioDecDelete( AudioDec *ad )
 {
-    // TODO
+    sceSifFreeIopHeap( (void *)ad->iopBuff );
+    sceSifFreeIopHeap( (void *)ad->iopZero );
+    return 1;
 }
-#endif
 
 /*
 ================
 audioDecStart
 ================
 */
-#ifdef NON_MATCHING // 0040d3e0 audioDecStart__FP8AudioDec
 void audioDecStart( AudioDec *ad )
 {
-    // TODO
+    changeInputVolume( 32767 );
+    sceSdRemote( 1, 0x80e0, 0, 19, ad->iopBuff, ad->iopBuffSize / 1024 * 1024, ad->iopBuff + ad->iopPausePos );
+    ad->state = 2;
 }
-#endif
 
 /*
 ================
 audioDecReset
 ================
 */
-#ifdef NON_MATCHING // 0040d460 audioDecReset__FP8AudioDec
 void audioDecReset( AudioDec *ad )
 {
-    // TODO
+    ad->state = 3;
+    changeInputVolume( 0 );
+    ad->iopPausePos = ( sceSdRemote( 1, 0x80e0, 0, 2, 0, 0 ) & 0x00ffffff ) - ad->iopBuff;
+    sceSdRemote( 1, 0x80d0, 0, 0, ad->iopZero, 16384, 2048 );
+    ad->state = 0;
+    ad->hdrCount = 0;
+    ad->put = 0;
+    ad->count = 0;
+    ad->totalBytes = 0;
+    ad->totalBytesSent = 0;
+    ad->iopLastPos = 0;
+    ad->iopPausePos = 0;
 }
-#endif
 
 /*
 ================
@@ -1011,12 +1064,10 @@ void audioDecEndPut( AudioDec *ad, int size )
 audioDecIsPreset
 ================
 */
-#ifdef NON_MATCHING // 0040d670 audioDecIsPreset__FP8AudioDec
 int audioDecIsPreset( AudioDec *ad )
 {
-    // TODO
+    return ad->totalBytesSent >= ad->iopBuffSize;
 }
-#endif
 
 /*
 ================
