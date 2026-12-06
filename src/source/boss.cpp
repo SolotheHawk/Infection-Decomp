@@ -79,6 +79,21 @@ ccTscb *ccBossEntryStart( int bn )
     return tscb;
 }
 
+// invented name: copies four floats through registers (retail inlines it where a
+// vector is copied member by member)
+static inline void ccCopyVector4( float *d, float *s )
+{
+    float x = s[0];
+    float y = s[1];
+    float z = s[2];
+    float w = s[3];
+
+    d[0] = x;
+    d[1] = y;
+    d[2] = z;
+    d[3] = w;
+}
+
 /*
 ================
 ccBossAfterImageManager::ccBossAfterImageManager
@@ -207,26 +222,64 @@ ccBossAfterImageEx::~ccBossAfterImageEx()
 ccBossAfterImageEx::Init
 ================
 */
-#ifdef NON_MATCHING // 0045b710 Init__18ccBossAfterImageExFP5ccAnmPfPfP17ENTRYAFTERIMAGE_TUi
 void ccBossAfterImageEx::Init( ccAnm *l_anm, float *p, float *d, ENTRYAFTERIMAGE_T *eai, unsigned int  )
 {
-    ccAnm *anm;                              // s0
-    int anmEnd;                              // v0
-    // TODO
+    ccAnm *anm;
+    int anmEnd;
+
+    anm = &m_anm;
+    Release();
+    m_bDrawing = 1;
+    anm->SetAnm( l_anm->anmChunk, 0 );
+    if ( l_anm->frameNow == 0 )
+    {
+        anm->Animate();
+    }
+    else
+    {
+        anmEnd = anm->_AnimateFrame( l_anm->frameNow << 8 );
+        if ( anmEnd )
+        {
+            anm->SetAnm( l_anm->anmChunk, 0 );
+            anm->_AnimateFrame( ( l_anm->anmChunk->frameMax - 1 ) << 8 );
+        }
+    }
+    if ( m_mngr->blendType != -1 )
+    {
+        anm->SetBlendType( m_mngr->blendType );
+    }
+    m_preDrawCB = m_mngr->m_setPreDrawCB;
+    m_eai.color = eai->color;
+    m_eai.colorAlpha = eai->colorAlpha;
+    m_eai.colorSpd = eai->colorSpd;
+    m_eai.maxFrame = eai->maxFrame;
+    m_eai.transparency = eai->transparency;
+    m_eai.transSpd = eai->transSpd;
+    ccCopyVector4( m_eai.ss, eai->ss );
+    ccCopyVector4( m_eai.es, eai->es );
+    m_eai.scaleTime = eai->scaleTime;
+    sceVu0CopyVector( m_pos, p );
+    sceVu0CopyVector( m_dirc, d );
+    sceVu0CopyVector( m_scale, m_eai.ss );
+    if ( eai->scaleTime <= 0.0f )
+    {
+        m_scale[0] = m_scale[1] = m_scale[2] = 1.0f;
+    }
+    SetMatrix_PosRotZYXScale( p, d, m_scale );
 }
-#endif
 
 /*
 ================
 ccBossAfterImageEx::Release
 ================
 */
-#ifdef NON_MATCHING // 0045b940 Release__18ccBossAfterImageExFv
 void ccBossAfterImageEx::Release()
 {
-    // TODO
+    m_bDrawing = 0;
+    ccVu0ClearVector( m_pos );
+    ccVu0ClearVector( m_dirc );
+    memset( &m_eai, 0, sizeof( m_eai ) );
 }
-#endif
 
 /*
 ================
