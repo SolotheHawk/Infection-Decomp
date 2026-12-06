@@ -28,6 +28,7 @@ int ReferThreadStatus( int threadId, struct ThreadParam *status );
 int TerminateThread( int threadId );
 int DeleteThread( int threadId );
 int ResumeThread( int threadId );
+int RotateThreadReadyQueue( int priority );
 
 #ifdef __cplusplus
 }

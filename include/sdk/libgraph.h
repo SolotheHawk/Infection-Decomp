@@ -16,6 +16,7 @@ int sceGsSetDefLoadImage( struct sceGsLoadImage *lp, short dbp, short dbw, short
                           short h );
 int sceGsExecLoadImage( struct sceGsLoadImage *lp, u_long128 *srcaddr );
 int sceGsSyncPath( int mode, int timeout );
+int sceGsSyncV( int mode );
 
 #ifdef __cplusplus
 }

@@ -1,0 +1,952 @@
+// mpeg.cpp -- TODO: one-line purpose
+
+#include "source/mpeg.h"
+#include "source/sndlib.h"
+#include "system/system.h"
+#include "system/sysmem.h"
+#include "system/sysview.h"
+#include "system/thread.h"
+#include "system/cdvd.h"
+
+/*
+================
+ccDecodeMpeg
+================
+*/
+#ifdef NON_MATCHING // 00409df0 ccDecodeMpeg__FPcUi
+int ccDecodeMpeg( char *name, unsigned int flag )
+{
+    unsigned char argp[16];                  // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+defMain
+================
+*/
+#ifdef NON_MATCHING // 00409fa0 defMain__FPv
+static int defMain() /* from the debug info: check the parameter types */
+{
+    // TODO
+}
+#endif
+
+/*
+================
+readMpeg
+================
+*/
+#ifdef NON_MATCHING // 00409fe0 readMpeg__FP8VideoDecP7ReadBufP7StrFile
+static int readMpeg( VideoDec *vd, ReadBuf *rb, StrFile *file ) /* from the debug info: check the parameter types */
+{
+    int isPaused;                            // v0
+    unsigned int pushed;                     // v0
+    unsigned int button_old;                 // v0
+    int isStarted;                           // s5
+    int proceed;                             // s4
+    int count;                               // s4
+    int writerest;                           // v0
+    int readrest;                            // s3
+    int getsize;                             // v0
+    int putsize;                             // v0
+    unsigned char *get_ptr;                  // sp+140
+    unsigned char *put_ptr;                  // sp+136
+    unsigned int ctrlmask;                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+switchThread
+================
+*/
+void switchThread()
+{
+    RotateThreadReadyQueue( 20 );
+}
+
+/*
+================
+isAudioOK
+================
+*/
+static int isAudioOK()
+{
+    if ( isWithAudio )
+    {
+        return audioDecIsPreset( audioDec );
+    }
+    return 1;
+}
+
+/*
+================
+WakeThread
+================
+*/
+static void WakeThread( ccTscb * )
+{
+    while ( 1 )
+    {
+        if ( defMainTh )
+        {
+            ResumeThread( defMainTh );
+        }
+        if ( videoDecTh )
+        {
+            ResumeThread( videoDecTh );
+        }
+        ccBreathThread( 1 );
+    }
+}
+
+/*
+================
+initAll
+================
+*/
+#ifdef NON_MATCHING // 0040a340 initAll__FPc
+static void initAll( char *bsfilename ) /* from the debug info: check the parameter types */
+{
+    ThreadParam th_param;                    // sp+128
+    // TODO
+}
+#endif
+
+/*
+================
+termAll
+================
+*/
+#ifdef NON_MATCHING // 0040a680 termAll__Fv
+static void termAll() /* from the debug info: check the parameter types */
+{
+    // TODO
+}
+#endif
+
+/*
+================
+proceedAudio
+================
+*/
+void proceedAudio()
+{
+    audioDecSendToIOP( audioDec );
+}
+
+/*
+================
+voBufCreate
+================
+*/
+#ifdef NON_MATCHING // 0040a7f0 voBufCreate__FP5VoBufi
+void voBufCreate( VoBuf *f, int size )
+{
+    int i;                                   // a1
+    // TODO
+}
+#endif
+
+/*
+================
+voBufDelete
+================
+*/
+#ifdef NON_MATCHING // 0040a8d0 voBufDelete__FP5VoBuf
+void voBufDelete( VoBuf *f )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+voBufIsFull
+================
+*/
+int voBufIsFull( VoBuf *f )
+{
+    return f->count == f->size;
+}
+
+/*
+================
+setImageTag
+================
+*/
+#ifdef NON_MATCHING // 0040a940 setImageTag__FPUiPviii
+void setImageTag( unsigned int *tags, void *image, int index, int image_w, int image_h )
+{
+    int spos[4];                             // sp+192
+    unsigned long *tag;                      // v0
+    unsigned long giftag_eop[2];             // sp+176
+    unsigned long giftag[2];                 // sp+160
+    sceGifPacket packet;                     // sp+144
+    int j;                                   // s2
+    int i;                                   // s1
+    int mby;                                 // s0
+    int mbx;                                 // s6
+    unsigned int xdir;                       // v0
+    unsigned int rrh;                        // v0
+    unsigned int rrw;                        // v0
+    unsigned int dsay;                       // v0
+    unsigned int dsax;                       // v0
+    unsigned int dir;                        // v0
+    unsigned int dpsm;                       // v0
+    unsigned int dbw;                        // v0
+    unsigned int dbp;                        // s7
+    // TODO
+}
+#endif
+
+/*
+================
+vblankHandler
+================
+*/
+#ifdef NON_MATCHING // 0040ad40 vblankHandler__Fv
+int vblankHandler()
+{
+    VoTag *tag;                              // v0
+    sceDmaChan *dmaGif_loadimage;            // s0
+    // TODO
+}
+#endif
+
+/*
+================
+handler_endimage
+================
+*/
+#ifdef NON_MATCHING // 0040af60 handler_endimage__Fi
+int handler_endimage( int  )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+startDisplay
+================
+*/
+void startDisplay( int waitEven )
+{
+    while ( waitEven == sceGsSyncV( 0 ) )
+    {
+    }
+    isCountVblank = 1;
+    vblankCount = 0;
+}
+
+/*
+================
+endDisplay
+================
+*/
+void endDisplay()
+{
+    isCountVblank = 0;
+}
+
+/*
+================
+videoCallback
+================
+*/
+#ifdef NON_MATCHING // 0040b010 videoCallback__FP7sceMpegP16sceMpegCbDataStrPv
+int videoCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
+{
+    int len;                                 // s0
+    int d1;                                  // sp+108
+    int d0;                                  // sp+104
+    unsigned char *pd1Unc;                   // v0
+    unsigned char *pd0Unc;                   // v0
+    unsigned char *pd1;                      // sp+100
+    unsigned char *pd0;                      // sp+96
+    int s1;                                  // s1
+    int s0;                                  // v0
+    unsigned char *ps1;                      // s0
+    unsigned char *ps0;                      // v0
+    ReadBuf *rb;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+pcmCallback
+================
+*/
+#ifdef NON_MATCHING // 0040b140 pcmCallback__FP7sceMpegP16sceMpegCbDataStrPv
+int pcmCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
+{
+    int ret;                                 // s0
+    int len;                                 // v0
+    int d1;                                  // sp+92
+    int d0;                                  // sp+88
+    unsigned char *pd1;                      // sp+84
+    unsigned char *pd0;                      // sp+80
+    int s1;                                  // v0
+    int s0;                                  // v0
+    unsigned char *ps1;                      // s0
+    unsigned char *ps0;                      // v0
+    ReadBuf *rb;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+copy2area
+================
+*/
+#ifdef NON_MATCHING // 0040b240 copy2area__FPUciPUciPUciPUci
+static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 ) /* from the debug info: check the parameter types */
+{
+    // TODO
+}
+#endif
+
+/*
+================
+readBufCreate
+================
+*/
+#ifdef NON_MATCHING // 0040b3b0 readBufCreate__FP7ReadBuf
+void readBufCreate( ReadBuf *b )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+readBufDelete
+================
+*/
+void readBufDelete( ReadBuf * )
+{
+}
+
+/*
+================
+readBufBeginPut
+================
+*/
+#ifdef NON_MATCHING // 0040b3f0 readBufBeginPut__FP7ReadBufPPUc
+int readBufBeginPut( ReadBuf *b, unsigned char * *ptr )
+{
+    int size;                                // v0
+    // TODO
+}
+#endif
+
+/*
+================
+readBufEndPut
+================
+*/
+#ifdef NON_MATCHING // 0040b430 readBufEndPut__FP7ReadBufi
+int readBufEndPut( ReadBuf *b, int size )
+{
+    int size_ok;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+readBufBeginGet
+================
+*/
+#ifdef NON_MATCHING // 0040b4b0 readBufBeginGet__FP7ReadBufPPUc
+int readBufBeginGet( ReadBuf *b, unsigned char * *ptr )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+readBufEndGet
+================
+*/
+#ifdef NON_MATCHING // 0040b520 readBufEndGet__FP7ReadBufi
+int readBufEndGet( ReadBuf *b, int size )
+{
+    int size_ok;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+strFileOpen
+================
+*/
+#ifdef NON_MATCHING // 0040b560 strFileOpen__FP7StrFilePc
+int strFileOpen( StrFile *file, char *filename )
+{
+    sceCdRMode mode;                         // sp+428
+    char fn2[128];                           // sp+288
+    char fn[256];                            // sp+32
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+strFileClose
+================
+*/
+#ifdef NON_MATCHING // 0040b760 strFileClose__FP7StrFile
+int strFileClose( StrFile *file )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+strFileRead
+================
+*/
+#ifdef NON_MATCHING // 0040b7c0 strFileRead__FP7StrFilePvi
+int strFileRead( StrFile *file, void *buff, int size )
+{
+    sceCdRMode mode;                         // sp+44
+    int count;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+viBufReset
+================
+*/
+#ifdef NON_MATCHING // 0040b840 viBufReset__FP5ViBuf
+int viBufReset( ViBuf *f )
+{
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+viBufBeginPut
+================
+*/
+#ifdef NON_MATCHING // 0040b9f0 viBufBeginPut__FP5ViBufPPUcPiPPUcPi
+void viBufBeginPut( ViBuf *f, unsigned char * *ptr0, int *len0, unsigned char * *ptr1, int *len1 )
+{
+    int fn;                                  // v0
+    int fs;                                  // v0
+    int en;                                  // a0
+    int es;                                  // v1
+    // TODO
+}
+#endif
+
+/*
+================
+viBufAddDMA
+================
+*/
+#ifdef NON_MATCHING // 0040bb00 viBufAddDMA__FP5ViBuf
+int viBufAddDMA( ViBuf *f )
+{
+    int read_n;                              // v0
+    int read_start;                          // v0
+    int consume;                             // v1
+    int isNewData;                           // s1
+    unsigned int d4chcr;                     // s0
+    int last;                                // a2
+    int id;                                  // v0
+    int index;                               // v0
+    int i;                                   // a2
+    // TODO
+}
+#endif
+
+/*
+================
+viBufStopDMA
+================
+*/
+#ifdef NON_MATCHING // 0040be20 viBufStopDMA__FP5ViBuf
+int viBufStopDMA( ViBuf *f )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+viBufRestartDMA
+================
+*/
+#ifdef NON_MATCHING // 0040bfa0 viBufRestartDMA__FP5ViBuf
+int viBufRestartDMA( ViBuf *f )
+{
+    int id;                                  // v0
+    int index_next;                          // v0
+    int index;                               // v0
+    unsigned int d4chcr_next;                // s5
+    unsigned int d4tadr_next;                // v0
+    unsigned int d4qwc_next;                 // s4
+    unsigned int d4madr_next;                // s3
+    int ifc;                                 // v0
+    int fp;                                  // v1
+    int bp;                                  // s2
+    // TODO
+}
+#endif
+
+/*
+================
+viBufModifyPts
+================
+*/
+#ifdef NON_MATCHING // 0040c3b0 viBufModifyPts__FP5ViBufP9TimeStamp
+int viBufModifyPts( ViBuf *f, TimeStamp *new_ts )
+{
+    int len;                                 // v0
+    int loop;                                // t0
+    int datasize;                            // a3
+    int rd;                                  // a2
+    TimeStamp *ts;                           // v1
+    // TODO
+}
+#endif
+
+/*
+================
+viBufGetTs
+================
+*/
+#ifdef NON_MATCHING // 0040c520 viBufGetTs__FP5ViBufP9TimeStamp
+int viBufGetTs( ViBuf *f, TimeStamp *ts )
+{
+    int rd;                                  // a3
+    int i;                                   // a1
+    int wt;                                  // a0
+    int tscount;                             // v1
+    int isEnd;                               // s4
+    int datasize;                            // v0
+    unsigned int stop;                       // v0
+    unsigned int d4madr_next;                // v0
+    int ifc;                                 // v0
+    int fp;                                  // v0
+    int bp;                                  // s3
+    unsigned int ipubp;                      // a1
+    unsigned int d4madr;                     // v1
+    // TODO
+}
+#endif
+
+/*
+================
+videoDecCreate
+================
+*/
+#ifdef NON_MATCHING // 0040c700 videoDecCreate__FP8VideoDecPUciP1P1iP9TimeStampi
+int videoDecCreate( VideoDec *vd, unsigned char *mpegWork, int mpegWorkSize, u_long128 *data, u_long128 *tag, int tagSize, TimeStamp *pts, int n_pts )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+videoDecSetStream
+================
+*/
+#ifdef NON_MATCHING // 0040c860 videoDecSetStream__FP8VideoDeciiPFP7sceMpegP13sceMpegCbDataPv_iPv
+int videoDecSetStream( VideoDec *vd, int strType, int ch, int (*cb)(sceMpeg *, sceMpegCbData *, void *), void *data )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+videoDecBeginPut
+================
+*/
+#ifdef NON_MATCHING // 0040c890 videoDecBeginPut__FP8VideoDecPPUcPiPPUcPi
+void videoDecBeginPut( VideoDec *vd, unsigned char * *ptr0, int *len0, unsigned char * *ptr1, int *len1 )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+videoDecEndPut
+================
+*/
+#ifdef NON_MATCHING // 0040c8c0 videoDecEndPut__FP8VideoDeci
+void videoDecEndPut( VideoDec *vd, int size )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+videoDecReset
+================
+*/
+void videoDecReset( VideoDec *vd )
+{
+    vd->state = 0;
+}
+
+/*
+================
+videoDecDelete
+================
+*/
+#ifdef NON_MATCHING // 0040c940 videoDecDelete__FP8VideoDec
+int videoDecDelete( VideoDec *vd )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+videoDecAbort
+================
+*/
+void videoDecAbort( VideoDec *vd )
+{
+    vd->state = 1;
+}
+
+/*
+================
+videoDecGetState
+================
+*/
+unsigned int videoDecGetState( VideoDec *vd )
+{
+    return vd->state;
+}
+
+/*
+================
+videoDecPutTs
+================
+*/
+#ifdef NON_MATCHING // 0040ca10 videoDecPutTs__FP8VideoDecllPUci
+int videoDecPutTs( VideoDec *vd, long pts_val, long dts_val, unsigned char *start, int len )
+{
+    TimeStamp ts;                            // sp+96
+    // TODO
+}
+#endif
+
+/*
+================
+videoDecFlush
+================
+*/
+#ifdef NON_MATCHING // 0040cb90 videoDecFlush__FP8VideoDec
+int videoDecFlush( VideoDec *vd )
+{
+    int len;                                 // s2
+    int d1;                                  // sp+92
+    int d0;                                  // sp+88
+    unsigned char seq_end_code[4];           // sp+84
+    unsigned char *pd1Unc;                   // v0
+    unsigned char *pd0Unc;                   // v0
+    unsigned char *pd1;                      // sp+80
+    unsigned char *pd0;                      // sp+76
+    // TODO
+}
+#endif
+
+/*
+================
+videoDecIsFlushed
+================
+*/
+#ifdef NON_MATCHING // 0040ccf0 videoDecIsFlushed__FP8VideoDec
+int videoDecIsFlushed( VideoDec *vd )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+videoDecMain
+================
+*/
+#ifdef NON_MATCHING // 0040cd80 videoDecMain__FP8VideoDec
+void videoDecMain( VideoDec *vd )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+decBs0
+================
+*/
+#ifdef NON_MATCHING // 0040cdf0 decBs0__FP8VideoDec
+int decBs0( VideoDec *vd )
+{
+    int image_h;                             // s2
+    int image_w;                             // s1
+    int i;                                   // s0
+    sceMpeg *mp;                             // v0
+    int status;                              // s6
+    int ret;                                 // v0
+    sceIpuRGB32 *rgb32;                      // v0
+    VoData *voData;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+mpegError
+================
+*/
+int mpegError( sceMpeg *, sceMpegCbDataError *, void * )
+{
+    return 1;
+}
+
+/*
+================
+mpegNodata
+================
+*/
+int mpegNodata( sceMpeg *, sceMpegCbData *, void * )
+{
+    RotateThreadReadyQueue( 20 );
+    viBufAddDMA( &videoDec->vibuf );
+    return 1;
+}
+
+/*
+================
+mpegStopDMA
+================
+*/
+int mpegStopDMA( sceMpeg *, sceMpegCbData *, void * )
+{
+    viBufStopDMA( &videoDec->vibuf );
+    return 1;
+}
+
+/*
+================
+mpegRestartDMA
+================
+*/
+int mpegRestartDMA( sceMpeg *, sceMpegCbData *, void * )
+{
+    viBufRestartDMA( &videoDec->vibuf );
+    return 1;
+}
+
+/*
+================
+mpegTS
+================
+*/
+int mpegTS( sceMpeg *, sceMpegCbDataTimeStamp *cbts, void * )
+{
+    TimeStamp ts;
+    viBufGetTs( &videoDec->vibuf, &ts );
+    cbts->pts = ts.pts;
+    cbts->dts = ts.dts;
+    return 1;
+}
+
+/*
+================
+cpy2area
+================
+*/
+#ifdef NON_MATCHING // 0040d150 cpy2area__FPUciPUciPUciPUci
+static int cpy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 ) /* from the debug info: check the parameter types */
+{
+    // TODO
+}
+#endif
+
+/*
+================
+audioDecCreate
+================
+*/
+#ifdef NON_MATCHING // 0040d2c0 audioDecCreate__FP8AudioDecPUcii
+int audioDecCreate( AudioDec *ad, unsigned char *buff, int buffSize, int iopBuffSize )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+audioDecDelete
+================
+*/
+#ifdef NON_MATCHING // 0040d3a0 audioDecDelete__FP8AudioDec
+int audioDecDelete( AudioDec *ad )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+audioDecStart
+================
+*/
+#ifdef NON_MATCHING // 0040d3e0 audioDecStart__FP8AudioDec
+void audioDecStart( AudioDec *ad )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+audioDecReset
+================
+*/
+#ifdef NON_MATCHING // 0040d460 audioDecReset__FP8AudioDec
+void audioDecReset( AudioDec *ad )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+audioDecBeginPut
+================
+*/
+#ifdef NON_MATCHING // 0040d510 audioDecBeginPut__FP8AudioDecPPUcPiPPUcPi
+void audioDecBeginPut( AudioDec *ad, unsigned char * *ptr0, int *len0, unsigned char * *ptr1, int *len1 )
+{
+    int len;                                 // t1
+    // TODO
+}
+#endif
+
+/*
+================
+audioDecEndPut
+================
+*/
+#ifdef NON_MATCHING // 0040d5e0 audioDecEndPut__FP8AudioDeci
+void audioDecEndPut( AudioDec *ad, int size )
+{
+    int hdr_add;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+audioDecIsPreset
+================
+*/
+#ifdef NON_MATCHING // 0040d670 audioDecIsPreset__FP8AudioDec
+int audioDecIsPreset( AudioDec *ad )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+audioDecSendToIOP
+================
+*/
+#ifdef NON_MATCHING // 0040d690 audioDecSendToIOP__FP8AudioDec
+int audioDecSendToIOP( AudioDec *ad )
+{
+    int pos;                                 // v0
+    int countAdj;                            // v1
+    int count_sent;                          // s0
+    int s1;                                  // v0
+    int s0;                                  // v0
+    unsigned char *ps1;                      // v0
+    unsigned char *ps0;                      // v0
+    int d1;                                  // sp+60
+    int d0;                                  // sp+56
+    int pd1;                                 // sp+52
+    int pd0;                                 // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+iopGetArea
+================
+*/
+#ifdef NON_MATCHING // 0040d880 iopGetArea__FPiPiPiPiP8AudioDeci
+static void iopGetArea( int *pd0, int *d0, int *pd1, int *d1, AudioDec *ad, int pos ) /* from the debug info: check the parameter types */
+{
+    int len;                                 // t1
+    // TODO
+}
+#endif
+
+/*
+================
+sendToIOP2area
+================
+*/
+#ifdef NON_MATCHING // 0040d930 sendToIOP2area__FiiiiPUciPUci
+static int sendToIOP2area( int pd0, int d0, int pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 ) /* from the debug info: check the parameter types */
+{
+    int diff;                                // v1
+    // TODO
+}
+#endif
+
+/*
+================
+sendToIOP
+================
+*/
+#ifdef NON_MATCHING // 0040dac0 sendToIOP__FiPUci
+static int sendToIOP( int dst, unsigned char *src, int size ) /* from the debug info: check the parameter types */
+{
+    int did;                                 // s0
+    sceSifDmaData transData;                 // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+changeInputVolume
+================
+*/
+#ifdef NON_MATCHING // 0040db60 changeInputVolume__FUi
+static void changeInputVolume( unsigned int val ) /* from the debug info: check the parameter types */
+{
+    // TODO
+}
+#endif
+
