@@ -8,10 +8,14 @@
 extern "C" {
 #endif
 
+struct sceSifDmaData;  // sdk/sce.h
+
 void sceSifInitRpc( unsigned int mode );
 int sceSifRebootIop( const char *img );
 int sceSifSyncIop( void );
 int sceSifLoadModule( const char *filename, int args, const char *argp );
+unsigned int sceSifSetDma( struct sceSifDmaData *sdd, int len );
+int sceSifDmaStat( unsigned int id );
 
 #ifdef __cplusplus
 }

@@ -10,9 +10,13 @@
 #include "sdk/sifdev.h"
 #include "sdk/libcdvd.h"
 #include "sdk/libsd.h"
+#include "sdk/sifrpc.h"
 #include <string.h>
 
 static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
+// the stream header the decoder collects before the audio data: SpuStreamHeader, then SpuStreamBody
+#define AUDIO_HDR_SIZE ( sizeof( SpuStreamHeader ) + sizeof( SpuStreamBody ) )
+
 static char _0_buf[2048];
 static int sendToIOP( int dst, unsigned char *src, int size );
 static void changeInputVolume( unsigned int val );
@@ -1038,26 +1042,58 @@ void audioDecReset( AudioDec *ad )
 audioDecBeginPut
 ================
 */
-#ifdef NON_MATCHING // 0040d510 audioDecBeginPut__FP8AudioDecPPUcPiPPUcPi
 void audioDecBeginPut( AudioDec *ad, unsigned char * *ptr0, int *len0, unsigned char * *ptr1, int *len1 )
 {
-    int len;                                 // t1
-    // TODO
+    int len;
+    if ( ad->state == 0 )
+    {
+        *ptr0 = (unsigned char *)&ad->sshd + ad->hdrCount;
+        *len0 = AUDIO_HDR_SIZE - ad->hdrCount;
+        *ptr1 = ad->data;
+        *len1 = ad->size;
+    }
+    else
+    {
+        len = ad->size - ad->count;
+        if ( ad->size - ad->put >= len )
+        {
+            *ptr0 = ad->data + ad->put;
+            *len0 = len;
+            *ptr1 = 0;
+            *len1 = 0;
+        }
+        else
+        {
+            *ptr0 = ad->data + ad->put;
+            *len0 = ad->size - ad->put;
+            *ptr1 = ad->data;
+            *len1 = len - ( ad->size - ad->put );
+        }
+    }
 }
-#endif
 
 /*
 ================
 audioDecEndPut
 ================
 */
-#ifdef NON_MATCHING // 0040d5e0 audioDecEndPut__FP8AudioDeci
 void audioDecEndPut( AudioDec *ad, int size )
 {
-    int hdr_add;                             // v0
-    // TODO
+    int hdr_add;
+    if ( ad->state == 0 )
+    {
+        hdr_add = AUDIO_HDR_SIZE - ad->hdrCount < size ? AUDIO_HDR_SIZE - ad->hdrCount : size;
+        ad->hdrCount += hdr_add;
+        if ( ad->hdrCount >= AUDIO_HDR_SIZE )
+        {
+            ad->state = 1;
+        }
+        size -= hdr_add;
+    }
+    ad->put = ( ad->put + size ) % ad->size;
+    ad->count += size;
+    ad->totalBytes += size;
 }
-#endif
 
 /*
 ================
@@ -1097,13 +1133,25 @@ int audioDecSendToIOP( AudioDec *ad )
 iopGetArea
 ================
 */
-#ifdef NON_MATCHING // 0040d880 iopGetArea__FPiPiPiPiP8AudioDeci
-static void iopGetArea( int *pd0, int *d0, int *pd1, int *d1, AudioDec *ad, int pos ) /* from the debug info: check the parameter types */
+static void iopGetArea( int *pd0, int *d0, int *pd1, int *d1, AudioDec *ad, int pos )
 {
-    int len;                                 // t1
-    // TODO
+    int len;
+    len = ( pos + ad->iopBuffSize - ad->iopLastPos - 1024 ) % ad->iopBuffSize / 1024 * 1024;
+    if ( ad->iopBuffSize - ad->iopLastPos >= len )
+    {
+        *pd0 = ad->iopBuff + ad->iopLastPos;
+        *d0 = len;
+        *pd1 = 0;
+        *d1 = 0;
+    }
+    else
+    {
+        *pd0 = ad->iopBuff + ad->iopLastPos;
+        *d0 = ad->iopBuffSize - ad->iopLastPos;
+        *pd1 = ad->iopBuff;
+        *d1 = len - ( ad->iopBuffSize - ad->iopLastPos );
+    }
 }
-#endif
 
 /*
 ================
@@ -1123,24 +1171,33 @@ static int sendToIOP2area( int pd0, int d0, int pd1, int d1, unsigned char *ps0,
 sendToIOP
 ================
 */
-#ifdef NON_MATCHING // 0040dac0 sendToIOP__FiPUci
-static int sendToIOP( int dst, unsigned char *src, int size ) /* from the debug info: check the parameter types */
+static int sendToIOP( int dst, unsigned char *src, int size )
 {
-    int did;                                 // s0
-    sceSifDmaData transData;                 // sp+48
-    // TODO
+    int did;
+    sceSifDmaData transData;
+    if ( size <= 0 )
+    {
+        return 0;
+    }
+    transData.data = (unsigned int)src;
+    transData.addr = dst;
+    transData.size = size;
+    transData.mode = 0;
+    FlushCache( 0 );
+    did = sceSifSetDma( &transData, 1 );
+    while ( sceSifDmaStat( did ) >= 0 )
+    {
+    }
+    return size;
 }
-#endif
 
 /*
 ================
 changeInputVolume
 ================
 */
-#ifdef NON_MATCHING // 0040db60 changeInputVolume__FUi
-static void changeInputVolume( unsigned int val ) /* from the debug info: check the parameter types */
+static void changeInputVolume( unsigned int val )
 {
-    // TODO
+    ccSetInputVol( val );
 }
-#endif
 
