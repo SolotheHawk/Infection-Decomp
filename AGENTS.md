@@ -229,7 +229,7 @@ layout), with retail's name and type; `fcheck -d` checks its bytes. Compiler-gen
 
 ## Lanes
 
-Lanes run in git worktrees at `/var/home/Solo/Decomp-slots/slot{1,2,3}`, parked at `main` between lanes. One
+Lanes run in git worktrees at `Decomp-slots/slot{1,2,3}`, next to the main checkout, parked at `main` between lanes. One
 lane owns its units; shared headers stay with the orchestrator. A lane starts only on the user's go-ahead. Before
 a merge, `check` runs in the slot (rebased on `main`), then `main` fast-forwards; the slot's branch is deleted.
 

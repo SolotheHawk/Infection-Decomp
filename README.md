@@ -120,3 +120,36 @@ Two project rulings shape that:
 - **Parked work.** 106 functions are parked: 14 byte-exact but `MATCH-PENDING`, 79 written walls and 13 not yet
   written (all in `libcc3d.cpp`). `tools/scripts/walls` lists each with its class and reason.
 - **Unwritten units.** 98 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
+
+## How this is made
+
+The matching is done with [Claude Code](https://claude.com/claude-code). [AGENTS.md](AGENTS.md) is its project
+guide: the commands, the rulings and the workflow. It builds on a set of decompilation skills (`matcher`,
+`orchestrator`, `wall-identifier`, `helper-recovery`, `permute`, `decomp-code-rules`) that this repository does not
+contain; see the credits below. Every claim of progress still comes from the tools in this repository, not from
+the AI.
+
+## Credits
+
+- [lemiur/Game-Decompilation-Skill-For-Claude](https://github.com/lemiur/Game-Decompilation-Skill-For-Claude)
+  (CC BY 4.0): the Claude Code skills this project's method and `AGENTS.md` follow, adapted here with project
+  rulings of its own.
+- [sozud/mwcc-decomp](https://github.com/sozud/mwcc-decomp) (CC0): decompilations of the Metrowerks CodeWarrior
+  PS2 and PSP compilers, the work that makes this toolchain understandable and reproducible.
+- [decomp.me](https://decomp.me) for packaging the `mwcps2-3.0.1-020123` compiler this project is pinned to, and
+  [decompals](https://github.com/decompals) for [wibo](https://github.com/decompals/wibo) and
+  [binutils-mips-ps2-decompals](https://github.com/decompals/binutils-mips-ps2-decompals).
+- [decomp-permuter](https://github.com/simonlindholm/decomp-permuter) (simonlindholm) and
+  [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger) (Raikaru), whose findings on the compiler's
+  instruction scheduler `AGENTS.md` cites.
+- [Ghidra](https://ghidra-sre.org) and
+  [ghidra-emotionengine-reloaded](https://github.com/chaoticgd/ghidra-emotionengine-reloaded), used for first
+  drafts of functions.
+
+## Legal
+
+This is an unofficial fan project. It is not affiliated with or endorsed by CyberConnect2, Bandai Namco or Sony.
+*.hack//Infection* and everything in the game belong to their owners. The repository holds no game data, no
+disc images, no compilers and no SDK files: the source and headers are reconstructions written for study, and the
+SDK declarations in `include/sdk/` are rebuilt from the debug information in a disc the user owns. You need your
+own copy of the game to build or check anything. There is no license file yet.
