@@ -1,5 +1,5 @@
 // eeregs.h -- EE hardware registers the game touches directly (DMAC channels 3 and 4, IPU)
-// SCE SDK declarations, written from the SDK's documented interface (no SDK headers are available)
+// SCE SDK declarations, reconstructed from retail's debug info and call sites (no SDK headers are available)
 
 #ifndef EEREGS_H
 #define EEREGS_H

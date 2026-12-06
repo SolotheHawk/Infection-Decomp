@@ -1,5 +1,5 @@
 // libsd.h -- the sound library's remote procedure call into the IOP
-// SCE SDK declarations, written from the SDK's documented interface (no SDK headers are available)
+// SCE SDK declarations, reconstructed from retail's debug info and call sites (no SDK headers are available)
 
 #ifndef LIBSD_H
 #define LIBSD_H

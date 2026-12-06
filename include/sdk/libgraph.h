@@ -1,5 +1,5 @@
 // libgraph.h -- the GS library: image loads and path synchronization
-// SCE SDK declarations, written from the SDK's documented interface (no SDK headers are available)
+// SCE SDK declarations, reconstructed from retail's debug info and call sites (no SDK headers are available)
 
 #ifndef LIBGRAPH_H
 #define LIBGRAPH_H

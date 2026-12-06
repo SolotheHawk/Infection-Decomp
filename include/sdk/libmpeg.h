@@ -1,5 +1,5 @@
 // libmpeg.h -- the MPEG2 decoder library
-// SCE SDK declarations, written from the SDK's documented interface (no SDK headers are available)
+// SCE SDK declarations, reconstructed from retail's debug info and call sites (no SDK headers are available)
 
 #ifndef LIBMPEG_H
 #define LIBMPEG_H

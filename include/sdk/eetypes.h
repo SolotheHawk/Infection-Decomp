@@ -1,5 +1,5 @@
 // eetypes.h -- the EE's basic types
-// SCE SDK declarations, written from the SDK's documented interface (no SDK headers are available)
+// SCE SDK declarations, reconstructed from retail's debug info and call sites (no SDK headers are available)
 
 #ifndef EETYPES_H
 #define EETYPES_H

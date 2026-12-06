@@ -1,5 +1,5 @@
 // libgifpk.h -- the GIF packet builder
-// SCE SDK declarations, written from the SDK's documented interface (no SDK headers are available)
+// SCE SDK declarations, reconstructed from retail's debug info and call sites (no SDK headers are available)
 
 #ifndef LIBGIFPK_H
 #define LIBGIFPK_H

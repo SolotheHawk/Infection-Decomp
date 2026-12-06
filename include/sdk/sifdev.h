@@ -1,5 +1,5 @@
 // sifdev.h -- IOP file and device access
-// SCE SDK declarations, written from the SDK's documented interface (no SDK headers are available);
+// SCE SDK declarations, reconstructed from retail's debug info and call sites (no SDK headers are available);
 // valid C, so the C unit mwUtils_PS2.c can include it
 
 #ifndef SIFDEV_H
