@@ -296,12 +296,12 @@ int main( int argc, char **argv )
             ".m{fill:#4cc38a}.p{fill:#e5b567}.s{fill:#5d6f99}.n{fill:#3a3e49}.u{fill:#14161b}.g{fill:#1b1e25}"
             "rect{shape-rendering:crispEdges}</style>\n" );
     printf( "<rect width=\"%.0f\" height=\"%.0f\" rx=\"10\" fill=\"#22252d\"/>\n", W, PAGEH );
-    printf( "<text x=\"24\" y=\"32\" class=\"t\">.hack//Infection: map of the code, matched under the rules</text>\n" );
+    printf( "<text x=\"24\" y=\"32\" class=\"t\">.hack//Infection: map of the code</text>\n" );
     Bar( 24, 62, "Functions", 100 * fm / ft, fm, ft, "functions" );
-    Bar( 556, 62, "Code bytes", 100 * bm / bt, bm, bt, "bytes of the game&#8217;s own code" );
+    Bar( 556, 62, "Code bytes", 100 * bm / bt, bm, bt, "bytes" );
     // legend
     {
-        static const struct { const char *c, *t; } key[3] = { { "m", "matches" }, { "s", "open or parked, unit has source" },
+        static const struct { const char *c, *t; } key[3] = { { "m", "matches" }, { "s", "open or parked" },
                                                                 { "n", "no source yet" } };
         double x = 24;
         for ( k = 0; k < 3; k++ )
