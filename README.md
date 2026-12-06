@@ -22,8 +22,8 @@ This repository holds no game data. To build or check anything you need your own
   the compiled objects, hash to `config/gate.sha1`.
 - **Data check:** all 569 data objects the build defines match retail's.
 - **Units:** 101 of 198 have source. The rest still come from the retail bytes.
-- **Independent check:** a separate script that parses the ELF files itself agrees with `fcheck` on every matched
-  function.
+- **Independent check:** `tools/build/xcheck`, which shares no code with `fcheck`, reads the ELF files itself and agrees
+  with it on every matched function.
 
 The 4,467 targets are the game's own functions, plus 49 inline copies the compiler merged. The SCE SDK
 libraries (936 functions) and Metrowerks' C++ library (8) are vendor code: linked from the original bytes, not
@@ -84,7 +84,7 @@ ruling. Read it before changing anything.
 | `config/functions.tsv` | every function: overlay, address, size, unit, kind, name, symbol (generated) |
 | `config/flags.tsv` | each unit's optimization flags, with the evidence for them |
 | `config/gate.sha1` | the retail image hashes the gate compares against |
-| `tools/src/` | C tools: `fcheck` (function and data comparison), `gate`, `rules` (code-rules checker), `dwarf1` (debug-info reader), `lit` (literal decoder), `vptr` (vtable-pointer positions against retail's constructors), `functable`, `headergen`, `globals` |
+| `tools/src/` | C tools: `fcheck` (function and data comparison), `gate`, `rules` (code-rules checker), `dwarf1` (debug-info reader), `lit` (literal decoder), `vptr` (vtable-pointer positions against retail's constructors), `xcheck` (an independent byte check), `progressmap` (the progress image), `functable`, `headergen`, `globals` |
 | `tools/scripts/` | `match`, `diff`, `disasm`, `scaffold`, `unpark`, `census`, `walls`, `permute`, `check`, `gate`, `report`, ... |
 
 Unfinished functions stay in the source under `#ifdef NON_MATCHING` ("parked"). The default build leaves them out,
