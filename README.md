@@ -8,6 +8,8 @@ This repository holds no game data. To build or check anything you need your own
 
 ## Status
 
+![Progress](docs/progress.svg)
+
 **In progress.** Figures from the last `tools/scripts/check` on `main`:
 
 | measure | functions | code bytes |

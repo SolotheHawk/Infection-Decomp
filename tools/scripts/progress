@@ -1,0 +1,28 @@
+#!/bin/bash
+# progress [FILE]     write the README's progress image (default docs/progress.svg) from `report`'s two numbers:
+# functions and code bytes matched under the rules. Run it after `check` passes on main, with the README's figures.
+source "$(dirname "$0")/common.sh"
+out=${1:-docs/progress.svg}
+line=$(tools/scripts/report 2>&1 | grep '^matched under the rules') || { echo "progress: no report line"; exit 1; }
+read -r fm ft fp bm bp < <(echo "$line" | sed -E 's/.*: ([0-9]+) of ([0-9]+) functions \(([0-9.]+)%\), ([0-9]+) bytes \(([0-9.]+)%\).*/\1 \2 \3 \4 \5/')
+[ -n "$bp" ] || { echo "progress: cannot read: $line"; exit 1; }
+mkdir -p "$(dirname "$out")"
+awk -v fm="$fm" -v ft="$ft" -v fp="$fp" -v bm="$bm" -v bp="$bp" 'function commas(n,  s) { s = sprintf("%d", n); while (s ~ /[0-9][0-9][0-9][0-9]/) sub(/[0-9][0-9][0-9]($|,)/, ",&", s); return s }
+function bar(y, label, pct, detail) {
+  printf "  <text x=\"24\" y=\"%d\" class=\"l\">%s</text>\n", y, label
+  printf "  <text x=\"576\" y=\"%d\" class=\"r\">%s%%</text>\n", y, pct
+  printf "  <rect x=\"24\" y=\"%d\" width=\"552\" height=\"16\" rx=\"8\" fill=\"#3a3f4b\"/>\n", y + 8
+  w = 552 * pct / 100; if (w < 16) w = 16
+  printf "  <rect x=\"24\" y=\"%d\" width=\"%.1f\" height=\"16\" rx=\"8\" fill=\"#4cc38a\"/>\n", y + 8, w
+  printf "  <text x=\"24\" y=\"%d\" class=\"d\">%s</text>\n", y + 40, detail
+}
+BEGIN {
+  print "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"188\" viewBox=\"0 0 600 188\" role=\"img\" aria-label=\"Decompilation progress\">"
+  print "  <style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}.t{font-size:15px;font-weight:600;fill:#e6e8ee}.l{font-size:13px;fill:#e6e8ee}.r{font-size:13px;font-weight:600;fill:#e6e8ee;text-anchor:end}.d{font-size:11px;fill:#9aa1b2}</style>"
+  print "  <rect width=\"600\" height=\"188\" rx=\"10\" fill=\"#22252d\"/>"
+  print "  <text x=\"24\" y=\"30\" class=\"t\">.hack//Infection: matched under the rules</text>"
+  bar(62, "Functions", fp, commas(fm) " of " commas(ft))
+  bar(122, "Code bytes", bp, commas(bm) " bytes of the game&#8217;s own code")
+  print "</svg>"
+}' > "$out"
+echo "progress: $out ($fm of $ft functions, $fp%; $bm bytes, $bp%)"
