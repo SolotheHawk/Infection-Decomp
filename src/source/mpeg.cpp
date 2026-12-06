@@ -586,7 +586,7 @@ int strFileRead( StrFile *file, void *buff, int size )
 viBufReset
 ================
 */
-#ifdef NON_MATCHING // 0040b840 viBufReset__FP5ViBuf
+#ifdef NON_MATCHING // 0040b840 viBufReset__FP5ViBuf OPEN: 20 of 106 words, register/schedule: the tag stores compute the address after the value in retail
 int viBufReset( ViBuf *f )
 {
     int i;                                   // v0
@@ -595,8 +595,8 @@ int viBufReset( ViBuf *f )
     f->dmaN = 0;
     f->readBytes = 0;
     f->isActive = 1;
-    f->wt_ts = 0;
     f->count_ts = 0;
+    f->wt_ts = 0;
     for ( i = 0; i < f->n_ts; i++ )
     {
         f->ts[i].pts = -1;
@@ -606,9 +606,9 @@ int viBufReset( ViBuf *f )
     }
     for ( i = 0; i < f->n; i++ )
     {
-        f->tag[i] = (unsigned long)( ( (unsigned long)( (unsigned int)f->data + i * 2048 ) & 0x0fffffff ) << 32 ) | 0x30000080;
+        ( (QWORD *)f->tag )[i].l[0] = ( (unsigned long)( ( (unsigned int)f->data + i * 2048 ) & 0x0fffffff ) << 32 ) | 0x30000080;
     }
-    f->tag[i] = 0;
+    ( (QWORD *)f->tag )[i].l[0] = ( (unsigned long)( (unsigned int)f->tag & 0x0fffffff ) << 32 ) | 0x20000000;
     *D4_QWC = 0;
     *D4_MADR = (unsigned int)f->data & 0x0fffffff;
     *D4_TADR = (unsigned int)f->tag & 0x0fffffff;
@@ -626,14 +626,34 @@ int viBufReset( ViBuf *f )
 viBufBeginPut
 ================
 */
-#ifdef NON_MATCHING // 0040b9f0 viBufBeginPut__FP5ViBufPPUcPiPPUcPi
+#ifdef NON_MATCHING // 0040b9f0 viBufBeginPut__FP5ViBufPPUcPiPPUcPi OPEN: 21 of 67 words, register/schedule: retail computes (dmaStart + dmaN) << 11 first, before the free-block count
 void viBufBeginPut( ViBuf *f, unsigned char * *ptr0, int *len0, unsigned char * *ptr1, int *len1 )
 {
     int fn;                                  // v0
     int fs;                                  // v0
     int en;                                  // a0
     int es;                                  // v1
-    // TODO
+
+    WaitSema( f->sema );
+    fn = f->dmaStart + f->dmaN;
+    fs = ( f->n - 2 - f->dmaN ) << 11;
+    en = fs - f->readBytes;
+    es = ( ( fn << 11 ) + f->readBytes ) % f->buffSize;
+    if ( f->buffSize - es >= en )
+    {
+        *ptr0 = (unsigned char *)f->data + es;
+        *len0 = en;
+        *ptr1 = 0;
+        *len1 = 0;
+    }
+    else
+    {
+        *ptr0 = (unsigned char *)f->data + es;
+        *len0 = f->buffSize - es;
+        *ptr1 = (unsigned char *)f->data;
+        *len1 = en - ( f->buffSize - es );
+    }
+    SignalSema( f->sema );
 }
 #endif
 
@@ -872,7 +892,12 @@ videoDecPutTs
 int videoDecPutTs( VideoDec *vd, long pts_val, long dts_val, unsigned char *start, int len )
 {
     TimeStamp ts;                            // sp+96
-    // TODO
+
+    ts.pts = pts_val;
+    ts.dts = dts_val;
+    ts.pos = start - (unsigned char *)vd->vibuf.data;
+    ts.len = len;
+    return viBufPutTs( &videoDec->vibuf, &ts );
 }
 #endif
 

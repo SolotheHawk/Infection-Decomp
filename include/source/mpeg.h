@@ -221,6 +221,31 @@ void audioDecBeginPut( AudioDec *ad, unsigned char * *ptr0, int *len0, unsigned 
 int strFileRead( StrFile *file, void *buff, int size );
 int readBufBeginGet( ReadBuf *b, unsigned char * *ptr );
 
+// INVENTED NAME: queues one timestamp for the input just written, unless the ring is full. A helper because
+// retail's videoDecPutTs reaches the timestamp's fields through registers and keeps ViBuf in a register.
+inline int viBufPutTs( ViBuf *f, TimeStamp *ts )
+{
+    int ret = 0;
+
+    WaitSema( f->sema );
+    if ( f->count_ts < f->n_ts )
+    {
+        viBufModifyPts( f, ts );
+        if ( ts->pts >= 0 || ts->dts >= 0 )
+        {
+            f->ts[f->wt_ts].pts = ts->pts;
+            f->ts[f->wt_ts].dts = ts->dts;
+            f->ts[f->wt_ts].pos = ts->pos;
+            f->ts[f->wt_ts].len = ts->len;
+            f->count_ts++;
+            f->wt_ts = ( f->wt_ts + 1 ) % f->n_ts;
+        }
+        ret = 1;
+    }
+    SignalSema( f->sema );
+    return ret;
+}
+
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern int isWithAudio;
 extern ReadBuf *readBuf;
