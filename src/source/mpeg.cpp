@@ -12,6 +12,8 @@
 #include "sdk/libsd.h"
 #include "sdk/libmpeg.h"
 #include "sdk/eeregs.h"
+#include "sdk/libgifpk.h"
+#include "system/syslayer.h"
 #include "sdk/sifrpc.h"
 #include <string.h>
 
@@ -201,18 +203,18 @@ int voBufIsFull( VoBuf *f )
 setImageTag
 ================
 */
-#ifdef NON_MATCHING // 0040a940 setImageTag__FPUiPviii
+#ifdef NON_MATCHING // 0040a940 setImageTag__FPUiPviii OPEN: 101 of 253 words, register/schedule: saved registers allocate differently (mbx/dbp/image_w/image_h)
 void setImageTag( unsigned int *tags, void *image, int index, int image_w, int image_h )
 {
+    sceGifPacket packet;                     // sp+144
+    int mby = image_h >> 4;                  // s0
+    int mbx = image_w >> 4;                  // s6
+    unsigned long giftag[2] = { 0x1000000000000000, 0xe };      // sp+160
+    unsigned long giftag_eop[2] = { 0x1000000000008000, 0xe };  // sp+176
     int spos[4];                             // sp+192
     unsigned long *tag;                      // v0
-    unsigned long giftag_eop[2];             // sp+176
-    unsigned long giftag[2];                 // sp+160
-    sceGifPacket packet;                     // sp+144
     int j;                                   // s2
     int i;                                   // s1
-    int mby;                                 // s0
-    int mbx;                                 // s6
     unsigned int xdir;                       // v0
     unsigned int rrh;                        // v0
     unsigned int rrw;                        // v0
@@ -222,7 +224,58 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
     unsigned int dpsm;                       // v0
     unsigned int dbw;                        // v0
     unsigned int dbp;                        // s7
-    // TODO
+
+    sceGifPkInit( &packet, (u_long128 *)( (unsigned int)tags & 0x0fffffff | 0x20000000 ) );
+    sceGifPkReset( &packet );
+    dbp = ccSys->buffEndAdrs;
+    dbw = 12;
+    dpsm = 0;
+    if ( index == 0 )
+    {
+        sceGifPkCnt( &packet, 0, 0, 0 );
+        sceGifPkOpenGifTag( &packet, *(u_long128 *)giftag );
+        sceGifPkAddGsAD( &packet, 0x50, (unsigned long)dbp << 32 | (unsigned long)dbw << 48 | (unsigned long)dpsm << 56 );
+        rrw = 16;
+        rrh = 16;
+        sceGifPkAddGsAD( &packet, 0x52, (unsigned long)rrw | (unsigned long)rrh << 32 );
+        sceGifPkCloseGifTag( &packet );
+        for ( i = 0; i < mbx; i++ )
+        {
+            for ( j = 0; j < mby; j++ )
+            {
+                sceGifPkCnt( &packet, 0, 0, 0 );
+                sceGifPkOpenGifTag( &packet, *(u_long128 *)giftag );
+                dsax = i * 16;
+                dsay = j * 16;
+                dir = 0;
+                sceGifPkAddGsAD( &packet, 0x51, (unsigned long)dsax << 32 | (unsigned long)dsay << 48 | (unsigned long)dir << 59 );
+                xdir = 0;
+                sceGifPkAddGsAD( &packet, 0x53, xdir );
+                sceGifPkCloseGifTag( &packet );
+                tag = (unsigned long *)sceGifPkReserve( &packet, 4 );
+                tag[0] = (unsigned long)0x08000000 << 32 | 64;
+                tag[1] = 0;
+                sceGifPkRef( &packet, (u_long128 *)( (unsigned int)image & 0x0fffffff ), 64, 0, 0, 0 );
+                image = (unsigned char *)image + 1024;
+            }
+        }
+    }
+    sceGifPkEnd( &packet, 0, 0, 0 );
+    ccLayer::active->view->GetScreenClip( spos );
+    sceGifPkOpenGifTag( &packet, *(u_long128 *)giftag_eop );
+    sceGifPkAddGsAD( &packet, 0x3f, 0 );
+    sceGifPkAddGsAD( &packet, 0x14, 0x60 );
+    sceGifPkAddGsAD( &packet, 6, (unsigned long)dbp | (unsigned long)dbw << 14 | (unsigned long)dpsm << 20 | 10UL << 26 | 10UL << 30 | 1UL << 35 );
+    sceGifPkAddGsAD( &packet, 0x47, 0x30000 );
+    sceGifPkAddGsAD( &packet, 0x4e, 1UL << 32 );
+    sceGifPkAddGsAD( &packet, 1, 0x80808080 );
+    sceGifPkAddGsAD( &packet, 0, 0x116 );
+    sceGifPkAddGsAD( &packet, 3, 0x80008 );
+    sceGifPkAddGsAD( &packet, 5, (long)spos[0] | (long)spos[1] << 16 );
+    sceGifPkAddGsAD( &packet, 3, (long)( image_w * 16 + 8 ) | (long)( image_h * 16 + 8 ) << 16 );
+    sceGifPkAddGsAD( &packet, 5, (long)spos[2] | (long)spos[3] << 16 );
+    sceGifPkCloseGifTag( &packet );
+    sceGifPkTerminate( &packet );
 }
 #endif
 
@@ -683,7 +736,6 @@ int viBufAddDMA( ViBuf *f )
 viBufStopDMA
 ================
 */
-#ifdef NON_MATCHING // 0040be20 viBufStopDMA__FP5ViBuf
 int viBufStopDMA( ViBuf *f )
 {
     WaitSema( f->sema );
@@ -713,7 +765,6 @@ int viBufStopDMA( ViBuf *f )
     SignalSema( f->sema );
     return 1;
 }
-#endif
 
 /*
 ================
@@ -796,32 +847,27 @@ int videoDecCreate( VideoDec *vd, unsigned char *mpegWork, int mpegWorkSize, u_l
 videoDecSetStream
 ================
 */
-#ifdef NON_MATCHING // 0040c860 videoDecSetStream__FP8VideoDeciiPFP7sceMpegP13sceMpegCbDataPv_iPv
 int videoDecSetStream( VideoDec *vd, int strType, int ch, int (*cb)(sceMpeg *, sceMpegCbData *, void *), void *data )
 {
     sceMpegAddStrCallback( &vd->mpeg, strType, ch, cb, data );
     return 1;
 }
-#endif
 
 /*
 ================
 videoDecBeginPut
 ================
 */
-#ifdef NON_MATCHING // 0040c890 videoDecBeginPut__FP8VideoDecPPUcPiPPUcPi
 void videoDecBeginPut( VideoDec *vd, unsigned char * *ptr0, int *len0, unsigned char * *ptr1, int *len1 )
 {
     viBufBeginPut( &vd->vibuf, ptr0, len0, ptr1, len1 );
 }
-#endif
 
 /*
 ================
 videoDecEndPut
 ================
 */
-#ifdef NON_MATCHING // 0040c8c0 videoDecEndPut__FP8VideoDeci
 void videoDecEndPut( VideoDec *vd, int size )
 {
     WaitSema( vd->vibuf.sema );
@@ -829,7 +875,6 @@ void videoDecEndPut( VideoDec *vd, int size )
     vd->vibuf.totalBytes += size;
     SignalSema( vd->vibuf.sema );
 }
-#endif
 
 /*
 ================
@@ -846,7 +891,6 @@ void videoDecReset( VideoDec *vd )
 videoDecDelete
 ================
 */
-#ifdef NON_MATCHING // 0040c940 videoDecDelete__FP8VideoDec
 int videoDecDelete( VideoDec *vd )
 {
     DIntr();
@@ -861,7 +905,6 @@ int videoDecDelete( VideoDec *vd )
     sceMpegDelete( &vd->mpeg );
     return 1;
 }
-#endif
 
 /*
 ================
@@ -906,39 +949,50 @@ int videoDecPutTs( VideoDec *vd, long pts_val, long dts_val, unsigned char *star
 videoDecFlush
 ================
 */
-#ifdef NON_MATCHING // 0040cb90 videoDecFlush__FP8VideoDec
 int videoDecFlush( VideoDec *vd )
 {
-    int len;                                 // s2
-    int d1;                                  // sp+92
-    int d0;                                  // sp+88
-    unsigned char seq_end_code[4];           // sp+84
-    unsigned char *pd1Unc;                   // v0
-    unsigned char *pd0Unc;                   // v0
-    unsigned char *pd1;                      // sp+80
-    unsigned char *pd0;                      // sp+76
-    // TODO
+    unsigned char *pd0;
+    unsigned char *pd1;
+    unsigned char seq_end_code[4] = { 0x00, 0x00, 0x01, 0xb7 };
+    int d0;
+    int d1;
+    unsigned char *pd0Unc;
+    unsigned char *pd1Unc;
+    int len;
+    viBufBeginPut( &vd->vibuf, &pd0, &d0, &pd1, &d1 );
+    if ( d0 + d1 < 4 )
+    {
+        return 0;
+    }
+    pd0Unc = (unsigned char *)( (unsigned int)pd0 & 0x0fffffff | 0x20000000 );
+    pd1Unc = (unsigned char *)( (unsigned int)pd1 & 0x0fffffff | 0x20000000 );
+    len = cpy2area( pd0Unc, d0, pd1Unc, d1, seq_end_code, 4, 0, 0 );
+    videoDecEndPut( videoDec, len );
+    WaitSema( vd->vibuf.sema );
+    vd->vibuf.readBytes = ( vd->vibuf.readBytes + 2047 ) / 2048 * 2048;
+    SignalSema( vd->vibuf.sema );
+    if ( vd->state == 0 )
+    {
+        vd->state = 2;
+    }
+    return 1;
 }
-#endif
 
 /*
 ================
 videoDecIsFlushed
 ================
 */
-#ifdef NON_MATCHING // 0040ccf0 videoDecIsFlushed__FP8VideoDec
 int videoDecIsFlushed( VideoDec *vd )
 {
     return viBufPending( &vd->vibuf ) == 0 && sceMpegIsRefBuffEmpty( &vd->mpeg );
 }
-#endif
 
 /*
 ================
 videoDecMain
 ================
 */
-#ifdef NON_MATCHING // 0040cd80 videoDecMain__FP8VideoDec
 void videoDecMain( VideoDec *vd )
 {
     viBufReset( &vd->vibuf );
@@ -949,7 +1003,6 @@ void videoDecMain( VideoDec *vd )
     }
     vd->state = 3;
 }
-#endif
 
 /*
 ================
@@ -967,7 +1020,37 @@ int decBs0( VideoDec *vd )
     int ret;                                 // v0
     sceIpuRGB32 *rgb32;                      // v0
     VoData *voData;                          // v0
-    // TODO
+
+    mp = &vd->mpeg;
+    status = 1;
+    while ( !sceMpegIsEnd( mp ) )
+    {
+        if ( vd->state == 1 )
+        {
+            status = -1;
+            break;
+        }
+        while ( ( voData = voBufBeginPut( voBuf ) ) == 0 )
+        {
+            RotateThreadReadyQueue( 20 );
+        }
+        rgb32 = (sceIpuRGB32 *)voData->v;
+        ret = sceMpegGetPicture( mp, rgb32, 1350 );
+        if ( mp->frameCount == 0 )
+        {
+            image_w = mp->width;
+            image_h = mp->height;
+            for ( i = 0; i < voBuf->size; i++ )
+            {
+                setImageTag( voBuf->tag[i].v[0], voBuf->data[i].v, 0, image_w, image_h );
+                setImageTag( voBuf->tag[i].v[1], voBuf->data[i].v, 1, image_w, image_h );
+            }
+        }
+        voBufEndPut( voBuf );
+        RotateThreadReadyQueue( 20 );
+    }
+    sceMpegReset( mp );
+    return status;
 }
 #endif
 
