@@ -83,6 +83,23 @@ public:
     ccEntryObj *entryObject( ccEntryParam *ep, int objNum );
     ccEntryObj *entryNpc( ccEntryParam *param );
 
+    // invented: retail expands the constructor inline into ccThEntryCtrl (no out-of-line copy)
+    ccEntryCtrl()
+    {
+        enNum = 0;
+        enFoot = 0;
+        enHead = 0;
+        mcNum = 0;
+        mcFoot = 0;
+        mcHead = 0;
+        gimNum = 0;
+        gimFoot = 0;
+        gimHead = 0;
+        npcNum = 0;
+        npcFoot = 0;
+        npcHead = 0;
+    }
+
     int area;                                    // 0x00
     int areaNum;                                 // 0x04
     int floor;                                   // 0x08

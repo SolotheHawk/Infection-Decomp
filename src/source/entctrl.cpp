@@ -11,6 +11,7 @@
 #include "source/sndlib.h"
 #include "source/world_man.h"
 #include "system/libccs2.h"
+#include "system/thread.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -1591,6 +1592,106 @@ void ccEntryCtrl::deleteAllNpc()
     }
 }
 
+// invented name: retail expands one per-object update loop for each entry list into ccThEntryCtrl
+static inline void ccRoutineEnemyList( ccEntryCtrl *entc )
+{
+    ccEntryObj *lobj;
+    ccEntryObj *lnext;
+    int i;
+    int num;
+
+    lobj = entc->enHead;
+    num = entc->enNum;
+    for ( i = 0; i < num; i++ )
+    {
+        lnext = lobj->next;
+        if ( lobj->objFlag )
+        {
+            lobj->routine();
+            if ( lobj->main() )
+            {
+                entc->deleteEnemy( lobj );
+            }
+        }
+        lobj = lnext;
+    }
+}
+
+// invented name, see ccRoutineEnemyList
+static inline void ccRoutineMagicCircleList( ccEntryCtrl *entc )
+{
+    ccEntryObj *lobj;
+    ccEntryObj *lnext;
+    int i;
+    int num;
+
+    lobj = entc->mcHead;
+    num = entc->mcNum;
+    for ( i = 0; i < num; i++ )
+    {
+        lnext = lobj->next;
+        if ( lobj->objFlag )
+        {
+            lobj->routine();
+            if ( lobj->main() )
+            {
+                entc->deleteMagicCircle( lobj );
+            }
+        }
+        lobj = lnext;
+    }
+}
+
+// invented name, see ccRoutineEnemyList
+static inline void ccRoutineGimmickList( ccEntryCtrl *entc )
+{
+    ccEntryObj *lobj;
+    ccEntryObj *lnext;
+    int i;
+    int num;
+
+    lobj = entc->gimHead;
+    num = entc->gimNum;
+    for ( i = 0; i < num; i++ )
+    {
+        lnext = lobj->next;
+        if ( lobj->objFlag )
+        {
+            lobj->routine();
+            if ( lobj->main() )
+            {
+                entc->deleteGimmick( lobj );
+            }
+        }
+        lobj = lnext;
+    }
+}
+
+// invented name, see ccRoutineEnemyList
+static inline void ccRoutineNpcList( ccEntryCtrl *entc )
+{
+    ccEntryObj *lobj;
+    ccEntryObj *lnext;
+    int i;
+    int num;
+
+    lobj = entc->npcHead;
+    num = entc->npcNum;
+    for ( i = 0; i < num; i++ )
+    {
+        lnext = lobj->next;
+        if ( lobj->objFlag )
+        {
+            lobj->routine();
+            if ( lobj->main() )
+            {
+                entc->deleteNpc( lobj );
+            }
+        }
+        lobj = lnext;
+    }
+}
+
 /*
 ================
 ccThEntryCtrl
@@ -1601,23 +1702,142 @@ void ccThEntryCtrl( void *data )
 {
     ccEntryCtrl *entc;                       // v0
     ccTscb *tsm;                             // s1
-    // TODO
+
+    tsm = (ccTscb *)data;
+    tsm->name = "ENTRY";
+    tsm->mask |= 0x10;
+    entc = new ccEntryCtrl;
+    g_entCtrl = entc;
+    tsm->func = ccThEntryCtrlDelete;
+    tsm->tmng = entc;
+    entc->area = game->area;
+    switch ( entc->area )
+    {
+    case 0:
+        entc->areaNum = game->town;
+        break;
+    case 1:
+        entc->areaNum = game->field;
+        break;
+    case 2:
+        entc->areaNum = game->dungeon;
+        break;
+    }
+    entc->floor = game->floor;
+    entc->block = game->block;
+    if ( g_entryList.flag )
+    {
+        entc->restoreEntry();
+    }
+    else
+    {
+        g_entryList.flag = 1;
+    }
+    entc->initEntryCCS();
+    switch ( entc->area )
+    {
+    case 0:
+        break;
+    case 1:
+    case 2:
+        worldman->EntryGimmick();
+        break;
+    }
+    while ( 1 )
+    {
+        ccEntryEventMng();
+        tsm->Breath( 1 );
+        ccRoutineEnemyList( entc );
+        ccRoutineMagicCircleList( entc );
+        ccRoutineGimmickList( entc );
+        ccRoutineNpcList( entc );
+    }
 }
 #endif
+
+// invented name: retail expands this selective delete into ccThEntryCtrlDelete
+static inline void ccDeleteEnemyOutsideRoot( ccEntryCtrl *entc )
+{
+    ccEntryObj *lobj;
+    ccEntryObj *lnext;
+    int i;
+    int num;
+
+    lobj = entc->enHead;
+    num = entc->enNum;
+    for ( i = 0; i < num; i++ )
+    {
+        lnext = lobj->next;
+        if ( lobj->entParam.entRoot != -1 && lobj->entParam.entRoot != 0 )
+        {
+            entc->deleteEnemy( lobj );
+        }
+        lobj = lnext;
+    }
+}
+
+// invented name, see ccDeleteEnemyOutsideRoot
+static inline void ccDeleteGimmickOutsideRoot( ccEntryCtrl *entc )
+{
+    ccEntryObj *lobj;
+    ccEntryObj *lnext;
+    int i;
+    int num;
+
+    lobj = entc->gimHead;
+    num = entc->gimNum;
+    for ( i = 0; i < num; i++ )
+    {
+        lnext = lobj->next;
+        if ( ( lobj->entParam.entRoot != -1 && lobj->entParam.entRoot != 0 ) || lobj->fadeFlag == 2 )
+        {
+            entc->deleteGimmick( lobj );
+        }
+        lobj = lnext;
+    }
+}
 
 /*
 ================
 ccThEntryCtrlDelete
 ================
 */
-#ifdef NON_MATCHING // 00431d10 ccThEntryCtrlDelete__FPv
 void ccThEntryCtrlDelete( void *t )
 {
-    int gameSta;                             // v0
-    ccEntryCtrl *entc;                       // s0
-    // TODO
+    int gameSta;
+    ccEntryCtrl *entc;
+    entc = (ccEntryCtrl *)t;
+    gameSta = game->status;
+    if ( game->CheckSceneReplace() || gameSta != 5 )
+    {
+        entc->deleteAllEnemy();
+        entc->deleteAllMagicCircle();
+        entc->deleteAllGimmick();
+        entc->deleteAllNpc();
+    }
+    else
+    {
+        ccDeleteEnemyOutsideRoot( entc );
+        ccDeleteGimmickOutsideRoot( entc );
+        entc->deleteAllNpc();
+    }
+    g_entryList.enNum = entc->enNum;
+    g_entryList.enHead = entc->enHead;
+    g_entryList.enFoot = entc->enFoot;
+    g_entryList.mcNum = entc->mcNum;
+    g_entryList.mcHead = entc->mcHead;
+    g_entryList.mcFoot = entc->mcFoot;
+    g_entryList.gimNum = entc->gimNum;
+    g_entryList.gimHead = entc->gimHead;
+    g_entryList.gimFoot = entc->gimFoot;
+    g_entryList.npcNum = entc->npcNum;
+    g_entryList.npcHead = entc->npcHead;
+    g_entryList.npcFoot = entc->npcFoot;
+    if ( entc )
+    {
+        delete entc;
+    }
 }
-#endif
 
 /*
 ================
