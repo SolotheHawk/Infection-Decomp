@@ -9,6 +9,7 @@
 #include "source/player.h"
 #include "source/sdmng.h"
 #include "source/sndlib.h"
+#include "source/world_man.h"
 #include "system/libccs2.h"
 #include <stdlib.h>
 #include <string.h>
@@ -859,17 +860,89 @@ void ccEntryCtrl::entryCircleObject( ccEntryObj *obj )
 }
 #endif
 
+// invented name: retail expands this check three times into entryObjectCheck
+static inline int ccCheckEventEntryParam( ccEntryParam *ep )
+{
+    unsigned char exist = 1;
+
+    switch ( ep->entRoot )
+    {
+    case 0:
+        if ( ep->param[0] != -1 )
+        {
+            if ( !saveData->CheckEventEntry( ep->param[0] ) )
+            {
+                exist = 0;
+            }
+        }
+        break;
+    }
+    return exist;
+}
+
 /*
 ================
 ccEntryCtrl::entryObjectCheck
 ================
 */
-#ifdef NON_MATCHING // 00430530 entryObjectCheck__11ccEntryCtrlFP12ccEntryParamP10ccEntryObj
 unsigned char ccEntryCtrl::entryObjectCheck( ccEntryParam *ep, ccEntryObj *ret )
 {
-    // TODO
+    switch ( ep->type )
+    {
+    case 1:
+        switch ( ep->id )
+        {
+        case 15:
+            entryMagicCircle( ep );
+            return 1;
+        case 20:
+            if ( saveData->CheckFountain( worldman->wordparam->ID ) )
+            {
+                return 1;
+            }
+            break;
+        case 38:
+        case 39:
+        case 40:
+        case 41:
+        case 42:
+        case 43:
+        case 44:
+            if ( !ccCheckEventEntryParam( ep ) )
+            {
+                ep->param[2] = 0;
+            }
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            if ( !ccCheckEventEntryParam( ep ) )
+            {
+                ep->param[1] = -1;
+            }
+            break;
+        case 6:
+            if ( !ccCheckEventEntryParam( ep ) )
+            {
+                return 1;
+            }
+            break;
+        }
+        break;
+    case 0:
+        if ( ep->id == -1 )
+        {
+            ep->id = ccRegisterEnemyTbl[ccAbsInt( ccRand() % ccRegisterEnemyNum )];
+        }
+        break;
+    case 2:
+        break;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
