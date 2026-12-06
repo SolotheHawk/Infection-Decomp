@@ -1844,16 +1844,16 @@ void ccThEntryCtrlDelete( void *t )
 ccThDrainEnemy
 ================
 */
-#ifdef NON_MATCHING // 00432000 ccThDrainEnemy__FPv
+#ifdef NON_MATCHING // 00432000 ccThDrainEnemy__FPv OPEN: 189 of 488 words, register/schedule: tsm, wk and ene take s2, s0, s6 where retail uses s4, s1, s3; frame size differs
 void ccThDrainEnemy( void *data )
 {
-    ccStream *strmccs;                       // v0
+    float pos[4];                            // sp+208
+    float dirc[4];                           // sp+224
     char cname[30];                          // sp+272
+    ccStream *strmccs;                       // v0
     ccDispDrainEnemy *wk;                    // s1
     int did;                                 // v0
     int id;                                  // v0
-    float dirc[4];                           // sp+224
-    float pos[4];                            // sp+208
     ccStream *ccsd;                          // sp+160
     ccStream *ccs2;                          // fp
     ccStream *ccs1;                          // s7
@@ -1861,7 +1861,111 @@ void ccThDrainEnemy( void *data )
     ccEntry *ent1;                           // s0
     ccEnemy *ene;                            // v0
     ccTscb *tsm;                             // v0
-    // TODO
+
+    tsm = (ccTscb *)data;
+    wk = new ccDispDrainEnemy;
+    wk->eflag = 0;
+    tsm->mask |= 2;
+    tsm->name = "DISP ENEMY";
+    tsm->func = ccThDrainEnemyDelete;
+    tsm->tmng = wk;
+    pos[0] = 0.0f;
+    pos[1] = -900.0f;
+    pos[2] = 130.0f;
+    pos[3] = 1.0f;
+    dirc[0] = 0.0f;
+    dirc[1] = 0.0f;
+    dirc[2] = 3.1415927f;
+    dirc[3] = 1.0f;
+    ene = (ccEnemy *)tsm->param[0];
+    did = ene->eneId;
+    id = ccGetDrainId( did );
+    ent1 = &enemyTbl[did].entry;
+    ccs1 = ent1->ccsc;
+    strmccs = ene->ccsc2;
+    if ( strmccs )
+    {
+        ccs2 = strmccs;
+        wk->eflag = 1;
+    }
+    entd = &enemyTbl[id].entry;
+    ccsd = entd->ccsc;
+    wk->cmp1 = new ccClump( (ccClumpChunk *)ccs1->GetChunkAdrsF( "CMP_trall", 0 ) );
+    ccEntryChangeCLUT( ent1, wk->cmp1 );
+    wk->anm1 = new ccAnm;
+    wk->anm1->ApplyClump( wk->cmp1, ccs1 );
+    wk->anm1->SetAnm( (ccAnmChunk *)ccs1->GetChunkAdrsF( ent1->anm[6], 0 ), 0 );
+    wk->anm1->Animate();
+    wk->anm1->SetShadowSw( 0 );
+    if ( wk->eflag )
+    {
+        ccGetNameBossAnm( ene->anmTbl[6], cname );
+        wk->cmp2 = new ccClump( (ccClumpChunk *)ccs2->GetChunkAdrsF( "CMP_trall", 0 ) );
+        wk->anm2 = new ccAnm;
+        wk->anm2->ApplyClump( wk->cmp2, ccs2 );
+        wk->anm2->SetAnm( (ccAnmChunk *)ccs2->GetChunkAdrsF( cname, 0 ), 0 );
+        wk->anm2->Animate();
+        wk->anm2->SetShadowSw( 0 );
+    }
+    wk->cmpd = new ccClump( (ccClumpChunk *)ccsd->GetChunkAdrsF( "CMP_trall", 0 ) );
+    ccEntryChangeCLUT( entd, wk->cmpd );
+    wk->anmd = new ccAnm;
+    wk->anmd->ApplyClump( wk->cmpd, ccsd );
+    wk->anmd->SetAnm( (ccAnmChunk *)ccsd->GetChunkAdrsF( entd->anm[6], 0 ), 0 );
+    wk->anmd->Animate();
+    wk->anmd->SetShadowSw( 0 );
+    strmccs = (ccStream *)tsm->param[2];
+    while ( !( strmccs->state & 0x8 ) )
+    {
+        tsm->Breath( 1 );
+    }
+    while ( 1 )
+    {
+        tsm->Breath( 1 );
+        if ( !strmccs->GetCCSAdrs( strmccs ) || !( strmccs->state & 0x40 ) )
+        {
+            break;
+        }
+        if ( strmccs->defaultLayer )
+        {
+            if ( strmccs->defaultLayer->flipFlag > 0 )
+            {
+                continue;
+            }
+            ccLayer::active = strmccs->defaultLayer;
+        }
+        if ( tsm->param[1] == 3 )
+        {
+            break;
+        }
+        switch ( tsm->param[1] )
+        {
+        case 0:
+            break;
+        case 1:
+            ccDrawEnv::active = strmccs->drawEnv;
+            if ( wk->eflag )
+            {
+                wk->anm2->Animate();
+                wk->anm2->SetMatrix_PosRotZYX( pos, dirc );
+                wk->anm2->Draw();
+            }
+            wk->anm1->Animate();
+            wk->anm1->SetMatrix_PosRotZYX( pos, dirc );
+            wk->anm1->Draw();
+            break;
+        case 2:
+            ccDrawEnv::active = strmccs->drawEnv;
+            wk->anmd->Animate();
+            wk->anmd->SetMatrix_PosRotZYX( pos, dirc );
+            wk->anmd->Draw();
+            break;
+        }
+    }
+    while ( 1 )
+    {
+        tsm->Breath( 1 );
+    }
 }
 #endif
 
@@ -1870,11 +1974,19 @@ void ccThDrainEnemy( void *data )
 ccThDrainEnemyDelete
 ================
 */
-#ifdef NON_MATCHING // 004327a0 ccThDrainEnemyDelete__FPv
 void ccThDrainEnemyDelete( void *t )
 {
-    ccDispDrainEnemy *wk;                    // s0
-    // TODO
+    ccDispDrainEnemy *wk;
+    wk = (ccDispDrainEnemy *)t;
+    delete wk->anm1;
+    delete wk->cmp1;
+    if ( wk->eflag )
+    {
+        delete wk->anm2;
+        delete wk->cmp2;
+    }
+    delete wk->anmd;
+    delete wk->cmpd;
+    delete wk;
 }
-#endif
 
