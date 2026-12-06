@@ -14,6 +14,7 @@
 #include "source/bosseff.h"
 #include "source/evmng.h"
 #include "source/filelib.h"
+#include "source/gamectrl.h"
 #include "source/kyvia01.h"
 #include "source/kyvia02.h"
 #include "source/kyvia03.h"
@@ -563,52 +564,105 @@ int ccBoss::ExecPatternIndex( int *patTbl, int index )
 ccBoss::ExecPattern
 ================
 */
-#ifdef NON_MATCHING // 0045d1a0 ExecPattern__6ccBossFiiii
 void ccBoss::ExecPattern( int pat, int p0, int p1, int p2 )
 {
-    int patTbl[5];                           // sp+16
-    // TODO
+    int patTbl[5] = { pat, p0, p1, p2, -1 };
+
+    ExecPatternIndex( patTbl, 0 );
 }
-#endif
 
 /*
 ================
 ccBoss::ChangeNextPattern
 ================
 */
-#ifdef NON_MATCHING // 0045d210 ChangeNextPattern__6ccBossFv
 void ccBoss::ChangeNextPattern()
 {
-    int action;                              // v1
-    int *tbl;                                // s1
-    // TODO
+    int action;
+    int *tbl;
+
+    tbl = patTbl;
+    action = tbl[patIndex];
+    if ( action == -1 )
+    {
+        patIndex = 0;
+    }
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    if ( !CheckEpitaph() )
+    {
+        ChangeAction( 0, 1, 4 );
+    }
+    else
+    {
+        ChangeAction( 12, 3, 4 );
+    }
+    patIndex = ExecPatternIndex( tbl, patIndex );
 }
-#endif
 
 /*
 ================
 ccBoss::ChangeAction
 ================
 */
-#ifdef NON_MATCHING // 0045d310 ChangeAction__6ccBossFssi
 void ccBoss::ChangeAction( short n, short forbid, int af )
 {
-    int chg;                                 // t1
-    // TODO
+    int chg;
+
+    chg = 0;
+    switch ( forbid )
+    {
+    case 0:
+        if ( !actForbid )
+        {
+            chg = 1;
+        }
+        break;
+    case 1:
+        actForbid = 0;
+        chg = 1;
+        break;
+    case 2:
+        actForbid = forbid;
+        chg = 1;
+        break;
+    case 3:
+        actForbid = forbid;
+        chg = 1;
+        break;
+    }
+    if ( chg )
+    {
+        actNum = n;
+        actProccess = 0;
+        actCount = 0;
+        if ( af )
+        {
+            if ( actAnmTbl[actNum] )
+            {
+                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( actAnmTbl[actNum] ), 0 );
+                if ( !epitaph )
+                {
+                    if ( actNum == 12 )
+                    {
+                        epitaph = 1;
+                    }
+                }
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBoss::PreDrawAnm
 ================
 */
-#ifdef NON_MATCHING // 0045d440 PreDrawAnm__6ccBossFv
 void ccBoss::PreDrawAnm()
 {
-    // TODO
+    anmStatus = anm->AnimateForward();
+    anm->SetMatrix_PosRotZYX( pos, dirc );
 }
-#endif
 
 /*
 ================
@@ -808,24 +862,41 @@ int ccBoss::IsValidArea( float *_posP )
 ccBoss::EraseCmndTarget
 ================
 */
-#ifdef NON_MATCHING // 0045df40 EraseCmndTarget__6ccBossFv
 void ccBoss::EraseCmndTarget()
 {
-    // TODO
+    if ( condition.dead == 0 )
+    {
+        if ( ccCheckTarget( this ) )
+        {
+            condition.dead = 1;
+            m_bBodyHitOnErase = bodyHitSW;
+            OffBodyHit();
+            m_bEraseTarget = 1;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBoss::EntryCmndTarget
 ================
 */
-#ifdef NON_MATCHING // 0045dfc0 EntryCmndTarget__6ccBossFv
 void ccBoss::EntryCmndTarget()
 {
-    // TODO
+    if ( !CheckExit() )
+    {
+        if ( ccCheckTarget( this ) )
+        {
+            condition.dead = 0;
+            if ( m_bBodyHitOnErase )
+            {
+                OnBodyHit();
+                m_bBodyHitOnErase = 0;
+            }
+            m_bEraseTarget = 0;
+        }
+    }
 }
-#endif
 
 /*
 ================
