@@ -112,15 +112,49 @@ ccBossAfterImageManager::~ccBossAfterImageManager()
 ccBossAfterImageManager::EntryAfterImageAnm
 ================
 */
-#ifdef NON_MATCHING // 0045b460 EntryAfterImageAnm__23ccBossAfterImageManagerFP5ccAnmP17ENTRYAFTERIMAGE_TPfPf
+#ifdef NON_MATCHING // 0045b460 EntryAfterImageAnm__23ccBossAfterImageManagerFP5ccAnmP17ENTRYAFTERIMAGE_TPfPf OPEN: 48 of 79 words, register/schedule: retail zero-fills the default ENTRYAFTERIMAGE_T (color -1) before setting its fields, as ccBossAfterImageEx's constructor does; no spelling found short of a constructor on the struct, which reaches every unit
 ccBossAfterImageEx *ccBossAfterImageManager::EntryAfterImageAnm( ccAnm *a, ENTRYAFTERIMAGE_T *eai, float *p, float *d )
 {
-    ENTRYAFTERIMAGE_T t;                     // sp+32
-    int i;                                   // a0
-    ccBossAfterImageEx *img;                 // s0
-    int newImage;                            // a2
-    int m;                                   // v1
-    // TODO
+    ENTRYAFTERIMAGE_T t;
+    int i;
+    ccBossAfterImageEx *img;
+    int newImage;
+    int m;
+
+    m = maxAfterImgs;
+    newImage = -1;
+    img = afterImgs;
+    for ( i = 0; i < m; i++ )
+    {
+        if ( !img->m_bDrawing )
+        {
+            newImage = i;
+            break;
+        }
+        img++;
+    }
+    if ( newImage == -1 )
+    {
+        return 0;
+    }
+    if ( eai )
+    {
+        img->Init( a, p, d, eai, 0 );
+    }
+    else
+    {
+        t.color = 0x505000;
+        t.colorAlpha = 100.0f;
+        t.colorSpd = 0.0f;
+        t.maxFrame = 40.0f;
+        t.transparency = 1.0f;
+        t.transSpd = -0.0125f;
+        ccVu0ClearVector( t.ss );
+        ccVu0ClearVector( t.es );
+        t.scaleTime = 0.0f;
+        img->Init( a, p, d, &t, 0 );
+    }
+    return img;
 }
 #endif
 
