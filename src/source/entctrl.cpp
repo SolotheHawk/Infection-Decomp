@@ -403,14 +403,28 @@ void ccInitRegisterEnemy()
 ccRegisterEnemyOne
 ================
 */
-#ifdef NON_MATCHING // 0042e8d0 ccRegisterEnemyOne__Fi
 void ccRegisterEnemyOne( int lid )
 {
-    int did;                                 // v0
-    int mid;                                 // v0
-    // TODO
+    int did;
+    int mid;
+    ccEntry *ent;
+
+    ent = &enemyTbl[lid].entry;
+    ent->exist = 1;
+    ccRegisterEnemyTbl[ccRegisterEnemyNum] = lid;
+    ccRegisterEnemyNum++;
+    if ( ccCheckMiddleBoss( lid ) >= 0 )
+    {
+        mid = ccGetDrainId( lid );
+        ccRegisterDrainEnemy( mid );
+        did = ccGetDrainId( mid );
+    }
+    else
+    {
+        did = ccGetDrainId( lid );
+    }
+    ccRegisterDrainEnemy( did );
 }
-#endif
 
 /*
 ================

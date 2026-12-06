@@ -194,4 +194,23 @@ extern int ccRegisterDrainTbl[16];
 extern int ccRegisterGimmickTbl[45];
 extern int ccRegisterNpcTbl[16];
 
+// invented name: retail expands this twice into ccRegisterEnemyOne
+inline void ccRegisterDrainEnemy( int did )
+{
+    int i;
+    ccEntry *ent;
+
+    ent = &enemyTbl[did].entry;
+    ent->exist = 1;
+    for ( i = 0; i < ccRegisterDrainNum; i++ )
+    {
+        if ( ccRegisterDrainTbl[i] == did )
+        {
+            return;
+        }
+    }
+    ccRegisterDrainTbl[ccRegisterDrainNum] = did;
+    ccRegisterDrainNum++;
+}
+
 #endif // ENTCTRL_H

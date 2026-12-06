@@ -76,7 +76,7 @@ source/enemyW.cpp	-O2,p	probe: entry, dest, constructor, think, exclusive, note 
 source/enemyz.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enesub.cpp	-O2	delay 0/62
 source/enesub.h	-O2	default
-source/entctrl.cpp	-O2,p -inline auto	delay 0/49; ,p: loop-exit nop in ccCheckActiveObject; -inline auto: ccCheckDrainEnemy and ccGetDrainId expand ccGetEnemyRace after its out-of-line copy
+source/entctrl.cpp	-O2,p -inline auto,level=4	delay 0/49; ,p: loop-exit nop in ccCheckActiveObject; -inline auto: ccCheckDrainEnemy and ccGetDrainId expand ccGetEnemyRace after its out-of-line copy
 source/entctrl.h	-O2	default
 source/eventarea.h	-O2	default
 source/evmng.cpp	-O2	delay 0/35
