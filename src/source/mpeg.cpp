@@ -13,6 +13,7 @@
 #include "sdk/libmpeg.h"
 #include "sdk/eeregs.h"
 #include "sdk/libgifpk.h"
+#include "sdk/libdma.h"
 #include "system/syslayer.h"
 #include "sdk/sifrpc.h"
 #include <string.h>
@@ -29,22 +30,57 @@ static TimeStamp *timeStamp;
 static unsigned char *audioBuff;
 static char *defMainStack;
 static char *videoDecStack;
+static signed char thEndFlag;
+static signed char retFlag;
 static int sendToIOP( int dst, unsigned char *src, int size );
 static void iopGetArea( int *pd0, int *d0, int *pd1, int *d1, AudioDec *ad, int pos );
 static int sendToIOP2area( int pd0, int d0, int pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
 static void changeInputVolume( unsigned int val );
 static int cpy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
+static void initAll( char *bsfilename );
+static void termAll();
+static int readMpeg( VideoDec *vd, ReadBuf *rb, StrFile *file );
 
 /*
 ================
 ccDecodeMpeg
 ================
 */
-#ifdef NON_MATCHING // 00409df0 ccDecodeMpeg__FPcUi
+#ifdef NON_MATCHING // 00409df0 ccDecodeMpeg__FPcUi OPEN: 2 of 107 words, register/schedule: retail forms the address of argp before the byte store
 int ccDecodeMpeg( char *name, unsigned int flag )
 {
     unsigned char argp[16];                  // sp+64
-    // TODO
+
+    argp[0] = 16;
+    sceDevctl( "cdrom0:", 0x4382, argp, 1, 0, 0 );
+    ccSys->zbuffSw = 0;
+    ccSys->SetScreenMode( 640, 448, 2 );
+    startVblankMode( ccSys );
+    sceGsSyncVCallback( vblankHandler );
+    isWithAudio = flag & 1;
+    if ( ccSys->spadSw )
+    {
+        ccSys->spadAdrs = ccSys->spadWork = (unsigned int)ccMalloc( 16384 );
+        ccSys->spadSw = 0;
+    }
+    initAll( name );
+    retFlag = 0;
+    thEndFlag = 0;
+    while ( !thEndFlag )
+    {
+        ccBreathThread( 1 );
+    }
+    termAll();
+    ccBreathThread( 1 );
+    if ( ccSys->spadSw != 1 )
+    {
+        ccFree( (void *)ccSys->spadWork );
+        ccSys->spadAdrs = ccSys->spadWork = 0x70000000;
+        ccSys->spadSw = 1;
+    }
+    ccSys->zbuffSw = 1;
+    ccSys->SetScreenMode( 512, 448, 0 );
+    return retFlag;
 }
 #endif
 
@@ -53,12 +89,12 @@ int ccDecodeMpeg( char *name, unsigned int flag )
 defMain
 ================
 */
-#ifdef NON_MATCHING // 00409fa0 defMain__FPv
-static int defMain() /* from the debug info: check the parameter types */
+static int defMain( void * )
 {
-    // TODO
+    readMpeg( videoDec, readBuf, &infile );
+    SleepThread();
+    return 0;
 }
-#endif
 
 /*
 ================
@@ -311,12 +347,64 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
 vblankHandler
 ================
 */
-#ifdef NON_MATCHING // 0040ad40 vblankHandler__Fv
+#ifdef NON_MATCHING // 0040ad40 vblankHandler__Fv OPEN: 120 of 134 words, size/frame: retail ends each path with sync and ei (R18); the GS_CSR address is built in a register
 int vblankHandler()
 {
     VoTag *tag;                              // v0
     sceDmaChan *dmaGif_loadimage;            // s0
-    // TODO
+
+    ccSys->frameRateCnt++;
+    dmaGif_loadimage = sceDmaGetChan( 2 );
+    oddeven = ( *GS_CSR >> 13 ) & 1;
+    if ( isCountVblank )
+    {
+        vblankCount++;
+        handler_error = sceGsSyncPath( 1, 0 );
+        if ( handler_error == 0 )
+        {
+            if ( voBuf->count == 0 )
+            {
+                tag = 0;
+            }
+            else
+            {
+                tag = &voBuf->tag[( voBuf->write - voBuf->count + voBuf->size ) % voBuf->size];
+            }
+            if ( tag == 0 )
+            {
+                return 0;
+            }
+            if ( oddeven == 0 && tag->status == 2 )
+            {
+                ccSys->SwapDoubleBuffer( 0 );
+                sceGsSyncPath( 0, 0 );
+                sceDmaSend( dmaGif_loadimage, tag->v[0] );
+                tag->status = 1;
+            }
+            else if ( oddeven == 1 && tag->status == 1 )
+            {
+                ccSys->SwapDoubleBuffer( 0 );
+                sceGsSyncPath( 0, 0 );
+                sceDmaSend( dmaGif_loadimage, tag->v[1] );
+                tag->status = 0;
+                isFrameEnd = 1;
+            }
+            else
+            {
+                return 0;
+            }
+            if ( defMainTh )
+            {
+                iSuspendThread( defMainTh );
+            }
+            if ( videoDecTh )
+            {
+                iSuspendThread( videoDecTh );
+            }
+            return 1;
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -325,10 +413,18 @@ int vblankHandler()
 handler_endimage
 ================
 */
-#ifdef NON_MATCHING // 0040af60 handler_endimage__Fi
-int handler_endimage( int  )
+#ifdef NON_MATCHING // 0040af60 handler_endimage__Fi OPEN: 12 of 16 words, size/frame: retail ends with sync and ei, which no C spelling emits (R18); voBuf is also read once into a register
+int handler_endimage( int )
 {
-    // TODO
+    if ( isFrameEnd )
+    {
+        if ( voBuf->count > 0 )
+        {
+            voBuf->count--;
+        }
+        isFrameEnd = 0;
+    }
+    return 0;
 }
 #endif
 

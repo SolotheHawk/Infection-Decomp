@@ -10,6 +10,7 @@
 
 #include "sdk/sce.h"
 #include "system/system.h"
+#include "system/thread.h"
 
 struct TimeStamp;
 struct VoData;
@@ -231,6 +232,17 @@ inline int createBinarySema()
     param.initCount = 1;
     param.maxCount = 1;
     return CreateSema( &param );
+}
+
+// INVENTED NAME: waits one frame when a screen change is pending, then switches the system to vblank mode. Retail keeps
+// the ccSys pointer in a saved register across the ccBreathThread call and records no local for it.
+inline void startVblankMode( ccSystem *sys )
+{
+    if ( sys->changeScreen_hf >= 0 )
+    {
+        ccBreathThread( 1 );
+    }
+    sys->vblankMode = 1;
 }
 
 // INVENTED NAME: the next free picture slot of the output ring, or 0 when the ring is full.

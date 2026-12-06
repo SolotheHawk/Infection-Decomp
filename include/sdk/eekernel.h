@@ -22,6 +22,7 @@ int SignalSema( int semaId );
 int WaitSema( int semaId );
 int DIntr( void );
 int EIntr( void );
+int iSuspendThread( int threadId );
 int DisableDmac( int dmac_ch );
 int RemoveDmacHandler( int dmac_ch, int handler_id );
 int CreateThread( struct ThreadParam *param );
