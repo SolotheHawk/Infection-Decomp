@@ -3,6 +3,9 @@
 
 #include "source/boss.h"
 #include "source/boss01.h"
+#include "source/calc.h"
+#include "source/camera.h"
+#include "source/player.h"
 #include "source/boss02.h"
 #include "source/boss03.h"
 #include "source/boss04.h"
@@ -12,6 +15,7 @@
 #include "source/boss08.h"
 #include "source/bosscam.h"
 #include "source/bosseff.h"
+#include "source/eventarea.h"
 #include "source/evmng.h"
 #include "source/filelib.h"
 #include "source/gamectrl.h"
@@ -845,15 +849,28 @@ ccBossAfterImageEx *ccBoss::EntryAfterImageAnm( ccAnm *a, float *p, float *d, EN
 ccBoss::IsValidArea
 ================
 */
-#ifdef NON_MATCHING // 0045de40 IsValidArea__6ccBossFPf
+#ifdef NON_MATCHING // 0045de40 IsValidArea__6ccBossFPf OPEN: 53 of 62 words, register/schedule: retail loads the 3000.0f and 500.0f constants before centerPos[0]; the compiled body loads centerPos[0] first and so is one word longer, shifting the rest
 int ccBoss::IsValidArea( float *_posP )
 {
-    float _pos[4];                           // sp+48
-    float y;                                 // sp+64
-    float x;                                 // $f22
-    float my;                                // $f21
-    float mx;                                // $f20
-    // TODO
+    float mx;
+    float my;
+    float x;
+    float y;
+    float _pos[4];
+
+    ccTransPosP2W( _pos, _posP );
+    mx = 3000.0f + centerPos[0] - 500.0f;
+    my = 3000.0f + centerPos[1] - 500.0f;
+    x = fabs( _pos[0] );
+    y = fabs( _pos[1] );
+    if ( x < mx )
+    {
+        if ( y < my )
+        {
+            return 1;
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -955,26 +972,40 @@ void ccBoss::DrawBossEffect()
 ccBoss::InitBossCamera
 ================
 */
-#ifdef NON_MATCHING // 0045e750 InitBossCamera__6ccBossFff
 void ccBoss::InitBossCamera( float height, float depth )
 {
-    float v[4];                              // sp+32
-    // TODO
+    float v[4];
+
+    ccVu0ClearVector( v );
+    v[2] = height;
+    v[1] = depth;
+    if ( bossCam )
+    {
+        delete bossCam;
+    }
+    bossCam = new ccBossCam( v, &pos );
+    bossCamSW = 1;
+    if ( bossCam )
+    {
+        changeCamera( 2 );
+    }
+    ccIBossEff::cmn_bossCam = bossCam;
 }
-#endif
 
 /*
 ================
 ccBoss::InitCenterPos
 ================
 */
-#ifdef NON_MATCHING // 0045e800 InitCenterPos__6ccBossFv
 void ccBoss::InitCenterPos()
 {
-    ccDummyPosChunk *dmy;                    // v0
-    // TODO
+    ccDummyPosChunk *dmy;
+
+    dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunk( "DMY_center01" );
+    sceVu0CopyVector( centerPos, dmy->pos );
+    centerPos[3] = 1.0f;
+    ccTransPosW2P( centerPosP, centerPos );
 }
-#endif
 
 /*
 ================
@@ -1068,43 +1099,67 @@ void ccBoss::DrawStageEffect()
 ccBoss::CalcTargetInfo
 ================
 */
-#ifdef NON_MATCHING // 0045ec60 CalcTargetInfo__6ccBossFv
 void ccBoss::CalcTargetInfo()
 {
-    // TODO
+    if ( ccCheckTarget( targetChar ) )
+    {
+        sceVu0CopyVector( targetPosP, targetChar->posP );
+        sceVu0CopyVector( targetPos, targetChar->pos );
+        targetDirc = ccGetDirc( posP, targetPosP );
+        targetDist = ccGetDist( posP, targetPosP );
+    }
 }
-#endif
 
 /*
 ================
 ccBoss::CalcEffectCameraPos
 ================
 */
-#ifdef NON_MATCHING // 0045ecf0 CalcEffectCameraPos__6ccBossFPffPf
 void ccBoss::CalcEffectCameraPos( float *tpos, float d, float *p )
 {
-    float tdirc;                             // $f20
-    float offset[4];                         // sp+144
-    float mat[4][4];                         // sp+80
-    float tposP[4];                          // sp+64
-    // TODO
+    float tposP[4];
+    float mat[4][4];
+    float offset[4];
+    float tdirc;
+
+    ccTransPosW2P( tposP, tpos );
+    tdirc = ccGetDirc( tposP, centerPosP );
+    ccVu0ClearVector( offset );
+    offset[0] = d;
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+    sceVu0RotMatrixZ( mat, mat, tdirc );
+    sceVu0ApplyMatrix( offset, mat, offset );
+    sceVu0AddVector( p, tposP, offset );
+    ccTransPosP2W( p, p );
 }
-#endif
 
 /*
 ================
 ccBoss::OffBossCamera
 ================
 */
-#ifdef NON_MATCHING // 0045ede0 OffBossCamera__6ccBossFv
 void ccBoss::OffBossCamera()
 {
-    float cr[4];                             // sp+64
-    float cv[4];                             // sp+48
-    float cp[4];                             // sp+32
-    // TODO
+    float cp[4];
+    float cv[4];
+    float cr[4];
+
+    if ( bossCamSW )
+    {
+        if ( bossCam )
+        {
+            cameraGetPos( cp, 2 );
+            cameraGetView( cv, 2 );
+            cameraGetRot( cr, 2 );
+            cameraSetPos( cp, 1 );
+            cameraSetView( cv, 1 );
+            cameraSetRot( cr, 1 );
+        }
+        changeCamera( 1 );
+    }
+    bossCamSW = 0;
 }
-#endif
 
 /*
 ================
