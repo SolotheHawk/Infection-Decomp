@@ -12,11 +12,13 @@
 #include "source/boss08.h"
 #include "source/bosscam.h"
 #include "source/bosseff.h"
+#include "source/evmng.h"
 #include "source/filelib.h"
 #include "source/kyvia01.h"
 #include "source/kyvia02.h"
 #include "source/kyvia03.h"
 #include "source/kyvia04.h"
+#include "source/menu.h"
 #include "source/world_man.h"
 #include "system/fade.h"
 #include "system/syslayer.h"
@@ -655,24 +657,34 @@ void ccBoss::DrawPartsClump( ccClump *pa )
 ccBoss::SpdUp
 ================
 */
-#ifdef NON_MATCHING // 0045dae0 SpdUp__6ccBossFff
 void ccBoss::SpdUp( float ms, float rate )
 {
-    // TODO
+    if ( moveSpd < ms )
+    {
+        moveSpd += rate;
+        if ( !( moveSpd < ms ) )
+        {
+            moveSpd = ms;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBoss::SpdDown
 ================
 */
-#ifdef NON_MATCHING // 0045db20 SpdDown__6ccBossFff
 void ccBoss::SpdDown( float ms, float rate )
 {
-    // TODO
+    if ( moveSpd > ms )
+    {
+        moveSpd -= rate;
+        if ( moveSpd <= ms )
+        {
+            moveSpd = ms;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -691,12 +703,15 @@ void ccBoss::InitAfterImage( ccAnm *, int  )
 ccBoss::ReleaseAfterImage
 ================
 */
-#ifdef NON_MATCHING // 0045dc30 ReleaseAfterImage__6ccBossFv
 void ccBoss::ReleaseAfterImage()
 {
-    // TODO
+    if ( m_bUseAfterImage )
+    {
+        m_aiMngr.Release();
+        m_bUseAfterImage = 0;
+        drawAfterImageSW = 0;
+    }
 }
-#endif
 
 /*
 ================
@@ -727,12 +742,10 @@ void ccBoss::DrawAfterImages()
 ccBoss::SetBlendTypeAfterImage
 ================
 */
-#ifdef NON_MATCHING // 0045ddc0 SetBlendTypeAfterImage__6ccBossFUc
 void ccBoss::SetBlendTypeAfterImage( unsigned char t )
 {
-    // TODO
+    m_aiMngr.blendType = t;
 }
-#endif
 
 /*
 ================
@@ -826,24 +839,18 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
 ccBoss::InitBossEffect
 ================
 */
-#ifdef NON_MATCHING // 0045e730 InitBossEffect__6ccBossFi
 void ccBoss::InitBossEffect( int  )
 {
-    // TODO
 }
-#endif
 
 /*
 ================
 ccBoss::DrawBossEffect
 ================
 */
-#ifdef NON_MATCHING // 0045e740 DrawBossEffect__6ccBossFv
 void ccBoss::DrawBossEffect()
 {
-    // TODO
 }
-#endif
 
 /*
 ================
@@ -876,24 +883,24 @@ void ccBoss::InitCenterPos()
 ccBoss::LockPlayer
 ================
 */
-#ifdef NON_MATCHING // 0045e870 LockPlayer__6ccBossFi
 void ccBoss::LockPlayer( int chatExcept )
 {
-    // TODO
+    menuForbid = ccMenu->forbid;
+    lockPlayer = 1;
+    bReserveForbidMenu = 1;
+    bReserveForbidChatExcept = chatExcept;
 }
-#endif
 
 /*
 ================
 ccBoss::UnlockPlayer
 ================
 */
-#ifdef NON_MATCHING // 0045e8b0 UnlockPlayer__6ccBossFv
 void ccBoss::UnlockPlayer()
 {
-    // TODO
+    lockPlayer = 0;
+    bReserveForbidMenu = -1;
 }
-#endif
 
 /*
 ================
@@ -912,12 +919,14 @@ int ccBoss::BeginStageEffect( int rgba, int t0, int t1, int t2 )
 ccBoss::CheckStageEffect
 ================
 */
-#ifdef NON_MATCHING // 0045e960 CheckStageEffect__6ccBossFi
 int ccBoss::CheckStageEffect( int id )
 {
-    // TODO
+    if ( id < 0 || id >= 4 )
+    {
+        return 0;
+    }
+    return scStageFade->CheckFade( id );
 }
-#endif
 
 /*
 ================
@@ -948,12 +957,13 @@ void ccBoss::InitStageEffect()
 ccBoss::DrawStageEffect
 ================
 */
-#ifdef NON_MATCHING // 0045ec20 DrawStageEffect__6ccBossFv
 void ccBoss::DrawStageEffect()
 {
-    // TODO
+    if ( useStageEff )
+    {
+        scStageFade->SendPacket();
+    }
 }
-#endif
 
 /*
 ================
@@ -1019,25 +1029,23 @@ ccIBossEff *ccBoss::BeginDeadEffect( float dist, float height )
 bossAffectFunc
 ================
 */
-#ifdef NON_MATCHING // 0045f090 bossAffectFunc__FP6ccChar
-static void bossAffectFunc( ccChar *ch ) /* from the debug info: check the parameter types */
+static void bossAffectFunc( ccChar *ch )
 {
-    ccBoss *bs;                              // v0
-    // TODO
+    ccBoss *bs;
+
+    bs = (ccBoss *)ch;
+    bs->Affect();
 }
-#endif
 
 /*
 ================
 ccGetBossSkillParam
 ================
 */
-#ifdef NON_MATCHING // 0045f0c0 ccGetBossSkillParam__Fi
 ccSkillParam *ccGetBossSkillParam( int skillID )
 {
-    // TODO
+    return &BossSkillTbl[skillID];
 }
-#endif
 
 /*
 ================

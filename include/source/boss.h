@@ -253,4 +253,6 @@ int ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam )
 ccSkillParam *ccGetBossSkillParam( int skillID );
 int ccBossSkillDamage( ccBoss *attacker, float *tPos, int skillID );
 
+extern ccSkillParam BossSkillTbl[];
+
 #endif // BOSS_H
