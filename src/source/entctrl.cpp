@@ -269,58 +269,86 @@ int ccGetDrainId( int id )
 ccClearConditionAllEnemy
 ================
 */
-#ifdef NON_MATCHING // 0042e4f0 ccClearConditionAllEnemy__Fv
 void ccClearConditionAllEnemy()
 {
-    int i;                                   // s1
-    ccEnemy *lene;                           // s0
-    // TODO
+    ccEnemy *lene;
+    int i;
+
+    lene = (ccEnemy *)g_entCtrl->enHead;
+    for ( i = 0; i < g_entCtrl->enNum; i++ )
+    {
+        if ( lene->objFlag == 1 && !lene->freezeFlag )
+        {
+            lene->clearConditionEnemy();
+        }
+        lene = (ccEnemy *)lene->next;
+    }
 }
-#endif
 
 /*
 ================
 ccGetNameBossAnm
 ================
 */
-#ifdef NON_MATCHING // 0042e580 ccGetNameBossAnm__FPcPc
 void ccGetNameBossAnm( char *sp, char *dp )
 {
-    char *cp;                                // v0
-    char cname[30];                          // sp+32
-    // TODO
+    char cname[30];
+    char *cp;
+
+    strcpy( cname, sp );
+    cp = cname;
+    cp[7] = 'x';
+    strcpy( dp, cp );
 }
-#endif
 
 /*
 ================
 ccCheckNameExtObject
 ================
 */
-#ifdef NON_MATCHING // 0042e5d0 ccCheckNameExtObject__FPCc
 unsigned char ccCheckNameExtObject( char const *name )
 {
-    char *cp;                                // v0
-    char cname[30];                          // sp+16
-    // TODO
+    char *cp;
+    char cname[30];
+
+    strcpy( cname, name );
+    cp = strchr( cname, '_' );
+    if ( cp )
+    {
+        while ( *cp )
+        {
+            *cp++ = 0;
+        }
+    }
+    if ( strcmp( cname, "EXT" ) == 0 )
+    {
+        return 1;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 ccEntryChangeCLUT
 ================
 */
-#ifdef NON_MATCHING // 0042e670 ccEntryChangeCLUT__FP7ccEntryP7ccClump
 void ccEntryChangeCLUT( ccEntry *ent, ccClump *clump )
 {
-    char *cp;                                // s1
-    ccClutChunk *clut;                       // v0
-    ccMaterialChunk *mater;                  // v0
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc;
+    char *cp;
+    ccMaterialChunk *mater;
+    ccClutChunk *clut;
+
+    ccsc = ent->ccsc;
+    cp = ent->clut;
+    if ( *cp )
+    {
+        mater = (ccMaterialChunk *)ccsc->GetChunkAdrsF( "MAT_clut", 0 );
+        clut = (ccClutChunk *)ccsc->GetChunkAdrsF( cp, 0 );
+        clump->Duplicate( 0x2000 );
+        clump->ChangeClut( clut, mater );
+    }
 }
-#endif
 
 /*
 ================
