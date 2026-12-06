@@ -1353,27 +1353,252 @@ void ccBoss::EntryCmndTarget()
 ccBoss::SelectTarget
 ================
 */
-#ifdef NON_MATCHING // 0045e070 SelectTarget__6ccBossFif
+#ifdef NON_MATCHING // 0045e070 SelectTarget__6ccBossFif OPEN: 349 of 432 words, register/schedule: retail keeps pcnum in v0 (count loop on v1) and the selection state in a2/a3/a0/v1/t1 with the per-case temporaries in t0/t2/t3; compiled allocates them differently (frame 112 against 128: retail also reserves the second tposP); control flow, case table and calls agree
 ccChar *ccBoss::SelectTarget( int targetType, float radius )
 {
-    float p[4];                              // sp+112
-    float tposP[4];                          // sp+96
-    ccChar *ret;                             // s0
-    short sn;                                // t3
-    int i;                                   // t1
-    ccCondition *cd;                         // v0
-    ccBattleAbility *tba;                    // t0
-    short maxV;                              // a3
-    short minV;                              // a2
-    ccChar *maxChar;                         // a0
-    ccChar *minChar;                         // v1
-    ccChar *tt;                              // v0
-    float dist1;                             // sp+128
-    float dist0;                             // $f20
-    ccChar *pc;                              // v0
-    ccCondition *tcon;                       // v0
-    int pcnum;                               // v0
-    // TODO
+    float p[4];
+    ccChar *ret;
+    short sn;
+    int i;
+    ccBattleAbility *tba;
+    short maxV;
+    short minV;
+    ccChar *maxChar;
+    ccChar *minChar;
+    ccChar *tt;
+    ccChar *pc;
+    ccCondition *tcon;
+    int pcnum;
+    float tposP[4];
+
+    tt = cmndPcRoot;
+    pcnum = 0;
+    while ( tt )
+    {
+        pcnum++;
+        tt = tt->cmndLink;
+    }
+    if ( pcnum == 1 && cmndPcRoot->condition.dead != 0 )
+    {
+        targetDirc = dirc[2];
+        moveDirc = dirc[2];
+        return 0;
+    }
+    if ( targetType == 0 )
+    {
+        return ccSearchNearPerson( this, 3, 0, radius );
+    }
+    if ( targetType == 1 )
+    {
+        ccChar *ret;
+        ccChar *pc;
+        float tposP[4];
+        float dist1;
+        float dist0;
+
+        ret = 0;
+        dist0 = 1.17549435e-38f;
+        for ( pc = cmndPcRoot; pc; pc = pc->cmndLink )
+        {
+            if ( pc->condition.dead == 0 )
+            {
+                sceVu0CopyVector( tposP, pc->posP );
+                dist1 = ccGetDist( posP, tposP );
+                if ( dist0 < dist1 )
+                {
+                    dist0 = dist1;
+                    ret = pc;
+                }
+            }
+        }
+        return ret;
+    }
+    minV = 32767;
+    maxV = -32768;
+    maxChar = 0;
+    minChar = 0;
+    pc = cmndPcRoot;
+    for ( i = 0; i < pcnum; i++, pc = pc->cmndLink )
+    {
+        if ( pc->HP <= 0 )
+        {
+            continue;
+        }
+        tba = &( (ccSpcParam *)pc->personality )->real.battleAbility;
+        tcon = &pc->condition;
+        switch ( targetType )
+        {
+        case 2:
+            if ( maxV < pc->HP )
+            {
+                maxV = pc->HP;
+                maxChar = pc;
+            }
+            break;
+        case 3:
+            if ( minV > pc->HP )
+            {
+                minV = pc->HP;
+                minChar = pc;
+            }
+            break;
+        case 4:
+            if ( maxV < tba->pAtk )
+            {
+                maxV = tba->pAtk;
+                maxChar = pc;
+            }
+            break;
+        case 5:
+            if ( minV > tba->pAtk )
+            {
+                minV = tba->pAtk;
+                minChar = pc;
+            }
+            break;
+        case 6:
+            if ( maxV < tba->pDef )
+            {
+                maxV = tba->pDef;
+                maxChar = pc;
+            }
+            break;
+        case 7:
+            if ( minV > tba->pDef )
+            {
+                minV = tba->pDef;
+                minChar = pc;
+            }
+            break;
+        case 8:
+            if ( maxV < tba->mAtk )
+            {
+                maxV = tba->mAtk;
+                maxChar = pc;
+            }
+            break;
+        case 9:
+            if ( minV > tba->mAtk )
+            {
+                minV = tba->mAtk;
+                minChar = pc;
+            }
+            break;
+        case 10:
+            if ( maxV < tba->mDef )
+            {
+                maxV = tba->mDef;
+                maxChar = pc;
+            }
+            break;
+        case 11:
+            if ( minV > tba->mDef )
+            {
+                minV = tba->mDef;
+                minChar = pc;
+            }
+            break;
+        case 12:
+            if ( tcon->curse == 0 && tcon->sleep == 0 && tcon->confusion == 0 && tcon->charm == 0
+                && tcon->poison == 0 && tcon->paralysis == 0
+                && ( tcon->speed == 0 || tcon->speedValue >= 1.0f ) )
+            {
+                minChar = pc;
+            }
+            break;
+        case 13:
+            sn = 0;
+            if ( tcon->curse )
+            {
+                sn++;
+            }
+            if ( tcon->sleep )
+            {
+                sn++;
+            }
+            if ( tcon->confusion )
+            {
+                sn++;
+            }
+            if ( tcon->charm )
+            {
+                sn++;
+            }
+            if ( tcon->poison )
+            {
+                sn++;
+            }
+            if ( tcon->paralysis )
+            {
+                sn++;
+            }
+            if ( tcon->speed && tcon->speedValue < 1.0f )
+            {
+                sn++;
+            }
+            if ( maxV < sn )
+            {
+                maxV = sn;
+                maxChar = pc;
+            }
+            break;
+        case 14:
+            sn = 0;
+            if ( tcon->curse )
+            {
+                sn++;
+            }
+            if ( tcon->sleep )
+            {
+                sn++;
+            }
+            if ( tcon->confusion )
+            {
+                sn++;
+            }
+            if ( tcon->charm )
+            {
+                sn++;
+            }
+            if ( tcon->poison )
+            {
+                sn++;
+            }
+            if ( tcon->paralysis )
+            {
+                sn++;
+            }
+            if ( tcon->speed && tcon->speedValue < 1.0f )
+            {
+                sn++;
+            }
+            if ( minV < sn )
+            {
+                minV = sn;
+                minChar = pc;
+            }
+            break;
+        }
+    }
+    ret = 0;
+    if ( minChar )
+    {
+        ret = minChar;
+    }
+    else if ( maxChar )
+    {
+        ret = maxChar;
+    }
+    if ( ret && radius != 0.0f )
+    {
+        sceVu0CopyVector( tposP, ret->posP );
+        ccTransPosW2P( p, pos );
+        if ( !( ccGetDist( p, tposP ) <= radius ) )
+        {
+            ret = 0;
+        }
+    }
+    return ret;
 }
 #endif
 
