@@ -22,6 +22,7 @@ int sceDevctl( const char *devname, int cmd, const void *arg, unsigned int argle
 int sceFsReset( void );
 int sceSifInitIopHeap( void );
 void *sceSifAllocIopHeap( int size );
+int sceSifFreeIopHeap( void *addr );
 
 #ifdef __cplusplus
 }

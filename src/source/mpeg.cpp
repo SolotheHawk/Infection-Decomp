@@ -7,6 +7,9 @@
 #include "system/sysview.h"
 #include "system/thread.h"
 #include "system/cdvd.h"
+#include "sdk/sifdev.h"
+#include "sdk/libcdvd.h"
+#include <string.h>
 
 /*
 ================
@@ -402,42 +405,104 @@ int readBufEndGet( ReadBuf *b, int size )
 strFileOpen
 ================
 */
-#ifdef NON_MATCHING // 0040b560 strFileOpen__FP7StrFilePc
 int strFileOpen( StrFile *file, char *filename )
 {
-    sceCdRMode mode;                         // sp+428
-    char fn2[128];                           // sp+288
-    char fn[256];                            // sp+32
-    int ret;                                 // v0
-    // TODO
+    sceCdRMode mode;
+    char fn[256];
+    char fn2[128];
+    int ret;
+    file->isOnCD = 1;
+    strcpy( fn2, filename );
+    strupr( fn2 );
+    strcpy( fn, "\\PSS\\" );
+    strcat( fn, fn2 );
+    strcat( fn, ";1" );
+    if ( file->isOnCD )
+    {
+        if ( !isStrFileInit )
+        {
+            while ( sceCdDiskReady( 0 ) != SCECdComplete )
+            {
+            }
+            isStrFileInit = 1;
+        }
+        file->iopBuf = (unsigned char *)sceSifAllocIopHeap( 0x28010 );
+        sceCdStInit( 80, 5, ( (unsigned int)file->iopBuf + 15 ) & ~15 );
+        while ( !sceCdSearchFile( &file->fp, fn ) )
+        {
+        }
+        file->size = file->fp.size;
+        mode.trycount = 0;
+        mode.spindlctrl = 0;
+        mode.datapattern = 0;
+        while ( !sceCdStStart( file->fp.lsn, &mode ) )
+        {
+        }
+    }
+    else
+    {
+        file->fd = sceOpen( fn, SCE_RDONLY );
+        if ( file->fd < 0 )
+        {
+            return 0;
+        }
+        file->size = sceLseek( file->fd, 0, SCE_SEEK_END );
+        if ( file->size < 0 )
+        {
+            sceClose( file->fd );
+            return 0;
+        }
+        if ( sceLseek( file->fd, 0, SCE_SEEK_SET ) < 0 )
+        {
+            sceClose( file->fd );
+            return 0;
+        }
+    }
+    return 1;
 }
-#endif
 
 /*
 ================
 strFileClose
 ================
 */
-#ifdef NON_MATCHING // 0040b760 strFileClose__FP7StrFile
 int strFileClose( StrFile *file )
 {
-    // TODO
+    if ( file->isOnCD )
+    {
+        sceCdStStop();
+        sceSifFreeIopHeap( file->iopBuf );
+    }
+    else
+    {
+        sceClose( file->fd );
+    }
+    return 1;
 }
-#endif
 
 /*
 ================
 strFileRead
 ================
 */
-#ifdef NON_MATCHING // 0040b7c0 strFileRead__FP7StrFilePvi
 int strFileRead( StrFile *file, void *buff, int size )
 {
-    sceCdRMode mode;                         // sp+44
-    int count;                               // v0
-    // TODO
+    sceCdRMode mode;
+    int count;
+    if ( file->isOnCD )
+    {
+        mode.trycount = 0;
+        mode.spindlctrl = 0;
+        mode.datapattern = 0;
+        ccCdStRead( size >> 11, buff, 0, file->fp.lsn, mode );
+        count = size & ~2047;
+    }
+    else
+    {
+        count = sceRead( file->fd, buff, size );
+    }
+    return count;
 }
-#endif
 
 /*
 ================
