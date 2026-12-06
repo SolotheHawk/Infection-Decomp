@@ -7,6 +7,7 @@
 #include "source/camera.h"
 #include "source/party.h"
 #include "source/player.h"
+#include "source/skill.h"
 #include "source/sndlib.h"
 #include "source/boss02.h"
 #include "source/boss03.h"
@@ -727,25 +728,142 @@ void ccBoss::Affect()
 ccBoss::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 0045cad0 ExecPatternIndex__6ccBossFPii
+#ifdef NON_MATCHING // 0045cad0 ExecPatternIndex__6ccBossFPii OPEN: 8 of 430 words, register/schedule: retail loads the constant 1 for the wrap-around index into v1 before the moveSpd store and moves it in the branch; compiled loads it in the branch
 int ccBoss::ExecPatternIndex( int *patTbl, int index )
 {
-    int i;                                   // s4
-    ccChar *lastChar;                        // s3
-    ccChar *ch;                              // v0
-    int bAnm;                                // v0
-    int id;                                  // s2
-    ccChar *target;                          // v0
-    int ttype;                               // v1
-    float offset[4];                         // sp+192
-    float mat[4][4];                         // sp+128
-    float tp[4];                             // sp+112
-    int st;                                  // s2
-    short an;                                // v0
-    int af;                                  // v1
-    int pattern;                             // s3
-    int _index;                              // s2
-    // TODO
+    int _index;
+    int pattern;
+    int id;
+    ccChar *lastChar;
+    int i;
+    ccChar *ch;
+    sceVu0FVECTOR tp;
+    sceVu0FMATRIX mat;
+    sceVu0FVECTOR offset;
+
+    _index = index;
+    pattern = patTbl[index++];
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    if ( pattern == -1 )
+    {
+        index = 1;
+        pattern = patTbl[0];
+    }
+    patNum = pattern;
+    switch ( pattern )
+    {
+    case 2:
+        id = patTbl[index++];
+        if ( id == -1 && checkPartyAnnihilation() == 0 )
+        {
+            id = 30;
+        }
+        m_stopTime = id;
+        m_stopCounter = 0;
+        if ( !CheckEpitaph() )
+        {
+            ChangeAction( 0, 3, 4 );
+        }
+        else
+        {
+            ChangeAction( 12, 3, 4 );
+        }
+        break;
+    case 4:
+        ChangeAction( 18, 3, 4 );
+        break;
+    case 3:
+        ChangeAction( 16, 3, 4 );
+        break;
+    case 7:
+        ChangeAction( 8, 3, 4 );
+        break;
+    case 5:
+        ChangeAction( 17, 3, 4 );
+        break;
+    case 6:
+        ccVu0ClearVector( offset );
+        offset[0] = patTbl[index++];
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, centerDirc );
+        sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( tp, offset, posP );
+        ccTransPosP2W( tp, tp );
+        sceVu0CopyVector( dashPos, tp );
+        sceVu0CopyVector( dashPrevPos, pos );
+        ChangeAction( 7, 3, 1 );
+        break;
+    case 8:
+        if ( !CheckEpitaph() )
+        {
+            ChangeAction( 0, 3, 4 );
+        }
+        else
+        {
+            ChangeAction( 12, 3, 4 );
+        }
+        break;
+    case 9:
+    case 11:
+    {
+        int id;
+        int ttype;
+
+        ttype = patTbl[index++];
+        id = patTbl[index++];
+        if ( pattern == 9 )
+        {
+            targetChar = SelectTarget( ttype, 999999.0f );
+            if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+            {
+                ExecPattern( 2, 30, 0, 0 );
+                return _index;
+            }
+            CalcTargetInfo();
+        }
+        ccItemSkillRequest( this, pattern == 9 ? targetChar : this, id, 0 );
+        ExecPattern( 2, 30, 0, 0 );
+        break;
+    }
+    case 12:
+        id = patTbl[index++];
+        lastChar = 0;
+        for ( i = 0; i < 3; i++ )
+        {
+            ch = ccPartyManager.memberChar[i];
+            if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
+            {
+                lastChar = ch;
+            }
+        }
+        for ( i = 0; i < 3; i++ )
+        {
+            ch = ccPartyManager.memberChar[i];
+            if ( ch != lastChar && ccCheckTarget( ch ) && ch->condition.dead == 0 )
+            {
+                ccItemSkillRequest( this, ch, id, 0 );
+            }
+        }
+        if ( ccCheckTarget( lastChar ) && lastChar->condition.dead == 0 )
+        {
+            ccItemSkillRequest( this, lastChar, id, 1 );
+        }
+        ExecPattern( 2, -2, 0, 0 );
+        break;
+    default:
+        if ( !CheckEpitaph() )
+        {
+            ChangeAction( 0, 1, 4 );
+        }
+        else
+        {
+            ChangeAction( 12, 3, 4 );
+        }
+        break;
+    }
+    return index;
 }
 #endif
 
