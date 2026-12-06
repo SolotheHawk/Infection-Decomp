@@ -143,25 +143,30 @@ void proceedAudio()
 voBufCreate
 ================
 */
-#ifdef NON_MATCHING // 0040a7f0 voBufCreate__FP5VoBufi
 void voBufCreate( VoBuf *f, int size )
 {
-    int i;                                   // a1
-    // TODO
+    int i;
+    f->data = (VoData *)( (unsigned int)ccMemalign( 128, size * sizeof( VoData ) ) & 0x0fffffff | 0x20000000 );
+    f->tag = (VoTag *)ccMemalign( 128, size * sizeof( VoTag ) );
+    f->size = size;
+    f->count = 0;
+    f->write = 0;
+    for ( i = 0; i < size; i++ )
+    {
+        f->tag[i].status = 0;
+    }
 }
-#endif
 
 /*
 ================
 voBufDelete
 ================
 */
-#ifdef NON_MATCHING // 0040a8d0 voBufDelete__FP5VoBuf
 void voBufDelete( VoBuf *f )
 {
-    // TODO
+    ccFree( f->tag );
+    ccFree( (void *)( (unsigned int)f->data & 0x0fffffff ) );
 }
-#endif
 
 /*
 ================
@@ -317,12 +322,12 @@ static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, un
 readBufCreate
 ================
 */
-#ifdef NON_MATCHING // 0040b3b0 readBufCreate__FP7ReadBuf
 void readBufCreate( ReadBuf *b )
 {
-    // TODO
+    b->count = 0;
+    b->put = 0;
+    b->size = sizeof( b->data );
 }
-#endif
 
 /*
 ================
@@ -338,51 +343,59 @@ void readBufDelete( ReadBuf * )
 readBufBeginPut
 ================
 */
-#ifdef NON_MATCHING // 0040b3f0 readBufBeginPut__FP7ReadBufPPUc
 int readBufBeginPut( ReadBuf *b, unsigned char * *ptr )
 {
-    int size;                                // v0
-    // TODO
+    int size;
+    size = b->size - b->count;
+    if ( size )
+    {
+        *ptr = b->data + b->put;
+    }
+    return size;
 }
-#endif
 
 /*
 ================
 readBufEndPut
 ================
 */
-#ifdef NON_MATCHING // 0040b430 readBufEndPut__FP7ReadBufi
 int readBufEndPut( ReadBuf *b, int size )
 {
-    int size_ok;                             // v0
-    // TODO
+    int size_ok;
+    size_ok = b->size - b->count;
+    size = size < size_ok ? size : size_ok;
+    b->put = ( b->put + size ) % b->size;
+    b->count += size;
+    return size;
 }
-#endif
 
 /*
 ================
 readBufBeginGet
 ================
 */
-#ifdef NON_MATCHING // 0040b4b0 readBufBeginGet__FP7ReadBufPPUc
 int readBufBeginGet( ReadBuf *b, unsigned char * *ptr )
 {
-    // TODO
+    if ( b->count )
+    {
+        *ptr = b->data + ( b->put - b->count + b->size ) % b->size;
+    }
+    return b->count;
 }
-#endif
 
 /*
 ================
 readBufEndGet
 ================
 */
-#ifdef NON_MATCHING // 0040b520 readBufEndGet__FP7ReadBufi
 int readBufEndGet( ReadBuf *b, int size )
 {
-    int size_ok;                             // v0
-    // TODO
+    int size_ok;
+    size_ok = b->count;
+    size = size < size_ok ? size : size_ok;
+    b->count -= size;
+    return size;
 }
-#endif
 
 /*
 ================
