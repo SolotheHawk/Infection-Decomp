@@ -1,5 +1,5 @@
 // libpad.h -- controller library
-// SCE SDK declarations, written from the SDK's documented interface and the retail call sites
+// SCE SDK declarations, reconstructed from retail's debug info and the retail call sites
 // (no SDK headers are available)
 
 #ifndef LIBPAD_H
