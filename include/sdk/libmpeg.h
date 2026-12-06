@@ -8,6 +8,7 @@
 extern "C" {
 #endif
 
+struct sceIpuRGB32;
 struct sceMpeg;         // sdk/sce.h (layouts from the retail debug info)
 union sceMpegCbData;
 
@@ -26,9 +27,11 @@ enum
 typedef int ( *sceMpegCallback )( struct sceMpeg *, union sceMpegCbData *, void * );
 
 int sceMpegInit( void );
+int sceMpegDemuxPssRing( struct sceMpeg *mp, unsigned char *data, int size, unsigned char *ring_buf, int ring_size );
 int sceMpegCreate( struct sceMpeg *mp, unsigned char *work_area, int work_area_size );
 int sceMpegDelete( struct sceMpeg *mp );
 int sceMpegReset( struct sceMpeg *mp );
+int sceMpegGetPicture( struct sceMpeg *mp, struct sceIpuRGB32 *rgb32, int mbcount );
 int sceMpegIsEnd( struct sceMpeg *mp );
 int sceMpegIsRefBuffEmpty( struct sceMpeg *mp );
 sceMpegCallback sceMpegAddCallback( struct sceMpeg *mp, int type, sceMpegCallback cb, void *data );

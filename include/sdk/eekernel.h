@@ -24,6 +24,8 @@ int DIntr( void );
 int EIntr( void );
 int iSuspendThread( int threadId );
 int DisableDmac( int dmac_ch );
+int EnableDmac( int dmac_ch );
+int AddDmacHandler( int dmac_ch, int ( *handler )( int ), int next );
 int RemoveDmacHandler( int dmac_ch, int handler_id );
 int CreateThread( struct ThreadParam *param );
 int StartThread( int threadId, void *arg );

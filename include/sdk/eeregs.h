@@ -15,6 +15,8 @@
 #define D4_MADR     ( (volatile unsigned int *)0x1000b410 )
 #define D4_QWC      ( (volatile unsigned int *)0x1000b420 )
 #define D4_TADR     ( (volatile unsigned int *)0x1000b430 )
+#define D_CTRL      ( (volatile unsigned int *)0x1000e000 )
+#define D_STAT      ( (volatile unsigned int *)0x1000e010 )
 #define D_ENABLER   ( (volatile unsigned int *)0x1000f520 )
 #define D_ENABLEW   ( (volatile unsigned int *)0x1000f590 )
 

@@ -2,6 +2,7 @@
 
 #include "source/mpeg.h"
 #include "source/sndlib.h"
+#include "source/sdmng.h"
 #include "system/system.h"
 #include "system/sysmem.h"
 #include "system/sysview.h"
@@ -22,6 +23,7 @@ static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, un
 // the stream header the decoder collects before the audio data: SpuStreamHeader, then SpuStreamBody
 #define AUDIO_HDR_SIZE ( sizeof( SpuStreamHeader ) + sizeof( SpuStreamBody ) )
 
+extern "C" char _SDA_BASE_[];   // initAll (open): retail addresses gp+0 with no relocation
 static char _0_buf[2048];
 static unsigned char *mpegWork;
 static u_long128 *viBufData;
@@ -30,6 +32,7 @@ static TimeStamp *timeStamp;
 static unsigned char *audioBuff;
 static char *defMainStack;
 static char *videoDecStack;
+static unsigned int mpegWorkSize;
 static signed char thEndFlag;
 static signed char retFlag;
 static int sendToIOP( int dst, unsigned char *src, int size );
@@ -39,6 +42,7 @@ static void changeInputVolume( unsigned int val );
 static int cpy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
 static void initAll( char *bsfilename );
 static void termAll();
+static int isAudioOK();
 static int readMpeg( VideoDec *vd, ReadBuf *rb, StrFile *file );
 
 /*
@@ -101,23 +105,76 @@ static int defMain( void * )
 readMpeg
 ================
 */
-#ifdef NON_MATCHING // 00409fe0 readMpeg__FP8VideoDecP7ReadBufP7StrFile
-static int readMpeg( VideoDec *vd, ReadBuf *rb, StrFile *file ) /* from the debug info: check the parameter types */
+#ifdef NON_MATCHING // 00409fe0 readMpeg__FP8VideoDecP7ReadBufP7StrFile OPEN: 110 of 169 words, register/schedule: vd, rb and readrest land in s3/s2/s1 instead of s2/s1/s3
+static int readMpeg( VideoDec *vd, ReadBuf *rb, StrFile *file )
 {
-    int isPaused;                            // v0
-    unsigned int pushed;                     // v0
-    unsigned int button_old;                 // v0
+    int isPaused = 0;                        // recorded in the debug info; nothing reads it
+    unsigned int pushed = 0;                 // recorded in the debug info; nothing reads it
+    unsigned int button_old = 0;             // recorded in the debug info; nothing reads it
     int isStarted;                           // s5
     int proceed;                             // s4
     int count;                               // s4
-    int writerest;                           // v0
+    int writerest;                           // s0
     int readrest;                            // s3
     int getsize;                             // v0
     int putsize;                             // v0
-    unsigned char *get_ptr;                  // sp+140
     unsigned char *put_ptr;                  // sp+136
+    unsigned char *get_ptr;                  // sp+140
     unsigned int ctrlmask;                   // v0
-    // TODO
+
+    writerest = file->size;
+    readrest = writerest;
+    isStarted = 0;
+    while ( writerest > 4 && videoDecGetState( vd ) != 3 )
+    {
+        ctrlmask = ccSys->pad[0].push;
+        if ( ctrlmask != 0 && vd->mpeg.frameCount > 10
+            && ( ctrlmask & ( saveData->assignPADok | saveData->assignPADcancel | 0x800 ) ) != 0 )
+        {
+            videoDecAbort( videoDec );
+            retFlag = -1;
+        }
+        putsize = readBufBeginPut( rb, &put_ptr );
+        if ( readrest > 0 && putsize >= 0x10000 )
+        {
+            proceed = strFileRead( file, put_ptr, putsize );
+            readBufEndPut( rb, proceed );
+            readrest -= proceed;
+        }
+        switchThread();
+        getsize = readBufBeginGet( rb, &get_ptr );
+        if ( getsize > 0 )
+        {
+            count = sceMpegDemuxPssRing( &vd->mpeg, get_ptr, getsize, rb->data, rb->size );
+            readBufEndGet( rb, count );
+            writerest -= count;
+        }
+        proceedAudio();
+        if ( !isStarted && voBufIsFull( voBuf ) && isAudioOK() )
+        {
+            startDisplay( 1 );
+            if ( isWithAudio )
+            {
+                audioDecStart( audioDec );
+            }
+            isStarted = 1;
+        }
+    }
+    while ( !videoDecFlush( vd ) )
+    {
+        switchThread();
+    }
+    while ( !videoDecIsFlushed( vd ) && videoDecGetState( vd ) != 3 )
+    {
+        switchThread();
+    }
+    endDisplay();
+    if ( isWithAudio )
+    {
+        audioDecReset( audioDec );
+    }
+    thEndFlag = 1;
+    return 1;
 }
 #endif
 
@@ -171,11 +228,58 @@ static void WakeThread( ccTscb * )
 initAll
 ================
 */
-#ifdef NON_MATCHING // 0040a340 initAll__FPc
-static void initAll( char *bsfilename ) /* from the debug info: check the parameter types */
+#ifdef NON_MATCHING // 0040a340 initAll__FPc OPEN: 89 of 208 words, size/frame: gpReg is gp+0 with no relocation in retail (see GoThread), and wakeTesb is not reloaded before ->name
+static void initAll( char *bsfilename )
 {
     ThreadParam th_param;                    // sp+128
-    // TODO
+
+    *D_CTRL |= 3;
+    *D_STAT = 4;
+    readBuf = (ReadBuf *)ccMemalign( 128, 0x5000c );
+    readBufCreate( readBuf );
+    sceMpegInit();
+    mpegWorkSize = 0x2fa4d0;
+    mpegWork = (unsigned char *)ccMemalign( 128, mpegWorkSize );
+    timeStamp = (TimeStamp *)ccMemalign( 128, 0x3000 );
+    viBufData = (u_long128 *)ccMemalign( 128, 0x80000 );
+    viBufTag = (u_long128 *)ccMemalign( 128, 0x1010 );
+    videoDec = (VideoDec *)ccMemalign( 128, sizeof( VideoDec ) );
+    videoDecCreate( videoDec, mpegWork, mpegWorkSize, viBufData, viBufTag, 256, timeStamp, 512 );
+    audioBuff = (unsigned char *)ccMemalign( 128, 0xc000 );
+    audioDec = (AudioDec *)ccMemalign( 128, sizeof( AudioDec ) );
+    audioDecCreate( audioDec, audioBuff, 0xc000, 0x6000 );
+    videoDecSetStream( videoDec, 0, 0, (sceMpegCallback)videoCallback, readBuf );
+    if ( isWithAudio )
+    {
+        videoDecSetStream( videoDec, 2, 0, (sceMpegCallback)pcmCallback, readBuf );
+    }
+    voBuf = (VoBuf *)ccMemalign( 128, sizeof( VoBuf ) );
+    voBufCreate( voBuf, 2 );
+    wakeTesb = ccStartThread( (void (*)( void * ))WakeThread, 3, 2048 );
+    wakeTesb->name = "MPEG WAKE";
+    defMainStack = (char *)ccMalloc( 0x4000 );
+    th_param.entry = (void *)defMain;
+    th_param.stack = defMainStack;
+    th_param.stackSize = 0x4000;
+    th_param.initPriority = 20;
+    th_param.gpReg = _SDA_BASE_;
+    th_param.option = 0;
+    defMainTh = CreateThread( &th_param );
+    videoDecStack = (char *)ccMalloc( 0x4000 );
+    th_param.entry = (void *)videoDecMain;
+    th_param.stack = videoDecStack;
+    th_param.stackSize = 0x4000;
+    th_param.initPriority = 20;
+    th_param.gpReg = _SDA_BASE_;
+    th_param.option = 0;
+    videoDecTh = CreateThread( &th_param );
+    while ( !strFileOpen( &infile, bsfilename ) )
+    {
+    }
+    videoDec->hid_endimage = AddDmacHandler( 2, handler_endimage, 0 );
+    EnableDmac( 2 );
+    StartThread( defMainTh, 0 );
+    StartThread( videoDecTh, videoDec );
 }
 #endif
 
