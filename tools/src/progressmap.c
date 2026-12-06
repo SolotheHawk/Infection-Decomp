@@ -292,7 +292,7 @@ int main( int argc, char **argv )
             ".t{font-size:17px;font-weight:600;fill:#e6e8ee}.l{font-size:13px;fill:#e6e8ee}"
             ".r{font-size:13px;font-weight:600;fill:#e6e8ee;text-anchor:end}.d{font-size:11px;fill:#9aa1b2}"
             ".rg{font-size:11px;font-weight:600;fill:#9aa1b2;letter-spacing:.5px}"
-            ".k{font-size:9.5px;fill:#e6e8ee;paint-order:stroke;stroke:#14161b;stroke-width:2.5px;stroke-linejoin:round}"
+            ".k,.kb{font-size:9.5px;fill:#e6e8ee}.kb{stroke:#14161b;stroke-width:2.5px;stroke-linejoin:round}"
             ".m{fill:#4cc38a}.p{fill:#e5b567}.s{fill:#5d6f99}.n{fill:#3a3e49}.u{fill:#14161b}.g{fill:#1b1e25}"
             "rect{shape-rendering:crispEdges}</style>\n" );
     printf( "<rect width=\"%.0f\" height=\"%.0f\" rx=\"10\" fill=\"#22252d\"/>\n", W, PAGEH );
@@ -402,9 +402,15 @@ int main( int argc, char **argv )
                 }
                 if ( c.w > 22 + 5.3 * strlen( label ) && c.h > 26 )
                 {
-                    printf( "<text x=\"%.1f\" y=\"%.1f\" class=\"k\">%s</text>"
-                            "<text x=\"%.1f\" y=\"%.1f\" class=\"k\">%.0f%%</text>\n", c.x + 4, c.y + 12, label,
-                            c.x + 4, c.y + 23, 100 * un1->matched / un1->bytes );
+                    // drawn twice: a dark outline, then the text over it (no reliance on paint-order)
+                    const char *cls[2] = { "kb", "k" };
+                    int pass;
+                    for ( pass = 0; pass < 2; pass++ )
+                    {
+                        printf( "<text x=\"%.1f\" y=\"%.1f\" class=\"%s\">%s</text>"
+                                "<text x=\"%.1f\" y=\"%.1f\" class=\"%s\">%.0f%%</text>\n", c.x + 4, c.y + 12,
+                                cls[pass], label, c.x + 4, c.y + 23, cls[pass], 100 * un1->matched / un1->bytes );
+                    }
                 }
             }
         }
