@@ -16,6 +16,9 @@
 #include "source/kyvia02.h"
 #include "source/kyvia03.h"
 #include "source/kyvia04.h"
+#include <string.h>
+
+#include "system/system.h"
 #include "system/thread.h"
 
 // the boss models of each fight; the empty slots are the unused fights
@@ -81,25 +84,28 @@ ccTscb *ccBossEntryStart( int bn )
 ccBossAfterImageManager::ccBossAfterImageManager
 ================
 */
-#ifdef NON_MATCHING // 0045b310 __ct__23ccBossAfterImageManagerFv
 ccBossAfterImageManager::ccBossAfterImageManager()
 {
-    int i;                                   // v1
-    // TODO
+    int i;
+
+    bInitialized = 0;
+    blendType = 0;
+    m_setPreDrawCB = 0;
+    for ( i = 0; i < 256; i++ )
+    {
+        afterImgs[i].m_mngr = this;
+    }
 }
-#endif
 
 /*
 ================
 ccBossAfterImageManager::~ccBossAfterImageManager
 ================
 */
-#ifdef NON_MATCHING // 0045b3d0 __dt__23ccBossAfterImageManagerFv
 ccBossAfterImageManager::~ccBossAfterImageManager()
 {
-    // TODO
+    Release();
 }
-#endif
 
 /*
 ================
@@ -123,36 +129,44 @@ ccBossAfterImageEx *ccBossAfterImageManager::EntryAfterImageAnm( ccAnm *a, ENTRY
 ccBossAfterImageManager::Release
 ================
 */
-#ifdef NON_MATCHING // 0045b5a0 Release__23ccBossAfterImageManagerFv
 void ccBossAfterImageManager::Release()
 {
-    // TODO
+    maxAfterImgs = 0;
+    bInitialized = 0;
 }
-#endif
 
 /*
 ================
 ccBossAfterImageEx::ccBossAfterImageEx
 ================
 */
-#ifdef NON_MATCHING // 0045b5c0 __ct__18ccBossAfterImageExFv
 ccBossAfterImageEx::ccBossAfterImageEx()
 {
-    // TODO
+    m_eai.color = -1;
+    m_eai.colorAlpha = 0;
+    m_eai.colorSpd = 0;
+    m_eai.maxFrame = 0;
+    m_eai.transparency = 0;
+    m_eai.transSpd = 0;
+    ccVu0ClearVector( m_eai.ss );
+    ccVu0ClearVector( m_eai.es );
+    m_eai.scaleTime = 0;
+    m_bDrawing = 0;
+    m_mngr = 0;
+    ccVu0ClearVector( m_pos );
+    ccVu0ClearVector( m_dirc );
+    memset( &m_eai, 0, sizeof( m_eai ) );
 }
-#endif
 
 /*
 ================
 ccBossAfterImageEx::~ccBossAfterImageEx
 ================
 */
-#ifdef NON_MATCHING // 0045b6a0 __dt__18ccBossAfterImageExFv
 ccBossAfterImageEx::~ccBossAfterImageEx()
 {
-    // TODO
+    Release();
 }
-#endif
 
 /*
 ================
