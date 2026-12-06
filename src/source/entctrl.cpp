@@ -1166,15 +1166,45 @@ void ccEntryCtrl::initObject( ccEntryObj *lobj )
 ccEntryCtrl::restoreEntry
 ================
 */
-#ifdef NON_MATCHING // 00431070 restoreEntry__11ccEntryCtrlFv
 void ccEntryCtrl::restoreEntry()
 {
-    int i;                                   // s1
-    ccEntryObj *lobj;                        // s0
-    ccEntryList *el;                         // v0
-    // TODO
+    ccEntryList *el;
+    ccEntryObj *lobj;
+    int i;
+    el = &g_entryList;
+    enNum = el->enNum;
+    enHead = el->enHead;
+    enFoot = el->enFoot;
+    mcNum = el->mcNum;
+    mcHead = el->mcHead;
+    mcFoot = el->mcFoot;
+    gimNum = el->gimNum;
+    gimHead = el->gimHead;
+    gimFoot = el->gimFoot;
+    npcNum = el->npcNum;
+    npcHead = el->npcHead;
+    npcFoot = el->npcFoot;
+    for ( i = 0, lobj = enHead; i < enNum; i++ )
+    {
+        initObject( lobj );
+        lobj = lobj->next;
+    }
+    for ( i = 0, lobj = mcHead; i < mcNum; i++ )
+    {
+        initObject( lobj );
+        lobj = lobj->next;
+    }
+    for ( i = 0, lobj = gimHead; i < gimNum; i++ )
+    {
+        initObject( lobj );
+        lobj = lobj->next;
+    }
+    for ( i = 0, lobj = npcHead; i < npcNum; i++ )
+    {
+        initObject( lobj );
+        lobj = lobj->next;
+    }
 }
-#endif
 
 /*
 ================
