@@ -2,6 +2,8 @@
 
 #include "source/entctrl.h"
 #include "source/enemy.h"
+#include "source/filelib.h"
+#include "source/rtownnpc.h"
 #include "source/calc.h"
 #include "source/effect.h"
 #include "source/gamectrl.h"
@@ -604,20 +606,74 @@ void ccRegisterNpc( int lid )
     ccRegisterNpcNum++;
 }
 
+// invented name: retail expands this (a copy of a name with its fourth letter replaced) into ccAddRequestFileListEntry
+static inline void ccGetNameBossCCS( char *sp, ccFileList *dfl )
+{
+    char name[30];
+
+    strcpy( name, sp );
+    name[3] = 'X';
+    strcpy( dfl->name, name );
+}
+
 /*
 ================
 ccAddRequestFileListEntry
 ================
 */
-#ifdef NON_MATCHING // 0042f5a0 ccAddRequestFileListEntry__Fv
+#ifdef NON_MATCHING // 0042f5a0 ccAddRequestFileListEntry__Fv OPEN: 20 of 138 words, control flow: retail copies the 30-byte clut as a two-bytes-per-pass struct copy; no array spelling gives it, and the strcpy argument order differs
 void ccAddRequestFileListEntry()
 {
-    ccFileList bossFileList;                 // sp+104
-    ccEntry *entB;                           // a3
-    int bid;                                 // v0
-    int i;                                   // s1
     ccEntry *ent;                            // s0
-    // TODO
+    int i;                                   // s1
+    int bid;                                 // v0
+    ccEntry *entB;                           // a3
+    int j;
+
+    for ( i = 0; i < 303; i++ )
+    {
+        ent = &enemyTbl[i].entry;
+        if ( ent->exist )
+        {
+            ccFileList bossFileList = { 13, "EUGX.CCS" };
+            bid = ccCheckMiddleBoss( i );
+            if ( bid >= 0 )
+            {
+                entB = &enemyTbl[bid].entry;
+                ent->anm = entB->anm;
+                for ( j = 0; j < 30; j++ )
+                {
+                    ent->clut[j] = entB->clut[j];
+                }
+                ent->fileList = entB->fileList;
+            }
+            ccAddFileListOne( &ent->fileList );
+            if ( bid >= 0 )
+            {
+                bossFileList.category = ent->fileList.category;
+                ccGetNameBossCCS( ent->fileList.name, &bossFileList );
+                bossFileList.category = ent->fileList.category;
+                ccAddFileListOne( &bossFileList );
+            }
+        }
+    }
+    for ( i = 0; i < 45; i++ )
+    {
+        ent = &gimmickTbl[i].entry;
+        if ( ent->exist )
+        {
+            ccAddFileListOne( &ent->fileList );
+        }
+    }
+    for ( i = 0; i < 175; i++ )
+    {
+        ent = &npcTbl[i].entry;
+        if ( ent->exist )
+        {
+            ccAddFileListOne( &ent->fileList );
+            ccAddRtpcWeapon( i );
+        }
+    }
 }
 #endif
 
