@@ -543,13 +543,42 @@ void ccBoss04::OnThinkPrediction()
 ccBoss04::OnThinkDrainAtk
 ================
 */
-#ifdef NON_MATCHING // 00493b00 OnThinkDrainAtk__8ccBoss04Fv
 void ccBoss04::OnThinkDrainAtk()
 {
-    int pn;                                  // v0
-    // TODO
+    int pn;
+
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+        }
+        else
+        {
+            CalcTargetInfo();
+            LockPlayer( 0 );
+            EraseCmndTarget();
+            pn = ccPartyManager.CheckMemberID( targetChar->base->id );
+            ccRequestBossStream( ccMenu, 68, 1 << pn );
+            actProccess++;
+        }
+        break;
+    case 1:
+        if ( ccMenu->CheckMenuType() == -1 )
+        {
+            if ( ccCheckTarget( targetChar ) && targetChar->condition.dead == 0 )
+            {
+                targetChar->EntryAffect( this, 13, 0, 0, 0 );
+            }
+            UnlockPlayer();
+            EntryCmndTarget();
+            ChangeNextPattern();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -1041,13 +1070,51 @@ void ccBoss04::OnThinkEpitaphWave()
 ccBoss04::OnThinkDashCenter
 ================
 */
-#ifdef NON_MATCHING // 00496590 OnThinkDashCenter__8ccBoss04Fv
 void ccBoss04::OnThinkDashCenter()
 {
-    float tpP[4];                            // sp+32
-    // TODO
+    float tpP[4];
+
+    SpdUp( 50.0f, 50.0f );
+    switch ( actProccess )
+    {
+    case 0:
+        EraseCmndTarget();
+        actProccess++;
+        ccSeOn3D( 229, pos );
+        break;
+    case 1:
+        if ( ( actCount & 3 ) == 3 )
+        {
+            EntryAfterImage( &m_eai );
+            if ( actCount == 3 )
+            {
+                ccSeOn3DNote( 57, pos, 55 );
+                ccSeOn3D( 229, pos );
+            }
+        }
+        if ( actCount > 120 )
+        {
+            actProccess++;
+        }
+        else
+        {
+            sceVu0CopyVector( tpP, dashPos );
+            ccTransPosW2P( tpP, tpP );
+            moveDirc = ccGetDirc( posP, tpP );
+            if ( ccGetDist( posP, tpP ) < 200.0f )
+            {
+                actProccess++;
+            }
+            dirc[2] = moveDirc;
+            actCount++;
+        }
+        break;
+    case 2:
+        EntryCmndTarget();
+        ChangeNextPattern();
+        break;
+    }
 }
-#endif
 
 /*
 ================
