@@ -29,11 +29,6 @@ public:
     virtual void Action();
     virtual void Think();
     ccBoss06();
-    // invented name: the action animation table as an lvalue (in the
-    // constructor retail loads this before the table's address, as through an
-    // accessor that returns a reference; a plain assignment loads them in the
-    // other order)
-    char **&ActAnmTbl() { return actAnmTbl; }
     void OnThinkEscape();
     void SetPatternMode( int m );
     void OnThinkNeutral();

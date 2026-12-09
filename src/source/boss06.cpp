@@ -63,6 +63,14 @@ static int boss6EpitaphActTbl[18] =
 
 static float g_sinRot;
 
+// invented name: the action animation table as an lvalue (in the constructor
+// retail loads this before the table's address, as through an accessor that
+// returns a reference; a plain assignment loads them in the other order)
+static inline char **&ccActAnmTbl( ccBoss06 *boss )
+{
+    return boss->actAnmTbl;
+}
+
 // invented name: a flash over a w by h area from the screen's corner (retail
 // loads w before h)
 static inline void ccEntryScreenFlash( int t, int c0, float w, float h )
@@ -176,7 +184,7 @@ ccBoss06::ccBoss06
 ccBoss06::ccBoss06()
 {
     SetBaseParam( ccGetBossParam( 5 ), &param );
-    ActAnmTbl() = BOSS06AnmTbl;
+    ccActAnmTbl( this ) = BOSS06AnmTbl;
     OffExit();
     OnDraw();
     OnBodyHit();
