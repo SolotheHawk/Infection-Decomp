@@ -5,8 +5,9 @@
 # unpark -a [UNIT...]       every parked function that now matches (all units if none given), found by
 #                           compiling the parked bodies (build/parked/, as `match -n`); prints what moved.
 #                           Skips a block whose #ifdef line says MATCH-PENDING (byte-exact but not
-#                           a match: stand-in helpers, a local census retail doesn't have). Anything it
-#                           moves still needs `rules` and the reader test before it is kept.
+#                           a match: stand-in helpers, a local census retail doesn't have). A function is
+#                           moved only if it also matches in the default build and breaks nothing there.
+#                           Anything it moves still needs `rules` and the reader test before it is kept.
 source "$(dirname "$0")/common.sh"
 
 unpark_syms() {
@@ -26,6 +27,37 @@ unpark_syms() {
   ' "src/$1" "${@:2}"
 }
 
+# Unpark the candidates, then check them in the default build, where the other parked bodies are absent (an
+# inline expanded into a neighbour, or a body the compiler had already seen, changes the code). Put back any that
+# differ there and try the rest again; if something else stops matching, put them all back.
+keep_if_default_matches() {
+  local u=$1; shift
+  local todo="$*" o saved res bad drop
+  o=$(obj_of "$u"); saved=$(mktemp); cp "src/$u" "$saved"
+  while [ -n "$todo" ]; do
+    cp "$saved" "src/$u"
+    unpark_syms "$u" $todo || break
+    if ! make -s "$o" >/dev/null 2>&1; then
+      echo "$u: not moved (the default build fails with them unparked): $todo"; todo=; break
+    fi
+    res=$(tools/build/fcheck -u "$u" "$o")
+    bad=$(echo "$res" | awk '$1=="DIFF"{print $2}')
+    [ -n "$bad" ] || break
+    drop=$(comm -12 <(tr ' ' '\n' <<<"$todo" | sort) <(echo "$bad" | sort))
+    if [ -z "$drop" ]; then
+      echo "$u: not moved (unparking them breaks $(echo $bad)): $todo"; todo=; break
+    fi
+    echo "$u: stays parked (matches only beside the other parked bodies): $(echo $drop)"
+    todo=$(comm -23 <(tr ' ' '\n' <<<"$todo" | sort) <(echo "$drop") | xargs)
+  done
+  if [ -n "$todo" ]; then
+    echo "$u: $todo"
+  else
+    cp "$saved" "src/$u"; touch "src/$u"
+  fi
+  rm -f "$saved"
+}
+
 if [ "$1" = -a ]; then
   shift
   units=("$@")
@@ -36,9 +68,9 @@ if [ "$1" = -a ]; then
     parked=$(grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | grep -v 'MATCH-PENDING' |
              grep -oE '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' | awk '{print $NF}' | sort)
     ok=$(tools/build/fcheck -u "$u" "$o" | awk '/^MATCH/{print $2}' | sort)
-    todo=$(comm -12 <(echo "$parked") <(echo "$ok"))
+    todo=$(comm -12 <(echo "$parked") <(echo "$ok") | xargs)
     [ -n "$todo" ] || continue
-    unpark_syms "$u" $todo && echo "$u: $(echo $todo)"
+    keep_if_default_matches "$u" $todo
   done
   exit 0
 fi
