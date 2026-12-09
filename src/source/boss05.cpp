@@ -195,6 +195,7 @@ void ccThBoss05( ccTscb *tscb )
 ccBoss05::ccBoss05
 ================
 */
+#ifdef NON_MATCHING // 00497010 __ct__8ccBoss05Fv OPEN: 5 of 294 words, register/schedule: InitBossCamera's two float constants load in the other order (AGENTS.md, inline context)
 ccBoss05::ccBoss05()
 {
     float tr[4];
@@ -248,6 +249,7 @@ ccBoss05::ccBoss05()
     ChangeAction( 0, 0, 4 );
     SetPatternMode( 0 );
 }
+#endif
 
 /*
 ================
