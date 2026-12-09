@@ -51,7 +51,11 @@ static inline void ccSetBossPP( ccBossParam *param, int pp )
 // zero-extends the byte it gets)
 static inline unsigned char ccGetDmgActNum()
 {
-    return ( ccSys->count & 1 ) ? 1 : 2;
+    if ( ccSys->count & 1 )
+    {
+        return 1;
+    }
+    return 2;
 }
 
 struct ENTRYAFTERIMAGE_T

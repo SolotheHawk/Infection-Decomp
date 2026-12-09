@@ -181,6 +181,7 @@ void ccThBoss06( ccTscb *tscb )
 ccBoss06::ccBoss06
 ================
 */
+#ifdef NON_MATCHING // 0049e770 __ct__8ccBoss06Fv MATCH-PENDING: R17, ccActAnmTbl is a stand-in that only orders two loads; a plain assignment to actAnmTbl leaves 4 words
 ccBoss06::ccBoss06()
 {
     SetBaseParam( ccGetBossParam( 5 ), &param );
@@ -230,6 +231,7 @@ ccBoss06::ccBoss06()
     SetBlendTypeAfterImage( 0 );
     SetPatternMode( 0 );
 }
+#endif
 
 /*
 ================
@@ -499,7 +501,6 @@ void ccBoss06::Think()
 ccBoss06::Affect
 ================
 */
-#ifdef NON_MATCHING // 0049f600 Affect__8ccBoss06Fv OPEN: 4 of 211 words, register/schedule: the registers of ccGetDmgActNum (exact when boss.h's helper returns with if/return rather than ?:)
 void ccBoss06::Affect()
 {
     short hp;
@@ -562,7 +563,6 @@ void ccBoss06::Affect()
         break;
     }
 }
-#endif
 
 /*
 ================
