@@ -1,0 +1,906 @@
+// boss06.cpp -- ccBoss06: the sixth phase boss
+
+#include "source/boss06.h"
+#include "source/areab0.h"
+#include "source/boss02.h"
+#include "source/bosscam.h"
+#include "source/bosseff.h"
+#include "source/calc.h"
+#include "source/camera.h"
+#include "source/effect.h"
+#include "source/effect2.h"
+#include "source/gamectrl.h"
+#include "source/menu.h"
+#include "source/menuwin.h"
+#include "source/mother.h"
+#include "source/party.h"
+#include "source/player.h"
+#include "source/skill.h"
+#include "source/sndlib.h"
+#include "source/world_man.h"
+#include "system/fade.h"
+#include "system/libccs2.h"
+#include "system/sysdrawenv.h"
+#include "system/system.h"
+#include "system/thread.h"
+#include <math.h>
+#include <stdlib.h>
+
+static char *BOSS06AnmTbl[25] =
+{
+    "ANM_ex61nut0", "ANM_ex61dmg0", "ANM_ex61dmg1", "ANM_ex61atc0",
+    "ANM_ex61atc1", "ANM_ex61mag0", 0, 0,
+    0, 0, 0, 0,
+    "ANM_ex6xnut0", "ANM_ex6xatc0", "ANM_ex6xdea0", 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0,
+};
+
+// the pattern tables: see ccBoss06::ExecPatternIndex for the codes
+static int boss06NormalActTbl[18] =
+{
+    2, 90, 4, 1, 3, 2, 60, 10,
+    -1, 4, 1, 2, 120, 18, 2, 120,
+    14, -1,
+};
+
+static int boss06SuperActTbl[1] = { -1 };
+
+static int boss06ExpertActTbl[21] =
+{
+    2, 150, 17, 3, 10, -1, 2, 60,
+    4, 15, 3, 2, 120, 18, 3, 14,
+    2, 150, 4, 1, -1,
+};
+
+static int boss6EpitaphActTbl[18] =
+{
+    2, 90, 4, 1, 3, 2, 60, 18,
+    1, 2, 60, 10, -1, 2, 60, 11,
+    151, -1,
+};
+
+static float g_sinRot;
+
+/*
+================
+ccThBoss06Delete
+================
+*/
+static void ccThBoss06Delete( void *bs )
+{
+    delete (ccBoss06 *)bs;
+}
+
+/*
+================
+ccBoss06BlurParamFuncCB
+================
+*/
+static void ccBoss06BlurParamFuncCB( float *s, float *, unsigned int *abgr )
+{
+    float rot;
+
+    rot = g_sinRot;
+    rot += 0.034906585f;
+    if ( rot > 3.1415927f )
+    {
+        rot -= 6.2831855f;
+    }
+    g_sinRot = rot;
+    *s = 1.0f + 0.2f * sinf( rot );
+    *abgr = 0x70808080;
+}
+
+/*
+================
+ccThBoss06
+================
+*/
+void ccThBoss06( ccTscb *tscb )
+{
+    ccBoss06 *bs;
+
+    tscb->name = "BOSS06";
+    bs = new ccBoss06;
+    tscb->func = ccThBoss06Delete;
+    tscb->tmng = bs;
+    tscb->param[1] = (int)bs;
+    do
+    {
+        tscb->Breath( 1 );
+        font->SetType( 0 );
+        bs->Main();
+    } while ( !bs->CheckExit() );
+    tscb->param[0] = 1;
+    while ( 1 )
+    {
+        tscb->Breath( 1 );
+    }
+}
+
+/*
+================
+ccBoss06::ccBoss06
+================
+*/
+#ifdef NON_MATCHING // 0049e770 __ct__8ccBoss06Fv OPEN: 4 of 277 words, register/schedule: retail loads this before the address of BOSS06AnmTbl
+ccBoss06::ccBoss06()
+{
+    SetBaseParam( ccGetBossParam( 5 ), &param );
+    actAnmTbl = BOSS06AnmTbl;
+    OffExit();
+    OnDraw();
+    OnBodyHit();
+    OnCheatHP();
+    _CopyPos( plw.pw );
+    _CopyDirc( plw.pw );
+    pos[1] -= 500.0f;
+    pos[2] += 50.0f;
+    sceVu0CopyVector( bodyHit.pos, pos );
+    bodyHit.radius = base->width;
+    bodyHit.height = base->height;
+    bodyHit.type = base->type;
+    bodyHit.SetHitSW( bodyHitSW );
+    ccsc = ccStream::GetCCSAdrs( "x61" );
+    anm = new ccAnm;
+    ChangeAction( 0, 0, 1 );
+    anmw = new ccAnm;
+    anmBall = new ccAnm;
+    anmBallCharge = new ccAnm;
+    m_light = 0;
+    ccEntryCmnd( this );
+    m_effLaser = 0;
+    m_effMagic = 0;
+    m_effDead = 0;
+    m_light = 0;
+    m_lightRot = 0;
+    m_stageEff = -1;
+    ccVu0ClearVector( m_ballPos );
+    m_bLaserEnd = 0;
+    m_skillID = 0;
+    m_effStart = 0;
+    m_effDead = 0;
+    m_prevActNum = 0;
+    m_orgBlurParamFunc = 0;
+    InitCenterPos();
+    InitAfterImage( anm, 32 );
+    InitBossEffect( 32 );
+    InitStageEffect();
+    InitBossCamera( 250.0f, 1000.0f );
+    sceVu0CopyVector( m_transferPos, centerPos );
+    ccStartBossBlur( bossBlur );
+    ccSetBossBlurFunc( bossBlur, ccBoss03BlurParamCB );
+    SetBlendTypeAfterImage( 0 );
+    SetPatternMode( 0 );
+}
+#endif
+
+/*
+================
+ccBoss06::~ccBoss06
+================
+*/
+ccBoss06::~ccBoss06()
+{
+    delete anm;
+    delete anmw;
+    delete anmBallCharge;
+    delete anmBall;
+}
+
+/*
+================
+ccBoss06::SetPatternMode
+================
+*/
+void ccBoss06::SetPatternMode( int m )
+{
+    int *tbl[4] = { boss06NormalActTbl, boss06SuperActTbl, boss06ExpertActTbl,
+                    boss6EpitaphActTbl };
+
+    SetPatternTbl( tbl[m] );
+    m_patMode = m;
+    patIndex = ExecPatternIndex( tbl[m], 0 );
+}
+
+/*
+================
+ccBoss06::ExecPatternIndex
+================
+*/
+#ifdef NON_MATCHING // 0049ed60 ExecPatternIndex__8ccBoss06FPii OPEN: 8 of 414 words, register/schedule: retail loads the constant 1 (index) before clearing moveSpd
+int ccBoss06::ExecPatternIndex( int *_patTbl, int _index )
+{
+    int index;
+    int pattern;
+    int st;
+    int id;
+    int n;
+    ccChar *chTbl[3];
+    int chNum;
+    int i;
+    ccChar *ch;
+    int target;
+
+    index = _index;
+    pattern = _patTbl[index++];
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    if ( pattern == -1 )
+    {
+        index = 1;
+        pattern = _patTbl[0];
+    }
+    patNum = pattern;
+    switch ( pattern )
+    {
+    case 2:
+        st = patTbl[index++];
+        if ( st == -1 && checkPartyAnnihilation() == 0 )
+        {
+            st = 30;
+        }
+        m_stopTime = st;
+        m_stopCounter = 0;
+        if ( CheckEpitaph() )
+        {
+            ChangeAction( 12, 3, 1 );
+        }
+        else
+        {
+            ChangeAction( 0, 1, 1 );
+        }
+        break;
+    case 14:
+        ChangeAction( 3, 3, 1 );
+        break;
+    case 15:
+        ChangeAction( 5, 3, 1 );
+        break;
+    case 16:
+        ChangeAction( 6, 3, 1 );
+        break;
+    case 1:
+        if ( CheckEpitaph() )
+        {
+            ChangeAction( 13, 3, 1 );
+        }
+        else
+        {
+            ChangeAction( 4, 3, 1 );
+        }
+        break;
+    case 9:
+    case 11:
+    case 10:
+        if ( pattern == 9 || pattern == 10 )
+        {
+            n = patTbl[index++];
+            if ( n < 0 )
+            {
+                abs( ccRand() );
+                chNum = 0;
+                for ( i = 0; i < 3; i++ )
+                {
+                    ch = ccPartyManager.memberChar[i];
+                    if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
+                    {
+                        chTbl[chNum++] = ch;
+                    }
+                }
+                if ( chNum == 0 )
+                {
+                    ExecPattern( 2, -1, 0, 0 );
+                    break;
+                }
+                target = abs( ccRand() ) % chNum;
+                targetChar = chTbl[target];
+            }
+            else
+            {
+                targetChar = SelectTarget( n, 999999.0f );
+            }
+        }
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            targetChar = SelectTarget( 3, 999999.0f );
+            if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+            {
+                ExecPattern( 2, 30, 0, 0 );
+                return _index;
+            }
+        }
+        CalcTargetInfo();
+        if ( pattern == 10 )
+        {
+            int s[3] = { 157, 158, 160 };
+
+            abs( ccRand() % 3 );
+            ChangeAction( 22, 3, 1 );
+        }
+        else
+        {
+            id = patTbl[index++];
+            ccItemSkillRequest( this, pattern == 9 ? targetChar : this, id, 1 );
+            ExecPattern( 2, -2, 0, 0 );
+        }
+        break;
+    case 17:
+        ChangeAction( 23, 3, 1 );
+        break;
+    case 18:
+        ChangeAction( 24, 3, 1 );
+        break;
+    default:
+        index = ccBoss::ExecPatternIndex( _patTbl, _index );
+        break;
+    }
+    return index;
+}
+#endif
+
+/*
+================
+ccBoss06::Main
+================
+*/
+void ccBoss06::Main()
+{
+    ccBoss::Main();
+    condition.hold = 0;
+    if ( ( lockPlayer || m_bEraseTarget ) && !CheckEpitaph() )
+    {
+        if ( ( (ccBossParam *)personality )->PPcount > 0 )
+        {
+            ( (ccBossParam *)personality )->PPcount++;
+        }
+    }
+}
+
+/*
+================
+ccBoss06::Action
+================
+*/
+void ccBoss06::Action()
+{
+    // TODO
+}
+
+/*
+================
+ccBoss06::Think
+================
+*/
+void ccBoss06::Think()
+{
+    switch ( actNum )
+    {
+    case 0:
+        OnThinkNeutral();
+        break;
+    case 1:
+    case 2:
+        OnThinkDamage();
+        break;
+    case 3:
+        OnThinkLightBall();
+        break;
+    case 4:
+        OnThinkWave();
+        break;
+    case 5:
+        OnThinkCharm();
+        break;
+    case 6:
+        OnThinkEyeLaser();
+        break;
+    case 18:
+        OnThinkChase();
+        break;
+    case 14:
+        OnThinkDead();
+        break;
+    case 11:
+        OnThinkDrain();
+        break;
+    case 12:
+        OnThinkEpitaph();
+        break;
+    case 13:
+        OnThinkEpitaphWave();
+        break;
+    case 20:
+        OnThinkBackDash();
+        break;
+    case 21:
+        OnThinkTransfer();
+        break;
+    case 16:
+        OnThinkEscape();
+        break;
+    case 22:
+        OnThinkSkill();
+        break;
+    case 23:
+        OnThinkDataDrainAtk();
+        break;
+    case 24:
+        OnThinkMagic();
+        break;
+    default:
+        ChangeAction( 0, 0, 1 );
+        break;
+    }
+}
+
+/*
+================
+ccBoss06::Affect
+================
+*/
+#ifdef NON_MATCHING // 0049f600 Affect__8ccBoss06Fv OPEN: 187 of 214 words, size: retail keeps a second, sign-extended copy of the damage (s4) for ccEntryFlyFontNew, the p0 < 0 test and the cheatHP branch, as in ccBoss::Affect: a short-parameter inline helper not yet recovered
+void ccBoss06::Affect()
+{
+    short hp;
+    short mhp;
+    short p0;
+    int stopCounter;
+    int stopTime;
+
+    hp = HP;
+    mhp = maxHP;
+    p0 = affectParam[0];
+    switch ( affectType )
+    {
+    case 1:
+    case 3:
+        if ( !checkPartyAnnihilation() && !compulsionGameOver )
+        {
+            ccEntryFlyFontNew( 2, p0, pos, this, 1.0f, 1.0f );
+            if ( p0 >= 0 )
+            {
+                ccHitMarkDisp( this, affectPerson );
+                if ( cheatHP )
+                {
+                    hp -= p0 / 10;
+                    if ( hp < mhp / 2 )
+                    {
+                        hp = mhp / 2;
+                    }
+                }
+                else
+                {
+                    hp -= p0;
+                }
+                if ( hp <= 0 )
+                {
+                    hp = 0;
+                    ccClearSpcCondition();
+                    ClearCondition();
+                    ChangeAction( 14, 2, 1 );
+                }
+                else if ( affectType == 1 && !CheckActNum() )
+                {
+                    stopCounter = m_stopCounter;
+                    stopTime = m_stopTime;
+                    ChangeAction( ccGetDmgActNum(), 0, 1 );
+                    m_stopTime = stopTime;
+                    m_stopCounter = stopCounter;
+                }
+                HP = hp;
+                hp = GetPP();
+                mhp = GetMaxPP();
+                if ( hp >= mhp >> 1 && m_patMode == 0 )
+                {
+                    SetPatternMode( 2 );
+                }
+            }
+        }
+        break;
+    default:
+        ccBoss::Affect();
+        break;
+    }
+}
+#endif
+
+/*
+================
+ccBoss06::ChangeAction
+================
+*/
+void ccBoss06::ChangeAction( short n, short forbid, int af )
+{
+    int chg;
+
+    chg = 0;
+    switch ( forbid )
+    {
+    case 0:
+        if ( !actForbid )
+        {
+            chg = 1;
+        }
+        break;
+    case 1:
+        actForbid = 0;
+        chg = 1;
+        break;
+    case 2:
+        actForbid = forbid;
+        chg = 1;
+        break;
+    case 3:
+        actForbid = forbid;
+        chg = 1;
+        break;
+    }
+    if ( chg )
+    {
+        m_prevActNum = actNum;
+        actNum = n;
+        actProccess = 0;
+        actCount = 0;
+        if ( af && actAnmTbl[actNum] )
+        {
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( actAnmTbl[actNum] ), 0 );
+            if ( !epitaph && actNum == 12 )
+            {
+                epitaph = 1;
+            }
+        }
+    }
+}
+
+/*
+================
+ccBoss06::OnThinkNeutral
+================
+*/
+void ccBoss06::OnThinkNeutral()
+{
+    ccSetDirc( &dirc[2], targetDirc, 256 );
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    if ( m_stopTime > 0 )
+    {
+        if ( m_stopCounter++ <= m_stopTime )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    else if ( m_stopTime == -1 )
+    {
+        return;
+    }
+    else if ( m_stopTime == -2 )
+    {
+        if ( skillID != 0 )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    targetChar = SelectTarget( 0, 999999.0f );
+    if ( ccCheckTarget( targetChar ) )
+    {
+        CalcTargetInfo();
+        ChangeNextPattern();
+    }
+}
+
+/*
+================
+ccBoss06::OnThinkDamage
+================
+*/
+void ccBoss06::OnThinkDamage()
+{
+    int stopCounter;
+    int stopTime;
+
+    if ( actProccess == 0 )
+    {
+        actProccess++;
+        if ( ccSys->count & 1 )
+        {
+            ccSeOn3DNote( 194, pos, 55 );
+        }
+        else
+        {
+            ccSeOn3DNote( 179, pos, 50 );
+        }
+    }
+    stopCounter = m_stopCounter;
+    stopTime = m_stopTime;
+    if ( stopTime > 0 && stopTime != stopCounter )
+    {
+        stopCounter++;
+    }
+    if ( anmStatus )
+    {
+        ChangeAction( 0, 0, 1 );
+    }
+    m_stopTime = stopTime;
+    m_stopCounter = stopCounter;
+}
+
+/*
+================
+ccBoss06::OnThinkChase
+================
+*/
+void ccBoss06::OnThinkChase()
+{
+    int cnt;
+
+    cnt = actCount++;
+    if ( ( cnt & 3 ) == 0 )
+    {
+        SetBlendTypeAfterImage( 1 );
+        EntryAfterImage( 0 );
+        SetBlendTypeAfterImage( 0 );
+        // never true: cnt is a multiple of 4 here
+        if ( cnt == 1 )
+        {
+            ccSeOn3D( 224, pos );
+        }
+    }
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 4, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+            return;
+        }
+        CalcTargetInfo();
+        EraseCmndTarget();
+        moveDirc = targetDirc;
+        moveSpd = 100.0f;
+        actProccess++;
+        break;
+    case 1:
+        if ( targetDist < 300.0f || cnt > 300 )
+        {
+            EntryCmndTarget();
+            ChangeNextPattern();
+            return;
+        }
+        break;
+    }
+    dirc[2] = moveDirc;
+}
+
+/*
+================
+ccBoss06::OnThinkSkill
+================
+*/
+#ifdef NON_MATCHING // 0049fee0 OnThinkSkill__8ccBoss06Fv
+void ccBoss06::OnThinkSkill()
+{
+    int s[3];                                // sp+224
+    float height;                            // $f20
+    float offset[4];                         // sp+80
+    float d[4];                              // sp+64
+    float vp[4];                             // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss06::OnThinkEscape
+================
+*/
+#ifdef NON_MATCHING // 004a0320 OnThinkEscape__8ccBoss06Fv
+void ccBoss06::OnThinkEscape()
+{
+    float md;                                // $f1
+    float d;                                 // sp+48
+    int cnt;                                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss06::OnThinkTransfer
+================
+*/
+#ifdef NON_MATCHING // 004a05d0 OnThinkTransfer__8ccBoss06Fv
+void ccBoss06::OnThinkTransfer()
+{
+    float t;                                 // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss06::OnThinkBackDash
+================
+*/
+#ifdef NON_MATCHING // 004a0840 OnThinkBackDash__8ccBoss06Fv
+void ccBoss06::OnThinkBackDash()
+{
+    float v[4];                              // sp+64
+    float cr[4];                             // sp+48
+    // float cr[4];                             // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss06::OnThinkLightBall
+================
+*/
+#ifdef NON_MATCHING // 004a0ba0 OnThinkLightBall__8ccBoss06Fv
+void ccBoss06::OnThinkLightBall()
+{
+    float offset[4];                         // sp+432
+    float d[4];                              // sp+416
+    float vp[4];                             // sp+400
+    float tan;                               // $f20
+    float mat[4][4];                         // sp+336
+    float p[4];                              // sp+320
+    float v[4];                              // sp+304
+    float rotZ;                              // $f20
+    // float offset[4];                         // sp+288
+    // float mat[4][4];                         // sp+224
+    // float p[4];                              // sp+208
+    int acs;                                 // s0
+    // float offset[4];                         // sp+192
+    // float d[4];                              // sp+176
+    // float vp[4];                             // sp+160
+    ccOmniLight *light;                      // s0
+    ENTRYAFTERIMAGE_T t;                     // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss06::OnThinkWave
+================
+*/
+#ifdef NON_MATCHING // 004a1660 OnThinkWave__8ccBoss06Fv
+void ccBoss06::OnThinkWave()
+{
+    float v[4];                              // sp+80
+    float s[4];                              // sp+64
+    float p[4];                              // sp+48
+    int aws;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss06::OnThinkCharm
+================
+*/
+#ifdef NON_MATCHING // 004a18e0 OnThinkCharm__8ccBoss06Fv
+void ccBoss06::OnThinkCharm()
+{
+    int i;                                   // s0
+    ccChar *ch;                              // v0
+    float vp[4];                             // sp+208
+    float offset[4];                         // sp+192
+    float d[4];                              // sp+176
+    // int i;                                   // s2
+    int bAlived;                             // s1
+    // ccChar *ch;                              // v0
+    ENTRYAFTERIMAGE_T t;                     // sp+96
+    unsigned int col;                        // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss06::OnThinkEyeLaser
+================
+*/
+#ifdef NON_MATCHING // 004a1d40 OnThinkEyeLaser__8ccBoss06Fv
+void ccBoss06::OnThinkEyeLaser()
+{
+    int id;                                  // s1
+    float tpos[4];                           // sp+112
+    float eyePos[2][4];                      // sp+80
+    ccObj *eye1;                             // s2
+    ccObj *eye0;                             // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss06::OnThinkDead
+================
+*/
+#ifdef NON_MATCHING // 004a1f50 OnThinkDead__8ccBoss06Fv
+void ccBoss06::OnThinkDead()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss06::OnThinkDrain
+================
+*/
+#ifdef NON_MATCHING // 004a2020 OnThinkDrain__8ccBoss06Fv
+void ccBoss06::OnThinkDrain()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss06::OnThinkEpitaph
+================
+*/
+#ifdef NON_MATCHING // 004a2100 OnThinkEpitaph__8ccBoss06Fv
+void ccBoss06::OnThinkEpitaph()
+{
+    int count;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss06::OnThinkEpitaphWave
+================
+*/
+#ifdef NON_MATCHING // 004a2260 OnThinkEpitaphWave__8ccBoss06Fv
+void ccBoss06::OnThinkEpitaphWave()
+{
+    float v[4];                              // sp+48
+    int aws;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss06::OnThinkDataDrainAtk
+================
+*/
+#ifdef NON_MATCHING // 004a2490 OnThinkDataDrainAtk__8ccBoss06Fv
+void ccBoss06::OnThinkDataDrainAtk()
+{
+    int pn;                                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss06::OnThinkMagic
+================
+*/
+#ifdef NON_MATCHING // 004a2680 OnThinkMagic__8ccBoss06Fv
+void ccBoss06::OnThinkMagic()
+{
+    int wt;                                  // a3
+    int tbl[4];                              // sp+96
+    float height;                            // $f20
+    float offset[4];                         // sp+80
+    float d[4];                              // sp+64
+    float vp[4];                             // sp+48
+    int cnt;                                 // a2
+    // TODO
+}
+#endif
+

@@ -46,6 +46,9 @@ public:
     void OnThinkTransfer();
     void OnThinkSkill();
     void OnThinkMagic();
+    // invented names: take a character's position and direction
+    void _CopyPos( ccChar *ch ) { sceVu0CopyVector( pos, ch->pos ); }
+    void _CopyDirc( ccChar *ch ) { sceVu0CopyVector( dirc, ch->dirc ); }
 
     ccAnm *anmw;                                 // 0x29350
     ccAnm *anmBallCharge;                        // 0x29354

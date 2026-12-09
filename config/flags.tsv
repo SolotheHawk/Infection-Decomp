@@ -29,10 +29,10 @@ source/boss02.cpp	-O2	delay 0/53
 source/boss03.cpp	-O2,p -inline auto	matched: ccBoss03 ctor, Main, CalcCamera, Action, Think (-O2,p loop-exit nops; -inline auto expands ccAnimateObject)
 source/boss04.cpp	-O2,p -inline auto	-O2,p: ccThBoss04, Think, Affect and the OnThink* functions match with it; -inline auto: retail expands SetPatternMode into the constructor
 source/boss05.cpp	-O2,p -inline auto	-O2,p: Think, OnThinkNeutral and 20 more match only with ,p; -inline auto: retail expands SendMessage and the small ccBoss05 helpers into their callers
-source/boss06.cpp	-O2	delay 0/27
+source/boss06.cpp	-O2,p -inline auto	trying; evidence to follow
 source/boss07.cpp	-O2,p -inline auto	-O2,p: OnThinkNeutral, OnThinkEpitaph and OnThinkPhantom match only with ,p; -inline auto: retail expands SetPatternMode and SetDefMode into OnThinkDrain after their out-of-line copies
 source/boss08.cpp	-O2,p -inline auto	-O2,p: __ct__8ccBoss08, OnThinkNeutral, OnThinkEscape and 14 more match only with ,p; -inline auto unconfirmed: the matched functions match without it, only the parked ccThBoss08 reaches retail's size with it
-source/boss08_b.cpp	-O2	delay 0/38
+source/boss08_b.cpp	-O2,p -inline auto	trying; evidence to follow
 source/boss08_c.cpp	-O2	delay 0/58
 source/bosscam.cpp	-O2,p -inline auto	11 of 12 match, CheckMoveCamera exact but MATCH-PENDING; plain -O2 loses one; -inline auto: retail inlines GetPosViewDirc into the constructor after its out-of-line copy
 source/bosseff.cpp	-O2	delay 0/200
