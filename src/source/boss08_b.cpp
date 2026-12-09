@@ -38,6 +38,37 @@ static inline void ccForbidMenu( ccMenuCtrl *menu )
     menu->forbid = 1;
 }
 
+static int boss08BNormalActTbl[21] =
+{
+    2, 60, 4, 1, 2, 90, 17, 2,
+    120, 16, 3, 18, 2, 150, 4, 1,
+    3, 14, 2, 150, -1,
+};
+
+static int boss08BSuperActTbl[18] =
+{
+    2, 60, 4, 1, 2, 90, 17, 3,
+    18, 2, 150, 4, 1, 3, 15, 2,
+    150, -1,
+};
+
+static char *boss08bAnmTbl[24] =
+{
+    "ANM_ex8nut2", 0, "ANM_ex8bdmg0", "ANM_ex8act3",
+};
+
+static char *boss08RootAnmTblA[19] =
+{
+    "ANM_ex8nnut2", 0, 0, "ANM_ex8natc2",
+};
+
+static char *boss08RootAnmTblB[19] =
+{
+    "ANM_ex8nnut3", 0, 0, "ANM_ex8natc3",
+};
+
+static char *boss08DmgBarriar = "ANM_ex8bdmg0";
+
 /*
 ================
 boss08BBlurParamCB
@@ -245,80 +276,248 @@ void ccBoss08_b::Slave()
 ccBoss08_b::Affect
 ================
 */
-#ifdef NON_MATCHING // 004ac650 Affect__10ccBoss08_bFv
 void ccBoss08_b::Affect()
 {
-    short p0;                                // v0
-    short mhp;                               // v0
-    short hp;                                // v0
-    // TODO
+    short hp;
+    short mhp;
+    short p0;
+
+    if ( ( actNum == 22 && ( affectType == 7 || affectType == 9 ) )
+         || ( actForbid != 2 && !lockPlayer ) )
+    {
+        hp = HP;
+        mhp = maxHP;
+        p0 = affectParam[0];
+        switch ( affectType )
+        {
+        case 1:
+        case 3:
+            ccEntryFlyFontNew( 2, p0, pos, this, 1.0f, 1.0f );
+            if ( m_bBarriar )
+            {
+                m_lifeCounter--;
+                if ( m_lifeCounter <= 0 )
+                {
+                    ChangeAction( 14, 2, 4 );
+                }
+                else
+                {
+                    _SetBarrierAnm( boss08DmgBarriar );
+                    m_flashBarrierFlag = 1;
+                    ccSeOn3D( 99, pos );
+                }
+            }
+            else if ( p0 >= 0 )
+            {
+                _DispHitMark( affectPerson );
+                hp -= p0;
+                if ( hp > 0 )
+                {
+                    if ( m_patMode == 0 && hp <= mhp / 2 )
+                    {
+                        SetPatternMode( 1 );
+                    }
+                    if ( hp <= mhp / 5 )
+                    {
+                        m_reserveSetupBarrier = 1;
+                        m_lifeCounter = 50;
+                    }
+                }
+                HP = hp;
+            }
+            break;
+        case 7:
+        case 9:
+            ccEntryFlyFontNum( 20, p0, pos, 1.4f, 1.5f, -20 );
+            hp += p0;
+            if ( hp > mhp )
+            {
+                hp = mhp;
+            }
+            HP = hp;
+            break;
+        case 13:
+            ChangeAction( 11, 2, 4 );
+            affectType = 0;
+            maxHP = HP = mhp / 10;
+            ccSetBossPP( (ccBossParam *)personality, -1 );
+            ( (ccBossParam *)personality )->PPcount = 0;
+            break;
+        case 5:
+            stop = 1;
+            break;
+        case 6:
+            stop = 0;
+            break;
+        case 2:
+        case 4:
+        case 8:
+        case 10:
+        case 20:
+        case 0:
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08_b::Think
 ================
 */
-#ifdef NON_MATCHING // 004aca30 Think__10ccBoss08_bFv
 void ccBoss08_b::Think()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        OnThinkNeutral();
+        break;
+    case 1:
+    case 2:
+        OnThinkDmg();
+        break;
+    case 3:
+        OnThinkWave();
+        break;
+    case 4:
+        OnThinkBodyPress();
+        break;
+    case 5:
+        OnThinkStarDust();
+        break;
+    case 14:
+        OnThinkDie();
+        break;
+    case 20:
+        OnThinkRandomDrive();
+        break;
+    case 6:
+        OnThinkMagic();
+        break;
+    case 21:
+        OnThinkSybly();
+        break;
+    case 16:
+        OnThinkEscape();
+        break;
+    case 22:
+        OnThinkRootDrain();
+        break;
+    case 23:
+        OnThinkSetupBarrier();
+        break;
+    default:
+        ChangeAction( 0, 1, 4 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08_b::ChangeNextPattern
 ================
 */
-#ifdef NON_MATCHING // 004acbd0 ChangeNextPattern__10ccBoss08_bFv
 void ccBoss08_b::ChangeNextPattern()
 {
-    // TODO
+    if ( m_reserveSetupBarrier )
+    {
+        m_reserveSetupBarrier = 0;
+        ExecPattern( 19, 0, 0, 0 );
+    }
+    else
+    {
+        ccBoss::ChangeNextPattern();
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08_b::SetPatternMode
 ================
 */
-#ifdef NON_MATCHING // 004acc50 SetPatternMode__10ccBoss08_bFi
 void ccBoss08_b::SetPatternMode( int m )
 {
-    int *tbl;                                // s0
-    // TODO
+    int *tbl;
+
+    tbl = 0;
+    switch ( m )
+    {
+    case 0:
+        tbl = boss08BNormalActTbl;
+        break;
+    case 1:
+        tbl = boss08BSuperActTbl;
+        break;
+    }
+    SetPatternTbl( tbl );
+    m_patMode = m;
+    patIndex = ExecPatternIndex( tbl, 0 );
 }
-#endif
 
 /*
 ================
 ccBoss08_b::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 004acd20 ExecPatternIndex__10ccBoss08_bFPii
 int ccBoss08_b::ExecPatternIndex( int *_patTbl, int _index )
 {
-    short an;                                // v0
-    int af;                                  // a3
-    int pattern;                             // v1
-    int index;                               // s0
-    // TODO
+    int index;
+    int pattern;
+    // the debug info records an; nothing reads it
+    short an = 0;
+    int af;
+
+    index = _index;
+    pattern = _patTbl[index++];
+    // where the index restarts when the table wraps (retail loads it here)
+    af = 1;
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    if ( pattern == -1 )
+    {
+        pattern = _patTbl[0];
+        index = af;
+    }
+    patNum = pattern;
+    switch ( pattern )
+    {
+    case 19:
+        ChangeAction( 23, 3, 4 );
+        break;
+    case 18:
+        ChangeAction( 22, 3, 4 );
+        break;
+    case 17:
+        ChangeAction( 21, 3, 4 );
+        break;
+    case 15:
+        ChangeAction( 5, 3, 4 );
+        break;
+    case 16:
+        ChangeAction( 4, 3, 4 );
+        break;
+    case 14:
+        ChangeAction( 6, 3, 4 );
+        break;
+    case 1:
+        ChangeAction( 3, 3, 4 );
+        break;
+    default:
+        index = ccBoss::ExecPatternIndex( _patTbl, _index );
+        break;
+    }
+    return index;
 }
-#endif
 
 /*
 ================
 ccBoss08_b::ChangeAction
 ================
 */
-#ifdef NON_MATCHING // 004acf20 ChangeAction__10ccBoss08_bFssi
 void ccBoss08_b::ChangeAction( short n, short forbid, int af )
 {
-    // TODO
+    ccBoss::ChangeAction( n, forbid, af );
 }
-#endif
 
 /*
 ================

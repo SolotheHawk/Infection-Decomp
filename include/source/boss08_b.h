@@ -105,6 +105,14 @@ public:
     void OnMagicCamera( float *vp, float *d, float *offset, int id );
     void OnThinkMagic();
 
+    // invented name: plays name on the barrier (retail loads the name before
+    // the barrier)
+    void _SetBarrierAnm( char *name ) { m_anmBarrier->SetAnm( ccsc, name, 0 ); }
+
+    // invented name: the hit mark for a blow from ch (retail loads ch before
+    // this)
+    void _DispHitMark( ccChar *ch ) { ccHitMarkDisp( this, ch ); }
+
     // invented name: whether the menu lock asked for is n
     int _IsReserveForbidMenu( int n )
     {

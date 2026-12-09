@@ -250,11 +250,13 @@ void ccBoss06::SetPatternMode( int m )
 ccBoss06::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 0049ed60 ExecPatternIndex__8ccBoss06FPii OPEN: 8 of 414 words, register/schedule: retail loads the constant 1 (index) before clearing moveSpd
 int ccBoss06::ExecPatternIndex( int *_patTbl, int _index )
 {
     int index;
     int pattern;
+    // the debug info records an; nothing reads it
+    short an = 0;
+    int af;
     int st;
     int id;
     int n;
@@ -266,12 +268,14 @@ int ccBoss06::ExecPatternIndex( int *_patTbl, int _index )
 
     index = _index;
     pattern = _patTbl[index++];
+    // where the index restarts when the table wraps (retail loads it here)
+    af = 1;
     moveSpd = 0;
     ccVu0ClearVector( moveVector );
     if ( pattern == -1 )
     {
-        index = 1;
         pattern = _patTbl[0];
+        index = af;
     }
     patNum = pattern;
     switch ( pattern )
@@ -379,7 +383,6 @@ int ccBoss06::ExecPatternIndex( int *_patTbl, int _index )
     }
     return index;
 }
-#endif
 
 /*
 ================
