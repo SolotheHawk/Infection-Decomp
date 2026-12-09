@@ -12,6 +12,7 @@
 #include "source/player.h"
 #include "source/camera.h"
 #include "source/calc.h"
+#include "source/effect.h"
 #include "source/world_man.h"
 #include "system/sysview.h"
 
@@ -1092,15 +1093,56 @@ void ccEnemyEffDust( float *lpos, int num, float scale )
 
 /*
 ================
+ccSpadAlloc
+================
+*/
+// invented name: takes a 16-byte-rounded block off the scratchpad stack (retail rounds the size at run time)
+static inline void *ccSpadAlloc( unsigned int size )
+{
+    unsigned int top;
+
+    size = ( size + 15 ) & ~15;
+    top = ccSys->spadAdrs;
+    ccSys->spadAdrs = top + size;
+    return (void *)top;
+}
+
+/*
+================
 ccEnemyEffDust
 ================
 */
 #ifdef NON_MATCHING // 0043a3e0 ccEnemyEffDust__FPfifii
 void ccEnemyEffDust( float *lpos, int num, float scale, int life, int ptcl )
 {
-    int i;                                   // s0
-    //S *s;                                  // v0
-    // TODO
+    struct S
+    {
+        float pos[4];
+        float spd[4];
+        float mat[4][4];
+    };
+    int i;
+    S *s;
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    for ( i = 0; i < num; i++ )
+    {
+        sceVu0UnitMatrix( s->mat );
+        sceVu0RotMatrixZ( s->mat, s->mat, ccRandF( 3.1415927f ) );
+        ccVu0ClearVector( s->pos );
+        s->pos[0] = scale * 10.0f;
+        sceVu0ApplyMatrix( s->pos, s->mat, s->pos );
+        s->pos[0] += lpos[0];
+        s->pos[1] += lpos[1];
+        s->pos[2] += lpos[2];
+        s->pos[3] = 1.0f;
+        ccVu0ClearVector( s->spd );
+        s->spd[0] = scale / 2.0f;
+        sceVu0ApplyMatrix( s->spd, s->mat, s->spd );
+        s->spd[2] += scale / 4.0f;
+        effSmoke( s->pos, s->spd, scale, life, ptcl, 512, 32 );
+    }
+    ccSys->spadAdrs = (unsigned int)s;
 }
 #endif
 
