@@ -10,6 +10,7 @@ extern "C" {
 double atan2( double y, double x );
 float atan2f( float y, float x );
 float sqrtf( float x );
+float modff( float x, float *iptr );
 double fabs( double x );
 float sinf( float x );
 float cosf( float x );
