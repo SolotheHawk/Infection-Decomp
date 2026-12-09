@@ -29,6 +29,9 @@ struct CAMERA
     int type;                                    // 0x5c
     int resetFlag;                               // 0x60
     float resetDirc;                             // 0x64
+
+    // invented name: retail evaluates both angles before it loads the camera (cameraParamChange)
+    void SetDeg( short dz, short dx, float d );
 };
 
 struct ccEvPoint

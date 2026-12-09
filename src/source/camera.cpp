@@ -42,6 +42,15 @@ camShockForce sfList[8];
 float vibrateOffset[4];
 float vibrateMatrix[4][4];
 
+inline void CAMERA::SetDeg( short dz, short dx, float d )
+{
+    deg[0] = dz;
+    deg[1] = dx;
+    rot[2] = DEG2RAD( dz );
+    rot[0] = DEG2RAD( dx );
+    dist = d;
+}
+
 // invented name: retail loads the camera before the layer's view, as a helper's arguments are
 static inline void ccSetLayerView( ccLayer &layer, ccCam const &cam )
 {
@@ -599,16 +608,23 @@ static void avoidObstacle( float *np, float *tp, float *cp, CAMERA *cam ) /* fro
 cameraParamChange
 ================
 */
-#ifdef NON_MATCHING // 00162870 cameraParamChange__FPfPf
 void cameraParamChange( float *view, float *pos )
 {
-    float deg1;                              // $f22
-    float deg0;                              // $f21
-    float dist;                              // $f20
-    float temp[4];                           // sp+64
-    // TODO
+    float temp[4];
+    float dist;
+    float deg0;
+    float deg1;
+
+    sceVu0SubVector( temp, view, pos );
+    temp[3] = 1.0f;
+    dist = sqrtf( sceVu0InnerProduct( temp, temp ) );
+    deg1 = temp[2];
+    temp[2] = 0.0f;
+    deg0 = sqrtf( sceVu0InnerProduct( temp, temp ) );
+    deg1 = atan2f( deg0, -1.0f * deg1 );
+    deg0 = atan2f( temp[0], temp[1] );
+    activeCamPtr->SetDeg( RAD2DEG( deg0 ), RAD2DEG( deg1 ) - 0x4000, dist );
 }
-#endif
 
 /*
 ================
@@ -635,27 +651,74 @@ void cameraShockAbsorber()
 cameraShake
 ================
 */
-#ifdef NON_MATCHING // 00162cd0 cameraShake__Fiiii
 void cameraShake( int power, int cycle, int time, int dirc )
 {
-    int i;                                   // v1
-    // TODO
+    int i;
+
+    for ( i = 0; i < 8; i++ )
+    {
+        if ( sfList[i].power != -1 )
+        {
+            if ( sfList[i].power > power && sfList[i].time > time )
+            {
+                return;
+            }
+            if ( sfList[i].power <= power && sfList[i].time <= time )
+            {
+                goto set;
+            }
+        }
+    }
+    for ( i = 0; i < 8; i++ )
+    {
+        if ( sfList[i].power == -1 )
+        {
+            goto set;
+        }
+    }
+    return;
+set:
+    sfList[i].power = power;
+    sfList[i].cycle = cycle;
+    sfList[i].time = time;
+    switch ( dirc )
+    {
+    case 1:
+        sfList[i].dirc = 0x4000;
+        sfList[i].rot = 0;
+        break;
+    case 0:
+        sfList[i].dirc = 0;
+        sfList[i].rot = 0;
+        break;
+    case 2:
+        sfList[i].dirc = ( rand() << 7 ) & 0xf800;
+        sfList[i].rot = 1;
+        break;
+    }
 }
-#endif
 
 /*
 ================
 checkCameraShakeRange
 ================
 */
-#ifdef NON_MATCHING // 00162f10 checkCameraShakeRange__FPf
 unsigned char checkCameraShakeRange( float *pos )
 {
-    float dist;                              // sp+48
-    float tv[4];                             // sp+32
-    // TODO
+    float dist;
+    float tv[4];
+
+    if ( ccCheckCameraDeg( pos, 0x3000 ) )
+    {
+        sceVu0SubVector( tv, pos, activeCamPtr->pos );
+        dist = sqrtf( sceVu0InnerProduct( tv, tv ) );
+        if ( dist < 2000.0f )
+        {
+            return 1;
+        }
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
@@ -678,13 +741,13 @@ float checkCameraDistModValue()
 cameraSoftReset
 ================
 */
-#ifdef NON_MATCHING // 001631d0 cameraSoftReset__Fv
 void cameraSoftReset()
 {
-    float t[4];                              // sp+16
-    // TODO
+    float t[4];
+
+    sceVu0CopyVector( t, plw.pw->dirc );
+    cameraSoftResetParam( RAD2DEG( t[2] ), 0x5e8, 970.0f );
 }
-#endif
 
 /*
 ================
@@ -706,11 +769,14 @@ void cameraSoftResetParam( short dz, short dx, float dist )
 ccTransPosW2CZW
 ================
 */
-#ifdef NON_MATCHING // 001633c0 ccTransPosW2CZW__FPfPff
 void ccTransPosW2CZW( float *np, float *bp, float dist )
 {
-    float tp[4];                             // sp+48
-    // TODO
+    float tp[4];
+
+    sceVu0SubVector( tp, bp, activeCamPtr->pos );
+    sceVu0Normalize( tp, tp );
+    sceVu0ScaleVector( tp, tp, dist );
+    sceVu0AddVector( np, tp, activeCamPtr->pos );
+    np[3] = 1.0f;
 }
-#endif
 
