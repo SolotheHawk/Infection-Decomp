@@ -695,7 +695,7 @@ void ccBoss01::OnThinkChase()
         {
             ccMenu->cursolOff = 1;
         }
-        m_animate.SetFade( transparency, 0.5f, 15.0f );
+        m_animate.SetFade( GetTransparency(), 0.5f, 15.0f );
         ccSeOn3D( 229, pos );
         targetChar = SelectTarget( 0, 999999.0f );
         CalcTargetInfo();
@@ -1045,7 +1045,6 @@ void ccBoss01::OnThinkWander()
 ccBoss01::OnThinkDash
 ================
 */
-#ifdef NON_MATCHING // 0047ddf0 OnThinkDash__8ccBoss01Fv OPEN: 8 of 142 words, register/schedule: retail loads SetFade's first argument (transparency) before the constants 0.5f and 15.0f
 void ccBoss01::OnThinkDash()
 {
     float tpP[4];
@@ -1054,7 +1053,7 @@ void ccBoss01::OnThinkDash()
     switch ( actProccess )
     {
     case 0:
-        m_animate.SetFade( transparency, 0.5f, 15.0f );
+        m_animate.SetFade( GetTransparency(), 0.5f, 15.0f );
         EraseCmndTarget();
         if ( ccMenu )
         {
@@ -1101,7 +1100,6 @@ void ccBoss01::OnThinkDash()
         break;
     }
 }
-#endif
 
 /*
 ================

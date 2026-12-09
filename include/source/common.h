@@ -58,6 +58,8 @@ public:
     int Draw();
     void EntryAffect( ccChar *ch, short t, short p0, short p1, short p2 );
     void ClearConditionEffect();
+    // invented name: the opacity it draws with
+    float GetTransparency() { return transparency; }
     int CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h );
     void ClearCondition();
     void DispConditionEffect();
