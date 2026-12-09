@@ -123,26 +123,6 @@ static inline void ccCalcBezier( float *p, float *p0, float *p1, float *p2,
     p[3] = 1.0f;
 }
 
-// invented name: moves tpos by dist behind tdirc and height up
-static inline void ccCalcOffsetPos( float *p, float *tpos, float tdirc,
-                                    float dist, float height )
-{
-    float offset[4];
-    float mat[4][4];
-    float tposP[4];
-
-    ccVu0ClearVector( offset );
-    offset[0] = dist;
-    offset[2] = height;
-    sceVu0UnitMatrix( mat );
-    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
-    sceVu0RotMatrixZ( mat, mat, tdirc );
-    sceVu0ApplyMatrix( offset, mat, offset );
-    ccTransPosW2P( tposP, tpos );
-    sceVu0AddVector( p, tposP, offset );
-    ccTransPosP2W( p, p );
-}
-
 // invented name: takes the seeds in play off the target list
 inline void ccBoss08::_EraseSeedTargets()
 {

@@ -108,6 +108,15 @@ static inline void ccSetBossBlurScale( ccBossBlur *blur, float scale )
     blur->m_scale = scale;
 }
 
+// invented name: lets the blur finish from where it is
+static inline void ccEndBossBlur( ccBossBlur *blur )
+{
+    blur->m_enabled = 0;
+    blur->m_endScale = blur->m_scale;
+    blur->m_endRot = blur->m_rot;
+    blur->m_endAbgr = blur->m_abgr;
+}
+
 class ccBossEffManager
 {   // size 0x1038
 public:
@@ -1479,5 +1488,12 @@ int ccBossEffThunderboltCreate( float *vec, int time, int ran, short num, Thunde
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern CINEMASKILLNAME_T _g_cinemaSkillName[72];
 extern ccBossEffManager *_g_bossEffManager;
+
+// invented name: whether the effect manager still runs eff (retail loads the
+// argument before the manager)
+static inline unsigned char ccBossEffRunning( ccIBossEff *eff )
+{
+    return _g_bossEffManager->IsEnabledEffect( eff );
+}
 
 #endif // BOSSEFF_H

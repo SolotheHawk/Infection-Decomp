@@ -10,6 +10,7 @@
 
 #include "source/common.h"
 #include "source/gamectrl.h"
+#include "source/player.h"
 #include "system/font.h"
 #include "sdk/sce.h"
 #include "system/libhit.h"
@@ -328,5 +329,25 @@ ccSkillParam *ccGetBossSkillParam( int skillID );
 int ccBossSkillDamage( ccBoss *attacker, float *tPos, int skillID );
 
 extern ccSkillParam BossSkillTbl[];
+
+// invented name: moves tpos by dist behind tdirc and height up
+static inline void ccCalcOffsetPos( float *p, float *tpos, float tdirc,
+                                    float dist, float height )
+{
+    float offset[4];
+    float mat[4][4];
+    float tposP[4];
+
+    ccVu0ClearVector( offset );
+    offset[0] = dist;
+    offset[2] = height;
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+    sceVu0RotMatrixZ( mat, mat, tdirc );
+    sceVu0ApplyMatrix( offset, mat, offset );
+    ccTransPosW2P( tposP, tpos );
+    sceVu0AddVector( p, tposP, offset );
+    ccTransPosP2W( p, p );
+}
 
 #endif // BOSS_H

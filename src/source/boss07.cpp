@@ -26,13 +26,6 @@
 #include <math.h>
 #include <stdlib.h>
 
-// invented name: whether the effect manager still runs eff (retail loads the
-// argument before the manager)
-static inline unsigned char ccBossEffRunning( ccIBossEff *eff )
-{
-    return _g_bossEffManager->IsEnabledEffect( eff );
-}
-
 // invented name: one spike of the rain reaching ch (retail inlines it into
 // _SpikeShotCB with cmn_thisPtr held in a register)
 inline void ccBoss07::_SpikeShotHit( ccChar *ch, float *pos, int index )

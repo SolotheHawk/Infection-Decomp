@@ -32,35 +32,6 @@
 #include <math.h>
 #include <stdlib.h>
 
-// invented name: lets the blur finish from where it is
-static inline void EndBlur( ccBossBlur *blur )
-{
-    blur->m_enabled = 0;
-    blur->m_endScale = blur->m_scale;
-    blur->m_endRot = blur->m_rot;
-    blur->m_endAbgr = blur->m_abgr;
-}
-
-// invented name: moves tpos by dist behind tdirc and height up
-static inline void ccCalcOffsetPos( float *p, float *tpos, float tdirc,
-                                    float dist, float height )
-{
-    float offset[4];
-    float mat[4][4];
-    float tposP[4];
-
-    ccVu0ClearVector( offset );
-    offset[0] = dist;
-    offset[2] = height;
-    sceVu0UnitMatrix( mat );
-    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
-    sceVu0RotMatrixZ( mat, mat, tdirc );
-    sceVu0ApplyMatrix( offset, mat, offset );
-    ccTransPosW2P( tposP, tpos );
-    sceVu0AddVector( p, tposP, offset );
-    ccTransPosP2W( p, p );
-}
-
 // invented name: gives a coordinate a local matrix (retail inlines it,
 // holding the coordinate across the copy)
 static inline void ccSetCoordMatrix( ccCoord *coord, float (*mat)[4] )
@@ -989,7 +960,7 @@ void ccBoss08_b::OnThinkStarDust()
         LockPlayer( 1 );
         EraseCmndTarget();
         actProccess++;
-        EndBlur( &_g_bossEffManager->m_blur );
+        ccEndBossBlur( &_g_bossEffManager->m_blur );
         break;
     case 1:
         if ( actCount++ == 15 )

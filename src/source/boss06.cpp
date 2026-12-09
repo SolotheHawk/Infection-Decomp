@@ -71,13 +71,6 @@ static inline char **&ccActAnmTbl( ccBoss06 *boss )
     return boss->actAnmTbl;
 }
 
-// invented name: whether the effect manager still runs eff (retail loads the
-// argument before the manager)
-static inline unsigned char ccBossEffRunning( ccIBossEff *eff )
-{
-    return _g_bossEffManager->IsEnabledEffect( eff );
-}
-
 // invented name: puts camera 3 at offset, turned by d, from vp and looks at
 // vp (retail expands it in OnThinkLightBall, OnThinkCharm and the other
 // skill actions)
@@ -101,15 +94,6 @@ static inline void SetMagicCamera( float *vp, float *d, float *offset )
     changeCamera( 3 );
     cameraSetPos( cp, 3 );
     cameraSetView( vp, 3 );
-}
-
-// invented name: lets the blur finish from where it is
-static inline void EndBlur( ccBossBlur *blur )
-{
-    blur->m_enabled = 0;
-    blur->m_endScale = blur->m_scale;
-    blur->m_endRot = blur->m_rot;
-    blur->m_endAbgr = blur->m_abgr;
 }
 
 /*
@@ -913,7 +897,7 @@ void ccBoss06::OnThinkTransfer()
             t = 1.0f;
             if ( bossBlur )
             {
-                EndBlur( bossBlur );
+                ccEndBossBlur( bossBlur );
             }
             else
             {
