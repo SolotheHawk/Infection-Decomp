@@ -121,9 +121,13 @@ inline void ccBoss04::SetPatternMode( int m )
     {
         tbl = boss04NormalActTbl;
     }
-    else
+    else if ( m == 1 )
     {
         tbl = boss04SuperActTbl;
+    }
+    else
+    {
+        tbl = boss04EpitaphActTbl;
     }
     SetPatternTbl( tbl );
     m_patMode = m;
@@ -382,22 +386,56 @@ int ccBoss04::ExecPatternIndex( int *patTbl, int index )
 ccBoss04::OnThinkNeutral
 ================
 */
-#ifdef NON_MATCHING // 00492da0 OnThinkNeutral__8ccBoss04Fv
 void ccBoss04::OnThinkNeutral()
 {
-    // TODO
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    ccSetDirc( &dirc[2], targetDirc, 256 );
+    if ( m_stopTime > 0 )
+    {
+        if ( m_stopCounter++ <= m_stopTime )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    else if ( m_stopTime == -1 )
+    {
+        return;
+    }
+    else if ( m_stopTime == -2 )
+    {
+        if ( skillID != 0 )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    targetChar = SelectTarget( 0, 999999.0f );
+    if ( ccCheckTarget( targetChar ) )
+    {
+        CalcTargetInfo();
+        ChangeNextPattern();
+    }
 }
-#endif
 
 /*
 ================
 ccBoss04::OnThinkDmg
 ================
 */
-#ifdef NON_MATCHING // 00492ef0 OnThinkDmg__8ccBoss04Fv
+#ifdef NON_MATCHING // 00492ef0 OnThinkDmg__8ccBoss04Fv OPEN: 3 of 49 words, register/schedule: retail loads SpdDown's 5.0f before the 0.0f after the if/else join
 void ccBoss04::OnThinkDmg()
 {
-    // TODO
+    if ( CheckEpitaph() )
+    {
+        ChangeAction( 12, 1, 4 );
+    }
+    else
+    {
+        ChangeAction( 0, 1, 4 );
+    }
+    SpdDown( 0.0f, 5.0f );
 }
 #endif
 
@@ -420,12 +458,13 @@ void ccBoss04::OnThinkWave()
 ccBoss04::OnThinkDrain
 ================
 */
-#ifdef NON_MATCHING // 00493240 OnThinkDrain__8ccBoss04Fv
 void ccBoss04::OnThinkDrain()
 {
-    // TODO
+    cheatHP = 0;
+    SetPatternMode( 2 );
+    ChangeAction( 12, 3, 4 );
+    moveSpd = 0;
 }
-#endif
 
 /*
 ================
@@ -604,12 +643,20 @@ void ccBoss04::OnMagicCamera( float *vp, float *d, float *offset, short cameraID
 ccBoss04::OffMagicCamera
 ================
 */
-#ifdef NON_MATCHING // 00495450 OffMagicCamera__8ccBoss04Fi
 void ccBoss04::OffMagicCamera( int resetMode )
 {
-    // TODO
+    if ( resetMode )
+    {
+        if ( bossCam )
+        {
+            bossCam->SetMode( 6, 0.0f, 0, 0 );
+        }
+    }
+    else
+    {
+        changeCamera( 2 );
+    }
 }
-#endif
 
 /*
 ================
@@ -631,12 +678,9 @@ void ccBoss04::OnThinkBackDash()
 ccBoss04::OnThinkJump
 ================
 */
-#ifdef NON_MATCHING // 004957c0 OnThinkJump__8ccBoss04Fv
 void ccBoss04::OnThinkJump()
 {
-    // TODO
 }
-#endif
 
 /*
 ================
@@ -708,13 +752,41 @@ void ccBoss04::OnThinkTransfer()
 ccBoss04::OnThinkEpitaph
 ================
 */
-#ifdef NON_MATCHING // 004961b0 OnThinkEpitaph__8ccBoss04Fv
 void ccBoss04::OnThinkEpitaph()
 {
-    int count;                               // v0
-    // TODO
+    int count;
+
+    count = actCount++;
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    ccSetDirc( &dirc[2], targetDirc, 256 );
+    if ( m_stopTime > 0 )
+    {
+        if ( m_stopCounter++ <= m_stopTime )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    else if ( m_stopTime == -1 )
+    {
+        return;
+    }
+    else if ( m_stopTime == -2 )
+    {
+        if ( skillID != 0 )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    targetChar = SelectTarget( 0, 999999.0f );
+    if ( ccCheckTarget( targetChar ) )
+    {
+        CalcTargetInfo();
+        ChangeNextPattern();
+    }
 }
-#endif
 
 /*
 ================
@@ -748,10 +820,29 @@ void ccBoss04::OnThinkDashCenter()
 ccBoss04::OnThinkDead
 ================
 */
-#ifdef NON_MATCHING // 00496770 OnThinkDead__8ccBoss04Fv
+#ifdef NON_MATCHING // 00496770 OnThinkDead__8ccBoss04Fv OPEN: 2 of 63 words, register/schedule: retail loads BeginDeadEffect's 2000.0f into f13 and copies it to f12; ours loads f12 and copies to f13
 void ccBoss04::OnThinkDead()
 {
-    // TODO
+    switch ( actProccess )
+    {
+    case 0:
+        moveSpd = 0;
+        ccVu0ClearVector( moveVector );
+        ccDeleteCmnd( this );
+        m_effDead = BeginDeadEffect( 2000.0f, 2000.0f );
+        actProccess++;
+        break;
+    case 1:
+        if ( m_effDead && m_effDead->m_bEnabled == 0 )
+        {
+            m_effDead = 0;
+        }
+        if ( anmStatus && m_effDead == 0 )
+        {
+            OnExit();
+        }
+        break;
+    }
 }
 #endif
 
