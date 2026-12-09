@@ -1450,21 +1450,40 @@ void ccBoss08_b::OnThinkRootDrain()
 ccBoss08_b::SetupRoot
 ================
 */
-#ifdef NON_MATCHING // 004b13e0 SetupRoot__10ccBoss08_bFv
 void ccBoss08_b::SetupRoot()
 {
-    int i;                                   // s0
-    ccBoss08Root *roots;                     // v0
-    float rp[4];                             // sp+256
-    float rndOffset[4];                      // sp+240
-    float offset[4];                         // sp+224
-    float mat2[4][4];                        // sp+160
-    float mat[4][4];                         // sp+96
-    float dist;                              // $f20
-    float tposP[4];                          // sp+80
-    // TODO
+    float tposP[4];
+    float mat[4][4];
+    float mat2[4][4];
+    float offset[4];
+    float rndOffset[4];
+    float rp[4];
+    float dist;
+    int i;
+    ccBoss08Root *roots;
+
+    ccTransPosW2P( tposP, targetPos );
+    dist = ccGetDist( posP, tposP );
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+    sceVu0RotMatrixZ( mat, mat, targetDirc );
+    sceVu0RotMatrixZ( mat2, mat, -1.5707964f );
+    roots = m_rootTbl;
+    for ( i = 0; i < 5; i++ )
+    {
+        ccVu0ClearVector( offset );
+        offset[0] = dist * ( i + 1 ) / 6.0f;
+        sceVu0ApplyMatrix( offset, mat, offset );
+        ccVu0ClearVector( rndOffset );
+        rndOffset[0] = ccRandF( 100.0f );
+        sceVu0ApplyMatrix( rndOffset, mat2, rndOffset );
+        sceVu0AddVector( offset, offset, rndOffset );
+        sceVu0AddVector( rp, posP, offset );
+        ccTransPosP2W( rp, rp );
+        sceVu0CopyVector( roots[i].pos, rp );
+        sceVu0CopyVector( roots[i].dirc, dirc );
+    }
 }
-#endif
 
 /*
 ================
