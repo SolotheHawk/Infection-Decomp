@@ -3,6 +3,18 @@
 #include "source/enesub.h"
 #include "math.h"
 #include "source/enemy.h"
+#include "sdk/libvu0.h"
+#include "system/system.h"
+#include <stdlib.h>
+#include "system/syslayer.h"
+#include "system/sysdrawenv.h"
+#include "system/libcc3d.h"
+#include "source/player.h"
+
+// GIF/DMA header templates, copied into each primitive packet
+static unsigned long cczGsPrimPoly[2] = { 0x4026400000008000, 0x5151 };
+static unsigned long cczGsPrimLine[2] = { 0x4024c00000008000, 0x5151 };
+static unsigned long cczEffGSprim[10] = { 0x1000000000000003, 0x0e, 0x73001, 0x47, 0x100000000, 0x4e, 0x44, 0x42, 0, 0 };
 
 /*
 ================
@@ -329,17 +341,61 @@ ccPrimPacket::makePacket
 ================
 */
 #ifdef NON_MATCHING // 00438580 makePacket__12ccPrimPacketF5cczQW5cczQW5cczQW5cczQWi
-void ccPrimPacket::makePacket( cczQW , cczQW , cczQW , cczQW , int k )
+void ccPrimPacket::makePacket( cczQW v1, cczQW c1, cczQW v2, cczQW c2, int k )
 {
-    cczEffDlVert *dlvt;                      // v0
-    cczEffDl *dl;                            // a1
-    unsigned int kick;                       // s0
-    //S *s;                                  // v0
-    cczQW c2;                                // sp+128
-    cczQW v2;                                // sp+112
-    cczQW c1;                                // sp+96
-    cczQW v1;                                // sp+80
-    // TODO
+    struct S
+    {
+        cczQW v1;
+        cczQW v2;
+        cczQW c1;
+        cczQW c2;
+    };
+    cczEffDlVert *dlvt;
+    cczEffDl *dl;
+    unsigned int kick;
+    S *s;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    sceVu0CopyVector( s->v1.fv, v1.fv );
+    sceVu0CopyVector( s->v2.fv, v2.fv );
+    sceVu0CopyVector( s->c1.fv, c1.fv );
+    sceVu0CopyVector( s->c2.fv, c2.fv );
+    sortZ += (float)s->v1.ui32[2];
+    sortZ += (float)s->v2.ui32[2];
+    if ( s->v1.i32[2] < 0 || s->v2.i32[2] < 0 )
+    {
+        k = 0;
+    }
+    if ( ( abs( s->v1.i32[0] - 0x8000 ) > 0x1600 && abs( s->v2.i32[0] - 0x8000 ) > 0x1600 )
+        || ( abs( s->v1.i32[1] - 0x8000 ) > 0x1200 && abs( s->v2.i32[1] - 0x8000 ) > 0x1200 ) )
+    {
+        k = 0;
+    }
+    switch ( k )
+    {
+    case 0:
+        kick = 0x8000;
+        break;
+    case 1:
+        kick = 0;
+        break;
+    }
+    dl = (cczEffDl *)( (char *)packetTop + packetSize * flip * 0x10 );
+    dlvt = dl->vert[packetNum];
+    dlvt[0].rgbaq = s->c1;
+    dlvt[0].xyz2.ui32[0] = s->v1.ui32[0];
+    dlvt[0].xyz2.ui32[1] = s->v1.ui32[1];
+    dlvt[0].xyz2.ui32[2] = s->v1.ui32[2];
+    dlvt[0].xyz2.ui32[3] = kick;
+    dlvt = dl->vert[packetNum];
+    dlvt[1].rgbaq = s->c2;
+    dlvt[1].xyz2.ui32[0] = s->v2.ui32[0];
+    dlvt[1].xyz2.ui32[1] = s->v2.ui32[1];
+    dlvt[1].xyz2.ui32[2] = s->v2.ui32[2];
+    dlvt[1].xyz2.ui32[3] = kick;
+    packetNum++;
+    ccSys->spadAdrs = (unsigned int)s;
 }
 #endif
 
@@ -351,9 +407,41 @@ ccPrimPacket::sendPacket
 #ifdef NON_MATCHING // 00438820 sendPacket__12ccPrimPacketFi
 void ccPrimPacket::sendPacket( int sw )
 {
-    unsigned int qwc;                        // v1
-    cczQW *pack;                             // v0
-    // TODO
+    cczQW *pack;
+    unsigned int qwc;
+
+    if ( packetNum > 1 )
+    {
+        pack = (cczQW *)( (char *)packetTop + packetSize * flip * 0x10 );
+        qwc = ( ( (unsigned int)( packetNum * 4 + 6 ) ) * 16 + 15 ) >> 4;
+        pack[0].ul128 = 0;
+        pack[0].ul64[0] = (unsigned int)( qwc + 0x1fffffff );
+        pack[0].ui32[2] = 0x11000000;
+        pack[0].ui32[3] = ( packetNum * 4 + 5 ) | 0x50000000;
+        pack[1].ul64[0] = cczEffGSprim[0];
+        pack[1].ul64[1] = cczEffGSprim[1];
+        pack[2].ul64[0] = cczEffGSprim[2];
+        pack[2].ul64[1] = cczEffGSprim[3];
+        cczEffGSprim[4] = ccSys->zbuf_1;
+        pack[3].ul64[0] = cczEffGSprim[4];
+        pack[3].ul64[1] = cczEffGSprim[5];
+        pack[4].ul64[0] = cczEffGSprim[6];
+        pack[4].ul64[1] = cczEffGSprim[7];
+        switch ( sw )
+        {
+        case 1:
+            pack[5].ul64[0] = cczGsPrimLine[0];
+            pack[5].ul64[1] = cczGsPrimLine[1];
+            break;
+        case 0:
+            pack[5].ul64[0] = cczGsPrimPoly[0];
+            pack[5].ul64[1] = cczGsPrimPoly[1];
+            break;
+        }
+        pack[5].ui32[0] |= packetNum;
+        sortZ = sortZ / ( 2.0f * packetNum );
+        ccLayer::active->sort.Add( sortZ, (_sceDmaTag *)pack, (_sceDmaTag *)pack );
+    }
 }
 #endif
 
@@ -365,11 +453,26 @@ ccPrimPart::setAlphaPart
 #ifdef NON_MATCHING // 004389c0 setAlphaPart__10ccPrimPartFf
 void ccPrimPart::setAlphaPart( float rate )
 {
-    int i;                                   // s1
-    float af;                                // sp+80
-    int ai;                                  // a2
-    ccPrimVert *lv;                          // s0
-    // TODO
+    ccPrimVert *lv;
+    int ai;
+    float af;
+    int i;
+
+    for ( i = 0; i < 4; i++ )
+    {
+        lv = &vert[i];
+        ai = (int)( rate * (int)( ( i & 1 ) ? ( col1 >> 24 ) : ( col0 >> 24 ) ) );
+        if ( ai > 255 )
+        {
+            ai = 255;
+        }
+        if ( ai < 0 )
+        {
+            ai = 0;
+        }
+        lv->color &= 0xffffff;
+        lv->color |= ai << 24;
+    }
 }
 #endif
 
@@ -381,7 +484,21 @@ ccPrimRadiate::ccPrimRadiate
 #ifdef NON_MATCHING // 00438ac0 __ct__13ccPrimRadiateFP13ccPrimRadInfoP6ccChar
 ccPrimRadiate::ccPrimRadiate( ccPrimRadInfo *inf, ccChar *chr )
 {
-    // TODO
+    user = 0;
+    info = 0;
+    part = 0;
+    partC = 0;
+    lgt = 0;
+    user = chr;
+    info = inf;
+    init();
+    part = new ccPrimPart[info->pnum];
+    if ( inf->type & 0x10 )
+    {
+        partC = new ccPrimPart[info->pnum];
+    }
+    lgt = new ccOmniLight;
+    init();
 }
 #endif
 
@@ -393,7 +510,21 @@ ccPrimRadiate::~ccPrimRadiate
 #ifdef NON_MATCHING // 00438c40 __dt__13ccPrimRadiateFv
 ccPrimRadiate::~ccPrimRadiate()
 {
-    // TODO
+    user = 0;
+    info = 0;
+    if ( part )
+    {
+        delete[] part;
+    }
+    if ( partC )
+    {
+        delete[] partC;
+    }
+    if ( lgt )
+    {
+        delLight();
+        delete lgt;
+    }
 }
 #endif
 
@@ -433,7 +564,10 @@ ccPrimRadiate::setLight
 #ifdef NON_MATCHING // 00439290 setLight__13ccPrimRadiateFPf
 void ccPrimRadiate::setLight( float *lp )
 {
-    // TODO
+    ccTransPosFW2LW( lp, lp );
+    lgt->SetTransMatrix( lp );
+    ccAddLight( lgt );
+    lgtFlag = 1;
 }
 #endif
 
@@ -445,7 +579,11 @@ ccPrimRadiate::delLight
 #ifdef NON_MATCHING // 00439330 delLight__13ccPrimRadiateFv
 void ccPrimRadiate::delLight()
 {
-    // TODO
+    if ( lgtFlag )
+    {
+        ccDelLight( lgt );
+        lgtFlag = 0;
+    }
 }
 #endif
 
