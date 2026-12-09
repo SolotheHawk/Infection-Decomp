@@ -2036,13 +2036,10 @@ void ccBoss05Brother::Order( int on )
 ccBoss05Brother::Affect
 ================
 */
-#ifdef NON_MATCHING // 0049e220 Affect__15ccBoss05BrotherFv OPEN: 171 of 198 words, call set: flyfont argument order and one extra word
 void ccBoss05Brother::Affect()
 {
-    float v[4];
-    ccEffectElement *eff;
-    float v2[4];
-    ccEffectElement *eff2;
+    // the debug info records it; nothing reads it
+    ccBoss05 *p = m_parent;
 
     if ( affectType == 13 )
     {
@@ -2064,22 +2061,31 @@ void ccBoss05Brother::Affect()
         switch ( base->id )
         {
         case 40:
+        {
+            float v[4];
+            ccEffectElement *eff;
+
             if ( ccSkillCheckType( affectParam[1] ) == 0 )
             {
-                eff2 = effResistantShield( this, 0, -1 );
-                if ( eff2 )
+                eff = effResistantShield( this, 0, -1 );
+                if ( eff )
                 {
-                    sceVu0CopyVector( v2, eff2->m_scale );
-                    v2[0] *= 0.5f;
-                    v2[2] *= 1.3f;
-                    sceVu0CopyVector( eff2->m_scale, v2 );
-                    sceVu0CopyVector( v2, eff2->m_offset );
-                    v2[2] += 200.0f;
-                    sceVu0CopyVector( eff2->m_offset, v2 );
+                    sceVu0CopyVector( v, eff->m_scale );
+                    v[0] *= 0.5f;
+                    v[2] *= 1.3f;
+                    sceVu0CopyVector( eff->m_scale, v );
+                    sceVu0CopyVector( v, eff->m_offset );
+                    v[2] += 200.0f;
+                    sceVu0CopyVector( eff->m_offset, v );
                 }
             }
             break;
+        }
         case 41:
+        {
+            float v[4];
+            ccEffectElement *eff;
+
             if ( ccSkillCheckType( affectParam[1] ) == 1 )
             {
                 eff = effResistantShield( this, 1, -1 );
@@ -2096,6 +2102,7 @@ void ccBoss05Brother::Affect()
             }
             break;
         }
+        }
         if ( !checkPartyAnnihilation() && !compulsionGameOver )
         {
             _DispDamage( affectParam[0] );
@@ -2110,7 +2117,6 @@ void ccBoss05Brother::Affect()
         break;
     }
 }
-#endif
 
 /*
 ================
