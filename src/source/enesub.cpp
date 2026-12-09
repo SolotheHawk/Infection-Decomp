@@ -1315,14 +1315,79 @@ ccEnemyDustCtrl::ctrl
 #ifdef NON_MATCHING // 0043aa90 ctrl__15ccEnemyDustCtrlFP10ccEntryObji
 void ccEnemyDustCtrl::ctrl( ccEntryObj *lobj, int note )
 {
-    //S *s;                                  // v0
-    short ft;                                // v0
-    short fn;                                // v0
-    int i;                                   // s3
-    ccEnemyDustInfo *info;                   // s2
-    ccEnemyDust *ldp;                        // s1
-    ccEnemy *ene;                            // s0
-    // TODO
+    struct S
+    {
+        float pos[4];
+        float spd[4];
+        float mat[4][4];
+    };
+    ccEnemy *ene;
+    ccEnemyDust *ldp;
+    ccEnemyDustInfo *info;
+    int i;
+    short fn;
+    short ft;
+    S *s;
+
+    ene = (ccEnemy *)lobj;
+    if ( ene->dispSW )
+    {
+        i = 0;
+        ldp = dsTop;
+        for ( ; i < dsNum; i++ )
+        {
+            if ( ldp )
+            {
+                info = ldp->info;
+                if ( info->anmNum == 2 || info->anmNum == 3 )
+                {
+                    if ( ene->anmNum != 2 && ene->anmNum != 3 )
+                    {
+                        goto next;
+                    }
+                }
+                else if ( ene->anmNum != info->anmNum )
+                {
+                    goto next;
+                }
+                ft = ene->frameNum;
+                if ( ft >= info->frame0 && ft <= info->frame1 )
+                {
+                    if ( info->blank == 0 )
+                    {
+                        if ( note == 0 )
+                        {
+                            goto next;
+                        }
+                    }
+                    else if ( info->frame0 != info->frame1 )
+                    {
+                        fn = info->frame0 + info->blank * ( ( ft - info->frame0 ) / info->blank );
+                        if ( fn == ldp->frameNum )
+                        {
+                            goto next;
+                        }
+                        ldp->frameNum = fn;
+                    }
+                    s = (S *)ccSys->spadAdrs;
+                    ccSys->spadAdrs = (unsigned int)( s + 1 );
+                    sceVu0CopyVector( s->spd, ene->dirc );
+                    sceVu0UnitMatrix( s->mat );
+                    sceVu0RotMatrix( s->mat, s->mat, s->spd );
+                    sceVu0CopyVector( s->spd, info->opos );
+                    sceVu0ApplyMatrix( s->spd, s->mat, s->spd );
+                    sceVu0CopyVector( s->pos, ene->pos );
+                    ccTransPosFW2LW( s->pos, s->pos );
+                    sceVu0AddVector( s->pos, s->pos, s->spd );
+                    s->pos[3] = 1.0f;
+                    ccEnemyEffDustRing( s->pos, info->scale, info->radius, info->div, info->life, ene->eneSmoke );
+                    ccSys->spadAdrs = (unsigned int)s;
+                }
+next:
+                ldp = ldp->next;
+            }
+        }
+    }
 }
 #endif
 
