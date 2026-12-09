@@ -1200,7 +1200,7 @@ void ccBoss08::OnThinkBodyPress()
 ccBoss08::OnThinkDie
 ================
 */
-#ifdef NON_MATCHING // 004a91f0 OnThinkDie__8ccBoss08Fv OPEN: 96 of 248 words, size: EntryFlash3's float arguments (mtc1 stall, AGENTS.md, inline context); retail reads m_stageEff before scFadeDef
+#ifdef NON_MATCHING // 004a91f0 OnThinkDie__8ccBoss08Fv OPEN: 97 of 248 words, size: EntryFlash3's float arguments (mtc1 stall, AGENTS.md, inline context); retail reads m_stageEff before scFadeDef
 void ccBoss08::OnThinkDie()
 {
     float p[4];
