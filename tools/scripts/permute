@@ -309,7 +309,7 @@ while [ $level -lt 2 ] && [ -n "$(printf '%s' "$tq" | tr -d '\n ')" ]; do
     case "$seen" in *" $t "*) continue ;; esac
     case $t in permuter_*) continue ;; esac
     ty=$(dtype "$t")
-    if [ -n "$ty" ] && ! grep -qE "^typedef [^;]* $t;\$" "$tmp/typedefs.txt"; then
+    if [ -n "$ty" ] && ! grep -qE "^typedef [^;]* $t(\[[^]]*\])*;\$" "$tmp/typedefs.txt"; then
       seen+="$t "
       tdefs+="typedef struct $t $t;"$'\n'
       body_=$(fields "$t")
@@ -322,9 +322,9 @@ while [ $level -lt 2 ] && [ -n "$(printf '%s' "$tq" | tr -d '\n ')" ]; do
       body_=$(printf '%s\n' "$body_" | awk 'NF')
       [ -n "$body_" ] && sdefs+="struct $t"$'\n'"{"$'\n'"$(printf '%s\n' "$body_" | sed 's/$/;/')"$'\n'"};"$'\n'
       [ -n "$body_" ] && while IFS= read -r fl; do tq+=$(typenames "$fl")$'\n'; done <<<"$body_"
-    elif grep -qE "^typedef [^;]* $t;\$" "$tmp/typedefs.txt"; then
+    elif grep -qE "^typedef [^;]* $t(\[[^]]*\])*;\$" "$tmp/typedefs.txt"; then
       seen+="$t "
-      d=$(grep -E "^typedef [^;]* $t;\$" "$tmp/typedefs.txt" | head -1)
+      d=$(grep -E "^typedef [^;]* $t(\[[^]]*\])*;\$" "$tmp/typedefs.txt" | head -1)
       tdefs+="$d"$'\n'; addtypes "$(printf '%s' "$d" | sed -E 's/^typedef//')"
     elif grep -qxF "$t" <<<"$declared"; then
       seen+="$t "; tdefs+="typedef int $t;"$'\n'
@@ -338,8 +338,8 @@ for pass in 1 2 3 4; do
   cur=$(printf '%s' "$tq" | sort -u); tq=""
   for t in $cur; do
     case "$seen" in *" $t "*) continue ;; esac
-    if grep -qE "^typedef [^;]* $t;\$" "$tmp/typedefs.txt"; then
-      seen+="$t "; d=$(grep -E "^typedef [^;]* $t;\$" "$tmp/typedefs.txt" | head -1)
+    if grep -qE "^typedef [^;]* $t(\[[^]]*\])*;\$" "$tmp/typedefs.txt"; then
+      seen+="$t "; d=$(grep -E "^typedef [^;]* $t(\[[^]]*\])*;\$" "$tmp/typedefs.txt" | head -1)
       tdefs+="$d"$'\n'; addtypes "$(printf '%s' "$d" | sed -E 's/^typedef//')"
     elif [ -n "$(dtype "$t")" ]; then seen+="$t "; tdefs+="typedef struct $t $t;"$'\n'
     elif grep -qxF "$t" <<<"$declared"; then seen+="$t "; tdefs+="typedef int $t;"$'\n'
@@ -353,7 +353,18 @@ pretend=$(printf '%s%s%s' "$tdefs" "$sdefs" "$decls" | awk 'NF && !(($0 ~ /^(typ
        END { for (i = 1; i <= NR; i++) { t = l[i]
                if (t ~ /^typedef struct [A-Za-z_][A-Za-z0-9_]* [A-Za-z_][A-Za-z0-9_]*;$/) { split(t, w, /[ ;]/); if (w[4] in self) continue }
                if (t ~ /^extern [A-Za-z_][A-Za-z0-9_]* [A-Za-z_][A-Za-z0-9_]*;$/) { split(t, w, /[ ;]/); if (w[2] == w[3]) continue }
-               print t } }')
+               print t } }' |
+  # a name declared both as a typedef and as a function or variable (a type `Init` and a method `Init`): the
+  # body uses the declaration, so the typedef goes
+  awk '{ l[NR] = $0 }
+       /^extern / { t = $0; if (match(t, /\(\*[A-Za-z_][A-Za-z0-9_]*\)/)) n = substr(t, RSTART + 2, RLENGTH - 3)
+                    else { sub(/[[(;].*$/, "", t); n = t; sub(/^.*[^A-Za-z0-9_]/, "", n) }
+                    ext[n] = 1 }
+       END { for (i = 1; i <= NR; i++) { t = l[i]
+               if (t ~ /^typedef [^(]*;$/) { n = t; sub(/(\[[^]]*\])*;$/, "", n); sub(/^.*[^A-Za-z0-9_]/, "", n); if (n in ext) continue }
+               print t } }' |
+  # a reference parameter in a declaration: a pointer to the parser, which only reads the declarations
+  sed -E '/^extern .*\(/ s/[[:space:]]*&[[:space:]]*/ */g')
 [ "$isctor" = 1 ] && pretend=$(printf '%s\ntypedef int permuter_ctor;' "$pretend")
 printf '%s' "$fn" | grep -qE '\bbool\b' && pretend=$(printf '%s\ntypedef int bool;' "$pretend")
 
@@ -369,7 +380,9 @@ printf '%s' "$pre" | grep -q 'PERM_' && { echo "permute: PERM_ appears in the un
   echo ")"
   [ -n "$pretend" ] && printf 'PERM_PRETEND(\n%s\n)\n' "$pretend"
   printf '%s\n' "$fn"
-} > "$out/base.c"
+} | # bytes past ASCII (Shift-JIS strings) as octal escapes: the permuter reads its input as UTF-8, and the
+  # compiler emits the same bytes from either spelling
+  perl -pe 's/([\x80-\xff])/sprintf("\\%03o", ord($1))/ge' > "$out/base.c"
 
 # compile.sh
 R=$ROOT

@@ -5,8 +5,30 @@
 # The first run builds build/ghidra/ (each image imported and analyzed once, several minutes); later runs only
 # decompile. Ghidra 12.2 with the ghidra-emotionengine-reloaded extension (R5900) and its own JDK live in
 # tools/ghidra/ (git-ignored).
+#
+# decompile -u [UNIT...]  every function not yet matched (all units, or the units named), drafted ahead of time
+#                         into build/drafts/<unit>/<symbol>.c, unattended (no AI; an hour or more for all of them).
+#                         "Not matched" is anything build/report.tsv doesn't list as MATCH: run make first.
+#                         A later `decompile SYMBOL` prints the saved draft instead of starting Ghidra (-f: fresh).
 source "$(dirname "$0")/common.sh"
-[ $# -gt 0 ] || { echo "usage: decompile SYMBOL..."; exit 2; }
+DRAFTS=$ROOT/build/drafts
+mode=one fresh=0
+case $1 in -u) mode=all; shift ;; -f) fresh=1; shift ;; esac
+[ $mode = all ] || [ $# -gt 0 ] || { echo "usage: decompile [-f] SYMBOL...  |  decompile -u [UNIT...]"; exit 2; }
+
+# saved drafts first: print them and stop when every symbol has one
+if [ $mode = one ] && [ $fresh = 0 ]; then
+  files=()
+  for s in "$@"; do
+    f=$(ls "$DRAFTS"/*/*/"$s.c" 2>/dev/null | head -1)
+    [ -n "$f" ] || { files=(); break; }
+    files+=("$f")
+  done
+  if [ ${#files[@]} -gt 0 ]; then
+    for f in "${files[@]}"; do cat "$f"; echo; done
+    exit 0
+  fi
+fi
 GH=$(ls -d "$ROOT"/tools/ghidra/ghidra_*_PUBLIC 2>/dev/null | tail -1)
 [ -x "$GH/support/analyzeHeadless" ] || { echo "decompile: no Ghidra in tools/ghidra/"; exit 2; }
 JAVA_HOME=$(ls -d "$ROOT"/tools/ghidra/jdk-* 2>/dev/null | tail -1); export JAVA_HOME PATH=$JAVA_HOME/bin:$PATH
@@ -46,6 +68,32 @@ ensure() {
   fi
   echo "$prog"
 }
+
+if [ $mode = all ]; then
+  [ -s build/report.tsv ] || { echo "decompile: no build/report.tsv (run make, then tools/scripts/report)"; exit 2; }
+  tools/scripts/report >/dev/null || exit 1
+  units=" $* "
+  list=$(awk -F'\t' -v units="$units" 'FNR == NR { if ($3 == "MATCH") ok[$2] = 1; next }
+           ($5 == "game" || $5 == "inline") && !($7 in ok) && (units == "  " || index(units, " " $4 " ")) { print $1 "\t" $2 "\t" $4 "\t" $7 }' \
+           build/report.tsv "$FT")
+  [ -n "$list" ] || { echo "decompile: nothing left to draft"; exit 0; }
+  echo "decompile: drafting $(echo "$list" | wc -l) functions into build/drafts/"
+  for o in $(echo "$list" | cut -f1 | sort -u); do
+    prog=$(ensure "$o") || exit 1
+    rows=$(echo "$list" | awk -F'\t' -v o="$o" '$1 == o')
+    echo "decompile: $prog, $(echo "$rows" | wc -l) functions ($(date +%H:%M))"
+    : > "$PROJ/last.out"
+    headless -process "$prog" -noanalysis -readOnly -postScript Decompile.java $(echo "$rows" | cut -f2) ||
+      { echo "decompile: run failed ($PROJ/last.out)"; exit 1; }
+    # split the "==== address name" ... "==== end" blocks into one file per function
+    awk -F'\t' -v d="$DRAFTS" 'FNR == NR { u = $3; sub(/\.[^.\/]*$/, "", u); path[$2] = d "/" u "/" $4 ".c"; next }
+         /^==== end/ { if (f) close(f); f = ""; next }
+         /^==== / { f = path[$2]; if (f) { dir = f; sub(/\/[^\/]*$/, "", dir); system("mkdir -p \"" dir "\""); printf "" > f } next }
+         f { print >> f }' <(echo "$rows") FS=' ' "$PROJ/last.out"
+  done
+  echo "decompile: done: $(find "$DRAFTS" -name '*.c' | wc -l) drafts in build/drafts/"
+  exit 0
+fi
 
 # each argument to "overlay<TAB>address": the mangled symbol first, a plain name only when it names one function
 declare -A want
