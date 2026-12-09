@@ -92,6 +92,14 @@ static inline int ccEntryScreenFlash3( int t0, int t1, int t2, int c0 )
     return scFadeDef->EntryFlash3( t0, t1, t2, c0, 0, 0, 512.0f, 384.0f );
 }
 
+// invented name: gives a coordinate a local matrix (retail inlines it,
+// holding the coordinate across the copy)
+static inline void ccSetCoordMatrix( ccCoord *coord, float (*mat)[4] )
+{
+    sceVu0CopyMatrix( coord->matrix, mat );
+    coord->matCalcSW = 1;
+}
+
 static int boss08BNormalActTbl[21] =
 {
     2, 60, 4, 1, 2, 90, 17, 2,
@@ -578,15 +586,41 @@ void ccBoss08_b::ChangeAction( short n, short forbid, int af )
 ccBoss08_b::PreDrawAnm
 ================
 */
-#ifdef NON_MATCHING // 004acf40 PreDrawAnm__10ccBoss08_bFv
 void ccBoss08_b::PreDrawAnm()
 {
-    ccObj *obj;                              // v0
-    // ccObj *obj;                              // v0
-    unsigned char banm;                      // v0
-    // TODO
+    unsigned char banm;
+
+    banm = actNum == 4 && actProccess;
+    if ( !banm )
+    {
+        anmStatus = anm->AnimateForward();
+    }
+    anm->SetMatrix_PosRotZYX( pos, dirc );
+    if ( m_bBarriar )
+    {
+        if ( m_flashBarrierFlag )
+        {
+            m_barriarAnmStatus = m_anmBarrier->AnimateForward();
+            if ( !m_barriarAnmStatus )
+            {
+                ccObj *obj;
+
+                obj = (ccObj *)anm->GetSubstAdrsF( "OBJ_ex8body2", 0 );
+                ccSetCoordMatrix( m_anmBarrier, obj->lwMatrix );
+                m_anmBarrier->localtp = setTransparency;
+                m_anmBarrier->Draw();
+                return;
+            }
+            m_flashBarrierFlag = 0;
+        }
+        ccObj *obj;
+
+        obj = (ccObj *)anm->GetSubstAdrsF( "OBJ_ex8body2", 0 );
+        ccSetCoordMatrix( m_cmpBarrier, obj->lwMatrix );
+        m_cmpBarrier->SetTransparency( setTransparency );
+        m_cmpBarrier->Draw( 1.0f );
+    }
 }
-#endif
 
 /*
 ================
