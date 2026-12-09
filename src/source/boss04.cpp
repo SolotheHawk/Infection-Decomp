@@ -361,23 +361,119 @@ void ccBoss04::Think()
 ccBoss04::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 004927d0 ExecPatternIndex__8ccBoss04FPii
+#ifdef NON_MATCHING // 004927d0 ExecPatternIndex__8ccBoss04FPii OPEN: 244 of 371 words, register/schedule: retail loads the constant 1 into v1 before the moveSpd store and reuses it for index = 1 and m_reservePred = 1 (one word more than ours); the locals an, af and a ccChar target are recorded but unused here
 int ccBoss04::ExecPatternIndex( int *patTbl, int index )
 {
-    int s[3];                                // sp+160
-    int i;                                   // s2
-    int chNum;                               // s1
-    ccChar * chTbl[3];                       // sp+144
-    ccChar *ch;                              // v0
-    int n;                                   // v0
-    int target;                              // v0
-    int id;                                  // v0
-    // ccChar *target;                          // v0
-    short an;                                // v0
-    int af;                                  // v1
-    int pattern;                             // s0
-    int _index;                              // s7
-    // TODO
+    int pattern;
+    int _index;
+    int target;
+    int id;
+    int n;
+    ccChar *chTbl[3];
+    int chNum;
+    int i;
+    ccChar *ch;
+
+    _index = index;
+    pattern = patTbl[index++];
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    if ( pattern == -1 )
+    {
+        index = 1;
+        pattern = patTbl[0];
+    }
+    patNum = pattern;
+    switch ( pattern )
+    {
+    case 14:
+        m_reservePred = 1;
+        ChangeAction( 3, 3, 4 );
+        break;
+    case 15:
+        ChangeAction( 5, 3, 4 );
+        m_reservePred = 0;
+        break;
+    case 9:
+    case 11:
+    case 10:
+        if ( pattern == 9 || pattern == 10 )
+        {
+            target = patTbl[index++];
+            if ( target < 0 )
+            {
+                abs( ccRand() );
+                chNum = 0;
+                for ( i = 0; i < 3; i++ )
+                {
+                    ch = ccPartyManager.memberChar[i];
+                    if ( ccCheckTarget( ch ) && ch->condition.dead != 0 )
+                    {
+                        chTbl[chNum++] = ch;
+                    }
+                }
+                if ( chNum == 0 )
+                {
+                    ExecPattern( 2, -1, 0, 0 );
+                    return index;
+                }
+                n = abs( ccRand() );
+                targetChar = chTbl[n % chNum];
+            }
+            else
+            {
+                targetChar = SelectTarget( target, 999999.0f );
+            }
+        }
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            targetChar = SelectTarget( 3, 999999.0f );
+            if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+            {
+                ExecPattern( 2, 30, 0, 0 );
+                return _index;
+            }
+        }
+        CalcTargetInfo();
+        if ( pattern == 10 )
+        {
+            int s[3] = { 157, 158, 160 };
+
+            id = s[abs( ccRand() % 3 )];
+            ChangeAction( 24, 3, 4 );
+        }
+        else
+        {
+            id = patTbl[index++];
+            ccItemSkillRequest( this, pattern == 9 ? targetChar : this, id,
+                                1 );
+            ExecPattern( 2, -2, 0, 0 );
+        }
+        break;
+    case 1:
+        if ( !CheckEpitaph() )
+        {
+            ChangeAction( 4, 3, 4 );
+        }
+        else
+        {
+            ChangeAction( 13, 3, 4 );
+        }
+        break;
+    case 16:
+        ChangeAction( 6, 3, 4 );
+        break;
+    case 17:
+        ChangeAction( 22, 3, 4 );
+        break;
+    case 18:
+        ChangeAction( 25, 3, 4 );
+        break;
+    default:
+        index = ccBoss::ExecPatternIndex( patTbl, _index );
+        break;
+    }
+    return index;
 }
 #endif
 
