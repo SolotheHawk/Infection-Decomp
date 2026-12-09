@@ -832,34 +832,98 @@ void ccNavi::SetDungeonMapInfo()
 ccNavi::PathFindingInDungeon
 ================
 */
-#ifdef NON_MATCHING // 005148e0 PathFindingInDungeon__6ccNaviFPfPf
 int ccNavi::PathFindingInDungeon( float *s, float *g )
 {
-    float g2[4];                             // sp+96
-    float s2[4];                             // sp+80
-    // TODO
+    float s2[4];
+    float g2[4];
+
+    worldman->Get2DPos( s, s2 );
+    worldman->Get2DPos( g, g2 );
+    return PathFindingInDungeon( s2[0], s2[1], g2[0], g2[1] );
 }
-#endif
 
 /*
 ================
 ccNavi::PathFindingInDungeon
 ================
 */
-#ifdef NON_MATCHING // 005149a0 PathFindingInDungeon__6ccNaviFiiii
 int ccNavi::PathFindingInDungeon( int sx, int sy, int gx, int gy )
 {
-    ccPath linkTbl;                          // sp+112
-    unsigned char *t;                        // v0
-    int n;                                   // v0
-    int ty;                                  // v0
-    int tx;                                  // v0
-    int y;                                   // a2
-    int x;                                   // v0
-    int result;                              // v0
-    // TODO
+    int result;
+    int x;
+    int y;
+    int tx;
+    int ty;
+    int n;
+    unsigned char *t;
+    ccPath linkTbl;
+
+    if ( bufFlag == 0 )
+    {
+        return -1;
+    }
+    if ( game->area == 2 )
+    {
+        if ( sx == gx && sy == gy )
+        {
+            return 0;
+        }
+        if ( sx < mapX || sx > mapX + mapS - 1 || sy < mapY || sy > mapY + mapS - 1
+             || gx < mapX || gx > mapX + mapS - 1 || gy < mapY || gy > mapY + mapS - 1 )
+        {
+            return 0;
+        }
+        if ( ( buf[gx * 256 + gy] & 0xf ) == 0 )
+        {
+            return -1;
+        }
+        t = worldman->Get2DMapPtr();
+        if ( t != 0 )
+        {
+            for ( x = mapX; x < mapX + mapS; x++ )
+            {
+                for ( y = mapY; y < mapY + mapS; y++ )
+                {
+                    buf2[x * 256 + y] = -1;
+                    buf[x * 256 + y] &= 0xf;
+                }
+            }
+            buf2[sx * 256 + sy] = 0;
+            buf2[gx * 256 + gy] = -2;
+            n = HeuristicType1( buf2 );
+            if ( n != 0 )
+            {
+                gx = n & 0xffff;
+                gy = n >> 16;
+                result = 2;
+                if ( sx == gx && sy == gy )
+                {
+                    return result;
+                }
+                return result;
+            }
+            if ( ShortPath( buf2, gx, gy ) == 0 )
+            {
+                return 0;
+            }
+            if ( MakeBeaconTbl( &linkTbl, buf2, gx, gy ) == 0 )
+            {
+                return 0;
+            }
+            SetBeacon( &linkTbl );
+            name = 0;
+            landmark = 0;
+            startX = sx;
+            startY = sy;
+            goalX = gx;
+            goalY = gy;
+            finishFlag = 0;
+            ccFree( linkTbl.pos );
+            return 1;
+        }
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
@@ -869,14 +933,66 @@ ccNavi::HeuristicType1
 #ifdef NON_MATCHING // 00514cc0 HeuristicType1__6ccNaviFPs
 int ccNavi::HeuristicType1( short *bp )
 {
-    int result;                              // v0
-    int m;                                   // v0
-    int n;                                   // v0
-    int y;                                   // s3
-    int x;                                   // s2
-    int b;                                   // s1
-    int a;                                   // s0
-    // TODO
+    int a;
+    int b;
+    int x;
+    int y;
+    int n;
+    int m;
+
+    b = 0;
+    do
+    {
+        for ( x = mapX; x < mapX + mapS; x++ )
+        {
+            for ( y = mapY; y < mapY + mapS; y++ )
+            {
+                a = bp[x * 256 + y];
+                if ( a == -2 && LinkNum( bp, x, y ) > 1 )
+                {
+                    return 0;
+                }
+                if ( a != b )
+                {
+                    continue;
+                }
+                n = y - 1;
+                if ( n >= 0 )
+                {
+                    if ( bp[x * 256 + n] == -1 && buf[x * 256 + n] != 0 )
+                    {
+                        bp[x * 256 + n] = b + 1;
+                    }
+                }
+                m = x + 1;
+                if ( m < 256 )
+                {
+                    if ( bp[m * 256 + y] == -1 && buf[m * 256 + y] != 0 )
+                    {
+                        bp[m * 256 + y] = b + 1;
+                    }
+                }
+                n = y + 1;
+                if ( n < 256 )
+                {
+                    if ( bp[x * 256 + n] == -1 && buf[x * 256 + n] != 0 )
+                    {
+                        bp[x * 256 + n] = b + 1;
+                    }
+                }
+                m = x - 1;
+                if ( m >= 0 )
+                {
+                    if ( bp[m * 256 + y] == -1 && buf[m * 256 + y] != 0 )
+                    {
+                        bp[m * 256 + y] = b + 1;
+                    }
+                }
+            }
+        }
+        b++;
+    } while ( b < mapS * 14 / 10 );
+    return 0;
 }
 #endif
 
@@ -885,13 +1001,42 @@ int ccNavi::HeuristicType1( short *bp )
 ccNavi::ShortPath
 ================
 */
-#ifdef NON_MATCHING // 00514f60 ShortPath__6ccNaviFPsii
 int ccNavi::ShortPath( short *bp, int x, int y )
 {
-    int a;                                   // v0
-    // TODO
+    int a;
+
+    do
+    {
+        a = MinimumLinkDirc( bp, x, y );
+        if ( a == -1 )
+        {
+            return 0;
+        }
+        buf[x * 256 + y] |= 0x80;
+        switch ( a )
+        {
+        case 0:
+            y--;
+            break;
+        case 1:
+            x++;
+            break;
+        case 2:
+            y++;
+            break;
+        case 3:
+            x--;
+            break;
+        }
+        a = bp[x * 256 + y];
+        if ( a == 0 )
+        {
+            buf[x * 256 + y] |= 0x80;
+            return 1;
+        }
+    } while ( ( a & 0x80 ) == 0 );
+    return 0;
 }
-#endif
 
 /*
 ================
