@@ -13,6 +13,8 @@
 #include "source/camera.h"
 #include "source/calc.h"
 #include "source/effect.h"
+#include "source/hit.h"
+#include "system/libhit.h"
 #include "source/world_man.h"
 #include "system/sysview.h"
 
@@ -1069,13 +1071,28 @@ void ccPrimRadiate::main()
 ccCheckDustColor
 ================
 */
-#ifdef NON_MATCHING // 0043a250 ccCheckDustColor__FP6ccChar
+#ifdef NON_MATCHING // 0043a250 ccCheckDustColor__FP6ccChar OPEN: 27 of 85 words, control flow: retail lays the 116 block before the 117 block
 int ccCheckDustColor( ccChar *tp )
 {
-    float p[4];                              // sp+16
-    int ha;                                  // v0
-    int c;                                   // v0
-    // TODO
+    float p[4];
+    int ha;
+    int c;
+
+    sceVu0CopyVector( p, tp->pos );
+    ccLandHitCheck( p, 0x20000000 );
+    ha = checkHitResultAttlibute() & 0xf0f0f0;
+    if ( ha == 0xb0c000 || ha == 0xc0d000 || ha == 0x60b0d0 || ha == 0x70c0e0 || ha == 0x8080f0
+        || ( ha != 0x304050 && ha != 0x405060 && ha != 0x507080 && ha != 0x7090a0 && ha != 0x90b0c0
+            && ha != 0xc0c0c0 && ha != 0xd0d0d0 && ha != 0xe0e0e0 && ha != 0x404040
+            && ha != 0x505050 && ha != 0x606060 ) )
+    {
+        c = 117;
+    }
+    else
+    {
+        c = 116;
+    }
+    return c;
 }
 #endif
 
