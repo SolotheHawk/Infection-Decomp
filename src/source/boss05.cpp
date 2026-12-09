@@ -87,6 +87,13 @@ static int boss05EpitaphActTbl[26] =
     19, -1,
 };
 
+// invented name: whether the effect manager still holds eff (retail loads the
+// argument before the manager)
+static inline unsigned char ccBoss05EffValid( ccIBossEff *eff )
+{
+    return _g_bossEffManager->IsValidAdrs( eff );
+}
+
 // invented name: fades a brother (retail inlines it into OnThinkKerse)
 static inline void ccBoss05SetTransparency( ccBoss05Brother *br, float t )
 {
@@ -180,7 +187,6 @@ void ccThBoss05( ccTscb *tscb )
 ccBoss05::ccBoss05
 ================
 */
-#ifdef NON_MATCHING // 00497010 __ct__8ccBoss05Fv
 ccBoss05::ccBoss05()
 {
     float tr[4];
@@ -234,14 +240,12 @@ ccBoss05::ccBoss05()
     ChangeAction( 0, 0, 4 );
     SetPatternMode( 0 );
 }
-#endif
 
 /*
 ================
 ccBoss05::~ccBoss05
 ================
 */
-#ifdef NON_MATCHING // 004974b0 __dt__8ccBoss05Fv
 ccBoss05::~ccBoss05()
 {
     delete anm;
@@ -249,14 +253,12 @@ ccBoss05::~ccBoss05()
     delete clump;
     delete[] (ccBoss05Brother *)slaveCtrl[0];
 }
-#endif
 
 /*
 ================
 ccBoss05::CalcRealEx
 ================
 */
-#ifdef NON_MATCHING // 00497580 CalcRealEx__8ccBoss05Fi
 void ccBoss05::CalcRealEx( int flag )
 {
     int siz;
@@ -301,14 +303,12 @@ void ccBoss05::CalcRealEx( int flag )
         DispConditionEffect();
     }
 }
-#endif
 
 /*
 ================
 ccBoss05::TransPosB2W
 ================
 */
-#ifdef NON_MATCHING // 004977e0 TransPosB2W__8ccBoss05FPfPf
 void ccBoss05::TransPosB2W( float *o, float *i )
 {
     float pvec[4];
@@ -319,20 +319,17 @@ void ccBoss05::TransPosB2W( float *o, float *i )
     sceVu0TransMatrix( mat, mat, pvec );
     sceVu0ApplyMatrix( o, mat, i );
 }
-#endif
 
 /*
 ================
 ccBoss05::PreDrawAnm
 ================
 */
-#ifdef NON_MATCHING // 00497860 PreDrawAnm__8ccBoss05Fv
 void ccBoss05::PreDrawAnm()
 {
     anmStatus = anm->AnimateForward();
     anm->SetMatrix_PosRotZYX( pos, dirc );
 }
-#endif
 
 /*
 ================
@@ -364,7 +361,6 @@ int ccBoss05::ExecPatternIndex( int *patTbl, int index )
 ccBoss05::SetPatternMode
 ================
 */
-#ifdef NON_MATCHING // 00497f20 SetPatternMode__8ccBoss05Fi
 void ccBoss05::SetPatternMode( int m )
 {
     int *tbl;
@@ -386,7 +382,6 @@ void ccBoss05::SetPatternMode( int m )
     m_patMode = m;
     patIndex = ExecPatternIndex( tbl, 0 );
 }
-#endif
 
 /*
 ================
@@ -420,12 +415,10 @@ int ccBoss05::IsValidArea( float *_posP )
 ccBoss05::Affect
 ================
 */
-#ifdef NON_MATCHING // 00498100 Affect__8ccBoss05Fv
 void ccBoss05::Affect()
 {
     // TODO
 }
-#endif
 
 /*
 ================
@@ -538,7 +531,6 @@ void ccBoss05::Main()
 ccBoss05::Move
 ================
 */
-#ifdef NON_MATCHING // 00498500 Move__8ccBoss05Fv
 void ccBoss05::Move()
 {
     float spd;
@@ -553,14 +545,12 @@ void ccBoss05::Move()
     sceVu0AddVector( posP, posP, moveVector );
     ccTransPosP2W( pos, posP );
 }
-#endif
 
 /*
 ================
 ccBoss05::ChangeAction
 ================
 */
-#ifdef NON_MATCHING // 004985c0 ChangeAction__8ccBoss05Fssi
 void ccBoss05::ChangeAction( short act, short forbid, int af )
 {
     ccBoss::ChangeAction( act, forbid, af );
@@ -569,14 +559,12 @@ void ccBoss05::ChangeAction( short act, short forbid, int af )
     m_actSubCount = 0;
     m_actSubProccess = 0;
 }
-#endif
 
 /*
 ================
 ccBoss05::Think
 ================
 */
-#ifdef NON_MATCHING // 00498670 Think__8ccBoss05Fv
 void ccBoss05::Think()
 {
     switch ( actNum )
@@ -643,14 +631,12 @@ void ccBoss05::Think()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss05::OnThinkNeutral
 ================
 */
-#ifdef NON_MATCHING // 004987f0 OnThinkNeutral__8ccBoss05Fv
 void ccBoss05::OnThinkNeutral()
 {
     moveSpd = 0;
@@ -683,27 +669,23 @@ void ccBoss05::OnThinkNeutral()
         ChangeNextPattern();
     }
 }
-#endif
 
 /*
 ================
 ccBoss05::OnThinkDrain
 ================
 */
-#ifdef NON_MATCHING // 00498940 OnThinkDrain__8ccBoss05Fv
 void ccBoss05::OnThinkDrain()
 {
     ChangeAction( 12, 3, 4 );
     SetPatternMode( 2 );
 }
-#endif
 
 /*
 ================
 ccBoss05::OnThinkDead
 ================
 */
-#ifdef NON_MATCHING // 004989f0 OnThinkDead__8ccBoss05Fv
 void ccBoss05::OnThinkDead()
 {
     float posB[4];
@@ -758,14 +740,12 @@ void ccBoss05::OnThinkDead()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss05::OnThinkEscape
 ================
 */
-#ifdef NON_MATCHING // 00498e20 OnThinkEscape__8ccBoss05Fv
 void ccBoss05::OnThinkEscape()
 {
     float md;
@@ -834,7 +814,6 @@ void ccBoss05::OnThinkEscape()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -861,7 +840,6 @@ void ccBoss05::OnThinkDmg()
 ccBoss05::OnThinkKerse
 ================
 */
-#ifdef NON_MATCHING // 004991b0 OnThinkKerse__8ccBoss05Fv
 void ccBoss05::OnThinkKerse()
 {
     switch ( actProccess )
@@ -1012,7 +990,6 @@ void ccBoss05::OnThinkKerse()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -1398,56 +1375,110 @@ void ccBoss05Brother::Move()
 ccBoss05Brother::Main
 ================
 */
-#ifdef NON_MATCHING // 0049ca20 Main__15ccBoss05BrotherFv
 void ccBoss05Brother::Main()
 {
-    // TODO
+    ccBoss::Main();
+    condition.hold = 0;
+    if ( m_parent->lockPlayer )
+    {
+        if ( ( (ccBossParam *)personality )->PPcount > 0 )
+        {
+            ( (ccBossParam *)personality )->PPcount++;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBoss05Brother::Think
 ================
 */
-#ifdef NON_MATCHING // 0049ca90 Think__15ccBoss05BrotherFv
 void ccBoss05Brother::Think()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        OnThinkNeutral();
+        break;
+    case 12:
+        OnThinkEpitaph();
+        break;
+    case 4:
+        OnThinkWave();
+        break;
+    case 21:
+        OnThinkTornade();
+        break;
+    case 14:
+        OnThinkDead();
+        break;
+    case 13:
+        OnThinkEpitaphWave();
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss05Brother::OnThinkNeutral
 ================
 */
-#ifdef NON_MATCHING // 0049cb50 OnThinkNeutral__15ccBoss05BrotherFv
 void ccBoss05Brother::OnThinkNeutral()
 {
-    float mat[4][4];                         // sp+48
-    ccBoss05 *parent;                        // v1
-    float vm[4];                             // sp+32
-    float centerDirc;                        // sp+112
-    // TODO
+    float vm[4];
+    float mat[4][4];
+    ccBoss05 *parent;
+    float centerDirc;
+
+    parent = (ccBoss05 *)master;
+    moveSpd = 0;
+    if ( stop || condition.hold != 0 )
+    {
+        m_sendMsgFlag[3] = 1;
+        m_parent->SendMessage( this, 3 );
+    }
+    else
+    {
+        sceVu0CopyVector( vm, parent->posP );
+        centerDirc = ccGetDirc( posP, vm );
+        ccSetDirc( &dirc[2], centerDirc, 256 );
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, 0.017453292f );
+        sceVu0ApplyMatrix( m_posB, mat, m_posB );
+        m_posB[3] = 1.0f;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss05Brother::OnThinkEpitaph
 ================
 */
-#ifdef NON_MATCHING // 0049cc50 OnThinkEpitaph__15ccBoss05BrotherFv
 void ccBoss05Brother::OnThinkEpitaph()
 {
-    float mat[4][4];                         // sp+48
-    ccBoss05 *parent;                        // v0
-    float vm[4];                             // sp+32
-    float centerDirc;                        // sp+112
-    // TODO
+    float vm[4];
+    float mat[4][4];
+    ccBoss05 *parent;
+    float centerDirc;
+
+    parent = (ccBoss05 *)master;
+    moveSpd = 0;
+    sceVu0CopyVector( vm, parent->posP );
+    centerDirc = ccGetDirc( posP, vm );
+    ccSetDirc( &dirc[2], centerDirc, 256 );
+    if ( stop || condition.hold != 0 )
+    {
+        m_sendMsgFlag[3] = 1;
+        m_parent->SendMessage( this, 3 );
+    }
+    else
+    {
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, 0.017453292f );
+        sceVu0ApplyMatrix( m_posB, mat, m_posB );
+        m_posB[3] = 1.0f;
+    }
 }
-#endif
 
 /*
 ================
@@ -1513,24 +1544,64 @@ void ccBoss05Brother::OnThinkWave()
 ccBoss05Brother::OnThinkDead
 ================
 */
-#ifdef NON_MATCHING // 0049df00 OnThinkDead__15ccBoss05BrotherFv
 void ccBoss05Brother::OnThinkDead()
 {
-    // TODO
+    switch ( actProccess )
+    {
+    case 0:
+        m_effDead = ccGetBossEffAdrs( ccBossEffDeadCreate( pos, pos, 0 ) );
+        ccDeleteCmnd( this );
+        actProccess++;
+        break;
+    case 1:
+        if ( !ccBoss05EffValid( m_effDead ) )
+        {
+            m_sendMsgFlag[4] = 1;
+            m_parent->SendMessage( this, 4 );
+            OnExit();
+            m_effDead = 0;
+            actProccess++;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss05Brother::Order
 ================
 */
-#ifdef NON_MATCHING // 0049e020 Order__15ccBoss05BrotherFi
 void ccBoss05Brother::Order( int on )
 {
-    // TODO
+    switch ( on )
+    {
+    case 0:
+    case 15:
+        ChangeAction( 0, 1, 4 );
+        break;
+    case 4:
+        m_bWaveEnd = 0;
+        anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunkAdrsF( "ANM_xx11wave", 0 ), 0 );
+        ChangeAction( 4, 3, 4 );
+        break;
+    case 3:
+    case 5:
+        ChangeAction( 15, 3, 4 );
+        break;
+    case 14:
+        ChangeAction( 14, 3, 4 );
+        break;
+    case 21:
+        ChangeAction( 21, 3, 4 );
+        break;
+    case 12:
+        ChangeAction( 12, 3, 4 );
+        break;
+    default:
+        ChangeAction( on, 3, 4 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -1540,12 +1611,76 @@ ccBoss05Brother::Affect
 #ifdef NON_MATCHING // 0049e220 Affect__15ccBoss05BrotherFv
 void ccBoss05Brother::Affect()
 {
-    float v[4];                              // sp+80
-    ccEffectElement *eff;                    // s0
-    // float v[4];                              // sp+64
-    // ccEffectElement *eff;                    // s0
-    ccBoss05 *p;                             // v0
-    // TODO
+    float v[4];
+    ccEffectElement *eff;
+    float v2[4];
+    ccEffectElement *eff2;
+
+    if ( affectType == 13 )
+    {
+        if ( !CheckEpitaph() )
+        {
+            m_sendMsgFlag[0] = 1;
+            m_parent->SendMessage( this, 0 );
+        }
+    }
+    else
+    {
+        m_sendMsgFlag[0] = 1;
+        m_parent->SendMessage( this, 0 );
+    }
+    switch ( affectType )
+    {
+    case 1:
+    case 3:
+        switch ( base->id )
+        {
+        case 40:
+            if ( ccSkillCheckType( affectParam[1] ) == 0 )
+            {
+                eff2 = effResistantShield( this, 0, -1 );
+                if ( eff2 )
+                {
+                    sceVu0CopyVector( v2, eff2->m_scale );
+                    v2[0] *= 0.5f;
+                    v2[2] *= 1.3f;
+                    sceVu0CopyVector( eff2->m_scale, v2 );
+                    sceVu0CopyVector( v2, eff2->m_offset );
+                    v2[2] += 200.0f;
+                    sceVu0CopyVector( eff2->m_offset, v2 );
+                }
+            }
+            break;
+        case 41:
+            if ( ccSkillCheckType( affectParam[1] ) == 1 )
+            {
+                eff = effResistantShield( this, 1, -1 );
+                if ( eff )
+                {
+                    sceVu0CopyVector( v, eff->m_scale );
+                    v[0] *= 0.5f;
+                    v[2] *= 1.3f;
+                    sceVu0CopyVector( eff->m_scale, v );
+                    sceVu0CopyVector( v, eff->m_offset );
+                    v[2] += 200.0f;
+                    sceVu0CopyVector( eff->m_offset, v );
+                }
+            }
+            break;
+        }
+        if ( !checkPartyAnnihilation() && !compulsionGameOver )
+        {
+            ccEntryFlyFontNew( 2, affectParam[0], pos, this, 1.0f, 1.0f );
+            ccHitMarkDisp( this, affectPerson );
+        }
+        break;
+    case 5:
+        stop = 1;
+        break;
+    case 6:
+        stop = 0;
+        break;
+    }
 }
 #endif
 
@@ -1554,10 +1689,10 @@ void ccBoss05Brother::Affect()
 ccBoss05Brother::OnExit
 ================
 */
-#ifdef NON_MATCHING // 0049e540 OnExit__15ccBoss05BrotherFv
 void ccBoss05Brother::OnExit()
 {
-    // TODO
+    exit = 1;
+    ccDeleteCmnd( this );
+    OffBodyHit();
 }
-#endif
 
