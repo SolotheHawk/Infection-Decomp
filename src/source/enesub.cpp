@@ -732,7 +732,6 @@ void ccPrimRadiate::create()
 ccPrimRadiate::createPlate
 ================
 */
-#ifdef NON_MATCHING // 00439520 createPlate__13ccPrimRadiateFPA4_f OPEN: 2 of 352 words, register/schedule: c.eq.s operand registers of the two float-zero tests
 void ccPrimRadiate::createPlate( float (*mat0)[4] )
 {
     ccPrimPart *lc;
@@ -755,12 +754,12 @@ void ccPrimRadiate::createPlate( float (*mat0)[4] )
     sceVu0RotMatrixY( bmat0, bmat0, bank );
     for ( i = 0; i < pnum; i++ )
     {
-        if ( dpLength != 0.0f )
+        if ( dpLength )
         {
             zoffs = scale * ( lscale * ( length + ccRandF( length * dpLength ) ) );
         }
         sceVu0CopyMatrix( bmat, bmat0 );
-        if ( dpBank != 0.0f )
+        if ( dpBank )
         {
             sceVu0RotMatrixY( bmat, bmat, ccRandF( bank * dpBank ) );
         }
@@ -855,14 +854,12 @@ void ccPrimRadiate::createPlate( float (*mat0)[4] )
         }
     }
 }
-#endif
 
 /*
 ================
 ccPrimRadiate::createRing
 ================
 */
-#ifdef NON_MATCHING // 00439aa0 createRing__13ccPrimRadiateFPA4_f OPEN: 2 of 212 words, register/schedule: c.eq.s operand registers of the two float-zero tests
 void ccPrimRadiate::createRing( float (*mat0)[4] )
 {
     ccPrimPart *lc;
@@ -881,12 +878,12 @@ void ccPrimRadiate::createRing( float (*mat0)[4] )
     sceVu0RotMatrixY( bmat0, bmat0, bank );
     for ( i = 0; i < pnum; i++ )
     {
-        if ( dpLength != 0.0f )
+        if ( dpLength )
         {
             zoffs = lscale * ( length + ccRandF( length * dpLength ) );
         }
         sceVu0CopyMatrix( bmat, bmat0 );
-        if ( dpBank != 0.0f )
+        if ( dpBank )
         {
             sceVu0RotMatrixY( bmat, bmat, ccRandF( bank * dpBank ) );
         }
@@ -934,7 +931,6 @@ void ccPrimRadiate::createRing( float (*mat0)[4] )
         lc->setAlphaPart( alpha );
     }
 }
-#endif
 
 /*
 ================
@@ -1229,11 +1225,10 @@ void ccEnemyEffDustRing( ccChar *chr, float *opos, float scale, float radius, in
 ccEnemyDustCtrl::ccEnemyDustCtrl
 ================
 */
-#ifdef NON_MATCHING // 0043a8e0 __ct__15ccEnemyDustCtrlFiP15ccEnemyDustInfoP10ccEntryObj OPEN: 18 of 58 words, register/schedule: retail keeps pre in s0 and i in s1 (ours i s0, pre s5)
 ccEnemyDustCtrl::ccEnemyDustCtrl( int dn, ccEnemyDustInfo *di, ccEntryObj *op )
 {
-    int i;
     ccEnemyDust *pre;
+    int i;
     ccEnemyDust *lds;
 
     dsNum = 0;
@@ -1251,13 +1246,12 @@ ccEnemyDustCtrl::ccEnemyDustCtrl( int dn, ccEnemyDustInfo *di, ccEntryObj *op )
             {
                 pre->next = lds;
             }
+            pre = lds;
             di++;
             dsNum++;
-            pre = lds;
         }
     }
 }
-#endif
 
 /*
 ================

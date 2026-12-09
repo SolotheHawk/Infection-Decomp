@@ -415,7 +415,6 @@ void ccBoss01::DrawCross()
 ccBoss01::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 0047c500 ExecPatternIndex__8ccBoss01FPii OPEN: 8 of 319 words, register/schedule: retail loads the 999999.0f radius before the patTbl[index] argument of SelectTarget
 int ccBoss01::ExecPatternIndex( int *patTbl, int _index )
 {
     int id;
@@ -428,8 +427,7 @@ int ccBoss01::ExecPatternIndex( int *patTbl, int _index )
     action = patTbl[index++];
     if ( action == -1 )
     {
-        index = 1;
-        _index = index;
+        _index = index = 1;
         action = patTbl[0];
     }
     patNum = action;
@@ -510,7 +508,6 @@ int ccBoss01::ExecPatternIndex( int *patTbl, int _index )
     }
     return index;
 }
-#endif
 
 /*
 ================

@@ -146,13 +146,12 @@ ccBossAfterImageManager::~ccBossAfterImageManager()
 ccBossAfterImageManager::EntryAfterImageAnm
 ================
 */
-#ifdef NON_MATCHING // 0045b460 EntryAfterImageAnm__23ccBossAfterImageManagerFP5ccAnmP17ENTRYAFTERIMAGE_TPfPf OPEN: 8 of 79 words, register/schedule: retail keeps maxAfterImgs in v1, the index in a0 and eai in t1
 ccBossAfterImageEx *ccBossAfterImageManager::EntryAfterImageAnm( ccAnm *a, ENTRYAFTERIMAGE_T *eai, float *p, float *d )
 {
+    int m;
     int i;
     ccBossAfterImageEx *img;
     int newImage;
-    int m;
 
     m = maxAfterImgs;
     newImage = -1;
@@ -188,7 +187,6 @@ ccBossAfterImageEx *ccBossAfterImageManager::EntryAfterImageAnm( ccAnm *a, ENTRY
     }
     return img;
 }
-#endif
 
 /*
 ================
@@ -1888,7 +1886,7 @@ _ccBossSkillDamage
 */
 static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *skillParam );
 
-#ifdef NON_MATCHING // 0045f0e0 _ccBossSkillDamage__FP6ccBossP6ccCharP12ccSkillParam OPEN: 13 of 228 words, register/schedule: the halved damage converts to float before the 0.5f constant loads in retail; compiled loads the constant first
+#ifdef NON_MATCHING // 0045f0e0 _ccBossSkillDamage__FP6ccBossP6ccCharP12ccSkillParam MATCH-PENDING: R17, local census: retail records one cmnd and two int i, this body has a cmnd per loop; with one cmnd 21 words differ
 static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *skillParam )
 {
     struct S
@@ -1941,7 +1939,7 @@ static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *s
                     damage = attacker->CalcBattleDamage( cmnd, skillParam, 1.0f, -1 );
                     if ( halfDmgFlag && target != cmnd )
                     {
-                        damage = damage * 0.5f;
+                        damage *= 0.5f;
                     }
                     cmnd->EntryAffect( attacker, 1, damage, 0, 0 );
                     result++;

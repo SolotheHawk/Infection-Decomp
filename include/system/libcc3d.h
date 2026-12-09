@@ -504,6 +504,12 @@ public:
     void HitDisable();
     void SetShadowSw( int sw );
     ccCoord *GetObjAdrsF( char const *name, int f, ccSubstSearchResult *result );
+    // invented name: the object of that name (retail loads the clump before
+    // the name argument: ccEnemyE::note)
+    ccCoord *GetObj( char const *name )
+    {
+        return GetObjAdrsF( name, 0, 0 );
+    }
     void SetTransparency( float t );
     void Duplicate( unsigned int dup );
 

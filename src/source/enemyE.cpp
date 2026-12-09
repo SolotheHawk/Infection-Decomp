@@ -498,7 +498,6 @@ void ccEnemyE::exclusive()
 ccEnemyE::note
 ================
 */
-#ifdef NON_MATCHING // 004452b0 note__8ccEnemyEFP9ccAnmNote: this->clump is loaded before the name argument in retail, after it here (15 words)
 void ccEnemyE::note( ccAnmNote *note )
 {
     ccObj *lobj;
@@ -517,7 +516,7 @@ void ccEnemyE::note( ccAnmNote *note )
             for ( i = 0; i < 2; i++ )
             {
                 linf = &eet1DustInfo[i + 8];
-                lobj = (ccObj *)clump->GetObjAdrsF( footObjTbl[i], 0, 0 );
+                lobj = (ccObj *)clump->GetObj( footObjTbl[i] );
                 if ( lobj )
                 {
                     sceVu0CopyVector( lpos, lobj->lwMatrix[3] );
@@ -531,7 +530,7 @@ void ccEnemyE::note( ccAnmNote *note )
             for ( i = 0; i < 2; i++ )
             {
                 linf = &eet1DustInfo[i + 10];
-                lobj = (ccObj *)clump->GetObjAdrsF( footObjTbl[i + 2], 0, 0 );
+                lobj = (ccObj *)clump->GetObj( footObjTbl[i + 2] );
                 if ( lobj )
                 {
                     sceVu0CopyVector( lpos, lobj->lwMatrix[3] );
@@ -542,5 +541,4 @@ void ccEnemyE::note( ccAnmNote *note )
         }
     }
 }
-#endif
 
