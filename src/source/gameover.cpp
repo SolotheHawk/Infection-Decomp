@@ -56,7 +56,8 @@ ccThGameOver
 */
 #ifdef NON_MATCHING // 00516a80 ccThGameOver__FP6ccTscb OPEN: 16 of 169 words, register: retail keeps the new ccDrawPacketCtrl in s1 as well as at 108(sp), this build reloads it from the stack
 // Parked: retail expands an inline ccLayer constructor (packetCtrl, sort.root = 0, Init( 129, 0 ));
-// it would belong in syslayer.h. ccLayerX stands in for it; 16 words differ (the stand-in's
+// it would belong in syslayer.h. ccLayerX stands in for it (ccLayer() empties the sort list);
+// 16 words differ (the stand-in's
 // temporaries: retail keeps the new result in s1 and tests it directly). Tried in syslayer.h:
 // ccLayer( short pri, ccView *view ) { sort.root = 0; Init( pri, view ); }: 77 words (size differs,
 // frame 96 for retail's 112: retail keeps the object on the stack at sp+108 inside the constructor,
@@ -65,7 +66,6 @@ struct ccLayerX : public ccLayer
 {
     ccLayerX()
     {
-        sort.root = 0;
         Init( 129, 0 );
     }
 };
