@@ -314,7 +314,7 @@ void ccEnemyE::think()
 ccEnemyE::action
 ================
 */
-#ifdef NON_MATCHING // 00444bd0 action__8ccEnemyEFv OPEN: 63 of 414 words, order only: float argument loads ordered differently, every basic block holds retail's instructions (AGENTS.md, inline context)
+#ifdef NON_MATCHING // 00444bd0 action__8ccEnemyEFv OPEN: 61 of 414 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 10,43,44,46,54,55,56
 void ccEnemyE::action()
 {
     switch ( actNum )
@@ -350,8 +350,8 @@ void ccEnemyE::action()
         case 1:
             actFollow( targetDirc, 0.02f, 0.5f * maxSpd, 0.03f, 1.0f );
             break;
-        case 2:
         case 3:
+        case 2:
             actFollow( targetDirc, 0.005f, 0.5f * maxSpd, 0.03f, 0.5f );
             break;
         }

@@ -339,7 +339,7 @@ void ccEnemy2::action()
 ccEnemy2::moveE2
 ================
 */
-#ifdef NON_MATCHING // 0043fed0 moveE2__8ccEnemy2Fv: argument order: float argument loads ordered differently (-O2 does no scheduling; the order depends on earlier functions in the unit)
+#ifdef NON_MATCHING // 0043fed0 moveE2__8ccEnemy2Fv OPEN: 87 of 225 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 2,3,4,10,11,13,19,20,22,25
 void ccEnemy2::moveE2()
 {
     float ls;

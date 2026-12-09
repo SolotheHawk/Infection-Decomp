@@ -425,7 +425,7 @@ void ccEnemy1::think()
 ccEnemy1::action
 ================
 */
-#ifdef NON_MATCHING // 0043f200 action__8ccEnemy1Fv OPEN: 151 of 390 words: float argument loads ordered differently (AGENTS.md, inline context), and the tail's dd stays in f0 where retail keeps it in f20; every other basic block holds retail's instructions
+#ifdef NON_MATCHING // 0043f200 action__8ccEnemy1Fv OPEN: 183 of 391 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 9,11,31
 void ccEnemy1::action()
 {
     float dd;
@@ -588,9 +588,9 @@ void ccEnemy1::action()
         dd = fabs( ccPiLimit( mdirc[2] - dirc[2] ) );
         if ( dd > PI / 4 )
         {
-            ls = dd / ( PI * 0.45f ) * 0.1f;
-            ccSetDist( &speed, 0.0f, ls );
-            ccSetRad( &dirc[2], mdirc[2], ls );
+            dd = 0.1f * ( dd / ( PI * 0.45f ) );
+            ccSetDist( &speed, 0.0f, dd );
+            ccSetRad( &dirc[2], mdirc[2], dd );
         }
     }
 }

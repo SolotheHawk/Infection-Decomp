@@ -245,7 +245,7 @@ void ccEnemyP::think()
 ccEnemyP::action
 ================
 */
-#ifdef NON_MATCHING // 0044e860 action__8ccEnemyPFv: argument order: float argument loads ordered differently (-O2 does no scheduling; the order depends on earlier functions in the unit)
+#ifdef NON_MATCHING // 0044e860 action__8ccEnemyPFv OPEN: 134 of 345 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 9,11,16,18,19,25,26,28,32,33,34,42,44,46
 void ccEnemyP::action()
 {
     switch ( actNum )

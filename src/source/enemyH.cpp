@@ -424,7 +424,7 @@ void ccEnemyH::action()
 ccEnemyH::moveEH
 ================
 */
-#ifdef NON_MATCHING // 00449a00 moveEH__8ccEnemyHFv: argument order: float argument loads ordered differently (-O2 does no scheduling; the order depends on earlier functions in the unit)
+#ifdef NON_MATCHING // 00449a00 moveEH__8ccEnemyHFv OPEN: 93 of 173 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 2,3,4,9,10,11,13,17,20,33
 void ccEnemyH::moveEH()
 {
     switch ( actNum )

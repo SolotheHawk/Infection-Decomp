@@ -454,7 +454,7 @@ void ccEnemyV::think()
 ccEnemyV::action
 ================
 */
-#ifdef NON_MATCHING // 004518d0 action__8ccEnemyVFv OPEN: 230 of 394 words (two nops more than retail), order only: float argument loads ordered differently, every basic block holds retail's instructions (AGENTS.md, inline context)
+#ifdef NON_MATCHING // 004518d0 action__8ccEnemyVFv OPEN: 230 of 394 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 6,10,15,16,18,19,24,26,32,33,35,44,45,48,49,50,52
 void ccEnemyV::action()
 {
     switch ( actNum )

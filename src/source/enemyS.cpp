@@ -367,7 +367,7 @@ void ccEnemyS::action()
 ccEnemyS::moveES
 ================
 */
-#ifdef NON_MATCHING // 0044f410 moveES__8ccEnemySFv OPEN: 49 of 289 words, order only: float argument loads ordered differently, every basic block holds retail's instructions (AGENTS.md, inline context)
+#ifdef NON_MATCHING // 0044f410 moveES__8ccEnemySFv OPEN: 49 of 289 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 2,3,4,9,10,26,29,32,38,39,40,52,54
 void ccEnemyS::moveES()
 {
     switch ( actNum )

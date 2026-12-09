@@ -617,7 +617,7 @@ void ccEnemyU::action()
 ccEnemyU::moveEU
 ================
 */
-#ifdef NON_MATCHING // 00450b30 moveEU__8ccEnemyUFv OPEN: 71 of 484 words, order only: float argument loads ordered differently, every basic block holds retail's instructions (AGENTS.md, inline context)
+#ifdef NON_MATCHING // 00450b30 moveEU__8ccEnemyUFv OPEN: 78 of 484 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 2,4,6,12,15,17,18,39,56
 void ccEnemyU::moveEU()
 {
     int *ldircP;
@@ -722,7 +722,8 @@ void ccEnemyU::moveEU()
                     {
                         ldo *= -1.0f;
                     }
-                    mdirc[2] = ccPiLimit( mdirc[2] + ldo * lrd );
+                    ldo *= lrd;
+                    mdirc[2] = ccPiLimit( mdirc[2] + ldo );
                 }
             }
             else
