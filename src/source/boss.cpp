@@ -1840,7 +1840,6 @@ void ccBoss::OffBossCamera()
 ccBoss::BeginDeadEffect
 ================
 */
-#ifdef NON_MATCHING // 0045ee90 BeginDeadEffect__6ccBossFff OPEN: 2 of 126 words, register/schedule: the boss-id range test's second slti lands in v0 where retail uses at
 ccIBossEff *ccBoss::BeginDeadEffect( float dist, float height )
 {
     short bossID;
@@ -1863,13 +1862,12 @@ ccIBossEff *ccBoss::BeginDeadEffect( float dist, float height )
     cameraSetView( pos, camID );
     LockPlayer( 0 );
     bossID = base->id;
-    if ( bossID < 7 || bossID >= 10 )
+    if ( bossID < 7 || bossID > 9 )
     {
         ccSqFade( 0, 0, 30, 3 );
     }
     return ccGetBossEffAdrs( ccBossEffDeadCreate( pos, pos, 0 ) );
 }
-#endif
 
 /*
 ================
