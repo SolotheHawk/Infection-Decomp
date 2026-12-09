@@ -262,17 +262,17 @@ int ccBoss06::ExecPatternIndex( int *_patTbl, int _index )
 {
     int index;
     int pattern;
-    // the debug info records an; nothing reads it
+    // the debug info records an and a ccChar target; nothing reads them
     short an = 0;
     int af;
     int st;
+    ccChar *target = 0;
     int id;
     int n;
     ccChar *chTbl[3];
     int chNum;
     int i;
     ccChar *ch;
-    int target;
 
     index = _index;
     pattern = _patTbl[index++];
@@ -347,6 +347,8 @@ int ccBoss06::ExecPatternIndex( int *_patTbl, int _index )
                     ExecPattern( 2, -1, 0, 0 );
                     break;
                 }
+                int target;
+
                 target = abs( ccRand() ) % chNum;
                 targetChar = chTbl[target];
             }
