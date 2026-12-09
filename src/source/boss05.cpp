@@ -1019,12 +1019,39 @@ void ccBoss05::OnThinkKerse()
 ccBoss05::OnThinkWander
 ================
 */
-#ifdef NON_MATCHING // 00499890 OnThinkWander__8ccBoss05Fv
 void ccBoss05::OnThinkWander()
 {
-    // TODO
+    switch ( actProccess )
+    {
+    case 0:
+        actDirc[2] = ccRandF( PI );
+        actProccess++;
+        break;
+    case 1:
+        moveSpd = 30.0f;
+        if ( !IsValidArea( posP ) )
+        {
+            ExecPattern( 6, 500, 0, 0 );
+        }
+        else
+        {
+            if ( stop || condition.hold != 0 )
+            {
+                moveSpd = 0;
+            }
+            else
+            {
+                ccSetDirc( &moveDirc, actDirc[2], 256 );
+                dirc[2] = moveDirc;
+            }
+            if ( actCount++ == 120 )
+            {
+                ChangeNextPattern();
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -1141,25 +1168,85 @@ void ccBoss05::OnThinkWave()
 ccBoss05::OnThinkChase
 ================
 */
-#ifdef NON_MATCHING // 0049ae50 OnThinkChase__8ccBoss05Fv
 void ccBoss05::OnThinkChase()
 {
-    // TODO
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 7, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+        }
+        else
+        {
+            CalcTargetInfo();
+            moveSpd = 100.0f;
+            m_brotherP->EraseCmndTarget();
+            m_brotherM->EraseCmndTarget();
+            actProccess++;
+        }
+        break;
+    case 1:
+        dirc[2] = moveDirc = targetDirc;
+        sceVu0CopyVector( m_brotherP->dirc, dirc );
+        sceVu0CopyVector( m_brotherM->dirc, dirc );
+        if ( actCount++ == 60 || targetDist < 300.0f )
+        {
+            m_brotherP->EntryCmndTarget();
+            m_brotherM->EntryCmndTarget();
+            ChangeNextPattern();
+        }
+        else if ( !IsValidArea( posP ) )
+        {
+            m_brotherP->EntryCmndTarget();
+            m_brotherM->EntryCmndTarget();
+            ExecPattern( 6, 500, 0, 0 );
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss05::OnThinkEpitaph
 ================
 */
-#ifdef NON_MATCHING // 0049b0d0 OnThinkEpitaph__8ccBoss05Fv
 void ccBoss05::OnThinkEpitaph()
 {
-    int count;                               // v0
-    // TODO
+    int count;
+
+    count = actCount++;
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    ccSetDirc( &dirc[2], targetDirc, 256 );
+    if ( m_stopTime > 0 )
+    {
+        if ( m_stopCounter++ <= m_stopTime )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    else if ( m_stopTime == -1 )
+    {
+        return;
+    }
+    else if ( m_stopTime == -2 )
+    {
+        if ( skillID != 0 )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    targetChar = SelectTarget( 0, 999999.0f );
+    if ( ccCheckTarget( targetChar ) )
+    {
+        CalcTargetInfo();
+        ChangeNextPattern();
+    }
 }
-#endif
 
 /*
 ================
@@ -1184,31 +1271,50 @@ void ccBoss05::OnThinkEpitaphWave()
 ccBoss05::Slave
 ================
 */
-#ifdef NON_MATCHING // 0049b460 Slave__8ccBoss05Fv
 void ccBoss05::Slave()
 {
-    ccBoss05Brother *br1;                    // s1
-    ccBoss05Brother *br0;                    // s0
-    float p1[4];                             // sp+80
-    float p0[4];                             // sp+64
-    // TODO
+    ccBoss05Brother *br0;
+    ccBoss05Brother *br1;
+    float p0[4];
+    float p1[4];
+
+    br0 = m_brotherP;
+    br1 = m_brotherM;
+    sceVu0CopyVector( p0, br0->posP );
+    sceVu0CopyVector( p1, br1->posP );
+    br0->m_dircB[2] = ccGetDirc( p0, posP );
+    br1->m_dircB[2] = ccGetDirc( p1, posP );
+    br0->Main();
+    br1->Main();
 }
-#endif
 
 /*
 ================
 ccBoss05::EntrySlave
 ================
 */
-#ifdef NON_MATCHING // 0049b540 EntrySlave__8ccBoss05Fii
 int ccBoss05::EntrySlave( int sn, int on )
 {
-    int i;                                   // s2
-    ccBoss05Brother *slv;                    // s1
-    int ret;                                 // s0
-    // TODO
+    int ret;
+    ccBoss05Brother *slv;
+    int i;
+
+    ret = -1;
+    slv = (ccBoss05Brother *)slaveCtrl[sn];
+    for ( i = 0; i < slaveNum[sn]; i++ )
+    {
+        if ( slv->CheckExit() )
+        {
+            slv->OffExit();
+            slv->OnDraw();
+            slv->Order( on );
+            ret = slv->CheckSlaveID();
+            break;
+        }
+        slv++;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
