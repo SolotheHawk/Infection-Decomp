@@ -11,6 +11,7 @@
 #include "system/libcc3d.h"
 #include "source/player.h"
 #include "source/camera.h"
+#include "source/calc.h"
 
 // GIF/DMA header templates, copied into each primitive packet
 static unsigned long cczGsPrimPoly[2] = { 0x4026400000008000, 0x5151 };
@@ -761,19 +762,77 @@ void ccPrimRadiate::createPlate( float (*mat0)[4] )
 ccPrimRadiate::createRing
 ================
 */
-#ifdef NON_MATCHING // 00439aa0 createRing__13ccPrimRadiateFPA4_f
+#ifdef NON_MATCHING // 00439aa0 createRing__13ccPrimRadiateFPA4_f OPEN: 2 of 212 words, register/schedule: c.eq.s operand registers of the two float-zero tests
 void ccPrimRadiate::createRing( float (*mat0)[4] )
 {
-    int i;                                   // s1
-    float coffs;                             // $f21
-    float zoffs;                             // $f20
-    float ang;                               // sp+316
-    float bmat0[4][4];                       // sp+240
-    float bmat[4][4];                        // sp+176
-    float mat1[4][4];                        // sp+112
-    float vec[4];                            // sp+96
-    ccPrimPart *lc;                          // s0
-    // TODO
+    ccPrimPart *lc;
+    float vec[4];
+    float mat1[4][4];
+    float bmat[4][4];
+    float bmat0[4][4];
+    float ang;
+    float zoffs;
+    float coffs;
+    int i;
+
+    zoffs = scale * ( length * lscale );
+    coffs = center * scale;
+    sceVu0UnitMatrix( bmat0 );
+    sceVu0RotMatrixY( bmat0, bmat0, bank );
+    for ( i = 0; i < pnum; i++ )
+    {
+        if ( dpLength != 0.0f )
+        {
+            zoffs = lscale * ( length + ccRandF( length * dpLength ) );
+        }
+        sceVu0CopyMatrix( bmat, bmat0 );
+        if ( dpBank != 0.0f )
+        {
+            sceVu0RotMatrixY( bmat, bmat, ccRandF( bank * dpBank ) );
+        }
+        lc = &part[i];
+        sceVu0UnitMatrix( mat1 );
+        ang = angle * (float)i;
+        ccPiLimit( &ang );
+        sceVu0RotMatrixX( mat1, mat1, ang );
+        sceVu0MulMatrix( mat1, mat0, mat1 );
+        sceVu0CopyVector( mat1[3], pos );
+        ccVu0ClearVector( vec );
+        vec[1] = 0.0f;
+        vec[2] = coffs;
+        sceVu0ApplyMatrix( vec, mat1, vec );
+        sceVu0CopyVector( lc->vert[0].pos, vec );
+        ccVu0ClearVector( vec );
+        vec[1] = 0.0f;
+        vec[2] = coffs + zoffs;
+        if ( !( type & 1 ) )
+        {
+            sceVu0ApplyMatrix( vec, bmat, vec );
+        }
+        sceVu0ApplyMatrix( vec, mat1, vec );
+        sceVu0CopyVector( lc->vert[1].pos, vec );
+        sceVu0UnitMatrix( mat1 );
+        ang = angle * (float)( i + 1 );
+        ccPiLimit( &ang );
+        sceVu0RotMatrixX( mat1, mat1, ang );
+        sceVu0MulMatrix( mat1, mat0, mat1 );
+        sceVu0CopyVector( mat1[3], pos );
+        ccVu0ClearVector( vec );
+        vec[1] = 0.0f;
+        vec[2] = coffs;
+        sceVu0ApplyMatrix( vec, mat1, vec );
+        sceVu0CopyVector( lc->vert[2].pos, vec );
+        ccVu0ClearVector( vec );
+        vec[1] = 0.0f;
+        vec[2] = coffs + zoffs;
+        if ( !( type & 1 ) )
+        {
+            sceVu0ApplyMatrix( vec, bmat, vec );
+        }
+        sceVu0ApplyMatrix( vec, mat1, vec );
+        sceVu0CopyVector( lc->vert[3].pos, vec );
+        lc->setAlphaPart( alpha );
+    }
 }
 #endif
 
