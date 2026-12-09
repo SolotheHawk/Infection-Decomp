@@ -444,12 +444,61 @@ void ccBoss04::OnThinkDmg()
 ccBoss04::OnThinkWave
 ================
 */
-#ifdef NON_MATCHING // 00492fc0 OnThinkWave__8ccBoss04Fv
+#ifdef NON_MATCHING // 00492fc0 OnThinkWave__8ccBoss04Fv OPEN: 94 of 159 words, size: retail loads EntryFlash's 512.0f before the 384.0f (the same wall as boss01's OnThinkEpitaphWave) and has no nop between the constants; every later word shifts by one
 void ccBoss04::OnThinkWave()
 {
-    int aws;                                 // v0
-    float v[4];                              // sp+48
-    // TODO
+    float v[4];
+    int aws;
+
+    switch ( actProccess )
+    {
+    case 0:
+        anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunk( "ANM_xx11wave" ), 0 );
+        anmw->frameSpd = 512;
+        actProccess++;
+        break;
+    case 1:
+        if ( anm->frameNow == 25 )
+        {
+            ccSeOn3D( 223, pos );
+        }
+        else if ( anm->frameNow == 42 )
+        {
+            ccSeOn3D( 224, pos );
+        }
+        if ( anm->frameNow >= 44 )
+        {
+            if ( anm->frameNow == 45 )
+            {
+                ccBossEffWaveShockCreate( pos, dirc, 1.0f );
+                scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f,
+                                       384.0f );
+            }
+            else if ( anm->frameNow == 59 )
+            {
+                ccBossSkillDamage( this, pos, 13 );
+            }
+            if ( checkCameraShakeRange( pos ) )
+            {
+                v[0] = 15.0f;
+                v[1] = 15.0f;
+                v[2] = 15.0f;
+                v[3] = 1.0f;
+                if ( bossCam )
+                {
+                    bossCam->QuakeCam( v );
+                }
+            }
+            aws = anmw->AnimateForward();
+            anmw->SetMatrix_PosRotZYX( pos, dirc );
+            DrawParts( anmw, 0 );
+            if ( anmStatus && aws )
+            {
+                ChangeNextPattern();
+            }
+        }
+        break;
+    }
 }
 #endif
 
@@ -712,11 +761,49 @@ void ccBoss04::OnThinkChase()
 ccBoss04::OnThinkEscape
 ================
 */
-#ifdef NON_MATCHING // 00495a50 OnThinkEscape__8ccBoss04Fv
+#ifdef NON_MATCHING // 00495a50 OnThinkEscape__8ccBoss04Fv OPEN: 116 of 127 words, size: retail loads the pi constant before targetDirc and keeps a centerDist < 1500 compare after IsValidArea whose result nothing reads (an inline helper not recovered)
 void ccBoss04::OnThinkEscape()
 {
-    float d;                                 // $f1
-    // TODO
+    float d;
+
+    switch ( actProccess )
+    {
+    case 0:
+        d = PI + targetDirc;
+        if ( d > PI )
+        {
+            d -= PI * 2;
+        }
+        else if ( d < -PI )
+        {
+            d += PI * 2;
+        }
+        IsValidArea( posP );
+        moveSpd = 100.0f;
+        actProccess++;
+        break;
+    case 1:
+        if ( actCount++ > 149 || targetDist > 1500.0f )
+        {
+            ChangeNextPattern();
+            return;
+        }
+        if ( actCount > 60 )
+        {
+            moveSpd = 50.0f;
+        }
+        if ( actCount > 29 && !IsValidArea( posP ) )
+        {
+            ExecPattern( 6, 1500, 0, 0 );
+            return;
+        }
+        if ( stop || condition.hold )
+        {
+            moveSpd = 0;
+        }
+        break;
+    }
+    ccSetDirc( &dirc[2], moveDirc, 256 );
 }
 #endif
 
