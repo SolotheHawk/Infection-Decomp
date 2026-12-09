@@ -96,6 +96,9 @@ public:
     void OnThinkDead();
     void Init( ccBoss05 *_master, float *offset, int id );
     void OnThinkEpitaphWave();
+    // invented name: the direction it faces, copied out (retail computes the
+    // destination before the member's address)
+    void CopyDircB( float *d ) { sceVu0CopyVector( d, m_dircB ); }
 
     ccBoss05 *m_parent;                          // 0x29350
     ccIBossEff *m_effDead;                       // 0x29354

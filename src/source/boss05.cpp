@@ -1398,7 +1398,6 @@ void ccBoss05::OnThinkTalk()
 ccBoss05::OnThinkWave
 ================
 */
-#ifdef NON_MATCHING // 0049ac00 OnThinkWave__8ccBoss05Fv OPEN: 69 of 146 words, register/schedule: inline context, EntryFlash argument loads fill the mtc1 stall in retail
 void ccBoss05::OnThinkWave()
 {
     float v[4];
@@ -1441,8 +1440,8 @@ void ccBoss05::OnThinkWave()
                 ccBoss05Flash();
                 sceVu0CopyVector( bpos0, m_brotherP->pos );
                 sceVu0CopyVector( bpos1, m_brotherM->pos );
-                sceVu0CopyVector( bdirc0, m_brotherP->m_dircB );
-                sceVu0CopyVector( bdirc1, m_brotherM->m_dircB );
+                m_brotherP->CopyDircB( bdirc0 );
+                m_brotherM->CopyDircB( bdirc1 );
                 ccBossEffWaveShockCreate( bpos0, dirc, 1.0f );
                 ccBossEffWaveShockCreate( bpos1, dirc, 1.0f );
             }
@@ -1450,7 +1449,6 @@ void ccBoss05::OnThinkWave()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -1542,7 +1540,6 @@ void ccBoss05::OnThinkEpitaph()
 ccBoss05::OnThinkEpitaphWave
 ================
 */
-#ifdef NON_MATCHING // 0049b230 OnThinkEpitaphWave__8ccBoss05Fv OPEN: 69 of 139 words, register/schedule: inline context, EntryFlash argument loads fill the mtc1 stall in retail
 void ccBoss05::OnThinkEpitaphWave()
 {
     float v[4];
@@ -1581,8 +1578,8 @@ void ccBoss05::OnThinkEpitaphWave()
                 ccBoss05Flash();
                 sceVu0CopyVector( bpos0, m_brotherP->pos );
                 sceVu0CopyVector( bpos1, m_brotherM->pos );
-                sceVu0CopyVector( bdirc0, m_brotherP->m_dircB );
-                sceVu0CopyVector( bdirc1, m_brotherM->m_dircB );
+                m_brotherP->CopyDircB( bdirc0 );
+                m_brotherM->CopyDircB( bdirc1 );
                 ccBossEffWaveShockCreate( bpos0, dirc, 1.0f );
                 ccBossEffWaveShockCreate( bpos1, dirc, 1.0f );
             }
@@ -1590,7 +1587,6 @@ void ccBoss05::OnThinkEpitaphWave()
         break;
     }
 }
-#endif
 
 /*
 ================
