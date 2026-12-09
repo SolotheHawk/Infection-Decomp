@@ -237,8 +237,7 @@ a change it needs instead of making it. A lane starts only on the user's go-ahea
 (branch, drafts, function list) and merges it (rebase or merge of `main`, `check`, regression gate, fast-forward,
 slot parked, branch deleted).
 
-**Passes.** The orchestrator skill's passes apply to every lane, with no budget limits: no cap on `diff` rounds, and
-functions of every size are written.
+**Passes.** The orchestrator skill's passes apply to every lane.
 1. **Plain matching:** a unit with no source, or a unit's unwritten stubs. Every function gets written; work each one
    until it matches or the remaining difference is bounded by evidence (Workflow, step 6).
 2. **Helper recovery** (`helper-recovery`): after the plain pass merges, the same worker is resumed on the open
