@@ -1132,7 +1132,6 @@ void ccBoss04::OnThinkChase()
 ccBoss04::OnThinkEscape
 ================
 */
-#ifdef NON_MATCHING // 00495a50 OnThinkEscape__8ccBoss04Fv OPEN: 116 of 127 words, size: retail loads the pi constant before targetDirc and keeps a centerDist < 1500 compare after IsValidArea whose result nothing reads (an inline helper not recovered)
 void ccBoss04::OnThinkEscape()
 {
     float d;
@@ -1149,7 +1148,9 @@ void ccBoss04::OnThinkEscape()
         {
             d += fPI * 2;
         }
-        IsValidArea( posP );
+        // the original's test, its value unused (retail compares the distance
+        // and goes on)
+        IsValidArea( posP ) && centerDist < 1500.0f;
         moveSpd = 100.0f;
         actProccess++;
         break;
@@ -1163,7 +1164,7 @@ void ccBoss04::OnThinkEscape()
         {
             moveSpd = 50.0f;
         }
-        if ( actCount > 29 && !IsValidArea( posP ) )
+        if ( actCount >= 30 && !IsValidArea( posP ) )
         {
             ExecPattern( 6, 1500, 0, 0 );
             return;
@@ -1176,7 +1177,6 @@ void ccBoss04::OnThinkEscape()
     }
     ccSetDirc( &dirc[2], moveDirc, 256 );
 }
-#endif
 
 /*
 ================
