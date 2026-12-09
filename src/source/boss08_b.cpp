@@ -539,72 +539,177 @@ void ccBoss08_b::PreDrawAnm()
 ccBoss08_b::IsValidArea
 ================
 */
-#ifdef NON_MATCHING // 004ad160 IsValidArea__10ccBoss08_bFPf
 int ccBoss08_b::IsValidArea( float *_posP )
 {
-    float bottom;                            // $f2
-    float top;                               // $f1
-    float right;                             // sp
-    float left;                              // sp
-    // TODO
+    float left;
+    float right;
+    float top;
+    float bottom;
+
+    left = centerPosP[0] - 2500.0f;
+    right = centerPosP[0] + 2500.0f;
+    top = centerPosP[1] - 2500.0f;
+    bottom = centerPosP[1] + 2500.0f;
+    if ( left <= _posP[0] && right >= _posP[0] && top <= _posP[1]
+         && bottom >= _posP[1] )
+    {
+        return 1;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 ccBoss08_b::OnMagicCamera
 ================
 */
-#ifdef NON_MATCHING // 004ad1f0 OnMagicCamera__10ccBoss08_bFPfPfPfi
 void ccBoss08_b::OnMagicCamera( float *vp, float *d, float *offset, int id )
 {
-    float cpP[4];                            // sp+208
-    float vpP[4];                            // sp+192
-    float op[4];                             // sp+176
-    float cp[4];                             // sp+160
-    float mat[4][4];                         // sp+96
-    // TODO
+    float mat[4][4];
+    float cp[4];
+    float op[4];
+    float vpP[4];
+    float cpP[4];
+
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixX( mat, mat, d[0] );
+    sceVu0RotMatrixY( mat, mat, d[1] );
+    sceVu0RotMatrixZ( mat, mat, d[2] );
+    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+    sceVu0ApplyMatrix( op, mat, offset );
+    ccTransPosW2P( vpP, vp );
+    sceVu0AddVector( cpP, op, vpP );
+    ccTransPosP2W( cp, cpP );
+    if ( id == 3 )
+    {
+        changeCamera( 3 );
+        cameraSetPos( cp, 3 );
+        cameraSetView( vp, 3 );
+    }
+    else if ( bossCam && id == 2 )
+    {
+        bossCam->SetMode( 5, 0.0f, 0, 0 );
+        bossCam->SetFreeCamPosView( cp, vp );
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08_b::OnThinkNeutral
 ================
 */
-#ifdef NON_MATCHING // 004ad370 OnThinkNeutral__10ccBoss08_bFv
 void ccBoss08_b::OnThinkNeutral()
 {
-    // TODO
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    ccSetDirc( &dirc[2], targetDirc, 256 );
+    if ( m_stopTime > 0 )
+    {
+        if ( m_stopCounter++ <= m_stopTime )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    else if ( m_stopTime == -1 )
+    {
+        return;
+    }
+    else if ( m_stopTime == -2 )
+    {
+        if ( skillID != 0 )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    targetChar = SelectTarget( 0, 999999.0f );
+    if ( ccCheckTarget( targetChar ) )
+    {
+        CalcTargetInfo();
+        ChangeNextPattern();
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08_b::OnThinkDmg
 ================
 */
-#ifdef NON_MATCHING // 004ad4c0 OnThinkDmg__10ccBoss08_bFv
 void ccBoss08_b::OnThinkDmg()
 {
-    // TODO
+    ChangeAction( 0, 1, 0 );
 }
-#endif
 
 /*
 ================
 ccBoss08_b::OnThinkEscape
 ================
 */
-#ifdef NON_MATCHING // 004ad500 OnThinkEscape__10ccBoss08_bFv
 void ccBoss08_b::OnThinkEscape()
 {
-    float md;                                // $f1
-    float d;                                 // sp+48
-    int cnt;                                 // s0
-    // TODO
+    float md;
+    float d;
+    int cnt;
+
+    cnt = actCount++;
+    moveSpd = 30.0f;
+    if ( ( cnt & 31 ) == 0 )
+    {
+        if ( (float)fabs( targetDirc - centerDirc ) < PI / 2 )
+        {
+            md = targetDirc - PI / 2;
+        }
+        else
+        {
+            md = targetDirc + PI / 2;
+        }
+        // a shipped bug: the wrapped angle goes to d, which nothing reads
+        if ( md > PI )
+        {
+            d = md - PI * 2;
+        }
+        else if ( md < -PI )
+        {
+            md += PI * 2;
+        }
+        actDirc[2] = md;
+    }
+    ccSetDirc( &moveDirc, actDirc[2], 256 );
+    if ( !IsValidArea( posP ) )
+    {
+        actDirc[2] = centerDirc;
+    }
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+            return;
+        }
+        CalcTargetInfo();
+        if ( !IsValidArea( posP ) )
+        {
+            moveDirc = centerDirc;
+        }
+        actProccess++;
+        break;
+    case 1:
+        if ( cnt == 300 )
+        {
+            ChangeNextPattern();
+            return;
+        }
+        if ( stop || condition.hold )
+        {
+            moveSpd = 0;
+        }
+        break;
+    }
+    dirc[2] = moveDirc;
 }
-#endif
 
 /*
 ================
