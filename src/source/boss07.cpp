@@ -1311,8 +1311,8 @@ ccBoss07::OnThinkTransfer
 void ccBoss07::OnThinkTransfer()
 {
     float v[4];
-    float mat[4][4];
     float offset[4];
+    float mat[4][4];
 
     switch ( actProccess )
     {
@@ -1337,14 +1337,16 @@ void ccBoss07::OnThinkTransfer()
         }
         break;
     case 3:
-    {
-        v[0] = 35.0f;
-        v[1] = 15.0f;
-        v[2] = 35.0f;
-        v[3] = 1.0f;
-        if ( bossCam )
+        if ( actProccess != 0 )
         {
-            bossCam->QuakeCam( v );
+            v[0] = 35.0f;
+            v[1] = 15.0f;
+            v[2] = 35.0f;
+            v[3] = 1.0f;
+            if ( bossCam )
+            {
+                bossCam->QuakeCam( v );
+            }
         }
         m_blendRate += 1.0f;
         if ( m_blendRate > 70.0f )
@@ -1360,13 +1362,12 @@ void ccBoss07::OnThinkTransfer()
             sceVu0ApplyMatrix( offset, mat, offset );
             sceVu0AddVector( posP, centerPosP, offset );
             ccTransPosP2W( pos, posP );
-            anm->SetAnm( ccsc, "ANM_ex7xin0", 0 );
+            anm->SetAnm( ccsc, "ANM_ex71out0", 0 );
             ccBossEffTransEffectCreate( pos );
             actCount = 0;
             actProccess++;
         }
         break;
-    }
     case 4:
         if ( actCount++ == 45 )
         {
@@ -1374,6 +1375,8 @@ void ccBoss07::OnThinkTransfer()
         }
         if ( actCount > 45 && actProccess != 0 )
         {
+            float v[4];
+
             v[0] = 35.0f;
             v[1] = 15.0f;
             v[2] = 35.0f;
