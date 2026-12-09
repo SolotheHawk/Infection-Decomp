@@ -730,8 +730,8 @@ ccBoss07::OnThinkSacrifice
 void ccBoss07::OnThinkSacrifice()
 {
     int pn;
-    float offset[4];
     float tp[4];
+    float offset[4];
 
     switch ( actProccess )
     {
@@ -987,11 +987,11 @@ ccBoss07::OnThinkMagic
 #ifdef NON_MATCHING // 004a4ed0 OnThinkMagic__8ccBoss07Fv
 void ccBoss07::OnThinkMagic()
 {
-    float v[4];
+    int cnt;
     int wt;
     float vp[4];
     float cp[4];
-    int cnt;
+    float v[4];
 
     cnt = actCount++;
     switch ( actProccess )
@@ -1023,19 +1023,21 @@ void ccBoss07::OnThinkMagic()
             int tbl[2] = { 268, 276 };
 
             m_skillID = tbl[1];
-            ccItemSkillRequest( this, targetChar, m_skillID, 0 );
+            ccItemSkillRequest( this, targetChar, m_skillID, 1 );
             actCount = 0;
             actProccess++;
         }
         break;
     case 2:
-        if ( m_skillID == 268 || m_skillID == 276 )
+        switch ( m_skillID )
         {
+        case 268:
+        case 276:
             wt = 120;
-        }
-        else
-        {
+            break;
+        default:
             wt = 240;
+            break;
         }
         if ( bossCam && cnt >= 100 && cnt <= 160 )
         {
@@ -1369,8 +1371,8 @@ ccBoss07::OnThinkChase
 #ifdef NON_MATCHING // 004a5fa0 OnThinkChase__8ccBoss07Fv
 void ccBoss07::OnThinkChase()
 {
-    int targetDead;
     int cnt;
+    int targetDead;
 
     switch ( actProccess )
     {
