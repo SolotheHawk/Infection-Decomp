@@ -19,10 +19,10 @@ struct CAMERA;
 struct CAMERA
 {   // size 0x70
     sceVu0FVECTOR pos;                           // 0x00
-    sceVu0FVECTOR view;                          // 0x10
-    sceVu0FVECTOR rot;                           // 0x20
-    sceVu0FVECTOR rot2;                          // 0x30
-    sceVu0FVECTOR rot3;                          // 0x40
+    float view[4];                               // 0x10  // float[4]: the struct copy moves them word by word
+    float rot[4];                                // 0x20
+    float rot2[4];                               // 0x30
+    float rot3[4];                               // 0x40
     ccCam *cptr;                                 // 0x50
     float dist;                                  // 0x54
     short deg[2];                                // 0x58
@@ -316,6 +316,8 @@ class ccGame;
 extern ccGame *game;        // camera.cpp
 
 extern short camID;               // camera.cpp
+extern int camCtrlType;           // its defining unit is not settled by the data layout
+extern int camRevLR;              // its defining unit is not settled by the data layout
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern CAMERA *cameraList[4];

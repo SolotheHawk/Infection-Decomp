@@ -1,0 +1,716 @@
+// camera.cpp -- the game camera: follow cameras, control types, shake
+
+#include "source/camera.h"
+#include "math.h"
+#include <stdlib.h>
+#include "sdk/libvu0.h"
+#include "system/system.h"
+#include "system/syslayer.h"
+#include "system/syspad.h"
+#include "system/thread.h"
+#include "system/libcc3d.h"
+#include "source/calc.h"
+#include "source/spc.h"
+#include "source/player.h"
+#include "source/party.h"
+#include "source/menu.h"
+#include "source/evmng.h"
+#include "source/sdmng.h"
+#include "source/gamectrl.h"
+#include "source/field.h"
+#include "system/sysview.h"
+
+CAMERA *cameraList[4] = { &tcam, &tcam, &bcam, &ecam };
+CAMERA *activeCamPtr;
+short memDircZ;
+short camResetFlag;
+short camTypeLock;
+short camID;
+int camRevUD;
+int cameraControlType;
+int camDResetZ;
+int camDResetX;
+int camDResetD;
+short vibrateCycle;
+float vibrateForce;
+int vibrateRotate;
+short oscillator;
+CAMERA tcam;
+CAMERA bcam;
+CAMERA ecam;
+camShockForce sfList[8];
+float vibrateOffset[4];
+float vibrateMatrix[4][4];
+
+// invented name: retail loads the camera before the layer's view, as a helper's arguments are
+static inline void ccSetLayerView( ccLayer &layer, ccCam const &cam )
+{
+    layer.view->SetView( cam, 0 );
+}
+
+/*
+================
+ccThCamera
+================
+*/
+#ifdef NON_MATCHING // 00160610 ccThCamera__FPv
+void ccThCamera( void *data )
+{
+    ccTscb *tsm = (ccTscb *)data;
+    int area = 0; // the debug info records it; nothing reads it
+    int i;
+
+    tsm->name = "CAMERA";
+    tcam.cptr = new ccCam;
+    tcam.cptr->Init( 0 );
+    changeCamera( 1 );
+    camResetFlag = 0;
+    camTypeLock = 0;
+    for ( i = 0; i < 8; i++ )
+    {
+        sfList[i].power = -1;
+        sfList[i].cycle = 0;
+        sfList[i].time = 0;
+        sfList[i].dirc = 0;
+    }
+    vibrateForce = 0.0f;
+    *(u_long128 *)vibrateOffset = 0;
+    tcam.cptr->viewRange = 45.0f;
+    cameraInit( 0 );
+    tcam.resetFlag = 0;
+    ecam = tcam;
+    bcam = ecam;
+    tsm->func = ccThCameraDelete;
+    tsm->tmng = 0;
+    for ( ;; )
+    {
+        tsm->Breath( 1 );
+        cameraMain();
+    }
+}
+#endif
+
+/*
+================
+ccThCameraDelete
+================
+*/
+void ccThCameraDelete( void * )
+{
+    if ( tcam.cptr != 0 )
+    {
+        operator delete( tcam.cptr );
+    }
+}
+
+/*
+================
+cameraInit
+================
+*/
+#ifdef NON_MATCHING // 00160a00 cameraInit__Fi
+void cameraInit( int type )
+{
+    int allResetFlag;
+    float df;
+    float dd;
+    float t[4];
+
+    allResetFlag = 1;
+    if ( game->area == 2 && game->dungeon == game->dungeonPrev && game->floor == game->floorPrev )
+    {
+        allResetFlag = 0;
+    }
+    switch ( type )
+    {
+    case 0:
+        if ( saveData->cameraMode != 0 )
+        {
+            tcam.type = saveData->cameraMode;
+        }
+        else
+        {
+            tcam.type = 3;
+        }
+        // fall through
+    case 1:
+        sceVu0CopyVector( t, StartPos[0].pos );
+        t[2] += 120.0f;
+        sceVu0CopyVector( tcam.view, t );
+        sceVu0CopyVector( t, StartPos[0].dirc );
+        if ( camDResetZ != 0 || allResetFlag != 0 )
+        {
+            tcam.deg[0] = RAD2DEG( t[2] );
+        }
+        tcam.rot[2] = DEG2RAD( tcam.deg[0] );
+        if ( camDResetX != 0 || allResetFlag != 0 )
+        {
+            tcam.deg[1] = 0x5e8;
+        }
+        tcam.rot[0] = DEG2RAD( tcam.deg[1] );
+        if ( camDResetD != 0 || allResetFlag != 0 )
+        {
+            tcam.dist = 970.0f;
+        }
+        *(u_long128 *)tcam.rot2 = 0;
+        *(u_long128 *)tcam.rot3 = 0;
+        df = tcam.rot[0];
+        t[2] = tcam.dist * sinf( df );
+        dd = tcam.dist * cosf( df );
+        df = DEG2RAD( RAD2DEG( tcam.rot[2] ) + 0x8000 );
+        t[0] = dd * sinf( df );
+        t[1] = -1.0f * dd * cosf( df );
+        t[3] = 0.0f;
+        sceVu0AddVector( tcam.pos, tcam.view, t );
+        break;
+    }
+}
+#endif
+
+/*
+================
+checkCameraID
+================
+*/
+int checkCameraID()
+{
+    return camID;
+}
+
+/*
+================
+checkCameraType
+================
+*/
+int checkCameraType()
+{
+    return activeCamPtr->type;
+}
+
+/*
+================
+cameraMain
+================
+*/
+#ifdef NON_MATCHING // 00160cc0 cameraMain__Fv
+void cameraMain()
+{
+    int check;
+    short dv;
+    float t[4];
+
+    if ( checkPartyAnnihilation() )
+    {
+        if ( camID != 1 || activeCamPtr->type != 1 )
+        {
+            goto reset;
+        }
+        activeCamPtr->type = 3;
+    }
+    if ( ( ccSys->pad[0].push & 1 ) && ccMenu->CheckMenuType() == -1 && camID == 1 && eventMng->puppetShow == 0
+            && camResetFlag == 0 && camTypeLock == 0 )
+    {
+        switch ( activeCamPtr->type )
+        {
+        case 1:
+            activeCamPtr->type = 3;
+            saveData->cameraMode = activeCamPtr->type;
+            break;
+        case 3:
+            tcam.rot2[0] = 0.0f;
+            tcam.rot2[2] = 0.0f;
+            activeCamPtr->type = 1;
+            saveData->cameraMode = activeCamPtr->type;
+            break;
+        }
+        activeCamPtr->resetFlag = 0;
+    }
+    if ( ( camCtrlType == 0 && ( ccSys->pad[0].push & 4 ) ) || ( camCtrlType == 1 && ( ccSys->pad[0].push & 2 ) ) )
+    {
+        check = 1;
+    }
+    else
+    {
+        check = 0;
+    }
+    if ( check )
+    {
+        if ( camID != 3 && camID != 2 && activeCamPtr->type == 3 && camResetFlag == 0 && plw.pw != 0 )
+        {
+            sceVu0CopyVector( t, plw.pw->dirc );
+            memDircZ = RAD2DEG( t[2] );
+            camResetFlag = 1;
+            if ( (float)ccSys->pad[0].powL != 0.0f )
+            {
+                activeCamPtr->resetFlag = 1;
+                activeCamPtr->resetDirc = ccSys->pad[0].dircL;
+            }
+        }
+    }
+reset:
+    if ( activeCamPtr->type == 3 && camResetFlag == 1 )
+    {
+        dv = memDircZ - tcam.deg[0];
+        if ( abs( dv ) > 0x5000 )
+        {
+            if ( dv > 0 )
+            {
+                dv = 0x5000;
+            }
+            else
+            {
+                dv = -0x5000;
+            }
+        }
+        if ( abs( dv ) < 0x80 )
+        {
+            if ( dv > 0 )
+            {
+                dv = 0x80;
+            }
+            else
+            {
+                dv = -0x80;
+            }
+        }
+        tcam.deg[0] += (short)( dv >> 2 );
+        if ( abs( memDircZ - tcam.deg[0] ) <= 0x20 )
+        {
+            tcam.deg[0] = memDircZ;
+        }
+        if ( abs( 0x5e8 - tcam.deg[1] ) < 0x80 )
+        {
+            tcam.deg[1] = 0x5e8;
+        }
+        tcam.deg[1] += (short)( ( 0x5e8 - tcam.deg[1] ) >> 2 );
+        tcam.rot[2] = DEG2RAD( tcam.deg[0] );
+        tcam.rot[0] = DEG2RAD( tcam.deg[1] );
+        if ( fabs( 970.0f - tcam.dist ) < 4.0 )
+        {
+            tcam.dist = 970.0f;
+        }
+        tcam.dist = tcam.dist + 0.25f * ( 970.0f - tcam.dist );
+        if ( tcam.deg[0] == memDircZ && tcam.deg[1] == 0x5e8 && tcam.dist == 970.0f )
+        {
+            camResetFlag = 0;
+        }
+    }
+    cameraShockAbsorber();
+}
+#endif
+
+/*
+================
+setCameraCtrlType
+================
+*/
+void setCameraCtrlType( int n )
+{
+    switch ( n )
+    {
+    case 0:
+        camCtrlType = 1;
+        camRevLR = 1;
+        camRevUD = 0;
+        break;
+    case 1:
+        camCtrlType = 1;
+        camRevLR = 0;
+        camRevUD = 0;
+        break;
+    case 2:
+        camCtrlType = 0;
+        camRevLR = 1;
+        camRevUD = 0;
+        break;
+    case 3:
+        camCtrlType = 0;
+        camRevLR = 0;
+        camRevUD = 0;
+        break;
+    default:
+        camCtrlType = 1;
+        camRevLR = 1;
+        camRevUD = 0;
+        n = 0;
+        break;
+    }
+    cameraControlType = n;
+}
+
+/*
+================
+checkCameraCtrlType
+================
+*/
+int checkCameraCtrlType()
+{
+    return cameraControlType;
+}
+
+/*
+================
+cameraSet
+================
+*/
+void cameraSet()
+{
+    float cp[4];
+    float vp[4];
+    float vo[4];
+    float vd[4];
+    float mm[4][4];
+    float dz;
+    float dd;
+
+    if ( camID == 1 )
+    {
+        sceVu0SubVector( vo, activeCamPtr->view, activeCamPtr->pos );
+        vo[2] = 0.0f;
+        dz = atan2( vo[0], -1.0f * vo[1] );
+        sceVu0UnitMatrix( mm );
+        sceVu0RotMatrixZ( mm, mm, dz );
+        sceVu0MulMatrix( mm, mm, vibrateMatrix );
+        sceVu0ApplyMatrix( vo, mm, vibrateOffset );
+        sceVu0ScaleVector( vo, vo, 0.5f );
+        sceVu0SubVector( vd, activeCamPtr->view, activeCamPtr->pos );
+        dd = sqrtf( sceVu0InnerProduct( vd, vd ) );
+        if ( dd < 280.0f )
+        {
+            dd = dd / 280.0f;
+        }
+        else
+        {
+            dd = 1.0f;
+        }
+        sceVu0AddVector( cp, activeCamPtr->pos, vo );
+        sceVu0AddVector( vp, activeCamPtr->view, vo );
+        sceVu0ScaleVector( vo, vo, dd );
+        sceVu0AddVector( vp, vp, vo );
+    }
+    else
+    {
+        sceVu0CopyVector( cp, activeCamPtr->pos );
+        sceVu0CopyVector( vp, activeCamPtr->view );
+    }
+    if ( plw.pw != 0 )
+    {
+        ccTransPosFW2LW( cp, cp );
+        ccTransPosFW2LW( vp, vp );
+    }
+    activeCamPtr->cptr->SetMatrix_PosTarget( cp, vp );
+    ccSetLayerView( sysLayer, *activeCamPtr->cptr );
+    ccLayer::active = &sysLayer;
+}
+
+/*
+================
+cameraSetPos
+================
+*/
+void cameraSetPos( float *pos, int id )
+{
+    sceVu0CopyVector( cameraList[id]->pos, pos );
+}
+
+/*
+================
+cameraSetView
+================
+*/
+void cameraSetView( float *view, int id )
+{
+    sceVu0CopyVector( cameraList[id]->view, view );
+}
+
+/*
+================
+cameraSetRot
+================
+*/
+void cameraSetRot( float *rot, int id )
+{
+    sceVu0CopyVector( cameraList[id]->rot, rot );
+}
+
+/*
+================
+cameraGetPos
+================
+*/
+void cameraGetPos( float *pos, int id )
+{
+    sceVu0CopyVector( pos, cameraList[id]->pos );
+}
+
+/*
+================
+cameraGetView
+================
+*/
+void cameraGetView( float *pos, int id )
+{
+    sceVu0CopyVector( pos, cameraList[id]->view );
+}
+
+/*
+================
+cameraGetRot
+================
+*/
+void cameraGetRot( float *rot, int id )
+{
+    CAMERA *cam;
+    float t[4];
+
+    if ( id == 1 )
+    {
+        sceVu0CopyVector( rot, cameraList[1]->rot );
+    }
+    else
+    {
+        cam = cameraList[id];
+        sceVu0SubVector( t, cam->view, cam->pos );
+        t[2] = 0.0f;
+        rot[0] = atan2f( cam->pos[2] - cam->view[2], sqrtf( sceVu0InnerProduct( t, t ) ) );
+        rot[2] = atan2f( cam->view[0] - cam->pos[0], -1.0f * ( cam->view[1] - cam->pos[1] ) );
+    }
+}
+
+/*
+================
+cameraGetRot2
+================
+*/
+void cameraGetRot2( float *rot, int id )
+{
+    CAMERA *cam;
+    float t[4];
+
+    if ( id == 1 )
+    {
+        sceVu0CopyVector( rot, cameraList[1]->rot3 );
+    }
+    else
+    {
+        cam = cameraList[id];
+        sceVu0SubVector( t, cam->view, cam->pos );
+        t[2] = 0.0f;
+        rot[0] = atan2f( cam->pos[2] - cam->view[2], sqrtf( sceVu0InnerProduct( t, t ) ) );
+        rot[2] = atan2f( cam->view[0] - cam->pos[0], -1.0f * ( cam->view[1] - cam->pos[1] ) );
+    }
+}
+
+/*
+================
+changeCamera
+================
+*/
+void changeCamera( int id )
+{
+    camID = id;
+    activeCamPtr = cameraList[id];
+}
+
+/*
+================
+cameraSetManual
+================
+*/
+void cameraSetManual( float *target )
+{
+    if ( camID == 1 && activeCamPtr->type == 3 )
+    {
+        cameraPosCalc( target, &tcam );
+    }
+}
+
+/*
+================
+cameraPosCalc
+================
+*/
+#ifdef NON_MATCHING // 00161870 cameraPosCalc__FPfP6CAMERA
+void cameraPosCalc( float *target, CAMERA *cam )
+{
+    float pp[4];                             // sp+160
+    float mp[4];                             // sp+144
+    short pow;                               // v1
+    // short pow;                            // a2
+    float deg1;                              // $f20
+    float deg0;                              // sp+176
+    float temp[4];                           // sp+128
+    float cofst;                             // sp+176
+    float dm;                                // sp+176
+    float df;                                // $f21
+    float dd;                                // $f20
+    float bp[4];                             // sp+112
+    float ap[4];                             // sp+96
+    float cp[4];                             // sp+80
+    float dist[4];                           // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+cameraSetEyeLevel
+================
+*/
+#ifdef NON_MATCHING // 00162020 cameraSetEyeLevel__FPfPf
+void cameraSetEyeLevel( float *pos, float *rot )
+{
+    short pow;                               // a0
+    short deg[4];                            // sp+88
+    float rateUD;                            // $f20
+    float r2;                                // $f21
+    float r0;                                // $f20
+    float dd;                                // $f20
+    float view[4];                           // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+avoidObstacle
+================
+*/
+#ifdef NON_MATCHING // 00162430 avoidObstacle__FPfPfPfP6CAMERA
+static void avoidObstacle( float *np, float *tp, float *cp, CAMERA *cam ) /* from the debug info: check the parameter types */
+{
+    float mp[4];                             // sp+160
+    float check[4];                          // sp+144
+    float offset[4];                         // sp+128
+    float distXY;                            // $f23
+    float dist;                              // $f22
+    float stepXY;                            // $f21
+    float step;                              // $f20
+    float angle;                             // $f20
+    unsigned short deg;                      // v1
+    int n;                                   // s3
+    int i;                                   // s1
+    // TODO
+}
+#endif
+
+/*
+================
+cameraParamChange
+================
+*/
+#ifdef NON_MATCHING // 00162870 cameraParamChange__FPfPf
+void cameraParamChange( float *view, float *pos )
+{
+    float deg1;                              // $f22
+    float deg0;                              // $f21
+    float dist;                              // $f20
+    float temp[4];                           // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+cameraShockAbsorber
+================
+*/
+#ifdef NON_MATCHING // 001629b0 cameraShockAbsorber__Fv
+void cameraShockAbsorber()
+{
+    short os;                                // s0
+    int r;                                   // a0
+    int d;                                   // s0
+    int mp;                                  // v0
+    int c;                                   // v0
+    int t;                                   // t4
+    int p;                                   // t3
+    int i;                                   // v1
+    // TODO
+}
+#endif
+
+/*
+================
+cameraShake
+================
+*/
+#ifdef NON_MATCHING // 00162cd0 cameraShake__Fiiii
+void cameraShake( int power, int cycle, int time, int dirc )
+{
+    int i;                                   // v1
+    // TODO
+}
+#endif
+
+/*
+================
+checkCameraShakeRange
+================
+*/
+#ifdef NON_MATCHING // 00162f10 checkCameraShakeRange__FPf
+unsigned char checkCameraShakeRange( float *pos )
+{
+    float dist;                              // sp+48
+    float tv[4];                             // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+checkCameraDistModValue
+================
+*/
+#ifdef NON_MATCHING // 00162fb0 checkCameraDistModValue__Fv
+float checkCameraDistModValue()
+{
+    float powUD;                             // $f20
+    float pow;                               // sp+32
+    // float pow;                            // $f2
+    float value;                             // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+cameraSoftReset
+================
+*/
+#ifdef NON_MATCHING // 001631d0 cameraSoftReset__Fv
+void cameraSoftReset()
+{
+    float t[4];                              // sp+16
+    // TODO
+}
+#endif
+
+/*
+================
+cameraSoftResetParam
+================
+*/
+#ifdef NON_MATCHING // 00163230 cameraSoftResetParam__Fssf
+void cameraSoftResetParam( short dz, short dx, float dist )
+{
+    float df;                                // sp+64
+    float dd;                                // sp+64
+    CAMERA *cp;                              // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccTransPosW2CZW
+================
+*/
+#ifdef NON_MATCHING // 001633c0 ccTransPosW2CZW__FPfPff
+void ccTransPosW2CZW( float *np, float *bp, float dist )
+{
+    float tp[4];                             // sp+48
+    // TODO
+}
+#endif
+
