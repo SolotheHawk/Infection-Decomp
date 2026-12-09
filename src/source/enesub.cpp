@@ -1438,10 +1438,25 @@ lwmat2lmat
 #ifdef NON_MATCHING // 0043ade0 lwmat2lmat__FPA4_fi
 void lwmat2lmat( float (*lmat)[4], int type )
 {
-    float umat[4][4];                        // sp+80
-    float lrot[4];                           // sp+64
-    float ltrans[4];                         // sp+48
-    // TODO
+    float ltrans[4];
+    float lrot[4];
+    float umat[4][4];
+
+    sceVu0CopyVector( ltrans, lmat[3] );
+    switch ( type )
+    {
+    case 0:
+        lrot[0] = 1.5707964f;
+        lrot[1] = 1.5707964f;
+        lrot[2] = 0.0f;
+        lrot[3] = 1.0f;
+        sceVu0UnitMatrix( umat );
+        sceVu0RotMatrix( umat, umat, lrot );
+        sceVu0MulMatrix( lmat, lmat, umat );
+        break;
+    case 1:
+        break;
+    }
 }
 #endif
 
@@ -1450,11 +1465,42 @@ void lwmat2lmat( float (*lmat)[4], int type )
 ccSetMat2Rot
 ================
 */
-#ifdef NON_MATCHING // 0043ae90 ccSetMat2Rot__FPA4_fPf
+#ifdef NON_MATCHING // 0043ae90 ccSetMat2Rot__FPA4_fPf OPEN: 81 of 89 words, size/frame: retail rounds the scratchpad block size at run time (li 96, +15, &-16) where ccSpadAlloc folds it
 void ccSetMat2Rot( float (*mat)[4], float *rot )
 {
-    //S *s;                                  // v0
-    // TODO
+    struct S
+    {
+        float m[4][4];
+        float t[4];
+        float xd;
+        float yd;
+        float zd;
+    };
+    S *s;
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    sceVu0CopyMatrix( s->m, mat );
+    *(u_long128 *)s->t = 0;
+    s->t[1] = 1.0f;
+    s->t[2] = 1.0f;
+    sceVu0ApplyMatrix( s->t, s->m, s->t );
+    s->xd = atan2f( s->t[2], s->t[1] );
+    sceVu0RotMatrixX( s->m, s->m, -s->xd );
+    *(u_long128 *)s->t = 0;
+    s->t[0] = 1.0f;
+    sceVu0ApplyMatrix( s->t, s->m, s->t );
+    s->yd = -atan2f( s->t[2], s->t[0] );
+    sceVu0RotMatrixY( s->m, s->m, -s->yd );
+    *(u_long128 *)s->t = 0;
+    s->t[0] = 1.0f;
+    sceVu0ApplyMatrix( s->t, s->m, s->t );
+    s->zd = atan2f( s->t[1], s->t[0] );
+    sceVu0RotMatrixZ( s->m, s->m, -s->zd );
+    rot[0] = s->xd;
+    rot[1] = s->yd;
+    rot[2] = s->zd;
+    rot[3] = 0.0f;
+    ccSys->spadAdrs = (unsigned int)s;
 }
 #endif
 
