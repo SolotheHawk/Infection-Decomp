@@ -491,7 +491,7 @@ void ccBoss03::Main()
 ccBoss03::Affect
 ================
 */
-#ifdef NON_MATCHING // 00489d90 Affect__8ccBoss03Fv OPEN: 41 of 205 words, register/schedule: schedule and frame differ
+#ifdef NON_MATCHING // 00489d90 Affect__8ccBoss03Fv OPEN: 39 of 205 words, register/schedule: schedule and frame differ
 void ccBoss03::Affect()
 {
     short hp;

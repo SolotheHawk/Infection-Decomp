@@ -102,6 +102,12 @@ static inline void ccBoss05Flash( void )
     ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
 }
 
+// invented name: the parameter block of a boss or one of its brothers
+static inline ccBossParam *ccBoss05Param( ccChar *ch )
+{
+    return (ccBossParam *)ch->personality;
+}
+
 // invented name: fades a brother (retail inlines it into OnThinkKerse)
 static inline void ccBoss05SetTransparency( ccBoss05Brother *br, float t )
 {
@@ -433,7 +439,6 @@ void ccBoss05::Affect()
 ccBoss05::Main
 ================
 */
-#ifdef NON_MATCHING // 00498110 Main__8ccBoss05Fv OPEN: 18 of 250 words, register/schedule: PPcount copy schedule and ccMenu li/lw order
 void ccBoss05::Main()
 {
     int y;
@@ -451,7 +456,7 @@ void ccBoss05::Main()
         if ( stop )
         {
             stopCount++;
-            if ( stopCount >= 61 )
+            if ( stopCount > 60 )
             {
                 stopCount = 0;
                 stop = 0;
@@ -517,8 +522,8 @@ void ccBoss05::Main()
                 bossCam->CamMain();
             }
         }
-        ( (ccBossParam *)m_brotherP->personality )->PPcount = ( (ccBossParam *)personality )->PPcount;
-        ( (ccBossParam *)m_brotherM->personality )->PPcount = ( (ccBossParam *)personality )->PPcount;
+        ccBoss05Param( m_brotherP )->PPcount = ccBoss05Param( this )->PPcount;
+        ccBoss05Param( m_brotherM )->PPcount = ccBoss05Param( this )->PPcount;
         Slave();
         m_slaveHold = 0;
         if ( effSW )
@@ -532,7 +537,6 @@ void ccBoss05::Main()
         condition.hold = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -2032,7 +2036,7 @@ void ccBoss05Brother::Order( int on )
 ccBoss05Brother::Affect
 ================
 */
-#ifdef NON_MATCHING // 0049e220 Affect__15ccBoss05BrotherFv OPEN: 172 of 198 words, call set: flyfont argument order and one extra word
+#ifdef NON_MATCHING // 0049e220 Affect__15ccBoss05BrotherFv OPEN: 171 of 198 words, call set: flyfont argument order and one extra word
 void ccBoss05Brother::Affect()
 {
     float v[4];

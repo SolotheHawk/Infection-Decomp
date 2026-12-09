@@ -678,7 +678,7 @@ void ccBoss01::OnThinkEpitaphWave()
 ccBoss01::OnThinkChase
 ================
 */
-#ifdef NON_MATCHING // 0047d000 OnThinkChase__8ccBoss01Fv OPEN: 8 of 186 words, register/schedule: retail loads SetFade's first argument (transparency) before the constants 15.0f and 0.5f
+#ifdef NON_MATCHING // 0047d000 OnThinkChase__8ccBoss01Fv OPEN: 4 of 186 words, register/schedule: retail loads SetFade's first argument (transparency) before the constants 15.0f and 0.5f
 void ccBoss01::OnThinkChase()
 {
     int cnt;
@@ -1142,7 +1142,7 @@ void ccBoss01::OnCrossAtk()
 ccBoss01::OnWaveAtk
 ================
 */
-#ifdef NON_MATCHING // 0047e1a0 OnWaveAtk__8ccBoss01Fv OPEN: 126 of 158 words, size: retail loads EntryFlash's 384.0f/512.0f constants and the closing SpdDown's 5.0f in another order and the switch compares through a2 (2 words fewer)
+#ifdef NON_MATCHING // 0047e1a0 OnWaveAtk__8ccBoss01Fv OPEN: 3 of 156 words, register/schedule: retail loads the closing SpdDown's 5.0f before the 0.0f
 void ccBoss01::OnWaveAtk()
 {
     int aws;
