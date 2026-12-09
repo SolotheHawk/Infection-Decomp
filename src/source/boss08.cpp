@@ -1,6 +1,7 @@
 // boss08.cpp -- ccBoss08: the eighth phase boss and its seeds
 
 #include "source/boss08.h"
+#include "source/areab0.h"
 #include "source/boss02.h"
 #include "source/boss08_b.h"
 #include "source/boss08_c.h"
@@ -504,9 +505,11 @@ void ccBoss08::PreDrawAnm()
     float p[4];
     float s[4];
     int change;
+    int blink;
 
     anmStatus = anm->AnimateForward();
-    if ( m_blinkStatus )
+    blink = m_blinkStatus;
+    if ( blink )
     {
         ccDrawEnv::active->SetFogBlend( m_blend, m_blendColor );
         change = 0;
@@ -1281,7 +1284,91 @@ ccBoss08::OnThinkMagic
 #ifdef NON_MATCHING // 004a95d0 OnThinkMagic__8ccBoss08Fv
 void ccBoss08::OnThinkMagic()
 {
-    // TODO
+    int count;
+    float cp[4];
+    float vp[4];
+    float tposP[4];
+    float d;
+
+    count = actCount++;
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+            break;
+        }
+        CalcTargetInfo();
+        EraseCmndTarget();
+        _EraseSeedTargets();
+        LockPlayer( 1 );
+        ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+        m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 3000 );
+        ccTransPosW2P( tposP, targetPos );
+        sceVu0CopyVector( vp, targetPos );
+        vp[2] += 100.0f;
+        d = ccGetDirc( tposP, centerPosP );
+        ccCalcOffsetPos( cp, targetPos, d, 2500.0f, 500.0f );
+        changeCamera( 3 );
+        cameraSetPos( cp, camID );
+        cameraSetView( vp, camID );
+        actCount = 0;
+        actProccess++;
+        break;
+    case 1:
+        if ( count == 60 )
+        {
+            ccItemSkillRequest( this, targetChar, 252, 0 );
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 2:
+        if ( count == 160 )
+        {
+            EndStageEffect( m_stageEff, 0x64000000, 15 );
+            actCount = 0;
+            actProccess++;
+        }
+        if ( count >= 95 )
+        {
+            float cp[4];
+
+            switch ( count )
+            {
+            case 95:
+            case 115:
+            case 135:
+            case 155:
+                ccVu0ClearVector( actPos );
+                actPos[2] = ccRandF( 100.0f, 50.0f );
+                break;
+            }
+            cameraGetView( cp, camID );
+            sceVu0AddVector( cp, cp, actPos );
+            cameraSetView( cp, camID );
+            actPos[2] *= -0.9f;
+            if ( fabs( actPos[2] ) < 10.0 )
+            {
+                actPos[2] = 0;
+            }
+        }
+        break;
+    case 3:
+        if ( count == 15 )
+        {
+            UnlockPlayer();
+            EntryCmndTarget();
+            _EntrySeedTargets();
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            changeCamera( 1 );
+            ChangeNextPattern();
+            actProccess++;
+        }
+        break;
+    }
 }
 #endif
 
