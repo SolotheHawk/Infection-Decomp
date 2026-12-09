@@ -33,6 +33,32 @@ static inline unsigned char ccBossEffRunning( ccIBossEff *eff )
     return _g_bossEffManager->IsEnabledEffect( eff );
 }
 
+// invented name: one spike of the rain reaching ch (retail inlines it into
+// _SpikeShotCB with cmn_thisPtr held in a register)
+inline void ccBoss07::_SpikeShotHit( ccChar *ch, float *pos, int index )
+{
+    if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
+    {
+        ccBossSkillDamage( this, ch, 24 );
+        if ( ( index & 7 ) == 0 )
+        {
+            ccSeOn3D( 171, pos );
+            ccBossEffEruptionCreate( pos, 102, 100.0f, 10.0f );
+        }
+    }
+}
+
+// invented name: asks the menu to run an in-battle event stream (retail loads
+// ccMenu once for the five stores)
+static inline void ccRequestBossStream( ccMenuCtrl *menu, int num, int flag )
+{
+    menu->streamNum = num;
+    menu->streamFlag = flag;
+    menu->openReqNum = 0x104a;
+    menu->mode = 0;
+    menu->firstTime = 1;
+}
+
 // invented name: places the camera 1500 behind the target along dirc, 50 up
 // (retail expands it in OnThinkSkill and OnThinkMagic)
 static inline void CalcSkillCameraPos( float *p, float *tpos, float tdirc )
@@ -710,7 +736,7 @@ void ccBoss07::OnThinkSacrifice()
     switch ( actProccess )
     {
     case 0:
-        targetChar = SelectTarget( 0, 999999.0f );
+        targetChar = SelectTarget( 2, 999999.0f );
         if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
         {
             ExecPattern( 2, -1, 0, 0 );
@@ -736,11 +762,7 @@ void ccBoss07::OnThinkSacrifice()
         if ( actCount++ == 30 )
         {
             pn = ccPartyManager.CheckMemberID( targetChar->base->id );
-            ccMenu->streamNum = 97;
-            ccMenu->streamFlag = 1 << pn;
-            ccMenu->openReqNum = 0x104a;
-            ccMenu->mode = 0;
-            ccMenu->firstTime = 1;
+            ccRequestBossStream( ccMenu, 97, 1 << pn );
             actCount = 0;
             actProccess++;
         }
@@ -781,6 +803,7 @@ ccBoss07::OnThinkWave
 #ifdef NON_MATCHING // 004a46e0 OnThinkWave__8ccBoss07Fv
 void ccBoss07::OnThinkWave()
 {
+    float v[4];
     unsigned int frameNow;
 
     switch ( actProccess )
@@ -802,8 +825,10 @@ void ccBoss07::OnThinkWave()
             {
                 ccBossSkillDamage( this, pos, 23 );
             }
-            float v[4] = { 35.0f, 15.0f, 35.0f, 1.0f };
-
+            v[0] = 35.0f;
+            v[1] = 15.0f;
+            v[2] = 35.0f;
+            v[3] = 1.0f;
             if ( bossCam )
             {
                 bossCam->QuakeCam( v );
@@ -929,7 +954,11 @@ void ccBoss07::OnThinkDashCenter()
                 ccSeOn3D( 57, pos );
             }
         }
-        if ( actCount <= 120 )
+        if ( actCount > 120 )
+        {
+            actProccess++;
+        }
+        else
         {
             sceVu0CopyVector( tpP, dashPos );
             ccTransPosW2P( tpP, tpP );
@@ -940,10 +969,6 @@ void ccBoss07::OnThinkDashCenter()
             }
             dirc[2] = moveDirc;
             actCount++;
-        }
-        else
-        {
-            actProccess++;
         }
         break;
     case 2:
@@ -962,6 +987,7 @@ ccBoss07::OnThinkMagic
 #ifdef NON_MATCHING // 004a4ed0 OnThinkMagic__8ccBoss07Fv
 void ccBoss07::OnThinkMagic()
 {
+    float v[4];
     int wt;
     float vp[4];
     float cp[4];
@@ -1013,8 +1039,10 @@ void ccBoss07::OnThinkMagic()
         }
         if ( bossCam && cnt >= 100 && cnt <= 160 )
         {
-            float v[4] = { 35.0f, 35.0f, 35.0f, 1.0f };
-
+            v[0] = 35.0f;
+            v[1] = 35.0f;
+            v[2] = 35.0f;
+            v[3] = 1.0f;
             bossCam->QuakeCam( v );
             if ( ( cnt - 100 ) % 20 == 0 )
             {
@@ -1114,11 +1142,7 @@ void ccBoss07::OnThinkDataDrainAtk()
             LockPlayer( 0 );
             EraseCmndTarget();
             pn = ccPartyManager.CheckMemberID( targetChar->base->id );
-            ccMenu->streamNum = 98;
-            ccMenu->streamFlag = 1 << pn;
-            ccMenu->openReqNum = 0x104a;
-            ccMenu->mode = 0;
-            ccMenu->firstTime = 1;
+            ccRequestBossStream( ccMenu, 98, 1 << pn );
             actProccess++;
         }
         break;
@@ -1183,14 +1207,9 @@ ccBoss07::_SpikeShotCB
 #ifdef NON_MATCHING // 004a5880 _SpikeShotCB__8ccBoss07FP6ccCharPfi
 void ccBoss07::_SpikeShotCB( ccChar *ch, float *pos, int index )
 {
-    if ( cmn_thisPtr && ccCheckTarget( ch ) && ch->condition.dead == 0 )
+    if ( cmn_thisPtr )
     {
-        ccBossSkillDamage( cmn_thisPtr, ch, 24 );
-        if ( ( index & 7 ) == 0 )
-        {
-            ccSeOn3D( 171, pos );
-            ccBossEffEruptionCreate( pos, 102, 100.0f, 10.0f );
-        }
+        cmn_thisPtr->_SpikeShotHit( ch, pos, index );
     }
 }
 #endif
@@ -1204,7 +1223,11 @@ ccBoss07::OnThinkWander
 void ccBoss07::OnThinkWander()
 {
     moveSpd = 5.0f;
-    if ( !stop && !condition.hold )
+    if ( stop || condition.hold )
+    {
+        moveSpd = 0;
+    }
+    else
     {
         if ( !IsValidArea( posP ) )
         {
@@ -1228,10 +1251,6 @@ void ccBoss07::OnThinkWander()
         }
         ccSetDirc( &dirc[2], moveDirc, 256 );
     }
-    else
-    {
-        moveSpd = 0;
-    }
 }
 #endif
 
@@ -1243,6 +1262,7 @@ ccBoss07::OnThinkTransfer
 #ifdef NON_MATCHING // 004a5ac0 OnThinkTransfer__8ccBoss07Fv
 void ccBoss07::OnThinkTransfer()
 {
+    float v[4];
     float mat[4][4];
     float offset[4];
 
@@ -1256,11 +1276,7 @@ void ccBoss07::OnThinkTransfer()
     case 1:
         if ( anm->frameNow >= 90 )
         {
-            ccMenu->streamNum = 96;
-            ccMenu->streamFlag = 0;
-            ccMenu->openReqNum = 0x104a;
-            ccMenu->mode = 0;
-            ccMenu->firstTime = 1;
+            ccRequestBossStream( ccMenu, 96, 0 );
             actProccess++;
         }
         break;
@@ -1274,8 +1290,10 @@ void ccBoss07::OnThinkTransfer()
         break;
     case 3:
     {
-        float v[4] = { 35.0f, 15.0f, 35.0f, 1.0f };
-
+        v[0] = 35.0f;
+        v[1] = 15.0f;
+        v[2] = 35.0f;
+        v[3] = 1.0f;
         if ( bossCam )
         {
             bossCam->QuakeCam( v );
@@ -1308,8 +1326,10 @@ void ccBoss07::OnThinkTransfer()
         }
         if ( actCount > 45 && actProccess != 0 )
         {
-            float v[4] = { 35.0f, 15.0f, 35.0f, 1.0f };
-
+            v[0] = 35.0f;
+            v[1] = 15.0f;
+            v[2] = 35.0f;
+            v[3] = 1.0f;
             if ( bossCam )
             {
                 bossCam->QuakeCam( v );
@@ -1474,9 +1494,12 @@ ccBoss07::OnThinkReturn
 void ccBoss07::OnThinkReturn()
 {
     moveSpd = 5.0f;
-    moveDirc = centerDirc;
-    dirc[2] = centerDirc;
-    if ( !stop && !condition.hold )
+    dirc[2] = moveDirc = centerDirc;
+    if ( stop || condition.hold )
+    {
+        moveSpd = 0;
+    }
+    else
     {
         switch ( actProccess )
         {
@@ -1493,10 +1516,6 @@ void ccBoss07::OnThinkReturn()
             }
             break;
         }
-    }
-    else
-    {
-        moveSpd = 0;
     }
 }
 #endif
@@ -1549,6 +1568,7 @@ ccBoss07::OnThinkEpitaphWave
 #ifdef NON_MATCHING // 004a66d0 OnThinkEpitaphWave__8ccBoss07Fv
 void ccBoss07::OnThinkEpitaphWave()
 {
+    float v[4];
     int aws;
 
     switch ( actProccess )
@@ -1570,8 +1590,10 @@ void ccBoss07::OnThinkEpitaphWave()
             {
                 ccBossSkillDamage( this, pos, 23 );
             }
-            float v[4] = { 35.0f, 15.0f, 35.0f, 1.0f };
-
+            v[0] = 35.0f;
+            v[1] = 15.0f;
+            v[2] = 35.0f;
+            v[3] = 1.0f;
             if ( bossCam )
             {
                 bossCam->QuakeCam( v );

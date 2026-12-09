@@ -46,6 +46,7 @@ public:
     void OnThinkSpikeShot();
     void OnThinkSacrifice();
     void OnThinkDataDrainAtk();
+    void _SpikeShotHit( ccChar *ch, float *pos, int index ); // invented: inline, boss07.cpp
     static void _SpikeShotCB( ccChar *ch, float *pos, int index ); // a plain callback: no this
     void OnThinkWander();
     void OnThinkChase();
