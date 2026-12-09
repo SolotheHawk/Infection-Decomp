@@ -52,6 +52,20 @@ struct ENTRYAFTERIMAGE_T
     sceVu0FVECTOR ss;                            // 0x20
     float es[4];                                 // 0x30
     float scaleTime;                             // 0x40
+
+    // retail expands it wherever one is made: color -1, everything else 0
+    ENTRYAFTERIMAGE_T()
+    {
+        color = -1;
+        colorAlpha = 0;
+        colorSpd = 0;
+        maxFrame = 0;
+        transparency = 0;
+        transSpd = 0;
+        ccVu0ClearVector( ss );
+        ccVu0ClearVector( es );
+        scaleTime = 0;
+    }
 };
 
 class ccBossAfterImageEx : public ccCoord

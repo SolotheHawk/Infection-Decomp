@@ -146,10 +146,9 @@ ccBossAfterImageManager::~ccBossAfterImageManager()
 ccBossAfterImageManager::EntryAfterImageAnm
 ================
 */
-#ifdef NON_MATCHING // 0045b460 EntryAfterImageAnm__23ccBossAfterImageManagerFP5ccAnmP17ENTRYAFTERIMAGE_TPfPf OPEN: 48 of 79 words, register/schedule: retail zero-fills the default ENTRYAFTERIMAGE_T (color -1) before setting its fields, as ccBossAfterImageEx's constructor does; no spelling found short of a constructor on the struct, which reaches every unit
+#ifdef NON_MATCHING // 0045b460 EntryAfterImageAnm__23ccBossAfterImageManagerFP5ccAnmP17ENTRYAFTERIMAGE_TPfPf OPEN: 8 of 79 words, register/schedule: retail keeps maxAfterImgs in v1, the index in a0 and eai in t1
 ccBossAfterImageEx *ccBossAfterImageManager::EntryAfterImageAnm( ccAnm *a, ENTRYAFTERIMAGE_T *eai, float *p, float *d )
 {
-    ENTRYAFTERIMAGE_T t;
     int i;
     ccBossAfterImageEx *img;
     int newImage;
@@ -177,15 +176,14 @@ ccBossAfterImageEx *ccBossAfterImageManager::EntryAfterImageAnm( ccAnm *a, ENTRY
     }
     else
     {
+        ENTRYAFTERIMAGE_T t;
+
+        t.maxFrame = 40.0f;
         t.color = 0x505000;
         t.colorAlpha = 100.0f;
         t.colorSpd = 0.0f;
-        t.maxFrame = 40.0f;
         t.transparency = 1.0f;
         t.transSpd = -0.0125f;
-        ccVu0ClearVector( t.ss );
-        ccVu0ClearVector( t.es );
-        t.scaleTime = 0.0f;
         img->Init( a, p, d, &t, 0 );
     }
     return img;
@@ -210,15 +208,6 @@ ccBossAfterImageEx::ccBossAfterImageEx
 */
 ccBossAfterImageEx::ccBossAfterImageEx()
 {
-    m_eai.color = -1;
-    m_eai.colorAlpha = 0;
-    m_eai.colorSpd = 0;
-    m_eai.maxFrame = 0;
-    m_eai.transparency = 0;
-    m_eai.transSpd = 0;
-    ccVu0ClearVector( m_eai.ss );
-    ccVu0ClearVector( m_eai.es );
-    m_eai.scaleTime = 0;
     m_bDrawing = 0;
     m_mngr = 0;
     ccVu0ClearVector( m_pos );

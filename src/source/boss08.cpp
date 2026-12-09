@@ -273,19 +273,17 @@ static int boss08ActNormalTbl[15] =
 ccThBoss08Delete
 ================
 */
-#ifdef NON_MATCHING // 004a6910 ccThBoss08Delete__FPv
 static void ccThBoss08Delete( void *bs )
 {
     delete (ccBoss08 *)bs;
 }
-#endif
 
 /*
 ================
 ccThBoss08
 ================
 */
-#ifdef NON_MATCHING // 004a6950 ccThBoss08__FP6ccTscb
+#ifdef NON_MATCHING // 004a6950 ccThBoss08__FP6ccTscb OPEN: 23 of 91 words, register/schedule: retail keeps tscb in s0 and bs in s1; the flash's constants load in another order
 void ccThBoss08( ccTscb *tscb )
 {
     ccBoss08 *bs;
@@ -322,7 +320,6 @@ void ccThBoss08( ccTscb *tscb )
 ccBoss08::ccBoss08
 ================
 */
-#ifdef NON_MATCHING // 004a6ac0 __ct__8ccBoss08Fv
 ccBoss08::ccBoss08()
 {
     int i;
@@ -370,39 +367,33 @@ ccBoss08::ccBoss08()
         s++;
     }
 }
-#endif
 
 /*
 ================
 ccBoss08::~ccBoss08
 ================
 */
-#ifdef NON_MATCHING // 004a6e80 __dt__8ccBoss08Fv
 ccBoss08::~ccBoss08()
 {
     delete anm;
 }
-#endif
 
 /*
 ================
 ccBoss08::Main
 ================
 */
-#ifdef NON_MATCHING // 004a6f40 Main__8ccBoss08Fv
 void ccBoss08::Main()
 {
     ccBoss::Main();
     condition.hold = 0;
 }
-#endif
 
 /*
 ================
 ccBoss08::Slave
 ================
 */
-#ifdef NON_MATCHING // 004a6f70 Slave__8ccBoss08Fv
 void ccBoss08::Slave()
 {
     ccBoss08Seed *s;
@@ -419,14 +410,13 @@ void ccBoss08::Slave()
         s++;
     }
 }
-#endif
 
 /*
 ================
 ccBoss08::Affect
 ================
 */
-#ifdef NON_MATCHING // 004a7010 Affect__8ccBoss08Fv
+#ifdef NON_MATCHING // 004a7010 Affect__8ccBoss08Fv OPEN: 9 of 204 words, register/schedule: argument order of ccHitMarkDisp and ccEntryFlyFontNum
 void ccBoss08::Affect()
 {
     short hp;
@@ -513,7 +503,6 @@ void ccBoss08::Affect()
 ccBoss08::Think
 ================
 */
-#ifdef NON_MATCHING // 004a7340 Think__8ccBoss08Fv
 void ccBoss08::Think()
 {
     switch ( actNum )
@@ -554,14 +543,12 @@ void ccBoss08::Think()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss08::PreDrawAnm
 ================
 */
-#ifdef NON_MATCHING // 004a74a0 PreDrawAnm__8ccBoss08Fv
 void ccBoss08::PreDrawAnm()
 {
     float ms;
@@ -641,14 +628,12 @@ void ccBoss08::PreDrawAnm()
     s[3] = 1.0f;
     anm->SetMatrix_PosRotZYXScale( p, dirc, s );
 }
-#endif
 
 /*
 ================
 ccBoss08::SendMessage
 ================
 */
-#ifdef NON_MATCHING // 004a78b0 SendMessage__8ccBoss08FP12ccBoss08Seedi
 void ccBoss08::SendMessage( ccBoss08Seed *seedPtr, int msg )
 {
     ccBoss08Seed *s;
@@ -678,18 +663,20 @@ void ccBoss08::SendMessage( ccBoss08Seed *seedPtr, int msg )
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss08::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 004a79c0 ExecPatternIndex__8ccBoss08FPii
+#ifdef NON_MATCHING // 004a79c0 ExecPatternIndex__8ccBoss08FPii OPEN: 8 of 81 words, register/schedule: retail loads the constant 1 (index) before clearing moveSpd
 int ccBoss08::ExecPatternIndex( int *_patTbl, int _index )
 {
     int index;
     int pattern;
+    // the debug info records an and af; their use isn't recovered
+    int af = 0;
+    short an = 0;
 
     index = _index;
     pattern = _patTbl[index++];
@@ -727,7 +714,6 @@ int ccBoss08::ExecPatternIndex( int *_patTbl, int _index )
 ccBoss08::SetPatternMode
 ================
 */
-#ifdef NON_MATCHING // 004a7b10 SetPatternMode__8ccBoss08Fi
 void ccBoss08::SetPatternMode( int mode )
 {
     int *tbl = 0;
@@ -742,14 +728,12 @@ void ccBoss08::SetPatternMode( int mode )
     m_patMode = mode;
     patIndex = ExecPatternIndex( tbl, 0 );
 }
-#endif
 
 /*
 ================
 ccBoss08::OnMagicCamera
 ================
 */
-#ifdef NON_MATCHING // 004a7bc0 OnMagicCamera__8ccBoss08FPfPfPfi
 void ccBoss08::OnMagicCamera( float *vp, float *d, float *offset, int id )
 {
     float mat[4][4];
@@ -779,14 +763,12 @@ void ccBoss08::OnMagicCamera( float *vp, float *d, float *offset, int id )
         bossCam->SetFreeCamPosView( cp, vp );
     }
 }
-#endif
 
 /*
 ================
 ccBoss08::OnThinkNeutral
 ================
 */
-#ifdef NON_MATCHING // 004a7d40 OnThinkNeutral__8ccBoss08Fv
 void ccBoss08::OnThinkNeutral()
 {
     moveSpd = 0;
@@ -818,39 +800,33 @@ void ccBoss08::OnThinkNeutral()
         ChangeNextPattern();
     }
 }
-#endif
 
 /*
 ================
 ccBoss08::ChangeNextPattern
 ================
 */
-#ifdef NON_MATCHING // 004a7e80 ChangeNextPattern__8ccBoss08Fv
 void ccBoss08::ChangeNextPattern()
 {
     m_pauseCntDownFlag = 0;
     ccBoss::ChangeNextPattern();
 }
-#endif
 
 /*
 ================
 ccBoss08::OnThinkDmg
 ================
 */
-#ifdef NON_MATCHING // 004a7eb0 OnThinkDmg__8ccBoss08Fv
 void ccBoss08::OnThinkDmg()
 {
     ChangeAction( 0, 0, 0 );
 }
-#endif
 
 /*
 ================
 _calcJumpPos
 ================
 */
-#ifdef NON_MATCHING // 004a7ef0 _calcJumpPos__FPfP10ccJumpData
 static void _calcJumpPos( float *pos, ccJumpData *d )
 {
     float t;
@@ -876,14 +852,12 @@ static void _calcJumpPos( float *pos, ccJumpData *d )
     ccTransPosP2W( pos, pos );
     pos[3] = 1.0f;
 }
-#endif
 
 /*
 ================
 ccBoss08::WaveFuncCB
 ================
 */
-#ifdef NON_MATCHING // 004a7fe0 WaveFuncCB__8ccBoss08FP5ccAnmPf
 void ccBoss08::WaveFuncCB( ccAnm *anm, float *pos )
 {
     ccBossCam *cam;
@@ -903,14 +877,13 @@ void ccBoss08::WaveFuncCB( ccAnm *anm, float *pos )
         }
     }
 }
-#endif
 
 /*
 ================
 ccBoss08::OnThinkWave
 ================
 */
-#ifdef NON_MATCHING // 004a8050 OnThinkWave__8ccBoss08Fv
+#ifdef NON_MATCHING // 004a8050 OnThinkWave__8ccBoss08Fv OPEN: 6 of 331 words, register/schedule: retail forms &m_jumpData.sp in v0, not at
 void ccBoss08::OnThinkWave()
 {
     dirc[2] = moveDirc;
@@ -972,7 +945,6 @@ void ccBoss08::OnThinkWave()
 ccBoss08::OnThinkEscape
 ================
 */
-#ifdef NON_MATCHING // 004a8580 OnThinkEscape__8ccBoss08Fv
 void ccBoss08::OnThinkEscape()
 {
     float md;
@@ -1037,14 +1009,12 @@ void ccBoss08::OnThinkEscape()
     }
     dirc[2] = moveDirc;
 }
-#endif
 
 /*
 ================
 ccBoss08::OnThinkSeed
 ================
 */
-#ifdef NON_MATCHING // 004a8830 OnThinkSeed__8ccBoss08Fv
 void ccBoss08::OnThinkSeed()
 {
     int count;
@@ -1083,14 +1053,12 @@ void ccBoss08::OnThinkSeed()
         }
     }
 }
-#endif
 
 /*
 ================
 ccBoss08::OnThinkFlash
 ================
 */
-#ifdef NON_MATCHING // 004a8a70 OnThinkFlash__8ccBoss08Fv
 void ccBoss08::OnThinkFlash()
 {
     float gp[4];
@@ -1164,14 +1132,12 @@ void ccBoss08::OnThinkFlash()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss08::OnThinkPollen
 ================
 */
-#ifdef NON_MATCHING // 004a8de0 OnThinkPollen__8ccBoss08Fv
 void ccBoss08::OnThinkPollen()
 {
     float tpos[4];
@@ -1198,14 +1164,12 @@ void ccBoss08::OnThinkPollen()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss08::OnThinkBodyPress
 ================
 */
-#ifdef NON_MATCHING // 004a8ee0 OnThinkBodyPress__8ccBoss08Fv
 void ccBoss08::OnThinkBodyPress()
 {
     float tpos[4];
@@ -1260,14 +1224,13 @@ void ccBoss08::OnThinkBodyPress()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss08::OnThinkDie
 ================
 */
-#ifdef NON_MATCHING // 004a91f0 OnThinkDie__8ccBoss08Fv
+#ifdef NON_MATCHING // 004a91f0 OnThinkDie__8ccBoss08Fv OPEN: 96 of 248 words, size: EntryFlash3's float arguments (mtc1 stall, AGENTS.md, inline context); retail reads m_stageEff before scFadeDef
 void ccBoss08::OnThinkDie()
 {
     float p[4];
@@ -1344,7 +1307,6 @@ void ccBoss08::OnThinkDie()
 ccBoss08::OnThinkMagic
 ================
 */
-#ifdef NON_MATCHING // 004a95d0 OnThinkMagic__8ccBoss08Fv
 void ccBoss08::OnThinkMagic()
 {
     int count;
@@ -1433,14 +1395,12 @@ void ccBoss08::OnThinkMagic()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss08::_ChangeVibeType
 ================
 */
-#ifdef NON_MATCHING // 004a9b10 _ChangeVibeType__8ccBoss08Fi
 void ccBoss08::_ChangeVibeType( int n )
 {
     m_vibeType = n;
@@ -1453,14 +1413,12 @@ void ccBoss08::_ChangeVibeType( int n )
         ChangeAction( 3, 3, 4 );
     }
 }
-#endif
 
 /*
 ================
 ccBoss08::_BeginBlink
 ================
 */
-#ifdef NON_MATCHING // 004a9ba0 _BeginBlink__8ccBoss08FiUi
 void ccBoss08::_BeginBlink( int time, unsigned int color )
 {
     m_blinkCount = time;
@@ -1472,27 +1430,23 @@ void ccBoss08::_BeginBlink( int time, unsigned int color )
     m_blinkStatus = 1;
     m_blend = 0;
 }
-#endif
 
 /*
 ================
 ccBoss08::_InitPress
 ================
 */
-#ifdef NON_MATCHING // 004a9c30 _InitPress__8ccBoss08Fv
 void ccBoss08::_InitPress()
 {
     sceVu0CopyVector( m_prevPressPos, pos );
     m_splineTime = 0;
 }
-#endif
 
 /*
 ================
 ccBoss08Seed::ccBoss08Seed
 ================
 */
-#ifdef NON_MATCHING // 004a9c80 __ct__12ccBoss08SeedFv
 ccBoss08Seed::ccBoss08Seed()
 {
     ENTRYAFTERIMAGE_T *eai;
@@ -1525,27 +1479,24 @@ ccBoss08Seed::ccBoss08Seed()
     eai->es[3] = 1.0f;
     eai->scaleTime = 30.0f;
 }
-#endif
 
 /*
 ================
 ccBoss08Seed::~ccBoss08Seed
 ================
 */
-#ifdef NON_MATCHING // 004a9f20 __dt__12ccBoss08SeedFv
 ccBoss08Seed::~ccBoss08Seed()
 {
     delete anm;
     anm = 0;
 }
-#endif
 
 /*
 ================
 ccBoss08Seed::Affect
 ================
 */
-#ifdef NON_MATCHING // 004a9fb0 Affect__12ccBoss08SeedFv
+#ifdef NON_MATCHING // 004a9fb0 Affect__12ccBoss08SeedFv OPEN: 2 of 174 words, register/schedule: retail loads affectPerson before this for ccHitMarkDisp
 void ccBoss08Seed::Affect()
 {
     short hp;
@@ -1618,7 +1569,7 @@ void ccBoss08Seed::Affect()
 ccBoss08Seed::Main
 ================
 */
-#ifdef NON_MATCHING // 004aa270 Main__12ccBoss08SeedFv
+#ifdef NON_MATCHING // 004aa270 Main__12ccBoss08SeedFv OPEN: 2 of 216 words, register/schedule: retail loads ccMenu before the constant 1 stored in forbid
 void ccBoss08Seed::Main()
 {
     int i;
@@ -1641,16 +1592,21 @@ void ccBoss08Seed::Main()
                     ch->EntryAffect( this, 5, 0, 0, 0 );
                 }
             }
-            if ( _IsReserveForbidMenu( 1 ) && ccMenu->forbid == 0 &&
-                 ccMenu->CheckMenuType() == -1 )
+            if ( _IsReserveForbidMenu( 1 ) )
             {
-                ccMenu->forbid = 1;
-                if ( bReserveForbidChatExcept )
+                if ( ccMenu->forbid == 0 )
                 {
-                    ccMenu->forbidChatExcept = 1;
+                    if ( ccMenu->CheckMenuType() == -1 )
+                    {
+                        ccMenu->forbid = 1;
+                        if ( bReserveForbidChatExcept )
+                        {
+                            ccMenu->forbidChatExcept = 1;
+                        }
+                        bReserveForbidMenu = 0;
+                        bReserveForbidChatExcept = 0;
+                    }
                 }
-                bReserveForbidMenu = 0;
-                bReserveForbidChatExcept = 0;
             }
         }
         else
@@ -1708,7 +1664,6 @@ void ccBoss08Seed::Main()
 ccBoss08Seed::PreDrawAnm
 ================
 */
-#ifdef NON_MATCHING // 004aa5d0 PreDrawAnm__12ccBoss08SeedFv
 void ccBoss08Seed::PreDrawAnm()
 {
     float s[4];
@@ -1722,14 +1677,12 @@ void ccBoss08Seed::PreDrawAnm()
     anm->SetMatrix_PosRotZYXScale( p, dirc, s );
     anm->Draw();
 }
-#endif
 
 /*
 ================
 ccBoss08Seed::Think
 ================
 */
-#ifdef NON_MATCHING // 004aa690 Think__12ccBoss08SeedFv
 void ccBoss08Seed::Think()
 {
     switch ( actNum )
@@ -1748,14 +1701,12 @@ void ccBoss08Seed::Think()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss08Seed::Order
 ================
 */
-#ifdef NON_MATCHING // 004aa720 Order__12ccBoss08SeedFi
 void ccBoss08Seed::Order( int order )
 {
     ccBoss08 *p;
@@ -1811,14 +1762,12 @@ void ccBoss08Seed::Order( int order )
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss08Seed::OnThinkFly
 ================
 */
-#ifdef NON_MATCHING // 004aab00 OnThinkFly__12ccBoss08SeedFv
 void ccBoss08Seed::OnThinkFly()
 {
     int count;
@@ -1889,14 +1838,12 @@ void ccBoss08Seed::OnThinkFly()
     dirc[0] = DEG2RAD( (short)( RAD2DEG( dirc[0] ) + m_rotSpeed[0] ) );
     dirc[2] = DEG2RAD( (short)( RAD2DEG( dirc[2] ) + m_rotSpeed[2] ) );
 }
-#endif
 
 /*
 ================
 ccBoss08Seed::OnExit
 ================
 */
-#ifdef NON_MATCHING // 004aaf70 OnExit__12ccBoss08SeedFv
 void ccBoss08Seed::OnExit()
 {
     exit = 1;
@@ -1910,14 +1857,12 @@ void ccBoss08Seed::OnExit()
     }
     m_gpCharge = 0;
 }
-#endif
 
 /*
 ================
 ccBoss08Seed::OnThinkCountDown
 ================
 */
-#ifdef NON_MATCHING // 004ab030 OnThinkCountDown__12ccBoss08SeedFv
 void ccBoss08Seed::OnThinkCountDown()
 {
     ccBoss08 *boss;
@@ -1960,14 +1905,13 @@ void ccBoss08Seed::OnThinkCountDown()
         }
     }
 }
-#endif
 
 /*
 ================
 ccBoss08Seed::OnThinkFire
 ================
 */
-#ifdef NON_MATCHING // 004ab2d0 OnThinkFire__12ccBoss08SeedFv
+#ifdef NON_MATCHING // 004ab2d0 OnThinkFire__12ccBoss08SeedFv OPEN: 6 of 109 words, register/schedule: SetScaleAnm's float arguments load in another order (AGENTS.md, inline context)
 void ccBoss08Seed::OnThinkFire()
 {
     ccEffectElement *eff;
@@ -2013,7 +1957,6 @@ void ccBoss08Seed::OnThinkFire()
 ccBoss08Seed::OnThinkDead
 ================
 */
-#ifdef NON_MATCHING // 004ab490 OnThinkDead__12ccBoss08SeedFv
 void ccBoss08Seed::OnThinkDead()
 {
     float t;
@@ -2038,5 +1981,4 @@ void ccBoss08Seed::OnThinkDead()
         break;
     }
 }
-#endif
 
