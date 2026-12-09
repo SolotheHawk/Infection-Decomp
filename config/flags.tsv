@@ -28,7 +28,7 @@ source/boss01.cpp	-O2	delay 0/25
 source/boss02.cpp	-O2	delay 0/53
 source/boss03.cpp	-O2,p -inline auto	matched: ccBoss03 ctor, Main, CalcCamera, Action, Think (-O2,p loop-exit nops; -inline auto expands ccAnimateObject)
 source/boss04.cpp	-O2	delay 0/31
-source/boss05.cpp	-O2,p -inline auto	delay 0/48
+source/boss05.cpp	-O2,p -inline auto	-O2,p: Think, OnThinkNeutral and 20 more match only with ,p; -inline auto: retail expands SendMessage and the small ccBoss05 helpers into their callers
 source/boss06.cpp	-O2	delay 0/27
 source/boss07.cpp	-O2,p -inline auto	-O2,p: OnThinkNeutral, OnThinkEpitaph and OnThinkPhantom match only with ,p; -inline auto: retail expands SetPatternMode and SetDefMode into OnThinkDrain after their out-of-line copies
 source/boss08.cpp	-O2,p -inline auto	-O2,p: __ct__8ccBoss08, OnThinkNeutral, OnThinkEscape and 14 more match only with ,p; -inline auto unconfirmed: the matched functions match without it, only the parked ccThBoss08 reaches retail's size with it

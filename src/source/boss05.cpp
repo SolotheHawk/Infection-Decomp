@@ -396,7 +396,7 @@ void ccBoss05::SetPatternMode( int m )
 ccBoss05::IsValidArea
 ================
 */
-#ifdef NON_MATCHING // 00498000 IsValidArea__8ccBoss05FPf
+#ifdef NON_MATCHING // 00498000 IsValidArea__8ccBoss05FPf OPEN: 53 of 62 words, register/schedule: constant loads scheduled differently
 int ccBoss05::IsValidArea( float *_posP )
 {
     float _pos[4];
@@ -433,7 +433,7 @@ void ccBoss05::Affect()
 ccBoss05::Main
 ================
 */
-#ifdef NON_MATCHING // 00498110 Main__8ccBoss05Fv
+#ifdef NON_MATCHING // 00498110 Main__8ccBoss05Fv OPEN: 18 of 250 words, register/schedule: PPcount copy schedule and ccMenu li/lw order
 void ccBoss05::Main()
 {
     int y;
@@ -828,7 +828,7 @@ void ccBoss05::OnThinkEscape()
 ccBoss05::OnThinkDmg
 ================
 */
-#ifdef NON_MATCHING // 004990e0 OnThinkDmg__8ccBoss05Fv
+#ifdef NON_MATCHING // 004990e0 OnThinkDmg__8ccBoss05Fv OPEN: 3 of 49 words, register/schedule: mtc1 order
 void ccBoss05::OnThinkDmg()
 {
     if ( CheckEpitaph() )
@@ -1255,7 +1255,7 @@ void ccBoss05::OnThinkTornade()
 ccBoss05::OnThinkSkill
 ================
 */
-#ifdef NON_MATCHING // 0049a4e0 OnThinkSkill__8ccBoss05Fv
+#ifdef NON_MATCHING // 0049a4e0 OnThinkSkill__8ccBoss05Fv OPEN: 32 of 316 words, register/schedule: s[4] init copy placement and stack slots
 void ccBoss05::OnThinkSkill()
 {
     int id;
@@ -1356,7 +1356,7 @@ void ccBoss05::OnThinkSkill()
 ccBoss05::OnThinkTalk
 ================
 */
-#ifdef NON_MATCHING // 0049a9d0 OnThinkTalk__8ccBoss05Fv
+#ifdef NON_MATCHING // 0049a9d0 OnThinkTalk__8ccBoss05Fv OPEN: 42 of 140 words, register/schedule: inline context, EntryFlash argument loads fill the mtc1 stall in retail
 void ccBoss05::OnThinkTalk()
 {
     int pn;
@@ -1400,7 +1400,7 @@ void ccBoss05::OnThinkTalk()
 ccBoss05::OnThinkWave
 ================
 */
-#ifdef NON_MATCHING // 0049ac00 OnThinkWave__8ccBoss05Fv
+#ifdef NON_MATCHING // 0049ac00 OnThinkWave__8ccBoss05Fv OPEN: 69 of 146 words, register/schedule: inline context, EntryFlash argument loads fill the mtc1 stall in retail
 void ccBoss05::OnThinkWave()
 {
     float v[4];
@@ -1544,7 +1544,7 @@ void ccBoss05::OnThinkEpitaph()
 ccBoss05::OnThinkEpitaphWave
 ================
 */
-#ifdef NON_MATCHING // 0049b230 OnThinkEpitaphWave__8ccBoss05Fv
+#ifdef NON_MATCHING // 0049b230 OnThinkEpitaphWave__8ccBoss05Fv OPEN: 69 of 139 words, register/schedule: inline context, EntryFlash argument loads fill the mtc1 stall in retail
 void ccBoss05::OnThinkEpitaphWave()
 {
     float v[4];
@@ -1696,7 +1696,7 @@ ccBoss05Brother::~ccBoss05Brother()
 ccBoss05Brother::Init
 ================
 */
-#ifdef NON_MATCHING // 0049c410 Init__15ccBoss05BrotherFP8ccBoss05Pfi
+#ifdef NON_MATCHING // 0049c410 Init__15ccBoss05BrotherFP8ccBoss05Pfi OPEN: 10 of 242 words, register/schedule: stack slots of the two inlined TransPosB2W instances are swapped
 void ccBoss05Brother::Init( ccBoss05 *_master, float *offset, int id )
 {
     ENTRYAFTERIMAGE_T *t;
@@ -2038,7 +2038,7 @@ void ccBoss05Brother::Order( int on )
 ccBoss05Brother::Affect
 ================
 */
-#ifdef NON_MATCHING // 0049e220 Affect__15ccBoss05BrotherFv
+#ifdef NON_MATCHING // 0049e220 Affect__15ccBoss05BrotherFv OPEN: 172 of 198 words, call set: flyfont argument order and one extra word
 void ccBoss05Brother::Affect()
 {
     float v[4];
