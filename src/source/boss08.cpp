@@ -195,11 +195,16 @@ static inline void SetFontPos( ccFont *f, int x, int y )
     f->dy = y;
 }
 
-static inline void SetFontColor( ccFont *f, unsigned long col )
+static inline void SetFontRGB( ccFont *f, unsigned long col )
 {
     f->color[0][0] = ( col & 0xff ) | ( col & 0xff00 ) << 24;
     f->color[0][1] = ( f->color[0][1] & 0xffffffff00000000 ) |
                      ( col & 0xff0000 ) >> 16;
+}
+
+static inline void SetFontColor( ccFont *f, int idx )
+{
+    SetFontRGB( f, ccSpriteColorTable[idx] );
 }
 
 // invented name: throws the seed along r at speed v and gives it a spin from
@@ -1816,7 +1821,73 @@ ccBoss08Seed::OnThinkFly
 #ifdef NON_MATCHING // 004aab00 OnThinkFly__12ccBoss08SeedFv
 void ccBoss08Seed::OnThinkFly()
 {
-    // TODO
+    int count;
+    float sp[4];
+    float ep[4];
+    float t;
+
+    // the debug info records it; nothing reads it
+    count = actCount++;
+    if ( !m_rangeOutFlag && moveVector[2] < -7.0f )
+    {
+        if ( pos[2] <= 75.0f )
+        {
+            pos[2] = 50.0f;
+            sceVu0CopyVector( sp, pos );
+            sp[2] += 100.0f;
+            sceVu0CopyVector( ep, pos );
+            ep[2] -= 100.0f;
+            if ( ccHitCheckLM( sp, ep, 0x20000000 ) == -1.0f )
+            {
+                m_rangeOutFlag = 1;
+                return;
+            }
+            m_rotSpeed[0] = 0.8f * m_rotSpeed[0];
+            m_rotSpeed[2] = 0.8f * m_rotSpeed[2];
+            if ( abs( m_rotSpeed[0] ) < 16 )
+            {
+                m_rotSpeed[0] = 0;
+            }
+            if ( abs( m_rotSpeed[2] ) < 16 )
+            {
+                m_rotSpeed[2] = 0;
+            }
+            moveVector[0] *= 0.8f;
+            moveVector[1] *= 0.8f;
+            moveVector[2] *= -0.5f;
+            if ( fabs( moveVector[0] ) < 4.0 )
+            {
+                moveVector[0] = 0;
+            }
+            if ( fabs( moveVector[1] ) < 4.0 )
+            {
+                moveVector[1] = 0;
+            }
+            if ( fabs( moveVector[2] ) < 16.0 )
+            {
+                ccVu0ClearVector( moveVector );
+                dirc[0] = 0;
+                dirc[1] = 1.5707964f;
+                Order( 4 );
+                return;
+            }
+        }
+    }
+    else if ( m_rangeOutFlag )
+    {
+        t = transparency;
+        t -= 1.0f / 15.0f;
+        if ( t <= 0.0f )
+        {
+            t = 0;
+            OnExit();
+        }
+        transparency = t;
+        setTransparency = t;
+    }
+    moveVector[2] -= 4.0f;
+    dirc[0] = DEG2RAD( (short)( RAD2DEG( dirc[0] ) + m_rotSpeed[0] ) );
+    dirc[2] = DEG2RAD( (short)( RAD2DEG( dirc[2] ) + m_rotSpeed[2] ) );
 }
 #endif
 
@@ -1857,11 +1928,11 @@ void ccBoss08Seed::OnThinkCountDown()
     boss = (ccBoss08 *)master;
     ccVu0ClearVector( offset );
     sceVu0CopyVector( p, pos );
-    p[2] += 100.0f;
+    offset[2] += 100.0f;
     if ( ccCalcTagPos( p, fp, offset ) )
     {
         font->SetType( 1 );
-        SetFontColor( font, ccSpriteColorTable[7] );
+        SetFontColor( font, 7 );
         SetFontPos( font, fp[0], fp[1] );
         font->ctrl |= 0x10;
         font->MakeSignedNum( 2, ( m_expCount + 29 ) / 30.0f );
