@@ -1640,13 +1640,45 @@ void ccEnemyBrPart::move()
 ccEnemyBrPart::explode
 ================
 */
-#ifdef NON_MATCHING // 0043bb00 explode__13ccEnemyBrPartFv
+#ifdef NON_MATCHING // 0043bb00 explode__13ccEnemyBrPartFv OPEN: 60 of 122 words, register/schedule: retail inlines ccPiLimit(float) and loads the rate constant before rate
 void ccEnemyBrPart::explode()
 {
-    float lrate;                             // sp+48
-    float lrad;                              // sp+48
-    //S *s;                                  // v0
-    // TODO
+    struct S
+    {
+        float mat[4][4];
+        float vel[4];
+        float pos[4];
+        float spd[4];
+    };
+    float lrate;
+    float lrad;
+    S *s;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    sceVu0CopyVector( s->pos, eff->pos );
+    s->pos[0] += ccRandF( 50.0f );
+    s->pos[1] += ccRandF( 50.0f );
+    s->pos[2] += ccRandF( 50.0f );
+    sceVu0UnitMatrix( s->mat );
+    sceVu0RotMatrix( s->mat, s->mat, mdirc );
+    sceVu0CopyVector( s->vel, velocity );
+    sceVu0ApplyMatrix( s->spd, s->mat, s->vel );
+    s->spd[0] *= 0.5f;
+    s->spd[1] *= 0.5f;
+    s->spd[2] *= 0.5f;
+    lrate = rate;
+    lrad = 1.5707964f * lrate - 0.7853982f;
+    if ( lrad > 3.1415927f )
+    {
+        lrad -= 6.2831855f;
+    }
+    if ( lrad < -3.1415927f )
+    {
+        lrad += 6.2831855f;
+    }
+    effSmoke( s->pos, s->spd, eff->scaleX * cosf( lrad ), 8, binfo->effType, 512, 32 );
+    ccSys->spadAdrs = (unsigned int)s;
 }
 #endif
 
