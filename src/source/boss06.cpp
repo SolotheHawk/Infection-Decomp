@@ -63,6 +63,13 @@ static int boss6EpitaphActTbl[18] =
 
 static float g_sinRot;
 
+// invented name: a flash over a w by h area from the screen's corner (retail
+// loads w before h)
+static inline void ccEntryScreenFlash( int t, int c0, float w, float h )
+{
+    scFadeDef->EntryFlash( t, c0, 0.0f, 0.0f, w, h );
+}
+
 // invented name: whether the effect manager still runs eff (retail loads the
 // argument before the manager)
 static inline unsigned char ccBossEffRunning( ccIBossEff *eff )
@@ -484,7 +491,7 @@ void ccBoss06::Think()
 ccBoss06::Affect
 ================
 */
-#ifdef NON_MATCHING // 0049f600 Affect__8ccBoss06Fv OPEN: 187 of 214 words, size: retail keeps a second, sign-extended copy of the damage (s4) for ccEntryFlyFontNew, the p0 < 0 test and the cheatHP branch, as in ccBoss::Affect: a short-parameter inline helper not yet recovered
+#ifdef NON_MATCHING // 0049f600 Affect__8ccBoss06Fv OPEN: 4 of 211 words, register/schedule: the registers of ccGetDmgActNum (exact when boss.h's helper returns with if/return rather than ?:)
 void ccBoss06::Affect()
 {
     short hp;
@@ -502,10 +509,10 @@ void ccBoss06::Affect()
     case 3:
         if ( !checkPartyAnnihilation() && !compulsionGameOver )
         {
-            ccEntryFlyFontNew( 2, p0, pos, this, 1.0f, 1.0f );
+            _DispDamage( p0 );
             if ( p0 >= 0 )
             {
-                ccHitMarkDisp( this, affectPerson );
+                _DispHitMark( affectPerson );
                 if ( cheatHP )
                 {
                     hp -= p0 / 10;
@@ -535,8 +542,7 @@ void ccBoss06::Affect()
                 }
                 HP = hp;
                 hp = GetPP();
-                mhp = GetMaxPP();
-                if ( hp >= mhp >> 1 && m_patMode == 0 )
+                if ( hp >= GetMaxPP() >> 1 && m_patMode == 0 )
                 {
                     SetPatternMode( 2 );
                 }
@@ -1042,7 +1048,6 @@ void ccBoss06::OnThinkLightBall()
 ccBoss06::OnThinkWave
 ================
 */
-#ifdef NON_MATCHING // 004a1660 OnThinkWave__8ccBoss06Fv OPEN: 4 of 159 words, register/schedule: retail loads EntryFlash's width (512) before its height (384)
 void ccBoss06::OnThinkWave()
 {
     float p[4];
@@ -1063,7 +1068,7 @@ void ccBoss06::OnThinkWave()
             if ( anm->frameNow == 40 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
-                scFadeDef->EntryFlash( 15, 0xe0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                ccEntryScreenFlash( 15, 0xe0ffff, 512.0f, 384.0f );
             }
             else if ( actCount++ == 15 )
             {
@@ -1098,7 +1103,6 @@ void ccBoss06::OnThinkWave()
         break;
     }
 }
-#endif
 
 /*
 ================
