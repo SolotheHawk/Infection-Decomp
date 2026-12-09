@@ -1478,7 +1478,7 @@ mov2rot
 ================
 */
 #ifdef NON_MATCHING // 0043b000 mov2rot__FPfPfPf OPEN: unwritten, call set: stand-in body, not yet reconstructed
-static void mov2rot( float *mov, float *rot ) /* from the debug info: check the parameter types */
+static void mov2rot( float *mov, float *rot, float * )
 {
     float zd;
     float yd;

@@ -422,9 +422,11 @@ awk -F'\t' -v o="$ovl" -v lo=$((16#$addr)) -v hi=$((16#$addr + size)) '$1 == o {
 # anonymous literals the function reaches (@N: strings, float constants, switch tables): retail's bytes, the
 # size from the symbol table (the section index tells which overlay's @N it is)
 declare -A NDX=( [main]=4 [gcmn]=6 [demo]=8 [desktop]=10 [toppage]=12 )
+# main's file offset from its addresses
+mbase=$(( 0x$($ROOT/tools/binutils/mips-ps2-decompals-readelf -S -W iso/SLUS_202.67 | awk '$2 == "main" || $3 == "main" { for (i = 1; i <= NF; i++) if ($i ~ /^0010/) { print $(i + 1); exit } }') - 0x100000 ))
 if [ "$ovl" = main ]; then
   img=iso/SLUS_202.67
-  base=$(( 0x$($ROOT/tools/binutils/mips-ps2-decompals-readelf -S -W "$img" | awk '$2 == "main" || $3 == "main" { for (i = 1; i <= NF; i++) if ($i ~ /^0010/) { print $(i + 1); exit } }') - 0x100000 ))
+  base=$mbase
 else
   img=iso/DATA/${ovl^^}.PRG
   base=$(( -0x400800 ))
@@ -439,9 +441,12 @@ while [ -s "$tmp/work.txt" ]; do
   case $done_ in *" $l@$vh "*) continue ;; esac
   done_="$done_$l@$vh "
   v=$(( 16#$vh ))
-  lsz=$(sym_table iso/SLUS_202.67 | awk -v n="$l" -v v="$vh" -v x="${NDX[$ovl]}" '$8 == n && $2 == v && $7 == x { print $3; exit }')
+  # an overlay function can reach one of main's literals: those lie below the overlays' load address
+  if [ "$ovl" != main ] && [ $v -lt $((16#400800)) ]; then lo_ndx=${NDX[main]} limg=iso/SLUS_202.67 lbase=$mbase
+  else lo_ndx=${NDX[$ovl]} limg=$img lbase=$base; fi
+  lsz=$(sym_table iso/SLUS_202.67 | awk -v n="$l" -v v="$vh" -v x="$lo_ndx" '$8 == n && $2 == v && $7 == x { print $3; exit }')
   [ -n "$lsz" ] || { echo "permute: no symbol size for $l at $vh"; exit 2; }
-  hex=$(od -An -tx1 -v -j $(( v + base )) -N "$lsz" "$img" | tr -d ' \n')
+  hex=$(od -An -tx1 -v -j $(( v + lbase )) -N "$lsz" "$limg" | tr -d ' \n')
   printf '%s\t%s\t%s\n' "$l" "$v" "$hex" >> "$tmp/lits.dat"
   awk -F'\t' -v o="$ovl" -v lo=$v -v hi=$(( v + lsz )) '$1 == o && $3 == "R_MIPS_32" && $4 ~ /^@[0-9]+$/ { a = strtonum("0x" $2); if (a >= lo && a < hi) print $4 "\t" $5 }' "$xv" >> "$tmp/work.txt"
 done

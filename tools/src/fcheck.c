@@ -766,8 +766,8 @@ static void CheckData( const Obj *ob, uint32_t symIdx, int unitOvl )
     int ncand = 0;
 
     if ( g_onlySym && strcmp( name, g_onlySym ) ) return;
-    if ( rd32( sec + 4 ) == 8 ) return; /* .bss: no content */
-    od = ob->b + rd32( sec + 16 ) + value;
+    int bss = rd32( sec + 4 ) == 8; /* no content: name and size, and retail's must be zero where it has bytes */
+    od = bss ? NULL : ob->b + rd32( sec + 16 ) + value;
     /* retail objects of this name; a static local (`name$N`) by name up to its counter, as SameReferent */
     uint32_t cand[64];
     int nc = 0;
@@ -787,6 +787,15 @@ static void CheckData( const Obj *ob, uint32_t symIdx, int unitOvl )
         if ( ovl < 0 ) continue;
         ncand++;
         if ( rsize != size ) { snprintf( why, sizeof why, "size %u, retail %u", size, rsize ); continue; }
+        if ( bss )
+        {
+            if ( ( rd = RetailAt( ovl, raddr, size ) ) )
+                for ( k = 0; k < size && !rd[k]; k++ ) {}
+            else k = size;
+            if ( k < size ) { snprintf( why, sizeof why, "uninitialized, retail +%u is %02x", k, rd[k] ); continue; }
+            g_dmatch++; if ( !g_quiet ) printf( "DATA MATCH %s\n", name );
+            return;
+        }
         if ( !( rd = RetailAt( ovl, raddr, size ) ) ) { snprintf( why, sizeof why, "retail %08x outside image", raddr ); continue; }
         for ( k = 0; k < size; k++ )
         {

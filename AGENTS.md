@@ -135,7 +135,7 @@ Blind spots, on top of the template's:
   until a real link exists;
 - data is not yet placed into the image. `fcheck -d` (run by the gate) checks every named data object the
   build defines against retail's object of the same name: its bytes, and each pointer in it by target or, for a
-  literal, by content. A global defined by two units fails it. Where the data sits is not proven yet.
+  literal, by content (an uninitialized object: its size, and that retail's is zero). A global defined by two units fails it. Where the data sits is not proven yet.
 
 `banked` means the gate printed `GATE OK`. Report only from that line.
 

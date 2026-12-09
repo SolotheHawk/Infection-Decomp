@@ -20,12 +20,14 @@ case $1 in -u) mode=all; shift ;; -f) fresh=1; shift ;; esac
 if [ $mode = one ] && [ $fresh = 0 ]; then
   files=()
   for s in "$@"; do
-    f=$(ls "$DRAFTS"/*/*/"$s.c" 2>/dev/null | head -1)
-    [ -n "$f" ] || { files=(); break; }
-    files+=("$f")
+    # a name two units share (a file static) has a draft in each: print them all, labelled
+    mapfile -t found < <(find "$DRAFTS" -name "$s.c" 2>/dev/null | sort)
+    n=$(awk -F'\t' -v s="$s" '$7 == s' "$FT" | wc -l)
+    [ ${#found[@]} -gt 0 ] && [ ${#found[@]} -ge "$n" ] || { files=(); break; }
+    files+=("${found[@]}")
   done
   if [ ${#files[@]} -gt 0 ]; then
-    for f in "${files[@]}"; do cat "$f"; echo; done
+    for f in "${files[@]}"; do echo "// ${f#"$ROOT"/}"; cat "$f"; echo; done
     exit 0
   fi
 fi

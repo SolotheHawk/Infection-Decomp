@@ -24,7 +24,8 @@ for u in "${units[@]}"; do
     else cls=$(tools/scripts/diff -n -c 0 "$u" "$sym" 2>/dev/null | sed -n 's/^class: //p' | sed 's/ (.*//'); fi
     # the note: a written body needs a reason; a word count it quotes ("N words", "N of M words") must be today's
     note=ok
-    if [[ $cls != unwritten* && $cls != byte-exact ]]; then
+    if [ "$w" = "not compiled" ]; then note="wrong signature: symbol not produced"
+    elif [[ $cls != unwritten* && $cls != byte-exact ]]; then
       if [ -z "$why" ]; then note="no reason"
       elif [[ $why =~ ([0-9]+)(\ of\ [0-9]+)?\ words ]] && [ "${BASH_REMATCH[1]}" != "$d" ]; then note="stale: says ${BASH_REMATCH[1]}"; fi
     fi

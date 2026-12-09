@@ -29,13 +29,13 @@ out=build/permute/overnight.tsv
 declare -A done_row
 if [ $fresh = 0 ] && [ -f "$out" ]; then
   while IFS=$'\t' read -r u sym words base best state; do
-    [ "$state" = "search failed" ] || done_row[$sym]="$words"$'\t'"$u"$'\t'"$sym"$'\t'"$words"$'\t'"$base"$'\t'"$best"$'\t'"$state"
+    [ "$state" = "search failed" ] || done_row["$u $sym"]="$words"$'\t'"$u"$'\t'"$sym"$'\t'"$words"$'\t'"$base"$'\t'"$best"$'\t'"$state"
   done < <(grep -v '^#' "$out")
 fi
 # register/schedule residues only, fewest differing words first
 queue=() skipped=0 kept=()
 while IFS=$'\t' read -r u sym words; do
-  r=${done_row[$sym]}
+  r=${done_row["$u $sym"]}
   if [ -n "$r" ] && [ "${r%%$'\t'*}" = "$words" ]; then kept+=("${r#*$'\t'}"); continue; fi
   [ $prep_only = 1 ] && [ -n "$r" ] && echo "  changed since its search: $u $sym"
   if tools/scripts/permute "$u" "$sym" >"build/permute/$sym.prepare.log" 2>&1; then queue+=("$u $sym $words")

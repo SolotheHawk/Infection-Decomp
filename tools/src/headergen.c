@@ -1947,7 +1947,17 @@ static void EmitFreeFunctions( void )
         isC = !Demangle( g_fn[j].sym, &m );
         if ( !isC && ( m.ncls || !m.isFunc ) ) continue;
         if ( !( f = FuncEntry( g_fn[j].sym ) ) ) continue;
-        if ( f->tag == TAG_subroutine ) continue; /* static: declared in its own unit */
+        if ( f->tag == TAG_subroutine )
+        {
+            /* static: declared in its own unit, so no header; scaffold still wants its mangled-name types (the
+               debug info drops unused parameters). A throwaway header takes FuncDecl's dependencies */
+            static Header scratch;
+            if ( isC ) continue;
+            SpecialName( &m, "", name, sizeof name );
+            FuncDecl( &scratch, f, &m, name, 0, text, sizeof text );
+            fprintf( g_decls, "%s\t%s%s\n", g_fn[j].sym, strncmp( text, "static ", 7 ) ? "static " : "", text );
+            continue;
+        }
         HeaderOfUnit( g_fn[j].unit, hp, sizeof hp );
         h = HeaderFor( hp );
         if ( isC ) { memset( &m, 0, sizeof m ); snprintf( m.base, sizeof m.base, "%s", g_fn[j].sym ); h->isC = 1; }
