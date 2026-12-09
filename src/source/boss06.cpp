@@ -78,7 +78,8 @@ static inline unsigned char ccBossEffRunning( ccIBossEff *eff )
 }
 
 // invented name: puts camera 3 at offset, turned by d, from vp and looks at
-// vp (retail expands it in OnThinkSkill)
+// vp (retail expands it in OnThinkLightBall, OnThinkCharm and the other
+// skill actions)
 static inline void SetMagicCamera( float *vp, float *d, float *offset )
 {
     float mat[4][4];
@@ -1019,29 +1020,177 @@ void ccBoss06::OnThinkBackDash()
 ccBoss06::OnThinkLightBall
 ================
 */
-#ifdef NON_MATCHING // 004a0ba0 OnThinkLightBall__8ccBoss06Fv
 void ccBoss06::OnThinkLightBall()
 {
-    float offset[4];                         // sp+432
-    float d[4];                              // sp+416
-    float vp[4];                             // sp+400
-    float tan;                               // $f20
-    float mat[4][4];                         // sp+336
-    float p[4];                              // sp+320
-    float v[4];                              // sp+304
-    float rotZ;                              // $f20
-    // float offset[4];                         // sp+288
-    // float mat[4][4];                         // sp+224
-    // float p[4];                              // sp+208
-    int acs;                                 // s0
-    // float offset[4];                         // sp+192
-    // float d[4];                              // sp+176
-    // float vp[4];                             // sp+160
-    ccOmniLight *light;                      // s0
-    ENTRYAFTERIMAGE_T t;                     // sp+80
-    // TODO
+    worldman->SetActiveLayer( 3 );
+    if ( anm->frameNow <= 40 && ( anm->frameNow & 3 ) == 0 )
+    {
+        ENTRYAFTERIMAGE_T t;
+
+        t.color = -1;
+        t.transSpd = -1.0f / 30;
+        t.colorSpd = t.colorAlpha = 0;
+        t.transparency = 1.0f;
+        EntryAfterImage( &t );
+    }
+    switch ( actProccess )
+    {
+    case 0:
+    {
+        ccOmniLight *light;
+        float vp[4];
+        float d[4];
+        float offset[4];
+
+        m_ballSpeed = 100.0f;
+        anmBallCharge->SetAnm( ccsc, "ANM_ex61efc0", 0 );
+        anmBall->SetAnm( ccsc, "ANM_ex61efc1", 0 );
+        sceVu0CopyVector( m_ballPos, pos );
+        m_ballPos[2] = 550.0f;
+        light = new ccOmniLight;
+        ccSetColor( light->color, 0xffffff, 1.0f );
+        light->intensity = 1.0f;
+        light->farDownStart = 0.0f;
+        light->SetFarDownEnd( 500.0f );
+        ccAddLight( light );
+        m_light = light;
+        m_lightRot = ccRandF( PI );
+        LockPlayer( 1 );
+        EraseCmndTarget();
+        ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+        m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 30000 );
+        sceVu0CopyVector( vp, pos );
+        sceVu0CopyVector( d, dirc );
+        d[2] = targetDirc;
+        ccVu0ClearVector( offset );
+        offset[0] = 2000.0f;
+        vp[2] += 300.0f;
+        SetMagicCamera( vp, d, offset );
+        dirc[2] = targetDirc;
+        actProccess++;
+        break;
+    }
+    case 1:
+        if ( anm->frameNow >= 20 )
+        {
+            int acs;
+            float p[4];
+            float mat[4][4];
+            float offset[4];
+            float rotZ;
+
+            acs = anmBallCharge->AnimateForward();
+            sceVu0CopyVector( p, pos );
+            p[2] = 550.0f;
+            anmBallCharge->SetMatrix_PosRotZYX( p, dirc );
+            anmBallCharge->Draw();
+            sceVu0CopyVector( p, pos );
+            p[2] = 300.0f;
+            rotZ = m_lightRot;
+            rotZ += PI / 15;
+            if ( rotZ > PI )
+            {
+                rotZ -= PI * 2;
+            }
+            m_lightRot = rotZ;
+            ccVu0ClearVector( offset );
+            offset[0] = 200.0f;
+            sceVu0UnitMatrix( mat );
+            sceVu0RotMatrixZ( mat, mat, -PI / 2 );
+            sceVu0RotMatrixZ( mat, mat, rotZ );
+            sceVu0ApplyMatrix( offset, mat, offset );
+            ccTransPosW2P( p, p );
+            sceVu0AddVector( p, p, offset );
+            ccTransPosP2W( p, p );
+            m_light->SetTransMatrix( p );
+            if ( acs )
+            {
+                ccDelLight( m_light );
+                delete m_light;
+                m_light = 0;
+                actProccess++;
+            }
+        }
+        break;
+    case 2:
+    {
+        float v[4];
+        float p[4];
+        float mat[4][4];
+        float tan;
+
+        tan = atan2f( 550.0f, targetDist );
+        ccVu0ClearVector( v );
+        sceVu0UnitMatrix( mat );
+        if ( tan < -PI )
+        {
+            tan += PI * 2;
+        }
+        if ( tan > PI )
+        {
+            tan -= PI * 2;
+        }
+        v[0] = m_ballSpeed;
+        sceVu0RotMatrixY( mat, mat, tan );
+        sceVu0RotMatrixZ( mat, mat, targetDirc );
+        sceVu0RotMatrixZ( mat, mat, -PI / 2 );
+        sceVu0ApplyMatrix( v, mat, v );
+        ccTransPosW2P( p, m_ballPos );
+        sceVu0AddVector( p, p, v );
+        ccTransPosP2W( m_ballPos, p );
+        anmBall->Animate();
+        anmBall->SetMatrix_PosRotZYX( m_ballPos, dirc );
+        anmBall->Draw();
+        if ( anm->frameNow == 140 )
+        {
+            float vp[4];
+            float d[4];
+            float offset[4];
+
+            sceVu0CopyVector( vp, targetPos );
+            sceVu0CopyVector( d, dirc );
+            ccVu0ClearVector( offset );
+            offset[0] = 1500.0f;
+            offset[2] = 100.0f;
+            SetMagicCamera( vp, d, offset );
+            vp[2] += 200.0f; // after the camera has taken vp: no effect
+        }
+        m_ballSpeed += 2.5f;
+        if ( m_ballSpeed > 500.0f )
+        {
+            m_ballSpeed = 500.0f;
+        }
+        if ( m_ballPos[2] <= 0.0f )
+        {
+            actProccess++;
+            ccBossSkillDamage( this, targetPos, 21 );
+            m_ballPos[2] = 0.0f;
+            ccBossEffLightBallShockCreate( m_ballPos );
+            actCount = 0;
+        }
+        break;
+    }
+    case 3:
+        if ( actCount++ >= 60 && anmStatus )
+        {
+            changeCamera( 2 );
+            EndStageEffect( m_stageEff, 0x64000000, 15 );
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 4:
+        if ( actCount++ == 15 )
+        {
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            EntryCmndTarget();
+            UnlockPlayer();
+            ChangeNextPattern();
+        }
+        break;
+    }
+    worldman->SetActiveLayer( 0 );
 }
-#endif
 
 /*
 ================
