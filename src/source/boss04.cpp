@@ -184,7 +184,7 @@ void ccThBoss04( ccTscb *tscb )
 ccBoss04::ccBoss04
 ================
 */
-#ifdef NON_MATCHING // 00491c10 __ct__8ccBoss04Fv OPEN: 425 of 458 words, size: retail's inline new ccLayer (PRED_TEXT) also clears the sort list (sw zero,40) and the whole constructor runs unscheduled with this spilled to sp+40; ccLayer's default constructor leaves it uninitialised
+#ifdef NON_MATCHING // 00491c10 __ct__8ccBoss04Fv OPEN: 424 of 458 words, size: retail's inline new ccLayer (PRED_TEXT) also clears the sort list (sw zero,40) and the whole constructor runs unscheduled with this spilled to sp+40; ccLayer's default constructor leaves it uninitialised
 ccBoss04::ccBoss04()
 {
     ENTRYAFTERIMAGE_T *t;
@@ -1204,7 +1204,7 @@ ccBoss04::OnThinkTransfer
 #ifdef NON_MATCHING // 00495c50 OnThinkTransfer__8ccBoss04Fv
 void ccBoss04::OnThinkTransfer()
 {
-    ENTRYAFTERIMAGE_T t;                     // sp+224
+    // ENTRYAFTERIMAGE_T t;                     // sp+224
     float p[4];                              // sp+208
     float rot;                               // $f1
     float d[4];                              // sp+192

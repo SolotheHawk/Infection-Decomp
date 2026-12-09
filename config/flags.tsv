@@ -27,7 +27,7 @@ source/boss.h	-O2	delay 0/17
 source/boss01.cpp	-O2,p -inline auto	-O2,p: OnThinkNeutral, OnThinkEpitaphNeutral and OnThinkDamage match only with ,p; -inline auto: retail expands SetPatternMode into the constructor after its out-of-line copy
 source/boss02.cpp	-O2	delay 0/53
 source/boss03.cpp	-O2	delay 0/71
-source/boss04.cpp	-O2,p -inline auto	delay 0/31
+source/boss04.cpp	-O2,p -inline auto	-O2,p: ccThBoss04, Think, Affect and the OnThink* functions match with it; -inline auto: retail expands SetPatternMode into the constructor
 source/boss05.cpp	-O2	delay 0/48
 source/boss06.cpp	-O2	delay 0/27
 source/boss07.cpp	-O2,p -inline auto	-O2,p: OnThinkNeutral, OnThinkEpitaph and OnThinkPhantom match only with ,p; -inline auto: retail expands SetPatternMode and SetDefMode into OnThinkDrain after their out-of-line copies

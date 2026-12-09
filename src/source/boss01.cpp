@@ -1009,7 +1009,7 @@ void ccBoss01::OnThinkReturn()
 ccBoss01::OnThinkWander
 ================
 */
-#ifdef NON_MATCHING // 0047dbd0 OnThinkWander__8ccBoss01Fv OPEN: 5 of 133 words, size: retail loads the pi constant before targetDirc and fills the mtc1 stall with the load (no nop); ours loads targetDirc first
+#ifdef NON_MATCHING // 0047dbd0 OnThinkWander__8ccBoss01Fv OPEN: 94 of 134 words, size: retail loads the pi constant before targetDirc and fills the mtc1 stall with the load (no nop); ours loads targetDirc first
 void ccBoss01::OnThinkWander()
 {
     if ( stop || condition.hold )
@@ -1284,7 +1284,7 @@ void ccBoss01::OnDataDrainAtk()
 ccBoss01::OnMagicAtk
 ================
 */
-#ifdef NON_MATCHING // 0047e6a0 OnMagicAtk__8ccBoss01Fv OPEN: 182 of 498 words, size: retail keeps the new ccLayer in a stack slot (sp+220) through the inline constructor (frame 224 for 208), the same wall as WORLD_MAN::GO; the rest of the body matches
+#ifdef NON_MATCHING // 0047e6a0 OnMagicAtk__8ccBoss01Fv OPEN: 178 of 498 words, size: retail keeps the new ccLayer in a stack slot (sp+220) through the inline constructor (frame 224 for 208), the same wall as WORLD_MAN::GO; the rest of the body matches
 void ccBoss01::OnMagicAtk()
 {
     switch ( actProccess )
