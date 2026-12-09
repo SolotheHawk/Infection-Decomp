@@ -1043,17 +1043,91 @@ int ccNavi::ShortPath( short *bp, int x, int y )
 ccNavi::MakeBeaconTbl
 ================
 */
-#ifdef NON_MATCHING // 005150c0 MakeBeaconTbl__6ccNaviFP6ccPathPsii
 int ccNavi::MakeBeaconTbl( ccPath *tbl, short *bp, int gx, int gy )
 {
-    int result;                              // s6
-    int n;                                   // s2
-    int i;                                   // v0
-    int y;                                   // s1
-    int x;                                   // s0
-    // TODO
+    int x;
+    int y;
+    int i;
+    int n;
+    int result;
+
+    for ( x = mapX; x < mapX + mapS; x++ )
+    {
+        for ( y = mapY; y < mapY + mapS; y++ )
+        {
+            if ( ( buf[x * 256 + y] & 0x80 ) == 0 )
+            {
+                bp[x * 256 + y] = -1;
+            }
+        }
+    }
+    n = 0;
+    x = gx;
+    y = gy;
+    while ( bp[x * 256 + y] != 0 )
+    {
+        if ( bp[x * 256 + y] != -1 )
+        {
+            i = LinkInfo( bp, x, y );
+            if ( bp[x * 256 + y] == -2 || i == 3 || i == 6 || i == 12 || i == 9 )
+            {
+                buf[x * 256 + y] |= 0x20;
+            }
+        }
+        n++;
+        switch ( MinimumLinkDirc( bp, x, y ) )
+        {
+        case 0:
+            y--;
+            break;
+        case 1:
+            x++;
+            break;
+        case 2:
+            y++;
+            break;
+        case 3:
+            x--;
+            break;
+        default:
+            return 0;
+        }
+    }
+    tbl->num = n;
+    result = n;
+    x = gx;
+    y = gy;
+    tbl->pos = (ccPathPos *)ccMalloc( n * sizeof( ccPathPos ) );
+    while ( bp[x * 256 + y] != 0 )
+    {
+        tbl->pos[n - 1].x = x;
+        tbl->pos[n - 1].y = y;
+        tbl->pos[n - 1].prev = n - 2;
+        tbl->pos[n - 1].next = n;
+        n--;
+        switch ( MinimumLinkDirc( bp, x, y ) )
+        {
+        case 0:
+            y--;
+            break;
+        case 1:
+            x++;
+            break;
+        case 2:
+            y++;
+            break;
+        case 3:
+            x--;
+            break;
+        default:
+            return 0;
+        }
+    }
+    tbl->pos[0].prev = 255;
+    tbl->pos[tbl->num - 1].next = 255;
+    tbl->max = tbl->num;
+    return result;
 }
-#endif
 
 /*
 ================
@@ -1063,9 +1137,35 @@ ccNavi::SetBeacon
 #ifdef NON_MATCHING // 00515470 SetBeacon__6ccNaviFP6ccPath
 int ccNavi::SetBeacon( ccPath *tbl )
 {
-    int n;                                   // s0
-    int i;                                   // v0
-    // TODO
+    int n;
+    int i;
+
+    i = 0;
+    n = 0;
+    if ( beacon.pos != 0 )
+    {
+        ccFree( beacon.pos );
+    }
+    beacon.pos = (ccNaviBeaconPos *)ccMalloc( tbl->num * sizeof( ccPathPos ) );
+    for ( ;; )
+    {
+        beacon.pos[n].x = tbl->pos[i].x;
+        beacon.pos[n].y = tbl->pos[i].y;
+        n++;
+        i = tbl->pos[i].next;
+        if ( i != 255 )
+        {
+            continue;
+        }
+        break;
+    }
+    beacon.num = n;
+    step = n;
+    for ( i = 0; i < n; i++ )
+    {
+        route[i] = i;
+    }
+    return n;
 }
 #endif
 
@@ -1074,42 +1174,127 @@ int ccNavi::SetBeacon( ccPath *tbl )
 ccNavi::LinkInfo
 ================
 */
-#ifdef NON_MATCHING // 00515580 LinkInfo__6ccNaviFPsii
 int ccNavi::LinkInfo( short *bp, int x, int y )
 {
-    int result;                              // v0
-    // TODO
+    int result;
+
+    result = 0;
+    if ( y - 1 >= mapY )
+    {
+        result |= bp[x * 256 + ( y - 1 )] != -1 ? 1 : 0;
+    }
+    if ( x + 1 < mapX + mapS )
+    {
+        result |= bp[( x + 1 ) * 256 + y] != -1 ? 2 : 0;
+    }
+    if ( y + 1 < mapY + mapS )
+    {
+        result |= bp[x * 256 + ( y + 1 )] != -1 ? 4 : 0;
+    }
+    if ( x - 1 >= mapX )
+    {
+        result |= bp[( x - 1 ) * 256 + y] != -1 ? 8 : 0;
+    }
+    return result;
 }
-#endif
 
 /*
 ================
 ccNavi::MinimumLinkDirc
 ================
 */
-#ifdef NON_MATCHING // 005156b0 MinimumLinkDirc__6ccNaviFPsii
 int ccNavi::MinimumLinkDirc( short *bp, int x, int y )
 {
-    short d;                                 // v1
-    short m;                                 // v0
-    short n;                                 // v0
-    // TODO
+    short m;
+    short d;
+    short n;
+
+    m = 0x7fff;
+    d = -1;
+    if ( y - 1 >= mapY )
+    {
+        n = bp[x * 256 + ( y - 1 )];
+        if ( n >= 0 && n < m )
+        {
+            m = n;
+            d = 0;
+        }
+    }
+    if ( x + 1 < mapX + mapS )
+    {
+        n = bp[( x + 1 ) * 256 + y];
+        if ( n >= 0 && n < m )
+        {
+            m = n;
+            d = 1;
+        }
+    }
+    if ( y + 1 < mapY + mapS )
+    {
+        n = bp[x * 256 + ( y + 1 )];
+        if ( n >= 0 && n < m )
+        {
+            m = n;
+            d = 2;
+        }
+    }
+    if ( x - 1 >= mapX )
+    {
+        n = bp[( x - 1 ) * 256 + y];
+        if ( n >= 0 && n < m )
+        {
+            m = n;
+            d = 3;
+        }
+    }
+    return d;
 }
-#endif
 
 /*
 ================
 ccNavi::LinkNum
 ================
 */
-#ifdef NON_MATCHING // 005157f0 LinkNum__6ccNaviFPsii
 int ccNavi::LinkNum( short *bp, int x, int y )
 {
-    int t;                                   // v0
-    int n;                                   // v0
-    // TODO
+    int t;
+    int n;
+
+    n = 0;
+    if ( y - 1 >= mapY )
+    {
+        t = bp[x * 256 + ( y - 1 )];
+        if ( t > 0 && ( t & 0xf ) )
+        {
+            n++;
+        }
+    }
+    if ( x + 1 < mapX + mapS )
+    {
+        t = bp[( x + 1 ) * 256 + y];
+        if ( t > 0 && ( t & 0xf ) )
+        {
+            n++;
+        }
+    }
+    if ( y + 1 < mapY + mapS )
+    {
+        t = bp[x * 256 + ( y + 1 )];
+        if ( t > 0 && ( t & 0xf ) )
+        {
+            n++;
+        }
+    }
+    if ( x - 1 >= mapX )
+    {
+        t = bp[( x - 1 ) * 256 + y];
+        if ( t > 0 && ( t & 0xf ) )
+        {
+            n++;
+        }
+    }
+    return n;
 }
-#endif
 
 /*
 ================
@@ -1119,8 +1304,12 @@ ccNavi::CheckBeaconPos
 #ifdef NON_MATCHING // 00515900 CheckBeaconPos__6ccNaviFPfi
 void ccNavi::CheckBeaconPos( float *p, int n )
 {
-    float b[4];                              // sp+16
-    // TODO
+    float b[4];
+
+    *(u_long128 *)b = 0;
+    b[0] = beacon.pos[route[n]].x;
+    b[1] = beacon.pos[route[n]].y;
+    worldman->Get3DPos( p, b );
 }
 #endif
 
@@ -1132,7 +1321,9 @@ ccNavi::CheckBeaconPos2D
 #ifdef NON_MATCHING // 005159e0 CheckBeaconPos2D__6ccNaviFPfi
 void ccNavi::CheckBeaconPos2D( float *p, int n )
 {
-    // TODO
+    *(u_long128 *)p = 0;
+    p[0] = beacon.pos[route[n]].x;
+    p[1] = beacon.pos[route[n]].y;
 }
 #endif
 
@@ -1144,12 +1335,43 @@ SetPathFindingMap
 #ifdef NON_MATCHING // 00515aa0 SetPathFindingMap__Fv
 void SetPathFindingMap()
 {
-    int mm[4];                               // sp+16
-    unsigned char *t;                        // v0
-    int y;                                   // a0
-    int x;                                   // v1
-    int a;                                   // v0
-    // TODO
+    int mm[4];
+    unsigned char *t;
+    int y;
+    int x;
+    int a;
+
+    if ( game->area == 2 )
+    {
+        worldman->Get2DMapInfo( mm );
+        t = worldman->Get2DMapPtr();
+        if ( t != 0 )
+        {
+            for ( x = mm[0]; x < mm[0] + mm[2]; x++ )
+            {
+                for ( y = mm[1]; y < mm[1] + mm[2]; y++ )
+                {
+                    buf[x * 256 + y] = 0;
+                }
+            }
+            for ( x = mm[0]; x < mm[0] + mm[2]; x++ )
+            {
+                for ( y = mm[1]; y < mm[1] + mm[2]; y++ )
+                {
+                    a = t[x * 256 + y];
+                    if ( a != 0 && a != 4 )
+                    {
+                        buf[x * 256 + y] =
+                            ( y - 1 < 0 ? 0 : t[x * 256 + y - 1] != 0 && t[x * 256 + y - 1] != 4 ? 1 : 0 )
+                            + ( x + 1 >= 256 ? 0 : t[( x + 1 ) * 256 + y] != 0 && t[( x + 1 ) * 256 + y] != 4 ? 2 : 0 )
+                            + ( y + 1 >= 256 ? 0 : t[x * 256 + y + 1] != 0 && t[x * 256 + y + 1] != 4 ? 4 : 0 )
+                            + ( x - 1 < 0 ? 0 : t[( x - 1 ) * 256 + y] != 0 && t[( x - 1 ) * 256 + y] != 4 ? 8 : 0 );
+                    }
+                }
+            }
+            bufFlag = 1;
+        }
+    }
 }
 #endif
 
