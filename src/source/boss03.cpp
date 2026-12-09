@@ -700,7 +700,10 @@ void ccBoss03::Slave()
 ccBoss03::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 0048a3b0 ExecPatternIndex__8ccBoss03FPii OPEN: 55 of 231 words, control flow: index++ order in the 9/10/11 SelectTarget case and the default tail
+#ifdef NON_MATCHING // 0048a3b0 ExecPatternIndex__8ccBoss03FPii OPEN: 4 of 231 words, register/schedule: retail steps index before it stores m_stopTime
+// invented name: a search range no distance reaches
+static const float BOSS03_ANY_DIST = 999999.0f;
+
 int ccBoss03::ExecPatternIndex( int *tbl, int _index )
 {
     int id;
@@ -720,8 +723,7 @@ int ccBoss03::ExecPatternIndex( int *tbl, int _index )
     switch ( action )
     {
     case 2:
-        m_stopTime = tbl[index];
-        index++;
+        m_stopTime = tbl[index++];
         m_stopCounter = 0;
         ChangeAction( 12, 3, 4 );
         break;
@@ -740,13 +742,11 @@ int ccBoss03::ExecPatternIndex( int *tbl, int _index )
     case 10:
         if ( action == 9 || action == 10 )
         {
-            target = SelectTarget( patTbl[index++], 999999.0f );
-            targetChar = target;
+            targetChar = SelectTarget( patTbl[index++], BOSS03_ANY_DIST );
         }
         if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
         {
-            target = SelectTarget( 3, 999999.0f );
-            targetChar = target;
+            targetChar = SelectTarget( 3, 999999.0f );
             if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
             {
                 ExecPattern( 2, 30, 0, 0 );
@@ -763,6 +763,9 @@ int ccBoss03::ExecPatternIndex( int *tbl, int _index )
         else
         {
             id = patTbl[index++];
+            // a choice on the action whose value nothing uses (retail branches and
+            // does nothing in either arm)
+            action == 9 ? 1 : 0;
         }
         ccItemSkillCompel( this, targetChar, id, 1 );
         ExecPattern( 2, -2, 0, 0 );
