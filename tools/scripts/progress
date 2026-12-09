@@ -9,4 +9,9 @@ mkdir -p "$(dirname "$out")"
 got=$(tools/build/progressmap config/functions.tsv build/report.tsv src 2>&1 >"$out.tmp" | head -1)
 [ "$got" = "$want" ] || { rm -f "$out.tmp"; echo "progress: the map disagrees with report (a tool bug):"; echo "  map:    $got"; echo "  report: $want"; exit 1; }
 mv "$out.tmp" "$out"
+# the README's figure blocks, from the same tables (data count from the data check, parked MATCH-PENDING from the sources)
+tools/scripts/walls >/dev/null
+data=$(tools/build/fcheck -q -d $(find build/obj -name '*.o' | sort) | tail -1 | awk '{print $2}')
+pp=$(grep -rhE '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+ MATCH-PENDING' src | wc -l)
+tools/build/figures README.md "$FT" build/report.tsv build/walls.tsv src "$data" "$pp" || exit 1
 echo "progress: $out ($want)"

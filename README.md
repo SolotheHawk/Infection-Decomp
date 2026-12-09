@@ -12,6 +12,7 @@ This repository holds no game data. To build or check anything you need your own
 
 **In progress.** Figures from the last `tools/scripts/check` on `main`:
 
+<!-- figures:begin measures -->
 | measure | functions | code bytes |
 |---|---|---|
 | **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **1,325 of 4,467 (29.66%)** | 343,692 (12.34%) |
@@ -22,6 +23,7 @@ This repository holds no game data. To build or check anything you need your own
   the compiled objects, hash to `config/gate.sha1`.
 - **Data check:** all 756 data objects the build defines match retail's.
 - **Units:** 112 of 198 have source. The rest still come from the retail bytes.
+<!-- figures:end measures -->
 - **Independent check:** `tools/build/xcheck`, which shares no code with `fcheck`, reads the ELF files itself and agrees
   with it on every matched function.
 
@@ -117,9 +119,11 @@ Two project rulings shape that:
   parsed earlier, not with anything in the function. The next tool to try is a port of
   [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger)'s pass tracing: this compiler build contains the
   same trace hooks.
+<!-- figures:begin parked -->
 - **Parked work.** 296 functions are parked: 18 byte-exact but `MATCH-PENDING`, 197 written walls and 81 not yet
   written (40 in `boss03.cpp`, 18 in `enesub.cpp`, 13 in `libcc3d.cpp`, five in `boss05.cpp`, four in `boss04.cpp`, one in `mpeg.cpp`). `tools/scripts/walls` lists each with its class and reason.
 - **Unwritten units.** 86 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
+<!-- figures:end parked -->
 
 ## How this is made
 

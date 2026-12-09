@@ -1,0 +1,91 @@
+#!/bin/bash
+# lane     start, merge and push lanes (AGENTS.md, "Lanes"). Run from the main checkout.
+#   lane start SLOT NAME UNIT...        branch lane-NAME from main in slot SLOT (1-3), drafts linked, function list
+#   lane merge SLOT [--accept SYMBOL...] rebase (else merge) main into the lane, make, check, regression gate,
+#                                        fast-forward main, park the slot, delete the branch
+#   lane push                           scan the outgoing commits for local paths and symlinks, push main
+source "$(dirname "$0")/common.sh"
+SLOTS=$(dirname "$ROOT")/Decomp-slots
+die() { echo "lane: $*" >&2; exit 1; }
+slot_dir() { case $1 in 1|2|3) echo "$SLOTS/slot$1";; *) die "slot must be 1, 2 or 3";; esac; }
+[ "$(git rev-parse --abbrev-ref HEAD)" = main ] || die "run from the main checkout, on main"
+
+cmd=$1; shift
+case $cmd in
+start)
+  [ $# -ge 3 ] || die "usage: lane start SLOT NAME UNIT..."
+  S=$(slot_dir "$1"); name=$2; shift 2; br=lane-$name
+  [ -d "$S" ] || die "$S does not exist"
+  [ -z "$(git -C "$S" status --porcelain --untracked-files=no)" ] || die "slot $S has uncommitted changes"
+  git rev-parse --verify -q "refs/heads/$br" >/dev/null && die "branch $br exists"
+  git -C "$S" checkout -q --detach main && git -C "$S" checkout -q -b "$br" main || die "checkout failed"
+  mkdir -p "$S/build"
+  [ -e "$S/build/drafts" ] || ln -s "$ROOT/build/drafts" "$S/build/drafts"
+  # the lane's functions: unit, address, size, symbol, state (report.tsv from the last `report`), draft present
+  [ -f build/report.tsv ] || echo "lane: build/report.tsv missing (run tools/scripts/report): states unknown" >&2
+  : > "$S/build/lane-functions.tsv"
+  for u in "$@"; do
+    awk -F'\t' -v u="$u" -v dr="$ROOT/build/drafts" '
+      FILENAME==ARGV[1] { st[$1 SUBSEP $2]=$3; next }
+      $4==u && ($5=="game"||$5=="inline") {
+        s=st[u SUBSEP $7]; if (s=="") s="unmatched"; ub=u; sub(/\.cpp$|\.c$/, "", ub)
+        d=(system("test -e " dr "/" ub "/" $7 ".c")==0) ? "draft" : "nodraft"
+        print u "\t" $2 "\t" $3 "\t" $7 "\t" s "\t" d }' build/report.tsv "$FT" >> "$S/build/lane-functions.tsv"
+  done
+  [ -s "$S/build/lane-functions.tsv" ] || echo "lane: no functions found for those units" >&2
+  awk -F'\t' '{ n++; b+=$3; st[$5]++; if ($6=="nodraft") nd++ }
+    END { printf "lane %s: %d functions, %d bytes;", "'"$name"'", n, b; for (k in st) printf " %s %d,", k, st[k]
+          printf " %d without a draft\n", nd+0 }' "$S/build/lane-functions.tsv"
+  echo "list: $S/build/lane-functions.tsv   branch: $br"
+  ;;
+merge)
+  [ $# -ge 1 ] || die "usage: lane merge SLOT [--accept SYMBOL...]"
+  S=$(slot_dir "$1"); shift; accept=
+  if [ "$1" = --accept ]; then shift; accept=" $* "; fi
+  br=$(git -C "$S" rev-parse --abbrev-ref HEAD); case $br in lane-*) ;; *) die "slot is on '$br', not a lane branch";; esac
+  [ -z "$(git status --porcelain --untracked-files=no)" ] || die "main has uncommitted changes"
+  [ -z "$(git -C "$S" status --porcelain --untracked-files=no)" ] || die "lane has uncommitted changes: commit first"
+  echo "== baseline on main"; tools/scripts/report | head -2; cp build/report.tsv build/report.base.tsv
+  echo "== bring main into $br"
+  if ! git -C "$S" rebase main >/dev/null 2>&1; then
+    git -C "$S" rebase --abort 2>/dev/null
+    echo "rebase conflicted: merging main instead"
+    git -C "$S" merge --no-edit main >/dev/null 2>&1 || { git -C "$S" status --short | grep -E '^(U.|.U|AA|DD)'
+      die "merge conflicts in $S: resolve and commit there, then rerun"; }
+  fi
+  echo "== build and check in the lane"
+  (cd "$S" && make -s -j"$(nproc)" all) || die "lane build failed"
+  (cd "$S" && tools/scripts/check) | tee "$S/build/check.txt" | tail -25
+  [ "${PIPESTATUS[0]}" = 0 ] || die "check failed in the lane"
+  echo "== regression gate"
+  [ -f "$S/build/report.tsv" ] || die "no report in the lane"
+  awk -F'\t' -v acc="$accept" '
+    FILENAME==ARGV[1] { if ($3=="MATCH") base[$1 SUBSEP $2]=1; next }
+    { lane[$1 SUBSEP $2]=$3 }
+    END { for (k in base) if (lane[k]!="MATCH") { split(k, f, SUBSEP)
+            if (index(acc, " " f[2] " ")) printf "accepted: %s %s now %s\n", f[1], f[2], (lane[k]==""?"missing":lane[k])
+            else { printf "REGRESSION: %s %s now %s\n", f[1], f[2], (lane[k]==""?"missing":lane[k]); bad++ } }
+          exit bad > 0 }' build/report.base.tsv "$S/build/report.tsv" || die "regression: fix it in the lane or name it with --accept"
+  echo "== merge"
+  git merge --ff-only "$br" || die "main did not fast-forward"
+  git -C "$S" checkout -q --detach main && git branch -d "$br" || die "could not park the slot"
+  echo "== main"; tools/scripts/report | head -3
+  echo "next: tools/scripts/gate (needs the committed tree), progress, then lane push"
+  ;;
+push)
+  git fetch -q origin main 2>/dev/null
+  range=origin/main..main
+  [ -n "$(git rev-list "$range")" ] || { echo "nothing to push"; exit 0; }
+  bad=0
+  # symlinks added or changed by an outgoing commit
+  if git diff --raw "$range" | awk '$2=="120000" || $1 ~ /^:120000/' | grep -q .; then
+    git diff --raw "$range" | awk '$2=="120000" || $1 ~ /^:120000/'; echo "lane: outgoing symlink"; bad=1; fi
+  # local paths: home directories and this user's name in added lines
+  h=home; u=Users; pat="/$h/|/$u/|${HOME//\//\\/}"; [ -z "$USER" ] || pat="$pat|/$USER/"
+  if git log -p "$range" | grep -E '^\+' | grep -vE '^\+\+\+' | grep -E "$pat" | head -5 | grep .; then
+    echo "lane: local path in the outgoing commits"; bad=1; fi
+  [ $bad = 0 ] || die "push refused"
+  git push origin main
+  ;;
+*) die "usage: lane start|merge|push" ;;
+esac

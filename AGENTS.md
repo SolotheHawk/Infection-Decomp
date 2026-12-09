@@ -101,7 +101,8 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 | `gate` | `tools/scripts/gate` (clean rebuild, every compiled function checked, image hashed; needs a committed tree) |
 | `data` | `tools/build/fcheck -q -d OBJ...` (each defined data object against retail's; globals defined twice) |
 | `report` | `tools/scripts/report` (both progress numbers; its byte count equals the gate's bytes from source, and a difference between them is a tool bug) |
-| `progress` | `tools/scripts/progress` (rewrites `docs/progress.svg`, the README's progress map, from `tools/src/progressmap.c`: every function a box sized by its bytes, grouped by unit; it stops if its totals differ from `report`'s; run it with the README's figures after `check` passes on `main`) |
+| `progress` | `tools/scripts/progress` (rewrites `docs/progress.svg`, the README's progress map, from `tools/src/progressmap.c`: every function a box sized by its bytes, grouped by unit; it stops if its totals differ from `report`'s; it also rewrites the README's figure blocks (`<!-- figures:begin NAME -->`) from `report`, `walls` and the data check; run it after `check` passes on `main`) |
+| `lane` | `tools/scripts/lane start SLOT NAME UNIT...` (slot 1-3: branch from `main`, drafts linked, `build/lane-functions.tsv` and a summary of the lane's functions: address, symbol, size, state); `lane merge SLOT [--accept SYMBOL...]` (rebase onto `main`, else merge it; `make`, `check`, regression gate: a function matched on `main` that is not matched in the lane blocks the merge unless named in `--accept`; then fast-forward `main`, park the slot, delete the branch); `lane push` (scans the outgoing commits for local paths and symlinks, then pushes `main`). Run from the main checkout |
 | `rules [<files>]` | `tools/build/rules FILE...` |
 | headers | `tools/scripts/headertest` (headers compile; sizes, layouts and mangled names against retail) |
 | `xcheck` | `tools/build/xcheck [-v] iso/SLUS_202.67 OBJ...` (an independent judge: shares no code with `fcheck`, reads the ELFs itself and decides from raw bytes; every compiled function must agree with retail, and `check` fails if its count differs from the byte-matched count; `UNVERIFIED` is a form it doesn't model, never a match) |
@@ -230,18 +231,26 @@ layout), with retail's name and type; `fcheck -d` checks its bytes. Compiler-gen
 
 ## Lanes
 
-Lanes run in git worktrees at `Decomp-slots/slot{1,2,3}`, next to the main checkout, parked at `main` between lanes. One
-lane owns its units; shared headers stay with the orchestrator. A lane starts only on the user's go-ahead. Before
-a merge, `check` runs in the slot (rebased on `main`), then `main` fast-forwards; the slot's branch is deleted.
+Lanes run in git worktrees at `Decomp-slots/slot{1,2,3}`, next to the main checkout, parked at `main` between lanes.
+One lane owns its units; shared headers stay with the orchestrator: a worker prompt names them and the worker reports
+a change it needs instead of making it. A lane starts only on the user's go-ahead. `tools/scripts/lane` starts a lane
+(branch, drafts, function list) and merges it (rebase or merge of `main`, `check`, regression gate, fast-forward,
+slot parked, branch deleted).
 
-**Budget: usage is the constraint.** These limits override the skills' later passes.
-- Lanes take units that have no source yet. Parked functions don't get lanes of their own.
-- Per function: the first draft and at most 4 `diff` rounds after it. Still differing: park it with its measured
-  note and move on.
-- Functions over 2 KB stay as scaffold stubs unless a matched sibling in the unit already gives their shape.
-- No permuter and no second helper-recovery or structural pass inside a lane: register/schedule residues go to
-  `overnight`, which runs without AI.
-- The lane's report is the two numbers and one line per open function.
+**Passes.** The orchestrator skill's passes apply to every lane; usage is still the constraint, so each is bounded.
+1. **Plain matching:** a unit with no source, or a unit's unwritten stubs. Per function: the first draft and at most 4
+   `diff` rounds after it; still differing, park it with its measured note and move on. Functions over 2 KB stay as
+   scaffold stubs unless a matched sibling in the unit already gives their shape.
+2. **Helper recovery** (`helper-recovery`): after the plain pass merges, the same worker is resumed on the open
+   functions and the `MATCH-PENDING` ones. A cause shared by several walls (one missing helper) is worth a lane of its own.
+3. **Structural pass**, if still stuck: types and ownership, function boundaries, control structure. Not permutation.
+4. **Finishing pass** (`matcher`, "Finish the source") on the lane's matched functions, in its own commit.
+
+Stop when the worker reports no open structural lead. Parked functions (walls, `MATCH-PENDING`, unwritten stubs) get
+lanes for passes 2 to 4. No permuter inside a lane: register/schedule residues go to `overnight`, which runs without
+AI. A worker prompt holds the slot and branch, "read `AGENTS.md` first", the skill to start with, the goal and the
+lane's function list, what the other lanes and the orchestrator own, and the working rules; the checks run once, at
+merge. The lane's report is the two numbers and one line per open function.
 
 ## Repository hygiene
 
