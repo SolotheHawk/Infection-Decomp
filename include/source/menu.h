@@ -274,6 +274,16 @@ public:
     int trapNum;                                 // 0x23c
 };
 
+// invented name: asks the menu to run an in-battle event stream (retail loads ccMenu once for the five stores)
+static inline void ccRequestBossStream( ccMenuCtrl *menu, int num, int flag )
+{
+    menu->streamNum = num;
+    menu->streamFlag = flag;
+    menu->openReqNum = 0x104a;
+    menu->mode = 0;
+    menu->firstTime = 1;
+}
+
 class ccHackMenu
 {   // size 0xa0
 public:

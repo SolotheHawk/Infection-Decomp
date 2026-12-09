@@ -11,22 +11,6 @@
 
 /*
 ================
-SetFontColor
-
-invented name: sets the font's first vertex colour from a ccSpriteColorTable entry
-(retail inlines it; it belongs to ccSprite)
-================
-*/
-static inline void SetFontColor( ccFont *f, int idx )
-{
-    unsigned long col = ccSpriteColorTable[idx];
-
-    f->color[0][0] = ( col & 0xff ) | ( ( col & 0xff00 ) << 24 );
-    f->color[0][1] = ( f->color[0][1] & 0xffffffff00000000 ) | ( ( col & 0xff0000 ) >> 16 );
-}
-
-/*
-================
 ScaleFont
 
 invented name: scales the font's size and centre

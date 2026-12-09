@@ -23,6 +23,26 @@ public:
 
 };
 
+// invented names: ccSprite inlines retail expands wherever a font is placed or coloured (they belong to ccSprite)
+// SetFontPos places the font; SetFontRGB sets its first vertex colour from a packed colour
+static inline void SetFontPos( ccFont *f, int x, int y )
+{
+    f->dx = x;
+    f->dy = y;
+}
+
+static inline void SetFontRGB( ccFont *f, unsigned long col )
+{
+    f->color[0][0] = ( col & 0xff ) | ( ( col & 0xff00 ) << 24 );
+    f->color[0][1] = ( f->color[0][1] & 0xffffffff00000000 ) | ( ( col & 0xff0000 ) >> 16 );
+}
+
+// SetFontColor takes a ccSpriteColorTable index
+static inline void SetFontColor( ccFont *f, int idx )
+{
+    SetFontRGB( f, ccSpriteColorTable[idx] );
+}
+
 struct ccBattleAbility
 {   // size 0x10
     short pAtk;                                  // 0x00

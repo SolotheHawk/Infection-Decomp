@@ -48,17 +48,6 @@ inline void ccBoss07::_SpikeShotHit( ccChar *ch, float *pos, int index )
     }
 }
 
-// invented name: asks the menu to run an in-battle event stream (retail loads
-// ccMenu once for the five stores)
-static inline void ccRequestBossStream( ccMenuCtrl *menu, int num, int flag )
-{
-    menu->streamNum = num;
-    menu->streamFlag = flag;
-    menu->openReqNum = 0x104a;
-    menu->mode = 0;
-    menu->firstTime = 1;
-}
-
 // invented name: sets the protect points
 static inline void ccSetBossPP( ccBossParam *param, int pp )
 {

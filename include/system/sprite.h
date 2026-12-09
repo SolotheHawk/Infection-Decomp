@@ -11,6 +11,8 @@
 #include "sdk/sce.h"
 
 struct ccSpriteTex;
+extern unsigned long ccSpriteColorTable[];   // system.cpp
+
 class ccSprite;
 union ccDma;
 class ccLayer;

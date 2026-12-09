@@ -150,17 +150,6 @@ static inline void ccCalcOffsetPos( float *p, float *tpos, float tdirc,
     ccTransPosP2W( p, p );
 }
 
-// invented name: asks the menu to run an in-battle event stream (retail loads
-// ccMenu once for the five stores)
-static inline void ccRequestBossStream( ccMenuCtrl *menu, int num, int flag )
-{
-    menu->streamNum = num;
-    menu->streamFlag = flag;
-    menu->openReqNum = 0x104a;
-    menu->mode = 0;
-    menu->firstTime = 1;
-}
-
 // invented name: takes the seeds in play off the target list
 inline void ccBoss08::_EraseSeedTargets()
 {
@@ -186,25 +175,6 @@ inline int ccBoss08Seed::_IsReserveForbidMenu( int n )
         return 1;
     }
     return 0;
-}
-
-// invented names: ccSprite inlines retail expands (as in sysdebug.cpp)
-static inline void SetFontPos( ccFont *f, int x, int y )
-{
-    f->dx = x;
-    f->dy = y;
-}
-
-static inline void SetFontRGB( ccFont *f, unsigned long col )
-{
-    f->color[0][0] = ( col & 0xff ) | ( col & 0xff00 ) << 24;
-    f->color[0][1] = ( f->color[0][1] & 0xffffffff00000000 ) |
-                     ( col & 0xff0000 ) >> 16;
-}
-
-static inline void SetFontColor( ccFont *f, int idx )
-{
-    SetFontRGB( f, ccSpriteColorTable[idx] );
 }
 
 // invented name: throws the seed along r at speed v and gives it a spin from

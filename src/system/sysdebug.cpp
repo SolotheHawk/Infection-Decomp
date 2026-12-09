@@ -4,20 +4,6 @@
 #include "system/system.h"
 #include "system/font.h"
 
-// invented names: SetFontPos places the font at a menu item; SetFontColor sets the font's first vertex colour from a ccSpriteColorTable entry (retail expands it
-// at every colour switch; it belongs to ccSprite)
-static inline void SetFontPos( ccFont *f, int x, int y )
-{
-    f->dx = x;
-    f->dy = y;
-}
-
-static inline void SetFontColor( ccFont *f, unsigned long col )
-{
-    f->color[0][0] = ( col & 0xff ) | ( col & 0xff00 ) << 24;
-    f->color[0][1] = ( f->color[0][1] & 0xffffffff00000000 ) | ( col & 0xff0000 ) >> 16;
-}
-
 /*
 ================
 ccPrtChunkName
@@ -38,13 +24,13 @@ int ccSysMenuItem::MenuFunc()
     switch ( status )
     {
     case 0:
-        SetFontColor( font, ccSpriteColorTable[7] );
+        SetFontRGB( font, ccSpriteColorTable[7] );
         break;
     case 1:
-        SetFontColor( font, ccSpriteColorTable[2] );
+        SetFontRGB( font, ccSpriteColorTable[2] );
         break;
     case 2:
-        SetFontColor( font, ccSpriteColorTable[2] );
+        SetFontRGB( font, ccSpriteColorTable[2] );
         break;
     }
     SetFontPos( font, x, y );
@@ -62,13 +48,13 @@ int ccSysMenuItemOnOff::MenuFunc()
     switch ( status )
     {
     case 0:
-        SetFontColor( font, ccSpriteColorTable[7] );
+        SetFontRGB( font, ccSpriteColorTable[7] );
         break;
     case 1:
-        SetFontColor( font, ccSpriteColorTable[2] );
+        SetFontRGB( font, ccSpriteColorTable[2] );
         break;
     case 2:
-        SetFontColor( font, ccSpriteColorTable[2] );
+        SetFontRGB( font, ccSpriteColorTable[2] );
         break;
     }
     SetFontPos( font, x, y );
@@ -91,13 +77,13 @@ int ccSysMenuItemPush::MenuFunc()
     switch ( status )
     {
     case 0:
-        SetFontColor( font, ccSpriteColorTable[7] );
+        SetFontRGB( font, ccSpriteColorTable[7] );
         break;
     case 1:
-        SetFontColor( font, ccSpriteColorTable[2] );
+        SetFontRGB( font, ccSpriteColorTable[2] );
         break;
     case 2:
-        SetFontColor( font, ccSpriteColorTable[2] );
+        SetFontRGB( font, ccSpriteColorTable[2] );
         break;
     }
     SetFontPos( font, x, y );
@@ -123,13 +109,13 @@ int ccSysMenuItemSel::MenuFunc()
     switch ( status )
     {
     case 0:
-        SetFontColor( font, ccSpriteColorTable[7] );
+        SetFontRGB( font, ccSpriteColorTable[7] );
         break;
     case 1:
-        SetFontColor( font, ccSpriteColorTable[2] );
+        SetFontRGB( font, ccSpriteColorTable[2] );
         break;
     case 2:
-        SetFontColor( font, ccSpriteColorTable[2] );
+        SetFontRGB( font, ccSpriteColorTable[2] );
         break;
     }
     SetFontPos( font, x, y );
@@ -229,13 +215,13 @@ int ccSysSubMenu::MenuFunc()
     switch ( status )
     {
     case 0:
-        SetFontColor( font, ccSpriteColorTable[7] );
+        SetFontRGB( font, ccSpriteColorTable[7] );
         break;
     case 1:
-        SetFontColor( font, ccSpriteColorTable[2] );
+        SetFontRGB( font, ccSpriteColorTable[2] );
         break;
     case 2:
-        SetFontColor( font, ccSpriteColorTable[2] );
+        SetFontRGB( font, ccSpriteColorTable[2] );
         break;
     }
     SetFontPos( font, x, y );
