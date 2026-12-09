@@ -27,6 +27,10 @@ struct PRED_TEXT
     ccAnm anmText __attribute__( ( aligned( 16 ) ) ); // 0x10
     float pos[4];                                // 0x120
     float dirc[4];                               // 0x130
+
+    // retail expands these wherever one is made or destroyed
+    PRED_TEXT();
+    ~PRED_TEXT();
 };
 
 struct PREDICTION_T
@@ -38,6 +42,20 @@ struct PREDICTION_T
     float transparency;                          // 0x28
     int actCount;                                // 0x2c
     ccLayer *revLayer;                           // 0x30
+
+    // invented name: retail expands it in the constructor and again in
+    // ccBoss04's constructor body
+    void Clear()
+    {
+        ccVu0ClearVector( camPos );
+        ccVu0ClearVector( camView );
+        quakeSW = 0;
+        quakeOffset = 0;
+        transparency = 1.0f;
+        actCount = 0;
+        revLayer = 0;
+    }
+    PREDICTION_T() { Clear(); }
 };
 
 class ccBoss04 : public ccBoss
@@ -74,6 +92,9 @@ public:
     void OnThinkEpitaphWave();
     void OnMagicCamera( ccChar *tp );
     void OnThinkDmg();
+    void SetPatternMode( int m ); // invented: inline, boss04.cpp
+    void _CopyPos( ccChar *ch ); // invented: inline, boss04.cpp
+    void _CopyDirc( ccChar *ch ); // invented: inline, boss04.cpp
 
     ccClump *clumpx;                             // 0x29350
     ccClump *clumpw;                             // 0x29354

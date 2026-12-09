@@ -1,0 +1,702 @@
+// boss04.cpp -- ccBoss04: the fourth boss
+
+#include "source/boss04.h"
+#include "source/areab0.h"
+#include "source/boss02.h"
+#include "source/bosscam.h"
+#include "source/bosseff.h"
+#include "source/calc.h"
+#include "source/camera.h"
+#include "source/effect.h"
+#include "source/effect2.h"
+#include "source/gamectrl.h"
+#include "source/menu.h"
+#include "source/menuwin.h"
+#include "source/mother.h"
+#include "source/party.h"
+#include "source/player.h"
+#include "source/skill.h"
+#include "source/sndlib.h"
+#include "source/world_man.h"
+#include "system/fade.h"
+#include "system/libccs2.h"
+#include "system/sysdrawenv.h"
+#include "system/sysview.h"
+#include "system/system.h"
+#include "system/thread.h"
+#include <math.h>
+#include <stdlib.h>
+
+static char *boss0xAnmTbl[26] =
+{
+    "ANM_ex41nut", 0, 0, 0,
+    "ANM_ex41act2", 0, 0, 0,
+    0, 0, 0, 0,
+    "ANM_ex4xnut", "ANM_ex4xact1", "ANM_ex4xdea0", 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0,
+};
+
+// the pattern tables: see ccBoss04::ExecPatternIndex for the codes
+static int boss04NormalActTbl[52] =
+{
+    2, 60, 4, 1, 2, 90, 17, 3,
+    10, 0, 2, 60, 1, 6, 1000, 3,
+    14, 3, 17, 10, 0, 2, 60, 4,
+    2, 60, 1, 3, 6, 1000, 10, 0,
+    2, 60, 17, 2, 90, 15, 2, 30,
+    6, 1000, 2, 90, 4, 2, 90, 1,
+    2, 120, 17, -1,
+};
+
+static int boss04SuperActTbl[50] =
+{
+    2, 60, 16, 3, 17, 2, 30, 10,
+    0, 2, 90, 6, 1500, 4, 2, 60,
+    1, 2, 60, 14, 2, 60, 17, 10,
+    0, 2, 60, 17, 10, 0, 2, 60,
+    17, 2, 90, 15, 2, 30, 6, 1000,
+    2, 90, 4, 2, 90, 1, 2, 120,
+    17, -1,
+};
+
+static int boss04EpitaphActTbl[31] =
+{
+    2, 60, 6, 1000, 3, 18, 2, 90,
+    4, 1, 3, 3, 10, 0, 2, 90,
+    17, 3, 18, 2, 90, 1, 3, 17,
+    3, 11, 151, 2, 60, 3, -1,
+};
+
+// invented name: switches the blur on
+static inline void ccStartBossBlur( ccBossBlur *blur )
+{
+    blur->m_enabled = 1;
+    blur->m_exit = 0;
+}
+
+// invented name: sets the blur's parameter callback
+static inline void ccSetBossBlurFunc( ccBossBlur *blur,
+                                      void (*func)( float *, float *,
+                                                    unsigned int * ) )
+{
+    blur->m_func = func;
+}
+
+// invented names: take a character's position and direction
+inline void ccBoss04::_CopyPos( ccChar *ch )
+{
+    sceVu0CopyVector( pos, ch->pos );
+}
+
+inline void ccBoss04::_CopyDirc( ccChar *ch )
+{
+    sceVu0CopyVector( dirc, ch->dirc );
+}
+
+// invented name: retail expands the layer and its text origin wherever a
+// PRED_TEXT is made
+inline PRED_TEXT::PRED_TEXT()
+{
+    layer = new ccLayer;
+    layer->Init( 254, sysLayer.view );
+    layer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f,
+                           1.0f );
+    ccVu0ClearVector( pos );
+    ccVu0ClearVector( dirc );
+}
+
+inline PRED_TEXT::~PRED_TEXT()
+{
+    delete layer;
+}
+
+// invented name: starts the normal pattern table (retail inlines it)
+inline void ccBoss04::SetPatternMode( int m )
+{
+    SetPatternTbl( boss04NormalActTbl );
+    m_patMode = m;
+    if ( !CheckEpitaph() && m_reservePred )
+    {
+        ExecPattern( 15, 0, 0, 0 );
+    }
+    else
+    {
+        m_reservePred = 0;
+        patIndex = ExecPatternIndex( boss04NormalActTbl, 0 );
+    }
+}
+
+/*
+================
+ccThBoss04Delete
+================
+*/
+static void ccThBoss04Delete( void *bs )
+{
+    delete (ccBoss04 *)bs;
+}
+
+/*
+================
+ccThBoss04
+================
+*/
+void ccThBoss04( ccTscb *tscb )
+{
+    ccBoss04 *bs;
+
+    tscb->name = "BOSS04";
+    bs = new ccBoss04;
+    tscb->func = ccThBoss04Delete;
+    tscb->tmng = bs;
+    tscb->param[1] = (int)bs;
+    do
+    {
+        tscb->Breath( 1 );
+        font->SetType( 0 );
+        bs->Main();
+    } while ( !bs->CheckExit() );
+    tscb->param[0] = 1;
+    while ( 1 )
+    {
+        tscb->Breath( 1 );
+    }
+}
+
+/*
+================
+ccBoss04::ccBoss04
+================
+*/
+#ifdef NON_MATCHING // 00491c10 __ct__8ccBoss04Fv OPEN: 425 of 458 words, size: retail's inline new ccLayer (PRED_TEXT) also clears the sort list (sw zero,40) and the whole constructor runs unscheduled with this spilled to sp+40; ccLayer's default constructor leaves it uninitialised
+ccBoss04::ccBoss04()
+{
+    ENTRYAFTERIMAGE_T *t;
+
+    SetBaseParam( ccGetBossParam( 3 ), &param );
+    actAnmTbl = boss0xAnmTbl;
+    OffExit();
+    OnDraw();
+    OnBodyHit();
+    OnCheatHP();
+    _CopyPos( plw.pw );
+    _CopyDirc( plw.pw );
+    pos[1] -= 500.0f;
+    pos[2] += 10.0f;
+    sceVu0CopyVector( bodyHit.pos, pos );
+    bodyHit.radius = base->width;
+    bodyHit.height = base->height;
+    bodyHit.type = base->type;
+    bodyHit.SetHitSW( bodyHitSW );
+    ccsc = ccStream::GetCCSAdrs( "x41" );
+    clump = 0;
+    clumpx = 0;
+    clumpw = 0;
+    anm = new ccAnm;
+    ChangeAction( 0, 0, 4 );
+    anmw = new ccAnm;
+    m_effMagic = 0;
+    actSubCount = 0;
+    actSubProccess = 0;
+    m_predInfo.Clear();
+    m_stageEffId = -1;
+    m_effDead = 0;
+    m_effMagic = 0;
+    m_skillID = 0;
+    m_effStart = 0;
+    m_reservePred = 0;
+    ccEntryCmnd( this );
+    InitBossEffect( 32 );
+    InitCenterPos();
+    InitStageEffect();
+    InitBossCamera( 200.0f, 1500.0f );
+    InitAfterImage( anm, 32 );
+    t = &m_eai;
+    t->maxFrame = 20.0f;
+    t->color = -1;
+    t->colorAlpha = 100.0f;
+    t->colorSpd = 0;
+    t->transparency = 1.0f;
+    t->transSpd = -0.05f;
+    ccStartBossBlur( bossBlur );
+    ccSetBossBlurFunc( bossBlur, ccBoss03BlurParamCB );
+    SetPatternMode( 0 );
+}
+#endif
+
+/*
+================
+ccBoss04::~ccBoss04
+================
+*/
+ccBoss04::~ccBoss04()
+{
+    delete anm;
+    delete anmw;
+}
+
+/*
+================
+ccBoss04::Affect
+================
+*/
+#ifdef NON_MATCHING // 00492430 Affect__8ccBoss04Fv
+void ccBoss04::Affect()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::Think
+================
+*/
+#ifdef NON_MATCHING // 00492620 Think__8ccBoss04Fv
+void ccBoss04::Think()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::ExecPatternIndex
+================
+*/
+#ifdef NON_MATCHING // 004927d0 ExecPatternIndex__8ccBoss04FPii
+int ccBoss04::ExecPatternIndex( int *patTbl, int index )
+{
+    int s[3];                                // sp+160
+    int i;                                   // s2
+    int chNum;                               // s1
+    ccChar * chTbl[3];                       // sp+144
+    ccChar *ch;                              // v0
+    int n;                                   // v0
+    int target;                              // v0
+    int id;                                  // v0
+    ccChar *target;                          // v0
+    short an;                                // v0
+    int af;                                  // v1
+    int pattern;                             // s0
+    int _index;                              // s7
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkNeutral
+================
+*/
+#ifdef NON_MATCHING // 00492da0 OnThinkNeutral__8ccBoss04Fv
+void ccBoss04::OnThinkNeutral()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkDmg
+================
+*/
+#ifdef NON_MATCHING // 00492ef0 OnThinkDmg__8ccBoss04Fv
+void ccBoss04::OnThinkDmg()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkWave
+================
+*/
+#ifdef NON_MATCHING // 00492fc0 OnThinkWave__8ccBoss04Fv
+void ccBoss04::OnThinkWave()
+{
+    int aws;                                 // v0
+    float v[4];                              // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkDrain
+================
+*/
+#ifdef NON_MATCHING // 00493240 OnThinkDrain__8ccBoss04Fv
+void ccBoss04::OnThinkDrain()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkPrediction
+================
+*/
+#ifdef NON_MATCHING // 00493370 OnThinkPrediction__8ccBoss04Fv
+void ccBoss04::OnThinkPrediction()
+{
+    int i;                                   // s0
+    int idTbl[4];                            // sp+160
+    ccChar *ch;                              // v0
+    float offset[4];                         // sp+144
+    float d[4];                              // sp+128
+    float vp[4];                             // sp+112
+    ccChar *ch;                              // s0
+    int anmEnd;                              // v0
+    float vp[4];                             // sp+96
+    float cp[4];                             // sp+80
+    int cnt;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkDrainAtk
+================
+*/
+#ifdef NON_MATCHING // 00493b00 OnThinkDrainAtk__8ccBoss04Fv
+void ccBoss04::OnThinkDrainAtk()
+{
+    int pn;                                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkExecPrediction
+================
+*/
+#ifdef NON_MATCHING // 00493cf0 OnThinkExecPrediction__8ccBoss04Fv
+void ccBoss04::OnThinkExecPrediction()
+{
+    float t;                                 // $f20
+    int bEnd;                                // a3
+    int cnt;                                 // a0
+    float cp[4];                             // sp+64
+    float vp[4];                             // sp+48
+    int count;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnMeteoSworm
+================
+*/
+#ifdef NON_MATCHING // 004942f0 OnMeteoSworm__8ccBoss04Fv
+int ccBoss04::OnMeteoSworm()
+{
+    float vp[4];                             // sp+80
+    float cp[4];                             // sp+64
+    float ep[4];                             // sp+48
+    float sp[4];                             // sp+32
+    int effId;                               // v0
+    float t;                                 // sp+96
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnIceBreak
+================
+*/
+#ifdef NON_MATCHING // 00494560 OnIceBreak__8ccBoss04Fv
+int ccBoss04::OnIceBreak()
+{
+    ccLayer *revLayer;                       // s1
+    float tpos[4];                           // sp+192
+    int i;                                   // s2
+    int allDead;                             // s1
+    ccChar *ch;                              // v0
+    int id;                                  // v0
+    int id;                                  // v0
+    float tpos[4];                           // sp+176
+    float param[4];                          // sp+160
+    float tdirc[4];                          // sp+144
+    ccChar *ch;                              // v0
+    int i;                                   // s3
+    int id;                                  // v0
+    int life;                                // s2
+    int num;                                 // s1
+    float outR;                              // $f21
+    float genR;                              // sp+224
+    float v;                                 // $f20
+    float tpos[4];                           // sp+128
+    float d[4];                              // sp+112
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThunderStorm
+================
+*/
+#ifdef NON_MATCHING // 00494cc0 OnThunderStorm__8ccBoss04Fv
+int ccBoss04::OnThunderStorm()
+{
+    float offset[4];                         // sp+80
+    float d[4];                              // sp+64
+    float vp[4];                             // sp+48
+    float tpos[4];                           // sp+32
+    int id;                                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnGroundQuake
+================
+*/
+#ifdef NON_MATCHING // 00494f00 OnGroundQuake__8ccBoss04Fv
+int ccBoss04::OnGroundQuake()
+{
+    float v[4];                              // sp+128
+    float offset[4];                         // sp+112
+    float d[4];                              // sp+96
+    float vp[4];                             // sp+80
+    float cp[4];                             // sp+64
+    float tpos[4];                           // sp+48
+    int id;                                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnMagicCamera
+================
+*/
+#ifdef NON_MATCHING // 00495140 OnMagicCamera__8ccBoss04FP6ccChar
+void ccBoss04::OnMagicCamera( ccChar *tp )
+{
+    float vp[4];                             // sp+80
+    float tpos[4];                           // sp+64
+    float cpos[4];                           // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnMagicCamera
+================
+*/
+#ifdef NON_MATCHING // 004952c0 OnMagicCamera__8ccBoss04FPfPfPfs
+void ccBoss04::OnMagicCamera( float *vp, float *d, float *offset, short cameraID )
+{
+    float cpP[4];                            // sp+208
+    float vpP[4];                            // sp+192
+    float op[4];                             // sp+176
+    float cp[4];                             // sp+160
+    float mat[4][4];                         // sp+96
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OffMagicCamera
+================
+*/
+#ifdef NON_MATCHING // 00495450 OffMagicCamera__8ccBoss04Fi
+void ccBoss04::OffMagicCamera( int resetMode )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkBackDash
+================
+*/
+#ifdef NON_MATCHING // 004954b0 OnThinkBackDash__8ccBoss04Fv
+void ccBoss04::OnThinkBackDash()
+{
+    float v[4];                              // sp+64
+    float cr[4];                             // sp+48
+    float cr[4];                             // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkJump
+================
+*/
+#ifdef NON_MATCHING // 004957c0 OnThinkJump__8ccBoss04Fv
+void ccBoss04::OnThinkJump()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkWander
+================
+*/
+#ifdef NON_MATCHING // 004957d0 OnThinkWander__8ccBoss04Fv
+void ccBoss04::OnThinkWander()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkChase
+================
+*/
+#ifdef NON_MATCHING // 00495800 OnThinkChase__8ccBoss04Fv
+void ccBoss04::OnThinkChase()
+{
+    int cnt;                                 // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkEscape
+================
+*/
+#ifdef NON_MATCHING // 00495a50 OnThinkEscape__8ccBoss04Fv
+void ccBoss04::OnThinkEscape()
+{
+    float d;                                 // $f1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkTransfer
+================
+*/
+#ifdef NON_MATCHING // 00495c50 OnThinkTransfer__8ccBoss04Fv
+void ccBoss04::OnThinkTransfer()
+{
+    ENTRYAFTERIMAGE_T t;                     // sp+224
+    float p[4];                              // sp+208
+    float rot;                               // $f1
+    float d[4];                              // sp+192
+    int type;                                // v0
+    int life;                                // v0
+    int num;                                 // v0
+    float outR;                              // sp+304
+    float genR;                              // sp+304
+    float v;                                 // sp+304
+    float mat[4][4];                         // sp+128
+    float offset[4];                         // sp+112
+    ENTRYAFTERIMAGE_T t;                     // sp+32
+    float rotZ;                              // $f1
+    float t;                                 // $f1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkEpitaph
+================
+*/
+#ifdef NON_MATCHING // 004961b0 OnThinkEpitaph__8ccBoss04Fv
+void ccBoss04::OnThinkEpitaph()
+{
+    int count;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkEpitaphWave
+================
+*/
+#ifdef NON_MATCHING // 00496310 OnThinkEpitaphWave__8ccBoss04Fv
+void ccBoss04::OnThinkEpitaphWave()
+{
+    int aws;                                 // v0
+    float v[4];                              // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkDashCenter
+================
+*/
+#ifdef NON_MATCHING // 00496590 OnThinkDashCenter__8ccBoss04Fv
+void ccBoss04::OnThinkDashCenter()
+{
+    float tpP[4];                            // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkDead
+================
+*/
+#ifdef NON_MATCHING // 00496770 OnThinkDead__8ccBoss04Fv
+void ccBoss04::OnThinkDead()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkSkill
+================
+*/
+#ifdef NON_MATCHING // 00496870 OnThinkSkill__8ccBoss04Fv
+void ccBoss04::OnThinkSkill()
+{
+    int s[3];                                // sp+96
+    float height;                            // $f20
+    float offset[4];                         // sp+80
+    float d[4];                              // sp+64
+    float vp[4];                             // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss04::OnThinkMagic
+================
+*/
+#ifdef NON_MATCHING // 00496ba0 OnThinkMagic__8ccBoss04Fv
+void ccBoss04::OnThinkMagic()
+{
+    int wt;                                  // a3
+    int tbl[4];                              // sp+96
+    float height;                            // $f20
+    float offset[4];                         // sp+80
+    float d[4];                              // sp+64
+    float vp[4];                             // sp+48
+    int cnt;                                 // a2
+    // TODO
+}
+#endif
+
