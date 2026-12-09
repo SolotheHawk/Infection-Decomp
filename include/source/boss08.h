@@ -63,8 +63,12 @@ public:
     virtual void ChangeNextPattern();
     virtual void Think();
     virtual void Slave();
-    void WaveFuncCB( ccAnm *anm, float *pos );
+    // a plain callback: no this
+    static void WaveFuncCB( ccAnm *anm, float *pos );
     void OnThinkPollen();
+    void _CopyPos( ccChar *ch ); // invented: inline, boss08.cpp
+    void _CopyDirc( ccChar *ch ); // invented: inline, boss08.cpp
+    void _SetEntrySeedNum( int num ); // invented: inline, boss08.cpp
     void _ChangeVibeType( int n );
     void SendMessage( ccBoss08Seed *seedPtr, int msg );
     void _InitPress();

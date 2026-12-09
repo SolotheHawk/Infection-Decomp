@@ -31,7 +31,7 @@ source/boss04.cpp	-O2	delay 0/31
 source/boss05.cpp	-O2	delay 0/48
 source/boss06.cpp	-O2	delay 0/27
 source/boss07.cpp	-O2,p -inline auto	-O2,p: OnThinkNeutral, OnThinkEpitaph and OnThinkPhantom match only with ,p; -inline auto: retail expands SetPatternMode and SetDefMode into OnThinkDrain after their out-of-line copies
-source/boss08.cpp	-O2	delay 0/40
+source/boss08.cpp	-O2,p -inline auto	delay 0/40
 source/boss08_b.cpp	-O2	delay 0/38
 source/boss08_c.cpp	-O2	delay 0/58
 source/bosscam.cpp	-O2,p -inline auto	11 of 12 match, CheckMoveCamera exact but MATCH-PENDING; plain -O2 loses one; -inline auto: retail inlines GetPosViewDirc into the constructor after its out-of-line copy

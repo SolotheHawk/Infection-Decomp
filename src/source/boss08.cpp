@@ -1,0 +1,995 @@
+// boss08.cpp -- ccBoss08: the eighth phase boss and its seeds
+
+#include "source/boss08.h"
+#include "source/boss02.h"
+#include "source/boss08_b.h"
+#include "source/boss08_c.h"
+#include "source/bosscam.h"
+#include "source/bosseff.h"
+#include "source/calc.h"
+#include "source/camera.h"
+#include "source/common.h"
+#include "source/effect.h"
+#include "source/effect2.h"
+#include "source/evmng.h"
+#include "source/gamectrl.h"
+#include "source/menu.h"
+#include "source/menuwin.h"
+#include "source/mother.h"
+#include "source/party.h"
+#include "source/player.h"
+#include "source/skill.h"
+#include "source/sndlib.h"
+#include "source/world_man.h"
+#include "system/fade.h"
+#include "system/libccs2.h"
+#include "system/sysdrawenv.h"
+#include "system/system.h"
+#include "system/thread.h"
+#include <math.h>
+#include <stdlib.h>
+
+// invented names: take a character's position and direction
+inline void ccBoss08::_CopyPos( ccChar *ch )
+{
+    sceVu0CopyVector( pos, ch->pos );
+}
+
+inline void ccBoss08::_CopyDirc( ccChar *ch )
+{
+    sceVu0CopyVector( dirc, ch->dirc );
+}
+
+// invented name: how many seeds the next scattering sows (retail finishes the
+// index step before the store)
+inline void ccBoss08::_SetEntrySeedNum( int num )
+{
+    m_entrySeedNum = num;
+}
+
+// invented name: one of the two damage actions, by the frame count (retail
+// zero-extends the byte it gets)
+static inline unsigned char ccGetDmgActNum()
+{
+    return ( ccSys->count & 1 ) ? 1 : 2;
+}
+
+ccBoss08 *ccBoss08::cmn_thisPtr;
+
+static char *boss08AnmTbl[22] =
+{
+    "ANM_ex8nut1", 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, "ANM_ex8aatc0",
+};
+
+static char *boss08SeedAnmTbl[19] =
+{
+    "ANM_ex8aseed", 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0,
+};
+
+// the pattern table: see ccBoss08::ExecPatternIndex for the codes
+static int boss08ActNormalTbl[15] =
+{
+    2, 60, 3, 15, 8, 2, 150, 14,
+    2, 150, 1, 15, 8, 3, -1,
+};
+
+/*
+================
+ccThBoss08Delete
+================
+*/
+#ifdef NON_MATCHING // 004a6910 ccThBoss08Delete__FPv
+static void ccThBoss08Delete( void *bs )
+{
+    delete (ccBoss08 *)bs;
+}
+#endif
+
+/*
+================
+ccThBoss08
+================
+*/
+#ifdef NON_MATCHING // 004a6950 ccThBoss08__FP6ccTscb
+void ccThBoss08( ccTscb *tscb )
+{
+    ccBoss08 *bs;
+
+    tscb->name = "Boss08";
+    bs = new ccBoss08;
+    tscb->func = ccThBoss08Delete;
+    tscb->tmng = bs;
+    tscb->param[1] = (int)bs;
+    do
+    {
+        tscb->Breath( 1 );
+        bs->Main();
+    } while ( !bs->CheckExit() );
+    ccMenu->forbid = 0;
+    ccMenu->forbidChatExcept = 0;
+    scFadeDef->EntryFlash( 30, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+    delete bs;
+    ccThBoss08b_Main( tscb );
+    ccMenu->forbid = 0;
+    ccMenu->forbidChatExcept = 0;
+    worldman->SetLastStage();
+    ccThBoss08c_Main( tscb );
+    tscb->param[0] = 1;
+    while ( 1 )
+    {
+        tscb->Breath( 1 );
+    }
+}
+#endif
+
+/*
+================
+ccBoss08::ccBoss08
+================
+*/
+#ifdef NON_MATCHING // 004a6ac0 __ct__8ccBoss08Fv
+ccBoss08::ccBoss08()
+{
+    int i;
+    ccBoss08Seed *s;
+
+    SetBaseParam( ccGetBossParam( 7 ), &param );
+    actAnmTbl = boss08AnmTbl;
+    OffExit();
+    OnDraw();
+    OnBodyHit();
+    OnCheatHP();
+    _CopyPos( plw.pw );
+    _CopyDirc( plw.pw );
+    pos[1] -= 500.0f;
+    pos[2] += 10.0f;
+    sceVu0CopyVector( bodyHit.pos, pos );
+    bodyHit.radius = base->width;
+    bodyHit.height = base->height;
+    bodyHit.type = base->type;
+    bodyHit.SetHitSW( bodyHitSW );
+    ccsc = ccStream::GetCCSAdrs( "x81" );
+    anm = new ccAnm;
+    ChangeAction( 0, 0, 4 );
+    ccEntryCmnd( this );
+    InitCenterPos();
+    InitAfterImage( anm, 30 );
+    InitBossEffect( 128 );
+    InitStageEffect();
+    m_scale = 1.0f;
+    m_dmgCount = 0;
+    m_preFlash = 0;
+    m_effFlash = 0;
+    ccVu0ClearVector( m_vibeOffset );
+    _ChangeVibeType( 0 );
+    m_blinkStatus = 0;
+    m_pauseCntDownFlag = 0;
+    m_deadFlag = 0;
+    m_entrySeedNum = 1;
+    cmn_thisPtr = this;
+    SetPatternMode( 0 );
+    s = m_seedTbl;
+    for ( i = 0; i < 8; i++ )
+    {
+        s->SetMaster( this, i );
+        s++;
+    }
+}
+#endif
+
+/*
+================
+ccBoss08::~ccBoss08
+================
+*/
+#ifdef NON_MATCHING // 004a6e80 __dt__8ccBoss08Fv
+ccBoss08::~ccBoss08()
+{
+    delete anm;
+}
+#endif
+
+/*
+================
+ccBoss08::Main
+================
+*/
+#ifdef NON_MATCHING // 004a6f40 Main__8ccBoss08Fv
+void ccBoss08::Main()
+{
+    ccBoss::Main();
+    condition.hold = 0;
+}
+#endif
+
+/*
+================
+ccBoss08::Slave
+================
+*/
+#ifdef NON_MATCHING // 004a6f70 Slave__8ccBoss08Fv
+void ccBoss08::Slave()
+{
+    ccBoss08Seed *s;
+    int num;
+
+    s = m_seedTbl;
+    num = 8;
+    while ( num-- )
+    {
+        if ( !s->CheckExit() )
+        {
+            s->Main();
+        }
+        s++;
+    }
+}
+#endif
+
+/*
+================
+ccBoss08::Affect
+================
+*/
+#ifdef NON_MATCHING // 004a7010 Affect__8ccBoss08Fv
+void ccBoss08::Affect()
+{
+    short hp;
+    short mhp;
+    short p0;
+    ccBoss08Seed *s;
+    int i;
+
+    if ( actForbid != 2 && !lockPlayer )
+    {
+        hp = HP;
+        mhp = maxHP;
+        p0 = affectParam[0];
+        switch ( affectType )
+        {
+        case 1:
+        case 3:
+            if ( !checkPartyAnnihilation() && !compulsionGameOver )
+            {
+                ccEntryFlyFontNew( 2, p0, pos, this, 1.0f, 1.0f );
+                ccHitMarkDisp( this, affectPerson );
+                hp -= p0;
+                if ( hp <= 0 )
+                {
+                    hp = 0;
+                    m_pauseCntDownFlag = 1;
+                    s = m_seedTbl;
+                    for ( i = 0; i < 8; i++ )
+                    {
+                        if ( !s->CheckExit() )
+                        {
+                            s->ChangeAction( 14, 2, 4 );
+                        }
+                        s++;
+                    }
+                    ChangeAction( 14, 2, 4 );
+                }
+                else
+                {
+                    if ( m_preFlash == 0 )
+                    {
+                        m_dmgCount++;
+                    }
+                    if ( affectType == 1 )
+                    {
+                        ChangeAction( ccGetDmgActNum(), 0, 4 );
+                    }
+                }
+                HP = hp;
+            }
+            break;
+        case 7:
+        case 9:
+            ccEntryFlyFontNum( 20, p0, pos, 1.4f, 1.5f, -20 );
+            hp += p0;
+            if ( hp > mhp )
+            {
+                hp = mhp;
+            }
+            HP = hp;
+            break;
+        case 13:
+            break;
+        case 5:
+            stop = 1;
+            break;
+        case 6:
+            stop = 0;
+            break;
+        case 2:
+        case 4:
+        case 8:
+        case 10:
+        case 20:
+        case 0:
+            break;
+        }
+    }
+}
+#endif
+
+/*
+================
+ccBoss08::Think
+================
+*/
+#ifdef NON_MATCHING // 004a7340 Think__8ccBoss08Fv
+void ccBoss08::Think()
+{
+    switch ( actNum )
+    {
+    case 0:
+        OnThinkNeutral();
+        break;
+    case 1:
+    case 2:
+        OnThinkDmg();
+        break;
+    case 3:
+        OnThinkFlash();
+        break;
+    case 4:
+        OnThinkPollen();
+        break;
+    case 5:
+        OnThinkBodyPress();
+        break;
+    case 6:
+        OnThinkWave();
+        break;
+    case 14:
+        OnThinkDie();
+        break;
+    case 20:
+        OnThinkMagic();
+        break;
+    case 16:
+        OnThinkEscape();
+        break;
+    case 21:
+        OnThinkSeed();
+        break;
+    default:
+        ChangeAction( 0, 1, 4 );
+        break;
+    }
+}
+#endif
+
+/*
+================
+ccBoss08::PreDrawAnm
+================
+*/
+#ifdef NON_MATCHING // 004a74a0 PreDrawAnm__8ccBoss08Fv
+void ccBoss08::PreDrawAnm()
+{
+    float ms;
+    float p[4];
+    float s[4];
+    int change;
+
+    anmStatus = anm->AnimateForward();
+    if ( m_blinkStatus )
+    {
+        ccDrawEnv::active->SetFogBlend( m_blend, m_blendColor );
+        change = 0;
+        m_blend += m_blendSpd;
+        if ( m_blend > 100.0f )
+        {
+            change = 1;
+            m_blend = 100.0f;
+            m_blendSpd = -1.0f * ( 100.0f - m_baseBlend ) / m_blinkInterval;
+        }
+        if ( m_blend < m_baseBlend )
+        {
+            change = 1;
+            m_blend = m_baseBlend;
+            m_blendSpd = ( 100.0f - m_baseBlend ) / m_blinkInterval;
+        }
+        if ( change )
+        {
+            m_blinkInterval = 30.0f * m_blinkCount / m_blinkTime;
+        }
+        if ( --m_blinkCount < 0 )
+        {
+            m_blinkCount = 0;
+        }
+        m_baseBlend += 80.0f / m_blinkTime;
+        if ( m_baseBlend > 80.0f )
+        {
+            m_baseBlend = 80.0f;
+            m_blinkStatus = 0;
+        }
+    }
+    if ( m_vibeChanged )
+    {
+        m_scale += 0.016666668f;
+        switch ( m_vibeType )
+        {
+        case 0:
+            ms = 1.0f;
+            m_vibeChanged = 0;
+            break;
+        case 1:
+            ms = 1.5f;
+            break;
+        case 2:
+            ms = 2.0f;
+            break;
+        case 3:
+            ms = 2.5f;
+            break;
+        default:
+            ccASSERT( 0 );
+            break;
+        }
+        if ( m_scale > ms )
+        {
+            m_scale = ms;
+            m_vibeChanged = 0;
+        }
+    }
+    sceVu0AddVector( p, m_vibeOffset, pos );
+    if ( m_scale > 1.0f )
+    {
+        p[2] -= 100.0f * m_scale;
+    }
+    s[0] = s[1] = s[2] = m_scale;
+    s[3] = 1.0f;
+    anm->SetMatrix_PosRotZYXScale( p, dirc, s );
+}
+#endif
+
+/*
+================
+ccBoss08::SendMessage
+================
+*/
+#ifdef NON_MATCHING // 004a78b0 SendMessage__8ccBoss08FP12ccBoss08Seedi
+void ccBoss08::SendMessage( ccBoss08Seed *seedPtr, int msg )
+{
+    ccBoss08Seed *s;
+    float posP[4];
+    float tposP[4];
+    float targetRange;
+    int i;
+
+    switch ( msg )
+    {
+    case 0:
+        s = m_seedTbl;
+        targetRange = ccGetBossSkillParam( 31 )->targetRange;
+        sceVu0CopyVector( posP, seedPtr->posP );
+        for ( i = 0; i < 8; i++ )
+        {
+            if ( s != seedPtr )
+            {
+                sceVu0CopyVector( tposP, s->posP );
+                if ( ccGetDist( posP, tposP ) <= targetRange && !s->m_explodeFlag )
+                {
+                    s->Order( 5 );
+                }
+            }
+            s++;
+        }
+        break;
+    }
+}
+#endif
+
+/*
+================
+ccBoss08::ExecPatternIndex
+================
+*/
+#ifdef NON_MATCHING // 004a79c0 ExecPatternIndex__8ccBoss08FPii
+int ccBoss08::ExecPatternIndex( int *_patTbl, int _index )
+{
+    int index;
+    int pattern;
+
+    index = _index;
+    pattern = _patTbl[index++];
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    if ( pattern == -1 )
+    {
+        index = 1;
+        pattern = _patTbl[0];
+    }
+    patNum = pattern;
+    switch ( pattern )
+    {
+    case 15:
+        _SetEntrySeedNum( _patTbl[index++] );
+        ChangeAction( 21, 3, 4 );
+        break;
+    case 14:
+        m_pauseCntDownFlag = 1;
+        ChangeAction( 20, 3, 4 );
+        break;
+    case 1:
+        ChangeAction( 6, 3, 4 );
+        break;
+    default:
+        index = ccBoss::ExecPatternIndex( _patTbl, _index );
+        break;
+    }
+    return index;
+}
+#endif
+
+/*
+================
+ccBoss08::SetPatternMode
+================
+*/
+#ifdef NON_MATCHING // 004a7b10 SetPatternMode__8ccBoss08Fi
+void ccBoss08::SetPatternMode( int mode )
+{
+    int *tbl = 0;
+
+    switch ( mode )
+    {
+    case 0:
+        tbl = boss08ActNormalTbl;
+        break;
+    }
+    SetPatternTbl( tbl );
+    m_patMode = mode;
+    patIndex = ExecPatternIndex( tbl, 0 );
+}
+#endif
+
+/*
+================
+ccBoss08::OnMagicCamera
+================
+*/
+#ifdef NON_MATCHING // 004a7bc0 OnMagicCamera__8ccBoss08FPfPfPfi
+void ccBoss08::OnMagicCamera( float *vp, float *d, float *offset, int id )
+{
+    float mat[4][4];
+    float cp[4];
+    float op[4];
+    float vpP[4];
+    float cpP[4];
+
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+    sceVu0RotMatrixX( mat, mat, d[0] );
+    sceVu0RotMatrixY( mat, mat, d[1] );
+    sceVu0RotMatrixZ( mat, mat, d[2] );
+    sceVu0ApplyMatrix( op, mat, offset );
+    ccTransPosW2P( vpP, vp );
+    sceVu0AddVector( cpP, op, vpP );
+    ccTransPosP2W( cp, cpP );
+    if ( id == 3 )
+    {
+        changeCamera( 3 );
+        cameraSetPos( cp, 3 );
+        cameraSetView( vp, 3 );
+    }
+    else if ( bossCam && id == 2 )
+    {
+        bossCam->SetMode( 5, 0.0f, 0, 0 );
+        bossCam->SetFreeCamPosView( cp, vp );
+    }
+}
+#endif
+
+/*
+================
+ccBoss08::OnThinkNeutral
+================
+*/
+#ifdef NON_MATCHING // 004a7d40 OnThinkNeutral__8ccBoss08Fv
+void ccBoss08::OnThinkNeutral()
+{
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    if ( m_stopTime > 0 )
+    {
+        if ( m_stopCounter++ <= m_stopTime )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    else if ( m_stopTime == -1 )
+    {
+        return;
+    }
+    else if ( m_stopTime == -2 )
+    {
+        if ( skillID != 0 )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    targetChar = SelectTarget( 0, 999999.0f );
+    if ( ccCheckTarget( targetChar ) )
+    {
+        CalcTargetInfo();
+        ChangeNextPattern();
+    }
+}
+#endif
+
+/*
+================
+ccBoss08::ChangeNextPattern
+================
+*/
+#ifdef NON_MATCHING // 004a7e80 ChangeNextPattern__8ccBoss08Fv
+void ccBoss08::ChangeNextPattern()
+{
+    m_pauseCntDownFlag = 0;
+    ccBoss::ChangeNextPattern();
+}
+#endif
+
+/*
+================
+ccBoss08::OnThinkDmg
+================
+*/
+#ifdef NON_MATCHING // 004a7eb0 OnThinkDmg__8ccBoss08Fv
+void ccBoss08::OnThinkDmg()
+{
+    ChangeAction( 0, 0, 0 );
+}
+#endif
+
+/*
+================
+_calcJumpPos
+================
+*/
+#ifdef NON_MATCHING // 004a7ef0 _calcJumpPos__FPfP10ccJumpData
+static void _calcJumpPos( float *pos, ccJumpData *d )
+{
+    float t;
+    float b[4];
+    float T;
+    float TT;
+    float tt;
+    float m[4][4];
+
+    t = d->time;
+    T = 1.0f - t;
+    TT = T * T;
+    tt = t * t;
+    b[0] = TT * T;
+    b[1] = 3.0f * TT * t;
+    b[2] = 3.0f * T * tt;
+    b[3] = t * tt;
+    ccTransPosW2P( m[0], d->sp );
+    ccTransPosW2P( m[1], d->cp );
+    ccTransPosW2P( m[2], d->cp );
+    ccTransPosW2P( m[3], d->ep );
+    sceVu0ApplyMatrix( pos, m, b );
+    ccTransPosP2W( pos, pos );
+    pos[3] = 1.0f;
+}
+#endif
+
+/*
+================
+ccBoss08::WaveFuncCB
+================
+*/
+#ifdef NON_MATCHING // 004a7fe0 WaveFuncCB__8ccBoss08FP5ccAnmPf
+void ccBoss08::WaveFuncCB( ccAnm *anm, float *pos )
+{
+    ccBossCam *cam;
+    float v[4];
+
+    if ( anm->frameNow == 8 )
+    {
+        ccBossSkillDamage( cmn_thisPtr, pos, 27 );
+        cam = ccIBossEff::cmn_bossCam;
+        if ( cam )
+        {
+            v[0] = 35.0f;
+            v[1] = 25.0f;
+            v[2] = 50.0f;
+            v[3] = 1.0f;
+            cam->QuakeCam( v );
+        }
+    }
+}
+#endif
+
+/*
+================
+ccBoss08::OnThinkWave
+================
+*/
+#ifdef NON_MATCHING // 004a8050 OnThinkWave__8ccBoss08Fv
+void ccBoss08::OnThinkWave()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08::OnThinkEscape
+================
+*/
+#ifdef NON_MATCHING // 004a8580 OnThinkEscape__8ccBoss08Fv
+void ccBoss08::OnThinkEscape()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08::OnThinkSeed
+================
+*/
+#ifdef NON_MATCHING // 004a8830 OnThinkSeed__8ccBoss08Fv
+void ccBoss08::OnThinkSeed()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08::OnThinkFlash
+================
+*/
+#ifdef NON_MATCHING // 004a8a70 OnThinkFlash__8ccBoss08Fv
+void ccBoss08::OnThinkFlash()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08::OnThinkPollen
+================
+*/
+#ifdef NON_MATCHING // 004a8de0 OnThinkPollen__8ccBoss08Fv
+void ccBoss08::OnThinkPollen()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08::OnThinkBodyPress
+================
+*/
+#ifdef NON_MATCHING // 004a8ee0 OnThinkBodyPress__8ccBoss08Fv
+void ccBoss08::OnThinkBodyPress()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08::OnThinkDie
+================
+*/
+#ifdef NON_MATCHING // 004a91f0 OnThinkDie__8ccBoss08Fv
+void ccBoss08::OnThinkDie()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08::OnThinkMagic
+================
+*/
+#ifdef NON_MATCHING // 004a95d0 OnThinkMagic__8ccBoss08Fv
+void ccBoss08::OnThinkMagic()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08::_ChangeVibeType
+================
+*/
+#ifdef NON_MATCHING // 004a9b10 _ChangeVibeType__8ccBoss08Fi
+void ccBoss08::_ChangeVibeType( int n )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08::_BeginBlink
+================
+*/
+#ifdef NON_MATCHING // 004a9ba0 _BeginBlink__8ccBoss08FiUi
+void ccBoss08::_BeginBlink( int time, unsigned int color )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08::_InitPress
+================
+*/
+#ifdef NON_MATCHING // 004a9c30 _InitPress__8ccBoss08Fv
+void ccBoss08::_InitPress()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Seed::ccBoss08Seed
+================
+*/
+#ifdef NON_MATCHING // 004a9c80 __ct__12ccBoss08SeedFv
+ccBoss08Seed::ccBoss08Seed()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Seed::~ccBoss08Seed
+================
+*/
+#ifdef NON_MATCHING // 004a9f20 __dt__12ccBoss08SeedFv
+ccBoss08Seed::~ccBoss08Seed()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Seed::Affect
+================
+*/
+#ifdef NON_MATCHING // 004a9fb0 Affect__12ccBoss08SeedFv
+void ccBoss08Seed::Affect()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Seed::Main
+================
+*/
+#ifdef NON_MATCHING // 004aa270 Main__12ccBoss08SeedFv
+void ccBoss08Seed::Main()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Seed::PreDrawAnm
+================
+*/
+#ifdef NON_MATCHING // 004aa5d0 PreDrawAnm__12ccBoss08SeedFv
+void ccBoss08Seed::PreDrawAnm()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Seed::Think
+================
+*/
+#ifdef NON_MATCHING // 004aa690 Think__12ccBoss08SeedFv
+void ccBoss08Seed::Think()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Seed::Order
+================
+*/
+#ifdef NON_MATCHING // 004aa720 Order__12ccBoss08SeedFi
+void ccBoss08Seed::Order( int order )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Seed::OnThinkFly
+================
+*/
+#ifdef NON_MATCHING // 004aab00 OnThinkFly__12ccBoss08SeedFv
+void ccBoss08Seed::OnThinkFly()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Seed::OnExit
+================
+*/
+#ifdef NON_MATCHING // 004aaf70 OnExit__12ccBoss08SeedFv
+void ccBoss08Seed::OnExit()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Seed::OnThinkCountDown
+================
+*/
+#ifdef NON_MATCHING // 004ab030 OnThinkCountDown__12ccBoss08SeedFv
+void ccBoss08Seed::OnThinkCountDown()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Seed::OnThinkFire
+================
+*/
+#ifdef NON_MATCHING // 004ab2d0 OnThinkFire__12ccBoss08SeedFv
+void ccBoss08Seed::OnThinkFire()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Seed::OnThinkDead
+================
+*/
+#ifdef NON_MATCHING // 004ab490 OnThinkDead__12ccBoss08SeedFv
+void ccBoss08Seed::OnThinkDead()
+{
+    // TODO
+}
+#endif
+
