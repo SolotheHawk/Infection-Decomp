@@ -522,7 +522,7 @@ void ccBoss03::Affect()
             ccEntryFlyFontNum( 2, p0, pos, 1.4f, 1.5f, -20 );
             if ( p0 >= 0 )
             {
-                ccHitMarkDisp( this, affectPerson );
+                _DispHitMark( affectPerson );
                 if ( cheatHP )
                 {
                     hp -= p0 / 10;

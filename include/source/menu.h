@@ -142,6 +142,9 @@ public:
     void SoundMenuDisp();
     void StrwinMenu();
     int CheckMenuType();
+    // invented name: locks the menu (retail loads the menu before the
+    // constant)
+    void Forbid() { forbid = 1; }
     void SetFountainCamera();
     void StrwinMenuDisp();
     void EquipmentMenuDisp();

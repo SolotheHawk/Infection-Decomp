@@ -488,7 +488,6 @@ ccBoss::~ccBoss()
 ccBoss::Main
 ================
 */
-#ifdef NON_MATCHING // 0045c270 Main__6ccBossFv OPEN: 122 of 216 words, control flow: bReserveForbidMenu tests are value-materialised in retail, slti at-form at stopCount
 void ccBoss::Main()
 {
     int i;
@@ -504,7 +503,7 @@ void ccBoss::Main()
         if ( stop )
         {
             stopCount++;
-            if ( stopCount >= 61 )
+            if ( stopCount > 60 )
             {
                 stopCount = 0;
                 stop = 0;
@@ -527,13 +526,13 @@ void ccBoss::Main()
                     ch->EntryAffect( this, 5, 32767, 0, 0 );
                 }
             }
-            if ( bReserveForbidMenu == 1 )
+            if ( _IsReserveForbidMenu( 1 ) )
             {
                 if ( ccMenu->forbid == 0 )
                 {
                     if ( ccMenu->CheckMenuType() == -1 )
                     {
-                        ccMenu->forbid = 1;
+                        ccMenu->Forbid();
                         if ( bReserveForbidChatExcept )
                         {
                             ccMenu->forbidChatExcept = 1;
@@ -546,7 +545,7 @@ void ccBoss::Main()
         }
         else
         {
-            if ( bReserveForbidMenu == -1 )
+            if ( _IsReserveForbidMenu( -1 ) )
             {
                 if ( ccMenu->CheckMenuType() == -1 )
                 {
@@ -579,7 +578,6 @@ void ccBoss::Main()
         condition.hold = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -643,12 +641,12 @@ void ccBoss::Affect()
         {
             break;
         }
-        ccEntryFlyFontNew( 2, p0, pos, this, 1.0f, 1.0f );
+        _DispDamage( p0 );
         if ( p0 < 0 )
         {
             break;
         }
-        ccHitMarkDisp( this, affectPerson );
+        _DispHitMark( affectPerson );
         if ( cheatHP )
         {
             hp = hp - p0 / 10;

@@ -109,24 +109,18 @@ public:
     // the barrier)
     void _SetBarrierAnm( char *name ) { m_anmBarrier->SetAnm( ccsc, name, 0 ); }
 
-    // invented name: the hit mark for a blow from ch (retail loads ch before
-    // this)
-    void _DispHitMark( ccChar *ch ) { ccHitMarkDisp( this, ch ); }
+
+    // invented name: flies the number of the HP got back up from the boss
+    // (retail loads the number before the constants)
+    void _DispRecover( int num )
+    {
+        ccEntryFlyFontNum( 20, num, pos, 1.4f, 1.5f, -20 );
+    }
 
     // invented names: take another character's position and direction
     // (retail loads the other one before this)
     void _CopyPos( ccChar *ch ) { sceVu0CopyVector( pos, ch->pos ); }
     void _CopyDirc( ccChar *ch ) { sceVu0CopyVector( dirc, ch->dirc ); }
-
-    // invented name: whether the menu lock asked for is n
-    int _IsReserveForbidMenu( int n )
-    {
-        if ( bReserveForbidMenu == n )
-        {
-            return 1;
-        }
-        return 0;
-    }
 
     ccAnm *anmw;                                 // 0x29350
     ccAnm *m_anmBarrier;                         // 0x29354

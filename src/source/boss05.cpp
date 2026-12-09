@@ -487,7 +487,7 @@ void ccBoss05::Main()
             x = bReserveForbidMenu == 1 ? 1 : 0;
             if ( x && ccMenu->forbid == 0 && ccMenu->CheckMenuType() == -1 )
             {
-                ccMenu->forbid = 1;
+                ccMenu->Forbid();
                 if ( bReserveForbidChatExcept )
                 {
                     ccMenu->forbidChatExcept = 1;
@@ -2102,8 +2102,8 @@ void ccBoss05Brother::Affect()
         }
         if ( !checkPartyAnnihilation() && !compulsionGameOver )
         {
-            ccEntryFlyFontNew( 2, affectParam[0], pos, this, 1.0f, 1.0f );
-            ccHitMarkDisp( this, affectPerson );
+            _DispDamage( affectParam[0] );
+            _DispHitMark( affectPerson );
         }
         break;
     case 5:

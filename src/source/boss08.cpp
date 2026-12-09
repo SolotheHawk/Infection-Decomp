@@ -160,16 +160,6 @@ inline void ccBoss08::_EraseSeedTargets()
     }
 }
 
-// invented name: whether the menu lock asked for is n
-inline int ccBoss08Seed::_IsReserveForbidMenu( int n )
-{
-    if ( bReserveForbidMenu == n )
-    {
-        return 1;
-    }
-    return 0;
-}
-
 // invented name: throws the seed along r at speed v and gives it a spin from
 // the random number
 inline void ccBoss08Seed::_SetShotMove( float *r, float v, int rnd )
@@ -379,7 +369,6 @@ void ccBoss08::Slave()
 ccBoss08::Affect
 ================
 */
-#ifdef NON_MATCHING // 004a7010 Affect__8ccBoss08Fv OPEN: 9 of 204 words, register/schedule: argument order of ccHitMarkDisp and ccEntryFlyFontNum
 void ccBoss08::Affect()
 {
     short hp;
@@ -399,8 +388,8 @@ void ccBoss08::Affect()
         case 3:
             if ( !checkPartyAnnihilation() && !compulsionGameOver )
             {
-                ccEntryFlyFontNew( 2, p0, pos, this, 1.0f, 1.0f );
-                ccHitMarkDisp( this, affectPerson );
+                _DispDamage( p0 );
+                _DispHitMark( affectPerson );
                 hp -= p0;
                 if ( hp <= 0 )
                 {
@@ -459,7 +448,6 @@ void ccBoss08::Affect()
         }
     }
 }
-#endif
 
 /*
 ================
@@ -1459,7 +1447,6 @@ ccBoss08Seed::~ccBoss08Seed()
 ccBoss08Seed::Affect
 ================
 */
-#ifdef NON_MATCHING // 004a9fb0 Affect__12ccBoss08SeedFv OPEN: 2 of 174 words, register/schedule: retail loads affectPerson before this for ccHitMarkDisp
 void ccBoss08Seed::Affect()
 {
     short hp;
@@ -1477,10 +1464,10 @@ void ccBoss08Seed::Affect()
         {
         case 1:
         case 3:
-            ccEntryFlyFontNew( 2, p0, pos, this, 1.0f, 1.0f );
+            _DispDamage( p0 );
             if ( p0 >= 0 )
             {
-                ccHitMarkDisp( this, affectPerson );
+                _DispHitMark( affectPerson );
                 if ( cheatHP )
                 {
                     hp -= (short)( p0 / 10 );
@@ -1525,14 +1512,12 @@ void ccBoss08Seed::Affect()
         }
     }
 }
-#endif
 
 /*
 ================
 ccBoss08Seed::Main
 ================
 */
-#ifdef NON_MATCHING // 004aa270 Main__12ccBoss08SeedFv OPEN: 2 of 216 words, register/schedule: retail loads ccMenu before the constant 1 stored in forbid
 void ccBoss08Seed::Main()
 {
     int i;
@@ -1561,7 +1546,7 @@ void ccBoss08Seed::Main()
                 {
                     if ( ccMenu->CheckMenuType() == -1 )
                     {
-                        ccMenu->forbid = 1;
+                        ccMenu->Forbid();
                         if ( bReserveForbidChatExcept )
                         {
                             ccMenu->forbidChatExcept = 1;
@@ -1620,7 +1605,6 @@ void ccBoss08Seed::Main()
         condition.hold = 0;
     }
 }
-#endif
 
 /*
 ================

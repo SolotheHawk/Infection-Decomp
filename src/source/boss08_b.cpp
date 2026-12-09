@@ -32,12 +32,6 @@
 #include <math.h>
 #include <stdlib.h>
 
-// invented name: locks the menu (retail loads the menu before the constant)
-static inline void ccForbidMenu( ccMenuCtrl *menu )
-{
-    menu->forbid = 1;
-}
-
 // invented name: lets the blur finish from where it is
 static inline void EndBlur( ccBossBlur *blur )
 {
@@ -310,7 +304,7 @@ void ccBoss08_b::Main()
                 {
                     if ( ccMenu->CheckMenuType() == -1 )
                     {
-                        ccForbidMenu( ccMenu );
+                        ccMenu->Forbid();
                         if ( bReserveForbidChatExcept )
                         {
                             ccMenu->forbidChatExcept = 1;
@@ -403,7 +397,7 @@ void ccBoss08_b::Affect()
         {
         case 1:
         case 3:
-            ccEntryFlyFontNew( 2, p0, pos, this, 1.0f, 1.0f );
+            _DispDamage( p0 );
             if ( m_bBarriar )
             {
                 m_lifeCounter--;
@@ -439,7 +433,7 @@ void ccBoss08_b::Affect()
             break;
         case 7:
         case 9:
-            ccEntryFlyFontNum( 20, p0, pos, 1.4f, 1.5f, -20 );
+            _DispRecover( p0 );
             hp += p0;
             if ( hp > mhp )
             {

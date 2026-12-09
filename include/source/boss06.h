@@ -47,14 +47,6 @@ public:
     void OnThinkTransfer();
     void OnThinkSkill();
     void OnThinkMagic();
-    // invented name: the hit mark for a blow from ch (retail loads ch before
-    // this)
-    void _DispHitMark( ccChar *ch ) { ccHitMarkDisp( this, ch ); }
-    // invented name: flies the number of a blow's damage up from the boss
-    void _DispDamage( int num )
-    {
-        ccEntryFlyFontNew( 2, num, pos, this, 1.0f, 1.0f );
-    }
     // invented names: take a character's position and direction
     void _CopyPos( ccChar *ch ) { sceVu0CopyVector( pos, ch->pos ); }
     void _CopyDirc( ccChar *ch ) { sceVu0CopyVector( dirc, ch->dirc ); }

@@ -9,6 +9,7 @@
 #define BOSS_H
 
 #include "source/common.h"
+#include "source/gamectrl.h"
 #include "system/font.h"
 #include "sdk/sce.h"
 #include "system/libhit.h"
@@ -172,6 +173,23 @@ public:
     void InitStageEffect();
     void InitBossEffect( int  );
     void InitCenterPos();
+    // invented name: the hit mark for a blow from ch (retail loads ch before
+    // this)
+    void _DispHitMark( ccChar *ch ) { ccHitMarkDisp( this, ch ); }
+    // invented name: flies the number of a blow's damage up from the boss
+    void _DispDamage( int num )
+    {
+        ccEntryFlyFontNew( 2, num, pos, this, 1.0f, 1.0f );
+    }
+    // invented name: whether the menu lock asked for is n
+    int _IsReserveForbidMenu( int n )
+    {
+        if ( bReserveForbidMenu == n )
+        {
+            return 1;
+        }
+        return 0;
+    }
 
     ccBossParam param;                           // 0xe0
     ccBossBlur *bossBlur;                        // 0x148

@@ -35,7 +35,6 @@ public:
     void OnThinkFly();
     void _SetShotMove( float *r, float v, int rnd ); // invented: inline, boss08.cpp
     int _CountBlink(); // invented: inline, boss08.cpp
-    int _IsReserveForbidMenu( int n ); // invented: inline, boss08.cpp
 
     ccParticleGenerator *m_gpCharge;             // 0x29350
     ENTRYAFTERIMAGE_T m_eai __attribute__( ( aligned( 16 ) ) ); // 0x29360
