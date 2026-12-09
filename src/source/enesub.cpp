@@ -12,6 +12,8 @@
 #include "source/player.h"
 #include "source/camera.h"
 #include "source/calc.h"
+#include "source/world_man.h"
+#include "system/sysview.h"
 
 // GIF/DMA header templates, copied into each primitive packet
 static unsigned long cczGsPrimPoly[2] = { 0x4026400000008000, 0x5151 };
@@ -945,17 +947,95 @@ void ccPrimRadiate::createRing( float (*mat0)[4] )
 
 /*
 ================
+ccPrimPacket::beginPacket
+================
+*/
+inline bool ccPrimPacket::beginPacket( int pnum )
+{
+    packetNum = 0;
+    sortZ = 0.0f;
+    flip = ( flip + 1 ) & 1;
+    packetSize = pnum * 8 + 6;
+    packetTop = (cczQW *)worldman->effLayer->packetCtrl.GetWork( packetSize << 5 );
+    return packetTop != 0;
+}
+
+/*
+================
+ccColorToQW
+================
+*/
+// invented name: spreads a packed colour over the four words of a quadword (retail builds it with two
+// 64-bit stores into a stack temporary, then copies the quadword)
+static inline cczQW ccColorToQW( unsigned int col )
+{
+    cczQW q;
+
+    q.ul64[0] = ( col & 0xff ) | ( (unsigned long)( col & 0xff00 ) << 24 );
+    q.ul64[1] = ( ( col & 0xff0000 ) >> 16 ) | ( (unsigned long)( col & 0xff000000 ) << 8 );
+    return q;
+}
+
+/*
+================
 ccPrimRadiate::disp
 ================
 */
-#ifdef NON_MATCHING // 00439df0 disp__13ccPrimRadiateFP10ccPrimPart
+#ifdef NON_MATCHING // 00439df0 disp__13ccPrimRadiateFP10ccPrimPart OPEN: 230 of 262 words, control flow/size: retail tests the packet buffer through a movn bool and keeps one 16-byte colour temporary per vertex (frame 176, ours 240)
 void ccPrimRadiate::disp( ccPrimPart *ptop )
 {
-    int i;                                   // s2
-    ccPrimVert *lv;                          // s1
-    ccPrimPart *lc;                          // s0
-    //S *s;                                  // v0
-    // TODO
+    struct S
+    {
+        cczQW v1;
+        cczQW v2;
+        cczQW v3;
+        cczQW v4;
+        cczQW c1;
+        cczQW c2;
+        cczQW c3;
+        cczQW c4;
+        float tp[4];
+    };
+    S *s;
+    ccPrimPart *lc;
+    ccPrimVert *lv;
+    int i;
+
+    if ( packet.beginPacket( pnum ) )
+    {
+        worldman->SetActiveLayer( 6 );
+        s = (S *)ccSys->spadAdrs;
+        ccSys->spadAdrs = (unsigned int)( s + 1 );
+        for ( i = 0; i < pnum; i++ )
+        {
+            lc = &ptop[i];
+            lv = &lc->vert[0];
+            ccTransPosFW2LW( lv->pos, lv->pos );
+            sceVu0CopyVector( s->tp, lv->pos );
+            sceVu0RotTransPers( s->v1.i32, ccLayer::active->view->world_screen, s->tp, 0 );
+            s->c1 = ccColorToQW( lv->color );
+            lv = &lc->vert[1];
+            ccTransPosFW2LW( lv->pos, lv->pos );
+            sceVu0CopyVector( s->tp, lv->pos );
+            sceVu0RotTransPers( s->v2.i32, ccLayer::active->view->world_screen, s->tp, 0 );
+            s->c2 = ccColorToQW( lv->color );
+            lv = &lc->vert[2];
+            ccTransPosFW2LW( lv->pos, lv->pos );
+            sceVu0CopyVector( s->tp, lv->pos );
+            sceVu0RotTransPers( s->v3.i32, ccLayer::active->view->world_screen, s->tp, 0 );
+            s->c3 = ccColorToQW( lv->color );
+            lv = &lc->vert[3];
+            ccTransPosFW2LW( lv->pos, lv->pos );
+            sceVu0CopyVector( s->tp, lv->pos );
+            sceVu0RotTransPers( s->v4.i32, ccLayer::active->view->world_screen, s->tp, 0 );
+            s->c4 = ccColorToQW( lv->color );
+            packet.makePacket( s->v1, s->c1, s->v2, s->c2, 0 );
+            packet.makePacket( s->v3, s->c3, s->v4, s->c4, 1 );
+        }
+        ccSys->spadAdrs = (unsigned int)s;
+        packet.sendPacket( 0 );
+        worldman->SetActiveLayer( 0 );
+    }
 }
 #endif
 
