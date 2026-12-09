@@ -24,6 +24,9 @@ static unsigned long cczGsPrimPoly[2] = { 0x4026400000008000, 0x5151 };
 static unsigned long cczGsPrimLine[2] = { 0x4024c00000008000, 0x5151 };
 static unsigned long cczEffGSprim[10] = { 0x1000000000000003, 0x0e, 0x73001, 0x47, 0x100000000, 0x4e, 0x44, 0x42, 0, 0 };
 
+// the gimmick box's radiate parameters (ccPrimRadInfo: type 4, 16 parts, the rest zero)
+static ccPrimRadInfo boxRadInfo[1] = { { 4, 16, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0 } };
+
 /*
 ================
 hsv2rgb
@@ -1741,8 +1744,10 @@ entryBoxRadiate
 #ifdef NON_MATCHING // 0043c140 entryBoxRadiate__FP6ccChar
 ccPrimRadiate *entryBoxRadiate( ccChar *user )
 {
-    ccPrimRadiate *pp;                       // v0
-    // TODO
+    ccPrimRadiate *pp;
+
+    pp = new ccGimBoxRad( boxRadInfo, user );
+    return pp;
 }
 #endif
 

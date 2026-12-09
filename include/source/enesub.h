@@ -196,6 +196,7 @@ public:
 class ccGimBoxRad : public ccPrimRadiate
 {   // size 0xa0
 public:
+    ccGimBoxRad( ccPrimRadInfo *inf, ccChar *chr ) : ccPrimRadiate( inf, chr ) {}
     virtual void ctrl();
 
 };
