@@ -1683,8 +1683,35 @@ ccEnemyBreath::setBreath
 #ifdef NON_MATCHING // 0043bfe0 setBreath__13ccEnemyBreathFP14ccEnemyBrParamP10ccEntryObj
 void ccEnemyBreath::setBreath( ccEnemyBrParam *pa, ccEntryObj *en )
 {
-    ccEnemy *len;                            // v0
-    // TODO
+    ccEnemy *len;
+    ccEnemyBrPart *bp;
+    int i;
+    static float lrate;
+    static float lnum;
+
+    len = (ccEnemy *)en;
+    if ( len->dispSW && len->transparency >= 0.05f )
+    {
+        if ( len->actCnt >= pa->start && len->actCnt <= pa->end && ( len->actCnt & pa->inter ) == 0 )
+        {
+            i = 0;
+            bp = bpart;
+            for ( ; i < 64; i++ )
+            {
+                if ( bp->status == 0 )
+                {
+                    bp->init( objMouth->lwMatrix, pa );
+                    lnum = (float)( ( pa->end - pa->start ) / ( pa->inter + 1 ) );
+                    lrate = (float)breathNum;
+                    lrate /= lnum;
+                    bp->rate = lrate;
+                    breathNum++;
+                    break;
+                }
+                bp = bp->next;
+            }
+        }
+    }
 }
 #endif
 
