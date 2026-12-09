@@ -425,7 +425,6 @@ void ccEnemy1::think()
 ccEnemy1::action
 ================
 */
-#ifdef NON_MATCHING // 0043f200 action__8ccEnemy1Fv OPEN: 183 of 391 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 9,11,31
 void ccEnemy1::action()
 {
     float dd;
@@ -594,7 +593,6 @@ void ccEnemy1::action()
         }
     }
 }
-#endif
 
 /*
 ================

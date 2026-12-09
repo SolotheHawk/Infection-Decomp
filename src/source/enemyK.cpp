@@ -261,7 +261,6 @@ void ccEnemyK::think()
 ccEnemyK::action
 ================
 */
-#ifdef NON_MATCHING // 0044aa90 action__8ccEnemyKFv OPEN: 139 of 361 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 8,10,17,18,33,34
 void ccEnemyK::action()
 {
     switch ( actNum )
@@ -404,7 +403,6 @@ void ccEnemyK::action()
         moveFlag = 0;
     }
 }
-#endif
 
 /*
 ================

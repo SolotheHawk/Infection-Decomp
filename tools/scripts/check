@@ -49,7 +49,7 @@ awk -F'\t' '$6 != "ok" { print "  " $1 "  " $2 "  " $6 }' build/walls.tsv
 
 g=$(tools/scripts/gate 2>&1)
 echo "$g" | grep -E '^data:' ; echo "$g" | grep -E '^GATE' || { echo "$g" | tail -5; fail=1; }
-rp=$(tools/scripts/report | grep -E '^(matched|bytes|provisional|MATCH)')
+rp=$(tools/scripts/report | grep -E '^(matched|bytes|provisional|uninit|MATCH)')
 echo "$rp"
 # the independent check (shares no code with fcheck): every compiled function must agree with retail, and the count
 # of those must equal the byte-matched count (a difference is a tool bug)

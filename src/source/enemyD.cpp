@@ -477,7 +477,6 @@ void ccEnemyD::action()
 ccEnemyD::moveED
 ================
 */
-#ifdef NON_MATCHING // 00443ff0 moveED__8ccEnemyDFv OPEN: 122 of 219 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 2,3,4,11,13,17,18,20,26,28,33,38
 void ccEnemyD::moveED()
 {
     switch ( actNum )
@@ -552,14 +551,12 @@ void ccEnemyD::moveED()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccEnemyD::moveEDD
 ================
 */
-#ifdef NON_MATCHING // 00444360 moveEDD__8ccEnemyDFv OPEN: 26 of 207 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 2,3,4,11,13,22,23,25
 void ccEnemyD::moveEDD()
 {
     // recorded in the debug info (sp+32); nothing in the bytes reads or writes it
@@ -634,7 +631,6 @@ void ccEnemyD::moveEDD()
         break;
     }
 }
-#endif
 
 /*
 ================

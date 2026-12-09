@@ -106,13 +106,13 @@ EVENTAREA07::EVENTAREA07()
 EVENTAREA07::ChangeBlock
 ================
 */
-#ifdef NON_MATCHING // 00405c80 ChangeBlock__11EVENTAREA07Fi OPEN: 6 words, ccSetFog near/far load order only (AGENTS.md, inline context)
 void EVENTAREA07::ChangeBlock( int block )
 {
     int i;
     ccDistantLight *dist;
     ccOmniLight *omni;
     float amb[4];
+    ccDummyPosRotChunk *dmy;
 
     blk = block;
     for ( i = 0; i < 50; i++ )
@@ -145,7 +145,6 @@ void EVENTAREA07::ChangeBlock( int block )
     }
     if ( block == 0 )
     {
-        ccDummyPosRotChunk *dmy;
         unsigned int fogcolor;
         int r;
         int g;
@@ -239,7 +238,6 @@ void EVENTAREA07::ChangeBlock( int block )
     }
     else
     {
-        ccDummyPosRotChunk *dmy;
         unsigned int fogcolor;
 
         fogcolor = 0;
@@ -301,7 +299,6 @@ void EVENTAREA07::ChangeBlock( int block )
         worldman->SetStartPos( dmy->pos );
     }
 }
-#endif
 
 /*
 ================

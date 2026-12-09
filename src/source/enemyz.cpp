@@ -420,7 +420,6 @@ void ccEnemyZ::action()
 ccEnemyZ::moveEZ
 ================
 */
-#ifdef NON_MATCHING // 00452ff0 moveEZ__8ccEnemyZFv OPEN: 88 of 173 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 2,3,4,10,11,13,20,33
 void ccEnemyZ::moveEZ()
 {
     switch ( actNum )
@@ -480,7 +479,6 @@ void ccEnemyZ::moveEZ()
         break;
     }
 }
-#endif
 
 /*
 ================

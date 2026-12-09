@@ -1536,7 +1536,6 @@ void ccEnemyBrPart::init( float (*lmat)[4], ccEnemyBrParam *pa )
 ccEnemyBrPart::anim
 ================
 */
-#ifdef NON_MATCHING // 0043b480 anim__13ccEnemyBrPartFv OPEN: 10 of 102 words, register/schedule: ccSetDist argument constants load in the other order
 void ccEnemyBrPart::anim()
 {
     switch ( actNum )
@@ -1573,7 +1572,6 @@ void ccEnemyBrPart::anim()
         break;
     }
 }
-#endif
 
 /*
 ================

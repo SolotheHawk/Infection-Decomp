@@ -32,7 +32,8 @@ if [[ $sym =~ ^(.+)__([0-9]+)([A-Za-z_].*)$ ]]; then
   cls=${BASH_REMATCH[3]:0:${BASH_REMATCH[2]}}
   case ${BASH_REMATCH[1]} in __ct) name=$cls::$cls ;; __dt) name=$cls::~$cls ;; *) name=$cls::${BASH_REMATCH[1]} ;; esac
 fi
-CC="tools/bin/wibo compilers/mwcps2-3.0.1-020123/mwccps2.exe"
+make -s build/mwcc/mwccps2.exe || exit 1
+CC="tools/bin/wibo build/mwcc/mwccps2.exe"
 out=build/permute/$sym
 mkdir -p "$out"
 rm -rf "$out"; mkdir -p "$out"

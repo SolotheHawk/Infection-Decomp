@@ -617,7 +617,6 @@ void ccEnemyU::action()
 ccEnemyU::moveEU
 ================
 */
-#ifdef NON_MATCHING // 00450b30 moveEU__8ccEnemyUFv OPEN: 78 of 484 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 2,4,6,12,15,17,18,39,56
 void ccEnemyU::moveEU()
 {
     int *ldircP;
@@ -805,7 +804,6 @@ void ccEnemyU::moveEU()
         break;
     }
 }
-#endif
 
 /*
 ================

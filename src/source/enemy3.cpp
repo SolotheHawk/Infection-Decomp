@@ -299,7 +299,6 @@ void ccEnemy3::action()
 ccEnemy3::moveE3
 ================
 */
-#ifdef NON_MATCHING // 00440830 moveE3__8ccEnemy3Fv OPEN: 87 of 173 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 2,3,4,10,11,13,15,17,18,20
 void ccEnemy3::moveE3()
 {
     switch ( actNum )
@@ -359,7 +358,6 @@ void ccEnemy3::moveE3()
         break;
     }
 }
-#endif
 
 /*
 ================

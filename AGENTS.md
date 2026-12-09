@@ -42,6 +42,9 @@ The skills hold the method; this file holds the project's commands and rulings, 
 - **Compiler:** decomp.me's `mwcps2-3.0.1-020123` (CodeWarrior PS2 3.0.1, 2002-01-23), run with `wibo`.
   Pinned by `tools/probe/pin_check.sh` (9 retail functions; 3.0-011126 and 2.4-001213 fail). All three builds
   write the same `.comment` (`MW MIPS C Compiler (2.4.1.01)`): that string doesn't identify the build.
+  The build runs a patched copy, `build/mwcc/mwccps2.exe`, that `make` writes from the pinned one with
+  `tools/src/mwpatch.c` and `config/uninit.tsv` (next bullet but one: the uninitialized byte); it passes
+  `pin_check.sh build/mwcc` too. `uninit` runs the unpatched one.
 - **Flags:** `-c -g -lang c++ -Cpp_exceptions off -RTTI off -str readonly` plus the unit's optimization flags from `config/flags.tsv`:
   - `source/` (game) units: `-O2`. `system/` (engine) units: `-O4,p` for the core library (libcc3d, syslayer,
     ...), `-O2` for the I/O-style ones (cdvd, font, ringbuff, ...). Each row records its evidence.
@@ -73,13 +76,16 @@ The skills hold the method; this file holds the project's commands and rulings, 
     `ccAnm::GetLight( name )`, `ccDelLight`. Never keep the temporary itself. Where no helper explains it yet,
     the order also moves with compile context (the definition parsed just before a helper): park it
     `OPEN: ... (AGENTS.md, inline context)`.
-  - **Float constants loading in the wrong order: run `uninit` first.** For a float constant built with
-    `lui`/`ori` + `mtc1` (`,p` units) the compiler never writes the node's "contains a call" byte, so evaluation
-    order follows whatever its heap held from earlier functions. No source change settles that, and fitting one to
-    it is steering: park the body `OPEN: ... exact with `uninit` set N,...`. Such a body doesn't count. A match in
-    such a unit can break from an unrelated edit earlier in the file. A typed `static const float` also moves a
-    constant's load deterministically (`fPI`, `calc.h`): use it only where `uninit` shows the order doesn't hang
-    on the byte.
+  - **Float constants loading in the wrong order: the uninitialized byte.** For a float constant built with
+    `lui`/`ori` + `mtc1` (`,p` units) the compiler's cost pass never writes the node's "contains a call" byte,
+    which makes code generation evaluate that operand first. In the original compiler the byte holds whatever the
+    heap held from earlier functions, so retail's float-load order records an accident of its build that no source
+    spelling decides. The patched compiler clears the byte, except in the functions `config/uninit.tsv` lists,
+    whose constants (numbered as `uninit` numbers them) take the flags retail's bytes show. When float loads come
+    out in the wrong order and nothing else differs, run `uninit UNIT SYMBOL`: a set that makes the body exact
+    goes into the table, and the function counts (UNINIT-TABLE ruling, Code-rules profile). Never fit source to
+    the byte, and never use a row to settle a difference with any other cause. A typed `static const float`
+    (`fPI`, `calc.h`) is a different load: use it only where `uninit` shows the order doesn't hang on the byte.
 - **SCE SDK libraries** (ee-gcc 2.9x): prebuilt library code, linked from the original bytes, not decompiled,
   not counted. **MSL** (Metrowerks' C++ library: `std::vector` and friends): the same.
 - Disassembler: `tools/binutils/mips-ps2-decompals-objdump`. Downloaded toolchains live in `compilers/`,
@@ -114,7 +120,7 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 | headers | `tools/scripts/headertest` (headers compile; sizes, layouts and mangled names against retail) |
 | `xcheck` | `tools/build/xcheck [-v] iso/SLUS_202.67 OBJ...` (an independent judge: shares no code with `fcheck`, reads the ELFs itself and decides from raw bytes; every compiled function must agree with retail, and `check` fails if its count differs from the byte-matched count; `UNVERIFIED` is a form it doesn't model, never a match) |
 | `vptr` | `tools/build/vptr [-v] iso/SLUS_202.67 HEADER...` (each class's vtable pointer against the offset retail's constructors and destructors store the vtable at; run over `include/` and `src/` by `check`, which fails on a misplaced one) |
-| `uninit` | `tools/scripts/uninit UNIT SYMBOL [SET]` (`-l`: list the float constants): runs the compiler under `gdb` and sets its uninitialized byte per constant, to show whether a parked body's float-load order is only that. A diagnostic: it proves a body right, it never makes a function match |
+| `uninit` | `tools/scripts/uninit UNIT SYMBOL [SET]` (`-l`: list the float constants): runs the compiler under `gdb` and sets its uninitialized byte per constant, to show whether a body's float-load order is only that; the set it finds goes into `config/uninit.tsv` (one row: unit, symbol, set), which the patched compiler applies in every build |
 | `permute` | `tools/scripts/permute source/enemyT.cpp action__8ccEnemyTFv` prepares `build/permute/SYMBOL/` (base.c, compile.sh, target.o, objdump.sh, settings.toml); search with `tools/scripts/permuter build/permute/SYMBOL -j8 --better-only` (runs the git-ignored clone in `tools/permuter` with a `toml` stand-in: no module to install). The C++ body is permuted as C: C++-only tokens (`A::b`, `new A`, `delete`, constructor return type, a reference parameter `T &x` as `permuter_ref(x)`: a few random passes then fail on its type and are skipped) go in as aliases that compile.sh defines back, members and called functions are declared to the parser only. pycparser reprints expressions with extra parentheses, which MWCC can compile differently (enemyI's base: 32 words, source: 35): re-apply every candidate to the real source and check it with `match -n`. A score of 0 is a candidate, not a match. `tools/scripts/overnight [HOURS]` (`-p`: prepare only) runs the search unattended, without AI, over every parked register/schedule wall: results in `build/permute/overnight.tsv`; a rerun resumes, skipping walls already searched unless their word count changed or the search failed (`-f`: start fresh) |
 
 `config/functions.tsv` is the function table (overlay, address, size, unit, kind, name, symbol), generated by
@@ -179,6 +185,7 @@ history is kept; a lost match is recovered from git.
 | line information | in retail, not gated |
 | parking | `#ifdef NON_MATCHING` around the whole function; exempt from R37; `scaffold` writes it. A written body says why it is parked, on its line: `#ifdef NON_MATCHING // ADDR SYMBOL OPEN: N of M words, <class>: <what differs>`, measured, no history; a byte-exact body that isn't a match yet (stand-in helpers, a local census retail lacks) says `MATCH-PENDING: <rule, reason>`. An empty scaffold body needs no note. `walls` and `check` list notes that are missing or quote a word count that is no longer true: update them when you touch the unit |
 | rule changes | R17: a member the retail debug info itself names `pad`/`pad0` is original (its comment says so) |
+| UNINIT-TABLE ruling | A function whose only difference from retail is the float-load order the uninitialized byte decides counts once its `uninit` set is a row of `config/uninit.tsv` (Toolchain). The row restores a value retail's build had by accident; the source stays ordinary. A row is evidence, like a park note: only the set `uninit` found for a body whose source is otherwise right. `report` prints how many matches rest on the table. A function that matches with the byte cleared needs no row |
 | PROVISIONAL-PRAGMA ruling | **Provisional, may be revoked.** `#pragma schedule off ... reset` counts only around the definition of an inline function whose retail copy is a merged, unscheduled one (kind `inline`), in a `.cpp`, with `// RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: <functions>` right above it. Evidence: retail leaves 44 of its 49 merged inline copies unscheduled; nothing shows the original source had the pragma. `rules` lists these as advisories (any other `#pragma schedule off` is an R17 [match] finding) and `report` prints how many matches rest on it. To revoke: set `PROVISIONAL_PRAGMA` to 0 in `tools/src/rules.c`; they become `MATCH-PENDING`, with source and bytes unchanged |
 | R18 ruling | **Assembly counts only where it is evidently original.** Apply these tests; no case needs a ruling of its own. A helper counts (its users are matched; `rules` lists them as R18 advisories) when all hold: (1) every instruction in its template is one the compiler can't produce from C++: today the VU0 (COP2) set, `lqc2` `sqc2` `qmfc2` `qmtc2` `cfc2` `ctc2` `bc2*` and the `v*` operations; (2) it is a macro in a module header under `include/`, one per operation (look for an existing one first), operands passed through constraints, with nothing the compiler can do itself; (3) a `// RULE-EXCEPTION: R18, ...` comment block right above the `#define`, with the retail evidence (instruction, sites), why a `volatile` is there if it is, and the invented name marked. `rules` checks the instructions, the location and the marker. Another instruction class the compiler can't produce is added to `rules.c` (`Unreachable`) and to this row by the orchestrator, with the probe that shows it. **The one named exception to (1) is `ccASSERT`** (`system.h`), retail's halt: a store to address 0, then an unfilled nop that no C spelling reproduces (95 sites in 49 functions). **Never:** assembly in a function body or a `.cpp`, or assembly with ordinary instructions to steer registers, order or branches, or to get past a wall: park the function. A whole function the evidence shows was written in assembly (`functable` gives an assembly unit's functions kind `asm`; `crt0.s` has none) is `ORIGINAL-ASM`: listed, counted neither way. If a C spelling of a helper turns up, the macro changes and every user follows |
 

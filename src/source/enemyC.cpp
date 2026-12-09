@@ -366,7 +366,6 @@ void ccEnemyC::action()
 ccEnemyC::moveEC
 ================
 */
-#ifdef NON_MATCHING // 00443070 moveEC__8ccEnemyCFv OPEN: 51 of 173 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 2,3,4,11,13,17,18,20
 void ccEnemyC::moveEC()
 {
     switch ( actNum )
@@ -426,14 +425,12 @@ void ccEnemyC::moveEC()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccEnemyC::moveECS
 ================
 */
-#ifdef NON_MATCHING // 00443330 moveECS__8ccEnemyCFv OPEN: 86 of 274 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 2,3,4,7,9,11
 void ccEnemyC::moveECS()
 {
     float ldirc;
@@ -539,7 +536,6 @@ void ccEnemyC::moveECS()
         break;
     }
 }
-#endif
 
 /*
 ================

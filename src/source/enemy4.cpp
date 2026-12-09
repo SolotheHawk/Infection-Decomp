@@ -315,7 +315,6 @@ void ccEnemy4::action()
 ccEnemy4::moveE4
 ================
 */
-#ifdef NON_MATCHING // 00441190 moveE4__8ccEnemy4Fv OPEN: 190 of 210 words, order only: float constant loads follow a byte the compiler leaves uninitialized; the body is exact with `uninit` set 2,3,4,10,11,13,19,20,22,23,26,29,31
 void ccEnemy4::moveE4()
 {
     switch ( actNum )
@@ -387,7 +386,6 @@ void ccEnemy4::moveE4()
         break;
     }
 }
-#endif
 
 /*
 ================

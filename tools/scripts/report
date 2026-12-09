@@ -44,3 +44,7 @@ prov=$(awk -F'\t' '
   FNR==NR { if ($3=="advisory" && $5 ~ /^provisional:/) { split($1,f,":"); u=f[1]; sub(/^src\//,"",u); n=$2; sub(/.*::/,"",n); p[u SUBSEP n]=1 } next }
   $3=="MATCH" && (($1 SUBSEP short($2)) in p) { c++ } END { print c + 0 }' "$out.rules" "$out")
 [ "$prov" = 0 ] || printf 'provisional:             %d of the matched count under the PROVISIONAL-PRAGMA ruling\n' "$prov"
+# functions whose float-load order rests on the patched compiler's table (config/uninit.tsv, tools/src/mwpatch.c)
+ut=$(awk -F'\t' 'FNR==NR { if ($0 !~ /^#/ && NF >= 3) t[$1 SUBSEP $2]=1; next }
+  $3=="MATCH" && (($1 SUBSEP $2) in t) { c++ } END { print c + 0 }' config/uninit.tsv "$out")
+[ "$ut" = 0 ] || printf 'uninit table:            %d of the matched count rest on config/uninit.tsv\n' "$ut"
