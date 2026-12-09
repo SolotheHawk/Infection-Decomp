@@ -63,6 +63,39 @@ static int boss6EpitaphActTbl[18] =
 
 static float g_sinRot;
 
+// invented name: puts camera 3 at offset, turned by d, from vp and looks at
+// vp (retail expands it in OnThinkSkill)
+static inline void SetMagicCamera( float *vp, float *d, float *offset )
+{
+    float mat[4][4];
+    float cp[4];
+    float op[4];
+    float vpP[4];
+    float cpP[4];
+
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixZ( mat, mat, -PI / 2 );
+    sceVu0RotMatrixX( mat, mat, d[0] );
+    sceVu0RotMatrixY( mat, mat, d[1] );
+    sceVu0RotMatrixZ( mat, mat, d[2] );
+    sceVu0ApplyMatrix( op, mat, offset );
+    ccTransPosW2P( vpP, vp );
+    sceVu0AddVector( cpP, op, vpP );
+    ccTransPosP2W( cp, cpP );
+    changeCamera( 3 );
+    cameraSetPos( cp, 3 );
+    cameraSetView( vp, 3 );
+}
+
+// invented name: lets the blur finish from where it is
+static inline void EndBlur( ccBossBlur *blur )
+{
+    blur->m_enabled = 0;
+    blur->m_endScale = blur->m_scale;
+    blur->m_endRot = blur->m_rot;
+    blur->m_endAbgr = blur->m_abgr;
+}
+
 /*
 ================
 ccThBoss06Delete
@@ -682,45 +715,212 @@ void ccBoss06::OnThinkChase()
 ccBoss06::OnThinkSkill
 ================
 */
-#ifdef NON_MATCHING // 0049fee0 OnThinkSkill__8ccBoss06Fv
 void ccBoss06::OnThinkSkill()
 {
-    int s[3];                                // sp+224
-    float height;                            // $f20
-    float offset[4];                         // sp+80
-    float d[4];                              // sp+64
-    float vp[4];                             // sp+48
-    // TODO
+    float vp[4];
+    float d[4];
+    float offset[4];
+    float height;
+
+    ccSetDirc( &dirc[2], targetDirc, 256 );
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 4, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+        }
+        else
+        {
+            CalcTargetInfo();
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 30000 );
+            height = 200.0f;
+            sceVu0CopyVector( vp, targetPos );
+            vp[2] = height;
+            ccVu0ClearVector( d );
+            d[2] = targetDirc;
+            ccVu0ClearVector( offset );
+            offset[0] = 1000.0f;
+            SetMagicCamera( vp, d, offset );
+
+            int s[3] = { 157, 158, 160 };
+
+            m_skillID = 161;
+            m_effStart = effSkillStart( this, m_skillID, 0, 0 );
+            EraseCmndTarget();
+            LockPlayer( 1 );
+            actProccess++;
+        }
+        break;
+    case 1:
+        if ( actCount++ >= 15 && m_effStart && m_effStart->endFlag )
+        {
+            EntryCmndTarget();
+            ccItemSkillCompel( this, targetChar, m_skillID, 0 );
+            EraseCmndTarget();
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 2:
+        if ( actCount++ == 50 )
+        {
+            EndStageEffect( m_stageEff, 0x64000000, 15 );
+            actProccess++;
+            actCount = 0;
+        }
+        break;
+    case 3:
+        if ( actCount++ == 15 )
+        {
+            UnlockPlayer();
+            EntryCmndTarget();
+            changeCamera( 2 );
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            ChangeNextPattern();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss06::OnThinkEscape
 ================
 */
-#ifdef NON_MATCHING // 004a0320 OnThinkEscape__8ccBoss06Fv
 void ccBoss06::OnThinkEscape()
 {
-    float md;                                // $f1
-    float d;                                 // sp+48
-    int cnt;                                 // s0
-    // TODO
+    float md;
+    float d;
+    int cnt;
+
+    cnt = actCount++;
+    moveSpd = 30.0f;
+    if ( ( cnt & 31 ) == 0 )
+    {
+        if ( (float)fabs( targetDirc - centerDirc ) < PI / 2 )
+        {
+            md = targetDirc - PI / 2;
+        }
+        else
+        {
+            md = targetDirc + PI / 2;
+        }
+        // a shipped bug: the wrapped angle goes to d, which nothing reads
+        if ( md > PI )
+        {
+            d = md - PI * 2;
+        }
+        else if ( md < -PI )
+        {
+            md += PI * 2;
+        }
+        actDirc[2] = md;
+    }
+    ccSetDirc( &moveDirc, actDirc[2], 256 );
+    if ( !IsValidArea( posP ) )
+    {
+        actDirc[2] = centerDirc;
+    }
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+            return;
+        }
+        CalcTargetInfo();
+        if ( !IsValidArea( posP ) )
+        {
+            moveDirc = centerDirc;
+        }
+        actProccess++;
+        break;
+    case 1:
+        if ( cnt == 300 )
+        {
+            ChangeNextPattern();
+            return;
+        }
+        if ( stop || condition.hold )
+        {
+            moveSpd = 0;
+        }
+        break;
+    }
+    dirc[2] = moveDirc;
 }
-#endif
 
 /*
 ================
 ccBoss06::OnThinkTransfer
 ================
 */
-#ifdef NON_MATCHING // 004a05d0 OnThinkTransfer__8ccBoss06Fv
 void ccBoss06::OnThinkTransfer()
 {
-    float t;                                 // sp+48
-    // TODO
+    float t;
+
+    switch ( actProccess )
+    {
+    case 0:
+        EraseCmndTarget();
+        if ( bossBlur )
+        {
+            m_orgBlurParamFunc = bossBlur->m_func;
+            ccSetBossBlurFunc( bossBlur, ccBoss06BlurParamFuncCB );
+            g_sinRot = -PI / 2;
+        }
+        actProccess++;
+        break;
+    case 1:
+        t = setTransparency;
+        t -= 1.0f / 90;
+        if ( t < 0.0f )
+        {
+            t = 0.0f;
+            sceVu0CopyVector( pos, m_transferPos );
+            actProccess++;
+        }
+        transparency = t;
+        setTransparency = t;
+        break;
+    case 2:
+        t = setTransparency;
+        t += 1.0f / 15;
+        if ( t > 1.0f )
+        {
+            t = 1.0f;
+            if ( bossBlur )
+            {
+                EndBlur( bossBlur );
+            }
+            else
+            {
+                EntryCmndTarget();
+                ChangeAction( 0, 1, 0 );
+            }
+            actProccess++;
+        }
+        transparency = t;
+        setTransparency = t;
+        break;
+    case 3:
+        if ( bossBlur && bossBlur->m_exit )
+        {
+            EntryCmndTarget();
+            ChangeAction( 0, 1, 0 );
+            ccSetBossBlurFunc( bossBlur, m_orgBlurParamFunc );
+            ccStartBossBlur( bossBlur );
+            sceVu0CopyVector( m_transferPos, centerPos );
+        }
+        break;
+    }
+    ccSetDirc( &dirc[2], targetDirc, 256 );
 }
-#endif
 
 /*
 ================
