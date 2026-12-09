@@ -689,15 +689,34 @@ int ccBoss04::OnGroundQuake()
 ccBoss04::OnMagicCamera
 ================
 */
-#ifdef NON_MATCHING // 00495140 OnMagicCamera__8ccBoss04FP6ccChar
 void ccBoss04::OnMagicCamera( ccChar *tp )
 {
-    float vp[4];                             // sp+80
-    float tpos[4];                           // sp+64
-    float cpos[4];                           // sp+48
-    // TODO
+    float cpos[4];
+    float tpos[4];
+    float vp[4];
+
+    if ( tp == 0 )
+    {
+        tp = targetChar;
+    }
+    changeCamera( 3 );
+    if ( tp == targetChar || !ccCheckTarget( tp ) )
+    {
+        sceVu0CopyVector( tpos, targetPos );
+    }
+    else
+    {
+        sceVu0CopyVector( tpos, tp->pos );
+    }
+    sceVu0CopyVector( vp, tpos );
+    vp[2] += 200.0f;
+    CalcEffectCameraPos( tpos, 1500.0f, cpos );
+    cameraSetPos( cpos, 3 );
+    cameraSetView( vp, 3 );
+    m_predInfo.Clear();
+    sceVu0CopyVector( m_predInfo.camPos, cpos );
+    sceVu0CopyVector( m_predInfo.camView, tpos );
 }
-#endif
 
 /*
 ================
