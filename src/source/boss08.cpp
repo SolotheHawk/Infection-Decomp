@@ -11,11 +11,13 @@
 #include "source/common.h"
 #include "source/effect.h"
 #include "source/effect2.h"
+#include "source/efftblB.h"
 #include "source/evmng.h"
 #include "source/gamectrl.h"
 #include "source/menu.h"
 #include "source/menuwin.h"
 #include "source/mother.h"
+#include "source/particle.h"
 #include "source/party.h"
 #include "source/player.h"
 #include "source/skill.h"
@@ -70,6 +72,44 @@ inline void ccBoss08::_SetJump( float d )
     ccTransPosP2W( m_jumpData.cp, p );
     m_jumpData.cp[2] += 1000.0f;
     m_jumpData.time = 0;
+}
+
+// invented name: throws num of the seeds that are out of play
+inline void ccBoss08::_ShotSeed( int num )
+{
+    ccBoss08Seed *s;
+    int n;
+    int i;
+
+    s = m_seedTbl;
+    for ( n = 0; n < num; n++ )
+    {
+        for ( i = 0; i < 8; i++ )
+        {
+            if ( s[i].CheckExit() )
+            {
+                s[i].Order( 3 );
+                break;
+            }
+        }
+    }
+}
+
+// invented name: makes the seeds in play targets again
+inline void ccBoss08::_EntrySeedTargets()
+{
+    ccBoss08Seed *s;
+    int i;
+
+    s = m_seedTbl;
+    for ( i = 0; i < 8; i++ )
+    {
+        if ( !s->CheckExit() )
+        {
+            s->EntryCmndTarget();
+        }
+        s++;
+    }
 }
 
 ccBoss08 *ccBoss08::cmn_thisPtr;
@@ -877,7 +917,41 @@ ccBoss08::OnThinkSeed
 #ifdef NON_MATCHING // 004a8830 OnThinkSeed__8ccBoss08Fv
 void ccBoss08::OnThinkSeed()
 {
-    // TODO
+    int count;
+
+    if ( anm->frameNow >= 50 )
+    {
+        count = actCount++;
+        if ( count & 1 )
+        {
+            _ShotSeed( 1 );
+            if ( actProccess == 0 )
+            {
+                ccParticleGeneratorParam *gen;
+                ccParticleForceFieldParam *ff;
+                float p[4];
+                ccParticleGenerator *gp;
+
+                gen = g_seedShotSmokeGen;
+                ff = g_seedShotSmokeFF;
+                sceVu0CopyVector( p, pos );
+                p[2] += 500.0f;
+                // the second field is the one after the first: retail steps ff here
+                gp = new ccParticleGenerator( gen, ff++, ff, 0, 0 );
+                if ( gp )
+                {
+                    sceVu0CopyVector( gp->pos, p );
+                    gp->distSW = 0;
+                    startParticleGenerator( gp );
+                }
+            }
+            actProccess++;
+        }
+        if ( actProccess >= 3 && anmStatus )
+        {
+            ChangeNextPattern();
+        }
+    }
 }
 #endif
 
@@ -889,7 +963,76 @@ ccBoss08::OnThinkFlash
 #ifdef NON_MATCHING // 004a8a70 OnThinkFlash__8ccBoss08Fv
 void ccBoss08::OnThinkFlash()
 {
-    // TODO
+    float gp[4];
+    float vp[4];
+    float p[4];
+    float rp[4];
+    float fp[4];
+    int id;
+    int i;
+    ccChar *ch;
+    float tposP[4];
+
+    switch ( actProccess )
+    {
+    case 0:
+        if ( stop || condition.hold )
+        {
+            return;
+        }
+        gp[0] = 5.0f;
+        gp[1] = 1.0f;
+        gp[2] = 500.0f;
+        gp[3] = 0;
+        vp[0] = 10.0f;
+        vp[1] = 0.5f;
+        vp[2] = 100.0f;
+        vp[3] = 1.0f;
+        rp[0] = 100.0f;
+        rp[1] = 20.0f;
+        rp[2] = 500.0f;
+        rp[3] = 0.5f;
+        fp[0] = 15.0f;
+        fp[1] = 30.0f;
+        fp[2] = 15.0f;
+        fp[3] = 1.0f;
+        sceVu0CopyVector( p, pos );
+        id = ccBossEffEnergyGrowCreate( p, gp, vp, rp, fp, -1, 139 );
+        m_effFlash = ccGetBossEffAdrs( id );
+        LockPlayer( 0 );
+        m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 30000 );
+        _BeginBlink( 300, 0xffffff );
+        ccDeleteCmnd( this );
+        actProccess++;
+        break;
+    case 1:
+        if ( !m_blinkStatus )
+        {
+            m_effFlash->m_bEnabled = 0;
+            UnlockPlayer();
+            EndStageEffect( m_stageEff, 0x64000000, 15 );
+            ccBossEffFinalPhotonFlashCreate( pos );
+            scFadeDef->EntryFlash3( 30, 15, 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f,
+                                    384.0f );
+            for ( i = 0; i < 3; i++ )
+            {
+                ch = ccPartyManager.memberChar[i];
+                if ( ch )
+                {
+                    sceVu0CopyVector( tposP, ch->posP );
+                    if ( ccGetDist( posP, tposP ) < 500.0f )
+                    {
+                        ch->EntryAffect( this, 1, 0, 0, 0 );
+                    }
+                }
+            }
+            EntryCmndTarget();
+            _EntrySeedTargets();
+            _ChangeVibeType( 0 );
+            ChangeAction( 0, 1, 4 );
+        }
+        break;
+    }
 }
 #endif
 
