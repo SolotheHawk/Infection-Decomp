@@ -65,7 +65,7 @@ merge)
   echo "== build and check in the lane"
   (cd "$S" && make -s -j"$(nproc)" all) || die "lane build failed"
   (cd "$S" && tools/scripts/check) | tee "$S/build/check.txt" | tail -25
-  [ "${PIPESTATUS[0]}" = 0 ] || die "check failed in the lane"
+  [ "${PIPESTATUS[0]}" = 0 ] || die "check failed in the lane: $S/build/check.txt; the gate lists the failing functions (cd $S && tools/scripts/gate)"
   # check lists these without failing; a merge needs them clear
   ck=$S/build/check.txt
   grep -qE '^rules: 0 \[match\]' "$ck" || die "[match] rule findings: park those functions MATCH-PENDING ($ck)"
