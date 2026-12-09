@@ -1227,17 +1227,83 @@ void ccBoss04::OnThinkSkill()
 ccBoss04::OnThinkMagic
 ================
 */
-#ifdef NON_MATCHING // 00496ba0 OnThinkMagic__8ccBoss04Fv
 void ccBoss04::OnThinkMagic()
 {
-    int wt;                                  // a3
-    int tbl[4];                              // sp+96
-    float height;                            // $f20
-    float offset[4];                         // sp+80
-    float d[4];                              // sp+64
-    float vp[4];                             // sp+48
-    int cnt;                                 // a2
-    // TODO
-}
-#endif
+    float vp[4];
+    float d[4];
+    float offset[4];
+    float height;
+    int cnt;
+    int wt;
 
+    cnt = actCount++;
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+        }
+        else
+        {
+            CalcTargetInfo();
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            m_stageEffId = BeginStageEffect( 0x64000000, 15, 15, 3000 );
+            LockPlayer( 1 );
+            EraseCmndTarget();
+            height = 200.0f;
+            sceVu0CopyVector( vp, targetPos );
+            vp[2] = height;
+            ccVu0ClearVector( d );
+            d[2] = targetDirc;
+            ccVu0ClearVector( offset );
+            offset[0] = 1000.0f;
+            OnMagicCamera( vp, d, offset, 3 );
+            actProccess++;
+        }
+        break;
+    case 1:
+        if ( cnt == 60 )
+        {
+            int tbl[4] = { 227, 219, 203, 259 };
+
+            m_skillID = tbl[abs( ccSys->count & 3 )];
+            ccItemSkillRequest( this, targetChar, m_skillID, 1 );
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 2:
+        switch ( m_skillID )
+        {
+        case 227:
+            wt = 60;
+            break;
+        case 219:
+        case 203:
+            wt = 150;
+            break;
+        case 259:
+            wt = 90;
+            break;
+        }
+        if ( cnt == wt )
+        {
+            EndStageEffect( m_stageEffId, 0x64000000, 15 );
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 3:
+        if ( cnt == 15 )
+        {
+            EntryCmndTarget();
+            UnlockPlayer();
+            changeCamera( 2 );
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            ChangeNextPattern();
+        }
+        break;
+    }
+}
