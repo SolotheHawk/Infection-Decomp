@@ -87,9 +87,9 @@ int main(int argc, char **argv) {
         strcat(lst, t); }
     snprintf(pk, sizeof pk,
         "- **Parked work.** %ld functions are parked: %ld byte-exact but `MATCH-PENDING`, %ld written walls and %ld not yet\n"
-        "  written (%s). `tools/scripts/walls` lists each with its class and reason.\n"
+        "  written%s%s%s. `tools/scripts/walls` lists each with its class and reason.\n"
         "- **Unwritten units.** %d units have no source yet. `tools/scripts/scaffold UNIT` starts one.\n",
-        wtot, pp, walls, unw, lst, nunit - withsrc);
+        wtot, pp, walls, unw, no ? " (" : "", lst, no ? ")" : "", nunit - withsrc);
 
     char *rm = rd(argv[1], &n); char *out = malloc(n + 16384); out[0] = 0;
     const char *names[] = { "measures", "parked" }; const char *txt[] = { m, pk };
@@ -101,7 +101,7 @@ int main(int argc, char **argv) {
         s += strlen(bg); strncat(out, cur, s - cur); strcat(out, "\n"); strcat(out, txt[k]); cur = e2;
     }
     strcat(out, cur);
-    FILE *w = fopen(argv[1], "wb"); fputs(out, w); fclose(w);
+    FILE *w = fopen(argv[1], "wb"); if (!w) { perror(argv[1]); return 1; } fputs(out, w); fclose(w);
     printf("figures: %ld of %ld (%.2f%%), %ld bytes; %d of %d units; %ld parked\n", ok, total, 100.0 * ok / total, okb, withsrc, nunit, wtot);
     return 0;
 }

@@ -17,24 +17,31 @@ start)
   S=$(slot_dir "$1"); name=$2; shift 2; br=lane-$name
   [ -d "$S" ] || die "$S does not exist"
   [ -z "$(git -C "$S" status --porcelain --untracked-files=no)" ] || die "slot $S has uncommitted changes"
+  cur=$(git -C "$S" rev-parse --abbrev-ref HEAD)
+  [ "$cur" = HEAD ] || die "slot $S is on branch $cur: merge or park it first"
+  case $name in *[!A-Za-z0-9_-]*|'') die "lane name: letters, digits, - and _ only";; esac
   git rev-parse --verify -q "refs/heads/$br" >/dev/null && die "branch $br exists"
   git -C "$S" checkout -q --detach main && git -C "$S" checkout -q -b "$br" main || die "checkout failed"
   mkdir -p "$S/build"
   [ -e "$S/build/drafts" ] || ln -s "$ROOT/build/drafts" "$S/build/drafts"
   # the lane's functions: unit, address, size, symbol, state (report.tsv from the last `report`), draft present
+  # states from main's last report and walls runs (parked: the wall's class)
   [ -f build/report.tsv ] || echo "lane: build/report.tsv missing (run tools/scripts/report): states unknown" >&2
+  [ -f build/walls.tsv ] || echo "lane: build/walls.tsv missing (run tools/scripts/walls): parked states unknown" >&2
+  touch build/report.tsv build/walls.tsv
   : > "$S/build/lane-functions.tsv"
   for u in "$@"; do
     awk -F'\t' -v u="$u" -v dr="$ROOT/build/drafts" '
       FILENAME==ARGV[1] { st[$1 SUBSEP $2]=$3; next }
+      FILENAME==ARGV[2] { if (!(($1 SUBSEP $2) in st)) st[$1 SUBSEP $2]="parked:" $4; next }
       $4==u && ($5=="game"||$5=="inline") {
         s=st[u SUBSEP $7]; if (s=="") s="unmatched"; ub=u; sub(/\.cpp$|\.c$/, "", ub)
-        d=(system("test -e " dr "/" ub "/" $7 ".c")==0) ? "draft" : "nodraft"
-        print u "\t" $2 "\t" $3 "\t" $7 "\t" s "\t" d }' build/report.tsv "$FT" >> "$S/build/lane-functions.tsv"
+        d=(system("test -e \047" dr "/" ub "/" $7 ".c\047")==0) ? "draft" : "nodraft"
+        print u "\t" $2 "\t" $3 "\t" $7 "\t" s "\t" d }' build/report.tsv build/walls.tsv "$FT" >> "$S/build/lane-functions.tsv"
   done
   [ -s "$S/build/lane-functions.tsv" ] || echo "lane: no functions found for those units" >&2
-  awk -F'\t' '{ n++; b+=$3; st[$5]++; if ($6=="nodraft") nd++ }
-    END { printf "lane %s: %d functions, %d bytes;", "'"$name"'", n, b; for (k in st) printf " %s %d,", k, st[k]
+  awk -F'\t' -v name="$name" '{ n++; b+=$3; st[$5]++; if ($6=="nodraft") nd++ }
+    END { printf "lane %s: %d functions, %d bytes;", name, n, b; for (k in st) printf " %s %d,", k, st[k]
           printf " %d without a draft\n", nd+0 }' "$S/build/lane-functions.tsv"
   echo "list: $S/build/lane-functions.tsv   branch: $br"
   ;;
@@ -45,6 +52,8 @@ merge)
   br=$(git -C "$S" rev-parse --abbrev-ref HEAD); case $br in lane-*) ;; *) die "slot is on '$br', not a lane branch";; esac
   [ -z "$(git status --porcelain --untracked-files=no)" ] || die "main has uncommitted changes"
   [ -z "$(git -C "$S" status --porcelain --untracked-files=no)" ] || die "lane has uncommitted changes: commit first"
+  un=$(git -C "$S" status --porcelain -- src include config tools/src tools/scripts Makefile | grep '^??')
+  [ -z "$un" ] || { echo "$un"; die "untracked files in the lane: commit or remove them (the slot's build would see them, main would not)"; }
   echo "== baseline on main"; tools/scripts/report | head -2; cp build/report.tsv build/report.base.tsv
   echo "== bring main into $br"
   if ! git -C "$S" rebase main >/dev/null 2>&1; then
@@ -57,12 +66,19 @@ merge)
   (cd "$S" && make -s -j"$(nproc)" all) || die "lane build failed"
   (cd "$S" && tools/scripts/check) | tee "$S/build/check.txt" | tail -25
   [ "${PIPESTATUS[0]}" = 0 ] || die "check failed in the lane"
+  # check lists these without failing; a merge needs them clear
+  ck=$S/build/check.txt
+  grep -qE '^rules: 0 \[match\]' "$ck" || die "[match] rule findings: park those functions MATCH-PENDING ($ck)"
+  grep -qE '^park notes: 0 ' "$ck" || die "park notes missing or stale ($ck)"
+  ! grep -q "^parked bodies that don't compile" "$ck" || die "parked bodies that don't compile ($ck)"
+  grep -qE '^parked but exact: 0 ' "$ck" || echo "lane: note: parked functions that now match (unpark -a): see $ck"
   echo "== regression gate"
   [ -f "$S/build/report.tsv" ] || die "no report in the lane"
   awk -F'\t' -v acc="$accept" '
-    FILENAME==ARGV[1] { if ($3=="MATCH") base[$1 SUBSEP $2]=1; next }
+    FILENAME==ARGV[1] { if ($3 ~ /^MATCH/) base[$1 SUBSEP $2]=$3; next }
     { lane[$1 SUBSEP $2]=$3 }
-    END { for (k in base) if (lane[k]!="MATCH") { split(k, f, SUBSEP)
+    # matched -> anything else, or byte-exact (pending) -> not byte-exact
+    END { for (k in base) if ((base[k]=="MATCH" && lane[k]!="MATCH") || lane[k] !~ /^MATCH/) { split(k, f, SUBSEP)
             if (index(acc, " " f[2] " ")) printf "accepted: %s %s now %s\n", f[1], f[2], (lane[k]==""?"missing":lane[k])
             else { printf "REGRESSION: %s %s now %s\n", f[1], f[2], (lane[k]==""?"missing":lane[k]); bad++ } }
           exit bad > 0 }' build/report.base.tsv "$S/build/report.tsv" || die "regression: fix it in the lane or name it with --accept"
@@ -81,7 +97,7 @@ push)
   if git diff --raw "$range" | awk '$2=="120000" || $1 ~ /^:120000/' | grep -q .; then
     git diff --raw "$range" | awk '$2=="120000" || $1 ~ /^:120000/'; echo "lane: outgoing symlink"; bad=1; fi
   # local paths: home directories and this user's name in added lines
-  h=home; u=Users; pat="/$h/|/$u/|${HOME//\//\\/}"; [ -z "$USER" ] || pat="$pat|/$USER/"
+  h=home; u=Users; pat="/$h/|/$u/"; [ -z "$USER" ] || pat="$pat|/$USER/"
   if git log -p "$range" | grep -E '^\+' | grep -vE '^\+\+\+' | grep -E "$pat" | head -5 | grep .; then
     echo "lane: local path in the outgoing commits"; bad=1; fi
   [ $bad = 0 ] || die "push refused"
