@@ -1471,76 +1471,123 @@ void ccBoss08_b::SetupRoot()
 ccBoss08_b::EntryRoot
 ================
 */
-#ifdef NON_MATCHING // 004b15d0 EntryRoot__10ccBoss08_bFv
 int ccBoss08_b::EntryRoot()
 {
-    int i;                                   // s1
-    int index;                               // s0
-    ccBoss08Root *roots;                     // v0
-    // TODO
+    int index;
+    int i;
+    ccBoss08Root *roots;
+
+    roots = m_rootTbl;
+    index = -1;
+    for ( i = 0; i < 5; i++ )
+    {
+        if ( roots[i].CheckExit() )
+        {
+            index = i;
+            break;
+        }
+    }
+    if ( index == -1 )
+    {
+        return -1;
+    }
+    roots[index].Order( 3 );
+    return index;
 }
-#endif
 
 /*
 ================
 ccBoss08Root::ccBoss08Root
 ================
 */
-#ifdef NON_MATCHING // 004b16e0 __ct__12ccBoss08RootFv
 ccBoss08Root::ccBoss08Root()
 {
-    // TODO
+    SetBaseParam( ccGetBossParam( 8 ), &param );
+    if ( ccRand() & 1 )
+    {
+        actAnmTbl = boss08RootAnmTblA;
+    }
+    else
+    {
+        actAnmTbl = boss08RootAnmTblB;
+    }
+    ccsc = ccStream::GetCCSAdrs( "x81" );
+    anm = new ccAnm;
+    anm->frameSpd = 512;
+    OffBodyHit();
+    OnDraw();
+    OnExit();
+    m_quakeTime = 0;
 }
-#endif
 
 /*
 ================
 ccBoss08Root::~ccBoss08Root
 ================
 */
-#ifdef NON_MATCHING // 004b1840 __dt__12ccBoss08RootFv
 ccBoss08Root::~ccBoss08Root()
 {
-    // TODO
+    delete anm;
+    anm = 0;
 }
-#endif
 
 /*
 ================
 ccBoss08Root::Order
 ================
 */
-#ifdef NON_MATCHING // 004b18d0 Order__12ccBoss08RootFi
 void ccBoss08Root::Order( int order )
 {
-    // TODO
+    setTransparency = transparency = 1.0f;
+    OffExit();
+    ChangeAction( order, 3, 4 );
 }
-#endif
 
 /*
 ================
 ccBoss08Root::Think
 ================
 */
-#ifdef NON_MATCHING // 004b1950 Think__12ccBoss08RootFv
 void ccBoss08Root::Think()
 {
-    float t;                                 // sp+64
-    float d[4];                              // sp+48
-    // TODO
+    float d[4];
+    float t;
+
+    switch ( actNum )
+    {
+    case 3:
+        if ( anmStatus )
+        {
+            m_quakeTime = 30;
+            ccVu0ClearVector( d );
+            d[1] = DEG2RAD( -16384 );
+            effRadiateSomething( pos, d, 45.0f, 4, 4 );
+            ChangeAction( 0, 3, 4 );
+        }
+        break;
+    case 14:
+        t = transparency;
+        t -= 1.0f / 15.0f;
+        if ( t <= 0.0f )
+        {
+            t = 0.0f;
+            OnExit();
+        }
+        setTransparency = transparency = t;
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08Root::PreDrawAnm
 ================
 */
-#ifdef NON_MATCHING // 004b1a80 PreDrawAnm__12ccBoss08RootFv
 void ccBoss08Root::PreDrawAnm()
 {
-    float s[4];                              // sp+32
-    // TODO
+    float s[4] = { 1.5f, 1.5f, 1.5f, 1.0f };
+
+    anmStatus = anm->AnimateForward();
+    anm->SetMatrix_PosRotZYXScale( pos, dirc, s );
 }
-#endif
 
