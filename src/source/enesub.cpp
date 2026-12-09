@@ -10,6 +10,7 @@
 #include "system/sysdrawenv.h"
 #include "system/libcc3d.h"
 #include "source/player.h"
+#include "source/camera.h"
 
 // GIF/DMA header templates, copied into each primitive packet
 static unsigned long cczGsPrimPoly[2] = { 0x4026400000008000, 0x5151 };
@@ -536,7 +537,31 @@ ccPrimRadiate::init
 #ifdef NON_MATCHING // 00438d10 init__13ccPrimRadiateFv
 void ccPrimRadiate::init()
 {
-    // TODO
+    ccVu0ClearVector( pos );
+    *(u_long128 *)rot = 0;
+    type = info->type;
+    pnum = info->pnum;
+    center = info->center;
+    angle = 6.2831855f / pnum;
+    bank = 0.0f;
+    scale = 1.0f;
+    lscale = 1.0f;
+    alpha = 1.0f;
+    width = info->width;
+    length = info->length;
+    fzoom = info->fzoom;
+    dpLength = 0.0f;
+    dpBank = 0.0f;
+    setColorRadiate( info->col0, info->col1 );
+    radFlag = 0;
+    lgtFlag = 0;
+    actCnt = 0;
+    actNum = 0;
+    life = 0;
+    param[3] = 0.0f;
+    param[2] = 0.0f;
+    param[1] = 0.0f;
+    param[0] = 0.0f;
 }
 #endif
 
@@ -548,11 +573,78 @@ ccPrimRadiate::setColorRadiate
 #ifdef NON_MATCHING // 00438e30 setColorRadiate__13ccPrimRadiateFUiUi
 void ccPrimRadiate::setColorRadiate( unsigned int col0, unsigned int col1 )
 {
-    float lrate;                             // sp+64
-    unsigned int col2;                       // a1
-    int i;                                   // a0
-    ccPrimPart *lc;                          // v1
-    // TODO
+    ccPrimPart *lc;
+    int i;
+    unsigned int col2;
+    float lrate;
+
+    if ( type & 0x10 )
+    {
+        if ( type & 0x20 )
+        {
+            if ( partC )
+            {
+                for ( i = 0; i < pnum; i++ )
+                {
+                    lc = &partC[i];
+                    lc->setColorPart( col0, col0 );
+                }
+            }
+            if ( part )
+            {
+                for ( i = 0; i < pnum; i++ )
+                {
+                    lc = &part[i];
+                    lc->setColorPart( col0, col1 );
+                }
+            }
+        }
+        else
+        {
+            lrate = center;
+            if ( lrate != 0.0f && length != 0.0f )
+            {
+                col2 = ccFractionalRgba( col0, col1, lrate / ( lrate + length ) );
+            }
+            else
+            {
+                col2 = 0;
+            }
+            if ( partC )
+            {
+                for ( i = 0; i < pnum; i++ )
+                {
+                    lc = &partC[i];
+                    lc->setColorPart( col0, col2 );
+                }
+            }
+            if ( part )
+            {
+                for ( i = 0; i < pnum; i++ )
+                {
+                    lc = &part[i];
+                    lc->setColorPart( col2, col1 );
+                }
+            }
+        }
+    }
+    else
+    {
+        if ( part )
+        {
+            for ( i = 0; i < pnum; i++ )
+            {
+                lc = &part[i];
+                lc->setColorPart( col0, col1 );
+            }
+        }
+    }
+    if ( lgt )
+    {
+        lgt->farDownStart = 0.0f;
+        lgt->SetFarDownEnd( 1000.0f );
+        lgt->SetColor( col0 & 0xffffff, 1.0f );
+    }
 }
 #endif
 
@@ -595,8 +687,49 @@ ccPrimRadiate::create
 #ifdef NON_MATCHING // 004393a0 create__13ccPrimRadiateFv
 void ccPrimRadiate::create()
 {
-    //S *s;                                  // v0
-    // TODO
+    struct S
+    {
+        sceVu0FVECTOR rot;
+        sceVu0FVECTOR vec;
+        sceVu0FMATRIX mat0;
+    };
+    S *s;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    sceVu0CopyVector( s->rot, rot );
+    if ( type & 1 )
+    {
+        if ( checkCameraType() == 1 )
+        {
+            cameraGetRot2( s->vec, camID );
+        }
+        else
+        {
+            cameraGetRot( s->vec, camID );
+        }
+        s->rot[1] = -s->vec[0];
+        ccPiLimit( &s->rot[1] );
+        s->rot[2] = s->vec[2] + 1.5707964f;
+        ccPiLimit( &s->rot[2] );
+        s->rot[3] = 0.0f;
+    }
+    sceVu0UnitMatrix( s->mat0 );
+    sceVu0RotMatrixX( s->mat0, s->mat0, s->rot[0] );
+    sceVu0RotMatrixY( s->mat0, s->mat0, s->rot[1] );
+    sceVu0RotMatrixZ( s->mat0, s->mat0, s->rot[2] );
+    if ( part )
+    {
+        if ( type & 4 )
+        {
+            createPlate( s->mat0 );
+        }
+        else if ( type & 8 )
+        {
+            createRing( s->mat0 );
+        }
+    }
+    ccSys->spadAdrs = (unsigned int)s;
 }
 #endif
 
@@ -668,7 +801,19 @@ ccPrimRadiate::main
 #ifdef NON_MATCHING // 0043a1c0 main__13ccPrimRadiateFv
 void ccPrimRadiate::main()
 {
-    // TODO
+    if ( radFlag )
+    {
+        ctrl();
+        create();
+        if ( part )
+        {
+            disp( part );
+        }
+        if ( partC )
+        {
+            disp( partC );
+        }
+    }
 }
 #endif
 

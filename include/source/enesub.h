@@ -297,6 +297,27 @@ class ccPrimPart
 {   // size 0xd0
 public:
     void setAlphaPart( float rate );
+    // invented name: retail expands it in every colour loop of ccPrimRadiate::setColorRadiate
+    void setColorPart( unsigned int c0, unsigned int c1 )
+    {
+        ccPrimVert *lv;
+        int j;
+
+        col0 = c0;
+        col1 = c1;
+        for ( j = 0; j < 4; j++ )
+        {
+            lv = &vert[j];
+            if ( j & 1 )
+            {
+                lv->color = col1;
+            }
+            else
+            {
+                lv->color = col0;
+            }
+        }
+    }
 
     int life;                                    // 0x00
     float alpha;                                 // 0x04
