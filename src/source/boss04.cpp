@@ -603,18 +603,57 @@ void ccBoss04::OnThinkExecPrediction()
 ccBoss04::OnMeteoSworm
 ================
 */
-#ifdef NON_MATCHING // 004942f0 OnMeteoSworm__8ccBoss04Fv
 int ccBoss04::OnMeteoSworm()
 {
-    float vp[4];                             // sp+80
-    float cp[4];                             // sp+64
-    float ep[4];                             // sp+48
-    float sp[4];                             // sp+32
-    int effId;                               // v0
-    float t;                                 // sp+96
-    // TODO
+    float t = 0.0f; // recorded by the debug info; nothing reads it
+    int effId;
+    float sp[4];
+    float ep[4];
+    float cp[4];
+    float vp[4];
+
+    if ( actSubProccess != 0 )
+    {
+        cameraSetView( m_predInfo.camView, 3 );
+    }
+    switch ( actSubProccess )
+    {
+    case 0:
+        if ( actSubCount++ == 0 )
+        {
+            ccBossEffMagicSquareCreate( pos, 2 );
+            OffDraw();
+        }
+        if ( actSubCount >= 30 )
+        {
+            CalcEffectCameraPos( targetPos, -1000.0f, sp );
+            sceVu0CopyVector( ep, targetPos );
+            sp[2] = 3000.0f;
+            OnMagicCamera( 0 );
+            cameraGetPos( cp, camID );
+            cp[2] += 100.0f;
+            cameraGetView( vp, camID );
+            vp[2] += 200.0f;
+            cameraSetPos( cp, camID );
+            cameraSetView( vp, camID );
+            effId = ccBossEffMeteoSwormCreate( sp, ep, 50, 500.0f, 50.0f,
+                                               &m_predInfo.camView );
+            m_effMagic = ccGetBossEffAdrs( effId );
+            actSubProccess++;
+        }
+        break;
+    case 1:
+        if ( !m_effMagic->m_bEnabled )
+        {
+            ccBossSkillDamage( this, pos, 14 );
+            OffMagicCamera( 0 );
+            OnDraw();
+            return 1;
+        }
+        break;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
