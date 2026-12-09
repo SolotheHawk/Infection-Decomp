@@ -15,6 +15,19 @@
 #include "source/roottown.h"
 #include "source/navitbl.h"
 
+int bufFlag;
+int searchDepth;
+int landMarkNum;
+ccLandmark *naviMapPtr;
+unsigned char **naviMainLineTbl;
+int linkCheckFlag;
+unsigned char buf[65536];
+short buf2[65536];
+char linkCheckMatrix[128][128];
+unsigned char jctLink[64];
+unsigned char ccNaviNearestRoute[16];
+unsigned char ccNaviTempRoute[16];
+
 /*
 ================
 ccSetNaviMap
