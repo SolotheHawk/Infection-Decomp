@@ -345,7 +345,6 @@ void ccBoss04::Think()
 ccBoss04::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 004927d0 ExecPatternIndex__8ccBoss04FPii OPEN: 244 of 371 words, register/schedule: retail loads the constant 1 into v1 before the moveSpd store and reuses it for index = 1 and m_reservePred = 1 (one word more than ours); the locals an, af and a ccChar target are recorded but unused here
 int ccBoss04::ExecPatternIndex( int *patTbl, int index )
 {
     int pattern;
@@ -402,7 +401,7 @@ int ccBoss04::ExecPatternIndex( int *patTbl, int index )
                 if ( chNum == 0 )
                 {
                     ExecPattern( 2, -1, 0, 0 );
-                    return index;
+                    break;
                 }
                 n = abs( ccRand() );
                 targetChar = chTbl[n % chNum];
@@ -438,13 +437,13 @@ int ccBoss04::ExecPatternIndex( int *patTbl, int index )
         }
         break;
     case 1:
-        if ( !CheckEpitaph() )
+        if ( CheckEpitaph() )
         {
-            ChangeAction( 4, 3, 4 );
+            ChangeAction( 13, 3, 4 );
         }
         else
         {
-            ChangeAction( 13, 3, 4 );
+            ChangeAction( 4, 3, 4 );
         }
         break;
     case 16:
@@ -462,7 +461,6 @@ int ccBoss04::ExecPatternIndex( int *patTbl, int index )
     }
     return index;
 }
-#endif
 
 /*
 ================
