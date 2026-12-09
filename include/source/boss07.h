@@ -46,7 +46,7 @@ public:
     void OnThinkSpikeShot();
     void OnThinkSacrifice();
     void OnThinkDataDrainAtk();
-    void _SpikeShotCB( ccChar *ch, float *pos, int index );
+    static void _SpikeShotCB( ccChar *ch, float *pos, int index ); // a plain callback: no this
     void OnThinkWander();
     void OnThinkChase();
     void OnThinkDashCenter();
