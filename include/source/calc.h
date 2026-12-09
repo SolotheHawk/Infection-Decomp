@@ -32,5 +32,8 @@ float ccGetDircChgF( float nd, float td, int param );
 float DEG2RAD( short d );
 
 #define PI  3.14159265f
+// invented name: pi as a typed constant. Retail loads it ahead of the angle it
+// is added to, where the macro's literal comes after
+static const float fPI = 3.14159265f;
 
 #endif // CALC_H

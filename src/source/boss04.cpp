@@ -979,31 +979,33 @@ void ccBoss04::OffMagicCamera( int resetMode )
     }
 }
 
+// invented name: the speed, and the step to it, of the dash backwards
+static const float BOSS04_DASH_SPD = 150.0f;
+
 /*
 ================
 ccBoss04::OnThinkBackDash
 ================
 */
-#ifdef NON_MATCHING // 004954b0 OnThinkBackDash__8ccBoss04Fv OPEN: 2 of 195 words, register/schedule: SpdUp's 150.0f arguments load into f13 then f12; retail loads f12 then copies it to f13
 void ccBoss04::OnThinkBackDash()
 {
     if ( actCount++ == 0 )
     {
         EraseCmndTarget();
-        SpdUp( 150.0f, 150.0f );
+        SpdUp( BOSS04_DASH_SPD, BOSS04_DASH_SPD );
         if ( !IsValidArea( posP ) )
         {
             float cr[4];
 
             cameraGetRot( cr, camID );
-            moveDirc = cr[2] + PI;
-            if ( moveDirc < -PI )
+            moveDirc = cr[2] + fPI;
+            if ( moveDirc < -fPI )
             {
-                moveDirc += PI * 2;
+                moveDirc += fPI * 2;
             }
-            else if ( moveDirc > PI )
+            else if ( moveDirc > fPI )
             {
-                moveDirc -= PI * 2;
+                moveDirc -= fPI * 2;
             }
         }
     }
@@ -1021,20 +1023,20 @@ void ccBoss04::OnThinkBackDash()
             cameraGetRot( cr, camID );
             if ( actProccess )
             {
-                moveDirc = PI / 3 + cr[2];
+                moveDirc = fPI / 3 + cr[2];
             }
             else
             {
-                moveDirc = cr[2] - PI / 3;
+                moveDirc = cr[2] - fPI / 3;
             }
             actProccess ^= 1;
-            if ( moveDirc < -PI )
+            if ( moveDirc < -fPI )
             {
-                moveDirc += PI * 2;
+                moveDirc += fPI * 2;
             }
-            else if ( moveDirc > PI )
+            else if ( moveDirc > fPI )
             {
-                moveDirc -= PI * 2;
+                moveDirc -= fPI * 2;
             }
             ccVu0ClearVector( v );
             v[0] = cosf( moveDirc ) * 3.0f;
@@ -1050,7 +1052,6 @@ void ccBoss04::OnThinkBackDash()
         }
     }
 }
-#endif
 
 /*
 ================
@@ -1139,14 +1140,14 @@ void ccBoss04::OnThinkEscape()
     switch ( actProccess )
     {
     case 0:
-        d = PI + targetDirc;
-        if ( d > PI )
+        d = fPI + targetDirc;
+        if ( d > fPI )
         {
-            d -= PI * 2;
+            d -= fPI * 2;
         }
-        else if ( d < -PI )
+        else if ( d < -fPI )
         {
-            d += PI * 2;
+            d += fPI * 2;
         }
         IsValidArea( posP );
         moveSpd = 100.0f;
@@ -1250,7 +1251,6 @@ void ccBoss04::OnThinkEpitaph()
 ccBoss04::OnThinkEpitaphWave
 ================
 */
-#ifdef NON_MATCHING // 00496310 OnThinkEpitaphWave__8ccBoss04Fv OPEN: 4 of 158 words, register/schedule: retail loads EntryFlash's 512.0f before the 384.0f (the same wall as OnThinkWave)
 void ccBoss04::OnThinkEpitaphWave()
 {
     float v[4];
@@ -1305,7 +1305,6 @@ void ccBoss04::OnThinkEpitaphWave()
         break;
     }
 }
-#endif
 
 /*
 ================

@@ -790,11 +790,11 @@ void ccBoss01::OnThinkEscape()
         {
             actProccess ^= 1;
         }
-        if ( moveDirc > 3.1415927f )
+        if ( moveDirc > fPI )
         {
             moveDirc -= 6.2831855f;
         }
-        else if ( moveDirc < 3.1415927f )
+        else if ( moveDirc < fPI )
         {
             moveDirc += 6.2831855f;
         }
@@ -864,13 +864,13 @@ void ccBoss01::OnThinkRandDrive()
                 actCount = 0;
                 d = m_rdInfo.nextDirc;
                 d += 2.617994f;
-                if ( d > PI )
+                if ( d > fPI )
                 {
-                    d -= PI * 2;
+                    d -= fPI * 2;
                 }
-                if ( d < -PI )
+                if ( d < -fPI )
                 {
-                    d += PI * 2;
+                    d += fPI * 2;
                 }
                 m_rdInfo.nextDirc = d;
                 m_rdInfo.proccessCnt++;
@@ -886,9 +886,9 @@ void ccBoss01::OnThinkRandDrive()
 
                 d = m_rdInfo.nextDirc;
                 d += 2.0943952f;
-                if ( d > PI )
+                if ( d > fPI )
                 {
-                    d -= PI * 2;
+                    d -= fPI * 2;
                 }
                 actCount = 0;
                 m_rdInfo.nextDirc = d;
@@ -991,7 +991,6 @@ void ccBoss01::OnThinkReturn()
 ccBoss01::OnThinkWander
 ================
 */
-#ifdef NON_MATCHING // 0047dbd0 OnThinkWander__8ccBoss01Fv OPEN: 94 of 134 words, size: retail loads the pi constant before targetDirc and fills the mtc1 stall with the load (no nop); ours loads targetDirc first
 void ccBoss01::OnThinkWander()
 {
     if ( stop || condition.hold )
@@ -1010,7 +1009,7 @@ void ccBoss01::OnThinkWander()
             switch ( actProccess )
             {
             case 0:
-                moveDirc = 3.1415927f + targetDirc;
+                moveDirc = fPI + targetDirc;
                 if ( !ccCheckTarget( targetChar )
                      || targetChar->condition.dead != 0 )
                 {
@@ -1023,14 +1022,14 @@ void ccBoss01::OnThinkWander()
                     else
                     {
                         CalcTargetInfo();
-                        moveDirc = 3.1415927f + centerDirc;
+                        moveDirc = fPI + centerDirc;
                     }
                 }
-                if ( moveDirc < 3.1415927f )
+                if ( moveDirc < fPI )
                 {
                     moveDirc += 6.2831855f;
                 }
-                else if ( moveDirc > 3.1415927f )
+                else if ( moveDirc > fPI )
                 {
                     moveDirc -= 6.2831855f;
                 }
@@ -1040,7 +1039,6 @@ void ccBoss01::OnThinkWander()
         }
     }
 }
-#endif
 
 /*
 ================
