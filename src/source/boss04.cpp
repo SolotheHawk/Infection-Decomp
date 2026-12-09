@@ -115,7 +115,17 @@ inline PRED_TEXT::~PRED_TEXT()
 // invented name: starts the normal pattern table (retail inlines it)
 inline void ccBoss04::SetPatternMode( int m )
 {
-    SetPatternTbl( boss04NormalActTbl );
+    int *tbl;
+
+    if ( m == 0 )
+    {
+        tbl = boss04NormalActTbl;
+    }
+    else
+    {
+        tbl = boss04SuperActTbl;
+    }
+    SetPatternTbl( tbl );
     m_patMode = m;
     if ( !CheckEpitaph() && m_reservePred )
     {
@@ -124,7 +134,7 @@ inline void ccBoss04::SetPatternMode( int m )
     else
     {
         m_reservePred = 0;
-        patIndex = ExecPatternIndex( boss04NormalActTbl, 0 );
+        patIndex = ExecPatternIndex( tbl, 0 );
     }
 }
 
@@ -242,24 +252,105 @@ ccBoss04::~ccBoss04()
 ccBoss04::Affect
 ================
 */
-#ifdef NON_MATCHING // 00492430 Affect__8ccBoss04Fv
 void ccBoss04::Affect()
 {
-    // TODO
+    if ( affectType == 21 || ( actForbid != 2 && !lockPlayer ) )
+    {
+        ccBoss::Affect();
+        switch ( affectType )
+        {
+        case 21:
+            HP = 5000;
+            maxHP = 5000;
+            break;
+        case 1:
+        case 3:
+            if ( m_patMode == 0 )
+            {
+                if ( GetPP() >= GetMaxPP() >> 1 )
+                {
+                    SetPatternMode( 1 );
+                }
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBoss04::Think
 ================
 */
-#ifdef NON_MATCHING // 00492620 Think__8ccBoss04Fv
 void ccBoss04::Think()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        OnThinkNeutral();
+        break;
+    case 7:
+        OnThinkDashCenter();
+        break;
+    case 1:
+        OnThinkDmg();
+        break;
+    case 2:
+        OnThinkDmg();
+        break;
+    case 5:
+        OnThinkExecPrediction();
+        break;
+    case 4:
+        OnThinkWave();
+        break;
+    case 3:
+        OnThinkPrediction();
+        break;
+    case 6:
+        OnThinkDrainAtk();
+        break;
+    case 11:
+        OnThinkDrain();
+        break;
+    case 12:
+        OnThinkEpitaph();
+        break;
+    case 13:
+        OnThinkEpitaphWave();
+        break;
+    case 14:
+        OnThinkDead();
+        break;
+    case 20:
+        OnThinkWander();
+        break;
+    case 21:
+        OnThinkTransfer();
+        break;
+    case 22:
+        OnThinkBackDash();
+        break;
+    case 23:
+        OnThinkJump();
+        break;
+    case 16:
+        OnThinkEscape();
+        break;
+    case 18:
+        OnThinkChase();
+        break;
+    case 24:
+        OnThinkSkill();
+        break;
+    case 25:
+        OnThinkMagic();
+        break;
+    default:
+        ChangeAction( 0, 0, 4 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
