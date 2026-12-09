@@ -33,6 +33,7 @@ public:
     void OnThinkFire();
     void OnThinkCountDown();
     void OnThinkFly();
+    int _IsReserveForbidMenu( int n ); // invented: inline, boss08.cpp
 
     ccParticleGenerator *m_gpCharge;             // 0x29350
     ENTRYAFTERIMAGE_T m_eai __attribute__( ( aligned( 16 ) ) ); // 0x29360
