@@ -19,6 +19,7 @@
 #include "source/gamectrl.h"
 #include "source/field.h"
 #include "system/sysview.h"
+#include "system/libhit.h"
 
 static const float shakePowerTbl[3] = { 10.0f, 20.0f, 30.0f };
 static const unsigned short shakeCycleTbl[3] = { 8, 6, 4 };
@@ -60,12 +61,14 @@ static inline void ccSetLayerView( ccLayer &layer, ccCam const &cam )
     layer.view->SetView( cam, 0 );
 }
 
+static void avoidObstacle( float *np, float *tp, float *cp, CAMERA *cam );
+
 /*
 ================
 ccThCamera
 ================
 */
-#ifdef NON_MATCHING // 00160610 ccThCamera__FPv
+#ifdef NON_MATCHING // 00160610 ccThCamera__FPv OPEN: 237 of 237 words, size/frame: null test order of the new expression, loop counter register
 void ccThCamera( void *data )
 {
     ccTscb *tsm = (ccTscb *)data;
@@ -107,6 +110,7 @@ void ccThCamera( void *data )
 ccThCameraDelete
 ================
 */
+#ifdef NON_MATCHING // 001609d0 ccThCameraDelete__FPv MATCH-PENDING: R17, operator delete stands in for delete (ccCam's inline destructor is only visible in libcc3d.cpp)
 void ccThCameraDelete( void * )
 {
     if ( tcam.cptr != 0 )
@@ -114,13 +118,14 @@ void ccThCameraDelete( void * )
         operator delete( tcam.cptr );
     }
 }
+#endif
 
 /*
 ================
 cameraInit
 ================
 */
-#ifdef NON_MATCHING // 00160a00 cameraInit__Fi
+#ifdef NON_MATCHING // 00160a00 cameraInit__Fi OPEN: 75 of 166 words, size/frame: frame 80 vs 64, order of the dungeon/floor compares
 void cameraInit( int type )
 {
     int allResetFlag;
@@ -204,7 +209,7 @@ int checkCameraType()
 cameraMain
 ================
 */
-#ifdef NON_MATCHING // 00160cc0 cameraMain__Fv
+#ifdef NON_MATCHING // 00160cc0 cameraMain__Fv OPEN: 12 of 312 words, register/schedule: retail materializes 970 before it loads the distance
 void cameraMain()
 {
     int check;
@@ -542,25 +547,166 @@ void cameraSetManual( float *target )
 cameraPosCalc
 ================
 */
-#ifdef NON_MATCHING // 00161870 cameraPosCalc__FPfP6CAMERA
+#ifdef NON_MATCHING // 00161870 cameraPosCalc__FPfP6CAMERA OPEN: 469 of 489 words, size/frame: ccSys held in a saved register (frame 192 vs 176)
 void cameraPosCalc( float *target, CAMERA *cam )
 {
-    float pp[4];                             // sp+160
-    float mp[4];                             // sp+144
-    short pow;                               // v1
-    // short pow;                            // a2
-    float deg1;                              // $f20
-    float deg0;                              // sp+176
-    float temp[4];                           // sp+128
-    float cofst;                             // sp+176
-    float dm;                                // sp+176
-    float df;                                // $f21
-    float dd;                                // $f20
-    float bp[4];                             // sp+112
-    float ap[4];                             // sp+96
-    float cp[4];                             // sp+80
-    float dist[4];                           // sp+64
-    // TODO
+    float dist[4];
+    float cp[4];
+    float ap[4];
+    float bp[4];
+    float dd;
+    float df;
+    float dm;
+    float cofst;
+    float temp[4];
+    float deg1;
+    float mp[4];
+    float pp[4];
+
+    if ( !checkPartyAnnihilation() && camResetFlag != 1 )
+    {
+        if ( activeCamPtr->type == 2 )
+        {
+            ccTransPosW2P( cp, cam->pos );
+            ccTransPosP2W( cam->pos, cp );
+            sceVu0SubVector( temp, cam->pos, target );
+            temp[3] = 1.0f;
+            cam->dist = sqrtf( sceVu0InnerProduct( temp, temp ) );
+            deg1 = temp[2];
+            temp[2] = 0.0f;
+            cam->rot[0] = atan2f( deg1, sqrtf( sceVu0InnerProduct( temp, temp ) ) );
+            cam->rot[2] = DEG2RAD( RAD2DEG( atan2f( temp[0], -1.0f * temp[1] ) ) + 0x8000 );
+            cam->deg[1] = RAD2DEG( cam->rot[0] );
+            cam->deg[0] = RAD2DEG( cam->rot[2] );
+            goto set;
+        }
+        cam->dist += checkCameraDistModValue();
+        if ( cam->dist < 280.0f )
+        {
+            cam->dist = 280.0f;
+        }
+        if ( cam->dist > 1950.0f )
+        {
+            cam->dist = 1950.0f;
+        }
+        if ( ( ccSys->pad[0].direct & 0xf000 ) == 0 && ccSys->pad[0].powL == 0 )
+        {
+            activeCamPtr->resetFlag = 0;
+        }
+        if ( camCtrlType != 0 )
+        {
+            short pow;
+
+            pow = 2.0f * sinf( ccSys->pad[0].dircR ) * ccSys->pad[0].powR;
+            if ( pow != 0 )
+            {
+                if ( camRevLR == 0 )
+                {
+                    pow = -pow;
+                }
+            }
+            else
+            {
+                if ( ccSys->pad[0].direct & 8 )
+                {
+                    if ( ccSys->pad[0].pow[9] > 10 )
+                    {
+                        pow = ( ccSys->pad[0].pow[9] - 10 ) * 2 + 0x180;
+                    }
+                    else if ( ccSys->pad[0].pow[9] == 0 )
+                    {
+                        pow = 500;
+                    }
+                }
+                if ( ccSys->pad[0].direct & 4 )
+                {
+                    if ( ccSys->pad[0].pow[8] > 10 )
+                    {
+                        pow = -0x180 - ( ccSys->pad[0].pow[8] - 10 ) * 2;
+                    }
+                    else if ( ccSys->pad[0].pow[8] == 0 )
+                    {
+                        pow = -500;
+                    }
+                }
+                if ( camRevLR != 0 )
+                {
+                    pow = -pow;
+                }
+            }
+            cam->deg[0] = cam->deg[0] + pow;
+            cam->deg[1] = 0x5e8;
+        }
+        else
+        {
+            short pow;
+
+            pow = 2.0f * sinf( ccSys->pad[0].dircR ) * ccSys->pad[0].powR;
+            if ( camRevLR != 0 )
+            {
+                pow = -pow;
+            }
+            cam->deg[0] = cam->deg[0] - pow;
+            pow = 2.0f * cosf( ccSys->pad[0].dircR ) * ccSys->pad[0].powR;
+            if ( camRevUD != 0 )
+            {
+                pow = -pow;
+            }
+            cam->deg[1] = cam->deg[1] - pow;
+        }
+        if ( cam->deg[1] < 0x7fff && cam->deg[1] > 0x1fff )
+        {
+            cam->deg[1] = 0x1fff;
+        }
+        dm = 1950.0f;
+        df = ( dm - cam->dist ) / ( dm - 280.0f );
+        cofst = 896.0f;
+        if ( cam->deg[1] < cofst - cofst * df )
+        {
+            cam->deg[1] = cofst - cofst * df;
+        }
+        cam->rot[2] = DEG2RAD( cam->deg[0] );
+        cam->rot[0] = DEG2RAD( cam->deg[1] );
+    }
+    df = cam->rot[0];
+    dist[2] = cam->dist * sinf( df );
+    dd = cam->dist * cosf( df );
+    df = DEG2RAD( RAD2DEG( cam->rot[2] ) + 0x8000 );
+    dist[0] = dd * sinf( df );
+    dist[1] = -1.0f * dd * cosf( df );
+    dist[3] = 0.0f;
+    sceVu0AddVector( cp, target, dist );
+    if ( game->area == 1 )
+    {
+        avoidObstacle( cp, target, cp, cam );
+    }
+    sceVu0CopyVector( ap, target );
+    sceVu0CopyVector( bp, cp );
+    if ( ccHitCheckLM( ap, bp, 4 ) != -1.0f )
+    {
+        sceVu0SubVector( ap, bp, target );
+        sceVu0Normalize( ap, ap );
+        dd = hitResultNearest.dist - 10.0f;
+        if ( dd < 0.1f )
+        {
+            dd = 0.1f;
+        }
+        sceVu0ScaleVector( ap, ap, dd );
+        sceVu0AddVector( cp, target, ap );
+    }
+    if ( game->area == 0 )
+    {
+        *(u_long128 *)mp = 0;
+        sceVu0CopyVector( pp, cp );
+        if ( ccModelHitCheckQZ( mp, pp, 25.0f, 1, 0 ) != -1.0f )
+        {
+            sceVu0AddVector( cp, cp, mp );
+            cp[3] = 1.0f;
+        }
+    }
+    sceVu0CopyVector( cam->pos, cp );
+set:
+    sceVu0CopyVector( cam->view, target );
 }
 #endif
 
@@ -569,7 +715,7 @@ void cameraPosCalc( float *target, CAMERA *cam )
 cameraSetEyeLevel
 ================
 */
-#ifdef NON_MATCHING // 00162020 cameraSetEyeLevel__FPfPf
+#ifdef NON_MATCHING // 00162020 cameraSetEyeLevel__FPfPf OPEN: 253 of 265 words, size/frame: deg[4] promoted to saved registers, retail keeps it on the stack
 void cameraSetEyeLevel( float *pos, float *rot )
 {
     float view[4];
@@ -652,7 +798,7 @@ void cameraSetEyeLevel( float *pos, float *rot )
 avoidObstacle
 ================
 */
-static void avoidObstacle( float *np, float *tp, float *cp, CAMERA *cam ) /* from the debug info: check the parameter types */
+static void avoidObstacle( float *np, float *tp, float *cp, CAMERA *cam )
 {
     float offset[4];
     float check[4];
@@ -773,7 +919,7 @@ void cameraParamChange( float *view, float *pos )
 cameraShockAbsorber
 ================
 */
-#ifdef NON_MATCHING // 001629b0 cameraShockAbsorber__Fv
+#ifdef NON_MATCHING // 001629b0 cameraShockAbsorber__Fv OPEN: 103 of 200 words, size/frame: register allocation of p, t, r, c
 void cameraShockAbsorber()
 {
     int i;
