@@ -129,7 +129,8 @@ static char *boss08RootAnmTblB[19] =
     "ANM_ex8nnut3", 0, 0, "ANM_ex8natc3",
 };
 
-static char *boss08DmgBarriar = "ANM_ex8bdmg0";
+// a pointer to a literal, so const; SetAnm takes it as char *
+static const char *boss08DmgBarriar = "ANM_ex8bdmg0";
 
 /*
 ================
@@ -186,16 +187,71 @@ void ccThBoss08b_Main( ccTscb *tscb )
 ccBoss08_b::ccBoss08_b
 ================
 */
-#ifdef NON_MATCHING // 004ab7c0 __ct__10ccBoss08_bFv
 ccBoss08_b::ccBoss08_b()
 {
-    int i;                                   // s0
-    ccBoss08Root *roots;                     // v0
-    // ENTRYAFTERIMAGE_T &eai;                  // v1
-    ENTRYAFTERIMAGE_T *t;                    // v1
-    // TODO
+    int i;
+    ccBoss08Root *roots;
+    ENTRYAFTERIMAGE_T *t;
+
+    SetBaseParam( ccGetBossParam( 8 ), &param );
+    actAnmTbl = boss08bAnmTbl;
+    OffExit();
+    OnDraw();
+    OnBodyHit();
+    OnCheatHP();
+    _CopyPos( plw.pw );
+    _CopyDirc( plw.pw );
+    pos[1] -= 500.0f;
+    pos[2] += 10.0f;
+    sceVu0CopyVector( bodyHit.pos, pos );
+    bodyHit.radius = base->width;
+    bodyHit.height = base->height;
+    bodyHit.type = base->type;
+    bodyHit.SetHitSW( bodyHitSW );
+    ccsc = ccStream::GetCCSAdrs( "x81" );
+    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_trall2", 0 ) );
+    anm = new ccAnm;
+    anm->ApplyClump( clump, ccsc );
+    anmw = new ccAnm;
+    anmw->SetAnm( ccscEff, "ANM_xx11wave", 0 );
+    m_anmRootL = new ccAnm;
+    m_anmRootL->SetAnm( ccsc, "ANM_ex8natc4", 0 );
+    m_cmpBarrier = new ccObj;
+    m_cmpBarrier->Init( (ccObjChunk *)ccsc->GetChunkAdrsF( "OBJ_ex8bria", 0 ), 0, 0 );
+    m_anmBarrier = new ccAnm;
+    m_anmBarrier->SetAnm( ccsc, (char *)boss08DmgBarriar, 0 );
+    ChangeAction( 0, 0, 4 );
+    ccEntryCmnd( this );
+    InitCenterPos();
+    InitAfterImage( anm, 30 );
+    InitStageEffect();
+    InitBossCamera( 200.0f, 1000.0f );
+    ccStartBossBlur( bossBlur );
+    _InitElement();
+    m_bBarriar = 0;
+    m_reserveSetupBarrier = 0;
+    m_flashBarrierFlag = 0;
+    m_barriarAnmStatus = 0;
+    t = &m_eaiRD;
+    t->maxFrame = 20.0f;
+    t->color = 0x505000;
+    t->colorAlpha = 100.0f;
+    t->colorSpd = 0;
+    t->transparency = 1.0f;
+    t->transSpd = -0.05f;
+    ENTRYAFTERIMAGE_T &eai = m_eaiBodyPress;
+    eai.maxFrame = 60.0f;
+    eai.color = -1;
+    eai.colorAlpha = eai.colorSpd = 0;
+    eai.transparency = 0;
+    eai.transSpd = 0.05f;
+    SetPatternMode( 0 );
+    roots = m_rootTbl;
+    for ( i = 0; i < 5; i++ )
+    {
+        roots[i].SetMaster( this, i );
+    }
 }
-#endif
 
 /*
 ================
@@ -364,7 +420,7 @@ void ccBoss08_b::Affect()
                 }
                 else
                 {
-                    _SetBarrierAnm( boss08DmgBarriar );
+                    m_anmBarrier->SetAnm( ccsc, (char *)boss08DmgBarriar, 0 );
                     m_flashBarrierFlag = 1;
                     ccSeOn3D( 99, pos );
                 }

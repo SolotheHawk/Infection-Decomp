@@ -113,6 +113,11 @@ public:
     // this)
     void _DispHitMark( ccChar *ch ) { ccHitMarkDisp( this, ch ); }
 
+    // invented names: take another character's position and direction
+    // (retail loads the other one before this)
+    void _CopyPos( ccChar *ch ) { sceVu0CopyVector( pos, ch->pos ); }
+    void _CopyDirc( ccChar *ch ) { sceVu0CopyVector( dirc, ch->dirc ); }
+
     // invented name: whether the menu lock asked for is n
     int _IsReserveForbidMenu( int n )
     {
