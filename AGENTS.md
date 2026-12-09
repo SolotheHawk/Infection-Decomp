@@ -237,20 +237,20 @@ a change it needs instead of making it. A lane starts only on the user's go-ahea
 (branch, drafts, function list) and merges it (rebase or merge of `main`, `check`, regression gate, fast-forward,
 slot parked, branch deleted).
 
-**Passes.** The orchestrator skill's passes apply to every lane; usage is still the constraint, so each is bounded.
-1. **Plain matching:** a unit with no source, or a unit's unwritten stubs. Per function: the first draft and at most 4
-   `diff` rounds after it; still differing, park it with its measured note and move on. Functions over 2 KB stay as
-   scaffold stubs unless a matched sibling in the unit already gives their shape.
+**Passes.** The orchestrator skill's passes apply to every lane, with no budget limits: no cap on `diff` rounds, and
+functions of every size are written.
+1. **Plain matching:** a unit with no source, or a unit's unwritten stubs. Every function gets written; work each one
+   until it matches or the remaining difference is bounded by evidence (Workflow, step 6).
 2. **Helper recovery** (`helper-recovery`): after the plain pass merges, the same worker is resumed on the open
    functions and the `MATCH-PENDING` ones. A cause shared by several walls (one missing helper) is worth a lane of its own.
 3. **Structural pass**, if still stuck: types and ownership, function boundaries, control structure. Not permutation.
 4. **Finishing pass** (`matcher`, "Finish the source") on the lane's matched functions, in its own commit.
 
 Stop when the worker reports no open structural lead. Parked functions (walls, `MATCH-PENDING`, unwritten stubs) get
-lanes for passes 2 to 4. No permuter inside a lane: register/schedule residues go to `overnight`, which runs without
-AI. A worker prompt holds the slot and branch, "read `AGENTS.md` first", the skill to start with, the goal and the
-lane's function list, what the other lanes and the orchestrator own, and the working rules; the checks run once, at
-merge. The lane's report is the two numbers and one line per open function.
+lanes for passes 2 to 4. A lane may run `permute` on a diagnosed register/schedule residue; `overnight` covers the
+rest without AI. A worker prompt holds the slot and branch, "read `AGENTS.md` first", the skill to start with, the
+goal and the lane's function list, what the other lanes and the orchestrator own, and the working rules; the checks
+run once, at merge. The lane's report is the two numbers and one line per open function.
 
 ## Repository hygiene
 
