@@ -39,6 +39,34 @@ struct ENERGY_T;
 class ccAnimateObject
 {   // size 0x130
 public:
+    // retail expands it wherever one is made: vectors 0, scale and transparency 1
+    ccAnimateObject()
+    {
+        ccVu0ClearVector( m_pos );
+        ccVu0ClearVector( m_dirc );
+        ccVu0ClearVector( m_speed );
+        ccVu0ClearVector( m_sp );
+        ccVu0ClearVector( m_ep );
+        ccVu0ClearVector( m_offset );
+        ccVu0ClearVector( m_startScale );
+        ccVu0ClearVector( m_endScale );
+        ccVu0ClearVector( m_scaleAccel );
+        ccVu0ClearVector( m_accel );
+        ccVu0ClearVector( m_startSpeed );
+        ccVu0ClearVector( m_endSpeed );
+        m_scale[3] = 1;
+        m_scale[2] = 1;
+        m_scale[1] = 1;
+        m_scale[0] = 1;
+        m_transparency = 1;
+        m_fadeFlag = 0;
+        m_scaleFlag = 0;
+        m_startFade = 0;
+        m_accelFlag = 0;
+        m_posFlag = 0;
+        m_endFade = 0;
+        m_fadeAccel = 0;
+    }
     void SetScaleAnm( float *ss, float *es, float time );
     int AnimatePos();
     int AnimateScale();

@@ -187,6 +187,9 @@ public:
     void OnThinkChase();
     void OnThinkLeafGrow();
     void OnThinkLeafDrop();
+    // invented names: take a character's position and direction
+    void _CopyPos( ccChar *ch );
+    void _CopyDirc( ccChar *ch );
 
     ccClump *m_clumpx;                           // 0x29350
     ccClump *m_clumpw;                           // 0x29354
