@@ -650,54 +650,123 @@ float ccNavi::CheckMainLineLink( unsigned char *path, int sml, int gml, int sjct
 ccNavi::CheckDistMainLine
 ================
 */
-#ifdef NON_MATCHING // 00514410 CheckDistMainLine__6ccNaviFiii
 float ccNavi::CheckDistMainLine( int ml, int sjct, int gjct )
 {
-    float tp[4];                             // sp+96
-    float dn;                                // sp+112
-    unsigned char *m;                        // s3
-    int j;                                   // s2
-    int i;                                   // v1
-    int b;                                   // s1
-    int a;                                   // s0
-    // TODO
+    int a;
+    int b;
+    int i;
+    int j;
+    unsigned char *m;
+    float dn;
+    float tp[4];
+
+    dn = 0.0f;
+    if ( sjct == gjct )
+    {
+        return dn;
+    }
+    m = naviMainLineTbl[ml];
+    j = m[2] * 2 + 4;
+    i = m[j - 1];
+    for ( a = 0; a < i; a++ )
+    {
+        b = m[j + a];
+        if ( b == sjct )
+        {
+            b = gjct;
+            goto found;
+        }
+        if ( b == gjct )
+        {
+            b = sjct;
+            goto found;
+        }
+    }
+    ccASSERT( 0 );
+found:
+    for ( ; b != ( i = m[j + a] ); a++ )
+    {
+        sceVu0SubVector( tp, naviMapPtr[i].pos, naviMapPtr[m[j + a + 1]].pos );
+        dn += sqrtf( sceVu0InnerProduct( tp, tp ) );
+    }
+    return dn;
 }
-#endif
 
 /*
 ================
 ccNavi::CheckCommonMainLine
 ================
 */
-#ifdef NON_MATCHING // 00514580 CheckCommonMainLine__6ccNaviFii
 unsigned int ccNavi::CheckCommonMainLine( int jct1, int jct2 )
 {
-    unsigned int result;                     // v0
-    int j;                                   // t0
-    int i;                                   // a3
-    int b;                                   // v0
-    int a;                                   // a0
-    // TODO
+    int a;
+    int b;
+    int i;
+    int j;
+    unsigned int result;
+
+    result = 0;
+    for ( i = 0; i < 4; i++ )
+    {
+        a = naviMapPtr[jct1].line[i];
+        if ( a < 0 )
+        {
+            break;
+        }
+        for ( j = 0; j < 4; j++ )
+        {
+            b = naviMapPtr[jct2].line[j];
+            if ( b < 0 )
+            {
+                break;
+            }
+            if ( a == b )
+            {
+                result = ( result << 8 ) | a;
+            }
+        }
+    }
+    return result;
 }
-#endif
 
 /*
 ================
 ccNavi::SetRouteMainLineLink
 ================
 */
-#ifdef NON_MATCHING // 00514630 SetRouteMainLineLink__6ccNaviFPUcPUc
+#ifdef NON_MATCHING // 00514630 SetRouteMainLineLink__6ccNaviFPUcPUc OPEN: 6 of 78 words, register/schedule: rt and line take each other's saved register
 unsigned char *ccNavi::SetRouteMainLineLink( unsigned char *rt, unsigned char *link )
 {
-    float dd;                                // sp+176
-    float d;                                 // $f20
-    unsigned int j;                          // s4
-    int goal;                                // s3
-    int start;                               // s2
-    int line;                                // s7
-    int k;                                   // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int k;
+    int start;
+    int goal;
+    unsigned int j;
+    int line;
+    float d;
+    float dd;
+
+    for ( i = link[0]; i > 1; i-- )
+    {
+        d = 50000.0f;
+        start = link[i];
+        goal = link[i - 1];
+        j = CheckCommonMainLine( start, goal );
+        ccASSERT( j != 0 );
+        do
+        {
+            k = j & 0xff;
+            j >>= 8;
+            dd = CheckDistMainLine( k, start, goal );
+            if ( d >= dd )
+            {
+                d = dd;
+                line = k;
+            }
+        } while ( j != 0 );
+        rt = SetRouteMainLine( rt, line, start, goal );
+    }
+    return rt;
 }
 #endif
 
@@ -706,12 +775,31 @@ unsigned char *ccNavi::SetRouteMainLineLink( unsigned char *rt, unsigned char *l
 ccNavi::GetDestination
 ================
 */
-#ifdef NON_MATCHING // 00514770 GetDestination__6ccNaviFPf
 int ccNavi::GetDestination( float *p )
 {
-    // TODO
+    switch ( game->area )
+    {
+    case 0:
+        if ( landmark < step )
+        {
+            sceVu0CopyVector( p, naviMapPtr[route[landmark]].pos );
+            return landmark;
+        }
+        sceVu0CopyVector( p, goalPos );
+        return 0;
+    case 2:
+        if ( landmark < step )
+        {
+            CheckBeaconPos( p, landmark );
+            return landmark;
+        }
+        sceVu0CopyVector( p, goalPos );
+        return 0;
+    case 1:
+        break;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
@@ -729,13 +817,15 @@ void ccNavi::DispNaviRoute( int  )
 ccNavi::SetDungeonMapInfo
 ================
 */
-#ifdef NON_MATCHING // 00514890 SetDungeonMapInfo__6ccNaviFv
 void ccNavi::SetDungeonMapInfo()
 {
-    int mm[4];                               // sp+32
-    // TODO
+    int mm[4];
+
+    worldman->Get2DMapInfo( mm );
+    mapX = mm[0];
+    mapY = mm[1];
+    mapS = mm[2];
 }
-#endif
 
 /*
 ================
