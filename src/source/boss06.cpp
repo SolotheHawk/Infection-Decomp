@@ -63,6 +63,13 @@ static int boss6EpitaphActTbl[18] =
 
 static float g_sinRot;
 
+// invented name: whether the effect manager still runs eff (retail loads the
+// argument before the manager)
+static inline unsigned char ccBossEffRunning( ccIBossEff *eff )
+{
+    return _g_bossEffManager->IsEnabledEffect( eff );
+}
+
 // invented name: puts camera 3 at offset, turned by d, from vp and looks at
 // vp (retail expands it in OnThinkSkill)
 static inline void SetMagicCamera( float *vp, float *d, float *offset )
@@ -927,15 +934,76 @@ void ccBoss06::OnThinkTransfer()
 ccBoss06::OnThinkBackDash
 ================
 */
-#ifdef NON_MATCHING // 004a0840 OnThinkBackDash__8ccBoss06Fv
 void ccBoss06::OnThinkBackDash()
 {
-    float v[4];                              // sp+64
-    float cr[4];                             // sp+48
-    // float cr[4];                             // sp+32
-    // TODO
+    if ( actCount++ == 0 )
+    {
+        EraseCmndTarget();
+        SpdUp( 150.0f, 150.0f );
+        if ( !IsValidArea( posP ) )
+        {
+            float cr[4];
+
+            cameraGetRot( cr, camID );
+            moveDirc = cr[2] + PI;
+            if ( moveDirc < -PI )
+            {
+                moveDirc += PI * 2;
+            }
+            else if ( moveDirc > PI )
+            {
+                moveDirc -= PI * 2;
+            }
+        }
+    }
+    else
+    {
+        if ( !IsValidArea( posP ) )
+        {
+            EntryCmndTarget();
+            moveSpd = 0;
+            ccVu0ClearVector( moveVector );
+            ChangeAction( 0, 1, 0 );
+            return;
+        }
+        if ( actCount % 10 == 0 )
+        {
+            float cr[4];
+            float v[4];
+
+            cameraGetRot( cr, camID );
+            if ( actProccess )
+            {
+                moveDirc = cr[2] + 1.0471976f;
+            }
+            else
+            {
+                moveDirc = cr[2] - 1.0471976f;
+            }
+            actProccess ^= 1;
+            if ( moveDirc < -PI )
+            {
+                moveDirc += PI * 2;
+            }
+            else if ( moveDirc > PI )
+            {
+                moveDirc -= PI * 2;
+            }
+            ccVu0ClearVector( v );
+            v[0] = 3.0f * cosf( moveDirc );
+            v[1] = 3.0f * sinf( moveDirc );
+            effSmoke( pos, v, 8.0f, 60, 114, 512, 32 );
+        }
+        if ( actCount > 30 )
+        {
+            EntryCmndTarget();
+            moveSpd = 0;
+            ccVu0ClearVector( moveVector );
+            ChangeAction( 0, 3, 0 );
+        }
+    }
+    dirc[2] = moveDirc;
 }
-#endif
 
 /*
 ================
@@ -971,14 +1039,61 @@ void ccBoss06::OnThinkLightBall()
 ccBoss06::OnThinkWave
 ================
 */
-#ifdef NON_MATCHING // 004a1660 OnThinkWave__8ccBoss06Fv
+#ifdef NON_MATCHING // 004a1660 OnThinkWave__8ccBoss06Fv OPEN: 4 of 159 words, register/schedule: retail loads EntryFlash's width (512) before its height (384)
 void ccBoss06::OnThinkWave()
 {
-    float v[4];                              // sp+80
-    float s[4];                              // sp+64
-    float p[4];                              // sp+48
-    int aws;                                 // v0
-    // TODO
+    float p[4];
+    float s[4];
+    float v[4];
+    int aws;
+
+    switch ( actProccess )
+    {
+    case 0:
+        anmw->SetAnm( ccscEff, "ANM_xx11wave", 0 );
+        anmw->frameSpd = 512;
+        actProccess++;
+        break;
+    case 1:
+        if ( anm->frameNow >= 40 )
+        {
+            if ( anm->frameNow == 40 )
+            {
+                ccBossEffWaveShockCreate( pos, dirc, 1.0f );
+                scFadeDef->EntryFlash( 15, 0xe0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+            }
+            else if ( actCount++ == 15 )
+            {
+                condition.drainSP = 100;
+                ccBossSkillDamage( this, pos, 22 );
+                condition.drainHP = 0;
+                condition.drainSP = 0;
+            }
+            aws = anmw->AnimateForward();
+            sceVu0CopyVector( p, pos );
+            p[2] += 50.0f;
+            s[0] = s[1] = s[2] = 2.0f;
+            s[3] = 1.0f;
+            anmw->SetMatrix_PosRotZYXScale( p, dirc, s );
+            DrawParts( anmw, 0 );
+            if ( aws && anmStatus )
+            {
+                ChangeNextPattern();
+            }
+            if ( checkCameraShakeRange( pos ) )
+            {
+                v[0] = 35.0f;
+                v[1] = 35.0f;
+                v[2] = 35.0f;
+                v[3] = 1.0f;
+                if ( bossCam )
+                {
+                    bossCam->QuakeCam( v );
+                }
+            }
+        }
+        break;
+    }
 }
 #endif
 
@@ -1026,51 +1141,134 @@ void ccBoss06::OnThinkEyeLaser()
 ccBoss06::OnThinkDead
 ================
 */
-#ifdef NON_MATCHING // 004a1f50 OnThinkDead__8ccBoss06Fv
 void ccBoss06::OnThinkDead()
 {
-    // TODO
+    switch ( actProccess )
+    {
+    case 0:
+        ccDeleteCmnd( this );
+        m_effDead = BeginDeadEffect( 2000.0f, 2000.0f );
+        actProccess++;
+        break;
+    case 1:
+        if ( !ccBossEffRunning( m_effDead ) )
+        {
+            OnExit();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss06::OnThinkDrain
 ================
 */
-#ifdef NON_MATCHING // 004a2020 OnThinkDrain__8ccBoss06Fv
 void ccBoss06::OnThinkDrain()
 {
-    // TODO
+    cheatHP = 0;
+    HP = 6000;
+    maxHP = 6000;
+    SetPatternMode( 3 );
+    ChangeAction( 12, 3, 1 );
+    moveSpd = 0;
 }
-#endif
 
 /*
 ================
 ccBoss06::OnThinkEpitaph
 ================
 */
-#ifdef NON_MATCHING // 004a2100 OnThinkEpitaph__8ccBoss06Fv
 void ccBoss06::OnThinkEpitaph()
 {
-    int count;                               // v0
-    // TODO
+    int count;
+
+    count = actCount++;
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    ccSetDirc( &dirc[2], targetDirc, 256 );
+    if ( m_stopTime > 0 )
+    {
+        if ( m_stopCounter++ <= m_stopTime )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    else if ( m_stopTime == -1 )
+    {
+        return;
+    }
+    else if ( m_stopTime == -2 )
+    {
+        if ( skillID != 0 )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    targetChar = SelectTarget( 0, 999999.0f );
+    if ( ccCheckTarget( targetChar ) )
+    {
+        CalcTargetInfo();
+        ChangeNextPattern();
+    }
 }
-#endif
 
 /*
 ================
 ccBoss06::OnThinkEpitaphWave
 ================
 */
-#ifdef NON_MATCHING // 004a2260 OnThinkEpitaphWave__8ccBoss06Fv
 void ccBoss06::OnThinkEpitaphWave()
 {
-    float v[4];                              // sp+48
-    int aws;                                 // v0
-    // TODO
+    float v[4];
+    int aws;
+
+    switch ( actProccess )
+    {
+    case 0:
+        anmw->SetAnm( ccscEff, "ANM_xx11wave", 0 );
+        anmw->frameSpd = 512;
+        actProccess++;
+        break;
+    case 1:
+        if ( anm->frameNow >= 35 )
+        {
+            if ( actCount++ == 0 )
+            {
+                ccBossEffWaveShockCreate( pos, dirc, 2.0f );
+                scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+            }
+            else if ( actCount == 15 )
+            {
+                condition.drainSP = 100;
+                ccBossSkillDamage( this, pos, 22 );
+                condition.drainHP = 0;
+                condition.drainSP = 0;
+            }
+            aws = anmw->AnimateForward();
+            anmw->SetMatrix_PosRotZYX( pos, dirc );
+            anmw->Draw();
+            if ( anmStatus && aws )
+            {
+                ChangeAction( 12, 3, 1 );
+            }
+            if ( checkCameraShakeRange( pos ) )
+            {
+                v[0] = 35.0f;
+                v[1] = 35.0f;
+                v[2] = 35.0f;
+                v[3] = 1.0f;
+                if ( bossCam )
+                {
+                    bossCam->QuakeCam( v );
+                }
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
