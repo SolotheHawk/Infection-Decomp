@@ -87,6 +87,13 @@ static int boss05EpitaphActTbl[26] =
     19, -1,
 };
 
+// invented name: fades a brother (retail inlines it into OnThinkKerse)
+static inline void ccBoss05SetTransparency( ccBoss05Brother *br, float t )
+{
+    br->transparency = t;
+    br->setTransparency = t;
+}
+
 // invented name: puts a brother at a master-relative offset (retail inlines it
 // into OnThinkDead)
 static inline void ccBoss05PlaceBrother( ccBoss05Brother *br, float *offset )
@@ -857,15 +864,153 @@ ccBoss05::OnThinkKerse
 #ifdef NON_MATCHING // 004991b0 OnThinkKerse__8ccBoss05Fv
 void ccBoss05::OnThinkKerse()
 {
-    float t;                                 // $f1
-    float tpos[4];                           // sp+112
-    // float t;                                 // $f20
-    // float t;                                 // $f1
-    float talkPosP[4];                       // sp+96
-    float camPosP[4];                        // sp+80
-    float camView[4];                        // sp+64
-    float camPos[4];                         // sp+48
-    // TODO
+    switch ( actProccess )
+    {
+    case 0:
+    {
+        float camPos[4];
+        float camView[4];
+        float camPosP[4];
+        float talkPosP[4];
+
+        targetChar = SelectTarget( 11, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+        }
+        else
+        {
+            CalcTargetInfo();
+            LockPlayer( 1 );
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 30000 );
+            m_transparency = 1.0f;
+            transparency = 1.0f;
+            setTransparency = 1.0f;
+            m_brotherP->EraseCmndTarget();
+            m_brotherM->EraseCmndTarget();
+            CalcEffectCameraPos( targetPos, 1500.0f, camPos );
+            camPos[2] = 50.0f;
+            sceVu0CopyVector( camView, targetPos );
+            camView[2] = 200.0f;
+            changeCamera( 3 );
+            cameraSetPos( camPos, 3 );
+            cameraSetView( camView, 3 );
+            CalcEffectCameraPos( targetPos, -500.0f, m_talkPos );
+            ccTransPosW2P( talkPosP, m_talkPos );
+            ccTransPosW2P( camPosP, camPos );
+            ccVu0ClearVector( m_talkDirc );
+            m_talkDirc[2] = ccGetDirc( talkPosP, camPosP );
+            actProccess++;
+        }
+        break;
+    }
+    case 1:
+    {
+        float t;
+
+        t = m_transparency;
+        ccBoss05SetTransparency( m_brotherP, t );
+        ccBoss05SetTransparency( m_brotherM, t );
+        if ( t - 0.06666667f < 0.0f )
+        {
+            m_brotherP->OffDraw();
+            m_brotherM->OffDraw();
+            m_transparency = 1.0f;
+            actProccess++;
+        }
+        else
+        {
+            m_transparency = t - 0.06666667f;
+        }
+        break;
+    }
+    case 2:
+    {
+        float tpos[4];
+        float t;
+
+        if ( anm->frameNow == 75 )
+        {
+            ccSeOn( 234 );
+        }
+        else if ( anm->frameNow == 0 )
+        {
+            ccSeOnNote( 191, 50 );
+            ccSeOn( 191 );
+        }
+        else if ( anm->frameNow >= 80 )
+        {
+            t = m_transparency;
+            t -= 0.033333335f;
+            if ( t < 0.0f )
+            {
+                t = 0.0f;
+                sceVu0CopyVector( tpos, targetPos );
+                m_effAdrs = ccGetBossEffAdrs( ccBossEffFinalPhotonFlashCreate( tpos ) );
+                actCount = 0;
+                actProccess++;
+                m_transparency = 0.0f;
+            }
+            transparency = t;
+            setTransparency = t;
+            m_transparency = t;
+        }
+        anmStatus = anm->AnimateForward();
+        anm->SetMatrix_PosRotZYX( m_talkPos, m_talkDirc );
+        Draw();
+        break;
+    }
+    case 3:
+        if ( actCount++ == 15 )
+        {
+            ccBossSkillDamage( m_brotherM, targetPos, 19 );
+        }
+        if ( m_effAdrs->m_bEnabled == 0 )
+        {
+            m_brotherP->OnDraw();
+            m_brotherM->OnDraw();
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 4:
+    {
+        float t;
+
+        t = m_transparency;
+        t += 0.06666667f;
+        if ( t > 1.0f )
+        {
+            t = 1.0f;
+            actProccess++;
+        }
+        m_transparency = t;
+        ccBoss05SetTransparency( m_brotherP, t );
+        ccBoss05SetTransparency( m_brotherM, t );
+        break;
+    }
+    case 5:
+        if ( actCount++ == 15 )
+        {
+            EndStageEffect( m_stageEff, 0x80000000, 15 );
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 6:
+        if ( actCount++ == 15 )
+        {
+            m_brotherP->EntryCmndTarget();
+            m_brotherM->EntryCmndTarget();
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            changeCamera( 2 );
+            UnlockPlayer();
+            OffDraw();
+            ChangeAction( 0, 3, 4 );
+        }
+        break;
+    }
 }
 #endif
 
