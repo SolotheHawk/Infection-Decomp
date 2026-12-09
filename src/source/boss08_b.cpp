@@ -1809,45 +1809,321 @@ void ccBoss08_b::_InitElement()
 ccBoss08_b::OnThinkRootDrain
 ================
 */
-#ifdef NON_MATCHING // 004b0220 OnThinkRootDrain__10ccBoss08_bFv
 void ccBoss08_b::OnThinkRootDrain()
 {
-    float vp[4];                             // sp+416
-    float cp[4];                             // sp+400
-    int i;                                   // s2
-    float t;                                 // sp+1312
-    ccBoss08Root *roots;                     // v0
-    // float cp[4];                             // sp+384
-    float v[4];                              // sp+368
-    float oldvpP[4];                         // sp+352
-    float oldcpP[4];                         // sp+336
-    // int i;                                   // s1
-    // ccBoss08Root *roots;                     // v0
-    float d;                                 // $f20
-    float vpP[4];                            // sp+320
-    float cpP[4];                            // sp+304
-    // float v[4];                              // sp+288
-    // float vp[4];                             // sp+272
-    // float cp[4];                             // sp+256
-    // float vp[4];                             // sp+240
-    // float cp[4];                             // sp+224
-    // float v[4];                              // sp+208
-    int index;                               // v0
-    // int i;                                   // s1
-    // float v[4];                              // sp+192
-    // float d[4];                              // sp+176
-    // float vp[4];                             // sp+160
-    // float cp[4];                             // sp+144
-    // float d;                                 // $f20
-    float tposP[4];                          // sp+128
-    // float tposP[4];                          // sp+112
-    // float tposP[4];                          // sp+96
-    // float d;                                 // $f20
-    int count;                               // s1
-    char * anmTbl[3];                        // sp+1296
-    // TODO
+    char *anmTbl[3] = { "ANM_ex8natc0", "ANM_ex8nnut0", "ANM_ex8nend0" };
+    int count;
+    float d;
+
+    count = actCount++;
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 1, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+            return;
+        }
+        else
+        {
+            float tposP[4];
+
+            CalcTargetInfo();
+            LockPlayer( 1 );
+            EraseCmndTarget();
+            m_anmRootL->SetAnm( ccsc, "ANM_ex8natc4", 0 );
+            m_rootTransparency = 0.0f;
+            m_rootAnmStatus = 0;
+            sceVu0CopyVector( m_oldPos, pos );
+            ccTransPosW2P( tposP, targetPos );
+            d = ccGetDirc( tposP, centerPosP );
+            ccCalcOffsetPos( actPos, targetPos, d, 1500.0f, 0.0f );
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 1:
+    {
+        float tposP[4];
+
+        moveSpd = 100.0f;
+        ccTransPosW2P( tposP, actPos );
+        dirc[2] = moveDirc = ccGetDirc( posP, tposP );
+        if ( ccGetDist( posP, tposP ) <= 120.0f )
+        {
+            moveSpd = 0.0f;
+            actCount = 0;
+            actProccess++;
+        }
+        if ( !( count & 1 ) )
+        {
+            EntryAfterImage( 0 );
+        }
+        break;
+    }
+    case 2:
+        if ( count >= 60 )
+        {
+            float tposP[4];
+            float cp[4];
+            float vp[4];
+            float d;
+
+            sceVu0CopyVector( pos, actPos );
+            ccTransPosW2P( posP, pos );
+            ccTransPosW2P( tposP, targetPos );
+            d = ccGetDirc( posP, tposP );
+            ccCalcOffsetPos( cp, pos, d, 1000.0f, 50.0f );
+            ccCalcOffsetPos( vp, cp, d, -100.0f, 0.0f );
+            bossCam->SetMode( 5, 0.0f, 0, 0 );
+            bossCam->SetFreeCamPosView( cp, vp );
+            moveSpd = 0.0f;
+            dirc[2] = centerDirc;
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 3:
+        dirc[2] = centerDirc;
+        if ( anm->frameNow == 1 )
+        {
+            anm->SetAnm( ccsc, anmTbl[0], 0 );
+            actProccess++;
+        }
+        break;
+    case 4:
+        if ( anm->frameNow == 29 )
+        {
+            float d[4];
+            float v[4];
+            int i;
+
+            ccVu0ClearVector( d );
+            d[1] = DEG2RAD( -16384 );
+            effRadiateSomething( pos, d, 45.0f, 4, 4 );
+            for ( i = 0; i < 4; i++ )
+            {
+                ccVu0ClearVector( v );
+                v[2] = 2.5f * PI * i;
+                effSmoke( pos, v, 8.0f, 60, 114, 512, 32 );
+            }
+            ccVu0ClearVector( v );
+            v[0] = v[1] = 30.0f;
+            v[2] = 50.0f;
+            bossCam->QuakeCam( v );
+        }
+        if ( anmStatus )
+        {
+            anm->SetAnm( ccsc, anmTbl[1], 0 );
+            SetupRoot();
+            cameraGetPos( m_camPos, camID );
+            cameraGetView( m_camView, camID );
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 5:
+        if ( !( count & 7 ) )
+        {
+            int index;
+
+            index = EntryRoot();
+            if ( index == -1 )
+            {
+                m_rootTransparency = 1.0f;
+            }
+        }
+        if ( count >= 15 && count <= 40 )
+        {
+            float v[4];
+            float cp[4];
+            float vp[4];
+
+            if ( count == 15 )
+            {
+                ccSetBossBlurFunc( bossBlur, boss08BBlurParamCB );
+            }
+            else if ( count == 40 )
+            {
+                ccSetBossBlurFunc( bossBlur, 0 );
+                actCount = 0;
+                actProccess++;
+                break;
+            }
+            ccVu0ClearVector( v );
+            ccCalcOffsetPos( v, v, targetDirc, 50.0f, 0.0f );
+            sceVu0CopyVector( vp, bossCam->CamView );
+            ccTransPosW2P( vp, vp );
+            sceVu0AddVector( vp, vp, v );
+            ccTransPosP2W( vp, vp );
+            sceVu0CopyVector( cp, bossCam->CamPos );
+            ccTransPosW2P( cp, cp );
+            sceVu0AddVector( cp, cp, v );
+            ccTransPosP2W( cp, cp );
+            ccVu0ClearVector( actDirc );
+            bossCam->SetFreeCamPosView( cp, vp );
+        }
+        break;
+    case 6:
+    {
+        if ( count >= 60 )
+        {
+            float cp[4];
+            float vp[4];
+            float v[4];
+            float cpP[4];
+            float vpP[4];
+            float d;
+
+            if ( count == 60 )
+            {
+                sceVu0CopyVector( cp, bossCam->CamPos );
+                ccCalcOffsetPos( actPos, pos, targetDirc, 800.0f, cp[2] );
+                actDirc[2] = targetDirc;
+                ccTransPosW2P( cpP, cp );
+                ccTransPosW2P( vpP, actPos );
+                actDirc[0] = ccGetDist( cpP, vpP );
+            }
+            sceVu0CopyVector( vp, actPos );
+            d = 0.017453292f + actDirc[2];
+            if ( d > PI )
+            {
+                d -= PI * 2;
+            }
+            actDirc[2] = d;
+            ccVu0ClearVector( v );
+            actDirc[0] += 70.0f / 3.0f;
+            ccCalcOffsetPos( cp, actPos, d, actDirc[0], 0.0f );
+            bossCam->SetFreeCamPosView( cp, vp );
+        }
+        if ( m_rootAnmStatus && count == 90 )
+        {
+            m_bossEff = ccBossEffRootDrainCreate( targetPos );
+            sceVu0CopyVector( m_camPos, bossCam->CamPos );
+            sceVu0CopyVector( m_camView, bossCam->CamView );
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    }
+    case 7:
+    {
+        float oldcpP[4];
+        float oldvpP[4];
+        float v[4];
+        float cp[4];
+
+        if ( m_bossEff )
+        {
+            if ( !m_bossEff->m_bEnabled )
+            {
+                m_bossEff = 0;
+            }
+            else if ( count >= 45 && count <= 95 && count % 5 == 0 )
+            {
+                condition.drainHP = 100;
+                condition.drainSP = 100;
+                ccBossSkillDamage( this, targetChar, 57 );
+                condition.drainHP = 0;
+                condition.drainSP = 0;
+                if ( checkPartyAnnihilation() || compulsionGameOver )
+                {
+                    int i;
+                    ccBoss08Root *roots;
+
+                    roots = m_rootTbl;
+                    for ( i = 0; i < 5; i++ )
+                    {
+                        roots[i].OnExit();
+                    }
+                    goto end; // the drain is over: leave as case 8 does
+                }
+            }
+        }
+        ccTransPosW2P( oldcpP, m_camPos );
+        ccTransPosW2P( oldvpP, m_camView );
+        d = ccGetDirc( oldvpP, oldcpP );
+        ccVu0ClearVector( v );
+        ccCalcOffsetPos( v, v, d, 10.0f / 3.0f, 0.0f );
+        sceVu0CopyVector( cp, bossCam->CamPos );
+        ccTransPosW2P( cp, cp );
+        cp[2] += 5.0f / 3.0f;
+        ccTransPosP2W( cp, cp );
+        if ( bossCam->ResetFlg == 5 )
+        {
+            sceVu0CopyVector( bossCam->CamPos, cp );
+        }
+        if ( !m_bossEff )
+        {
+            int i;
+            float t;
+            ccBoss08Root *roots;
+
+            roots = m_rootTbl;
+            for ( i = 0; i < 5; i++ )
+            {
+                t = roots[i].transparency;
+                t -= 1.0f / 30.0f;
+                if ( t <= 0.0f )
+                {
+                    t = 0.0f;
+                    roots[i].OnExit();
+                }
+                roots[i].setTransparency = roots[i].transparency = t;
+            }
+            t = m_rootTransparency;
+            t -= 1.0f / 30.0f;
+            if ( t <= 0.0f )
+            {
+                t = 0.0f;
+            }
+            if ( t > 0.0f )
+            {
+                actCount = 0;
+            }
+            if ( t == 0.0f && count == 45 )
+            {
+                float cp[4];
+                float vp[4];
+
+                actCount = 0;
+                actProccess++;
+                d = targetDirc;
+                ccCalcOffsetPos( cp, pos, d, 1000.0f, 50.0f );
+                ccCalcOffsetPos( vp, pos, targetDirc, 0.0f, 200.0f );
+                bossCam->SetFreeCamPosView( cp, vp );
+            }
+            m_rootTransparency = t;
+        }
+        break;
+    }
+    case 8:
+        if ( count == 30 )
+        {
+            anm->SetAnm( ccsc, anmTbl[2], 0 );
+        }
+        if ( anmStatus )
+        {
+        end:
+            UnlockPlayer();
+            EntryCmndTarget();
+            if ( bossCam )
+            {
+                bossCam->SetMode( 6, 0.0f, 0, 0 );
+            }
+            ChangeNextPattern();
+        }
+        break;
+    }
+    if ( m_rootTransparency > 0.0f )
+    {
+        m_rootAnmStatus = m_anmRootL->AnimateForward();
+        m_anmRootL->SetTransMatrix( targetPos );
+        m_anmRootL->localtp = m_rootTransparency;
+        m_anmRootL->Draw();
+    }
 }
-#endif
 
 /*
 ================
