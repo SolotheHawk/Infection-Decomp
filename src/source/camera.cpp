@@ -572,14 +572,78 @@ cameraSetEyeLevel
 #ifdef NON_MATCHING // 00162020 cameraSetEyeLevel__FPfPf
 void cameraSetEyeLevel( float *pos, float *rot )
 {
-    short pow;                               // a0
-    short deg[4];                            // sp+88
-    float rateUD;                            // $f20
-    float r2;                                // $f21
-    float r0;                                // $f20
-    float dd;                                // $f20
-    float view[4];                           // sp+64
-    // TODO
+    float view[4];
+    short deg[4];
+
+    if ( camID == 1 )
+    {
+        if ( eventMng->puppetShow == 0 )
+        {
+            short pow;
+
+            deg[0] = RAD2DEG( rot[2] );
+            deg[1] = RAD2DEG( rot[0] );
+            pow = ccSys->pad[0].powR * ( 2.5f * sinf( ccSys->pad[0].dircR ) );
+            if ( pow == 0 )
+            {
+                if ( ccSys->pad[0].direct & 8 )
+                {
+                    if ( ccSys->pad[0].pow[9] > 10 )
+                    {
+                        pow = -384.0 - 1.5 * ( ccSys->pad[0].pow[9] - 10 );
+                    }
+                    else if ( ccSys->pad[0].pow[9] == 0 )
+                    {
+                        pow = -500;
+                    }
+                }
+                if ( ccSys->pad[0].direct & 4 )
+                {
+                    if ( ccSys->pad[0].pow[8] > 10 )
+                    {
+                        pow = 384.0 + 1.5 * ( ccSys->pad[0].pow[8] - 10 );
+                    }
+                    else if ( ccSys->pad[0].pow[8] == 0 )
+                    {
+                        pow = 500;
+                    }
+                }
+            }
+            deg[0] += pow;
+            float rateUD = 1.0f;
+            deg[1] += (int)( ccSys->pad[0].powR * ( rateUD * cosf( ccSys->pad[0].dircR ) ) );
+            if ( deg[1] < 0x7fff && deg[1] > 0x1f00 )
+            {
+                deg[1] = 0x1f00;
+            }
+            if ( deg[1] > -0x7fff && deg[1] < -0x1f00 )
+            {
+                deg[1] = -0x1f00;
+            }
+            rot[2] = DEG2RAD( deg[0] );
+            rot[0] = DEG2RAD( deg[1] );
+            rot[1] = 0.0f;
+        }
+        sceVu0CopyVector( view, pos );
+        float r0 = rot[0];
+        float r2 = rot[2];
+        *(u_long128 *)tcam.rot3 = 0;
+        tcam.rot3[0] = r0;
+        tcam.rot3[2] = r2;
+        *(u_long128 *)tcam.rot = 0;
+        tcam.rot[0] = r0;
+        tcam.rot[2] = r2;
+        tcam.rot2[2] = r2;
+        tcam.deg[0] = deg[0];
+        tcam.deg[1] = 0x5e8;
+        tcam.dist = 970.0f;
+        view[2] += 280.0f * sinf( r0 );
+        float dd = 280.0f * cosf( r0 );
+        view[0] += dd * sinf( r2 );
+        view[1] -= dd * cosf( r2 );
+        sceVu0CopyVector( tcam.pos, pos );
+        sceVu0CopyVector( tcam.view, view );
+    }
 }
 #endif
 
@@ -588,23 +652,98 @@ void cameraSetEyeLevel( float *pos, float *rot )
 avoidObstacle
 ================
 */
-#ifdef NON_MATCHING // 00162430 avoidObstacle__FPfPfPfP6CAMERA
 static void avoidObstacle( float *np, float *tp, float *cp, CAMERA *cam ) /* from the debug info: check the parameter types */
 {
-    float mp[4];                             // sp+160
-    float check[4];                          // sp+144
-    float offset[4];                         // sp+128
-    float distXY;                            // $f23
-    float dist;                              // $f22
-    float stepXY;                            // $f21
-    float step;                              // $f20
-    float angle;                             // $f20
-    unsigned short deg;                      // v1
-    int n;                                   // s3
-    int i;                                   // s1
-    // TODO
+    float offset[4];
+    float check[4];
+    float mp[4];
+    int i;
+    int n;
+    unsigned short deg;
+    float angle;
+    float step;
+    float stepXY;
+    float dist;
+    float distXY;
+
+    deg = cam->deg[0];
+    if ( deg >= 0x8000 )
+    {
+        deg += 0x8000;
+    }
+    if ( deg > 0x4000 )
+    {
+        deg = deg - 0x4000;
+    }
+    if ( deg > 0x2000 )
+    {
+        deg = 0x4000 - deg;
+    }
+    angle = DEG2RAD( deg );
+    stepXY = 300.0f / cosf( angle );
+    sceVu0SubVector( offset, cp, tp );
+    offset[3] = 1.0f;
+    dist = sqrtf( sceVu0InnerProduct( offset, offset ) );
+    offset[2] = 0.0f;
+    distXY = sqrtf( sceVu0InnerProduct( offset, offset ) );
+    sceVu0Normalize( offset, offset );
+    if ( distXY < stepXY )
+    {
+        stepXY = 300.0f / cosf( angle );
+        stepXY = stepXY / 4.0f;
+    }
+    sceVu0ScaleVector( offset, offset, stepXY );
+    offset[2] = stepXY * tanf( cam->rot[0] );
+    offset[3] = 1.0f;
+    step = sqrtf( sceVu0InnerProduct( offset, offset ) );
+    n = dist / step;
+    if ( fmodf( dist, step ) < step / 4.0f )
+    {
+        n--;
+    }
+    sceVu0AddVector( check, tp, offset );
+    check[3] = 1.0f;
+    if ( n != 0 )
+    {
+        for ( i = 0; i < n; i++ )
+        {
+            ccTransPosW2M( mp, check );
+            mp[2] = ccSetGroundHeight( mp[0], mp[1] );
+            if ( mp[2] > check[2] - 50.0f )
+            {
+                check[2] = 50.0f + mp[2];
+                goto hit;
+            }
+            sceVu0AddVector( check, check, offset );
+            check[3] = 1.0f;
+        }
+        sceVu0CopyVector( check, cp );
+        check[3] = 1.0f;
+        ccTransPosW2M( mp, check );
+        mp[2] = ccSetGroundHeight( mp[0], mp[1] );
+        if ( mp[2] > check[2] - 50.0f )
+        {
+            check[2] = 50.0f + mp[2];
+            goto hit;
+        }
+    }
+    else
+    {
+        sceVu0CopyVector( check, cp );
+        check[3] = 1.0f;
+        ccTransPosW2M( mp, check );
+        mp[2] = ccSetGroundHeight( mp[0], mp[1] );
+        if ( mp[2] > check[2] - 50.0f )
+        {
+            check[2] = 50.0f + mp[2];
+            goto hit;
+        }
+    }
+    sceVu0CopyVector( np, cp );
+    return;
+hit:
+    sceVu0CopyVector( np, check );
 }
-#endif
 
 /*
 ================
