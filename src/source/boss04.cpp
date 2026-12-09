@@ -372,7 +372,7 @@ int ccBoss04::ExecPatternIndex( int *patTbl, int index )
     int n;                                   // v0
     int target;                              // v0
     int id;                                  // v0
-    ccChar *target;                          // v0
+    // ccChar *target;                          // v0
     short an;                                // v0
     int af;                                  // v1
     int pattern;                             // s0
@@ -529,9 +529,9 @@ void ccBoss04::OnThinkPrediction()
     float offset[4];                         // sp+144
     float d[4];                              // sp+128
     float vp[4];                             // sp+112
-    ccChar *ch;                              // s0
+    // ccChar *ch;                              // s0
     int anmEnd;                              // v0
-    float vp[4];                             // sp+96
+    // float vp[4];                             // sp+96
     float cp[4];                             // sp+80
     int cnt;                                 // v0
     // TODO
@@ -630,19 +630,19 @@ int ccBoss04::OnIceBreak()
     int allDead;                             // s1
     ccChar *ch;                              // v0
     int id;                                  // v0
-    int id;                                  // v0
-    float tpos[4];                           // sp+176
+    // int id;                                  // v0
+    // float tpos[4];                           // sp+176
     float param[4];                          // sp+160
     float tdirc[4];                          // sp+144
-    ccChar *ch;                              // v0
-    int i;                                   // s3
-    int id;                                  // v0
+    // ccChar *ch;                              // v0
+    // int i;                                   // s3
+    // int id;                                  // v0
     int life;                                // s2
     int num;                                 // s1
     float outR;                              // $f21
     float genR;                              // sp+224
     float v;                                 // $f20
-    float tpos[4];                           // sp+128
+    // float tpos[4];                           // sp+128
     float d[4];                              // sp+112
     // TODO
 }
@@ -670,17 +670,65 @@ int ccBoss04::OnThunderStorm()
 ccBoss04::OnGroundQuake
 ================
 */
-#ifdef NON_MATCHING // 00494f00 OnGroundQuake__8ccBoss04Fv
+#ifdef NON_MATCHING // 00494f00 OnGroundQuake__8ccBoss04Fv OPEN: 145 of 144 words, size: retail inlines a camera helper that keeps centerDirc in f20 and its unrecorded temporaries (frame 240 for 224); the helper is not recovered
 int ccBoss04::OnGroundQuake()
 {
-    float v[4];                              // sp+128
-    float offset[4];                         // sp+112
-    float d[4];                              // sp+96
-    float vp[4];                             // sp+80
-    float cp[4];                             // sp+64
-    float tpos[4];                           // sp+48
-    int id;                                  // v0
-    // TODO
+    float v[4];
+    float offset[4];
+    float d[4];
+    float vp[4];
+    float cp[4];
+    float tpos[4];
+    int id;
+
+    sceVu0CopyVector( tpos, targetPos );
+    switch ( actSubProccess )
+    {
+    case 0:
+    {
+        float mat[4][4];
+        float tpP[4];
+        float op[4];
+
+        id = ccBossEffRockTowerCreate( tpos, 128 );
+        m_effMagic = ccGetBossEffAdrs( id );
+        OffDraw();
+        sceVu0CopyVector( vp, targetPos );
+        ccVu0ClearVector( d );
+        d[2] = targetDirc;
+        ccVu0ClearVector( offset );
+        offset[0] = 1000.0f;
+        offset[2] = 100.0f;
+        vp[2] = 0;
+        ccVu0ClearVector( op );
+        op[0] = 1000.0f;
+        op[2] = 500.0f;
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+        sceVu0RotMatrixZ( mat, mat, centerDirc );
+        sceVu0ApplyMatrix( op, mat, op );
+        ccTransPosW2P( tpP, targetPos );
+        sceVu0AddVector( cp, tpP, op );
+        ccTransPosP2W( cp, cp );
+        bossCam->SetFreeCamPosView( cp, vp );
+        actSubProccess++;
+        actSubCount = 0;
+        break;
+    }
+    case 1:
+        ccVu0ClearVector( v );
+        v[0] = 35.0f;
+        v[1] = 35.0f;
+        bossCam->QuakeCam( v );
+        if ( !m_effMagic->m_bEnabled )
+        {
+            OnDraw();
+            ccBossSkillDamage( this, pos, 16 );
+            return 1;
+        }
+        break;
+    }
+    return 0;
 }
 #endif
 
@@ -995,9 +1043,9 @@ void ccBoss04::OnThinkTransfer()
     float v;                                 // sp+304
     float mat[4][4];                         // sp+128
     float offset[4];                         // sp+112
-    ENTRYAFTERIMAGE_T t;                     // sp+32
+    // ENTRYAFTERIMAGE_T t;                     // sp+32
     float rotZ;                              // $f1
-    float t;                                 // $f1
+    // float t;                                 // $f1
     // TODO
 }
 #endif
