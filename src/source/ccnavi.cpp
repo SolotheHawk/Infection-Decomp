@@ -808,8 +808,8 @@ ccNavi::DispNaviRoute
 */
 void ccNavi::DispNaviRoute( int  )
 {
-    int i;
-    // TODO
+    // the display is compiled out: the debug info records the counter, nothing reads it
+    int i = 0;
 }
 
 /*
