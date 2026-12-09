@@ -525,6 +525,7 @@ void ccBoss04::OnThinkDmg()
 ccBoss04::OnThinkWave
 ================
 */
+#ifdef NON_MATCHING // 00492fc0 OnThinkWave__8ccBoss04Fv MATCH-PENDING: inline context, byte-exact only when ccBoss04::OnThinkDmg (parked) is compiled before it; without it the flash's float loads differ (94 of 159 words)
 void ccBoss04::OnThinkWave()
 {
     float v[4];
@@ -579,6 +580,7 @@ void ccBoss04::OnThinkWave()
         break;
     }
 }
+#endif
 
 /*
 ================
