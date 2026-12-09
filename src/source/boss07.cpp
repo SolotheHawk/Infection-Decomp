@@ -59,8 +59,6 @@ static inline void ccRequestBossStream( ccMenuCtrl *menu, int num, int flag )
     menu->firstTime = 1;
 }
 
-// invented name: places the camera 1500 behind the target along dirc, 50 up
-// (retail expands it in OnThinkSkill and OnThinkMagic)
 // invented name: sets the protect points
 static inline void ccSetBossPP( ccBossParam *param, int pp )
 {
@@ -93,6 +91,8 @@ inline void ccBoss07::_CopyDirc( ccChar *ch )
     sceVu0CopyVector( dirc, ch->dirc );
 }
 
+// invented name: places the camera 1500 behind the target along dirc, 50 up
+// (retail expands it in OnThinkSkill and OnThinkMagic)
 static inline void CalcSkillCameraPos( float *p, float *tpos, float tdirc )
 {
     float offset[4];
@@ -154,19 +154,16 @@ static int boss07EpitaphActTbl[22] =
 ccThBoss07Delete
 ================
 */
-#ifdef NON_MATCHING // 004a2aa0 ccThBoss07Delete__FPv
 static void ccThBoss07Delete( void *bs )
 {
     delete (ccBoss07 *)bs;
 }
-#endif
 
 /*
 ================
 ccThBoss07
 ================
 */
-#ifdef NON_MATCHING // 004a2ae0 ccThBoss07__FP6ccTscb
 void ccThBoss07( ccTscb *tscb )
 {
     ccBoss07 *bs;
@@ -188,14 +185,12 @@ void ccThBoss07( ccTscb *tscb )
         tscb->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::ccBoss07
 ================
 */
-#ifdef NON_MATCHING // 004a2bc0 __ct__8ccBoss07Fv
 ccBoss07::ccBoss07()
 {
     SetBaseParam( ccGetBossParam( 6 ), &param );
@@ -241,27 +236,24 @@ ccBoss07::ccBoss07()
     SetPatternMode( 0 );
     SetDefMode( 0 );
 }
-#endif
 
 /*
 ================
 ccBoss07::~ccBoss07
 ================
 */
-#ifdef NON_MATCHING // 004a2f80 __dt__8ccBoss07Fv
 ccBoss07::~ccBoss07()
 {
     delete anmw;
     delete anm;
 }
-#endif
 
 /*
 ================
 ccBoss07::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 004a3030 ExecPatternIndex__8ccBoss07FPii
+#ifdef NON_MATCHING // 004a3030 ExecPatternIndex__8ccBoss07FPii OPEN: 8 of 432 words, register/schedule: retail loads the constant 1 (index) before clearing moveSpd
 int ccBoss07::ExecPatternIndex( int *_patTbl, int _index )
 {
     int index;
@@ -398,7 +390,6 @@ int ccBoss07::ExecPatternIndex( int *_patTbl, int _index )
 ccBoss07::SetPatternMode
 ================
 */
-#ifdef NON_MATCHING // 004a36f0 SetPatternMode__8ccBoss07Fi
 void ccBoss07::SetPatternMode( int m )
 {
     int *tbl[3] = { boss07NormalActTbl, boss07SuperActTbl, boss07EpitaphActTbl };
@@ -407,14 +398,12 @@ void ccBoss07::SetPatternMode( int m )
     SetPatternTbl( tbl[m] );
     patIndex = ExecPatternIndex( tbl[m], 0 );
 }
-#endif
 
 /*
 ================
 ccBoss07::OnMagicCamera
 ================
 */
-#ifdef NON_MATCHING // 004a37a0 OnMagicCamera__8ccBoss07FPfPfPfi
 void ccBoss07::OnMagicCamera( float *vp, float *d, float *offset, int id )
 {
     float mat[4][4];
@@ -444,14 +433,12 @@ void ccBoss07::OnMagicCamera( float *vp, float *d, float *offset, int id )
         bossCam->SetFreeCamPosView( cp, vp );
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::SetDefMode
 ================
 */
-#ifdef NON_MATCHING // 004a3920 SetDefMode__8ccBoss07Fi
 void ccBoss07::SetDefMode( int d )
 {
     ccBossParamData *b;
@@ -474,14 +461,12 @@ void ccBoss07::SetDefMode( int d )
         SetBaseParam( ccGetBossParam( 6 ), &param );
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::Main
 ================
 */
-#ifdef NON_MATCHING // 004a3aa0 Main__8ccBoss07Fv
 void ccBoss07::Main()
 {
     ccBoss::Main();
@@ -494,14 +479,13 @@ void ccBoss07::Main()
         }
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::Affect
 ================
 */
-#ifdef NON_MATCHING // 004a3b20 Affect__8ccBoss07Fv
+#ifdef NON_MATCHING // 004a3b20 Affect__8ccBoss07Fv OPEN: 84 of 171 words, size: retail compares the PP value in s1 without extending it again
 void ccBoss07::Affect()
 {
     short affectType;
@@ -581,7 +565,6 @@ void ccBoss07::Affect()
 ccBoss07::PreDrawAnm
 ================
 */
-#ifdef NON_MATCHING // 004a3dd0 PreDrawAnm__8ccBoss07Fv
 void ccBoss07::PreDrawAnm()
 {
     if ( actNum != 21 || actProccess != 2 )
@@ -593,14 +576,12 @@ void ccBoss07::PreDrawAnm()
         ccDrawEnv::active->SetFogBlend( m_blendRate, m_blendColor );
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::Think
 ================
 */
-#ifdef NON_MATCHING // 004a3e70 Think__8ccBoss07Fv
 void ccBoss07::Think()
 {
     switch ( actNum )
@@ -671,14 +652,12 @@ void ccBoss07::Think()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkNeutral
 ================
 */
-#ifdef NON_MATCHING // 004a4040 OnThinkNeutral__8ccBoss07Fv
 void ccBoss07::OnThinkNeutral()
 {
     ccSetDirc( &dirc[2], targetDirc, 256 );
@@ -711,14 +690,12 @@ void ccBoss07::OnThinkNeutral()
         ChangeNextPattern();
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkDrain
 ================
 */
-#ifdef NON_MATCHING // 004a4190 OnThinkDrain__8ccBoss07Fv
 void ccBoss07::OnThinkDrain()
 {
     cheatHP = 0;
@@ -734,14 +711,12 @@ void ccBoss07::OnThinkDrain()
     }
     m_effAura = 0;
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkDead
 ================
 */
-#ifdef NON_MATCHING // 004a42d0 OnThinkDead__8ccBoss07Fv
 void ccBoss07::OnThinkDead()
 {
     moveSpd = 0;
@@ -761,14 +736,12 @@ void ccBoss07::OnThinkDead()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkSacrifice
 ================
 */
-#ifdef NON_MATCHING // 004a43a0 OnThinkSacrifice__8ccBoss07Fv
 void ccBoss07::OnThinkSacrifice()
 {
     int pn;
@@ -835,18 +808,17 @@ void ccBoss07::OnThinkSacrifice()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkWave
 ================
 */
-#ifdef NON_MATCHING // 004a46e0 OnThinkWave__8ccBoss07Fv
 void ccBoss07::OnThinkWave()
 {
     float v[4];
     unsigned int frameNow;
+    int aws = 0; // the debug info records it; nothing reads it
 
     switch ( actProccess )
     {
@@ -888,14 +860,12 @@ void ccBoss07::OnThinkWave()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkSkill
 ================
 */
-#ifdef NON_MATCHING // 004a48d0 OnThinkSkill__8ccBoss07Fv
 void ccBoss07::OnThinkSkill()
 {
     float vp[4];
@@ -967,14 +937,12 @@ void ccBoss07::OnThinkSkill()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkDashCenter
 ================
 */
-#ifdef NON_MATCHING // 004a4d10 OnThinkDashCenter__8ccBoss07Fv
 void ccBoss07::OnThinkDashCenter()
 {
     float tpP[4];
@@ -1019,14 +987,12 @@ void ccBoss07::OnThinkDashCenter()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkMagic
 ================
 */
-#ifdef NON_MATCHING // 004a4ed0 OnThinkMagic__8ccBoss07Fv
 void ccBoss07::OnThinkMagic()
 {
     int cnt;
@@ -1115,14 +1081,12 @@ void ccBoss07::OnThinkMagic()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkPhantom
 ================
 */
-#ifdef NON_MATCHING // 004a5310 OnThinkPhantom__8ccBoss07Fv
 void ccBoss07::OnThinkPhantom()
 {
     int id;
@@ -1160,14 +1124,12 @@ void ccBoss07::OnThinkPhantom()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkDataDrainAtk
 ================
 */
-#ifdef NON_MATCHING // 004a54e0 OnThinkDataDrainAtk__8ccBoss07Fv
 void ccBoss07::OnThinkDataDrainAtk()
 {
     int pn;
@@ -1204,14 +1166,12 @@ void ccBoss07::OnThinkDataDrainAtk()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkSpikeShot
 ================
 */
-#ifdef NON_MATCHING // 004a56d0 OnThinkSpikeShot__8ccBoss07Fv
 void ccBoss07::OnThinkSpikeShot()
 {
     switch ( actProccess )
@@ -1241,14 +1201,12 @@ void ccBoss07::OnThinkSpikeShot()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::_SpikeShotCB
 ================
 */
-#ifdef NON_MATCHING // 004a5880 _SpikeShotCB__8ccBoss07FP6ccCharPfi
 void ccBoss07::_SpikeShotCB( ccChar *ch, float *pos, int index )
 {
     if ( cmn_thisPtr )
@@ -1256,14 +1214,12 @@ void ccBoss07::_SpikeShotCB( ccChar *ch, float *pos, int index )
         cmn_thisPtr->_SpikeShotHit( ch, pos, index );
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkWander
 ================
 */
-#ifdef NON_MATCHING // 004a5940 OnThinkWander__8ccBoss07Fv
 void ccBoss07::OnThinkWander()
 {
     moveSpd = 5.0f;
@@ -1296,14 +1252,12 @@ void ccBoss07::OnThinkWander()
         ccSetDirc( &dirc[2], moveDirc, 256 );
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkTransfer
 ================
 */
-#ifdef NON_MATCHING // 004a5ac0 OnThinkTransfer__8ccBoss07Fv
 void ccBoss07::OnThinkTransfer()
 {
     float v[4];
@@ -1406,14 +1360,12 @@ void ccBoss07::OnThinkTransfer()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkChase
 ================
 */
-#ifdef NON_MATCHING // 004a5fa0 OnThinkChase__8ccBoss07Fv
 void ccBoss07::OnThinkChase()
 {
     int cnt;
@@ -1460,14 +1412,12 @@ void ccBoss07::OnThinkChase()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkEscape
 ================
 */
-#ifdef NON_MATCHING // 004a61c0 OnThinkEscape__8ccBoss07Fv
 void ccBoss07::OnThinkEscape()
 {
     float md;
@@ -1532,14 +1482,12 @@ void ccBoss07::OnThinkEscape()
     }
     dirc[2] = moveDirc;
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkReturn
 ================
 */
-#ifdef NON_MATCHING // 004a6470 OnThinkReturn__8ccBoss07Fv
 void ccBoss07::OnThinkReturn()
 {
     moveSpd = 5.0f;
@@ -1567,14 +1515,12 @@ void ccBoss07::OnThinkReturn()
         }
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkEpitaph
 ================
 */
-#ifdef NON_MATCHING // 004a6580 OnThinkEpitaph__8ccBoss07Fv
 void ccBoss07::OnThinkEpitaph()
 {
     ccSetDirc( &dirc[2], targetDirc, 256 );
@@ -1607,14 +1553,13 @@ void ccBoss07::OnThinkEpitaph()
         ChangeNextPattern();
     }
 }
-#endif
 
 /*
 ================
 ccBoss07::OnThinkEpitaphWave
 ================
 */
-#ifdef NON_MATCHING // 004a66d0 OnThinkEpitaphWave__8ccBoss07Fv
+#ifdef NON_MATCHING // 004a66d0 OnThinkEpitaphWave__8ccBoss07Fv OPEN: 89 of 138 words, size: retail fills the mtc1 stall of the EntryFlash arguments (AGENTS.md, inline context)
 void ccBoss07::OnThinkEpitaphWave()
 {
     float v[4];
@@ -1665,9 +1610,7 @@ void ccBoss07::OnThinkEpitaphWave()
 ccBoss07::OnThinkPoison
 ================
 */
-#ifdef NON_MATCHING // 004a6900 OnThinkPoison__8ccBoss07Fv
 void ccBoss07::OnThinkPoison()
 {
 }
-#endif
 
