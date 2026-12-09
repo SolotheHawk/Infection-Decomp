@@ -1475,6 +1475,7 @@ ccBoss07::OnThinkEscape
 void ccBoss07::OnThinkEscape()
 {
     float md;
+    float d;
     int cnt;
 
     cnt = actCount++;
@@ -1489,9 +1490,10 @@ void ccBoss07::OnThinkEscape()
         {
             md = targetDirc + PI / 2;
         }
+        // a shipped bug: the wrapped angle goes to d, which nothing reads
         if ( md > PI )
         {
-            md - PI * 2;
+            d = md - PI * 2;
         }
         else if ( md < -PI )
         {
