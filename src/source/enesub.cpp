@@ -1251,13 +1251,33 @@ void ccEnemyEffDustRing( ccChar *chr, float *opos, float scale, float radius, in
 ccEnemyDustCtrl::ccEnemyDustCtrl
 ================
 */
-#ifdef NON_MATCHING // 0043a8e0 __ct__15ccEnemyDustCtrlFiP15ccEnemyDustInfoP10ccEntryObj
+#ifdef NON_MATCHING // 0043a8e0 __ct__15ccEnemyDustCtrlFiP15ccEnemyDustInfoP10ccEntryObj OPEN: 18 of 58 words, register/schedule: retail keeps pre in s0 and i in s1 (ours i s0, pre s5)
 ccEnemyDustCtrl::ccEnemyDustCtrl( int dn, ccEnemyDustInfo *di, ccEntryObj *op )
 {
-    int i;                                   // s1
-    ccEnemyDust *pre;                        // s0
-    ccEnemyDust *lds;                        // v0
-    // TODO
+    int i;
+    ccEnemyDust *pre;
+    ccEnemyDust *lds;
+
+    dsNum = 0;
+    dsTop = 0;
+    for ( i = 0; i < dn; i++ )
+    {
+        lds = new ccEnemyDust( di, op );
+        if ( lds )
+        {
+            if ( i == 0 )
+            {
+                dsTop = lds;
+            }
+            else
+            {
+                pre->next = lds;
+            }
+            di++;
+            dsNum++;
+            pre = lds;
+        }
+    }
 }
 #endif
 
@@ -1269,10 +1289,21 @@ ccEnemyDustCtrl::~ccEnemyDustCtrl
 #ifdef NON_MATCHING // 0043a9d0 __dt__15ccEnemyDustCtrlFv
 ccEnemyDustCtrl::~ccEnemyDustCtrl()
 {
-    int i;                                   // s1
-    ccEnemyDust *ldsn;                       // s0
-    ccEnemyDust *lds;                        // v0
-    // TODO
+    ccEnemyDust *lds;
+    ccEnemyDust *ldsn;
+    int i;
+
+    i = 0;
+    lds = dsTop;
+    for ( ; i < dsNum; i++ )
+    {
+        if ( lds )
+        {
+            ldsn = lds->next;
+            delete lds;
+            lds = ldsn;
+        }
+    }
 }
 #endif
 

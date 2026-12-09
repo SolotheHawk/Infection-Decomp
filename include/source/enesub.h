@@ -330,6 +330,9 @@ public:
 
 struct ccEnemyDust
 {   // size 0x10
+    // inline in retail's ccEnemyDustCtrl constructor and destructor
+    ccEnemyDust( ccEnemyDustInfo *di, ccEntryObj *op ) { info = di; user = op; frameNum = 0; }
+    ~ccEnemyDust() { info = 0; user = 0; }
     ccEnemyDustInfo *info;                       // 0x00
     ccEntryObj *user;                            // 0x04
     short frameNum;                              // 0x08
