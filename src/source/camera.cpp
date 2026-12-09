@@ -20,6 +20,9 @@
 #include "source/field.h"
 #include "system/sysview.h"
 
+static const float shakePowerTbl[3] = { 10.0f, 20.0f, 30.0f };
+static const unsigned short shakeCycleTbl[3] = { 8, 6, 4 };
+
 CAMERA *cameraList[4] = { &tcam, &tcam, &bcam, &ecam };
 CAMERA *activeCamPtr;
 short memDircZ;
@@ -634,15 +637,66 @@ cameraShockAbsorber
 #ifdef NON_MATCHING // 001629b0 cameraShockAbsorber__Fv
 void cameraShockAbsorber()
 {
-    short os;                                // s0
-    int r;                                   // a0
-    int d;                                   // s0
-    int mp;                                  // v0
-    int c;                                   // v0
-    int t;                                   // t4
-    int p;                                   // t3
-    int i;                                   // v1
-    // TODO
+    int i;
+    int p;
+    int t;
+    int c;
+    int mp;
+    int d;
+    int r;
+    short os;
+
+    r = t = p = -1;
+    for ( i = 0; i < 8; i++ )
+    {
+        if ( sfList[i].power != -1 && sfList[i].power > p && sfList[i].time > t )
+        {
+            p = sfList[i].power;
+            c = sfList[i].cycle;
+            d = sfList[i].dirc;
+            r = sfList[i].rot;
+            mp = i;
+        }
+    }
+    if ( p != -1 && vibrateForce < shakePowerTbl[p] )
+    {
+        vibrateForce = shakePowerTbl[p];
+        vibrateCycle = shakeCycleTbl[c];
+        vibrateRotate = r != 0 ? mp : -1;
+        sceVu0UnitMatrix( vibrateMatrix );
+        sceVu0RotMatrixY( vibrateMatrix, vibrateMatrix, DEG2RAD( d ) );
+    }
+    if ( vibrateRotate != -1 )
+    {
+        sfList[vibrateRotate].dirc += 0x1000;
+        sceVu0UnitMatrix( vibrateMatrix );
+        sceVu0RotMatrixY( vibrateMatrix, vibrateMatrix, DEG2RAD( sfList[vibrateRotate].dirc ) );
+    }
+    os = oscillator;
+    oscillator += (short)( 0x10000 / vibrateCycle );
+    *(u_long128 *)vibrateOffset = 0;
+    vibrateOffset[2] = vibrateForce * sinf( DEG2RAD( oscillator ) );
+    if ( ( os >= 0 && oscillator < 0 ) || ( os < 0 && oscillator >= 0 ) )
+    {
+        vibrateForce *= 0.2f;
+    }
+    if ( vibrateForce < 1.0f )
+    {
+        vibrateForce = 0.0f;
+        oscillator = 0;
+    }
+    for ( i = 0; i < 8; i++ )
+    {
+        if ( sfList[i].time > 0 )
+        {
+            sfList[i].time--;
+            if ( sfList[i].time <= 0 )
+            {
+                sfList[i].time = 0;
+                sfList[i].power = -1;
+            }
+        }
+    }
 }
 #endif
 
@@ -725,16 +779,67 @@ unsigned char checkCameraShakeRange( float *pos )
 checkCameraDistModValue
 ================
 */
-#ifdef NON_MATCHING // 00162fb0 checkCameraDistModValue__Fv
 float checkCameraDistModValue()
 {
-    float powUD;                             // $f20
-    float pow;                               // sp+32
-    // float pow;                            // $f2
-    float value;                             // sp+32
-    // TODO
+    float value;
+
+    value = 0.0f;
+    if ( camCtrlType == 0 )
+    {
+        if ( ccSys->pad[0].direct & 8 )
+        {
+            float pow = 30.0f;
+
+            if ( ccSys->pad[0].pow[9] > 0x80 )
+            {
+                pow += 0.75f * (float)( ccSys->pad[0].pow[9] - 0x80 );
+            }
+            else if ( ccSys->pad[0].pow[9] == 0 )
+            {
+                pow += 95.25f;
+            }
+            value = -pow;
+        }
+        if ( ccSys->pad[0].direct & 2 )
+        {
+            float pow = 30.0f;
+
+            if ( ccSys->pad[0].pow[11] > 0x80 )
+            {
+                pow += 0.75f * (float)( ccSys->pad[0].pow[11] - 0x80 );
+            }
+            else if ( ccSys->pad[0].pow[11] == 0 )
+            {
+                pow += 95.25f;
+            }
+            value = pow;
+        }
+    }
+    else
+    {
+        float powUD;
+
+        powUD = ccSys->pad[0].powR * cosf( ccSys->pad[0].dircR );
+        if ( fabs( powUD ) > 64.0 )
+        {
+            if ( powUD > 0.0f )
+            {
+                powUD -= 32.0f;
+            }
+            else
+            {
+                powUD += 32.0f;
+            }
+            powUD *= 0.4f;
+            if ( camRevUD != 0 )
+            {
+                powUD = -powUD;
+            }
+            value = powUD;
+        }
+    }
+    return value;
 }
-#endif
 
 /*
 ================
@@ -754,15 +859,48 @@ void cameraSoftReset()
 cameraSoftResetParam
 ================
 */
-#ifdef NON_MATCHING // 00163230 cameraSoftResetParam__Fssf
 void cameraSoftResetParam( short dz, short dx, float dist )
 {
-    float df;                                // sp+64
-    float dd;                                // sp+64
-    CAMERA *cp;                              // v0
-    // TODO
+    float df;
+    float dd;
+    CAMERA *cp;
+
+    if ( dist == -1.0f )
+    {
+        dist = 970.0f;
+    }
+    if ( dist < 280.0f )
+    {
+        dist = 280.0f;
+    }
+    if ( dist > 1950.0f )
+    {
+        dist = 1950.0f;
+    }
+    if ( camCtrlType != 0 )
+    {
+        dx = 0x5e8;
+    }
+    else
+    {
+        if ( dx < 0x7fff && dx > 0x1fff )
+        {
+            dx = 0x1fff;
+        }
+        dd = ( 1950.0f - dist ) / 1670.0f;
+        df = 896.0f - 896.0f * dd;
+        if ( (float)dx < df )
+        {
+            dx = (short)df;
+        }
+    }
+    cp = &tcam;
+    cp->rot[2] = DEG2RAD( dz );
+    cp->rot[0] = DEG2RAD( dx );
+    cp->deg[0] = dz;
+    cp->deg[1] = dx;
+    cp->dist = dist;
 }
-#endif
 
 /*
 ================
