@@ -712,13 +712,71 @@ void ccBoss04::OffMagicCamera( int resetMode )
 ccBoss04::OnThinkBackDash
 ================
 */
-#ifdef NON_MATCHING // 004954b0 OnThinkBackDash__8ccBoss04Fv
+#ifdef NON_MATCHING // 004954b0 OnThinkBackDash__8ccBoss04Fv OPEN: 2 of 195 words, register/schedule: SpdUp's 150.0f arguments load into f13 then f12; retail loads f12 then copies it to f13
 void ccBoss04::OnThinkBackDash()
 {
-    float v[4];                              // sp+64
-    float cr[4];                             // sp+48
-    float cr[4];                             // sp+32
-    // TODO
+    if ( actCount++ == 0 )
+    {
+        EraseCmndTarget();
+        SpdUp( 150.0f, 150.0f );
+        if ( !IsValidArea( posP ) )
+        {
+            float cr[4];
+
+            cameraGetRot( cr, camID );
+            moveDirc = cr[2] + PI;
+            if ( moveDirc < -PI )
+            {
+                moveDirc += PI * 2;
+            }
+            else if ( moveDirc > PI )
+            {
+                moveDirc -= PI * 2;
+            }
+        }
+    }
+    else
+    {
+        if ( !IsValidArea( posP ) )
+        {
+            moveDirc = centerDirc;
+        }
+        if ( actCount % 10 == 0 )
+        {
+            float cr[4];
+            float v[4];
+
+            cameraGetRot( cr, camID );
+            if ( actProccess )
+            {
+                moveDirc = PI / 3 + cr[2];
+            }
+            else
+            {
+                moveDirc = cr[2] - PI / 3;
+            }
+            actProccess ^= 1;
+            if ( moveDirc < -PI )
+            {
+                moveDirc += PI * 2;
+            }
+            else if ( moveDirc > PI )
+            {
+                moveDirc -= PI * 2;
+            }
+            ccVu0ClearVector( v );
+            v[0] = cosf( moveDirc ) * 3.0f;
+            v[1] = sinf( moveDirc ) * 3.0f;
+            effSmoke( pos, v, 8.0f, 60, 114, 512, 32 );
+        }
+        if ( actCount > 30 )
+        {
+            EntryCmndTarget();
+            moveSpd = 0;
+            ccVu0ClearVector( moveVector );
+            ChangeNextPattern();
+        }
+    }
 }
 #endif
 
