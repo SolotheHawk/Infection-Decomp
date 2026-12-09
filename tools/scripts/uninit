@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+# uninit UNIT SYMBOL [SET]     e.g. uninit source/enemy1.cpp action__8ccEnemy1Fv 9,11,31
+# Is a parked body's float-load order only the compiler's uninitialized byte? A diagnostic: it proves a body
+# right, it never makes a function match.
+#
+# The compiler's cost pass (FUN_004b94b0 in mwccps2.exe) sets a "contains a call" byte on every expression node,
+# which makes code generation evaluate such an argument or operand first. For a float constant it builds with
+# lui/ori + mtc1 (every ,p unit) it returns without writing the byte, so the node keeps whatever the compiler's
+# heap held there: left over from the functions compiled before it. Source that changes no instruction of its
+# own (PI or fPI, a literal or PI / 4, the function compiled just before) moves that leftover.
+#
+# This runs the compiler under gdb, writes the byte of each float constant of SYMBOL, and compares the result
+# with retail. The constants are numbered from 0 in the order the cost pass visits them.
+#   uninit UNIT SYMBOL         search for the set of constants that, flagged, makes the body match
+#   uninit UNIT SYMBOL SET     flag exactly SET (comma-separated numbers; - for none) and check
+#   uninit -l UNIT SYMBOL      list the constants, their values and what the byte holds in a normal build
+# Needs gdb with hardware breakpoints. Work files: build/uninit/SYMBOL/.
+import concurrent.futures, difflib, itertools, os, re, struct, subprocess, sys, threading
+
+EARLY_RETURN = 0x4b94f8     # the cost pass's return for such a constant; ebx = the node
+FUNC_NAME = 0x435feb        # code generation of one function; eax = its mangled name
+HASCALL = 5                 # byte offsets in the expression node
+VALUE = 0x18
+
+
+def in_gdb():
+    import gdb
+    inferior = gdb.selected_inferior()
+    force = {}
+    if os.environ.get('UNINIT_FORCE'):
+        for line in open(os.environ['UNINIT_FORCE']):
+            seq, val = line.split()
+            force[int(seq)] = int(val)
+    log = open(os.environ['UNINIT_LOG'], 'w')
+
+    def reg(name):
+        return int(gdb.parse_and_eval(name)) & 0xffffffff
+
+    def read(addr, n):
+        return bytes(inferior.read_memory(addr, n))
+
+    class Constant(gdb.Breakpoint):
+        seq = 0
+
+        def stop(self):
+            node = reg('$rbx')
+            value = struct.unpack('<d', read(node + VALUE, 8))[0]
+            held = read(node + HASCALL, 1)[0]
+            if Constant.seq in force:
+                inferior.write_memory(node + HASCALL, bytes([force[Constant.seq]]))
+            log.write('C %d %r %d\n' % (Constant.seq, value, held))
+            Constant.seq += 1
+            return False
+
+    class Function(gdb.Breakpoint):
+        def stop(self):
+            log.write('F %s\n' % read(reg('$rax'), 512).split(b'\0')[0].decode())
+            log.flush()
+            return False
+
+    Constant('*%#x' % EARLY_RETURN, type=gdb.BP_HARDWARE_BREAKPOINT, internal=True)
+    Function('*%#x' % FUNC_NAME, type=gdb.BP_HARDWARE_BREAKPOINT, internal=True)
+
+
+def main(argv):
+    listing = argv[:1] == ['-l']
+    argv = argv[1:] if listing else argv
+    if len(argv) not in (2, 3):
+        sys.exit('usage: uninit [-l] UNIT SYMBOL [SET]')
+    unit, sym = argv[0], argv[1]
+    script = os.path.abspath(__file__)
+    os.chdir(os.path.dirname(script) + '/../..')
+    work = 'build/uninit/' + sym
+    os.makedirs(work, exist_ok=True)
+
+    # the unit's own compile command, parked bodies in, writing to the work directory
+    target = 'build/parked/' + re.sub(r'\.cpp$', '.o', unit)
+    dry = subprocess.run(['make', '-n', '-W', 'src/' + unit, target], capture_output=True, text=True, check=True)
+    command = [l for l in dry.stdout.splitlines() if 'mwccps2' in l][0].split()
+
+    local = threading.local()
+    slots = itertools.count()
+
+    def files():
+        """the object, log and force files of this thread"""
+        if not hasattr(local, 'dir'):
+            local.dir = '%s/%d' % (work, next(slots))
+            os.makedirs(local.dir, exist_ok=True)
+        return local.dir + '/o.o', local.dir + '/log', local.dir + '/force'
+
+    def build(state):
+        obj, log, forced = files()
+        env = dict(os.environ, MWCIncludes='include', UNINIT_LOG=log, UNINIT_FORCE='')
+        if state is not None:
+            with open(forced, 'w') as f:
+                f.writelines('%d %d\n' % kv for kv in state.items())
+            env['UNINIT_FORCE'] = forced
+        if os.path.exists(obj):
+            os.remove(obj)
+        ours = list(command)
+        ours[ours.index('-o') + 1] = obj
+        p = subprocess.run(['gdb', '-batch', '-ex', 'set debuginfod enabled off', '-ex', 'starti',
+                            '-ex', 'python exec(open(%r).read(), {"__name__": "uninit_gdb"})' % script,
+                            '-ex', 'continue', '--args'] + ours, env=env, capture_output=True, text=True)
+        if not os.path.exists(obj):
+            sys.exit('uninit: compile failed\n' + p.stdout + p.stderr)
+        return log
+
+    def fcheck(*opts):
+        obj = files()[0]
+        p = subprocess.run(['tools/build/fcheck', *opts, '-u', unit, '-s', sym, obj], capture_output=True, text=True)
+        return p.stdout.splitlines()
+
+    def normal(word):
+        w = int(word, 16)
+        op = w >> 26
+        if op in (2, 3):
+            return op << 26
+        if op in (1, 4, 5, 6, 7, 20, 21, 22, 23) or (op == 17 and (w >> 21) & 31 == 8):
+            return w & 0xffff0000
+        return w
+
+    def score():
+        """0 for a match; otherwise the words an alignment can't pair, so that an inserted nop counts once"""
+        lines = fcheck('-v')
+        if lines[0].startswith('MATCH'):
+            return 0
+        retail, ours = [], []
+        for line in lines[1:]:
+            m = re.match(r'\s+[0-9a-f]+ ([* ])\s*([0-9a-f]{8})?\s*\|\s*([0-9a-f]{8})?', line)
+            if not m:
+                continue
+            a, b = m.group(2), m.group(3)
+            if a and b and m.group(1) != '*':
+                b = a
+            if a:
+                retail.append(normal(a))
+            if b:
+                ours.append(normal(b))
+        blocks = difflib.SequenceMatcher(None, retail, ours, autojunk=False).get_matching_blocks()
+        return max(len(retail), len(ours)) - sum(t.size for t in blocks) + int(lines[0].split()[2]) / 10000
+
+    log = build(None)
+    consts, current, found = [], [], False
+    for line in open(log):
+        w = line.split()
+        if w[0] == 'C':
+            current.append((int(w[1]), float(w[2]), int(w[3])))
+        else:
+            if w[1] == sym:
+                consts, found = current, True
+            current = []
+    if not found:
+        sys.exit('uninit: %s is not compiled from %s' % (sym, unit))
+    ids = [c[0] for c in consts]
+    print('%s: %d float constants; normal build: %s' % (sym, len(ids), fcheck()[0]))
+    if listing:
+        for n, (_, value, held) in enumerate(consts):
+            print('  %3d  %-12.9g %s' % (n, value, 'flagged (%#x)' % held if held else ''))
+        return 0
+
+    def state_of(numbers):
+        return {i: int(n in numbers) for n, i in enumerate(ids)}
+
+    def measure(state):
+        build(state)
+        return score()
+
+    def report(state):
+        build(state)
+        flagged = ','.join(str(n) for n, i in enumerate(ids) if state[i]) or '-'
+        result = fcheck()[0]
+        print('  flagged %s: %s' % (flagged, result))
+        return 0 if result.startswith('MATCH') else 1
+
+    if len(argv) == 3:
+        return report(state_of(set() if argv[2] == '-' else {int(x) for x in argv[2].split(',')}))
+
+    def moves():
+        """flips to try, cheapest first: every subset of a few neighbours (one call's constants), then pairs
+        further apart"""
+        k, seen = len(ids), set()
+        for width in range(1, 7):
+            for a in range(k - width + 1):
+                for n in range(width):
+                    for inner in itertools.combinations(range(1, width - 1), n):
+                        flips = tuple(ids[a + j] for j in sorted({0, width - 1, *inner}))
+                        if flips not in seen:
+                            seen.add(flips)
+                            yield flips
+        for gap in range(6, 12):
+            for a in range(k - gap):
+                yield (ids[a], ids[a + gap])
+
+    def flipped(state, flips):
+        trial = dict(state)
+        for i in flips:
+            trial[i] ^= 1
+        return trial
+
+    jobs = os.cpu_count() or 4
+    best = None
+    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        for start in (state_of(set()), {i: int(held != 0) for i, _, held in consts}):
+            state, value = start, measure(start)
+            while value:
+                candidates = moves()
+                while True:
+                    batch = [flipped(state, f) for f in itertools.islice(candidates, 3 * jobs)]
+                    if not batch:
+                        break
+                    n, trial = min(zip(pool.map(measure, batch), batch), key=lambda r: r[0])
+                    if n < value:
+                        state, value = trial, n
+                        print('  %d words unpaired' % value, file=sys.stderr, flush=True)
+                        break
+                if not batch:
+                    break
+            if best is None or value < best[0]:
+                best = (value, state)
+            if not value:
+                break
+    return report(best[1])
+
+
+if __name__ == 'uninit_gdb':
+    in_gdb()
+elif __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
