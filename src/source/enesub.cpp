@@ -1154,10 +1154,46 @@ ccEnemyEffDustRing
 #ifdef NON_MATCHING // 0043a590 ccEnemyEffDustRing__FPfffiii
 void ccEnemyEffDustRing( float *lpos, float scale, float radius, int div, int life, int ptcl )
 {
-    int i;                                   // s0
-    float lrad;                              // $f20
-    //S *s;                                  // v0
-    // TODO
+    struct S
+    {
+        float pos[4];
+        float spd[4];
+        float mat[4][4];
+    };
+    int i;
+    float lrad;
+    S *s;
+
+    if ( div < 4 )
+    {
+        ccEnemyEffDust( lpos, div, scale, life, ptcl );
+        return;
+    }
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    lrad = ccRandF( 3.1415927f );
+    for ( i = 0; i < div; i++ )
+    {
+        sceVu0UnitMatrix( s->mat );
+        sceVu0RotMatrixZ( s->mat, s->mat, lrad );
+        ccVu0ClearVector( s->pos );
+        s->pos[0] = radius;
+        sceVu0ApplyMatrix( s->pos, s->mat, s->pos );
+        s->pos[0] += lpos[0];
+        s->pos[1] += lpos[1];
+        s->pos[2] += lpos[2];
+        s->pos[3] = 1.0f;
+        ccVu0ClearVector( s->spd );
+        s->spd[0] = scale;
+        sceVu0ApplyMatrix( s->spd, s->mat, s->spd );
+        s->spd[2] += scale / 4.0f;
+        effSmoke( s->pos, s->spd, scale, life, ptcl, 512, 32 );
+        lrad += 6.2831855f / (float)div;
+        if ( lrad > 3.1415927f )
+        {
+            lrad -= 6.2831855f;
+        }
+    }
+    ccSys->spadAdrs = (unsigned int)s;
 }
 #endif
 
@@ -1169,8 +1205,27 @@ ccEnemyEffDustRing
 #ifdef NON_MATCHING // 0043a7a0 ccEnemyEffDustRing__FP6ccCharPfffiii
 void ccEnemyEffDustRing( ccChar *chr, float *opos, float scale, float radius, int div, int life, int ptcl )
 {
-    //S *s;                                  // v0
-    // TODO
+    struct S
+    {
+        float pos[4];
+        float spd[4];
+        float mat[4][4];
+    };
+    S *s;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    sceVu0CopyVector( s->spd, chr->dirc );
+    sceVu0UnitMatrix( s->mat );
+    sceVu0RotMatrix( s->mat, s->mat, s->spd );
+    sceVu0CopyVector( s->spd, opos );
+    sceVu0ApplyMatrix( s->spd, s->mat, s->spd );
+    sceVu0CopyVector( s->pos, chr->pos );
+    ccTransPosFW2LW( s->pos, s->pos );
+    sceVu0AddVector( s->pos, s->pos, s->spd );
+    s->pos[3] = 1.0f;
+    ccEnemyEffDustRing( s->pos, scale, radius, div, life, ptcl );
+    ccSys->spadAdrs = (unsigned int)s;
 }
 #endif
 
