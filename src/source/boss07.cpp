@@ -221,11 +221,13 @@ ccBoss07::~ccBoss07()
 ccBoss07::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 004a3030 ExecPatternIndex__8ccBoss07FPii OPEN: 8 of 432 words, register/schedule: retail loads the constant 1 (index) before clearing moveSpd
 int ccBoss07::ExecPatternIndex( int *_patTbl, int _index )
 {
     int index;
     int pattern;
+    // the debug info records an; nothing reads it
+    short an = 0;
+    int af;
     int st;
     int id;
     int n;
@@ -236,12 +238,14 @@ int ccBoss07::ExecPatternIndex( int *_patTbl, int _index )
 
     index = _index;
     pattern = _patTbl[index++];
+    // where the index restarts when the table wraps (retail loads it here)
+    af = 1;
     moveSpd = 0;
     ccVu0ClearVector( moveVector );
     if ( pattern == -1 )
     {
-        index = 1;
         pattern = _patTbl[0];
+        index = af;
     }
     patNum = pattern;
     switch ( pattern )
@@ -311,7 +315,10 @@ int ccBoss07::ExecPatternIndex( int *_patTbl, int _index )
                     ExecPattern( 2, -1, 0, 0 );
                     break;
                 }
-                targetChar = chTbl[abs( ccRand() ) % chNum];
+                int target;
+
+                target = abs( ccRand() ) % chNum;
+                targetChar = chTbl[target];
             }
             else
             {
@@ -351,7 +358,6 @@ int ccBoss07::ExecPatternIndex( int *_patTbl, int _index )
     }
     return index;
 }
-#endif
 
 /*
 ================
@@ -1546,7 +1552,7 @@ void ccBoss07::OnThinkEpitaphWave()
             if ( actCount == 30 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
-                scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
             }
             else if ( actCount == 45 )
             {

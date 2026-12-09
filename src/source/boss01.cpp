@@ -647,8 +647,7 @@ void ccBoss01::OnThinkEpitaphWave()
         {
             if ( anm->frameNow == 29 )
             {
-                scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f,
-                                       384.0f );
+                ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
             }
             aws = m_anmw->AnimateForward();
@@ -657,8 +656,7 @@ void ccBoss01::OnThinkEpitaphWave()
             m_anmw->Draw();
             if ( bossCam )
             {
-                v[0] = 35.0f;
-                v[1] = 35.0f;
+                v[0] = v[1] = 35.0f;
                 v[2] = 35.0f;
                 v[3] = 1.0f;
                 bossCam->QuakeCam( v );
@@ -1160,8 +1158,7 @@ void ccBoss01::OnWaveAtk()
             m_anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunk( "ANM_xx11wave" ), 0 );
             actCount = 0;
             actProccess++;
-            scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f,
-                                   384.0f );
+            ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
             ccBossEffWaveShockCreate( pos, dirc, 1.0f );
         }
         if ( anm->frameNow == 10 )

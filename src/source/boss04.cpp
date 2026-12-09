@@ -350,6 +350,7 @@ ccBoss04::ExecPatternIndex
 int ccBoss04::ExecPatternIndex( int *patTbl, int index )
 {
     int pattern;
+    int af;
     int _index;
     int target;
     int id;
@@ -361,12 +362,14 @@ int ccBoss04::ExecPatternIndex( int *patTbl, int index )
 
     _index = index;
     pattern = patTbl[index++];
+    // where the index restarts when the table wraps (retail loads it here)
+    af = 1;
     moveSpd = 0;
     ccVu0ClearVector( moveVector );
     if ( pattern == -1 )
     {
-        index = 1;
         pattern = patTbl[0];
+        index = af;
     }
     patNum = pattern;
     switch ( pattern )
@@ -552,8 +555,7 @@ void ccBoss04::OnThinkWave()
             if ( anm->frameNow == 45 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
-                scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f,
-                                       384.0f );
+                ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
             }
             else if ( anm->frameNow == 59 )
             {
@@ -798,8 +800,7 @@ int ccBoss04::OnThunderStorm()
             actSubProccess++;
             actSubCount = 0;
             OffDraw();
-            scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f,
-                                   384.0f );
+            ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
             sceVu0CopyVector( vp, targetPos );
             sceVu0CopyVector( d, dirc );
             ccVu0ClearVector( offset );
@@ -1281,8 +1282,7 @@ void ccBoss04::OnThinkEpitaphWave()
             if ( anm->frameNow == 40 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
-                scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f,
-                                       384.0f );
+                ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
             }
             else if ( anm->frameNow == 55 )
             {

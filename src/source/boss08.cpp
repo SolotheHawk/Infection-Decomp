@@ -263,7 +263,7 @@ void ccThBoss08( ccTscb *tscb )
     } while ( !bs->CheckExit() );
     ccMenu->forbid = 0;
     ccMenu->forbidChatExcept = 0;
-    scFadeDef->EntryFlash( 30, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+    ccEntryScreenFlash( 30, 0x80e0ffff, 512.0f, 384.0f );
     delete bs;
     ccThBoss08b_Main( tscb );
     ccMenu->forbid = 0;
@@ -632,23 +632,24 @@ void ccBoss08::SendMessage( ccBoss08Seed *seedPtr, int msg )
 ccBoss08::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 004a79c0 ExecPatternIndex__8ccBoss08FPii OPEN: 8 of 81 words, register/schedule: retail loads the constant 1 (index) before clearing moveSpd
 int ccBoss08::ExecPatternIndex( int *_patTbl, int _index )
 {
     int index;
     int pattern;
-    // the debug info records an and af; their use isn't recovered
-    int af = 0;
+    // the debug info records an; nothing reads it
+    int af;
     short an = 0;
 
     index = _index;
     pattern = _patTbl[index++];
+    // where the index restarts when the table wraps (retail loads it here)
+    af = 1;
     moveSpd = 0;
     ccVu0ClearVector( moveVector );
     if ( pattern == -1 )
     {
-        index = 1;
         pattern = _patTbl[0];
+        index = af;
     }
     patNum = pattern;
     switch ( pattern )
@@ -670,7 +671,6 @@ int ccBoss08::ExecPatternIndex( int *_patTbl, int _index )
     }
     return index;
 }
-#endif
 
 /*
 ================

@@ -99,7 +99,7 @@ static inline unsigned char ccBoss05EffValid( ccIBossEff *eff )
 // it)
 static inline void ccBoss05Flash( void )
 {
-    scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+    ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
 }
 
 // invented name: fades a brother (retail inlines it into OnThinkKerse)

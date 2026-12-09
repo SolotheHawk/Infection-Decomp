@@ -35,6 +35,13 @@ public:
     ccLayer *layer;                              // 0x94
 };
 
+// invented name: a flash over a w by h area from the screen's corner (retail
+// loads w before h)
+static inline void ccEntryScreenFlash( int t, int c0, float w, float h )
+{
+    scFadeDef->EntryFlash( t, c0, 0.0f, 0.0f, w, h );
+}
+
 struct ccScFadeZbufDL
 {   // size 0x30
     _sceDmaTag nextTag;                          // 0x00

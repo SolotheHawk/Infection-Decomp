@@ -715,11 +715,17 @@ void ccBoss::Affect()
 ccBoss::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 0045cad0 ExecPatternIndex__6ccBossFPii OPEN: 8 of 430 words, register/schedule: retail loads the constant 1 for the wrap-around index into v1 before the moveSpd store and moves it in the branch; compiled loads it in the branch
 int ccBoss::ExecPatternIndex( int *patTbl, int index )
 {
     int _index;
     int pattern;
+    // the debug info records an, bAnm and a ccChar target; nothing reads
+    // them
+    short an = 0;
+    int af;
+    int st;
+    int bAnm = 0;
+    ccChar *target = 0;
     int id;
     ccChar *lastChar;
     int i;
@@ -730,23 +736,25 @@ int ccBoss::ExecPatternIndex( int *patTbl, int index )
 
     _index = index;
     pattern = patTbl[index++];
+    // where the index restarts when the table wraps (retail loads it here)
+    af = 1;
     moveSpd = 0;
     ccVu0ClearVector( moveVector );
     if ( pattern == -1 )
     {
-        index = 1;
         pattern = patTbl[0];
+        index = af;
     }
     patNum = pattern;
     switch ( pattern )
     {
     case 2:
-        id = patTbl[index++];
-        if ( id == -1 && checkPartyAnnihilation() == 0 )
+        st = patTbl[index++];
+        if ( st == -1 && checkPartyAnnihilation() == 0 )
         {
-            id = 30;
+            st = 30;
         }
-        m_stopTime = id;
+        m_stopTime = st;
         m_stopCounter = 0;
         if ( !CheckEpitaph() )
         {
@@ -852,7 +860,6 @@ int ccBoss::ExecPatternIndex( int *patTbl, int index )
     }
     return index;
 }
-#endif
 
 /*
 ================

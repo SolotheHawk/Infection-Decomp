@@ -71,13 +71,6 @@ static inline char **&ccActAnmTbl( ccBoss06 *boss )
     return boss->actAnmTbl;
 }
 
-// invented name: a flash over a w by h area from the screen's corner (retail
-// loads w before h)
-static inline void ccEntryScreenFlash( int t, int c0, float w, float h )
-{
-    scFadeDef->EntryFlash( t, c0, 0.0f, 0.0f, w, h );
-}
-
 // invented name: whether the effect manager still runs eff (retail loads the
 // argument before the manager)
 static inline unsigned char ccBossEffRunning( ccIBossEff *eff )
@@ -1504,7 +1497,7 @@ void ccBoss06::OnThinkEpitaphWave()
             if ( actCount++ == 0 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 2.0f );
-                scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
             }
             else if ( actCount == 15 )
             {
