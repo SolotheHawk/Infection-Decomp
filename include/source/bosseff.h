@@ -84,6 +84,29 @@ public:
     int m_exit;                                  // 0x28
     void (*m_func)(float *, float *, unsigned int *); // 0x2c
 };
+// invented names: the blur's switch-on, parameter callback, color and scale
+static inline void ccStartBossBlur( ccBossBlur *blur )
+{
+    blur->m_enabled = 1;
+    blur->m_exit = 0;
+}
+
+static inline void ccSetBossBlurFunc( ccBossBlur *blur,
+                                      void (*func)( float *, float *,
+                                                    unsigned int * ) )
+{
+    blur->m_func = func;
+}
+
+static inline void ccSetBossBlurColor( ccBossBlur *blur, unsigned int abgr )
+{
+    blur->m_abgr = abgr;
+}
+
+static inline void ccSetBossBlurScale( ccBossBlur *blur, float scale )
+{
+    blur->m_scale = scale;
+}
 
 class ccBossEffManager
 {   // size 0x1038

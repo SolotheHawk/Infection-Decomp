@@ -48,27 +48,6 @@ inline void ccBoss07::_SpikeShotHit( ccChar *ch, float *pos, int index )
     }
 }
 
-// invented name: sets the protect points
-static inline void ccSetBossPP( ccBossParam *param, int pp )
-{
-    param->PP = pp;
-}
-
-// invented name: switches the blur on
-static inline void ccStartBossBlur( ccBossBlur *blur )
-{
-    blur->m_enabled = 1;
-    blur->m_exit = 0;
-}
-
-// invented name: sets the blur's parameter callback
-static inline void ccSetBossBlurFunc( ccBossBlur *blur,
-                                      void (*func)( float *, float *,
-                                                    unsigned int * ) )
-{
-    blur->m_func = func;
-}
-
 // invented names: take a character's position and direction
 inline void ccBoss07::_CopyPos( ccChar *ch )
 {

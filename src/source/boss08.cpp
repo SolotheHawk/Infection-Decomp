@@ -51,13 +51,6 @@ inline void ccBoss08::_SetEntrySeedNum( int num )
     m_entrySeedNum = num;
 }
 
-// invented name: one of the two damage actions, by the frame count (retail
-// zero-extends the byte it gets)
-static inline unsigned char ccGetDmgActNum()
-{
-    return ( ccSys->count & 1 ) ? 1 : 2;
-}
-
 // invented name: starts a hop of 1000 along d from where the boss stands
 inline void ccBoss08::_SetJump( float d )
 {

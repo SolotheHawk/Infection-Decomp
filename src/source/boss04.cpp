@@ -69,21 +69,6 @@ static int boss04EpitaphActTbl[31] =
     3, 11, 151, 2, 60, 3, -1,
 };
 
-// invented name: switches the blur on
-static inline void ccStartBossBlur( ccBossBlur *blur )
-{
-    blur->m_enabled = 1;
-    blur->m_exit = 0;
-}
-
-// invented name: sets the blur's parameter callback
-static inline void ccSetBossBlurFunc( ccBossBlur *blur,
-                                      void (*func)( float *, float *,
-                                                    unsigned int * ) )
-{
-    blur->m_func = func;
-}
-
 // invented names: take a character's position and direction
 inline void ccBoss04::_CopyPos( ccChar *ch )
 {

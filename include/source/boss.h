@@ -14,6 +14,7 @@
 #include "system/libhit.h"
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
+#include "system/system.h"
 
 class ccChar;
 class ccClump;
@@ -40,6 +41,18 @@ struct ccBossParam
     short PPcount;                               // 0x62
     short PPrestore;                             // 0x64
 };
+// invented name: sets the protect points
+static inline void ccSetBossPP( ccBossParam *param, int pp )
+{
+    param->PP = pp;
+}
+
+// invented name: one of the two damage actions, by the frame count (retail
+// zero-extends the byte it gets)
+static inline unsigned char ccGetDmgActNum()
+{
+    return ( ccSys->count & 1 ) ? 1 : 2;
+}
 
 struct ENTRYAFTERIMAGE_T
 {   // size 0x50

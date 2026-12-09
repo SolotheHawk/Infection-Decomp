@@ -80,36 +80,6 @@ static char *Boss03AnmTbl[32] =
     0, 0, 0, 0,
 };
 
-// invented names: the blur's switch-on, color and scale
-static inline void ccStartBossBlur( ccBossBlur *blur )
-{
-    blur->m_enabled = 1;
-    blur->m_exit = 0;
-}
-
-static inline void ccSetBossBlurColor( ccBossBlur *blur, unsigned int abgr )
-{
-    blur->m_abgr = abgr;
-}
-
-static inline void ccSetBossBlurScale( ccBossBlur *blur, float scale )
-{
-    blur->m_scale = scale;
-}
-
-// invented name: sets the protect points
-static inline void ccSetBossPP( ccBossParam *param, int pp )
-{
-    param->PP = pp;
-}
-
-// invented name: one of the two damage actions, by the frame count (retail
-// zero-extends the byte it gets)
-static inline unsigned char ccGetDmgActNum()
-{
-    return ( ccSys->count & 1 ) ? 1 : 2;
-}
-
 // invented name: clears the hold flag of every leaf (retail expands it into Main)
 inline void ccBoss03::_ClearLeafHold()
 {
