@@ -8,6 +8,7 @@
 #include "sdk/libvu0.h"
 #include "system/system.h"
 #include "system/sysmem.h"
+#include "system/libhit.h"
 #include "system/libccs2.h"
 #include "source/mother.h"
 #include "source/world_man.h"
@@ -213,109 +214,275 @@ ccNavi::~ccNavi()
 ccNavi::RouteSearchByMap
 ================
 */
-#ifdef NON_MATCHING // 00513720 RouteSearchByMap__6ccNaviFPfPf
 int ccNavi::RouteSearchByMap( float *start, float *goal )
 {
-    int nn;                                  // a0
-    int i;                                   // a0
-    float tp[4];                             // sp+176
-    float gp[4];                             // sp+160
-    float sp[4];                             // sp+144
-    unsigned char *temp;                     // v0
-    int result;                              // s7
-    int glp;                                 // v0
-    int slp;                                 // v0
-    int gmp;                                 // s1
-    int smp;                                 // s0
-    // TODO
+    int smp;
+    int gmp;
+    int slp;
+    int glp;
+    int result;
+    unsigned char *temp;
+    float sp[4];
+    float gp[4];
+    float tp[4];
+    int i;
+    int nn;
+
+    result = 1;
+    smp = ccNaviSearchNearLandmark( start );
+    gmp = ccNaviSearchNearLandmark( goal );
+    if ( smp == gmp )
+    {
+        sceVu0CopyVector( sp, start );
+        sceVu0CopyVector( gp, goal );
+        sp[2] += 150.0f;
+        gp[2] += 150.0f;
+        tp[0] = ccHitCheckLM2( sp, gp, 1 );
+        route[0] = 254;
+        route[1] = smp;
+        route[2] = 255;
+        if ( tp[0] == -1.0f )
+        {
+            result = 0;
+        }
+        goto set;
+    }
+    for ( i = 0; i < 8; i++ )
+    {
+        nn = naviMapPtr[smp].link[i];
+        if ( nn == -1 )
+        {
+            break;
+        }
+        if ( gmp == nn )
+        {
+            route[0] = 254;
+            route[1] = smp;
+            route[2] = gmp;
+            route[3] = 255;
+            goto set;
+        }
+    }
+    slp = abs( naviMapPtr[smp].near[0] );
+    glp = abs( naviMapPtr[gmp].near[0] );
+    temp = route;
+    temp = SetRouteP2M( temp, 254, smp );
+    if ( smp != slp )
+    {
+        temp = SetRouteM2M( temp, smp, slp );
+    }
+    if ( slp != glp )
+    {
+        temp = SetRouteL2L( temp, slp, glp );
+    }
+    if ( gmp != glp )
+    {
+        temp = SetRouteM2M( temp, glp, gmp );
+    }
+    SetRouteM2P( temp, gmp, 255 );
+    temp = route;
+    SetRouteOptimize( temp, start, goal );
+set:
+    name = naviMapPtr[gmp].name;
+    finishFlag = 0;
+    step = 0;
+    while ( route[++step] != 255 )
+    {
+    }
+    if ( step >= 40 )
+    {
+        i = 0;
+        while ( route[++i] != 255 )
+        {
+        }
+        ccASSERT( 0 );
+    }
+    ccNaviGetLandmarkPos( tp, smp );
+    sceVu0SubVector( tp, tp, start );
+    dist = sqrtf( sceVu0InnerProduct( tp, tp ) );
+    dirc = atan2f( tp[0], -1.0f * tp[1] );
+    landmark = 1;
+    sceVu0CopyVector( goalPos, goal );
+    return result;
 }
-#endif
 
 /*
 ================
 ccNavi::SetRouteP2M
 ================
 */
-#ifdef NON_MATCHING // 00513ae0 SetRouteP2M__6ccNaviFPUcii
 unsigned char *ccNavi::SetRouteP2M( unsigned char *rt, int start, int goal )
 {
-    // TODO
+    rt[0] = start;
+    rt[1] = goal;
+    return rt + 2;
 }
-#endif
 
 /*
 ================
 ccNavi::SetRouteM2M
 ================
 */
-#ifdef NON_MATCHING // 00513b00 SetRouteM2M__6ccNaviFPUcii
 unsigned char *ccNavi::SetRouteM2M( unsigned char *rt, int start, int goal )
 {
-    int i;                                   // a0
-    // TODO
+    int i;
+
+    if ( start == goal )
+    {
+        *rt = start;
+        return rt + 1;
+    }
+    for ( i = 0; i < 8; i++ )
+    {
+        if ( goal == naviMapPtr[start].link[i] )
+        {
+            rt[0] = start;
+            rt[1] = goal;
+            return rt + 2;
+        }
+    }
+    ccASSERT( 0 );
+    return rt;
 }
-#endif
 
 /*
 ================
 ccNavi::SetRouteL2L
 ================
 */
-#ifdef NON_MATCHING // 00513b90 SetRouteL2L__6ccNaviFPUcii
 unsigned char *ccNavi::SetRouteL2L( unsigned char *rt, int startJCT, int goalJCT )
 {
-    int l2;                                  // v0
-    int l1;                                  // v0
-    int j;                                   // a3
-    int i;                                   // v1
-    // TODO
+    int i;
+    int j;
+    int l1;
+    int l2;
+
+    if ( startJCT == goalJCT )
+    {
+        *rt = goalJCT;
+        return rt + 1;
+    }
+    for ( i = 0; i < 4; i++ )
+    {
+        l1 = naviMapPtr[startJCT].line[i];
+        if ( l1 < 0 )
+        {
+            break;
+        }
+        for ( j = 0; j < 4; j++ )
+        {
+            l2 = naviMapPtr[goalJCT].line[j];
+            if ( l2 < 0 )
+            {
+                break;
+            }
+            if ( l1 == l2 )
+            {
+                return SetRouteMainLine( rt, l1, startJCT, goalJCT );
+            }
+        }
+    }
+    return SearchRouteMainLineLink( rt, startJCT, goalJCT );
 }
-#endif
 
 /*
 ================
 ccNavi::SetRouteM2P
 ================
 */
-#ifdef NON_MATCHING // 00513c90 SetRouteM2P__6ccNaviFPUcii
 unsigned char *ccNavi::SetRouteM2P( unsigned char *rt, int start, int goal )
 {
-    // TODO
+    rt[0] = start;
+    rt[1] = goal;
+    return rt + 2;
 }
-#endif
 
 /*
 ================
 ccNavi::SetRouteMainLine
 ================
 */
-#ifdef NON_MATCHING // 00513cb0 SetRouteMainLine__6ccNaviFPUciii
 unsigned char *ccNavi::SetRouteMainLine( unsigned char *rt, int num, int start, int goal )
 {
-    int k;                                   // t2
-    int j;                                   // t1
-    int i;                                   // a2
-    int f;                                   // a0
-    unsigned char *line;                     // v1
-    // TODO
+    unsigned char *line;
+    int f;
+    int i;
+    int j;
+    int k;
+
+    line = naviMainLineTbl[num];
+    j = line[line[2] * 2 + 3];
+    k = line[2] * 2 + 4;
+    f = 0;
+    for ( i = 0; i < j; i++, k++ )
+    {
+        if ( start == line[k] )
+        {
+            goto found;
+        }
+        if ( goal == line[k] )
+        {
+            f = 1;
+        }
+    }
+    ccASSERT( 0 );
+found:
+    if ( f )
+    {
+        while ( goal != line[k] )
+        {
+            *rt++ = line[k];
+            k--;
+        }
+    }
+    else
+    {
+        while ( goal != line[k] )
+        {
+            *rt++ = line[k];
+            k++;
+        }
+    }
+    *rt = goal;
+    return rt + 1;
 }
-#endif
 
 /*
 ================
 ccNavi::SetRouteOptimize
 ================
 */
-#ifdef NON_MATCHING // 00513d80 SetRouteOptimize__6ccNaviFPUcPfPf
 void ccNavi::SetRouteOptimize( unsigned char *rt, float *, float * )
 {
-    unsigned char *p2;                       // a3
-    unsigned char *p1;                       // a2
-    int g;                                   // v0
-    int s;                                   // v0
-    // TODO
+    int s;
+    int g;
+    unsigned char *p1;
+    unsigned char *p2;
+
+    p1 = rt;
+    while ( *p1 == 254 )
+    {
+        p1++;
+    }
+    p2 = p1;
+    p1 = rt;
+    for ( ;; )
+    {
+        g = *p2;
+        if ( g == 255 )
+        {
+            break;
+        }
+        s = *p1;
+        if ( s != g )
+        {
+            p1[1] = g;
+            p1++;
+        }
+        p2++;
+    }
+    p1[1] = 255;
 }
-#endif
 
 /*
 ================

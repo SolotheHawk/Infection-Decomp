@@ -39,7 +39,7 @@ source/bosseff.cpp	-O2	delay 0/200
 source/bosseff.h	-O2	default
 source/calc.cpp	-O2,p -inline auto	probe (ccGetDirc0, ccGetCameraTransparency and 14 more match; genrand's loops need ,p (139 of 184 words differ without); ccGetDist3D is out of line and inlined into ccGetCameraTransparency, which only -inline auto does)
 source/camera.cpp	-O2,p	probe: ccThCamera (the loop-exit nop needs ,p)
-source/ccnavi.cpp	-O2,p	probe: ccSetNaviMap, ccNavi::ccNavi (the loop-exit nop needs ,p)
+source/ccnavi.cpp	-O2,p -inline auto	probe: ccSetNaviMap, ccNavi::ccNavi (the loop-exit nop needs ,p)
 source/common.cpp	-O2	delay 0/59
 source/demo.cpp	-O2,p	probe (ccThDemo: the loop-exit nops need -O2,p; ccAddRequestFileListDemo, ccThDemoDelete, __sinit_demo.cpp match)
 source/desktop.cpp	-O2	probe (ccThDesktopDelete, ccAddRequestFileListDesktop, __sinit_desktop.cpp; no loop exit to tell ,p)
