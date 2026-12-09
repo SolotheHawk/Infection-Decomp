@@ -106,7 +106,7 @@ unsigned int hsv2rgb( unsigned int col )
 ccFractionalRgba
 ================
 */
-#ifdef NON_MATCHING // 00437dd0 ccFractionalRgba__FUiUif
+#ifdef NON_MATCHING // 00437dd0 ccFractionalRgba__FUiUif OPEN: 149 of 185 words, register/schedule: the alpha fraction handling schedules differently
 unsigned int ccFractionalRgba( unsigned int c0, unsigned int c1, float per )
 {
     int r0;
@@ -211,7 +211,7 @@ unsigned int ccFractionalRgba( unsigned int c0, unsigned int c1, float per )
 ccFractionalHsv
 ================
 */
-#ifdef NON_MATCHING // 004380c0 ccFractionalHsv__FUiff
+#ifdef NON_MATCHING // 004380c0 ccFractionalHsv__FUiff OPEN: 45 of 67 words, register/schedule: the alpha fraction handling schedules differently
 unsigned int ccFractionalHsv( unsigned int c0, float per0, float per1 )
 {
     int h;
@@ -258,7 +258,6 @@ unsigned int ccFractionalHsv( unsigned int c0, float per0, float per1 )
 eneSplineB
 ================
 */
-#ifdef NON_MATCHING // 004381d0 eneSplineB__FPfPfPfPfPff
 void eneSplineB( float *dp, float *p0, float *p1, float *p2, float *p3, float t )
 {
     float b0;
@@ -277,14 +276,12 @@ void eneSplineB( float *dp, float *p0, float *p1, float *p2, float *p3, float t 
     dp[2] = p0[2] * b0 + p1[2] * b1 + p2[2] * b2 + p3[2] * b3;
     dp[3] = 1.0f;
 }
-#endif
 
 /*
 ================
 eneSplineH
 ================
 */
-#ifdef NON_MATCHING // 004382a0 eneSplineH__FPfPfPfPfPfff
 void eneSplineH( float *dp, float *p0, float *p1, float *p2, float *p3, float t, float alpha )
 {
     float t2;
@@ -344,14 +341,12 @@ void eneSplineH( float *dp, float *p0, float *p1, float *p2, float *p3, float t,
     sceVu0AddVector( dp, dp, b3 );
     dp[3] = 1.0f;
 }
-#endif
 
 /*
 ================
 ccPrimPacket::makePacket
 ================
 */
-#ifdef NON_MATCHING // 00438580 makePacket__12ccPrimPacketF5cczQW5cczQW5cczQW5cczQWi
 void ccPrimPacket::makePacket( cczQW v1, cczQW c1, cczQW v2, cczQW c2, int k )
 {
     struct S
@@ -408,14 +403,13 @@ void ccPrimPacket::makePacket( cczQW v1, cczQW c1, cczQW v2, cczQW c2, int k )
     packetNum++;
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
 ccPrimPacket::sendPacket
 ================
 */
-#ifdef NON_MATCHING // 00438820 sendPacket__12ccPrimPacketFi
+#ifdef NON_MATCHING // 00438820 sendPacket__12ccPrimPacketFi OPEN: 101 of 103 words, register/schedule: this stays in a0 and qwc in v1 where retail moves them
 void ccPrimPacket::sendPacket( int sw )
 {
     cczQW *pack;
@@ -461,7 +455,7 @@ void ccPrimPacket::sendPacket( int sw )
 ccPrimPart::setAlphaPart
 ================
 */
-#ifdef NON_MATCHING // 004389c0 setAlphaPart__10ccPrimPartFf
+#ifdef NON_MATCHING // 004389c0 setAlphaPart__10ccPrimPartFf OPEN: 9 of 61 words, register/schedule: float register of the mul.s operands
 void ccPrimPart::setAlphaPart( float rate )
 {
     ccPrimVert *lv;
@@ -492,7 +486,7 @@ void ccPrimPart::setAlphaPart( float rate )
 ccPrimRadiate::ccPrimRadiate
 ================
 */
-#ifdef NON_MATCHING // 00438ac0 __ct__13ccPrimRadiateFP13ccPrimRadInfoP6ccChar
+#ifdef NON_MATCHING // 00438ac0 __ct__13ccPrimRadiateFP13ccPrimRadInfoP6ccChar OPEN: 88 of 96 words, register/schedule: retail spills this
 ccPrimRadiate::ccPrimRadiate( ccPrimRadInfo *inf, ccChar *chr )
 {
     user = 0;
@@ -518,7 +512,6 @@ ccPrimRadiate::ccPrimRadiate( ccPrimRadInfo *inf, ccChar *chr )
 ccPrimRadiate::~ccPrimRadiate
 ================
 */
-#ifdef NON_MATCHING // 00438c40 __dt__13ccPrimRadiateFv
 ccPrimRadiate::~ccPrimRadiate()
 {
     user = 0;
@@ -537,14 +530,12 @@ ccPrimRadiate::~ccPrimRadiate()
         delete lgt;
     }
 }
-#endif
 
 /*
 ================
 ccPrimRadiate::init
 ================
 */
-#ifdef NON_MATCHING // 00438d10 init__13ccPrimRadiateFv
 void ccPrimRadiate::init()
 {
     ccVu0ClearVector( pos );
@@ -573,14 +564,13 @@ void ccPrimRadiate::init()
     param[1] = 0.0f;
     param[0] = 0.0f;
 }
-#endif
 
 /*
 ================
 ccPrimRadiate::setColorRadiate
 ================
 */
-#ifdef NON_MATCHING // 00438e30 setColorRadiate__13ccPrimRadiateFUiUi
+#ifdef NON_MATCHING // 00438e30 setColorRadiate__13ccPrimRadiateFUiUi OPEN: 10 of 279 words, register/schedule: float registers and the load order of the last ccSetColor argument
 void ccPrimRadiate::setColorRadiate( unsigned int col0, unsigned int col1 )
 {
     ccPrimPart *lc;
@@ -663,7 +653,6 @@ void ccPrimRadiate::setColorRadiate( unsigned int col0, unsigned int col1 )
 ccPrimRadiate::setLight
 ================
 */
-#ifdef NON_MATCHING // 00439290 setLight__13ccPrimRadiateFPf
 void ccPrimRadiate::setLight( float *lp )
 {
     ccTransPosFW2LW( lp, lp );
@@ -671,14 +660,12 @@ void ccPrimRadiate::setLight( float *lp )
     ccAddLight( lgt );
     lgtFlag = 1;
 }
-#endif
 
 /*
 ================
 ccPrimRadiate::delLight
 ================
 */
-#ifdef NON_MATCHING // 00439330 delLight__13ccPrimRadiateFv
 void ccPrimRadiate::delLight()
 {
     if ( lgtFlag )
@@ -687,14 +674,12 @@ void ccPrimRadiate::delLight()
         lgtFlag = 0;
     }
 }
-#endif
 
 /*
 ================
 ccPrimRadiate::create
 ================
 */
-#ifdef NON_MATCHING // 004393a0 create__13ccPrimRadiateFv
 void ccPrimRadiate::create()
 {
     struct S
@@ -741,7 +726,6 @@ void ccPrimRadiate::create()
     }
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
@@ -1051,7 +1035,6 @@ void ccPrimRadiate::disp( ccPrimPart *ptop )
 ccPrimRadiate::main
 ================
 */
-#ifdef NON_MATCHING // 0043a1c0 main__13ccPrimRadiateFv
 void ccPrimRadiate::main()
 {
     if ( radFlag )
@@ -1068,7 +1051,6 @@ void ccPrimRadiate::main()
         }
     }
 }
-#endif
 
 /*
 ================
@@ -1105,12 +1087,10 @@ int ccCheckDustColor( ccChar *tp )
 ccEnemyEffDust
 ================
 */
-#ifdef NON_MATCHING // 0043a3b0 ccEnemyEffDust__FPfif
 void ccEnemyEffDust( float *lpos, int num, float scale )
 {
     ccEnemyEffDust( lpos, num, scale, 30, 109 );
 }
-#endif
 
 /*
 ================
@@ -1133,7 +1113,6 @@ static inline void *ccSpadAlloc( unsigned int size )
 ccEnemyEffDust
 ================
 */
-#ifdef NON_MATCHING // 0043a3e0 ccEnemyEffDust__FPfifii
 void ccEnemyEffDust( float *lpos, int num, float scale, int life, int ptcl )
 {
     struct S
@@ -1165,14 +1144,12 @@ void ccEnemyEffDust( float *lpos, int num, float scale, int life, int ptcl )
     }
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
 ccEnemyEffDustRing
 ================
 */
-#ifdef NON_MATCHING // 0043a590 ccEnemyEffDustRing__FPfffiii
 void ccEnemyEffDustRing( float *lpos, float scale, float radius, int div, int life, int ptcl )
 {
     struct S
@@ -1216,14 +1193,12 @@ void ccEnemyEffDustRing( float *lpos, float scale, float radius, int div, int li
     }
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
 ccEnemyEffDustRing
 ================
 */
-#ifdef NON_MATCHING // 0043a7a0 ccEnemyEffDustRing__FP6ccCharPfffiii
 void ccEnemyEffDustRing( ccChar *chr, float *opos, float scale, float radius, int div, int life, int ptcl )
 {
     struct S
@@ -1248,7 +1223,6 @@ void ccEnemyEffDustRing( ccChar *chr, float *opos, float scale, float radius, in
     ccEnemyEffDustRing( s->pos, scale, radius, div, life, ptcl );
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
@@ -1290,7 +1264,6 @@ ccEnemyDustCtrl::ccEnemyDustCtrl( int dn, ccEnemyDustInfo *di, ccEntryObj *op )
 ccEnemyDustCtrl::~ccEnemyDustCtrl
 ================
 */
-#ifdef NON_MATCHING // 0043a9d0 __dt__15ccEnemyDustCtrlFv
 ccEnemyDustCtrl::~ccEnemyDustCtrl()
 {
     ccEnemyDust *lds;
@@ -1309,14 +1282,12 @@ ccEnemyDustCtrl::~ccEnemyDustCtrl()
         }
     }
 }
-#endif
 
 /*
 ================
 ccEnemyDustCtrl::ctrl
 ================
 */
-#ifdef NON_MATCHING // 0043aa90 ctrl__15ccEnemyDustCtrlFP10ccEntryObji
 void ccEnemyDustCtrl::ctrl( ccEntryObj *lobj, int note )
 {
     struct S
@@ -1393,14 +1364,12 @@ next:
         }
     }
 }
-#endif
 
 /*
 ================
 ccPiLimit
 ================
 */
-#ifdef NON_MATCHING // 0043ace0 ccPiLimit__FPf
 void ccPiLimit( float *rot )
 {
     if ( *rot > 3.1415927f )
@@ -1412,14 +1381,12 @@ void ccPiLimit( float *rot )
         *rot += 6.2831855f;
     }
 }
-#endif
 
 /*
 ================
 ccPiLimit
 ================
 */
-#ifdef NON_MATCHING // 0043ad60 ccPiLimit__Ff
 float ccPiLimit( float rot )
 {
     if ( rot > 3.1415927f )
@@ -1432,14 +1399,12 @@ float ccPiLimit( float rot )
     }
     return rot;
 }
-#endif
 
 /*
 ================
 lwmat2lmat
 ================
 */
-#ifdef NON_MATCHING // 0043ade0 lwmat2lmat__FPA4_fi
 void lwmat2lmat( float (*lmat)[4], int type )
 {
     float ltrans[4];
@@ -1462,7 +1427,6 @@ void lwmat2lmat( float (*lmat)[4], int type )
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -1513,23 +1477,23 @@ void ccSetMat2Rot( float (*mat)[4], float *rot )
 mov2rot
 ================
 */
-#ifdef NON_MATCHING // 0043b000 mov2rot__FPfPfPf
+#ifdef NON_MATCHING // 0043b000 mov2rot__FPfPfPf OPEN: unwritten, call set: stand-in body, not yet reconstructed
 static void mov2rot( float *mov, float *rot ) /* from the debug info: check the parameter types */
 {
-    float zd;                                // $f25
-    float yd;                                // $f24
-    float xd;                                // $f23
-    float zz;                                // $f22
-    float yy;                                // $f21
-    float xx;                                // $f20
-    float zz1;                               // sp+176
-    float yy1;                               // sp+176
-    float xx1;                               // sp+176
-    float zz0;                               // sp+176
-    float yy0;                               // sp+176
-    float xx0;                               // sp+176
-    float lrot[4];                           // sp+160
-    float lvec[4];                           // sp+144
+    float zd;
+    float yd;
+    float xd;
+    float zz;
+    float yy;
+    float xx;
+    float zz1;
+    float yy1;
+    float xx1;
+    float zz0;
+    float yy0;
+    float xx0;
+    float lrot[4];
+    float lvec[4];
     float lmat[4][4];                        // sp+80
     // TODO
 }
@@ -1625,12 +1589,12 @@ ccEnemyBrPart::move
 #ifdef NON_MATCHING // 0043b620 move__13ccEnemyBrPartFv
 void ccEnemyBrPart::move()
 {
-    float lpp[4];                            // sp+48
-    float lrate;                             // sp+64
-    float lrad;                              // sp+64
+    float lpp[4];
+    float lrate;
+    float lrad;
     //S *s;                                  // v0
-    float hrf;                               // sp+64
-    float hrw;                               // sp+64
+    float hrf;
+    float hrw;
     // TODO
 }
 #endif
@@ -1687,18 +1651,15 @@ void ccEnemyBrPart::explode()
 ccEnemyBreath::ccEnemyBreath
 ================
 */
-#ifdef NON_MATCHING // 0043bcf0 __ct__13ccEnemyBreathFv
 ccEnemyBreath::ccEnemyBreath()
 {
 }
-#endif
 
 /*
 ================
 ccEnemyBreath::~ccEnemyBreath
 ================
 */
-#ifdef NON_MATCHING // 0043bd00 __dt__13ccEnemyBreathFv
 ccEnemyBreath::~ccEnemyBreath()
 {
     ccEnemyBrPart *bp;
@@ -1715,7 +1676,6 @@ ccEnemyBreath::~ccEnemyBreath()
         bp = bp1;
     }
 }
-#endif
 
 /*
 ================
@@ -1758,7 +1718,6 @@ void ccEnemyBreath::initBreath( ccEnemyBrInfo *bi )
 ccEnemyBreath::ctrlBreath
 ================
 */
-#ifdef NON_MATCHING // 0043bee0 ctrlBreath__13ccEnemyBreathFv
 void ccEnemyBreath::ctrlBreath()
 {
     ccEnemyBrPart *bp;
@@ -1783,14 +1742,13 @@ void ccEnemyBreath::ctrlBreath()
         bp = bp->next;
     }
 }
-#endif
 
 /*
 ================
 ccEnemyBreath::setBreath
 ================
 */
-#ifdef NON_MATCHING // 0043bfe0 setBreath__13ccEnemyBreathFP14ccEnemyBrParamP10ccEntryObj
+#ifdef NON_MATCHING // 0043bfe0 setBreath__13ccEnemyBreathFP14ccEnemyBrParamP10ccEntryObj MATCH-PENDING: R17, byte-exact but census: locals i, bp, lrate, lnum are not in retail
 void ccEnemyBreath::setBreath( ccEnemyBrParam *pa, ccEntryObj *en )
 {
     ccEnemy *len;
@@ -1830,7 +1788,6 @@ void ccEnemyBreath::setBreath( ccEnemyBrParam *pa, ccEntryObj *en )
 entryBoxRadiate
 ================
 */
-#ifdef NON_MATCHING // 0043c140 entryBoxRadiate__FP6ccChar
 ccPrimRadiate *entryBoxRadiate( ccChar *user )
 {
     ccPrimRadiate *pp;
@@ -1838,7 +1795,6 @@ ccPrimRadiate *entryBoxRadiate( ccChar *user )
     pp = new ccGimBoxRad( boxRadInfo, user );
     return pp;
 }
-#endif
 
 /*
 ================
@@ -1848,9 +1804,9 @@ ccGimBoxRad::ctrl
 #ifdef NON_MATCHING // 0043c1b0 ctrl__11ccGimBoxRadFv
 void ccGimBoxRad::ctrl()
 {
-    unsigned int col1;                       // v0
-    unsigned int col0;                       // s1
-    unsigned int hsv;                        // v0
+    unsigned int col1;
+    unsigned int col0;
+    unsigned int hsv;
     // TODO
 }
 #endif
@@ -1863,9 +1819,9 @@ ccEnemyWeaponRad::ctrl
 #ifdef NON_MATCHING // 0043c600 ctrl__16ccEnemyWeaponRadFv
 void ccEnemyWeaponRad::ctrl()
 {
-    unsigned int col1;                       // v0
-    unsigned int col0;                       // s2
-    unsigned int hsv;                        // s1
+    unsigned int col1;
+    unsigned int col0;
+    unsigned int hsv;
     // TODO
 }
 #endif
@@ -1875,7 +1831,7 @@ void ccEnemyWeaponRad::ctrl()
 ccEnemyWeapon::ccEnemyWeapon
 ================
 */
-#ifdef NON_MATCHING // 0043c970 __ct__13ccEnemyWeaponFP13ccEnemyWpInfoP10ccEntryObj
+#ifdef NON_MATCHING // 0043c970 __ct__13ccEnemyWeaponFP13ccEnemyWpInfoP10ccEntryObj OPEN: unwritten, call set: stand-in body, not yet reconstructed
 ccEnemyWeapon::ccEnemyWeapon( ccEnemyWpInfo *wi, ccEntryObj *op )
 {
     // TODO
@@ -1887,7 +1843,7 @@ ccEnemyWeapon::ccEnemyWeapon( ccEnemyWpInfo *wi, ccEntryObj *op )
 ccEnemyWeapon::~ccEnemyWeapon
 ================
 */
-#ifdef NON_MATCHING // 0043cc30 __dt__13ccEnemyWeaponFv
+#ifdef NON_MATCHING // 0043cc30 __dt__13ccEnemyWeaponFv OPEN: unwritten, call set: stand-in body, not yet reconstructed
 ccEnemyWeapon::~ccEnemyWeapon()
 {
     // TODO
@@ -1902,8 +1858,8 @@ ccEnemyWeapon::init
 #ifdef NON_MATCHING // 0043cda0 init__13ccEnemyWeaponFi
 void ccEnemyWeapon::init( int stype )
 {
-    int i;                                   // s0
-    ccEnemyCell *lc;                         // v0
+    int i;
+    ccEnemyCell *lc;
     // TODO
 }
 #endif
@@ -1916,14 +1872,14 @@ ccEnemyWeapon::setEdgeRate
 #ifdef NON_MATCHING // 0043ce60 setEdgeRate__13ccEnemyWeaponFv
 void ccEnemyWeapon::setEdgeRate()
 {
-    int ax;                                  // s1
-    int i;                                   // s0
-    float wl;                                // $f21
-    float zl;                                // sp+128
-    float yl;                                // $f20
-    float xl;                                // sp+128
-    float lv1[4];                            // sp+112
-    float lv0[4];                            // sp+96
+    int ax;
+    int i;
+    float wl;
+    float zl;
+    float yl;
+    float xl;
+    float lv1[4];
+    float lv0[4];
     // TODO
 }
 #endif
@@ -1948,12 +1904,12 @@ ccEnemyWeapon::initCellColorHSV
 #ifdef NON_MATCHING // 0043d190 initCellColorHSV__13ccEnemyWeaponFP11ccEnemyCell
 void ccEnemyWeapon::initCellColorHSV( ccEnemyCell *lc )
 {
-    float rate;                              // sp+96
-    float per1;                              // sp+96
-    float per0;                              // sp+96
-    int i;                                   // s2
-    unsigned int hsv;                        // s1
-    ccPrimVert *lv;                          // s0
+    float rate;
+    float per1;
+    float per0;
+    int i;
+    unsigned int hsv;
+    ccPrimVert *lv;
     // TODO
 }
 #endif
@@ -1966,8 +1922,8 @@ ccEnemyWeapon::getNewCell
 #ifdef NON_MATCHING // 0043d2c0 getNewCell__13ccEnemyWeaponFv
 ccEnemyCell *ccEnemyWeapon::getNewCell()
 {
-    int i;                                   // a1
-    ccEnemyCell *lc;                         // s0
+    int i;
+    ccEnemyCell *lc;
     // TODO
 }
 #endif
@@ -1980,16 +1936,16 @@ ccEnemyWeapon::interpolateCell
 #ifdef NON_MATCHING // 0043d3b0 interpolateCell__13ccEnemyWeaponFv
 void ccEnemyWeapon::interpolateCell()
 {
-    int inum;                                // sp+176
-    float rate;                              // $f20
-    ccPrimVert *lvp;                         // a1
-    ccEnemyCell *lnext;                      // v0
-    ccEnemyCell *lpre;                       // s0
-    ccEnemyCell *icp;                        // v0
-    int j;                                   // s0
+    int inum;
+    float rate;
+    ccPrimVert *lvp;
+    ccEnemyCell *lnext;
+    ccEnemyCell *lpre;
+    ccEnemyCell *icp;
+    int j;
     int i;                                   // fp
-    ccEnemyCell * lc[4];                     // sp+224
-    ccEnemyCell *lcp;                        // a0
+    ccEnemyCell * lc[4];
+    ccEnemyCell *lcp;
     // TODO
 }
 #endif
@@ -2002,9 +1958,9 @@ ccEnemyWeapon::makePacketCell
 #ifdef NON_MATCHING // 0043d720 makePacketCell__13ccEnemyWeaponFP10ccPrimVerti
 void ccEnemyWeapon::makePacketCell( ccPrimVert *lv0, int k )
 {
-    unsigned int kick;                       // v0
-    ccPrimVert *lv2;                         // s0
-    ccPrimVert *lv1;                         // v0
+    unsigned int kick;
+    ccPrimVert *lv2;
+    ccPrimVert *lv1;
     //S *s;                                  // v0
     // TODO
 }
@@ -2018,13 +1974,13 @@ ccEnemyWeapon::setCell
 #ifdef NON_MATCHING // 0043db50 setCell__13ccEnemyWeaponFv
 void ccEnemyWeapon::setCell()
 {
-    ccPrimVert *lv1;                         // v0
-    ccPrimVert *lv0;                         // a1
-    int i;                                   // s1
+    ccPrimVert *lv1;
+    ccPrimVert *lv0;
+    int i;
     float lmat[4][4];                        // sp+112
-    float lpos[4];                           // sp+96
-    ccPrimVert *lv;                          // v0
-    ccEnemyCell *lc;                         // s0
+    float lpos[4];
+    ccPrimVert *lv;
+    ccEnemyCell *lc;
     // TODO
 }
 #endif
@@ -2037,13 +1993,13 @@ ccEnemyWeapon::ctrlCell
 #ifdef NON_MATCHING // 0043de90 ctrlCell__13ccEnemyWeaponFv
 void ccEnemyWeapon::ctrlCell()
 {
-    float af;                                // sp+112
-    unsigned int ai;                         // v0
-    ccPrimVert *lv;                          // s4
-    int ac;                                  // s3
-    int j;                                   // s2
-    int i;                                   // s1
-    ccEnemyCell *lc;                         // s0
+    float af;
+    unsigned int ai;
+    ccPrimVert *lv;
+    int ac;
+    int j;
+    int i;
+    ccEnemyCell *lc;
     // TODO
 }
 #endif
@@ -2056,14 +2012,14 @@ ccEnemyWeapon::dispCell
 #ifdef NON_MATCHING // 0043e110 dispCell__13ccEnemyWeaponFv
 void ccEnemyWeapon::dispCell()
 {
-    int kick;                                // v0
-    int c_edge;                              // s2
-    ccEnemyCell *c_cell;                     // s3
-    int pnum;                                // s2
-    int j;                                   // s1
-    int i;                                   // s0
-    ccPrimVert *lv;                          // v0
-    ccEnemyCell *lc;                         // v0
+    int kick;
+    int c_edge;
+    ccEnemyCell *c_cell;
+    int pnum;
+    int j;
+    int i;
+    ccPrimVert *lv;
+    ccEnemyCell *lc;
     // TODO
 }
 #endif
@@ -2076,13 +2032,13 @@ ccEnemyWeapon::ctrlRadiate
 #ifdef NON_MATCHING // 0043e3f0 ctrlRadiate__13ccEnemyWeaponFv
 void ccEnemyWeapon::ctrlRadiate()
 {
-    ccPrimVert *lv1;                         // v0
-    ccPrimVert *lv0;                         // a1
-    int i;                                   // s0
+    ccPrimVert *lv1;
+    ccPrimVert *lv0;
+    int i;
     float lmat[4][4];                        // sp+272
-    float lpos[4];                           // sp+256
-    ccPrimVert *lv;                          // v0
-    ccEnemyCell llc;                         // sp+48
+    float lpos[4];
+    ccPrimVert *lv;
+    ccEnemyCell llc;
     // TODO
 }
 #endif
@@ -2095,7 +2051,7 @@ ccEnemyWeapon::checkWeapon
 #ifdef NON_MATCHING // 0043e680 checkWeapon__13ccEnemyWeaponFii
 unsigned char ccEnemyWeapon::checkWeapon( int lact, int latk )
 {
-    unsigned char ret;                       // v0
+    unsigned char ret;
     // TODO
 }
 #endif
@@ -2105,12 +2061,12 @@ unsigned char ccEnemyWeapon::checkWeapon( int lact, int latk )
 ccEnemyWeaponCtrl::ccEnemyWeaponCtrl
 ================
 */
-#ifdef NON_MATCHING // 0043e760 __ct__17ccEnemyWeaponCtrlFiP13ccEnemyWpInfoP10ccEntryObj
+#ifdef NON_MATCHING // 0043e760 __ct__17ccEnemyWeaponCtrlFiP13ccEnemyWpInfoP10ccEntryObj OPEN: unwritten, call set: stand-in body, not yet reconstructed
 ccEnemyWeaponCtrl::ccEnemyWeaponCtrl( int wn, ccEnemyWpInfo *wi, ccEntryObj *op )
 {
-    int i;                                   // s1
-    ccEnemyWeapon *pre;                      // s0
-    ccEnemyWeapon *lwp;                      // v0
+    int i;
+    ccEnemyWeapon *pre;
+    ccEnemyWeapon *lwp;
     // TODO
 }
 #endif
@@ -2120,12 +2076,12 @@ ccEnemyWeaponCtrl::ccEnemyWeaponCtrl( int wn, ccEnemyWpInfo *wi, ccEntryObj *op 
 ccEnemyWeaponCtrl::~ccEnemyWeaponCtrl
 ================
 */
-#ifdef NON_MATCHING // 0043e850 __dt__17ccEnemyWeaponCtrlFv
+#ifdef NON_MATCHING // 0043e850 __dt__17ccEnemyWeaponCtrlFv OPEN: unwritten, call set: stand-in body, not yet reconstructed
 ccEnemyWeaponCtrl::~ccEnemyWeaponCtrl()
 {
-    int i;                                   // s1
-    ccEnemyWeapon *lwpn;                     // s0
-    ccEnemyWeapon *lwp;                      // v0
+    int i;
+    ccEnemyWeapon *lwpn;
+    ccEnemyWeapon *lwp;
     // TODO
 }
 #endif
@@ -2138,10 +2094,10 @@ ccEnemyWeaponCtrl::ctrl
 #ifdef NON_MATCHING // 0043e900 ctrl__17ccEnemyWeaponCtrlFP10ccEntryObj
 void ccEnemyWeaponCtrl::ctrl( ccEntryObj *lobj )
 {
-    int st;                                  // v0
-    int i;                                   // s2
-    ccEnemyWeapon *lwp;                      // s1
-    ccEnemy *ene;                            // s0
+    int st;
+    int i;
+    ccEnemyWeapon *lwp;
+    ccEnemy *ene;
     // TODO
 }
 #endif
@@ -2154,11 +2110,11 @@ ccEnemyWeaponCtrl::note
 #ifdef NON_MATCHING // 0043eae0 note__17ccEnemyWeaponCtrlFP10ccEntryObjP9ccAnmNote
 void ccEnemyWeaponCtrl::note( ccEntryObj *lobj, ccAnmNote *note )
 {
-    int i;                                   // s2
-    int sw;                                  // a3
-    int afw;                                 // a1
-    ccEnemyWeapon *lwp;                      // s1
-    ccEnemy *ene;                            // s0
+    int i;
+    int sw;
+    int afw;
+    ccEnemyWeapon *lwp;
+    ccEnemy *ene;
     // TODO
 }
 #endif
