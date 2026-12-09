@@ -32,7 +32,8 @@ if [ $fresh = 0 ] && [ -f "$out" ]; then
     [ "$state" = "search failed" ] || done_row["$u $sym"]="$words"$'\t'"$u"$'\t'"$sym"$'\t'"$words"$'\t'"$base"$'\t'"$best"$'\t'"$state"
   done < <(grep -v '^#' "$out")
 fi
-# register/schedule residues only, fewest differing words first
+# register/schedule residues only, fewest differing words first; not the walls `uninit` has proven to be the
+# compiler's uninitialized byte (their park note names it), which no source change settles
 queue=() skipped=0 kept=()
 while IFS=$'\t' read -r u sym words; do
   r=${done_row["$u $sym"]}
@@ -40,7 +41,7 @@ while IFS=$'\t' read -r u sym words; do
   [ $prep_only = 1 ] && [ -n "$r" ] && echo "  changed since its search: $u $sym"
   if tools/scripts/permute "$u" "$sym" >"build/permute/$sym.prepare.log" 2>&1; then queue+=("$u $sym $words")
   else skipped=$((skipped + 1)); echo "  cannot prepare: $u $sym (build/permute/$sym.prepare.log)"; fi
-done < <(awk -F'\t' '$4 ~ /^register\/schedule/ && $5 !~ /MATCH-PENDING/ { split($3, w, "/"); print w[1] "\t" $1 "\t" $2 "\t" $3 }' \
+done < <(awk -F'\t' '$4 ~ /^register\/schedule/ && $5 !~ /MATCH-PENDING|`uninit`/ { split($3, w, "/"); print w[1] "\t" $1 "\t" $2 "\t" $3 }' \
          build/walls.tsv | sort -n | cut -f2-)
 n=${#queue[@]}
 echo "overnight: $n functions to search, ${#kept[@]} already searched (kept), $skipped cannot be prepared"
