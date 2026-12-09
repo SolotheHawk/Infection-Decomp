@@ -112,6 +112,70 @@ inline void ccBoss08::_EntrySeedTargets()
     }
 }
 
+// invented name: a point on the cubic Bezier curve p0..p3 at t
+static inline void ccCalcBezier( float *p, float *p0, float *p1, float *p2,
+                                 float *p3, float t )
+{
+    float s = 1.0f - t;
+    float b0 = s * s * s;
+    float b1 = 3.0f * s * s * t;
+    float b2 = 3.0f * s * t * t;
+    float b3 = t * t * t;
+
+    p[0] = p0[0] * b0 + p1[0] * b1 + p2[0] * b2 + p3[0] * b3;
+    p[1] = p0[1] * b0 + p1[1] * b1 + p2[1] * b2 + p3[1] * b3;
+    p[2] = p0[2] * b0 + p1[2] * b1 + p2[2] * b2 + p3[2] * b3;
+    p[3] = 1.0f;
+}
+
+// invented name: moves tpos by dist behind tdirc and height up
+static inline void ccCalcOffsetPos( float *p, float *tpos, float tdirc,
+                                    float dist, float height )
+{
+    float offset[4];
+    float mat[4][4];
+    float tposP[4];
+
+    ccVu0ClearVector( offset );
+    offset[0] = dist;
+    offset[2] = height;
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+    sceVu0RotMatrixZ( mat, mat, tdirc );
+    sceVu0ApplyMatrix( offset, mat, offset );
+    ccTransPosW2P( tposP, tpos );
+    sceVu0AddVector( p, tposP, offset );
+    ccTransPosP2W( p, p );
+}
+
+// invented name: asks the menu to run an in-battle event stream (retail loads
+// ccMenu once for the five stores)
+static inline void ccRequestBossStream( ccMenuCtrl *menu, int num, int flag )
+{
+    menu->streamNum = num;
+    menu->streamFlag = flag;
+    menu->openReqNum = 0x104a;
+    menu->mode = 0;
+    menu->firstTime = 1;
+}
+
+// invented name: takes the seeds in play off the target list
+inline void ccBoss08::_EraseSeedTargets()
+{
+    ccBoss08Seed *s;
+    int i;
+
+    s = m_seedTbl;
+    for ( i = 0; i < 8; i++ )
+    {
+        if ( !s->CheckExit() )
+        {
+            s->EraseCmndTarget();
+        }
+        s++;
+    }
+}
+
 ccBoss08 *ccBoss08::cmn_thisPtr;
 
 static char *boss08AnmTbl[22] =
@@ -1078,7 +1142,57 @@ ccBoss08::OnThinkBodyPress
 #ifdef NON_MATCHING // 004a8ee0 OnThinkBodyPress__8ccBoss08Fv
 void ccBoss08::OnThinkBodyPress()
 {
-    // TODO
+    float tpos[4];
+    float offset[4];
+    float mat[4][4];
+    float param[4];
+    float p1[4];
+    float p2[4];
+
+    ccVu0ClearVector( offset );
+    sceVu0UnitMatrix( mat );
+    sceVu0CopyVector( tpos, targetPos );
+    if ( ccCheckTarget( targetChar ) )
+    {
+        targetChar->EntryAffect( this, 5, 30000, 0, 0 );
+    }
+    switch ( actProccess )
+    {
+    case 0:
+        if ( anmStatus || anm->frameNow == 0 )
+        {
+            _InitPress();
+            moveSpd = 0;
+            ccVu0ClearVector( moveVector );
+            actProccess++;
+        }
+        break;
+    case 1:
+        if ( targetDist < 50.0f )
+        {
+            if ( ccCheckTarget( targetChar ) )
+            {
+                targetChar->EntryAffect( this, 1, 0, 0, 0 );
+            }
+            sceVu0CopyVector( pos, tpos );
+            param[0] = 1.0f;
+            param[1] = 0.3f;
+            param[2] = 20.0f;
+            ccBossEffAutoSamonRingCreate( tpos, dirc, param, 203 );
+        }
+        else
+        {
+            sceVu0CopyVector( p1, m_prevPressPos );
+            sceVu0CopyVector( p2, tpos );
+            p1[2] += 500.0f;
+            p2[2] += 500.0f;
+            ccCalcBezier( pos, m_prevPressPos, p1, p2, tpos, m_splineTime );
+            ccTransPosW2P( posP, pos );
+            CalcTargetInfo();
+            m_splineTime += 0.03f;
+        }
+        break;
+    }
 }
 #endif
 
@@ -1090,7 +1204,72 @@ ccBoss08::OnThinkDie
 #ifdef NON_MATCHING // 004a91f0 OnThinkDie__8ccBoss08Fv
 void ccBoss08::OnThinkDie()
 {
-    // TODO
+    float p[4];
+    float d[4];
+    float offset[4];
+    int count;
+    float cp[4];
+
+    switch ( actProccess )
+    {
+    case 0:
+        EraseCmndTarget();
+        _EraseSeedTargets();
+        LockPlayer( 0 );
+        m_bossEff = ccGetBossEffAdrs( ccBossEffDeadCreate( pos, 0, 0 ) );
+        dirc[2] = centerDirc;
+        sceVu0CopyVector( p, pos );
+        sceVu0CopyVector( d, dirc );
+        ccVu0ClearVector( offset );
+        offset[0] = 2000.0f;
+        offset[2] = 50.0f;
+        p[2] = 200.0f;
+        OnMagicCamera( p, d, offset, 3 );
+        m_pauseCntDownFlag = 1;
+        m_stageEff = -1;
+        actProccess++;
+        break;
+    case 1:
+        count = actCount++;
+        if ( count >= 60 )
+        {
+            cameraGetPos( cp, camID );
+            ccCalcOffsetPos( cp, cp, centerDirc, 10.0f, 0.0f );
+            cameraSetPos( cp, camID );
+        }
+        if ( count == 150 )
+        {
+            m_stageEff = scFadeDef->EntryFlash3( 90, 3000, 1, 0x80ffffff, 0.0f,
+                                                 0.0f, 512.0f, 384.0f );
+        }
+        if ( m_bossEff && !m_bossEff->m_bEnabled )
+        {
+            m_bossEff = 0;
+        }
+        if ( count >= 250 )
+        {
+            scFadeDef->DeleteFade( m_stageEff );
+            ccRequestBossStream( ccMenu, 100, 512 );
+            OffDraw();
+            actProccess++;
+        }
+        break;
+    case 2:
+        if ( ccMenu->CheckMenuType() == -1 )
+        {
+            OnExit();
+            ccDeleteCmnd( this );
+            if ( bossCam )
+            {
+                changeCamera( 2 );
+            }
+            else
+            {
+                changeCamera( 1 );
+            }
+        }
+        break;
+    }
 }
 #endif
 

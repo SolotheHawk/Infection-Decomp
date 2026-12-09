@@ -71,6 +71,7 @@ public:
     void _SetEntrySeedNum( int num ); // invented: inline, boss08.cpp
     void _ShotSeed( int num ); // invented: inline, boss08.cpp
     void _EntrySeedTargets(); // invented: inline, boss08.cpp
+    void _EraseSeedTargets(); // invented: inline, boss08.cpp
     void _SetJump( float d ); // invented: inline, boss08.cpp
     void _ChangeVibeType( int n );
     void SendMessage( ccBoss08Seed *seedPtr, int msg );
