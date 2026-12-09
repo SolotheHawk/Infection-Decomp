@@ -419,7 +419,6 @@ ccBoss06::Action
 */
 void ccBoss06::Action()
 {
-    // TODO
 }
 
 /*
