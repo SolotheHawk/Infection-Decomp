@@ -653,15 +653,53 @@ int ccBoss04::OnIceBreak()
 ccBoss04::OnThunderStorm
 ================
 */
-#ifdef NON_MATCHING // 00494cc0 OnThunderStorm__8ccBoss04Fv
+#ifdef NON_MATCHING // 00494cc0 OnThunderStorm__8ccBoss04Fv OPEN: 78 of 142 words, register/schedule: retail loads EntryFlash's float arguments in another order and has no nop between the constants (the same wall as OnThinkWave); every later word shifts by one
 int ccBoss04::OnThunderStorm()
 {
-    float offset[4];                         // sp+80
-    float d[4];                              // sp+64
-    float vp[4];                             // sp+48
-    float tpos[4];                           // sp+32
-    int id;                                  // v0
-    // TODO
+    float tpos[4];
+    float vp[4];
+    float d[4];
+    float offset[4];
+    int id;
+
+    sceVu0CopyVector( tpos, targetPos );
+    switch ( actSubProccess )
+    {
+    case 0:
+        if ( actSubCount++ == 0 )
+        {
+            ccBossEffMagicSquareCreate( pos, 1 );
+        }
+        else if ( actSubCount == 30 )
+        {
+            tpos[2] = 1000.0f;
+            id = ccBossEffThunderStormCreate( targetPos, 200.0f, 16 );
+            m_effMagic = ccGetBossEffAdrs( id );
+            actSubProccess++;
+            actSubCount = 0;
+            OffDraw();
+            scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f,
+                                   384.0f );
+            sceVu0CopyVector( vp, targetPos );
+            sceVu0CopyVector( d, dirc );
+            ccVu0ClearVector( offset );
+            offset[0] = 1500.0f;
+            offset[2] = 100.0f;
+            vp[2] += 200.0f;
+            OnMagicCamera( vp, d, offset, 3 );
+        }
+        break;
+    case 1:
+        if ( !m_effMagic->m_bEnabled )
+        {
+            ccBossSkillDamage( this, pos, 17 );
+            OnDraw();
+            OffMagicCamera( 0 );
+            return 1;
+        }
+        break;
+    }
+    return 0;
 }
 #endif
 
