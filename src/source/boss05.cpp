@@ -87,6 +87,39 @@ static int boss05EpitaphActTbl[26] =
     19, -1,
 };
 
+// invented name: puts a brother at a master-relative offset (retail inlines it
+// into OnThinkDead)
+static inline void ccBoss05PlaceBrother( ccBoss05Brother *br, float *offset )
+{
+    ( (ccBoss05 *)br->master )->TransPosB2W( br->pos, offset );
+    sceVu0CopyVector( br->m_posB, offset );
+}
+
+// invented name: puts the camera at offset (rotated by d) from the view point
+// and switches to it (retail inlines it into OnThinkDead; compare
+// ccBoss07::OnMagicCamera)
+static inline void ccBoss05DeadCamera( float *vp, float *d, float *offset )
+{
+    float mat[4][4];
+    float cp[4];
+    float op[4];
+    float vpP[4];
+    float cpP[4];
+
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+    sceVu0RotMatrixX( mat, mat, d[0] );
+    sceVu0RotMatrixY( mat, mat, d[1] );
+    sceVu0RotMatrixZ( mat, mat, d[2] );
+    sceVu0ApplyMatrix( op, mat, offset );
+    ccTransPosW2P( vpP, vp );
+    sceVu0AddVector( cpP, op, vpP );
+    ccTransPosP2W( cp, cpP );
+    changeCamera( 3 );
+    cameraSetPos( cp, 3 );
+    cameraSetView( vp, 3 );
+}
+
 // invented names: take a character's position and direction
 static inline void ccBoss05CopyPos( ccBoss05 *b, ccChar *ch )
 {
@@ -666,13 +699,57 @@ ccBoss05::OnThinkDead
 #ifdef NON_MATCHING // 004989f0 OnThinkDead__8ccBoss05Fv
 void ccBoss05::OnThinkDead()
 {
-    float dirc[4];                           // sp+192
-    float offset[4];                         // sp+176
-    float vp[4];                             // sp+160
-    float mat[4][4];                         // sp+96
-    float d;                                 // $f20
-    float posB[4];                           // sp+80
-    // TODO
+    float posB[4];
+    float d;
+    float mat[4][4];
+    float vp[4];
+    float offset[4];
+    float dirc[4];
+
+    switch ( actProccess )
+    {
+    case 0:
+        OffBodyHit();
+        m_brotherP->Order( 14 );
+        m_brotherM->Order( 14 );
+        d = centerDirc;
+        d = PI / 2 + d;
+        if ( d > PI )
+        {
+            d -= PI * 2;
+        }
+        ccVu0ClearVector( posB );
+        posB[0] = 300.0f;
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, PI / 2 );
+        sceVu0RotMatrixZ( mat, mat, d );
+        sceVu0ApplyMatrix( posB, mat, posB );
+        ccBoss05PlaceBrother( m_brotherP, posB );
+        d = centerDirc - PI / 2;
+        if ( d < -PI )
+        {
+            d += PI * 2;
+        }
+        ccVu0ClearVector( posB );
+        posB[0] = 300.0f;
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, PI / 2 );
+        sceVu0RotMatrixZ( mat, mat, d );
+        sceVu0ApplyMatrix( posB, mat, posB );
+        ccBoss05PlaceBrother( m_brotherM, posB );
+        ccVu0ClearVector( dirc );
+        ccVu0ClearVector( offset );
+        sceVu0CopyVector( vp, pos );
+        offset[0] = 3000.0f;
+        offset[2] = 100.0f;
+        vp[2] += 500.0f;
+        dirc[2] = centerDirc;
+        ccBoss05DeadCamera( vp, dirc, offset );
+        actProccess++;
+        break;
+    case 1:
+        break;
+    }
 }
 #endif
 
