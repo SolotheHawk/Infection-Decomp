@@ -1152,17 +1152,75 @@ void ccBoss04::OnThinkDead()
 ccBoss04::OnThinkSkill
 ================
 */
-#ifdef NON_MATCHING // 00496870 OnThinkSkill__8ccBoss04Fv
 void ccBoss04::OnThinkSkill()
 {
-    int s[3];                                // sp+96
-    float height;                            // $f20
-    float offset[4];                         // sp+80
-    float d[4];                              // sp+64
-    float vp[4];                             // sp+48
-    // TODO
+    float vp[4];
+    float d[4];
+    float offset[4];
+    float height;
+
+    ccSetDirc( &dirc[2], targetDirc, 256 );
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+        }
+        else
+        {
+            height = 200.0f;
+            sceVu0CopyVector( vp, targetPos );
+            vp[2] = height;
+            ccVu0ClearVector( d );
+            d[2] = targetDirc;
+            ccVu0ClearVector( offset );
+            offset[0] = 1000.0f;
+            OnMagicCamera( vp, d, offset, 3 );
+            {
+                int s[3] = { 157, 158, 160 };
+
+                m_skillID = s[abs( ccRand() % 3 )];
+                m_effStart = effSkillStart( this, m_skillID, 0, 0 );
+            }
+            EraseCmndTarget();
+            LockPlayer( 1 );
+            actProccess++;
+        }
+        break;
+    case 1:
+        if ( m_effStart && m_effStart->endFlag )
+        {
+            m_effStart = 0;
+        }
+        if ( actCount++ >= 30 && m_effStart == 0 )
+        {
+            EntryCmndTarget();
+            ccItemSkillCompel( this, targetChar, m_skillID, 0 );
+            EraseCmndTarget();
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 2:
+        if ( actCount++ == 50 )
+        {
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 3:
+        if ( actCount++ == 15 )
+        {
+            UnlockPlayer();
+            EntryCmndTarget();
+            changeCamera( 2 );
+            ChangeNextPattern();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
