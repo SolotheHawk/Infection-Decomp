@@ -86,21 +86,100 @@ ccFractionalRgba
 #ifdef NON_MATCHING // 00437dd0 ccFractionalRgba__FUiUif
 unsigned int ccFractionalRgba( unsigned int c0, unsigned int c1, float per )
 {
-    unsigned int ret;                        // v0
-    float af;                                // sp+144
-    int a;                                   // s0
-    int b;                                   // v0
-    int g;                                   // s2
-    int r;                                   // s1
-    int a1;                                  // a2
-    int b1;                                  // s6
-    int g1;                                  // s5
-    int r1;                                  // s4
-    int a0;                                  // v1
-    int b0;                                  // s3
-    int g0;                                  // s2
-    int r0;                                  // s1
-    // TODO
+    int r0;
+    int g0;
+    int b0;
+    int a0;
+    int r1;
+    int g1;
+    int b1;
+    int a1;
+    int r;
+    int g;
+    int b;
+    int a;
+    float af;
+    unsigned int ret;
+
+    r0 = c0 & 0xff;
+    g0 = ( c0 >> 8 ) & 0xff;
+    b0 = ( c0 >> 16 ) & 0xff;
+    a0 = ( c0 >> 24 ) & 0xff;
+    r1 = c1 & 0xff;
+    g1 = ( c1 >> 8 ) & 0xff;
+    b1 = ( c1 >> 16 ) & 0xff;
+    a1 = ( c1 >> 24 ) & 0xff;
+
+    if ( a0 < a1 )
+    {
+        a = (int)( (float)( a1 - a0 ) * per + (float)a0 );
+    }
+    else
+    {
+        a = (int)( (float)( a0 - a1 ) * per + (float)a1 );
+    }
+    if ( a < 0 )
+    {
+        a = 0;
+    }
+    if ( a > 255 )
+    {
+        a = 255;
+    }
+
+    if ( r0 < r1 )
+    {
+        r = (int)( (float)( r1 - r0 ) * per + (float)r0 );
+    }
+    else
+    {
+        r = (int)( (float)( r0 - r1 ) * per + (float)r1 );
+    }
+    if ( r < 0 )
+    {
+        r = 0;
+    }
+    if ( r > 255 )
+    {
+        r = 255;
+    }
+
+    if ( g0 < g1 )
+    {
+        g = (int)( (float)( g1 - g0 ) * per + (float)g0 );
+    }
+    else
+    {
+        g = (int)( (float)( g0 - g1 ) * per + (float)g1 );
+    }
+    if ( g < 0 )
+    {
+        g = 0;
+    }
+    if ( g > 255 )
+    {
+        g = 255;
+    }
+
+    if ( b0 < b1 )
+    {
+        b = (int)( (float)( b1 - b0 ) * per + (float)b0 );
+    }
+    else
+    {
+        b = (int)( (float)( b0 - b1 ) * per + (float)b1 );
+    }
+    if ( b < 0 )
+    {
+        b = 0;
+    }
+    if ( b > 255 )
+    {
+        b = 255;
+    }
+
+    ret = r | ( g << 8 ) | ( b << 16 ) | ( a << 24 );
+    return ret;
 }
 #endif
 
@@ -112,14 +191,42 @@ ccFractionalHsv
 #ifdef NON_MATCHING // 004380c0 ccFractionalHsv__FUiff
 unsigned int ccFractionalHsv( unsigned int c0, float per0, float per1 )
 {
-    unsigned int col;                        // v0
-    unsigned int hsv;                        // v0
-    float af;                                // $f1
-    int a;                                   // s1
-    int v;                                   // s0
-    int s;                                   // s3
-    int h;                                   // s2
-    // TODO
+    int h;
+    int s;
+    int v;
+    int a;
+    float af;
+    unsigned int hsv;
+    unsigned int col;
+
+    v = c0 & 0xff;
+    s = ( c0 >> 8 ) & 0xff;
+    h = ( c0 >> 16 ) & 0xff;
+    a = ( c0 >> 24 ) & 0xff;
+
+    s = (int)( af = s * ( 1.4f - per0 ) );
+    if ( s < 0 )
+    {
+        s = 0;
+    }
+    if ( s > 255 )
+    {
+        s = 255;
+    }
+
+    a = (int)( af = a * per1 );
+    if ( a < 0 )
+    {
+        a = 0;
+    }
+    if ( a > 255 )
+    {
+        a = 255;
+    }
+
+    hsv = v | ( s << 8 ) | ( h << 16 );
+    col = hsv2rgb( hsv );
+    return col | ( a << 24 );
 }
 #endif
 
@@ -131,12 +238,21 @@ eneSplineB
 #ifdef NON_MATCHING // 004381d0 eneSplineB__FPfPfPfPfPff
 void eneSplineB( float *dp, float *p0, float *p1, float *p2, float *p3, float t )
 {
-    float T;                                 // $f1
-    float b3;                                // $f5
-    float b2;                                // $f4
-    float b1;                                // $f3
-    float b0;                                // $f2
-    // TODO
+    float b0;
+    float b1;
+    float b2;
+    float b3;
+    float T;
+
+    T = 1.0f - t;
+    b0 = T * T * T;
+    b1 = t * ( 3.0f * T * T );
+    b2 = t * ( 3.0f * T * t );
+    b3 = t * t * t;
+    dp[0] = p0[0] * b0 + p1[0] * b1 + p2[0] * b2 + p3[0] * b3;
+    dp[1] = p0[1] * b0 + p1[1] * b1 + p2[1] * b2 + p3[1] * b3;
+    dp[2] = p0[2] * b0 + p1[2] * b1 + p2[2] * b2 + p3[2] * b3;
+    dp[3] = 1.0f;
 }
 #endif
 
@@ -148,16 +264,62 @@ eneSplineH
 #ifdef NON_MATCHING // 004382a0 eneSplineH__FPfPfPfPfPfff
 void eneSplineH( float *dp, float *p0, float *p1, float *p2, float *p3, float t, float alpha )
 {
-    float lf;                                // $f22
-    float b3[4];                             // sp+192
-    float b2[4];                             // sp+176
-    float b1[4];                             // sp+160
-    float b0[4];                             // sp+144
-    float m1[4];                             // sp+128
-    float m0[4];                             // sp+112
-    float t3;                                // $f21
-    float t2;                                // $f20
-    // TODO
+    float t2;
+    float t3;
+    float m0[4];
+    float m1[4];
+    float b0[4];
+    float b1[4];
+    float b2[4];
+    float b3[4];
+    float lf;
+
+    t2 = t * t;
+    t3 = t2 * t;
+    lf = ( 1.0f - alpha ) / 2.0f;
+
+    sceVu0SubVector( b0, p1, p0 );
+    sceVu0AddVector( b0, b0, p2 );
+    sceVu0SubVector( m0, b0, p1 );
+    m0[0] *= lf;
+    m0[1] *= lf;
+    m0[2] *= lf;
+
+    sceVu0SubVector( b0, p2, p1 );
+    sceVu0AddVector( b0, b0, p3 );
+    sceVu0SubVector( m1, b0, p2 );
+    m1[0] *= lf;
+    m1[1] *= lf;
+    m1[2] *= lf;
+
+    lf = 2.0f * t3 - 3.0f * t2 + 1.0f;
+    sceVu0CopyVector( b0, p1 );
+    b0[0] *= lf;
+    b0[1] *= lf;
+    b0[2] *= lf;
+
+    lf = t + ( t3 - 2.0f * t2 );
+    sceVu0CopyVector( b1, m0 );
+    b1[0] *= lf;
+    b1[1] *= lf;
+    b1[2] *= lf;
+
+    lf = t3 - t2;
+    sceVu0CopyVector( b2, m1 );
+    b2[0] *= lf;
+    b2[1] *= lf;
+    b2[2] *= lf;
+
+    lf = -2.0f * t3 + 3.0f * t2;
+    sceVu0CopyVector( b3, p2 );
+    b3[0] *= lf;
+    b3[1] *= lf;
+    b3[2] *= lf;
+
+    sceVu0AddVector( dp, b0, b1 );
+    sceVu0AddVector( dp, dp, b2 );
+    sceVu0AddVector( dp, dp, b3 );
+    dp[3] = 1.0f;
 }
 #endif
 
