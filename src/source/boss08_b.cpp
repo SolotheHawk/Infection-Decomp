@@ -1065,48 +1065,277 @@ void ccBoss08_b::OnThinkStarDust()
 ccBoss08_b::OnThinkBodyPress
 ================
 */
-#ifdef NON_MATCHING // 004ae0f0 OnThinkBodyPress__10ccBoss08_bFv
 void ccBoss08_b::OnThinkBodyPress()
 {
-    int bDraw;                               // s2
-    int i;                                   // s2
-    float tposP[4];                          // sp+336
-    float elmPosP[4];                        // sp+320
-    BODYELEMENT_T *elm;                      // s1
-    // float tposP[4];                          // sp+304
-    float d;                                 // $f20
-    float cp[4];                             // sp+288
-    // int i;                                   // a0
-    // BODYELEMENT_T *elm;                      // v1
-    float t;                                 // $f1
-    float vp[4];                             // sp+272
-    // float cp[4];                             // sp+256
-    // int i;                                   // s3
-    // float elmPosP[4];                        // sp+240
-    // float tposP[4];                          // sp+224
-    int half;                                // v0
-    // BODYELEMENT_T *elm;                      // s2
-    // BODYELEMENT_T &elm;                      // s1
-    // float tposP[4];                          // sp+208
-    // float d;                                 // $f20
-    // float d;                                 // $f20
-    // float tposP[4];                          // sp+192
-    // float vp[4];                             // sp+176
-    // float cp[4];                             // sp+160
-    // int i;                                   // s4
-    // int i;                                   // s4
-    // float tposP[4];                          // sp+144
-    // int half;                                // s3
-    float p2centerDirc;                      // $f20
-    // float d;                                 // $f21
-    BODYELEMENT_T *tbl;                      // s2
-    // float tposP[4];                          // sp+128
-    // float tposP[4];                          // sp+112
-    // float d;                                 // $f20
-    int count;                               // s1
-    // TODO
+    int count;
+
+    count = actCount++;
+    switch ( actProccess )
+    {
+    case 0:
+        if ( count == 0 )
+        {
+            targetChar = SelectTarget( 0, 999999.0f );
+            if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead )
+            {
+                ExecPattern( 2, -1, 0, 0 );
+            }
+            else
+            {
+                float tposP[4];
+                float d;
+
+                CalcTargetInfo();
+                LockPlayer( 1 );
+                EraseCmndTarget();
+                ccTransPosW2P( tposP, targetPos );
+                d = ccGetDirc( tposP, centerPosP );
+                ccCalcOffsetPos( actPos, targetPos, d, 500.0f, 0.0f );
+                actCount = 0;
+                actProccess++;
+            }
+        }
+        break;
+    case 1:
+    {
+        float tposP[4];
+
+        ccTransPosW2P( tposP, actPos );
+        moveDirc = ccGetDirc( posP, tposP );
+        moveSpd = 100.0f;
+        if ( ccGetDist( posP, tposP ) <= 130.0f )
+        {
+            BODYELEMENT_T *tbl;
+            float d;
+            float p2centerDirc;
+            int half;
+            float tposP[4];
+
+            tbl = m_aiElements;
+            half = 8;
+            ccTransPosW2P( tposP, targetPos );
+            p2centerDirc = ccGetDirc( tposP, centerPosP );
+            for ( int i = 0; i < half; i++ )
+            {
+                d = p2centerDirc + PI * i / half;
+                if ( d > PI )
+                {
+                    d -= PI * 2;
+                }
+                sceVu0CopyVector( tbl->pos, pos );
+                tbl->rotFix = d;
+                tbl->rot = p2centerDirc;
+                tbl->transparency = 1.0f;
+                tbl->status = 0;
+                tbl++;
+            }
+            for ( int i = half; i < 16; i++ )
+            {
+                d = p2centerDirc - PI * ( i - half + 1 ) / half;
+                if ( d < -PI )
+                {
+                    d += PI * 2;
+                }
+                sceVu0CopyVector( tbl->pos, pos );
+                tbl->rotFix = d;
+                tbl->rot = p2centerDirc;
+                tbl->transparency = 1.0f;
+                tbl->status = 0;
+                tbl++;
+            }
+            m_aiElements[0].transparency = 1.0f;
+            m_aiElements[0].status = 1;
+            OffDraw();
+            moveSpd = 0;
+            actCount = 0;
+            actProccess++;
+        }
+        if ( count & 1 )
+        {
+            EntryAfterImage( 0 );
+        }
+        dirc[2] = moveDirc;
+        break;
+    }
+    case 2:
+    {
+        if ( count == 30 )
+        {
+            float cp[4];
+            float vp[4];
+            float tposP[4];
+            float d;
+
+            ccTransPosW2P( tposP, targetPos );
+            d = ccGetDirc( tposP, centerPosP );
+            bossCam->SetMode( 5, 0.0f, 0, 0 );
+            ccCalcOffsetPos( cp, targetPos, d, -400.0f, 10.0f );
+            sceVu0CopyVector( vp, targetPos );
+            vp[2] = 100.0f;
+            bossCam->SetFreeCamPosView( cp, vp );
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            m_stageEff = BeginStageEffect( 0x64000000, 15, 3000, 3000 );
+        }
+        else if ( count == 45 )
+        {
+            ccSetBossBlurFunc( bossBlur, boss08BBlurParamCB );
+            actCount = 0;
+            actProccess++;
+        }
+        dirc[2] = targetDirc;
+        BODYELEMENT_T &elm = m_aiElements[0];
+        float tposP[4];
+        float d;
+
+        ccTransPosW2P( tposP, targetPos );
+        d = ccGetDirc( tposP, centerPosP );
+        ccVu0ClearVector( elm.dirc );
+        elm.dirc[2] = ccGetDirc( centerPosP, tposP );
+        ccCalcOffsetPos( elm.pos, targetPos, d, 500.0f, 0.0f );
+        anm->Animate();
+        anm->SetMatrix_PosRotZYX( elm.pos, elm.dirc );
+        anm->Draw();
+        break;
+    }
+    case 3:
+    {
+        if ( count <= 60 )
+        {
+            BODYELEMENT_T *elm;
+            int half;
+            float tposP[4];
+            float elmPosP[4];
+            int i;
+
+            ccTransPosW2P( tposP, targetPos );
+            elm = m_aiElements;
+            for ( i = 0; i < 16; i++ )
+            {
+                elm->rot += elm->rotFix / 60.0f;
+                if ( elm->rot > PI )
+                {
+                    elm->rot -= PI * 2;
+                }
+                else if ( elm->rot < -PI )
+                {
+                    elm->rot += PI * 2;
+                }
+                elm->transparency += 1.0f / 60.0f;
+                if ( elm->transparency > 1.0f )
+                {
+                    elm->transparency = 1.0f;
+                }
+                ccTransPosW2P( elmPosP, elm->pos );
+                ccVu0ClearVector( elm->dirc );
+                elm->dirc[2] = ccGetDirc( elmPosP, tposP );
+                elm++;
+            }
+            half = 30; // half of the 60 frames the elements take
+            if ( count == half )
+            {
+                float cp[4];
+                float vp[4];
+
+                sceVu0CopyVector( vp, targetPos );
+                ccCalcOffsetPos( cp, targetPos, centerDirc, 2500.0f, 2500.0f );
+                bossCam->SetFreeCamPosView( cp, vp );
+            }
+        }
+        else if ( count >= 90 )
+        {
+            BODYELEMENT_T *elm;
+            int i;
+
+            elm = m_aiElements;
+            for ( i = 0; i < 16; i++ )
+            {
+                float t;
+
+                t = elm->transparency - 1.0f / 30.0f;
+                if ( t < 0.0f )
+                {
+                    t = 0.0f;
+                }
+                elm->transparency = t;
+                elm++;
+            }
+            if ( count == 120 )
+            {
+                float cp[4];
+                float d;
+                float tposP[4];
+
+                ccTransPosW2P( tposP, targetPos );
+                d = ccGetDirc( tposP, centerPosP );
+                ccCalcOffsetPos( cp, targetPos, d, 2000.0f, 1000.0f );
+                if ( bossCam->ResetFlg == 5 )
+                {
+                    sceVu0CopyVector( bossCam->CamPos, cp );
+                }
+                ccSetBossBlurFunc( bossBlur, 0 );
+                actCount = 0;
+                actProccess++;
+            }
+        }
+        BODYELEMENT_T *elm = m_aiElements;
+        float elmPosP[4];
+        float tposP[4];
+        int i;
+
+        ccTransPosW2P( tposP, targetPos );
+        anm->Animate();
+        for ( i = 0; i < 16; i++ )
+        {
+            ccCalcOffsetPos( elm->pos, targetPos, elm->rot, 1000.0f, 0.0f );
+            ccTransPosW2P( elmPosP, elm->pos );
+            elm->dirc[2] = ccGetDirc( elmPosP, tposP );
+            anm->SetMatrix_PosRotZYX( elm->pos, elm->dirc );
+            anm->localtp = elm->transparency;
+            anm->Draw();
+            elm++;
+        }
+        break;
+    }
+    case 4:
+    {
+        int bDraw;
+
+        worldman->SetActiveLayer( 3 );
+        bDraw = _DrawElement();
+        worldman->SetActiveLayer( 0 );
+        if ( count < 90 )
+        {
+            if ( ( count & 7 ) == 0 )
+            {
+                _EntryElement();
+            }
+        }
+        else if ( !bDraw )
+        {
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    }
+    case 5:
+        OnDraw();
+        setTransparency = transparency = 1.0f;
+        EndStageEffect( m_stageEff, 0x64000000, 15 );
+        actCount = 0;
+        actProccess++;
+        break;
+    case 6:
+        if ( count == 15 )
+        {
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            UnlockPlayer();
+            EntryCmndTarget();
+            bossCam->SetMode( 6, 0.0f, 0, 0 );
+            ChangeNextPattern();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -1286,17 +1515,136 @@ void ccBoss08_b::OnThinkSetupBarrier()
 ccBoss08_b::OnThinkRandomDrive
 ================
 */
-#ifdef NON_MATCHING // 004af6d0 OnThinkRandomDrive__10ccBoss08_bFv
+#ifdef NON_MATCHING // 004af6d0 OnThinkRandomDrive__10ccBoss08_bFv OPEN: 3 of 366 words, register/schedule: the first SpdDown call loads its 5.0 before the zero argument in retail
 void ccBoss08_b::OnThinkRandomDrive()
 {
-    unsigned int rnd;                        // v0
-    float d;                                 // $f1
-    // float d;                                 // $f1
-    float tposP[4];                          // sp+128
-    float offset[4];                         // sp+112
-    float mat[4][4];                         // sp+48
-    float next;                              // $f20
-    // TODO
+    float mat[4][4];
+    float offset[4];
+    float tposP[4];
+
+    if ( stop || condition.hold )
+    {
+        moveSpd = 0;
+        ccVu0ClearVector( moveVector );
+        return;
+    }
+    switch ( actProccess )
+    {
+    case 0:
+        float next;
+
+        if ( bossCam )
+        {
+            bossCam->lock = 1;
+        }
+        LockPlayer( 1 );
+        moveSpd = 0;
+        actProccess++;
+        ccVu0ClearVector( m_rdInfo.tpos );
+        m_rdInfo.nextDirc = 0;
+        m_rdInfo.speed = 0;
+        m_rdInfo.proccessCount = 0;
+        m_rdInfo.aiCount = 0;
+        next = ccGetDirc( centerPosP, posP );
+        m_rdInfo.nextDirc = next;
+        m_rdInfo.speed = 10.0f;
+        ccVu0ClearVector( offset );
+        offset[0] = 250.0f;
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+        sceVu0RotMatrixZ( mat, mat, next );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( m_rdInfo.tpos, posP, offset );
+        ccTransPosP2W( m_rdInfo.tpos, m_rdInfo.tpos );
+        break;
+    case 1:
+        switch ( m_rdInfo.proccessCount )
+        {
+        case 0:
+            ccTransPosW2P( tposP, m_rdInfo.tpos );
+            if ( actCount++ == 25 )
+            {
+                float d;
+
+                actCount = 0;
+                d = m_rdInfo.nextDirc;
+                d += 2.617994f;
+                if ( d > PI )
+                {
+                    d -= PI * 2;
+                }
+                if ( d < -PI )
+                {
+                    d += PI * 2;
+                }
+                m_rdInfo.nextDirc = d;
+                m_rdInfo.proccessCount++;
+                m_rdInfo.speed = 50.0f;
+            }
+            break;
+        case 1:
+        case 2:
+        case 3:
+            if ( actCount++ == 30 )
+            {
+                float d;
+
+                d = m_rdInfo.nextDirc;
+                d += 2.0943952f;
+                if ( d > PI )
+                {
+                    d -= PI * 2;
+                }
+                actCount = 0;
+                m_rdInfo.nextDirc = d;
+                m_rdInfo.proccessCount++;
+            }
+            break;
+        case 4:
+            ccVu0ClearVector( moveVector );
+            actProccess++;
+            return;
+        }
+        ccVu0ClearVector( offset );
+        offset[0] = m_rdInfo.speed;
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+        sceVu0RotMatrixZ( mat, mat, m_rdInfo.nextDirc );
+        sceVu0ApplyMatrix( moveVector, mat, offset );
+        if ( m_rdInfo.aiCount++ == 2 )
+        {
+            m_rdInfo.aiCount = 0;
+            EntryAfterImage( &m_eaiRD );
+        }
+        break;
+    case 2:
+        unsigned int rnd;
+
+        rnd = ccRand() & 0xff;
+        if ( rnd < 128 )
+        {
+            ChangeAction( 0, 1, 0 );
+        }
+        else if ( rnd < 240 )
+        {
+            SpdDown( 0.0f, 5.0f );
+            ChangeAction( 4, 3, 4 );
+            actCount = 0;
+        }
+        else
+        {
+            SpdDown( 0.0f, 5.0f );
+            ChangeAction( 5, 3, 4 );
+            actCount = 0;
+        }
+        UnlockPlayer();
+        if ( bossCam )
+        {
+            bossCam->lock = 0;
+        }
+        break;
+    }
+    ccSetDirc( &dirc[2], moveDirc, 256 );
 }
 #endif
 
