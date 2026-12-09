@@ -11,6 +11,7 @@
 #include "source/menu.h"
 #include "source/party.h"
 #include "source/player.h"
+#include "source/skill.h"
 #include "source/sndlib.h"
 #include "source/world_man.h"
 #include "system/fade.h"
@@ -391,7 +392,7 @@ void ccBoss03::CalcCamera()
 ccBoss03::SetupLaserShock
 ================
 */
-#ifdef NON_MATCHING // 00489920 SetupLaserShock__8ccBoss03Fv
+#ifdef NON_MATCHING // 00489920 SetupLaserShock__8ccBoss03Fv OPEN: 22 of 224 words, register/schedule: register allocation differs
 void ccBoss03::SetupLaserShock()
 {
     int li;
@@ -493,7 +494,6 @@ void ccBoss03::SetupLaserShock()
 ccBoss03::Main
 ================
 */
-#ifdef NON_MATCHING // 00489ca0 Main__8ccBoss03Fv
 void ccBoss03::Main()
 {
     switch ( actNum )
@@ -515,14 +515,13 @@ void ccBoss03::Main()
     condition.hold = 0;
     _ClearLeafHold();
 }
-#endif
 
 /*
 ================
 ccBoss03::Affect
 ================
 */
-#ifdef NON_MATCHING // 00489d90 Affect__8ccBoss03Fv
+#ifdef NON_MATCHING // 00489d90 Affect__8ccBoss03Fv OPEN: 41 of 205 words, register/schedule: schedule and frame differ
 void ccBoss03::Affect()
 {
     short hp;
@@ -602,30 +601,25 @@ void ccBoss03::Affect()
 ccBoss03::CheckEpitaph
 ================
 */
-#ifdef NON_MATCHING // 0048a0c0 CheckEpitaph__8ccBoss03Fv
 int ccBoss03::CheckEpitaph()
 {
     return m_bEpitaph;
 }
-#endif
 
 /*
 ================
 ccBoss03::Action
 ================
 */
-#ifdef NON_MATCHING // 0048a0e0 Action__8ccBoss03Fv
 void ccBoss03::Action()
 {
 }
-#endif
 
 /*
 ================
 ccBoss03::Think
 ================
 */
-#ifdef NON_MATCHING // 0048a0f0 Think__8ccBoss03Fv
 void ccBoss03::Think()
 {
     switch ( actNum )
@@ -701,14 +695,12 @@ void ccBoss03::Think()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBoss03::Slave
 ================
 */
-#ifdef NON_MATCHING // 0048a2a0 Slave__8ccBoss03Fv
 void ccBoss03::Slave()
 {
     int i;
@@ -732,22 +724,84 @@ void ccBoss03::Slave()
         }
     }
 }
-#endif
 
 /*
 ================
 ccBoss03::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 0048a3b0 ExecPatternIndex__8ccBoss03FPii
+#ifdef NON_MATCHING // 0048a3b0 ExecPatternIndex__8ccBoss03FPii OPEN: 55 of 231 words, control flow: index++ order in the 9/10/11 SelectTarget case and the default tail
 int ccBoss03::ExecPatternIndex( int *tbl, int _index )
 {
-    int s[3];                                // sp+80
-    int id;                                  // v0
-    ccChar *target;                          // v0
-    int action;                              // s1
-    int index;                               // s0
-    // TODO
+    int id;
+    ccChar *target;
+    int index;
+    int action;
+
+    index = _index;
+    action = tbl[index++];
+    if ( action == -1 )
+    {
+        index = 1;
+        _index = index;
+        action = tbl[0];
+    }
+    patNum = action;
+    switch ( action )
+    {
+    case 2:
+        m_stopTime = tbl[index];
+        index++;
+        m_stopCounter = 0;
+        ChangeAction( 12, 3, 4 );
+        break;
+    case 1:
+        if ( CheckEpitaph() )
+        {
+            ChangeAction( 13, 3, 4 );
+        }
+        else
+        {
+            ChangeAction( 4, 3, 4 );
+        }
+        break;
+    case 9:
+    case 11:
+    case 10:
+        if ( action == 9 || action == 10 )
+        {
+            target = SelectTarget( patTbl[index++], 999999.0f );
+            targetChar = target;
+        }
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            target = SelectTarget( 3, 999999.0f );
+            targetChar = target;
+            if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+            {
+                ExecPattern( 2, 30, 0, 0 );
+                return _index;
+            }
+        }
+        CalcTargetInfo();
+        if ( action == 10 )
+        {
+            int s[3] = { 157, 158, 160 };
+
+            id = s[abs( ccRand() % 3 )];
+        }
+        else
+        {
+            id = patTbl[index++];
+        }
+        ccItemSkillCompel( this, targetChar, id, 1 );
+        ExecPattern( 2, -2, 0, 0 );
+        break;
+    default:
+        index = ccBoss::ExecPatternIndex( tbl, _index );
+        break;
+    }
+    return index;
 }
 #endif
 
@@ -756,11 +810,62 @@ int ccBoss03::ExecPatternIndex( int *tbl, int _index )
 ccBoss03::ChangeAction
 ================
 */
-#ifdef NON_MATCHING // 0048a750 ChangeAction__8ccBoss03Fssi
+#ifdef NON_MATCHING // 0048a750 ChangeAction__8ccBoss03Fssi OPEN: 5 of 108 words, register/schedule or referent
 void ccBoss03::ChangeAction( short n, short forbid, int af )
 {
-    int chg;                                 // t1
-    // TODO
+    int chg;
+
+    chg = 0;
+    switch ( forbid )
+    {
+    case 0:
+        if ( !actForbid )
+        {
+            chg = 1;
+        }
+        break;
+    case 1:
+        actForbid = 0;
+        chg = 1;
+        break;
+    case 2:
+        actForbid = forbid;
+        chg = 1;
+        break;
+    case 3:
+        actForbid = forbid;
+        chg = 1;
+        break;
+    }
+    if ( chg )
+    {
+        actNum = n;
+        actProccess = 0;
+        actCount = 0;
+        if ( af && actNum != 25 && actAnmTbl[actNum] )
+        {
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( actAnmTbl[actNum] ), 0 );
+            if ( !CheckEpitaph() )
+            {
+                SetupLeafObjPtr();
+            }
+            if ( actNum == 0 )
+            {
+                m_bIsNeutralAnm = 1;
+            }
+            else if ( actNum == 12 )
+            {
+                if ( m_bUseAfterImage )
+                {
+                    InitAfterImage( anm, m_aiMngr.maxAfterImgs );
+                }
+            }
+            else
+            {
+                m_bIsNeutralAnm = 0;
+            }
+        }
+    }
 }
 #endif
 
@@ -769,7 +874,7 @@ void ccBoss03::ChangeAction( short n, short forbid, int af )
 ccBoss03::SetupLeafObjPtr
 ================
 */
-#ifdef NON_MATCHING // 0048a900 SetupLeafObjPtr__8ccBoss03Fv
+#ifdef NON_MATCHING // 0048a900 SetupLeafObjPtr__8ccBoss03Fv OPEN: unwritten (scaffold locals only)
 void ccBoss03::SetupLeafObjPtr()
 {
     int leafidx;                             // v0
@@ -1088,12 +1193,10 @@ void ccBoss03::OnThinkLeafGrow()
 ccBoss03::OnThinkDmg0
 ================
 */
-#ifdef NON_MATCHING // 0048dae0 OnThinkDmg0__8ccBoss03Fv
 void ccBoss03::OnThinkDmg0()
 {
     // TODO
 }
-#endif
 
 /*
 ================
@@ -1157,7 +1260,7 @@ void ccBoss03::OnThinkFall()
 ccBoss03Leaf::ccBoss03Leaf
 ================
 */
-#ifdef NON_MATCHING // 0048e5f0 __ct__12ccBoss03LeafFv
+#ifdef NON_MATCHING // 0048e5f0 __ct__12ccBoss03LeafFv OPEN: unwritten (scaffold locals only)
 ccBoss03Leaf::ccBoss03Leaf()
 {
     ENTRYAFTERIMAGE_T *eai;                  // a0
@@ -1170,7 +1273,7 @@ ccBoss03Leaf::ccBoss03Leaf()
 ccBoss03Leaf::~ccBoss03Leaf
 ================
 */
-#ifdef NON_MATCHING // 0048ec50 __dt__12ccBoss03LeafFv
+#ifdef NON_MATCHING // 0048ec50 __dt__12ccBoss03LeafFv OPEN: unwritten (scaffold locals only)
 ccBoss03Leaf::~ccBoss03Leaf()
 {
     // TODO
@@ -1302,12 +1405,14 @@ void ccBoss03Leaf::OnThinkDrop()
 ccBoss03Leaf::OnThinkFire
 ================
 */
-#ifdef NON_MATCHING // 0048fcf0 OnThinkFire__12ccBoss03LeafFv
 void ccBoss03Leaf::OnThinkFire()
 {
-    // TODO
+    if ( anmStatus )
+    {
+        OnExit();
+        ( (ccBoss03 *)master )->OnFireEnd();
+    }
 }
-#endif
 
 /*
 ================
@@ -1333,22 +1438,30 @@ void ccBoss03Leaf::OnThinkCountDown()
 ccBoss03Leaf::OnThinkDestroy
 ================
 */
-#ifdef NON_MATCHING // 004903b0 OnThinkDestroy__12ccBoss03LeafFv
 void ccBoss03Leaf::OnThinkDestroy()
 {
-    // TODO
+    if ( anmStatus )
+    {
+        OnExit();
+    }
 }
-#endif
 
 /*
 ================
 ccBoss03Leaf::OnExit
 ================
 */
-#ifdef NON_MATCHING // 004903f0 OnExit__12ccBoss03LeafFv
+#ifdef NON_MATCHING // 004903f0 OnExit__12ccBoss03LeafFv MATCH-PENDING: R17, local m is not in retail (an inline helper's parameter holds master)
 void ccBoss03Leaf::OnExit()
 {
-    // TODO
+    exit = 1;
+    ccBoss *m = master;
+    if ( !m->CheckEpitaph() )
+    {
+        ( (ccBoss03 *)m )->OnExitLeaf();
+    }
+    ccDeleteCmnd( this );
+    m_bPrepareExplode = 0;
 }
 #endif
 
@@ -1383,43 +1496,49 @@ void ccBoss03Leaf::Order( int n )
 ccBoss03Leaf::ChangeAction
 ================
 */
-#ifdef NON_MATCHING // 00490c30 ChangeAction__12ccBoss03LeafFssi
 void ccBoss03Leaf::ChangeAction( short act, short forbid, int af )
 {
-    // TODO
+    ccBoss::ChangeAction( act, forbid, af );
+    if ( af != 0 && actNum == 21 )
+    {
+        anm->SetAnm( (ccAnmChunk *)ccscEff->GetChunkAdrsF( "ANM_ex31exp1", 0 ), 0 );
+    }
+    anmStatus = 0;
 }
-#endif
 
 /*
 ================
 ccBoss03Leaf::CheckBlink
 ================
 */
-#ifdef NON_MATCHING // 00490cb0 CheckBlink__12ccBoss03LeafFv
 int ccBoss03Leaf::CheckBlink()
 {
-    // TODO
+    if ( m_blinkInterval-- <= 0 )
+    {
+        m_blinkInterval = 0;
+        m_bBlink ^= 1;
+        return 1;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 ccBoss03Leaf::SetBlinkTime
 ================
 */
-#ifdef NON_MATCHING // 00490d10 SetBlinkTime__12ccBoss03LeafFUi
 void ccBoss03Leaf::SetBlinkTime( unsigned int t )
 {
-    // TODO
+    m_blinkInterval = t;
+    m_blinkBaseTime = t;
 }
-#endif
 
 /*
 ================
 ccBoss03LeafExplode::ccBoss03LeafExplode
 ================
 */
-#ifdef NON_MATCHING // 00490d30 __ct__19ccBoss03LeafExplodeFv
+#ifdef NON_MATCHING // 00490d30 __ct__19ccBoss03LeafExplodeFv OPEN: unwritten (scaffold locals only)
 ccBoss03LeafExplode::ccBoss03LeafExplode()
 {
     ccStream *ccs;                           // s0
@@ -1432,7 +1551,7 @@ ccBoss03LeafExplode::ccBoss03LeafExplode()
 ccBoss03LeafExplode::~ccBoss03LeafExplode
 ================
 */
-#ifdef NON_MATCHING // 00490e40 __dt__19ccBoss03LeafExplodeFv
+#ifdef NON_MATCHING // 00490e40 __dt__19ccBoss03LeafExplodeFv OPEN: unwritten (scaffold locals only)
 ccBoss03LeafExplode::~ccBoss03LeafExplode()
 {
     // TODO
@@ -1444,12 +1563,16 @@ ccBoss03LeafExplode::~ccBoss03LeafExplode()
 ccBoss03LeafExplode::Init
 ================
 */
-#ifdef NON_MATCHING // 00490ec0 Init__19ccBoss03LeafExplodeFv
 void ccBoss03LeafExplode::Init()
 {
-    // TODO
+    m_stEff.alpha = m_stEff.baseAlpha = 0.8f;
+    m_stEff.alphaSpd = -0.05f;
+    m_stEff.scaleMax = 60.0f;
+    m_stEff.scaleSpd = 5.0f;
+    m_stEff.scale = 0.0f;
+    m_stExp = m_stEff;
+    m_stExp.alpha = 1.0f;
 }
-#endif
 
 /*
 ================
@@ -1470,22 +1593,26 @@ int ccBoss03LeafExplode::Draw()
 ccBoss03LeafExplode::SetMatrix_PosRotZYX
 ================
 */
-#ifdef NON_MATCHING // 00491230 SetMatrix_PosRotZYX__19ccBoss03LeafExplodeFPfPf
 void ccBoss03LeafExplode::SetMatrix_PosRotZYX( float *_pos, float *_rot )
 {
-    // TODO
+    sceVu0CopyVector( pos, _pos );
+    sceVu0CopyVector( dirc, _rot );
 }
-#endif
 
 /*
 ================
 ccBoss03LaserShock::ccBoss03LaserShock
 ================
 */
-#ifdef NON_MATCHING // 00491280 __ct__18ccBoss03LaserShockFv
+#ifdef NON_MATCHING // 00491280 __ct__18ccBoss03LaserShockFv OPEN: 45 of 44 words, inline/call set: retail allocates, fetches the chunk, constructs and Init()s the effect object before storing it in eff (a missing helper)
 ccBoss03LaserShock::ccBoss03LaserShock()
 {
-    // TODO
+    m_ccs = ccStream::GetCCSAdrs( "xeffect" );
+    obj = 0;
+    eff = 0;
+    transparency = 1.0f;
+    eff = new ccEffObj;
+    eff->Init( (ccEffChunk *)m_ccs->GetChunkAdrsF( "EFF_ex31les2", 0 ) );
 }
 #endif
 
@@ -1494,22 +1621,36 @@ ccBoss03LaserShock::ccBoss03LaserShock()
 ccBoss03LaserShock::~ccBoss03LaserShock
 ================
 */
-#ifdef NON_MATCHING // 00491330 __dt__18ccBoss03LaserShockFv
 ccBoss03LaserShock::~ccBoss03LaserShock()
 {
-    // TODO
+    delete eff;
 }
-#endif
 
 /*
 ================
 ccBoss03LaserShock::Init
 ================
 */
-#ifdef NON_MATCHING // 004913a0 Init__18ccBoss03LaserShockFP5ccObjP5ccObji
+#ifdef NON_MATCHING // 004913a0 Init__18ccBoss03LaserShockFP5ccObjP5ccObji MATCH-PENDING: R17, local ob is not in retail (an inline helper's parameter holds the object)
 void ccBoss03LaserShock::Init( ccObj *o, ccObj *l, int idx )
 {
-    // TODO
+    m_index = idx;
+    obj = o;
+    leaf = l;
+    transparency = 1.0f;
+    ccObj *ob = obj;
+    if ( ob->parent == 0 )
+    {
+        sceVu0CopyMatrix( ob->lwMatrix, ob->matrix );
+        ob->matCalcSW = 0;
+    }
+    else
+    {
+        ob->_SetLWMatrix();
+    }
+    sceVu0CopyVector( basePos, ob->lwMatrix[3] );
+    m_bDraw = 0;
+    m_actCount = 0;
 }
 #endif
 
@@ -1518,12 +1659,10 @@ void ccBoss03LaserShock::Init( ccObj *o, ccObj *l, int idx )
 ccBoss03LaserShock::SetDirc
 ================
 */
-#ifdef NON_MATCHING // 00491430 SetDirc__18ccBoss03LaserShockFPf
 void ccBoss03LaserShock::SetDirc( float *d )
 {
-    // TODO
+    sceVu0CopyVector( dirc, d );
 }
-#endif
 
 /*
 ================
@@ -1550,7 +1689,7 @@ float ccBoss03LaserShock::Draw()
 ccLeafMark::ccLeafMark
 ================
 */
-#ifdef NON_MATCHING // 004917b0 __ct__10ccLeafMarkFv
+#ifdef NON_MATCHING // 004917b0 __ct__10ccLeafMarkFv OPEN: unwritten (scaffold locals only)
 ccLeafMark::ccLeafMark()
 {
     // TODO
@@ -1562,7 +1701,7 @@ ccLeafMark::ccLeafMark()
 ccLeafMark::~ccLeafMark
 ================
 */
-#ifdef NON_MATCHING // 00491860 __dt__10ccLeafMarkFv
+#ifdef NON_MATCHING // 00491860 __dt__10ccLeafMarkFv OPEN: unwritten (scaffold locals only)
 ccLeafMark::~ccLeafMark()
 {
     // TODO
@@ -1574,12 +1713,10 @@ ccLeafMark::~ccLeafMark()
 ccLeafMark::Draw
 ================
 */
-#ifdef NON_MATCHING // 00491940 Draw__10ccLeafMarkFv
 void ccLeafMark::Draw()
 {
     // TODO
 }
-#endif
 
 /*
 ================
