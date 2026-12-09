@@ -33,6 +33,8 @@ public:
     void OnThinkFire();
     void OnThinkCountDown();
     void OnThinkFly();
+    void _SetShotMove( float *r, float v, int rnd ); // invented: inline, boss08.cpp
+    int _CountBlink(); // invented: inline, boss08.cpp
     int _IsReserveForbidMenu( int n ); // invented: inline, boss08.cpp
 
     ccParticleGenerator *m_gpCharge;             // 0x29350

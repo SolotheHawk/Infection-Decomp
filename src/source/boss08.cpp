@@ -25,6 +25,7 @@
 #include "source/sndlib.h"
 #include "source/world_man.h"
 #include "system/fade.h"
+#include "system/font.h"
 #include "system/libccs2.h"
 #include "system/sysdrawenv.h"
 #include "system/system.h"
@@ -183,6 +184,53 @@ inline int ccBoss08Seed::_IsReserveForbidMenu( int n )
     if ( bReserveForbidMenu == n )
     {
         return 1;
+    }
+    return 0;
+}
+
+// invented names: ccSprite inlines retail expands (as in sysdebug.cpp)
+static inline void SetFontPos( ccFont *f, int x, int y )
+{
+    f->dx = x;
+    f->dy = y;
+}
+
+static inline void SetFontColor( ccFont *f, unsigned long col )
+{
+    f->color[0][0] = ( col & 0xff ) | ( col & 0xff00 ) << 24;
+    f->color[0][1] = ( f->color[0][1] & 0xffffffff00000000 ) |
+                     ( col & 0xff0000 ) >> 16;
+}
+
+// invented name: throws the seed along r at speed v and gives it a spin from
+// the random number
+inline void ccBoss08Seed::_SetShotMove( float *r, float v, int rnd )
+{
+    float d[4];
+    float mat[4][4];
+
+    ccVu0ClearVector( d );
+    d[0] = 1.0f;
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixX( mat, mat, r[0] );
+    sceVu0RotMatrixY( mat, mat, -r[1] );
+    sceVu0RotMatrixZ( mat, mat, r[2] );
+    sceVu0ApplyMatrix( d, mat, d );
+    sceVu0ScaleVector( moveVector, d, v );
+    m_rotSpeed[0] = ( rnd >> 4 ) & 0xf000;
+    m_rotSpeed[2] = ( rnd >> 8 ) & 0xf000;
+}
+
+// invented name: counts down to the next blink
+inline int ccBoss08Seed::_CountBlink()
+{
+    if ( m_blinkTime )
+    {
+        if ( --m_blinkTime <= 0 )
+        {
+            m_blinkTime = 0;
+            return 1;
+        }
     }
     return 0;
 }
@@ -1705,7 +1753,58 @@ ccBoss08Seed::Order
 #ifdef NON_MATCHING // 004aa720 Order__12ccBoss08SeedFi
 void ccBoss08Seed::Order( int order )
 {
-    // TODO
+    ccBoss08 *p;
+    float r[4];
+    float v;
+    ccParticleForceFieldParam *ff;
+
+    p = (ccBoss08 *)master;
+    switch ( order )
+    {
+    case 3:
+        sceVu0CopyVector( pos, p->pos );
+        pos[2] += 500.0f;
+        v = 60.0f;
+        ccVu0ClearVector( r );
+        r[1] = 1.2566371f - ccRandF( 0.31415927f );
+        r[2] = ccRandF( 3.1415927f );
+        _SetShotMove( r, v, rand() >> 3 );
+        OffExit();
+        EraseCmndTarget();
+        OnDraw();
+        OnBodyHit();
+        HP = maxHP;
+        transparency = 1.0f;
+        setTransparency = 1.0f;
+        m_explodeFlag = 0;
+        ChangeAction( 3, 3, 4 );
+        break;
+    case 4:
+        ccEntryCmnd( this );
+        m_expCount = 150;
+        m_blinkTime = 30;
+        ff = g_energyChargeForceField;
+        m_gpCharge = new ccParticleGenerator( g_energyChargeGenerator, &ff[1],
+                                              &ff[4], 0, 0 );
+        m_gpCharge->distSW = 0;
+        sceVu0CopyVector( m_gpCharge->pos, pos );
+        startParticleGenerator( m_gpCharge );
+        EntryCmndTarget();
+        ChangeAction( 4, 3, 4 );
+        break;
+    case 5:
+        if ( ccCheckParticleGenerator( m_gpCharge ) )
+        {
+            m_gpCharge->ParticleDelete();
+        }
+        m_gpCharge = 0;
+        if ( !m_explodeFlag )
+        {
+            m_explodeFlag = 1;
+            ChangeAction( 5, 3, 4 );
+        }
+        break;
+    }
 }
 #endif
 
@@ -1750,7 +1849,45 @@ ccBoss08Seed::OnThinkCountDown
 #ifdef NON_MATCHING // 004ab030 OnThinkCountDown__12ccBoss08SeedFv
 void ccBoss08Seed::OnThinkCountDown()
 {
-    // TODO
+    ccBoss08 *boss;
+    float p[4];
+    float offset[4];
+    int fp[4];
+
+    boss = (ccBoss08 *)master;
+    ccVu0ClearVector( offset );
+    sceVu0CopyVector( p, pos );
+    p[2] += 100.0f;
+    if ( ccCalcTagPos( p, fp, offset ) )
+    {
+        font->SetType( 1 );
+        SetFontColor( font, ccSpriteColorTable[7] );
+        SetFontPos( font, fp[0], fp[1] );
+        font->ctrl |= 0x10;
+        font->MakeSignedNum( 2, ( m_expCount + 29 ) / 30.0f );
+    }
+    if ( !boss->m_pauseCntDownFlag )
+    {
+        if ( m_expCount-- <= 0 )
+        {
+            Order( 5 );
+        }
+        else if ( _CountBlink() )
+        {
+            float p[4];
+            int blinkInterval;
+
+            sceVu0CopyVector( p, pos );
+            p[2] += 50.0f;
+            EntryAfterImageAnm( anm, p, dirc, &m_eai );
+            blinkInterval = m_expCount * 30 / 150;
+            if ( blinkInterval < 10 )
+            {
+                blinkInterval = 10;
+            }
+            m_blinkTime = blinkInterval;
+        }
+    }
 }
 #endif
 
@@ -1762,7 +1899,41 @@ ccBoss08Seed::OnThinkFire
 #ifdef NON_MATCHING // 004ab2d0 OnThinkFire__12ccBoss08SeedFv
 void ccBoss08Seed::OnThinkFire()
 {
-    // TODO
+    ccEffectElement *eff;
+    ccBoss08 *p;
+
+    switch ( actProccess )
+    {
+    case 0:
+        m_effFlush = ccGetBossEffAdrs(
+            ccBossEffFlushCreate( pos, 1000.0f, 0.0f ) );
+        actProccess++;
+        break;
+    case 1:
+        if ( !m_effFlush->m_bEnabled )
+        {
+            m_effFlush = 0;
+            eff = effExplode3( pos, moveVector, 1.0f, 0 );
+            ccSeOn3D( 35, pos );
+            if ( eff )
+            {
+                eff->SetScaleAnm( 1.0f, 4.0f, 15.0f );
+            }
+            p = (ccBoss08 *)master;
+            p->SendMessage( this, 0 );
+            actProccess++;
+            EraseCmndTarget();
+            OffBodyHit();
+        }
+        break;
+    case 2:
+        if ( actCount++ == 15 )
+        {
+            ccBossSkillDamage( this, pos, 31 );
+            OnExit();
+        }
+        break;
+    }
 }
 #endif
 
