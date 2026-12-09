@@ -1533,7 +1533,6 @@ void ccBoss07::OnThinkEpitaph()
 ccBoss07::OnThinkEpitaphWave
 ================
 */
-#ifdef NON_MATCHING // 004a66d0 OnThinkEpitaphWave__8ccBoss07Fv OPEN: 89 of 138 words, size: retail fills the mtc1 stall of the EntryFlash arguments (AGENTS.md, inline context)
 void ccBoss07::OnThinkEpitaphWave()
 {
     float v[4];
@@ -1552,7 +1551,7 @@ void ccBoss07::OnThinkEpitaphWave()
             if ( actCount == 30 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
-                ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
+                ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
             }
             else if ( actCount == 45 )
             {
@@ -1577,7 +1576,6 @@ void ccBoss07::OnThinkEpitaphWave()
         break;
     }
 }
-#endif
 
 /*
 ================

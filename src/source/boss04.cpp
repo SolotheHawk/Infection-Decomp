@@ -527,7 +527,6 @@ void ccBoss04::OnThinkDmg()
 ccBoss04::OnThinkWave
 ================
 */
-#ifdef NON_MATCHING // 00492fc0 OnThinkWave__8ccBoss04Fv OPEN: 94 of 159 words, size: retail loads EntryFlash's 512.0f before the 384.0f (the same wall as boss01's OnThinkEpitaphWave) and has no nop between the constants; every later word shifts by one
 void ccBoss04::OnThinkWave()
 {
     float v[4];
@@ -554,7 +553,7 @@ void ccBoss04::OnThinkWave()
             if ( anm->frameNow == 45 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
-                ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
+                ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
             }
             else if ( anm->frameNow == 59 )
             {
@@ -582,7 +581,6 @@ void ccBoss04::OnThinkWave()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -774,7 +772,6 @@ int ccBoss04::OnIceBreak()
 ccBoss04::OnThunderStorm
 ================
 */
-#ifdef NON_MATCHING // 00494cc0 OnThunderStorm__8ccBoss04Fv OPEN: 78 of 142 words, register/schedule: retail loads EntryFlash's float arguments in another order and has no nop between the constants (the same wall as OnThinkWave); every later word shifts by one
 int ccBoss04::OnThunderStorm()
 {
     float tpos[4];
@@ -799,7 +796,7 @@ int ccBoss04::OnThunderStorm()
             actSubProccess++;
             actSubCount = 0;
             OffDraw();
-            ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
+            ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
             sceVu0CopyVector( vp, targetPos );
             sceVu0CopyVector( d, dirc );
             ccVu0ClearVector( offset );
@@ -821,7 +818,6 @@ int ccBoss04::OnThunderStorm()
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -1281,7 +1277,7 @@ void ccBoss04::OnThinkEpitaphWave()
             if ( anm->frameNow == 40 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
-                ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
+                ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
             }
             else if ( anm->frameNow == 55 )
             {

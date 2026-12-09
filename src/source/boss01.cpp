@@ -625,7 +625,6 @@ void ccBoss01::OnThinkEpitaphNeutral()
 ccBoss01::OnThinkEpitaphWave
 ================
 */
-#ifdef NON_MATCHING // 0047cdc0 OnThinkEpitaphWave__8ccBoss01Fv OPEN: 6 of 142 words, register/schedule: retail loads EntryFlash's 512.0f before 384.0f and stores v[1], v[0], v[2] of the quake vector in that order
 void ccBoss01::OnThinkEpitaphWave()
 {
     float v[4];
@@ -647,7 +646,7 @@ void ccBoss01::OnThinkEpitaphWave()
         {
             if ( anm->frameNow == 29 )
             {
-                ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
+                ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
             }
             aws = m_anmw->AnimateForward();
@@ -673,7 +672,6 @@ void ccBoss01::OnThinkEpitaphWave()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -949,6 +947,10 @@ void ccBoss01::OnThinkRandDrive()
 }
 #endif
 
+// invented name: the speed, and the step to it, of the run back to the centre
+// (a typed constant: retail loads it as one value and copies it)
+static const float BOSS01_RETURN_SPD = 100.0f;
+
 /*
 ================
 ccBoss01::OnThinkReturn
@@ -964,7 +966,7 @@ void ccBoss01::OnThinkReturn()
         {
             ccMenu->cursolOff = 1;
         }
-        SpdUp( 100.0f, 100.0f );
+        SpdUp( BOSS01_RETURN_SPD, BOSS01_RETURN_SPD );
         moveDirc = centerDirc;
         actProccess++;
         break;
@@ -1156,7 +1158,7 @@ void ccBoss01::OnWaveAtk()
             m_anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunk( "ANM_xx11wave" ), 0 );
             actCount = 0;
             actProccess++;
-            ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
+            ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
             ccBossEffWaveShockCreate( pos, dirc, 1.0f );
         }
         if ( anm->frameNow == 10 )

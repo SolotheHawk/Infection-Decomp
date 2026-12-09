@@ -1217,7 +1217,7 @@ void ccBoss06::OnThinkWave()
             if ( anm->frameNow == 40 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
-                ccEntryScreenFlash( 15, 0xe0ffff, 512.0f, 384.0f );
+                ccEntryScreenFlash( 15, 0xe0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
             }
             else if ( actCount++ == 15 )
             {

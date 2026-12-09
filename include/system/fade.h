@@ -38,8 +38,13 @@ public:
     void SetLayer( ccLayer *l ) { layer = l; }
 };
 
-// invented name: a flash over a w by h area from the screen's corner (retail
-// loads w before h)
+// invented names: the screen's size in the coordinates fades and views use.
+// Typed constants, not #defines: retail loads them ahead of the literals
+// beside them
+static const float SCREEN_WIDTH = 512.0f;
+static const float SCREEN_HEIGHT = 384.0f;
+
+// invented name: a flash over a w by h area from the screen's corner
 static inline void ccEntryScreenFlash( int t, int c0, float w, float h )
 {
     scFadeDef->EntryFlash( t, c0, 0.0f, 0.0f, w, h );

@@ -253,7 +253,7 @@ void ccThBoss08( ccTscb *tscb )
     } while ( !bs->CheckExit() );
     ccMenu->forbid = 0;
     ccMenu->forbidChatExcept = 0;
-    ccEntryScreenFlash( 30, 0x80e0ffff, 512.0f, 384.0f );
+    ccEntryScreenFlash( 30, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
     delete bs;
     ccThBoss08b_Main( tscb );
     ccMenu->forbid = 0;

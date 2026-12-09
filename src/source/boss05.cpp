@@ -99,7 +99,7 @@ static inline unsigned char ccBoss05EffValid( ccIBossEff *eff )
 // it)
 static inline void ccBoss05Flash( void )
 {
-    ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
+    ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
 }
 
 // invented name: fades a brother (retail inlines it into OnThinkKerse)
@@ -1356,7 +1356,6 @@ void ccBoss05::OnThinkSkill()
 ccBoss05::OnThinkTalk
 ================
 */
-#ifdef NON_MATCHING // 0049a9d0 OnThinkTalk__8ccBoss05Fv OPEN: 42 of 140 words, register/schedule: inline context, EntryFlash argument loads fill the mtc1 stall in retail
 void ccBoss05::OnThinkTalk()
 {
     int pn;
@@ -1393,7 +1392,6 @@ void ccBoss05::OnThinkTalk()
         break;
     }
 }
-#endif
 
 /*
 ================

@@ -949,7 +949,7 @@ void ccBoss08_b::OnThinkWave()
 
             if ( anm->frameNow == 105 )
             {
-                ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
+                ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
             }
             else if ( anm->frameNow == 110 )
