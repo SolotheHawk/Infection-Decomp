@@ -54,6 +54,24 @@ static inline unsigned char ccGetDmgActNum()
     return ( ccSys->count & 1 ) ? 1 : 2;
 }
 
+// invented name: starts a hop of 1000 along d from where the boss stands
+inline void ccBoss08::_SetJump( float d )
+{
+    float p[4];
+
+    sceVu0CopyVector( m_jumpData.sp, pos );
+    ccTransPosW2P( p, pos );
+    p[0] += 1000.0f * cosf( d );
+    p[1] += 1000.0f * sinf( d );
+    ccTransPosP2W( m_jumpData.ep, p );
+    ccTransPosW2P( p, pos );
+    p[0] += 500.0f * cosf( d );
+    p[1] += 500.0f * sinf( d );
+    ccTransPosP2W( m_jumpData.cp, p );
+    m_jumpData.cp[2] += 1000.0f;
+    m_jumpData.time = 0;
+}
+
 ccBoss08 *ccBoss08::cmn_thisPtr;
 
 static char *boss08AnmTbl[22] =
@@ -725,7 +743,57 @@ ccBoss08::OnThinkWave
 #ifdef NON_MATCHING // 004a8050 OnThinkWave__8ccBoss08Fv
 void ccBoss08::OnThinkWave()
 {
-    // TODO
+    dirc[2] = moveDirc;
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+        }
+        else
+        {
+            float d;
+
+            CalcTargetInfo();
+            EraseCmndTarget();
+            d = centerDirc + 2.0943952f;
+            if ( d > PI )
+            {
+                d -= PI * 2;
+            }
+            moveDirc = d;
+            _SetJump( d );
+            actProccess++;
+        }
+        break;
+    case 1:
+    case 2:
+    case 3:
+        m_jumpData.time += 0.04f;
+        if ( m_jumpData.time >= 1.0f )
+        {
+            float d;
+
+            d = moveDirc + 2.0943952f;
+            if ( d > PI )
+            {
+                d -= PI * 2;
+            }
+            moveDirc = d;
+            _SetJump( d );
+            ccBossEffWaveShockCreate( pos, dirc, 1.0f );
+            ccBossEffWaveCreate( pos, WaveFuncCB );
+            actProccess++;
+        }
+        _calcJumpPos( pos, &m_jumpData );
+        break;
+    case 4:
+        EntryCmndTarget();
+        ChangeNextPattern();
+        break;
+    }
 }
 #endif
 
@@ -737,7 +805,67 @@ ccBoss08::OnThinkEscape
 #ifdef NON_MATCHING // 004a8580 OnThinkEscape__8ccBoss08Fv
 void ccBoss08::OnThinkEscape()
 {
-    // TODO
+    float md;
+    float d;
+    int cnt;
+
+    cnt = actCount++;
+    moveSpd = 20.0f;
+    if ( ( cnt & 31 ) == 0 )
+    {
+        if ( (float)fabs( targetDirc - centerDirc ) < PI / 2 )
+        {
+            md = targetDirc - PI / 2;
+        }
+        else
+        {
+            md = targetDirc + PI / 2;
+        }
+        // a shipped bug: the wrapped angle goes to d, which nothing reads
+        if ( md > PI )
+        {
+            d = md - PI * 2;
+        }
+        else if ( md < -PI )
+        {
+            md += PI * 2;
+        }
+        actDirc[2] = md;
+    }
+    ccSetDirc( &moveDirc, actDirc[2], 256 );
+    if ( !IsValidArea( posP ) )
+    {
+        actDirc[2] = centerDirc;
+    }
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+            return;
+        }
+        CalcTargetInfo();
+        if ( !IsValidArea( posP ) )
+        {
+            moveDirc = centerDirc;
+        }
+        actProccess++;
+        break;
+    case 1:
+        if ( cnt == 90 )
+        {
+            ChangeNextPattern();
+            return;
+        }
+        if ( stop || condition.hold )
+        {
+            moveSpd = 0;
+        }
+        break;
+    }
+    dirc[2] = moveDirc;
 }
 #endif
 
@@ -773,7 +901,29 @@ ccBoss08::OnThinkPollen
 #ifdef NON_MATCHING // 004a8de0 OnThinkPollen__8ccBoss08Fv
 void ccBoss08::OnThinkPollen()
 {
-    // TODO
+    float tpos[4];
+    float sp[4];
+
+    sceVu0CopyVector( tpos, targetPos );
+    switch ( actProccess )
+    {
+    case 0:
+        sceVu0CopyVector( sp, pos );
+        sp[2] = 500.0f;
+        ccBossEffPollenCreate( sp );
+        actProccess++;
+        break;
+    case 1:
+        if ( actCount++ == 30 )
+        {
+            if ( ccCheckTarget( targetChar ) )
+            {
+                ccSkillRequest( this, targetChar, 157 );
+            }
+            ChangeAction( 0, 1, 4 );
+        }
+        break;
+    }
 }
 #endif
 
@@ -821,7 +971,15 @@ ccBoss08::_ChangeVibeType
 #ifdef NON_MATCHING // 004a9b10 _ChangeVibeType__8ccBoss08Fi
 void ccBoss08::_ChangeVibeType( int n )
 {
-    // TODO
+    m_vibeType = n;
+    m_vibeChanged = 1;
+    m_preFlash = 0;
+    if ( n == 4 )
+    {
+        m_vibeChanged = 0;
+        m_preFlash = 1;
+        ChangeAction( 3, 3, 4 );
+    }
 }
 #endif
 
@@ -833,7 +991,14 @@ ccBoss08::_BeginBlink
 #ifdef NON_MATCHING // 004a9ba0 _BeginBlink__8ccBoss08FiUi
 void ccBoss08::_BeginBlink( int time, unsigned int color )
 {
-    // TODO
+    m_blinkCount = time;
+    m_blinkTime = time;
+    m_baseBlend = 0;
+    m_blendColor = color;
+    m_blendSpd = 80.0f / 30.0f;
+    m_blinkInterval = 30.0f;
+    m_blinkStatus = 1;
+    m_blend = 0;
 }
 #endif
 
@@ -845,7 +1010,8 @@ ccBoss08::_InitPress
 #ifdef NON_MATCHING // 004a9c30 _InitPress__8ccBoss08Fv
 void ccBoss08::_InitPress()
 {
-    // TODO
+    sceVu0CopyVector( m_prevPressPos, pos );
+    m_splineTime = 0;
 }
 #endif
 
