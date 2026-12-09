@@ -105,6 +105,16 @@ public:
     void OnMagicCamera( float *vp, float *d, float *offset, int id );
     void OnThinkMagic();
 
+    // invented name: whether the menu lock asked for is n
+    int _IsReserveForbidMenu( int n )
+    {
+        if ( bReserveForbidMenu == n )
+        {
+            return 1;
+        }
+        return 0;
+    }
+
     ccAnm *anmw;                                 // 0x29350
     ccAnm *m_anmBarrier;                         // 0x29354
     ccObj *m_cmpBarrier;                         // 0x29358
