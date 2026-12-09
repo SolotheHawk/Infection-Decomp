@@ -173,11 +173,10 @@ void ccThBoss06( ccTscb *tscb )
 ccBoss06::ccBoss06
 ================
 */
-#ifdef NON_MATCHING // 0049e770 __ct__8ccBoss06Fv OPEN: 4 of 277 words, register/schedule: retail loads this before the address of BOSS06AnmTbl
 ccBoss06::ccBoss06()
 {
     SetBaseParam( ccGetBossParam( 5 ), &param );
-    actAnmTbl = BOSS06AnmTbl;
+    ActAnmTbl() = BOSS06AnmTbl;
     OffExit();
     OnDraw();
     OnBodyHit();
@@ -223,7 +222,6 @@ ccBoss06::ccBoss06()
     SetBlendTypeAfterImage( 0 );
     SetPatternMode( 0 );
 }
-#endif
 
 /*
 ================
