@@ -1086,7 +1086,7 @@ ccEnemyEffDust
 #ifdef NON_MATCHING // 0043a3b0 ccEnemyEffDust__FPfif
 void ccEnemyEffDust( float *lpos, int num, float scale )
 {
-    // TODO
+    ccEnemyEffDust( lpos, num, scale, 30, 109 );
 }
 #endif
 
@@ -1189,7 +1189,14 @@ ccPiLimit
 #ifdef NON_MATCHING // 0043ace0 ccPiLimit__FPf
 void ccPiLimit( float *rot )
 {
-    // TODO
+    if ( *rot > 3.1415927f )
+    {
+        *rot -= 6.2831855f;
+    }
+    if ( *rot < -3.1415927f )
+    {
+        *rot += 6.2831855f;
+    }
 }
 #endif
 
@@ -1201,7 +1208,15 @@ ccPiLimit
 #ifdef NON_MATCHING // 0043ad60 ccPiLimit__Ff
 float ccPiLimit( float rot )
 {
-    // TODO
+    if ( rot > 3.1415927f )
+    {
+        rot -= 6.2831855f;
+    }
+    if ( rot < -3.1415927f )
+    {
+        rot += 6.2831855f;
+    }
+    return rot;
 }
 #endif
 
