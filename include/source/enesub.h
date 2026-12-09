@@ -275,6 +275,8 @@ public:
     void move();
     void anim();
     void explode();
+    // invented name: counts the life down; true when the part just ended (retail tests a bool in ctrlBreath)
+    bool tick() { if ( --life == 0 ) { status = 0; return true; } return false; }
     void init( float (*lmat)[4], ccEnemyBrParam *pa );
 
     unsigned char landFlag : 1;                  // 0x00

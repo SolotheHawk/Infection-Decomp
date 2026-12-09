@@ -1669,9 +1669,27 @@ ccEnemyBreath::ctrlBreath
 #ifdef NON_MATCHING // 0043bee0 ctrlBreath__13ccEnemyBreathFv
 void ccEnemyBreath::ctrlBreath()
 {
-    int i;                                   // s1
-    ccEnemyBrPart *bp;                       // s0
-    // TODO
+    ccEnemyBrPart *bp;
+    int i;
+
+    i = 0;
+    bp = bpart;
+    for ( ; i < 64; i++ )
+    {
+        if ( bp->status != 0 )
+        {
+            bp->move();
+            bp->anim();
+            worldman->SetActiveLayer( 3 );
+            bp->eff->Draw( bp->effAnmPat );
+            worldman->SetActiveLayer( 0 );
+            if ( bp->tick() )
+            {
+                breathNum--;
+            }
+        }
+        bp = bp->next;
+    }
 }
 #endif
 
