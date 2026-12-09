@@ -38,6 +38,22 @@ static inline void ccForbidMenu( ccMenuCtrl *menu )
     menu->forbid = 1;
 }
 
+// invented name: a flash over a w by h area from the screen's corner (retail
+// loads w before h)
+static inline void ccEntryScreenFlash( int t, int c0, float w, float h )
+{
+    scFadeDef->EntryFlash( t, c0, 0.0f, 0.0f, w, h );
+}
+
+// invented name: lets the blur finish from where it is
+static inline void EndBlur( ccBossBlur *blur )
+{
+    blur->m_enabled = 0;
+    blur->m_endScale = blur->m_scale;
+    blur->m_endRot = blur->m_rot;
+    blur->m_endAbgr = blur->m_abgr;
+}
+
 static int boss08BNormalActTbl[21] =
 {
     2, 60, 4, 1, 2, 90, 17, 2,
@@ -716,49 +732,205 @@ void ccBoss08_b::OnThinkEscape()
 ccBoss08_b::OnThinkSybly
 ================
 */
-#ifdef NON_MATCHING // 004ad7b0 OnThinkSybly__10ccBoss08_bFv
 void ccBoss08_b::OnThinkSybly()
 {
-    int i;                                   // s1
-    int num;                                 // s0
-    ccChar *ch;                              // v0
-    float d[4];                              // sp+112
-    float offset[4];                         // sp+96
-    float p[4];                              // sp+80
-    // TODO
+    switch ( actProccess )
+    {
+    case 0:
+        float p[4];
+        float offset[4];
+        float d[4];
+
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+            break;
+        }
+        CalcTargetInfo();
+        EraseCmndTarget();
+        LockPlayer( 1 );
+        ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+        m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 3000 );
+        sceVu0CopyVector( p, targetChar->pos );
+        ccVu0ClearVector( d );
+        d[2] = centerDirc;
+        ccVu0ClearVector( offset );
+        offset[0] = 1500.0f;
+        offset[2] = 300.0f;
+        p[2] += 100.0f;
+        OnMagicCamera( p, d, offset, 3 );
+        actProccess++;
+        break;
+    case 1:
+        if ( actCount++ == 15 )
+        {
+            int num;
+            int i;
+
+            num = abs( ccRand() ) % 3 + 1;
+            for ( i = 0; i < num; i++ )
+            {
+                ccChar *ch;
+
+                ch = ccPartyManager.memberChar[i];
+                if ( ccCheckTarget( ch ) && !ch->condition.dead )
+                {
+                    ccItemSkillCompel( this, ch, 157, 0 );
+                }
+            }
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 2:
+        actCount++;
+        if ( actCount == 45 )
+        {
+            EndStageEffect( m_stageEff, 0x64000000, 15 );
+        }
+        else if ( actCount == 60 )
+        {
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            EntryCmndTarget();
+            UnlockPlayer();
+            changeCamera( 2 );
+            ChangeNextPattern();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08_b::OnThinkWave
 ================
 */
-#ifdef NON_MATCHING // 004adaf0 OnThinkWave__10ccBoss08_bFv
 void ccBoss08_b::OnThinkWave()
 {
-    int aws;                                 // v0
-    float v[4];                              // sp+48
-    // TODO
+    switch ( actProccess )
+    {
+    case 0:
+        if ( anm->frameNow == 1 )
+        {
+            targetChar = SelectTarget( 0, 999999.0f );
+            if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead )
+            {
+                ExecPattern( 2, -1, 0, 0 );
+                break;
+            }
+            CalcTargetInfo();
+            anm->SetAnm( ccsc, "ANM_ex8act3", 0 );
+            anmw->SetAnm( anmw->anmChunk, 0 );
+            anmw->frameSpd = 0x200;
+            actProccess++;
+        }
+        break;
+    case 1:
+        if ( anm->frameNow >= 105 )
+        {
+            float v[4];
+            int aws;
+
+            if ( anm->frameNow == 105 )
+            {
+                ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
+                ccBossEffWaveShockCreate( pos, dirc, 1.0f );
+            }
+            else if ( anm->frameNow == 110 )
+            {
+                ccBossSkillDamage( this, pos, 28 );
+            }
+            v[0] = v[1] = v[2] = 50.0f;
+            v[3] = 1.0f;
+            bossCam->QuakeCam( v );
+            aws = anmw->AnimateForward();
+            anmw->SetMatrix_PosRotZYX( pos, dirc );
+            worldman->SetActiveLayer( 3 );
+            anmw->Draw();
+            worldman->SetActiveLayer( 0 );
+            if ( aws && anmStatus )
+            {
+                ChangeNextPattern();
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08_b::OnThinkStarDust
 ================
 */
-#ifdef NON_MATCHING // 004addc0 OnThinkStarDust__10ccBoss08_bFv
 void ccBoss08_b::OnThinkStarDust()
 {
-    float tpos[4];                           // sp+80
-    float offset[4];                         // sp+64
-    float d[4];                              // sp+48
-    float p[4];                              // sp+32
-    int id;                                  // v0
-    // TODO
+    switch ( actProccess )
+    {
+    case 0:
+        float p[4];
+        float d[4];
+        float offset[4];
+
+        targetChar = SelectTarget( 3, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+            break;
+        }
+        CalcTargetInfo();
+        sceVu0CopyVector( p, pos );
+        p[2] = 200.0f;
+        ccVu0ClearVector( d );
+        d[2] = centerDirc;
+        ccVu0ClearVector( offset );
+        offset[0] = 2000.0f;
+        offset[2] = 200.0f;
+        OnMagicCamera( p, d, offset, 2 );
+        ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+        m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 3000 );
+        LockPlayer( 1 );
+        EraseCmndTarget();
+        actProccess++;
+        EndBlur( &_g_bossEffManager->m_blur );
+        break;
+    case 1:
+        if ( actCount++ == 15 )
+        {
+            float tpos[4];
+            int id;
+
+            sceVu0CopyVector( tpos, targetPos );
+            id = ccBossEffStarDustFlashCreate( pos, tpos );
+            m_effStar = ccGetBossEffAdrs( id );
+            actProccess++;
+        }
+        break;
+    case 2:
+        if ( !m_effStar->m_bEnabled )
+        {
+            EndStageEffect( m_stageEff, 0x64000000, 15 );
+            ccBossSkillDamage( this, targetPos, 30 );
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 3:
+        if ( actCount++ == 30 )
+        {
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            if ( bossCam )
+            {
+                bossCam->SetMode( 6, 0.0f, 0, 0 );
+            }
+            EntryCmndTarget();
+            UnlockPlayer();
+            ccStartBossBlur( &_g_bossEffManager->m_blur );
+            ChangeNextPattern();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
