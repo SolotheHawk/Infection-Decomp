@@ -736,25 +736,65 @@ void ccBoss04::OnThinkJump()
 ccBoss04::OnThinkWander
 ================
 */
-#ifdef NON_MATCHING // 004957d0 OnThinkWander__8ccBoss04Fv
 void ccBoss04::OnThinkWander()
 {
-    // TODO
+    ChangeNextPattern();
 }
-#endif
 
 /*
 ================
 ccBoss04::OnThinkChase
 ================
 */
-#ifdef NON_MATCHING // 00495800 OnThinkChase__8ccBoss04Fv
 void ccBoss04::OnThinkChase()
 {
-    int cnt;                                 // s1
-    // TODO
+    int cnt;
+
+    switch ( actProccess )
+    {
+    case 0:
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead )
+        {
+            targetChar = SelectTarget( 0, 999999.0f );
+            if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead )
+            {
+                ChangeNextPattern();
+                return;
+            }
+        }
+        CalcTargetInfo();
+        EraseCmndTarget();
+        ccSeOnNote( 57, 55 );
+        moveDirc = targetDirc;
+        moveSpd = 100.0f;
+        actProccess++;
+        break;
+    case 1:
+        cnt = actCount++;
+        if ( targetDist < 200.0f || cnt > 150 )
+        {
+            EntryCmndTarget();
+            ChangeNextPattern();
+            return;
+        }
+        if ( !IsValidArea( posP ) )
+        {
+            EntryCmndTarget();
+            ExecPattern( 6, 500, 0, 0 );
+            return;
+        }
+        if ( ( cnt & 3 ) == 0 )
+        {
+            EntryAfterImage( &m_eai );
+            if ( cnt == 0 )
+            {
+                ccSeOn( 229 );
+            }
+        }
+        break;
+    }
+    dirc[2] = moveDirc;
 }
-#endif
 
 /*
 ================
@@ -880,12 +920,61 @@ void ccBoss04::OnThinkEpitaph()
 ccBoss04::OnThinkEpitaphWave
 ================
 */
-#ifdef NON_MATCHING // 00496310 OnThinkEpitaphWave__8ccBoss04Fv
+#ifdef NON_MATCHING // 00496310 OnThinkEpitaphWave__8ccBoss04Fv OPEN: 4 of 158 words, register/schedule: retail loads EntryFlash's 512.0f before the 384.0f (the same wall as OnThinkWave)
 void ccBoss04::OnThinkEpitaphWave()
 {
-    int aws;                                 // v0
-    float v[4];                              // sp+48
-    // TODO
+    float v[4];
+    int aws;
+
+    switch ( actProccess )
+    {
+    case 0:
+        anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunk( "ANM_xx11wave" ), 0 );
+        anmw->frameSpd = 512;
+        actProccess++;
+        break;
+    case 1:
+        if ( anm->frameNow == 25 )
+        {
+            ccSeOn3D( 223, pos );
+        }
+        else if ( anm->frameNow == 35 )
+        {
+            ccSeOn3D( 224, pos );
+        }
+        if ( anm->frameNow >= 40 )
+        {
+            if ( anm->frameNow == 40 )
+            {
+                ccBossEffWaveShockCreate( pos, dirc, 1.0f );
+                scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f,
+                                       384.0f );
+            }
+            else if ( anm->frameNow == 55 )
+            {
+                ccBossSkillDamage( this, pos, 13 );
+            }
+            if ( checkCameraShakeRange( pos ) )
+            {
+                v[0] = 15.0f;
+                v[1] = 15.0f;
+                v[2] = 15.0f;
+                v[3] = 1.0f;
+                if ( bossCam )
+                {
+                    bossCam->QuakeCam( v );
+                }
+            }
+            aws = anmw->AnimateForward();
+            anmw->SetMatrix_PosRotZYX( pos, dirc );
+            DrawParts( anmw, 0 );
+            if ( anmStatus && aws )
+            {
+                ChangeNextPattern();
+            }
+        }
+        break;
+    }
 }
 #endif
 
