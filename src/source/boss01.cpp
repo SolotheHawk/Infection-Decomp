@@ -1392,8 +1392,7 @@ void ccBoss01::OnMagicAtk()
                 m_effIceBreak = ccGetBossEffAdrs( id );
             }
             revLayer = new ccLayer( 1, sysLayer.view );
-            revLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f,
-                                      1.0f, 1.0f );
+            revLayer->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
             m_revLayer = revLayer;
             m_br = new ccBufferReverce();
             OffDraw();

@@ -1674,7 +1674,7 @@ void WORLD_MAN::SetDungeonTexClut()
 WORLD_MAN::GO
 ================
 */
-#ifdef NON_MATCHING // 0019f8e0 GO__9WORLD_MANFi OPEN: size differs (1345 of 1404 words): retail keeps each of the 16 new ccLayers in its own stack slot (sp+64..124) through the inline constructor, this build keeps it in s3 (frame 80 for 128; ccThGameOver's wall)
+#ifdef NON_MATCHING // 0019f8e0 GO__9WORLD_MANFi OPEN: size differs (1342 of 1404 words): retail keeps each of the 16 new ccLayers in its own stack slot (sp+64..124) through the inline constructor, this build keeps it in s3 (frame 80 for 128; ccThGameOver's wall)
 // Besides that: both zbuffAdrs stores load the ccShadowPacket before calling ccGetPageAdrs (a missing
 // inline setter?), the lastRoom test's bne takes its operands the other way round, and one loop nop.
 // Compiling with exceptions on gives the stack slot but also a register copy, and breaks the constructor.
@@ -1689,37 +1689,37 @@ void WORLD_MAN::GO( int f )
     dof->ox = 0.0f;
     dof2->ox = 0.0f;
     bgLayer[0] = new ccLayer( -100, sysLayer.view );
-    bgLayer[0]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[0]->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     bgLayer[1] = new ccLayer( -90, sysLayer.view );
-    bgLayer[1]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[1]->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     bgLayer[2] = new ccLayer( -80, sysLayer.view );
-    bgLayer[2]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[2]->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     bgLayer[3] = new ccLayer( -70, sysLayer.view );
-    bgLayer[3]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[3]->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     bgLayer[4] = new ccLayer( -60, sysLayer.view );
-    bgLayer[4]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[4]->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     bgLayer[5] = new ccLayer( -50, sysLayer.view );
-    bgLayer[5]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[5]->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     bgLayer[6] = new ccLayer( -45, sysLayer.view );
-    bgLayer[6]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[6]->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     bgLayer[7] = new ccLayer( -40, sysLayer.view );
-    bgLayer[7]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[7]->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     bgLayer[8] = new ccLayer( -35, sysLayer.view );
-    bgLayer[8]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[8]->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     bgLayer[9] = new ccLayer( -30, sysLayer.view );
-    bgLayer[9]->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    bgLayer[9]->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     objLayer = new ccLayer( 0, sysLayer.view );
-    objLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    objLayer->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     obj2Layer = new ccLayer( -10, sysLayer.view );
-    obj2Layer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    obj2Layer->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     floorLayer = new ccLayer( -20, sysLayer.view );
-    floorLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    floorLayer->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     charLayer = new ccLayer( 10, sysLayer.view );
-    charLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    charLayer->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     effLayer = new ccLayer( 20, sysLayer.view );
-    effLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    effLayer->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     refLayer = new ccLayer( 30, sysLayer.view );
-    refLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    refLayer->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     if ( shadow )
     {
         delete shadow;

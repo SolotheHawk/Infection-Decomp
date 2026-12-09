@@ -8,6 +8,8 @@
 #ifndef SYSVIEW_H
 #define SYSVIEW_H
 
+#include "system/syslayer.h"
+
 #include "sdk/sce.h"
 
 class ccCam;
@@ -73,5 +75,10 @@ public:
     float fcx;                                   // 0x270
     float fcy;                                   // 0x274
 };
+
+inline void ccLayer::SetViewFrame( float x, float y, float w, float h )
+{
+    view->SetFrame( x, y, w, h, w / 2.0f, h / 2.0f, 1.0f, 1.0f );
+}
 
 #endif // SYSVIEW_H

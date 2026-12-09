@@ -1732,15 +1732,15 @@ void ccBoss::EndStageEffect( int &id, int rgba, int t )
 ccBoss::InitStageEffect
 ================
 */
-#ifdef NON_MATCHING // 0045eac0 InitStageEffect__6ccBossFv OPEN: 74 of 87 words, control flow: retail's inline new ccLayer also clears the sort list (sw zero,40) before the packet-controller-only constructor path's store; ccLayer's default constructor leaves it uninitialised
+#ifdef NON_MATCHING // 0045eac0 InitStageEffect__6ccBossFv OPEN: 1 of 87 words, register/schedule: after new ccLayer retail tests v0 for the constructor, this build tests the copy in s1
 void ccBoss::InitStageEffect()
 {
     stageLayer = new ccLayer;
     scStageFade = new ccScFade;
     stageLayer->Init( 2, sysLayer.view );
-    stageLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    stageLayer->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     scStageFade->Init();
-    scStageFade->layer = stageLayer;
+    scStageFade->SetLayer( stageLayer );
     useStageEff = 1;
     bStageEffFlag = 0;
     stageSW = 1;

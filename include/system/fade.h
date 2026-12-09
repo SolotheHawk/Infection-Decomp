@@ -33,6 +33,9 @@ public:
     int flipFlag;                                // 0x00
     ccScFadeElement elm[4];                      // 0x04
     ccLayer *layer;                              // 0x94
+    // invented name: the layer it draws on (retail loads the layer before the
+    // fade)
+    void SetLayer( ccLayer *l ) { layer = l; }
 };
 
 // invented name: a flash over a w by h area from the screen's corner (retail

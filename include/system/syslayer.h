@@ -45,10 +45,14 @@ public:
 class ccLayer
 {   // size 0x40
 public:
-    ccLayer() {}
+    ccLayer() { sort.root = 0; }
     // retail expands this wherever it creates a layer (WORLD_MAN::GO sixteen times, ccNoiz, ccEffectCtrl and
     // others): the packet controller's constructor, the sort list emptied, Init; the view is loaded first
     ccLayer( short pri, ccView *view ) { sort.root = 0; Init( pri, view ); }
+    // invented name: gives its view a frame, centred, at a scale of one (retail
+    // loads the layer before the constants and the view after them). Defined in
+    // sysview.h
+    void SetViewFrame( float x, float y, float w, float h );
     void Add();
     void Refresh();
     void Init( short pri, ccView *view );

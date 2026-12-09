@@ -86,8 +86,7 @@ inline PRED_TEXT::PRED_TEXT()
 {
     layer = new ccLayer;
     layer->Init( 254, sysLayer.view );
-    layer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f,
-                           1.0f );
+    layer->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     ccVu0ClearVector( pos );
     ccVu0ClearVector( dirc );
 }
@@ -169,7 +168,7 @@ void ccThBoss04( ccTscb *tscb )
 ccBoss04::ccBoss04
 ================
 */
-#ifdef NON_MATCHING // 00491c10 __ct__8ccBoss04Fv OPEN: 424 of 458 words, size: retail's inline new ccLayer (PRED_TEXT) also clears the sort list (sw zero,40) and the whole constructor runs unscheduled with this spilled to sp+40; ccLayer's default constructor leaves it uninitialised
+#ifdef NON_MATCHING // 00491c10 __ct__8ccBoss04Fv OPEN: 13 of 458 words, register/schedule: retail loads the view frame's constants in the order h, cy, scale, x, y, w, cx
 ccBoss04::ccBoss04()
 {
     ENTRYAFTERIMAGE_T *t;
