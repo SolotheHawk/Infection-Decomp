@@ -1249,49 +1249,134 @@ void ccBoss08_b::OnThinkRandomDrive()
 ccBoss08_b::_EntryElement
 ================
 */
-#ifdef NON_MATCHING // 004afc90 _EntryElement__10ccBoss08_bFv
 void ccBoss08_b::_EntryElement()
 {
-    float d;                                 // $f20
-    float mat[4][4];                         // sp+144
-    float offset[4];                         // sp+128
-    BODYELEMENT_T *tbl;                      // s0
-    int n;                                   // v0
-    int i;                                   // a0
-    float v[4];                              // sp+112
-    float ep[4];                             // sp+96
-    float sp[4];                             // sp+80
-    float tposP[4];                          // sp+64
-    // TODO
+    float d;
+    float tposP[4];
+    float sp[4];
+    float ep[4];
+    float v[4];
+    int i;
+    int n;
+    BODYELEMENT_T *tbl;
+    float offset[4];
+    float mat[4][4];
+
+    tbl = m_elementTbl;
+    d = ccRandF( 3.1415927f );
+    ccTransPosW2P( tposP, targetPos );
+    for ( i = 0; i < 16; tbl++, i++ )
+    {
+        if ( tbl->status == 0 )
+        {
+            n = 1;
+            tbl->status = n;
+            ccVu0ClearVector( offset );
+            sceVu0UnitMatrix( mat );
+            offset[0] = 1000.0f;
+            sceVu0RotMatrixZ( mat, mat, d );
+            sceVu0ApplyMatrix( offset, mat, offset );
+            sceVu0AddVector( sp, tposP, offset );
+            sceVu0SubVector( ep, tposP, offset );
+            ccVu0ClearVector( offset );
+            sceVu0UnitMatrix( mat );
+            offset[0] = 133.33333f;
+            sceVu0RotMatrixZ( mat, mat, ccGetDirc( sp, ep ) );
+            sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+            sceVu0ApplyMatrix( v, mat, offset );
+            ccTransPosP2W( tbl->sp, sp );
+            ccTransPosP2W( tbl->ep, ep );
+            sceVu0CopyVector( tbl->pos, tbl->sp );
+            sceVu0CopyVector( tbl->v, v );
+            tbl->pos[2] += 100.0f;
+            tbl->transparency = 0.0f;
+            tbl->count = 0;
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08_b::_DrawElement
 ================
 */
-#ifdef NON_MATCHING // 004afe80 _DrawElement__10ccBoss08_bFv
 int ccBoss08_b::_DrawElement()
 {
-    float v[4];                              // sp+208
-    int count;                               // v1
-    ccAnm *elmAnm;                           // s4
-    int bDraw;                               // s2
-    float elmDirc[4];                        // sp+192
-    float t;                                 // $f20
-    float epP[4];                            // sp+176
-    float spP[4];                            // sp+160
-    float tposP[4];                          // sp+144
-    float tpos[4];                           // sp+128
-    float elmP[4];                           // sp+112
-    float dist;                              // sp+224
-    int i;                                   // s1
-    BODYELEMENT_T *tbl;                      // s0
-    ENTRYAFTERIMAGE_T *eai;                  // v0
-    // TODO
+    float elmP[4];
+    float tpos[4];
+    float tposP[4];
+    float spP[4];
+    float epP[4];
+    float elmDirc[4];
+    float v[4];
+    BODYELEMENT_T *tbl;
+    int i;
+    int bDraw;
+    float t;
+    ccAnm *elmAnm;
+    int count;
+    // the debug info records dist and eai; nothing reads them
+    float dist = 0.0f;
+    ENTRYAFTERIMAGE_T *eai = 0;
+
+    tbl = m_elementTbl;
+    bDraw = 0;
+    sceVu0CopyVector( tpos, targetPos );
+    ccTransPosW2P( tposP, tpos );
+    ccDrawEnv::active->shadowPacket = worldman->shadow;
+    ccDrawEnv::active->shadowLength = 3.0f * base->height;
+    ccDrawEnv::active->shadowAlpha = 0;
+    for ( i = 0; i < 16; tbl++, i++ )
+    {
+        if ( tbl->status )
+        {
+            bDraw = 1;
+            ccVu0ClearVector( elmDirc );
+            ccTransPosW2P( spP, tbl->sp );
+            elmDirc[2] = ccGetDirc( spP, tposP );
+            elmDirc[0] = -1.5707964f;
+            elmAnm = &tbl->anm;
+            elmAnm->SetMatrix_PosRotXYZ( tbl->pos, elmDirc );
+            elmAnm->localtp = tbl->transparency;
+            elmAnm->Draw();
+            ccTransPosW2P( elmP, tbl->pos );
+            switch ( tbl->status )
+            {
+            case 1:
+                ccTransPosW2P( spP, tbl->sp );
+                t = ccGetDist( spP, elmP ) / 1000.0f;
+                if ( t >= 1.0f )
+                {
+                    t = 1.0f;
+                    tbl->status++;
+                    ccBossSkillDamage( this, targetChar, 29 );
+                }
+                tbl->transparency = t;
+                break;
+            case 2:
+                ccTransPosW2P( epP, tbl->ep );
+                t = 1.0f - ccGetDist( tposP, elmP ) / 1000.0f;
+                if ( t <= 0.0f )
+                {
+                    t = 0.0f;
+                    tbl->status = 0;
+                }
+                tbl->transparency = t;
+                break;
+            }
+            count = tbl->count++;
+            if ( !( count & 3 ) )
+            {
+                sceVu0ScaleVector( v, tbl->v, 0.1f );
+                effSmoke( tbl->pos, v, 8.0f, 60, 114, 512, 32 );
+            }
+            sceVu0AddVector( elmP, elmP, tbl->v );
+            ccTransPosP2W( tbl->pos, elmP );
+        }
+    }
+    return bDraw;
 }
-#endif
 
 /*
 ================
