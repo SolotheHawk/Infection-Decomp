@@ -1171,12 +1171,11 @@ void ccBoss01::OnWaveAtk()
     case 1:
         if ( actCount++ == 25 )
         {
-            ccBossSkillDamage( this, pos, 0 );
+            ccBossSkillDamage( this, pos, 1 );
         }
         if ( bossCam )
         {
-            v[0] = 35.0f;
-            v[1] = 35.0f;
+            v[0] = v[1] = 35.0f;
             v[2] = 35.0f;
             v[3] = 1.0f;
             bossCam->QuakeCam( v );
