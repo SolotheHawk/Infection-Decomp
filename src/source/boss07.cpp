@@ -264,14 +264,15 @@ ccBoss07::ExecPatternIndex
 #ifdef NON_MATCHING // 004a3030 ExecPatternIndex__8ccBoss07FPii
 int ccBoss07::ExecPatternIndex( int *_patTbl, int _index )
 {
-    int i;
-    int chNum;
-    ccChar *chTbl[3];
-    ccChar *ch;
-    int n;
-    int id;
-    int pattern;
     int index;
+    int pattern;
+    int st;
+    int id;
+    int n;
+    ccChar *chTbl[3];
+    int chNum;
+    int i;
+    ccChar *ch;
 
     index = _index;
     pattern = _patTbl[index++];
@@ -283,12 +284,53 @@ int ccBoss07::ExecPatternIndex( int *_patTbl, int _index )
         pattern = _patTbl[0];
     }
     patNum = pattern;
-    if ( pattern == 19 )
+    switch ( pattern )
     {
-        ChangeAction( 23, 3, 4 );
-    }
-    else if ( pattern == 10 || pattern == 11 || pattern == 9 )
-    {
+    case 21:
+        ChangeAction( 6, 3, 4 );
+        break;
+    case 17:
+        ChangeAction( 21, 3, 4 );
+        break;
+    case 20:
+        ChangeAction( 25, 3, 4 );
+        break;
+    case 14:
+        ChangeAction( 3, 3, 4 );
+        break;
+    case 15:
+        ChangeAction( 5, 3, 4 );
+        break;
+    case 2:
+        st = patTbl[index++];
+        if ( st == -1 && checkPartyAnnihilation() == 0 )
+        {
+            st = 30;
+        }
+        m_stopTime = st;
+        m_stopCounter = 0;
+        if ( CheckEpitaph() )
+        {
+            ChangeAction( 12, 3, 4 );
+        }
+        else
+        {
+            ChangeAction( 0, 1, 4 );
+        }
+        break;
+    case 1:
+        if ( !CheckEpitaph() )
+        {
+            ChangeAction( 4, 3, 4 );
+        }
+        else
+        {
+            ChangeAction( 13, 3, 4 );
+        }
+        break;
+    case 9:
+    case 11:
+    case 10:
         if ( pattern == 9 || pattern == 10 )
         {
             n = patTbl[index++];
@@ -307,7 +349,7 @@ int ccBoss07::ExecPatternIndex( int *_patTbl, int _index )
                 if ( chNum == 0 )
                 {
                     ExecPattern( 2, -1, 0, 0 );
-                    return index;
+                    break;
                 }
                 targetChar = chTbl[abs( ccRand() ) % chNum];
             }
@@ -339,59 +381,13 @@ int ccBoss07::ExecPatternIndex( int *_patTbl, int _index )
             ccItemSkillRequest( this, pattern == 9 ? targetChar : this, id, 1 );
             ExecPattern( 2, -2, 0, 0 );
         }
-    }
-    else if ( pattern == 1 )
-    {
-        if ( !CheckEpitaph() )
-        {
-            ChangeAction( 4, 3, 4 );
-        }
-        else
-        {
-            ChangeAction( 13, 3, 4 );
-        }
-    }
-    else if ( pattern == 2 )
-    {
-        id = patTbl[index++];
-        if ( id == -1 && checkPartyAnnihilation() == 0 )
-        {
-            id = 30;
-        }
-        m_stopTime = id;
-        m_stopCounter = 0;
-        if ( CheckEpitaph() )
-        {
-            ChangeAction( 12, 3, 4 );
-        }
-        else
-        {
-            ChangeAction( 0, 1, 4 );
-        }
-    }
-    else if ( pattern == 15 )
-    {
-        ChangeAction( 5, 3, 4 );
-    }
-    else if ( pattern == 14 )
-    {
-        ChangeAction( 3, 3, 4 );
-    }
-    else if ( pattern == 20 )
-    {
-        ChangeAction( 25, 3, 4 );
-    }
-    else if ( pattern == 17 )
-    {
-        ChangeAction( 21, 3, 4 );
-    }
-    else if ( pattern == 21 )
-    {
-        ChangeAction( 6, 3, 4 );
-    }
-    else
-    {
+        break;
+    case 19:
+        ChangeAction( 23, 3, 4 );
+        break;
+    default:
         index = ccBoss::ExecPatternIndex( _patTbl, _index );
+        break;
     }
     return index;
 }
