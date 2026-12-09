@@ -723,17 +723,39 @@ void ccBoss04::OnMagicCamera( ccChar *tp )
 ccBoss04::OnMagicCamera
 ================
 */
-#ifdef NON_MATCHING // 004952c0 OnMagicCamera__8ccBoss04FPfPfPfs
 void ccBoss04::OnMagicCamera( float *vp, float *d, float *offset, short cameraID )
 {
-    float cpP[4];                            // sp+208
-    float vpP[4];                            // sp+192
-    float op[4];                             // sp+176
-    float cp[4];                             // sp+160
-    float mat[4][4];                         // sp+96
-    // TODO
+    float mat[4][4];
+    float cp[4];
+    float op[4];
+    float vpP[4];
+    float cpP[4];
+
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+    sceVu0RotMatrixX( mat, mat, d[0] );
+    sceVu0RotMatrixY( mat, mat, d[1] );
+    sceVu0RotMatrixZ( mat, mat, d[2] );
+    sceVu0ApplyMatrix( op, mat, offset );
+    ccTransPosW2P( vpP, vp );
+    sceVu0AddVector( cpP, op, vpP );
+    ccTransPosP2W( cp, cpP );
+    if ( cameraID == 2 )
+    {
+        if ( bossCam )
+        {
+            bossCam->SetMode( 5, 0.0f, 0, 0 );
+            bossCam->SetFreeCamPosView( cp, vp );
+            cameraSetPos( cp, 3 );
+        }
+    }
+    else
+    {
+        changeCamera( cameraID );
+        cameraSetPos( cp, cameraID );
+        cameraSetView( vp, cameraID );
+    }
 }
-#endif
 
 /*
 ================
