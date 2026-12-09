@@ -61,6 +61,38 @@ static inline void ccRequestBossStream( ccMenuCtrl *menu, int num, int flag )
 
 // invented name: places the camera 1500 behind the target along dirc, 50 up
 // (retail expands it in OnThinkSkill and OnThinkMagic)
+// invented name: sets the protect points
+static inline void ccSetBossPP( ccBossParam *param, int pp )
+{
+    param->PP = pp;
+}
+
+// invented name: switches the blur on
+static inline void ccStartBossBlur( ccBossBlur *blur )
+{
+    blur->m_enabled = 1;
+    blur->m_exit = 0;
+}
+
+// invented name: sets the blur's parameter callback
+static inline void ccSetBossBlurFunc( ccBossBlur *blur,
+                                      void (*func)( float *, float *,
+                                                    unsigned int * ) )
+{
+    blur->m_func = func;
+}
+
+// invented names: take a character's position and direction
+inline void ccBoss07::_CopyPos( ccChar *ch )
+{
+    sceVu0CopyVector( pos, ch->pos );
+}
+
+inline void ccBoss07::_CopyDirc( ccChar *ch )
+{
+    sceVu0CopyVector( dirc, ch->dirc );
+}
+
 static inline void CalcSkillCameraPos( float *p, float *tpos, float tdirc )
 {
     float offset[4];
@@ -172,8 +204,8 @@ ccBoss07::ccBoss07()
     OnDraw();
     OnBodyHit();
     OnCheatHP();
-    sceVu0CopyVector( pos, plw.pw->pos );
-    sceVu0CopyVector( dirc, plw.pw->dirc );
+    _CopyPos( plw.pw );
+    _CopyDirc( plw.pw );
     pos[1] -= 500.0f;
     sceVu0CopyVector( bodyHit.pos, pos );
     bodyHit.radius = base->width;
@@ -204,9 +236,8 @@ ccBoss07::ccBoss07()
     InitCenterPos();
     InitBossEffect( 32 );
     InitBossCamera( 200.0f, 1000.0f );
-    bossBlur->m_enabled = 1;
-    bossBlur->m_exit = 0;
-    bossBlur->m_func = ccBoss03BlurParamCB;
+    ccStartBossBlur( bossBlur );
+    ccSetBossBlurFunc( bossBlur, ccBoss03BlurParamCB );
     SetPatternMode( 0 );
     SetDefMode( 0 );
 }
@@ -482,53 +513,68 @@ void ccBoss07::Affect()
     short hp;
     short p0;
 
-    if ( lockPlayer || ( this->affectType != 21 && ( actForbid == 2 || lockPlayer ) ) )
+    if ( lockPlayer )
     {
         return;
     }
+    if ( this->affectType != 21 )
+    {
+        if ( actForbid == 2 || lockPlayer )
+        {
+            return;
+        }
+    }
     switch ( this->affectType )
     {
-    case 21:
-        OnThinkDrain();
-        ( (ccBossParam *)personality )->PP = -1;
-        ( (ccBossParam *)personality )->PPcount = 0;
-        break;
     case 13:
         this->affectType = 0;
+        break;
+    case 21:
+        OnThinkDrain();
+        ccSetBossPP( (ccBossParam *)personality, -1 );
+        ( (ccBossParam *)personality )->PPcount = 0;
         break;
     default:
         ccBoss::Affect();
         break;
     }
     affectType = this->affectType;
-    if ( !CheckEpitaph() && ( affectType == 3 || affectType == 1 ) )
+    if ( !CheckEpitaph() )
     {
-        if ( m_patternMode == 0 )
+        switch ( affectType )
         {
-            hp = GetPP();
-            mhp = GetMaxPP();
-            if ( hp >= mhp >> 1 )
+        case 1:
+        case 3:
+            if ( m_patternMode == 0 )
             {
-                SetPatternMode( 1 );
-            }
-        }
-        if ( !CheckEpitaph() )
-        {
-            p0 = affectParam[1];
-            if ( m_defMode == 1 )
-            {
-                if ( ccSkillCheckType( p0 ) == 1 )
+                hp = GetPP();
+                mhp = GetMaxPP();
+                if ( hp >= mhp >> 1 )
                 {
-                    effResistantShield( this, 1, -1 );
+                    SetPatternMode( 1 );
                 }
             }
-            else if ( m_defMode == 0 )
+            if ( !CheckEpitaph() )
             {
-                if ( ccSkillCheckType( p0 ) == 0 )
+                switch ( m_defMode )
                 {
-                    effResistantShield( this, 0, -1 );
+                case 0:
+                    p0 = affectParam[1];
+                    if ( ccSkillCheckType( p0 ) == 0 )
+                    {
+                        effResistantShield( this, 0, -1 );
+                    }
+                    break;
+                case 1:
+                    p0 = affectParam[1];
+                    if ( ccSkillCheckType( p0 ) == 1 )
+                    {
+                        effResistantShield( this, 1, -1 );
+                    }
+                    break;
                 }
             }
+            break;
         }
     }
 }
@@ -1020,7 +1066,7 @@ void ccBoss07::OnThinkMagic()
     case 1:
         if ( cnt == 75 )
         {
-            int tbl[2] = { 268, 276 };
+            int tbl[2] = { 276, 284 };
 
             m_skillID = tbl[1];
             ccItemSkillRequest( this, targetChar, m_skillID, 1 );
@@ -1031,8 +1077,8 @@ void ccBoss07::OnThinkMagic()
     case 2:
         switch ( m_skillID )
         {
-        case 268:
         case 276:
+        case 268:
             wt = 120;
             break;
         default:
