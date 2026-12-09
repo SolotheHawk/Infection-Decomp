@@ -930,7 +930,7 @@ int ccNavi::PathFindingInDungeon( int sx, int sy, int gx, int gy )
 ccNavi::HeuristicType1
 ================
 */
-#ifdef NON_MATCHING // 00514cc0 HeuristicType1__6ccNaviFPs
+#ifdef NON_MATCHING // 00514cc0 HeuristicType1__6ccNaviFPs OPEN: 152 of 167 words, size/frame: retail reads the cost and map cells before testing them, frame 128 vs 144
 int ccNavi::HeuristicType1( short *bp )
 {
     int a;
@@ -1134,7 +1134,7 @@ int ccNavi::MakeBeaconTbl( ccPath *tbl, short *bp, int gx, int gy )
 ccNavi::SetBeacon
 ================
 */
-#ifdef NON_MATCHING // 00515470 SetBeacon__6ccNaviFP6ccPath
+#ifdef NON_MATCHING // 00515470 SetBeacon__6ccNaviFP6ccPath OPEN: 25 of 65 words, control flow: retail exits the copy loop with a branch out and a jump back
 int ccNavi::SetBeacon( ccPath *tbl )
 {
     int n;
@@ -1153,11 +1153,10 @@ int ccNavi::SetBeacon( ccPath *tbl )
         beacon.pos[n].y = tbl->pos[i].y;
         n++;
         i = tbl->pos[i].next;
-        if ( i != 255 )
+        if ( i == 255 )
         {
-            continue;
+            break;
         }
-        break;
     }
     beacon.num = n;
     step = n;
@@ -1301,7 +1300,7 @@ int ccNavi::LinkNum( short *bp, int x, int y )
 ccNavi::CheckBeaconPos
 ================
 */
-#ifdef NON_MATCHING // 00515900 CheckBeaconPos__6ccNaviFPfi
+#ifdef NON_MATCHING // 00515900 CheckBeaconPos__6ccNaviFPfi OPEN: 25 of 54 words, register/schedule: retail computes the route address twice
 void ccNavi::CheckBeaconPos( float *p, int n )
 {
     float b[4];
@@ -1318,7 +1317,7 @@ void ccNavi::CheckBeaconPos( float *p, int n )
 ccNavi::CheckBeaconPos2D
 ================
 */
-#ifdef NON_MATCHING // 005159e0 CheckBeaconPos2D__6ccNaviFPfi
+#ifdef NON_MATCHING // 005159e0 CheckBeaconPos2D__6ccNaviFPfi OPEN: 25 of 45 words, register/schedule: retail computes the route address twice
 void ccNavi::CheckBeaconPos2D( float *p, int n )
 {
     *(u_long128 *)p = 0;
@@ -1332,13 +1331,13 @@ void ccNavi::CheckBeaconPos2D( float *p, int n )
 SetPathFindingMap
 ================
 */
-#ifdef NON_MATCHING // 00515aa0 SetPathFindingMap__Fv
+#ifdef NON_MATCHING // 00515aa0 SetPathFindingMap__Fv OPEN: 88 of 165 words, size/frame: order the four neighbour terms are added in
 void SetPathFindingMap()
 {
     int mm[4];
     unsigned char *t;
-    int y;
     int x;
+    int y;
     int a;
 
     if ( game->area == 2 )
@@ -1361,8 +1360,7 @@ void SetPathFindingMap()
                     a = t[x * 256 + y];
                     if ( a != 0 && a != 4 )
                     {
-                        buf[x * 256 + y] =
-                            ( y - 1 < 0 ? 0 : t[x * 256 + y - 1] != 0 && t[x * 256 + y - 1] != 4 ? 1 : 0 )
+                        buf[x * 256 + y] = ( y - 1 < 0 ? 0 : t[x * 256 + y - 1] != 0 && t[x * 256 + y - 1] != 4 ? 1 : 0 )
                             + ( x + 1 >= 256 ? 0 : t[( x + 1 ) * 256 + y] != 0 && t[( x + 1 ) * 256 + y] != 4 ? 2 : 0 )
                             + ( y + 1 >= 256 ? 0 : t[x * 256 + y + 1] != 0 && t[x * 256 + y + 1] != 4 ? 4 : 0 )
                             + ( x - 1 < 0 ? 0 : t[( x - 1 ) * 256 + y] != 0 && t[( x - 1 ) * 256 + y] != 4 ? 8 : 0 );
