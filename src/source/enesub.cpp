@@ -12,6 +12,7 @@
 #include "source/player.h"
 #include "source/camera.h"
 #include "source/calc.h"
+#include "system/libccs2.h"
 #include "source/effect.h"
 #include "source/hit.h"
 #include "system/libhit.h"
@@ -1597,7 +1598,6 @@ ccEnemyBreath::ccEnemyBreath
 #ifdef NON_MATCHING // 0043bcf0 __ct__13ccEnemyBreathFv
 ccEnemyBreath::ccEnemyBreath()
 {
-    // TODO
 }
 #endif
 
@@ -1609,10 +1609,19 @@ ccEnemyBreath::~ccEnemyBreath
 #ifdef NON_MATCHING // 0043bd00 __dt__13ccEnemyBreathFv
 ccEnemyBreath::~ccEnemyBreath()
 {
-    int i;                                   // s2
-    ccEnemyBrPart *bp1;                      // s1
-    ccEnemyBrPart *bp;                       // s0
-    // TODO
+    ccEnemyBrPart *bp;
+    ccEnemyBrPart *bp1;
+    int i;
+
+    i = 0;
+    bp = bpart;
+    for ( ; i < 64; i++ )
+    {
+        bp1 = bp->next;
+        delete bp->eff;
+        delete bp;
+        bp = bp1;
+    }
 }
 #endif
 
@@ -1621,13 +1630,34 @@ ccEnemyBreath::~ccEnemyBreath()
 ccEnemyBreath::initBreath
 ================
 */
-#ifdef NON_MATCHING // 0043bdb0 initBreath__13ccEnemyBreathFP13ccEnemyBrInfo
+#ifdef NON_MATCHING // 0043bdb0 initBreath__13ccEnemyBreathFP13ccEnemyBrInfo OPEN: 17 of 73 words, register/schedule: retail loads bp->eff before the GetChunk call and keeps i and bp in swapped registers
 void ccEnemyBreath::initBreath( ccEnemyBrInfo *bi )
 {
-    int i;                                   // s4
-    ccEnemyBrPart *bp;                       // s3
-    ccEnemyBrPart *bp0;                      // s2
-    // TODO
+    ccEnemyBrPart *bp0;
+    int i;
+    ccEnemyBrPart *bp;
+
+    breathNum = 0;
+    binfo = bi;
+    objMouth = bi->objp;
+    for ( i = 0; i < 64; i++ )
+    {
+        bp = new ccEnemyBrPart;
+        if ( i == 0 )
+        {
+            bpart = bp;
+            bp0 = bp;
+        }
+        bp->status = 0;
+        bp->binfo = bi;
+        bp->eff = new ccEff( (ccEffChunk *)bi->ccsc->GetChunk( bi->effName ), 0 );
+        if ( *bi->cltName )
+        {
+            bp->eff->tex.clutChunk = (ccClutChunk *)bi->ccsc->GetChunk( bi->cltName );
+        }
+        bp0->next = bp;
+        bp0 = bp;
+    }
 }
 #endif
 
