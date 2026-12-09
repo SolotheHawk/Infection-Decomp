@@ -739,21 +739,128 @@ void ccPrimRadiate::create()
 ccPrimRadiate::createPlate
 ================
 */
-#ifdef NON_MATCHING // 00439520 createPlate__13ccPrimRadiateFPA4_f
+#ifdef NON_MATCHING // 00439520 createPlate__13ccPrimRadiateFPA4_f OPEN: 2 of 352 words, register/schedule: c.eq.s operand registers of the two float-zero tests
 void ccPrimRadiate::createPlate( float (*mat0)[4] )
 {
-    int i;                                   // s1
-    float fz;                                // $f23
-    float coffs;                             // $f22
-    float zoffs;                             // $f21
-    float yoffs;                             // $f20
-    float ang;                               // sp+316
-    float bmat[4][4];                        // sp+240
-    float bmat0[4][4];                       // sp+176
-    float mat1[4][4];                        // sp+112
-    float vec[4];                            // sp+96
-    ccPrimPart *lc;                          // s0
-    // TODO
+    ccPrimPart *lc;
+    float vec[4];
+    float mat1[4][4];
+    float bmat0[4][4];
+    float bmat[4][4];
+    float ang;
+    float yoffs;
+    float zoffs;
+    float coffs;
+    float fz;
+    int i;
+
+    yoffs = width / 2.0f * scale;
+    zoffs = scale * ( length * lscale );
+    coffs = center * scale;
+    fz = fzoom;
+    sceVu0UnitMatrix( bmat0 );
+    sceVu0RotMatrixY( bmat0, bmat0, bank );
+    for ( i = 0; i < pnum; i++ )
+    {
+        if ( dpLength != 0.0f )
+        {
+            zoffs = scale * ( lscale * ( length + ccRandF( length * dpLength ) ) );
+        }
+        sceVu0CopyMatrix( bmat, bmat0 );
+        if ( dpBank != 0.0f )
+        {
+            sceVu0RotMatrixY( bmat, bmat, ccRandF( bank * dpBank ) );
+        }
+        lc = &part[i];
+        sceVu0UnitMatrix( mat1 );
+        ang = angle * (float)i;
+        ccPiLimit( &ang );
+        sceVu0RotMatrixX( mat1, mat1, ang );
+        sceVu0MulMatrix( mat1, mat0, mat1 );
+        sceVu0CopyVector( mat1[3], pos );
+        ccVu0ClearVector( vec );
+        vec[1] = -yoffs;
+        vec[2] = coffs;
+        sceVu0ApplyMatrix( vec, mat1, vec );
+        sceVu0CopyVector( lc->vert[0].pos, vec );
+        ccVu0ClearVector( vec );
+        vec[1] = -yoffs * fz;
+        vec[2] = coffs + zoffs;
+        if ( !( type & 1 ) )
+        {
+            sceVu0ApplyMatrix( vec, bmat, vec );
+        }
+        sceVu0ApplyMatrix( vec, mat1, vec );
+        sceVu0CopyVector( lc->vert[1].pos, vec );
+        ccVu0ClearVector( vec );
+        vec[1] = yoffs;
+        vec[2] = coffs;
+        sceVu0ApplyMatrix( vec, mat1, vec );
+        sceVu0CopyVector( lc->vert[2].pos, vec );
+        ccVu0ClearVector( vec );
+        vec[1] = yoffs * fz;
+        vec[2] = coffs + zoffs;
+        if ( !( type & 1 ) )
+        {
+            sceVu0ApplyMatrix( vec, bmat, vec );
+        }
+        sceVu0ApplyMatrix( vec, mat1, vec );
+        sceVu0CopyVector( lc->vert[3].pos, vec );
+        lc->setAlphaPart( alpha );
+        if ( partC != 0 )
+        {
+            lc = &partC[i];
+            sceVu0UnitMatrix( mat1 );
+            ang = angle * (float)i;
+            ccPiLimit( &ang );
+            sceVu0RotMatrixX( mat1, mat1, ang );
+            sceVu0MulMatrix( mat1, mat0, mat1 );
+            sceVu0CopyVector( mat1[3], pos );
+            ccVu0ClearVector( vec );
+            if ( !( type & 1 ) )
+            {
+                vec[1] = -yoffs;
+                vec[2] = coffs;
+                sceVu0ApplyMatrix( vec, bmat, vec );
+                vec[0] = -vec[0];
+                vec[1] = 0.0f;
+                vec[2] = 0.0f;
+                vec[3] = 1.0f;
+            }
+            sceVu0ApplyMatrix( vec, mat1, vec );
+            sceVu0CopyVector( lc->vert[0].pos, vec );
+            ccVu0ClearVector( vec );
+            vec[1] = -yoffs;
+            vec[2] = coffs;
+            sceVu0ApplyMatrix( vec, mat1, vec );
+            sceVu0CopyVector( lc->vert[1].pos, vec );
+            sceVu0UnitMatrix( mat1 );
+            ang = angle * (float)( i + 1 );
+            ccPiLimit( &ang );
+            sceVu0RotMatrixX( mat1, mat1, ang );
+            sceVu0MulMatrix( mat1, mat0, mat1 );
+            sceVu0CopyVector( mat1[3], pos );
+            ccVu0ClearVector( vec );
+            if ( !( type & 1 ) )
+            {
+                vec[1] = yoffs;
+                vec[2] = coffs;
+                sceVu0ApplyMatrix( vec, bmat, vec );
+                vec[0] = -vec[0];
+                vec[1] = 0.0f;
+                vec[2] = 0.0f;
+                vec[3] = 1.0f;
+            }
+            sceVu0ApplyMatrix( vec, mat1, vec );
+            sceVu0CopyVector( lc->vert[2].pos, vec );
+            ccVu0ClearVector( vec );
+            vec[1] = yoffs;
+            vec[2] = coffs;
+            sceVu0ApplyMatrix( vec, mat1, vec );
+            sceVu0CopyVector( lc->vert[3].pos, vec );
+            lc->setAlphaPart( alpha );
+        }
+    }
 }
 #endif
 
