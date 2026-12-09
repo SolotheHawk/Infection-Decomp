@@ -1516,7 +1516,7 @@ void ccBoss08Seed::Affect()
                 ccHitMarkDisp( this, affectPerson );
                 if ( cheatHP )
                 {
-                    hp = hp - (short)( p0 / 10 );
+                    hp -= (short)( p0 / 10 );
                     if ( hp < mhp / 2 )
                     {
                         hp = mhp / 2;
@@ -1524,7 +1524,7 @@ void ccBoss08Seed::Affect()
                 }
                 else
                 {
-                    hp = hp - p0;
+                    hp -= p0;
                 }
                 if ( hp <= 0 )
                 {
@@ -1613,7 +1613,7 @@ void ccBoss08Seed::Main()
         if ( stop )
         {
             stopCount++;
-            if ( stopCount >= 61 )
+            if ( stopCount > 60 )
             {
                 stopCount = 0;
                 stop = 0;
@@ -1642,8 +1642,8 @@ void ccBoss08Seed::Main()
         {
             PreDrawAnm();
             Draw();
-            DrawAfterImages();
         }
+        DrawAfterImages();
         Slave();
         condition.hold = 0;
     }
@@ -1784,7 +1784,8 @@ void ccBoss08Seed::OnThinkDead()
         actProccess++;
         break;
     case 1:
-        t = transparency - 1.0f / 30.0f;
+        t = transparency;
+        t -= 1.0f / 30.0f;
         if ( t < 0.0f )
         {
             t = 0;
