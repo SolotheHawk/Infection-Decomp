@@ -61,24 +61,6 @@ static inline void ccCalcOffsetPos( float *p, float *tpos, float tdirc,
     ccTransPosP2W( p, p );
 }
 
-// invented names: the screen fader's test and removal of a stage effect
-// (retail loads the effect's number before the fader)
-static inline int ccCheckFade( int pn )
-{
-    return scFadeDef->CheckFade( pn );
-}
-
-static inline void ccDeleteFade( int pn )
-{
-    scFadeDef->DeleteFade( pn );
-}
-
-// invented name: a three-stage flash over the whole screen
-static inline int ccEntryScreenFlash3( int t0, int t1, int t2, int c0 )
-{
-    return scFadeDef->EntryFlash3( t0, t1, t2, c0, 0, 0, 512.0f, 384.0f );
-}
-
 // invented name: gives a coordinate a local matrix (retail inlines it,
 // holding the coordinate across the copy)
 static inline void ccSetCoordMatrix( ccCoord *coord, float (*mat)[4] )

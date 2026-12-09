@@ -1061,8 +1061,7 @@ void ccBoss08::OnThinkFlash()
             UnlockPlayer();
             EndStageEffect( m_stageEff, 0x64000000, 15 );
             ccBossEffFinalPhotonFlashCreate( pos );
-            scFadeDef->EntryFlash3( 30, 15, 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f,
-                                    384.0f );
+            ccEntryScreenFlash3( 30, 15, 15, 0x80e0ffff );
             for ( i = 0; i < 3; i++ )
             {
                 ch = ccPartyManager.memberChar[i];
@@ -1181,7 +1180,6 @@ void ccBoss08::OnThinkBodyPress()
 ccBoss08::OnThinkDie
 ================
 */
-#ifdef NON_MATCHING // 004a91f0 OnThinkDie__8ccBoss08Fv OPEN: 97 of 248 words, size: EntryFlash3's float arguments (mtc1 stall, AGENTS.md, inline context); retail reads m_stageEff before scFadeDef
 void ccBoss08::OnThinkDie()
 {
     float p[4];
@@ -1219,8 +1217,7 @@ void ccBoss08::OnThinkDie()
         }
         if ( count == 150 )
         {
-            m_stageEff = scFadeDef->EntryFlash3( 90, 3000, 1, 0x80ffffff, 0.0f,
-                                                 0.0f, 512.0f, 384.0f );
+            m_stageEff = ccEntryScreenFlash3( 90, 3000, 1, 0x80ffffff );
         }
         if ( m_bossEff && !m_bossEff->m_bEnabled )
         {
@@ -1228,7 +1225,7 @@ void ccBoss08::OnThinkDie()
         }
         if ( count >= 250 )
         {
-            scFadeDef->DeleteFade( m_stageEff );
+            ccDeleteFade( m_stageEff );
             ccRequestBossStream( ccMenu, 100, 512 );
             OffDraw();
             actProccess++;
@@ -1251,7 +1248,6 @@ void ccBoss08::OnThinkDie()
         break;
     }
 }
-#endif
 
 /*
 ================
