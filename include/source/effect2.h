@@ -39,7 +39,7 @@ struct ENERGY_T;
 class ccAnimateObject
 {   // size 0x130
 public:
-    // invented body: retail expands it wherever one is made (ccBoss01's constructor)
+    // retail expands it wherever one is made: vectors 0, scale and transparency 1
     ccAnimateObject()
     {
         ccVu0ClearVector( m_pos );
@@ -54,11 +54,11 @@ public:
         ccVu0ClearVector( m_accel );
         ccVu0ClearVector( m_startSpeed );
         ccVu0ClearVector( m_endSpeed );
-        m_scale[3] = 1.0f;
-        m_scale[2] = 1.0f;
-        m_scale[1] = 1.0f;
-        m_scale[0] = 1.0f;
-        m_transparency = 1.0f;
+        m_scale[3] = 1;
+        m_scale[2] = 1;
+        m_scale[1] = 1;
+        m_scale[0] = 1;
+        m_transparency = 1;
         m_fadeFlag = 0;
         m_scaleFlag = 0;
         m_startFade = 0;
