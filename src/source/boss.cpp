@@ -1274,7 +1274,6 @@ ccBossAfterImageEx *ccBoss::EntryAfterImageAnm( ccAnm *a, float *p, float *d, EN
 ccBoss::IsValidArea
 ================
 */
-#ifdef NON_MATCHING // 0045de40 IsValidArea__6ccBossFPf OPEN: 53 of 62 words, register/schedule: retail loads the 3000.0f and 500.0f constants before centerPos[0]; the compiled body loads centerPos[0] first and so is one word longer, shifting the rest
 int ccBoss::IsValidArea( float *_posP )
 {
     float mx;
@@ -1284,8 +1283,8 @@ int ccBoss::IsValidArea( float *_posP )
     float _pos[4];
 
     ccTransPosP2W( _pos, _posP );
-    mx = 3000.0f + centerPos[0] - 500.0f;
-    my = 3000.0f + centerPos[1] - 500.0f;
+    mx = BOSS_AREA_RANGE + centerPos[0] - 500.0f;
+    my = BOSS_AREA_RANGE + centerPos[1] - 500.0f;
     x = fabs( _pos[0] );
     y = fabs( _pos[1] );
     if ( x < mx )
@@ -1297,7 +1296,6 @@ int ccBoss::IsValidArea( float *_posP )
     }
     return 0;
 }
-#endif
 
 /*
 ================

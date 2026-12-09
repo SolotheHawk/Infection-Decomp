@@ -398,7 +398,6 @@ void ccBoss05::SetPatternMode( int m )
 ccBoss05::IsValidArea
 ================
 */
-#ifdef NON_MATCHING // 00498000 IsValidArea__8ccBoss05FPf OPEN: 53 of 62 words, register/schedule: constant loads scheduled differently
 int ccBoss05::IsValidArea( float *_posP )
 {
     float _pos[4];
@@ -408,8 +407,8 @@ int ccBoss05::IsValidArea( float *_posP )
     float y;
 
     ccTransPosP2W( _pos, _posP );
-    mx = centerPos[0] + 3000.0f - 500.0f;
-    my = centerPos[1] + 3000.0f - 500.0f;
+    mx = BOSS_AREA_RANGE + centerPos[0] - 500.0f;
+    my = BOSS_AREA_RANGE + centerPos[1] - 500.0f;
     x = fabs( _pos[0] );
     y = fabs( _pos[1] );
     if ( x < mx && y < my )
@@ -418,7 +417,6 @@ int ccBoss05::IsValidArea( float *_posP )
     }
     return 0;
 }
-#endif
 
 /*
 ================

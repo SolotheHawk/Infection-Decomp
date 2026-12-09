@@ -19,6 +19,10 @@
 
 class ccChar;
 class ccClump;
+// invented name: how far from the arena's centre a boss may go. A typed
+// constant, not a #define: retail loads it before the centre it is added to
+static const float BOSS_AREA_RANGE = 3000.0f;
+
 class ccBoss;
 class ccBossAfterImageEx;
 struct ENTRYAFTERIMAGE_T;
