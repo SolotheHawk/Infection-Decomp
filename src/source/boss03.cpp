@@ -15,6 +15,7 @@
 #include "source/world_man.h"
 #include "system/fade.h"
 #include "system/libccs2.h"
+#include "system/syshelper.h"
 #include "system/sysdrawenv.h"
 #include "system/system.h"
 #include "system/thread.h"
@@ -93,6 +94,33 @@ static inline void ccSetBossBlurColor( ccBossBlur *blur, unsigned int abgr )
 static inline void ccSetBossBlurScale( ccBossBlur *blur, float scale )
 {
     blur->m_scale = scale;
+}
+
+// invented name: sets the protect points
+static inline void ccSetBossPP( ccBossParam *param, int pp )
+{
+    param->PP = pp;
+}
+
+// invented name: one of the two damage actions, by the frame count (retail
+// zero-extends the byte it gets)
+static inline unsigned char ccGetDmgActNum()
+{
+    return ( ccSys->count & 1 ) ? 1 : 2;
+}
+
+// invented name: clears the hold flag of every leaf (retail expands it into Main)
+inline void ccBoss03::_ClearLeafHold()
+{
+    ccBoss03Leaf *slv;
+    int i;
+
+    slv = (ccBoss03Leaf *)slaveCtrl[0];
+    for ( i = 0; i < 12; i++ )
+    {
+        slv->condition.hold = 0;
+        slv++;
+    }
 }
 
 // invented names: take a character's position and direction
@@ -203,38 +231,160 @@ ccBoss03::ccBoss03()
 ccBoss03::~ccBoss03
 ================
 */
-#ifdef NON_MATCHING // 00489180 __dt__8ccBoss03Fv
 ccBoss03::~ccBoss03()
 {
-    // TODO
+    delete anm;
+    delete m_anmw;
+    delete[] (ccBoss03Leaf *)slaveCtrl[0];
 }
-#endif
 
 /*
 ================
 ccBoss03::CalcCamera
 ================
 */
-#ifdef NON_MATCHING // 00489280 CalcCamera__8ccBoss03Fv
 void ccBoss03::CalcCamera()
 {
-    float vt[4];                             // sp+288
-    float dr;                                // $f20
-    int r;                                   // v0
-    float vecView[4];                        // sp+272
-    ccChar *pc;                              // v0
-    float mat[4][4];                         // sp+208
-    float offset[4];                         // sp+192
-    float cv[4];                             // sp+176
-    float cp[4];                             // sp+160
-    float vecView[4];                        // sp+144
-    float rad;                               // $f20
-    float vec[4];                            // sp+128
-    float mat[4][4];                         // sp+64
-    float vecPos[4];                         // sp+48
-    // TODO
+    float vecPos[4];
+
+    if ( m_camID == 3 )
+    {
+        float rad;
+
+        rad = 5.759587f + dirc[2];
+        switch ( actNum )
+        {
+        case 27:
+        {
+            float mat[4][4];
+            float vec[4];
+            float vecView[4];
+
+            if ( rad > PI )
+            {
+                rad -= PI * 2;
+            }
+            if ( rad < -PI )
+            {
+                rad += PI * 2;
+            }
+            vec[0] = -pos[0];
+            vec[1] = -pos[1];
+            vec[2] = -pos[2];
+            vec[3] = 1.0f;
+            sceVu0UnitMatrix( mat );
+            sceVu0TransMatrix( mat, mat, vec );
+            sceVu0RotMatrixY( mat, mat, 0.2617994f );
+            sceVu0RotMatrixZ( mat, mat, rad );
+            sceVu0TransMatrix( mat, mat, pos );
+            sceVu0CopyVector( vecPos, pos );
+            sceVu0CopyVector( vecView, pos );
+            vecPos[0] += 1.0f;
+            vecPos[1] += 1.0f;
+            vecPos[2] += 1500.0f;
+            sceVu0ApplyMatrix( vecPos, mat, vecPos );
+            cameraSetPos( vecPos, 3 );
+            cameraSetView( vecView, 3 );
+            break;
+        }
+        {
+            float cp[4];
+            float cv[4];
+            float offset[4];
+            float mat[4][4];
+
+        case 28:
+        {
+            ccVu0ClearVector( offset );
+            sceVu0UnitMatrix( mat );
+            offset[0] = 2000.0f;
+            sceVu0RotMatrixZ( mat, mat, -PI / 2 );
+            sceVu0RotMatrixZ( mat, mat, targetDirc );
+            sceVu0ApplyMatrix( offset, mat, offset );
+            sceVu0AddVector( cp, pos, offset );
+            cp[2] = 100.0f;
+            sceVu0CopyVector( cv, pos );
+            cameraSetPos( cp, 3 );
+            cameraSetView( cv, 3 );
+            break;
+        }
+        case 25:
+            if ( actProccess == 0 )
+            {
+                dirc[2] = centerDirc;
+                sceVu0UnitMatrix( mat );
+                sceVu0RotMatrixZ( mat, mat, dirc[2] );
+                sceVu0CopyVector( vecPos, pos );
+                vecPos[0] += 0.1f;
+                vecPos[1] -= 1000.0f;
+                vecPos[2] = 50.0f;
+                sceVu0SubVector( vecPos, vecPos, pos );
+                sceVu0ApplyMatrix( vecPos, mat, vecPos );
+                sceVu0AddVector( vecPos, vecPos, pos );
+                cameraSetPos( vecPos, 3 );
+                cameraSetView( pos, 3 );
+            }
+            else if ( actProccess == 2 )
+            {
+                int r;
+                float vecView[4];
+                ccChar *pc;
+                float dr;
+                float vt[4];
+
+                if ( anm->frameNow < 135 && actCount++ == 15 )
+                {
+                    actCount = 0;
+                }
+                else if ( anm->frameNow == 135 )
+                {
+                    sceVu0CopyVector( m_vecPrevLaser, pos );
+                    pc = cmndPcRoot;
+                    sceVu0CopyVector( vecPos, pc->pos );
+                    pos[0] = vecPos[0];
+                    pos[1] = vecPos[1];
+                    ccSetDirc( &dirc[2], centerDirc, 256 );
+                    m_camID = 3;
+                    sceVu0UnitMatrix( mat );
+                    sceVu0RotMatrixZ( mat, mat, dirc[2] );
+                    sceVu0CopyVector( vecPos, pos );
+                    vecPos[0] += 0.1f;
+                    vecPos[1] -= 1000.0f;
+                    vecPos[2] = 50.0f;
+                    sceVu0SubVector( vecPos, vecPos, pos );
+                    sceVu0ApplyMatrix( vecPos, mat, vecPos );
+                    sceVu0AddVector( vecPos, vecPos, pos );
+                    cameraSetPos( vecPos, 3 );
+                    sceVu0CopyVector( vecView, pos );
+                    vecView[2] = 10.0f;
+                    cameraSetView( vecView, 3 );
+                    m_camCount = 0;
+                    m_laserFlash = scFadeDef->EntryFlash3( 80, 80, 20, 0x80e0ffff, 0, 0, 512.0f, 384.0f );
+                }
+                r = ccRand();
+                if ( anm->frameNow >= 150 )
+                {
+                    m_camCount++;
+                    dr = ccRandF();
+                    if ( dr < -PI )
+                    {
+                        dr += PI * 2;
+                    }
+                    if ( dr > PI )
+                    {
+                        dr -= PI * 2;
+                    }
+                    sceVu0CopyVector( vt, pos );
+                    vt[2] = 10.0f;
+                    vt[2] += sinf( dr ) * 100.0f;
+                    cameraSetView( vt, 3 );
+                }
+            }
+            break;
+        }
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -244,17 +394,97 @@ ccBoss03::SetupLaserShock
 #ifdef NON_MATCHING // 00489920 SetupLaserShock__8ccBoss03Fv
 void ccBoss03::SetupLaserShock()
 {
-    int li;                                  // v1
-    int i;                                   // s0
-    int len;                                 // v0
-    int index;                               // v0
-    char *c;                                 // v1
-    ccChunkIndex *idx;                       // s5
-    ccSubstSearchResult res;                 // sp+120
-    ccBoss03LaserShock *shock;               // s4
-    ccBoss03Leaf *leaf;                      // s3
-    ccObj *obj;                              // s2
-    // TODO
+    int li;
+    int i;
+    int len;
+    int index;
+    char *c;
+    ccChunkIndex *idx;
+    ccSubstSearchResult res( 64 );
+    ccBoss03LaserShock *shock;
+    ccBoss03Leaf *leaf;
+    ccObj *obj;
+
+    leaf = (ccBoss03Leaf *)slaveCtrl[0];
+    shock = m_laserShock;
+    if ( actNum != 25 )
+    {
+        return;
+    }
+    anm->GetSubstAdrs( "OBJ_ex31les*", &res );
+    for ( i = 0; i < res.num; i++ )
+    {
+        obj = (ccObj *)res.tbl[i].adrs;
+        idx = obj->index;
+        len = strlen( idx->name );
+        c = &idx->name[len - 2];
+        if ( c[0] == '0' && c[1] == '0' )
+        {
+            li = 0;
+        }
+        else if ( c[0] == '0' && c[1] == '5' )
+        {
+            li = 1;
+        }
+        else if ( c[0] == '1' && c[1] == '0' )
+        {
+            li = 2;
+        }
+        else if ( c[0] == '1' && c[1] == '5' )
+        {
+            li = 3;
+        }
+        else if ( c[0] == '2' && c[1] == '0' )
+        {
+            li = 4;
+        }
+        else if ( c[0] == '2' && c[1] == '5' )
+        {
+            li = 5;
+        }
+        else if ( c[0] == '3' && c[1] == '0' )
+        {
+            li = 6;
+        }
+        else if ( c[0] == '3' && c[1] == '5' )
+        {
+            li = 7;
+        }
+        else if ( c[0] == '4' && c[1] == '0' )
+        {
+            li = 8;
+        }
+        else if ( c[0] == '4' && c[1] == '5' )
+        {
+            li = 9;
+        }
+        else if ( c[0] == '5' && c[1] == '0' )
+        {
+            li = 10;
+        }
+        else if ( c[0] == '5' && c[1] == '5' )
+        {
+            li = 11;
+        }
+        else
+        {
+            li = -1;
+        }
+        if ( li != -1 )
+        {
+            if ( li & 1 )
+            {
+                index = li - 1;
+            }
+            else
+            {
+                index = li + 1;
+            }
+            shock[li].Init( obj, leaf[index].m_objLeaf, li );
+        }
+    }
+    m_shockIdx = 0;
+
 }
 #endif
 
@@ -266,7 +496,24 @@ ccBoss03::Main
 #ifdef NON_MATCHING // 00489ca0 Main__8ccBoss03Fv
 void ccBoss03::Main()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+    case 12:
+    case 22:
+    case 21:
+    case 29:
+        m_atkWait--;
+        if ( m_atkWait < 0 )
+        {
+            m_atkWait = 0;
+        }
+        break;
+    }
+    ccBoss::Main();
+    CalcCamera();
+    condition.hold = 0;
+    _ClearLeafHold();
 }
 #endif
 
@@ -278,10 +525,75 @@ ccBoss03::Affect
 #ifdef NON_MATCHING // 00489d90 Affect__8ccBoss03Fv
 void ccBoss03::Affect()
 {
-    short p0;                                // v0
-    short hp;                                // s0
-    short mhp;                               // v0
-    // TODO
+    short hp;
+    short mhp;
+    short p0;
+
+    mhp = maxHP;
+    hp = HP;
+    p0 = affectParam[0];
+    if ( !lockPlayer )
+    {
+        switch ( affectType )
+        {
+        case 13:
+            ChangeAction( 11, 2, 4 );
+            affectType = 0;
+            HP = 4500;
+            maxHP = 4500;
+            ccSetBossPP( (ccBossParam *)personality, -1 );
+            ( (ccBossParam *)personality )->PPcount = 0;
+            if ( m_leafGrowSE != -1 )
+            {
+                ccSeOffLoop( 230, m_leafGrowSE );
+            }
+            break;
+        case 1:
+        case 3:
+            ccEntryFlyFontNum( 2, p0, pos, 1.4f, 1.5f, -20 );
+            if ( p0 >= 0 )
+            {
+                ccHitMarkDisp( this, affectPerson );
+                if ( cheatHP )
+                {
+                    hp -= p0 / 10;
+                    if ( hp < mhp / 2 )
+                    {
+                        hp = mhp / 2;
+                    }
+                }
+                else
+                {
+                    hp -= p0;
+                }
+                if ( hp < 1 )
+                {
+                    hp = 0;
+                    ClearCondition();
+                    ChangeAction( 14, 2, 4 );
+                }
+                else if ( affectType == 1 )
+                {
+                    ChangeAction( ccGetDmgActNum(), 0, 4 );
+                }
+                HP = hp;
+            }
+            if ( !CheckEpitaph() && !m_bHighDrive )
+            {
+                hp = GetPP();
+                mhp = GetMaxPP();
+                if ( hp >= mhp >> 1 )
+                {
+                    m_breserveLaser = 1;
+                    m_bHighDrive = 1;
+                }
+            }
+            break;
+        default:
+            ccBoss::Affect();
+            break;
+        }
+    }
 }
 #endif
 
@@ -293,7 +605,7 @@ ccBoss03::CheckEpitaph
 #ifdef NON_MATCHING // 0048a0c0 CheckEpitaph__8ccBoss03Fv
 int ccBoss03::CheckEpitaph()
 {
-    // TODO
+    return m_bEpitaph;
 }
 #endif
 
@@ -305,7 +617,6 @@ ccBoss03::Action
 #ifdef NON_MATCHING // 0048a0e0 Action__8ccBoss03Fv
 void ccBoss03::Action()
 {
-    // TODO
 }
 #endif
 
@@ -317,7 +628,78 @@ ccBoss03::Think
 #ifdef NON_MATCHING // 0048a0f0 Think__8ccBoss03Fv
 void ccBoss03::Think()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        OnThinkNeutral();
+        break;
+    case 1:
+        OnThinkDmg0();
+        break;
+    case 2:
+        OnThinkDmg0();
+        break;
+    case 7:
+        OnThinkDash();
+        break;
+    case 20:
+        OnThinkLeafDrop();
+        break;
+    case 23:
+        OnThinkLeafCountDown();
+        break;
+    case 4:
+        OnThinkWave();
+        break;
+    case 25:
+        OnThinkLaser();
+        break;
+    case 12:
+        OnThinkEpitaph();
+        break;
+    case 14:
+        OnThinkDie();
+        break;
+    case 26:
+        OnThinkLeafGrow();
+        break;
+    case 21:
+        OnThinkWander();
+        break;
+    case 27:
+        OnThinkRise();
+        break;
+    case 28:
+        OnThinkFall();
+        break;
+    case 22:
+        OnThinkStop();
+        break;
+    case 16:
+        OnThinkEscape();
+        break;
+    case 29:
+        OnThinkReturn();
+        break;
+    case 30:
+        OnThinkDestroyLeaf();
+        break;
+    case 31:
+        OnThinkNeedle();
+        break;
+    case 5:
+        OnThinkDataDrainAtk();
+        break;
+    case 18:
+        OnThinkChase();
+        break;
+    case 11:
+        OnThinkDataDrain();
+        break;
+    case 13:
+        OnThinkEpitaphWave();
+        break;
+    }
 }
 #endif
 
@@ -329,10 +711,26 @@ ccBoss03::Slave
 #ifdef NON_MATCHING // 0048a2a0 Slave__8ccBoss03Fv
 void ccBoss03::Slave()
 {
-    int sn;                                  // s2
-    ccBoss03Leaf *slv;                       // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    ccBoss03Leaf *slv;
+    int sn;
+
+    for ( i = 0; i < 4; i++ )
+    {
+        if ( slaveNum[i] )
+        {
+            slv = (ccBoss03Leaf *)slaveCtrl[i];
+            for ( sn = 0; sn < slaveNum[i]; sn++ )
+            {
+                if ( !slv->CheckExit() )
+                {
+                    slv->OnDraw();
+                }
+                slv->Main();
+                slv++;
+            }
+        }
+    }
 }
 #endif
 
@@ -378,9 +776,9 @@ void ccBoss03::SetupLeafObjPtr()
     int i;                                   // s1
     ccBoss03Leaf *slv;                       // s0
     ccBoss03Leaf *leaf;                      // v0
-    ccSubstSearchResult res3;                // sp+104
-    ccSubstSearchResult res2;                // sp+96
-    ccSubstSearchResult res;                 // sp+88
+    ccSubstSearchResult res3( 8 );                // sp+104
+    ccSubstSearchResult res2( 8 );                // sp+96
+    ccSubstSearchResult res( 8 );                 // sp+88
     // TODO
 }
 #endif
@@ -427,10 +825,10 @@ ccBoss03::PreDrawAnm
 void ccBoss03::PreDrawAnm()
 {
     int i;                                   // a2
-    int i;                                   // a2
+    int i2;                                   // a2
     ccBoss03Leaf *leaf;                      // a1
     int cnt;                                 // s3
-    int i;                                   // s2
+    int i3;                                   // s2
     ccBoss03LaserShock *shock;               // s0
     // TODO
 }
@@ -679,8 +1077,8 @@ void ccBoss03::OnThinkLeafGrow()
 {
     int i;                                   // s2
     ccBoss03Leaf *leaf;                      // s1
-    int i;                                   // s2
-    ccBoss03Leaf *leaf;                      // s1
+    int i2;                                   // s2
+    ccBoss03Leaf *leaf2;                      // s1
     // TODO
 }
 #endif
