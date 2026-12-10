@@ -1500,25 +1500,76 @@ void ccSetMat2Rot( float (*mat)[4], float *rot )
 mov2rot
 ================
 */
-#ifdef NON_MATCHING // 0043b000 mov2rot__FPfPfPf OPEN: unwritten, call set: stand-in body, not yet reconstructed
+#ifdef NON_MATCHING // 0043b000 mov2rot__FPfPfPf OPEN: 177 of 183 words, call set: exact with -inline auto,level=4 (retail inlines ccPiLimit( &yd ))
 static void mov2rot( float *mov, float *rot, float * )
 {
-    float zd;
-    float yd;
-    float xd;
-    float zz;
-    float yy;
-    float xx;
-    float zz1;
-    float yy1;
-    float xx1;
-    float zz0;
-    float yy0;
-    float xx0;
-    float lrot[4];
+    float lmat[4][4];
     float lvec[4];
-    float lmat[4][4];                        // sp+80
-    // TODO
+    float lrot[4];
+    float xx0;
+    float yy0;
+    float zz0;
+    float xx1;
+    float yy1;
+    float zz1;
+    float xx;
+    float yy;
+    float zz;
+    float xd;
+    float yd;
+    float zd;
+
+    ccVu0ClearVector( lrot );
+    lrot[2] = 1.5707964f;
+    sceVu0UnitMatrix( lmat );
+    sceVu0RotMatrix( lmat, lmat, lrot );
+    lvec[0] = mov[0];
+    lvec[1] = mov[1];
+    lvec[2] = mov[2];
+    lvec[3] = 0.0f;
+    sceVu0ApplyMatrix( lvec, lmat, lvec );
+    xx = lvec[0];
+    yy = lvec[1];
+    zz = lvec[2];
+    xd = 0.0f;
+    yd = atan2f( xx, zz ) - 1.5707964f;
+    ccPiLimit( &yd );
+
+    *(u_long128 *)lrot = 0;
+    lrot[1] = -yd;
+    sceVu0UnitMatrix( lmat );
+    sceVu0RotMatrix( lmat, lmat, lrot );
+    lvec[0] = xx;
+    lvec[1] = yy;
+    lvec[2] = zz;
+    lvec[3] = 0.0f;
+    sceVu0ApplyMatrix( lvec, lmat, lvec );
+    xx = lvec[0];
+    yy = lvec[1];
+    zz = lvec[2];
+    zd = atan2f( yy, xx );
+
+    *(u_long128 *)lrot = 0;
+    lrot[2] = -zd;
+    sceVu0UnitMatrix( lmat );
+    sceVu0RotMatrix( lmat, lmat, lrot );
+    lvec[0] = xx;
+    lvec[1] = yy;
+    lvec[2] = zz;
+    lvec[3] = 0.0f;
+    sceVu0ApplyMatrix( lvec, lmat, lvec );
+
+    lrot[0] = yd;
+    lrot[1] = -xd;
+    lrot[2] = zd - 1.5707964f;
+    ccPiLimit( &lrot[2] );
+    xd = lrot[0];
+    yd = lrot[1];
+    zd = lrot[2];
+    rot[0] = xd;
+    rot[1] = yd;
+    rot[2] = zd;
+    rot[3] = 0.0f;
 }
 #endif
 
@@ -1607,16 +1658,99 @@ void ccEnemyBrPart::anim()
 ccEnemyBrPart::move
 ================
 */
-#ifdef NON_MATCHING // 0043b620 move__13ccEnemyBrPartFv
+#ifdef NON_MATCHING // 0043b620 move__13ccEnemyBrPartFv OPEN: 271 of 310 words, call set: exact with -inline auto,level=4 (without it mov2rot is inlined here)
 void ccEnemyBrPart::move()
 {
-    float lpp[4];
-    float lrate;
-    float lrad;
-    //S *s;                                  // v0
-    float hrf;
+    struct S
+    {
+        float mat[4][4];
+        float mov[4];
+        float pos[4];
+    };
     float hrw;
-    // TODO
+    float hrf;
+    S *s;
+    float lrad;
+    float lrate;
+    float lpp[4];
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    switch ( actNum )
+    {
+    case 1:
+        if ( actCnt == 0 )
+        {
+            lrate = 1.5707964f * rate;
+            lrate -= 0.7853982f;
+            lrad = ccPiLimit( lrate );
+            velocity[0] *= cosf( lrad );
+        }
+        velocity[0] += velocity[0] * bparam->param1[0];
+        velocity[1] += velocity[1] * bparam->param1[1];
+        velocity[2] += velocity[2] * bparam->param1[2];
+        break;
+    case 2:
+        velocity[0] += bparam->param2[0] * actCnt;
+        velocity[1] += bparam->param2[1] * actCnt;
+        velocity[2] += bparam->param2[2] * actCnt;
+        break;
+    }
+    if ( velocity[0] < 0.0f )
+    {
+        velocity[0] = 0.0f;
+    }
+    sceVu0UnitMatrix( s->mat );
+    sceVu0RotMatrix( s->mat, s->mat, mdirc );
+    sceVu0CopyVector( s->mov, velocity );
+    sceVu0ApplyMatrix( s->mov, s->mat, s->mov );
+    sceVu0AddVector( s->pos, eff->pos, s->mov );
+    actCnt++;
+    if ( !wallFlag )
+    {
+        hrw = ccHitCheckLM2( eff->pos, s->pos, 0x40000000 );
+        if ( hrw == -1.0f )
+        {
+            wallFlag = 0;
+        }
+        else
+        {
+            wallFlag = 1;
+            if ( actNum == 1 )
+            {
+                actNum = 2;
+                actCnt = 0;
+            }
+            velocity[0] = 0.0f;
+        }
+    }
+    hrf = ccLandHitCheck( s->pos, 0x20000002 );
+    if ( hrf != s->pos[2] )
+    {
+        hrf += 15.0f * eff->scaleY;
+    }
+    if ( s->pos[2] < hrf )
+    {
+        landFlag = 1;
+        if ( actNum == 1 )
+        {
+            actNum = 2;
+            actCnt = 0;
+        }
+    }
+    if ( landFlag )
+    {
+        s->pos[2] = hrf;
+    }
+    if ( ( landFlag || wallFlag ) && actCnt < 7 && ( actCnt & 1 ) )
+    {
+        explode();
+    }
+    sceVu0SubVector( s->mov, s->pos, eff->pos );
+    mov2rot( s->mov, mdirc, mdirc );
+    sceVu0CopyVector( eff->pos, s->pos );
+    ccSys->spadAdrs = (unsigned int)s;
+    ccTransPosW2P( lpp, eff->pos );
+    ccTransPosP2W( eff->pos, lpp );
 }
 #endif
 
@@ -1625,7 +1759,7 @@ void ccEnemyBrPart::move()
 ccEnemyBrPart::explode
 ================
 */
-#ifdef NON_MATCHING // 0043bb00 explode__13ccEnemyBrPartFv OPEN: 60 of 122 words, register/schedule: retail inlines ccPiLimit(float) and loads the rate constant before rate
+#ifdef NON_MATCHING // 0043bb00 explode__13ccEnemyBrPartFv OPEN: 47 of 121 words, call set: exact with -inline auto,level=4 (retail inlines ccPiLimit(float))
 void ccEnemyBrPart::explode()
 {
     struct S
@@ -1652,16 +1786,9 @@ void ccEnemyBrPart::explode()
     s->spd[0] *= 0.5f;
     s->spd[1] *= 0.5f;
     s->spd[2] *= 0.5f;
-    lrate = rate;
-    lrad = 1.5707964f * lrate - 0.7853982f;
-    if ( lrad > 3.1415927f )
-    {
-        lrad -= 6.2831855f;
-    }
-    if ( lrad < -3.1415927f )
-    {
-        lrad += 6.2831855f;
-    }
+    lrate = 1.5707964f * rate;
+    lrate -= 0.7853982f;
+    lrad = ccPiLimit( lrate );
     effSmoke( s->pos, s->spd, eff->scaleX * cosf( lrad ), 8, binfo->effType, 512, 32 );
     ccSys->spadAdrs = (unsigned int)s;
 }
@@ -1822,6 +1949,7 @@ ccPrimRadiate *entryBoxRadiate( ccChar *user )
 ccGimBoxRad::ctrl
 ================
 */
+#ifdef NON_MATCHING // 0043c1b0 ctrl__11ccGimBoxRadFv OPEN: 202 of 274 words, call set: exact with -inline auto,level=4 (retail inlines ccPiLimit, setLight and delLight)
 void ccGimBoxRad::ctrl()
 {
     unsigned int hsv;
@@ -1875,12 +2003,14 @@ void ccGimBoxRad::ctrl()
         break;
     }
 }
+#endif
 
 /*
 ================
 ccEnemyWeaponRad::ctrl
 ================
 */
+#ifdef NON_MATCHING // 0043c600 ctrl__16ccEnemyWeaponRadFv OPEN: 155 of 220 words, call set: exact with -inline auto,level=4 (retail inlines ccPiLimit, setLight and delLight)
 void ccEnemyWeaponRad::ctrl()
 {
     unsigned int hsv;
@@ -1926,6 +2056,7 @@ void ccEnemyWeaponRad::ctrl()
         break;
     }
 }
+#endif
 
 /*
 ================
