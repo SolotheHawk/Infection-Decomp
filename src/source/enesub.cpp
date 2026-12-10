@@ -18,6 +18,15 @@
 #include "system/libhit.h"
 #include "source/world_man.h"
 #include "system/sysview.h"
+#include "source/entctrl.h"
+#include "source/skill.h"
+#include "system/libccs.h"
+
+// a weapon trail's colour for each attribute: packed RGBA, and packed HSV
+static unsigned int attrRgbTable[8] = { 0x80ffffff, 0x80ffff00, 0x800080ff, 0x80ff0000,
+                                        0x800000ff, 0x8000ff00, 0x8000ffff, 0x80ff00ff };
+static unsigned int attrHsvTable[8] = { 0x0080ffff, 0x0080ffff, 0x001cffff, 0x0098ffff,
+                                        0x0008ffff, 0x0055ffff, 0x002affff, 0x00d5ffff };
 
 // GIF/DMA header templates, copied into each primitive packet
 static unsigned long cczGsPrimPoly[2] = { 0x4026400000008000, 0x5151 };
@@ -26,6 +35,8 @@ static unsigned long cczEffGSprim[10] = { 0x1000000000000003, 0x0e, 0x73001, 0x4
 
 // the gimmick box's radiate parameters (ccPrimRadInfo: type 4, 16 parts, the rest zero)
 static ccPrimRadInfo boxRadInfo[1] = { { 4, 16, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0 } };
+// the weapon's radiate parameters (type 5, 8 parts, the rest zero)
+static ccPrimRadInfo wpRadInfo[1] = { { 5, 8, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0 } };
 
 /*
 ================
@@ -455,7 +466,7 @@ void ccPrimPacket::sendPacket( int sw )
 ccPrimPart::setAlphaPart
 ================
 */
-#ifdef NON_MATCHING // 004389c0 setAlphaPart__10ccPrimPartFf OPEN: 9 of 61 words, register/schedule: float register of the mul.s operands
+#ifdef NON_MATCHING // 004389c0 setAlphaPart__10ccPrimPartFf OPEN: 7 of 61 words, register/schedule: ai is in $a2 in retail, $a0 here
 void ccPrimPart::setAlphaPart( float rate )
 {
     ccPrimVert *lv;
@@ -466,7 +477,17 @@ void ccPrimPart::setAlphaPart( float rate )
     for ( i = 0; i < 4; i++ )
     {
         lv = &vert[i];
-        ai = (int)( rate * (int)( ( i & 1 ) ? ( col1 >> 24 ) : ( col0 >> 24 ) ) );
+        if ( i & 1 )
+        {
+            ai = col1 >> 24;
+        }
+        else
+        {
+            ai = col0 >> 24;
+        }
+        af = ai;
+        af *= rate;
+        ai = (int)af;
         if ( ai > 255 )
         {
             ai = 255;
@@ -486,7 +507,6 @@ void ccPrimPart::setAlphaPart( float rate )
 ccPrimRadiate::ccPrimRadiate
 ================
 */
-#ifdef NON_MATCHING // 00438ac0 __ct__13ccPrimRadiateFP13ccPrimRadInfoP6ccChar OPEN: 88 of 96 words, register/schedule: retail spills this
 ccPrimRadiate::ccPrimRadiate( ccPrimRadInfo *inf, ccChar *chr )
 {
     user = 0;
@@ -505,7 +525,6 @@ ccPrimRadiate::ccPrimRadiate( ccPrimRadInfo *inf, ccChar *chr )
     lgt = new ccOmniLight;
     init();
 }
-#endif
 
 /*
 ================
@@ -1823,22 +1842,76 @@ void ccEnemyWeaponRad::ctrl()
 ccEnemyWeapon::ccEnemyWeapon
 ================
 */
-#ifdef NON_MATCHING // 0043c970 __ct__13ccEnemyWeaponFP13ccEnemyWpInfoP10ccEntryObj OPEN: unwritten, call set: stand-in body, not yet reconstructed
 ccEnemyWeapon::ccEnemyWeapon( ccEnemyWpInfo *wi, ccEntryObj *op )
 {
-    // TODO
+    cell = 0;
+    info = 0;
+    user = 0;
+    dmyp = 0;
+    objp = 0;
+    tail = 0;
+    head = 0;
+    wpRadiate = 0;
+    next = 0;
+    info = wi;
+    user = op;
+    if ( wi->life <= 1 )
+    {
+        cellNum = 1;
+    }
+    else
+    {
+        cellNum = wi->life * ( wi->inpNum + 1 );
+    }
+    cell = new ccEnemyCell[cellNum];
+    edgeNum = wi->edgeNum;
+    type = wi->type;
+    setEdgeRate();
+    init( 0 );
+    if ( *wi->dmyName )
+    {
+        dmyp = (ccDummyPosRotChunk *)op->ccsc->GetChunkAdrsF( wi->dmyName, 1 );
+    }
+    if ( ccCheckNameExtObject( wi->objName ) )
+    {
+        objp = (ccObj *)op->anm->GetSubstAdrsF( wi->objName, 0 );
+        extObjFlag = 1;
+    }
+    else
+    {
+        objp = (ccObj *)op->clump->GetObjAdrsF( wi->objName, 0, 0 );
+        extObjFlag = 0;
+    }
+    flashFlag = 0;
+    flashType = 0;
+    flashLife = 0;
+    wpRadiate = new ccEnemyWeaponRad( wpRadInfo, 0 );
 }
-#endif
 
 /*
 ================
 ccEnemyWeapon::~ccEnemyWeapon
 ================
 */
-#ifdef NON_MATCHING // 0043cc30 __dt__13ccEnemyWeaponFv OPEN: unwritten, call set: stand-in body, not yet reconstructed
+#ifdef NON_MATCHING // 0043cc30 __dt__13ccEnemyWeaponFv OPEN: 65 of 92 words, call set: exact with -inline auto,level=4 in config/flags.tsv (retail expands ~ccPrimRadiate and delLight)
 ccEnemyWeapon::~ccEnemyWeapon()
 {
-    // TODO
+    info = 0;
+    user = 0;
+    dmyp = 0;
+    objp = 0;
+    tail = 0;
+    head = 0;
+    if ( cell )
+    {
+        delete[] cell;
+        cell = 0;
+    }
+    if ( wpRadiate )
+    {
+        delete (ccEnemyWeaponRad *)wpRadiate;
+        wpRadiate = 0;
+    }
 }
 #endif
 
@@ -1847,76 +1920,159 @@ ccEnemyWeapon::~ccEnemyWeapon()
 ccEnemyWeapon::init
 ================
 */
-#ifdef NON_MATCHING // 0043cda0 init__13ccEnemyWeaponFi
 void ccEnemyWeapon::init( int stype )
 {
     int i;
     ccEnemyCell *lc;
-    // TODO
+
+    attr = stype;
+    flashFlag = 0;
+    flashType = 0;
+    flashLife = 0;
+    for ( i = 0; i < cellNum; i++ )
+    {
+        lc = &cell[i];
+        initCell( lc );
+    }
+    cellActive = 0;
+    tail = 0;
+    head = 0;
 }
-#endif
 
 /*
 ================
 ccEnemyWeapon::setEdgeRate
 ================
 */
-#ifdef NON_MATCHING // 0043ce60 setEdgeRate__13ccEnemyWeaponFv
 void ccEnemyWeapon::setEdgeRate()
 {
-    int ax;
-    int i;
-    float wl;
-    float zl;
-    float yl;
-    float xl;
-    float lv1[4];
     float lv0[4];
-    // TODO
+    float lv1[4];
+    float xl;
+    float yl;
+    float zl;
+    float wl;
+    int i;
+    int ax;
+
+    for ( i = 0; i < 4; i++ )
+    {
+        edgeRate[i] = 1.0f;
+    }
+    sceVu0CopyVector( lv0, info->pos[0] );
+    sceVu0CopyVector( lv1, info->pos[edgeNum - 1] );
+    xl = fabs( lv1[0] - lv0[0] );
+    yl = fabs( lv1[1] - lv0[1] );
+    zl = fabs( lv1[2] - lv0[2] );
+    if ( xl >= yl && xl >= zl )
+    {
+        wl = xl;
+        ax = 0;
+    }
+    else if ( yl >= xl && yl >= zl )
+    {
+        wl = yl;
+        ax = 1;
+    }
+    else if ( zl >= xl && zl >= yl )
+    {
+        wl = zl;
+        ax = 2;
+    }
+    else
+    {
+        for ( i = 0; i < edgeNum; i++ )
+        {
+            edgeRate[i] = 1.0f / edgeNum * i;
+        }
+        return;
+    }
+    for ( i = 0; i < edgeNum; i++ )
+    {
+        sceVu0CopyVector( lv1, info->pos[i] );
+        edgeRate[i] = fabs( lv1[ax] - lv0[ax] ) / wl;
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyWeapon::initCell
 ================
 */
-#ifdef NON_MATCHING // 0043d130 initCell__13ccEnemyWeaponFP11ccEnemyCell
 void ccEnemyWeapon::initCell( ccEnemyCell *lc )
 {
-    // TODO
+    lc->life = 0;
+    lc->alpha = 1.0f;
+    lc->insert = 0;
+    initCellColorHSV( lc );
+    lc->pre = lc->next = 0;
 }
-#endif
 
 /*
 ================
 ccEnemyWeapon::initCellColorHSV
 ================
 */
-#ifdef NON_MATCHING // 0043d190 initCellColorHSV__13ccEnemyWeaponFP11ccEnemyCell
 void ccEnemyWeapon::initCellColorHSV( ccEnemyCell *lc )
 {
-    float rate;
-    float per1;
-    float per0;
-    int i;
-    unsigned int hsv;
     ccPrimVert *lv;
-    // TODO
+    unsigned int hsv;
+    int i;
+    float per0;
+    float per1;
+    float rate;
+
+    hsv = attrHsvTable[attr] | 0x80000000;
+    for ( i = 0; i < edgeNum; i++ )
+    {
+        lv = &lc->vert[i];
+        lv->calcFlag = 0;
+        if ( type & 1 )
+        {
+            lv->color = attrRgbTable[attr];
+        }
+        else if ( type & 2 )
+        {
+            rate = edgeRate[i];
+            per0 = rate;
+            per1 = rate * 0.7f;
+            lv->color = ccFractionalHsv( hsv, per0, per1 );
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyWeapon::getNewCell
 ================
 */
-#ifdef NON_MATCHING // 0043d2c0 getNewCell__13ccEnemyWeaponFv
+#ifdef NON_MATCHING // 0043d2c0 getNewCell__13ccEnemyWeaponFv OPEN: 21 of 57 words, call set: exact with -inline auto,level=4 in config/flags.tsv (retail expands initCell)
 ccEnemyCell *ccEnemyWeapon::getNewCell()
 {
     int i;
     ccEnemyCell *lc;
-    // TODO
+
+    for ( i = 0; i < cellNum; i++ )
+    {
+        lc = &cell[i];
+        if ( lc->life == 0 )
+        {
+            break;
+        }
+        lc = 0;
+    }
+    if ( lc )
+    {
+        cellActive++;
+    }
+    else if ( tail )
+    {
+        lc = tail;
+        lc->pre->next = 0;
+        tail = lc->pre;
+    }
+    initCell( lc );
+    return lc;
 }
 #endif
 
@@ -2040,43 +2196,112 @@ void ccEnemyWeapon::ctrlRadiate()
 ccEnemyWeapon::checkWeapon
 ================
 */
-#ifdef NON_MATCHING // 0043e680 checkWeapon__13ccEnemyWeaponFii
 unsigned char ccEnemyWeapon::checkWeapon( int lact, int latk )
 {
     unsigned char ret;
-    // TODO
+
+    ret = 0;
+    if ( lact == 6 )
+    {
+        switch ( latk )
+        {
+        case 0:
+            if ( type & 0x80 )
+            {
+                ret = 1;
+            }
+            break;
+        case 1:
+            if ( type & 0x100 )
+            {
+                ret = 1;
+            }
+            break;
+        case 2:
+            if ( type & 0x200 )
+            {
+                ret = 1;
+            }
+            break;
+        case 3:
+            if ( type & 0x400 )
+            {
+                ret = 1;
+            }
+            break;
+        case 4:
+            if ( type & 0x800 )
+            {
+                ret = 1;
+            }
+            break;
+        case 5:
+            if ( type & 0x1000 )
+            {
+                ret = 1;
+            }
+            break;
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccEnemyWeaponCtrl::ccEnemyWeaponCtrl
 ================
 */
-#ifdef NON_MATCHING // 0043e760 __ct__17ccEnemyWeaponCtrlFiP13ccEnemyWpInfoP10ccEntryObj OPEN: unwritten, call set: stand-in body, not yet reconstructed
 ccEnemyWeaponCtrl::ccEnemyWeaponCtrl( int wn, ccEnemyWpInfo *wi, ccEntryObj *op )
 {
-    int i;
-    ccEnemyWeapon *pre;
     ccEnemyWeapon *lwp;
-    // TODO
+    ccEnemyWeapon *pre;
+    int i;
+
+    wpNum = 0;
+    wpTop = 0;
+    for ( i = 0; i < wn; i++ )
+    {
+        lwp = new ccEnemyWeapon( wi, op );
+        if ( lwp )
+        {
+            if ( i == 0 )
+            {
+                wpTop = lwp;
+            }
+            else
+            {
+                pre->next = lwp;
+            }
+            pre = lwp;
+            wi++;
+            wpNum++;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyWeaponCtrl::~ccEnemyWeaponCtrl
 ================
 */
-#ifdef NON_MATCHING // 0043e850 __dt__17ccEnemyWeaponCtrlFv OPEN: unwritten, call set: stand-in body, not yet reconstructed
 ccEnemyWeaponCtrl::~ccEnemyWeaponCtrl()
 {
-    int i;
-    ccEnemyWeapon *lwpn;
     ccEnemyWeapon *lwp;
-    // TODO
+    ccEnemyWeapon *lwpn;
+    int i;
+
+    i = 0;
+    lwp = wpTop;
+    for ( ; i < wpNum; i++ )
+    {
+        if ( lwp )
+        {
+            lwpn = lwp->next;
+            delete lwp;
+            lwp = lwpn;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -2086,11 +2311,36 @@ ccEnemyWeaponCtrl::ctrl
 #ifdef NON_MATCHING // 0043e900 ctrl__17ccEnemyWeaponCtrlFP10ccEntryObj
 void ccEnemyWeaponCtrl::ctrl( ccEntryObj *lobj )
 {
-    int st;
-    int i;
-    ccEnemyWeapon *lwp;
     ccEnemy *ene;
-    // TODO
+    ccEnemyWeapon *lwp;
+    int i;
+    int st;
+
+    ene = (ccEnemy *)lobj;
+    i = 0;
+    lwp = wpTop;
+    for ( ; i < wpNum; i++ )
+    {
+        if ( lwp )
+        {
+            lwp->ctrlCell();
+            if ( ene->dispSW )
+            {
+                if ( lwp->checkWeapon( ene->actNum, ene->atkNum ) )
+                {
+                    if ( ene->actCnt == 0 )
+                    {
+                        st = ccSkillCheckTypeAttribute( ene->skillParam->type );
+                        lwp->init( st );
+                    }
+                    lwp->setCell();
+                }
+                lwp->dispCell();
+            }
+            lwp->ctrlRadiate();
+            lwp = lwp->next;
+        }
+    }
 }
 #endif
 
@@ -2099,15 +2349,80 @@ void ccEnemyWeaponCtrl::ctrl( ccEntryObj *lobj )
 ccEnemyWeaponCtrl::note
 ================
 */
-#ifdef NON_MATCHING // 0043eae0 note__17ccEnemyWeaponCtrlFP10ccEntryObjP9ccAnmNote
 void ccEnemyWeaponCtrl::note( ccEntryObj *lobj, ccAnmNote *note )
 {
-    int i;
-    int sw;
-    int afw;
-    ccEnemyWeapon *lwp;
     ccEnemy *ene;
-    // TODO
+    ccEnemyWeapon *lwp;
+    int afw;
+    int sw;
+    int i;
+
+    sw = 0;
+    ene = (ccEnemy *)lobj;
+    switch ( ene->atkNum )
+    {
+    case 0:
+    case 1:
+    case 4:
+    case 5:
+        if ( note->event == 0x8005 )
+        {
+            sw = 1;
+        }
+        break;
+    case 2:
+    case 3:
+        if ( note->event == 0x8003 )
+        {
+            sw = 2;
+        }
+        break;
+    }
+    switch ( sw )
+    {
+    case 1:
+        afw = note->param;
+        if ( afw <= 0 )
+        {
+            afw = 1;
+        }
+        if ( afw > wpNum )
+        {
+            afw = wpNum;
+        }
+        i = 0;
+        lwp = wpTop;
+        for ( ; i < afw - 1; i++ )
+        {
+            lwp = lwp->next;
+        }
+        if ( lwp )
+        {
+            if ( lwp->checkWeapon( ene->actNum, ene->atkNum ) )
+            {
+                lwp->flashFlag = 1;
+                lwp->flashType = 0;
+                lwp->flashLife = 20;
+            }
+        }
+        break;
+    case 2:
+        i = 0;
+        lwp = wpTop;
+        for ( ; i < wpNum; i++ )
+        {
+            if ( lwp )
+            {
+                if ( lwp->checkWeapon( ene->actNum, ene->atkNum ) )
+                {
+                    lwp->flashFlag = 1;
+                    lwp->flashType = 1;
+                    lwp->flashLife = 80;
+                }
+                lwp = lwp->next;
+            }
+        }
+        break;
+    }
 }
-#endif
 
