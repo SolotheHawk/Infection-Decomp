@@ -287,5 +287,5 @@ run once, at merge. The lane's report is the two numbers and one line per open f
 - A decompiler (Ghidra or similar) is allowed for a first draft when it saves effort over reading the
   disassembly by hand. Its output is a draft: names, types and locals still come from the debug info, and none
   of its placeholders (`iVar1`, `local_10`) or casts survive into the source.
-- Pushing to `origin` (GitHub): only `main`, after every third lane is merged (and `check` has passed on
-  `main`). Anything else is the user's call.
+- Pushing to `origin` (GitHub): only `main`, with `lane push`, whenever `main` reaches a state `check` passes:
+  after each lane merge or batch of orchestrator commits. Lane branches stay local. Anything else is the user's call.
