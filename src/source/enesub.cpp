@@ -43,7 +43,6 @@ static ccPrimRadInfo wpRadInfo[1] = { { 5, 8, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0 } };
 hsv2rgb
 ================
 */
-#ifdef NON_MATCHING // 00437bd0 hsv2rgb__FUi OPEN: 2 of 126 words, register/schedule: h is loaded into $f12 in retail, $f1 here; mul operand order
 unsigned int hsv2rgb( unsigned int col )
 {
     int ivec[4];
@@ -67,7 +66,8 @@ unsigned int hsv2rgb( unsigned int col )
     h = fvec[2];
     s = fvec[1];
     v = fvec[0];
-    f = modff( h * 6.0f, &i );
+    h *= 6.0f;
+    f = modff( h, &i );
     p1 = v * ( 1.0f - s );
     p2 = v * ( 1.0f - s * f );
     p3 = v * ( 1.0f - s * ( 1.0f - f ) );
@@ -109,7 +109,6 @@ unsigned int hsv2rgb( unsigned int col )
     dcol = ivec[0] | ( ivec[1] << 8 ) | ( ivec[2] << 16 );
     return dcol;
 }
-#endif
 
 
 /*
