@@ -419,13 +419,12 @@ void ccPrimPacket::makePacket( cczQW v1, cczQW c1, cczQW v2, cczQW c2, int k )
 ccPrimPacket::sendPacket
 ================
 */
-#ifdef NON_MATCHING // 00438820 sendPacket__12ccPrimPacketFi OPEN: 101 of 103 words, register/schedule: this stays in a0 and qwc in v1 where retail moves them
 void ccPrimPacket::sendPacket( int sw )
 {
     cczQW *pack;
     unsigned int qwc;
 
-    if ( packetNum > 1 )
+    if ( packetNum >= 2 )
     {
         pack = (cczQW *)( (char *)packetTop + packetSize * flip * 0x10 );
         qwc = ( ( (unsigned int)( packetNum * 4 + 6 ) ) * 16 + 15 ) >> 4;
@@ -444,21 +443,20 @@ void ccPrimPacket::sendPacket( int sw )
         pack[4].ul64[1] = cczEffGSprim[7];
         switch ( sw )
         {
-        case 1:
-            pack[5].ul64[0] = cczGsPrimLine[0];
-            pack[5].ul64[1] = cczGsPrimLine[1];
-            break;
         case 0:
             pack[5].ul64[0] = cczGsPrimPoly[0];
             pack[5].ul64[1] = cczGsPrimPoly[1];
             break;
+        case 1:
+            pack[5].ul64[0] = cczGsPrimLine[0];
+            pack[5].ul64[1] = cczGsPrimLine[1];
+            break;
         }
         pack[5].ui32[0] |= packetNum;
-        sortZ = sortZ / ( 2.0f * packetNum );
-        ccLayer::active->sort.Add( sortZ, (_sceDmaTag *)pack, (_sceDmaTag *)pack );
+        sortZ /= 2.0f * packetNum;
+        ccLayer::AddActive( sortZ, (_sceDmaTag *)pack, (_sceDmaTag *)pack );
     }
 }
-#endif
 
 /*
 ================
@@ -1081,7 +1079,7 @@ void ccPrimRadiate::main()
 ccCheckDustColor
 ================
 */
-#ifdef NON_MATCHING // 0043a250 ccCheckDustColor__FP6ccChar OPEN: 27 of 85 words, control flow: retail lays the 116 block before the 117 block
+#ifdef NON_MATCHING // 0043a250 ccCheckDustColor__FP6ccChar OPEN: 27 of 85 words, control flow: retail's last colour test is beq to the 116 block followed by b to the 117 block; every condition spelled so far gives one bne
 int ccCheckDustColor( ccChar *tp )
 {
     float p[4];
@@ -1091,16 +1089,16 @@ int ccCheckDustColor( ccChar *tp )
     sceVu0CopyVector( p, tp->pos );
     ccLandHitCheck( p, 0x20000000 );
     ha = checkHitResultAttlibute() & 0xf0f0f0;
-    if ( ha == 0xb0c000 || ha == 0xc0d000 || ha == 0x60b0d0 || ha == 0x70c0e0 || ha == 0x8080f0
-        || ( ha != 0x304050 && ha != 0x405060 && ha != 0x507080 && ha != 0x7090a0 && ha != 0x90b0c0
-            && ha != 0xc0c0c0 && ha != 0xd0d0d0 && ha != 0xe0e0e0 && ha != 0x404040
-            && ha != 0x505050 && ha != 0x606060 ) )
+    if ( ha != 0xb0c000 && ha != 0xc0d000 && ha != 0x60b0d0 && ha != 0x70c0e0 && ha != 0x8080f0
+        && ( ha == 0x304050 || ha == 0x405060 || ha == 0x507080 || ha == 0x7090a0 || ha == 0x90b0c0
+            || ha == 0xc0c0c0 || ha == 0xd0d0d0 || ha == 0xe0e0e0 || ha == 0x404040
+            || ha == 0x505050 || ha == 0x606060 ) )
     {
-        c = 117;
+        c = 116;
     }
     else
     {
-        c = 116;
+        c = 117;
     }
     return c;
 }
