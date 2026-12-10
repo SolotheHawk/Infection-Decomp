@@ -1822,15 +1822,59 @@ ccPrimRadiate *entryBoxRadiate( ccChar *user )
 ccGimBoxRad::ctrl
 ================
 */
-#ifdef NON_MATCHING // 0043c1b0 ctrl__11ccGimBoxRadFv
 void ccGimBoxRad::ctrl()
 {
-    unsigned int col1;
-    unsigned int col0;
     unsigned int hsv;
-    // TODO
+    unsigned int col0;
+    unsigned int col1;
+
+    switch ( actNum )
+    {
+    case 0:
+        sceVu0CopyVector( pos, user->pos );
+        rot[1] = -1.5707964f;
+        hsv = 0x802affff;
+        col0 = ccFractionalHsv( hsv, 1.0f, 0.4f );
+        col1 = ccFractionalHsv( hsv, 0.0f, 0.0f );
+        setColorRadiate( col0, col1 );
+        center = 0.0f;
+        bank = 0.0f;
+        length = 80.0f;
+        width = 60.0f;
+        fzoom = 4.0f;
+        dpBank = dpLength = 0.1f;
+        actNum++;
+        actCnt = 0;
+        param[0] = 0.0f;
+        param[1] = 0.0f;
+        param[2] = pos[2];
+    case 1:
+        rot[0] += 0.18f;
+        ccPiLimit( &rot[0] );
+        alpha = 0.5f * sinf( param[0] );
+        lgt->intensity = 3.0f * sinf( param[0] );
+        setLight( pos );
+        bank = 1.5707964f * sinf( param[1] );
+        pos[2] = param[2] - 10.0f + 60.0f * cosf( param[1] );
+        length = 30.0f + 60.0f * sinf( param[0] );
+        width = 30.0f + 30.0f * sinf( param[0] );
+        fzoom = 1.0f + 2.0f * sinf( param[0] );
+        dpLength = 0.2f * sinf( param[0] );
+        dpBank = 0.1f * sinf( param[0] );
+        param[0] += 0.06283186f;
+        param[1] += 0.03141593f;
+        if ( actCnt++ > 50 )
+        {
+            actNum++;
+            actCnt = 0;
+        }
+        break;
+    case 2:
+        radFlag = 0;
+        delLight();
+        break;
+    }
 }
-#endif
 
 /*
 ================
