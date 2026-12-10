@@ -978,7 +978,7 @@ void ccPrimRadiate::createRing( float (*mat0)[4] )
 
 /*
 ================
-ccPrimPacket::beginPacket
+ccIsSet
 ================
 */
 // invented name: whether a work buffer was handed out. beginPacket needs this int result behind its own
@@ -992,6 +992,11 @@ static inline int ccIsSet( void *p )
     return 1;
 }
 
+/*
+================
+ccPrimPacket::beginPacket
+================
+*/
 inline unsigned char ccPrimPacket::beginPacket( int pnum )
 {
     packetNum = 0;
@@ -1531,12 +1536,13 @@ static void mov2rot( float *mov, float *rot, float * )
     float lmat[4][4];
     float lvec[4];
     float lrot[4];
-    float xx0;
-    float yy0;
-    float zz0;
-    float xx1;
-    float yy1;
-    float zz1;
+    // the debug info records these six and nothing reads them
+    float xx0 = 0.0f;
+    float yy0 = 0.0f;
+    float zz0 = 0.0f;
+    float xx1 = 0.0f;
+    float yy1 = 0.0f;
+    float zz1 = 0.0f;
     float xx;
     float yy;
     float zz;
@@ -1849,6 +1855,11 @@ ccEnemyBreath::~ccEnemyBreath()
     }
 }
 
+/*
+================
+ccSetEffClut
+================
+*/
 // invented name: gives the effect the named clut of the stream. In initBreath retail reads the effect pointer
 // before it calls GetChunkAdrsF, as the arguments of an inline function are
 static inline void ccSetEffClut( ccEff *eff, ccStream *ccsc, char *name )
@@ -2156,7 +2167,7 @@ ccEnemyWeapon::ccEnemyWeapon( ccEnemyWpInfo *wi, ccEntryObj *op )
 ccEnemyWeapon::~ccEnemyWeapon
 ================
 */
-#ifdef NON_MATCHING // 0043cc30 __dt__13ccEnemyWeaponFv OPEN: 65 of 92 words, call set: exact with -inline auto,level=4 in config/flags.tsv (retail expands ~ccPrimRadiate and delLight)
+#ifdef NON_MATCHING // 0043cc30 __dt__13ccEnemyWeaponFv OPEN: 65 of 92 words, call set: exact with -inline auto,level=4 (retail inlines ~ccPrimRadiate and delLight)
 ccEnemyWeapon::~ccEnemyWeapon()
 {
     info = 0;
@@ -2309,7 +2320,7 @@ void ccEnemyWeapon::initCellColorHSV( ccEnemyCell *lc )
 ccEnemyWeapon::getNewCell
 ================
 */
-#ifdef NON_MATCHING // 0043d2c0 getNewCell__13ccEnemyWeaponFv OPEN: 21 of 57 words, call set: exact with -inline auto,level=4 in config/flags.tsv (retail expands initCell)
+#ifdef NON_MATCHING // 0043d2c0 getNewCell__13ccEnemyWeaponFv OPEN: 21 of 57 words, call set: exact with -inline auto,level=4 (retail inlines initCell)
 ccEnemyCell *ccEnemyWeapon::getNewCell()
 {
     int i;
@@ -2392,7 +2403,7 @@ static inline float ccFloor( float v, float min )
 ccEnemyWeapon::interpolateCell
 ================
 */
-#ifdef NON_MATCHING // 0043d3b0 interpolateCell__13ccEnemyWeaponFv OPEN: exact with -inline auto,level=4 in config/flags.tsv (retail expands eneSplineB)
+#ifdef NON_MATCHING // 0043d3b0 interpolateCell__13ccEnemyWeaponFv OPEN: 94 of 219 words, call set: exact with -inline auto,level=4 (retail inlines eneSplineB)
 void ccEnemyWeapon::interpolateCell()
 {
     ccEnemyCell *lcp;
@@ -2487,7 +2498,7 @@ static inline unsigned int ccScaleAlpha( unsigned int col, float rate )
 ccEnemyWeapon::makePacketCell
 ================
 */
-#ifdef NON_MATCHING // 0043d720 makePacketCell__13ccEnemyWeaponFP10ccPrimVerti
+#ifdef NON_MATCHING // 0043d720 makePacketCell__13ccEnemyWeaponFP10ccPrimVerti OPEN: 265 of 266 words, call set: needs -inline auto,level=4 (retail inlines ccScaleAlpha); with it 18 words: the address of s->c2 is computed before the colour's quadword copy, not with makePacket's other arguments
 void ccEnemyWeapon::makePacketCell( ccPrimVert *lv0, int k )
 {
     struct S
@@ -2761,7 +2772,7 @@ void ccEnemyWeapon::dispCell()
 ccEnemyWeapon::ctrlRadiate
 ================
 */
-#ifdef NON_MATCHING // 0043e3f0 ctrlRadiate__13ccEnemyWeaponFv OPEN: exact with -inline auto,level=4 in config/flags.tsv (retail expands ccPrimRadiate::main)
+#ifdef NON_MATCHING // 0043e3f0 ctrlRadiate__13ccEnemyWeaponFv OPEN: 37 of 164 words, call set: exact with -inline auto,level=4 (retail inlines ccPrimRadiate::main)
 void ccEnemyWeapon::ctrlRadiate()
 {
     ccEnemyCell llc;
@@ -2921,7 +2932,7 @@ ccEnemyWeaponCtrl::~ccEnemyWeaponCtrl()
 ccEnemyWeaponCtrl::ctrl
 ================
 */
-#ifdef NON_MATCHING // 0043e900 ctrl__17ccEnemyWeaponCtrlFP10ccEntryObj OPEN: exact with -inline auto,level=4 in config/flags.tsv
+#ifdef NON_MATCHING // 0043e900 ctrl__17ccEnemyWeaponCtrlFP10ccEntryObj OPEN: 116 of 118 words, call set: exact with -inline auto,level=4
 void ccEnemyWeaponCtrl::ctrl( ccEntryObj *lobj )
 {
     ccEnemy *ene;
