@@ -116,7 +116,7 @@ unsigned int hsv2rgb( unsigned int col )
 ccFractionalRgba
 ================
 */
-#ifdef NON_MATCHING // 00437dd0 ccFractionalRgba__FUiUif OPEN: 149 of 185 words, register/schedule: the alpha fraction handling schedules differently
+#ifdef NON_MATCHING // 00437dd0 ccFractionalRgba__FUiUif OPEN: 5 of 185 words, register/schedule: a1 is in $a2 in retail, $a0 here
 unsigned int ccFractionalRgba( unsigned int c0, unsigned int c1, float per )
 {
     int r0;
@@ -1922,39 +1922,52 @@ void ccEnemyBreath::ctrlBreath()
 
 /*
 ================
-ccEnemyBreath::setBreath
+ccNewBreathPart
 ================
 */
-#ifdef NON_MATCHING // 0043bfe0 setBreath__13ccEnemyBreathFP14ccEnemyBrParamP10ccEntryObj MATCH-PENDING: R17, byte-exact but census: locals i, bp, lrate, lnum are not in retail
-void ccEnemyBreath::setBreath( ccEnemyBrParam *pa, ccEntryObj *en )
+// invented name: starts the first free particle at the mouth, with its place in the breath as a rate. Retail's
+// debug info records neither the loop's locals nor these two statics for setBreath, as for an inline function
+#ifdef NON_MATCHING // 0043bfe0 setBreath__13ccEnemyBreathFP14ccEnemyBrParamP10ccEntryObj OPEN: 84 of 85 words, call set: exact with -inline auto,level=4 (retail inlines ccNewBreathPart, whose locals and statics it does not record)
+static void ccNewBreathPart( ccEnemyBreath *br, ccEnemyBrParam *pa )
 {
-    ccEnemy *len;
     ccEnemyBrPart *bp;
     int i;
     static float lrate;
     static float lnum;
+
+    i = 0;
+    bp = br->bpart;
+    for ( ; i < 64; i++ )
+    {
+        if ( bp->status == 0 )
+        {
+            bp->init( br->objMouth->lwMatrix, pa );
+            lnum = (float)( ( pa->end - pa->start ) / ( pa->inter + 1 ) );
+            lrate = (float)br->breathNum;
+            lrate /= lnum;
+            bp->rate = lrate;
+            br->breathNum++;
+            break;
+        }
+        bp = bp->next;
+    }
+}
+
+/*
+================
+ccEnemyBreath::setBreath
+================
+*/
+void ccEnemyBreath::setBreath( ccEnemyBrParam *pa, ccEntryObj *en )
+{
+    ccEnemy *len;
 
     len = (ccEnemy *)en;
     if ( len->dispSW && len->transparency >= 0.05f )
     {
         if ( len->actCnt >= pa->start && len->actCnt <= pa->end && ( len->actCnt & pa->inter ) == 0 )
         {
-            i = 0;
-            bp = bpart;
-            for ( ; i < 64; i++ )
-            {
-                if ( bp->status == 0 )
-                {
-                    bp->init( objMouth->lwMatrix, pa );
-                    lnum = (float)( ( pa->end - pa->start ) / ( pa->inter + 1 ) );
-                    lrate = (float)breathNum;
-                    lrate /= lnum;
-                    bp->rate = lrate;
-                    breathNum++;
-                    break;
-                }
-                bp = bp->next;
-            }
+            ccNewBreathPart( this, pa );
         }
     }
 }
