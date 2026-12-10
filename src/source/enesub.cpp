@@ -416,6 +416,7 @@ void ccPrimPacket::makePacket( cczQW v1, cczQW c1, cczQW v2, cczQW c2, int k )
     {
         k = 0;
     }
+    // XYZ2 bit 15 set: the vertex is queued without drawing, so a strip breaks here
     switch ( k )
     {
     case 0:
@@ -457,6 +458,7 @@ void ccPrimPacket::sendPacket( int sw )
         pack = (cczQW *)( (char *)packetTop + packetSize * flip * 0x10 );
         qwc = ( ( (unsigned int)( packetNum * 4 + 6 ) ) * 16 + 15 ) >> 4;
         pack[0].ul128 = 0;
+        // DMA tag "next" (id 2) over the qwc - 1 quadwords that follow, then the VIF codes FLUSH and DIRECT
         pack[0].ul64[0] = (unsigned int)( qwc + 0x1fffffff );
         pack[0].ui32[2] = 0x11000000;
         pack[0].ui32[3] = ( packetNum * 4 + 5 ) | 0x50000000;
