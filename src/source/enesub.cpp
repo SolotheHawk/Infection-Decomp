@@ -1456,13 +1456,13 @@ void lwmat2lmat( float (*lmat)[4], int type )
 ccSetMat2Rot
 ================
 */
-#ifdef NON_MATCHING // 0043ae90 ccSetMat2Rot__FPA4_fPf OPEN: 81 of 89 words, size/frame: retail rounds the scratchpad block size at run time (li 96, +15, &-16) where ccSpadAlloc folds it
+#ifdef NON_MATCHING // 0043ae90 ccSetMat2Rot__FPA4_fPf OPEN: 81 of 89 words, size/frame: retail leaves the scratch-pad size unfolded, as only a function holding volatile asm does; exact if the three quadword clears are asm volatile "sq $0, %0" (an ordinary instruction, which R18 does not allow)
 void ccSetMat2Rot( float (*mat)[4], float *rot )
 {
     struct S
     {
-        float m[4][4];
-        float t[4];
+        sceVu0FMATRIX m;
+        sceVu0FVECTOR t;
         float xd;
         float yd;
         float zd;
