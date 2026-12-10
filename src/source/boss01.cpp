@@ -239,7 +239,6 @@ void ccBoss01::Affect()
 ccBoss01::Action
 ================
 */
-#ifdef NON_MATCHING // 0047bf80 Action__8ccBoss01Fv OPEN: 3 of 152 words, register/schedule: retail loads the float 0 (SetFade's end) before the 1.0 start
 void ccBoss01::Action()
 {
     switch ( actNum )
@@ -303,7 +302,6 @@ void ccBoss01::Action()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -678,7 +676,6 @@ void ccBoss01::OnThinkEpitaphWave()
 ccBoss01::OnThinkChase
 ================
 */
-#ifdef NON_MATCHING // 0047d000 OnThinkChase__8ccBoss01Fv OPEN: 4 of 186 words, register/schedule: retail loads SetFade's first argument (transparency) before the constants 15.0f and 0.5f
 void ccBoss01::OnThinkChase()
 {
     int cnt;
@@ -746,7 +743,6 @@ void ccBoss01::OnThinkChase()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -816,7 +812,6 @@ void ccBoss01::OnThinkEscape()
 ccBoss01::OnThinkRandDrive
 ================
 */
-#ifdef NON_MATCHING // 0047d500 OnThinkRandDrive__8ccBoss01Fv OPEN: 3 of 365 words, register/schedule: retail loads the 5.0f of the second SpdDown before the 0.0f
 void ccBoss01::OnThinkRandDrive()
 {
     float next;
@@ -945,7 +940,6 @@ void ccBoss01::OnThinkRandDrive()
     }
     ccSetDirc( &dirc[2], moveDirc, 256 );
 }
-#endif
 
 // invented name: the speed, and the step to it, of the run back to the centre
 // (a typed constant: retail loads it as one value and copies it)
@@ -1142,7 +1136,6 @@ void ccBoss01::OnCrossAtk()
 ccBoss01::OnWaveAtk
 ================
 */
-#ifdef NON_MATCHING // 0047e1a0 OnWaveAtk__8ccBoss01Fv OPEN: 3 of 156 words, register/schedule: retail loads the closing SpdDown's 5.0f before the 0.0f
 void ccBoss01::OnWaveAtk()
 {
     int aws;
@@ -1190,7 +1183,6 @@ void ccBoss01::OnWaveAtk()
     }
     SpdDown( 0.0f, 5.0f );
 }
-#endif
 
 /*
 ================
@@ -1260,7 +1252,7 @@ void ccBoss01::OnDataDrainAtk()
 ccBoss01::OnMagicAtk
 ================
 */
-#ifdef NON_MATCHING // 0047e6a0 OnMagicAtk__8ccBoss01Fv OPEN: 178 of 498 words, size: retail keeps the new ccLayer in a stack slot (sp+220) through the inline constructor (frame 224 for 208), the same wall as WORLD_MAN::GO; the rest of the body matches
+#ifdef NON_MATCHING // 0047e6a0 OnMagicAtk__8ccBoss01Fv OPEN: 182 of 498 words, size: retail keeps the new ccLayer in a stack slot (sp+220) through the inline constructor (frame 224 for 208), the same wall as WORLD_MAN::GO; the rest of the body matches
 void ccBoss01::OnMagicAtk()
 {
     switch ( actProccess )

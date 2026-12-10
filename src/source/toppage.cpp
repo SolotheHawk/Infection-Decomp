@@ -360,7 +360,6 @@ void ccThToppageCtrl::_Exit()
 ccThToppageCtrl::_BBS
 ================
 */
-#ifdef NON_MATCHING // 004014f0 _BBS__15ccThToppageCtrlFv: class register/schedule, size or frame differs (22 of 108 words, words 107/108): retail fills the mtc1 stall of the EntryFlash arguments with lui/mtc1 (as _Enter does), ours leaves a nop; a static inline helper around the call fixes the size but swaps the sx/sy constants
 void ccThToppageCtrl::_BBS()
 {
     if ( m_bc && m_bc->m_initialized )
@@ -374,7 +373,6 @@ void ccThToppageCtrl::_BBS()
         }
     }
 }
-#endif
 
 /*
 ================

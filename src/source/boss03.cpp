@@ -700,7 +700,7 @@ void ccBoss03::Slave()
 ccBoss03::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 0048a3b0 ExecPatternIndex__8ccBoss03FPii OPEN: 4 of 231 words, register/schedule: retail steps index before it stores m_stopTime
+#ifdef NON_MATCHING // 0048a3b0 ExecPatternIndex__8ccBoss03FPii OPEN: 13 of 231 words, register/schedule: retail steps index before it stores m_stopTime; with the byte cleared the float constants shift it (`uninit`: 4 at best)
 // invented name: a search range no distance reaches
 static const float BOSS03_ANY_DIST = 999999.0f;
 

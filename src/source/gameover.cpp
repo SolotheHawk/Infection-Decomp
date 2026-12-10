@@ -324,7 +324,7 @@ void ccGameOverNoise::Noise4()
 ccGameOverNoise::StretchTV_Y
 ================
 */
-#ifdef NON_MATCHING // 00517330 StretchTV_Y__15ccGameOverNoiseFv OPEN: 11 of 101 words, order: retail loads the 164 member before sysLayer, and materializes the float constants in another order
+#ifdef NON_MATCHING // 00517330 StretchTV_Y__15ccGameOverNoiseFv OPEN: 47 of 101 words, order: retail loads the 164 member before sysLayer, and materializes the float constants in another order; `uninit` set 6,12 leaves 4: the member order
 // argument load order only: retail loads SF1 before &sysLayer, and the 1.0f for SetFrame before 0.0f
 void ccGameOverNoise::StretchTV_Y()
 {

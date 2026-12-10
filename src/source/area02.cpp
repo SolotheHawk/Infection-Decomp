@@ -139,7 +139,6 @@ EVENTAREA02::~EVENTAREA02()
 EVENTAREA02::ChangeBlock
 ================
 */
-#ifdef NON_MATCHING // 00402300 ChangeBlock__11EVENTAREA02Fi OPEN: 4 words, argument load order only (AGENTS.md, inline context)
 void EVENTAREA02::ChangeBlock( int block )
 {
     int i;
@@ -293,7 +292,6 @@ void EVENTAREA02::ChangeBlock( int block )
         revAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_2la1a", 0 ), 0 );
     }
 }
-#endif
 
 /*
 ================

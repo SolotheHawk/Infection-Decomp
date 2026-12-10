@@ -134,7 +134,6 @@ ccGimIdol::ccGimIdol( ccEntry *ent )
 ccGimIdol::main
 ================
 */
-#ifdef NON_MATCHING // 00459920 main__9ccGimIdolFv OPEN: 4 of 267 words, order only: retail loads ccEnemyEffDustRing's radius (f13) before its scale (f12) (AGENTS.md, inline context)
 unsigned char ccGimIdol::main()
 {
     if ( freezeFlag )
@@ -221,5 +220,4 @@ unsigned char ccGimIdol::main()
     Draw();
     return 0;
 }
-#endif
 

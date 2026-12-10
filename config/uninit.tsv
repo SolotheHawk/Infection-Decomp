@@ -1,16 +1,29 @@
 # Float constants retail flagged, per function: the compiler's uninitialized byte (AGENTS.md, Toolchain).
 # unit	symbol	constants, numbered as `uninit` numbers them
+source/area02.cpp	ChangeBlock__11EVENTAREA02Fi	4,6
+source/area03.cpp	__ct__11EVENTAREA03Fv	2
+source/area05.cpp	__ct__11EVENTAREA05Fv	4
+source/boss01.cpp	Action__8ccBoss01Fv	5
 source/boss01.cpp	ExecPatternIndex__8ccBoss01FPii	0
+source/boss01.cpp	OnThinkChase__8ccBoss01Fv	4
 source/boss01.cpp	OnThinkEpitaphWave__8ccBoss01Fv	3
+source/boss01.cpp	OnThinkRandDrive__8ccBoss01Fv	20
+source/boss01.cpp	OnWaveAtk__8ccBoss01Fv	3,10
+source/boss04.cpp	__ct__8ccBoss04Fv	3,5,7
+source/boss04.cpp	OnThinkDead__8ccBoss04Fv	2
+source/boss04.cpp	OnThinkDmg__8ccBoss04Fv	1
 source/boss04.cpp	OnThinkEpitaphWave__8ccBoss04Fv	4
 source/boss04.cpp	OnThunderStorm__8ccBoss04Fv	2,4
+source/boss05.cpp	OnThinkDmg__8ccBoss05Fv	1
 source/boss05.cpp	OnThinkEpitaphWave__8ccBoss05Fv	7
 source/boss05.cpp	OnThinkTalk__8ccBoss05Fv	4
 source/boss05.cpp	OnThinkWave__8ccBoss05Fv	7
 source/boss06.cpp	OnThinkEpitaphWave__8ccBoss06Fv	4
 source/boss06.cpp	OnThinkWave__8ccBoss06Fv	4
 source/boss07.cpp	OnThinkEpitaphWave__8ccBoss07Fv	4
+source/boss08_b.cpp	OnThinkRandomDrive__10ccBoss08_bFv	18,20
 source/boss08_b.cpp	OnThinkWave__10ccBoss08_bFv	4
+source/boss08.cpp	OnThinkFire__12ccBoss08SeedFv	1,5
 source/boss.cpp	EndStageEffect__6ccBossFRiii	3
 source/enemy1.cpp	action__8ccEnemy1Fv	9,11,31
 source/enemy2.cpp	moveE2__8ccEnemy2Fv	2,3,4,10,11,13,19,20,22,25
@@ -35,5 +48,7 @@ source/enemyU.cpp	moveEU__8ccEnemyUFv	2,4,6,12,15,17,18,39,56
 source/enemyV.cpp	action__8ccEnemyVFv	6,10,15,16,18,19,24,26,32,33,35,44,45,48,49,50,52
 source/enemyW.cpp	action__8ccEnemyWFv	6,8,10,11,15,26,27,29,32,34,44
 source/enemyz.cpp	moveEZ__8ccEnemyZFv	2,3,4,10,11,13,20,33
+source/gmidol.cpp	main__9ccGimIdolFv	7
+source/toppage.cpp	_BBS__15ccThToppageCtrlFv	3
 source/toppage.cpp	_Enter__15ccThToppageCtrlFv	3
 system/anmctrl.cpp	ccAnmCtrlColor_Set__FPfRPcUiUi	0

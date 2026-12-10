@@ -55,7 +55,6 @@ static LIGHT_INFO eventarea05Light[1] =
 EVENTAREA05::EVENTAREA05
 ================
 */
-#ifdef NON_MATCHING // 00404cc0 __ct__11EVENTAREA05Fv OPEN: 6 words, ccSetFog near/far load order only (AGENTS.md, inline context)
 EVENTAREA05::EVENTAREA05()
 {
     int i;
@@ -169,7 +168,6 @@ EVENTAREA05::EVENTAREA05()
         cloud[i] = new CLOUD;
     }
 }
-#endif
 
 /*
 ================

@@ -576,7 +576,7 @@ unsigned char ccGimBox::virusMain()
 ccGimBox::main
 ================
 */
-#ifdef NON_MATCHING // 004545d0 main__8ccGimBoxFv OPEN: not yet retail's shape: retail saves s3 and keeps limit at sp+96, which this body never uses (154 of 154 words, frame 96 against 80)
+#ifdef NON_MATCHING // 004545d0 main__8ccGimBoxFv OPEN: not yet retail's shape: retail saves s3 and keeps limit at sp+96, which this body never uses (155 of 154 words, frame 96 against 80)
 
 unsigned char ccGimBox::main()
 {

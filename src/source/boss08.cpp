@@ -216,7 +216,7 @@ static void ccThBoss08Delete( void *bs )
 ccThBoss08
 ================
 */
-#ifdef NON_MATCHING // 004a6950 ccThBoss08__FP6ccTscb OPEN: 23 of 91 words, register/schedule: retail keeps tscb in s0 and bs in s1; the flash's constants load in another order
+#ifdef NON_MATCHING // 004a6950 ccThBoss08__FP6ccTscb OPEN: 57 of 91 words, register/schedule: retail keeps tscb in s0 and bs in s1; the flash's constants load in another order; with the byte cleared the flash constants shift it (`uninit` set 3: 20)
 void ccThBoss08( ccTscb *tscb )
 {
     ccBoss08 *bs;
@@ -1834,7 +1834,6 @@ void ccBoss08Seed::OnThinkCountDown()
 ccBoss08Seed::OnThinkFire
 ================
 */
-#ifdef NON_MATCHING // 004ab2d0 OnThinkFire__12ccBoss08SeedFv OPEN: 6 of 109 words, register/schedule: SetScaleAnm's float arguments load in another order (AGENTS.md, inline context)
 void ccBoss08Seed::OnThinkFire()
 {
     ccEffectElement *eff;
@@ -1873,7 +1872,6 @@ void ccBoss08Seed::OnThinkFire()
         break;
     }
 }
-#endif
 
 /*
 ================

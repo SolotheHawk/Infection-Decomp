@@ -1730,7 +1730,7 @@ void ccBoss::EndStageEffect( int &id, int rgba, int t )
 ccBoss::InitStageEffect
 ================
 */
-#ifdef NON_MATCHING // 0045eac0 InitStageEffect__6ccBossFv OPEN: 1 of 87 words, register/schedule: after new ccLayer retail tests v0 for the constructor, this build tests the copy in s1
+#ifdef NON_MATCHING // 0045eac0 InitStageEffect__6ccBossFv OPEN: 10 of 87 words, register/schedule: after new ccLayer retail tests v0 for the constructor, this build tests the copy in s1; with the byte cleared the constants shift it (`uninit` set 2,3,5,7,8,9: 1)
 void ccBoss::InitStageEffect()
 {
     stageLayer = new ccLayer;

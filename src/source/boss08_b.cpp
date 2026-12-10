@@ -1455,7 +1455,6 @@ void ccBoss08_b::OnThinkSetupBarrier()
 ccBoss08_b::OnThinkRandomDrive
 ================
 */
-#ifdef NON_MATCHING // 004af6d0 OnThinkRandomDrive__10ccBoss08_bFv OPEN: 3 of 366 words, register/schedule: the first SpdDown call loads its 5.0 before the zero argument in retail
 void ccBoss08_b::OnThinkRandomDrive()
 {
     float mat[4][4];
@@ -1586,7 +1585,6 @@ void ccBoss08_b::OnThinkRandomDrive()
     }
     ccSetDirc( &dirc[2], moveDirc, 256 );
 }
-#endif
 
 /*
 ================

@@ -830,7 +830,6 @@ void ccBoss05::OnThinkEscape()
 ccBoss05::OnThinkDmg
 ================
 */
-#ifdef NON_MATCHING // 004990e0 OnThinkDmg__8ccBoss05Fv OPEN: 3 of 49 words, register/schedule: mtc1 order
 void ccBoss05::OnThinkDmg()
 {
     if ( CheckEpitaph() )
@@ -843,7 +842,6 @@ void ccBoss05::OnThinkDmg()
     }
     SpdDown( 0.0f, 5.0f );
 }
-#endif
 
 /*
 ================

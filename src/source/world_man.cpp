@@ -1674,7 +1674,7 @@ void WORLD_MAN::SetDungeonTexClut()
 WORLD_MAN::GO
 ================
 */
-#ifdef NON_MATCHING // 0019f8e0 GO__9WORLD_MANFi OPEN: size differs (1342 of 1404 words): retail keeps each of the 16 new ccLayers in its own stack slot (sp+64..124) through the inline constructor, this build keeps it in s3 (frame 80 for 128; ccThGameOver's wall)
+#ifdef NON_MATCHING // 0019f8e0 GO__9WORLD_MANFi OPEN: size differs (1348 of 1404 words): retail keeps each of the 16 new ccLayers in its own stack slot (sp+64..124) through the inline constructor, this build keeps it in s3 (frame 80 for 128; ccThGameOver's wall)
 // Besides that: both zbuffAdrs stores load the ccShadowPacket before calling ccGetPageAdrs (a missing
 // inline setter?), the lastRoom test's bne takes its operands the other way round, and one loop nop.
 // Compiling with exceptions on gives the stack slot but also a register copy, and breaks the constructor.

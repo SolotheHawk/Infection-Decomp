@@ -168,7 +168,6 @@ void ccThBoss04( ccTscb *tscb )
 ccBoss04::ccBoss04
 ================
 */
-#ifdef NON_MATCHING // 00491c10 __ct__8ccBoss04Fv OPEN: 13 of 458 words, register/schedule: retail loads the view frame's constants in the order h, cy, scale, x, y, w, cx
 ccBoss04::ccBoss04()
 {
     ENTRYAFTERIMAGE_T *t;
@@ -222,7 +221,6 @@ ccBoss04::ccBoss04()
     ccSetBossBlurFunc( bossBlur, ccBoss03BlurParamCB );
     SetPatternMode( 0 );
 }
-#endif
 
 /*
 ================
@@ -505,7 +503,6 @@ void ccBoss04::OnThinkNeutral()
 ccBoss04::OnThinkDmg
 ================
 */
-#ifdef NON_MATCHING // 00492ef0 OnThinkDmg__8ccBoss04Fv OPEN: 3 of 49 words, register/schedule: retail loads SpdDown's 5.0f before the 0.0f after the if/else join
 void ccBoss04::OnThinkDmg()
 {
     if ( CheckEpitaph() )
@@ -518,7 +515,6 @@ void ccBoss04::OnThinkDmg()
     }
     SpdDown( 0.0f, 5.0f );
 }
-#endif
 
 /*
 ================
@@ -1362,7 +1358,6 @@ void ccBoss04::OnThinkDashCenter()
 ccBoss04::OnThinkDead
 ================
 */
-#ifdef NON_MATCHING // 00496770 OnThinkDead__8ccBoss04Fv OPEN: 2 of 63 words, register/schedule: retail loads BeginDeadEffect's 2000.0f into f13 and copies it to f12; ours loads f12 and copies to f13
 void ccBoss04::OnThinkDead()
 {
     switch ( actProccess )
@@ -1386,7 +1381,6 @@ void ccBoss04::OnThinkDead()
         break;
     }
 }
-#endif
 
 /*
 ================
