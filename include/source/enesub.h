@@ -42,7 +42,7 @@ public:
     ~ccPrimPacket() {}
     void sendPacket( int sw );
     // invented name: the buffer setup ccPrimRadiate::disp inlines (retail reads pnum before it clears the counters)
-    bool beginPacket( int pnum );
+    unsigned char beginPacket( int pnum );
     void makePacket( cczQW v1, cczQW c1, cczQW v2, cczQW c2, int k );
 
     int flip;                                    // 0x00

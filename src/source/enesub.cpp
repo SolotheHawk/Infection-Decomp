@@ -956,14 +956,25 @@ void ccPrimRadiate::createRing( float (*mat0)[4] )
 ccPrimPacket::beginPacket
 ================
 */
-inline bool ccPrimPacket::beginPacket( int pnum )
+// invented name: whether a work buffer was handed out. beginPacket needs this int result behind its own
+// unsigned char one: retail tests it through a movn and then masks it to a byte
+static inline int ccIsSet( void *p )
+{
+    if ( p == 0 )
+    {
+        return 0;
+    }
+    return 1;
+}
+
+inline unsigned char ccPrimPacket::beginPacket( int pnum )
 {
     packetNum = 0;
     sortZ = 0.0f;
     flip = ( flip + 1 ) & 1;
-    packetSize = pnum * 8 + 6;
+    packetSize = pnum * 4 + 6;
     packetTop = (cczQW *)worldman->effLayer->packetCtrl.GetWork( packetSize << 5 );
-    return packetTop != 0;
+    return ccIsSet( packetTop );
 }
 
 /*
@@ -973,13 +984,14 @@ ccColorToQW
 */
 // invented name: spreads a packed colour over the four words of a quadword (retail builds it with two
 // 64-bit stores into a stack temporary, then copies the quadword)
-static inline cczQW ccColorToQW( unsigned int col )
+static inline void ccColorToQW( cczQW &dst, unsigned int col )
 {
     cczQW q;
+    unsigned long c = col;
 
-    q.ul64[0] = ( col & 0xff ) | ( (unsigned long)( col & 0xff00 ) << 24 );
-    q.ul64[1] = ( ( col & 0xff0000 ) >> 16 ) | ( (unsigned long)( col & 0xff000000 ) << 8 );
-    return q;
+    q.ul64[0] = ( c & 0xff ) | ( ( c & 0xff00 ) << 24 );
+    q.ul64[1] = ( ( c & 0xff0000 ) >> 16 ) | ( ( c & 0xff000000 ) << 8 );
+    dst = q;
 }
 
 /*
@@ -987,7 +999,6 @@ static inline cczQW ccColorToQW( unsigned int col )
 ccPrimRadiate::disp
 ================
 */
-#ifdef NON_MATCHING // 00439df0 disp__13ccPrimRadiateFP10ccPrimPart OPEN: 230 of 262 words, control flow/size: retail tests the packet buffer through a movn bool and keeps one 16-byte colour temporary per vertex (frame 176, ours 240)
 void ccPrimRadiate::disp( ccPrimPart *ptop )
 {
     struct S
@@ -1002,12 +1013,12 @@ void ccPrimRadiate::disp( ccPrimPart *ptop )
         cczQW c4;
         float tp[4];
     };
-    S *s;
     ccPrimPart *lc;
     ccPrimVert *lv;
     int i;
+    S *s;
 
-    if ( packet.beginPacket( pnum ) )
+    if ( packet.beginPacket( pnum * 2 ) )
     {
         worldman->SetActiveLayer( 6 );
         s = (S *)ccSys->spadAdrs;
@@ -1019,22 +1030,22 @@ void ccPrimRadiate::disp( ccPrimPart *ptop )
             ccTransPosFW2LW( lv->pos, lv->pos );
             sceVu0CopyVector( s->tp, lv->pos );
             sceVu0RotTransPers( s->v1.i32, ccLayer::active->view->world_screen, s->tp, 0 );
-            s->c1 = ccColorToQW( lv->color );
+            ccColorToQW( s->c1, lv->color );
             lv = &lc->vert[1];
             ccTransPosFW2LW( lv->pos, lv->pos );
             sceVu0CopyVector( s->tp, lv->pos );
             sceVu0RotTransPers( s->v2.i32, ccLayer::active->view->world_screen, s->tp, 0 );
-            s->c2 = ccColorToQW( lv->color );
+            ccColorToQW( s->c2, lv->color );
             lv = &lc->vert[2];
             ccTransPosFW2LW( lv->pos, lv->pos );
             sceVu0CopyVector( s->tp, lv->pos );
             sceVu0RotTransPers( s->v3.i32, ccLayer::active->view->world_screen, s->tp, 0 );
-            s->c3 = ccColorToQW( lv->color );
+            ccColorToQW( s->c3, lv->color );
             lv = &lc->vert[3];
             ccTransPosFW2LW( lv->pos, lv->pos );
             sceVu0CopyVector( s->tp, lv->pos );
             sceVu0RotTransPers( s->v4.i32, ccLayer::active->view->world_screen, s->tp, 0 );
-            s->c4 = ccColorToQW( lv->color );
+            ccColorToQW( s->c4, lv->color );
             packet.makePacket( s->v1, s->c1, s->v2, s->c2, 0 );
             packet.makePacket( s->v3, s->c3, s->v4, s->c4, 1 );
         }
@@ -1043,7 +1054,6 @@ void ccPrimRadiate::disp( ccPrimPart *ptop )
         worldman->SetActiveLayer( 0 );
     }
 }
-#endif
 
 /*
 ================
@@ -2100,17 +2110,93 @@ void ccEnemyWeapon::interpolateCell()
 
 /*
 ================
+ccScaleAlpha
+================
+*/
+// invented name: a packed colour with its alpha multiplied by a rate and clamped to a byte
+static inline unsigned int ccScaleAlpha( unsigned int col, float rate )
+{
+    int r;
+    int g;
+    int b;
+    int a;
+    float f;
+
+    r = col & 0xff;
+    g = ( col >> 8 ) & 0xff;
+    b = ( col >> 16 ) & 0xff;
+    f = (int)( ( col >> 24 ) & 0xff );
+    f *= rate;
+    a = f;
+    if ( a < 0 )
+    {
+        a = 0;
+    }
+    if ( a > 255 )
+    {
+        a = 255;
+    }
+    return ( a << 24 ) | ( b << 16 ) | ( g << 8 ) | r;
+}
+
+/*
+================
 ccEnemyWeapon::makePacketCell
 ================
 */
 #ifdef NON_MATCHING // 0043d720 makePacketCell__13ccEnemyWeaponFP10ccPrimVerti
 void ccEnemyWeapon::makePacketCell( ccPrimVert *lv0, int k )
 {
-    unsigned int kick;
+    struct S
+    {
+        cczQW v1;
+        cczQW v2;
+        cczQW c1;
+        cczQW c2;
+        float tp[4];
+    };
+    S *s;
     ccPrimVert *lv2;
-    ccPrimVert *lv1;
-    //S *s;                                  // v0
-    // TODO
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    lv2 = &lv0[1];
+    if ( lv0->calcFlag )
+    {
+        sceVu0CopyVector( s->v1.fv, (float *)lv0->pos2 );
+    }
+    else
+    {
+        ccTransPosFW2LW( lv0->pos, lv0->pos );
+        sceVu0CopyVector( s->tp, lv0->pos );
+        sceVu0RotTransPers( s->v1.i32, ccLayer::active->view->world_screen, s->tp, 0 );
+        sceVu0CopyVector( (float *)lv0->pos2, s->v1.fv );
+        lv0->calcFlag = 1;
+    }
+    ccColorToQW( s->c1, lv0->color );
+    if ( lv2->calcFlag )
+    {
+        sceVu0CopyVector( s->v2.fv, (float *)lv2->pos2 );
+    }
+    else
+    {
+        ccTransPosFW2LW( lv2->pos, lv2->pos );
+        sceVu0CopyVector( s->tp, lv2->pos );
+        sceVu0RotTransPers( s->v2.i32, ccLayer::active->view->world_screen, s->tp, 0 );
+        sceVu0CopyVector( (float *)lv2->pos2, s->v2.fv );
+        lv2->calcFlag = 1;
+    }
+    ccColorToQW( s->c2, lv2->color );
+    if ( type & 4 )
+    {
+        packet.makePacket( s->v1, s->c1, s->v2, s->c2, k );
+    }
+    if ( type & 8 )
+    {
+        ccColorToQW( s->c1, ccScaleAlpha( lv0->color, 1.1f ) );
+        ccColorToQW( s->c2, ccScaleAlpha( lv2->color, 1.1f ) );
+        packetL.makePacket( s->v1, s->c1, s->v2, s->c2, k );
+    }
+    ccSys->spadAdrs = (unsigned int)s;
 }
 #endif
 
@@ -2138,39 +2224,146 @@ void ccEnemyWeapon::setCell()
 ccEnemyWeapon::ctrlCell
 ================
 */
-#ifdef NON_MATCHING // 0043de90 ctrlCell__13ccEnemyWeaponFv
 void ccEnemyWeapon::ctrlCell()
 {
-    float af;
-    unsigned int ai;
-    ccPrimVert *lv;
-    int ac;
-    int j;
-    int i;
     ccEnemyCell *lc;
-    // TODO
+    int i;
+    int j;
+    int ac;
+    ccPrimVert *lv;
+    unsigned int ai;
+    float af;
+
+    if ( extObjFlag && user && info )
+    {
+        objp = (ccObj *)user->anm->GetSubstAdrsF( info->objName, 0 );
+    }
+    ac = cellActive;
+    lc = head;
+    for ( i = 0; i < ac; i++ )
+    {
+        lc->alpha -= 0.4f / info->life;
+        if ( lc->alpha < 0.0f )
+        {
+            lc->alpha = 0.0f;
+        }
+        for ( j = 0; j < edgeNum; j++ )
+        {
+            lv = &lc->vert[j];
+            af = lv->color >> 24;
+            af *= lc->alpha;
+            ai = af;
+            lv->color &= 0xffffff;
+            lv->color |= ai << 24;
+        }
+        lc->life--;
+        if ( lc->life <= 0 )
+        {
+            lc->life = 0;
+            cellActive--;
+            if ( lc->pre == 0 )
+            {
+                if ( lc->next )
+                {
+                    lc->next->pre = 0;
+                }
+                head = lc->next;
+            }
+            else
+            {
+                lc->pre->next = lc->next;
+            }
+            if ( lc->next == 0 )
+            {
+                if ( lc->pre )
+                {
+                    lc->pre->next = 0;
+                }
+                tail = lc->pre;
+            }
+            else
+            {
+                lc->next->pre = lc->pre;
+            }
+        }
+        lc = lc->next;
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyWeapon::dispCell
 ================
 */
-#ifdef NON_MATCHING // 0043e110 dispCell__13ccEnemyWeaponFv
 void ccEnemyWeapon::dispCell()
 {
-    int kick;
+    ccEnemyCell *lc = 0; // the debug info records it; no use of it shows in the bytes
+    ccPrimVert *lv;
+    int i;
+    int j;
+    int pnum;
     int c_edge;
     ccEnemyCell *c_cell;
-    int pnum;
-    int j;
-    int i;
-    ccPrimVert *lv;
-    ccEnemyCell *lc;
-    // TODO
+    int kick;
+
+    if ( head != tail )
+    {
+        pnum = 0;
+        for ( i = 0; i < cellNum; i++ )
+        {
+            c_cell = &cell[i];
+            if ( c_cell->life )
+            {
+                for ( j = 0; j < edgeNum - 1; j++ )
+                {
+                    pnum++;
+                }
+            }
+            for ( j = 0; j < edgeNum; j++ )
+            {
+                lv = &c_cell->vert[j];
+                lv->calcFlag = 0;
+            }
+        }
+        if ( type & 4 )
+        {
+            if ( !packet.beginPacket( pnum ) )
+            {
+                return;
+            }
+        }
+        if ( type & 8 )
+        {
+            if ( !packetL.beginPacket( pnum ) )
+            {
+                return;
+            }
+        }
+        worldman->SetActiveLayer( 6 );
+        c_edge = 0;
+        for ( i = 0; i < edgeNum - 1; i++ )
+        {
+            c_cell = head;
+            for ( j = 0; j < cellActive; j++ )
+            {
+                kick = j ? 1 : 0;
+                lv = &c_cell->vert[c_edge];
+                makePacketCell( lv, kick );
+                c_cell = c_cell->next;
+            }
+            c_edge++;
+        }
+        if ( type & 8 )
+        {
+            packetL.sendPacket( 1 );
+        }
+        if ( type & 4 )
+        {
+            packet.sendPacket( 0 );
+        }
+        worldman->SetActiveLayer( 0 );
+    }
 }
-#endif
 
 /*
 ================
