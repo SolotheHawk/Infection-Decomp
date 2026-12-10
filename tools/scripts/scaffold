@@ -35,8 +35,17 @@ base=$(basename "$u")
     # run-time initializer, which the compiler writes itself, so it is left out with a note.
     sed -n '4,$p' "$dbg" | sed '$d' | awk '
       /^ *\{   \/\// { d++; if (d > 1) { ind = sprintf("%*s", 4 * (d - 1), ""); print ind "{   // inner block (debug info)" } next }
-      /^ *\}$/ { if (d > 1) print sprintf("%*s", 4 * (d - 1), "") "}"; d--; next }
+      /^ *\}$/ { if (d > 1) print sprintf("%*s", 4 * (d - 1), "") "}"; for (k in seen) { split(k, kk, SUBSEP); if (kk[1] == d) delete seen[k] } d--; next }
       { line = $0; sub(/^    /, "", line)
+        # the local'"'"'s name: the last identifier before its array bounds and the semicolon
+        decl = line; sub(/;.*/, "", decl); sub(/(\[[^]]*\])+ *$/, "", decl); nm = decl; sub(/.*[^A-Za-z0-9_]/, "", nm)
+        # MW lists an inner block'"'"'s locals in the enclosing list: a name already declared here is one of those
+        if ((d SUBSEP nm) in seen) { ind = line; sub(/[^ ].*/, "", ind); sub(/^ */, "", line)
+          print ind "// " line " (listed again: an inner block'"'"'s local of the same name)"; next }
+        seen[d SUBSEP nm] = 1
+        # a reference must be bound where it is declared: left for the body
+        if (decl ~ /& *[A-Za-z_0-9]+ *$/) { ind = line; sub(/[^ ].*/, "", ind); sub(/^ */, "", line)
+          print ind "// " line " (a reference: declare it where the body binds it)"; next }
         if (line ~ /\/\/ 0x[0-9a-f]+[ \t]*$/) {
           if (line ~ /^ *signed char init;/) { sub(/signed char init;.*/, "// (MW'"'"'s init guard for a function static: compiler-made)", line); print line; next }
           sub(/^ */, "&static ", line)
@@ -48,4 +57,18 @@ base=$(basename "$u")
     echo
   done
 } > "$out"
+# a type the locals or signatures use from a header the unit doesn't include yet: include the header that defines it
+for pass in 1 2 3 4 5 6 7 8; do
+  missing=$(make -s "build/parked/${u%.cpp}.o" 2>&1 | grep -oE "undefined identifier '[A-Za-z_][A-Za-z_0-9]*'" | sort -u | sed -E "s/.*'(.*)'/\1/")
+  [ -n "$missing" ] || break
+  added=0
+  for t in $missing; do
+    h=$(grep -rlE "^(class|struct|union|enum) $t\b[^;]*$|^typedef .*\b$t;" include | sort | head -1)
+    [ -n "$h" ] && ! grep -qF "#include \"${h#include/}\"" "$out" || continue
+    awk -v inc="#include \"${h#include/}\"" '!done && /^#include |^\/\/ no header of its own/ { print; print inc; done=1; next } { print }' "$out" > "$out.tmp" && mv "$out.tmp" "$out"
+    added=1
+  done
+  [ "$added" = 1 ] || break
+done
+rm -f "build/parked/${u%.cpp}.o"
 echo "wrote $out: $(grep -c '^#ifdef NON_MATCHING' "$out") functions parked"
