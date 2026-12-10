@@ -2508,17 +2508,46 @@ void ccEnemyWeapon::dispCell()
 ccEnemyWeapon::ctrlRadiate
 ================
 */
-#ifdef NON_MATCHING // 0043e3f0 ctrlRadiate__13ccEnemyWeaponFv
+#ifdef NON_MATCHING // 0043e3f0 ctrlRadiate__13ccEnemyWeaponFv OPEN: exact with -inline auto,level=4 in config/flags.tsv (retail expands ccPrimRadiate::main)
 void ccEnemyWeapon::ctrlRadiate()
 {
-    ccPrimVert *lv1;
-    ccPrimVert *lv0;
-    int i;
-    float lmat[4][4];                        // sp+272
-    float lpos[4];
-    ccPrimVert *lv;
     ccEnemyCell llc;
-    // TODO
+    ccPrimVert *lv;
+    float lpos[4];
+    float lmat[4][4];
+    int i;
+    ccPrimVert *lv0;
+    ccPrimVert *lv1;
+
+    if ( wpRadiate )
+    {
+        if ( flashType )
+        {
+            getMatrix( lmat );
+            for ( i = 0; i < edgeNum; i++ )
+            {
+                sceVu0CopyVector( lpos, info->pos[i] );
+                sceVu0ApplyMatrix( lpos, lmat, lpos );
+                lv = &llc.vert[i];
+                sceVu0CopyVector( lv->pos, lpos );
+            }
+            if ( edgeNum < 2 )
+            {
+                lv0 = &llc.vert[edgeNum - 1];
+                sceVu0CopyVector( lpos, lv0->pos );
+            }
+            else
+            {
+                lv0 = &llc.vert[edgeNum - 1];
+                lv1 = &llc.vert[edgeNum - 2];
+                sceVu0AddVector( lpos, lv0->pos, lv1->pos );
+                sceVu0ScaleVector( lpos, lpos, 0.5f );
+                lpos[3] = 1.0f;
+            }
+            sceVu0CopyVector( wpRadiate->pos, lpos );
+        }
+        wpRadiate->main();
+    }
 }
 #endif
 
@@ -2639,7 +2668,7 @@ ccEnemyWeaponCtrl::~ccEnemyWeaponCtrl()
 ccEnemyWeaponCtrl::ctrl
 ================
 */
-#ifdef NON_MATCHING // 0043e900 ctrl__17ccEnemyWeaponCtrlFP10ccEntryObj
+#ifdef NON_MATCHING // 0043e900 ctrl__17ccEnemyWeaponCtrlFP10ccEntryObj OPEN: exact with -inline auto,level=4 in config/flags.tsv
 void ccEnemyWeaponCtrl::ctrl( ccEntryObj *lobj )
 {
     ccEnemy *ene;
