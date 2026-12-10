@@ -145,11 +145,17 @@ unsigned int ccFractionalRgba( unsigned int c0, unsigned int c1, float per )
 
     if ( a0 < a1 )
     {
-        a = (int)( (float)( a1 - a0 ) * per + (float)a0 );
+        af = a1 - a0;
+        af *= per;
+        af += a0;
+        a = (int)af;
     }
     else
     {
-        a = (int)( (float)( a0 - a1 ) * per + (float)a1 );
+        af = a0 - a1;
+        af *= per;
+        af += a1;
+        a = (int)af;
     }
     if ( a < 0 )
     {
@@ -162,11 +168,17 @@ unsigned int ccFractionalRgba( unsigned int c0, unsigned int c1, float per )
 
     if ( r0 < r1 )
     {
-        r = (int)( (float)( r1 - r0 ) * per + (float)r0 );
+        af = r1 - r0;
+        af *= per;
+        af += r0;
+        r = (int)af;
     }
     else
     {
-        r = (int)( (float)( r0 - r1 ) * per + (float)r1 );
+        af = r0 - r1;
+        af *= per;
+        af += r1;
+        r = (int)af;
     }
     if ( r < 0 )
     {
@@ -179,39 +191,53 @@ unsigned int ccFractionalRgba( unsigned int c0, unsigned int c1, float per )
 
     if ( g0 < g1 )
     {
-        g = (int)( (float)( g1 - g0 ) * per + (float)g0 );
+        af = g1 - g0;
+        af *= per;
+        af += g0;
+        g = (int)af;
     }
     else
     {
-        g = (int)( (float)( g0 - g1 ) * per + (float)g1 );
+        af = g0 - g1;
+        af *= per;
+        af += g1;
+        g = (int)af;
     }
+    // quirk: the original clamps r here, so g is used unclamped
     if ( g < 0 )
     {
-        g = 0;
+        r = 0;
     }
     if ( g > 255 )
     {
-        g = 255;
+        r = 255;
     }
 
     if ( b0 < b1 )
     {
-        b = (int)( (float)( b1 - b0 ) * per + (float)b0 );
+        af = b1 - b0;
+        af *= per;
+        af += b0;
+        b = (int)af;
     }
     else
     {
-        b = (int)( (float)( b0 - b1 ) * per + (float)b1 );
+        af = b0 - b1;
+        af *= per;
+        af += b1;
+        b = (int)af;
     }
+    // quirk: the original clamps r here, so b is used unclamped
     if ( b < 0 )
     {
-        b = 0;
+        r = 0;
     }
     if ( b > 255 )
     {
-        b = 255;
+        r = 255;
     }
 
-    ret = r | ( g << 8 ) | ( b << 16 ) | ( a << 24 );
+    ret = r | ( ( g << 8 ) | ( ( a << 24 ) | ( b << 16 ) ) );
     return ret;
 }
 #endif
@@ -221,7 +247,6 @@ unsigned int ccFractionalRgba( unsigned int c0, unsigned int c1, float per )
 ccFractionalHsv
 ================
 */
-#ifdef NON_MATCHING // 004380c0 ccFractionalHsv__FUiff OPEN: 45 of 67 words, register/schedule: the alpha fraction handling schedules differently
 unsigned int ccFractionalHsv( unsigned int c0, float per0, float per1 )
 {
     int h;
@@ -237,7 +262,9 @@ unsigned int ccFractionalHsv( unsigned int c0, float per0, float per1 )
     h = ( c0 >> 16 ) & 0xff;
     a = ( c0 >> 24 ) & 0xff;
 
-    s = (int)( af = s * ( 1.4f - per0 ) );
+    af = s;
+    af *= 1.4f - per0;
+    s = (int)af;
     if ( s < 0 )
     {
         s = 0;
@@ -247,7 +274,9 @@ unsigned int ccFractionalHsv( unsigned int c0, float per0, float per1 )
         s = 255;
     }
 
-    a = (int)( af = a * per1 );
+    af = a;
+    af *= per1;
+    a = (int)af;
     if ( a < 0 )
     {
         a = 0;
@@ -257,11 +286,10 @@ unsigned int ccFractionalHsv( unsigned int c0, float per0, float per1 )
         a = 255;
     }
 
-    hsv = v | ( s << 8 ) | ( h << 16 );
+    hsv = v | ( ( h << 16 ) | ( s << 8 ) );
     col = hsv2rgb( hsv );
-    return col | ( a << 24 );
+    return ( a << 24 ) | col;
 }
-#endif
 
 /*
 ================
@@ -586,7 +614,7 @@ void ccPrimRadiate::init()
 ccPrimRadiate::setColorRadiate
 ================
 */
-#ifdef NON_MATCHING // 00438e30 setColorRadiate__13ccPrimRadiateFUiUi OPEN: 10 of 279 words, register/schedule: float registers and the load order of the last ccSetColor argument
+#ifdef NON_MATCHING // 00438e30 setColorRadiate__13ccPrimRadiateFUiUi OPEN: 4 of 279 words, register/schedule: only the float-load order of the uninitialized byte; exact with the set 5 in config/uninit.tsv
 void ccPrimRadiate::setColorRadiate( unsigned int col0, unsigned int col1 )
 {
     ccPrimPart *lc;
@@ -617,10 +645,10 @@ void ccPrimRadiate::setColorRadiate( unsigned int col0, unsigned int col1 )
         }
         else
         {
-            lrate = center;
-            if ( lrate != 0.0f && length != 0.0f )
+            if ( center && length )
             {
-                col2 = ccFractionalRgba( col0, col1, lrate / ( lrate + length ) );
+                lrate = center / ( center + length );
+                col2 = ccFractionalRgba( col0, col1, lrate );
             }
             else
             {
