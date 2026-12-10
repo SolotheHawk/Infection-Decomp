@@ -2088,23 +2088,113 @@ ccEnemyCell *ccEnemyWeapon::getNewCell()
 
 /*
 ================
+ccEnemyWeapon::getMatrix
+================
+*/
+// invented name: the matrix the edge points are placed with: the weapon object's, turned and moved to the
+// dummy point (retail inlines it)
+inline void ccEnemyWeapon::getMatrix( float (*lm)[4] )
+{
+    float m[4][4];
+    float rm[4][4];
+    float p[4];
+
+    if ( objp )
+    {
+        sceVu0CopyMatrix( m, objp->lwMatrix );
+    }
+    else
+    {
+        sceVu0UnitMatrix( m );
+    }
+    if ( dmyp )
+    {
+        sceVu0CopyVector( p, dmyp->pos );
+        sceVu0ApplyMatrix( p, m, p );
+        sceVu0UnitMatrix( rm );
+        sceVu0RotMatrix( rm, rm, dmyp->rot );
+        sceVu0MulMatrix( m, m, rm );
+        sceVu0CopyVector( m[3], p );
+    }
+    sceVu0CopyMatrix( lm, m );
+}
+
+/*
+================
+ccFloor
+================
+*/
+// invented name: v, but no lower than min
+static inline float ccFloor( float v, float min )
+{
+    if ( v < min )
+    {
+        v = min;
+    }
+    return v;
+}
+
+/*
+================
 ccEnemyWeapon::interpolateCell
 ================
 */
-#ifdef NON_MATCHING // 0043d3b0 interpolateCell__13ccEnemyWeaponFv
+#ifdef NON_MATCHING // 0043d3b0 interpolateCell__13ccEnemyWeaponFv OPEN: exact with -inline auto,level=4 in config/flags.tsv (retail expands eneSplineB)
 void ccEnemyWeapon::interpolateCell()
 {
-    int inum;
-    float rate;
-    ccPrimVert *lvp;
-    ccEnemyCell *lnext;
-    ccEnemyCell *lpre;
-    ccEnemyCell *icp;
-    int j;
-    int i;                                   // fp
-    ccEnemyCell * lc[4];
     ccEnemyCell *lcp;
-    // TODO
+    ccEnemyCell *lc[4];
+    int i;
+    int j;
+    ccEnemyCell *icp;
+    ccEnemyCell *lpre;
+    ccEnemyCell *lnext;
+    ccPrimVert *lvp;
+    float rate;
+    int inum;
+    float *p[4];
+
+    lcp = head;
+    for ( i = 0; i < 4; i++ )
+    {
+        lc[3 - i] = lcp;
+        lcp = lcp->next;
+    }
+    inum = info->inpNum + 1;
+    lpre = lc[2];
+    lnext = lc[1];
+    rate = 1.0f / inum;
+    for ( i = 1; i < inum; i++ )
+    {
+        icp = getNewCell();
+        lpre->next = icp;
+        icp->pre = lpre;
+        icp->next = lnext;
+        lnext->pre = icp;
+        icp->life = ccFloor( lpre->life - rate * i * ( lpre->life - lnext->life ), 1.0f );
+        icp->insert = 1;
+        for ( j = 0; j < edgeNum; j++ )
+        {
+            p[0] = lc[0]->vert[j].pos;
+            p[1] = lc[1]->vert[j].pos;
+            p[2] = lc[2]->vert[j].pos;
+            p[3] = lc[3]->vert[j].pos;
+            ccTransPosFW2LW( p[0], p[0] );
+            ccTransPosFW2LW( p[1], p[1] );
+            ccTransPosFW2LW( p[2], p[2] );
+            ccTransPosFW2LW( p[3], p[3] );
+            lvp = &icp->vert[j];
+            if ( type & 0x20 )
+            {
+                eneSplineB( lvp->pos, p[3], p[2], p[1], p[0], rate * i );
+            }
+            else
+            {
+                eneSplineH( lvp->pos, p[3], p[2], p[1], p[0], rate * i, info->inpAlpha );
+            }
+        }
+        lpre = icp;
+    }
 }
 #endif
 
@@ -2205,19 +2295,67 @@ void ccEnemyWeapon::makePacketCell( ccPrimVert *lv0, int k )
 ccEnemyWeapon::setCell
 ================
 */
-#ifdef NON_MATCHING // 0043db50 setCell__13ccEnemyWeaponFv
 void ccEnemyWeapon::setCell()
 {
-    ccPrimVert *lv1;
-    ccPrimVert *lv0;
-    int i;
-    float lmat[4][4];                        // sp+112
-    float lpos[4];
-    ccPrimVert *lv;
     ccEnemyCell *lc;
-    // TODO
+    ccPrimVert *lv;
+    float lpos[4];
+    float lmat[4][4];
+    int i;
+    ccPrimVert *lv0;
+    ccPrimVert *lv1;
+
+    lc = getNewCell();
+    if ( tail == 0 )
+    {
+        tail = lc;
+    }
+    if ( head )
+    {
+        head->pre = lc;
+    }
+    lc->pre = 0;
+    lc->next = head;
+    head = lc;
+    lc->life = info->life;
+    lc->alpha = 1.0f;
+    getMatrix( lmat );
+    for ( i = 0; i < edgeNum; i++ )
+    {
+        sceVu0CopyVector( lpos, info->pos[i] );
+        sceVu0ApplyMatrix( lpos, lmat, lpos );
+        lv = &lc->vert[i];
+        sceVu0CopyVector( lv->pos, lpos );
+    }
+    if ( ( ( type & 0x20 ) || ( type & 0x40 ) ) && cellActive > 3 )
+    {
+        interpolateCell();
+    }
+    if ( type & 0x10 )
+    {
+        if ( edgeNum < 2 )
+        {
+            lv0 = &lc->vert[edgeNum - 1];
+            sceVu0CopyVector( lpos, lv0->pos );
+        }
+        else
+        {
+            lv0 = &lc->vert[edgeNum - 1];
+            lv1 = &lc->vert[edgeNum - 2];
+            sceVu0AddVector( lpos, lv0->pos, lv1->pos );
+            sceVu0ScaleVector( lpos, lpos, 0.5f );
+            lpos[3] = 1.0f;
+        }
+        if ( flashFlag )
+        {
+            if ( wpRadiate )
+            {
+                wpRadiate->start( lpos, attr, flashLife, info->scale );
+            }
+            flashFlag = 0;
+        }
+    }
 }
-#endif
 
 /*
 ================

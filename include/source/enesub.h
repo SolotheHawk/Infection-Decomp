@@ -69,6 +69,8 @@ public:
     void ctrlCell();
     void initCell( ccEnemyCell *lc );
     void init( int stype );
+    // invented name: see enesub.cpp
+    void getMatrix( float (*lm)[4] );
 
     int extObjFlag : 1;                          // 0x00
     int flashFlag : 1;                           // 0x00
@@ -161,6 +163,17 @@ public:
     void create();
     ccPrimRadiate( ccPrimRadInfo *inf, ccChar *chr );
     void setColorRadiate( unsigned int col0, unsigned int col1 );
+    // invented name: restarts the burst at p (ccEnemyWeapon::setCell inlines it: its arguments are read
+    // before the call to init)
+    void start( float *p, int at, int lf, float sc )
+    {
+        init();
+        sceVu0CopyVector( pos, p );
+        attr = at;
+        life = lf;
+        scale = sc;
+        radFlag = 1;
+    }
     void main();
     void createPlate( float (*mat0)[4] );
 
