@@ -1578,7 +1578,7 @@ static void mov2rot( float *mov, float *rot, float * )
 ccEnemyBrPart::init
 ================
 */
-#ifdef NON_MATCHING // 0043b2e0 init__13ccEnemyBrPartFPA4_fP14ccEnemyBrParam OPEN: 86 of 102 words, call set: retail inlines lwmat2lmat here while keeping its out-of-line copy (-inline auto breaks ctrlBreath and setBreath)
+#ifdef NON_MATCHING // 0043b2e0 init__13ccEnemyBrPartFPA4_fP14ccEnemyBrParam OPEN: 102 of 102 words, call set: exact with -inline auto,level=4 (retail inlines lwmat2lmat here)
 void ccEnemyBrPart::init( float (*lmat)[4], ccEnemyBrParam *pa )
 {
     float lpos[4];
@@ -1595,8 +1595,7 @@ void ccEnemyBrPart::init( float (*lmat)[4], ccEnemyBrParam *pa )
     velocity[1] = pa->param0[1];
     velocity[2] = pa->param0[2];
     velocity[3] = 0.0f;
-    eff->scaleY = pa->param0[3];
-    eff->scaleX = pa->param0[3];
+    eff->scaleX = eff->scaleY = pa->param0[3];
     transparency = 0.0f;
     eff->transparency = transparency;
     eff->rotate = 0.0f;
@@ -1825,17 +1824,23 @@ ccEnemyBreath::~ccEnemyBreath()
     }
 }
 
+// invented name: gives the effect the named clut of the stream. In initBreath retail reads the effect pointer
+// before it calls GetChunkAdrsF, as the arguments of an inline function are
+static inline void ccSetEffClut( ccEff *eff, ccStream *ccsc, char *name )
+{
+    eff->tex.clutChunk = (ccClutChunk *)ccsc->GetChunk( name );
+}
+
 /*
 ================
 ccEnemyBreath::initBreath
 ================
 */
-#ifdef NON_MATCHING // 0043bdb0 initBreath__13ccEnemyBreathFP13ccEnemyBrInfo OPEN: 17 of 73 words, register/schedule: retail loads bp->eff before the GetChunk call and keeps i and bp in swapped registers
 void ccEnemyBreath::initBreath( ccEnemyBrInfo *bi )
 {
     ccEnemyBrPart *bp0;
-    int i;
     ccEnemyBrPart *bp;
+    int i;
 
     breathNum = 0;
     binfo = bi;
@@ -1853,13 +1858,12 @@ void ccEnemyBreath::initBreath( ccEnemyBrInfo *bi )
         bp->eff = new ccEff( (ccEffChunk *)bi->ccsc->GetChunk( bi->effName ), 0 );
         if ( *bi->cltName )
         {
-            bp->eff->tex.clutChunk = (ccClutChunk *)bi->ccsc->GetChunk( bi->cltName );
+            ccSetEffClut( bp->eff, bi->ccsc, bi->cltName );
         }
         bp0->next = bp;
         bp0 = bp;
     }
 }
-#endif
 
 /*
 ================
