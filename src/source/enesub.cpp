@@ -1881,15 +1881,51 @@ void ccGimBoxRad::ctrl()
 ccEnemyWeaponRad::ctrl
 ================
 */
-#ifdef NON_MATCHING // 0043c600 ctrl__16ccEnemyWeaponRadFv
 void ccEnemyWeaponRad::ctrl()
 {
-    unsigned int col1;
-    unsigned int col0;
     unsigned int hsv;
-    // TODO
+    unsigned int col0;
+    unsigned int col1;
+
+    switch ( actNum )
+    {
+    case 0:
+        hsv = attrHsvTable[attr] | 0x80000000;
+        col0 = ccFractionalHsv( hsv, 1.0f, 0.7f );
+        col1 = ccFractionalHsv( hsv, 0.0f, 0.0f );
+        setColorRadiate( col0, col1 );
+        length = 0.0f;
+        fzoom = 0.0f;
+        width = 6.2831855f / pnum;
+        param[0] = 0.0f;
+        param[1] = 0.0f;
+        actCnt = 0;
+        actNum++;
+    case 1:
+        rot[0] += 0.24f;
+        ccPiLimit( &rot[0] );
+        alpha = sinf( param[0] );
+        if ( lgt )
+        {
+            lgt->intensity = 1.5f * sinf( param[0] );
+            setLight( pos );
+        }
+        length = 40.0f * sinf( param[0] );
+        width = 20.0f * sinf( param[0] );
+        fzoom = 10.0f * sinf( param[0] );
+        param[0] += 3.1415927f / life;
+        if ( actCnt++ > life )
+        {
+            actNum++;
+            actCnt = 0;
+        }
+        break;
+    case 2:
+        radFlag = 0;
+        delLight();
+        break;
+    }
 }
-#endif
 
 /*
 ================
