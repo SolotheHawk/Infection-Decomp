@@ -616,7 +616,6 @@ void ccPrimRadiate::init()
 ccPrimRadiate::setColorRadiate
 ================
 */
-#ifdef NON_MATCHING // 00438e30 setColorRadiate__13ccPrimRadiateFUiUi OPEN: 4 of 279 words, register/schedule: only the float-load order of the uninitialized byte; exact with the set 5 in config/uninit.tsv
 void ccPrimRadiate::setColorRadiate( unsigned int col0, unsigned int col1 )
 {
     ccPrimPart *lc;
@@ -692,7 +691,6 @@ void ccPrimRadiate::setColorRadiate( unsigned int col0, unsigned int col1 )
         lgt->SetColor( col0 & 0xffffff, 1.0f );
     }
 }
-#endif
 
 /*
 ================
@@ -1532,7 +1530,6 @@ void ccSetMat2Rot( float (*mat)[4], float *rot )
 mov2rot
 ================
 */
-#ifdef NON_MATCHING // 0043b000 mov2rot__FPfPfPf OPEN: 177 of 183 words, call set: exact with -inline auto,level=4 (retail inlines ccPiLimit( &yd ))
 static void mov2rot( float *mov, float *rot, float * )
 {
     float lmat[4][4];
@@ -1604,14 +1601,12 @@ static void mov2rot( float *mov, float *rot, float * )
     rot[2] = zd;
     rot[3] = 0.0f;
 }
-#endif
 
 /*
 ================
 ccEnemyBrPart::init
 ================
 */
-#ifdef NON_MATCHING // 0043b2e0 init__13ccEnemyBrPartFPA4_fP14ccEnemyBrParam OPEN: 102 of 102 words, call set: exact with -inline auto,level=4 (retail inlines lwmat2lmat here)
 void ccEnemyBrPart::init( float (*lmat)[4], ccEnemyBrParam *pa )
 {
     float lpos[4];
@@ -1641,7 +1636,6 @@ void ccEnemyBrPart::init( float (*lmat)[4], ccEnemyBrParam *pa )
     lmat[3][0] = 0.0f;
     ccSetMat2Rot( lmat, mdirc );
 }
-#endif
 
 /*
 ================
@@ -1690,7 +1684,6 @@ void ccEnemyBrPart::anim()
 ccEnemyBrPart::move
 ================
 */
-#ifdef NON_MATCHING // 0043b620 move__13ccEnemyBrPartFv OPEN: 271 of 310 words, call set: exact with -inline auto,level=4 (without it mov2rot is inlined here)
 void ccEnemyBrPart::move()
 {
     struct S
@@ -1784,14 +1777,12 @@ void ccEnemyBrPart::move()
     ccTransPosW2P( lpp, eff->pos );
     ccTransPosP2W( eff->pos, lpp );
 }
-#endif
 
 /*
 ================
 ccEnemyBrPart::explode
 ================
 */
-#ifdef NON_MATCHING // 0043bb00 explode__13ccEnemyBrPartFv OPEN: 47 of 121 words, call set: exact with -inline auto,level=4 (retail inlines ccPiLimit(float))
 void ccEnemyBrPart::explode()
 {
     struct S
@@ -1824,7 +1815,6 @@ void ccEnemyBrPart::explode()
     effSmoke( s->pos, s->spd, eff->scaleX * cosf( lrad ), 8, binfo->effType, 512, 32 );
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
@@ -1938,9 +1928,6 @@ void ccEnemyBreath::ctrlBreath()
 ccNewBreathPart
 ================
 */
-// invented name: starts the first free particle at the mouth, with its place in the breath as a rate. Retail's
-// debug info records neither the loop's locals nor these two statics for setBreath, as for an inline function
-#ifdef NON_MATCHING // 0043bfe0 setBreath__13ccEnemyBreathFP14ccEnemyBrParamP10ccEntryObj OPEN: 84 of 85 words, call set: exact with -inline auto,level=4 (retail inlines ccNewBreathPart, whose locals and statics it does not record)
 static void ccNewBreathPart( ccEnemyBreath *br, ccEnemyBrParam *pa )
 {
     ccEnemyBrPart *bp;
@@ -1984,7 +1971,6 @@ void ccEnemyBreath::setBreath( ccEnemyBrParam *pa, ccEntryObj *en )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -2004,7 +1990,6 @@ ccPrimRadiate *entryBoxRadiate( ccChar *user )
 ccGimBoxRad::ctrl
 ================
 */
-#ifdef NON_MATCHING // 0043c1b0 ctrl__11ccGimBoxRadFv OPEN: 202 of 274 words, call set: exact with -inline auto,level=4 (retail inlines ccPiLimit, setLight and delLight)
 void ccGimBoxRad::ctrl()
 {
     unsigned int hsv;
@@ -2058,14 +2043,12 @@ void ccGimBoxRad::ctrl()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccEnemyWeaponRad::ctrl
 ================
 */
-#ifdef NON_MATCHING // 0043c600 ctrl__16ccEnemyWeaponRadFv OPEN: 155 of 220 words, call set: exact with -inline auto,level=4 (retail inlines ccPiLimit, setLight and delLight)
 void ccEnemyWeaponRad::ctrl()
 {
     unsigned int hsv;
@@ -2111,7 +2094,6 @@ void ccEnemyWeaponRad::ctrl()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -2169,7 +2151,6 @@ ccEnemyWeapon::ccEnemyWeapon( ccEnemyWpInfo *wi, ccEntryObj *op )
 ccEnemyWeapon::~ccEnemyWeapon
 ================
 */
-#ifdef NON_MATCHING // 0043cc30 __dt__13ccEnemyWeaponFv OPEN: 65 of 92 words, call set: exact with -inline auto,level=4 (retail inlines ~ccPrimRadiate and delLight)
 ccEnemyWeapon::~ccEnemyWeapon()
 {
     info = 0;
@@ -2189,7 +2170,6 @@ ccEnemyWeapon::~ccEnemyWeapon()
         wpRadiate = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -2322,7 +2302,6 @@ void ccEnemyWeapon::initCellColorHSV( ccEnemyCell *lc )
 ccEnemyWeapon::getNewCell
 ================
 */
-#ifdef NON_MATCHING // 0043d2c0 getNewCell__13ccEnemyWeaponFv OPEN: 21 of 57 words, call set: exact with -inline auto,level=4 (retail inlines initCell)
 ccEnemyCell *ccEnemyWeapon::getNewCell()
 {
     int i;
@@ -2350,7 +2329,6 @@ ccEnemyCell *ccEnemyWeapon::getNewCell()
     initCell( lc );
     return lc;
 }
-#endif
 
 /*
 ================
@@ -2405,7 +2383,6 @@ static inline float ccFloor( float v, float min )
 ccEnemyWeapon::interpolateCell
 ================
 */
-#ifdef NON_MATCHING // 0043d3b0 interpolateCell__13ccEnemyWeaponFv OPEN: 94 of 219 words, call set: exact with -inline auto,level=4 (retail inlines eneSplineB)
 void ccEnemyWeapon::interpolateCell()
 {
     ccEnemyCell *lcp;
@@ -2462,7 +2439,6 @@ void ccEnemyWeapon::interpolateCell()
         lpre = icp;
     }
 }
-#endif
 
 /*
 ================
@@ -2500,7 +2476,7 @@ static inline unsigned int ccScaleAlpha( unsigned int col, float rate )
 ccEnemyWeapon::makePacketCell
 ================
 */
-#ifdef NON_MATCHING // 0043d720 makePacketCell__13ccEnemyWeaponFP10ccPrimVerti OPEN: 265 of 266 words, call set: needs -inline auto,level=4 (retail inlines ccScaleAlpha); with it 18 words: the address of s->c2 is computed before the colour's quadword copy, not with makePacket's other arguments
+#ifdef NON_MATCHING // 0043d720 makePacketCell__13ccEnemyWeaponFP10ccPrimVerti OPEN: 18 of 266 words, register/schedule: the address of s->c2 is computed before the colour's quadword copy, not with makePacket's other arguments
 void ccEnemyWeapon::makePacketCell( ccPrimVert *lv0, int k )
 {
     struct S
@@ -2774,7 +2750,6 @@ void ccEnemyWeapon::dispCell()
 ccEnemyWeapon::ctrlRadiate
 ================
 */
-#ifdef NON_MATCHING // 0043e3f0 ctrlRadiate__13ccEnemyWeaponFv OPEN: 37 of 164 words, call set: exact with -inline auto,level=4 (retail inlines ccPrimRadiate::main)
 void ccEnemyWeapon::ctrlRadiate()
 {
     ccEnemyCell llc;
@@ -2815,7 +2790,6 @@ void ccEnemyWeapon::ctrlRadiate()
         wpRadiate->main();
     }
 }
-#endif
 
 /*
 ================
@@ -2934,7 +2908,6 @@ ccEnemyWeaponCtrl::~ccEnemyWeaponCtrl()
 ccEnemyWeaponCtrl::ctrl
 ================
 */
-#ifdef NON_MATCHING // 0043e900 ctrl__17ccEnemyWeaponCtrlFP10ccEntryObj OPEN: 116 of 118 words, call set: exact with -inline auto,level=4
 void ccEnemyWeaponCtrl::ctrl( ccEntryObj *lobj )
 {
     ccEnemy *ene;
@@ -2968,7 +2941,6 @@ void ccEnemyWeaponCtrl::ctrl( ccEntryObj *lobj )
         }
     }
 }
-#endif
 
 /*
 ================

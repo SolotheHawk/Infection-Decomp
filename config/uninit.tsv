@@ -48,6 +48,7 @@ source/enemyU.cpp	moveEU__8ccEnemyUFv	2,4,6,12,15,17,18,39,56
 source/enemyV.cpp	action__8ccEnemyVFv	6,10,15,16,18,19,24,26,32,33,35,44,45,48,49,50,52
 source/enemyW.cpp	action__8ccEnemyWFv	6,8,10,11,15,26,27,29,32,34,44
 source/enemyz.cpp	moveEZ__8ccEnemyZFv	2,3,4,10,11,13,20,33
+source/enesub.cpp	setColorRadiate__13ccPrimRadiateFUiUi	5
 source/gmidol.cpp	main__9ccGimIdolFv	7
 source/toppage.cpp	_BBS__15ccThToppageCtrlFv	3
 source/toppage.cpp	_Enter__15ccThToppageCtrlFv	3
