@@ -1373,37 +1373,52 @@ void ccBoss08Eye::CalcMasterCoord()
 ccBoss08KillerEye::ccBoss08KillerEye
 ================
 */
-#ifdef NON_MATCHING // 004b7130 __ct__17ccBoss08KillerEyeFv
 ccBoss08KillerEye::ccBoss08KillerEye()
 {
-    // ENTRYAFTERIMAGE_T &t;                    // v1 (a reference: declare it where the body binds it)
-    // TODO
+    SetBaseParam( ccGetBossParam( 9 ), &param );
+    actAnmTbl = boss08KillerEyeAnmTbl;
+    OnExit();
+    _CopyPos( plw.pw );
+    _CopyDirc( plw.pw );
+    pos[1] -= 500.0f;
+    sceVu0CopyVector( bodyHit.pos, pos );
+    bodyHit.radius = base->width;
+    bodyHit.height = base->height;
+    bodyHit.type = base->type;
+    bodyHit.SetHitSW( bodyHitSW );
+    ccsc = ccStream::GetCCSAdrs( "x81" );
+    anm = new ccAnm;
+    anm->SetAnm( ccsc, actAnmTbl[0], 0 );
+    InitAfterImage( anm, 64 );
+    SetBlendTypeAfterImage( 1 );
+    ENTRYAFTERIMAGE_T &t = m_eai;
+    t.color = -1;
+    m_pauseFlag = 0;
 }
-#endif
 
 /*
 ================
 ccBoss08KillerEye::~ccBoss08KillerEye
 ================
 */
-#ifdef NON_MATCHING // 004b73c0 __dt__17ccBoss08KillerEyeFv
 ccBoss08KillerEye::~ccBoss08KillerEye()
 {
-    // TODO
+    if ( anm )
+    {
+        delete anm;
+    }
+    anm = 0;
 }
-#endif
 
 /*
 ================
 ccBoss08KillerEye::Main
 ================
 */
-#ifdef NON_MATCHING // 004b7460 Main__17ccBoss08KillerEyeFv
 void ccBoss08KillerEye::Main()
 {
-    // TODO
+    ccBoss::Main();
 }
-#endif
 
 /*
 ================

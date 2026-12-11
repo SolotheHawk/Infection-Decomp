@@ -35,6 +35,9 @@ public:
     void OnThinkGenerate();
     void OnThinkBodyPress();
     void Generate();
+    // invented names: take a character's position and direction (retail inlines them)
+    void _CopyPos( ccChar *ch ) { sceVu0CopyVector( pos, ch->pos ); }
+    void _CopyDirc( ccChar *ch ) { sceVu0CopyVector( dirc, ch->dirc ); }
 
     int m_pauseFlag;                             // 0x29350
     ccIBossEff *m_bossEff;                       // 0x29354
