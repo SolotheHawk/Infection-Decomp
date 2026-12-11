@@ -112,6 +112,7 @@ public:
     void _CalcCamPos( float *cp, float *base, float d, float x, float z ); // invented: inline, boss08_c.cpp
     void _EraseEyeTargets(); // invented: inline, boss08_c.cpp
     void _EntryEyeTargets(); // invented: inline, boss08_c.cpp
+    void _SetKillerTransparency( float t ); // invented: inline, boss08_c.cpp
     ccBoss08_c();
     static ccBoss08_c *cmn_thisPtr;
 

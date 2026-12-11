@@ -107,6 +107,24 @@ inline void ccBoss08_c::_EntryEyeTargets()
     }
 }
 
+// invented name: gives the killer eyes and the boss itself one transparency
+inline void ccBoss08_c::_SetKillerTransparency( float t )
+{
+    ccBoss08KillerEye *eye;
+    int i;
+
+    eye = m_killerEyeTbl;
+    for ( i = 0; i < 3; i++ )
+    {
+        ccBoss08KillerEye *e = &eye[i];
+
+        e->transparency = t;
+        e->setTransparency = t;
+    }
+    transparency = t;
+    setTransparency = t;
+}
+
 // invented name: the camera position at the offset (x, 0, z), turned by d,
 // from base
 inline void ccBoss08_c::_CalcCamPos( float *cp, float *base, float d, float x, float z )
@@ -808,59 +826,360 @@ void ccBoss08_c::OnThinkWave()
 ccBoss08_c::OnThinkTeraLaser
 ================
 */
-#ifdef NON_MATCHING // 004b3960 OnThinkTeraLaser__10ccBoss08_cFv
 void ccBoss08_c::OnThinkTeraLaser()
 {
-    int i;                                   // s1
-    ccBoss08Eye *eye;                        // v0
-    // int i;                                   // s1 (listed again: an inner block's local of the same name)
-    // ccBoss08Eye *eye;                        // v0 (listed again: an inner block's local of the same name)
-    float s[4];                              // sp+864
-    float p[4];                              // sp+848
-    int count;                               // v0
-    float vpP[4];                            // sp+832
-    float vp[4];                             // sp+816
-    float epP[4];                            // sp+800
-    float ep[4];                             // sp+784
-    float cpP[4];                            // sp+768
-    float cp[4];                             // sp+752
-    float t;                                 // sp+880
-    float mat[4][4];                         // sp+688
-    float offset[4];                         // sp+672
-    // float vpP[4];                            // sp+656 (listed again: an inner block's local of the same name)
-    // float cpP[4];                            // sp+640 (listed again: an inner block's local of the same name)
-    // float cp[4];                             // sp+624 (listed again: an inner block's local of the same name)
-    // int count;                               // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // s1 (listed again: an inner block's local of the same name)
-    // ccBoss08Eye *eye;                        // v0 (listed again: an inner block's local of the same name)
-    float posTbl[16][4];                     // sp+368
-    float rot[4];                            // sp+352
-    // float vp[4];                             // sp+336 (listed again: an inner block's local of the same name)
-    // float cp[4];                             // sp+320 (listed again: an inner block's local of the same name)
-    float targetPosP[4];                     // sp+304
-    float m[4][4];                           // sp+240
-    // float offset[4];                         // sp+224 (listed again: an inner block's local of the same name)
-    // float vp[4];                             // sp+208 (listed again: an inner block's local of the same name)
-    // float cpP[4];                            // sp+192 (listed again: an inner block's local of the same name)
-    // float cp[4];                             // sp+176 (listed again: an inner block's local of the same name)
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    // ccBoss08Eye *eye;                        // v0 (listed again: an inner block's local of the same name)
-    // float t;                                 // sp+880 (listed again: an inner block's local of the same name)
-    // float offset[4];                         // sp+160 (listed again: an inner block's local of the same name)
-    float d[4];                              // sp+144
-    // float p[4];                              // sp+128 (listed again: an inner block's local of the same name)
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    // int i;                                   // s1 (listed again: an inner block's local of the same name)
-    ccBoss08KillerEye *killer;               // v0
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    // ccBoss08Eye *eye;                        // v0 (listed again: an inner block's local of the same name)
-    // float t;                                 // sp+880 (listed again: an inner block's local of the same name)
-    // float offset[4];                         // sp+112 (listed again: an inner block's local of the same name)
-    // float d[4];                              // sp+96 (listed again: an inner block's local of the same name)
-    // float p[4];                              // sp+80 (listed again: an inner block's local of the same name)
-    // TODO
+    switch ( actProccess )
+    {
+    case 0:
+    {
+        float p[4];
+        float d[4];
+        float offset[4];
+
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+            break;
+        }
+        CalcTargetInfo();
+        sceVu0CopyVector( p, pos );
+        sceVu0CopyVector( d, dirc );
+        ccVu0ClearVector( offset );
+        offset[0] = 3000.0f;
+        offset[2] = 200.0f;
+        OnMagicCamera( p, d, offset, 2 );
+        p[2] += 200.0f;
+        LockPlayer( 1 );
+        _EraseEyeTargets();
+        EraseCmndTarget();
+        OffBodyHit();
+        m_pauseSlaveFlag = 1;
+        sceVu0CopyVector( m_oldPos, pos );
+        actProccess++;
+        break;
+    }
+    case 1:
+    {
+        int i;
+        ccBoss08Eye *eye;
+        float t;
+
+        t = transparency;
+        t -= 0.033333335f;
+        if ( t <= 0.0f )
+        {
+            t = 0.0f;
+            eye = (ccBoss08Eye *)slaveCtrl[0];
+            for ( i = 0; i < 16; i++ )
+            {
+                eye->transparency = t;
+                eye->setTransparency = t;
+                eye++;
+            }
+            {
+                int i;
+                ccBoss08KillerEye *killer;
+
+                killer = m_killerEyeTbl;
+                for ( i = 0; i < 3; i++ )
+                {
+                    ccDeleteCmnd( &killer[i] );
+                    killer[i].OnExit();
+                }
+            }
+            _SetKillerTransparency( t );
+            actProccess++;
+        }
+        else
+        {
+            _SetKillerTransparency( t );
+            eye = (ccBoss08Eye *)slaveCtrl[0];
+            for ( i = 0; i < 16; i++ )
+            {
+                t = eye->transparency;
+                t -= 0.033333335f;
+                if ( t <= 0.0f )
+                {
+                    t = 0.0f;
+                }
+                eye->transparency = t;
+                eye->setTransparency = t;
+                eye++;
+            }
+        }
+        break;
+    }
+    case 2:
+    {
+        float p[4];
+        float d[4];
+        float offset[4];
+
+        CalcTeraLaserPos();
+        sceVu0CopyVector( p, targetPos );
+        sceVu0CopyVector( d, dirc );
+        ccVu0ClearVector( offset );
+        offset[0] = 1500.0f;
+        offset[2] = 200.0f;
+        p[2] += 100.0f;
+        OnMagicCamera( p, d, offset, 2 );
+        actProccess++;
+        break;
+    }
+    case 3:
+    {
+        int i;
+        ccBoss08Eye *eye;
+        float t;
+
+        eye = (ccBoss08Eye *)slaveCtrl[0];
+        for ( i = 0; i < 16; i++ )
+        {
+            t = eye->setTransparency;
+            t += 0.033333335f;
+            if ( t >= 1.0f )
+            {
+                t = 1.0f;
+            }
+            eye->transparency = t;
+            eye->setTransparency = t;
+            eye++;
+        }
+        if ( actCount++ == 30 )
+        {
+            ccVu0ClearVector( actDirc );
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    }
+    case 4:
+    {
+        float cp[4];
+        float cpP[4];
+        float vp[4];
+        float offset[4];
+        float m[4][4];
+        float targetPosP[4];
+
+        actDirc[2] += 0.044879895f;
+        if ( actDirc[2] > 3.1415927f )
+        {
+            actDirc[2] -= 6.2831855f;
+        }
+        ccTransPosW2P( targetPosP, targetPos );
+        ccVu0ClearVector( offset );
+        offset[0] = 1000.0f;
+        offset[2] = 100.0f;
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrixZ( m, m, actDirc[2] );
+        sceVu0ApplyMatrix( offset, m, offset );
+        sceVu0AddVector( cpP, targetPosP, offset );
+        ccTransPosP2W( cp, cpP );
+        if ( bossCam->ResetFlg == 5 )
+        {
+            sceVu0CopyVector( bossCam->CamPos, cp );
+        }
+        sceVu0CopyVector( vp, targetPos );
+        vp[2] += 100.0f;
+        if ( bossCam->ResetFlg == 5 )
+        {
+            sceVu0CopyVector( bossCam->CamView, vp );
+        }
+        if ( actCount++ == 90 )
+        {
+            float cp[4];
+            float vp[4];
+            float rot[4];
+
+            sceVu0CopyVector( cp, targetPos );
+            cp[2] += 3000.0f;
+            sceVu0CopyVector( vp, targetPos );
+            bossCam->SetFreeCamPosView( cp, vp );
+            cameraGetRot( rot, camID );
+            rot[2] = 0.0f;
+            cameraSetRot( rot, camID );
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    }
+    case 5:
+    {
+        int i;
+        ccBoss08Eye *eye;
+        float posTbl[16][4];
+
+        if ( actCount++ == 30 )
+        {
+            eye = (ccBoss08Eye *)slaveCtrl[0];
+            for ( i = 0; i < 16; i++ )
+            {
+                sceVu0CopyVector( posTbl[i], eye[i].pos );
+            }
+            m_bossEff = ccBossEffLaserRainCreate2( targetPos, 500.0f, posTbl, 16 );
+            ccStartBossBlur( bossBlur );
+            ccSetBossBlurScale( bossBlur, 1.05f );
+            ccVu0ClearVector( m_camSpeed );
+            m_camSpeed[2] = 500.0f;
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    }
+    case 6:
+    {
+        int count;
+        float cp[4];
+        float cpP[4];
+        float vpP[4];
+        float offset[4];
+        float mat[4][4];
+
+        count = actCount++;
+        if ( count >= 15 )
+        {
+            sceVu0CopyVector( cp, bossCam->CamPos );
+            sceVu0AddVector( cp, cp, m_camSpeed );
+            if ( bossCam->ResetFlg == 5 )
+            {
+                sceVu0CopyVector( bossCam->CamPos, cp );
+            }
+            m_camSpeed[2] -= 10.0f;
+            if ( m_camSpeed[2] < 50.0f )
+            {
+                m_camSpeed[2] = 0.0f;
+                ccEndBossBlur( bossBlur );
+                sceVu0CopyVector( cpP, bossCam->CamPos );
+                sceVu0CopyVector( vpP, bossCam->CamView );
+                ccTransPosW2P( cpP, cpP );
+                ccTransPosW2P( vpP, vpP );
+                ccVu0ClearVector( dirc );
+                dirc[1] = atan2f( cpP[2] - vpP[2], ccGetDist( cpP, vpP ) );
+                dirc[2] = ccGetDirc( cpP, vpP );
+                cameraGetPos( pos, camID );
+                ccTransPosW2P( posP, pos );
+                posP[2] -= 2000.0f;
+                sceVu0UnitMatrix( mat );
+                sceVu0RotMatrixZ( mat, mat, dirc[2] );
+                sceVu0RotMatrixY( mat, mat, dirc[1] );
+                sceVu0RotMatrixX( mat, mat, dirc[0] );
+                sceVu0ApplyMatrix( offset, mat, m_eyeCenterOffset );
+                sceVu0SubVector( posP, posP, offset );
+                ccTransPosP2W( pos, posP );
+                sceVu0CopyVector( actPos, m_eyeCenterOffset );
+                actCount = 0;
+                actProccess++;
+            }
+        }
+        break;
+    }
+    case 7:
+    {
+        float t;
+        float cp[4];
+        float cpP[4];
+        float ep[4];
+        float epP[4];
+        float vp[4];
+        float vpP[4];
+
+        t = transparency;
+        t += 0.033333335f;
+        if ( t >= 1.0f )
+        {
+            t = 1.0f;
+            actCount = 0;
+            actProccess++;
+            cameraGetPos( pos, camID );
+            ccTransPosW2P( posP, pos );
+            posP[2] -= 2000.0f;
+            ccTransPosP2W( pos, posP );
+            ccVu0ClearVector( dirc );
+            sceVu0AddVector( epP, posP, actPos );
+            ccTransPosP2W( ep, epP );
+            sceVu0CopyVector( vpP, epP );
+            vpP[1] += -1097.0f;
+            vpP[2] += 313.0f;
+            ccTransPosP2W( vp, vpP );
+            sceVu0CopyVector( cpP, epP );
+            cpP[1] += -1707.0f;
+            cpP[2] += 600.0f;
+            ccTransPosP2W( cp, cpP );
+            bossCam->SetFreeCamPosView( cp, vp );
+        }
+        _SetKillerTransparency( t );
+        break;
+    }
+    case 8:
+    {
+        int i;
+        ccBoss08Eye *eye;
+        int count;
+        float p[4];
+        float s[4];
+
+        count = actCount++;
+        ccVu0ClearVector( dirc );
+        if ( count == 0 )
+        {
+            m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 30000 );
+        }
+        else if ( count == 15 )
+        {
+            m_bossEff->m_bEnabled = 0;
+            sceVu0ApplyMatrix( p, anm->lwMatrix, dmyEye->pos );
+            ccTransPosW2P( p, p );
+            p[1] -= 200.0f;
+            ccTransPosP2W( p, p );
+            ccVu0ClearVector( s );
+            s[0] = s[1] = 5.0f;
+            s[2] = 1.5f;
+            m_bossEff = ccBossEffTeraLaserCreate( p, dirc, s, targetPos,
+                                                  TeraLaserDamageCB );
+            eye = (ccBoss08Eye *)slaveCtrl[0];
+            for ( i = 0; i < 16; i++ )
+            {
+                eye[i].OffDraw();
+            }
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    }
+    case 9:
+    {
+        int i;
+        ccBoss08Eye *eye;
+
+        if ( m_bossEff && !m_bossEff->m_bEnabled )
+        {
+            eye = (ccBoss08Eye *)slaveCtrl[0];
+            for ( i = 0; i < 16; i++ )
+            {
+                eye[i].OnDraw();
+            }
+            pos[2] = 0.0f;
+            sceVu0CopyVector( pos, m_oldPos );
+            OnBodyHit();
+            ccVu0ClearVector( dirc );
+            if ( bossCam )
+            {
+                bossCam->SetMode( 6, 0.0f, 0, 0 );
+            }
+            m_bossEff = 0;
+            EndStageEffect( m_stageEff, 0x64000000, 15 );
+            UnlockPlayer();
+            _EntryEyeTargets();
+            EntryCmndTarget();
+            m_pauseSlaveFlag = 0;
+            ChangeNextPattern();
+        }
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
