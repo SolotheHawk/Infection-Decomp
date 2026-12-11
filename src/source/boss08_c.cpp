@@ -1132,60 +1132,116 @@ void ccBoss08_c::CalcLaserTurningPoints( ccChar * *chTbl, int *ptNum )
 ccBoss08Eye::ccBoss08Eye
 ================
 */
-#ifdef NON_MATCHING // 004b66d0 __ct__11ccBoss08EyeFv
 ccBoss08Eye::ccBoss08Eye()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    SetBaseParam( ccGetBossParam( 9 ), &param );
+    actAnmTbl = boss08EyeAnmTbl;
+    OffExit();
+    OnDraw();
+    sceVu0CopyVector( bodyHit.pos, pos );
+    bodyHit.radius = base->width;
+    bodyHit.height = base->height;
+    bodyHit.type = base->type;
+    bodyHit.SetHitSW( bodyHitSW );
+    ccsc = ccStream::GetCCSAdrs( "x81" );
+    anm = new ccAnm;
+    ChangeAction( 0, 0, 4 );
+    ccVu0ClearVector( pos );
+    ccTransPosW2P( posP, pos );
+    ccVu0ClearVector( m_posB );
+    ccVu0ClearVector( m_posBP );
+    ccVu0ClearVector( m_moveVectorB );
+    m_moveSpdB = 0.0f;
+    m_moveDircB = 0.0f;
+    ccVu0ClearVector( m_rotDirc );
+    for ( i = 0; i < 3; i++ )
+    {
+        m_rotDirc[i] = ccRandF( 0.017453292f );
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08Eye::~ccBoss08Eye
 ================
 */
-#ifdef NON_MATCHING // 004b6920 __dt__11ccBoss08EyeFv
 ccBoss08Eye::~ccBoss08Eye()
 {
-    // TODO
+    delete anm;
 }
-#endif
 
 /*
 ================
 ccBoss08Eye::Main
 ================
 */
-#ifdef NON_MATCHING // 004b69b0 Main__11ccBoss08EyeFv
 void ccBoss08Eye::Main()
 {
-    // TODO
+    targetChar = master->targetChar;
+    ccBoss::Main();
 }
-#endif
 
 /*
 ================
 ccBoss08Eye::Move
 ================
 */
-#ifdef NON_MATCHING // 004b69e0 Move__11ccBoss08EyeFv
 void ccBoss08Eye::Move()
 {
-    float spd;                               // sp+48
-    // TODO
+    float spd;
+
+    if ( !CheckActNum() )
+    {
+        CalcMasterCoord();
+    }
+    ccTransPosW2P( posP, pos );
+    spd = moveSpd;
+    if ( spd != 0.0f )
+    {
+        posP[0] += spd * sinf( moveDirc );
+        posP[1] -= spd * cosf( moveDirc );
+    }
+    sceVu0AddVector( posP, posP, moveVector );
+    ccTransPosP2W( pos, posP );
+    bodyHit.SetHitSW( bodyHitSW );
+    if ( bodyHitSW )
+    {
+        sceVu0CopyVector( bodyHit.pos, pos );
+        if ( bodyHit.CollisionDetection() )
+        {
+            sceVu0AddVector( pos, pos, bodyHit.offset );
+            sceVu0AddVector( posP, posP, bodyHit.offset );
+            sceVu0CopyVector( bodyHit.pos, pos );
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08Eye::PreDrawAnm
 ================
 */
-#ifdef NON_MATCHING // 004b6b40 PreDrawAnm__11ccBoss08EyeFv
+#ifdef NON_MATCHING // 004b6b40 PreDrawAnm__11ccBoss08EyeFv OPEN: 6 of 78 words, register/schedule: retail compares f12 against zero as c.eq.s f12,f0 and keeps the blend-3.33 result in f0 with zero in f1; compiled swaps both
 void ccBoss08Eye::PreDrawAnm()
 {
-    // TODO
+    if ( m_colorBlend != 0.0f )
+    {
+        ccDrawEnv::active->SetFogBlend( m_colorBlend, 0xffffff );
+        anmStatus = anm->AnimateForward();
+        anm->SetMatrix_PosRotXYZ( pos, dirc );
+        m_colorBlend -= 3.3333333f;
+        if ( m_colorBlend < 0.0f )
+        {
+            m_colorBlend = 0.0f;
+        }
+    }
+    else
+    {
+        anmStatus = anm->AnimateForward();
+        anm->SetMatrix_PosRotXYZ( pos, dirc );
+    }
 }
 #endif
 
@@ -1194,80 +1250,123 @@ void ccBoss08Eye::PreDrawAnm()
 ccBoss08Eye::Think
 ================
 */
-#ifdef NON_MATCHING // 004b6c80 Think__11ccBoss08EyeFv
 void ccBoss08Eye::Think()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        OnThinkNeutral();
+        break;
+    case 3:
+        OnThinkLaser();
+        break;
+    case 5:
+        OnThinkTeraLaser();
+        break;
+    default:
+        ChangeAction( 0, 1, 4 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08Eye::OnThinkNeutral
 ================
 */
-#ifdef NON_MATCHING // 004b6d20 OnThinkNeutral__11ccBoss08EyeFv
 void ccBoss08Eye::OnThinkNeutral()
 {
-    float offset[4];                         // sp+112
-    float mat[4][4];                         // sp+48
-    float tposP[4];                          // sp+32
-    // TODO
+    float tposP[4];
+    float mat[4][4];
+    float offset[4];
+
+    sceVu0CopyVector( tposP, master->posP );
+    ccVu0ClearVector( dirc );
+    dirc[0] = atan2f( posP[2] - tposP[2], ccGetDist( posP, tposP ) );
+    dirc[2] = ccGetDirc( posP, tposP );
+    sceVu0CopyVector( offset, m_posB );
+    sceVu0UnitMatrix( mat );
+    sceVu0TransMatrix( mat, mat, offset );
+    sceVu0RotMatrixX( mat, mat, m_rotDirc[0] );
+    sceVu0RotMatrixY( mat, mat, m_rotDirc[1] );
+    sceVu0RotMatrixZ( mat, mat, m_rotDirc[2] );
+    ccVu0ClearVector( offset );
+    sceVu0ApplyMatrix( m_posB, mat, offset );
 }
-#endif
 
 /*
 ================
 ccBoss08Eye::OnThinkTeraLaser
 ================
 */
-#ifdef NON_MATCHING // 004b6e50 OnThinkTeraLaser__11ccBoss08EyeFv
 void ccBoss08Eye::OnThinkTeraLaser()
 {
-    float tposP[4];                          // sp+32
-    // TODO
+    float tposP[4];
+
+    ccTransPosW2P( tposP, targetPos );
+    ccVu0ClearVector( dirc );
+    dirc[0] = atan2f( posP[2] - tposP[2], ccGetDist( posP, tposP ) );
+    dirc[2] = ccGetDirc( posP, tposP );
 }
-#endif
 
 /*
 ================
 ccBoss08Eye::OnThinkLaser
 ================
 */
-#ifdef NON_MATCHING // 004b6ed0 OnThinkLaser__11ccBoss08EyeFv
 void ccBoss08Eye::OnThinkLaser()
 {
-    float tposP[4];                          // sp+32
-    // TODO
+    float tposP[4];
+
+    sceVu0CopyVector( tposP, master->posP );
+    ccVu0ClearVector( dirc );
+    dirc[0] = atan2f( posP[2] - tposP[2], ccGetDist( posP, tposP ) );
+    dirc[2] = ccGetDirc( posP, tposP );
+    ccVu0ClearVector( m_moveVectorB );
+    m_moveSpdB = 0.0f;
 }
-#endif
 
 /*
 ================
 ccBoss08Eye::Order
 ================
 */
-#ifdef NON_MATCHING // 004b6f70 Order__11ccBoss08EyeFi
 void ccBoss08Eye::Order( int cmd )
 {
-    // TODO
+    if ( cmd != 23 )
+    {
+        ChangeAction( cmd, 3, 0 );
+    }
+    else
+    {
+        m_colorBlend = 100.0f;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08Eye::CalcMasterCoord
 ================
 */
-#ifdef NON_MATCHING // 004b6fe0 CalcMasterCoord__11ccBoss08EyeFv
 void ccBoss08Eye::CalcMasterCoord()
 {
-    float spd;                               // sp+80
-    ccBoss08_c *parent;                      // s0
-    float mposP[4];                          // sp+64
-    // TODO
+    float spd;
+    ccBoss08_c *parent;
+    float mposP[4];
+
+    parent = (ccBoss08_c *)master;
+    spd = m_moveSpdB;
+    if ( spd != 0.0f )
+    {
+        m_posB[0] += spd * sinf( m_moveDircB );
+        m_posB[1] -= spd * cosf( m_moveDircB );
+    }
+    sceVu0AddVector( m_posB, m_posB, m_moveVectorB );
+    sceVu0ApplyMatrix( mposP, parent->anm->lwMatrix, parent->dmyEye->pos );
+    ccTransPosW2P( mposP, mposP );
+    sceVu0AddVector( posP, mposP, m_posB );
+    ccTransPosP2W( pos, posP );
 }
-#endif
 
 /*
 ================
