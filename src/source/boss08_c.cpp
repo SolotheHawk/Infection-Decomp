@@ -2470,6 +2470,27 @@ void ccBoss08KillerEye::OnThinkNeutral()
     }
 }
 
+// invented name: picks the action table by the slave's kind
+inline void ccBoss08KillerEye::_SetActTbl()
+{
+    int *tbl;
+
+    switch ( slaveID % 3 )
+    {
+    case 0:
+        tbl = boss08KillerEyeActTbl;
+        break;
+    case 1:
+        tbl = boss08DownnerEyeActTbl;
+        break;
+    case 2:
+        tbl = boss08RipsEyeActTbl;
+        break;
+    }
+    SetPatternTbl( tbl );
+    patIndex = ExecPatternIndex( tbl, 0 );
+}
+
 // invented name: throws the eye along r at speed v and gives it a spin from
 // the random number
 inline void ccBoss08KillerEye::_SetShotMove( float *r, float v, int rnd )
@@ -2494,13 +2515,12 @@ inline void ccBoss08KillerEye::_SetShotMove( float *r, float v, int rnd )
 ccBoss08KillerEye::OnThinkGenerate
 ================
 */
-#ifdef NON_MATCHING // 004b7f40 OnThinkGenerate__17ccBoss08KillerEyeFv OPEN: 9 of 506 words, register/schedule: retail keeps the faded transparency t in f21 and the direction copy in f20 (compiled swaps them) and adds the ACC in the other operand order (suba.s $f1,$f0); uninit finds no set; the table local is not in retail (an inlined helper may return it)
+#ifdef NON_MATCHING // 004b7f40 OnThinkGenerate__17ccBoss08KillerEyeFv OPEN: 8 of 506 words, register/schedule: retail keeps the faded transparency t in f21 and the direction copy of ccCalcOffsetPos in f20 (compiled swaps them); uninit finds no set
 void ccBoss08KillerEye::OnThinkGenerate()
 {
     float r[4];
     float t;
     int count;
-    int *tbl;
 
     count = actCount++;
     switch ( actProccess )
@@ -2528,7 +2548,7 @@ void ccBoss08KillerEye::OnThinkGenerate()
             float oddsTbl[3] = { -1.0f, 0.0f, 1.0f };
 
             odds = oddsTbl[slaveID % 3];
-            d = PI / 2 + dirc[2] + PI / 4 * odds;
+            d = dirc[2] - PI / 2 + PI / 4 * odds;
             if ( d > PI )
             {
                 d -= 2 * PI;
@@ -2592,20 +2612,7 @@ void ccBoss08KillerEye::OnThinkGenerate()
             ccSetDist( &pos[2], 200.0f, 0.05f );
             if ( count >= 90 )
             {
-                switch ( slaveID % 3 )
-                {
-                case 0:
-                    tbl = boss08KillerEyeActTbl;
-                    break;
-                case 1:
-                    tbl = boss08DownnerEyeActTbl;
-                    break;
-                case 2:
-                    tbl = boss08RipsEyeActTbl;
-                    break;
-                }
-                SetPatternTbl( tbl );
-                patIndex = ExecPatternIndex( tbl, 0 );
+                _SetActTbl();
                 OnDraw();
                 OffExit();
                 OnBodyHit();
