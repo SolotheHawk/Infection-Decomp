@@ -1689,16 +1689,72 @@ void ccBoss08KillerEye::Main()
 ccBoss08KillerEye::Affect
 ================
 */
-#ifdef NON_MATCHING // 004b7480 Affect__17ccBoss08KillerEyeFv
 void ccBoss08KillerEye::Affect()
 {
-    ccBossParamData *p;                      // s1
-    short p0;                                // v0
-    short mhp;                               // v0
-    short hp;                                // s0
-    // TODO
+    short hp;
+    ccBossParamData *p;
+    short mhp;
+    short p0;
+
+    hp = HP;
+    mhp = maxHP;
+    p0 = affectParam[0];
+    if ( affectType == 21 || ( actForbid != 2 && !lockPlayer ) )
+    {
+        p = ccGetBossParam( base->id );
+        switch ( affectType )
+        {
+        case 1:
+        case 3:
+            if ( !checkPartyAnnihilation() && !compulsionGameOver )
+            {
+                _DispDamage( p0 );
+                if ( p0 >= 0 )
+                {
+                    _DispHitMark( affectPerson );
+                    if ( cheatHP )
+                    {
+                        hp -= (short)( p0 / 10 );
+                        if ( hp < mhp / 2 )
+                        {
+                            hp = mhp / 2;
+                        }
+                    }
+                    else
+                    {
+                        hp -= p0;
+                    }
+                    if ( hp <= 0 )
+                    {
+                        hp = 0;
+                        ClearCondition();
+                        ChangeAction( 14, 2, 4 );
+                    }
+                    HP = hp;
+                    switch ( p->Exdefense )
+                    {
+                    case 1:
+                        if ( ccSkillCheckType( affectParam[1] ) == 0 )
+                        {
+                            effResistantShield( this, 0, -1 );
+                        }
+                        break;
+                    case 2:
+                        if ( ccSkillCheckType( affectParam[1] ) == 1 )
+                        {
+                            effResistantShield( this, 0, -1 );
+                        }
+                        break;
+                    }
+                }
+            }
+            break;
+        default:
+            ccBoss::Affect();
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
