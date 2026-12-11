@@ -1441,69 +1441,148 @@ void ccBoss08KillerEye::Affect()
 ccBoss08KillerEye::Generate
 ================
 */
-#ifdef NON_MATCHING // 004b7700 Generate__17ccBoss08KillerEyeFv
 void ccBoss08KillerEye::Generate()
 {
-    ccBoss08_c *parent;                      // s1
-    // TODO
+    ccBoss08_c *parent;
+
+    targetChar = ccPartyManager.memberChar[slaveID % 3];
+    if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead )
+    {
+        targetChar = SelectTarget( 0, 999999.0f );
+    }
+    parent = (ccBoss08_c *)master;
+    sceVu0ApplyMatrix( pos, parent->anm->lwMatrix, parent->dmyEye->pos );
+    sceVu0CopyVector( dirc, parent->dirc );
+    SetBaseParam( ccGetBossParam( 45 + slaveID % 3 ), &param );
+    OnDraw();
+    OffExit();
+    OffBodyHit();
+    transparency = 0.0f;
+    setTransparency = 0.0f;
+    ChangeAction( 3, 3, 4 );
 }
-#endif
 
 /*
 ================
 ccBoss08KillerEye::Think
 ================
 */
-#ifdef NON_MATCHING // 004b78a0 Think__17ccBoss08KillerEyeFv
 void ccBoss08KillerEye::Think()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        OnThinkNeutral();
+        break;
+    case 4:
+        OnThinkBodyPress();
+        break;
+    case 3:
+        OnThinkGenerate();
+        break;
+    case 14:
+        OnThinkDead();
+        break;
+    default:
+        OnThinkNeutral();
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08KillerEye::Attack
 ================
 */
-#ifdef NON_MATCHING // 004b7940 Attack__17ccBoss08KillerEyeFv
 void ccBoss08KillerEye::Attack()
 {
-    // TODO
+    switch ( base->id )
+    {
+    case 45:
+        ExecPattern( 14, 0, 0, 0 );
+        break;
+    case 47:
+        ExecPattern( 16, 0, 0, 0 );
+        break;
+    case 46:
+        ExecPattern( 15, 0, 0, 0 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08KillerEye::ChangeNextPattern
 ================
 */
-#ifdef NON_MATCHING // 004b7a20 ChangeNextPattern__17ccBoss08KillerEyeFv
 void ccBoss08KillerEye::ChangeNextPattern()
 {
-    // TODO
+    if ( ( (ccBoss08_c *)master )->m_pauseSlaveFlag )
+    {
+        m_pauseFlag = 1;
+        ExecPattern( 2, -1, 0, 0 );
+    }
+    else
+    {
+        m_pauseFlag = 0;
+        ccBoss::ChangeNextPattern();
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08KillerEye::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 004b7ab0 ExecPatternIndex__17ccBoss08KillerEyeFPii
 int ccBoss08KillerEye::ExecPatternIndex( int *_patTbl, int _index )
 {
-    int num;                                 // s2
-    int tbl[3];                              // sp+128
-    // int num;                                 // s2 (listed again: an inner block's local of the same name)
-    // int tbl[13];                             // sp+64 (listed again: an inner block's local of the same name)
-    short an;                                // v0
-    int af;                                  // a3
-    int pattern;                             // v1
-    int index;                               // s0
-    // TODO
+    // the debug info records an and nothing reads it
+    short an = 0;
+    int pattern;
+    int af;
+    int index;
+
+    index = _index;
+    pattern = _patTbl[index++];
+    af = 1;
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    if ( pattern == -1 )
+    {
+        pattern = _patTbl[0];
+        index = af;
+    }
+    patNum = pattern;
+    switch ( pattern )
+    {
+    case 14:
+    {
+        int tbl[13] = { 196, 228, 260, 276, 200, 212, 232, 244, 264, 216, 236, 248, 268 };
+        int num = 13;
+
+        ccItemSkillRequest( this, targetChar, tbl[abs( ccRand() % num )], 0 );
+        break;
+    }
+    case 16:
+        ccItemSkillRequest( this, master, 154, 0 );
+        break;
+    case 15:
+    {
+        int tbl[3] = { 157, 160, 161 };
+        int num = 3;
+
+        ccItemSkillCompel( this, targetChar, tbl[abs( ccRand() % num )], 0 );
+        break;
+    }
+    case 17:
+        ChangeAction( 4, 3, 4 );
+        break;
+    default:
+        index = ccBoss::ExecPatternIndex( _patTbl, _index );
+        break;
+    }
+    return index;
 }
-#endif
 
 /*
 ================
