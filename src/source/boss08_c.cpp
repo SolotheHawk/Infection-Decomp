@@ -1398,6 +1398,9 @@ void ccBoss08_c::OnThinkLaser()
     case 4:
         if ( count == 60 )
         {
+            // the debug info records this local; nothing reads it
+            ccBossBlur *blur = 0;
+
             m_genEnergy->ParticleKill();
             ccEntryScreenFlash( 10, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
             OffDraw();
@@ -1417,6 +1420,8 @@ void ccBoss08_c::OnThinkLaser()
         int i;
         int k;
         ccChar *ch;
+        // the debug info records this local; nothing reads it
+        int id = 0;
 
         tpNum = 0;
         sceVu0ApplyMatrix( eyeCenter, anm->lwMatrix, dmyEye->pos );
