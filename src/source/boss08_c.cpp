@@ -1977,10 +1977,9 @@ void ccBoss08Eye::Move()
 ccBoss08Eye::PreDrawAnm
 ================
 */
-#ifdef NON_MATCHING // 004b6b40 PreDrawAnm__11ccBoss08EyeFv OPEN: 6 of 78 words, register/schedule: retail compares f12 against zero as c.eq.s f12,f0 and keeps the blend-3.33 result in f0 with zero in f1; compiled swaps both
 void ccBoss08Eye::PreDrawAnm()
 {
-    if ( m_colorBlend != 0.0f )
+    if ( m_colorBlend )
     {
         ccDrawEnv::active->SetFogBlend( m_colorBlend, 0xffffff );
         anmStatus = anm->AnimateForward();
@@ -1997,7 +1996,6 @@ void ccBoss08Eye::PreDrawAnm()
         anm->SetMatrix_PosRotXYZ( pos, dirc );
     }
 }
-#endif
 
 /*
 ================
