@@ -771,7 +771,7 @@ void ccBoss08_c::OnThinkEntryEye()
 ccBoss08_c::OnThinkWave
 ================
 */
-#ifdef NON_MATCHING // 004b36c0 OnThinkWave__10ccBoss08_cFv OPEN: 4 of 168 words, register/schedule: float-load order of the EntryFlash constants; exact with uninit set 4 (config/uninit.tsv row: source/boss08_c.cpp OnThinkWave__10ccBoss08_cFv 4)
+#ifdef NON_MATCHING // 004b36c0 OnThinkWave__10ccBoss08_cFv OPEN: 95 of 169 words, register/schedule: float-load order of the EntryFlash constants; exact with uninit set 4 (config/uninit.tsv row: source/boss08_c.cpp OnThinkWave__10ccBoss08_cFv 4)
 void ccBoss08_c::OnThinkWave()
 {
     int aws;

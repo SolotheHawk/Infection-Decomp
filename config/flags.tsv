@@ -33,7 +33,7 @@ source/boss06.cpp	-O2,p -inline auto	-O2,p: OnThinkSkill, OnThinkNeutral, OnThin
 source/boss07.cpp	-O2,p -inline auto	-O2,p: OnThinkNeutral, OnThinkEpitaph and OnThinkPhantom match only with ,p; -inline auto: retail expands SetPatternMode and SetDefMode into OnThinkDrain after their out-of-line copies
 source/boss08.cpp	-O2,p -inline auto	-O2,p: __ct__8ccBoss08, OnThinkNeutral, OnThinkEscape and 14 more match only with ,p; -inline auto unconfirmed: the matched functions match without it, only the parked ccThBoss08 reaches retail's size with it
 source/boss08_b.cpp	-O2,p -inline auto	-O2,p: __ct__10ccBoss08_b, OnThinkRootDrain, OnThinkBodyPress and 19 more match only with ,p; -inline auto unconfirmed: all 37 matched functions also match without it
-source/boss08_c.cpp	-O2,p -inline auto	delay 0/58
+source/boss08_c.cpp	-O2,p -inline auto	-O2,p: 20 of the 53 matched functions (OnThinkTeraLaser, OnThinkNeutral, ...) match only with ,p; -inline auto: OnThinkDataDrain matches only with it
 source/bosscam.cpp	-O2,p -inline auto	11 of 12 match, CheckMoveCamera exact but MATCH-PENDING; plain -O2 loses one; -inline auto: retail inlines GetPosViewDirc into the constructor after its out-of-line copy
 source/bosseff.cpp	-O2	delay 0/200
 source/bosseff.h	-O2	default
