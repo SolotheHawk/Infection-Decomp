@@ -72,6 +72,40 @@ static char *boss08EyeAnmTbl[15] =
     "ANM_ex8nut6",
 };
 
+// invented names: take the killer eyes still alive out of the command targets
+// and put them back
+inline void ccBoss08_c::_EraseEyeTargets()
+{
+    ccBoss08KillerEye *eye;
+    int i;
+
+    eye = m_killerEyeTbl;
+    for ( i = 0; i < 3; i++ )
+    {
+        if ( !eye->CheckExit() )
+        {
+            eye->EraseCmndTarget();
+        }
+        eye++;
+    }
+}
+
+inline void ccBoss08_c::_EntryEyeTargets()
+{
+    ccBoss08KillerEye *eye;
+    int i;
+
+    eye = m_killerEyeTbl;
+    for ( i = 0; i < 3; i++ )
+    {
+        if ( !eye->CheckExit() )
+        {
+            eye->EntryCmndTarget();
+        }
+        eye++;
+    }
+}
+
 /*
 ================
 ccThBoss08cDelete
@@ -560,13 +594,46 @@ void ccBoss08_c::OnThinkDmg()
 ccBoss08_c::OnThinkDataDrain
 ================
 */
-#ifdef NON_MATCHING // 004b2e20 OnThinkDataDrain__10ccBoss08_cFv
 void ccBoss08_c::OnThinkDataDrain()
 {
-    int pn;                                  // v0
-    // TODO
+    int pn;
+
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+        }
+        else
+        {
+            CalcTargetInfo();
+            LockPlayer( 0 );
+            _EraseEyeTargets();
+            EraseCmndTarget();
+            OnPauseSlave();
+            pn = ccPartyManager.CheckMemberID( targetChar->base->id );
+            ccRequestBossStream( ccMenu, 101, 1 << pn );
+            actProccess++;
+        }
+        break;
+    case 1:
+        if ( ccMenu->CheckMenuType() == -1 )
+        {
+            OffPauseSlave();
+            if ( ccCheckTarget( targetChar ) && targetChar->condition.dead == 0 )
+            {
+                targetChar->EntryAffect( this, 13, 0, 0, 0 );
+            }
+            UnlockPlayer();
+            _EntryEyeTargets();
+            EntryCmndTarget();
+            ChangeNextPattern();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
