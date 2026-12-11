@@ -90,7 +90,8 @@ public:
     void OnThinkEntryEye();
     void SetupRefrectLaserPos();
     void OnThinkLaser();
-    int TeraLaserDamageCB( float *p );
+    // a plain callback: no this
+    static int TeraLaserDamageCB( float *p );
     void ResetRefrectLaserPos();
     void CalcLaserTurningPoints( ccChar * *chTbl, int *ptNum );
     void OffPauseSlave();
@@ -99,6 +100,9 @@ public:
     void OnThinkDmg();
     void SetupSlave();
     void EntryKiller( int  );
+    // invented names: take a character's position and direction (retail inlines them)
+    void _CopyPos( ccChar *ch ) { sceVu0CopyVector( pos, ch->pos ); }
+    void _CopyDirc( ccChar *ch ) { sceVu0CopyVector( dirc, ch->dirc ); }
     ccBoss08_c();
     static ccBoss08_c *cmn_thisPtr;
 

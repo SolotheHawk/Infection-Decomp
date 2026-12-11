@@ -1,0 +1,1099 @@
+// boss08_c.cpp -- ccBoss08_c: the eighth phase boss's third form, and its
+// eyes
+
+#include "source/boss08_c.h"
+#include "source/areab0.h"
+#include "source/boss02.h"
+#include "source/bosscam.h"
+#include "source/bosseff.h"
+#include "source/calc.h"
+#include "source/camera.h"
+#include "source/common.h"
+#include "source/effect.h"
+#include "source/effect2.h"
+#include "source/efftblB.h"
+#include "source/evmng.h"
+#include "source/gamectrl.h"
+#include "source/menu.h"
+#include "source/menuwin.h"
+#include "source/mother.h"
+#include "source/particle.h"
+#include "source/party.h"
+#include "source/player.h"
+#include "source/skill.h"
+#include "source/sndlib.h"
+#include "source/world_man.h"
+#include "system/fade.h"
+#include "system/font.h"
+#include "system/libccs2.h"
+#include "system/sysdrawenv.h"
+#include "system/system.h"
+#include "system/thread.h"
+#include <math.h>
+#include <stdlib.h>
+
+static char *boss08cAnmTbl[23] =
+{
+    "ANM_ex8lnut1", 0, 0, 0, 0, 0, "ANM_ex8tea1",
+};
+
+static char *boss08KillerEyeAnmTbl[20] =
+{
+    "ANM_ex8nut7",
+};
+
+static int boss08CNormalActTbl[44] =
+{
+    2, 90, 17, 7, 18, 45, 2, 150,
+    1, 2, 300, 18, 47, 7, 2, 150,
+    2, -3, 14, 2, 150, 1, 2, 150,
+    18, 45, 2, 150, 18, 46, 7, 2,
+    150, 2, -3, 16, 2, 150, 17, 7,
+    2, -3, 15, -1,
+};
+
+static int boss08KillerEyeActTbl[4] =
+{
+    2, 240, 17, -1,
+};
+
+static int boss08DownnerEyeActTbl[4] =
+{
+    2, 480, 17, -1,
+};
+
+static int boss08RipsEyeActTbl[4] =
+{
+    2, 960, 17, -1,
+};
+
+static char *boss08EyeAnmTbl[15] =
+{
+    "ANM_ex8nut6",
+};
+
+/*
+================
+ccThBoss08cDelete
+================
+*/
+static void ccThBoss08cDelete( void *bs )
+{
+    delete (ccBoss08_c *)bs;
+}
+
+/*
+================
+ccThBoss08c_Main
+================
+*/
+void ccThBoss08c_Main( ccTscb *tscb )
+{
+    ccBoss08_c *bs_c;
+
+    bs_c = new ccBoss08_c;
+    tscb->func = ccThBoss08cDelete;
+    tscb->tmng = bs_c;
+    tscb->param[1] = (int)bs_c;
+    do
+    {
+        tscb->Breath( 1 );
+        font->SetType( 0 );
+        bs_c->Main();
+    } while ( !bs_c->CheckExit() );
+}
+
+/*
+================
+_RefrectLaserCB
+================
+*/
+void _RefrectLaserCB( ccChar *ch )
+{
+    ccBoss08Eye *eye;
+    int type;
+    int i;
+    float pos[4];
+    float d[4];
+    float param[4];
+
+    sceVu0CopyVector( pos, ch->pos );
+    for ( i = 0; i < 3; i++ )
+    {
+        ccVu0ClearVector( param );
+        ccVu0ClearVector( d );
+        d[0] = ccRandF( 3.1415927f );
+        d[2] = ccRandF( 3.1415927f );
+        type = abs( ccRand() ) & 7;
+        param[0] = 0.5f;
+        param[1] = 1.0f;
+        param[3] = 40.0f;
+        ccBossEffAutoSamonRingCreate( pos, d, param, type + 190 );
+    }
+    eye = (ccBoss08Eye *)ch;
+    eye->Order( 23 );
+}
+
+/*
+================
+ccBoss08_c::ccBoss08_c
+================
+*/
+ccBoss08_c::ccBoss08_c()
+{
+    int i;
+    ccBoss08KillerEye *eye;
+
+    SetBaseParam( ccGetBossParam( 9 ), &param );
+    actAnmTbl = boss08cAnmTbl;
+    OffExit();
+    OnDraw();
+    OnBodyHit();
+    OnCheatHP();
+    _CopyPos( plw.pw );
+    _CopyDirc( plw.pw );
+    pos[1] -= 500.0f;
+    sceVu0CopyVector( bodyHit.pos, pos );
+    bodyHit.radius = base->width;
+    bodyHit.height = base->height;
+    bodyHit.type = base->type;
+    bodyHit.SetHitSW( bodyHitSW );
+    ccsc = ccStream::GetCCSAdrs( "x81" );
+    anm = new ccAnm;
+    anm->SetAnm( ccsc, actAnmTbl[0], 0 );
+    dmyEye = (ccDummyPosChunk *)ccsc->GetChunkAdrsF( "DMY_dummy1", 0 );
+    anmw = new ccAnm;
+    anmw->SetAnm( ccscEff, "ANM_xx11wave", 0 );
+    ccEntryCmnd( this );
+    SetupSlave();
+    InitCenterPos();
+    InitStageEffect();
+    ChangeAction( 0, 0, 1 );
+    cheatHP = 0;
+    SetPatternMode( 0 );
+    m_bossEff = 0;
+    ccVu0ClearVector( m_camSpeed );
+    ccVu0ClearVector( m_eyeCenterOffset );
+    OffPauseSlave();
+    m_slvAtkMode = 1;
+    m_attackIndex = 0;
+    cmn_thisPtr = this;
+    InitBossCamera( 450.0f, 1000.0f );
+    bossCam->Xrot = atan2f( 350.0f, 1000.0f );
+    ccStartBossBlur( bossBlur );
+    ccSetBossBlurColor( bossBlur, 0x48808080 );
+    ccSetBossBlurScale( bossBlur, 1.01f );
+    eye = m_killerEyeTbl;
+    for ( i = 0; i < 3; i++ )
+    {
+        eye->SetMaster( this, i );
+        eye++;
+    }
+}
+
+/*
+================
+ccBoss08_c::~ccBoss08_c
+================
+*/
+ccBoss08_c::~ccBoss08_c()
+{
+    ccBoss08Eye *eyeTbl;
+
+    eyeTbl = (ccBoss08Eye *)slaveCtrl[0];
+    delete anm;
+    delete [] eyeTbl;
+    delete anmw;
+}
+
+/*
+================
+ccBoss08_c::TeraLaserDamageCB
+================
+*/
+int ccBoss08_c::TeraLaserDamageCB( float *p )
+{
+    ccBossSkillDamage( cmn_thisPtr, p, 56 );
+    return 1;
+}
+
+/*
+================
+ccBoss08_c::Affect
+================
+*/
+void ccBoss08_c::Affect()
+{
+    ccBoss::Affect();
+    switch ( affectType )
+    {
+    case 1:
+    case 3:
+        if ( !CheckExit() && HP <= 0 )
+        {
+            ccRequestBossStream( ccMenu, 86, 0 );
+            ccDeleteCmnd( this );
+            OffDraw();
+            OnExit();
+        }
+        break;
+    }
+}
+
+/*
+================
+ccBoss08_c::OnExit
+================
+*/
+void ccBoss08_c::OnExit()
+{
+    ccBoss08KillerEye *eye;
+    int i;
+
+    eye = m_killerEyeTbl;
+    for ( i = 0; i < 3; i++ )
+    {
+        eye->OnExit();
+        ccDeleteCmnd( eye );
+        eye++;
+    }
+    exit = 1;
+}
+
+/*
+================
+ccBoss08_c::Main
+================
+*/
+void ccBoss08_c::Main()
+{
+    ccBoss::Main();
+}
+
+/*
+================
+ccBoss08_c::PreDrawAnm
+================
+*/
+void ccBoss08_c::PreDrawAnm()
+{
+    float p[4];
+
+    ccBoss::PreDrawAnm();
+    sceVu0ApplyMatrix( p, anm->lwMatrix, dmyEye->pos );
+    ccTransPosW2P( p, p );
+    sceVu0SubVector( m_eyeCenterOffset, p, posP );
+}
+
+/*
+================
+ccBoss08_c::Think
+================
+*/
+void ccBoss08_c::Think()
+{
+    switch ( actNum )
+    {
+    case 0:
+        OnThinkNeutral();
+        break;
+    case 1:
+    case 2:
+        OnThinkDmg();
+        break;
+    case 14:
+        break;
+    case 3:
+        OnThinkLaser();
+        break;
+    case 4:
+        OnThinkDataDrain();
+        break;
+    case 5:
+        OnThinkTeraLaser();
+        break;
+    case 6:
+        OnThinkWave();
+        break;
+    case 20:
+        OnThinkEntryEye();
+        break;
+    case 21:
+        OnThinkSlaveAttack();
+        break;
+    case 8:
+        OnThinkWander();
+        break;
+    }
+}
+
+/*
+================
+ccBoss08_c::SetPatternMode
+================
+*/
+void ccBoss08_c::SetPatternMode( int m )
+{
+    int *tbl;
+
+    switch ( m )
+    {
+    case 0:
+        tbl = boss08CNormalActTbl;
+        break;
+    }
+    SetPatternTbl( tbl );
+    m_patMode = m;
+    patIndex = ExecPatternIndex( tbl, 0 );
+}
+
+/*
+================
+ccBoss08_c::ExecPatternIndex
+================
+*/
+#ifdef NON_MATCHING // 004b26c0 ExecPatternIndex__10ccBoss08_cFPii
+int ccBoss08_c::ExecPatternIndex( int *_patTbl, int _index )
+{
+    int i;                                   // s1
+    ccBoss08KillerEye *eye;                  // v0
+    int slave;                               // v0
+    short an;                                // v0
+    int af;                                  // v0
+    int pattern;                             // s1
+    int index;                               // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::OnMagicCamera
+================
+*/
+#ifdef NON_MATCHING // 004b2990 OnMagicCamera__10ccBoss08_cFPfPfPfi
+void ccBoss08_c::OnMagicCamera( float *vp, float *d, float *offset, int id )
+{
+    float cpP[4];                            // sp+208
+    float vpP[4];                            // sp+192
+    float op[4];                             // sp+176
+    float cp[4];                             // sp+160
+    float mat[4][4];                         // sp+96
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::OnPauseSlave
+================
+*/
+#ifdef NON_MATCHING // 004b2b10 OnPauseSlave__10ccBoss08_cFv
+void ccBoss08_c::OnPauseSlave()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::OffPauseSlave
+================
+*/
+#ifdef NON_MATCHING // 004b2b30 OffPauseSlave__10ccBoss08_cFv
+void ccBoss08_c::OffPauseSlave()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::IsValidArea
+================
+*/
+#ifdef NON_MATCHING // 004b2b50 IsValidArea__10ccBoss08_cFPf
+int ccBoss08_c::IsValidArea( float *p )
+{
+    float cp[4];                             // sp+32
+    float pp[4];                             // sp+16
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::OnThinkNeutral
+================
+*/
+#ifdef NON_MATCHING // 004b2bd0 OnThinkNeutral__10ccBoss08_cFv
+void ccBoss08_c::OnThinkNeutral()
+{
+    int i;                                   // s1
+    ccBoss08KillerEye *eye;                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::OnThinkDmg
+================
+*/
+#ifdef NON_MATCHING // 004b2de0 OnThinkDmg__10ccBoss08_cFv
+void ccBoss08_c::OnThinkDmg()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::OnThinkDataDrain
+================
+*/
+#ifdef NON_MATCHING // 004b2e20 OnThinkDataDrain__10ccBoss08_cFv
+void ccBoss08_c::OnThinkDataDrain()
+{
+    int pn;                                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::OnThinkEntryEye
+================
+*/
+#ifdef NON_MATCHING // 004b3100 OnThinkEntryEye__10ccBoss08_cFv
+void ccBoss08_c::OnThinkEntryEye()
+{
+    float v[4];                              // sp+160
+    float d;                                 // $f20
+    float vp[4];                             // sp+144
+    float cp[4];                             // sp+128
+    float ep[4];                             // sp+112
+    // float d;                                 // $f20 (listed again: an inner block's local of the same name)
+    // float vp[4];                             // sp+96 (listed again: an inner block's local of the same name)
+    // float cp[4];                             // sp+80 (listed again: an inner block's local of the same name)
+    int count;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::OnThinkWave
+================
+*/
+#ifdef NON_MATCHING // 004b36c0 OnThinkWave__10ccBoss08_cFv
+void ccBoss08_c::OnThinkWave()
+{
+    int aws;                                 // v0
+    float v[4];                              // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::OnThinkTeraLaser
+================
+*/
+#ifdef NON_MATCHING // 004b3960 OnThinkTeraLaser__10ccBoss08_cFv
+void ccBoss08_c::OnThinkTeraLaser()
+{
+    int i;                                   // s1
+    ccBoss08Eye *eye;                        // v0
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    // ccBoss08Eye *eye;                        // v0 (listed again: an inner block's local of the same name)
+    float s[4];                              // sp+864
+    float p[4];                              // sp+848
+    int count;                               // v0
+    float vpP[4];                            // sp+832
+    float vp[4];                             // sp+816
+    float epP[4];                            // sp+800
+    float ep[4];                             // sp+784
+    float cpP[4];                            // sp+768
+    float cp[4];                             // sp+752
+    float t;                                 // sp+880
+    float mat[4][4];                         // sp+688
+    float offset[4];                         // sp+672
+    // float vpP[4];                            // sp+656 (listed again: an inner block's local of the same name)
+    // float cpP[4];                            // sp+640 (listed again: an inner block's local of the same name)
+    // float cp[4];                             // sp+624 (listed again: an inner block's local of the same name)
+    // int count;                               // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    // ccBoss08Eye *eye;                        // v0 (listed again: an inner block's local of the same name)
+    float posTbl[16][4];                     // sp+368
+    float rot[4];                            // sp+352
+    // float vp[4];                             // sp+336 (listed again: an inner block's local of the same name)
+    // float cp[4];                             // sp+320 (listed again: an inner block's local of the same name)
+    float targetPosP[4];                     // sp+304
+    float m[4][4];                           // sp+240
+    // float offset[4];                         // sp+224 (listed again: an inner block's local of the same name)
+    // float vp[4];                             // sp+208 (listed again: an inner block's local of the same name)
+    // float cpP[4];                            // sp+192 (listed again: an inner block's local of the same name)
+    // float cp[4];                             // sp+176 (listed again: an inner block's local of the same name)
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccBoss08Eye *eye;                        // v0 (listed again: an inner block's local of the same name)
+    // float t;                                 // sp+880 (listed again: an inner block's local of the same name)
+    // float offset[4];                         // sp+160 (listed again: an inner block's local of the same name)
+    float d[4];                              // sp+144
+    // float p[4];                              // sp+128 (listed again: an inner block's local of the same name)
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    ccBoss08KillerEye *killer;               // v0
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccBoss08Eye *eye;                        // v0 (listed again: an inner block's local of the same name)
+    // float t;                                 // sp+880 (listed again: an inner block's local of the same name)
+    // float offset[4];                         // sp+112 (listed again: an inner block's local of the same name)
+    // float d[4];                              // sp+96 (listed again: an inner block's local of the same name)
+    // float p[4];                              // sp+80 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::OnThinkSlaveAttack
+================
+*/
+#ifdef NON_MATCHING // 004b4950 OnThinkSlaveAttack__10ccBoss08_cFv
+void ccBoss08_c::OnThinkSlaveAttack()
+{
+    int id;                                  // v0
+    int i;                                   // s2
+    int types[3];                            // sp+96
+    int slaveType;                           // v0
+    int bFind;                               // s1
+    ccBoss08KillerEye *eye;                  // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::OnThinkWander
+================
+*/
+#ifdef NON_MATCHING // 004b4bc0 OnThinkWander__10ccBoss08_cFv
+void ccBoss08_c::OnThinkWander()
+{
+    int count;                               // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::OnThinkLaser
+================
+*/
+#ifdef NON_MATCHING // 004b4ca0 OnThinkLaser__10ccBoss08_cFv
+void ccBoss08_c::OnThinkLaser()
+{
+    int i;                                   // a2
+    ccIBossEff * *tbl;                       // a1
+    int allEnd;                              // a0
+    int k;                                   // s4
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    int laserNum;                            // s2
+    int aliveNum;                            // a0
+    ccIBossEff * *effTbl;                    // s1
+    ccChar *ch;                              // v0
+    int id;                                  // v0
+    float eyeCenter[4];                      // sp+272
+    float ep[4];                             // sp+256
+    float sp[4];                             // sp+240
+    ccChar * tpCharTbl[16];                  // sp+176
+    int tpNum;                               // sp+396
+    ccBossBlur *blur;                        // v0
+    ccParticleForceFieldParam *ff;           // s1
+    float genPos[4];                         // sp+160
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    ccBoss08Eye *eye;                        // v0
+    float t;                                 // sp+400
+    float vp[4];                             // sp+144
+    float cp[4];                             // sp+128
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccBoss08Eye *eye;                        // v0 (listed again: an inner block's local of the same name)
+    // float t;                                 // sp+400 (listed again: an inner block's local of the same name)
+    int count;                               // v1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::ChangeAction
+================
+*/
+#ifdef NON_MATCHING // 004b55f0 ChangeAction__10ccBoss08_cFssi
+void ccBoss08_c::ChangeAction( short n, short forbid, int af )
+{
+    int i;                                   // s0
+    ccBoss08Eye *eye;                        // v0
+    int chg;                                 // a3
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::Slave
+================
+*/
+#ifdef NON_MATCHING // 004b5790 Slave__10ccBoss08_cFv
+void ccBoss08_c::Slave()
+{
+    ccBoss08KillerEye *eye;                  // s1
+    int m;                                   // s0
+    ccBoss08Eye *tbl;                        // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::SetupSlave
+================
+*/
+#ifdef NON_MATCHING // 004b5880 SetupSlave__10ccBoss08_cFv
+void ccBoss08_c::SetupSlave()
+{
+    float len;                               // sp+144
+    float dircY;                             // sp+144
+    float offset[4];                         // sp+128
+    float mat[4][4];                         // sp+64
+    int i;                                   // s1
+    ccBoss08Eye *eye;                        // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::EntryKiller
+================
+*/
+#ifdef NON_MATCHING // 004b5af0 EntryKiller__10ccBoss08_cFi
+void ccBoss08_c::EntryKiller( int  )
+{
+    int i;                                   // s1
+    int alivedNum;                           // v0
+    ccBoss08KillerEye *eye;                  // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::CalcTeraLaserPos
+================
+*/
+#ifdef NON_MATCHING // 004b5b80 CalcTeraLaserPos__10ccBoss08_cFv
+void ccBoss08_c::CalcTeraLaserPos()
+{
+    int i;                                   // s0
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    float rot;                               // $f20
+    float HD[4];                             // sp+192
+    float RT[3];                             // sp+208
+    ccBoss08Eye *eye;                        // v0
+    float mat[4][4];                         // sp+128
+    float offset[4];                         // sp+112
+    float p[4];                              // sp+96
+    float tposP[4];                          // sp+80
+    float tpos[4];                           // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::SetupRefrectLaserPos
+================
+*/
+#ifdef NON_MATCHING // 004b5f60 SetupRefrectLaserPos__10ccBoss08_cFv
+void ccBoss08_c::SetupRefrectLaserPos()
+{
+    int i;                                   // s0
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    float BR;                                // $f21
+    float rot;                               // $f20
+    float HD[4];                             // sp+208
+    float RT[3];                             // sp+224
+    ccBoss08Eye *eye;                        // v0
+    float mat[4][4];                         // sp+144
+    float offset[4];                         // sp+128
+    float p[4];                              // sp+112
+    float tposP[4];                          // sp+96
+    float tpos[4];                           // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::ResetRefrectLaserPos
+================
+*/
+#ifdef NON_MATCHING // 004b6510 ResetRefrectLaserPos__10ccBoss08_cFv
+void ccBoss08_c::ResetRefrectLaserPos()
+{
+    int i;                                   // s0
+    ccBoss08Eye *eye;                        // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08_c::CalcLaserTurningPoints
+================
+*/
+#ifdef NON_MATCHING // 004b6570 CalcLaserTurningPoints__10ccBoss08_cFPP6ccCharPi
+void ccBoss08_c::CalcLaserTurningPoints( ccChar * *chTbl, int *ptNum )
+{
+    int indexTbl[16];                        // sp+80
+    int index;                               // a1
+    ccBoss08Eye *eye;                        // v0
+    int num;                                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Eye::ccBoss08Eye
+================
+*/
+#ifdef NON_MATCHING // 004b66d0 __ct__11ccBoss08EyeFv
+ccBoss08Eye::ccBoss08Eye()
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Eye::~ccBoss08Eye
+================
+*/
+#ifdef NON_MATCHING // 004b6920 __dt__11ccBoss08EyeFv
+ccBoss08Eye::~ccBoss08Eye()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Eye::Main
+================
+*/
+#ifdef NON_MATCHING // 004b69b0 Main__11ccBoss08EyeFv
+void ccBoss08Eye::Main()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Eye::Move
+================
+*/
+#ifdef NON_MATCHING // 004b69e0 Move__11ccBoss08EyeFv
+void ccBoss08Eye::Move()
+{
+    float spd;                               // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Eye::PreDrawAnm
+================
+*/
+#ifdef NON_MATCHING // 004b6b40 PreDrawAnm__11ccBoss08EyeFv
+void ccBoss08Eye::PreDrawAnm()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Eye::Think
+================
+*/
+#ifdef NON_MATCHING // 004b6c80 Think__11ccBoss08EyeFv
+void ccBoss08Eye::Think()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Eye::OnThinkNeutral
+================
+*/
+#ifdef NON_MATCHING // 004b6d20 OnThinkNeutral__11ccBoss08EyeFv
+void ccBoss08Eye::OnThinkNeutral()
+{
+    float offset[4];                         // sp+112
+    float mat[4][4];                         // sp+48
+    float tposP[4];                          // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Eye::OnThinkTeraLaser
+================
+*/
+#ifdef NON_MATCHING // 004b6e50 OnThinkTeraLaser__11ccBoss08EyeFv
+void ccBoss08Eye::OnThinkTeraLaser()
+{
+    float tposP[4];                          // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Eye::OnThinkLaser
+================
+*/
+#ifdef NON_MATCHING // 004b6ed0 OnThinkLaser__11ccBoss08EyeFv
+void ccBoss08Eye::OnThinkLaser()
+{
+    float tposP[4];                          // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Eye::Order
+================
+*/
+#ifdef NON_MATCHING // 004b6f70 Order__11ccBoss08EyeFi
+void ccBoss08Eye::Order( int cmd )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08Eye::CalcMasterCoord
+================
+*/
+#ifdef NON_MATCHING // 004b6fe0 CalcMasterCoord__11ccBoss08EyeFv
+void ccBoss08Eye::CalcMasterCoord()
+{
+    float spd;                               // sp+80
+    ccBoss08_c *parent;                      // s0
+    float mposP[4];                          // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08KillerEye::ccBoss08KillerEye
+================
+*/
+#ifdef NON_MATCHING // 004b7130 __ct__17ccBoss08KillerEyeFv
+ccBoss08KillerEye::ccBoss08KillerEye()
+{
+    // ENTRYAFTERIMAGE_T &t;                    // v1 (a reference: declare it where the body binds it)
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08KillerEye::~ccBoss08KillerEye
+================
+*/
+#ifdef NON_MATCHING // 004b73c0 __dt__17ccBoss08KillerEyeFv
+ccBoss08KillerEye::~ccBoss08KillerEye()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08KillerEye::Main
+================
+*/
+#ifdef NON_MATCHING // 004b7460 Main__17ccBoss08KillerEyeFv
+void ccBoss08KillerEye::Main()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08KillerEye::Affect
+================
+*/
+#ifdef NON_MATCHING // 004b7480 Affect__17ccBoss08KillerEyeFv
+void ccBoss08KillerEye::Affect()
+{
+    ccBossParamData *p;                      // s1
+    short p0;                                // v0
+    short mhp;                               // v0
+    short hp;                                // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08KillerEye::Generate
+================
+*/
+#ifdef NON_MATCHING // 004b7700 Generate__17ccBoss08KillerEyeFv
+void ccBoss08KillerEye::Generate()
+{
+    ccBoss08_c *parent;                      // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08KillerEye::Think
+================
+*/
+#ifdef NON_MATCHING // 004b78a0 Think__17ccBoss08KillerEyeFv
+void ccBoss08KillerEye::Think()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08KillerEye::Attack
+================
+*/
+#ifdef NON_MATCHING // 004b7940 Attack__17ccBoss08KillerEyeFv
+void ccBoss08KillerEye::Attack()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08KillerEye::ChangeNextPattern
+================
+*/
+#ifdef NON_MATCHING // 004b7a20 ChangeNextPattern__17ccBoss08KillerEyeFv
+void ccBoss08KillerEye::ChangeNextPattern()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08KillerEye::ExecPatternIndex
+================
+*/
+#ifdef NON_MATCHING // 004b7ab0 ExecPatternIndex__17ccBoss08KillerEyeFPii
+int ccBoss08KillerEye::ExecPatternIndex( int *_patTbl, int _index )
+{
+    int num;                                 // s2
+    int tbl[3];                              // sp+128
+    // int num;                                 // s2 (listed again: an inner block's local of the same name)
+    // int tbl[13];                             // sp+64 (listed again: an inner block's local of the same name)
+    short an;                                // v0
+    int af;                                  // a3
+    int pattern;                             // v1
+    int index;                               // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08KillerEye::OnThinkNeutral
+================
+*/
+#ifdef NON_MATCHING // 004b7ca0 OnThinkNeutral__17ccBoss08KillerEyeFv
+void ccBoss08KillerEye::OnThinkNeutral()
+{
+    ccBoss08_c *parent;                      // v1
+    float dmax;                              // sp+48
+    float dmin;                              // $f2
+    float rot[4];                            // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08KillerEye::OnThinkGenerate
+================
+*/
+#ifdef NON_MATCHING // 004b7f40 OnThinkGenerate__17ccBoss08KillerEyeFv
+void ccBoss08KillerEye::OnThinkGenerate()
+{
+    float r[4];                              // sp+80
+    float odds;                              // $f2
+    float d;                                 // $f1
+    float oddsTbl[3];                        // sp+272
+    float t;                                 // sp+288
+    int count;                               // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08KillerEye::OnThinkBodyPress
+================
+*/
+#ifdef NON_MATCHING // 004b8730 OnThinkBodyPress__17ccBoss08KillerEyeFv
+void ccBoss08KillerEye::OnThinkBodyPress()
+{
+    int count;                               // s1
+    float tposP[4];                          // sp+192
+    float mat[4][4];                         // sp+128
+    // int count;                               // v0 (listed again: an inner block's local of the same name)
+    // float tposP[4];                          // sp+112 (listed again: an inner block's local of the same name)
+    // float mat[4][4];                         // sp+48 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss08KillerEye::OnThinkDead
+================
+*/
+#ifdef NON_MATCHING // 004b8b80 OnThinkDead__17ccBoss08KillerEyeFv
+void ccBoss08KillerEye::OnThinkDead()
+{
+    float t;                                 // sp+32
+    // TODO
+}
+#endif
+
