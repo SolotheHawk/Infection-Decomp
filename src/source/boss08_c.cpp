@@ -456,64 +456,104 @@ void ccBoss08_c::OnMagicCamera( float *vp, float *d, float *offset, int id )
 ccBoss08_c::OnPauseSlave
 ================
 */
-#ifdef NON_MATCHING // 004b2b10 OnPauseSlave__10ccBoss08_cFv
 void ccBoss08_c::OnPauseSlave()
 {
-    // TODO
+    m_pauseSlaveFlag = 1;
 }
-#endif
 
 /*
 ================
 ccBoss08_c::OffPauseSlave
 ================
 */
-#ifdef NON_MATCHING // 004b2b30 OffPauseSlave__10ccBoss08_cFv
 void ccBoss08_c::OffPauseSlave()
 {
-    // TODO
+    m_pauseSlaveFlag = 0;
 }
-#endif
 
 /*
 ================
 ccBoss08_c::IsValidArea
 ================
 */
-#ifdef NON_MATCHING // 004b2b50 IsValidArea__10ccBoss08_cFPf
 int ccBoss08_c::IsValidArea( float *p )
 {
-    float cp[4];                             // sp+32
-    float pp[4];                             // sp+16
-    // TODO
+    float pp[4];
+    float cp[4];
+
+    ccVu0ClearVector( cp );
+    ccTransPosW2P( pp, p );
+    ccTransPosW2P( cp, cp );
+    if ( ccGetDist( cp, pp ) >= 1000.0f )
+    {
+        return 0;
+    }
+    return 1;
 }
-#endif
 
 /*
 ================
 ccBoss08_c::OnThinkNeutral
 ================
 */
-#ifdef NON_MATCHING // 004b2bd0 OnThinkNeutral__10ccBoss08_cFv
 void ccBoss08_c::OnThinkNeutral()
 {
-    int i;                                   // s1
-    ccBoss08KillerEye *eye;                  // v0
-    // TODO
+    int i;
+    ccBoss08KillerEye *eye;
+
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    ccSetDirc( &dirc[2], targetDirc, 256 );
+    if ( m_stopTime > 0 )
+    {
+        if ( m_stopCounter++ <= m_stopTime )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    else if ( m_stopTime == -1 )
+    {
+        return;
+    }
+    else if ( m_stopTime == -2 )
+    {
+        if ( skillID != 0 )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    else if ( m_stopTime == -3 )
+    {
+        eye = m_killerEyeTbl;
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( !eye->CheckExit() && eye->CheckActNum() )
+            {
+                return;
+            }
+            eye++;
+        }
+    }
+    targetChar = SelectTarget( 0, 999999.0f );
+    if ( ccCheckTarget( targetChar ) )
+    {
+        CalcTargetInfo();
+        ChangeNextPattern();
+        ccSetDirc( &dirc[2], targetDirc, 256 );
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08_c::OnThinkDmg
 ================
 */
-#ifdef NON_MATCHING // 004b2de0 OnThinkDmg__10ccBoss08_cFv
 void ccBoss08_c::OnThinkDmg()
 {
-    // TODO
+    ChangeAction( 0, 1, 0 );
 }
-#endif
 
 /*
 ================
