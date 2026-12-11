@@ -1909,16 +1909,78 @@ int ccBoss08KillerEye::ExecPatternIndex( int *_patTbl, int _index )
 ccBoss08KillerEye::OnThinkNeutral
 ================
 */
-#ifdef NON_MATCHING // 004b7ca0 OnThinkNeutral__17ccBoss08KillerEyeFv
 void ccBoss08KillerEye::OnThinkNeutral()
 {
-    ccBoss08_c *parent;                      // v1
-    float dmax;                              // sp+48
-    float dmin;                              // $f2
-    float rot[4];                            // sp+32
-    // TODO
+    ccBoss08_c *parent;
+    float dmax;
+    float dmin;
+    float rot[4];
+
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    ccSetDirc( &dirc[2], targetDirc, 256 );
+    if ( !stop && condition.hold == 0 )
+    {
+        if ( targetDist >= 100.0f )
+        {
+            moveSpd = 15.0f;
+            moveDirc = targetDirc;
+        }
+        else
+        {
+            cameraGetRot( rot, camID );
+            moveSpd = 3.0f;
+            dmin = rot[2] - PI / 2;
+            dmax = PI / 2 + rot[2];
+            if ( dmin < -PI )
+            {
+                dmin += 2 * PI;
+            }
+            if ( dmax > PI )
+            {
+                dmax -= 2 * PI;
+            }
+            if ( moveDirc > dmax )
+            {
+                ccSetDirc( &moveDirc, dmax, 256 );
+            }
+            else if ( moveDirc < dmin )
+            {
+                ccSetDirc( &moveDirc, dmin, 256 );
+            }
+        }
+    }
+    parent = (ccBoss08_c *)master;
+    if ( !parent->m_pauseSlaveFlag )
+    {
+        if ( m_stopTime > 0 )
+        {
+            if ( m_stopCounter++ <= m_stopTime )
+            {
+                return;
+            }
+            m_stopTime = 0;
+        }
+        else if ( m_stopTime == -1 )
+        {
+            return;
+        }
+        else if ( m_stopTime == -2 )
+        {
+            if ( skillID != 0 )
+            {
+                return;
+            }
+            m_stopTime = 0;
+        }
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( ccCheckTarget( targetChar ) )
+        {
+            CalcTargetInfo();
+            ChangeNextPattern();
+        }
+    }
 }
-#endif
 
 /*
 ================
