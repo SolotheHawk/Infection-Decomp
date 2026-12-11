@@ -893,6 +893,8 @@ void ccBoss08_c::OnThinkTeraLaser()
         }
         else
         {
+            int i;
+
             _SetKillerTransparency( t );
             eye = (ccBoss08Eye *)slaveCtrl[0];
             for ( i = 0; i < 16; i++ )
