@@ -23,6 +23,8 @@ source/boss06.cpp	OnThinkWave__8ccBoss06Fv	4
 source/boss07.cpp	OnThinkEpitaphWave__8ccBoss07Fv	4
 source/boss08_b.cpp	OnThinkRandomDrive__10ccBoss08_bFv	18,20
 source/boss08_b.cpp	OnThinkWave__10ccBoss08_bFv	4
+source/boss08_c.cpp	OnThinkLaser__10ccBoss08_cFv	11,13
+source/boss08_c.cpp	OnThinkWave__10ccBoss08_cFv	4
 source/boss08.cpp	OnThinkFire__12ccBoss08SeedFv	1,5
 source/boss.cpp	EndStageEffect__6ccBossFRiii	3
 source/enemy1.cpp	action__8ccEnemy1Fv	9,11,31

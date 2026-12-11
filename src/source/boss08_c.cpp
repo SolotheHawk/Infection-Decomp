@@ -771,7 +771,6 @@ void ccBoss08_c::OnThinkEntryEye()
 ccBoss08_c::OnThinkWave
 ================
 */
-#ifdef NON_MATCHING // 004b36c0 OnThinkWave__10ccBoss08_cFv OPEN: 95 of 169 words, register/schedule: float-load order of the EntryFlash constants; exact with uninit set 4 (config/uninit.tsv row: source/boss08_c.cpp OnThinkWave__10ccBoss08_cFv 4)
 void ccBoss08_c::OnThinkWave()
 {
     int aws;
@@ -819,7 +818,6 @@ void ccBoss08_c::OnThinkWave()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -1290,7 +1288,6 @@ void ccBoss08_c::OnThinkWander()
 ccBoss08_c::OnThinkLaser
 ================
 */
-#ifdef NON_MATCHING // 004b4ca0 OnThinkLaser__10ccBoss08_cFv OPEN: 54 of 594 words, register/schedule: float-load order of the EntryFlash constants; exact with uninit set 11,13 (config/uninit.tsv row: source/boss08_c.cpp OnThinkLaser__10ccBoss08_cFv 11,13)
 void ccBoss08_c::OnThinkLaser()
 {
     int count;
@@ -1497,7 +1494,6 @@ void ccBoss08_c::OnThinkLaser()
     }
     }
 }
-#endif
 
 /*
 ================
