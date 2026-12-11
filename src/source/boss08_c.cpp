@@ -969,38 +969,207 @@ void ccBoss08_c::OnThinkWander()
 ccBoss08_c::OnThinkLaser
 ================
 */
-#ifdef NON_MATCHING // 004b4ca0 OnThinkLaser__10ccBoss08_cFv
+#ifdef NON_MATCHING // 004b4ca0 OnThinkLaser__10ccBoss08_cFv OPEN: 54 of 594 words, register/schedule: float-load order of the EntryFlash constants; exact with uninit set 11,13 (config/uninit.tsv row: source/boss08_c.cpp OnThinkLaser__10ccBoss08_cFv 11,13)
 void ccBoss08_c::OnThinkLaser()
 {
-    int i;                                   // a2
-    ccIBossEff * *tbl;                       // a1
-    int allEnd;                              // a0
-    int k;                                   // s4
-    // int i;                                   // s3 (listed again: an inner block's local of the same name)
-    // int i;                                   // a1 (listed again: an inner block's local of the same name)
-    int laserNum;                            // s2
-    int aliveNum;                            // a0
-    ccIBossEff * *effTbl;                    // s1
-    ccChar *ch;                              // v0
-    int id;                                  // v0
-    float eyeCenter[4];                      // sp+272
-    float ep[4];                             // sp+256
-    float sp[4];                             // sp+240
-    ccChar * tpCharTbl[16];                  // sp+176
-    int tpNum;                               // sp+396
-    ccBossBlur *blur;                        // v0
-    ccParticleForceFieldParam *ff;           // s1
-    float genPos[4];                         // sp+160
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    ccBoss08Eye *eye;                        // v0
-    float t;                                 // sp+400
-    float vp[4];                             // sp+144
-    float cp[4];                             // sp+128
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    // ccBoss08Eye *eye;                        // v0 (listed again: an inner block's local of the same name)
-    // float t;                                 // sp+400 (listed again: an inner block's local of the same name)
-    int count;                               // v1
-    // TODO
+    int count;
+
+    count = actCount++;
+    switch ( actProccess )
+    {
+    case 0:
+        if ( checkPartyAnnihilation() || compulsionGameOver )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+            break;
+        }
+        targetChar = SelectTarget( 0, 999999.0f );
+        CalcTargetInfo();
+        m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 3000 );
+        LockPlayer( 0 );
+        _EraseEyeTargets();
+        EraseCmndTarget();
+        m_pauseSlaveFlag = 1;
+        actCount = 0;
+        actProccess++;
+        break;
+    case 1:
+    {
+        float t;
+        int i;
+        ccBoss08Eye *eye;
+        float cp[4];
+        float vp[4];
+
+        if ( count <= 60 )
+        {
+            eye = (ccBoss08Eye *)slaveCtrl[0];
+            for ( i = 0; i < 16; i++ )
+            {
+                t = eye[i].transparency;
+                t -= 0.016666668f;
+                if ( t < 0.0f )
+                {
+                    t = 0.0f;
+                }
+                eye[i].transparency = t;
+                eye[i].setTransparency = t;
+            }
+            if ( count == 60 )
+            {
+                SetupRefrectLaserPos();
+                sceVu0ApplyMatrix( vp, anm->lwMatrix, dmyEye->pos );
+                ccCalcOffsetPos( cp, targetPos, targetDirc, 3000.0f,
+                                 1500.0f );
+                bossCam->SetMode( 5, 0.0f, 0, 0 );
+                bossCam->SetFreeCamPosView( cp, vp );
+                dirc[2] = targetDirc;
+                actProccess++;
+                actCount = 0;
+            }
+        }
+        break;
+    }
+    case 2:
+    {
+        float t;
+        int i;
+        ccBoss08Eye *eye;
+
+        if ( count <= 60 )
+        {
+            eye = (ccBoss08Eye *)slaveCtrl[0];
+            for ( i = 0; i < 16; i++ )
+            {
+                t = eye[i].transparency;
+                t += 0.016666668f;
+                if ( t > 1.0f )
+                {
+                    t = 1.0f;
+                }
+                eye[i].transparency = t;
+                eye[i].setTransparency = t;
+            }
+            if ( count == 60 )
+            {
+                actProccess++;
+                actCount = 0;
+            }
+        }
+        break;
+    }
+    case 3:
+    {
+        ccParticleForceFieldParam *ff;
+        float genPos[4];
+
+        sceVu0ApplyMatrix( genPos, anm->lwMatrix, dmyEye->pos );
+        ff = g_energyChargeForceField;
+        m_genEnergy = new ccParticleGenerator( &g_energyChargeGenerator[2],
+                                               &ff[2], &ff[5], 0, 0 );
+        sceVu0CopyVector( m_genEnergy->pos, genPos );
+        m_genEnergy->distSW = 0;
+        startParticleGenerator( m_genEnergy );
+        actCount = 0;
+        actProccess++;
+        break;
+    }
+    case 4:
+        if ( count == 60 )
+        {
+            m_genEnergy->ParticleKill();
+            ccEntryScreenFlash( 10, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            OffDraw();
+            actProccess++;
+        }
+        break;
+    case 5:
+    {
+        int tpNum;
+        ccChar *tpCharTbl[16];
+        float sp[4];
+        float ep[4];
+        float eyeCenter[4];
+        ccIBossEff **effTbl;
+        int aliveNum;
+        int laserNum;
+        int i;
+        int k;
+        ccChar *ch;
+
+        tpNum = 0;
+        sceVu0ApplyMatrix( eyeCenter, anm->lwMatrix, dmyEye->pos );
+        effTbl = m_effLaser;
+        aliveNum = 0;
+        {
+            int i;
+
+            for ( i = 0; i < 3; i++ )
+            {
+                ch = ccPartyManager.memberChar[i];
+                if ( ch && ch->condition.dead == 0 )
+                {
+                    aliveNum++;
+                }
+            }
+        }
+        laserNum = 16 / aliveNum;
+        memset( effTbl, 0, sizeof( m_effLaser ) );
+        sceVu0CopyVector( sp, eyeCenter );
+        for ( i = 0; i < 3; i++ )
+        {
+            ch = ccPartyManager.memberChar[i];
+            if ( ch && ch->condition.dead == 0 )
+            {
+                for ( k = 0; k < laserNum; k++ )
+                {
+                    CalcLaserTurningPoints( tpCharTbl, &tpNum );
+                    sceVu0CopyVector( ep, ch->pos );
+                    *effTbl = ccGetBossEffAdrs( ccBossEffRefrectionLaserCreate(
+                        sp, ep, tpCharTbl, tpNum, _RefrectLaserCB ) );
+                    effTbl++;
+                }
+            }
+        }
+        actProccess++;
+        break;
+    }
+    case 6:
+    {
+        int allEnd;
+        ccIBossEff **tbl;
+        int i;
+
+        allEnd = 1;
+        tbl = m_effLaser;
+        for ( i = 0; i < 16; i++ )
+        {
+            if ( *tbl && ( *tbl )->m_bEnabled )
+            {
+                allEnd = 0;
+            }
+            else
+            {
+                *tbl = 0;
+            }
+            tbl++;
+        }
+        if ( allEnd )
+        {
+            ccBossSkillDamage( this, targetPos, 58 );
+            ResetRefrectLaserPos();
+            OnDraw();
+            EndStageEffect( m_stageEff, 0x64000000, 15 );
+            UnlockPlayer();
+            bossCam->SetMode( 6, 0.0f, 0, 0 );
+            _EntryEyeTargets();
+            EntryCmndTarget();
+            m_pauseSlaveFlag = 0;
+            ChangeAction( 0, 1, 0 );
+        }
+        break;
+    }
+    }
 }
 #endif
 
