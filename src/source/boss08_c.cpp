@@ -753,12 +753,53 @@ void ccBoss08_c::OnThinkEntryEye()
 ccBoss08_c::OnThinkWave
 ================
 */
-#ifdef NON_MATCHING // 004b36c0 OnThinkWave__10ccBoss08_cFv
+#ifdef NON_MATCHING // 004b36c0 OnThinkWave__10ccBoss08_cFv OPEN: 4 of 168 words, register/schedule: float-load order of the EntryFlash constants; exact with uninit set 4 (config/uninit.tsv row: source/boss08_c.cpp OnThinkWave__10ccBoss08_cFv 4)
 void ccBoss08_c::OnThinkWave()
 {
-    int aws;                                 // v0
-    float v[4];                              // sp+48
-    // TODO
+    int aws;
+    float v[4];
+
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+            break;
+        }
+        CalcTargetInfo();
+        anmw->SetAnm( anmw->anmChunk, 0 );
+        anmw->frameSpd = 0x200;
+        actProccess++;
+        break;
+    case 1:
+        if ( anm->frameNow >= 70 )
+        {
+            if ( anm->frameNow == 70 )
+            {
+                ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+                ccBossEffWaveShockCreate( pos, dirc, 1.0f );
+            }
+            else if ( anm->frameNow == 85 )
+            {
+                ccBossSkillDamage( this, pos, 59 );
+            }
+            v[0] = v[1] = v[2] = 50.0f;
+            v[3] = 1.0f;
+            bossCam->QuakeCam( v );
+            aws = anmw->AnimateForward();
+            anmw->SetMatrix_PosRotZYX( pos, dirc );
+            worldman->SetActiveLayer( 3 );
+            anmw->Draw();
+            worldman->SetActiveLayer( 0 );
+            if ( aws && anmStatus )
+            {
+                ChangeNextPattern();
+            }
+        }
+        break;
+    }
 }
 #endif
 
