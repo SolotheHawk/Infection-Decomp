@@ -896,63 +896,156 @@ void ccBoss08_c::OnThinkLaser()
 ccBoss08_c::ChangeAction
 ================
 */
-#ifdef NON_MATCHING // 004b55f0 ChangeAction__10ccBoss08_cFssi
 void ccBoss08_c::ChangeAction( short n, short forbid, int af )
 {
-    int i;                                   // s0
-    ccBoss08Eye *eye;                        // v0
-    int chg;                                 // a3
-    // TODO
+    int i;
+    ccBoss08Eye *eye;
+    int chg;
+
+    chg = 0;
+    switch ( forbid )
+    {
+    case 0:
+        if ( !actForbid )
+        {
+            chg = 1;
+        }
+        break;
+    case 1:
+        actForbid = 0;
+        chg = 1;
+        break;
+    case 2:
+        actForbid = forbid;
+        chg = 1;
+        break;
+    case 3:
+        actForbid = forbid;
+        chg = 1;
+        break;
+    }
+    if ( chg )
+    {
+        actNum = n;
+        actProccess = 0;
+        actCount = 0;
+        eye = (ccBoss08Eye *)slaveCtrl[0];
+        for ( i = 0; i < 16; i++ )
+        {
+            eye->Order( n );
+            eye++;
+        }
+        if ( af )
+        {
+            if ( actAnmTbl[actNum] )
+            {
+                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( actAnmTbl[actNum] ), 0 );
+                if ( !epitaph )
+                {
+                    if ( actNum == 12 )
+                    {
+                        epitaph = 1;
+                    }
+                }
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08_c::Slave
 ================
 */
-#ifdef NON_MATCHING // 004b5790 Slave__10ccBoss08_cFv
 void ccBoss08_c::Slave()
 {
-    ccBoss08KillerEye *eye;                  // s1
-    int m;                                   // s0
-    ccBoss08Eye *tbl;                        // v0
-    // TODO
+    ccBoss08KillerEye *eye;
+    int m;
+    ccBoss08Eye *tbl;
+
+    tbl = (ccBoss08Eye *)slaveCtrl[0];
+    for ( m = 16; m--; )
+    {
+        tbl->targetDirc = targetDirc;
+        tbl->targetDist = targetDist;
+        tbl->targetChar = targetChar;
+        tbl->Main();
+        tbl++;
+    }
+    m = 3;
+    eye = m_killerEyeTbl;
+    while ( m-- )
+    {
+        eye->Main();
+        eye++;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08_c::SetupSlave
 ================
 */
-#ifdef NON_MATCHING // 004b5880 SetupSlave__10ccBoss08_cFv
 void ccBoss08_c::SetupSlave()
 {
-    float len;                               // sp+144
-    float dircY;                             // sp+144
-    float offset[4];                         // sp+128
-    float mat[4][4];                         // sp+64
-    int i;                                   // s1
-    ccBoss08Eye *eye;                        // s0
-    // TODO
+    float len = 0.0f; // recorded by the debug info; nothing reads it
+    float dircY;
+    float mat[4][4];
+    float offset[4];
+    ccBoss08Eye *eye;
+    int i;
+
+    ccTransPosW2P( posP, pos );
+    eye = new ccBoss08Eye[16];
+    slaveCtrl[0] = eye;
+    slaveNum[0] = 16;
+    for ( i = 0; i < 16; i++ )
+    {
+        eye->SetMaster( this, i );
+        eye->OffExit();
+        eye->Order( 0 );
+        sceVu0UnitMatrix( mat );
+        ccVu0ClearVector( offset );
+        offset[0] = fabs( ccRandF( 1000.0f ) ) + 2000.0f;
+        dircY = ccRandF( PI );
+        if ( dircY < 0.5235988f )
+        {
+            dircY = 0.5235988f;
+        }
+        else if ( dircY > 2.617994f )
+        {
+            dircY = 2.617994f;
+        }
+        sceVu0RotMatrixY( mat, mat, -dircY );
+        sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0CopyVector( eye->m_posB, offset );
+        ccTransPosW2P( eye->m_posBP, eye->m_posB );
+        eye++;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08_c::EntryKiller
 ================
 */
-#ifdef NON_MATCHING // 004b5af0 EntryKiller__10ccBoss08_cFi
 void ccBoss08_c::EntryKiller( int  )
 {
-    int i;                                   // s1
-    int alivedNum;                           // v0
-    ccBoss08KillerEye *eye;                  // s0
-    // TODO
+    int alivedNum = 0; // recorded by the debug info; nothing reads it
+    ccBoss08KillerEye *eye;
+    int i;
+
+    eye = m_killerEyeTbl;
+    for ( i = 0; i < 3; i++ )
+    {
+        if ( eye->CheckExit() )
+        {
+            eye->Generate();
+        }
+        eye++;
+    }
 }
-#endif
 
 /*
 ================
