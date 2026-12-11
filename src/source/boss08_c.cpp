@@ -31,6 +31,7 @@
 #include "system/thread.h"
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 
 static char *boss08cAnmTbl[23] =
 {
@@ -843,13 +844,30 @@ void ccBoss08_c::OnThinkSlaveAttack()
 ccBoss08_c::OnThinkWander
 ================
 */
-#ifdef NON_MATCHING // 004b4bc0 OnThinkWander__10ccBoss08_cFv
 void ccBoss08_c::OnThinkWander()
 {
-    int count;                               // s1
-    // TODO
+    int count;
+
+    count = actCount++;
+    if ( count >= 150 )
+    {
+        moveSpd = 0;
+        ChangeNextPattern();
+    }
+    else
+    {
+        if ( !IsValidArea( pos ) )
+        {
+            moveDirc = centerDirc;
+        }
+        else if ( count % 80 == 0 )
+        {
+            moveDirc = ccRandF( PI );
+        }
+        moveSpd = 30.0f;
+    }
+    dirc[2] = moveDirc;
 }
-#endif
 
 /*
 ================
@@ -1102,30 +1120,52 @@ void ccBoss08_c::SetupRefrectLaserPos()
 ccBoss08_c::ResetRefrectLaserPos
 ================
 */
-#ifdef NON_MATCHING // 004b6510 ResetRefrectLaserPos__10ccBoss08_cFv
 void ccBoss08_c::ResetRefrectLaserPos()
 {
-    int i;                                   // s0
-    ccBoss08Eye *eye;                        // v0
-    // TODO
+    int i;
+    ccBoss08Eye *eye;
+
+    eye = (ccBoss08Eye *)slaveCtrl[0];
+    for ( i = 0; i < 16; i++ )
+    {
+        // retail never advances eye: every pass copies the first eye's position
+        sceVu0CopyVector( eye->pos, eye->actPos );
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08_c::CalcLaserTurningPoints
 ================
 */
-#ifdef NON_MATCHING // 004b6570 CalcLaserTurningPoints__10ccBoss08_cFPP6ccCharPi
 void ccBoss08_c::CalcLaserTurningPoints( ccChar * *chTbl, int *ptNum )
 {
-    int indexTbl[16];                        // sp+80
-    int index;                               // a1
-    ccBoss08Eye *eye;                        // v0
-    int num;                                 // s0
-    // TODO
+    int indexTbl[16];
+    int index;
+    int num;
+    ccBoss08Eye *eye;
+
+    eye = (ccBoss08Eye *)slaveCtrl[0];
+    num = abs( ccRand() ) % 3 + 3;
+    *ptNum = num;
+    memset( indexTbl, 0, sizeof( indexTbl ) );
+    while ( num-- )
+    {
+        index = abs( ccRand() % 16 );
+        if ( indexTbl[index] )
+        {
+            for ( index = 0; index < 16; index++ )
+            {
+                if ( !indexTbl[index] )
+                {
+                    break;
+                }
+            }
+        }
+        indexTbl[index] = 1;
+        *chTbl++ = &eye[index];
+    }
 }
-#endif
 
 /*
 ================
