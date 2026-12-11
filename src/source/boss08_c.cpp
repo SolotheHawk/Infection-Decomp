@@ -1242,26 +1242,102 @@ void ccBoss08_c::CalcTeraLaserPos()
 ccBoss08_c::SetupRefrectLaserPos
 ================
 */
-#ifdef NON_MATCHING // 004b5f60 SetupRefrectLaserPos__10ccBoss08_cFv
 void ccBoss08_c::SetupRefrectLaserPos()
 {
-    int i;                                   // s0
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    float BR;                                // $f21
-    float rot;                               // $f20
-    float HD[4];                             // sp+208
-    float RT[3];                             // sp+224
-    ccBoss08Eye *eye;                        // v0
-    float mat[4][4];                         // sp+144
-    float offset[4];                         // sp+128
-    float p[4];                              // sp+112
-    float tposP[4];                          // sp+96
-    float tpos[4];                           // sp+80
-    // TODO
+    int i;
+    float tpos[4];
+    float tposP[4];
+    float p[4];
+    float offset[4];
+    float mat[4][4];
+    ccBoss08Eye *eye = (ccBoss08Eye *)slaveCtrl[0];
+    float RT[3] = { 1000.0f, 1500.0f, 2000.0f };
+    float HD[4] = { 1000.0f, 2000.0f, 1000.0f, 250.0f };
+    float rot;
+    float BR;
+
+    for ( i = 0; i < 16; i++ )
+    {
+        sceVu0CopyVector( eye[i].actPos, eye[i].pos );
+    }
+    sceVu0CopyVector( tpos, targetPos );
+    ccTransPosW2P( tposP, tpos );
+    BR = targetDirc - PI;
+    if ( BR < -PI )
+    {
+        BR += 6.2831855f;
+    }
+    rot = BR - 1.5707964f;
+    if ( rot < -PI )
+    {
+        rot += 6.2831855f;
+    }
+    for ( i = 0; i < 3; i++ )
+    {
+        ccVu0ClearVector( offset );
+        sceVu0UnitMatrix( mat );
+        offset[0] = RT[0];
+        offset[2] = HD[1];
+        sceVu0RotMatrixZ( mat, mat, rot );
+        sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( p, tposP, offset );
+        ccTransPosP2W( p, p );
+        sceVu0CopyVector( eye[i].pos, p );
+        rot += 1.5707964f;
+        if ( rot > PI )
+        {
+            rot -= 6.2831855f;
+        }
+    }
+    rot = BR - 1.5707964f;
+    if ( rot < -PI )
+    {
+        rot += 6.2831855f;
+    }
+    for ( i = 3; i < 8; i++ )
+    {
+        ccVu0ClearVector( offset );
+        sceVu0UnitMatrix( mat );
+        offset[0] = RT[1];
+        offset[2] = HD[2];
+        sceVu0RotMatrixZ( mat, mat, rot );
+        sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( p, tposP, offset );
+        ccTransPosP2W( p, p );
+        sceVu0CopyVector( eye[i].pos, p );
+        rot += 0.7853982f;
+        if ( rot > PI )
+        {
+            rot -= 6.2831855f;
+        }
+    }
+    sceVu0CopyVector( p, tpos );
+    rot = BR - 1.5707964f;
+    if ( rot < -PI )
+    {
+        rot += 6.2831855f;
+    }
+    for ( i = 8; i < 16; i++ )
+    {
+        ccVu0ClearVector( offset );
+        sceVu0UnitMatrix( mat );
+        offset[0] = RT[2];
+        offset[2] = HD[3];
+        sceVu0RotMatrixZ( mat, mat, rot );
+        sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( p, tposP, offset );
+        ccTransPosP2W( p, p );
+        sceVu0CopyVector( eye[i].pos, p );
+        rot += 0.44879895f;
+        if ( rot > PI )
+        {
+            rot -= 6.2831855f;
+        }
+    }
 }
-#endif
 
 /*
 ================
