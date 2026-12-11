@@ -103,6 +103,8 @@ public:
     // invented names: take a character's position and direction (retail inlines them)
     void _CopyPos( ccChar *ch ) { sceVu0CopyVector( pos, ch->pos ); }
     void _CopyDirc( ccChar *ch ) { sceVu0CopyVector( dirc, ch->dirc ); }
+    // invented name: which slave the next slave attack uses (retail finishes the index step before the store)
+    void _SetAttackSlave( int n ) { m_attackSlave = n; }
     ccBoss08_c();
     static ccBoss08_c *cmn_thisPtr;
 

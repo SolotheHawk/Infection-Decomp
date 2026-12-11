@@ -352,36 +352,104 @@ void ccBoss08_c::SetPatternMode( int m )
 ccBoss08_c::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 004b26c0 ExecPatternIndex__10ccBoss08_cFPii
 int ccBoss08_c::ExecPatternIndex( int *_patTbl, int _index )
 {
-    int i;                                   // s1
-    ccBoss08KillerEye *eye;                  // v0
-    int slave;                               // v0
-    short an;                                // v0
-    int af;                                  // v0
-    int pattern;                             // s1
-    int index;                               // s0
-    // TODO
+    int index;
+    int pattern;
+    // the debug info records these three; nothing reads them
+    int af = 0;
+    short an = 0;
+    int slave = 0;
+    int i;
+    ccBoss08KillerEye *eye;
+
+    index = _index;
+    {
+  top:
+        pattern = _patTbl[index++];
+        moveSpd = 0;
+        ccVu0ClearVector( moveVector );
+        if ( pattern == -1 )
+        {
+            pattern = _patTbl[0];
+            index = 1;
+        }
+        patNum = pattern;
+        OffPauseSlave();
+        switch ( pattern )
+        {
+        case 18:
+            _SetAttackSlave( _patTbl[index++] );
+            ChangeAction( 21, 3, 1 );
+            break;
+        case 16:
+            OnPauseSlave();
+            ChangeAction( 5, 3, 1 );
+            break;
+        case 14:
+            OnPauseSlave();
+            ChangeAction( 3, 3, 1 );
+            break;
+        case 15:
+            OnPauseSlave();
+            ChangeAction( 4, 3, 1 );
+            break;
+        case 17:
+            eye = m_killerEyeTbl;
+            for ( i = 0; i < 3; i++ )
+            {
+                if ( !eye[i].CheckExit() )
+                {
+                    goto top;
+                }
+            }
+            ChangeAction( 20, 3, 1 );
+            break;
+        case 1:
+            ChangeAction( 6, 3, 1 );
+            break;
+        default:
+            index = ccBoss::ExecPatternIndex( _patTbl, _index );
+            break;
+        }
+        return index;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss08_c::OnMagicCamera
 ================
 */
-#ifdef NON_MATCHING // 004b2990 OnMagicCamera__10ccBoss08_cFPfPfPfi
 void ccBoss08_c::OnMagicCamera( float *vp, float *d, float *offset, int id )
 {
-    float cpP[4];                            // sp+208
-    float vpP[4];                            // sp+192
-    float op[4];                             // sp+176
-    float cp[4];                             // sp+160
-    float mat[4][4];                         // sp+96
-    // TODO
+    float mat[4][4];
+    float cp[4];
+    float op[4];
+    float vpP[4];
+    float cpP[4];
+
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+    sceVu0RotMatrixX( mat, mat, d[0] );
+    sceVu0RotMatrixY( mat, mat, d[1] );
+    sceVu0RotMatrixZ( mat, mat, d[2] );
+    sceVu0ApplyMatrix( op, mat, offset );
+    ccTransPosW2P( vpP, vp );
+    sceVu0AddVector( cpP, op, vpP );
+    ccTransPosP2W( cp, cpP );
+    if ( id == 3 )
+    {
+        changeCamera( 3 );
+        cameraSetPos( cp, 3 );
+        cameraSetView( vp, 3 );
+    }
+    else if ( bossCam && id == 2 )
+    {
+        bossCam->SetMode( 5, 0.0f, 0, 0 );
+        bossCam->SetFreeCamPosView( cp, vp );
+    }
 }
-#endif
 
 /*
 ================
