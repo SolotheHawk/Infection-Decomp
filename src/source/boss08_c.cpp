@@ -2005,18 +2005,93 @@ void ccBoss08KillerEye::OnThinkGenerate()
 ccBoss08KillerEye::OnThinkBodyPress
 ================
 */
-#ifdef NON_MATCHING // 004b8730 OnThinkBodyPress__17ccBoss08KillerEyeFv
 void ccBoss08KillerEye::OnThinkBodyPress()
 {
-    int count;                               // s1
-    float tposP[4];                          // sp+192
-    float mat[4][4];                         // sp+128
-    // int count;                               // v0 (listed again: an inner block's local of the same name)
-    // float tposP[4];                          // sp+112 (listed again: an inner block's local of the same name)
-    // float mat[4][4];                         // sp+48 (listed again: an inner block's local of the same name)
-    // TODO
+    switch ( actProccess )
+    {
+    case 0:
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            targetChar = SelectTarget( 0, 999999.0f );
+            if ( !targetChar )
+            {
+                ChangeNextPattern();
+                break;
+            }
+            CalcTargetInfo();
+        }
+        sceVu0CopyVector( actPos, pos );
+        EraseCmndTarget();
+        ccSeOn( 64 );
+        actProccess++;
+        break;
+    case 1:
+    {
+        float mat[4][4];
+        float tposP[4];
+        int count;
+
+        targetChar->EntryAffect( this, 5, 0, 0, 0 );
+        ccTransPosW2P( tposP, targetPos );
+        ccVu0ClearVector( moveVector );
+        moveVector[0] = 50.0f;
+        dirc[1] = atan2f( posP[2] - tposP[2], ccGetDist( posP, tposP ) );
+        dirc[2] = ccGetDirc( posP, tposP );
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixY( mat, mat, dirc[1] );
+        sceVu0RotMatrixZ( mat, mat, dirc[2] );
+        sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+        sceVu0ApplyMatrix( moveVector, mat, moveVector );
+        count = actCount++;
+        if ( count & 1 )
+        {
+            EntryAfterImage( &m_eai );
+        }
+        if ( pos[2] <= targetPos[2] )
+        {
+            sceVu0CopyVector( pos, targetPos );
+            sceVu0CopyVector( posP, tposP );
+            ccBossSkillDamage( this, targetChar, 60 );
+            ccSeOn( 63 );
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    }
+    case 2:
+    {
+        float mat[4][4];
+        float tposP[4];
+        int count;
+
+        targetChar->EntryAffect( this, 5, 0, 0, 0 );
+        ccTransPosW2P( tposP, actPos );
+        dirc[1] = atan2f( posP[2] - tposP[2], ccGetDist( posP, tposP ) );
+        dirc[2] = ccGetDirc( posP, tposP );
+        ccVu0ClearVector( moveVector );
+        moveVector[0] = 50.0f;
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixY( mat, mat, dirc[1] );
+        sceVu0RotMatrixZ( mat, mat, dirc[2] );
+        sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+        sceVu0ApplyMatrix( moveVector, mat, moveVector );
+        count = actCount++;
+        ccTransPosW2P( tposP, actPos );
+        if ( count & 1 )
+        {
+            EntryAfterImage( &m_eai );
+        }
+        if ( ccGetDist3D( posP, tposP ) <= 60.0f )
+        {
+            sceVu0CopyVector( pos, actPos );
+            sceVu0CopyVector( posP, tposP );
+            EntryCmndTarget();
+            ChangeNextPattern();
+        }
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
