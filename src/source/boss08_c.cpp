@@ -106,6 +106,26 @@ inline void ccBoss08_c::_EntryEyeTargets()
     }
 }
 
+// invented name: the camera position at the offset (x, 0, z), turned by d,
+// from base
+inline void ccBoss08_c::_CalcCamPos( float *cp, float *base, float d, float x, float z )
+{
+    float ep[4];
+    float mat[4][4];
+    float vpP[4];
+
+    ccVu0ClearVector( ep );
+    ep[0] = x;
+    ep[2] = z;
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+    sceVu0RotMatrixZ( mat, mat, d );
+    sceVu0ApplyMatrix( ep, mat, ep );
+    ccTransPosW2P( vpP, base );
+    sceVu0AddVector( cp, vpP, ep );
+    ccTransPosP2W( cp, cp );
+}
+
 /*
 ================
 ccThBoss08cDelete
@@ -640,21 +660,92 @@ void ccBoss08_c::OnThinkDataDrain()
 ccBoss08_c::OnThinkEntryEye
 ================
 */
-#ifdef NON_MATCHING // 004b3100 OnThinkEntryEye__10ccBoss08_cFv
 void ccBoss08_c::OnThinkEntryEye()
 {
-    float v[4];                              // sp+160
-    float d;                                 // $f20
-    float vp[4];                             // sp+144
-    float cp[4];                             // sp+128
-    float ep[4];                             // sp+112
-    // float d;                                 // $f20 (listed again: an inner block's local of the same name)
-    // float vp[4];                             // sp+96 (listed again: an inner block's local of the same name)
-    // float cp[4];                             // sp+80 (listed again: an inner block's local of the same name)
-    int count;                               // v0
-    // TODO
+    int count;
+
+    count = actCount++;
+    switch ( actProccess )
+    {
+    case 0:
+    {
+        float cp[4];
+        float vp[4];
+        float d;
+        float ep[4];
+
+        LockPlayer( 1 );
+        _EraseEyeTargets();
+        EraseCmndTarget();
+        dirc[2] = centerDirc;
+        d = dirc[2] - 0.7853982f;
+        if ( d < -3.1415927f )
+        {
+            d += 6.2831855f;
+        }
+        else if ( d > 3.1415927f )
+        {
+            d -= 6.2831855f;
+        }
+        sceVu0ApplyMatrix( vp, anm->lwMatrix, dmyEye->pos );
+        _CalcCamPos( cp, vp, d, 1500.0f, -100.0f );
+        bossCam->SetMode( 5, 0.0f, 0, 0 );
+        bossCam->SetFreeCamPosView( cp, vp );
+        sceVu0ApplyMatrix( ep, anm->lwMatrix, dmyEye->pos );
+        ccBossEffGenerateEyeCreate( ep );
+        EntryKiller( 3 );
+        actCount = 0;
+        actProccess++;
+        break;
+    }
+    case 1:
+    {
+        float cp[4];
+        float vp[4];
+        float d;
+        float v[4];
+
+        if ( count >= 90 )
+        {
+            if ( count == 90 )
+            {
+                d = dirc[2] - 0.5235988f;
+                if ( d < -3.1415927f )
+                {
+                    d += 6.2831855f;
+                }
+                sceVu0CopyVector( vp, pos );
+                vp[2] = 200.0f;
+                _CalcCamPos( cp, pos, d, 2000.0f, 50.0f );
+                bossCam->SetFreeCamPosView( cp, vp );
+            }
+            else if ( count == 220 )
+            {
+                actProccess++;
+                actCount = 0;
+                return;
+            }
+            sceVu0CopyVector( cp, bossCam->CamPos );
+            ccVu0ClearVector( v );
+            d = dirc[2];
+            _CalcCamPos( v, v, d, 6.6666665f, 0.0f );
+            sceVu0AddVector( cp, cp, v );
+            if ( bossCam->ResetFlg == 5 )
+            {
+                sceVu0CopyVector( bossCam->CamPos, cp );
+            }
+        }
+        break;
+    }
+    case 2:
+        UnlockPlayer();
+        _EntryEyeTargets();
+        EntryCmndTarget();
+        bossCam->SetMode( 6, 0.0f, 0, 0 );
+        ChangeNextPattern();
+        break;
+    }
 }
-#endif
 
 /*
 ================
