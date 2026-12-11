@@ -38,6 +38,7 @@ public:
     // invented names: take a character's position and direction (retail inlines them)
     void _CopyPos( ccChar *ch ) { sceVu0CopyVector( pos, ch->pos ); }
     void _CopyDirc( ccChar *ch ) { sceVu0CopyVector( dirc, ch->dirc ); }
+    void _SetShotMove( float *r, float v, int rnd ); // invented: inline, boss08_c.cpp
 
     int m_pauseFlag;                             // 0x29350
     ccIBossEff *m_bossEff;                       // 0x29354

@@ -1982,21 +1982,151 @@ void ccBoss08KillerEye::OnThinkNeutral()
     }
 }
 
+// invented name: throws the eye along r at speed v and gives it a spin from
+// the random number
+inline void ccBoss08KillerEye::_SetShotMove( float *r, float v, int rnd )
+{
+    float d[4];
+    float mat[4][4];
+
+    ccVu0ClearVector( d );
+    d[0] = 1.0f;
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixX( mat, mat, r[0] );
+    sceVu0RotMatrixY( mat, mat, -r[1] );
+    sceVu0RotMatrixZ( mat, mat, r[2] );
+    sceVu0ApplyMatrix( d, mat, d );
+    sceVu0ScaleVector( moveVector, d, v );
+    m_rotSpeed[0] = ( rnd >> 4 ) & 0xf000;
+    m_rotSpeed[2] = ( rnd >> 8 ) & 0xf000;
+}
+
 /*
 ================
 ccBoss08KillerEye::OnThinkGenerate
 ================
 */
-#ifdef NON_MATCHING // 004b7f40 OnThinkGenerate__17ccBoss08KillerEyeFv
+#ifdef NON_MATCHING // 004b7f40 OnThinkGenerate__17ccBoss08KillerEyeFv OPEN: 9 of 506 words, register/schedule: retail keeps the faded transparency t in f21 and the direction copy in f20 (compiled swaps them) and adds the ACC in the other operand order (suba.s $f1,$f0); uninit finds no set; the table local is not in retail (an inlined helper may return it)
 void ccBoss08KillerEye::OnThinkGenerate()
 {
-    float r[4];                              // sp+80
-    float odds;                              // $f2
-    float d;                                 // $f1
-    float oddsTbl[3];                        // sp+272
-    float t;                                 // sp+288
-    int count;                               // s0
-    // TODO
+    float r[4];
+    float t;
+    int count;
+    int *tbl;
+
+    count = actCount++;
+    switch ( actProccess )
+    {
+    case 0:
+        ccVu0ClearVector( moveVector );
+        if ( count < 91 )
+        {
+            t = transparency;
+            t += 0.011111111f;
+            if ( t >= 1.0f )
+            {
+                t = 1.0f;
+            }
+            ccVu0ClearVector( moveVector );
+            ccCalcOffsetPos( moveVector, moveVector, dirc[2], 2.2222223f,
+                             0.0f );
+            transparency = t;
+            setTransparency = t;
+        }
+        else if ( count == 120 )
+        {
+            float odds;
+            float d;
+            float oddsTbl[3] = { -1.0f, 0.0f, 1.0f };
+
+            odds = oddsTbl[slaveID % 3];
+            d = PI / 2 + dirc[2] + PI / 4 * odds;
+            if ( d > PI )
+            {
+                d -= 2 * PI;
+            }
+            else if ( d < -PI )
+            {
+                d += 2 * PI;
+            }
+            ccVu0ClearVector( r );
+            r[2] = d;
+            count = rand() >> 3;
+            _SetShotMove( r, 30.0f, count );
+            actProccess++;
+            actCount = 0;
+        }
+        break;
+    case 1:
+        if ( moveVector[2] < -7.0f && pos[2] <= 50.0f )
+        {
+            pos[2] = 50.0f;
+            m_rotSpeed[0] = 0.8f * m_rotSpeed[0];
+            m_rotSpeed[2] = 0.8f * m_rotSpeed[2];
+            if ( abs( m_rotSpeed[0] ) < 16 )
+            {
+                m_rotSpeed[0] = 0;
+            }
+            if ( abs( m_rotSpeed[2] ) < 16 )
+            {
+                m_rotSpeed[2] = 0;
+            }
+            moveVector[0] *= 0.8f;
+            moveVector[1] *= 0.8f;
+            moveVector[2] *= -0.5f;
+            if ( fabs( moveVector[0] ) < 4.0 )
+            {
+                moveVector[0] = 0;
+            }
+            if ( fabs( moveVector[1] ) < 4.0 )
+            {
+                moveVector[1] = 0;
+            }
+            if ( fabs( moveVector[2] ) < 16.0 )
+            {
+                ccVu0ClearVector( moveVector );
+                actCount = 0;
+                actProccess++;
+                break;
+            }
+        }
+        moveVector[2] -= 4.0f;
+        dirc[0] = DEG2RAD( (short)( RAD2DEG( dirc[0] ) + m_rotSpeed[0] ) );
+        dirc[2] = DEG2RAD( (short)( RAD2DEG( dirc[2] ) + m_rotSpeed[2] ) );
+        break;
+    case 2:
+        if ( count >= 60 )
+        {
+            ccSetDirc( &dirc[2], targetDirc, 256 );
+            ccSetDirc( &dirc[0], atan2f( posP[2] - targetPosP[2],
+                                         ccGetDist( posP, targetPosP ) ),
+                       256 );
+            ccSetDist( &pos[2], 200.0f, 0.05f );
+            if ( count >= 90 )
+            {
+                switch ( slaveID % 3 )
+                {
+                case 0:
+                    tbl = boss08KillerEyeActTbl;
+                    break;
+                case 1:
+                    tbl = boss08DownnerEyeActTbl;
+                    break;
+                case 2:
+                    tbl = boss08RipsEyeActTbl;
+                    break;
+                }
+                SetPatternTbl( tbl );
+                patIndex = ExecPatternIndex( tbl, 0 );
+                OnDraw();
+                OffExit();
+                OnBodyHit();
+                ccEntryCmnd( this );
+                HP = maxHP;
+            }
+        }
+        break;
+    }
 }
 #endif
 
