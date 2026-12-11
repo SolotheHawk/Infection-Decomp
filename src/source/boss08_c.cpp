@@ -867,16 +867,70 @@ void ccBoss08_c::OnThinkTeraLaser()
 ccBoss08_c::OnThinkSlaveAttack
 ================
 */
-#ifdef NON_MATCHING // 004b4950 OnThinkSlaveAttack__10ccBoss08_cFv
+#ifdef NON_MATCHING // 004b4950 OnThinkSlaveAttack__10ccBoss08_cFv OPEN: 5 of 155 words, register/schedule: retail keeps the constant 1 in v1 (flag store and mode compare) and this in a0; compiled puts it in a0
 void ccBoss08_c::OnThinkSlaveAttack()
 {
-    int id;                                  // v0
-    int i;                                   // s2
-    int types[3];                            // sp+96
-    int slaveType;                           // v0
-    int bFind;                               // s1
-    ccBoss08KillerEye *eye;                  // s0
-    // TODO
+    ccBoss08KillerEye *eye;
+    int bFind;
+    int i;
+    int slaveType;
+
+    bFind = 0;
+    slaveType = m_attackSlave;
+    switch ( actProccess )
+    {
+    case 0:
+        m_pauseSlaveFlag = 1;
+        if ( m_slvAtkMode == 1 )
+        {
+            if ( checkPartyAnnihilation() || compulsionGameOver )
+            {
+                ExecPattern( 2, -1, 0, 0 );
+            }
+            else
+            {
+                actProccess++;
+            }
+        }
+        break;
+    case 1:
+        eye = m_killerEyeTbl;
+        if ( slaveType == -1 )
+        {
+            int id;
+            int types[3] = { 45, 47, 46 };
+
+            id = abs( ccRand() % 3 );
+            slaveType = types[id];
+        }
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( !eye->CheckExit() && eye->base->id == slaveType )
+            {
+                eye->Attack();
+                bFind = 1;
+                break;
+            }
+            eye++;
+        }
+        if ( bFind )
+        {
+            actProccess++;
+        }
+        else
+        {
+            m_pauseSlaveFlag = 0;
+            ChangeNextPattern();
+        }
+        break;
+    case 2:
+        if ( m_slvAtkMode == 1 )
+        {
+            m_pauseSlaveFlag = 0;
+            ChangeNextPattern();
+        }
+        break;
+    }
 }
 #endif
 
