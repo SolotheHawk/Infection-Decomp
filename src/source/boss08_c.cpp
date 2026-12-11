@@ -1070,24 +1070,77 @@ void ccBoss08_c::EntryKiller( int  )
 ccBoss08_c::CalcTeraLaserPos
 ================
 */
-#ifdef NON_MATCHING // 004b5b80 CalcTeraLaserPos__10ccBoss08_cFv
 void ccBoss08_c::CalcTeraLaserPos()
 {
-    int i;                                   // s0
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    float rot;                               // $f20
-    float HD[4];                             // sp+192
-    float RT[3];                             // sp+208
-    ccBoss08Eye *eye;                        // v0
-    float mat[4][4];                         // sp+128
-    float offset[4];                         // sp+112
-    float p[4];                              // sp+96
-    float tposP[4];                          // sp+80
-    float tpos[4];                           // sp+64
-    // TODO
+    float tpos[4];
+    float tposP[4];
+    float p[4];
+    float offset[4];
+    float mat[4][4];
+    int i;
+    float rot;
+    ccBoss08Eye *eye = (ccBoss08Eye *)slaveCtrl[0];
+    float RT[3] = { 1000.0f, 1500.0f, 2000.0f };
+    float HD[4] = { 1000.0f, 750.0f, 500.0f, 250.0f };
+
+    sceVu0CopyVector( tpos, targetPos );
+    ccTransPosW2P( tposP, tpos );
+    rot = 0.0f;
+    for ( i = 0; i < 3; i++ )
+    {
+        ccVu0ClearVector( offset );
+        sceVu0UnitMatrix( mat );
+        offset[0] = RT[0];
+        offset[2] = HD[1];
+        sceVu0RotMatrixZ( mat, mat, rot );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( p, tposP, offset );
+        ccTransPosP2W( p, p );
+        sceVu0CopyVector( eye[i].pos, p );
+        rot += 2.0943952f;
+        if ( rot > PI )
+        {
+            rot -= 6.2831855f;
+        }
+    }
+    rot = 0.0f;
+    for ( i = 3; i < 8; i++ )
+    {
+        ccVu0ClearVector( offset );
+        sceVu0UnitMatrix( mat );
+        offset[0] = RT[1];
+        offset[2] = HD[2];
+        sceVu0RotMatrixZ( mat, mat, rot );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( p, tposP, offset );
+        ccTransPosP2W( p, p );
+        sceVu0CopyVector( eye[i].pos, p );
+        rot += 1.2566371f;
+        if ( rot > PI )
+        {
+            rot -= 6.2831855f;
+        }
+    }
+    sceVu0CopyVector( p, tpos );
+    rot = 0.0f;
+    for ( i = 8; i < 16; i++ )
+    {
+        ccVu0ClearVector( offset );
+        sceVu0UnitMatrix( mat );
+        offset[0] = RT[2];
+        offset[2] = HD[3];
+        sceVu0RotMatrixZ( mat, mat, rot );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( p, tposP, offset );
+        ccTransPosP2W( p, p );
+        sceVu0CopyVector( eye[i].pos, p );
+        rot += 0.7853982f;
+        if ( rot > PI )
+        {
+            rot -= 6.2831855f;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -1681,11 +1734,33 @@ void ccBoss08KillerEye::OnThinkBodyPress()
 ccBoss08KillerEye::OnThinkDead
 ================
 */
-#ifdef NON_MATCHING // 004b8b80 OnThinkDead__17ccBoss08KillerEyeFv
 void ccBoss08KillerEye::OnThinkDead()
 {
-    float t;                                 // sp+32
-    // TODO
+    float t;
+
+    switch ( actProccess )
+    {
+    case 0:
+        ccVu0ClearVector( moveVector );
+        moveSpd = 0;
+        m_bossEff = ccBossEffRootDrainCreate( pos );
+        ccDeleteCmnd( this );
+        actProccess++;
+        break;
+    case 1:
+        t = transparency;
+        t -= 0.016666668f;
+        if ( t <= 0.0f )
+        {
+            t = 0.0f;
+        }
+        transparency = t;
+        setTransparency = t;
+        if ( !ccBossEffRunning( m_bossEff ) )
+        {
+            OnExit();
+        }
+        break;
+    }
 }
-#endif
 
