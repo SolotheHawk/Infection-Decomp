@@ -1188,7 +1188,7 @@ void ccBoss08_c::OnThinkTeraLaser()
 ccBoss08_c::OnThinkSlaveAttack
 ================
 */
-#ifdef NON_MATCHING // 004b4950 OnThinkSlaveAttack__10ccBoss08_cFv OPEN: 5 of 155 words, register/schedule: retail keeps the constant 1 in v1 (flag store and mode compare) and this in a0; compiled puts it in a0
+#ifdef NON_MATCHING // 004b4950 OnThinkSlaveAttack__10ccBoss08_cFv OPEN: 5 of 155 words, register/schedule: retail keeps the constant 1 in v1 (flag store and mode compare) and loads m_slvAtkMode into a0; compiled swaps them (permuter's only exact states read m_slvAtkMode into a temporary retail's debug info does not record: an inline helper not found)
 void ccBoss08_c::OnThinkSlaveAttack()
 {
     ccBoss08KillerEye *eye;
@@ -1689,7 +1689,7 @@ void ccBoss08_c::CalcTeraLaserPos()
         }
     }
     rot = 0.0f;
-    for ( i = 3; i < 8; i++ )
+    for ( int i = 3; i < 8; i++ )
     {
         ccVu0ClearVector( offset );
         sceVu0UnitMatrix( mat );
@@ -1708,7 +1708,7 @@ void ccBoss08_c::CalcTeraLaserPos()
     }
     sceVu0CopyVector( p, tpos );
     rot = 0.0f;
-    for ( i = 8; i < 16; i++ )
+    for ( int i = 8; i < 16; i++ )
     {
         ccVu0ClearVector( offset );
         sceVu0UnitMatrix( mat );
@@ -1762,7 +1762,7 @@ void ccBoss08_c::SetupRefrectLaserPos()
     {
         rot += 6.2831855f;
     }
-    for ( i = 0; i < 3; i++ )
+    for ( int i = 0; i < 3; i++ )
     {
         ccVu0ClearVector( offset );
         sceVu0UnitMatrix( mat );
@@ -1785,7 +1785,7 @@ void ccBoss08_c::SetupRefrectLaserPos()
     {
         rot += 6.2831855f;
     }
-    for ( i = 3; i < 8; i++ )
+    for ( int i = 3; i < 8; i++ )
     {
         ccVu0ClearVector( offset );
         sceVu0UnitMatrix( mat );
@@ -1809,7 +1809,7 @@ void ccBoss08_c::SetupRefrectLaserPos()
     {
         rot += 6.2831855f;
     }
-    for ( i = 8; i < 16; i++ )
+    for ( int i = 8; i < 16; i++ )
     {
         ccVu0ClearVector( offset );
         sceVu0UnitMatrix( mat );
