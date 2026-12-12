@@ -9,6 +9,8 @@ source/boss01.cpp	OnThinkChase__8ccBoss01Fv	4
 source/boss01.cpp	OnThinkEpitaphWave__8ccBoss01Fv	3
 source/boss01.cpp	OnThinkRandDrive__8ccBoss01Fv	20
 source/boss01.cpp	OnWaveAtk__8ccBoss01Fv	3,10
+source/boss02.cpp	AllAttack__8ccBoss02Fv	7,9
+source/boss02.cpp	Pattern06__8ccBoss02Fv	2
 source/boss04.cpp	__ct__8ccBoss04Fv	3,5,7
 source/boss04.cpp	OnThinkDead__8ccBoss04Fv	2
 source/boss04.cpp	OnThinkDmg__8ccBoss04Fv	1

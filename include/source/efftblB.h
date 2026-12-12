@@ -25,6 +25,7 @@ extern ccParticleGeneratorParam MagicSquareGenerator[];
 extern ccParticleForceFieldParam MagicSquareForceField[];
 struct ccParticleGeneratorParam;
 extern ccParticleGeneratorParam g_IceSmokeGenerator;
+extern ccParticleGeneratorParam TornadoGenerator;
 extern ccParticleForceFieldParam g_IceSmokeForceField[];
 extern ccParticleGeneratorParam g_energyChargeGenerator[];
 extern ccParticleForceFieldParam g_energyChargeForceField[];

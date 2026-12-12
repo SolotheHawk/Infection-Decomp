@@ -70,9 +70,6 @@ short Skill_DOWNER_INIS[12] =
     163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174,
 };
 
-// needs a declaration in efftblB.h (orchestrator): retail's debug info records it as a boss02 reference
-extern ccParticleGeneratorParam TornadoGenerator;
-
 ccBoss02 *ccBoss02::THIS;
 
 // invented name: the parameter block of a boss
@@ -1496,7 +1493,6 @@ void ccBoss02::Pattern05( int dist )
 ccBoss02::Pattern06
 ================
 */
-#ifdef NON_MATCHING // 00482d30 Pattern06__8ccBoss02Fv OPEN: 4 of 99 words, register/schedule: float-load order only; uninit set "flagged 2" makes it exact
 void ccBoss02::Pattern06()
 {
     moveDirc = targetDirc;
@@ -1515,7 +1511,6 @@ void ccBoss02::Pattern06()
         Enyint = 30;
     }
 }
-#endif
 
 /*
 ================
@@ -2405,7 +2400,6 @@ void ccBoss02::EnemyAttack()
 ccBoss02::AllAttack
 ================
 */
-#ifdef NON_MATCHING // 00485530 AllAttack__8ccBoss02Fv OPEN: 216 of 351 words, register/schedule: float-load order only (EntryFlash arguments); uninit set 7,9 makes it exact
 void ccBoss02::AllAttack()
 {
     int aws;
@@ -2500,7 +2494,6 @@ void ccBoss02::AllAttack()
         break;
     }
 }
-#endif
 
 /*
 ================
