@@ -1,0 +1,987 @@
+// boss02.cpp -- ccBoss02: the second boss, and its three summoning slaves
+
+#include "source/boss02.h"
+#include "source/areab0.h"
+#include "source/bosscam.h"
+#include "source/bosseff.h"
+#include "source/calc.h"
+#include "source/camera.h"
+#include "source/effect.h"
+#include "source/effect2.h"
+#include "source/gamectrl.h"
+#include "source/mother.h"
+#include "source/particle.h"
+#include "source/player.h"
+#include "source/skill.h"
+#include "source/sndlib.h"
+#include "source/roottown.h"
+#include "source/world_man.h"
+#include "system/libccs2.h"
+#include "system/system.h"
+#include "system/thread.h"
+#include <math.h>
+#include <stdlib.h>
+
+static char *boss02AnmTbl[15] =
+{
+    "ANM_ex21nut0", "ANM_ex21dmg0", "ANM_ex21dmg0", "ANM_ex21nut0",
+    "ANM_ex21nut0", 0, 0, "ANM_ex21dmg0",
+    0, 0, 0, 0,
+    "ANM_ex2xnut0", 0, "ANM_ex2xdea0",
+};
+
+// the pattern tables: see ccBoss::ExecPatternIndex for the codes
+int Pattern[150] =
+{
+    6, 3, 25, 2, 11, 200, 7, 16, 26, 5, 1, 16, 3, 25, 27, 20,
+    0, 26, 13, 25, 27, 20, 0, 26, 1, 16, 8, 5, 25, 27, 20, 0,
+    26, 4, 25, 2, 11, 200, 7, 16, 26, 29, 1, 25, 27, 10, 28, 19,
+    26, 6, 3, 1, 16, 5, 25, 10, 17, 26, 6, 1, 16, 6, 25, 2,
+    11, 200, 7, 16, 26, 4, 25, 27, 20, 0, 26, 1, 25, 27, 10, 28,
+    19, 26, 6, 1, 5, 21, 13, 25, 2, 11, 200, 7, 16, 26, 3, 25,
+    27, 20, 0, 26, 1, 6, 29, 1, 16, 4, 1, 25, 27, 10, 28, 19,
+    26, 6, 1, 5, 25, 27, 20, 0, 26, 16, 3, 1, 16, 21, 3, 1,
+    25, 27, 10, 28, 19, 26, 6, 25, 2, 11, 400, 7, 26, 6, 5, 25,
+    10, 17, 26, 6, 29, 30,
+};
+
+int EPITAPH_Pattern[53] =
+{
+    5, 1, 25, 27, 20, 0, 26, 5, 3, 2, 3, 16, 5, 4, 25, 27,
+    20, 0, 26, 3, 1, 16, 3, 1, 25, 2, 11, 200, 7, 16, 26, 3,
+    25, 27, 20, 0, 26, 2, 4, 5, 9, 25, 2, 11, 200, 7, 16, 26,
+    1, 4, 13, 16, 29,
+};
+
+short Skill_VARIOUS_INIS[7] = { 156, 157, 158, 159, 160, 161, 162 };
+
+short Skill_DOWNER_INIS[12] =
+{
+    163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174,
+};
+
+ccBoss02 *ccBoss02::THIS;
+
+// invented name: the parameter block of a boss
+static inline ccBossParam *ccBoss02Param( ccChar *ch )
+{
+    return (ccBossParam *)ch->personality;
+}
+
+// invented name: sets the blur's rotation (sibling of ccSetBossBlurScale)
+static inline void ccSetBossBlurRot( ccBossBlur *blur, float rot )
+{
+    blur->m_rot = rot;
+}
+
+// invented names: take a character's position and direction
+inline void ccBoss02::_CopyPos( ccChar *ch )
+{
+    sceVu0CopyVector( pos, ch->pos );
+}
+
+inline void ccBoss02::_CopyDirc( ccChar *ch )
+{
+    sceVu0CopyVector( dirc, ch->dirc );
+}
+
+/*
+================
+ccThBoss02Delete
+================
+*/
+static void ccThBoss02Delete( void *bs )
+{
+    delete (ccBoss02 *)bs;
+}
+
+/*
+================
+ccThBoss02
+================
+*/
+void ccThBoss02( ccTscb *tscb )
+{
+    ccBoss02 *bs;
+
+    tscb->name = "BOSS02";
+    bs = new ccBoss02;
+    tscb->func = ccThBoss02Delete;
+    tscb->tmng = bs;
+    tscb->param[1] = (int)bs;
+    do
+    {
+        tscb->Breath( 1 );
+        bs->Main();
+    } while ( !bs->CheckExit() );
+    tscb->param[0] = 1;
+    while ( 1 )
+    {
+        tscb->Breath( 1 );
+    }
+}
+
+/*
+================
+ccBoss02::ccBoss02
+================
+*/
+ccBoss02::ccBoss02()
+{
+    ccDummyPosChunk *dmy;
+    ccBoss02Slave *slv;
+    int PAT_NUM;
+    int Num;
+    int i;
+
+    ActionStartFlg = 0.0f;
+    m = 0.0f;
+    PosB = 0.0f;
+    PosA = 0.0f;
+    cou = 0;
+    DMGcou = 0;
+    endFlg = 1;
+    SubNO = 0;
+    NO = 0;
+    PFlg = 1;
+    AFcou = 0;
+    AFtiming = 3;
+    MoveFlg = 0;
+    MonsterID = 0;
+    Alpha = 1.0f;
+    ActionFlg = 0;
+    EntryFlg = 0;
+    bossCam = 0;
+    EPITAPH_FLG = 0;
+    ddFlg = 0;
+    Escape = 0;
+    PatEndFlg = 1;
+    ExSpinBackFlg = 0;
+    EscapeActCou = 0;
+    DmgWait = 500;
+    Dmgtime = 600;
+    DmgCount = maxHP;
+    BackStepDist = 0;
+    NowMode = 0;
+    LockTargetFlg = 2;
+    ccVu0ClearVector( InitVector );
+    targetPOS = &InitVector;
+    THIS = this;
+    MAXRangeX = 2200.0f;
+    MAXRangeY = 2200.0f;
+    Num = 0;
+    PAT_NUM = 150;
+    PatEndMode[0] = -1;
+    PatEndMode[1] = -1;
+    PatEndMode[2] = -1;
+    for ( i = 0; i < PAT_NUM; i++ )
+    {
+        if ( Pattern[i] == 29 )
+        {
+            PatEndMode[Num] = i;
+            Num++;
+        }
+    }
+    SetBaseParam( ccGetBossParam( 1 ), &param );
+    cheatHP = 1;
+    actAnmTbl = boss02AnmTbl;
+    OffExit();
+    OnDraw();
+    OnBodyHit();
+    OnCheatHP();
+    _CopyPos( plw.pw );
+    _CopyDirc( plw.pw );
+    pos[1] += 1500.0f;
+    pos[2] += 20.0f;
+    Hipos = pos[2];
+    InitBossCamera( 200.0f, 900.0f );
+    sceVu0CopyVector( bodyHit.pos, pos );
+    bodyHit.radius = base->width;
+    bodyHit.height = base->height;
+    bodyHit.type = base->type;
+    bodyHit.SetHitSW( 1 );
+    ccsc = ccStream::GetCCSAdrs( "x21" );
+    anm = new ccAnm;
+    anm->SetAnm( ccsc, "ANM_ex21nut0", 0 );
+    ChangeAction( 0, 0, 4 );
+    t.color = 0x187500;
+    t.colorAlpha = 30.0f;
+    t.colorSpd = 0.0f;
+    t.maxFrame = 80.0f;
+    t.transparency = 0.5f;
+    t.transSpd = -0.02f;
+    InitBossEffect( 30 );
+    InitAfterImage( anm, 40 );
+    InitStageEffect();
+    DefaultARGB = 0x30808080;
+    ExARGB = 0x60808080;
+    bossBlur = &_g_bossEffManager->m_blur;
+    ccStartBossBlur( bossBlur );
+    ccSetBossBlurColor( bossBlur, DefaultARGB );
+    ccSetBossBlurScale( bossBlur, 1.01f );
+    ccSetBossBlurRot( bossBlur, 0.02f );
+    ccVu0ClearVector( QuakeVector );
+    QuakeVector[0] = 5.0f;
+    QuakeVector[1] = 5.0f;
+    QuakeVector[2] = 5.0f;
+    anmw = new ccAnm;
+    anmw->SetAnm( ccscEff, "ANM_xx11wave", 0 );
+    slaveNum[0] = 3;
+    slaveCtrl[0] = new ccBoss02Slave[3];
+    slv = (ccBoss02Slave *)slaveCtrl[0];
+    for ( i = 0; i < 3; i++ )
+    {
+        slv->SetMaster( this, i );
+        slv->MyNo = i;
+        slv++;
+    }
+    dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunkAdrsF( "DMY_center01", 0 );
+    sceVu0CopyVector( vecCenter, dmy->pos );
+    ccTransPosW2P( vecCenterP, vecCenter );
+    bparam = ccBoss02Param( this );
+    bdata = ccGetBossParam( 1 );
+    ccEntryCmnd( this );
+}
+
+/*
+================
+ccBoss02::~ccBoss02
+================
+*/
+ccBoss02::~ccBoss02()
+{
+    delete clump;
+    delete anm;
+    delete anmw;
+    delete[] (ccBoss02Slave *)slaveCtrl[0];
+}
+
+/*
+================
+ccBoss02::Move
+================
+*/
+#ifdef NON_MATCHING // 0047f990 Move__8ccBoss02Fv
+void ccBoss02::Move()
+{
+    float spd;                               // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Action
+================
+*/
+#ifdef NON_MATCHING // 0047fad0 Action__8ccBoss02Fv
+void ccBoss02::Action()
+{
+    int pn;                                  // v0
+    int i;                                   // a1
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    float Z;                                 // sp+96
+    float tempPos[4];                        // sp+80
+    ccBoss02Slave *slv;                      // s1
+    int dirCou;                              // v0
+    unsigned char check;                     // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Main
+================
+*/
+#ifdef NON_MATCHING // 004809e0 Main__8ccBoss02Fv
+void ccBoss02::Main()
+{
+    int i;                                   // s1
+    ccChar *ch;                              // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Affect
+================
+*/
+#ifdef NON_MATCHING // 00480d90 Affect__8ccBoss02Fv
+void ccBoss02::Affect()
+{
+    int skillType;                           // v0
+    short skillID;                           // v0
+    short p0;                                // v0
+    short mhp;                               // v0
+    short hp;                                // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Think
+================
+*/
+#ifdef NON_MATCHING // 00481150 Think__8ccBoss02Fv
+void ccBoss02::Think()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::ResetData
+================
+*/
+#ifdef NON_MATCHING // 004815a0 ResetData__8ccBoss02Fv
+void ccBoss02::ResetData()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::ActionDecision
+================
+*/
+#ifdef NON_MATCHING // 004816e0 ActionDecision__8ccBoss02Fv
+void ccBoss02::ActionDecision()
+{
+    int CharFlg;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::ActionEnd
+================
+*/
+#ifdef NON_MATCHING // 00481be0 ActionEnd__8ccBoss02Fv
+void ccBoss02::ActionEnd()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::SwitchActionPattern
+================
+*/
+#ifdef NON_MATCHING // 00481c50 SwitchActionPattern__8ccBoss02Fi
+void ccBoss02::SwitchActionPattern( int pattern )
+{
+    float tempoff[4];                        // sp+80
+    ccParticleGenerator *gp;                 // v0
+    // float tempoff[4];                        // sp+64 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Pattern01
+================
+*/
+#ifdef NON_MATCHING // 00482810 Pattern01__8ccBoss02Fv
+void ccBoss02::Pattern01()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Pattern02
+================
+*/
+#ifdef NON_MATCHING // 004828d0 Pattern02__8ccBoss02Fv
+void ccBoss02::Pattern02()
+{
+    int SwitchFlg;                           // v0
+    float dd;                                // $f1
+    unsigned char Rand;                      // s1
+    float tp[4];                             // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Pattern03
+================
+*/
+#ifdef NON_MATCHING // 00482a80 Pattern03__8ccBoss02Fi
+void ccBoss02::Pattern03( int time )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Pattern05
+================
+*/
+#ifdef NON_MATCHING // 00482b30 Pattern05__8ccBoss02Fi
+void ccBoss02::Pattern05( int dist )
+{
+    float dd;                                // $f1
+    float tp[4];                             // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Pattern06
+================
+*/
+#ifdef NON_MATCHING // 00482d30 Pattern06__8ccBoss02Fv
+void ccBoss02::Pattern06()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Pattern07
+================
+*/
+#ifdef NON_MATCHING // 00482e50 Pattern07__8ccBoss02Fv
+void ccBoss02::Pattern07()
+{
+    float RotPoint;                          // $f20
+    float sub[4];                            // sp+128
+    float Test[4];                           // sp+112
+    float Mat[4][4];                         // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Pattern08
+================
+*/
+#ifdef NON_MATCHING // 00483180 Pattern08__8ccBoss02Fv
+void ccBoss02::Pattern08()
+{
+    int SwitchFlg;                           // v0
+    float tp[4];                             // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Pattern10
+================
+*/
+#ifdef NON_MATCHING // 00483450 Pattern10__8ccBoss02Fv
+void ccBoss02::Pattern10()
+{
+    float Zrot;                              // $f2
+    float APoint;                            // $f20
+    float RotPoint;                          // $f1
+    int WaitCount;                           // s0
+    float sub[4];                            // sp+144
+    float Test[4];                           // sp+128
+    float Mat[4][4];                         // sp+64
+    ccParticleGenerator *gp;                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Pattern11
+================
+*/
+#ifdef NON_MATCHING // 00483b00 Pattern11__8ccBoss02Fi
+void ccBoss02::Pattern11( int dist )
+{
+    float dd;                                // $f1
+    float tp[4];                             // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::SkillAttack
+================
+*/
+#ifdef NON_MATCHING // 00483d60 SkillAttack__8ccBoss02Fv
+void ccBoss02::SkillAttack()
+{
+    float Z;                                 // sp+80
+    float tempView[4];                       // sp+64
+    float tempPos[4];                        // sp+48
+    ccParticleGenerator *gp;                 // s1
+    int Skilltype;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::DataDrainAtk
+================
+*/
+#ifdef NON_MATCHING // 00484240 DataDrainAtk__8ccBoss02Fv
+void ccBoss02::DataDrainAtk()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::GetRndSkill_INIS
+================
+*/
+#ifdef NON_MATCHING // 004842b0 GetRndSkill_INIS__8ccBoss02Fi
+int ccBoss02::GetRndSkill_INIS( int atb )
+{
+    int NUM;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Checkstate
+================
+*/
+#ifdef NON_MATCHING // 00484360 Checkstate__8ccBoss02Fv
+void ccBoss02::Checkstate()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::CheckRange
+================
+*/
+#ifdef NON_MATCHING // 004843c0 CheckRange__8ccBoss02FPf
+unsigned char ccBoss02::CheckRange( float *pos )
+{
+    float MaxY;                              // sp+80
+    float MaxX;                              // $f22
+    float PY;                                // $f21
+    float PX;                                // $f20
+    unsigned char PosFlg;                    // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::RndTarget
+================
+*/
+#ifdef NON_MATCHING // 00484540 RndTarget__8ccBoss02Fv
+ccChar *ccBoss02::RndTarget()
+{
+    int n;                                   // a0
+    ccChar *pc;                              // v0
+    int CharFlg;                             // v0
+    int num;                                 // s0
+    int Retake;                              // s2
+    ccChar *target;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::ParticularCount
+================
+*/
+#ifdef NON_MATCHING // 00484680 ParticularCount__8ccBoss02Fv
+void ccBoss02::ParticularCount()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::SetCameraEyes
+================
+*/
+#ifdef NON_MATCHING // 00484730 SetCameraEyes__8ccBoss02Fv
+void ccBoss02::SetCameraEyes()
+{
+    float Yrot;                              // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::CharALLHold
+================
+*/
+#ifdef NON_MATCHING // 00484800 CharALLHold__8ccBoss02Fv
+void ccBoss02::CharALLHold()
+{
+    int i;                                   // s0
+    ccChar *ch;                              // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::LockTarget
+================
+*/
+#ifdef NON_MATCHING // 004848a0 LockTarget__8ccBoss02Fv
+void ccBoss02::LockTarget()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::UnLockTarget
+================
+*/
+#ifdef NON_MATCHING // 004848d0 UnLockTarget__8ccBoss02Fv
+void ccBoss02::UnLockTarget()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::DmgCheckCount
+================
+*/
+#ifdef NON_MATCHING // 00484900 DmgCheckCount__8ccBoss02Fv
+void ccBoss02::DmgCheckCount()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::MagicSquare
+================
+*/
+#ifdef NON_MATCHING // 00484bf0 MagicSquare__8ccBoss02Fv
+void ccBoss02::MagicSquare()
+{
+    int n;                                   // sp+92
+    float Z;                                 // sp+96
+    float ansVec[4];                         // sp+64
+    float tempView[4];                       // sp+48
+    float tempPos[4];                        // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::MagicDamage
+================
+*/
+#ifdef NON_MATCHING // 00485320 MagicDamage__8ccBoss02FPfi
+int ccBoss02::MagicDamage( float *, int mode )
+{
+    int flg;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::EnemyAttack
+================
+*/
+#ifdef NON_MATCHING // 00485440 EnemyAttack__8ccBoss02Fv
+void ccBoss02::EnemyAttack()
+{
+    unsigned char flg;                       // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::AllAttack
+================
+*/
+#ifdef NON_MATCHING // 00485530 AllAttack__8ccBoss02Fv
+void ccBoss02::AllAttack()
+{
+    int aws;                                 // s0
+    ccParticleGenerator *gp;                 // s0
+    int ID;                                  // v0
+    float Spoint[4];                         // sp+112
+    float Tsca[4];                           // sp+96
+    float Trot[4];                           // sp+80
+    ccEffSamonRing *Sub1;                    // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::IceAttack
+================
+*/
+#ifdef NON_MATCHING // 00485ab0 IceAttack__8ccBoss02Fv
+void ccBoss02::IceAttack()
+{
+    int n;                                   // s0
+    float Rot2;                              // sp+192
+    float Rot;                               // sp+192
+    float Z;                                 // sp+192
+    float Y;                                 // sp+192
+    float Vec[4][4];                         // sp+128
+    float Mat[4][4];                         // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::ThunderAttack
+================
+*/
+#ifdef NON_MATCHING // 00486070 ThunderAttack__8ccBoss02Fv
+void ccBoss02::ThunderAttack()
+{
+    int n;                                   // s0
+    float Rot2;                              // sp+208
+    float Rot;                               // $f20
+    float Z;                                 // sp+208
+    float Y;                                 // sp+208
+    float Vec[4][4];                         // sp+144
+    float Mat[4][4];                         // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::BlazeAttack
+================
+*/
+#ifdef NON_MATCHING // 00486640 BlazeAttack__8ccBoss02Fv
+void ccBoss02::BlazeAttack()
+{
+    int n;                                   // s0
+    float Rot2;                              // sp+208
+    float Rot;                               // $f20
+    float Z;                                 // sp+208
+    float Y;                                 // sp+208
+    float Vec[4][4];                         // sp+144
+    float Mat[4][4];                         // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::Slave
+================
+*/
+#ifdef NON_MATCHING // 00486c20 Slave__8ccBoss02Fv
+void ccBoss02::Slave()
+{
+    int sn;                                  // s2
+    ccBoss02Slave *slv;                      // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02::EntrySlave
+================
+*/
+#ifdef NON_MATCHING // 00486cf0 EntrySlave__8ccBoss02Fii
+int ccBoss02::EntrySlave( int sn, int on )
+{
+    int i;                                   // s2
+    ccBoss02Slave *slv;                      // s1
+    int ret;                                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02Slave::ccBoss02Slave
+================
+*/
+#ifdef NON_MATCHING // 00486e20 __ct__13ccBoss02SlaveFv
+ccBoss02Slave::ccBoss02Slave()
+{
+    ccBoss02Slave *setP;                     // v0
+    char *CMPSTR;                            // v0
+    int n;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02Slave::SetMonster
+================
+*/
+#ifdef NON_MATCHING // 00487030 SetMonster__13ccBoss02SlaveFi
+void ccBoss02Slave::SetMonster( int ID )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02Slave::EnemyAttackStream
+================
+*/
+#ifdef NON_MATCHING // 00487170 EnemyAttackStream__13ccBoss02SlaveFi
+void ccBoss02Slave::EnemyAttackStream( int ID )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02Slave::~ccBoss02Slave
+================
+*/
+#ifdef NON_MATCHING // 00487220 __dt__13ccBoss02SlaveFv
+ccBoss02Slave::~ccBoss02Slave()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02Slave::SetStartPosition
+================
+*/
+#ifdef NON_MATCHING // 00487320 SetStartPosition__13ccBoss02SlaveFv
+void ccBoss02Slave::SetStartPosition()
+{
+    float Yrot;                              // $f20
+    float ObjRot;                            // sp+144
+    float CamRot[4];                         // sp+128
+    float spd[4];                            // sp+112
+    float Mat[4][4];                         // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02Slave::Think
+================
+*/
+#ifdef NON_MATCHING // 004877f0 Think__13ccBoss02SlaveFv
+void ccBoss02Slave::Think()
+{
+    float sub[4];                            // sp+48
+    float Test[4];                           // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02Slave::EnemyBurst
+================
+*/
+#ifdef NON_MATCHING // 00487cc0 EnemyBurst__13ccBoss02SlaveFv
+void ccBoss02Slave::EnemyBurst()
+{
+    int ringID;                              // s0
+    int IDlist[3];                           // sp+160
+    ccEffSamonRing *Sub2;                    // s2
+    ccEffSamonRing *Sub1;                    // s0
+    ccParticleGenerator *gp;                 // s0
+    int ID;                                  // v0
+    float Vcam[4];                           // sp+144
+    float Spoint[4];                         // sp+128
+    float Tsca[4];                           // sp+112
+    float Trot[4];                           // sp+96
+    float Tpos[4];                           // sp+80
+    float offset[4];                         // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02Slave::GetPosRot
+================
+*/
+#ifdef NON_MATCHING // 00488150 GetPosRot__13ccBoss02SlaveFPA4_fPA4_f
+void ccBoss02Slave::GetPosRot( float (*Getpos)[4], float (*Getrot)[4] )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02Slave::GetMasterTarget
+================
+*/
+#ifdef NON_MATCHING // 004881a0 GetMasterTarget__13ccBoss02SlaveFv
+void ccBoss02Slave::GetMasterTarget()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02Slave::SetTan
+================
+*/
+#ifdef NON_MATCHING // 004881c0 SetTan__13ccBoss02SlaveFv
+void ccBoss02Slave::SetTan()
+{
+    float mtx[4][4];                         // sp+64
+    float Spd[4];                            // sp+48
+    float tan;                               // $f20
+    // TODO
+}
+#endif
+
+/*
+================
+ccBoss02Slave::SetLotate
+================
+*/
+#ifdef NON_MATCHING // 00488330 SetLotate__13ccBoss02SlaveFv
+void ccBoss02Slave::SetLotate()
+{
+    // TODO
+}
+#endif
+

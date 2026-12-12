@@ -25,7 +25,7 @@ source/book.cpp	-O2	delay 0/42
 source/boss.cpp	-O2,p -inline auto,level=4	-O2,p: the loop-exit nop of the after-image manager constructor appears only with ,p; -inline auto: retail expands that constructor into ccBoss::ccBoss after its out-of-line copy; level=4: retail expands the Entry/Erase target wrappers three levels deep into ccBossSkillDamage
 source/boss.h	-O2	delay 0/17
 source/boss01.cpp	-O2,p -inline auto	-O2,p: OnThinkNeutral, OnThinkEpitaphNeutral and OnThinkDamage match only with ,p; -inline auto: retail expands SetPatternMode into the constructor after its out-of-line copy
-source/boss02.cpp	-O2	delay 0/53
+source/boss02.cpp	-O2,p	-O2,p: __ct__8ccBoss02 loads small integral float constants with lui/mtc1 only with ,p (-O2 emits li/cvt.s.w)
 source/boss03.cpp	-O2,p -inline auto	matched: ccBoss03 ctor, Main, CalcCamera, Action, Think (-O2,p loop-exit nops; -inline auto expands ccAnimateObject)
 source/boss04.cpp	-O2,p -inline auto	-O2,p: ccThBoss04, Think, Affect and the OnThink* functions match with it; -inline auto: retail expands SetPatternMode into the constructor
 source/boss05.cpp	-O2,p -inline auto	-O2,p: Think, OnThinkNeutral and 20 more match only with ,p; -inline auto: retail expands SendMessage and the small ccBoss05 helpers into their callers
