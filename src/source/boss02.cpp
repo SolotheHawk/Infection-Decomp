@@ -658,13 +658,117 @@ void ccBoss02::ResetData()
 ccBoss02::ActionDecision
 ================
 */
-#ifdef NON_MATCHING // 004816e0 ActionDecision__8ccBoss02Fv
 void ccBoss02::ActionDecision()
 {
-    int CharFlg;                             // v0
-    // TODO
+    int CharFlg;
+
+    ExSpinBackFlg = 0;
+    if ( EPITAPH_FLG == 0 )
+    {
+        if ( bparam->PPcount == 0 && bdata->maxPP * 0.2 >= bparam->PP )
+        {
+            if ( NowMode != 0 )
+            {
+                NO = -1;
+                NowMode = 0;
+            }
+        }
+        else if ( bparam->PPcount == 0 && bdata->maxPP * 0.7 >= bparam->PP )
+        {
+            if ( NowMode != 1 )
+            {
+                NO = PatEndMode[0] + 1;
+                NowMode = 1;
+            }
+        }
+        else if ( NowMode != 2 )
+        {
+            NO = PatEndMode[1] + 1;
+            NowMode = 2;
+        }
+    }
+    switch ( EPITAPH_FLG )
+    {
+    case 0:
+        if ( MoveFlg == 0 )
+        {
+            MoveFlg = Pattern[NO];
+        }
+        break;
+    case 1:
+        if ( MoveFlg == 0 )
+        {
+            MoveFlg = EPITAPH_Pattern[NO];
+        }
+        break;
+    }
+    if ( MoveFlg == 7 )
+    {
+        cou = 20;
+    }
+    CharFlg = LockTargetFlg;
+    if ( CharFlg == 2 )
+    {
+        targetChar = RndTarget();
+        if ( targetChar )
+        {
+            moveDirc = targetDirc;
+        }
+        if ( targetChar )
+        {
+            PosA = targetDist;
+        }
+    }
+    else if ( CharFlg == 0 )
+    {
+        targetChar = RndTarget();
+        if ( targetChar )
+        {
+            moveDirc = targetDirc;
+        }
+        if ( targetChar )
+        {
+            PosA = targetDist;
+        }
+        LockTargetFlg = 1;
+    }
+    else if ( CharFlg == 1 || CharFlg == 3 )
+    {
+        if ( !ccCheckTarget( targetChar ) )
+        {
+            targetChar = RndTarget();
+            if ( targetChar )
+            {
+                moveDirc = targetDirc;
+            }
+            if ( targetChar )
+            {
+                PosA = targetDist;
+            }
+            LockTargetFlg = 3;
+        }
+        else if ( LockTargetFlg == 3 )
+        {
+            LockTargetFlg = 1;
+        }
+    }
+    cou = 0;
+    SubNO = 0;
+    ActionStartFlg = 1.0f;
+    if ( targetChar )
+    {
+        targetPOS = &targetChar->pos;
+    }
+    else
+    {
+        endFlg = 0;
+        ActionStartFlg = 1.0f;
+    }
+    if ( Escape )
+    {
+        Escape = 0;
+    }
 }
-#endif
 
 /*
 ================
