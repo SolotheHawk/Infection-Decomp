@@ -1230,12 +1230,67 @@ void ccBoss02::UnLockTarget()
 ccBoss02::DmgCheckCount
 ================
 */
-#ifdef NON_MATCHING // 00484900 DmgCheckCount__8ccBoss02Fv
 void ccBoss02::DmgCheckCount()
 {
-    // TODO
+    if ( actNum == 11 && EPITAPH_FLG == 0 )
+    {
+        DmgCount = HP;
+    }
+    else
+    {
+        switch ( EPITAPH_FLG )
+        {
+        case 0:
+            if ( ( DmgCount - HP ) * 10 >= DmgWait * 2 )
+            {
+                if ( MoveFlg == 4 || MoveFlg == 5 || MoveFlg == 6 )
+                {
+                    DmgCount = HP;
+                    ChangeAction( 0, 0, 4 );
+                    MoveFlg = 15;
+                    Enyint = 0;
+                    ExSpinBackFlg = 1;
+                    EraseCmndTarget();
+                }
+                else
+                {
+                    DmgCount = HP;
+                    ExSpinBackFlg = 1;
+                    if ( actNum < 3 )
+                    {
+                        ChangeAction( 0, 0, 4 );
+                    }
+                }
+            }
+            else if ( DmgCount - HP < 0 )
+            {
+                DmgCount = HP;
+            }
+            break;
+        case 1:
+            if ( DmgCount - HP >= DmgWait )
+            {
+                if ( MoveFlg == 4 || MoveFlg == 6 )
+                {
+                    DmgCount = HP;
+                    ChangeAction( 12, 0, 4 );
+                    ActionStartFlg = 1.0f;
+                    MoveFlg = 15;
+                    Enyint = 0;
+                    ExSpinBackFlg = 1;
+                    EraseCmndTarget();
+                }
+                else
+                {
+                    DmgCount = HP;
+                    ExSpinBackFlg = 1;
+                    ChangeAction( 12, 0, 4 );
+                }
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
