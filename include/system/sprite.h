@@ -66,6 +66,36 @@ public:
     ccClutChunk *clutChunk;                      // 0xc8
 };
 
+// invented names: ccSprite inlines retail expands wherever a sprite is coloured or placed (font.h's SetFont*
+// are the ccFont twins). SetSpriteRGB sets the first vertex colour from a packed colour, SetSpriteColor takes a
+// ccSpriteColorTable index, SetSpriteAlpha the alpha word above colour[0][1]'s low byte.
+static inline void SetSpriteRGB( ccSprite *s, unsigned long col )
+{
+    s->color[0][0] = ( col & 0xff ) | ( ( col & 0xff00 ) << 24 );
+    s->color[0][1] = ( s->color[0][1] & 0xffffffff00000000 ) | ( ( col & 0xff0000 ) >> 16 );
+}
+
+static inline void SetSpriteColor( ccSprite *s, int idx )
+{
+    SetSpriteRGB( s, ccSpriteColorTable[idx] );
+}
+
+static inline void SetSpriteAlpha( ccSprite *s, int a )
+{
+    s->color[0][1] = ( s->color[0][1] & 0xff ) | ( (unsigned long)a << 32 );
+}
+
+static inline void SetSpritePos( ccSprite *s, float x, float y )
+{
+    s->dx = x;
+    s->dy = y;
+}
+
+static inline void SetSpriteLayer( ccSprite *s, ccLayer *l )
+{
+    s->layer = l;
+}
+
 struct ccSpriteZbuf
 {   // size 0x30
     _sceDmaTag nextTag;                          // 0x00

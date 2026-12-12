@@ -111,7 +111,6 @@ public:
     void Init( int l, int m );
     void SetClm( int c, int u, int v, int wi );
     ~ccKanji();
-    ccKanji();
     void Disp( char *str, int c, float , float  );
     void Extract( char *str );
 

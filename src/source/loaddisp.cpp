@@ -29,39 +29,6 @@ static char *townNameTbl[15] =
     "Relic City", "Lia Fail", "\x83\xb6"
 };
 
-// invented name: the ccSprite-typed twin of font.h's SetFontRGB (that one takes ccFont *, and this unit's
-// sprites are ccKanji). The bytes are the same expression; it belongs in sprite.h beside ccSprite.
-static inline void SetSpriteRGB( ccSprite *s, unsigned long col )
-{
-    s->color[0][0] = ( col & 0xff ) | ( ( col & 0xff00 ) << 24 );
-    s->color[0][1] = ( s->color[0][1] & 0xffffffff00000000 ) | ( ( col & 0xff0000 ) >> 16 );
-}
-
-// invented name: the ccSprite-typed twin of font.h's SetFontColor (a ccSpriteColorTable index)
-static inline void SetSpriteColor( ccSprite *s, int idx )
-{
-    SetSpriteRGB( s, ccSpriteColorTable[idx] );
-}
-
-// invented name: the ccSprite-typed twin of font.h's SetFontPos (places the sprite)
-static inline void SetSpritePos( ccSprite *s, float x, float y )
-{
-    s->dx = x;
-    s->dy = y;
-}
-
-// invented name: stores the layer a sprite is drawn on (the retail layer store is the one place a helper shows)
-static inline void SetSpriteLayer( ccSprite *s, ccLayer *l )
-{
-    s->layer = l;
-}
-
-// invented name: the alpha half of the sprite colour word (color[0][1] keeps its low byte, the alpha lands above it)
-static inline void SetSpriteAlpha( ccSprite *s, int a )
-{
-    s->color[0][1] = ( s->color[0][1] & 0xff ) | ( (unsigned long)a << 32 );
-}
-
 /*
 ================
 ccLoadDisp::~ccLoadDisp
@@ -206,7 +173,6 @@ ccTscb *ccLoadDispInit()
 ccLoadDisp::setupInit
 ================
 */
-#ifdef NON_MATCHING // 0019b560 setupInit__10ccLoadDispFv MATCH-PENDING: stand-in helper SetSpriteLayer in this unit (its home is sprite.h, off-limits); bytes exact
 void ccLoadDisp::setupInit()
 {
     switch ( loadType )
@@ -222,7 +188,6 @@ void ccLoadDisp::setupInit()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -412,7 +377,6 @@ void ccLoadDisp::allDisp( int sw )
 ccLoadDisp::townDisp
 ================
 */
-#ifdef NON_MATCHING // 0019bca0 townDisp__10ccLoadDispFv MATCH-PENDING: stand-in helpers SetSpriteRGB, SetSpriteColor, SetSpriteAlpha, SetSpritePos in this unit (home is sprite.h, off-limits); bytes exact
 void ccLoadDisp::townDisp()
 {
     SetSpriteColor( kanji[0], 7 );
@@ -425,14 +389,12 @@ void ccLoadDisp::townDisp()
     SetSpritePos( kanji[1], x2, y2 );
     kanji[1]->Disp( dest2, -1, 1.0f, 1.0f );
 }
-#endif
 
 /*
 ================
 ccLoadDisp::fieldDisp
 ================
 */
-#ifdef NON_MATCHING // 0019bdf0 fieldDisp__10ccLoadDispFv MATCH-PENDING: stand-in helpers SetSpriteColor, SetSpriteAlpha, SetSpritePos in this unit (home is sprite.h, off-limits); bytes exact
 void ccLoadDisp::fieldDisp()
 {
     SetSpriteColor( kanji[0], 7 );
@@ -440,14 +402,12 @@ void ccLoadDisp::fieldDisp()
     SetSpritePos( kanji[0], x1, y1 );
     kanji[0]->Disp( dest1, -1, 1.0f, 1.0f );
 }
-#endif
 
 /*
 ================
 ccLoadDisp::serverDisp
 ================
 */
-#ifdef NON_MATCHING // 0019bea0 serverDisp__10ccLoadDispFv MATCH-PENDING: stand-in helpers SetSpriteColor, SetSpriteAlpha, SetSpritePos in this unit (home is sprite.h, off-limits); bytes exact
 void ccLoadDisp::serverDisp()
 {
     switch ( game->server )
@@ -481,7 +441,6 @@ void ccLoadDisp::serverDisp()
     SetSpritePos( kanji[4], sx + 24.0f, sy );
     kanji[4]->Disp( svname2, -1, 1.0f, 1.0f );
 }
-#endif
 
 /*
 ================

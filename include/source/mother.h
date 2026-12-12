@@ -13,6 +13,7 @@
 
 class ccLayer;
 class ccScFade;
+class ccStreamLoadPlay;
 struct ROOMDATA;
 struct GIMMICKDATA;
 class ccStream;
@@ -375,6 +376,7 @@ void ccSetFileListField();
 extern unsigned char ResetOpFlg;  // mother.cpp
 class WORLD_MAN;
 extern WORLD_MAN *worldman;      // mother.cpp
+extern ccStreamLoadPlay *strPtr;  // mother.cpp
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern void *overlay_tbl[2];
