@@ -15,9 +15,9 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin measures -->
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **1,596 of 4,467 (35.73%)** | 526,012 (18.89%) |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **1,597 of 4,467 (35.75%)** | 527,188 (18.93%) |
 | byte-exact (including the matches above) | 1,597 | 527,188 (18.93%) |
-| byte-exact but held back (`MATCH-PENDING`, kept parked) | 21 | |
+| byte-exact but held back (`MATCH-PENDING`, kept parked) | 20 | |
 
 - **Byte gate:** `GATE OK`, 527,188 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.

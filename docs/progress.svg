@@ -2,8 +2,8 @@
 <style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}.t{font-size:17px;font-weight:600;fill:#e6e8ee}.l{font-size:13px;fill:#e6e8ee}.r{font-size:13px;font-weight:600;fill:#e6e8ee;text-anchor:end}.d{font-size:11px;fill:#9aa1b2}.rg{font-size:11px;font-weight:600;fill:#9aa1b2;letter-spacing:.5px}.k,.kb{font-size:9.5px;fill:#e6e8ee}.kb{stroke:#14161b;stroke-width:2.5px;stroke-linejoin:round}.m{fill:#4cc38a}.p{fill:#e5b567}.s{fill:#5d6f99}.n{fill:#3a3e49}.u{fill:#14161b}.g{fill:#1b1e25}.f{stroke:#14161b;stroke-width:.35}</style>
 <rect width="1100" height="756" rx="10" fill="#22252d"/>
 <text x="24" y="32" class="t">.hack//Infection: map of the code</text>
-<text x="24" y="62" class="l">Functions</text><text x="544" y="62" class="r">35.73%</text><rect x="24" y="69" width="520" height="12" rx="6" class="n"/><rect x="24" y="69" width="185.8" height="12" rx="6" class="m"/><text x="24" y="95" class="d">1,596 of 4,467 functions</text>
-<text x="556" y="62" class="l">Code bytes</text><text x="1076" y="62" class="r">18.89%</text><rect x="556" y="69" width="520" height="12" rx="6" class="n"/><rect x="556" y="69" width="98.2" height="12" rx="6" class="m"/><text x="556" y="95" class="d">526,012 of 2,784,664 bytes</text>
+<text x="24" y="62" class="l">Functions</text><text x="544" y="62" class="r">35.75%</text><rect x="24" y="69" width="520" height="12" rx="6" class="n"/><rect x="24" y="69" width="185.9" height="12" rx="6" class="m"/><text x="24" y="95" class="d">1,597 of 4,467 functions</text>
+<text x="556" y="62" class="l">Code bytes</text><text x="1076" y="62" class="r">18.93%</text><rect x="556" y="69" width="520" height="12" rx="6" class="n"/><rect x="556" y="69" width="98.4" height="12" rx="6" class="m"/><text x="556" y="95" class="d">527,188 of 2,784,664 bytes</text>
 <rect x="24" y="122" width="10" height="10" rx="2" class="m"/><text x="39" y="131" class="d">matches</text>
 <rect x="104" y="122" width="10" height="10" rx="2" class="s"/><text x="119" y="131" class="d">open or parked</text>
 <rect x="228" y="122" width="10" height="10" rx="2" class="n"/><text x="243" y="131" class="d">no source yet</text>
@@ -2468,7 +2468,7 @@
 <rect x="748.85" y="325.32" width="19.31" height="20.79" class="f s"/>
 <rect x="748.85" y="346.11" width="19.31" height="13.97" class="f s"/>
 <rect x="748.85" y="360.09" width="19.31" height="12.57" class="f m"/>
-<rect x="748.85" y="372.65" width="19.31" height="12.53" class="f p"/>
+<rect x="748.85" y="372.65" width="19.31" height="12.53" class="f m"/>
 <rect x="768.16" y="325.32" width="15.75" height="12.90" class="f m"/>
 <rect x="783.91" y="325.32" width="14.60" height="12.90" class="f m"/>
 <rect x="798.51" y="325.32" width="13.39" height="12.90" class="f s"/>
@@ -2520,8 +2520,8 @@
 <rect x="804.25" y="381.20" width="3.31" height="3.98" class="f m"/>
 <rect x="807.56" y="381.20" width="2.48" height="3.98" class="f m"/>
 <rect x="810.04" y="381.20" width="1.86" height="3.98" class="f m"/>
-<text x="751.9" y="336.3" class="kb">entctrl</text><text x="751.9" y="347.3" class="kb">63%</text>
-<text x="751.9" y="336.3" class="k">entctrl</text><text x="751.9" y="347.3" class="k">63%</text>
+<text x="751.9" y="336.3" class="kb">entctrl</text><text x="751.9" y="347.3" class="kb">70%</text>
+<text x="751.9" y="336.3" class="k">entctrl</text><text x="751.9" y="347.3" class="k">70%</text>
 <rect x="813.3" y="324.7" width="63.5" height="61.1" class="u"/>
 <rect x="813.90" y="325.32" width="16.21" height="21.91" class="f s"/>
 <rect x="813.90" y="347.24" width="16.21" height="21.81" class="f m"/>
