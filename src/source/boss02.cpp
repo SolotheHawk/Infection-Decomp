@@ -3090,24 +3090,78 @@ void ccBoss02Slave::Think()
 ccBoss02Slave::EnemyBurst
 ================
 */
-#ifdef NON_MATCHING // 00487cc0 EnemyBurst__13ccBoss02SlaveFv
 void ccBoss02Slave::EnemyBurst()
 {
-    int ringID;                              // s0
-    int IDlist[3];                           // sp+160
-    ccEffSamonRing *Sub2;                    // s2
-    ccEffSamonRing *Sub1;                    // s0
-    ccParticleGenerator *gp;                 // s0
-    int ID;                                  // v0
-    float Vcam[4];                           // sp+144
-    float Spoint[4];                         // sp+128
-    float Tsca[4];                           // sp+112
-    float Trot[4];                           // sp+96
-    float Tpos[4];                           // sp+80
-    float offset[4];                         // sp+64
-    // TODO
+    int ringID;
+    ccEffSamonRing *Sub2;
+    ccEffSamonRing *Sub1;
+    ccParticleGenerator *gp;
+    int ID;
+    float offset[4];
+    float Tpos[4];
+    float Trot[4];
+    float Tsca[4];
+    float Spoint[4];
+    float Vcam[4];
+
+    gp = new ccParticleGenerator( &BurstGenerator[3], &BurstForceField[4], &BurstForceField[3], 0, 0 );
+    sceVu0CopyVector( gp->pos, TargetPOS );
+    startParticleGenerator( gp );
+    ccVu0ClearVector( offset );
+    offset[2] = 50.0f;
+    sceVu0AddVector( offset, offset, TargetPOS );
+    gp = new ccParticleGenerator( &BurstGenerator[4], &BurstForceField[5], 0, 0, 0 );
+    sceVu0CopyVector( gp->pos, offset );
+    startParticleGenerator( gp );
+    if ( samon )
+    {
+        samon->BurstTransparency( 0.1f );
+    }
+    if ( samon )
+    {
+        samon->EnyFlg = 1;
+    }
+    cameraGetRot( Vcam, camID );
+    ccVu0ClearVector( Trot );
+    Trot[1] = PI / 4.0 + ccRandF( 0.2f );
+    Trot[2] = PI / 5.0 + Vcam[2];
+    if ( Trot[2] > PI )
+    {
+        Trot[2] -= 2 * PI;
+    }
+    if ( Trot[2] < -PI )
+    {
+        Trot[2] += 2 * PI;
+    }
+    sceVu0CopyVector( Tpos, Pos );
+    sceVu0CopyVector( Tsca, scale );
+    Tsca[0] = Tsca[1] = Tsca[2] = Tsca[3] = 1.5f;
+    Spoint[0] = Spoint[1] = Spoint[2] = Spoint[3] = 0.5f;
+    int IDlist[3] = { 191, 193, 191 };
+    ringID = IDlist[samonID];
+    ID = ccBossEffSamonRingCreate( Tpos, Trot, Tsca, ringID );
+    Sub2 = (ccEffSamonRing *)ccGetBossEffAdrs( ID );
+    Sub2->BurstTransparency( 0.04f );
+    Sub2->BurstScale( Spoint );
+    Sub2->EnyFlg = 1;
+    Trot[0] = -Trot[0];
+    Trot[2] += PI / 2;
+    if ( Trot[2] > PI )
+    {
+        Trot[2] -= 2 * PI;
+    }
+    if ( Trot[2] < -PI )
+    {
+        Trot[2] += 2 * PI;
+    }
+    ID = ccBossEffSamonRingCreate( Tpos, Trot, Tsca, ringID );
+    Sub1 = (ccEffSamonRing *)ccGetBossEffAdrs( ID );
+    Sub1->BurstTransparency( 0.04f );
+    Sub1->BurstScale( Spoint );
+    Sub1->EnyFlg = 1;
+    ccSeOn3DNote( 56, pos, 72 );
+    ccSeOn3DNote( 66, pos, 45 );
 }
-#endif
 
 /*
 ================
