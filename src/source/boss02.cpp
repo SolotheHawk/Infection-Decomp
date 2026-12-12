@@ -442,15 +442,97 @@ void ccBoss02::Main()
 ccBoss02::Affect
 ================
 */
-#ifdef NON_MATCHING // 00480d90 Affect__8ccBoss02Fv
+#ifdef NON_MATCHING // 00480d90 Affect__8ccBoss02Fv OPEN: 224 of 242 words, size/frame: retail keeps a fifth saved register (s4 this, s0 hp, s1 mhp, s2 p0, s3 a sign-extended copy of p0 that ccEntryFlyFontNew, the p0 < 0 test and the cheatHP branch read while the other branch reads s2); compiled extends p0 in place, same wall as ccBoss::Affect
 void ccBoss02::Affect()
 {
-    int skillType;                           // v0
-    short skillID;                           // v0
-    short p0;                                // v0
-    short mhp;                               // v0
-    short hp;                                // s0
-    // TODO
+    short hp;
+    short mhp;
+    short p0;
+    short skillID;
+    int skillType;
+
+    if ( affectType == 21 || ( actForbid != 2 && !lockPlayer ) )
+    {
+        hp = HP;
+        mhp = maxHP;
+        p0 = affectParam[0];
+        switch ( affectType )
+        {
+        case 1:
+        case 3:
+            if ( !checkPartyAnnihilation() && !compulsionGameOver )
+            {
+                _DispDamage( p0 );
+                if ( p0 >= 0 )
+                {
+                    _DispHitMark( affectPerson );
+                    if ( cheatHP )
+                    {
+                        hp = hp - p0 / 10;
+                        if ( hp < mhp / 2 )
+                        {
+                            hp = mhp / 2;
+                        }
+                    }
+                    else
+                    {
+                        hp = hp - p0;
+                    }
+                    if ( hp <= 0 )
+                    {
+                        hp = 0;
+                        ccClearSpcCondition();
+                        ClearCondition();
+                        ChangeAction( 14, 2, 4 );
+                    }
+                    else if ( affectType == 1 )
+                    {
+                        ChangeAction( ( ccSys->count & 1 ) ? 1 : 2, 0, 4 );
+                    }
+                    HP = hp;
+                }
+                skillID = affectParam[1];
+                skillType = ccSkillCheckType( skillID );
+                if ( skillType == 1 )
+                {
+                    effResistantShield( this, 1, -1 );
+                }
+            }
+            break;
+        case 7:
+        case 9:
+            ccEntryFlyFontNew( 20, p0, pos, this, 1.0f, 1.0f );
+            hp = hp + p0;
+            if ( hp > mhp )
+            {
+                hp = mhp;
+            }
+            HP = hp;
+            break;
+        case 13:
+            ChangeAction( 11, 2, 4 );
+            affectType = 0;
+            break;
+        case 21:
+            HP = maxHP = mhp / 10;
+            ( (ccBossParam *)personality )->PP = -1;
+            ( (ccBossParam *)personality )->PPcount = 0;
+            break;
+        case 5:
+            stop = 1;
+            break;
+        case 6:
+            stop = 0;
+            break;
+        case 2:
+        case 4:
+        case 8:
+        case 10:
+        case 20:
+        case 0:
+            break;
+        }
+    }
 }
 #endif
 
