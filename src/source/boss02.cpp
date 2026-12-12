@@ -1297,17 +1297,118 @@ void ccBoss02::DmgCheckCount()
 ccBoss02::MagicSquare
 ================
 */
-#ifdef NON_MATCHING // 00484bf0 MagicSquare__8ccBoss02Fv
 void ccBoss02::MagicSquare()
 {
-    int n;                                   // sp+92
-    float Z;                                 // sp+96
-    float ansVec[4];                         // sp+64
-    float tempView[4];                       // sp+48
-    float tempPos[4];                        // sp+32
-    // TODO
+    int n;
+    float tempPos[4];
+    float tempView[4];
+    float ansVec[4];
+
+    switch ( cou )
+    {
+    case 0:
+        LockPlayer( 0 );
+        ccVu0ClearVector( ZoomVec );
+        ccVu0ClearVector( ZoomView );
+        sceVu0UnitMatrix( CamMat );
+        cameraGetPos( CamPos, 2 );
+        cameraGetView( CamView, 2 );
+        sceVu0RotMatrixZ( CamMat, CamMat, dirc[2] );
+        bossCam->SetMode( 5, 0.0f, 0, 0 );
+        cou = 1;
+        EnyFlg = 0;
+        ccSetBossBlurColor( bossBlur, ExARGB );
+        CamDist = ccGetDist( CamPos, pos );
+        break;
+    case 1:
+        if ( !EnyFlg )
+        {
+            sceVu0UnitMatrix( CamMat );
+            sceVu0RotMatrixZ( CamMat, CamMat, dirc[2] );
+            ZoomVec[1] = -1500.0f;
+            ZoomVec[2] = 200.0f;
+            ZoomView[1] = 1.0f + ZoomVec[1];
+            sceVu0ApplyMatrix( tempPos, CamMat, ZoomVec );
+            sceVu0ApplyMatrix( tempView, CamMat, ZoomView );
+            sceVu0AddVector( tempPos, pos, tempPos );
+            sceVu0AddVector( tempView, CamView, tempView );
+            bossCam->SetFreeCamPosView( tempPos, tempView );
+            sceVu0SubVector( ansVec, pos, tempView );
+            cou++;
+        }
+        break;
+    case 2:
+        if ( !EnyFlg )
+        {
+            ccSetBossBlurColor( bossBlur, DefaultARGB );
+            EraseCmndTarget();
+            Enyint = abs( ccRand() % 3 );
+            ccBossEffMagicSquareCreate( pos, Enyint );
+            THIS = this;
+            Enyfloat = BeginStageEffect( 0x64000000, 15, 15, 32277 );
+            ccVu0ClearVector( ZoomVec );
+            ccVu0ClearVector( ZoomView );
+            sceVu0UnitMatrix( CamMat );
+            cameraGetPos( CamPos, 2 );
+            cameraGetView( CamView, 2 );
+            sceVu0RotMatrixZ( CamMat, CamMat, ccGetDirc( targetPos, pos ) );
+            ZoomVec[1] += 700.0f;
+            ZoomVec[2] += 50.0f;
+            sceVu0ApplyMatrix( tempPos, CamMat, ZoomVec );
+            sceVu0AddVector( tempPos, CamPos, tempPos );
+            bossCam->SetFreeCamPosView( tempPos, pos );
+            cou++;
+        }
+        break;
+    case 50:
+        if ( !EnyFlg )
+        {
+            ccVu0ClearVector( ZoomVec );
+            ZoomVec[1] = 1150.0f;
+            ZoomVec[2] = 150.0f;
+            sceVu0ApplyMatrix( tempPos, CamMat, ZoomVec );
+            sceVu0AddVector( tempPos, targetPos, tempPos );
+            bossCam->SetFreeCamPosView( tempPos, pos );
+            ZoomVec[1] += 90.0f;
+            ZoomView[1] = ZoomVec[1] - 1.0f;
+            EnyFlg = 1;
+            cou = 1;
+        }
+        break;
+    default:
+        if ( !EnyFlg )
+        {
+            cou++;
+            cameraGetPos( tempPos, 2 );
+            tempPos[2] += 10.0f;
+            bossCam->SetFreeCamPosView( tempPos, pos );
+        }
+        break;
+    }
+    if ( EnyFlg )
+    {
+        cou++;
+        if ( cou == 10 )
+        {
+            switch ( Enyint )
+            {
+            case 0:
+                IceAttack();
+                break;
+            case 1:
+                ThunderAttack();
+                break;
+            case 2:
+                BlazeAttack();
+                break;
+            }
+            n = (int)Enyfloat;
+            EndStageEffect( n, 0x64000000, 35 );
+            ResetData();
+            ChangeAction( 4, 3, 4 );
+        }
+    }
 }
-#endif
 
 /*
 ================
