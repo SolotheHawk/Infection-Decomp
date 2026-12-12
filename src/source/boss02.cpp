@@ -36,6 +36,10 @@ static char *boss02AnmTbl[15] =
     "ANM_ex2xnut0", 0, "ANM_ex2xdea0",
 };
 
+static char *Mon1[15] = { "ANM_ex21mon1" };
+static char *Mon2[15] = { "ANM_ex21mon2" };
+static char *Mon3[15] = { "ANM_ex21mon3" };
+
 // the pattern tables: see ccBoss::ExecPatternIndex for the codes
 int Pattern[150] =
 {
@@ -2837,24 +2841,49 @@ ccBoss02Slave::ccBoss02Slave()
 ccBoss02Slave::SetMonster
 ================
 */
-#ifdef NON_MATCHING // 00487030 SetMonster__13ccBoss02SlaveFi
 void ccBoss02Slave::SetMonster( int ID )
 {
-    // TODO
+    switch ( ID )
+    {
+    case 0:
+        actAnmTbl = Mon1;
+        anm->SetAnm( ccsc, Mon1[0], 0 );
+        Mirror->SetStream( ccsc, ID );
+        break;
+    case 1:
+        actAnmTbl = Mon2;
+        anm->SetAnm( ccsc, Mon2[0], 0 );
+        Mirror->SetStream( ccsc, ID );
+        break;
+    case 2:
+        actAnmTbl = Mon3;
+        anm->SetAnm( ccsc, Mon3[0], 0 );
+        Mirror->SetStream( ccsc, ID );
+        break;
+    }
+    samonID = ID;
 }
-#endif
 
 /*
 ================
 ccBoss02Slave::EnemyAttackStream
 ================
 */
-#ifdef NON_MATCHING // 00487170 EnemyAttackStream__13ccBoss02SlaveFi
 void ccBoss02Slave::EnemyAttackStream( int ID )
 {
-    // TODO
+    switch ( ID )
+    {
+    case 0:
+        ccRequestBossStream( ccMenu, 39, 0 );
+        break;
+    case 1:
+        ccRequestBossStream( ccMenu, 40, 0 );
+        break;
+    case 2:
+        ccRequestBossStream( ccMenu, 41, 0 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
