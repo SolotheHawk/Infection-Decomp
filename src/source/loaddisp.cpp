@@ -8,7 +8,6 @@
 #include <string.h>
 
 static ccLoadDisp *ld;
-static char *serverNameTbl[5];
 
 /*
 ================
@@ -76,6 +75,9 @@ void ccLoadDisp::townSetup()
 ccLoadDisp::serverSetup
 ================
 */
+// serverNameTbl: retail holds initialised pointers here; its contents are not yet recorded in this unit
+static char *serverNameTbl[5];
+
 #ifdef NON_MATCHING // 0019b7b0 serverSetup__10ccLoadDispFv OPEN: 64 of 67 words, call set: new ccKanji calls __ct__7ccKanjiFv (retail calls __ct__8ccSpriteFv), Init runs on the new temporary (retail reloads it from the stack); sx/sy stored as integer bits (lui+sw), not cvt
 void ccLoadDisp::serverSetup()
 {
