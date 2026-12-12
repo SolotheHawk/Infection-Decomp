@@ -19,6 +19,7 @@
 #include "source/sndlib.h"
 #include "source/roottown.h"
 #include "source/world_man.h"
+#include "system/fade.h"
 #include "system/libccs2.h"
 #include "system/system.h"
 #include "system/thread.h"
@@ -82,6 +83,27 @@ static inline void ccSetBossBlurRot( ccBossBlur *blur, float rot )
 }
 
 // invented names: take a character's position and direction
+// invented: the party-wide loop of AllAttack (retail records none of its locals)
+inline void ccBoss02::_HoldPartyInRange( int range )
+{
+    int i;
+    ccChar *ch;
+    float tp[4];
+
+    for ( i = 0; i < 3; i++ )
+    {
+        ch = ccPartyManager.memberChar[i];
+        if ( ccCheckTarget( ch ) )
+        {
+            sceVu0CopyVector( tp, ch->pos );
+            if ( !( range < ccGetDist( pos, tp ) ) )
+            {
+                ch->EntryAffect( this, 5, -1, 0, 0 );
+            }
+        }
+    }
+}
+
 inline void ccBoss02::_CopyPos( ccChar *ch )
 {
     sceVu0CopyVector( pos, ch->pos );
@@ -1475,17 +1497,100 @@ void ccBoss02::EnemyAttack()
 ccBoss02::AllAttack
 ================
 */
-#ifdef NON_MATCHING // 00485530 AllAttack__8ccBoss02Fv
+#ifdef NON_MATCHING // 00485530 AllAttack__8ccBoss02Fv OPEN: 216 of 351 words, register/schedule: float-load order only (EntryFlash arguments); uninit set 7,9 makes it exact
 void ccBoss02::AllAttack()
 {
-    int aws;                                 // s0
-    ccParticleGenerator *gp;                 // s0
-    int ID;                                  // v0
-    float Spoint[4];                         // sp+112
-    float Tsca[4];                           // sp+96
-    float Trot[4];                           // sp+80
-    ccEffSamonRing *Sub1;                    // s0
-    // TODO
+    int aws;
+    ccParticleGenerator *gp;
+    int ID;
+    float Trot[4];
+    float Tsca[4];
+    float Spoint[4];
+    ccEffSamonRing *Sub1;
+
+    switch ( flg )
+    {
+    case 1:
+        if ( pos[2] <= -4.0f )
+        {
+            moveVector[2] = 0;
+            pos[2] = -4.0f;
+            flg++;
+            anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunk( "ANM_xx11wave" ), 0 );
+            QuakeVector[0] = 15.0f;
+            QuakeVector[1] = 15.0f;
+            QuakeVector[2] = 15.0f;
+            SkAtk = ccGetBossSkillParam( 4 );
+        }
+        else if ( temphi )
+        {
+            moveVector[2] = -100.0f;
+        }
+        break;
+    case 2:
+        aws = (int)SkAtk->targetRange;
+        _HoldPartyInRange( aws );
+        actCount++;
+        if ( actCount <= 50 )
+        {
+            bossCam->QuakeCam( QuakeVector );
+        }
+        if ( actCount == 3 )
+        {
+            scFadeDef->EntryFlash( 30, 0x80ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+            ccBossEffWaveShockCreate( pos, dirc, 1.0f );
+            EnyFlg = 0;
+        }
+        if ( actCount == 30 )
+        {
+            ccVu0ClearVector( Trot );
+            ccVu0ClearVector( Tsca );
+            Tsca[0] = Tsca[1] = Tsca[2] = Tsca[3] = 1.0f;
+            Spoint[0] = Spoint[1] = Spoint[2] = Spoint[3] = 0.5f;
+            ID = ccBossEffSamonRingCreate( pos, Trot, Tsca, 192 );
+            Sub1 = (ccEffSamonRing *)ccGetBossEffAdrs( ID );
+            Sub1->BurstTransparency( 0.02f );
+            Sub1->BurstScale( Spoint );
+            Sub1->EnyFlg = 1;
+            gp = new ccParticleGenerator( &BurstGenerator[2], &BurstForceField[1], 0, 0, 0 );
+            sceVu0CopyVector( gp->pos, pos );
+            if ( gp )
+            {
+                gp->distSW = 0;
+            }
+            startParticleGenerator( gp );
+        }
+        if ( actCount == 40 )
+        {
+            ccBossSkillDamage( this, pos, 4 );
+        }
+        if ( !( Hipos < pos[2] ) )
+        {
+            pos[2] += 2.0f;
+        }
+        aws = anmw->AnimateForward();
+        anmw->SetMatrix_PosRotZYX( pos, dirc );
+        DrawParts( anmw, 0 );
+        if ( aws )
+        {
+            pos[2] = Hipos;
+            actProccess = 3;
+            QuakeVector[0] = 5.0f;
+            QuakeVector[1] = 5.0f;
+            QuakeVector[2] = 5.0f;
+            OnBodyHit();
+            EntryCmndTarget();
+            if ( EPITAPH_FLG == 0 )
+            {
+                ChangeAction( 0, 0, 4 );
+            }
+            if ( EPITAPH_FLG == 1 )
+            {
+                ChangeAction( 12, 3, 4 );
+            }
+        }
+        break;
+    }
 }
 #endif
 
