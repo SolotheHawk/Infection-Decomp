@@ -2910,17 +2910,81 @@ ccBoss02Slave::~ccBoss02Slave()
 ccBoss02Slave::SetStartPosition
 ================
 */
-#ifdef NON_MATCHING // 00487320 SetStartPosition__13ccBoss02SlaveFv
 void ccBoss02Slave::SetStartPosition()
 {
-    float Yrot;                              // $f20
-    float ObjRot;                            // sp+144
-    float CamRot[4];                         // sp+128
-    float spd[4];                            // sp+112
-    float Mat[4][4];                         // sp+48
-    // TODO
+    float Yrot;
+    float ObjRot;
+    sceVu0FMATRIX Mat;
+    float spd[4];
+    float CamRot[4];
+
+    cameraGetRot( CamRot, camID );
+    Yrot = PI + CamRot[2];
+    if ( Yrot > PI )
+    {
+        Yrot -= 2 * PI;
+    }
+    if ( Yrot < -PI )
+    {
+        Yrot += 2 * PI;
+    }
+    dirc[2] = Yrot;
+    sceVu0UnitMatrix( Mat );
+    ccVu0ClearVector( spd );
+    switch ( slaveID )
+    {
+    case 0:
+        spd[2] += 500.0f;
+        sceVu0RotMatrixZ( Mat, Mat, Yrot );
+        sceVu0ApplyMatrix( spd, Mat, spd );
+        sceVu0AddVector( pos, pos, spd );
+        StartCount = 0;
+        spin[0] = ccRandF( 0.04f );
+        spin[1] = ccRandF( 0.1f );
+        spin[2] = ccRandF( 0.01f );
+        scale[0] = 5.0f;
+        scale[1] = 5.0f;
+        scale[2] = 5.0f;
+        sceVu0CopyVector( Pos, pos );
+        Pos[2] += 150.0f;
+        break;
+    case 1:
+        moveDirc = dirc[2];
+        spd[0] += 500.0f;
+        spd[2] += 500.0f;
+        sceVu0RotMatrixZ( Mat, Mat, -PI );
+        sceVu0RotMatrixZ( Mat, Mat, Yrot );
+        sceVu0ApplyMatrix( spd, Mat, spd );
+        sceVu0AddVector( pos, spd, pos );
+        StartCount = 30;
+        spin[0] = ccRandF( 0.01f );
+        spin[1] = ccRandF( 0.2f );
+        spin[2] = ccRandF( 0.3f );
+        scale[0] = 5.0f;
+        scale[1] = 5.0f;
+        scale[2] = 5.0f;
+        sceVu0CopyVector( Pos, pos );
+        Pos[2] += 150.0f;
+        break;
+    case 2:
+        spd[0] -= 500.0f;
+        spd[2] = 500.0f;
+        sceVu0RotMatrixZ( Mat, Mat, -PI );
+        sceVu0RotMatrixZ( Mat, Mat, Yrot );
+        sceVu0ApplyMatrix( spd, Mat, spd );
+        sceVu0AddVector( pos, spd, pos );
+        StartCount = 60;
+        spin[0] = ccRandF( 0.03f );
+        spin[1] = ccRandF( 0.09f );
+        spin[2] = ccRandF( 0.3f );
+        scale[0] = 5.0f;
+        scale[1] = 5.0f;
+        scale[2] = 5.0f;
+        sceVu0CopyVector( Pos, pos );
+        Pos[2] += 150.0f;
+        break;
+    }
 }
-#endif
 
 /*
 ================
