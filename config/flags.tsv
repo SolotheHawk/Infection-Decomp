@@ -123,7 +123,7 @@ source/kyvia04.cpp	-O2	delay 0/39
 source/kyviaCore.cpp	-O2	delay 0/45
 source/kyviaGomora.cpp	-O2	delay 0/32
 source/lattice.cpp	-O2,p	delay 0/8
-source/loaddisp.cpp	-O2	delay 0/13
+source/loaddisp.cpp	-O2	probe: ccLoadDispCheck and ccLoadDispThDel match with -O2 (no loop in either)
 source/mailer.cpp	-O2	delay 0/35
 source/mailtbl.cpp	-O2	default
 source/mailtblp.cpp	-O2	default
