@@ -9,6 +9,7 @@
 #include "source/camera.h"
 #include "source/effect.h"
 #include "source/effect2.h"
+#include "source/efftblB.h"
 #include "source/gamectrl.h"
 #include "source/mother.h"
 #include "source/particle.h"
@@ -62,6 +63,9 @@ short Skill_DOWNER_INIS[12] =
 {
     163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174,
 };
+
+// needs a declaration in efftblB.h (orchestrator): retail's debug info records it as a boss02 reference
+extern ccParticleGeneratorParam TornadoGenerator;
 
 ccBoss02 *ccBoss02::THIS;
 
@@ -719,18 +723,140 @@ void ccBoss02::Pattern08()
 ccBoss02::Pattern10
 ================
 */
-#ifdef NON_MATCHING // 00483450 Pattern10__8ccBoss02Fv
+#ifdef NON_MATCHING // 00483450 Pattern10__8ccBoss02Fv OPEN: 28 of 427 words, register/schedule: PI / RotPoint evaluated before the Rot load (as Pattern07), RotPoint and Zrot registers, Alpha < 0 compare form
 void ccBoss02::Pattern10()
 {
-    float Zrot;                              // $f2
-    float APoint;                            // $f20
-    float RotPoint;                          // $f1
-    int WaitCount;                           // s0
-    float sub[4];                            // sp+144
-    float Test[4];                           // sp+128
-    float Mat[4][4];                         // sp+64
-    ccParticleGenerator *gp;                 // s0
-    // TODO
+    int WaitCount;
+    float RotPoint;
+    float APoint;
+    float Zrot;
+    float Mat[4][4];
+    float Test[4];
+    float sub[4];
+    ccParticleGenerator *gp;
+
+    ccVu0ClearVector( Test );
+    ccVu0ClearVector( sub );
+    sceVu0UnitMatrix( Mat );
+    WaitCount = 40;
+    RotPoint = 8.0f;
+    APoint = 0.02f;
+    Zrot = 0;
+    switch ( EscapeActCou )
+    {
+    case 0:
+        moveSpd = Zrot;
+        moveDirc = Zrot;
+        Rot = dirc[2];
+        SubRot = Zrot;
+        EnyFlg = 0;
+        Alpha = 1.0f;
+        EscapeActCou = 1;
+        ccVu0ClearVector( SubVec );
+        ccVu0ClearVector( RotVec );
+        sceVu0CopyVector( RotVec, pos );
+        if ( !ExSpinBackFlg )
+        {
+            OnBodyHit();
+            EntryCmndTarget();
+            cou = 0;
+        }
+        else
+        {
+            cou = WaitCount;
+            EraseCmndTarget();
+        }
+        break;
+    case 1:
+        cou++;
+        if ( cou >= WaitCount )
+        {
+            EscapeActCou = 2;
+            gp = new ccParticleGenerator( &TornadoGenerator, TornadoForceField, &TornadoForceField[1], &TornadoForceField[2], 0 );
+            sceVu0CopyVector( gp->pos, RotVec );
+            if ( gp )
+            {
+                gp->distSW = 0;
+            }
+            startParticleGenerator( gp );
+            EraseCmndTarget();
+        }
+        SetCameraEyes();
+        break;
+    case 2:
+        Rot += PI / RotPoint;
+        if ( Rot > PI )
+        {
+            Rot -= 2 * PI;
+            ccSeOn3DNote( 169, pos, 52 );
+        }
+        if ( Rot < -PI )
+        {
+            Rot += 2 * PI;
+        }
+        dirc[2] = Rot;
+        Alpha -= APoint;
+        if ( Alpha < 0 )
+        {
+            Alpha = 0;
+            EscapeActCou = 3;
+            sub[0] = 1100.0f;
+            sceVu0RotMatrixZ( Mat, Mat, ccRandF( PI ) );
+            sceVu0ApplyMatrix( Test, Mat, sub );
+            sceVu0AddVector( pos, Test, SubVec );
+            pos[2] = Hipos;
+        }
+        break;
+    case 3:
+        Alpha += APoint;
+        Rot += PI / RotPoint;
+        if ( Rot > PI )
+        {
+            Rot -= 2 * PI;
+            ccSeOn3DNote( 169, pos, 48 );
+        }
+        if ( Rot < -PI )
+        {
+            Rot += 2 * PI;
+        }
+        dirc[2] = Rot;
+        if ( 1.0 < Alpha )
+        {
+            Alpha = 1.0f;
+            EscapeActCou = 4;
+            cou = WaitCount - 10;
+            OnBodyHit();
+            EntryCmndTarget();
+        }
+        break;
+    case 4:
+        cou++;
+        SetCameraEyes();
+        if ( cou >= WaitCount )
+        {
+            EscapeActCou = 5;
+        }
+        break;
+    case 5:
+        if ( !ExSpinBackFlg )
+        {
+            NO--;
+        }
+        ResetData();
+        MoveFlg = 0;
+        break;
+    default:
+        EscapeActCou = 0;
+        break;
+    }
+    if ( Alpha >= 1.0f )
+    {
+        Alpha = 1.0f;
+    }
+    if ( Alpha <= 0 )
+    {
+        Alpha = 0;
+    }
 }
 #endif
 
