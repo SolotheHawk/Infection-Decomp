@@ -12,6 +12,7 @@
 #include "source/gamectrl.h"
 #include "source/mother.h"
 #include "source/particle.h"
+#include "source/party.h"
 #include "source/player.h"
 #include "source/skill.h"
 #include "source/sndlib.h"
@@ -358,12 +359,29 @@ void ccBoss02::Think()
 ccBoss02::ResetData
 ================
 */
-#ifdef NON_MATCHING // 004815a0 ResetData__8ccBoss02Fv
 void ccBoss02::ResetData()
 {
-    // TODO
+    if ( !lockPlayer && m_bEraseTarget )
+    {
+        OnBodyHit();
+        EntryCmndTarget();
+        EntryFlg = 0;
+    }
+    ActionFlg = 0;
+    ActionStartFlg = 1.0f;
+    cou = 0;
+    moveSpd = 0.0f;
+    endFlg = 0;
+    PFlg = 1;
+    EnyFlg = 1;
+    Enyint = 0;
+    Enyfloat = 0.0f;
+    BackStepDist = 0;
+    SpdUp( 0.0f, 5.0f );
+    DmgCount = HP;
+    ExSpinBackFlg = 0;
+    EscapeActCou = 0;
 }
-#endif
 
 /*
 ================
@@ -565,25 +583,34 @@ void ccBoss02::SkillAttack()
 ccBoss02::DataDrainAtk
 ================
 */
-#ifdef NON_MATCHING // 00484240 DataDrainAtk__8ccBoss02Fv
 void ccBoss02::DataDrainAtk()
 {
-    // TODO
+    LockPlayer( 0 );
+    ChangeAction( 6, 0, 4 );
+    ResetData();
 }
-#endif
 
 /*
 ================
 ccBoss02::GetRndSkill_INIS
 ================
 */
-#ifdef NON_MATCHING // 004842b0 GetRndSkill_INIS__8ccBoss02Fi
 int ccBoss02::GetRndSkill_INIS( int atb )
 {
-    int NUM;                                 // v0
-    // TODO
+    int NUM;
+
+    switch ( atb )
+    {
+    case 0:
+        NUM = abs( ccRand() % 7 );
+        return Skill_VARIOUS_INIS[NUM];
+    case 1:
+        NUM = abs( ccRand() % 12 );
+        return Skill_DOWNER_INIS[NUM];
+    default:
+        return 1;
+    }
 }
-#endif
 
 /*
 ================
@@ -639,39 +666,65 @@ ccChar *ccBoss02::RndTarget()
 ccBoss02::ParticularCount
 ================
 */
-#ifdef NON_MATCHING // 00484680 ParticularCount__8ccBoss02Fv
 void ccBoss02::ParticularCount()
 {
-    // TODO
+    switch ( MoveFlg )
+    {
+    case 4:
+        cou += 2;
+        break;
+    case 5:
+        cou++;
+        break;
+    case 14:
+    case 15:
+        cou++;
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss02::SetCameraEyes
 ================
 */
-#ifdef NON_MATCHING // 00484730 SetCameraEyes__8ccBoss02Fv
 void ccBoss02::SetCameraEyes()
 {
-    float Yrot;                              // sp+32
-    // TODO
+    float Yrot;
+
+    cameraGetRot( CamRot, camID );
+    Yrot = CamRot[2];
+    Yrot += PI;
+    if ( Yrot > PI )
+    {
+        Yrot -= PI * 2;
+    }
+    if ( Yrot < -PI )
+    {
+        Yrot += PI * 2;
+    }
+    ccSetDirc( &dirc[2], Yrot, 256 );
 }
-#endif
 
 /*
 ================
 ccBoss02::CharALLHold
 ================
 */
-#ifdef NON_MATCHING // 00484800 CharALLHold__8ccBoss02Fv
 void ccBoss02::CharALLHold()
 {
-    int i;                                   // s0
-    ccChar *ch;                              // v0
-    // TODO
+    int i;
+    ccChar *ch;
+
+    for ( i = 0; i < 3; i++ )
+    {
+        ch = ccPartyManager.memberChar[i];
+        if ( ccCheckTarget( ch ) )
+        {
+            ch->EntryAffect( this, 5, -1, 0, 0 );
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -831,15 +884,25 @@ void ccBoss02::BlazeAttack()
 ccBoss02::Slave
 ================
 */
-#ifdef NON_MATCHING // 00486c20 Slave__8ccBoss02Fv
 void ccBoss02::Slave()
 {
-    int sn;                                  // s2
-    ccBoss02Slave *slv;                      // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    ccBoss02Slave *slv;
+    int sn;
+
+    for ( i = 0; i < 4; i++ )
+    {
+        if ( slaveNum[i] )
+        {
+            slv = (ccBoss02Slave *)slaveCtrl[i];
+            for ( sn = 0; sn < slaveNum[i]; sn++ )
+            {
+                slv->Main();
+                slv++;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
