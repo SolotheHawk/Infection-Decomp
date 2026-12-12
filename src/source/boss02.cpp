@@ -1101,14 +1101,12 @@ ccBoss02::SwitchActionPattern
 */
 void ccBoss02::SwitchActionPattern( int pattern )
 {
-    float tempoff[4];
-    ccParticleGenerator *gp;
-    float tempoff2[4];
-    ccParticleGenerator *gp2;
-
     SetCameraEyes();
     if ( ddFlg == 0 )
     {
+        float tempoff[4];
+        ccParticleGenerator *gp;
+
         tempoff[0] = 0;
         tempoff[1] = 0;
         tempoff[2] = 200.0f;
@@ -1123,16 +1121,19 @@ void ccBoss02::SwitchActionPattern( int pattern )
     }
     if ( ddFlg == 1 )
     {
-        tempoff2[0] = 0;
-        tempoff2[1] = 0;
-        tempoff2[2] = 200.0f;
-        tempoff2[3] = 1.0f;
-        gp2 = new ccParticleGenerator( &InisFieldGenerator[0], &InisFieldForceField[0], &InisFieldForceField[1], 0, 0 );
-        sceVu0CopyVector( gp2->pos, tempoff2 );
-        startParticleGenerator( gp2 );
-        gp2 = new ccParticleGenerator( &InisFieldGenerator[1], &InisFieldForceField[0], &InisFieldForceField[2], 0, 0 );
-        sceVu0CopyVector( gp2->pos, tempoff2 );
-        startParticleGenerator( gp2 );
+        float tempoff[4];
+        ccParticleGenerator *gp;
+
+        tempoff[0] = 0;
+        tempoff[1] = 0;
+        tempoff[2] = 200.0f;
+        tempoff[3] = 1.0f;
+        gp = new ccParticleGenerator( &InisFieldGenerator[0], &InisFieldForceField[0], &InisFieldForceField[1], 0, 0 );
+        sceVu0CopyVector( gp->pos, tempoff );
+        startParticleGenerator( gp );
+        gp = new ccParticleGenerator( &InisFieldGenerator[1], &InisFieldForceField[0], &InisFieldForceField[2], 0, 0 );
+        sceVu0CopyVector( gp->pos, tempoff );
+        startParticleGenerator( gp );
         ddFlg = -1;
     }
     switch ( pattern )
@@ -1652,7 +1653,7 @@ void ccBoss02::Pattern08()
 ccBoss02::Pattern10
 ================
 */
-#ifdef NON_MATCHING // 00483450 Pattern10__8ccBoss02Fv OPEN: 28 of 427 words, register/schedule: PI / RotPoint evaluated before the Rot load (as Pattern07), RotPoint and Zrot registers, Alpha < 0 compare form
+#ifdef NON_MATCHING // 00483450 Pattern10__8ccBoss02Fv OPEN: 25 of 427 words, register/schedule: PI / RotPoint evaluated before the Rot load (as Pattern07), RotPoint and Zrot registers, Alpha < 0 compare form
 void ccBoss02::Pattern10()
 {
     int WaitCount;
@@ -2022,7 +2023,7 @@ unsigned char ccBoss02::CheckRange( float *pos )
 ccBoss02::RndTarget
 ================
 */
-#ifdef NON_MATCHING // 00484540 RndTarget__8ccBoss02Fv
+#ifdef NON_MATCHING // 00484540 RndTarget__8ccBoss02Fv OPEN: 21 of 77 words, register/schedule: retail walks cmndPcRoot in a1 in both loops (pc is recorded in v0, n in a0) and compiles the Retake test without the extra nop; compiled swaps a0/a1
 ccChar *ccBoss02::RndTarget()
 {
     ccChar *target;
