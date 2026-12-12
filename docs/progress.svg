@@ -2,14 +2,14 @@
 <style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}.t{font-size:17px;font-weight:600;fill:#e6e8ee}.l{font-size:13px;fill:#e6e8ee}.r{font-size:13px;font-weight:600;fill:#e6e8ee;text-anchor:end}.d{font-size:11px;fill:#9aa1b2}.rg{font-size:11px;font-weight:600;fill:#9aa1b2;letter-spacing:.5px}.k,.kb{font-size:9.5px;fill:#e6e8ee}.kb{stroke:#14161b;stroke-width:2.5px;stroke-linejoin:round}.m{fill:#4cc38a}.p{fill:#e5b567}.s{fill:#5d6f99}.n{fill:#3a3e49}.u{fill:#14161b}.g{fill:#1b1e25}.f{stroke:#14161b;stroke-width:.35}</style>
 <rect width="1100" height="756" rx="10" fill="#22252d"/>
 <text x="24" y="32" class="t">.hack//Infection: map of the code</text>
-<text x="24" y="62" class="l">Functions</text><text x="544" y="62" class="r">35.80%</text><rect x="24" y="69" width="520" height="12" rx="6" class="n"/><rect x="24" y="69" width="186.1" height="12" rx="6" class="m"/><text x="24" y="95" class="d">1,599 of 4,467 functions</text>
-<text x="556" y="62" class="l">Code bytes</text><text x="1076" y="62" class="r">18.93%</text><rect x="556" y="69" width="520" height="12" rx="6" class="n"/><rect x="556" y="69" width="98.5" height="12" rx="6" class="m"/><text x="556" y="95" class="d">527,268 of 2,784,664 bytes</text>
+<text x="24" y="62" class="l">Functions</text><text x="544" y="62" class="r">35.91%</text><rect x="24" y="69" width="520" height="12" rx="6" class="n"/><rect x="24" y="69" width="186.7" height="12" rx="6" class="m"/><text x="24" y="95" class="d">1,604 of 4,467 functions</text>
+<text x="556" y="62" class="l">Code bytes</text><text x="1076" y="62" class="r">19.01%</text><rect x="556" y="69" width="520" height="12" rx="6" class="n"/><rect x="556" y="69" width="98.8" height="12" rx="6" class="m"/><text x="556" y="95" class="d">529,272 of 2,784,664 bytes</text>
 <rect x="24" y="122" width="10" height="10" rx="2" class="m"/><text x="39" y="131" class="d">matches</text>
 <rect x="104" y="122" width="10" height="10" rx="2" class="s"/><text x="119" y="131" class="d">open or parked</text>
 <rect x="228" y="122" width="10" height="10" rx="2" class="n"/><text x="243" y="131" class="d">no source yet</text>
 <text x="1076" y="131" class="d" text-anchor="end">each box is a function, sized by its bytes</text>
 <rect x="12.5" y="150.5" width="990.6" height="589.0" class="g"/>
-<text x="18.0" y="162.0" class="rg">game 18%</text>
+<text x="18.0" y="162.0" class="rg">game 19%</text>
 <rect x="15.4" y="166.4" width="205.5" height="341.7" class="u"/>
 <rect x="16.00" y="167.00" width="81.65" height="57.20" class="f n"/>
 <rect x="97.65" y="167.00" width="46.80" height="57.20" class="f n"/>
@@ -3461,16 +3461,16 @@
 <rect x="800.68" y="733.56" width="5.82" height="2.44" class="f m"/>
 <rect x="807.9" y="532.7" width="40.5" height="31.9" class="u"/>
 <rect x="808.50" y="533.29" width="18.99" height="20.84" class="f s"/>
-<rect x="808.50" y="554.12" width="18.99" height="9.86" class="f s"/>
+<rect x="808.50" y="554.12" width="18.99" height="9.86" class="f m"/>
 <rect x="827.49" y="533.29" width="11.95" height="9.71" class="f s"/>
 <rect x="839.44" y="533.29" width="8.40" height="9.71" class="f s"/>
 <rect x="827.49" y="542.99" width="10.22" height="7.74" class="f s"/>
 <rect x="837.72" y="542.99" width="10.12" height="7.74" class="f s"/>
-<rect x="827.49" y="550.74" width="10.17" height="6.93" class="f s"/>
-<rect x="827.49" y="557.67" width="10.17" height="6.32" class="f s"/>
+<rect x="827.49" y="550.74" width="10.17" height="6.93" class="f m"/>
+<rect x="827.49" y="557.67" width="10.17" height="6.32" class="f m"/>
 <rect x="837.67" y="550.74" width="5.79" height="8.40" class="f s"/>
-<rect x="843.45" y="550.74" width="4.39" height="8.40" class="f s"/>
-<rect x="837.67" y="559.13" width="6.94" height="4.85" class="f s"/>
+<rect x="843.45" y="550.74" width="4.39" height="8.40" class="f m"/>
+<rect x="837.67" y="559.13" width="6.94" height="4.85" class="f m"/>
 <rect x="844.61" y="559.13" width="3.23" height="2.67" class="f m"/>
 <rect x="844.61" y="561.80" width="3.23" height="2.18" class="f m"/>
 <rect x="849.2" y="532.7" width="39.2" height="31.9" class="u"/>
