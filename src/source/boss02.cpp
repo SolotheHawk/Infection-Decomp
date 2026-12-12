@@ -515,14 +515,47 @@ void ccBoss02::Pattern03( int time )
 ccBoss02::Pattern05
 ================
 */
-#ifdef NON_MATCHING // 00482b30 Pattern05__8ccBoss02Fi
 void ccBoss02::Pattern05( int dist )
 {
-    float dd;                                // $f1
-    float tp[4];                             // sp+48
-    // TODO
+    float dd;
+    float tp[4];
+
+    if ( PFlg )
+    {
+        pDist = targetDist;
+        PFlg = 0;
+        cameraGetRot( tp, camID );
+        dd = tp[2];
+        if ( ActionFlg == 0 )
+        {
+            moveDirc = dd;
+        }
+        else
+        {
+            moveDirc = PI + dd;
+        }
+        if ( moveDirc > PI )
+        {
+            moveDirc -= 2 * PI;
+        }
+        if ( moveDirc < -PI )
+        {
+            moveDirc += 2 * PI;
+        }
+    }
+    SpdUp( 200.0f, 30.0f );
+    if ( CheckRange( pos ) == 1 )
+    {
+        ResetData();
+        SubNO = NO;
+        MoveFlg = 14;
+        Enyint = 0;
+    }
+    else if ( pDist + dist < targetDist )
+    {
+        ResetData();
+    }
 }
-#endif
 
 /*
 ================
@@ -555,14 +588,60 @@ void ccBoss02::Pattern06()
 ccBoss02::Pattern07
 ================
 */
-#ifdef NON_MATCHING // 00482e50 Pattern07__8ccBoss02Fv
+#ifdef NON_MATCHING // 00482e50 Pattern07__8ccBoss02Fv OPEN: 27 of 201 words, register/schedule: retail evaluates PI / RotPoint before loading Rot and SubRot
 void ccBoss02::Pattern07()
 {
-    float RotPoint;                          // $f20
-    float sub[4];                            // sp+128
-    float Test[4];                           // sp+112
-    float Mat[4][4];                         // sp+48
-    // TODO
+    float RotPoint;
+    float Mat[4][4];
+    float Test[4];
+    float sub[4];
+
+    ccVu0ClearVector( Test );
+    ccVu0ClearVector( sub );
+    sceVu0UnitMatrix( Mat );
+    RotPoint = 18.0f;
+    if ( EnyFlg )
+    {
+        moveSpd = 0;
+        moveDirc = 0;
+        Rot = 0;
+        SubRot = 0;
+        Enyint = ccRand() % 2;
+        Enyint = abs( Enyint );
+        EnyFlg = 0;
+        ccVu0ClearVector( SubVec );
+        ccVu0ClearVector( RotVec );
+        sceVu0CopyVector( RotVec, pos );
+        if ( targetChar )
+        {
+            sceVu0CopyVector( SubVec, targetChar->pos );
+        }
+    }
+    if ( Enyint == 1 )
+    {
+        Rot += PI / RotPoint;
+    }
+    else
+    {
+        Rot -= PI / RotPoint;
+    }
+    SubRot += PI / RotPoint;
+    if ( Rot > PI )
+    {
+        Rot -= 2 * PI;
+    }
+    if ( Rot < -PI )
+    {
+        Rot += 2 * PI;
+    }
+    if ( 2 * PI - PI / RotPoint < SubRot )
+    {
+        ResetData();
+    }
+    sceVu0SubVector( sub, RotVec, SubVec );
+    sceVu0RotMatrixZ( Mat, Mat, Rot );
+    sceVu0ApplyMatrix( Test, Mat, sub );
+    sceVu0AddVector( pos, Test, SubVec );
 }
 #endif
 
@@ -571,14 +650,69 @@ void ccBoss02::Pattern07()
 ccBoss02::Pattern08
 ================
 */
-#ifdef NON_MATCHING // 00483180 Pattern08__8ccBoss02Fv
 void ccBoss02::Pattern08()
 {
-    int SwitchFlg;                           // v0
-    float tp[4];                             // sp+32
-    // TODO
+    int SwitchFlg;
+    float tp[4];
+
+    if ( cou == 0 )
+    {
+        if ( CheckRange( pos ) == 1 )
+        {
+            ActionFlg = 1;
+        }
+    }
+    SpdUp( 150.0f, 150.0f );
+    if ( cou > 30 )
+    {
+        ResetData();
+    }
+    else
+    {
+        if ( cou % 10 == 0 )
+        {
+            ccSeOn3DNote( 57, pos, 55 );
+            cameraGetRot( tp, camID );
+            if ( EnyFlg )
+            {
+                moveDirc = PI / 3 + tp[2];
+                EnyFlg = 0;
+            }
+            else
+            {
+                moveDirc = tp[2] - PI / 3;
+                EnyFlg = 1;
+            }
+            if ( ActionFlg == 1 )
+            {
+                moveDirc += PI;
+            }
+            if ( moveDirc > PI )
+            {
+                moveDirc -= 2 * PI;
+            }
+            if ( moveDirc < -PI )
+            {
+                moveDirc += 2 * PI;
+            }
+        }
+        cou++;
+        if ( ActionFlg == 0 )
+        {
+            if ( CheckRange( pos ) == 1 )
+            {
+                ResetData();
+                SwitchFlg = ccRandF( 1.5f );
+                if ( SwitchFlg < 0 )
+                {
+                    SubNO = NO;
+                    MoveFlg = 14;
+                    Enyint = 0;
+                }
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -605,14 +739,65 @@ void ccBoss02::Pattern10()
 ccBoss02::Pattern11
 ================
 */
-#ifdef NON_MATCHING // 00483b00 Pattern11__8ccBoss02Fi
 void ccBoss02::Pattern11( int dist )
 {
-    float dd;                                // $f1
-    float tp[4];                             // sp+48
-    // TODO
+    float dd;
+    float tp[4];
+
+    if ( cou == 0 )
+    {
+        if ( CheckRange( pos ) == 1 )
+        {
+            ActionFlg = 1;
+            Enyint = 35;
+        }
+        cou++;
+        if ( dist < targetDist )
+        {
+            ResetData();
+            return;
+        }
+    }
+    if ( PFlg )
+    {
+        pDist = targetDist;
+        PFlg = 0;
+        cameraGetRot( tp, camID );
+        dd = tp[2];
+        if ( ActionFlg == 0 )
+        {
+            moveDirc = dd;
+        }
+        else
+        {
+            moveDirc = PI + dd;
+        }
+        if ( moveDirc > PI )
+        {
+            moveDirc -= 2 * PI;
+        }
+        if ( moveDirc < -PI )
+        {
+            moveDirc += 2 * PI;
+        }
+    }
+    CharALLHold();
+    if ( dist < targetDist )
+    {
+        if ( !bossCam->CheckMoveCamera() )
+        {
+            ResetData();
+        }
+        else
+        {
+            moveSpd = 0;
+        }
+    }
+    else
+    {
+        SpdUp( 250.0f, 5.0f );
+    }
 }
-#endif
 
 /*
 ================
