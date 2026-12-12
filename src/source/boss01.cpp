@@ -63,17 +63,33 @@ static int boss01EpitaphActTbl[25] =
     -1,
 };
 
-// invented names: take a character's position and direction
+/*
+================
+ccBoss01::_CopyPos
+================
+*/
+// invented name: takes a character's position
 inline void ccBoss01::_CopyPos( ccChar *ch )
 {
     sceVu0CopyVector( pos, ch->pos );
 }
 
+/*
+================
+ccBoss01::_CopyDirc
+================
+*/
+// invented name: takes a character's direction
 inline void ccBoss01::_CopyDirc( ccChar *ch )
 {
     sceVu0CopyVector( dirc, ch->dirc );
 }
 
+/*
+================
+ccBoss01::SetPatternMode
+================
+*/
 // invented name: picks one of the three pattern tables (retail inlines it)
 inline void ccBoss01::SetPatternMode( int m )
 {

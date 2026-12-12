@@ -33,17 +33,33 @@
 #include <math.h>
 #include <stdlib.h>
 
-// invented names: take a character's position and direction
+/*
+================
+ccBoss08::_CopyPos
+================
+*/
+// invented name: takes a character's position
 inline void ccBoss08::_CopyPos( ccChar *ch )
 {
     sceVu0CopyVector( pos, ch->pos );
 }
 
+/*
+================
+ccBoss08::_CopyDirc
+================
+*/
+// invented name: takes a character's direction
 inline void ccBoss08::_CopyDirc( ccChar *ch )
 {
     sceVu0CopyVector( dirc, ch->dirc );
 }
 
+/*
+================
+ccBoss08::_SetEntrySeedNum
+================
+*/
 // invented name: how many seeds the next scattering sows (retail finishes the
 // index step before the store)
 inline void ccBoss08::_SetEntrySeedNum( int num )
@@ -51,6 +67,11 @@ inline void ccBoss08::_SetEntrySeedNum( int num )
     m_entrySeedNum = num;
 }
 
+/*
+================
+ccBoss08::_SetJump
+================
+*/
 // invented name: starts a hop of 1000 along d from where the boss stands
 inline void ccBoss08::_SetJump( float d )
 {
@@ -69,6 +90,11 @@ inline void ccBoss08::_SetJump( float d )
     m_jumpData.time = 0;
 }
 
+/*
+================
+ccBoss08::_ShotSeed
+================
+*/
 // invented name: throws num of the seeds that are out of play
 inline void ccBoss08::_ShotSeed( int num )
 {
@@ -90,6 +116,11 @@ inline void ccBoss08::_ShotSeed( int num )
     }
 }
 
+/*
+================
+ccBoss08::_EntrySeedTargets
+================
+*/
 // invented name: makes the seeds in play targets again
 inline void ccBoss08::_EntrySeedTargets()
 {
@@ -107,6 +138,11 @@ inline void ccBoss08::_EntrySeedTargets()
     }
 }
 
+/*
+================
+ccCalcBezier
+================
+*/
 // invented name: a point on the cubic Bezier curve p0..p3 at t
 static inline void ccCalcBezier( float *p, float *p0, float *p1, float *p2,
                                  float *p3, float t )
@@ -123,6 +159,11 @@ static inline void ccCalcBezier( float *p, float *p0, float *p1, float *p2,
     p[3] = 1.0f;
 }
 
+/*
+================
+ccBoss08::_EraseSeedTargets
+================
+*/
 // invented name: takes the seeds in play off the target list
 inline void ccBoss08::_EraseSeedTargets()
 {
@@ -140,6 +181,11 @@ inline void ccBoss08::_EraseSeedTargets()
     }
 }
 
+/*
+================
+ccBoss08Seed::_SetShotMove
+================
+*/
 // invented name: throws the seed along r at speed v and gives it a spin from
 // the random number
 inline void ccBoss08Seed::_SetShotMove( float *r, float v, int rnd )
@@ -159,6 +205,11 @@ inline void ccBoss08Seed::_SetShotMove( float *r, float v, int rnd )
     m_rotSpeed[2] = ( rnd >> 8 ) & 0xf000;
 }
 
+/*
+================
+ccBoss08Seed::_CountBlink
+================
+*/
 // invented name: counts down to the next blink
 inline int ccBoss08Seed::_CountBlink()
 {

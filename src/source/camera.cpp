@@ -46,6 +46,11 @@ camShockForce sfList[8];
 float vibrateOffset[4];
 float vibrateMatrix[4][4];
 
+/*
+================
+CAMERA::SetDeg
+================
+*/
 inline void CAMERA::SetDeg( short dz, short dx, float d )
 {
     deg[0] = dz;
@@ -55,6 +60,11 @@ inline void CAMERA::SetDeg( short dz, short dx, float d )
     dist = d;
 }
 
+/*
+================
+ccSetLayerView
+================
+*/
 // invented name: retail loads the camera before the layer's view, as a helper's arguments are
 static inline void ccSetLayerView( ccLayer &layer, ccCam const &cam )
 {

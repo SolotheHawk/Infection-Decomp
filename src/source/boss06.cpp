@@ -63,6 +63,11 @@ static int boss6EpitaphActTbl[18] =
 
 static float g_sinRot;
 
+/*
+================
+ccActAnmTbl
+================
+*/
 // invented name: the action animation table as an lvalue (in the constructor
 // retail loads this before the table's address, as through an accessor that
 // returns a reference; a plain assignment loads them in the other order)
@@ -71,6 +76,11 @@ static inline char **&ccActAnmTbl( ccBoss06 *boss )
     return boss->actAnmTbl;
 }
 
+/*
+================
+SetMagicCamera
+================
+*/
 // invented name: puts camera 3 at offset, turned by d, from vp and looks at
 // vp (retail expands it in OnThinkLightBall, OnThinkCharm and the other
 // skill actions)

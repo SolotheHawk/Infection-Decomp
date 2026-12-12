@@ -256,6 +256,11 @@ struct S
     ccDrawModelParam param;
 };
 
+/*
+================
+STATICMODEL::Draw
+================
+*/
 void STATICMODEL::Draw()
 {
     S *s;

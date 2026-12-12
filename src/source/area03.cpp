@@ -32,6 +32,11 @@ LIGHT_INFO eventarea03Light[1] =
     { 0, "LGT_se2_1lig1" },
 };
 
+/*
+================
+EVENTAREA03::EVENTAREA03
+================
+*/
 // Matches with the fog helper defined after ccSetBGColor instead of before it (system.h): the other
 // order matches area02's and area07's constructors. See AGENTS.md, inline context.
 EVENTAREA03::EVENTAREA03()

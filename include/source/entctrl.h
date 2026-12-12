@@ -222,14 +222,21 @@ inline int ccAbsInt( int v )
     return r;
 }
 
+// invented name: marks an enemy's entry as present (retail records none of its locals where it expands)
+inline void ccSetEnemyExist( int id )
+{
+    ccEntry *ent;
+
+    ent = &enemyTbl[id].entry;
+    ent->exist = 1;
+}
+
 // invented name: retail expands this twice into ccRegisterEnemyOne
 inline void ccRegisterDrainEnemy( int did )
 {
     int i;
-    ccEntry *ent;
 
-    ent = &enemyTbl[did].entry;
-    ent->exist = 1;
+    ccSetEnemyExist( did );
     for ( i = 0; i < ccRegisterDrainNum; i++ )
     {
         if ( ccRegisterDrainTbl[i] == did )

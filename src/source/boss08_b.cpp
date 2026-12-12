@@ -32,6 +32,11 @@
 #include <math.h>
 #include <stdlib.h>
 
+/*
+================
+ccSetCoordMatrix
+================
+*/
 // invented name: gives a coordinate a local matrix (retail inlines it,
 // holding the coordinate across the copy)
 static inline void ccSetCoordMatrix( ccCoord *coord, float (*mat)[4] )

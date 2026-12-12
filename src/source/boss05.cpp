@@ -88,6 +88,11 @@ static int boss05EpitaphActTbl[26] =
     19, -1,
 };
 
+/*
+================
+ccBoss05EffValid
+================
+*/
 // invented name: whether the effect manager still holds eff (retail loads the
 // argument before the manager)
 static inline unsigned char ccBoss05EffValid( ccIBossEff *eff )
@@ -95,6 +100,11 @@ static inline unsigned char ccBoss05EffValid( ccIBossEff *eff )
     return _g_bossEffManager->IsValidAdrs( eff );
 }
 
+/*
+================
+ccBoss05Flash
+================
+*/
 // invented name: the white flash of the wave and talk scenes (retail inlines
 // it)
 static inline void ccBoss05Flash( void )
@@ -102,12 +112,22 @@ static inline void ccBoss05Flash( void )
     ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
 }
 
+/*
+================
+ccBoss05Param
+================
+*/
 // invented name: the parameter block of a boss or one of its brothers
 static inline ccBossParam *ccBoss05Param( ccChar *ch )
 {
     return (ccBossParam *)ch->personality;
 }
 
+/*
+================
+ccBoss05SetTransparency
+================
+*/
 // invented name: fades a brother (retail inlines it into OnThinkKerse)
 static inline void ccBoss05SetTransparency( ccBoss05Brother *br, float t )
 {
@@ -115,6 +135,11 @@ static inline void ccBoss05SetTransparency( ccBoss05Brother *br, float t )
     br->setTransparency = t;
 }
 
+/*
+================
+ccBoss05PlaceBrother
+================
+*/
 // invented name: puts a brother at a master-relative offset (retail inlines it
 // into OnThinkDead)
 static inline void ccBoss05PlaceBrother( ccBoss05Brother *br, float *offset )
@@ -123,6 +148,11 @@ static inline void ccBoss05PlaceBrother( ccBoss05Brother *br, float *offset )
     sceVu0CopyVector( br->m_posB, offset );
 }
 
+/*
+================
+ccBoss05DeadCamera
+================
+*/
 // invented name: puts the camera at offset (rotated by d) from the view point
 // and switches to it (retail inlines it into OnThinkDead; compare
 // ccBoss07::OnMagicCamera)
@@ -148,12 +178,23 @@ static inline void ccBoss05DeadCamera( float *vp, float *d, float *offset )
     cameraSetView( vp, 3 );
 }
 
-// invented names: take a character's position and direction
+/*
+================
+ccBoss05CopyPos
+================
+*/
+// invented name: takes a character's position
 static inline void ccBoss05CopyPos( ccBoss05 *b, ccChar *ch )
 {
     sceVu0CopyVector( b->pos, ch->pos );
 }
 
+/*
+================
+ccBoss05CopyDirc
+================
+*/
+// invented name: takes a character's direction
 static inline void ccBoss05CopyDirc( ccBoss05 *b, ccChar *ch )
 {
     sceVu0CopyVector( b->dirc, ch->dirc );
@@ -327,6 +368,8 @@ void ccBoss05::TransPosB2W( float *o, float *i )
 {
     float pvec[4];
     float mat[4][4];
+    // the debug info records p; nothing reads it
+    ccBoss05 *p = 0;
 
     sceVu0UnitMatrix( mat );
     sceVu0CopyVector( pvec, pos );
@@ -341,6 +384,9 @@ ccBoss05::PreDrawAnm
 */
 void ccBoss05::PreDrawAnm()
 {
+    // the debug info records act; nothing reads it
+    int act = 0;
+
     anmStatus = anm->AnimateForward();
     anm->SetMatrix_PosRotZYX( pos, dirc );
 }

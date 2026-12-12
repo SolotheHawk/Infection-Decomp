@@ -42,6 +42,11 @@
 // invented name: the chunk flag bits DelBltData drops
 #define CC_BLT_FLAGS        0x03
 
+/*
+================
+ccBltData::ccBltData
+================
+*/
 // ccBltData's inline constructor and destructor (retail's merged copies of both sit in this unit). sysblt.cpp
 // defines the destructor a second time; both belong in sysblt.h. Retail never schedules the merged
 // out-of-line copy of an inline function, so scheduling is off over their definitions
@@ -51,6 +56,11 @@ inline ccBltData::ccBltData()
 {
 }
 
+/*
+================
+ccBltData::~ccBltData
+================
+*/
 inline ccBltData::~ccBltData()
 {
     if ( dupFlag )
@@ -124,11 +134,21 @@ inline ccBltData::~ccBltData()
 // invented name: a light no brighter than this lights nothing
 #define CC_LIGHT_MIN_INTENSITY  0.0078125f
 
+/*
+================
+ccShadowModel::ccShadowModel
+================
+*/
 // defined here and not in shadow.h: see the declaration there
 inline ccShadowModel::ccShadowModel( ccModelChunk *chunk ) : ccModel( chunk ) {}
 
 ccBltGrpChunk *ccBltGrpChunk::root;
 
+/*
+================
+ccIndexChunk
+================
+*/
 // invented name: the index's chunk, 0 while there is none
 inline ccChunkBasis *ccIndexChunk( ccChunkIndex *index )
 {
@@ -139,6 +159,11 @@ inline ccChunkBasis *ccIndexChunk( ccChunkIndex *index )
     return 0;
 }
 
+/*
+================
+ccTex::Set
+================
+*/
 inline void ccTex::Set( ccTexChunk *chunk )
 {
     texChunk = chunk;
@@ -153,6 +178,11 @@ inline void ccTex::Set( ccTexChunk *chunk )
     dupFlag = 0;
 }
 
+/*
+================
+ccTex::SetTexChunk
+================
+*/
 inline void ccTex::SetTexChunk( ccTexChunk *chunk )
 {
     texChunk = chunk;
@@ -162,6 +192,11 @@ inline void ccTex::SetTexChunk( ccTexChunk *chunk )
     }
 }
 
+/*
+================
+ccModel::ChangeClut
+================
+*/
 inline void ccModel::ChangeClut( ccClutChunk *clutChunk, ccMaterialChunk *check )
 {
     int i;
@@ -175,6 +210,11 @@ inline void ccModel::ChangeClut( ccClutChunk *clutChunk, ccMaterialChunk *check 
     }
 }
 
+/*
+================
+ccModel::ChangeTex
+================
+*/
 inline void ccModel::ChangeTex( ccTexChunk *texChunk, ccMaterialChunk *check )
 {
     int i;
@@ -188,6 +228,11 @@ inline void ccModel::ChangeTex( ccTexChunk *texChunk, ccMaterialChunk *check )
     }
 }
 
+/*
+================
+ccModel::SetHitMatrix
+================
+*/
 inline void ccModel::SetHitMatrix( float (*lwMatrix)[4] )
 {
     if ( hit )
@@ -197,6 +242,11 @@ inline void ccModel::SetHitMatrix( float (*lwMatrix)[4] )
     }
 }
 
+/*
+================
+ccModel::SetHitMatrix
+================
+*/
 inline void ccModel::SetHitMatrix( ccCoord *coord )
 {
     if ( hit )
@@ -207,6 +257,11 @@ inline void ccModel::SetHitMatrix( ccCoord *coord )
     }
 }
 
+/*
+================
+ccMmat::ccMmat
+================
+*/
 // ccMmat's inline constructor (retail has only the merged out-of-line copy, which it never schedules)
 // RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: ccMmat::ccMmat (AGENTS.md; may be revoked)
 #pragma schedule off
@@ -215,6 +270,11 @@ inline ccMmat::ccMmat()
 }
 #pragma schedule reset
 
+/*
+================
+ccModel::SetBlendType
+================
+*/
 inline void ccModel::SetBlendType( int type )
 {
     *(unsigned long *)&alpha = alphaBlendTbl[type];
@@ -230,6 +290,11 @@ inline void ccModel::SetBlendType( int type )
     }
 }
 
+/*
+================
+ccModel::DuplicateBbox
+================
+*/
 inline void ccModel::DuplicateBbox()
 {
     ccBbox *old;
@@ -244,6 +309,11 @@ inline void ccModel::DuplicateBbox()
     dupFlag |= CC_DUP_BBOX;
 }
 
+/*
+================
+ccModel::CheckBoundingBox
+================
+*/
 inline int ccModel::CheckBoundingBox( float (*lwMatrix)[4] )
 {
     sceVu0FMATRIX localScreen;
@@ -261,6 +331,11 @@ inline int ccModel::CheckBoundingBox( float (*lwMatrix)[4] )
     return 1;
 }
 
+/*
+================
+ccObj::DuplicateModel
+================
+*/
 inline void ccObj::DuplicateModel( unsigned int dup )
 {
     ccModel *old;
@@ -282,6 +357,11 @@ inline void ccObj::DuplicateModel( unsigned int dup )
     }
 }
 
+/*
+================
+ccObj::DuplicateShadow
+================
+*/
 inline void ccObj::DuplicateShadow( unsigned int dup )
 {
     ccShadowModel *old;
@@ -303,6 +383,11 @@ inline void ccObj::DuplicateShadow( unsigned int dup )
     }
 }
 
+/*
+================
+ccModel::HitEnable
+================
+*/
 inline void ccModel::HitEnable( int type )
 {
     if ( hit )
@@ -311,6 +396,12 @@ inline void ccModel::HitEnable( int type )
         hit->type = type;
     }
 }
+
+/*
+================
+ccCam::~ccCam
+================
+*/
 // ccCam's inline destructor (retail has only the merged out-of-line copy, which it never schedules). It stands
 // here and not in libcc3d.h: from the header it moves the argument loads in EVENTAREA02's constructor
 // RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: ccCam::~ccCam (AGENTS.md; may be revoked)
@@ -323,6 +414,11 @@ inline ccCam::~ccCam()
 ccCam defaultCamera;
 ccDistantLight defaultDistantLight;
 
+/*
+================
+ccBltGrpChunk::ccBltGrpChunk
+================
+*/
 // inline constructor (retail has no out-of-line copy; SearchChunk expands it)
 inline ccBltGrpChunk::ccBltGrpChunk( ccChunkIndex *index )
 {
@@ -333,6 +429,11 @@ inline ccBltGrpChunk::ccBltGrpChunk( ccChunkIndex *index )
     root = this;
 }
 
+/*
+================
+ccSpadAlloc
+================
+*/
 // invented name: takes size bytes off the scratch-pad stack (ccSpadFree gives them back)
 inline void *ccSpadAlloc( unsigned int size )
 {
@@ -343,6 +444,11 @@ inline void *ccSpadAlloc( unsigned int size )
     return p;
 }
 
+/*
+================
+ccSpadFree
+================
+*/
 // invented name: gives back the scratch-pad stack from p up
 inline void ccSpadFree( void *p )
 {
@@ -1527,6 +1633,11 @@ void ccDistantLight::Init( ccLightChunk * )
     intensity = 1.0f;
 }
 
+/*
+================
+ccDistantLight::UpdateDirc
+================
+*/
 // in the unit and not in libcc3d.h, which cannot include lightVector's header
 inline void ccDistantLight::UpdateDirc()
 {
@@ -1582,6 +1693,11 @@ void ccDirectLight::Init( ccLightChunk * )
     fallOff = 2000.0f;
 }
 
+/*
+================
+ccDirectLight::UpdateInvertMatrix
+================
+*/
 // defined here and not in libcc3d.h: see the declarations there
 inline void ccDirectLight::UpdateInvertMatrix()
 {
@@ -1601,6 +1717,11 @@ inline void ccDirectLight::UpdateInvertMatrix()
     }
 }
 
+/*
+================
+float
+================
+*/
 inline float (*ccDirectLight::GetInvertMatrix())[4]
 {
     if ( matCalcSW )
@@ -1687,6 +1808,11 @@ void ccSpotLight::Init( ccLightChunk * )
     fallOff = 2000.0f;
 }
 
+/*
+================
+ccSpotLight::UpdateInvertMatrix
+================
+*/
 // defined here and not in libcc3d.h: see the declarations there
 inline void ccSpotLight::UpdateInvertMatrix()
 {
@@ -1706,6 +1832,11 @@ inline void ccSpotLight::UpdateInvertMatrix()
     }
 }
 
+/*
+================
+float
+================
+*/
 inline float (*ccSpotLight::GetInvertMatrix())[4]
 {
     if ( matCalcSW )
@@ -2687,6 +2818,11 @@ int ccEffObj::CheckAnimate()
     return ( pat == CC_EFF_PAT_END ) ? 0 : 1;
 }
 
+/*
+================
+ccObj::ccObj
+================
+*/
 // the inline constructors of a clump's three kinds of node (see libcc3d.h)
 inline ccObj::ccObj( ccCoordChunk *own, ccObjChunk *chunk, ccCoord **boneObjTbl, unsigned int boneObjNum )
 {
@@ -2706,6 +2842,11 @@ inline ccObj::ccObj( ccCoordChunk *own, ccObjChunk *chunk, ccCoord **boneObjTbl,
     }
 }
 
+/*
+================
+ccEffObj::ccEffObj
+================
+*/
 inline ccEffObj::ccEffObj( ccEffChunk *chunk, ccCoordChunk *own )
 {
     Init( chunk );
@@ -2724,12 +2865,22 @@ inline ccEffObj::ccEffObj( ccEffChunk *chunk, ccCoordChunk *own )
     }
 }
 
+/*
+================
+ccPart::ccPart
+================
+*/
 inline ccPart::ccPart( ccPartChunk *chunk, ccCoordChunk *own )
 {
     Init( chunk );
     index = own->index;
 }
 
+/*
+================
+ccClump::LinkObjects
+================
+*/
 inline void ccClump::LinkObjects()
 {
     for ( int i = 0; i < objNum; i++ )

@@ -5,23 +5,43 @@
 #include "source/calc.h"
 #include "sdk/libvu0.h"
 
+/*
+================
+ccChunkNameWord
+================
+*/
 // invented name: the i-th 8 bytes of a chunk name
 inline unsigned long ccChunkNameWord( char const *name, int i )
 {
     return *(unsigned long *)&name[i * 8];
 }
 
+/*
+================
+ccChunkPathInt
+================
+*/
 // invented names: the i-th 4, 2 and 1 bytes of a chunk path name
 inline int ccChunkPathInt( char const *name, int i )
 {
     return ( (int *)name )[i];
 }
 
+/*
+================
+ccChunkPathByte
+================
+*/
 inline unsigned char ccChunkPathByte( char const *name, int i )
 {
     return ( (unsigned char *)name )[i];
 }
 
+/*
+================
+ccChunkPathHalf
+================
+*/
 inline unsigned short ccChunkPathHalf( char const *name, int i )
 {
     return ( (unsigned short *)name )[i];

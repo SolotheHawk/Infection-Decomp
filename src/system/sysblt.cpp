@@ -22,6 +22,11 @@ enum
     SCE_GS_PSMZ16S = 58
 };
 
+/*
+================
+ccBltData::~ccBltData
+================
+*/
 // no out-of-line copy survives: the destructor is inline
 inline ccBltData::~ccBltData()
 {
@@ -31,6 +36,11 @@ inline ccBltData::~ccBltData()
     }
 }
 
+/*
+================
+ccGetBltBufW
+================
+*/
 // invented name: the GS texture buffer width, in 64-pixel blocks, of a w-wide image
 inline unsigned short ccGetBltBufW( unsigned char psm, unsigned short w )
 {
@@ -49,6 +59,11 @@ inline unsigned short ccGetBltBufW( unsigned char psm, unsigned short w )
     return tbw;
 }
 
+/*
+================
+ccGetBltDataSize
+================
+*/
 // invented name: the size, in quadwords, of a w by h image of format psm
 inline unsigned int ccGetBltDataSize( unsigned char psm, unsigned short w, unsigned short h )
 {

@@ -26,6 +26,11 @@
 #include <math.h>
 #include <stdlib.h>
 
+/*
+================
+ccBoss07::_SpikeShotHit
+================
+*/
 // invented name: one spike of the rain reaching ch (retail inlines it into
 // _SpikeShotCB with cmn_thisPtr held in a register)
 inline void ccBoss07::_SpikeShotHit( ccChar *ch, float *pos, int index )
@@ -41,17 +46,33 @@ inline void ccBoss07::_SpikeShotHit( ccChar *ch, float *pos, int index )
     }
 }
 
-// invented names: take a character's position and direction
+/*
+================
+ccBoss07::_CopyPos
+================
+*/
+// invented name: takes a character's position
 inline void ccBoss07::_CopyPos( ccChar *ch )
 {
     sceVu0CopyVector( pos, ch->pos );
 }
 
+/*
+================
+ccBoss07::_CopyDirc
+================
+*/
+// invented name: takes a character's direction
 inline void ccBoss07::_CopyDirc( ccChar *ch )
 {
     sceVu0CopyVector( dirc, ch->dirc );
 }
 
+/*
+================
+CalcSkillCameraPos
+================
+*/
 // invented name: places the camera 1500 behind the target along dirc, 50 up
 // (retail expands it in OnThinkSkill and OnThinkMagic)
 static inline void CalcSkillCameraPos( float *p, float *tpos, float tdirc )

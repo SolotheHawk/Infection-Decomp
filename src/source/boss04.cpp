@@ -69,17 +69,33 @@ static int boss04EpitaphActTbl[31] =
     3, 11, 151, 2, 60, 3, -1,
 };
 
-// invented names: take a character's position and direction
+/*
+================
+ccBoss04::_CopyPos
+================
+*/
+// invented name: takes a character's position
 inline void ccBoss04::_CopyPos( ccChar *ch )
 {
     sceVu0CopyVector( pos, ch->pos );
 }
 
+/*
+================
+ccBoss04::_CopyDirc
+================
+*/
+// invented name: takes a character's direction
 inline void ccBoss04::_CopyDirc( ccChar *ch )
 {
     sceVu0CopyVector( dirc, ch->dirc );
 }
 
+/*
+================
+PRED_TEXT::PRED_TEXT
+================
+*/
 // invented name: retail expands the layer and its text origin wherever a
 // PRED_TEXT is made
 inline PRED_TEXT::PRED_TEXT()
@@ -91,11 +107,21 @@ inline PRED_TEXT::PRED_TEXT()
     ccVu0ClearVector( dirc );
 }
 
+/*
+================
+PRED_TEXT::~PRED_TEXT
+================
+*/
 inline PRED_TEXT::~PRED_TEXT()
 {
     delete layer;
 }
 
+/*
+================
+ccBoss04::SetPatternMode
+================
+*/
 // invented name: starts the normal pattern table (retail inlines it)
 inline void ccBoss04::SetPatternMode( int m )
 {
@@ -346,6 +372,8 @@ ccBoss04::ExecPatternIndex
 int ccBoss04::ExecPatternIndex( int *patTbl, int index )
 {
     int pattern;
+    // the debug info records an; nothing reads it
+    short an = 0;
     int af;
     int _index;
     int target;

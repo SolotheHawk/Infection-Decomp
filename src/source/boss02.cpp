@@ -72,20 +72,34 @@ short Skill_DOWNER_INIS[12] =
 
 ccBoss02 *ccBoss02::THIS;
 
+/*
+================
+ccBoss02Param
+================
+*/
 // invented name: the parameter block of a boss
 static inline ccBossParam *ccBoss02Param( ccChar *ch )
 {
     return (ccBossParam *)ch->personality;
 }
 
+/*
+================
+ccSetBossBlurRot
+================
+*/
 // invented name: sets the blur's rotation (sibling of ccSetBossBlurScale)
 static inline void ccSetBossBlurRot( ccBossBlur *blur, float rot )
 {
     blur->m_rot = rot;
 }
 
-// invented names: take a character's position and direction
-// invented: the party-wide loop of AllAttack (retail records none of its locals)
+/*
+================
+ccBoss02::_HoldPartyInRange
+================
+*/
+// invented name: the party-wide loop of AllAttack (retail records none of its locals)
 inline void ccBoss02::_HoldPartyInRange( int range )
 {
     int i;
@@ -106,6 +120,11 @@ inline void ccBoss02::_HoldPartyInRange( int range )
     }
 }
 
+/*
+================
+ccBoss02::_ThinkAct
+================
+*/
 inline void ccBoss02::_ThinkAct()
 {
     if ( !ExSpinBackFlg )
@@ -148,11 +167,23 @@ inline void ccBoss02::_ThinkAct()
     }
 }
 
+/*
+================
+ccBoss02::_CopyPos
+================
+*/
+// invented name: takes a character's position
 inline void ccBoss02::_CopyPos( ccChar *ch )
 {
     sceVu0CopyVector( pos, ch->pos );
 }
 
+/*
+================
+ccBoss02::_CopyDirc
+================
+*/
+// invented name: takes a character's direction
 inline void ccBoss02::_CopyDirc( ccChar *ch )
 {
     sceVu0CopyVector( dirc, ch->dirc );
@@ -2225,6 +2256,8 @@ ccBoss02::MagicSquare
 void ccBoss02::MagicSquare()
 {
     int n;
+    // the debug info records Z; nothing reads it
+    float Z = 0.0f;
     float tempPos[4];
     float tempView[4];
     float ansVec[4];
@@ -2587,6 +2620,8 @@ ccBoss02::ThunderAttack
 void ccBoss02::ThunderAttack()
 {
     int n;
+    // the debug info records Rot2; nothing reads it
+    float Rot2 = 0.0f;
     float Rot;
     float Z;
     float Y;
@@ -2670,6 +2705,8 @@ ccBoss02::BlazeAttack
 void ccBoss02::BlazeAttack()
 {
     int n;
+    // the debug info records Rot2; nothing reads it
+    float Rot2 = 0.0f;
     float Rot;
     float Z;
     float Y;
@@ -2805,8 +2842,9 @@ ccBoss02Slave::ccBoss02Slave
 ccBoss02Slave::ccBoss02Slave()
 {
     ccBoss02Slave *setP;
-    char *CMPSTR;
-    int n;
+    // the debug info records CMPSTR and n; nothing reads them
+    char *CMPSTR = 0;
+    int n = 0;
 
     samon = 0;
     flg = 0;
@@ -2907,7 +2945,8 @@ ccBoss02Slave::SetStartPosition
 void ccBoss02Slave::SetStartPosition()
 {
     float Yrot;
-    float ObjRot;
+    // the debug info records ObjRot; nothing reads it
+    float ObjRot = 0.0f;
     sceVu0FMATRIX Mat;
     float spd[4];
     float CamRot[4];

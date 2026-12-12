@@ -9,6 +9,11 @@
 #include "source/player.h"
 #include "sdk/libvu0.h"
 
+/*
+================
+ccSpadAlloc
+================
+*/
 // invented name: takes size bytes, rounded up to a quadword, off the scratch-pad stack (the caller gives them
 // back)
 inline void *ccSpadAlloc( int size )

@@ -73,6 +73,11 @@ static char *boss08EyeAnmTbl[15] =
     "ANM_ex8nut6",
 };
 
+/*
+================
+ccBoss08_c::_EraseEyeTargets
+================
+*/
 // invented names: take the killer eyes still alive out of the command targets
 // and put them back
 inline void ccBoss08_c::_EraseEyeTargets()
@@ -91,6 +96,11 @@ inline void ccBoss08_c::_EraseEyeTargets()
     }
 }
 
+/*
+================
+ccBoss08_c::_EntryEyeTargets
+================
+*/
 inline void ccBoss08_c::_EntryEyeTargets()
 {
     ccBoss08KillerEye *eye;
@@ -107,6 +117,11 @@ inline void ccBoss08_c::_EntryEyeTargets()
     }
 }
 
+/*
+================
+ccBoss08_c::_SetKillerTransparency
+================
+*/
 // invented name: gives the killer eyes and the boss itself one transparency
 inline void ccBoss08_c::_SetKillerTransparency( float t )
 {
@@ -125,6 +140,11 @@ inline void ccBoss08_c::_SetKillerTransparency( float t )
     setTransparency = t;
 }
 
+/*
+================
+ccBoss08_c::_CalcCamPos
+================
+*/
 // invented name: the camera position at the offset (x, 0, z), turned by d,
 // from base
 inline void ccBoss08_c::_CalcCamPos( float *cp, float *base, float d, float x, float z )
@@ -437,56 +457,54 @@ int ccBoss08_c::ExecPatternIndex( int *_patTbl, int _index )
     ccBoss08KillerEye *eye;
 
     index = _index;
+top:
+    pattern = _patTbl[index++];
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    if ( pattern == -1 )
     {
-  top:
-        pattern = _patTbl[index++];
-        moveSpd = 0;
-        ccVu0ClearVector( moveVector );
-        if ( pattern == -1 )
-        {
-            pattern = _patTbl[0];
-            index = 1;
-        }
-        patNum = pattern;
-        OffPauseSlave();
-        switch ( pattern )
-        {
-        case 18:
-            _SetAttackSlave( _patTbl[index++] );
-            ChangeAction( 21, 3, 1 );
-            break;
-        case 16:
-            OnPauseSlave();
-            ChangeAction( 5, 3, 1 );
-            break;
-        case 14:
-            OnPauseSlave();
-            ChangeAction( 3, 3, 1 );
-            break;
-        case 15:
-            OnPauseSlave();
-            ChangeAction( 4, 3, 1 );
-            break;
-        case 17:
-            eye = m_killerEyeTbl;
-            for ( i = 0; i < 3; i++ )
-            {
-                if ( !eye[i].CheckExit() )
-                {
-                    goto top;
-                }
-            }
-            ChangeAction( 20, 3, 1 );
-            break;
-        case 1:
-            ChangeAction( 6, 3, 1 );
-            break;
-        default:
-            index = ccBoss::ExecPatternIndex( _patTbl, _index );
-            break;
-        }
-        return index;
+        pattern = _patTbl[0];
+        index = 1;
     }
+    patNum = pattern;
+    OffPauseSlave();
+    switch ( pattern )
+    {
+    case 18:
+        _SetAttackSlave( _patTbl[index++] );
+        ChangeAction( 21, 3, 1 );
+        break;
+    case 16:
+        OnPauseSlave();
+        ChangeAction( 5, 3, 1 );
+        break;
+    case 14:
+        OnPauseSlave();
+        ChangeAction( 3, 3, 1 );
+        break;
+    case 15:
+        OnPauseSlave();
+        ChangeAction( 4, 3, 1 );
+        break;
+    case 17:
+        eye = m_killerEyeTbl;
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( !eye[i].CheckExit() )
+            {
+                goto top;
+            }
+        }
+        ChangeAction( 20, 3, 1 );
+        break;
+    case 1:
+        ChangeAction( 6, 3, 1 );
+        break;
+    default:
+        index = ccBoss::ExecPatternIndex( _patTbl, _index );
+        break;
+    }
+    return index;
 }
 
 /*
@@ -2471,6 +2489,11 @@ void ccBoss08KillerEye::OnThinkNeutral()
     }
 }
 
+/*
+================
+ccBoss08KillerEye::_SetActTbl
+================
+*/
 // invented name: picks the action table by the slave's kind
 inline void ccBoss08KillerEye::_SetActTbl()
 {
@@ -2492,6 +2515,11 @@ inline void ccBoss08KillerEye::_SetActTbl()
     patIndex = ExecPatternIndex( tbl, 0 );
 }
 
+/*
+================
+ccBoss08KillerEye::_SetShotMove
+================
+*/
 // invented name: throws the eye along r at speed v and gives it a spin from
 // the random number
 inline void ccBoss08KillerEye::_SetShotMove( float *r, float v, int rnd )

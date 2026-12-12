@@ -61,6 +61,11 @@ static ccFileList bossFileList[16] =
 
 static ccFileList bossEffect = { 14, "XEFFECT.CCS" };
 
+/*
+================
+void
+================
+*/
 // the thread of each fight
 static void ( *bossFunc[16] )( ccTscb * ) =
 {
@@ -98,6 +103,11 @@ ccTscb *ccBossEntryStart( int bn )
     return tscb;
 }
 
+/*
+================
+ccCopyVector4
+================
+*/
 // invented name: copies four floats through registers (retail inlines it where a
 // vector is copied member by member)
 static inline void ccCopyVector4( float *d, float *s )

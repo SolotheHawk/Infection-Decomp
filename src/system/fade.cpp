@@ -31,6 +31,11 @@ public:
     long t1;                                     // 0xb8
 };
 
+/*
+================
+ccDrawPacketCtrl::AddPacketFront
+================
+*/
 inline void ccDrawPacketCtrl::AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag )
 {
     _sceDmaTag *tag;

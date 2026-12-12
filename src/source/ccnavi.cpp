@@ -506,7 +506,8 @@ unsigned char *ccNavi::SearchRouteMainLineLink( unsigned char *rt, int startJCT,
 {
     int i;
     int j;
-    int ln1;
+    // the debug info records ln1; nothing reads it
+    int ln1 = 0;
     int ln2;
     int ml;
     int findIT;
@@ -865,8 +866,9 @@ int ccNavi::PathFindingInDungeon( int sx, int sy, int gx, int gy )
     int result;
     int x;
     int y;
-    int tx;
-    int ty;
+    // the debug info records tx and ty; nothing reads them
+    int tx = 0;
+    int ty = 0;
     int n;
     unsigned char *t;
     ccPath linkTbl;

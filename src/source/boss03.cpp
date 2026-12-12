@@ -80,6 +80,11 @@ static char *Boss03AnmTbl[32] =
     0, 0, 0, 0,
 };
 
+/*
+================
+ccBoss03::_ClearLeafHold
+================
+*/
 // invented name: clears the hold flag of every leaf (retail expands it into Main)
 inline void ccBoss03::_ClearLeafHold()
 {
@@ -94,12 +99,23 @@ inline void ccBoss03::_ClearLeafHold()
     }
 }
 
-// invented names: take a character's position and direction
+/*
+================
+ccBoss03::_CopyPos
+================
+*/
+// invented name: takes a character's position
 inline void ccBoss03::_CopyPos( ccChar *ch )
 {
     sceVu0CopyVector( pos, ch->pos );
 }
 
+/*
+================
+ccBoss03::_CopyDirc
+================
+*/
+// invented name: takes a character's direction
 inline void ccBoss03::_CopyDirc( ccChar *ch )
 {
     sceVu0CopyVector( dirc, ch->dirc );

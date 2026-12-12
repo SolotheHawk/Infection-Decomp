@@ -23,6 +23,11 @@ static char idolAnimTbl[7][3][30] =
     { "ANM_xgstnut0", "ANM_xgstdwn0", "ANM_xgstnut1" },
 };
 
+/*
+================
+gimIdolStatue
+================
+*/
 // invented names: the light over an idol's statue, and the dust ring its opening throws up (MW records no
 // locals of inline helpers, and ccGimIdol::main's vectors and matrix are in no debug list)
 static inline void gimIdolStatue( ccGimIdol *gw )
@@ -43,6 +48,11 @@ static inline void gimIdolStatue( ccGimIdol *gw )
     effStatueOfGod( lofs, &gw->effsw );
 }
 
+/*
+================
+gimIdolDust
+================
+*/
 static inline void gimIdolDust( ccGimIdol *gw )
 {
     float lofs[4];

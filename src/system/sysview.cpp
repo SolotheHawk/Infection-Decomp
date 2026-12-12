@@ -27,6 +27,11 @@ struct S
     float m1[4][4];
 };
 
+/*
+================
+ccSpadAllocS
+================
+*/
 // invented name: takes one S off the scratch-pad stack (the caller gives it back)
 inline S *ccSpadAllocS()
 {

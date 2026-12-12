@@ -1039,12 +1039,10 @@ ccRegisterEnemyOne
 */
 void ccRegisterEnemyOne( int lid )
 {
-    ccEntry *ent;
     int did;
     int mid;
 
-    ent = &enemyTbl[lid].entry;
-    ent->exist = 1;
+    ccSetEnemyExist( lid );
     ccRegisterEnemyTbl[ccRegisterEnemyNum] = lid;
     ccRegisterEnemyNum++;
     if ( ccCheckMiddleBoss( lid ) >= 0 )
@@ -1228,6 +1226,11 @@ void ccRegisterNpc( int lid )
     ccRegisterNpcNum++;
 }
 
+/*
+================
+ccGetNameBossCCS
+================
+*/
 // invented name: retail expands this (a copy of a name with its fourth letter replaced) into ccAddRequestFileListEntry
 static inline void ccGetNameBossCCS( char *sp, ccFileList *dfl )
 {
@@ -1478,6 +1481,11 @@ void ccEntryObj::deleteCmnd( int flg )
     }
 }
 
+/*
+================
+ccGetNameCCS
+================
+*/
 // invented name: retail expands this (a file name without its extension, lower-cased) into ccEntryCtrl::initEntryCCS
 static inline void ccGetNameCCS( char *dp, ccFileList *fl )
 {
@@ -1684,6 +1692,11 @@ void ccEntryCtrl::entryCircleObject( ccEntryObj *obj )
 }
 #endif
 
+/*
+================
+ccCheckEventEntryParam
+================
+*/
 // invented name: retail expands this check three times into entryObjectCheck
 static inline int ccCheckEventEntryParam( ccEntryParam *ep )
 {
@@ -2417,6 +2430,11 @@ void ccEntryCtrl::deleteAllNpc()
     }
 }
 
+/*
+================
+ccRoutineEnemyList
+================
+*/
 // invented name: retail expands one per-object update loop for each entry list into ccThEntryCtrl
 static inline void ccRoutineEnemyList( ccEntryCtrl *entc )
 {
@@ -2442,6 +2460,11 @@ static inline void ccRoutineEnemyList( ccEntryCtrl *entc )
     }
 }
 
+/*
+================
+ccRoutineMagicCircleList
+================
+*/
 // invented name, see ccRoutineEnemyList
 static inline void ccRoutineMagicCircleList( ccEntryCtrl *entc )
 {
@@ -2467,6 +2490,11 @@ static inline void ccRoutineMagicCircleList( ccEntryCtrl *entc )
     }
 }
 
+/*
+================
+ccRoutineGimmickList
+================
+*/
 // invented name, see ccRoutineEnemyList
 static inline void ccRoutineGimmickList( ccEntryCtrl *entc )
 {
@@ -2492,6 +2520,11 @@ static inline void ccRoutineGimmickList( ccEntryCtrl *entc )
     }
 }
 
+/*
+================
+ccRoutineNpcList
+================
+*/
 // invented name, see ccRoutineEnemyList
 static inline void ccRoutineNpcList( ccEntryCtrl *entc )
 {
@@ -2577,6 +2610,11 @@ void ccThEntryCtrl( void *data )
     }
 }
 
+/*
+================
+ccDeleteEnemyOutsideRoot
+================
+*/
 // invented name: retail expands this selective delete into ccThEntryCtrlDelete
 static inline void ccDeleteEnemyOutsideRoot( ccEntryCtrl *entc )
 {
@@ -2598,6 +2636,11 @@ static inline void ccDeleteEnemyOutsideRoot( ccEntryCtrl *entc )
     }
 }
 
+/*
+================
+ccDeleteGimmickOutsideRoot
+================
+*/
 // invented name, see ccDeleteEnemyOutsideRoot
 static inline void ccDeleteGimmickOutsideRoot( ccEntryCtrl *entc )
 {
