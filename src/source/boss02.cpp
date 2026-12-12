@@ -930,17 +930,90 @@ void ccBoss02::Pattern11( int dist )
 ccBoss02::SkillAttack
 ================
 */
-#ifdef NON_MATCHING // 00483d60 SkillAttack__8ccBoss02Fv
 void ccBoss02::SkillAttack()
 {
-    float Z;                                 // sp+80
-    float tempView[4];                       // sp+64
-    float tempPos[4];                        // sp+48
-    ccParticleGenerator *gp;                 // s1
-    int Skilltype;                           // v0
-    // TODO
+    float Z;
+    float tempPos[4];
+    float tempView[4];
+    ccParticleGenerator *gp;
+    int Skilltype;
+
+    if ( ccCheckTarget( targetChar ) == 0 )
+    {
+        UnlockPlayer();
+        ResetData();
+        EntryCmndTarget();
+    }
+    else
+    {
+        if ( cou++ == 90 )
+        {
+            ccSetBossBlurColor( bossBlur, DefaultARGB );
+            bossCam->SetMode( 6, 0.0f, 0, 0 );
+            bossCam->Xrot = 0;
+            UnlockPlayer();
+            ResetData();
+            EntryCmndTarget();
+        }
+        else if ( cou == 60 )
+        {
+            ccItemSkillRequest( this, targetChar, SkillID, 0 );
+        }
+        else if ( cou == 30 )
+        {
+            ccVu0ClearVector( ZoomVec );
+            ZoomVec[2] += 250.0f;
+            sceVu0AddVector( ZoomVec, ZoomVec, targetPos );
+            gp = new ccParticleGenerator( &InisFieldGenerator[4], &InisFieldForceField[3], &InisFieldForceField[1], 0, 0 );
+            sceVu0CopyVector( gp->pos, ZoomVec );
+            if ( gp )
+            {
+                gp->distSW = 0;
+            }
+            startParticleGenerator( gp );
+            ccSeOn3D( 225, targetPos );
+            ccSeOn3D( 225, targetPos );
+            ccSeOn3D( 235, targetPos );
+        }
+        else if ( cou == 1 )
+        {
+            LockPlayer( 0 );
+            ccVu0ClearVector( ZoomVec );
+            ccVu0ClearVector( ZoomView );
+            sceVu0UnitMatrix( CamMat );
+            cameraGetPos( CamPos, 2 );
+            cameraGetView( CamView, 2 );
+            sceVu0RotMatrixZ( CamMat, CamMat, ccGetDirc( targetPos, pos ) );
+            bossCam->SetMode( 5, 0.0f, 0, 0 );
+            ZoomVec[1] += 800.0f;
+            ZoomVec[2] += 50.0f;
+            Z = 250.0f;
+            tempView[2] = Z;
+            sceVu0AddVector( tempView, tempView, pos );
+            sceVu0ApplyMatrix( tempPos, CamMat, ZoomVec );
+            sceVu0AddVector( tempPos, targetPos, tempPos );
+            bossCam->SetFreeCamPosView( tempPos, tempView );
+            EraseCmndTarget();
+            switch ( EPITAPH_FLG )
+            {
+            case 0:
+                NO++;
+                Skilltype = Pattern[NO];
+                SkillID = GetRndSkill_INIS( Skilltype );
+                break;
+            case 1:
+                NO++;
+                Skilltype = EPITAPH_Pattern[NO];
+                SkillID = GetRndSkill_INIS( Skilltype );
+                break;
+            }
+        }
+        else
+        {
+            bossCam->Xrot = 0.01f + bossCam->Xrot;
+        }
+    }
 }
-#endif
 
 /*
 ================
