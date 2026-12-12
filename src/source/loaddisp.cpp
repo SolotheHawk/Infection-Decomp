@@ -14,7 +14,7 @@ static ccLoadDisp *ld;
 ccLoadDisp::~ccLoadDisp
 ================
 */
-#ifdef NON_MATCHING // 0019ac00 __dt__10ccLoadDispFv
+#ifdef NON_MATCHING // 0019ac00 __dt__10ccLoadDispFv OPEN: unwritten (scaffold only)
 ccLoadDisp::~ccLoadDisp()
 {
     // TODO
