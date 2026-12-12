@@ -2,6 +2,7 @@
 
 #include "source/boss02.h"
 #include "source/areab0.h"
+#include "source/BreakMirror.h"
 #include "source/bosscam.h"
 #include "source/bosseff.h"
 #include "source/calc.h"
@@ -21,6 +22,7 @@
 #include "system/thread.h"
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 
 static char *boss02AnmTbl[15] =
 {
@@ -261,13 +263,32 @@ ccBoss02::~ccBoss02()
 ccBoss02::Move
 ================
 */
-#ifdef NON_MATCHING // 0047f990 Move__8ccBoss02Fv
 void ccBoss02::Move()
 {
-    float spd;                               // sp+48
-    // TODO
+    float spd;
+
+    ccTransPosW2P( posP, pos );
+    spd = moveSpd;
+    if ( spd != 0.0f )
+    {
+        posP[0] += spd * sinf( moveDirc );
+        posP[1] -= spd * cosf( moveDirc );
+    }
+    sceVu0AddVector( posP, posP, moveVector );
+    ccTransPosP2W( pos, posP );
+    bodyHit.SetHitSW( bodyHitSW );
+    if ( bodyHitSW )
+    {
+        sceVu0CopyVector( bodyHit.pos, pos );
+        if ( bodyHit.CollisionDetection() )
+        {
+            sceVu0AddVector( pos, pos, bodyHit.offset );
+            sceVu0AddVector( posP, posP, bodyHit.offset );
+            sceVu0CopyVector( bodyHit.pos, pos );
+            pos[2] = Hipos;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -362,12 +383,19 @@ void ccBoss02::ActionDecision()
 ccBoss02::ActionEnd
 ================
 */
-#ifdef NON_MATCHING // 00481be0 ActionEnd__8ccBoss02Fv
 void ccBoss02::ActionEnd()
 {
-    // TODO
+    if ( targetChar )
+    {
+        NO++;
+    }
+    endFlg = 1;
+    ActionStartFlg = 0.0f;
+    if ( SubNO == 0 )
+    {
+        MoveFlg = 0;
+    }
 }
-#endif
 
 /*
 ================
@@ -562,12 +590,14 @@ int ccBoss02::GetRndSkill_INIS( int atb )
 ccBoss02::Checkstate
 ================
 */
-#ifdef NON_MATCHING // 00484360 Checkstate__8ccBoss02Fv
 void ccBoss02::Checkstate()
 {
-    // TODO
+    if ( targetDist > 500.0f )
+    {
+        NO -= 2;
+    }
+    ResetData();
 }
-#endif
 
 /*
 ================
@@ -648,24 +678,22 @@ void ccBoss02::CharALLHold()
 ccBoss02::LockTarget
 ================
 */
-#ifdef NON_MATCHING // 004848a0 LockTarget__8ccBoss02Fv
 void ccBoss02::LockTarget()
 {
-    // TODO
+    LockTargetFlg = 0;
+    ResetData();
 }
-#endif
 
 /*
 ================
 ccBoss02::UnLockTarget
 ================
 */
-#ifdef NON_MATCHING // 004848d0 UnLockTarget__8ccBoss02Fv
 void ccBoss02::UnLockTarget()
 {
-    // TODO
+    LockTargetFlg = 2;
+    ResetData();
 }
-#endif
 
 /*
 ================
@@ -833,15 +861,33 @@ int ccBoss02::EntrySlave( int sn, int on )
 ccBoss02Slave::ccBoss02Slave
 ================
 */
-#ifdef NON_MATCHING // 00486e20 __ct__13ccBoss02SlaveFv
 ccBoss02Slave::ccBoss02Slave()
 {
-    ccBoss02Slave *setP;                     // v0
-    char *CMPSTR;                            // v0
-    int n;                                   // v0
-    // TODO
+    ccBoss02Slave *setP;
+    char *CMPSTR;
+    int n;
+
+    samon = 0;
+    flg = 0;
+    EndFlg = 0;
+    EffCmp = 0;
+    EffAnm = 0;
+    EnyFlg = 1;
+    Dist = 0.0f;
+    Dirc = 0.0f;
+    Transparency = 1.0f;
+    setP = this;
+    SetBaseParam( ccGetBossParam( 10 ), &setP->param );
+    OffDraw();
+    ccsc = ccStream::GetCCSAdrs( "x21" );
+    anm = new ccAnm;
+    anm->SetAnm( ccsc, "ANM_ex21mon1", 0 );
+    Mirror = new BreakMirror;
+    Mirror->SlaveMaster = setP;
+    QuakeVector[0] = 20.0f;
+    QuakeVector[1] = 16.0f;
+    QuakeVector[2] = 14.0f;
 }
-#endif
 
 /*
 ================
@@ -872,12 +918,20 @@ void ccBoss02Slave::EnemyAttackStream( int ID )
 ccBoss02Slave::~ccBoss02Slave
 ================
 */
-#ifdef NON_MATCHING // 00487220 __dt__13ccBoss02SlaveFv
 ccBoss02Slave::~ccBoss02Slave()
 {
-    // TODO
+    delete Mirror;
+    delete clump;
+    delete anm;
+    if ( EffAnm )
+    {
+        delete EffAnm;
+    }
+    if ( EffCmp )
+    {
+        delete EffCmp;
+    }
 }
-#endif
 
 /*
 ================
@@ -939,24 +993,21 @@ void ccBoss02Slave::EnemyBurst()
 ccBoss02Slave::GetPosRot
 ================
 */
-#ifdef NON_MATCHING // 00488150 GetPosRot__13ccBoss02SlaveFPA4_fPA4_f
 void ccBoss02Slave::GetPosRot( float (*Getpos)[4], float (*Getrot)[4] )
 {
-    // TODO
+    *Getpos = pos;
+    *Getrot = dirc;
 }
-#endif
 
 /*
 ================
 ccBoss02Slave::GetMasterTarget
 ================
 */
-#ifdef NON_MATCHING // 004881a0 GetMasterTarget__13ccBoss02SlaveFv
 void ccBoss02Slave::GetMasterTarget()
 {
-    // TODO
+    targetChar = master->targetChar;
 }
-#endif
 
 /*
 ================
