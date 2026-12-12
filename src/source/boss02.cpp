@@ -1599,19 +1599,84 @@ void ccBoss02::AllAttack()
 ccBoss02::IceAttack
 ================
 */
-#ifdef NON_MATCHING // 00485ab0 IceAttack__8ccBoss02Fv
 void ccBoss02::IceAttack()
 {
-    int n;                                   // s0
-    float Rot2;                              // sp+192
-    float Rot;                               // sp+192
-    float Z;                                 // sp+192
-    float Y;                                 // sp+192
-    float Vec[4][4];                         // sp+128
-    float Mat[4][4];                         // sp+64
-    // TODO
+    int n;
+    float Rot2;
+    float Rot;
+    float Z;
+    float Y;
+    float Mat[4][4];
+    float Vec[4][4];
+
+    sceVu0UnitMatrix( Mat );
+    ccVu0ClearVector( Vec[0] );
+    ccVu0ClearVector( Vec[1] );
+    ccVu0ClearVector( Vec[2] );
+    ccVu0ClearVector( Vec[3] );
+    Y = dirc[2] + ccRandF( 0.2f );
+    if ( Y > PI )
+    {
+        Y -= 2 * PI;
+    }
+    if ( Y < -PI )
+    {
+        Y += 2 * PI;
+    }
+    sceVu0CopyVector( Vec[0], pos );
+    for ( n = 0; n < 3; n++ )
+    {
+        sceVu0UnitMatrix( Mat );
+        Y = ccRand() % 5 * 100 + 1200;
+        Y = abs( Y );
+        Vec[1][0] = Y;
+        Z = ccRand() % 6 * 100;
+        Z = abs( Z );
+        Vec[2][0] = Z;
+        Y = ccRand() % 5 * 100;
+        Y = abs( Y );
+        Vec[1][2] = 500.0f + Y;
+        Y = ccRand() % 5 * 100;
+        Y = abs( Y );
+        Vec[2][2] = 800.0f + Y;
+        sceVu0CopyVector( Vec[3], targetChar->pos );
+        Vec[3][2] = 10.0f;
+        switch ( n )
+        {
+        case 0:
+            Vec[1][0] = Vec[1][0];
+            Vec[2][0] = abs( ccRand() % 5 ) * 100 + 900;
+            break;
+        case 1:
+            Vec[1][0] = -Vec[1][0];
+            Vec[2][0] = -abs( ccRand() % 5 ) * 100 - 900;
+            break;
+        case 2:
+            Vec[1][0] = Vec[1][0] * ( ccRandF( 1.0f ) + 0.5 );
+            Vec[2][0] = Vec[2][0] * ccRandF( 0.3f );
+            Y = abs( ccRand() % 5 ) * 100 + 1200;
+            Vec[1][2] = 50.0f + Y;
+            Y = abs( ccRand() % 5 ) * 100;
+            Vec[2][2] = 100.0f + Y;
+            break;
+        }
+        Rot2 = dirc[2];
+        sceVu0RotMatrixZ( Mat, Mat, Rot2 );
+        sceVu0ApplyMatrix( Vec[1], Mat, Vec[1] );
+        sceVu0RotMatrixZ( Mat, Mat, -PI );
+        sceVu0ApplyMatrix( Vec[2], Mat, Vec[2] );
+        sceVu0AddVector( Vec[1], Vec[1], pos );
+        sceVu0AddVector( Vec[2], Vec[2], Vec[3] );
+        if ( n != 0 )
+        {
+            ccBossEffIceMissileCreate( Vec, 0, 0, 0 );
+        }
+        else
+        {
+            ccBossEffIceMissileCreate( Vec, 1, MagicDamage, bossCam );
+        }
+    }
 }
-#endif
 
 /*
 ================
