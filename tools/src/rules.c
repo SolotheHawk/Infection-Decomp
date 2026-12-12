@@ -529,9 +529,9 @@ static void CheckFile( const char *path )
         depth += opens - closes;
         if ( bodyOf >= 0 && closes && depth <= bodyDepth ) bodyOf = -1;
         if ( depth <= 0 ) { depth = 0; if ( closes ) { fn[0] = 0; pendingName[0] = 0; } }
-        /* a banner counts for the function that follows within a few lines */
+        /* a banner counts for the function that follows within a few lines of code (comment lines don't count) */
         if ( bannerSeen ) { recentBanner = 6; bannerSeen = 0; }
-        else if ( recentBanner && depth == 0 ) recentBanner--;
+        else if ( recentBanner && depth == 0 && *s ) recentBanner--;
         if ( strchr( line, ';' ) && depth == 0 ) pendingName[0] = 0;
     }
     fclose( f );
