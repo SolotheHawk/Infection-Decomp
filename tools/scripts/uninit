@@ -13,7 +13,9 @@
 # with retail. The constants are numbered from 0 in the order the cost pass visits them.
 #   uninit UNIT SYMBOL         search for the set of constants that, flagged, makes the body match
 #   uninit UNIT SYMBOL SET     flag exactly SET (comma-separated numbers; - for none) and check
-#   uninit -l UNIT SYMBOL      list the constants, their values and what the byte holds in a normal build
+#   uninit -l UNIT SYMBOL      list the constants, their values and what the byte holds in an unpatched build
+# Options: -w writes a set that matches into the unit's table, config/uninit/<unit>.tsv (the patched compiler's
+# input, tools/src/mwpatch.c), replacing the function's row; -j N runs N compiles at once (default: half the CPUs).
 # Needs gdb with hardware breakpoints. Work files: build/uninit/SYMBOL/.
 import concurrent.futures, difflib, itertools, os, re, struct, subprocess, sys, threading
 
@@ -62,11 +64,35 @@ def in_gdb():
     Function('*%#x' % FUNC_NAME, type=gdb.BP_HARDWARE_BREAKPOINT, internal=True)
 
 
+def write_row(unit, sym, flagged):
+    """put SYMBOL's set into the unit's table, replacing an earlier row"""
+    path = 'config/uninit/' + re.sub(r'\.c(pp)?$', '.tsv', unit)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    head = ['# %s: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)\n' % unit,
+            '# symbol\tconstants, numbered as `uninit` numbers them\n']
+    lines = open(path).readlines() if os.path.exists(path) else head
+    keep = [l for l in lines if l.startswith('#') or l.split('\t')[0] != sym]
+    rows = sorted([l for l in keep if not l.startswith('#')] + ['%s\t%s\n' % (sym, flagged)])
+    with open(path, 'w') as f:
+        f.writelines([l for l in keep if l.startswith('#')] + rows)
+    print('  written: %s' % path)
+
+
 def main(argv):
-    listing = argv[:1] == ['-l']
-    argv = argv[1:] if listing else argv
+    listing = write = False
+    jobs = max(1, (os.cpu_count() or 4) // 2)
+    while argv and argv[0].startswith('-') and len(argv[0]) > 1:
+        opt = argv.pop(0)
+        if opt == '-l':
+            listing = True
+        elif opt == '-w':
+            write = True
+        elif opt == '-j' and argv:
+            jobs = int(argv.pop(0))
+        else:
+            sys.exit('uninit: unknown option ' + opt)
     if len(argv) not in (2, 3):
-        sys.exit('usage: uninit [-l] UNIT SYMBOL [SET]')
+        sys.exit('usage: uninit [-l] [-w] [-j N] UNIT SYMBOL [SET]')
     unit, sym = argv[0], argv[1]
     script = os.path.abspath(__file__)
     os.chdir(os.path.dirname(script) + '/../..')
@@ -155,7 +181,7 @@ def main(argv):
     if not found:
         sys.exit('uninit: %s is not compiled from %s' % (sym, unit))
     ids = [c[0] for c in consts]
-    print('%s: %d float constants; normal build: %s' % (sym, len(ids), fcheck()[0]))
+    print('%s: %d float constants; unpatched build: %s' % (sym, len(ids), fcheck()[0]))
     if listing:
         for n, (_, value, held) in enumerate(consts):
             print('  %3d  %-12.9g %s' % (n, value, 'flagged (%#x)' % held if held else ''))
@@ -173,6 +199,11 @@ def main(argv):
         flagged = ','.join(str(n) for n, i in enumerate(ids) if state[i]) or '-'
         result = fcheck()[0]
         print('  flagged %s: %s' % (flagged, result))
+        if result.startswith('MATCH') and write:
+            if flagged == '-':
+                print('  no constant flagged: the patched build matches without a row')
+            else:
+                write_row(unit, sym, flagged)
         return 0 if result.startswith('MATCH') else 1
 
     if len(argv) == 3:
@@ -200,7 +231,6 @@ def main(argv):
             trial[i] ^= 1
         return trial
 
-    jobs = os.cpu_count() or 4
     best = None
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         for start in (state_of(set()), {i: int(held != 0) for i, _, held in consts}):

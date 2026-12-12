@@ -10,9 +10,14 @@
 
 CC_DIR   := compilers/mwcps2-3.0.1-020123
 WIBO     := tools/bin/wibo
-# the compiler with its uninitialized float-constant byte set from config/uninit.tsv (tools/src/mwpatch.c)
+# the compiler with its uninitialized float-constant byte set from config/uninit/<unit>.tsv (tools/src/mwpatch.c)
 MWCC_EXE := build/mwcc/mwccps2.exe
 MWCC     := $(WIBO) $(MWCC_EXE)
+UNINIT   := $(shell find config/uninit -name '*.tsv' 2>/dev/null | sort)
+# EXTRA (extra compiler flags for a trial build) is part of every object's inputs: a change rebuilds them, so an
+# object built with other flags is never reused
+EXTRA_STAMP := build/extra-flags
+$(shell mkdir -p build; printf '%s\n' '$(EXTRA)' | cmp -s - $(EXTRA_STAMP) || printf '%s\n' '$(EXTRA)' > $(EXTRA_STAMP))
 CFLAGS   := -c -g -lang c++ -Cpp_exceptions off -RTTI off -str readonly -gccinc -Iinclude
 # per-unit optimization flags: config/flags.tsv (unit, flags, evidence); -O2 if the unit isn't listed
 unitflags = $(or $(shell awk -F'\t' -v u='$(1)' '$$1==u{print $$2; exit}' config/flags.tsv),-O2)
@@ -30,30 +35,31 @@ TOOLS    := tools/build/dwarf1 tools/build/functable tools/build/fcheck tools/bu
 all: tools $(OBJS)
 tools: $(TOOLS)
 
-$(MWCC_EXE): $(CC_DIR)/mwccps2.exe config/uninit.tsv tools/build/mwpatch
+# the table directories too: a table added or removed changes them
+$(MWCC_EXE): $(CC_DIR)/mwccps2.exe $(UNINIT) $(shell find config/uninit -type d 2>/dev/null) tools/build/mwpatch
 	@mkdir -p $(dir $@)
 	cp $(CC_DIR)/LMGR326B.dll $(dir $@)
-	tools/build/mwpatch $< config/uninit.tsv $@
+	tools/build/mwpatch $< $@ $(UNINIT)
 
-build/obj/%.o: src/%.cpp config/flags.tsv $(MWCC_EXE) $(shell find include -name '*.h' 2>/dev/null)
+build/obj/%.o: src/%.cpp config/flags.tsv $(MWCC_EXE) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
 	@rm -f $@
 	$(MWCC) $(CFLAGS) $(call unitflags,$*.cpp) $(EXTRA) $< -o $@
 
 # mwUtils_PS2.c, the one C unit: its symbols are unmangled
-build/obj/%.o: src/%.c config/flags.tsv $(MWCC_EXE) $(shell find include -name '*.h' 2>/dev/null)
+build/obj/%.o: src/%.c config/flags.tsv $(MWCC_EXE) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
 	@rm -f $@
 	$(MWCC) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) $(EXTRA) $< -o $@
 
 # the same units with their parked (NON_MATCHING) bodies compiled in, kept apart from build/obj so a check of
 # unfinished work never leaves a stale default object behind (`match -n`)
-build/parked/%.o: src/%.cpp config/flags.tsv $(MWCC_EXE) $(shell find include -name '*.h' 2>/dev/null)
+build/parked/%.o: src/%.cpp config/flags.tsv $(MWCC_EXE) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
 	@rm -f $@
 	$(MWCC) $(CFLAGS) $(call unitflags,$*.cpp) -DNON_MATCHING $(EXTRA) $< -o $@
 
-build/parked/%.o: src/%.c config/flags.tsv $(MWCC_EXE) $(shell find include -name '*.h' 2>/dev/null)
+build/parked/%.o: src/%.c config/flags.tsv $(MWCC_EXE) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
 	@rm -f $@
 	$(MWCC) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) -DNON_MATCHING $(EXTRA) $< -o $@

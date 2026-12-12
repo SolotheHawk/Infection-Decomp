@@ -1,4 +1,4 @@
-/* mwpatch IN.exe TABLE.tsv OUT.exe
+/* mwpatch IN.exe OUT.exe TABLE.tsv...
  *
  * Writes a copy of mwccps2.exe (CodeWarrior PS2 3.0.1-020123) whose uninitialized "contains a call" byte is set
  * from a table instead of left to the heap.
@@ -10,11 +10,12 @@
  * constants per function that no source spelling determines (see `uninit`).
  *
  * The patch jumps from that return into a new section. There the byte is cleared, unless the function being
- * compiled is listed in TABLE: then its constants, numbered from 0 in the order the cost pass visits them (as
+ * compiled is listed in a TABLE: then its constants, numbered from 0 in the order the cost pass visits them (as
  * `uninit` numbers them), take the listed flags. The function is the compiler's current function object
  * (0x57b6bc), its mangled name the cached link name at object+0x30 (a hash node; text at +0xa).
  *
- * TABLE: one line per function, `UNIT<TAB>SYMBOL<TAB>N,N,...`; `#` starts a comment.
+ * TABLE: one file per unit (config/uninit/<unit>.tsv), one line per function, `SYMBOL<TAB>N,N,...`; `#` starts
+ * a comment. A symbol listed twice is an error.
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -93,12 +94,11 @@ static uint8_t *slurp( const char *path, size_t *len )
 
 int main( int argc, char **argv )
 {
-    if ( argc != 4 )
-        die( "usage: mwpatch IN.exe TABLE.tsv OUT.exe", NULL );
+    if ( argc < 3 )
+        die( "usage: mwpatch IN.exe OUT.exe TABLE.tsv...", NULL );
 
     size_t len, tlen;
     uint8_t *exe = slurp( argv[1], &len );
-    char *table = (char *)slurp( argv[2], &tlen );
 
     uint32_t pe = rd32( exe + 0x3c );
     uint8_t *coff = exe + pe + 4, *opt = coff + 20;
@@ -117,47 +117,52 @@ int main( int argc, char **argv )
     uint8_t sect[0x10000] = { 0 };
     memcpy( sect + 0x10, cave, sizeof cave );
     uint32_t entry = 0x100, heap = 0x1000, entries = 0;
-    char *line = table;
-    while ( *line )
+    for ( int t = 3; t < argc; t++ )
     {
-        char *end = strchr( line, '\n' );
-        if ( end )
-            *end = 0;
-        char *unit = line, *sym = NULL, *set = NULL;
-        line = end ? end + 1 : line + strlen( line );
-        if ( *unit == '#' || !*unit )
-            continue;
-        if ( !( sym = strchr( unit, '\t' ) ) || !( set = strchr( sym + 1, '\t' ) ) )
-            die( "bad table line: ", unit );
-        *sym++ = 0;
-        *set++ = 0;
-
-        uint8_t flags[256] = { 0 };
-        uint32_t count = 0;
-        for ( char *p = set; *p; )
+        char *line = (char *)slurp( argv[t], &tlen );
+        while ( *line )
         {
-            char *q;
-            long n = strtol( p, &q, 10 );
-            if ( q == p || n < 0 || n > 255 || ( *q && *q != ',' && *q != '\r' ) )
-                die( "bad constant set: ", set );
-            flags[n] = 1;
-            if ( (uint32_t)n + 1 > count )
-                count = n + 1;
-            p = *q == ',' ? q + 1 : q + strlen( q );
-        }
+            char *end = strchr( line, '\n' );
+            if ( end )
+                *end = 0;
+            char *sym = line, *set = NULL;
+            line = end ? end + 1 : line + strlen( line );
+            if ( *sym == '#' || !*sym )
+                continue;
+            if ( !( set = strchr( sym, '\t' ) ) || strchr( set + 1, '\t' ) )
+                die( "bad table line (SYMBOL<TAB>SET): ", sym );
+            *set++ = 0;
+            for ( uint32_t e = 0x100; e < entry; e += 12 )
+                if ( !strcmp( (char *)sect + rd32( sect + e ) - SECT_VA, sym ) )
+                    die( "listed twice: ", sym );
 
-        size_t slen = strlen( sym ) + 1;
-        if ( entry + 24 > 0x1000 || heap + slen + count > sizeof sect )
-            die( "table too large", NULL );
-        wr32( sect + entry, SECT_VA + heap );
-        memcpy( sect + heap, sym, slen );
-        heap += slen;
-        wr32( sect + entry + 4, count );
-        wr32( sect + entry + 8, SECT_VA + heap );
-        memcpy( sect + heap, flags, count );
-        heap += count;
-        entry += 12;
-        entries++;
+            uint8_t flags[256] = { 0 };
+            uint32_t count = 0;
+            for ( char *p = set; *p; )
+            {
+                char *q;
+                long n = strtol( p, &q, 10 );
+                if ( q == p || n < 0 || n > 255 || ( *q && *q != ',' && *q != '\r' ) )
+                    die( "bad constant set: ", set );
+                flags[n] = 1;
+                if ( (uint32_t)n + 1 > count )
+                    count = n + 1;
+                p = *q == ',' ? q + 1 : q + strlen( q );
+            }
+
+            size_t slen = strlen( sym ) + 1;
+            if ( entry + 24 > 0x1000 || heap + slen + count > sizeof sect )
+                die( "table too large", NULL );
+            wr32( sect + entry, SECT_VA + heap );
+            memcpy( sect + heap, sym, slen );
+            heap += slen;
+            wr32( sect + entry + 4, count );
+            wr32( sect + entry + 8, SECT_VA + heap );
+            memcpy( sect + heap, flags, count );
+            heap += count;
+            entry += 12;
+            entries++;
+        }
     }
 
     /* the new section header, after the last one */
@@ -188,15 +193,15 @@ int main( int argc, char **argv )
     exe[site] = 0xe9;
     wr32( exe + site + 1, CAVE - ( SITE + 5 ) );
 
-    FILE *out = fopen( argv[3], "wb" );
+    FILE *out = fopen( argv[2], "wb" );
     if ( !out )
-        die( "can't write ", argv[3] );
+        die( "can't write ", argv[2] );
     fwrite( exe, 1, len, out );
     for ( size_t pad = len; pad < raw; pad++ )
         fputc( 0, out );
     fwrite( sect, 1, rawsize, out );
     if ( fclose( out ) )
-        die( "write failed: ", argv[3] );
-    printf( "mwpatch: %s: %u function%s in the table\n", argv[3], entries, entries == 1 ? "" : "s" );
+        die( "write failed: ", argv[2] );
+    printf( "mwpatch: %s: %u function%s in the tables\n", argv[2], entries, entries == 1 ? "" : "s" );
     return 0;
 }

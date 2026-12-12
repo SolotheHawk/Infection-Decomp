@@ -1,0 +1,7 @@
+# source/boss04.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+__ct__8ccBoss04Fv	3,5,7
+OnThinkDead__8ccBoss04Fv	2
+OnThinkDmg__8ccBoss04Fv	1
+OnThinkEpitaphWave__8ccBoss04Fv	4
+OnThunderStorm__8ccBoss04Fv	2,4

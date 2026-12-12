@@ -15,4 +15,7 @@ if [ -n "$objs" ]; then
   tools/build/fcheck -q -d $objs > build/gate/data.txt || { grep "^DATA" build/gate/data.txt; tail -1 build/gate/data.txt; echo "GATE FAILED: data"; exit 1; }
   tail -1 build/gate/data.txt
 fi
-exec tools/build/gate
+# the commit that passed: progress writes `GATE OK` into the README only for it
+tools/build/gate | tee build/gate/result.txt; st=${PIPESTATUS[0]}
+[ "$st" = 0 ] && grep -q '^GATE OK' build/gate/result.txt && git rev-parse HEAD > build/gate/commit
+exit "$st"

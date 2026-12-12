@@ -53,10 +53,16 @@ rp=$(tools/scripts/report | grep -E '^(matched|bytes|provisional|uninit|MATCH)')
 echo "$rp"
 # the independent check (shares no code with fcheck): every compiled function must agree with retail, and the count
 # of those must equal the byte-matched count (a difference is a tool bug)
-xo=$(tools/build/xcheck iso/SLUS_202.67 $(find build/obj -name '*.o' | sort))
+xo=$(tools/build/xcheck -v iso/SLUS_202.67 $(find build/obj -name '*.o' | sort))
 echo "$xo" | tail -1
 echo "$xo" | grep -E '^(BAD|UNVERIFIED)' | head -5
 agree=$(echo "$xo" | tail -1 | sed -E 's/.*: ([0-9]+) agree.*/\1/')
 bm=$(echo "$rp" | sed -nE 's/^bytes matched: +([0-9]+) of .*/\1/p')
-[ "$agree" = "$bm" ] && ! echo "$xo" | grep -qE '^(BAD|UNVERIFIED)' || { echo "xcheck: DISAGREES with fcheck/report (agree $agree, byte-matched $bm)"; fail=1; }
+if [ "$agree" != "$bm" ] || echo "$xo" | grep -qE '^(BAD|UNVERIFIED)'; then
+  echo "xcheck: DISAGREES with fcheck/report (agree $agree, byte-matched $bm)"; fail=1
+  # by name: what one judge passes and the other doesn't
+  comm -3 <(echo "$xo" | awk '$1=="OK" { print $2 }' | sort -u) \
+          <(awk -F'\t' '$3 ~ /^MATCH/ { print $2 }' build/report.tsv | sort -u) |
+    awk -F'\t' '$1 != "" { print "  xcheck only: " $1 } $2 != "" { print "  fcheck only: " $2 }' | head -20
+fi
 exit $fail

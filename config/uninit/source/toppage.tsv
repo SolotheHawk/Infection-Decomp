@@ -1,0 +1,4 @@
+# source/toppage.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+_BBS__15ccThToppageCtrlFv	3
+_Enter__15ccThToppageCtrlFv	3

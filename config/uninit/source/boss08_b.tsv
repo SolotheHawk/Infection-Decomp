@@ -1,0 +1,4 @@
+# source/boss08_b.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+OnThinkRandomDrive__10ccBoss08_bFv	18,20
+OnThinkWave__10ccBoss08_bFv	4

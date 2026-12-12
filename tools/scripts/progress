@@ -4,7 +4,19 @@
 # totals it computes must equal `report`'s; run it after `check` passes on main, with the README's figures.
 source "$(dirname "$0")/common.sh"
 out=${1:-docs/progress.svg}
-want=$(tools/scripts/report 2>&1 | grep '^matched under the rules') || { echo "progress: no report line"; exit 1; }
+# the README states `GATE OK`: only after a gate run on this commit, with the byte count report gives
+if [ -n "$(git status --porcelain -- src include config 2>/dev/null)" ]; then
+  echo "progress: uncommitted changes in src/ include/ config/: commit and run check first"; exit 1
+fi
+if [ "$(cat build/gate/commit 2>/dev/null)" != "$(git rev-parse HEAD)" ]; then
+  echo "progress: no gate run on this commit; running it"
+  tools/scripts/gate > /dev/null 2>&1 || { echo "progress: GATE FAILED (tools/scripts/gate)"; exit 1; }
+fi
+rp=$(tools/scripts/report 2>&1)
+want=$(echo "$rp" | grep '^matched under the rules') || { echo "progress: no report line"; exit 1; }
+gb=$(sed -nE 's/^GATE OK: ([0-9]+) bytes.*/\1/p' build/gate/result.txt)
+rb=$(echo "$rp" | sed -nE 's/^bytes matched: .* functions \([^)]*\), ([0-9]+) bytes.*/\1/p')
+[ -n "$gb" ] && [ "$gb" = "$rb" ] || { echo "progress: the gate's bytes ($gb) differ from report's ($rb): a tool bug"; exit 1; }
 mkdir -p "$(dirname "$out")"
 got=$(tools/build/progressmap config/functions.tsv build/report.tsv src 2>&1 >"$out.tmp" | head -1)
 [ "$got" = "$want" ] || { rm -f "$out.tmp"; echo "progress: the map disagrees with report (a tool bug):"; echo "  map:    $got"; echo "  report: $want"; exit 1; }
