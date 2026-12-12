@@ -907,7 +907,6 @@ int ccBoss02::MagicDamage( float *, int mode )
 ccBoss02::EnemyAttack
 ================
 */
-#ifdef NON_MATCHING // 00485440 EnemyAttack__8ccBoss02Fv
 void ccBoss02::EnemyAttack()
 {
     unsigned char flg;
@@ -924,9 +923,12 @@ void ccBoss02::EnemyAttack()
             flg = 0;
         }
     }
+    else
+    {
+        flg = 0;
+    }
     ChangeAction( 5, 3, 4 );
 }
-#endif
 
 /*
 ================
