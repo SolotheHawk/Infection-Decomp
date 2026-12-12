@@ -194,7 +194,7 @@ void ccLoadDisp::setupInit()
 ccLoadDisp::townSetup
 ================
 */
-#ifdef NON_MATCHING // 0019b620 townSetup__10ccLoadDispFv OPEN: 99 of 102 words, inline/call set: new ccKanji calls __ct__7ccKanjiFv (font.h, see report), Init runs on the new temporary (retail stores it after Init)
+#ifdef NON_MATCHING // 0019b620 townSetup__10ccLoadDispFv OPEN: 104 of 105 words, control flow: retail runs Init on the new ccKanji temporary and stores it after Init; the implicit constructor expands inline here with a larger frame
 void ccLoadDisp::townSetup()
 {
     int towntype;                            // v0
@@ -226,7 +226,7 @@ void ccLoadDisp::townSetup()
 ccLoadDisp::serverSetup
 ================
 */
-#ifdef NON_MATCHING // 0019b7b0 serverSetup__10ccLoadDispFv OPEN: 64 of 67 words, inline/call set: new ccKanji calls __ct__7ccKanjiFv (font.h, see report), Init runs on the new temporary; sx/sy are stored as integer bits in retail
+#ifdef NON_MATCHING // 0019b7b0 serverSetup__10ccLoadDispFv OPEN: 70 of 70 words, control flow: retail runs Init on the new ccKanji temporary and stores it after Init; the implicit constructor expands inline here with a larger frame
 void ccLoadDisp::serverSetup()
 {
     int i;                                   // s0
@@ -253,7 +253,7 @@ void ccLoadDisp::serverSetup()
 ccLoadDisp::fieldSetup
 ================
 */
-#ifdef NON_MATCHING // 0019b8b0 fieldSetup__10ccLoadDispFv OPEN: 39 of 104 words, inline/call set: the same kanji loop as serverSetup (new ccKanji ctor from font.h, Init on the new temporary)
+#ifdef NON_MATCHING // 0019b8b0 fieldSetup__10ccLoadDispFv OPEN: 93 of 105 words, control flow: retail runs Init on the new ccKanji temporary and stores it after Init; the implicit constructor expands inline here with a larger frame
 void ccLoadDisp::fieldSetup()
 {
     char *strC;                              // s3
