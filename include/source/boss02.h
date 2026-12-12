@@ -55,7 +55,7 @@ public:
     unsigned char CheckRange( float *pos );
     void EnemyAttack();
     void SetCameraEyes();
-    int MagicDamage( float *, int mode );
+    static int MagicDamage( float *, int mode );
     ccChar *RndTarget();
     void BlazeAttack();
     void Pattern11( int dist );

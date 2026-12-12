@@ -436,40 +436,79 @@ void ccBoss02::SwitchActionPattern( int pattern )
 ccBoss02::Pattern01
 ================
 */
-#ifdef NON_MATCHING // 00482810 Pattern01__8ccBoss02Fv
 void ccBoss02::Pattern01()
 {
-    // TODO
+    moveDirc = targetDirc;
+    PosB = ( PosA - PosB ) / 8.0f;
+    SpdUp( PosB, 5.0f );
+    if ( targetDist <= 500.0f )
+    {
+        ResetData();
+    }
 }
-#endif
 
 /*
 ================
 ccBoss02::Pattern02
 ================
 */
-#ifdef NON_MATCHING // 004828d0 Pattern02__8ccBoss02Fv
 void ccBoss02::Pattern02()
 {
-    int SwitchFlg;                           // v0
-    float dd;                                // $f1
-    unsigned char Rand;                      // s1
-    float tp[4];                             // sp+48
-    // TODO
+    int SwitchFlg;
+    float dd;
+    unsigned char Rand;
+    float tp[4];
+
+    if ( PFlg )
+    {
+        pDist = targetDist;
+        PFlg = 0;
+        SwitchFlg = ccRand() % 2;
+        Rand = SwitchFlg != 0;
+        cameraGetRot( tp, camID );
+        dd = tp[2];
+        if ( Rand == 1 )
+        {
+            moveDirc = dd - PI / 3;
+        }
+        else
+        {
+            moveDirc = PI / 3 + dd;
+        }
+    }
+    SpdUp( 150.0f, 5.0f );
+    if ( CheckRange( pos ) == 1 )
+    {
+        ResetData();
+        SubNO = NO;
+        MoveFlg = 14;
+        Enyint = 0;
+    }
+    else if ( pDist + 900.0f < targetDist )
+    {
+        ResetData();
+    }
 }
-#endif
 
 /*
 ================
 ccBoss02::Pattern03
 ================
 */
-#ifdef NON_MATCHING // 00482a80 Pattern03__8ccBoss02Fi
 void ccBoss02::Pattern03( int time )
 {
-    // TODO
+    cou++;
+    if ( m_bEraseTarget )
+    {
+        OnBodyHit();
+        EntryCmndTarget();
+        EntryFlg = 0;
+    }
+    if ( time < cou )
+    {
+        ResetData();
+    }
 }
-#endif
 
 /*
 ================
@@ -490,10 +529,24 @@ void ccBoss02::Pattern05( int dist )
 ccBoss02::Pattern06
 ================
 */
-#ifdef NON_MATCHING // 00482d30 Pattern06__8ccBoss02Fv
+#ifdef NON_MATCHING // 00482d30 Pattern06__8ccBoss02Fv OPEN: 4 of 99 words, register/schedule: float-load order only; uninit set "flagged 2" makes it exact
 void ccBoss02::Pattern06()
 {
-    // TODO
+    moveDirc = targetDirc;
+    if ( targetDist <= 500.0f )
+    {
+        ResetData();
+    }
+    else if ( Enyint < 20 )
+    {
+        SpdUp( 150.0f, 50.0f );
+        Enyint++;
+    }
+    else if ( targetDist < 900.0f )
+    {
+        SpdUp( 100.0f, 50.0f );
+        Enyint = 30;
+    }
 }
 #endif
 
@@ -631,17 +684,25 @@ void ccBoss02::Checkstate()
 ccBoss02::CheckRange
 ================
 */
-#ifdef NON_MATCHING // 004843c0 CheckRange__8ccBoss02FPf
 unsigned char ccBoss02::CheckRange( float *pos )
 {
-    float MaxY;                              // sp+80
-    float MaxX;                              // $f22
-    float PY;                                // $f21
-    float PX;                                // $f20
-    unsigned char PosFlg;                    // s1
-    // TODO
+    float PX;
+    float PY;
+    float MaxX;
+    float MaxY;
+    unsigned char PosFlg;
+
+    PosFlg = 0;
+    PX = fabs( pos[0] );
+    PY = fabs( pos[1] );
+    MaxX = MAXRangeX + fabs( vecCenter[0] );
+    MaxY = MAXRangeY + fabs( vecCenter[1] );
+    if ( PX > MaxX || PY > MaxY )
+    {
+        PosFlg = 1;
+    }
+    return PosFlg;
 }
-#endif
 
 /*
 ================
@@ -651,13 +712,45 @@ ccBoss02::RndTarget
 #ifdef NON_MATCHING // 00484540 RndTarget__8ccBoss02Fv
 ccChar *ccBoss02::RndTarget()
 {
-    int n;                                   // a0
-    ccChar *pc;                              // v0
-    int CharFlg;                             // v0
-    int num;                                 // s0
-    int Retake;                              // s2
-    ccChar *target;                          // v0
-    // TODO
+    ccChar *target;
+    int Retake;
+    int num;
+    int CharFlg;
+    ccChar *pc;
+    int n;
+
+    Retake = 0;
+    num = 0;
+    for ( pc = cmndPcRoot; pc; pc = pc->cmndLink )
+    {
+        num++;
+    }
+    while ( 1 )
+    {
+        CharFlg = abs( ccRand() % 15 );
+        target = SelectTarget( CharFlg, 999999.0f );
+        if ( Retake > 0 && !target )
+        {
+            Retake--;
+            ccInitRand();
+            continue;
+        }
+        if ( Retake <= 0 && !target )
+        {
+            pc = cmndPcRoot;
+            for ( n = 0; n < num; n++ )
+            {
+                if ( pc->HP > 0 )
+                {
+                    target = pc;
+                    break;
+                }
+                pc = pc->cmndLink;
+            }
+        }
+        break;
+    }
+    return target;
 }
 #endif
 
@@ -782,13 +875,32 @@ void ccBoss02::MagicSquare()
 ccBoss02::MagicDamage
 ================
 */
-#ifdef NON_MATCHING // 00485320 MagicDamage__8ccBoss02FPfi
 int ccBoss02::MagicDamage( float *, int mode )
 {
-    int flg;                                 // v0
-    // TODO
+    int flg;
+
+    if ( THIS->Enyint == 0 )
+    {
+        ccBossSkillDamage( THIS, THIS->targetChar, mode );
+    }
+    THIS->Enyint++;
+    if ( THIS->Enyint < 21 )
+    {
+        THIS->bossCam->QuakeCam( THIS->QuakeVector );
+    }
+    if ( THIS->Enyint == 60 )
+    {
+        THIS->ChangeAction( 0, 1, 4 );
+        THIS->UnlockPlayer();
+        THIS->bossCam->SetMode( 6, 0.0f, 0, 0 );
+        flg = 1;
+    }
+    else
+    {
+        flg = 0;
+    }
+    return flg;
 }
-#endif
 
 /*
 ================
@@ -798,8 +910,21 @@ ccBoss02::EnemyAttack
 #ifdef NON_MATCHING // 00485440 EnemyAttack__8ccBoss02Fv
 void ccBoss02::EnemyAttack()
 {
-    unsigned char flg;                       // v0
-    // TODO
+    unsigned char flg;
+
+    flg = 0;
+    if ( bdata->maxPP / 2 <= bparam->PP )
+    {
+        if ( (float)fabs( ccRand() % 101 ) < 30.0f )
+        {
+            flg = 1;
+        }
+        else
+        {
+            flg = 0;
+        }
+    }
+    ChangeAction( 5, 3, 4 );
 }
 #endif
 
@@ -909,15 +1034,27 @@ void ccBoss02::Slave()
 ccBoss02::EntrySlave
 ================
 */
-#ifdef NON_MATCHING // 00486cf0 EntrySlave__8ccBoss02Fii
 int ccBoss02::EntrySlave( int sn, int on )
 {
-    int i;                                   // s2
-    ccBoss02Slave *slv;                      // s1
-    int ret;                                 // s0
-    // TODO
+    int ret;
+    ccBoss02Slave *slv;
+    int i;
+
+    ret = -1;
+    slv = (ccBoss02Slave *)slaveCtrl[sn];
+    for ( i = 0; i < slaveNum[sn]; i++ )
+    {
+        if ( slv->CheckExit() )
+        {
+            slv->OffExit();
+            slv->Order( on );
+            ret = slv->CheckSlaveID();
+            break;
+        }
+        slv++;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
