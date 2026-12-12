@@ -2,8 +2,13 @@
 
 #include "source/loaddisp.h"
 #include "source/mother.h"
+#include "system/libccs2.h"
+#include "system/font.h"
+#include "source/camera.h"
+#include <string.h>
 
 static ccLoadDisp *ld;
+static char *serverNameTbl[5];
 
 /*
 ================
@@ -34,10 +39,21 @@ ccTscb *ccLoadDispInit()
 ccLoadDisp::setupInit
 ================
 */
-#ifdef NON_MATCHING // 0019b560 setupInit__10ccLoadDispFv
+#ifdef NON_MATCHING // 0019b560 setupInit__10ccLoadDispFv OPEN: 3 of 47 words, register/schedule: at the layer store retail loads loadLayer into v0 and the mask into v1 (same order, registers swapped)
 void ccLoadDisp::setupInit()
 {
-    // TODO
+    switch ( loadType )
+    {
+    case 0:
+    case 1:
+        waku = ccStream::GetCCSAdrs( "xdl_tit" );
+        wakuMask = new ccMask( 64, 64 );
+        wakuMask->layer = loadLayer;
+        wakuMask->SetTex( "xdl_tit", "TEX_xdl_tit", 1 );
+        break;
+    case 2:
+        break;
+    }
 }
 #endif
 
@@ -60,11 +76,25 @@ void ccLoadDisp::townSetup()
 ccLoadDisp::serverSetup
 ================
 */
-#ifdef NON_MATCHING // 0019b7b0 serverSetup__10ccLoadDispFv
+#ifdef NON_MATCHING // 0019b7b0 serverSetup__10ccLoadDispFv OPEN: 64 of 67 words, call set: new ccKanji calls __ct__7ccKanjiFv (retail calls __ct__8ccSpriteFv), Init runs on the new temporary (retail reloads it from the stack); sx/sy stored as integer bits (lui+sw), not cvt
 void ccLoadDisp::serverSetup()
 {
     int i;                                   // s0
-    // TODO
+
+    for ( i = 3; i < 5; i++ )
+    {
+        kanji[i] = new ccKanji;
+        if ( kanji[i] )
+        {
+            kanji[i]->Init( 3, 10 );
+        }
+        kanji[i]->layer = loadLayer;
+        kanji[i]->kt = 2;
+    }
+    strcpy( svname1, serverNameTbl[game->server] );
+    strcpy( svname2, "Server" );
+    sx = 365.0f;
+    sy = 40.0f;
 }
 #endif
 
