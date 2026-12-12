@@ -3050,25 +3050,72 @@ void ccBoss02Slave::GetMasterTarget()
 ccBoss02Slave::SetTan
 ================
 */
-#ifdef NON_MATCHING // 004881c0 SetTan__13ccBoss02SlaveFv
 void ccBoss02Slave::SetTan()
 {
-    float mtx[4][4];                         // sp+64
-    float Spd[4];                            // sp+48
-    float tan;                               // $f20
-    // TODO
+    float tan;
+    float Spd[4];
+    float mtx[4][4];
+
+    tan = atan2f( posP[2], Dist );
+    if ( tan > PI )
+    {
+        tan -= 2 * PI;
+    }
+    if ( tan < -PI )
+    {
+        tan += 2 * PI;
+    }
+    sceVu0UnitMatrix( mtx );
+    ccVu0ClearVector( Spd );
+    ccVu0ClearVector( moveVector );
+    sceVu0RotMatrixY( mtx, mtx, tan );
+    sceVu0RotMatrixZ( mtx, mtx, Dirc );
+    sceVu0RotMatrixZ( mtx, mtx, -PI / 2 );
+    if ( Dist > 100.0f )
+    {
+        Spd[0] = 150.0f;
+    }
+    else
+    {
+        Spd[0] = 100.0f;
+    }
+    sceVu0ApplyMatrix( moveVector, mtx, Spd );
 }
-#endif
 
 /*
 ================
 ccBoss02Slave::SetLotate
 ================
 */
-#ifdef NON_MATCHING // 00488330 SetLotate__13ccBoss02SlaveFv
 void ccBoss02Slave::SetLotate()
 {
-    // TODO
+    dirc[0] += spin[0];
+    dirc[2] += spin[2];
+    if ( dirc[0] > PI )
+    {
+        dirc[0] -= 2 * PI;
+    }
+    if ( dirc[1] > PI )
+    {
+        dirc[1] -= 2 * PI;
+    }
+    if ( dirc[2] > PI )
+    {
+        dirc[2] -= 2 * PI;
+    }
+    if ( dirc[0] < -PI )
+    {
+        dirc[0] += 2 * PI;
+    }
+    if ( dirc[1] < -PI )
+    {
+        dirc[1] += 2 * PI;
+    }
+    if ( dirc[2] < -PI )
+    {
+        dirc[2] += 2 * PI;
+    }
+    sceVu0CopyVector( Pos, pos );
+    Pos[2] += 150.0f;
 }
-#endif
 
