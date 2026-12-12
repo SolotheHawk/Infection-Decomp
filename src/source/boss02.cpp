@@ -105,6 +105,48 @@ inline void ccBoss02::_HoldPartyInRange( int range )
     }
 }
 
+inline void ccBoss02::_ThinkAct()
+{
+    if ( !ExSpinBackFlg )
+    {
+        if ( endFlg == 0 && ActionStartFlg == 1.0f )
+        {
+            ActionEnd();
+        }
+        if ( endFlg == 1 && ActionStartFlg == 0.0f )
+        {
+            ActionDecision();
+        }
+    }
+    if ( ccCheckTarget( targetChar ) )
+    {
+        if ( ActionStartFlg )
+        {
+            if ( condition.hold == 0 || ExSpinBackFlg || Escape )
+            {
+                SwitchActionPattern( MoveFlg );
+            }
+            else
+            {
+                moveSpd = 0;
+            }
+        }
+    }
+    else
+    {
+        SetCameraEyes();
+        targetChar = RndTarget();
+        if ( targetChar )
+        {
+            moveDirc = targetDirc;
+        }
+        if ( targetChar )
+        {
+            PosA = targetDist;
+        }
+    }
+}
+
 inline void ccBoss02::_CopyPos( ccChar *ch )
 {
     sceVu0CopyVector( pos, ch->pos );
@@ -541,12 +583,46 @@ void ccBoss02::Affect()
 ccBoss02::Think
 ================
 */
-#ifdef NON_MATCHING // 00481150 Think__8ccBoss02Fv
 void ccBoss02::Think()
 {
-    // TODO
+    AFcou++;
+    if ( AFcou > AFtiming )
+    {
+        AFcou = 0;
+    }
+    DmgCheckCount();
+    switch ( actNum )
+    {
+    case 0:
+        _ThinkAct();
+        break;
+    case 1:
+        ParticularCount();
+        break;
+    case 2:
+        ParticularCount();
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 13:
+    case 14:
+        break;
+    case 11:
+        EPITAPH_FLG = 1;
+        NowMode = 3;
+        break;
+    case 12:
+        _ThinkAct();
+        break;
+    default:
+        ChangeAction( 0, 0, 4 );
+        break;
+    }
 }
-#endif
 
 /*
 ================

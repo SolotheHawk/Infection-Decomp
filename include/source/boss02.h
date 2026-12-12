@@ -75,6 +75,7 @@ public:
     void _CopyPos( ccChar *ch );  // invented: inline, boss02.cpp
     void _CopyDirc( ccChar *ch ); // invented: inline, boss02.cpp
     void _HoldPartyInRange( int range ); // invented: inline, boss02.cpp
+    void _ThinkAct(); // invented: inline, boss02.cpp
 
     ccAnm *anmw;                                 // 0x29350
     sceVu0FVECTOR InitVector;                    // 0x29360
