@@ -14,6 +14,7 @@ class ccAnm;
 class ccStream;
 class ccMask;
 class ccTscb;
+class ccStreamLoadPlay;
 
 class ccLoadDisp
 {   // size 0x1a0
@@ -54,6 +55,8 @@ public:
     float y3;                                    // 0x198
     int loadDispFlag;                            // 0x19c
 };
+// strPtr: the stream player the loading screen checks before it starts (defined in mother.cpp; declare it there)
+extern ccStreamLoadPlay *strPtr;
 void ccLoadDispThDel( void * );
 void ccLoadDispTh( void *data );
 int ccLoadDispCheck();
