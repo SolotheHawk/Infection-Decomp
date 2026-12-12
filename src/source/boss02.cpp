@@ -11,6 +11,7 @@
 #include "source/effect2.h"
 #include "source/efftblB.h"
 #include "source/gamectrl.h"
+#include "source/menu.h"
 #include "source/mother.h"
 #include "source/particle.h"
 #include "source/party.h"
@@ -342,14 +343,99 @@ void ccBoss02::Action()
 ccBoss02::Main
 ================
 */
-#ifdef NON_MATCHING // 004809e0 Main__8ccBoss02Fv
 void ccBoss02::Main()
 {
-    int i;                                   // s1
-    ccChar *ch;                              // v0
-    // TODO
+    int i;
+    ccChar *ch;
+
+    if ( !exit )
+    {
+        CalcReal( 0 );
+        CalcTargetInfo();
+        ccTransPosW2P( centerPosP, centerPos );
+        centerDist = ccGetDist( posP, centerPosP );
+        centerDirc = ccGetDirc( posP, centerPosP );
+        if ( lockPlayer )
+        {
+            for ( i = 0; i < 3; i++ )
+            {
+                ch = ccPartyManager.memberChar[i];
+                if ( ccCheckTarget( ch ) )
+                {
+                    ch->EntryAffect( this, 5, 32767, 0, 0 );
+                }
+            }
+            if ( _IsReserveForbidMenu( 1 ) )
+            {
+                if ( ccMenu->forbid == 0 )
+                {
+                    if ( ccMenu->CheckMenuType() == -1 )
+                    {
+                        ccMenu->Forbid();
+                        if ( bReserveForbidChatExcept )
+                        {
+                            ccMenu->forbidChatExcept = 1;
+                        }
+                        bReserveForbidMenu = 0;
+                        bReserveForbidChatExcept = 0;
+                    }
+                }
+            }
+        }
+        else
+       {
+            if ( _IsReserveForbidMenu( -1 ) )
+            {
+                if ( ccMenu->CheckMenuType() == -1 )
+                {
+                    ccMenu->forbid = 0;
+                    ccMenu->forbidChatExcept = 0;
+                    bReserveForbidMenu = 0;
+                    bReserveForbidChatExcept = 0;
+                }
+            }
+        }
+        if ( stop )
+        {
+            stopCount++;
+            if ( stopCount > 60 )
+            {
+                stopCount = 0;
+                stop = 0;
+            }
+            moveSpd = 0;
+        }
+        else
+        {
+            stopCount = 0;
+        }
+        Think();
+        Action();
+        Move();
+        if ( bossCam )
+        {
+            if ( bossCamSW )
+            {
+                bossCam->CamMain();
+            }
+        }
+        if ( stageSW )
+        {
+            DrawStageEffect();
+        }
+        if ( drawSW )
+        {
+            anmStatus = anm->AnimateForward();
+            setTransparency = transparency = Alpha;
+            anm->SetMatrix_PosRotZYX( pos, dirc );
+            Draw();
+            DrawAfterImages();
+            DrawBossEffect();
+        }
+        Slave();
+        condition.hold = 0;
+    }
 }
-#endif
 
 /*
 ================
