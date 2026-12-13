@@ -31,6 +31,13 @@ start)
   touch build/report.tsv build/walls.tsv
   : > "$S/build/lane-functions.tsv"
   for u in "$@"; do
+    # a bare name (kyviaCore, kyviaCore.cpp) finds its unit under source/ or system/
+    if ! awk -F'\t' -v u="$u" '$4==u{f=1} END{exit !f}' "$FT"; then
+      b=${u#source/}; b=${b#system/}; b=${b%.cpp}
+      for c in "source/$b.cpp" "system/$b.cpp" "source/$b.c" "system/$b.c"; do
+        awk -F'\t' -v u="$c" '$4==u{f=1} END{exit !f}' "$FT" && { u=$c; break; }
+      done
+    fi
     awk -F'\t' -v u="$u" -v dr="$ROOT/build/drafts" '
       FILENAME==ARGV[1] { st[$1 SUBSEP $2]=$3; next }
       FILENAME==ARGV[2] { if (!(($1 SUBSEP $2) in st)) st[$1 SUBSEP $2]="parked:" $4; next }
