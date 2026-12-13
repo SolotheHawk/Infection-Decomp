@@ -26,6 +26,46 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Gomora (slave) attribute lists: one row of five attributes per list, grouped per
+// level into the table ListStepUp steps through.
+static short GomoList1_1[5] = { 3, 3, 3, 2, 0 };
+static short GomoList1_2[5] = { 0, 1, 1, 1, 2 };
+static short GomoList1_3[5] = { 3, 3, 0, 1, 2 };
+static short *Gomora1[4] = { GomoList1_1, GomoList1_2, GomoList1_3, 0 };
+static short GomoList2_11[5] = { 3, 3, 3, 4, 4 };
+static short GomoList2_12[5] = { 0, 3, 3, 3, 4 };
+static short GomoList2_21[5] = { 1, 3, 3, 3, 4 };
+static short GomoList2_22[5] = { 0, 3, 3, 3, 4 };
+static short GomoList2_23[5] = { 0, 0, 3, 3, 1 };
+static short GomoList4_11[5] = { 3, 3, 3, 4, 4 };
+static short GomoList4_12[5] = { 0, 3, 3, 4, 4 };
+static short GomoList4_21[5] = { 1, 3, 3, 3, 4 };
+static short GomoList4_22[5] = { 0, 3, 3, 3, 4 };
+static short GomoList4_23[5] = { 0, 3, 3, 3, 1 };
+static short GomoList4_EX_1[5] = { 3, 3, 3, 4, 4 };
+static short GomoList4_EX_2[5] = { 1, 3, 3, 4, 4 };
+static short *Gomora2_1[4] = { GomoList2_11, GomoList2_11, GomoList2_12, 0 };
+static short *Gomora2_2[4] = { GomoList2_21, GomoList2_22, GomoList2_23, 0 };
+static short *Gomora4_1[4] = { GomoList4_11, GomoList4_12, 0, 0 };
+static short *Gomora4_2[4] = { GomoList4_21, GomoList4_22, GomoList4_23, 0 };
+static short *Gomora4_3[4] = { GomoList2_21, GomoList2_22, GomoList2_23, 0 };
+static short *Gomora4_EX[3] = { GomoList4_EX_1, GomoList4_EX_2, 0 };
+static short **AllGomoraList_2[3] = { Gomora2_1, Gomora2_2, 0 };
+static short **AllGomoraList_4[5] = { Gomora4_1, Gomora4_2, Gomora4_3, Gomora4_EX, 0 };
+static short **AllGomoraList_1[2] = { Gomora1, 0 };
+static short Skill_VARIOUS[7] = { 156, 157, 158, 159, 160, 161, 162 };
+static short Skill_DOWNER[12] =
+{
+    163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174,
+};
+static char *kyviaGomoraAnmTbl[15] =
+{
+    "ANM_ex0gnut0", "ANM_ex0gdmg0", "ANM_ex0gdmg0", "ANM_ex0gatc0",
+    "ANM_ex0gmag0", 0, 0, 0,
+    0, 0, 0, "ANM_ex0gnut0",
+    0, 0, "ANM_ex0gmag0",
+};
+
 /*
 ================
 kyviaGomora::InitData
@@ -95,49 +135,119 @@ void kyviaGomora::InitData()
 kyviaGomora::ResetData
 ================
 */
-#ifdef NON_MATCHING // 004e3370 ResetData__11kyviaGomoraFv
 void kyviaGomora::ResetData()
 {
-    // TODO
+    StFlg = 1;
+    Alpha = 0.0f;
+    NO = 0;
+    time = 0.0f;
+    timeCount = 0.005f;
+    timeFlg = 0;
+    timeMode = 1;
+    state = 2;
+    endFlg = 0;
+    EnyFlg = 1;
+    Enyint = 0;
+    Enyfloat = 0.0f;
+    endFlg = 1;
+    CorePos = 0;
+    AFcou = 0;
+    AFtiming = 3;
+    AtkWait = 0;
+    TmpAtkFlg = 0;
+    AtkFlg = 0;
+    DpCou = 0;
+    MyAuraGp = 0;
+    AuraLv = 0;
+    StopMoveCount = 0;
+    DeadVoiceFlg = 1;
+    ccVu0ClearVector( SpVec1 );
+    ccVu0ClearVector( SpVec2 );
+    ccVu0ClearVector( SpVec3 );
+    ccVu0ClearVector( SpVec4 );
 }
-#endif
 
 /*
 ================
 kyviaGomora::KyviaExModeOn_G
 ================
 */
-#ifdef NON_MATCHING // 004e34f0 KyviaExModeOn_G__11kyviaGomoraFv
 void kyviaGomora::KyviaExModeOn_G()
 {
-    // TODO
+    KyviaExFlg = 1;
+    switch ( MyAttribute )
+    {
+    case 0:
+        break;
+    case 1:
+        break;
+    case 2:
+        break;
+    case 3:
+        AtkWait = 90;
+        AtkTime = AtkWait;
+        break;
+    }
 }
-#endif
 
 /*
 ================
 kyviaGomora::GomoraInit
 ================
 */
-#ifdef NON_MATCHING // 004e3570 GomoraInit__11kyviaGomoraFi
 void kyviaGomora::GomoraInit( int kLv )
 {
-    // TODO
+    switch ( kLv )
+    {
+    case 1:
+        actAnmTbl = kyviaGomoraAnmTbl;
+        ccsc = ccStream::GetCCSAdrs( "x01" );
+        MasterList = AllGomoraList_1[0];
+        KyviaLV = kLv;
+        break;
+    case 2:
+        actAnmTbl = kyviaGomoraAnmTbl;
+        ccsc = ccStream::GetCCSAdrs( "x02" );
+        MasterList = AllGomoraList_2[0];
+        KyviaLV = kLv;
+        break;
+    case 3:
+        actAnmTbl = kyviaGomoraAnmTbl;
+        ccsc = ccStream::GetCCSAdrs( "x03" );
+        MasterList = AllGomoraList_1[0];
+        KyviaLV = kLv;
+        break;
+    case 4:
+        actAnmTbl = kyviaGomoraAnmTbl;
+        ccsc = ccStream::GetCCSAdrs( "x04" );
+        MasterList = AllGomoraList_4[0];
+        KyviaLV = kLv;
+        break;
+    }
+    ccVu0ClearVector( pos );
+    ccVu0ClearVector( dirc );
+    dirc[0] = PI / 2;
+    clump = 0;
+    anm = new ccAnm;
+    anm->SetAnm( ccsc, "ANM_ex0gnut0", 0 );
+    ChangeAction( 0, 0, 4 );
+    anmw = new ccAnm;
+    anmw->SetAnm( ccscEff, "ANM_xx11wave", 0 );
+    bossCamSW = 0;
 }
-#endif
 
 /*
 ================
 kyviaGomora::GetAttribute
 ================
 */
-#ifdef NON_MATCHING // 004e37d0 GetAttribute__11kyviaGomoraFv
 int kyviaGomora::GetAttribute()
 {
-    short *List;                             // v0
-    // TODO
+    short *List;
+
+    List = MasterList[NowListNum];
+    return List[slaveID];
 }
-#endif
 
 /*
 ================
