@@ -7,6 +7,8 @@
 #include "system/thread.h"
 #include "source/stream.h"
 #include "source/opening.h"
+#include "source/sndSYS.h"
+#include "system/font.h"
 #include "source/filelib.h"
 #include "source/demo.h"
 #include "source/desktop.h"
@@ -98,11 +100,43 @@ void ccGame::Init()
 ccGame::ChangeRequest
 ================
 */
-#ifdef NON_MATCHING // 001671e0 ChangeRequest__6ccGameFii
+#ifdef NON_MATCHING // 001671e0 ChangeRequest__6ccGameFii OPEN: 9 of 77 words, register/schedule: retail computes &ccSys->stillLayer once and clamps through it; ours reloads ccSys for the clamp
 void ccGame::ChangeRequest( int num, int sf )
 {
-    int i;                                   // v1
-    // TODO
+    int i;
+    for ( i = 0; i < 4; i++ )
+    {
+        if ( request[i] == 0 )
+        {
+            request[i] = num;
+            break;
+        }
+    }
+    if ( num != 6 )
+    {
+        InitScene();
+    }
+    ccSnd->gameInterrupt();
+    gameCnt[0] = 0;
+    if ( CheckSceneReplace() )
+    {
+        gameCnt[1] = 0;
+    }
+    if ( areaPrev == 0 || areaPrev == -1 )
+    {
+        gameCnt[2] = 0;
+    }
+    ccDisableThEvent();
+    if ( sf == 7 )
+    {
+        fontOffFlip();
+        layer->OffFlipExcept();
+        if ( --ccSys->stillLayer.flipFlag < 0 )
+        {
+            ccSys->stillLayer.flipFlag = 0;
+        }
+        ccSleepNoSleepThread( 1, 1 );
+    }
 }
 #endif
 
@@ -111,7 +145,6 @@ void ccGame::ChangeRequest( int num, int sf )
 ccGame::InitScene
 ================
 */
-#ifdef NON_MATCHING // 00167320 InitScene__6ccGameFv OPEN: 8 of 24 words, register/schedule: retail stores 2200.0f as its bit pattern (lui/ori, sw); ours folds it to li + cvt.s.w
 void ccGame::InitScene()
 {
     area = -1;
@@ -132,7 +165,6 @@ void ccGame::InitScene()
     inBattleCnt = 0;
     inBattleDist = 2200.0f;
 }
-#endif
 
 /*
 ================
