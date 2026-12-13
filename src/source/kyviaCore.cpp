@@ -348,17 +348,90 @@ unsigned char kyviaCore::FadeCheck()
 kyviaCore::GetGomoraState
 ================
 */
-#ifdef NON_MATCHING // 004e06f0 GetGomoraState__9kyviaCoreFi
+#ifdef NON_MATCHING // 004e06f0 GetGomoraState__9kyviaCoreFi OPEN: 4 of 158 words, register/schedule: case 0 keeps GomoraActNum in v1, retail v0
 unsigned char kyviaCore::GetGomoraState( int CheckCase )
 {
-    int i;                                   // s1
-    // int i;                                   // s1 (listed again: an inner block's local of the same name)
-    // int i;                                   // s1 (listed again: an inner block's local of the same name)
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    kyviaGomora *slv;                        // s0
-    int GomoraActNum;                        // v0
-    unsigned char Gomorastate;               // v0
-    // TODO
+    unsigned char Gomorastate = 0;
+    int GomoraActNum;
+    kyviaGomora *slv;
+
+    slv = (kyviaGomora *)slaveCtrl[0];
+    if ( CheckCase == 0 )
+    {
+        int i;
+
+        for ( i = 0; i < slaveNum[0]; i++ )
+        {
+            GomoraActNum = slv->actNum;
+            if ( GomoraActNum == 0 || GomoraActNum == 14 )
+            {
+                Gomorastate = 1;
+            }
+            else
+            {
+                return 0;
+            }
+            slv++;
+        }
+    }
+    else if ( CheckCase == 1 )
+    {
+        int i;
+
+        for ( i = 0; i < slaveNum[0]; i++ )
+        {
+            if ( slv->CheckExit() == CheckCase )
+            {
+                Gomorastate = 1;
+            }
+            else
+            {
+                return 0;
+            }
+            slv++;
+        }
+    }
+    else if ( CheckCase == 2 )
+    {
+        int i;
+
+        for ( i = 0; i < slaveNum[0]; i++ )
+        {
+            if ( slv->CheckExit() )
+            {
+                slv++;
+                Gomorastate = 1;
+                continue;
+            }
+            if ( slv->LifeFlg )
+            {
+                Gomorastate = 1;
+            }
+            else
+            {
+                return 0;
+            }
+            slv++;
+        }
+    }
+    else if ( CheckCase == 3 )
+    {
+        int i;
+
+        for ( i = 0; i < slaveNum[0]; i++ )
+        {
+            if ( slv->CheckExit() )
+            {
+                slv++;
+                Gomorastate = 1;
+            }
+            else
+            {
+                return 0;
+            }
+        }
+    }
+    return Gomorastate;
 }
 #endif
 
@@ -439,26 +512,77 @@ void kyviaCore::CheckCountGomoraEX()
 kyviaCore::SetCoreState
 ================
 */
-#ifdef NON_MATCHING // 004e1410 SetCoreState__9kyviaCoreFi
 void kyviaCore::SetCoreState( int ste )
 {
-    // TODO
+    switch ( ste )
+    {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        break;
+    case 7:
+        if ( CoreState != 7 )
+        {
+            FadeInGomora();
+            CoreState = 7;
+            if ( Myattribute == 0 )
+            {
+                if ( Aura )
+                {
+                    Aura->pauseFlag = 0;
+                }
+            }
+            else
+            {
+                if ( Aura2 )
+                {
+                    Aura2->pauseFlag = 0;
+                }
+            }
+        }
+        FadeFlg = 0;
+        break;
+    case 8:
+        // the original tests with ||, so both blocks always run
+        if ( CoreState != 8 || CoreState != 6 )
+        {
+            tempState = CoreState;
+        }
+        if ( CoreState != 8 || CoreState != 6 )
+        {
+            timeFlg = 0;
+            EraseCmndTarget();
+            CoreState = 8;
+            FadeOutGomora();
+        }
+        FadeFlg = 0;
+        break;
+    }
+    CoreState = ste;
 }
-#endif
 
 /*
 ================
 kyviaCore::GetActNum
 ================
 */
-#ifdef NON_MATCHING // 004e15d0 GetActNum__9kyviaCoreFv
 int kyviaCore::GetActNum()
 {
-    unsigned char Gcheck;                    // a0
-    int check;                               // s0
-    // TODO
+    int check;
+    unsigned char Gcheck;
+
+    check = 0;
+    Gcheck = GetGomoraState( 0 );
+    if ( actNum == 0 || actNum == 14 )
+    {
+        check = 1;
+    }
+    return check && Gcheck;
 }
-#endif
 
 /*
 ================
@@ -501,16 +625,27 @@ void kyviaCore::SwitchActionPattern()
 kyviaCore::MoveSpline
 ================
 */
-#ifdef NON_MATCHING // 004e19c0 MoveSpline__9kyviaCoreFPfPfPfPf
 void kyviaCore::MoveSpline( float *point1, float *point2, float *point3, float *point4 )
 {
-    float mat[4][4];                         // sp+128
-    float T3;                                // $f21
-    float T2;                                // $f20
-    float bVec[4];                           // sp+112
-    // TODO
+    float bVec[4];
+    float T2;
+    float T3;
+    float mat[4][4];
+
+    T2 = time * time;
+    T3 = T2 * time;
+    sceVu0UnitMatrix( mat );
+    bVec[0] = T3 * -0.5f + T2 - time * 0.5f;
+    bVec[1] = T3 * 1.5f + T2 * -2.5f + 1.0f;
+    bVec[2] = time * 0.5f + ( T3 * -1.5f + T2 * 2.0f );
+    bVec[3] = T3 * 0.5f - T2 * 0.5f;
+    sceVu0CopyVector( mat[0], point1 );
+    sceVu0CopyVector( mat[1], point2 );
+    sceVu0CopyVector( mat[2], point3 );
+    sceVu0CopyVector( mat[3], point4 );
+    sceVu0ApplyMatrix( pos, mat, bVec );
+    pos[3] = 1.0f;
 }
-#endif
 
 /*
 ================
