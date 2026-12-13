@@ -10,6 +10,7 @@
 
 #include "system/libcc3d.h"
 #include "system/syslayer.h"
+#include "system/sysframe.h"
 
 struct ccDrawModelParam;
 class ccCoord;
@@ -54,6 +55,12 @@ public:
     ~ccShadowPacket();
     ccShadowPacket( short pri, ccView *view );
     void SetBuffer( int x, int y, int w, int h );
+    // invented names: inline setters (WORLD_MAN::GO loads the packet before ccGetPageAdrs, and before
+    // each byte's value)
+    void SetZBuffer( int x, int y ) { zbuffAdrs = ccGetPageAdrs( 0x30, x, y ) << 5; }
+    void SetShift( int s ) { shift = s; }
+    void SetAlpha( int a ) { alpha = a; }
+    void SetMulti( int m ) { multi = m; }
     void FillShadowBuff( unsigned char alpha );
     void SetShadowGSReg( ccLayer *layer, short tbp0, short zbp0, short tpsm, unsigned char tw, unsigned char th );
     ccShadowPacketList *GetPacketList( int alpha );

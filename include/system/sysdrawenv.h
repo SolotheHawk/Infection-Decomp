@@ -28,6 +28,9 @@ public:
     ccDrawEnv();
     void ResetFogBlend();
     void Reset();
+    // invented name: inline setter (WORLD_MAN::GO loads the environment after the packet, into another
+    // register than a plain store)
+    void SetShadowPacket( ccShadowPacket *p ) { shadowPacket = p; }
     void SetLightMatrix( float (*lightNormal)[4], float (*lightColor)[4], float *checkPos );
     void SetAmbient( float *ambient );
     void SetAmbient( unsigned int amb );

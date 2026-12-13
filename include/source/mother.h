@@ -39,6 +39,8 @@ public:
     int GetTown() { return town; }
     int GetField() { return field; }
     int GetDungeon() { return dungeon; }
+    // invented name: inline accessor (WORLD_MAN::GO loads block before lastRoom and compares lastRoom first)
+    int GetBlock() { return block; }
     // invented name: retail loads the server before the event area's (ccCheckEventAreaNum)
     int GetServer() { return server; }
     void SetInBattle( int n );
