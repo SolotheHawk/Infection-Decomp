@@ -9,6 +9,7 @@
 #include "source/camera.h"
 #include "source/gamectrl.h"
 #include "system/font.h"
+#include <math.h>
 
 static ccParticleCtrl *particleSystem;
 static ccParticleCtrl *particleSystemStr;
@@ -324,14 +325,40 @@ void ccParticleAttributeGuard( ccChar *target, ccChar *attacker )
 ccParticleExplode
 ================
 */
-#ifdef NON_MATCHING // 001bccd0 ccParticleExplode__FPfPffi
 void ccParticleExplode( float *pos, float *speed, float scale, int type )
 {
-    int pt;                                  // v0
-    ccParticle *pp;                          // s0
-    // TODO
+    int pt;
+    ccParticle *pp;
+
+    switch ( type )
+    {
+    case 0:
+        pt = 10;
+        break;
+    case 1:
+        pt = 155;
+        break;
+    case 2:
+        pt = 44;
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+        pt = type + 202;
+        break;
+    }
+    pp = ccParticleSetup( pt, pos, -1, 0, 0 );
+    if ( pp )
+    {
+        sceVu0CopyVector( pp->velocity, speed );
+        pp->speed = fabs(
+            sqrtf( sceVu0InnerProduct( pp->velocity, pp->velocity ) ) );
+        pp->scale[1] = scale;
+        pp->scale[0] = scale;
+    }
 }
-#endif
 
 /*
 ================
@@ -380,13 +407,18 @@ ccParticleGenerator::ccParticleGenerator( ccParticleGeneratorParam *p, ccParticl
 ccParticleGenerator::~ccParticleGenerator
 ================
 */
-#ifdef NON_MATCHING // 001bdd00 __dt__19ccParticleGeneratorFv
 ccParticleGenerator::~ccParticleGenerator()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < 4; i++ )
+    {
+        if ( ff[i] )
+        {
+            delete ff[i];
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -428,24 +460,26 @@ void ccParticleGenerator::Main()
 ccParticleGenerator::ParticleKill
 ================
 */
-#ifdef NON_MATCHING // 001bf070 ParticleKill__19ccParticleGeneratorFv
 void ccParticleGenerator::ParticleKill()
 {
-    // TODO
+    if ( ccCheckParticleGenerator( this ) )
+    {
+        killFlag = 2;
+    }
 }
-#endif
 
 /*
 ================
 ccParticleGenerator::ParticleDelete
 ================
 */
-#ifdef NON_MATCHING // 001bf0b0 ParticleDelete__19ccParticleGeneratorFv
 void ccParticleGenerator::ParticleDelete()
 {
-    // TODO
+    if ( ccCheckParticleGenerator( this ) )
+    {
+        killFlag = 3;
+    }
 }
-#endif
 
 /*
 ================

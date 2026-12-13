@@ -136,7 +136,7 @@ source/mother.cpp	-O2,p	probe: ChangeRequest (the request loop-exit nops need ,p
 source/mpeg.cpp	-O2,p -inline auto	voBufIsFull probe; startDisplay and WakeThread loops need ,p; videoDecFlush expands videoDecEndPut, which also exists out of line
 source/mwUtils_PS2.c	-O2	delay 0/3; mwLoadOverlay byte-exact at -O2 (probe SDK declarations); -O3 and up change mwInit and mwBload
 source/opening.cpp	-O2	delay 0/31
-source/particle.cpp	-O2	delay 0/41
+source/particle.cpp	-O2,p	-O2,p: ccParticleGenerator::~ccParticleGenerator matches (loop-exit nops)
 source/party.cpp	-O2,p -inline auto	probe (CheckMemberID, DelMember: out-of-line and also inlined into checkPartyMenberNum, resignParty, which only -inline auto does; loop-exit nops need ,p)
 source/personal.cpp	-O2	delay 0/163
 source/pgbreed.cpp	-O2	delay 0/29
