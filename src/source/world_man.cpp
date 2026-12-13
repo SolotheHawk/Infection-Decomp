@@ -1674,10 +1674,6 @@ void WORLD_MAN::SetDungeonTexClut()
 WORLD_MAN::GO
 ================
 */
-#ifdef NON_MATCHING // 0019f8e0 GO__9WORLD_MANFi OPEN: size differs (1348 of 1404 words): retail keeps each of the 16 new ccLayers in its own stack slot (sp+64..124) through the inline constructor, this build keeps it in s3 (frame 80 for 128; ccThGameOver's wall)
-// Besides that: both zbuffAdrs stores load the ccShadowPacket before calling ccGetPageAdrs (a missing
-// inline setter?), the lastRoom test's bne takes its operands the other way round, and one loop nop.
-// Compiling with exceptions on gives the stack slot but also a register copy, and breaks the constructor.
 void WORLD_MAN::GO( int f )
 {
     int dseed;
@@ -1955,7 +1951,7 @@ void WORLD_MAN::GO( int f )
             dungeon[game->GetDungeon()]->SetRoom( worldman->prevFloor, worldman->prevBlock );
             worldman->prevFlag = 0;
         }
-        if ( worldman->fieldtype == 4 && game->dungeonPrev == 1 && lastRoom == game->block && game->dungeon == 0 )
+        if ( worldman->fieldtype == 4 && game->dungeonPrev == 1 && lastRoom == game->GetBlock() && game->dungeon == 0 )
         {
             dseed = seed;
             sceVu0CopyVector( position, dungeon[0]->startpos[1][0] );
@@ -1969,19 +1965,18 @@ void WORLD_MAN::GO( int f )
     }
     shadow = new ccShadowPacket( objLayer->priority + 2, sysLayer.view );
     shadow->SetBuffer( 0x380, 0, 0x100, 0x100 );
-    shadow->zbuffAdrs = ccGetPageAdrs( 0x30, 0x3c0, 0 ) << 5;
-    shadow->shift = 14;
-    shadow->alpha = 0x30;
+    shadow->SetZBuffer( 0x3c0, 0 );
+    shadow->SetShift( 14 );
+    shadow->SetAlpha( 0x30 );
     shadow2 = new ccShadowPacket( objLayer->priority + 2, sysLayer.view );
     shadow2->SetBuffer( 0x380, 0, 0x80, 0x80 );
-    shadow2->zbuffAdrs = ccGetPageAdrs( 0x30, 0x3c0, 0 ) << 5;
-    shadow2->multi = 2;
-    shadow2->shift = 14;
-    shadow2->alpha = 0x20;
-    ccDrawEnv::active->shadowPacket = shadow;
+    shadow2->SetZBuffer( 0x3c0, 0 );
+    shadow2->SetMulti( 2 );
+    shadow2->SetShift( 14 );
+    shadow2->SetAlpha( 0x20 );
+    ccDrawEnv::active->SetShadowPacket( shadow );
     sceVu0CopyVector( ccDrawEnv::active->shadowVector, lightDirc );
 }
-#endif
 
 /*
 ================
