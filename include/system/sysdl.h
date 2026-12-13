@@ -50,6 +50,12 @@ class ccDrawPacketCtrl
 public:
     void *GetWork( int size );
     ccDrawPacketCtrl();
+    // inline in retail: ~ccLayer expands it at 0x108470 (a null test on &packetCtrl, the used group's tags
+    // unlinked, the drawn group's tags queued in ccDrawPacket::delGrpTbl). Its existence alone shapes every
+    // inline ccLayer constructor: the layer under construction stays in a stack slot (ccLayer( pri, view )
+    // in WORLD_MAN::GO, ccNoiz, fontInit, ccShadowPacket) and new tests __nw's result directly. The body
+    // goes in with syslayer.cpp, its one user
+    ~ccDrawPacketCtrl();
     void AddPacketBack(_sceDmaTag *, _sceDmaTag *);
     // invented name, the mirror of AddPacketBack (merged copy at 0x108160): puts a tag list in front of the
     // group being built. A tag whose id is refe, ref, refs or call (mask 0x39) names its data elsewhere, so the
