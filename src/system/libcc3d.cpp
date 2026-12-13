@@ -3613,6 +3613,21 @@ void ccModelDmaData_SetDmaTag( ccMmat *mmat, unsigned short type )
     ccModelDmaTag_SetST( mmat->dmaTagData, mmat->vertexNum, type, mmat->stData );
 }
 
+// invented name: the tag list headTag..tailTag linked in behind tag (the same helper as sysblt.cpp's)
+static inline void ccLinkPacketAfter( _sceDmaTag *headTag, _sceDmaTag *tailTag, _sceDmaTag *tag )
+{
+    if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )
+    {
+        tag += tag->qwc + 1;
+    }
+    if ( ( 1 << ( tailTag->id >> 4 ) ) & 0x39 )
+    {
+        tailTag += tailTag->qwc + 1;
+    }
+    tailTag->next = tag->next;
+    tag->next = headTag;
+}
+
 /*
 ================
 ccSetFogBlendColor
@@ -3673,11 +3688,48 @@ static void ccSetFogBlendColor( float &fog, unsigned int &fogCol, float zz, int 
 ccSetModelPacket
 ================
 */
-#ifdef NON_MATCHING // 0013e130 ccSetModelPacket__FP16ccDrawModelParam
+#ifdef NON_MATCHING // 0013e130 ccSetModelPacket__FP16ccDrawModelParam OPEN: 10 of 135 words, register/schedule: retail hoists the loads of the call tag fields and the d1 address above the first tag store; uv (the u/v word at ccMaterial+0x14, read as one word) is an invented local
 _sceDmaTag *ccSetModelPacket( ccDrawModelParam *param )
 {
-    // ccModel_ModelPacket *pk;                 // v0
-    // TODO
+    ccModel_ModelPacket *pk;                 // v0
+
+    if ( !param->dmaTagData )
+    {
+        param->dmaTagData = (_sceDmaTag *)param->layer->packetCtrl.GetWork(
+            ccModelDmaTag_GetUseSize( param->vertexNum, param->type ) );
+        if ( !param->dmaTagData )
+        {
+            return 0;
+        }
+        ccModelDmaTag_SetTag( param->dmaTagData, param->vertexNum, param->type );
+        ccModelDmaTag_SetVertex( param->dmaTagData, param->vertexNum, param->type, param->vertexData );
+        ccModelDmaTag_SetNormal( param->dmaTagData, param->vertexNum, param->type, param->normalData );
+        ccModelDmaTag_SetColor( param->dmaTagData, param->vertexNum, param->type, param->colorData );
+        ccModelDmaTag_SetST( param->dmaTagData, param->vertexNum, param->type, param->stData );
+    }
+    pk = (ccModel_ModelPacket *)param->layer->packetCtrl.GetWork( sizeof( ccModel_ModelPacket ) );
+    if ( pk )
+    {
+        unsigned int uv = param->mmat->material ? *(unsigned int *)&param->mmat->material->u : 0;
+
+        *(u_long128 *)&pk->d0.callTag = 0;
+        pk->d0.callTag.id = 0x50;
+        pk->d0.callTag.qwc = 2;
+        pk->d0.callTag.next = param->dmaTagData;
+        *(u_long128 *)&pk->d1.nextTag = 0;
+        pk->d1.nextTag.id = 0x20;
+        pk->d1.nextTag.qwc = 0;
+        ccLinkPacketAfter( &pk->d1.nextTag, &pk->d1.nextTag, &pk->d0.callTag );
+        pk->d0.vif0[0] = 0x11000000;
+        pk->d0.vif0[1] = 0x05000000;
+        pk->d0.vif0[2] = 0x01000104;
+        pk->d0.vif0[3] = 0x30000000;
+        pk->d0.vif0[4] = ( uv >> 4 ) & 0xff;
+        pk->d0.vif0[5] = ( uv >> 20 ) & 0xff;
+        pk->d0.vif0[6] = 0x3d800000;
+        pk->d0.vif0[7] = 0x3f800000;
+    }
+    return &pk->d0.callTag;
 }
 #endif
 
