@@ -466,58 +466,67 @@ void ccBBSMsgObj::SetSaveState( int state )
 ccScrollBar::ccScrollBar
 ================
 */
-#ifdef NON_MATCHING // 00404820 __ct__11ccScrollBarFv
 ccScrollBar::ccScrollBar()
 {
-    // TODO
 }
-#endif
 
 /*
 ================
 ccScrollBar::~ccScrollBar
 ================
 */
-#ifdef NON_MATCHING // 00404830 __dt__11ccScrollBarFv
 ccScrollBar::~ccScrollBar()
 {
-    // TODO
 }
-#endif
 
 /*
 ================
 ccScrollBar::Init
 ================
 */
-#ifdef NON_MATCHING // 00404880 Init__11ccScrollBarFiii
 void ccScrollBar::Init( int sPos, int sLength, int nPage )
 {
-    // TODO
+    m_sPos = sPos;
+    m_sLength = sLength;
+    m_nPage = nPage;
 }
-#endif
 
 /*
 ================
 ccScrollBar::SetRange
 ================
 */
-#ifdef NON_MATCHING // 004048a0 SetRange__11ccScrollBarFii
 void ccScrollBar::SetRange( int lmin, int lmax )
 {
-    // TODO
+    m_lmin = lmin;
+    m_lmax = lmax;
+    if ( lmax - lmin <= 0 || lmax - lmin < m_nPage )
+    {
+        m_bLength = m_sLength;
+    }
+    else
+    {
+        m_bLength = m_nPage * m_sLength / ( lmax - lmin );
+    }
 }
-#endif
 
 /*
 ================
 ccScrollBar::SetPos
 ================
 */
-#ifdef NON_MATCHING // 00404900 SetPos__11ccScrollBarFi
+#ifdef NON_MATCHING // 00404900 SetPos__11ccScrollBarFi OPEN: 20 of 23 words, register/schedule: retail computes m_lmax - m_lmin once and reuses it for the divisor; ours recomputes it
 void ccScrollBar::SetPos( int lpos )
 {
-    // TODO
+    m_lPos = lpos;
+    if ( m_lmax - m_lmin > 0 )
+    {
+        m_bPos = lpos * ( m_sLength - m_bLength ) / ( m_lmax - m_lmin - m_nPage );
+    }
+    else
+    {
+        m_bPos = 0;
+    }
 }
 #endif
 
