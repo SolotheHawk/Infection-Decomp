@@ -1,18 +1,32 @@
 // mother.cpp -- TODO: one-line purpose
 
+#include "source/camera.h"
 #include "source/mother.h"
+#include "source/sdmng.h"
 
 /*
 ================
 ccGame::Init
 ================
 */
-#ifdef NON_MATCHING // 00167180 Init__6ccGameFv
 void ccGame::Init()
 {
-    // TODO
+    status = 0;
+    request[0] = 0;
+    request[1] = 0;
+    request[2] = 0;
+    request[3] = 0;
+    setupMode = 0;
+    gameCnt[0] = 0;
+    gameCnt[1] = 0;
+    gameCnt[2] = 0;
+    gameCntTotal = 0;
+    gameCntStop = 0;
+    areaLevel = 0;
+    pauseFlag = 0;
+    enableReset = 0;
+    InitScene();
 }
-#endif
 
 /*
 ================
@@ -32,10 +46,26 @@ void ccGame::ChangeRequest( int num, int sf )
 ccGame::InitScene
 ================
 */
-#ifdef NON_MATCHING // 00167320 InitScene__6ccGameFv
+#ifdef NON_MATCHING // 00167320 InitScene__6ccGameFv OPEN: 8 of 24 words, register/schedule: retail stores 2200.0f as its bit pattern (lui/ori, sw); ours folds it to li + cvt.s.w
 void ccGame::InitScene()
 {
-    // TODO
+    area = -1;
+    areaPrev = -1;
+    server = -1;
+    town = -1;
+    field = -1;
+    dungeon = -1;
+    floor = -1;
+    block = -1;
+    serverPrev = -1;
+    townPrev = -1;
+    fieldPrev = -1;
+    dungeonPrev = -1;
+    floorPrev = -1;
+    blockPrev = -1;
+    inBattle = 0;
+    inBattleCnt = 0;
+    inBattleDist = 2200.0f;
 }
 #endif
 
@@ -81,76 +111,110 @@ int ccGame::CheckSceneReplace()
 ccGame::CompArea
 ================
 */
-#ifdef NON_MATCHING // 00167620 CompArea__6ccGameFv
 int ccGame::CompArea()
 {
-    int ret;                                 // v0
-    // TODO
+    int ret;
+
+    ret = 0;
+    if ( area == areaPrev )
+    {
+        ret = 1;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccGame::CompTown
 ================
 */
-#ifdef NON_MATCHING // 00167640 CompTown__6ccGameFv
 int ccGame::CompTown()
 {
-    int ret;                                 // v0
-    // TODO
+    int ret;
+
+    ret = 0;
+    if ( town == townPrev )
+    {
+        ret = 1;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccGame::CompField
 ================
 */
-#ifdef NON_MATCHING // 00167660 CompField__6ccGameFv
 int ccGame::CompField()
 {
-    int ret;                                 // v0
-    // TODO
+    int ret;
+
+    ret = 0;
+    if ( field == fieldPrev )
+    {
+        ret = 1;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccGame::CompDungeon
 ================
 */
-#ifdef NON_MATCHING // 00167680 CompDungeon__6ccGameFv
 int ccGame::CompDungeon()
 {
-    int ret;                                 // v0
-    // TODO
+    int ret;
+
+    ret = 0;
+    if ( dungeon == dungeonPrev )
+    {
+        ret = 1;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccGame::SetInBattle
 ================
 */
-#ifdef NON_MATCHING // 001676a0 SetInBattle__6ccGameFi
 void ccGame::SetInBattle( int n )
 {
-    // TODO
+    if ( inBattleCnt <= 0 )
+    {
+        if ( inBattle != n )
+        {
+            inBattleCnt = 60;
+            if ( inBattle == 1 && n == 0 )
+            {
+                n = 2;
+            }
+            inBattle = n;
+        }
+    }
+    else
+    {
+        inBattleCnt--;
+    }
 }
-#endif
 
 /*
 ================
 ccResetPlayTime
 ================
 */
-#ifdef NON_MATCHING // 00167700 ccResetPlayTime__Fv
 void ccResetPlayTime()
 {
-    // TODO
+    if ( game )
+    {
+        game->gameCnt[0] = 0;
+        game->gameCnt[1] = 0;
+        game->gameCnt[2] = 0;
+        game->gameCntTotal = 0;
+        saveData->playTime = 0;
+    }
 }
-#endif
 
 /*
 ================
