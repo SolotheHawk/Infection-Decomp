@@ -254,22 +254,175 @@ int kyviaGomora::GetAttribute()
 kyviaGomora::StartInit
 ================
 */
-#ifdef NON_MATCHING // 004e3810 StartInit__11kyviaGomoraFv
 int kyviaGomora::StartInit()
 {
-    ccParticleGenerator *gp;                 // s0
-    float Zrot;                              // $f20
-    float mat[4][4];                         // sp+160
-    float Z;                                 // $f20
-    float OffSetPos[4];                      // sp+144
-    // float mat[4][4];                         // sp+80 (listed again: an inner block's local of the same name)
-    float DmyPos[4];                         // sp+64
-    int n;                                   // s0
-    int flg;                                 // v0
-    int CharFlg;                             // v0
-    // TODO
+    float DmyPos[4];
+    int n;
+    int flg;
+    int CharFlg;
+
+    GomoraList = MasterList[NowListNum];
+    MyAttribute = GomoraList[slaveID];
+    switch ( MyAttribute )
+    {
+    case 0:
+        if ( KyviaLV == 1 )
+        {
+            SetBaseParam( ccGetBossParam( 16 ), &param );
+            AtkWait = 270;
+            ripusNUM = 200;
+        }
+        if ( KyviaLV == 2 )
+        {
+            SetBaseParam( ccGetBossParam( 20 ), &param );
+            AtkWait = 390;
+            ripusNUM = 400;
+        }
+        if ( KyviaLV == 3 )
+        {
+            SetBaseParam( ccGetBossParam( 24 ), &param );
+            AtkWait = 360;
+            ripusNUM = 600;
+        }
+        if ( KyviaLV == 4 )
+        {
+            SetBaseParam( ccGetBossParam( 28 ), &param );
+            AtkWait = 360;
+            ripusNUM = 600;
+        }
+        AtkTime = AtkWait;
+        break;
+    case 1:
+        if ( KyviaLV == 1 )
+        {
+            SetBaseParam( ccGetBossParam( 17 ), &param );
+        }
+        if ( KyviaLV == 2 )
+        {
+            SetBaseParam( ccGetBossParam( 21 ), &param );
+        }
+        if ( KyviaLV == 3 )
+        {
+            SetBaseParam( ccGetBossParam( 25 ), &param );
+        }
+        if ( KyviaLV == 4 )
+        {
+            SetBaseParam( ccGetBossParam( 29 ), &param );
+        }
+        AtkWait = 270;
+        AtkTime = AtkWait;
+        break;
+    case 2:
+        if ( KyviaLV == 1 )
+        {
+            SetBaseParam( ccGetBossParam( 18 ), &param );
+        }
+        if ( KyviaLV == 2 )
+        {
+            SetBaseParam( ccGetBossParam( 22 ), &param );
+        }
+        if ( KyviaLV == 3 )
+        {
+            SetBaseParam( ccGetBossParam( 26 ), &param );
+        }
+        if ( KyviaLV == 4 )
+        {
+            SetBaseParam( ccGetBossParam( 30 ), &param );
+        }
+        AtkWait = 600;
+        AtkTime = AtkWait;
+        break;
+    case 3:
+        if ( KyviaLV == 1 )
+        {
+            SetBaseParam( ccGetBossParam( 19 ), &param );
+        }
+        if ( KyviaLV == 2 )
+        {
+            SetBaseParam( ccGetBossParam( 23 ), &param );
+        }
+        if ( KyviaLV == 3 )
+        {
+            SetBaseParam( ccGetBossParam( 27 ), &param );
+        }
+        if ( KyviaLV == 4 )
+        {
+            SetBaseParam( ccGetBossParam( 31 ), &param );
+        }
+        AtkWait = 150;
+        AtkTime = AtkWait;
+        break;
+    case 4:
+        ResetData();
+        OnExit();
+        return 0;
+    }
+    OnDraw();
+    n = 1;
+    state = 1;
+    targetChar = RndTarget();
+    ChangeAction( 0, 1, 4 );
+    ccVu0ClearVector( DmyPos );
+    DmyPos[2] = 200.0f;
+    sceVu0CopyVector( pos, *CorePos );
+    sceVu0AddVector( DmyPos, pos, DmyPos );
+    InitAfterImage( anm, 40 );
+    if ( KyviaExFlg != 0 )
+    {
+        float Z;
+        float mat[4][4];
+        float OffSetPos[4];
+
+        Z = ccRandF( 1.5f );
+        sceVu0UnitMatrix( mat );
+        ccVu0ClearVector( OffSetPos );
+        sceVu0RotMatrixZ( mat, mat, Z );
+        OffSetPos[1] = fabs( ccRandF( 100.0f ) ) + 50.0;
+        OffSetPos[0] = 0;
+        sceVu0ApplyMatrix( OffSetPos, mat, OffSetPos );
+        sceVu0AddVector( pos, pos, OffSetPos );
+        pos[2] += ccRandF( 50.0f );
+        sceVu0CopyVector( DiscPos, pos );
+    }
+    else
+    {
+        ccParticleGenerator *gp;
+        float Zrot;
+        float mat[4][4];
+
+        flg = ccRand() % 2;
+        CharFlg = abs( flg );
+        if ( CharFlg != 0 )
+        {
+            n = -n;
+        }
+        Zrot = ccRandF( 1.5f );
+        sceVu0UnitMatrix( mat );
+        sceVu0CopyVector( DpVec1, *CorePos );
+        ccVu0ClearVector( Departure );
+        sceVu0RotMatrixZ( mat, mat, Zrot );
+        Departure[2] = fabs( ccRandF( 100.0f ) ) + 50.0;
+        Departure[0] = 0;
+        sceVu0ApplyMatrix( DpVec2, mat, Departure );
+        sceVu0AddVector( DpVec2, DpVec2, *CorePos );
+        Departure[2] = fabs( ccRandF( 100.0f ) ) + 100.0;
+        Departure[0] = 0;
+        sceVu0ApplyMatrix( DpVec3, mat, Departure );
+        sceVu0AddVector( DpVec3, DpVec3, *CorePos );
+        Departure[2] = fabs( ccRandF( 50.0f ) );
+        Departure[0] = n * 200;
+        sceVu0ApplyMatrix( DpVec4, mat, Departure );
+        sceVu0AddVector( DpVec4, DpVec4, *CorePos );
+        gp = new ccParticleGenerator( &GomoraGenerator[5], &GomoraGeneratorForceField[6], &GomoraGeneratorForceField[5], 0, 0 );
+        sceVu0CopyVector( gp->pos, DmyPos );
+        startParticleGenerator( gp );
+        gp = new ccParticleGenerator( &GomoraGenerator[6], &GomoraGeneratorForceField[7], &GomoraGeneratorForceField[5], 0, 0 );
+        sceVu0CopyVector( gp->pos, DmyPos );
+        startParticleGenerator( gp );
+    }
+    timeMode = 1;
+    return 1;
 }
-#endif
 
 /*
 ================
