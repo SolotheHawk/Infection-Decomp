@@ -465,6 +465,7 @@ int ccLoadOverlay( int num, char *fn )
 {
     ccTscb *tsm;
     int ret;
+    int i = 0;                               // the debug info records i; nothing reads it
 
     tsm = ccStartThread( (void (*)(void *))ccThLoadOverlay, 17, 3072 );
     tsm->param[0] = num;
