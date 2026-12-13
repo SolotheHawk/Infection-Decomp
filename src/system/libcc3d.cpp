@@ -2108,17 +2108,223 @@ void ccMmat::Copy( ccMmat const &orig )
 ccMmat::Duplicate
 ================
 */
-#ifdef NON_MATCHING // 00139ba0 Duplicate__6ccMmatFUiUs
+/*
+================
+ccMaterial::ccMaterial
+================
+*/
+// the copy ccMmat::Duplicate makes of a material: it owns neither the texture nor the clut
+inline ccMaterial::ccMaterial( ccMaterial const &orig )
+{
+    tex.texChunk = orig.tex.texChunk;
+    tex.clutChunk = orig.tex.clutChunk;
+    tex.dupFlag = 0;
+    chunk = orig.chunk;
+    transparency = orig.transparency;
+    u = orig.u;
+    v = orig.v;
+}
+
+// invented names: the copies ccMmat::Duplicate makes of a model's vertex data (retail expands each in place); the
+// extra quad past the last element is cleared
+static inline ccModelDmaVertex *ccModelDmaVertex_Copy( ccModelDmaVertex *src, unsigned int num )
+{
+    unsigned int size;
+    ccModelDmaVertex *dst;
+    u_long128 *tail;
+    int i;
+
+    size = ccModelDmaVertex_GetUseSize( num );
+    dst = (ccModelDmaVertex *)ccMalloc( size );
+    tail = (u_long128 *)dst + ( size >> 4 );
+    tail[-1] = 0;
+    for ( i = 0; i < num; i++ )
+    {
+        dst[i] = src[i];
+    }
+    return dst;
+}
+
+static inline ccModelDmaNormal *ccModelDmaNormal_Copy( ccModelDmaNormal *src, unsigned int num )
+{
+    unsigned int size;
+    ccModelDmaNormal *dst;
+    u_long128 *tail;
+    int i;
+
+    size = ccModelDmaNormal_GetUseSize( num );
+    dst = (ccModelDmaNormal *)ccMalloc( size );
+    tail = (u_long128 *)dst + ( size >> 4 );
+    tail[-1] = 0;
+    for ( i = 0; i < num; i++ )
+    {
+        dst[i] = src[i];
+    }
+    return dst;
+}
+
+static inline ccModelDmaColor *ccModelDmaColor_Copy( ccModelDmaColor *src, unsigned int num )
+{
+    unsigned int size;
+    ccModelDmaColor *dst;
+    u_long128 *tail;
+    int i;
+
+    size = ccModelDmaColor_GetUseSize( num );
+    dst = (ccModelDmaColor *)ccMalloc( size );
+    tail = (u_long128 *)dst + ( size >> 4 );
+    tail[-1] = 0;
+    for ( i = 0; i < num; i++ )
+    {
+        dst[i] = src[i];
+    }
+    return dst;
+}
+
+static inline ccModelDmaST *ccModelDmaST_Copy( ccModelDmaST *src, unsigned int num )
+{
+    unsigned int size;
+    ccModelDmaST *dst;
+    u_long128 *tail;
+    int i;
+
+    size = ccModelDmaST_GetUseSize( num );
+    dst = (ccModelDmaST *)ccMalloc( size );
+    tail = (u_long128 *)dst + ( size >> 4 );
+    tail[-1] = 0;
+    for ( i = 0; i < num; i++ )
+    {
+        dst[i] = src[i];
+    }
+    return dst;
+}
+
+// invented name: gives the mmat a material of its own (retail inlines it, holding the old one without a local)
+inline void ccMmat::DuplicateMaterial()
+{
+    ccMaterial *old;
+
+    old = material;
+    if ( old )
+    {
+        material = new ccMaterial( *old );
+        if ( dupFlag & CC_DUP_MATERIAL )
+        {
+            delete old;
+        }
+        dupFlag |= CC_DUP_MATERIAL;
+    }
+}
+
 void ccMmat::Duplicate( unsigned int dup, unsigned short type )
 {
-    // int i;                                   // a1
-    // u_long128 *dp1;                          // v0
-    // u_long128 *dp0;                          // v0
-    // unsigned char f;                         // a0
-    // void *data;                              // v0
-    // TODO
+    int i;
+    u_long128 *dp1;
+    u_long128 *dp0;
+    unsigned char f;
+    void *data;
+
+    if ( dup & CC_DUP_MATERIAL )
+    {
+        DuplicateMaterial();
+    }
+    f = 0;
+    ccASSERT( ( type & 2 ) == 0 );
+    if ( type & 4 )
+    {
+        if ( dup & CC_DUP_CSBONE )
+        {
+            data = csBoneData;
+            if ( data )
+            {
+                dp0 = (u_long128 *)data;
+                dp1 = (u_long128 *)ccMalloc( csBoneSize << 4 );
+                for ( i = 0; i < csBoneSize; i++ )
+                {
+                    dp0[i] = dp1[i];
+                }
+                csBoneData = dp1;
+                if ( dupFlag & CC_DUP_CSBONE )
+                {
+                    ccFree( data );
+                }
+                dupFlag |= CC_DUP_CSBONE;
+            }
+        }
+    }
+    else
+    {
+        if ( dup & CC_DUP_VERTEX )
+        {
+            data = vertexData;
+            if ( data )
+            {
+                vertexData = ccModelDmaVertex_Copy( (ccModelDmaVertex *)data, vertexNum );
+                if ( dupFlag & CC_DUP_VERTEX )
+                {
+                    ccFree( data );
+                }
+                dupFlag |= CC_DUP_VERTEX;
+                f = 1;
+            }
+        }
+        if ( dup & CC_DUP_NORMAL )
+        {
+            data = normalData;
+            if ( data )
+            {
+                normalData = ccModelDmaNormal_Copy( (ccModelDmaNormal *)data, vertexNum );
+                if ( dupFlag & CC_DUP_NORMAL )
+                {
+                    ccFree( data );
+                }
+                dupFlag |= CC_DUP_NORMAL;
+                f = 1;
+            }
+        }
+        if ( dup & CC_DUP_COLOR )
+        {
+            data = colorData;
+            if ( data )
+            {
+                colorData = ccModelDmaColor_Copy( (ccModelDmaColor *)data, vertexNum );
+                if ( dupFlag & CC_DUP_COLOR )
+                {
+                    ccFree( data );
+                }
+                dupFlag |= CC_DUP_COLOR;
+                f = 1;
+            }
+        }
+        if ( dup & CC_DUP_ST )
+        {
+            data = stData;
+            if ( data )
+            {
+                stData = ccModelDmaST_Copy( (ccModelDmaST *)data, vertexNum );
+                if ( dupFlag & CC_DUP_ST )
+                {
+                    ccFree( data );
+                }
+                dupFlag |= CC_DUP_ST;
+                f = 1;
+            }
+        }
+        if ( f )
+        {
+            if ( dmaTagData )
+            {
+                if ( dupFlag & CC_DUP_DMATAG )
+                {
+                    ccFree( dmaTagData );
+                }
+                dmaTagData = (_sceDmaTag *)ccMalloc( dmaTagSize );
+                ccModelDmaData_SetDmaTag( this, type );
+                dupFlag |= CC_DUP_DMATAG;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================

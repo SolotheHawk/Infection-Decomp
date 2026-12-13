@@ -202,6 +202,7 @@ struct ccTex
 class ccMaterial
 {   // size 0x18
 public:
+    ccMaterial( ccMaterial const &orig );
     void Init( ccMaterialChunk *chunk );
 
     ccTex tex;                                   // 0x00
@@ -427,6 +428,8 @@ class ccMmat
 public:
     ccMmat();
     void Duplicate( unsigned int dup, unsigned short type );
+    // invented name: gives the mmat a material of its own (retail inlines it in Duplicate)
+    void DuplicateMaterial();
     ~ccMmat();
     void Init( ccMmatChunk *chunk );
     void Copy( ccMmat const &orig );
