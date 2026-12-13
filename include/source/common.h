@@ -66,6 +66,9 @@ public:
     void ClearCondition( ccSpcParam *sp );
     // invented name: inline accessor (ccSpcChar::DistanceToTarget reads both widths through it)
     ccCharBaseParam *GetBaseParam() { return base; }
+    // invented name: the hit points left (ccBoss::SelectTarget keeps the
+    // short it returns without extending it again)
+    short GetHP() { return HP; }
     ccChar();
 
     ccCharBaseParam *base;                       // 0x00
