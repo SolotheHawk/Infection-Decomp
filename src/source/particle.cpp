@@ -5,70 +5,109 @@
 #include "source/effect.h"
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
+#include "source/common.h"
+
+static ccParticleCtrl *particleSystem;
+static ccParticleCtrl *particleSystemStr;
+static int particleSerialNum;
+static unsigned short particleThreadStrFlag;
+
+// Unit-private type: the debug info records it under the name S.
+struct S
+{
+    float tt[4];
+    float dist;
+    float tRate;
+    float camPos[4];
+};
 
 /*
 ================
 ccThParticle
 ================
 */
-#ifdef NON_MATCHING // 001bc2f0 ccThParticle__FPv
 void ccThParticle( void *data )
 {
-    int strFlag;                             // v0
-    int num;                                 // v0
-    ccParticleCtrl *pcp;                     // v0
-    ccTscb *tsm;                             // s0
-    // TODO
+    int strFlag;
+    int num = 0;                             // recorded by the debug info; nothing reads it
+    ccParticleCtrl *pcp;
+    ccTscb *tsm;
+
+    tsm = (ccTscb *)data;
+    strFlag = tsm->param[0];
+    pcp = new ccParticleCtrl( strFlag );
+    if ( strFlag != 0 )
+    {
+        particleSystemStr = pcp;
+        tsm->name = "PARTICLE(STR)";
+        tsm->func = ccThParticleStrDelete;
+        tsm->tmng = 0;
+        particleThreadStrFlag = 1;
+    }
+    else
+    {
+        particleSystem = pcp;
+        tsm->name = "PARTICLE";
+        tsm->func = ccThParticleDelete;
+        tsm->tmng = 0;
+    }
+    for ( ;; )
+    {
+        tsm->Breath( 1 );
+        pcp->Main();
+    }
 }
-#endif
 
 /*
 ================
 ccThParticleDelete
 ================
 */
-#ifdef NON_MATCHING // 001bc3c0 ccThParticleDelete__FPv
 void ccThParticleDelete( void * )
 {
-    // TODO
+    delete particleSystem;
+    particleSystem = 0;
 }
-#endif
 
 /*
 ================
 ccThParticleStrDelete
 ================
 */
-#ifdef NON_MATCHING // 001bc3f0 ccThParticleStrDelete__FPv
 void ccThParticleStrDelete( void * )
 {
-    // TODO
+    delete particleSystemStr;
+    particleSystemStr = 0;
+    particleThreadStrFlag = 0;
 }
-#endif
 
 /*
 ================
 ccParticleHitMark
 ================
 */
-#ifdef NON_MATCHING // 001bc420 ccParticleHitMark__FPf
 void ccParticleHitMark( float *pos )
 {
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+
+    gp = new ccParticleGenerator( &particleGeneratorTbl[1], 0, 0, 0, 0 );
+    sceVu0CopyVector( gp->pos, pos );
+    ccParticleCtrlAddGenerator( gp );
 }
-#endif
 
 /*
 ================
 ccParticleHeal
 ================
 */
-#ifdef NON_MATCHING // 001bc4b0 ccParticleHeal__FP6ccChari
-void ccParticleHeal( ccChar *target, int  )
+#ifdef NON_MATCHING // 001bc4b0 ccParticleHeal__FP6ccChari OPEN: 9 of 35 words, register/schedule: retail computes the syncPos argument (target + 0x40) before the syncPosType store; ours computes it after
+void ccParticleHeal( ccChar *target, int )
 {
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+
+    gp = new ccParticleGenerator( &particleGeneratorTbl[2], 0, 0, 0, 0 );
+    gp->SyncPos( target->pos );
+    ccParticleCtrlAddGenerator( gp );
 }
 #endif
 

@@ -244,6 +244,12 @@ int ccCheckParticleGenerator( ccParticleGenerator *gp );
 ccConditionEffect *setConditionEffect( ccChar *cp );
 void ccThParticleDelete( void * );
 
+// parameter tables retail's code reaches (defined in the data section, owner not yet identified)
+extern ccParticleParam particleTbl[];
+extern ccParticleGeneratorParam particleGeneratorTbl[];
+extern ccParticleForceFieldParam particleForceFieldTbl[];
+extern ccParticleEffectParam particleEffectTbl[];
+
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern float Polyhedron82Table[42][4];
 extern ccParticle particles[2000];
