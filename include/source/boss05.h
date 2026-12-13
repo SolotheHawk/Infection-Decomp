@@ -81,6 +81,8 @@ public:
 class ccBoss05Brother : public ccBoss
 {   // size 0x294e0
 public:
+    // invented name: inline accessor (ccBoss05::SendMessage loads the brother before the flag offset)
+    int GetMsgFlag( int msg ) { return m_sendMsgFlag[msg]; }
     virtual ~ccBoss05Brother();
     virtual void Main();
     virtual void Move();

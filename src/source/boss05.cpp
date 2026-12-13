@@ -1797,7 +1797,7 @@ int ccBoss05::EntrySlave( int sn, int on )
 ccBoss05::SendMessage
 ================
 */
-#ifdef NON_MATCHING // 0049b680 SendMessage__8ccBoss05FP15ccBoss05Brotheri OPEN: 10 of 746 words, register/schedule: the P-brother flag test (five sites) loads the offset constant before the brother pointer
+#ifdef NON_MATCHING // 0049b680 SendMessage__8ccBoss05FP15ccBoss05Brotheri MATCH-PENDING: census, retail records atype as short, but a short switch operand is re-extended (dsll32/dsra32) where retail compares the lh result directly; byte-exact with int
 void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
 {
     short shp;
@@ -1939,7 +1939,7 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
         break;
     }
     case 5:
-        if ( m_brotherP->m_sendMsgFlag[msg] && m_brotherM->m_sendMsgFlag[msg] )
+        if ( m_brotherP->GetMsgFlag( msg ) && m_brotherM->GetMsgFlag( msg ) )
         {
             sceVu0CopyVector( m_prevPos, pos );
             sceVu0CopyVector( pos, targetPos );
@@ -1954,7 +1954,7 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
         }
         break;
     case 6:
-        if ( m_brotherP->m_sendMsgFlag[msg] && m_brotherM->m_sendMsgFlag[msg] )
+        if ( m_brotherP->GetMsgFlag( msg ) && m_brotherM->GetMsgFlag( msg ) )
         {
             changeCamera( 2 );
             UnlockPlayer();
@@ -1964,7 +1964,7 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
         }
         break;
     case 7:
-        if ( m_brotherP->m_sendMsgFlag[msg] && m_brotherM->m_sendMsgFlag[msg] )
+        if ( m_brotherP->GetMsgFlag( msg ) && m_brotherM->GetMsgFlag( msg ) )
         {
             int tbl[4] = { 200, 212, 232, 264 };
 
@@ -1977,7 +1977,7 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
         }
         break;
     case 2:
-        if ( m_brotherP->m_sendMsgFlag[msg] && m_brotherM->m_sendMsgFlag[msg] )
+        if ( m_brotherP->GetMsgFlag( msg ) && m_brotherM->GetMsgFlag( msg ) )
         {
             UnlockPlayer();
             m_brotherP->EntryCmndTarget();
@@ -1988,7 +1988,7 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
         }
         break;
     case 4:
-        if ( m_brotherP->m_sendMsgFlag[msg] && m_brotherM->m_sendMsgFlag[msg] )
+        if ( m_brotherP->GetMsgFlag( msg ) && m_brotherM->GetMsgFlag( msg ) )
         {
             OnExit();
             m_brotherP->m_sendMsgFlag[msg] = 0;
