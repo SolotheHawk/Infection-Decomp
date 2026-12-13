@@ -171,23 +171,75 @@ void ccGame::InitScene()
 ccGame::ChangeScene
 ================
 */
-#ifdef NON_MATCHING // 00167380 ChangeScene__6ccGameFiiiiii
 void ccGame::ChangeScene( int a, int t, int fd, int d, int f, int b )
 {
-    int town2server[8];                      // sp+16
-    // TODO
+    int town2server[8] = { 0, 1, 2, 3, 4, 0, 1, 2 };
+
+    townPrev = town;
+    if ( t >= -1 )
+    {
+        town = t;
+        saveData->lastTown = t;
+    }
+    serverPrev = server;
+    if ( town >= 0 )
+    {
+        server = town2server[town];
+    }
+    fieldPrev = field;
+    if ( fd >= -1 )
+    {
+        field = fd;
+    }
+    dungeonPrev = dungeon;
+    if ( d >= -1 )
+    {
+        dungeon = d;
+    }
+    floorPrev = floor;
+    if ( f >= -1 )
+    {
+        floor = f;
+    }
+    blockPrev = block;
+    if ( b >= -1 )
+    {
+        block = b;
+    }
+    areaPrev = area;
+    if ( a >= -1 )
+    {
+        area = a;
+    }
+    inBattle = 0;
+    inBattleCnt = 0;
+    inBattleDist = 2200.0f;
+    ChangeRequest( 6, 7 );
 }
-#endif
 
 /*
 ================
 ccGame::ChangeArea
 ================
 */
-#ifdef NON_MATCHING // 001674a0 ChangeArea__6ccGameFii
+#ifdef NON_MATCHING // 001674a0 ChangeArea__6ccGameFii OPEN: 17 of 53 words, control flow: retail tests the cases in the order 2, 1, 0 and lays the bodies after the dispatch; the switch compiles to 0, 1, 2 with the bodies inline
 void ccGame::ChangeArea( int a, int n )
 {
-    // TODO
+    switch ( a )
+    {
+    case 2:
+        ChangeScene( 2, -2, -2, n, 0, 0 );
+        break;
+    case 1:
+        ChangeScene( 1, -2, n, -1, -1, -1 );
+        break;
+    case 0:
+        ChangeScene( 0, n, -1, -1, -1, -1 );
+        break;
+    default:
+        ChangeScene( 0, 0, -1, -1, -1, -1 );
+        break;
+    }
 }
 #endif
 
