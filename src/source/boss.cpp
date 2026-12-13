@@ -1345,30 +1345,17 @@ void ccBoss::EntryCmndTarget()
 ccBoss::SelectTarget
 ================
 */
-#ifdef NON_MATCHING // 0045e070 SelectTarget__6ccBossFif OPEN: 349 of 432 words, register/schedule: retail keeps pcnum in v0 (count loop on v1) and the selection state in a2/a3/a0/v1/t1 with the per-case temporaries in t0/t2/t3; compiled allocates them differently (frame 112 against 128: retail also reserves the second tposP); control flow, case table and calls agree
 ccChar *ccBoss::SelectTarget( int targetType, float radius )
 {
-    float p[4];
-    ccChar *ret;
-    short sn;
-    int i;
-    ccBattleAbility *tba;
-    short maxV;
-    short minV;
-    ccChar *maxChar;
-    ccChar *minChar;
-    ccChar *tt;
-    ccChar *pc;
-    ccCondition *tcon;
     int pcnum;
-    float tposP[4];
+    ccChar *pc;
 
-    tt = cmndPcRoot;
+    pc = cmndPcRoot;
     pcnum = 0;
-    while ( tt )
+    while ( pc )
     {
         pcnum++;
-        tt = tt->cmndLink;
+        pc = pc->cmndLink;
     }
     if ( pcnum == 1 && cmndPcRoot->condition.dead != 0 )
     {
@@ -1382,17 +1369,19 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
     }
     if ( targetType == 1 )
     {
-        ccChar *ret;
         ccChar *pc;
-        float tposP[4];
-        float dist1;
+        ccChar *ret;
         float dist0;
+        float dist1;
+        ccCondition *cd;
+        float tposP[4];
 
-        ret = 0;
         dist0 = 1.17549435e-38f;
+        ret = 0;
         for ( pc = cmndPcRoot; pc; pc = pc->cmndLink )
         {
-            if ( pc->condition.dead == 0 )
+            cd = &pc->condition;
+            if ( cd->dead == 0 )
             {
                 sceVu0CopyVector( tposP, pc->posP );
                 dist1 = ccGetDist( posP, tposP );
@@ -1405,194 +1394,221 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
         }
         return ret;
     }
-    minV = 32767;
-    maxV = -32768;
-    maxChar = 0;
-    minChar = 0;
-    pc = cmndPcRoot;
-    for ( i = 0; i < pcnum; i++, pc = pc->cmndLink )
+    else
     {
-        if ( pc->HP <= 0 )
+        ccChar *tt;
+        ccChar *minChar;
+        ccChar *maxChar;
+        short minV;
+        short maxV;
+        ccBattleAbility *tba;
+        int i;
+        ccCondition *cd;
+        ccChar *ret;
+        float tposP[4];
+        float p[4];
+
+        minV = 32767;
+        maxV = -32768;
+        maxChar = 0;
+        minChar = 0;
+        tt = cmndPcRoot;
+        for ( i = 0; i < pcnum; i++ )
         {
-            continue;
+            if ( tt->GetHP() <= 0 )
+            {
+                tt = tt->cmndLink;
+                continue;
+            }
+            tba = &( (ccSpcParam *)tt->personality )->real.battleAbility;
+            cd = &tt->condition;
+            switch ( targetType )
+            {
+            case 2:
+                if ( maxV < tt->GetHP() )
+                {
+                    maxV = tt->GetHP();
+                    maxChar = tt;
+                }
+                break;
+            case 3:
+                if ( minV > tt->GetHP() )
+                {
+                    minV = tt->GetHP();
+                    minChar = tt;
+                }
+                break;
+            case 4:
+                if ( maxV < tba->pAtk )
+                {
+                    maxV = tba->pAtk;
+                    maxChar = tt;
+                }
+                break;
+            case 5:
+                if ( minV > tba->pAtk )
+                {
+                    minV = tba->pAtk;
+                    minChar = tt;
+                }
+                break;
+            case 6:
+                if ( maxV < tba->pDef )
+                {
+                    maxV = tba->pDef;
+                    maxChar = tt;
+                }
+                break;
+            case 7:
+                if ( minV > tba->pDef )
+                {
+                    minV = tba->pDef;
+                    minChar = tt;
+                }
+                break;
+            case 8:
+                if ( maxV < tba->mAtk )
+                {
+                    maxV = tba->mAtk;
+                    maxChar = tt;
+                }
+                break;
+            case 9:
+                if ( minV > tba->mAtk )
+                {
+                    minV = tba->mAtk;
+                    minChar = tt;
+                }
+                break;
+            case 10:
+                if ( maxV < tba->mDef )
+                {
+                    maxV = tba->mDef;
+                    maxChar = tt;
+                }
+                break;
+            case 11:
+                if ( minV > tba->mDef )
+                {
+                    minV = tba->mDef;
+                    minChar = tt;
+                }
+                break;
+            case 12:
+                // speed is tested twice: retail branches on it once to the
+                // end and once to the store, so the speedValue test is never
+                // reached
+                if ( cd->curse == 0 && cd->sleep == 0 && cd->confusion == 0 && cd->charm == 0
+                    && cd->poison == 0 && cd->paralysis == 0 && cd->speed == 0
+                    && ( cd->speed == 0 || cd->speedValue >= 1.0f ) )
+                {
+                    minChar = tt;
+                }
+                break;
+            case 13:
+                {
+                    short sn;
+
+                    sn = 0;
+                    if ( cd->curse )
+                    {
+                        sn++;
+                    }
+                    if ( cd->sleep )
+                    {
+                        sn++;
+                    }
+                    if ( cd->confusion )
+                    {
+                        sn++;
+                    }
+                    if ( cd->charm )
+                    {
+                        sn++;
+                    }
+                    if ( cd->poison )
+                    {
+                        sn++;
+                    }
+                    if ( cd->paralysis )
+                    {
+                        sn++;
+                    }
+                    if ( cd->speed && cd->speedValue < 1.0f )
+                    {
+                        sn++;
+                    }
+                    if ( sn > maxV )
+                    {
+                        maxV = sn;
+                        maxChar = tt;
+                    }
+                    break;
+                }
+            case 14:
+                {
+                    short sn;
+
+                    sn = 0;
+                    if ( cd->curse )
+                    {
+                        sn++;
+                    }
+                    if ( cd->sleep )
+                    {
+                        sn++;
+                    }
+                    if ( cd->confusion )
+                    {
+                        sn++;
+                    }
+                    if ( cd->charm )
+                    {
+                        sn++;
+                    }
+                    if ( cd->poison )
+                    {
+                        sn++;
+                    }
+                    if ( cd->paralysis )
+                    {
+                        sn++;
+                    }
+                    if ( cd->speed && cd->speedValue < 1.0f )
+                    {
+                        sn++;
+                    }
+                    if ( sn > minV )
+                    {
+                        minV = sn;
+                        minChar = tt;
+                    }
+                    break;
+                }
+            }
+            tt = tt->cmndLink;
         }
-        tba = &( (ccSpcParam *)pc->personality )->real.battleAbility;
-        tcon = &pc->condition;
-        switch ( targetType )
+        ret = 0;
+        if ( minChar )
         {
-        case 2:
-            if ( maxV < pc->HP )
-            {
-                maxV = pc->HP;
-                maxChar = pc;
-            }
-            break;
-        case 3:
-            if ( minV > pc->HP )
-            {
-                minV = pc->HP;
-                minChar = pc;
-            }
-            break;
-        case 4:
-            if ( maxV < tba->pAtk )
-            {
-                maxV = tba->pAtk;
-                maxChar = pc;
-            }
-            break;
-        case 5:
-            if ( minV > tba->pAtk )
-            {
-                minV = tba->pAtk;
-                minChar = pc;
-            }
-            break;
-        case 6:
-            if ( maxV < tba->pDef )
-            {
-                maxV = tba->pDef;
-                maxChar = pc;
-            }
-            break;
-        case 7:
-            if ( minV > tba->pDef )
-            {
-                minV = tba->pDef;
-                minChar = pc;
-            }
-            break;
-        case 8:
-            if ( maxV < tba->mAtk )
-            {
-                maxV = tba->mAtk;
-                maxChar = pc;
-            }
-            break;
-        case 9:
-            if ( minV > tba->mAtk )
-            {
-                minV = tba->mAtk;
-                minChar = pc;
-            }
-            break;
-        case 10:
-            if ( maxV < tba->mDef )
-            {
-                maxV = tba->mDef;
-                maxChar = pc;
-            }
-            break;
-        case 11:
-            if ( minV > tba->mDef )
-            {
-                minV = tba->mDef;
-                minChar = pc;
-            }
-            break;
-        case 12:
-            if ( tcon->curse == 0 && tcon->sleep == 0 && tcon->confusion == 0 && tcon->charm == 0
-                && tcon->poison == 0 && tcon->paralysis == 0
-                && ( tcon->speed == 0 || tcon->speedValue >= 1.0f ) )
-            {
-                minChar = pc;
-            }
-            break;
-        case 13:
-            sn = 0;
-            if ( tcon->curse )
-            {
-                sn++;
-            }
-            if ( tcon->sleep )
-            {
-                sn++;
-            }
-            if ( tcon->confusion )
-            {
-                sn++;
-            }
-            if ( tcon->charm )
-            {
-                sn++;
-            }
-            if ( tcon->poison )
-            {
-                sn++;
-            }
-            if ( tcon->paralysis )
-            {
-                sn++;
-            }
-            if ( tcon->speed && tcon->speedValue < 1.0f )
-            {
-                sn++;
-            }
-            if ( maxV < sn )
-            {
-                maxV = sn;
-                maxChar = pc;
-            }
-            break;
-        case 14:
-            sn = 0;
-            if ( tcon->curse )
-            {
-                sn++;
-            }
-            if ( tcon->sleep )
-            {
-                sn++;
-            }
-            if ( tcon->confusion )
-            {
-                sn++;
-            }
-            if ( tcon->charm )
-            {
-                sn++;
-            }
-            if ( tcon->poison )
-            {
-                sn++;
-            }
-            if ( tcon->paralysis )
-            {
-                sn++;
-            }
-            if ( tcon->speed && tcon->speedValue < 1.0f )
-            {
-                sn++;
-            }
-            if ( minV < sn )
-            {
-                minV = sn;
-                minChar = pc;
-            }
-            break;
+            ret = minChar;
         }
-    }
-    ret = 0;
-    if ( minChar )
-    {
-        ret = minChar;
-    }
-    else if ( maxChar )
-    {
-        ret = maxChar;
-    }
-    if ( ret && radius != 0.0f )
-    {
-        sceVu0CopyVector( tposP, ret->posP );
-        ccTransPosW2P( p, pos );
-        if ( !( ccGetDist( p, tposP ) <= radius ) )
+        else if ( maxChar )
         {
-            ret = 0;
+            ret = maxChar;
         }
+        if ( ret && radius != 0.0f )
+        {
+            sceVu0CopyVector( tposP, ret->posP );
+            ccTransPosW2P( p, pos );
+            if ( !( ccGetDist( p, tposP ) <= radius ) )
+            {
+                ret = 0;
+            }
+        }
+        return ret;
     }
-    return ret;
 }
-#endif
 
 /*
 ================
