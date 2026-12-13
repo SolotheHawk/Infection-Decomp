@@ -624,94 +624,88 @@ void ccBoss::Move()
 ccBoss::Affect
 ================
 */
-#ifdef NON_MATCHING // 0045c730 Affect__6ccBossFv OPEN: 234 of 234 words, size/frame: retail keeps a fifth saved register (s3, a sign-extended copy of the damage that ccEntryFlyFontNew, the p0 < 0 test and the cheatHP branch use while the other branch reads s2), which suggests a short-parameter inline helper; the switch chain itself matches
+#ifdef NON_MATCHING // 0045c730 Affect__6ccBossFv OPEN: 51 of 232 words, register/schedule: case 21 sign-extends mhp (dsll32/dsra32) before the divide by 10, retail multiplies s1 directly; every later word shifts by two (kyviaCore::Affect has the same residue)
 void ccBoss::Affect()
 {
-    short p0;
-    short mhp;
     short hp;
+    short mhp;
+    short p0;
 
-    if ( affectType != 21 )
+    if ( affectType == 21 || ( actForbid != 2 && !lockPlayer ) )
     {
-        if ( actForbid == 2 || lockPlayer )
+        hp = HP;
+        mhp = maxHP;
+        p0 = affectParam[0];
+        switch ( affectType )
         {
-            return;
-        }
-    }
-    hp = HP;
-    mhp = maxHP;
-    p0 = affectParam[0];
-    switch ( affectType )
-    {
-    case 1:
-    case 3:
-        if ( checkPartyAnnihilation() || compulsionGameOver )
-        {
-            break;
-        }
-        _DispDamage( p0 );
-        if ( p0 < 0 )
-        {
-            break;
-        }
-        _DispHitMark( affectPerson );
-        if ( cheatHP )
-        {
-            hp = hp - p0 / 10;
-            if ( hp < mhp / 2 )
+        case 1:
+        case 3:
+            if ( !checkPartyAnnihilation() && !compulsionGameOver )
             {
-                hp = mhp / 2;
+                _DispDamage( p0 );
+                if ( p0 >= 0 )
+                {
+                    _DispHitMark( affectPerson );
+                    if ( cheatHP )
+                    {
+                        hp -= p0 / 10;
+                        if ( hp < mhp / 2 )
+                        {
+                            hp = mhp / 2;
+                        }
+                    }
+                    else
+                    {
+                        hp -= p0;
+                    }
+                    if ( hp <= 0 )
+                    {
+                        hp = 0;
+                        ccClearSpcCondition();
+                        ClearCondition();
+                        ChangeAction( 14, 2, 4 );
+                    }
+                    else if ( affectType == 1 )
+                    {
+                        ChangeAction( ccGetDmgActNum(), 0, 4 );
+                    }
+                    HP = hp;
+                }
             }
+            break;
+        case 7:
+        case 9:
+            ccEntryFlyFontNew( 20, p0, pos, this, 1.0f, 1.0f );
+            hp += p0;
+            if ( hp > mhp )
+            {
+                hp = mhp;
+            }
+            HP = hp;
+            break;
+        case 13:
+            ChangeAction( 11, 2, 4 );
+            affectType = 0;
+            break;
+        case 21:
+            maxHP = HP = mhp / 10;
+            ccSetBossPP( (ccBossParam *)personality, -1 );
+            ( (ccBossParam *)personality )->PPcount = 0;
+            break;
+        case 5:
+            stop = 1;
+            break;
+        case 6:
+            stop = 0;
+            break;
+        case 2:
+        case 4:
+        case 8:
+        case 10:
+        case 20:
+        case 0:
+            break;
         }
-        else
-        {
-            hp = hp - p0;
-        }
-        if ( hp <= 0 )
-        {
-            hp = 0;
-            ccClearSpcCondition();
-            ClearCondition();
-            ChangeAction( 14, 2, 4 );
-        }
-        else if ( affectType == 1 )
-        {
-            ChangeAction( ( ccSys->count & 1 ) ? 1 : 2, 0, 4 );
-        }
-        HP = hp;
-        break;
-    case 7:
-    case 9:
-        ccEntryFlyFontNew( 20, p0, pos, this, 1.0f, 1.0f );
-        hp = hp + p0;
-        if ( hp > mhp )
-        {
-            hp = mhp;
-        }
-        HP = hp;
-        break;
-    case 13:
-        ChangeAction( 11, 2, 4 );
-        affectType = 0;
-        break;
-    case 21:
-        HP = maxHP = mhp / 10;
-        ( (ccBossParam *)personality )->PP = -1;
-        ( (ccBossParam *)personality )->PPcount = 0;
-        break;
-    case 5:
-        stop = 1;
-        break;
-    case 6:
-        stop = 0;
-        break;
-    case 2:
-    case 4:
-    case 8:
-    case 10:
-    case 20:
-    case 0:
-        break;
     }
 }
 #endif
