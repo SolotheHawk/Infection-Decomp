@@ -521,54 +521,206 @@ void kyviaCore::JudgmentDmgAnm()
 kyviaCore::CheckCountAtkTime
 ================
 */
-#ifdef NON_MATCHING // 004e09f0 CheckCountAtkTime__9kyviaCoreFv
 void kyviaCore::CheckCountAtkTime()
 {
-    int KillFlg;                             // s1
-    // TODO
+    int KillFlg;
+
+    // KillFlg holds the constant 1 here: retail keeps it in the register it compares Gomorahold with
+    KillFlg = 1;
+    if ( Gomorahold == KillFlg || CoreState == 4 || Alpha < 1.0f )
+    {
+        return;
+    }
+    if ( NowDmgtime++ >= Dmgtime )
+    {
+        timeFlg = 0.0f;
+        KillFlg = KillGomora();
+        EraseCmndTarget();
+        if ( KillFlg == 0 && condition.hold == 0 && GetGomoraState( 3 ) )
+        {
+            timeFlg = 1.0f;
+            DmgCount = HP;
+            NowDmgtime = 0;
+            kDmgFlg = 0;
+            tempState = CoreState;
+            CoreState = 4;
+            EraseCmndTarget();
+            kAtkFlg = 2;
+            StepGomoraList();
+        }
+    }
+    else if ( DmgCount - HP >= DmgWait )
+    {
+        timeFlg = 0.0f;
+        KillFlg = KillGomora();
+        EraseCmndTarget();
+        if ( KillFlg == 0 && condition.hold == 0 && GetGomoraState( 3 ) )
+        {
+            timeFlg = 1.0f;
+            DmgCount = HP;
+            NowDmgtime = 0;
+            kDmgFlg = 0;
+            kAtkFlg = 1;
+            StepGomoraList();
+            tempState = CoreState;
+            CoreState = 4;
+        }
+    }
+    if ( DmgCount < HP )
+    {
+        DmgCount = HP;
+    }
 }
-#endif
 
 /*
 ================
 kyviaCore::CheckCountGomora
 ================
 */
-#ifdef NON_MATCHING // 004e0cb0 CheckCountGomora__9kyviaCoreFv
 void kyviaCore::CheckCountGomora()
 {
-    int i;                                   // s1
-    kyviaGomora *slv;                        // s0
-    // TODO
+    kyviaGomora *slv;
+    int i;
+
+    if ( CoreState == 4 || Alpha < 1.0f )
+    {
+        return;
+    }
+    if ( Gomorahold < 2 && GcuntRimit <= GomoraCount )
+    {
+        if ( GomoraMeter < 5 && GsCount++ == GsRimit )
+        {
+            EntryGomora();
+            StartGomora();
+            GsCount = 0;
+            GomoraMeter++;
+            Gomorahold = 1;
+        }
+        else if ( GomoraMeter >= 5 )
+        {
+            Gomorahold = 2;
+        }
+    }
+    else
+    {
+        GomoraCount++;
+    }
+    if ( Gomorahold == 2 && GomoraMeter != 0 && GetGomoraState( 1 ) )
+    {
+        GomoraMeter = 0;
+        GomoraCount = 0;
+        NowDmgtime += 1200;
+        slv = (kyviaGomora *)slaveCtrl[0];
+        for ( i = 0; i < 5; i++ )
+        {
+            slv->NextGList();
+            slv++;
+        }
+    }
 }
-#endif
 
 /*
 ================
 kyviaCore::CheckCountAtkTimeEX
 ================
 */
-#ifdef NON_MATCHING // 004e0f00 CheckCountAtkTimeEX__9kyviaCoreFv
 void kyviaCore::CheckCountAtkTimeEX()
 {
-    int KillFlg;                             // s1
-    // TODO
+    int KillFlg;
+
+    // KillFlg holds the constant 1 here: retail keeps it in the register it compares Gomorahold with
+    KillFlg = 1;
+    if ( Gomorahold == KillFlg || CoreState == 4 || Alpha < 1.0f )
+    {
+        return;
+    }
+    if ( NowDmgtime++ >= Dmgtime )
+    {
+        timeFlg = 0.0f;
+        KillFlg = KillGomora();
+        EraseCmndTarget();
+        if ( KillFlg == 0 && condition.hold == 0 && GetGomoraState( 3 ) )
+        {
+            timeFlg = 1.0f;
+            DmgCount = HP;
+            NowDmgtime = 0;
+            kDmgFlg = 0;
+            tempState = CoreState;
+            CoreState = 4;
+            EraseCmndTarget();
+            kAtkFlg = 2;
+            StepGomoraList();
+        }
+    }
+    else if ( DmgCount - HP >= DmgWait )
+    {
+        timeFlg = 0.0f;
+        KillFlg = KillGomora();
+        EraseCmndTarget();
+        if ( KillFlg == 0 && condition.hold == 0 && GetGomoraState( 3 ) )
+        {
+            timeFlg = 1.0f;
+            DmgCount = HP;
+            NowDmgtime = 0;
+            kDmgFlg = 0;
+            kAtkFlg = 1;
+            StepGomoraList();
+            tempState = CoreState;
+            CoreState = 4;
+        }
+    }
+    if ( DmgCount < HP )
+    {
+        DmgCount = HP;
+    }
 }
-#endif
 
 /*
 ================
 kyviaCore::CheckCountGomoraEX
 ================
 */
-#ifdef NON_MATCHING // 004e11c0 CheckCountGomoraEX__9kyviaCoreFv
 void kyviaCore::CheckCountGomoraEX()
 {
-    int i;                                   // s1
-    kyviaGomora *slv;                        // s0
-    // TODO
+    kyviaGomora *slv;
+    int i;
+
+    if ( CoreState == 4 || Alpha < 1.0f )
+    {
+        return;
+    }
+    if ( Gomorahold < 2 && GcuntRimit <= GomoraCount )
+    {
+        if ( GomoraMeter < 5 && GsCount++ == GsRimit )
+        {
+            EntryGomora();
+            StartGomora();
+            GsCount = 0;
+            GomoraMeter++;
+            Gomorahold = 1;
+        }
+        else if ( GomoraMeter >= 5 )
+        {
+            Gomorahold = 2;
+        }
+    }
+    else
+    {
+        GomoraCount++;
+    }
+    if ( Gomorahold == 2 && GomoraMeter != 0 && GetGomoraState( 1 ) )
+    {
+        GomoraMeter = 0;
+        GomoraCount = 0;
+        NowDmgtime += 1200;
+        slv = (kyviaGomora *)slaveCtrl[0];
+        for ( i = 0; i < 5; i++ )
+        {
+            slv->NextGList();
+            slv++;
+        }
+    }
 }
-#endif
 
 /*
 ================
