@@ -60,7 +60,8 @@ def lane_functions(unit, states=("parked:unwritten",)):
 
 def done_set():
     p = os.path.join(WORK, "log.tsv")
-    return {l.split("\t")[1] for l in open(p)} if os.path.exists(p) else set()
+    # a function the server failed on was never attempted: it stays in the queue
+    return {f[1] for f in (l.split("\t") for l in open(p)) if f[2] != "model-error"} if os.path.exists(p) else set()
 
 
 def log(sym, outcome, detail=""):
@@ -282,6 +283,7 @@ def main():
         ms = json.load(urllib.request.urlopen(args.url.rstrip("/") + "/models", timeout=10))["data"]
         die("pass --model; the server has: " + ", ".join(m["id"] for m in ms))
     seen = done_set()
+    errs = 0
     for row in lane_functions(args.unit):
         if args.symbol and row["sym"] != args.symbol:
             continue
@@ -302,6 +304,10 @@ def main():
                 run(["git", "checkout", "--", "src/" + row["unit"]])
                 outcome, detail = "rejected", err
         log(row["sym"], outcome, detail)
+        errs = errs + 1 if outcome == "model-error" else 0
+        if errs >= 2:
+            print("two model errors in a row: is the model loaded? stopping", flush=True)
+            break
         print(f"{row['sym']:50s} {outcome:12s} {detail}  ({time.time() - t0:.0f}s)", flush=True)
         if args.once:
             break
