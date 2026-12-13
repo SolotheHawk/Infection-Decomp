@@ -564,15 +564,254 @@ void kyviaGomora::Affect()
 kyviaGomora::Action
 ================
 */
-#ifdef NON_MATCHING // 004e48d0 Action__11kyviaGomoraFv
 void kyviaGomora::Action()
 {
-    float DeadVec[4];                        // sp+64
-    float OffSet[4];                         // sp+48
-    ccParticleGenerator *gp;                 // s1
-    // TODO
+    float OffSet[4];
+    float DeadVec[4];
+    ccParticleGenerator *gp;
+
+    switch ( actNum )
+    {
+    case 0:
+    case 12:
+    case 13:
+        break;
+    case 1:
+        switch ( actProccess )
+        {
+        case 0:
+            ccSeOn3DNote( 194, pos, 60 );
+            actProccess++;
+            break;
+        case 1:
+            break;
+        }
+        if ( anmStatus )
+        {
+            ChangeAction( 0, 0, 4 );
+        }
+        SpdDown( 0.0f, 5.0f );
+        break;
+    case 2:
+        switch ( actProccess )
+        {
+        case 0:
+            actProccess++;
+            break;
+        case 1:
+            break;
+        }
+        if ( anmStatus )
+        {
+            ChangeAction( 0, 0, 4 );
+        }
+        SpdDown( 0.0f, 5.0f );
+        break;
+    case 3:
+        if ( actProccess != 0 )
+        {
+            dirc[1] -= 0.3f;
+        }
+        if ( dirc[1] > 3.1415927f )
+        {
+            dirc[1] -= 6.2831855f;
+        }
+        if ( dirc[1] < -3.1415927f )
+        {
+            dirc[1] += 6.2831855f;
+        }
+        if ( actProccess >= 2 && ccCheckTarget( targetChar ) )
+        {
+            targetChar->EntryAffect( this, 5, -1, 0, 0 );
+        }
+        switch ( actProccess )
+        {
+        case 0:
+            actProccess = 1;
+            Enyfloat = time;
+            Enyint = 0;
+            break;
+        case 1:
+            if ( actCount++ == slaveID * 5 )
+            {
+                targetChar = RndTarget();
+                if ( ccCheckTarget( targetChar ) )
+                {
+                    bodyHit.HitDisable();
+                    actProccess++;
+                    AtkTmpFLg = 1;
+                    actCount = 0;
+                    sceVu0CopyVector( AtkTarPos, targetChar->pos );
+                    AtkTarBase = targetChar->base;
+                }
+                else
+                {
+                    Enyint = 7;
+                }
+            }
+            break;
+        case 2:
+            if ( time > 1.0f )
+            {
+                time = 0.0f;
+                Enyint++;
+            }
+            switch ( Enyint )
+            {
+            case 0:
+                time = 0.0f;
+                Enyint++;
+                EraseCmndTarget();
+                if ( ccCheckTarget( targetChar ) )
+                {
+                    SetAtkPoint();
+                    ccSeOn3DNote( 64, pos, 55 );
+                }
+                else
+                {
+                    Enyint = 7;
+                }
+                break;
+            case 1:
+                MoveSpline( AtkVec1, AtkVec1, AtkVec2, AtkVec3, 0.0f );
+                break;
+            case 2:
+                MoveSpline( AtkVec1, AtkVec2, AtkVec3, AtkVec4, 0.0f );
+                break;
+            case 3:
+                MoveSpline( AtkVec2, AtkVec3, AtkVec4, AtkVec4, 0.0f );
+                if ( AtkTmpFLg != 0 && time > 0.71999997f )
+                {
+                    sceVu0CopyVector( AtkVec5, pos );
+                    sceVu0CopyVector( AtkVec6, pos );
+                    ccVu0ClearVector( OffSet );
+                    OffSet[2] = 60.0f;
+                    AtkTmpFLg = 0;
+                    sceVu0AddVector( OffSet, AtkVec4, OffSet );
+                    gp = new ccParticleGenerator( &GomoraGenerator[0], &GomoraGeneratorForceField[10], &GomoraGeneratorForceField[9], 0, 0 );
+                    sceVu0CopyVector( gp->pos, OffSet );
+                    startParticleGenerator( gp );
+                    if ( ccCheckTarget( targetChar ) )
+                    {
+                        switch ( KyviaLV )
+                        {
+                        case 1:
+                            ccBossSkillDamage( this, targetChar, 35 );
+                            break;
+                        case 2:
+                            ccBossSkillDamage( this, targetChar, 39 );
+                            break;
+                        case 3:
+                            ccBossSkillDamage( this, targetChar, 54 );
+                            break;
+                        case 4:
+                            ccBossSkillDamage( this, targetChar, 35 );
+                            break;
+                        }
+                        ccSeOn3DNote( 31, pos, 57 );
+                    }
+                }
+                break;
+            case 4:
+                if ( actCount++ < 21 )
+                {
+                    DammyBossCam->QuakeCam( QuakeVector );
+                }
+                MoveSpline( AtkVec5, AtkVec5, AtkVec6, AtkVec7, 0.0f );
+                break;
+            case 5:
+                MoveSpline( AtkVec5, AtkVec6, AtkVec7, AtkVec8, 0.0f );
+                break;
+            case 6:
+                MoveSpline( AtkVec6, AtkVec7, AtkVec8, AtkVec8, 0.0f );
+                break;
+            case 7:
+                ChangeAction( 0, 0, 4 );
+                Enyint = 0;
+                time = Enyfloat;
+                AtkFlg = 0;
+                TmpAtkFlg = 0;
+                bodyHit.HitEnable();
+                EntryCmndTarget();
+                break;
+            }
+            if ( Enyint != 0 )
+            {
+                time += 0.12f;
+            }
+            break;
+        }
+        break;
+    case 4:
+        SpdDown( 0.0f, 5.0f );
+        dirc[1] -= 0.16f;
+        if ( dirc[1] > 3.1415927f )
+        {
+            dirc[1] -= 6.2831855f;
+        }
+        if ( dirc[1] < -3.1415927f )
+        {
+            dirc[1] += 6.2831855f;
+        }
+        if ( anmStatus )
+        {
+            ChangeAction( 0, 0, 4 );
+        }
+        break;
+    case 5:
+        ChangeAction( 0, 1, 4 );
+        SpdDown( 0.0f, 5.0f );
+        break;
+    case 11:
+        ChangeAction( 0, 1, 4 );
+        break;
+    case 14:
+        sceVu0CopyVector( DeadVec, pos );
+        DeadVec[2] += 250.0f;
+        switch ( actProccess )
+        {
+        case 0:
+            ccDeleteCmnd( this );
+            bodyHit.HitDisable();
+            if ( MyAuraGp )
+            {
+                MyAuraGp->ParticleKill();
+            }
+            LifeFlg = 0;
+            StFlg = 0;
+            actProccess++;
+            gp = new ccParticleGenerator( &GomoraGenerator[1], &GomoraGeneratorForceField[0], &GomoraGeneratorForceField[2], &GomoraGeneratorForceField[4], 0 );
+            sceVu0CopyVector( gp->pos, DeadVec );
+            startParticleGenerator( gp );
+            state = 3;
+            if ( DeadVoiceFlg )
+            {
+                ccSeOn3DNote( 194, pos, 48 );
+            }
+            break;
+        case 1:
+            if ( Alpha <= 0.0f )
+            {
+                Alpha = 1.0f;
+                actProccess++;
+                gp = new ccParticleGenerator( &GomoraGenerator[2], &GomoraGeneratorForceField[3], &GomoraGeneratorForceField[4], 0, 0 );
+                sceVu0CopyVector( gp->pos, DeadVec );
+                startParticleGenerator( gp );
+            }
+            break;
+        case 2:
+            ResetData();
+            OnExit();
+            ccVu0ClearVector( pos );
+            state = 3;
+            break;
+        }
+        break;
+    default:
+        ChangeAction( 0, 0, 4 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
