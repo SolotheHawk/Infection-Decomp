@@ -805,15 +805,99 @@ void kyviaGomora::TimeAuraCount()
 kyviaGomora::CheckCountAtkTime
 ================
 */
-#ifdef NON_MATCHING // 004e6860 CheckCountAtkTime__11kyviaGomoraFv
 void kyviaGomora::CheckCountAtkTime()
 {
-    int num;                                 // v1
-    ccChar *pc;                              // v0
-    int id;                                  // v0
-    // TODO
+    int num;
+    ccChar *pc;
+    int id;
+
+    sceVu0CopyVector( AuraPos, pos );
+    AuraPos[2] += 230.0f;
+    if ( LifeFlg != 0 )
+    {
+        switch ( actNum )
+        {
+        case 0:
+        case 1:
+            TimeAuraCount();
+            if ( AtkWait-- == 0 )
+            {
+                id = ( (kyviaCore *)master )->CheckGomoraSkillAct( slaveID );
+                if ( id )
+                {
+                    AtkWait = 60;
+                }
+                else
+                {
+                    num = 0;
+                    for ( pc = cmndPcRoot; pc; pc = pc->cmndLink )
+                    {
+                        num++;
+                    }
+                    if ( num == 0 )
+                    {
+                        AtkWait = 2;
+                    }
+                    else
+                    {
+                        switch ( MyAttribute )
+                        {
+                        case 0:
+                            MyAuraGp->ParticleKill();
+                            MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[4], &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
+                            sceVu0CopyVector( MyAuraGp->pos, AuraPos );
+                            startParticleGenerator( MyAuraGp );
+                            AtkWait = AtkTime;
+                            AuraLv = 0;
+                            effSkillStart( this, 295, 0, 0 );
+                            ccSkillRequestParam( this, master, 295, ripusNUM );
+                            ChangeAction( 4, 0, 4 );
+                            MyAuraGp = 0;
+                            break;
+                        case 1:
+                            targetChar = RndTarget();
+                            MyAuraGp->ParticleKill();
+                            AtkWait = AtkTime;
+                            AuraLv = 0;
+                            MyAuraGp = 0;
+                            MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[5], &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
+                            sceVu0CopyVector( MyAuraGp->pos, AuraPos );
+                            startParticleGenerator( MyAuraGp );
+                            ccItemSkillRequest( this, targetChar, GetRndSkill( 1 ), 0 );
+                            ChangeAction( 4, 0, 4 );
+                            MyAuraGp = 0;
+                            break;
+                        case 2:
+                            targetChar = RndTarget();
+                            MyAuraGp->ParticleKill();
+                            AtkWait = AtkTime;
+                            AuraLv = 0;
+                            MyAuraGp = 0;
+                            MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[6], &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
+                            sceVu0CopyVector( MyAuraGp->pos, AuraPos );
+                            startParticleGenerator( MyAuraGp );
+                            ccItemSkillRequest( this, targetChar, GetRndSkill( 2 ), 0 );
+                            ChangeAction( 4, 0, 4 );
+                            MyAuraGp = 0;
+                            break;
+                        case 3:
+                            MyAuraGp->ParticleKill();
+                            MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[7], &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
+                            sceVu0CopyVector( MyAuraGp->pos, AuraPos );
+                            startParticleGenerator( MyAuraGp );
+                            ChangeAction( 3, 0, 4 );
+                            AtkWait = AtkTime;
+                            AuraLv = 0;
+                            MyAuraGp = 0;
+                            break;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
