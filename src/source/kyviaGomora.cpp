@@ -1446,13 +1446,27 @@ void kyviaGomora::SetSpPoint()
 kyviaGomora::SetAtkPoint
 ================
 */
-#ifdef NON_MATCHING // 004e86e0 SetAtkPoint__11kyviaGomoraFv
 void kyviaGomora::SetAtkPoint()
 {
-    float RndVec[4];                         // sp+32
-    // TODO
+    float RndVec[4];
+
+    ccVu0ClearVector( RndVec );
+    sceVu0CopyVector( AtkVec1, pos );
+    sceVu0CopyVector( AtkVec2, pos );
+    sceVu0CopyVector( AtkVec3, pos );
+    sceVu0CopyVector( AtkVec7, pos );
+    sceVu0CopyVector( AtkVec8, pos );
+    sceVu0CopyVector( AtkVec4, AtkTarPos );
+    sceVu0CopyVector( AtkVec5, AtkTarPos );
+    sceVu0CopyVector( AtkVec6, AtkTarPos );
+    AtkVec3[0] += ccRand() % 4 * 15;
+    AtkVec3[1] += ccRand() % 4 * 15;
+    AtkVec3[2] += fabs( ccRand() % 6 * 8 );
+    AtkVec4[2] -= AtkTarBase->height / 2.0f;
+    sceVu0AddVector( AtkVec4, AtkVec4, RndVec );
+    sceVu0CopyVector( AtkVec5, AtkVec4 );
+    sceVu0CopyVector( AtkVec6, AtkVec4 );
 }
-#endif
 
 /*
 ================
