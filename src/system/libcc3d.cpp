@@ -3852,14 +3852,97 @@ static ccModel_MatrixPacket *ccSetMatrixPacket( ccDrawModelParam *param )
 ccSetMaterialPacket
 ================
 */
-#ifdef NON_MATCHING // 0013e6c0 ccSetMaterialPacket__FP16ccDrawModelParam
+#ifdef NON_MATCHING // 0013e6c0 ccSetMaterialPacket__FP16ccDrawModelParam OPEN: 2 of 197 words, referent: retail's mc_SetObjParam relocations carry its VU address 0x110, which the object's against the undefined symbol lack
 _sceDmaTag *ccSetMaterialPacket( ccDrawModelParam *param )
 {
-    // ccTexChunk *texChunk;                    // v0
-    // unsigned long test1;                     // v1
-    // unsigned long prim;                      // v0
-    // ccModel_MaterialPacket *pk;              // s0
-    // TODO
+    ccModel_MaterialPacket *pk;              // s0
+    unsigned long prim;                      // v0
+    unsigned long test1;                     // v1
+    ccTexChunk *texChunk;                    // v0
+
+    pk = (ccModel_MaterialPacket *)param->layer->packetCtrl.GetWork( sizeof( ccModel_MaterialPacket ) );
+    if ( pk )
+    {
+        *(u_long128 *)&pk->nextTag = 0;
+        pk->nextTag.id = 0x20;
+        pk->nextTag.qwc = 12;
+        pk->nextTag.p[0] = 0x11000000;
+        pk->nextTag.p[1] = 0x50000009;
+        pk->gtag0[0] = 0x8008UL | ( 0x10000000UL << 32 );
+        pk->gtag0[1] = 14;
+        pk->gtagData[0][0] = 0;
+        pk->gtagData[0][1] = 63;
+        texChunk = param->material->tex.texChunk;
+        if ( param->type & 0x400 )
+        {
+            texChunk = 0;
+        }
+        if ( ( param->flag & 0x20 ) == 0 )
+        {
+            test1 = param->test | ( (long)( texChunk ? (int)( (float)texChunk->aref * param->t ) : 0 ) << 4 );
+        }
+        else
+        {
+            test1 = param->test;
+        }
+        if ( texChunk )
+        {
+            prim = param->prim | 0x50;
+            if ( param->material->tex.clutChunk )
+            {
+                pk->gtagData[2][0] = *(unsigned long *)&texChunk->tex0 |
+                                     *(unsigned long *)&param->material->tex.clutChunk->tex0;
+            }
+            else
+            {
+                pk->gtagData[2][0] = *(unsigned long *)&texChunk->tex0;
+            }
+            pk->gtagData[2][1] = 6;
+            pk->gtagData[1][0] = *(unsigned long *)&texChunk->clamp;
+            pk->gtagData[1][1] = 8;
+            pk->gtagData[3][0] = *(unsigned long *)&texChunk->miptbp1;
+            pk->gtagData[3][1] = 52;
+            pk->gtagData[4][0] = *(unsigned long *)&texChunk->tex1 | param->tex1;
+            pk->gtagData[4][1] = 20;
+        }
+        else
+        {
+            prim = param->prim | ( ( param->t == 1.0f ? 0UL : 1UL ) << 6 );
+            pk->gtagData[1][1] = 127;
+            pk->gtagData[2][1] = 127;
+            pk->gtagData[3][1] = 127;
+            pk->gtagData[4][1] = 127;
+        }
+        pk->gtagData[5][0] = param->alpha;
+        pk->gtagData[5][1] = 66;
+        if ( test1 & 0x10000 )
+        {
+            pk->gtagData[6][1] = 71;
+            pk->gtagData[6][0] = test1;
+            pk->gtagData[7][1] = 78;
+            pk->gtagData[7][0] = ccSys->zbuf_1;
+        }
+        else
+        {
+            pk->gtagData[6][1] = 71;
+            pk->gtagData[6][0] = ( test1 & ~0x70000UL ) | 0x30000;
+            pk->gtagData[7][1] = 78;
+            pk->gtagData[7][0] = ccSys->zbuf_1 | ( 1UL << 32 );
+        }
+        pk->vtag0[0] = 0x05000000;
+        pk->vtag0[1] = 0x01000404;
+        pk->vtag0[2] = 0x6c024008;
+        *(float *)&pk->vtag0[3] = param->view->divZ;
+        pk->vtag0[4] = ( ( (int)prim & ~7 ) + 5 ) << 15 | 0x40004000;
+        pk->vtag0[5] = param->microCode;
+        *(float *)&pk->vtag0[6] = param->t;
+        pk->vtag0[7] = 0;
+        pk->vtag0[8] = (int)prim << 15 | 0x40004000;
+        pk->vtag0[9] = 0;
+        pk->vtag0[10] = 0;
+        pk->vtag0[11] = (int)mc_SetObjParam >> 3 | 0x14000000;
+    }
+    return &pk->nextTag;
 }
 #endif
 
