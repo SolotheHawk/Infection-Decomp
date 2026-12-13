@@ -429,36 +429,47 @@ int kyviaGomora::StartInit()
 kyviaGomora::kyviaGomora
 ================
 */
-#ifdef NON_MATCHING // 004e42f0 __ct__11kyviaGomoraFv
 kyviaGomora::kyviaGomora()
 {
-    // TODO
+    InitData();
 }
-#endif
 
 /*
 ================
 kyviaGomora::~kyviaGomora
 ================
 */
-#ifdef NON_MATCHING // 004e43e0 __dt__11kyviaGomoraFv
 kyviaGomora::~kyviaGomora()
 {
-    // TODO
+    if ( clump )
+    {
+        delete clump;
+    }
+    delete anm;
+    delete anmw;
 }
-#endif
 
 /*
 ================
 kyviaGomora::SetGomoraState
 ================
 */
-#ifdef NON_MATCHING // 004e44a0 SetGomoraState__11kyviaGomoraFi
 void kyviaGomora::SetGomoraState( int sta )
 {
-    // TODO
+    switch ( sta )
+    {
+    case 6:
+        timeFlg = 0;
+        tmpstate = state;
+        FadeFlg = 0;
+        EraseCmndTarget();
+        break;
+    case 5:
+        FadeFlg = 0;
+        break;
+    }
+    state = sta;
 }
-#endif
 
 /*
 ================
