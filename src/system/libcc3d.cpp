@@ -3238,7 +3238,7 @@ ccClump::~ccClump()
 ccClump::Duplicate
 ================
 */
-#ifdef NON_MATCHING // 0013cb30 Duplicate__7ccClumpFUi OPEN: 214 of 425 words, inline/call set: retail leaves ccObj::Duplicate a call (kept out of line, with that the body is 2 words off: retail loads objNum a branch earlier); this build expands it
+#ifdef NON_MATCHING // 0013cb30 Duplicate__7ccClumpFUi OPEN: 250 of 405 words, inline/call set: retail leaves ccObj::Duplicate a call (kept out of line, with that the body is 2 words off: retail loads objNum a branch earlier); this build expands it
 void ccClump::Duplicate( unsigned int dup )
 {
     ccCoord * *oldObjTbl;
@@ -4279,7 +4279,7 @@ int _ccCheckBoundingBoxEx( float (*vec)[4], ccView *view, float (*localScreen)[4
 ccModel::Draw
 ================
 */
-#ifdef NON_MATCHING // 0013eab0 Draw__7ccModelFP16ccDrawModelParam OPEN: 327 of 481 words, register/schedule: structure matches (the packet linking, material loops and microcode choice are in place) but the callee-saved registers differ (retail: param s5, this s6, nmdl s0, smdl s1) and 14 words are referent: retail's VU symbol relocations (mc0_CheckBoundingBox, mc_DrawTri*) carry their VU addresses; the parked _ccCheckBoundingBoxEx stub is expanded here
+#ifdef NON_MATCHING // 0013eab0 Draw__7ccModelFP16ccDrawModelParam OPEN: 427 of 471 words, register/schedule: structure matches (the packet linking, material loops and microcode choice are in place) but the callee-saved registers differ (retail: param s5, this s6, nmdl s0, smdl s1) and 14 words are referent: retail's VU symbol relocations (mc0_CheckBoundingBox, mc_DrawTri*) carry their VU addresses; the parked _ccCheckBoundingBoxEx stub is expanded here
 // invented name: sends the images of the materials the model uses along with the packet tag (retail inlines it
 // twice in ccModel::Draw)
 inline void ccModel::SendUseMaterials( ccLayer *layer, _sceDmaTag *tag )
