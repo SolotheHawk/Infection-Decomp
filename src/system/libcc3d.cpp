@@ -94,6 +94,7 @@ inline ccBltData::~ccBltData()
 #define CC_DUP_BBOX         0x20
 #define CC_DUP_OBJTBL       0x40
 #define CC_DUP_MODELS       0x4000
+#define CC_DUP_OBJS         0x8000
 
 // invented names: ccMmat::dupFlag's bits
 #define CC_DUP_VERTEX       0x0001
@@ -380,6 +381,20 @@ inline void ccObj::DuplicateShadow( unsigned int dup )
             dupShadow = 1;
         }
         shadow->Duplicate( dup );
+    }
+}
+
+/*
+================
+ccModel::SetBoneObjTbl
+================
+*/
+inline void ccModel::SetBoneObjTbl( ccCoord * *tbl, unsigned int num )
+{
+    if ( type & 4 )
+    {
+        objTbl = tbl;
+        objNum = num;
     }
 }
 
@@ -1017,6 +1032,23 @@ void ccBltGrpChunk::MakePacketLoadData( ccLayer *layer )
             cnow->clutChunk->bltData->SendUnlocked( layer );
         }
     }
+}
+
+/*
+================
+ccCoord::ccCoord( ccCoord & )
+================
+*/
+inline ccCoord::ccCoord( ccCoord &src )
+{
+    sceVu0CopyMatrix( matrix, src.matrix );
+    sceVu0CopyMatrix( lwMatrix, src.lwMatrix );
+    parent = src.parent;
+    ccstag = src.ccstag;
+    matCalcSW = src.matCalcSW;
+    flag = src.flag;
+    localtp = src.localtp;
+    worldtp = src.worldtp;
 }
 
 /*
@@ -2844,6 +2876,26 @@ inline ccObj::ccObj( ccCoordChunk *own, ccObjChunk *chunk, ccCoord **boneObjTbl,
 
 /*
 ================
+ccObj::ccObj
+================
+*/
+// the copy a duplicated clump makes of a node: it owns neither the model nor the shadow it points at
+inline ccObj::ccObj( ccObj &src ) : ccCoord( src )
+{
+    index = src.index;
+    model = src.model;
+    shadow = src.shadow;
+    dispSW = src.dispSW;
+    shadowSW = src.shadowSW;
+    fogSW = src.fogSW;
+    aa1SW = src.aa1SW;
+    dupModel = 0;
+    dupShadow = 0;
+    partFlag = src.partFlag;
+}
+
+/*
+================
 ccEffObj::ccEffObj
 ================
 */
@@ -2979,12 +3031,64 @@ ccClump::~ccClump()
 ccClump::Duplicate
 ================
 */
-#ifdef NON_MATCHING // 0013cb30 Duplicate__7ccClumpFUi
+#ifdef NON_MATCHING // 0013cb30 Duplicate__7ccClumpFUi OPEN: 214 of 425 words, inline/call set: retail leaves ccObj::Duplicate a call (kept out of line, with that the body is 2 words off: retail loads objNum a branch earlier); this build expands it
 void ccClump::Duplicate( unsigned int dup )
 {
-    // ccCoord * *oldObjTbl;                    // s7
-    // int i;                                   // s0
-    // TODO
+    ccCoord * *oldObjTbl;
+    int i;
+
+    if ( dup & CC_DUP_OBJS )
+    {
+        oldObjTbl = objTbl;
+        objTbl = (ccCoord **)ccMalloc( objNum * 4 );
+        for ( i = 0; i < objNum; i++ )
+        {
+            if ( oldObjTbl[i] )
+            {
+                switch ( oldObjTbl[i]->ccstag )
+                {
+                case CC_CCS_OBJECT:
+                    objTbl[i] = new ccObj( *(ccObj *)oldObjTbl[i] );
+                    if ( dupObj )
+                    {
+                        ccASSERT( 0 );
+                        delete (ccObj *)oldObjTbl[i];
+                    }
+                    break;
+                case CC_CCS_EFFECT:
+                    ccASSERT( 0 );
+                    break;
+                case CC_CCS_PART:
+                    ccASSERT( 0 );
+                    break;
+                }
+            }
+        }
+        LinkObjects();
+        dupObj = 1;
+    }
+    for ( i = 0; i < objNum; i++ )
+    {
+        if ( objTbl[i] )
+        {
+            switch ( objTbl[i]->ccstag )
+            {
+            case CC_CCS_OBJECT:
+                ( (ccObj *)objTbl[i] )->Duplicate( dup );
+                if ( ( (ccObj *)objTbl[i] )->model )
+                {
+                    ( (ccObj *)objTbl[i] )->model->SetBoneObjTbl( objTbl, objNum );
+                }
+                break;
+            case CC_CCS_EFFECT:
+                ccASSERT( 0 );
+                break;
+            case CC_CCS_PART:
+                ccASSERT( 0 );
+                break;
+            }
+        }
+    }
 }
 #endif
 

@@ -169,6 +169,7 @@ public:
     // invented name: the transparency in effect (retail inlines it: ccObj::Draw)
     float GetTransparency() { return ( flag & CC_COORD_TP_INHERIT ) ? _GetTransparency() : worldtp; }
     ccCoord();
+    ccCoord( ccCoord &src );
     void SetMatrix_PosRotZYX( float *pos, float *rot );
     void SetMatrix_PosRotXYZ( float *pos, float *rot );
     void SetMatrix_PosRotXYZScale( float *pos, float *rot, float *scale );
@@ -254,6 +255,8 @@ public:
     void SetHitMatrix( float (*lwMatrix)[4] );
     void HitEnable( int type );
     void DuplicateBbox();
+    // invented name: a bone model follows the clump's duplicated node table (retail inlines it in ccClump::Duplicate)
+    void SetBoneObjTbl( ccCoord * *tbl, unsigned int num );
     void SetBlendType( int type );
     int CheckBoundingBox( float (*lwMatrix)[4] );
     void ChangeClut( ccClutChunk *clutChunk, ccClutChunk *check );
@@ -392,6 +395,7 @@ public:
     // inline constructors (retail has no out-of-line copy); a clump's object takes its index and its
     // succession from the chunk its table names (bodies in libcc3d.cpp)
     ccObj() {}
+    ccObj( ccObj &src );
     ccObj( ccCoordChunk *own, ccObjChunk *chunk, ccCoord **boneObjTbl, unsigned int boneObjNum );
     void Init( ccObjChunk *chunk, ccCoord * *boneObjTbl, unsigned int boneObjNum );
     int CheckBoundingBox();
