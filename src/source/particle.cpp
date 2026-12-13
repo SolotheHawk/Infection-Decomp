@@ -635,82 +635,172 @@ void ccParticle::MainStr()
 ccParticleCtrl::ccParticleCtrl
 ================
 */
-#ifdef NON_MATCHING // 001c0d80 __ct__14ccParticleCtrlFi
 ccParticleCtrl::ccParticleCtrl( int n )
 {
-    // TODO
+    InitParticleCtrl( n );
 }
-#endif
 
 /*
 ================
 ccParticleCtrl::~ccParticleCtrl
 ================
 */
-#ifdef NON_MATCHING // 001c0db0 __dt__14ccParticleCtrlFv
 ccParticleCtrl::~ccParticleCtrl()
 {
-    // TODO
+    FreeParticleCtrl();
 }
-#endif
 
 /*
 ================
 ccParticleCtrl::InitParticleCtrl
 ================
 */
-#ifdef NON_MATCHING // 001c0e10 InitParticleCtrl__14ccParticleCtrlFi
 void ccParticleCtrl::InitParticleCtrl( int sw )
 {
-    ccParticle *p2;                          // a0
-    ccStream *ccs;                           // v0
-    int i;                                   // s0
-    // TODO
+    ccParticle *p2;
+    ccStream *ccs;
+    int i;
+
+    for ( i = 0; i < 245; i++ )
+    {
+        ccs = ccStream::GetCCSAdrs( particleCcsAnmTbl[i].ccs );
+        particleCcsAdrs[i] = ccs->GetChunkAdrsF( particleCcsAnmTbl[i].anm, 0 );
+    }
+    gTop = 0;
+    gTail = 0;
+    strFlag = sw;
+    if ( sw )
+    {
+        pWork = particlesStr;
+        pMax = 150;
+    }
+    else
+    {
+        pWork = particles;
+        pMax = 2000;
+    }
+    gNum = 0;
+    pNum = 0;
+    particleSearch = 0;
+    for ( i = 0, p2 = pWork; i < pMax; i++, p2++ )
+    {
+        p2->texID = -1;
+    }
 }
-#endif
 
 /*
 ================
 ccParticleCtrl::FreeParticleCtrl
 ================
 */
-#ifdef NON_MATCHING // 001c0f40 FreeParticleCtrl__14ccParticleCtrlFv
 void ccParticleCtrl::FreeParticleCtrl()
 {
-    ccParticleGenerator *gpNext;             // s1
-    ccParticleGenerator *gp;                 // s0
-    ccParticle *p2;                          // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    ccParticle *p2;
+    ccParticleGenerator *gp;
+    ccParticleGenerator *gpNext;
+
+    gp = gTop;
+    while ( gp )
+    {
+        gpNext = gp->next;
+        DelGenerator( gp );
+        delete gp;
+        gp = gpNext;
+    }
+    p2 = pWork;
+    for ( i = 0; i < pMax; i++, p2++ )
+    {
+        if ( pWork[i].texID != -1 && p2->pChar )
+        {
+            switch ( p2->style )
+            {
+            case 0:
+                delete p2->pChar;
+                break;
+            case 1:
+                delete (ccClump *)p2->pChar;
+                break;
+            case 2:
+                delete (ccAnm *)p2->pChar;
+                break;
+            }
+            p2->pChar = 0;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccParticleCtrl::GenerateParticle
 ================
 */
-#ifdef NON_MATCHING // 001c10d0 GenerateParticle__14ccParticleCtrlFv
 ccParticle *ccParticleCtrl::GenerateParticle()
 {
-    ccParticle *p2;                          // v0
-    int i;                                   // v0
-    // TODO
+    ccParticle *p2;
+    int i;
+
+    // retail narrows the toggled value to 16 bits
+    particleSearch = (unsigned short)( particleSearch ? 0 : 1 );
+    if ( particleSearch )
+    {
+        p2 = pWork;
+        for ( i = 0; i < pMax; i++, p2++ )
+        {
+            if ( p2->texID == -1 )
+            {
+                return p2;
+            }
+        }
+    }
+    else
+    {
+        for ( i = pMax - 1, p2 = &pWork[i]; i > -1; i--, p2-- )
+        {
+            if ( p2->texID == -1 )
+            {
+                return p2;
+            }
+        }
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 ccParticleCtrl::DelGenerator
 ================
 */
-#ifdef NON_MATCHING // 001c11b0 DelGenerator__14ccParticleCtrlFP19ccParticleGenerator
 void ccParticleCtrl::DelGenerator( ccParticleGenerator *p )
 {
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+
+    gp = gTop;
+    if ( gp )
+    {
+        if ( gp == p )
+        {
+            gTop = gp->next;
+            if ( !gTop )
+            {
+                gTail = 0;
+            }
+        }
+        else
+        {
+            while ( gp->next != p )
+            {
+                gp = gp->next;
+            }
+            gp->next = gp->next->next;
+            if ( !gp->next )
+            {
+                gTail = gp;
+            }
+        }
+        gNum--;
+    }
 }
-#endif
 
 /*
 ================

@@ -284,6 +284,7 @@ extern ccParticleParam particleTbl[];
 extern ccParticleGeneratorParam particleGeneratorTbl[];
 extern ccParticleForceFieldParam particleForceFieldTbl[];
 extern ccParticleEffectParam particleEffectTbl[];
+extern P_CCS particleCcsAnmTbl[];
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern float Polyhedron82Table[42][4];
