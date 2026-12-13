@@ -6,6 +6,8 @@
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 #include "source/common.h"
+#include "source/camera.h"
+#include "system/font.h"
 
 static ccParticleCtrl *particleSystem;
 static ccParticleCtrl *particleSystemStr;
@@ -13,6 +15,21 @@ static int particleSerialNum;
 static unsigned short particleThreadStrFlag;
 
 // Unit-private type: the debug info records it under the name S.
+/*
+================
+SyncChar
+
+Invented name: retail's inlined helper that ties a generator to a
+character's position.
+================
+*/
+static inline void SyncChar( ccChar *c, ccParticleGenerator *g )
+{
+    float *p = c->pos;
+    g->syncPosType = 0;
+    g->syncPos = p;
+}
+
 struct S
 {
     float tt[4];
@@ -100,29 +117,50 @@ void ccParticleHitMark( float *pos )
 ccParticleHeal
 ================
 */
-#ifdef NON_MATCHING // 001bc4b0 ccParticleHeal__FP6ccChari OPEN: 9 of 35 words, register/schedule: retail computes the syncPos argument (target + 0x40) before the syncPosType store; ours computes it after
 void ccParticleHeal( ccChar *target, int )
 {
     ccParticleGenerator *gp;
 
     gp = new ccParticleGenerator( &particleGeneratorTbl[2], 0, 0, 0, 0 );
-    gp->SyncPos( target->pos );
+    SyncChar( target, gp );
     ccParticleCtrlAddGenerator( gp );
 }
-#endif
 
 /*
 ================
 ccParticleCritical
 ================
 */
-#ifdef NON_MATCHING // 001bc540 ccParticleCritical__FP6ccChar
+#ifdef NON_MATCHING // 001bc540 ccParticleCritical__FP6ccChar OPEN: 1 of 99 words, register/schedule: retail clears pos with sq zero; ccVu0ClearVector emits sqc2 and a u_long128 store type-puns pos
 void ccParticleCritical( ccChar *target )
 {
-    float pos[4];                            // sp+48
-    ccEffect *eff;                           // s0
-    ccParticleGenerator *gp;                 // s0
-    // TODO
+    float pos[4];
+    ccEffect *eff;
+    ccParticleGenerator *gp;
+
+    ccVu0ClearVector( pos );
+    pos[2] = target->base->height * 0.5f;
+    gp = new ccParticleGenerator( &particleGeneratorTbl[59], 0, 0, 0, 0 );
+    SyncChar( target, gp );
+    sceVu0CopyVector( gp->offset, pos );
+    ccParticleCtrlAddGenerator( gp );
+    eff = ccNewEffect( 151 );
+    if ( eff )
+    {
+        sceVu0CopyVector( pos, target->pos );
+        pos[2] += target->base->height * 0.5f;
+        sceVu0CopyVector( eff->offset, pos );
+        eff->lifeTime = 50;
+        eff->velocity = 10.0f;
+        eff->temp[0].i = 0;
+        ( (ccEff *)eff->effPtr )->SetRenderState( S_ZENABLE, 0 );
+        eff->layer = effSBL;
+    }
+    sceVu0CopyVector( pos, target->pos );
+    if ( checkCameraShakeRange( pos ) )
+    {
+        cameraShake( 0, 2, 2, 0 );
+    }
 }
 #endif
 
@@ -131,13 +169,37 @@ void ccParticleCritical( ccChar *target )
 ccParticleDying
 ================
 */
-#ifdef NON_MATCHING // 001bc6d0 ccParticleDying__FP6ccChar
+#ifdef NON_MATCHING // 001bc6d0 ccParticleDying__FP6ccChar OPEN: 2 of 124 words, register/schedule: retail clears pos (2 times) with sq zero; ccVu0ClearVector emits sqc2 and a u_long128 store type-puns pos
 void ccParticleDying( ccChar *target )
 {
-    float pos[4];                            // sp+48
-    ccEffect *eff;                           // s0
-    ccParticleGenerator *gp;                 // s0
-    // TODO
+    float pos[4];
+    ccEffect *eff;
+    ccParticleGenerator *gp;
+
+    ccVu0ClearVector( pos );
+    pos[2] = target->base->height + 15.0f;
+    gp = new ccParticleGenerator( &particleGeneratorTbl[60], 0, 0, 0, 0 );
+    SyncChar( target, gp );
+    sceVu0CopyVector( gp->offset, pos );
+    ccParticleCtrlAddGenerator( gp );
+    ccVu0ClearVector( pos );
+    pos[2] = target->base->height * 0.5f;
+    gp = new ccParticleGenerator( &particleGeneratorTbl[206], 0, 0, 0, 0 );
+    SyncChar( target, gp );
+    sceVu0CopyVector( gp->offset, pos );
+    ccParticleCtrlAddGenerator( gp );
+    eff = ccNewEffect( 150 );
+    if ( eff )
+    {
+        sceVu0CopyVector( pos, target->pos );
+        pos[2] += target->base->height * 0.5f;
+        sceVu0CopyVector( eff->offset, pos );
+        eff->lifeTime = 50;
+        eff->velocity = 10.0f;
+        eff->temp[0].i = 0;
+        ( (ccEff *)eff->effPtr )->SetRenderState( S_ZENABLE, 0 );
+        eff->layer = effSBL;
+    }
 }
 #endif
 
@@ -146,13 +208,35 @@ void ccParticleDying( ccChar *target )
 ccParticleNoDamage
 ================
 */
-#ifdef NON_MATCHING // 001bc8c0 ccParticleNoDamage__FP6ccChar
+#ifdef NON_MATCHING // 001bc8c0 ccParticleNoDamage__FP6ccChar OPEN: 1 of 116 words, register/schedule: retail clears pos with sq zero; ccVu0ClearVector emits sqc2 and a u_long128 store type-puns pos
 void ccParticleNoDamage( ccChar *target )
 {
-    float pos[4];                            // sp+48
-    ccEffect *eff;                           // s0
-    ccParticleGenerator *gp;                 // s0
-    // TODO
+    float pos[4];
+    ccEffect *eff;
+    ccParticleGenerator *gp;
+
+    ccVu0ClearVector( pos );
+    pos[2] = target->base->height + 15.0f;
+    gp = new ccParticleGenerator( &particleGeneratorTbl[207], 0, 0, 0, 0 );
+    SyncChar( target, gp );
+    sceVu0CopyVector( gp->offset, pos );
+    ccParticleCtrlAddGenerator( gp );
+    gp = new ccParticleGenerator( &particleGeneratorTbl[208], 0, 0, 0, 0 );
+    SyncChar( target, gp );
+    sceVu0CopyVector( gp->offset, pos );
+    ccParticleCtrlAddGenerator( gp );
+    eff = ccNewEffect( 152 );
+    if ( eff )
+    {
+        sceVu0CopyVector( pos, target->pos );
+        pos[2] += target->base->height * 0.5f;
+        sceVu0CopyVector( eff->offset, pos );
+        eff->lifeTime = 50;
+        eff->velocity = 10.0f;
+        eff->temp[0].i = 0;
+        ( (ccEff *)eff->effPtr )->SetRenderState( S_ZENABLE, 0 );
+        eff->layer = effSBL;
+    }
 }
 #endif
 
