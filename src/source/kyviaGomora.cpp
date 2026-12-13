@@ -476,13 +476,86 @@ void kyviaGomora::SetGomoraState( int sta )
 kyviaGomora::Affect
 ================
 */
-#ifdef NON_MATCHING // 004e4550 Affect__11kyviaGomoraFv
+#ifdef NON_MATCHING // 004e4550 Affect__11kyviaGomoraFv OPEN: 49 of 223 words, register/schedule: case 21 divides maxHP in s1 with no short extension; retail has none, ours adds dsll32/dsra32 (every later branch target shifts by 2); same wall as kyviaCore::Affect
 void kyviaGomora::Affect()
 {
-    short p0;                                // v0
-    short mhp;                               // v0
-    short hp;                                // s0
-    // TODO
+    short hp;
+    short mhp;
+    short p0;
+
+    if ( affectType == 21 || ( actForbid != 2 && !lockPlayer ) )
+    {
+        hp = HP;
+        mhp = maxHP;
+        p0 = affectParam[0];
+        switch ( affectType )
+        {
+        case 1:
+        case 3:
+            _DispDamage( p0 );
+            if ( p0 >= 0 )
+            {
+                _DispHitMark( affectPerson );
+                if ( cheatHP )
+                {
+                    hp -= p0 / 10;
+                    if ( hp < mhp / 2 )
+                    {
+                        hp = mhp / 2;
+                    }
+                }
+                else
+                {
+                    hp -= p0;
+                }
+                if ( hp <= 0 )
+                {
+                    hp = 0;
+                    ClearCondition();
+                    ChangeAction( 14, 2, 4 );
+                }
+                else if ( affectType == 1 )
+                {
+                    ChangeAction( ccGetDmgActNum(), 0, 4 );
+                }
+                HP = hp;
+            }
+            break;
+        case 7:
+        case 9:
+            ccEntryFlyFontNew( 20, p0, pos, this, 1.0f, 1.0f );
+            hp += p0;
+            if ( mhp < hp )
+            {
+                hp = mhp;
+            }
+            HP = hp;
+            break;
+        case 13:
+            ChangeAction( 11, 2, 4 );
+            affectType = 0;
+            break;
+        case 21:
+            HP = mhp / 10;
+            maxHP = mhp / 10;
+            ccSetBossPP( (ccBossParam *)personality, -1 );
+            ( (ccBossParam *)personality )->PPcount = 0;
+            break;
+        case 5:
+            stop = 1;
+            break;
+        case 6:
+            stop = 0;
+            break;
+        case 2:
+        case 4:
+        case 8:
+        case 10:
+        case 20:
+        case 0:
+            break;
+        }
+    }
 }
 #endif
 
