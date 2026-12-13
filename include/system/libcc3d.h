@@ -258,6 +258,8 @@ public:
     void DuplicateBbox();
     // invented name: a bone model follows the clump's duplicated node table (retail inlines it in ccClump::Duplicate)
     void SetBoneObjTbl( ccCoord * *tbl, unsigned int num );
+    // invented name: sends the images the model's materials use, behind the packet tag (retail inlines it twice in Draw)
+    void SendUseMaterials( ccLayer *layer, _sceDmaTag *tag );
     void SetBlendType( int type );
     int CheckBoundingBox( float (*lwMatrix)[4] );
     void ChangeClut( ccClutChunk *clutChunk, ccClutChunk *check );
@@ -1432,6 +1434,11 @@ extern "C" void mc02_Start01( void );
 // the VU1 microprograms that load a model's matrices and its object parameters
 extern "C" void mc_SetMatrix( void );
 extern "C" void mc_SetObjParam( void );
+// the VU1 microprograms that draw a model's triangles: lit or unlit, clipped or not
+extern "C" void mc_DrawTriL( void );
+extern "C" void mc_DrawTriLC( void );
+extern "C" void mc_DrawTriFast( void );
+extern "C" void mc_DrawTriSFast( void );
 void ccModelDmaTag_SetTag( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type );
 unsigned int ccModelDmaTag_GetUseSize( unsigned int vertexNum, unsigned short type );
 ccLight *ccCreateLight( ccLightChunk *chunk );
