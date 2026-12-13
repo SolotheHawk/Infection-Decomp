@@ -138,6 +138,8 @@ class ccParticleForceField
 public:
     // inline constructor (retail has no out-of-line copy): kyviaCore's constructor stores the param first
     ccParticleForceField() { param = 0; }
+    // invented form: retail stores the parameter pointer straight into the new field
+    ccParticleForceField( ccParticleForceFieldParam *p ) { param = p; }
     int Calc( void *p );
 
     ccParticleForceFieldParam *param;            // 0x00

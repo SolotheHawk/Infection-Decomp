@@ -13,6 +13,7 @@
 
 static ccParticleCtrl *particleSystem;
 static ccParticleCtrl *particleSystemStr;
+static unsigned int generatorSerialNum;
 static int particleSerialNum;
 static unsigned short particleThreadStrFlag;
 
@@ -393,14 +394,105 @@ int ccParticleForceField::Calc( void *p )
 ccParticleGenerator::ccParticleGenerator
 ================
 */
-#ifdef NON_MATCHING // 001bd920 __ct__19ccParticleGeneratorFP24ccParticleGeneratorParamP25ccParticleForceFieldParamP25ccParticleForceFieldParamP25ccParticleForceFieldParamP25ccParticleForceFieldParam
 ccParticleGenerator::ccParticleGenerator( ccParticleGeneratorParam *p, ccParticleForceFieldParam *f1, ccParticleForceFieldParam *f2, ccParticleForceFieldParam *f3, ccParticleForceFieldParam *f4 )
 {
-    ccParticleForceFieldParam *f;            // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    ccParticleForceFieldParam *f;
+
+    param = p;
+    pCnt = 0;
+    gAge = 0;
+    pNum = 0;
+    regularlyOfst = 0;
+    distSW = 1;
+    syncRot = 0;
+    syncPos = 0;
+    syncPos2 = 0;
+    syncSW = 0;
+    if ( p )
+    {
+        gRate = param->pGenRate / 30.0f;
+    }
+    else
+    {
+        gRate = 0;
+    }
+    if ( gRate < 1.0f )
+    {
+        gRateCnt = 1.0f - gRate;
+    }
+    else
+    {
+        gRateCnt = 0;
+    }
+    syncPosType = 0;
+    syncPosType2 = 0;
+    strFlag = 0;
+    pauseFlag = 0;
+    next = 0;
+    if ( param )
+    {
+        for ( i = 0; i < 4; i++ )
+        {
+            f = 0;
+            switch ( i )
+            {
+            case 0:
+                f = f1;
+                break;
+            case 1:
+                f = f2;
+                break;
+            case 2:
+                f = f3;
+                break;
+            case 3:
+                f = f4;
+                break;
+            }
+            if ( !f && param->ffNum[i] != -1 )
+            {
+                f = &particleForceFieldTbl[param->ffNum[i]];
+            }
+            if ( f )
+            {
+                ff[i] = new ccParticleForceField( f );
+            }
+            else
+            {
+                ff[i] = 0;
+            }
+        }
+        gSyncFlag = param->gSync;
+        pSyncFlag = param->pSync;
+        gLife = param->gLife;
+        pLife = param->pLife;
+    }
+    else
+    {
+        for ( i = 0; i < 4; i++ )
+        {
+            ff[i] = 0;
+        }
+        gSyncFlag = 0;
+        pSyncFlag = 0;
+        gLife = -999;
+        pLife = -999;
+    }
+    layer = 0;
+    pStopFlag = 0;
+    // one quadword store clears the vector
+    *(u_long128 *)rot = 0;
+    ccVu0ClearVector( pos );
+    ccVu0ClearVector( pos2 );
+    ccVu0ClearVector( offset );
+    ccVu0ClearVector( offset2 );
+    killFlag = 0;
+    endFlag = 0;
+    sn = generatorSerialNum;
+    generatorSerialNum++;
+    pTexMod = -1;
 }
-#endif
 
 /*
 ================
