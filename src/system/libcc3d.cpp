@@ -3628,6 +3628,32 @@ static inline void ccLinkPacketAfter( _sceDmaTag *headTag, _sceDmaTag *tailTag, 
     tag->next = headTag;
 }
 
+// invented name: the view's bounding box clip planes in screen space, the near one and the far one
+// (their depths go in by value: retail keeps them in registers across the two projections)
+static inline void ccSetScissor( ccModel_MatrixPacket *pk, ccView *view, float *v, float fz, float nz )
+{
+    v[0] = 0;
+    v[1] = 0;
+    v[2] = fz;
+    v[3] = 1.0f;
+    sceVu0ApplyMatrix( v, view->view_screen, v );
+    pk->d0.scissorMin[0] = -view->bboxClipMin[0];
+    pk->d0.scissorMin[1] = -view->bboxClipMin[1];
+    pk->d0.scissorMin[2] = v[2] / -fz;
+    pk->d0.scissorMin[3] = -1.0f;
+    v[0] = 0;
+    v[1] = 0;
+    v[2] = nz;
+    v[3] = 1.0f;
+    sceVu0ApplyMatrix( v, view->view_screen, v );
+    pk->d0.scissorMax[0] = view->bboxClipMax[0];
+    pk->d0.scissorMax[1] = view->bboxClipMax[1];
+    pk->d0.scissorMax[2] = v[2] / nz;
+    pk->d0.scissorMax[3] = 1.0f;
+}
+
+static void ccSetFogBlendColor( float &fog, unsigned int &fogCol, float zz, int flag );
+
 /*
 ================
 ccSetFogBlendColor
@@ -3738,18 +3764,88 @@ _sceDmaTag *ccSetModelPacket( ccDrawModelParam *param )
 ccSetMatrixPacket
 ================
 */
-#ifdef NON_MATCHING // 0013e350 ccSetMatrixPacket__FP16ccDrawModelParam
-static ccModel_MatrixPacket *ccSetMatrixPacket( ccDrawModelParam *param ) /* from the debug info: check the parameter types */
+static ccModel_MatrixPacket *ccSetMatrixPacket( ccDrawModelParam *param )
 {
-    // float fog;                               // sp+124
-    // unsigned int fogCol;                     // sp+120
-    // ccDrawEnv *env;                          // s3
-    // ccView *view;                            // s2
-    // S *s;                                    // v0
-    // ccModel_MatrixPacket *pk;                // s1
-    // TODO
+    struct S
+    {
+        float v[4];
+        float unk_10[4];
+        float m1[4][4];
+        float m2[4][4];
+    };
+
+    ccModel_MatrixPacket *pk;                // s1
+    S *s;                                    // v0
+    ccView *view;                            // s2
+    ccDrawEnv *env;                          // s3
+    unsigned int fogCol;                     // sp+120
+    float fog;                               // sp+124
+
+    pk = (ccModel_MatrixPacket *)param->layer->packetCtrl.GetWork( sizeof( ccModel_MatrixPacket ) );
+    if ( pk )
+    {
+        s = (S *)ccSpadAlloc( sizeof( S ) );
+        view = param->layer->view;
+        env = param->env;
+        *(u_long128 *)&pk->d0.nextTag = 0;
+        pk->d0.nextTag.id = 0x20;
+        pk->d0.nextTag.qwc = 21;
+        *(u_long128 *)&pk->d1.nextTag = 0;
+        pk->d1.nextTag.id = 0x20;
+        pk->d1.nextTag.qwc = 0;
+        ccLinkPacketAfter( &pk->d1.nextTag, &pk->d1.nextTag, &pk->d0.nextTag );
+        pk->d0.nextTag.p[0] = 0x11000000;
+        pk->d0.nextTag.p[1] = 0x50000002;
+        pk->d0.gtag0[0] = 0x8001UL | ( 0x10000000UL << 32 );
+        pk->d0.gtag0[1] = 14;
+        pk->d0.gtagData[0][1] = 61;
+        pk->d0.vtag0[0] = 0;
+        pk->d0.vtag0[1] = 0x05000000;
+        pk->d0.vtag0[2] = 0x01000404;
+        pk->d0.vtag0[3] = 0x6c114008;
+        sceVu0UnitMatrix( s->m1 );
+        s->m1[0][0] = s->m1[1][1] = s->m1[2][2] = param->vertexScale;
+        sceVu0MulMatrix( s->m2, *param->local_world, s->m1 );
+        sceVu0MulMatrix( pk->d0.localScreen, view->world_screen, s->m2 );
+        if ( param->type & 1 )
+        {
+            sceVu0MulMatrix( pk->d0.localLight, param->lightNormal, *param->local_world );
+            pk->d0.localLight[2][3] = 0;
+            pk->d0.localLight[1][3] = 0;
+            pk->d0.localLight[0][3] = 0;
+            pk->d0.localLight[3][2] = 0;
+            pk->d0.localLight[3][1] = 0;
+            pk->d0.localLight[3][0] = 0;
+            sceVu0CopyMatrix( pk->d0.lightColor, param->lightColor );
+        }
+        *(u_long128 *)pk->d0.clipMin = *(u_long128 *)view->clipMin;
+        *(u_long128 *)pk->d0.clipMax = *(u_long128 *)view->clipMax;
+        ccSetScissor( pk, view, s->v, view->bboxClipMax[3], view->bboxClipMin[3] );
+        if ( env->blendRate == 0.0f )
+        {
+            pk->d0.fogA = env->fogA;
+            pk->d0.fogB = env->fogB;
+            pk->d0.fogMin = env->fMin;
+            pk->d0.fogMax = env->fMax;
+            pk->d0.gtagData[0][0] = env->fogColor;
+        }
+        else
+        {
+            ccSetFogBlendColor( fog, fogCol, param->local_screen[3][3], (int)param->prim & 0x20 );
+            pk->d0.fogB = 0;
+            pk->d0.fogA = 0;
+            pk->d0.fogMin = pk->d0.fogMax = fog;
+            pk->d0.gtagData[0][0] = fogCol;
+            param->prim |= CC_PRIM_FGE;
+        }
+        pk->d0.vtag1[0] = ( (int)mc_SetMatrix >> 3 ) | 0x14000000;
+        pk->d0.vtag1[1] = 0x03000000;
+        pk->d0.vtag1[2] = 0x02000200;
+        pk->d0.vtag1[3] = 0;
+        ccSpadFree( s );
+    }
+    return pk;
 }
-#endif
 
 /*
 ================

@@ -1422,6 +1422,9 @@ extern "C" void mc01_Start00( void );
 extern "C" void mc01_Start01( void );
 extern "C" void mc02_Start00( void );
 extern "C" void mc02_Start01( void );
+// the VU1 microprograms that load a model's matrices and its object parameters
+extern "C" void mc_SetMatrix( void );
+extern "C" void mc_SetObjParam( void );
 void ccModelDmaTag_SetTag( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type );
 unsigned int ccModelDmaTag_GetUseSize( unsigned int vertexNum, unsigned short type );
 ccLight *ccCreateLight( ccLightChunk *chunk );
