@@ -773,12 +773,32 @@ void kyviaGomora::ActionDecision()
 kyviaGomora::TimeAuraCount
 ================
 */
-#ifdef NON_MATCHING // 004e6410 TimeAuraCount__11kyviaGomoraFv
 void kyviaGomora::TimeAuraCount()
 {
-    // TODO
+    if ( AtkTime * 0.3 > AtkWait && AuraLv == 2 )
+    {
+        MyAuraGp->ParticleKill();
+        MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[MyAttribute], &GomoraAuraGeneratorForceField[2], 0, 0, 0 );
+        MyAuraGp->SyncPos( AuraPos );
+        startParticleGenerator( MyAuraGp );
+        AuraLv++;
+    }
+    else if ( AtkTime * 0.5 > AtkWait && AuraLv == 1 )
+    {
+        MyAuraGp->ParticleKill();
+        MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[MyAttribute], &GomoraAuraGeneratorForceField[1], 0, 0, 0 );
+        MyAuraGp->SyncPos( AuraPos );
+        startParticleGenerator( MyAuraGp );
+        AuraLv++;
+    }
+    else if ( AtkTime * 0.8 > AtkWait && AuraLv == 0 )
+    {
+        MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[MyAttribute], &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
+        MyAuraGp->SyncPos( AuraPos );
+        startParticleGenerator( MyAuraGp );
+        AuraLv++;
+    }
 }
-#endif
 
 /*
 ================
