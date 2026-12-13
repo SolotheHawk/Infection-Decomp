@@ -246,7 +246,9 @@ layout), with retail's name and type; `fcheck -d` checks its bytes. Compiler-gen
 
 ## Lanes
 
-Lanes run in git worktrees at `Decomp-slots/slot{1,2,3}`, next to the main checkout, parked at `main` between lanes.
+Lanes run in git worktrees at `Decomp-slots/slot{1,2,3,4}`, next to the main checkout, parked at `main` between lanes.
+Slot 4 is reserved for the local-model worker (`localworker`, `localworker-mcp`: a chat model in LM Studio working through
+restricted tools, started by the user, never by the orchestrator); it merges like any lane, with every function read at review.
 One lane owns its units; shared headers stay with the orchestrator: a worker prompt names them and the worker reports
 a change it needs instead of making it. A lane starts only on the user's go-ahead. `tools/scripts/lane` starts a lane
 (branch, drafts, function list) and merges it (rebase or merge of `main`, `check`, regression gate, fast-forward,

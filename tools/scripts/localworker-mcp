@@ -2,7 +2,7 @@
 # localworker-mcp  an MCP server (stdio) that lets a chat model in LM Studio work on a lane's functions.
 #   env LANE_SLOT=/path/to/slot   the lane worktree to work in (branch lane-*; never main)
 #   env LW_BUDGET=14000           token budget for a function's context (default 14000)
-# The model gets five tools and nothing else: list_functions, get_function, write_body, finish, abandon.
+# The model gets six tools and nothing else: list_functions, get_function, write_body, finish, abandon, write_report.
 # It can change only the body of the function it is working on, inside that function's own NON_MATCHING
 # block; finish commits only an exact, rule-clean, census-clean match, anything else is restored.
 import importlib.machinery, importlib.util, json, os, re, sys
@@ -123,6 +123,22 @@ def t_abandon(a):
     return f"{s}: source restored"
 
 
+def t_write_report(a):
+    """The end-of-batch report: the model's summary plus the objective log of this slot's work."""
+    os.makedirs(lw.WORK, exist_ok=True)
+    rows = [l.rstrip("\n").split("\t") for l in open(os.path.join(lw.WORK, "log.tsv"))] \
+        if os.path.exists(os.path.join(lw.WORK, "log.tsv")) else []
+    br = lw.run(["git", "rev-parse", "--abbrev-ref", "HEAD"]).stdout.strip()
+    commits = lw.run(["git", "log", "--oneline", "main..HEAD"]).stdout.strip()
+    txt = ["# Local worker report", "", f"branch: {br}", "", "## Worker's summary", "", a.get("summary", "(none)"), "",
+           "## Log (written by the harness)", "", "| time | function | outcome | detail |", "|---|---|---|---|"]
+    txt += [f"| {r[0]} | {r[1]} | {r[2]} | {r[3] if len(r) > 3 else ''} |" for r in rows]
+    txt += ["", "## Commits on the branch", "", commits or "(none)", ""]
+    with open(os.path.join(lw.WORK, "REPORT.md"), "w") as f:
+        f.write("\n".join(txt))
+    return "report written to build/localworker/REPORT.md. Tell the user it is ready."
+
+
 TOOLS = {
     "list_functions": (t_list_functions, "List parked functions of the lane, smallest first, with their sizes.",
                        {"max_bytes": {"type": "integer"}, "unit": {"type": "string"}}, []),
@@ -132,6 +148,9 @@ TOOLS = {
                    "Returns MATCH, or the number of differing words with the diff, or the compile errors.",
                    {"body": {"type": "string", "description": "the function body, from { to }"}}, ["body"]),
     "finish": (t_finish, "After a MATCH: run the rule and locals checks and commit the function.", {}, []),
+    "write_report": (t_write_report, "Write the end-of-session report (what you matched, what you abandoned and why, "
+                    "what blocked you, any header problem you noticed). Call it when you stop.",
+                    {"summary": {"type": "string"}}, ["summary"]),
     "abandon": (t_abandon, "Give up on the current function and restore the source.",
                 {"note": {"type": "string"}}, []),
 }
