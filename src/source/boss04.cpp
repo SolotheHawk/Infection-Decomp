@@ -1025,30 +1025,156 @@ int ccBoss04::OnMeteoSworm()
 ccBoss04::OnIceBreak
 ================
 */
-#ifdef NON_MATCHING // 00494560 OnIceBreak__8ccBoss04Fv
+#ifdef NON_MATCHING // 00494560 OnIceBreak__8ccBoss04Fv OPEN: 169 of 472 words, size/frame: retail keeps the new ccLayer in a stack slot (sp+220) through the inline constructor (frame 224 for 208), the same wall as ccBoss01::OnMagicAtk and WORLD_MAN::GO; the rest of the body is written
 int ccBoss04::OnIceBreak()
 {
-    ccLayer *revLayer;                       // s1
-    float tpos[4];                           // sp+192
-    int i;                                   // s2
-    int allDead;                             // s1
-    ccChar *ch;                              // v0
-    int id;                                  // v0
-    // int id;                                  // v0
-    // float tpos[4];                           // sp+176
-    float param[4];                          // sp+160
-    float tdirc[4];                          // sp+144
-    // ccChar *ch;                              // v0
-    // int i;                                   // s3
-    // int id;                                  // v0
-    int life;                                // s2
-    int num;                                 // s1
-    float outR;                              // $f21
-    float genR;                              // sp+224
-    float v;                                 // $f20
-    // float tpos[4];                           // sp+128
-    float d[4];                              // sp+112
-    // TODO
+    switch ( actSubProccess )
+    {
+    case 0:
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            targetChar = SelectTarget( 0, 999999.0f );
+            if ( !ccCheckTarget( targetChar ) )
+            {
+                ChangeNextPattern();
+                return 1;
+            }
+            CalcTargetInfo();
+        }
+        ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+        m_stageEffId = BeginStageEffect( 0x64000000, 15, 15, 32767 );
+        ccBossEffMagicSquareCreate( pos, 0 );
+        ccSeOn3D( 225, pos );
+        actSubProccess++;
+        break;
+    case 1:
+        if ( actSubCount++ == 30 )
+        {
+            float d[4];
+            float tpos[4];
+            float v;
+            float genR;
+            float outR;
+            int num;
+            int life;
+            int id;
+            int i;
+            ccChar *ch;
+
+            sceVu0CopyVector( tpos, targetPos );
+            tpos[2] = 1000.0f;
+            ccVu0ClearVector( d );
+            d[0] = 1.5707964f;
+            d[3] = 1.0f;
+            v = 10.0f;
+            outR = 200.0f;
+            genR = 200.0f;
+            num = 8;
+            life = 100;
+            for ( i = 0; i < 3; i++ )
+            {
+                ch = ccPartyManager.memberChar[i];
+                if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
+                {
+                    sceVu0CopyVector( tpos, ch->pos );
+                    tpos[2] = 1000.0f;
+                    id = ccBossEffForceGeneratorCreate( tpos, d, v, genR, outR,
+                                                        num, life, 8 );
+                    m_effMagic = ccGetBossEffAdrs( id );
+                    ccSeOn3D( 226, pos );
+                }
+            }
+            actSubProccess++;
+        }
+        break;
+    case 2:
+        if ( actSubCount++ == 130 )
+        {
+            ccSeOn3D( 227, pos );
+        }
+        if ( m_effMagic->m_bEnabled == 0 )
+        {
+            float tdirc[4];
+            float param[4];
+            float tpos[4];
+
+            sceVu0CopyVector( tpos, targetPos );
+            ccVu0ClearVector( tdirc );
+            tdirc[2] = targetDirc;
+            param[0] = 0.0f;
+            param[1] = 0.33333334f;
+            param[2] = 10.0f;
+            m_effMagic = ccGetBossEffAdrs(
+                ccBossEffAutoSamonRingCreate( tpos, tdirc, param, 35 ) );
+            actSubCount = 0;
+            actSubProccess++;
+        }
+        break;
+    case 3:
+        if ( m_effMagic->m_bEnabled == 0 )
+        {
+            int allDead;
+            int i;
+            float tpos[4];
+            ccLayer *revLayer;
+
+            allDead = 1;
+            for ( i = 0; i < 3; i++ )
+            {
+                ccChar *ch;
+                int id;
+
+                ch = ccPartyManager.memberChar[i];
+                if ( ccCheckTarget( ch ) )
+                {
+                    sceVu0CopyVector( tpos, ch->pos );
+                    id = ccBossEffIceBreakCreate( tpos, 2.0f );
+                    m_effMagic = ccGetBossEffAdrs( id );
+                    allDead = 0;
+                }
+            }
+            if ( allDead )
+            {
+                int id;
+
+                id = ccBossEffIceBreakCreate( targetPos, 2.0f );
+                m_effMagic = ccGetBossEffAdrs( id );
+            }
+            revLayer = new ccLayer( 1, sysLayer.view );
+            revLayer->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
+            m_predInfo.revLayer = revLayer;
+            m_br = new ccBufferReverce();
+            OffDraw();
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            EndStageEffect( m_stageEffId, 0x64000000, 15 );
+            ccSeOn( 228 );
+            actSubProccess++;
+        }
+        break;
+    case 4:
+        actSubCount++;
+        if ( m_effMagic->m_bEnabled == 0 )
+        {
+            OnDraw();
+            EntryCmndTarget();
+            UnlockPlayer();
+            m_effMagic = 0;
+            ccBossSkillDamage( this, targetPos, 2 );
+            delete m_br;
+            delete m_predInfo.revLayer;
+            ccSeOn3DNote( 66, pos, 52 );
+            ccSeOn3D( 65, pos );
+            ccSeOn3D( 56, pos );
+            ChangeNextPattern();
+        }
+        else
+        {
+            ccLayer::active = m_predInfo.revLayer;
+            m_br->MakePacket();
+        }
+        break;
+    }
+    return 0;
 }
 #endif
 
