@@ -1689,21 +1689,215 @@ int ccBoss05::EntrySlave( int sn, int on )
 ccBoss05::SendMessage
 ================
 */
-#ifdef NON_MATCHING // 0049b680 SendMessage__8ccBoss05FP15ccBoss05Brotheri
+#ifdef NON_MATCHING // 0049b680 SendMessage__8ccBoss05FP15ccBoss05Brotheri OPEN: 10 of 746 words, register/schedule: the P-brother flag test (five sites) loads the offset constant before the brother pointer
 void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
 {
-    int tbl[4];                              // sp+160
-    float cp[4];                             // sp+144
-    float vp[4];                             // sp+128
-    ccBoss05Brother *p;                      // v0
-    float hitOffset[4];                      // sp+112
-    short shp;                               // v0
-    // ccBoss05Brother *p;                      // v0
-    short atype;                             // v0
-    short p0;                                // v0
-    short mhp;                               // v0
-    short hp;                                // s0
-    // TODO
+    short shp;
+    float hitOffset[4];
+    float vp[4];
+    float cp[4];
+    short hp = br->HP;
+    short mhp = br->maxHP;
+    short p0 = br->affectParam[0];
+    int atype = br->affectType;
+
+    switch ( msg )
+    {
+    case 0:
+        switch ( atype )
+        {
+        case 1:
+        case 3:
+            if ( checkPartyAnnihilation() || compulsionGameOver )
+            {
+                break;
+            }
+            if ( cheatHP )
+            {
+                hp -= p0 / 10;
+                if ( hp < mhp / 2 )
+                {
+                    hp = mhp / 2;
+                }
+                if ( ( (ccBossParam *)br->personality )->PPcount >= 0 )
+                {
+                    ccBoss05Param( this )->PPcount = ( (ccBossParam *)br->personality )->PPcount;
+                }
+                if ( ( (ccBossParam *)br->personality )->PPcount == 300 )
+                {
+                    ccBoss05Brother *p;
+
+                    p = m_brotherP;
+                    if ( br == p )
+                    {
+                        p = m_brotherM;
+                    }
+                    effProtect( p, 0, 2 );
+                    ccBoss05Param( p )->PP = 0;
+                    ccBoss05Param( p )->PPcount = 300;
+                }
+                ccBoss05Param( this )->PP = br->GetPP();
+                if ( br == m_brotherP )
+                {
+                    ccBoss05Param( m_brotherM )->PP = br->GetPP();
+                }
+                else
+                {
+                    ccBoss05Param( m_brotherP )->PP = br->GetPP();
+                }
+            }
+            else
+            {
+                hp -= p0;
+            }
+            if ( hp <= 0 )
+            {
+                hp = 0;
+                OffBossCamera();
+                ccClearSpcCondition();
+                LockPlayer( 0 );
+                m_brotherP->EraseCmndTarget();
+                m_brotherM->EraseCmndTarget();
+                ccSqFade( 0, 0, 30, 3 );
+                ChangeAction( 14, 2, 4 );
+            }
+            else if ( affectType == 1 )
+            {
+                ChangeAction( ccGetDmgActNum(), 0, 4 );
+            }
+            HP = hp;
+            m_brotherP->HP = hp;
+            m_brotherM->HP = hp;
+            if ( m_patMode == 0 )
+            {
+                shp = GetPP();
+                if ( shp >= ( GetMaxPP() >> 1 ) )
+                {
+                    SetPatternMode( 1 );
+                }
+            }
+            break;
+        case 7:
+        case 9:
+            ccEntryFlyFontNew( 20, p0, m_brotherP->pos, this, 1.0f, 1.0f );
+            ccEntryFlyFontNew( 20, p0, m_brotherM->pos, this, 1.0f, 1.0f );
+            hp += p0;
+            if ( hp > mhp )
+            {
+                hp = mhp;
+            }
+            HP = hp;
+            m_brotherP->HP = hp;
+            m_brotherM->HP = hp;
+            break;
+        case 13:
+            ChangeAction( 11, 2, 4 );
+            br->affectType = 0;
+            cheatHP = 0;
+            break;
+        case 21:
+            m_brotherP->SetBaseParam( ccGetBossParam( 4 ), &param );
+            m_brotherM->SetBaseParam( ccGetBossParam( 4 ), &param );
+            HP = 6000;
+            maxHP = 6000;
+            ccBoss05Param( this )->PP = -1;
+            ccBoss05Param( this )->PPcount = 0;
+            ccBoss05Param( m_brotherP )->PP = -1;
+            ccBoss05Param( m_brotherM )->PP = -1;
+            ccBoss05Param( m_brotherP )->PPcount = 0;
+            ccBoss05Param( m_brotherM )->PPcount = 0;
+            m_brotherP->HP = 6000;
+            m_brotherM->HP = 6000;
+            m_brotherP->maxHP = 6000;
+            m_brotherM->maxHP = 6000;
+            break;
+        }
+        break;
+    case 1:
+    {
+        ccBoss05Brother *p;
+
+        sceVu0CopyVector( hitOffset, br->bodyHit.offset );
+        if ( br != m_brotherP )
+        {
+            p = m_brotherP;
+        }
+        else
+        {
+            p = m_brotherM;
+        }
+        p->m_bTransInvOffset = 1;
+        sceVu0CopyVector( p->m_invOffset, hitOffset );
+        break;
+    }
+    case 5:
+        if ( m_brotherP->m_sendMsgFlag[msg] && m_brotherM->m_sendMsgFlag[msg] )
+        {
+            sceVu0CopyVector( m_prevPos, pos );
+            sceVu0CopyVector( pos, targetPos );
+            sceVu0CopyVector( vp, pos );
+            CalcEffectCameraPos( vp, 1500.0f, cp );
+            cp[2] += 100.0f;
+            vp[2] += 200.0f;
+            cameraSetPos( cp, 3 );
+            cameraSetView( vp, 3 );
+            m_brotherP->m_sendMsgFlag[msg] = 0;
+            m_brotherM->m_sendMsgFlag[msg] = 0;
+        }
+        break;
+    case 6:
+        if ( m_brotherP->m_sendMsgFlag[msg] && m_brotherM->m_sendMsgFlag[msg] )
+        {
+            changeCamera( 2 );
+            UnlockPlayer();
+            m_brotherP->EntryCmndTarget();
+            m_brotherM->EntryCmndTarget();
+            ChangeNextPattern();
+        }
+        break;
+    case 7:
+        if ( m_brotherP->m_sendMsgFlag[msg] && m_brotherM->m_sendMsgFlag[msg] )
+        {
+            int tbl[4] = { 200, 212, 232, 264 };
+
+            if ( ccCheckTarget( targetChar ) && targetChar->condition.dead == 0 )
+            {
+                ccItemSkillRequest( m_brotherM, targetChar, tbl[abs( ccRand() & 3 )], 0 );
+            }
+            m_brotherP->m_sendMsgFlag[msg] = 0;
+            m_brotherM->m_sendMsgFlag[msg] = 0;
+        }
+        break;
+    case 2:
+        if ( m_brotherP->m_sendMsgFlag[msg] && m_brotherM->m_sendMsgFlag[msg] )
+        {
+            UnlockPlayer();
+            m_brotherP->EntryCmndTarget();
+            m_brotherM->EntryCmndTarget();
+            m_brotherP->m_sendMsgFlag[msg] = 0;
+            m_brotherM->m_sendMsgFlag[msg] = 0;
+            ChangeNextPattern();
+        }
+        break;
+    case 4:
+        if ( m_brotherP->m_sendMsgFlag[msg] && m_brotherM->m_sendMsgFlag[msg] )
+        {
+            OnExit();
+            m_brotherP->m_sendMsgFlag[msg] = 0;
+            m_brotherM->m_sendMsgFlag[msg] = 0;
+        }
+        break;
+    case 3:
+        if ( br == m_brotherP )
+        {
+            m_brotherM->EntryAffect( br, 5, 0, 0, 0 );
+        }
+        else
+        {
+            m_brotherP->EntryAffect( br, 5, 0, 0, 0 );
+        }
+        break;
+    }
 }
 #endif
 
