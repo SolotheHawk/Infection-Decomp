@@ -1,6 +1,7 @@
 // bbs.cpp -- TODO: one-line purpose
 
 #include "source/bbs.h"
+#include "source/sdmng.h"
 
 /*
 ================
@@ -301,13 +302,15 @@ void ccThBBSCtrl::ShowMessage()
 ccBBSThreadObj::ccBBSThreadObj
 ================
 */
-#ifdef NON_MATCHING // 00403f30 __ct__14ccBBSThreadObjFv
 ccBBSThreadObj::ccBBSThreadObj()
 {
-    int i;                                   // v1
-    // TODO
+    int i;
+
+    for ( i = 0; i < 128; i++ )
+    {
+        m_msgTbl[i] = 0;
+    }
 }
-#endif
 
 /*
 ================
@@ -369,12 +372,15 @@ int ccBBSThreadObj::BbsCheck()
 ccBBSMsgObj::ccBBSMsgObj
 ================
 */
-#ifdef NON_MATCHING // 00404270 __ct__11ccBBSMsgObjFv
 ccBBSMsgObj::ccBBSMsgObj()
 {
-    // TODO
+    m_read = 0;
+    m_lpParent = 0;
+    m_lpTransName = 0;
+    m_msgList = 0;
+    m_MaxMsgTbl = 0;
+    m_selectColorF = 7;
 }
-#endif
 
 /*
 ================
@@ -452,12 +458,22 @@ char *ccBBSMsgObj::GetLineText( int line )
 ccBBSMsgObj::SetSaveState
 ================
 */
-#ifdef NON_MATCHING // 00404770 SetSaveState__11ccBBSMsgObjFi
+#ifdef NON_MATCHING // 00404770 SetSaveState__11ccBBSMsgObjFi OPEN: 44 of 45 words, register/schedule: retail loads the bbsList index (parent and own logical index) before the store to m_read; ours stores first and loads per branch
 void ccBBSMsgObj::SetSaveState( int state )
 {
-    int msgNum;                              // v0
-    int thNum;                               // v0
-    // TODO
+    m_read = state;
+    if ( state == 3 )
+    {
+        saveData->bbsList[m_lpParent->m_logicalindex][m_logicalindex] = 3;
+    }
+    else if ( state == 1 )
+    {
+        saveData->bbsList[m_lpParent->m_logicalindex][m_logicalindex] = 1;
+    }
+    else if ( state == 0 )
+    {
+        saveData->bbsList[m_lpParent->m_logicalindex][m_logicalindex] = 0;
+    }
 }
 #endif
 
