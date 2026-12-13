@@ -2038,7 +2038,6 @@ ccBoss05Brother::~ccBoss05Brother()
 ccBoss05Brother::Init
 ================
 */
-#ifdef NON_MATCHING // 0049c410 Init__15ccBoss05BrotherFP8ccBoss05Pfi OPEN: 10 of 242 words, register/schedule: stack slots of the two inlined TransPosB2W instances are swapped
 void ccBoss05Brother::Init( ccBoss05 *_master, float *offset, int id )
 {
     ENTRYAFTERIMAGE_T *t;
@@ -2052,8 +2051,7 @@ void ccBoss05Brother::Init( ccBoss05 *_master, float *offset, int id )
     {
         SetBaseParam( ccGetBossParam( 41 ), &param );
     }
-    ( (ccBoss05 *)master )->TransPosB2W( pos, offset );
-    sceVu0CopyVector( m_posB, offset );
+    ccBoss05PlaceBrother( this, offset );
     _master->TransPosB2W( pos, offset );
     if ( id & 1 )
     {
@@ -2098,7 +2096,6 @@ void ccBoss05Brother::Init( ccBoss05 *_master, float *offset, int id )
     t->transparency = 0.5f;
     t->transSpd = ( t->transparency - 1.0f ) / t->maxFrame;
 }
-#endif
 
 /*
 ================
