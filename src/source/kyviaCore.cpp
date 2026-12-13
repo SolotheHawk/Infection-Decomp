@@ -2,6 +2,7 @@
 
 #include "source/kyviaCore.h"
 #include "source/kyviaGomora.h"
+#include "source/sndlib.h"
 
 /*
 ================
@@ -556,16 +557,40 @@ void kyviaCore::StepAllGomoraList()
 kyviaCore::KillGomora
 ================
 */
-#ifdef NON_MATCHING // 004e2a90 KillGomora__9kyviaCoreFv
 int kyviaCore::KillGomora()
 {
-    kyviaGomora *slv;                        // s3
-    int voiceFlg;                            // s2
-    int i;                                   // s1
-    int DeadCou;                             // s0
-    // TODO
+    int DeadCou;
+    int i;
+    int voiceFlg;
+    kyviaGomora *slv;
+
+    DeadCou = 0;
+    voiceFlg = 1;
+    GomoraCount = 0;
+    Gomorahold = 0;
+    GomoraMeter = 0;
+    slv = (kyviaGomora *)slaveCtrl[0];
+    for ( i = 0; i < slaveNum[0]; i++ )
+    {
+        if ( !slv->CheckExit() )
+        {
+            if ( slv->state != 2 && slv->state != 3 )
+            {
+                slv->HP = 0;
+                slv->ChangeAction( 14, 2, 4 );
+                slv->DeadVoiceFlg = 0;
+                if ( voiceFlg )
+                {
+                    ccSeOn3DNote( 194, pos, 48 );
+                    voiceFlg = 0;
+                }
+            }
+            DeadCou++;
+        }
+        slv++;
+    }
+    return DeadCou;
 }
-#endif
 
 /*
 ================
@@ -640,25 +665,51 @@ void kyviaCore::FadeInGomora()
 kyviaCore::EntryGomora
 ================
 */
-#ifdef NON_MATCHING // 004e2da0 EntryGomora__9kyviaCoreFv
 void kyviaCore::EntryGomora()
 {
-    int i;                                   // s1
-    kyviaGomora *slv;                        // s0
-    // TODO
+    kyviaGomora *slv;
+    int i;
+
+    slv = (kyviaGomora *)slaveCtrl[0];
+    for ( i = 0; i < slaveNum[0]; i++ )
+    {
+        if ( slv->GetAttribute() == 4 )
+        {
+            slv++;
+            continue;
+        }
+        if ( slv->state == 2 || slv->state == 3 )
+        {
+            slv->SetDiscPos( DiscPos );
+            NowGomoraNum = EntrySlave( 0, 1 );
+            break;
+        }
+        slv++;
+    }
 }
-#endif
 
 /*
 ================
 kyviaCore::StartGomora
 ================
 */
-#ifdef NON_MATCHING // 004e2eb0 StartGomora__9kyviaCoreFv
+#ifdef NON_MATCHING // 004e2eb0 StartGomora__9kyviaCoreFv MATCH-PENDING: byte-exact only with an inline helper (invented name StartOne, a kyviaGomora method: timeFlg = 1, state = 1) that belongs in kyviaGomora.h
+// invented name
+static inline void StartOne( kyviaGomora *g )
+{
+    g->timeFlg = 1;
+    g->state = 1;
+}
+
 void kyviaCore::StartGomora()
 {
-    kyviaGomora *slv;                        // s0
-    // TODO
+    kyviaGomora *slv;
+
+    slv = (kyviaGomora *)slaveCtrl[0];
+    if ( slv[NowGomoraNum].GetAttribute() != 4 )
+    {
+        StartOne( slv + NowGomoraNum );
+    }
 }
 #endif
 
@@ -667,12 +718,20 @@ void kyviaCore::StartGomora()
 kyviaCore::CheckGomoraSkillAct
 ================
 */
-#ifdef NON_MATCHING // 004e2f60 CheckGomoraSkillAct__9kyviaCoreFi
 int kyviaCore::CheckGomoraSkillAct( int ID )
 {
-    int i;                                   // s1
-    kyviaGomora *slv;                        // s0
-    // TODO
+    kyviaGomora *slv;
+    int i;
+
+    slv = (kyviaGomora *)slaveCtrl[0];
+    for ( i = 0; i < slaveNum[0]; i++ )
+    {
+        if ( i != ID && slv->CheckActNum() == 4 )
+        {
+            return 1;
+        }
+        slv++;
+    }
+    return 0;
 }
-#endif
 
