@@ -58,16 +58,22 @@ def lane_functions(unit, states=("parked:unwritten",)):
     return sorted(rows, key=lambda r: r["size"])
 
 
+MODEL = ""
+
+
 def done_set():
     p = os.path.join(WORK, "log.tsv")
     # a function the server failed on was never attempted: it stays in the queue
-    return {f[1] for f in (l.split("\t") for l in open(p)) if f[2] != "model-error"} if os.path.exists(p) else set()
+    # (rows from another model don't count: each model gets its own pass over the queue)
+    tag = MODEL.split("/")[-1]
+    return {f[1] for f in (l.rstrip("\n").split("\t") for l in open(p))
+            if f[2] != "model-error" and (len(f) < 5 or f[4] == tag)} if os.path.exists(p) else set()
 
 
 def log(sym, outcome, detail=""):
     os.makedirs(WORK, exist_ok=True)
     with open(os.path.join(WORK, "log.tsv"), "a") as f:
-        f.write(f"{time.strftime('%F %T')}\t{sym}\t{outcome}\t{detail}\n")
+        f.write(f"{time.strftime('%F %T')}\t{sym}\t{outcome}\t{detail}\t{MODEL.split('/')[-1]}\n")
 
 
 def stub_block(src, sym):
@@ -279,6 +285,8 @@ def main():
     if run(["git", "status", "--porcelain", "--untracked-files=no"]).stdout.strip():
         die("uncommitted changes in the slot: commit or discard them first")
     os.makedirs(WORK, exist_ok=True)
+    global MODEL
+    MODEL = args.model
     if not args.model:
         ms = json.load(urllib.request.urlopen(args.url.rstrip("/") + "/models", timeout=10))["data"]
         die("pass --model; the server has: " + ", ".join(m["id"] for m in ms))
