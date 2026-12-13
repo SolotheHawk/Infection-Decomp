@@ -1990,7 +1990,7 @@ _ccBossSkillDamage
 */
 static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam );
 
-#ifdef NON_MATCHING // 0045f470 _ccBossSkillDamage__FP6ccBossPfP12ccSkillParam OPEN: 14 of 194 words, register/schedule: the halved damage converts to float before the 0.5f constant loads in retail; compiled loads the constant first
+#ifdef NON_MATCHING // 0045f470 _ccBossSkillDamage__FP6ccBossPfP12ccSkillParam OPEN: 22 of 194 words, register/schedule: cmnd and the loop i take s1/s3 the other way round (as in the ccChar version), and retail tests rType & 0x2000 before loading range
 static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam )
 {
     struct S
@@ -1999,11 +1999,12 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
         sceVu0FVECTOR pos0;
         sceVu0FVECTOR pos1;
     };
-    int result;
-    int i;
     short damage;
     float range;
     int halfDmgFlag;
+    int result;
+    int rType;
+    ccChar *cmnd;
     S *s;
 
     s = (S *)ccSys->spadAdrs;
@@ -2014,9 +2015,10 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
         ccSys->spadAdrs = (unsigned int)s;
         return 0;
     }
-    halfDmgFlag = skillParam->type & 0x8000;
+    rType = skillParam->type;
+    halfDmgFlag = rType & 0x8000;
     range = skillParam->targetRange;
-    if ( skillParam->type & 0x2000 )
+    if ( rType & 0x2000 )
     {
         sceVu0CopyVector( s->pos0, attacker->posP );
     }
@@ -2026,10 +2028,9 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
     }
     if ( range > 0.0f )
     {
-        for ( i = 0; i < 3; i++ )
+        for ( int i = 0; i < 3; i++ )
         {
-            ccChar *cmnd = ccPartyManager.memberChar[i];
-
+            cmnd = ccPartyManager.memberChar[i];
             if ( ccCheckTarget( cmnd ) && cmnd->condition.dead == 0 )
             {
                 sceVu0CopyVector( s->pos1, cmnd->posP );
@@ -2042,7 +2043,7 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
                     damage = attacker->CalcBattleDamage( cmnd, skillParam, 1.0f, -1 );
                     if ( halfDmgFlag )
                     {
-                        damage = damage * 0.5f;
+                        damage *= 0.5f;
                     }
                     cmnd->EntryAffect( attacker, 1, damage, 0, 0 );
                     result++;
@@ -2052,10 +2053,9 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
     }
     else if ( range < 0.0f )
     {
-        for ( i = 0; i < 3; i++ )
+        for ( int i = 0; i < 3; i++ )
         {
-            ccChar *cmnd = ccPartyManager.memberChar[i];
-
+            cmnd = ccPartyManager.memberChar[i];
             if ( ccCheckTarget( cmnd ) && cmnd->condition.dead == 0 )
             {
                 damage = attacker->CalcBattleDamage( cmnd, skillParam, 1.0f, -1 );
