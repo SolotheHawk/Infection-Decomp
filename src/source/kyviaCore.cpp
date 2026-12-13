@@ -273,24 +273,147 @@ void kyviaCore::CoreVoice( int Mode )
 kyviaCore::Think
 ================
 */
-#ifdef NON_MATCHING // 004dfbd0 Think__9kyviaCoreFv
 void kyviaCore::Think()
 {
-    // TODO
+    if ( KyviaExFlg == 0 )
+    {
+        if ( StFlg == 1 )
+        {
+            CoreVoice( 0 );
+            if ( Alpha == 0.0f )
+            {
+                StartInit();
+            }
+            Alpha += 0.02f;
+            if ( Alpha >= 1.0f )
+            {
+                StFlg = 0;
+                Alpha = 1.0f;
+                ActionStart();
+            }
+        }
+        dirc[2] += 0.03f;
+        if ( dirc[2] > 3.1415927f )
+        {
+            dirc[2] -= 6.2831855f;
+        }
+        if ( dirc[2] < -3.1415927f )
+        {
+            dirc[2] += 6.2831855f;
+        }
+        JudgmentDmgAnm();
+        CheckCountGomora();
+        CheckCountAtkTime();
+    }
+    else
+    {
+        if ( StFlg == 1 )
+        {
+            DeadFlg = 0;
+            timeMode = 0;
+            ConeVoiceCou = 0;
+            Dmgtime = 600;
+            StFlg = 0;
+            Alpha = 1.0f;
+            ActionStart_K();
+        }
+        JudgmentDmgAnm();
+        CheckCountGomoraEX();
+        CheckCountAtkTimeEX();
+    }
+    switch ( actNum )
+    {
+    case 0:
+        if ( endFlg == 0 )
+        {
+            ActionEnd();
+        }
+        if ( endFlg == 1 )
+        {
+            ActionDecision();
+        }
+        if ( condition.hold == 0 )
+        {
+            SwitchActionPattern();
+        }
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 21:
+    case 20:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+        break;
+    default:
+        ChangeAction( 0, 0, 4 );
+        break;
+    }
+    condition.hold = 0;
 }
-#endif
 
 /*
 ================
 kyviaCore::ThinkESCAPE
 ================
 */
-#ifdef NON_MATCHING // 004dff50 ThinkESCAPE__9kyviaCoreFv
 void kyviaCore::ThinkESCAPE()
 {
-    // TODO
+    switch ( ThinkProccess )
+    {
+    case 0:
+        TempTimeMode = timeMode;
+        ThinkProccess++;
+        TempTime = timeCount;
+        timeCount = 5.0f * timeCount;
+        EraseCmndTarget();
+        EscapeCou = 0;
+        if ( Myattribute == 0 )
+        {
+            if ( Aura )
+            {
+                Aura->pauseFlag = 1;
+            }
+        }
+        else
+        {
+            if ( Aura2 )
+            {
+                Aura2->pauseFlag = 1;
+            }
+        }
+        break;
+    case 1:
+        AFcou++;
+        Alpha -= 0.015f;
+        if ( Alpha <= 0.0f )
+        {
+            Alpha = 0.0f;
+        }
+        if ( AFcou > AFtiming )
+        {
+            AFcou = 0;
+        }
+        if ( AFcou == 1 )
+        {
+            t.transparency = Alpha;
+            EntryAfterImage( &t );
+        }
+        if ( Alpha == 0.0f && EscapeCou == 2 )
+        {
+            CoreState = 0;
+            timeCount = TempTime;
+            ThinkProccess = 0;
+            ChangeAttribute();
+            ChangeAction( 0, 0, 4 );
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
