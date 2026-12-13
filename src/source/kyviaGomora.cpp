@@ -1233,23 +1233,213 @@ void kyviaGomora::MoveSpline( float *point1, float *point2, float *point3, float
 kyviaGomora::SetSpPoint
 ================
 */
-#ifdef NON_MATCHING // 004e7710 SetSpPoint__11kyviaGomoraFv
 void kyviaGomora::SetSpPoint()
 {
-    int Ymove3;                              // s4
-    int Xmove3;                              // s3
-    int Ymove2;                              // s2
-    int Xmove2;                              // s1
-    int Ymove;                               // s0
-    int Xmove;                               // v0
-    float InitMat[4][4];                     // sp+176
-    float RndVector[4];                      // sp+160
-    float SetP[4];                           // sp+144
-    float NewPos[4];                         // sp+128
-    float InitPos[4];                        // sp+112
-    // TODO
+    float InitPos[4];
+    float NewPos[4];
+    float SetP[4];
+    float RndVector[4];
+    float InitMat[4][4];
+    int Xmove;
+    int Ymove;
+    int Xmove2;
+    int Ymove2;
+    int Xmove3;
+    int Ymove3;
+
+    ccVu0ClearVector( RndVector );
+    sceVu0UnitMatrix( InitMat );
+    ccVu0ClearVector( InitPos );
+    ccVu0ClearVector( SetP );
+    InitPos[1] = fabs( ccRandF( 350.0f ) ) + fabs( ccRandF( 150.0f ) );
+    sceVu0ApplyMatrix( InitPos, InitMat, InitPos );
+    sceVu0AddVector( NewPos, InitPos, DiscPos );
+    sceVu0CopyVector( SpVec1, pos );
+    sceVu0CopyVector( SpVec2, NewPos );
+    sceVu0CopyVector( SpVec3, NewPos );
+    sceVu0CopyVector( SpVec4, NewPos );
+    MovePattern = abs( ccRand() % 4 );
+    switch ( MovePattern )
+    {
+    case 0:
+        switch ( KyviaLV )
+        {
+        case 4:
+            if ( KyviaStep == 1 )
+            {
+                Xmove = 650;
+                Ymove = 100;
+                Xmove2 = 650;
+                Ymove2 = 200;
+                Xmove3 = 350;
+                Ymove3 = 100;
+            }
+            else
+            {
+                Xmove = 450;
+                Ymove = 500;
+                Xmove2 = 450;
+                Ymove2 = 650;
+                Xmove3 = 300;
+                Ymove3 = 350;
+            }
+            break;
+        default:
+            Xmove = 650;
+            Ymove = 100;
+            Xmove2 = 650;
+            Ymove2 = 500;
+            Xmove3 = 250;
+            Ymove3 = 300;
+            break;
+        }
+        SetP[0] = fabs( ccRandF( (float)Xmove ) ) + 100.0f;
+        SetP[1] = fabs( ccRandF( (float)Ymove ) );
+        SetP[2] = fabs( ccRandF( 10.0f ) );
+        sceVu0AddVector( SpVec2, SpVec2, SetP );
+        SetP[0] = fabs( ccRandF( (float)Xmove2 ) ) * -1.0f + -100.0f;
+        SetP[1] = fabs( ccRandF( (float)Ymove2 ) ) * -1.0f + -100.0f;
+        SetP[2] = fabs( ccRandF( 20.0f ) );
+        sceVu0AddVector( SpVec3, SpVec3, SetP );
+        SetP[0] = fabs( ccRandF( (float)Xmove3 ) );
+        SetP[1] = fabs( ccRandF( (float)Ymove3 ) );
+        SetP[2] = fabs( ccRandF( 10.0f ) );
+        sceVu0AddVector( SpVec4, SpVec4, SetP );
+        break;
+    case 1:
+        switch ( KyviaLV )
+        {
+        case 4:
+            if ( KyviaStep == 1 )
+            {
+                Xmove = 250;
+                Ymove = 400;
+                Xmove2 = 450;
+                Ymove2 = 200;
+                Xmove3 = 650;
+            }
+            else
+            {
+                Xmove = 350;
+                Ymove = 600;
+                Xmove2 = 450;
+                Ymove2 = 450;
+                Xmove3 = 300;
+            }
+            break;
+        default:
+            Xmove = 650;
+            Ymove = 500;
+            Xmove2 = 650;
+            Ymove2 = 100;
+            Xmove3 = 650;
+            break;
+        }
+        SetP[0] = fabs( ccRandF( (float)Xmove ) ) * -1.0f + -100.0f;
+        SetP[1] = fabs( ccRandF( (float)Ymove ) ) * -1.0f - 100.0f;
+        SetP[2] = fabs( ccRandF( 30.0f ) );
+        sceVu0AddVector( SpVec2, SpVec2, SetP );
+        SetP[0] = fabs( ccRandF( (float)Xmove2 ) ) + 100.0f;
+        SetP[1] = fabs( ccRandF( (float)Ymove2 ) ) + 50.0f;
+        SetP[2] = fabs( ccRandF( 20.0f ) );
+        sceVu0AddVector( SpVec3, SpVec3, SetP );
+        SetP[0] = fabs( ccRandF( (float)Xmove3 ) ) * -1.0f + -100.0f;
+        SetP[1] = fabs( ccRandF( (float)Ymove2 ) ) * -1.0f + -150.0f;
+        SetP[2] = fabs( ccRandF( 10.0f ) );
+        sceVu0AddVector( SpVec4, SpVec4, SetP );
+        break;
+    case 2:
+        switch ( KyviaLV )
+        {
+        case 4:
+            if ( KyviaStep == 1 )
+            {
+                Xmove = 550;
+                Ymove = 400;
+                Xmove2 = 350;
+                Ymove2 = 200;
+                Xmove3 = 750;
+                Ymove3 = 500;
+            }
+            else
+            {
+                Xmove = 350;
+                Ymove = 600;
+                Xmove2 = 250;
+                Ymove2 = 450;
+                Xmove3 = 300;
+                Ymove3 = 550;
+            }
+            break;
+        default:
+            Xmove = 300;
+            Ymove = 700;
+            Xmove2 = 350;
+            Ymove2 = 230;
+            Xmove3 = 350;
+            Ymove3 = 300;
+            break;
+        }
+        SetP[0] = fabs( ccRandF( (float)Xmove ) ) * -1.0f;
+        SetP[1] = fabs( ccRandF( (float)Ymove ) ) * -1.0f;
+        SetP[2] = fabs( ccRandF( 20.0f ) );
+        sceVu0AddVector( SpVec2, SpVec2, SetP );
+        SetP[0] = fabs( ccRandF( (float)Xmove2 ) );
+        SetP[1] = fabs( ccRandF( (float)Ymove2 ) );
+        SetP[2] = fabs( ccRandF( 10.0f ) );
+        sceVu0AddVector( SpVec3, SpVec3, SetP );
+        SetP[0] = fabs( ccRandF( (float)Xmove3 ) ) * -1.0f + -100.0f;
+        SetP[1] = fabs( ccRandF( (float)Ymove3 ) ) * -1.0f + -250.0f;
+        SetP[2] = fabs( ccRandF( 30.0f ) );
+        sceVu0AddVector( SpVec4, SpVec4, SetP );
+        break;
+    case 3:
+        switch ( KyviaLV )
+        {
+        case 4:
+            if ( KyviaStep == 1 )
+            {
+                Xmove = 550;
+                Ymove = 400;
+                Xmove2 = 350;
+                Ymove2 = 400;
+                Xmove3 = 450;
+                Ymove3 = 400;
+            }
+            else
+            {
+                Xmove = 450;
+                Ymove = 600;
+                Xmove2 = 250;
+                Ymove2 = 450;
+                Xmove3 = 100;
+                Ymove3 = 550;
+            }
+            break;
+        default:
+            Xmove = 300;
+            Ymove = 200;
+            Xmove2 = 250;
+            Ymove2 = 400;
+            Xmove3 = 250;
+            Ymove3 = 200;
+            break;
+        }
+        SetP[0] = fabs( ccRandF( (float)Xmove ) ) + 100.0f;
+        SetP[1] = fabs( ccRandF( (float)Ymove ) );
+        SetP[2] = fabs( ccRandF( 30.0f ) );
+        sceVu0AddVector( SpVec2, SpVec2, SetP );
+        SetP[0] = fabs( ccRandF( (float)Xmove2 ) ) * -1.0f + -100.0f;
+        SetP[1] = fabs( ccRandF( (float)Ymove2 ) ) * -1.0f + -250.0f;
+        SetP[2] = fabs( ccRandF( 40.0f ) );
+        sceVu0AddVector( SpVec3, SpVec3, SetP );
+        SetP[0] = fabs( ccRandF( (float)Xmove3 ) );
+        SetP[1] = fabs( ccRandF( (float)Ymove3 ) );
+        SetP[2] = fabs( ccRandF( 30.0f ) );
+        sceVu0AddVector( SpVec4, SpVec4, SetP );
+        break;
+    }
 }
-#endif
 
 /*
 ================
