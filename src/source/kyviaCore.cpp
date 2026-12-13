@@ -299,7 +299,7 @@ static inline void kyviaCoreCopyPos( kyviaCore *b, ccChar *ch )
 kyviaCore::kyviaCore
 ================
 */
-#ifdef NON_MATCHING // 004ddcc0 __ct__9kyviaCoreFv OPEN: 33 of 116 words, register/schedule: retail stores ff.param = 0 before the t member's inline ctor, i.e. ccParticleForceField has an inline ctor (particle.h, orchestrator); here it runs last
+#ifdef NON_MATCHING // 004ddcc0 __ct__9kyviaCoreFv OPEN: 28 of 116 words, register/schedule: retail stores ff.param = 0 before the t member's inline ctor, i.e. ccParticleForceField has an inline ctor (particle.h, orchestrator); here it runs last
 kyviaCore::kyviaCore()
 {
     ff.param = 0;
