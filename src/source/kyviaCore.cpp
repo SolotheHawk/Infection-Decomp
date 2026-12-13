@@ -26,6 +26,15 @@
 #include <stdlib.h>
 #include <string.h>
 
+static char *kyviaCoreAnmTbl[18] =
+{
+    "ANM_ex0cnut0", "ANM_ex0cdmg0", "ANM_ex0cdmg0", "ANM_ex0cmag0",
+    "ANM_ex0cmag0", 0, 0, 0,
+    0, 0, 0, 0,
+    "ANM_ex0cnut0", 0, "ANM_ex0cdwn0", 0,
+    "ANM_ex0cnut0", "ANM_ex0cnut0",
+};
+
 /*
 ================
 kyviaCore::InitData
@@ -129,14 +138,68 @@ void kyviaCore::ResetData()
 kyviaCore::CoreInit
 ================
 */
-#ifdef NON_MATCHING // 004dd550 CoreInit__9kyviaCoreFs
 void kyviaCore::CoreInit( short kLv )
 {
-    int i;                                   // s1
-    kyviaGomora *slv;                        // s0
-    // TODO
+    kyviaGomora *slv;
+    int i;
+
+    SetCoreBaseParam( kLv, Myattribute );
+    switch ( kLv )
+    {
+    case 1:
+        actAnmTbl = kyviaCoreAnmTbl;
+        ccsc = ccStream::GetCCSAdrs( "x01" );
+        DmgCount = maxHP;
+        anm = new ccAnm;
+        anm->SetAnm( ccsc, "ANM_ex0cnut0", 0 );
+        ChangeAction( 0, 0, 4 );
+        break;
+    case 2:
+        actAnmTbl = kyviaCoreAnmTbl;
+        ccsc = ccStream::GetCCSAdrs( "x02" );
+        DmgCount = maxHP;
+        anm = new ccAnm;
+        anm->SetAnm( ccsc, "ANM_ex0cnut0", 0 );
+        ChangeAction( 0, 0, 4 );
+        break;
+    case 3:
+        actAnmTbl = kyviaCoreAnmTbl;
+        ccsc = ccStream::GetCCSAdrs( "x03" );
+        DmgCount = maxHP;
+        anm = new ccAnm;
+        anm->SetAnm( ccsc, "ANM_ex0cnut0", 0 );
+        ChangeAction( 0, 0, 4 );
+        break;
+    case 4:
+        actAnmTbl = kyviaCoreAnmTbl;
+        ccsc = ccStream::GetCCSAdrs( "x04" );
+        DmgCount = maxHP;
+        anm = new ccAnm;
+        anm->SetAnm( ccsc, "ANM_ex0cnut0", 0 );
+        ChangeAction( 0, 0, 4 );
+        break;
+    }
+    slaveNum[0] = 5;
+    slaveCtrl[0] = new kyviaGomora[5];
+    slv = (kyviaGomora *)slaveCtrl[0];
+    for ( i = 0; i < 5; i++ )
+    {
+        slv->DammyBossCam = DammyBossCam;
+        slv->GomoraInit( kLv );
+        slv->SetMaster( this, i );
+        slv->state = 2;
+        slv->LifeFlg = &GomoraFlg[i] != 0;
+        slv++;
+    }
+    sceVu0CopyVector( bodyHit.pos, pos );
+    bodyHit.radius = base->width;
+    bodyHit.height = base->height;
+    bodyHit.type = base->type;
+    bodyHit.SetHitSW( bodyHitSW );
+    anmw = new ccAnm;
+    anmw->SetAnm( ccscEff, "ANM_xx11wave", 0 );
+    InitAfterImage( anm, 40 );
 }
-#endif
 
 /*
 ================
