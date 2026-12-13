@@ -46,9 +46,9 @@ public:
     short pLife;                                 // 0x0c
     short pNum;                                  // 0x0e
     short regularlyOfst;                         // 0x10
-    void *syncRot;                               // 0x14
-    void *syncPos;                               // 0x18
-    void *syncPos2;                              // 0x1c
+    float *syncRot;                              // 0x14
+    float *syncPos;                              // 0x18
+    float *syncPos2;                              // 0x1c
     int *syncSW;                                 // 0x20
     float gRate;                                 // 0x24
     float gRateCnt;                              // 0x28
