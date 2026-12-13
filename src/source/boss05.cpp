@@ -2381,7 +2381,7 @@ void ccBoss05Brother::OnThinkEpitaphWave()
 ccBoss05Brother::OnThinkTornade
 ================
 */
-#ifdef NON_MATCHING // 0049d320 OnThinkTornade__15ccBoss05BrotherFv OPEN: 302 of 339 words, call set: ccBoss05::SendMessage is still an empty parked stub, so -inline auto expands it away at its three callers in this body; the saved f20 (rad), frame and dircB/distB follow from it
+#ifdef NON_MATCHING // 0049d320 OnThinkTornade__15ccBoss05BrotherFv OPEN: 219 of 340 words, size differs by one word: the first m_fRad read (RotMatrixZ argument) is addressed through an ori/addu register where retail uses lui/addu at, and t takes $f0/$f1 the other way round; every later word is shifted by it
 void ccBoss05Brother::OnThinkTornade()
 {
     float rad;
