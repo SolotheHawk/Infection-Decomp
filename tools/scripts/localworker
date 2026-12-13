@@ -165,7 +165,8 @@ def ask(args, user):
                                  {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=args.timeout) as r:
         d = json.load(r)
-    return d["choices"][0]["message"].get("content") or ""
+    c = d["choices"][0]
+    return (c["message"].get("content") or ""), c.get("finish_reason", "?")
 
 
 def extract_body(reply):
@@ -196,16 +197,19 @@ def attempt(args, row):
     orig = open(p).read()
     last, best, bestwords = None, None, None
     for n in range(args.attempts):
-        user = assemble(row, int(args.ctx * 0.55), last)
+        user = assemble(row, int(args.ctx - args.max_tokens - 1500), last)
         if user is None:
             return "too-big", ""
         try:
-            reply = ask(args, user)
+            reply, fin = ask(args, user)
         except Exception as e:
             open(p, "w").write(orig)
             return "model-error", str(e)[:200]
         os.makedirs(os.path.join(WORK, "debug"), exist_ok=True)
-        open(os.path.join(WORK, "debug", f"{sym}.{n}.reply.txt"), "w").write(reply)
+        open(os.path.join(WORK, "debug", f"{sym}.{n}.reply.txt"), "w").write(f"[finish: {fin}]\n" + reply)
+        if fin == "length" and not reply.strip():
+            last = ("", "The reply ran out of tokens while reasoning. Think briefly and write the body.")
+            continue
         body = extract_body(reply)
         if body is None or BAD.search(body):
             last = ((reply[-1500:]), "No usable body: reply one ```cpp block holding only the function body, "
@@ -258,7 +262,7 @@ def main():
     ap.add_argument("--url", default="http://localhost:1235/v1")
     ap.add_argument("--model", default="")
     ap.add_argument("--ctx", type=int, default=32768, help="the context length the server was loaded with")
-    ap.add_argument("--max-tokens", type=int, default=3000)
+    ap.add_argument("--max-tokens", type=int, default=10000, help="completion budget, reasoning included")
     ap.add_argument("--timeout", type=int, default=3600)
     ap.add_argument("--max-bytes", type=int, default=300)
     ap.add_argument("--attempts", type=int, default=4)
