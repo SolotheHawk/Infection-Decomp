@@ -1,13 +1,13 @@
 #!/bin/bash
 # lane     start, merge and push lanes (AGENTS.md, "Lanes"). Run from the main checkout.
-#   lane start SLOT NAME UNIT...        branch lane-NAME from main in slot SLOT (1-4; 4 is the local model's), drafts linked, function list
+#   lane start SLOT NAME UNIT...        branch lane-NAME from main in slot SLOT (1-3), drafts linked, function list
 #   lane merge SLOT [--accept SYMBOL...] rebase (else merge) main into the lane, make, check, regression gate,
 #                                        fast-forward main, park the slot, delete the branch
 #   lane push                           scan the outgoing commits for local paths and symlinks, push main
 source "$(dirname "$0")/common.sh"
 SLOTS=$(dirname "$ROOT")/Decomp-slots
 die() { echo "lane: $*" >&2; exit 1; }
-slot_dir() { case $1 in 1|2|3|4) echo "$SLOTS/slot$1";; *) die "slot must be 1-4";; esac; }
+slot_dir() { case $1 in 1|2|3) echo "$SLOTS/slot$1";; *) die "slot must be 1-3";; esac; }
 [ "$(git rev-parse --abbrev-ref HEAD)" = main ] || die "run from the main checkout, on main"
 
 cmd=$1; shift
