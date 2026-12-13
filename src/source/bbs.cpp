@@ -1,0 +1,523 @@
+// bbs.cpp -- TODO: one-line purpose
+
+#include "source/bbs.h"
+
+/*
+================
+ccStrRangeCopy
+================
+*/
+#ifdef NON_MATCHING // 00401730 ccStrRangeCopy__FPcPCcii
+static int ccStrRangeCopy( char *pDst, char const *pSrc, int nbegin, int nsize )
+{
+    int nlast;                               // a3
+    int nstart;                              // t0
+    int i;                                   // v0
+    int buffindex;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::ccThBBSCtrl
+================
+*/
+#ifdef NON_MATCHING // 00401830 __ct__11ccThBBSCtrlFv
+ccThBBSCtrl::ccThBBSCtrl()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::~ccThBBSCtrl
+================
+*/
+#ifdef NON_MATCHING // 00401a60 __dt__11ccThBBSCtrlFv
+ccThBBSCtrl::~ccThBBSCtrl()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::Init
+================
+*/
+#ifdef NON_MATCHING // 00401b60 Init__11ccThBBSCtrlFP15ccThToppageCtrl
+void ccThBBSCtrl::Init( ccThToppageCtrl *tc )
+{
+    int i;                                   // s1
+    ccStream *lpStrm;                        // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::Release
+================
+*/
+#ifdef NON_MATCHING // 00401f60 Release__11ccThBBSCtrlFv
+void ccThBBSCtrl::Release()
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::_CreateReadTable
+================
+*/
+#ifdef NON_MATCHING // 004020e0 _CreateReadTable__11ccThBBSCtrlFv
+void ccThBBSCtrl::_CreateReadTable()
+{
+    ccBBSThreadList *thTbl;                  // s1
+    int k;                                   // a0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::CheckThreadData
+================
+*/
+#ifdef NON_MATCHING // 00402220 CheckThreadData__11ccThBBSCtrlFv
+ccBBSThreadList *ccThBBSCtrl::CheckThreadData()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::CheckNewMessage
+================
+*/
+#ifdef NON_MATCHING // 00402260 CheckNewMessage__11ccThBBSCtrlFv
+int ccThBBSCtrl::CheckNewMessage()
+{
+    int k;                                   // a1
+    int i;                                   // a0
+    ccBBSThreadList *thList;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::DrawBBS
+================
+*/
+#ifdef NON_MATCHING // 00402320 DrawBBS__11ccThBBSCtrlFv
+void ccThBBSCtrl::DrawBBS()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::InitWritingMsgPage
+================
+*/
+#ifdef NON_MATCHING // 004023d0 InitWritingMsgPage__11ccThBBSCtrlFv
+void ccThBBSCtrl::InitWritingMsgPage()
+{
+    ccBBSMsgObj *pmsg;                       // v0
+    ccBBSThreadObj *pth;                     // v0
+    int msgIndex;                            // sp+44
+    int thIndex;                             // sp+40
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::DrawWritingMsgPage
+================
+*/
+#ifdef NON_MATCHING // 00402530 DrawWritingMsgPage__11ccThBBSCtrlFv
+void ccThBBSCtrl::DrawWritingMsgPage()
+{
+    char *sentence;                          // v0
+    char strbuff[128];                       // sp+208
+    int copySize;                            // v0
+    int maxline;                             // v0
+    ccKanji *kanjiTmp;                       // v0
+    int rmax;                                // v0
+    int dateY;                               // v0
+    int dateX;                               // a0
+    int bDrawEnd;                            // sp+192
+    int noColLength;                         // sp+176
+    int lineIndex;                           // s5
+    int strCnt;                              // fp
+    int frameCnt;                            // sp+160
+    ccBBSMsgObj *pmsg;                       // s3
+    int nkanji;                              // s2
+    int last;                                // s7
+    int start;                               // s6
+    int line;                                // s1
+    int my;                                  // s0
+    int y;                                   // v0
+    int x;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::ExitWritingMsgPage
+================
+*/
+#ifdef NON_MATCHING // 004029b0 ExitWritingMsgPage__11ccThBBSCtrlFv
+void ccThBBSCtrl::ExitWritingMsgPage()
+{
+    ccBBSMsgObj *pmsg;                       // v0
+    ccBBSThreadObj *pth;                     // s0
+    int index;                               // a0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::InitThreadPage
+================
+*/
+#ifdef NON_MATCHING // 00402a90 InitThreadPage__11ccThBBSCtrlFv
+void ccThBBSCtrl::InitThreadPage()
+{
+    int i;                                   // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::DrawThreadPage
+================
+*/
+#ifdef NON_MATCHING // 00402b30 DrawThreadPage__11ccThBBSCtrlFv
+void ccThBBSCtrl::DrawThreadPage()
+{
+    ccKanji *kanjiTmp;                       // s3
+    int y;                                   // s2
+    int maxLine;                             // s6
+    int startLine;                           // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::InitMessagePage
+================
+*/
+#ifdef NON_MATCHING // 00403050 InitMessagePage__11ccThBBSCtrlFv
+void ccThBBSCtrl::InitMessagePage()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::DrawMessagePage
+================
+*/
+#ifdef NON_MATCHING // 00403060 DrawMessagePage__11ccThBBSCtrlFv
+void ccThBBSCtrl::DrawMessagePage()
+{
+    int thLine;                              // s6
+    ccKanji *kanjiTmp;                       // s4
+    int y;                                   // v0
+    int extraLines;                          // s2
+    int maxLine;                             // s7
+    int startLine;                           // s3
+    int sbPos;                               // s2
+    ccBBSMsgObj *pmsg;                       // s2
+    ccBBSThreadObj *pth;                     // s1
+    int dateY;                               // s0
+    int dateX;                               // a0
+    int my;                                  // v0
+    int mx;                                  // v0
+    int vly;                                 // v0
+    int vlx;                                 // v0
+    int ty;                                  // v0
+    int tx;                                  // v0
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::SelectMessage
+================
+*/
+#ifdef NON_MATCHING // 004038d0 SelectMessage__11ccThBBSCtrlFv
+void ccThBBSCtrl::SelectMessage()
+{
+    ccBBSThreadObj *pth;                     // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThBBSCtrl::ShowMessage
+================
+*/
+#ifdef NON_MATCHING // 00403b30 ShowMessage__11ccThBBSCtrlFv
+void ccThBBSCtrl::ShowMessage()
+{
+    ccKanji *kanjiTmp;                       // v0
+    int my;                                  // s3
+    int msgLine;                             // s2
+    int lastLine;                            // s1
+    int startLine;                           // v0
+    int rmax;                                // v0
+    int rmin;                                // v0
+    int ty;                                  // v0
+    int tx;                                  // v0
+    int i;                                   // v0
+    ccBBSMsgObj *pmsg;                       // s0
+    ccBBSThreadObj *pth;                     // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBBSThreadObj::ccBBSThreadObj
+================
+*/
+#ifdef NON_MATCHING // 00403f30 __ct__14ccBBSThreadObjFv
+ccBBSThreadObj::ccBBSThreadObj()
+{
+    int i;                                   // v1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBBSThreadObj::~ccBBSThreadObj
+================
+*/
+#ifdef NON_MATCHING // 00403f70 __dt__14ccBBSThreadObjFv
+ccBBSThreadObj::~ccBBSThreadObj()
+{
+    ccBBSMsgObj *p;                          // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBBSThreadObj::Init
+================
+*/
+#ifdef NON_MATCHING // 00404050 Init__14ccBBSThreadObjFP15ccBBSThreadListi
+void ccBBSThreadObj::Init( ccBBSThreadList *th, int logic )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBBSThreadObj::CreateViewTbl
+================
+*/
+#ifdef NON_MATCHING // 004040a0 CreateViewTbl__14ccBBSThreadObjFv
+void ccBBSThreadObj::CreateViewTbl()
+{
+    ccBBSMsgObj *p;                          // v0
+    int state;                               // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBBSThreadObj::BbsCheck
+================
+*/
+#ifdef NON_MATCHING // 004041f0 BbsCheck__14ccBBSThreadObjFv
+int ccBBSThreadObj::BbsCheck()
+{
+    int i;                                   // a2
+    ccBBSMsgObj * *tbl;                      // a1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBBSMsgObj::ccBBSMsgObj
+================
+*/
+#ifdef NON_MATCHING // 00404270 __ct__11ccBBSMsgObjFv
+ccBBSMsgObj::ccBBSMsgObj()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBBSMsgObj::~ccBBSMsgObj
+================
+*/
+#ifdef NON_MATCHING // 004042a0 __dt__11ccBBSMsgObjFv
+ccBBSMsgObj::~ccBBSMsgObj()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBBSMsgObj::Init
+================
+*/
+#ifdef NON_MATCHING // 00404310 Init__11ccBBSMsgObjFP14ccBBSThreadObjiP12ccBBSMsgListi
+void ccBBSMsgObj::Init( ccBBSThreadObj *parent, int logic, ccBBSMsgList *list, int state )
+{
+    int buffsize;                            // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBBSMsgObj::_SetupTimeIdolMessage
+================
+*/
+#ifdef NON_MATCHING // 00404490 _SetupTimeIdolMessage__11ccBBSMsgObjFv
+void ccBBSMsgObj::_SetupTimeIdolMessage()
+{
+    int i;                                   // s1
+    int rank;                                // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBBSMsgObj::GetLineLengthNoColor
+================
+*/
+#ifdef NON_MATCHING // 00404610 GetLineLengthNoColor__11ccBBSMsgObjFi
+int ccBBSMsgObj::GetLineLengthNoColor( int line )
+{
+    int len;                                 // v0
+    int cnt;                                 // s1
+    int i;                                   // a2
+    char *sentence;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBBSMsgObj::GetLineText
+================
+*/
+#ifdef NON_MATCHING // 00404720 GetLineText__11ccBBSMsgObjFi
+char *ccBBSMsgObj::GetLineText( int line )
+{
+    int i;                                   // a2
+    char *tmp;                               // a0
+    char *start;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBBSMsgObj::SetSaveState
+================
+*/
+#ifdef NON_MATCHING // 00404770 SetSaveState__11ccBBSMsgObjFi
+void ccBBSMsgObj::SetSaveState( int state )
+{
+    int msgNum;                              // v0
+    int thNum;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccScrollBar::ccScrollBar
+================
+*/
+#ifdef NON_MATCHING // 00404820 __ct__11ccScrollBarFv
+ccScrollBar::ccScrollBar()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccScrollBar::~ccScrollBar
+================
+*/
+#ifdef NON_MATCHING // 00404830 __dt__11ccScrollBarFv
+ccScrollBar::~ccScrollBar()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccScrollBar::Init
+================
+*/
+#ifdef NON_MATCHING // 00404880 Init__11ccScrollBarFiii
+void ccScrollBar::Init( int sPos, int sLength, int nPage )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccScrollBar::SetRange
+================
+*/
+#ifdef NON_MATCHING // 004048a0 SetRange__11ccScrollBarFii
+void ccScrollBar::SetRange( int lmin, int lmax )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccScrollBar::SetPos
+================
+*/
+#ifdef NON_MATCHING // 00404900 SetPos__11ccScrollBarFi
+void ccScrollBar::SetPos( int lpos )
+{
+    // TODO
+}
+#endif
+
