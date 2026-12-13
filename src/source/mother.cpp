@@ -3,6 +3,67 @@
 #include "source/camera.h"
 #include "source/mother.h"
 #include "source/sdmng.h"
+#include "source/filelib.h"
+#include "source/demo.h"
+#include "source/desktop.h"
+#include "source/entctrl.h"
+#include "source/evmng.h"
+#include "source/pgbreed.h"
+#include "source/spc.h"
+#include "source/toppage.h"
+#include "source/world_man.h"
+
+static ccFileList cmnFileList[7] =
+{
+    { 0, "XASC00.CCS" },
+    { 0, "XNOTE.CCS" },
+    { 0, "XDL_LOAD.CCS" },
+    { 0, "XDL_TIT.CCS" },
+    { 0, "XALLOW0.CCS" },
+    { 1, "XWINDOW.CCS" },
+    { -1, 0 },
+};
+
+static ccFileList gcmnFileList[32] =
+{
+    { 1, "XWIN_BG.CCS" },
+    { 5, "XWIN_VIR.CCS" },
+    { 5, "XWIN_F00.CCS" },
+    { 9, "CTU1BODY.CCS" },
+    { 6, "DRAIN.CCS" },
+    { 6, "PARTICLE.CCS" },
+    { 6, "X104.CCS" },
+    { 6, "X204.CCS" },
+    { 6, "X304.CCS" },
+    { 6, "X404.CCS" },
+    { 6, "X504.CCS" },
+    { 6, "X604.CCS" },
+    { 6, "X704.CCS" },
+    { 6, "X703.CCS" },
+    { 6, "X705.CCS" },
+    { 6, "X706.CCS" },
+    { 8, "ctu0ski2" },
+    { 8, "ctu0ski3" },
+    { 8, "ctu0ski4" },
+    { 8, "cbu0ski2" },
+    { 8, "cbu0ski3" },
+    { 8, "cbu0ski4" },
+    { 8, "cha0ski2" },
+    { 8, "cha0ski3" },
+    { 8, "cha0ski4" },
+    { 8, "cla0ski2" },
+    { 8, "cla0ski3" },
+    { 8, "cla0ski4" },
+    { 8, "chb0ski2" },
+    { 8, "chb0ski3" },
+    { 8, "chb0ski4" },
+    { -1, 0 },
+};
+
+// single-entry file lists, one stream file each
+ccFileList strcmnFileList = { 1, "STR8000E.CCS" };
+ccFileList datadrainFileList = { 1, "STR8001E.CCS" };
+ccFileList happyakuyujunFileList = { 1, "STR8800E.CCS" };
 
 /*
 ================
@@ -367,132 +428,175 @@ void ccThExecuteStream( ccTscb *tscb )
 ccSetFileListCmn
 ================
 */
-#ifdef NON_MATCHING // 00169610 ccSetFileListCmn__Fv
 void ccSetFileListCmn()
 {
-    // TODO
+    ccInitFileList();
+    ccAddFileList( cmnFileList );
 }
-#endif
 
 /*
 ================
 ccSetFileListGcmn
 ================
 */
-#ifdef NON_MATCHING // 00169640 ccSetFileListGcmn__Fv
 void ccSetFileListGcmn()
 {
-    // TODO
+    ccInitFileList();
+    ccAddFileList( cmnFileList );
+    ccAddFileList( gcmnFileList );
+    ccAddFileListOne( &strcmnFileList );
 }
-#endif
 
 /*
 ================
 ccSetFileListTown
 ================
 */
-#ifdef NON_MATCHING // 00169690 ccSetFileListTown__Fv
 void ccSetFileListTown()
 {
-    // TODO
+    ccInitFileList();
+    ccAddFileList( cmnFileList );
+    ccAddFileList( gcmnFileList );
+    ccAddFileListOne( &strcmnFileList );
+    ccRegisterEventMng( 0 );
+    ccAddRequestFileListEntry();
+    ccAddRequestFileListSpc();
+    ccAddRequestFileListInu();
+    worldman->RequestCCS( 0 );
+    ccAddFileListOne( &happyakuyujunFileList );
 }
-#endif
 
 /*
 ================
 ccSetFileListTownDel
 ================
 */
-#ifdef NON_MATCHING // 00169720 ccSetFileListTownDel__Fv
 void ccSetFileListTownDel()
 {
-    // TODO
+    ccInitFileList();
+    ccAddFileList( cmnFileList );
+    ccAddFileList( gcmnFileList );
+    ccAddFileListOne( &strcmnFileList );
+    ccRegisterEventMng( 1 );
+    ccAddRequestFileListEntry();
+    worldman->RequestCCS( 0 );
+    ccAddFileListOne( &happyakuyujunFileList );
 }
-#endif
 
 /*
 ================
 ccSetFileListField
 ================
 */
-#ifdef NON_MATCHING // 001697a0 ccSetFileListField__Fv
 void ccSetFileListField()
 {
-    // TODO
+    ccInitFileList();
+    ccAddFileList( cmnFileList );
+    ccAddFileList( gcmnFileList );
+    ccAddFileListOne( &strcmnFileList );
+    ccRegisterEventMng( 0 );
+    ccAddRequestFileListEntry();
+    ccAddRequestFileListSpc();
+    worldman->RequestCCS( 1 );
+    ccAddFileListOne( &datadrainFileList );
 }
-#endif
 
 /*
 ================
 ccSetFileListFieldDel
 ================
 */
-#ifdef NON_MATCHING // 00169830 ccSetFileListFieldDel__Fv
 void ccSetFileListFieldDel()
 {
-    // TODO
+    ccInitFileList();
+    ccAddFileList( cmnFileList );
+    ccAddFileList( gcmnFileList );
+    ccAddFileListOne( &strcmnFileList );
+    ccRegisterEventMng( 1 );
+    ccAddRequestFileListEntry();
+    worldman->RequestCCS( 1 );
+    ccAddFileListOne( &datadrainFileList );
 }
-#endif
 
 /*
 ================
 ccSetFileListDungeon
 ================
 */
-#ifdef NON_MATCHING // 001698b0 ccSetFileListDungeon__Fv
 void ccSetFileListDungeon()
 {
-    // TODO
+    ccInitFileList();
+    ccAddFileList( cmnFileList );
+    ccAddFileList( gcmnFileList );
+    ccAddFileListOne( &strcmnFileList );
+    ccRegisterEventMng( 0 );
+    ccAddRequestFileListEntry();
+    ccAddRequestFileListSpc();
+    worldman->RequestCCS( 2 );
+    ccAddFileListOne( &datadrainFileList );
 }
-#endif
 
 /*
 ================
 ccSetFileListDungeonDel
 ================
 */
-#ifdef NON_MATCHING // 00169940 ccSetFileListDungeonDel__Fv
 void ccSetFileListDungeonDel()
 {
-    // TODO
+    ccInitFileList();
+    ccAddFileList( cmnFileList );
+    ccAddFileList( gcmnFileList );
+    ccAddFileListOne( &strcmnFileList );
+    ccRegisterEventMng( 1 );
+    ccAddRequestFileListEntry();
+    worldman->RequestCCS( 2 );
+    ccAddFileListOne( &datadrainFileList );
 }
-#endif
 
 /*
 ================
 ccSetFileListDemo
 ================
 */
-#ifdef NON_MATCHING // 001699c0 ccSetFileListDemo__Fv
-static void ccSetFileListDemo()
+void ccSetFileListDemo()
 {
-    // TODO
+    ccInitFileList();
+    ccAddFileList( cmnFileList );
+    ccAddFileList( gcmnFileList );
+    ccAddFileListOne( &strcmnFileList );
+    ccAddRequestFileListDemo();
 }
-#endif
 
 /*
 ================
 ccSetFileListDesktop
 ================
 */
-#ifdef NON_MATCHING // 00169a20 ccSetFileListDesktop__Fv
-static void ccSetFileListDesktop()
+void ccSetFileListDesktop()
 {
-    // TODO
+    ccInitFileList();
+    ccAddFileList( cmnFileList );
+    ccAddFileList( gcmnFileList );
+    ccAddFileListOne( &strcmnFileList );
+    ccAddRequestFileListDesktop();
+    ccAddFileListOne( &strcmnFileList );
+    ccAddFileListOne( &datadrainFileList );
+    ccAddFileListOne( &happyakuyujunFileList );
 }
-#endif
 
 /*
 ================
 ccSetFileListToppage
 ================
 */
-#ifdef NON_MATCHING // 00169aa0 ccSetFileListToppage__Fv
-static void ccSetFileListToppage()
+void ccSetFileListToppage()
 {
-    // TODO
+    ccInitFileList();
+    ccAddFileList( cmnFileList );
+    ccAddFileList( gcmnFileList );
+    ccAddFileListOne( &strcmnFileList );
+    ccAddRequestFileListToppage();
 }
-#endif
 
 // __sinit_mother.cpp: the compiler's static initializer for this unit's globals
 
