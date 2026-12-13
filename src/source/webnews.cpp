@@ -1,6 +1,6 @@
 // webnews.cpp -- TODO: one-line purpose
 
-// no header of its own: include what its functions use
+#include "source/webnews.h"
 
 /*
 ================
