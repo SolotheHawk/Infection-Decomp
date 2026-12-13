@@ -10,6 +10,7 @@
 #include "source/effect2.h"
 #include "source/efftblB.h"
 #include "source/gamectrl.h"
+#include "source/eventarea.h"
 #include "source/menu.h"
 #include "source/particle.h"
 #include "source/party.h"
@@ -597,7 +598,54 @@ kyviaCore::ActionStart_K
 #ifdef NON_MATCHING // 004df590 ActionStart_K__9kyviaCoreFv
 void kyviaCore::ActionStart_K()
 {
-    // TODO
+    ccEntryCmnd( this );
+    switch ( KyviaLV )
+    {
+    case 1:
+        DmgWait = 800;
+        break;
+    case 2:
+        if ( DeadCount != 0 )
+        {
+            DmgWait = maxHP * 0.2f;
+        }
+        else
+        {
+            DmgWait = maxHP * 0.25f;
+        }
+        break;
+    case 3:
+        if ( DeadCount == 0 )
+        {
+            DmgWait = maxHP * 0.3f;
+        }
+        else if ( DeadCount == 1 )
+        {
+            DmgWait = maxHP * 0.2f;
+        }
+        else
+        {
+            DmgWait = maxHP * 0.18f;
+        }
+        break;
+    case 4:
+        if ( DeadCount == 0 )
+        {
+            DmgWait = maxHP * 0.3f;
+        }
+        else if ( DeadCount == 1 )
+        {
+            DmgWait = maxHP * 0.25f;
+        }
+        else
+        {
+            DmgWait = maxHP * 0.22f;
+        }
+        break;
+    case 5:
+        DmgWait = 900;
+        break;
+    }
 }
 #endif
 
@@ -606,18 +654,46 @@ void kyviaCore::ActionStart_K()
 kyviaCore::KyviaExModeOn
 ================
 */
-#ifdef NON_MATCHING // 004df880 KyviaExModeOn__9kyviaCoreFv
 void kyviaCore::KyviaExModeOn()
 {
-    int sn;                                  // s2
-    kyviaGomora *slv;                        // s1
-    int i;                                   // s0
-    ccDummyPosChunk *dmy;                    // v0
-    float dummypos[4];                       // sp+96
-    float OffSetPos[4];                      // sp+80
-    // TODO
+    float OffSetPos[4];
+    float dummypos[4];
+    ccDummyPosChunk *dmy;
+    int i;
+    kyviaGomora *slv;
+    int sn;
+
+    KyviaExFlg = 1;
+    CoreState = 10;
+    Alpha = 1.0f;
+    OffDraw();
+    ccVu0ClearVector( pos );
+    ccVu0ClearVector( OffSetPos );
+    ccVu0ClearVector( dummypos );
+    OffSetPos[1] = -700.0f;
+    OffSetPos[2] = 900.0f;
+    dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+    sceVu0AddVector( dummypos, dummypos, OffSetPos );
+    sceVu0CopyVector( pos, dummypos );
+    ccVu0ClearVector( dirc );
+    ChangeAction( 0, 1, 4 );
+    GomoraKpos[0] = 190.0f;
+    GomoraKpos[1] = -2154.0f;
+    GomoraKpos[2] = 950.0f;
+    GomoraKpos[3] = 1.0f;
+    for ( i = 0; i < 4; i++ )
+    {
+        if ( slaveNum[i] )
+        {
+            slv = (kyviaGomora *)slaveCtrl[i];
+            for ( sn = 0; sn < slaveNum[i]; sn++ )
+            {
+                slv->KyviaExModeOn_G();
+                slv++;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
