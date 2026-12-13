@@ -15,11 +15,11 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin measures -->
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **1,612 of 4,467 (36.09%)** | 540,688 (19.42%) |
-| byte-exact (including the matches above) | 1,612 | 540,688 (19.42%) |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **1,614 of 4,467 (36.13%)** | 543,756 (19.53%) |
+| byte-exact (including the matches above) | 1,614 | 543,756 (19.53%) |
 | byte-exact but held back (`MATCH-PENDING`, kept parked) | 20 | |
 
-- **Byte gate:** `GATE OK`, 540,688 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 543,756 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
 - **Data check:** all 805 data objects the build defines match retail's.
 - **Units:** 117 of 198 have source. The rest still come from the retail bytes.
@@ -120,8 +120,8 @@ Two project rulings shape that:
   [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger)'s pass tracing: this compiler build contains the
   same trace hooks.
 <!-- figures:begin parked -->
-- **Parked work.** 202 functions are parked: 20 byte-exact but `MATCH-PENDING`, 128 written walls and 54 not yet
-  written (40 in `boss03.cpp`, 13 in `libcc3d.cpp`, one in `mpeg.cpp`). `tools/scripts/walls` lists each with its class and reason.
+- **Parked work.** 200 functions are parked: 20 byte-exact but `MATCH-PENDING`, 134 written walls and 46 not yet
+  written (40 in `boss03.cpp`, five in `libcc3d.cpp`, one in `mpeg.cpp`). `tools/scripts/walls` lists each with its class and reason.
 - **Unwritten units.** 81 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
 <!-- figures:end parked -->
 
