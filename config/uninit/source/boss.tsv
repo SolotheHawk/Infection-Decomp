@@ -1,3 +1,4 @@
 # source/boss.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
 # symbol	constants, numbered as `uninit` numbers them
 EndStageEffect__6ccBossFRiii	3
+InitStageEffect__6ccBossFv	2,3,5,7,8,9

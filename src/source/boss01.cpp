@@ -1268,7 +1268,6 @@ void ccBoss01::OnDataDrainAtk()
 ccBoss01::OnMagicAtk
 ================
 */
-#ifdef NON_MATCHING // 0047e6a0 OnMagicAtk__8ccBoss01Fv OPEN: 182 of 498 words, size: retail keeps the new ccLayer in a stack slot (sp+220) through the inline constructor (frame 224 for 208), the same wall as WORLD_MAN::GO; the rest of the body matches
 void ccBoss01::OnMagicAtk()
 {
     switch ( actProccess )
@@ -1444,4 +1443,3 @@ void ccBoss01::OnMagicAtk()
         break;
     }
 }
-#endif

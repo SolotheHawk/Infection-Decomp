@@ -1025,7 +1025,6 @@ int ccBoss04::OnMeteoSworm()
 ccBoss04::OnIceBreak
 ================
 */
-#ifdef NON_MATCHING // 00494560 OnIceBreak__8ccBoss04Fv OPEN: 169 of 472 words, size/frame: retail keeps the new ccLayer in a stack slot (sp+220) through the inline constructor (frame 224 for 208), the same wall as ccBoss01::OnMagicAtk and WORLD_MAN::GO; the rest of the body is written
 int ccBoss04::OnIceBreak()
 {
     switch ( actSubProccess )
@@ -1176,7 +1175,6 @@ int ccBoss04::OnIceBreak()
     }
     return 0;
 }
-#endif
 
 /*
 ================
