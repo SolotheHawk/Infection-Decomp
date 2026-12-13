@@ -619,28 +619,169 @@ void ccBoss04::OnThinkDrain()
     moveSpd = 0;
 }
 
+// invented name: starts prediction text id and puts it in front of the camera
+static inline void ccStartPredText( PRED_TEXT *txt, int id )
+{
+    char *anmTbl[4] = { "ANM_ex41txt1", "ANM_ex41txt2", "ANM_ex41txt4",
+                        "ANM_ex41txt3" };
+    float tp[4];
+    float tr[4];
+    float offset[4];
+    float mat[4][4];
+    float dirc;
+
+    txt->anmText.SetAnm( ccStream::GetCCSAdrs( "x41" ), anmTbl[id], 0 );
+    txt->anmText.SetRenderState( (CC_RENDER_STATE_TYPE)0, 0 );
+    cameraGetPos( tp, camID );
+    tp[3] = 1.0f;
+    cameraGetRot( tr, camID );
+    tr[3] = 1.0f;
+    ccTransPosW2P( tp, tp );
+    ccTransPosW2P( tr, tr );
+    dirc = ccGetDirc( tp, tr );
+    ccVu0ClearVector( offset );
+    sceVu0CopyVector( txt->pos, tp );
+    offset[0] = 1000.0f;
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixZ( mat, mat, dirc );
+    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+    sceVu0ApplyMatrix( offset, mat, offset );
+    sceVu0AddVector( txt->pos, txt->pos, offset );
+    ccTransPosP2W( txt->pos, txt->pos );
+    int voiceTbl[4] = { 0, 1, 3, 2 };
+
+    ccEvVoiceRequest( -40, voiceTbl[id] );
+}
+
 /*
 ================
 ccBoss04::OnThinkPrediction
 ================
 */
-#ifdef NON_MATCHING // 00493370 OnThinkPrediction__8ccBoss04Fv
 void ccBoss04::OnThinkPrediction()
 {
-    int i;                                   // s0
-    int idTbl[4];                            // sp+160
-    ccChar *ch;                              // v0
-    float offset[4];                         // sp+144
-    float d[4];                              // sp+128
-    float vp[4];                             // sp+112
-    // ccChar *ch;                              // s0
-    int anmEnd;                              // v0
-    // float vp[4];                             // sp+96
-    float cp[4];                             // sp+80
-    int cnt;                                 // v0
-    // TODO
+    int cnt;
+    float cp[4];
+    float vp[4];
+
+    cnt = actCount++;
+    switch ( actProccess )
+    {
+    case 0:
+        if ( cnt == 0 )
+        {
+            targetChar = SelectTarget( 0, 999999.0f );
+            if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+            {
+                ExecPattern( 2, -1, 0, 0 );
+            }
+            else
+            {
+                CalcTargetInfo();
+                LockPlayer( 0 );
+                EraseCmndTarget();
+                sceVu0CopyVector( vp, pos );
+                vp[2] = 300.0f;
+                ccCalcOffsetPos( cp, pos, targetDirc, 1500.0f, 50.0f );
+                changeCamera( 3 );
+                cameraSetPos( cp, camID );
+                cameraSetView( vp, camID );
+            }
+        }
+        else if ( cnt >= 45 )
+        {
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            m_stageEffId = BeginStageEffect( 0x64000000, 15, 15, 30000 );
+            m_predId = ccSys->count & 3;
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 1:
+        if ( cnt >= 15 )
+        {
+            ccEvVoiceStop();
+            actProccess++;
+        }
+        break;
+    case 2:
+        ccStartPredText( &m_predTxt, m_predId );
+        actProccess++;
+        break;
+    case 3:
+    {
+        int anmEnd;
+        ccChar *ch;
+        float vp[4];
+        float d[4];
+        float offset[4];
+
+        cameraGetRot( m_predTxt.dirc, camID );
+        anmEnd = m_predTxt.anmText.AnimateForward();
+        ccLayer::active = m_predTxt.layer;
+        m_predTxt.anmText.Draw();
+        worldman->SetActiveLayer( 0 );
+        if ( anmEnd )
+        {
+            ch = SelectTarget( 0, 999999.0f );
+            if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
+            {
+                targetChar = ch;
+                CalcTargetInfo();
+                sceVu0CopyVector( vp, ch->pos );
+                ccVu0ClearVector( d );
+                ccVu0ClearVector( offset );
+                d[2] = targetDirc;
+                offset[0] = 1500.0f;
+                offset[2] = 100.0f;
+                vp[2] += 200.0f;
+                OnMagicCamera( vp, d, offset, 3 );
+            }
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    }
+    case 4:
+        if ( cnt == 0 )
+        {
+            int idTbl[4] = { 171, 170, 173, 169 };
+            int i;
+            ccChar *ch;
+
+            for ( i = 0; i < 3; i++ )
+            {
+                ch = ccPartyManager.memberChar[i];
+                if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
+                {
+                    ccItemSkillCompel( this, ch, idTbl[m_predId], 0 );
+                }
+            }
+        }
+        else if ( cnt == 60 )
+        {
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 5:
+        EndStageEffect( m_stageEffId, 0x64000000, 15 );
+        actProccess++;
+        actCount = 0;
+        break;
+    case 6:
+        if ( actCount++ == 15 )
+        {
+            ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+            UnlockPlayer();
+            EntryCmndTarget();
+            changeCamera( 2 );
+            OffMagicCamera( 0 );
+            ChangeNextPattern();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
