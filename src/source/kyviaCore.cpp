@@ -299,10 +299,8 @@ static inline void kyviaCoreCopyPos( kyviaCore *b, ccChar *ch )
 kyviaCore::kyviaCore
 ================
 */
-#ifdef NON_MATCHING // 004ddcc0 __ct__9kyviaCoreFv OPEN: 28 of 116 words, register/schedule: retail stores ff.param = 0 before the t member's inline ctor, i.e. ccParticleForceField has an inline ctor (particle.h, orchestrator); here it runs last
 kyviaCore::kyviaCore()
 {
-    ff.param = 0;
     InitData();
     OffDraw();
     kyviaCoreCopyPos( this, plw.pw );
@@ -316,7 +314,6 @@ kyviaCore::kyviaCore()
     t.transparency = 0.5f;
     t.transSpd = -0.02f;
 }
-#endif
 
 /*
 ================
@@ -729,19 +726,12 @@ void kyviaCore::StartInit()
     ConeVoiceCou = 0;
 }
 
-// invented name: ties a generator to a position
-static inline void SyncGenPos( ccParticleGenerator *g, float *p )
-{
-    g->syncPosType = 0;
-    g->syncPos = p;
-}
-
 /*
 ================
 kyviaCore::ActionStart
 ================
 */
-#ifdef NON_MATCHING // 004df0d0 ActionStart__9kyviaCoreFv OPEN: 19 of 301 words, register/schedule: the pauseFlag blocks and the KyviaLV load take t0/a3/a2 and a2 in retail, a2/a1/a0 and a0 here; SyncGenPos is a stand-in for a ccParticleGenerator method (invented name)
+#ifdef NON_MATCHING // 004df0d0 ActionStart__9kyviaCoreFv OPEN: 19 of 301 words, register/schedule: the pauseFlag blocks and the KyviaLV load take t0/a3/a2 and a2 in retail, a2/a1/a0 and a0 here
 void kyviaCore::ActionStart()
 {
     float OffSet[4];
@@ -752,11 +742,11 @@ void kyviaCore::ActionStart()
         ccVu0ClearVector( OffSet );
         OffSet[2] = 250.0f;
         Aura = new ccParticleGenerator( &CoreGenerator[7], &CoreGeneratorForceField[3], 0, 0, 0 );
-        SyncGenPos( Aura, pos );
+        Aura->SyncPos( pos );
         sceVu0CopyVector( Aura->offset, OffSet );
         startParticleGenerator( Aura );
         Aura2 = new ccParticleGenerator( &CoreGenerator[8], &CoreGeneratorForceField[3], 0, 0, 0 );
-        SyncGenPos( Aura2, pos );
+        Aura2->SyncPos( pos );
         sceVu0CopyVector( Aura2->offset, OffSet );
         startParticleGenerator( Aura2 );
     }
@@ -2085,14 +2075,6 @@ void kyviaCore::EntryGomora()
 kyviaCore::StartGomora
 ================
 */
-#ifdef NON_MATCHING // 004e2eb0 StartGomora__9kyviaCoreFv MATCH-PENDING: byte-exact only with an inline helper (invented name StartOne, a kyviaGomora method: timeFlg = 1, state = 1) that belongs in kyviaGomora.h
-// invented name
-static inline void StartOne( kyviaGomora *g )
-{
-    g->timeFlg = 1;
-    g->state = 1;
-}
-
 void kyviaCore::StartGomora()
 {
     kyviaGomora *slv;
@@ -2100,10 +2082,9 @@ void kyviaCore::StartGomora()
     slv = (kyviaGomora *)slaveCtrl[0];
     if ( slv[NowGomoraNum].GetAttribute() != 4 )
     {
-        StartOne( slv + NowGomoraNum );
+        ( slv + NowGomoraNum )->StartOne();
     }
 }
-#endif
 
 /*
 ================

@@ -28,6 +28,8 @@ public:
     void ParticleDelete();
     ccParticleGenerator( ccParticleGeneratorParam *p, ccParticleForceFieldParam *f1, ccParticleForceFieldParam *f2, ccParticleForceFieldParam *f3, ccParticleForceFieldParam *f4 );
     void *Generate();
+    // invented name: ties the generator to a position (retail inlines it in kyviaCore::ActionStart)
+    void SyncPos( float *p ) { syncPosType = 0; syncPos = p; }
 
     ccParticleGeneratorParam *param;             // 0x00
     unsigned char distSW : 1;                    // 0x04
@@ -134,6 +136,8 @@ public:
 class ccParticleForceField
 {   // size 0x30
 public:
+    // inline constructor (retail has no out-of-line copy): kyviaCore's constructor stores the param first
+    ccParticleForceField() { param = 0; }
     int Calc( void *p );
 
     ccParticleForceFieldParam *param;            // 0x00
