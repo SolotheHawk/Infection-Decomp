@@ -302,7 +302,6 @@ void ccBossAfterImageEx::Release()
 ccBossAfterImageEx::Draw
 ================
 */
-#ifdef NON_MATCHING // 0045b980 Draw__18ccBossAfterImageExFv OPEN: 5 of 219 words, register/schedule: the manager (v1) and the shadow packet (v0) take other registers around the ccDrawEnv::active load
 int ccBossAfterImageEx::Draw()
 {
     ccAnm *anm;
@@ -383,7 +382,7 @@ int ccBossAfterImageEx::Draw()
         ccDrawEnv::active->SetFogBlend( colorAlpha, color );
     }
     mngr = m_mngr;
-    ccDrawEnv::active->shadowPacket = worldman->shadow;
+    ccDrawEnv::active->SetShadowPacket( worldman->shadow );
     ccDrawEnv::active->shadowLength = mngr->m_shadowLength;
     ccDrawEnv::active->shadowAlpha = 0;
     anm = &m_anm;
@@ -403,7 +402,6 @@ int ccBossAfterImageEx::Draw()
     eai->transparency = transparency;
     return 1;
 }
-#endif
 
 /*
 ================
