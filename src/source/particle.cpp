@@ -851,14 +851,32 @@ ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
 ccConditionEffect::~ccConditionEffect
 ================
 */
-#ifdef NON_MATCHING // 001c2360 __dt__17ccConditionEffectFv
 ccConditionEffect::~ccConditionEffect()
 {
-    ccEffect *ep;                            // v0
-    int i;                                   // s0
-    // TODO
+    int i;
+    ccEffect *ep;
+
+    for ( i = 0; i < 5; i++ )
+    {
+        if ( gene[i] )
+        {
+            if ( now == 0 )
+            {
+                gene[i]->ParticleKill();
+            }
+            else if ( now == -1 )
+            {
+                gene[i]->ParticleDelete();
+            }
+            gene[i] = 0;
+        }
+    }
+    ep = (ccEffect *)eff;
+    if ( ep && effSN == ep->sn )
+    {
+        ep->endFlag = 1;
+    }
 }
-#endif
 
 /*
 ================
@@ -868,8 +886,10 @@ setConditionEffect
 #ifdef NON_MATCHING // 001c24a0 setConditionEffect__FP6ccChar
 ccConditionEffect *setConditionEffect( ccChar *cp )
 {
-    ccConditionEffect *ep;                   // v0
-    // TODO
+    ccConditionEffect *ep;
+
+    ep = new ccConditionEffect( cp, cp->conditionNum );
+    return ep;
 }
 #endif
 
@@ -878,24 +898,28 @@ ccConditionEffect *setConditionEffect( ccChar *cp )
 killConditionEffect
 ================
 */
-#ifdef NON_MATCHING // 001c24f0 killConditionEffect__FP17ccConditionEffect
 void killConditionEffect( ccConditionEffect *ep )
 {
-    // TODO
+    if ( ep )
+    {
+        ep->now = 0;
+        delete ep;
+    }
 }
-#endif
 
 /*
 ================
 deleteConditionEffect
 ================
 */
-#ifdef NON_MATCHING // 001c2520 deleteConditionEffect__FP17ccConditionEffect
 void deleteConditionEffect( ccConditionEffect *ep )
 {
-    // TODO
+    if ( ep )
+    {
+        ep->now = -1;
+        delete ep;
+    }
 }
-#endif
 
 /*
 ================
