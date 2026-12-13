@@ -212,12 +212,40 @@ void kyviaCore::KyviaExModeOn()
 kyviaCore::CoreVoice
 ================
 */
-#ifdef NON_MATCHING // 004dfa70 CoreVoice__9kyviaCoreFi
 void kyviaCore::CoreVoice( int Mode )
 {
-    // TODO
+    ConeVoiceCou++;
+    if ( Mode != 0 )
+    {
+        if ( ConeVoiceCou == 1 )
+        {
+            ccSeOn3DNote( 193, pos, 58 );
+        }
+        if ( ConeVoiceCou == 5 )
+        {
+            ccSeOn3DNote( 194, pos, 64 );
+        }
+        if ( ConeVoiceCou == 12 )
+        {
+            ccSeOn3DNote( 193, pos, 57 );
+        }
+    }
+    else
+    {
+        if ( ConeVoiceCou == 1 )
+        {
+            ccSeOn3DNote( 193, pos, 56 );
+        }
+        if ( ConeVoiceCou == 5 )
+        {
+            ccSeOn3DNote( 194, pos, 60 );
+        }
+        if ( ConeVoiceCou == 12 )
+        {
+            ccSeOn3DNote( 193, pos, 58 );
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -281,29 +309,64 @@ void kyviaCore::ChangeAttribute()
 kyviaCore::CharHoldON
 ================
 */
-#ifdef NON_MATCHING // 004e0300 CharHoldON__9kyviaCoreFPfii
 void kyviaCore::CharHoldON( float *Vec, int RangeX, int RangeY )
 {
-    int i;                                   // s0
-    float pos[4];                            // sp+128
-    float Y;                                 // sp+144
-    float X;                                 // $f20
-    ccChar *ch;                              // v0
-    // TODO
+    ccChar *ch;
+    float X;
+    float Y;
+    float pos[4];
+    int i;
+
+    for ( i = 0; i < 3; i++ )
+    {
+        ch = ccPartyManager.memberChar[i];
+        if ( ccCheckTarget( ch ) )
+        {
+            sceVu0CopyVector( pos, ch->pos );
+            X = fabs( pos[0] - Vec[0] );
+            Y = fabs( pos[1] - Vec[1] );
+            if ( X < RangeX && Y < RangeY )
+            {
+                ch->EntryAffect( this, 5, -1, 0, 0 );
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 kyviaCore::FadeCore
 ================
 */
-#ifdef NON_MATCHING // 004e0470 FadeCore__9kyviaCoreFv
 void kyviaCore::FadeCore()
 {
-    // TODO
+    if ( timeFlg == 0.0f )
+    {
+        switch ( CoreState )
+        {
+        case 7:
+            Alpha += 0.05f;
+            if ( Alpha > 1.0f )
+            {
+                timeFlg = 1.0f;
+                CoreState = tempState;
+                Alpha = 1.0f;
+                FadeFlg = 1;
+                EntryCmndTarget();
+            }
+            break;
+        case 8:
+            Alpha -= 0.05f;
+            if ( Alpha < 0.0f )
+            {
+                Alpha = 0.0f;
+                FadeFlg = 1;
+                CoreState = 6;
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
