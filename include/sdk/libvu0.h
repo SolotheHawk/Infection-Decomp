@@ -25,6 +25,7 @@ void sceVu0MulMatrix( sceVu0FMATRIX m0, sceVu0FMATRIX m1, sceVu0FMATRIX m2 );
 void sceVu0Normalize( sceVu0FVECTOR v0, sceVu0FVECTOR v1 );
 void sceVu0OuterProduct( sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2 );
 void sceVu0ScaleVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1, float t );
+void sceVu0ScaleVectorXYZ( sceVu0FVECTOR v0, sceVu0FVECTOR v1, float t );
 void sceVu0AddVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2 );
 float sceVu0InnerProduct( sceVu0FVECTOR v0, sceVu0FVECTOR v1 );
 void sceVu0SubVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1, sceVu0FVECTOR v2 );
