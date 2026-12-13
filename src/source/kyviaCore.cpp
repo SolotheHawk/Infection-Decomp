@@ -8,6 +8,7 @@
 #include "source/camera.h"
 #include "source/effect.h"
 #include "source/effect2.h"
+#include "source/efftblB.h"
 #include "source/gamectrl.h"
 #include "source/particle.h"
 #include "source/party.h"
@@ -154,15 +155,35 @@ void kyviaCore::Affect()
 kyviaCore::StartInit
 ================
 */
-#ifdef NON_MATCHING // 004def50 StartInit__9kyviaCoreFv
 void kyviaCore::StartInit()
 {
-    ccParticleGenerator *gp;                 // v0
-    float InitMat[4][4];                     // sp+48
-    float InitPos[4];                        // sp+32
-    // TODO
+    ccParticleGenerator *gp;
+    float InitPos[4];
+    float InitMat[4][4];
+
+    sceVu0UnitMatrix( InitMat );
+    ccVu0ClearVector( InitPos );
+    if ( KyviaLV > 4 )
+    {
+        InitPos[1] = 500.0f;
+    }
+    else
+    {
+        InitPos[1] = 5.0f;
+    }
+    sceVu0RotMatrixZ( InitMat, InitMat, ccRandF( 3.1415927f ) );
+    sceVu0ApplyMatrix( InitPos, InitMat, InitPos );
+    sceVu0AddVector( pos, InitPos, DiscPos );
+    OnDraw();
+    gp = new ccParticleGenerator( CoreGenerator, CoreGeneratorForceField, 0, 0, 0 );
+    gp->syncPosType = 0;
+    gp->syncPos = pos;
+    startParticleGenerator( gp );
+    DeadFlg = 0;
+    timeMode = 1;
+    SetSpPoint();
+    ConeVoiceCou = 0;
 }
-#endif
 
 /*
 ================
@@ -828,12 +849,60 @@ void kyviaCore::ActionDecision()
 kyviaCore::SwitchActionPattern
 ================
 */
-#ifdef NON_MATCHING // 004e16f0 SwitchActionPattern__9kyviaCoreFv
 void kyviaCore::SwitchActionPattern()
 {
-    // TODO
+    switch ( CoreState )
+    {
+    case 0:
+        break;
+    case 4:
+        ThinkESCAPE();
+        break;
+    case 6:
+    case 7:
+    case 8:
+        return;
+    case 10:
+        break;
+    }
+    if ( KyviaExFlg == 0 )
+    {
+        if ( time > 1.0f )
+        {
+            time = 0.0f;
+            timeMode++;
+            if ( CoreState == 4 )
+            {
+                EscapeCou++;
+            }
+            ThinkLock = 1;
+        }
+        switch ( timeMode )
+        {
+        case 1:
+            MoveSpline( SpVec1, SpVec1, SpVec2, SpVec3 );
+            break;
+        case 2:
+            MoveSpline( SpVec1, SpVec2, SpVec3, SpVec4 );
+            break;
+        case 3:
+            MoveSpline( SpVec2, SpVec3, SpVec4, SpVec4 );
+            break;
+        case 4:
+            SetSpPoint();
+            timeMode = 1;
+            break;
+        }
+        if ( timeFlg )
+        {
+            time += timeCount;
+        }
+    }
+    else
+    {
+        EscapeCou = 2;
+    }
 }
-#endif
 
 /*
 ================
