@@ -593,12 +593,33 @@ void kyviaGomora::Main()
 kyviaGomora::Move
 ================
 */
-#ifdef NON_MATCHING // 004e5920 Move__11kyviaGomoraFv
+#ifdef NON_MATCHING // 004e5920 Move__11kyviaGomoraFv OPEN: 14 of 83 words, register/schedule: retail copies hitVec into bodyHit.pos as four loads through one pointer register then four stores; ours interleaves each load with its store and reaches hitVec[2] through its own pointer
 void kyviaGomora::Move()
 {
-    float hitVec[4];                         // sp+48
-    float spd;                               // sp+64
-    // TODO
+    float hitVec[4];
+    float spd;
+
+    ccTransPosW2P( posP, pos );
+    spd = moveSpd;
+    if ( spd != 0.0f )
+    {
+        posP[0] += spd * sinf( moveDirc );
+        posP[1] -= spd * cosf( moveDirc );
+    }
+    sceVu0AddVector( posP, posP, moveVector );
+    ccTransPosP2W( pos, posP );
+    sceVu0CopyVector( hitVec, pos );
+    hitVec[2] = hitVec[2] - 100.0f;
+    bodyHit.pos[0] = hitVec[0];
+    bodyHit.pos[1] = hitVec[1];
+    bodyHit.pos[2] = hitVec[2];
+    bodyHit.pos[3] = hitVec[3];
+    if ( bodyHit.CollisionDetection() )
+    {
+        sceVu0AddVector( pos, pos, bodyHit.offset );
+        sceVu0AddVector( posP, posP, bodyHit.offset );
+        sceVu0CopyVector( bodyHit.pos, pos );
+    }
 }
 #endif
 
@@ -607,36 +628,92 @@ void kyviaGomora::Move()
 kyviaGomora::DepartureMove
 ================
 */
-#ifdef NON_MATCHING // 004e5a70 DepartureMove__11kyviaGomoraFv
 int kyviaGomora::DepartureMove()
 {
-    // TODO
+    if ( KyviaExFlg != 0 )
+    {
+        if ( Alpha >= 1.0f )
+        {
+            return 1;
+        }
+        else
+        {
+            return 0;
+        }
+    }
+    if ( time > 1.0f )
+    {
+        time = 0.0f;
+        timeMode++;
+    }
+    switch ( timeMode )
+    {
+    case 1:
+        MoveSpline( DpVec1, DpVec1, DpVec2, DpVec3, 0.0f );
+        break;
+    case 2:
+        MoveSpline( DpVec1, DpVec2, DpVec3, DpVec4, 0.0f );
+        break;
+    case 3:
+        MoveSpline( DpVec2, DpVec3, DpVec4, DpVec4, 0.0f );
+        break;
+    case 4:
+        timeFlg = 1;
+        return 1;
+    }
+    if ( timeMode < 4 )
+    {
+        time += timeCount * 30.0f;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 kyviaGomora::NextGList
 ================
 */
-#ifdef NON_MATCHING // 004e5cb0 NextGList__11kyviaGomoraFv
 void kyviaGomora::NextGList()
 {
-    // TODO
+    if ( MasterList[NowListNum + 1] != 0 )
+    {
+        NowListNum++;
+    }
+    else
+    {
+        NowListNum = 0;
+    }
 }
-#endif
 
 /*
 ================
 kyviaGomora::ListStepUp
 ================
 */
-#ifdef NON_MATCHING // 004e5d20 ListStepUp__11kyviaGomoraFi
 void kyviaGomora::ListStepUp( int num )
 {
-    // TODO
+    switch ( KyviaLV )
+    {
+    case 1:
+        if ( AllGomoraList_1[num] != 0 )
+        {
+            MasterList = AllGomoraList_1[num];
+        }
+        break;
+    case 2:
+        if ( AllGomoraList_2[num] != 0 )
+        {
+            MasterList = AllGomoraList_2[num];
+        }
+        break;
+    case 4:
+        if ( AllGomoraList_4[num] != 0 )
+        {
+            MasterList = AllGomoraList_4[num];
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -657,36 +734,39 @@ void kyviaGomora::Think()
 kyviaGomora::TargetSetting
 ================
 */
-#ifdef NON_MATCHING // 004e6320 TargetSetting__11kyviaGomoraFv
 void kyviaGomora::TargetSetting()
 {
-    // TODO
+    if ( StopMoveCount == 150 )
+    {
+        targetChar = RndTarget();
+    }
+    if ( timeFlg == 0 )
+    {
+        timeFlg = 1;
+    }
 }
-#endif
 
 /*
 ================
 kyviaGomora::ActionEnd
 ================
 */
-#ifdef NON_MATCHING // 004e6390 ActionEnd__11kyviaGomoraFv
 void kyviaGomora::ActionEnd()
 {
-    // TODO
+    endFlg = 1;
+    NO++;
 }
-#endif
 
 /*
 ================
 kyviaGomora::ActionDecision
 ================
 */
-#ifdef NON_MATCHING // 004e63d0 ActionDecision__11kyviaGomoraFv
 void kyviaGomora::ActionDecision()
 {
-    // TODO
+    targetChar = RndTarget();
+    endFlg = 2;
 }
-#endif
 
 /*
 ================
@@ -738,13 +818,22 @@ ccChar *kyviaGomora::RndTarget()
 kyviaGomora::GetRndSkill
 ================
 */
-#ifdef NON_MATCHING // 004e6fc0 GetRndSkill__11kyviaGomoraFi
 int kyviaGomora::GetRndSkill( int atb )
 {
-    int NUM;                                 // v0
-    // TODO
+    int NUM;
+
+    NUM = 1;
+    switch ( atb )
+    {
+    case 1:
+        NUM = Skill_VARIOUS[abs( ccRand() % 7 )];
+        break;
+    case 2:
+        NUM = Skill_DOWNER[abs( ccRand() % 12 )];
+        break;
+    }
+    return NUM;
 }
-#endif
 
 /*
 ================
@@ -775,30 +864,50 @@ void kyviaGomora::FadeGomora()
 kyviaGomora::SwitchActionPattern
 ================
 */
-#ifdef NON_MATCHING // 004e7540 SwitchActionPattern__11kyviaGomoraFv
 void kyviaGomora::SwitchActionPattern()
 {
-    // TODO
+    if ( state == 0 )
+    {
+        if ( TmpAtkFlg != 0 )
+        {
+            AtkFlg = TmpAtkFlg;
+        }
+        if ( AtkFlg != 0 )
+        {
+            ChangeAction( 3, 0, 4 );
+        }
+    }
 }
-#endif
 
 /*
 ================
 kyviaGomora::MoveSpline
 ================
 */
-#ifdef NON_MATCHING // 004e75d0 MoveSpline__11kyviaGomoraFPfPfPfPff
 void kyviaGomora::MoveSpline( float *point1, float *point2, float *point3, float *point4, float SetT )
 {
-    float T3;                                // $f5
-    float T2;                                // $f1
-    float b4;                                // $f5
-    float b3;                                // $f4
-    float b2;                                // $f3
-    float b1;                                // $f2
-    // TODO
+    float b1;
+    float b2;
+    float b3;
+    float b4;
+    float T2;
+    float T3;
+
+    if ( SetT == 0.0f )
+    {
+        SetT = time;
+    }
+    T2 = SetT * SetT;
+    T3 = T2 * SetT;
+    b1 = -0.5f * T3 + T2 - 0.5f * SetT;
+    b2 = 1.5f * T3 + -2.5f * T2 + 1.0f;
+    b3 = -1.5f * T3 + 2.0f * T2 + 0.5f * SetT;
+    b4 = 0.5f * T3 - 0.5f * T2;
+    pos[0] = point1[0] * b1 + point2[0] * b2 + point3[0] * b3 + point4[0] * b4;
+    pos[1] = point1[1] * b1 + point2[1] * b2 + point3[1] * b3 + point4[1] * b4;
+    pos[2] = point1[2] * b1 + point2[2] * b2 + point3[2] * b3 + point4[2] * b4;
+    pos[3] = 1.0f;
 }
-#endif
 
 /*
 ================
@@ -841,22 +950,20 @@ void kyviaGomora::SetAtkPoint()
 kyviaGomora::SetDiscPos
 ================
 */
-#ifdef NON_MATCHING // 004e8980 SetDiscPos__11kyviaGomoraFPf
 void kyviaGomora::SetDiscPos( float *POS )
 {
-    // TODO
+    sceVu0CopyVector( DiscPos, POS );
 }
-#endif
 
 /*
 ================
 kyviaGomora::SetMasterPos
 ================
 */
-#ifdef NON_MATCHING // 004e89b0 SetMasterPos__11kyviaGomoraFPA4_f
 void kyviaGomora::SetMasterPos( float (*POS)[4] )
 {
-    // TODO
+    CorePos = POS;
+    sceVu0CopyVector( pos, *CorePos );
+    sceVu0AddVector( pos, pos, OffSet );
 }
-#endif
 
