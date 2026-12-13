@@ -288,15 +288,33 @@ void kyviaCore::SetCoreBaseParam( int kLv, int attribute )
     KyviaLV = kLv;
 }
 
+// invented name: takes a character's position
+static inline void kyviaCoreCopyPos( kyviaCore *b, ccChar *ch )
+{
+    sceVu0CopyVector( b->pos, ch->pos );
+}
+
 /*
 ================
 kyviaCore::kyviaCore
 ================
 */
-#ifdef NON_MATCHING // 004ddcc0 __ct__9kyviaCoreFv
+#ifdef NON_MATCHING // 004ddcc0 __ct__9kyviaCoreFv OPEN: 33 of 116 words, register/schedule: retail stores ff.param = 0 before the t member's inline ctor, i.e. ccParticleForceField has an inline ctor (particle.h, orchestrator); here it runs last
 kyviaCore::kyviaCore()
 {
-    // TODO
+    ff.param = 0;
+    InitData();
+    OffDraw();
+    kyviaCoreCopyPos( this, plw.pw );
+    ccVu0ClearVector( dirc );
+    clump = 0;
+    bossCamSW = 0;
+    t.color = 0x187500;
+    t.colorAlpha = 30.0f;
+    t.colorSpd = 0;
+    t.maxFrame = 80.0f;
+    t.transparency = 0.5f;
+    t.transSpd = -0.02f;
 }
 #endif
 
@@ -305,12 +323,16 @@ kyviaCore::kyviaCore()
 kyviaCore::~kyviaCore
 ================
 */
-#ifdef NON_MATCHING // 004dde90 __dt__9kyviaCoreFv
 kyviaCore::~kyviaCore()
 {
-    // TODO
+    if ( clump )
+    {
+        delete clump;
+    }
+    delete anm;
+    delete anmw;
+    delete[] (kyviaGomora *)slaveCtrl[0];
 }
-#endif
 
 /*
 ================
