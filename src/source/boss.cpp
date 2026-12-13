@@ -1897,7 +1897,7 @@ _ccBossSkillDamage
 */
 static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *skillParam );
 
-#ifdef NON_MATCHING // 0045f0e0 _ccBossSkillDamage__FP6ccBossP6ccCharP12ccSkillParam MATCH-PENDING: R17, local census: retail records one cmnd and two int i, this body has a cmnd per loop; with one cmnd 21 words differ
+#ifdef NON_MATCHING // 0045f0e0 _ccBossSkillDamage__FP6ccBossP6ccCharP12ccSkillParam MATCH-PENDING: R17, local census: retail records one cmnd, rType (rType = skillParam->type, then & 0x8000) and two loop-scoped int i, this body has a cmnd per loop; with retail's census 21 words differ (cmnd and i take s1/s3 the other way round)
 static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *skillParam )
 {
     struct S
