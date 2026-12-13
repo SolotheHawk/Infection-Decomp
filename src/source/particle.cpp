@@ -1,0 +1,630 @@
+// particle.cpp -- TODO: one-line purpose
+
+#include "source/particle.h"
+#include "system/thread.h"
+#include "source/effect.h"
+#include "system/libcc3d.h"
+#include "system/libccs2.h"
+
+/*
+================
+ccThParticle
+================
+*/
+#ifdef NON_MATCHING // 001bc2f0 ccThParticle__FPv
+void ccThParticle( void *data )
+{
+    int strFlag;                             // v0
+    int num;                                 // v0
+    ccParticleCtrl *pcp;                     // v0
+    ccTscb *tsm;                             // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThParticleDelete
+================
+*/
+#ifdef NON_MATCHING // 001bc3c0 ccThParticleDelete__FPv
+void ccThParticleDelete( void * )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccThParticleStrDelete
+================
+*/
+#ifdef NON_MATCHING // 001bc3f0 ccThParticleStrDelete__FPv
+void ccThParticleStrDelete( void * )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleHitMark
+================
+*/
+#ifdef NON_MATCHING // 001bc420 ccParticleHitMark__FPf
+void ccParticleHitMark( float *pos )
+{
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleHeal
+================
+*/
+#ifdef NON_MATCHING // 001bc4b0 ccParticleHeal__FP6ccChari
+void ccParticleHeal( ccChar *target, int  )
+{
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleCritical
+================
+*/
+#ifdef NON_MATCHING // 001bc540 ccParticleCritical__FP6ccChar
+void ccParticleCritical( ccChar *target )
+{
+    float pos[4];                            // sp+48
+    ccEffect *eff;                           // s0
+    ccParticleGenerator *gp;                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleDying
+================
+*/
+#ifdef NON_MATCHING // 001bc6d0 ccParticleDying__FP6ccChar
+void ccParticleDying( ccChar *target )
+{
+    float pos[4];                            // sp+48
+    ccEffect *eff;                           // s0
+    ccParticleGenerator *gp;                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleNoDamage
+================
+*/
+#ifdef NON_MATCHING // 001bc8c0 ccParticleNoDamage__FP6ccChar
+void ccParticleNoDamage( ccChar *target )
+{
+    float pos[4];                            // sp+48
+    ccEffect *eff;                           // s0
+    ccParticleGenerator *gp;                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleAttributeCritical
+================
+*/
+#ifdef NON_MATCHING // 001bca90 ccParticleAttributeCritical__FP6ccChar
+void ccParticleAttributeCritical( ccChar *target )
+{
+    int col2;                                // s2
+    int col1;                                // v0
+    float pos[4];                            // sp+80
+    ccEffect *eff;                           // s1
+    ccParticleGenerator *gp;                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleAttributeGuard
+================
+*/
+#ifdef NON_MATCHING // 001bcc40 ccParticleAttributeGuard__FP6ccCharP6ccChar
+void ccParticleAttributeGuard( ccChar *target, ccChar *attacker )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleExplode
+================
+*/
+#ifdef NON_MATCHING // 001bccd0 ccParticleExplode__FPfPffi
+void ccParticleExplode( float *pos, float *speed, float scale, int type )
+{
+    int pt;                                  // v0
+    ccParticle *pp;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleForceField::Calc
+================
+*/
+#ifdef NON_MATCHING // 001bcde0 Calc__20ccParticleForceFieldFPv
+int ccParticleForceField::Calc( void *p )
+{
+    float rr;                                // sp+224
+    int nf;                                  // s1
+    int ff;                                  // s1
+    int n[3];                                // sp+208
+    int k;                                   // a0
+    int j;                                   // v0
+    int i;                                   // s3
+    short ss;                                // v0
+    float f2;                                // $f21
+    float f1;                                // $f20
+    float mm[4][4];                          // sp+144
+    float qq[4];                             // sp+128
+    float nv[4];                             // sp+112
+    float tt[4];                             // sp+96
+    ccParticleGenerator *gp;                 // s1
+    ccParticle *p2;                          // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleGenerator::ccParticleGenerator
+================
+*/
+#ifdef NON_MATCHING // 001bd920 __ct__19ccParticleGeneratorFP24ccParticleGeneratorParamP25ccParticleForceFieldParamP25ccParticleForceFieldParamP25ccParticleForceFieldParamP25ccParticleForceFieldParam
+ccParticleGenerator::ccParticleGenerator( ccParticleGeneratorParam *p, ccParticleForceFieldParam *f1, ccParticleForceFieldParam *f2, ccParticleForceFieldParam *f3, ccParticleForceFieldParam *f4 )
+{
+    ccParticleForceFieldParam *f;            // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleGenerator::~ccParticleGenerator
+================
+*/
+#ifdef NON_MATCHING // 001bdd00 __dt__19ccParticleGeneratorFv
+ccParticleGenerator::~ccParticleGenerator()
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleGenerator::Generate
+================
+*/
+#ifdef NON_MATCHING // 001bdda0 Generate__19ccParticleGeneratorFv
+void *ccParticleGenerator::Generate()
+{
+    ccParticle *pp;                          // s2
+    float mm[4][4];                          // sp+128
+    float tt[4];                             // sp+112
+    float fc[4];                             // sp+96
+    float rr;                                // $f20
+    float r;                                 // $f20
+    float f;                                 // $f21
+    int i;                                   // s1
+    int n;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleGenerator::Main
+================
+*/
+#ifdef NON_MATCHING // 001bed00 Main__19ccParticleGeneratorFv
+void ccParticleGenerator::Main()
+{
+    int b;                                   // s1
+    int a;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleGenerator::ParticleKill
+================
+*/
+#ifdef NON_MATCHING // 001bf070 ParticleKill__19ccParticleGeneratorFv
+void ccParticleGenerator::ParticleKill()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleGenerator::ParticleDelete
+================
+*/
+#ifdef NON_MATCHING // 001bf0b0 ParticleDelete__19ccParticleGeneratorFv
+void ccParticleGenerator::ParticleDelete()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticle::Setup
+================
+*/
+#ifdef NON_MATCHING // 001bf0f0 Setup__10ccParticleFP19ccParticleGeneratoriii
+void ccParticle::Setup( ccParticleGenerator *genPtr, int pTex, int patNum, int distCheck )
+{
+    ccEff *tex;                              // a0
+    int rt;                                  // v1
+    int texOffset;                           // a1
+    int orgCLUT;                             // s3
+    int texture;                             // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticle::Main
+================
+*/
+#ifdef NON_MATCHING // 001bf8d0 Main__10ccParticleFv
+void ccParticle::Main()
+{
+    int i;                                   // s3
+    float DISP_FC;                           // sp+112
+    float RANGE_T;                           // sp+112
+    float NO_DISP_FC;                        // sp+112
+    ccAnm *anm;                              // s2
+    ccClump *clump;                          // s1
+    ccEff *tex;                              // s0
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticle::MainStr
+================
+*/
+#ifdef NON_MATCHING // 001c0620 MainStr__10ccParticleFv
+void ccParticle::MainStr()
+{
+    int i;                                   // s3
+    float DISP_FC;                           // sp+112
+    float RANGE_T;                           // sp+112
+    float NO_DISP_FC;                        // sp+112
+    ccAnm *anm;                              // s2
+    ccClump *clump;                          // s1
+    ccEff *tex;                              // s0
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleCtrl::ccParticleCtrl
+================
+*/
+#ifdef NON_MATCHING // 001c0d80 __ct__14ccParticleCtrlFi
+ccParticleCtrl::ccParticleCtrl( int n )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleCtrl::~ccParticleCtrl
+================
+*/
+#ifdef NON_MATCHING // 001c0db0 __dt__14ccParticleCtrlFv
+ccParticleCtrl::~ccParticleCtrl()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleCtrl::InitParticleCtrl
+================
+*/
+#ifdef NON_MATCHING // 001c0e10 InitParticleCtrl__14ccParticleCtrlFi
+void ccParticleCtrl::InitParticleCtrl( int sw )
+{
+    ccParticle *p2;                          // a0
+    ccStream *ccs;                           // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleCtrl::FreeParticleCtrl
+================
+*/
+#ifdef NON_MATCHING // 001c0f40 FreeParticleCtrl__14ccParticleCtrlFv
+void ccParticleCtrl::FreeParticleCtrl()
+{
+    ccParticleGenerator *gpNext;             // s1
+    ccParticleGenerator *gp;                 // s0
+    ccParticle *p2;                          // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleCtrl::GenerateParticle
+================
+*/
+#ifdef NON_MATCHING // 001c10d0 GenerateParticle__14ccParticleCtrlFv
+ccParticle *ccParticleCtrl::GenerateParticle()
+{
+    ccParticle *p2;                          // v0
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleCtrl::DelGenerator
+================
+*/
+#ifdef NON_MATCHING // 001c11b0 DelGenerator__14ccParticleCtrlFP19ccParticleGenerator
+void ccParticleCtrl::DelGenerator( ccParticleGenerator *p )
+{
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleCtrl::Main
+================
+*/
+#ifdef NON_MATCHING // 001c1230 Main__14ccParticleCtrlFv
+void ccParticleCtrl::Main()
+{
+    ccLayer *alp;                            // v0
+    ccParticle *p2;                          // s2
+    ccParticleGenerator *gpNext;             // s2
+    ccParticleGenerator *gp;                 // s1
+    int i;                                   // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccConditionEffect::ccConditionEffect
+================
+*/
+#ifdef NON_MATCHING // 001c13f0 __ct__17ccConditionEffectFP6ccChari
+ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
+{
+    ccParticleForceFieldParam *ffp3;         // v0
+    ccParticleForceFieldParam *ffp2;         // v0
+    ccParticleForceFieldParam *ffp1;         // v0
+    ccParticleForceFieldParam *ffp0;         // v0
+    ccParticleEffectParam *ep;               // s5
+    float head;                              // $f20
+    float pos[4];                            // sp+160
+    ccParticleGenerator *gp;                 // s2
+    int gp2;                                 // s5
+    int gp1;                                 // s0
+    int tx4;                                 // v0
+    int tx3;                                 // v0
+    int tx2;                                 // s7
+    int tx1;                                 // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccConditionEffect::~ccConditionEffect
+================
+*/
+#ifdef NON_MATCHING // 001c2360 __dt__17ccConditionEffectFv
+ccConditionEffect::~ccConditionEffect()
+{
+    ccEffect *ep;                            // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+setConditionEffect
+================
+*/
+#ifdef NON_MATCHING // 001c24a0 setConditionEffect__FP6ccChar
+ccConditionEffect *setConditionEffect( ccChar *cp )
+{
+    ccConditionEffect *ep;                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+killConditionEffect
+================
+*/
+#ifdef NON_MATCHING // 001c24f0 killConditionEffect__FP17ccConditionEffect
+void killConditionEffect( ccConditionEffect *ep )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+deleteConditionEffect
+================
+*/
+#ifdef NON_MATCHING // 001c2520 deleteConditionEffect__FP17ccConditionEffect
+void deleteConditionEffect( ccConditionEffect *ep )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+startParticleEffect
+================
+*/
+#ifdef NON_MATCHING // 001c2560 startParticleEffect__FP6ccChari
+void startParticleEffect( ccChar *cp, int num )
+{
+    ccParticleEffectParam *ep;               // s2
+    float half;                              // $f21
+    float head;                              // $f20
+    float pos[4];                            // sp+96
+    ccParticleGenerator *gp;                 // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+startParticleEffect2
+================
+*/
+#ifdef NON_MATCHING // 001c2770 startParticleEffect2__FPA4_fPA4_fiPi
+void startParticleEffect2( float (*s)[4], float (*e)[4], int num, int *sw )
+{
+    ccParticleEffectParam *ep;               // s1
+    ccParticleGenerator *gp;                 // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+startParticleGenerator
+================
+*/
+#ifdef NON_MATCHING // 001c2920 startParticleGenerator__FP19ccParticleGenerator
+void startParticleGenerator( ccParticleGenerator *gp )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleSetup
+================
+*/
+#ifdef NON_MATCHING // 001c2940 ccParticleSetup__FiPfiiP19ccParticleGenerator
+ccParticle *ccParticleSetup( int t, float *p, int life, int pat, ccParticleGenerator *gp )
+{
+    ccParticle *pp;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleAdrs
+================
+*/
+#ifdef NON_MATCHING // 001c2a00 ccParticleAdrs__Fi
+void *ccParticleAdrs( int t )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleCtrlAddGenerator
+================
+*/
+#ifdef NON_MATCHING // 001c2a20 ccParticleCtrlAddGenerator__FP19ccParticleGenerator
+void ccParticleCtrlAddGenerator( ccParticleGenerator *gp )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleCtrlParticleCountUp
+================
+*/
+#ifdef NON_MATCHING // 001c2ab0 ccParticleCtrlParticleCountUp__Fv
+void ccParticleCtrlParticleCountUp()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccParticleCtrlGenerateParticle
+================
+*/
+#ifdef NON_MATCHING // 001c2af0 ccParticleCtrlGenerateParticle__Fv
+ccParticle *ccParticleCtrlGenerateParticle()
+{
+    ccParticle *result;                      // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccCheckParticleGenerator
+================
+*/
+#ifdef NON_MATCHING // 001c2b40 ccCheckParticleGenerator__FP19ccParticleGenerator
+int ccCheckParticleGenerator( ccParticleGenerator *gp )
+{
+    // TODO
+}
+#endif
+
