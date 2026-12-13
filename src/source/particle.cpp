@@ -7,6 +7,7 @@
 #include "system/libccs2.h"
 #include "source/common.h"
 #include "source/camera.h"
+#include "source/gamectrl.h"
 #include "system/font.h"
 
 static ccParticleCtrl *particleSystem;
@@ -245,15 +246,56 @@ void ccParticleNoDamage( ccChar *target )
 ccParticleAttributeCritical
 ================
 */
-#ifdef NON_MATCHING // 001bca90 ccParticleAttributeCritical__FP6ccChar
+#ifdef NON_MATCHING // 001bca90 ccParticleAttributeCritical__FP6ccChar OPEN: 1 of 108 words, register/schedule: retail clears pos with sq zero; ccVu0ClearVector emits sqc2 and a u_long128 store type-puns pos
 void ccParticleAttributeCritical( ccChar *target )
 {
-    int col2;                                // s2
-    int col1;                                // v0
-    float pos[4];                            // sp+80
-    ccEffect *eff;                           // s1
-    ccParticleGenerator *gp;                 // s0
-    // TODO
+    ccParticleGenerator *gp;
+    ccEffect *eff;
+    float pos[4];
+    int col1;
+    int col2;
+
+    col1 = target->CheckCharAttribute( 1 );
+    switch ( col1 )
+    {
+    case 2:
+        col2 = 209;
+        break;
+    case 3:
+        col2 = 205;
+        break;
+    case 4:
+        col2 = 44;
+        break;
+    case 5:
+        col2 = 207;
+        break;
+    case 6:
+        col2 = 206;
+        break;
+    case 7:
+        col2 = 208;
+        break;
+    default:
+        col2 = 209;
+        break;
+    }
+    ccVu0ClearVector( pos );
+    eff = effAttributeCritical( target );
+    if ( eff )
+    {
+        pos[2] = target->base->height * 0.5f;
+        gp = new ccParticleGenerator( &particleGeneratorTbl[59], 0, 0, 0, 0 );
+        gp->SyncPos( eff->posT );
+        sceVu0CopyVector( gp->offset, pos );
+        gp->pTexMod = col2;
+        ccParticleCtrlAddGenerator( gp );
+        sceVu0CopyVector( pos, target->pos );
+        if ( checkCameraShakeRange( pos ) )
+        {
+            cameraShake( 0, 2, 2, 0 );
+        }
+    }
 }
 #endif
 
@@ -262,13 +304,20 @@ void ccParticleAttributeCritical( ccChar *target )
 ccParticleAttributeGuard
 ================
 */
-#ifdef NON_MATCHING // 001bcc40 ccParticleAttributeGuard__FP6ccCharP6ccChar
 void ccParticleAttributeGuard( ccChar *target, ccChar *attacker )
 {
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+
+    if ( ccCheckTarget( target ) && ccCheckTarget( attacker )
+        && effCheckAttributeGuardEntry( target ) == -1 )
+    {
+        eff = effAttributeGuard( target, attacker );
+        if ( eff )
+        {
+            effAddAttributeGuardEntry( target );
+        }
+    }
 }
-#endif
 
 /*
 ================
