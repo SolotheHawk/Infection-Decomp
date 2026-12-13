@@ -1,18 +1,94 @@
 // kyviaGomora.cpp -- TODO: one-line purpose
 
 #include "source/kyviaGomora.h"
+#include "source/kyviaCore.h"
+#include "source/boss02.h"
+#include "source/bosscam.h"
+#include "source/bosseff.h"
+#include "source/calc.h"
+#include "source/camera.h"
+#include "source/effect.h"
+#include "source/effect2.h"
+#include "source/efftblB.h"
+#include "source/gamectrl.h"
+#include "source/eventarea.h"
+#include "source/menu.h"
+#include "source/particle.h"
+#include "source/party.h"
+#include "source/player.h"
+#include "source/skill.h"
+#include "source/sndlib.h"
+#include "source/world_man.h"
+#include "system/fade.h"
+#include "system/libccs2.h"
+#include "system/system.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
 
 /*
 ================
 kyviaGomora::InitData
 ================
 */
-#ifdef NON_MATCHING // 004e3020 InitData__11kyviaGomoraFv
 void kyviaGomora::InitData()
 {
-    // TODO
+    ripusNUM = 0;
+    StFlg = 1;
+    Alpha = 0.0f;
+    endFlg = 1;
+    NO = 0;
+    time = 0.0f;
+    timeCount = 0.005f;
+    timeFlg = 0;
+    timeMode = 1;
+    state = 2;
+    CorePos = 0;
+    EnyFlg = 1;
+    Enyint = 0;
+    Enyfloat = 0.0f;
+    AFcou = 0;
+    AFtiming = 2;
+    AtkWait = 0;
+    AtkTime = 0;
+    TmpAtkFlg = 0;
+    AtkFlg = 0;
+    DpCou = 0;
+    NowListNum = 0;
+    MyAuraGp = 0;
+    AuraLv = 0;
+    DeadVoiceFlg = 1;
+    StopMoveCount = 0;
+    KyviaLV = 0;
+    KyviaStep = 1;
+    KyviaExFlg = 0;
+    ccVu0ClearVector( QuakeVector );
+    ccVu0ClearVector( SpVec1 );
+    ccVu0ClearVector( SpVec2 );
+    ccVu0ClearVector( SpVec3 );
+    ccVu0ClearVector( SpVec4 );
+    ccVu0ClearVector( AtkVec1 );
+    ccVu0ClearVector( AtkVec2 );
+    ccVu0ClearVector( AtkVec3 );
+    ccVu0ClearVector( AtkVec4 );
+    ccVu0ClearVector( AtkVec5 );
+    ccVu0ClearVector( AtkVec6 );
+    ccVu0ClearVector( AtkVec7 );
+    ccVu0ClearVector( AtkVec8 );
+    ccVu0ClearVector( OffSet );
+    t.color = 0x7b7b31;
+    t.colorAlpha = 30.0f;
+    t.colorSpd = 0;
+    t.maxFrame = 80.0f;
+    t.transparency = 0.5f;
+    t.transSpd = -0.02f;
+    ccVu0ClearVector( HitOffSet );
+    HitOffSet[2] = -200.0f;
+    QuakeVector[0] = 10.0f;
+    QuakeVector[1] = 10.0f;
+    QuakeVector[2] = 20.0f;
+    SetBaseParam( ccGetBossParam( 16 ), &param );
 }
-#endif
 
 /*
 ================
