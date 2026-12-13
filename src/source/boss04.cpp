@@ -1235,15 +1235,14 @@ int ccBoss04::OnThunderStorm()
 ccBoss04::OnGroundQuake
 ================
 */
-#ifdef NON_MATCHING // 00494f00 OnGroundQuake__8ccBoss04Fv OPEN: 145 of 144 words, size: retail inlines a camera helper that keeps centerDirc in f20 and its unrecorded temporaries (frame 240 for 224); the helper is not recovered
 int ccBoss04::OnGroundQuake()
 {
-    float v[4];
-    float offset[4];
-    float d[4];
-    float vp[4];
-    float cp[4];
     float tpos[4];
+    float cp[4];
+    float vp[4];
+    float d[4];
+    float offset[4];
+    float v[4];
     int id;
 
     sceVu0CopyVector( tpos, targetPos );
@@ -1251,10 +1250,6 @@ int ccBoss04::OnGroundQuake()
     {
     case 0:
     {
-        float mat[4][4];
-        float tpP[4];
-        float op[4];
-
         id = ccBossEffRockTowerCreate( tpos, 128 );
         m_effMagic = ccGetBossEffAdrs( id );
         OffDraw();
@@ -1265,16 +1260,7 @@ int ccBoss04::OnGroundQuake()
         offset[0] = 1000.0f;
         offset[2] = 100.0f;
         vp[2] = 0;
-        ccVu0ClearVector( op );
-        op[0] = 1000.0f;
-        op[2] = 500.0f;
-        sceVu0UnitMatrix( mat );
-        sceVu0RotMatrixZ( mat, mat, -1.5707964f );
-        sceVu0RotMatrixZ( mat, mat, centerDirc );
-        sceVu0ApplyMatrix( op, mat, op );
-        ccTransPosW2P( tpP, targetPos );
-        sceVu0AddVector( cp, tpP, op );
-        ccTransPosP2W( cp, cp );
+        ccCalcOffsetPos( cp, targetPos, centerDirc, 1000.0f, 500.0f );
         bossCam->SetFreeCamPosView( cp, vp );
         actSubProccess++;
         actSubCount = 0;
@@ -1282,8 +1268,8 @@ int ccBoss04::OnGroundQuake()
     }
     case 1:
         ccVu0ClearVector( v );
-        v[0] = 35.0f;
         v[1] = 35.0f;
+        v[0] = 35.0f;
         bossCam->QuakeCam( v );
         if ( !m_effMagic->m_bEnabled )
         {
@@ -1295,7 +1281,6 @@ int ccBoss04::OnGroundQuake()
     }
     return 0;
 }
-#endif
 
 /*
 ================
