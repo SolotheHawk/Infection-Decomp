@@ -2259,20 +2259,124 @@ void ccBoss05Brother::OnThinkEpitaph()
 ccBoss05Brother::OnThinkEpitaphWave
 ================
 */
-#ifdef NON_MATCHING // 0049cd50 OnThinkEpitaphWave__15ccBoss05BrotherFv
 void ccBoss05Brother::OnThinkEpitaphWave()
 {
-    float centerDistB;                       // $f22
-    float centerDircI;                       // $f21
-    float centerDircB;                       // $f20
-    float rad;                               // $f20
-    float mat[4][4];                         // sp+80
-    float mposP[4];                          // sp+64
-    ccBoss05 *parent;                        // v0
-    int aws;                                 // s0
-    // TODO
+    int aws;
+    ccBoss05 *parent;
+    float mposP[4];
+    float mat[4][4];
+    float rad;
+    float centerDircB;
+    float centerDircI;
+    float centerDistB;
+
+    parent = (ccBoss05 *)master;
+    sceVu0CopyVector( mposP, parent->posP );
+    centerDircB = ccGetDirc( posP, mposP );
+    centerDircI = ccGetDirc( mposP, posP );
+    centerDistB = ccGetDist( posP, mposP );
+    sceVu0UnitMatrix( mat );
+    switch ( actProccess )
+    {
+    case 0:
+        m_fRadius = 20.0f;
+        m_fRad = 0.0f;
+        sceVu0CopyVector( m_prevPosB, m_posB );
+        anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunkAdrsF( "ANM_xx11wave", 0 ), 0 );
+        EraseCmndTarget();
+        OffBodyHit();
+        actProccess++;
+        break;
+    case 1:
+        if ( centerDistB > 500.0f )
+        {
+            m_moveSpdB = 0;
+            if ( actCount++ == 30 )
+            {
+                actProccess++;
+                actCount = 0;
+                sceVu0CopyVector( m_prevPosB, m_posB );
+            }
+        }
+        else
+        {
+            m_moveDircB = centerDircI;
+            m_moveSpdB = 50.0f;
+        }
+        break;
+    case 2:
+        if ( actCount++ == 5 )
+        {
+            actCount = 0;
+            EntryAfterImage( &m_ai );
+        }
+        moveSpd = 0;
+        m_fRad += 0.0872664675f;
+        rad = m_fRad;
+        if ( rad < -3.14159265f )
+        {
+            rad += 6.28318531f;
+        }
+        if ( rad > 3.14159265f )
+        {
+            rad -= 6.28318531f;
+        }
+        if ( m_fRad > 3.14159265f )
+        {
+            actProccess++;
+            actCount = 0;
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_ex5xact", 0 ), 0 );
+        }
+        sceVu0RotMatrixZ( mat, mat, rad );
+        sceVu0ApplyMatrix( m_posB, mat, m_prevPosB );
+        break;
+    case 3:
+        if ( anm->frameNow == 15 )
+        {
+            ccSeOn3D( 223, pos );
+        }
+        else if ( anm->frameNow == 35 )
+        {
+            ccSeOn3D( 224, pos );
+        }
+        else if ( anm->frameNow >= 40 )
+        {
+            aws = anmw->AnimateForward();
+            anmw->frameSpd = 512;
+            anmw->SetMatrix_PosRotZYX( pos, dirc );
+            DrawParts( anmw, 0 );
+            if ( anm->frameNow == 55 )
+            {
+                ccBossSkillDamage( this, pos, 18 );
+            }
+        }
+        if ( anmStatus && aws )
+        {
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( actAnmTbl[12], 0 ), 0 );
+            actProccess++;
+            actCount = 0;
+        }
+        break;
+    case 4:
+        if ( actCount++ < 15 )
+        {
+            break;
+        }
+        m_moveSpdB = 50.0f;
+        m_moveDircB = centerDircB;
+        if ( centerDistB <= 300.0f )
+        {
+            m_bWaveEnd = 1;
+            m_sendMsgFlag[2] = 1;
+            m_parent->SendMessage( this, 2 );
+            actProccess++;
+            actCount = 0;
+            m_moveSpdB = 0;
+            EntryCmndTarget();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
