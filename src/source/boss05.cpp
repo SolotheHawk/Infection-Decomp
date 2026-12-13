@@ -1411,15 +1411,11 @@ void ccBoss05::OnThinkTornade()
 ccBoss05::OnThinkSkill
 ================
 */
-#ifdef NON_MATCHING // 0049a4e0 OnThinkSkill__8ccBoss05Fv OPEN: 32 of 316 words, register/schedule: s[4] init copy placement and stack slots
 void ccBoss05::OnThinkSkill()
 {
     int id;
     ccBoss *creator;
     float height;
-    float vp[4];
-    float d[4];
-    float offset[4];
 
     ccSetDirc( &dirc[2], targetDirc, 256 );
     switch ( actProccess )
@@ -1432,10 +1428,10 @@ void ccBoss05::OnThinkSkill()
         }
         else
         {
-            int s[4] = { 157, 158, 159, 160 };
-
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 30000 );
+            int s[4] = { 157, 158, 159, 160 };
+
             id = abs( ccRand() & 3 );
             m_skillID = s[id];
             if ( id < 2 )
@@ -1448,6 +1444,9 @@ void ccBoss05::OnThinkSkill()
             }
             m_effStart = effSkillStart( creator, m_skillID, 0, 0 );
             height = 200.0f;
+            float vp[4];
+            float d[4];
+            float offset[4];
             sceVu0CopyVector( vp, targetPos );
             vp[2] = height;
             ccVu0ClearVector( d );
@@ -1505,7 +1504,6 @@ void ccBoss05::OnThinkSkill()
         break;
     }
 }
-#endif
 
 /*
 ================
