@@ -384,6 +384,14 @@ static int Literal( const Elf *o, int osym, int rsym, unsigned selfAddr, const c
     return OK;
 }
 
+// a retail symbol that is undefined with value 0 and named like a VU1 microprogram (mc_DrawTri, mc02_Start01, ...)
+static int VuLabel( const Elf32_Sym *t )
+{
+    const char *n = Name( &retail, (int)( t - retail.sym ) );
+    return t->st_shndx == 0 && t->st_value == 0 && n[0] == 'm' && n[1] == 'c' &&
+           ( n[2] == '_' || ( n[2] >= '0' && n[2] <= '9' ) );
+}
+
 static int CheckOne( const Elf *o, int fi, int ri )
 {
     const Elf32_Sym *fs = &o->sym[fi], *rs = &retail.sym[ri];
@@ -407,7 +415,7 @@ static int CheckOne( const Elf *o, int fi, int ri )
     {
         unsigned off = rels[i].off, ow, rw, S, A, want, rtype;
         const Rel *rr;
-        const Elf32_Sym *ts = &o->sym[rels[i].sym], *rt;
+        const Elf32_Sym *ts = &o->sym[rels[i].sym], *rt = NULL;
         const char *on = Name( o, rels[i].sym );
         int rsym;
 
@@ -525,6 +533,13 @@ static int CheckOne( const Elf *o, int fi, int ri )
                 continue;
             }
             A = ( ( hiw & 0xffff ) << 16 ) + (unsigned)(int)(short)( low & 0xffff );
+            if ( rt && hi >= 0 && lo >= 0 && VuLabel( rt ) )
+            {
+                // a VU1 microprogram label (undefined in retail's table too): the offset into the program is a VU
+                // address the loader fixes up and no source spells; the addend is retail's own pair
+                A = ( ( W( theirs + ( rels[hi].off - fs->st_value ) ) & 0xffff ) << 16 )
+                    + (unsigned)(int)(short)( W( theirs + ( rels[lo].off - fs->st_value ) ) & 0xffff );
+            }
             want = rels[i].type == R_MIPS_HI16 ? ( ow & 0xffff0000 ) | ( ( ( S + A + 0x8000 ) >> 16 ) & 0xffff )
                                                 : ( ow & 0xffff0000 ) | ( ( S + A ) & 0xffff );
             break;

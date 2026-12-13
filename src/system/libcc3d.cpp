@@ -3687,7 +3687,6 @@ static int triOffsTbl[2] = { 0x276, 0xec };
 ccModelDmaTag_SetTag
 ================
 */
-#ifdef NON_MATCHING // 0013d930 ccModelDmaTag_SetTag__FP10_sceDmaTagUiUs OPEN: 8 of 108 words, referent: retail's relocations against the undefined VU1 program symbols carry their VU addresses, which the object's lack
 void ccModelDmaTag_SetTag( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type )
 {
     int sk2;
@@ -3736,7 +3735,6 @@ void ccModelDmaTag_SetTag( _sceDmaTag *dp, unsigned int vertexNum, unsigned shor
     dp->p[0] = 0;
     dp->p[1] = 0x01000404;
 }
-#endif
 
 /*
 ================
@@ -4163,14 +4161,12 @@ static ccModel_MatrixPacket *ccSetMatrixPacket( ccDrawModelParam *param )
 ccSetMaterialPacket
 ================
 */
-#ifdef NON_MATCHING // 0013e6c0 ccSetMaterialPacket__FP16ccDrawModelParam OPEN: 2 of 197 words, referent: retail's mc_SetObjParam relocations carry its VU address 0x110, which the object's against the undefined symbol lack
 _sceDmaTag *ccSetMaterialPacket( ccDrawModelParam *param )
 {
-    ccModel_MaterialPacket *pk;              // s0
-    unsigned long prim;                      // v0
-    unsigned long test1;                     // v1
-    ccTexChunk *texChunk;                    // v0
-
+    ccModel_MaterialPacket *pk;
+    unsigned long prim;
+    unsigned long test1;
+    ccTexChunk *texChunk;
     pk = (ccModel_MaterialPacket *)param->layer->packetCtrl.GetWork( sizeof( ccModel_MaterialPacket ) );
     if ( pk )
     {
@@ -4255,7 +4251,6 @@ _sceDmaTag *ccSetMaterialPacket( ccDrawModelParam *param )
     }
     return &pk->nextTag;
 }
-#endif
 
 /*
 ================

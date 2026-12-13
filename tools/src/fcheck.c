@@ -502,6 +502,16 @@ static int LinkerWord( const Obj *ob, const ORel *rel, int nrel, const ORel *orl
     return 0;
 }
 
+/* a retail symbol that is undefined with value 0 in its own table and named like a VU1 microprogram (mc_DrawTri,
+   mc0_CheckBoundingBox, mc03b_DrawModel, ...): the linker leaves it to the VU loader */
+static int IsVuLabel( uint32_t rsym )
+{
+    const uint8_t *rs = g_relf + g_rsym + rsym * 16;
+    const char *n = RSymName( rsym );
+    return rd16( rs + 14 ) == 0 && rd32( rs + 4 ) == 0 && ( rs[12] & 0xf ) == 0 && n[0] == 'm' && n[1] == 'c' &&
+           ( n[2] == '_' || ( n[2] >= '0' && n[2] <= '9' ) );
+}
+
 static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
 {
     const uint8_t *s = Sym( ob, symIdx );
@@ -631,6 +641,9 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
                     }
                 }
                 rtarget = ( ( rhi & 0xffff ) << 16 ) + (int16_t)( rlo & 0xffff );
+                /* a VU1 microprogram label (mc_*, undefined in retail's table too): the offset into the program
+                   is a VU address the loader fixes up, which no source spells; take retail's addend */
+                if ( found && IsVuLabel( rr->sym ) ) oadd = (int32_t)rtarget;
                 final = HiLoField( ow, orl->type, RSymValue( rr->sym ) + oadd );
                 if ( !found ) { why = "unpaired retail HI16/LO16"; }
                 break;
