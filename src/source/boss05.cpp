@@ -1975,17 +1975,118 @@ void ccBoss05Brother::OnThinkEpitaphWave()
 ccBoss05Brother::OnThinkTornade
 ================
 */
-#ifdef NON_MATCHING // 0049d320 OnThinkTornade__15ccBoss05BrotherFv
+#ifdef NON_MATCHING // 0049d320 OnThinkTornade__15ccBoss05BrotherFv OPEN: 302 of 339 words, call set: ccBoss05::SendMessage is still an empty parked stub, so -inline auto expands it away at its three callers in this body; the saved f20 (rad), frame and dircB/distB follow from it
 void ccBoss05Brother::OnThinkTornade()
 {
-    float rad;                               // $f20
-    float mat[4][4];                         // sp+64
-    float t;                                 // sp+128
-    // float t;                                 // sp+128
-    float dircB;                             // sp+128
-    float distB;                             // sp+128
-    float mpP[4];                            // sp+48
-    // TODO
+    float rad;
+    float mpP[4];
+    float mat[4][4];
+
+    sceVu0CopyVector( mpP, m_parent->posP );
+    ccGetDist( posP, mpP );
+    dirc[2] = ccGetDirc( posP, mpP );
+    switch ( actProccess )
+    {
+    case 0:
+    {
+        float t;
+
+        if ( actCount++ < 15 )
+        {
+            break;
+        }
+        if ( actCount == 16 )
+        {
+            ccSeOnNote( 57, 55 );
+        }
+        t = setTransparency - 0.033333335f;
+        if ( t <= 0.0f )
+        {
+            m_sendMsgFlag[5] = 1;
+            m_parent->SendMessage( this, 5 );
+            t = 0.0f;
+            actCount = 0;
+            actProccess++;
+        }
+        transparency = setTransparency = t;
+        m_fRad = 0.0f;
+        m_fRadSpd = 0.008726646f;
+        m_fRadAccel = 0.0034906587f;
+        m_bTornadeGenFlag = 0;
+        break;
+    }
+    case 1:
+    {
+        float t;
+
+        if ( actCount++ < 15 )
+        {
+            break;
+        }
+        if ( actCount == 16 )
+        {
+            ccSeOnNote( 57, 55 );
+        }
+        t = setTransparency + 0.033333335f;
+        if ( t > 1.0f )
+        {
+            t = 1.0f;
+            actCount = 0;
+            actProccess++;
+        }
+        transparency = setTransparency = t;
+        break;
+    }
+    case 2:
+        if ( actCount++ < 211 )
+        {
+            sceVu0UnitMatrix( mat );
+            sceVu0RotMatrixZ( mat, mat, m_fRad );
+            sceVu0ApplyMatrix( m_posB, mat, m_posB );
+
+            rad = m_fRadSpd;
+            if ( rad < -3.14159265f )
+            {
+                rad += 6.28318531f;
+            }
+            else if ( rad > 3.14159265f )
+            {
+                rad -= 6.28318531f;
+            }
+            m_fRad = rad;
+
+            rad = m_fRadSpd + m_fRadAccel;
+            if ( rad >= 0.7853982f )
+            {
+                rad = 0.7853982f;
+            }
+            if ( actCount == 120 && m_bTornadeGenFlag == 0 )
+            {
+                m_bTornadeGenFlag = 1;
+                m_sendMsgFlag[7] = 1;
+                m_parent->SendMessage( this, 7 );
+            }
+            m_fRadSpd = rad;
+
+            if ( actCount == 211 || actCount == 207 || actCount == 204 || actCount == 201 ||
+                 actCount == 197 || actCount == 193 || actCount == 190 || actCount == 186 ||
+                 actCount == 182 || actCount == 179 || actCount == 175 || actCount == 171 ||
+                 actCount == 167 || actCount == 162 || actCount == 157 || actCount == 152 ||
+                 actCount == 146 || actCount == 139 || actCount == 130 || actCount == 121 ||
+                 actCount == 111 || actCount == 99 || actCount == 87 || actCount == 72 ||
+                 actCount == 52 || actCount == 32 )
+            {
+                ccSeOnNote( 169, 55 );
+            }
+        }
+        else
+        {
+            actProccess++;
+            m_sendMsgFlag[6] = 1;
+            m_parent->SendMessage( this, 6 );
+        }
+        break;
+    }
 }
 #endif
 
