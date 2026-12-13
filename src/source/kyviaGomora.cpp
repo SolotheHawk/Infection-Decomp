@@ -720,14 +720,123 @@ void kyviaGomora::ListStepUp( int num )
 kyviaGomora::Think
 ================
 */
-#ifdef NON_MATCHING // 004e5df0 Think__11kyviaGomoraFv
 void kyviaGomora::Think()
 {
-    int Dpflg;                               // v0
-    int flg;                                 // s1
-    // TODO
+    int Dpflg;
+    int flg;
+
+    AFcou++;
+    if ( AFcou > AFtiming )
+    {
+        AFcou = 0;
+    }
+    if ( StFlg == 1 )
+    {
+        dirc[1] -= 0.3f;
+        if ( dirc[1] > 3.1415927f )
+        {
+            dirc[1] -= 6.2831855f;
+        }
+        if ( dirc[1] < -3.1415927f )
+        {
+            dirc[1] += 6.2831855f;
+        }
+        switch ( DpCou )
+        {
+        case 0:
+            flg = StartInit();
+            ccSeOn3DNote( 193, pos, 56 );
+            if ( flg )
+            {
+                DpCou = 1;
+            }
+            break;
+        case 1:
+            Alpha += 0.02f;
+            if ( Alpha >= 1.0f )
+            {
+                Alpha = 1.0f;
+            }
+            Dpflg = DepartureMove();
+            if ( Dpflg )
+            {
+                DpCou = 2;
+            }
+            break;
+        case 2:
+            StFlg = 0;
+            SetSpPoint();
+            state = 0;
+            Alpha = 1.0f;
+            LifeFlg = 1;
+            bodyHit.radius = base->width;
+            bodyHit.height = base->height;
+            bodyHit.type = 128;
+            bodyHit.mask = 128;
+            bodyHit.mask2 = 0;
+            bodyHit.HitEnable();
+            ccEntryCmnd( this );
+            DpCou = 3;
+            timeCount = fabs( ccRandF( 0.005f ) ) + 0.005f;
+            StFlg = 0;
+            TmpAtkFlg = 0;
+            break;
+        }
+        return;
+    }
+    CheckCountAtkTime();
+    dirc[1] -= 0.08f;
+    if ( dirc[1] > 3.1415927f )
+    {
+        dirc[1] -= 6.2831855f;
+    }
+    if ( dirc[1] < -3.1415927f )
+    {
+        dirc[1] += 6.2831855f;
+    }
+    switch ( actNum )
+    {
+    case 0:
+        if ( ccCheckTarget( targetChar ) && condition.hold == 0 && skillStatus <= 0 )
+        {
+            if ( endFlg == 0 )
+            {
+                ActionEnd();
+            }
+            else if ( endFlg == 1 )
+            {
+                ActionDecision();
+            }
+            MoveGomora();
+            SwitchActionPattern();
+        }
+        else
+        {
+            StopMoveCount++;
+            TargetSetting();
+        }
+        break;
+    case 1:
+    case 2:
+    case 4:
+    case 5:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+        break;
+    case 3:
+        if ( AFcou == AFtiming )
+        {
+            EntryAfterImage( &t );
+        }
+        break;
+    default:
+        ChangeAction( 0, 0, 4 );
+        break;
+    }
+    condition.hold = 0;
 }
-#endif
 
 /*
 ================
