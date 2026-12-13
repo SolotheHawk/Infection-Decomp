@@ -3,6 +3,10 @@
 #include "source/camera.h"
 #include "source/mother.h"
 #include "source/sdmng.h"
+#include "system/system.h"
+#include "system/thread.h"
+#include "source/stream.h"
+#include "source/opening.h"
 #include "source/filelib.h"
 #include "source/demo.h"
 #include "source/desktop.h"
@@ -160,12 +164,22 @@ void ccGame::ChangeArea( int a, int n )
 ccGame::CheckSceneReplace
 ================
 */
-#ifdef NON_MATCHING // 00167580 CheckSceneReplace__6ccGameFv
 int ccGame::CheckSceneReplace()
 {
-    // TODO
+    if ( CompArea() == 0 )
+    {
+        return 1;
+    }
+    if ( CompTown() == 0 )
+    {
+        return 1;
+    }
+    if ( CompField() == 0 )
+    {
+        return 1;
+    }
+    return CompDungeon() == 0;
 }
-#endif
 
 /*
 ================
@@ -277,15 +291,45 @@ void ccResetPlayTime()
     }
 }
 
+/* play time counts 60 ticks a second: PLAYTIME_MAX is 99:59:59 (name invented) */
+#define PLAYTIME_MAX 215999940
+
 /*
 ================
 ccAddPlayTime
 ================
 */
-#ifdef NON_MATCHING // 00167740 ccAddPlayTime__Fv
+#ifdef NON_MATCHING // 00167740 ccAddPlayTime__Fv OPEN: 102 of 103 words, register/schedule: retail keeps game in s0 across the GetFrameRate calls (frame 32, sq s0); ours reloads it from gp
 void ccAddPlayTime()
 {
-    // TODO
+    if ( game && game->gameCntStop == 0 )
+    {
+        game->gameCnt[0] += ccSys->GetFrameRate();
+        if ( game->gameCnt[0] > PLAYTIME_MAX )
+        {
+            game->gameCnt[0] = PLAYTIME_MAX;
+        }
+        game->gameCnt[1] += ccSys->GetFrameRate();
+        if ( game->gameCnt[1] > PLAYTIME_MAX )
+        {
+            game->gameCnt[1] = PLAYTIME_MAX;
+        }
+        game->gameCnt[2] += ccSys->GetFrameRate();
+        if ( game->gameCnt[2] > PLAYTIME_MAX )
+        {
+            game->gameCnt[2] = PLAYTIME_MAX;
+        }
+        game->gameCntTotal += ccSys->GetFrameRate();
+        if ( game->gameCntTotal > PLAYTIME_MAX )
+        {
+            game->gameCntTotal = PLAYTIME_MAX;
+        }
+        saveData->playTime += ccSys->GetFrameRate();
+        if ( saveData->playTime > PLAYTIME_MAX )
+        {
+            saveData->playTime = PLAYTIME_MAX;
+        }
+    }
 }
 #endif
 
@@ -294,10 +338,18 @@ void ccAddPlayTime()
 ccThMotherDelete
 ================
 */
-#ifdef NON_MATCHING // 001678c0 ccThMotherDelete__FPv
+#ifdef NON_MATCHING // 001678c0 ccThMotherDelete__FPv OPEN: 33 of 32 words, register/schedule: retail keeps game in s0 across the deletes (frame 32, sq s0); ours reloads it from gp
 static void ccThMotherDelete( void * )
 {
-    // TODO
+    if ( game )
+    {
+        delete game->fade;
+        delete game->layer;
+        delete game;
+    }
+    delete saveData;
+    delete saveSys;
+    delete eventMng;
 }
 #endif
 
@@ -416,12 +468,23 @@ static void ccSetupGameCtrl()
 ccThExecuteStream
 ================
 */
-#ifdef NON_MATCHING // 001695a0 ccThExecuteStream__FP6ccTscb
 void ccThExecuteStream( ccTscb *tscb )
 {
-    // TODO
+    tscb->name = "EXECUTE STREAM";
+    if ( tscb->param[0] == 107 )
+    {
+        ccRequestLoadStreamGateHack( tscb->param[0], game->GetTown(), game->GetField() );
+    }
+    else
+    {
+        ccRequestLoadStream( tscb->param[0] );
+    }
+    tscb->param[0] = -1;
+    for ( ;; )
+    {
+        tscb->Breath( 1 );
+    }
 }
-#endif
 
 /*
 ================
