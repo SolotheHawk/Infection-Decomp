@@ -2,7 +2,25 @@
 
 #include "source/kyviaCore.h"
 #include "source/kyviaGomora.h"
+#include "source/bosscam.h"
+#include "source/bosseff.h"
+#include "source/calc.h"
+#include "source/camera.h"
+#include "source/effect.h"
+#include "source/effect2.h"
+#include "source/gamectrl.h"
+#include "source/particle.h"
+#include "source/party.h"
+#include "source/player.h"
+#include "source/skill.h"
 #include "source/sndlib.h"
+#include "source/world_man.h"
+#include "system/fade.h"
+#include "system/libccs2.h"
+#include "system/system.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
 
 /*
 ================
@@ -230,13 +248,33 @@ void kyviaCore::ThinkESCAPE()
 kyviaCore::ChangeAttribute
 ================
 */
-#ifdef NON_MATCHING // 004e0220 ChangeAttribute__9kyviaCoreFv
 void kyviaCore::ChangeAttribute()
 {
-    int TempDead;                            // s0
-    // TODO
+    int TempDead;
+
+    if ( KyviaExFlg == 0 )
+    {
+        TempDead = 0;
+        if ( condition.dead == 1 )
+        {
+            TempDead = 1;
+        }
+        if ( Myattribute == 0 )
+        {
+            Myattribute = 1;
+        }
+        else
+        {
+            Myattribute = 0;
+        }
+        SetCoreBaseParam( KyviaLV, Myattribute );
+        HP = DmgCount;
+        if ( TempDead )
+        {
+            condition.dead = 1;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -286,15 +324,24 @@ void kyviaCore::EndFadeEX()
 kyviaCore::FadeCheck
 ================
 */
-#ifdef NON_MATCHING // 004e0660 FadeCheck__9kyviaCoreFv
 unsigned char kyviaCore::FadeCheck()
 {
-    int i;                                   // a2
-    kyviaGomora *slv;                        // a1
-    int flg;                                 // v0
-    // TODO
+    int flg;
+    kyviaGomora *slv;
+    int i;
+
+    slv = (kyviaGomora *)slaveCtrl[0];
+    for ( i = 0; i < slaveNum[0]; i++ )
+    {
+        flg = slv->FadeFlg;
+        if ( slv->state != 2 && slv->state != 3 && !flg )
+        {
+            return 0;
+        }
+        slv++;
+    }
+    return FadeFlg;
 }
-#endif
 
 /*
 ================
@@ -320,12 +367,18 @@ unsigned char kyviaCore::GetGomoraState( int CheckCase )
 kyviaCore::JudgmentDmgAnm
 ================
 */
-#ifdef NON_MATCHING // 004e0970 JudgmentDmgAnm__9kyviaCoreFv
 void kyviaCore::JudgmentDmgAnm()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 2:
+        if ( abs( ccRand() % 10 ) < 2 )
+        {
+            kDmgFlg = 4;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -423,13 +476,13 @@ void kyviaCore::ActionEnd()
 kyviaCore::ActionDecision
 ================
 */
-#ifdef NON_MATCHING // 004e1680 ActionDecision__9kyviaCoreFv
 void kyviaCore::ActionDecision()
 {
-    int CharFlg;                             // v0
-    // TODO
+    int CharFlg;
+
+    CharFlg = ccRand();
+    targetChar = SelectTarget( CharFlg % 15, 999999.0f );
 }
-#endif
 
 /*
 ================
@@ -490,30 +543,60 @@ void kyviaCore::SetSpPoint()
 kyviaCore::Slave
 ================
 */
-#ifdef NON_MATCHING // 004e2740 Slave__9kyviaCoreFv
 void kyviaCore::Slave()
 {
-    int sn;                                  // s2
-    kyviaGomora *slv;                        // s1
-    int i;                                   // s0
-    // TODO
+    int sn;
+    kyviaGomora *slv;
+    int i;
+
+    for ( sn = 0; sn < 4; sn++ )
+    {
+        if ( slaveNum[sn] != 0 )
+        {
+            slv = (kyviaGomora *)slaveCtrl[sn];
+            for ( i = 0; i < slaveNum[sn]; i++ )
+            {
+                slv->Main();
+                slv++;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 kyviaCore::EntrySlave
 ================
 */
-#ifdef NON_MATCHING // 004e2810 EntrySlave__9kyviaCoreFii
 int kyviaCore::EntrySlave( int sn, int on )
 {
-    int i;                                   // s2
-    kyviaGomora *slv;                        // s1
-    int ret;                                 // s0
-    // TODO
+    int ret;
+    kyviaGomora *slv;
+    int i;
+
+    ret = -1;
+    slv = (kyviaGomora *)slaveCtrl[sn];
+    for ( i = 0; i < slaveNum[sn]; i++ )
+    {
+        if ( slv->CheckExit() )
+        {
+            if ( KyviaExFlg == 0 )
+            {
+                slv->SetMasterPos( &pos );
+            }
+            else
+            {
+                slv->SetMasterPos( &GomoraKpos );
+            }
+            slv->OffExit();
+            slv->Order( on );
+            ret = slv->CheckSlaveID();
+            break;
+        }
+        slv++;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
