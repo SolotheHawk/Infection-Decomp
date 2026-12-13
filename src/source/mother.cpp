@@ -7,6 +7,7 @@
 #include "system/thread.h"
 #include "source/stream.h"
 #include "source/opening.h"
+#include "source/mwUtils_PS2.h"
 #include "source/sndSYS.h"
 #include "system/font.h"
 #include "source/filelib.h"
@@ -453,35 +454,57 @@ void ccThMother( void *data )
 }
 #endif
 
+static void ccThLoadOverlay( ccTscb *tsm );
+
 /*
 ================
 ccLoadOverlay
 ================
 */
-#ifdef NON_MATCHING // 00168030 ccLoadOverlay__FiPc
 int ccLoadOverlay( int num, char *fn )
 {
-    int ret;                                 // v0
-    ccTscb *tsm;                             // v0
-    int i;                                   // v0
-    // TODO
+    ccTscb *tsm;
+    int ret;
+
+    tsm = ccStartThread( (void (*)(void *))ccThLoadOverlay, 17, 3072 );
+    tsm->param[0] = num;
+    tsm->param[1] = (int)fn;
+    tsm->param[2] = 1;
+    while ( tsm->param[2] != 0 )
+    {
+        ccBreathThread( 1 );
+    }
+    ret = tsm->param[3];
+    ccDeleteThread( tsm );
+    return ret;
 }
-#endif
 
 /*
 ================
 ccThLoadOverlay
 ================
 */
-#ifdef NON_MATCHING // 001680e0 ccThLoadOverlay__FP6ccTscb
 static void ccThLoadOverlay( ccTscb *tsm )
 {
-    int ret;                                 // v0
-    char *fn;                                // v0
-    int num;                                 // s0
-    // TODO
+    int ret;
+    int num;
+    char *fn;
+
+    num = tsm->param[0] - 1;
+    fn = (char *)tsm->param[1];
+    tsm->name = "Overlay";
+    tsm->mask |= 4;
+    do
+    {
+        ret = mwLoadOverlay( fn, overlay_tbl[num] );
+    } while ( ret == 0 );
+    tsm->param[3] = ret;
+    tsm->param[2] = 0;
+    for ( ;; )
+    {
+        tsm->Breath( 1 );
+    }
 }
-#endif
 
 /*
 ================
