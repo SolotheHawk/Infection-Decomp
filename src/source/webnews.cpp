@@ -1,6 +1,11 @@
 // webnews.cpp -- TODO: one-line purpose
 
 #include "source/webnews.h"
+#include "source/camera.h"
+#include "source/mother.h"
+#include "source/filelib.h"
+#include "system/sprite.h"
+#include "system/thread.h"
 
 /*
 ================
@@ -107,25 +112,36 @@ HtmlData *Web_control::WebList() /* from the debug info: check the parameter typ
 Web_control::HtmlDataSet
 ================
 */
-#ifdef NON_MATCHING // 0040db30 HtmlDataSet__11Web_controlFv
-void Web_control::HtmlDataSet() /* from the debug info: check the parameter types */
+void Web_control::HtmlDataSet()
 {
-    int Flg;                                 // v0
-    // TODO
+    SetLength();
+    WriteList();
+    if ( setPage() == 1 )
+    {
+        Webmode = 3;
+        pushflg = 0;
+        pushcnt = 0;
+        game->enableReset = 1;
+    }
 }
-#endif
 
 /*
 ================
 Web_control::DrawBack
 ================
 */
-#ifdef NON_MATCHING // 0040dba0 DrawBack__11Web_controlFv
-void Web_control::DrawBack() /* from the debug info: check the parameter types */
+void Web_control::DrawBack()
 {
-    // TODO
+    if ( Webmode == 3 && WebMask )
+    {
+        WebMask->SendPacket();
+        WebScrmask->SendPacket();
+    }
+    if ( mask )
+    {
+        mask->SendPacket();
+    }
 }
-#endif
 
 /*
 ================
@@ -246,12 +262,18 @@ void Web_control::SetWebLength() /* from the debug info: check the parameter typ
 Web_control::SetWeb
 ================
 */
-#ifdef NON_MATCHING // 0040e9e0 SetWeb__11Web_controlFv
-void Web_control::SetWeb() /* from the debug info: check the parameter types */
+void Web_control::SetWeb()
 {
-    // TODO
+    if ( delflg != 0 )
+    {
+        delete WebMask;
+        delete WebScrmask;
+        WebMask = 0;
+        WebScrmask = 0;
+        delflg = 0;
+    }
+    PreMode = 1;
 }
-#endif
 
 /*
 ================
@@ -270,13 +292,16 @@ int Web_control::setPage() /* from the debug info: check the parameter types */
 LoadHtml
 ================
 */
-#ifdef NON_MATCHING // 0040ebc0 LoadHtml__11Web_controlFP6ccTscb
-void LoadHtml( ccTscb *tscb ) /* from the debug info: check the parameter types */
+void Web_control::LoadHtml( ccTscb *tscb )
 {
-    ccTscb *tsm;                             // s0
-    // TODO
+    tscb->name = "PAGE LOAD";
+    ccLoadFLAddOne( (ccFileList *)tscb->param[1] );
+    tscb->param[0] = 1;
+    for ( ;; )
+    {
+        tscb->Breath( 1 );
+    }
 }
-#endif
 
 /*
 ================

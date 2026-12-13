@@ -40,7 +40,7 @@ public:
     int setPage();
     void DeleteWeb();
     void PreviwWeb();
-    void LoadHtml( ccTscb *tscb );
+    static void LoadHtml( ccTscb *tscb );
 
     char htmllist[12];                           // 0x00: MSL vector, element type not recovered
     int Webmode;                                 // 0x0c
