@@ -497,16 +497,95 @@ void kyviaCore::StartInit()
     ConeVoiceCou = 0;
 }
 
+// invented name: ties a generator to a position
+static inline void SyncGenPos( ccParticleGenerator *g, float *p )
+{
+    g->syncPosType = 0;
+    g->syncPos = p;
+}
+
 /*
 ================
 kyviaCore::ActionStart
 ================
 */
-#ifdef NON_MATCHING // 004df0d0 ActionStart__9kyviaCoreFv
+#ifdef NON_MATCHING // 004df0d0 ActionStart__9kyviaCoreFv OPEN: 19 of 301 words, register/schedule: the pauseFlag blocks and the KyviaLV load take t0/a3/a2 and a2 in retail, a2/a1/a0 and a0 here; SyncGenPos is a stand-in for a ccParticleGenerator method (invented name)
 void kyviaCore::ActionStart()
 {
-    float OffSet[4];                         // sp+32
-    // TODO
+    float OffSet[4];
+
+    ccEntryCmnd( this );
+    if ( Aura == 0 )
+    {
+        ccVu0ClearVector( OffSet );
+        OffSet[2] = 250.0f;
+        Aura = new ccParticleGenerator( &CoreGenerator[7], &CoreGeneratorForceField[3], 0, 0, 0 );
+        SyncGenPos( Aura, pos );
+        sceVu0CopyVector( Aura->offset, OffSet );
+        startParticleGenerator( Aura );
+        Aura2 = new ccParticleGenerator( &CoreGenerator[8], &CoreGeneratorForceField[3], 0, 0, 0 );
+        SyncGenPos( Aura2, pos );
+        sceVu0CopyVector( Aura2->offset, OffSet );
+        startParticleGenerator( Aura2 );
+    }
+    if ( Myattribute == 0 )
+    {
+        if ( Aura2 )
+        {
+            Aura2->pauseFlag = 1;
+        }
+    }
+    else
+    {
+        if ( Aura )
+        {
+            Aura->pauseFlag = 1;
+        }
+    }
+    switch ( KyviaLV )
+    {
+    case 1:
+        DmgWait = 800;
+        break;
+    case 2:
+        if ( DeadCount != 0 )
+        {
+            DmgWait = maxHP * 0.2f;
+        }
+        else
+        {
+            DmgWait = maxHP * 0.25f;
+        }
+        break;
+    case 3:
+        if ( DeadCount == 0 )
+        {
+            DmgWait = maxHP * 0.3f;
+        }
+        else if ( DeadCount == 1 )
+        {
+            DmgWait = maxHP * 0.2f;
+        }
+        else
+        {
+            DmgWait = maxHP * 0.18f;
+        }
+        break;
+    case 4:
+        if ( DeadCount == 0 )
+        {
+            DmgWait = maxHP * 0.3f;
+        }
+        else if ( DeadCount == 1 )
+        {
+            DmgWait = maxHP * 0.25f;
+        }
+        else
+        {
+            DmgWait = maxHP * 0.22f;
+        }
+        break;
+    }
 }
 #endif
 
