@@ -120,7 +120,7 @@ source/kyvia01.cpp	-O2	delay 0/19
 source/kyvia02.cpp	-O2	delay 0/22
 source/kyvia03.cpp	-O2	delay 0/24
 source/kyvia04.cpp	-O2	delay 0/39
-source/kyviaCore.cpp	-O2	delay 0/45
+source/kyviaCore.cpp	-O2,p	-O2,p: the loop-exit nop of StepGomoraList and 4 more
 source/kyviaGomora.cpp	-O2	delay 0/32
 source/lattice.cpp	-O2,p	delay 0/8
 source/loaddisp.cpp	-O2	probe: ccLoadDispCheck, ccLoadDispThDel and __dt__10ccLoadDispFv (a switch) match with -O2; the loop functions (ccLoadDispTh, serverSetup, townSetup) differ in control flow, not in a loop-exit nop, so -O2,p was not tried

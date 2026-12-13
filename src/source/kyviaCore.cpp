@@ -271,12 +271,14 @@ void kyviaCore::FadeCore()
 kyviaCore::EndFadeEX
 ================
 */
-#ifdef NON_MATCHING // 004e05f0 EndFadeEX__9kyviaCoreFv
 void kyviaCore::EndFadeEX()
 {
-    // TODO
+    timeFlg = 1.0f;
+    CoreState = tempState;
+    Alpha = 1.0f;
+    FadeFlg = 1;
+    EntryCmndTarget();
 }
-#endif
 
 /*
 ================
@@ -409,12 +411,11 @@ int kyviaCore::GetActNum()
 kyviaCore::ActionEnd
 ================
 */
-#ifdef NON_MATCHING // 004e1640 ActionEnd__9kyviaCoreFv
 void kyviaCore::ActionEnd()
 {
-    // TODO
+    endFlg = 1;
+    NO++;
 }
-#endif
 
 /*
 ================
@@ -462,12 +463,10 @@ void kyviaCore::MoveSpline( float *point1, float *point2, float *point3, float *
 kyviaCore::SetEnterPos
 ================
 */
-#ifdef NON_MATCHING // 004e1b50 SetEnterPos__9kyviaCoreFPf
 void kyviaCore::SetEnterPos( float *Setpos )
 {
-    // TODO
+    sceVu0CopyVector( DiscPos, Setpos );
 }
-#endif
 
 /*
 ================
@@ -520,28 +519,37 @@ int kyviaCore::EntrySlave( int sn, int on )
 kyviaCore::StepGomoraList
 ================
 */
-#ifdef NON_MATCHING // 004e2980 StepGomoraList__9kyviaCoreFv
 void kyviaCore::StepGomoraList()
 {
-    int i;                                   // s0
-    kyviaGomora *slv;                        // v0
-    // TODO
+    int i;
+    kyviaGomora *slv;
+
+    slv = (kyviaGomora *)slaveCtrl[0];
+    for ( i = 0; i < 5; i++ )
+    {
+        slv->NextGList();
+        slv++;
+    }
 }
-#endif
 
 /*
 ================
 kyviaCore::StepAllGomoraList
 ================
 */
-#ifdef NON_MATCHING // 004e29f0 StepAllGomoraList__9kyviaCoreFv
 void kyviaCore::StepAllGomoraList()
 {
-    int i;                                   // s2
-    kyviaGomora *slv;                        // s1
-    // TODO
+    kyviaGomora *slv;
+    int i;
+
+    slv = (kyviaGomora *)slaveCtrl[0];
+    for ( i = 0; i < 5; i++ )
+    {
+        slv->ListStepUp( DeadCount );
+        slv->KyviaStep++;
+        slv++;
+    }
 }
-#endif
 
 /*
 ================
@@ -564,43 +572,68 @@ int kyviaCore::KillGomora()
 kyviaCore::AtkGomora
 ================
 */
-#ifdef NON_MATCHING // 004e2be0 AtkGomora__9kyviaCoreFv
 int kyviaCore::AtkGomora()
 {
-    int i;                                   // a1
-    kyviaGomora *slv;                        // v1
-    int DeadCou;                             // v0
-    // TODO
+    kyviaGomora *slv;
+    int i;
+    int DeadCou;
+
+    DeadCou = 0;
+    slv = (kyviaGomora *)slaveCtrl[0];
+    for ( i = 0; i < slaveNum[0]; i++ )
+    {
+        if ( slv->state != 2 && slv->state != 3 )
+        {
+            slv->TmpAtkFlg = 1;
+        }
+        slv++;
+    }
+    return DeadCou;
 }
-#endif
 
 /*
 ================
 kyviaCore::FadeOutGomora
 ================
 */
-#ifdef NON_MATCHING // 004e2c60 FadeOutGomora__9kyviaCoreFv
 void kyviaCore::FadeOutGomora()
 {
-    int i;                                   // s1
-    kyviaGomora *slv;                        // s0
-    // TODO
+    kyviaGomora *slv;
+    int i;
+
+    slv = (kyviaGomora *)slaveCtrl[0];
+    for ( i = 0; i < slaveNum[0]; i++ )
+    {
+        if ( slv->state != 2 && slv->state != 3 )
+        {
+            slv->SetGomoraState( 6 );
+        }
+        slv++;
+    }
+
 }
-#endif
 
 /*
 ================
 kyviaCore::FadeInGomora
 ================
 */
-#ifdef NON_MATCHING // 004e2d00 FadeInGomora__9kyviaCoreFv
 void kyviaCore::FadeInGomora()
 {
-    int i;                                   // s1
-    kyviaGomora *slv;                        // s0
-    // TODO
+    kyviaGomora *slv;
+    int i;
+
+    slv = (kyviaGomora *)slaveCtrl[0];
+    for ( i = 0; i < slaveNum[0]; i++ )
+    {
+        if ( slv->state != 2 && slv->state != 3 )
+        {
+            slv->SetGomoraState( 5 );
+        }
+        slv++;
+    }
+
 }
-#endif
 
 /*
 ================
