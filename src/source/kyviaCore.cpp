@@ -30,13 +30,57 @@
 kyviaCore::InitData
 ================
 */
-#ifdef NON_MATCHING // 004dd110 InitData__9kyviaCoreFv
 void kyviaCore::InitData()
 {
-    int no;                                  // a1
-    // TODO
+    int no;
+
+    KyviaExFlg = 0;
+    StFlg = 1;
+    Alpha = 0.0f;
+    endFlg = 1;
+    NO = 0;
+    time = 0.0f;
+    timeCount = 0.005f;
+    timeFlg = 1.0f;
+    timeMode = 1;
+    NowGomoraNum = -1;
+    Gomorahold = 0;
+    CoreState = 0;
+    GomoraMeter = 0;
+    GomoraLock = 1;
+    ThinkProccess = 0;
+    ImgFlg = 0;
+    AFcou = 0;
+    AFtiming = 10;
+    NowDmgtime = 0;
+    DmgCount = 0;
+    DmgWait = 1000;
+    Dmgtime = 5400;
+    AtkMeter = 30;
+    ThinkLock = 0;
+    FadeFlg = 1;
+    GomoraMode = 0;
+    DeadFlg = 0;
+    GsCount = 0;
+    GsRimit = 30;
+    GomoraCount = 0;
+    GcuntRimit = 60;
+    Aura = 0;
+    Aura2 = 0;
+    DeadCount = 0;
+    Myattribute = 0;
+    kAtkFlg = 0;
+    kDmgFlg = 0;
+    ConeVoiceCou = 0;
+    for ( no = 0; no < 5; no++ )
+    {
+        GomoraFlg[no] = 0;
+    }
+    ccVu0ClearVector( SpVec1 );
+    ccVu0ClearVector( SpVec2 );
+    ccVu0ClearVector( SpVec3 );
+    ccVu0ClearVector( SpVec4 );
 }
-#endif
 
 /*
 ================
