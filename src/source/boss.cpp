@@ -977,12 +977,12 @@ void ccBoss::PreDrawAnm()
 ccBoss::Draw
 ================
 */
-#ifdef NON_MATCHING // 0045d4b0 Draw__6ccBossFv OPEN: 312 of 318 words, size/frame: retail loads ccDrawEnv::active into s1 before the fptosi call that computes the shadow alpha (frame 96, one more saved register) and the stack slots of near and the ambient vectors follow; compiled reloads active after the call; control flow, constants and calls otherwise agree
 void ccBoss::Draw()
 {
-    float ambs[4];
     float amb[4];
+    float ambs[4];
     int near;
+    float rate;
 
     worldman->SetActiveLayer( 5 );
     if ( condition.dead != 0 )
@@ -1072,25 +1072,26 @@ void ccBoss::Draw()
     {
         if ( game->area == 0 )
         {
-            transparency = setTransparency * ccGetCameraTransparency( pos, base->width, base->height, 4000.0f, 400.0f, near );
+            rate = ccGetCameraTransparency( pos, base->width, base->height, 4000.0f, 400.0f, near );
         }
         else
         {
-            transparency = setTransparency * ccGetCameraTransparency( pos, base->width, base->height, 7000.0f, 600.0f, near );
+            rate = ccGetCameraTransparency( pos, base->width, base->height, 7000.0f, 600.0f, near );
         }
+        transparency = setTransparency * rate;
         if ( near )
         {
-            ccDrawEnv::active->shadowAlpha = ( (int)( 256.0f * setTransparency ) + 1 ) >> 1;
+            ccDrawEnv::active->SetShadowAlpha( setTransparency );
         }
         else
         {
-            ccDrawEnv::active->shadowAlpha = ( (int)( 256.0f * transparency ) + 1 ) >> 1;
+            ccDrawEnv::active->SetShadowAlpha( transparency );
         }
     }
     else
     {
         transparency = setTransparency;
-        ccDrawEnv::active->shadowAlpha = ( (int)( 256.0f * setTransparency ) + 1 ) >> 1;
+        ccDrawEnv::active->SetShadowAlpha( setTransparency );
     }
     anm->localtp = transparency;
     if ( !( transparency < 0.05f ) || near )
@@ -1113,11 +1114,10 @@ void ccBoss::Draw()
             anm->Draw();
         }
     }
-    ccDrawEnv::active->shadowAlpha = 128;
+    ccDrawEnv::active->SetShadowAlpha( 1.0f );
     ccDrawEnv::active->ResetFogBlend();
     worldman->SetActiveLayer( 0 );
 }
-#endif
 
 /*
 ================
