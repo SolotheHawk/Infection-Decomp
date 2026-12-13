@@ -46,14 +46,14 @@ def toks(s):
     return len(s) // 3 + 1
 
 
-def lane_functions(unit):
+def lane_functions(unit, states=("parked:unwritten",)):
     p = os.path.join(ROOT, "build", "lane-functions.tsv")
     if not os.path.exists(p):
         die("build/lane-functions.tsv missing: start a lane with tools/scripts/lane start")
     rows = []
     for ln in open(p):
         f = ln.rstrip("\n").split("\t")
-        if len(f) >= 6 and f[4].startswith("parked:unwritten") and (not unit or f[0] == unit):
+        if len(f) >= 6 and f[4].startswith(states) and (not unit or f[0] == unit):
             rows.append(dict(unit=f[0], addr=f[1], size=int(f[2]), sym=f[3], draft=f[5] == "draft"))
     return sorted(rows, key=lambda r: r["size"])
 
@@ -307,4 +307,5 @@ def main():
             break
 
 
-main()
+if __name__ == "__main__":
+    main()
