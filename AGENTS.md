@@ -133,7 +133,7 @@ in the same place, equal bits outside the field, and the same referent: a named 
 anonymous `@N` literal (string, float constant) by its bytes. A function's static local (`mag01$752`) is compared, in code and in the data check, by name up to its `$N` counter: MW numbers it by what the unit compiled before it, which no source spells. Sizes must agree. Inside an anonymous referent, a word the object relocates (a switch table's case addresses) is
 compared by where it points. A word relocated against a linker-defined symbol (`__static_init`, or an absolute
 such as `_stack_size`, which retail's table lists as undefined with its value set), which retail resolved without
-leaving a relocation, is rebuilt from that symbol's retail value. A function the object defines and the table
+leaving a relocation, is rebuilt from that symbol's retail value. A `HI16`/`LO16` pair against a VU1 microprogram label (`mc_DrawTri`, `mc0_CheckBoundingBox`, `mc02_Start01`: undefined with value 0 in retail's table too) takes its addend from retail's pair: the offset into the microprogram is a VU address the VU loader fixes up, which no source spells (`xcheck` applies the same rule). A function the object defines and the table
 doesn't list is `SKIP`ped: a weak inline copy retail's linker dropped (`__dt__9ccGimmickFv`, a destructor no
 vtable names). `fcheck -v` prints the word table.
 
