@@ -157,6 +157,39 @@ public:
     ccParticle *GenerateParticle();
     void Main();
     ccParticleCtrl( int n );
+    // invented name: appends a generator to the list (retail inlines it in ccParticleCtrlAddGenerator)
+    void AddGenerator( ccParticleGenerator *gp )
+    {
+        gp->next = 0;
+        if ( !gTop )
+        {
+            gTop = gp;
+        }
+        if ( gTail )
+        {
+            gTail->next = gp;
+        }
+        gTail = gp;
+        gNum++;
+    }
+    // invented name: whether the generator is in the list (retail inlines it in ccCheckParticleGenerator)
+    int HasGenerator( ccParticleGenerator *gp )
+    {
+        ccParticleGenerator *g;
+
+        if ( !gTop || !gp )
+        {
+            return 0;
+        }
+        for ( g = gTop; g; g = g->next )
+        {
+            if ( g == gp )
+            {
+                return 1;
+            }
+        }
+        return 0;
+    }
 
     ccParticleGenerator *gTop;                   // 0x00
     ccParticleGenerator *gTail;                  // 0x04

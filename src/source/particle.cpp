@@ -845,12 +845,10 @@ void startParticleEffect2( float (*s)[4], float (*e)[4], int num, int *sw )
 startParticleGenerator
 ================
 */
-#ifdef NON_MATCHING // 001c2920 startParticleGenerator__FP19ccParticleGenerator
 void startParticleGenerator( ccParticleGenerator *gp )
 {
-    // TODO
+    ccParticleCtrlAddGenerator( gp );
 }
-#endif
 
 /*
 ================
@@ -870,59 +868,80 @@ ccParticle *ccParticleSetup( int t, float *p, int life, int pat, ccParticleGener
 ccParticleAdrs
 ================
 */
-#ifdef NON_MATCHING // 001c2a00 ccParticleAdrs__Fi
 void *ccParticleAdrs( int t )
 {
-    // TODO
+    return particleCcsAdrs[t];
 }
-#endif
 
 /*
 ================
 ccParticleCtrlAddGenerator
 ================
 */
-#ifdef NON_MATCHING // 001c2a20 ccParticleCtrlAddGenerator__FP19ccParticleGenerator
 void ccParticleCtrlAddGenerator( ccParticleGenerator *gp )
 {
-    // TODO
+    if ( particleThreadStrFlag )
+    {
+        particleSystemStr->AddGenerator( gp );
+    }
+    else
+    {
+        particleSystem->AddGenerator( gp );
+    }
 }
-#endif
 
 /*
 ================
 ccParticleCtrlParticleCountUp
 ================
 */
-#ifdef NON_MATCHING // 001c2ab0 ccParticleCtrlParticleCountUp__Fv
 void ccParticleCtrlParticleCountUp()
 {
-    // TODO
+    if ( particleThreadStrFlag )
+    {
+        particleSystemStr->pNum++;
+    }
+    else
+    {
+        particleSystem->pNum++;
+    }
 }
-#endif
 
 /*
 ================
 ccParticleCtrlGenerateParticle
 ================
 */
-#ifdef NON_MATCHING // 001c2af0 ccParticleCtrlGenerateParticle__Fv
 ccParticle *ccParticleCtrlGenerateParticle()
 {
-    ccParticle *result;                      // v0
-    // TODO
+    ccParticle *result;
+
+    if ( particleThreadStrFlag )
+    {
+        result = particleSystemStr->GenerateParticle();
+    }
+    else
+    {
+        result = particleSystem->GenerateParticle();
+    }
+    return result;
 }
-#endif
 
 /*
 ================
 ccCheckParticleGenerator
 ================
 */
-#ifdef NON_MATCHING // 001c2b40 ccCheckParticleGenerator__FP19ccParticleGenerator
 int ccCheckParticleGenerator( ccParticleGenerator *gp )
 {
-    // TODO
+    if ( particleSystem && particleSystem->HasGenerator( gp ) )
+    {
+        return 1;
+    }
+    if ( particleSystemStr && particleSystemStr->HasGenerator( gp ) )
+    {
+        return 1;
+    }
+    return 0;
 }
-#endif
 
