@@ -1594,27 +1594,146 @@ void ccBoss04::OnThinkEscape()
 ccBoss04::OnThinkTransfer
 ================
 */
-#ifdef NON_MATCHING // 00495c50 OnThinkTransfer__8ccBoss04Fv
 void ccBoss04::OnThinkTransfer()
 {
-    // ENTRYAFTERIMAGE_T t;                     // sp+224
-    float p[4];                              // sp+208
-    float rot;                               // $f1
-    float d[4];                              // sp+192
-    int type;                                // v0
-    int life;                                // v0
-    int num;                                 // v0
-    float outR;                              // sp+304
-    float genR;                              // sp+304
-    float v;                                 // sp+304
-    float mat[4][4];                         // sp+128
-    float offset[4];                         // sp+112
-    // ENTRYAFTERIMAGE_T t;                     // sp+32
-    float rotZ;                              // $f1
-    // float t;                                 // $f1
-    // TODO
+    float rotZ;
+    float t;
+    float rot;
+
+    switch ( actProccess )
+    {
+    case 0:
+        LockPlayer( 0 );
+        EraseCmndTarget();
+        m_transparency = 1.0f;
+        m_rotZ = 0.0f;
+        actProccess++;
+        break;
+    case 1:
+        t = m_transparency;
+        t -= 1.0f / 60;
+        if ( t < 0.0f )
+        {
+            t = 0.0f;
+            actProccess++;
+        }
+        m_transparency = t;
+        rotZ = m_rotZ;
+        rotZ += PI / 5;
+        if ( rotZ < -PI )
+        {
+            rotZ += PI * 2;
+        }
+        if ( rotZ > PI )
+        {
+            rotZ -= PI * 2;
+        }
+        m_rotZ = rotZ;
+        moveVector[1] = 50.0f / 3;
+        if ( actCount++ == 10 )
+        {
+            ENTRYAFTERIMAGE_T t;
+
+            t.color = -1;
+            t.transSpd = ( m_transparency - 1.0f ) / 15.0f;
+            t.colorAlpha = 0;
+            t.colorSpd = 0;
+            t.transparency = m_transparency;
+            actCount = 0;
+        }
+        break;
+    case 2:
+    {
+        float offset[4];
+        float mat[4][4];
+
+        ccVu0ClearVector( offset );
+        sceVu0UnitMatrix( mat );
+        sceVu0AddVector( posP, centerPosP, offset );
+        posP[2] = 1000.0f;
+        ccTransPosP2W( pos, posP );
+        actProccess++;
+        break;
+    }
+    case 3:
+    {
+        float d[4];
+        float v;
+        float genR;
+        float outR;
+        int num;
+        int life;
+        int type;
+
+        ccVu0ClearVector( d );
+        d[0] = 1.5707964f;
+        d[3] = -1.0f;
+        v = 50.0f / 3;
+        outR = 1000.0f;
+        genR = 1000.0f;
+        num = 16;
+        life = 120;
+        type = 5;
+        ccBossEffForceGeneratorCreate( pos, d, v, genR, outR, num, life, type );
+        actCount = 0;
+        actProccess++;
+        break;
+    }
+    case 4:
+    {
+        float p[4];
+
+        t = m_transparency;
+        t += 1.0f / 60;
+        if ( t > 1.0f )
+        {
+            t = 1.0f;
+        }
+        m_transparency = t;
+        rot = m_rotZ;
+        rot += PI / 5;
+        if ( rot > PI )
+        {
+            rot -= PI * 2;
+        }
+        if ( rot < PI )
+        {
+            rot += PI * 2;
+        }
+        m_rotZ = rot;
+        moveVector[2] = -50.0f / 3;
+        sceVu0CopyVector( p, posP );
+        sceVu0AddVector( p, p, moveVector );
+        if ( p[2] < 0.0f )
+        {
+            ccVu0ClearVector( moveVector );
+            posP[2] = 0.0f;
+            actProccess++;
+        }
+        if ( actCount++ == 10 )
+        {
+            ENTRYAFTERIMAGE_T t;
+
+            t.color = -1;
+            t.transSpd = ( m_transparency - 1.0f ) / 15.0f;
+            t.colorAlpha = 0;
+            t.colorSpd = 0;
+            t.transparency = m_transparency;
+            actCount = 0;
+        }
+        break;
+    }
+    case 5:
+        ccTransPosP2W( pos, posP );
+        m_transparency = 1.0f;
+        UnlockPlayer();
+        EntryCmndTarget();
+        ChangeAction( 0, 3, 4 );
+        break;
+    }
+    setTransparency = transparency = m_transparency;
+    dirc[2] = m_rotZ;
 }
-#endif
 
 /*
 ================
