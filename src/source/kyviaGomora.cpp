@@ -1083,24 +1083,100 @@ int kyviaGomora::GetRndSkill( int atb )
 kyviaGomora::MoveGomora
 ================
 */
-#ifdef NON_MATCHING // 004e7080 MoveGomora__11kyviaGomoraFv
 void kyviaGomora::MoveGomora()
 {
-    // TODO
+    if ( state == 0 && timeFlg == 0 )
+    {
+        timeFlg = 1;
+    }
+    if ( timeFlg != 0 )
+    {
+        if ( time > 1.0f )
+        {
+            time = 0.0f;
+            timeMode++;
+        }
+        switch ( timeMode )
+        {
+        case 1:
+            MoveSpline( SpVec1, SpVec1, SpVec2, SpVec3, 0.0f );
+            break;
+        case 2:
+            MoveSpline( SpVec1, SpVec2, SpVec3, SpVec4, 0.0f );
+            break;
+        case 3:
+            MoveSpline( SpVec2, SpVec3, SpVec4, SpVec4, 0.0f );
+            break;
+        case 4:
+            SetSpPoint();
+            timeMode = 1;
+            break;
+        default:
+            timeMode = 1;
+            SetSpPoint();
+            break;
+        }
+        time += timeCount;
+    }
 }
-#endif
 
 /*
 ================
 kyviaGomora::FadeGomora
 ================
 */
-#ifdef NON_MATCHING // 004e72c0 FadeGomora__11kyviaGomoraFv
 void kyviaGomora::FadeGomora()
 {
-    // TODO
+    if ( timeFlg == 0 )
+    {
+        switch ( state )
+        {
+        case 1:
+            Alpha += 0.05f;
+            if ( Alpha >= 1.0f )
+            {
+                Alpha = 1.0f;
+            }
+            break;
+        case 5:
+            Alpha += 0.05f;
+            if ( Alpha > 1.0f )
+            {
+                if ( tmpstate == 0 )
+                {
+                    timeFlg = 1;
+                    state = 0;
+                    FadeFlg = 1;
+                    EntryCmndTarget();
+                }
+                else
+                {
+                    state = tmpstate;
+                    FadeFlg = 1;
+                }
+                Alpha = 1.0f;
+            }
+            break;
+        case 6:
+            Alpha -= 0.05f;
+            if ( Alpha < 0.0f )
+            {
+                Alpha = 0.0f;
+                state = 4;
+                FadeFlg = 1;
+            }
+            break;
+        }
+    }
+    else if ( actNum == 14 )
+    {
+        Alpha -= 0.05f;
+        if ( Alpha < 0.0f )
+        {
+            Alpha = 0.0f;
+        }
+    }
 }
-#endif
 
 /*
 ================
