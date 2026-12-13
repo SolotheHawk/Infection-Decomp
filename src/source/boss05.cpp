@@ -396,25 +396,135 @@ void ccBoss05::PreDrawAnm()
 ccBoss05::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 004978d0 ExecPatternIndex__8ccBoss05FPii
 int ccBoss05::ExecPatternIndex( int *patTbl, int index )
 {
-    int s[3];                                // sp+160
-    int i;                                   // s2
-    int chNum;                               // s1
-    ccChar * chTbl[3];                       // sp+144
-    ccChar *ch;                              // v0
-    int n;                                   // v0
-    int target;                              // v0
-    int id;                                  // s1
-    // ccChar *target;                          // v0
-    short an;                                // v0
-    int af;                                  // v1
-    int pattern;                             // s0
-    int _index;                              // s7
-    // TODO
+    int pattern;
+    // the debug info records an; nothing reads it
+    short an = 0;
+    int af;
+    int _index;
+    int target;
+    int id;
+    int n;
+    ccChar *chTbl[3];
+    int chNum;
+    int i;
+    ccChar *ch;
+
+    _index = index;
+    pattern = patTbl[index++];
+    // where the index restarts when the table wraps (retail loads it here)
+    af = 1;
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    if ( pattern == -1 )
+    {
+        pattern = patTbl[0];
+        index = af;
+    }
+    patNum = pattern;
+    switch ( pattern )
+    {
+    case 1:
+        if ( CheckEpitaph() )
+        {
+            ChangeAction( 13, 3, 4 );
+        }
+        else
+        {
+            ChangeAction( 4, 3, 4 );
+        }
+        break;
+    case 15:
+        ChangeAction( 3, 3, 4 );
+        break;
+    case 16:
+        ChangeAction( 5, 3, 4 );
+        break;
+    case 10:
+        index++;
+        ChangeAction( 20, 3, 4 );
+        break;
+    case 9:
+    case 11:
+        if ( pattern == 9 || pattern == 10 )
+        {
+            target = patTbl[index++];
+            if ( target < 0 )
+            {
+                abs( ccRand() );
+                chNum = 0;
+                for ( i = 0; i < 3; i++ )
+                {
+                    ch = ccPartyManager.memberChar[i];
+                    if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
+                    {
+                        chTbl[chNum++] = ch;
+                    }
+                }
+                if ( chNum == 0 )
+                {
+                    ExecPattern( 2, -1, 0, 0 );
+                    break;
+                }
+                n = abs( ccRand() );
+                targetChar = chTbl[n % chNum];
+            }
+            else
+            {
+                targetChar = SelectTarget( target, 999999.0f );
+            }
+        }
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            targetChar = SelectTarget( 3, 999999.0f );
+            if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+            {
+                ExecPattern( 2, 30, 0, 0 );
+                return _index;
+            }
+        }
+        CalcTargetInfo();
+        if ( pattern == 10 )
+        {
+            int s[3] = { 157, 158, 160 };
+
+            id = s[abs( ccRand() % 3 )];
+            ChangeAction( 20, 3, 4 );
+        }
+        else
+        {
+            ccChar *target;
+
+            id = patTbl[index++];
+            target = pattern == 9 ? targetChar : this;
+            if ( pattern == 11 )
+            {
+                ccItemSkillRequest( m_brotherM, m_brotherP, id, 0 );
+                ccItemSkillRequest( m_brotherM, m_brotherM, id, 0 );
+            }
+            else
+            {
+                ccItemSkillRequest( m_brotherM, target, id, 0 );
+            }
+            ExecPattern( 2, 60, 0, 0 );
+        }
+        break;
+    case 17:
+        ChangeAction( 21, 3, 4 );
+        break;
+    case 18:
+        ChangeAction( 6, 3, 4 );
+        break;
+    case 19:
+        ChangeAction( 22, 3, 4 );
+        break;
+    default:
+        index = ccBoss::ExecPatternIndex( patTbl, _index );
+        break;
+    }
+    return index;
 }
-#endif
 
 /*
 ================
@@ -2175,10 +2285,13 @@ void ccBoss05Brother::OnThinkTornade()
     float rad;
     float mpP[4];
     float mat[4][4];
+    float distB;
+    float dircB;
 
     sceVu0CopyVector( mpP, m_parent->posP );
-    ccGetDist( posP, mpP );
-    dirc[2] = ccGetDirc( posP, mpP );
+    distB = ccGetDist( posP, mpP );
+    dircB = ccGetDirc( posP, mpP );
+    dirc[2] = dircB;
     switch ( actProccess )
     {
     case 0:
@@ -2202,7 +2315,7 @@ void ccBoss05Brother::OnThinkTornade()
             actCount = 0;
             actProccess++;
         }
-        transparency = setTransparency = t;
+        ccBoss05SetTransparency( this, t );
         m_fRad = 0.0f;
         m_fRadSpd = 0.008726646f;
         m_fRadAccel = 0.0034906587f;
@@ -2228,7 +2341,7 @@ void ccBoss05Brother::OnThinkTornade()
             actCount = 0;
             actProccess++;
         }
-        transparency = setTransparency = t;
+        ccBoss05SetTransparency( this, t );
         break;
     }
     case 2:
@@ -2249,7 +2362,8 @@ void ccBoss05Brother::OnThinkTornade()
             }
             m_fRad = rad;
 
-            rad = m_fRadSpd + m_fRadAccel;
+            rad = m_fRadSpd;
+            rad += m_fRadAccel;
             if ( rad >= 0.7853982f )
             {
                 rad = 0.7853982f;
@@ -2262,15 +2376,36 @@ void ccBoss05Brother::OnThinkTornade()
             }
             m_fRadSpd = rad;
 
-            if ( actCount == 211 || actCount == 207 || actCount == 204 || actCount == 201 ||
-                 actCount == 197 || actCount == 193 || actCount == 190 || actCount == 186 ||
-                 actCount == 182 || actCount == 179 || actCount == 175 || actCount == 171 ||
-                 actCount == 167 || actCount == 162 || actCount == 157 || actCount == 152 ||
-                 actCount == 146 || actCount == 139 || actCount == 130 || actCount == 121 ||
-                 actCount == 111 || actCount == 99 || actCount == 87 || actCount == 72 ||
-                 actCount == 52 || actCount == 32 )
+            switch ( actCount )
             {
+            case 32:
+            case 52:
+            case 72:
+            case 87:
+            case 99:
+            case 111:
+            case 121:
+            case 130:
+            case 139:
+            case 146:
+            case 152:
+            case 157:
+            case 162:
+            case 167:
+            case 171:
+            case 175:
+            case 179:
+            case 182:
+            case 186:
+            case 190:
+            case 193:
+            case 197:
+            case 201:
+            case 204:
+            case 207:
+            case 211:
                 ccSeOnNote( 169, 55 );
+                break;
             }
         }
         else
