@@ -2,6 +2,7 @@
 
 #include "source/kyviaCore.h"
 #include "source/kyviaGomora.h"
+#include "source/boss02.h"
 #include "source/bosscam.h"
 #include "source/bosseff.h"
 #include "source/calc.h"
@@ -87,13 +88,41 @@ void kyviaCore::InitData()
 kyviaCore::ResetData
 ================
 */
-#ifdef NON_MATCHING // 004dd380 ResetData__9kyviaCoreFv
 void kyviaCore::ResetData()
 {
-    int no;                                  // a0
-    // TODO
+    int no;
+
+    StFlg = 1;
+    Alpha = 0.0f;
+    endFlg = 1;
+    NO = 0;
+    time = 0.0f;
+    timeCount = 0.005f;
+    timeFlg = 1.0f;
+    timeMode = 1;
+    kAtkFlg = 0;
+    kDmgFlg = 0;
+    CoreState = 0;
+    GomoraMeter = 0;
+    GomoraLock = 0;
+    Myattribute = 0;
+    SetCoreBaseParam( KyviaLV, Myattribute );
+    DmgCount = maxHP;
+    ImgFlg = 0;
+    AFcou = 0;
+    AtkMeter = 30;
+    ThinkLock = 0;
+    FadeFlg = 1;
+    kDmgFlg = 0;
+    for ( no = 0; no < 5; no++ )
+    {
+        GomoraFlg[no] = 0;
+    }
+    ccVu0ClearVector( SpVec1 );
+    ccVu0ClearVector( SpVec2 );
+    ccVu0ClearVector( SpVec3 );
+    ccVu0ClearVector( SpVec4 );
 }
-#endif
 
 /*
 ================
@@ -114,14 +143,87 @@ void kyviaCore::CoreInit( short kLv )
 kyviaCore::SetCoreBaseParam
 ================
 */
-#ifdef NON_MATCHING // 004dda00 SetCoreBaseParam__9kyviaCoreFii
 void kyviaCore::SetCoreBaseParam( int kLv, int attribute )
 {
-    ccBossParamData *BossParam2;             // v0
-    ccBossParamData *BossParam;              // s0
-    // TODO
+    ccBossParamData *BossParam2;
+    ccBossParamData *BossParam;
+
+    switch ( kLv )
+    {
+    case 1:
+        if ( attribute == 0 )
+        {
+            SetBaseParam( ccGetBossParam( 32 ), &param );
+        }
+        else
+        {
+            SetBaseParam( ccGetBossParam( 33 ), &param );
+        }
+        break;
+    case 2:
+        if ( attribute == 0 )
+        {
+            BossParam = ccGetBossParam( 34 );
+            BossParam2 = ccGetBossParam( 35 );
+        }
+        else
+        {
+            BossParam = ccGetBossParam( 35 );
+            BossParam2 = ccGetBossParam( 34 );
+        }
+        if ( DeadFlg )
+        {
+            BossParam->maxHP += 3000;
+            BossParam2->maxHP += 3000;
+        }
+        SetBaseParam( BossParam, &param );
+        break;
+    case 3:
+        if ( attribute == 0 )
+        {
+            BossParam = ccGetBossParam( 36 );
+            BossParam2 = ccGetBossParam( 37 );
+        }
+        else
+        {
+            BossParam = ccGetBossParam( 37 );
+            BossParam2 = ccGetBossParam( 36 );
+        }
+        if ( DeadFlg )
+        {
+            BossParam->maxHP += 1500;
+            BossParam2->maxHP += 1500;
+        }
+        SetBaseParam( BossParam, &param );
+        break;
+    case 4:
+        if ( attribute == 0 )
+        {
+            BossParam = ccGetBossParam( 38 );
+            BossParam2 = ccGetBossParam( 39 );
+        }
+        else
+        {
+            BossParam = ccGetBossParam( 39 );
+            BossParam2 = ccGetBossParam( 38 );
+        }
+        if ( DeadFlg )
+        {
+            BossParam->maxHP += 1000;
+            BossParam2->maxHP += 1000;
+        }
+        SetBaseParam( BossParam, &param );
+        break;
+    case 5:
+        if ( attribute == -1 )
+        {
+            BossParam = ccGetBossParam( 15 );
+            SetBaseParam( BossParam, &param );
+        }
+        break;
+    }
+    KyviaLV = kLv;
 }
-#endif
 
 /*
 ================
