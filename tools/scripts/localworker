@@ -27,6 +27,8 @@ Rules:
   temporaries, dummy variables, volatile, asm, or casts used only to steer the compiler.
 - Use the member names from the class declaration; call functions by the names in the callee list
   (a name before "__" in a mangled symbol is the function's name).
+- Never reach a member by pointer arithmetic or a cast to a byte offset (`(char *)this + 0x290`); every
+  field is a named member in the class declaration, so use it (an array member is indexed: `leaf[i]`).
 - Write natural code: loops as for/while, helpers as the calls the disassembly shows.
 Output ONLY the function body, from the opening { to the closing }, in one ```cpp block, nothing after it."""
 
