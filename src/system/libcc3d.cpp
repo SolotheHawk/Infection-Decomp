@@ -3807,19 +3807,69 @@ void ccClump::Draw()
 sceVu0InversMatrix2
 ================
 */
-#ifdef NON_MATCHING // 0013f580 sceVu0InversMatrix2__FPA4_fPA4_f
+#ifdef NON_MATCHING // 0013f580 sceVu0InversMatrix2__FPA4_fPA4_f OPEN: 7 of 183 words, register/schedule: in the pivot search retail holds |m1[c][rowMax]| in $f1 and |m1[c][r]| in $f0; this build has them the other way round
 void sceVu0InversMatrix2( float (*m0)[4], float (*m2)[4] )
 {
-    // float tmp;                               // $f1
-    // unsigned int row;                        // a2
-    // unsigned int rowMax;                     // s2
-    // unsigned int cc;                         // t0
-    // unsigned int c;                          // s1
-    // unsigned int r;                          // a0
-    // float m1[4][4];                          // sp+96
-    // TODO
+    float m1[4][4];                          // sp+96
+    unsigned int r;                          // a0
+    unsigned int c;                          // s1
+    unsigned int cc;                         // t0
+    unsigned int rowMax;                     // s2
+    unsigned int row;                        // a2
+    float tmp;                               // $f1
+
+    sceVu0CopyMatrix( m1, m2 );
+    sceVu0UnitMatrix( m0 );
+    for ( c = 0; c < 4; c++ )
+    {
+        rowMax = c;
+        for ( r = c + 1; r < 4; r++ )
+        {
+            tmp = m1[c][rowMax];
+            if ( tmp < 0.0f )
+            {
+                tmp = -tmp;
+            }
+            if ( ( m1[c][r] < 0.0f ? -m1[c][r] : m1[c][r] ) > tmp )
+            {
+                rowMax = r;
+            }
+        }
+        if ( m1[rowMax][c] == 0.0f )
+        {
+            sceVu0UnitMatrix( m0 );
+        }
+        for ( cc = 0; cc < 4; cc++ )
+        {
+            tmp = m1[cc][c];
+            m1[cc][c] = m1[cc][rowMax];
+            m1[cc][rowMax] = tmp;
+            tmp = m0[cc][c];
+            m0[cc][c] = m0[cc][rowMax];
+            m0[cc][rowMax] = tmp;
+        }
+        tmp = 1.0f / m1[c][c];
+        for ( cc = 0; cc < 4; cc++ )
+        {
+            m1[cc][c] *= tmp;
+            m0[cc][c] *= tmp;
+        }
+        for ( row = 0; row < 4; row++ )
+        {
+            if ( row != c )
+            {
+                tmp = m1[c][row];
+                for ( cc = 0; cc < 4; cc++ )
+                {
+                    m1[cc][row] -= tmp * m1[cc][c];
+                    m0[cc][row] -= tmp * m0[cc][c];
+                }
+            }
+        }
+    }
 }
 #endif
+
 
 /*
 ================
