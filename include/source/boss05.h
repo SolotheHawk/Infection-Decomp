@@ -101,6 +101,9 @@ public:
     // invented name: the direction it faces, copied out (retail computes the
     // destination before the member's address)
     void CopyDircB( float *d ) { sceVu0CopyVector( d, m_dircB ); }
+    // invented name: the rotation angle by reference (OnThinkTornade loads it
+    // as the last argument, after the matrices, which a plain member read doesn't)
+    float &GetRad() { return m_fRad; }
 
     ccBoss05 *m_parent;                          // 0x29350
     ccIBossEff *m_effDead;                       // 0x29354

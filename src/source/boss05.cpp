@@ -2378,7 +2378,6 @@ void ccBoss05Brother::OnThinkEpitaphWave()
 ccBoss05Brother::OnThinkTornade
 ================
 */
-#ifdef NON_MATCHING // 0049d320 OnThinkTornade__15ccBoss05BrotherFv OPEN: 219 of 340 words, size differs by one word: the first m_fRad read (RotMatrixZ argument) is addressed through an ori/addu register where retail uses lui/addu at, and t takes $f0/$f1 the other way round; every later word is shifted by it
 void ccBoss05Brother::OnThinkTornade()
 {
     float rad;
@@ -2405,7 +2404,9 @@ void ccBoss05Brother::OnThinkTornade()
         {
             ccSeOnNote( 57, 55 );
         }
-        t = setTransparency - 0.033333335f;
+        // two statements: one expression gives t another register
+        t = setTransparency;
+        t -= 0.033333335f;
         if ( t <= 0.0f )
         {
             m_sendMsgFlag[5] = 1;
@@ -2433,7 +2434,9 @@ void ccBoss05Brother::OnThinkTornade()
         {
             ccSeOnNote( 57, 55 );
         }
-        t = setTransparency + 0.033333335f;
+        // two statements, as above
+        t = setTransparency;
+        t += 0.033333335f;
         if ( t > 1.0f )
         {
             t = 1.0f;
@@ -2447,7 +2450,7 @@ void ccBoss05Brother::OnThinkTornade()
         if ( actCount++ < 211 )
         {
             sceVu0UnitMatrix( mat );
-            sceVu0RotMatrixZ( mat, mat, m_fRad );
+            sceVu0RotMatrixZ( mat, mat, GetRad() );
             sceVu0ApplyMatrix( m_posB, mat, m_posB );
 
             rad = m_fRadSpd;
@@ -2516,7 +2519,6 @@ void ccBoss05Brother::OnThinkTornade()
         break;
     }
 }
-#endif
 
 /*
 ================
