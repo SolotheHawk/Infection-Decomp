@@ -106,18 +106,168 @@ kyviaCore::~kyviaCore()
 kyviaCore::Action
 ================
 */
-#ifdef NON_MATCHING // 004ddf60 Action__9kyviaCoreFv
 void kyviaCore::Action()
 {
-    ccParticleGenerator *gp;                 // s1
-    int aws;                                 // s1
-    ccChar *ch;                              // v0
-    int i;                                   // s1
-    unsigned char Gcheck;                    // v0
-    int KillFlg;                             // v0
-    // TODO
+    ccParticleGenerator *gp;
+    int aws;
+    ccChar *ch;
+    int i;
+    unsigned char Gcheck;
+    int KillFlg;
+
+    switch ( actNum )
+    {
+    case 0:
+        break;
+    case 1:
+        if ( anmStatus )
+        {
+            ChangeAction( 0, 0, 4 );
+        }
+        SpdDown( 0.0f, 5.0f );
+        break;
+    case 2:
+        if ( anmStatus )
+        {
+            ChangeAction( 0, 0, 4 );
+        }
+        SpdDown( 0.0f, 5.0f );
+        break;
+    case 3:
+        CharHoldON( DiscPos, 5000, 5000 );
+        switch ( actProccess )
+        {
+        case 0:
+            AtkGomora();
+            actProccess++;
+            break;
+        case 1:
+            Gcheck = GetGomoraState( 0 );
+            if ( Gcheck )
+            {
+                ChangeAction( 0, 1, 4 );
+            }
+            SpdDown( 0.0f, 5.0f );
+            break;
+        }
+        break;
+    case 4:
+    case 5:
+        break;
+    case 21:
+        EntryGomora();
+        ChangeAction( 0, 1, 4 );
+        break;
+    case 20:
+        StartGomora();
+        ChangeAction( 21, 3, 4 );
+        break;
+    case 11:
+        cheatHP = 0;
+        anm->ApplyClump( clumpx, ccsc );
+        ChangeAction( 12, 3, 4 );
+        moveSpd = 0.0f;
+        break;
+    case 12:
+        break;
+    case 13:
+        switch ( actProccess )
+        {
+        case 0:
+            anmw->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xx11wave", 0 ), 0 );
+            actProccess++;
+            break;
+        case 1:
+            if ( actCount++ == 25 )
+            {
+                for ( i = 0; i < 3; i++ )
+                {
+                    ch = ccPartyManager.memberChar[i];
+                    if ( ch )
+                    {
+                        ch->EntryAffect( this, 1, 10, 0, 0 );
+                    }
+                }
+            }
+            aws = anmw->AnimateForward();
+            anmw->SetMatrix_PosRotXYZ( pos, dirc );
+            DrawParts( anmw, 0 );
+            if ( aws )
+            {
+                ChangeAction( 12, 3, 4 );
+            }
+            break;
+        }
+        SpdDown( 0.0f, 5.0f );
+        break;
+    case 14:
+        switch ( actProccess )
+        {
+        case 0:
+            ccDeleteCmnd( this );
+            if ( Aura )
+            {
+                Aura->ParticleKill();
+                Aura = 0;
+            }
+            if ( Aura2 )
+            {
+                Aura2->ParticleKill();
+                Aura2 = 0;
+            }
+            sceVu0CopyVector( DeadPos, pos );
+            ccVu0ClearVector( DeadRot );
+            sceVu0UnitMatrix( Mat );
+            ConeVoiceCou = 0;
+            actProccess++;
+            return;
+        case 1:
+            KillFlg = KillGomora();
+            if ( GetGomoraState( 3 ) )
+            {
+                actProccess++;
+            }
+            break;
+        case 2:
+            ccVu0ClearVector( OffSet );
+            OffSet[2] = 200.0f;
+            sceVu0AddVector( DeadPos, DeadPos, OffSet );
+            gp = new ccParticleGenerator( &CoreGenerator[1], &CoreGeneratorForceField[1], 0, 0, 0 );
+            sceVu0CopyVector( gp->pos, DeadPos );
+            startParticleGenerator( gp );
+            actProccess++;
+            OffSet[2] = 0.0f;
+        case 3:
+            Alpha -= 0.02f;
+            CoreVoice( 1 );
+            cameraGetRot( DeadRot, camID );
+            if ( actCount++ == 30 )
+            {
+                gp = new ccParticleGenerator( &CoreGenerator[2], &CoreGeneratorForceField[1], 0, 0, 0 );
+                sceVu0CopyVector( gp->pos, DeadPos );
+                startParticleGenerator( gp );
+            }
+            if ( Alpha <= 0.0f )
+            {
+                Alpha = 0.0f;
+                DeadCount++;
+                DeadFlg = 1;
+                OnExit();
+                ResetData();
+                ccVu0ClearVector( DeadPos );
+                StepAllGomoraList();
+                ChangeAction( 0, 1, 4 );
+            }
+            break;
+        default:
+            break;
+        }
+        break;
+    default:
+        ChangeAction( 0, 0, 4 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
