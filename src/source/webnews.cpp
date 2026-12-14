@@ -520,19 +520,39 @@ void Web_control::TimeAlphaCurDraw( int x, int y, int Modeflg, ccMask *MaskData 
 Web_control::SetLength
 ================
 */
-#ifdef NON_MATCHING // 0040e5d0 SetLength__11Web_controlFv
-void Web_control::SetLength() /* from the debug info: check the parameter types */
+#ifdef NON_MATCHING // 0040e5d0 SetLength__11Web_controlFv OPEN: 13 of 76 words, register/schedule: retail converts htmlnumber - Numremit before reloading scrsize.hi for the Len subtraction, ours subtracts first
+void Web_control::SetLength()
 {
-    float Len;                               // $f1
-    float moveY;                             // $f1
-    float y;                                 // sp+16
-    float x;                                 // $f3
-    float Temp;                              // $f2
-    float T;                                 // sp+16
-    float h;                                 // sp+16
-    // TODO
+    float moveY;
+    float Len;
+    float y;
+    float x;
+    float Temp;
+
+    Temp = scrsize.hi * ( (float)( Numremit << 4 ) / (float)( htmlnumber << 4 ) );
+    if ( scrsize.hi < Temp )
+    {
+        Temp = scrsize.hi;
+    }
+    SetSpriteUV( mask, 0, 23 );
+    SetSpriteSrcSize( mask, 7, 7 );
+    SetSpriteDrawSize( mask, scrsize.wid, Temp );
+    x = laysize.wid - scrsize.wid - 1.0f;
+    moveY = ( scrsize.hi - Temp ) / (float)( htmlnumber - Numremit );
+    Len = scrsize.hi - Temp;
+    if ( listNO == htmlnumber - 1 )
+    {
+        y = scrsize.y + Len;
+    }
+    else
+    {
+        y = scrsize.y + moveY * (float)MinMax;
+    }
+    SetSpritePos( mask, x, y );
+    mask->MakePacket( 0, 1 );
 }
 #endif
+
 
 /*
 ================
