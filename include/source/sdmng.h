@@ -239,6 +239,15 @@ public:
     void AddItem( int pid, int ca, int iid, int n );
     void AddSkill( int pid, int n );
     void CheckWriteBbs( int &t, int &m );
+    // invented names: the read state of message m of thread t (retail expands the lookup where the bbs uses it)
+    char GetBbsState( int t, int m )
+    {
+        return bbsList[t][m];
+    }
+    void SetBbsRead( int t, int m )
+    {
+        bbsList[t][m] = 3;
+    }
     void SetGateList( int t, int n );
     void SetFountain( int w );
     int CheckAreaBan( int field, int dungeon, int floor, int block );
