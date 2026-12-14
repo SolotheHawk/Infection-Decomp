@@ -809,13 +809,58 @@ void ccThBBSCtrl::DrawMessagePage()
 ccThBBSCtrl::SelectMessage
 ================
 */
-#ifdef NON_MATCHING // 004038d0 SelectMessage__11ccThBBSCtrlFv
 void ccThBBSCtrl::SelectMessage()
 {
-    ccBBSThreadObj *pth;                     // s0
-    // TODO
+    ccBBSThreadObj *pth;
+
+    pth = m_ThreadTbl[m_ThreadPage.index];
+    if ( ccIsKeyRepeat( 0x1000, 6 ) )
+    {
+        m_MsgPage.index--;
+        ccSeOn( 6 );
+    }
+    if ( ccIsKeyRepeat( 0x4000, 6 ) )
+    {
+        m_MsgPage.index++;
+        ccSeOn( 6 );
+    }
+    if ( m_MsgPage.index < 0 )
+    {
+        m_MsgPage.thExtra--;
+        m_MsgPage.index = 0;
+        if ( m_MsgPage.thExtra == -1 )
+        {
+            m_MsgPage.index = pth->m_maxVisibles - 1;
+            if ( m_MsgPage.thStart )
+            {
+                m_MsgPage.thExtra = 1;
+            }
+        }
+    }
+    if ( m_MsgPage.index > pth->m_maxVisibles - 1 )
+    {
+        m_MsgPage.index = 0;
+        m_MsgPage.thExtra = 0;
+    }
+    if ( m_MsgPage.thExtra < 0 )
+    {
+        m_MsgPage.thExtra = 0;
+    }
+    if ( m_MsgPage.thExtra > 1 )
+    {
+        m_MsgPage.thExtra = 1;
+    }
+    if ( ( ccSys->pad[0].push & saveData->assignPADok ) && dtMenu->CheckMenuType() == -1 )
+    {
+        m_MsgPage.iDrawState = 1;
+        ccSeOn( 4 );
+    }
+    else if ( ( ccSys->pad[0].push & saveData->assignPADcancel ) && dtMenu->CheckMenuType() == -1 )
+    {
+        ccSeOn( 7 );
+        ReturnToThreadPage();
+    }
 }
-#endif
 
 /*
 ================

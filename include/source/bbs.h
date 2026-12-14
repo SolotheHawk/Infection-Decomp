@@ -156,6 +156,8 @@ public:
     void SelectMessage();
     // invented name: the thread of this logical index, or 0 (retail expands the search wherever a page opens one)
     ccBBSThreadObj *GetThreadObj( int logic );
+    // invented name: leaves the message page for the thread page (retail expands it where a page is cancelled)
+    void ReturnToThreadPage();
 
     ccThreadPage m_ThreadPage;                   // 0x00
     ccMsgPage m_MsgPage;                         // 0x180
@@ -203,6 +205,29 @@ inline ccBBSThreadObj *ccThBBSCtrl::GetThreadObj( int logic )
         }
     }
     return 0;
+}
+
+inline void ccThBBSCtrl::ReturnToThreadPage()
+{
+    m_MsgPage.thStart = 0;
+    m_MsgPage.thExtra = 0;
+    m_MsgPage.index = 0;
+    m_MsgPage.iDrawState = 0;
+    m_MsgPage.msgStart = 0;
+    m_MsgPage.msgLast = 0;
+    if ( m_WriteMsgPage.bWrite )
+    {
+        InitWritingMsgPage();
+        m_WriteMsgPage.bWrite = 0;
+    }
+    else
+    {
+        m_iDrawState = 0;
+        for ( int i = 0; i < m_thNum; i++ )
+        {
+            m_ThreadTbl[i]->m_read = m_ThreadTbl[i]->BbsCheck();
+        }
+    }
 }
 
 #endif // BBS_H
