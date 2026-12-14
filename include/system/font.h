@@ -108,6 +108,8 @@ struct GROWTH_PARAM
 class ccKanji : public ccSprite
 {   // size 0xe8
 public:
+    // invented inline: retail expands it after every ccSprite constructor of a ccKanji member (Init( 3, 16 ))
+    ccKanji() { Init( 3, 16 ); }
     void Init( int l, int m );
     void SetClm( int c, int u, int v, int wi );
     ~ccKanji();
