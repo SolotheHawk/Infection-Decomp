@@ -1,6 +1,7 @@
 // bbs.cpp -- the bulletin board of the toppage: thread list, message pages and the message writer
 
 #include "source/bbs.h"
+#include "string.h"
 #include "source/sdmng.h"
 #include "source/evmng.h"
 #include "source/sndlib.h"
@@ -14,7 +15,6 @@
 ccStrRangeCopy
 ================
 */
-#ifdef NON_MATCHING // 00401730 ccStrRangeCopy__FPcPCcii OPEN: 4 of 62 words, register/schedule: the five colour letters compare in a different order (retail: W, Y, B, G, R)
 static int ccStrRangeCopy( char *pDst, char const *pSrc, int nbegin, int nsize )
 {
     int nlast;
@@ -36,11 +36,11 @@ static int ccStrRangeCopy( char *pDst, char const *pSrc, int nbegin, int nsize )
         {
             switch ( pSrc[nstart + 1] )
             {
-            case 'W':
-            case 'Y':
-            case 'B':
-            case 'G':
             case 'R':
+            case 'G':
+            case 'B':
+            case 'Y':
+            case 'W':
                 pDst[buffindex++] = pSrc[nstart + 1];
                 nstart += 2;
                 nlast += 2;
@@ -58,7 +58,6 @@ static int ccStrRangeCopy( char *pDst, char const *pSrc, int nbegin, int nsize )
     pDst[buffindex] = 0;
     return buffindex;
 }
-#endif
 
 
 /*
@@ -329,33 +328,120 @@ void ccThBBSCtrl::InitWritingMsgPage()
 ccThBBSCtrl::DrawWritingMsgPage
 ================
 */
-#ifdef NON_MATCHING // 00402530 DrawWritingMsgPage__11ccThBBSCtrlFv
 void ccThBBSCtrl::DrawWritingMsgPage()
 {
-    char *sentence;                          // v0
-    char strbuff[128];                       // sp+208
-    int copySize;                            // v0
-    int maxline;                             // v0
-    ccKanji *kanjiTmp;                       // v0
-    int rmax;                                // v0
-    int dateY;                               // v0
-    int dateX;                               // a0
-    int bDrawEnd;                            // sp+192
-    int noColLength;                         // sp+176
-    int lineIndex;                           // s5
-    int strCnt;                              // fp
-    int frameCnt;                            // sp+160
-    ccBBSMsgObj *pmsg;                       // s3
-    int nkanji;                              // s2
-    int last;                                // s7
-    int start;                               // s6
-    int line;                                // s1
-    int my;                                  // s0
-    int y;                                   // v0
-    int x;                                   // v0
-    // TODO
+    int my;
+    int line;
+    int start;
+    int last;
+    int nkanji;
+    ccBBSMsgObj *pmsg;
+    int frameCnt;
+    int strCnt;
+    int lineIndex;
+    int noColLength;
+    int bDrawEnd;
+    char strbuff[128];
+    ccKanji *kanjiTmp;
+    int dateX;
+
+    my = 216;
+    pmsg = m_WriteMsgPage.msgObj;
+    m_MsgPage.m_Anm.Draw();
+    m_WriteMsgPage.kNewMsg.dx = 100.0f;
+    m_WriteMsgPage.kNewMsg.dy = 100.0f;
+    m_WriteMsgPage.kNewMsg.Disp( "\x90V\x8bK\x93\xfc\x97\xcd\x89\xe6\x96\xca", -1, 1.0f, 1.0f );
+    frameCnt = m_WriteMsgPage.frameCnt;
+    strCnt = m_WriteMsgPage.strCnt;
+    lineIndex = m_WriteMsgPage.lineIndex;
+    noColLength = m_WriteMsgPage.noColLength;
+    bDrawEnd = m_WriteMsgPage.bDrawEnd;
+    start = m_WriteMsgPage.startLine;
+    if ( lineIndex < start )
+    {
+        start = lineIndex;
+    }
+    if ( bDrawEnd == 0 && start + 9 < lineIndex )
+    {
+        start++;
+    }
+    last = lineIndex;
+    if ( start + 10 < lineIndex )
+    {
+        last = start + 10;
+    }
+    if ( start == 0 )
+    {
+        dateX = strlen( pmsg->m_msgList->title ) * 8 + 54;
+        SetSpriteUV( m_maskBbs, 512, pmsg->m_msgList->dateindex * 16 );
+        SetSpriteSrcSize( m_maskBbs, 64, 16 );
+        SetSpriteDrawSize( m_maskBbs, 64.0f, 16.0f );
+        SetSpritePosInt( m_maskBbs, dateX, 216 );
+        m_maskBbs->MakePacket( 0, 1 );
+    }
+    m_MsgPage.m_sbLow.SetRange( 0, pmsg->m_msgList->maxLines + 3 );
+    m_MsgPage.m_sbLow.SetPos( start );
+    SetSpriteUV( m_maskBbs, 256, 16 );
+    SetSpriteSrcSize( m_maskBbs, 8, 5 );
+    SetSpriteDrawSizeInt( m_maskBbs, 5, m_MsgPage.m_sbLow.m_bLength );
+    SetSpritePosInt( m_maskBbs, 472, m_MsgPage.m_sbLow.m_bPos + 225 );
+    m_maskBbs->MakePacket( 0, 1 );
+    nkanji = 0;
+    for ( line = start; line < last; line++, my += 18 )
+    {
+        if ( pmsg->m_sentenceTbl[line] )
+        {
+            kanjiTmp = m_MsgPage.m_kMsgTbl[nkanji++];
+            SetSpritePos( kanjiTmp, 40.0f, my );
+            kanjiTmp->Disp( pmsg->m_sentenceTbl[line], -1, 1.0f, 1.0f );
+        }
+    }
+    if ( lineIndex < pmsg->m_msgList->maxLines + 3 && pmsg->m_sentenceTbl[lineIndex] )
+    {
+        ccStrRangeCopy( strbuff, pmsg->m_sentenceTbl[lineIndex], 0, strCnt );
+        kanjiTmp = m_MsgPage.m_kMsgTbl[nkanji];
+        SetSpritePos( kanjiTmp, 40.0f, my );
+        kanjiTmp->Disp( strbuff, -1, 1.0f, 1.0f );
+    }
+    frameCnt++;
+    if ( frameCnt > 5 )
+    {
+        strCnt++;
+        frameCnt = 0;
+    }
+    if ( noColLength >> 1 < strCnt )
+    {
+        lineIndex++;
+        noColLength = -1;
+        if ( lineIndex < pmsg->m_msgList->maxLines + 3 )
+        {
+            noColLength = pmsg->GetLineLengthNoColor( lineIndex - 3 );
+        }
+        strCnt = 0;
+    }
+    if ( pmsg->m_msgList->maxLines + 2 < lineIndex )
+    {
+        bDrawEnd = 1;
+        lineIndex = pmsg->m_msgList->maxLines + 3;
+    }
+    if ( ( ccSys->pad[0].push & saveData->assignPADok ) && dtMenu->CheckMenuType() == -1 )
+    {
+        if ( bDrawEnd )
+        {
+            ExitWritingMsgPage();
+        }
+        else
+        {
+            lineIndex = pmsg->m_msgList->maxLines + 3;
+        }
+    }
+    m_WriteMsgPage.frameCnt = frameCnt;
+    m_WriteMsgPage.strCnt = strCnt;
+    m_WriteMsgPage.lineIndex = lineIndex;
+    m_WriteMsgPage.noColLength = noColLength;
+    m_WriteMsgPage.bDrawEnd = bDrawEnd;
+    m_WriteMsgPage.startLine = start;
 }
-#endif
 
 /*
 ================
