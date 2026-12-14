@@ -24,7 +24,7 @@ int Web_control::MainWebNews() /* from the debug info: check the parameter types
 Web_control::Web_control
 ================
 */
-#ifdef NON_MATCHING // 0040d320 __ct__11Web_controlFv OPEN: 101 of 100 words, inline/call set: unwritten (scaffold body; only the members' own constructors and destructors)
+#ifdef NON_MATCHING // 0040d320 __ct__11Web_controlFv
 Web_control::Web_control() /* from the debug info: check the parameter types */
 {
     // TODO
@@ -36,7 +36,7 @@ Web_control::Web_control() /* from the debug info: check the parameter types */
 Web_control::~Web_control
 ================
 */
-#ifdef NON_MATCHING // 0040d4b0 __dt__11Web_controlFv OPEN: 66 of 65 words, inline/call set: unwritten (scaffold body; only the members' own constructors and destructors)
+#ifdef NON_MATCHING // 0040d4b0 __dt__11Web_controlFv
 Web_control::~Web_control() /* from the debug info: check the parameter types */
 {
     // TODO

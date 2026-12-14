@@ -24,7 +24,7 @@ static int ccStrRangeCopy( char *pDst, char const *pSrc, int nbegin, int nsize )
 ccThBBSCtrl::ccThBBSCtrl
 ================
 */
-#ifdef NON_MATCHING // 00401830 __ct__11ccThBBSCtrlFv OPEN: 140 of 140 words, inline/call set: unwritten (scaffold body; only the members' own constructors and destructors)
+#ifdef NON_MATCHING // 00401830 __ct__11ccThBBSCtrlFv
 ccThBBSCtrl::ccThBBSCtrl()
 {
     // TODO
@@ -36,7 +36,7 @@ ccThBBSCtrl::ccThBBSCtrl()
 ccThBBSCtrl::~ccThBBSCtrl
 ================
 */
-#ifdef NON_MATCHING // 00401a60 __dt__11ccThBBSCtrlFv OPEN: 57 of 64 words, inline/call set: unwritten (scaffold body; only the members' own constructors and destructors)
+#ifdef NON_MATCHING // 00401a60 __dt__11ccThBBSCtrlFv
 ccThBBSCtrl::~ccThBBSCtrl()
 {
     // TODO
@@ -317,7 +317,7 @@ ccBBSThreadObj::ccBBSThreadObj()
 ccBBSThreadObj::~ccBBSThreadObj
 ================
 */
-#ifdef NON_MATCHING // 00403f70 __dt__14ccBBSThreadObjFv OPEN: 56 of 56 words, inline/call set: unwritten (scaffold body; only the members' own constructors and destructors)
+#ifdef NON_MATCHING // 00403f70 __dt__14ccBBSThreadObjFv
 ccBBSThreadObj::~ccBBSThreadObj()
 {
     ccBBSMsgObj *p;                          // v0
@@ -387,7 +387,7 @@ ccBBSMsgObj::ccBBSMsgObj()
 ccBBSMsgObj::~ccBBSMsgObj
 ================
 */
-#ifdef NON_MATCHING // 004042a0 __dt__11ccBBSMsgObjFv OPEN: 25 of 25 words, inline/call set: unwritten (scaffold body; only the members' own constructors and destructors)
+#ifdef NON_MATCHING // 004042a0 __dt__11ccBBSMsgObjFv
 ccBBSMsgObj::~ccBBSMsgObj()
 {
     // TODO
