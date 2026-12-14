@@ -400,12 +400,34 @@ void Web_control::SetLength() /* from the debug info: check the parameter types 
 Web_control::DrawPage
 ================
 */
-#ifdef NON_MATCHING // 0040e700 DrawPage__11Web_controlFv
-void Web_control::DrawPage() /* from the debug info: check the parameter types */
+void Web_control::DrawPage()
 {
-    // TODO
+    switch ( PreMode )
+    {
+    case 0:
+        SetWeb();
+    case 1:
+        if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            PreMode = 3;
+            ccSeOn( 7 );
+        }
+        WebMove();
+        PreviwWeb();
+        SetWebLength();
+        break;
+    case 3:
+        if ( subkill == 0 )
+        {
+            subkill++;
+        }
+        else
+        {
+            DeleteWeb();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -450,10 +472,33 @@ void Web_control::SetWeb()
 Web_control::setPage
 ================
 */
-#ifdef NON_MATCHING // 0040ea50 setPage__11Web_controlFv
-int Web_control::setPage() /* from the debug info: check the parameter types */
+#ifdef NON_MATCHING // 0040ea50 setPage__11Web_controlFv OPEN: 3 of 89 words, register/schedule: the Html->html value that tscb->param[1] stores sits in v1 and tscb in v0, retail has them the other way round
+int Web_control::setPage()
 {
-    // TODO
+    switch ( HtmlProccess )
+    {
+    case 0:
+        WebMask = new ccMask( 1, 0 );
+        WebScrmask = new ccMask( 1, 0 );
+        tscb = ccStartThread( (void (*)(void *))LoadHtml, 2, 0x800 );
+        tscb->param[0] = 0;
+        tscb->param[1] = (int)Html->html;
+        SetSpriteLayer( WebScrmask, Layer );
+        WebScrmask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
+        HtmlProccess++;
+        break;
+    case 1:
+        if ( tscb->param[0] != 0 )
+        {
+            ccDeleteThread( tscb );
+            SetSpriteLayer( WebMask, Layer );
+            WebMask->SetTex( Html->ccsName, Html->chunk, 1 );
+            HtmlProccess = 0;
+            return 1;
+        }
+        break;
+    }
+    return 0;
 }
 #endif
 
@@ -478,24 +523,39 @@ void Web_control::LoadHtml( ccTscb *tscb )
 Web_control::DeleteWeb
 ================
 */
-#ifdef NON_MATCHING // 0040ec10 DeleteWeb__11Web_controlFv
-void Web_control::DeleteWeb() /* from the debug info: check the parameter types */
+void Web_control::DeleteWeb()
 {
-    // TODO
+    if ( Html->flg == 0 )
+    {
+        NewWebNum--;
+    }
+    Html->flg = 1;
+    saveData->SetWebnewsList( Html->No, 3 );
+    Webmode = 1;
+    PreMode = 0;
+    Layer->SetViewFrameDesktop( laysize.x, laysize.y, laysize.wid, laysize.hi );
+    ccFileListDeleteOne( Html->html );
+    delete WebMask;
+    delete WebScrmask;
+    WebMask = 0;
+    WebScrmask = 0;
+    subkill = 0;
+    Hi = 0;
 }
-#endif
 
 /*
 ================
 Web_control::PreviwWeb
 ================
 */
-#ifdef NON_MATCHING // 0040ed10 PreviwWeb__11Web_controlFv
-void Web_control::PreviwWeb() /* from the debug info: check the parameter types */
+void Web_control::PreviwWeb()
 {
-    // TODO
+    SetSpriteUV( WebMask, 0, Hi );
+    SetSpriteDrawSize( WebMask, websize.wid - 23.0f, websize.hi );
+    SetSpriteSrcSize( WebMask, (int)( websize.wid - 23.0f ), (int)websize.hi );
+    SetSpritePos( WebMask, 0.0f, 0.0f );
+    WebMask->MakePacket( 0, 1 );
 }
-#endif
 
 // __sinit_webnews.cpp: the compiler's static initializer for this unit's globals
 
