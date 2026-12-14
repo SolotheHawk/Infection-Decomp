@@ -2,6 +2,8 @@
 
 #include "source/bbs.h"
 #include "source/sdmng.h"
+#include "source/evmng.h"
+#include "source/sndlib.h"
 #include "source/bbsmsg.h"
 #include "source/bbsmsgP.h"
 #include "system/sprite.h"
@@ -419,17 +421,105 @@ void ccThBBSCtrl::InitThreadPage()
 ccThBBSCtrl::DrawThreadPage
 ================
 */
-#ifdef NON_MATCHING // 00402b30 DrawThreadPage__11ccThBBSCtrlFv
 void ccThBBSCtrl::DrawThreadPage()
 {
-    ccKanji *kanjiTmp;                       // s3
-    int y;                                   // s2
-    int maxLine;                             // s6
-    int startLine;                           // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int startLine;
+    int maxLine;
+    int y;
+    ccKanji *kanjiTmp;
+
+    m_ThreadPage.m_Anm.Draw();
+    if ( m_thNum == 0 )
+    {
+        if ( ( ccSys->pad[0].push & saveData->assignPADcancel ) && dtMenu->CheckMenuType() == -1 )
+        {
+            ccSeOn( 7 );
+            m_iDrawState = 3;
+        }
+        return;
+    }
+    y = 65;
+    startLine = m_ThreadPage.startLine;
+    if ( m_ThreadPage.index < startLine )
+    {
+        startLine = m_ThreadPage.index;
+    }
+    if ( m_ThreadPage.index >= startLine + 18 )
+    {
+        startLine = m_ThreadPage.index - 17;
+    }
+    m_ThreadPage.startLine = startLine;
+    maxLine = startLine + 18;
+    if ( m_thNum < maxLine )
+    {
+        maxLine = m_thNum;
+    }
+    SetSpriteColor( m_ThreadPage.m_kanjiTbl[m_ThreadPage.index - startLine], 4 );
+    for ( i = startLine; i < maxLine; i++, y += 18 )
+    {
+        if ( m_ThreadTbl[i]->BbsCheck() == 1 )
+        {
+            SetSpriteUV( m_maskBbs, 0, 0 );
+            SetSpriteSize( m_maskBbs, 32, 16 );
+            SetSpritePos( m_maskBbs, 50.0f, y );
+            m_maskBbs->MakePacket( 0, 1 );
+        }
+        kanjiTmp = m_ThreadPage.m_kanjiTbl[i - startLine];
+        SetSpritePos( kanjiTmp, 100.0f, y );
+        kanjiTmp->Disp( m_ThreadTbl[i]->m_thList->title, -1, 1.0f, 1.0f );
+        SetSpriteColor( kanjiTmp, 7 );
+    }
+    m_ThreadPage.m_sb.SetRange( 0, m_thNum );
+    m_ThreadPage.m_sb.SetPos( m_ThreadPage.startLine );
+    SetSpriteUV( m_maskBbs, 256, 16 );
+    SetSpriteSrcSize( m_maskBbs, 8, 5 );
+    SetSpriteDrawSizeInt( m_maskBbs, 5, m_ThreadPage.m_sb.m_bLength );
+    SetSpritePosInt( m_maskBbs, 472, m_ThreadPage.m_sb.m_bPos + 62 );
+    m_maskBbs->MakePacket( 0, 1 );
+    if ( m_thNum - maxLine > 0 )
+    {
+        if ( m_scrollMark.m_blinkFlag && m_scrollMark.m_setMask )
+        {
+            DrawScrollMarkMask( m_scrollMark.m_setMask );
+        }
+        if ( m_scrollMark.m_count++ > m_scrollMark.m_blinkInterval )
+        {
+            m_scrollMark.m_blinkFlag ^= 1;
+            m_scrollMark.m_count = 0;
+        }
+    }
+    if ( ( ccSys->pad[0].push & saveData->assignPADok ) && dtMenu->CheckMenuType() == -1 )
+    {
+        ccSeOn( 4 );
+        InitMessagePage();
+        return;
+    }
+    if ( ( ccSys->pad[0].push & saveData->assignPADcancel ) && dtMenu->CheckMenuType() == -1 )
+    {
+        ccSeOn( 7 );
+        m_iDrawState = 3;
+        return;
+    }
+    if ( ccIsKeyRepeat( 0x1000, 6 ) )
+    {
+        ccSeOn( 6 );
+        m_ThreadPage.index--;
+        if ( m_ThreadPage.index < 0 )
+        {
+            m_ThreadPage.index = m_thNum - 1;
+        }
+    }
+    if ( ccIsKeyRepeat( 0x4000, 6 ) )
+    {
+        ccSeOn( 6 );
+        m_ThreadPage.index++;
+        if ( m_ThreadPage.index > m_thNum - 1 )
+        {
+            m_ThreadPage.index = 0;
+        }
+    }
 }
-#endif
 
 /*
 ================

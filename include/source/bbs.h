@@ -171,6 +171,16 @@ public:
     int m_exit;                                  // 0x840
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
 
+// invented name: the scroll mark's blinking arrow (retail expands it in both page drawers)
+static inline void DrawScrollMarkMask( ccMask *mask )
+{
+    SetSpriteUV( mask, 0, 64 );
+    SetSpriteSrcSize( mask, 16, 16 );
+    SetSpriteDrawSize( mask, 16.0f, 16.0f );
+    SetSpritePos( mask, 240.0f, 390.0f );
+    mask->MakePacket( 0, 1 );
+}
+
 inline ccBBSMsgObj *ccBBSThreadObj::GetMsgObj( int logic )
 {
     for ( int i = 0; i < m_maxVisibles; i++ )
