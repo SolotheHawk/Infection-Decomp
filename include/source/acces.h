@@ -35,6 +35,7 @@ public:
     void SetLength();
     void WriteList();
     void ListMove();
+    static void ccThWallLoad( void *tscbtemp );
 
     char wallList[12];                           // 0x00: MSL vector, element type not recovered
     int pushflg;                                 // 0x0c
@@ -68,7 +69,5 @@ public:
     WallData *OldWall;                           // 0xd8
     ccTscb *tscb;                                // 0xdc
 };
-
-void ccThWallLoad( void *tscbtemp );
 
 #endif // ACCES_H

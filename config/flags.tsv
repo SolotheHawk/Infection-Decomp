@@ -8,7 +8,7 @@ source/DataControl.cpp	-O2	delay 0/26
 source/MediaTbl.cpp	-O2	default (__sinit_MediaTbl.cpp matches, but tells no flags apart)
 source/NameCodeTbl.cpp	-O2	default (__sinit_NameCodeTbl.cpp matches, but tells no flags apart)
 source/NameEntry.cpp	-O2	delay 0/49
-source/acces.cpp	-O2	delay 0/17
+source/acces.cpp	-O2,p	probe (PhantomDrawBack: the loop-exit nop needs -O2,p)
 source/area.cpp	-O2,p	probe (~EVENTAREA: the loop-exit nops need -O2,p)
 source/area01.cpp	-O2,p	probe: DrawBG/DrawFloor (loop-exit nop needs ,p)
 source/area02.cpp	-O2,p	probe: DrawBG/DrawFloor (loop-exit nop needs ,p)
