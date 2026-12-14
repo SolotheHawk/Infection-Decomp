@@ -10,7 +10,13 @@
 #include "system/sysview.h"
 #include "system/thread.h"
 
-static ccFileList stfRollFileList[4];
+static ccFileList stfRollFileList[4] =
+{
+    { 3, "stfroll1" },
+    { 3, "stfroll2" },
+    { 3, "stfroll3" },
+    { 3, "stfroll4" },
+};
 static char *SR_CCS_NAME;
 
 /*
