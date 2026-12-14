@@ -2250,7 +2250,7 @@ void ccParticleCtrl::Main()
 ccConditionEffect::ccConditionEffect
 ================
 */
-#ifdef NON_MATCHING // 001c13f0 __ct__17ccConditionEffectFP6ccChari OPEN: 988 words, unwritten: switch on num choosing up to 5 generator rows, each created through the same inlined generator setup (not yet reconstructed)
+#ifdef NON_MATCHING // 001c13f0 __ct__17ccConditionEffectFP6ccChari OPEN: 989 of 988 words, unwritten: switch on num choosing up to 5 generator rows, each created through the same inlined generator setup (not yet reconstructed)
 ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
 {
     ccParticleForceFieldParam *ffp3;         // v0
