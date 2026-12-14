@@ -360,13 +360,33 @@ void ccThBBSCtrl::DrawWritingMsgPage()
 ccThBBSCtrl::ExitWritingMsgPage
 ================
 */
-#ifdef NON_MATCHING // 004029b0 ExitWritingMsgPage__11ccThBBSCtrlFv
+#ifdef NON_MATCHING // 004029b0 ExitWritingMsgPage__11ccThBBSCtrlFv OPEN: 26 of 55 words, register/schedule: retail loads msgIndex, thIndex, saveData into a3, a1, a2 with the loop index in a0; ours takes a1 for the constant and index
 void ccThBBSCtrl::ExitWritingMsgPage()
 {
-    ccBBSMsgObj *pmsg;                       // v0
-    ccBBSThreadObj *pth;                     // s0
-    int index;                               // a0
-    // TODO
+    ccBBSMsgObj *pmsg;
+    ccBBSThreadObj *pth;
+    int index;
+
+    saveData->bbsList[m_WriteMsgPage.thIndex][m_WriteMsgPage.msgIndex] = 3;
+    InitMessagePage();
+    for ( index = 0; index < m_thNum; index++ )
+    {
+        pth = m_ThreadTbl[index];
+        if ( pth->m_logicalindex == m_WriteMsgPage.thIndex )
+        {
+            break;
+        }
+    }
+    m_ThreadPage.index = index;
+    for ( index = 0; index < pth->m_maxVisibles; index++ )
+    {
+        pmsg = pth->m_msgTbl[index];
+        if ( pmsg->m_logicalindex == m_WriteMsgPage.msgIndex )
+        {
+            break;
+        }
+    }
+    m_MsgPage.index = index;
 }
 #endif
 
@@ -375,13 +395,24 @@ void ccThBBSCtrl::ExitWritingMsgPage()
 ccThBBSCtrl::InitThreadPage
 ================
 */
-#ifdef NON_MATCHING // 00402a90 InitThreadPage__11ccThBBSCtrlFv
 void ccThBBSCtrl::InitThreadPage()
 {
-    int i;                                   // s1
-    // TODO
+    int i;
+
+    if ( m_WriteMsgPage.bWrite )
+    {
+        InitWritingMsgPage();
+        m_WriteMsgPage.bWrite = 0;
+    }
+    else
+    {
+        m_iDrawState = 0;
+        for ( i = 0; i < m_thNum; i++ )
+        {
+            m_ThreadTbl[i]->m_read = m_ThreadTbl[i]->BbsCheck();
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -405,12 +436,10 @@ void ccThBBSCtrl::DrawThreadPage()
 ccThBBSCtrl::InitMessagePage
 ================
 */
-#ifdef NON_MATCHING // 00403050 InitMessagePage__11ccThBBSCtrlFv
 void ccThBBSCtrl::InitMessagePage()
 {
-    // TODO
+    m_iDrawState = 1;
 }
-#endif
 
 /*
 ================
