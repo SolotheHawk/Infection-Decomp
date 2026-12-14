@@ -462,17 +462,58 @@ void Web_control::WriteList() /* from the debug info: check the parameter types 
 Web_control::TimeAlphaCurDraw
 ================
 */
-#ifdef NON_MATCHING // 0040e3c0 TimeAlphaCurDraw__11Web_controlFiiiP6ccMask
-void Web_control::TimeAlphaCurDraw( int x, int y, int Modeflg, ccMask *MaskData ) /* from the debug info: check the parameter types */
+void Web_control::TimeAlphaCurDraw( int x, int y, int Modeflg, ccMask *MaskData )
 {
-    ccMask *TempMask;                        // s0
-    int Sw;                                  // v0
-    int tp1;                                 // a0
-    int tp0;                                 // v0
-    int TmpAlpha;                            // v1
-    // TODO
+    ccMask *TempMask;
+    int Sw;
+    int TmpAlpha;
+    int tp1;
+    int tp0;
+
+    if ( MaskData != 0 )
+    {
+        TempMask = MaskData;
+    }
+    else
+    {
+        TempMask = mask;
+    }
+    Sw = ccSys->GetFrameRate();
+    if ( Sw == 2 )
+    {
+        TmpAlpha = ccSys->count & 0x7f;
+        tp0 = 64;
+        tp1 = 128;
+    }
+    else
+    {
+        TmpAlpha = ( ccSys->count * 5 ) % 160;
+        tp0 = 80;
+        tp1 = 160;
+    }
+    if ( TmpAlpha >= tp0 )
+    {
+        TmpAlpha = tp1 - TmpAlpha;
+    }
+    if ( Modeflg != 0 )
+    {
+        TempMask->color[0][1] = ( TempMask->color[0][1] & 0xff ) | ( (unsigned long)(int)( 48.0f + TmpAlpha ) << 32 ); // the alpha word
+        SetSpriteUV( TempMask, 0, 0 );
+        SetSpriteSize( TempMask, 13, 10 );
+    }
+    else
+    {
+        TempMask->color[0][1] = ( TempMask->color[0][1] & 0xff ) | ( (unsigned long)(int)( 48.0f + TmpAlpha ) << 32 ); // the alpha word
+        SetSpriteUV( TempMask, 208, 0 );
+        SetSpriteSize( TempMask, 14, 11 );
+    }
+    TempMask->dx = x;
+    TempMask->dy = y;
+    TempMask->MakePacket( 0, 1 );
+    TempMask->SendPacket();
+    SetSpriteAlpha( TempMask, 128 );
 }
-#endif
+
 
 /*
 ================
