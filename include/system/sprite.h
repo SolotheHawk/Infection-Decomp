@@ -91,6 +91,13 @@ static inline void SetSpritePos( ccSprite *s, float x, float y )
     s->dy = y;
 }
 
+// invented names: the same two with int parameters, which retail converts at the store (the bbs scroll bar)
+static inline void SetSpritePosInt( ccSprite *s, int x, int y )
+{
+    s->dx = x;
+    s->dy = y;
+}
+
 // invented names: SetSpriteSize sets the drawn and the source size, SetSpriteUV the source corner (v in lines of 16)
 static inline void SetSpriteSize( ccSprite *s, int w, int h )
 {
@@ -102,6 +109,12 @@ static inline void SetSpriteSize( ccSprite *s, int w, int h )
 
 // invented names: the drawn size and the source size set apart (PreviwWeb)
 static inline void SetSpriteDrawSize( ccSprite *s, float w, float h )
+{
+    s->sx = w;
+    s->sy = h;
+}
+
+static inline void SetSpriteDrawSizeInt( ccSprite *s, int w, int h )
 {
     s->sx = w;
     s->sy = h;
