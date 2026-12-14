@@ -57,7 +57,8 @@ public:
 
 struct ccWriteMsgPage
 {   // size 0x118
-    // invented inline constructor: retail expands it inside ccThBBSCtrl::ccThBBSCtrl
+    // invented inline constructor and its Reset (a name of mine): retail expands the same stores in
+    // ccThBBSCtrl::ccThBBSCtrl and ccThBBSCtrl::InitWritingMsgPage
     ccWriteMsgPage()
     {
         thObj = 0;
@@ -72,6 +73,21 @@ struct ccWriteMsgPage
         startLine = 0;
         bWrite = 0;
     }
+    void Reset()
+    {
+        thObj = 0;
+        msgObj = 0;
+        thIndex = -1;
+        msgIndex = -1;
+        frameCnt = 0;
+        lineIndex = 3;
+        strCnt = 0;
+        noColLength = -1;
+        bDrawEnd = 0;
+        startLine = 0;
+        bWrite = 0;
+    }
+
     ccBBSThreadObj *thObj;                       // 0x00
     ccBBSMsgObj *msgObj;                         // 0x04
     ccKanji kNewMsg;                             // 0x08
