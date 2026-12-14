@@ -357,6 +357,8 @@ public:
     // invented names: inline bit tests (ccSpcCheckLevelUp)
     int CheckPartyMember( int n ) { return partyMemberFlag & ( 1 << n ); }
     int CheckPartyMemberExp( int n ) { return partyMemberExp & ( 1 << n ); }
+    // invented name: sets a news item's state (retail computes the index before loading saveData)
+    void SetWebnewsList( int n, int state ) { webnewsList[n] = state; }
 };
 
 class ccSaveSys
