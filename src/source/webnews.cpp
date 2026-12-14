@@ -226,13 +226,28 @@ void Web_control::SetData( ccStream *ccsc, ccLayer *layer )
 Web_control::WebDataSet
 ================
 */
-#ifdef NON_MATCHING // 0040d860 WebDataSet__11Web_controlFv
-void Web_control::WebDataSet() /* from the debug info: check the parameter types */
+void Web_control::WebDataSet()
 {
-    int m;                                   // v1
-    // TODO
+    int m;
+
+    Webmode = 1;
+    subkill = 0;
+    if ( htmlnumber != 0 )
+    {
+        kanji = new ccKanji[htmlnumber];
+    }
+    mask = new ccMask( 20, 0 );
+    SetSpriteLayer( mask, Layer );
+    mask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
+    SetSpriteUV( mask, 0, 55 );
+    SetSpriteSize( mask, 9, 25 );
+    for ( m = 0; m < htmlnumber; m++ )
+    {
+        SetSpriteLayer( &kanji[m], Layer );
+        SetSpriteColor( &kanji[m], 7 );
+        ClearSpriteCtrl( &kanji[m], 0x10 );
+    }
 }
-#endif
 
 /*
 ================
