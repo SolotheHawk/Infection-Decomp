@@ -2,6 +2,8 @@
 
 #include "source/bbs.h"
 #include "source/sdmng.h"
+#include "system/sprite.h"
+#include "system/sysview.h"
 
 /*
 ================
@@ -86,14 +88,60 @@ ccThBBSCtrl::~ccThBBSCtrl()
 ccThBBSCtrl::Init
 ================
 */
-#ifdef NON_MATCHING // 00401b60 Init__11ccThBBSCtrlFP15ccThToppageCtrl
 void ccThBBSCtrl::Init( ccThToppageCtrl *tc )
 {
-    int i;                                   // s1
-    ccStream *lpStrm;                        // s0
-    // TODO
+    ccStream *lpStrm;
+    int i;
+
+    Release();
+    lpStrm = ccStream::GetCCSAdrs( "xdttopen0" );
+    m_lpToppage = tc;
+    m_ThreadPage.index = 0;
+    m_MsgPage.index = 0;
+    m_ThreadPage.m_sb.Init( 62, 329, 18 );
+    m_MsgPage.m_sbHigh.Init( 62, 133, 7 );
+    m_MsgPage.m_sbLow.Init( 225, 165, 10 );
+    m_lpLayer = new ccLayer( 127, 0 );
+    m_lpLayer->SetViewFrameDesktop( 0.0f, 0.0f, 512.0f, 448.0f );
+    m_maskBbs = new ccMask( 96, 0 );
+    SetSpriteLayer( m_maskBbs, m_lpLayer );
+    m_maskBbs->SetTex( "xdttopen0", "TEX_xdtbbsp1", 1 );
+    for ( i = 0; i < 18; i++ )
+    {
+        m_ThreadPage.m_kanjiTbl[i] = new ccKanji;
+        SetSpriteLayer( m_ThreadPage.m_kanjiTbl[i], m_lpLayer );
+    }
+    for ( i = 0; i < 7; i++ )
+    {
+        m_MsgPage.m_kTitleTbl[i] = new ccKanji;
+        SetSpriteLayer( m_MsgPage.m_kTitleTbl[i], m_lpLayer );
+    }
+    for ( i = 0; i < 10; i++ )
+    {
+        m_MsgPage.m_kMsgTbl[i] = new ccKanji;
+        SetSpriteLayer( m_MsgPage.m_kMsgTbl[i], m_lpLayer );
+        m_MsgPage.m_kMsgTbl[i]->SetPrim( 32, 0 );
+    }
+    SetSpriteLayer( &m_MsgPage.m_kThread, m_lpLayer );
+    SetSpriteLayer( &m_MsgPage.m_kNoMsg, m_lpLayer );
+    m_ThreadPage.m_Anm.SetAnm( lpStrm, "ANM_xdtbbsa1", 0 );
+    m_ThreadPage.m_Anm.Animate();
+    m_MsgPage.m_Anm.SetAnm( lpStrm, "ANM_xdtbbsa0", 0 );
+    m_MsgPage.m_Anm.Animate();
+    m_iDrawState = 0;
+    for ( i = 0; i < 63; i++ )
+    {
+        m_ThreadTbl[i] = 0;
+    }
+    _CreateReadTable();
+    InitWritingMsgPage();
+    m_scrollMark.m_setMask = m_maskBbs;
+    m_scrollMark.m_blinkInterval = 30;
+    m_scrollMark.m_count = 0;
+    m_exit = 0;
+    m_initialized = 1;
 }
-#endif
+
 
 /*
 ================
