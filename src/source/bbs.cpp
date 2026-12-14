@@ -448,14 +448,14 @@ void ccThBBSCtrl::DrawWritingMsgPage()
 ccThBBSCtrl::ExitWritingMsgPage
 ================
 */
-#ifdef NON_MATCHING // 004029b0 ExitWritingMsgPage__11ccThBBSCtrlFv OPEN: 26 of 55 words, register/schedule: retail loads msgIndex, thIndex, saveData into a3, a1, a2 with the loop index in a0; ours takes a1 for the constant and index
+#ifdef NON_MATCHING // 004029b0 ExitWritingMsgPage__11ccThBBSCtrlFv OPEN: 14 of 55 words, register/schedule: retail keeps the loop index in a0 and loads the message index into a1; ours has them swapped
 void ccThBBSCtrl::ExitWritingMsgPage()
 {
     ccBBSMsgObj *pmsg;
     ccBBSThreadObj *pth;
     int index;
 
-    saveData->bbsList[m_WriteMsgPage.thIndex][m_WriteMsgPage.msgIndex] = 3;
+    saveData->SetBbsRead( m_WriteMsgPage.thIndex, m_WriteMsgPage.msgIndex );
     InitMessagePage();
     for ( index = 0; index < m_thNum; index++ )
     {
@@ -622,7 +622,7 @@ void ccThBBSCtrl::InitMessagePage()
 ccThBBSCtrl::DrawMessagePage
 ================
 */
-#ifdef NON_MATCHING // 00403060 DrawMessagePage__11ccThBBSCtrlFv OPEN: 8 of 537 words, register/schedule: retail loads the bbsList message index, thread index and saveData in that order (v1, a0, a1); ours loads saveData first (the same shape as ExitWritingMsgPage's store)
+#ifdef NON_MATCHING // 00403060 DrawMessagePage__11ccThBBSCtrlFv OPEN: 4 of 537 words, register/schedule: retail loads the bbsList message index, thread index and saveData in that order (v1, a0, a1); ours loads saveData first (the same shape as ExitWritingMsgPage's store)
 void ccThBBSCtrl::DrawMessagePage()
 {
     int i;
@@ -748,7 +748,7 @@ void ccThBBSCtrl::DrawMessagePage()
         SetSpritePos( kanjiTmp, 112.0f, dateY );
         kanjiTmp->Disp( pmsg->m_msgList->title, -1, 1.0f, 1.0f );
         SetSpriteColor( kanjiTmp, 7 );
-        if ( saveData->bbsList[pth->m_logicalindex][pmsg->m_logicalindex] == 1 )
+        if ( saveData->GetBbsState( pth->m_logicalindex, pmsg->m_logicalindex ) == 1 )
         {
             SetSpriteUV( m_maskBbs, 0, 0 );
             SetSpriteSize( m_maskBbs, 32, 16 );
@@ -975,53 +975,89 @@ ccBBSThreadObj::ccBBSThreadObj()
 ccBBSThreadObj::~ccBBSThreadObj
 ================
 */
-#ifdef NON_MATCHING // 00403f70 __dt__14ccBBSThreadObjFv
 ccBBSThreadObj::~ccBBSThreadObj()
 {
-    ccBBSMsgObj *p;                          // v0
-    int i;                                   // s0
-    // TODO
+    ccBBSMsgObj *p;
+    int i;
+
+    for ( i = 0; i < m_maxVisibles; i++ )
+    {
+        p = m_msgTbl[i];
+        if ( p->m_read == 3 )
+        {
+            saveData->SetBbsRead( m_logicalindex, p->m_logicalindex );
+        }
+        delete p;
+        m_msgTbl[i] = 0;
+    }
 }
-#endif
 
 /*
 ================
 ccBBSThreadObj::Init
 ================
 */
-#ifdef NON_MATCHING // 00404050 Init__14ccBBSThreadObjFP15ccBBSThreadListi
 void ccBBSThreadObj::Init( ccBBSThreadList *th, int logic )
 {
-    // TODO
+    m_thList = th;
+    m_logicalindex = logic;
+    CreateViewTbl();
+    m_read = BbsCheck();
 }
-#endif
 
 /*
 ================
 ccBBSThreadObj::CreateViewTbl
 ================
 */
-#ifdef NON_MATCHING // 004040a0 CreateViewTbl__14ccBBSThreadObjFv
 void ccBBSThreadObj::CreateViewTbl()
 {
-    ccBBSMsgObj *p;                          // v0
-    int state;                               // v0
-    int i;                                   // s0
-    // TODO
+    ccBBSMsgObj *p;
+    int i;
+    int state;
+
+    m_maxVisibles = 0;
+    for ( i = 0; i < 128; i++ )
+    {
+        m_msgTbl[i] = 0;
+    }
+    for ( i = 0; i < m_thList->msgNum; i++ )
+    {
+        state = saveData->GetBbsState( m_logicalindex, i );
+        if ( state )
+        {
+            if ( state == 7 )
+            {
+                state = 1;
+            }
+            p = new ccBBSMsgObj;
+            p->Init( this, i, &m_thList->msgList[i], state );
+            m_msgTbl[m_maxVisibles] = p;
+            m_maxVisibles++;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBBSThreadObj::BbsCheck
 ================
 */
-#ifdef NON_MATCHING // 004041f0 BbsCheck__14ccBBSThreadObjFv
+#ifdef NON_MATCHING // 004041f0 BbsCheck__14ccBBSThreadObjFv OPEN: 4 of 31 words, register/schedule: retail loads the message index, then the thread index, then saveData and sums thread offset + saveData before the message index; ours takes saveData in the other register
 int ccBBSThreadObj::BbsCheck()
 {
-    int i;                                   // a2
-    ccBBSMsgObj * *tbl;                      // a1
-    // TODO
+    ccBBSMsgObj * *tbl;
+    int i;
+
+    tbl = m_msgTbl;
+    for ( i = 0; i < m_maxVisibles; i++ )
+    {
+        if ( saveData->GetBbsState( m_logicalindex, tbl[i]->m_logicalindex ) == 1 )
+        {
+            return 1;
+        }
+    }
+    return 3;
 }
 #endif
 
@@ -1045,38 +1081,82 @@ ccBBSMsgObj::ccBBSMsgObj()
 ccBBSMsgObj::~ccBBSMsgObj
 ================
 */
-#ifdef NON_MATCHING // 004042a0 __dt__11ccBBSMsgObjFv
 ccBBSMsgObj::~ccBBSMsgObj()
 {
-    // TODO
+    delete[] m_lpTransName;
 }
-#endif
 
 /*
 ================
 ccBBSMsgObj::Init
 ================
 */
-#ifdef NON_MATCHING // 00404310 Init__11ccBBSMsgObjFP14ccBBSThreadObjiP12ccBBSMsgListi
 void ccBBSMsgObj::Init( ccBBSThreadObj *parent, int logic, ccBBSMsgList *list, int state )
 {
-    int buffsize;                            // v0
-    int i;                                   // s0
-    // TODO
+    int buffsize;
+    int i;
+
+    m_lpParent = parent;
+    m_logicalindex = logic;
+    m_msgList = list;
+    m_read = state;
+    m_MaxMsgTbl = m_msgList->maxLines + 3;
+    if ( m_MaxMsgTbl > 10 )
+    {
+        m_MaxMsgTbl = 10;
+    }
+    buffsize = strlen( m_msgList->transname ) + strlen( "Author: " );
+    m_lpTransName = new char[buffsize + 1];
+    strcpy( m_lpTransName, "Author: " );
+    strcat( m_lpTransName, m_msgList->transname );
+    for ( i = 0; i < 128; i++ )
+    {
+        m_sentenceTbl[i] = 0;
+    }
+    m_sentenceTbl[0] = m_msgList->title;
+    m_sentenceTbl[1] = m_lpTransName;
+    m_sentenceTbl[2] = 0;
+    if ( m_lpParent->m_logicalindex == 29 && m_logicalindex == 1 )
+    {
+        _SetupTimeIdolMessage();
+    }
+    else
+    {
+        for ( i = 3; i < m_msgList->maxLines + 3; i++ )
+        {
+            m_sentenceTbl[i] = GetLineText( i - 3 );
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBBSMsgObj::_SetupTimeIdolMessage
 ================
 */
-#ifdef NON_MATCHING // 00404490 _SetupTimeIdolMessage__11ccBBSMsgObjFv
+#ifdef NON_MATCHING // 00404490 _SetupTimeIdolMessage__11ccBBSMsgObjFv OPEN: 30 of 93 words, register/schedule: retail loads saveData before the rank offset and computes the second sentence index (i + 1) separately; ours folds it into the store offset
 void ccBBSMsgObj::_SetupTimeIdolMessage()
 {
-    int i;                                   // s1
-    int rank;                                // s0
-    // TODO
+    int rank;
+    int i;
+
+    for ( i = 3; i < m_msgList->maxLines + 3; i++ )
+    {
+        m_sentenceTbl[i] = GetLineText( i - 3 );
+    }
+    i = 7;
+    for ( rank = 0; rank < 5; rank++ )
+    {
+        memset( m_timeRankTime[rank], 0, 61 );
+        memset( m_timeRankName[rank], 0, 61 );
+        strcpy( m_timeRankTime[rank], "Time:   " );
+        strcpy( m_timeRankName[rank], "Player: " );
+        strcat( m_timeRankTime[rank], saveData->timeIdolRankStr[rank][1] );
+        strcat( m_timeRankName[rank], saveData->timeIdolRankStr[rank][0] );
+        m_sentenceTbl[i] = m_timeRankTime[rank];
+        m_sentenceTbl[i + 1] = m_timeRankName[rank];
+        i += 5;
+    }
 }
 #endif
 
@@ -1085,31 +1165,76 @@ void ccBBSMsgObj::_SetupTimeIdolMessage()
 ccBBSMsgObj::GetLineLengthNoColor
 ================
 */
-#ifdef NON_MATCHING // 00404610 GetLineLengthNoColor__11ccBBSMsgObjFi
 int ccBBSMsgObj::GetLineLengthNoColor( int line )
 {
-    int len;                                 // v0
-    int cnt;                                 // s1
-    int i;                                   // a2
-    char *sentence;                          // s0
-    // TODO
+    char *sentence;
+    int i;
+    int cnt;
+    int len;
+
+    sentence = m_sentenceTbl[line + 3];
+    cnt = 0;
+    len = strlen( sentence );
+    for ( i = 0; i < len; )
+    {
+        if ( sentence[i] == 0 )
+        {
+            break;
+        }
+        if ( sentence[i] == '#' && i < len - 1 )
+        {
+            switch ( sentence[i + 1] )
+            {
+            case 'R':
+            case 'G':
+            case 'B':
+            case 'Y':
+            case 'W':
+                i += 2;
+                break;
+            default:
+                cnt++;
+                i++;
+                break;
+            }
+        }
+        else
+        {
+            i++;
+            cnt++;
+        }
+    }
+    return cnt;
 }
-#endif
 
 /*
 ================
 ccBBSMsgObj::GetLineText
 ================
 */
-#ifdef NON_MATCHING // 00404720 GetLineText__11ccBBSMsgObjFi
 char *ccBBSMsgObj::GetLineText( int line )
 {
-    int i;                                   // a2
-    char *tmp;                               // a0
-    char *start;                             // v0
-    // TODO
+    char *start;
+    char *tmp;
+    int i;
+
+    start = m_msgList->message;
+    tmp = start;
+    for ( i = 0; i != line; )
+    {
+        if ( *tmp == 0 )
+        {
+            i++;
+            tmp++;
+            start = tmp;
+        }
+        else
+        {
+            tmp++;
+        }
+    }
+    return start;
 }
-#endif
 
 /*
 ================
