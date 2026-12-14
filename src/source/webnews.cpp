@@ -1,10 +1,11 @@
-// webnews.cpp -- TODO: one-line purpose
+// webnews.cpp -- the news window of the desktop: the page list, the page view and its scroll bars
 
 #include "source/webnews.h"
 #include "source/camera.h"
 #include "source/sdmng.h"
 #include "system/system.h"
 #include "source/mother.h"
+#include "source/namemsg.h"
 #include "string.h"
 #include "source/filelib.h"
 #include "source/htmltbl.h"
