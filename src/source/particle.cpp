@@ -2355,13 +2355,46 @@ startParticleEffect
 #ifdef NON_MATCHING // 001c2560 startParticleEffect__FP6ccChari
 void startParticleEffect( ccChar *cp, int num )
 {
-    ccParticleEffectParam *ep;               // s2
-    float half;                              // $f21
-    float head;                              // $f20
-    float pos[4];                            // sp+96
-    ccParticleGenerator *gp;                 // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    ccParticleGenerator *gp;
+    float pos[4];
+    float head;
+    float half;
+    ccParticleEffectParam *ep;
+
+    head = cp->base->height;
+    half = 0.5f * head;
+    ep = &particleEffectTbl[num];
+    for ( i = 0; i < 4; i++ )
+    {
+        if ( ep->geneNum[i] != -1 )
+        {
+            gp = new ccParticleGenerator( &particleGeneratorTbl[ep->geneNum[i]], 0, 0, 0, 0 );
+            if ( gp->gSyncFlag )
+            {
+                *(u_long128 *)pos = 0;
+                pos[2] = ep->offset[i];
+                if ( ep->sync[i] == 2 )
+                {
+                    pos[2] += head;
+                }
+                else if ( ep->sync[i] == 3 )
+                {
+                    pos[2] += half;
+                }
+                sceVu0CopyVector( gp->offset, pos );
+                gp->syncPosType = 0;
+                gp->syncPos = cp->pos;
+            }
+            else
+            {
+                sceVu0CopyVector( pos, cp->pos );
+                pos[2] += ep->offset[i];
+                sceVu0CopyVector( gp->pos, pos );
+            }
+            ccParticleCtrlAddGenerator( gp );
+        }
+    }
 }
 #endif
 
@@ -2373,10 +2406,36 @@ startParticleEffect2
 #ifdef NON_MATCHING // 001c2770 startParticleEffect2__FPA4_fPA4_fiPi
 void startParticleEffect2( float (*s)[4], float (*e)[4], int num, int *sw )
 {
-    ccParticleEffectParam *ep;               // s1
-    ccParticleGenerator *gp;                 // v0
-    int i;                                   // s0
-    // TODO
+    int i;
+    ccParticleEffectParam *ep;
+    ccParticleGenerator *gp;
+
+    ep = &particleEffectTbl[num];
+    for ( i = 0; i < 4; i++ )
+    {
+        if ( ep->geneNum[i] != -1 )
+        {
+            gp = new ccParticleGenerator( &particleGeneratorTbl[ep->geneNum[i]], 0, 0, 0, 0 );
+            gp->syncSW = sw;
+            if ( gp->gSyncFlag )
+            {
+                gp->syncPosType = 0;
+                gp->syncPos = (float *)s;
+                gp->syncPosType2 = 0;
+                gp->syncPos2 = (float *)e;
+            }
+            else
+            {
+                sceVu0CopyVector( gp->pos, (float *)s );
+                sceVu0CopyVector( gp->pos2, (float *)e );
+            }
+            if ( !ccCheckParticleGenerator( gp ) )
+            {
+                gp->killFlag = 1;
+            }
+            ccParticleCtrlAddGenerator( gp );
+        }
+    }
 }
 #endif
 
@@ -2395,7 +2454,6 @@ void startParticleGenerator( ccParticleGenerator *gp )
 ccParticleSetup
 ================
 */
-#ifdef NON_MATCHING // 001c2940 ccParticleSetup__FiPfiiP19ccParticleGenerator
 ccParticle *ccParticleSetup( int t, float *p, int life, int pat, ccParticleGenerator *gp )
 {
     ccParticle *pp;
@@ -2411,7 +2469,6 @@ ccParticle *ccParticleSetup( int t, float *p, int life, int pat, ccParticleGener
     }
     return pp;
 }
-#endif
 
 /*
 ================
