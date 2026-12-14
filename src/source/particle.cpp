@@ -599,7 +599,7 @@ int ccParticleForceField::Calc( void *p )
             if ( param->force[0] < 0.0f && p2->speed <= 0.0f )
             {
                 p2->speed = 0.0f;
-                *(u_long128 *)p2->velocity = 0;
+                ccVu0ZeroVector( p2->velocity );
                 return 1;
             }
             if ( param->fieldType == 3 )
@@ -711,8 +711,7 @@ ccParticleGenerator::ccParticleGenerator( ccParticleGeneratorParam *p, ccParticl
     }
     layer = 0;
     pStopFlag = 0;
-    // one quadword store clears the vector
-    *(u_long128 *)rot = 0;
+    ccVu0ZeroVector( rot );
     ccVu0ClearVector( pos );
     ccVu0ClearVector( pos2 );
     ccVu0ClearVector( offset );
@@ -2372,7 +2371,7 @@ void startParticleEffect( ccChar *cp, int num )
             gp = new ccParticleGenerator( &particleGeneratorTbl[ep->geneNum[i]], 0, 0, 0, 0 );
             if ( gp->gSyncFlag )
             {
-                *(u_long128 *)pos = 0;
+                ccVu0ZeroVector( pos );
                 pos[2] = ep->offset[i];
                 if ( ep->sync[i] == 2 )
                 {

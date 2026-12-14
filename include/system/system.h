@@ -905,6 +905,11 @@ extern void *_end[];
 // RULE-EXCEPTION: R18, an original asm helper: its one instruction is a VU0 store (AGENTS.md, R18 ruling)
 #define ccVu0ClearVector( v ) asm __volatile__( "sqc2 $vf0, 0(%0)" : : "r"( v ) )
 
+// invented name: clears a 16-byte-aligned vector to (0, 0, 0, 0) with one quadword integer store, `sq $zero,0(reg)`
+// in retail (ccParticleGenerator's rot, ccParticle::Setup, the condition particles), where ccVu0ClearVector's
+// sqc2 would store vf0's w = 1
+inline void ccVu0ZeroVector( float *v ) { *(u_long128 *)v = 0; }
+
 // converts a float to 12-bit fixed point with VU0's vftoi12 (invented name: the engine's own macro isn't
 // recorded). Retail has `qmtc2; vftoi12.x $vf1x,$vf1x; qmfc2` at about 40 sites (ccMorpher::Modify, MoveTexture,
 // the field objects' texture scrolls in GCMN, TOBJ::Move among them); no C spelling reaches VU0's registers. d is the
