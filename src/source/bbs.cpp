@@ -8,28 +8,65 @@
 ccStrRangeCopy
 ================
 */
-#ifdef NON_MATCHING // 00401730 ccStrRangeCopy__FPcPCcii
 static int ccStrRangeCopy( char *pDst, char const *pSrc, int nbegin, int nsize )
 {
-    int nlast;                               // a3
-    int nstart;                              // t0
-    int i;                                   // v0
-    int buffindex;                           // v0
-    // TODO
+    int nlast;
+    int nstart;
+    int i;
+    int buffindex;
+
+    nstart = nbegin * 2;
+    nlast = nstart + nsize * 2;
+    buffindex = 0;
+    while ( nstart < nlast )
+    {
+        if ( pSrc[nstart] == 0 )
+        {
+            break;
+        }
+        pDst[buffindex++] = pSrc[nstart];
+        if ( pSrc[nstart] == '#' && nstart < nlast - 1 )
+        {
+            switch ( pSrc[nstart + 1] )
+            {
+            case 'W':
+            case 'Y':
+            case 'B':
+            case 'G':
+            case 'R':
+                pDst[buffindex++] = pSrc[nstart + 1];
+                nstart += 2;
+                nlast += 2;
+                break;
+            default:
+                nstart++;
+                break;
+            }
+        }
+        else
+        {
+            nstart++;
+        }
+    }
+    pDst[buffindex] = 0;
+    return buffindex;
 }
-#endif
+
 
 /*
 ================
 ccThBBSCtrl::ccThBBSCtrl
 ================
 */
-#ifdef NON_MATCHING // 00401830 __ct__11ccThBBSCtrlFv
 ccThBBSCtrl::ccThBBSCtrl()
 {
-    // TODO
+    m_scrollMark.m_blinkFlag = 0;
+    m_scrollMark.m_setMask = 0;
+    m_scrollMark.m_blinkInterval = 0;
+    m_scrollMark.m_count = 0;
+    m_initialized = 0;
 }
-#endif
+
 
 /*
 ================

@@ -42,6 +42,16 @@ public:
 
 struct ccThreadPage
 {   // size 0x180
+    // invented inline constructors: retail expands them inside ccThBBSCtrl::ccThBBSCtrl
+    ccThreadPage()
+    {
+        index = 0;
+        startLine = 0;
+        for ( int i = 0; i < 18; i++ )
+        {
+            m_kanjiTbl[i] = 0;
+        }
+    }
     ccAnm m_Anm;                                 // 0x00
     ccScrollBar m_sb;                            // 0x110
     ccKanji * m_kanjiTbl[18];                    // 0x130
@@ -90,6 +100,23 @@ public:
 
 struct ccMsgPage
 {   // size 0x380
+    ccMsgPage()
+    {
+        for ( int i = 0; i < 7; i++ )
+        {
+            m_kTitleTbl[i] = 0;
+        }
+        for ( int i = 0; i < 10; i++ )
+        {
+            m_kMsgTbl[i] = 0;
+        }
+        thStart = 0;
+        thExtra = 0;
+        index = 0;
+        iDrawState = 0;
+        msgStart = 0;
+        msgLast = 0;
+    }
     ccScrollBar m_sbLow;                         // 0x00
     ccScrollBar m_sbHigh;                        // 0x20
     ccAnm m_Anm;                                 // 0x40
