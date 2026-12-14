@@ -373,7 +373,7 @@ void ccParticleExplode( float *pos, float *speed, float scale, int type )
 ccParticleForceField::Calc
 ================
 */
-#ifdef NON_MATCHING // 001bcde0 Calc__20ccParticleForceFieldFPv
+#ifdef NON_MATCHING // 001bcde0 Calc__20ccParticleForceFieldFPv OPEN: 675 of 718 words, size/frame: retail keeps n[3] on the stack and reloads this->param after every call (frame 224); ours promotes n to registers and holds param in a saved register (frame 256)
 int ccParticleForceField::Calc( void *p )
 {
     float rr;
@@ -517,10 +517,10 @@ int ccParticleForceField::Calc( void *p )
         case 10:
             if ( (int)param->force[3] == 0 )
             {
-                ss = p2->cnt;
+                i = p2->cnt;
                 j = (int)param->force[2];
-                k = ss / ( j / 2 );
-                i = ss % ( j / 2 );
+                k = i / ( j / 2 );
+                i = i % ( j / 2 );
                 if ( k & 1 )
                 {
                     i = j / 2 - i;
@@ -548,7 +548,7 @@ int ccParticleForceField::Calc( void *p )
             p2->pos[3] = 1.0f;
             break;
         case 15:
-            nf = (int)( param->force[3] + param->force[2] + param->force[0] + param->force[1] );
+            nf = (int)( param->force[0] + param->force[1] + param->force[2] + param->force[3] );
             n[0] = (int)param->force[0];
             n[1] = (int)param->force[1];
             n[1] = n[0] + n[1];
@@ -2188,14 +2188,14 @@ void ccParticleCtrl::DelGenerator( ccParticleGenerator *p )
 ccParticleCtrl::Main
 ================
 */
-#ifdef NON_MATCHING // 001c1230 Main__14ccParticleCtrlFv
+#ifdef NON_MATCHING // 001c1230 Main__14ccParticleCtrlFv OPEN: 115 of 137 words, call set: retail calls DelGenerator out of line; ours expands it (-inline auto), and the body is byte-exact only with Main defined above DelGenerator (AGENTS.md, inline context)
 void ccParticleCtrl::Main()
 {
-    ccLayer *alp;
-    ccParticle *p2;
-    ccParticleGenerator *gpNext;
-    ccParticleGenerator *gp;
     int i;
+    ccParticle *p2;
+    ccParticleGenerator *gp;
+    ccParticleGenerator *gpNext;
+    ccLayer *alp;
 
     gp = gTop;
     while ( gp )
@@ -2215,18 +2215,21 @@ void ccParticleCtrl::Main()
     {
         if ( p2->texID != -1 )
         {
-            ccLayer::active = p2->layer;
-            if ( !ccLayer::active )
+            if ( p2->layer )
             {
-                ccLayer::active = worldman->effLayer;
-            }
-            if ( p2->strFlag == 0 )
-            {
-                p2->Main();
+                ccLayer::active = p2->layer;
             }
             else
             {
+                ccLayer::active = worldman->effLayer;
+            }
+            if ( p2->strFlag )
+            {
                 p2->MainStr();
+            }
+            else
+            {
+                p2->Main();
             }
             if ( p2->texID == -1 )
             {
