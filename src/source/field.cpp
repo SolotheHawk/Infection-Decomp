@@ -35,36 +35,58 @@ FIELD::~FIELD()
 FIELD::SetCCS
 ================
 */
-#ifdef NON_MATCHING // 005adb60 SetCCS__5FIELDFP8ccStream
 void FIELD::SetCCS( ccStream *p )
 {
-    // TODO
+    ccsc = p;
 }
-#endif
 
 /*
 ================
 FIELD::GetHeight
 ================
 */
-#ifdef NON_MATCHING // 005adb80 GetHeight__5FIELDFii
 float FIELD::GetHeight( int x, int y )
 {
-    // TODO
+    if ( x >= 80 )
+    {
+        x -= 80;
+    }
+    if ( x < 0 )
+    {
+        x += 79;
+    }
+    if ( y >= 80 )
+    {
+        y -= 80;
+    }
+    if ( y < 0 )
+    {
+        y += 79;
+    }
+    return map[x][y];
 }
-#endif
 
 /*
 ================
 FIELD::SetHeight
 ================
 */
-#ifdef NON_MATCHING // 005adbf0 SetHeight__5FIELDFiif
 void FIELD::SetHeight( int x, int y, float z )
 {
-    // TODO
+    if ( x >= 80 )
+    {
+        x -= 80;
+    }
+    if ( y >= 80 )
+    {
+        y -= 80;
+    }
+    map[x][y] = z;
+    if ( z < 0.0f )
+    {
+        map[x][y] = 0.0f;
+    }
 }
-#endif
 
 /*
 ================
