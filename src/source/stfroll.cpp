@@ -18,7 +18,7 @@ static char *SR_CCS_NAME;
 ccTransCode2Name
 ================
 */
-#ifdef NON_MATCHING // 00412410 ccTransCode2Name__FPUcPUci
+#ifdef NON_MATCHING // 00412410 ccTransCode2Name__FPUcPUci OPEN: unwritten (empty body): not attempted in this pass
 static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer, int bufferSize )
 {
     int readIndex;                           // t2
@@ -47,7 +47,7 @@ void ccThStaffRollDelete( void *data )
 ccThStaffRoll
 ================
 */
-#ifdef NON_MATCHING // 004125c0 ccThStaffRoll__FPv
+#ifdef NON_MATCHING // 004125c0 ccThStaffRoll__FPv OPEN: unwritten (empty body): the four SR_CCS_NAME strings and the table order are not recovered
 void ccThStaffRoll( void *data )
 {
     ccThStaffRollCtrl *sr;                   // v0
@@ -62,7 +62,7 @@ void ccThStaffRoll( void *data )
 ccThStaffRollCtrl::ccThStaffRollCtrl
 ================
 */
-#ifdef NON_MATCHING // 004126d0 __ct__17ccThStaffRollCtrlFv
+#ifdef NON_MATCHING // 004126d0 __ct__17ccThStaffRollCtrlFv OPEN: unwritten (empty body): not attempted in this pass
 ccThStaffRollCtrl::ccThStaffRollCtrl()
 {
     ccSRDataGrp *grp;                        // a0
@@ -238,7 +238,7 @@ void ccThStaffRollCtrl::BuildPage( int page )
 ccThStaffRollCtrl::_Random
 ================
 */
-#ifdef NON_MATCHING // 00412e50 _Random__17ccThStaffRollCtrlFv
+#ifdef NON_MATCHING // 00412e50 _Random__17ccThStaffRollCtrlFv OPEN: unwritten (empty body): not attempted in this pass
 void ccThStaffRollCtrl::_Random()
 {
     int allStop;                             // s4
@@ -262,7 +262,7 @@ void ccThStaffRollCtrl::_Random()
 ccThStaffRollCtrl::_Fix
 ================
 */
-#ifdef NON_MATCHING // 00413210 _Fix__17ccThStaffRollCtrlFv
+#ifdef NON_MATCHING // 00413210 _Fix__17ccThStaffRollCtrlFv OPEN: unwritten (empty body): the SR_RND_FADEOUT_TIME and SR_BG_FADEIN_TIME constants are not recovered
 void ccThStaffRollCtrl::_Fix()
 {
     ccMask *maskBG;                          // s0
@@ -281,7 +281,7 @@ void ccThStaffRollCtrl::_Fix()
 ccThStaffRollCtrl::_End
 ================
 */
-#ifdef NON_MATCHING // 00413410 _End__17ccThStaffRollCtrlFv
+#ifdef NON_MATCHING // 00413410 _End__17ccThStaffRollCtrlFv OPEN: unwritten (empty body): not attempted in this pass
 void ccThStaffRollCtrl::_End()
 {
     ccMask *maskBG;                          // s0
@@ -299,7 +299,7 @@ void ccThStaffRollCtrl::_End()
 ccThStaffRollCtrl::_BGOnly
 ================
 */
-#ifdef NON_MATCHING // 00413690 _BGOnly__17ccThStaffRollCtrlFv
+#ifdef NON_MATCHING // 00413690 _BGOnly__17ccThStaffRollCtrlFv OPEN: unwritten (empty body): the SR_ONLYBG_FADEIN_TIME, SR_ONLYBG_FADEOUT_TIME and SR_ONLYBG_FIX_TIME constants are not recovered
 void ccThStaffRollCtrl::_BGOnly()
 {
     ccMask *maskBG;                          // s0
@@ -346,7 +346,7 @@ ccThStaffRollLine::~ccThStaffRollLine()
 ccThStaffRollLine::Draw
 ================
 */
-#ifdef NON_MATCHING // 00413990 Draw__17ccThStaffRollLineFPCc
+#ifdef NON_MATCHING // 00413990 Draw__17ccThStaffRollLineFPCc OPEN: unwritten (empty body): not attempted in this pass
 void ccThStaffRollLine::Draw( char const *str )
 {
     int i;                                   // a0
@@ -473,7 +473,7 @@ void ccThStaffRollLine::StopChar( int n )
 ccThStaffRollLine::Build
 ================
 */
-#ifdef NON_MATCHING // 00413e50 Build__17ccThStaffRollLineFv
+#ifdef NON_MATCHING // 00413e50 Build__17ccThStaffRollLineFv OPEN: unwritten (empty body): not attempted in this pass
 void ccThStaffRollLine::Build()
 {
     char tmpBuffer[46];                      // sp+96
@@ -546,7 +546,7 @@ void ccThStaffRollLine::Except()
 ccThStaffRollLine::DrawBackShadow
 ================
 */
-#ifdef NON_MATCHING // 00414210 DrawBackShadow__17ccThStaffRollLineFP6ccMask
+#ifdef NON_MATCHING // 00414210 DrawBackShadow__17ccThStaffRollLineFP6ccMask OPEN: unwritten (empty body): not attempted in this pass
 void ccThStaffRollLine::DrawBackShadow( ccMask * )
 {
     float t;                                 // $f20
