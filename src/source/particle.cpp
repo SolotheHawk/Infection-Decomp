@@ -2250,7 +2250,7 @@ void ccParticleCtrl::Main()
 ccConditionEffect::ccConditionEffect
 ================
 */
-#ifdef NON_MATCHING // 001c13f0 __ct__17ccConditionEffectFP6ccChari
+#ifdef NON_MATCHING // 001c13f0 __ct__17ccConditionEffectFP6ccChari OPEN: 988 words, unwritten: switch on num choosing up to 5 generator rows, each created through the same inlined generator setup (not yet reconstructed)
 ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
 {
     ccParticleForceFieldParam *ffp3;         // v0
@@ -2309,7 +2309,7 @@ ccConditionEffect::~ccConditionEffect()
 setConditionEffect
 ================
 */
-#ifdef NON_MATCHING // 001c24a0 setConditionEffect__FP6ccChar
+#ifdef NON_MATCHING // 001c24a0 setConditionEffect__FP6ccChar OPEN: 19 of 19 words, size/frame: body is written; retail inlines the ccConditionEffect constructor, whose body is unwritten
 ccConditionEffect *setConditionEffect( ccChar *cp )
 {
     ccConditionEffect *ep;
@@ -2352,7 +2352,7 @@ void deleteConditionEffect( ccConditionEffect *ep )
 startParticleEffect
 ================
 */
-#ifdef NON_MATCHING // 001c2560 startParticleEffect__FP6ccChari
+#ifdef NON_MATCHING // 001c2560 startParticleEffect__FP6ccChari OPEN: 107 of 131 words, size/frame: retail recomputes i*2 and the geneNum address and uses s0-s3 (frame 112); ours keeps them in s3-s5 (frame 144) (AGENTS.md, inline context)
 void startParticleEffect( ccChar *cp, int num )
 {
     int i;
@@ -2403,7 +2403,6 @@ void startParticleEffect( ccChar *cp, int num )
 startParticleEffect2
 ================
 */
-#ifdef NON_MATCHING // 001c2770 startParticleEffect2__FPA4_fPA4_fiPi
 void startParticleEffect2( float (*s)[4], float (*e)[4], int num, int *sw )
 {
     int i;
@@ -2437,7 +2436,6 @@ void startParticleEffect2( float (*s)[4], float (*e)[4], int num, int *sw )
         }
     }
 }
-#endif
 
 /*
 ================
