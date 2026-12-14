@@ -318,14 +318,54 @@ void Web_control::DrawBack()
 Web_control::MoveCur
 ================
 */
-#ifdef NON_MATCHING // 0040dc10 MoveCur__11Web_controlFv
-void Web_control::MoveCur() /* from the debug info: check the parameter types */
+void Web_control::MoveCur()
 {
-    int SW;                                  // v1
-    int Listremit;                           // a2
-    // TODO
+    int SW;
+    int Listremit;
+
+    SW = 0;
+    if ( ccSys->pad[0].push & saveData->assignPADcancel )
+    {
+        pushflg = 0;
+        pushcnt = 0;
+        RepeatCount = 30;
+    }
+    if ( PadRepeat( 0x1000 ) )
+    {
+        ccSeOn( 6 );
+        listNO--;
+        SW = 2;
+        if ( listNO < 0 )
+        {
+            listNO = htmlnumber - 1;
+            MinMax = listNO - Numremit + 1;
+            if ( MinMax < 0 )
+            {
+                MinMax = 0;
+            }
+        }
+    }
+    else if ( PadRepeat( 0x4000 ) )
+    {
+        listNO++;
+        ccSeOn( 6 );
+        SW = 1;
+        if ( listNO > htmlnumber - 1 )
+        {
+            listNO = 0;
+            MinMax = 0;
+        }
+    }
+    Listremit = htmlnumber - ( MinMax + Numremit );
+    if ( shiftRemit < listNO - MinMax && SW == 1 && Listremit > 0 )
+    {
+        MinMax++;
+    }
+    if ( SW == 2 && MinMax > 0 && listNO - UpRemit < MinMax )
+    {
+        MinMax--;
+    }
 }
-#endif
 
 /*
 ================

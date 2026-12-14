@@ -8,6 +8,7 @@
 
 #include "source/desktop.h"
 #include "system/mslvector.h"
+#include "system/system.h"
 
 class ccStream;
 class ccLayer;
@@ -41,6 +42,9 @@ public:
     void DeleteWeb();
     void PreviwWeb();
     static void LoadHtml( ccTscb *tscb );
+    // invented name: a pad direction with key repeat (a press, then every few frames while held), expanded
+    // wherever the cursor is moved
+    bool PadRepeat( int btn );
 
     std::vector<HtmlData> htmllist;              // 0x00
     int Webmode;                                 // 0x0c
@@ -76,5 +80,31 @@ public:
     int shiftRemit;                              // 0xb0
     int UpRemit;                                 // 0xb4
 };
+
+inline bool Web_control::PadRepeat( int btn )
+{
+    if ( ccSys->pad[0].push & btn )
+    {
+        pushflg = 1;
+        return true;
+    }
+    if ( ccSys->pad[0].unpush & btn )
+    {
+        RepeatCount = 30;
+        pushflg = 0;
+        return false;
+    }
+    if ( ccSys->pad[0].repeat & btn )
+    {
+        pushcnt++;
+        if ( pushcnt == RepeatCount )
+        {
+            RepeatCount = 9;
+            pushcnt = 2;
+            return true;
+        }
+    }
+    return false;
+}
 
 #endif // WEBNEWS_H
