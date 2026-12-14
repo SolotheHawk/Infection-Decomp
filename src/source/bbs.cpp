@@ -867,24 +867,93 @@ void ccThBBSCtrl::SelectMessage()
 ccThBBSCtrl::ShowMessage
 ================
 */
-#ifdef NON_MATCHING // 00403b30 ShowMessage__11ccThBBSCtrlFv
 void ccThBBSCtrl::ShowMessage()
 {
-    ccKanji *kanjiTmp;                       // v0
-    int my;                                  // s3
-    int msgLine;                             // s2
-    int lastLine;                            // s1
-    int startLine;                           // v0
-    int rmax;                                // v0
-    int rmin;                                // v0
-    int ty;                                  // v0
-    int tx;                                  // v0
-    int i;                                   // v0
-    ccBBSMsgObj *pmsg;                       // s0
-    ccBBSThreadObj *pth;                     // v0
-    // TODO
+    ccBBSThreadObj *pth;
+    ccBBSMsgObj *pmsg;
+    int lastLine;
+    int msgLine;
+    int my;
+    int startLine;
+    ccKanji *kanjiTmp;
+
+    pth = m_ThreadTbl[m_ThreadPage.index];
+    pmsg = pth->m_msgTbl[m_MsgPage.index];
+    if ( m_MsgPage.msgStart > pmsg->m_msgList->maxLines - 7 )
+    {
+        m_MsgPage.msgStart = pmsg->m_msgList->maxLines - 7;
+    }
+    if ( m_MsgPage.msgStart < 0 )
+    {
+        m_MsgPage.msgStart = 0;
+    }
+    m_MsgPage.msgLast = m_MsgPage.msgStart + 10;
+    if ( m_MsgPage.msgLast > pmsg->m_msgList->maxLines + 3 )
+    {
+        m_MsgPage.msgLast = pmsg->m_msgList->maxLines + 3;
+    }
+    m_MsgPage.m_sbLow.SetRange( 0, pmsg->m_msgList->maxLines + 3 );
+    m_MsgPage.m_sbLow.SetPos( m_MsgPage.msgStart );
+    SetSpriteUV( m_maskBbs, 256, 16 );
+    SetSpriteSrcSize( m_maskBbs, 8, 5 );
+    SetSpriteDrawSizeInt( m_maskBbs, 5, m_MsgPage.m_sbLow.m_bLength );
+    SetSpritePosInt( m_maskBbs, 472, m_MsgPage.m_sbLow.m_bPos + 225 );
+    m_maskBbs->MakePacket( 0, 1 );
+    if ( pmsg->m_msgList->maxLines + 3 - m_MsgPage.msgLast > 0 )
+    {
+        if ( m_scrollMark.m_blinkFlag && m_scrollMark.m_setMask )
+        {
+            DrawScrollMarkMask( m_scrollMark.m_setMask, 395.0f );
+        }
+        if ( m_scrollMark.m_count++ > m_scrollMark.m_blinkInterval )
+        {
+            m_scrollMark.m_blinkFlag ^= 1;
+            m_scrollMark.m_count = 0;
+        }
+    }
+    if ( m_MsgPage.msgStart == 0 )
+    {
+        SetSpriteUV( m_maskBbs, 512, pmsg->m_msgList->dateindex * 16 );
+        SetSpriteSrcSize( m_maskBbs, 64, 16 );
+        SetSpriteDrawSize( m_maskBbs, 64.0f, 16.0f );
+        SetSpritePosInt( m_maskBbs, strlen( pmsg->m_msgList->title ) * 8 + 54, 216 );
+        m_maskBbs->MakePacket( 0, 1 );
+    }
+    my = 216;
+    startLine = m_MsgPage.msgStart;
+    lastLine = m_MsgPage.msgLast;
+    msgLine = 0;
+    for ( ; startLine < lastLine; my += 18, startLine++ )
+    {
+        if ( pmsg->m_sentenceTbl[startLine] )
+        {
+            kanjiTmp = m_MsgPage.m_kMsgTbl[msgLine];
+            SetSpritePos( kanjiTmp, 48.0f, my );
+            kanjiTmp->Disp( pmsg->m_sentenceTbl[startLine], -1, 1.0f, 1.0f );
+            msgLine++;
+        }
+    }
+    if ( ccIsKeyRepeat( 0x1000, 6 ) )
+    {
+        m_MsgPage.msgStart--;
+        if ( m_MsgPage.msgStart < 0 )
+        {
+            m_MsgPage.msgStart = 0;
+        }
+    }
+    if ( ccIsKeyRepeat( 0x4000, 6 ) )
+    {
+        m_MsgPage.msgStart++;
+    }
+    if ( ( ccSys->pad[0].push & saveData->assignPADcancel ) && dtMenu->CheckMenuType() == -1 )
+    {
+        ccSeOn( 7 );
+        m_MsgPage.msgStart = 0;
+        m_MsgPage.msgLast = 0;
+        m_MsgPage.iDrawState = 0;
+        pmsg->SetSaveState( 3 );
+    }
 }
-#endif
 
 /*
 ================
