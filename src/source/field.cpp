@@ -23,12 +23,9 @@ FIELD::FIELD()
 FIELD::~FIELD
 ================
 */
-#ifdef NON_MATCHING // 005adb10 __dt__5FIELDFv
 FIELD::~FIELD()
 {
-    // TODO
 }
-#endif
 
 /*
 ================
@@ -137,12 +134,22 @@ void FIELD::SetObjectPosition2( unsigned int x, unsigned int y, int w, int h, cc
 FIELD::CheckArea
 ================
 */
-#ifdef NON_MATCHING // 005ae600 CheckArea__5FIELDFiiii
+#ifdef NON_MATCHING // 005ae600 CheckArea__5FIELDFiiii OPEN: 19 of 32 words, size/frame: the return path sign-extends the char (dsll32/dsra32) and retail does not; a char return matches, the debug info says int
 int FIELD::CheckArea( int x, int y, int x2, int y2 )
 {
-    int j;                                   // v0
-    int i;                                   // v1
-    // TODO
+    int j;
+    int i;
+    for ( j = y; j < y2; j++ )
+    {
+        for ( i = x; i < x2; i++ )
+        {
+            if ( check[i][j] )
+            {
+                return check[i][j];
+            }
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -168,12 +175,22 @@ int FIELD::CheckAreaHeight( int x, int y, int w, int h )
 FIELD::CheckMount
 ================
 */
-#ifdef NON_MATCHING // 005ae790 CheckMount__5FIELDFiiii
+#ifdef NON_MATCHING // 005ae790 CheckMount__5FIELDFiiii OPEN: 19 of 32 words, size/frame: the same return-path sign extension as CheckArea
 int FIELD::CheckMount( int x, int y, int x2, int y2 )
 {
-    int j;                                   // v0
-    int i;                                   // v1
-    // TODO
+    int j;
+    int i;
+    for ( j = y; j < y2; j++ )
+    {
+        for ( i = x; i < x2; i++ )
+        {
+            if ( mnt[i][j] )
+            {
+                return mnt[i][j];
+            }
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -182,52 +199,76 @@ int FIELD::CheckMount( int x, int y, int x2, int y2 )
 FIELD::Flat
 ================
 */
-#ifdef NON_MATCHING // 005ae810 Flat__5FIELDFiiii
 void FIELD::Flat( int x, int y, int w, int h )
 {
-    int j;                                   // t2
-    int i;                                   // t1
-    // TODO
+    int i;
+    int j;
+    for ( j = y * 2; j < h + y * 2; j++ )
+    {
+        for ( i = x * 2; i < w + x * 2; i++ )
+        {
+            SetHeight( i, j, 0 );
+        }
+    }
 }
-#endif
 
 /*
 ================
 FIELD::Hide
 ================
 */
-#ifdef NON_MATCHING // 005ae8b0 Hide__5FIELDFiiii
 void FIELD::Hide( int x, int y, int w, int h )
 {
-    int j;                                   // t3
-    int i;                                   // t2
-    // TODO
+    int i;
+    int j;
+    for ( j = y; j < h + y; j++ )
+    {
+        for ( i = x; i < w + x; i++ )
+        {
+            ccASSERT( i < 40 && j < 40 );
+            check3[i][j] = 1;
+        }
+    }
 }
-#endif
 
 /*
 ================
 FIELD::CalcWorldMeshPosition
 ================
 */
-#ifdef NON_MATCHING // 005ae940 CalcWorldMeshPosition__5FIELDFPfii
 void FIELD::CalcWorldMeshPosition( float *pos, int x, int y )
 {
-    // TODO
+    pos[0] = 600.0f + 1200.0f * x;
+    pos[1] = 600.0f + 1200.0f * y;
+    pos[2] = 0.0f;
+    pos[3] = 1.0f;
 }
-#endif
 
 /*
 ================
 FIELD::GetColor
 ================
 */
-#ifdef NON_MATCHING // 005ae9a0 GetColor__5FIELDFPfii
 void FIELD::GetColor( float *n, int x, int y )
 {
-    // TODO
+    if ( x >= 80 )
+    {
+        x -= 80;
+    }
+    if ( x < 0 )
+    {
+        x += 80;
+    }
+    if ( y >= 80 )
+    {
+        y -= 80;
+    }
+    if ( y < 0 )
+    {
+        y += 80;
+    }
+    sceVu0CopyVector( n, color[x][y] );
 }
-#endif
 
 /*
 ================
