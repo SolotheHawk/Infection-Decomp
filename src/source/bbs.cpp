@@ -191,6 +191,7 @@ void ccThBBSCtrl::Release()
 ccThBBSCtrl::_CreateReadTable
 ================
 */
+#ifdef NON_MATCHING // 004020e0 _CreateReadTable__11ccThBBSCtrlFv OPEN: 6 of 77 words, register/schedule: the inner counter k takes a1 and the saveData pointer a0, retail has them the other way round
 void ccThBBSCtrl::_CreateReadTable()
 {
     int i;
@@ -213,6 +214,7 @@ void ccThBBSCtrl::_CreateReadTable()
         }
     }
 }
+#endif
 
 
 /*
