@@ -442,20 +442,52 @@ void Web_control::WebMove()
 Web_control::WriteList
 ================
 */
-#ifdef NON_MATCHING // 0040e0f0 WriteList__11Web_controlFv
-void Web_control::WriteList() /* from the debug info: check the parameter types */
+void Web_control::WriteList()
 {
-    float kh;                                // $f20
-    HtmlData * *theIterator;                 // s3
-    int csr;                                 // s2
-    HtmlData *Temphtml;                      // s1
-    char colorfrom[20];                      // sp+160
-    char colortitle[34];                     // sp+112
-    int n;                                   // s0
-    int counter;                             // v0
-    // TODO
+    int counter = 0;                         // the debug info records it; nothing reads it
+    int n = 0;
+    char colortitle[34] = "";
+    char colorfrom[20] = "";
+    HtmlData *Temphtml;
+    int csr;
+    HtmlData **theIterator;
+    float kh;
+
+    strcpy( colortitle, "#G" );
+    strcpy( colorfrom, "#G" );
+    for ( theIterator = htmllist.begin() + MinMax; theIterator != htmllist.end(); theIterator++ )
+    {
+        Temphtml = *theIterator;
+        kh = 16.5f * n;
+        if ( listNO == n + MinMax )
+        {
+            strcat( colortitle, Temphtml->title );
+            ClearSpriteCtrl( &kanji[n], 0x10 );
+            SetSpritePos( &kanji[n], 44.0f, 5.0f + kh );
+            kanji[n].Disp( colortitle, -1, 1.0f, 1.0f );
+            csr = (int)( 5.0f + kh );
+        }
+        else
+        {
+            SetSpritePos( &kanji[n], 44.0f, 5.0f + kh );
+            kanji[n].Disp( Temphtml->title, -1, 1.0f, 1.0f );
+        }
+        if ( Temphtml->flg == 0 )
+        {
+            SetSpriteUV( mask, 0, 55 );
+            SetSpriteSize( mask, 25, 9 );
+            SetSpritePos( mask, 12.0f, 7.0f + kh );
+            mask->MakePacket( 0, 1 );
+        }
+        n++;
+        if ( n == Numremit )
+        {
+            break;
+        }
+    }
+    TimeAlphaCurDraw( 0, csr + 3, 0, 0 );
 }
-#endif
+
 
 /*
 ================
@@ -593,20 +625,46 @@ void Web_control::DrawPage()
 Web_control::SetWebLength
 ================
 */
-#ifdef NON_MATCHING // 0040e7e0 SetWebLength__11Web_controlFv
-void Web_control::SetWebLength() /* from the debug info: check the parameter types */
+#ifdef NON_MATCHING // 0040e7e0 SetWebLength__11Web_controlFv OPEN: 110 of 126 words, register/schedule: retail evaluates the Temp divisor (MovePoint * ( Html->hight / MovePoint )) first and loads zero through f2 before the move to breakRemit; the debug info records locals T and h that the code never uses
+void Web_control::SetWebLength()
 {
-    int moveY;                               // v0
-    float breakRemit;                        // $f22
-    float Len;                               // $f2
-    float y;                                 // sp+64
-    float x;                                 // $f21
-    float Temp;                              // $f20
-    float T;                                 // sp+64
-    float h;                                 // sp+64
-    // TODO
+    float Temp;
+    float x;
+    float y;
+    float Len;
+    float breakRemit;
+    int moveY;
+
+    breakRemit = 0.0f;
+    Temp = scrweb.hi * ( ( (float)MovePoint * ( websize.hi / (float)MovePoint ) )
+                         / (float)( MovePoint * ( Html->hight / MovePoint ) ) );
+    if ( (float)Html->hight <= websize.hi )
+    {
+        Temp = scrweb.hi;
+    }
+    SetSpriteUV( WebScrmask, 0, 23 );
+    SetSpriteSrcSize( WebScrmask, 7, 7 );
+    SetSpriteDrawSize( WebScrmask, scrweb.wid, Temp );
+    x = scrweb.x - 1.0f;
+    moveY = (int)( ( (float)Html->hight - websize.hi ) / (float)MovePoint );
+    Len = ( scrweb.hi - Temp ) / (float)moveY;
+    if ( Hi != 0 )
+    {
+        breakRemit = (float)( Hi / MovePoint );
+    }
+    if ( Hi != 0 && (float)Hi >= (float)Html->hight - websize.hi )
+    {
+        y = scrweb.y + ( scrweb.hi - Temp );
+    }
+    else
+    {
+        y = scrweb.y + Len * breakRemit;
+    }
+    SetSpritePos( WebScrmask, x, y );
+    WebScrmask->MakePacket( 0, 1 );
 }
 #endif
+
 
 /*
 ================
