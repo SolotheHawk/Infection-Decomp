@@ -81,4 +81,9 @@ inline void ccLayer::SetViewFrame( float x, float y, float w, float h )
     view->SetFrame( x, y, w, h, w / 2.0f, h / 2.0f, 1.0f, 1.0f );
 }
 
+inline void ccLayer::SetViewFrameDesktop( float x, float y, float w, float h )
+{
+    view->SetFrame( x, y, w, h, w / 2.0f, h / 2.0f, 1.0f, 6.0f / 7.0f );
+}
+
 #endif // SYSVIEW_H

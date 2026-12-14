@@ -53,6 +53,9 @@ public:
     // loads the layer before the constants and the view after them). Defined in
     // sysview.h
     void SetViewFrame( float x, float y, float w, float h );
+    // invented name: SetViewFrame with the vertical scale of the 6:7 desktop windows (retail loads the four
+    // frame values before the constants). Defined in sysview.h
+    void SetViewFrameDesktop( float x, float y, float w, float h );
     void Add();
     void Refresh();
     void Init( short pri, ccView *view );

@@ -455,6 +455,7 @@ struct ccEvCamera
 
 struct ccDtMenu
 {   // size 0x234
+    int CheckMenuType();
     short menu;                                  // 0x00
     short menuNext;                              // 0x02
     short menuStatus;                            // 0x04
