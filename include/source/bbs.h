@@ -172,12 +172,12 @@ public:
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
 
 // invented name: the scroll mark's blinking arrow (retail expands it in both page drawers)
-static inline void DrawScrollMarkMask( ccMask *mask )
+static inline void DrawScrollMarkMask( ccMask *mask, float y )
 {
     SetSpriteUV( mask, 0, 64 );
     SetSpriteSrcSize( mask, 16, 16 );
     SetSpriteDrawSize( mask, 16.0f, 16.0f );
-    SetSpritePos( mask, 240.0f, 390.0f );
+    SetSpritePos( mask, 240.0f, y );
     mask->MakePacket( 0, 1 );
 }
 

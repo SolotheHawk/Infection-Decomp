@@ -567,7 +567,7 @@ void ccThBBSCtrl::DrawThreadPage()
     {
         if ( m_scrollMark.m_blinkFlag && m_scrollMark.m_setMask )
         {
-            DrawScrollMarkMask( m_scrollMark.m_setMask );
+            DrawScrollMarkMask( m_scrollMark.m_setMask, 390.0f );
         }
         if ( m_scrollMark.m_count++ > m_scrollMark.m_blinkInterval )
         {
@@ -622,28 +622,185 @@ void ccThBBSCtrl::InitMessagePage()
 ccThBBSCtrl::DrawMessagePage
 ================
 */
-#ifdef NON_MATCHING // 00403060 DrawMessagePage__11ccThBBSCtrlFv
+#ifdef NON_MATCHING // 00403060 DrawMessagePage__11ccThBBSCtrlFv OPEN: 8 of 537 words, register/schedule: retail loads the bbsList message index, thread index and saveData in that order (v1, a0, a1); ours loads saveData first (the same shape as ExitWritingMsgPage's store)
 void ccThBBSCtrl::DrawMessagePage()
 {
-    int thLine;                              // s6
-    ccKanji *kanjiTmp;                       // s4
-    int y;                                   // v0
-    int extraLines;                          // s2
-    int maxLine;                             // s7
-    int startLine;                           // s3
-    int sbPos;                               // s2
-    ccBBSMsgObj *pmsg;                       // s2
-    ccBBSThreadObj *pth;                     // s1
-    int dateY;                               // s0
-    int dateX;                               // a0
-    int my;                                  // v0
-    int mx;                                  // v0
-    int vly;                                 // v0
-    int vlx;                                 // v0
-    int ty;                                  // v0
-    int tx;                                  // v0
-    int i;                                   // v0
-    // TODO
+    int i;
+    int ty;
+    int my;
+    int dateX;
+    int dateY;
+    ccBBSThreadObj *pth;
+    ccBBSMsgObj *pmsg;
+    int sbPos;
+    int startLine;
+    int maxLine;
+    int extraLines;
+    ccKanji *kanjiTmp;
+    int thLine;
+
+    m_MsgPage.m_Anm.Draw();
+    dateY = 81;
+    pth = m_ThreadTbl[m_ThreadPage.index];
+    if ( pth->m_maxVisibles == 0 )
+    {
+        m_MsgPage.m_kNoMsg.dx = 151.0f;
+        m_MsgPage.m_kNoMsg.dy = 100.0f;
+        m_MsgPage.m_kNoMsg.Disp( "\x83\x81\x83" "b\x83Z\x81[\x83W\x82\xcd\x88\xea\x82\xc2\x82\xe0\x82\xa0\x82\xe8\x82\xdc\x82\xb9\x82\xf1\x81" "B", -1, 1.0f, 1.0f );
+        if ( ( ccSys->pad[0].push & saveData->assignPADcancel ) && dtMenu->CheckMenuType() == -1 )
+        {
+            ccSeOn( 7 );
+            m_MsgPage.thStart = 0;
+            m_MsgPage.thExtra = 0;
+            m_MsgPage.index = 0;
+            m_MsgPage.iDrawState = 0;
+            m_MsgPage.msgStart = 0;
+            m_MsgPage.msgLast = 0;
+            if ( m_WriteMsgPage.bWrite )
+            {
+                InitWritingMsgPage();
+                m_WriteMsgPage.bWrite = 0;
+            }
+            else
+            {
+                m_iDrawState = 0;
+                for ( i = 0; i < m_thNum; i++ )
+                {
+                    m_ThreadTbl[i]->m_read = m_ThreadTbl[i]->BbsCheck();
+                }
+            }
+            return;
+        }
+        return;
+    }
+    sbPos = 0;
+    if ( m_MsgPage.thExtra )
+    {
+        sbPos = m_MsgPage.thStart + 1;
+    }
+    m_MsgPage.m_sbHigh.SetRange( 0, pth->m_maxVisibles + 1 );
+    m_MsgPage.m_sbHigh.SetPos( sbPos );
+    SetSpriteUV( m_maskBbs, 256, 16 );
+    SetSpriteSrcSize( m_maskBbs, 8, 5 );
+    SetSpriteDrawSizeInt( m_maskBbs, 5, m_MsgPage.m_sbHigh.m_bLength );
+    SetSpritePosInt( m_maskBbs, 472, m_MsgPage.m_sbHigh.m_bPos + 62 );
+    m_maskBbs->MakePacket( 0, 1 );
+    extraLines = m_MsgPage.thExtra;
+    startLine = m_MsgPage.thStart;
+    if ( m_MsgPage.index < startLine )
+    {
+        startLine = m_MsgPage.index;
+    }
+    if ( m_MsgPage.index >= extraLines + ( startLine + 6 ) )
+    {
+        startLine = m_MsgPage.index - 6 - extraLines;
+        extraLines++;
+        if ( extraLines > 1 )
+        {
+            extraLines = 1;
+            startLine++;
+        }
+    }
+    m_MsgPage.thStart = startLine;
+    m_MsgPage.thExtra = extraLines;
+    maxLine = extraLines + ( startLine + 6 );
+    if ( pth->m_maxVisibles < maxLine )
+    {
+        maxLine = pth->m_maxVisibles;
+    }
+    if ( extraLines == 0 )
+    {
+        m_MsgPage.m_kThread.dx = 80.0f;
+        m_MsgPage.m_kThread.dy = 65.0f;
+        m_MsgPage.m_kThread.Disp( pth->m_thList->title, -1, 1.0f, 1.0f );
+    }
+    if ( extraLines == 0 || extraLines == 1 )
+    {
+        my = 16 - extraLines * 16;
+        ty = my + 65;
+        SetSpriteUV( m_maskBbs, 0, 16 );
+        SetSpriteSize( m_maskBbs, 16, 16 );
+        SetSpritePosInt( m_maskBbs, 80, ty );
+        m_maskBbs->MakePacket( 0, 1 );
+        if ( extraLines == 0 && pth->BbsCheck() == 1 )
+        {
+            SetSpriteUV( m_maskBbs, 0, 0 );
+            SetSpriteSize( m_maskBbs, 32, 16 );
+            SetSpritePos( m_maskBbs, 48.0f, 65.0f );
+            m_maskBbs->MakePacket( 0, 1 );
+        }
+    }
+    if ( extraLines == 0 )
+    {
+        dateY = 97;
+    }
+    else if ( extraLines > 0 )
+    {
+        dateY = 81;
+    }
+    kanjiTmp = m_MsgPage.m_kTitleTbl[m_MsgPage.index - startLine];
+    SetSpriteColor( kanjiTmp, 4 );
+    thLine = 0;
+    for ( ; startLine < maxLine; startLine++, dateY += 16 )
+    {
+        pmsg = pth->m_msgTbl[startLine];
+        kanjiTmp = m_MsgPage.m_kTitleTbl[thLine++];
+        SetSpritePos( kanjiTmp, 112.0f, dateY );
+        kanjiTmp->Disp( pmsg->m_msgList->title, -1, 1.0f, 1.0f );
+        SetSpriteColor( kanjiTmp, 7 );
+        if ( saveData->bbsList[pth->m_logicalindex][pmsg->m_logicalindex] == 1 )
+        {
+            SetSpriteUV( m_maskBbs, 0, 0 );
+            SetSpriteSize( m_maskBbs, 32, 16 );
+            SetSpritePos( m_maskBbs, 48.0f, dateY );
+            m_maskBbs->MakePacket( 0, 1 );
+        }
+        if ( startLine == pth->m_maxVisibles - 1 )
+        {
+            SetSpriteUV( m_maskBbs, 0, 48 );
+            SetSpriteSize( m_maskBbs, 16, 16 );
+            SetSpritePos( m_maskBbs, 80.0f, dateY );
+            m_maskBbs->MakePacket( 0, 1 );
+        }
+        else
+        {
+            SetSpriteUV( m_maskBbs, 0, 32 );
+            SetSpriteSize( m_maskBbs, 16, 16 );
+            SetSpritePos( m_maskBbs, 80.0f, dateY );
+            m_maskBbs->MakePacket( 0, 1 );
+        }
+        SetSpriteUV( m_maskBbs, 256, 32 );
+        SetSpriteSize( m_maskBbs, 16, 16 );
+        SetSpritePos( m_maskBbs, 96.0f, dateY );
+        m_maskBbs->MakePacket( 0, 1 );
+        dateX = strlen( pmsg->m_msgList->title ) * 8 + 126;
+        SetSpriteUV( m_maskBbs, 512, pmsg->m_msgList->dateindex * 16 );
+        SetSpriteSrcSize( m_maskBbs, 64, 16 );
+        SetSpriteDrawSize( m_maskBbs, 64.0f, 16.0f );
+        SetSpritePosInt( m_maskBbs, dateX, dateY );
+        m_maskBbs->MakePacket( 0, 1 );
+    }
+    switch ( m_MsgPage.iDrawState )
+    {
+    case 0:
+        if ( pth->m_maxVisibles - maxLine > 0 )
+        {
+            if ( m_scrollMark.m_blinkFlag && m_scrollMark.m_setMask )
+            {
+                DrawScrollMarkMask( m_scrollMark.m_setMask, 195.0f );
+            }
+            if ( m_scrollMark.m_count++ > m_scrollMark.m_blinkInterval )
+            {
+                m_scrollMark.m_blinkFlag ^= 1;
+                m_scrollMark.m_count = 0;
+            }
+        }
+        SelectMessage();
+        break;
+    case 1:
+        ShowMessage();
+        break;
+    }
 }
 #endif
 
