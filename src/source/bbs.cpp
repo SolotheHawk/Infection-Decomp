@@ -1,4 +1,4 @@
-// bbs.cpp -- TODO: one-line purpose
+// bbs.cpp -- the bulletin board of the toppage: thread list, message pages and the message writer
 
 #include "source/bbs.h"
 #include "source/sdmng.h"
@@ -8,6 +8,7 @@
 ccStrRangeCopy
 ================
 */
+#ifdef NON_MATCHING // 00401730 ccStrRangeCopy__FPcPCcii OPEN: 4 of 62 words, register/schedule: the five colour letters compare in a different order (retail: W, Y, B, G, R)
 static int ccStrRangeCopy( char *pDst, char const *pSrc, int nbegin, int nsize )
 {
     int nlast;
@@ -51,6 +52,7 @@ static int ccStrRangeCopy( char *pDst, char const *pSrc, int nbegin, int nsize )
     pDst[buffindex] = 0;
     return buffindex;
 }
+#endif
 
 
 /*
@@ -73,12 +75,11 @@ ccThBBSCtrl::ccThBBSCtrl()
 ccThBBSCtrl::~ccThBBSCtrl
 ================
 */
-#ifdef NON_MATCHING // 00401a60 __dt__11ccThBBSCtrlFv
 ccThBBSCtrl::~ccThBBSCtrl()
 {
-    // TODO
+    Release();
 }
-#endif
+
 
 /*
 ================
