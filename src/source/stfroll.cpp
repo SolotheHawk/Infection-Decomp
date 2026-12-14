@@ -424,14 +424,14 @@ ccThStaffRollLine::ClearLink
 */
 void ccThStaffRollLine::ClearLink()
 {
-    LINKELEMENT_T *link;
+    LINKELEMENT_T *elm;
     LINKELEMENT_T *next;
-    link = m_linkRoot;
-    while ( link )
+    elm = m_linkRoot;
+    while ( elm )
     {
-        next = link->next;
-        delete link;
-        link = next;
+        next = elm->next;
+        delete elm;
+        elm = next;
     }
     m_linkRoot = 0;
 }
