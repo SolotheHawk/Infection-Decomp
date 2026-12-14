@@ -13,6 +13,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "source/calc.h"
+#include "source/player.h"
 #include "system/libhit.h"
 
 static ccParticleCtrl *particleSystem;
@@ -21,6 +22,7 @@ static unsigned int generatorSerialNum;
 static int particleSerialNum;
 static unsigned short particleThreadStrFlag;
 static unsigned short p2Num;
+static float oneVector[4] = { 1.0f, 1.0f, 1.0f, 0.0f };
 
 // Unit-private type: the debug info records it under the name S.
 /*
@@ -40,10 +42,10 @@ static inline void SyncChar( ccChar *c, ccParticleGenerator *g )
 
 struct S
 {
-    float tt[4];
+    sceVu0FVECTOR tt;
     float dist;
     float tRate;
-    float camPos[4];
+    sceVu0FVECTOR camPos;
 };
 
 /*
@@ -374,23 +376,246 @@ ccParticleForceField::Calc
 #ifdef NON_MATCHING // 001bcde0 Calc__20ccParticleForceFieldFPv
 int ccParticleForceField::Calc( void *p )
 {
-    float rr;                                // sp+224
-    int nf;                                  // s1
-    int ff;                                  // s1
-    int n[3];                                // sp+208
-    int k;                                   // a0
-    int j;                                   // v0
-    int i;                                   // s3
-    short ss;                                // v0
-    float f2;                                // $f21
-    float f1;                                // $f20
-    float mm[4][4];                          // sp+144
-    float qq[4];                             // sp+128
-    float nv[4];                             // sp+112
-    float tt[4];                             // sp+96
-    ccParticleGenerator *gp;                 // s1
-    ccParticle *p2;                          // s2
-    // TODO
+    float rr;
+    int nf;
+    int ff;
+    int n[3];
+    int k;
+    int j;
+    int i;
+    short ss;
+    float f2;
+    float f1;
+    float mm[4][4];
+    float qq[4];
+    float nv[4];
+    float tt[4];
+    ccParticleGenerator *gp;
+    ccParticle *p2;
+
+    p2 = (ccParticle *)p;
+    gp = p2->gene;
+    switch ( param->fieldType )
+    {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        switch ( param->forceType )
+        {
+        case 0:
+            if ( param->calcType == 1 )
+            {
+                sceVu0ScaleVector( tt, p2->dirc, param->force[0] );
+                sceVu0AddVector( p2->pos, p2->pos, tt );
+            }
+            else if ( param->calcType == 0 )
+            {
+                sceVu0AddVector( p2->pos, p2->pos, param->force );
+            }
+            break;
+        case 1:
+            if ( param->calcType == 1 )
+            {
+                p2->speed += param->force[0];
+                sceVu0ScaleVector( tt, p2->dirc, param->force[0] );
+                sceVu0AddVector( p2->velocity, p2->velocity, tt );
+            }
+            else if ( param->calcType == 0 )
+            {
+                sceVu0AddVector( p2->velocity, p2->velocity, param->force );
+            }
+            break;
+        case 2:
+            if ( param->calcType == 1 )
+            {
+                p2->rotate[1] += param->rotate;
+                f1 = DEG2RAD( p2->rotate[1] );
+                p2->offset[0] = param->radius * cosf( f1 );
+                p2->offset[1] = param->radius * sinf( f1 );
+            }
+            else if ( param->calcType == 0 )
+            {
+                if ( p2->syncFlag )
+                {
+                    sceVu0SubVector( tt, FZeroVector, p2->pos );
+                }
+                else
+                {
+                    sceVu0SubVector( tt, p2->gene->pos, p2->pos );
+                }
+                tt[2] = 0.0f;
+                p2->rotate[1] += param->rotate;
+                ss = RAD2DEG( atan2f( tt[1], tt[0] ) );
+                f1 = DEG2RAD( p2->rotate[1] + ss );
+                rr = sqrtf( sceVu0InnerProduct( tt, tt ) );
+                p2->offset[0] = tt[0] + rr * cosf( f1 );
+                p2->offset[1] = tt[1] + rr * sinf( f1 );
+            }
+            break;
+        case 3:
+            if ( p2->style == 1 )
+            {
+                for ( i = 0; i < 3; i++ )
+                {
+                    ss = RAD2DEG( p2->rot[i] );
+                    p2->rot[i] = DEG2RAD( ss + RAD2DEG( param->force[i] ) );
+                }
+            }
+            break;
+        case 4:
+            sceVu0AddVector( p2->pos, p2->pos, param->force );
+            break;
+        case 6:
+        case 7:
+        case 8:
+            f1 = (float)p2->cnt;
+            if ( f1 > param->force[2] )
+            {
+                f1 = param->force[2];
+            }
+            f1 = f1 * ( param->force[1] - param->force[0] ) / param->force[2] + param->force[0];
+            if ( param->forceType == 6 )
+            {
+                sceVu0ScaleVector( p2->scale, oneVector, f1 );
+                sceVu0ScaleVector( p2->scale, p2->scale, p2->size );
+                sceVu0CopyVector( tt, oneVector );
+                if ( param->force[3] < 1.0f )
+                {
+                    tt[0] = param->force[3];
+                }
+                else
+                {
+                    tt[1] = 1.0f / param->force[3];
+                }
+                sceVu0MulVector( p2->scale, p2->scale, tt );
+                p2->scale[3] = 1.0f;
+            }
+            else if ( param->forceType == 7 )
+            {
+                p2->scale[0] = p2->size * f1;
+            }
+            else if ( param->forceType == 8 )
+            {
+                p2->scale[1] = p2->size * f1;
+            }
+            break;
+        case 9:
+            sceVu0CopyVector( p2->scale, param->force );
+            sceVu0CopyVector( tt, oneVector );
+            if ( param->force[3] < 1.0f )
+            {
+                tt[0] = param->force[3];
+            }
+            else
+            {
+                tt[1] = 1.0f / param->force[3];
+            }
+            sceVu0MulVector( p2->scale, p2->scale, tt );
+            p2->scale[3] = 1.0f;
+            break;
+        case 10:
+            if ( (int)param->force[3] == 0 )
+            {
+                ss = p2->cnt;
+                j = (int)param->force[2];
+                k = ss / ( j / 2 );
+                i = ss % ( j / 2 );
+                if ( k & 1 )
+                {
+                    i = j / 2 - i;
+                }
+                f1 = param->force[0] + (float)i * ( param->force[1] - param->force[0] ) / param->force[2];
+            }
+            sceVu0ScaleVector( p2->scale, oneVector, f1 );
+            p2->scale[3] = 1.0f;
+            break;
+        case 11:
+            p2->rotate[3] += param->rotate;
+            break;
+        case 12:
+            p2->rotate[3] = param->rotate;
+            break;
+        case 13:
+            sceVu0CopyVector( p2->rot, param->force );
+            p2->rot[3] = 1.0f;
+            break;
+        case 14:
+            sceVu0SubVector( tt, gp->pos2, gp->pos );
+            rr = sqrtf( sceVu0InnerProduct( tt, tt ) );
+            sceVu0Normalize( tt, tt );
+            sceVu0ScaleVectorXYZ( p2->pos, tt, p2->temp );
+            p2->pos[3] = 1.0f;
+            break;
+        case 15:
+            nf = (int)( param->force[3] + param->force[2] + param->force[0] + param->force[1] );
+            n[0] = (int)param->force[0];
+            n[1] = (int)param->force[1];
+            n[1] = n[0] + n[1];
+            n[2] = (int)param->force[2];
+            n[2] = n[1] + n[2];
+            ff = p2->cnt % nf;
+            if ( (int)param->force[0] != 0 && ff < n[0] )
+            {
+                p2->transparency = (float)ff / param->force[0];
+            }
+            else if ( (int)param->force[1] != 0 && ff < n[1] )
+            {
+                p2->transparency = 1.0f;
+            }
+            else if ( (int)param->force[2] != 0 && ff < n[2] )
+            {
+                p2->transparency = ( param->force[2] - (float)( ff - n[1] ) ) / param->force[2];
+            }
+            else
+            {
+                p2->transparency = 0.0f;
+            }
+            break;
+        case 16:
+            if ( param->calcType == 1 && gp )
+            {
+                sceVu0SubVector( tt, gp->pos2, gp->pos );
+                rr = sqrtf( sceVu0InnerProduct( tt, tt ) );
+                sceVu0Normalize( nv, tt );
+                normal2Angle( tt, nv );
+                sceVu0UnitMatrix( mm );
+                sceVu0RotMatrixX( mm, mm, tt[0] );
+                sceVu0RotMatrixZ( mm, mm, tt[2] );
+                f2 = gp->param ? gp->param->gRadius : 0.0f;
+                tt[1] = rr * (float)p2->ofstD * -0.01f;
+                tt[0] = (float)p2->ofstR * f2 * 0.01f;
+                sceVu0ApplyMatrix( tt, mm, tt );
+                p2->rotate[1] += param->rotate;
+                ccSetQuaternion( qq, nv, DEG2RAD( p2->rotate[1] ) );
+                ccQuaternionToMatrix( mm, qq );
+                sceVu0ApplyMatrix( p2->pos, mm, tt );
+                p2->pos[3] = 1.0f;
+            }
+            break;
+        }
+        if ( param->forceType == 1 )
+        {
+            if ( param->force[0] < 0.0f && p2->speed <= 0.0f )
+            {
+                p2->speed = 0.0f;
+                *(u_long128 *)p2->velocity = 0;
+                return 1;
+            }
+            if ( param->fieldType == 3 )
+            {
+                sceVu0SubVector( tt, p2->pos, p2->gene->pos );
+                f1 = sqrtf( sceVu0InnerProduct( tt, tt ) );
+                f2 = sqrtf( sceVu0InnerProduct( p2->velocity, p2->velocity ) );
+                if ( f1 <= f2 * 2.0f )
+                {
+                    p2->endFlag = 1;
+                }
+            }
+        }
+        break;
+    }
+    return 0;
 }
 #endif
 
@@ -1298,40 +1523,493 @@ retry:
 ccParticle::Main
 ================
 */
-#ifdef NON_MATCHING // 001bf8d0 Main__10ccParticleFv
 void ccParticle::Main()
 {
-    int i;                                   // s3
-    float DISP_FC;                           // sp+112
-    float RANGE_T;                           // sp+112
-    float NO_DISP_FC;                        // sp+112
-    ccAnm *anm;                              // s2
-    ccClump *clump;                          // s1
-    ccEff *tex;                              // s0
-    S *s;                                    // v0
-    // TODO
+    float DISP_FC = 7000.0f;
+    float RANGE_T = 2000.0f;
+    float NO_DISP_FC = 5000.0f;
+    ccEff *tex = 0;
+    ccClump *clump = 0;
+    ccAnm *anm = 0;
+    int i;
+    S *s;
+
+    if ( killFlag )
+    {
+        if ( gene->killFlag == 2 )
+        {
+            if ( fadeFlag == 3 )
+            {
+                age = lifeTime;
+            }
+            else
+            {
+                fadeFlag = 2;
+            }
+        }
+        else if ( gene->killFlag == 3 )
+        {
+            age = lifeTime;
+            fadeFlag = 3;
+        }
+    }
+    if ( age >= lifeTime && fadeFlag == 3 )
+    {
+        endFlag = 1;
+    }
+    if ( endFlag == 1 )
+    {
+        texID = -1;
+        switch ( style )
+        {
+        case 0:
+            delete pChar;
+            break;
+        case 1:
+            delete (ccClump *)pChar;
+            break;
+        case 2:
+            delete (ccAnm *)pChar;
+            break;
+        }
+        pChar = 0;
+    }
+    else
+    {
+        s = (S *)ccSys->spadAdrs;
+        ccSys->spadAdrs = (unsigned int)( s + 1 );
+        switch ( style )
+        {
+        case 0:
+            tex = (ccEff *)pChar;
+            break;
+        case 1:
+            clump = (ccClump *)pChar;
+            break;
+        case 2:
+            anm = (ccAnm *)pChar;
+            break;
+        }
+        if ( gene )
+        {
+            for ( i = 0; i < 4; i++ )
+            {
+                if ( gene->ff[i] && gene->ff[i]->Calc( this ) )
+                {
+                    lifeTime = -1;
+                    fadeFlag = 2;
+                }
+            }
+        }
+        sceVu0AddVector( pos, pos, velocity );
+        pos[3] = 1.0f;
+        cameraGetPos( s->camPos, camID );
+        if ( tex )
+        {
+            tex->rotate = DEG2RAD( rotate[3] );
+            tex->scaleX = scale[0];
+            tex->scaleY = scale[1];
+            sceVu0AddVector( s->tt, pos, offset );
+            if ( syncFlag && gene )
+            {
+                sceVu0AddVector( s->tt, s->tt, gene->pos );
+            }
+            ccTransPosFW2LW( tex->pos, s->tt );
+            if ( ccCheckCameraDeg( tex->pos, 0x3000 ) )
+            {
+                dispSW = 1;
+            }
+            else
+            {
+                dispSW = 0;
+            }
+            if ( distSW )
+            {
+                sceVu0SubVector( s->camPos, s->camPos, tex->pos );
+                s->dist = sqrtf( sceVu0InnerProduct( s->camPos, s->camPos ) );
+                if ( s->dist < DISP_FC )
+                {
+                    s->tRate = ( NO_DISP_FC - s->dist ) / RANGE_T;
+                    if ( s->tRate < 0.0f )
+                    {
+                        s->tRate = 0.0f;
+                    }
+                    if ( s->tRate > 1.0f )
+                    {
+                        s->tRate = 1.0f;
+                    }
+                    if ( dispSW && s->tRate != 0.0f )
+                    {
+                        dispSW = 1;
+                        tex->transparency = s->tRate * ( transparency * ( (float)color / 2048.0f ) );
+                        tex->Draw( anmPat );
+                    }
+                    else
+                    {
+                        dispSW = 0;
+                    }
+                }
+                else
+                {
+                    dispSW = 0;
+                }
+            }
+            else if ( dispSW )
+            {
+                tex->transparency = transparency * ( (float)color / 2048.0f );
+                tex->Draw( anmPat );
+            }
+        }
+        if ( clump )
+        {
+            sceVu0AddVector( s->tt, pos, offset );
+            if ( syncFlag && gene )
+            {
+                sceVu0AddVector( s->tt, s->tt, gene->pos );
+            }
+            ccTransPosFW2LW( s->tt, s->tt );
+            clump->SetMatrix_PosRotZYXScale( s->tt, rot, scale );
+            if ( ccCheckCameraDeg( s->tt, 0x3000 ) )
+            {
+                dispSW = 1;
+            }
+            else
+            {
+                dispSW = 0;
+            }
+            if ( distSW )
+            {
+                sceVu0SubVector( s->camPos, s->camPos, s->tt );
+                s->dist = sqrtf( sceVu0InnerProduct( s->camPos, s->camPos ) );
+                if ( s->dist < DISP_FC )
+                {
+                    s->tRate = ( NO_DISP_FC - s->dist ) / RANGE_T;
+                    if ( s->tRate < 0.0f )
+                    {
+                        s->tRate = 0.0f;
+                    }
+                    if ( s->tRate > 1.0f )
+                    {
+                        s->tRate = 1.0f;
+                    }
+                    if ( dispSW && s->tRate != 0.0f )
+                    {
+                        dispSW = 1;
+                        clump->SetTransparency( s->tRate * ( transparency * ( (float)color / 2048.0f ) ) );
+                        clump->Draw();
+                    }
+                    else
+                    {
+                        dispSW = 0;
+                    }
+                }
+                else
+                {
+                    dispSW = 0;
+                }
+            }
+            else if ( dispSW )
+            {
+                clump->SetTransparency( transparency * ( (float)color / 2048.0f ) );
+                clump->Draw();
+            }
+        }
+        if ( anm )
+        {
+            sceVu0AddVector( s->tt, pos, offset );
+            if ( syncFlag && gene )
+            {
+                sceVu0AddVector( s->tt, s->tt, gene->pos );
+            }
+            ccTransPosFW2LW( s->tt, s->tt );
+            anm->SetMatrix_PosRotZYXScale( s->tt, rot, scale );
+            if ( !endFlag )
+            {
+                endFlag = ( anm->AnimateForward() ? 1 : 0 ) != 0;
+            }
+            if ( ccCheckCameraDeg( s->tt, 0x3000 ) )
+            {
+                dispSW = 1;
+            }
+            else
+            {
+                dispSW = 0;
+            }
+            if ( distSW )
+            {
+                sceVu0SubVector( s->camPos, s->camPos, s->tt );
+                s->dist = sqrtf( sceVu0InnerProduct( s->camPos, s->camPos ) );
+                if ( s->dist < DISP_FC )
+                {
+                    s->tRate = ( NO_DISP_FC - s->dist ) / RANGE_T;
+                    if ( s->tRate < 0.0f )
+                    {
+                        s->tRate = 0.0f;
+                    }
+                    if ( s->tRate > 1.0f )
+                    {
+                        s->tRate = 1.0f;
+                    }
+                    if ( dispSW && s->tRate != 0.0f )
+                    {
+                        dispSW = 1;
+                        anm->localtp = s->tRate * ( transparency * ( (float)color / 2048.0f ) );
+                        anm->Draw();
+                    }
+                    else
+                    {
+                        dispSW = 0;
+                    }
+                }
+                else
+                {
+                    dispSW = 0;
+                }
+            }
+            else if ( dispSW )
+            {
+                anm->localtp = transparency * ( (float)color / 2048.0f );
+                anm->Draw();
+            }
+        }
+        if ( lifeTime != -1 )
+        {
+            age++;
+            if ( age >= lifeTime )
+            {
+                lifeTime = -1;
+                fadeFlag = 2;
+            }
+        }
+        if ( tex && !endFlag && ( anmType == 2 || anmType == 3 ) )
+        {
+            anmPat++;
+            if ( anmPat >= tex->patNum )
+            {
+                if ( anmType == 3 )
+                {
+                    anmPat = 0;
+                }
+                else
+                {
+                    endFlag = 1;
+                }
+            }
+        }
+        switch ( fadeFlag )
+        {
+        case 0:
+            color += fadeInD;
+            if ( color >= 0x800 )
+            {
+                color = 0x800;
+                fadeFlag++;
+            }
+            break;
+        case 1:
+        case 3:
+            break;
+        case 2:
+            color -= fadeOutD;
+            if ( color <= 0 )
+            {
+                color = 1;
+                fadeFlag++;
+            }
+            break;
+        }
+        cnt++;
+        ccSys->spadAdrs = (unsigned int)s;
+    }
 }
-#endif
 
 /*
 ================
 ccParticle::MainStr
 ================
 */
-#ifdef NON_MATCHING // 001c0620 MainStr__10ccParticleFv
 void ccParticle::MainStr()
 {
-    int i;                                   // s3
-    float DISP_FC;                           // sp+112
-    float RANGE_T;                           // sp+112
-    float NO_DISP_FC;                        // sp+112
-    ccAnm *anm;                              // s2
-    ccClump *clump;                          // s1
-    ccEff *tex;                              // s0
-    S *s;                                    // v0
-    // TODO
+    float DISP_FC = 0.0f; // recorded by the debug info; nothing reads it
+    float RANGE_T = 0.0f; // recorded by the debug info; nothing reads it
+    float NO_DISP_FC = 0.0f; // recorded by the debug info; nothing reads it
+    ccEff *tex = 0;
+    ccClump *clump = 0;
+    ccAnm *anm = 0;
+    int i;
+    S *s;
+
+    if ( !strEffectStopFlag || !strFlag )
+    {
+        if ( killFlag )
+        {
+            if ( gene->killFlag == 2 )
+            {
+                if ( fadeFlag == 3 )
+                {
+                    age = lifeTime;
+                }
+                else
+                {
+                    fadeFlag = 2;
+                }
+            }
+            else if ( gene->killFlag == 3 )
+            {
+                age = lifeTime;
+                fadeFlag = 3;
+            }
+        }
+        if ( age >= lifeTime && fadeFlag == 3 )
+        {
+            endFlag = 1;
+        }
+        if ( endFlag == 1 )
+        {
+            texID = -1;
+            switch ( style )
+            {
+            case 0:
+                delete pChar;
+                break;
+            case 1:
+                delete (ccClump *)pChar;
+                break;
+            case 2:
+                delete (ccAnm *)pChar;
+                break;
+            }
+            pChar = 0;
+        }
+        else
+        {
+            s = (S *)ccSys->spadAdrs;
+            ccSys->spadAdrs = (unsigned int)( s + 1 );
+            switch ( style )
+            {
+            case 0:
+                tex = (ccEff *)pChar;
+                break;
+            case 1:
+                clump = (ccClump *)pChar;
+                break;
+            case 2:
+                anm = (ccAnm *)pChar;
+                break;
+            }
+            if ( gene )
+            {
+                for ( i = 0; i < 4; i++ )
+                {
+                    if ( gene->ff[i] && gene->ff[i]->Calc( this ) )
+                    {
+                        lifeTime = -1;
+                        fadeFlag = 2;
+                    }
+                }
+            }
+            sceVu0AddVector( pos, pos, velocity );
+            pos[3] = 1.0f;
+            if ( tex )
+            {
+                tex->rotate = DEG2RAD( rotate[3] );
+                tex->scaleX = scale[0];
+                tex->scaleY = scale[1];
+                sceVu0AddVector( s->tt, pos, offset );
+                if ( syncFlag && gene )
+                {
+                    sceVu0AddVector( s->tt, s->tt, gene->pos );
+                }
+                sceVu0CopyVector( tex->pos, s->tt );
+                if ( dispSW )
+                {
+                    tex->transparency = transparency * ( (float)color / 2048.0f );
+                    tex->Draw( anmPat );
+                }
+            }
+            if ( clump )
+            {
+                sceVu0AddVector( s->tt, pos, offset );
+                if ( syncFlag && gene )
+                {
+                    sceVu0AddVector( s->tt, s->tt, gene->pos );
+                }
+                clump->SetMatrix_PosRotZYXScale( s->tt, rot, scale );
+                if ( dispSW )
+                {
+                    clump->SetTransparency( transparency * ( (float)color / 2048.0f ) );
+                    clump->Draw();
+                }
+            }
+            if ( anm )
+            {
+                sceVu0AddVector( s->tt, pos, offset );
+                if ( syncFlag && gene )
+                {
+                    sceVu0AddVector( s->tt, s->tt, gene->pos );
+                }
+                anm->SetMatrix_PosRotZYXScale( s->tt, rot, scale );
+                if ( !endFlag )
+                {
+                    endFlag = ( anm->AnimateForward() ? 1 : 0 ) != 0;
+                }
+                if ( dispSW )
+                {
+                    anm->localtp = transparency * ( (float)color / 2048.0f );
+                    anm->Draw();
+                }
+            }
+            if ( lifeTime != -1 )
+            {
+                age++;
+                if ( age >= lifeTime )
+                {
+                    lifeTime = -1;
+                    fadeFlag = 2;
+                }
+            }
+            if ( tex && !endFlag && ( anmType == 2 || anmType == 3 ) )
+            {
+                anmPat++;
+                if ( anmPat >= tex->patNum )
+                {
+                    if ( anmType == 3 )
+                    {
+                        anmPat = 0;
+                    }
+                    else
+                    {
+                        endFlag = 1;
+                    }
+                }
+            }
+            switch ( fadeFlag )
+            {
+            case 0:
+                color += fadeInD;
+                if ( color >= 0x800 )
+                {
+                    color = 0x800;
+                    fadeFlag++;
+                }
+                break;
+            case 1:
+            case 3:
+                break;
+            case 2:
+                color -= fadeOutD;
+                if ( color <= 0 )
+                {
+                    color = 1;
+                    fadeFlag++;
+                }
+                break;
+            }
+            cnt++;
+            ccSys->spadAdrs = (unsigned int)s;
+        }
+    }
 }
-#endif
 
 /*
 ================
