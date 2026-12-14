@@ -5,7 +5,12 @@
 #include "source/sdmng.h"
 #include "system/system.h"
 #include "source/mother.h"
+#include "string.h"
 #include "source/filelib.h"
+#include "source/htmltbl.h"
+#include "source/evmng.h"
+#include "source/sndlib.h"
+#include "system/sysview.h"
 #include "system/sprite.h"
 #include "system/thread.h"
 #include "system/libccs2.h"
@@ -139,14 +144,37 @@ Web_control::~Web_control()
 Web_control::AddHtmlList
 ================
 */
-#ifdef NON_MATCHING // 0040d5c0 AddHtmlList__11Web_controlFv
-void Web_control::AddHtmlList() /* from the debug info: check the parameter types */
+void Web_control::AddHtmlList()
 {
-    int checkListNo;                         // s0
-    int Flg;                                 // v0
-    // TODO
+    int checkListNo;
+    int Flg;
+
+    checkListNo = 0;
+    for ( ;; )
+    {
+        if ( strncmp( HtmlTbl[checkListNo].title, "NULL", 5 ) == 0 )
+        {
+            break;
+        }
+        Flg = saveData->webnewsList[checkListNo];
+        if ( Flg )
+        {
+            switch ( Flg )
+            {
+            case 3:
+                HtmlTbl[checkListNo].flg = 3;
+                break;
+            default:
+                WebFlg = 1;
+                NewWebNum++;
+                break;
+            }
+            htmllist.push_back( &HtmlTbl[checkListNo] );
+            htmlnumber = htmllist.size();
+        }
+        checkListNo++;
+    }
 }
-#endif
 
 /*
 ================
@@ -184,12 +212,14 @@ void Web_control::ResetWebNews()
 Web_control::SetData
 ================
 */
-#ifdef NON_MATCHING // 0040d780 SetData__11Web_controlFP8ccStreamP7ccLayer
-void Web_control::SetData( ccStream *ccsc, ccLayer *layer ) /* from the debug info: check the parameter types */
+void Web_control::SetData( ccStream *ccsc, ccLayer *layer )
 {
-    // TODO
+    Layer = layer;
+    Layer->SetViewFrameDesktop( laysize.x, laysize.y, laysize.wid, laysize.hi );
+    PageBack = new ccAnm;
+    PageBack->SetAnm( ccsc, "ANM_xddwebn0", 0 );
+    PageBack->Animate();
 }
-#endif
 
 /*
 ================
@@ -209,13 +239,28 @@ void Web_control::WebDataSet() /* from the debug info: check the parameter types
 Web_control::WebList
 ================
 */
-#ifdef NON_MATCHING // 0040da30 WebList__11Web_controlFv
-HtmlData *Web_control::WebList() /* from the debug info: check the parameter types */
+HtmlData *Web_control::WebList()
 {
-    HtmlData *tempHtml;                      // s0
-    // TODO
+    HtmlData *tempHtml;
+
+    tempHtml = 0;
+    MoveCur();
+    SetLength();
+    WriteList();
+    if ( ccSys->pad[0].push & saveData->assignPADcancel )
+    {
+        Webmode = 4;
+    }
+    else if ( ( ccSys->pad[0].push & saveData->assignPADok ) && dtMenu->CheckMenuType() == -1
+        && dtMenu->openReqNum < 0 )
+    {
+        ccSeOn( 4 );
+        tempHtml = htmllist.at( listNO );
+        Webmode = 2;
+        game->enableReset = 0;
+    }
+    return tempHtml;
 }
-#endif
 
 /*
 ================

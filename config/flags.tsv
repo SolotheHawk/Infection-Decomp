@@ -169,7 +169,7 @@ source/useitem.cpp	-O2	delay 0/4
 source/walltbl.cpp	-O2	default (__sinit_walltbl.cpp matches, but tells no flags apart)
 source/water.cpp	-O3,p	unconfirmed: both parked bodies are retail but for 7 register words at -O3,p or -O4,p (scheduled prologue and constant loads; 170+ words off at -O2,p)
 source/wavetbl.cpp	-O2	default (__sinit_wavetbl.cpp matches, but tells no flags apart)
-source/webnews.cpp	-O2 -inline level=3	delay 0/21; level=3: retail expands the inline std::vector destructor chain (three dtors) into Web_control::~Web_control
+source/webnews.cpp	-O2,p -inline level=3	-O2,p: the loop-exit nop of AddHtmlList; delay 0/21; level=3: retail expands the inline std::vector destructor chain (three dtors) into Web_control::~Web_control
 source/world.cpp	-O2	delay 0/40
 source/world_man.cpp	-O2,p -inline auto	probe (Init: fieldrand out of line and inlined three times, which only -inline auto does; ccGetEventAreaInfo: -O2,p's nop at the loop-condition label)
 system/anmctrl.cpp	-O4,p	all 16 matched functions need -O4,p (delay slots filled as retail, loop test 'sltu at'): -O2/-O2,p leave delay slots as nop and differ in 15 of 17 GetSize words, -O3,p matches too; one flag set for the whole unit
