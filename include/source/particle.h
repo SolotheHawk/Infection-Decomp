@@ -84,6 +84,14 @@ public:
     void Setup( ccParticleGenerator *genPtr, int pTex, int patNum, int distCheck );
     void MainStr();
     void Main();
+    // invented names: take the table's style and animation type (retail inlines them in Setup)
+    void SetStyle( char s )
+    {
+        style = s;
+        endFlag = 0;
+        fadeFlag = 0;
+    }
+    void SetAnmType( char a ) { anmType = a; }
 
     int style : 3;                               // 0x00
     unsigned char distSW : 1;                    // 0x00
