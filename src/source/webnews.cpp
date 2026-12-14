@@ -372,12 +372,70 @@ void Web_control::MoveCur()
 Web_control::WebMove
 ================
 */
-#ifdef NON_MATCHING // 0040ded0 WebMove__11Web_controlFv
-void Web_control::WebMove() /* from the debug info: check the parameter types */
+void Web_control::WebMove()
 {
-    // TODO
+    if ( ccSys->pad[0].push & saveData->assignPADcancel )
+    {
+        pushflg = 0;
+        pushcnt = 0;
+    }
+    if ( ccSys->pad[0].direct & 0x1000 )
+    {
+        pushflg = -1;
+    }
+    else if ( ccSys->pad[0].direct & 0x4000 )
+    {
+        pushflg = 1;
+    }
+    if ( pushflg == -1 && ( ccSys->pad[0].direct & 0x1000 ) == 0 )
+    {
+        pushflg = 0;
+        pushcnt = 0;
+    }
+    else if ( pushflg == 1 && ( ccSys->pad[0].direct & 0x4000 ) == 0 )
+    {
+        pushflg = 0;
+        pushcnt = 0;
+    }
+    if ( pushflg == -1 )
+    {
+        pushcnt++;
+        if ( pushcnt >= 4 )
+        {
+            pushcnt = 2;
+            Hi -= MovePoint;
+        }
+        else if ( pushcnt == 1 )
+        {
+            Hi -= MovePoint;
+        }
+        if ( 0 > Hi )
+        {
+            Hi = 0;
+        }
+    }
+    if ( pushflg == 1 )
+    {
+        pushcnt++;
+        if ( pushcnt >= 4 )
+        {
+            pushcnt = 2;
+            Hi += MovePoint;
+        }
+        else if ( pushcnt == 1 )
+        {
+            Hi += MovePoint;
+        }
+        if ( (float)Hi >= (float)Html->hight - websize.hi )
+        {
+            Hi = (int)( (float)Html->hight - websize.hi );
+        }
+    }
+    if ( (float)Html->hight <= websize.hi )
+    {
+        Hi = 0;
+    }
 }
-#endif
 
 /*
 ================
