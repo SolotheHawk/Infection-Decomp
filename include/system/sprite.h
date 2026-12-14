@@ -91,6 +91,28 @@ static inline void SetSpritePos( ccSprite *s, float x, float y )
     s->dy = y;
 }
 
+// invented names: SetSpriteSize sets the drawn and the source size, SetSpriteUV the source corner (v in lines of 16)
+static inline void SetSpriteSize( ccSprite *s, int w, int h )
+{
+    s->sx = w;
+    s->su = w;
+    s->sy = h;
+    s->sv = h;
+}
+
+static inline void SetSpriteUV( ccSprite *s, int u, int v )
+{
+    s->wu = u;
+    s->wv = v * 16;
+    s->wi = 1;
+}
+
+// invented name: clears bits of the sprite's control word
+static inline void ClearSpriteCtrl( ccSprite *s, int bits )
+{
+    s->ctrl &= ~bits;
+}
+
 static inline void SetSpriteLayer( ccSprite *s, ccLayer *l )
 {
     s->layer = l;
