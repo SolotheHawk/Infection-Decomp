@@ -1,7 +1,17 @@
 // stfroll.cpp -- TODO: one-line purpose
 
 #include "source/stfroll.h"
+#include "source/filelib.h"
+#include "source/mcard.h"
+#include "source/world_man.h"
+#include "string.h"
+#include "stdlib.h"
+#include "system/system.h"
+#include "system/sysview.h"
 #include "system/thread.h"
+
+static ccFileList stfRollFileList[4];
+static char *SR_CCS_NAME;
 
 /*
 ================
@@ -26,12 +36,11 @@ static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer,
 ccThStaffRollDelete
 ================
 */
-#ifdef NON_MATCHING // 00412570 ccThStaffRollDelete__FPv
 void ccThStaffRollDelete( void *data )
 {
-    // TODO
+    delete (ccThStaffRollCtrl *)data;
+    ccFileListDeleteOne( &stfRollFileList[volumeNum - 1] );
 }
-#endif
 
 /*
 ================
@@ -70,22 +79,48 @@ ccThStaffRollCtrl::ccThStaffRollCtrl()
 ccThStaffRollCtrl::~ccThStaffRollCtrl
 ================
 */
-#ifdef NON_MATCHING // 004129c0 __dt__17ccThStaffRollCtrlFv
 ccThStaffRollCtrl::~ccThStaffRollCtrl()
 {
-    // TODO
+    delete m_bs;
+    delete m_maskBG;
+    delete m_layer;
+    if ( m_maskBackShadow != 0 )
+    {
+        delete m_maskBackShadow;
+    }
 }
-#endif
 
 /*
 ================
 ccThStaffRollCtrl::Main
 ================
 */
-#ifdef NON_MATCHING // 00412a80 Main__17ccThStaffRollCtrlFv
+#ifdef NON_MATCHING // 00412a80 Main__17ccThStaffRollCtrlFv OPEN: 17 of 50 words, register/schedule: the layer and status loads are in other registers than retail, not closed
 void ccThStaffRollCtrl::Main()
 {
-    // TODO
+    if ( m_pageIndex < m_pageNum )
+    {
+        ccLayer::active = m_layer;
+        switch ( m_status )
+        {
+        case 3:
+            _BGOnly();
+            break;
+        case 2:
+            _End();
+            break;
+        case 1:
+            _Fix();
+            break;
+        case 0:
+            _Random();
+            break;
+        default:
+            ChangeStatus( 0 );
+            break;
+        }
+        worldman->SetActiveLayer( 0 );
+    }
 }
 #endif
 
@@ -94,25 +129,67 @@ void ccThStaffRollCtrl::Main()
 ccThStaffRollCtrl::ChangeStatus
 ================
 */
-#ifdef NON_MATCHING // 00412b50 ChangeStatus__17ccThStaffRollCtrlFi
 void ccThStaffRollCtrl::ChangeStatus( int s )
 {
-    // TODO
+    m_status = s;
+    m_count = 0;
+    m_prevCount = 0;
+    m_proccess = 0;
 }
-#endif
 
 /*
 ================
 ccThStaffRollCtrl::ChangePage
 ================
 */
-#ifdef NON_MATCHING // 00412b70 ChangePage__17ccThStaffRollCtrlFi
+#ifdef NON_MATCHING // 00412b70 ChangePage__17ccThStaffRollCtrlFi OPEN: 52 of 104 words, control flow: branch 4 of 7 lands elsewhere (retail +0xf8, compiled +0x17c); the page-select branches are laid out differently
 void ccThStaffRollCtrl::ChangePage( int n )
 {
-    char *bgName;                            // v0
-    ccSRDataGrp *grp;                        // v0
-    int pn;                                  // v0
-    // TODO
+    m_transparency = 0;
+    m_rot = 0;
+    m_abgr = 0xc0808080;
+    m_w = 512.0f;
+    m_h = 384.0f;
+    m_cx = 256.0f;
+    m_cy = 192.0f;
+    if ( n == 0 || n == m_pageNum - 1 )
+    {
+        m_ax = 1.0f;
+        m_ay = 1.0f;
+    }
+    else
+    {
+        m_ax = 5.0f;
+        m_ay = 5.0f;
+    }
+    m_layer->view->SetFrame( 0, 0, m_w, m_h, m_cx, m_cy, m_ax, m_ay );
+    m_layer->view->SetLayerCenter( m_cx, m_cy );
+    m_bgTransparency = 0;
+    if ( n < m_pageNum )
+    {
+        m_maskBG->SetTex( SR_CCS_NAME, g_srDataGrp[n].bgName, 1 );
+        m_bgTransparency = 0;
+        m_pageIndex = n;
+        if ( g_srDataGrp[n].data == 0 )
+        {
+            m_status = 3;
+            m_count = 0;
+            m_prevCount = 0;
+            m_proccess = 0;
+        }
+        else
+        {
+            m_status = 0;
+            m_count = 0;
+            m_prevCount = 0;
+            m_proccess = 0;
+            BuildPage( n );
+        }
+    }
+    else
+    {
+        m_exit = 1;
+    }
 }
 #endif
 
@@ -121,16 +198,38 @@ void ccThStaffRollCtrl::ChangePage( int n )
 ccThStaffRollCtrl::BuildPage
 ================
 */
-#ifdef NON_MATCHING // 00412d10 BuildPage__17ccThStaffRollCtrlFi
+#ifdef NON_MATCHING // 00412d10 BuildPage__17ccThStaffRollCtrlFi OPEN: 54 of 78 words, register/schedule, size or frame: frame 80 against retail 64; the page loop keeps other values live
 void ccThStaffRollCtrl::BuildPage( int page )
 {
-    int lineIndex;                           // v1
-    int dataNum;                             // s2
-    ccSRData *dataTbl;                       // s1
-    ccSRDataGrp *grp;                        // a0
-    int tblNum;                              // s1
-    ccThStaffRollLine *lineTbl;              // s0
-    // TODO
+    int i;
+    ccSRData *data;
+    int lineNo;
+    int num;
+    for ( i = 0; i < 19; i++ )
+    {
+        m_lineTbl[i].Init();
+    }
+    data = g_srDataGrp[page].data;
+    num = g_srDataGrp[page].dataNum;
+    while ( num != 0 )
+    {
+        lineNo = data->y;
+        if ( lineNo == -1 )
+        {
+            lineNo = 9;
+        }
+        else if ( lineNo == -2 )
+        {
+            lineNo = 18;
+        }
+        m_lineTbl[lineNo].SetLink( data );
+        data++;
+        num--;
+    }
+    for ( i = 0; i < 19; i++ )
+    {
+        m_lineTbl[i].Build();
+    }
 }
 #endif
 
@@ -214,10 +313,20 @@ void ccThStaffRollCtrl::_BGOnly()
 ccThStaffRollLine::ccThStaffRollLine
 ================
 */
-#ifdef NON_MATCHING // 00413860 __ct__17ccThStaffRollLineFv
+#ifdef NON_MATCHING // 00413860 __ct__17ccThStaffRollLineFv OPEN: 44 of 44 words, inline/call set: retail expands the kanji constructor inline (__ct__8ccSprite then Init(3,16)); the implicit ccKanji constructor expands differently here, the same open problem as loaddisp.cpp
 ccThStaffRollLine::ccThStaffRollLine()
 {
-    // TODO
+    m_x = 0;
+    m_y = 0;
+    m_linkRoot = 0;
+    m_kanji = new ccKanji;
+    m_kanji->kt = 3;
+    m_kanji->layer = &sysLayer;
+    m_setLayer = &sysLayer;
+    Init();
+    m_setCtrl = 0;
+    m_lineIndex = 0;
+    m_backShadowAlpha = 0;
 }
 #endif
 
@@ -226,12 +335,11 @@ ccThStaffRollLine::ccThStaffRollLine()
 ccThStaffRollLine::~ccThStaffRollLine
 ================
 */
-#ifdef NON_MATCHING // 00413910 __dt__17ccThStaffRollLineFv
 ccThStaffRollLine::~ccThStaffRollLine()
 {
-    // TODO
+    delete m_kanji;
+    ClearLink();
 }
-#endif
 
 /*
 ================
@@ -255,10 +363,17 @@ void ccThStaffRollLine::Draw( char const *str )
 ccThStaffRollLine::Init
 ================
 */
-#ifdef NON_MATCHING // 00413b10 Init__17ccThStaffRollLineFv
+#ifdef NON_MATCHING // 00413b10 Init__17ccThStaffRollLineFv OPEN: 4 of 40 words, register/schedule: the 1.0f constant takes v1 where retail takes v0 (the pointer takes the other); uninit and statement order do not close it
 void ccThStaffRollLine::Init()
 {
-    // TODO
+    m_transparency = 1.0f;
+    m_kanji->transp = 1.0f;
+    ClearLink();
+    memset( m_viewBuffer, 0, 45 );
+    memset( m_strBuild, 0, 45 );
+    memset( m_strStop, 0, 45 );
+    memset( m_stopFlgTbl, 0, 44 );
+    memset( m_strFix, 0, 45 );
 }
 #endif
 
@@ -267,12 +382,38 @@ void ccThStaffRollLine::Init()
 ccThStaffRollLine::SetLink
 ================
 */
-#ifdef NON_MATCHING // 00413bb0 SetLink__17ccThStaffRollLineFP8ccSRData
+#ifdef NON_MATCHING // 00413bb0 SetLink__17ccThStaffRollLineFP8ccSRData OPEN: 56 of 68 words, inline/call set: retail builds the two member kanji inline (4 calls more); the implicit ccKanji construction of LINKELEMENT_T is not reproduced
 void ccThStaffRollLine::SetLink( ccSRData *data )
 {
-    LINKELEMENT_T *last;                     // v1
-    LINKELEMENT_T *newElm;                   // v0
-    // TODO
+    LINKELEMENT_T *link;
+    LINKELEMENT_T *p;
+    link = new LINKELEMENT_T;
+    if ( link )
+    {
+        link->data = data;
+        link->next = 0;
+        link->kanji.layer = m_setLayer;
+        link->kanji.kt = 3;
+        link->kanjiBack.layer = m_setLayer;
+        link->kanjiBack.kt = 3;
+    }
+    p = m_linkRoot;
+    while ( p )
+    {
+        if ( p->next == 0 )
+        {
+            break;
+        }
+        p = p->next;
+    }
+    if ( p )
+    {
+        p->next = link;
+    }
+    else
+    {
+        m_linkRoot = link;
+    }
 }
 #endif
 
@@ -281,28 +422,49 @@ void ccThStaffRollLine::SetLink( ccSRData *data )
 ccThStaffRollLine::ClearLink
 ================
 */
-#ifdef NON_MATCHING // 00413cc0 ClearLink__17ccThStaffRollLineFv
 void ccThStaffRollLine::ClearLink()
 {
-    LINKELEMENT_T *next;                     // s1
-    LINKELEMENT_T *elm;                      // s0
-    // TODO
+    LINKELEMENT_T *link;
+    LINKELEMENT_T *next;
+    link = m_linkRoot;
+    while ( link )
+    {
+        next = link->next;
+        delete link;
+        link = next;
+    }
+    m_linkRoot = 0;
 }
-#endif
 
 /*
 ================
 ccThStaffRollLine::StopChar
 ================
 */
-#ifdef NON_MATCHING // 00413d50 StopChar__17ccThStaffRollLineFi
+#ifdef NON_MATCHING // 00413d50 StopChar__17ccThStaffRollLineFi OPEN: 60 of 64 words, control flow: the goto-to-found shape lands a branch elsewhere (retail +0x84, compiled +0x70)
 void ccThStaffRollLine::StopChar( int n )
 {
-    int exitNum;                             // s0
-    int index;                               // a1
-    int tblNum;                              // v0
-    char *tbl;                               // v0
-    // TODO
+    int idx;
+    int k;
+    while ( n != 0 )
+    {
+        k = 44;
+        while ( k != 0 )
+        {
+            idx = abs( rand() % 44 );
+            k--;
+            if ( m_stopFlgTbl[idx] != 1 )
+            {
+                goto found;
+            }
+        }
+        for ( idx = 0; idx < 44 && m_stopFlgTbl[idx] != 0; idx++ )
+        {
+        }
+    found:
+        m_stopFlgTbl[idx] = 1;
+        n--;
+    }
 }
 #endif
 
@@ -331,13 +493,17 @@ void ccThStaffRollLine::Build()
 ccThStaffRollLine::DrawFix
 ================
 */
-#ifdef NON_MATCHING // 00414020 DrawFix__17ccThStaffRollLineFv
+#ifdef NON_MATCHING // 00414020 DrawFix__17ccThStaffRollLineFv OPEN: 33 of 54 words, register/schedule, size or frame: the colour words of the kanji are not written (retail packs DAT_002fb468 into the kanji colours); body approximate
 void ccThStaffRollLine::DrawFix()
 {
-    int y;                                   // v0
-    int x;                                   // v0
-    LINKELEMENT_T *link;                     // v0
-    // TODO
+    LINKELEMENT_T *link;
+    for ( link = m_linkRoot; link != 0; link = link->next )
+    {
+        link->kanji.dx = (float)( link->x - 262 );
+        link->kanji.dy = (float)link->y;
+        link->kanji.transp = m_transparency;
+        link->kanji.Disp( link->convertBuffer, -1, 1.0f, 1.0f );
+    }
 }
 #endif
 
@@ -346,18 +512,32 @@ void ccThStaffRollLine::DrawFix()
 ccThStaffRollLine::Except
 ================
 */
-#ifdef NON_MATCHING // 00414100 Except__17ccThStaffRollLineFv
+#ifdef NON_MATCHING // 00414100 Except__17ccThStaffRollLineFv OPEN: 64 of 66 words, register/schedule, size or frame: frame 64 against retail 80 (retail keeps more locals across the strlen call), not closed
 void ccThStaffRollLine::Except()
 {
-    unsigned char *a;                        // v0
-    char *orgnStrBuffer;                     // s1
-    int i;                                   // a2
-    int bytes;                               // a1
-    int index;                               // s0
-    ccSRData *data;                          // a0
-    LINKELEMENT_T *link;                     // v0
-    char *viewBuffer;                        // v0
-    // TODO
+    LINKELEMENT_T *link;
+    int index;
+    int len;
+    int i;
+    for ( link = m_linkRoot; link != 0; link = link->next )
+    {
+        if ( link->x > 0 && link->x < 42 )
+        {
+            index = link->x / 12;
+            len = (int)strlen( link->data->str );
+            if ( 44 < index + len )
+            {
+                len = 44 - index;
+            }
+            for ( i = index; i < index + len; i++ )
+            {
+                if ( m_strBuild[i] != ' ' )
+                {
+                    m_viewBuffer[i] = ' ';
+                }
+            }
+        }
+    }
 }
 #endif
 

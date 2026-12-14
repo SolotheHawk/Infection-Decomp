@@ -117,6 +117,7 @@ struct ccSRDataGrp
     int dataNum;                                 // 0x04
     char *bgName;                                // 0x08
 };
+extern ccSRDataGrp g_srDataGrp[];
 void ccThStaffRollDelete( void *data );
 void ccThStaffRoll( void *data );
 
