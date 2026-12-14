@@ -148,13 +148,41 @@ void ccThBBSCtrl::Init( ccThToppageCtrl *tc )
 ccThBBSCtrl::Release
 ================
 */
-#ifdef NON_MATCHING // 00401f60 Release__11ccThBBSCtrlFv
 void ccThBBSCtrl::Release()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    if ( m_initialized )
+    {
+        delete m_maskBbs;
+        m_maskBbs = 0;
+        delete m_lpLayer;
+        m_lpLayer = 0;
+        for ( i = 0; i < m_thNum; i++ )
+        {
+            delete m_ThreadTbl[i];
+            m_ThreadTbl[i] = 0;
+        }
+        for ( i = 0; i < 18; i++ )
+        {
+            delete m_ThreadPage.m_kanjiTbl[i];
+            m_ThreadPage.m_kanjiTbl[i] = 0;
+        }
+        for ( i = 0; i < 7; i++ )
+        {
+            delete m_MsgPage.m_kTitleTbl[i];
+            m_MsgPage.m_kTitleTbl[i] = 0;
+        }
+        for ( i = 0; i < 10; i++ )
+        {
+            delete m_MsgPage.m_kMsgTbl[i];
+            m_MsgPage.m_kMsgTbl[i] = 0;
+        }
+    }
+    m_scrollMark.m_setMask = 0;
+    m_initialized = 0;
 }
-#endif
+
 
 /*
 ================
