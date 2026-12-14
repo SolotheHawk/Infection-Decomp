@@ -2,46 +2,137 @@
 
 #include "source/webnews.h"
 #include "source/camera.h"
+#include "source/sdmng.h"
+#include "system/system.h"
 #include "source/mother.h"
 #include "source/filelib.h"
 #include "system/sprite.h"
 #include "system/thread.h"
+#include "system/libccs2.h"
 
 /*
 ================
 Web_control::MainWebNews
 ================
 */
-#ifdef NON_MATCHING // 0040d1d0 MainWebNews__11Web_controlFv
-int Web_control::MainWebNews() /* from the debug info: check the parameter types */
+int Web_control::MainWebNews()
 {
-    // TODO
+    switch ( Webmode )
+    {
+    case 0:
+        if ( htmllist.size() == 0 )
+        {
+            if ( ccSys->pad[0].push & saveData->assignPADcancel )
+            {
+                Webmode = 4;
+            }
+            return 0;
+        }
+        WebDataSet();
+        break;
+    case 1:
+        Html = WebList();
+        break;
+    case 2:
+        HtmlDataSet();
+    case 3:
+        if ( Webmode == 3 )
+        {
+            DrawPage();
+        }
+        break;
+    case 4:
+        if ( KillFlg == 0 )
+        {
+            if ( htmllist.size() )
+            {
+                SetLength();
+            }
+            KillFlg++;
+        }
+        else
+        {
+            ResetWebNews();
+            return -1;
+        }
+        break;
+    }
+    return Webmode;
 }
-#endif
 
 /*
 ================
 Web_control::Web_control
 ================
 */
-#ifdef NON_MATCHING // 0040d320 __ct__11Web_controlFv
-Web_control::Web_control() /* from the debug info: check the parameter types */
+Web_control::Web_control()
 {
-    // TODO
+    ChangeFlg = 0;
+    HtmlProccess = 0;
+    htmlnumber = 0;
+    kanji = 0;
+    WebMask = 0;
+    mask = 0;
+    WebScrmask = 0;
+    PageBack = 0;
+    pushflg = 0;
+    pushcnt = 0;
+    delflg = 0;
+    MinMax = 0;
+    MovePoint = 6;
+    shiftRemit = 8;
+    UpRemit = 3;
+    laysize.x = 116.0f;
+    laysize.y = 140.0f;
+    laysize.hi = 180.0f;
+    laysize.wid = 364.0f;
+    scrsize.x = 0.0f;
+    scrsize.y = 12.0f;
+    scrsize.hi = 181.0f;
+    scrsize.wid = 7.0f;
+    websize.x = 118.0f;
+    websize.y = 140.0f;
+    websize.hi = 206.0f;
+    websize.wid = 376.0f;
+    WebFlg = 0;
+    NewWebNum = 0;
+    scrweb.x = 358.0f;
+    scrweb.y = 12.0f;
+    scrweb.hi = laysize.hi;
+    scrweb.wid = 5.0f;
+    RepeatCount = 30;
+    ResetWebNews();
 }
-#endif
 
 /*
 ================
 Web_control::~Web_control
 ================
 */
-#ifdef NON_MATCHING // 0040d4b0 __dt__11Web_controlFv
-Web_control::~Web_control() /* from the debug info: check the parameter types */
+Web_control::~Web_control()
 {
-    // TODO
+    if ( kanji )
+    {
+        delete [] kanji;
+        kanji = 0;
+    }
+    if ( mask )
+    {
+        delete mask;
+    }
+    if ( PageBack )
+    {
+        delete PageBack;
+    }
+    if ( WebMask )
+    {
+        delete WebMask;
+    }
+    if ( WebScrmask )
+    {
+        delete WebScrmask;
+    }
 }
-#endif
 
 /*
 ================
@@ -62,12 +153,31 @@ void Web_control::AddHtmlList() /* from the debug info: check the parameter type
 Web_control::ResetWebNews
 ================
 */
-#ifdef NON_MATCHING // 0040d6e0 ResetWebNews__11Web_controlFv
-void Web_control::ResetWebNews() /* from the debug info: check the parameter types */
+void Web_control::ResetWebNews()
 {
-    // TODO
+    if ( kanji )
+    {
+        delete [] kanji;
+        kanji = 0;
+    }
+    if ( PageBack )
+    {
+        delete PageBack;
+        PageBack = 0;
+    }
+    if ( mask )
+    {
+        delete mask;
+        mask = 0;
+    }
+    Webmode = 0;
+    PreMode = 0;
+    Numremit = 12;
+    listNO = 0;
+    Hi = 0;
+    MinMax = 0;
+    KillFlg = 0;
 }
-#endif
 
 /*
 ================

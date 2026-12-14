@@ -1,13 +1,13 @@
 // webnews.h -- Web_control, the news window of the desktop
 //
 // Bootstrapped from the retail debug info; maintained by hand from here.
-// The debug info records htmllist as an MSL std::vector; its element type is not recovered
-// yet, so the 12 bytes of the vector are kept as one placeholder member.
+// htmllist is an MSL std::vector of HtmlData pointers (the code stores &HtmlTbl[i] into it).
 
 #ifndef WEBNEWS_H
 #define WEBNEWS_H
 
 #include "source/desktop.h"
+#include "system/mslvector.h"
 
 class ccStream;
 class ccLayer;
@@ -42,7 +42,7 @@ public:
     void PreviwWeb();
     static void LoadHtml( ccTscb *tscb );
 
-    char htmllist[12];                           // 0x00: MSL vector, element type not recovered
+    std::vector<HtmlData> htmllist;              // 0x00
     int Webmode;                                 // 0x0c
     int htmlnumber;                              // 0x10
     int Numremit;                                // 0x14
