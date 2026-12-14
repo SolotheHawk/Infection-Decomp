@@ -2,6 +2,8 @@
 
 #include "source/bbs.h"
 #include "source/sdmng.h"
+#include "source/bbsmsg.h"
+#include "source/bbsmsgP.h"
 #include "system/sprite.h"
 #include "system/sysview.h"
 
@@ -189,70 +191,134 @@ void ccThBBSCtrl::Release()
 ccThBBSCtrl::_CreateReadTable
 ================
 */
-#ifdef NON_MATCHING // 004020e0 _CreateReadTable__11ccThBBSCtrlFv
 void ccThBBSCtrl::_CreateReadTable()
 {
-    ccBBSThreadList *thTbl;                  // s1
-    int k;                                   // a0
-    int i;                                   // s0
-    // TODO
+    int i;
+    int k;
+    ccBBSThreadList *thTbl;
+
+    thTbl = CheckThreadData();
+    m_thNum = 0;
+    for ( i = 0; i < 63; i++ )
+    {
+        for ( k = 0; k < thTbl[i].msgNum; k++ )
+        {
+            if ( saveData->bbsList[i][k] )
+            {
+                m_ThreadTbl[m_thNum] = new ccBBSThreadObj;
+                m_ThreadTbl[m_thNum]->Init( &thTbl[i], i );
+                m_thNum++;
+                break;
+            }
+        }
+    }
 }
-#endif
+
 
 /*
 ================
 ccThBBSCtrl::CheckThreadData
 ================
 */
-#ifdef NON_MATCHING // 00402220 CheckThreadData__11ccThBBSCtrlFv
 ccBBSThreadList *ccThBBSCtrl::CheckThreadData()
 {
-    // TODO
+    if ( saveData->parodyFlag )
+    {
+        return bbsThreadTblP;
+    }
+    return bbsThreadTbl;
 }
-#endif
+
 
 /*
 ================
 ccThBBSCtrl::CheckNewMessage
 ================
 */
-#ifdef NON_MATCHING // 00402260 CheckNewMessage__11ccThBBSCtrlFv
 int ccThBBSCtrl::CheckNewMessage()
 {
-    int k;                                   // a1
-    int i;                                   // a0
-    ccBBSThreadList *thList;                 // v0
-    // TODO
+    int i;
+    int k;
+    ccBBSThreadList *thList;
+
+    if ( saveData->parodyFlag )
+    {
+        thList = bbsThreadTblP;
+    }
+    else
+    {
+        thList = bbsThreadTbl;
+    }
+    for ( i = 0; i < 63; i++ )
+    {
+        for ( k = 0; k < thList[i].msgNum; k++ )
+        {
+            if ( saveData->bbsList[i][k] == 1 )
+            {
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
-#endif
+
 
 /*
 ================
 ccThBBSCtrl::DrawBBS
 ================
 */
-#ifdef NON_MATCHING // 00402320 DrawBBS__11ccThBBSCtrlFv
 void ccThBBSCtrl::DrawBBS()
 {
-    // TODO
+    switch ( m_iDrawState )
+    {
+    case 0:
+        DrawThreadPage();
+        break;
+    case 1:
+        DrawMessagePage();
+        break;
+    case 2:
+        DrawWritingMsgPage();
+        break;
+    case 3:
+        m_exit = 1;
+        return;
+    }
+    m_maskBbs->SendPacket();
 }
-#endif
+
 
 /*
 ================
 ccThBBSCtrl::InitWritingMsgPage
 ================
 */
-#ifdef NON_MATCHING // 004023d0 InitWritingMsgPage__11ccThBBSCtrlFv
 void ccThBBSCtrl::InitWritingMsgPage()
 {
-    ccBBSMsgObj *pmsg;                       // v0
-    ccBBSThreadObj *pth;                     // v0
-    int msgIndex;                            // sp+44
-    int thIndex;                             // sp+40
-    // TODO
+    ccBBSMsgObj *pmsg;
+    ccBBSThreadObj *pth;
+    int thIndex = -1;
+    int msgIndex = -1;
+
+    m_WriteMsgPage.Reset();
+    saveData->CheckWriteBbs( thIndex, msgIndex );
+    if ( thIndex == -1 )
+    {
+        InitThreadPage();
+        return;
+    }
+    pth = GetThreadObj( thIndex );
+    pmsg = pth->GetMsgObj( msgIndex );
+    m_WriteMsgPage.thObj = pth;
+    m_WriteMsgPage.msgObj = pmsg;
+    m_WriteMsgPage.thIndex = thIndex;
+    m_WriteMsgPage.msgIndex = msgIndex;
+    m_WriteMsgPage.noColLength = pmsg->GetLineLengthNoColor( 0 );
+    m_WriteMsgPage.bWrite = 1;
+    m_iDrawState = 2;
 }
-#endif
+
 
 /*
 ================

@@ -63,6 +63,8 @@ class ccBBSThreadObj
 {   // size 0x210
 public:
     int BbsCheck();
+    // invented name: the message of this logical index, or 0 (retail expands the search in the writer pages)
+    ccBBSMsgObj *GetMsgObj( int logic );
     ~ccBBSThreadObj();
     void CreateViewTbl();
     void Init( ccBBSThreadList *th, int logic );
@@ -152,6 +154,8 @@ public:
     void InitThreadPage();
     ccBBSThreadList *CheckThreadData();
     void SelectMessage();
+    // invented name: the thread of this logical index, or 0 (retail expands the search wherever a page opens one)
+    ccBBSThreadObj *GetThreadObj( int logic );
 
     ccThreadPage m_ThreadPage;                   // 0x00
     ccMsgPage m_MsgPage;                         // 0x180
@@ -166,5 +170,29 @@ public:
     int m_initialized;                           // 0x83c
     int m_exit;                                  // 0x840
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
+
+inline ccBBSMsgObj *ccBBSThreadObj::GetMsgObj( int logic )
+{
+    for ( int i = 0; i < m_maxVisibles; i++ )
+    {
+        if ( logic == m_msgTbl[i]->m_logicalindex )
+        {
+            return m_msgTbl[i];
+        }
+    }
+    return 0;
+}
+
+inline ccBBSThreadObj *ccThBBSCtrl::GetThreadObj( int logic )
+{
+    for ( int i = 0; i < m_thNum; i++ )
+    {
+        if ( logic == m_ThreadTbl[i]->m_logicalindex )
+        {
+            return m_ThreadTbl[i];
+        }
+    }
+    return 0;
+}
 
 #endif // BBS_H
