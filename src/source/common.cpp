@@ -446,10 +446,29 @@ ccClearParamElement
 #ifdef NON_MATCHING // 005703f0 ccClearParamElement__FP18ccCharParamElement
 void ccClearParamElement( ccCharParamElement *p )
 {
-    ccTolerance *to;                         // v0
-    ccAttribute *at;                         // v0
-    ccBattleAbility *bt;                     // v0
-    // TODO
+    ccBattleAbility *bt;
+    ccAttribute *at;
+    ccTolerance *to;
+
+    bt = &p->battleAbility;
+    bt->pAtk = 0;
+    bt->pDef = 0;
+    bt->pHit = 0;
+    bt->pEva = 0;
+    bt->mAtk = 0;
+    bt->mDef = 0;
+    bt->mHit = 0;
+    bt->mEva = 0;
+    at = &p->attribute;
+    at->soil = 0;
+    at->water = 0;
+    at->fire = 0;
+    at->wind = 0;
+    at->thunder = 0;
+    at->dark = 0;
+    to = &p->tolerance;
+    to->spirit = 0;
+    to->body = 0;
 }
 #endif
 
@@ -461,7 +480,9 @@ ccAddParamElement
 #ifdef NON_MATCHING // 00570440 ccAddParamElement__FP18ccCharParamElementP18ccCharParamElementii
 void ccAddParamElement( ccCharParamElement *d, ccCharParamElement *s, int limMax, int limMin )
 {
-    // TODO
+    ccAddBattleAbility( &d->battleAbility, &s->battleAbility, limMax, limMin );
+    ccAddAttribute( &d->attribute, &s->attribute, limMax, limMin );
+    ccAddTolerance( &d->tolerance, &s->tolerance, limMax, limMin );
 }
 #endif
 
@@ -473,7 +494,46 @@ ccAddBattleAbility
 #ifdef NON_MATCHING // 005704c0 ccAddBattleAbility__FP15ccBattleAbilityP15ccBattleAbilityii
 void ccAddBattleAbility( ccBattleAbility *d, ccBattleAbility *s, int limMax, int limMin )
 {
-    // TODO
+    d->pAtk += s->pAtk;
+    if ( limMax < d->pAtk )
+        d->pAtk = limMax;
+    else if ( d->pAtk < limMin )
+        d->pAtk = limMin;
+    d->pDef += s->pDef;
+    if ( limMax < d->pDef )
+        d->pDef = limMax;
+    else if ( d->pDef < limMin )
+        d->pDef = limMin;
+    d->pHit += s->pHit;
+    if ( limMax < d->pHit )
+        d->pHit = limMax;
+    else if ( d->pHit < limMin )
+        d->pHit = limMin;
+    d->pEva += s->pEva;
+    if ( limMax < d->pEva )
+        d->pEva = limMax;
+    else if ( d->pEva < limMin )
+        d->pEva = limMin;
+    d->mAtk += s->mAtk;
+    if ( limMax < d->mAtk )
+        d->mAtk = limMax;
+    else if ( d->mAtk < limMin )
+        d->mAtk = limMin;
+    d->mDef += s->mDef;
+    if ( limMax < d->mDef )
+        d->mDef = limMax;
+    else if ( d->mDef < limMin )
+        d->mDef = limMin;
+    d->mHit += s->mHit;
+    if ( limMax < d->mHit )
+        d->mHit = limMax;
+    else if ( d->mHit < limMin )
+        d->mHit = limMin;
+    d->mEva += s->mEva;
+    if ( limMax < d->mEva )
+        d->mEva = limMax;
+    else if ( d->mEva < limMin )
+        d->mEva = limMin;
 }
 #endif
 
@@ -485,7 +545,36 @@ ccAddAttribute
 #ifdef NON_MATCHING // 005706b0 ccAddAttribute__FP11ccAttributeP11ccAttributeii
 void ccAddAttribute( ccAttribute *d, ccAttribute *s, int limMax, int limMin )
 {
-    // TODO
+    d->soil += s->soil;
+    if ( limMax < d->soil )
+        d->soil = limMax;
+    else if ( d->soil < limMin )
+        d->soil = limMin;
+    d->water += s->water;
+    if ( limMax < d->water )
+        d->water = limMax;
+    else if ( d->water < limMin )
+        d->water = limMin;
+    d->fire += s->fire;
+    if ( limMax < d->fire )
+        d->fire = limMax;
+    else if ( d->fire < limMin )
+        d->fire = limMin;
+    d->wind += s->wind;
+    if ( limMax < d->wind )
+        d->wind = limMax;
+    else if ( d->wind < limMin )
+        d->wind = limMin;
+    d->thunder += s->thunder;
+    if ( limMax < d->thunder )
+        d->thunder = limMax;
+    else if ( d->thunder < limMin )
+        d->thunder = limMin;
+    d->dark += s->dark;
+    if ( limMax < d->dark )
+        d->dark = limMax;
+    else if ( d->dark < limMin )
+        d->dark = limMin;
 }
 #endif
 
@@ -497,7 +586,16 @@ ccAddTolerance
 #ifdef NON_MATCHING // 00570820 ccAddTolerance__FP11ccToleranceP11ccToleranceii
 void ccAddTolerance( ccTolerance *d, ccTolerance *s, int limMax, int limMin )
 {
-    // TODO
+    d->spirit += s->spirit;
+    if ( limMax < d->spirit )
+        d->spirit = limMax;
+    else if ( d->spirit < limMin )
+        d->spirit = limMin;
+    d->body += s->body;
+    if ( limMax < d->body )
+        d->body = limMax;
+    else if ( d->body < limMin )
+        d->body = limMin;
 }
 #endif
 
@@ -506,10 +604,49 @@ void ccAddTolerance( ccTolerance *d, ccTolerance *s, int limMax, int limMin )
 ccMulBattleAbility
 ================
 */
-#ifdef NON_MATCHING // 005708a0 ccMulBattleAbility__FP15ccBattleAbilityP15ccBattleAbilityi
+#ifdef NON_MATCHING // 005708a0 ccMulBattleAbility__FP15ccBattleAbilityP15ccBattleAbilityi OPEN: 32 of 130 words, register/schedule: the clamp reload lands in a3, retail in v1
 void ccMulBattleAbility( ccBattleAbility *d, ccBattleAbility *s, int m )
 {
-    // TODO
+    d->pAtk += s->pAtk * m;
+    if ( d->pAtk >= 1000 )
+        d->pAtk = 999;
+    else if ( d->pAtk < 0 )
+        d->pAtk = 0;
+    d->pDef += s->pDef * m;
+    if ( d->pDef >= 1000 )
+        d->pDef = 999;
+    else if ( d->pDef < 0 )
+        d->pDef = 0;
+    d->pHit += s->pHit * m;
+    if ( d->pHit >= 1000 )
+        d->pHit = 999;
+    else if ( d->pHit < 0 )
+        d->pHit = 0;
+    d->pEva += s->pEva * m;
+    if ( d->pEva >= 1000 )
+        d->pEva = 999;
+    else if ( d->pEva < 0 )
+        d->pEva = 0;
+    d->mAtk += s->mAtk * m;
+    if ( d->mAtk >= 1000 )
+        d->mAtk = 999;
+    else if ( d->mAtk < 0 )
+        d->mAtk = 0;
+    d->mDef += s->mDef * m;
+    if ( d->mDef >= 1000 )
+        d->mDef = 999;
+    else if ( d->mDef < 0 )
+        d->mDef = 0;
+    d->mHit += s->mHit * m;
+    if ( d->mHit >= 1000 )
+        d->mHit = 999;
+    else if ( d->mHit < 0 )
+        d->mHit = 0;
+    d->mEva += s->mEva * m;
+    if ( d->mEva >= 1000 )
+        d->mEva = 999;
+    else if ( d->mEva < 0 )
+        d->mEva = 0;
 }
 #endif
 
@@ -518,10 +655,39 @@ void ccMulBattleAbility( ccBattleAbility *d, ccBattleAbility *s, int m )
 ccMulAttribute
 ================
 */
-#ifdef NON_MATCHING // 00570ab0 ccMulAttribute__FP11ccAttributeP11ccAttributei
+#ifdef NON_MATCHING // 00570ab0 ccMulAttribute__FP11ccAttributeP11ccAttributei OPEN: 24 of 98 words, register/schedule: the clamp reload lands in a3, retail in v1
 void ccMulAttribute( ccAttribute *d, ccAttribute *s, int m )
 {
-    // TODO
+    d->soil += s->soil * m;
+    if ( d->soil >= 1000 )
+        d->soil = 999;
+    else if ( d->soil < 0 )
+        d->soil = 0;
+    d->water += s->water * m;
+    if ( d->water >= 1000 )
+        d->water = 999;
+    else if ( d->water < 0 )
+        d->water = 0;
+    d->fire += s->fire * m;
+    if ( d->fire >= 1000 )
+        d->fire = 999;
+    else if ( d->fire < 0 )
+        d->fire = 0;
+    d->wind += s->wind * m;
+    if ( d->wind >= 1000 )
+        d->wind = 999;
+    else if ( d->wind < 0 )
+        d->wind = 0;
+    d->thunder += s->thunder * m;
+    if ( d->thunder >= 1000 )
+        d->thunder = 999;
+    else if ( d->thunder < 0 )
+        d->thunder = 0;
+    d->dark += s->dark * m;
+    if ( d->dark >= 1000 )
+        d->dark = 999;
+    else if ( d->dark < 0 )
+        d->dark = 0;
 }
 #endif
 
