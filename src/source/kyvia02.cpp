@@ -41,19 +41,16 @@ static char *Kyvia02AnmTbl[15] =
 ccThKyvia02Delete
 ================
 */
-#ifdef NON_MATCHING // 004bf670 ccThKyvia02Delete__FPv
 static void ccThKyvia02Delete( void *bs )
 {
     delete (ccBossKyvia02 *)bs;
 }
-#endif
 
 /*
 ================
 ccThKyvia02
 ================
 */
-#ifdef NON_MATCHING // 004bf6b0 ccThKyvia02__FP6ccTscb
 void ccThKyvia02( ccTscb *tscb )
 {
     ccBossKyvia02 *bs;
@@ -74,14 +71,13 @@ void ccThKyvia02( ccTscb *tscb )
         tscb->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::ccBossKyvia02
 ================
 */
-#ifdef NON_MATCHING // 004bf790 __ct__13ccBossKyvia02Fi
+#ifdef NON_MATCHING // 004bf790 __ct__13ccBossKyvia02Fi OPEN: 9 of 503 words, register/schedule: float constant load order (uninit sets tried: 4 words left)
 ccBossKyvia02::ccBossKyvia02( int kLv )
 {
     int n;
@@ -180,7 +176,6 @@ ccBossKyvia02::ccBossKyvia02( int kLv )
 ccBossKyvia02::~ccBossKyvia02
 ================
 */
-#ifdef NON_MATCHING // 004bff70 __dt__13ccBossKyvia02Fv
 ccBossKyvia02::~ccBossKyvia02()
 {
     if ( clump )
@@ -191,14 +186,13 @@ ccBossKyvia02::~ccBossKyvia02()
     delete anmw;
     delete[] (kyviaCore *)slaveCtrl[0];
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::Action
 ================
 */
-#ifdef NON_MATCHING // 004c0040 Action__13ccBossKyvia02Fv
+#ifdef NON_MATCHING // 004c0040 Action__13ccBossKyvia02Fv OPEN: 30 of 650 words, register/schedule: SpdDown argument load order and the f12 temp of the Xrot/20 expression
 void ccBossKyvia02::Action()
 {
     int Note;
@@ -411,7 +405,6 @@ void ccBossKyvia02::Action()
 ccBossKyvia02::DeadKyviaVoice
 ================
 */
-#ifdef NON_MATCHING // 004c0a70 DeadKyviaVoice__13ccBossKyvia02Fv
 void ccBossKyvia02::DeadKyviaVoice()
 {
     if ( actCount == 30 )
@@ -491,14 +484,12 @@ void ccBossKyvia02::DeadKyviaVoice()
         ccSeOn3DNote( 192, pos, 72 );
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::DeadKyviaCam
 ================
 */
-#ifdef NON_MATCHING // 004c0d40 DeadKyviaCam__13ccBossKyvia02Fv
 void ccBossKyvia02::DeadKyviaCam()
 {
     if ( actCount == 70 )
@@ -543,14 +534,12 @@ void ccBossKyvia02::DeadKyviaCam()
         bossCam->SetFreeCamPosView( Atk_vec, LOffset );
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::Main
 ================
 */
-#ifdef NON_MATCHING // 004c1170 Main__13ccBossKyvia02Fv
 void ccBossKyvia02::Main()
 {
     int i;
@@ -644,14 +633,12 @@ void ccBossKyvia02::Main()
         Slave();
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::Think
 ================
 */
-#ifdef NON_MATCHING // 004c14f0 Think__13ccBossKyvia02Fv
 void ccBossKyvia02::Think()
 {
     AFcou++;
@@ -681,14 +668,12 @@ void ccBossKyvia02::Think()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::SwitchActionPattern
 ================
 */
-#ifdef NON_MATCHING // 004c15d0 SwitchActionPattern__13ccBossKyvia02Fv
 void ccBossKyvia02::SwitchActionPattern()
 {
     SwitchDeadCheck();
@@ -734,14 +719,13 @@ void ccBossKyvia02::SwitchActionPattern()
         SlaveCore->kAtkFlg = 0;
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::SwitchDeadCheck
 ================
 */
-#ifdef NON_MATCHING // 004c1870 SwitchDeadCheck__13ccBossKyvia02Fv
+#ifdef NON_MATCHING // 004c1870 SwitchDeadCheck__13ccBossKyvia02Fv OPEN: 11 of 100 words, register/schedule: t1/t2 swapped
 void ccBossKyvia02::SwitchDeadCheck()
 {
     if ( SlaveCore->kAtkFlg == 2 )
@@ -950,7 +934,7 @@ void ccBossKyvia02::CheckDiscMove()
 ccBossKyvia02::CheckDmgSmokeEff
 ================
 */
-#ifdef NON_MATCHING // 004c2190 CheckDmgSmokeEff__13ccBossKyvia02Fv
+#ifdef NON_MATCHING // 004c2190 CheckDmgSmokeEff__13ccBossKyvia02Fv OPEN: 11 of 174 words, control flow: slt result lands in v0 with a different branch
 int ccBossKyvia02::CheckDmgSmokeEff()
 {
     float mat[4][4];
@@ -997,7 +981,6 @@ int ccBossKyvia02::CheckDmgSmokeEff()
 ccBossKyvia02::KyviaMagicDamage
 ================
 */
-#ifdef NON_MATCHING // 004c2450 KyviaMagicDamage__13ccBossKyvia02FPf
 int ccBossKyvia02::KyviaMagicDamage( float * )
 {
     int i;
@@ -1014,14 +997,12 @@ int ccBossKyvia02::KyviaMagicDamage( float * )
     }
     return 1;
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::SetBPos
 ================
 */
-#ifdef NON_MATCHING // 004c24f0 SetBPos__13ccBossKyvia02Fv
 void ccBossKyvia02::SetBPos()
 {
     sceVu0CopyVector( LPoint[0], DiscPos );
@@ -1049,14 +1030,12 @@ void ccBossKyvia02::SetBPos()
     LPoint[4][2] += fabs( ccRandF( 550.0f ) ) + 100.0;
     LPoint[5][2] += fabs( ccRandF( 400.0f ) ) + 100.0;
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::HandAtk
 ================
 */
-#ifdef NON_MATCHING // 004c29d0 HandAtk__13ccBossKyvia02Fv
 void ccBossKyvia02::HandAtk()
 {
     int view;
@@ -1217,14 +1196,13 @@ void ccBossKyvia02::HandAtk()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::LightAtk
 ================
 */
-#ifdef NON_MATCHING // 004c31c0 LightAtk__13ccBossKyvia02Fv
+#ifdef NON_MATCHING // 004c31c0 LightAtk__13ccBossKyvia02Fv OPEN: 18 of 2765 words, register/schedule: SplinePoint cube t*t*t multiply operand order
 void ccBossKyvia02::LightAtk()
 {
     ccParticleGenerator *gp;
@@ -1479,7 +1457,6 @@ void ccBossKyvia02::LightAtk()
 ccBossKyvia02::MegidFlame
 ================
 */
-#ifdef NON_MATCHING // 004c5d00 MegidFlame__13ccBossKyvia02Fv
 void ccBossKyvia02::MegidFlame()
 {
     float vec[4];
@@ -1610,45 +1587,303 @@ void ccBossKyvia02::MegidFlame()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::ThunderboltAtk
 ================
 */
-#ifdef NON_MATCHING // 004c6360 ThunderboltAtk__13ccBossKyvia02Fv
 void ccBossKyvia02::ThunderboltAtk()
 {
-    ccParticleGenerator *Gp;                 // s1
-    int i;                                   // s0
-    ccChar *ch;                              // v0
-    unsigned char t_flg;                     // v1
-    int bossNo;                              // v0
-    float boltpos[4];                        // sp+320
-    float boltvec[4];                        // sp+304
-    ccBossEffThunderbolt *bolt;              // v0
-    // int bossNo;                              // v0 (listed again: an inner block's local of the same name)
-    // float boltvec[4];                        // sp+288 (listed again: an inner block's local of the same name)
-    // ccBossEffThunderbolt *bolt;              // v0 (listed again: an inner block's local of the same name)
-    float mat[4][4];                         // sp+224
-    float Lrot[4];                           // sp+208
-    float Lpos[4];                           // sp+192
-    float Ltempview[4];                      // sp+176
-    float Ltemp[4];                          // sp+160
-    // float mat[4][4];                         // sp+96 (listed again: an inner block's local of the same name)
-    // float Lrot[4];                           // sp+80 (listed again: an inner block's local of the same name)
-    // float Lpos[4];                           // sp+64 (listed again: an inner block's local of the same name)
-    // TODO
+    int i;
+    ccParticleGenerator *Gp;
+    ccChar *ch;
+    unsigned char t_flg;
+
+    switch ( actProccess )
+    {
+    case 0:
+        if ( SlaveCore->GetActNum() )
+        {
+            SlaveCore->SetCoreState( 8 );
+            StageID = BeginStageEffect( 0x64000000, 15, 15, 32277 );
+            actProccess++;
+            actCount = 0;
+            LockPlayer( 0 );
+            QuakeVector[0] = 30.0f;
+            QuakeVector[1] = 30.0f;
+            QuakeVector[2] = 20.0f;
+            Sdat.RndPoint[0] = 10.0f;
+            Sdat.RndPoint[1] = 10.0f;
+            Sdat.RndPoint[2] = 10.0f;
+            Sdat.RndPoint[3] = 0.5f;
+            Sdat.DefaultAngle = 0.5f;
+            Sdat.RandAngle = 0.9f;
+            Sdat.DefaultScale = 2;
+            Sdat.RandScale = 3;
+            Sdat.Mode = 1;
+            Sdat.EFF_SW = 0;
+            switch ( ThunderType )
+            {
+            case 0:
+                ThunderTime = 90;
+                dat.RndPoint[0] = 50.0f;
+                dat.RndPoint[1] = 50.0f;
+                dat.RndPoint[2] = 50.0f;
+                dat.RndPoint[3] = 0.5f;
+                dat.DefaultAngle = 0.0f;
+                dat.RandAngle = 1.0f;
+                dat.DefaultScale = 1;
+                dat.RandScale = 4;
+                dat.Mode = 1;
+                dat.EFF_SW = 1;
+                T_NUM = 3;
+                T_Range = 100;
+                break;
+            case 1:
+                ThunderTime = 90;
+                dat.RndPoint[0] = 20.0f;
+                dat.RndPoint[1] = 30.0f;
+                dat.RndPoint[2] = 50.0f;
+                dat.RndPoint[3] = 1.0f;
+                dat.DefaultAngle = 0.0f;
+                dat.RandAngle = fPI;
+                dat.DefaultScale = 2;
+                dat.RandScale = 5;
+                dat.Mode = 1;
+                dat.EFF_SW = 1;
+                T_NUM = 4;
+                T_Range = 550;
+                break;
+            case 2:
+                ThunderTime = 120;
+                dat.RndPoint[0] = 50.0f;
+                dat.RndPoint[1] = 50.0f;
+                dat.RndPoint[2] = 50.0f;
+                dat.RndPoint[3] = 1.0f;
+                dat.DefaultAngle = 0.0f;
+                dat.RandAngle = fPI;
+                dat.DefaultScale = 3;
+                dat.RandScale = 10;
+                dat.Mode = 1;
+                dat.EFF_SW = 1;
+                T_NUM = 15;
+                T_Range = 450;
+                break;
+            }
+        }
+        break;
+    case 1:
+        if ( SlaveCore->CoreState == 6 )
+        {
+            float Lpos[4];
+            float Lrot[4];
+            float mat[4][4];
+
+            sceVu0UnitMatrix( mat );
+            ccVu0ClearVector( Lpos );
+            ccVu0ClearVector( Lrot );
+            if ( ThunderType == 2 )
+            {
+                actProccess = 50;
+                bossCam->SetMode( 5, 0.0f, 0, 0 );
+                Lpos[1] = 3800.0f;
+                cameraGetRot( Lrot, camID );
+                sceVu0RotMatrixX( mat, mat, 0.7f );
+                sceVu0RotMatrixZ( mat, mat, Lrot[2] );
+                sceVu0ApplyMatrix( Lpos, mat, Lpos );
+                sceVu0AddVector( Lpos, DiscPos, Lpos );
+                bossCam->SetFreeCamPosView( Lpos, pos );
+                actCount = 0;
+            }
+            else
+            {
+                actProccess = 2;
+                if ( DiscLV != DiscMaxLV )
+                {
+                    bossCam->SetMode( 3, 4000.0f, 0, 0 );
+                }
+                else
+                {
+                    bossCam->SetMode( 3, 3000.0f, 0, 0 );
+                }
+            }
+        }
+        break;
+    case 50:
+    {
+        int bossNo;
+        ccBossEffThunderbolt *bolt;
+        float Ltemp[4];
+        float Ltempview[4];
+        float Lpos[4];
+        float Lrot[4];
+        float mat[4][4];
+        float boltvec[4];
+
+        cameraGetPos( Ltemp, camID );
+        sceVu0UnitMatrix( mat );
+        ccVu0ClearVector( Lpos );
+        ccVu0ClearVector( Lrot );
+        cameraGetRot( Lrot, camID );
+        cameraGetView( Ltempview, camID );
+        Lpos[1] = -2.5f;
+        Lpos[2] = -18.0f;
+        Ltempview[2] += 10.0f;
+        sceVu0RotMatrixZ( mat, mat, Lrot[2] );
+        sceVu0ApplyMatrix( Lpos, mat, Lpos );
+        sceVu0AddVector( Ltemp, Ltemp, Lpos );
+        bossCam->SetFreeCamPosView( Ltemp, Ltempview );
+        if ( ThunderSound() )
+        {
+            actProccess = 3;
+            actCount = 0;
+            ccVu0ClearVector( boltvec );
+            boltvec[2] = 500.0f;
+            bossNo = ccBossEffThunderboltCreate( DiscPos, ThunderTime, T_Range, T_NUM, &dat );
+            bolt = (ccBossEffThunderbolt *)ccGetBossEffAdrs( bossNo );
+            sceVu0CopyVector( bolt->DefaultData.OffSet, boltvec );
+            ccSeOn3D( 41, DiscPos );
+        }
+        break;
+    }
+    case 2:
+    {
+        int bossNo;
+        float boltvec[4];
+        float boltpos[4];
+        ccBossEffThunderbolt *bolt;
+
+        ccVu0ClearVector( boltvec );
+        boltvec[2] = 500.0f;
+        t_flg = ThunderSound();
+        if ( t_flg && bossCam->ResetFlg == 0 )
+        {
+            ccSeOn3D( 41, DiscPos );
+            for ( i = 0; i < 3; i++ )
+            {
+                ch = ccPartyManager.memberChar[i];
+                if ( ccCheckTarget( ch ) && ch->HP > 0 )
+                {
+                    sceVu0CopyVector( boltpos, ch->pos );
+                    ccBossEffThunderboltCreate( boltpos, ThunderTime, 50, 3, &Sdat );
+                    if ( ThunderType == 0 )
+                    {
+                        MissileSmokeGenerator[17].gLife = ThunderTime;
+                        MissileSmokeGenerator[17].gRadius = 50.0f;
+                        MissileSmokeGenerator[17].pGenRate = 20.0f;
+                        Gp = new ccParticleGenerator( &MissileSmokeGenerator[17], &MissileSmokeForceField[9], 0, 0, 0 );
+                        sceVu0CopyVector( Gp->pos, boltpos );
+                        if ( Gp )
+                        {
+                            Gp->distSW = 0;
+                        }
+                        startParticleGenerator( Gp );
+                    }
+                }
+            }
+            if ( ThunderType == 1 )
+            {
+                bossNo = ccBossEffThunderboltCreate( DiscPos, ThunderTime, T_Range, T_NUM, &dat );
+                bolt = (ccBossEffThunderbolt *)ccGetBossEffAdrs( bossNo );
+                sceVu0CopyVector( bolt->DefaultData.OffSet, boltvec );
+            }
+            actProccess = 3;
+        }
+        break;
+    }
+    case 3:
+        if ( ThunderType == 2 )
+        {
+            if ( actCount < 5 )
+            {
+                QuakeVector[0] = 30.0f;
+                QuakeVector[1] = 30.0f;
+                QuakeVector[2] = 400.0f;
+            }
+            if ( actCount == 10 )
+            {
+                QuakeVector[0] = 10.0f;
+                QuakeVector[1] = 10.0f;
+                QuakeVector[2] = 200.0f;
+            }
+            if ( actCount == 20 )
+            {
+                QuakeVector[0] = 10.0f;
+                QuakeVector[1] = 10.0f;
+                QuakeVector[2] = 100.0f;
+            }
+        }
+        if ( actCount == ThunderTime / 2 )
+        {
+            QuakeVector[0] = 30.0f;
+            QuakeVector[1] = 30.0f;
+            QuakeVector[2] = 40.0f;
+        }
+        ThunderDmg();
+        if ( actCount && actCount % 5 == 0 )
+        {
+            ccSeOnNote( 70, ccRand() % 20 + 70 );
+            ccSeOn( 94 );
+        }
+        bossCam->QuakeCam( QuakeVector );
+        if ( actCount++ == ThunderTime )
+        {
+            actProccess = 4;
+            actCount = 0;
+        }
+        break;
+    case 4:
+        if ( actCount++ == 30 )
+        {
+            actProccess = 7;
+            actCount = 0;
+        }
+        break;
+    case 7:
+        SlaveCore->SetCoreState( 7 );
+        if ( ThunderType == 2 )
+        {
+            if ( bossCam )
+            {
+                bossCam->SetMode( 6, 0.0f, 0, 0 );
+            }
+        }
+        else if ( bossCam )
+        {
+            bossCam->SetMode( 4, 0.0f, 0, 0 );
+        }
+        actProccess++;
+        EndStageEffect( StageID, 0x64000000, 35 );
+        break;
+    case 8:
+        if ( bossCam )
+        {
+            if ( bossCam->ResetFlg == 0 )
+            {
+                actProccess++;
+            }
+        }
+        else
+        {
+            actProccess++;
+        }
+        break;
+    case 9:
+        if ( SlaveCore->FadeCheck() )
+        {
+            UnlockPlayer();
+            ChangeAction( 0, 1, 4 );
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::ThunderDmg
 ================
 */
-#ifdef NON_MATCHING // 004c7040 ThunderDmg__13ccBossKyvia02Fv
 void ccBossKyvia02::ThunderDmg()
 {
     switch ( ThunderType )
@@ -1797,14 +2032,12 @@ void ccBossKyvia02::ThunderDmg()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::ThunderSound
 ================
 */
-#ifdef NON_MATCHING // 004c7920 ThunderSound__13ccBossKyvia02Fv
 unsigned char ccBossKyvia02::ThunderSound()
 {
     actCount++;
@@ -1833,14 +2066,12 @@ unsigned char ccBossKyvia02::ThunderSound()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::Slave
 ================
 */
-#ifdef NON_MATCHING // 004c7ab0 Slave__13ccBossKyvia02Fv
 void ccBossKyvia02::Slave()
 {
     int sn;
@@ -1860,14 +2091,12 @@ void ccBossKyvia02::Slave()
         }
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia02::EntrySlave
 ================
 */
-#ifdef NON_MATCHING // 004c7b80 EntrySlave__13ccBossKyvia02Fii
 int ccBossKyvia02::EntrySlave( int sn, int on )
 {
     int ret;
@@ -1890,5 +2119,4 @@ int ccBossKyvia02::EntrySlave( int sn, int on )
     }
     return ret;
 }
-#endif
 
