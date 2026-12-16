@@ -18,7 +18,15 @@
 #include "source/evmng.h"
 #include "source/pgbreed.h"
 #include "source/spc.h"
+#include "source/party.h"
 #include "source/toppage.h"
+#include "source/particle.h"
+#include "source/effect.h"
+#include "source/skill.h"
+#include "source/menu.h"
+#include "source/gamectrl.h"
+#include "source/hit.h"
+#include "source/calc.h"
 #include "source/world_man.h"
 
 /*
@@ -32,6 +40,18 @@ invented name: sets the font's first vertex alpha
 static inline void SetFontAlpha( ccFont *f, int a )
 {
     f->color[0][1] = ( f->color[0][1] & 0xff ) | ( (unsigned long)a << 32 );
+}
+
+// invented name: retail sets the sound system's start flag through an inline helper (it belongs to ccSound)
+static inline void SetGameStart( ccSound *snd, int f )
+{
+    snd->gameStart = f;
+}
+
+// invented name: the world manager's event area lookup (retail loads the area number before the manager)
+static inline EVENTAREA_INFO *GetAreaInfo( int n )
+{
+    return worldman->GetEventAreaInfo( n );
 }
 
 static ccFileList cmnFileList[7] =
@@ -531,7 +551,6 @@ static void ccSetupDemo()
 ccSetupDesktop
 ================
 */
-#ifdef NON_MATCHING // 00168320 ccSetupDesktop__Fv
 static void ccSetupDesktop()
 {
     game->enableReset = 0;
@@ -560,58 +579,286 @@ static void ccSetupDesktop()
             ccSndChangeData( &Wave[saveData->dtBgm], -1 );
             ccLoadResourceFL();
             ccSys->SetFrameRate( 1 );
-            game->enableReset = 1;
+            game->SetEnableReset( 1 );
             ccStartThread( ccThDtMenu, 33, 4096 );
             ccStartThread( ccThDesktop, 33, 16384 );
             ccEnableThEvent( 4 );
             if ( game->request[0] == 0 )
             {
                 scFadeDef->Init();
-                ccSnd->gameStart = 1;
+                SetGameStart( ccSnd, 1 );
                 ccSndBgmCtrl();
             }
         }
     }
 }
-#endif
 
 /*
 ================
 ccSetupToppage
 ================
 */
-#ifdef NON_MATCHING // 00168570 ccSetupToppage__Fv
 static void ccSetupToppage()
 {
-    // TODO
+    game->enableReset = 0;
+    game->SetStatus( 3 );
+    game->OnFlip();
+    ccDeleteAllThread();
+    ccSetBGColor( ccSys, 0 );
+    cc3d->Reset();
+    ccBreathThread( 2 );
+    rpc3called = 0;
+    rpc4called = 0;
+    font = fontDef;
+    SetFontAlpha( font, 128 );
+    scFadeDef->Init();
+    ccStartThEvent();
+    ccEnableThEvent( 0 );
+    if ( game->request[0] == 0 )
+    {
+        ccLoadOverlay( 1, "cdrom0:\\DATA\\TOPPAGE.PRG" );
+        ccSetFileListToppage();
+        ccFileExistCheck( 0 );
+        ccEnableThEvent( 2 );
+        if ( game->request[0] == 0 )
+        {
+            ccAllSoundOff();
+            ccSndSQLoad( 0 );
+            ccLoadResourceFL();
+            ccSys->SetFrameRate( 1 );
+            game->SetEnableReset( 1 );
+            ccStartThread( ccThDtMenu, 33, 4096 );
+            ccStartThread( ccThToppage, 33, 2048 );
+            ccEnableThEvent( 4 );
+            if ( game->request[0] == 0 )
+            {
+                scFadeDef->Init();
+                SetGameStart( ccSnd, 1 );
+                ccSndBgmCtrl();
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccSetupNewGame
 ================
 */
-#ifdef NON_MATCHING // 001687a0 ccSetupNewGame__Fv
 static void ccSetupNewGame()
 {
-    // TODO
+    ccAllSoundOff();
+    game->SetStatus( 4 );
+    game->OnFlip();
+    ccDeleteAllThread();
+    ccSetBGColor( ccSys, 0 );
+    cc3d->Reset();
+    ccBreathThread( 2 );
+    rpc3called = 0;
+    rpc4called = 0;
+    font = fontDef;
+    SetFontAlpha( font, 128 );
+    scFadeDef->Init();
+    ccLoadOverlay( 1, "cdrom0:\\DATA\\GCMN.PRG" );
+    ccSys->SetFrameRate( 2 );
+    saveData->InitSpcParam();
+    if ( saveData->newGameFlag != 1 )
+    {
+        saveData->newGameFlag = 1;
+    }
+    saveData->SetSpcBaseMsg();
+    worldman->Init();
+    ccSpcManager.Initialise();
+    ccPartyManager.InitParty();
+    cameraInit( 0 );
 }
-#endif
 
 /*
 ================
 ccSetupGameCtrl
 ================
 */
-#ifdef NON_MATCHING // 00168960 ccSetupGameCtrl__Fv
+#ifdef NON_MATCHING // 00168960 ccSetupGameCtrl__Fv OPEN: 543 of 784 words, register/schedule: one word shifts the rest; retail loads game after the EntryFade float arguments (a nop fills the mtc1 hazard slot), ours fills it with the load; every other word agrees
 static void ccSetupGameCtrl()
 {
-    EVENTAREA_INFO *info;                    // v0
-    int area;                                // v0
-    int fn;                                  // s1
-    ccTscb *tscb;                            // s0
-    // TODO
+    EVENTAREA_INFO *info;
+    int area;
+    ccTscb *tscb;
+    int fn;
+
+    if ( game->SceneChanged() )
+    {
+        ccSoundFadeOut();
+    }
+    game->enableReset = 0;
+    ccStoreSpcCondition();
+    fn = game->fade->EntryFade( 10, 0, 0x80000000, 0.0f, 0.0f, 512.0f, 384.0f );
+    while ( game->fade->CheckFade( fn ) )
+    {
+        game->fade->SendPacket();
+        ccBreathThread( 1 );
+    }
+    if ( game->SceneChanged() )
+    {
+        ccAllSoundOff();
+    }
+    else
+    {
+        ccEvVoiceStop();
+    }
+    game->SetStatus( 5 );
+    game->OnFlip();
+    ccDeleteAllThread();
+    ccSetBGColor( ccSys, 0 );
+    game->fade->SendPacket();
+    ccBreathThread( 1 );
+    game->fade->SendPacket();
+    ccBreathThread( 1 );
+    game->inBattle = 0;
+    game->inBattleCnt = 0;
+    rpc3called = 0;
+    rpc4called = 0;
+    font = fontDef;
+    SetFontAlpha( font, 128 );
+    scFadeDef->Init();
+    ccInitRand();
+    ccStartThEvent();
+    worldman->SetEventData();
+    ccEnableThEvent( 0 );
+    if ( game->request[0] == 0 )
+    {
+        area = game->area;
+        switch ( area )
+        {
+        case 0:
+            if ( game->SceneChanged() )
+            {
+                if ( game->areaPrev != 0 )
+                {
+                    saveData->SetSpcItemTown();
+                }
+                saveData->SetTradeItemTown();
+            }
+            ccSetFileListTown();
+            break;
+        case 1:
+            if ( game->SceneChanged() && game->areaPrev == 0 )
+            {
+                saveData->SetTradeItemTown();
+            }
+            fieldSel();
+            ccSetFileListField();
+            break;
+        case 2:
+            if ( game->SceneChanged() && game->areaPrev == 0 )
+            {
+                saveData->SetTradeItemTown();
+            }
+            dungeonSel();
+            ccSetFileListDungeon();
+            break;
+        }
+        ccFileExistCheck( 0 );
+        ccEnableThEvent( 2 );
+        if ( game->request[0] == 0 )
+        {
+            switch ( area )
+            {
+            case 0:
+                if ( game->SceneChanged() )
+                {
+                    ccSndSQLoad( 2 );
+                }
+                break;
+            case 1:
+                if ( game->SceneChanged() )
+                {
+                    info = GetAreaInfo( game->field );
+                    if ( game->field != 0 && info->model == 1 )
+                    {
+                        ccSndSQLoad( 5 );
+                    }
+                    else
+                    {
+                        ccSndSQLoad( 3 );
+                    }
+                }
+                break;
+            case 2:
+                if ( game->SceneChanged() )
+                {
+                    ccSndSQLoad( 4 );
+                }
+                else if ( worldman->specialRoom >= 0 )
+                {
+                    ccSndSQLoad( 5 );
+                }
+                break;
+            }
+            if ( game->setupMode )
+            {
+                tscb = ccStartThread( (void (*)(void *))ccThExecuteStream, 65, 4096 );
+                tscb->param[0] = 107;
+                ccBreathThread( 1 );
+                while ( strPtr == 0 )
+                {
+                    ccBreathThread( 1 );
+                }
+                for ( ;; )
+                {
+                    if ( strPtr == 0 || strPtr->CheckPause() )
+                    {
+                        break;
+                    }
+                    ccBreathThread( 1 );
+                }
+            }
+            ccLoadResourceFL();
+            if ( game->setupMode && strPtr )
+            {
+                strPtr->ResetPause();
+                while ( tscb->param[0] != -1 )
+                {
+                    ccBreathThread( 1 );
+                }
+                ccDeleteThread( tscb );
+            }
+            game->SetEnableReset( 1 );
+            initHitCheck();
+            ccStartThread( (void (*)(void *))ccThGameCtrl, 33, 2048 );
+            ccStartThread( ccThMenu, 34, 8192 );
+            ccBreathThread( 1 );
+            ccStartThread( ccThEntryCtrl, 64, 4096 );
+            ccStartThread( ccThFieldDisp, 96, 4096 );
+            ccStartThread( ccThCamera, 40, 2048 );
+            ccStartThread( ccThSpc, 48, 2048 );
+            if ( area != 0 )
+            {
+                ccStartThread( ccThSkill, 82, 4096 );
+            }
+            ccStartThread( ccThEffect, 80, 4096 );
+            tscb = ccStartThread( ccThParticle, 98, 2048 );
+            tscb->param[0] = 0;
+            worldman->GO( area );
+            ccGetStartPositions( 1, 2, 3 );
+            rebootSpcManager();
+            ccEnableThEvent( 4 );
+            if ( game->request[0] == 0 )
+            {
+                SetGameStart( ccSnd, 1 );
+                game->fade->ContinueFade( fn, 10, 0 );
+                while ( game->fade->CheckFade( fn ) )
+                {
+                    game->fade->SendPacket();
+                    ccBreathThread( 1 );
+                }
+                game->fade->DeleteFade( fn );
+                game->setupMode = 0;
+                scFadeDef->Init();
+                ccSndBgmCtrl();
+            }
+        }
+    }
 }
 #endif
 

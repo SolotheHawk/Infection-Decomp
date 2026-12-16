@@ -80,9 +80,34 @@ public:
         layer->OnFlipExcept();
     }
     // invented name: retail sets the status through an inline member
+    void SetEnableReset( int f )
+    {
+        enableReset = f;
+    }
     void SetStatus( int s )
     {
         status = s;
+    }
+    // invented name: the scene test as ccSetupGameCtrl expands it (it ends in an if, unlike CheckSceneReplace)
+    int SceneChanged()
+    {
+        if ( CompArea() == 0 )
+        {
+            return 1;
+        }
+        if ( CompTown() == 0 )
+        {
+            return 1;
+        }
+        if ( CompField() == 0 )
+        {
+            return 1;
+        }
+        if ( CompDungeon() == 0 )
+        {
+            return 1;
+        }
+        return 0;
     }
     void SetInBattle( int n );
     int CompTown();
