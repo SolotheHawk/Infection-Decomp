@@ -782,13 +782,7 @@ ccBossKyvia02::CheckDiscMove
 #ifdef NON_MATCHING // 004c1a00 CheckDiscMove__13ccBossKyvia02Fv
 void ccBossKyvia02::CheckDiscMove()
 {
-    unsigned int nowFrame;
-    float rotZZ;
     float tempDiscPos[4];
-    float offMat[4][4];
-    float offSet[4];
-    float offSet2[4];
-    float offPos[4];
     int flg;
 
     coord->GetWorldPos( tempDiscPos );
@@ -806,9 +800,9 @@ void ccBossKyvia02::CheckDiscMove()
                 QuakeVector[0] = 20.0f;
                 QuakeVector[1] = 20.0f;
                 QuakeVector[2] = 20.0f;
-                ccSeOn3DNote( 56, pos, 60 );
+                ccSeOn3DNote( 56, DiscPos, 60 );
                 bossCam->SetMode( 6, 0.0f, 0, 0 );
-                bossCam->InitLock = 1;
+                bossCam->SetInitLock( 1 );
                 DiscExFlg = 1;
             }
             WaitDiscCount++;
@@ -834,10 +828,19 @@ void ccBossKyvia02::CheckDiscMove()
                 WaitDiscCount = 0;
                 EntrySlave( 0, 1 );
                 ccSetBossBlurScale( bossBlur, 1.0f );
+                MaxHP = SlaveCore->maxHP;
+                SwitchHp = MaxHP / 7;
             }
         }
         else
         {
+            float offMat[4][4];
+            float offSet[4];
+            float offSet2[4];
+            float offPos[4];
+            float rotZZ;
+            unsigned int nowFrame;
+
             if ( DiscExFlg )
             {
                 bossCam->SetMode( 5, 0.0f, 0, 0 );
@@ -861,7 +864,7 @@ void ccBossKyvia02::CheckDiscMove()
                 nowFrame = anm->frameNow;
                 if ( nowFrame == 20 || nowFrame == 60 )
                 {
-                    ccSeOn3D( 232, pos );
+                    ccSeOn3D( 232, DiscPos );
                 }
             }
         }
@@ -877,17 +880,49 @@ void ccBossKyvia02::CheckDiscMove()
                 QuakeVector[0] = 20.0f;
                 QuakeVector[1] = 20.0f;
                 QuakeVector[2] = 20.0f;
-                ccSeOn3DNote( 56, pos, 60 );
+                ccSetBossBlurColor( bossBlur, ExARGB );
+                LockPlayer( 0 );
                 break;
-            case 41:
-                ccStartBossBlur( bossBlur );
+            case 20:
+            {
+                float offMat[4][4];
+                float offSet[4];
+                float offSet2[4];
+                float offPos[4];
+                float rotZZ;
+
+                if ( DiscExFlg )
+                {
+                    bossCam->SetMode( 5, 0.0f, 0, 0 );
+                    DiscExFlg = 0;
+                }
+                sceVu0CopyVector( offPos, DiscPos );
+                ccVu0ClearVector( offSet );
+                ccVu0ClearVector( offSet2 );
+                sceVu0UnitMatrix( offMat );
+                offSet[1] = 1500.0f;
+                offSet[2] = 500.0f;
+                offSet2[2] = 150.0f;
+                rotZZ = ccGetDirc( offPos, pos );
+                sceVu0RotMatrixZ( offMat, offMat, rotZZ );
+                sceVu0ApplyMatrix( offSet, offMat, offSet );
+                sceVu0AddVector( offSet, offSet, offPos );
+                sceVu0AddVector( offSet2, offSet2, offPos );
+                bossCam->SetFreeCamPosView( offSet, offSet2 );
+                break;
+            }
+            case 40:
+                ccSetBossBlurColor( bossBlur, 0x50808080 );
                 break;
             case 60:
+                UnlockPlayer();
                 StFlg = 1;
                 DiscLV++;
                 WaitDiscCount = 0;
                 ( (EVENTAREAB8 *)worldman->eventmap )->Move();
-                ccEndBossBlur( bossBlur );
+                ccSetBossBlurColor( bossBlur, DefaultARGB );
+                ccSeOn3DNote( 56, DiscPos, 60 );
+                AtkPatMode = 1;
                 break;
             default:
                 if ( WaitDiscCount > 40 )
@@ -895,6 +930,10 @@ void ccBossKyvia02::CheckDiscMove()
                     if ( bossCam )
                     {
                         bossCam->QuakeCam( QuakeVector );
+                    }
+                    if ( WaitDiscCount % 6 == 0 )
+                    {
+                        ccSeOn3DNote( 56, DiscPos, 60 );
                     }
                 }
                 break;

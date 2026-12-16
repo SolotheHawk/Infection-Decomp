@@ -753,7 +753,7 @@ void ccBossKyvia01::CheckDiscMove()
                 QuakeVector[2] = 20.0f;
                 ccSeOn3DNote( 56, pos, 60 );
                 bossCam->SetMode( 6, 0.0f, 0, 0 );
-                bossCam->InitLock = 1;
+                bossCam->SetInitLock( 1 );
                 DiscExFlg = 1;
             }
             WaitDiscCount++;

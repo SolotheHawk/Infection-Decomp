@@ -26,6 +26,8 @@ public:
     ccBossCam( float *pos, float (*view)[4] );
     void SetFreeCamPosView( float *pos, float *view );
     void CamMain();
+    // invented name: sets InitLock (retail evaluates the camera before the value, as an inline setter does)
+    void SetInitLock( unsigned char f ) { InitLock = f; }
     float CamZRotDeg2Dad( short memDircZ, short deg );
 
     unsigned char lock;                          // 0x00
