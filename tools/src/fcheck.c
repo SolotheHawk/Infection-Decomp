@@ -204,6 +204,7 @@ static void LoadTable( const char *path )
 }
 
 static const char *g_onlyUnit, *g_onlyOvl, *g_onlySym;
+static int g_curOvl = -1; /* the overlay of the object being checked, to tell one inline copy per overlay apart */
 
 static Func *LookupFunc( const char *sym, const char *objUnit )
 {
@@ -220,6 +221,18 @@ static Func *LookupFunc( const char *sym, const char *objUnit )
              !( strlen( g_fn[i].unit ) > 2 && !strcmp( g_fn[i].unit + strlen( g_fn[i].unit ) - 2, ".h" ) ) ) continue;
         hit = &g_fn[i];
         nhit++;
+    }
+    if ( nhit > 1 && g_curOvl >= 0 )
+    {
+        /* a merged inline copy exists once per overlay that expands it (ccKanji's constructor in desktop and in
+           demo): the copy in the object's own overlay is the one the object stands for */
+        hit = NULL; nhit = 0;
+        for ( i = 0; i < g_nfn; i++ )
+        {
+            if ( strcmp( g_fn[i].sym, sym ) || g_fn[i].ovl != g_curOvl || strcmp( g_fn[i].unit, "?" ) ) continue;
+            hit = &g_fn[i];
+            nhit++;
+        }
     }
     return nhit == 1 ? hit : NULL;
 }
@@ -846,6 +859,7 @@ static void CheckObj( const char *path, const char *unit )
     ob.b = Slurp( path, &size );
     if ( !ob.b || memcmp( ob.b, "\177ELF", 4 ) ) die( "not an ELF object", path );
     g_curUnit = unit;
+    g_curOvl = UnitOvl( path );
     ob.shoff = rd32( ob.b + 0x20 ); ob.shnum = rd16( ob.b + 0x30 );
     ob.shstr = rd32( Sh( &ob, rd16( ob.b + 0x32 ) ) + 16 );
     for ( i = 0; i < ob.shnum; i++ )
