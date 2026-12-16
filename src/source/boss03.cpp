@@ -123,6 +123,58 @@ inline void ccBoss03::_CopyDirc( ccChar *ch )
 
 /*
 ================
+ccBoss03::_EntryLeaves
+================
+*/
+// invented name: orders one leaf that has not dropped yet, twelve times over
+inline void ccBoss03::_EntryLeaves( int on )
+{
+    ccBoss03Leaf *slv;
+    int i;
+    int n;
+
+    for ( n = 0; n < 12; n++ )
+    {
+        slv = (ccBoss03Leaf *)slaveCtrl[0];
+        for ( i = 0; i < slaveNum[0]; i++ )
+        {
+            if ( !slv->m_bDrop )
+            {
+                slv->m_actCnt = 0;
+                slv->OffExit();
+                slv->Order( on );
+                slv->CheckSlaveID();
+                break;
+            }
+            slv++;
+        }
+    }
+}
+
+/*
+================
+ccBoss03::_OrderDroppedLeaves
+================
+*/
+// invented name: orders every leaf that has dropped and is still in play
+inline void ccBoss03::_OrderDroppedLeaves( int on )
+{
+    ccBoss03Leaf *slv;
+    int i;
+
+    slv = (ccBoss03Leaf *)slaveCtrl[0];
+    for ( i = 0; i < 12; i++ )
+    {
+        if ( slv->m_bDrop && !slv->CheckExit() )
+        {
+            slv->Order( on );
+        }
+        slv++;
+    }
+}
+
+/*
+================
 ccBoss03::ccBoss03
 ================
 */
@@ -958,27 +1010,63 @@ void ccBoss03::OnThinkNeutral()
 ccBoss03::OnThinkEpitaph
 ================
 */
-#ifdef NON_MATCHING // 0048bb30 OnThinkEpitaph__8ccBoss03Fv
 void ccBoss03::OnThinkEpitaph()
 {
-    int count;                               // v0
-    // TODO
+    int count;
+
+    count = actCount++;
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    ccSetDirc( &dirc[2], targetDirc, 256 );
+    if ( m_stopTime > 0 )
+    {
+        if ( m_stopCounter++ <= m_stopTime )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    else if ( m_stopTime == -1 )
+    {
+        return;
+    }
+    else if ( m_stopTime == -2 )
+    {
+        if ( skillID != 0 )
+        {
+            return;
+        }
+        m_stopTime = 0;
+    }
+    targetChar = SelectTarget( 0, 999999.0f );
+    if ( ccCheckTarget( targetChar ) )
+    {
+        CalcTargetInfo();
+        ChangeNextPattern();
+    }
 }
-#endif
 
 /*
 ================
 ccBoss03::OnThinkDataDrain
 ================
 */
-#ifdef NON_MATCHING // 0048bc90 OnThinkDataDrain__8ccBoss03Fv
 void ccBoss03::OnThinkDataDrain()
 {
-    int i;                                   // s1
-    ccBoss03Leaf *leaf;                      // s0
-    // TODO
+    ccBoss03Leaf *leaf;
+    int i;
+
+    cheatHP = 0;
+    m_bEpitaph = 1;
+    ChangeAction( 12, 3, 4 );
+    moveSpd = 0;
+    leaf = (ccBoss03Leaf *)slaveCtrl[0];
+    for ( i = 0; i < 12; i++ )
+    {
+        leaf->Order( 27 );
+        leaf++;
+    }
 }
-#endif
 
 /*
 ================
@@ -988,8 +1076,60 @@ ccBoss03::OnThinkChase
 #ifdef NON_MATCHING // 0048bd50 OnThinkChase__8ccBoss03Fv
 void ccBoss03::OnThinkChase()
 {
-    int cnt;                                 // s0
-    // TODO
+    int cnt;
+
+    cnt = actCount++;
+    switch ( actProccess )
+    {
+    case 0:
+        SpdUp( 150.0f, 150.0f );
+        EraseCmndTarget();
+        m_animateChase.SetFade( transparency, 0.5f, 15.0f );
+        ccSeOn3D( 229, pos );
+        actProccess++;
+        break;
+    case 1:
+        if ( ( cnt & 3 ) == 3 )
+        {
+            EntryAfterImage( &m_eai );
+            if ( cnt == 6 )
+            {
+                ccSeOn3D( 57, pos );
+            }
+        }
+        if ( ccCheckTarget( targetChar ) )
+        {
+            moveDirc = targetDirc;
+            if ( targetDist < 150.0f )
+            {
+                ChangeNextPattern();
+                goto chaseEnd;
+            }
+        }
+        else
+        {
+            targetChar = SelectTarget( 0, 999999.0f );
+            if ( !ccCheckTarget( targetChar ) )
+            {
+                ExecPattern( 2, -1, 0, 0 );
+                goto chaseEnd;
+            }
+            CalcTargetInfo();
+        }
+        if ( cnt >= 120 )
+        {
+            actProccess++;
+        }
+        dirc[2] = moveDirc;
+        m_animateChase.AnimateFade();
+        setTransparency = m_animateChase.m_transparency;
+        break;
+    case 2:
+    chaseEnd:
+        setTransparency = 1.0f;
+        EntryCmndTarget();
+        break;
+    }
 }
 #endif
 
@@ -998,26 +1138,86 @@ void ccBoss03::OnThinkChase()
 ccBoss03::OnThinkEpitaphWave
 ================
 */
-#ifdef NON_MATCHING // 0048bfd0 OnThinkEpitaphWave__8ccBoss03Fv
 void ccBoss03::OnThinkEpitaphWave()
 {
-    int aws;                                 // v0
-    // TODO
+    int aws;
+
+    switch ( actProccess )
+    {
+    case 0:
+        m_anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunk( "ANM_xx11wave" ), 0 );
+        actProccess++;
+        ccSeOn3D( 223, pos );
+        break;
+    case 1:
+        if ( actCount++ == 60 )
+        {
+            ccBossSkillDamage( this, pos, 12 );
+        }
+        if ( anm->frameNow == 30 )
+        {
+            ccSeOn3D( 224, pos );
+        }
+        if ( actCount >= 35 )
+        {
+            if ( actCount == 36 )
+            {
+                ccBossEffWaveShockCreate( pos, dirc, 1.0f );
+                scFadeDef->EntryFlash( 15, 0x80e0ffff, 0, 0, 512.0f, 384.0f );
+            }
+            aws = m_anmw->AnimateForward();
+            m_anmw->frameSpd = 512;
+            m_anmw->SetMatrix_PosRotZYX( pos, dirc );
+            DrawParts( m_anmw, 0 );
+            if ( aws && anmStatus )
+            {
+                ChangeAction( 12, 3, 4 );
+            }
+        }
+        break;
+    }
+    SpdDown( 0, 5.0f );
 }
-#endif
 
 /*
 ================
 ccBoss03::OnThinkDataDrainAtk
 ================
 */
-#ifdef NON_MATCHING // 0048c220 OnThinkDataDrainAtk__8ccBoss03Fv
 void ccBoss03::OnThinkDataDrainAtk()
 {
-    int pn;                                  // v0
-    // TODO
+    int pn;
+
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            ChangeAction( 0, 3, 4 );
+        }
+        else
+        {
+            CalcTargetInfo();
+            LockPlayer( 0 );
+            pn = ccPartyManager.CheckMemberID( targetChar->base->id );
+            ccRequestBossStream( ccMenu, 46, 1 << pn );
+            actProccess++;
+        }
+        break;
+    case 1:
+        if ( ccMenu->CheckMenuType() == -1 )
+        {
+            if ( ccCheckTarget( targetChar ) )
+            {
+                targetChar->EntryAffect( this, 13, 0, 0, 0 );
+            }
+            UnlockPlayer();
+            ChangeAction( 0, 3, 4 );
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -1045,25 +1245,65 @@ void ccBoss03::OnThinkNeedle()
 ccBoss03::OnThinkDie
 ================
 */
-#ifdef NON_MATCHING // 0048c670 OnThinkDie__8ccBoss03Fv
 void ccBoss03::OnThinkDie()
 {
-    int fadeEnd;                             // v0
-    // TODO
+    int fadeEnd;
+
+    switch ( actProccess )
+    {
+    case 0:
+        ccDeleteCmnd( this );
+        moveSpd = 0;
+        ccVu0ClearVector( moveVector );
+        m_effDead = BeginDeadEffect( 2500.0f, 2500.0f );
+        m_animateDead.SetFade( 1.0f, 0, 30.0f );
+        actProccess++;
+        break;
+    case 1:
+        if ( m_effDead && !m_effDead->m_bEnabled )
+        {
+            m_effDead = 0;
+            actProccess++;
+        }
+        break;
+    case 2:
+        setTransparency = transparency = m_animateDead.m_transparency;
+        fadeEnd = m_animateDead.AnimateFade();
+        if ( fadeEnd )
+        {
+            OnExit();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss03::OnThinkReturn
 ================
 */
-#ifdef NON_MATCHING // 0048c7d0 OnThinkReturn__8ccBoss03Fv
 void ccBoss03::OnThinkReturn()
 {
-    // TODO
+    SpdUp( 10.0f, 10.0f );
+    if ( stop || condition.hold )
+    {
+        moveSpd = 0;
+    }
+    else
+    {
+        if ( !IsValidArea( posP ) )
+        {
+            moveDirc = centerDirc;
+        }
+        else if ( centerDist <= 100.0f )
+        {
+            m_stopTime = 0;
+            m_stopCounter = 0;
+            ChangeAction( 22, 3, 4 );
+        }
+        ccSetDirc( &dirc[2], moveDirc, 256 );
+    }
 }
-#endif
 
 /*
 ================
@@ -1073,7 +1313,25 @@ ccBoss03::OnThinkStop
 #ifdef NON_MATCHING // 0048c8f0 OnThinkStop__8ccBoss03Fv
 void ccBoss03::OnThinkStop()
 {
-    // TODO
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    if ( m_stopTime )
+    {
+        m_stopTime--;
+    }
+    if ( !m_stopTime && anm->frameNow == 0 )
+    {
+        if ( CheckEpitaph() )
+        {
+            ChangeAction( 12, 3, 4 );
+        }
+        else
+        {
+            ChangeAction( 0, 3, 4 );
+        }
+        m_stopTime = 0;
+        m_stopCounter = 0;
+    }
 }
 #endif
 
@@ -1150,12 +1408,15 @@ void ccBoss03::OnThinkLeafDrop()
 ccBoss03::OnThinkLeafCountDown
 ================
 */
-#ifdef NON_MATCHING // 0048d820 OnThinkLeafCountDown__8ccBoss03Fv
 void ccBoss03::OnThinkLeafCountDown()
 {
-    // TODO
+    if ( m_actCnt++ >= 0 )
+    {
+        _OrderDroppedLeaves( 25 );
+        ChangeAction( 0, 3, 4 );
+        m_actCnt = 0;
+    }
 }
-#endif
 
 /*
 ================
@@ -1188,13 +1449,15 @@ void ccBoss03::OnThinkDmg0()
 ccBoss03::OnThinkDestroyLeaf
 ================
 */
-#ifdef NON_MATCHING // 0048daf0 OnThinkDestroyLeaf__8ccBoss03Fv
 void ccBoss03::OnThinkDestroyLeaf()
 {
-    int i;                                   // s0
-    // TODO
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    if ( anm->frameNow == 0 && actCount++ == 0 )
+    {
+        _EntryLeaves( 28 );
+    }
 }
-#endif
 
 /*
 ================

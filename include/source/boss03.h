@@ -192,6 +192,10 @@ public:
     void _CopyDirc( ccChar *ch );
     // invented name: clears the hold flag of every leaf
     void _ClearLeafHold();
+    // invented name: orders one leaf that has not dropped yet, twelve times over
+    void _EntryLeaves( int on );
+    // invented name: orders every leaf that has dropped and is still in play
+    void _OrderDroppedLeaves( int on );
 
     ccClump *m_clumpx;                           // 0x29350
     ccClump *m_clumpw;                           // 0x29354
