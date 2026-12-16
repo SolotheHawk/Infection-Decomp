@@ -952,17 +952,154 @@ void ccBossKyvia01::SetBPos()
 ccBossKyvia01::HandAtk
 ================
 */
-#ifdef NON_MATCHING // 004bbbd0 HandAtk__13ccBossKyvia01Fv
 void ccBossKyvia01::HandAtk()
 {
-    int i;                                   // s1
-    ccChar *ch;                              // v0
-    float mat[4][4];                         // sp+96
-    float tmpPOS[4];                         // sp+80
-    int view;                                // s0
-    // TODO
+    int view;
+    int i;
+    ccChar *ch;
+    float tmpPOS[4];
+    float mat[4][4];
+
+    switch ( actProccess )
+    {
+    case 0:
+        if ( SlaveCore->CoreState == 0 && SlaveCore->GetActNum() != 0 )
+        {
+            SlaveCore->SetCoreState( 8 );
+            actProccess++;
+            ccStartBossBlur( bossBlur );
+            ccSetBossBlurColor( bossBlur, DefaultARGB );
+            LockPlayer( 0 );
+        }
+        break;
+    case 1:
+        if ( SlaveCore->CoreState == 6 )
+        {
+            actProccess++;
+        }
+        break;
+    case 2:
+        if ( bossCam )
+        {
+            bossCam->SetMode( 3, 3100.0f, 0, 0 );
+        }
+        actProccess++;
+        break;
+    case 3:
+        if ( bossCam )
+        {
+            if ( bossCam->ResetFlg == 0 )
+            {
+                actProccess++;
+            }
+        }
+        else
+        {
+            actProccess++;
+        }
+        break;
+    case 4:
+        sceVu0UnitMatrix( mat );
+        ccVu0ClearVector( tmpPOS );
+        cameraGetPos( tesPOS, camID );
+        cameraGetRot( tesDIRC, camID );
+        tmpPOS[0] = -110.0f;
+        tmpPOS[1] = -2200.0f;
+        sceVu0RotMatrixZ( mat, mat, tesDIRC[2] );
+        sceVu0ApplyMatrix( tmpPOS, mat, tmpPOS );
+        tesDIRC[0] = 0.0f;
+        tesDIRC[1] = 0.0f;
+        tesDIRC[2] -= 3.1415927f;
+        if ( tesDIRC[2] > 3.1415927f )
+        {
+            tesDIRC[2] -= 6.2831855f;
+        }
+        if ( tesDIRC[2] < -3.1415927f )
+        {
+            tesDIRC[2] += 6.2831855f;
+        }
+        sceVu0AddVector( tesPOS, tesPOS, tmpPOS );
+        anmw->SetMatrix_PosRotZYX( tesPOS, tesDIRC );
+        actProccess++;
+        ccVu0ClearVector( SndPOS_L );
+        ccVu0ClearVector( SndPOS_R );
+        SndPOS_L[0] = -500.0f;
+        SndPOS_R[0] = 500.0f;
+        sceVu0ApplyMatrix( SndPOS_L, mat, SndPOS_L );
+        sceVu0ApplyMatrix( SndPOS_R, mat, SndPOS_R );
+        sceVu0AddVector( SndPOS_L, tesPOS, SndPOS_L );
+        sceVu0AddVector( SndPOS_R, tesPOS, SndPOS_R );
+        ccSeOn3DNote( 40, pos, 60 );
+        break;
+    case 5:
+        if ( AFcou == AFtiming )
+        {
+            EntryAfterImageAnm( anmw, tesPOS, tesDIRC, &t );
+        }
+        QuakeVector[0] = 20.0f;
+        QuakeVector[1] = 30.0f;
+        QuakeVector[2] = 40.0f;
+        if ( anmw->frameNow == 20 )
+        {
+            ccSeOn3DNote( 206, SndPOS_R, 68 );
+        }
+        if ( anmw->frameNow == 12 )
+        {
+            ccSeOn3DNote( 206, SndPOS_L, 68 );
+        }
+        view = anmw->AnimateForward();
+        DrawParts( anmw, 0 );
+        if ( anmw->frameNow == 48 )
+        {
+            for ( i = 0; i < 3; i++ )
+            {
+                ch = ccPartyManager.memberChar[i];
+                if ( ccCheckTarget( ch ) && ch->HP > 0 )
+                {
+                    ccBossSkillDamage( CORE_THIS, ch, 33 );
+                }
+            }
+            ccSeOn3DNote( 56, DiscPos, 72 );
+            ccSeOn3D( 40, DiscPos );
+        }
+        if ( bossCam )
+        {
+            bossCam->QuakeCam( QuakeVector );
+        }
+        if ( view )
+        {
+            if ( bossCam )
+            {
+                bossCam->SetMode( 4, 0.0f, 0, 0 );
+            }
+            SlaveCore->SetCoreState( 7 );
+            anmw->SetAnm( ccsc, "ANM_ex0batc0", 0 );
+            actProccess++;
+        }
+        break;
+    case 6:
+        if ( bossCam )
+        {
+            if ( bossCam->ResetFlg == 0 )
+            {
+                actProccess++;
+                ccSetBossBlurColor( bossBlur, DefaultARGB );
+            }
+        }
+        else
+        {
+            actProccess++;
+        }
+        break;
+    case 7:
+        if ( anmStatus && SlaveCore->FadeCheck() )
+        {
+            ChangeAction( 0, 1, 4 );
+            UnlockPlayer();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
