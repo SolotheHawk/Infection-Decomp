@@ -3349,20 +3349,57 @@ void ccBoss03LaserShock::SetDirc( float *d )
 ccBoss03LaserShock::Draw
 ================
 */
-#ifdef NON_MATCHING // 00491460 Draw__18ccBoss03LaserShockFv
 float ccBoss03LaserShock::Draw()
 {
-    float v;                                 // $f20
-    float rot[4];                            // sp+208
-    float spd[4];                            // sp+192
-    float mat[4][4];                         // sp+128
-    int bdraw;                               // s0
-    float lp[4];                             // sp+112
-    float ep[4];                             // sp+96
-    float sp[4];                             // sp+80
-    // TODO
+    float sp[4];
+    float ep[4];
+    float lp[4];
+    float mat[4][4];
+    int bdraw;
+    float spd[4];
+    float rot[4];
+    float v;
+
+    bdraw = 0;
+    _GetObjPos( obj, sp );
+    _GetObjPos( leaf, lp );
+    sceVu0CopyVector( ep, sp );
+    ep[2] -= 2000.0f;
+    sceVu0SubVector( ep, ep, sp );
+    sceVu0RotMatrix( mat, leaf->matrix, dirc );
+    sceVu0ApplyMatrix( ep, mat, ep );
+    sceVu0AddVector( ep, ep, sp );
+    if ( ccHitCheckLM( sp, ep, 0x20000000 ) != -1.0f )
+    {
+        transparency -= 0.01f;
+        if ( transparency < 0 )
+        {
+            bdraw = 1;
+            transparency = 0;
+        }
+        eff->eff.transparency = transparency;
+        eff->eff.scaleX = eff->eff.scaleY = 6.0f;
+        eff->SetTransMatrix( ep );
+        eff->SetLWMatrix();
+        eff->eff.Draw( eff->lwMatrix[3], 0 );
+        if ( m_actCount++ == 5 && m_index % 3 == 0 )
+        {
+            v = 45.0f;
+            ccVu0ClearVector( rot );
+            ccVu0ClearVector( spd );
+            spd[2] = 10.0f;
+            ccParticleExplode( ep, spd, 5.0f, 1 );
+            spd[2] = 15.0f;
+            ccParticleExplode( ep, spd, 5.0f, 1 );
+            rot[0] = DEG2RAD( -16384 );
+            rot[2] = ccRandF( 3.1415927f );
+            effSmokeRock( ep, rot, v, 2, 2, -1 );
+            m_actCount = 0;
+        }
+    }
+    m_bDraw = bdraw;
+    return bdraw;
 }
-#endif
 
 /*
 ================
