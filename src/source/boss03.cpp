@@ -73,6 +73,16 @@ static int boss03EpitaphActTbl[30] =
     2, 30, 1, 2, 30, -1,
 };
 
+static char *Boss03SlaveAnmTbl[24] =
+{
+    "ANM_ex31atc0", 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, "ANM_ex31atc0",
+    0, 0, 0, 0,
+};
+
 static char *Boss03AnmTbl[32] =
 {
     "ANM_ex31nut0", 0, 0, 0,
@@ -2430,13 +2440,52 @@ void ccBoss03::OnThinkFall()
 ccBoss03Leaf::ccBoss03Leaf
 ================
 */
-#ifdef NON_MATCHING // 0048e5f0 __ct__12ccBoss03LeafFv OPEN: unwritten (scaffold locals only)
 ccBoss03Leaf::ccBoss03Leaf()
 {
-    ENTRYAFTERIMAGE_T *eai;                  // a0
-    // TODO
+    ENTRYAFTERIMAGE_T *eai;
+
+    SetBaseParam( ccGetBossParam( 11 ), &param );
+    cheatHP = 0;
+    actAnmTbl = Boss03SlaveAnmTbl;
+    sceVu0CopyVector( bodyHit.pos, pos );
+    bodyHit.radius = 300.0f;
+    bodyHit.height = 300.0f;
+    bodyHit.type = base->type;
+    bodyHit.SetHitSW( bodyHitSW );
+    ccsc = ccStream::GetCCSAdrs( "x31" );
+    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_ex31leaf", 0 ) );
+    anm = new ccAnm;
+    anm->ApplyClump( clump, ccsc );
+    ChangeAction( 0, 3, 4 );
+    m_effExp = 0;
+    m_cmpShock = 0;
+    m_effExp = new ccEffObj( (ccEffChunk *)ccscEff->GetChunkAdrsF( "EFF_ex31exp2", 0 ) );
+    m_cmpShock = new ccClump( (ccClumpChunk *)ccscEff->GetChunkAdrsF( "CMP_ex31les2", 0 ) );
+    m_bAnmEnd = 0;
+    m_actCnt = 0;
+    m_bPrepareExplode = 0;
+    m_bBlink = 0;
+    m_blinkInterval = 0;
+    m_bExplode = 0;
+    m_charge = 0;
+    m_animateBlink.m_scale[2] = 0;
+    m_animateBlink.m_scale[1] = 0;
+    m_animateBlink.m_scale[0] = 0;
+    m_animateBlink.m_transparency = 0;
+    m_bDrop = 0;
+    eai = &m_eai;
+    eai->color = 0x5050ff;
+    eai->transparency = 0.5f;
+    eai->transSpd = -0.016666668f;
+    eai->colorAlpha = 100.0f;
+    eai->ss[0] = eai->ss[1] = eai->ss[2] = eai->ss[3] = 1.0f;
+    eai->es[0] = 1.0f;
+    eai->es[1] = 4.0f;
+    eai->es[2] = 2.0f;
+    eai->es[3] = 1.0f;
+    eai->scaleTime = 30.0f;
+    InitAfterImage( anm, 256 );
 }
-#endif
 
 /*
 ================
