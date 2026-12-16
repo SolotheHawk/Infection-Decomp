@@ -686,7 +686,7 @@ void ccBossKyvia01::SwitchActionPattern()
 ccBossKyvia01::SwitchDeadCheck
 ================
 */
-#ifdef NON_MATCHING // 004bacd0 SwitchDeadCheck__13ccBossKyvia01Fv OPEN: 11 of 90 words, register/schedule: t1/t2 swapped
+#ifdef NON_MATCHING // 004bacd0 SwitchDeadCheck__13ccBossKyvia01Fv OPEN: 11 of 100 words, register/schedule: t1/t2 swapped
 void ccBossKyvia01::SwitchDeadCheck()
 {
     if ( SlaveCore->kAtkFlg == 2 )
