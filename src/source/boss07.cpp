@@ -473,7 +473,6 @@ void ccBoss07::Main()
 ccBoss07::Affect
 ================
 */
-#ifdef NON_MATCHING // 004a3b20 Affect__8ccBoss07Fv OPEN: 84 of 171 words, size: retail compares the PP value in s1 without extending it again
 void ccBoss07::Affect()
 {
     short affectType;
@@ -515,9 +514,7 @@ void ccBoss07::Affect()
         case 3:
             if ( m_patternMode == 0 )
             {
-                hp = GetPP();
-                mhp = GetMaxPP();
-                if ( hp >= mhp >> 1 )
+                if ( ( hp = GetPP() ) >= ( mhp = GetMaxPP() ) >> 1 )
                 {
                     SetPatternMode( 1 );
                 }
@@ -546,7 +543,6 @@ void ccBoss07::Affect()
         }
     }
 }
-#endif
 
 /*
 ================
