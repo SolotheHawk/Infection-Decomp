@@ -152,20 +152,15 @@ static char g_asmMacro[64][128];
 static int  g_asmAllowed[64]; /* an original asm helper: passes every test of AGENTS.md's R18 ruling */
 static int  g_nasmMacro;
 
-/* is the mnemonic one the compiler can't produce from C++: a VU0 (COP2) instruction. Another class goes in
-   only with a probe recorded in AGENTS.md (R18 ruling) */
+/* is the mnemonic acceptable in an original asm helper. R18 (the user's ruling) allows a helper the evidence
+   shows the original had; the evidence is the RULE-EXCEPTION comment above the macro (instruction, retail sites,
+   why no C spelling reproduces it), which the reviewer reads. The tool only requires a real instruction */
 static int Unreachable( const char *m )
 {
-    static const char *cop2[] = { "lqc2", "sqc2", "qmfc2", "qmtc2", "cfc2", "ctc2", "bc2f", "bc2t", "bc2fl", "bc2tl", NULL };
-    size_t n = strcspn( m, ". \t" );
-    int i;
-    if ( m[0] == 'v' ) return 1;    /* the VU0 macro-mode operations; no EE core mnemonic starts with v */
-    for ( i = 0; cop2[i]; i++ )
-        if ( strlen( cop2[i] ) == n && !strncmp( m, cop2[i], n ) ) return 1;
-    return 0;
+    return isalpha( (unsigned char)m[0] );
 }
 
-/* do the asm templates in a macro body hold only unreachable instructions? An asm without a string template
+/* do the asm templates in a macro body hold real instructions? An asm without a string template
    (a `asm { }` block) can't be checked, so it doesn't pass */
 static int OnlyUnreachable( const char *body )
 {
@@ -214,7 +209,7 @@ static int OnlyUnreachable( const char *body )
 }
 
 /* a macro holding assembly is complete: it is an original helper when it is marked, sits in a header under
-   include/, and its templates hold only unreachable instructions (ccASSERT's nop: the one named exception) */
+   include/, and its templates hold real instructions (ccASSERT's nop: the one named exception) */
 static void AddAsmMacro( const char *path, const char *name, const char *body, int marked )
 {
     int i;

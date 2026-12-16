@@ -906,9 +906,12 @@ extern void *_end[];
 #define ccVu0ClearVector( v ) asm __volatile__( "sqc2 $vf0, 0(%0)" : : "r"( v ) )
 
 // invented name: clears a 16-byte-aligned vector to (0, 0, 0, 0) with one quadword integer store, `sq $zero,0(reg)`
-// in retail (ccParticleGenerator's rot, ccParticle::Setup, the condition particles), where ccVu0ClearVector's
-// sqc2 would store vf0's w = 1
-inline void ccVu0ZeroVector( float *v ) { *(u_long128 *)v = 0; }
+// (ccVu0ClearVector's sqc2 would store vf0's w = 1). Retail has it where the particle code clears a vector
+// (ccParticleCritical, ccParticleDying, ccParticleNoDamage, ccParticleAttributeCritical, ccParticle::Setup, the
+// condition particles). A C store through a u_long128 cast changes the code generation (the address stays in a
+// saved register, 99 of 103 words), so the asm is volatile, as ccVu0ClearVector's is
+// RULE-EXCEPTION: R18, an original asm helper (AGENTS.md, R18 ruling)
+#define ccVu0ZeroVector( v ) asm __volatile__( "sq $0, 0(%0)" : : "r"( v ) )
 
 // converts a float to 12-bit fixed point with VU0's vftoi12 (invented name: the engine's own macro isn't
 // recorded). Retail has `qmtc2; vftoi12.x $vf1x,$vf1x; qmfc2` at about 40 sites (ccMorpher::Modify, MoveTexture,
