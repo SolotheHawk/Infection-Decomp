@@ -116,10 +116,10 @@ source/gmidol.cpp	-O2,p	delay 0/4
 source/gmsymbol.cpp	-O2,p -inline auto	all functions match; -inline auto: symMain and objMain expand symDelLight, which also exists out of line
 source/hit.cpp	-O2,p	probe (ccLandHitCheck2: float constants built with lui/ori+mtc1 and a nop after mtc1; all 3 functions match)
 source/htmltbl.cpp	-O2	default (__sinit_htmltbl.cpp matches, but tells no flags apart)
-source/kyvia01.cpp	-O2	delay 0/19
-source/kyvia02.cpp	-O2	delay 0/22
-source/kyvia03.cpp	-O2	delay 0/24
-source/kyvia04.cpp	-O2	delay 0/39
+source/kyvia01.cpp	-O2,p	probe (__ct__ loads float constants with lui/ori only with ,p)
+source/kyvia02.cpp	-O2,p	probe (__ct__ loads float constants with lui/ori only with ,p)
+source/kyvia03.cpp	-O2,p	probe (__ct__ loads float constants with lui/ori only with ,p)
+source/kyvia04.cpp	-O2,p	probe (__ct__ loads float constants with lui/ori only with ,p)
 source/kyviaCore.cpp	-O2,p	-O2,p: the loop-exit nop of StepGomoraList and 4 more
 source/kyviaGomora.cpp	-O2,p	-O2,p: 29 of 32 functions match, loop-exit nops of RndTarget and CheckCountAtkTime
 source/lattice.cpp	-O2,p	delay 0/8
