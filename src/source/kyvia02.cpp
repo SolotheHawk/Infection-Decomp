@@ -82,7 +82,6 @@ ccBossKyvia02::ccBossKyvia02
 ================
 */
 #ifdef NON_MATCHING // 004bf790 __ct__13ccBossKyvia02Fi
-#ifdef NON_MATCHING // 004b8da0 __ct__13ccBossKyvia02Fi OPEN: 15 of 497 words, register/schedule: kLv takes s1 and the loop counter s2 in retail (here the reverse); the SetRotXLimit constant order is the uninitialized byte (set 10)
 ccBossKyvia02::ccBossKyvia02( int kLv )
 {
     int n;
@@ -175,7 +174,6 @@ ccBossKyvia02::ccBossKyvia02( int kLv )
     }
 }
 #endif
-#endif
 
 /*
 ================
@@ -201,7 +199,6 @@ ccBossKyvia02::Action
 ================
 */
 #ifdef NON_MATCHING // 004c0040 Action__13ccBossKyvia02Fv
-#ifdef NON_MATCHING // 004b9640 Action__13ccBossKyvia02Fv OPEN: 23 of 609 words, register/schedule: SpdDown argument load order and the $f12 temp of Xrot / 20.0f; float order only partly the uninitialized byte
 void ccBossKyvia02::Action()
 {
     int Note;
@@ -407,7 +404,6 @@ void ccBossKyvia02::Action()
         break;
     }
 }
-#endif
 #endif
 
 /*
@@ -746,7 +742,6 @@ ccBossKyvia02::SwitchDeadCheck
 ================
 */
 #ifdef NON_MATCHING // 004c1870 SwitchDeadCheck__13ccBossKyvia02Fv
-#ifdef NON_MATCHING // 004bacd0 SwitchDeadCheck__13ccBossKyvia02Fv OPEN: 11 of 100 words, register/schedule: t1/t2 swapped
 void ccBossKyvia02::SwitchDeadCheck()
 {
     if ( SlaveCore->kAtkFlg == 2 )
@@ -778,7 +773,6 @@ void ccBossKyvia02::SwitchDeadCheck()
     }
 }
 #endif
-#endif
 
 /*
 ================
@@ -786,7 +780,6 @@ ccBossKyvia02::CheckDiscMove
 ================
 */
 #ifdef NON_MATCHING // 004c1a00 CheckDiscMove__13ccBossKyvia02Fv
-#ifdef NON_MATCHING // 004bae60 CheckDiscMove__13ccBossKyvia02Fv OPEN: 4 of 351 words, schedule: bossCam load vs li of InitLock/DiscExFlg
 void ccBossKyvia02::CheckDiscMove()
 {
     unsigned int nowFrame;
@@ -914,7 +907,6 @@ void ccBossKyvia02::CheckDiscMove()
     }
 }
 #endif
-#endif
 
 /*
 ================
@@ -922,14 +914,18 @@ ccBossKyvia02::CheckDmgSmokeEff
 ================
 */
 #ifdef NON_MATCHING // 004c2190 CheckDmgSmokeEff__13ccBossKyvia02Fv
-#ifdef NON_MATCHING // 004bb3e0 CheckDmgSmokeEff__13ccBossKyvia02Fv OPEN: 11 of 154 words, register/schedule: slt result lands in v0 with bnez in retail, here in at with beqz
 int ccBossKyvia02::CheckDmgSmokeEff()
 {
     float mat[4][4];
     float DmgOffset[4];
+    float dmy[4];
     int dmyProccess;
 
     dmyProccess = HpProccess + 1;
+    if ( DiscLV != DiscMaxLV )
+    {
+        return -1;
+    }
     if ( SlaveCore->HP > MaxHP - SwitchHp * dmyProccess )
     {
         return -1;
@@ -941,12 +937,15 @@ int ccBossKyvia02::CheckDmgSmokeEff()
     else
     {
         ccVu0ClearVector( DmgOffset );
+        ccVu0ClearVector( dmy );
         sceVu0UnitMatrix( mat );
+        dmy[1] = -300.0f;
         DmgOffset[1] = -fabs( ccRandF( 300.0f ) );
         sceVu0RotMatrixZ( mat, mat, fabs( ccRandF( 3.1415927f ) ) );
         sceVu0ApplyMatrix( DmgOffset, mat, DmgOffset );
-        DmgOffset[2] += 500.0f;
+        DmgOffset[2] += 1000.0f;
         sceVu0AddVector( DmgOffset, DmgOffset, pos );
+        sceVu0AddVector( DmgOffset, DmgOffset, dmy );
         DmgGp[HpProccess] = new ccParticleGenerator( &KyviaDmgGenerator[0], &KyviaDmgGeneratorForceField[0], &KyviaDmgGeneratorForceField[1], 0, 0 );
         sceVu0CopyVector( DmgGp[HpProccess]->pos, DmgOffset );
         startParticleGenerator( DmgGp[HpProccess] );
@@ -954,7 +953,6 @@ int ccBossKyvia02::CheckDmgSmokeEff()
         return HpProccess;
     }
 }
-#endif
 #endif
 
 /*
@@ -1178,7 +1176,6 @@ ccBossKyvia02::LightAtk
 ================
 */
 #ifdef NON_MATCHING // 004c31c0 LightAtk__13ccBossKyvia02Fv
-#ifdef NON_MATCHING // 004bc340 LightAtk__13ccBossKyvia02Fv OPEN: 20 of 2753 words, register/schedule: SplinePoint cube t*t*t multiplies operands as t*(t*t) (mul.s f4,f1,f5 vs f5,f1)
 void ccBossKyvia02::LightAtk()
 {
     ccParticleGenerator *gp;
@@ -1423,7 +1420,6 @@ void ccBossKyvia02::LightAtk()
         break;
     }
 }
-#endif
 #endif
 
 /*
