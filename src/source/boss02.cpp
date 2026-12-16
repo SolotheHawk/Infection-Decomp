@@ -817,7 +817,6 @@ void ccBoss02::Main()
 ccBoss02::Affect
 ================
 */
-#ifdef NON_MATCHING // 00480d90 Affect__8ccBoss02Fv OPEN: 224 of 242 words, size/frame: retail keeps a fifth saved register (s4 this, s0 hp, s1 mhp, s2 p0, s3 a sign-extended copy of p0 that ccEntryFlyFontNew, the p0 < 0 test and the cheatHP branch read while the other branch reads s2); compiled extends p0 in place, same wall as ccBoss::Affect
 void ccBoss02::Affect()
 {
     short hp;
@@ -843,7 +842,7 @@ void ccBoss02::Affect()
                     _DispHitMark( affectPerson );
                     if ( cheatHP )
                     {
-                        hp = hp - p0 / 10;
+                        hp -= p0 / 10;
                         if ( hp < mhp / 2 )
                         {
                             hp = mhp / 2;
@@ -851,7 +850,7 @@ void ccBoss02::Affect()
                     }
                     else
                     {
-                        hp = hp - p0;
+                        hp -= p0;
                     }
                     if ( hp <= 0 )
                     {
@@ -862,7 +861,7 @@ void ccBoss02::Affect()
                     }
                     else if ( affectType == 1 )
                     {
-                        ChangeAction( ( ccSys->count & 1 ) ? 1 : 2, 0, 4 );
+                        ChangeAction( ccGetDmgActNum(), 0, 4 );
                     }
                     HP = hp;
                 }
@@ -877,7 +876,7 @@ void ccBoss02::Affect()
         case 7:
         case 9:
             ccEntryFlyFontNew( 20, p0, pos, this, 1.0f, 1.0f );
-            hp = hp + p0;
+            hp += p0;
             if ( hp > mhp )
             {
                 hp = mhp;
@@ -889,8 +888,9 @@ void ccBoss02::Affect()
             affectType = 0;
             break;
         case 21:
-            HP = maxHP = mhp / 10;
-            ( (ccBossParam *)personality )->PP = -1;
+            HP = mhp /= 10;
+            maxHP = mhp;
+            ccSetBossPP( (ccBossParam *)personality, -1 );
             ( (ccBossParam *)personality )->PPcount = 0;
             break;
         case 5:
@@ -909,7 +909,6 @@ void ccBoss02::Affect()
         }
     }
 }
-#endif
 
 /*
 ================
