@@ -7,9 +7,11 @@
 #include "source/camera.h"
 #include "source/effect.h"
 #include "source/effect2.h"
+#include "source/efftblB.h"
 #include "source/evmng.h"
 #include "source/gamectrl.h"
 #include "source/menu.h"
+#include "source/particle.h"
 #include "source/party.h"
 #include "source/player.h"
 #include "source/skill.h"
@@ -181,13 +183,14 @@ inline void ccBoss03::_EntryLeaves( int on )
     }
 }
 
-/*
-================
-ccBoss03::_GetObjPos
-================
-*/
-// invented name: the world position of an object
-inline void ccBoss03::_GetObjPos( ccObj *ob, float *p )
+// invented name: pauses a particle generator
+static inline void ccPauseParticle( ccParticleGenerator *g )
+{
+    g->pauseFlag = 1;
+}
+
+// invented name: the world position of an object (retail inlines it where a boss reads one)
+static inline void _GetObjPos( ccObj *ob, float *p )
 {
     ob->SetLWMatrix();
     sceVu0CopyVector( p, ob->lwMatrix[3] );
@@ -2419,25 +2422,70 @@ ccBoss03Leaf::~ccBoss03Leaf()
 ccBoss03Leaf::Move
 ================
 */
-#ifdef NON_MATCHING // 0048ed50 Move__12ccBoss03LeafFv
 void ccBoss03Leaf::Move()
 {
-    float spd;                               // sp+48
-    // TODO
+    float spd;
+
+    ccTransPosW2P( posP, pos );
+    spd = moveSpd;
+    if ( spd != 0.0f )
+    {
+        posP[0] += spd * sinf( moveDirc );
+        posP[1] -= spd * cosf( moveDirc );
+    }
+    sceVu0AddVector( posP, posP, moveVector );
+    ccTransPosP2W( pos, posP );
+    bodyHit.SetHitSW( bodyHitSW );
+    if ( bodyHitSW )
+    {
+        sceVu0CopyVector( bodyHit.pos, pos );
+        if ( bodyHit.CollisionDetection() )
+        {
+            bodyHit.offset[2] = 0;
+            sceVu0AddVector( pos, pos, bodyHit.offset );
+            sceVu0AddVector( posP, posP, bodyHit.offset );
+            sceVu0CopyVector( bodyHit.pos, pos );
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBoss03Leaf::Main
 ================
 */
-#ifdef NON_MATCHING // 0048ee80 Main__12ccBoss03LeafFv
 void ccBoss03Leaf::Main()
 {
-    // TODO
+    if ( !exit )
+    {
+        CalcReal( 0 );
+        CalcTargetInfo();
+        if ( stop )
+        {
+            stopCount++;
+            if ( stopCount > 60 )
+            {
+                stopCount = 0;
+                stop = 0;
+            }
+            moveSpd = 0;
+        }
+        else
+        {
+            stopCount = 0;
+        }
+        Think();
+        Action();
+        Move();
+        if ( drawSW )
+        {
+            PreDrawAnm();
+            Draw();
+            DrawAfterImages();
+        }
+        Slave();
+    }
 }
-#endif
 
 /*
 ================
@@ -2457,69 +2505,198 @@ void ccBoss03Leaf::PreDrawAnm()
 ccBoss03Leaf::Affect
 ================
 */
-#ifdef NON_MATCHING // 0048f200 Affect__12ccBoss03LeafFv
 void ccBoss03Leaf::Affect()
 {
-    short p0;                                // v0
-    short hp;                                // s0
-    short mhp;                               // v0
-    // TODO
+    short hp;
+    short mhp;
+    short p0;
+
+    if ( !lockPlayer )
+    {
+        mhp = maxHP;
+        hp = HP;
+        p0 = affectParam[0];
+        switch ( affectType )
+        {
+        case 1:
+        case 3:
+            ccEntryFlyFontNum( 2, p0, pos, 1.4f, 1.5f, -20 );
+            if ( p0 >= 0 )
+            {
+                if ( cheatHP )
+                {
+                    hp -= p0 / 10;
+                    if ( hp < mhp / 2 )
+                    {
+                        hp = mhp / 2;
+                    }
+                }
+                else
+                {
+                    hp -= p0;
+                }
+                if ( hp < 1 )
+                {
+                    hp = 0;
+                    ClearCondition();
+                    ChangeAction( 14, 2, 4 );
+                }
+                else if ( affectType == 1 )
+                {
+                    ChangeAction( ccGetDmgActNum(), 0, 4 );
+                }
+                HP = hp;
+            }
+            break;
+        default:
+            ccBoss::Affect();
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBoss03Leaf::Think
 ================
 */
-#ifdef NON_MATCHING // 0048f3f0 Think__12ccBoss03LeafFv
 void ccBoss03Leaf::Think()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        if ( orderNum )
+        {
+            sceVu0CopyVector( pos, master->pos );
+            sceVu0CopyVector( dirc, master->dirc );
+            OnDraw();
+            m_actCnt = 0;
+            ChangeAction( 19, 3, 4 );
+        }
+        break;
+    case 7:
+        if ( actCount++ > 120 )
+        {
+            OnExit();
+            OffDraw();
+            ChangeAction( 0, 3, 4 );
+        }
+        break;
+    case 14:
+        OnThinkDie();
+        break;
+    case 19:
+        OnThinkDrop();
+        break;
+    case 21:
+        OnThinkFire();
+        break;
+    case 22:
+        OnThinkCountDown();
+        break;
+    case 23:
+        OnThinkDestroy();
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss03Leaf::DeadEffect
 ================
 */
-#ifdef NON_MATCHING // 0048f5c0 DeadEffect__12ccBoss03LeafFv
 void ccBoss03Leaf::DeadEffect()
 {
-    float p[4];                              // sp+80
-    float param[4];                          // sp+64
-    ccParticleForceFieldParam *ff;           // s2
-    ccParticleGeneratorParam *gen;           // s1
-    ccParticleGenerator *gp;                 // s1
-    // TODO
+    float param[4];
+    float p[4];
+    ccParticleGeneratorParam *gen;
+    ccParticleForceFieldParam *ff;
+    ccParticleGenerator *gp;
+
+    ccSeOn3DNote( 104, pos, 36 );
+    gen = g_leafDeadGen;
+    ff = g_leafDeadFF;
+    gp = new ccParticleGenerator( gen, ff, 0, 0, 0 );
+    sceVu0CopyVector( gp->pos, pos );
+    gp->pTexMod = 108;
+    startParticleGenerator( gp );
+    ccVu0ClearVector( param );
+    param[0] = 0.5f;
+    param[1] = 1.0f;
+    param[3] = 40.0f;
+    sceVu0CopyVector( p, pos );
+    p[2] += 50.0f;
+    ccBossEffAutoSamonRingCreate( p, dirc, param, 195 );
 }
-#endif
 
 /*
 ================
 ccBoss03Leaf::OnThinkDie
 ================
 */
-#ifdef NON_MATCHING // 0048f6e0 OnThinkDie__12ccBoss03LeafFv
 void ccBoss03Leaf::OnThinkDie()
 {
-    // TODO
+    switch ( actProccess )
+    {
+    case 0:
+        m_exitAlpha = 1.0f;
+        actProccess++;
+        ccDeleteCmnd( this );
+        if ( m_leafMarker.m_bInitAtOnce )
+        {
+            m_leafMarker.m_forbid = 1;
+            ccPauseParticle( m_leafMarker.m_gpSmoke );
+            ccPauseParticle( m_leafMarker.m_gpSmoke2 );
+        }
+        ClearCondition();
+        DeadEffect();
+        break;
+    case 1:
+        m_exitAlpha -= 0.033333335f;
+        if ( m_exitAlpha < 0.0f )
+        {
+            m_exitAlpha = 0.0f;
+            OnExit();
+        }
+        setTransparency = transparency = m_exitAlpha;
+        break;
+    default:
+        actProccess = 1;
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccBoss03Leaf::Init
 ================
 */
-#ifdef NON_MATCHING // 0048f860 Init__12ccBoss03LeafFv
 void ccBoss03Leaf::Init()
 {
-    float vec[4];                            // sp+48
-    // TODO
+    float vec[4];
+
+    ccVu0ClearVector( vec );
+    _GetObjPos( m_objLeaf, pos );
+    pos[2] = 0;
+    sceVu0CopyVector( dirc, master->dirc );
+    sceVu0CopyVector( m_vecRot, dirc );
+    sceVu0UnitMatrix( m_matDrop );
+    vec[2] = dirc[2];
+    sceVu0RotMatrix( m_matDrop, m_matDrop, vec );
+    if ( slaveID & 1 )
+    {
+        anm->SetAnm( ccsc, "ANM_ex31atc1", 0 );
+    }
+    else
+    {
+        anm->SetAnm( ccsc, "ANM_ex31atc0", 0 );
+    }
+    sceVu0CopyMatrix( m_matLeaf, m_objLeaf->lwMatrix );
+    m_bAnmEnd = 0;
+    HP = maxHP;
+    m_bDrop = 1;
+    m_bExplode = 0;
 }
-#endif
 
 /*
 ================
@@ -2604,12 +2781,24 @@ void ccBoss03Leaf::OnExit()
 ccBoss03Leaf::PrepareExplode
 ================
 */
-#ifdef NON_MATCHING // 00490470 PrepareExplode__12ccBoss03LeafFv
 void ccBoss03Leaf::PrepareExplode()
 {
-    // TODO
+    sceVu0UnitMatrix( m_matScale );
+    sceVu0CopyMatrix( m_matExp, m_matScale );
+    m_matScale[0][0] = m_matScale[1][1] = m_matScale[2][2] = 1.5f;
+    m_bPrepareExplode = 1;
+    ccDeleteCmnd( this );
+    m_fShockScale = 1.0f;
+    m_effExp->Init( (ccEffChunk *)ccscEff->GetChunkAdrsF( "EFF_ex31exp2", 0 ) );
+    m_exp.Init();
+    if ( m_leafMarker.m_bInitAtOnce )
+    {
+        m_leafMarker.m_forbid = 1;
+        ccPauseParticle( m_leafMarker.m_gpSmoke );
+        ccPauseParticle( m_leafMarker.m_gpSmoke2 );
+    }
+    ClearCondition();
 }
-#endif
 
 /*
 ================
