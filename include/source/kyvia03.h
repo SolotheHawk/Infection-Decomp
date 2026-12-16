@@ -39,8 +39,30 @@ public:
     ccBossKyvia03( int kLv );
     void LightAtk();
     void SetBPos();
+    // invented name: the point at time t on the spline through p1..p4, t being Btime when it is 0 (retail
+    // inlines it in LightAtk)
+    void SplinePoint( float *out, float *p1, float *p2, float *p3, float *p4, float t )
+    {
+        float b1;
+        float b2;
+        float b3;
+        float b4;
+
+        if ( t == 0.0f )
+        {
+            t = Btime;
+        }
+        b1 = t * t * t * -0.5f + t * t - t * 0.5f;
+        b2 = t * t * t * 1.5f + t * t * -2.5f + 1.0f;
+        b3 = t * 0.5f + ( t * t * t * -1.5f + t * t * 2.0f );
+        b4 = t * t * t * 0.5f - t * t * 0.5f;
+        out[0] = p1[0] * b1 + p2[0] * b2 + p3[0] * b3 + p4[0] * b4;
+        out[1] = p1[1] * b1 + p2[1] * b2 + p3[1] * b3 + p4[1] * b4;
+        out[2] = p1[2] * b1 + p2[2] * b2 + p3[2] * b3 + p4[2] * b4;
+        out[3] = 1.0f;
+    }
     int EntrySlave( int sn, int on );
-    int KyviaMagicDamage( float * );
+    static int KyviaMagicDamage( float * );
     void ThunderboltAtk();
     int CheckDmgSmokeEff();
     void SwitchDeadCheck();
