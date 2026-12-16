@@ -593,7 +593,6 @@ void kyviaCore::Main()
 kyviaCore::Affect
 ================
 */
-#ifdef NON_MATCHING // 004deb50 Affect__9kyviaCoreFv OPEN: 52 of 257 words, register/schedule: case 21 divides maxHP in s1 with no short extension; retail has none, ours adds dsll32/dsra32 (every later branch target shifts by 2)
 void kyviaCore::Affect()
 {
     short hp;
@@ -668,8 +667,8 @@ void kyviaCore::Affect()
             affectType = 0;
             break;
         case 21:
-            HP = mhp / 10;
-            maxHP = mhp / 10;
+            HP = mhp /= 10;
+            maxHP = mhp;
             ccSetBossPP( (ccBossParam *)personality, -1 );
             ( (ccBossParam *)personality )->PPcount = 0;
             break;
@@ -689,7 +688,6 @@ void kyviaCore::Affect()
         }
     }
 }
-#endif
 
 /*
 ================

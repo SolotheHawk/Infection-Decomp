@@ -476,7 +476,6 @@ void kyviaGomora::SetGomoraState( int sta )
 kyviaGomora::Affect
 ================
 */
-#ifdef NON_MATCHING // 004e4550 Affect__11kyviaGomoraFv OPEN: 49 of 223 words, register/schedule: case 21 divides maxHP in s1 with no short extension; retail has none, ours adds dsll32/dsra32 (every later branch target shifts by 2); same wall as kyviaCore::Affect
 void kyviaGomora::Affect()
 {
     short hp;
@@ -536,8 +535,8 @@ void kyviaGomora::Affect()
             affectType = 0;
             break;
         case 21:
-            HP = mhp / 10;
-            maxHP = mhp / 10;
+            HP = mhp /= 10;
+            maxHP = mhp;
             ccSetBossPP( (ccBossParam *)personality, -1 );
             ( (ccBossParam *)personality )->PPcount = 0;
             break;
@@ -557,7 +556,6 @@ void kyviaGomora::Affect()
         }
     }
 }
-#endif
 
 /*
 ================

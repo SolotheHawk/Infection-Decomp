@@ -624,7 +624,6 @@ void ccBoss::Move()
 ccBoss::Affect
 ================
 */
-#ifdef NON_MATCHING // 0045c730 Affect__6ccBossFv OPEN: 51 of 232 words, register/schedule: case 21 sign-extends mhp (dsll32/dsra32) before the divide by 10, retail multiplies s1 directly; every later word shifts by two (kyviaCore::Affect has the same residue)
 void ccBoss::Affect()
 {
     short hp;
@@ -688,7 +687,8 @@ void ccBoss::Affect()
             affectType = 0;
             break;
         case 21:
-            maxHP = HP = mhp / 10;
+            HP = mhp /= 10;
+            maxHP = mhp;
             ccSetBossPP( (ccBossParam *)personality, -1 );
             ( (ccBossParam *)personality )->PPcount = 0;
             break;
@@ -708,7 +708,6 @@ void ccBoss::Affect()
         }
     }
 }
-#endif
 
 /*
 ================
