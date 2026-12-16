@@ -19,6 +19,7 @@
 #include "source/sndlib.h"
 #include "source/world_man.h"
 #include "system/fade.h"
+#include "system/font.h"
 #include "system/libccs2.h"
 #include "system/syshelper.h"
 #include "system/sysdrawenv.h"
@@ -2822,17 +2823,110 @@ void ccBoss03Leaf::OnThinkFire()
 ccBoss03Leaf::OnThinkCountDown
 ================
 */
-#ifdef NON_MATCHING // 0048fd50 OnThinkCountDown__12ccBoss03LeafFv
+#ifdef NON_MATCHING // 0048fd50 OnThinkCountDown__12ccBoss03LeafFv OPEN: 325 of 407 words, size: retail keeps the dead chain of n (10 - x * 10 / 450 / 2 as char, then a bare slti against 11) that no spelling keeps; the font colour load takes a0/a1 where retail has a2/a3
 void ccBoss03Leaf::OnThinkCountDown()
 {
-    float s[4];                              // sp+112
-    float mp[4];                             // sp+96
-    int fp[4];                               // sp+80
-    float offset[4];                         // sp+64
-    float p[4];                              // sp+48
-    char n;                                  // v0
-    ccBoss03 *parent;                        // s0
-    // TODO
+    float p[4];
+    float offset[4];
+    int fp[4];
+    float mp[4];
+    float s[4];
+    char n;
+    ccBoss03 *parent;
+
+    parent = (ccBoss03 *)master;
+    if ( !m_bPrepareExplode && actCount++ >= 0 )
+    {
+        if ( CheckBlink() )
+        {
+            SetBlinkTime( m_expCntr * 30 / 450u );
+            if ( m_bBlink )
+            {
+                n = m_expCntr * 10 / 450 / 2;
+                n = 10 - n;
+            }
+            EntryAfterImageAnm( anm, pos, dirc, &m_eai );
+        }
+        if ( m_blinkBaseTime )
+        {
+            m_expAlphaSpd = ( 100.0f - m_expBaseAlpha ) / m_blinkBaseTime;
+            m_expScaleSpd = 0.5f / m_blinkBaseTime;
+        }
+        if ( m_bBlink )
+        {
+            m_expAlpha -= m_expAlphaSpd;
+            m_expScale -= m_expScaleSpd;
+        }
+        else
+        {
+            m_expAlpha += m_expAlphaSpd;
+            m_expScale += m_expScaleSpd;
+        }
+        if ( m_expScale < 1.0f )
+        {
+            m_expScale = 1.0f;
+        }
+        m_expBaseAlpha += 0.11111111f;
+        if ( m_expBaseAlpha > 50.0f )
+        {
+            m_expBaseAlpha = 50.0f;
+        }
+        if ( m_expAlpha > 100.0f )
+        {
+            m_expAlpha = 100.0f;
+        }
+        else if ( m_expAlpha < m_expBaseAlpha )
+        {
+            m_expAlpha = m_expBaseAlpha;
+        }
+        if ( m_expCntr-- == 0 )
+        {
+            m_expCntr = 0;
+            PrepareExplode();
+            if ( parent->CheckActNum() != 27 )
+            {
+                parent->m_fPrevRise = parent->pos[2];
+                if ( parent->CheckActNum() == 4 )
+                {
+                    parent->m_bPrepareExplodeAll = 1;
+                }
+                else if ( parent->stop || parent->condition.hold )
+                {
+                    parent->m_bPrepareExplodeAll = 1;
+                }
+                else
+                {
+                    parent->m_bExplosion = 1;
+                    parent->moveSpd = 0;
+                    parent->ChangeAction( 27, 3, 4 );
+                    parent->m_bPrepareExplodeAll = 0;
+                }
+            }
+            ccDeleteCmnd( this );
+        }
+    }
+    ccVu0ClearVector( offset );
+    sceVu0CopyVector( p, pos );
+    offset[2] += 100.0f;
+    if ( ccCalcTagPos( p, fp, offset ) )
+    {
+        font->SetType( 1 );
+        SetFontColor( font, 7 );
+        SetFontPos( font, fp[0], fp[1] );
+        font->ctrl |= 0x10;
+        font->MakeSignedNum( 2, ( m_expCntr + 29 ) / 30.0f );
+    }
+    ccVu0ClearVector( offset );
+    ccVu0ClearVector( s );
+    ccVu0ClearVector( mp );
+    sceVu0CopyVector( mp, pos );
+    s[2] = 3.0f;
+    s[1] = 3.0f;
+    s[0] = 3.0f;
+    m_leafMarker.m_transparency = m_expAlpha / 100.0f;
+    sceVu0CopyVector( m_leafMarker.m_pos, mp );
+    sceVu0CopyVector( m_leafMarker.m_scale, s );
+    m_leafMarker.Draw();
 }
 #endif
 
