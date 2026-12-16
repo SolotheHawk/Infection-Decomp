@@ -119,6 +119,13 @@ public:
             _SetLWMatrix();
         }
     }
+    // invented name: the position of the up-to-date lwMatrix, copied to dst (retail inlines it in the Kyvia
+    // bosses' CheckDiscMove, holding the coord across the copy)
+    void GetWorldPos( float *dst )
+    {
+        SetLWMatrix();
+        sceVu0CopyVector( dst, lwMatrix[3] );
+    }
     // invented name: sets the local transparency (retail inlines it: ccEffObj::EndAnm, ccClump::SetTransparency)
     void SetTransparency( float t )
     {

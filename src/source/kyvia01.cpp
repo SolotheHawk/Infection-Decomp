@@ -727,15 +727,129 @@ ccBossKyvia01::CheckDiscMove
 #ifdef NON_MATCHING // 004bae60 CheckDiscMove__13ccBossKyvia01Fv
 void ccBossKyvia01::CheckDiscMove()
 {
-    unsigned int nowFrame;                   // v0
-    float rotZZ;                             // sp+176
-    float offPos[4];                         // sp+160
-    float offSet2[4];                        // sp+144
-    float offSet[4];                         // sp+128
-    float offMat[4][4];                      // sp+64
-    float tempDiscPos[4];                    // sp+48
-    int flg;                                 // v0
-    // TODO
+    unsigned int nowFrame;
+    float rotZZ;
+    float tempDiscPos[4];
+    float offMat[4][4];
+    float offSet[4];
+    float offSet2[4];
+    float offPos[4];
+    int flg;
+
+    coord->GetWorldPos( tempDiscPos );
+    sceVu0AddVector( DiscPos, tempDiscPos, pos );
+    if ( StFlg == 1 )
+    {
+        flg = ( (EVENTAREAB8 *)worldman->eventmap )->IsMove();
+        if ( flg == 0 )
+        {
+            if ( WaitDiscCount == 0 )
+            {
+                ccStartBossBlur( bossBlur );
+                ccSetBossBlurScale( bossBlur, 1.05f );
+                ccSetBossBlurColor( bossBlur, ExARGB );
+                QuakeVector[0] = 20.0f;
+                QuakeVector[1] = 20.0f;
+                QuakeVector[2] = 20.0f;
+                ccSeOn3DNote( 56, pos, 60 );
+                bossCam->SetMode( 6, 0.0f, 0, 0 );
+                bossCam->InitLock = 1;
+                DiscExFlg = 1;
+            }
+            WaitDiscCount++;
+            if ( WaitDiscCount < 21 )
+            {
+                if ( bossCam )
+                {
+                    bossCam->QuakeCam( QuakeVector );
+                }
+                ccSetBossBlurScale( bossBlur, 1.03f );
+            }
+            if ( WaitDiscCount == 21 )
+            {
+                ccSetBossBlurColor( bossBlur, DefaultARGB );
+            }
+            if ( WaitDiscCount == 35 )
+            {
+                ccSetBossBlurScale( bossBlur, 1.01f );
+            }
+            if ( WaitDiscCount == 50 )
+            {
+                StFlg = 0;
+                WaitDiscCount = 0;
+                EntrySlave( 0, 1 );
+                ccSetBossBlurScale( bossBlur, 1.0f );
+            }
+        }
+        else
+        {
+            if ( DiscExFlg )
+            {
+                bossCam->SetMode( 5, 0.0f, 0, 0 );
+                DiscExFlg = 0;
+            }
+            sceVu0CopyVector( offPos, DiscPos );
+            ccVu0ClearVector( offSet );
+            ccVu0ClearVector( offSet2 );
+            sceVu0UnitMatrix( offMat );
+            offSet[1] = 1500.0f;
+            offSet[2] = 500.0f;
+            offSet2[2] = 150.0f;
+            rotZZ = ccGetDirc( offPos, pos );
+            sceVu0RotMatrixZ( offMat, offMat, rotZZ );
+            sceVu0ApplyMatrix( offSet, offMat, offSet );
+            sceVu0AddVector( offSet, offSet, offPos );
+            sceVu0AddVector( offSet2, offSet2, offPos );
+            bossCam->SetFreeCamPosView( offSet, offSet2 );
+            if ( actNum == 0 )
+            {
+                nowFrame = anm->frameNow;
+                if ( nowFrame == 20 || nowFrame == 60 )
+                {
+                    ccSeOn3D( 232, pos );
+                }
+            }
+        }
+    }
+    else if ( SlaveCore->DeadFlg )
+    {
+        if ( DiscLV < DiscMaxLV )
+        {
+            WaitDiscCount++;
+            switch ( WaitDiscCount )
+            {
+            case 1:
+                QuakeVector[0] = 20.0f;
+                QuakeVector[1] = 20.0f;
+                QuakeVector[2] = 20.0f;
+                ccSeOn3DNote( 56, pos, 60 );
+                break;
+            case 41:
+                ccStartBossBlur( bossBlur );
+                break;
+            case 60:
+                StFlg = 1;
+                DiscLV++;
+                WaitDiscCount = 0;
+                ( (EVENTAREAB8 *)worldman->eventmap )->Move();
+                ccEndBossBlur( bossBlur );
+                break;
+            default:
+                if ( WaitDiscCount > 40 )
+                {
+                    if ( bossCam )
+                    {
+                        bossCam->QuakeCam( QuakeVector );
+                    }
+                }
+                break;
+            }
+        }
+        else if ( LiveFlg )
+        {
+            LiveFlg = 0;
+        }
+    }
 }
 #endif
 
@@ -805,12 +919,33 @@ int ccBossKyvia01::KyviaMagicDamage( float * )
 ccBossKyvia01::SetBPos
 ================
 */
-#ifdef NON_MATCHING // 004bb6f0 SetBPos__13ccBossKyvia01Fv
 void ccBossKyvia01::SetBPos()
 {
-    // TODO
+    sceVu0CopyVector( LPoint[0], DiscPos );
+    sceVu0CopyVector( LPoint[1], DiscPos );
+    sceVu0CopyVector( LPoint[2], DiscPos );
+    sceVu0CopyVector( LPoint[3], DiscPos );
+    sceVu0CopyVector( LPoint[4], DiscPos );
+    sceVu0CopyVector( LPoint[5], DiscPos );
+    LPoint[0][0] += ccRandF( 700.0f );
+    LPoint[1][0] += ccRandF( 650.0f );
+    LPoint[2][0] += ccRandF( 520.0f );
+    LPoint[3][0] += ccRandF( 500.0f );
+    LPoint[4][0] += ccRandF( 750.0f );
+    LPoint[5][0] += ccRandF( 650.0f );
+    LPoint[0][1] += ccRandF( 400.0f );
+    LPoint[1][1] += ccRandF( 450.0f );
+    LPoint[2][1] += ccRandF( 590.0f );
+    LPoint[3][1] += ccRandF( 300.0f );
+    LPoint[4][1] += ccRandF( 550.0f );
+    LPoint[5][1] += ccRandF( 400.0f );
+    LPoint[0][2] += ccRandF( 340.0f ) + 300.0f;
+    LPoint[1][2] += ccRandF( 350.0f ) + 300.0f;
+    LPoint[2][2] += ccRandF( 390.0f ) + 300.0f;
+    LPoint[3][2] += fabs( ccRandF( 300.0f ) ) + 100.0;
+    LPoint[4][2] += fabs( ccRandF( 550.0f ) ) + 100.0;
+    LPoint[5][2] += fabs( ccRandF( 400.0f ) ) + 100.0;
 }
-#endif
 
 /*
 ================
