@@ -107,7 +107,9 @@ ccChar::SetBaseParam
 #ifdef NON_MATCHING // 0056b8a0 SetBaseParam__6ccCharFP10ccNpcParam
 void ccChar::SetBaseParam( ccNpcParam *b )
 {
-    // TODO
+    base = &b->base;
+    ClearCondition();
+    condition.dead = 0;
 }
 #endif
 
@@ -119,7 +121,9 @@ ccChar::SetBaseParam
 #ifdef NON_MATCHING // 0056b8e0 SetBaseParam__6ccCharFP14ccGimmickParam
 void ccChar::SetBaseParam( ccGimmickParam *b )
 {
-    // TODO
+    base = &b->base;
+    ClearCondition();
+    condition.dead = 0;
 }
 #endif
 
