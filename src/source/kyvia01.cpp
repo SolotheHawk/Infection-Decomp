@@ -189,7 +189,7 @@ ccBossKyvia01::~ccBossKyvia01()
 ccBossKyvia01::Action
 ================
 */
-#ifdef NON_MATCHING // 004b9640 Action__13ccBossKyvia01Fv
+#ifdef NON_MATCHING // 004b9640 Action__13ccBossKyvia01Fv OPEN: 23 of 609 words, register/schedule: SpdDown argument load order and the $f12 temp of Xrot / 20.0f; float order only partly the uninitialized byte
 void ccBossKyvia01::Action()
 {
     int Note;
@@ -686,7 +686,7 @@ void ccBossKyvia01::SwitchActionPattern()
 ccBossKyvia01::SwitchDeadCheck
 ================
 */
-#ifdef NON_MATCHING // 004bacd0 SwitchDeadCheck__13ccBossKyvia01Fv
+#ifdef NON_MATCHING // 004bacd0 SwitchDeadCheck__13ccBossKyvia01Fv OPEN: 11 of 90 words, register/schedule: t1/t2 swapped
 void ccBossKyvia01::SwitchDeadCheck()
 {
     if ( SlaveCore->kAtkFlg == 2 )
@@ -724,7 +724,7 @@ void ccBossKyvia01::SwitchDeadCheck()
 ccBossKyvia01::CheckDiscMove
 ================
 */
-#ifdef NON_MATCHING // 004bae60 CheckDiscMove__13ccBossKyvia01Fv
+#ifdef NON_MATCHING // 004bae60 CheckDiscMove__13ccBossKyvia01Fv OPEN: 4 of 351 words, schedule: bossCam load vs li of InitLock/DiscExFlg
 void ccBossKyvia01::CheckDiscMove()
 {
     unsigned int nowFrame;
@@ -1106,17 +1106,250 @@ void ccBossKyvia01::HandAtk()
 ccBossKyvia01::LightAtk
 ================
 */
-#ifdef NON_MATCHING // 004bc340 LightAtk__13ccBossKyvia01Fv
+#ifdef NON_MATCHING // 004bc340 LightAtk__13ccBossKyvia01Fv OPEN: 20 of 2753 words, register/schedule: SplinePoint cube t*t*t multiplies operands as t*(t*t) (mul.s f4,f1,f5 vs f5,f1)
 void ccBossKyvia01::LightAtk()
 {
-    ccParticleGenerator *gp;                 // s0
-    float Len;                               // sp+96
-    int i;                                   // s1
-    int Rnd;                                 // v1
-    int charNum;                             // s0
-    ccChar *ch;                              // v0
-    float vec[4];                            // sp+80
-    // TODO
+    ccParticleGenerator *gp;
+    float Len;
+    int charNum;
+    int Rnd;
+    int i;
+    ccChar *ch;
+    float vec[4];
+
+    switch ( actProccess )
+    {
+    case 0:
+        if ( SlaveCore->CoreState == 0 )
+        {
+            ccVu0ClearVector( LOffset );
+            ccVu0ClearVector( MoveTransfer );
+            sceVu0CopyVector( LOffset, pos );
+            LOffset[1] -= 350.0f;
+            LOffset[2] += 650.0f;
+            if ( SlaveCore->GetActNum() != 0 )
+            {
+                SlaveCore->SetCoreState( 8 );
+                actProccess++;
+                bossCam->SetMode( 5, 0.0f, 0, 0 );
+                ccVu0ClearVector( Atk_vec );
+                sceVu0UnitMatrix( Atk_mat );
+                Atk_vec[1] = -350.0f;
+                Z = ccRandF( 0.5f );
+                sceVu0RotMatrixZ( Atk_mat, Atk_mat, Z );
+                sceVu0ApplyMatrix( Atk_vec, Atk_mat, Atk_vec );
+                sceVu0AddVector( Atk_vec, LOffset, Atk_vec );
+                bossCam->SetFreeCamPosView( Atk_vec, LOffset );
+                LockPlayer( 0 );
+            }
+            ccStartBossBlur( bossBlur );
+            ccSetBossBlurColor( bossBlur, ExARGB );
+        }
+        break;
+    case 1:
+        if ( SlaveCore->CoreState == 6 )
+        {
+            actProccess++;
+            ccVu0ClearVector( Atk_vec );
+            Atk_vec[1] = -350.0f;
+            QuakeVector[0] = 10.0f;
+            QuakeVector[1] = 10.0f;
+            QuakeVector[2] = 10.0f;
+        }
+        break;
+    case 2:
+        actProccess++;
+        this->gp = new ccParticleGenerator( &KyviaGenerator[0], &KyviaGeneratorForceField[0], 0, 0, 0 );
+        sceVu0CopyVector( this->gp->pos, LOffset );
+        startParticleGenerator( this->gp );
+        charNum = 0;
+        for ( i = 0; i < 3; i++ )
+        {
+            ch = ccPartyManager.memberChar[i];
+            if ( ccCheckTarget( ch ) && ch->HP > 0 )
+            {
+                sceVu0CopyVector( LChar[charNum], ch->pos );
+                charNum++;
+            }
+        }
+        SetBPos();
+        switch ( 3 - charNum )
+        {
+        case 1:
+            Rnd = ccRand() % 2;
+            if ( Rnd != 0 )
+            {
+                sceVu0CopyVector( LChar[2], LChar[0] );
+            }
+            else
+            {
+                sceVu0CopyVector( LChar[2], LChar[1] );
+            }
+            break;
+        case 2:
+            sceVu0CopyVector( LChar[1], LChar[0] );
+            sceVu0CopyVector( LChar[2], LChar[0] );
+            break;
+        }
+        AddTime = 0.04f;
+        SubBtime = -AddTime * 1.5;
+        Btime = 0.0f;
+        ccSeOn3DNote( 191, pos, 60 );
+        break;
+    case 3:
+        bossCam->QuakeCam( QuakeVector );
+        if ( actCount++ == 40 )
+        {
+            actCount = 0;
+            actProccess++;
+            sceVu0RotMatrixX( Atk_mat, Atk_mat, 0.15f );
+        }
+        break;
+    case 4:
+        Len = 2500.0 - fabs( MoveTransfer[1] );
+        if ( Len > 8.0f )
+        {
+            MoveTransfer[1] += Len / 4.0f * -1.0f;
+        }
+        sceVu0ApplyMatrix( vec, Atk_mat, MoveTransfer );
+        sceVu0AddVector( vec, vec, Atk_vec );
+        sceVu0AddVector( vec, LOffset, vec );
+        bossCam->SetFreeCamPosView( vec, LOffset );
+        if ( actCount++ == 30 )
+        {
+            actProccess++;
+            gp = new ccParticleGenerator( &KyviaGenerator[7], &KyviaGeneratorForceField[10], &KyviaGeneratorForceField[11], 0, 0 );
+            sceVu0CopyVector( gp->pos, LOffset );
+            startParticleGenerator( gp );
+            ccSeOn3DNote( 192, pos, 60 );
+            ccSeOn3DNote( 61, pos, 48 );
+            for ( i = 0; i < 3; i++ )
+            {
+                Bgp[i] = 0;
+                Bgp2[i] = 0;
+                sceVu0CopyVector( LBpos[i], LOffset );
+                sceVu0CopyVector( LBposSub[i], LOffset );
+                Bgp[i] = new ccParticleGenerator( &KyviaGenerator[5], &KyviaGeneratorForceField[1], 0, 0, 0 );
+                Bgp[i]->SyncPos( LBpos[i] );
+                startParticleGenerator( Bgp[i] );
+                Bgp2[i] = new ccParticleGenerator( &KyviaGenerator[5], &KyviaGeneratorForceField[8], 0, 0, 0 );
+                Bgp2[i]->SyncPos( LBposSub[i] );
+                startParticleGenerator( Bgp2[i] );
+                actCount = 0;
+            }
+        }
+        break;
+    case 5:
+        if ( actCount++ < 10 )
+        {
+            bossCam->QuakeCam( QuakeVector );
+        }
+        if ( Btime > 1.0f )
+        {
+            timeMode++;
+            if ( timeMode == 3 )
+            {
+                AddTime = 2.0f * AddTime;
+            }
+            Btime = 0.0f;
+            SubBtime = -AddTime * 1.5;
+        }
+        switch ( timeMode )
+        {
+        case 1:
+            SplinePoint( LBpos[0], LOffset, LOffset, LPoint[0], LPoint[3], Btime );
+            SplinePoint( LBpos[1], LOffset, LOffset, LPoint[1], LPoint[4], Btime );
+            SplinePoint( LBpos[2], LOffset, LOffset, LPoint[2], LPoint[5], Btime );
+        if ( SubBtime > 0.0f )
+        {
+                SplinePoint( LBposSub[0], LOffset, LOffset, LPoint[0], LPoint[3], SubBtime );
+                SplinePoint( LBposSub[1], LOffset, LOffset, LPoint[1], LPoint[4], SubBtime );
+                SplinePoint( LBposSub[2], LOffset, LOffset, LPoint[2], LPoint[5], SubBtime );
+        }
+            break;
+        case 2:
+            SplinePoint( LBpos[0], LOffset, LPoint[0], LPoint[3], LChar[0], Btime );
+            SplinePoint( LBpos[1], LOffset, LPoint[1], LPoint[4], LChar[1], Btime );
+            SplinePoint( LBpos[2], LOffset, LPoint[2], LPoint[5], LChar[2], Btime );
+        if ( SubBtime > 0.0f )
+        {
+                SplinePoint( LBposSub[0], LOffset, LPoint[0], LPoint[3], LChar[0], SubBtime );
+                SplinePoint( LBposSub[1], LOffset, LPoint[1], LPoint[4], LChar[1], SubBtime );
+                SplinePoint( LBposSub[2], LOffset, LPoint[2], LPoint[5], LChar[2], SubBtime );
+        }
+            break;
+        case 3:
+            SplinePoint( LBpos[0], LPoint[0], LPoint[3], LChar[0], LChar[0], Btime );
+            SplinePoint( LBpos[1], LPoint[1], LPoint[4], LChar[1], LChar[1], Btime );
+            SplinePoint( LBpos[2], LPoint[2], LPoint[5], LChar[2], LChar[2], Btime );
+        if ( SubBtime > 0.0f )
+        {
+                SplinePoint( LBposSub[0], LPoint[0], LPoint[3], LChar[0], LChar[0], SubBtime );
+                SplinePoint( LBposSub[1], LPoint[1], LPoint[4], LChar[1], LChar[1], SubBtime );
+                SplinePoint( LBposSub[2], LPoint[2], LPoint[5], LChar[2], LChar[2], SubBtime );
+        }
+            break;
+        case 4:
+            timeMode = 1;
+            for ( i = 0; i < 3; i++ )
+        {
+                if ( Bgp[i] )
+                {
+                    Bgp[i]->ParticleKill();
+                }
+                if ( Bgp2[i] )
+                {
+                    Bgp2[i]->ParticleKill();
+                }
+                ch = ccPartyManager.memberChar[i];
+                if ( ccCheckTarget( ch ) && ch->HP > 0 )
+                {
+                    this->gp = new ccParticleGenerator( &KyviaGenerator[3], &KyviaGeneratorForceField[12], &KyviaGeneratorForceField[3], 0, 0 );
+                    sceVu0CopyVector( this->gp->pos, LBpos[i] );
+                    startParticleGenerator( this->gp );
+                }
+        }
+        actProccess++;
+            break;
+        }
+        Btime += AddTime;
+        SubBtime += AddTime;
+        break;
+    case 6:
+        for ( i = 0; i < 3; i++ )
+        {
+            ch = ccPartyManager.memberChar[i];
+            if ( ccCheckTarget( ch ) && ch->HP > 0 )
+            {
+                ccBossSkillDamage( CORE_THIS, ch, 32 );
+            }
+        }
+        actProccess++;
+        actCount = 0;
+        ccSeOn3DNote( 35, pos, 60 );
+        ccSeOn3DNote( 56, pos, 60 );
+        break;
+    case 7:
+        bossCam->QuakeCam( QuakeVector );
+        if ( actCount++ == 30 )
+        {
+            actProccess++;
+        }
+        break;
+    case 8:
+        bossCam->SetMode( 6, 0.0f, 0, 0 );
+        ccSetBossBlurColor( bossBlur, DefaultARGB );
+        SlaveCore->SetCoreState( 7 );
+        actProccess++;
+        break;
+    case 9:
+        if ( SlaveCore->FadeCheck() )
+        {
+            ChangeAction( 0, 1, 4 );
+            UnlockPlayer();
+        }
+        break;
+    }
 }
 #endif
 
