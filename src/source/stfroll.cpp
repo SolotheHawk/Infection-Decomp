@@ -319,7 +319,7 @@ void ccThStaffRollCtrl::_BGOnly()
 ccThStaffRollLine::ccThStaffRollLine
 ================
 */
-#ifdef NON_MATCHING // 00413860 __ct__17ccThStaffRollLineFv OPEN: 44 of 44 words, inline/call set: retail expands the kanji constructor inline (__ct__8ccSprite then Init(3,16)); the implicit ccKanji constructor expands differently here, the same open problem as loaddisp.cpp
+#ifdef NON_MATCHING // 00413860 __ct__17ccThStaffRollLineFv OPEN: 8 of 44 words, register/schedule or referent: with the inline ccKanji constructor retail stores sysLayer through a register loaded after the 3 constant, this build loads it first
 ccThStaffRollLine::ccThStaffRollLine()
 {
     m_x = 0;
@@ -388,7 +388,7 @@ void ccThStaffRollLine::Init()
 ccThStaffRollLine::SetLink
 ================
 */
-#ifdef NON_MATCHING // 00413bb0 SetLink__17ccThStaffRollLineFP8ccSRData OPEN: 56 of 68 words, inline/call set: retail builds the two member kanji inline (4 calls more); the implicit ccKanji construction of LINKELEMENT_T is not reproduced
+#ifdef NON_MATCHING // 00413bb0 SetLink__17ccThStaffRollLineFP8ccSRData OPEN: 31 of 70 words, control flow: retail builds the two member kanji inline; the LINKELEMENT_T construction still differs in branch layout and size
 void ccThStaffRollLine::SetLink( ccSRData *data )
 {
     LINKELEMENT_T *link;
