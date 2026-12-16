@@ -398,6 +398,7 @@ public:
     // inline constructors (retail has no out-of-line copy); a clump's object takes its index and its
     // succession from the chunk its table names (bodies in libcc3d.cpp)
     ccObj() {}
+    ccObj( ccObjChunk *chunk ) { Init( chunk, 0, 0 ); }
     ccObj( ccObj &src );
     ccObj( ccCoordChunk *own, ccObjChunk *chunk, ccCoord **boneObjTbl, unsigned int boneObjNum );
     void Init( ccObjChunk *chunk, ccCoord * *boneObjTbl, unsigned int boneObjNum );

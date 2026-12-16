@@ -3169,25 +3169,25 @@ void ccBoss03Leaf::SetBlinkTime( unsigned int t )
 ccBoss03LeafExplode::ccBoss03LeafExplode
 ================
 */
-#ifdef NON_MATCHING // 00490d30 __ct__19ccBoss03LeafExplodeFv OPEN: unwritten (scaffold locals only)
 ccBoss03LeafExplode::ccBoss03LeafExplode()
 {
-    ccStream *ccs;                           // s0
-    // TODO
+    ccStream *ccs;
+
+    ccs = ccStream::GetCCSAdrs( "xeffect" );
+    m_eff = new ccEffObj( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_ex31exp2", 0 ) );
+    m_exp = new ccObj( (ccObjChunk *)ccs->GetChunkAdrsF( "OBJ_ex31exp1", 0 ) );
 }
-#endif
 
 /*
 ================
 ccBoss03LeafExplode::~ccBoss03LeafExplode
 ================
 */
-#ifdef NON_MATCHING // 00490e40 __dt__19ccBoss03LeafExplodeFv OPEN: unwritten (scaffold locals only)
 ccBoss03LeafExplode::~ccBoss03LeafExplode()
 {
-    // TODO
+    delete m_eff;
+    delete m_exp;
 }
-#endif
 
 /*
 ================
@@ -3235,17 +3235,14 @@ void ccBoss03LeafExplode::SetMatrix_PosRotZYX( float *_pos, float *_rot )
 ccBoss03LaserShock::ccBoss03LaserShock
 ================
 */
-#ifdef NON_MATCHING // 00491280 __ct__18ccBoss03LaserShockFv OPEN: 45 of 44 words, inline/call set: retail allocates, fetches the chunk, constructs and Init()s the effect object before storing it in eff (a missing helper)
 ccBoss03LaserShock::ccBoss03LaserShock()
 {
     m_ccs = ccStream::GetCCSAdrs( "xeffect" );
     obj = 0;
     eff = 0;
     transparency = 1.0f;
-    eff = new ccEffObj;
-    eff->Init( (ccEffChunk *)m_ccs->GetChunkAdrsF( "EFF_ex31les2", 0 ) );
+    eff = new ccEffObj( (ccEffChunk *)m_ccs->GetChunkAdrsF( "EFF_ex31les2", 0 ) );
 }
-#endif
 
 /*
 ================
