@@ -232,6 +232,13 @@ static inline void _ShiftLeafPos( ccBoss *ch )
     sceVu0CopyVector( ch->posP, tposP );
 }
 
+// invented name: replaces a coordinate's local matrix and marks its world matrix stale
+static inline void _SetCoordMatrix( ccCoord *c, float (*m)[4] )
+{
+    sceVu0CopyMatrix( c->matrix, m );
+    c->matCalcSW = 1;
+}
+
 // invented name: the world position of an object (retail inlines it where a boss reads one)
 static inline void _GetObjPos( ccObj *ob, float *p )
 {
@@ -3210,14 +3217,59 @@ void ccBoss03LeafExplode::Init()
 ccBoss03LeafExplode::Draw
 ================
 */
-#ifdef NON_MATCHING // 00490f30 Draw__19ccBoss03LeafExplodeFv
 int ccBoss03LeafExplode::Draw()
 {
-    float vec[4];                            // sp+144
-    float mat[4][4];                         // sp+80
-    // TODO
+    float mat[4][4];
+    float vec[4];
+
+    m_stEff.scale += m_stEff.scaleSpd;
+    if ( m_stEff.scale >= m_stEff.scaleMax )
+    {
+        m_stEff.alpha += m_stEff.alphaSpd;
+    }
+    if ( m_stEff.alpha > 1.0f )
+    {
+        m_stEff.alpha = 1.0f;
+    }
+    else if ( m_stEff.alpha < 0 )
+    {
+        m_stEff.alpha = 0;
+    }
+    sceVu0UnitMatrix( mat );
+    sceVu0CopyVector( vec, pos );
+    vec[2] += 100.0f;
+    mat[0][0] = mat[1][1] = mat[2][2] = m_stEff.scale;
+    m_eff->eff.transparency = m_stEff.alpha;
+    m_eff->eff.scaleX = m_stEff.scale;
+    m_eff->eff.scaleY = m_stEff.scale;
+    m_eff->SetTransMatrix( vec );
+    m_eff->SetLWMatrix();
+    m_eff->eff.Draw( m_eff->lwMatrix[3], 0 );
+    m_stExp.scale += m_stExp.scaleSpd;
+    if ( m_stExp.scale >= m_stExp.scaleMax )
+    {
+        m_stExp.alpha += m_stExp.alphaSpd;
+    }
+    if ( m_stExp.alpha > 1.0f )
+    {
+        m_stExp.alpha = 1.0f;
+    }
+    else if ( m_stExp.alpha < 0 )
+    {
+        m_stExp.alpha = 0;
+    }
+    mat[0][0] = mat[1][1] = mat[2][2] = m_stExp.scale;
+    m_exp->SetTransMatrix( pos );
+    sceVu0MulMatrix( mat, m_exp->matrix, mat );
+    _SetCoordMatrix( m_exp, mat );
+    m_exp->SetTransparency( m_stExp.alpha );
+    m_exp->Draw( 1.0f );
+    if ( m_stExp.alpha )
+    {
+        return 0;
+    }
+    return 1;
 }
-#endif
 
 /*
 ================
