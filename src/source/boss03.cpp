@@ -6,6 +6,7 @@
 #include "source/calc.h"
 #include "source/camera.h"
 #include "source/effect.h"
+#include "source/enesub.h"
 #include "source/effect2.h"
 #include "source/efftblB.h"
 #include "source/evmng.h"
@@ -187,6 +188,37 @@ inline void ccBoss03::_EntryLeaves( int on )
 static inline void ccPauseParticle( ccParticleGenerator *g )
 {
     g->pauseFlag = 1;
+}
+
+// invented name: resumes a particle generator
+static inline void ccResumeParticle( ccParticleGenerator *g )
+{
+    g->pauseFlag = 0;
+}
+
+// invented name: shifts a leaf sideways in player space (the side by its slave
+// ID) and stores the shifted player-space position in posP
+static inline void _ShiftLeafPos( ccBoss *ch )
+{
+    float tposP[4];
+    float offset[4];
+    float dist;
+
+    ccVu0ClearVector( offset );
+    if ( ch->CheckSlaveID() & 1 )
+    {
+        dist = 137.6f;
+    }
+    else
+    {
+        dist = -137.6f;
+    }
+    offset[0] = dist * cosf( ch->dirc[2] );
+    offset[1] = dist * sinf( ch->dirc[2] );
+    ccTransPosW2P( tposP, ch->pos );
+    sceVu0AddVector( tposP, tposP, offset );
+    ccTransPosP2W( ch->pos, tposP );
+    sceVu0CopyVector( ch->posP, tposP );
 }
 
 // invented name: the world position of an object (retail inlines it where a boss reads one)
@@ -2731,13 +2763,45 @@ void ccBoss03Leaf::Init()
 ccBoss03Leaf::OnThinkDrop
 ================
 */
-#ifdef NON_MATCHING // 0048f9f0 OnThinkDrop__12ccBoss03LeafFv
 void ccBoss03Leaf::OnThinkDrop()
 {
-    float p[4];                              // sp+48
-    // TODO
+    float p[4];
+
+    if ( anmStatus )
+    {
+        SetBlinkTime( 30 );
+        m_expCntr = 450;
+        m_expAlpha = 0;
+        m_expBaseAlpha = 0;
+        m_expAlphaSpd = 100.0f / m_expCntr;
+        m_actCnt = 0;
+        m_bPrepareExplode = 0;
+        m_expScale = 1.0f;
+        m_expScaleSpd = 1.0f / m_expCntr;
+        SetBlinkTime( 30 );
+        ChangeAction( 22, 3, 4 );
+        _ShiftLeafPos( this );
+        sceVu0CopyVector( bodyHit.pos, pos );
+        sceVu0CopyVector( p, pos );
+        if ( CheckSlaveID() & 1 )
+        {
+            anm->SetAnm( ccsc, "ANM_ex31lea1", 0 );
+        }
+        else
+        {
+            anm->SetAnm( ccsc, "ANM_ex31lea0", 0 );
+        }
+        ccEnemyEffDust( p, 30, 4.0f );
+        ccSeOn3DNote( 56, pos, 72 );
+        if ( m_leafMarker.m_bInitAtOnce )
+        {
+            m_leafMarker.m_forbid = 0;
+            ccResumeParticle( m_leafMarker.m_gpSmoke );
+            ccResumeParticle( m_leafMarker.m_gpSmoke2 );
+        }
+        ccEntryCmnd( this );
+    }
 }
-#endif
 
 /*
 ================
