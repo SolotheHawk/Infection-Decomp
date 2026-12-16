@@ -704,12 +704,34 @@ void ccBossKyvia02::SwitchActionPattern()
             AtkPatMode++;
             break;
         case 2:
-            ChangeAction( 4, 0, 4 );
+            if ( DiscLV != DiscMaxLV )
+            {
+                ChangeAction( 6, 0, 4 );
+                ThunderType = 0;
+            }
+            else
+            {
+                ChangeAction( 4, 0, 4 );
+            }
             AtkPatMode++;
             break;
         case 3:
-            ChangeAction( 5, 0, 4 );
-            AtkPatMode = 1;
+            if ( DiscLV != DiscMaxLV )
+            {
+                ChangeAction( 6, 0, 4 );
+                ThunderType = 1;
+                AtkPatMode = 1;
+            }
+            else
+            {
+                ChangeAction( 5, 0, 4 );
+                AtkPatMode++;
+            }
+            break;
+        case 4:
+            ChangeAction( 6, 0, 4 );
+            ThunderType = 2;
+            AtkPatMode = 2;
             break;
         }
         SlaveCore->kAtkFlg = 0;
