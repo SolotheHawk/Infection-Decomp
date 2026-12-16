@@ -3,9 +3,9 @@
 #include "source/acces.h"
 #include "source/filelib.h"
 #include "source/stream.h"
-#include "source/camera.h"
 #include "source/sdmng.h"
 #include "source/mother.h"
+#include "source/namemsg.h"
 #include "source/sndlib.h"
 #include "source/evmng.h"
 #include "system/sprite.h"
@@ -15,17 +15,22 @@
 #include "system/sysview.h"
 #include "system/thread.h"
 
+#ifdef NON_MATCHING
+// stand-ins for inline members retail expands (invented names): ccSaveData::SetWallpaper, ::CheckWallpaper,
+// ::GetEventStatus (sdmng.h) and ccTscb::SetParam (thread.h); a free function orders its arguments like the
+// member would
 static inline void SetWallpaper( ccSaveData *sd, int n ) { sd->dtWallpaper = n; }
 static inline int CheckWallpaper( ccSaveData *sd, int n ) { return sd->dtWallpaperList[n / 32] & ( 1 << ( n % 32 ) ); }
-
 static inline char GetEventStatus( ccSaveData *sd, int n ) { return sd->eventStatus[n]; }
 static inline void SetParam( ccTscb *t, int n, int v ) { t->param[n] = v; }
+#endif
 
 /*
 ================
 Acces_control::MainAcces_control
 ================
 */
+#ifdef NON_MATCHING // 00403c40 MainAcces_control__13Acces_controlFv OPEN: 1 of 66 words, control flow: retail branches case 2 to the break that ends case 1 (+0xa8), the compiler threads it to the end (+0xec) whatever the case 1 and case 2 bodies are
 int Acces_control::MainAcces_control()
 {
     switch ( Accesmode )
@@ -62,6 +67,7 @@ int Acces_control::MainAcces_control()
     }
     return Accesmode;
 }
+#endif
 
 /*
 ================
@@ -322,6 +328,7 @@ void Acces_control::WallList()
 Acces_control::TimeAlphaCurDraw
 ================
 */
+#ifdef NON_MATCHING // 00404860 TimeAlphaCurDraw__13Acces_controlFiii OPEN: 4 of 133 words, register/schedule: retail holds tp1 in a2, ours in a0 (no declaration order changes it)
 void Acces_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
 {
     int Sw;
@@ -363,6 +370,7 @@ void Acces_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
     mask->SendPacket();
     SetSpriteAlpha( mask, 128 );
 }
+#endif
 
 /*
 ================
@@ -519,6 +527,7 @@ void Acces_control::PhantomDrawBack()
 Acces_control::SetLength
 ================
 */
+#ifdef NON_MATCHING // 00404f20 SetLength__13Acces_controlFv OPEN: 3 of 104 words, register/schedule: retail loads WallNumber before Numremit for the (Numremit << 4) / (WallNumber << 4) ratio, ours loads Numremit first; the debug info records locals T and h that the code never uses
 void Acces_control::SetLength()
 {
     float Len;
@@ -554,6 +563,7 @@ void Acces_control::SetLength()
     SetSpritePos( scrmask, 12.0f, 135.0f );
     scrmask->MakePacket( 0, 1 );
 }
+#endif
 
 /*
 ================
