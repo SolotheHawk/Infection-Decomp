@@ -2991,12 +2991,84 @@ void ccBoss03Leaf::PrepareExplode()
 ccBoss03Leaf::Order
 ================
 */
-#ifdef NON_MATCHING // 004905d0 Order__12ccBoss03LeafFi
+#ifdef NON_MATCHING // 004905d0 Order__12ccBoss03LeafFi OPEN: 23 of 406 words, register/schedule: case 28 keeps 1.0f in $f1 across the anmChunk loads, ours loads it after (the 1.0f of m_transparency is shared in retail)
 void ccBoss03Leaf::Order( int n )
 {
-    float lpos[4];                           // sp+64
-    ccParticleForceFieldParam *ff;           // s1
-    // TODO
+    float lpos[4];
+    ccParticleForceFieldParam *ff;
+
+    orderNum = n;
+    switch ( n )
+    {
+    case 24:
+        m_actCnt = 0;
+        ChangeAction( 19, 3, 4 );
+        Init();
+        ccSeOn3DNote( 169, pos, 50 );
+        m_leafMarker.InitAtOnce();
+        sceVu0CopyVector( m_leafMarker.m_pos, pos );
+        setTransparency = transparency = 1.0f;
+        break;
+    case 25:
+        SetBlinkTime( 30 );
+        m_expCntr = 450;
+        m_expAlpha = 0;
+        m_expBaseAlpha = 0;
+        m_expAlphaSpd = 100.0f / m_expCntr;
+        m_actCnt = 0;
+        m_bPrepareExplode = 0;
+        m_expScale = 1.0f;
+        m_expScaleSpd = 1.0f / m_expCntr;
+        SetBlinkTime( 30 );
+        ChangeAction( 22, 3, 4 );
+        break;
+    case 26:
+        m_actCnt = 0;
+        m_bExplode = 1;
+        PrepareExplode();
+        ChangeAction( 21, 3, 4 );
+        ccSeOnNote( 35, 53 );
+        ccSeOn( 56 );
+        break;
+    case 27:
+        if ( m_charge && ccCheckParticleGenerator( m_charge ) )
+        {
+            m_charge->ParticleKill();
+            m_charge = 0;
+        }
+        if ( m_leafMarker.m_bInitAtOnce )
+        {
+            m_leafMarker.m_forbid = 1;
+            ccPauseParticle( m_leafMarker.m_gpSmoke );
+            ccPauseParticle( m_leafMarker.m_gpSmoke2 );
+        }
+        OnExit();
+        break;
+    case 28:
+        Init();
+        m_transparency = 1.0f;
+        m_transSpd = 1.0f / anm->anmChunk->frameMax;
+        ChangeAction( 23, 3, 4 );
+        break;
+    case 29:
+        ff = g_energyChargeForceField;
+        if ( m_charge && ccCheckParticleGenerator( m_charge ) )
+        {
+            m_charge->ParticleKill();
+        }
+        _GetObjPos( m_objLeaf, lpos );
+        m_charge = new ccParticleGenerator( &g_energyChargeGenerator[1], &ff[0], &ff[3], 0, 0 );
+        sceVu0CopyVector( m_charge->pos, lpos );
+        startParticleGenerator( m_charge );
+        break;
+    case 30:
+        if ( m_charge && ccCheckParticleGenerator( m_charge ) )
+        {
+            m_charge->ParticleKill();
+            m_charge = 0;
+        }
+        break;
+    }
 }
 #endif
 
