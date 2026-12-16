@@ -15,6 +15,11 @@
 #include "system/sysview.h"
 #include "system/thread.h"
 
+static inline void SetWallpaper( ccSaveData *sd, int n ) { sd->dtWallpaper = n; }
+static inline int CheckWallpaper( ccSaveData *sd, int n ) { return sd->dtWallpaperList[n / 32] & ( 1 << ( n % 32 ) ); }
+
+static inline void SetParam( ccTscb *t, int n, int v ) { t->param[n] = v; }
+
 /*
 ================
 Acces_control::MainAcces_control
@@ -239,13 +244,39 @@ void Acces_control::DelData()
 Acces_control::AddWallList
 ================
 */
-#ifdef NON_MATCHING // 004044f0 AddWallList__13Acces_controlFv OPEN: unwritten (empty body): appends to wallList, an MSL vector whose element type is not recovered
-void Acces_control::AddWallList() /* from the debug info: check the parameter types */
+#ifdef NON_MATCHING // 004044f0 AddWallList__13Acces_controlFv MATCH-PENDING: R17, stand-in helper CheckWallpaper for the inline ccSaveData member that tests a wallpaper bit (retail loads saveData before the index)
+void Acces_control::AddWallList()
 {
-    int ListNo;                              // s1
-    int checkListNo;                         // s0
-    int Flg;                                 // v0
-    // TODO
+    int checkListNo;
+    int ListNo;
+    int Flg;
+
+    checkListNo = 0;
+    ListNo = 0;
+    for ( ;; )
+    {
+        if ( strncmp( WallTbl[checkListNo].title, "NULL", 5 ) == 0 )
+        {
+            break;
+        }
+        if ( checkListNo != ORIGINAL_WALL_1 && checkListNo != ORIGINAL_WALL_2 && checkListNo != ORIGINAL_WALL_3 )
+        {
+            Flg = CheckWallpaper( saveData, ListNo );
+            if ( Flg )
+            {
+                wallList.push_back( &WallTbl[checkListNo] );
+                WallNumber = wallList.size();
+            }
+            ListNo++;
+        }
+        checkListNo++;
+    }
+    wallList.push_back( &WallTbl[ORIGINAL_WALL_1] );
+    WallNumber = wallList.size();
+    wallList.push_back( &WallTbl[ORIGINAL_WALL_2] );
+    WallNumber = wallList.size();
+    wallList.push_back( &WallTbl[ORIGINAL_WALL_3] );
+    WallNumber = wallList.size();
 }
 #endif
 
@@ -325,12 +356,49 @@ void Acces_control::CheckPhantomWall( WallData *Data ) /* from the debug info: c
 Acces_control::ChangeWall
 ================
 */
-#ifdef NON_MATCHING // 00404c70 ChangeWall__13Acces_controlFv OPEN: unwritten (empty body): indexes wallList (the vector accessor), whose element type is not recovered
-int Acces_control::ChangeWall() /* from the debug info: check the parameter types */
+#ifdef NON_MATCHING // 00404c70 ChangeWall__13Acces_controlFv MATCH-PENDING: R17, stand-in helpers SetWallpaper and SetParam for inline members of ccSaveData and ccTscb (retail loads the value before the object)
+int Acces_control::ChangeWall()
 {
-    ccStream *Backccsc;                      // v0
-    WallData *NewWall;                       // s0
-    // TODO
+    ccStream *Backccsc;
+    WallData *NewWall;
+
+    NewWall = wallList.at( listNO );
+    switch ( wallProccess )
+    {
+    case 0:
+        if ( NewWall->No != OldWall->No )
+        {
+            pushflg = 0;
+            pushcnt = 0;
+            tscb = ccStartThread( (void (*)(void *))ccThWallLoad, 2, 0x800 );
+            tscb->param[0] = 0;
+            SetParam( tscb, 1, (int)NewWall->Wall );
+            wallProccess++;
+        }
+        else
+        {
+            return 0;
+        }
+        break;
+    case 1:
+        if ( tscb->param[0] != 0 )
+        {
+            ccDeleteThread( tscb );
+            Backccsc = ccStream::GetCCSAdrs( NewWall->name );
+            ScrBack->SetAnm( Backccsc, NewWall->AnmName, 0 );
+            ScrBack->Animate();
+            SetWallpaper( saveData, NewWall->No );
+            CheckPhantomWall( NewWall );
+            wallProccess++;
+        }
+        break;
+    case 2:
+        ccFileListDeleteOne( OldWall->Wall );
+        OldWall = NewWall;
+        wallProccess = 0;
+        return 0;
+    }
+    return 1;
 }
 #endif
 
@@ -392,51 +460,138 @@ void Acces_control::PhantomDrawBack()
 Acces_control::SetLength
 ================
 */
-#ifdef NON_MATCHING // 00404f20 SetLength__13Acces_controlFv OPEN: unwritten (empty body): not attempted in this pass
-void Acces_control::SetLength() /* from the debug info: check the parameter types */
+void Acces_control::SetLength()
 {
-    float Len;                               // $f2
-    float moveY;                             // $f1
-    float y;                                 // sp+32
-    float x;                                 // $f3
-    float Temp;                              // $f2
-    float T;                                 // sp+32
-    float h;                                 // sp+32
-    // TODO
+    float Len;
+    float moveY;
+    float y;
+    float x;
+    float Temp;
+
+    Temp = scrsize.hi * ( (float)( Numremit << 4 ) / (float)( WallNumber << 4 ) );
+    if ( Temp > scrsize.hi )
+    {
+        Temp = scrsize.hi;
+    }
+    SetSpriteUV( scrmask, 0, 23 );
+    SetSpriteSrcSize( scrmask, 7, 7 );
+    SetSpriteDrawSize( scrmask, scrsize.wid, Temp );
+    x = laysize.wid - scrsize.wid;
+    moveY = ( scrsize.hi - Temp ) / (float)( WallNumber - Numremit );
+    Len = scrsize.hi - Temp;
+    if ( MinMax == WallNumber - Numremit )
+    {
+        y = scrsize.y + Len;
+    }
+    else
+    {
+        y = scrsize.y + moveY * (float)MinMax;
+    }
+    SetSpritePos( scrmask, x, y );
+    scrmask->MakePacket( 0, 1 );
+    SetSpriteUV( scrmask, 0, 23 );
+    SetSpriteSrcSize( scrmask, 7, 7 );
+    SetSpriteDrawSize( scrmask, laysize.wid - 21.0f, 2.0f );
+    SetSpritePos( scrmask, 12.0f, 135.0f );
+    scrmask->MakePacket( 0, 1 );
 }
-#endif
 
 /*
 ================
 Acces_control::WriteList
 ================
 */
-#ifdef NON_MATCHING // 004050c0 WriteList__13Acces_controlFv OPEN: unwritten (empty body): writes wallList, an MSL vector whose element type is not recovered
-void Acces_control::WriteList() /* from the debug info: check the parameter types */
+void Acces_control::WriteList()
 {
-    WallData * *theIterator;                 // s2
-    int csr;                                 // s1
-    char colorfrom[20];                      // sp+128
-    char colortitle[34];                     // sp+80
-    int n;                                   // s0
-    int counter;                             // v0
-    // TODO
+    int n = 0;
+    char colortitle[34] = "";
+    char colorfrom[20] = "";
+    int csr = 0;
+    int counter = 0;                         // the debug info records it; nothing reads it
+    WallData **theIterator;
+
+    strcpy( colortitle, "#G" );
+    strcpy( colorfrom, "#G" );
+    for ( theIterator = wallList.begin() + MinMax; theIterator != wallList.end(); theIterator++ )
+    {
+        TempWall = *theIterator;
+        if ( listNO == n + MinMax )
+        {
+            strcat( colortitle, TempWall->title );
+            SetSpritePosInt( &kanji[n], 32, n * 17 + 3 );
+            kanji[n].Disp( colortitle, -1, 1.0f, 1.0f );
+            csr = n * 17 + 7;
+            SetSpritePos( &kanji[WallNumber], 18.0f, 165.0f );
+            kanji[WallNumber].Disp( TempWall->comment, -1, 1.0f, 1.0f );
+            SetSpritePos( &kanji[WallNumber] + 1, 18.0f, 186.0f );
+            ( &kanji[WallNumber] + 1 )->Disp( ccKanjiStrSeparate( TempWall->comment, 1 ), -1, 1.0f, 1.0f );
+        }
+        else
+        {
+            SetSpritePosInt( &kanji[n], 32, n * 17 + 3 );
+            kanji[n].Disp( TempWall->title, -1, 1.0f, 1.0f );
+        }
+        n++;
+        if ( n == Numremit )
+        {
+            break;
+        }
+    }
+    TimeAlphaCurDraw( 20, csr + 3, 0 );
 }
-#endif
 
 /*
 ================
 Acces_control::ListMove
 ================
 */
-#ifdef NON_MATCHING // 004053d0 ListMove__13Acces_controlFv OPEN: unwritten (empty body): moves entries of wallList, an MSL vector whose element type is not recovered
-void Acces_control::ListMove() /* from the debug info: check the parameter types */
+void Acces_control::ListMove()
 {
-    int Listremit;                           // a2
-    int SW;                                  // v1
-    // TODO
+    int SW;
+    int Listremit;
+
+    SW = 0;
+    if ( ccSys->pad[0].push & saveData->assignPADcancel )
+    {
+        pushflg = 0;
+        pushcnt = 0;
+    }
+    if ( PadRepeat( 0x1000 ) )
+    {
+        ccSeOn( 6 );
+        listNO--;
+        SW = 2;
+        if ( listNO < 0 )
+        {
+            listNO = WallNumber - 1;
+            MinMax = listNO - Numremit + 1;
+            if ( MinMax < 0 )
+            {
+                MinMax = 0;
+            }
+        }
+    }
+    else if ( PadRepeat( 0x4000 ) )
+    {
+        ccSeOn( 6 );
+        listNO++;
+        SW = 1;
+        if ( listNO > WallNumber - 1 )
+        {
+            listNO = 0;
+            MinMax = 0;
+        }
+    }
+    Listremit = WallNumber - ( MinMax + Numremit );
+    if ( shiftRemit < listNO - MinMax && SW == 1 && Listremit > 0 )
+    {
+        MinMax++;
+    }
+    if ( SW == 2 && MinMax > 0 && listNO - UpRemit < MinMax )
+    {
+        MinMax--;
+    }
 }
-#endif
 
 // __sinit_acces.cpp: the compiler's static initializer for this unit's globals
 

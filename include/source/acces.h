@@ -8,6 +8,7 @@
 
 #include "source/desktop.h"
 #include "system/mslvector.h"
+#include "system/system.h"
 
 class ccLayer;
 class ccAnm;
@@ -36,6 +37,9 @@ public:
     void WriteList();
     void ListMove();
     static void ccThWallLoad( void *tscbtemp );
+    // invented name: a pad direction with key repeat (a press, then every few frames while held), expanded
+    // wherever the cursor is moved
+    bool PadRepeat( int btn );
 
     std::vector<WallData> wallList;              // 0x00
     int pushflg;                                 // 0x0c
@@ -69,5 +73,35 @@ public:
     WallData *OldWall;                           // 0xd8
     ccTscb *tscb;                                // 0xdc
 };
+
+inline bool Acces_control::PadRepeat( int btn )
+{
+    if ( ccSys->pad[0].push & btn )
+    {
+        pushflg = 1;
+        return true;
+    }
+    if ( ccSys->pad[0].unpush & btn )
+    {
+        RepeatCount = 30;
+        pushflg = 0;
+        return false;
+    }
+    if ( ccSys->pad[0].repeat & btn )
+    {
+        pushcnt++;
+        if ( pushcnt == RepeatCount )
+        {
+            RepeatCount = 9;
+            pushcnt = 2;
+            return true;
+        }
+    }
+    return false;
+}
+
+// ORIGINAL_WALL_2 and _3 (defined in sdmng.cpp) wait for their declarations in sdmng.h, beside ORIGINAL_WALL_1
+extern int ORIGINAL_WALL_2;
+extern int ORIGINAL_WALL_3;
 
 #endif // ACCES_H
