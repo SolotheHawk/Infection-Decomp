@@ -507,17 +507,18 @@ void ccBossKyvia02::DeadKyviaCam()
 {
     if ( actCount == 70 )
     {
-        ccSetBossBlurColor( bossBlur, ExARGB );
+        ccSetBossBlurColor( bossBlur, 0x50808080 );
+        ccSetBossBlurScale( bossBlur, 1.02f );
         ccVu0ClearVector( LOffset );
         ccVu0ClearVector( MoveTransfer );
         sceVu0CopyVector( LOffset, pos );
         ccVu0ClearVector( Atk_vec );
         sceVu0UnitMatrix( Atk_mat );
         LOffset[1] -= 350.0f;
-        LOffset[2] += 550.0f;
-        Atk_vec[1] = -800.0f;
+        LOffset[2] += 1000.0f;
+        Atk_vec[1] = -900.0f;
         bossCam->SetMode( 5, 0.0f, 0, 0 );
-        Z = -fabs( ccRandF( 1.0f ) );
+        Z = fabs( ccRandF( 1.0f ) );
         sceVu0RotMatrixZ( Atk_mat, Atk_mat, Z );
         sceVu0ApplyMatrix( Atk_vec, Atk_mat, Atk_vec );
         sceVu0AddVector( Atk_vec, LOffset, Atk_vec );
@@ -531,10 +532,10 @@ void ccBossKyvia02::DeadKyviaCam()
         ccVu0ClearVector( Atk_vec );
         sceVu0UnitMatrix( Atk_mat );
         LOffset[1] -= 100.0f;
-        LOffset[2] += 150.0f;
-        Atk_vec[1] -= 1500.0f;
-        Atk_vec[2] += 200.0f;
-        Z = fabs( ccRandF( 0.5f ) ) + 0.2;
+        LOffset[2] += 500.0f;
+        Atk_vec[1] -= 2800.0f;
+        Atk_vec[2] += 1000.0f;
+        Z = -fabs( ccRandF( 1.0f ) );
         sceVu0RotMatrixZ( Atk_mat, Atk_mat, Z );
         sceVu0ApplyMatrix( Atk_vec, Atk_mat, Atk_vec );
         sceVu0AddVector( Atk_vec, LOffset, Atk_vec );
