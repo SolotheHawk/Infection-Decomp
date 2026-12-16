@@ -1243,8 +1243,8 @@ void ccBossKyvia02::LightAtk()
             ccVu0ClearVector( LOffset );
             ccVu0ClearVector( MoveTransfer );
             sceVu0CopyVector( LOffset, pos );
-            LOffset[1] -= 350.0f;
-            LOffset[2] += 650.0f;
+            LOffset[1] -= 550.0f;
+            LOffset[2] += 1200.0f;
             if ( SlaveCore->GetActNum() != 0 )
             {
                 SlaveCore->SetCoreState( 8 );
@@ -1252,7 +1252,7 @@ void ccBossKyvia02::LightAtk()
                 bossCam->SetMode( 5, 0.0f, 0, 0 );
                 ccVu0ClearVector( Atk_vec );
                 sceVu0UnitMatrix( Atk_mat );
-                Atk_vec[1] = -350.0f;
+                Atk_vec[1] = -550.0f;
                 Z = ccRandF( 0.5f );
                 sceVu0RotMatrixZ( Atk_mat, Atk_mat, Z );
                 sceVu0ApplyMatrix( Atk_vec, Atk_mat, Atk_vec );
@@ -1320,11 +1320,11 @@ void ccBossKyvia02::LightAtk()
         {
             actCount = 0;
             actProccess++;
-            sceVu0RotMatrixX( Atk_mat, Atk_mat, 0.15f );
+            sceVu0RotMatrixX( Atk_mat, Atk_mat, 0.35f );
         }
         break;
     case 4:
-        Len = 2500.0 - fabs( MoveTransfer[1] );
+        Len = 2300.0 - fabs( MoveTransfer[1] );
         if ( Len > 8.0f )
         {
             MoveTransfer[1] += Len / 4.0f * -1.0f;
@@ -1409,6 +1409,9 @@ void ccBossKyvia02::LightAtk()
             break;
         case 4:
             timeMode = 1;
+            QuakeVector[0] = 50.0f;
+            QuakeVector[1] = 50.0f;
+            QuakeVector[2] = 100.0f;
             for ( i = 0; i < 3; i++ )
         {
                 if ( Bgp[i] )
@@ -1422,7 +1425,7 @@ void ccBossKyvia02::LightAtk()
                 ch = ccPartyManager.memberChar[i];
                 if ( ccCheckTarget( ch ) && ch->HP > 0 )
                 {
-                    this->gp = new ccParticleGenerator( &KyviaGenerator[3], &KyviaGeneratorForceField[12], &KyviaGeneratorForceField[3], 0, 0 );
+                    this->gp = new ccParticleGenerator( &KyviaGenerator[3], &KyviaGeneratorForceField[12], &KyviaGeneratorForceField[4], 0, 0 );
                     sceVu0CopyVector( this->gp->pos, LBpos[i] );
                     startParticleGenerator( this->gp );
                 }
@@ -1439,7 +1442,7 @@ void ccBossKyvia02::LightAtk()
             ch = ccPartyManager.memberChar[i];
             if ( ccCheckTarget( ch ) && ch->HP > 0 )
             {
-                ccBossSkillDamage( CORE_THIS, ch, 32 );
+                ccBossSkillDamage( CORE_THIS, ch, 37 );
             }
         }
         actProccess++;
