@@ -9,6 +9,7 @@
 #include "source/opening.h"
 #include "source/mwUtils_PS2.h"
 #include "source/sndSYS.h"
+#include "source/sndlib.h"
 #include "system/font.h"
 #include "source/filelib.h"
 #include "source/demo.h"
@@ -19,6 +20,19 @@
 #include "source/spc.h"
 #include "source/toppage.h"
 #include "source/world_man.h"
+
+/*
+================
+SetFontAlpha
+
+invented name: sets the font's first vertex alpha
+(retail inlines it; it belongs to ccSprite)
+================
+*/
+static inline void SetFontAlpha( ccFont *f, int a )
+{
+    f->color[0][1] = ( f->color[0][1] & 0xff ) | ( (unsigned long)a << 32 );
+}
 
 static ccFileList cmnFileList[7] =
 {
@@ -101,7 +115,7 @@ void ccGame::Init()
 ccGame::ChangeRequest
 ================
 */
-#ifdef NON_MATCHING // 001671e0 ChangeRequest__6ccGameFii OPEN: 9 of 77 words, register/schedule: retail computes &ccSys->stillLayer once and clamps through it; ours reloads ccSys for the clamp
+#ifdef NON_MATCHING // 001671e0 ChangeRequest__6ccGameFii OPEN: 9 of 77 words, register/schedule: retail computes &ccSys->stillLayer into a0 before the decrement and clamps through it (decrement through ccSys); ours reloads ccSys for the clamp
 void ccGame::ChangeRequest( int num, int sf )
 {
     int i;
@@ -223,26 +237,24 @@ void ccGame::ChangeScene( int a, int t, int fd, int d, int f, int b )
 ccGame::ChangeArea
 ================
 */
-#ifdef NON_MATCHING // 001674a0 ChangeArea__6ccGameFii OPEN: 17 of 53 words, control flow: retail tests the cases in the order 2, 1, 0 and lays the bodies after the dispatch; the switch compiles to 0, 1, 2 with the bodies inline
 void ccGame::ChangeArea( int a, int n )
 {
     switch ( a )
     {
-    case 2:
-        ChangeScene( 2, -2, -2, n, 0, 0 );
+    case 0:
+        ChangeScene( 0, n, -1, -1, -1, -1 );
         break;
     case 1:
         ChangeScene( 1, -2, n, -1, -1, -1 );
         break;
-    case 0:
-        ChangeScene( 0, n, -1, -1, -1, -1 );
+    case 2:
+        ChangeScene( 2, -2, -2, n, 0, 0 );
         break;
     default:
         ChangeScene( 0, 0, -1, -1, -1, -1 );
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -376,39 +388,20 @@ void ccResetPlayTime()
     }
 }
 
-/* play time counts 60 ticks a second: PLAYTIME_MAX is 99:59:59 (name invented) */
-#define PLAYTIME_MAX 215999940
 
 /*
 ================
 ccAddPlayTime
 ================
 */
-#ifdef NON_MATCHING // 00167740 ccAddPlayTime__Fv OPEN: 102 of 103 words, register/schedule: retail keeps game in s0 across the GetFrameRate calls (frame 32, sq s0); ours reloads it from gp
 void ccAddPlayTime()
 {
     if ( game && game->gameCntStop == 0 )
     {
-        game->gameCnt[0] += ccSys->GetFrameRate();
-        if ( game->gameCnt[0] > PLAYTIME_MAX )
-        {
-            game->gameCnt[0] = PLAYTIME_MAX;
-        }
-        game->gameCnt[1] += ccSys->GetFrameRate();
-        if ( game->gameCnt[1] > PLAYTIME_MAX )
-        {
-            game->gameCnt[1] = PLAYTIME_MAX;
-        }
-        game->gameCnt[2] += ccSys->GetFrameRate();
-        if ( game->gameCnt[2] > PLAYTIME_MAX )
-        {
-            game->gameCnt[2] = PLAYTIME_MAX;
-        }
-        game->gameCntTotal += ccSys->GetFrameRate();
-        if ( game->gameCntTotal > PLAYTIME_MAX )
-        {
-            game->gameCntTotal = PLAYTIME_MAX;
-        }
+        game->AddCnt( 0 );
+        game->AddCnt( 1 );
+        game->AddCnt( 2 );
+        game->AddCntTotal();
         saveData->playTime += ccSys->GetFrameRate();
         if ( saveData->playTime > PLAYTIME_MAX )
         {
@@ -416,27 +409,22 @@ void ccAddPlayTime()
         }
     }
 }
-#endif
 
 /*
 ================
 ccThMotherDelete
 ================
 */
-#ifdef NON_MATCHING // 001678c0 ccThMotherDelete__FPv OPEN: 33 of 32 words, register/schedule: retail keeps game in s0 across the deletes (frame 32, sq s0); ours reloads it from gp
 static void ccThMotherDelete( void * )
 {
     if ( game )
     {
-        delete game->fade;
-        delete game->layer;
-        delete game;
+        game->Release();
     }
     delete saveData;
     delete saveSys;
     delete eventMng;
 }
-#endif
 
 /*
 ================
@@ -512,12 +500,31 @@ static void ccThLoadOverlay( ccTscb *tsm )
 ccSetupDemo
 ================
 */
-#ifdef NON_MATCHING // 00168160 ccSetupDemo__Fv
 static void ccSetupDemo()
 {
-    // TODO
+    ccAllSoundOff();
+    game->enableReset = 0;
+    game->SetStatus( 1 );
+    game->OnFlip();
+    ccDeleteAllThread();
+    ccSetBGColor( ccSys, 0 );
+    cc3d->Reset();
+    ccBreathThread( 2 );
+    rpc3called = 0;
+    rpc4called = 0;
+    font = fontDef;
+    SetFontAlpha( font, 128 );
+    scFadeDef->Init();
+    ccSys->SetFrameRate( 1 );
+    ccSndSQLoad( 7 );
+    ccLoadOverlay( 1, "cdrom0:\\DATA\\DEMO.PRG" );
+    saveData->NewGame( 1 );
+    ccSetFileListDemo();
+    ccLoadResourceFL();
+    ccStartThread( ccThDemo, 33, 4096 );
+    ccStartThread( ccThDtMenu, 33, 4096 );
+    ccSndBgmCtrl();
 }
-#endif
 
 /*
 ================
@@ -527,7 +534,44 @@ ccSetupDesktop
 #ifdef NON_MATCHING // 00168320 ccSetupDesktop__Fv
 static void ccSetupDesktop()
 {
-    // TODO
+    game->enableReset = 0;
+    game->SetStatus( 2 );
+    game->OnFlip();
+    ccDeleteAllThread();
+    ccSetBGColor( ccSys, 0 );
+    cc3d->Reset();
+    ccBreathThread( 2 );
+    rpc3called = 0;
+    rpc4called = 0;
+    font = fontDef;
+    SetFontAlpha( font, 128 );
+    scFadeDef->Init();
+    ccStartThEvent();
+    ccEnableThEvent( 0 );
+    if ( game->request[0] == 0 )
+    {
+        ccLoadOverlay( 1, "cdrom0:\\DATA\\DESKTOP.PRG" );
+        ccSetFileListDesktop();
+        ccFileExistCheck( 0 );
+        ccAllSoundOff();
+        ccEnableThEvent( 2 );
+        if ( game->request[0] == 0 )
+        {
+            ccSndChangeData( &Wave[saveData->dtBgm], -1 );
+            ccLoadResourceFL();
+            ccSys->SetFrameRate( 1 );
+            game->enableReset = 1;
+            ccStartThread( ccThDtMenu, 33, 4096 );
+            ccStartThread( ccThDesktop, 33, 16384 );
+            ccEnableThEvent( 4 );
+            if ( game->request[0] == 0 )
+            {
+                scFadeDef->Init();
+                ccSnd->gameStart = 1;
+                ccSndBgmCtrl();
+            }
+        }
+    }
 }
 #endif
 

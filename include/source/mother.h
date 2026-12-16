@@ -10,6 +10,12 @@
 
 #include "system/font.h"
 #include "sdk/sce.h"
+#include "system/system.h"
+#include "system/fade.h"
+#include "system/syslayer.h"
+
+/* play time counts 60 ticks a second: PLAYTIME_MAX is 99:59:59 (name invented) */
+#define PLAYTIME_MAX 215999940
 
 class ccLayer;
 class ccScFade;
@@ -43,6 +49,41 @@ public:
     int GetBlock() { return block; }
     // invented name: retail loads the server before the event area's (ccCheckEventAreaNum)
     int GetServer() { return server; }
+    // invented names: retail adds the frame rate to a play-time counter through inline members
+    void AddCnt( int i )
+    {
+        gameCnt[i] += ccSys->GetFrameRate();
+        if ( gameCnt[i] > PLAYTIME_MAX )
+        {
+            gameCnt[i] = PLAYTIME_MAX;
+        }
+    }
+    void AddCntTotal()
+    {
+        gameCntTotal += ccSys->GetFrameRate();
+        if ( gameCntTotal > PLAYTIME_MAX )
+        {
+            gameCntTotal = PLAYTIME_MAX;
+        }
+    }
+    // invented name: retail deletes the fade, the layer and the game itself through an inline member
+    void Release()
+    {
+        delete fade;
+        delete layer;
+        delete this;
+    }
+    // invented name: retail turns the page flip on for the font and the layers through an inline member
+    void OnFlip()
+    {
+        fontOnFlip();
+        layer->OnFlipExcept();
+    }
+    // invented name: retail sets the status through an inline member
+    void SetStatus( int s )
+    {
+        status = s;
+    }
     void SetInBattle( int n );
     int CompTown();
     void InitScene();
@@ -374,7 +415,12 @@ void ccSetFileListTownDel();
 int ccLoadOverlay( int num, char *fn );
 void ccSetFileListDungeon();
 void ccSetFileListField();
+void ccSetFileListDemo();
+void ccSetFileListDesktop();
+void ccSetFileListToppage();
+void ccThDtMenu( void *data );     // retail's SDK image holds it (config/functions.tsv); no header declares it
 
+extern WaveData Wave[];          // wavetbl.cpp
 extern unsigned char ResetOpFlg;  // mother.cpp
 class WORLD_MAN;
 extern WORLD_MAN *worldman;      // mother.cpp
