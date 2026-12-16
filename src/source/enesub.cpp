@@ -1486,7 +1486,6 @@ void lwmat2lmat( float (*lmat)[4], int type )
 ccSetMat2Rot
 ================
 */
-#ifdef NON_MATCHING // 0043ae90 ccSetMat2Rot__FPA4_fPf OPEN: 81 of 89 words, size/frame: retail leaves the scratch-pad size unfolded, as only a function holding volatile asm does; exact if the three quadword clears are asm volatile "sq $0, %0" (an ordinary instruction, which R18 does not allow)
 void ccSetMat2Rot( float (*mat)[4], float *rot )
 {
     struct S
@@ -1501,18 +1500,18 @@ void ccSetMat2Rot( float (*mat)[4], float *rot )
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0CopyMatrix( s->m, mat );
-    *(u_long128 *)s->t = 0;
+    ccVu0ZeroVector( s->t );
     s->t[1] = 1.0f;
     s->t[2] = 1.0f;
     sceVu0ApplyMatrix( s->t, s->m, s->t );
     s->xd = atan2f( s->t[2], s->t[1] );
     sceVu0RotMatrixX( s->m, s->m, -s->xd );
-    *(u_long128 *)s->t = 0;
+    ccVu0ZeroVector( s->t );
     s->t[0] = 1.0f;
     sceVu0ApplyMatrix( s->t, s->m, s->t );
     s->yd = -atan2f( s->t[2], s->t[0] );
     sceVu0RotMatrixY( s->m, s->m, -s->yd );
-    *(u_long128 *)s->t = 0;
+    ccVu0ZeroVector( s->t );
     s->t[0] = 1.0f;
     sceVu0ApplyMatrix( s->t, s->m, s->t );
     s->zd = atan2f( s->t[1], s->t[0] );
@@ -1523,7 +1522,6 @@ void ccSetMat2Rot( float (*mat)[4], float *rot )
     rot[3] = 0.0f;
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
