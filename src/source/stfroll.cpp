@@ -3,6 +3,8 @@
 #include "source/stfroll.h"
 #include "source/filelib.h"
 #include "source/mcard.h"
+#include "source/sdmng.h"
+#include "source/sndlib.h"
 #include "source/world_man.h"
 #include "string.h"
 #include "stdlib.h"
@@ -24,16 +26,67 @@ static char *SR_CCS_NAME;
 ccTransCode2Name
 ================
 */
-#ifdef NON_MATCHING // 00412410 ccTransCode2Name__FPUcPUci OPEN: unwritten (empty body): not attempted in this pass
+#ifdef NON_MATCHING // 00412410 ccTransCode2Name__FPUcPUci OPEN: 76 of 86 words, register/schedule, size or frame: retail recomputes bufferSize & -2 in each copy loop's test, this build keeps it in a register from the outer test
 static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer, int bufferSize )
 {
-    int readIndex;                           // t2
-    // int readIndex;                           // t2 (listed again: an inner block's local of the same name)
-    int i;                                   // a3
-    char *playerRealName;                    // v0
-    char *playerName;                        // v0
-    int writeIndex;                          // v1
-    // TODO
+    int writeIndex;
+    int i;
+
+    writeIndex = 0;
+    for ( i = 0; i < ( bufferSize & ~1 ) || writeIndex < ( bufferSize & ~1 ); i++ )
+    {
+        if ( inBuffer[i] == 0 )
+        {
+            break;
+        }
+        if ( inBuffer[i] == '#' )
+        {
+            if ( inBuffer[i + 1] == '0' )
+            {
+                char *playerName = saveData->plName;
+                int readIndex = 0;
+
+                for ( ;; )
+                {
+                    if ( writeIndex >= ( bufferSize & ~1 ) || playerName[readIndex] == 0 )
+                    {
+                        break;
+                    }
+                    outBuffer[writeIndex] = playerName[readIndex];
+                    readIndex++;
+                    writeIndex++;
+                }
+                i++;
+            }
+            else if ( inBuffer[i + 1] == '1' )
+            {
+                char *playerRealName = saveData->plRealName;
+                int readIndex = 0;
+
+                for ( ;; )
+                {
+                    if ( writeIndex >= ( bufferSize & ~1 ) || playerRealName[readIndex] == 0 )
+                    {
+                        break;
+                    }
+                    outBuffer[writeIndex] = playerRealName[readIndex];
+                    readIndex++;
+                    writeIndex++;
+                }
+                i++;
+            }
+            else
+            {
+                outBuffer[writeIndex] = inBuffer[i];
+                writeIndex++;
+            }
+        }
+        else
+        {
+            outBuffer[writeIndex] = inBuffer[i];
+            writeIndex++;
+        }
+    }
 }
 #endif
 
@@ -53,15 +106,38 @@ void ccThStaffRollDelete( void *data )
 ccThStaffRoll
 ================
 */
-#ifdef NON_MATCHING // 004125c0 ccThStaffRoll__FPv OPEN: unwritten (empty body): the four SR_CCS_NAME strings and the table order are not recovered
 void ccThStaffRoll( void *data )
 {
-    ccThStaffRollCtrl *sr;                   // v0
-    ccTscb *tsm;                             // v0
-    char * ccsNameTbl[4];                    // sp+48
-    // TODO
+    ccThStaffRollCtrl *sr;
+    ccTscb *tsm = (ccTscb *)data;
+    char *ccsNameTbl[4] =
+    {
+        "stfroll1",
+        "stfroll2",
+        "stfroll3",
+        "stfroll4",
+    };
+
+    SR_CCS_NAME = ccsNameTbl[volumeNum - 1];
+    ccLoadFLAddOne( &stfRollFileList[volumeNum - 1] );
+    sr = new ccThStaffRollCtrl;
+    tsm->name = "STAFF ROLL";
+    tsm->func = ccThStaffRollDelete;
+    tsm->tmng = sr;
+    ccBgmPlay( 1 );
+    tsm->Breath( 2 );
+    do
+    {
+        tsm->Breath( 1 );
+        sr->Main();
+    } while ( sr->m_exit == 0 );
+    ccBgmStop();
+    tsm->param[0] = 1;
+    for ( ;; )
+    {
+        tsm->Breath( 1 );
+    }
 }
-#endif
 
 /*
 ================
