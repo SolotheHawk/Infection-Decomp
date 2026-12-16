@@ -1505,16 +1505,16 @@ void ccBossKyvia02::MegidFlame()
         }
         break;
     case 3:
-        ccRequestBossStream( ccMenu, 48, 0 );
+        ccRequestBossStream( ccMenu, 73, 0 );
         if ( bossCam )
         {
             bossCam->SetMode( 5, 0.0f, 0, 0 );
             sceVu0CopyVector( LOffset, pos );
-            LOffset[1] -= 350.0f;
-            LOffset[2] += 650.0f;
+            LOffset[1] -= 550.0f;
+            LOffset[2] += 1100.0f;
             ccVu0ClearVector( Atk_vec );
             sceVu0UnitMatrix( Atk_mat );
-            Atk_vec[1] = -2600.0f;
+            Atk_vec[1] = -2800.0f;
             sceVu0RotMatrixZ( Atk_mat, Atk_mat, ccRandF( 0.4f ) );
             sceVu0RotMatrixX( Atk_mat, Atk_mat, 0.2f );
             sceVu0ApplyMatrix( vec, Atk_mat, Atk_vec );
@@ -1553,6 +1553,10 @@ void ccBossKyvia02::MegidFlame()
         if ( actCount == 60 )
         {
             ccSeOn3DNote( 40, DiscPos, 60 );
+            QuakeVector[0] = 20.0f;
+            QuakeVector[1] = 50.0f;
+            QuakeVector[2] = 80.0f;
+            bossCam->QuakeCam( QuakeVector );
         }
         if ( actCount++ == 100 )
         {

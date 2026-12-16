@@ -724,7 +724,6 @@ void ccBossKyvia01::SwitchDeadCheck()
 ccBossKyvia01::CheckDiscMove
 ================
 */
-#ifdef NON_MATCHING // 004bae60 CheckDiscMove__13ccBossKyvia01Fv OPEN: 4 of 351 words, schedule: bossCam load vs li of InitLock/DiscExFlg
 void ccBossKyvia01::CheckDiscMove()
 {
     unsigned int nowFrame;
@@ -851,7 +850,6 @@ void ccBossKyvia01::CheckDiscMove()
         }
     }
 }
-#endif
 
 /*
 ================
