@@ -52,6 +52,12 @@ static inline void ccSetBossPP( ccBossParam *param, int pp )
 {
     param->PP = pp;
 }
+// invented name: sets the protect-point counter (retail loads personality
+// again for it, after the PP store: ccBoss03::Affect)
+static inline void ccSetBossPPcount( ccBossParam *param, int n )
+{
+    param->PPcount = n;
+}
 
 // invented name: one of the two damage actions, by the frame count (retail
 // zero-extends the byte it gets)

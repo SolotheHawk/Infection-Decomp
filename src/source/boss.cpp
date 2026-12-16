@@ -690,7 +690,7 @@ void ccBoss::Affect()
             HP = mhp /= 10;
             maxHP = mhp;
             ccSetBossPP( (ccBossParam *)personality, -1 );
-            ( (ccBossParam *)personality )->PPcount = 0;
+            ccSetBossPPcount( (ccBossParam *)personality, 0 );
             break;
         case 5:
             stop = 1;

@@ -507,7 +507,6 @@ void ccBoss03::Main()
 ccBoss03::Affect
 ================
 */
-#ifdef NON_MATCHING // 00489d90 Affect__8ccBoss03Fv OPEN: 39 of 205 words, register/schedule: schedule and frame differ
 void ccBoss03::Affect()
 {
     short hp;
@@ -527,7 +526,7 @@ void ccBoss03::Affect()
             HP = 4500;
             maxHP = 4500;
             ccSetBossPP( (ccBossParam *)personality, -1 );
-            ( (ccBossParam *)personality )->PPcount = 0;
+            ccSetBossPPcount( (ccBossParam *)personality, 0 );
             if ( m_leafGrowSE != -1 )
             {
                 ccSeOffLoop( 230, m_leafGrowSE );
@@ -565,9 +564,7 @@ void ccBoss03::Affect()
             }
             if ( !CheckEpitaph() && !m_bHighDrive )
             {
-                hp = GetPP();
-                mhp = GetMaxPP();
-                if ( hp >= mhp >> 1 )
+                if ( ( hp = GetPP() ) >= GetMaxPP() >> 1 )
                 {
                     m_breserveLaser = 1;
                     m_bHighDrive = 1;
@@ -580,7 +577,6 @@ void ccBoss03::Affect()
         }
     }
 }
-#endif
 
 /*
 ================

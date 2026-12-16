@@ -499,7 +499,7 @@ void ccBoss07::Affect()
     case 21:
         OnThinkDrain();
         ccSetBossPP( (ccBossParam *)personality, -1 );
-        ( (ccBossParam *)personality )->PPcount = 0;
+        ccSetBossPPcount( (ccBossParam *)personality, 0 );
         break;
     default:
         ccBoss::Affect();
