@@ -1,13 +1,13 @@
 // acces.h -- Acces_control, the access-wall list of the desktop
 //
 // Bootstrapped from the retail debug info; maintained by hand from here.
-// The debug info records wallList as an MSL std::vector; its element type is not recovered
-// yet, so the 12 bytes of the vector are kept as one placeholder member.
+// wallList is an MSL std::vector of WallData pointers (the code stores &WallTbl[i] into it).
 
 #ifndef ACCES_H
 #define ACCES_H
 
 #include "source/desktop.h"
+#include "system/mslvector.h"
 
 class ccLayer;
 class ccAnm;
@@ -37,7 +37,7 @@ public:
     void ListMove();
     static void ccThWallLoad( void *tscbtemp );
 
-    char wallList[12];                           // 0x00: MSL vector, element type not recovered
+    std::vector<WallData> wallList;              // 0x00
     int pushflg;                                 // 0x0c
     int pushcnt;                                 // 0x10
     int listNO;                                  // 0x14

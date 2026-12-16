@@ -1,8 +1,15 @@
-// acces.cpp -- TODO: one-line purpose
+// acces.cpp -- the access-wall list of the desktop: the wall list, the wall view and its scroll bar
 
 #include "source/acces.h"
 #include "source/filelib.h"
 #include "source/stream.h"
+#include "source/camera.h"
+#include "source/sdmng.h"
+#include "source/mother.h"
+#include "source/sndlib.h"
+#include "source/evmng.h"
+#include "system/sprite.h"
+#include "string.h"
 #include "system/libccs2.h"
 #include "system/syslayer.h"
 #include "system/sysview.h"
@@ -13,25 +20,97 @@
 Acces_control::MainAcces_control
 ================
 */
-#ifdef NON_MATCHING // 00403c40 MainAcces_control__13Acces_controlFv OPEN: unwritten (empty body): reads the wallList vector (its end pointer and size), whose element type is not recovered
-int Acces_control::MainAcces_control() /* from the debug info: check the parameter types */
+int Acces_control::MainAcces_control()
 {
-    // TODO
+    switch ( Accesmode )
+    {
+    case 0:
+        if ( wallList.size() == 0 )
+        {
+            if ( ccSys->pad[0].push & saveData->assignPADcancel )
+            {
+                Accesmode = 3;
+            }
+            return 0;
+        }
+        SetData();
+        Accesmode = 1;
+        break;
+    case 1:
+        WallList();
+        break;
+    case 2:
+        break;
+    case 3:
+        if ( KillFlg == 0 )
+        {
+            KillFlg++;
+        }
+        else
+        {
+            DelData();
+            ResetData();
+            return -1;
+        }
+        break;
+    }
+    return Accesmode;
 }
-#endif
 
 /*
 ================
 Acces_control::Acces_control
 ================
 */
-#ifdef NON_MATCHING // 00403d50 __ct__13Acces_controlFv OPEN: unwritten (empty body): not attempted in this pass
-Acces_control::Acces_control() /* from the debug info: check the parameter types */
+Acces_control::Acces_control()
 {
-    int i;                                   // v1
-    // TODO
+    int i;
+
+    ResetData();
+    listNO = 0;
+    kanji = 0;
+    mask = 0;
+    scrmask = 0;
+    ScrLayer = 0;
+    ChangeFlg = 0;
+    laysize.x = 180.0f;
+    laysize.y = 130.0f;
+    laysize.wid = 192.0f;
+    laysize.hi = 178.0f;
+    scrsize.x = 240.0f;
+    scrsize.y = 12.0f;
+    scrsize.hi = 156.0f;
+    scrsize.wid = 5.0f;
+    RepeatCount = 30;
+    Numremit = 9;
+    UpRemit = 2;
+    shiftRemit = 6;
+    PhantomFlg = 0;
+    PhantomAnm = 0;
+    for ( i = 0; i < 9; i++ )
+    {
+        PhantomCharFlg[i] = 0;
+    }
+    HideCharStr[0] = "ANM_xddw_tk0_a";
+    HideCharStr[1] = "ANM_xddw_mm0_a";
+    HideCharStr[2] = "ANM_xddw_ba0_a";
+    HideCharStr[3] = "ANM_xddw_sb0_a";
+    HideCharStr[4] = "ANM_xddw_cr0_a";
+    HideCharStr[5] = "ANM_xddw_gk0_a";
+    HideCharStr[6] = "ANM_xddw_bt0_a";
+    HideCharStr[7] = "ANM_xddw_sr0_a";
+    HideCharStr[8] = "ANM_xddw_an0_a";
+    ViewCharStr[0] = "ANM_xddw_tk1_a";
+    ViewCharStr[1] = "ANM_xddw_mm1_a";
+    ViewCharStr[2] = "ANM_xddw_ba1_a";
+    ViewCharStr[3] = "ANM_xddw_sb1_a";
+    ViewCharStr[4] = "ANM_xddw_cr1_a";
+    ViewCharStr[5] = "ANM_xddw_gk1_a";
+    ViewCharStr[6] = "ANM_xddw_bt1_a";
+    ViewCharStr[7] = "ANM_xddw_sr1_a";
+    ViewCharStr[8] = "ANM_xddw_an1_a";
+    wallProccess = 0;
 }
-#endif
 
 /*
 ================
@@ -89,13 +168,27 @@ void Acces_control::ResetData()
 Acces_control::SetData
 ================
 */
-#ifdef NON_MATCHING // 004040f0 SetData__13Acces_controlFv OPEN: unwritten (empty body): fills wallList, an MSL vector whose element type is not recovered
-void Acces_control::SetData() /* from the debug info: check the parameter types */
+void Acces_control::SetData()
 {
-    int m;                                   // a0
-    // TODO
+    int m;
+
+    kanji = new ccKanji[WallNumber + 2];
+    mask = new ccMask( 2, 0 );
+    scrmask = new ccMask( 3, 0 );
+    for ( m = 0; m < WallNumber + 2; m++ )
+    {
+        SetSpriteLayer( &kanji[m], layer );
+        SetSpriteColor( &kanji[m], 7 );
+    }
+    ScrLayer = new ccLayer( 129, 0 );
+    ScrLayer->SetViewFrame( laysize.x, laysize.y, laysize.wid, laysize.hi );
+    SetSpriteLayer( mask, layer );
+    mask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
+    SetSpriteUV( mask, 208, 0 );
+    SetSpriteSize( mask, 14, 11 );
+    SetSpriteLayer( scrmask, ScrLayer );
+    scrmask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
 }
-#endif
 
 /*
 ================
@@ -161,12 +254,40 @@ void Acces_control::AddWallList() /* from the debug info: check the parameter ty
 Acces_control::WallList
 ================
 */
-#ifdef NON_MATCHING // 00404710 WallList__13Acces_controlFv OPEN: unwritten (empty body): walks wallList, an MSL vector whose element type is not recovered
-void Acces_control::WallList() /* from the debug info: check the parameter types */
+void Acces_control::WallList()
 {
-    // TODO
+    if ( ChangeFlg == 0 )
+    {
+        ListMove();
+    }
+    SetLength();
+    WriteList();
+    if ( ( ccSys->pad[0].push & saveData->assignPADok ) && dtMenu->CheckMenuType() == -1
+        && dtMenu->openReqNum < 0 )
+    {
+        ccSeOn( 4 );
+        if ( ChangeFlg == 0 )
+        {
+            ChangeFlg = 1;
+        }
+        game->SetEnableReset( 0 );
+    }
+    else if ( ChangeFlg == 0 && ( ccSys->pad[0].push & saveData->assignPADcancel ) )
+    {
+        Accesmode = 3;
+        ChangeFlg = 0;
+    }
+    if ( ChangeFlg == 1 )
+    {
+        ChangeFlg = ChangeWall();
+        if ( ChangeFlg == 0 )
+        {
+            pushflg = 0;
+            pushcnt = 0;
+            game->SetEnableReset( 1 );
+        }
+    }
 }
-#endif
 
 /*
 ================
