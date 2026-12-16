@@ -2244,30 +2244,303 @@ void ccParticleCtrl::Main()
 }
 #endif
 
+// invented: one generator of a condition effect: row idx of the generator
+// table, texture tx (-1 keeps the row's), raised h over the character it
+// follows (retail repeats the sequence for every generator, gp the
+// constructor's own local)
+#define CE_ADD_GENE( n, idx, tx, h )                                        \
+    gp = new ccParticleGenerator( &particleGeneratorTbl[idx], 0, 0, 0, 0 ); \
+    if ( ( tx ) != -1 )                                                     \
+    {                                                                       \
+        gp->pTexMod = tx;                                                   \
+    }                                                                       \
+    ccVu0ClearVector( pos );                                                \
+    pos[2] += h;                                                            \
+    sceVu0CopyVector( gp->offset, pos );                                    \
+    SyncChar( cp, gp );                                                     \
+    if ( !ccCheckParticleGenerator( gp ) )                                  \
+    {                                                                       \
+        gp->killFlag = 1;                                                   \
+    }                                                                       \
+    ccParticleCtrlAddGenerator( gp );                                       \
+    gene[n] = gp
+
 /*
 ================
 ccConditionEffect::ccConditionEffect
 ================
 */
-#ifdef NON_MATCHING // 001c13f0 __ct__17ccConditionEffectFP6ccChari OPEN: 989 of 988 words, unwritten: switch on num choosing up to 5 generator rows, each created through the same inlined generator setup (not yet reconstructed)
+#ifdef NON_MATCHING // 001c13f0 __ct__17ccConditionEffectFP6ccChari OPEN: 78 of 988 words, register/schedule: tx1 takes s5 and ep/gp2 s1 where retail has them the other way round (68 words); the ten pos clears are sq zero in retail, sqc2 here (an asm `sq $0` clear, a probe R18 does not allow, gives them)
 ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
 {
-    ccParticleForceFieldParam *ffp3;         // v0
-    ccParticleForceFieldParam *ffp2;         // v0
-    ccParticleForceFieldParam *ffp1;         // v0
-    ccParticleForceFieldParam *ffp0;         // v0
-    ccParticleEffectParam *ep;               // s5
-    float head;                              // $f20
-    float pos[4];                            // sp+160
-    ccParticleGenerator *gp;                 // s2
-    int gp2;                                 // s5
-    int gp1;                                 // s0
-    int tx4;                                 // v0
-    int tx3;                                 // v0
-    int tx2;                                 // s7
-    int tx1;                                 // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int tx1;
+    int tx2;
+    // the debug info records tx3, tx4 and ffp0-ffp3; nothing reads them
+    int tx3 = 0;
+    int tx4 = 0;
+    int gp1;
+    int gp2;
+    ccParticleEffectParam *ep;
+    ccParticleGenerator *gp;
+    float pos[4];
+    float head;
+    ccParticleForceFieldParam *ffp0 = 0;
+    ccParticleForceFieldParam *ffp1 = 0;
+    ccParticleForceFieldParam *ffp2 = 0;
+    ccParticleForceFieldParam *ffp3 = 0;
+
+    tx1 = -1;
+    tx2 = -1;
+    now = num;
+    for ( i = 0; i < 5; i++ )
+    {
+        gene[i] = 0;
+    }
+    eff = 0;
+    head = cp->base->height;
+    ep = &particleEffectTbl[num];
+    switch ( num )
+    {
+    case 5:
+        gp1 = 199;
+        tx2 = 145;
+        goto typeA;
+    case 3:
+        tx1 = 17;
+        tx2 = 144;
+    case 0:
+        gp1 = 197;
+    typeA:
+        CE_ADD_GENE( 0, gp1, tx1, head );
+        CE_ADD_GENE( 1, 198, tx2, 0.5f * head );
+        break;
+    case 1:
+        tx1 = 158;
+        tx2 = 143;
+        CE_ADD_GENE( 0, 198, tx1, 0.5f * head );
+        CE_ADD_GENE( 1, 198, tx2, 0.5f * head );
+        break;
+    case 22:
+        gp2 = 202;
+        tx1 = 16;
+        tx2 = 145;
+        goto typeC;
+    case 6:
+        gp2 = 201;
+        tx1 = 36;
+        tx2 = 147;
+        goto typeC;
+    case 4:
+        gp2 = 201;
+        tx1 = 18;
+        tx2 = 145;
+        goto typeC;
+    case 2:
+        gp2 = 201;
+        tx1 = 16;
+        tx2 = 145;
+    typeC:
+        CE_ADD_GENE( 0, 200, tx1, head );
+        for ( i = 0; i < 3; i++ )
+        {
+            CE_ADD_GENE( i + 1, gp2, tx1, head );
+        }
+        CE_ADD_GENE( 4, 198, tx2, 0.5f * head );
+        break;
+    case 13:
+        gp1 = 31;
+        gp2 = 204;
+        tx1 = 107;
+        tx2 = 202;
+        goto typeD;
+    case 14:
+        gp1 = 31;
+        gp2 = 204;
+        tx1 = 0;
+        tx2 = 198;
+        goto typeD;
+    case 15:
+        gp1 = 31;
+        gp2 = 204;
+        tx1 = 102;
+        tx2 = 199;
+        goto typeD;
+    case 16:
+        gp1 = 31;
+        gp2 = 204;
+        tx1 = 104;
+        tx2 = 43;
+        goto typeD;
+    case 17:
+        gp1 = 31;
+        gp2 = 204;
+        tx1 = 103;
+        tx2 = 200;
+        goto typeD;
+    case 18:
+        gp1 = 31;
+        gp2 = 204;
+        tx1 = 105;
+        tx2 = 201;
+        goto typeD;
+    case 29:
+        gp1 = 37;
+        gp2 = 203;
+        tx1 = 107;
+        tx2 = 202;
+        goto typeD;
+    case 30:
+        gp1 = 37;
+        gp2 = 203;
+        tx1 = 0;
+        tx2 = 198;
+        goto typeD;
+    case 31:
+        gp1 = 37;
+        gp2 = 203;
+        tx1 = 102;
+        tx2 = 199;
+        goto typeD;
+    case 32:
+        gp1 = 37;
+        gp2 = 203;
+        tx1 = 104;
+        tx2 = 43;
+        goto typeD;
+    case 33:
+        gp1 = 37;
+        gp2 = 203;
+        tx1 = 103;
+        tx2 = 200;
+        goto typeD;
+    case 34:
+        gp1 = 37;
+        gp2 = 203;
+        tx1 = 105;
+        tx2 = 201;
+    typeD:
+        CE_ADD_GENE( 0, gp1, tx1, 0.5f * head );
+        CE_ADD_GENE( 1, gp2, tx2, 0.5f * head );
+        break;
+    case 21:
+        tx1 = 118;
+        goto typeE;
+    case 20:
+        tx1 = 119;
+    typeE:
+        CE_ADD_GENE( 4, 205, tx1, head );
+        break;
+    case -1:
+        for ( i = 0; i < 2; i++ )
+        {
+            gp = new ccParticleGenerator( &particleGeneratorTbl[209], &particleForceFieldTbl[105 + i],
+                                          &particleForceFieldTbl[107 + i], 0, 0 );
+            ccVu0ClearVector( pos );
+            pos[2] += head;
+            sceVu0CopyVector( gp->offset, pos );
+            SyncChar( cp, gp );
+            if ( !ccCheckParticleGenerator( gp ) )
+            {
+                gp->killFlag = 1;
+            }
+            ccParticleCtrlAddGenerator( gp );
+            gene[i] = gp;
+        }
+        gp = new ccParticleGenerator( &particleGeneratorTbl[210], 0, 0, 0, 0 );
+        ccVu0ClearVector( pos );
+        pos[2] += 50.0f + head;
+        sceVu0CopyVector( gp->offset, pos );
+        SyncChar( cp, gp );
+        if ( !ccCheckParticleGenerator( gp ) )
+        {
+            gp->killFlag = 1;
+        }
+        ccParticleCtrlAddGenerator( gp );
+        gene[2] = gp;
+        break;
+    default:
+        for ( i = 0; i < 4; i++ )
+        {
+            if ( ep->geneNum[i] != -1 )
+            {
+                gp = new ccParticleGenerator( &particleGeneratorTbl[ep->geneNum[i]], 0, 0, 0, 0 );
+                if ( gp->gSyncFlag )
+                {
+                    ccVu0ClearVector( pos );
+                    pos[2] = ep->offset[i];
+                    if ( ep->sync[i] == 2 )
+                    {
+                        pos[2] += head;
+                    }
+                    sceVu0CopyVector( gp->offset, pos );
+                    SyncChar( cp, gp );
+                }
+                else
+                {
+                    sceVu0CopyVector( pos, cp->pos );
+                    pos[2] += ep->offset[i];
+                    sceVu0CopyVector( gp->pos, pos );
+                }
+                if ( !ccCheckParticleGenerator( gp ) )
+                {
+                    gp->killFlag = 1;
+                }
+                ccParticleCtrlAddGenerator( gp );
+                gene[i] = gp;
+            }
+        }
+        break;
+    }
+    switch ( num )
+    {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+        eff = effAbilityDown( cp, num );
+        if ( eff )
+        {
+            effSN = ( (ccEffect *)eff )->sn;
+        }
+        break;
+    case 20:
+    case 21:
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+    case 29:
+    case 30:
+    case 31:
+    case 32:
+    case 33:
+    case 34:
+        eff = effAbilityUp( cp, num );
+        if ( eff )
+        {
+            effSN = ( (ccEffect *)eff )->sn;
+        }
+        break;
+    }
 }
 #endif
 
@@ -2308,15 +2581,13 @@ ccConditionEffect::~ccConditionEffect()
 setConditionEffect
 ================
 */
-#ifdef NON_MATCHING // 001c24a0 setConditionEffect__FP6ccChar OPEN: 19 of 19 words, size/frame: body is written; retail inlines the ccConditionEffect constructor, whose body is unwritten
 ccConditionEffect *setConditionEffect( ccChar *cp )
 {
     ccConditionEffect *ep;
 
-    ep = new ccConditionEffect( cp, cp->conditionNum );
+    ep = new ccConditionEffect( cp, cp->GetConditionNum() );
     return ep;
 }
-#endif
 
 /*
 ================

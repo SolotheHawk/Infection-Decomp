@@ -69,6 +69,9 @@ public:
     // invented name: the hit points left (ccBoss::SelectTarget keeps the
     // short it returns without extending it again)
     short GetHP() { return HP; }
+    // invented name: the condition it shows (setConditionEffect loads it
+    // before the constructor's other arguments)
+    int GetConditionNum() { return conditionNum; }
     ccChar();
 
     ccCharBaseParam *base;                       // 0x00
