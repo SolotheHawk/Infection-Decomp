@@ -7,6 +7,7 @@
 #include "source/camera.h"
 #include "source/effect.h"
 #include "source/effect2.h"
+#include "source/evmng.h"
 #include "source/gamectrl.h"
 #include "source/menu.h"
 #include "source/party.h"
@@ -123,10 +124,39 @@ inline void ccBoss03::_CopyDirc( ccChar *ch )
 
 /*
 ================
+ccBoss03::_EntryLeaf
+================
+*/
+// invented name: orders the first leaf that has not dropped yet, and returns its slave id (-1: none)
+inline int ccBoss03::_EntryLeaf( int on )
+{
+    ccBoss03Leaf *slv;
+    int i;
+    int id;
+
+    id = -1;
+    slv = (ccBoss03Leaf *)slaveCtrl[0];
+    for ( i = 0; i < slaveNum[0]; i++ )
+    {
+        if ( !slv->m_bDrop )
+        {
+            slv->m_actCnt = 0;
+            slv->OffExit();
+            slv->Order( on );
+            id = slv->CheckSlaveID();
+            break;
+        }
+        slv++;
+    }
+    return id;
+}
+
+/*
+================
 ccBoss03::_EntryLeaves
 ================
 */
-// invented name: orders one leaf that has not dropped yet, twelve times over
+// invented name: orders twelve leaves that have not dropped yet
 inline void ccBoss03::_EntryLeaves( int on )
 {
     ccBoss03Leaf *slv;
@@ -184,8 +214,7 @@ inline int ccBoss03::_CountDroppedLeaves( ccBoss03Leaf *slv )
     int i;
     int n;
 
-    n = 0;
-    for ( i = 0; i < 12; i++ )
+    for ( i = 0, n = 0; i < 12; i++ )
     {
         if ( slv->m_bDrop )
         {
@@ -1089,64 +1118,254 @@ int ccBoss03::_GetLeafIndex( ccSubstSearchTbl *tbl )
 ccBoss03::OnFireEnd
 ================
 */
-#ifdef NON_MATCHING // 0048af00 OnFireEnd__8ccBoss03Fv
 void ccBoss03::OnFireEnd()
 {
-    int expNum;                              // v0
-    ccSkillParam newParam;                   // sp+64
-    ccSkillParam *srcParam;                  // v0
-    int i;                                   // s1
-    ccBoss03Leaf *leaf;                      // s0
-    // TODO
+    ccBoss03Leaf *leaf;
+    int i;
+    ccSkillParam *srcParam;
+    ccSkillParam newParam;
+    int expNum;
+
+    leaf = (ccBoss03Leaf *)slaveCtrl[0];
+    for ( i = 0; i < 12; i++ )
+    {
+        if ( leaf->m_bDrop && leaf->CheckExit() == 0 )
+        {
+            return;
+        }
+        leaf++;
+    }
+    m_bExplosion = 0;
+    ChangeAction( 28, 3, 4 );
+    srcParam = ccGetBossSkillParam( 10 );
+    newParam = *srcParam;
+    expNum = m_explodeLeafNum;
+    newParam.atk = expNum * 300 / 7;
+    ccBossSkillDamage( this, targetPos, &newParam );
+    ccSetBossBlurColor( bossBlur, 0x48808080 );
 }
-#endif
+
 
 /*
 ================
 ccBoss03::PreDrawAnm
 ================
 */
-#ifdef NON_MATCHING // 0048b0e0 PreDrawAnm__8ccBoss03Fv
+#ifdef NON_MATCHING // 0048b0e0 PreDrawAnm__8ccBoss03Fv OPEN: 206 of 228 words, size: retail materializes m_growInterval-- == 0 as a boolean (li v0,1; movn v0,zero,v1) before the branch; the 4-word difference shifts the rest
 void ccBoss03::PreDrawAnm()
 {
-    int i;                                   // a2
-    int i2;                                   // a2
-    ccBoss03Leaf *leaf;                      // a1
-    int cnt;                                 // s3
-    int i3;                                   // s2
-    ccBoss03LaserShock *shock;               // s0
-    // TODO
+    switch ( actNum )
+    {
+    case 26:
+        if ( m_growInterval-- == 0 )
+        {
+            anmStatus = anm->AnimateForward();
+            m_growInterval = 3;
+        }
+        anm->SetMatrix_PosRotZYX( pos, dirc );
+        anm->localtp = 1.0f;
+        break;
+    case 25:
+        if ( actProccess != 1 )
+        {
+            anmStatus = anm->AnimateForward();
+            anm->SetMatrix_PosRotZYX( pos, dirc );
+        }
+        if ( actProccess == 2 && anm->frameNow >= 100 )
+        {
+            int cnt;
+            int i;
+            ccBoss03LaserShock *shock;
+
+            cnt = ( anm->frameNow - 100 ) / 15 * 2;
+            if ( cnt > 11 )
+            {
+                cnt = 11;
+            }
+            shock = m_laserShock;
+            for ( i = 0; i <= cnt; i++ )
+            {
+                shock->SetDirc( dirc );
+                shock->Draw();
+                shock++;
+            }
+        }
+        break;
+    default:
+        anmStatus = anm->AnimateForward();
+        anm->SetMatrix_PosRotZYX( pos, dirc );
+        break;
+    }
+    if ( CheckEpitaph() == 0 && actNum != 26 )
+    {
+        ccBoss03Leaf *leaf;
+
+        leaf = (ccBoss03Leaf *)slaveCtrl[0];
+        if ( leaf->m_objLeaf )
+        {
+            int i;
+
+            for ( i = 0; i < 12; i++ )
+            {
+                if ( leaf->m_bDrop )
+                {
+                    leaf->m_objLeaf->SetTransparency( 0.0f );
+                }
+                leaf++;
+            }
+        }
+        leaf = (ccBoss03Leaf *)slaveCtrl[0];
+        if ( leaf->m_objLight )
+        {
+            int i;
+
+            for ( i = 0; i < 12; i++ )
+            {
+                if ( leaf->m_bDrop )
+                {
+                    leaf->m_objLight->SetTransparency( 0.0f );
+                }
+                leaf++;
+            }
+        }
+    }
 }
 #endif
+
 
 /*
 ================
 ccBoss03::OnExitLeaf
 ================
 */
-#ifdef NON_MATCHING // 0048b470 OnExitLeaf__8ccBoss03Fv
 void ccBoss03::OnExitLeaf()
 {
-    int act;                                 // v0
-    ccBoss03Leaf *leaf;                      // s1
-    int i;                                   // s0
-    // TODO
+    int act;
+    int i;
+    ccBoss03Leaf *leaf;
+
+    leaf = (ccBoss03Leaf *)slaveCtrl[0];
+    act = CheckActNum();
+    if ( act == 27 || act == 28 )
+    {
+        return;
+    }
+    for ( i = 0; i < 12; i++ )
+    {
+        if ( !leaf->m_bDrop || !leaf->CheckExit() )
+        {
+            return;
+        }
+        leaf++;
+    }
+    leaf = (ccBoss03Leaf *)slaveCtrl[0];
+    for ( i = 0; i < 12; i++ )
+    {
+        leaf->m_bDrop = 0;
+        leaf++;
+    }
+    ChangeAction( 26, 3, 4 );
+    m_bNoLeaf = 0;
 }
-#endif
+
 
 /*
 ================
 ccBoss03::OnThinkNeutral
 ================
 */
-#ifdef NON_MATCHING // 0048b5c0 OnThinkNeutral__8ccBoss03Fv
 void ccBoss03::OnThinkNeutral()
 {
-    int i;                                   // s1
-    ccBoss03Leaf *leaf;                      // s0
-    // TODO
+    ccBoss03Leaf *leaf;
+    int i;
+
+    moveSpd = 0;
+    ccVu0ClearVector( moveVector );
+    ccSetDirc( &dirc[2], targetDirc, 256 );
+    if ( actCount++ == 0 )
+    {
+        m_atkWait = abs( ccRand() & 0x3d );
+    }
+    moveSpd = 0;
+    targetChar = SelectTarget( 0, 999999.0f );
+    if ( targetChar == 0 )
+    {
+        if ( m_bPrepareExplodeAll )
+        {
+            leaf = (ccBoss03Leaf *)slaveCtrl[0];
+            for ( i = 0; i < 12; i++ )
+            {
+                leaf[i].Order( 27 );
+            }
+        }
+        return;
+    }
+    CalcTargetInfo();
+    if ( m_dmgCount == 0 )
+    {
+        ChangeAction( 31, 3, 4 );
+        m_dmgCount = ( ccRand() & 0x1f ) + 50;
+    }
+    else if ( m_bPrepareExplodeAll )
+    {
+        ChangeAction( 27, 3, 4 );
+        m_bPrepareExplodeAll = 0;
+    }
+    else if ( m_bDropping )
+    {
+        ChangeAction( 20, 3, 4 );
+    }
+    else if ( m_breserveLaser )
+    {
+        if ( _CountDroppedLeaves( (ccBoss03Leaf *)slaveCtrl[0] ) == 0 )
+        {
+            if ( m_bHighDrive && m_laserCount > 0 )
+            {
+                ChangeAction( 5, 3, 4 );
+                m_laserCount = 0;
+                m_breserveLaser = 0;
+                m_bReserveLeafDrop = 1;
+            }
+            else
+            {
+                ChangeAction( 25, 3, 4 );
+                m_breserveLaser = 0;
+                m_bReserveLeafDrop = 1;
+                m_laserCount++;
+            }
+        }
+        else
+        {
+            ChangeAction( 30, 3, 4 );
+        }
+    }
+    else if ( m_bReserveLeafDrop )
+    {
+        if ( _CountDroppedLeaves( (ccBoss03Leaf *)slaveCtrl[0] ) == 12 )
+        {
+            if ( GetPP() > GetMaxPP() >> 2 )
+            {
+                m_breserveLaser = 1;
+            }
+            else
+            {
+                m_bReserveLeafDrop = 1;
+            }
+            ChangeAction( 26, 3, 4 );
+        }
+        else
+        {
+            m_bReserveLeafDrop = 0;
+            ChangeAction( 20, 3, 4 );
+        }
+    }
+    else
+    {
+        m_bReserveLeafDrop = 1;
+        ChangeAction( 20, 3, 4 );
+    }
 }
-#endif
+
 
 /*
 ================
@@ -1752,16 +1971,75 @@ void ccBoss03::OnThinkWave()
 ccBoss03::OnThinkLeafDrop
 ================
 */
-#ifdef NON_MATCHING // 0048d340 OnThinkLeafDrop__8ccBoss03Fv
 void ccBoss03::OnThinkLeafDrop()
 {
-    int skillID[3];                          // sp+48
-    int ln;                                  // v0
-    int num;                                 // s0
-    int proccess;                            // v0
-    // TODO
+    int ln;
+    int num;
+
+    SpdUp( 10.0f, 10.0f );
+    m_bDropping = 1;
+    ccSetDirc( &dirc[2], moveDirc, 256 );
+    if ( stop || condition.hold )
+    {
+        moveSpd = 0;
+        ccVu0ClearVector( moveVector );
+        if ( actProccess++ > 60 )
+        {
+            ChangeAction( 4, 3, 4 );
+            return;
+        }
+    }
+    if ( centerDist > 1490.0f )
+    {
+        moveDirc = PI / 2 + centerDirc - PI / 18;
+        ccSetDirc( &dirc[2], moveDirc, 256 );
+        return;
+    }
+    if ( centerDist < 1480.0f )
+    {
+        moveDirc = PI / 2 + centerDirc + PI / 2 * ( 1.0f - centerDist / 1500.0f );
+    }
+    else
+    {
+        moveDirc = PI / 2 + centerDirc;
+    }
+    if ( m_actCnt++ >= 60 )
+    {
+        m_actCnt = 0;
+        ln = _EntryLeaf( 24 );
+        num = ln;
+        if ( ln == -1 )
+        {
+            m_actCnt = 0;
+            m_bNoLeaf = 1;
+            if ( GetPP() > GetMaxPP() >> 2 )
+            {
+                m_breserveLaser = 1;
+            }
+            else
+            {
+                m_bReserveLeafDrop = 1;
+            }
+            ChangeAction( 0, 3, 4 );
+        }
+        else if ( abs( num % 6 ) == 0 )
+        {
+            ChangeAction( 4, 3, 4 );
+        }
+        else if ( num == 5 )
+        {
+            int skillID[3] = { 157, 158, 160 };
+
+            targetChar = SelectTarget( 3, 999999.0f );
+            if ( ccCheckTarget( targetChar ) && targetChar->condition.dead == 0 )
+            {
+                ccItemSkillCompel( this, targetChar, skillID[abs( ccRand() % 3 )], 0 );
+            }
+            ChangeAction( 22, 3, 4 );
+        }
+    }
 }
-#endif
+
 
 /*
 ================
@@ -1783,16 +2061,15 @@ void ccBoss03::OnThinkLeafCountDown()
 ccBoss03::OnThinkLeafGrow
 ================
 */
-#ifdef NON_MATCHING // 0048d930 OnThinkLeafGrow__8ccBoss03Fv
 void ccBoss03::OnThinkLeafGrow()
 {
-    ccBoss03Leaf *leaf;
-    int i;
-
     moveSpd = 0;
     ccVu0ClearVector( moveVector );
     if ( actCount == 1 )
     {
+        ccBoss03Leaf *leaf;
+        int i;
+
         SetupLeafObjPtr();
         leaf = (ccBoss03Leaf *)slaveCtrl[0];
         for ( i = 0; i < 12; i++ )
@@ -1808,6 +2085,9 @@ void ccBoss03::OnThinkLeafGrow()
     }
     if ( anmStatus )
     {
+        ccBoss03Leaf *leaf;
+        int i;
+
         leaf = (ccBoss03Leaf *)slaveCtrl[0];
         for ( i = 0; i < 12; i++ )
         {
@@ -1823,7 +2103,7 @@ void ccBoss03::OnThinkLeafGrow()
         ChangeAction( 0, 3, 4 );
     }
 }
-#endif
+
 
 /*
 ================
@@ -1885,7 +2165,7 @@ void ccBoss03::OnThinkRise()
 ccBoss03::OnThinkFall
 ================
 */
-#ifdef NON_MATCHING // 0048e3d0 OnThinkFall__8ccBoss03Fv
+#ifdef NON_MATCHING // 0048e3d0 OnThinkFall__8ccBoss03Fv OPEN: 5 of 135 words, register/schedule: leaf and _CountDroppedLeaves's pointer parameter swap a1/a2 (retail: leaf a2, parameter copy a1)
 void ccBoss03::OnThinkFall()
 {
     int i;
