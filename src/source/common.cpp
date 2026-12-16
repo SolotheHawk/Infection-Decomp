@@ -200,36 +200,51 @@ void ccChar::ConditionBattleEffect()
 ccChar::ClearCondition
 ================
 */
-#ifdef NON_MATCHING // 0056cb50 ClearCondition__6ccCharFv
 void ccChar::ClearCondition()
 {
-    // TODO
+    condition.curse = 0;
+    condition.sleep = 0;
+    condition.confusion = 0;
+    condition.charm = 0;
+    condition.poison = 0;
+    condition.paralysis = 0;
+    condition.regeneHP = 0;
+    condition.regeneSP = 0;
+    condition.speed = 0;
+    condition.speedValue = 1.0f;
+    condition.hold = 0;
+    condition.drainHP = 0;
+    condition.drainSP = 0;
+    condition.critical = 0;
+    condition.dying = 0;
+    condition.invincible = 0;
 }
-#endif
 
 /*
 ================
 ccChar::ClearCondition
 ================
 */
-#ifdef NON_MATCHING // 0056cba0 ClearCondition__6ccCharFP10ccSpcParam
 void ccChar::ClearCondition( ccSpcParam *sp )
 {
-    // TODO
+    ClearCondition();
+    ccClearParamElement( &sp->temp );
+    ccClearParamElement( &sp->time );
 }
-#endif
 
 /*
 ================
 ccChar::ClearCondition
 ================
 */
-#ifdef NON_MATCHING // 0056cbf0 ClearCondition__6ccCharFP12ccEnemyParam
 void ccChar::ClearCondition( ccEnemyParam *ep )
 {
-    // TODO
+    ClearCondition();
+    ccClearParamElement( &ep->temp );
+    ccClearParamElement( &ep->time );
+    ep->PP = 0;
+    ep->PPcount = 0;
 }
-#endif
 
 /*
 ================
@@ -416,12 +431,14 @@ void ccChar::DispConditionEffect()
 ccChar::ClearConditionEffect
 ================
 */
-#ifdef NON_MATCHING // 00570180 ClearConditionEffect__6ccCharFv
 void ccChar::ClearConditionEffect()
 {
-    // TODO
+    if ( conditionEffect != 0 ) {
+        deleteConditionEffect( (ccConditionEffect *)conditionEffect );
+        conditionEffect = 0;
+    }
+    conditionNum = -1;
 }
-#endif
 
 /*
 ================
@@ -443,7 +460,6 @@ int ccChar::CheckCharAttribute( int flag )
 ccClearParamElement
 ================
 */
-#ifdef NON_MATCHING // 005703f0 ccClearParamElement__FP18ccCharParamElement
 void ccClearParamElement( ccCharParamElement *p )
 {
     ccBattleAbility *bt;
@@ -470,28 +486,24 @@ void ccClearParamElement( ccCharParamElement *p )
     to->spirit = 0;
     to->body = 0;
 }
-#endif
 
 /*
 ================
 ccAddParamElement
 ================
 */
-#ifdef NON_MATCHING // 00570440 ccAddParamElement__FP18ccCharParamElementP18ccCharParamElementii
 void ccAddParamElement( ccCharParamElement *d, ccCharParamElement *s, int limMax, int limMin )
 {
     ccAddBattleAbility( &d->battleAbility, &s->battleAbility, limMax, limMin );
     ccAddAttribute( &d->attribute, &s->attribute, limMax, limMin );
     ccAddTolerance( &d->tolerance, &s->tolerance, limMax, limMin );
 }
-#endif
 
 /*
 ================
 ccAddBattleAbility
 ================
 */
-#ifdef NON_MATCHING // 005704c0 ccAddBattleAbility__FP15ccBattleAbilityP15ccBattleAbilityii
 void ccAddBattleAbility( ccBattleAbility *d, ccBattleAbility *s, int limMax, int limMin )
 {
     d->pAtk += s->pAtk;
@@ -535,14 +547,12 @@ void ccAddBattleAbility( ccBattleAbility *d, ccBattleAbility *s, int limMax, int
     else if ( d->mEva < limMin )
         d->mEva = limMin;
 }
-#endif
 
 /*
 ================
 ccAddAttribute
 ================
 */
-#ifdef NON_MATCHING // 005706b0 ccAddAttribute__FP11ccAttributeP11ccAttributeii
 void ccAddAttribute( ccAttribute *d, ccAttribute *s, int limMax, int limMin )
 {
     d->soil += s->soil;
@@ -576,14 +586,12 @@ void ccAddAttribute( ccAttribute *d, ccAttribute *s, int limMax, int limMin )
     else if ( d->dark < limMin )
         d->dark = limMin;
 }
-#endif
 
 /*
 ================
 ccAddTolerance
 ================
 */
-#ifdef NON_MATCHING // 00570820 ccAddTolerance__FP11ccToleranceP11ccToleranceii
 void ccAddTolerance( ccTolerance *d, ccTolerance *s, int limMax, int limMin )
 {
     d->spirit += s->spirit;
@@ -597,7 +605,6 @@ void ccAddTolerance( ccTolerance *d, ccTolerance *s, int limMax, int limMin )
     else if ( d->body < limMin )
         d->body = limMin;
 }
-#endif
 
 /*
 ================
@@ -696,12 +703,19 @@ void ccMulAttribute( ccAttribute *d, ccAttribute *s, int m )
 ccSetBeffToCondition
 ================
 */
-#ifdef NON_MATCHING // 00570c40 ccSetBeffToCondition__FP11ccConditionP14ccBattleEffect
 void ccSetBeffToCondition( ccCondition *d, ccBattleEffect *s )
 {
-    // TODO
+    if ( d->drainHP < s->drainHP )
+        d->drainHP = s->drainHP;
+    if ( d->drainSP < s->drainSP )
+        d->drainSP = s->drainSP;
+    if ( d->critical < s->critical )
+        d->critical = s->critical;
+    if ( d->dying < s->dying )
+        d->dying = s->dying;
+    if ( d->invincible < s->invincible )
+        d->invincible = s->invincible;
 }
-#endif
 
 /*
 ================
