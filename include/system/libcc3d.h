@@ -634,6 +634,7 @@ class ccEffObj : public ccCoord
 public:
     // inline constructors, as ccObj's
     ccEffObj() {}
+    ccEffObj( ccEffChunk *chunk ) { Init( chunk ); }
     ccEffObj( ccEffChunk *chunk, ccCoordChunk *own );
     void EndAnm();
     void DrawNoAnm();
