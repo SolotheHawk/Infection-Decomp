@@ -286,10 +286,10 @@ void ccThStaffRollCtrl::ChangeStatus( int s )
 ccThStaffRollCtrl::ChangePage
 ================
 */
-#ifdef NON_MATCHING // 00412b70 ChangePage__17ccThStaffRollCtrlFi OPEN: 52 of 104 words, control flow: branch 4 of 7 lands elsewhere (retail +0xf8, compiled +0x17c); the page-select branches are laid out differently
+#ifdef NON_MATCHING // 00412b70 ChangePage__17ccThStaffRollCtrlFi OPEN: 12 of 104 words, register/schedule: retail loads the call arguments last to first and the object last (SetFrame's floats, then m_layer->view; SetTex's bgName and ccs name, then m_maskBG), this build loads the object first
 void ccThStaffRollCtrl::ChangePage( int n )
 {
-    m_transparency = 0;
+    m_scale = 0;
     m_rot = 0;
     m_abgr = 0xc0808080;
     m_w = 512.0f;
@@ -308,31 +308,25 @@ void ccThStaffRollCtrl::ChangePage( int n )
     }
     m_layer->view->SetFrame( 0, 0, m_w, m_h, m_cx, m_cy, m_ax, m_ay );
     m_layer->view->SetLayerCenter( m_cx, m_cy );
-    m_bgTransparency = 0;
-    if ( n < m_pageNum )
+    m_transparency = 0;
+    if ( m_pageNum <= n )
+    {
+        m_exit = 1;
+    }
+    else
     {
         m_maskBG->SetTex( SR_CCS_NAME, g_srDataGrp[n].bgName, 1 );
         m_bgTransparency = 0;
         m_pageIndex = n;
-        if ( g_srDataGrp[n].data == 0 )
+        if ( g_srDataGrp[n].data )
         {
-            m_status = 3;
-            m_count = 0;
-            m_prevCount = 0;
-            m_proccess = 0;
+            ChangeStatus( 0 );
+            BuildPage( n );
         }
         else
         {
-            m_status = 0;
-            m_count = 0;
-            m_prevCount = 0;
-            m_proccess = 0;
-            BuildPage( n );
+            ChangeStatus( 3 );
         }
-    }
-    else
-    {
-        m_exit = 1;
     }
 }
 #endif
@@ -406,35 +400,141 @@ void ccThStaffRollCtrl::_Random()
 ccThStaffRollCtrl::_Fix
 ================
 */
-#ifdef NON_MATCHING // 00413210 _Fix__17ccThStaffRollCtrlFv OPEN: unwritten (empty body): the SR_RND_FADEOUT_TIME and SR_BG_FADEIN_TIME constants are not recovered
 void ccThStaffRollCtrl::_Fix()
 {
-    ccMask *maskBG;                          // s0
-    int i;                                   // s2
-    float bgt;                               // $f21
-    float t;                                 // $f20
-    int allOut;                              // v0
-    // int i;                                   // s2 (listed again: an inner block's local of the same name)
-    ccThStaffRollLine *line;                 // s0
-    // TODO
+    ccThStaffRollLine *line;
+    ccMask *maskBG;
+    float t;
+    float bgt;
+
+    line = m_lineTbl;
+    t = m_transparency;
+    bgt = m_bgTransparency;
+    for ( int i = 0; i < 19; i++ )
+    {
+        line->m_transparency = 1.0f;
+        line->DrawFix();
+        line->m_transparency = t;
+        line->Draw( 0 );
+        line++;
+    }
+    line = m_lineTbl;
+    for ( int i = 0; i < 19; i++ )
+    {
+        line->m_backShadowAlpha = m_bgTransparency;
+        line->DrawBackShadow( m_maskBackShadow );
+        line++;
+    }
+    maskBG = m_maskBG;
+    maskBG->transp = m_bgTransparency;
+    maskBG->wu = 0;
+    maskBG->wv = 0;
+    maskBG->wi = 1;
+    maskBG->sx = 512.0f;
+    maskBG->sy = 384.0f;
+    maskBG->su = 512;
+    maskBG->sv = 512;
+    maskBG->dx = -256.0f;
+    maskBG->dy = -192.0f;
+    maskBG->MakePacket( 0, 1 );
+    maskBG->SendPacket();
+    if ( t == 0 && bgt == 1.0f )
+    {
+        ChangeStatus( 2 );
+        m_transparency = 1.0f;
+    }
+    else
+    {
+        t -= 1.0f / SR_RND_FADEOUT_TIME;
+        if ( t < 0 )
+        {
+            t = 0;
+        }
+        m_transparency = t;
+        bgt += 1.0f / SR_BG_FADEIN_TIME;
+        if ( bgt > 1.0f )
+        {
+            bgt = 1.0f;
+        }
+        m_bgTransparency = bgt;
+    }
 }
-#endif
 
 /*
 ================
 ccThStaffRollCtrl::_End
 ================
 */
-#ifdef NON_MATCHING // 00413410 _End__17ccThStaffRollCtrlFv OPEN: unwritten (empty body): not attempted in this pass
+#ifdef NON_MATCHING // 00413410 _End__17ccThStaffRollCtrlFv OPEN: 145 of 159 words, size: retail has a nop at the entry label of the line loop that this build does not emit (every later word is offset), and loads SetFrame's arguments last to first
 void ccThStaffRollCtrl::_End()
 {
-    ccMask *maskBG;                          // s0
-    int i;                                   // s0
-    float bgt;                               // $f21
-    float t;                                 // $f20
-    int tblNum;                              // s0
-    ccThStaffRollLine *line;                 // s2
-    // TODO
+    ccMask *maskBG;
+    int i;
+    float t;
+    float bgt;
+    int tblNum;
+    ccThStaffRollLine *line;
+
+    tblNum = 19;
+    t = m_transparency;
+    bgt = m_bgTransparency;
+    switch ( m_proccess )
+    {
+    case 0:
+        m_layer->view->SetFrame( 0, 0, m_w, m_h, m_cx, m_cy, m_ax, m_ay );
+        if ( m_count++ >= SR_BG_FIX_TIME )
+        {
+            m_ax -= 1.0f / SR_BG_FADEOUT_TIME;
+            m_ay -= 1.0f / SR_BG_FADEOUT_TIME;
+            if ( m_ax < 0 )
+            {
+                m_ax = 0;
+            }
+            if ( m_ay < 0 )
+            {
+                m_ay = 0;
+            }
+            t -= 1.0f / SR_BG_FADEOUT_TIME;
+            if ( t < 0 )
+            {
+                ChangePage( m_pageIndex + 1 );
+                return;
+            }
+            m_transparency = t;
+            bgt -= 1.0f / SR_BG_FADEOUT_TIME;
+            if ( bgt < 0 )
+            {
+                bgt = 0;
+            }
+            m_bgTransparency = bgt;
+        }
+        break;
+    }
+    for ( line = m_lineTbl; tblNum--; line++ )
+    {
+        line->m_transparency = t;
+        line->DrawFix();
+    }
+    line = m_lineTbl;
+    for ( i = 0; i < 19; i++ )
+    {
+        line->m_backShadowAlpha = m_bgTransparency;
+        line->DrawBackShadow( m_maskBackShadow );
+        line++;
+    }
+    maskBG = m_maskBG;
+    maskBG->transp = m_bgTransparency;
+    maskBG->wu = 0;
+    maskBG->wv = 0;
+    maskBG->wi = 1;
+    maskBG->sx = 512.0f;
+    maskBG->sy = 384.0f;
+    maskBG->su = 512;
+    maskBG->sv = 512;
+    maskBG->dx = -256.0f;
+    maskBG->dy = -192.0f;
+    maskBG->MakePacket( 0, 1 );
+    maskBG->SendPacket();
 }
 #endif
 
@@ -443,12 +543,64 @@ void ccThStaffRollCtrl::_End()
 ccThStaffRollCtrl::_BGOnly
 ================
 */
-#ifdef NON_MATCHING // 00413690 _BGOnly__17ccThStaffRollCtrlFv OPEN: unwritten (empty body): the SR_ONLYBG_FADEIN_TIME, SR_ONLYBG_FADEOUT_TIME and SR_ONLYBG_FIX_TIME constants are not recovered
+#ifdef NON_MATCHING // 00413690 _BGOnly__17ccThStaffRollCtrlFv OPEN: 2 of 116 words, register/schedule: retail loads m_pageNum before m_pageIndex in the last-page test (m_pageIndex == m_pageNum - 1), this build loads m_pageIndex first
 void ccThStaffRollCtrl::_BGOnly()
 {
-    ccMask *maskBG;                          // s0
-    float t;                                 // $f20
-    // TODO
+    ccMask *maskBG;
+    float t;
+
+    t = m_bgTransparency;
+    switch ( m_proccess )
+    {
+    case 0:
+        t += 1.0f / SR_ONLYBG_FADEIN_TIME;
+        if ( t > 1.0f )
+        {
+            t = 1.0f;
+            m_proccess++;
+        }
+        break;
+    case 1:
+        if ( m_count++ == SR_ONLYBG_FIX_TIME )
+        {
+            m_proccess++;
+        }
+        break;
+    case 2:
+        t -= 1.0f / SR_ONLYBG_FADEOUT_TIME;
+        if ( t < 0 )
+        {
+            ChangePage( m_pageIndex + 1 );
+            return;
+        }
+        break;
+    }
+    maskBG = m_maskBG;
+    maskBG->transp = m_bgTransparency;
+    maskBG->wu = 0;
+    maskBG->wv = 0;
+    maskBG->wi = 1;
+    if ( m_pageIndex == m_pageNum - 1 )
+    {
+        maskBG->su = 512;
+        maskBG->sv = 20;
+        maskBG->dx = -256.0f;
+        maskBG->dy = -7.0f;
+        maskBG->sx = 512.0f;
+        maskBG->sy = 20.0f;
+    }
+    else
+    {
+        maskBG->su = 512;
+        maskBG->sv = 512;
+        maskBG->dx = -256.0f;
+        maskBG->dy = -192.0f;
+        maskBG->sx = 512.0f;
+        maskBG->sy = 384.0f;
+    }
+    maskBG->MakePacket( 0, 1 );
+    maskBG->SendPacket();
+    m_bgTransparency = t;
 }
 #endif
 
