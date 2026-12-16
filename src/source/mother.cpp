@@ -1,4 +1,4 @@
-// mother.cpp -- TODO: one-line purpose
+// mother.cpp -- the mother thread: game state requests, the pause screen and the scene setup
 
 #include "source/camera.h"
 #include "source/mother.h"
@@ -135,7 +135,6 @@ void ccGame::Init()
 ccGame::ChangeRequest
 ================
 */
-#ifdef NON_MATCHING // 001671e0 ChangeRequest__6ccGameFii OPEN: 9 of 77 words, register/schedule: retail computes &ccSys->stillLayer into a0 before the decrement and clamps through it (decrement through ccSys); ours reloads ccSys for the clamp
 void ccGame::ChangeRequest( int num, int sf )
 {
     int i;
@@ -164,16 +163,9 @@ void ccGame::ChangeRequest( int num, int sf )
     ccDisableThEvent();
     if ( sf == 7 )
     {
-        fontOffFlip();
-        layer->OffFlipExcept();
-        if ( --ccSys->stillLayer.flipFlag < 0 )
-        {
-            ccSys->stillLayer.flipFlag = 0;
-        }
-        ccSleepNoSleepThread( 1, 1 );
+        StopFlip();
     }
 }
-#endif
 
 /*
 ================
@@ -446,19 +438,145 @@ static void ccThMotherDelete( void * )
     delete eventMng;
 }
 
+// invented name: the pad status as a 0 or 1 value (it belongs to ccPad)
+static inline int PadOn( ccPad *p )
+{
+    if ( p->status )
+    {
+        return 1;
+    }
+    return 0;
+}
+
+// invented name: the font's drawn size as a multiple of its source size (it belongs to ccSprite)
+static inline void SetFontCell( ccFont *f, float w, float h )
+{
+    f->dx = w * f->sx;
+    f->dy = h * f->sy;
+}
+
+static void ccSetupDemo();
+static void ccSetupDesktop();
+static void ccSetupToppage();
+static void ccSetupNewGame();
+static void ccSetupGameCtrl();
+
 /*
 ================
 ccThMother
 ================
 */
-#ifdef NON_MATCHING // 00167940 ccThMother__FPv
+#ifdef NON_MATCHING // 00167940 ccThMother__FPv OPEN: 74 of 444 words, register/schedule: the pad status tests retail materializes with movn (ours movz), the join after the stillLayer clamp gets a nop retail lacks, MakePacketStr loads font before the string; the EntryFade float order is the uninitialized byte (constants 1,2,3,4: 64 words with it)
 void ccThMother( void *data )
 {
-    ccFont *fb;                              // s2
-    int fn;                                  // s1
-    ccTscb *evTscb;                          // v0
-    ccTscb *tsm;                             // s0
-    // TODO
+    ccTscb *tsm;
+    int fn;
+    ccFont *fb;
+    ccTscb *evTscb;
+
+    tsm = (ccTscb *)data;
+    tsm->name = "MOTHER";
+    tsm->mask |= 3;
+    tsm->func = ccThMotherDelete;
+    tsm->tmng = 0;
+    ccSetFileListCmn();
+    ccLoadResourceFL();
+    fontSetup();
+    ccStartThread( ccSoundMain, 112, 4096 );
+    tsm->Breath( 1 );
+    ccSndSysWait();
+    ccSetFileListGcmn();
+    ccLoadResourceFL();
+    game = new ccGame;
+    saveSys = new ccSaveSys;
+    saveData = new ccSaveData;
+    eventMng = new ccEvent;
+    evTscb = ccStartThread( (void (*)(void *))ccThEvent, 32, 4096 );
+    tsm->Breath( 1 );
+restart:
+    ccAllSoundOff();
+    game->SetStatus( 0 );
+    game->OnFlip();
+    ccDeleteAllThread();
+    ccSetBGColor( ccSys, 0 );
+    cc3d->Reset();
+    tsm->Breath( 2 );
+    font = fontDef;
+    SetFontAlpha( font, 128 );
+    scFadeDef->Init();
+    ccSys->SetFrameRate( 1 );
+    ccSetFileListGcmn();
+    ccFileExistCheck( 0 );
+    game->Init();
+    saveData->Init( 1 );
+    eventMng->Init();
+    ccStartEvent( 1, 0 );
+    game->ChangeRequest( 2, 7 );
+    for ( ;; )
+    {
+        switch ( game->PopRequest() )
+        {
+        case 1:
+            goto restart;
+        case 2:
+            ccSetupDemo();
+            break;
+        case 3:
+            ccSetupDesktop();
+            break;
+        case 4:
+            ccSetupToppage();
+            break;
+        case 5:
+            ccSetupNewGame();
+            break;
+        case 6:
+            ccSetupGameCtrl();
+            break;
+        case 0x1000:
+            game->OnFlip();
+            ccDeleteAllThread();
+            break;
+        default:
+            if ( eventMng->enablePhase >= 4 && game->pauseFlag == 0 && !PadOn( &ccSys->pad[0] ) )
+            {
+                game->StopFlip();
+                evTscb->mask &= ~2;
+                ccSleepThread( evTscb );
+                fn = game->fade->EntryFade( 1, 0, 0x58000000, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT );
+                for ( ;; )
+                {
+                    game->fade->SendPacket();
+                    fb = font;
+                    font = fontSys;
+                    font->SetType( 1 );
+                    SetFontAlpha( font, 128 );
+                    SetFontCell( font, 16.0f, 10.0f );
+                    SetFontColor( font, 20 );
+                    font->MakePacketStr( "P A U S E", 0 );
+                    font->SetType( 0 );
+                    if ( PadOn( &ccSys->pad[0] ) )
+                    {
+                        SetFontCell( font, 18.0f, 16.0f );
+                        font->MakePacketStr( "START button: Retun to game", 0 );
+                        SetFontColor( font, 7 );
+                        if ( ccSys->pad[0].push & 0x800 )
+                        {
+                            break;
+                        }
+                    }
+                    font = fb;
+                    tsm->Breath( 1 );
+                }
+                game->fade->DeleteFade( fn );
+                game->CloseFade();
+                ccWakeThread( evTscb );
+                evTscb->mask |= 2;
+            }
+            break;
+        }
+        tsm->Breath( 1 );
+    }
 }
 #endif
 

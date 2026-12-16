@@ -13,6 +13,7 @@
 #include "system/system.h"
 #include "system/fade.h"
 #include "system/syslayer.h"
+#include "system/thread.h"
 
 /* play time counts 60 ticks a second: PLAYTIME_MAX is 99:59:59 (name invented) */
 #define PLAYTIME_MAX 215999940
@@ -34,9 +35,26 @@ struct ROOM_INFO;
 struct CCSND_STR;
 struct CCSND_STR_BGM;
 
+// invented name: retail takes the layer's address before the decrement and clamps through it (it belongs to ccLayer)
+static inline void DecFlipFlag( ccLayer *l )
+{
+    if ( --l->flipFlag < 0 )
+    {
+        l->flipFlag = 0;
+    }
+}
+
 class ccGame
 {   // size 0x88
 public:
+    // retail expands the constructor in ccThMother (no out-of-line copy): the layer, the fade on it, Init
+    ccGame()
+    {
+        layer = new ccLayer( 254, 0 );
+        fade = new ccScFade;
+        fade->SetLayer( layer );
+        Init();
+    }
     // invented name: retail reads area through an inline accessor (merchan setMerchant, dfcomplete ccDfComp::Init)
     int GetArea() { return area; }
     // invented name: inline accessor (ccThSpc reads inBattle as a word before narrowing it)
@@ -87,6 +105,38 @@ public:
     void SetStatus( int s )
     {
         status = s;
+    }
+    // invented name: retail takes the first request and shifts the queue up through an inline member
+    int PopRequest()
+    {
+        int r = request[0];
+        request[0] = request[1];
+        request[1] = request[2];
+        request[2] = request[3];
+        request[3] = 0;
+        return r;
+    }
+    // invented name: retail turns the page flip off for the font and the layers through an inline member
+    void OffFlip()
+    {
+        fontOffFlip();
+        layer->OffFlipExcept();
+    }
+    // invented name: retail stops the page flip and sleeps the no-sleep threads through an inline member
+    // (ChangeRequest and ccThMother)
+    void StopFlip()
+    {
+        OffFlip();
+        DecFlipFlag( &ccSys->stillLayer );
+        ccSleepNoSleepThread( 1, 1 );
+    }
+    // invented name: retail ends the fade, wakes the threads and turns the page flip on through an inline member
+    // (it keeps the game in a saved register across the calls)
+    void CloseFade()
+    {
+        ccWakeAllThread();
+        ccBreathThread( 1 );
+        OnFlip();
     }
     // invented name: the scene test as ccSetupGameCtrl expands it (it ends in an if, unlike CheckSceneReplace)
     int SceneChanged()
