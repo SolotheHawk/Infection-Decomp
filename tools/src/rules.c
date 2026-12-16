@@ -455,7 +455,8 @@ static void CheckFile( const char *path )
             const char *p = s;
             while ( ( p = strstr( p, "pad" ) ) )
             {
-                int start = p == s || !( isalnum( (unsigned char)p[-1] ) ) || p[-1] == '_';
+                /* a member access (`ccSys->pad[0]`, `x.pad;`) is a use, whatever function body it sits in */
+                int start = ( p == s || !( isalnum( (unsigned char)p[-1] ) ) || p[-1] == '_' ) && !( p > s && ( p[-1] == '.' || p[-1] == '>' ) );
                 const char *e = p + 3;
                 while ( isdigit( (unsigned char)*e ) ) e++;
                 /* a name the SDK, a file format or the retail debug info records is the original's member */
