@@ -183,6 +183,18 @@ inline void ccBoss03::_EntryLeaves( int on )
 
 /*
 ================
+ccBoss03::_GetObjPos
+================
+*/
+// invented name: the world position of an object
+inline void ccBoss03::_GetObjPos( ccObj *ob, float *p )
+{
+    ob->SetLWMatrix();
+    sceVu0CopyVector( p, ob->lwMatrix[3] );
+}
+
+/*
+================
 ccBoss03::_OrderDroppedLeaves
 ================
 */
@@ -2135,30 +2147,192 @@ void ccBoss03::OnThinkDestroyLeaf()
 ccBoss03::OnThinkLaser
 ================
 */
-#ifdef NON_MATCHING // 0048dc30 OnThinkLaser__8ccBoss03Fv
 void ccBoss03::OnThinkLaser()
 {
-    int i;                                   // s2
-    float laserP[4];                         // sp+80
-    ccBoss03LaserShock *shock;               // s1
-    ccAnmChunk *ach;                         // v0
-    // TODO
+    float laserP[4];
+    ccBoss03LaserShock *shock;
+    int i;
+    ccAnmChunk *ach;
+
+    switch ( actProccess )
+    {
+    case 0:
+        if ( actCount++ == 0 )
+        {
+            LockPlayer( 1 );
+            EraseCmndTarget();
+            changeCamera( 3 );
+            m_camID = 3;
+            ccVu0ClearVector( moveVector );
+            moveSpd = 0;
+            sceVu0CopyVector( m_vecPrevLaser, pos );
+            sceVu0CopyVector( m_vecPrevDirc, dirc );
+        }
+        if ( actCount == 5 )
+        {
+            ccSeOn( 223 );
+        }
+        if ( pos[2] >= 1500.0f )
+        {
+            if ( anm->frameNow == 0 )
+            {
+                actProccess++;
+                actCount = 0;
+            }
+            moveVector[2] = 0;
+        }
+        else
+        {
+            moveVector[2] = 50.0f;
+        }
+        break;
+    case 1:
+        if ( actCount++ == 0 )
+        {
+            ach = (ccAnmChunk *)ccsc->GetChunkAdrsF( actAnmTbl[actNum], 0 );
+            anm->SetAnm( ach, 0 );
+            anm->Animate();
+            SetupLeafObjPtr();
+            SetupLaserShock();
+            shock = m_laserShock;
+            for ( i = 0; i < 12; i++ )
+            {
+                _GetObjPos( shock->obj, laserP );
+                shock++;
+                ccBossEffThunderCreate( laserP );
+            }
+            ccSeOn( 68 );
+        }
+        else if ( actCount == 40 )
+        {
+            actProccess++;
+            actCount = 0;
+        }
+        break;
+    case 2:
+        if ( anmStatus )
+        {
+            pos[2] = 0;
+            actProccess++;
+            actCount = 0;
+            sceVu0CopyVector( pos, m_vecPrevLaser );
+            sceVu0CopyVector( dirc, m_vecPrevDirc );
+            pos[2] = 0;
+            moveVector[2] = 0;
+        }
+        break;
+    case 3:
+        if ( pos[2] <= 0.0f )
+        {
+            ccBossSkillDamage( this, targetPos, 9 );
+            moveVector[2] = 0;
+            pos[2] = 0;
+            m_camID = 1;
+            changeCamera( 1 );
+            UnlockPlayer();
+            EntryCmndTarget();
+            ChangeAction( 0, 3, 4 );
+            actProccess++;
+        }
+        break;
+    }
+    if ( actProccess )
+    {
+        switch ( anm->frameNow )
+        {
+        case 120:
+        case 135:
+        case 150:
+        case 165:
+        case 175:
+        case 190:
+            ccSeOnNote( 61, 72 );
+            break;
+        case 127:
+        case 142:
+        case 157:
+        case 172:
+        case 187:
+        case 202:
+            ccSeOnNote( 56, 70 );
+            break;
+        case 222:
+            ccSeOn( 40 );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccBoss03::OnThinkRise
 ================
 */
-#ifdef NON_MATCHING // 0048e0e0 OnThinkRise__8ccBoss03Fv
 void ccBoss03::OnThinkRise()
 {
-    int i;                                   // s1
-    ccBoss03Leaf *leaf;                      // s0
-    // TODO
+    ccBoss03Leaf *leaf;
+    int i;
+
+    switch ( actProccess )
+    {
+    case 0:
+        if ( actCount++ == 0 )
+        {
+            m_explodeLeafNum = 0;
+            ccSetBossBlurColor( bossBlur, 0x60808080 );
+            changeCamera( 3 );
+            m_camID = 3;
+            ccVu0ClearVector( moveVector );
+            moveSpd = 0;
+            LockPlayer( 1 );
+            EraseCmndTarget();
+            ccSeOnNote( 61, 36 );
+        }
+        moveVector[2] = 250.0f;
+        if ( pos[2] >= 5000.0f )
+        {
+            moveVector[2] = 0;
+            actProccess++;
+            actCount = 0;
+        }
+        else if ( pos[2] >= 2000.0f )
+        {
+            moveVector[2] = 10.0f + ( 5000.0f - pos[2] ) / 6.0f;
+        }
+        break;
+    case 1:
+        moveVector[2] = 0;
+        if ( actCount++ >= 15 )
+        {
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    default:
+        actCount++;
+        if ( actProccess == 2 && actCount >= 5 )
+        {
+            scFadeDef->EntryFlash2( 60, 60, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+            actProccess++;
+        }
+        if ( actCount == 5 )
+        {
+            actCount = 0;
+            leaf = (ccBoss03Leaf *)slaveCtrl[0];
+            for ( i = 0; i < 12; i++ )
+            {
+                if ( leaf->CheckExit() == 0 && leaf->m_bDrop && leaf->m_bExplode == 0 )
+                {
+                    leaf->Order( 26 );
+                    m_explodeLeafNum++;
+                    return;
+                }
+                leaf++;
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================

@@ -196,6 +196,8 @@ public:
     int _EntryLeaf( int on );
     // invented name: orders twelve leaves that have not dropped yet
     void _EntryLeaves( int on );
+    // invented name: brings an object's world matrix up to date and copies its position
+    void _GetObjPos( ccObj *ob, float *p );
     // invented name: orders every leaf that has dropped and is still in play
     void _OrderDroppedLeaves( int on );
     // invented name: counts the leaves that have dropped
