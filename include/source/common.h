@@ -176,4 +176,16 @@ extern ccItemParam itemTblT[22];
 extern ccItemParam itemTblE[291];
 extern short expCalcTbl[21];
 
+// globals this module defines
+extern ccEquipmentParam equipmentHeadTbl[69];
+extern ccEquipmentParam equipmentBodyTbl[68];
+extern ccEquipmentParam equipmentArmTbl[67];
+extern ccEquipmentParam equipmentLegTbl[68];
+extern ccEquipmentParam equipmentWeapon1Tbl[82];
+extern ccEquipmentParam equipmentWeapon2Tbl[77];
+extern ccEquipmentParam equipmentWeapon3Tbl[97];
+extern ccEquipmentParam equipmentWeapon4Tbl[75];
+extern ccEquipmentParam equipmentWeapon5Tbl[74];
+extern ccEquipmentParam equipmentWeapon6Tbl[76];
+
 #endif // COMMON_H

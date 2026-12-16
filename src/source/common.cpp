@@ -6,20 +6,6 @@
 #include "source/particle.h"
 #include "source/boss02.h"
 
-// equipment and boss tables: declared here until the orchestrator moves them into
-// include/source/common.h (R2: one extern per global, in its header)
-extern ccEquipmentParam equipmentHeadTbl[69];
-extern ccEquipmentParam equipmentBodyTbl[68];
-extern ccEquipmentParam equipmentArmTbl[67];
-extern ccEquipmentParam equipmentLegTbl[68];
-extern ccEquipmentParam equipmentWeapon1Tbl[82];
-extern ccEquipmentParam equipmentWeapon2Tbl[77];
-extern ccEquipmentParam equipmentWeapon3Tbl[97];
-extern ccEquipmentParam equipmentWeapon4Tbl[75];
-extern ccEquipmentParam equipmentWeapon5Tbl[74];
-extern ccEquipmentParam equipmentWeapon6Tbl[76];
-extern ccBossParamData bossTbl[49];
-
 /*
 ================
 ccChar::ccChar

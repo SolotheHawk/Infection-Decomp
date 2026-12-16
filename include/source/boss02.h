@@ -211,5 +211,6 @@ extern int Pattern[150];
 extern int EPITAPH_Pattern[53];
 extern short Skill_VARIOUS_INIS[7];
 extern short Skill_DOWNER_INIS[12];
+extern ccBossParamData bossTbl[49]; // common.cpp
 
 #endif // BOSS02_H
