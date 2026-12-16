@@ -1632,7 +1632,151 @@ ccBossKyvia02::ThunderDmg
 #ifdef NON_MATCHING // 004c7040 ThunderDmg__13ccBossKyvia02Fv
 void ccBossKyvia02::ThunderDmg()
 {
-    // TODO
+    switch ( ThunderType )
+    {
+    case 0:
+        if ( actCount == 10 )
+        {
+            ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 45 );
+            ccSeOn( 68 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == 25 )
+        {
+            ccEntryScreenFlash( 10, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 45 );
+            ccSeOn( 68 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == 30 )
+        {
+            ccEntryScreenFlash( 15, 0x30ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 45 );
+            ccSeOn( 68 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == 50 )
+        {
+            ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 45 );
+            ccSeOn( 68 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == 78 )
+        {
+            ccEntryScreenFlash( 5, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 45 );
+            ccSeOn( 68 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == ThunderTime )
+        {
+            ccEntryScreenFlash( 10, 0x08ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 45 );
+            ccSeOn( 68 );
+            ccSeOnNote( 35, 45 );
+        }
+        break;
+    case 1:
+        if ( actCount == 5 )
+        {
+            ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 45 );
+            ccSeOn( 68 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == 20 )
+        {
+            ccEntryScreenFlash( 10, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 45 );
+            ccSeOn( 68 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == 40 )
+        {
+            ccEntryScreenFlash( 15, 0x30ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 45 );
+            ccSeOn( 68 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == 55 )
+        {
+            ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 45 );
+            ccSeOn( 68 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == 80 )
+        {
+            ccEntryScreenFlash( 5, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 46 );
+            ccSeOn( 68 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == ThunderTime )
+        {
+            ccEntryScreenFlash( 10, 0x08ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 46 );
+            ccSeOn( 68 );
+            ccSeOnNote( 35, 45 );
+        }
+        break;
+    case 2:
+        if ( actCount == 25 )
+        {
+            ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 45 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == 50 )
+        {
+            ccEntryScreenFlash( 10, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 45 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == 75 )
+        {
+            ccEntryScreenFlash( 15, 0x30ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 46 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == 80 )
+        {
+            ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 46 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == 90 )
+        {
+            ccEntryScreenFlash( 5, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 46 );
+            ccSeOn( 68 );
+            ccSeOnNote( 39, 65 );
+        }
+        if ( actCount == ThunderTime )
+        {
+            ccEntryScreenFlash( 10, 0x08ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            ccBossSkillDamage( CORE_THIS, pos, 46 );
+            ccSeOn( 68 );
+            ccSeOnNote( 35, 45 );
+        }
+        break;
+    }
 }
 #endif
 
