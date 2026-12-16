@@ -19,6 +19,14 @@ static ccFileList stfRollFileList[4] =
     { 3, "stfroll3" },
     { 3, "stfroll4" },
 };
+static int SR_RND_FADEIN_TIME = 66;
+static int SR_RND_FADEOUT_TIME = 50;
+static int SR_BG_FIX_TIME = 110;
+static int SR_BG_FADEIN_TIME = 50;
+static int SR_BG_FADEOUT_TIME = 30;
+static int SR_ONLYBG_FADEIN_TIME = 60;
+static int SR_ONLYBG_FADEOUT_TIME = 96;
+static int SR_ONLYBG_FIX_TIME = 90;
 static char *SR_CCS_NAME;
 
 /*
@@ -139,20 +147,74 @@ void ccThStaffRoll( void *data )
     }
 }
 
+// invented name: the layer its lines draw on, the system layer when there is none
+inline ccLayer *ccThStaffRollCtrl::GetLayer()
+{
+    if ( m_layer == 0 )
+    {
+        return &sysLayer;
+    }
+    return m_layer;
+}
+
 /*
 ================
 ccThStaffRollCtrl::ccThStaffRollCtrl
 ================
 */
-#ifdef NON_MATCHING // 004126d0 __ct__17ccThStaffRollCtrlFv OPEN: unwritten (empty body): not attempted in this pass
+#ifdef NON_MATCHING // 004126d0 __ct__17ccThStaffRollCtrlFv OPEN: 7 of 188 words, register/schedule: the lines' layer comes out in a0 and the kanji pointer in v0, retail has them the other way round
 ccThStaffRollCtrl::ccThStaffRollCtrl()
 {
-    ccSRDataGrp *grp;                        // a0
-    int y;                                   // v0
-    int x;                                   // v0
-    ccThStaffRollLine *lineTbl;              // v0
-    int i;                                   // v1
-    // TODO
+    ccSRDataGrp *grp;
+    int y;
+    int x;
+    ccThStaffRollLine *lineTbl;
+    int i;
+
+    srand( ccSys->count );
+    lineTbl = m_lineTbl;
+    m_layer = new ccLayer( 200, 0 );
+    m_layer->SetViewFrame( 0, 0, 512.0f, 384.0f );
+    for ( i = 0; i < 19; i++ )
+    {
+        lineTbl->m_setLayer = lineTbl->m_kanji->layer = GetLayer();
+        lineTbl->m_setCtrl = this;
+        lineTbl->m_lineIndex = i;
+        x = -262;
+        lineTbl->m_x = x;
+        y = i * 20 - 192;
+        lineTbl->m_y = y;
+        lineTbl++;
+    }
+    grp = g_srDataGrp;
+    m_pageNum = 0;
+    m_pageIndex = 0;
+    for ( ;; )
+    {
+        if ( grp->data == 0 && grp->dataNum == 0 && grp->bgName == 0 )
+        {
+            break;
+        }
+        m_pageNum++;
+        grp++;
+    }
+    m_bs = new ccBufferSampling;
+    m_scale = 0;
+    m_rot = 0;
+    m_abgr = 0x40808080;
+    m_rad = 0;
+    m_maskBG = new ccMask( 1, 0 );
+    m_maskBG->layer = m_layer;
+    m_maskBackShadow = 0;
+    ChangeStatus( 3 );
+    ChangePage( 0 );
+    m_exit = 0;
+    m_stopNumRate = 44 / SR_RND_FADEIN_TIME;
+    if ( m_stopNumRate == 0 )
+    {
+        m_stopNumRate = 1;
+    }
+    m_stopTimeRate = SR_RND_FADEIN_TIME / 44;
 }
 #endif
 

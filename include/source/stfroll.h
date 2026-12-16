@@ -80,6 +80,8 @@ public:
     void BuildPage( int page );
     void _Random();
     void ChangePage( int n );
+    // invented name: the layer its lines draw on (stfroll.cpp)
+    ccLayer *GetLayer();
 
     ccThStaffRollLine m_lineTbl[19];             // 0x00
     ccKanji *m_kDataTbl;                         // 0x134c

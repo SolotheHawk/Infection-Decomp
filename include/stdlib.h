@@ -10,6 +10,7 @@ extern "C" {
 void *malloc( unsigned int size );
 int abs( int x );
 int rand( void );
+void srand( unsigned int seed );
 
 #ifdef __cplusplus
 }
