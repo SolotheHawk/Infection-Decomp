@@ -23,7 +23,7 @@
 typedef struct { double x, y, w, h; } Rect;
 typedef struct { double v; int id; } Item;
 typedef struct { char *unit, *sym; char st; } Row;
-typedef struct { char *unit, *sym; int size; char st; } Fn;
+typedef struct { char *unit, *sym, *ovl; int size; char st; } Fn;
 typedef struct { char *name; int region, first, n, hasSrc; double bytes, matched; } Unit;
 
 static const char *regionName[3] = { "game", "engine", "inline" };
@@ -232,7 +232,7 @@ int main( int argc, char **argv )
         {
             continue;
         }
-        fn[nfn++] = ( Fn ){ Dup( c[3] ), Dup( c[6] ), atoi( c[2] ), 0 };
+        fn[nfn++] = ( Fn ){ Dup( c[3] ), Dup( c[6] ), Dup( c[0] ), atoi( c[2] ), 0 };
     }
     fclose( f );
     qsort( fn, nfn, sizeof( Fn ), FnByUnit );
@@ -247,6 +247,23 @@ int main( int argc, char **argv )
             r = bsearch( &key, bysym, nrows, sizeof( Row ), BySym );   // filed under a header in the debug info
         }
         fn[i].st = r && r->st ? r->st : 0;
+        if ( fn[i].st && Region( fn[i].unit ) == 2 )
+        {
+            /* a merged inline copy exists once per overlay that expands it: the matched row's own unit decides
+               which overlay's copy it stands for */
+            int j;
+            for ( j = 0; j < nfn; j++ )
+            {
+                if ( !strcmp( fn[j].unit, r->unit ) )
+                {
+                    if ( strcmp( fn[j].ovl, fn[i].ovl ) )
+                    {
+                        fn[i].st = 0;
+                    }
+                    break;
+                }
+            }
+        }
         if ( !nun || strcmp( un[nun - 1].name, fn[i].unit ) )
         {
             snprintf( path, sizeof path, "%s/%s", argv[3], fn[i].unit );
