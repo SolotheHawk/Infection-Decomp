@@ -10,6 +10,7 @@
 
 #include "sdk/sce.h"
 #include "source/mother.h"
+#include "source/dungeon.h"
 
 struct WORDPARAM;
 class ccDistantLight;
@@ -35,6 +36,20 @@ public:
     WORLD_MAN();
     int GetWordParamPart( int id );
     int GetDungeonType();
+    // invented name: the dungeon table's address (ccGameOverNoise::NOISE
+    // forms it, then indexes it)
+    DUNGEON **GetDungeonTbl() { return dungeon; }
+    // invented name: clears dungeon n's fog (retail evaluates n before it
+    // loads worldman and records no local for the dungeon:
+    // ccGameOverNoise::NOISE)
+    void DungeonFogOff( int n )
+    {
+        DUNGEON *d = GetDungeonTbl()[n];
+        if ( d )
+        {
+            d->fog = 0;
+        }
+    }
     int GetFieldType();
     void SleepDistantLight();
     void GO( int f );

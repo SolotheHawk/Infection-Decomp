@@ -132,13 +132,9 @@ unsigned char ccGameOverNoise::Main()
 ccGameOverNoise::NOISE
 ================
 */
-#ifdef NON_MATCHING // 00516d90 NOISE__15ccGameOverNoiseFv OPEN: 110 of 202 words (most are shifted branches), one word longer than retail: retail adds 1080 to worldman before indexing, this build indexes first
-// 1 word off in case 3: retail forms the address of worldman->dungeon (addiu a0,v0,1080), then
-// indexes it; the plain subscript indexes straight from worldman
 void ccGameOverNoise::NOISE()
 {
     int ran;
-    DUNGEON *dng;
 
     switch ( NoiseAct )
     {
@@ -178,11 +174,7 @@ void ccGameOverNoise::NOISE()
         ccSetBGColor( ccSys, 0 );
         if ( game->area == 2 )
         {
-            dng = worldman->dungeon[game->dungeon];
-            if ( dng )
-            {
-                dng->fog = 0;
-            }
+            worldman->DungeonFogOff( game->dungeon );
         }
         Noise();
         NoiseAct = 0;
@@ -224,7 +216,6 @@ void ccGameOverNoise::NOISE()
         BsSW--;
     }
 }
-#endif
 
 /*
 ================
