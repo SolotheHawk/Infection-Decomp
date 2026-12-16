@@ -2492,11 +2492,39 @@ void ccBoss03Leaf::Main()
 ccBoss03Leaf::PreDrawAnm
 ================
 */
-#ifdef NON_MATCHING // 0048efd0 PreDrawAnm__12ccBoss03LeafFv
+#ifdef NON_MATCHING // 0048efd0 PreDrawAnm__12ccBoss03LeafFv OPEN: 3 of 140 words, register/schedule: case 19 loads anm before the 1.0f constant, ours after
 void ccBoss03Leaf::PreDrawAnm()
 {
-    ccBoss03 *parent;                        // v0
-    // TODO
+    switch ( actNum )
+    {
+    case 19:
+        anm->localtp = 1.0f;
+        anmStatus = anm->AnimateForward();
+        anm->SetMatrix_PosRotZYX( pos, m_vecRot );
+        break;
+    case 21:
+        m_exp.SetMatrix_PosRotZYX( pos, dirc );
+        anmStatus = m_exp.Draw();
+        break;
+    case 14:
+        anmStatus = anm->AnimateForward();
+        anm->localtp = 0;
+        break;
+    case 23:
+        m_transparency -= m_transSpd;
+        if ( m_transparency < 0.0f )
+        {
+            m_transparency = 0.0f;
+        }
+        setTransparency = transparency = m_transparency;
+        anmStatus = anm->AnimateForward();
+        anm->SetMatrix_PosRotZYX( pos, m_vecRot );
+        break;
+    default:
+        anmStatus = anm->AnimateForward();
+        anm->SetMatrix_PosRotZYX( pos, dirc );
+        break;
+    }
 }
 #endif
 
