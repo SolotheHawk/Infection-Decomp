@@ -37,7 +37,7 @@ public:
     void DeadKyviaCam();
     void DeadKyviaVoice();
     int EntrySlave( int sn, int on );
-    int KyviaMagicDamage( float * );
+    static int KyviaMagicDamage( float * );
     void MegidFlame();
     static kyviaCore *CORE_THIS;
 
