@@ -141,7 +141,7 @@ void ccParticleHeal( ccChar *target, int )
 ccParticleCritical
 ================
 */
-#ifdef NON_MATCHING // 001bc540 ccParticleCritical__FP6ccChar OPEN: 1 of 99 words, register/schedule: retail clears pos with sq zero; ccVu0ClearVector emits sqc2 and a u_long128 store type-puns pos
+#ifdef NON_MATCHING // 001bc540 ccParticleCritical__FP6ccChar OPEN: 1 of 99 words, register/schedule: retail clears pos with sq zero; ccVu0ClearVector emits sqc2, a u_long128 store (ccVu0ZeroVector) type-puns pos (99 of 103); an asm `sq $0, 0(%0)` clear (a probe; R18 allows only VU0 instructions) matches exactly: awaits an R18 ruling
 void ccParticleCritical( ccChar *target )
 {
     float pos[4];
@@ -179,7 +179,7 @@ void ccParticleCritical( ccChar *target )
 ccParticleDying
 ================
 */
-#ifdef NON_MATCHING // 001bc6d0 ccParticleDying__FP6ccChar OPEN: 2 of 124 words, register/schedule: retail clears pos (2 times) with sq zero; ccVu0ClearVector emits sqc2 and a u_long128 store type-puns pos
+#ifdef NON_MATCHING // 001bc6d0 ccParticleDying__FP6ccChar OPEN: 2 of 124 words, register/schedule: retail clears pos (2 times) with sq zero; ccVu0ClearVector emits sqc2, ccVu0ZeroVector type-puns pos (127 of 129); an asm `sq $0, 0(%0)` clear (a probe; R18 allows only VU0 instructions) matches exactly: awaits an R18 ruling
 void ccParticleDying( ccChar *target )
 {
     float pos[4];
@@ -218,7 +218,7 @@ void ccParticleDying( ccChar *target )
 ccParticleNoDamage
 ================
 */
-#ifdef NON_MATCHING // 001bc8c0 ccParticleNoDamage__FP6ccChar OPEN: 1 of 116 words, register/schedule: retail clears pos with sq zero; ccVu0ClearVector emits sqc2 and a u_long128 store type-puns pos
+#ifdef NON_MATCHING // 001bc8c0 ccParticleNoDamage__FP6ccChar OPEN: 1 of 116 words, register/schedule: retail clears pos with sq zero; ccVu0ClearVector emits sqc2, ccVu0ZeroVector type-puns pos (118 of 121); an asm `sq $0, 0(%0)` clear (a probe; R18 allows only VU0 instructions) matches exactly: awaits an R18 ruling
 void ccParticleNoDamage( ccChar *target )
 {
     float pos[4];
@@ -255,7 +255,7 @@ void ccParticleNoDamage( ccChar *target )
 ccParticleAttributeCritical
 ================
 */
-#ifdef NON_MATCHING // 001bca90 ccParticleAttributeCritical__FP6ccChar OPEN: 1 of 108 words, register/schedule: retail clears pos with sq zero; ccVu0ClearVector emits sqc2 and a u_long128 store type-puns pos
+#ifdef NON_MATCHING // 001bca90 ccParticleAttributeCritical__FP6ccChar OPEN: 1 of 108 words, register/schedule: retail clears pos with sq zero; ccVu0ClearVector emits sqc2, ccVu0ZeroVector type-puns pos (63 of 109); an asm `sq $0, 0(%0)` clear (a probe; R18 allows only VU0 instructions) matches exactly: awaits an R18 ruling
 void ccParticleAttributeCritical( ccChar *target )
 {
     ccParticleGenerator *gp;
@@ -1142,7 +1142,7 @@ void ccParticleGenerator::ParticleDelete()
 ccParticle::Setup
 ================
 */
-#ifdef NON_MATCHING // 001bf0f0 Setup__10ccParticleFP19ccParticleGeneratoriii OPEN: 78 of 508 words, size/frame: retail clears dirc, rot, offset, velocity with sq zero (4 words); ccVu0ClearVector emits sqc2 (8 words) and a u_long128 store makes the compiler keep the table index in a saved register
+#ifdef NON_MATCHING // 001bf0f0 Setup__10ccParticleFP19ccParticleGeneratoriii OPEN: 78 of 508 words, size/frame: retail clears dirc, rot, offset, velocity with sq zero and recomputes the particleTbl address after each call; ccVu0ClearVector emits sqc2, ccVu0ZeroVector lets the compiler keep the address in a saved register (457 of 504); with an asm `sq $0` clear (a probe; R18) 10 of 504 words remain: retail loads pChar before color for the final transparency store
 void ccParticle::Setup( ccParticleGenerator *genPtr, int pTex, int patNum, int distCheck )
 {
     int texture;
@@ -1512,7 +1512,7 @@ retry:
     layer = 0;
     if ( style == 0 )
     {
-        ( (ccEff *)pChar )->transparency = (float)fadeInD / 2048.0f;
+        ( (ccEff *)pChar )->transparency = (float)color / 2048.0f;
     }
 }
 #endif
@@ -2351,7 +2351,7 @@ void deleteConditionEffect( ccConditionEffect *ep )
 startParticleEffect
 ================
 */
-#ifdef NON_MATCHING // 001c2560 startParticleEffect__FP6ccChari OPEN: 107 of 131 words, size/frame: retail recomputes i*2 and the geneNum address and uses s0-s3 (frame 112); ours keeps them in s3-s5 (frame 144) (AGENTS.md, inline context)
+#ifdef NON_MATCHING // 001c2560 startParticleEffect__FP6ccChari OPEN: 102 of 131 words, size/frame: retail recomputes i*2 and the geneNum address and uses s0-s3 (frame 112); ours keeps them in s3-s5 (frame 144); with an asm `sq $0` clear of pos (a probe; R18 allows only VU0 instructions) it matches exactly: awaits an R18 ruling
 void startParticleEffect( ccChar *cp, int num )
 {
     int i;
@@ -2382,8 +2382,7 @@ void startParticleEffect( ccChar *cp, int num )
                     pos[2] += half;
                 }
                 sceVu0CopyVector( gp->offset, pos );
-                gp->syncPosType = 0;
-                gp->syncPos = cp->pos;
+                SyncChar( cp, gp );
             }
             else
             {
