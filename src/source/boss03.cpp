@@ -201,6 +201,12 @@ static inline void ccPauseParticle( ccParticleGenerator *g )
     g->pauseFlag = 1;
 }
 
+// invented name: selects a particle generator's texture
+static inline void ccSetParticleTexMod( ccParticleGenerator *g, short t )
+{
+    g->pTexMod = t;
+}
+
 // invented name: resumes a particle generator
 static inline void ccResumeParticle( ccParticleGenerator *g )
 {
@@ -3406,24 +3412,31 @@ float ccBoss03LaserShock::Draw()
 ccLeafMark::ccLeafMark
 ================
 */
-#ifdef NON_MATCHING // 004917b0 __ct__10ccLeafMarkFv OPEN: unwritten (scaffold locals only)
 ccLeafMark::ccLeafMark()
 {
-    // TODO
+    m_gpSmoke = 0;
+    m_gpSmoke2 = 0;
+    m_bInitAtOnce = 0;
 }
-#endif
 
 /*
 ================
 ccLeafMark::~ccLeafMark
 ================
 */
-#ifdef NON_MATCHING // 00491860 __dt__10ccLeafMarkFv OPEN: unwritten (scaffold locals only)
 ccLeafMark::~ccLeafMark()
 {
-    // TODO
+    if ( m_gpSmoke && ccCheckParticleGenerator( m_gpSmoke ) )
+    {
+        ccResumeParticle( m_gpSmoke );
+        m_gpSmoke->ParticleKill();
+    }
+    if ( m_gpSmoke2 && ccCheckParticleGenerator( m_gpSmoke2 ) )
+    {
+        ccResumeParticle( m_gpSmoke2 );
+        m_gpSmoke2->ParticleKill();
+    }
 }
-#endif
 
 /*
 ================
@@ -3440,12 +3453,27 @@ void ccLeafMark::Draw()
 ccLeafMark::InitAtOnce
 ================
 */
-#ifdef NON_MATCHING // 00491950 InitAtOnce__10ccLeafMarkFv
 void ccLeafMark::InitAtOnce()
 {
-    ccParticleForceFieldParam *ff;           // s1
-    ccParticleGeneratorParam *gp;            // s0
-    // TODO
+    ccParticleGeneratorParam *gp;
+    ccParticleForceFieldParam *ff;
+
+    if ( !m_bInitAtOnce )
+    {
+        m_bInitAtOnce = 1;
+        gp = g_leafMarkerGen;
+        ff = g_leafMarkerFF;
+        m_gpSmoke = new ccParticleGenerator( gp, ff++, ff, 0, 0 );
+        m_gpSmoke->SyncPos( m_pos );
+        ccSetParticleTexMod( m_gpSmoke, 102 );
+        m_gpSmoke2 = new ccParticleGenerator( gp, ff++, ff, 0, 0 );
+        m_gpSmoke2->gSyncFlag = 1;
+        m_gpSmoke2->SyncPos( m_pos );
+        ccSetParticleTexMod( m_gpSmoke2, 102 );
+        startParticleGenerator( m_gpSmoke );
+        startParticleGenerator( m_gpSmoke2 );
+        ccPauseParticle( m_gpSmoke );
+        ccPauseParticle( m_gpSmoke2 );
+    }
 }
-#endif
 
