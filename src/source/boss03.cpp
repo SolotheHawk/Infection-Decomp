@@ -2492,12 +2492,13 @@ ccBoss03Leaf::ccBoss03Leaf()
 ccBoss03Leaf::~ccBoss03Leaf
 ================
 */
-#ifdef NON_MATCHING // 0048ec50 __dt__12ccBoss03LeafFv OPEN: unwritten (scaffold locals only)
 ccBoss03Leaf::~ccBoss03Leaf()
 {
-    // TODO
+    delete anm;
+    delete m_effExp;
+    delete m_cmpShock;
+    delete clump;
 }
-#endif
 
 /*
 ================
