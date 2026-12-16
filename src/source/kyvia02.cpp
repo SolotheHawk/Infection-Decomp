@@ -1084,9 +1084,13 @@ void ccBossKyvia02::HandAtk()
         }
         break;
     case 2:
-        if ( bossCam )
+        if ( DiscLV != DiscMaxLV )
         {
-            bossCam->SetMode( 3, 3100.0f, 0, 0 );
+            bossCam->SetMode( 3, 4500.0f, 0, 0 );
+        }
+        else
+        {
+            bossCam->SetMode( 3, 3500.0f, 0, 0 );
         }
         actProccess++;
         break;
@@ -1141,9 +1145,18 @@ void ccBossKyvia02::HandAtk()
         {
             EntryAfterImageAnm( anmw, tesPOS, tesDIRC, &t );
         }
-        QuakeVector[0] = 20.0f;
-        QuakeVector[1] = 30.0f;
-        QuakeVector[2] = 40.0f;
+        if ( DiscLV != DiscMaxLV )
+        {
+            QuakeVector[0] = 30.0f;
+            QuakeVector[1] = 40.0f;
+            QuakeVector[2] = 60.0f;
+        }
+        else
+        {
+            QuakeVector[0] = 20.0f;
+            QuakeVector[1] = 30.0f;
+            QuakeVector[2] = 40.0f;
+        }
         if ( anmw->frameNow == 20 )
         {
             ccSeOn3DNote( 206, SndPOS_R, 68 );
@@ -1161,11 +1174,10 @@ void ccBossKyvia02::HandAtk()
                 ch = ccPartyManager.memberChar[i];
                 if ( ccCheckTarget( ch ) && ch->HP > 0 )
                 {
-                    ccBossSkillDamage( CORE_THIS, ch, 33 );
+                    ccBossSkillDamage( CORE_THIS, ch, 36 );
                 }
             }
             ccSeOn3DNote( 56, DiscPos, 72 );
-            ccSeOn3D( 40, DiscPos );
         }
         if ( bossCam )
         {
