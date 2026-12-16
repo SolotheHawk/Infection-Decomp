@@ -2183,7 +2183,6 @@ ccBoss03::OnThinkDmg0
 */
 void ccBoss03::OnThinkDmg0()
 {
-    // TODO
 }
 
 /*
@@ -3445,7 +3444,6 @@ ccLeafMark::Draw
 */
 void ccLeafMark::Draw()
 {
-    // TODO
 }
 
 /*
