@@ -233,9 +233,9 @@ void ccBossKyvia02::Action()
                 sceVu0CopyVector( LOffset, pos );
                 ccVu0ClearVector( Atk_vec );
                 sceVu0UnitMatrix( Atk_mat );
-                LOffset[1] -= 350.0f;
-                LOffset[2] += 650.0f;
-                Atk_vec[1] = -800.0f;
+                LOffset[1] -= 650.0f;
+                LOffset[2] += 1100.0f;
+                Atk_vec[1] = -900.0f;
                 bossCam->SetMode( 5, 0.0f, 0, 0 );
                 Z = ccRandF( 1.0f );
                 sceVu0RotMatrixZ( Atk_mat, Atk_mat, Z );
@@ -319,6 +319,9 @@ void ccBossKyvia02::Action()
         MegidFlame();
         SpdDown( 0.0f, 5.0f );
         break;
+    case 6:
+        ThunderboltAtk();
+        break;
     case 14:
         switch ( actProccess )
         {
@@ -326,15 +329,20 @@ void ccBossKyvia02::Action()
             LockPlayer( 0 );
             actProccess++;
             sceVu0CopyVector( DedDmgVec, pos );
-            DedDmgVec[2] += 750.0f;
-            DedDmgVec[1] -= 290.0f;
-            DedDmgVec[0] = 10.0f;
+            DedDmgVec[2] += 1200.0f;
+            DedDmgVec[1] -= 630.0f;
+            DedDmgVec[0] = -50.0f;
             DeadGp = new ccParticleGenerator( &KyviaDmgGenerator[1], &KyviaDmgGeneratorForceField[2], &KyviaDmgGeneratorForceField[3], 0, 0 );
             DeadGp->SyncPos( DedDmgVec );
+            DeadGp->distSW = 0;
             startParticleGenerator( DeadGp );
             actCount = 0;
             ccSeOn3DNote( 192, pos, 48 );
             ccSqFade( 0, 0, 30, 3 );
+            QuakeVector[0] = 30.0f;
+            QuakeVector[1] = 30.0f;
+            QuakeVector[2] = 20.0f;
+            ccSetBossBlurScale( bossBlur, 1.03f );
             break;
         case 1:
             if ( actCount++ == 60 )
@@ -356,10 +364,14 @@ void ccBossKyvia02::Action()
                     DmgGp[3]->ParticleKill();
                 }
             }
-            if ( actCount >= 135 )
+            if ( actCount < 11 )
+            {
+                DedDmgVec[0] += 5.0f;
+            }
+            if ( actCount > 134 )
             {
                 DedDmgVec[0] += 1.0f;
-                DedDmgVec[2] -= 0.15f;
+                DedDmgVec[1] -= 0.5f;
             }
             if ( 1.0f < bossCam->Xrot * 100.0f )
             {
@@ -368,7 +380,7 @@ void ccBossKyvia02::Action()
             DeadKyviaVoice();
             DeadKyviaCam();
             DedDmgVec[2] -= 1.0f;
-            DedDmgVec[1] += 2.0f;
+            DedDmgVec[1] += 4.0f;
             bossCam->QuakeCam( QuakeVector );
             if ( anmStatus )
             {
