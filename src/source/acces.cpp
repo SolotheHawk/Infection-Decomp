@@ -18,6 +18,7 @@
 static inline void SetWallpaper( ccSaveData *sd, int n ) { sd->dtWallpaper = n; }
 static inline int CheckWallpaper( ccSaveData *sd, int n ) { return sd->dtWallpaperList[n / 32] & ( 1 << ( n % 32 ) ); }
 
+static inline char GetEventStatus( ccSaveData *sd, int n ) { return sd->eventStatus[n]; }
 static inline void SetParam( ccTscb *t, int n, int v ) { t->param[n] = v; }
 
 /*
@@ -122,7 +123,6 @@ Acces_control::Acces_control()
 Acces_control::~Acces_control
 ================
 */
-#ifdef NON_MATCHING // 00403fb0 __dt__13Acces_controlFv OPEN: 26 of 70 words, size/frame: the MSL vector wallList is released in retail (its storage freed after the arrays); the vector element type is not recovered
 Acces_control::~Acces_control()
 {
     if ( PhantomAnm != 0 )
@@ -151,7 +151,6 @@ Acces_control::~Acces_control()
         ScrLayer = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -200,15 +199,13 @@ void Acces_control::SetData()
 Acces_control::ControlDataSet
 ================
 */
-#ifdef NON_MATCHING // 004043c0 ControlDataSet__13Acces_controlFP7ccLayerP5ccAnmP8WallData OPEN: 27 of 36 words, register/schedule, size or frame: the SetFrame argument order and the RECT loads are scheduled differently, not closed
 void Acces_control::ControlDataSet( ccLayer *TempLayer, ccAnm *Back, WallData *wall )
 {
     layer = TempLayer;
-    layer->view->SetFrame( laysize.x, laysize.y, laysize.wid, laysize.hi, laysize.wid / 2.0f, laysize.hi / 2.0f, 1.0f, 6.0f / 7.0f );
+    layer->SetViewFrameDesktop( laysize.x, laysize.y, laysize.wid, laysize.hi );
     OldWall = wall;
-    Temp = Back;
+    ScrBack = Back;
 }
-#endif
 
 /*
 ================
@@ -325,29 +322,93 @@ void Acces_control::WallList()
 Acces_control::TimeAlphaCurDraw
 ================
 */
-#ifdef NON_MATCHING // 00404860 TimeAlphaCurDraw__13Acces_controlFiii OPEN: unwritten (empty body): not attempted in this pass
-void Acces_control::TimeAlphaCurDraw( int x, int y, int Modeflg ) /* from the debug info: check the parameter types */
+void Acces_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
 {
-    int Sw;                                  // v0
-    int tp1;                                 // a2
-    int tp0;                                 // v0
-    int TmpAlpha;                            // v1
-    // TODO
+    int Sw;
+    int TmpAlpha;
+    int tp1;
+    int tp0;
+
+    Sw = ccSys->GetFrameRate();
+    if ( Sw == 2 )
+    {
+        TmpAlpha = ccSys->count & 0x7f;
+        tp0 = 64;
+        tp1 = 128;
+    }
+    else
+    {
+        TmpAlpha = ( ccSys->count * 5 ) % 160;
+        tp0 = 80;
+        tp1 = 160;
+    }
+    if ( TmpAlpha >= tp0 )
+    {
+        TmpAlpha = tp1 - TmpAlpha;
+    }
+    if ( Modeflg != 0 )
+    {
+        SetSpriteAlpha( mask, (int)( 48.0f + TmpAlpha ) );
+        SetSpriteUV( mask, 0, 0 );
+        SetSpriteSize( mask, 13, 10 );
+    }
+    else
+    {
+        SetSpriteAlpha( mask, (int)( 48.0f + TmpAlpha ) );
+        SetSpriteUV( mask, 208, 0 );
+        SetSpriteSize( mask, 14, 11 );
+    }
+    SetSpritePosInt( mask, x, y );
+    mask->MakePacket( 0, 1 );
+    mask->SendPacket();
+    SetSpriteAlpha( mask, 128 );
 }
-#endif
 
 /*
 ================
 Acces_control::CheckPhantomWall
 ================
 */
-#ifdef NON_MATCHING // 00404a80 CheckPhantomWall__13Acces_controlFP8WallData OPEN: unwritten (empty body): not attempted in this pass
-void Acces_control::CheckPhantomWall( WallData *Data ) /* from the debug info: check the parameter types */
+#ifdef NON_MATCHING // 00404a80 CheckPhantomWall__13Acces_controlFP8WallData MATCH-PENDING: R17, stand-in helper GetEventStatus for the inline ccSaveData member that reads an event flag (retail evaluates the index before loading saveData)
+void Acces_control::CheckPhantomWall( WallData *Data )
 {
-    ccStream *Phantccsc;                     // s1
-    int CharID[9];                           // sp+64
-    int i;                                   // s0
-    // TODO
+    int i;
+    ccStream *Phantccsc;
+    int CharID[9] = { 42, 43, 44, 45, 46, 47, 48, 49, 50 };
+
+    if ( strncmp( "ANM_xddwal49_a", Data->AnmName, strlen( "ANM_xddwal49_a" ) ) == 0 )
+    {
+        PhantomFlg = 1;
+        if ( PhantomAnm == 0 )
+        {
+            PhantomAnm = new ccAnm[9];
+            for ( i = 0; i < 9; i++ )
+            {
+                PhantomCharFlg[i] = GetEventStatus( saveData, CharID[i] );
+            }
+            Phantccsc = ccStream::GetCCSAdrs( Data->name );
+            for ( i = 0; i < 9; i++ )
+            {
+                if ( PhantomCharFlg[i] == 6 )
+                {
+                    PhantomAnm[i].SetAnm( Phantccsc, ViewCharStr[i], 0 );
+                }
+                else
+                {
+                    PhantomAnm[i].SetAnm( Phantccsc, HideCharStr[i], 0 );
+                }
+            }
+        }
+    }
+    else
+    {
+        PhantomFlg = 0;
+        if ( PhantomAnm != 0 )
+        {
+            delete [] PhantomAnm;
+            PhantomAnm = 0;
+        }
+    }
 }
 #endif
 
@@ -440,17 +501,15 @@ void Acces_control::DrawBack()
 Acces_control::PhantomDrawBack
 ================
 */
-#ifdef NON_MATCHING // 00404e90 PhantomDrawBack__13Acces_controlFv OPEN: 7 of 36 words, register/schedule: retail computes the PhantomAnm slot before loading the array pointer; not closed
+#ifdef NON_MATCHING // 00404e90 PhantomDrawBack__13Acces_controlFv OPEN: 9 of 36 words, register/schedule: retail computes the 272-byte slot offset before loading the PhantomAnm pointer and tests the loop with slti at
 void Acces_control::PhantomDrawBack()
 {
-    int i;
-    for ( i = 0; i < 9; i++ )
+    int PhantomNum;
+
+    for ( PhantomNum = 0; PhantomNum < 9; PhantomNum++ )
     {
-        if ( PhantomAnm[i].anmIndex != 0 )
-        {
-            PhantomAnm[i]._AnimateForward( PhantomAnm[i].frameSpd );
-        }
-        PhantomAnm[i].Draw();
+        PhantomAnm[PhantomNum].Animate();
+        PhantomAnm[PhantomNum].Draw();
     }
 }
 #endif
