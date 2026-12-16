@@ -344,12 +344,12 @@ void ccBossKyvia01::Action()
                     DmgGp[3]->ParticleKill();
                 }
             }
-            if ( actCount > 134 )
+            if ( actCount >= 135 )
             {
                 DedDmgVec[0] += 1.0f;
                 DedDmgVec[2] -= 0.15f;
             }
-            if ( bossCam->Xrot * 100.0f > 1.0f )
+            if ( 1.0f < bossCam->Xrot * 100.0f )
             {
                 bossCam->Xrot -= bossCam->Xrot / 20.0f;
             }
@@ -744,13 +744,37 @@ void ccBossKyvia01::CheckDiscMove()
 ccBossKyvia01::CheckDmgSmokeEff
 ================
 */
-#ifdef NON_MATCHING // 004bb3e0 CheckDmgSmokeEff__13ccBossKyvia01Fv
+#ifdef NON_MATCHING // 004bb3e0 CheckDmgSmokeEff__13ccBossKyvia01Fv OPEN: 11 of 154 words, register/schedule: slt result lands in v0 with bnez in retail, here in at with beqz
 int ccBossKyvia01::CheckDmgSmokeEff()
 {
-    float DmgOffset[4];                      // sp+96
-    float mat[4][4];                         // sp+32
-    int dmyProccess;                         // a3
-    // TODO
+    float mat[4][4];
+    float DmgOffset[4];
+    int dmyProccess;
+
+    dmyProccess = HpProccess + 1;
+    if ( SlaveCore->HP > MaxHP - SwitchHp * dmyProccess )
+    {
+        return -1;
+    }
+    if ( DmgGp[HpProccess] != 0 )
+    {
+        return -1;
+    }
+    else
+    {
+        ccVu0ClearVector( DmgOffset );
+        sceVu0UnitMatrix( mat );
+        DmgOffset[1] = -fabs( ccRandF( 300.0f ) );
+        sceVu0RotMatrixZ( mat, mat, fabs( ccRandF( 3.1415927f ) ) );
+        sceVu0ApplyMatrix( DmgOffset, mat, DmgOffset );
+        DmgOffset[2] += 500.0f;
+        sceVu0AddVector( DmgOffset, DmgOffset, pos );
+        DmgGp[HpProccess] = new ccParticleGenerator( &KyviaDmgGenerator[0], &KyviaDmgGeneratorForceField[0], &KyviaDmgGeneratorForceField[1], 0, 0 );
+        sceVu0CopyVector( DmgGp[HpProccess]->pos, DmgOffset );
+        startParticleGenerator( DmgGp[HpProccess] );
+        HpProccess++;
+        return HpProccess;
+    }
 }
 #endif
 
