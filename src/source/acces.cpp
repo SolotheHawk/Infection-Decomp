@@ -15,16 +15,6 @@
 #include "system/sysview.h"
 #include "system/thread.h"
 
-#ifdef NON_MATCHING
-// stand-ins for inline members retail expands (invented names): ccSaveData::SetWallpaper, ::CheckWallpaper,
-// ::GetEventStatus (sdmng.h) and ccTscb::SetParam (thread.h); a free function orders its arguments like the
-// member would
-static inline void SetWallpaper( ccSaveData *sd, int n ) { sd->dtWallpaper = n; }
-static inline int CheckWallpaper( ccSaveData *sd, int n ) { return sd->dtWallpaperList[n / 32] & ( 1 << ( n % 32 ) ); }
-static inline char GetEventStatus( ccSaveData *sd, int n ) { return sd->eventStatus[n]; }
-static inline void SetParam( ccTscb *t, int n, int v ) { t->param[n] = v; }
-#endif
-
 /*
 ================
 Acces_control::MainAcces_control
@@ -247,7 +237,6 @@ void Acces_control::DelData()
 Acces_control::AddWallList
 ================
 */
-#ifdef NON_MATCHING // 004044f0 AddWallList__13Acces_controlFv MATCH-PENDING: R17, stand-in helper CheckWallpaper for the inline ccSaveData member that tests a wallpaper bit (retail loads saveData before the index)
 void Acces_control::AddWallList()
 {
     int checkListNo;
@@ -264,7 +253,7 @@ void Acces_control::AddWallList()
         }
         if ( checkListNo != ORIGINAL_WALL_1 && checkListNo != ORIGINAL_WALL_2 && checkListNo != ORIGINAL_WALL_3 )
         {
-            Flg = CheckWallpaper( saveData, ListNo );
+            Flg = saveData->CheckWallpaper( ListNo );
             if ( Flg )
             {
                 wallList.push_back( &WallTbl[checkListNo] );
@@ -281,7 +270,6 @@ void Acces_control::AddWallList()
     wallList.push_back( &WallTbl[ORIGINAL_WALL_3] );
     WallNumber = wallList.size();
 }
-#endif
 
 /*
 ================
@@ -377,7 +365,6 @@ void Acces_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
 Acces_control::CheckPhantomWall
 ================
 */
-#ifdef NON_MATCHING // 00404a80 CheckPhantomWall__13Acces_controlFP8WallData MATCH-PENDING: R17, stand-in helper GetEventStatus for the inline ccSaveData member that reads an event flag (retail evaluates the index before loading saveData)
 void Acces_control::CheckPhantomWall( WallData *Data )
 {
     int i;
@@ -392,7 +379,7 @@ void Acces_control::CheckPhantomWall( WallData *Data )
             PhantomAnm = new ccAnm[9];
             for ( i = 0; i < 9; i++ )
             {
-                PhantomCharFlg[i] = GetEventStatus( saveData, CharID[i] );
+                PhantomCharFlg[i] = saveData->GetEventStatus( CharID[i] );
             }
             Phantccsc = ccStream::GetCCSAdrs( Data->name );
             for ( i = 0; i < 9; i++ )
@@ -418,14 +405,12 @@ void Acces_control::CheckPhantomWall( WallData *Data )
         }
     }
 }
-#endif
 
 /*
 ================
 Acces_control::ChangeWall
 ================
 */
-#ifdef NON_MATCHING // 00404c70 ChangeWall__13Acces_controlFv MATCH-PENDING: R17, stand-in helpers SetWallpaper and SetParam for inline members of ccSaveData and ccTscb (retail loads the value before the object)
 int Acces_control::ChangeWall()
 {
     ccStream *Backccsc;
@@ -441,7 +426,7 @@ int Acces_control::ChangeWall()
             pushcnt = 0;
             tscb = ccStartThread( (void (*)(void *))ccThWallLoad, 2, 0x800 );
             tscb->param[0] = 0;
-            SetParam( tscb, 1, (int)NewWall->Wall );
+            tscb->SetParam( 1, (int)NewWall->Wall );
             wallProccess++;
         }
         else
@@ -456,7 +441,7 @@ int Acces_control::ChangeWall()
             Backccsc = ccStream::GetCCSAdrs( NewWall->name );
             ScrBack->SetAnm( Backccsc, NewWall->AnmName, 0 );
             ScrBack->Animate();
-            SetWallpaper( saveData, NewWall->No );
+            saveData->SetWallpaper( NewWall->No );
             CheckPhantomWall( NewWall );
             wallProccess++;
         }
@@ -469,7 +454,6 @@ int Acces_control::ChangeWall()
     }
     return 1;
 }
-#endif
 
 /*
 ================

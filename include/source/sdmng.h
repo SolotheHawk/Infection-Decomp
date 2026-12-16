@@ -368,6 +368,10 @@ public:
     int CheckPartyMemberExp( int n ) { return partyMemberExp & ( 1 << n ); }
     // invented name: sets a news item's state (retail computes the index before loading saveData)
     void SetWebnewsList( int n, int state ) { webnewsList[n] = state; }
+    // invented names: wallpaper and event-status accessors (acces.cpp; retail loads the index or value before saveData)
+    int CheckWallpaper( int n ) { return dtWallpaperList[n / 32] & ( 1 << ( n % 32 ) ); }
+    void SetWallpaper( int n ) { dtWallpaper = n; }
+    char GetEventStatus( int n ) { return eventStatus[n]; }
 };
 
 class ccSaveSys
@@ -478,6 +482,8 @@ int ccGetItemIcon( ccItemList *il );
 
 extern ccSaveData *saveData;     // font.cpp
 extern int ORIGINAL_WALL_1;      // sdmng.cpp
+extern int ORIGINAL_WALL_2;      // sdmng.cpp
+extern int ORIGINAL_WALL_3;      // sdmng.cpp
 extern int MAX_WAVE_NUM;         // wavetbl.cpp
 extern ccSpcParamData charTbl[]; // chartbl.cpp
 // charitem.cpp

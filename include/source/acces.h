@@ -100,8 +100,5 @@ inline bool Acces_control::PadRepeat( int btn )
     return false;
 }
 
-// ORIGINAL_WALL_2 and _3 (defined in sdmng.cpp) wait for their declarations in sdmng.h, beside ORIGINAL_WALL_1
-extern int ORIGINAL_WALL_2;
-extern int ORIGINAL_WALL_3;
 
 #endif // ACCES_H

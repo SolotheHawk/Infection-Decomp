@@ -15,6 +15,8 @@ class ccTscb
 public:
     ccTscb( int s );
     void Breath( int cnt );
+    // invented name: stores a thread parameter (acces.cpp; retail loads the value before the thread)
+    void SetParam( int n, int v ) { param[n] = v; }
     void GoThread( void (*func)(void *), int pri );
 
     void (*entry)(void *);                       // 0x00
