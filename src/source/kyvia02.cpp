@@ -779,7 +779,6 @@ void ccBossKyvia02::SwitchDeadCheck()
 ccBossKyvia02::CheckDiscMove
 ================
 */
-#ifdef NON_MATCHING // 004c1a00 CheckDiscMove__13ccBossKyvia02Fv
 void ccBossKyvia02::CheckDiscMove()
 {
     float tempDiscPos[4];
@@ -945,7 +944,6 @@ void ccBossKyvia02::CheckDiscMove()
         }
     }
 }
-#endif
 
 /*
 ================
@@ -1646,7 +1644,31 @@ ccBossKyvia02::ThunderSound
 #ifdef NON_MATCHING // 004c7920 ThunderSound__13ccBossKyvia02Fv
 unsigned char ccBossKyvia02::ThunderSound()
 {
-    // TODO
+    actCount++;
+    if ( actCount == 10 )
+    {
+        ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+        ccSeOn( 41 );
+    }
+    if ( actCount == 25 )
+    {
+        ccEntryScreenFlash( 2, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+    }
+    if ( actCount == 30 )
+    {
+        ccEntryScreenFlash( 10, 0x30ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+    }
+    if ( actCount == 50 )
+    {
+        ccEntryScreenFlash( 6, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+    }
+    if ( actCount == 80 )
+    {
+        ccEntryScreenFlash( 5, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+        actCount = 0;
+        return 1;
+    }
+    return 0;
 }
 #endif
 
