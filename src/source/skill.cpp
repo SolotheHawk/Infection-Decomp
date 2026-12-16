@@ -1,0 +1,821 @@
+// skill.cpp -- the skill system: its request and check helpers, and the ccSkill systems (Main, FallSystem, TornadoSystem and the rest)
+
+#include "source/skill.h"
+#include "source/common.h"
+#include "system/thread.h"
+#include "source/particle.h"
+#include "source/camera.h"
+#include "system/font.h"
+
+/*
+================
+ccThSkill
+================
+*/
+#ifdef NON_MATCHING // 005722e0 ccThSkill__FPv
+void ccThSkill( void *data )
+{
+    ccSkill *np;                             // v0
+    ccSkill *sp;                             // s1
+    ccTscb *tsm;                             // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThSkillDelete
+================
+*/
+#ifdef NON_MATCHING // 00572390 ccThSkillDelete__FPv
+void ccThSkillDelete( void * )
+{
+    ccSkill *np;                             // v0
+    ccSkill *sp;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillCheck
+================
+*/
+#ifdef NON_MATCHING // 005723e0 ccSkillCheck__FP6ccChar
+int ccSkillCheck( ccChar *cp )
+{
+    ccSkill *np;                             // v0
+    ccSkill *sp;                             // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillCostCheck
+================
+*/
+int ccSkillCostCheck( ccChar *cp, int id )
+{
+    return ccSkillCostCheck( cp, ccGetSkillParam( id ) );
+}
+
+/*
+================
+ccSkillCostCheck
+================
+*/
+int ccSkillCostCheck( ccChar *cp, ccSkillParam *param )
+{
+    return cp->SP >= param->cost;
+}
+
+/*
+================
+ccSkillAttributeCheck
+================
+*/
+#ifdef NON_MATCHING // 00572570 ccSkillAttributeCheck__Fi
+int ccSkillAttributeCheck( int id )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillAttributeCheck
+================
+*/
+#ifdef NON_MATCHING // 005725a0 ccSkillAttributeCheck__FP12ccSkillParam
+int ccSkillAttributeCheck( ccSkillParam *param )
+{
+    int result;                              // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillCostConsume
+================
+*/
+int ccSkillCostConsume( ccChar *cp, ccSkillParam *param )
+{
+    if ( cp->SP < param->cost )
+        return 0;
+    cp->SP -= param->cost;
+    return 1;
+}
+
+/*
+================
+ccSkillRangeCheck
+================
+*/
+int ccSkillRangeCheck( int id, float dist )
+{
+    return ccSkillRangeCheck( ccGetSkillParam( id ), dist );
+}
+
+/*
+================
+ccSkillRangeCheck
+================
+*/
+int ccSkillRangeCheck( ccSkillParam *param, float dist )
+{
+    if ( dist <= param->triggerRange )
+        return 1;
+    return 0;
+}
+
+/*
+================
+ccSkillRecoveryCheck
+================
+*/
+#ifdef NON_MATCHING // 005726b0 ccSkillRecoveryCheck__Fi
+int ccSkillRecoveryCheck( int sid )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillRequest
+================
+*/
+#ifdef NON_MATCHING // 00572700 ccSkillRequest__FP6ccCharP6ccChari
+void ccSkillRequest( ccChar *cp, ccChar *tp, int id )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccItemSkillCompel
+================
+*/
+#ifdef NON_MATCHING // 00572730 ccItemSkillCompel__FP6ccCharP6ccCharii
+void ccItemSkillCompel( ccChar *cp, ccChar *tp, int id, int anm )
+{
+    ccSkill *sp;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccItemSkillRequest
+================
+*/
+#ifdef NON_MATCHING // 00572790 ccItemSkillRequest__FP6ccCharP6ccCharii
+void ccItemSkillRequest( ccChar *cp, ccChar *tp, int id, int anm )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccItemSkillRequestParam
+================
+*/
+#ifdef NON_MATCHING // 005727d0 ccItemSkillRequestParam__FP6ccCharP6ccChariii
+void ccItemSkillRequestParam( ccChar *cp, ccChar *tp, int id, int param, int anm )
+{
+    ccSkill *sp;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillRequestParam
+================
+*/
+#ifdef NON_MATCHING // 00572820 ccSkillRequestParam__FP6ccCharP6ccCharii
+void ccSkillRequestParam( ccChar *cp, ccChar *tp, int id, int param )
+{
+    ccSkill *sp;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+_ccSkillRequest
+================
+*/
+#ifdef NON_MATCHING // 00572860 _ccSkillRequest__FP6ccCharP6ccCharii
+ccSkill *_ccSkillRequest( ccChar *cp, ccChar *tp, int id, int type )
+{
+    ccBattleAbility *tbtElm;                 // s1
+    ccBattleAbility *tbt;                    // v0
+    int adef;                                // a0
+    int atr;                                 // v0
+    char name[20];                           // sp+96
+    int ii;                                  // v0
+    int sf;                                  // v0
+    ccSkill *np;                             // v0
+    ccSkill *sp;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillEntryCheck
+================
+*/
+#ifdef NON_MATCHING // 00572f40 ccSkillEntryCheck__FP7ccSkill
+int ccSkillEntryCheck( ccSkill *ptr )
+{
+    ccSkill *sp;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkill::ccSkill
+================
+*/
+#ifdef NON_MATCHING // 00572f80 __ct__7ccSkillFi
+ccSkill::ccSkill( int snum )
+{
+    int i;                                   // v1
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkill::~ccSkill
+================
+*/
+#ifdef NON_MATCHING // 005730f0 __dt__7ccSkillFv
+ccSkill::~ccSkill()
+{
+    ccSkill *sp;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkill::Main
+================
+*/
+#ifdef NON_MATCHING // 005731d0 Main__7ccSkillFv
+int ccSkill::Main()
+{
+    int flag;                                // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkill::NoteEventAffect
+================
+*/
+#ifdef NON_MATCHING // 005738e0 NoteEventAffect__7ccSkillFUi
+void ccSkill::NoteEventAffect( unsigned int a )
+{
+    short p3;                                // v0
+    short p2;                                // v0
+    short p1;                                // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillCheckNote
+================
+*/
+#ifdef NON_MATCHING // 00573a10 ccSkillCheckNote__FP9ccAnmNote
+void ccSkillCheckNote( ccAnmNote *note )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillCheckTypeAttribute
+================
+*/
+#ifdef NON_MATCHING // 00573af0 ccSkillCheckTypeAttribute__Fi
+int ccSkillCheckTypeAttribute( int type )
+{
+    int result;                              // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillCheckType
+================
+*/
+#ifdef NON_MATCHING // 00573b90 ccSkillCheckType__Fi
+int ccSkillCheckType( int id )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillCheckType
+================
+*/
+#ifdef NON_MATCHING // 00573be0 ccSkillCheckType__FP12ccSkillParam
+int ccSkillCheckType( ccSkillParam *param )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+_ccSkillCheckType
+================
+*/
+#ifdef NON_MATCHING // 00573c30 _ccSkillCheckType__Fi
+int _ccSkillCheckType( int type )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetArmsEffectAttribute
+================
+*/
+#ifdef NON_MATCHING // 00573cc0 ccGetArmsEffectAttribute__Fi
+int ccGetArmsEffectAttribute( int a )
+{
+    int n;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillDamage
+================
+*/
+#ifdef NON_MATCHING // 00573d40 ccSkillDamage__FP6ccCharP6ccCharP7ccSkill
+int ccSkillDamage( ccChar *attacker, ccChar *target, ccSkill *sp )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillDamage
+================
+*/
+#ifdef NON_MATCHING // 00573dc0 ccSkillDamage__FP6ccCharP6ccCharP12ccSkillParami
+int ccSkillDamage( ccChar *attacker, ccChar *target, ccSkillParam *skillParam, int skillID )
+{
+    short acFlag;                            // sp+30
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillDamage
+================
+*/
+#ifdef NON_MATCHING // 00573df0 ccSkillDamage__FP6ccCharP6ccCharRsi
+int ccSkillDamage( ccChar *attacker, ccChar *target, short &acFlag, int skillID )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillDamage
+================
+*/
+#ifdef NON_MATCHING // 00573e60 ccSkillDamage__FP6ccCharP6ccCharP12ccSkillParamRsi
+int ccSkillDamage( ccChar *attacker, ccChar *target, ccSkillParam *skillParam, short &acFlag, int sid )
+{
+    short damage;                            // s5
+    float dmgRate;                           // sp+224
+    float range;                             // $f20
+    int hitRate;                             // fp
+    int halfDmgFlag;                         // sp+176
+    int result;                              // s7
+    int rType;                               // v1
+    int tType;                               // v0
+    ccChar *cmnd;                            // v0
+    // S *s;                                    // v0 (unit-private S: not modelled yet)
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillDamage
+================
+*/
+#ifdef NON_MATCHING // 00574350 ccSkillDamage__FP6ccCharPfii
+int ccSkillDamage( ccChar *attacker, float *tPos, int tType, int skillID )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillDamage
+================
+*/
+#ifdef NON_MATCHING // 005743c0 ccSkillDamage__FP6ccCharPfiP12ccSkillParami
+int ccSkillDamage( ccChar *attacker, float *tPos, int tType, ccSkillParam *skillParam, int sid )
+{
+    short damage;                            // v0
+    float range;                             // $f20
+    int halfDmgFlag;                         // fp
+    int result;                              // s0
+    int rType;                               // v0
+    ccChar *cmnd;                            // v0
+    // S *s;                                    // v0 (unit-private S: not modelled yet)
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillDamage2
+================
+*/
+#ifdef NON_MATCHING // 00574640 ccSkillDamage2__FP6ccCharP6ccCharPfiRsi
+int ccSkillDamage2( ccChar *attacker, ccChar *target, float *tPos, int tType, short &acFlag, int skillID )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillDamage2
+================
+*/
+#ifdef NON_MATCHING // 005746d0 ccSkillDamage2__FP6ccCharP6ccCharPfiP12ccSkillParamRsi
+int ccSkillDamage2( ccChar *attacker, ccChar *target, float *tPos, int tType, ccSkillParam *skillParam, short &acFlag, int sid )
+{
+    short damage;                            // s5
+    float dmgRate;                           // sp+208
+    float range;                             // $f20
+    int hitRate;                             // fp
+    int halfDmgFlag;                         // sp+176
+    int result;                              // s7
+    int rType;                               // v1
+    ccChar *cmnd;                            // v0
+    // S *s;                                    // v0 (unit-private S: not modelled yet)
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillRecovery
+================
+*/
+#ifdef NON_MATCHING // 00574bc0 ccSkillRecovery__FP6ccCharP6ccCharii
+int ccSkillRecovery( ccChar *creator, ccChar *target, int id, int param )
+{
+    float range;                             // $f20
+    int result;                              // s1
+    int tType;                               // v0
+    int rType;                               // v1
+    int recovery;                            // s0
+    ccSkillParam *skillParam;                // v0
+    ccChar *cmnd;                            // v0
+    // S *s;                                    // v0 (unit-private S: not modelled yet)
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillRecovery
+================
+*/
+#ifdef NON_MATCHING // 00574f70 ccSkillRecovery__FP6ccCharPfii
+int ccSkillRecovery( ccChar *creator, float *tPos, int id, int param )
+{
+    float range;                             // $f20
+    int result;                              // s1
+    int tType;                               // v0
+    int rType;                               // v1
+    int recovery;                            // s0
+    ccSkillParam *skillParam;                // v0
+    ccChar *cmnd;                            // v0
+    // S *s;                                    // v0 (unit-private S: not modelled yet)
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillHold
+================
+*/
+#ifdef NON_MATCHING // 00575260 ccSkillHold__FP6ccCharP6ccChari
+int ccSkillHold( ccChar *attacker, ccChar *target, int skillID )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillHold
+================
+*/
+#ifdef NON_MATCHING // 005752b0 ccSkillHold__FP6ccCharP6ccCharP12ccSkillParam
+int ccSkillHold( ccChar *attacker, ccChar *target, ccSkillParam *skillParam )
+{
+    float range;                             // $f20
+    int result;                              // s0
+    int rType;                               // v1
+    int tType;                               // v0
+    ccChar *cmnd;                            // v0
+    // S *s;                                    // v0 (unit-private S: not modelled yet)
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillHold
+================
+*/
+#ifdef NON_MATCHING // 005754c0 ccSkillHold__FP6ccCharPfii
+int ccSkillHold( ccChar *caster, float *tPos, int tType, int skillID )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillHold
+================
+*/
+#ifdef NON_MATCHING // 00575520 ccSkillHold__FP6ccCharPfiP12ccSkillParam
+int ccSkillHold( ccChar *caster, float *tPos, int tType, ccSkillParam *skillParam )
+{
+    float range;                             // $f20
+    int result;                              // s0
+    int rType;                               // v0
+    ccChar *cmnd;                            // v0
+    // S *s;                                    // v0 (unit-private S: not modelled yet)
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillModifyCondition
+================
+*/
+#ifdef NON_MATCHING // 005756f0 ccSkillModifyCondition__FP6ccCharP6ccChariii
+int ccSkillModifyCondition( ccChar *caster, ccChar *target, int skillID, int item, int successFlag )
+{
+    float range;                             // $f20
+    int eType;                               // v0
+    int result;                              // s0
+    int tType;                               // v0
+    ccChar *cmnd;                            // v0
+    // S *s;                                    // v0 (unit-private S: not modelled yet)
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillModifyCondition
+================
+*/
+#ifdef NON_MATCHING // 00575a50 ccSkillModifyCondition__FP6ccCharPfiiii
+int ccSkillModifyCondition( ccChar *caster, float *tPos, int tType, int skillID, int item, int successFlag )
+{
+    float range;                             // $f20
+    int eType;                               // v0
+    int result;                              // s0
+    ccChar *cmnd;                            // v0
+    // S *s;                                    // v0 (unit-private S: not modelled yet)
+    // TODO
+}
+#endif
+
+/*
+================
+_ccSkillModifyCondition
+================
+*/
+#ifdef NON_MATCHING // 00575cf0 _ccSkillModifyCondition__FP6ccCharP6ccChari
+void _ccSkillModifyCondition( ccChar *creator, ccChar *target, int ID )
+{
+    int charType;                            // v0
+    ccCharParamElement *baTime;              // s4
+    ccCharParamElement *baTemp;              // s3
+    ccCondition *cp;                         // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkill::ConditionModifySystem
+================
+*/
+#ifdef NON_MATCHING // 00576c50 ConditionModifySystem__7ccSkillFv
+void ccSkill::ConditionModifySystem()
+{
+    int n;                                   // v1
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkill::HealingSystem
+================
+*/
+#ifdef NON_MATCHING // 00576ea0 HealingSystem__7ccSkillFv
+void ccSkill::HealingSystem()
+{
+    int n;                                   // v1
+    int START;                               // a1
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkill::RecoverySystem
+================
+*/
+#ifdef NON_MATCHING // 00577070 RecoverySystem__7ccSkillFv
+void ccSkill::RecoverySystem()
+{
+    int n;                                   // v1
+    int affect;                              // s2
+    int charType;                            // v0
+    ccCharParamElement *baTime;              // s1
+    ccCharParamElement *baTemp;              // s0
+    ccCondition *cp;                         // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkill::TornadoSystem
+================
+*/
+#ifdef NON_MATCHING // 00577540 TornadoSystem__7ccSkillFv
+void ccSkill::TornadoSystem()
+{
+    int sndcode[4];                          // sp+208
+    float offset[4];                         // sp+192
+    int TC9;                                 // s3
+    int TC8;                                 // s2
+    int TC7;                                 // s1
+    int TC6;                                 // s0
+    int TC5;                                 // s5
+    int TC4;                                 // s6
+    int TC3;                                 // s7
+    int TC2;                                 // fp
+    int TC1;                                 // sp+176
+    int LAG;                                 // a1
+    int BLUR;                                // sp+160
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkill::FallSystem
+================
+*/
+#ifdef NON_MATCHING // 00577a30 FallSystem__7ccSkillFv
+void ccSkill::FallSystem()
+{
+    int i;                                   // s0
+    float zz;                                // $f21
+    float r;                                 // $f20
+    float rr;                                // $f20
+    float f;                                 // $f22
+    int n;                                   // s0
+    float p[4];                              // sp+128
+    int TC3;                                 // v0
+    int TC2;                                 // v0
+    int LAG;                                 // v0
+    int TC1;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkill::ConvergenceSystem
+================
+*/
+#ifdef NON_MATCHING // 00578060 ConvergenceSystem__7ccSkillFv
+void ccSkill::ConvergenceSystem()
+{
+    int maxChargeObjTbl[4];                  // sp+144
+    int maxSmokeObjTbl[4];                   // sp+128
+    int maxFragmentTbl[4];                   // sp+112
+    float sp[4];                             // sp+96
+    float tp[4];                             // sp+80
+    int FIRE;                                // t0
+    int MOVE;                                // a3
+    int START;                               // a2
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkill::UpheavalSystem
+================
+*/
+#ifdef NON_MATCHING // 005787c0 UpheavalSystem__7ccSkillFv
+void ccSkill::UpheavalSystem()
+{
+    short pillarDegTbl[16];                  // sp+240
+    float rr[4];                             // sp+224
+    float pp[4];                             // sp+208
+    float r;                                 // $f21
+    float d;                                 // $f20
+    int p;                                   // fp
+    ccEffect *eff;                           // s2
+    ccParticleGenerator *gp;                 // s4
+    // float pp[4];                             // sp+192 (listed again: an inner block's local of the same name)
+    int sc;                                  // v0
+    int s1;                                  // s4
+    int dmg;                                 // v0
+    int s;                                   // s3
+    int TE;                                  // sp+176
+    int TS;                                  // s2
+    int TC4;                                 // s7
+    int TC3;                                 // s6
+    int TC2;                                 // s1
+    int TC1;                                 // s0
+    int START;                               // a1
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkill::SummonsSystem
+================
+*/
+#ifdef NON_MATCHING // 00579000 SummonsSystem__7ccSkillFv
+void ccSkill::SummonsSystem()
+{
+    int s;                                   // s3
+    float vp[4];                             // sp+112
+    int FREE;                                // a1
+    int sp;                                  // s3
+    int END;                                 // s2
+    int DAMAGE;                              // s1
+    int START;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccCheckTargetConditionBySkill
+================
+*/
+#ifdef NON_MATCHING // 00579750 ccCheckTargetConditionBySkill__FP6ccChari
+int ccCheckTargetConditionBySkill( ccChar *tp, int sid )
+{
+    ccAttribute *at;                         // a2
+    ccBattleAbility *ba;                     // a0
+    ccCondition *cd;                         // v0
+    // TODO
+}
+#endif
+
