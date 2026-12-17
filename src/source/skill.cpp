@@ -9,6 +9,7 @@
 #include "source/effect.h"
 #include "source/sndlib.h"
 #include "source/player.h"
+#include "source/gamectrl.h"
 #include "system/libccs.h"
 #include "system/libccs2.h"
 #include "system/system.h"
@@ -436,15 +437,40 @@ int ccSkill::Main()
 ccSkill::NoteEventAffect
 ================
 */
-#ifdef NON_MATCHING // 005738e0 NoteEventAffect__7ccSkillFUi
 void ccSkill::NoteEventAffect( unsigned int a )
 {
-    short p3;                                // v0
-    short p2;                                // v0
-    short p1;                                // v0
-    // TODO
+    short p1 = 0; // the debug info records p1..p3; nothing reads them
+    short p2 = 0;
+    short p3 = 0;
+
+    switch ( a )
+    {
+    case 1:
+    case 3:
+        if ( ccCheckTarget( target ) && target->condition.dead == 0 )
+        {
+            ccSkillDamage( creator, target, acFlag, ID );
+        }
+        else
+        {
+            ccSkillDamage( creator, tPos, tType, ID );
+        }
+        break;
+    case 2:
+    case 4:
+        if ( ccCheckTarget( target ) )
+        {
+            target->EntryAffect( creator, a, 1, 0, 0 );
+        }
+        break;
+    case 5:
+        holdFlag = 1;
+        break;
+    case 6:
+        holdFlag = 0;
+        break;
+    }
 }
-#endif
 
 /*
 ================
