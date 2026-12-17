@@ -95,10 +95,10 @@ ccBossKyvia04::ccBossKyvia04
 #ifdef NON_MATCHING // 004d0d90 __ct__13ccBossKyvia04Fi
 ccBossKyvia04::ccBossKyvia04( int kLv )
 {
-    int i;
-    kyviaCore *slv;
-    ccDummyPosChunk *dmy;
     int n;
+    ccDummyPosChunk *dmy;
+    kyviaCore *slv;
+    int i;
 
     SetBaseParam( ccGetBossParam( 15 ), &param );
     StFlg = 1;
@@ -1142,10 +1142,13 @@ ccBossKyvia04::CheckDiscMove
 */
 void ccBossKyvia04::CheckDiscMove()
 {
+    int flg;
+
     sceVu0CopyVector( DiscPos, plw.pw->pos );
     if ( StFlg == 1 )
     {
-        if ( CheckCorePoint() == 1 )
+        flg = CheckCorePoint();
+        if ( flg == 1 )
         {
             WaitDiscCount++;
             if ( WaitDiscCount == 1 )
@@ -1399,16 +1402,14 @@ ccChar *ccBossKyvia04::KyviaRndTarget()
 ccBossKyvia04::CheckCorePoint
 ================
 */
-#ifdef NON_MATCHING // 004d53d0 CheckCorePoint__13ccBossKyvia04Fv
 int ccBossKyvia04::CheckCorePoint()
 {
-    if ( DiscLV < CoreLvCount || ccGetDist( DiscPos, CoreAppearPos[CoreLvCount] ) >= 250.0f )
+    if ( DiscLV >= CoreLvCount && 250.0f > ccGetDist( DiscPos, CoreAppearPos[CoreLvCount] ) )
     {
-        return 0;
+        return 1;
     }
-    return 1;
+    return 0;
 }
-#endif
 
 /*
 ================
