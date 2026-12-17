@@ -8,6 +8,7 @@
 #include "source/spc.h"
 #include "source/personal.h"
 #include "source/gamectrl.h"
+#include "source/party.h"
 #include <stdlib.h>
 
 /*
@@ -1485,19 +1486,67 @@ ccBossParamData *ccGetBossParam( int i )
 ccExpDistributor
 ================
 */
-#ifdef NON_MATCHING // 00571290 ccExpDistributor__Fs
+#ifdef NON_MATCHING // 00571290 ccExpDistributor__Fs OPEN: 135 of 151 words, size/frame: the erosion decrement compiles with a short truncation of the unsigned remainder and a second saveData load that retail lacks, which shifts the rest of the body
 void ccExpDistributor( short lv )
 {
-    int exp;                                 // a0
-    int dlv;                                 // v1
-    float pos[4];                            // sp+80
-    // int exp;                                 // s3 (listed again: an inner block's local of the same name)
-    // int dlv;                                 // v0 (listed again: an inner block's local of the same name)
-    int n;                                   // v0
-    int i;                                   // s0
-    ccSpcParam *sp;                          // a1
-    ccChar *pc;                              // v0
-    // TODO
+    int exp;
+    int dlv;
+    float pos[4];
+    int n;
+    int i;
+    ccSpcParam *sp;
+    ccChar *pc;
+
+    saveData->erosion -= ccSys->count % 3 + 2;
+    if ( saveData->erosion < 0 )
+    {
+        saveData->erosion = 0;
+    }
+    for ( i = 0; i < 18; i++ )
+    {
+        n = checkPartyMenberNum( i );
+        if ( n != -1 )
+        {
+            int exp;
+            int dlv;
+
+            pc = ccPartyManager.memberChar[n];
+            if ( pc->condition.dead == 0 && pc->base->level < 99 )
+            {
+                dlv = lv - pc->base->level;
+                if ( dlv < -10 )
+                {
+                    dlv = -10;
+                }
+                else if ( dlv > 10 )
+                {
+                    dlv = 10;
+                }
+                exp = expCalcTbl[dlv + 10];
+                pc->base->exp += exp;
+                sceVu0CopyVector( pos, pc->pos );
+                ccEntryFlyFontNewExp( 19, exp, pos, pc );
+            }
+        }
+        else if ( ( saveData->partyMemberFlag & ( 1 << i ) ) && ( saveData->partyMemberExp & ( 1 << i ) ) )
+        {
+            sp = &saveData->spcParam[i];
+            if ( sp->base.level < 99 )
+            {
+                dlv = lv - sp->base.level;
+                if ( dlv < -10 )
+                {
+                    dlv = -10;
+                }
+                else if ( dlv > 10 )
+                {
+                    dlv = 10;
+                }
+                exp = expCalcTbl[dlv + 10] * 60 / 100;
+                sp->base.exp += exp;
+            }
+        }
+    }
 }
 #endif
 
