@@ -31,7 +31,7 @@ public:
     void ThunderDmg();
     void DeadKyviaVoice();
     void MagicBallAtk();
-    int KyviaMagicalBallDamage( float *pos, int atkFlg );
+    static int KyviaMagicalBallDamage( float *pos, int atkFlg );
     unsigned char ThunderSound();
     void MegidFlame();
     void CheckDiscMove();
