@@ -1485,7 +1485,7 @@ int ccCheckConditionSkillSuccess( ccChar *t, int s )
 ccSetLevelParam
 ================
 */
-#ifdef NON_MATCHING // 00571a00 ccSetLevelParam__FP10ccSpcParami
+#ifdef NON_MATCHING // 00571a00 ccSetLevelParam__FP10ccSpcParami OPEN: 85 of 231 words, call set: the level-down tolerance subtraction is open-coded here; retail negates both deltas before either add, and the 4-word size difference shifts every later word
 void ccSetLevelParam( ccSpcParam *p, int lvs )
 {
     ccCharParamElement *elm;
