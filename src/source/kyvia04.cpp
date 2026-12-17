@@ -26,6 +26,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+short Skill_KYVIA_VARIOUS[7] = { 156, 157, 158, 159, 160, 161, 162 };
+
 kyviaCore *ccBossKyvia04::CORE_THIS;
 ccBossKyvia04 *ccBossKyvia04::KYVIATHIS;
 
@@ -2536,10 +2538,84 @@ ccBossKyvia04::HellE_Atk
 #ifdef NON_MATCHING // 004dbe00 HellE_Atk__13ccBossKyvia04Fv
 void ccBossKyvia04::HellE_Atk()
 {
-    HeDataSet hdata;                         // sp+80
-    float testpos[4];                        // sp+64
-    // HeDataSet hdata;                         // sp+32 (listed again: an inner block's local of the same name)
-    // TODO
+    switch ( actProccess )
+    {
+    case 0:
+        if ( FightFlg == 0 )
+        {
+            if ( SlaveCore->GetActNum() )
+            {
+                SlaveCore->SetCoreState( 8 );
+                actProccess++;
+                LockPlayer( 0 );
+            }
+        }
+        else
+        {
+            actProccess++;
+            LockPlayer( 0 );
+        }
+        break;
+    case 1:
+        if ( FightFlg == 0 )
+        {
+            if ( SlaveCore->CoreState == 6 )
+            {
+                HeDataSet hdata;
+
+                hdata.blur = bossBlur;
+                hdata.bossCam = bossCam;
+                hdata.cbFunc = Kyvia_HellE_Damage;
+                hdata.target = KyviaRndTarget();
+                hdata.KyviaLV = DiscLV - 1;
+                HellSpecialExpressCreate( CoreAppearPos[DiscLV - 1], &hdata );
+                TogetherCharPos( CoreAppearPos[DiscLV - 1], 1 );
+                actProccess++;
+            }
+        }
+        else
+        {
+            float testpos[4];
+            HeDataSet hdata;
+
+            hdata.blur = bossBlur;
+            hdata.bossCam = bossCam;
+            hdata.cbFunc = Kyvia_HellE_Damage;
+            hdata.target = KyviaRndTarget();
+            sceVu0CopyVector( testpos, hdata.target->pos );
+            hdata.KyviaLV = DiscLV - 1;
+            HellSpecialExpressCreate( testpos, &hdata );
+            TogetherCharPos( testpos, 0 );
+            actProccess++;
+        }
+        break;
+    case 5:
+        if ( actCount++ == 60 )
+        {
+            if ( FightFlg == 0 )
+            {
+                SlaveCore->SetCoreState( 7 );
+            }
+            actProccess++;
+        }
+        break;
+    case 6:
+        if ( FightFlg == 0 )
+        {
+            if ( SlaveCore->FadeCheck() )
+            {
+                ChangeAction( 0, 1, 4 );
+                UnlockPlayer();
+            }
+        }
+        else
+        {
+            SlaveCore->EndFadeEX();
+            ChangeAction( 0, 1, 4 );
+            UnlockPlayer();
+        }
+        break;
+    }
 }
 #endif
 
@@ -2551,15 +2627,82 @@ ccBossKyvia04::Skill_Atk
 #ifdef NON_MATCHING // 004dc170 Skill_Atk__13ccBossKyvia04Fv
 void ccBossKyvia04::Skill_Atk()
 {
-    float Mat[4][4];                         // sp+128
-    float rot;                               // $f20
-    float dmyPos[4];                         // sp+112
-    float View[4];                           // sp+96
-    ccParticleGenerator *gp;                 // s0
-    ccDummyPosChunk *dmy;                    // v0
-    float dummypos[4];                       // sp+80
-    float OffSetPos[4];                      // sp+64
-    // TODO
+    float Mat[4][4];
+    float dmyPos[4];
+    float View[4];
+    float OffSetPos[4];
+    float dummypos[4];
+    float rot;
+    ccParticleGenerator *gp;
+    ccDummyPosChunk *dmy;
+
+    switch ( actProccess )
+    {
+    case 0:
+        actProccess++;
+        ccVu0ClearVector( OffSetPos );
+        ccVu0ClearVector( dummypos );
+        OffSetPos[1] = -900.0f;
+        OffSetPos[2] = 1500.0f;
+        dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+        sceVu0AddVector( dummypos, dummypos, OffSetPos );
+        dummypos[3] = 1.0f;
+        gp = new ccParticleGenerator( &MissileSmokeGenerator[29], &MissileSmokeForceField[10], &MissileSmokeForceField[21], 0, 0 );
+        sceVu0CopyVector( gp->pos, dummypos );
+        gp->distSW = 0;
+        startParticleGenerator( gp );
+        LockPlayer( 0 );
+        bossCam->SetMode( 5, 0.0f, 0, 0 );
+        sceVu0UnitMatrix( Mat );
+        ccVu0ClearVector( View );
+        dmyPos[2] = 800.0f;
+        dmyPos[1] = -4500.0f;
+        rot = ccRandF( 0.15f );
+        sceVu0CopyVector( View, SlaveCore->pos );
+        sceVu0RotMatrixZ( Mat, Mat, rot );
+        sceVu0ApplyMatrix( dmyPos, Mat, dmyPos );
+        sceVu0AddVector( dmyPos, dmyPos, View );
+        bossCam->SetFreeCamPosView( dmyPos, View );
+        break;
+    case 1:
+        actCount++;
+        if ( actCount == 3 )
+        {
+            targetChar = KyviaRndTarget();
+            ccItemSkillRequest( SlaveCore, targetChar, Skill_KYVIA_VARIOUS[abs( ccRand() % 7 )], 0 );
+        }
+        if ( actCount == 10 )
+        {
+            targetChar = KyviaRndTarget();
+            ccItemSkillRequest( SlaveCore, targetChar, Skill_KYVIA_VARIOUS[abs( ccRand() % 7 )], 0 );
+        }
+        if ( actCount == 20 )
+        {
+            targetChar = KyviaRndTarget();
+            ccItemSkillRequest( SlaveCore, targetChar, Skill_KYVIA_VARIOUS[abs( ccRand() % 7 )], 0 );
+        }
+        if ( actCount == 40 )
+        {
+            targetChar = KyviaRndTarget();
+            ccItemSkillRequest( SlaveCore, targetChar, Skill_KYVIA_VARIOUS[abs( ccRand() % 7 )], 0 );
+        }
+        if ( actCount == 50 )
+        {
+            targetChar = KyviaRndTarget();
+            ccItemSkillRequest( SlaveCore, targetChar, Skill_KYVIA_VARIOUS[abs( ccRand() % 7 )], 0 );
+        }
+        if ( anmStatus )
+        {
+            actProccess++;
+        }
+        break;
+    case 2:
+        bossCam->SetMode( 6, 0.0f, 0, 0 );
+        UnlockPlayer();
+        ChangeAction( 0, 0, 4 );
+        SlaveCore->EndFadeEX();
+        break;
+    }
 }
 #endif
 
