@@ -8,7 +8,13 @@
 #include "sdk/eekernel.h"
 
 #ifdef NON_MATCHING
-extern "C" char _SDA_BASE_[];   // GoThread (open): retail addresses gp+0 with no relocation
+// invented name, GoThread's gp read (R18 helper pending in include/system/system.h)
+static inline char *ccGetGP()
+{
+    char *g;
+    asm __volatile__( "addiu %0, $gp, 0" : "=r"( g ) );
+    return g;
+}
 #endif
 
 // ccTscb::mask bits (invented names)
@@ -67,7 +73,7 @@ ccTscb::ccTscb( int s )
 ccTscb::GoThread
 ================
 */
-#ifdef NON_MATCHING // 00159d40 GoThread__6ccTscbFPFPv_vi: gpReg = the gp register (addiu v0,gp,0, no relocation): no C spelling found; also CreateThread, StartThread, ReferThreadStatus missing from sdk/eekernel.h
+#ifdef NON_MATCHING // 00159d40 GoThread__6ccTscbFPFPv_vi MATCH-PENDING: R18, byte-exact with the gp read spelled as the asm helper ccGetGP (addiu %0,$gp,0); it waits for that helper as a macro in include/system/system.h
 void ccTscb::GoThread( void (*func)(void *), int pri )
 {
     ThreadParam *t;
@@ -80,10 +86,10 @@ void ccTscb::GoThread( void (*func)(void *), int pri )
     t->initPriority = pri;
     t->stackSize = size;
     t->stack = stack;
-    t->gpReg = _SDA_BASE_;
+    t->gpReg = ccGetGP();
     tid = CreateThread( t );
     ReferThreadStatus( GetThreadId(), t );
-    if ( pri >= t->currentPriority )
+    if ( t->currentPriority <= pri )
     {
         StartThread( tid, this );
     }
