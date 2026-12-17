@@ -121,25 +121,21 @@ void ccFellow::CheckNote( ccAnmNote *note )
 fellowsAffectFunc
 ================
 */
-#ifdef NON_MATCHING // 0041e410 fellowsAffectFunc__FP6ccChar
 void fellowsAffectFunc( ccChar *p )
 {
-    ccFellow *fw;                            // v0
-    // TODO
+    ccFellow *fw = static_cast<ccFellow *>( p );
+    fw->Influence();
 }
-#endif
 
 /*
 ================
 ccFellowCheckNote
 ================
 */
-#ifdef NON_MATCHING // 0041e440 ccFellowCheckNote__FP9ccAnmNote
 void ccFellowCheckNote( ccAnmNote *note )
 {
-    // TODO
+    nowFellowPtr->CheckNote( note );
 }
-#endif
 
 /*
 ================
