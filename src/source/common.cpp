@@ -896,92 +896,144 @@ void ccAddTolerance( ccTolerance *d, ccTolerance *s, int limMax, int limMin )
 ccMulBattleAbility
 ================
 */
-#ifdef NON_MATCHING // 005708a0 ccMulBattleAbility__FP15ccBattleAbilityP15ccBattleAbilityi OPEN: 32 of 130 words, register/schedule: the clamp reload lands in a3, retail in v1
 void ccMulBattleAbility( ccBattleAbility *d, ccBattleAbility *s, int m )
 {
     d->pAtk += s->pAtk * m;
-    if ( d->pAtk >= 1000 )
+    if ( d->pAtk > 999 )
+    {
         d->pAtk = 999;
+    }
     else if ( d->pAtk < 0 )
+    {
         d->pAtk = 0;
+    }
     d->pDef += s->pDef * m;
-    if ( d->pDef >= 1000 )
+    if ( d->pDef > 999 )
+    {
         d->pDef = 999;
+    }
     else if ( d->pDef < 0 )
+    {
         d->pDef = 0;
+    }
     d->pHit += s->pHit * m;
-    if ( d->pHit >= 1000 )
+    if ( d->pHit > 999 )
+    {
         d->pHit = 999;
+    }
     else if ( d->pHit < 0 )
+    {
         d->pHit = 0;
+    }
     d->pEva += s->pEva * m;
-    if ( d->pEva >= 1000 )
+    if ( d->pEva > 999 )
+    {
         d->pEva = 999;
+    }
     else if ( d->pEva < 0 )
+    {
         d->pEva = 0;
+    }
     d->mAtk += s->mAtk * m;
-    if ( d->mAtk >= 1000 )
+    if ( d->mAtk > 999 )
+    {
         d->mAtk = 999;
+    }
     else if ( d->mAtk < 0 )
+    {
         d->mAtk = 0;
+    }
     d->mDef += s->mDef * m;
-    if ( d->mDef >= 1000 )
+    if ( d->mDef > 999 )
+    {
         d->mDef = 999;
+    }
     else if ( d->mDef < 0 )
+    {
         d->mDef = 0;
+    }
     d->mHit += s->mHit * m;
-    if ( d->mHit >= 1000 )
+    if ( d->mHit > 999 )
+    {
         d->mHit = 999;
+    }
     else if ( d->mHit < 0 )
+    {
         d->mHit = 0;
+    }
     d->mEva += s->mEva * m;
-    if ( d->mEva >= 1000 )
+    if ( d->mEva > 999 )
+    {
         d->mEva = 999;
+    }
     else if ( d->mEva < 0 )
+    {
         d->mEva = 0;
+    }
 }
-#endif
 
 /*
 ================
 ccMulAttribute
 ================
 */
-#ifdef NON_MATCHING // 00570ab0 ccMulAttribute__FP11ccAttributeP11ccAttributei OPEN: 24 of 98 words, register/schedule: the clamp reload lands in a3, retail in v1
 void ccMulAttribute( ccAttribute *d, ccAttribute *s, int m )
 {
     d->soil += s->soil * m;
-    if ( d->soil >= 1000 )
+    if ( d->soil > 999 )
+    {
         d->soil = 999;
+    }
     else if ( d->soil < 0 )
+    {
         d->soil = 0;
+    }
     d->water += s->water * m;
-    if ( d->water >= 1000 )
+    if ( d->water > 999 )
+    {
         d->water = 999;
+    }
     else if ( d->water < 0 )
+    {
         d->water = 0;
+    }
     d->fire += s->fire * m;
-    if ( d->fire >= 1000 )
+    if ( d->fire > 999 )
+    {
         d->fire = 999;
+    }
     else if ( d->fire < 0 )
+    {
         d->fire = 0;
+    }
     d->wind += s->wind * m;
-    if ( d->wind >= 1000 )
+    if ( d->wind > 999 )
+    {
         d->wind = 999;
+    }
     else if ( d->wind < 0 )
+    {
         d->wind = 0;
+    }
     d->thunder += s->thunder * m;
-    if ( d->thunder >= 1000 )
+    if ( d->thunder > 999 )
+    {
         d->thunder = 999;
+    }
     else if ( d->thunder < 0 )
+    {
         d->thunder = 0;
+    }
     d->dark += s->dark * m;
-    if ( d->dark >= 1000 )
+    if ( d->dark > 999 )
+    {
         d->dark = 999;
+    }
     else if ( d->dark < 0 )
+    {
         d->dark = 0;
+    }
 }
-#endif
 
 /*
 ================
@@ -1372,7 +1424,7 @@ ccCheckConditionSkillSuccess (a rolled tolerance check).
 */
 static inline void ToleranceRoll( int tol, int &ret )
 {
-    if ( tol >= 1000 )
+    if ( tol > 999 )
     {
         ret = 0;
     }
@@ -1436,14 +1488,109 @@ ccSetLevelParam
 #ifdef NON_MATCHING // 00571a00 ccSetLevelParam__FP10ccSpcParami
 void ccSetLevelParam( ccSpcParam *p, int lvs )
 {
-    ccAttribute atr;                         // sp+128
-    ccBattleAbility ba;                      // sp+112
-    int i;                                   // s3
-    int lv;                                  // s2
-    ccLevelUpTbl *tbl;                       // s1
-    ccCharParamElement *elm;                 // s0
-    ccCharBaseParam *base;                   // v0
-    // TODO
+    ccCharParamElement *elm;
+    ccLevelUpTbl *tbl;
+    int lv;
+    int i;
+    ccCharBaseParam *base;
+    ccBattleAbility ba;
+    ccAttribute atr;
+
+    elm = &p->elm;
+    tbl = &LevelUpParamTbl[p->base.id];
+    lv = lvs - p->base.level;
+    if ( lv > 0 )
+    {
+        ccMulBattleAbility( &elm->battleAbility, &tbl->battleAbility, lv );
+        ccMulAttribute( &elm->attribute, &tbl->attribute, lv );
+        elm->tolerance.spirit += tbl->tolerance.spirit * lv;
+        if ( elm->tolerance.spirit > 999 )
+        {
+            elm->tolerance.spirit = 999;
+        }
+        else if ( elm->tolerance.spirit < 0 )
+        {
+            elm->tolerance.spirit = 0;
+        }
+        elm->tolerance.body += tbl->tolerance.body * lv;
+        if ( elm->tolerance.body > 999 )
+        {
+            elm->tolerance.body = 999;
+        }
+        else if ( elm->tolerance.body < 0 )
+        {
+            elm->tolerance.body = 0;
+        }
+        p->maxHP += tbl->maxHP * lv;
+        p->maxSP += tbl->maxSP * lv;
+    }
+    else if ( lv < 0 )
+    {
+        lv = -lv;
+        for ( i = 0; i < lv; i++ )
+        {
+            base = &p->base;
+            base->level--;
+            if ( base->level <= 0 )
+            {
+                base->level = 1;
+                break;
+            }
+            ba.pAtk = -tbl->battleAbility.pAtk;
+            ba.pDef = -tbl->battleAbility.pDef;
+            ba.pHit = -tbl->battleAbility.pHit;
+            ba.pEva = -tbl->battleAbility.pEva;
+            ba.mAtk = -tbl->battleAbility.mAtk;
+            ba.mDef = -tbl->battleAbility.mDef;
+            ba.mHit = -tbl->battleAbility.mHit;
+            ba.mEva = -tbl->battleAbility.mEva;
+            ccAddBattleAbility( &elm->battleAbility, &ba, 999, 0 );
+            atr.soil = -tbl->attribute.soil;
+            atr.water = -tbl->attribute.water;
+            atr.fire = -tbl->attribute.fire;
+            atr.wind = -tbl->attribute.wind;
+            atr.thunder = -tbl->attribute.thunder;
+            atr.dark = -tbl->attribute.dark;
+            ccAddAttribute( &elm->attribute, &atr, 999, 0 );
+            elm->tolerance.spirit += -tbl->tolerance.spirit;
+            if ( elm->tolerance.spirit > 999 )
+            {
+                elm->tolerance.spirit = 999;
+            }
+            else if ( elm->tolerance.spirit < 0 )
+            {
+                elm->tolerance.spirit = 0;
+            }
+            elm->tolerance.body += -tbl->tolerance.body;
+            if ( elm->tolerance.body > 999 )
+            {
+                elm->tolerance.body = 999;
+            }
+            else if ( elm->tolerance.body < 0 )
+            {
+                elm->tolerance.body = 0;
+            }
+            p->maxHP -= tbl->maxHP;
+            p->maxSP -= tbl->maxSP;
+        }
+    }
+    if ( p->maxHP < 1 )
+    {
+        p->maxHP = 1;
+    }
+    if ( p->maxHP > 9999 )
+    {
+        p->maxHP = 9999;
+    }
+    if ( p->maxSP < 1 )
+    {
+        p->maxSP = 1;
+    }
+    if ( p->maxSP > 999 )
+    {
+        p->maxSP = 999;
+    }
+    p->base.level = lvs;
 }
 #endif
 
