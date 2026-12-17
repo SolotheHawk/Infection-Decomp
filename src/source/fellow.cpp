@@ -1,6 +1,7 @@
 // fellow.cpp -- the fellow class: its motion, its note handling, its skill use and its per-frame systems
 
 #include "source/fellow.h"
+#include "source/skill.h"
 
 /*
 ================
@@ -142,13 +143,31 @@ void ccFellowCheckNote( ccAnmNote *note )
 ccFellow::UseSkill
 ================
 */
-#ifdef NON_MATCHING // 0041e470 UseSkill__8ccFellowFiP6ccChar
 int ccFellow::UseSkill( int sid, ccChar *tp )
 {
-    ccCondition *cp;                         // v0
-    // TODO
+    ccCondition *cp = &condition;
+
+    if ( condition.sleep || cp->paralysis || cp->charm || cp->confusion )
+    {
+        return 0;
+    }
+    if ( !CheckAction( 6 ) )
+    {
+        return 0;
+    }
+    targetChar = tp;
+    distTg = DistanceToTarget( targetChar );
+    if ( !ccSkillCostCheck( this, sid ) )
+    {
+        return -1;
+    }
+    if ( !ccSkillRangeCheck( sid, distTg ) )
+    {
+        return -1;
+    }
+    ccSkillRequest( this, targetChar, sid );
+    return 1;
 }
-#endif
 
 /*
 ================
