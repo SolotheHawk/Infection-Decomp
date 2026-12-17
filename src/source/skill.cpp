@@ -742,20 +742,97 @@ int ccSkillRecovery( ccChar *creator, ccChar *target, int id, int param )
 ccSkillRecovery
 ================
 */
-#ifdef NON_MATCHING // 00574f70 ccSkillRecovery__FP6ccCharPfii
 int ccSkillRecovery( ccChar *creator, float *tPos, int id, int param )
 {
-    float range;                             // $f20
-    int result;                              // s1
-    int tType;                               // v0
-    int rType;                               // v1
-    int recovery;                            // s0
-    ccSkillParam *skillParam;                // v0
-    ccChar *cmnd;                            // v0
-    // S *s;                                    // v0 (unit-private S: not modelled yet)
-    // TODO
+    struct S
+    {
+        float dist;
+        sceVu0FVECTOR pos0;
+        sceVu0FVECTOR pos1;
+    };
+    float range;
+    int recovery;
+    int result;
+    S *s;
+    int tType;
+    int rType;
+    ccSkillParam *skillParam;
+    ccChar *cmnd;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    result = 0;
+    if ( !creator || !ccCheckTarget( creator ) || creator->condition.dead != 0 )
+    {
+        ccSys->spadAdrs = (unsigned int)s;
+        return 0;
+    }
+    skillParam = ccGetSkillParam( id );
+    tType = creator->base->type;
+    rType = skillParam->type & 0x2000;
+    range = skillParam->targetRange;
+    if ( range > 0.0f )
+    {
+        if ( rType )
+        {
+            sceVu0CopyVector( s->pos0, creator->posP );
+        }
+        else
+        {
+            ccTransPosW2P( s->pos0, tPos );
+        }
+        if ( tType & 0x6 )
+        {
+            cmnd = cmndPcRoot;
+        }
+        else if ( tType & 0xe0 )
+        {
+            cmnd = cmndEneRoot;
+        }
+        else
+        {
+            ccSys->spadAdrs = (unsigned int)s;
+            return 0;
+        }
+        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        {
+            if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
+            {
+                sceVu0CopyVector( s->pos1, cmnd->posP );
+                sceVu0SubVector( s->pos1, s->pos1, s->pos0 );
+                s->pos1[2] = 0.0f;
+                s->pos1[3] = 1.0f;
+                s->dist = sqrtf( sceVu0InnerProduct( s->pos1, s->pos1 ) ) - cmnd->GetBaseParam()->width;
+                if ( s->dist <= range )
+                {
+                    switch ( id )
+                    {
+                    case 150:
+                    case 153:
+                        recovery = 150;
+                        break;
+                    case 151:
+                    case 154:
+                        recovery = 400;
+                        break;
+                    case 152:
+                    case 155:
+                        recovery = cmnd->maxHP;
+                        break;
+                    case 295:
+                        recovery = param;
+                        break;
+                    }
+                    cmnd->EntryAffect( creator, 7, recovery, 0, 0 );
+                    effHealSkill( cmnd, id );
+                    result++;
+                }
+            }
+        }
+    }
+    ccSys->spadAdrs = (unsigned int)s;
+    return result;
 }
-#endif
 
 /*
 ================
