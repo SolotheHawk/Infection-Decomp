@@ -5,6 +5,7 @@
 #define EEREGS_H
 
 #define GS_CSR      ( (volatile unsigned long *)0x12001000 )
+#define IPU_CMD     ( (volatile unsigned int *)0x10002000 )
 #define IPU_CTRL    ( (volatile unsigned int *)0x10002010 )
 #define IPU_BP      ( (volatile unsigned int *)0x10002020 )
 

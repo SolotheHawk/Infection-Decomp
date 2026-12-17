@@ -1,4 +1,4 @@
-// mpeg.cpp -- TODO: one-line purpose
+// mpeg.cpp -- MPEG movie playback: stream reader, video/audio decoders, IPU/DMA ring buffers
 
 #include "source/mpeg.h"
 #include "source/sndlib.h"
@@ -18,6 +18,19 @@
 #include "system/syslayer.h"
 #include "sdk/sifrpc.h"
 #include <string.h>
+
+#ifdef NON_MATCHING
+// R18 helpers pending in include/system/system.h (invented names): retail ends every interrupt handler with
+// sync and ei, and reads the gp register for ThreadParam::gpReg (addiu %0,$gp,0, no relocation)
+#define ccExitHandler() asm __volatile__( "sync \n ei" )
+
+static inline char *ccGetGP()
+{
+    char *g;
+    asm __volatile__( "addiu %0, $gp, 0" : "=r"( g ) );
+    return g;
+}
+#endif
 
 static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
 // the stream header the decoder collects before the audio data: SpuStreamHeader, then SpuStreamBody
@@ -227,7 +240,7 @@ static void WakeThread( ccTscb * )
 initAll
 ================
 */
-#ifdef NON_MATCHING // 0040a340 initAll__FPc OPEN: 89 of 208 words, size/frame: gpReg is gp+0 with no relocation in retail (see GoThread), and wakeTesb is not reloaded before ->name
+#ifdef NON_MATCHING // 0040a340 initAll__FPc OPEN: 188 of 205 words, size/frame: retail keeps seven saved registers (frame 176 against 80), reads D_CTRL/D_STAT through lui at/-8192 addresses and keeps mpegWorkSize in a register; the gp reads are the pending R18 helper ccGetGP
 static void initAll( char *bsfilename )
 {
     ThreadParam th_param;                    // sp+128
@@ -261,7 +274,7 @@ static void initAll( char *bsfilename )
     th_param.stack = defMainStack;
     th_param.stackSize = 0x4000;
     th_param.initPriority = 20;
-    th_param.gpReg = _SDA_BASE_;
+    th_param.gpReg = ccGetGP();
     th_param.option = 0;
     defMainTh = CreateThread( &th_param );
     videoDecStack = (char *)ccMalloc( 0x4000 );
@@ -269,7 +282,7 @@ static void initAll( char *bsfilename )
     th_param.stack = videoDecStack;
     th_param.stackSize = 0x4000;
     th_param.initPriority = 20;
-    th_param.gpReg = _SDA_BASE_;
+    th_param.gpReg = ccGetGP();
     th_param.option = 0;
     videoDecTh = CreateThread( &th_param );
     while ( !strFileOpen( &infile, bsfilename ) )
@@ -450,11 +463,11 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
 vblankHandler
 ================
 */
-#ifdef NON_MATCHING // 0040ad40 vblankHandler__Fv OPEN: 120 of 134 words, size/frame: retail ends each path with sync and ei (R18); the GS_CSR address is built in a register
+#ifdef NON_MATCHING // 0040ad40 vblankHandler__Fv OPEN: 101 of 141 words, control flow: retail tests voBuf->count with xor/sltiu (an == compare against a zero constant) and builds the tag at one join; sync and ei are the pending R18 helper ccExitHandler on each return
 int vblankHandler()
 {
-    VoTag *tag;                              // v0
-    sceDmaChan *dmaGif_loadimage;            // s0
+    sceDmaChan *dmaGif_loadimage;
+    VoTag *tag;
 
     ccSys->frameRateCnt++;
     dmaGif_loadimage = sceDmaGetChan( 2 );
@@ -475,7 +488,8 @@ int vblankHandler()
             }
             if ( tag == 0 )
             {
-                return 0;
+                ccExitHandler();
+ return 0;
             }
             if ( oddeven == 0 && tag->status == 2 )
             {
@@ -494,7 +508,8 @@ int vblankHandler()
             }
             else
             {
-                return 0;
+                ccExitHandler();
+ return 0;
             }
             if ( defMainTh )
             {
@@ -504,10 +519,12 @@ int vblankHandler()
             {
                 iSuspendThread( videoDecTh );
             }
-            return 1;
+            ccExitHandler();
+ return 1;
         }
     }
-    return 0;
+    ccExitHandler();
+ return 0;
 }
 #endif
 
@@ -516,7 +533,7 @@ int vblankHandler()
 handler_endimage
 ================
 */
-#ifdef NON_MATCHING // 0040af60 handler_endimage__Fi OPEN: 12 of 16 words, size/frame: retail ends with sync and ei, which no C spelling emits (R18); voBuf is also read once into a register
+#ifdef NON_MATCHING // 0040af60 handler_endimage__Fi OPEN: 12 of 16 words, schedule: retail reloads voBuf->count before the decrement; sync and ei are the pending R18 helper ccExitHandler
 int handler_endimage( int )
 {
     if ( isFrameEnd )
@@ -527,6 +544,7 @@ int handler_endimage( int )
         }
         isFrameEnd = 0;
     }
+    ccExitHandler();
     return 0;
 }
 #endif
@@ -1050,20 +1068,124 @@ int viBufStopDMA( ViBuf *f )
 viBufRestartDMA
 ================
 */
-#ifdef NON_MATCHING // 0040bfa0 viBufRestartDMA__FP5ViBuf
+#ifdef NON_MATCHING // 0040bfa0 viBufRestartDMA__FP5ViBuf OPEN: 243 of 259 words, register/schedule, size or frame: retail keeps f in s1 and d3chcr | 0x100 in s6 across DIntr (frame 128 against 112); the locals take other registers
 int viBufRestartDMA( ViBuf *f )
 {
-    int id;                                  // v0
-    int index_next;                          // v0
-    int index;                               // v0
-    unsigned int d4chcr_next;                // s5
-    unsigned int d4tadr_next;                // v0
-    unsigned int d4qwc_next;                 // s4
-    unsigned int d4madr_next;                // s3
-    int ifc;                                 // v0
-    int fp;                                  // v1
-    int bp;                                  // s2
-    // TODO
+    int bp;
+    int fp;
+    int ifc;
+    unsigned int d4madr_next;
+    unsigned int d4qwc_next;
+    unsigned int d4tadr_next;
+    unsigned int d4chcr_next;
+    int index;
+    int index_next;
+    int id;
+
+    bp = f->env.ipubp & 0x7f;
+    fp = ( f->env.ipubp >> 16 ) & 3;
+    ifc = ( f->env.ipubp >> 8 ) & 0xf;
+    d4madr_next = f->env.d4madr - ( fp + ifc ) * 16;
+    d4qwc_next = f->env.d4qwc + fp + ifc;
+    d4tadr_next = f->env.d4tadr;
+    d4chcr_next = f->env.d4chcr | 0x100;
+    WaitSema( f->sema );
+    if ( d4madr_next < (unsigned int)f->data )
+    {
+        d4qwc_next = ( (unsigned int)f->data - d4madr_next ) >> 4;
+        d4madr_next += f->n * 2048;
+        d4tadr_next = (unsigned int)f->tag & 0x0fffffff;
+        if ( f->env.d4madr == (unsigned int)f->data || f->env.d4madr == (unsigned int)f->data + f->n * 2048 )
+        {
+            id = 0;
+        }
+        else
+        {
+            id = 3;
+        }
+        d4chcr_next = ( f->env.d4chcr & 0x0fffffff | (unsigned int)id << 28 ) | 0x100;
+        index = ( f->n - f->dmaStart ) % f->n;
+        if ( index < 0 || index >= f->dmaN )
+        {
+            f->dmaStart = f->n - 1;
+            f->dmaN++;
+        }
+    }
+    else
+    {
+        if ( f->env.d4madr == ( (unsigned int)f->tag + ( f->n + 1 ) * 16 & 0x0fffffff ) )
+        {
+            index = 0;
+        }
+        else
+        {
+            index = ( f->env.d4madr - (unsigned int)f->data ) >> 11;
+        }
+        if ( d4madr_next == ( (unsigned int)f->tag + ( f->n + 1 ) * 16 & 0x0fffffff ) )
+        {
+            index_next = 0;
+        }
+        else
+        {
+            index_next = ( d4madr_next - (unsigned int)f->data ) >> 11;
+        }
+        if ( index != index_next )
+        {
+            d4tadr_next = ( (unsigned int)f->tag + index * 16 ) & 0x0fffffff;
+            d4qwc_next = ( (unsigned int)f->data + index * 2048 - d4madr_next ) >> 4;
+            if ( (unsigned int)f->data + ( f->env.d4madr - (unsigned int)f->data ) % ( f->n * 2048 ) ==
+                 (unsigned int)f->data + ( ( f->dmaStart + f->dmaN ) % f->n ) * 2048 )
+            {
+                id = 0;
+            }
+            else
+            {
+                id = 3;
+            }
+            d4chcr_next = ( f->env.d4chcr & 0x0fffffff | (unsigned int)id << 28 ) | 0x100;
+            index = ( index_next + f->n - f->dmaStart ) % f->n;
+            if ( index < 0 || index >= f->dmaN )
+            {
+                f->dmaStart = index_next;
+                f->dmaN++;
+            }
+        }
+    }
+    if ( f->env.d3madr && f->env.d3qwc )
+    {
+        *D3_MADR = f->env.d3madr;
+        *D3_QWC = f->env.d3qwc;
+        DIntr();
+        DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
+        *D3_CHCR = f->env.d3chcr | 0x100;
+        DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
+        EIntr();
+    }
+    if ( f->dmaN )
+    {
+        while ( *IPU_CTRL & 0x80000000 )
+        {
+        }
+        do
+        {
+            *IPU_CMD = bp;
+        } while ( *IPU_CTRL & 0x80000000 );
+    }
+    *D4_MADR = d4madr_next;
+    *D4_TADR = d4tadr_next;
+    *D4_QWC = d4qwc_next;
+    if ( f->dmaN )
+    {
+        DIntr();
+        DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
+        *D4_CHCR = d4chcr_next;
+        DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
+        EIntr();
+    }
+    *IPU_CTRL = f->env.ipuctrl;
+    f->isActive = 1;
+    SignalSema( f->sema );
+    return 1;
 }
 #endif
 

@@ -1091,7 +1091,7 @@ void ccBoss03::SetupLeafObjPtr()
 ccBoss03::_GetLeafIndex
 ================
 */
-#ifdef NON_MATCHING // 0048abf0 _GetLeafIndex__8ccBoss03FP16ccSubstSearchTbl
+#ifdef NON_MATCHING // 0048abf0 _GetLeafIndex__8ccBoss03FP16ccSubstSearchTbl OPEN: 158 of 193 words, control flow: the switch's case-to-arm order differs (retail's 2816 test branches to the arm this build places after the 3584 arm)
 int ccBoss03::_GetLeafIndex( ccSubstSearchTbl *tbl )
 {
     ccChunkIndex *index;
@@ -1506,7 +1506,7 @@ void ccBoss03::OnThinkDataDrain()
 ccBoss03::OnThinkChase
 ================
 */
-#ifdef NON_MATCHING // 0048bd50 OnThinkChase__8ccBoss03Fv
+#ifdef NON_MATCHING // 0048bd50 OnThinkChase__8ccBoss03Fv OPEN: 8 of 158 words, register/schedule: retail loads SetFade's first argument (m_fade at 136) before the two constants, this build after them
 void ccBoss03::OnThinkChase()
 {
     int cnt;
@@ -1788,7 +1788,7 @@ void ccBoss03::OnThinkReturn()
 ccBoss03::OnThinkStop
 ================
 */
-#ifdef NON_MATCHING // 0048c8f0 OnThinkStop__8ccBoss03Fv
+#ifdef NON_MATCHING // 0048c8f0 OnThinkStop__8ccBoss03Fv OPEN: 64 of 72 words, size: retail tests the countdown at -27864 with a halfword load before the word decrement, this build tests the word
 void ccBoss03::OnThinkStop()
 {
     moveSpd = 0;
