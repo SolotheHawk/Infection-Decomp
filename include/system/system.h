@@ -913,6 +913,17 @@ extern void *_end[];
 // RULE-EXCEPTION: R18, an original asm helper (AGENTS.md, R18 ruling)
 #define ccVu0ZeroVector( v ) asm __volatile__( "sq $0, 0(%0)" : : "r"( v ) )
 
+// reads the gp register into v (invented name). Retail has `addiu v0,gp,0` with no relocation in
+// ccTscb::GoThread (main) and twice in the demo overlay's initAll; _SDA_BASE_ and _gp both compile to a
+// lui/addiu pair with relocations, so no C spelling reaches it. Volatile: the read must stay where it is
+// RULE-EXCEPTION: R18, an original asm helper (AGENTS.md, R18 ruling)
+inline void *ccGetGP()
+{
+    void *g;
+    asm __volatile__( "addiu %0, $gp, 0" : "=r"( g ) );
+    return g;
+}
+
 // converts a float to 12-bit fixed point with VU0's vftoi12 (invented name: the engine's own macro isn't
 // recorded). Retail has `qmtc2; vftoi12.x $vf1x,$vf1x; qmfc2` at about 40 sites (ccMorpher::Modify, MoveTexture,
 // the field objects' texture scrolls in GCMN, TOBJ::Move among them); no C spelling reaches VU0's registers. d is the

@@ -7,16 +7,6 @@
 #include "system/sysmem.h"
 #include "sdk/eekernel.h"
 
-#ifdef NON_MATCHING
-// invented name, GoThread's gp read (R18 helper pending in include/system/system.h)
-static inline char *ccGetGP()
-{
-    char *g;
-    asm __volatile__( "addiu %0, $gp, 0" : "=r"( g ) );
-    return g;
-}
-#endif
-
 // ccTscb::mask bits (invented names)
 enum
 {
@@ -73,7 +63,6 @@ ccTscb::ccTscb( int s )
 ccTscb::GoThread
 ================
 */
-#ifdef NON_MATCHING // 00159d40 GoThread__6ccTscbFPFPv_vi MATCH-PENDING: R18, byte-exact with the gp read spelled as the asm helper ccGetGP (addiu %0,$gp,0); it waits for that helper as a macro in include/system/system.h
 void ccTscb::GoThread( void (*func)(void *), int pri )
 {
     ThreadParam *t;
@@ -99,7 +88,6 @@ void ccTscb::GoThread( void (*func)(void *), int pri )
     }
     ccSys->spadAdrs = (unsigned int)t;
 }
-#endif
 
 /*
 ================

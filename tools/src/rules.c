@@ -294,6 +294,7 @@ static void CheckFile( const char *path )
     char pendingName[256] = "";
     int recentBanner = 0;
     int markLine = -100, schedOff = 0, schedMarked = 0;   /* the last PROVISIONAL-PRAGMA marker, and the region */
+    int r18Line = -100;
 
     if ( !f ) { fprintf( stderr, "rules: cannot open %s\n", path ); return; }
     while ( fgets( raw, sizeof raw, f ) )
@@ -311,6 +312,7 @@ static void CheckFile( const char *path )
                 bannerSeen = 1;
         }
         if ( strstr( raw, "RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA" ) ) markLine = ln;
+        if ( strstr( raw, "RULE-EXCEPTION: R18" ) ) r18Line = ln;
         snprintf( line, sizeof line, "%s", raw );
         Strip( line, &inBlock, comment, sizeof comment );
         s = line;
@@ -358,7 +360,13 @@ static void CheckFile( const char *path )
 
         /* R18: inline assembly */
         if ( Token( s, "asm" ) || Token( s, "__asm" ) || Token( s, "__asm__" ) )
-            Finding( path, ln, fn, "match", "R18", "inline assembly" );
+        {
+            /* an original helper written as an inline function in a header, marked right above it */
+            if ( !isSource && !strncmp( path, "include/", 8 ) && ln - r18Line <= 12 )
+                Finding( path, ln, fn, "advisory", "R18", "original asm helper function (AGENTS.md, R18 ruling)" );
+            else
+                Finding( path, ln, fn, "match", "R18", "inline assembly" );
+        }
         else if ( depth > 0 && AsmMacroUse( s, &allowed ) )
         {
             char t[200];
