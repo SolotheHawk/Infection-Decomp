@@ -95,12 +95,12 @@ ccBossKyvia04::ccBossKyvia04
 #ifdef NON_MATCHING // 004d0d90 __ct__13ccBossKyvia04Fi
 ccBossKyvia04::ccBossKyvia04( int kLv )
 {
-    int n;
-    kyviaCore *slv;
     int i;
+    kyviaCore *slv;
     ccDummyPosChunk *dmy;
+    int n;
 
-    SetBaseParam( ccGetBossParam( 13 ), &param );
+    SetBaseParam( ccGetBossParam( 15 ), &param );
     StFlg = 1;
     timeMode = 1;
     bossCam = 0;
@@ -110,15 +110,16 @@ ccBossKyvia04::ccBossKyvia04( int kLv )
     LiveFlg = 1;
     AtkPatMode = 1;
     DmgAnmFlg = 0;
+    WallGpFlg = 1;
+    FightFlg = 0;
     DiscLV = 1;
-    DiscMaxLV = 3;
-    //XX DiscExFlg = 1;
+    DiscMaxLV = 4;
+    CoreLvCount = 0;
     AFcou = 0;
     AFtiming = 2;
     actAnmTbl = Kyvia04AnmTbl;
     OffExit();
     OnDraw();
-    OnBodyHit();
     OnCheatHP();
     ccVu0ClearVector( dirc );
     sceVu0CopyVector( bodyHit.pos, pos );
@@ -126,20 +127,18 @@ ccBossKyvia04::ccBossKyvia04( int kLv )
     bodyHit.height = base->height;
     bodyHit.type = base->type;
     bodyHit.SetHitSW( bodyHitSW );
-    ccsc = ccStream::GetCCSAdrs( "x03" );
+    ccsc = ccStream::GetCCSAdrs( "x04" );
     clump = 0;
     anm = new ccAnm;
-    anm->SetAnm( ccsc, "ANM_ex03nut0", 0 );
+    anm->SetAnm( ccsc, "ANM_ex04nut0", 0 );
     ChangeAction( 0, 0, 4 );
     dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunkAdrsF( "DMY_marker01", 0 );
     sceVu0CopyVector( dummypos, dmy->pos );
-    sceVu0CopyVector( pos, dummypos );
+    ccVu0ClearVector( pos );
     DiscAnm = ( (EVENTAREAB8 *)worldman->eventmap )->discAnm;
-    coord = (ccCoord *)DiscAnm->GetSubstAdrsF( "OBJ_dummy4_4", 0 );
-    InitBossCamera( 450.0f, 1100.0f );
-    CamRotX = 0.25f;
+    InitBossCamera( 250.0f, 700.0f );
+    CamRotX = 0.13f;
     bossCam->Xrot = CamRotX;
-    bossCam->SetRotXLimit( 0.6f );
     bossCam->ZrotControlFlg = 1;
     anmw = new ccAnm;
     anmw->SetAnm( ccsc, "ANM_ex0batc0", 0 );
@@ -181,7 +180,55 @@ ccBossKyvia04::ccBossKyvia04( int kLv )
     for ( n = 0; n < 4; n++ )
     {
         DmgGp[n] = 0;
+        WallGp[n] = 0;
+        ccVu0ClearVector( CoreAppearPos[n] );
+        ccVu0ClearVector( WallPos[n] );
+        ccVu0ClearVector( WallPos2[n] );
     }
+    CoreAppearPos[0][0] = -576.0f;
+    CoreAppearPos[0][1] = -9903.0f;
+    CoreAppearPos[0][2] = 910.0f;
+    CoreAppearPos[0][3] = 1.0f;
+    CoreAppearPos[1][0] = -2975.0f;
+    CoreAppearPos[1][1] = -7733.0f;
+    CoreAppearPos[1][2] = 910.0f;
+    CoreAppearPos[1][3] = 1.0f;
+    CoreAppearPos[2][0] = -733.0f;
+    CoreAppearPos[2][1] = -4163.0f;
+    CoreAppearPos[2][2] = 900.0f;
+    CoreAppearPos[2][3] = 1.0f;
+    CoreAppearPos[3][0] = 145.0f;
+    CoreAppearPos[3][1] = -2176.0f;
+    CoreAppearPos[3][2] = 900.0f;
+    CoreAppearPos[3][3] = 1.0f;
+    WallPos[0][0] = -1633.0f;
+    WallPos[0][1] = -9180.0f;
+    WallPos[0][2] = 1000.0f;
+    WallPos[0][3] = 1.0f;
+    WallPos2[0][0] = -1205.0f;
+    WallPos2[0][1] = -8812.0f;
+    WallPos2[0][2] = 1000.0f;
+    WallPos2[0][3] = 1.0f;
+    WallPos[1][0] = -3061.0f;
+    WallPos[1][1] = -6186.0f;
+    WallPos[1][2] = 1000.0f;
+    WallPos[1][3] = 1.0f;
+    WallPos2[1][0] = -2593.0f;
+    WallPos2[1][1] = -6346.0f;
+    WallPos2[1][2] = 1000.0f;
+    WallPos2[1][3] = 1.0f;
+    WallPos[2][0] = -720.0f;
+    WallPos[2][1] = -3601.0f;
+    WallPos[2][2] = 1000.0f;
+    WallPos[2][3] = 1.0f;
+    WallPos2[2][0] = 16.0f;
+    WallPos2[2][1] = -4126.0f;
+    WallPos2[2][2] = 1000.0f;
+    WallPos2[2][3] = 1.0f;
+    DeadSetPos[0] = 7.0f;
+    DeadSetPos[1] = -1545.0f;
+    DeadSetPos[2] = 1000.0f;
+    DeadSetPos[3] = 1.0f;
 }
 #endif
 
