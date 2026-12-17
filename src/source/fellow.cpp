@@ -4,6 +4,11 @@
 #include "source/skill.h"
 #include "source/party.h"
 #include "source/player.h"
+#include "source/personal.h"
+#include "source/effect.h"
+#include "source/sndlib.h"
+#include "source/gamectrl.h"
+#include "system/libccs.h"
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 #include <math.h>
@@ -146,18 +151,66 @@ void ccFellow::Action()
 }
 #endif
 
+// invented name: stand-in for an inline ccAI method (personal.h is not this
+// unit's header); distTg stands in when the target distance is -1
+static inline unsigned char InArmsRange( ccAI *a, float dist )
+{
+    if ( dist == -1.0f )
+    {
+        return a->distTg <= a->param->armsRange;
+    }
+    return dist <= a->param->armsRange;
+}
+
 /*
 ================
 ccFellow::CheckNote
 ================
 */
-#ifdef NON_MATCHING // 0041e1e0 CheckNote__8ccFellowFP9ccAnmNote
 void ccFellow::CheckNote( ccAnmNote *note )
 {
-    int dmg;                                 // s1
-    // TODO
+    int dmg;
+
+    switch ( note->event )
+    {
+    case 0x8001:
+    case 0x8002:
+    case 0x8003:
+    case 0x8004:
+        break;
+    case 0x8005:
+        if ( ccCheckTarget( targetChar ) && targetChar->condition.dead == 0 && targetChar->HP != 0 )
+        {
+            if ( InArmsRange( ai, DistanceToTarget( targetChar ) ) )
+            {
+                dmg = CalcBattleDamage( targetChar, skillID, 1.0f, -1 );
+                targetChar->EntryAffect( this, 1, dmg, skillID, 0 );
+                if ( ai && ( targetChar->base->type & 0xe0 ) )
+                {
+                    ai->ChatMessageAttack( targetChar, dmg, skillID );
+                }
+            }
+            else
+            {
+                targetChar->EntryAffect( this, 1, -1, skillID, 0 );
+            }
+        }
+        break;
+    case 1:
+    case 2:
+        if ( dispSW )
+        {
+            ccSeSetParamSPC( note->param, this );
+        }
+        if ( actNum == 5 )
+        {
+            ccEffPawSmoke( this, speed );
+        }
+        break;
+    case 3:
+        break;
+    }
 }
-#endif
 
 /*
 ================
