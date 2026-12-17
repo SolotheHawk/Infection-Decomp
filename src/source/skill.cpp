@@ -1121,15 +1121,75 @@ int ccSkillModifyCondition( ccChar *caster, ccChar *target, int skillID, int ite
 ccSkillModifyCondition
 ================
 */
-#ifdef NON_MATCHING // 00575a50 ccSkillModifyCondition__FP6ccCharPfiiii
+#ifdef NON_MATCHING // 00575a50 ccSkillModifyCondition__FP6ccCharPfiiii OPEN: 14 of 166 words, register/schedule: cmnd and the cmnd->base temporary take s2/s3 the other way round (retail's temporary reuses tPos's register)
 int ccSkillModifyCondition( ccChar *caster, float *tPos, int tType, int skillID, int item, int successFlag )
 {
-    float range;                             // $f20
-    int eType;                               // v0
-    int result;                              // s0
-    ccChar *cmnd;                            // v0
-    // S *s;                                    // v0 (unit-private S: not modelled yet)
-    // TODO
+    struct S
+    {
+        float dist;
+        sceVu0FVECTOR pos0;
+        sceVu0FVECTOR pos1;
+    };
+    float range;
+    int eType;
+    int result;
+    S *s;
+    ccChar *cmnd;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    result = 0;
+    range = ccGetSkillParam( skillID )->targetRange;
+    eType = ( item == 2 ) ? 1 : 0;
+    if ( range > 0.0f )
+    {
+        ccTransPosW2P( s->pos0, tPos );
+        if ( tType & 0x6 )
+        {
+            cmnd = cmndPcRoot;
+        }
+        else if ( tType & 0xe0 )
+        {
+            cmnd = cmndEneRoot;
+        }
+        else
+        {
+            ccSys->spadAdrs = (unsigned int)s;
+            return 0;
+        }
+        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        {
+            if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
+            {
+                sceVu0CopyVector( s->pos1, cmnd->posP );
+                sceVu0SubVector( s->pos1, s->pos1, s->pos0 );
+                s->pos1[2] = 0.0f;
+                s->pos1[3] = 1.0f;
+                s->dist = sqrtf( sceVu0InnerProduct( s->pos1, s->pos1 ) ) - cmnd->GetBaseParam()->width;
+                if ( s->dist <= range )
+                {
+                    if ( successFlag || ( item == 1 && ( skillID == 156 || skillID == 162 ) ) ||
+                         ccCheckConditionSkillSuccess( cmnd, skillID ) )
+                    {
+                        _ccSkillModifyCondition( caster, cmnd, skillID );
+                        effSkillStart( cmnd, skillID, eType, 1 );
+                        result++;
+                    }
+                    else
+                    {
+                        sceVu0CopyVector( s->pos1, cmnd->pos );
+                        ccEntryFlyFontNew( 2, -1, s->pos1, cmnd, 1.0f, 1.0f );
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        result = 0;
+    }
+    ccSys->spadAdrs = (unsigned int)s;
+    return result;
 }
 #endif
 
