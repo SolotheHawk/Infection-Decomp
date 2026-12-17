@@ -74,7 +74,7 @@ public:
         out[3] = 1.0f;
     }
     int KyviaScene();
-    int KyviaMagicalBallDamage( float *pos, int atkFlg );
+    static int KyviaMagicalBallDamage( float *pos, int atkFlg );
     unsigned char ThunderSound();
     void Skill_Atk();
     void MegidFlame();
