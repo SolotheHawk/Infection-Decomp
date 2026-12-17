@@ -783,10 +783,10 @@ int ccSkillHold( ccChar *attacker, ccChar *target, ccSkillParam *skillParam )
     };
     float range;
     int result;
+    S *s;
     int rType;
     int tType;
     ccChar *cmnd;
-    S *s;
 
     s = (S *)ccSys->spadAdrs;
     ccSys->spadAdrs = (unsigned int)( s + 1 );
@@ -825,7 +825,7 @@ int ccSkillHold( ccChar *attacker, ccChar *target, ccSkillParam *skillParam )
                 sceVu0SubVector( s->pos1, s->pos1, s->pos0 );
                 s->pos1[2] = 0.0f;
                 s->pos1[3] = 1.0f;
-                s->dist = sqrtf( sceVu0InnerProduct( s->pos1, s->pos1 ) ) - cmnd->base->width;
+                s->dist = sqrtf( sceVu0InnerProduct( s->pos1, s->pos1 ) ) - cmnd->GetBaseParam()->width;
                 if ( s->dist <= range )
                 {
                     cmnd->EntryAffect( attacker, 5, 0, 0, 0 );
@@ -859,17 +859,68 @@ int ccSkillHold( ccChar *caster, float *tPos, int tType, int skillID )
 ccSkillHold
 ================
 */
-#ifdef NON_MATCHING // 00575520 ccSkillHold__FP6ccCharPfiP12ccSkillParam
 int ccSkillHold( ccChar *caster, float *tPos, int tType, ccSkillParam *skillParam )
 {
-    float range;                             // $f20
-    int result;                              // s0
-    int rType;                               // v0
-    ccChar *cmnd;                            // v0
-    // S *s;                                    // v0 (unit-private S: not modelled yet)
-    // TODO
+    struct S
+    {
+        float dist;
+        sceVu0FVECTOR pos0;
+        sceVu0FVECTOR pos1;
+    };
+    float range;
+    int result;
+    S *s;
+    int rType;
+    ccChar *cmnd;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    result = 0;
+    rType = skillParam->type & 0x2000;
+    range = skillParam->targetRange;
+    if ( range > 0.0f )
+    {
+        if ( rType )
+        {
+            sceVu0CopyVector( s->pos0, caster->posP );
+        }
+        else
+        {
+            ccTransPosW2P( s->pos0, tPos );
+        }
+        if ( tType & 0x6 )
+        {
+            cmnd = cmndPcRoot;
+        }
+        else if ( tType & 0xe0 )
+        {
+            cmnd = cmndEneRoot;
+        }
+        else
+        {
+            ccSys->spadAdrs = (unsigned int)s;
+            return 0;
+        }
+        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        {
+            if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
+            {
+                sceVu0CopyVector( s->pos1, cmnd->posP );
+                sceVu0SubVector( s->pos1, s->pos1, s->pos0 );
+                s->pos1[2] = 0.0f;
+                s->pos1[3] = 1.0f;
+                s->dist = sqrtf( sceVu0InnerProduct( s->pos1, s->pos1 ) ) - cmnd->GetBaseParam()->width;
+                if ( s->dist <= range )
+                {
+                    cmnd->EntryAffect( caster, 5, 0, 0, 0 );
+                    result++;
+                }
+            }
+        }
+    }
+    ccSys->spadAdrs = (unsigned int)s;
+    return result;
 }
-#endif
 
 /*
 ================
