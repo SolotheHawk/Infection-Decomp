@@ -11,6 +11,7 @@
 #include "source/player.h"
 #include "system/libccs.h"
 #include "system/libccs2.h"
+#include "system/system.h"
 
 /*
 ================
@@ -334,24 +335,86 @@ int ccSkillEntryCheck( ccSkill *ptr )
 ccSkill::ccSkill
 ================
 */
-#ifdef NON_MATCHING // 00572f80 __ct__7ccSkillFi
 ccSkill::ccSkill( int snum )
 {
-    int i;                                   // v1
-    // TODO
+    int i;
+
+    ID = snum;
+    next = 0;
+    param = 0;
+    clump = 0;
+    nCcs = 0;
+    nTrack = 0;
+    type = 0;
+    endFlag = 0;
+    conFlag = 0;
+    unwired = 0;
+    holdFlag = 0;
+    successFlag = 0;
+    acFlag = 0;
+    level = 0;
+    count = 0;
+    trigger = 0;
+    step = 0;
+    effNum = 0;
+    atkCnt = 0;
+    tempCnt = 0;
+    skillType = 0;
+    tType = 0;
+    cParam = 0;
+    ccVu0ClearVector( cPos );
+    ccVu0ZeroVector( cDirc );
+    cHeight = 200.0f;
+    ccVu0ClearVector( tPos );
+    creator = 0;
+    target = 0;
+    for ( i = 0; i < 8; i++ )
+    {
+        effPtr[i] = 0;
+    }
+    if ( SkillEntryTop == 0 )
+    {
+        SkillEntryTop = this;
+    }
+    if ( SkillEntryTail )
+    {
+        SkillEntryTail->next = this;
+    }
+    SkillEntryTail = this;
+    SkillEntryNum++;
+    m_effElm = 0;
 }
-#endif
 
 /*
 ================
 ccSkill::~ccSkill
 ================
 */
-#ifdef NON_MATCHING // 005730f0 __dt__7ccSkillFv
+#ifdef NON_MATCHING // 005730f0 __dt__7ccSkillFv OPEN: 14 of 55 words, control flow: retail tests nTrack before the ccAnm destructor call; adding the test moves the list-walk loop (35 words)
 ccSkill::~ccSkill()
 {
-    ccSkill *sp;                             // v0
-    // TODO
+    ccSkill *sp;
+
+    delete nTrack;
+    if ( SkillEntryTop == this )
+    {
+        SkillEntryTop = next;
+        if ( next == 0 )
+        {
+            SkillEntryTail = 0;
+        }
+    }
+    else
+    {
+        for ( sp = SkillEntryTop; sp->next != this; sp = sp->next )
+            ;
+        sp->next = next;
+        if ( SkillEntryTail == this )
+        {
+            SkillEntryTail = sp;
+        }
+    }
+    SkillEntryNum--;
 }
 #endif
 
