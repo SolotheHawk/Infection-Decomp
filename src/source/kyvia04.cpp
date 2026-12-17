@@ -2174,43 +2174,124 @@ void ccBossKyvia04::MegidFlame()
 ccBossKyvia04::MagicBallAtk
 ================
 */
-#ifdef NON_MATCHING // 004da270 MagicBallAtk__13ccBossKyvia04Fv
 void ccBossKyvia04::MagicBallAtk()
 {
+    ccParticleGenerator *gp;
+    float View[4];
+    float dmyPos[4];
+    float rot;
+    float Mat[4][4];
+
     switch ( actProccess )
     {
     case 0:
-        if ( SlaveCore->CoreState == 0 && SlaveCore->GetActNum() )
+        if ( actCount == 0 )
         {
-            SlaveCore->SetCoreState( 8 );
+            gp = new ccParticleGenerator( &KyviaGenerator[8], &KyviaGeneratorForceField[13], 0, 0, 0 );
+            sceVu0CopyVector( gp->pos, DiscPos );
+            startParticleGenerator( gp );
+        }
+        if ( actCount == 20 )
+        {
             actProccess++;
+            actCount = 0;
+            FadeNum = scFadeDef->EntryFlash3( 10, 5, 10, 0x80ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
             LockPlayer( 0 );
         }
+        actCount++;
         break;
     case 1:
-        if ( SlaveCore->CoreState == 6 )
+        if ( actCount == 11 )
+        {
+            TogetherCharPos( CoreAppearPos[DiscLV - 1], 0 );
+        }
+        if ( actCount == 35 )
         {
             actProccess++;
-            if ( bossCam )
-            {
-                bossCam->SetMode( 3, 5500.0f, 0, 0 );
-            }
-            ccSetBossBlurColor( bossBlur, 0x60808080 );
+            actCount = 0;
+            gp = new ccParticleGenerator( &KyviaGenerator[8], &KyviaGeneratorForceField[14], 0, 0, 0 );
+            sceVu0CopyVector( gp->pos, DiscPos );
+            startParticleGenerator( gp );
         }
+        actCount++;
         break;
     case 2:
-        if ( bossCam->ResetFlg == 0 )
+        if ( ccCheckFade( FadeNum ) == 0 )
+        {
+            actProccess = 5;
+        }
+        break;
+    case 5:
+        if ( !FightFlg )
+        {
+            if ( SlaveCore->CoreState == 0 && SlaveCore->GetActNum() != 0 )
+            {
+                SlaveCore->SetCoreState( 8 );
+                actProccess++;
+            }
+        }
+        else
+        {
+            actProccess++;
+        }
+        break;
+    case 6:
+        if ( !FightFlg )
+        {
+            if ( SlaveCore->CoreState == 6 )
+            {
+                actProccess++;
+                if ( bossCam )
+                {
+                    bossCam->SetMode( 3, ccGetDist( pos, DiscPos ) + 2000.0f, 0, 0 );
+                }
+                ccSetBossBlurColor( bossBlur, 0x60808080 );
+            }
+        }
+        else
+        {
+            actProccess++;
+            bossCam->SetMode( 5, 0.0f, 0, 0 );
+            ccSetBossBlurColor( bossBlur, 0x60808080 );
+            sceVu0UnitMatrix( Mat );
+            ccVu0ClearVector( View );
+            dmyPos[2] = 800.0f;
+            dmyPos[1] = -4500.0f;
+            rot = ccRandF( 0.15f );
+            sceVu0CopyVector( View, SlaveCore->pos );
+            sceVu0RotMatrixZ( Mat, Mat, rot );
+            sceVu0ApplyMatrix( dmyPos, Mat, dmyPos );
+            sceVu0AddVector( dmyPos, dmyPos, View );
+            bossCam->SetFreeCamPosView( dmyPos, View );
+        }
+        break;
+    case 7:
+        if ( !FightFlg )
+        {
+            if ( bossCam->ResetFlg == 0 )
+            {
+                actProccess++;
+                ccBossEffMagicalBallCreate( 40.0f, DiscPos, bossBlur, KyviaMagicalBallDamage );
+            }
+        }
+        else
         {
             actProccess++;
             ccBossEffMagicalBallCreate( 40.0f, DiscPos, bossBlur, KyviaMagicalBallDamage );
-            ccVu0ClearVector( QuakeVector );
+            QuakeVector[0] = 10.0f;
+            QuakeVector[1] = 10.0f;
+            QuakeVector[2] = 10.0f;
         }
         break;
-    case 3:
-        bossCam->QuakeCam( QuakeVector );
+    case 8:
+        actCount++;
+        if ( FightFlg && actCount > 35 )
+        {
+            bossCam->QuakeCam( QuakeVector );
+        }
         break;
-    case 4:
-        if ( bossCam )
+    case 9:
+        if ( !FightFlg )
         {
             if ( bossCam->ResetFlg == 0 )
             {
@@ -2221,18 +2302,28 @@ void ccBossKyvia04::MagicBallAtk()
         else
         {
             actProccess++;
+            ccSetBossBlurColor( bossBlur, DefaultARGB );
         }
         break;
-    case 5:
-        if ( SlaveCore->FadeCheck() )
+    case 10:
+        if ( !FightFlg )
         {
+            if ( SlaveCore->FadeCheck() )
+            {
+                ChangeAction( 0, 1, 4 );
+                UnlockPlayer();
+            }
+        }
+        else
+        {
+            bossCam->SetMode( 6, 0.0f, 0, 0 );
+            SlaveCore->EndFadeEX();
             ChangeAction( 0, 1, 4 );
             UnlockPlayer();
         }
         break;
     }
 }
-#endif
 
 /*
 ================
