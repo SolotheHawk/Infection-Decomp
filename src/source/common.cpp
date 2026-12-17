@@ -96,24 +96,43 @@ int ccChar::Draw()
 ccChar::SetBaseParam
 ================
 */
-#ifdef NON_MATCHING // 0056b690 SetBaseParam__6ccCharFP10ccSpcParam
 void ccChar::SetBaseParam( ccSpcParam *b )
 {
-    // TODO
+    base = &b->base;
+    personality = b;
+    b->real = b->elm;
+    ccClearParamElement( &b->tune );
+    ccClearParamElement( &b->temp );
+    ccClearParamElement( &b->time );
+    maxHP = b->maxHP;
+    maxSP = b->maxSP;
+    HP = maxHP;
+    SP = maxSP;
+    ClearCondition();
+    condition.dead = 0;
 }
-#endif
 
 /*
 ================
 ccChar::SetBaseParam
 ================
 */
-#ifdef NON_MATCHING // 0056b790 SetBaseParam__6ccCharFP16ccEnemyParamDataP12ccEnemyParam
 void ccChar::SetBaseParam( ccEnemyParamData *d, ccEnemyParam *b )
 {
-    // TODO
+    base = &d->base;
+    personality = b;
+    b->real = d->elm;
+    ccClearParamElement( &b->temp );
+    ccClearParamElement( &b->time );
+    maxHP = d->maxHP;
+    maxSP = d->maxSP;
+    HP = maxHP;
+    SP = maxSP;
+    b->PP = 0;
+    b->PPcount = 0;
+    ClearCondition();
+    condition.dead = 0;
 }
-#endif
 
 /*
 ================
@@ -144,12 +163,23 @@ void ccChar::SetBaseParam( ccGimmickParam *b )
 ccChar::SetBaseParam
 ================
 */
-#ifdef NON_MATCHING // 0056b920 SetBaseParam__6ccCharFP15ccBossParamDataP11ccBossParam
 void ccChar::SetBaseParam( ccBossParamData *d, ccBossParam *b )
 {
-    // TODO
+    base = &d->base;
+    personality = b;
+    b->real = d->elm;
+    ccClearParamElement( &b->temp );
+    ccClearParamElement( &b->time );
+    maxHP = d->maxHP;
+    maxSP = d->maxSP;
+    HP = maxHP;
+    SP = maxSP;
+    b->PP = 0;
+    b->PPcount = 0;
+    b->PPrestore = 0;
+    ClearCondition();
+    condition.dead = 0;
 }
-#endif
 
 /*
 ================
