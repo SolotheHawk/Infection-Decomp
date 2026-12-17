@@ -797,8 +797,58 @@ ccBossKyvia04::KyviaSwitchActionPattern
 #ifdef NON_MATCHING // 004d3f00 KyviaSwitchActionPattern__13ccBossKyvia04Fv
 void ccBossKyvia04::KyviaSwitchActionPattern()
 {
-    short KyviaAct;                          // v0
-    // TODO
+    short KyviaAct;
+
+    KyviaAct = SlaveCore->kAtkFlg;
+    if ( KyviaAct == 2 )
+    {
+        CheckDmgSmokeEff();
+    }
+    else if ( KyviaAct == 1 )
+    {
+        ChangeAction( 1, 0, 4 );
+        SlaveCore->kAtkFlg = 3;
+    }
+    else if ( KyviaAct == 3 )
+    {
+        SlaveCore->kAtkFlg = 2;
+    }
+    else if ( SlaveCore->kDmgFlg == 4 )
+    {
+        if ( actNum != 2 && actNum != 1 )
+        {
+            ChangeAction( 2, 0, 4 );
+        }
+        SlaveCore->kDmgFlg = 0;
+        SlaveCore->ChangeAction( 0, 0, 4 );
+    }
+    if ( KyviaAct == 2 )
+    {
+        switch ( AtkPatMode )
+        {
+        case 1:
+            AtkPatMode++;
+            ChangeAction( 20, 0, 4 );
+            break;
+        case 2:
+            AtkPatMode++;
+            ChangeAction( 23, 0, 4 );
+            break;
+        case 3:
+            AtkPatMode++;
+            ChangeAction( 4, 0, 4 );
+            break;
+        case 4:
+            AtkPatMode++;
+            ChangeAction( 21, 0, 4 );
+            break;
+        case 5:
+            ChangeAction( 22, 0, 4 );
+            AtkPatMode = 1;
+            break;
+        }
+        SlaveCore->kAtkFlg = 0;
+    }
 }
 #endif
 
@@ -825,8 +875,10 @@ void ccBossKyvia04::SwitchActionPattern()
                 ChangeAction( 3, 0, 4 );
                 break;
             case 3:
-                ChangeAction( 6, 0, 4 );
-                ThunderType = 1;
+                ChangeAction( 20, 0, 4 );
+                break;
+            case 4:
+                ChangeAction( 20, 0, 4 );
                 break;
             }
             AtkPatMode++;
@@ -835,14 +887,18 @@ void ccBossKyvia04::SwitchActionPattern()
             switch ( DiscLV )
             {
             case 1:
-                ChangeAction( 3, 0, 4 );
+                ChangeAction( 6, 0, 4 );
+                ThunderType = 0;
                 break;
             case 2:
                 ChangeAction( 6, 0, 4 );
                 ThunderType = 1;
                 break;
             case 3:
-                ChangeAction( 4, 0, 4 );
+                ChangeAction( 6, 0, 4 );
+                ThunderType = 2;
+                break;
+            case 4:
                 break;
             }
             AtkPatMode++;
@@ -852,24 +908,18 @@ void ccBossKyvia04::SwitchActionPattern()
             {
             case 1:
                 ChangeAction( 6, 0, 4 );
-                ThunderType = 1;
+                ThunderType = 0;
                 break;
             case 2:
-                ChangeAction( 6, 0, 4 );
-                ThunderType = 2;
+                ChangeAction( 20, 0, 4 );
                 break;
             case 3:
-                ChangeAction( 5, 0, 4 );
+                ChangeAction( 21, 0, 4 );
+                break;
+            case 4:
                 break;
             }
-            if ( DiscLV == 3 && SlaveCore->HP < MaxHP * 0.7 )
-            {
-                AtkPatMode++;
-            }
-            else
-            {
-                AtkPatMode = 1;
-            }
+            AtkPatMode = 1;
             break;
         case 4:
             ChangeAction( 20, 0, 4 );
@@ -910,11 +960,6 @@ void ccBossKyvia04::SwitchDeadCheck()
             ChangeAction( 2, 0, 4 );
         }
         SlaveCore->kDmgFlg = 0;
-    }
-    if ( LiveFlg == 0 && !checkPartyAnnihilation() && compulsionGameOver == 0 )
-    {
-        ccClearSpcCondition();
-        ChangeAction( 14, 2, 4 );
     }
 }
 #endif
@@ -1142,14 +1187,14 @@ int ccBossKyvia04::CheckDmgSmokeEff()
         ccVu0ClearVector( DmgOffset );
         ccVu0ClearVector( dmy );
         sceVu0UnitMatrix( mat );
-        dmy[1] = -300.0f;
+        dmy[1] = -1100.0f;
         DmgOffset[1] = -fabs( ccRandF( 300.0f ) );
         sceVu0RotMatrixZ( mat, mat, fabs( ccRandF( 3.1415927f ) ) );
         sceVu0ApplyMatrix( DmgOffset, mat, DmgOffset );
-        DmgOffset[2] += 1000.0f;
+        DmgOffset[2] += 1200.0f;
         sceVu0AddVector( DmgOffset, DmgOffset, pos );
         sceVu0AddVector( DmgOffset, DmgOffset, dmy );
-        DmgGp[HpProccess] = new ccParticleGenerator( &KyviaDmgGenerator[0], &KyviaDmgGeneratorForceField[0], &KyviaDmgGeneratorForceField[1], 0, 0 );
+        DmgGp[HpProccess] = new ccParticleGenerator( &KyviaDmgGenerator[0], &KyviaDmgGeneratorForceField[4], &KyviaDmgGeneratorForceField[1], 0, 0 );
         sceVu0CopyVector( DmgGp[HpProccess]->pos, DmgOffset );
         startParticleGenerator( DmgGp[HpProccess] );
         HpProccess++;
@@ -1385,11 +1430,11 @@ int ccBossKyvia04::KyviaMagicalBallDamage( float *pos, int atkFlg )
 {
     if ( atkFlg == 0 )
     {
-        ccBossSkillDamage( CORE_THIS, pos, 40 );
+        ccBossSkillDamage( CORE_THIS, pos, 42 );
     }
     else if ( atkFlg == 1 )
     {
-        ccBossSkillDamage( CORE_THIS, pos, 41 );
+        ccBossSkillDamage( CORE_THIS, pos, 43 );
     }
     else
     {
@@ -1399,12 +1444,6 @@ int ccBossKyvia04::KyviaMagicalBallDamage( float *pos, int atkFlg )
             CORE_THIS->SetCoreState( 7 );
             KYVIATHIS->bossCam->SetMode( 4, 0.0f, 0, 0 );
             return 1;
-        }
-        if ( atkFlg == 3 )
-        {
-            KYVIATHIS->QuakeVector[0] = 30.0f;
-            KYVIATHIS->QuakeVector[1] = 30.0f;
-            KYVIATHIS->QuakeVector[2] = 30.0f;
         }
     }
     return 0;
@@ -2601,7 +2640,7 @@ unsigned char ccBossKyvia04::ThunderSound()
     if ( actCount == 10 )
     {
         ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
-        ccSeOn( 41 );
+        ccSeOn3D( 41, DiscPos );
     }
     if ( actCount == 25 )
     {
@@ -2670,7 +2709,16 @@ int ccBossKyvia04::EntrySlave( int sn, int on )
         {
             slv->OffExit();
             slv->Order( on );
-            slv->SetEnterPos( DiscPos );
+            if ( FightFlg )
+            {
+                slv->KyviaExModeOn();
+                slv->SetEnterPos( CoreAppearPos[CoreLvCount] );
+            }
+            else
+            {
+                slv->SetEnterPos( CoreAppearPos[CoreLvCount] );
+            }
+            CoreLvCount++;
             ret = slv->CheckSlaveID();
             break;
         }
