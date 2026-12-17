@@ -8,6 +8,7 @@
 #include "source/spc.h"
 #include "source/personal.h"
 #include "source/gamectrl.h"
+#include <stdlib.h>
 
 /*
 ================
@@ -1272,17 +1273,67 @@ void ccHitMarkDisp( ccChar *v, ccChar *p )
 
 /*
 ================
+ToleranceBlocks
+
+INVENTED NAME: stands in for the inline helper retail expands twice in
+ccCheckConditionSkillSuccess (a rolled tolerance check).
+================
+*/
+static inline void ToleranceRoll( int tol, int &ret )
+{
+    if ( tol >= 1000 )
+    {
+        ret = 0;
+    }
+    else if ( rand() % 1000 + 100 < tol )
+    {
+        ret = 0;
+    }
+}
+
+/*
+================
 ccCheckConditionSkillSuccess
 ================
 */
-#ifdef NON_MATCHING // 00571830 ccCheckConditionSkillSuccess__FP6ccChari
+#ifdef NON_MATCHING // 00571830 ccCheckConditionSkillSuccess__FP6ccChari OPEN: 17 of 116 words, register/schedule: retail keeps t live so tot lands in s2 and the range tests branch on at (sltiu at), mine uses v0 and s0; ToleranceRoll is an invented stand-in helper
 int ccCheckConditionSkillSuccess( ccChar *t, int s )
 {
-    ccTolerance *tot;                        // s2
-    int charType;                            // v0
-    ccSkillParam *sk;                        // v0
-    int ret;                                 // s1
-    // TODO
+    ccTolerance *tot;
+    int charType;
+    int ret;
+
+    if ( ccCheckTarget( t ) == 0 )
+    {
+        return 0;
+    }
+    ret = 1;
+    charType = t->base->type;
+    if ( charType & 0x7 )
+    {
+        tot = &( (ccSpcParam *)t->personality )->real.tolerance;
+    }
+    else if ( charType & 0x60 )
+    {
+        tot = &( (ccEnemyParam *)t->personality )->real.tolerance;
+    }
+    else if ( charType & 0x80 )
+    {
+        tot = &( (ccBossParam *)t->personality )->real.tolerance;
+    }
+    else
+    {
+        return 0;
+    }
+    if ( (unsigned int)( s - 156 ) < 3 || (unsigned int)( s - 163 ) < 3 || (unsigned int)( s - 169 ) < 5 || s == 174 )
+    {
+        ToleranceRoll( tot->body, ret );
+    }
+    if ( (unsigned int)( s - 159 ) < 4 || (unsigned int)( s - 166 ) < 2 || s == 168 )
+    {
+        ToleranceRoll( tot->spirit, ret );
+    }
+    return ret;
 }
 #endif
 
