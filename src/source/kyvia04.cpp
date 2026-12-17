@@ -2009,7 +2009,6 @@ void ccBossKyvia04::LightAtk()
 ccBossKyvia04::MegidFlame
 ================
 */
-#ifdef NON_MATCHING // 004d9b40 MegidFlame__13ccBossKyvia04Fv
 void ccBossKyvia04::MegidFlame()
 {
     float vec[4];
@@ -2017,15 +2016,36 @@ void ccBossKyvia04::MegidFlame()
     switch ( actProccess )
     {
     case 0:
-        if ( SlaveCore->CoreState == 0 && SlaveCore->GetActNum() != 0 )
+        if ( !FightFlg )
         {
-            SlaveCore->SetCoreState( 8 );
+            if ( SlaveCore->CoreState == 0 && SlaveCore->GetActNum() != 0 )
+            {
+                SlaveCore->SetCoreState( 8 );
+                actProccess++;
+                LockPlayer( 0 );
+            }
+        }
+        else
+        {
             actProccess++;
             LockPlayer( 0 );
         }
         break;
     case 1:
-        if ( SlaveCore->CoreState == 6 )
+        if ( !FightFlg )
+        {
+            if ( SlaveCore->CoreState == 6 )
+            {
+                actProccess++;
+                if ( bossCam )
+                {
+                    bossCam->SetMode( 3, 2500.0f, 0, 0 );
+                }
+                ccStartBossBlur( bossBlur );
+                ccSetBossBlurColor( bossBlur, ExARGB );
+            }
+        }
+        else
         {
             actProccess++;
             if ( bossCam )
@@ -2050,7 +2070,7 @@ void ccBossKyvia04::MegidFlame()
         }
         break;
     case 3:
-        ccRequestBossStream( ccMenu, 102, 0 );
+        ccRequestBossStream( ccMenu, 104, 0 );
         if ( bossCam )
         {
             bossCam->SetMode( 5, 0.0f, 0, 0 );
@@ -2106,7 +2126,10 @@ void ccBossKyvia04::MegidFlame()
         }
         break;
     case 7:
-        SlaveCore->SetCoreState( 7 );
+        if ( !FightFlg )
+        {
+            SlaveCore->SetCoreState( 7 );
+        }
         if ( bossCam )
         {
             bossCam->SetMode( 4, 0.0f, 0, 0 );
@@ -2128,15 +2151,23 @@ void ccBossKyvia04::MegidFlame()
         }
         break;
     case 9:
-        if ( SlaveCore->FadeCheck() )
+        if ( !FightFlg )
         {
+            if ( SlaveCore->FadeCheck() )
+            {
+                ChangeAction( 0, 1, 4 );
+                UnlockPlayer();
+            }
+        }
+        else
+        {
+            SlaveCore->EndFadeEX();
             ChangeAction( 0, 1, 4 );
             UnlockPlayer();
         }
         break;
     }
 }
-#endif
 
 /*
 ================
