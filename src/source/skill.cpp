@@ -484,12 +484,10 @@ int ccSkillDamage( ccChar *attacker, ccChar *target, ccSkillParam *skillParam, i
 ccSkillDamage
 ================
 */
-#ifdef NON_MATCHING // 00573df0 ccSkillDamage__FP6ccCharP6ccCharRsi
 int ccSkillDamage( ccChar *attacker, ccChar *target, short &acFlag, int skillID )
 {
-    // TODO
+    return ccSkillDamage( attacker, target, ccGetSkillParam( skillID ), acFlag, skillID );
 }
-#endif
 
 /*
 ================
@@ -518,12 +516,10 @@ int ccSkillDamage( ccChar *attacker, ccChar *target, ccSkillParam *skillParam, s
 ccSkillDamage
 ================
 */
-#ifdef NON_MATCHING // 00574350 ccSkillDamage__FP6ccCharPfii
 int ccSkillDamage( ccChar *attacker, float *tPos, int tType, int skillID )
 {
-    // TODO
+    return ccSkillDamage( attacker, tPos, tType, ccGetSkillParam( skillID ), skillID );
 }
-#endif
 
 /*
 ================
@@ -549,12 +545,10 @@ int ccSkillDamage( ccChar *attacker, float *tPos, int tType, ccSkillParam *skill
 ccSkillDamage2
 ================
 */
-#ifdef NON_MATCHING // 00574640 ccSkillDamage2__FP6ccCharP6ccCharPfiRsi
 int ccSkillDamage2( ccChar *attacker, ccChar *target, float *tPos, int tType, short &acFlag, int skillID )
 {
-    // TODO
+    return ccSkillDamage2( attacker, target, tPos, tType, ccGetSkillParam( skillID ), acFlag, skillID );
 }
-#endif
 
 /*
 ================
@@ -622,12 +616,10 @@ int ccSkillRecovery( ccChar *creator, float *tPos, int id, int param )
 ccSkillHold
 ================
 */
-#ifdef NON_MATCHING // 00575260 ccSkillHold__FP6ccCharP6ccChari
 int ccSkillHold( ccChar *attacker, ccChar *target, int skillID )
 {
-    // TODO
+    return ccSkillHold( attacker, target, ccGetSkillParam( skillID ) );
 }
-#endif
 
 /*
 ================
@@ -652,12 +644,10 @@ int ccSkillHold( ccChar *attacker, ccChar *target, ccSkillParam *skillParam )
 ccSkillHold
 ================
 */
-#ifdef NON_MATCHING // 005754c0 ccSkillHold__FP6ccCharPfii
 int ccSkillHold( ccChar *caster, float *tPos, int tType, int skillID )
 {
-    // TODO
+    return ccSkillHold( caster, tPos, tType, ccGetSkillParam( skillID ) );
 }
-#endif
 
 /*
 ================
