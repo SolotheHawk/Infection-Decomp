@@ -1592,7 +1592,7 @@ static inline void ToleranceRoll( int tol, int &ret )
 ccCheckConditionSkillSuccess
 ================
 */
-#ifdef NON_MATCHING // 00571830 ccCheckConditionSkillSuccess__FP6ccChari OPEN: 17 of 116 words, register/schedule: retail keeps t live so tot lands in s2 and the range tests branch on at (sltiu at), mine uses v0 and s0; ToleranceRoll is an invented stand-in helper
+#ifdef NON_MATCHING // 00571830 ccCheckConditionSkillSuccess__FP6ccChari OPEN: 28 of 116 words, register/schedule: retail keeps t live so tot lands in s2 and the range tests branch on at (sltiu at), mine uses v0 and s0; ToleranceRoll is an invented stand-in helper
 int ccCheckConditionSkillSuccess( ccChar *t, int s )
 {
     ccTolerance *tot;

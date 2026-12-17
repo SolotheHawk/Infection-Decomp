@@ -478,7 +478,7 @@ void ccSkill::NoteEventAffect( unsigned int a )
 ccSkillCheckNote
 ================
 */
-#ifdef NON_MATCHING // 00573a10 ccSkillCheckNote__FP9ccAnmNote OPEN: 51 of 55 words, register/schedule: retail loads nowSkillPtr and ccGetSkillParam(ID)->type&0xfc before the switch
+#ifdef NON_MATCHING // 00573a10 ccSkillCheckNote__FP9ccAnmNote OPEN: 53 of 55 words, register/schedule: retail loads nowSkillPtr and ccGetSkillParam(ID)->type&0xfc before the switch
 void ccSkillCheckNote( ccAnmNote *note )
 {
     switch ( note->event )
