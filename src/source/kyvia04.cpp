@@ -92,7 +92,7 @@ void ccThKyvia04( ccTscb *tscb )
 ccBossKyvia04::ccBossKyvia04
 ================
 */
-#ifdef NON_MATCHING // 004d0d90 __ct__13ccBossKyvia04Fi
+#ifdef NON_MATCHING // 004d0d90 __ct__13ccBossKyvia04Fi OPEN: 10 of 722 words, register/schedule: kLv takes s1 and the loop counter s2 in retail (here the reverse); ZrotControlFlg li order
 ccBossKyvia04::ccBossKyvia04( int kLv )
 {
     int n;
@@ -253,7 +253,7 @@ ccBossKyvia04::~ccBossKyvia04()
 ccBossKyvia04::Action
 ================
 */
-#ifdef NON_MATCHING // 004d19b0 Action__13ccBossKyvia04Fv
+#ifdef NON_MATCHING // 004d19b0 Action__13ccBossKyvia04Fv OPEN: 25 of 689 words, register/schedule: SpdDown float load order (uninit 12,14,16 leaves 16), ccMenu load order, slti v0 vs at, f12 temp of Xrot / 20
 void ccBossKyvia04::Action()
 {
     int Note;
@@ -967,7 +967,7 @@ void ccBossKyvia04::DeadCheck()
 ccBossKyvia04::KyviaSwitchActionPattern
 ================
 */
-#ifdef NON_MATCHING // 004d3f00 KyviaSwitchActionPattern__13ccBossKyvia04Fv
+#ifdef NON_MATCHING // 004d3f00 KyviaSwitchActionPattern__13ccBossKyvia04Fv OPEN: 11 of 203 words, register/schedule: t0/t1 swapped
 void ccBossKyvia04::KyviaSwitchActionPattern()
 {
     short KyviaAct;
@@ -1107,7 +1107,7 @@ void ccBossKyvia04::SwitchActionPattern()
 ccBossKyvia04::SwitchDeadCheck
 ================
 */
-#ifdef NON_MATCHING // 004d4600 SwitchDeadCheck__13ccBossKyvia04Fv
+#ifdef NON_MATCHING // 004d4600 SwitchDeadCheck__13ccBossKyvia04Fv OPEN: 11 of 76 words, register/schedule: t0/t1 swapped
 void ccBossKyvia04::SwitchDeadCheck()
 {
     if ( SlaveCore->kAtkFlg == 2 )
@@ -1306,7 +1306,7 @@ int ccBossKyvia04::KyviaScene()
 ccBossKyvia04::CheckDmgSmokeEff
 ================
 */
-#ifdef NON_MATCHING // 004d4fd0 CheckDmgSmokeEff__13ccBossKyvia04Fv
+#ifdef NON_MATCHING // 004d4fd0 CheckDmgSmokeEff__13ccBossKyvia04Fv OPEN: 11 of 175 words, control flow: retail branches on the DiscLV test straight into the body and shares one li -1 block; slt result in v0 with bnez
 int ccBossKyvia04::CheckDmgSmokeEff()
 {
     float mat[4][4];
@@ -1353,7 +1353,7 @@ int ccBossKyvia04::CheckDmgSmokeEff()
 ccBossKyvia04::KyviaRndTarget
 ================
 */
-#ifdef NON_MATCHING // 004d5290 KyviaRndTarget__13ccBossKyvia04Fv
+#ifdef NON_MATCHING // 004d5290 KyviaRndTarget__13ccBossKyvia04Fv OPEN: 33 of 81 words, register/schedule: size differs, same three-place wall as the other kyvia random-target loops
 ccChar *ccBossKyvia04::KyviaRndTarget()
 {
     ccChar *target;
@@ -1590,7 +1590,7 @@ int ccBossKyvia04::KyviaMagicalBallDamage( float *pos, int atkFlg )
 ccBossKyvia04::Kyvia_HellE_Damage
 ================
 */
-#ifdef NON_MATCHING // 004d5c00 Kyvia_HellE_Damage__13ccBossKyvia04FP6ccChar
+#ifdef NON_MATCHING // 004d5c00 Kyvia_HellE_Damage__13ccBossKyvia04FP6ccChar OPEN: 6 of 90 words, register/schedule: a0 vs v0 for one operand
 void ccBossKyvia04::Kyvia_HellE_Damage( ccChar *target )
 {
     int i;
@@ -1856,7 +1856,7 @@ void ccBossKyvia04::HandAtk()
 ccBossKyvia04::LightAtk
 ================
 */
-#ifdef NON_MATCHING // 004d6bb0 LightAtk__13ccBossKyvia04Fv
+#ifdef NON_MATCHING // 004d6bb0 LightAtk__13ccBossKyvia04Fv OPEN: 2894 of 3043 words, inline/call set: body is still the kyvia03 port, not rewritten against retail (census: retail only TogetPos, gp, Zmove, xrot, ff, dmyview)
 void ccBossKyvia04::LightAtk()
 {
     ccParticleGenerator *gp;
@@ -2432,7 +2432,7 @@ void ccBossKyvia04::MagicBallAtk()
 ccBossKyvia04::ThunderboltAtk
 ================
 */
-#ifdef NON_MATCHING // 004da930 ThunderboltAtk__13ccBossKyvia04Fv
+#ifdef NON_MATCHING // 004da930 ThunderboltAtk__13ccBossKyvia04Fv OPEN: 956 of 1026 words, inline/call set: body is still the kyvia03 port, not rewritten against retail (census: retail only Lpos, Ltview, dmy, mat, Lrot)
 void ccBossKyvia04::ThunderboltAtk()
 {
     int i;
@@ -2725,7 +2725,7 @@ void ccBossKyvia04::ThunderboltAtk()
 ccBossKyvia04::BIGMegidFlame
 ================
 */
-#ifdef NON_MATCHING // 004db940 BIGMegidFlame__13ccBossKyvia04Fv
+#ifdef NON_MATCHING // 004db940 BIGMegidFlame__13ccBossKyvia04Fv OPEN: 65 of 303 words, register/schedule: ccBossSkillDamage argument order and schedule
 void ccBossKyvia04::BIGMegidFlame()
 {
     unsigned int abgr;
@@ -2913,7 +2913,7 @@ void ccBossKyvia04::HellE_Atk()
 ccBossKyvia04::Skill_Atk
 ================
 */
-#ifdef NON_MATCHING // 004dc170 Skill_Atk__13ccBossKyvia04Fv
+#ifdef NON_MATCHING // 004dc170 Skill_Atk__13ccBossKyvia04Fv OPEN: 40 of 316 words, register/schedule: li s0,7 hoisted in retail
 void ccBossKyvia04::Skill_Atk()
 {
     float Mat[4][4];

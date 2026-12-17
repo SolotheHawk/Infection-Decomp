@@ -78,7 +78,7 @@ void ccThKyvia03( ccTscb *tscb )
 ccBossKyvia03::ccBossKyvia03
 ================
 */
-#ifdef NON_MATCHING // 004c7de0 __ct__13ccBossKyvia03Fi
+#ifdef NON_MATCHING // 004c7de0 __ct__13ccBossKyvia03Fi OPEN: 15 of 503 words, register/schedule: kLv takes s1 and the loop counter s2 in retail (here the reverse)
 ccBossKyvia03::ccBossKyvia03( int kLv )
 {
     int n;
@@ -192,7 +192,7 @@ ccBossKyvia03::~ccBossKyvia03()
 ccBossKyvia03::Action
 ================
 */
-#ifdef NON_MATCHING // 004c8690 Action__13ccBossKyvia03Fv
+#ifdef NON_MATCHING // 004c8690 Action__13ccBossKyvia03Fv OPEN: 610 of 673 words, inline/call set: body is still a port of an earlier kyvia unit, not rewritten against retail
 void ccBossKyvia03::Action()
 {
     int Note;
@@ -676,7 +676,7 @@ void ccBossKyvia03::Think()
 ccBossKyvia03::SwitchActionPattern
 ================
 */
-#ifdef NON_MATCHING // 004c9d00 SwitchActionPattern__13ccBossKyvia03Fv
+#ifdef NON_MATCHING // 004c9d00 SwitchActionPattern__13ccBossKyvia03Fv OPEN: 273 of 276 words, register/schedule: size differs, body is a port, not rewritten against retail
 void ccBossKyvia03::SwitchActionPattern()
 {
     SwitchDeadCheck();
@@ -755,7 +755,7 @@ void ccBossKyvia03::SwitchActionPattern()
 ccBossKyvia03::SwitchDeadCheck
 ================
 */
-#ifdef NON_MATCHING // 004ca150 SwitchDeadCheck__13ccBossKyvia03Fv
+#ifdef NON_MATCHING // 004ca150 SwitchDeadCheck__13ccBossKyvia03Fv OPEN: 11 of 100 words, register/schedule: t1/t2 swapped
 void ccBossKyvia03::SwitchDeadCheck()
 {
     if ( SlaveCore->kAtkFlg == 2 )
@@ -964,7 +964,7 @@ void ccBossKyvia03::CheckDiscMove()
 ccBossKyvia03::CheckDmgSmokeEff
 ================
 */
-#ifdef NON_MATCHING // 004caa60 CheckDmgSmokeEff__13ccBossKyvia03Fv
+#ifdef NON_MATCHING // 004caa60 CheckDmgSmokeEff__13ccBossKyvia03Fv OPEN: 11 of 174 words, control flow: slt result lands in v0 with a different branch
 int ccBossKyvia03::CheckDmgSmokeEff()
 {
     float mat[4][4];
@@ -1100,7 +1100,7 @@ void ccBossKyvia03::SetBPos()
 ccBossKyvia03::HandAtk
 ================
 */
-#ifdef NON_MATCHING // 004cb3b0 HandAtk__13ccBossKyvia03Fv
+#ifdef NON_MATCHING // 004cb3b0 HandAtk__13ccBossKyvia03Fv OPEN: 418 of 521 words, inline/call set: body is a port, not rewritten against retail
 void ccBossKyvia03::HandAtk()
 {
     int view;
@@ -1268,7 +1268,7 @@ void ccBossKyvia03::HandAtk()
 ccBossKyvia03::LightAtk
 ================
 */
-#ifdef NON_MATCHING // 004cbbe0 LightAtk__13ccBossKyvia03Fv
+#ifdef NON_MATCHING // 004cbbe0 LightAtk__13ccBossKyvia03Fv OPEN: 2542 of 2799 words, inline/call set: body is a port, not rewritten against retail
 void ccBossKyvia03::LightAtk()
 {
     ccParticleGenerator *gp;
@@ -1718,7 +1718,7 @@ void ccBossKyvia03::MagicBallAtk()
 ccBossKyvia03::ThunderboltAtk
 ================
 */
-#ifdef NON_MATCHING // 004ceff0 ThunderboltAtk__13ccBossKyvia03Fv
+#ifdef NON_MATCHING // 004ceff0 ThunderboltAtk__13ccBossKyvia03Fv OPEN: 785 of 854 words, inline/call set: body is a port, not rewritten against retail
 void ccBossKyvia03::ThunderboltAtk()
 {
     int i;
