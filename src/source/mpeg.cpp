@@ -19,19 +19,6 @@
 #include "sdk/sifrpc.h"
 #include <string.h>
 
-#ifdef NON_MATCHING
-// R18 helpers pending in include/system/system.h (invented names): retail ends every interrupt handler with
-// sync and ei, and reads the gp register for ThreadParam::gpReg (addiu %0,$gp,0, no relocation)
-#define ccExitHandler() asm __volatile__( "sync \n ei" )
-
-static inline char *ccGetGP()
-{
-    char *g;
-    asm __volatile__( "addiu %0, $gp, 0" : "=r"( g ) );
-    return g;
-}
-#endif
-
 static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
 // the stream header the decoder collects before the audio data: SpuStreamHeader, then SpuStreamBody
 #define AUDIO_HDR_SIZE ( sizeof( SpuStreamHeader ) + sizeof( SpuStreamBody ) )
@@ -240,7 +227,7 @@ static void WakeThread( ccTscb * )
 initAll
 ================
 */
-#ifdef NON_MATCHING // 0040a340 initAll__FPc OPEN: 188 of 205 words, size/frame: retail keeps seven saved registers (frame 176 against 80), reads D_CTRL/D_STAT through lui at/-8192 addresses and keeps mpegWorkSize in a register; the gp reads are the pending R18 helper ccGetGP
+#ifdef NON_MATCHING // 0040a340 initAll__FPc OPEN: 188 of 205 words, size/frame: retail keeps seven saved registers (frame 176 against 80), reads D_CTRL/D_STAT through lui at/-8192 addresses and keeps mpegWorkSize in a register
 static void initAll( char *bsfilename )
 {
     ThreadParam th_param;                    // sp+128
@@ -463,7 +450,7 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
 vblankHandler
 ================
 */
-#ifdef NON_MATCHING // 0040ad40 vblankHandler__Fv OPEN: 101 of 141 words, control flow: retail tests voBuf->count with xor/sltiu (an == compare against a zero constant) and builds the tag at one join; sync and ei are the pending R18 helper ccExitHandler on each return
+#ifdef NON_MATCHING // 0040ad40 vblankHandler__Fv OPEN: 101 of 141 words, control flow: retail tests voBuf->count with xor/sltiu (an == compare against a zero constant) and builds the tag at one join
 int vblankHandler()
 {
     sceDmaChan *dmaGif_loadimage;

@@ -924,6 +924,12 @@ inline void *ccGetGP()
     return g;
 }
 
+// ends an interrupt handler: `sync` then `ei` before each return (invented name). Retail has the pair at every
+// return of the demo overlay's vblankHandler, in handler_endimage and in DmacVIF1 (system.cpp); #pragma
+// interrupt gives eret instead, and no C spelling emits sync or ei
+// RULE-EXCEPTION: R18, an original asm helper (AGENTS.md, R18 ruling)
+#define ccExitHandler() asm __volatile__( "sync \n ei" )
+
 // converts a float to 12-bit fixed point with VU0's vftoi12 (invented name: the engine's own macro isn't
 // recorded). Retail has `qmtc2; vftoi12.x $vf1x,$vf1x; qmfc2` at about 40 sites (ccMorpher::Modify, MoveTexture,
 // the field objects' texture scrolls in GCMN, TOBJ::Move among them); no C spelling reaches VU0's registers. d is the
