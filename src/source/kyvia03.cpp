@@ -42,19 +42,16 @@ static char *Kyvia03AnmTbl[15] =
 ccThKyvia03Delete
 ================
 */
-#ifdef NON_MATCHING // 004c7cc0 ccThKyvia03Delete__FPv
 static void ccThKyvia03Delete( void *bs )
 {
     delete (ccBossKyvia03 *)bs;
 }
-#endif
 
 /*
 ================
 ccThKyvia03
 ================
 */
-#ifdef NON_MATCHING // 004c7d00 ccThKyvia03__FP6ccTscb
 void ccThKyvia03( ccTscb *tscb )
 {
     ccBossKyvia03 *bs;
@@ -75,7 +72,6 @@ void ccThKyvia03( ccTscb *tscb )
         tscb->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================
@@ -180,7 +176,6 @@ ccBossKyvia03::ccBossKyvia03( int kLv )
 ccBossKyvia03::~ccBossKyvia03
 ================
 */
-#ifdef NON_MATCHING // 004c85c0 __dt__13ccBossKyvia03Fv
 ccBossKyvia03::~ccBossKyvia03()
 {
     if ( clump )
@@ -191,7 +186,6 @@ ccBossKyvia03::~ccBossKyvia03()
     delete anmw;
     delete[] (kyviaCore *)slaveCtrl[0];
 }
-#endif
 
 /*
 ================
@@ -411,7 +405,6 @@ void ccBossKyvia03::Action()
 ccBossKyvia03::DeadKyviaVoice
 ================
 */
-#ifdef NON_MATCHING // 004c9120 DeadKyviaVoice__13ccBossKyvia03Fv
 void ccBossKyvia03::DeadKyviaVoice()
 {
     if ( actCount == 30 )
@@ -491,17 +484,15 @@ void ccBossKyvia03::DeadKyviaVoice()
         ccSeOn3DNote( 192, pos, 72 );
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia03::DeadKyviaCam
 ================
 */
-#ifdef NON_MATCHING // 004c93f0 DeadKyviaCam__13ccBossKyvia03Fv
 void ccBossKyvia03::DeadKyviaCam()
 {
-    if ( actCount == 70 )
+    if ( actCount == 60 )
     {
         ccSetBossBlurColor( bossBlur, 0x50808080 );
         ccSetBossBlurScale( bossBlur, 1.02f );
@@ -510,7 +501,7 @@ void ccBossKyvia03::DeadKyviaCam()
         sceVu0CopyVector( LOffset, pos );
         ccVu0ClearVector( Atk_vec );
         sceVu0UnitMatrix( Atk_mat );
-        LOffset[1] -= 350.0f;
+        LOffset[1] -= 650.0f;
         LOffset[2] += 1000.0f;
         Atk_vec[1] = -900.0f;
         bossCam->SetMode( 5, 0.0f, 0, 0 );
@@ -543,14 +534,12 @@ void ccBossKyvia03::DeadKyviaCam()
         bossCam->SetFreeCamPosView( Atk_vec, LOffset );
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia03::Main
 ================
 */
-#ifdef NON_MATCHING // 004c9820 Main__13ccBossKyvia03Fv
 void ccBossKyvia03::Main()
 {
     int i;
@@ -644,14 +633,12 @@ void ccBossKyvia03::Main()
         Slave();
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia03::Think
 ================
 */
-#ifdef NON_MATCHING // 004c9ba0 Think__13ccBossKyvia03Fv
 void ccBossKyvia03::Think()
 {
     AFcou++;
@@ -683,7 +670,6 @@ void ccBossKyvia03::Think()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -807,7 +793,6 @@ void ccBossKyvia03::SwitchDeadCheck()
 ccBossKyvia03::CheckDiscMove
 ================
 */
-#ifdef NON_MATCHING // 004ca2e0 CheckDiscMove__13ccBossKyvia03Fv
 void ccBossKyvia03::CheckDiscMove()
 {
     float tempDiscPos[4];
@@ -857,7 +842,7 @@ void ccBossKyvia03::CheckDiscMove()
                 EntrySlave( 0, 1 );
                 ccSetBossBlurScale( bossBlur, 1.0f );
                 MaxHP = SlaveCore->maxHP;
-                SwitchHp = MaxHP / 7;
+                SwitchHp = MaxHP / 5;
             }
         }
         else
@@ -973,7 +958,6 @@ void ccBossKyvia03::CheckDiscMove()
         }
     }
 }
-#endif
 
 /*
 ================
@@ -1027,7 +1011,6 @@ int ccBossKyvia03::CheckDmgSmokeEff()
 ccBossKyvia03::KyviaMagicDamage
 ================
 */
-#ifdef NON_MATCHING // 004cad20 KyviaMagicDamage__13ccBossKyvia03FPf
 int ccBossKyvia03::KyviaMagicDamage( float * )
 {
     int i;
@@ -1044,14 +1027,12 @@ int ccBossKyvia03::KyviaMagicDamage( float * )
     }
     return 1;
 }
-#endif
 
 /*
 ================
 ccBossKyvia03::KyviaMagicalBallDamage
 ================
 */
-#ifdef NON_MATCHING // 004cadc0 KyviaMagicalBallDamage__13ccBossKyvia03FPfi
 int ccBossKyvia03::KyviaMagicalBallDamage( float *pos, int atkFlg )
 {
     if ( atkFlg == 0 )
@@ -1080,14 +1061,12 @@ int ccBossKyvia03::KyviaMagicalBallDamage( float *pos, int atkFlg )
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccBossKyvia03::SetBPos
 ================
 */
-#ifdef NON_MATCHING // 004caed0 SetBPos__13ccBossKyvia03Fv
 void ccBossKyvia03::SetBPos()
 {
     sceVu0CopyVector( LPoint[0], DiscPos );
@@ -1115,7 +1094,6 @@ void ccBossKyvia03::SetBPos()
     LPoint[4][2] += fabs( ccRandF( 550.0f ) ) + 100.0;
     LPoint[5][2] += fabs( ccRandF( 400.0f ) ) + 100.0;
 }
-#endif
 
 /*
 ================
@@ -1545,7 +1523,6 @@ void ccBossKyvia03::LightAtk()
 ccBossKyvia03::MegidFlame
 ================
 */
-#ifdef NON_MATCHING // 004ce7a0 MegidFlame__13ccBossKyvia03Fv
 void ccBossKyvia03::MegidFlame()
 {
     float vec[4];
@@ -1586,7 +1563,7 @@ void ccBossKyvia03::MegidFlame()
         }
         break;
     case 3:
-        ccRequestBossStream( ccMenu, 73, 0 );
+        ccRequestBossStream( ccMenu, 102, 0 );
         if ( bossCam )
         {
             bossCam->SetMode( 5, 0.0f, 0, 0 );
@@ -1634,10 +1611,6 @@ void ccBossKyvia03::MegidFlame()
         if ( actCount == 60 )
         {
             ccSeOn3DNote( 40, DiscPos, 60 );
-            QuakeVector[0] = 20.0f;
-            QuakeVector[1] = 50.0f;
-            QuakeVector[2] = 80.0f;
-            bossCam->QuakeCam( QuakeVector );
         }
         if ( actCount++ == 100 )
         {
@@ -1676,14 +1649,12 @@ void ccBossKyvia03::MegidFlame()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia03::MagicBallAtk
 ================
 */
-#ifdef NON_MATCHING // 004cedb0 MagicBallAtk__13ccBossKyvia03Fv
 void ccBossKyvia03::MagicBallAtk()
 {
     switch ( actProccess )
@@ -1741,7 +1712,6 @@ void ccBossKyvia03::MagicBallAtk()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -2041,7 +2011,6 @@ void ccBossKyvia03::ThunderboltAtk()
 ccBossKyvia03::ThunderDmg
 ================
 */
-#ifdef NON_MATCHING // 004cfd50 ThunderDmg__13ccBossKyvia03Fv
 void ccBossKyvia03::ThunderDmg()
 {
     switch ( ThunderType )
@@ -2195,14 +2164,12 @@ void ccBossKyvia03::ThunderDmg()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia03::ThunderSound
 ================
 */
-#ifdef NON_MATCHING // 004d08d0 ThunderSound__13ccBossKyvia03Fv
 unsigned char ccBossKyvia03::ThunderSound()
 {
     actCount++;
@@ -2231,14 +2198,12 @@ unsigned char ccBossKyvia03::ThunderSound()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccBossKyvia03::Slave
 ================
 */
-#ifdef NON_MATCHING // 004d0a60 Slave__13ccBossKyvia03Fv
 void ccBossKyvia03::Slave()
 {
     int sn;
@@ -2258,14 +2223,12 @@ void ccBossKyvia03::Slave()
         }
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia03::EntrySlave
 ================
 */
-#ifdef NON_MATCHING // 004d0b30 EntrySlave__13ccBossKyvia03Fii
 int ccBossKyvia03::EntrySlave( int sn, int on )
 {
     int ret;
@@ -2288,5 +2251,4 @@ int ccBossKyvia03::EntrySlave( int sn, int on )
     }
     return ret;
 }
-#endif
 
