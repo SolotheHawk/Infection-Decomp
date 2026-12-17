@@ -65,12 +65,58 @@ ccChar::~ccChar()
 ccChar::EntryAffect
 ================
 */
-#ifdef NON_MATCHING // 0056b020 EntryAffect__6ccCharFP6ccCharssss
 void ccChar::EntryAffect( ccChar *ch, short t, short p0, short p1, short p2 )
 {
-    // TODO
+    if ( ccCheckTarget( this ) != 0 )
+    {
+        if ( ( base->type & 0xe0 ) && affectType == 13 )
+        {
+            return;
+        }
+        if ( t == 5 )
+        {
+            condition.hold = 1;
+        }
+        else if ( t != 6 && affectFunc )
+        {
+            affectPerson = ch;
+            affectType = t;
+            affectParam[0] = p0;
+            affectParam[1] = p1;
+            affectParam[2] = p2;
+            affectColor = 0;
+            switch ( t )
+            {
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+                affectColorCnt = -10;
+                affectColorRate = 70;
+                affectColor = 255;
+                break;
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+                affectColorCnt = -5;
+                affectColorRate = 65;
+                affectColor = 0xd0ff60;
+                break;
+            }
+            if ( affectColor )
+            {
+                conditionColor = 0;
+                conditionColorRate = 0;
+                conditionColorCnt = 12;
+            }
+            if ( ( affectMask & ( 1 << t ) ) == 0 )
+            {
+                affectFunc( this );
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
