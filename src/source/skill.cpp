@@ -1,6 +1,7 @@
 // skill.cpp -- the skill system: its request and check helpers, and the ccSkill systems (Main, FallSystem, TornadoSystem and the rest)
 
 #include "source/skill.h"
+#include <math.h>
 #include "source/common.h"
 #include "system/thread.h"
 #include "source/particle.h"
@@ -771,16 +772,75 @@ int ccSkillHold( ccChar *attacker, ccChar *target, int skillID )
 ccSkillHold
 ================
 */
-#ifdef NON_MATCHING // 005752b0 ccSkillHold__FP6ccCharP6ccCharP12ccSkillParam
+#ifdef NON_MATCHING // 005752b0 ccSkillHold__FP6ccCharP6ccCharP12ccSkillParam OPEN: 127 of 129 words, size/frame: retail keeps cmnd->base in an extra saved register (s5) loaded before the InnerProduct call and reads width after sqrtf; mine reloads it after the call, so the frame is 16 bytes smaller
 int ccSkillHold( ccChar *attacker, ccChar *target, ccSkillParam *skillParam )
 {
-    float range;                             // $f20
-    int result;                              // s0
-    int rType;                               // v1
-    int tType;                               // v0
-    ccChar *cmnd;                            // v0
-    // S *s;                                    // v0 (unit-private S: not modelled yet)
-    // TODO
+    struct S
+    {
+        float dist;
+        sceVu0FVECTOR pos0;
+        sceVu0FVECTOR pos1;
+    };
+    float range;
+    int result;
+    int rType;
+    int tType;
+    ccChar *cmnd;
+    S *s;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    result = 0;
+    rType = skillParam->type & 0x2000;
+    tType = target->base->type;
+    range = skillParam->targetRange;
+    if ( range > 0.0f )
+    {
+        if ( rType )
+        {
+            sceVu0CopyVector( s->pos0, attacker->posP );
+        }
+        else
+        {
+            sceVu0CopyVector( s->pos0, target->posP );
+        }
+        if ( tType & 0x6 )
+        {
+            cmnd = cmndPcRoot;
+        }
+        else if ( tType & 0xe0 )
+        {
+            cmnd = cmndEneRoot;
+        }
+        else
+        {
+            ccSys->spadAdrs = (unsigned int)s;
+            return 0;
+        }
+        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        {
+            if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
+            {
+                sceVu0CopyVector( s->pos1, cmnd->posP );
+                sceVu0SubVector( s->pos1, s->pos1, s->pos0 );
+                s->pos1[2] = 0.0f;
+                s->pos1[3] = 1.0f;
+                s->dist = sqrtf( sceVu0InnerProduct( s->pos1, s->pos1 ) ) - cmnd->base->width;
+                if ( s->dist <= range )
+                {
+                    cmnd->EntryAffect( attacker, 5, 0, 0, 0 );
+                    result++;
+                }
+            }
+        }
+    }
+    else
+    {
+        target->EntryAffect( attacker, 5, 0, 0, 0 );
+        result = 1;
+    }
+    ccSys->spadAdrs = (unsigned int)s;
+    return result;
 }
 #endif
 
