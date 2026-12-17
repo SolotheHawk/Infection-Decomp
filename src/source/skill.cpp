@@ -361,72 +361,109 @@ void ccSkillCheckNote( ccAnmNote *note )
 ccSkillCheckTypeAttribute
 ================
 */
-#ifdef NON_MATCHING // 00573af0 ccSkillCheckTypeAttribute__Fi
 int ccSkillCheckTypeAttribute( int type )
 {
-    int result;                              // v0
-    // TODO
+    int result;
+
+    result = 0;
+    if ( type & 4 )
+        result = 2;
+    else if ( type & 8 )
+        result = 3;
+    else if ( type & 0x10 )
+        result = 4;
+    else if ( type & 0x20 )
+        result = 5;
+    else if ( type & 0x40 )
+        result = 6;
+    else if ( type & 0x80 )
+        result = 7;
+    return result;
 }
-#endif
 
 /*
 ================
 ccSkillCheckType
 ================
 */
-#ifdef NON_MATCHING // 00573b90 ccSkillCheckType__Fi
 int ccSkillCheckType( int id )
 {
-    // TODO
+    if ( id == 1 )
+        return 0;
+    return _ccSkillCheckType( ccGetSkillParam( id )->type );
 }
-#endif
 
 /*
 ================
 ccSkillCheckType
 ================
 */
-#ifdef NON_MATCHING // 00573be0 ccSkillCheckType__FP12ccSkillParam
 int ccSkillCheckType( ccSkillParam *param )
 {
-    // TODO
+    if ( param == ccGetSkillParam( 1 ) )
+        return 0;
+    return _ccSkillCheckType( param->type );
 }
-#endif
 
 /*
 ================
 _ccSkillCheckType
 ================
 */
-#ifdef NON_MATCHING // 00573c30 _ccSkillCheckType__Fi
 int _ccSkillCheckType( int type )
 {
-    // TODO
+    if ( type & 1 )
+    {
+        return ( type & 0x1c00 ) ? 0 : -1;
+    }
+    if ( type & 2 )
+    {
+        if ( type & 0x40000 )
+            return 3;
+        if ( type & 0x10000 )
+            return 2;
+        return ( type & 0x20000 ) ? -2 : 1;
+    }
+    return -1;
 }
-#endif
 
 /*
 ================
 ccGetArmsEffectAttribute
 ================
 */
-#ifdef NON_MATCHING // 00573cc0 ccGetArmsEffectAttribute__Fi
 int ccGetArmsEffectAttribute( int a )
 {
-    int n;                                   // v0
-    // TODO
+    switch ( a )
+    {
+    case 2:
+        return 40;
+    case 3:
+        return 41;
+    case 4:
+        return 42;
+    case 5:
+        return 43;
+    case 6:
+        return 44;
+    case 7:
+        return 45;
+    default:
+        return 0;
+    }
 }
-#endif
 
 /*
 ================
 ccSkillDamage
 ================
 */
-#ifdef NON_MATCHING // 00573d40 ccSkillDamage__FP6ccCharP6ccCharP7ccSkill
+#ifdef NON_MATCHING // 00573d40 ccSkillDamage__FP6ccCharP6ccCharP7ccSkill OPEN: 3 of 31 words, register/schedule: retail loads sp->ID (t0) before sp->param (a2)
 int ccSkillDamage( ccChar *attacker, ccChar *target, ccSkill *sp )
 {
-    // TODO
+    if ( !ccSkillEntryCheck( sp ) )
+        return 0;
+    return ccSkillDamage( attacker, target, sp->param, sp->acFlag, sp->ID );
 }
 #endif
 
@@ -435,13 +472,12 @@ int ccSkillDamage( ccChar *attacker, ccChar *target, ccSkill *sp )
 ccSkillDamage
 ================
 */
-#ifdef NON_MATCHING // 00573dc0 ccSkillDamage__FP6ccCharP6ccCharP12ccSkillParami
 int ccSkillDamage( ccChar *attacker, ccChar *target, ccSkillParam *skillParam, int skillID )
 {
-    short acFlag;                            // sp+30
-    // TODO
+    short acFlag = 0;
+
+    return ccSkillDamage( attacker, target, skillParam, acFlag, skillID );
 }
-#endif
 
 /*
 ================
