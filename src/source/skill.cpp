@@ -6,47 +6,86 @@
 #include "source/particle.h"
 #include "source/camera.h"
 #include "system/font.h"
+#include "source/effect.h"
+#include "source/sndlib.h"
+#include "source/player.h"
+#include "system/libccs.h"
+#include "system/libccs2.h"
 
 /*
 ================
 ccThSkill
 ================
 */
-#ifdef NON_MATCHING // 005722e0 ccThSkill__FPv
 void ccThSkill( void *data )
 {
-    ccSkill *np;                             // v0
-    ccSkill *sp;                             // s1
-    ccTscb *tsm;                             // s0
-    // TODO
+    ccTscb *tsm;
+    ccSkill *sp;
+    ccSkill *np;
+
+    tsm = (ccTscb *)data;
+    tsm->name = "SKILL";
+    tsm->func = ccThSkillDelete;
+    tsm->tmng = 0;
+    SkillEntryTop = 0;
+    SkillEntryTail = 0;
+    SkillEntryNum = 0;
+    xnote_ccs = ccStream::GetCCSAdrs( "xnote" );
+    while ( 1 )
+    {
+        tsm->Breath( 1 );
+        for ( sp = SkillEntryTop; sp; sp = np )
+        {
+            np = sp->next;
+            if ( sp->Main() )
+            {
+                delete sp;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccThSkillDelete
 ================
 */
-#ifdef NON_MATCHING // 00572390 ccThSkillDelete__FPv
 void ccThSkillDelete( void * )
 {
-    ccSkill *np;                             // v0
-    ccSkill *sp;                             // v0
-    // TODO
+    ccSkill *np;
+    ccSkill *sp;
+
+    for ( sp = SkillEntryTop; sp; sp = np )
+    {
+        np = sp->next;
+        delete sp;
+    }
 }
-#endif
 
 /*
 ================
 ccSkillCheck
 ================
 */
-#ifdef NON_MATCHING // 005723e0 ccSkillCheck__FP6ccChar
+#ifdef NON_MATCHING // 005723e0 ccSkillCheck__FP6ccChar OPEN: 33 of 78 words, control flow: retail shares one return block across the actNum 17/18 tests (compiled: ternary value)
 int ccSkillCheck( ccChar *cp )
 {
-    ccSkill *np;                             // v0
-    ccSkill *sp;                             // s0
-    // TODO
+    ccSkill *sp;
+    ccSkill *np;
+
+    for ( sp = SkillEntryTop; sp; sp = np )
+    {
+        np = sp->next;
+        if ( sp->creator == cp && sp->ID != 0 && sp->endFlag == 0 && ( cp->base->type & 0x0700000f ) )
+        {
+            if ( sp->unwired == 1 || ( ccGetSkillParam( sp->ID )->type & 1 ) ||
+                 ( ( ccGetSkillParam( sp->ID )->type & 2 ) ? plw.pw->actNum == 17 : plw.pw->actNum == 18 ) )
+            {
+                return sp->ID;
+            }
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -349,10 +388,27 @@ void ccSkill::NoteEventAffect( unsigned int a )
 ccSkillCheckNote
 ================
 */
-#ifdef NON_MATCHING // 00573a10 ccSkillCheckNote__FP9ccAnmNote
+#ifdef NON_MATCHING // 00573a10 ccSkillCheckNote__FP9ccAnmNote OPEN: 51 of 55 words, register/schedule: retail loads nowSkillPtr and ccGetSkillParam(ID)->type&0xfc before the switch
 void ccSkillCheckNote( ccAnmNote *note )
 {
-    // TODO
+    switch ( note->event )
+    {
+    case 0x8002:
+        effPhysicalSkillHitShockWave( nowSkillPtr->tPos, ccGetSkillParam( nowSkillPtr->ID )->type & 0xfc );
+        break;
+    case 0x8003:
+        break;
+    case 0x8005:
+        nowSkillPtr->NoteEventAffect( note->param );
+        break;
+    case 1:
+    case 2:
+        if ( nowSkillPtr->creator->base->type & 7 )
+        {
+            ccSeSetParamSPC( note->param, nowSkillPtr->creator );
+        }
+        break;
+    }
 }
 #endif
 
