@@ -30,6 +30,8 @@ static int SR_ONLYBG_FADEOUT_TIME = 96;
 static int SR_ONLYBG_FIX_TIME = 90;
 static char *SR_CCS_NAME;
 
+static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer, int bufferSize );
+
 /*
 ================
 ccTransCode2Name
@@ -955,19 +957,25 @@ skip:
 ccThStaffRollLine::DrawFix
 ================
 */
-#ifdef NON_MATCHING // 00414020 DrawFix__17ccThStaffRollLineFv OPEN: 33 of 54 words, register/schedule, size or frame: the colour words of the kanji are not written (retail packs DAT_002fb468 into the kanji colours); body approximate
 void ccThStaffRollLine::DrawFix()
 {
+    int y;
+    int x;
     LINKELEMENT_T *link;
-    for ( link = m_linkRoot; link != 0; link = link->next )
+
+    link = m_linkRoot;
+    while ( link )
     {
-        link->kanji.dx = (float)( link->x - 262 );
-        link->kanji.dy = (float)link->y;
+        x = link->x - 262;
+        y = link->y;
+        link->kanji.dx = x;
+        link->kanji.dy = y;
         link->kanji.transp = m_transparency;
         link->kanji.Disp( link->convertBuffer, -1, 1.0f, 1.0f );
+        SetSpriteColor( &link->kanji, 7 );
+        link = link->next;
     }
 }
-#endif
 
 /*
 ================
@@ -1008,15 +1016,30 @@ void ccThStaffRollLine::Except()
 ccThStaffRollLine::DrawBackShadow
 ================
 */
-#ifdef NON_MATCHING // 00414210 DrawBackShadow__17ccThStaffRollLineFP6ccMask OPEN: unwritten (empty body): not attempted in this pass
+#ifdef NON_MATCHING // 00414210 DrawBackShadow__17ccThStaffRollLineFP6ccMask OPEN: 2 of 63 words, register/schedule: retail loads m_backShadowAlpha into a temporary and multiplies by 0.5f into t; this build loads it straight into t's register
 void ccThStaffRollLine::DrawBackShadow( ccMask * )
 {
-    float t;                                 // $f20
-    int y;                                   // v1
-    int x;                                   // v0
-    ccKanji *kanji;                          // s0
-    LINKELEMENT_T *link;                     // v0
-    // TODO
+    float t;
+    int y;
+    int x;
+    ccKanji *kanji;
+    LINKELEMENT_T *link;
+
+    link = m_linkRoot;
+    t = m_backShadowAlpha;
+    t *= 0.5f;
+    while ( link )
+    {
+        x = link->x;
+        y = link->y;
+        kanji = &link->kanjiBack;
+        kanji->dx = x - 261;
+        kanji->dy = y + 1;
+        kanji->transp = t;
+        kanji->Disp( link->convertBuffer, -1, 1.0f, 1.0f );
+        SetSpriteColor( kanji, 15 );
+        link = link->next;
+    }
 }
 #endif
 
