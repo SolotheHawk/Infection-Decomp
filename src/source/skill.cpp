@@ -75,25 +75,35 @@ int ccSkillCostCheck( ccChar *cp, ccSkillParam *param )
 ccSkillAttributeCheck
 ================
 */
-#ifdef NON_MATCHING // 00572570 ccSkillAttributeCheck__Fi
 int ccSkillAttributeCheck( int id )
 {
-    // TODO
+    return ccSkillAttributeCheck( ccGetSkillParam( id ) );
 }
-#endif
 
 /*
 ================
 ccSkillAttributeCheck
 ================
 */
-#ifdef NON_MATCHING // 005725a0 ccSkillAttributeCheck__FP12ccSkillParam
 int ccSkillAttributeCheck( ccSkillParam *param )
 {
-    int result;                              // v0
-    // TODO
+    int result;
+
+    result = -1;
+    if ( param->type & 4 )
+        result = 2;
+    if ( param->type & 8 )
+        result = 3;
+    if ( param->type & 0x10 )
+        result = 4;
+    if ( param->type & 0x20 )
+        result = 5;
+    if ( param->type & 0x40 )
+        result = 6;
+    if ( param->type & 0x80 )
+        result = 7;
+    return result;
 }
-#endif
 
 /*
 ================
@@ -135,75 +145,112 @@ int ccSkillRangeCheck( ccSkillParam *param, float dist )
 ccSkillRecoveryCheck
 ================
 */
-#ifdef NON_MATCHING // 005726b0 ccSkillRecoveryCheck__Fi
 int ccSkillRecoveryCheck( int sid )
 {
-    // TODO
+    switch ( sid )
+    {
+    case 156:
+    case 157:
+    case 158:
+    case 163:
+    case 164:
+    case 165:
+    case 169:
+    case 170:
+    case 171:
+    case 172:
+    case 173:
+    case 174:
+        return 178;
+    case 159:
+    case 160:
+    case 161:
+    case 162:
+    case 166:
+    case 167:
+    case 168:
+        return 179;
+    default:
+        return 179;
+    }
 }
-#endif
 
 /*
 ================
 ccSkillRequest
 ================
 */
-#ifdef NON_MATCHING // 00572700 ccSkillRequest__FP6ccCharP6ccChari
 void ccSkillRequest( ccChar *cp, ccChar *tp, int id )
 {
-    // TODO
+    _ccSkillRequest( cp, tp, id, 0 );
 }
-#endif
 
 /*
 ================
 ccItemSkillCompel
 ================
 */
-#ifdef NON_MATCHING // 00572730 ccItemSkillCompel__FP6ccCharP6ccCharii
 void ccItemSkillCompel( ccChar *cp, ccChar *tp, int id, int anm )
 {
-    ccSkill *sp;                             // v0
-    // TODO
+    ccSkill *sp;
+
+    if ( id != -1 )
+    {
+        sp = _ccSkillRequest( cp, tp, id, anm ? 2 : 1 );
+        if ( sp )
+        {
+            sp->successFlag = 1;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccItemSkillRequest
 ================
 */
-#ifdef NON_MATCHING // 00572790 ccItemSkillRequest__FP6ccCharP6ccCharii
 void ccItemSkillRequest( ccChar *cp, ccChar *tp, int id, int anm )
 {
-    // TODO
+    if ( id != -1 )
+    {
+        _ccSkillRequest( cp, tp, id, anm ? 2 : 1 );
+    }
 }
-#endif
 
 /*
 ================
 ccItemSkillRequestParam
 ================
 */
-#ifdef NON_MATCHING // 005727d0 ccItemSkillRequestParam__FP6ccCharP6ccChariii
 void ccItemSkillRequestParam( ccChar *cp, ccChar *tp, int id, int param, int anm )
 {
-    ccSkill *sp;                             // v0
-    // TODO
+    ccSkill *sp;
+
+    if ( id != -1 )
+    {
+        sp = _ccSkillRequest( cp, tp, id, anm ? 2 : 1 );
+        if ( sp )
+        {
+            sp->cParam = param;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccSkillRequestParam
 ================
 */
-#ifdef NON_MATCHING // 00572820 ccSkillRequestParam__FP6ccCharP6ccCharii
 void ccSkillRequestParam( ccChar *cp, ccChar *tp, int id, int param )
 {
-    ccSkill *sp;                             // v0
-    // TODO
+    ccSkill *sp;
+
+    sp = _ccSkillRequest( cp, tp, id, 0 );
+    if ( sp )
+    {
+        sp->cParam = param;
+    }
 }
-#endif
 
 /*
 ================
@@ -231,13 +278,17 @@ ccSkill *_ccSkillRequest( ccChar *cp, ccChar *tp, int id, int type )
 ccSkillEntryCheck
 ================
 */
-#ifdef NON_MATCHING // 00572f40 ccSkillEntryCheck__FP7ccSkill
 int ccSkillEntryCheck( ccSkill *ptr )
 {
-    ccSkill *sp;                             // v0
-    // TODO
+    ccSkill *sp;
+
+    for ( sp = SkillEntryTop; sp; sp = sp->next )
+    {
+        if ( sp == ptr )
+            return 1;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
