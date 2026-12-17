@@ -11,24 +11,51 @@
 ccChar::ccChar
 ================
 */
-#ifdef NON_MATCHING // 0056aef0 __ct__6ccCharFv
 ccChar::ccChar()
 {
-    // TODO
+    cmndLink = 0;
+    cmndSort = 0;
+    affectFunc = 0;
+    affectPerson = 0;
+    affectType = 0;
+    affectColorFix = 0;
+    affectColorRate = 0;
+    affectParam[0] = 0;
+    affectParam[1] = 0;
+    affectParam[2] = 0;
+    affectHoldNest = 0;
+    affectMask = 0;
+    ccsc = 0;
+    clump = 0;
+    anm = 0;
+    base = 0;
+    personality = 0;
+    ClearCondition();
+    condition.dead = 0;
+    conditionEffect = 0;
+    conditionNum = -1;
+    targetChar = 0;
+    skillID = 0;
+    skillStatus = -1;
+    hitAttribute = 0;
+    transparency = 1.0f;
+    setTransparency = 1.0f;
+    transDist = 1;
 }
-#endif
 
 /*
 ================
 ccChar::~ccChar
 ================
 */
-#ifdef NON_MATCHING // 0056afa0 __dt__6ccCharFv
 ccChar::~ccChar()
 {
-    // TODO
+    ccDeleteCmnd( this );
+    if ( conditionEffect )
+    {
+        delete conditionEffect;
+    }
 }
-#endif
 
 /*
 ================
@@ -333,12 +360,10 @@ void ccChar::LevelDown()
 ccChar::CalcBattleDamage
 ================
 */
-#ifdef NON_MATCHING // 0056d8a0 CalcBattleDamage__6ccCharFP6ccCharifi
 int ccChar::CalcBattleDamage( ccChar *t, int s, float mag, int h )
 {
-    // TODO
+    return CalcBattleDamage( t, ccGetSkillParam( s ), mag, h );
 }
-#endif
 
 /*
 ================
