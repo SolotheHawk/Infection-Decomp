@@ -276,17 +276,67 @@ void ccChar::ConditionTimeCount()
 ccChar::ConditionBattleEffect
 ================
 */
-#ifdef NON_MATCHING // 0056c940 ConditionBattleEffect__6ccCharFv
 void ccChar::ConditionBattleEffect()
 {
-    ccBossParamData *dt;                     // v0
-    // ccEnemyParamData *dt;                    // v0 (listed again: an inner block's local of the same name)
-    ccEquipmentParam *eqp;                   // s1
-    ccEquipment *eq;                         // s0
-    int t;                                   // v0
-    // TODO
+    ccEquipment *eq;
+    ccEquipmentParam *eqp;
+    int t;
+
+    condition.drainHP = 0;
+    condition.drainSP = 0;
+    condition.critical = 0;
+    condition.dying = 0;
+    condition.invincible = 0;
+    if ( base->type & 0x7 )
+    {
+        eq = &( (ccSpcParam *)personality )->equipment;
+        eqp = ccGetEquipHeadParam( eq->head );
+        ccSetBeffToCondition( &condition, &eqp->beff );
+        eqp = ccGetEquipBodyParam( eq->body );
+        ccSetBeffToCondition( &condition, &eqp->beff );
+        eqp = ccGetEquipArmParam( eq->arm );
+        ccSetBeffToCondition( &condition, &eqp->beff );
+        eqp = ccGetEquipLegParam( eq->leg );
+        ccSetBeffToCondition( &condition, &eqp->beff );
+        t = ( (ccSpcParam *)personality )->job;
+        switch ( t )
+        {
+        case 0:
+            eqp = ccGetEquipWeapon1Param( eq->weapon );
+            break;
+        case 1:
+            eqp = ccGetEquipWeapon2Param( eq->weapon );
+            break;
+        case 2:
+            eqp = ccGetEquipWeapon3Param( eq->weapon );
+            break;
+        case 3:
+            eqp = ccGetEquipWeapon4Param( eq->weapon );
+            break;
+        case 4:
+            eqp = ccGetEquipWeapon5Param( eq->weapon );
+            break;
+        case 5:
+            eqp = ccGetEquipWeapon6Param( eq->weapon );
+            break;
+        }
+        ccSetBeffToCondition( &condition, &eqp->beff );
+    }
+    else if ( base->type & 0x60 )
+    {
+        ccEnemyParamData *dt;
+
+        dt = ccGetEnemyParam( base->id );
+        ccSetBeffToCondition( &condition, &dt->beff );
+    }
+    else if ( base->type & 0x80 )
+    {
+        ccBossParamData *dt;
+
+        dt = ccGetBossParam( base->id );
+        ccSetBeffToCondition( &condition, &dt->beff );
+    }
 }
-#endif
 
 /*
 ================
