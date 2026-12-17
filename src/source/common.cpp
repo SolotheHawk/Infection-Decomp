@@ -525,18 +525,72 @@ int ccChar::CheckLevelUp()
 ccChar::LevelDown
 ================
 */
-#ifdef NON_MATCHING // 0056d640 LevelDown__6ccCharFv
 void ccChar::LevelDown()
 {
-    ccTolerance tol;                         // sp+108
-    ccAttribute atr;                         // sp+96
-    ccBattleAbility ba;                      // sp+80
-    ccCharParamElement *elm;                 // s2
-    ccSpcParam *p;                           // s1
-    ccLevelUpTbl *tbl;                       // s0
-    // TODO
+    ccTolerance tol;
+    ccAttribute atr;
+    ccBattleAbility ba;
+    ccLevelUpTbl *tbl;
+    ccSpcParam *p;
+    ccCharParamElement *elm;
+
+    base->level--;
+    if ( base->level <= 0 )
+    {
+        base->level = 1;
+        return;
+    }
+    tbl = &LevelUpParamTbl[base->id];
+    p = (ccSpcParam *)personality;
+    elm = &p->elm;
+    ba.pAtk = -tbl->battleAbility.pAtk;
+    ba.pDef = -tbl->battleAbility.pDef;
+    ba.pHit = -tbl->battleAbility.pHit;
+    ba.pEva = -tbl->battleAbility.pEva;
+    ba.mAtk = -tbl->battleAbility.mAtk;
+    ba.mDef = -tbl->battleAbility.mDef;
+    ba.mHit = -tbl->battleAbility.mHit;
+    ba.mEva = -tbl->battleAbility.mEva;
+    ccAddBattleAbility( &elm->battleAbility, &ba, 999, 0 );
+    atr.soil = -tbl->attribute.soil;
+    atr.water = -tbl->attribute.water;
+    atr.fire = -tbl->attribute.fire;
+    atr.wind = -tbl->attribute.wind;
+    atr.thunder = -tbl->attribute.thunder;
+    atr.dark = -tbl->attribute.dark;
+    ccAddAttribute( &elm->attribute, &atr, 999, 0 );
+    tol.spirit = -tbl->tolerance.spirit;
+    tol.body = -tbl->tolerance.body;
+    ccAddTolerance( &elm->tolerance, &tol, 999, 0 );
+    p->maxHP -= tbl->maxHP;
+    p->maxSP -= tbl->maxSP;
+    if ( p->maxHP < 1 )
+    {
+        p->maxHP = 1;
+    }
+    if ( p->maxHP > 9999 )
+    {
+        p->maxHP = 9999;
+    }
+    if ( p->maxSP < 1 )
+    {
+        p->maxSP = 1;
+    }
+    if ( p->maxSP > 999 )
+    {
+        p->maxSP = 999;
+    }
+    maxHP = p->maxHP;
+    maxSP = p->maxSP;
+    if ( HP > p->maxHP )
+    {
+        HP = p->maxHP;
+    }
+    if ( SP > p->maxSP )
+    {
+        SP = p->maxSP;
+    }
 }
-#endif
 
 /*
 ================
@@ -1485,7 +1539,7 @@ int ccCheckConditionSkillSuccess( ccChar *t, int s )
 ccSetLevelParam
 ================
 */
-#ifdef NON_MATCHING // 00571a00 ccSetLevelParam__FP10ccSpcParami OPEN: 85 of 231 words, call set: the level-down tolerance subtraction is open-coded here; retail negates both deltas before either add, and the 4-word size difference shifts every later word
+#ifdef NON_MATCHING // 00571a00 ccSetLevelParam__FP10ccSpcParami OPEN: 85 of 231 words, size/frame: the level-down tolerance subtraction is open-coded here; retail negates both deltas before either add, and the 4-word size difference shifts every later word
 void ccSetLevelParam( ccSpcParam *p, int lvs )
 {
     ccCharParamElement *elm;
