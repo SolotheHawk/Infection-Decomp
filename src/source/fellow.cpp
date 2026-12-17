@@ -3,8 +3,10 @@
 #include "source/fellow.h"
 #include "source/skill.h"
 #include "source/party.h"
+#include "source/player.h"
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
+#include <math.h>
 
 /*
 ================
@@ -61,15 +63,42 @@ void ccFellow::Main()
 ccFellow::Move
 ================
 */
-#ifdef NON_MATCHING // 0041bc50 Move__8ccFellowFv
 void ccFellow::Move()
 {
-    float pow;                               // $f21
-    float sp;                                // $f20
-    float ff;                                // $f22
-    // TODO
+    float sp;
+    float pow;
+    float ff;
+
+    ccTransPosW2P( posP, pos );
+    if ( condition.dead == 2 || condition.dead == 3 )
+    {
+        return;
+    }
+    if ( moveFlag )
+    {
+        if ( skillStatus & 2 )
+        {
+            ccSkillRequest( this, 0, 0 );
+        }
+        pow = 1.0f;
+    }
+    else
+    {
+        pow = 0.0f;
+    }
+    ff = dirc[2];
+    if ( runFlag == 0 )
+    {
+        sp = 3.0f;
+    }
+    else
+    {
+        sp = speed;
+    }
+    movePos[0] = pow * speedRate * ( condition.speedValue * sp * sinf( ff ) );
+    movePos[1] = pow * speedRate * ( condition.speedValue * -sp * cosf( ff ) );
+    nowSpeed = condition.speedValue * sp * ( pow * speedRate );
 }
-#endif
 
 /*
 ================
