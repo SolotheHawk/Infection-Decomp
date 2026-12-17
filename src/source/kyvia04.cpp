@@ -561,10 +561,55 @@ ccBossKyvia04::DeadKyviaRipus
 #ifdef NON_MATCHING // 004d2b80 DeadKyviaRipus__13ccBossKyvia04Fv
 void ccBossKyvia04::DeadKyviaRipus()
 {
-    float GpPos[4];                          // sp+64
-    float OffSet[4];                         // sp+48
-    ccParticleGenerator *gp;                 // s0
-    // TODO
+    float OffSet[4];
+    float GpPos[4];
+    ccParticleGenerator *gp;
+
+    if ( actCount == 30 )
+    {
+        ccVu0ClearVector( OffSet );
+        OffSet[1] = -700.0f;
+        OffSet[2] = 1500.0f;
+        sceVu0AddVector( GpPos, OffSet, pos );
+        gp = new ccParticleGenerator( &KyviaGenerator[12], &KyviaGeneratorForceField[21], &KyviaGeneratorForceField[20], 0, 0 );
+        sceVu0CopyVector( gp->pos, GpPos );
+        gp->distSW = 0;
+        startParticleGenerator( gp );
+    }
+    if ( actCount == 50 )
+    {
+        ccVu0ClearVector( OffSet );
+        OffSet[1] = -700.0f;
+        OffSet[2] = 1500.0f;
+        sceVu0AddVector( GpPos, OffSet, pos );
+        gp = new ccParticleGenerator( &KyviaGenerator[13], &KyviaGeneratorForceField[2], 0, 0, 0 );
+        sceVu0CopyVector( gp->pos, GpPos );
+        gp->distSW = 0;
+        startParticleGenerator( gp );
+        gp = new ccParticleGenerator( &KyviaGenerator[14], &KyviaGeneratorForceField[2], 0, 0, 0 );
+        sceVu0CopyVector( gp->pos, GpPos );
+        gp->distSW = 0;
+        startParticleGenerator( gp );
+    }
+    if ( actCount == 170 )
+    {
+        ccVu0ClearVector( OffSet );
+        OffSet[1] = -700.0f;
+        OffSet[2] = 1500.0f;
+        sceVu0AddVector( GpPos, OffSet, pos );
+        gp = new ccParticleGenerator( &KyviaGenerator[15], &KyviaGeneratorForceField[22], 0, 0, 0 );
+        sceVu0CopyVector( gp->pos, GpPos );
+        gp->distSW = 0;
+        startParticleGenerator( gp );
+        gp = new ccParticleGenerator( &KyviaGenerator[16], &KyviaGeneratorForceField[21], &KyviaGeneratorForceField[20], 0, 0 );
+        sceVu0CopyVector( gp->pos, GpPos );
+        gp->distSW = 0;
+        startParticleGenerator( gp );
+        gp = new ccParticleGenerator( &KyviaGenerator[16], &KyviaGeneratorForceField[20], 0, 0, 0 );
+        sceVu0CopyVector( gp->pos, GpPos );
+        gp->distSW = 0;
+        startParticleGenerator( gp );
+    }
 }
 #endif
 
@@ -2519,14 +2564,96 @@ ccBossKyvia04::BIGMegidFlame
 #ifdef NON_MATCHING // 004db940 BIGMegidFlame__13ccBossKyvia04Fv
 void ccBossKyvia04::BIGMegidFlame()
 {
-    ccParticleGenerator *gp;                 // s0
-    float GpPos[4];                          // sp+160
-    float TogetPos[4];                       // sp+144
-    float megidMat[4][4];                    // sp+80
-    float megidPos[4];                       // sp+64
-    float megidView[4];                      // sp+48
-    unsigned int abgr;                       // v0
-    // TODO
+    unsigned int abgr;
+    float megidView[4];
+    float megidPos[4];
+    float megidMat[4][4];
+    float TogetPos[4];
+    float GpPos[4];
+    ccParticleGenerator *gp;
+
+    switch ( actProccess )
+    {
+    case 0:
+        actProccess++;
+        ccRequestBossStream( ccMenu, 105, 0 );
+        break;
+    case 1:
+        if ( ccMenu->CheckMenuType() == -1 )
+        {
+            actProccess++;
+            scFadeDef->EntryFlash( 50, 0x80ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+            bossCam->SetMode( 5, 0.0f, 0, 0 );
+            ccVu0ClearVector( megidPos );
+            ccVu0ClearVector( megidView );
+            sceVu0UnitMatrix( megidMat );
+            megidView[1] = -700.0f;
+            megidView[2] = 1200.0f;
+            megidPos[1] = -4000.0f;
+            megidPos[2] = 1400.0f;
+            bossCam->SetFreeCamPosView( megidPos, megidView );
+            ccSetBossBlurColor( bossBlur, 0x70808080 );
+            ccSetBossBlurScale( bossBlur, 1.02f );
+            LockPlayer( 0 );
+            if ( FightFlg )
+            {
+                ccVu0ClearVector( TogetPos );
+                TogetPos[1] = -1700.0f;
+                TogetPos[2] = 1000.0f;
+                TogetherCharPos( TogetPos, 0 );
+            }
+        }
+        break;
+    case 2:
+        actCount++;
+        if ( actCount == 90 )
+        {
+            actProccess++;
+        }
+        if ( actCount == 10 )
+        {
+            ccVu0ClearVector( GpPos );
+            GpPos[1] = -700.0f;
+            GpPos[2] = 1200.0f;
+            gp = new ccParticleGenerator( &KyviaGenerator[20], &KyviaGeneratorForceField[22], 0, 0, 0 );
+            sceVu0CopyVector( gp->pos, GpPos );
+            gp->distSW = 0;
+            startParticleGenerator( gp );
+            GpPos[1] = -400.0f;
+            GpPos[2] = 1800.0f;
+            gp = new ccParticleGenerator( &KyviaGenerator[21], &KyviaGeneratorForceField[22], &KyviaGeneratorForceField[26], &KyviaGeneratorForceField[27], 0 );
+            sceVu0CopyVector( gp->pos, GpPos );
+            gp->distSW = 0;
+            startParticleGenerator( gp );
+            gp = new ccParticleGenerator( &KyviaGenerator[22], &KyviaGeneratorForceField[22], &KyviaGeneratorForceField[26], &KyviaGeneratorForceField[27], 0 );
+            sceVu0CopyVector( gp->pos, GpPos );
+            gp->distSW = 0;
+            startParticleGenerator( gp );
+            ccBossSkillDamage( SlaveCore, ccPartyManager.memberChar[0], 55 );
+        }
+        break;
+    case 3:
+        abgr = bossBlur->m_abgr;
+        if ( !( DefaultARGB < abgr ) && anmStatus )
+        {
+            ccSetBossBlurScale( bossBlur, 1.0f );
+            ccSetBossBlurColor( bossBlur, DefaultARGB );
+            ChangeAction( 0, 1, 4 );
+            UnlockPlayer();
+            bossCam->SetMode( 6, 0.0f, 0, 0 );
+            if ( FightFlg )
+            {
+                SlaveCore->EndFadeEX();
+            }
+            actProccess++;
+        }
+        else if ( DefaultARGB < abgr )
+        {
+            abgr -= 0x1000000;
+            ccSetBossBlurColor( bossBlur, abgr );
+        }
+        break;
+    }
 }
 #endif
 
