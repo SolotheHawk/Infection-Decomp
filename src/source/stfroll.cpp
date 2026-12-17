@@ -890,20 +890,65 @@ void ccThStaffRollLine::StopChar( int n )
 ccThStaffRollLine::Build
 ================
 */
-#ifdef NON_MATCHING // 00413e50 Build__17ccThStaffRollLineFv OPEN: unwritten (empty body): not attempted in this pass
 void ccThStaffRollLine::Build()
 {
-    char tmpBuffer[46];                      // sp+96
-    int index;                               // s0
-    int bytes;                               // v0
-    int x;                                   // v0
-    int len;                                 // v0
-    ccSRData *data;                          // v0
-    LINKELEMENT_T *link;                     // v0
-    char *buffer;                            // v0
-    // TODO
+    char tmpBuffer[46];
+    int index;
+    int bytes;
+    int x;
+    int len;
+    char *buffer;
+    LINKELEMENT_T *link;
+    ccSRData *data;
+
+    buffer = m_strBuild;
+    link = m_linkRoot;
+    memset( buffer, 0, 45 );
+    if ( !link )
+    {
+        return;
+    }
+    while ( link )
+    {
+        memset( tmpBuffer, 0, 46 );
+        data = link->data;
+        index = data->x;
+        ccTransCode2Name( (unsigned char *)tmpBuffer, (unsigned char *)data->str, 44 );
+        tmpBuffer[44] = 0;
+        memset( link->convertBuffer, 0, 45 );
+        len = strlen( tmpBuffer );
+        if ( index == -1 )
+        {
+            index = ( 41 - len ) / 2;
+        }
+        else if ( index == -2 )
+        {
+            index = 42 - len;
+        }
+        else if ( index <= 0 )
+        {
+            index = 1;
+        }
+        else if ( index >= 42 )
+        {
+            goto skip;
+        }
+        bytes = len;
+        if ( index + len > 42 )
+        {
+            bytes = 42 - index;
+        }
+        memcpy( buffer + index, tmpBuffer, bytes );
+        memcpy( link->convertBuffer, tmpBuffer, bytes );
+skip:
+        x = index * 12;
+        link->x = x;
+        link->y = m_y;
+        link = link->next;
+    }
+    buffer[44] = 0;
+    memcpy( m_strStop, buffer, 45 );
 }
-#endif
 
 /*
 ================
