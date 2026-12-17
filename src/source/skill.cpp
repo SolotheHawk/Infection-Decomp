@@ -772,7 +772,6 @@ int ccSkillHold( ccChar *attacker, ccChar *target, int skillID )
 ccSkillHold
 ================
 */
-#ifdef NON_MATCHING // 005752b0 ccSkillHold__FP6ccCharP6ccCharP12ccSkillParam OPEN: 127 of 129 words, size/frame: retail keeps cmnd->base in an extra saved register (s5) loaded before the InnerProduct call and reads width after sqrtf; mine reloads it after the call, so the frame is 16 bytes smaller
 int ccSkillHold( ccChar *attacker, ccChar *target, ccSkillParam *skillParam )
 {
     struct S
@@ -842,7 +841,6 @@ int ccSkillHold( ccChar *attacker, ccChar *target, ccSkillParam *skillParam )
     ccSys->spadAdrs = (unsigned int)s;
     return result;
 }
-#endif
 
 /*
 ================
