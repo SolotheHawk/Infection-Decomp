@@ -1586,7 +1586,6 @@ void ccBossKyvia04::SetBPos()
 ccBossKyvia04::HandAtk
 ================
 */
-#ifdef NON_MATCHING // 004d6250 HandAtk__13ccBossKyvia04Fv
 void ccBossKyvia04::HandAtk()
 {
     int view;
@@ -1598,9 +1597,19 @@ void ccBossKyvia04::HandAtk()
     switch ( actProccess )
     {
     case 0:
-        if ( SlaveCore->CoreState == 0 && SlaveCore->GetActNum() != 0 )
+        if ( !FightFlg )
         {
-            SlaveCore->SetCoreState( 8 );
+            if ( SlaveCore->CoreState == 0 && SlaveCore->GetActNum() != 0 )
+            {
+                SlaveCore->SetCoreState( 8 );
+                actProccess++;
+                ccStartBossBlur( bossBlur );
+                ccSetBossBlurColor( bossBlur, DefaultARGB );
+                LockPlayer( 0 );
+            }
+        }
+        else
+        {
             actProccess++;
             ccStartBossBlur( bossBlur );
             ccSetBossBlurColor( bossBlur, DefaultARGB );
@@ -1608,19 +1617,30 @@ void ccBossKyvia04::HandAtk()
         }
         break;
     case 1:
-        if ( SlaveCore->CoreState == 6 )
+        if ( !FightFlg )
+        {
+            if ( SlaveCore->CoreState == 6 )
+            {
+                actProccess++;
+            }
+        }
+        else
         {
             actProccess++;
         }
         break;
     case 2:
-        if ( DiscLV != DiscMaxLV )
+        switch ( DiscLV )
         {
-            bossCam->SetMode( 3, 4500.0f, 0, 0 );
-        }
-        else
-        {
-            bossCam->SetMode( 3, 3500.0f, 0, 0 );
+        case 1:
+            bossCam->SetMode( 3, ccGetDist( pos, DiscPos ) + 2000.0f, 0, 0 );
+            break;
+        case 2:
+            bossCam->SetMode( 3, ccGetDist( pos, DiscPos ) + 2000.0f, 0, 0 );
+            break;
+        case 3:
+            bossCam->SetMode( 3, ccGetDist( pos, DiscPos ) + 2000.0f, 0, 0 );
+            break;
         }
         actProccess++;
         break;
@@ -1642,8 +1662,9 @@ void ccBossKyvia04::HandAtk()
         ccVu0ClearVector( tmpPOS );
         cameraGetPos( tesPOS, camID );
         cameraGetRot( tesDIRC, camID );
-        tmpPOS[0] = -110.0f;
-        tmpPOS[1] = -2200.0f;
+        tmpPOS[0] = 0.0f;
+        tmpPOS[1] = -2900.0f;
+        tmpPOS[2] = -300.0f;
         sceVu0RotMatrixZ( mat, mat, tesDIRC[2] );
         sceVu0ApplyMatrix( tmpPOS, mat, tmpPOS );
         tesDIRC[0] = 0.0f;
@@ -1704,7 +1725,7 @@ void ccBossKyvia04::HandAtk()
                 ch = ccPartyManager.memberChar[i];
                 if ( ccCheckTarget( ch ) && ch->HP > 0 )
                 {
-                    ccBossSkillDamage( CORE_THIS, ch, 36 );
+                    ccBossSkillDamage( CORE_THIS, ch, 44 );
                 }
             }
             ccSeOn3DNote( 56, DiscPos, 72 );
@@ -1739,15 +1760,23 @@ void ccBossKyvia04::HandAtk()
         }
         break;
     case 7:
-        if ( anmStatus && SlaveCore->FadeCheck() )
+        if ( !FightFlg )
         {
+            if ( SlaveCore->FadeCheck() )
+            {
+                ChangeAction( 0, 1, 4 );
+                UnlockPlayer();
+            }
+        }
+        else
+        {
+            SlaveCore->EndFadeEX();
             ChangeAction( 0, 1, 4 );
             UnlockPlayer();
         }
         break;
     }
 }
-#endif
 
 /*
 ================
