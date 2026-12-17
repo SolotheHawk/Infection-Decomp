@@ -639,13 +639,104 @@ void ccChar::ClearConditionEffect()
 ccChar::CheckCharAttribute
 ================
 */
-#ifdef NON_MATCHING // 005701d0 CheckCharAttribute__6ccCharFi
+#ifdef NON_MATCHING // 005701d0 CheckCharAttribute__6ccCharFi OPEN: 8 of 135 words, register/schedule: retail keeps the base pointer in a0 and the type in v1 (mine swaps them)
 int ccChar::CheckCharAttribute( int flag )
 {
-    int an;                                  // v0
-    int mn;                                  // a1
-    ccAttribute *att;                        // a0
-    // TODO
+    ccAttribute *att;
+    int mn;
+    int an;
+
+    if ( base->type & 0x4 )
+    {
+        att = &ccGetCharParam( base->id )->elm.attribute;
+    }
+    else if ( base->type & 0x60 )
+    {
+        att = &ccGetEnemyParam( base->id )->elm.attribute;
+    }
+    else if ( base->type & 0x80 )
+    {
+        att = &ccGetBossParam( base->id )->elm.attribute;
+    }
+    else
+    {
+        return -1;
+    }
+    mn = att->soil;
+    an = 2;
+    if ( mn < att->water )
+    {
+        mn = att->water;
+        an = 3;
+    }
+    else if ( mn == att->water )
+    {
+        an = -1;
+    }
+    if ( mn < att->fire )
+    {
+        mn = att->fire;
+        an = 4;
+    }
+    else if ( mn == att->fire )
+    {
+        an = -1;
+    }
+    if ( mn < att->wind )
+    {
+        mn = att->wind;
+        an = 5;
+    }
+    else if ( mn == att->wind )
+    {
+        an = -1;
+    }
+    if ( mn < att->thunder )
+    {
+        mn = att->thunder;
+        an = 6;
+    }
+    else if ( mn == att->thunder )
+    {
+        an = -1;
+    }
+    if ( mn < att->dark )
+    {
+        mn = att->dark;
+        an = 7;
+    }
+    else if ( mn == att->dark )
+    {
+        an = -1;
+    }
+    if ( an >= 0 && flag )
+    {
+        if ( an == 2 )
+        {
+            an = 5;
+        }
+        else if ( an == 5 )
+        {
+            an = 2;
+        }
+        else if ( an == 3 )
+        {
+            an = 4;
+        }
+        else if ( an == 4 )
+        {
+            an = 3;
+        }
+        else if ( an == 6 )
+        {
+            an = 7;
+        }
+        else if ( an == 7 )
+        {
+            an = 6;
+        }
+    }
+    return an;
 }
 #endif
 
