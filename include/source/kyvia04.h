@@ -79,7 +79,7 @@ public:
     void Skill_Atk();
     void MegidFlame();
     void HellE_Atk();
-    void Kyvia_HellE_Damage( ccChar *target );
+    static void Kyvia_HellE_Damage( ccChar *target );
     static int KyviaMagicDamage( float * );
     int EntrySlave( int sn, int on );
     void ThunderDmg();

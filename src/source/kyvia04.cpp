@@ -1145,14 +1145,89 @@ ccBossKyvia04::KyviaScene
 #ifdef NON_MATCHING // 004d4c10 KyviaScene__13ccBossKyvia04Fv
 int ccBossKyvia04::KyviaScene()
 {
-    ccParticleGenerator *gp;                 // s0
-    ccDummyPosChunk *dmy;                    // v0
-    // ccDummyPosChunk *dmy;                    // v0 (listed again: an inner block's local of the same name)
-    float dummypos[4];                       // sp+96
-    float OffSetPos[4];                      // sp+80
-    float cPos[4];                           // sp+64
-    float cView[4];                          // sp+48
-    // TODO
+    float cView[4];
+    float cPos[4];
+    float OffSetPos[4];
+    float dummypos[4];
+
+    if ( WaitDiscCount % 40 == 0 )
+    {
+        ccSeOn( 232 );
+    }
+    if ( WaitDiscCount == 10 )
+    {
+        SwitchGateOFF( DiscLV );
+    }
+    if ( WaitDiscCount == 30 )
+    {
+        ccDummyPosChunk *dmy;
+
+        ccVu0ClearVector( OffSetPos );
+        ccVu0ClearVector( dummypos );
+        ccVu0ClearVector( cView );
+        ccVu0ClearVector( cPos );
+        OffSetPos[1] = -700.0f;
+        OffSetPos[2] = 1100.0f;
+        dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+        sceVu0AddVector( dummypos, dummypos, OffSetPos );
+        dummypos[3] = 1.0f;
+        sceVu0CopyVector( cView, dummypos );
+        ccVu0ClearVector( OffSetPos );
+        OffSetPos[1] = -2000.0f;
+        OffSetPos[2] = 100.0f;
+        sceVu0AddVector( cPos, cView, OffSetPos );
+        ccSetBossBlurScale( bossBlur, 1.02f );
+        ccSetBossBlurColor( bossBlur, ExARGB );
+        bossCam->SetMode( 5, 0.0f, 0, 0 );
+        bossCam->SetFreeCamPosView( cPos, cView );
+    }
+    if ( WaitDiscCount >= 40 )
+    {
+
+        ccVu0ClearVector( OffSetPos );
+        ccVu0ClearVector( cPos );
+        sceVu0CopyVector( cPos, bossCam->CamPos );
+        if ( WaitDiscCount < 155 )
+        {
+            OffSetPos[1] = 5.0f;
+        }
+        else
+        {
+            OffSetPos[1] = 3.0f;
+        }
+        sceVu0AddVector( cPos, cPos, OffSetPos );
+        if ( bossCam->ResetFlg == 5 )
+        {
+            sceVu0CopyVector( bossCam->CamPos, cPos );
+        }
+    }
+    if ( WaitDiscCount == 155 )
+    {
+        ccParticleGenerator *gp;
+        ccDummyPosChunk *dmy;
+
+        ccVu0ClearVector( OffSetPos );
+        ccVu0ClearVector( dummypos );
+        ccVu0ClearVector( cView );
+        ccVu0ClearVector( cPos );
+        OffSetPos[1] = -700.0f;
+        OffSetPos[2] = 1100.0f;
+        dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+        sceVu0AddVector( dummypos, dummypos, OffSetPos );
+        dummypos[3] = 1.0f;
+        gp = new ccParticleGenerator( &KyviaGenerator[27], &KyviaGeneratorForceField[7], &KyviaGeneratorForceField[25], 0, 0 );
+        sceVu0CopyVector( gp->pos, dummypos );
+        gp->distSW = 0;
+        startParticleGenerator( gp );
+        anm->SetAnm( ccsc, "ANM_ex04act0", 0 );
+    }
+    if ( WaitDiscCount == 280 )
+    {
+        ccSetBossBlurColor( bossBlur, DefaultARGB );
+        bossCam->SetMode( 6, 0.0f, 0, 0 );
+        return 1;
+    }
+    return 0;
 }
 #endif
 
@@ -1458,10 +1533,31 @@ ccBossKyvia04::Kyvia_HellE_Damage
 #ifdef NON_MATCHING // 004d5c00 Kyvia_HellE_Damage__13ccBossKyvia04FP6ccChar
 void ccBossKyvia04::Kyvia_HellE_Damage( ccChar *target )
 {
-    int i;                                   // s0
-    int Damage;                              // v0
-    ccChar *ch;                              // v0
-    // TODO
+    int i;
+    int Damage;
+    ccChar *ch;
+
+    for ( i = 0; i < 3; i++ )
+    {
+        ch = ccPartyManager.memberChar[i];
+        if ( ccCheckTarget( ch ) && ch->HP > 0 )
+        {
+            if ( ch == target )
+            {
+                Damage = ch->HP * 0.8;
+            }
+            else
+            {
+                Damage = ch->HP * 0.4;
+            }
+            if ( Damage <= 400 )
+            {
+                Damage = 400;
+            }
+            ch->EntryAffect( KYVIATHIS, 1, Damage, 0, 0 );
+        }
+    }
+    KYVIATHIS->actProccess = 5;
 }
 #endif
 
