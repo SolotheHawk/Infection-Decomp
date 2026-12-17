@@ -574,8 +574,28 @@ ccBossKyvia04::Move
 #ifdef NON_MATCHING // 004d2f20 Move__13ccBossKyvia04Fv
 void ccBossKyvia04::Move()
 {
-    float spd;                               // sp+48
-    // TODO
+    float spd;
+
+    ccTransPosW2P( posP, pos );
+    spd = moveSpd;
+    if ( spd != 0.0f )
+    {
+        posP[0] += spd * sinf( moveDirc );
+        posP[1] -= spd * cosf( moveDirc );
+    }
+    sceVu0AddVector( posP, posP, moveVector );
+    ccTransPosP2W( pos, posP );
+    bodyHit.SetHitSW( bodyHitSW );
+    if ( bodyHitSW )
+    {
+        sceVu0CopyVector( bodyHit.pos, pos );
+        if ( bodyHit.CollisionDetection() )
+        {
+            sceVu0AddVector( pos, pos, bodyHit.offset );
+            sceVu0AddVector( posP, posP, bodyHit.offset );
+            sceVu0CopyVector( bodyHit.pos, pos );
+        }
+    }
 }
 #endif
 
@@ -689,16 +709,31 @@ ccBossKyvia04::Think
 #ifdef NON_MATCHING // 004d33d0 Think__13ccBossKyvia04Fv
 void ccBossKyvia04::Think()
 {
+    if ( WallGpFlg )
+    {
+        InitWallGpStart();
+    }
     AFcou++;
     if ( AFcou > AFtiming )
     {
         AFcou = 0;
     }
     CheckDiscMove();
+    DeadCheck();
     switch ( actNum )
     {
     case 0:
-        SwitchActionPattern();
+        if ( !checkPartyAnnihilation() && !compulsionGameOver )
+        {
+            if ( FightFlg )
+            {
+                KyviaSwitchActionPattern();
+            }
+            else
+            {
+                SwitchActionPattern();
+            }
+        }
         break;
     case 1:
     case 2:
@@ -708,6 +743,8 @@ void ccBossKyvia04::Think()
     case 6:
     case 20:
     case 21:
+    case 22:
+    case 23:
     case 11:
     case 12:
     case 13:
@@ -743,7 +780,12 @@ ccBossKyvia04::DeadCheck
 #ifdef NON_MATCHING // 004d3e40 DeadCheck__13ccBossKyvia04Fv
 void ccBossKyvia04::DeadCheck()
 {
-    // TODO
+    if ( FightFlg && LiveFlg && SlaveCore->HP == 0 && !checkPartyAnnihilation() && !compulsionGameOver )
+    {
+        ccClearSpcCondition();
+        ChangeAction( 14, 2, 4 );
+        LiveFlg = 0;
+    }
 }
 #endif
 
@@ -1124,13 +1166,44 @@ ccBossKyvia04::KyviaRndTarget
 #ifdef NON_MATCHING // 004d5290 KyviaRndTarget__13ccBossKyvia04Fv
 ccChar *ccBossKyvia04::KyviaRndTarget()
 {
-    int n;                                   // a0
-    ccChar *pc;                              // v0
-    int CharFlg;                             // v0
-    int num;                                 // s0
-    int Retake;                              // s2
-    ccChar *target;                          // v0
-    // TODO
+    ccChar *target;
+    int CharFlg;
+    int Retake;
+    int n;
+    ccChar *pc;
+    int num;
+
+    Retake = 0;
+    num = 0;
+    for ( pc = cmndPcRoot; pc; pc = pc->cmndLink )
+    {
+        num++;
+    }
+    while ( 1 )
+    {
+        CharFlg = abs( ccRand() % 15 );
+        target = SelectTarget( CharFlg, 999999.0f );
+        if ( Retake > 0 && !target )
+        {
+            Retake--;
+            ccInitRand();
+            continue;
+        }
+        break;
+    }
+    if ( ( Retake <= 0 && !target ) || target->HP == 0 )
+    {
+        pc = cmndPcRoot;
+        for ( n = 0; n < num; n++ )
+        {
+            if ( pc->HP > 0 )
+            {
+                return pc;
+            }
+            pc = pc->cmndLink;
+        }
+    }
+    return target;
 }
 #endif
 
@@ -1142,7 +1215,11 @@ ccBossKyvia04::CheckCorePoint
 #ifdef NON_MATCHING // 004d53d0 CheckCorePoint__13ccBossKyvia04Fv
 int ccBossKyvia04::CheckCorePoint()
 {
-    // TODO
+    if ( DiscLV < CoreLvCount || ccGetDist( DiscPos, CoreAppearPos[CoreLvCount] ) >= 250.0f )
+    {
+        return 0;
+    }
+    return 1;
 }
 #endif
 
@@ -1154,7 +1231,39 @@ ccBossKyvia04::SwitchGateON
 #ifdef NON_MATCHING // 004d5460 SwitchGateON__13ccBossKyvia04Fi
 void ccBossKyvia04::SwitchGateON( int gateNum )
 {
-    // TODO
+    switch ( gateNum )
+    {
+    case 1:
+            ( (EVENTAREAB8 *)worldman->eventmap )->HitDisable( 0 );
+            WallGp[0]->SetPause( 1 );
+            WallGp2[0]->SetPause( 1 );
+            WallGp[1]->SetPause( 0 );
+            WallGp2[1]->SetPause( 0 );
+            CoreAppGp[1]->SetPause( 0 );
+            CoreAppGp2[1]->SetPause( 0 );
+        break;
+    case 2:
+            ( (EVENTAREAB8 *)worldman->eventmap )->HitDisable( 1 );
+            WallGp[1]->SetPause( 1 );
+            WallGp2[1]->SetPause( 1 );
+            WallGp[2]->SetPause( 0 );
+            WallGp2[2]->SetPause( 0 );
+            CoreAppGp[2]->SetPause( 0 );
+            CoreAppGp2[2]->SetPause( 0 );
+        break;
+    case 3:
+            ( (EVENTAREAB8 *)worldman->eventmap )->HitDisable( 2 );
+            WallGp[2]->SetPause( 1 );
+            WallGp2[2]->SetPause( 1 );
+            WallGp[3]->SetPause( 0 );
+            if ( WallGp2[3] )
+            {
+                WallGp2[3]->SetPause( 0 );
+            }
+            CoreAppGp[3]->SetPause( 0 );
+            CoreAppGp2[3]->SetPause( 0 );
+        break;
+    }
 }
 #endif
 
@@ -1166,7 +1275,33 @@ ccBossKyvia04::SwitchGateOFF
 #ifdef NON_MATCHING // 004d5730 SwitchGateOFF__13ccBossKyvia04Fi
 void ccBossKyvia04::SwitchGateOFF( int gateNum )
 {
-    // TODO
+    switch ( gateNum )
+    {
+    case 2:
+            ( (EVENTAREAB8 *)worldman->eventmap )->HitEnable( 0 );
+            WallGp[0]->SetPause( 0 );
+            WallGp2[0]->SetPause( 0 );
+        break;
+    case 3:
+            ( (EVENTAREAB8 *)worldman->eventmap )->HitEnable( 1 );
+            WallGp[1]->SetPause( 0 );
+            WallGp2[1]->SetPause( 0 );
+            WallGp[0]->ParticleKill();
+            WallGp2[0]->ParticleKill();
+        break;
+    case 4:
+            ( (EVENTAREAB8 *)worldman->eventmap )->HitEnable( 2 );
+            WallGp[2]->SetPause( 0 );
+            WallGp2[2]->SetPause( 0 );
+            WallGp[1]->ParticleKill();
+            WallGp2[1]->ParticleKill();
+            WallGp[3]->ParticleKill();
+            if ( WallGp2[3] )
+            {
+                WallGp2[3]->ParticleKill();
+            }
+        break;
+    }
 }
 #endif
 
@@ -1178,15 +1313,43 @@ ccBossKyvia04::TogetherCharPos
 #ifdef NON_MATCHING // 004d5910 TogetherCharPos__13ccBossKyvia04FPfi
 void ccBossKyvia04::TogetherCharPos( float *Pos, int ExFlg )
 {
-    int i;                                   // s0
-    unsigned char OnFlg;                     // v0
-    float rot;                               // $f20
-    float Mat[4][4];                         // sp+144
-    float TempPos[4];                        // sp+128
-    float TogetPos[4];                       // sp+112
-    float Offset[4];                         // sp+96
-    ccChar *ch;                              // v0
-    // TODO
+    float Offset[4];
+    float TempPos[4];
+    float TogetPos[4];
+    float Mat[4][4];
+    float rot;
+    unsigned char OnFlg = 0; // the debug info records it; nothing reads it
+    int i;
+    ccChar *ch;
+
+    for ( i = 0; i < 3; i++ )
+    {
+        ch = ccPartyManager.memberChar[i];
+        if ( ccCheckTarget( ch ) )
+        {
+            ccVu0ClearVector( Offset );
+            sceVu0UnitMatrix( Mat );
+            rot = ccRandF( fPI );
+            if ( ExFlg == 0 )
+            {
+                Offset[1] = -150.0f;
+            }
+            else if ( ExFlg == 1 )
+            {
+                Offset[1] = 15.0f;
+            }
+            else if ( ExFlg == 2 )
+            {
+                Offset[1] = 15.0f;
+            }
+            sceVu0CopyVector( TogetPos, ch->pos );
+            Pos[2] = TogetPos[2];
+            sceVu0RotMatrixZ( Mat, Mat, rot );
+            sceVu0ApplyMatrix( Offset, Mat, Offset );
+            sceVu0AddVector( TempPos, Offset, Pos );
+            sceVu0CopyVector( ch->pos, TempPos );
+        }
+    }
 }
 #endif
 

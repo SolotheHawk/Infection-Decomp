@@ -30,6 +30,8 @@ public:
     void *Generate();
     // invented name: ties the generator to a position (retail inlines it in kyviaCore::ActionStart)
     void SyncPos( float *p ) { syncPosType = 0; syncPos = p; }
+    // invented name: pauses or resumes the generator (retail inlines it in ccBossKyvia04::SwitchGateON/OFF)
+    void SetPause( int f ) { pauseFlag = f; }
 
     ccParticleGeneratorParam *param;             // 0x00
     unsigned char distSW : 1;                    // 0x04
