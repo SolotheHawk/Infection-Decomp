@@ -262,6 +262,8 @@ void ccChar::ClearCondition( ccEnemyParam *ep )
     ep->PPcount = 0;
 }
 
+static ccStoreCondition storeCondition[18];
+
 /*
 ================
 ccStoreSpcCondition
@@ -292,28 +294,52 @@ void ccStoreSpcCondition()
 ccStoreSpcConditionOne
 ================
 */
-#ifdef NON_MATCHING // 0056ccd0 ccStoreSpcConditionOne__FP6ccChar
 void ccStoreSpcConditionOne( ccChar *ch )
 {
-    int i;                                   // v0
-    ccSpcParam *param;                       // v0
-    ccStoreCondition *con;                   // t0
-    // TODO
+    int i;
+    ccSpcParam *param;
+    ccStoreCondition *con;
+
+    con = storeCondition;
+    param = (ccSpcParam *)ch->personality;
+    i = ch->base->id;
+    con[i].condition = ch->condition;
+    storeCondition[i].temp = param->temp;
+    storeCondition[i].time = param->time;
+    storeCondition[i].HP = ch->HP;
+    storeCondition[i].SP = ch->SP;
+    storeCondition[i].maxHP = ch->maxHP;
+    storeCondition[i].maxSP = ch->maxSP;
+    storeCondition[i].conditionNum = ch->conditionNum;
 }
-#endif
 
 /*
 ================
 ccRestoreSpcCondition
 ================
 */
-#ifdef NON_MATCHING // 0056cfc0 ccRestoreSpcCondition__FP6ccChar
+#ifdef NON_MATCHING // 0056cfc0 ccRestoreSpcCondition__FP6ccChar OPEN: 5 of 207 words, register/schedule: retail holds the constant 1 in a1 and game->field in a2, mine swaps them
 void ccRestoreSpcCondition( ccChar *ch )
 {
-    ccSpcParam *param;                       // v0
-    ccStoreCondition *con;                   // a3
-    int i;                                   // v0
-    // TODO
+    ccSpcParam *param;
+    ccStoreCondition *con;
+    int i;
+
+    if ( !( game->area == 1 && game->field == 13 && saveData->eventStatus[39] == 1 )
+        && game->area != 0 && game->areaPrev != -1 )
+    {
+        con = storeCondition;
+        i = ch->base->id;
+        param = (ccSpcParam *)ch->personality;
+        ch->condition = con[i].condition;
+        param->temp = storeCondition[i].temp;
+        param->time = storeCondition[i].time;
+        ch->HP = storeCondition[i].HP;
+        ch->SP = storeCondition[i].SP;
+        ch->maxHP = storeCondition[i].maxHP;
+        ch->maxSP = storeCondition[i].maxSP;
+        ch->conditionNum = storeCondition[i].conditionNum;
+    }
 }
 #endif
 
