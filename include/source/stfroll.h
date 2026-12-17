@@ -43,6 +43,22 @@ public:
     void DrawBackShadow( ccMask * );
     void ClearLink();
     void DrawFix();
+    // invented name: whether every character of the line has stopped (retail inlines it in _Random)
+    bool IsAllStopped()
+    {
+        char *p = m_stopFlgTbl;
+        int n = 44;
+
+        while ( n-- )
+        {
+            if ( *p == 0 )
+            {
+                return false;
+            }
+            p++;
+        }
+        return true;
+    }
 
     ccKanji *m_kanji;                            // 0x00
     ccLayer *m_setLayer;                         // 0x04

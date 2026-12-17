@@ -5,6 +5,7 @@
 #include "source/mcard.h"
 #include "source/sdmng.h"
 #include "source/sndlib.h"
+#include "source/calc.h"
 #include "source/world_man.h"
 #include "string.h"
 #include "stdlib.h"
@@ -371,27 +372,122 @@ void ccThStaffRollCtrl::BuildPage( int page )
 }
 #endif
 
+// invented name: fills a line buffer with random printable characters, '#' and '%' replaced
+static inline void _MakeRandomString( char *buffer )
+{
+    int i;
+
+    for ( i = 0; i < 44; i++ )
+    {
+        buffer[i] = abs( ccRand() ) % 94 + 33;
+        if ( buffer[i] == '#' )
+        {
+            buffer[i] = '$';
+        }
+        if ( buffer[i] == '%' )
+        {
+            buffer[i] = '&';
+        }
+    }
+    buffer[44] = 0;
+}
+
 /*
 ================
 ccThStaffRollCtrl::_Random
 ================
 */
-#ifdef NON_MATCHING // 00412e50 _Random__17ccThStaffRollCtrlFv OPEN: unwritten (empty body): not attempted in this pass
+#ifdef NON_MATCHING // 00412e50 _Random__17ccThStaffRollCtrlFv OPEN: OPEN: 177 of 240 words, register/schedule: retail masks the inlined all-stopped test with andi 0xff and keeps the line buffer in s4 and loads SetFrame's constants after m_layer, size differs by 4 words
 void ccThStaffRollCtrl::_Random()
 {
-    int allStop;                             // s4
-    int stopNum;                             // s3
-    float ay;                                // sp+112
-    float ax;                                // sp+112
-    float cy;                                // sp+112
-    float cx;                                // sp+112
-    float h;                                 // sp+112
-    float w;                                 // sp+112
-    float t;                                 // $f20
-    char *lineBuffer;                        // v0
-    int i;                                   // s2
-    ccThStaffRollLine *line;                 // s1
-    // TODO
+    ccThStaffRollLine *line;
+    int i;
+    char *lineBuffer;
+    float t;
+    float w;
+    float h;
+    float cx;
+    float cy;
+    float ax;
+    float ay;
+    int stopNum;
+    int allStop;
+
+    line = m_lineTbl;
+    lineBuffer = m_lineBuffer;
+    t = m_transparency;
+    w = m_w;
+    h = m_h;
+    cx = m_cx;
+    cy = m_cy;
+    ax = m_ax;
+    ay = m_ay;
+    ax -= 5.0f / SR_RND_FADEIN_TIME;
+    ay -= 5.0f / SR_RND_FADEIN_TIME;
+    if ( ax < 1.0f )
+    {
+        ax = 1.0f;
+    }
+    if ( ay < 1.0f )
+    {
+        ay = 1.0f;
+    }
+    m_ax = ax;
+    m_ay = ay;
+    t += 1.0f / SR_RND_FADEIN_TIME;
+    if ( t > 1.0f )
+    {
+        t = 1.0f;
+    }
+    m_transparency = t;
+    m_layer->view->SetFrame( 0, 0, w, h, cx, cy, ax, ay );
+    for ( i = 0; i < 19; i++ )
+    {
+        _MakeRandomString( lineBuffer );
+        line->m_transparency = t;
+        line->Draw( lineBuffer );
+        line++;
+    }
+    stopNum = m_stopNumRate;
+    allStop = 1;
+    if ( m_stopTimeRate == m_count - m_prevCount )
+    {
+        m_prevCount = m_count;
+        line = m_lineTbl;
+        for ( i = 0; i < 19; i++ )
+        {
+            if ( !line->IsAllStopped() )
+            {
+                allStop = 0;
+                line->StopChar( stopNum );
+            }
+            line++;
+        }
+    }
+    else if ( m_count + m_stopTimeRate > SR_RND_FADEIN_TIME )
+    {
+        line = m_lineTbl;
+        for ( i = 0; i < 19; i++ )
+        {
+            if ( !line->IsAllStopped() )
+            {
+                line->StopChar( 44 );
+            }
+            line++;
+        }
+        allStop = 1;
+    }
+    m_count++;
+    if ( allStop && t == 1.0f )
+    {
+        ChangeStatus( 1 );
+        line = m_lineTbl;
+        for ( i = 0; i < 19; i++ )
+        {
+            line->Except();
+            line++;
+        }
+    }
 }
 #endif
 
@@ -642,17 +738,42 @@ ccThStaffRollLine::~ccThStaffRollLine()
 ccThStaffRollLine::Draw
 ================
 */
-#ifdef NON_MATCHING // 00413990 Draw__17ccThStaffRollLineFPCc OPEN: unwritten (empty body): not attempted in this pass
 void ccThStaffRollLine::Draw( char const *str )
 {
-    int i;                                   // a0
-    char *viewBuffer;                        // v0
-    char *stopStrBuffer;                     // v0
-    char *stopFlgTbl;                        // v0
-    ccKanji *kanji;                          // s0
-    // TODO
+    ccKanji *kanji;
+    char *stopFlgTbl;
+    char *stopStrBuffer;
+    char *viewBuffer;
+    int i;
+
+    kanji = m_kanji;
+    stopFlgTbl = m_stopFlgTbl;
+    stopStrBuffer = m_strStop;
+    viewBuffer = m_viewBuffer;
+    if ( str )
+    {
+        memcpy( viewBuffer, str, 45 );
+        for ( i = 0; i < 44; i++ )
+        {
+            if ( stopFlgTbl[i] )
+            {
+                if ( stopStrBuffer[i] != 0 && stopStrBuffer[i] != ' ' )
+                {
+                    viewBuffer[i] = stopStrBuffer[i];
+                }
+                else
+                {
+                    stopStrBuffer[i] = str[i];
+                    viewBuffer[i] = stopStrBuffer[i];
+                }
+            }
+        }
+    }
+    SetSpritePosInt( kanji, m_x, m_y );
+    kanji->transp = m_transparency;
+    kanji->Disp( viewBuffer, -1, 1.0f, 1.0f );
+    SetSpriteColor( kanji, 7 );
 }
-#endif
 
 /*
 ================
