@@ -5,6 +5,9 @@
 #include "source/enemy.h"
 #include "source/particle.h"
 #include "source/boss02.h"
+#include "source/spc.h"
+#include "source/personal.h"
+#include "source/gamectrl.h"
 
 /*
 ================
@@ -264,15 +267,25 @@ void ccChar::ClearCondition( ccEnemyParam *ep )
 ccStoreSpcCondition
 ================
 */
-#ifdef NON_MATCHING // 0056cc40 ccStoreSpcCondition__Fv
 void ccStoreSpcCondition()
 {
-    ccChar *ch;                              // v0
-    int id;                                  // v0
-    int i;                                   // s0
-    // TODO
+    ccChar *ch;
+    int id;
+    int i;
+
+    for ( i = 0; i < 18; i++ )
+    {
+        id = ccSpcManager.CheckSpc( i );
+        if ( id >= 0 )
+        {
+            ch = ccSpcManager.registry[id].charPtr;
+            if ( ch )
+            {
+                ccStoreSpcConditionOne( ch );
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -309,17 +322,35 @@ void ccRestoreSpcCondition( ccChar *ch )
 ccClearSpcCondition
 ================
 */
-#ifdef NON_MATCHING // 0056d300 ccClearSpcCondition__Fv
 void ccClearSpcCondition()
 {
-    int df;                                  // s1
-    ccCondition *con;                        // v0
-    ccSpcChar *ch;                           // v0
-    int id;                                  // v0
-    int i;                                   // s0
-    // TODO
+    int i;
+    int df;
+    ccSpcChar *ch;
+    ccCondition *con;
+    int id;
+
+    ccSpcConditionEffectOFF();
+    for ( i = 0; i < 18; i++ )
+    {
+        id = ccSpcManager.CheckSpc( i );
+        if ( id >= 0 )
+        {
+            ch = ccSpcManager.registry[id].charPtr;
+            if ( ch )
+            {
+                con = &ch->condition;
+                df = con->dead;
+                ch->ManualModeAI( 1 );
+                ch->ai->SetRemoteCmd( 0 );
+                ch->noDeathFlag = 1;
+                ccDeleteCmnd( ch );
+                ch->ClearCondition( (ccSpcParam *)ch->personality );
+                con->dead = df;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
