@@ -235,6 +235,17 @@ public:
     float gPos[4];                               // 0xe0
     ccNavi navi;                                 // 0xf0
     ccAIEntry sysMsg;                            // 0x160
+
+    // invented name: retail's inline arms-range test (ccFellow::CheckNote);
+    // a distance of -1 means "use the stored target distance"
+    unsigned char InArmsRange( float dist )
+    {
+        if ( dist == -1.0f )
+        {
+            return distTg <= param->armsRange;
+        }
+        return dist <= param->armsRange;
+    }
 };
 
 class ccAISystem

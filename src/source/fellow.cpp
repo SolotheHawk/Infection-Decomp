@@ -151,17 +151,6 @@ void ccFellow::Action()
 }
 #endif
 
-// invented name: stand-in for an inline ccAI method (personal.h is not this
-// unit's header); distTg stands in when the target distance is -1
-static inline unsigned char InArmsRange( ccAI *a, float dist )
-{
-    if ( dist == -1.0f )
-    {
-        return a->distTg <= a->param->armsRange;
-    }
-    return dist <= a->param->armsRange;
-}
-
 /*
 ================
 ccFellow::CheckNote
@@ -181,7 +170,7 @@ void ccFellow::CheckNote( ccAnmNote *note )
     case 0x8005:
         if ( ccCheckTarget( targetChar ) && targetChar->condition.dead == 0 && targetChar->HP != 0 )
         {
-            if ( InArmsRange( ai, DistanceToTarget( targetChar ) ) )
+            if ( ai->InArmsRange( DistanceToTarget( targetChar ) ) )
             {
                 dmg = CalcBattleDamage( targetChar, skillID, 1.0f, -1 );
                 targetChar->EntryAffect( this, 1, dmg, skillID, 0 );
