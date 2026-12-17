@@ -459,16 +459,65 @@ void ccClearSpcCondition()
 ccChar::CheckLevelUp
 ================
 */
-#ifdef NON_MATCHING // 0056d430 CheckLevelUp__6ccCharFv
 int ccChar::CheckLevelUp()
 {
-    ccCharParamElement *elm;                 // s3
-    ccSpcParam *p;                           // s2
-    ccLevelUpTbl *tbl;                       // s1
-    int c;                                   // s0
-    // TODO
+    int c;
+    ccLevelUpTbl *tbl;
+    ccSpcParam *p;
+    ccCharParamElement *elm;
+
+    c = 0;
+    tbl = &LevelUpParamTbl[base->id];
+    p = (ccSpcParam *)personality;
+    elm = &p->elm;
+    // the bytes need the subtraction spelling (a plain "> 999" compiles to slti)
+    while ( base->exp - 999 > 0 )
+    {
+        base->exp -= 1000;
+        base->level++;
+        ccAddBattleAbility( &elm->battleAbility, &tbl->battleAbility, 999, 0 );
+        ccAddAttribute( &elm->attribute, &tbl->attribute, 999, 0 );
+        ccAddTolerance( &elm->tolerance, &tbl->tolerance, 999, 0 );
+        p->maxHP += tbl->maxHP;
+        p->maxSP += tbl->maxSP;
+        if ( p->maxHP < 1 )
+        {
+            p->maxHP = 1;
+        }
+        if ( p->maxHP > 9999 )
+        {
+            p->maxHP = 9999;
+        }
+        if ( p->maxSP < 1 )
+        {
+            p->maxSP = 1;
+        }
+        if ( p->maxSP > 999 )
+        {
+            p->maxSP = 999;
+        }
+        maxHP = p->maxHP;
+        maxSP = p->maxSP;
+        HP += tbl->maxHP;
+        SP += tbl->maxSP;
+        if ( HP > 9999 )
+        {
+            HP = 9999;
+        }
+        if ( SP > 999 )
+        {
+            SP = 999;
+        }
+        c++;
+        if ( base->level >= 99 )
+        {
+            base->level = 99;
+            base->exp = 0;
+            break;
+        }
+    }
+    return c;
 }
-#endif
 
 /*
 ================
