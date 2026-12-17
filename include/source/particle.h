@@ -32,6 +32,8 @@ public:
     void SyncPos( float *p ) { syncPosType = 0; syncPos = p; }
     // invented name: pauses or resumes the generator (retail inlines it in ccBossKyvia04::SwitchGateON/OFF)
     void SetPause( int f ) { pauseFlag = f; }
+    // invented name: sets the distance switch (retail inlines it in ccBossKyvia04::InitWallGpStart)
+    void SetDistSW( int f ) { distSW = f; }
 
     ccParticleGeneratorParam *param;             // 0x00
     unsigned char distSW : 1;                    // 0x04

@@ -66,7 +66,6 @@ static void ccThKyvia04Delete( void *bs )
 ccThKyvia04
 ================
 */
-#ifdef NON_MATCHING // 004d0cb0 ccThKyvia04__FP6ccTscb
 void ccThKyvia04( ccTscb *tscb )
 {
     ccBossKyvia04 *bs;
@@ -87,7 +86,6 @@ void ccThKyvia04( ccTscb *tscb )
         tscb->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================
@@ -506,7 +504,6 @@ void ccBossKyvia04::DeadKyviaVoice()
 ccBossKyvia04::DeadKyviaCam
 ================
 */
-#ifdef NON_MATCHING // 004d2750 DeadKyviaCam__13ccBossKyvia04Fv
 void ccBossKyvia04::DeadKyviaCam()
 {
     if ( actCount == 60 )
@@ -551,14 +548,12 @@ void ccBossKyvia04::DeadKyviaCam()
         bossCam->SetFreeCamPosView( Atk_vec, LOffset );
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia04::DeadKyviaRipus
 ================
 */
-#ifdef NON_MATCHING // 004d2b80 DeadKyviaRipus__13ccBossKyvia04Fv
 void ccBossKyvia04::DeadKyviaRipus()
 {
     float OffSet[4];
@@ -611,14 +606,12 @@ void ccBossKyvia04::DeadKyviaRipus()
         startParticleGenerator( gp );
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia04::Move
 ================
 */
-#ifdef NON_MATCHING // 004d2f20 Move__13ccBossKyvia04Fv
 void ccBossKyvia04::Move()
 {
     float spd;
@@ -644,14 +637,12 @@ void ccBossKyvia04::Move()
         }
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia04::Main
 ================
 */
-#ifdef NON_MATCHING // 004d3050 Main__13ccBossKyvia04Fv
 void ccBossKyvia04::Main()
 {
     int i;
@@ -746,14 +737,12 @@ void ccBossKyvia04::Main()
         condition.hold = 0;
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia04::Think
 ================
 */
-#ifdef NON_MATCHING // 004d33d0 Think__13ccBossKyvia04Fv
 void ccBossKyvia04::Think()
 {
     if ( WallGpFlg )
@@ -802,29 +791,95 @@ void ccBossKyvia04::Think()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia04::InitWallGpStart
 ================
 */
-#ifdef NON_MATCHING // 004d35b0 InitWallGpStart__13ccBossKyvia04Fv
 void ccBossKyvia04::InitWallGpStart()
 {
-    int Num;                                 // s0
-    float Offset[4];                         // sp+64
-    float Setpos[4];                         // sp+48
-    // TODO
+    int Num;
+    float Setpos[4];
+    float Offset[4];
+
+    Num = 0;
+    // retail stores this before the loop; the loop's first statement clears the vector
+    Offset[2] = 30.0f;
+    for ( ; Num < 3; Num++ )
+    {
+        ccVu0ClearVector( Offset );
+        sceVu0AddVector( Setpos, CoreAppearPos[Num], Offset );
+        CoreAppGp[Num] = new ccParticleGenerator( &KyviaGenerator[10], &KyviaGeneratorForceField[16], 0, 0, 0 );
+        sceVu0CopyVector( CoreAppGp[Num]->pos, Setpos );
+        CoreAppGp[Num]->SetDistSW( 0 );
+        startParticleGenerator( CoreAppGp[Num] );
+        CoreAppGp2[Num] = new ccParticleGenerator( &KyviaGenerator[9], &KyviaGeneratorForceField[15], &KyviaGeneratorForceField[17], 0, 0 );
+        sceVu0CopyVector( CoreAppGp2[Num]->pos, Setpos );
+        CoreAppGp2[Num]->SetDistSW( 0 );
+        startParticleGenerator( CoreAppGp2[Num] );
+        WallGp[Num] = 0;
+        WallGp2[Num] = 0;
+        sceVu0AddVector( Setpos, WallPos[Num], Offset );
+        WallGp[Num] = new ccParticleGenerator( &KyviaGenerator[11], &KyviaGeneratorForceField[18], &KyviaGeneratorForceField[6], 0, 0 );
+        sceVu0CopyVector( WallGp[Num]->pos, WallPos[Num] );
+        sceVu0CopyVector( WallGp[Num]->pos2, WallPos2[Num] );
+        WallGp[Num]->SetDistSW( 0 );
+        startParticleGenerator( WallGp[Num] );
+        Offset[2] = 60.0f;
+        sceVu0AddVector( Setpos, WallPos[Num], Offset );
+        WallGp2[Num] = new ccParticleGenerator( &KyviaGenerator[18], &KyviaGeneratorForceField[18], &KyviaGeneratorForceField[6], 0, 0 );
+        WallGp2[Num]->SetDistSW( 0 );
+        sceVu0CopyVector( WallGp2[Num]->pos, Setpos );
+        sceVu0AddVector( Setpos, WallPos2[Num], Offset );
+        sceVu0CopyVector( WallGp2[Num]->pos2, Setpos );
+        startParticleGenerator( WallGp2[Num] );
+    }
+    Num = 3;
+    ccVu0ClearVector( Offset );
+    sceVu0AddVector( Setpos, CoreAppearPos[3], Offset );
+    CoreAppGp[Num] = new ccParticleGenerator( &KyviaGenerator[23], &KyviaGeneratorForceField[16], 0, 0, 0 );
+    sceVu0CopyVector( CoreAppGp[Num]->pos, Setpos );
+    CoreAppGp[Num]->SetDistSW( 0 );
+    startParticleGenerator( CoreAppGp[Num] );
+    CoreAppGp2[Num] = new ccParticleGenerator( &KyviaGenerator[24], &KyviaGeneratorForceField[20], &KyviaGeneratorForceField[7], &KyviaGeneratorForceField[17], 0 );
+    sceVu0CopyVector( CoreAppGp2[Num]->pos, Setpos );
+    CoreAppGp2[Num]->SetDistSW( 0 );
+    startParticleGenerator( CoreAppGp2[Num] );
+    sceVu0AddVector( Setpos, CoreAppearPos[3], Offset );
+    WallGp[Num] = new ccParticleGenerator( &KyviaGenerator[25], &MissileSmokeForceField[17], 0, 0, 0 );
+    sceVu0CopyVector( WallGp[Num]->pos, Setpos );
+    WallGp[Num]->SetDistSW( 0 );
+    startParticleGenerator( WallGp[Num] );
+    Offset[2] = 100.0f;
+    sceVu0AddVector( Setpos, CoreAppearPos[3], Offset );
+    WallGp2[Num] = new ccParticleGenerator( &KyviaGenerator[26], &KyviaGeneratorForceField[20], &KyviaGeneratorForceField[7], &KyviaGeneratorForceField[9], 0 );
+    WallGp2[Num]->SetDistSW( 0 );
+    sceVu0CopyVector( WallGp2[Num]->pos, Setpos );
+    sceVu0AddVector( Setpos, WallPos2[Num], Offset );
+    sceVu0CopyVector( WallGp2[Num]->pos2, Setpos );
+    startParticleGenerator( WallGp2[Num] );
+    for ( Num = 1; Num < 4; Num++ )
+    {
+        if ( WallGp[Num] )
+        {
+            WallGp[Num]->SetPause( 1 );
+        }
+        if ( WallGp2[Num] )
+        {
+            WallGp2[Num]->SetPause( 1 );
+        }
+        CoreAppGp[Num]->SetPause( 1 );
+        CoreAppGp2[Num]->SetPause( 1 );
+    }
+    WallGpFlg = 0;
 }
-#endif
 
 /*
 ================
 ccBossKyvia04::DeadCheck
 ================
 */
-#ifdef NON_MATCHING // 004d3e40 DeadCheck__13ccBossKyvia04Fv
 void ccBossKyvia04::DeadCheck()
 {
     if ( FightFlg && LiveFlg && SlaveCore->HP == 0 && !checkPartyAnnihilation() && !compulsionGameOver )
@@ -834,7 +889,6 @@ void ccBossKyvia04::DeadCheck()
         LiveFlg = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -904,7 +958,6 @@ void ccBossKyvia04::KyviaSwitchActionPattern()
 ccBossKyvia04::SwitchActionPattern
 ================
 */
-#ifdef NON_MATCHING // 004d4230 SwitchActionPattern__13ccBossKyvia04Fv
 void ccBossKyvia04::SwitchActionPattern()
 {
     SwitchDeadCheck();
@@ -976,7 +1029,6 @@ void ccBossKyvia04::SwitchActionPattern()
         SlaveCore->kAtkFlg = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -1189,7 +1241,6 @@ void ccBossKyvia04::CheckDiscMove()
 ccBossKyvia04::KyviaScene
 ================
 */
-#ifdef NON_MATCHING // 004d4c10 KyviaScene__13ccBossKyvia04Fv
 int ccBossKyvia04::KyviaScene()
 {
     float cView[4];
@@ -1276,7 +1327,6 @@ int ccBossKyvia04::KyviaScene()
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -1395,7 +1445,6 @@ int ccBossKyvia04::CheckCorePoint()
 ccBossKyvia04::SwitchGateON
 ================
 */
-#ifdef NON_MATCHING // 004d5460 SwitchGateON__13ccBossKyvia04Fi
 void ccBossKyvia04::SwitchGateON( int gateNum )
 {
     switch ( gateNum )
@@ -1432,14 +1481,12 @@ void ccBossKyvia04::SwitchGateON( int gateNum )
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia04::SwitchGateOFF
 ================
 */
-#ifdef NON_MATCHING // 004d5730 SwitchGateOFF__13ccBossKyvia04Fi
 void ccBossKyvia04::SwitchGateOFF( int gateNum )
 {
     switch ( gateNum )
@@ -1470,14 +1517,12 @@ void ccBossKyvia04::SwitchGateOFF( int gateNum )
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBossKyvia04::TogetherCharPos
 ================
 */
-#ifdef NON_MATCHING // 004d5910 TogetherCharPos__13ccBossKyvia04FPfi
 void ccBossKyvia04::TogetherCharPos( float *Pos, int ExFlg )
 {
     float Offset[4];
@@ -1518,7 +1563,6 @@ void ccBossKyvia04::TogetherCharPos( float *Pos, int ExFlg )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -1547,7 +1591,6 @@ int ccBossKyvia04::KyviaMagicDamage( float * )
 ccBossKyvia04::KyviaMagicalBallDamage
 ================
 */
-#ifdef NON_MATCHING // 004d5b30 KyviaMagicalBallDamage__13ccBossKyvia04FPfi
 int ccBossKyvia04::KyviaMagicalBallDamage( float *pos, int atkFlg )
 {
     if ( atkFlg == 0 )
@@ -1570,7 +1613,6 @@ int ccBossKyvia04::KyviaMagicalBallDamage( float *pos, int atkFlg )
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -2662,7 +2704,6 @@ void ccBossKyvia04::BIGMegidFlame()
 ccBossKyvia04::HellE_Atk
 ================
 */
-#ifdef NON_MATCHING // 004dbe00 HellE_Atk__13ccBossKyvia04Fv
 void ccBossKyvia04::HellE_Atk()
 {
     switch ( actProccess )
@@ -2744,7 +2785,6 @@ void ccBossKyvia04::HellE_Atk()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -2999,7 +3039,6 @@ void ccBossKyvia04::ThunderDmg()
 ccBossKyvia04::ThunderSound
 ================
 */
-#ifdef NON_MATCHING // 004dccd0 ThunderSound__13ccBossKyvia04Fv
 unsigned char ccBossKyvia04::ThunderSound()
 {
     actCount++;
@@ -3028,7 +3067,6 @@ unsigned char ccBossKyvia04::ThunderSound()
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -3060,7 +3098,6 @@ void ccBossKyvia04::Slave()
 ccBossKyvia04::EntrySlave
 ================
 */
-#ifdef NON_MATCHING // 004dcf40 EntrySlave__13ccBossKyvia04Fii
 int ccBossKyvia04::EntrySlave( int sn, int on )
 {
     int ret;
@@ -3092,5 +3129,4 @@ int ccBossKyvia04::EntrySlave( int sn, int on )
     }
     return ret;
 }
-#endif
 
