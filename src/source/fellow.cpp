@@ -2,19 +2,32 @@
 
 #include "source/fellow.h"
 #include "source/skill.h"
+#include "source/party.h"
+#include "system/libcc3d.h"
+#include "system/libccs2.h"
 
 /*
 ================
 ccFellow::~ccFellow
 ================
 */
-#ifdef NON_MATCHING // 0041ad60 __dt__8ccFellowFv
 ccFellow::~ccFellow()
 {
-    int n;                                   // v0
-    // TODO
+    int n;
+
+    delete anm;
+    delete clump;
+    n = ccSpcManager.CheckSpc( base->id );
+    if ( n != -1 )
+    {
+        ccSpcManager.registry[n].charPtr = 0;
+    }
+    n = ccPartyManager.CheckMemberID( base->id );
+    if ( n != -1 )
+    {
+        ccPartyManager.memberChar[n] = 0;
+    }
 }
-#endif
 
 /*
 ================
