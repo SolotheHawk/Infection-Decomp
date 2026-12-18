@@ -8,6 +8,9 @@
 #include "source/effect.h"
 #include "source/sndlib.h"
 #include "source/gamectrl.h"
+#include "source/evmng.h"
+#include "source/hit.h"
+#include "source/world_man.h"
 #include "system/libccs.h"
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
@@ -54,14 +57,145 @@ void ccFellow::Initialize( char * *mtbl )
 ccFellow::Main
 ================
 */
-#ifdef NON_MATCHING // 0041b5f0 Main__8ccFellowFv
 void ccFellow::Main()
 {
-    float dc[4];                             // sp+32
-    int p;                                   // v0
-    // TODO
+    float dc[4];
+    int p;
+
+    nowFellowPtr = this;
+    switch ( weaponChangeSW )
+    {
+    case 1:
+        EquipWeapon();
+        weaponChangeSW = -1;
+        break;
+    case -1:
+        DeleteWeaponCCS();
+        weaponChangeSW = 0;
+        break;
+    }
+    if ( base->id == 8 && eventMng->puppetShow == 1 && CheckControlMode() == 1 && GetNoDeathFlag() == 1 )
+    {
+        p = -1;
+    }
+    else
+    {
+        p = condition.dead;
+    }
+    CalcReal( p );
+    if ( CheckLevelUp() && actNum != 14 )
+    {
+        effLevelUp( this );
+    }
+    ccTransPosW2P( posP, pos );
+    ccTransPosP2W( pos, posP );
+    ccVu0ClearVector( movePos );
+    if ( !ai->manualSW && worldman->GetTransMode() )
+    {
+        worldman->GetTransCenter( dc );
+        ccTransPosW2P( dc, dc );
+        sceVu0AddVector( posP, dc, diskOffset );
+        posP[3] = 1.0f;
+        ccTransPosP2W( pos, posP );
+    }
+    if ( condition.dead == 2 )
+    {
+        if ( cnt-- < 0 )
+        {
+            cnt = 0;
+            anmFlag = 1;
+            SetActNum( 10 );
+            SetActNumOld( 10 );
+            condition.dead = 3;
+            effOpenBox( pos );
+            effOpenBox( pos );
+        }
+    }
+    if ( recallFlag && partyFlag < 0 && actNum == 14 )
+    {
+        recallFlag = 0;
+        partyFlag = 1;
+        SetActNum( 13 );
+        ccAIRecall( ai );
+    }
+    if ( partyFlag == -2 && actNum == 14 )
+    {
+        ai->SysMsgWithdrawal();
+        ccDeleteCmnd( this );
+        bodyHit.~ccCharHit();
+        exitFlag = 1;
+        return;
+    }
+    if ( ai && !ccCheckGtHackAnm() )
+    {
+        ai->Brains();
+    }
+    if ( condition.hold || condition.sleep || condition.paralysis )
+    {
+        moveFlag = 0;
+        nowSpeed = 0.0f;
+    }
+    else
+    {
+        Move();
+    }
+    HitCheck( movePos );
+    pos[0] += movePos[0];
+    pos[1] += movePos[1];
+    pos[2] = ccLandHitCheck( pos, 0x20000001 );
+    hitAttribute = checkHitResultAttlibute();
+    ccTransPosW2P( posP, pos );
+    ccTransPosP2W( pos, posP );
+    Action();
+    anm->NoteProcess();
+    anm->SetMatrix_PosRotZYX( pos, dirc );
+    setTransparency = transparency = cloak;
+    if ( dispSW )
+    {
+        if ( Draw() )
+        {
+            if ( ( condition.dead == 0 || ( ghostFlag == 1 && condition.dead == 4 ) )
+                && actNum != 12 && actNum != 13 && actNum != 14 )
+            {
+                ArmsEffect();
+            }
+            else
+            {
+                ClearArmsEffect();
+            }
+        }
+        else
+        {
+            ClearArmsEffect();
+        }
+    }
+    if ( dispWait )
+    {
+        if ( --dispWait <= 0 )
+        {
+            dispWait = 0;
+            dispSW = 1;
+            ccEntryCmnd( this );
+        }
+    }
+    if ( !ai->manualSW && worldman->GetTransMode() )
+    {
+        worldman->GetTransCenter( diskOffset );
+        sceVu0SubVector( diskOffset, pos, diskOffset );
+        diskOffset[3] = 1.0f;
+    }
+    condition.hold = 0;
+    Privately();
+    if ( moveFlag )
+    {
+        stopCnt = 0;
+    }
+    else if ( stopCnt < 32767 )
+    {
+        stopCnt++;
+    }
+    cycle++;
 }
-#endif
 
 /*
 ================

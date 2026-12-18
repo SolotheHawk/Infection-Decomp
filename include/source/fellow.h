@@ -9,6 +9,7 @@
 #define FELLOW_H
 
 #include "source/spc.h"
+#include "source/personal.h"
 #include "sdk/sce.h"
 
 class ccChar;
@@ -29,6 +30,9 @@ public:
     void Action();
     ~ccFellow();
 
+    // invented name: inline accessor (Main reads the flag as an unsigned char)
+    unsigned char GetNoDeathFlag() { return noDeathFlag; }
+
     unsigned char followSW : 1;                  // 0x200
     unsigned char targetFlag : 1;                // 0x200
     int dispWait;                                // 0x204
@@ -40,6 +44,14 @@ public:
     float movePos[4];                            // 0x230
     char * *motionTbl;                           // 0x240
 };
+// invented name: inline helper that belongs to ccAI; Main's recall sets the three fields
+// through the pointer it loads once
+inline void ccAIRecall( ccAI *ai )
+{
+    ai->inviteFlag = 1;
+    ai->actType = 95;
+    ai->arrivalChatCnt = -1;
+}
 void ccFellowCheckNote( ccAnmNote *note );
 void fellowsAffectFunc( ccChar *p );
 
