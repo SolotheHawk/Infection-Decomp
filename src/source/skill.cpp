@@ -992,19 +992,24 @@ int ccGetArmsEffectAttribute( int a )
     }
 }
 
+// invented helper (name not recorded): its leading skill ID is evaluated before the
+// skill's param and acFlag, as in retail
+static inline int ccSkillDamageH( int sid, ccChar *attacker, ccChar *target, ccSkill *sp )
+{
+    return ccSkillDamage( attacker, target, sp->param, sp->acFlag, sid );
+}
+
 /*
 ================
 ccSkillDamage
 ================
 */
-#ifdef NON_MATCHING // 00573d40 ccSkillDamage__FP6ccCharP6ccCharP7ccSkill OPEN: 3 of 31 words, register/schedule: retail loads sp->ID (t0) before sp->param (a2)
 int ccSkillDamage( ccChar *attacker, ccChar *target, ccSkill *sp )
 {
     if ( !ccSkillEntryCheck( sp ) )
         return 0;
-    return ccSkillDamage( attacker, target, sp->param, sp->acFlag, sp->ID );
+    return ccSkillDamageH( sp->ID, attacker, target, sp );
 }
-#endif
 
 /*
 ================
