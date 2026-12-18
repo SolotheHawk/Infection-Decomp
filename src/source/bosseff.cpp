@@ -1666,14 +1666,38 @@ void ccBossEffWaveShock::Draw()
 ccBossEffNeedle::ccBossEffNeedle
 ================
 */
-#ifdef NON_MATCHING // 0046b4a0 __ct__15ccBossEffNeedleFPffffisss
+#ifdef NON_MATCHING // 0046b4a0 __ct__15ccBossEffNeedleFPffffisss OPEN: 8 of 153 words, register/schedule: t1/t2/ccsc/ndl/i take s0-s2 in another order
 ccBossEffNeedle::ccBossEffNeedle( float *p, float l, float v, float a, int n, short t1, short t2, short  )
 {
-    ccStream *ccsc;                          // s2
-    float dirc[4];                           // sp+128
-    NEEDLE_T *ndl;                           // s1
-    int i;                                   // s0
-    // TODO
+    NEEDLE_T *ndl;
+    float dirc[4];
+    int i;
+    ccStream *ccsc;
+
+    ccsc = ccStream::GetCCSAdrs( "xeffect" );
+    sceVu0CopyVector( pos, p );
+    velocity = v;
+    length = l;
+    transparency = a;
+    trans1 = ( 1.0f - a ) / t1;
+    trans2 = t2;
+    trans3 = -1.0f / t2;
+    needleNum = n;
+    breturn = 0;
+    ndl = new NEEDLE_T[n];
+    needle = ndl;
+    for ( i = 0; i < n; i++ )
+    {
+        ndl->needle = new ccObj( (ccObjChunk *)ccsc->GetChunk( "OBJ_ex71body2" ) );
+        dirc[0] = ccRandF( PI );
+        dirc[1] = ccRandF( PI );
+        dirc[2] = ccRandF( PI );
+        dirc[3] = 1.0f;
+        sceVu0CopyVector( ndl->dirc, dirc );
+        ndl++;
+    }
+    actProccess = 0;
+    m_bEnabled = 1;
 }
 #endif
 
@@ -1703,21 +1727,77 @@ ccBossEffNeedle::~ccBossEffNeedle()
 ccBossEffNeedle::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046b7f0 Draw__15ccBossEffNeedleFv
 void ccBossEffNeedle::Draw()
 {
-    short t2;                                // s5
-    float len;                               // $f23
-    float t3;                                // $f22
-    float t1;                                // $f21
-    float alpha;                             // $f20
-    float mat[4][4];                         // sp+128
-    NEEDLE_T *ndl;                           // s2
-    int nmax;                                // s1
-    int i;                                   // s0
-    // TODO
+    short t2;
+    float alpha;
+    float t1;
+    float t3;
+    float len;
+    float mat[4][4];
+    int i;
+    int nmax;
+    NEEDLE_T *ndl;
+
+    nmax = needleNum;
+    alpha = transparency;
+    t1 = trans1;
+    t3 = trans3;
+    len = length / 200.0f;
+    t2 = trans2;
+    if ( len < 0.0f )
+    {
+        len = 0.0f;
+    }
+    ndl = needle;
+    ccDrawEnv::active->SetFogBlend( 75.0f, 0 );
+    for ( i = 0; i < nmax; i++ )
+    {
+        sceVu0UnitMatrix( mat );
+        mat[0][0] = 0.5f;
+        mat[1][1] = 0.5f;
+        mat[2][2] = len;
+        sceVu0RotMatrixX( mat, mat, -PI / 2.0f );
+        sceVu0RotMatrixX( mat, mat, ndl->dirc[0] );
+        sceVu0RotMatrixY( mat, mat, ndl->dirc[1] );
+        sceVu0RotMatrixZ( mat, mat, ndl->dirc[2] );
+        sceVu0TransMatrix( mat, mat, pos );
+        ccSetCoordMatrix( ndl->needle, mat );
+        ndl->needle->SetTransparency( alpha );
+        ndl->needle->Draw( 1.0f );
+        ndl++;
+    }
+    ccDrawEnv::active->ResetFogBlend();
+    switch ( actProccess )
+    {
+    case 0:
+        length += velocity;
+        alpha += t1;
+        if ( alpha >= 1.0f )
+        {
+            ccSeOn3D( 231, pos );
+            alpha = 1.0f;
+            actProccess++;
+        }
+        break;
+    case 1:
+        if ( t2-- <= 0 )
+        {
+            actProccess++;
+        }
+        break;
+    case 2:
+        length -= velocity;
+        alpha += t3;
+        if ( alpha <= 0.0f )
+        {
+            m_bEnabled = 0;
+        }
+        break;
+    }
+    transparency = alpha;
+    trans2 = t2;
 }
-#endif
 
 /*
 ================
