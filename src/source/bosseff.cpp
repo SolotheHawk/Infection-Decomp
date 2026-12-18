@@ -429,13 +429,11 @@ void ccEffSamonRing::BurstTransparency( float trans )
 ccEffSamonRing::SetPosRot
 ================
 */
-#ifdef NON_MATCHING // 00462790 SetPosRot__14ccEffSamonRingFPfPf
 void ccEffSamonRing::SetPosRot( float *pos, float *rot )
 {
     sceVu0CopyVector( Rot, rot );
     sceVu0CopyVector( Pos, pos );
 }
-#endif
 
 /*
 ================
@@ -509,17 +507,24 @@ void ccBossEffIceMissile::Draw()
 ccBossEffIceMissile::Spline
 ================
 */
-#ifdef NON_MATCHING // 004633d0 Spline__19ccBossEffIceMissileFv
 void ccBossEffIceMissile::Spline()
 {
-    float T;                                 // $f1
-    float b4;                                // $f5
-    float b3;                                // $f4
-    float b2;                                // $f3
-    float b1;                                // $f2
-    // TODO
+    float T;
+    float b1;
+    float b2;
+    float b3;
+    float b4;
+
+    T = 1.0f - t;
+    b1 = T * T * T;
+    b2 = t * ( 3.0f * T * T );
+    b3 = t * ( 3.0f * T * t );
+    b4 = t * t * t;
+    Pos[0] = Vec1[0] * b1 + Vec2[0] * b2 + Vec3[0] * b3 + Vec4[0] * b4;
+    Pos[1] = Vec1[1] * b1 + Vec2[1] * b2 + Vec3[1] * b3 + Vec4[1] * b4;
+    Pos[2] = Vec1[2] * b1 + Vec2[2] * b2 + Vec3[2] * b3 + Vec4[2] * b4;
+    Pos[3] = 1.0f;
 }
-#endif
 
 /*
 ================
@@ -582,17 +587,24 @@ void ccBossEffLightningMissile::Draw()
 ccBossEffLightningMissile::Spline
 ================
 */
-#ifdef NON_MATCHING // 00463cf0 Spline__25ccBossEffLightningMissileFv
 void ccBossEffLightningMissile::Spline()
 {
-    float T;                                 // $f1
-    float b4;                                // $f5
-    float b3;                                // $f4
-    float b2;                                // $f3
-    float b1;                                // $f2
-    // TODO
+    float T;
+    float b1;
+    float b2;
+    float b3;
+    float b4;
+
+    T = 1.0f - t;
+    b1 = T * T * T;
+    b2 = t * ( 3.0f * T * T );
+    b3 = t * ( 3.0f * T * t );
+    b4 = t * t * t;
+    Pos[0] = Vec1[0] * b1 + Vec2[0] * b2 + Vec3[0] * b3 + Vec4[0] * b4;
+    Pos[1] = Vec1[1] * b1 + Vec2[1] * b2 + Vec3[1] * b3 + Vec4[1] * b4;
+    Pos[2] = Vec1[2] * b1 + Vec2[2] * b2 + Vec3[2] * b3 + Vec4[2] * b4;
+    Pos[3] = 1.0f;
 }
-#endif
 
 /*
 ================
@@ -700,17 +712,24 @@ void ccBossEffBlazeMissile::Draw()
 ccBossEffBlazeMissile::Spline
 ================
 */
-#ifdef NON_MATCHING // 00464cd0 Spline__21ccBossEffBlazeMissileFv
 void ccBossEffBlazeMissile::Spline()
 {
-    float T;                                 // $f1
-    float b4;                                // $f5
-    float b3;                                // $f4
-    float b2;                                // $f3
-    float b1;                                // $f2
-    // TODO
+    float T;
+    float b1;
+    float b2;
+    float b3;
+    float b4;
+
+    T = 1.0f - t;
+    b1 = T * T * T;
+    b2 = t * ( 3.0f * T * T );
+    b3 = t * ( 3.0f * T * t );
+    b4 = t * t * t;
+    Pos[0] = Vec1[0] * b1 + Vec2[0] * b2 + Vec3[0] * b3 + Vec4[0] * b4;
+    Pos[1] = Vec1[1] * b1 + Vec2[1] * b2 + Vec3[1] * b3 + Vec4[1] * b4;
+    Pos[2] = Vec1[2] * b1 + Vec2[2] * b2 + Vec3[2] * b3 + Vec4[2] * b4;
+    Pos[3] = 1.0f;
 }
-#endif
 
 /*
 ================
@@ -790,17 +809,24 @@ void ccBossEffMeteoriteMissile::Draw()
 ccBossEffMeteoriteMissile::Spline
 ================
 */
-#ifdef NON_MATCHING // 00465d50 Spline__25ccBossEffMeteoriteMissileFPfPfPfPfPff
 void ccBossEffMeteoriteMissile::Spline( float *Pos, float *Vec1, float *Vec2, float *Vec3, float *Vec4, float t )
 {
-    float T;                                 // $f1
-    float b4;                                // $f5
-    float b3;                                // $f4
-    float b2;                                // $f3
-    float b1;                                // $f2
-    // TODO
+    float T;
+    float b1;
+    float b2;
+    float b3;
+    float b4;
+
+    T = 1.0f - t;
+    b1 = T * T * T;
+    b2 = t * ( 3.0f * T * T );
+    b3 = t * ( 3.0f * T * t );
+    b4 = t * t * t;
+    Pos[0] = Vec1[0] * b1 + Vec2[0] * b2 + Vec3[0] * b3 + Vec4[0] * b4;
+    Pos[1] = Vec1[1] * b1 + Vec2[1] * b2 + Vec3[1] * b3 + Vec4[1] * b4;
+    Pos[2] = Vec1[2] * b1 + Vec2[2] * b2 + Vec3[2] * b3 + Vec4[2] * b4;
+    Pos[3] = 1.0f;
 }
-#endif
 
 /*
 ================
@@ -852,7 +878,6 @@ void ccBossEffThunderbolt::UnitPoint()
 ccBossEffThunderbolt::SetBreakPoint
 ================
 */
-#ifdef NON_MATCHING // 00466380 SetBreakPoint__20ccBossEffThunderboltFv
 void ccBossEffThunderbolt::SetBreakPoint()
 {
     int i;
@@ -862,7 +887,6 @@ void ccBossEffThunderbolt::SetBreakPoint()
         BreakPoint[i] = abs( ccRand() % 8 ) + 10;
     }
 }
-#endif
 
 /*
 ================
@@ -1058,31 +1082,64 @@ void ccBossEffMagicalBall::SetSpPoint()
 ccBossEffMagicalBall::Spline
 ================
 */
-#ifdef NON_MATCHING // 00468dc0 Spline__20ccBossEffMagicalBallFPfPfPfPfPff
 void ccBossEffMagicalBall::Spline( float *pos, float *p1, float *p2, float *p3, float *p4, float time )
 {
-    float T2;                                // sp
-    float T3;                                // $f1
-    float b4;                                // $f5
-    float b3;                                // $f4
-    float b2;                                // $f3
-    float b1;                                // $f2
-    // TODO
+    float b1;
+    float b2;
+    float b3;
+    float b4;
+    float T3;
+    float T2;
+
+    T2 = time * time;
+    T3 = time * T2;
+    b1 = T3 * -0.5f + T2 - time * 0.5f;
+    b2 = T3 * 1.5f + T2 * -2.5f + 1.0f;
+    b3 = time * 0.5f + ( T3 * -1.5f + T2 * 2.0f );
+    b4 = T3 * 0.5f - T2 * 0.5f;
+    pos[0] = p1[0] * b1 + p2[0] * b2 + p3[0] * b3 + p4[0] * b4;
+    pos[1] = p1[1] * b1 + p2[1] * b2 + p3[1] * b3 + p4[1] * b4;
+    pos[2] = p1[2] * b1 + p2[2] * b2 + p3[2] * b3 + p4[2] * b4;
+    pos[3] = 1.0f;
 }
-#endif
 
 /*
 ================
 HellSpecialExpress::Clear
 ================
 */
-#ifdef NON_MATCHING // 00468ed0 Clear__18HellSpecialExpressFv
 void HellSpecialExpress::Clear()
 {
-    int n;                                   // a1
-    // TODO
+    int n;
+
+    HellDataSet.blur = 0;
+    HellDataSet.bossCam = 0;
+    HellDataSet.cbFunc = 0;
+    EndCount = 0;
+    SoulNum = 0;
+    ccsc = 0;
+    BungAnm = 0;
+    BungStartFlg = 0;
+    target = 0;
+    ccVu0ClearVector( Spoint1 );
+    ccVu0ClearVector( Spoint2 );
+    ccVu0ClearVector( Spoint3 );
+    ccVu0ClearVector( Spoint4 );
+    ccVu0ClearVector( BungPos );
+    ccVu0ClearVector( BungRot );
+    ccVu0ClearVector( BungScale );
+    ccVu0ClearVector( targetCamPos );
+    for ( n = 0; n < 5; n++ )
+    {
+        DCount[n] = 0;
+        time[n] = 0.0f;
+        ActProccess[n] = 0;
+        Sgp[n] = 0;
+        Kgp[n] = 0;
+        Pgp[n] = 0;
+        ccVu0ClearVector( Pos[n] );
+    }
 }
-#endif
 
 /*
 ================
@@ -1156,18 +1213,26 @@ void HellSpecialExpress::Draw()
 HellSpecialExpress::Spline
 ================
 */
-#ifdef NON_MATCHING // 0046a2c0 Spline__18HellSpecialExpressFPfPfPfPfPff
 void HellSpecialExpress::Spline( float *pos, float *p1, float *p2, float *p3, float *p4, float time )
 {
-    float T2;                                // sp
-    float T3;                                // $f1
-    float b4;                                // $f5
-    float b3;                                // $f4
-    float b2;                                // $f3
-    float b1;                                // $f2
-    // TODO
+    float b1;
+    float b2;
+    float b3;
+    float b4;
+    float T3;
+    float T2;
+
+    T2 = time * time;
+    T3 = time * T2;
+    b1 = T3 * -0.5f + T2 - time * 0.5f;
+    b2 = T3 * 1.5f + T2 * -2.5f + 1.0f;
+    b3 = time * 0.5f + ( T3 * -1.5f + T2 * 2.0f );
+    b4 = T3 * 0.5f - T2 * 0.5f;
+    pos[0] = p1[0] * b1 + p2[0] * b2 + p3[0] * b3 + p4[0] * b4;
+    pos[1] = p1[1] * b1 + p2[1] * b2 + p3[1] * b3 + p4[1] * b4;
+    pos[2] = p1[2] * b1 + p2[2] * b2 + p3[2] * b3 + p4[2] * b4;
+    pos[3] = 1.0f;
 }
-#endif
 
 /*
 ================
@@ -1228,8 +1293,28 @@ ccBossEffCinemaFade::CinemaOn
 #ifdef NON_MATCHING // 0046a9b0 CinemaOn__19ccBossEffCinemaFadeFi
 void ccBossEffCinemaFade::CinemaOn( int skillID )
 {
-    CINEMASKILLNAME_T *c;                    // v0
-    // TODO
+    CINEMASKILLNAME_T *c;
+
+    if ( !( skillID >= 0 && skillID < 61 ) )
+    {
+        c = 0;
+    }
+    else
+    {
+        c = &_g_cinemaSkillName[skillID];
+        if ( !( game->field >= 9 && game->field <= 12 ) )
+        {
+            if ( c->ccsName == 0 || c->texName == 0 )
+            {
+                c = 0;
+            }
+        }
+    }
+    if ( c )
+    {
+        SetupSkillName( c );
+    }
+    CineMode = 2;
 }
 #endif
 
@@ -1321,14 +1406,21 @@ ccBossEffWaveShock::~ccBossEffWaveShock()
 ccBossEffWaveShock::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046b3f0 Draw__18ccBossEffWaveShockFv
 void ccBossEffWaveShock::Draw()
 {
-    int ret;                                 // v0
-    float s[4];                              // sp+48
-    // TODO
+    int ret;
+    float s[4];
+
+    s[0] = s[1] = s[2] = scale * 5.0f;
+    s[3] = 1.0f;
+    ret = anm->AnimateForward();
+    anm->SetMatrix_PosRotZYXScale( pos, dirc, s );
+    anm->Draw();
+    if ( ret )
+    {
+        m_bEnabled = 0;
+    }
 }
-#endif
 
 /*
 ================
@@ -1941,7 +2033,6 @@ void ccBossEffTransform::Draw()
 ccBossEffTransform::EntryLay
 ================
 */
-#ifdef NON_MATCHING // 0046f370 EntryLay__18ccBossEffTransformFi
 void ccBossEffTransform::EntryLay( int n )
 {
     LAY_T *lay;
@@ -1963,7 +2054,6 @@ void ccBossEffTransform::EntryLay( int n )
         lay++;
     }
 }
-#endif
 
 /*
 ================
@@ -2181,7 +2271,6 @@ ccBossEffStarDustFlash::~ccBossEffStarDustFlash()
 ccBossEffStarDustFlash::Draw
 ================
 */
-#ifdef NON_MATCHING // 00470e70 Draw__22ccBossEffStarDustFlashFv
 void ccBossEffStarDustFlash::Draw()
 {
     switch ( m_actProccess )
@@ -2203,7 +2292,6 @@ void ccBossEffStarDustFlash::Draw()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -2300,7 +2388,6 @@ void ccBossEffStarDustFlash::_CameraDown()
 ccBossEffStarDustFlash::_Fall
 ================
 */
-#ifdef NON_MATCHING // 004718c0 _Fall__22ccBossEffStarDustFlashFv
 void ccBossEffStarDustFlash::_Fall()
 {
     float v[4];
@@ -2314,7 +2401,6 @@ void ccBossEffStarDustFlash::_Fall()
     v[3] = 1.0f;
     cmn_bossCam->QuakeCam( v );
 }
-#endif
 
 /*
 ================
@@ -2469,13 +2555,22 @@ ccBossEffFlush::~ccBossEffFlush()
 ccBossEffFlush::Draw
 ================
 */
-#ifdef NON_MATCHING // 00472c50 Draw__14ccBossEffFlushFv
 void ccBossEffFlush::Draw()
 {
-    ccEff *eff;                              // s0
-    // TODO
+    ccEff *eff;
+
+    eff = m_corona;
+    eff->scaleX = eff->scaleY = m_scale;
+    eff->SetRenderState( S_ZENABLE, 0 );
+    eff->color = 0x80e0ffff;
+    eff->Draw( m_pos, 0 );
+    m_scale += ( m_es - m_ss ) / 10.0f;
+    if ( m_scale < m_es )
+    {
+        m_scale = m_ss;
+        m_bEnabled = 0;
+    }
 }
-#endif
 
 /*
 ================
@@ -2569,8 +2664,15 @@ ccBossEffWave::Draw
 #ifdef NON_MATCHING // 00473a30 Draw__13ccBossEffWaveFv
 void ccBossEffWave::Draw()
 {
-    int anmEnd;                              // v0
-    // TODO
+    int anmEnd = m_anmWave->AnimateForward();
+
+    m_anmWave->SetTransMatrix( m_pos );
+    m_anmWave->Draw();
+    if ( anmEnd )
+    {
+        m_bEnabled = 0;
+    }
+    m_func( m_anmWave, m_pos );
 }
 #endif
 
@@ -3375,7 +3477,17 @@ ccBossEffPollenCreate
 #ifdef NON_MATCHING // 0047a260 ccBossEffPollenCreate__FPf
 int ccBossEffPollenCreate( float *pos )
 {
-    // TODO
+    ccParticleForceFieldParam *ff;
+    ccParticleGeneratorParam *pp;
+    ccParticleGenerator *gp;
+
+    ff = g_pollenFF;
+    pp = g_pollenGenerator;
+    gp = new ccParticleGenerator( pp, ff++, ff, 0, 0 );
+    sceVu0CopyVector( gp->pos, pos );
+    gp->pTexMod = 110;
+    startParticleGenerator( gp );
+    return -1;
 }
 #endif
 
@@ -3545,10 +3657,19 @@ ccIBossEff *ccBossEffTransformCreate( float *pos )
 ccBossEffGenerateEyeCreate
 ================
 */
-#ifdef NON_MATCHING // 0047b0c0 ccBossEffGenerateEyeCreate__FPf
 void ccBossEffGenerateEyeCreate( float *pos )
 {
-    // TODO
+    ccParticleGeneratorParam *gen;
+    ccParticleForceFieldParam *ff;
+    ccParticleGenerator *gp;
+
+    gen = g_generateEyeGen;
+    ff = g_generateEyeFF;
+    gp = new ccParticleGenerator( gen, ff, 0, 0, 0 );
+    if ( gp )
+    {
+        sceVu0CopyVector( gp->pos, pos );
+        startParticleGenerator( gp );
+    }
 }
-#endif
 
