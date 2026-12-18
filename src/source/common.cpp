@@ -16,6 +16,7 @@
 #include "source/world_man.h"
 #include "source/camera.h"
 #include "system/sysdrawenv.h"
+#include "source/menu.h"
 
 /*
 ================
@@ -367,22 +368,116 @@ void ccChar::SetBaseParam( ccBossParamData *d, ccBossParam *b )
 ccChar::CalcReal
 ================
 */
-#ifdef NON_MATCHING // 0056ba30 CalcReal__6ccCharFi
 void ccChar::CalcReal( int flag )
 {
-    int siz;                                 // v0
-    ccBossParam *b;                          // v0
-    ccBossParamData *dt;                     // s2
-    // ccEnemyParam *b;                         // v0 (listed again: an inner block's local of the same name)
-    // ccEnemyParamData *dt;                    // s2 (listed again: an inner block's local of the same name)
-    ccCharParamElement *tune;                // s2
-    ccCharParamElement *real;                // a2
-    ccCharParamElement *elm;                 // a1
-    ccEquipmentParam *eq;                    // v0
-    // ccSpcParam *b;                           // v0 (listed again: an inner block's local of the same name)
-    // TODO
+    int siz;
+    ccBossParamData *dt;
+    ccBossParam *b;
+    ccCharParamElement *tune;
+    ccCharParamElement *elm;
+    ccCharParamElement *real;
+    ccEquipmentParam *eq;
+
+    if ( base->type & 0x7 )
+    {
+        ccSpcParam *b;
+
+        b = (ccSpcParam *)personality;
+        // the debug info records elm and real as locals; nothing else reads them
+        elm = &b->elm;
+        real = &b->real;
+        tune = &b->tune;
+        b->real = b->elm;
+        eq = &equipmentHeadTbl[b->equipment.head];
+        *tune = eq->elm;
+        eq = &equipmentBodyTbl[b->equipment.body];
+        ccAddParamElement( tune, &eq->elm, 999, -999 );
+        eq = &equipmentLegTbl[b->equipment.leg];
+        ccAddParamElement( tune, &eq->elm, 999, -999 );
+        eq = &equipmentArmTbl[b->equipment.arm];
+        ccAddParamElement( tune, &eq->elm, 999, -999 );
+        eq = ccGetJobWeaponParam( b->job, b->equipment.weapon );
+        ccAddParamElement( tune, &eq->elm, 999, -999 );
+        ccAddParamElement( &b->real, &b->tune, 999, -999 );
+        maxHP = b->maxHP;
+        maxSP = b->maxSP;
+        if ( flag == 0 )
+        {
+            ConditionTimeCount();
+        }
+        ConditionBattleEffect();
+        ccAddParamElement( &b->real, &b->temp, 999, -999 );
+    }
+    else if ( base->type & 0x60 )
+    {
+        ccEnemyParamData *dt;
+        ccEnemyParam *b;
+
+        dt = ccGetEnemyParam( base->id );
+        b = (ccEnemyParam *)personality;
+        b->real = dt->elm;
+        maxHP = dt->maxHP;
+        maxSP = dt->maxSP;
+        if ( flag == 0 )
+        {
+            ConditionTimeCount();
+        }
+        ConditionBattleEffect();
+        ccAddParamElement( &b->real, &b->temp, 32767, 0 );
+        if ( flag == 0 && b->PPcount != 0 )
+        {
+            b->PPcount--;
+            if ( b->PPcount <= 0 )
+            {
+                b->PPcount = 0;
+                b->PP = dt->maxPP / 2;
+                effProtect( this, 1, -1 );
+                ccMenu->SetProtect( 1, this );
+            }
+        }
+    }
+    else if ( base->type & 0x80 )
+    {
+        dt = ccGetBossParam( base->id );
+        b = (ccBossParam *)personality;
+        b->real = dt->elm;
+        if ( flag == 0 )
+        {
+            ConditionTimeCount();
+        }
+        ConditionBattleEffect();
+        ccAddParamElement( &b->real, &b->temp, 32767, 0 );
+        if ( flag == 0 && b->PPcount != 0 && b->PP >= 0 )
+        {
+            b->PPcount--;
+            if ( b->PPcount <= 0 )
+            {
+                b->PPcount = 0;
+                b->PPrestore++;
+                if ( b->PPrestore >= 2 )
+                {
+                    b->PPrestore = 2;
+                    b->PP = dt->maxPP * 3 / 4;
+                }
+                else
+                {
+                    b->PP = dt->maxPP / 2;
+                }
+                siz = 2;
+                if ( base->id == 0 )
+                {
+                    siz = 1;
+                }
+                effProtect( this, 1, siz );
+                ccMenu->SetProtect( 1, this );
+            }
+        }
+    }
+    if ( flag <= 0 && game->area != 0 )
+    {
+        DispConditionEffect();
+    }
 }
-#endif
 
 /*
 ================
