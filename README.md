@@ -15,14 +15,14 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin measures -->
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **2,088 of 4,467 (46.74%)** | 789,564 (28.35%) |
-| byte-exact (including the matches above) | 2,088 | 789,564 (28.35%) |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **2,127 of 4,467 (47.62%)** | 793,312 (28.49%) |
+| byte-exact (including the matches above) | 2,127 | 793,312 (28.49%) |
 | byte-exact but held back (`MATCH-PENDING`, kept parked) | 20 | |
 
-- **Byte gate:** `GATE OK`, 789,564 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 793,312 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
-- **Data check:** all 913 data objects the build defines match retail's.
-- **Units:** 133 of 198 have source. The rest still come from the retail bytes.
+- **Data check:** all 930 data objects the build defines match retail's.
+- **Units:** 135 of 198 have source. The rest still come from the retail bytes.
 <!-- figures:end measures -->
 - **Independent check:** `tools/build/xcheck`, which shares no code with `fcheck`, reads the ELF files itself and agrees
   with it on every matched function.
@@ -120,9 +120,9 @@ Two project rulings shape that:
   [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger)'s pass tracing: this compiler build contains the
   same trace hooks.
 <!-- figures:begin parked -->
-- **Parked work.** 233 functions are parked: 20 byte-exact but `MATCH-PENDING`, 206 written walls and 7 not yet
-  written (six in `libcc3d.cpp`, one in `field.cpp`). `tools/scripts/walls` lists each with its class and reason.
-- **Unwritten units.** 65 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
+- **Parked work.** 274 functions are parked: 20 byte-exact but `MATCH-PENDING`, 236 written walls and 18 not yet
+  written (11 in `sndSYS.CPP`, six in `libcc3d.cpp`, one in `field.cpp`). `tools/scripts/walls` lists each with its class and reason.
+- **Unwritten units.** 63 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
 <!-- figures:end parked -->
 
 ## How this is made
