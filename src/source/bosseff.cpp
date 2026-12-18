@@ -2624,20 +2624,78 @@ ccBossEffRockTower::~ccBossEffRockTower()
 ccBossEffRockTower::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046ea20 Draw__18ccBossEffRockTowerFv
+#ifdef NON_MATCHING // 0046ea20 Draw__18ccBossEffRockTowerFv OPEN: 70 of 170 words, size: retail has one extra "andi v1,s1,1" and a nop after the effRadiateSomething2 call in case 1 (everything after it shifts by two words)
 void ccBossEffRockTower::Draw()
 {
-    float t;                                 // $f1
-    float v;                                 // $f20
-    float r[4];                              // sp+112
-    float spd[4];                            // sp+96
-    int reserveSE1;                          // v0
-    int cnt;                                 // v1
-    int bAllEnd;                             // s2
-    int tblNum;                              // s1
-    ccClump *cmp;                            // s0
-    TOWER_T *tbl;                            // v0
-    // TODO
+    TOWER_T *tbl;
+    ccClump *cmp;
+    int tblNum;
+    int bAllEnd;
+    int cnt;
+    int reserveSE1;
+    float spd[4];
+    float r[4];
+    float v;
+    float t;
+
+    tbl = m_towerTbl;
+    tblNum = m_tblNum;
+    bAllEnd = 1;
+    m_actCount++;
+    while ( tblNum-- )
+    {
+        cmp = &tbl->tower;
+        cmp->SetMatrix_PosRotZYXScale( tbl->pos, tbl->dirc, tbl->scale );
+        cmp->SetTransparency( tbl->transparency );
+        cmp->Draw();
+        switch ( tbl->status )
+        {
+        case 0:
+            if ( tbl->interval-- == 0 )
+            {
+                tbl->status++;
+            }
+            bAllEnd = 0;
+            break;
+        case 1:
+            tbl->pos[2] += 100.0f / 3.0f;
+            if ( tbl->pos[2] > -100.0f )
+            {
+                tbl->pos[2] = -100.0f;
+                tbl->status++;
+                ccVu0ClearVector( spd );
+                effSmoke( tbl->pos, spd, 10.0f, 60, 114, 0x200, 0x20 );
+                v = 45.0f;
+                ccVu0ClearVector( r );
+                r[0] = DEG2RAD( -0x4000 );
+                r[2] = ccRandF( PI );
+                effRadiateSomething2( tbl->pos, r, v, 4, 4 );
+            }
+            bAllEnd = 0;
+            break;
+        case 2:
+            t = tbl->transparency - 1.0f / 15.0f;
+            if ( t < 0.0f )
+            {
+                t = 0.0f;
+                tbl->status++;
+            }
+            tbl->transparency = t;
+            bAllEnd = 0;
+            break;
+        }
+        tbl++;
+    }
+    cnt = m_actProccess++;
+    if ( cnt > 29 && m_actProccess % 12 == 0 )
+    {
+        reserveSE1 = abs( ccRand() );
+        ccSeOnNote( 56, ( reserveSE1 & 7 ) + 60 );
+    }
+    if ( bAllEnd )
+    {
+        m_bEnabled = 0;
+    }
 }
 #endif
 
@@ -4145,13 +4203,63 @@ ccBossEffPhantom::InitRadiateParam
 #ifdef NON_MATCHING // 00477270 InitRadiateParam__16ccBossEffPhantomFv
 void ccBossEffPhantom::InitRadiateParam()
 {
-    int i;                                   // s1
-    // int i;                                   // s1 (listed again: an inner block's local of the same name)
-    // int i;                                   // s1 (listed again: an inner block's local of the same name)
-    float d;                                 // $f20
-    ELEMENT_T *tbl;                          // s0
-    float mat[4][4];                         // sp+80
-    // TODO
+    float d;
+    ELEMENT_T *tbl;
+    float mat[4][4];
+
+    tbl = m_elements;
+    d = 0.0f;
+    for ( int i = 0; i < 14; i++ )
+    {
+        sceVu0CopyVector( tbl->pos, m_pos );
+        tbl->gp->pauseFlag = 0;
+        tbl++;
+    }
+    tbl = m_elements;
+    for ( int i = 0; i < 4; i++ )
+    {
+        sceVu0UnitMatrix( mat );
+        ccVu0ClearVector( tbl->velocity );
+        tbl->velocity[0] = 20.0f;
+        sceVu0RotMatrixZ( mat, mat, d );
+        sceVu0ApplyMatrix( tbl->velocity, mat, tbl->velocity );
+        d += PI / 2.0f;
+        if ( d > PI )
+        {
+            d -= PI * 2.0f;
+        }
+        tbl++;
+    }
+    ccVu0ClearVector( tbl->velocity );
+    tbl->velocity[2] = 20.0f;
+    tbl++;
+    ccVu0ClearVector( tbl->velocity );
+    tbl->velocity[2] = -20.0f;
+    tbl++;
+    d = PI / 4.0f;
+    for ( int i = 0; i < 2; i++ )
+    {
+        sceVu0UnitMatrix( mat );
+        ccVu0ClearVector( tbl->velocity );
+        tbl->velocity[0] = 20.0f;
+        sceVu0RotMatrixY( mat, mat, PI / 4.0f );
+        sceVu0RotMatrixZ( mat, mat, d );
+        sceVu0ApplyMatrix( tbl->velocity, mat, tbl->velocity );
+        tbl++;
+        sceVu0ScaleVector( tbl->velocity, tbl[-1].velocity, -1.0f );
+        tbl++;
+        sceVu0CopyVector( tbl->velocity, tbl[-1].velocity );
+        tbl->velocity[2] *= -1.0f;
+        tbl++;
+        sceVu0ScaleVector( tbl->velocity, tbl[-1].velocity, -1.0f );
+        d += PI / 2.0f;
+        if ( d > PI )
+        {
+            d -= PI * 2.0f;
+        }
+        tbl++;
+    }
+    m_radiateTime = 25;
 }
 #endif
 
