@@ -1852,11 +1852,47 @@ void _ccSkillModifyCondition( ccChar *creator, ccChar *target, int ID )
 ccSkill::ConditionModifySystem
 ================
 */
-#ifdef NON_MATCHING // 00576c50 ConditionModifySystem__7ccSkillFv
+#ifdef NON_MATCHING // 00576c50 ConditionModifySystem__7ccSkillFv OPEN: 5 of 145 words, register/schedule: the clamped n takes a0 where retail gives it v1 (the first operand's register)
 void ccSkill::ConditionModifySystem()
 {
-    int n;                                   // v1
-    // TODO
+    int n;
+
+    if ( ccCheckTarget( target ) && ( target->condition.dead == 0 || ID == 180 ) && count == 0 )
+    {
+        if ( type == 1 || ( ccCheckTarget( creator ) && creator->condition.dead == 0 ) )
+        {
+            if ( ccCheckTarget( target ) )
+            {
+                ccSkillModifyCondition( creator, target, ID, type, successFlag );
+            }
+            else
+            {
+                ccSkillModifyCondition( creator, tPos, tType, ID, type, successFlag );
+            }
+            if ( ccCheckTarget( creator ) && type == 0 && ( creator->base->type & 0x5 ) && ( skillType & 0x50000 ) )
+            {
+                n = creator->GetSP() - ccGetSkillParam( ID )->cost;
+                if ( n < 0 )
+                {
+                    n = 0;
+                }
+                creator->SP = n;
+            }
+        }
+    }
+    if ( creator && ( type == 0 || type == 2 ) && ( creator->base->type & 0x85 ) )
+    {
+        if ( static_cast<ccSpcChar *>( creator )->anmFlag || ( creator->base->type & 0x80 ) )
+        {
+            creator->skillID = 0;
+            creator->skillStatus = 0;
+            endFlag = 1;
+        }
+    }
+    else
+    {
+        endFlag = 1;
+    }
 }
 #endif
 
