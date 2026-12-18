@@ -63,8 +63,9 @@ public:
     int m_actCount;                              // 0x04
     int m_actProccess;                           // 0x08
 
+    ccIBossEff() { m_bEnabled = 0; m_actProccess = 0; m_actCount = 0; }
     virtual void Draw() = 0;
-    virtual ~ccIBossEff();
+    virtual ~ccIBossEff() {}
 };
 
 class ccBossBlur
@@ -1173,6 +1174,7 @@ class ccBossEffDrain : public ccIBossEff
 public:
     virtual void Draw();
     virtual ~ccBossEffDrain();
+    ccBossEffDrain( float *pos );             // inline in retail (defined in bosseff.cpp)
 
     ccParticleGenerator *m_gp;                   // 0x10
     sceVu0FVECTOR m_pos;                         // 0x20
@@ -1346,6 +1348,7 @@ class HellSpecialExpress : public ccIBossEff
 public:
     virtual void Draw();
     virtual ~HellSpecialExpress();
+    HellSpecialExpress( float *pos, HeDataSet *dataSet );  // inline in retail (defined in bosseff.cpp)
     void Clear();
     void Init( float *pos, HeDataSet *dataSet );
     int HellStartScene();
