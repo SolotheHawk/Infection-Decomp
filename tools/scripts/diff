@@ -4,7 +4,8 @@
 #   -n     the parked (NON_MATCHING) body, from build/parked/ (as `match -n`)
 #   -c N   rows of context around each differing word (default 3); -a every row
 # Rows with no differing word within the context are folded into one "... N matching rows" line.
-# A function past the stall limit (tools/src/stall.c) is not shown: the STALL notice says to park it.
+# A function past the stall limit (tools/src/stall.c) is not shown: the STALL notice says to park it
+# (STALL_OFF=1: no round recorded and nothing withheld, for tools such as walls).
 # The last line names the wall's class (wall-identifier routing): call set, control flow (another number of
 # branches or returns, or a branch that lands in another block), size/frame, register/schedule.
 source "$(dirname "$0")/common.sh"
@@ -38,7 +39,7 @@ $OD -d -z --disassemble="$s" "$o" | awk '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[
 tools/build/fcheck -v -u "$u" -s "$s" "$o" > "$V"
 # the stall limit (tools/src/stall.c): a function with too many changed rounds and no gain is not shown
 w=$(head -1 "$V" | awk '$1 == "MATCH" { print 0 } $1 == "DIFF" { print $3 }')
-if [ -n "$w" ]; then stall_record "$o" "$s" "$w" > "$C0" || { head -1 "$V"; cat "$C0"; exit 3; }; fi
+if [ -n "$w" ] && [ -z "$STALL_OFF" ]; then stall_record "$o" "$s" "$w" > "$C0" || { head -1 "$V"; cat "$C0"; exit 3; }; fi
 # fcheck -v word lines: "  offset mark retail | compiled [symbol] [reason]"
 awk -v ctx="$ctx" 'FNR==NR { if ($0 ~ /^    +[0-9a-f]+ /) { n++; mark[n] = ($2 == "*") ? "*" : " "; r = $0; sub(/.*\| [0-9a-f]+ ?/, "", r); why[n] = r } next }
      FILENAME == ARGV[2] { left[++nl] = $0; next }

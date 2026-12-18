@@ -25,7 +25,7 @@ for u in "${units[@]}"; do
     if [ "$w" = exact ]; then cls="byte-exact"
     elif [ "$(echo "$sz" | awk -F'\t' -v s="$sym" '$1 == s { print $2; exit }')" = 8 ] || grep -qxF "$sym" <<< "$todo"; then
       cls="unwritten (empty body)"
-    else cls=$(tools/scripts/diff -n -c 0 "$u" "$sym" 2>/dev/null | sed -n 's/^class: //p' | sed 's/ (.*//'); fi
+    else cls=$(STALL_OFF=1 tools/scripts/diff -n -c 0 "$u" "$sym" 2>/dev/null | sed -n 's/^class: //p' | sed 's/ (.*//'); fi
     # the note: a written body needs a reason; a word count it quotes ("N words", "N of M words") must be today's
     note=ok
     if [ "$w" = "not compiled" ]; then note="wrong signature: symbol not produced"
