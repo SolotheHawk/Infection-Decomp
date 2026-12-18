@@ -1,0 +1,4 @@
+# source/bosseff.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+_LaserHit__18ccBossEffLaserRainFPQ218ccBossEffLaserRain7LASER_T	3
+_LaserHit__19ccBossEffLaserRain2FPQ219ccBossEffLaserRain27LASER_T	1,3

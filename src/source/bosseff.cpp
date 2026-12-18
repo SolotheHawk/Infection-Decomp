@@ -2873,12 +2873,22 @@ ccBossEffLaserRain2::_LaserHit
 ================
 */
 #ifdef NON_MATCHING // 00475860 _LaserHit__19ccBossEffLaserRain2FPQ219ccBossEffLaserRain27LASER_T
-void ccBossEffLaserRain2::_LaserHit( ccBossEffLaserRain2::LASER_T * )
+void ccBossEffLaserRain2::_LaserHit( ccBossEffLaserRain2::LASER_T *p )
 {
-    float r[4];                              // sp+64
-    float v[4];                              // sp+48
-    ccEffectElement *eff;                    // v0
-    // TODO
+    float v[4];
+    float r[4];
+    ccEffectElement *eff;
+
+    ccVu0ClearVector( v );
+    eff = effExplode3( p->ep, v, 1.0f, -1 );
+    eff->SetScaleAnm( 1.0f, 4.0f, 15.0f );
+    if ( m_actCount < 60 )
+    {
+        ccVu0ClearVector( r );
+        r[1] = DEG2RAD( -16384 );
+        r[2] = ccRandF( 3.14159265f );
+        effRadiateSomething2( p->ep, r, 45.0f, 4, 4 );
+    }
 }
 #endif
 
@@ -2888,7 +2898,7 @@ ccBossEffLaserRain2::_Init
 ================
 */
 #ifdef NON_MATCHING // 00475940 _Init__19ccBossEffLaserRain2FPQ219ccBossEffLaserRain27LASER_T
-void ccBossEffLaserRain2::_Init( ccBossEffLaserRain2::LASER_T * )
+void ccBossEffLaserRain2::_Init( ccBossEffLaserRain2::LASER_T *p )
 {
     int k;                                   // s2
     CONNECTION_T *co;                        // s1
@@ -2916,11 +2926,25 @@ ccBossEffLaserRain2::_Entry
 #ifdef NON_MATCHING // 00475d80 _Entry__19ccBossEffLaserRain2Fi
 void ccBossEffLaserRain2::_Entry( int num )
 {
-    int k;                                   // s2
-    int i;                                   // s1
-    int index;                               // a2
-    LASER_T *p;                              // s0
-    // TODO
+    LASER_T *p;
+    int index;
+    int i;
+    int k;
+
+    p = m_laserTbl;
+    index = 0;
+    for ( i = 0; i < num; i++ )
+    {
+        for ( k = index; k < m_laserNum; k++ )
+        {
+            if ( p[k].status == 3 )
+            {
+                _Init( &p[k] );
+                index = k + 1;
+                break;
+            }
+        }
+    }
 }
 #endif
 
@@ -2985,12 +3009,22 @@ ccBossEffLaserRain::_LaserHit
 ================
 */
 #ifdef NON_MATCHING // 00476700 _LaserHit__18ccBossEffLaserRainFPQ218ccBossEffLaserRain7LASER_T
-void ccBossEffLaserRain::_LaserHit( ccBossEffLaserRain::LASER_T * )
+void ccBossEffLaserRain::_LaserHit( ccBossEffLaserRain::LASER_T *p )
 {
-    float r[4];                              // sp+64
-    float v[4];                              // sp+48
-    ccEffectElement *eff;                    // v0
-    // TODO
+    float v[4];
+    float r[4];
+    ccEffectElement *eff;
+
+    ccVu0ClearVector( v );
+    eff = effExplode3( p->ep, v, 1.0f, -1 );
+    eff->SetScaleAnm( 1.0f, 4.0f, 15.0f );
+    if ( m_actCount < 60 )
+    {
+        ccVu0ClearVector( r );
+        r[1] = DEG2RAD( -16384 );
+        r[2] = ccRandF( 3.14159265f );
+        effRadiateSomething2( p->ep, r, 45.0f, 4, 4 );
+    }
 }
 #endif
 
@@ -3000,7 +3034,7 @@ ccBossEffLaserRain::_Init
 ================
 */
 #ifdef NON_MATCHING // 004767e0 _Init__18ccBossEffLaserRainFPQ218ccBossEffLaserRain7LASER_T
-void ccBossEffLaserRain::_Init( ccBossEffLaserRain::LASER_T * )
+void ccBossEffLaserRain::_Init( ccBossEffLaserRain::LASER_T *p )
 {
     int k;                                   // s2
     CONNECTION_T *co;                        // s1
@@ -3028,11 +3062,25 @@ ccBossEffLaserRain::_Entry
 #ifdef NON_MATCHING // 00476c70 _Entry__18ccBossEffLaserRainFi
 void ccBossEffLaserRain::_Entry( int num )
 {
-    int k;                                   // s2
-    int i;                                   // s1
-    int index;                               // a2
-    LASER_T *p;                              // s0
-    // TODO
+    LASER_T *p;
+    int index;
+    int i;
+    int k;
+
+    p = m_laserTbl;
+    index = 0;
+    for ( i = 0; i < num; i++ )
+    {
+        for ( k = index; k < 32; k++ )
+        {
+            if ( p[k].status == 3 )
+            {
+                _Init( &p[k] );
+                index = k + 1;
+                break;
+            }
+        }
+    }
 }
 #endif
 
