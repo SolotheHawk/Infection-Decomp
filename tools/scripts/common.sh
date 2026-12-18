@@ -26,6 +26,10 @@ xref_table() {
 code_hash() { "$OD" -dr -z --disassemble="$2" "$1" | grep -E '^ +[0-9a-f]+:' | md5sum | cut -c1-32; }
 # record one compile of a function for the stall limit; prints the STALL notice and returns 3 when stalled
 stall_record() { # OBJ SYMBOL WORDS
+  [ -x tools/build/stall ] || return 0   # a fresh checkout before `make tools`: nothing to record
   if [ "$3" = 0 ]; then tools/build/stall clear "$2"; return 0; fi
-  tools/build/stall record "$2" "$3" "$(code_hash "$1" "$2")" >/dev/null || { tools/build/stall check "$2"; return 3; }
+  tools/build/stall record "$2" "$3" "$(code_hash "$1" "$2")" >/dev/null
+  # only exit 3 is a stall; a tool error never withholds a diff
+  [ $? = 3 ] && { tools/build/stall check "$2"; return 3; }
+  return 0
 }
