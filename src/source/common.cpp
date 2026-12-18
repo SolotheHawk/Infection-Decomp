@@ -1301,19 +1301,497 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
 ccChar::DispConditionEffect
 ================
 */
-#ifdef NON_MATCHING // 0056f950 DispConditionEffect__6ccCharFv
 void ccChar::DispConditionEffect()
 {
-    ccBossParam *enemyP;                     // v0
-    // ccEnemyParam *enemyP;                    // v0 (listed again: an inner block's local of the same name)
-    ccSpcParam *spcP;                        // v0
-    ccCharParamElement *time;                // s3
-    ccCharParamElement *temp;                // s2
-    ccConditionEffect *cep;                  // s1
-    int selectEffect;                        // s0
-    // TODO
+    ccBossParam *enemyP;
+    ccSpcParam *spcP;
+    int selectEffect;
+    ccConditionEffect *cep;
+    ccCharParamElement *temp;
+    ccCharParamElement *time;
+
+    selectEffect = -1;
+    cep = (ccConditionEffect *)conditionEffect;
+    if ( condition.dead != 0 && condition.dead != 1 )
+    {
+        if ( cep )
+        {
+            killConditionEffect( cep );
+            conditionEffect = 0;
+            conditionNum = -1;
+        }
+        return;
+    }
+    if ( base->type & 0x4 )
+    {
+        if ( ccSpcConditionEffectSW() == 0 || ( base->id == 0 && checkCameraType() == 1 ) )
+        {
+            if ( cep )
+            {
+                deleteConditionEffect( cep );
+                conditionEffect = 0;
+                conditionNum = -1;
+            }
+            return;
+        }
+    }
+    if ( condition.paralysis )
+    {
+        if ( conditionNum == 1 )
+        {
+            goto keep;
+        }
+        if ( selectEffect == -1 )
+        {
+            selectEffect = 1;
+        }
+    }
+    if ( condition.sleep )
+    {
+        if ( conditionNum == 5 )
+        {
+            goto keep;
+        }
+        if ( selectEffect == -1 )
+        {
+            selectEffect = 5;
+        }
+    }
+    if ( condition.confusion )
+    {
+        if ( conditionNum == 4 )
+        {
+            goto keep;
+        }
+        if ( selectEffect == -1 )
+        {
+            selectEffect = 4;
+        }
+    }
+    if ( condition.charm )
+    {
+        if ( conditionNum == 3 )
+        {
+            goto keep;
+        }
+        if ( selectEffect == -1 )
+        {
+            selectEffect = 3;
+        }
+    }
+    if ( condition.speed )
+    {
+        if ( condition.speedValue > 1.0f )
+        {
+            if ( conditionNum == 22 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 22;
+            }
+        }
+        if ( condition.speedValue < 1.0f )
+        {
+            if ( conditionNum == 2 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 2;
+            }
+        }
+    }
+    if ( base->type & 0x7 )
+    {
+        spcP = (ccSpcParam *)personality;
+        temp = &spcP->temp;
+        time = &spcP->time;
+    }
+    else if ( base->type & 0x60 )
+    {
+        ccEnemyParam *enemyP;
+
+        enemyP = (ccEnemyParam *)personality;
+        temp = &enemyP->temp;
+        time = &enemyP->time;
+    }
+    else if ( base->type & 0x80 )
+    {
+        enemyP = (ccBossParam *)personality;
+        temp = &enemyP->temp;
+        time = &enemyP->time;
+    }
+    if ( time->battleAbility.pAtk )
+    {
+        if ( temp->battleAbility.pAtk > 0 )
+        {
+            if ( conditionNum == 23 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 23;
+            }
+        }
+        if ( temp->battleAbility.pAtk < 0 )
+        {
+            if ( conditionNum == 7 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 7;
+            }
+        }
+    }
+    if ( time->battleAbility.pDef )
+    {
+        if ( temp->battleAbility.pDef > 0 )
+        {
+            if ( conditionNum == 24 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 24;
+            }
+        }
+        if ( temp->battleAbility.pDef < 0 )
+        {
+            if ( conditionNum == 8 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 8;
+            }
+        }
+    }
+    if ( time->battleAbility.pHit )
+    {
+        if ( temp->battleAbility.pHit > 0 )
+        {
+            if ( conditionNum == 25 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 25;
+            }
+        }
+        if ( temp->battleAbility.pHit < 0 )
+        {
+            if ( conditionNum == 9 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 9;
+            }
+        }
+    }
+    if ( time->battleAbility.mAtk )
+    {
+        if ( temp->battleAbility.mAtk > 0 )
+        {
+            if ( conditionNum == 26 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 26;
+            }
+        }
+        if ( temp->battleAbility.mAtk < 0 )
+        {
+            if ( conditionNum == 10 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 10;
+            }
+        }
+    }
+    if ( time->battleAbility.mDef )
+    {
+        if ( temp->battleAbility.mDef > 0 )
+        {
+            if ( conditionNum == 27 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 27;
+            }
+        }
+        if ( temp->battleAbility.mDef < 0 )
+        {
+            if ( conditionNum == 11 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 11;
+            }
+        }
+    }
+    if ( time->battleAbility.mHit )
+    {
+        if ( temp->battleAbility.mHit > 0 )
+        {
+            if ( conditionNum == 28 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 28;
+            }
+        }
+        if ( temp->battleAbility.mHit < 0 )
+        {
+            if ( conditionNum == 12 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 12;
+            }
+        }
+    }
+    if ( time->attribute.soil )
+    {
+        if ( temp->attribute.soil > 0 )
+        {
+            if ( conditionNum == 29 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 29;
+            }
+        }
+        if ( temp->attribute.soil < 0 )
+        {
+            if ( conditionNum == 13 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 13;
+            }
+        }
+    }
+    if ( time->attribute.water )
+    {
+        if ( temp->attribute.water > 0 )
+        {
+            if ( conditionNum == 30 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 30;
+            }
+        }
+        if ( temp->attribute.water < 0 )
+        {
+            if ( conditionNum == 14 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 14;
+            }
+        }
+    }
+    if ( time->attribute.fire )
+    {
+        if ( temp->attribute.fire > 0 )
+        {
+            if ( conditionNum == 31 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 31;
+            }
+        }
+        if ( temp->attribute.fire < 0 )
+        {
+            if ( conditionNum == 15 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 15;
+            }
+        }
+    }
+    if ( time->attribute.wind )
+    {
+        if ( temp->attribute.wind > 0 )
+        {
+            if ( conditionNum == 32 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 32;
+            }
+        }
+        if ( temp->attribute.wind < 0 )
+        {
+            if ( conditionNum == 16 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 16;
+            }
+        }
+    }
+    if ( time->attribute.thunder )
+    {
+        if ( temp->attribute.thunder > 0 )
+        {
+            if ( conditionNum == 33 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 33;
+            }
+        }
+        if ( temp->attribute.thunder < 0 )
+        {
+            if ( conditionNum == 17 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 17;
+            }
+        }
+    }
+    if ( time->attribute.dark )
+    {
+        if ( temp->attribute.dark > 0 )
+        {
+            if ( conditionNum == 34 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 34;
+            }
+        }
+        if ( temp->attribute.dark < 0 )
+        {
+            if ( conditionNum == 18 )
+            {
+                goto keep;
+            }
+            if ( selectEffect == -1 )
+            {
+                selectEffect = 18;
+            }
+        }
+    }
+    if ( condition.regeneHP )
+    {
+        if ( conditionNum == 20 )
+        {
+            goto keep;
+        }
+        if ( selectEffect == -1 )
+        {
+            selectEffect = 20;
+        }
+    }
+    if ( condition.regeneSP )
+    {
+        if ( conditionNum == 21 )
+        {
+            goto keep;
+        }
+        if ( selectEffect == -1 )
+        {
+            selectEffect = 21;
+        }
+    }
+    if ( condition.poison )
+    {
+        if ( conditionNum == 0 )
+        {
+            goto keep;
+        }
+        if ( selectEffect == -1 )
+        {
+            selectEffect = 0;
+        }
+    }
+    if ( condition.curse )
+    {
+        if ( conditionNum == 6 )
+        {
+            goto keep;
+        }
+        if ( selectEffect == -1 )
+        {
+            selectEffect = 6;
+        }
+    }
+    if ( conditionNum != -1 )
+    {
+        killConditionEffect( cep );
+        conditionEffect = 0;
+        conditionNum = -1;
+    }
+    if ( selectEffect == -1 )
+    {
+        return;
+    }
+    conditionNum = selectEffect;
+    goto create;
+keep:
+    if ( cep )
+    {
+        if ( conditionNum == cep->now )
+        {
+            return;
+        }
+        killConditionEffect( cep );
+    }
+create:
+    conditionEffect = setConditionEffect( this );
 }
-#endif
 
 /*
 ================
