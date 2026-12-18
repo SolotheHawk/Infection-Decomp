@@ -3502,27 +3502,74 @@ void ccBossEffFinalPhotonFlash::Explode()
 ccBossEffSpikeRain::ccBossEffSpikeRain
 ================
 */
-#ifdef NON_MATCHING // 0046f890 __ct__18ccBossEffSpikeRainFP6ccCharP6ccCharPFP6ccCharPfi_v
 ccBossEffSpikeRain::ccBossEffSpikeRain( ccChar *ch, ccChar *master, void (*funcCB)(ccChar *, float *, int) )
 {
-    float rad;                               // sp+288
-    float rotY;                              // $f21
-    float rotZ;                              // $f20
-    float height;                            // $f20
-    float posP[4];                           // sp+272
-    float tposP[4];                          // sp+256
-    float offset[4];                         // sp+240
-    float base[4];                           // sp+224
-    float pos[4];                            // sp+208
-    float tpos[4];                           // sp+192
-    float mat[4][4];                         // sp+128
-    ccClumpChunk *spikeChunk;                // s2
-    ccStream *ccscEff;                       // v0
-    SPIKE_T *tbl;                            // s1
-    int i;                                   // s0
-    // TODO
+    float mat[4][4];
+    float tpos[4];
+    float pos[4];
+    float base[4];
+    float offset[4];
+    float tposP[4];
+    float posP[4];
+    float rad;
+    float height;
+    float rotZ;
+    float rotY;
+    int i;
+    SPIKE_T *tbl;
+    ccStream *ccscEff;
+    ccClumpChunk *spikeChunk;
+
+    tbl = m_spikeTbl;
+    ccscEff = ccStream::GetCCSAdrs( "xeffect" );
+    spikeChunk = (ccClumpChunk *)ccscEff->GetChunk( "CMP_ex71body2" );
+    sceVu0CopyVector( tpos, ch->pos );
+    height = ch->base->height;
+    sceVu0CopyVector( base, tpos );
+    base[2] += 500.0f + height;
+    tpos[2] += height / 2.0f;
+    sceVu0CopyVector( m_tpos, tpos );
+    ccTransPosW2P( m_tposP, tpos );
+    m_dmg = 0;
+    m_targetChar = ch;
+    m_master = master;
+    m_fallSEOne = 1;
+    m_funcCB = funcCB;
+    for ( i = 0; i < 32; i++ )
+    {
+        tbl->spike.Init( spikeChunk );
+        tbl->transparency = 1.0f;
+        tbl->status = 0;
+        tbl->interval = i * 60 / 32;
+        tbl->rot = 0.0f;
+        ccVu0ClearVector( offset );
+        offset[0] = 200.0f;
+        sceVu0UnitMatrix( mat );
+        rad = ccRandF( PI );
+        if ( rad < 0.0f )
+        {
+            rad += PI;
+        }
+        sceVu0RotMatrixY( mat, mat, rad );
+        sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( tbl->pos, base, offset );
+        sceVu0CopyVector( pos, tbl->pos );
+        ccTransPosW2P( posP, pos );
+        ccTransPosW2P( tposP, tpos );
+        rotY = atan2( posP[2] - tposP[2], ccGetDist( tposP, posP ) );
+        rotZ = ccGetDirc( posP, tposP );
+        ccVu0ClearVector( offset );
+        offset[0] = 50.0f;
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixY( mat, mat, rotY );
+        sceVu0RotMatrixZ( mat, mat, rotZ );
+        sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+        sceVu0ApplyMatrix( tbl->velocity, mat, offset );
+        tbl++;
+    }
+    m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
@@ -3717,22 +3764,76 @@ void ccBossEffLightBallShock::Draw()
 ccBossEffStarDustFlash::ccBossEffStarDustFlash
 ================
 */
-#ifdef NON_MATCHING // 004709d0 __ct__22ccBossEffStarDustFlashFPfPf
 ccBossEffStarDustFlash::ccBossEffStarDustFlash( float *p, float *tp )
 {
-    float pos[4];                            // sp+224
-    float mat[4][4];                         // sp+160
-    float offset[4];                         // sp+144
-    int n;                                   // s0
-    int i;                                   // s3
-    STAR_T *tbl;                             // s4
-    ccEff *eff;                              // s3
-    ccEffChunk *chunk;                       // s6
-    ccClutChunk *clut;                       // s5
-    ccStream *ccsc;                          // s2
-    // TODO
+    ccStream *ccsc;
+    ccClutChunk *clut;
+    ccEffChunk *chunk;
+    ccEff *eff;
+    STAR_T *tbl;
+    int i;
+    int n;
+    float offset[4];
+    float mat[4][4];
+    float pos[4];
+
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    chunk = (ccEffChunk *)ccsc->GetChunk( "EFF_x000" );
+    clut = (ccClutChunk *)ccsc->GetChunk( "CLT_x000c7" );
+    n = 64;
+    tbl = new STAR_T[n];
+    m_tblNum = n;
+    m_starTbl = tbl;
+    m_actCount = 0;
+    m_actProccess = 0;
+    sceVu0CopyVector( pos, p );
+    pos[2] += 200.0f;
+    sceVu0CopyVector( m_pos, pos );
+    sceVu0CopyVector( m_cp, pos );
+    eff = &m_star;
+    eff->Init( chunk, 1 );
+    eff->tex.clutChunk = clut;
+    eff->scaleY = 10.0f;
+    eff->scaleX = 10.0f;
+    eff->color = 0x80e0ffff;
+    eff->SetBlendType( 1 );
+    for ( i = 0; i < n; i++ )
+    {
+        ccVu0ClearVector( offset );
+        offset[0] = ccRandF( 100.0f ) + 400.0f;
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixY( mat, mat, ccRandF( PI ) );
+        sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+        sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( tbl->p, pos, offset );
+        sceVu0CopyVector( tbl->bp, tbl->p );
+        tbl->interval = i / 5 * 5;
+        tbl->status = 0;
+        tbl->transparency = 1.0f;
+        tbl->scale = 40.0f;
+        tbl->velocity = 0.0f;
+        tbl++;
+    }
+    eff = &m_energy;
+    eff->Init( (ccEffChunk *)ccsc->GetChunk( "EFF_x000" ), 1 );
+    eff->tex.clutChunk = clut;
+    eff->color = 0x80e0ffff;
+    eff->scaleY = 0.0f;
+    eff->scaleX = 0.0f;
+    m_eScale = 0.0f;
+    m_transparency = 1.0f;
+    m_energyUp = 0;
+    m_oldCamID = camID;
+    sceVu0CopyVector( m_targetPos, tp );
+    tp[2] += 3000.0f;
+    sceVu0CopyVector( m_camPos, tp );
+    m_camV = -5.0f;
+    m_camA = -4.9f;
+    m_camRot = 0.0f;
+    m_effRain = 0;
+    m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
@@ -4236,29 +4337,90 @@ void ccBossEffEnergyGrow::Draw()
 ccBossEffEnergyGrow::_Entry
 ================
 */
-#ifdef NON_MATCHING // 004727d0 _Entry__19ccBossEffEnergyGrowFi
 void ccBossEffEnergyGrow::_Entry( int n )
 {
-    float fadeRnd;                           // $f24
-    int noFade;                              // s4
-    int fadeOut;                             // s3
-    int fadeIn;                              // s6
-    float rnd;                               // sp+288
-    float radRnd;                            // $f23
-    ENERGY_T *tbl;                           // s2
-    float movRnd;                            // $f22
-    float velocity;                          // $f21
-    float radius;                            // $f20
-    float mat[4][4];                         // sp+224
-    float offset[4];                         // sp+208
-    float pos[4];                            // sp+192
-    int tblNum;                              // s7
-    int index;                               // s1
-    int k;                                   // a0
-    int i;                                   // s0
-    // TODO
+    int i;
+    int k;
+    int index;
+    int tblNum;
+    float pos[4];
+    float offset[4];
+    float mat[4][4];
+    float radius;
+    float velocity;
+    float movRnd;
+    ENERGY_T *tbl;
+    float radRnd;
+    float rnd;
+    int fadeIn;
+    int fadeOut;
+    int noFade;
+    float fadeRnd;
+
+    index = 0;
+    tblNum = m_tblNum;
+    radius = m_radius;
+    velocity = m_movV;
+    movRnd = m_movRnd;
+    tbl = m_energyTbl;
+    radRnd = m_radRnd;
+    fadeIn = (int)m_fadeIn;
+    fadeOut = (int)m_fadeOut;
+    noFade = (int)m_noFade;
+    fadeRnd = m_fadeRnd;
+    sceVu0CopyVector( pos, m_pos );
+    for ( i = 0; i < n; i++ )
+    {
+        for ( k = index; k < tblNum; k++ )
+        {
+            if ( tbl->status == 0 )
+            {
+                rnd = radRnd + fabs( ccRandF( 1.0f - radRnd ) );
+                ccVu0ClearVector( offset );
+                offset[0] = radius * rnd;
+                sceVu0UnitMatrix( mat );
+                sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+                sceVu0ApplyMatrix( offset, mat, offset );
+                sceVu0AddVector( tbl->pos, pos, offset );
+                rnd = 1.0f;
+                if ( movRnd )
+                {
+                    if ( movRnd == 1.0f )
+                    {
+                        rnd = fabs( ccRandF( 1.0f ) );
+                    }
+                    else
+                    {
+                        rnd = movRnd + fabs( ccRandF( 1.0f - movRnd ) );
+                    }
+                }
+                tbl->velocity = velocity * rnd;
+                rnd = 1.0f;
+                if ( fadeRnd )
+                {
+                    if ( fadeRnd == 1.0f )
+                    {
+                        rnd = fabs( ccRandF( 1.0f ) );
+                    }
+                    else
+                    {
+                        rnd = fadeRnd + fabs( ccRandF( 1.0f - fadeRnd ) );
+                    }
+                }
+                tbl->fadeIn = fadeIn * rnd;
+                tbl->noFade = noFade * rnd;
+                tbl->fadeOut = fadeOut * rnd;
+                tbl->status = 1;
+                tbl->transparency = 1.0f;
+                index++;
+                tbl++;
+                break;
+            }
+            index++;
+            tbl++;
+        }
+    }
 }
-#endif
 
 /*
 ================
