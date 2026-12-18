@@ -427,13 +427,279 @@ ccSkill::~ccSkill()
 ccSkill::Main
 ================
 */
-#ifdef NON_MATCHING // 005731d0 Main__7ccSkillFv
 int ccSkill::Main()
 {
-    int flag;                                // v0
-    // TODO
+    int flag;
+
+    if ( endFlag )
+    {
+        return endFlag;
+    }
+    if ( creator && ( !ccCheckTarget( creator ) || ( creator->condition.dead != 0 && creator->condition.dead != 1 ) ) )
+    {
+        if ( ID == 1 )
+        {
+            creator->skillID = 0;
+            creator->skillStatus = 0;
+        }
+        creator = 0;
+    }
+    if ( creator && ccCheckTarget( creator ) )
+    {
+        sceVu0CopyVector( cPos, creator->pos );
+        sceVu0CopyVector( cDirc, creator->dirc );
+    }
+    if ( type == 0 || type == 2 )
+    {
+        if ( !ccCheckTarget( creator ) || creator->condition.dead != 0 )
+        {
+            if ( ccGetSkillParam( ID )->type & 1 )
+            {
+                endFlag = 3;
+                return endFlag;
+            }
+        }
+    }
+    if ( target )
+    {
+        if ( ccCheckTarget( target ) )
+        {
+            if ( target->condition.dead == 0 || ( ccGetSkillParam( ID )->type & 0x4000 ) || ID == 180 || nTrack || ID == 1 )
+            {
+                sceVu0CopyVector( tPos, target->pos );
+            }
+            else
+            {
+                endFlag = 1;
+                if ( creator && ( type == 0 || type == 2 ) )
+                {
+                    creator->skillID = 0;
+                    creator->skillStatus = 0;
+                }
+                return endFlag;
+            }
+        }
+        else if ( !( ccGetSkillParam( ID )->type & 0x4000 ) && !nTrack && ID != 1 )
+        {
+            endFlag = 1;
+            if ( creator && ( type == 0 || type == 2 ) )
+            {
+                creator->skillID = 0;
+                creator->skillStatus = 0;
+            }
+            return endFlag;
+        }
+        else
+        {
+            target = 0;
+        }
+    }
+    if ( nTrack )
+    {
+        flag = nTrack->AnimateForward();
+        nowSkillPtr = this;
+        nTrack->NoteProcess();
+        if ( flag )
+        {
+            if ( creator && ( type == 0 || type == 2 ) )
+            {
+                creator->skillID = 0;
+                creator->skillStatus = 0;
+            }
+            endFlag = 1;
+            holdFlag = 0;
+        }
+    }
+    if ( conFlag )
+    {
+        ConditionModifySystem();
+    }
+    else if ( ccSkillCheckType( ID ) == 0 )
+    {
+        if ( ID == 1 )
+        {
+            if ( creator && ccCheckTarget( creator ) && endFlag == 1 )
+            {
+                creator->skillID = 0;
+                creator->skillStatus = 0;
+            }
+        }
+        else
+        {
+            if ( creator && ccCheckTarget( creator ) && ( creator->base->type & 0x20 ) )
+            {
+                endFlag = 1;
+            }
+            if ( count >= 450 )
+            {
+                if ( creator && ccCheckTarget( creator ) )
+                {
+                    creator->skillID = 0;
+                    creator->skillStatus = 0;
+                }
+                endFlag = 1;
+                holdFlag = 0;
+            }
+        }
+    }
+    else if ( skillType & 2 )
+    {
+        switch ( ID )
+        {
+            case 150:
+            case 151:
+            case 152:
+            case 153:
+            case 154:
+            case 155:
+            case 295:
+                HealingSystem();
+                break;
+            case 178:
+            case 179:
+            case 180:
+                RecoverySystem();
+                break;
+            case 197:
+            case 198:
+            case 199:
+            case 200:
+            case 209:
+            case 210:
+            case 211:
+            case 212:
+            case 229:
+            case 230:
+            case 231:
+            case 232:
+            case 241:
+            case 242:
+            case 243:
+            case 244:
+            case 261:
+            case 262:
+            case 263:
+            case 264:
+                TornadoSystem();
+                break;
+            case 193:
+            case 194:
+            case 195:
+            case 196:
+            case 225:
+            case 226:
+            case 227:
+            case 228:
+            case 257:
+            case 258:
+            case 259:
+            case 260:
+            case 273:
+            case 274:
+            case 275:
+            case 276:
+                FallSystem();
+                break;
+            case 213:
+            case 214:
+            case 215:
+            case 216:
+            case 233:
+            case 234:
+            case 235:
+            case 236:
+            case 245:
+            case 246:
+            case 247:
+            case 248:
+            case 265:
+            case 266:
+            case 267:
+            case 268:
+            case 277:
+            case 278:
+            case 279:
+            case 280:
+                ConvergenceSystem();
+                break;
+            case 201:
+            case 202:
+            case 203:
+            case 204:
+            case 217:
+            case 218:
+            case 219:
+            case 220:
+            case 249:
+            case 250:
+            case 251:
+            case 252:
+            case 281:
+            case 282:
+            case 283:
+            case 284:
+                UpheavalSystem();
+                break;
+            case 205:
+            case 206:
+            case 207:
+            case 208:
+            case 221:
+            case 222:
+            case 223:
+            case 224:
+            case 237:
+            case 238:
+            case 239:
+            case 240:
+            case 253:
+            case 254:
+            case 255:
+            case 256:
+            case 269:
+            case 270:
+            case 271:
+            case 272:
+            case 285:
+            case 286:
+            case 287:
+            case 288:
+            case 289:
+            case 290:
+            case 291:
+            case 292:
+            case 293:
+            case 294:
+                SummonsSystem();
+                break;
+        default:
+            if ( creator && ccCheckTarget( creator ) && ( type == 0 || type == 2 ) && ( creator->base->type & 0x5 ) )
+            {
+                creator->skillID = 0;
+                creator->skillStatus = 0;
+            }
+            endFlag = 1;
+            break;
+        }
+    }
+    else if ( ID )
+    {
+        endFlag = 1;
+    }
+    if ( holdFlag )
+    {
+        if ( ccCheckTarget( target ) )
+        {
+            ccSkillHold( creator, target, ID );
+        }
+        else
+        {
+            ccSkillHold( creator, tPos, tType, ID );
+        }
+    }
+    count++;
+    return endFlag;
 }
-#endif
 
 /*
 ================
