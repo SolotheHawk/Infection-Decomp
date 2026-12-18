@@ -714,12 +714,30 @@ void ccBossEffBlazeMissile::Spline()
 ccBossEffMeteoriteMissile::~ccBossEffMeteoriteMissile
 ================
 */
-#ifdef NON_MATCHING // 00464da0 __dt__25ccBossEffMeteoriteMissileFv
 ccBossEffMeteoriteMissile::~ccBossEffMeteoriteMissile()
 {
-    // TODO
+    if ( EffCmp )
+    {
+        delete EffCmp;
+    }
+    if ( EffEobj )
+    {
+        delete EffEobj;
+    }
+    if ( EffAnm )
+    {
+        delete[] EffAnm;
+    }
+    delete[] End;
+    delete[] Start;
+    delete[] Pos2;
+    delete[] Pos3;
+    delete[] t;
+    delete[] Time;
+    delete[] NowPos;
+    delete[] EnyFlg;
+    delete[] Enyint;
 }
-#endif
 
 /*
 ================
@@ -892,12 +910,21 @@ ccBossEffLight::ccBossEffLight( float *vec, int setmode, int settime, int setdel
 ccBossEffLight::~ccBossEffLight
 ================
 */
-#ifdef NON_MATCHING // 00466cc0 __dt__14ccBossEffLightFv
 ccBossEffLight::~ccBossEffLight()
 {
-    // TODO
+    ccDelLight( light );
+    delete light;
+    if ( light2 )
+    {
+        ccDelLight( light2 );
+        delete light2;
+    }
+    if ( light3 )
+    {
+        ccDelLight( light3 );
+        delete light3;
+    }
 }
-#endif
 
 /*
 ================
@@ -920,12 +947,35 @@ void ccBossEffLight::Draw()
 ccBossEffMagicalBall::~ccBossEffMagicalBall
 ================
 */
-#ifdef NON_MATCHING // 004675a0 __dt__20ccBossEffMagicalBallFv
 ccBossEffMagicalBall::~ccBossEffMagicalBall()
 {
-    // TODO
+    if ( EffAnm )
+    {
+        delete EffAnm;
+    }
+    if ( PlaEff )
+    {
+        delete PlaEff;
+    }
+    if ( EffCmp )
+    {
+        delete EffCmp;
+    }
+    delete[] SBpoint1;
+    delete[] SBpoint2;
+    delete[] SBpoint3;
+    delete[] SetT;
+    delete[] TempT;
+    delete[] RndSBpoint1;
+    delete[] RndSBpoint2;
+    delete[] RndSBpoint3;
+    delete[] PlaPos;
+    delete[] PlaPos2;
+    delete[] Plasma_gp;
+    delete[] Plasma_gp2;
+    delete[] time;
+    delete[] Mode;
 }
-#endif
 
 /*
 ================
@@ -1355,15 +1405,44 @@ ccBossEffMeteoSworm::ccBossEffMeteoSworm( float *sp, float *ep, int n, float rad
 
 /*
 ================
+ccBossEffMeteoSworm::METEO_T::~METEO_T
+================
+*/
+inline ccBossEffMeteoSworm::METEO_T::~METEO_T()
+{
+}
+
+/*
+================
+ccBossEffMeteoSworm::METEO_T::METEO_T
+================
+*/
+inline ccBossEffMeteoSworm::METEO_T::METEO_T()
+{
+}
+
+/*
+================
 ccBossEffMeteoSworm::~ccBossEffMeteoSworm
 ================
 */
-#ifdef NON_MATCHING // 0046bf70 __dt__19ccBossEffMeteoSwormFv
 ccBossEffMeteoSworm::~ccBossEffMeteoSworm()
 {
-    // TODO
+    if ( m_meteoNum < 2 )
+    {
+        delete m_meteoTbl;
+    }
+    else
+    {
+        delete[] m_meteoTbl;
+    }
+    if ( m_light )
+    {
+        ccDelLight( m_light );
+        delete m_light;
+        m_light = 0;
+    }
 }
-#endif
 
 /*
 ================
