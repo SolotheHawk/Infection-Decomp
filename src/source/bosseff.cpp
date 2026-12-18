@@ -62,6 +62,19 @@ static inline void ccSetEffClut( ccEff *eff, ccStream *ccsc, char const *name )
 
 /*
 ================
+ccDupTable
+
+Invented name: the allocate-and-copy retail inlines for a pointer table.
+================
+*/
+static inline void ccDupTable( void **dst, void *src, int size )
+{
+    *dst = new char[size];
+    memcpy( *dst, src, size );
+}
+
+/*
+================
 ccBoss03BlurParamCB
 ================
 */
@@ -1645,15 +1658,71 @@ ccBossEffDead::~ccBossEffDead()
 ccBossEffDead::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046a440 Draw__13ccBossEffDeadFv
 void ccBossEffDead::Draw()
 {
-    ccParticleGenerator *gp;                 // v0
-    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
-    // TODO
+    switch ( EffStep )
+    {
+    case 1:
+    {
+        ccParticleGenerator *gp;
+
+        EffStep++;
+        gp = new ccParticleGenerator( &BossDeadGenerator[0], &BossDeadForceField[0], &BossDeadForceField[1], 0, 0 );
+        Pos[2] += 220.0f;
+        gp->SetDistSW( 0 );
+        sceVu0CopyVector( gp->pos, Pos );
+        startParticleGenerator( gp );
+        ccSeOnNote( 0x38, 0x38 );
+        break;
+    }
+    case 2:
+        if ( EffCount++ == 35 )
+        {
+            ccParticleGenerator *gp;
+
+            EffStep++;
+            gp = new ccParticleGenerator( &BossDeadGenerator[1], &BossDeadForceField[6], 0, 0, 0 );
+            Pos[2] += 20.0f;
+            gp->SetDistSW( 0 );
+            sceVu0CopyVector( gp->pos, Pos );
+            startParticleGenerator( gp );
+            EffCount = 0;
+            ccSeOnNote( 0x68, 0x24 );
+        }
+        break;
+    case 3:
+        if ( EffCount++ == 60 )
+        {
+            ccParticleGenerator *gp;
+
+            EffStep++;
+            gp = new ccParticleGenerator( &BossDeadGenerator[1], &BossDeadForceField[3], &BossDeadForceField[2], 0, 0 );
+            Pos[2] += 20.0f;
+            gp->SetDistSW( 0 );
+            sceVu0CopyVector( gp->pos, Pos );
+            startParticleGenerator( gp );
+            EffCount = 0;
+        }
+        break;
+    case 4:
+        if ( EffCount++ == 20 )
+        {
+            EffStep++;
+            Pgp = new ccParticleGenerator( &BossDeadGenerator[2], &BossDeadForceField[4], &BossDeadForceField[2], &BossDeadForceField[5], 0 );
+            Pos[2] += 20.0f;
+            Pgp->SetDistSW( 0 );
+            sceVu0CopyVector( Pgp->pos, Pos );
+            startParticleGenerator( Pgp );
+        }
+        break;
+    case 5:
+        if ( !ccCheckParticleGenerator( Pgp ) )
+        {
+            m_bEnabled = 0;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -2136,22 +2205,64 @@ void ccBossEffNeedle::Draw()
 ccBossEffMeteoSworm::ccBossEffMeteoSworm
 ================
 */
-#ifdef NON_MATCHING // 0046baf0 __ct__19ccBossEffMeteoSwormFPfPfiffPA4_f
 ccBossEffMeteoSworm::ccBossEffMeteoSworm( float *sp, float *ep, int n, float radius, float v, float (*syncPos)[4] )
 {
-    ccOmniLight *light;                      // s0
-    float mat[4][4];                         // sp+208
-    METEO_T *meteo;                          // s1
-    int i;                                   // s0
-    float offset[4];                         // sp+192
-    float tpos[4];                           // sp+176
-    float tposP[4];                          // sp+160
-    float posP[4];                           // sp+144
-    float rad;                               // $f20
-    ccStream *ccsc;                          // v0
-    // TODO
+    ccStream *ccsc;
+    float rad;
+    float posP[4];
+    float tposP[4];
+    float tpos[4];
+    float offset[4];
+    int i;
+    METEO_T *meteo;
+    float mat[4][4];
+    ccOmniLight *light;
+
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    meteo = new METEO_T[n];
+    m_meteoNum = n;
+    m_meteoTbl = meteo;
+    m_syncPos = syncPos;
+    for ( i = 0; i < n - 1; i++ )
+    {
+        ccTransPosW2P( posP, sp );
+        ccTransPosW2P( tposP, ep );
+        sceVu0UnitMatrix( mat );
+        ccVu0ClearVector( offset );
+        rad = ccRandF( PI );
+        offset[0] = ccRandF( radius );
+        sceVu0TransMatrix( mat, mat, offset );
+        sceVu0RotMatrixZ( mat, mat, rad );
+        ccVu0ClearVector( offset );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( tposP, tposP, offset );
+        ccTransPosP2W( tpos, tposP );
+        meteo->meteo.Init( sp, tpos, v, 0, fabs( ccRandF( 2.0f ) ) + 2.0 );
+        meteo->interval = ( ccRand() & 0x1f ) + 0x1f;
+        meteo->enabled = 0;
+        meteo->bSEOn = 0;
+        meteo->pad = 0;
+        meteo++;
+    }
+    meteo->meteo.Init( sp, ep, v, 0, 3.0f );
+    meteo->interval = 0x1f;
+    meteo->enabled = 0;
+    meteo->bSEOn = 0;
+    meteo->pad = 0;
+    m_syncPos = syncPos;
+    light = new ccOmniLight;
+    ccSetColor( light->color, 0x80ffffff, 1.0f );
+    light->intensity = 1.0f;
+    light->farDownStart = 0.0f;
+    light->SetFarDownEnd( 500.0f );
+    light->SetTransMatrix( sp );
+    cc3d->lightGrp.AddGrp( light );
+    m_light = light;
+    m_bEnabled = 1;
+    m_camStatus = 0;
+    ccVu0ClearVector( m_camPos );
+    ccVu0ClearVector( m_camView );
 }
-#endif
 
 /*
 ================
@@ -4187,17 +4298,49 @@ void ccBossEffFlush::Draw()
 ccBossEffRefrectionLaser::ccBossEffRefrectionLaser
 ================
 */
-#ifdef NON_MATCHING // 00472d10 __ct__24ccBossEffRefrectionLaserFPfPfPP6ccChariPFP6ccChar_v
 ccBossEffRefrectionLaser::ccBossEffRefrectionLaser( float *sp, float *ep, ccChar * *refChar, int tpNum, void (*func)(ccChar *) )
 {
-    ccStream *ccscEff;                       // s0
-    int i;                                   // s1
-    float t;                                 // $f20
-    CONNECTION_T *co;                        // s0
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    // TODO
+    ccStream *ccscEff;
+    int i;
+    float t;
+    CONNECTION_T *co;
+
+    m_refNum = tpNum + 2;
+    m_refIndex = 1;
+    m_spd = 200.0f;
+    m_func = func;
+    ccDupTable( (void **)&m_refCharTbl, refChar, tpNum * 4 );
+    m_refPoints = (float ( * )[4])new float[( tpNum + 2 ) * 4];
+    for ( i = 1; i < tpNum + 1; i++ )
+    {
+        sceVu0CopyVector( m_refPoints[i], m_refCharTbl[i - 1]->pos );
+    }
+    sceVu0CopyVector( m_refPoints[0], sp );
+    sceVu0CopyVector( m_refPoints[tpNum + 1], ep );
+    co = m_connection;
+    t = 1.0f;
+    for ( int i = 0; i < 16; i++ )
+    {
+        sceVu0CopyVector( co->pos, sp );
+        co->transparency = t;
+        t -= 0.0625f;
+        if ( t < 0.0f )
+        {
+            t = 0.0f;
+        }
+        co->status = 0;
+        co++;
+    }
+    ccscEff = ccStream::GetCCSAdrs( "xeffect" );
+    m_laserBlue = new ccObj( (ccObjChunk *)ccscEff->GetChunk( "OBJ_ex31les1" ) );
+    ccSetModelAlphaBlend( m_laserBlue->model );
+    m_laserWhite = new ccObj( (ccObjChunk *)ccscEff->GetChunk( "OBJ_ex31les0" ) );
+    m_anmHead = new ccAnm;
+    m_anmHead->SetAnm( ccscEff, "ANM_ex31les3", 0 );
+    m_anmHead->SetBlendType( 1 );
+    m_cmpHead = new ccClump( (ccClumpChunk *)ccscEff->GetChunk( "CMP_ex31les3" ) );
+    m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
