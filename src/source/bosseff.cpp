@@ -5621,26 +5621,90 @@ void ccBossEffLaserRain::_Entry( int num )
 ccBossEffPhantom::ccBossEffPhantom
 ================
 */
-#ifdef NON_MATCHING // 00476d50 __ct__16ccBossEffPhantomFPff
 ccBossEffPhantom::ccBossEffPhantom( float *pos, float dirc )
 {
-    float vp[4];                             // sp+256
-    ccStream *ccscPtcl;                      // s0
-    int i;                                   // s1
-    // int i;                                   // s3 (listed again: an inner block's local of the same name)
-    float posP[4];                           // sp+240
-    float mat[4][4];                         // sp+176
-    float cp[4];                             // sp+160
-    float offset[4];                         // sp+144
-    float rad;                               // $f21
-    float r;                                 // $f20
-    ccParticleForceFieldParam *ff;           // s2
-    ccParticleGeneratorParam *gen;           // s5
-    ccParticleGenerator *gp;                 // s1
-    ELEMENT_T *tbl;                          // s0
-    // TODO
+    ELEMENT_T *tbl;
+    ccParticleGenerator *gp;
+    ccParticleGeneratorParam *gen;
+    ccParticleForceFieldParam *ff;
+    float r;
+    float rad;
+    float offset[4];
+    float cp[4];
+    float mat[4][4];
+    float posP[4];
+    ccStream *ccscPtcl;
+    float vp[4];
+
+    tbl = m_elements;
+    gen = g_phantomGen;
+    ff = g_phantomFF;
+    ccTransPosW2P( posP, pos );
+    ccVu0ClearVector( offset );
+    offset[0] = 1500.0f;
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixZ( mat, mat, dirc );
+    sceVu0ApplyMatrix( offset, mat, offset );
+    sceVu0AddVector( cp, posP, offset );
+    ccTransPosP2W( cp, cp );
+    cp[2] = 500.0f;
+    m_camDirc = dirc;
+    ELEMENT_RADIUS = 400.0f;
+    m_radius = ELEMENT_RADIUS;
+    sceVu0CopyVector( m_pos, pos );
+    sceVu0CopyVector( m_basePos, pos );
+    ccTransPosW2P( m_posP, pos );
+    m_actCount = 0;
+    m_actProccess = 0;
+    m_firstExplodeFlag = 0;
+    for ( int i = 0; i < 14; i++ )
+    {
+        gp = new ccParticleGenerator( gen, ff, 0, 0, 0 );
+        if ( gp )
+        {
+            gp->pTexMod = ( i & 7 ) + 0x6d;
+            gp->SyncPos( tbl->pos );
+            startParticleGenerator( gp );
+            gp->pauseFlag = 1;
+        }
+        tbl->gp = gp;
+        tbl++;
+    }
+    r = m_radius;
+    ccVu0ClearVector( offset );
+    tbl = m_elements;
+    for ( int i = 0; i < 8; i++ )
+    {
+        rad = PI / 4.0f * (float)i;
+        if ( rad > PI )
+        {
+            rad -= PI * 2.0f;
+        }
+        tbl->rot = rad;
+        offset[0] = r * cosf( rad );
+        offset[1] = r * sinf( rad );
+        offset[2] = 200.0f;
+        sceVu0AddVector( tbl->pos, pos, offset );
+        sceVu0CopyVector( tbl->basePos, tbl->pos );
+        tbl->gp->pauseFlag = 0;
+        tbl->interval = i * 15;
+        tbl->colorIndex = i & 7;
+        tbl->status = 0;
+        tbl++;
+    }
+    ccscPtcl = ccStream::GetCCSAdrs( "particle" );
+    m_scale = 1000.0f;
+    m_corona = new ccEff( ccscPtcl, "EFF_x000", 1 );
+    m_corona->tex.clutChunk = (ccClutChunk *)ccscPtcl->GetChunkAdrsF( "CLT_x000c7", 0 );
+    if ( cmn_bossCam )
+    {
+        sceVu0CopyVector( m_camPos, cp );
+        sceVu0CopyVector( cp, m_pos );
+        cmn_bossCam->SetMode( 5, 0.0f, 0, 0 );
+        cmn_bossCam->SetFreeCamPosView( cp, vp );
+    }
+    m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
