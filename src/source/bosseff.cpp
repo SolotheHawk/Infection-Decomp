@@ -1947,14 +1947,34 @@ ccBossEffThunder2::Shock
 #ifdef NON_MATCHING // 0046d710 Shock__17ccBossEffThunder2Fv
 int ccBossEffThunder2::Shock()
 {
-    int i;                                   // s0
-    float expSpd[4];                         // sp+96
-    float expPos[4];                         // sp+80
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    float v;                                 // $f20
-    float rot[4];                            // sp+64
-    float pos[4];                            // sp+48
-    // TODO
+    int i;
+    float pos[4];
+    float rot[4];
+    float v;
+    float expPos[4];
+    float expSpd[4];
+
+    sceVu0CopyVector( pos, m_pos );
+    pos[2] = 10.0f;
+    effFlareRing( pos, 2 );
+    ccVu0ClearVector( rot );
+    rot[0] = DEG2RAD( -16384 );
+    rot[2] = ccRandF( PI );
+    v = 45.0f;
+    for ( i = 0; i < 4; i++ )
+    {
+        effRadiateSomething2( pos, rot, v, 4, 4 );
+    }
+    sceVu0CopyVector( expPos, pos );
+    ccVu0ClearVector( expSpd );
+    for ( i = 0; i < 5; i++ )
+    {
+        expSpd[0] = ccRandF( 10.0f );
+        expSpd[1] = ccRandF( 10.0f );
+        expSpd[2] = (float)( ccRand() & 1 ) * 10.0f;
+        ccParticleExplode( expPos, expSpd, 5.0f, 1 );
+    }
+    return 1;
 }
 #endif
 
@@ -2321,13 +2341,40 @@ ccBossEffFinalPhotonFlash::Explode
 #ifdef NON_MATCHING // 0046f5c0 Explode__25ccBossEffFinalPhotonFlashFv
 void ccBossEffFinalPhotonFlash::Explode()
 {
-    ccParticleGenerator *gp5;                // v0
-    ccParticleGenerator *gp4;                // v0
-    ccParticleGenerator *gp3;                // v0
-    ccParticleGenerator *gp2;                // v0
-    ccParticleGenerator *gp;                 // v0
-    float offset[4];                         // sp+64
-    // TODO
+    ccParticleGenerator *gp5;
+    ccParticleGenerator *gp4;
+    ccParticleGenerator *gp3;
+    ccParticleGenerator *gp2;
+    ccParticleGenerator *gp;
+    float offset[4];
+
+    sceVu0CopyVector( offset, m_pos );
+    if ( m_expSE == 0 )
+    {
+        m_expSE = 1;
+        ccSeOnNote( 35, 55 );
+        ccSeOnNote( 40, 55 );
+    }
+    gp = new ccParticleGenerator( &BurstSmokeGenerator[2], &BurstSmokeForceField[2], 0, 0, 0 );
+    offset[2] += 100.0f;
+    sceVu0CopyVector( gp->pos, offset );
+    startParticleGenerator( gp );
+    gp2 = new ccParticleGenerator( &BurstSmokeGenerator[2], &BurstSmokeForceField[2], 0, 0, 0 );
+    offset[2] += 70.0f;
+    sceVu0CopyVector( gp2->pos, offset );
+    startParticleGenerator( gp2 );
+    gp3 = new ccParticleGenerator( &BurstSmokeGenerator[3], &BurstSmokeForceField[2], 0, 0, 0 );
+    sceVu0CopyVector( gp3->pos, offset );
+    startParticleGenerator( gp3 );
+    gp4 = new ccParticleGenerator( &BurstSmokeGenerator[4], &BurstSmokeForceField[3], &BurstSmokeForceField[2], 0, 0 );
+    offset[2] = 0.0f;
+    sceVu0CopyVector( gp4->pos, offset );
+    startParticleGenerator( gp4 );
+    gp5 = new ccParticleGenerator( &BurstSmokeGenerator[7], &BurstSmokeForceField[6], &BurstSmokeForceField[7], &BurstSmokeForceField[8], 0 );
+    offset[2] += 90.0f;
+    sceVu0CopyVector( gp5->pos, offset );
+    startParticleGenerator( gp5 );
+    ccEnemyEffDust( m_pos, 10, 5.0f );
 }
 #endif
 
@@ -3468,13 +3515,41 @@ ccBossEffPhantom::ChangePtclGenerator
 #ifdef NON_MATCHING // 00477520 ChangePtclGenerator__16ccBossEffPhantomFv
 void ccBossEffPhantom::ChangePtclGenerator()
 {
-    int index;                               // s3
-    int i;                                   // s3
-    ELEMENT_T *elm;                          // s2
-    ccParticleGenerator *gp;                 // v0
-    ccParticleForceFieldParam *ff;           // s1
-    ccParticleGeneratorParam *gen;           // s0
-    // TODO
+    ccParticleGeneratorParam *gen;
+    ccParticleForceFieldParam *ff;
+    ccBossEffPhantom::ELEMENT_T *elm;
+    int index;
+    int i;
+    ccParticleGenerator *gp;
+
+    gen = &g_phantomGen[1];
+    ff = g_phantomFF;
+    elm = m_elements;
+    for ( index = 0; index < 14; index++ )
+    {
+        if ( elm->gp != 0 )
+        {
+            elm->gp->pauseFlag = 0;
+            elm->gp->ParticleDelete();
+        }
+        elm->gp = 0;
+        elm++;
+    }
+    elm = m_elements;
+    for ( i = 0; i < 14; i += 2 )
+    {
+        gp = new ccParticleGenerator( gen, ff, 0, 0, 0 );
+        if ( gp != 0 )
+        {
+            gp->pSyncFlag = 1;
+            gp->pTexMod = ( i & 7 ) + 109;
+            gp->syncPosType = 0;
+            gp->syncPos = elm->pos;
+            startParticleGenerator( gp );
+            elm->gp = gp;
+        }
+        elm++;
+    }
 }
 #endif
 
