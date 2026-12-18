@@ -2501,24 +2501,76 @@ void ccBossEffStarDustFlash::_Generate()
 ccBossEffStarDustFlash::_Concentrate
 ================
 */
-#ifdef NON_MATCHING // 00471320 _Concentrate__22ccBossEffStarDustFlashFPQ222ccBossEffStarDustFlash6STAR_T
-void ccBossEffStarDustFlash::_Concentrate( ccBossEffStarDustFlash::STAR_T * )
+void ccBossEffStarDustFlash::_Concentrate( ccBossEffStarDustFlash::STAR_T *star )
 {
-    int type;                                // v1
-    float param[4];                          // sp+192
-    float d[4];                              // sp+176
-    float t;                                 // $f1
-    float tposP[4];                          // sp+160
-    float posP[4];                           // sp+144
-    float dist3D;                            // $f22
-    float dist;                              // $f20
-    float dirc;                              // $f21
-    float tan;                               // $f20
-    float mat[4][4];                         // sp+80
-    float offset[4];                         // sp+64
-    // TODO
+    int type;
+    float offset[4];
+    float mat[4][4];
+    float posP[4];
+    float tposP[4];
+    float d[4];
+    float param[4];
+    float t;
+    float dist;
+    float dirc;
+    float dist3D;
+    float tan;
+
+    ccTransPosW2P( posP, star->p );
+    ccTransPosW2P( tposP, m_cp );
+    dirc = ccGetDirc( posP, tposP );
+    dist = ccGetDist( posP, tposP );
+    dist3D = ccGetDist3D( posP, tposP );
+    tan = atan2f( posP[2] - tposP[2], dist );
+    if ( tan < -PI )
+    {
+        tan += PI * 2.0f;
+    }
+    if ( tan > PI )
+    {
+        tan -= PI * 2.0f;
+    }
+    if ( dist3D > 25.0f )
+    {
+        ccVu0ClearVector( offset );
+        offset[0] = 25.0f;
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixY( mat, mat, tan );
+        sceVu0RotMatrixZ( mat, mat, dirc );
+        sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( posP, posP, offset );
+        ccTransPosP2W( star->p, posP );
+        if ( star->dist3D <= 0.0f )
+        {
+            t = 0.0f;
+        }
+        else
+        {
+            t = dist3D / star->dist3D;
+        }
+        if ( t < 0.0f )
+        {
+            t = 0.0f;
+        }
+        star->transparency = t;
+    }
+    else
+    {
+        star->status++;
+        ccVu0ClearVector( param );
+        ccVu0ClearVector( d );
+        d[0] = ccRandF( PI );
+        d[2] = ccRandF( PI );
+        type = ccRand() & 7;
+        param[0] = 0.5f;
+        param[1] = 1.0f;
+        param[3] = 40.0f;
+        ccBossEffAutoSamonRingCreate( star->p, d, param, type + 190 );
+        star->transparency = 0.0f;
+        m_eScale += 200.0f / (float)m_tblNum;
+    }
 }
-#endif
 
 /*
 ================
