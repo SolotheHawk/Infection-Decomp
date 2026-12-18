@@ -3002,13 +3002,231 @@ void ccSkill::SummonsSystem()
 ccCheckTargetConditionBySkill
 ================
 */
-#ifdef NON_MATCHING // 00579750 ccCheckTargetConditionBySkill__FP6ccChari
 int ccCheckTargetConditionBySkill( ccChar *tp, int sid )
 {
-    ccAttribute *at;                         // a2
-    ccBattleAbility *ba;                     // a0
-    ccCondition *cd;                         // v0
-    // TODO
+    ccBattleAbility *ba;
+    ccAttribute *at;
+    ccCondition *cd;
+
+    cd = &tp->condition;
+    if ( tp->base->type & 0x60 )
+    {
+        ba = &( (ccEnemyParam *)tp->personality )->temp.battleAbility;
+        at = &( (ccEnemyParam *)tp->personality )->temp.attribute;
+    }
+    else if ( tp->base->type & 0x80 )
+    {
+        ba = &( (ccBossParam *)tp->personality )->temp.battleAbility;
+        at = &( (ccBossParam *)tp->personality )->temp.attribute;
+    }
+    else if ( tp->base->type & 0x4 )
+    {
+        ba = &( (ccSpcParam *)tp->personality )->temp.battleAbility;
+        at = &( (ccSpcParam *)tp->personality )->temp.attribute;
+    }
+    else
+    {
+        return -1;
+    }
+    switch ( sid )
+    {
+    case 156:
+        if ( cd->poison > 0 )
+        {
+            return cd->poison;
+        }
+        break;
+    case 157:
+        if ( cd->paralysis > 0 )
+        {
+            return cd->paralysis;
+        }
+        break;
+    case 158:
+        if ( cd->speedValue > 0.0f )
+        {
+            return cd->speed;
+        }
+        break;
+    case 159:
+        if ( cd->charm > 0 )
+        {
+            return cd->charm;
+        }
+        break;
+    case 160:
+        if ( cd->sleep > 0 )
+        {
+            return cd->sleep;
+        }
+        break;
+    case 161:
+        if ( cd->confusion > 0 )
+        {
+            return cd->confusion;
+        }
+        break;
+    case 162:
+        if ( cd->curse > 0 )
+        {
+            return cd->curse;
+        }
+        break;
+    case 163:
+        if ( ba->pAtk < 0 )
+        {
+            return ba->pAtk;
+        }
+        break;
+    case 164:
+        if ( ba->pDef < 0 )
+        {
+            return ba->pDef;
+        }
+        break;
+    case 165:
+        if ( ba->pHit < 0 )
+        {
+            return ba->pHit;
+        }
+        break;
+    case 166:
+        if ( ba->mAtk < 0 )
+        {
+            return ba->mAtk;
+        }
+        break;
+    case 167:
+        if ( ba->mDef < 0 )
+        {
+            return ba->mDef;
+        }
+        break;
+    case 168:
+        if ( ba->mHit < 0 )
+        {
+            return ba->mHit;
+        }
+        break;
+    case 169:
+        if ( at->soil < 0 )
+        {
+            return at->soil;
+        }
+        break;
+    case 170:
+        if ( at->water < 0 )
+        {
+            return at->water;
+        }
+        break;
+    case 171:
+        if ( at->fire < 0 )
+        {
+            return at->fire;
+        }
+        break;
+    case 172:
+        if ( at->wind < 0 )
+        {
+            return at->wind;
+        }
+        break;
+    case 173:
+        if ( at->thunder < 0 )
+        {
+            return at->thunder;
+        }
+        break;
+    case 174:
+        if ( at->dark < 0 )
+        {
+            return at->dark;
+        }
+        break;
+    case 175:
+        return cd->regeneHP;
+    case 176:
+        return cd->regeneSP;
+    case 177:
+        if ( cd->speedValue > 1.0f )
+        {
+            return cd->speed;
+        }
+        break;
+    case 181:
+        if ( ba->pAtk > 0 )
+        {
+            return ba->pAtk;
+        }
+        break;
+    case 182:
+        if ( ba->pDef > 0 )
+        {
+            return ba->pDef;
+        }
+        break;
+    case 183:
+        if ( ba->pHit > 0 )
+        {
+            return ba->pHit;
+        }
+        break;
+    case 184:
+        if ( ba->mAtk > 0 )
+        {
+            return ba->mAtk;
+        }
+        break;
+    case 185:
+        if ( ba->mDef > 0 )
+        {
+            return ba->mDef;
+        }
+        break;
+    case 186:
+        if ( ba->mHit > 0 )
+        {
+            return ba->mHit;
+        }
+        break;
+    case 187:
+        if ( at->soil > 0 )
+        {
+            return at->soil;
+        }
+        break;
+    case 188:
+        if ( at->water > 0 )
+        {
+            return at->water;
+        }
+        break;
+    case 189:
+        if ( at->fire > 0 )
+        {
+            return at->fire;
+        }
+        break;
+    case 190:
+        if ( at->wind > 0 )
+        {
+            return at->wind;
+        }
+        break;
+    case 191:
+        if ( at->thunder > 0 )
+        {
+            return at->thunder;
+        }
+        break;
+    case 192:
+        if ( at->dark > 0 )
+        {
+            return at->dark;
+        }
+        break;
+    }
+    return 0;
 }
-#endif
 
