@@ -8,6 +8,7 @@
 #include "source/effect.h"
 #include "source/sndlib.h"
 #include "source/gamectrl.h"
+#include "source/menu.h"
 #include "source/evmng.h"
 #include "source/hit.h"
 #include "source/world_man.h"
@@ -15,6 +16,7 @@
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 #include <math.h>
+#include <stdlib.h>
 
 /*
 ================
@@ -44,11 +46,162 @@ ccFellow::~ccFellow()
 ccFellow::Initialize
 ================
 */
-#ifdef NON_MATCHING // 0041ae80 Initialize__8ccFellowFPPc
+#ifdef NON_MATCHING // 0041ae80 Initialize__8ccFellowFPPc OPEN: 4 of 475 words, register/schedule: retail computes the StartPos vector address into a1 before this+0x40/0x60 into a0 in both sceVu0CopyVector calls (mine orders a0 first)
 void ccFellow::Initialize( char * *mtbl )
 {
-    EVENTAREA_INFO *info;                    // v0
-    // TODO
+    EVENTAREA_INFO *info;
+
+    partyFlag = ccSpcManager.registry[SpcListNum].partyFlag;
+    id = ccSpcManager.registry[SpcListNum].id;
+    if ( partyFlag == 1 )
+    {
+        ccRestoreSpcCondition( this );
+    }
+    speed = ( (ccSpcParam *)personality )->velocity;
+    followSW = 1;
+    targetChar = 0;
+    targetFlag = 0;
+    dispWait = 0;
+    atkDellay = ( rand() >> 3 ) & 0x1f;
+    if ( HP == 0 )
+    {
+        SP = 0;
+        condition.dead = 4;
+        ghostFlag = 1;
+        cloak = 0.5f;
+    }
+    switch ( condition.dead )
+    {
+    case 5:
+        condition.dead = 0;
+        ghostFlag = 0;
+        break;
+    case 2:
+    case 3:
+    case 4:
+        condition.dead = 4;
+        ghostFlag = 1;
+        cloak = 0.5f;
+        break;
+    }
+    skillID = 0;
+    skillStatus = 0;
+    ccVu0ZeroVector( diskOffset );
+    sceVu0CopyVector( pos, StartPos[SpcListNum].pos );
+    sceVu0CopyVector( dirc, StartPos[SpcListNum].dirc );
+    if ( worldman->GetTransMode() )
+    {
+        worldman->GetTransCenter( diskOffset );
+        sceVu0SubVector( diskOffset, pos, diskOffset );
+        diskOffset[3] = 1.0f;
+    }
+    sceVu0CopyVector( bodyHit.pos, pos );
+    bodyHit.radius = ( (ccSpcParam *)personality )->base.width;
+    bodyHit.height = ( (ccSpcParam *)personality )->base.height / 2.0f;
+    bodyHit.type = 6;
+    bodyHit.mask2 = 0x40000001;
+    bodyHit.HitDisable();
+    ccsc = ccSpcManager.registry[SpcListNum].body;
+    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
+    anm = new ccAnm;
+    anm->ApplyClump( clump, ccsc );
+    if ( worldman->GetFieldType() == 4 && game->dungeon == 0 )
+    {
+        goto field;
+    }
+    switch ( game->area )
+    {
+    case 1:
+    field:
+        if ( game->areaPrev == 0 )
+        {
+            info = worldman->GetEventAreaInfo();
+            if ( ccCheckGtHack() && gateHackingOutID != -1 && volumeNum < 4 )
+            {
+                dispSW = 0;
+                dispWait = 65;
+                SetActNum( 2 );
+                if ( condition.dead == 0 )
+                {
+                    bodyHit.HitEnable();
+                }
+            }
+            else
+            {
+                transferLag = ( rand() % 4 ) * 5;
+                SetActNum( 13 );
+            }
+        }
+        else if ( game->areaPrev == 2 )
+        {
+            SetActNum( 2 );
+            if ( condition.dead == 0 )
+            {
+                bodyHit.HitEnable();
+            }
+        }
+        else
+        {
+            SetActNum( 2 );
+            if ( condition.dead == 0 )
+            {
+                bodyHit.HitEnable();
+            }
+        }
+        break;
+    case 0:
+        transferLag = ( rand() % 4 ) * 5;
+        SetActNum( 13 );
+        break;
+    case 2:
+        if ( worldman->warpFlag )
+        {
+            SetActNum( 13 );
+        }
+        else
+        {
+            SetActNum( 2 );
+            if ( condition.dead == 0 )
+            {
+                bodyHit.HitEnable();
+            }
+        }
+        break;
+    default:
+        SetActNum( 2 );
+        if ( condition.dead == 0 )
+        {
+            bodyHit.HitEnable();
+        }
+        break;
+    }
+    motionTbl = mtbl;
+    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( motionTbl[actNum], 0 ), 0 );
+    anm->SetNoteProcess( ccFellowCheckNote );
+    objHandL = (ccObj *)clump->GetObjAdrsF( "OBJ_t0 l hand", 0, 0 );
+    if ( ( (ccSpcParam *)personality )->job == 4 )
+    {
+        objHandR = (ccObj *)clump->GetObjAdrsF( "OBJ_weaponr", 0, 0 );
+    }
+    else
+    {
+        objHandR = (ccObj *)clump->GetObjAdrsF( "OBJ_t0 r hand", 0, 0 );
+    }
+    EquipWeapon();
+    if ( dispSW && !( CheckBootStatus() & 4 ) )
+    {
+        ccEntryCmnd( this );
+    }
+    if ( CheckBootStatus() & 4 )
+    {
+        ccCheckGtHack();
+    }
+    affectFunc = fellowsAffectFunc;
+    SetBootStatus( CheckBootStatus() );
+    if ( actNum != 2 )
+    {
+        restraintSW = 1;
+    }
 }
 #endif
 
@@ -244,14 +397,228 @@ void ccFellow::Move()
 ccFellow::Influence
 ================
 */
-#ifdef NON_MATCHING // 0041bdb0 Influence__8ccFellowFv
+#ifdef NON_MATCHING // 0041bdb0 Influence__8ccFellowFv OPEN: 506 of 560 words, size/frame: retail keeps this in s5 behind the locals, passes the short parameter unextended in cases 1-4, and tests noDeathFlag after the survive block (a jump back into it); mine tests it inline
 void ccFellow::Influence()
 {
-    short sp;                                // v0
-    short hp;                                // v0
-    short p0;                                // v0
-    ccCondition *cd;                         // v0
-    // TODO
+    short sp;
+    short hp;
+    short p0;
+    ccCondition *cd;
+
+    hp = HP;
+    sp = SP;
+    cd = &condition;
+    p0 = affectParam[0];
+    switch ( affectType )
+    {
+    case 1:
+    case 3:
+        ccEntryFlyFontNew( 2, p0, pos, this, 1.0f, 1.0f );
+        if ( p0 == -1 )
+        {
+            break;
+        }
+        ccHitMarkDisp( this, affectPerson );
+        hp -= p0;
+        if ( hp < 0 )
+        {
+            hp = 0;
+        }
+        if ( condition.dead != 0 )
+        {
+            break;
+        }
+        if ( partyFlag != 0 && ccMenu )
+        {
+            ccMenu->SetPanelBure( checkPartyMenberNum( base->id ), 10 );
+        }
+        if ( affectType == 1 && !targetFlag )
+        {
+            targetFlag = 1;
+            followSW = 0;
+            targetChar = affectPerson;
+        }
+        if ( hp > 0 || affectType == 1 )
+        {
+            if ( ccSkillCheck( this ) == 1 )
+            {
+                ccSkillRequest( this, 0, 0 );
+            }
+            if ( hp > 0 || ( hp == 0 && base->exp >= 1000 ) || noDeathFlag )
+            {
+                if ( actNum < 7 && affectType == 1 )
+                {
+                    SetActNum( ( ( rand() >> 3 ) & 1 ) + 7 );
+                    pauseSW = 1;
+                    stopFlag = 1;
+                    moveFlag = 0;
+                    trajectorySW = 0;
+                }
+                if ( ai && ( affectPerson->base->type & 0xe0 ) )
+                {
+                    ai->ChatMessageDamage( p0 );
+                }
+            }
+            else
+            {
+                SetActNum( 9 );
+                pauseSW = 1;
+                stopFlag = 1;
+                moveFlag = 0;
+                skillStatus = 0;
+                skillID = 0;
+                restraintSW = 0;
+                attack = 0;
+                trajectorySW = 0;
+                armsEffectSW = 0;
+                cd->dead = 2;
+                cnt = 90;
+                bodyHit.HitDisable();
+                ClearCondition( (ccSpcParam *)personality );
+                sp = 0;
+                ClearConditionEffect();
+                ai->ChatMessageResurrectPlz();
+                ccAISysMsgSendP( 0x1000c, -1, CheckSysMsgID(), 0xffff, 0, 30, -1, this );
+            }
+        }
+        break;
+    case 2:
+    case 4:
+        ccEntryFlyFontNew( 3, p0, pos, this, 1.0f, 1.0f );
+        if ( p0 == -1 )
+        {
+            break;
+        }
+        ccHitMarkDisp( this, affectPerson );
+        if ( condition.dead == 0 )
+        {
+            sp -= p0;
+            if ( sp < 0 )
+            {
+                sp = 0;
+            }
+        }
+        break;
+    case 7:
+    case 9:
+        if ( condition.dead != 0 )
+        {
+            p0 = -1;
+        }
+        ccEntryFlyFontNew( 20, p0, pos, this, 1.0f, 1.0f );
+        if ( p0 == -1 )
+        {
+            break;
+        }
+        hp += p0;
+        if ( hp > maxHP )
+        {
+            hp = maxHP;
+        }
+        if ( base->id != affectPerson->base->id )
+        {
+            ai->AffectMessages( affectType, affectPerson, hp );
+        }
+        break;
+    case 8:
+    case 10:
+        if ( condition.dead != 0 )
+        {
+            p0 = -1;
+        }
+        ccEntryFlyFontNew( 5, p0, pos, this, 1.0f, 1.0f );
+        if ( p0 == -1 )
+        {
+            break;
+        }
+        sp += p0;
+        if ( sp > maxSP )
+        {
+            sp = maxSP;
+        }
+        break;
+    case 20:
+        if ( condition.dead == 0 || condition.dead == 5 )
+        {
+            break;
+        }
+        if ( actNum == 9 || actNum == 10 )
+        {
+            SetActNum( 2 );
+        }
+        skillID = 0;
+        skillStatus = 0;
+        cd->dead = 5;
+        bodyHit.HitEnable();
+        cnt = 0;
+        cloak = 0.0f;
+        if ( ccCheckTarget( affectPerson ) && base->id != affectPerson->base->id )
+        {
+            ai->AffectMessages( affectType, affectPerson, 0 );
+        }
+        ccAISysMsgDeleteDelay( 0x1000d, CheckSysMsgID(), CheckSysMsgID() );
+        break;
+    case 16:
+    case 17:
+        if ( ccCheckTarget( affectPerson ) && base->id != affectPerson->base->id )
+        {
+            ai->AffectMessages( affectType, affectPerson, 0 );
+        }
+        break;
+    case 18:
+        if ( ccCheckTarget( affectPerson ) && base->id != affectPerson->base->id )
+        {
+            ai->AffectMessages( affectType, affectPerson, affectParam[1] );
+        }
+        break;
+    case 14:
+        ai->Greeting( affectPerson, 0 );
+        break;
+    case 15:
+        ai->Greeting( affectPerson, 1 );
+        break;
+    case 13:
+        effAfterDrain( affectPerson, 0 );
+        effDrainCtrl( affectPerson, this, 0, 5, 3 );
+        effDrainCtrl( affectPerson, this, 1, 5, 3 );
+        cd->poison = 5400;
+        cd->paralysis = 450;
+        conditionNum = 1;
+        cd->sleep = 450;
+        cd->confusion = 300;
+        cd->charm = 300;
+        cd->speed = 900;
+        cd->speedValue = 0.5f;
+        cd->curse = 5400;
+        if ( hp > maxHP / 2 )
+        {
+            hp = maxHP / 2;
+        }
+        if ( sp > maxSP / 2 )
+        {
+            sp = maxSP / 2;
+        }
+        break;
+    case 0:
+        ai->talkFlag = 0;
+        break;
+    }
+    if ( noDeathFlag )
+    {
+        if ( HP < hp )
+        {
+            HP = hp;
+        }
+        if ( SP < sp )
+        {
+            SP = sp;
+        }
+    }
+    else
+    {
+        HP = hp;
+        SP = sp;
+    }
 }
 #endif
 
