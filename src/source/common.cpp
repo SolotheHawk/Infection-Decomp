@@ -10,6 +10,9 @@
 #include "source/gamectrl.h"
 #include "source/party.h"
 #include <stdlib.h>
+#include <math.h>
+#include "source/effect.h"
+#include "source/calc.h"
 
 /*
 ================
@@ -1555,17 +1558,74 @@ void ccExpDistributor( short lv )
 ccHitMarkDisp
 ================
 */
-#ifdef NON_MATCHING // 005714e0 ccHitMarkDisp__FP6ccCharP6ccChar
 void ccHitMarkDisp( ccChar *v, ccChar *p )
 {
-    short flip;                              // v0
-    float b[4];                              // sp+96
-    float a[4];                              // sp+80
-    float rot[4];                            // sp+64
-    float pos[4];                            // sp+48
-    // TODO
+    short flip;
+    float pos[4];
+    float rot[4];
+    float a[4];
+    float b[4];
+
+    if ( !v || !ccCheckTarget( v ) )
+    {
+        return;
+    }
+    if ( !p || !ccCheckTarget( p ) )
+    {
+        return;
+    }
+    sceVu0CopyVector( a, v->pos );
+    a[2] += 0.5f * v->base->height;
+    sceVu0CopyVector( b, p->pos );
+    b[2] += 0.5f * p->base->height;
+    sceVu0SubVector( pos, b, a );
+    sceVu0Normalize( pos, pos );
+    sceVu0ScaleVector( pos, pos, v->base->width );
+    sceVu0AddVector( pos, pos, a );
+    effHitMark( pos );
+    ccVu0ZeroVector( rot );
+    v->hitFlip = v->hitFlip ? 0 : 1;
+    flip = v->hitFlip ? 4096 : -4096;
+    rot[1] = DEG2RAD( flip );
+    if ( v == p )
+    {
+        sceVu0CopyVector( b, v->dirc );
+        rot[2] = b[2];
+    }
+    else
+    {
+        sceVu0CopyVector( a, v->pos );
+        a[2] = 0.0f;
+        sceVu0CopyVector( b, p->pos );
+        b[2] = 0.0f;
+        sceVu0SubVector( b, b, a );
+        rot[2] = DEG2RAD( RAD2DEG( atan2f( b[1], b[0] ) ) + 0x4000 );
+    }
+    effHitRing( pos, rot );
+    if ( v == p )
+    {
+        sceVu0CopyVector( b, v->dirc );
+        rot[2] = b[2];
+        if ( v->hitFlip )
+        {
+            rot[2] = DEG2RAD( RAD2DEG( b[2] ) - 0x4000 );
+        }
+        else
+        {
+            rot[2] = DEG2RAD( RAD2DEG( b[2] ) + 0x4000 );
+        }
+    }
+    else if ( v->hitFlip )
+    {
+        rot[2] = atan2f( b[1], b[0] );
+    }
+    else
+    {
+        rot[2] = DEG2RAD( RAD2DEG( atan2f( b[1], b[0] ) ) - 0x8000 );
+    }
+    rot[0] = DEG2RAD( -4096 );
+    effHitPhoton( pos, rot );
 }
-#endif
 
 /*
 ================

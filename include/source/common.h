@@ -93,7 +93,7 @@ public:
     short skillID;                               // 0x7c
     short skillStatus;                           // 0x7e
     int hitAttribute;                            // 0x80
-    unsigned char hitFlip;                       // 0x84
+    bool hitFlip;                                // 0x84
     float transparency;                          // 0x88
     float setTransparency;                       // 0x8c
     int transDist;                               // 0x90
