@@ -3,6 +3,7 @@
 #include "source/bosseff.h"
 #include "source/calc.h"
 #include "source/effect2.h"
+#include "source/efftblB.h"
 #include "source/gamectrl.h"
 #include "source/party.h"
 #include "source/world_man.h"
@@ -2863,92 +2864,77 @@ int ccBossEffEruptionCreate( float *pos, short tex, float , float  )
 ccBossEffThunderCreate
 ================
 */
-#ifdef NON_MATCHING // 00478120 ccBossEffThunderCreate__FPf
 int ccBossEffThunderCreate( float *pos )
 {
-    ccParticleForceFieldParam *ff;           // s0
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleForceFieldParam *ff;
+    ccParticleGenerator *gp;
+
+    ff = g_thunderForceField;
+    gp = new ccParticleGenerator( &g_thunderGenerator, ff++, ff, 0, 0 );
+    sceVu0CopyVector( gp->pos, pos );
+    startParticleGenerator( gp );
+    return -1;
 }
-#endif
 
 /*
 ================
 ccBossEffSamonRingCreate
 ================
 */
-#ifdef NON_MATCHING // 004781c0 ccBossEffSamonRingCreate__FPfPfPfi
 int ccBossEffSamonRingCreate( float *pos, float *rot, float *scale, int mode )
 {
-    ccEffSamonRing *p;                       // v0
-    // TODO
+    return ccBossEffEntry( new ccEffSamonRing( pos, rot, scale, mode ) );
 }
-#endif
 
 /*
 ================
 ccBossEffIceMissileCreate
 ================
 */
-#ifdef NON_MATCHING // 004782a0 ccBossEffIceMissileCreate__FPA4_fiPFPfi_iP9ccBossCam
 int ccBossEffIceMissileCreate( float (*Bdata)[4], int flg, int (*cbFunc)(float *, int), ccBossCam *Cam )
 {
-    ccBossEffIceMissile *p;                  // v0
-    // TODO
+    return ccBossEffEntry( new ccBossEffIceMissile( Bdata, flg, cbFunc, Cam ) );
 }
-#endif
 
 /*
 ================
 ccBossEffLightningMissileCreate
 ================
 */
-#ifdef NON_MATCHING // 00478380 ccBossEffLightningMissileCreate__FPA4_fiPFPfi_iP9ccBossCam
 int ccBossEffLightningMissileCreate( float (*Bdata)[4], int flg, int (*cbFunc)(float *, int), ccBossCam *Cam )
 {
-    ccBossEffLightningMissile *p;            // v0
-    // TODO
+    return ccBossEffEntry( new ccBossEffLightningMissile( Bdata, flg, cbFunc, Cam ) );
 }
-#endif
 
 /*
 ================
 ccBossEffBlazeMissileCreate
 ================
 */
-#ifdef NON_MATCHING // 00478460 ccBossEffBlazeMissileCreate__FPA4_fiPFPfi_iP9ccBossCam
 int ccBossEffBlazeMissileCreate( float (*Bdata)[4], int flg, int (*cbFunc)(float *, int), ccBossCam *Cam )
 {
-    ccBossEffBlazeMissile *p;                // v0
-    // TODO
+    return ccBossEffEntry( new ccBossEffBlazeMissile( Bdata, flg, cbFunc, Cam ) );
 }
-#endif
 
 /*
 ================
 ccBossEffMeteoriteMissileCreate
 ================
 */
-#ifdef NON_MATCHING // 00478540 ccBossEffMeteoriteMissileCreate__FPA4_ffiiPFPf_iP9ccBossCam
 int ccBossEffMeteoriteMissileCreate( float (*Bdata)[4], float ren, int IN, int OUT, int (*cbFunc)(float *), ccBossCam *Cam )
 {
-    ccBossEffMeteoriteMissile *p;            // v0
-    // TODO
+    return ccBossEffEntry( new ccBossEffMeteoriteMissile( Bdata, ren, IN, OUT, cbFunc, Cam ) );
 }
-#endif
 
 /*
 ================
 ccBossEffThunderboltCreate
 ================
 */
-#ifdef NON_MATCHING // 00478640 ccBossEffThunderboltCreate__FPfiisP11ThunderData
 int ccBossEffThunderboltCreate( float *vec, int time, int ran, short num, ThunderData *dat )
 {
-    ccBossEffThunderbolt *p;                 // v0
-    // TODO
+    return ccBossEffEntry( new ccBossEffThunderbolt( vec, time, ran, num, dat ) );
 }
-#endif
 
 /*
 ================
@@ -3000,48 +2986,40 @@ int ccBossEffMagicSquareCreate( float *pos, int Mode )
 ccBossEffExplodeCreate
 ================
 */
-#ifdef NON_MATCHING // 00478f80 ccBossEffExplodeCreate__FPf
 int ccBossEffExplodeCreate( float *pos )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffExplode( pos ) );
 }
-#endif
 
 /*
 ================
 ccBossEffNeedleCreate
 ================
 */
-#ifdef NON_MATCHING // 00479020 ccBossEffNeedleCreate__FPffffisss
 int ccBossEffNeedleCreate( float *p, float l, float v, float a, int n, short t1, short t2, short t3 )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffNeedle( p, l, v, a, n, t1, t2, t3 ) );
 }
-#endif
 
 /*
 ================
 ccBossEffMeteoSwormCreate
 ================
 */
-#ifdef NON_MATCHING // 00479140 ccBossEffMeteoSwormCreate__FPfPfiffPA4_f
 int ccBossEffMeteoSwormCreate( float *sp, float *ep, int n, float radius, float v, float (*syncPos)[4] )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffMeteoSworm( sp, ep, n, radius, v, syncPos ) );
 }
-#endif
 
 /*
 ================
 ccBossEffIceBreakCreate
 ================
 */
-#ifdef NON_MATCHING // 00479240 ccBossEffIceBreakCreate__FPff
 int ccBossEffIceBreakCreate( float *tpos, float scale )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffIceBreak( tpos, scale ) );
 }
-#endif
 
 /*
 ================
@@ -3060,12 +3038,10 @@ int ccBossEffThunderStormCreate( float *pos, float radius, int n )
 ccBossEffLightCreate
 ================
 */
-#ifdef NON_MATCHING // 004793d0 ccBossEffLightCreate__FPfiii
 int ccBossEffLightCreate( float *vec, int mode, int time, int delay )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffLight( vec, mode, time, delay ) );
 }
-#endif
 
 /*
 ================
@@ -3096,24 +3072,20 @@ int ccBossEffDeadCreate( float *pos, float *ran, int time )
 ccBossEffRockTowerCreate
 ================
 */
-#ifdef NON_MATCHING // 00479720 ccBossEffRockTowerCreate__FPfi
 int ccBossEffRockTowerCreate( float *pos, int num )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffRockTower( pos, num ) );
 }
-#endif
 
 /*
 ================
 ccBossEffForceGeneratorCreate
 ================
 */
-#ifdef NON_MATCHING // 004797e0 ccBossEffForceGeneratorCreate__FPfPffffiii
 int ccBossEffForceGeneratorCreate( float *pos, float *dirc, float velocity, float genR, float outR, int num, int life, int type )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffBrightMagicSquare( pos, dirc, velocity, genR, outR, num, life, type ) );
 }
-#endif
 
 /*
 ================
@@ -3144,24 +3116,20 @@ int ccBossEffFinalPhotonFlashCreate( float *pos )
 ccBossEffSpikeRainCreate
 ================
 */
-#ifdef NON_MATCHING // 00479c40 ccBossEffSpikeRainCreate__FP6ccCharP6ccCharPFP6ccCharPfi_v
 int ccBossEffSpikeRainCreate( ccChar *ch, ccChar *master, void (*funcCB)(ccChar *, float *, int) )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffSpikeRain( ch, master, funcCB ) );
 }
-#endif
 
 /*
 ================
 ccBossEffLaserShotCreate
 ================
 */
-#ifdef NON_MATCHING // 00479d00 ccBossEffLaserShotCreate__FPfPff
 int ccBossEffLaserShotCreate( float *sp, float *ep, float v )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffLaserShot( sp, ep, v ) );
 }
-#endif
 
 /*
 ================
@@ -3180,24 +3148,20 @@ int ccBossEffLightBallShockCreate( float *pos )
 ccBossEffStarDustFlashCreate
 ================
 */
-#ifdef NON_MATCHING // 0047a0a0 ccBossEffStarDustFlashCreate__FPfPf
 int ccBossEffStarDustFlashCreate( float *pos, float *targetPos )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffStarDustFlash( pos, targetPos ) );
 }
-#endif
 
 /*
 ================
 ccBossEffThunder3Create
 ================
 */
-#ifdef NON_MATCHING // 0047a160 ccBossEffThunder3Create__FPA4_fPA4_ffiii
 int ccBossEffThunder3Create( float (*sp)[4], float (*ep)[4], float scale, int life, int sync, int col )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffThunder3( sp, ep, scale, life, sync, col ) );
 }
-#endif
 
 /*
 ================
@@ -3207,9 +3171,6 @@ ccBossEffPollenCreate
 #ifdef NON_MATCHING // 0047a260 ccBossEffPollenCreate__FPf
 int ccBossEffPollenCreate( float *pos )
 {
-    ccParticleGeneratorParam *pp;            // s1
-    ccParticleForceFieldParam *ff;           // s0
-    ccParticleGenerator *gp;                 // v0
     // TODO
 }
 #endif
@@ -3219,12 +3180,10 @@ int ccBossEffPollenCreate( float *pos )
 ccBossEffEnergyGrowCreate
 ================
 */
-#ifdef NON_MATCHING // 0047a320 ccBossEffEnergyGrowCreate__FPfPfPfPfPfii
 int ccBossEffEnergyGrowCreate( float *pos, float *gp, float *vp, float *rp, float *fp, int life, int type )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffEnergyGrow( pos, gp, vp, rp, fp, life, type ) );
 }
-#endif
 
 /*
 ================
@@ -3249,12 +3208,10 @@ int ccBossEffExplode2Create( float *pos )
 ccBossEffRefrectionLaserCreate
 ================
 */
-#ifdef NON_MATCHING // 0047a6c0 ccBossEffRefrectionLaserCreate__FPfPfPP6ccChariPFP6ccChar_v
 int ccBossEffRefrectionLaserCreate( float *sp, float *ep, ccChar * *tp, int tpNum, void (*func)(ccChar *) )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffRefrectionLaser( sp, ep, tp, tpNum, func ) );
 }
-#endif
 
 /*
 ================
@@ -3275,12 +3232,10 @@ int ccBossEffTransEffectCreate( float *pos )
 ccBossEffPhantomCreate
 ================
 */
-#ifdef NON_MATCHING // 0047a930 ccBossEffPhantomCreate__FPff
 int ccBossEffPhantomCreate( float *pos, float dirc )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffPhantom( pos, dirc ) );
 }
-#endif
 
 /*
 ================
@@ -3312,26 +3267,28 @@ int ccBossEffFlushCreate( float *pos, float ss, float es )
 ccBossEffLaserRainCreate2
 ================
 */
-#ifdef NON_MATCHING // 0047ad30 ccBossEffLaserRainCreate2__FPffPA4_fi
 ccIBossEff *ccBossEffLaserRainCreate2( float *tpos, float range, float (*posTbl)[4], int tblNum )
 {
-    ccBossEffLaserRain2 *eff;                // v0
-    // TODO
+    ccBossEffLaserRain2 *eff;
+
+    eff = new ccBossEffLaserRain2( tpos, range, posTbl, tblNum );
+    ccBossEffEntry( eff );
+    return eff;
 }
-#endif
 
 /*
 ================
 ccBossEffTeraLaserCreate
 ================
 */
-#ifdef NON_MATCHING // 0047ae00 ccBossEffTeraLaserCreate__FPfPfPfPfPFPf_i
 ccIBossEff *ccBossEffTeraLaserCreate( float *pos, float *dirc, float *scale, float *tpos, int (*func)(float *) )
 {
-    ccIBossEff *eff;                         // v0
-    // TODO
+    ccIBossEff *eff;
+
+    eff = new ccBossEffTeraLaser( pos, dirc, scale, tpos, func );
+    ccBossEffEntry( eff );
+    return eff;
 }
-#endif
 
 /*
 ================
@@ -3351,13 +3308,14 @@ ccIBossEff *ccBossEffRootDrainCreate( float *pos )
 ccBossEffTransformCreate
 ================
 */
-#ifdef NON_MATCHING // 0047b020 ccBossEffTransformCreate__FPf
 ccIBossEff *ccBossEffTransformCreate( float *pos )
 {
-    ccIBossEff *eff;                         // v0
-    // TODO
+    ccIBossEff *eff;
+
+    eff = new ccBossEffTransform( pos );
+    ccBossEffEntry( eff );
+    return eff;
 }
-#endif
 
 /*
 ================
@@ -3367,9 +3325,6 @@ ccBossEffGenerateEyeCreate
 #ifdef NON_MATCHING // 0047b0c0 ccBossEffGenerateEyeCreate__FPf
 void ccBossEffGenerateEyeCreate( float *pos )
 {
-    ccParticleForceFieldParam *ff;           // s1
-    ccParticleGeneratorParam *gen;           // s0
-    ccParticleGenerator *gp;                 // v0
     // TODO
 }
 #endif

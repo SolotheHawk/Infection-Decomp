@@ -1502,4 +1502,29 @@ static inline unsigned char ccBossEffRunning( ccIBossEff *eff )
     return _g_bossEffManager->IsEnabledEffect( eff );
 }
 
+// invented name: puts a new effect in the manager's first free slot; returns its index, or -1 when the table is
+// full (every Create function expands it)
+static inline int ccBossEffEntry( ccIBossEff *eff )
+{
+    ccIBossEff * *tbl;
+    int slot;
+    int i;
+
+    tbl = _g_bossEffManager->m_effTbl;
+    slot = -1;
+    for ( i = 0; i < 1024; i++ )
+    {
+        if ( tbl[i] == 0 )
+        {
+            slot = i;
+            tbl[i] = eff;
+            break;
+        }
+    }
+    return slot;
+}
+
+// needs to move to efftblB.h with the rest of that module's globals
+extern ccParticleGeneratorParam g_thunderGenerator;
+
 #endif // BOSSEFF_H
