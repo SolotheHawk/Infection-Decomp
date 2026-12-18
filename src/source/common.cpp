@@ -1031,13 +1031,6 @@ void ccStoreSpcConditionOne( ccChar *ch )
     storeCondition[i].conditionNum = ch->conditionNum;
 }
 
-// invented helper (name not recorded): reads the field through the game pointer it is
-// handed, as retail does after the area test
-static inline int ccGameField( ccGame *g )
-{
-    return g->field;
-}
-
 /*
 ================
 ccRestoreSpcCondition
@@ -1049,7 +1042,7 @@ void ccRestoreSpcCondition( ccChar *ch )
     ccStoreCondition *con;
     int i;
 
-    if ( !( game->area == 1 && ccGameField( game ) == 13 && saveData->eventStatus[39] == 1 )
+    if ( !( game->area == 1 && game->GetField() == 13 && saveData->eventStatus[39] == 1 )
         && game->area != 0 && game->areaPrev != -1 )
     {
         con = storeCondition;
