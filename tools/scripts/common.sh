@@ -21,3 +21,11 @@ xref_table() {
   fi
   echo "$x"
 }
+# a hash of one function's compiled code and relocations in an object: the stall limit counts a round only
+# when it changes (tools/src/stall.c)
+code_hash() { "$OD" -dr -z --disassemble="$2" "$1" | grep -E '^ +[0-9a-f]+:' | md5sum | cut -c1-32; }
+# record one compile of a function for the stall limit; prints the STALL notice and returns 3 when stalled
+stall_record() { # OBJ SYMBOL WORDS
+  if [ "$3" = 0 ]; then tools/build/stall clear "$2"; return 0; fi
+  tools/build/stall record "$2" "$3" "$(code_hash "$1" "$2")" >/dev/null || { tools/build/stall check "$2"; return 3; }
+}
