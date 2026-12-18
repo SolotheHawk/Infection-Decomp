@@ -3961,25 +3961,130 @@ void ccBossEffStarDustFlash::Draw()
 ccBossEffStarDustFlash::_Generate
 ================
 */
-#ifdef NON_MATCHING // 00470f10 _Generate__22ccBossEffStarDustFlashFv
 void ccBossEffStarDustFlash::_Generate()
 {
-    ccEff *eff;                              // v0
-    float p1[4];                             // sp+144
-    float p0[4];                             // sp+128
-    float v;                                 // sp+160
-    float s;                                 // $f1
-    // float v;                                 // sp+160 (listed again: an inner block's local of the same name)
-    // ccEff *eff;                              // s3 (listed again: an inner block's local of the same name)
-    STAR_T *tbl;                             // s2
-    int n;                                   // s5
-    int i;                                   // s1
-    char allUp;                              // s6
-    char allGen;                             // v0
-    char allEnd;                             // s0
-    // TODO
+    float p0[4];
+    float p1[4];
+    float v;
+    float s;
+    char allEnd;
+    char allGen;
+    int i;
+    STAR_T *tbl;
+    ccEff *eff;
+    int n;
+    char allUp;
+
+    allUp = allEnd = 1;
+    allGen = 1;
+    n = m_tblNum;
+    tbl = m_starTbl;
+    eff = &m_star;
+    if ( cmn_bossCam->ResetFlg == 5 )
+    {
+        sceVu0CopyVector( cmn_bossCam->CamView, m_cp );
+    }
+    if ( m_energyUp >= m_tblNum / 3 && m_actCount++ < 60 )
+    {
+        m_cp[2] += ( 3000.0f - m_cp[2] ) / 60.0f;
+    }
+    for ( i = 0; i < n; i++ )
+    {
+        switch ( tbl->status )
+        {
+        case 0:
+            if ( tbl->interval-- < 0 )
+            {
+                tbl->status++;
+                tbl->interval = 0;
+            }
+            break;
+        case 1:
+            s = tbl->scale;
+            s -= 8.0f;
+            if ( s < 10.0f )
+            {
+                s = 10.0f;
+                m_energyUp++;
+                tbl->status = 3;
+                tbl->interval = 60;
+                tbl->velocity = -45.0f;
+            }
+            tbl->scale = s;
+            break;
+        case 3:
+            tbl->p[2] += ( 3000.0f - ( tbl->p[2] - tbl->bp[2] ) ) / 60.0f;
+            if ( tbl->interval-- < 0 )
+            {
+                tbl->interval = ( i >> 2 ) * 5;
+                tbl->status++;
+                ccTransPosW2P( p0, tbl->p );
+                ccTransPosW2P( p1, m_cp );
+                tbl->dist3D = ccGetDist3D( p0, p1 );
+            }
+            break;
+        case 5:
+            if ( tbl->interval-- < 0 )
+            {
+                tbl->interval = 45;
+                tbl->status++;
+                ccBossEffThunder3Create( &tbl->p, &m_cp, 1.0f, 15, 1, 1 );
+            }
+            break;
+        case 6:
+            if ( tbl->interval-- < 0 )
+            {
+                _Concentrate( tbl );
+            }
+            break;
+        case 2:
+        case 4:
+            break;
+        }
+        if ( tbl->status != 7 )
+        {
+            allEnd = 0;
+        }
+        if ( tbl->status != 2 )
+        {
+            allGen = 0;
+        }
+        if ( tbl->status != 4 )
+        {
+            allUp = 0;
+        }
+        if ( tbl->status > 0 )
+        {
+            eff->transparency = tbl->transparency;
+            eff->scaleX = eff->scaleY = tbl->scale;
+            eff->Draw( tbl->p, 0 );
+        }
+        tbl++;
+    }
+    v = m_eScale;
+    if ( v )
+    {
+        ccEff *eff = &m_energy;
+
+        eff->scaleX = eff->scaleY = v;
+        eff->Draw( m_cp, 0 );
+    }
+    if ( allUp )
+    {
+        tbl = m_starTbl;
+        for ( i = 0; i < m_tblNum; i++ )
+        {
+            tbl->interval = ( i >> 2 ) * 5;
+            tbl->status = 5;
+            tbl++;
+        }
+    }
+    if ( allEnd )
+    {
+        m_actProccess++;
+        m_actCount = 0;
+    }
 }
-#endif
 
 /*
 ================
