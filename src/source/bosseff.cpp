@@ -1315,10 +1315,45 @@ HellSpecialExpress::HellStartScene
 #ifdef NON_MATCHING // 00469950 HellStartScene__18HellSpecialExpressFv
 int HellSpecialExpress::HellStartScene()
 {
-    ccParticleGenerator *gp;                 // s0
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    float damy[4];                           // sp+48
-    // TODO
+    ccParticleGenerator *gp;
+    float damy[4];
+
+    switch ( HellAct )
+    {
+    case 0:
+        ccVu0ClearVector( damy );
+        gp = new ccParticleGenerator( &MissileSmokeGenerator[26], &MissileSmokeForceField[19], &MissileSmokeForceField[20], 0, 0 );
+        sceVu0CopyVector( gp->pos, Spoint1 );
+        gp->distSW = 0;
+        startParticleGenerator( gp );
+        gp = new ccParticleGenerator( &MissileSmokeGenerator[27], &MissileSmokeForceField[10], &MissileSmokeForceField[21], 0, 0 );
+        sceVu0CopyVector( gp->pos, Spoint1 );
+        gp->distSW = 0;
+        startParticleGenerator( gp );
+        damy[2] = 200.0f;
+        Spline( Pos[0], Spoint1, Spoint1, Spoint2, Spoint3, time[0] );
+        sceVu0AddVector( damy, Pos[0], damy );
+        HellDataSet.bossCam->SetFreeCamPosView( targetCamPos, damy );
+        HellAct++;
+        break;
+    case 1:
+        HellCou++;
+        if ( HellCou == 90 )
+        {
+            HellAct++;
+            HellCou = 0;
+            gp = new ccParticleGenerator( &MissileSmokeGenerator[28], 0, 0, 0, 0 );
+            sceVu0CopyVector( gp->pos, Spoint1 );
+            gp->distSW = 0;
+            startParticleGenerator( gp );
+        }
+        break;
+    case 2:
+        return 1;
+    default:
+        return 1;
+    }
+    return 0;
 }
 #endif
 
@@ -3709,11 +3744,32 @@ ccBossEffTeraLaser::ccBossEffTeraLaser
 #ifdef NON_MATCHING // 00474410 __ct__18ccBossEffTeraLaserFPfPfPfPfPFPf_i
 ccBossEffTeraLaser::ccBossEffTeraLaser( float *pos, float *dirc, float *scale, float *tpos, int (*funcCB)(float *) )
 {
-    float bpP[4];                            // sp+176
-    float cpP[4];                            // sp+160
-    float posP[4];                           // sp+144
-    ccStream *ccsc;                          // s6
-    // TODO
+    float posP[4];
+    float cpP[4];
+    float bpP[4];
+    ccStream *ccsc;
+
+    ccsc = ccStream::GetCCSAdrs( "x81" );
+    m_cmpLaser = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_ex8efc3" ) );
+    sceVu0CopyVector( m_pos, pos );
+    sceVu0CopyVector( m_targetPos, tpos );
+    sceVu0CopyVector( m_dirc, dirc );
+    sceVu0CopyVector( m_scale, scale );
+    m_energyGrow = new ccBossEffEnergyGrow2( pos );
+    m_laserBlend = 0.0f;
+    cameraGetPos( m_camPos, camID );
+    cameraGetView( m_camView, camID );
+    ccTransPosW2P( posP, m_pos );
+    ccTransPosW2P( cpP, m_camPos );
+    sceVu0CopyVector( bpP, posP );
+    bpP[1] = cpP[1];
+    ccTransPosP2W( m_rotBasePos, bpP );
+    m_radius = fabs( bpP[1] - posP[1] );
+    m_rot = 0.0f;
+    m_actCount = 0;
+    m_actProccess = 0;
+    m_funcCB = funcCB;
+    m_bEnabled = 1;
 }
 #endif
 
