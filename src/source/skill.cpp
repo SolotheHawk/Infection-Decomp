@@ -3,6 +3,7 @@
 #include "source/skill.h"
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 #include "source/common.h"
 #include "system/thread.h"
 #include "source/particle.h"
@@ -25,6 +26,7 @@
 #include "source/menu.h"
 #include "source/menuwin.h"
 #include "source/entctrl.h"
+#include "source/boss02.h"
 
 /*
 ================
@@ -310,21 +312,135 @@ void ccSkillRequestParam( ccChar *cp, ccChar *tp, int id, int param )
 _ccSkillRequest
 ================
 */
-#ifdef NON_MATCHING // 00572860 _ccSkillRequest__FP6ccCharP6ccCharii
 ccSkill *_ccSkillRequest( ccChar *cp, ccChar *tp, int id, int type )
 {
-    ccBattleAbility *tbtElm;                 // s1
-    ccBattleAbility *tbt;                    // v0
-    int adef;                                // a0
-    int atr;                                 // v0
-    char name[20];                           // sp+96
-    int ii;                                  // v0
-    int sf;                                  // v0
-    ccSkill *np;                             // v0
-    ccSkill *sp;                             // v0
-    // TODO
+    ccBattleAbility *tbtElm;
+    ccBattleAbility *tbt;
+    int adef;
+    int atr;
+    char name[20];
+    int sf;
+    ccSkill *np;
+    ccSkill *sp;
+
+    if ( type == 0 || type == 2 )
+    {
+        for ( sp = SkillEntryTop; sp; sp = np )
+        {
+            np = sp->next;
+            if ( sp->creator == cp && sp->ID == 1 )
+            {
+                cp->skillStatus = 0;
+                sp->endFlag = 1;
+            }
+        }
+        if ( type == 0 && id > 1 && !( ccGetSkillParam( id )->type & 0x50000 ) && id != 178 && id != 179 && id != 180 )
+        {
+            cp->SP = cp->GetSP() - ccGetSkillParam( id )->cost;
+        }
+    }
+    sp = 0;
+    if ( id )
+    {
+        sp = new ccSkill( id );
+        sp->type = type;
+        sp->creator = cp;
+        sp->target = tp;
+        sp->param = ccGetSkillParam( id );
+        sceVu0CopyVector( sp->cPos, cp->pos );
+        sceVu0CopyVector( sp->cDirc, cp->dirc );
+        sp->cHeight = cp->base->height;
+        if ( ccCheckTarget( tp ) )
+        {
+            sceVu0CopyVector( sp->tPos, tp->pos );
+            sp->tType = tp->base->type;
+            if ( cp != tp && id != 1 && !( ccGetSkillParam( id )->type & 0x30000 ) && id != 178 && id != 179 && id != 180 &&
+                 ( type == 0 || type == 2 ) )
+            {
+                effSkillStart( tp, id, type == 2 ? 1 : 0, 1 );
+            }
+        }
+        sp->skillType = ccGetSkillParam( id )->type;
+        if ( ( sp->skillType & 0x30000 ) && id != 178 && id != 179 && id != 180 )
+        {
+            sp->conFlag = 1;
+        }
+        if ( type == 1 )
+        {
+            effSkillStart( cp, id, 1, 0 );
+        }
+        else
+        {
+            sf = 1;
+            if ( type == 2 )
+            {
+                sf = 9;
+            }
+            cp->skillID = id;
+            cp->skillStatus = sf;
+            cp->targetChar = tp;
+            if ( id >= 6 )
+            {
+                ccWordsPlay( id, cp );
+            }
+        }
+        sp->unwired = 0;
+        if ( id < 6 || ( sp->skillType & 0x70000 ) )
+        {
+            sp->holdFlag = 0;
+        }
+        else
+        {
+            sp->holdFlag = 1;
+        }
+        if ( type == 0 && ( cp->base->type & 0x5 ) && xnote_ccs && ccGetSkillParam( id )->filename )
+        {
+            sp->nTrack = new ccAnm;
+            sp->nCcs = ccStream::GetCCSAdrs( ccGetSkillParam( id )->filename );
+            strcpy( name, "ANM_" );
+            strcat( name, ccGetSkillParam( id )->filename );
+            sp->nTrack->SetAnm( (ccAnmChunk *)sp->nCcs->GetChunkAdrsF( name, 0 ), 0 );
+            sp->nTrack->SetNoteProcess( ccSkillCheckNote );
+        }
+        if ( id != 1 && !( sp->skillType & 0x70000 ) && ( type == 0 || type == 2 ) && ( cp->base->type & 0x5 ) &&
+             ccCheckTarget( tp ) && ( tp->base->type & 0xe0 ) )
+        {
+            if ( tp->base->type & 0x60 )
+            {
+                tbt = &( (ccEnemyParam *)tp->personality )->real.battleAbility;
+                tbtElm = &ccGetEnemyParam( tp->base->id )->elm.battleAbility;
+                adef = ccGetEnemyParam( tp->base->id )->Exdefense;
+            }
+            else if ( tp->base->type & 0x80 )
+            {
+                tbt = &( (ccBossParam *)tp->personality )->real.battleAbility;
+                tbtElm = &ccGetBossParam( tp->base->id )->elm.battleAbility;
+                adef = ccGetBossParam( tp->base->id )->Exdefense;
+            }
+            else
+            {
+                // an enemy-class target that is neither enemy nor boss: no resistance roll
+                goto end;
+            }
+            if ( !( adef & 1 ) || !( sp->skillType & 1 ) || tbt->pDef < tbtElm->pDef )
+            {
+                if ( !( adef & 2 ) || !( sp->skillType & 2 ) || tbt->mDef < tbtElm->mDef )
+                {
+                    atr = ccSkillAttributeCheck( ccGetSkillParam( id ) );
+                    if ( atr != -1 && atr == tp->CheckCharAttribute( 1 ) )
+                    {
+                        if ( ( rand() >> 3 ) % 100 < 50 )
+                        {
+                            sp->acFlag = 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+end:
+    return sp;
 }
-#endif
 
 /*
 ================
