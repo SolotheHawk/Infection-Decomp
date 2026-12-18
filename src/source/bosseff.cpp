@@ -621,14 +621,36 @@ void ccBossEffLightningMissile::Spline()
 ccBossEffExplode::ccBossEffExplode
 ================
 */
-#ifdef NON_MATCHING // 00463dc0 __ct__16ccBossEffExplodeFPf
+#ifdef NON_MATCHING // 00463dc0 __ct__16ccBossEffExplodeFPf OPEN: 10 of 159 words, register/schedule: retail clears offset with one quad store (sq zero) and stores w = 1.0 from an FP register
 ccBossEffExplode::ccBossEffExplode( float *p )
 {
-    ccParticleGenerator *gp2;                // s0
-    ccParticleGenerator *gp;                 // s0
-    float offset[4];                         // sp+64
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc;
+    float offset[4];
+    ccParticleGenerator *gp;
+    ccParticleGenerator *gp2;
+
+    ccsc = ccStream::GetCCSAdrs( "xeffect" );
+    sceVu0CopyVector( pos, p );
+    anm = new ccAnm;
+    anm->SetAnm( ccsc, "ANM_ex31lhit", 0 );
+    m_bEnabled = 1;
+    cmpDome = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_ex31exp1" ) );
+    ccVu0ClearVector( scale );
+    transparency = 1.0f;
+    offset[0] = 0.0f;
+    offset[1] = 0.0f;
+    offset[2] = 0.0f;
+    offset[3] = 1.0f;
+    gp = new ccParticleGenerator( &BurstSmokeGenerator[0], &BurstSmokeForceField[0], 0, 0, 0 );
+    sceVu0CopyVector( gp->pos, pos );
+    sceVu0CopyVector( gp->offset, offset );
+    startParticleGenerator( gp );
+    gp2 = new ccParticleGenerator( &BurstSmokeGenerator[0], &BurstSmokeForceField[0], 0, 0, 0 );
+    sceVu0CopyVector( offset, pos );
+    offset[2] += 50.0f;
+    sceVu0CopyVector( gp2->pos, offset );
+    startParticleGenerator( gp2 );
+    ccEnemyEffDust( pos, 10, 5.0f );
 }
 #endif
 
@@ -651,10 +673,31 @@ ccBossEffExplode::Draw
 #ifdef NON_MATCHING // 004640e0 Draw__16ccBossEffExplodeFv
 void ccBossEffExplode::Draw()
 {
-    float s[4];                              // sp+64
-    float dirc[4];                           // sp+48
-    int aws;                                 // v0
-    // TODO
+    float dirc[4];
+    float s[4];
+    int aws;
+
+    aws = anm->AnimateForward();
+    s[0] = s[1] = s[2] = 5.0f;
+    s[3] = 1.0f;
+    scale[0] += 1.5f;
+    scale[1] += 1.5f;
+    scale[2] += 1.5f;
+    transparency -= 0.05f;
+    if ( transparency < 0.0f )
+    {
+        transparency = 0.0f;
+    }
+    cmpDome->SetMatrix_PosRotZYXScale( pos, dirc, scale );
+    cmpDome->SetTransparency( transparency );
+    cmpDome->Draw();
+    sceVu0CopyVector( dirc, plw.pw->dirc );
+    anm->SetMatrix_PosRotZYXScale( pos, dirc, s );
+    anm->Draw();
+    if ( aws && transparency == 0.0f )
+    {
+        m_bEnabled = 0;
+    }
 }
 #endif
 
@@ -1773,16 +1816,57 @@ ccBossEffMeteo2::~ccBossEffMeteo2()
 ccBossEffMeteo2::Init
 ================
 */
-#ifdef NON_MATCHING // 0046c340 Init__15ccBossEffMeteo2FPfPffPFPf_if
+#ifdef NON_MATCHING // 0046c340 Init__15ccBossEffMeteo2FPfPffPFPf_if OPEN: 5 of 176 words, register/schedule: retail builds m_velocity = {v, 0, 0, 1.0} with one quad store (sq zero) and two single stores
 void ccBossEffMeteo2::Init( float *sp, float *ep, float v, int (*cbFunc)(float *), float accel )
 {
-    float mat[4][4];                         // sp+128
-    float tposP[4];                          // sp+112
-    float posP[4];                           // sp+96
-    float targetDist;                        // sp+192
-    float targetDirc;                        // $f21
-    float tan;                               // $f20
-    // TODO
+    float posP[4];
+    float tposP[4];
+    float mat[4][4];
+    float targetDist;
+    float tan;
+    float targetDirc;
+
+    m_ccsc = ccStream::GetCCSAdrs( "particle" );
+    m_endHeight = ep[2];
+    m_endFlag = 0;
+    m_cbFunc = cbFunc;
+    sceVu0CopyVector( m_pos, sp );
+    ccTransPosW2P( posP, sp );
+    ccTransPosW2P( tposP, ep );
+    targetDirc = ccGetDirc( posP, tposP );
+    targetDist = ccGetDist( posP, tposP );
+    tan = atan2f( posP[2] - tposP[2], targetDist );
+    if ( tan < -PI )
+    {
+        tan += PI * 2.0f;
+    }
+    if ( tan > PI )
+    {
+        tan -= PI * 2.0f;
+    }
+    m_dirc[0] = 0.0f;
+    m_dirc[1] = tan;
+    m_dirc[2] = targetDirc;
+    m_dirc[3] = 1.0f;
+    m_velocity[0] = v;
+    m_velocity[1] = 0.0f;
+    m_velocity[2] = 0.0f;
+    m_velocity[3] = 1.0f;
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixY( mat, mat, tan );
+    sceVu0RotMatrixZ( mat, mat, targetDirc );
+    sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+    sceVu0ApplyMatrix( m_velocity, mat, m_velocity );
+    ccVu0ClearVector( m_accel );
+    if ( accel > 0.0f )
+    {
+        m_accel[0] = accel;
+        sceVu0ApplyMatrix( m_accel, mat, m_accel );
+    }
+    m_anmFire = new ccAnm;
+    m_anmFire->SetAnm( m_ccsc, "ANM_x300", 0 );
+    m_cmpLight = new ccClump( (ccClumpChunk *)m_ccsc->GetChunk( "CMP_x100" ) );
+    m_rotLight = 0.0f;
 }
 #endif
 
@@ -1874,10 +1958,10 @@ ccBossEffIceBreak::ccBossEffIceBreak( float *tPos, float scale )
     ccStream *ccsc;
     int n;
     ccParticleForceFieldParam *ff;
-    float headPos[4];
 
     ccsc = ccStream::GetCCSAdrs( "particle" );
     char *cmpstr[4] = { "CMP_x201a", "CMP_x201b", "CMP_x201c", "CMP_x201d" };
+    float headPos[4];
     m_scale = scale;
     m_transparency = 0.0f;
     m_count = 0;
@@ -2341,9 +2425,9 @@ ccBossEffTransform::ccBossEffTransform
 ccBossEffTransform::ccBossEffTransform( float *pos )
 {
     LAY_T *lay;
+    ccStream *ccsc;
     ccClutChunk *clt;
     ccClutChunk *old;
-    ccStream *ccsc;
     int i;
 
     ccsc = ccStream::GetCCSAdrs( "x81" );
