@@ -2,6 +2,7 @@
 
 #include "source/skill.h"
 #include <math.h>
+#include <stdlib.h>
 #include "source/common.h"
 #include "system/thread.h"
 #include "source/particle.h"
@@ -15,6 +16,8 @@
 #include "source/boss.h"
 #include "source/party.h"
 #include "source/gamectrl.h"
+#include "source/calc.h"
+#include "source/world_man.h"
 #include "system/libccs.h"
 #include "system/libccs2.h"
 #include "system/system.h"
@@ -2295,23 +2298,137 @@ void ccSkill::TornadoSystem()
 ccSkill::FallSystem
 ================
 */
-#ifdef NON_MATCHING // 00577a30 FallSystem__7ccSkillFv
 void ccSkill::FallSystem()
 {
-    int i;                                   // s0
-    float zz;                                // $f21
-    float r;                                 // $f20
-    float rr;                                // $f20
-    float f;                                 // $f22
-    int n;                                   // s0
-    float p[4];                              // sp+128
-    int TC3;                                 // v0
-    int TC2;                                 // v0
-    int LAG;                                 // v0
-    int TC1;                                 // v0
-    // TODO
+    int i;
+    float f;
+    float r;
+    float rr;
+    float zz;
+    int n;
+    float p[4];
+    int TC3;
+    int TC2;
+    int LAG;
+    int TC1;
+
+    // the debug info records LAG, TC2 and TC3 too; nothing reads them
+    LAG = 0;
+    TC1 = 20;
+    TC2 = 0;
+    TC3 = 0;
+    if ( count == 0 )
+    {
+        if ( ccCheckTarget( target ) )
+        {
+            effMagicAttackSign( target, param->type & 0xfc );
+            if ( param->type & 0x10 )
+            {
+                startParticleEffect( target, 38 );
+            }
+        }
+        else
+        {
+            endFlag = 1;
+        }
+        if ( creator && ( type == 0 || type == 2 ) )
+        {
+            creator->skillID = 0;
+            creator->skillStatus = 0;
+        }
+        switch ( param->type & 0xfc )
+        {
+        case 4:
+            level = ID - 192;
+            break;
+        case 16:
+            level = ID - 224;
+            break;
+        case 64:
+            level = ID - 256;
+            break;
+        case 128:
+            level = ID - 272;
+            break;
+        }
+        tempCnt = FallSystemLevelTbl[level - 1];
+    }
+    if ( count >= TC1 && step < FallSystemLevelTbl[level - 1] )
+    {
+        if ( level >= 3 )
+        {
+            if ( m_effElm == 0 )
+            {
+                m_effElm = ccFallElementGenerate( this, param->type & 0xfc, level );
+                m_effElm->m_skillPtr = this;
+            }
+        }
+        else if ( ( count - TC1 ) % fsDelay[level - 1] == 0 )
+        {
+            if ( target && ccCheckTarget( target ) )
+            {
+                sceVu0CopyVector( p, tPos );
+                zz = p[2];
+                n = rand() >> 3;
+                r = target->base->width;
+                if ( r < 200.0f )
+                {
+                    r *= 1.6f;
+                }
+                rr = r - 0.8f * r * (float)( n % 101 ) / 100.0f;
+                f = DEG2RAD( (short)( ( n & 0x3f00 ) - 4096 ) );
+                p[2] = rr * sinf( f );
+                r = rr * cosf( f );
+                f = DEG2RAD( (short)( ( n << 8 ) & 0xff00 ) );
+                p[0] = r * sinf( f );
+                p[1] = -r * cosf( f );
+                p[3] = 1.0f;
+                p[2] = p[2] + ( 500.0f + ( zz + target->base->height ) );
+                if ( !( p[2] < 900.0f ) )
+                {
+                    if ( ( worldman->GetFieldType() == 4 && game->dungeon == 0 ) || game->area == 2 )
+                    {
+                        p[2] = 890.0f;
+                    }
+                }
+                effPtr[effNum] = effMeteoFireBall2( p, target, param->type & 0xfc );
+                effNum++;
+                step++;
+                ccSeOn3D( 57, tPos );
+            }
+            else
+            {
+                endFlag = 1;
+            }
+        }
+    }
+    if ( level >= 3 )
+    {
+        if ( m_effElm && m_effElm->m_delFlag )
+        {
+            m_effElm = 0;
+            holdFlag = 0;
+            endFlag = 1;
+        }
+    }
+    else if ( count > TC1 )
+    {
+        for ( i = 0; i < 8; i++ )
+        {
+            if ( effPtr[i] && effPtr[i]->endFlag )
+            {
+                effPtr[i] = 0;
+                tempCnt--;
+                ccSkillDamage2( creator, target, tPos, tType, acFlag, ID );
+            }
+        }
+        if ( tempCnt == 0 && step >= FallSystemLevelTbl[level - 1] )
+        {
+            holdFlag = 0;
+            endFlag = 1;
+        }
+    }
 }
-#endif
 
 /*
 ================
