@@ -1248,51 +1248,979 @@ int ccChar::CalcBattleDamage( ccChar *t, int s, float mag, int h )
 ccChar::CalcBattleDamage
 ================
 */
-#ifdef NON_MATCHING // 0056d910 CalcBattleDamage__6ccCharFP6ccCharP12ccSkillParamfi
+#ifdef NON_MATCHING // 0056d910 CalcBattleDamage__6ccCharFP6ccCharP12ccSkillParamfi OPEN: 1626 of 2064 words, register/schedule: retail sign-extends the short attribute sums (dsll32/dsra32, 12 sites), orders the first two sh stores differently, places the 10000 clamp later and assigns other spill slots
 int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
 {
-    int siz;                                 // v0
-    ccBossParamData *epd;                    // sp+332
-    ccBossParam *ep;                         // v0
-    // ccEnemyParamData *epd;                   // s7 (listed again: an inner block's local of the same name)
-    // ccEnemyParam *ep;                        // v0 (listed again: an inner block's local of the same name)
-    int dsp;                                 // s1
-    int dhp;                                 // v1
-    int hp;                                  // v1
-    ccEnemy *en;                             // v0
-    ccCondition *con;                        // v0
-    // int siz;                                 // v0 (listed again: an inner block's local of the same name)
-    // ccBossParamData *epd;                    // sp+328 (listed again: an inner block's local of the same name)
-    // ccBossParam *ep;                         // v0 (listed again: an inner block's local of the same name)
-    // ccEnemyParamData *epd;                   // sp+324 (listed again: an inner block's local of the same name)
-    // ccEnemyParam *ep;                        // v0 (listed again: an inner block's local of the same name)
-    int adadmg;                              // fp
-    int athdmg;                              // sp+304
-    int awidmg;                              // sp+288
-    int afidmg;                              // sp+272
-    int awadmg;                              // sp+256
-    int asodmg;                              // sp+240
-    int d1;                                  // v1
-    int d0;                                  // v0
-    int adef;                                // s6
-    ccAttribute *tatElm;                     // fp
-    ccAttribute *tat;                        // s2
-    ccBattleAbility *tbtElm;                 // sp+224
-    ccBattleAbility *tbt;                    // v0
-    ccSpcChar *spc;                          // v0
-    int npd;                                 // sp+208
-    ccAttribute batd;                        // sp+448
-    ccBattleAbility bbtd;                    // sp+432
-    ccAttribute *bat;                        // sp+192
-    ccBattleAbility *bbt;                    // v0
-    int charType;                            // v0
-    ccAttribute *sat;                        // sp+176
-    int rectemp;                             // v0
-    int rec;                                 // s5
-    int hit;                                 // s1
-    int pdmg;                                // v0
-    int dmg;                                 // s0
-    // TODO
+    int dmg;
+    int pdmg;
+    int hit;
+    int rec;
+    int rectemp;
+    ccAttribute *sat;
+    int charType;
+    ccBattleAbility *bbt;
+    ccAttribute *bat;
+    ccBattleAbility bbtd;
+    ccAttribute batd;
+    int npd;
+    ccSpcChar *spc;
+    ccBattleAbility *tbt;
+    ccBattleAbility *tbtElm;
+    ccAttribute *tat;
+    ccAttribute *tatElm;
+    int adef;
+    int d0;
+    int d1;
+    int asodmg;
+    int awadmg;
+    int afidmg;
+    int awidmg;
+    int athdmg;
+    int adadmg;
+    int siz;
+    int dsp;
+    int dhp;
+    int hp;
+    ccEnemy *en;
+    ccCondition *con;
+
+    if ( ccCheckTarget( this ) == 0 )
+    {
+        return -1;
+    }
+    if ( condition.dead != 0 && condition.dead != 1 )
+    {
+        return -1;
+    }
+    if ( ccCheckTarget( t ) == 0 )
+    {
+        return -1;
+    }
+    if ( t->condition.dead != 0 )
+    {
+        return -1;
+    }
+    dmg = -1;
+    hit = h;
+    if ( h < 0 )
+    {
+        hit = rand() % 101;
+    }
+    else if ( h == 0 )
+    {
+        hit = 100;
+    }
+    else
+    {
+        h = -1;
+    }
+    rec = 0;
+    sat = &sk->attribute;
+    charType = base->type;
+    if ( charType & 0x7 )
+    {
+        ccSpcParam *b;
+
+        b = (ccSpcParam *)personality;
+        bbt = &b->real.battleAbility;
+        bat = &b->real.attribute;
+    }
+    else if ( charType & 0x60 )
+    {
+        ccEnemyParam *b;
+
+        b = (ccEnemyParam *)personality;
+        bbt = &b->real.battleAbility;
+        bat = &b->real.attribute;
+    }
+    else if ( charType & 0x80 )
+    {
+        ccBossParam *b;
+
+        b = (ccBossParam *)personality;
+        bbt = &b->real.battleAbility;
+        bat = &b->real.attribute;
+    }
+    else
+    {
+        bbt = &bbtd;
+        bat = &batd;
+        bbtd.pAtk = 0;
+        bbtd.pDef = 0;
+        bbtd.pHit = 999;
+        bbtd.pEva = 0;
+        bbtd.mAtk = 0;
+        bbtd.mDef = 0;
+        bbtd.mHit = 999;
+        bbtd.mEva = 0;
+        batd.soil = 0;
+        batd.water = 0;
+        batd.fire = 0;
+        batd.wind = 0;
+        batd.thunder = 0;
+        batd.dark = 0;
+        hit = 100;
+    }
+    npd = 0;
+    if ( charType & 0x7 )
+    {
+        spc = (ccSpcChar *)this;
+        if ( spc->noDeathFlag )
+        {
+            npd = 1;
+        }
+    }
+    if ( ccMenu->forbid )
+    {
+        npd = 1;
+    }
+    charType = t->base->type;
+    tbtElm = 0;
+    tatElm = 0;
+    adef = 0;
+    if ( charType & 0x7 )
+    {
+        ccSpcParam *b;
+
+        b = (ccSpcParam *)t->personality;
+        tbt = &b->real.battleAbility;
+        tat = &b->real.attribute;
+    }
+    else if ( charType & 0x60 )
+    {
+        tbt = &( (ccEnemyParam *)t->personality )->real.battleAbility;
+        tbtElm = &ccGetEnemyParam( t->base->id )->elm.battleAbility;
+        tat = &( (ccEnemyParam *)t->personality )->real.attribute;
+        tatElm = &ccGetEnemyParam( t->base->id )->elm.attribute;
+        adef = ccGetEnemyParam( t->base->id )->Exdefense;
+    }
+    else if ( charType & 0x80 )
+    {
+        tbt = &( (ccBossParam *)t->personality )->real.battleAbility;
+        tbtElm = &ccGetBossParam( t->base->id )->elm.battleAbility;
+        tat = &( (ccBossParam *)t->personality )->real.attribute;
+        tatElm = &ccGetBossParam( t->base->id )->elm.attribute;
+        adef = ccGetBossParam( t->base->id )->Exdefense;
+    }
+    else
+    {
+        return -1;
+    }
+    if ( !( adef != 0 && (
+        ( adef & 0x1 ) && ( sk->type & 0x1 ) && tbt->pDef >= tbtElm->pDef ||
+        ( adef & 0x2 ) && ( sk->type & 0x2 ) && tbt->mDef >= tbtElm->mDef ||
+        ( adef & 0x4 ) && ( sk->type & 0x4 ) && tat->soil >= tatElm->soil ||
+        ( adef & 0x8 ) && ( sk->type & 0x8 ) && tat->water >= tatElm->water ||
+        ( adef & 0x10 ) && ( sk->type & 0x10 ) && tat->fire >= tatElm->fire ||
+        ( adef & 0x20 ) && ( sk->type & 0x20 ) && tat->wind >= tatElm->wind ||
+        ( adef & 0x40 ) && ( sk->type & 0x40 ) && tat->thunder >= tatElm->thunder ||
+        ( adef & 0x80 ) && ( sk->type & 0x80 ) && tat->dark >= tatElm->dark ) ) )
+    {
+        adef = 0;
+    }
+    asodmg = 0;
+    awadmg = 0;
+    afidmg = 0;
+    awidmg = 0;
+    athdmg = 0;
+    adadmg = 0;
+    if ( sk->type & 1 )
+    {
+        if ( hit < 5 )
+        {
+            dmg = -1;
+        }
+        else if ( hit >= 95 )
+        {
+            dmg = 1;
+            hit = 100;
+        }
+        else
+        {
+            hit += ( bbt->pHit + sk->hit - tbt->pEva * 2 / 3 ) / 5;
+            if ( hit < 50 )
+            {
+                dmg = -1;
+                if ( hit < 0 )
+                {
+                    hit = 0;
+                }
+            }
+            else
+            {
+                dmg = 1;
+                if ( hit > 100 )
+                {
+                    hit = 100;
+                }
+            }
+        }
+        if ( dmg > 0 )
+        {
+            if ( ( adef & 0xfd ) == 0 )
+            {
+                d0 = bbt->pAtk + sk->atk;
+                d1 = tbt->pDef;
+                if ( d0 <= 0 )
+                {
+                    d0 = 1;
+                }
+                if ( d1 <= 0 )
+                {
+                    d1 = 1;
+                }
+                dmg = d0 * d0 / ( d1 * 2 );
+                dmg = dmg * hit / 100;
+                if ( dmg <= 0 )
+                {
+                    dmg = 1;
+                }
+                if ( sk->type & 0x4 )
+                {
+                    d0 = sat->soil;
+                    if ( d0 != 0 )
+                    {
+                        d0 = ( d0 + bat->soil ) / 5;
+                        d1 = tat->soil / 5;
+                        if ( d0 <= 0 )
+                        {
+                            d0 = 1;
+                        }
+                        if ( d1 <= 0 )
+                        {
+                            d1 = 1;
+                        }
+                        asodmg = d0 * d0 / ( d1 * 2 );
+                    }
+                    if ( asodmg < 0 )
+                    {
+                        asodmg = 0;
+                    }
+                    else if ( tat->soil >= 999 )
+                    {
+                        rectemp = asodmg / 5;
+                        if ( rectemp <= 0 )
+                        {
+                            rectemp = 1;
+                        }
+                        rec += rectemp;
+                    }
+                }
+                if ( sk->type & 0x8 )
+                {
+                    if ( sat->water != 0 )
+                    {
+                        d0 = ( sat->water + bat->water ) / 5;
+                        d1 = tat->water / 5;
+                        if ( d0 <= 0 )
+                        {
+                            d0 = 1;
+                        }
+                        if ( d1 <= 0 )
+                        {
+                            d1 = 1;
+                        }
+                        awadmg = d0 * d0 / ( d1 * 2 );
+                    }
+                    if ( awadmg < 0 )
+                    {
+                        awadmg = 0;
+                    }
+                    else if ( tat->water >= 999 )
+                    {
+                        rectemp = awadmg / 5;
+                        if ( rectemp <= 0 )
+                        {
+                            rectemp = 1;
+                        }
+                        rec += rectemp;
+                    }
+                }
+                if ( sk->type & 0x10 )
+                {
+                    if ( sat->fire != 0 )
+                    {
+                        d0 = ( sat->fire + bat->fire ) / 5;
+                        d1 = tat->fire / 5;
+                        if ( d0 <= 0 )
+                        {
+                            d0 = 1;
+                        }
+                        if ( d1 <= 0 )
+                        {
+                            d1 = 1;
+                        }
+                        afidmg = d0 * d0 / ( d1 * 2 );
+                    }
+                    if ( afidmg < 0 )
+                    {
+                        afidmg = 0;
+                    }
+                    else if ( tat->fire >= 999 )
+                    {
+                        rectemp = afidmg / 5;
+                        if ( rectemp <= 0 )
+                        {
+                            rectemp = 1;
+                        }
+                        rec += rectemp;
+                    }
+                }
+                if ( sk->type & 0x20 )
+                {
+                    if ( sat->wind != 0 )
+                    {
+                        d0 = ( sat->wind + bat->wind ) / 5;
+                        d1 = tat->wind / 5;
+                        if ( d0 <= 0 )
+                        {
+                            d0 = 1;
+                        }
+                        if ( d1 <= 0 )
+                        {
+                            d1 = 1;
+                        }
+                        awidmg = d0 * d0 / ( d1 * 2 );
+                    }
+                    if ( awidmg < 0 )
+                    {
+                        awidmg = 0;
+                    }
+                    else if ( tat->wind >= 999 )
+                    {
+                        rectemp = awidmg / 5;
+                        if ( rectemp <= 0 )
+                        {
+                            rectemp = 1;
+                        }
+                        rec += rectemp;
+                    }
+                }
+                if ( sk->type & 0x40 )
+                {
+                    if ( sat->thunder != 0 )
+                    {
+                        d0 = ( sat->thunder + bat->thunder ) / 5;
+                        d1 = tat->thunder / 5;
+                        if ( d0 <= 0 )
+                        {
+                            d0 = 1;
+                        }
+                        if ( d1 <= 0 )
+                        {
+                            d1 = 1;
+                        }
+                        athdmg = d0 * d0 / ( d1 * 2 );
+                    }
+                    if ( athdmg < 0 )
+                    {
+                        athdmg = 0;
+                    }
+                    else if ( tat->thunder >= 999 )
+                    {
+                        rectemp = athdmg / 5;
+                        if ( rectemp <= 0 )
+                        {
+                            rectemp = 1;
+                        }
+                        rec += rectemp;
+                    }
+                }
+                if ( sk->type & 0x80 )
+                {
+                    if ( sat->dark != 0 )
+                    {
+                        d0 = ( sat->dark + bat->dark ) / 5;
+                        d1 = tat->dark / 5;
+                        if ( d0 <= 0 )
+                        {
+                            d0 = 1;
+                        }
+                        if ( d1 <= 0 )
+                        {
+                            d1 = 1;
+                        }
+                        adadmg = d0 * d0 / ( d1 * 2 );
+                    }
+                    if ( adadmg < 0 )
+                    {
+                        adadmg = 0;
+                    }
+                    else if ( tat->dark >= 999 )
+                    {
+                        rectemp = adadmg / 5;
+                        if ( rectemp <= 0 )
+                        {
+                            rectemp = 1;
+                        }
+                        rec += rectemp;
+                    }
+                }
+                dmg += asodmg + awadmg + afidmg + awidmg + athdmg + adadmg;
+                dmg = dmg * sk->dmgRate / 100;
+                dmg = (int)( dmg * mag );
+                if ( dmg >= 10000 )
+                {
+                    dmg = 9999;
+                }
+            }
+            else
+            {
+                if ( h < 0 && ( adef & ~0xfc ) == 0 )
+                {
+                    ccParticleAttributeGuard( t, this );
+                }
+                dmg = 0;
+            }
+            if ( h < 0 && saveData->plcol != 0 && ( adef & 0xfd ) == 0 )
+            {
+                if ( charType & 0x60 )
+                {
+                    if ( !ccCheckDrainEnemy( t->base->id ) )
+                    {
+                        ccEnemyParam *ep;
+                        ccEnemyParamData *epd;
+
+                        ep = (ccEnemyParam *)t->personality;
+                        epd = ccGetEnemyParam( t->base->id );
+                        if ( ep->PPcount == 0 && ep->PP >= 0 && epd->maxPP >= 0 && npd == 0 )
+                        {
+                            if ( adef == 0 )
+                            {
+                                d0 = bbt->pAtk + sk->atk;
+                                d1 = epd->pDefPP;
+                                if ( d0 <= 0 )
+                                {
+                                    d0 = 1;
+                                }
+                                if ( d1 <= 0 )
+                                {
+                                    d1 = 1;
+                                }
+                                pdmg = d0 * d0 / ( d1 * 2 );
+                                pdmg = pdmg * hit / 100;
+                                if ( pdmg <= 0 )
+                                {
+                                    pdmg = 1;
+                                }
+                                pdmg += asodmg + awadmg + afidmg + awidmg + athdmg + adadmg;
+                                pdmg = pdmg * sk->dmgRate / 100;
+                                pdmg = (int)( pdmg * mag );
+                                if ( pdmg >= 10000 )
+                                {
+                                    pdmg = 9999;
+                                }
+                            }
+                            else
+                            {
+                                pdmg = 0;
+                            }
+                            ep->PP += pdmg;
+                            if ( ep->PP >= epd->maxPP )
+                            {
+                                ep->PP = epd->maxPP;
+                                if ( t->HP - dmg > 0 )
+                                {
+                                    ep->PPcount = 300;
+                                    ep->PP = 0;
+                                    effProtect( t, 0, -1 );
+                                    ccMenu->SetProtect( 0, t );
+                                }
+                            }
+                        }
+                    }
+                }
+                else if ( charType & 0x80 )
+                {
+                    ccBossParam *ep;
+                    ccBossParamData *epd;
+
+                    ep = (ccBossParam *)t->personality;
+                    epd = ccGetBossParam( t->base->id );
+                    if ( ep->PPcount == 0 && ep->PP >= 0 && epd->maxPP >= 0 && ep->PPcount == 0 && ep->PP >= 0 && epd->maxPP >= 0 && npd == 0 )
+                    {
+                        if ( adef == 0 )
+                        {
+                            d0 = bbt->pAtk + sk->atk;
+                            d1 = epd->pDefPP;
+                            if ( d0 <= 0 )
+                            {
+                                d0 = 1;
+                            }
+                            if ( d1 <= 0 )
+                            {
+                                d1 = 1;
+                            }
+                            pdmg = d0 * d0 / ( d1 * 2 );
+                            pdmg = pdmg * hit / 80;
+                            if ( pdmg <= 0 )
+                            {
+                                pdmg = 1;
+                            }
+                            pdmg += asodmg + awadmg + afidmg + awidmg + athdmg + adadmg;
+                            pdmg = pdmg * sk->dmgRate / 100;
+                            if ( pdmg >= 10000 )
+                            {
+                                pdmg = 9999;
+                            }
+                            pdmg = (int)( pdmg * mag );
+                        }
+                        else
+                        {
+                            pdmg = 0;
+                        }
+                        ep->PP += pdmg;
+                        if ( ep->PP >= epd->maxPP )
+                        {
+                            ep->PPcount = 300;
+                            ep->PP = 0;
+                            siz = 2;
+                            if ( base->id == 0 )
+                            {
+                                siz = 1;
+                            }
+                            effProtect( t, 0, siz );
+                            ccMenu->SetProtect( 0, t );
+                        }
+                    }
+                }
+            }
+            if ( h < 0 && sk->cost == 0 && ( adef & 0xfd ) == 0 )
+            {
+                con = &condition;
+                if ( condition.critical != 0 )
+                {
+                    if ( rand() % 100 <= con->critical )
+                    {
+                        dmg += dmg;
+                        ccParticleCritical( t );
+                    }
+                }
+                if ( con->dying != 0 && !( charType & 0x80 ) )
+                {
+                    en = (ccEnemy *)t;
+                    if ( en->entParam.entRoot != 0 )
+                    {
+                        if ( rand() % 100 <= con->dying )
+                        {
+                            hp = t->HP * 3 / 4;
+                            if ( dmg < hp )
+                            {
+                                dmg = hp;
+                                ccParticleDying( t );
+                            }
+                        }
+                    }
+                }
+                if ( con->drainHP != 0 )
+                {
+                    if ( rand() % 100 <= con->drainHP )
+                    {
+                        dhp = ( dmg + 1 ) / 2;
+                        if ( t->HP < dmg )
+                        {
+                            dhp = ( t->HP + 1 ) / 2;
+                        }
+                        EntryAffect( t, 9, dhp, 0, 0 );
+                        effDrainCtrl( this, t, 0, 5, 5 );
+                    }
+                }
+                if ( con->drainSP != 0 )
+                {
+                    if ( rand() % 100 <= con->drainSP )
+                    {
+                        dsp = ( dmg + 1 ) / 2;
+                        if ( t->HP < dmg )
+                        {
+                            dsp = ( t->HP + 1 ) / 2;
+                        }
+                        if ( t->SP < dsp )
+                        {
+                            dsp = t->SP;
+                        }
+                        EntryAffect( t, 10, dsp, 0, 0 );
+                        t->EntryAffect( this, 4, dsp, 0, 0 );
+                        effDrainCtrl( this, t, 1, 5, 5 );
+                    }
+                }
+                if ( t->condition.invincible != 0 )
+                {
+                    if ( rand() % 100 <= con->invincible )
+                    {
+                        dmg = 0;
+                        ccParticleNoDamage( t );
+                    }
+                }
+            }
+        }
+    }
+    else if ( sk->type & 2 )
+    {
+        if ( hit < 5 )
+        {
+            dmg = -1;
+        }
+        else if ( hit >= 95 )
+        {
+            dmg = 1;
+            hit = 100;
+        }
+        else
+        {
+            hit += ( bbt->mHit + sk->hit - tbt->mEva * 2 / 3 ) / 5;
+            if ( hit < 50 )
+            {
+                dmg = -1;
+                if ( hit < 0 )
+                {
+                    hit = 0;
+                }
+            }
+            else
+            {
+                dmg = 1;
+                if ( hit > 100 )
+                {
+                    hit = 100;
+                }
+            }
+        }
+        if ( dmg > 0 )
+        {
+            if ( ( adef & 0xfe ) == 0 )
+            {
+                d0 = bbt->mAtk + sk->atk;
+                d1 = tbt->mDef;
+                if ( d0 <= 0 )
+                {
+                    d0 = 1;
+                }
+                if ( d1 <= 0 )
+                {
+                    d1 = 1;
+                }
+                dmg = d0 * d0 / ( d1 * 2 );
+                dmg = dmg * hit / 100;
+                if ( dmg <= 0 )
+                {
+                    dmg = 1;
+                }
+                if ( sk->type & 0x4 )
+                {
+                    if ( sat->soil != 0 )
+                    {
+                        d0 = ( sat->soil + bat->soil ) / 5;
+                        d1 = tat->soil / 5;
+                        if ( d0 <= 0 )
+                        {
+                            d0 = 1;
+                        }
+                        if ( d1 <= 0 )
+                        {
+                            d1 = 1;
+                        }
+                        asodmg = d0 * d0 / ( d1 * 2 );
+                    }
+                    if ( asodmg < 0 )
+                    {
+                        asodmg = 0;
+                    }
+                    else if ( tat->soil >= 999 )
+                    {
+                        rectemp = asodmg / 5;
+                        if ( rectemp <= 0 )
+                        {
+                            rectemp = 1;
+                        }
+                        rec += rectemp;
+                    }
+                }
+                if ( sk->type & 0x8 )
+                {
+                    if ( sat->water != 0 )
+                    {
+                        d0 = ( sat->water + bat->water ) / 5;
+                        d1 = tat->water / 5;
+                        if ( d0 <= 0 )
+                        {
+                            d0 = 1;
+                        }
+                        if ( d1 <= 0 )
+                        {
+                            d1 = 1;
+                        }
+                        awadmg = d0 * d0 / ( d1 * 2 );
+                    }
+                    if ( awadmg < 0 )
+                    {
+                        awadmg = 0;
+                    }
+                    else if ( tat->water >= 999 )
+                    {
+                        rectemp = awadmg / 5;
+                        if ( rectemp <= 0 )
+                        {
+                            rectemp = 1;
+                        }
+                        rec += rectemp;
+                    }
+                }
+                if ( sk->type & 0x10 )
+                {
+                    if ( sat->fire != 0 )
+                    {
+                        d0 = ( sat->fire + bat->fire ) / 5;
+                        d1 = tat->fire / 5;
+                        if ( d0 <= 0 )
+                        {
+                            d0 = 1;
+                        }
+                        if ( d1 <= 0 )
+                        {
+                            d1 = 1;
+                        }
+                        afidmg = d0 * d0 / ( d1 * 2 );
+                    }
+                    if ( afidmg < 0 )
+                    {
+                        afidmg = 0;
+                    }
+                    else if ( tat->fire >= 999 )
+                    {
+                        rectemp = afidmg / 5;
+                        if ( rectemp <= 0 )
+                        {
+                            rectemp = 1;
+                        }
+                        rec += rectemp;
+                    }
+                }
+                if ( sk->type & 0x20 )
+                {
+                    if ( sat->wind != 0 )
+                    {
+                        d0 = ( sat->wind + bat->wind ) / 5;
+                        d1 = tat->wind / 5;
+                        if ( d0 <= 0 )
+                        {
+                            d0 = 1;
+                        }
+                        if ( d1 <= 0 )
+                        {
+                            d1 = 1;
+                        }
+                        awidmg = d0 * d0 / ( d1 * 2 );
+                    }
+                    if ( awidmg < 0 )
+                    {
+                        awidmg = 0;
+                    }
+                    else if ( tat->wind >= 999 )
+                    {
+                        rectemp = awidmg / 5;
+                        if ( rectemp <= 0 )
+                        {
+                            rectemp = 1;
+                        }
+                        rec += rectemp;
+                    }
+                }
+                if ( sk->type & 0x40 )
+                {
+                    if ( sat->thunder != 0 )
+                    {
+                        d0 = ( sat->thunder + bat->thunder ) / 5;
+                        d1 = tat->thunder / 5;
+                        if ( d0 <= 0 )
+                        {
+                            d0 = 1;
+                        }
+                        if ( d1 <= 0 )
+                        {
+                            d1 = 1;
+                        }
+                        athdmg = d0 * d0 / ( d1 * 2 );
+                    }
+                    if ( athdmg < 0 )
+                    {
+                        athdmg = 0;
+                    }
+                    else if ( tat->thunder >= 999 )
+                    {
+                        rectemp = athdmg / 5;
+                        if ( rectemp <= 0 )
+                        {
+                            rectemp = 1;
+                        }
+                        rec += rectemp;
+                    }
+                }
+                if ( sk->type & 0x80 )
+                {
+                    if ( sat->dark != 0 )
+                    {
+                        d0 = ( sat->dark + bat->dark ) / 5;
+                        d1 = tat->dark / 5;
+                        if ( d0 <= 0 )
+                        {
+                            d0 = 1;
+                        }
+                        if ( d1 <= 0 )
+                        {
+                            d1 = 1;
+                        }
+                        adadmg = d0 * d0 / ( d1 * 2 );
+                    }
+                    if ( adadmg < 0 )
+                    {
+                        adadmg = 0;
+                    }
+                    else if ( tat->dark >= 999 )
+                    {
+                        rectemp = adadmg / 5;
+                        if ( rectemp <= 0 )
+                        {
+                            rectemp = 1;
+                        }
+                        rec += rectemp;
+                    }
+                }
+                dmg += asodmg + awadmg + afidmg + awidmg + athdmg + adadmg;
+                dmg = dmg * sk->dmgRate / 100;
+                dmg = (int)( dmg * mag );
+                if ( dmg >= 10000 )
+                {
+                    dmg = 9999;
+                }
+            }
+            else
+            {
+                if ( h < 0 && ( adef & ~0xfc ) == 0 )
+                {
+                    ccParticleAttributeGuard( t, this );
+                }
+                dmg = 0;
+            }
+            if ( h < 0 && saveData->plcol != 0 && ( adef & 0xfe ) == 0 )
+            {
+                if ( charType & 0x60 )
+                {
+                    if ( !ccCheckDrainEnemy( t->base->id ) )
+                    {
+                        ccEnemyParam *ep;
+                        ccEnemyParamData *epd;
+
+                        ep = (ccEnemyParam *)t->personality;
+                        epd = ccGetEnemyParam( t->base->id );
+                        if ( ep->PPcount == 0 && ep->PP >= 0 && epd->maxPP >= 0 && npd == 0 )
+                        {
+                            if ( adef == 0 )
+                            {
+                                d0 = bbt->mAtk + sk->atk;
+                                d1 = epd->mDefPP;
+                                if ( d0 <= 0 )
+                                {
+                                    d0 = 1;
+                                }
+                                if ( d1 <= 0 )
+                                {
+                                    d1 = 1;
+                                }
+                                pdmg = d0 * d0 / ( d1 * 2 );
+                                pdmg = pdmg * hit / 100;
+                                if ( pdmg <= 0 )
+                                {
+                                    pdmg = 1;
+                                }
+                                pdmg += asodmg + awadmg + afidmg + awidmg + athdmg + adadmg;
+                                pdmg = pdmg * sk->dmgRate / 100;
+                                pdmg = (int)( pdmg * mag );
+                                if ( pdmg >= 10000 )
+                                {
+                                    pdmg = 9999;
+                                }
+                            }
+                            else
+                            {
+                                pdmg = 0;
+                            }
+                            ep->PP += pdmg;
+                            if ( ep->PP >= epd->maxPP )
+                            {
+                                ep->PP = epd->maxPP;
+                                if ( t->HP - dmg > 0 )
+                                {
+                                    ep->PPcount = 300;
+                                    ep->PP = 0;
+                                    effProtect( t, 0, -1 );
+                                    ccMenu->SetProtect( 0, t );
+                                }
+                            }
+                        }
+                    }
+                }
+                else if ( charType & 0x80 )
+                {
+                    ccBossParam *ep;
+                    ccBossParamData *epd;
+
+                    ep = (ccBossParam *)t->personality;
+                    epd = ccGetBossParam( t->base->id );
+                    if ( ep->PPcount == 0 && ep->PP >= 0 && epd->maxPP >= 0 && npd == 0 )
+                    {
+                        if ( adef == 0 )
+                        {
+                            d0 = bbt->mAtk + sk->atk;
+                            d1 = epd->mDefPP;
+                            if ( d0 <= 0 )
+                            {
+                                d0 = 1;
+                            }
+                            if ( d1 <= 0 )
+                            {
+                                d1 = 1;
+                            }
+                            pdmg = d0 * d0 / ( d1 * 2 );
+                            pdmg = pdmg * hit / 80;
+                            if ( pdmg <= 0 )
+                            {
+                                pdmg = 1;
+                            }
+                            pdmg += asodmg + awadmg + afidmg + awidmg + athdmg + adadmg;
+                            pdmg = pdmg * sk->dmgRate / 100;
+                            if ( pdmg >= 10000 )
+                            {
+                                pdmg = 9999;
+                            }
+                            pdmg = (int)( pdmg * mag );
+                        }
+                        else
+                        {
+                            pdmg = 0;
+                        }
+                        ep->PP += pdmg;
+                        if ( ep->PP >= epd->maxPP )
+                        {
+                            ep->PPcount = 300;
+                            ep->PP = 0;
+                            siz = 2;
+                            if ( base->id == 0 )
+                            {
+                                siz = 1;
+                            }
+                            effProtect( t, 0, siz );
+                            ccMenu->SetProtect( 0, t );
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if ( h < 0 && rec > 0 )
+    {
+        ccEntryRecoveryReq( t, rec );
+    }
+    return dmg;
 }
 #endif
 
