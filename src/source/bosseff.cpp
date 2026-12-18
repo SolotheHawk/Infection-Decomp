@@ -15,6 +15,13 @@
 #include <math.h>
 #include <stdlib.h>
 
+// invented name: gives a coordinate a local matrix (retail inlines it, holding the coordinate across the copy)
+static inline void ccSetCoordMatrix( ccCoord *coord, float ( *mat )[4] )
+{
+    sceVu0CopyMatrix( coord->matrix, mat );
+    coord->matCalcSW = 1;
+}
+
 // the blur's destructor, expanded where the manager is destroyed
 inline ccBossBlur::~ccBossBlur()
 {
@@ -869,10 +876,21 @@ ccBossEffThunderbolt::UnitPoint
 #ifdef NON_MATCHING // 00466240 UnitPoint__20ccBossEffThunderboltFv
 void ccBossEffThunderbolt::UnitPoint()
 {
-    float mat[4][4];                         // sp+64
-    float B;                                 // $f20
-    int i;                                   // s0
-    // TODO
+    float mat[4][4];
+    float B;
+    int i;
+
+    B = BottomRange / 10;
+    Spot = (float ( * )[4])new float[Num * 4];
+    for ( i = 0; i < Num; i++ )
+    {
+        sceVu0UnitMatrix( mat );
+        ccVu0ClearVector( Spot[i] );
+        sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+        Spot[i][1] = BottomRange - ccRandF( B );
+        sceVu0ApplyMatrix( Spot[i], mat, Spot[i] );
+        sceVu0AddVector( Spot[i], CenterPos, Spot[i] );
+    }
 }
 #endif
 
@@ -1776,10 +1794,36 @@ ccBossEffMeteo2::Draw
 #ifdef NON_MATCHING // 0046c600 Draw__15ccBossEffMeteo2Fv
 void ccBossEffMeteo2::Draw()
 {
-    int anmEnd;                              // v0
-    ccAnm *anm;                              // s1
-    float mat[4][4];                         // sp+64
-    // TODO
+    float mat[4][4];
+    ccAnm *anm;
+    int anmEnd;
+
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixY( mat, mat, m_rotLight );
+    sceVu0RotMatrixZ( mat, mat, PI / 2.0f );
+    sceVu0RotMatrixY( mat, mat, m_dirc[1] );
+    sceVu0RotMatrixZ( mat, mat, m_dirc[2] );
+    sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+    sceVu0TransMatrix( mat, mat, m_pos );
+    anm = m_anmFire;
+    anmEnd = anm->AnimateForward();
+    ccSetCoordMatrix( anm, mat );
+    anm->Draw();
+    if ( anmEnd )
+    {
+        anm->SetAnm( m_ccsc, "ANM_x300", 0 );
+    }
+    ccSetCoordMatrix( m_cmpLight, mat );
+    m_cmpLight->Draw();
+    m_rotLight += PI / 30.0f;
+    if ( m_rotLight < -PI )
+    {
+        m_rotLight += PI * 2.0f;
+    }
+    if ( m_rotLight > PI )
+    {
+        m_rotLight -= PI * 2.0f;
+    }
 }
 #endif
 
