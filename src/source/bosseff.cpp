@@ -5,6 +5,7 @@
 #include "source/calc.h"
 #include "source/effect2.h"
 #include "source/efftblB.h"
+#include "source/enesub.h"
 #include "source/gamectrl.h"
 #include "source/party.h"
 #include "source/sndlib.h"
@@ -3499,6 +3500,21 @@ int HellSpecialExpressCreate( float *pos, HeDataSet *func )
 }
 #endif
 
+// invented: retail has no out-of-line copy; the Create function inlines it
+inline ccBossEffWaveShock::ccBossEffWaveShock( float *vp, float s )
+{
+    ccStream *ccsc;
+
+    ccsc = ccStream::GetCCSAdrs( "xeffect" );
+    sceVu0CopyVector( pos, vp );
+    ccVu0ClearVector( dirc );
+    scale = s;
+    anm = new ccAnm;
+    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_ex31lhit", 0 ), 0 );
+    m_bEnabled = 1;
+    ccBossEffEruptionCreate( pos, 158, 0.0f, 0.0f );
+}
+
 /*
 ================
 ccBossEffWaveShockCreate
@@ -3507,7 +3523,10 @@ ccBossEffWaveShockCreate
 #ifdef NON_MATCHING // 00478820 ccBossEffWaveShockCreate__FPfPff
 int ccBossEffWaveShockCreate( float *pos, float *, float scale )
 {
-    // TODO
+    ccSeOn3DNote( 36, pos, 60 );
+    ccSeOn3DNote( 68, pos, 60 );
+    ccSeOn3DNote( 56, pos, 60 );
+    return ccBossEffEntry( new ccBossEffWaveShock( pos, scale ) );
 }
 #endif
 
@@ -3519,16 +3538,105 @@ ccBossEffMagicSquareCreate
 #ifdef NON_MATCHING // 00478b10 ccBossEffMagicSquareCreate__FPfi
 int ccBossEffMagicSquareCreate( float *pos, int Mode )
 {
-    int delay;                               // s5
-    int time;                                // s4
-    float Mat[4][4];                         // sp+176
-    float trot[4];                           // sp+160
-    float tpos[4];                           // sp+144
-    float POS[4];                            // sp+128
-    ccParticleGenerator *gp3;                // s3
-    ccParticleGenerator *gp2;                // s2
-    ccParticleGenerator *gp;                 // s1
-    // TODO
+    float POS[4];
+    float tpos[4];
+    float trot[4];
+    float Mat[4][4];
+    ccParticleGenerator *gp;
+    ccParticleGenerator *gp2;
+    ccParticleGenerator *gp3;
+    int time;
+    int delay;
+
+    gp3 = gp2 = gp = 0;
+    sceVu0CopyVector( POS, pos );
+    ccVu0ClearVector( trot );
+    ccVu0ClearVector( tpos );
+    sceVu0UnitMatrix( Mat );
+    sceVu0CopyVector( tpos, POS );
+    tpos[1] += 10.0f;
+    switch ( Mode )
+    {
+    case 0:
+        ccSeOn3D( 228, POS );
+        gp2 = new ccParticleGenerator( &MagicSquareGenerator[1], &MagicSquareForceField[2], 0, 0, 0 );
+        gp = new ccParticleGenerator( &MagicSquareGenerator[7], &MagicSquareForceField[10], &MagicSquareForceField[1], 0, 0 );
+        gp3 = new ccParticleGenerator( &MagicSquareGenerator[0], &MagicSquareForceField[0], &MagicSquareForceField[12], 0, 0 );
+        if ( gp3 )
+        {
+            gp3->distSW = 0;
+        }
+        if ( gp3 )
+        {
+            sceVu0CopyVector( gp3->pos, POS );
+        }
+        if ( gp3 )
+        {
+            startParticleGenerator( gp3 );
+        }
+        time = 80;
+        delay = 10;
+        break;
+    case 1:
+        if ( game->field >= 4 && game->field <= 8 )
+        {
+            ccSeOn3D( 68, POS );
+        }
+        else
+        {
+            ccSeOn3DNote( 41, POS, 57 );
+        }
+        gp = new ccParticleGenerator( &MagicSquareGenerator[2], &MagicSquareForceField[3], &MagicSquareForceField[4], 0, 0 );
+        POS[2] = 350.0f;
+        if ( gp3 )
+        {
+            gp3->distSW = 0;
+        }
+        if ( gp3 )
+        {
+            sceVu0CopyVector( gp3->pos, POS );
+        }
+        if ( gp3 )
+        {
+            startParticleGenerator( gp3 );
+        }
+        time = 60;
+        delay = 10;
+        break;
+    case 2:
+        time = 80;
+        delay = 10;
+        ccSeOn3DNote( 35, POS, 48 );
+        gp2 = new ccParticleGenerator( &MagicSquareGenerator[6], &MagicSquareForceField[8], &MagicSquareForceField[7], 0, 0 );
+        gp = new ccParticleGenerator( &MagicSquareGenerator[5], &MagicSquareForceField[6], &MagicSquareForceField[10], &MagicSquareForceField[9], 0 );
+        break;
+    }
+    if ( gp2 )
+    {
+        gp2->distSW = 0;
+    }
+    if ( gp )
+    {
+        gp->distSW = 0;
+    }
+    if ( gp2 )
+    {
+        sceVu0CopyVector( gp2->pos, POS );
+    }
+    if ( gp )
+    {
+        sceVu0CopyVector( gp->pos, POS );
+    }
+    if ( gp2 )
+    {
+        startParticleGenerator( gp2 );
+    }
+    if ( gp )
+    {
+        startParticleGenerator( gp );
+    }
+    ccBossEffLightCreate( pos, Mode, time, delay );
+    return -1;
 }
 #endif
 
@@ -3660,6 +3768,21 @@ int ccBossEffForceGeneratorCreate( float *pos, float *dirc, float velocity, floa
     return ccBossEffEntry( new ccBossEffBrightMagicSquare( pos, dirc, velocity, genR, outR, num, life, type ) );
 }
 
+// invented: retail has no out-of-line copy; the Create function inlines it
+inline ccBossEffAutoSamonRing::ccBossEffAutoSamonRing( float *pos, float *dirc, float *param, int type )
+{
+    float s[4];
+
+    s[0] = s[1] = s[2] = param[0];
+    s[3] = 1.0f;
+    m_ring = new ccEffSamonRing( pos, dirc, s, type );
+    m_ring->SetEnemy( 1 );
+    m_scale = param[0];
+    m_scaleSpd = param[1];
+    m_maxScale = param[2];
+    m_bEnabled = 1;
+}
+
 /*
 ================
 ccBossEffAutoSamonRingCreate
@@ -3668,9 +3791,26 @@ ccBossEffAutoSamonRingCreate
 #ifdef NON_MATCHING // 00479900 ccBossEffAutoSamonRingCreate__FPfPfPfi
 int ccBossEffAutoSamonRingCreate( float *pos, float *dirc, float *param, int type )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffAutoSamonRing( pos, dirc, param, type ) );
 }
 #endif
+
+// invented: retail has no out-of-line copy; the Create function inlines it
+inline ccBossEffFinalPhotonFlash::ccBossEffFinalPhotonFlash( float *pos )
+{
+    ccStream *ccsc;
+
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    m_scale = 1000.0f;
+    m_corona = new ccEff( (ccEffChunk *)ccsc->GetChunkAdrsF( "EFF_x000", 0 ), 1 );
+    m_corona->tex.clutChunk = (ccClutChunk *)ccsc->GetChunkAdrsF( "CLT_x000c5", 0 );
+    sceVu0CopyVector( m_pos, pos );
+    m_actProccess = 0;
+    m_actCount = 0;
+    m_expSE = 0;
+    m_flashSE = 0;
+    m_bEnabled = 1;
+}
 
 /*
 ================
@@ -3680,7 +3820,7 @@ ccBossEffFinalPhotonFlashCreate
 #ifdef NON_MATCHING // 00479a90 ccBossEffFinalPhotonFlashCreate__FPf
 int ccBossEffFinalPhotonFlashCreate( float *pos )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffFinalPhotonFlash( pos ) );
 }
 #endif
 
@@ -3704,6 +3844,27 @@ int ccBossEffLaserShotCreate( float *sp, float *ep, float v )
     return ccBossEffEntry( new ccBossEffLaserShot( sp, ep, v ) );
 }
 
+// invented: retail has no out-of-line copy; the Create function inlines it
+inline ccBossEffLightBallShock::ccBossEffLightBallShock( float *vp )
+{
+    ccStream *ccsc;
+    float zero[4];
+    float param[3];
+
+    ccsc = ccStream::GetCCSAdrs( "xeffect" );
+    m_dome = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_ex31exp1", 0 ) );
+    m_transparency = 1.0f;
+    m_actCount = 0;
+    m_scale = 0.0f;
+    sceVu0CopyVector( m_pos, vp );
+    ccVu0ClearVector( zero );
+    param[0] = 0.0f;
+    param[1] = 0.6666667f;
+    param[2] = 10.0f;
+    ccBossEffAutoSamonRingCreate( vp, zero, param, 180 );
+    m_bEnabled = 1;
+}
+
 /*
 ================
 ccBossEffLightBallShockCreate
@@ -3712,7 +3873,7 @@ ccBossEffLightBallShockCreate
 #ifdef NON_MATCHING // 00479dc0 ccBossEffLightBallShockCreate__FPf
 int ccBossEffLightBallShockCreate( float *pos )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffLightBallShock( pos ) );
 }
 #endif
 
@@ -3776,13 +3937,35 @@ ccBossEffExplode2Create
 #ifdef NON_MATCHING // 0047a420 ccBossEffExplode2Create__FPf
 int ccBossEffExplode2Create( float *pos )
 {
-    ccParticleGenerator *gp5;                // v0
-    ccParticleGenerator *gp4;                // v0
-    ccParticleGenerator *gp3;                // v0
-    ccParticleGenerator *gp2;                // v0
-    ccParticleGenerator *gp;                 // v0
-    float offset[4];                         // sp+64
-    // TODO
+    ccParticleGenerator *gp5;
+    ccParticleGenerator *gp4;
+    ccParticleGenerator *gp3;
+    ccParticleGenerator *gp2;
+    ccParticleGenerator *gp;
+    float offset[4];
+
+    sceVu0CopyVector( offset, pos );
+    gp = new ccParticleGenerator( &BurstSmokeGenerator[2], &BurstSmokeForceField[2], 0, 0, 0 );
+    offset[2] += 100.0f;
+    sceVu0CopyVector( gp->pos, offset );
+    startParticleGenerator( gp );
+    gp2 = new ccParticleGenerator( &BurstSmokeGenerator[2], &BurstSmokeForceField[2], 0, 0, 0 );
+    offset[2] += 70.0f;
+    sceVu0CopyVector( gp2->pos, offset );
+    startParticleGenerator( gp2 );
+    gp3 = new ccParticleGenerator( &BurstSmokeGenerator[3], &BurstSmokeForceField[2], 0, 0, 0 );
+    sceVu0CopyVector( gp3->pos, offset );
+    startParticleGenerator( gp3 );
+    gp4 = new ccParticleGenerator( &BurstSmokeGenerator[4], &BurstSmokeForceField[3], &BurstSmokeForceField[2], 0, 0 );
+    offset[2] = 0.0f;
+    sceVu0CopyVector( gp4->pos, offset );
+    startParticleGenerator( gp4 );
+    gp5 = new ccParticleGenerator( &BurstSmokeGenerator[7], &BurstSmokeForceField[6], &BurstSmokeForceField[7], &BurstSmokeForceField[8], 0 );
+    offset[2] += 90.0f;
+    sceVu0CopyVector( gp5->pos, offset );
+    startParticleGenerator( gp5 );
+    ccEnemyEffDust( pos, 10, 5.0f );
+    return -1;
 }
 #endif
 
@@ -3804,9 +3987,30 @@ ccBossEffTransEffectCreate
 #ifdef NON_MATCHING // 0047a7a0 ccBossEffTransEffectCreate__FPf
 int ccBossEffTransEffectCreate( float *pos )
 {
-    ccParticleGenerator *gp2;                // v0
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp2;
+    ccParticleGenerator *gp;
+
+    gp = new ccParticleGenerator( g_transEffGen, g_transEffFF, 0, 0, 0 );
+    if ( gp )
+    {
+        sceVu0CopyVector( gp->pos, pos );
+        startParticleGenerator( gp );
+    }
+    gp2 = new ccParticleGenerator( &MagicSquareGenerator[6], &MagicSquareForceField[8], &MagicSquareForceField[7], 0, 0 );
+    gp = new ccParticleGenerator( &MagicSquareGenerator[5], &MagicSquareForceField[6], &MagicSquareForceField[10], &MagicSquareForceField[9], 0 );
+    if ( gp )
+    {
+        sceVu0CopyVector( gp->pos, pos );
+        gp->pTexMod = 114;
+        startParticleGenerator( gp );
+    }
+    if ( gp2 )
+    {
+        sceVu0CopyVector( gp2->pos, pos );
+        gp2->pTexMod = 31;
+        startParticleGenerator( gp2 );
+    }
+    return -1;
 }
 #endif
 
@@ -3820,6 +4024,20 @@ int ccBossEffPhantomCreate( float *pos, float dirc )
     return ccBossEffEntry( new ccBossEffPhantom( pos, dirc ) );
 }
 
+// invented: retail has no out-of-line copy; the Create function inlines it
+inline ccBossEffWave::ccBossEffWave( float *pos, void (*func)(ccAnm *, float *) )
+{
+    ccStream *ccsc;
+
+    ccsc = ccStream::GetCCSAdrs( "xeffect" );
+    m_anmWave = new ccAnm;
+    m_anmWave->SetAnm( ccsc, "ANM_xx11wave", 0 );
+    m_anmWave->frameSpd = 512;
+    sceVu0CopyVector( m_pos, pos );
+    m_func = func;
+    m_bEnabled = 1;
+}
+
 /*
 ================
 ccBossEffWaveCreate
@@ -3828,10 +4046,27 @@ ccBossEffWaveCreate
 #ifdef NON_MATCHING // 0047a9f0 ccBossEffWaveCreate__FPfPFP5ccAnmPf_v
 int ccBossEffWaveCreate( float *pos, void (*func)(ccAnm *, float *) )
 {
-    ccBossEffWave *n;                        // v0
-    // TODO
+    ccBossEffWave *n;
+
+    n = new ccBossEffWave( pos, func );
+    return ccBossEffEntry( n );
 }
 #endif
+
+// invented: retail has no out-of-line copy; the Create function inlines it
+inline ccBossEffFlush::ccBossEffFlush( float ss, float es, float *pos )
+{
+    ccStream *ccsc;
+
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    m_corona = new ccEff( (ccEffChunk *)ccsc->GetChunkAdrsF( "EFF_x000", 0 ), 1 );
+    m_corona->tex.clutChunk = (ccClutChunk *)ccsc->GetChunkAdrsF( "CLT_x000c5", 0 );
+    sceVu0CopyVector( m_pos, pos );
+    m_ss = ss;
+    m_es = es;
+    m_scale = ss;
+    m_bEnabled = 1;
+}
 
 /*
 ================
@@ -3841,7 +4076,7 @@ ccBossEffFlushCreate
 #ifdef NON_MATCHING // 0047ab70 ccBossEffFlushCreate__FPfff
 int ccBossEffFlushCreate( float *pos, float ss, float es )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffFlush( ss, es, pos ) );
 }
 #endif
 

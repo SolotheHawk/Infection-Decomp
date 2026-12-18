@@ -410,6 +410,8 @@ public:
     void BurstScale( float *scale );
     ccEffSamonRing( float *VP, float *VR, float *VS, int Mode );
     void SetModel( int Mode );
+    // invented name: marks the ring as an enemy's
+    void SetEnemy( int f ) { EnyFlg = f; }
 
     float Pos[4];                                // 0x10
     float Rot[4];                                // 0x20
@@ -1109,6 +1111,7 @@ public:
 class ccBossEffFinalPhotonFlash : public ccIBossEff
 {   // size 0x50
 public:
+    ccBossEffFinalPhotonFlash( float *pos );
     virtual void Draw();
     virtual ~ccBossEffFinalPhotonFlash();
     void Explode();
@@ -1126,6 +1129,7 @@ public:
 class ccBossEffAutoSamonRing : public ccIBossEff
 {   // size 0x20
 public:
+    ccBossEffAutoSamonRing( float *pos, float *dirc, float *param, int type );
     virtual void Draw();
     virtual ~ccBossEffAutoSamonRing();
 
@@ -1266,6 +1270,7 @@ struct NEEDLESHOT_T
 class ccBossEffWave : public ccIBossEff
 {   // size 0x40
 public:
+    ccBossEffWave( float *pos, void (*func)(ccAnm *, float *) );
     virtual void Draw();
     virtual ~ccBossEffWave();
 
@@ -1315,6 +1320,7 @@ public:
 class ccBossEffWaveShock : public ccIBossEff
 {   // size 0x40
 public:
+    ccBossEffWaveShock( float *vp, float s );
     virtual void Draw();
     virtual ~ccBossEffWaveShock();
 
@@ -1336,6 +1342,7 @@ struct HeDataSet
 class ccBossEffLightBallShock : public ccIBossEff
 {   // size 0x40
 public:
+    ccBossEffLightBallShock( float *vp );
     virtual void Draw();
     virtual ~ccBossEffLightBallShock();
 
@@ -1418,6 +1425,7 @@ public:
 class ccBossEffFlush : public ccIBossEff
 {   // size 0x30
 public:
+    ccBossEffFlush( float ss, float es, float *pos );
     virtual void Draw();
     virtual ~ccBossEffFlush();
 
