@@ -484,21 +484,383 @@ void ccChar::CalcReal( int flag )
 ccChar::ConditionTimeCount
 ================
 */
-#ifdef NON_MATCHING // 0056bfd0 ConditionTimeCount__6ccCharFv
 void ccChar::ConditionTimeCount()
 {
-    ccSpcChar *spc;                          // v0
-    // ccSpcChar *spc;                          // v0 (listed again: an inner block's local of the same name)
-    int sv;                                  // a0
-    ccBossParam *b;                          // v0
-    // ccEnemyParam *b;                         // v0 (listed again: an inner block's local of the same name)
-    // ccSpcParam *b;                           // v0 (listed again: an inner block's local of the same name)
-    int t;                                   // v0
-    ccCharParamElement *time;                // a0
-    ccCharParamElement *temp;                // v1
-    // TODO
+    int sv;
+    ccBossParam *b;
+    int t;
+    ccCharParamElement *temp;
+    ccCharParamElement *time;
+
+    t = base->type & 0x7;
+    if ( t )
+    {
+        ccSpcParam *b;
+
+        b = (ccSpcParam *)personality;
+        temp = &b->temp;
+        time = &b->time;
+    }
+    else if ( base->type & 0x60 )
+    {
+        ccEnemyParam *b;
+
+        b = (ccEnemyParam *)personality;
+        temp = &b->temp;
+        time = &b->time;
+    }
+    else if ( base->type & 0x80 )
+    {
+        b = (ccBossParam *)personality;
+        temp = &b->temp;
+        time = &b->time;
+    }
+    else
+    {
+        return;
+    }
+    if ( time->battleAbility.pAtk > 0 )
+    {
+        if ( --time->battleAbility.pAtk == 0 )
+        {
+            temp->battleAbility.pAtk = 0;
+        }
+    }
+    else if ( time->battleAbility.pAtk < 0 )
+    {
+        time->battleAbility.pAtk = 0;
+        temp->battleAbility.pAtk = 0;
+    }
+    if ( time->battleAbility.pDef > 0 )
+    {
+        if ( --time->battleAbility.pDef == 0 )
+        {
+            temp->battleAbility.pDef = 0;
+        }
+    }
+    else if ( time->battleAbility.pDef < 0 )
+    {
+        time->battleAbility.pDef = 0;
+        temp->battleAbility.pDef = 0;
+    }
+    if ( time->battleAbility.pHit > 0 )
+    {
+        if ( --time->battleAbility.pHit == 0 )
+        {
+            temp->battleAbility.pHit = 0;
+        }
+    }
+    else if ( time->battleAbility.pHit < 0 )
+    {
+        time->battleAbility.pHit = 0;
+        temp->battleAbility.pHit = 0;
+    }
+    if ( time->battleAbility.mAtk > 0 )
+    {
+        if ( --time->battleAbility.mAtk == 0 )
+        {
+            temp->battleAbility.mAtk = 0;
+        }
+    }
+    else if ( time->battleAbility.mAtk < 0 )
+    {
+        time->battleAbility.mAtk = 0;
+        temp->battleAbility.mAtk = 0;
+    }
+    if ( time->battleAbility.mDef > 0 )
+    {
+        if ( --time->battleAbility.mDef == 0 )
+        {
+            temp->battleAbility.mDef = 0;
+        }
+    }
+    else if ( time->battleAbility.mDef < 0 )
+    {
+        time->battleAbility.mDef = 0;
+        temp->battleAbility.mDef = 0;
+    }
+    if ( time->battleAbility.mHit > 0 )
+    {
+        if ( --time->battleAbility.mHit == 0 )
+        {
+            temp->battleAbility.mHit = 0;
+        }
+    }
+    else if ( time->battleAbility.mHit < 0 )
+    {
+        time->battleAbility.mHit = 0;
+        temp->battleAbility.mHit = 0;
+    }
+    if ( time->attribute.soil > 0 )
+    {
+        if ( --time->attribute.soil == 0 )
+        {
+            temp->attribute.soil = 0;
+        }
+    }
+    else if ( time->attribute.soil < 0 )
+    {
+        time->attribute.soil = 0;
+        temp->attribute.soil = 0;
+    }
+    if ( time->attribute.water > 0 )
+    {
+        if ( --time->attribute.water == 0 )
+        {
+            temp->attribute.water = 0;
+        }
+    }
+    else if ( time->attribute.water < 0 )
+    {
+        time->attribute.water = 0;
+        temp->attribute.water = 0;
+    }
+    if ( time->attribute.fire > 0 )
+    {
+        if ( --time->attribute.fire == 0 )
+        {
+            temp->attribute.fire = 0;
+        }
+    }
+    else if ( time->attribute.fire < 0 )
+    {
+        time->attribute.fire = 0;
+        temp->attribute.fire = 0;
+    }
+    if ( time->attribute.wind > 0 )
+    {
+        if ( --time->attribute.wind == 0 )
+        {
+            temp->attribute.wind = 0;
+        }
+    }
+    else if ( time->attribute.wind < 0 )
+    {
+        time->attribute.wind = 0;
+        temp->attribute.wind = 0;
+    }
+    if ( time->attribute.thunder > 0 )
+    {
+        if ( --time->attribute.thunder == 0 )
+        {
+            temp->attribute.thunder = 0;
+        }
+    }
+    else if ( time->attribute.thunder < 0 )
+    {
+        time->attribute.thunder = 0;
+        temp->attribute.thunder = 0;
+    }
+    if ( time->attribute.dark > 0 )
+    {
+        if ( --time->attribute.dark == 0 )
+        {
+            temp->attribute.dark = 0;
+        }
+    }
+    else if ( time->attribute.dark < 0 )
+    {
+        time->attribute.dark = 0;
+        temp->attribute.dark = 0;
+    }
+    if ( condition.sleep > 0 )
+    {
+        condition.sleep--;
+    }
+    else if ( condition.sleep < 0 )
+    {
+        condition.sleep = 0;
+    }
+    if ( condition.confusion > 0 )
+    {
+        condition.confusion--;
+    }
+    else if ( condition.confusion < 0 )
+    {
+        condition.confusion = 0;
+    }
+    if ( condition.charm > 0 )
+    {
+        condition.charm--;
+    }
+    else if ( condition.charm < 0 )
+    {
+        condition.charm = 0;
+    }
+    if ( condition.paralysis > 0 )
+    {
+        condition.paralysis--;
+    }
+    else if ( condition.paralysis < 0 )
+    {
+        condition.paralysis = 0;
+    }
+    if ( condition.speed > 0 )
+    {
+        if ( --condition.speed == 0 )
+        {
+            condition.speedValue = 1.0f;
+        }
+    }
+    else if ( condition.speed < 0 )
+    {
+        condition.speed = 0;
+        condition.speedValue = 1.0f;
+    }
+    if ( condition.regeneHP != 0 )
+    {
+        condition.regeneHP--;
+        if ( condition.regeneHP % 60 == 0 )
+        {
+            sv = maxHP / 50;
+            if ( sv == 0 )
+            {
+                sv = 1;
+            }
+            EntryAffect( this, 9, sv, 0, 0 );
+        }
+    }
+    if ( condition.poison != 0 && ccMenu != 0 )
+    {
+        if ( ccMenu->CheckMenuType() == -1 )
+        {
+            condition.poison--;
+            if ( condition.poison % 90 == 0 )
+            {
+                sv = 0;
+                if ( t )
+                {
+                    ccSpcChar *spc;
+
+                    spc = (ccSpcChar *)this;
+                    if ( spc->noDeathFlag )
+                    {
+                        // a no-death party member takes no poison damage
+                        sv = -1;
+                    }
+                }
+                if ( sv == 0 )
+                {
+                    sv = maxHP / 100;
+                    if ( sv == 0 )
+                    {
+                        sv = 1;
+                    }
+                    EntryAffect( this, 3, sv, 0, 0 );
+                }
+            }
+        }
+    }
+    if ( condition.curse == 0 )
+    {
+        if ( t )
+        {
+            ccSpcChar *spc;
+
+            spc = (ccSpcChar *)this;
+            if ( spc->CheckSpRegeneSpeed() )
+            {
+                if ( game->inBattle )
+                {
+                    if ( ccSys->count % 60 == 0 )
+                    {
+                        sv = maxSP / 50;
+                        if ( sv == 0 )
+                        {
+                            sv = 1;
+                        }
+                        SP += sv;
+                    }
+                }
+                else
+                {
+                    if ( ccSys->count % 60 == 0 )
+                    {
+                        sv = maxSP / 20;
+                        if ( sv == 0 )
+                        {
+                            sv = 1;
+                        }
+                        SP += sv;
+                    }
+                }
+            }
+            else
+            {
+                if ( game->inBattle )
+                {
+                    if ( ccSys->count % 60 == 0 )
+                    {
+                        sv = maxSP / 100;
+                        if ( sv == 0 )
+                        {
+                            sv = 1;
+                        }
+                        SP += sv;
+                    }
+                }
+                else
+                {
+                    if ( ccSys->count % 60 == 0 )
+                    {
+                        sv = maxSP / 33;
+                        if ( sv == 0 )
+                        {
+                            sv = 1;
+                        }
+                        SP += sv;
+                    }
+                }
+            }
+            if ( SP > maxSP )
+            {
+                SP = maxSP;
+            }
+        }
+        else
+        {
+            if ( ccSys->count % 60 == 0 )
+            {
+                sv = maxSP / 50;
+                if ( sv == 0 )
+                {
+                    sv = 1;
+                }
+                SP += sv;
+                if ( SP > maxSP )
+                {
+                    SP = maxSP;
+                }
+            }
+        }
+    }
+    if ( condition.regeneSP != 0 )
+    {
+        condition.regeneSP--;
+        if ( condition.regeneSP % 60 == 0 )
+        {
+            sv = maxSP / 50;
+            if ( sv == 0 )
+            {
+                sv = 1;
+            }
+            EntryAffect( this, 10, sv, 0, 0 );
+        }
+    }
+    if ( condition.curse != 0 )
+    {
+        condition.curse--;
+        if ( condition.curse % 90 == 0 )
+        {
+            sv = maxSP / 100;
+            if ( sv == 0 )
+            {
+                sv = 1;
+            }
+            EntryAffect( this, 4, sv, 0, 0 );
+        }
+    }
 }
-#endif
 
 /*
 ================
