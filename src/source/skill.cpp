@@ -1961,16 +1961,392 @@ int ccSkillModifyCondition( ccChar *caster, float *tPos, int tType, int skillID,
 _ccSkillModifyCondition
 ================
 */
-#ifdef NON_MATCHING // 00575cf0 _ccSkillModifyCondition__FP6ccCharP6ccChari
 void _ccSkillModifyCondition( ccChar *creator, ccChar *target, int ID )
 {
-    int charType;                            // v0
-    ccCharParamElement *baTime;              // s4
-    ccCharParamElement *baTemp;              // s3
-    ccCondition *cp;                         // v0
-    // TODO
+    ccCharParamElement *baTemp;
+    ccCharParamElement *baTime;
+    ccCondition *cp;
+    int charType;
+
+    cp = &target->condition;
+    if ( target->condition.dead == 0 )
+    {
+        charType = target->base->type;
+        if ( charType & 0x60 )
+        {
+            baTemp = &( (ccEnemyParam *)target->personality )->temp;
+            baTime = &( (ccEnemyParam *)target->personality )->time;
+        }
+        else if ( charType & 0x80 )
+        {
+            baTemp = &( (ccBossParam *)target->personality )->temp;
+            baTime = &( (ccBossParam *)target->personality )->time;
+        }
+        else if ( charType & 0x7 )
+        {
+            baTemp = &( (ccSpcParam *)target->personality )->temp;
+            baTime = &( (ccSpcParam *)target->personality )->time;
+        }
+        else
+        {
+            ccASSERT( 0 );
+        }
+        switch ( ID )
+        {
+        case 156:
+            cp->poison = 5400;
+            target->conditionNum = 0;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 157:
+            if ( cp->paralysis )
+            {
+                target->EntryAffect( creator, 3, -1, ID, 0 );
+            }
+            else
+            {
+                if ( charType & 0xe0 )
+                {
+                    cp->paralysis = 900;
+                }
+                else
+                {
+                    cp->paralysis = 450;
+                }
+                target->conditionNum = 1;
+                target->EntryAffect( creator, 18, 0, ID, 0 );
+            }
+            break;
+        case 158:
+            if ( charType & 0xe0 )
+            {
+                cp->speed = 1800;
+            }
+            else
+            {
+                cp->speed = 900;
+            }
+            cp->speedValue = 0.5f;
+            target->conditionNum = 2;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 177:
+            cp->speed = 9000;
+            cp->speedValue = 1.75f;
+            target->conditionNum = 22;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        case 159:
+            if ( cp->charm )
+            {
+                target->EntryAffect( creator, 3, -1, ID, 0 );
+            }
+            else
+            {
+                if ( charType & 0xe0 )
+                {
+                    cp->charm = 600;
+                }
+                else
+                {
+                    cp->charm = 300;
+                }
+                target->conditionNum = 3;
+                target->EntryAffect( creator, 18, 0, ID, 0 );
+            }
+            break;
+        case 161:
+            if ( cp->confusion )
+            {
+                target->EntryAffect( creator, 3, -1, ID, 0 );
+            }
+            else
+            {
+                if ( charType & 0xe0 )
+                {
+                    cp->confusion = 600;
+                }
+                else
+                {
+                    cp->confusion = 300;
+                }
+                target->conditionNum = 4;
+                target->EntryAffect( creator, 18, 0, ID, 0 );
+            }
+            break;
+        case 160:
+            if ( cp->sleep )
+            {
+                target->EntryAffect( creator, 3, -1, ID, 0 );
+            }
+            else
+            {
+                if ( charType & 0xe0 )
+                {
+                    cp->sleep = 900;
+                }
+                else
+                {
+                    cp->sleep = 450;
+                }
+                target->conditionNum = 5;
+                target->EntryAffect( creator, 18, 0, ID, 0 );
+            }
+            break;
+        case 162:
+            cp->curse = 5400;
+            target->conditionNum = 6;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 163:
+            if ( charType & 0xe0 )
+            {
+                baTime->battleAbility.pAtk = 1800;
+            }
+            else
+            {
+                baTime->battleAbility.pAtk = 900;
+            }
+            baTemp->battleAbility.pAtk = ccGetSkillParam( ID )->atk;
+            target->conditionNum = 7;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 181:
+        case 298:
+            baTemp->battleAbility.pAtk = ccGetSkillParam( ID )->atk;
+            baTime->battleAbility.pAtk = 9000;
+            target->conditionNum = 23;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        case 164:
+            if ( charType & 0xe0 )
+            {
+                baTime->battleAbility.pDef = 1800;
+            }
+            else
+            {
+                baTime->battleAbility.pDef = 900;
+            }
+            baTemp->battleAbility.pDef = ccGetSkillParam( ID )->atk;
+            target->conditionNum = 8;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 182:
+        case 299:
+            baTemp->battleAbility.pDef = ccGetSkillParam( ID )->atk;
+            baTime->battleAbility.pDef = 9000;
+            target->conditionNum = 24;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        case 165:
+            if ( charType & 0xe0 )
+            {
+                baTime->battleAbility.pHit = 1800;
+            }
+            else
+            {
+                baTime->battleAbility.pHit = 900;
+            }
+            baTemp->battleAbility.pHit = ccGetSkillParam( ID )->hit;
+            target->conditionNum = 9;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 183:
+        case 300:
+            baTemp->battleAbility.pHit = ccGetSkillParam( ID )->hit;
+            baTime->battleAbility.pHit = 9000;
+            target->conditionNum = 25;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        case 166:
+            if ( charType & 0xe0 )
+            {
+                baTime->battleAbility.mAtk = 1800;
+            }
+            else
+            {
+                baTime->battleAbility.mAtk = 900;
+            }
+            baTemp->battleAbility.mAtk = ccGetSkillParam( ID )->atk;
+            target->conditionNum = 10;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 184:
+        case 301:
+            baTemp->battleAbility.mAtk = ccGetSkillParam( ID )->atk;
+            baTime->battleAbility.mAtk = 9000;
+            target->conditionNum = 26;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        case 167:
+            if ( charType & 0xe0 )
+            {
+                baTime->battleAbility.mDef = 1800;
+            }
+            else
+            {
+                baTime->battleAbility.mDef = 900;
+            }
+            baTemp->battleAbility.mDef = ccGetSkillParam( ID )->atk;
+            target->conditionNum = 11;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 185:
+        case 302:
+            baTemp->battleAbility.mDef = ccGetSkillParam( ID )->atk;
+            baTime->battleAbility.mDef = 9000;
+            target->conditionNum = 27;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        case 168:
+            if ( charType & 0xe0 )
+            {
+                baTime->battleAbility.mHit = 1800;
+            }
+            else
+            {
+                baTime->battleAbility.mHit = 900;
+            }
+            baTemp->battleAbility.mHit = ccGetSkillParam( ID )->hit;
+            target->conditionNum = 12;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 186:
+        case 303:
+            baTemp->battleAbility.mHit = ccGetSkillParam( ID )->hit;
+            baTime->battleAbility.mHit = 9000;
+            target->conditionNum = 28;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        case 169:
+            if ( charType & 0xe0 )
+            {
+                baTime->attribute.soil = 1800;
+            }
+            else
+            {
+                baTime->attribute.soil = 900;
+            }
+            baTemp->attribute.soil = ccGetSkillParam( ID )->attribute.soil;
+            target->conditionNum = 13;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 187:
+            baTemp->attribute.soil = ccGetSkillParam( ID )->attribute.soil;
+            baTime->attribute.soil = 9000;
+            target->conditionNum = 29;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        case 170:
+            if ( charType & 0xe0 )
+            {
+                baTime->attribute.water = 1800;
+            }
+            else
+            {
+                baTime->attribute.water = 900;
+            }
+            baTemp->attribute.water = ccGetSkillParam( ID )->attribute.water;
+            target->conditionNum = 14;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 188:
+            baTemp->attribute.water = ccGetSkillParam( ID )->attribute.water;
+            baTime->attribute.water = 9000;
+            target->conditionNum = 30;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        case 171:
+            if ( charType & 0xe0 )
+            {
+                baTime->attribute.fire = 1800;
+            }
+            else
+            {
+                baTime->attribute.fire = 900;
+            }
+            baTemp->attribute.fire = ccGetSkillParam( ID )->attribute.fire;
+            target->conditionNum = 15;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 189:
+            baTemp->attribute.fire = ccGetSkillParam( ID )->attribute.fire;
+            baTime->attribute.fire = 9000;
+            target->conditionNum = 31;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        case 172:
+            if ( charType & 0xe0 )
+            {
+                baTime->attribute.wind = 1800;
+            }
+            else
+            {
+                baTime->attribute.wind = 900;
+            }
+            baTemp->attribute.wind = ccGetSkillParam( ID )->attribute.wind;
+            target->conditionNum = 16;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 190:
+            baTemp->attribute.wind = ccGetSkillParam( ID )->attribute.wind;
+            baTime->attribute.wind = 9000;
+            target->conditionNum = 32;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        case 173:
+            if ( charType & 0xe0 )
+            {
+                baTime->attribute.thunder = 1800;
+            }
+            else
+            {
+                baTime->attribute.thunder = 900;
+            }
+            baTemp->attribute.thunder = ccGetSkillParam( ID )->attribute.thunder;
+            target->conditionNum = 17;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 191:
+            baTemp->attribute.thunder = ccGetSkillParam( ID )->attribute.thunder;
+            baTime->attribute.thunder = 9000;
+            target->conditionNum = 33;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        case 174:
+            if ( charType & 0xe0 )
+            {
+                baTime->attribute.dark = 1800;
+            }
+            else
+            {
+                baTime->attribute.dark = 900;
+            }
+            baTemp->attribute.dark = ccGetSkillParam( ID )->attribute.dark;
+            target->conditionNum = 18;
+            target->EntryAffect( creator, 18, 0, ID, 0 );
+            break;
+        case 192:
+            baTemp->attribute.dark = ccGetSkillParam( ID )->attribute.dark;
+            baTime->attribute.dark = 9000;
+            target->conditionNum = 34;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        case 175:
+        case 296:
+            cp->regeneHP = 5400;
+            target->conditionNum = 20;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        case 176:
+        case 297:
+            cp->regeneSP = 5400;
+            target->conditionNum = 21;
+            target->EntryAffect( creator, 17, 0, ID, 0 );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
