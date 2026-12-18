@@ -5306,26 +5306,91 @@ void ccBossEffLaserRain2::_LaserHit( ccBossEffLaserRain2::LASER_T *p )
 ccBossEffLaserRain2::_Init
 ================
 */
-#ifdef NON_MATCHING // 00475940 _Init__19ccBossEffLaserRain2FPQ219ccBossEffLaserRain27LASER_T
 void ccBossEffLaserRain2::_Init( ccBossEffLaserRain2::LASER_T *p )
 {
-    int k;                                   // s2
-    CONNECTION_T *co;                        // s1
-    float rotZ;                              // $f22
-    float rotY;                              // $f21
-    float len;                               // $f20
-    float mat[4][4];                         // sp+160
-    float spd;                               // sp+224
-    float radius;                            // $f21
-    float dirc;                              // $f20
-    float laserLen[4];                       // sp+144
-    float epP[4];                            // sp+128
-    float spP[4];                            // sp+112
-    float tpos[4];                           // sp+96
-    float offset[4];                         // sp+80
-    // TODO
+    float offset[4];
+    float tpos[4];
+    float spP[4];
+    float epP[4];
+    float laserLen[4];
+    float spd;
+    float mat[4][4];
+    float len;
+    float rotY;
+    float rotZ;
+    LASER_T::CONNECTION_T *co;
+    int k;
+
+    sceVu0CopyVector( tpos, m_targetPos );
+    ccVu0ClearVector( offset );
+    if ( 0.0f == m_range )
+    {
+        ccVu0ClearVector( offset );
+    }
+    else
+    {
+        float dirc;
+        float radius;
+
+        radius = ccRandF( m_range );
+        dirc = ccRandF( PI );
+        offset[0] = radius * cosf( dirc );
+        offset[1] = radius * sinf( dirc );
+        offset[2] = 0.0f;
+    }
+    sceVu0AddVector( p->ep, tpos, offset );
+    ccTransPosW2P( spP, p->sp );
+    ccTransPosW2P( epP, p->ep );
+    ccVu0ClearVector( p->dirc );
+    p->dirc[1] = atan2f( spP[2] - epP[2], ccGetDist( spP, epP ) );
+    p->dirc[2] = ccGetDirc( spP, epP );
+    spd = 200.0f;
+    len = 100.0f;
+    ccVu0ClearVector( offset );
+    offset[0] = spd;
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixY( mat, mat, p->dirc[1] );
+    sceVu0RotMatrixZ( mat, mat, p->dirc[2] );
+    sceVu0RotMatrixZ( mat, mat, -PI / 2 );
+    sceVu0ApplyMatrix( p->velocity, mat, offset );
+    rotY = atan2f( epP[2] - spP[2], ccGetDist( spP, epP ) );
+    rotZ = ccGetDirc( epP, spP );
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixY( mat, mat, rotY );
+    sceVu0RotMatrixZ( mat, mat, rotZ );
+    sceVu0RotMatrixZ( mat, mat, -PI / 2 );
+    ccVu0ClearVector( laserLen );
+    laserLen[0] = len;
+    sceVu0ApplyMatrix( laserLen, mat, laserLen );
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixX( mat, mat, rotY );
+    sceVu0RotMatrixZ( mat, mat, rotZ );
+    sceVu0UnitMatrix( p->headMat );
+    sceVu0RotMatrixX( p->headMat, p->headMat, PI / 2 );
+    sceVu0MulMatrix( p->headMat, mat, p->headMat );
+    sceVu0UnitMatrix( p->headMat2 );
+    p->headMat2[0][0] = p->headMat2[1][1] = 2.0f;
+    p->headMat2[2][2] = 3.0f;
+    sceVu0RotMatrixX( p->headMat2, p->headMat2, -PI / 2 );
+    sceVu0MulMatrix( p->headMat2, mat, p->headMat2 );
+    sceVu0UnitMatrix( p->coMat );
+    p->coMat[2][2] = len / 2000.0f;
+    sceVu0RotMatrixX( p->coMat, p->coMat, -PI / 2 );
+    sceVu0RotMatrixX( p->coMat, p->coMat, rotY );
+    sceVu0RotMatrixZ( p->coMat, p->coMat, rotZ );
+    sceVu0CopyVector( p->co[0].pos, p->sp );
+    p->co[0].transparency = 1.0f;
+    p->co[0].coStatus = 0;
+    co = &p->co[1];
+    for ( k = 1; k < 16; k++ )
+    {
+        co->transparency = 1.0f - (float)k / 16.0f;
+        co->coStatus = 0;
+        sceVu0AddVector( co->pos, ( co - 1 )->pos, laserLen );
+        co++;
+    }
+    p->status = 0;
 }
-#endif
 
 /*
 ================
