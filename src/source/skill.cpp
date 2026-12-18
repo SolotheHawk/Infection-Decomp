@@ -672,17 +672,81 @@ int ccSkillDamage( ccChar *attacker, float *tPos, int tType, int skillID )
 ccSkillDamage
 ================
 */
-#ifdef NON_MATCHING // 005743c0 ccSkillDamage__FP6ccCharPfiP12ccSkillParami
+#ifdef NON_MATCHING // 005743c0 ccSkillDamage__FP6ccCharPfiP12ccSkillParami OPEN: 17 of 160 words, register/schedule: cmnd takes tPos's saved register (s0) where retail gives it s3 and puts the cmnd->base temporary in tPos's s2
 int ccSkillDamage( ccChar *attacker, float *tPos, int tType, ccSkillParam *skillParam, int sid )
 {
-    short damage;                            // v0
-    float range;                             // $f20
-    int halfDmgFlag;                         // fp
-    int result;                              // s0
-    int rType;                               // v0
-    ccChar *cmnd;                            // v0
-    // S *s;                                    // v0 (unit-private S: not modelled yet)
-    // TODO
+    struct S
+    {
+        float dist;
+        sceVu0FVECTOR pos0;
+        sceVu0FVECTOR pos1;
+    };
+    short damage;
+    float range;
+    int halfDmgFlag;
+    int rType;
+    ccChar *cmnd;
+    S *s;
+    int result;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    result = 0;
+    if ( !ccCheckTarget( attacker ) || ( attacker->condition.dead != 0 && attacker->condition.dead != 1 ) )
+    {
+        ccSys->spadAdrs = (unsigned int)s;
+        return 0;
+    }
+    halfDmgFlag = skillParam->type & 0x8000;
+    rType = skillParam->type & 0x2000;
+    range = skillParam->targetRange;
+    if ( range > 0.0f )
+    {
+        if ( rType )
+        {
+            sceVu0CopyVector( s->pos0, attacker->posP );
+        }
+        else
+        {
+            ccTransPosW2P( s->pos0, tPos );
+        }
+        if ( tType & 0x6 )
+        {
+            cmnd = cmndPcRoot;
+        }
+        else if ( tType & 0xe0 )
+        {
+            cmnd = cmndEneRoot;
+        }
+        else
+        {
+            ccSys->spadAdrs = (unsigned int)s;
+            return 0;
+        }
+        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        {
+            if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
+            {
+                sceVu0CopyVector( s->pos1, cmnd->posP );
+                sceVu0SubVector( s->pos1, s->pos1, s->pos0 );
+                s->pos1[2] = 0.0f;
+                s->pos1[3] = 1.0f;
+                s->dist = sqrtf( sceVu0InnerProduct( s->pos1, s->pos1 ) ) - cmnd->GetBaseParam()->width;
+                if ( s->dist <= range )
+                {
+                    damage = attacker->CalcBattleDamage( cmnd, skillParam, halfDmgFlag ? 0.5f : 1.0f, -1 );
+                    cmnd->EntryAffect( attacker, 1, damage, sid, 0 );
+                    result++;
+                }
+            }
+        }
+    }
+    else
+    {
+        result = 0;
+    }
+    ccSys->spadAdrs = (unsigned int)s;
+    return result;
 }
 #endif
 
