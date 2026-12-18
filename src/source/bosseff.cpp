@@ -1,6 +1,7 @@
 // bosseff.cpp -- TODO: one-line purpose
 
 #include "source/bosseff.h"
+#include "source/bosscam.h"
 #include "source/calc.h"
 #include "source/effect2.h"
 #include "source/efftblB.h"
@@ -9,6 +10,7 @@
 #include "source/world_man.h"
 #include "system/syslayer.h"
 #include <math.h>
+#include <stdlib.h>
 
 // the blur's destructor, expanded where the manager is destroyed
 inline ccBossBlur::~ccBossBlur()
@@ -406,9 +408,9 @@ ccEffSamonRing::BurstScale
 ================
 */
 #ifdef NON_MATCHING // 00462750 BurstScale__14ccEffSamonRingFPf
-void ccEffSamonRing::BurstScale( float *scale )
+inline void ccEffSamonRing::BurstScale( float *scale )
 {
-    // TODO
+    sceVu0CopyVector( Spoint, scale );
 }
 #endif
 
@@ -430,7 +432,8 @@ ccEffSamonRing::SetPosRot
 #ifdef NON_MATCHING // 00462790 SetPosRot__14ccEffSamonRingFPfPf
 void ccEffSamonRing::SetPosRot( float *pos, float *rot )
 {
-    // TODO
+    sceVu0CopyVector( Rot, rot );
+    sceVu0CopyVector( Pos, pos );
 }
 #endif
 
@@ -852,8 +855,12 @@ ccBossEffThunderbolt::SetBreakPoint
 #ifdef NON_MATCHING // 00466380 SetBreakPoint__20ccBossEffThunderboltFv
 void ccBossEffThunderbolt::SetBreakPoint()
 {
-    int i;                                   // s1
-    // TODO
+    int i;
+
+    for ( i = 0; i < Num; i++ )
+    {
+        BreakPoint[i] = abs( ccRand() % 8 ) + 10;
+    }
 }
 #endif
 
@@ -1866,8 +1873,18 @@ ccBossEffAutoSamonRing::Draw
 #ifdef NON_MATCHING // 0046ed70 Draw__22ccBossEffAutoSamonRingFv
 void ccBossEffAutoSamonRing::Draw()
 {
-    float s[4];                              // sp+32
-    // TODO
+    float s[4];
+
+    s[0] = s[1] = s[2] = m_scaleSpd;
+    s[3] = 1.0f;
+    m_ring->BurstScale( s );
+    m_ring->Draw();
+    if ( m_ring->m_bEnabled == 0 )
+    {
+        m_bEnabled = 0;
+        delete m_ring;
+        m_ring = 0;
+    }
 }
 #endif
 
@@ -1927,10 +1944,24 @@ ccBossEffTransform::EntryLay
 #ifdef NON_MATCHING // 0046f370 EntryLay__18ccBossEffTransformFi
 void ccBossEffTransform::EntryLay( int n )
 {
-    int i;                                   // a2
-    LAY_T *lay;                              // a0
-    int index;                               // v0
-    // TODO
+    LAY_T *lay;
+    int i;
+
+    lay = m_layTbl;
+    for ( i = 0; i < 8; i++ )
+    {
+        if ( n <= 0 )
+        {
+            break;
+        }
+        if ( lay->status == 0 )
+        {
+            lay->status = 1;
+            lay->alpha = 0.0f;
+            n--;
+        }
+        lay++;
+    }
 }
 #endif
 
@@ -2153,7 +2184,24 @@ ccBossEffStarDustFlash::Draw
 #ifdef NON_MATCHING // 00470e70 Draw__22ccBossEffStarDustFlashFv
 void ccBossEffStarDustFlash::Draw()
 {
-    // TODO
+    switch ( m_actProccess )
+    {
+    case 0:
+        _Generate();
+        break;
+    case 1:
+        _Birst();
+        break;
+    case 2:
+        _CameraDown();
+        break;
+    case 3:
+        _Fall();
+        break;
+    default:
+        m_bEnabled = 0;
+        break;
+    }
 }
 #endif
 
@@ -2214,8 +2262,13 @@ ccBossEffStarDustFlash::_Birst
 #ifdef NON_MATCHING // 00471600 _Birst__22ccBossEffStarDustFlashFv
 void ccBossEffStarDustFlash::_Birst()
 {
-    ccEff *eff;                              // v0
-    // TODO
+    if ( m_actCount++ == 15 )
+    {
+        ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+        m_actProccess++;
+    }
+    m_energy.scaleX = m_energy.scaleY = m_eScale;
+    m_energy.Draw( m_cp, 0 );
 }
 #endif
 
@@ -2250,8 +2303,16 @@ ccBossEffStarDustFlash::_Fall
 #ifdef NON_MATCHING // 004718c0 _Fall__22ccBossEffStarDustFlashFv
 void ccBossEffStarDustFlash::_Fall()
 {
-    float v[4];                              // sp+32
-    // TODO
+    float v[4];
+
+    m_effRain->Draw();
+    if ( m_effRain->m_bEnabled == 0 )
+    {
+        m_actProccess++;
+    }
+    v[0] = v[1] = v[2] = 50.0f;
+    v[3] = 1.0f;
+    cmn_bossCam->QuakeCam( v );
 }
 #endif
 
