@@ -1026,10 +1026,46 @@ ccBossEffLight::ccBossEffLight
 #ifdef NON_MATCHING // 00466a30 __ct__14ccBossEffLightFPfiii
 ccBossEffLight::ccBossEffLight( float *vec, int setmode, int settime, int setdelay )
 {
-    float tempMatrix[4][4];                  // sp+160
-    float Matrix[4][4];                      // sp+96
-    float amb[4];                            // sp+80
-    // TODO
+    float amb[4] = { 0.4f, 0.4f, 0.4f, 2.0f };
+    float Matrix[4][4];
+    float tempMatrix[4][4];
+
+    sceVu0CopyVector( Vec, vec );
+    Time = settime;
+    Delay = setdelay;
+    Mode = setmode;
+    count = 0;
+    count2 = 0;
+    EnyFlg = 0;
+    Enyint = 0;
+    Enyfloat = 0.0f;
+    light = 0;
+    light2 = 0;
+    light3 = 0;
+    light = new ccOmniLight;
+    ccVu0ClearVector( Lpos );
+    ccVu0ClearVector( Lrot );
+    Lpos[0] = 0.0f;
+    Lpos[1] = 200.0f;
+    Lpos[2] = 200.0f;
+    switch ( Mode )
+    {
+    case 0:
+        Lpos[2] += 100.0f;
+        break;
+    case 1:
+        break;
+    case 2:
+        break;
+    }
+    sceVu0UnitMatrix( tempMatrix );
+    sceVu0UnitMatrix( Matrix );
+    sceVu0ApplyMatrix( Pos, Matrix, Lpos );
+    sceVu0AddVector( Pos, Pos, Vec );
+    Lrot[0] = PI;
+    light->SetTransMatrix( Pos );
+    ccSetColor( light->color, 1, 1.0f );
+    m_bEnabled = 1;
 }
 #endif
 
@@ -2185,16 +2221,43 @@ ccBossEffThunder2::ccBossEffThunder2
 #ifdef NON_MATCHING // 0046ced0 __ct__17ccBossEffThunder2FPffi
 ccBossEffThunder2::ccBossEffThunder2( float *pos, float , int type )
 {
-    int i;                                   // s3
-    ccClutChunk *clt;                        // s2
-    char * cltStr[2];                        // sp+152
-    ccClump *bow;                            // v0
-    ccEff *thunder;                          // v0
-    CONNECTION_T *co;                        // s1
-    float tpos[4];                           // sp+128
-    ccStream *ccscPtcl;                      // s0
-    ccStream *ccscEff;                       // v0
-    // TODO
+    ccStream *ccscEff;
+    ccStream *ccscPtcl;
+    float tpos[4];
+    CONNECTION_T *co;
+    ccEff *thunder;
+    ccClump *bow;
+    ccClutChunk *clt;
+    int i;
+
+    ccscEff = ccStream::GetCCSAdrs( "xeffect" );
+    ccscPtcl = ccStream::GetCCSAdrs( "particle" );
+    m_actCount = 0;
+    m_actProccess = 0;
+    m_eTransparency = 1.0f;
+    m_eScale = 0.0f;
+    m_anmIndex = 0;
+    m_bShock = 0;
+    sceVu0CopyVector( m_pos, pos );
+    sceVu0CopyVector( tpos, pos );
+    sceVu0CopyVector( m_connection[9].pos, tpos );
+    tpos[2] = 1000.0f;
+    sceVu0CopyVector( m_connection[0].pos, tpos );
+    co = m_connection;
+    char *cltStr[2] = { "CLT_x012", "CLT_x012c1" };
+    clt = (ccClutChunk *)ccscPtcl->GetChunk( cltStr[type] );
+    for ( i = 0; i < 10; i++ )
+    {
+        thunder = new ccEff( (ccEffChunk *)ccscPtcl->GetChunk( "EFF_x011" ), 1 );
+        thunder->tex.clutChunk = (ccClutChunk *)ccscPtcl->GetChunk( "CLT_x011c2" );
+        bow = new ccClump( (ccClumpChunk *)ccscPtcl->GetChunk( "CMP_x012" ) );
+        bow->ChangeClut( clt, (ccClutChunk *)0 );
+        co->thunder = thunder;
+        co->bow = bow;
+        co->index = ccRand() % thunder->patNum;
+        co++;
+    }
+    m_bEnabled = 1;
 }
 #endif
 
@@ -3229,11 +3292,45 @@ ccBossEffThunder3::ccBossEffThunder3
 #ifdef NON_MATCHING // 00471940 __ct__17ccBossEffThunder3FPA4_fPA4_ffiii
 ccBossEffThunder3::ccBossEffThunder3( float (*sp)[4], float (*ep)[4], float scale, int life, int sync, int type )
 {
-    char * cltstr[2];                        // sp+152
-    ccClutChunk *clt;                        // s0
-    ccClumpChunk *cmp;                       // s5
-    ccStream *ccsc;                          // s4
-    // TODO
+    ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
+    char *cltstr[2] = { "CLT_x012", "CLT_x012c1" };
+    if ( type < 0 )
+    {
+        type = 0;
+    }
+    else if ( type > 1 )
+    {
+        type = 1;
+    }
+    ccClumpChunk *cmp = (ccClumpChunk *)ccsc->GetChunk( "CMP_x012" );
+    ccClutChunk *clt = (ccClutChunk *)ccsc->GetChunk( cltstr[type] );
+    m_spSync = 0;
+    m_epSync = 0;
+    sceVu0CopyVector( m_sp, *sp );
+    sceVu0CopyVector( m_ep, *ep );
+    switch ( sync )
+    {
+    case 1:
+        m_spSync = sp;
+        break;
+    case 2:
+        m_epSync = ep;
+        break;
+    case 3:
+        m_spSync = sp;
+        m_epSync = ep;
+        break;
+    }
+    m_thunder.Init( cmp );
+    m_thunder.ChangeClut( clt, (ccClutChunk *)0 );
+    m_transparency = 1.0f;
+    m_anmIndex = 0;
+    m_actProccess = 0;
+    m_life = life;
+    m_tblNum = 8;
+    m_scale = scale;
+    m_coTbl = new CONNECTION_T[m_tblNum];
+    m_bEnabled = 1;
 }
 #endif
 
