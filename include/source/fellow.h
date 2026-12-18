@@ -10,7 +10,11 @@
 
 #include "source/spc.h"
 #include "source/personal.h"
+#include "source/gamectrl.h"
+#include "source/calc.h"
 #include "sdk/sce.h"
+#include <math.h>
+#include <stdlib.h>
 
 class ccChar;
 class ccAnmNote;
@@ -32,6 +36,51 @@ public:
 
     // invented name: inline accessor (Main reads the flag as an unsigned char)
     unsigned char GetNoDeathFlag() { return noDeathFlag; }
+    // invented name: inline accessor (Action tests the flag as an unsigned char)
+    unsigned char GetGhostFlag() { return ghostFlag; }
+
+    // invented names: inline helpers Action expands
+    void FaceTarget()
+    {
+        sceVu0FVECTOR tp;
+
+        if ( ccCheckTarget( targetChar ) && targetChar != this )
+        {
+            sceVu0CopyVector( tp, targetChar->posP );
+            dirc[2] = atan2f( tp[0] - posP[0], -( tp[1] - posP[1] ) );
+            if ( ai->manualSW == 1 )
+            {
+                ai->SetDircZ( RAD2DEG( dirc[2] ) );
+            }
+        }
+    }
+    void IdleChat()
+    {
+        if ( ai && game->area && game->inBattle != 1 && GetGhostFlag() == 0 )
+        {
+            ccAISysMsgDeleteDelay( 0x10015, CheckSysMsgID(), CheckSysMsgID() );
+            ccAISysMsgSendP( 0x10015, -1, CheckSysMsgID(), CheckSysMsgID(), 0, ( rand() >> 3 ) % 3 * 11, -1, this );
+        }
+    }
+    void SettleMotion()
+    {
+        if ( moveFlag )
+        {
+            SetActNum( 5 );
+        }
+        if ( stopFlag )
+        {
+            SetActNum( 0 );
+        }
+    }
+    void EndSkillMotion()
+    {
+        restraintSW = 0;
+        trajectorySW = 0;
+        pauseSW = 0;
+        atkDellay = 70 + ( ( rand() >> 3 ) & 0x1f );
+        atkAnmCnt = 0;
+    }
 
     unsigned char followSW : 1;                  // 0x200
     unsigned char targetFlag : 1;                // 0x200
