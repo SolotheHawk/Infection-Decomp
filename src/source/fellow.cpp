@@ -46,7 +46,6 @@ ccFellow::~ccFellow()
 ccFellow::Initialize
 ================
 */
-#ifdef NON_MATCHING // 0041ae80 Initialize__8ccFellowFPPc OPEN: 4 of 475 words, register/schedule: retail computes the StartPos vector address into a1 before this+0x40/0x60 into a0 in both sceVu0CopyVector calls (mine orders a0 first)
 void ccFellow::Initialize( char * *mtbl )
 {
     EVENTAREA_INFO *info;
@@ -87,8 +86,8 @@ void ccFellow::Initialize( char * *mtbl )
     skillID = 0;
     skillStatus = 0;
     ccVu0ZeroVector( diskOffset );
-    sceVu0CopyVector( pos, StartPos[SpcListNum].pos );
-    sceVu0CopyVector( dirc, StartPos[SpcListNum].dirc );
+    SetPos( StartPos[SpcListNum].pos );
+    SetDirc( StartPos[SpcListNum].dirc );
     if ( worldman->GetTransMode() )
     {
         worldman->GetTransCenter( diskOffset );
@@ -203,7 +202,6 @@ void ccFellow::Initialize( char * *mtbl )
         restraintSW = 1;
     }
 }
-#endif
 
 /*
 ================

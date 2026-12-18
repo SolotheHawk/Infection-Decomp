@@ -31,6 +31,10 @@ public:
     virtual void CheckNote( ccAnmNote *note );
     virtual int UseSkill( int sid, ccChar *tp );
     void Initialize( char * *mtbl );
+    // invented names: copy the start position and heading in (Initialize reads the
+    // source address before the member it copies into)
+    void SetPos( float *p ) { sceVu0CopyVector( pos, p ); }
+    void SetDirc( float *p ) { sceVu0CopyVector( dirc, p ); }
     void Action();
     ~ccFellow();
 
