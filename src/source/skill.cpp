@@ -18,6 +18,9 @@
 #include "system/libccs.h"
 #include "system/libccs2.h"
 #include "system/system.h"
+#include "source/effect2.h"
+#include "source/menu.h"
+#include "source/menuwin.h"
 
 /*
 ================
@@ -2164,23 +2167,126 @@ void ccSkill::RecoverySystem()
 ccSkill::TornadoSystem
 ================
 */
-#ifdef NON_MATCHING // 00577540 TornadoSystem__7ccSkillFv
+#ifdef NON_MATCHING // 00577540 TornadoSystem__7ccSkillFv OPEN: 112 of 315 words, register/schedule: retail spills TC1 and BLUR (30 materialized by li each time, unfolded) and keeps TC2..TC9 in s8..s3; the TC1/BLUR initialization form and declaration order are unsettled
 void ccSkill::TornadoSystem()
 {
-    int sndcode[4];                          // sp+208
-    float offset[4];                         // sp+192
-    int TC9;                                 // s3
-    int TC8;                                 // s2
-    int TC7;                                 // s1
-    int TC6;                                 // s0
-    int TC5;                                 // s5
-    int TC4;                                 // s6
-    int TC3;                                 // s7
-    int TC2;                                 // fp
-    int TC1;                                 // sp+176
-    int LAG;                                 // a1
-    int BLUR;                                // sp+160
-    // TODO
+    float offset[4];
+    int TC9;
+    int TC8;
+    int TC7;
+    int TC6;
+    int TC5;
+    int TC4;
+    int TC3;
+    int TC2;
+    int TC1;
+    int LAG;
+    int BLUR;
+
+    BLUR = 30;
+    BLUR += 10;
+    LAG = 5;
+    TC1 = 30;
+    TC1 += LAG;
+    TC2 = TC1 + LAG;
+    TC3 = TC2 + LAG;
+    TC4 = TC3 + LAG;
+    TC5 = TC4 + LAG;
+    TC6 = TC5 + LAG;
+    TC7 = TC6 + LAG;
+    TC8 = TC7 + LAG;
+    TC9 = TC8 + LAG;
+
+    if ( count == 0 )
+    {
+        switch ( param->type & 0xfc )
+        {
+        case 4:
+            level = ID - 196;
+            break;
+        case 8:
+            level = ID - 208;
+            break;
+        case 16:
+            level = ID - 228;
+            break;
+        case 32:
+            level = ID - 240;
+            break;
+        case 64:
+            level = ID - 260;
+            break;
+        }
+        if ( ccCheckTarget( target ) )
+        {
+            effMagicAttackSign( target, param->type & 0xfc );
+            if ( level >= 3 )
+            {
+                m_effElm = ccSkillTornadeElementsGenerate( this, level );
+            }
+        }
+        else
+        {
+            endFlag = 1;
+            if ( creator && ( type == 0 || type == 2 ) )
+            {
+                creator->skillID = 0;
+                creator->skillStatus = 0;
+            }
+        }
+    }
+    if ( m_effElm && level >= 3 )
+    {
+        if ( m_effElm->m_delFlag )
+        {
+            m_effElm = 0;
+            holdFlag = 0;
+            endFlag = 1;
+            if ( creator && ( type == 0 || type == 2 ) )
+            {
+                creator->skillID = 0;
+                creator->skillStatus = 0;
+            }
+        }
+    }
+    else if ( count == 20 )
+    {
+        ccVu0ClearVector( offset );
+        effSkillTornadeSmoke( tPos, offset, param->type & 0xfc, level );
+    }
+    else if ( count == 30 )
+    {
+        int sndcode[4] = { 59, 59, 60, 61 };
+
+        ccSeOn3D( sndcode[level - 1], tPos );
+        effSkillTornadeRingsPos( tPos, param->type & 0xfc, level );
+        if ( creator && ( type == 0 || type == 2 ) )
+        {
+            creator->skillID = 0;
+            creator->skillStatus = 0;
+        }
+    }
+    else if ( count == TC1 || count == TC2 || count == TC3 || count == TC4 || count == TC5 || count == TC6 || count == TC7 || count == TC8 || count == TC9 )
+    {
+        if ( ccCheckTarget( target ) && target->condition.dead == 0 )
+        {
+            ccSkillDamage( creator, target, acFlag, ID );
+        }
+        else
+        {
+            ccSkillDamage( creator, tPos, tType, ID );
+        }
+    }
+    if ( count == BLUR && checkCameraShakeRange( tPos ) )
+    {
+        ccMenu->menuNoiz->SetNoizBs( 20 );
+        cameraShake( 0, 2, 20, 2 );
+    }
+    if ( count > TC9 )
+    {
+        holdFlag = 0;
+        endFlag = 1;
+    }
 }
 #endif
 
