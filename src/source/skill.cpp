@@ -792,7 +792,7 @@ int ccSkillDamage( ccChar *attacker, float *tPos, int tType, int skillID )
 ccSkillDamage
 ================
 */
-#ifdef NON_MATCHING // 005743c0 ccSkillDamage__FP6ccCharPfiP12ccSkillParami OPEN: 17 of 160 words, register/schedule: cmnd takes tPos's saved register (s0) where retail gives it s3 and puts the cmnd->base temporary in tPos's s2
+#ifdef NON_MATCHING // 005743c0 ccSkillDamage__FP6ccCharPfiP12ccSkillParami OPEN: 11 of 160 words, register/schedule: cmnd takes tPos's saved register (s2) where retail gives it s3 and puts the cmnd->base temporary in tPos's s2
 int ccSkillDamage( ccChar *attacker, float *tPos, int tType, ccSkillParam *skillParam, int sid )
 {
     struct S
@@ -804,10 +804,10 @@ int ccSkillDamage( ccChar *attacker, float *tPos, int tType, ccSkillParam *skill
     short damage;
     float range;
     int halfDmgFlag;
-    int rType;
-    ccChar *cmnd;
-    S *s;
     int result;
+    int rType;
+    S *s;
+    ccChar *cmnd;
 
     s = (S *)ccSys->spadAdrs;
     ccSys->spadAdrs = (unsigned int)( s + 1 );
