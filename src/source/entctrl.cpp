@@ -2709,7 +2709,7 @@ void ccThEntryCtrlDelete( void *t )
 ccThDrainEnemy
 ================
 */
-#ifdef NON_MATCHING // 00432000 ccThDrainEnemy__FPv OPEN: 189 of 488 words, register/schedule: tsm, wk and ene take s2, s0, s6 where retail uses s4, s1, s3; frame size differs
+#ifdef NON_MATCHING // 00432000 ccThDrainEnemy__FPv OPEN: 182 of 488 words, control flow: retail has 47 branches, this 45; size differs; tsm, wk and ene take s2, s0, s6 where retail uses s4, s1, s3
 void ccThDrainEnemy( void *data )
 {
     float pos[4];                            // sp+208
