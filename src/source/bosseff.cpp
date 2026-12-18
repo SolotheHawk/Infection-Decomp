@@ -3370,16 +3370,36 @@ void ccBossEffPhantom::Draw()
 }
 #endif
 
+// invented: retail has no out-of-line copy; the particle burst starts from the constructor
+inline ccBossEffEruption::ccBossEffEruption( float *pos, short tex )
+{
+    ccParticleGeneratorParam *gen;
+    ccParticleForceFieldParam *ff;
+    ccParticleGenerator *gp;
+    float v[4];
+
+    gen = &g_eruptionGenerator;
+    ff = g_eruptionForceField;
+    gp = new ccParticleGenerator( gen, ff, ff + 1, 0, 0 );
+    sceVu0CopyVector( gp->pos, pos );
+    ccVu0ClearVector( v );
+    sceVu0CopyVector( gp->offset, v );
+    gp->pTexMod = tex;
+    startParticleGenerator( gp );
+}
+
 /*
 ================
 ccBossEffEruptionCreate
 ================
 */
 #ifdef NON_MATCHING // 00477fb0 ccBossEffEruptionCreate__FPfsff
-int ccBossEffEruptionCreate( float *pos, short tex, float , float  )
+int ccBossEffEruptionCreate( float *pos, short tex, float , float )
 {
-    ccBossEffEruption *eruption;             // v0
-    // TODO
+    ccBossEffEruption *eruption;
+
+    eruption = new ccBossEffEruption( pos, tex );
+    return ccBossEffEntry( eruption );
 }
 #endif
 
@@ -3575,17 +3595,38 @@ int ccBossEffLightCreate( float *vec, int mode, int time, int delay )
     return ccBossEffEntry( new ccBossEffLight( vec, mode, time, delay ) );
 }
 
+// invented: retail has no out-of-line copy; the Create function inlines it
+inline ccBossEffMagicalBall::ccBossEffMagicalBall( float ran, float *pos, ccBossBlur *blur, int (*cbFunc)(float *, int) )
+{
+    m_bEnabled = 1;
+    InitData( ran, pos, blur, cbFunc );
+}
+
 /*
 ================
 ccBossEffMagicalBallCreate
 ================
 */
-#ifdef NON_MATCHING // 004794b0 ccBossEffMagicalBallCreate__FfPfP10ccBossBlurPFPfi_i
+#ifdef NON_MATCHING // 004794b0 ccBossEffMagicalBallCreate__FfPfP10ccBossBlurPFPfi_i OPEN: 68 of 71 words, register/schedule: the inlined constructor's this lives in a stack slot in retail, in a register here
 int ccBossEffMagicalBallCreate( float ren, float *pos, ccBossBlur *blur, int (*cbFunc)(float *, int) )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffMagicalBall( ren, pos, blur, cbFunc ) );
 }
 #endif
+
+// invented: retail has no out-of-line copy; the Create function inlines it
+inline ccBossEffDead::ccBossEffDead( float *pos, float *ran, int time )
+{
+    sceVu0CopyVector( Pos, pos );
+    if ( ran )
+    {
+        sceVu0CopyVector( Ran, ran );
+    }
+    Time = (float)time;
+    EffStep = 1;
+    EffCount = 0;
+    m_bEnabled = 1;
+}
 
 /*
 ================
@@ -3595,7 +3636,7 @@ ccBossEffDeadCreate
 #ifdef NON_MATCHING // 004795d0 ccBossEffDeadCreate__FPfPfi
 int ccBossEffDeadCreate( float *pos, float *ran, int time )
 {
-    // TODO
+    return ccBossEffEntry( new ccBossEffDead( pos, ran, time ) );
 }
 #endif
 

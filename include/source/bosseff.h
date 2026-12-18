@@ -533,6 +533,7 @@ public:
 class ccBossEffDead : public ccIBossEff
 {   // size 0x60
 public:
+    ccBossEffDead( float *pos, float *ran, int time );
     virtual void Draw();
     virtual ~ccBossEffDead();
 
@@ -1024,6 +1025,7 @@ public:
 class ccBossEffMagicalBall : public ccIBossEff
 {   // size 0xd0
 public:
+    ccBossEffMagicalBall( float ran, float *pos, ccBossBlur *blur, int (*cbFunc)(float *, int) );
     virtual void Draw();
     virtual ~ccBossEffMagicalBall();
     void DrawPlasma();
@@ -1195,6 +1197,7 @@ public:
 class ccBossEffEruption : public ccIBossEff
 {   // size 0x10
 public:
+    ccBossEffEruption( float *pos, short tex );
     virtual void Draw();
     virtual ~ccBossEffEruption();
 
@@ -1529,5 +1532,6 @@ static inline int ccBossEffEntry( ccIBossEff *eff )
 
 // needs to move to efftblB.h with the rest of that module's globals
 extern ccParticleGeneratorParam g_thunderGenerator;
+extern ccParticleGeneratorParam g_eruptionGenerator;
 
 #endif // BOSSEFF_H

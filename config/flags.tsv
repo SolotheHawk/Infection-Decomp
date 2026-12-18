@@ -35,7 +35,7 @@ source/boss08.cpp	-O2,p -inline auto	-O2,p: __ct__8ccBoss08, OnThinkNeutral, OnT
 source/boss08_b.cpp	-O2,p -inline auto	-O2,p: __ct__10ccBoss08_b, OnThinkRootDrain, OnThinkBodyPress and 19 more match only with ,p; -inline auto unconfirmed: all 37 matched functions also match without it
 source/boss08_c.cpp	-O2,p -inline auto	-O2,p: 20 of the 53 matched functions (OnThinkTeraLaser, OnThinkNeutral, ...) match only with ,p; -inline auto: OnThinkDataDrain matches only with it
 source/bosscam.cpp	-O2,p -inline auto	11 of 12 match, CheckMoveCamera exact but MATCH-PENDING; plain -O2 loses one; -inline auto: retail inlines GetPosViewDirc into the constructor after its out-of-line copy
-source/bosseff.cpp	-O2,p	-O2,p: the loop-exit nop of ccBossEffManager::Init (probe)
+source/bosseff.cpp	-O2,p -inline level=3	-O2,p: the loop-exit nop of ccBossEffManager::Init (probe); level=3: retail expands the ccBossEffDead constructor, with the ccIBossEff constructor in it, into ccBossEffDeadCreate (2 leaves a call)
 source/bosseff.h	-O2	default
 source/calc.cpp	-O2,p -inline auto	probe (ccGetDirc0, ccGetCameraTransparency and 14 more match; genrand's loops need ,p (139 of 184 words differ without); ccGetDist3D is out of line and inlined into ccGetCameraTransparency, which only -inline auto does)
 source/camera.cpp	-O2,p	probe: ccThCamera (the loop-exit nop needs ,p)
