@@ -1031,19 +1031,25 @@ void ccStoreSpcConditionOne( ccChar *ch )
     storeCondition[i].conditionNum = ch->conditionNum;
 }
 
+// invented helper (name not recorded): reads the field through the game pointer it is
+// handed, as retail does after the area test
+static inline int ccGameField( ccGame *g )
+{
+    return g->field;
+}
+
 /*
 ================
 ccRestoreSpcCondition
 ================
 */
-#ifdef NON_MATCHING // 0056cfc0 ccRestoreSpcCondition__FP6ccChar OPEN: 5 of 207 words, register/schedule: retail holds the constant 1 in a1 and game->field in a2, mine swaps them
 void ccRestoreSpcCondition( ccChar *ch )
 {
     ccSpcParam *param;
     ccStoreCondition *con;
     int i;
 
-    if ( !( game->area == 1 && game->field == 13 && saveData->eventStatus[39] == 1 )
+    if ( !( game->area == 1 && ccGameField( game ) == 13 && saveData->eventStatus[39] == 1 )
         && game->area != 0 && game->areaPrev != -1 )
     {
         con = storeCondition;
@@ -1059,7 +1065,6 @@ void ccRestoreSpcCondition( ccChar *ch )
         ch->conditionNum = storeCondition[i].conditionNum;
     }
 }
-#endif
 
 /*
 ================
