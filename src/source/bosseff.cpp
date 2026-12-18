@@ -50,6 +50,18 @@ static inline void ccSetModelAlphaBlend( ccModel *model )
 
 /*
 ================
+ccSetEffClut
+
+Invented name: the palette assignment retail inlines for a sprite effect.
+================
+*/
+static inline void ccSetEffClut( ccEff *eff, ccStream *ccsc, char const *name )
+{
+    eff->tex.clutChunk = (ccClutChunk *)ccsc->GetChunk( name );
+}
+
+/*
+================
 ccBoss03BlurParamCB
 ================
 */
@@ -618,14 +630,55 @@ ccBossEffLightningMissile::~ccBossEffLightningMissile()
 ccBossEffLightningMissile::ccBossEffLightningMissile
 ================
 */
-#ifdef NON_MATCHING // 00463560 __ct__25ccBossEffLightningMissileFPA4_fiPFPfi_iP9ccBossCam
 ccBossEffLightningMissile::ccBossEffLightningMissile( float (*vec)[4], int ModelFlg, int (*func)(float *, int), ccBossCam *Cam )
 {
-    char *ANMSTR;                            // v0
-    char *CMPSTR;                            // s0
-    // TODO
+    char *ANMSTR = 0; // the debug info records it; nothing reads it
+    char *CMPSTR;
+
+    t = 0.0f;
+    EnyFlg = 0;
+    Enyint = 0;
+    NO = ModelFlg;
+    m_cbFunc = func;
+    EffCmp = 0;
+    EffEobj = 0;
+    EffAnm = 0;
+    Transparency = 1.0f;
+    bossCam = Cam;
+    ccVu0ClearVector( Scale );
+    ccVu0ClearVector( Rot );
+    Rot[0] = PI / 2.0f;
+    sceVu0CopyVector( Vec1, vec[0] );
+    sceVu0CopyVector( Vec2, vec[1] );
+    sceVu0CopyVector( Vec3, vec[2] );
+    sceVu0CopyVector( Vec4, vec[3] );
+    CMPSTR = "CMP_x500";
+    Effccsc = ccStream::GetCCSAdrs( "particle" );
+    EffCmp = new ccClump( (ccClumpChunk *)Effccsc->GetChunk( CMPSTR ) );
+    m_bEnabled = 1;
+    sceVu0CopyVector( Pos, Vec1 );
+    Pgp = 0;
+    Pgp = new ccParticleGenerator( &MissileSmokeGenerator[1], &MissileSmokeForceField[12], 0, 0, 0 );
+    Pgp->SyncPos( Pos );
+    Pgp->SyncRot( Rot );
+    Pgp->SetDistSW( 0 );
+    Pgp2 = new ccParticleGenerator( &MissileSmokeGenerator[2], &MissileSmokeForceField[1], 0, 0, 0 );
+    Pgp2->SyncPos( Pos );
+    Pgp2->SyncRot( Rot );
+    if ( Pgp2 )
+    {
+        Pgp2->distSW = 0;
+    }
+    if ( Pgp )
+    {
+        startParticleGenerator( Pgp );
+    }
+    startParticleGenerator( Pgp2 );
+    ccVu0ClearVector( QuakeVector );
+    QuakeVector[0] = 10.0f;
+    QuakeVector[1] = 10.0f;
+    QuakeVector[2] = 10.0f;
 }
-#endif
 
 /*
 ================
@@ -990,18 +1043,79 @@ ccBossEffThunderbolt::~ccBossEffThunderbolt()
 ccBossEffThunderbolt::ccBossEffThunderbolt
 ================
 */
-#ifdef NON_MATCHING // 00465ec0 __ct__20ccBossEffThunderboltFPfiisP11ThunderData
 ccBossEffThunderbolt::ccBossEffThunderbolt( float *vec, int SetTime, int Ran, short num, ThunderData *dat )
 {
-    ccClutChunk *old;                        // v0
-    ccClutChunk *tempChunk;                  // s1
-    char *PlaStr;                            // v0
-    char *CmpStr;                            // s2
-    char *CLUTSTR;                           // s1
-    char *CLUT;                              // s0
-    // TODO
+    ccClutChunk *old;
+    ccClutChunk *tempChunk;
+    char *PlaStr = 0; // the debug info records it; nothing reads it
+    char *CmpStr;
+    char *CLUT;
+    char *CLUTSTR;
+
+    Num = num;
+    Time = SetTime;
+    BottomRange = Ran;
+    EndFlg = 0;
+    if ( dat )
+    {
+        DefaultScale = dat->DefaultScale;
+        RandScale = dat->RandScale;
+        DefaultAngle = dat->DefaultAngle;
+        RandAngle = dat->RandAngle;
+        Thunder_Mode = dat->Mode;
+        flg = dat->EFF_SW;
+        flg2 = dat->EFF_SW;
+        sceVu0CopyVector( RndPoint, dat->RndPoint );
+    }
+    else
+    {
+        flg = 1;
+        flg2 = 1;
+        DefaultScale = 1;
+        RandScale = 10;
+        DefaultAngle = 0.0f;
+        RandAngle = PI;
+        Thunder_Mode = 1;
+        RndPoint[0] = 100.0f;
+        RndPoint[1] = 100.0f;
+        RndPoint[2] = 100.0f;
+        RndPoint[3] = 1.0f;
+        DefaultData.DefaultScale = DefaultScale;
+        DefaultData.RandScale = RandScale;
+        DefaultData.DefaultAngle = DefaultAngle;
+        DefaultData.RandAngle = RandAngle;
+        DefaultData.Mode = Thunder_Mode;
+        DefaultData.EFF_SW = flg;
+        ccVu0ClearVector( DefaultData.OffSet );
+        sceVu0CopyVector( DefaultData.RndPoint, RndPoint );
+    }
+    sceVu0CopyVector( CenterPos, vec );
+    CLUT = "CLT_x012";
+    switch ( Thunder_Mode )
+    {
+    case 0:
+        CLUTSTR = CLUT;
+        break;
+    case 1:
+        CLUTSTR = "CLT_x012c1";
+        break;
+    default:
+        CLUTSTR = CLUT;
+        break;
+    }
+    CmpStr = "CMP_x012";
+    Effccsc = ccStream::GetCCSAdrs( "particle" );
+    EffCmp = new ccClump( (ccClumpChunk *)Effccsc->GetChunk( CmpStr ) );
+    EffCmp->Duplicate( 0x2000 );
+    tempChunk = (ccClutChunk *)Effccsc->GetChunk( CLUTSTR );
+    old = (ccClutChunk *)Effccsc->GetChunk( CLUT );
+    EffCmp->ChangeClut( tempChunk, old );
+    BreakPoint = new short[Num];
+    SetBreakPoint();
+    UnitPoint();
+    m_bEnabled = 1;
+    hoge = 0;
 }
-#endif
 
 /*
 ================
@@ -1205,17 +1319,72 @@ ccBossEffMagicalBall::~ccBossEffMagicalBall()
 ccBossEffMagicalBall::InitData
 ================
 */
-#ifdef NON_MATCHING // 00467710 InitData__20ccBossEffMagicalBallFfPfP10ccBossBlurPFPfi_i
 void ccBossEffMagicalBall::InitData( float ran, float *Setpos, ccBossBlur *pblur, int (*func)(float *, int) )
 {
-    int n;                                   // s0
-    char *ClutStr;                           // s4
-    char *PlaStr;                            // s3
-    char *CmpStr;                            // v0
-    char *AnmStr;                            // s2
-    // TODO
+    int n;
+    char *AnmStr;
+    char *CmpStr = 0; // the debug info records it; nothing reads it
+    char *PlaStr;
+    char *ClutStr;
+
+    AnmStr = "ANM_ex31exp3";
+    PlaStr = "EFF_x007";
+    ClutStr = "CLT_x007c1";
+    EffCmp = 0;
+    EffAnm = 0;
+    PlaEff = 0;
+    m_cbFunc = 0;
+    blur = 0;
+    if ( func )
+    {
+        m_cbFunc = func;
+    }
+    if ( pblur )
+    {
+        blur = pblur;
+    }
+    Effccsc = ccStream::GetCCSAdrs( "xeffect" );
+    EffAnm = new ccAnm;
+    EffAnm->SetAnm( Effccsc, AnmStr, 0 );
+    EffAnm->Animate();
+    Effccsc = ccStream::GetCCSAdrs( "particle" );
+    PlaEff = new ccEff( (ccEffChunk *)Effccsc->GetChunk( PlaStr ), 1 );
+    ccSetEffClut( PlaEff, Effccsc, ClutStr );
+    PlaEff->scaleX = 1.5f;
+    PlaEff->scaleY = 1.5f;
+    EffMode = 1;
+    NUM = 7;
+    Count = 0;
+    CFLG = 1;
+    Transparency = 0.5f;
+    ScalePoint = 0.0f;
+    Delay = 0;
+    MaxScale = ran;
+    color = 0xf0f28;
+    sceVu0CopyVector( Pos, Setpos );
+    ccVu0ClearVector( Scale );
+    ccVu0ClearVector( Rot );
+    SBpoint1 = (float ( * )[4])new float[NUM * 4];
+    SBpoint2 = (float ( * )[4])new float[NUM * 4];
+    SBpoint3 = (float ( * )[4])new float[NUM * 4];
+    RndSBpoint1 = (float ( * )[4])new float[NUM * 4];
+    RndSBpoint2 = (float ( * )[4])new float[NUM * 4];
+    RndSBpoint3 = (float ( * )[4])new float[NUM * 4];
+    PlaPos = (float ( * )[4])new float[NUM * 4];
+    PlaPos2 = (float ( * )[4])new float[NUM * 4];
+    Plasma_gp = (ccParticleGenerator **)new float[NUM];
+    Plasma_gp2 = (ccParticleGenerator **)new float[NUM];
+    SetT = new float[NUM];
+    TempT = new float[NUM];
+    SetSpPoint();
+    time = new float[NUM];
+    Mode = (int *)new float[NUM];
+    for ( n = 0; n < NUM; n++ )
+    {
+        time[n] = -fabs( ccRandF( 2.0f ) );
+        Mode[n] = 0;
+    }
 }
-#endif
 
 /*
 ================
