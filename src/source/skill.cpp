@@ -12,6 +12,8 @@
 #include "source/player.h"
 #include "source/spc.h"
 #include "source/personal.h"
+#include "source/boss.h"
+#include "source/party.h"
 #include "source/gamectrl.h"
 #include "system/libccs.h"
 #include "system/libccs2.h"
@@ -1960,16 +1962,200 @@ void ccSkill::HealingSystem()
 ccSkill::RecoverySystem
 ================
 */
-#ifdef NON_MATCHING // 00577070 RecoverySystem__7ccSkillFv
+#ifdef NON_MATCHING // 00577070 RecoverySystem__7ccSkillFv OPEN: 5 of 305 words, register/schedule: the clamped n takes a0 where retail gives it v1, as in HealingSystem
 void ccSkill::RecoverySystem()
 {
-    int n;                                   // v1
-    int affect;                              // s2
-    int charType;                            // v0
-    ccCharParamElement *baTime;              // s1
-    ccCharParamElement *baTemp;              // s0
-    ccCondition *cp;                         // v0
-    // TODO
+    int n;
+    ccCharParamElement *baTemp;
+    ccCharParamElement *baTime;
+    int affect;
+    int charType;
+    ccCondition *cp;
+
+    affect = 0;
+    if ( ccCheckTarget( target ) && ( target->condition.dead == 0 || ID == 180 ) )
+    {
+        if ( count == 0 && ccCheckConditionSkillSuccess( target, ID ) )
+        {
+            cp = &target->condition;
+            charType = target->base->type;
+            if ( charType & 0x60 )
+            {
+                baTemp = &( (ccEnemyParam *)target->personality )->temp;
+                baTime = &( (ccEnemyParam *)target->personality )->time;
+            }
+            else if ( charType & 0x80 )
+            {
+                baTemp = &( (ccBossParam *)target->personality )->temp;
+                baTime = &( (ccBossParam *)target->personality )->time;
+            }
+            else if ( charType & 0x7 )
+            {
+                baTemp = &( (ccSpcParam *)target->personality )->temp;
+                baTime = &( (ccSpcParam *)target->personality )->time;
+            }
+            else
+            {
+                ccASSERT( 0 );
+            }
+            switch ( ID )
+            {
+            case 178:
+                if ( cp->poison )
+                {
+                    cp->poison = 0;
+                    affect++;
+                }
+                if ( cp->paralysis )
+                {
+                    cp->paralysis = 0;
+                    affect++;
+                }
+                if ( cp->speedValue < 1.0f )
+                {
+                    cp->speed = 0;
+                    cp->speedValue = 1.0f;
+                    affect++;
+                }
+                if ( baTemp->battleAbility.pAtk < 0 )
+                {
+                    baTemp->battleAbility.pAtk = 0;
+                    baTime->battleAbility.pAtk = 0;
+                    affect++;
+                }
+                if ( baTemp->battleAbility.pDef < 0 )
+                {
+                    baTemp->battleAbility.pDef = 0;
+                    baTime->battleAbility.pDef = 0;
+                    affect++;
+                }
+                if ( baTemp->battleAbility.pHit < 0 )
+                {
+                    baTemp->battleAbility.pHit = 0;
+                    baTime->battleAbility.pHit = 0;
+                    affect++;
+                }
+                if ( baTemp->attribute.soil < 0 )
+                {
+                    baTemp->attribute.soil = 0;
+                    baTime->attribute.soil = 0;
+                    affect++;
+                }
+                if ( baTemp->attribute.water < 0 )
+                {
+                    baTemp->attribute.water = 0;
+                    baTime->attribute.water = 0;
+                    affect++;
+                }
+                if ( baTemp->attribute.fire < 0 )
+                {
+                    baTemp->attribute.fire = 0;
+                    baTime->attribute.fire = 0;
+                    affect++;
+                }
+                if ( baTemp->attribute.wind < 0 )
+                {
+                    baTemp->attribute.wind = 0;
+                    baTime->attribute.wind = 0;
+                    affect++;
+                }
+                if ( baTemp->attribute.thunder < 0 )
+                {
+                    baTemp->attribute.thunder = 0;
+                    baTime->attribute.thunder = 0;
+                    affect++;
+                }
+                if ( baTemp->attribute.dark < 0 )
+                {
+                    baTemp->attribute.dark = 0;
+                    baTime->attribute.dark = 0;
+                    affect++;
+                }
+                effCure( target );
+                if ( affect > 0 )
+                {
+                    target->EntryAffect( creator, 16, 0, ID, 0 );
+                }
+                break;
+            case 179:
+                if ( cp->charm )
+                {
+                    cp->charm = 0;
+                    affect++;
+                }
+                if ( cp->confusion )
+                {
+                    cp->confusion = 0;
+                    affect++;
+                }
+                if ( cp->sleep )
+                {
+                    cp->sleep = 0;
+                    affect++;
+                }
+                if ( cp->curse )
+                {
+                    cp->curse = 0;
+                    affect++;
+                }
+                if ( baTemp->battleAbility.mAtk < 0 )
+                {
+                    baTemp->battleAbility.mAtk = 0;
+                    baTime->battleAbility.mAtk = 0;
+                    affect++;
+                }
+                if ( baTemp->battleAbility.mDef < 0 )
+                {
+                    baTemp->battleAbility.mDef = 0;
+                    baTime->battleAbility.mDef = 0;
+                    affect++;
+                }
+                if ( baTemp->battleAbility.mHit < 0 )
+                {
+                    baTemp->battleAbility.mHit = 0;
+                    baTime->battleAbility.mHit = 0;
+                    affect++;
+                }
+                effSanity( target );
+                if ( affect > 0 )
+                {
+                    target->EntryAffect( creator, 16, 0, ID, 0 );
+                }
+                break;
+            case 180:
+                if ( checkPartyAnnihilation() == 0 )
+                {
+                    target->HP = target->maxHP;
+                    target->SP = 0;
+                    effResurrect( target );
+                    target->EntryAffect( creator, 20, 0, ID, 0 );
+                }
+                break;
+            }
+            if ( creator && ( creator->base->type & 0x5 ) && type == 0 )
+            {
+                n = creator->GetSP() - ccGetSkillParam( ID )->cost;
+                if ( n < 0 )
+                {
+                    n = 0;
+                }
+                creator->SP = n;
+            }
+        }
+        if ( creator && ( type == 0 || type == 2 ) && ( creator->base->type & 0x5 ) )
+        {
+            if ( static_cast<ccSpcChar *>( creator )->anmFlag )
+            {
+                creator->skillID = 0;
+                creator->skillStatus = 0;
+                endFlag = 1;
+            }
+        }
+        else
+        {
+            endFlag = 1;
+        }
+    }
 }
 #endif
 
