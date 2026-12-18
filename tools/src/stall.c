@@ -9,7 +9,8 @@
  *
  * A round counts only when the compiled code changed (HASH differs from the last round), so re-running a diff
  * on the same body costs nothing. A round that lowers the word count resets the count; any other changed round
- * adds one. After STALL_LIMIT such rounds in a row (default 6) the function is stalled: `diff` stops showing it
+ * adds one. After the limit's number of such rounds in a row (STALL_LIMIT in the environment, else
+ * build/stall.limit, which `lane start --stall N` writes, else 6) the function is stalled: `diff` stops showing it
  * and `match` marks it, until a new lead is logged with `stall lead`. The worker then parks the function with
  * its measured note and moves on.
  *
@@ -23,6 +24,7 @@
 
 #define STATE "build/stall.tsv"
 #define LEADS "build/stall-leads.tsv"
+#define LIMIT "build/stall.limit"
 
 typedef struct
 {
@@ -110,12 +112,30 @@ static Row *Find( const char *sym, int add )
     return &g_rows[g_n++];
 }
 
+/* STALL_LIMIT in the environment, else the lane's build/stall.limit (lane start --stall N), else 6 */
 static int Limit( void )
 {
-    const char *e = getenv( "STALL_LIMIT" );
-    int n = e ? atoi( e ) : 6;
+    static int n;
+    const char *e;
+    FILE *f;
 
-    return n > 0 ? n : 6;
+    if ( n )
+    {
+        return n;
+    }
+    if ( ( e = getenv( "STALL_LIMIT" ) ) && atoi( e ) > 0 )
+    {
+        return n = atoi( e );
+    }
+    if ( ( f = fopen( LIMIT, "r" ) ) )
+    {
+        if ( fscanf( f, "%d", &n ) != 1 || n <= 0 )
+        {
+            n = 0;
+        }
+        fclose( f );
+    }
+    return n ? n : ( n = 6 );
 }
 
 static void Stalled( const Row *r )
