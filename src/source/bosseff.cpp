@@ -3659,23 +3659,109 @@ ccBossEffSpikeRain::ccBossEffSpikeRain( ccChar *ch, ccChar *master, void (*funcC
 ccBossEffSpikeRain::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046fd20 Draw__18ccBossEffSpikeRainFv
 void ccBossEffSpikeRain::Draw()
 {
-    float t;                                 // $f1
-    float offset[4];                         // sp+224
-    int bAllEnd;                             // s2
-    float rotZ;                              // $f21
-    float rotX;                              // $f20
-    float tpos[4];                           // sp+208
-    float posP[4];                           // sp+192
-    float tposP[4];                          // sp+176
-    float mat[4][4];                         // sp+112
-    int i;                                   // s1
-    SPIKE_T *tbl;                            // s0
-    // TODO
+    SPIKE_T *tbl;
+    int i;
+    float mat[4][4];
+    float tposP[4];
+    float posP[4];
+    float tpos[4];
+    float rotX;
+    float rotZ;
+    int bAllEnd;
+    float offset[4];
+    float t;
+
+    bAllEnd = 1;
+    sceVu0CopyVector( tpos, m_tpos );
+    ccTransPosW2P( tposP, tpos );
+    if ( !ccCheckTarget( m_targetChar ) || m_targetChar->condition.dead != 0 )
+    {
+        tbl = m_spikeTbl;
+        for ( i = 32; i--; tbl++ )
+        {
+            if ( tbl->status != 3 )
+            {
+                tbl->status = 2;
+            }
+        }
+    }
+    i = 32;
+    tbl = m_spikeTbl;
+    while ( i-- )
+    {
+        if ( tbl->status == 3 )
+        {
+            tbl++;
+            continue;
+        }
+        bAllEnd = 0;
+        ccTransPosW2P( posP, tbl->pos );
+        sceVu0UnitMatrix( mat );
+        mat[0][0] = mat[1][1] = mat[2][2] = 0.25f;
+        rotX = atan2( posP[2] - tposP[2], ccGetDist( posP, tposP ) );
+        rotZ = ccGetDirc( posP, tposP );
+        sceVu0RotMatrixX( mat, mat, -PI / 2 );
+        sceVu0RotMatrixX( mat, mat, rotX );
+        sceVu0RotMatrixZ( mat, mat, rotZ );
+        sceVu0TransMatrix( mat, mat, tbl->pos );
+        tbl->spike.SetTransparency( tbl->transparency );
+        ccSetCoordMatrix( &tbl->spike, mat );
+        tbl->spike.Draw();
+        if ( tbl->status == 0 )
+        {
+            if ( tbl->interval-- < 0 )
+            {
+                tbl->interval = 0;
+                tbl->status = 1;
+                if ( i == 31 )
+                {
+                    ccSeOn3DNote( 0x39, tbl->pos, 0x39 );
+                }
+            }
+        }
+        else if ( tbl->status == 1 )
+        {
+            ccTransPosW2P( posP, tbl->pos );
+            if ( ccGetDist3D( posP, tposP ) > 50.0f )
+            {
+                ccVu0ClearVector( offset );
+                offset[0] = 50.0f;
+                sceVu0UnitMatrix( mat );
+                sceVu0RotMatrixY( mat, mat, rotX );
+                sceVu0RotMatrixZ( mat, mat, rotZ );
+                sceVu0RotMatrixZ( mat, mat, -PI / 2 );
+                sceVu0ApplyMatrix( offset, mat, offset );
+                sceVu0AddVector( posP, posP, offset );
+                ccTransPosP2W( tbl->pos, posP );
+            }
+            else
+            {
+                tbl->status = 2;
+                if ( m_funcCB )
+                {
+                    m_funcCB( m_targetChar, tbl->pos, i );
+                }
+            }
+        }
+        else if ( tbl->status == 2 )
+        {
+            t = tbl->transparency - 0.066666667f;
+            if ( t < 0.0f )
+            {
+                t = 0.0f;
+                tbl->status = 3;
+            }
+            tbl->transparency = t;
+        }
+        tbl++;
+    }
+    if ( bAllEnd )
+    {
+        m_bEnabled = 0;
+    }
 }
-#endif
 
 /*
 ================
