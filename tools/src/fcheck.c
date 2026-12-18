@@ -757,15 +757,21 @@ static int ObjStem( const char *objPath, char *u, size_t cap )
     return 1;
 }
 
-/* -U: the object's unit as the function table names it: src/STEM.c when that file exists, else STEM.cpp */
+/* -U: the object's unit as the function table names it: src/STEM.c or src/STEM.CPP (source/sndSYS.CPP) when that
+ * file exists, else STEM.cpp */
 static int ObjUnit( const char *root, const char *objPath, char *unit, size_t cap )
 {
+    static const char *ext[] = { "c", "CPP" };
     char stem[256], path[1024];
     FILE *f;
+    size_t i;
     if ( !ObjStem( objPath, stem, sizeof stem ) ) return 0;
-    snprintf( path, sizeof path, "%s/src/%s.c", root, stem );
-    if ( ( f = fopen( path, "r" ) ) ) { fclose( f ); snprintf( unit, cap, "%s.c", stem ); }
-    else snprintf( unit, cap, "%s.cpp", stem );
+    for ( i = 0; i < sizeof ext / sizeof *ext; i++ )
+    {
+        snprintf( path, sizeof path, "%s/src/%s.%s", root, stem, ext[i] );
+        if ( ( f = fopen( path, "r" ) ) ) { fclose( f ); snprintf( unit, cap, "%s.%s", stem, ext[i] ); return 1; }
+    }
+    snprintf( unit, cap, "%s.cpp", stem );
     return 1;
 }
 

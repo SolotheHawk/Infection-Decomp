@@ -27,8 +27,10 @@ HOSTCC   := gcc
 HOSTFLAGS:= -O2 -Wall -Wextra -Wno-format-truncation
 
 SRCS     := $(shell find src -name '*.cpp' 2>/dev/null)
+# a unit the original tree names with an upper-case extension (source/sndSYS.CPP) keeps it
+USRCS    := $(shell find src -name '*.CPP' 2>/dev/null)
 CSRCS    := $(shell find src -name '*.c' 2>/dev/null)
-OBJS     := $(patsubst src/%.cpp,build/obj/%.o,$(SRCS)) $(patsubst src/%.c,build/obj/%.o,$(CSRCS))
+OBJS     := $(patsubst src/%.cpp,build/obj/%.o,$(SRCS)) $(patsubst src/%.CPP,build/obj/%.o,$(USRCS)) $(patsubst src/%.c,build/obj/%.o,$(CSRCS))
 TOOLS    := tools/build/dwarf1 tools/build/functable tools/build/fcheck tools/build/gate tools/build/rules tools/build/headergen tools/build/globals tools/build/lit tools/build/vptr tools/build/progressmap tools/build/xcheck tools/build/figures tools/build/mwpatch tools/build/stall
 
 .PHONY: all tools clean
@@ -63,6 +65,16 @@ build/parked/%.o: src/%.c config/flags.tsv $(MWCC_EXE) $(EXTRA_STAMP) $(shell fi
 	@mkdir -p $(dir $@)
 	@rm -f $@
 	$(MWCC) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) -DNON_MATCHING $(EXTRA) $< -o $@
+
+build/obj/%.o: src/%.CPP config/flags.tsv $(MWCC_EXE) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
+	@mkdir -p $(dir $@)
+	@rm -f $@
+	$(MWCC) $(CFLAGS) $(call unitflags,$*.CPP) $(EXTRA) $< -o $@
+
+build/parked/%.o: src/%.CPP config/flags.tsv $(MWCC_EXE) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
+	@mkdir -p $(dir $@)
+	@rm -f $@
+	$(MWCC) $(CFLAGS) $(call unitflags,$*.CPP) -DNON_MATCHING $(EXTRA) $< -o $@
 
 # these include dwarf1.c as a library
 tools/build/globals tools/build/headergen tools/build/vptr: tools/src/dwarf1.c

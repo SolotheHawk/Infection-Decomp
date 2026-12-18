@@ -29,7 +29,7 @@ echo "  ($(echo "$cs" | grep -c '  retail only:') functions miss a local retail 
 
 # parked functions that compile byte-exact now (not MATCH-PENDING-marked): candidates for `unpark -a`
 cand=""
-for u in $(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.c' . | sed 's|^\./||' | sort); do
+for u in $(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.CPP' --include='*.c' . | sed 's|^\./||' | sort); do
   o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}
   make -s "$o" >/dev/null 2>&1 || { pfail="$pfail $u"; continue; }
   parked=$(grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | grep -v MATCH-PENDING |

@@ -288,7 +288,7 @@ static void CheckFile( const char *path )
     FILE *f = fopen( path, "r" );
     char raw[MAXLINE], line[MAXLINE], comment[MAXLINE], fn[256] = "";
     int ln = 0, depth = 0, inBlock = 0, inMacro = 0, parked = 0, ifdepth = 0, parkDepth = -1, if0 = 0;
-    int isSource = strstr( path, ".cpp" ) || strstr( path, ".c" );
+    int isSource = strstr( path, ".cpp" ) || strstr( path, ".CPP" ) || strstr( path, ".c" );
     int bannerSeen = 0, allowed = 0;
     int bodyOf = -1, bodyDepth = 0;   /* the type definition whose body is being hashed, and its depth */
     char pendingName[256] = "";

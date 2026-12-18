@@ -6,7 +6,7 @@
 # is listed at the end (`note`): park notes are evidence and go stale when headers move codegen.
 source "$(dirname "$0")/common.sh"
 units=("$@")
-[ ${#units[@]} -gt 0 ] || mapfile -t units < <(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.c' . | sed 's|^\./||' | sort)
+[ ${#units[@]} -gt 0 ] || mapfile -t units < <(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.CPP' --include='*.c' . | sed 's|^\./||' | sort)
 out=build/walls.tsv; : > "$out"
 for u in "${units[@]}"; do
   o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}

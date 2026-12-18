@@ -148,7 +148,7 @@ source/rtownnpc.cpp	-O2	delay 0/15
 source/savedata.cpp	-O2	delay 0/20
 source/sdmng.cpp	-O2,p -inline auto	probe: all 74 compiled functions match; -O2 without ,p fails 32 (loop-exit nops: CheckRightInfo, NewGame, InitSpcParam); without -inline auto 4 differ (ccGetItemName/Price(ccItemList*) inline the (int,int) forms, ccChangeEquipment inlines ccGetEquipmentNum, SetFountain inlines CheckFountain); -O4,p 0 match, -O1 26
 source/skill.cpp	-O2,p -inline auto	matched under -O2: ccSkillCostConsume, ccSkillCostCheck, ccSkillRangeCheck; -inline auto: retail expands ccSkillEntryCheck into ccSkillDamage(ccSkill*)
-source/sndSYS.cpp	-O2,p	-O2,p: rpcInit, rpcInit2, rpcInit3 (retail's delay loops keep their nops only with ,p), ccSndSysWait, initBeforeLoad, initAfterLoad match with it; the file is lowercase so make builds it (the DWARF unit name is source/sndSYS.CPP)
+source/sndSYS.CPP	-O2,p	-O2,p: rpcInit, rpcInit2, rpcInit3 (retail's delay loops keep their nops only with ,p), ccSndSysWait, initBeforeLoad, initAfterLoad match with it
 source/sndlib.cpp	-O2	delay 0/51
 source/snow.cpp	-O2	delay 0/22
 source/sobj.cpp	-O2,p	delay 0/11

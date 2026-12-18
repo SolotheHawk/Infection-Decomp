@@ -61,7 +61,7 @@ keep_if_default_matches() {
 if [ "$1" = -a ]; then
   shift
   units=("$@")
-  [ ${#units[@]} -gt 0 ] || mapfile -t units < <(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.c' . | sed 's|^\./||' | sort)
+  [ ${#units[@]} -gt 0 ] || mapfile -t units < <(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.CPP' --include='*.c' . | sed 's|^\./||' | sort)
   for u in "${units[@]}"; do
     o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}
     make -s tools "$o" >/dev/null 2>&1 || { echo "$u: parked build fails (match -n $u)"; continue; }
