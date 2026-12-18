@@ -2358,7 +2358,6 @@ void _ccSkillModifyCondition( ccChar *creator, ccChar *target, int ID )
 ccSkill::ConditionModifySystem
 ================
 */
-#ifdef NON_MATCHING // 00576c50 ConditionModifySystem__7ccSkillFv OPEN: 5 of 145 words, register/schedule: the clamped n takes a0 where retail gives it v1 (the first operand's register)
 void ccSkill::ConditionModifySystem()
 {
     int n;
@@ -2382,7 +2381,7 @@ void ccSkill::ConditionModifySystem()
                 {
                     n = 0;
                 }
-                creator->SP = n;
+                creator->SetSP( n );
             }
         }
     }
@@ -2400,14 +2399,12 @@ void ccSkill::ConditionModifySystem()
         endFlag = 1;
     }
 }
-#endif
 
 /*
 ================
 ccSkill::HealingSystem
 ================
 */
-#ifdef NON_MATCHING // 00576ea0 HealingSystem__7ccSkillFv OPEN: 5 of 116 words, register/schedule: the clamped n takes a0 where retail gives it v1 (the first operand's register), as in ConditionModifySystem
 void ccSkill::HealingSystem()
 {
     int n;
@@ -2451,7 +2448,7 @@ void ccSkill::HealingSystem()
                 {
                     n = 0;
                 }
-                creator->SP = n;
+                creator->SetSP( n );
             }
             creator->skillID = 0;
             creator->skillStatus = 0;
@@ -2459,14 +2456,12 @@ void ccSkill::HealingSystem()
         endFlag = 1;
     }
 }
-#endif
 
 /*
 ================
 ccSkill::RecoverySystem
 ================
 */
-#ifdef NON_MATCHING // 00577070 RecoverySystem__7ccSkillFv OPEN: 5 of 305 words, register/schedule: the clamped n takes a0 where retail gives it v1, as in HealingSystem
 void ccSkill::RecoverySystem()
 {
     int n;
@@ -2643,7 +2638,7 @@ void ccSkill::RecoverySystem()
                 {
                     n = 0;
                 }
-                creator->SP = n;
+                creator->SetSP( n );
             }
         }
         if ( creator && ( type == 0 || type == 2 ) && ( creator->base->type & 0x5 ) )
@@ -2661,7 +2656,6 @@ void ccSkill::RecoverySystem()
         }
     }
 }
-#endif
 
 /*
 ================

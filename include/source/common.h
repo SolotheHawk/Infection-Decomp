@@ -72,6 +72,9 @@ public:
     // invented name: the skill points left (ccSkill::ConditionModifySystem reads them
     // before it looks up the skill's cost)
     short GetSP() { return SP; }
+    // invented name: stores the skill points left (ccSkill's systems store the clamped cost
+    // through it)
+    void SetSP( int sp ) { SP = sp; }
     // invented name: the condition it shows (setConditionEffect loads it
     // before the constructor's other arguments)
     int GetConditionNum() { return conditionNum; }
