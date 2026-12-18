@@ -2596,32 +2596,198 @@ void ccSkill::ConvergenceSystem()
 ccSkill::UpheavalSystem
 ================
 */
-#ifdef NON_MATCHING // 005787c0 UpheavalSystem__7ccSkillFv
 void ccSkill::UpheavalSystem()
 {
-    short pillarDegTbl[16];                  // sp+240
-    float rr[4];                             // sp+224
-    float pp[4];                             // sp+208
-    float r;                                 // $f21
-    float d;                                 // $f20
-    int p;                                   // fp
-    ccEffect *eff;                           // s2
-    ccParticleGenerator *gp;                 // s4
-    // float pp[4];                             // sp+192 (listed again: an inner block's local of the same name)
-    int sc;                                  // v0
-    int s1;                                  // s4
-    int dmg;                                 // v0
-    int s;                                   // s3
-    int TE;                                  // sp+176
-    int TS;                                  // s2
-    int TC4;                                 // s7
-    int TC3;                                 // s6
-    int TC2;                                 // s1
-    int TC1;                                 // s0
-    int START;                               // a1
-    // TODO
+    int s;
+    int TE;
+    int TS;
+    int TC4;
+    int TC3;
+    int TC2;
+    int TC1;
+    int START;
+
+    START = 20;
+    TC1 = START + 15;
+    TC2 = TC1 + 20;
+    TC3 = TC2 + 20;
+    TC4 = TC3 + 20;
+    TS = 2;
+    TE = 4 + TS + 30;
+    s = 0;
+    if ( count == 0 )
+    {
+        if ( target && ccCheckTarget( target ) )
+        {
+            effMagicAttackSign( target, param->type & 0xfc );
+        }
+        else
+        {
+            endFlag = 1;
+            if ( creator && ( type == 0 || type == 2 ) )
+            {
+                creator->skillID = 0;
+                creator->skillStatus = 0;
+            }
+        }
+        switch ( param->type & 0xfc )
+        {
+        case 4:
+            level = ID - 200;
+            break;
+        case 8:
+            level = ID - 216;
+            break;
+        case 32:
+            level = ID - 248;
+            break;
+        case 128:
+            level = ID - 280;
+            break;
+        }
+    }
+    else if ( count == START )
+    {
+        int s1;
+        ccParticleGenerator *gp;
+        float pp[4];
+
+        switch ( param->type & 0xfc )
+        {
+        case 4:
+            s1 = 144;
+            break;
+        case 8:
+            s1 = 145;
+            break;
+        case 32:
+            s1 = 144;
+            break;
+        case 128:
+            s1 = 146;
+            break;
+        }
+        if ( level >= 3 )
+        {
+            m_effElm = ccUpheavalElementGenerate( this, level );
+        }
+        gp = new ccParticleGenerator( &particleGeneratorTbl[s1], 0, 0, 0, 0 );
+        ccVu0ZeroVector( pp );
+        pp[2] = 40.0f;
+        sceVu0CopyVector( gp->offset, pp );
+        sceVu0CopyVector( gp->pos, tPos );
+        startParticleGenerator( gp );
+    }
+    if ( level > 0 )
+    {
+        if ( count == TC1 || count == TC1 + TS || count == TC1 + TS + TS || count == TC1 + TS + TS + TS )
+        {
+            s = ( count - TC1 ) / 2 + 1;
+        }
+    }
+    if ( level > 1 )
+    {
+        if ( count == TC2 || count == TC2 + TS || count == TC2 + TS + TS || count == TC2 + TS + TS + TS )
+        {
+            s = ( count - TC2 ) / 2 + 5;
+        }
+    }
+    if ( level > 2 )
+    {
+        if ( count == TC3 || count == TC3 + TS || count == TC3 + TS + TS || count == TC3 + TS + TS + TS )
+        {
+            s = ( count - TC3 ) / 2 + 9;
+        }
+    }
+    if ( level > 3 )
+    {
+        if ( count == TC4 || count == TC4 + TS || count == TC4 + TS + TS || count == TC4 + TS + TS + TS )
+        {
+            s = ( count - TC4 ) / 2 + 13;
+        }
+    }
+    if ( level < 3 && s )
+    {
+        short pillarDegTbl[16] = { 0, -32768, 16384, -16384, 24576, -8192, 8192, -24576, -16384, 16384, 0, -32768, 8192, -24576, 24576, -8192 };
+        float rr[4];
+        float pp[4];
+        float r;
+        float d;
+        int p;
+        ccEffect *eff;
+        int sc;
+
+        switch ( param->type & 0xfc )
+        {
+        case 4:
+            sc = s % 4;
+            p = sc + 29;
+            break;
+        case 8:
+            sc = s % 4;
+            p = sc + 33;
+            break;
+        case 32:
+            sc = s % 4;
+            p = sc + 37;
+            break;
+        case 128:
+            p = 41;
+            break;
+        }
+        eff = ccNewEffect( p );
+        if ( eff )
+        {
+            eff->lifeTime = 80;
+            if ( s < 5 )
+            {
+                r = 150.0f;
+            }
+            else if ( s < 9 )
+            {
+                r = 200.0f;
+            }
+            else if ( s < 13 )
+            {
+                r = 300.0f;
+            }
+            else
+            {
+                r = 400.0f;
+            }
+            d = DEG2RAD( pillarDegTbl[s - 1] );
+            sceVu0CopyVector( pp, tPos );
+            pp[0] += r * cosf( d );
+            pp[1] += r * sinf( d );
+            sceVu0CopyVector( eff->offset, pp );
+            ccVu0ZeroVector( rr );
+            rr[2] = DEG2RAD( (short)( RAD2DEG( d ) + 32767 + 16385 ) );
+            sceVu0CopyVector( eff->rot, rr );
+            ( (ccClump *)eff->effPtr )->SetFogSw( 1 );
+        }
+    }
+    if ( ( level < 3 && count == TC1 + 14 ) || ( level == 2 && count == TC2 + 14 ) )
+    {
+        int dmg;
+
+        dmg = ccSkillDamage2( creator, target, tPos, tType, acFlag, ID );
+        ccSeOn3DNote( 56, tPos, 67 );
+        if ( checkCameraShakeRange( tPos ) )
+        {
+            cameraShake( 0, 2, 10, 0 );
+        }
+    }
+    if ( count == TC1 && creator && ( type == 0 || type == 2 ) )
+    {
+        creator->skillID = 0;
+        creator->skillStatus = 0;
+    }
+    if ( ( level == 1 && count == TC1 + TE ) || ( level == 2 && count == TC2 + TE ) || ( level >= 3 && m_effElm && m_effElm->m_delFlag ) )
+    {
+        holdFlag = 0;
+        endFlag = 1;
+    }
 }
-#endif
 
 /*
 ================
