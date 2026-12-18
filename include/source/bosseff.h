@@ -63,6 +63,7 @@ public:
     int m_actCount;                              // 0x04
     int m_actProccess;                           // 0x08
 
+    virtual void Draw() = 0;
     virtual ~ccIBossEff();
 };
 
@@ -83,6 +84,9 @@ public:
     int m_enabled;                               // 0x24
     int m_exit;                                  // 0x28
     void (*m_func)(float *, float *, unsigned int *); // 0x2c
+
+    // invented: retail's ccBossEffManager destructor expands it (defined in bosseff.cpp)
+    ~ccBossBlur();
 };
 // invented names: the blur's switch-on, parameter callback, color and scale
 static inline void ccStartBossBlur( ccBossBlur *blur )
@@ -546,6 +550,8 @@ public:
 class ccBossEffPhotonShot : public ccIBossEff
 {   // size 0x160
 public:
+    // retail has no vtable for it: it is only ever a member of PHOTON_T, never constructed
+    virtual void Draw();
     float m_pos[4];                              // 0x10
     float m_tpos[4];                             // 0x20
     float m_velocity[4];                         // 0x30

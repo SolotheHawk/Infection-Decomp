@@ -1,0 +1,3376 @@
+// bosseff.cpp -- TODO: one-line purpose
+
+#include "source/bosseff.h"
+#include "source/calc.h"
+#include "source/effect2.h"
+#include "source/gamectrl.h"
+#include "source/party.h"
+#include "source/world_man.h"
+#include "system/syslayer.h"
+#include <math.h>
+
+// the blur's destructor, expanded where the manager is destroyed
+inline ccBossBlur::~ccBossBlur()
+{
+    delete m_defLayer;
+    delete m_bs;
+}
+
+/*
+================
+ccBoss03BlurParamCB
+================
+*/
+void ccBoss03BlurParamCB( float *s, float *r, unsigned int *abgr )
+{
+    static float blurRad = 0.0f;
+
+    blurRad += 0.10471976f;
+    if ( blurRad > fPI )
+    {
+        blurRad -= 6.2831855f;
+    }
+    *s = sinf( blurRad ) * 0.01f + 1.0f;
+    *r = sinf( blurRad ) / 1800.0f * fPI;
+    *abgr = 0x48808080;
+}
+
+/*
+================
+ccBossBlur::Main
+================
+*/
+void ccBossBlur::Main()
+{
+    int scaleEnd;
+    int rotEnd;
+
+    if ( m_exit == 0 )
+    {
+        if ( m_func && m_enabled )
+        {
+            m_func( &m_scale, &m_rot, &m_abgr );
+        }
+        if ( m_enabled == 0 )
+        {
+            scaleEnd = 0;
+            rotEnd = 0;
+            if ( m_endScale < 1.0f )
+            {
+                m_scale += ( 1.0f - m_endScale ) / 30.0f;
+                if ( m_scale > 1.0f )
+                {
+                    m_scale = 1.0f;
+                    scaleEnd = 1;
+                }
+            }
+            else
+            {
+                m_scale -= ( m_endScale - 1.0f ) / 30.0f;
+                if ( m_scale < 1.0f )
+                {
+                    m_scale = 1.0f;
+                    scaleEnd = 1;
+                }
+            }
+            m_rot += -m_endRot / 30.0f;
+            if ( m_endRot < 0.0f && m_rot > 0.0f )
+            {
+                m_rot = 0.0f;
+                rotEnd = 1;
+            }
+            else if ( m_endRot > 0.0f && m_rot < 0.0f )
+            {
+                m_rot = 0.0f;
+                rotEnd = 1;
+            }
+            if ( scaleEnd && rotEnd )
+            {
+                m_exit = 1;
+            }
+        }
+        m_bs->SetReflex( m_scale, m_rot, m_abgr );
+        m_bs->MakePacket( m_setLayer );
+    }
+}
+
+/*
+================
+ccThBossEffectDelete
+================
+*/
+void ccThBossEffectDelete( void *t )
+{
+    delete (ccBossEffManager *)t;
+    _g_bossEffManager = 0;
+}
+
+/*
+================
+ccThBossEffect
+================
+*/
+#ifdef NON_MATCHING // 00461410 ccThBossEffect__FPv OPEN: 5 of 30 words, register/schedule: retail loads _g_bossEffManager into v1 before the func address and stores tmng last
+void ccThBossEffect( void *data )
+{
+    ccTscb *tsm;
+
+    tsm = (ccTscb *)data;
+    _g_bossEffManager = new ccBossEffManager;
+    tsm->name = "BOSS EFFECT";
+    tsm->func = ccThBossEffectDelete;
+    tsm->tmng = _g_bossEffManager;
+    while ( 1 )
+    {
+        tsm->Breath( 1 );
+        _g_bossEffManager->Draw();
+    }
+}
+#endif
+
+/*
+================
+ccGetBossEffAdrs
+================
+*/
+ccIBossEff *ccGetBossEffAdrs( int n )
+{
+    return _g_bossEffManager->m_effTbl[n];
+}
+
+/*
+================
+ccBossEffManager::ccBossEffManager
+================
+*/
+#ifdef NON_MATCHING // 004614b0 __ct__16ccBossEffManagerFv OPEN: 5 of 99 words, register/schedule: retail stores m_defLayer in both arms of the null test (v0 for the zero case)
+ccBossEffManager::ccBossEffManager()
+{
+    int i;
+
+    m_blur.m_defLayer = new ccLayer;
+    m_blur.m_defLayer->Init( 200, sysLayer.view );
+    if ( m_blur.m_defLayer == 0 )
+    {
+        m_blur.m_setLayer = 0;
+    }
+    else
+    {
+        m_blur.m_setLayer = m_blur.m_defLayer;
+    }
+    m_blur.m_bs = new ccBufferSampling;
+    m_blur.m_scale = 1.01f;
+    m_blur.m_rot = 0.0f;
+    m_blur.m_abgr = 0x40808080;
+    m_blur.m_func = 0;
+    m_blur.m_enabled = 0;
+    m_blur.m_endScale = m_blur.m_scale;
+    m_blur.m_endRot = m_blur.m_rot;
+    m_blur.m_endAbgr = m_blur.m_abgr;
+    m_bInitialized = 0;
+    for ( i = 0; i < 1024; i++ )
+    {
+        m_effTbl[i] = 0;
+    }
+    m_cinema = 0;
+    m_cinema = new ccBossEffCinemaFade( 0 );
+    Init();
+}
+#endif
+
+/*
+================
+ccBossEffManager::~ccBossEffManager
+================
+*/
+ccBossEffManager::~ccBossEffManager()
+{
+    Release();
+    delete m_cinema;
+}
+
+/*
+================
+ccBossEffManager::Init
+================
+*/
+void ccBossEffManager::Init()
+{
+    int i;
+
+    Release();
+    m_bInitialized = 1;
+    for ( i = 0; i < 1024; i++ )
+    {
+        m_effTbl[i] = 0;
+    }
+}
+
+/*
+================
+ccBossEffManager::Draw
+================
+*/
+void ccBossEffManager::Draw()
+{
+    ccIBossEff *eff;
+    int i;
+    ccIBossEff * *tbl;
+
+    tbl = m_effTbl;
+    worldman->SetActiveLayer( 3 );
+    for ( i = 0; i < 1024; i++ )
+    {
+        eff = tbl[i];
+        if ( eff )
+        {
+            if ( !eff->m_bEnabled )
+            {
+                delete eff;
+                tbl[i] = 0;
+            }
+            else
+            {
+                eff->Draw();
+            }
+        }
+    }
+    worldman->SetActiveLayer( 5 );
+    m_blur.Main();
+    m_cinema->Draw();
+}
+
+/*
+================
+ccBossEffManager::OnCinemaMode
+================
+*/
+void ccBossEffManager::OnCinemaMode( int skillID )
+{
+    int mode;
+
+    mode = m_cinema->CineMode;
+    if ( mode != 2 && mode != 3 && mode != 1 && !checkPartyAnnihilation() && !compulsionGameOver )
+    {
+        m_cinema->CinemaOn( skillID );
+    }
+}
+
+/*
+================
+ccBossEffManager::OffCinemaMode
+================
+*/
+void ccBossEffManager::OffCinemaMode()
+{
+    int mode;
+
+    mode = m_cinema->CineMode;
+    if ( mode != 4 && mode != 5 && mode != 0 )
+    {
+        m_cinema->CinemaOff();
+    }
+}
+
+/*
+================
+ccBossEffManager::Release
+================
+*/
+void ccBossEffManager::Release()
+{
+    if ( m_bInitialized == 1 )
+    {
+        DeleteAllEffects();
+    }
+    m_bInitialized = 0;
+}
+
+/*
+================
+ccBossEffManager::DeleteAllEffects
+================
+*/
+void ccBossEffManager::DeleteAllEffects()
+{
+    int i;
+    ccIBossEff * *tbl;
+
+    tbl = m_effTbl;
+    for ( i = 0; i < 1024; i++ )
+    {
+        if ( tbl[i] )
+        {
+            delete tbl[i];
+        }
+        tbl[i] = 0;
+    }
+}
+
+/*
+================
+ccBossEffManager::IsEnabledEffect
+================
+*/
+unsigned char ccBossEffManager::IsEnabledEffect( ccIBossEff *eff )
+{
+    if ( !eff )
+    {
+        return 0;
+    }
+    if ( IsValidAdrs( eff ) && eff->m_bEnabled )
+    {
+        return 1;
+    }
+    return 0;
+}
+
+/*
+================
+ccBossEffManager::IsValidAdrs
+================
+*/
+unsigned char ccBossEffManager::IsValidAdrs( ccIBossEff *eff )
+{
+    int i;
+    ccIBossEff * *tbl;
+
+    tbl = m_effTbl;
+    if ( !eff )
+    {
+        return 0;
+    }
+    for ( i = 0; i < 1024; i++ )
+    {
+        if ( tbl[i] == eff )
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/*
+================
+ccEffSamonRing::~ccEffSamonRing
+================
+*/
+#ifdef NON_MATCHING // 00461b40 __dt__14ccEffSamonRingFv
+ccEffSamonRing::~ccEffSamonRing()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffSamonRing::SetModel
+================
+*/
+#ifdef NON_MATCHING // 00461bd0 SetModel__14ccEffSamonRingFi
+void ccEffSamonRing::SetModel( int Mode )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffSamonRing::ccEffSamonRing
+================
+*/
+#ifdef NON_MATCHING // 00462430 __ct__14ccEffSamonRingFPfPfPfi
+ccEffSamonRing::ccEffSamonRing( float *VP, float *VR, float *VS, int Mode )
+{
+    ccClutChunk *old;                        // v0
+    ccClutChunk *tempChunk;                  // v0
+    int ClutFlg;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffSamonRing::Draw
+================
+*/
+#ifdef NON_MATCHING // 00462660 Draw__14ccEffSamonRingFv
+void ccEffSamonRing::Draw()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffSamonRing::BurstScale
+================
+*/
+#ifdef NON_MATCHING // 00462750 BurstScale__14ccEffSamonRingFPf
+void ccEffSamonRing::BurstScale( float *scale )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffSamonRing::BurstTransparency
+================
+*/
+void ccEffSamonRing::BurstTransparency( float trans )
+{
+    Tpoint = trans;
+}
+
+/*
+================
+ccEffSamonRing::SetPosRot
+================
+*/
+#ifdef NON_MATCHING // 00462790 SetPosRot__14ccEffSamonRingFPfPf
+void ccEffSamonRing::SetPosRot( float *pos, float *rot )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffIceMissile::~ccBossEffIceMissile
+================
+*/
+#ifdef NON_MATCHING // 004627e0 __dt__19ccBossEffIceMissileFv
+ccBossEffIceMissile::~ccBossEffIceMissile()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffIceMissile::ccBossEffIceMissile
+================
+*/
+#ifdef NON_MATCHING // 004628c0 __ct__19ccBossEffIceMissileFPA4_fiPFPfi_iP9ccBossCam
+ccBossEffIceMissile::ccBossEffIceMissile( float (*vec)[4], int ModelFlg, int (*func)(float *, int), ccBossCam *Cam )
+{
+    int i;                                   // s0
+    ccObj *obj;                              // s2
+    ccClutChunk *clut;                       // s1
+    char buff[32];                           // sp+112
+    char * cltTbl[4];                        // sp+96
+    char * nameTbl[4];                       // sp+80
+    char *CMPSTR;                            // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffIceMissile::Draw
+================
+*/
+#ifdef NON_MATCHING // 00462d00 Draw__19ccBossEffIceMissileFv
+void ccBossEffIceMissile::Draw()
+{
+    ccParticleGenerator *gp3;                // s0
+    ccParticleGenerator *gp2;                // s0
+    ccParticleGenerator *gp;                 // s0
+    int no;                                  // a2
+    float Tpoint;                            // $f20
+    float Spoint;                            // $f21
+    float tempScale2[4];                     // sp+128
+    float tempScale[4];                      // sp+112
+    float tempRot[4];                        // sp+96
+    float TPosP[4];                          // sp+80
+    float PosP[4];                           // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffIceMissile::Spline
+================
+*/
+#ifdef NON_MATCHING // 004633d0 Spline__19ccBossEffIceMissileFv
+void ccBossEffIceMissile::Spline()
+{
+    float T;                                 // $f1
+    float b4;                                // $f5
+    float b3;                                // $f4
+    float b2;                                // $f3
+    float b1;                                // $f2
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLightningMissile::~ccBossEffLightningMissile
+================
+*/
+#ifdef NON_MATCHING // 004634a0 __dt__25ccBossEffLightningMissileFv
+ccBossEffLightningMissile::~ccBossEffLightningMissile()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLightningMissile::ccBossEffLightningMissile
+================
+*/
+#ifdef NON_MATCHING // 00463560 __ct__25ccBossEffLightningMissileFPA4_fiPFPfi_iP9ccBossCam
+ccBossEffLightningMissile::ccBossEffLightningMissile( float (*vec)[4], int ModelFlg, int (*func)(float *, int), ccBossCam *Cam )
+{
+    char *ANMSTR;                            // v0
+    char *CMPSTR;                            // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLightningMissile::Draw
+================
+*/
+#ifdef NON_MATCHING // 004638e0 Draw__25ccBossEffLightningMissileFv
+void ccBossEffLightningMissile::Draw()
+{
+    ccParticleGenerator *gp3;                // s1
+    ccParticleGenerator *gp2;                // s1
+    ccParticleGenerator *gp;                 // s1
+    float Tpoint;                            // $f20
+    float Spoint;                            // sp+128
+    float Tscale[4];                         // sp+112
+    float tempRot[4];                        // sp+96
+    float TPosP[4];                          // sp+80
+    float PosP[4];                           // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLightningMissile::Spline
+================
+*/
+#ifdef NON_MATCHING // 00463cf0 Spline__25ccBossEffLightningMissileFv
+void ccBossEffLightningMissile::Spline()
+{
+    float T;                                 // $f1
+    float b4;                                // $f5
+    float b3;                                // $f4
+    float b2;                                // $f3
+    float b1;                                // $f2
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffExplode::ccBossEffExplode
+================
+*/
+#ifdef NON_MATCHING // 00463dc0 __ct__16ccBossEffExplodeFPf
+ccBossEffExplode::ccBossEffExplode( float *p )
+{
+    ccParticleGenerator *gp2;                // s0
+    ccParticleGenerator *gp;                 // s0
+    float offset[4];                         // sp+64
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffExplode::~ccBossEffExplode
+================
+*/
+#ifdef NON_MATCHING // 00464040 __dt__16ccBossEffExplodeFv
+ccBossEffExplode::~ccBossEffExplode()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffExplode::Draw
+================
+*/
+#ifdef NON_MATCHING // 004640e0 Draw__16ccBossEffExplodeFv
+void ccBossEffExplode::Draw()
+{
+    float s[4];                              // sp+64
+    float dirc[4];                           // sp+48
+    int aws;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffBlazeMissile::~ccBossEffBlazeMissile
+================
+*/
+#ifdef NON_MATCHING // 00464250 __dt__21ccBossEffBlazeMissileFv
+ccBossEffBlazeMissile::~ccBossEffBlazeMissile()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffBlazeMissile::ccBossEffBlazeMissile
+================
+*/
+#ifdef NON_MATCHING // 00464310 __ct__21ccBossEffBlazeMissileFPA4_fiPFPfi_iP9ccBossCam
+ccBossEffBlazeMissile::ccBossEffBlazeMissile( float (*vec)[4], int ModelFlg, int (*func)(float *, int), ccBossCam *Cam )
+{
+    char *CMPSTR;                            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffBlazeMissile::Draw
+================
+*/
+#ifdef NON_MATCHING // 00464660 Draw__21ccBossEffBlazeMissileFv
+void ccBossEffBlazeMissile::Draw()
+{
+    ccParticleGenerator *gp5;                // s0
+    ccParticleGenerator *gp4;                // s0
+    ccParticleGenerator *gp3;                // s0
+    ccParticleGenerator *gp2;                // s0
+    ccParticleGenerator *gp;                 // s0
+    int no;                                  // a2
+    int anmFlg;                              // s0
+    float Tpoint;                            // $f20
+    float Spoint;                            // $f21
+    float Tscale[4];                         // sp+112
+    float tempRot[4];                        // sp+96
+    float TPosP[4];                          // sp+80
+    float PosP[4];                           // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffBlazeMissile::Spline
+================
+*/
+#ifdef NON_MATCHING // 00464cd0 Spline__21ccBossEffBlazeMissileFv
+void ccBossEffBlazeMissile::Spline()
+{
+    float T;                                 // $f1
+    float b4;                                // $f5
+    float b3;                                // $f4
+    float b2;                                // $f3
+    float b1;                                // $f2
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMeteoriteMissile::~ccBossEffMeteoriteMissile
+================
+*/
+#ifdef NON_MATCHING // 00464da0 __dt__25ccBossEffMeteoriteMissileFv
+ccBossEffMeteoriteMissile::~ccBossEffMeteoriteMissile()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMeteoriteMissile::ccBossEffMeteoriteMissile
+================
+*/
+#ifdef NON_MATCHING // 00464ed0 __ct__25ccBossEffMeteoriteMissileFPA4_ffiiPFPf_iP9ccBossCam
+ccBossEffMeteoriteMissile::ccBossEffMeteoriteMissile( float (*POS)[4], float range, int IN, int OUT, int (*func)(float *), ccBossCam *Cam )
+{
+    float Xrot;                              // $f20
+    float rndRange;                          // $f20
+    float mat[4][4];                         // sp+80
+    int no;                                  // s0
+    char *CMPSTR;                            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMeteoriteMissile::Draw
+================
+*/
+#ifdef NON_MATCHING // 00465770 Draw__25ccBossEffMeteoriteMissileFv
+void ccBossEffMeteoriteMissile::Draw()
+{
+    float dmy[4];                            // sp+160
+    int v;                                   // s2
+    float rot[4];                            // sp+144
+    ccParticleGenerator *killgp3;            // v0
+    ccParticleGenerator *killgp2;            // v0
+    ccParticleGenerator *killgp;             // v0
+    ccParticleGenerator *gp;                 // s1
+    float Tpoint;                            // sp+176
+    float Spoint;                            // sp+176
+    int no;                                  // s0
+    float Tscale[4];                         // sp+128
+    float tempRot[4];                        // sp+112
+    float TPosP[4];                          // sp+96
+    float PosP[4];                           // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMeteoriteMissile::Spline
+================
+*/
+#ifdef NON_MATCHING // 00465d50 Spline__25ccBossEffMeteoriteMissileFPfPfPfPfPff
+void ccBossEffMeteoriteMissile::Spline( float *Pos, float *Vec1, float *Vec2, float *Vec3, float *Vec4, float t )
+{
+    float T;                                 // $f1
+    float b4;                                // $f5
+    float b3;                                // $f4
+    float b2;                                // $f3
+    float b1;                                // $f2
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunderbolt::~ccBossEffThunderbolt
+================
+*/
+#ifdef NON_MATCHING // 00465e20 __dt__20ccBossEffThunderboltFv
+ccBossEffThunderbolt::~ccBossEffThunderbolt()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunderbolt::ccBossEffThunderbolt
+================
+*/
+#ifdef NON_MATCHING // 00465ec0 __ct__20ccBossEffThunderboltFPfiisP11ThunderData
+ccBossEffThunderbolt::ccBossEffThunderbolt( float *vec, int SetTime, int Ran, short num, ThunderData *dat )
+{
+    ccClutChunk *old;                        // v0
+    ccClutChunk *tempChunk;                  // s1
+    char *PlaStr;                            // v0
+    char *CmpStr;                            // s2
+    char *CLUTSTR;                           // s1
+    char *CLUT;                              // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunderbolt::UnitPoint
+================
+*/
+#ifdef NON_MATCHING // 00466240 UnitPoint__20ccBossEffThunderboltFv
+void ccBossEffThunderbolt::UnitPoint()
+{
+    float mat[4][4];                         // sp+64
+    float B;                                 // $f20
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunderbolt::SetBreakPoint
+================
+*/
+#ifdef NON_MATCHING // 00466380 SetBreakPoint__20ccBossEffThunderboltFv
+void ccBossEffThunderbolt::SetBreakPoint()
+{
+    int i;                                   // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunderbolt::Draw
+================
+*/
+#ifdef NON_MATCHING // 00466410 Draw__20ccBossEffThunderboltFv
+void ccBossEffThunderbolt::Draw()
+{
+    ccParticleGenerator *gp2;                // s0
+    ccParticleGenerator *gp;                 // s0
+    int scale;                               // s2
+    float TestMat[4][4];                     // sp+400
+    float ModelMat[4][4];                    // sp+336
+    float Mat[4][4];                         // sp+272
+    float NextMat[4][4];                     // sp+208
+    float Rot;                               // $f23
+    float ZRot;                              // sp+464
+    float YRot;                              // sp+464
+    float XRot;                              // $f22
+    float range;                             // $f21
+    float ModelRange;                        // $f20
+    float VecRot[4];                         // sp+192
+    float VecScale[4];                       // sp+176
+    float NewPos[4];                         // sp+160
+    float tempSpotNew[4];                    // sp+144
+    float tempSpot[4];                       // sp+128
+    float temp[4];                           // sp+112
+    int i;                                   // s1
+    int tempBre;                             // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLight::ccBossEffLight
+================
+*/
+#ifdef NON_MATCHING // 00466a30 __ct__14ccBossEffLightFPfiii
+ccBossEffLight::ccBossEffLight( float *vec, int setmode, int settime, int setdelay )
+{
+    float tempMatrix[4][4];                  // sp+160
+    float Matrix[4][4];                      // sp+96
+    float amb[4];                            // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLight::~ccBossEffLight
+================
+*/
+#ifdef NON_MATCHING // 00466cc0 __dt__14ccBossEffLightFv
+ccBossEffLight::~ccBossEffLight()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLight::Draw
+================
+*/
+#ifdef NON_MATCHING // 00466df0 Draw__14ccBossEffLightFv
+void ccBossEffLight::Draw()
+{
+    float tempVec[4];                        // sp+176
+    float tempMatrix[4][4];                  // sp+112
+    float Matrix[4][4];                      // sp+48
+    float color;                             // sp+192
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMagicalBall::~ccBossEffMagicalBall
+================
+*/
+#ifdef NON_MATCHING // 004675a0 __dt__20ccBossEffMagicalBallFv
+ccBossEffMagicalBall::~ccBossEffMagicalBall()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMagicalBall::InitData
+================
+*/
+#ifdef NON_MATCHING // 00467710 InitData__20ccBossEffMagicalBallFfPfP10ccBossBlurPFPfi_i
+void ccBossEffMagicalBall::InitData( float ran, float *Setpos, ccBossBlur *pblur, int (*func)(float *, int) )
+{
+    int n;                                   // s0
+    char *ClutStr;                           // s4
+    char *PlaStr;                            // s3
+    char *CmpStr;                            // v0
+    char *AnmStr;                            // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMagicalBall::Draw
+================
+*/
+#ifdef NON_MATCHING // 00467aa0 Draw__20ccBossEffMagicalBallFv
+void ccBossEffMagicalBall::Draw()
+{
+    ccParticleGenerator *gp;                 // v0
+    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
+    float trans;                             // sp+80
+    int n;                                   // s0
+    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMagicalBall::DrawPlasma
+================
+*/
+#ifdef NON_MATCHING // 00468380 DrawPlasma__20ccBossEffMagicalBallFv
+void ccBossEffMagicalBall::DrawPlasma()
+{
+    int nrot;                                // a1
+    float Mat2[4][4];                        // sp+176
+    float Mat[4][4];                         // sp+112
+    float PlPos2[4];                         // sp+96
+    float Dammy[4];                          // sp+80
+    float SubScale[4];                       // sp+64
+    float PlPos[4];                          // sp+48
+    int c;                                   // v1
+    int n;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMagicalBall::SetSpPoint
+================
+*/
+#ifdef NON_MATCHING // 00468850 SetSpPoint__20ccBossEffMagicalBallFv
+void ccBossEffMagicalBall::SetSpPoint()
+{
+    float Mat[4][4];                         // sp+48
+    int n;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMagicalBall::Spline
+================
+*/
+#ifdef NON_MATCHING // 00468dc0 Spline__20ccBossEffMagicalBallFPfPfPfPfPff
+void ccBossEffMagicalBall::Spline( float *pos, float *p1, float *p2, float *p3, float *p4, float time )
+{
+    float T2;                                // sp
+    float T3;                                // $f1
+    float b4;                                // $f5
+    float b3;                                // $f4
+    float b2;                                // $f3
+    float b1;                                // $f2
+    // TODO
+}
+#endif
+
+/*
+================
+HellSpecialExpress::Clear
+================
+*/
+#ifdef NON_MATCHING // 00468ed0 Clear__18HellSpecialExpressFv
+void HellSpecialExpress::Clear()
+{
+    int n;                                   // a1
+    // TODO
+}
+#endif
+
+/*
+================
+HellSpecialExpress::Init
+================
+*/
+#ifdef NON_MATCHING // 00468f90 Init__18HellSpecialExpressFPfP9HeDataSet
+void HellSpecialExpress::Init( float *pos, HeDataSet *dataSet )
+{
+    ccClutChunk *OldClt;                     // v0
+    ccClutChunk *NewClt;                     // s0
+    float REflg;                             // $f21
+    float Rot;                               // $f20
+    float tmpMat[4][4];                      // sp+112
+    float tmpRot[4];                         // sp+96
+    float tmpPos[4];                         // sp+80
+    int n;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+HellSpecialExpress::~HellSpecialExpress
+================
+*/
+#ifdef NON_MATCHING // 004698c0 __dt__18HellSpecialExpressFv
+HellSpecialExpress::~HellSpecialExpress()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+HellSpecialExpress::HellStartScene
+================
+*/
+#ifdef NON_MATCHING // 00469950 HellStartScene__18HellSpecialExpressFv
+int HellSpecialExpress::HellStartScene()
+{
+    ccParticleGenerator *gp;                 // s0
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    float damy[4];                           // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+HellSpecialExpress::Draw
+================
+*/
+#ifdef NON_MATCHING // 00469bd0 Draw__18HellSpecialExpressFv
+void HellSpecialExpress::Draw()
+{
+    int n;                                   // s1
+    ccParticleGenerator *gp;                 // s1
+    // ccParticleGenerator *gp;                 // s1 (listed again: an inner block's local of the same name)
+    int num;                                 // s0
+    float damy[4];                           // sp+64
+    float scale;                             // sp+80
+    unsigned int abgr;                       // v0
+    // TODO
+}
+#endif
+
+/*
+================
+HellSpecialExpress::Spline
+================
+*/
+#ifdef NON_MATCHING // 0046a2c0 Spline__18HellSpecialExpressFPfPfPfPfPff
+void HellSpecialExpress::Spline( float *pos, float *p1, float *p2, float *p3, float *p4, float time )
+{
+    float T2;                                // sp
+    float T3;                                // $f1
+    float b4;                                // $f5
+    float b3;                                // $f4
+    float b2;                                // $f3
+    float b1;                                // $f2
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffDead::~ccBossEffDead
+================
+*/
+#ifdef NON_MATCHING // 0046a3d0 __dt__13ccBossEffDeadFv
+ccBossEffDead::~ccBossEffDead()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffDead::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046a440 Draw__13ccBossEffDeadFv
+void ccBossEffDead::Draw()
+{
+    ccParticleGenerator *gp;                 // v0
+    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffCinemaFade::ccBossEffCinemaFade
+================
+*/
+#ifdef NON_MATCHING // 0046a7e0 __ct__19ccBossEffCinemaFadeFP13CinemaDataSet
+ccBossEffCinemaFade::ccBossEffCinemaFade( CinemaDataSet *Data )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffCinemaFade::SetupSkillName
+================
+*/
+#ifdef NON_MATCHING // 0046a8c0 SetupSkillName__19ccBossEffCinemaFadeFP17CINEMASKILLNAME_T
+void ccBossEffCinemaFade::SetupSkillName( CINEMASKILLNAME_T *c )
+{
+    int field;                               // v0
+    char *ccsName;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffCinemaFade::CinemaOn
+================
+*/
+#ifdef NON_MATCHING // 0046a9b0 CinemaOn__19ccBossEffCinemaFadeFi
+void ccBossEffCinemaFade::CinemaOn( int skillID )
+{
+    CINEMASKILLNAME_T *c;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffCinemaFade::CinemaOff
+================
+*/
+void ccBossEffCinemaFade::CinemaOff()
+{
+    CineMode = 4;
+}
+
+/*
+================
+ccBossEffCinemaFade::Init
+================
+*/
+#ifdef NON_MATCHING // 0046aa80 Init__19ccBossEffCinemaFadeFP13CinemaDataSet
+void ccBossEffCinemaFade::Init( CinemaDataSet * )
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffCinemaFade::Clear
+================
+*/
+void ccBossEffCinemaFade::Clear()
+{
+    m_layer = 0;
+    scfade = 0;
+    CineMode = 0;
+    CinemaHight = 0;
+}
+
+/*
+================
+ccBossEffCinemaFade::~ccBossEffCinemaFade
+================
+*/
+#ifdef NON_MATCHING // 0046ac40 __dt__19ccBossEffCinemaFadeFv
+ccBossEffCinemaFade::~ccBossEffCinemaFade()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffCinemaFade::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046ad10 Draw__19ccBossEffCinemaFadeFv
+void ccBossEffCinemaFade::Draw()
+{
+    int i;                                   // s0
+    float t;                                 // sp+48
+    // float t;                                 // sp+48 (listed again: an inner block's local of the same name)
+    int Color;                               // v0
+    int flg;                                 // s0
+    ccMask *n;                               // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffWaveShock::~ccBossEffWaveShock
+================
+*/
+#ifdef NON_MATCHING // 0046b360 __dt__18ccBossEffWaveShockFv
+ccBossEffWaveShock::~ccBossEffWaveShock()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffWaveShock::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046b3f0 Draw__18ccBossEffWaveShockFv
+void ccBossEffWaveShock::Draw()
+{
+    int ret;                                 // v0
+    float s[4];                              // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffNeedle::ccBossEffNeedle
+================
+*/
+#ifdef NON_MATCHING // 0046b4a0 __ct__15ccBossEffNeedleFPffffisss
+ccBossEffNeedle::ccBossEffNeedle( float *p, float l, float v, float a, int n, short t1, short t2, short  )
+{
+    ccStream *ccsc;                          // s2
+    float dirc[4];                           // sp+128
+    NEEDLE_T *ndl;                           // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffNeedle::~ccBossEffNeedle
+================
+*/
+#ifdef NON_MATCHING // 0046b710 __dt__15ccBossEffNeedleFv
+ccBossEffNeedle::~ccBossEffNeedle()
+{
+    int i;                                   // s4
+    int nmax;                                // s3
+    NEEDLE_T *ndl;                           // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffNeedle::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046b7f0 Draw__15ccBossEffNeedleFv
+void ccBossEffNeedle::Draw()
+{
+    short t2;                                // s5
+    float len;                               // $f23
+    float t3;                                // $f22
+    float t1;                                // $f21
+    float alpha;                             // $f20
+    float mat[4][4];                         // sp+128
+    NEEDLE_T *ndl;                           // s2
+    int nmax;                                // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMeteoSworm::ccBossEffMeteoSworm
+================
+*/
+#ifdef NON_MATCHING // 0046baf0 __ct__19ccBossEffMeteoSwormFPfPfiffPA4_f
+ccBossEffMeteoSworm::ccBossEffMeteoSworm( float *sp, float *ep, int n, float radius, float v, float (*syncPos)[4] )
+{
+    ccOmniLight *light;                      // s0
+    float mat[4][4];                         // sp+208
+    METEO_T *meteo;                          // s1
+    int i;                                   // s0
+    float offset[4];                         // sp+192
+    float tpos[4];                           // sp+176
+    float tposP[4];                          // sp+160
+    float posP[4];                           // sp+144
+    float rad;                               // $f20
+    ccStream *ccsc;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMeteoSworm::~ccBossEffMeteoSworm
+================
+*/
+#ifdef NON_MATCHING // 0046bf70 __dt__19ccBossEffMeteoSwormFv
+ccBossEffMeteoSworm::~ccBossEffMeteoSworm()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMeteoSworm::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046c090 Draw__19ccBossEffMeteoSwormFv
+void ccBossEffMeteoSworm::Draw()
+{
+    float pos[4];                            // sp+128
+    int unborn;                              // s5
+    int alldie;                              // s6
+    METEO_T *meteo;                          // s2
+    int n;                                   // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMeteo2::~ccBossEffMeteo2
+================
+*/
+#ifdef NON_MATCHING // 0046c2a0 __dt__15ccBossEffMeteo2Fv
+ccBossEffMeteo2::~ccBossEffMeteo2()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMeteo2::Init
+================
+*/
+#ifdef NON_MATCHING // 0046c340 Init__15ccBossEffMeteo2FPfPffPFPf_if
+void ccBossEffMeteo2::Init( float *sp, float *ep, float v, int (*cbFunc)(float *), float accel )
+{
+    float mat[4][4];                         // sp+128
+    float tposP[4];                          // sp+112
+    float posP[4];                           // sp+96
+    float targetDist;                        // sp+192
+    float targetDirc;                        // $f21
+    float tan;                               // $f20
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMeteo2::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046c600 Draw__15ccBossEffMeteo2Fv
+void ccBossEffMeteo2::Draw()
+{
+    int anmEnd;                              // v0
+    ccAnm *anm;                              // s1
+    float mat[4][4];                         // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMeteo2::Move
+================
+*/
+#ifdef NON_MATCHING // 0046c800 Move__15ccBossEffMeteo2Fv
+void ccBossEffMeteo2::Move()
+{
+    float pos[4];                            // sp+80
+    float spd[4];                            // sp+64
+    float r[4];                              // sp+48
+    float v;                                 // sp+96
+    float posP[4];                           // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffIceBreak::ccBossEffIceBreak
+================
+*/
+#ifdef NON_MATCHING // 0046c950 __ct__17ccBossEffIceBreakFPff
+ccBossEffIceBreak::ccBossEffIceBreak( float *tPos, float scale )
+{
+    float headPos[4];                        // sp+128
+    ccParticleForceFieldParam *ff;           // s2
+    int n;                                   // v0
+    char * cmpstr[4];                        // sp+112
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffIceBreak::~ccBossEffIceBreak
+================
+*/
+#ifdef NON_MATCHING // 0046cb70 __dt__17ccBossEffIceBreakFv
+ccBossEffIceBreak::~ccBossEffIceBreak()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffIceBreak::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046cc10 Draw__17ccBossEffIceBreakFv
+void ccBossEffIceBreak::Draw()
+{
+    float dirc[4];                           // sp+128
+    float scale[4];                          // sp+112
+    float pos[4];                            // sp+96
+    int i;                                   // s0
+    // float dirc[4];                           // sp+80 (listed again: an inner block's local of the same name)
+    float r[4];                              // sp+64
+    float tpos[4];                           // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunder2::ccBossEffThunder2
+================
+*/
+#ifdef NON_MATCHING // 0046ced0 __ct__17ccBossEffThunder2FPffi
+ccBossEffThunder2::ccBossEffThunder2( float *pos, float , int type )
+{
+    int i;                                   // s3
+    ccClutChunk *clt;                        // s2
+    char * cltStr[2];                        // sp+152
+    ccClump *bow;                            // v0
+    ccEff *thunder;                          // v0
+    CONNECTION_T *co;                        // s1
+    float tpos[4];                           // sp+128
+    ccStream *ccscPtcl;                      // s0
+    ccStream *ccscEff;                       // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunder2::~ccBossEffThunder2
+================
+*/
+#ifdef NON_MATCHING // 0046d160 __dt__17ccBossEffThunder2Fv
+ccBossEffThunder2::~ccBossEffThunder2()
+{
+    int i;                                   // s2
+    CONNECTION_T *co;                        // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunder2::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046d230 Draw__17ccBossEffThunder2Fv
+void ccBossEffThunder2::Draw()
+{
+    float t;                                 // $f1
+    ccEff *thunder;                          // s5
+    ccClump *bow;                            // s5
+    int i;                                   // s2
+    int anmIndex;                            // s4
+    float tan;                               // $f21
+    float posP[4];                           // sp+240
+    float tposP[4];                          // sp+224
+    float spos[4];                           // sp+208
+    float dircZ;                             // $f22
+    float dist3D;                            // $f20
+    float dist;                              // $f21
+    float mat[4][4];                         // sp+144
+    float rotz;                              // $f20
+    float pv[4];                             // sp+128
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    CONNECTION_T *nco;                       // s2
+    CONNECTION_T *co;                        // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunder2::Shock
+================
+*/
+#ifdef NON_MATCHING // 0046d710 Shock__17ccBossEffThunder2Fv
+int ccBossEffThunder2::Shock()
+{
+    int i;                                   // s0
+    float expSpd[4];                         // sp+96
+    float expPos[4];                         // sp+80
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    float v;                                 // $f20
+    float rot[4];                            // sp+64
+    float pos[4];                            // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunderStorm::ccBossEffThunderStorm
+================
+*/
+#ifdef NON_MATCHING // 0046d880 __ct__21ccBossEffThunderStormFPffi
+ccBossEffThunderStorm::ccBossEffThunderStorm( float *sp, float radius, int num )
+{
+    float mat[4][4];                         // sp+144
+    float offset[4];                         // sp+128
+    float pos[4];                            // sp+112
+    int i;                                   // s1
+    THUNDER_T *tbl;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunderStorm::~ccBossEffThunderStorm
+================
+*/
+#ifdef NON_MATCHING // 0046da70 __dt__21ccBossEffThunderStormFv
+ccBossEffThunderStorm::~ccBossEffThunderStorm()
+{
+    int i;                                   // s4
+    int n;                                   // s3
+    THUNDER_T *tbl;                          // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunderStorm::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046db60 Draw__21ccBossEffThunderStormFv
+void ccBossEffThunderStorm::Draw()
+{
+    int i;                                   // s3
+    int bAll;                                // s2
+    int n;                                   // s1
+    THUNDER_T *tbl;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffBrightMagicSquare::ccBossEffBrightMagicSquare
+================
+*/
+#ifdef NON_MATCHING // 0046dd90 __ct__26ccBossEffBrightMagicSquareFPfPffffiii
+ccBossEffBrightMagicSquare::ccBossEffBrightMagicSquare( float *sp, float *dirc, float velocity, float genR, float outR, int num, int life, int type )
+{
+    ccParticleForceFieldParam *ff;           // s5
+    float height;                            // sp+304
+    float mat[4][4];                         // sp+240
+    float pos[4];                            // sp+224
+    ccClutChunk *cltFoton;                   // fp
+    ccStream *ccscPtcl;                      // s7
+    ccEff *eff;                              // v0
+    char cltChar[32];                        // sp+192
+    int i;                                   // s4
+    int n;                                   // v0
+    FOTON_T *foton;                          // s3
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffBrightMagicSquare::~ccBossEffBrightMagicSquare
+================
+*/
+#ifdef NON_MATCHING // 0046e220 __dt__26ccBossEffBrightMagicSquareFv
+ccBossEffBrightMagicSquare::~ccBossEffBrightMagicSquare()
+{
+    FOTON_T *foton;                          // s4
+    int m;                                   // s3
+    int i;                                   // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffBrightMagicSquare::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046e320 Draw__26ccBossEffBrightMagicSquareFv
+void ccBossEffBrightMagicSquare::Draw()
+{
+    int life;                                // v1
+    float subR;                              // $f2
+    int allEnd;                              // s3
+    float velocity;                          // $f23
+    float radius;                            // $f1
+    int maxLife;                             // s2
+    float outR;                              // $f22
+    float genR;                              // $f21
+    float dirc;                              // $f20
+    float offset[4];                         // sp+112
+    ccEff *eff;                              // v0
+    FOTON_T *foton;                          // s1
+    int m;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffRockTower::ccBossEffRockTower
+================
+*/
+#ifdef NON_MATCHING // 0046e5f0 __ct__18ccBossEffRockTowerFPfi
+ccBossEffRockTower::ccBossEffRockTower( float *pos, int num )
+{
+    ccClumpChunk *cmpChunk;                  // s2
+    float offset[4];                         // sp+192
+    float mat[4][4];                         // sp+128
+    TOWER_T *tbl;                            // s1
+    ccStream *ccscPtcl;                      // s0
+    char typeName[5];                        // sp+216
+    char cmpName[16];                        // sp+112
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffRockTower::~ccBossEffRockTower
+================
+*/
+#ifdef NON_MATCHING // 0046e990 __dt__18ccBossEffRockTowerFv
+ccBossEffRockTower::~ccBossEffRockTower()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffRockTower::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046ea20 Draw__18ccBossEffRockTowerFv
+void ccBossEffRockTower::Draw()
+{
+    float t;                                 // $f1
+    float v;                                 // $f20
+    float r[4];                              // sp+112
+    float spd[4];                            // sp+96
+    int reserveSE1;                          // v0
+    int cnt;                                 // v1
+    int bAllEnd;                             // s2
+    int tblNum;                              // s1
+    ccClump *cmp;                            // s0
+    TOWER_T *tbl;                            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffAutoSamonRing::~ccBossEffAutoSamonRing
+================
+*/
+#ifdef NON_MATCHING // 0046ecd0 __dt__22ccBossEffAutoSamonRingFv
+ccBossEffAutoSamonRing::~ccBossEffAutoSamonRing()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffAutoSamonRing::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046ed70 Draw__22ccBossEffAutoSamonRingFv
+void ccBossEffAutoSamonRing::Draw()
+{
+    float s[4];                              // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffTransform::ccBossEffTransform
+================
+*/
+#ifdef NON_MATCHING // 0046ee10 __ct__18ccBossEffTransformFPf
+ccBossEffTransform::ccBossEffTransform( float *pos )
+{
+    int i;                                   // s0
+    LAY_T *lay;                              // v0
+    ccClutChunk *old;                        // s3
+    ccClutChunk *clt;                        // s2
+    ccStream *ccsc;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffTransform::~ccBossEffTransform
+================
+*/
+#ifdef NON_MATCHING // 0046eff0 __dt__18ccBossEffTransformFv
+ccBossEffTransform::~ccBossEffTransform()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffTransform::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046f080 Draw__18ccBossEffTransformFv
+void ccBossEffTransform::Draw()
+{
+    int i;                                   // s2
+    float s[4];                              // sp+80
+    ccClump *eff;                            // s1
+    LAY_T *lay;                              // s0
+    int count;                               // s0
+    ccParticleGenerator *gp;                 // v0
+    ccParticleForceFieldParam *ff;           // s1
+    ccParticleGeneratorParam *gen;           // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffTransform::EntryLay
+================
+*/
+#ifdef NON_MATCHING // 0046f370 EntryLay__18ccBossEffTransformFi
+void ccBossEffTransform::EntryLay( int n )
+{
+    int i;                                   // a2
+    LAY_T *lay;                              // a0
+    int index;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffFinalPhotonFlash::~ccBossEffFinalPhotonFlash
+================
+*/
+#ifdef NON_MATCHING // 0046f3d0 __dt__25ccBossEffFinalPhotonFlashFv
+ccBossEffFinalPhotonFlash::~ccBossEffFinalPhotonFlash()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffFinalPhotonFlash::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046f460 Draw__25ccBossEffFinalPhotonFlashFv
+void ccBossEffFinalPhotonFlash::Draw()
+{
+    float param[4];                          // sp+80
+    float dirc[4];                           // sp+64
+    float s;                                 // $f20
+    ccEff *eff;                              // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffFinalPhotonFlash::Explode
+================
+*/
+#ifdef NON_MATCHING // 0046f5c0 Explode__25ccBossEffFinalPhotonFlashFv
+void ccBossEffFinalPhotonFlash::Explode()
+{
+    ccParticleGenerator *gp5;                // v0
+    ccParticleGenerator *gp4;                // v0
+    ccParticleGenerator *gp3;                // v0
+    ccParticleGenerator *gp2;                // v0
+    ccParticleGenerator *gp;                 // v0
+    float offset[4];                         // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffSpikeRain::ccBossEffSpikeRain
+================
+*/
+#ifdef NON_MATCHING // 0046f890 __ct__18ccBossEffSpikeRainFP6ccCharP6ccCharPFP6ccCharPfi_v
+ccBossEffSpikeRain::ccBossEffSpikeRain( ccChar *ch, ccChar *master, void (*funcCB)(ccChar *, float *, int) )
+{
+    float rad;                               // sp+288
+    float rotY;                              // $f21
+    float rotZ;                              // $f20
+    float height;                            // $f20
+    float posP[4];                           // sp+272
+    float tposP[4];                          // sp+256
+    float offset[4];                         // sp+240
+    float base[4];                           // sp+224
+    float pos[4];                            // sp+208
+    float tpos[4];                           // sp+192
+    float mat[4][4];                         // sp+128
+    ccClumpChunk *spikeChunk;                // s2
+    ccStream *ccscEff;                       // v0
+    SPIKE_T *tbl;                            // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffSpikeRain::Draw
+================
+*/
+#ifdef NON_MATCHING // 0046fd20 Draw__18ccBossEffSpikeRainFv
+void ccBossEffSpikeRain::Draw()
+{
+    float t;                                 // $f1
+    float offset[4];                         // sp+224
+    int bAllEnd;                             // s2
+    float rotZ;                              // $f21
+    float rotX;                              // $f20
+    float tpos[4];                           // sp+208
+    float posP[4];                           // sp+192
+    float tposP[4];                          // sp+176
+    float mat[4][4];                         // sp+112
+    int i;                                   // s1
+    SPIKE_T *tbl;                            // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserShot::ccBossEffLaserShot
+================
+*/
+#ifdef NON_MATCHING // 00470130 __ct__18ccBossEffLaserShotFPfPff
+ccBossEffLaserShot::ccBossEffLaserShot( float *sp, float *ep, float v )
+{
+    float rotZ;                              // $f21
+    float rotY;                              // $f20
+    float epP[4];                            // sp+208
+    float spP[4];                            // sp+192
+    float mat[4][4];                         // sp+128
+    float offset[4];                         // sp+112
+    ccStream *ccsc;                          // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserShot::~ccBossEffLaserShot
+================
+*/
+#ifdef NON_MATCHING // 00470360 __dt__18ccBossEffLaserShotFv
+ccBossEffLaserShot::~ccBossEffLaserShot()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserShot::Draw
+================
+*/
+#ifdef NON_MATCHING // 004703f0 Draw__18ccBossEffLaserShotFv
+void ccBossEffLaserShot::Draw()
+{
+    float v;                                 // $f20
+    float rot[4];                            // sp+208
+    float spd[4];                            // sp+192
+    float ep[4];                             // sp+176
+    float sp[4];                             // sp+160
+    float epP[4];                            // sp+144
+    float spP[4];                            // sp+128
+    float rotZ;                              // $f21
+    float rotX;                              // $f20
+    float mat[4][4];                         // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLightBallShock::~ccBossEffLightBallShock
+================
+*/
+#ifdef NON_MATCHING // 00470660 __dt__23ccBossEffLightBallShockFv
+ccBossEffLightBallShock::~ccBossEffLightBallShock()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLightBallShock::Draw
+================
+*/
+#ifdef NON_MATCHING // 004706f0 Draw__23ccBossEffLightBallShockFv
+void ccBossEffLightBallShock::Draw()
+{
+    int i;                                   // s0
+    float mat[4][4];                         // sp+160
+    float v;                                 // $f21
+    float scale;                             // $f20
+    float spd[4];                            // sp+144
+    float offset[4];                         // sp+128
+    float pos[4];                            // sp+112
+    float r[4];                              // sp+96
+    float t;                                 // $f1
+    float d[4];                              // sp+80
+    float s[4];                              // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffStarDustFlash::ccBossEffStarDustFlash
+================
+*/
+#ifdef NON_MATCHING // 004709d0 __ct__22ccBossEffStarDustFlashFPfPf
+ccBossEffStarDustFlash::ccBossEffStarDustFlash( float *p, float *tp )
+{
+    float pos[4];                            // sp+224
+    float mat[4][4];                         // sp+160
+    float offset[4];                         // sp+144
+    int n;                                   // s0
+    int i;                                   // s3
+    STAR_T *tbl;                             // s4
+    ccEff *eff;                              // s3
+    ccEffChunk *chunk;                       // s6
+    ccClutChunk *clut;                       // s5
+    ccStream *ccsc;                          // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffStarDustFlash::~ccBossEffStarDustFlash
+================
+*/
+#ifdef NON_MATCHING // 00470dc0 __dt__22ccBossEffStarDustFlashFv
+ccBossEffStarDustFlash::~ccBossEffStarDustFlash()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffStarDustFlash::Draw
+================
+*/
+#ifdef NON_MATCHING // 00470e70 Draw__22ccBossEffStarDustFlashFv
+void ccBossEffStarDustFlash::Draw()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffStarDustFlash::_Generate
+================
+*/
+#ifdef NON_MATCHING // 00470f10 _Generate__22ccBossEffStarDustFlashFv
+void ccBossEffStarDustFlash::_Generate()
+{
+    ccEff *eff;                              // v0
+    float p1[4];                             // sp+144
+    float p0[4];                             // sp+128
+    float v;                                 // sp+160
+    float s;                                 // $f1
+    // float v;                                 // sp+160 (listed again: an inner block's local of the same name)
+    // ccEff *eff;                              // s3 (listed again: an inner block's local of the same name)
+    STAR_T *tbl;                             // s2
+    int n;                                   // s5
+    int i;                                   // s1
+    char allUp;                              // s6
+    char allGen;                             // v0
+    char allEnd;                             // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffStarDustFlash::_Concentrate
+================
+*/
+#ifdef NON_MATCHING // 00471320 _Concentrate__22ccBossEffStarDustFlashFPQ222ccBossEffStarDustFlash6STAR_T
+void ccBossEffStarDustFlash::_Concentrate( ccBossEffStarDustFlash::STAR_T * )
+{
+    int type;                                // v1
+    float param[4];                          // sp+192
+    float d[4];                              // sp+176
+    float t;                                 // $f1
+    float tposP[4];                          // sp+160
+    float posP[4];                           // sp+144
+    float dist3D;                            // $f22
+    float dist;                              // $f20
+    float dirc;                              // $f21
+    float tan;                               // $f20
+    float mat[4][4];                         // sp+80
+    float offset[4];                         // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffStarDustFlash::_Birst
+================
+*/
+#ifdef NON_MATCHING // 00471600 _Birst__22ccBossEffStarDustFlashFv
+void ccBossEffStarDustFlash::_Birst()
+{
+    ccEff *eff;                              // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffStarDustFlash::_CameraDown
+================
+*/
+#ifdef NON_MATCHING // 004716a0 _CameraDown__22ccBossEffStarDustFlashFv
+void ccBossEffStarDustFlash::_CameraDown()
+{
+    float rot;                               // $f20
+    float camRot[4];                         // sp+208
+    float vp[4];                             // sp+192
+    float cp[4];                             // sp+176
+    float offset[4];                         // sp+160
+    float mat[4][4];                         // sp+96
+    float centerDirc;                        // $f20
+    float tposP[4];                          // sp+80
+    float centerPosP[4];                     // sp+64
+    float centerPos[4];                      // sp+48
+    float h;                                 // $f1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffStarDustFlash::_Fall
+================
+*/
+#ifdef NON_MATCHING // 004718c0 _Fall__22ccBossEffStarDustFlashFv
+void ccBossEffStarDustFlash::_Fall()
+{
+    float v[4];                              // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunder3::ccBossEffThunder3
+================
+*/
+#ifdef NON_MATCHING // 00471940 __ct__17ccBossEffThunder3FPA4_fPA4_ffiii
+ccBossEffThunder3::ccBossEffThunder3( float (*sp)[4], float (*ep)[4], float scale, int life, int sync, int type )
+{
+    char * cltstr[2];                        // sp+152
+    ccClutChunk *clt;                        // s0
+    ccClumpChunk *cmp;                       // s5
+    ccStream *ccsc;                          // s4
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunder3::~ccBossEffThunder3
+================
+*/
+#ifdef NON_MATCHING // 00471ba0 __dt__17ccBossEffThunder3Fv
+ccBossEffThunder3::~ccBossEffThunder3()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunder3::Draw
+================
+*/
+#ifdef NON_MATCHING // 00471c40 Draw__17ccBossEffThunder3Fv
+void ccBossEffThunder3::Draw()
+{
+    float t;                                 // $f1
+    ccClump *bow;                            // s3
+    float transparency;                      // $f24
+    float scale;                             // $f23
+    float dist3D;                            // $f22
+    float dist;                              // $f20
+    float dircZ;                             // $f21
+    float tan;                               // $f20
+    CONNECTION_T *co;                        // s2
+    CONNECTION_T *nco;                       // s1
+    float tposP[4];                          // sp+272
+    float posP[4];                           // sp+256
+    float ep[4];                             // sp+240
+    float sp[4];                             // sp+224
+    float mat[4][4];                         // sp+160
+    float rotz;                              // sp+288
+    float o[4];                              // sp+144
+    float offset[4];                         // sp+128
+    int m;                                   // s1
+    int i;                                   // s0
+    CONNECTION_T *tbl;                       // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffEnergyGrow::ccBossEffEnergyGrow
+================
+*/
+#ifdef NON_MATCHING // 00472170 __ct__19ccBossEffEnergyGrowFPfPfPfPfPfii
+ccBossEffEnergyGrow::ccBossEffEnergyGrow( float *pos, float *gp, float *vp, float *rp, float *fp, int life, int type )
+{
+    char * c[7];                             // sp+176
+    char *cltStr;                            // v0
+    ccClutChunk *clt;                        // sp+168
+    ccEffChunk *eff;                         // s2
+    ccStream *ccscPtcl;                      // s0
+    ENERGY_T *tbl;                           // s6
+    int n;                                   // sp+164
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffEnergyGrow::~ccBossEffEnergyGrow
+================
+*/
+#ifdef NON_MATCHING // 00472450 __dt__19ccBossEffEnergyGrowFv
+ccBossEffEnergyGrow::~ccBossEffEnergyGrow()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffEnergyGrow::Draw
+================
+*/
+#ifdef NON_MATCHING // 004724e0 Draw__19ccBossEffEnergyGrowFv
+void ccBossEffEnergyGrow::Draw()
+{
+    float movV;                              // $f22
+    float movMax;                            // $f21
+    float movA;                              // $f20
+    int allend;                              // s3
+    float t;                                 // $f2
+    ccEff *eff;                              // s2
+    ENERGY_T *tbl;                           // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffEnergyGrow::_Entry
+================
+*/
+#ifdef NON_MATCHING // 004727d0 _Entry__19ccBossEffEnergyGrowFi
+void ccBossEffEnergyGrow::_Entry( int n )
+{
+    float fadeRnd;                           // $f24
+    int noFade;                              // s4
+    int fadeOut;                             // s3
+    int fadeIn;                              // s6
+    float rnd;                               // sp+288
+    float radRnd;                            // $f23
+    ENERGY_T *tbl;                           // s2
+    float movRnd;                            // $f22
+    float velocity;                          // $f21
+    float radius;                            // $f20
+    float mat[4][4];                         // sp+224
+    float offset[4];                         // sp+208
+    float pos[4];                            // sp+192
+    int tblNum;                              // s7
+    int index;                               // s1
+    int k;                                   // a0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffFlush::~ccBossEffFlush
+================
+*/
+#ifdef NON_MATCHING // 00472bc0 __dt__14ccBossEffFlushFv
+ccBossEffFlush::~ccBossEffFlush()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffFlush::Draw
+================
+*/
+#ifdef NON_MATCHING // 00472c50 Draw__14ccBossEffFlushFv
+void ccBossEffFlush::Draw()
+{
+    ccEff *eff;                              // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffRefrectionLaser::ccBossEffRefrectionLaser
+================
+*/
+#ifdef NON_MATCHING // 00472d10 __ct__24ccBossEffRefrectionLaserFPfPfPP6ccChariPFP6ccChar_v
+ccBossEffRefrectionLaser::ccBossEffRefrectionLaser( float *sp, float *ep, ccChar * *refChar, int tpNum, void (*func)(ccChar *) )
+{
+    ccStream *ccscEff;                       // s0
+    int i;                                   // s1
+    float t;                                 // $f20
+    CONNECTION_T *co;                        // s0
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffRefrectionLaser::~ccBossEffRefrectionLaser
+================
+*/
+#ifdef NON_MATCHING // 004730e0 __dt__24ccBossEffRefrectionLaserFv
+ccBossEffRefrectionLaser::~ccBossEffRefrectionLaser()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffRefrectionLaser::Draw
+================
+*/
+#ifdef NON_MATCHING // 004731b0 Draw__24ccBossEffRefrectionLaserFv
+void ccBossEffRefrectionLaser::Draw()
+{
+    float velocity[4];                       // sp+464
+    float (*points)[4];                      // v1
+    int i;                                   // s2
+    float v[4];                              // sp+448
+    float mat[4][4];                         // sp+384
+    float pos[4];                            // sp+368
+    float offset[4];                         // sp+352
+    float spd[4];                            // sp+336
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    int allStop;                             // s2
+    // int i;                                   // s4 (listed again: an inner block's local of the same name)
+    float matObj[4][4];                      // sp+272
+    float matAnm[4][4];                      // sp+208
+    ccObj *laserWhite;                       // s3
+    ccObj *laserBlue;                        // s2
+    float s;                                 // $f20
+    // float mat[4][4];                         // sp+144 (listed again: an inner block's local of the same name)
+    float npP[4];                            // sp+128
+    float spP[4];                            // sp+112
+    CONNECTION_T *co;                        // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffRefrectionLaser::OffEnabled
+================
+*/
+void ccBossEffRefrectionLaser::OffEnabled()
+{
+    m_bEnabled = 0;
+}
+
+/*
+================
+ccBossEffWave::~ccBossEffWave
+================
+*/
+#ifdef NON_MATCHING // 004739a0 __dt__13ccBossEffWaveFv
+ccBossEffWave::~ccBossEffWave()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffWave::Draw
+================
+*/
+#ifdef NON_MATCHING // 00473a30 Draw__13ccBossEffWaveFv
+void ccBossEffWave::Draw()
+{
+    int anmEnd;                              // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffEnergyGrow2::ccBossEffEnergyGrow2
+================
+*/
+#ifdef NON_MATCHING // 00473af0 __ct__20ccBossEffEnergyGrow2FPf
+ccBossEffEnergyGrow2::ccBossEffEnergyGrow2( float *pos )
+{
+    ccParticleForceFieldParam *ff;           // s2
+    ccParticleGeneratorParam *gen;           // s1
+    ccParticleGenerator *gp;                 // s1
+    ccClutChunk *cltOld;                     // s2
+    ccClutChunk *clutW;                      // s1
+    ccClutChunk *clutR;                      // s3
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffEnergyGrow2::~ccBossEffEnergyGrow2
+================
+*/
+#ifdef NON_MATCHING // 00473e30 __dt__20ccBossEffEnergyGrow2Fv
+ccBossEffEnergyGrow2::~ccBossEffEnergyGrow2()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffEnergyGrow2::Draw
+================
+*/
+#ifdef NON_MATCHING // 00473ed0 Draw__20ccBossEffEnergyGrow2Fv
+void ccBossEffEnergyGrow2::Draw()
+{
+    int anmEnd;                              // v0
+    float s[4];                              // sp+48
+    ccEff *eff;                              // v0
+    float t;                                 // $f20
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffDrain::Draw
+================
+*/
+#ifdef NON_MATCHING // 004740e0 Draw__14ccBossEffDrainFv
+void ccBossEffDrain::Draw()
+{
+    ccParticleGenerator *gp;                 // v0
+    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
+    ccParticleForceFieldParam *ff;           // s1
+    ccParticleGeneratorParam *gen;           // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffTeraLaser::ccBossEffTeraLaser
+================
+*/
+#ifdef NON_MATCHING // 00474410 __ct__18ccBossEffTeraLaserFPfPfPfPfPFPf_i
+ccBossEffTeraLaser::ccBossEffTeraLaser( float *pos, float *dirc, float *scale, float *tpos, int (*funcCB)(float *) )
+{
+    float bpP[4];                            // sp+176
+    float cpP[4];                            // sp+160
+    float posP[4];                           // sp+144
+    ccStream *ccsc;                          // s6
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffTeraLaser::~ccBossEffTeraLaser
+================
+*/
+#ifdef NON_MATCHING // 00474680 __dt__18ccBossEffTeraLaserFv
+ccBossEffTeraLaser::~ccBossEffTeraLaser()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffTeraLaser::Draw
+================
+*/
+#ifdef NON_MATCHING // 00474730 Draw__18ccBossEffTeraLaserFv
+void ccBossEffTeraLaser::Draw()
+{
+    float posP[4];                           // sp+400
+    float v[4];                              // sp+384
+    ccEffectElement *eff;                    // v0
+    int i;                                   // s2
+    float d;                                 // $f20
+    float p[4];                              // sp+368
+    // float v[4];                              // sp+352 (listed again: an inner block's local of the same name)
+    // ccEffectElement *eff;                    // s1 (listed again: an inner block's local of the same name)
+    // ccEffectElement *eff;                    // v0 (listed again: an inner block's local of the same name)
+    float param[4];                          // sp+336
+    // float d[4];                              // sp+320 (listed again: an inner block's local of the same name)
+    float vpP[4];                            // sp+304
+    float cpP[4];                            // sp+288
+    float tpP[4];                            // sp+272
+    float vp[4];                             // sp+256
+    float oldView[4];                        // sp+240
+    float oldPos[4];                         // sp+224
+    float cp[4];                             // sp+208
+    // float posP[4];                           // sp+192 (listed again: an inner block's local of the same name)
+    // float vp[4];                             // sp+176 (listed again: an inner block's local of the same name)
+    // float cp[4];                             // sp+160 (listed again: an inner block's local of the same name)
+    int count;                               // s1
+    float mat[4][4];                         // sp+96
+    ccClump *cmpLaser;                       // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserRain2::ccBossEffLaserRain2
+================
+*/
+#ifdef NON_MATCHING // 00474f70 __ct__19ccBossEffLaserRain2FPffPA4_fi
+ccBossEffLaserRain2::ccBossEffLaserRain2( float *tpos, float range, float (*posTbl)[4], int posTblNum )
+{
+    int i;                                   // s0
+    ccStream *ccscEff;                       // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserRain2::~ccBossEffLaserRain2
+================
+*/
+#ifdef NON_MATCHING // 004752b0 __dt__19ccBossEffLaserRain2Fv
+ccBossEffLaserRain2::~ccBossEffLaserRain2()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserRain2::Draw
+================
+*/
+#ifdef NON_MATCHING // 004753a0 Draw__19ccBossEffLaserRain2Fv
+void ccBossEffLaserRain2::Draw()
+{
+    float rotZ;                              // $f21
+    float rotY;                              // $f20
+    float npP[4];                            // sp+304
+    float cpP[4];                            // sp+288
+    int k;                                   // s4
+    int i;                                   // s5
+    int laserNum;                            // sp+208
+    int count;                               // sp+192
+    int laserAllHit;                         // v0
+    int coAllHit;                            // fp
+    ccClump *cmpHead;                        // sp+176
+    ccAnm *anmHead;                          // s7
+    ccObj *laserBlue;                        // s3
+    ccObj *laserWhite;                       // s2
+    float mat[4][4];                         // sp+224
+    CONNECTION_T *co;                        // s1
+    LASER_T *tbl;                            // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserRain2::_LaserHit
+================
+*/
+#ifdef NON_MATCHING // 00475860 _LaserHit__19ccBossEffLaserRain2FPQ219ccBossEffLaserRain27LASER_T
+void ccBossEffLaserRain2::_LaserHit( ccBossEffLaserRain2::LASER_T * )
+{
+    float r[4];                              // sp+64
+    float v[4];                              // sp+48
+    ccEffectElement *eff;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserRain2::_Init
+================
+*/
+#ifdef NON_MATCHING // 00475940 _Init__19ccBossEffLaserRain2FPQ219ccBossEffLaserRain27LASER_T
+void ccBossEffLaserRain2::_Init( ccBossEffLaserRain2::LASER_T * )
+{
+    int k;                                   // s2
+    CONNECTION_T *co;                        // s1
+    float rotZ;                              // $f22
+    float rotY;                              // $f21
+    float len;                               // $f20
+    float mat[4][4];                         // sp+160
+    float spd;                               // sp+224
+    float radius;                            // $f21
+    float dirc;                              // $f20
+    float laserLen[4];                       // sp+144
+    float epP[4];                            // sp+128
+    float spP[4];                            // sp+112
+    float tpos[4];                           // sp+96
+    float offset[4];                         // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserRain2::_Entry
+================
+*/
+#ifdef NON_MATCHING // 00475d80 _Entry__19ccBossEffLaserRain2Fi
+void ccBossEffLaserRain2::_Entry( int num )
+{
+    int k;                                   // s2
+    int i;                                   // s1
+    int index;                               // a2
+    LASER_T *p;                              // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserRain::ccBossEffLaserRain
+================
+*/
+#ifdef NON_MATCHING // 00475e60 __ct__18ccBossEffLaserRainFPf
+ccBossEffLaserRain::ccBossEffLaserRain( float *tpos )
+{
+    int i;                                   // s0
+    ccStream *ccscEff;                       // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserRain::~ccBossEffLaserRain
+================
+*/
+#ifdef NON_MATCHING // 00476120 __dt__18ccBossEffLaserRainFv
+ccBossEffLaserRain::~ccBossEffLaserRain()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserRain::Draw
+================
+*/
+#ifdef NON_MATCHING // 004761e0 Draw__18ccBossEffLaserRainFv
+void ccBossEffLaserRain::Draw()
+{
+    float rotZ;                              // $f21
+    float rotY;                              // $f20
+    float npP[4];                            // sp+304
+    float cpP[4];                            // sp+288
+    int k;                                   // s4
+    int i;                                   // s5
+    int count;                               // sp+208
+    int laserAllHit;                         // sp+192
+    int coAllHit;                            // fp
+    ccClump *cmpHead;                        // sp+176
+    ccAnm *anmHead;                          // s7
+    ccObj *laserBlue;                        // s3
+    ccObj *laserWhite;                       // s2
+    float mat[4][4];                         // sp+224
+    CONNECTION_T *co;                        // s1
+    LASER_T *tbl;                            // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserRain::_LaserHit
+================
+*/
+#ifdef NON_MATCHING // 00476700 _LaserHit__18ccBossEffLaserRainFPQ218ccBossEffLaserRain7LASER_T
+void ccBossEffLaserRain::_LaserHit( ccBossEffLaserRain::LASER_T * )
+{
+    float r[4];                              // sp+64
+    float v[4];                              // sp+48
+    ccEffectElement *eff;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserRain::_Init
+================
+*/
+#ifdef NON_MATCHING // 004767e0 _Init__18ccBossEffLaserRainFPQ218ccBossEffLaserRain7LASER_T
+void ccBossEffLaserRain::_Init( ccBossEffLaserRain::LASER_T * )
+{
+    int k;                                   // s2
+    CONNECTION_T *co;                        // s1
+    float rotZ;                              // $f22
+    float rotY;                              // $f21
+    float len;                               // $f20
+    float mat[4][4];                         // sp+160
+    float spd;                               // sp+224
+    float radius;                            // $f21
+    float dirc;                              // $f20
+    float laserLen[4];                       // sp+144
+    float epP[4];                            // sp+128
+    float spP[4];                            // sp+112
+    float tpos[4];                           // sp+96
+    float offset[4];                         // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserRain::_Entry
+================
+*/
+#ifdef NON_MATCHING // 00476c70 _Entry__18ccBossEffLaserRainFi
+void ccBossEffLaserRain::_Entry( int num )
+{
+    int k;                                   // s2
+    int i;                                   // s1
+    int index;                               // a2
+    LASER_T *p;                              // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffPhantom::ccBossEffPhantom
+================
+*/
+#ifdef NON_MATCHING // 00476d50 __ct__16ccBossEffPhantomFPff
+ccBossEffPhantom::ccBossEffPhantom( float *pos, float dirc )
+{
+    float vp[4];                             // sp+256
+    ccStream *ccscPtcl;                      // s0
+    int i;                                   // s1
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    float posP[4];                           // sp+240
+    float mat[4][4];                         // sp+176
+    float cp[4];                             // sp+160
+    float offset[4];                         // sp+144
+    float rad;                               // $f21
+    float r;                                 // $f20
+    ccParticleForceFieldParam *ff;           // s2
+    ccParticleGeneratorParam *gen;           // s5
+    ccParticleGenerator *gp;                 // s1
+    ELEMENT_T *tbl;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffPhantom::~ccBossEffPhantom
+================
+*/
+#ifdef NON_MATCHING // 004771e0 __dt__16ccBossEffPhantomFv
+ccBossEffPhantom::~ccBossEffPhantom()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffPhantom::InitRadiateParam
+================
+*/
+#ifdef NON_MATCHING // 00477270 InitRadiateParam__16ccBossEffPhantomFv
+void ccBossEffPhantom::InitRadiateParam()
+{
+    int i;                                   // s1
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    float d;                                 // $f20
+    ELEMENT_T *tbl;                          // s0
+    float mat[4][4];                         // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffPhantom::ChangePtclGenerator
+================
+*/
+#ifdef NON_MATCHING // 00477520 ChangePtclGenerator__16ccBossEffPhantomFv
+void ccBossEffPhantom::ChangePtclGenerator()
+{
+    int index;                               // s3
+    int i;                                   // s3
+    ELEMENT_T *elm;                          // s2
+    ccParticleGenerator *gp;                 // v0
+    ccParticleForceFieldParam *ff;           // s1
+    ccParticleGeneratorParam *gen;           // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffPhantom::Draw
+================
+*/
+#ifdef NON_MATCHING // 00477690 Draw__16ccBossEffPhantomFv
+void ccBossEffPhantom::Draw()
+{
+    float r[4];                              // sp+416
+    int i;                                   // a2
+    int fallNum;                             // a1
+    float posP[4];                           // sp+400
+    float offset[4];                         // sp+384
+    float mat[4][4];                         // sp+320
+    float v[4];                              // sp+304
+    int bAllEnd;                             // s4
+    float spd[4];                            // sp+288
+    int idTbl[8];                            // sp+256
+    ccEffectElement *eff;                    // v0
+    int cnt;                                 // s3
+    float param[4];                          // sp+240
+    float dirc[4];                           // sp+224
+    float s;                                 // $f20
+    // ccEff *eff;                              // s1 (listed again: an inner block's local of the same name)
+    float camView[4];                        // sp+208
+    ccBossCam *cam;                          // s3
+    // float posP[4];                           // sp+192 (listed again: an inner block's local of the same name)
+    // float offset[4];                         // sp+176 (listed again: an inner block's local of the same name)
+    // float mat[4][4];                         // sp+112 (listed again: an inner block's local of the same name)
+    float vR;                                // sp+432
+    int tblNum;                              // s2
+    float radius;                            // $f20
+    ELEMENT_T *tbl;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffEruptionCreate
+================
+*/
+#ifdef NON_MATCHING // 00477fb0 ccBossEffEruptionCreate__FPfsff
+int ccBossEffEruptionCreate( float *pos, short tex, float , float  )
+{
+    ccBossEffEruption *eruption;             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunderCreate
+================
+*/
+#ifdef NON_MATCHING // 00478120 ccBossEffThunderCreate__FPf
+int ccBossEffThunderCreate( float *pos )
+{
+    ccParticleForceFieldParam *ff;           // s0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffSamonRingCreate
+================
+*/
+#ifdef NON_MATCHING // 004781c0 ccBossEffSamonRingCreate__FPfPfPfi
+int ccBossEffSamonRingCreate( float *pos, float *rot, float *scale, int mode )
+{
+    ccEffSamonRing *p;                       // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffIceMissileCreate
+================
+*/
+#ifdef NON_MATCHING // 004782a0 ccBossEffIceMissileCreate__FPA4_fiPFPfi_iP9ccBossCam
+int ccBossEffIceMissileCreate( float (*Bdata)[4], int flg, int (*cbFunc)(float *, int), ccBossCam *Cam )
+{
+    ccBossEffIceMissile *p;                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLightningMissileCreate
+================
+*/
+#ifdef NON_MATCHING // 00478380 ccBossEffLightningMissileCreate__FPA4_fiPFPfi_iP9ccBossCam
+int ccBossEffLightningMissileCreate( float (*Bdata)[4], int flg, int (*cbFunc)(float *, int), ccBossCam *Cam )
+{
+    ccBossEffLightningMissile *p;            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffBlazeMissileCreate
+================
+*/
+#ifdef NON_MATCHING // 00478460 ccBossEffBlazeMissileCreate__FPA4_fiPFPfi_iP9ccBossCam
+int ccBossEffBlazeMissileCreate( float (*Bdata)[4], int flg, int (*cbFunc)(float *, int), ccBossCam *Cam )
+{
+    ccBossEffBlazeMissile *p;                // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMeteoriteMissileCreate
+================
+*/
+#ifdef NON_MATCHING // 00478540 ccBossEffMeteoriteMissileCreate__FPA4_ffiiPFPf_iP9ccBossCam
+int ccBossEffMeteoriteMissileCreate( float (*Bdata)[4], float ren, int IN, int OUT, int (*cbFunc)(float *), ccBossCam *Cam )
+{
+    ccBossEffMeteoriteMissile *p;            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunderboltCreate
+================
+*/
+#ifdef NON_MATCHING // 00478640 ccBossEffThunderboltCreate__FPfiisP11ThunderData
+int ccBossEffThunderboltCreate( float *vec, int time, int ran, short num, ThunderData *dat )
+{
+    ccBossEffThunderbolt *p;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+HellSpecialExpressCreate
+================
+*/
+#ifdef NON_MATCHING // 00478720 HellSpecialExpressCreate__FPfP9HeDataSet
+int HellSpecialExpressCreate( float *pos, HeDataSet *func )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffWaveShockCreate
+================
+*/
+#ifdef NON_MATCHING // 00478820 ccBossEffWaveShockCreate__FPfPff
+int ccBossEffWaveShockCreate( float *pos, float *, float scale )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMagicSquareCreate
+================
+*/
+#ifdef NON_MATCHING // 00478b10 ccBossEffMagicSquareCreate__FPfi
+int ccBossEffMagicSquareCreate( float *pos, int Mode )
+{
+    int delay;                               // s5
+    int time;                                // s4
+    float Mat[4][4];                         // sp+176
+    float trot[4];                           // sp+160
+    float tpos[4];                           // sp+144
+    float POS[4];                            // sp+128
+    ccParticleGenerator *gp3;                // s3
+    ccParticleGenerator *gp2;                // s2
+    ccParticleGenerator *gp;                 // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffExplodeCreate
+================
+*/
+#ifdef NON_MATCHING // 00478f80 ccBossEffExplodeCreate__FPf
+int ccBossEffExplodeCreate( float *pos )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffNeedleCreate
+================
+*/
+#ifdef NON_MATCHING // 00479020 ccBossEffNeedleCreate__FPffffisss
+int ccBossEffNeedleCreate( float *p, float l, float v, float a, int n, short t1, short t2, short t3 )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMeteoSwormCreate
+================
+*/
+#ifdef NON_MATCHING // 00479140 ccBossEffMeteoSwormCreate__FPfPfiffPA4_f
+int ccBossEffMeteoSwormCreate( float *sp, float *ep, int n, float radius, float v, float (*syncPos)[4] )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffIceBreakCreate
+================
+*/
+#ifdef NON_MATCHING // 00479240 ccBossEffIceBreakCreate__FPff
+int ccBossEffIceBreakCreate( float *tpos, float scale )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunderStormCreate
+================
+*/
+#ifdef NON_MATCHING // 00479300 ccBossEffThunderStormCreate__FPffi
+int ccBossEffThunderStormCreate( float *pos, float radius, int n )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLightCreate
+================
+*/
+#ifdef NON_MATCHING // 004793d0 ccBossEffLightCreate__FPfiii
+int ccBossEffLightCreate( float *vec, int mode, int time, int delay )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffMagicalBallCreate
+================
+*/
+#ifdef NON_MATCHING // 004794b0 ccBossEffMagicalBallCreate__FfPfP10ccBossBlurPFPfi_i
+int ccBossEffMagicalBallCreate( float ren, float *pos, ccBossBlur *blur, int (*cbFunc)(float *, int) )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffDeadCreate
+================
+*/
+#ifdef NON_MATCHING // 004795d0 ccBossEffDeadCreate__FPfPfi
+int ccBossEffDeadCreate( float *pos, float *ran, int time )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffRockTowerCreate
+================
+*/
+#ifdef NON_MATCHING // 00479720 ccBossEffRockTowerCreate__FPfi
+int ccBossEffRockTowerCreate( float *pos, int num )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffForceGeneratorCreate
+================
+*/
+#ifdef NON_MATCHING // 004797e0 ccBossEffForceGeneratorCreate__FPfPffffiii
+int ccBossEffForceGeneratorCreate( float *pos, float *dirc, float velocity, float genR, float outR, int num, int life, int type )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffAutoSamonRingCreate
+================
+*/
+#ifdef NON_MATCHING // 00479900 ccBossEffAutoSamonRingCreate__FPfPfPfi
+int ccBossEffAutoSamonRingCreate( float *pos, float *dirc, float *param, int type )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffFinalPhotonFlashCreate
+================
+*/
+#ifdef NON_MATCHING // 00479a90 ccBossEffFinalPhotonFlashCreate__FPf
+int ccBossEffFinalPhotonFlashCreate( float *pos )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffSpikeRainCreate
+================
+*/
+#ifdef NON_MATCHING // 00479c40 ccBossEffSpikeRainCreate__FP6ccCharP6ccCharPFP6ccCharPfi_v
+int ccBossEffSpikeRainCreate( ccChar *ch, ccChar *master, void (*funcCB)(ccChar *, float *, int) )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserShotCreate
+================
+*/
+#ifdef NON_MATCHING // 00479d00 ccBossEffLaserShotCreate__FPfPff
+int ccBossEffLaserShotCreate( float *sp, float *ep, float v )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLightBallShockCreate
+================
+*/
+#ifdef NON_MATCHING // 00479dc0 ccBossEffLightBallShockCreate__FPf
+int ccBossEffLightBallShockCreate( float *pos )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffStarDustFlashCreate
+================
+*/
+#ifdef NON_MATCHING // 0047a0a0 ccBossEffStarDustFlashCreate__FPfPf
+int ccBossEffStarDustFlashCreate( float *pos, float *targetPos )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffThunder3Create
+================
+*/
+#ifdef NON_MATCHING // 0047a160 ccBossEffThunder3Create__FPA4_fPA4_ffiii
+int ccBossEffThunder3Create( float (*sp)[4], float (*ep)[4], float scale, int life, int sync, int col )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffPollenCreate
+================
+*/
+#ifdef NON_MATCHING // 0047a260 ccBossEffPollenCreate__FPf
+int ccBossEffPollenCreate( float *pos )
+{
+    ccParticleGeneratorParam *pp;            // s1
+    ccParticleForceFieldParam *ff;           // s0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffEnergyGrowCreate
+================
+*/
+#ifdef NON_MATCHING // 0047a320 ccBossEffEnergyGrowCreate__FPfPfPfPfPfii
+int ccBossEffEnergyGrowCreate( float *pos, float *gp, float *vp, float *rp, float *fp, int life, int type )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffExplode2Create
+================
+*/
+#ifdef NON_MATCHING // 0047a420 ccBossEffExplode2Create__FPf
+int ccBossEffExplode2Create( float *pos )
+{
+    ccParticleGenerator *gp5;                // v0
+    ccParticleGenerator *gp4;                // v0
+    ccParticleGenerator *gp3;                // v0
+    ccParticleGenerator *gp2;                // v0
+    ccParticleGenerator *gp;                 // v0
+    float offset[4];                         // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffRefrectionLaserCreate
+================
+*/
+#ifdef NON_MATCHING // 0047a6c0 ccBossEffRefrectionLaserCreate__FPfPfPP6ccChariPFP6ccChar_v
+int ccBossEffRefrectionLaserCreate( float *sp, float *ep, ccChar * *tp, int tpNum, void (*func)(ccChar *) )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffTransEffectCreate
+================
+*/
+#ifdef NON_MATCHING // 0047a7a0 ccBossEffTransEffectCreate__FPf
+int ccBossEffTransEffectCreate( float *pos )
+{
+    ccParticleGenerator *gp2;                // v0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffPhantomCreate
+================
+*/
+#ifdef NON_MATCHING // 0047a930 ccBossEffPhantomCreate__FPff
+int ccBossEffPhantomCreate( float *pos, float dirc )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffWaveCreate
+================
+*/
+#ifdef NON_MATCHING // 0047a9f0 ccBossEffWaveCreate__FPfPFP5ccAnmPf_v
+int ccBossEffWaveCreate( float *pos, void (*func)(ccAnm *, float *) )
+{
+    ccBossEffWave *n;                        // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffFlushCreate
+================
+*/
+#ifdef NON_MATCHING // 0047ab70 ccBossEffFlushCreate__FPfff
+int ccBossEffFlushCreate( float *pos, float ss, float es )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffLaserRainCreate2
+================
+*/
+#ifdef NON_MATCHING // 0047ad30 ccBossEffLaserRainCreate2__FPffPA4_fi
+ccIBossEff *ccBossEffLaserRainCreate2( float *tpos, float range, float (*posTbl)[4], int tblNum )
+{
+    ccBossEffLaserRain2 *eff;                // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffTeraLaserCreate
+================
+*/
+#ifdef NON_MATCHING // 0047ae00 ccBossEffTeraLaserCreate__FPfPfPfPfPFPf_i
+ccIBossEff *ccBossEffTeraLaserCreate( float *pos, float *dirc, float *scale, float *tpos, int (*func)(float *) )
+{
+    ccIBossEff *eff;                         // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffRootDrainCreate
+================
+*/
+#ifdef NON_MATCHING // 0047aee0 ccBossEffRootDrainCreate__FPf
+ccIBossEff *ccBossEffRootDrainCreate( float *pos )
+{
+    ccIBossEff *eff;                         // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffTransformCreate
+================
+*/
+#ifdef NON_MATCHING // 0047b020 ccBossEffTransformCreate__FPf
+ccIBossEff *ccBossEffTransformCreate( float *pos )
+{
+    ccIBossEff *eff;                         // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBossEffGenerateEyeCreate
+================
+*/
+#ifdef NON_MATCHING // 0047b0c0 ccBossEffGenerateEyeCreate__FPf
+void ccBossEffGenerateEyeCreate( float *pos )
+{
+    ccParticleForceFieldParam *ff;           // s1
+    ccParticleGeneratorParam *gen;           // s0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
