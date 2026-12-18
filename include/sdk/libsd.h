@@ -9,6 +9,7 @@ extern "C" {
 #endif
 
 int sceSdRemote( int entry, ... );
+int sceSdRemoteInit( void );
 
 #ifdef __cplusplus
 }

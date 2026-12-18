@@ -77,7 +77,7 @@ public:
     void Decode_Anime();
     void DelSceneObject();
     void Decode_FBRect();
-    ccStream *GetCCSAdrs( ccStream *check );
+    static ccStream *GetCCSAdrs( ccStream *check );  // static: retail passes no this
     void Decode_Clump();
     void DelLightChunk( void *chunk );
     void DecodeF_ModelNormal();
@@ -117,7 +117,7 @@ public:
     void PrtDebugStatus( int lx, int ly );
     void Decode_Mmat01( ccModelChunk *, ccMmatChunk *mmat, unsigned short type, ccVertexMinMum &vmm );
     void Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned short , ccVertexMinMum &vmm );
-    ccStream *GetCCSAdrsNE( char const *name );
+    static ccStream *GetCCSAdrsNE( char const *name );  // static: retail passes no this
     void DecodeIndexSection();
     void Decode_Bbox();
     void DelCamChunk( ccCamChunk *chunk );

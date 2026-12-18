@@ -155,11 +155,9 @@ ccStream *ccStream::GetCCSAdrs( char const *name )
 ccStream::GetCCSAdrsNE
 ================
 */
-#ifdef NON_MATCHING // 00143ac0 GetCCSAdrsNE__8ccStreamFPCc OPEN: 1 of 24 words, referent: retail passes no this (static); libccs2.h declares it non-static (header change needed)
 ccStream *ccStream::GetCCSAdrsNE( char const *name )
 {
-    ccStream *ccs;                           // v0
-
+    ccStream *ccs;
     ccs = ccscRoot;
     while ( ccs != 0 ) {
         if ( strcmp( ccs->ccsName, name ) == 0 ) {
@@ -169,28 +167,24 @@ ccStream *ccStream::GetCCSAdrsNE( char const *name )
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccStream::GetCCSAdrs
 ================
 */
-#ifdef NON_MATCHING // 00143b20 GetCCSAdrs__8ccStreamFP8ccStream OPEN: 1 of 13 words, referent: retail passes no this (static); libccs2.h declares it non-static (header change needed)
 ccStream *ccStream::GetCCSAdrs( ccStream *check )
 {
-    ccStream *ccs;                           // v0
-
+    ccStream *ccs;
     ccs = ccscRoot;
     while ( ccs != 0 ) {
-        if ( ccs == check ) {
+        if ( check == ccs ) {
             return ccs;
         }
         ccs = ccs->next;
     }
     return 0;
 }
-#endif
 
 /*
 ================
