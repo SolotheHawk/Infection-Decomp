@@ -177,6 +177,14 @@ struct SND_STATUS
     sceHSynChStat cSt[3];                        // 0x00
     unsigned char voice_state[2][24];            // 0x30
 };
+// SIF RPC calls this module makes (SDK declarations, reconstructed from the call sites)
+extern "C" int sceSifBindRpc( _sif_rpc_data *bind, unsigned int rid, unsigned int mode );
+extern "C" int sceSdRemoteInit();
+extern "C" int sceMSIn_Init( sceCslCtx *ctx );
+extern "C" int sceMSIn_PutMsg( sceCslCtx *ctx, void *msg, int size );
+extern "C" int sceSifCallRpc( _sif_client_data *cd, unsigned int fno, int mode, ... );
+extern "C" int sceSifCheckStatRpc( _sif_client_data *cd );
+
 int sewordCmd( int command, int data );
 void ccSoundMain( void *data );
 int sewordCmd2a( int command, int data );
@@ -200,6 +208,7 @@ extern unsigned short hdSynPortVol[4];
 extern unsigned short hdSynPortVolR[4];
 extern int sqStFlag;
 extern int voiceStFlag;
+extern unsigned char rpc3called;
 extern unsigned char rpc4called;
 extern int sqStatus[3];
 extern SND_STATUS sSt;

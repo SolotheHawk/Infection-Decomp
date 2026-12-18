@@ -1,0 +1,679 @@
+// sndSYS.CPP -- the sound system: the ccSound object, the SIF command queue to the IOP sound driver,
+// the sequence and sound-effect loads, and the SPU and CSL setup.
+
+#include "source/sndSYS.h"
+#include "system/thread.h"
+#include "sdk/sifrpc.h"
+#include "sdk/libsd.h"
+#include "source/camera.h"
+#include "source/sndlib.h"
+#include "source/sndtbl.h"
+#include "system/cdvd.h"
+
+static sceCslBuffGrp msinBfGrp[2];
+static sceCslBuffCtx msinBfCtx[1];
+static sceCslCtx msinCtx;
+static char msinBf[256];
+static int wait;
+static int sbuff[16];
+static sceSifDmaData transData;
+static int seNum;
+static int sifDmaFalse;
+static _sif_client_data gCd;
+static _sif_client_data gCd2;
+static _sif_client_data gCd3;
+static _sif_client_data gCd4;
+static unsigned int sbuff2[16];
+static unsigned int sbuff3[16];
+static unsigned int sbuff4[16];
+static SND_STATUS mStatus;
+
+static int rpcInit();
+static int rpcInit2();
+static int rpcInit3();
+static void spuInit();
+static int ccTransToIOP( void *iopAddr, void *eeAddr, int size );
+
+/*
+================
+ccLoad_SndModules
+================
+*/
+void ccLoad_SndModules()
+{
+    sceSifInitRpc( 0 );
+    ccLoadModule( (char *)"modmidi.irx", 0, 0 );
+    ccLoadModule( (char *)"modhsyn.irx", 0, 0 );
+    ccLoadModule( (char *)"sndbase.irx", 0, 0 );
+    ccLoadModule( (char *)"sewords.irx", 0, 0 );
+}
+
+/*
+================
+ccSound::ccSound
+================
+*/
+#ifdef NON_MATCHING // 00180ed0 __ct__7ccSoundFv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 79 words
+ccSound::ccSound()
+{
+    int i;
+    // TODO
+}
+#endif
+
+/*
+================
+ccSoundMain
+================
+*/
+#ifdef NON_MATCHING // 00181010 ccSoundMain__FPv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 94 words
+void ccSoundMain( void *data )
+{
+    ccSound *snd;
+    int iopMSINBuffAddr;
+    ccTscb *tsm;
+    // TODO
+}
+#endif
+
+/*
+================
+main_loop
+================
+*/
+#ifdef NON_MATCHING // 00181190 main_loop__Fi OPEN: 18 of 23 words, register/schedule, size or frame differs
+static void main_loop( int iopMSINBuffAddr )
+{
+    if ( *(int *)( msinBf + 4 ) != 0 ) {
+        ccTransToIOP( (void *)iopMSINBuffAddr, msinBf, 256 );
+        *(int *)( msinBf + 4 ) = 0;
+        seNum = (unsigned char)( seNum + 1 );
+    }
+}
+#endif
+
+/*
+================
+ccSound::gameInterrupt
+================
+*/
+void ccSound::gameInterrupt()
+{
+    if ( ccSnd->stageParam == 2 ) {
+        if ( game->CheckSceneReplace() ) {
+            gameStart = 0;
+        }
+    } else {
+        gameStart = 0;
+    }
+}
+
+/*
+================
+ccSound::ccFade
+================
+*/
+#ifdef NON_MATCHING // 00181250 ccFade__7ccSoundFv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 123 words
+void ccSound::ccFade()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSound::ccSceneFade
+================
+*/
+#ifdef NON_MATCHING // 00181440 ccSceneFade__7ccSoundFv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 170 words
+void ccSound::ccSceneFade()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSound::sdCommand
+================
+*/
+#ifdef NON_MATCHING // 001816f0 sdCommand__7ccSoundFv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 220 words
+void ccSound::sdCommand()
+{
+    unsigned short mvolR;
+    unsigned short mvolL;
+    int num;
+    int i;
+    sceSdEffectAttr r_attr;
+    int command;
+    // TODO
+}
+#endif
+
+/*
+================
+ccSndCmd
+================
+*/
+#ifdef NON_MATCHING // 00181a60 ccSndCmd__Fii OPEN: 107 of 112 words, control flow
+int ccSndCmd( int command, int data )
+{
+    int sifCheck;
+    unsigned int mode;
+    int rsize;
+    if ( ccSnd->loadFlag != 0 ) {
+        return -1;
+    }
+    if ( ccSnd->rpcCmd == 1 ) {
+        return -1;
+    }
+    ccSnd->rpcCmd = 1;
+    if ( (unsigned int)( command - 0x40 ) < 2 || command == 0x8090 || command == 0x80c0
+        || (unsigned int)( command - 0xb0 ) < 4 || command == 0x110 || command == 0x111 ) {
+        mode = 1;
+    } else {
+        mode = 0;
+    }
+    if ( command & 0x8000 ) {
+        rsize = 64;
+    }
+    if ( command == 0x80c0 ) {
+        rsize = 96;
+    }
+    if ( command & 0x1000 ) {
+        sceSifCallRpc( &gCd, command, mode, data, 64, sbuff, rsize, 0, 0 );
+    } else {
+        sbuff[ 0 ] = data;
+        sceSifCallRpc( &gCd, command, mode, sbuff, 16, sbuff, rsize, 0, 0 );
+    }
+    if ( mode == 1 ) {
+        wait = 0;
+        while ( sceSifCheckStatRpc( &gCd ) != 0 ) {
+            wait = (unsigned short)( wait + 1 );
+        }
+    }
+    ccSnd->rpcCmd = 0;
+    return sbuff[ 0 ];
+}
+#endif
+
+/*
+================
+ccTransToIOP
+================
+*/
+#ifdef NON_MATCHING // 00181c20 ccTransToIOP__FPvPvi OPEN: 25 of 47 words, control flow
+static int ccTransToIOP( void *iopAddr, void *eeAddr, int size )
+{
+    unsigned int did;
+    int wait;
+    int sifDma;
+    transData.data = (unsigned int)eeAddr;
+    transData.addr = (unsigned int)iopAddr;
+    transData.size = size;
+    transData.mode = 0;
+    FlushCache( 0 );
+    did = sceSifSetDma( &transData, 1 );
+    for ( wait = 0; wait < 10001; wait++ ) {
+        sifDma = sceSifDmaStat( did );
+        if ( sifDma < 0 ) {
+            goto done;
+        }
+    }
+    sifDmaFalse = 1;
+done:
+    if ( did != 0 ) {
+        return 0;
+    }
+    return -1;
+}
+#endif
+
+/*
+================
+ccSndInit
+================
+*/
+void ccSndInit()
+{
+    int i;
+    rpcInit();
+    rpcInit2();
+    rpcInit3();
+    spuInit();
+    for ( i = 0; i < 4; i++ ) {
+        hdSynPortVol[ i ] = 256;
+        hdSynPortVolR[ i ] = 256;
+    }
+}
+
+/*
+================
+rpcInit
+================
+*/
+
+static int rpcInit()
+{
+    int i;
+    sceSifInitRpc( 0 );
+    do {
+        if ( sceSifBindRpc( &gCd.rpcd, 0x12346, 0 ) < 0 ) {
+            while ( 1 ) {
+            }
+        }
+        for ( i = 10000; i--; ) {
+        }
+    } while ( gCd.serve == 0 );
+    return 1;
+}
+
+/*
+================
+rpcInit3
+================
+*/
+
+static int rpcInit3()
+{
+    int i;
+    sceSifInitRpc( 0 );
+    do {
+        if ( sceSifBindRpc( &gCd3.rpcd, 0x12348, 0 ) < 0 ) {
+            while ( 1 ) {
+            }
+        }
+        for ( i = 10000; i--; ) {
+        }
+    } while ( gCd3.serve == 0 );
+    do {
+        if ( sceSifBindRpc( &gCd4.rpcd, 0x12349, 0 ) < 0 ) {
+            while ( 1 ) {
+            }
+        }
+        for ( i = 10000; i--; ) {
+        }
+    } while ( gCd4.serve == 0 );
+    return 1;
+}
+
+/*
+================
+spuInit
+================
+*/
+static void spuInit()
+{
+    sceSdEffectAttr r_attr;
+    int i;
+    sceSdRemoteInit();
+    sceSdRemote( 1, 0x8000, 0 );
+    for ( i = 0; i < 2; i++ ) {
+        sceSdRemote( 1, 0x8050, i | 0x1d00, 0x1fffff - ( i << 17 ) );
+        r_attr.depth_L = 0x7fff;
+        r_attr.depth_R = 0x7fff;
+        r_attr.delay = 127;
+        r_attr.mode = 261;
+        sceSdRemote( 1, 0x8130, i, &r_attr );
+        sceSdRemote( 1, 0x8010, i | 0xb80, 16383 );
+        sceSdRemote( 1, 0x8010, i | 0xc80, 16383 );
+        sceSdRemote( 1, 0x8010, i | 0x980, 16383 );
+        sceSdRemote( 1, 0x8010, i | 0xa80, 16383 );
+    }
+    sceSdRemote( 1, 0x8010, 2048, 4032 );
+    sceSdRemote( 1, 0x8010, 2049, 4044 );
+    sceSdRemote( 1, 0x8070, 2, 1 );
+    sceSdRemote( 1, 0x8070, 3, 1 );
+}
+
+/*
+================
+ccSndCommSeLoad
+================
+*/
+#ifdef NON_MATCHING // 00182050 ccSndCommSeLoad__Fv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 94 words
+int ccSndCommSeLoad()
+{
+    unsigned int *data;
+    int seHDaddrTop;
+    // TODO
+}
+#endif
+
+/*
+================
+ccSndSQLoad
+================
+*/
+#ifdef NON_MATCHING // 001821d0 ccSndSQLoad__Fi OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 686 words
+int ccSndSQLoad( int param )
+{
+    char *playType;
+    SQ_LOAD *sqData;
+    SQTBL *sq;
+    int i;
+    unsigned int heapSize;
+    int sqHDaddrTop;
+    // TODO
+}
+#endif
+
+/*
+================
+ccSetCSL
+================
+*/
+static int ccSetCSL()
+{
+    msinCtx.extmod = 0;
+    msinCtx.callBack = 0;
+    msinCtx.conf = 0;
+    msinCtx.buffGrpNum = 2;
+    msinCtx.buffGrp = msinBfGrp;
+    msinBfGrp[ 0 ].buffNum = 0;
+    msinBfGrp[ 0 ].buffCtx = 0;
+    msinBfGrp[ 1 ].buffNum = 1;
+    msinBfGrp[ 1 ].buffCtx = msinBfCtx;
+    msinBfCtx[ 0 ].sema = 0;
+    msinBfCtx[ 0 ].buff = msinBf;
+    ( (int *)msinBf )[ 0 ] = 244;
+    ( (int *)msinBf )[ 1 ] = 0;
+    ( (int *)msinBf )[ 63 ] = 1;
+    if ( sceMSIn_Init( &msinCtx ) != 0 ) {
+        return 1;
+    }
+    msinCtxPtr = &msinCtx;
+    sceMSIn_PutMsg( &msinCtx, 0, 192 );
+    return 0;
+}
+
+/*
+================
+ccSndSysWait
+================
+*/
+void ccSndSysWait()
+{
+    while ( !ccSnd->standby ) {
+        ccBreathThread( 1 );
+    }
+}
+
+/*
+================
+ccSoundRpc
+================
+*/
+#ifdef NON_MATCHING // 00182dc0 ccSoundRpc__FPv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 125 words
+void ccSoundRpc( void *data )
+{
+    ccTscb *tsm;
+    int i;
+    // TODO
+}
+#endif
+
+/*
+================
+sqStatusGet
+================
+*/
+#ifdef NON_MATCHING // 00182fc0 sqStatusGet__Fv OPEN: 13 of 45 words, control flow
+static void sqStatusGet()
+{
+    int sqPortStatus;
+    int i;
+    sqPortStatus = ccSndCmd3( 0x8090, 0 );
+    for ( i = 0; i < 3; i++ ) {
+        if ( sqStatus[ i ] == 2 ) {
+            sqStatus[ i ] = 2;
+        } else if ( sqStatus[ i ] == 1 ) {
+            sqStatus[ i ] = 3;
+        } else if ( !( sqPortStatus & ( 1 << i ) ) && sqStatus[ i ] == 3 ) {
+            sqStatus[ i ] = 0;
+        }
+    }
+}
+#endif
+
+/*
+================
+ccSound::initBeforeLoad
+================
+*/
+void ccSound::initBeforeLoad()
+{
+    fade[ 1 ].fadeSw = 0;
+    fade[ 0 ].fadeSw = 0;
+    bgmStopFlag = 1;
+    ccSnd->fade[ 0 ].fadeSw = 0;
+    ccSnd->fade[ 1 ].fadeSw = 0;
+    ccSnd->soundOffFlag = 1;
+    tobjFlag = 0;
+    sqReadyFlag = 0;
+}
+
+/*
+================
+ccSound::initAfterLoad
+================
+*/
+void ccSound::initAfterLoad()
+{
+    int i;
+    for ( i = 0; i < 8; i++ ) {
+        loopID[ i ] = -1;
+    }
+}
+
+/*
+================
+rpcInit2
+================
+*/
+
+static int rpcInit2()
+{
+    int i;
+    sceSifInitRpc( 0 );
+    do {
+        if ( sceSifBindRpc( &gCd2.rpcd, 0x12347, 0 ) < 0 ) {
+            while ( 1 ) {
+            }
+        }
+        for ( i = 10000; i--; ) {
+        }
+    } while ( gCd2.serve == 0 );
+    return 1;
+}
+
+/*
+================
+ccSndCmd3
+================
+*/
+#ifdef NON_MATCHING // 00183190 ccSndCmd3__Fii OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 121 words
+int ccSndCmd3( int command, int data )
+{
+    int waitCnt;
+    int test;
+    int sifCheck;
+    int mode;
+    int rsize;
+    // TODO
+}
+#endif
+
+/*
+================
+ccSound::bgmChange
+================
+*/
+#ifdef NON_MATCHING // 00183380 bgmChange__7ccSoundFv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 86 words
+void ccSound::bgmChange()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSndChangeData
+================
+*/
+#ifdef NON_MATCHING // 001834e0 ccSndChangeData__FP8WaveDatai OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 517 words
+void ccSndChangeData( WaveData *wave, int oldNum )
+{
+    SQTBL *sq;
+    int i;
+    unsigned int heapSize;
+    int sqHDaddrTop;
+    SQ_LOAD *sqData;
+    // TODO
+}
+#endif
+
+/*
+================
+sewordCmd
+================
+*/
+#ifdef NON_MATCHING // 00183d00 sewordCmd__Fii OPEN: 54 of 62 words, control flow
+int sewordCmd( int command, int data )
+{
+    int rsize;
+    if ( rpc3called == 0 ) {
+        if ( ( command & 0xfff0 ) == 0x8020 || ( command & 0xfff0 ) == 0x80e0 || ( command & 0xfff0 ) == 0x80f0 ) {
+            rpc3called = 1;
+            sceSifCallRpc( &gCd3, command, 0, data, 64, sbuff3, 64, 0, 0 );
+            rpc3called = 0;
+        } else {
+            sbuff3[ 0 ] = data;
+            rpc3called = 1;
+            sceSifCallRpc( &gCd3, command, 0, sbuff3, 16, sbuff3, 64, 0, 0 );
+            rpc3called = 0;
+        }
+    }
+    rsize = sbuff3[ 0 ];
+    return rsize;
+}
+#endif
+
+/*
+================
+sewordCmd2
+================
+*/
+#ifdef NON_MATCHING // 00183e00 sewordCmd2__FiPvi OPEN: 28 of 42 words, register/schedule, size or frame differs
+int sewordCmd2( int command, void *dataAdrs, int dataSize )
+{
+    if ( rpc4called != 0 ) {
+        return sbuff4[ 0 ];
+    }
+    rpc4called = 1;
+    sceSifCallRpc( &gCd4, command, 0, dataAdrs, dataSize, sbuff4, 0, 0, 0 );
+    while ( sceSifCheckStatRpc( &gCd4 ) != 0 ) {
+    }
+    rpc4called = 0;
+    return sbuff4[ 0 ];
+}
+
+#endif
+
+/*
+================
+sewordCmd2a
+================
+*/
+#ifdef NON_MATCHING // 00183eb0 sewordCmd2a__Fii OPEN: 8 of 35 words, register/schedule or referent
+int sewordCmd2a( int command, int data )
+{
+    sbuff4[ 0 ] = data;
+    if ( rpc4called != 0 ) {
+        return sbuff4[ 0 ];
+    }
+    rpc4called = 1;
+    sceSifCallRpc( &gCd4, command, 0, sbuff4, 16, sbuff4, 64, 0, 0 );
+    rpc4called = 0;
+    return sbuff4[ 0 ];
+}
+#endif
+
+/*
+================
+ccSound::strSeInit
+================
+*/
+void ccSound::strSeInit( int code )
+{
+    int i;
+    strsndtbl = strSndTbl[ code ];
+    for ( i = 0; i < 4; i++ ) {
+        loopNum[ i ][ 0 ] = -1;
+        loopNum[ i ][ 1 ] = -1;
+    }
+}
+
+/*
+================
+ccSound::strSeEnd
+================
+*/
+void ccSound::strSeEnd()
+{
+    int i;
+    for ( i = 0; i < 4; i++ ) {
+        if ( loopNum[ i ][ 0 ] >= 0 ) {
+            ccSeOffLoop( loopNum[ i ][ 1 ], loopNum[ i ][ 0 ] );
+            loopNum[ i ][ 0 ] = -1;
+            loopNum[ i ][ 1 ] = -1;
+        }
+    }
+}
+
+/*
+================
+ccSndGetStatus
+================
+*/
+#ifdef NON_MATCHING // 00184050 ccSndGetStatus__Fv OPEN: 71 of 79 words, control flow
+void ccSndGetStatus()
+{
+    char *src;                               // invented: the byte-copy cursors have no debug-info locals
+    char *dst;
+    int i;
+
+    ccSndCmd3( 0x80c0, 0 );
+    src = (char *)sbuff2;
+    dst = (char *)&mStatus;
+    i = 24;
+    do {
+        dst[ 0 ] = src[ 0 ];
+        dst[ 1 ] = src[ 1 ];
+        src += 2;
+        dst += 2;
+    } while ( --i > 0 );
+    src = (char *)sbuff2 + 48;
+    dst = (char *)&mStatus + 48;
+    i = 24;
+    do {
+        dst[ 0 ] = src[ 0 ];
+        dst[ 1 ] = src[ 1 ];
+        src += 2;
+        dst += 2;
+    } while ( --i > 0 );
+    sSt = mStatus;
+    src = (char *)&mStatus + 48;
+    dst = (char *)&sSt + 48;
+    i = 24;
+    do {
+        dst[ 0 ] = src[ 0 ];
+        dst[ 1 ] = src[ 1 ];
+        src += 2;
+        dst += 2;
+    } while ( --i > 0 );
+}
+#endif
+
+// __sinit_sndSYS.CPP: the compiler's static initializer for this unit's globals
+
