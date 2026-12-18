@@ -556,19 +556,69 @@ ccBossEffIceMissile::~ccBossEffIceMissile()
 ccBossEffIceMissile::ccBossEffIceMissile
 ================
 */
-#ifdef NON_MATCHING // 004628c0 __ct__19ccBossEffIceMissileFPA4_fiPFPfi_iP9ccBossCam
 ccBossEffIceMissile::ccBossEffIceMissile( float (*vec)[4], int ModelFlg, int (*func)(float *, int), ccBossCam *Cam )
 {
-    int i;                                   // s0
-    ccObj *obj;                              // s2
-    ccClutChunk *clut;                       // s1
-    char buff[32];                           // sp+112
-    char * cltTbl[4];                        // sp+96
-    char * nameTbl[4];                       // sp+80
-    char *CMPSTR;                            // s0
-    // TODO
+    char *CMPSTR;
+    ccClutChunk *clut;
+    ccObj *obj;
+    int i;
+
+    t = 0.0f;
+    EnyFlg = 0;
+    NO = ModelFlg;
+    m_cbFunc = func;
+    EffEobj = 0;
+    EffAnm = 0;
+    EffAnm2 = 0;
+    Transparency = 1.0f;
+    bossCam = Cam;
+    ccVu0ClearVector( Scale );
+    ccVu0ClearVector( Rot );
+    sceVu0CopyVector( Vec1, vec[0] );
+    sceVu0CopyVector( Vec2, vec[1] );
+    sceVu0CopyVector( Vec3, vec[2] );
+    sceVu0CopyVector( Vec4, vec[3] );
+    CMPSTR = "CMP_x202a";
+    Effccsc = ccStream::GetCCSAdrs( "particle" );
+    EffCmp = new ccClump( (ccClumpChunk *)Effccsc->GetChunk( CMPSTR ) );
+    char *nameTbl[4] = { "OBJ_x048", "OBJ_x049", "OBJ_x050", "OBJ_x051" };
+    char *cltTbl[4] = { "CLT_x048", "CLT_x049", "CLT_x050", "CLT_x051" };
+    char buff[32];
+    if ( NO == 1 )
+    {
+        EffAnm2 = new ccAnm;
+        EffAnm2->SetAnm( Effccsc, "ANM_x305", 0 );
+        for ( i = 0; i < 4; i++ )
+        {
+            obj = (ccObj *)EffAnm2->GetLight( nameTbl[i] );
+            strcpy( buff, cltTbl[i] );
+            strcat( buff, "c1" );
+            clut = (ccClutChunk *)Effccsc->GetChunkAdrsF( buff, 0 );
+            obj->Duplicate( 0x2000 );
+            if ( obj->model )
+            {
+                obj->model->ChangeClut( clut, (ccClutChunk *)0 );
+            }
+        }
+        Effccsc = ccStream::GetCCSAdrs( "xeffect" );
+        EffAnm = new ccAnm;
+        EffAnm->SetAnm( Effccsc, "ANM_ex31lhit", 0 );
+    }
+    m_bEnabled = 1;
+    sceVu0CopyVector( Pos, Vec1 );
+    Pgp = new ccParticleGenerator( MissileSmokeGenerator, MissileSmokeForceField, 0, 0, 0 );
+    Pgp->SyncPos( Pos );
+    Pgp->SyncRot( Rot );
+    if ( Pgp )
+    {
+        Pgp->distSW = 0;
+    }
+    startParticleGenerator( Pgp );
+    ccVu0ClearVector( QuakeVector );
+    QuakeVector[0] = 10.0f;
+    QuakeVector[1] = 10.0f;
+    QuakeVector[2] = 10.0f;
 }
-#endif
 
 /*
 ================
