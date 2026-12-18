@@ -7,8 +7,10 @@
 #include "source/efftblB.h"
 #include "source/gamectrl.h"
 #include "source/party.h"
+#include "source/sndlib.h"
 #include "source/world_man.h"
 #include "system/syslayer.h"
+#include "system/sysview.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -1267,7 +1269,13 @@ ccBossEffCinemaFade::ccBossEffCinemaFade
 #ifdef NON_MATCHING // 0046a7e0 __ct__19ccBossEffCinemaFadeFP13CinemaDataSet
 ccBossEffCinemaFade::ccBossEffCinemaFade( CinemaDataSet *Data )
 {
-    // TODO
+    Clear();
+    Init( Data );
+    m_name = new ccMask( 128, 0 );
+    m_name->layer = m_layer;
+    m_texTransparency = 0.0f;
+    m_drawNameFlag = 0;
+    m_cinemaName = 0;
 }
 #endif
 
@@ -1279,9 +1287,35 @@ ccBossEffCinemaFade::SetupSkillName
 #ifdef NON_MATCHING // 0046a8c0 SetupSkillName__19ccBossEffCinemaFadeFP17CINEMASKILLNAME_T
 void ccBossEffCinemaFade::SetupSkillName( CINEMASKILLNAME_T *c )
 {
-    int field;                               // v0
-    char *ccsName;                           // v0
-    // TODO
+    int field;
+    char *ccsName;
+
+    if ( c )
+    {
+        field = game->field;
+        switch ( field )
+        {
+        case 9:
+            ccsName = "x01";
+            break;
+        case 10:
+            ccsName = "x02";
+            break;
+        case 11:
+            ccsName = "x03";
+            break;
+        case 12:
+            ccsName = "x04";
+            break;
+        default:
+            ccsName = c->ccsName;
+            break;
+        }
+        m_name->SetTex( ccsName, c->texName, 1 );
+        m_texTransparency = 0.0f;
+        m_drawNameFlag = 1;
+        m_cinemaName = c;
+    }
 }
 #endif
 
@@ -1295,14 +1329,14 @@ void ccBossEffCinemaFade::CinemaOn( int skillID )
 {
     CINEMASKILLNAME_T *c;
 
-    if ( !( skillID >= 0 && skillID < 61 ) )
+    if ( skillID < 0 || skillID > 60 )
     {
         c = 0;
     }
     else
     {
         c = &_g_cinemaSkillName[skillID];
-        if ( !( game->field >= 9 && game->field <= 12 ) )
+        if ( game->field < 9 || game->field > 12 )
         {
             if ( c->ccsName == 0 || c->texName == 0 )
             {
@@ -1336,8 +1370,27 @@ ccBossEffCinemaFade::Init
 #ifdef NON_MATCHING // 0046aa80 Init__19ccBossEffCinemaFadeFP13CinemaDataSet
 void ccBossEffCinemaFade::Init( CinemaDataSet * )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    m_layer = new ccLayer;
+    m_layer->Init( 241, sysLayer.view );
+    m_layer->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
+    scfade = new ccScFade[2];
+    for ( i = 0; i < 2; i++ )
+    {
+        scfade[i].Init();
+        scfade[i].layer = m_layer;
+    }
+    CinemaHight = 30;
+    CinemaData.TopX = 0.0f;
+    CinemaData.TopY = 0.0f;
+    CinemaData.BotX = 0.0f;
+    CinemaData.BotY = 354.0f;
+    NowCinemaData.TopX = 0.0f;
+    NowCinemaData.TopY = (float)CinemaHight;
+    NowCinemaData.BotX = 0.0f;
+    NowCinemaData.BotY = (float)-CinemaHight;
+    m_bEnabled = 1;
 }
 #endif
 
@@ -1378,16 +1431,140 @@ ccBossEffCinemaFade::~ccBossEffCinemaFade()
 ccBossEffCinemaFade::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046ad10 Draw__19ccBossEffCinemaFadeFv
+#ifdef NON_MATCHING // 0046ad10 Draw__19ccBossEffCinemaFadeFv OPEN: 36 of 403 words, register/schedule: float compare and constant load order (uninit sets reach 12)
 void ccBossEffCinemaFade::Draw()
 {
-    int i;                                   // s0
-    float t;                                 // sp+48
-    // float t;                                 // sp+48 (listed again: an inner block's local of the same name)
-    int Color;                               // v0
-    int flg;                                 // s0
-    ccMask *n;                               // s0
-    // TODO
+    int i;
+    int Color;
+    int flg;
+    ccMask *n;
+
+    if ( m_drawNameFlag )
+    {
+        n = m_name;
+        n->transp = m_texTransparency;
+        SetSpriteUV( n, 0, m_cinemaName->nameIndex * 20 );
+        SetSpriteDrawSizeInt( n, 256, 20 );
+        SetSpriteSrcSize( n, 256, 20 );
+        n->dx = 128.0f;
+        n->dy = 10.0f;
+        n->MakePacket( 0, 1 );
+        n->SendPacket();
+    }
+    flg = 0;
+    Color = 0x80000000;
+    switch ( CineMode )
+    {
+    case 0:
+        m_drawNameFlag = 0;
+        break;
+    case 1:
+        flg = 1;
+        scfade[0].EntryFlash( flg, Color, 0.0f, CinemaData.TopY, 512.0f, (float)CinemaHight );
+        scfade[1].EntryFlash( flg, Color, 0.0f, CinemaData.BotY, 512.0f, (float)CinemaHight );
+        if ( m_texTransparency < 1.0f )
+        {
+            float t;
+
+            t = m_texTransparency + 0.06666667f;
+            if ( t >= 1.0f )
+            {
+                t = 1.0f;
+            }
+            m_texTransparency = t;
+        }
+        break;
+    case 2:
+        CineMode = 3;
+        flg = 1;
+        scfade[0].EntryFlash( flg, Color, 0.0f, tempDat.TopY, 512.0f, (float)CinemaHight );
+        scfade[1].EntryFlash( flg, Color, 0.0f, tempDat.BotY, 512.0f, (float)CinemaHight );
+        break;
+    case 3:
+        if ( 0.0f != NowCinemaData.TopY )
+        {
+            NowCinemaData.TopY = NowCinemaData.TopY / 1.5f;
+            if ( fabs( NowCinemaData.TopY ) < 1.0 )
+            {
+                NowCinemaData.TopY = 0.0f;
+            }
+            flg++;
+        }
+        tempDat.TopY = CinemaData.TopY - NowCinemaData.TopY;
+        if ( 0.0f != NowCinemaData.BotY )
+        {
+            NowCinemaData.BotY = NowCinemaData.BotY / 1.5f;
+            if ( fabs( NowCinemaData.BotY ) < 1.0 )
+            {
+                NowCinemaData.BotY = 0.0f;
+            }
+            flg++;
+        }
+        tempDat.BotY = CinemaData.BotY - NowCinemaData.BotY;
+        scfade[0].EntryFlash( 1, Color, 0.0f, tempDat.TopY, 512.0f, (float)CinemaHight );
+        scfade[1].EntryFlash( 1, Color, 0.0f, tempDat.BotY, 512.0f, (float)CinemaHight );
+        if ( flg == 0 )
+        {
+            CineMode = 1;
+            NowCinemaData.TopY = (float)CinemaHight;
+            NowCinemaData.BotY = (float)-CinemaHight;
+        }
+        break;
+    case 4:
+        flg = 1;
+        CineMode = 5;
+        scfade[0].EntryFlash( flg, Color, 0.0f, tempDat.TopY, 512.0f, (float)CinemaHight );
+        scfade[1].EntryFlash( flg, Color, 0.0f, tempDat.BotY, 512.0f, (float)CinemaHight );
+        break;
+    case 5:
+        if ( m_texTransparency > 0.0f )
+        {
+            float t;
+
+            t = m_texTransparency - 0.06666667f;
+            if ( t <= 0.0f )
+            {
+                t = 0.0f;
+            }
+            m_texTransparency = t;
+        }
+        if ( 0.0f != NowCinemaData.TopY )
+        {
+            NowCinemaData.TopY = NowCinemaData.TopY / 1.5f;
+            if ( fabs( NowCinemaData.TopY ) < 1.0 )
+            {
+                NowCinemaData.TopY = 0.0f;
+            }
+            flg++;
+        }
+        tempDat.TopY = CinemaData.TopY - ( (float)CinemaHight - NowCinemaData.TopY );
+        if ( 0.0f != NowCinemaData.BotY )
+        {
+            NowCinemaData.BotY = NowCinemaData.BotY / 1.5f;
+            if ( fabs( NowCinemaData.BotY ) < 1.0 )
+            {
+                NowCinemaData.BotY = 0.0f;
+            }
+            flg++;
+        }
+        tempDat.BotY = CinemaData.BotY + ( (float)CinemaHight + NowCinemaData.BotY );
+        scfade[0].EntryFlash( 1, Color, 0.0f, tempDat.TopY, 512.0f, (float)CinemaHight );
+        scfade[1].EntryFlash( 1, Color, 0.0f, tempDat.BotY, 512.0f, (float)CinemaHight );
+        if ( flg == 0 )
+        {
+            NowCinemaData.TopY = (float)CinemaHight;
+            NowCinemaData.BotY = (float)-CinemaHight;
+            CineMode = 0;
+        }
+        break;
+    case 6:
+        m_bEnabled = 0;
+        break;
+    }
+    for ( i = 0; i < 2; i++ )
+    {
+        scfade[i].SendPacket();
+    }
 }
 #endif
 
@@ -3383,7 +3560,8 @@ ccBossEffThunderStormCreate
 #ifdef NON_MATCHING // 00479300 ccBossEffThunderStormCreate__FPffi
 int ccBossEffThunderStormCreate( float *pos, float radius, int n )
 {
-    // TODO
+    ccSeOnNote( 41, 67 );
+    return ccBossEffEntry( new ccBossEffThunderStorm( pos, radius, n ) );
 }
 #endif
 
