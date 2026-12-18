@@ -3040,23 +3040,89 @@ void ccBossEffThunderStorm::Draw()
 ccBossEffBrightMagicSquare::ccBossEffBrightMagicSquare
 ================
 */
-#ifdef NON_MATCHING // 0046dd90 __ct__26ccBossEffBrightMagicSquareFPfPffffiii
 ccBossEffBrightMagicSquare::ccBossEffBrightMagicSquare( float *sp, float *dirc, float velocity, float genR, float outR, int num, int life, int type )
 {
-    ccParticleForceFieldParam *ff;           // s5
-    float height;                            // sp+304
-    float mat[4][4];                         // sp+240
-    float pos[4];                            // sp+224
-    ccClutChunk *cltFoton;                   // fp
-    ccStream *ccscPtcl;                      // s7
-    ccEff *eff;                              // v0
-    char cltChar[32];                        // sp+192
-    int i;                                   // s4
-    int n;                                   // v0
-    FOTON_T *foton;                          // s3
-    // TODO
+    FOTON_T *foton;
+    int n;
+    int i;
+    char cltChar[32];
+    ccEff *eff;
+    ccStream *ccscPtcl;
+    ccClutChunk *cltFoton;
+    float pos[4];
+    float mat[4][4];
+    float height; // the debug info records it; nothing uses it
+    ccParticleForceFieldParam *ff;
+
+    foton = new FOTON_T[num];
+    m_tblNum = num;
+    m_tbl = foton;
+    m_type = type - 3;
+    m_velocity = velocity;
+    m_genR = genR;
+    m_outR = outR;
+    m_actCount = 0;
+    m_maxLife = life;
+    sceVu0CopyVector( m_dirc, dirc );
+    sceVu0CopyVector( m_cpos, sp );
+    m_dirc[3] = 1.0f;
+    if ( type != 3 )
+    {
+        sprintf( cltChar, "CLT_x000c%d", type - 3 );
+    }
+    else
+    {
+        sprintf( cltChar, "CLT_x000" );
+    }
+    ccscPtcl = ccStream::GetCCSAdrs( "particle" );
+    cltFoton = (ccClutChunk *)ccscPtcl->GetChunkAdrsF( cltChar, 0 );
+    for ( i = 0; i < num; i++ )
+    {
+        eff = new ccEff( ccscPtcl, "EFF_x000", 1 );
+        eff->tex.clutChunk = cltFoton;
+        foton->foton = eff;
+        ccVu0ClearVector( pos );
+        sceVu0UnitMatrix( mat );
+        pos[0] = genR;
+        ccVu0ClearVector( foton->dirc );
+        if ( i & 1 )
+        {
+            sceVu0RotMatrixZ( mat, mat, PI );
+            foton->dirc[2] = PI;
+        }
+        else
+        {
+            sceVu0RotMatrixZ( mat, mat, 0.0f );
+            foton->dirc[2] = 0.0f;
+        }
+        sceVu0ApplyMatrix( pos, mat, pos );
+        sceVu0AddVector( foton->pos, sp, pos );
+        n = i / 2;
+        foton->interval = n * 10;
+        foton->enabled = 0;
+        sceVu0CopyVector( foton->cpos, sp );
+        ff = g_energyOutForceField;
+        if ( 1.0f == dirc[3] )
+        {
+            foton->gp = new ccParticleGenerator( g_energyOutGenerator, ++ff, ++ff, 0, 0 );
+        }
+        else if ( 0.0f == dirc[3] )
+        {
+            foton->gp = new ccParticleGenerator( g_energyOutGenerator, ++ff, 0, 0, 0 );
+        }
+        else
+        {
+            foton->gp = new ccParticleGenerator( g_energyOutGenerator, ff++, ff, 0, 0 );
+        }
+        foton->gp->SyncPos( foton->pos );
+        foton->bf = 0;
+        foton->transparency = 0.0f;
+        foton->radius = genR;
+        foton->life = life;
+        foton++;
+    }
+    m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
