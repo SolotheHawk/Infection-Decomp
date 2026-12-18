@@ -1791,12 +1791,31 @@ ccBossEffMeteo2::Move
 #ifdef NON_MATCHING // 0046c800 Move__15ccBossEffMeteo2Fv
 void ccBossEffMeteo2::Move()
 {
-    float pos[4];                            // sp+80
-    float spd[4];                            // sp+64
-    float r[4];                              // sp+48
-    float v;                                 // sp+96
-    float posP[4];                           // sp+32
-    // TODO
+    float posP[4];
+    float r[4];
+    float spd[4];
+    float pos[4];
+
+    ccTransPosW2P( posP, m_pos );
+    sceVu0AddVector( posP, posP, m_velocity );
+    ccTransPosP2W( m_pos, posP );
+    sceVu0AddVector( m_velocity, m_velocity, m_accel );
+    if ( m_pos[2] <= m_endHeight )
+    {
+        m_endFlag = 1;
+        sceVu0CopyVector( pos, m_pos );
+        pos[2] = m_endHeight;
+        ccVu0ClearVector( r );
+        ccVu0ClearVector( spd );
+        r[0] = DEG2RAD( -16384 );
+        effSmokeRock( pos, r, 45.0f, 2, 1, -1 );
+        spd[2] = 10.0f;
+        ccParticleExplode( pos, spd, 5.0f, 1 );
+        spd[2] = 15.0f;
+        ccParticleExplode( pos, spd, 5.0f, 1 );
+        ccSeOn3D( 35, pos );
+        ccSeOn3D( 40, pos );
+    }
 }
 #endif
 
@@ -2251,11 +2270,46 @@ ccBossEffFinalPhotonFlash::Draw
 #ifdef NON_MATCHING // 0046f460 Draw__25ccBossEffFinalPhotonFlashFv
 void ccBossEffFinalPhotonFlash::Draw()
 {
-    float param[4];                          // sp+80
-    float dirc[4];                           // sp+64
-    float s;                                 // $f20
-    ccEff *eff;                              // s1
-    // TODO
+    float dirc[4];
+    float param[4];
+    float s;
+    ccEff *eff;
+
+    switch ( m_actProccess )
+    {
+    case 0:
+        eff = m_corona;
+        if ( m_flashSE == 0 )
+        {
+            m_flashSE = 1;
+            ccSeOnNote( 159, 70 );
+        }
+        eff->scaleX = eff->scaleY = m_scale;
+        eff->SetRenderState( S_ZENABLE, 0 );
+        eff->color = 0x80e0ffff;
+        eff->Draw( m_pos, 0 );
+        s = m_scale;
+        s -= 100.0f;
+        if ( s < 0.0f )
+        {
+            ccVu0ClearVector( dirc );
+            param[0] = 0.0f;
+            param[1] = 2.0f / 3.0f;
+            param[2] = 10.0f;
+            s = 0.0f;
+            ccBossEffAutoSamonRingCreate( m_pos, dirc, param, 176 );
+            Explode();
+            m_actProccess++;
+        }
+        m_scale = s;
+        break;
+    case 1:
+        if ( m_actCount++ == 60 )
+        {
+            m_bEnabled = 0;
+        }
+        break;
+    }
 }
 #endif
 
@@ -2598,18 +2652,56 @@ ccBossEffStarDustFlash::_CameraDown
 #ifdef NON_MATCHING // 004716a0 _CameraDown__22ccBossEffStarDustFlashFv
 void ccBossEffStarDustFlash::_CameraDown()
 {
-    float rot;                               // $f20
-    float camRot[4];                         // sp+208
-    float vp[4];                             // sp+192
-    float cp[4];                             // sp+176
-    float offset[4];                         // sp+160
-    float mat[4][4];                         // sp+96
-    float centerDirc;                        // $f20
-    float tposP[4];                          // sp+80
-    float centerPosP[4];                     // sp+64
-    float centerPos[4];                      // sp+48
-    float h;                                 // $f1
-    // TODO
+    float rot;
+    float centerPos[4];
+    float centerPosP[4];
+    float tposP[4];
+    float centerDirc;
+    float mat[4][4];
+    float offset[4];
+    float vp[4];
+    float cp[4];
+    float camRot[4];
+    float h;
+
+    h = m_camPos[2] + m_camV;
+    if ( h < 200.0f )
+    {
+        m_actProccess++;
+        m_effRain = new ccBossEffLaserRain( m_targetPos );
+        ccVu0ClearVector( centerPos );
+        ccTransPosW2P( centerPosP, centerPos );
+        ccTransPosW2P( tposP, m_targetPos );
+        centerDirc = ccGetDirc( tposP, centerPosP );
+        ccVu0ClearVector( offset );
+        offset[0] = 2000.0f;
+        offset[2] = 110.0f;
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, centerDirc );
+        sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( vp, tposP, offset );
+        ccTransPosP2W( vp, vp );
+        sceVu0CopyVector( cp, m_targetPos );
+        cp[2] += 300.0f;
+        cmn_bossCam->SetFreeCamPosView( vp, cp );
+    }
+    else
+    {
+        m_camPos[2] = h;
+        m_camV += m_camA;
+        cmn_bossCam->SetFreeCamPosView( m_camPos, m_targetPos );
+        rot = m_camRot;
+        ccVu0ClearVector( camRot );
+        camRot[0] = rot;
+        cameraSetRot( camRot, 3 );
+        rot += PI / 2.0f;
+        if ( rot > PI )
+        {
+            rot -= PI * 2.0f;
+        }
+        m_camRot = rot;
+    }
 }
 #endif
 
