@@ -2596,6 +2596,7 @@ void ccSkill::ConvergenceSystem()
 ccSkill::UpheavalSystem
 ================
 */
+#ifdef NON_MATCHING // 005787c0 UpheavalSystem__7ccSkillFv OPEN: 499 of 528 words (the diff is the same operations shifted), register/schedule: retail builds TE as daddiu 4, addu TS, addiu 30 and compares count against TC1 + 14 and TC2 + 14 with a li 14 + addu where the compiler emits addiu; same unfolded-constant shape as TornadoSystem
 void ccSkill::UpheavalSystem()
 {
     int s;
@@ -2788,6 +2789,7 @@ void ccSkill::UpheavalSystem()
         endFlag = 1;
     }
 }
+#endif
 
 /*
 ================
