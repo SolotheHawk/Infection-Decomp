@@ -779,13 +779,53 @@ ccBossEffBlazeMissile::~ccBossEffBlazeMissile()
 ccBossEffBlazeMissile::ccBossEffBlazeMissile
 ================
 */
-#ifdef NON_MATCHING // 00464310 __ct__21ccBossEffBlazeMissileFPA4_fiPFPfi_iP9ccBossCam
 ccBossEffBlazeMissile::ccBossEffBlazeMissile( float (*vec)[4], int ModelFlg, int (*func)(float *, int), ccBossCam *Cam )
 {
-    char *CMPSTR;                            // v0
-    // TODO
+    char *CMPSTR = 0; // the debug info records it; nothing reads it
+
+    t = 0.0f;
+    EnyFlg = 0;
+    Enyint = 0;
+    NO = ModelFlg;
+    m_cbFunc = func;
+    EffEobj = 0;
+    EffAnm = 0;
+    EffCmp = 0;
+    Transparency = 1.0f;
+    ccVu0ClearVector( Scale );
+    ccVu0ClearVector( Rot );
+    Rot[0] = PI / 2.0f;
+    sceVu0CopyVector( Vec1, vec[0] );
+    sceVu0CopyVector( Vec2, vec[1] );
+    sceVu0CopyVector( Vec3, vec[2] );
+    sceVu0CopyVector( Vec4, vec[3] );
+    bossCam = Cam;
+    Effccsc = ccStream::GetCCSAdrs( "particle" );
+    EffAnm = new ccAnm;
+    EffAnm->SetAnm( Effccsc, "ANM_x300", 0 );
+    m_bEnabled = 1;
+    sceVu0CopyVector( Pos, Vec1 );
+    Pgp = new ccParticleGenerator( &MissileSmokeGenerator[3], &MissileSmokeForceField[2], 0, 0, 0 );
+    Pgp->SyncPos( Pos );
+    Pgp->SyncRot( Rot );
+    if ( Pgp )
+    {
+        Pgp->distSW = 0;
+    }
+    Pgp2 = new ccParticleGenerator( &MissileSmokeGenerator[4], &MissileSmokeForceField[3], 0, 0, 0 );
+    Pgp2->SyncPos( Pos );
+    Pgp2->SyncRot( Rot );
+    if ( Pgp2 )
+    {
+        Pgp2->distSW = 0;
+    }
+    startParticleGenerator( Pgp );
+    startParticleGenerator( Pgp2 );
+    ccVu0ClearVector( QuakeVector );
+    QuakeVector[0] = 10.0f;
+    QuakeVector[1] = 10.0f;
+    QuakeVector[2] = 10.0f;
 }
-#endif
 
 /*
 ================
@@ -3816,7 +3856,7 @@ ccBossEffEnergyGrow::~ccBossEffEnergyGrow()
 ccBossEffEnergyGrow::Draw
 ================
 */
-#ifdef NON_MATCHING // 004724e0 Draw__19ccBossEffEnergyGrowFv
+#ifdef NON_MATCHING // 004724e0 Draw__19ccBossEffEnergyGrowFv OPEN: 34 of 185 words, register/schedule: retail keeps the fade value t in $f2 with the 1.0f constant in $f1 and loads t before the constant; ours puts the constant in $f2 and t in $f0/$f1
 void ccBossEffEnergyGrow::Draw()
 {
     int i;
@@ -4082,17 +4122,45 @@ void ccBossEffWave::Draw()
 ccBossEffEnergyGrow2::ccBossEffEnergyGrow2
 ================
 */
-#ifdef NON_MATCHING // 00473af0 __ct__20ccBossEffEnergyGrow2FPf
+#ifdef NON_MATCHING // 00473af0 __ct__20ccBossEffEnergyGrow2FPf OPEN: 125 of 206 words, register/schedule: retail branches on the new ccEff result in $v0 and copies it to s4 inside the block (the join stores $v0); ours copies it to s4 before the test and stores s4, and shifts the rest by two words
 ccBossEffEnergyGrow2::ccBossEffEnergyGrow2( float *pos )
 {
-    ccParticleForceFieldParam *ff;           // s2
-    ccParticleGeneratorParam *gen;           // s1
-    ccParticleGenerator *gp;                 // s1
-    ccClutChunk *cltOld;                     // s2
-    ccClutChunk *clutW;                      // s1
-    ccClutChunk *clutR;                      // s3
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc;
+    ccClutChunk *clutR;
+    ccClutChunk *clutW;
+    ccClutChunk *cltOld;
+    ccParticleGenerator *gp;
+    ccParticleGeneratorParam *gen;
+    ccParticleForceFieldParam *ff;
+
+    sceVu0CopyVector( m_pos, pos );
+    ccVu0ClearVector( m_dirc );
+    m_scale = 100.0f;
+    m_transparency = 0.0f;
+    m_actCount = m_actProccess = 0;
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    clutR = (ccClutChunk *)ccsc->GetChunkAdrsF( "CLT_x000c1", 0 );
+    clutW = (ccClutChunk *)ccsc->GetChunkAdrsF( "CLT_x000c7", 0 );
+    cltOld = (ccClutChunk *)ccsc->GetChunkAdrsF( "CLT_x000", 0 );
+    m_effPhoton = new ccEff( (ccEffChunk *)ccsc->GetChunkAdrsF( "EFF_x000", 0 ), 1 );
+    m_effPhoton->ChangeClut( clutR, cltOld );
+    m_effPhoton->SetFogSw( 0 );
+    m_effPhoton->SetBlendType( 1 );
+    m_effPhotonW = new ccEff( (ccEffChunk *)ccsc->GetChunkAdrsF( "EFF_x000", 0 ), 1 );
+    m_effPhotonW->ChangeClut( clutW, cltOld );
+    m_effPhotonW->SetFogSw( 0 );
+    m_effPhotonW->SetBlendType( 1 );
+    gen = g_energyChargeGenerator;
+    ff = g_energyChargeForceField;
+    gp = new ccParticleGenerator( &gen[0], &ff[5], &ff[7], 0, 0 );
+    gp->pTexMod = 108;
+    sceVu0CopyVector( gp->pos, m_pos );
+    startParticleGenerator( gp );
+    m_shock = new ccAnm;
+    m_shock->SetAnm( ccsc, "ANM_x501", 0 );
+    m_shock->SetBlendType( 1 );
+    m_shock->frameSpd = 256;
+    m_bEnabled = 1;
 }
 #endif
 
@@ -4173,18 +4241,75 @@ void ccBossEffEnergyGrow2::Draw()
 ccBossEffDrain::Draw
 ================
 */
-#ifdef NON_MATCHING // 004740e0 Draw__14ccBossEffDrainFv
 void ccBossEffDrain::Draw()
 {
-    ccParticleGenerator *gp;                 // v0
-    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
-    ccParticleForceFieldParam *ff;           // s1
-    ccParticleGeneratorParam *gen;           // s0
-    // TODO
+    ccParticleGeneratorParam *gen;
+    ccParticleForceFieldParam *ff;
+
+    gen = g_rootDrainGen;
+    ff = g_rootDrainFF;
+    switch ( m_proccess )
+    {
+    case 1:
+    {
+        ccParticleGenerator *gp;
+
+        m_proccess++;
+        gp = new ccParticleGenerator( &gen[0], &ff[0], &ff[1], 0, 0 );
+        m_pos[2] += 50.0f;
+        gp->distSW = 0;
+        sceVu0CopyVector( gp->pos, m_pos );
+        startParticleGenerator( gp );
+        break;
+    }
+    case 2:
+        if ( m_count++ == 35 )
+        {
+            ccParticleGenerator *gp;
+
+            m_proccess++;
+            gp = new ccParticleGenerator( &gen[1], &ff[6], 0, 0, 0 );
+            gp->distSW = 0;
+            sceVu0CopyVector( gp->pos, m_pos );
+            startParticleGenerator( gp );
+            m_count = 0;
+        }
+        break;
+    case 3:
+        if ( m_count++ == 60 )
+        {
+            ccParticleGenerator *gp;
+
+            m_proccess++;
+            gp = new ccParticleGenerator( &gen[1], &ff[3], &ff[2], 0, 0 );
+            gp->distSW = 0;
+            sceVu0CopyVector( gp->pos, m_pos );
+            startParticleGenerator( gp );
+            m_count = 0;
+        }
+        break;
+    case 4:
+        if ( m_count++ == 20 )
+        {
+            ccParticleGenerator *gp;
+
+            m_proccess++;
+            gp = new ccParticleGenerator( &gen[2], &ff[4], &ff[2], &ff[5], 0 );
+            gp->distSW = 0;
+            sceVu0CopyVector( gp->pos, m_pos );
+            startParticleGenerator( gp );
+            m_gp = gp;
+        }
+        break;
+    case 5:
+        if ( !ccCheckParticleGenerator( m_gp ) )
+        {
+            m_gp = 0;
+            m_bEnabled = 0;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -4275,14 +4400,33 @@ void ccBossEffTeraLaser::Draw()
 ccBossEffLaserRain2::ccBossEffLaserRain2
 ================
 */
-#ifdef NON_MATCHING // 00474f70 __ct__19ccBossEffLaserRain2FPffPA4_fi
 ccBossEffLaserRain2::ccBossEffLaserRain2( float *tpos, float range, float (*posTbl)[4], int posTblNum )
 {
-    int i;                                   // s0
-    ccStream *ccscEff;                       // s0
-    // TODO
+    int i;
+    ccStream *ccscEff;
+
+    ccscEff = ccStream::GetCCSAdrs( "xeffect" );
+    m_laserBlue = new ccObj( (ccObjChunk *)ccscEff->GetChunk( "OBJ_ex31les1" ) );
+    ccSetModelAlphaBlend( m_laserBlue->model );
+    m_laserWhite = new ccObj( (ccObjChunk *)ccscEff->GetChunk( "OBJ_ex31les0" ) );
+    m_anmHead = new ccAnm;
+    m_anmHead->SetAnm( ccscEff, "ANM_ex31les3", 0 );
+    m_anmHead->SetBlendType( 1 );
+    m_cmpHead = new ccClump( (ccClumpChunk *)ccscEff->GetChunk( "CMP_ex31les3" ) );
+    sceVu0CopyVector( m_targetPos, tpos );
+    m_range = range;
+    m_laserNum = posTblNum;
+    m_laserTbl = new LASER_T[m_laserNum];
+    for ( i = 0; i < m_laserNum; i++ )
+    {
+        sceVu0CopyVector( m_laserTbl[i].sp, posTbl[i] );
+        _Init( &m_laserTbl[i] );
+        m_laserTbl[i].status = 3;
+    }
+    _Entry( 4 );
+    m_actCount = 0;
+    m_bEnabled = 1;
 }
-#endif
 
 /*
 ================

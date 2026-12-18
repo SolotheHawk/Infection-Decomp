@@ -30,6 +30,8 @@ public:
     void *Generate();
     // invented name: ties the generator to a position (retail inlines it in kyviaCore::ActionStart)
     void SyncPos( float *p ) { syncPosType = 0; syncPos = p; }
+    // invented name: ties the generator to a rotation (retail inlines it in ccBossEffBlazeMissile::ccBossEffBlazeMissile)
+    void SyncRot( float *r ) { syncRot = r; }
     // invented name: pauses or resumes the generator (retail inlines it in ccBossKyvia04::SwitchGateON/OFF)
     void SetPause( int f ) { pauseFlag = f; }
     // invented name: sets the distance switch (retail inlines it in ccBossKyvia04::InitWallGpStart)
