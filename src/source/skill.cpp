@@ -1901,12 +1901,57 @@ void ccSkill::ConditionModifySystem()
 ccSkill::HealingSystem
 ================
 */
-#ifdef NON_MATCHING // 00576ea0 HealingSystem__7ccSkillFv
+#ifdef NON_MATCHING // 00576ea0 HealingSystem__7ccSkillFv OPEN: 5 of 116 words, register/schedule: the clamped n takes a0 where retail gives it v1 (the first operand's register), as in ConditionModifySystem
 void ccSkill::HealingSystem()
 {
-    int n;                                   // v1
-    int START;                               // a1
-    // TODO
+    int n;
+    int START;
+
+    START = 75;
+    if ( type == 1 || count == START )
+    {
+        if ( target && ccCheckTarget( target ) )
+        {
+            ccSeOn3D( START, tPos );
+            if ( ID == 295 )
+            {
+                if ( target && ccCheckTarget( target ) )
+                {
+                    ccSkillRecovery( creator, target, ID, cParam );
+                }
+                else
+                {
+                    ccSkillRecovery( creator, tPos, ID, cParam );
+                }
+            }
+            else
+            {
+                if ( target && ccCheckTarget( target ) )
+                {
+                    ccSkillRecovery( creator, target, ID, 0 );
+                }
+                else
+                {
+                    ccSkillRecovery( creator, tPos, ID, 0 );
+                }
+            }
+        }
+        if ( creator && ( type == 0 || type == 2 ) )
+        {
+            if ( type == 0 )
+            {
+                n = creator->GetSP() - ccGetSkillParam( ID )->cost;
+                if ( n < 0 )
+                {
+                    n = 0;
+                }
+                creator->SP = n;
+            }
+            creator->skillID = 0;
+            creator->skillStatus = 0;
+        }
+        endFlag = 1;
+    }
 }
 #endif
 
