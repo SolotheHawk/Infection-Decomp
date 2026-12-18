@@ -258,15 +258,127 @@ int ccFellow::UseSkill( int sid, ccChar *tp )
 ccFellow::Attack
 ================
 */
-#ifdef NON_MATCHING // 0041e590 Attack__8ccFellowFP6ccChari
 int ccFellow::Attack( ccChar *tp, int  )
 {
-    float dist;                              // $f20
-    int itemUse;                             // s1
-    int result;                              // s0
-    int a;                                   // v0
-    int n;                                   // v0
-    // TODO
+    float dist;
+    int result;
+    int itemUse;
+
+    result = 1;
+    itemUse = 0;
+    if ( skillID > 1 )
+    {
+        return result;
+    }
+    if ( ai->firstTime || cycle % 180 == 0 )
+    {
+        if ( condition.confusion == 0 && condition.charm == 0 )
+        {
+            if ( CheckAction( 6 ) || CheckAction( 7 ) )
+            {
+                if ( ai->CheckSkillMask() & 3 )
+                {
+                    result = ai->SelectAttackSkill( tp );
+                    if ( result < 0 )
+                    {
+                        result = 1;
+                    }
+                    else
+                    {
+                        if ( result == 2 )
+                        {
+                            itemUse = 1;
+                        }
+                        result = SelectAttackSkillResult;
+                    }
+                }
+            }
+        }
+    }
+    targetChar = tp;
+    dist = DistanceToTarget( targetChar );
+    if ( result == 1 )
+    {
+        if ( !CheckAction( 3 ) )
+        {
+            return 0;
+        }
+        if ( skillID == 1 )
+        {
+            if ( tp->condition.dead == 1 )
+            {
+                ccSkillRequest( this, targetChar, 0 );
+            }
+            return 1;
+        }
+        if ( tp->condition.dead == 1 )
+        {
+            return 0;
+        }
+        if ( moveFlag )
+        {
+            if ( dist - nowSpeed < 30.0f )
+            {
+                goto request;
+            }
+            return -1;
+        }
+        if ( ai->InArmsRange( dist ) == 0 )
+        {
+            return -1;
+        }
+    }
+    else if ( itemUse )
+    {
+        if ( !CheckAction( 7 ) )
+        {
+            return 0;
+        }
+        if ( !ccSkillRangeCheck( ccGetItemParam( result )->skillID, dist ) )
+        {
+            return -1;
+        }
+        if ( tp->condition.dead == 1 )
+        {
+            return 0;
+        }
+        if ( ai->UseItem( result, tp ) == 1 && ai->firstTime )
+        {
+            ai->firstTime = 0;
+        }
+        goto counted;
+    }
+    else
+    {
+        if ( !CheckAction( 6 ) )
+        {
+            return 0;
+        }
+        if ( !ccSkillRangeCheck( result, dist ) )
+        {
+            return -1;
+        }
+        if ( tp->condition.dead == 1 )
+        {
+            return 0;
+        }
+        if ( ai->firstTime )
+        {
+            ai->firstTime = 0;
+        }
+    }
+request:
+    ccSkillRequest( this, targetChar, result );
+counted:
+    ai->atkTargetCnt++;
+    if ( itemUse )
+    {
+        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, ccGetItemParam( result )->skillID ), targetChar );
+    }
+    else if ( result != 1 )
+    {
+        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, result ), targetChar );
+    }
+    return 1;
 }
-#endif
 
