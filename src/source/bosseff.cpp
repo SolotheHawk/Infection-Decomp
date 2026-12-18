@@ -1824,15 +1824,32 @@ void ccBossEffMeteo2::Move()
 ccBossEffIceBreak::ccBossEffIceBreak
 ================
 */
-#ifdef NON_MATCHING // 0046c950 __ct__17ccBossEffIceBreakFPff
+#ifdef NON_MATCHING // 0046c950 __ct__17ccBossEffIceBreakFPff OPEN: 135 of 135 words, size/frame: retail keeps cmpstr[3] in s3 across the ccCoord constructor (frame 144, ours 128); the name argument of the inlined ccClump chunk lookup is loaded late here
 ccBossEffIceBreak::ccBossEffIceBreak( float *tPos, float scale )
 {
-    float headPos[4];                        // sp+128
-    ccParticleForceFieldParam *ff;           // s2
-    int n;                                   // v0
-    char * cmpstr[4];                        // sp+112
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc;
+    int n;
+    ccParticleForceFieldParam *ff;
+    float headPos[4];
+
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    char *cmpstr[4] = { "CMP_x201a", "CMP_x201b", "CMP_x201c", "CMP_x201d" };
+    m_scale = scale;
+    m_transparency = 0.0f;
+    m_count = 0;
+    m_proccess = 0;
+    sceVu0CopyVector( m_tPos, tPos );
+    n = abs( ccRand() );
+    m_cmpIce = new ccClump( (ccClumpChunk *)ccsc->GetChunk( cmpstr[3] ) );
+    ff = g_IceSmokeForceField;
+    sceVu0CopyVector( headPos, tPos );
+    headPos[2] = 180.0f;
+    m_gp = new ccParticleGenerator( &g_IceSmokeGenerator, ff++, ff++, ff, 0 );
+    sceVu0CopyVector( m_gp->pos, headPos );
+    headPos[2] += 100.0f;
+    sceVu0CopyVector( m_gp->offset, headPos );
+    startParticleGenerator( m_gp );
+    m_bEnabled = 1;
 }
 #endif
 
@@ -1986,12 +2003,33 @@ ccBossEffThunderStorm::ccBossEffThunderStorm
 #ifdef NON_MATCHING // 0046d880 __ct__21ccBossEffThunderStormFPffi
 ccBossEffThunderStorm::ccBossEffThunderStorm( float *sp, float radius, int num )
 {
-    float mat[4][4];                         // sp+144
-    float offset[4];                         // sp+128
-    float pos[4];                            // sp+112
-    int i;                                   // s1
-    THUNDER_T *tbl;                          // s0
-    // TODO
+    float pos[4];
+    float offset[4];
+    float mat[4][4];
+    THUNDER_T *tbl;
+    int i;
+
+    tbl = new THUNDER_T[num];
+    sceVu0CopyVector( m_pos, sp );
+    m_radius = radius;
+    m_num = num;
+    m_actCount = 0;
+    m_tbl = tbl;
+    for ( i = 0; i < num; i++ )
+    {
+        sceVu0CopyVector( pos, sp );
+        ccVu0ClearVector( offset );
+        offset[0] = m_radius;
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( pos, pos, offset );
+        tbl->thunder = new ccBossEffThunder2( pos, 3.0f, 0 );
+        tbl->interval = ( i / 3 ) * 5 + 15;
+        tbl->status = 0;
+        tbl++;
+    }
+    m_bEnabled = 1;
 }
 #endif
 
@@ -2021,14 +2059,67 @@ ccBossEffThunderStorm::~ccBossEffThunderStorm()
 ccBossEffThunderStorm::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046db60 Draw__21ccBossEffThunderStormFv
+#ifdef NON_MATCHING // 0046db60 Draw__21ccBossEffThunderStormFv OPEN: 64 of 137 words, control flow: retail reloads m_actCount after the post-increment compares, ours reuses the old value
 void ccBossEffThunderStorm::Draw()
 {
-    int i;                                   // s3
-    int bAll;                                // s2
-    int n;                                   // s1
-    THUNDER_T *tbl;                          // s0
-    // TODO
+    THUNDER_T *tbl;
+    int n;
+    int bAll;
+    int i;
+
+    tbl = m_tbl;
+    n = m_num;
+    bAll = 1;
+    for ( i = 0; i < n; i++ )
+    {
+        if ( tbl->status == 0 )
+        {
+            if ( tbl->interval-- == 0 )
+            {
+                tbl->status = 1;
+                ccSeOn( 68 );
+                if ( i & 1 )
+                {
+                    ccSeOnNote( 41, 67 );
+                }
+            }
+            bAll = 0;
+        }
+        else if ( tbl->status == 1 )
+        {
+            bAll = 0;
+            if ( tbl->thunder->m_bEnabled )
+            {
+                tbl->thunder->Draw();
+                if ( ( i & 1 ) && tbl->thunder->m_bShock == 2 )
+                {
+                    ccSeOn( 35 );
+                }
+            }
+            else
+            {
+                tbl->status = -1;
+                if ( i == 0 )
+                {
+                    ccBossEffMagicSquareCreate( m_pos, 0 );
+                    m_actProccess++;
+                }
+            }
+        }
+        tbl++;
+    }
+    if ( m_tbl->status == -1 )
+    {
+        if ( m_actCount++ == 57 || m_actCount == 48 || m_actCount == 39 || m_actCount == 23 || m_actCount == 4 )
+        {
+            m_actProccess++;
+            ccSeOnNote( 68, 63 - abs( ccRand() & 7 ) );
+        }
+        else if ( bAll && m_actCount > 84 )
+        {
+            m_bEnabled = 0;
+        }
+    }
 }
 #endif
 
@@ -2202,15 +2293,35 @@ void ccBossEffAutoSamonRing::Draw()
 ccBossEffTransform::ccBossEffTransform
 ================
 */
-#ifdef NON_MATCHING // 0046ee10 __ct__18ccBossEffTransformFPf
+#ifdef NON_MATCHING // 0046ee10 __ct__18ccBossEffTransformFPf OPEN: 23 of 118 words, register/schedule: retail tests the new ccClump result before copying it to a register (s4) and keeps the this/pos/ccsc registers in another order
 ccBossEffTransform::ccBossEffTransform( float *pos )
 {
-    int i;                                   // s0
-    LAY_T *lay;                              // v0
-    ccClutChunk *old;                        // s3
-    ccClutChunk *clt;                        // s2
-    ccStream *ccsc;                          // s1
-    // TODO
+    LAY_T *lay;
+    ccClutChunk *clt;
+    ccClutChunk *old;
+    ccStream *ccsc;
+    int i;
+
+    ccsc = ccStream::GetCCSAdrs( "x81" );
+    clt = (ccClutChunk *)ccsc->GetChunk( "CLT_ex8efc2c1" );
+    old = (ccClutChunk *)ccsc->GetChunk( "CLT_ex8efc2" );
+    m_cmpLay = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_ex8efc2" ) );
+    m_cmpLay->ChangeClut( clt, old );
+    sceVu0CopyVector( m_pos, pos );
+    m_count = 0;
+    m_proccess = 0;
+    lay = m_layTbl;
+    for ( i = 0; i < 8; i++ )
+    {
+        lay->status = 0;
+        lay->count = 0;
+        lay->alpha = 0.0f;
+        ccVu0ClearVector( lay->dirc );
+        lay->dirc[1] = ccRandF( PI );
+        lay->dirc[2] = ccRandF( PI );
+        lay++;
+    }
+    m_bEnabled = 1;
 }
 #endif
 
