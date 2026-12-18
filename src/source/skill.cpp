@@ -10,6 +10,8 @@
 #include "source/effect.h"
 #include "source/sndlib.h"
 #include "source/player.h"
+#include "source/spc.h"
+#include "source/personal.h"
 #include "source/gamectrl.h"
 #include "system/libccs.h"
 #include "system/libccs2.h"
@@ -640,22 +642,140 @@ int ccSkillDamage( ccChar *attacker, ccChar *target, short &acFlag, int skillID 
 ccSkillDamage
 ================
 */
-#ifdef NON_MATCHING // 00573e60 ccSkillDamage__FP6ccCharP6ccCharP12ccSkillParamRsi
 int ccSkillDamage( ccChar *attacker, ccChar *target, ccSkillParam *skillParam, short &acFlag, int sid )
 {
-    short damage;                            // s5
-    float dmgRate;                           // sp+224
-    float range;                             // $f20
-    int hitRate;                             // fp
-    int halfDmgFlag;                         // sp+176
-    int result;                              // s7
-    int rType;                               // v1
-    int tType;                               // v0
-    ccChar *cmnd;                            // v0
-    // S *s;                                    // v0 (unit-private S: not modelled yet)
-    // TODO
+    struct S
+    {
+        float dist;
+        sceVu0FVECTOR pos0;
+        sceVu0FVECTOR pos1;
+    };
+    short damage;
+    float dmgRate;
+    float range;
+    int hitRate;
+    int halfDmgFlag;
+    int result;
+    int rType;
+    int tType;
+    S *s;
+    ccChar *cmnd;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    result = 0;
+    hitRate = -1;
+    if ( !ccCheckTarget( attacker ) || ( attacker->condition.dead != 0 && attacker->condition.dead != 1 ) ||
+         !ccCheckTarget( target ) || target->condition.dead != 0 )
+    {
+        ccSys->spadAdrs = (unsigned int)s;
+        return 0;
+    }
+    halfDmgFlag = skillParam->type & 0x8000;
+    rType = skillParam->type & 0x2000;
+    tType = target->base->type;
+    range = skillParam->targetRange;
+    if ( range > 0.0f )
+    {
+        if ( rType )
+        {
+            sceVu0CopyVector( s->pos0, attacker->posP );
+        }
+        else
+        {
+            sceVu0CopyVector( s->pos0, target->posP );
+        }
+        if ( tType & 0x6 )
+        {
+            cmnd = cmndPcRoot;
+        }
+        else if ( tType & 0xe0 )
+        {
+            cmnd = cmndEneRoot;
+        }
+        else
+        {
+            ccSys->spadAdrs = (unsigned int)s;
+            return 0;
+        }
+        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        {
+            if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
+            {
+                sceVu0CopyVector( s->pos1, cmnd->posP );
+                sceVu0SubVector( s->pos1, s->pos1, s->pos0 );
+                s->pos1[2] = 0.0f;
+                s->pos1[3] = 1.0f;
+                s->dist = sqrtf( sceVu0InnerProduct( s->pos1, s->pos1 ) ) - cmnd->GetBaseParam()->width;
+                if ( s->dist <= range )
+                {
+                    if ( target == cmnd && acFlag == 1 )
+                    {
+                        ccParticleAttributeCritical( target );
+                        if ( attacker->base->id )
+                        {
+                            static_cast<ccSpcChar *>( attacker )->ai->ChatMessageAttributeCritical();
+                        }
+                        hitRate = 100;
+                        acFlag = -1;
+                    }
+                    if ( acFlag && target == cmnd )
+                    {
+                        dmgRate = 2.0f;
+                    }
+                    else if ( halfDmgFlag && target != cmnd )
+                    {
+                        dmgRate = 0.5f;
+                    }
+                    else
+                    {
+                        dmgRate = 1.0f;
+                    }
+                    damage = attacker->CalcBattleDamage( cmnd, skillParam, dmgRate, hitRate );
+                    cmnd->EntryAffect( attacker, 1, damage, sid, 0 );
+                    if ( target == cmnd && ( attacker->base->type & 0x6 ) && attacker->base->id &&
+                         static_cast<ccSpcChar *>( attacker )->partyFlag && static_cast<ccSpcChar *>( attacker )->ai &&
+                         ( target->base->type & 0xe0 ) )
+                    {
+                        static_cast<ccSpcChar *>( attacker )->ai->ChatMessageAttack( target, damage, sid );
+                    }
+                    result++;
+                }
+            }
+        }
+    }
+    else
+    {
+        if ( acFlag == 1 )
+        {
+            ccParticleAttributeCritical( target );
+            if ( attacker->base->id )
+            {
+                static_cast<ccSpcChar *>( attacker )->ai->ChatMessageAttributeCritical();
+            }
+            hitRate = 100;
+            acFlag = -1;
+        }
+        if ( acFlag )
+        {
+            dmgRate = 2.0f;
+        }
+        else
+        {
+            dmgRate = 1.0f;
+        }
+        damage = attacker->CalcBattleDamage( target, skillParam, dmgRate, hitRate );
+        target->EntryAffect( attacker, 1, damage, sid, 0 );
+        if ( ( attacker->base->type & 0x6 ) && attacker->base->id && static_cast<ccSpcChar *>( attacker )->partyFlag &&
+             static_cast<ccSpcChar *>( attacker )->ai && ( target->base->type & 0xe0 ) )
+        {
+            static_cast<ccSpcChar *>( attacker )->ai->ChatMessageAttack( target, damage, sid );
+        }
+        result = 1;
+    }
+    ccSys->spadAdrs = (unsigned int)s;
+    return result;
 }
-#endif
 
 /*
 ================
