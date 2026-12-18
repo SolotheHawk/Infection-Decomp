@@ -24,6 +24,7 @@
 #include "source/effect2.h"
 #include "source/menu.h"
 #include "source/menuwin.h"
+#include "source/entctrl.h"
 
 /*
 ================
@@ -2796,17 +2797,203 @@ void ccSkill::UpheavalSystem()
 ccSkill::SummonsSystem
 ================
 */
-#ifdef NON_MATCHING // 00579000 SummonsSystem__7ccSkillFv
+#ifdef NON_MATCHING // 00579000 SummonsSystem__7ccSkillFv OPEN: 129 of 465 words, register/schedule: opcodes identical, retail colors this s0, DAMAGE s1, END s2, s/sp s3; ours rotates this to s3 (declaration orders tried)
 void ccSkill::SummonsSystem()
 {
-    int s;                                   // s3
-    float vp[4];                             // sp+112
-    int FREE;                                // a1
-    int sp;                                  // s3
-    int END;                                 // s2
-    int DAMAGE;                              // s1
-    int START;                               // v0
-    // TODO
+    int START;
+    int DAMAGE;
+    int END;
+    int sp;
+    int FREE;
+    float vp[4];
+    int s;
+
+    DAMAGE = 52;
+    END = 62;
+    s = 0;
+    FREE = 150;
+    START = 30;
+    if ( ID == 289 )
+    {
+        DAMAGE = FREE;
+        END = 190;
+    }
+    if ( ID == 290 )
+    {
+        DAMAGE = 115;
+        END = 125;
+    }
+    if ( count == 0 )
+    {
+        if ( target && ccCheckTarget( target ) )
+        {
+            ccSeOn3D( 62, tPos );
+            effMagicAttackSign( target, param->type & 0xfc );
+        }
+        else
+        {
+            endFlag = 1;
+            if ( creator && ( type == 0 || type == 2 ) )
+            {
+                creator->skillID = 0;
+                creator->skillStatus = 0;
+            }
+        }
+        switch ( param->type & 0xfc )
+        {
+        case 4:
+            level = ID - 204;
+            break;
+        case 8:
+            level = ID - 220;
+            break;
+        case 16:
+            level = ID - 236;
+            break;
+        case 32:
+            level = ID - 252;
+            break;
+        case 64:
+            level = ID - 268;
+            break;
+        case 128:
+            level = ID - 284;
+            break;
+        default:
+            if ( ID > 290 )
+            {
+                level = ID - 290;
+            }
+            else
+            {
+                level = 1;
+            }
+            break;
+        }
+    }
+    else if ( count == START )
+    {
+        ccSeOn3D( 62, tPos );
+        if ( ID == 289 )
+        {
+            s = 1;
+        }
+        if ( ID == 290 )
+        {
+            s = 2;
+            sceVu0CopyVector( vp, tPos );
+            if ( ccCheckTarget( target ) )
+            {
+                vp[2] += 0.5f * target->base->height;
+            }
+            effSBLockon( vp );
+        }
+        effSummonsRing( cPos, param->type & 0xfc, level, s );
+        effSummonsElement( cPos, cHeight, cDirc[2], param->type & 0xfc, s );
+        if ( ID == 289 )
+        {
+            s = 0;
+            if ( ccCheckTarget( target ) )
+            {
+                switch ( ccCheckObjectSize( target ) )
+                {
+                case 4:
+                    s = 0;
+                    break;
+                case 3:
+                    s = 1;
+                    break;
+                case 1:
+                    s = 2;
+                    break;
+                }
+            }
+            effTCDrillMissile( cPos, tPos, s );
+        }
+        if ( level >= 3 && ID != 289 && ID != 290 )
+        {
+            m_effElm = ccSummonsElementGenerate( this, param->type & 0xfc, level );
+        }
+    }
+    sp = ID;
+    if ( sp != 289 && sp != 290 )
+    {
+        if ( count == DAMAGE )
+        {
+            ccSeOn3D( 35, cPos );
+            switch ( param->type & 0xfc )
+            {
+            case 4:
+                ccSeOn3D( 56, cPos );
+                break;
+            case 8:
+                ccSeOn3DNote( 66, cPos, 48 );
+                break;
+            case 128:
+                ccSeOn3D( 69, cPos );
+                break;
+            }
+        }
+        if ( level >= 3 )
+        {
+            if ( m_effElm && m_effElm->m_delFlag )
+            {
+                holdFlag = 0;
+                if ( ccCheckTarget( creator ) && ( type == 0 || type == 2 ) )
+                {
+                    creator->skillID = 0;
+                    creator->skillStatus = 0;
+                }
+                endFlag = 1;
+            }
+        }
+        else
+        {
+            if ( count == DAMAGE )
+            {
+                ccSkillDamage2( creator, target, tPos, tType, acFlag, ID );
+                if ( checkCameraShakeRange( cPos ) )
+                {
+                    if ( level == 1 )
+                    {
+                        cameraShake( 0, 2, 20, 0 );
+                    }
+                    else
+                    {
+                        cameraShake( 2, 2, 30, 2 );
+                    }
+                    ccMenu->menuNoiz->SetNoizBs( 20 );
+                }
+            }
+            if ( count == END )
+            {
+                holdFlag = 0;
+                endFlag = 1;
+                if ( ccCheckTarget( creator ) && ( type == 0 || type == 2 ) )
+                {
+                    creator->skillID = 0;
+                    creator->skillStatus = 0;
+                }
+            }
+        }
+    }
+    else
+    {
+        if ( count == DAMAGE )
+        {
+            ccSkillDamage2( creator, target, tPos, tType, acFlag, sp );
+        }
+        if ( count == END )
+        {
+            holdFlag = 0;
+            endFlag = 1;
+            if ( ccCheckTarget( creator ) && ( type == 0 || type == 2 ) )
+            {
+                creator->skillID = 0;
+                creator->skillStatus = 0;
+            }
+        }
+    }
 }
 #endif
 
