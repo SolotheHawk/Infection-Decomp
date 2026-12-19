@@ -110,7 +110,8 @@ void ccStream::Init( ccStreamReader *_reader )
     debugCam.spd = 0;
     sceVu0UnitMatrix( debugCam.mat );
 
-    if ( _reader == 0 ) {
+    if ( _reader == 0 )
+    {
         _reader = new ccStreamReader;
         dupFlag |= 2;
     }
@@ -140,8 +141,10 @@ ccStream *ccStream::GetCCSAdrs( char const *name )
 {
     ccStream *ccs;
     ccs = ccscRoot;
-    while ( ccs != 0 ) {
-        if ( strcmp( ccs->ccsName, name ) == 0 ) {
+    while ( ccs != 0 )
+    {
+        if ( strcmp( ccs->ccsName, name ) == 0 )
+        {
             return ccs;
         }
         ccs = ccs->next;
@@ -159,8 +162,10 @@ ccStream *ccStream::GetCCSAdrsNE( char const *name )
 {
     ccStream *ccs;
     ccs = ccscRoot;
-    while ( ccs != 0 ) {
-        if ( strcmp( ccs->ccsName, name ) == 0 ) {
+    while ( ccs != 0 )
+    {
+        if ( strcmp( ccs->ccsName, name ) == 0 )
+        {
             return ccs;
         }
         ccs = ccs->next;
@@ -177,8 +182,10 @@ ccStream *ccStream::GetCCSAdrs( ccStream *check )
 {
     ccStream *ccs;
     ccs = ccscRoot;
-    while ( ccs != 0 ) {
-        if ( check == ccs ) {
+    while ( ccs != 0 )
+    {
+        if ( check == ccs )
+        {
             return ccs;
         }
         ccs = ccs->next;
@@ -202,23 +209,31 @@ ccStream::~ccStream()
     ccStream *ccs;                           // v0
     // SKELETON: retail's teardown order (the ring buffer, the layer table, each chunk list, then the
     // anim chunks); the per-chunk loops and the unlink from ccscRoot are not recovered.
-    if ( readBuff != 0 && ( dupFlag & 2 ) ) {
+    if ( readBuff != 0 && ( dupFlag & 2 ) )
+    {
         delete readBuff;
     }
     DelSceneObject();
     DeleteAnmIndex();
-    if ( layerChunkTbl != 0 ) {
+    if ( layerChunkTbl != 0 )
+    {
         delete layerChunkTbl;
     }
-    if ( drawEnv != 0 && ( dupFlag & 1 ) ) {
+    if ( drawEnv != 0 && ( dupFlag & 1 ) )
+    {
         delete drawEnv;
     }
-    if ( ccscRoot == this ) {
+    if ( ccscRoot == this )
+    {
         ccscRoot = next;
-    } else {
-        for ( ccs = ccscRoot; ccs != 0 && ccs->next != this; ccs = ccs->next ) {
+    }
+    else
+    {
+        for ( ccs = ccscRoot; ccs != 0 && ccs->next != this; ccs = ccs->next )
+        {
         }
-        if ( ccs != 0 ) {
+        if ( ccs != 0 )
+        {
             ccs->next = next;
         }
     }
@@ -243,7 +258,8 @@ ccStream::DelModelChunk
 void ccStream::DelModelChunk( ccModelChunk *modelChunk )
 {
     ccMmatChunk *mmatChunk;
-    for ( mmatChunk = modelChunk->mmat; mmatChunk < modelChunk->mmat + modelChunk->mmatNum; mmatChunk++ ) {
+    for ( mmatChunk = modelChunk->mmat; mmatChunk < modelChunk->mmat + modelChunk->mmatNum; mmatChunk++ )
+    {
         ccFree( mmatChunk->csBoneData );
         ccFree( mmatChunk->stData );
         ccFree( mmatChunk->colorData );
@@ -350,7 +366,8 @@ void ccStream::DecodeSetup()
     unsigned short category;                 // s1
     unsigned int vcheck;                     // s1
 
-    if ( dataTop != 0 ) {
+    if ( dataTop != 0 )
+    {
         reader->OpenData( dataTop );
     }
     readBuff = reader;
@@ -387,11 +404,14 @@ void ccStream::GetChunkAdrs( char const *name, ccChunkSearchResult *result )
     ccChunkIndex *index;
     ccSearchChunkName tmp;
     ccSetSearchChunkName( tmp, name );
-    for ( i = 0; i < chunkIndexNum; i++ ) {
+    for ( i = 0; i < chunkIndexNum; i++ )
+    {
         index = &chunkIndex[ i ];
-        if ( *index->path != '#' ) {
+        if ( *index->path != '#' )
+        {
             index = ccMatchIndex( tmp, index );
-            if ( index != 0 ) {
+            if ( index != 0 )
+            {
                 result->SetTbl( index->chunk );
             }
         }
@@ -409,11 +429,14 @@ ccChunkBasis *ccStream::GetChunkAdrsF( char const *name, int f )
     ccChunkIndex *index;
     ccSearchChunkName tmp;
     ccSetSearchChunkName( tmp, name );
-    for ( i = 0; i < chunkIndexNum; i++ ) {
+    for ( i = 0; i < chunkIndexNum; i++ )
+    {
         index = &chunkIndex[ i ];
-        if ( *index->path != '#' ) {
+        if ( *index->path != '#' )
+        {
             index = ccMatchIndex( tmp, index );
-            if ( index != 0 ) {
+            if ( index != 0 )
+            {
                 return index->chunk;
             }
         }
@@ -441,12 +464,16 @@ void *ccStream::GetSubstAdrsF( char const *name, int f )
     l_chunkIndex = chunkIndex;
     l_anmIndex = anmIndex;
     ccSetSearchChunkName( tmp, name );
-    for ( i = 0; i < l_chunkIndexNum; i++ ) {
+    for ( i = 0; i < l_chunkIndexNum; i++ )
+    {
         index = &l_chunkIndex[ i ];
-        if ( *index->path != '#' ) {
+        if ( *index->path != '#' )
+        {
             index = ccMatchIndex( tmp, index );
-            if ( index != 0 ) {
-                if ( state & 0x8 ) {
+            if ( index != 0 )
+            {
+                if ( state & 0x8 )
+                {
                     return l_anmIndex[ i ].subst;
                 }
                 return index->subst;
@@ -472,12 +499,15 @@ static void ConvALCNum_Obj( ccStreamReader *readPtr, unsigned char * &dataPtr, c
     unsigned int flag;
 
     key = ( readPtr->ReadU32() << 2 ) + 1;
-    for ( i = 0; i < num; i++ ) {
-        if ( tbl[ i ].lcnum == key ) {
+    for ( i = 0; i < num; i++ )
+    {
+        if ( tbl[ i ].lcnum == key )
+        {
             break;
         }
     }
-    if ( i == num ) {
+    if ( i == num )
+    {
         tbl[ i ].lcnum = key;
         tbl[ i ].ctrl = 0;
         num++;
@@ -488,47 +518,58 @@ static void ConvALCNum_Obj( ccStreamReader *readPtr, unsigned char * &dataPtr, c
     flag = readPtr->ReadU32();
     *(unsigned int *)dataPtr = flag;
     dataPtr += 4;
-    if ( !( flag & 0x2 ) ) {
+    if ( !( flag & 0x2 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x4 ) ) {
+    if ( !( flag & 0x4 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x8 ) ) {
+    if ( !( flag & 0x8 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x10 ) ) {
+    if ( !( flag & 0x10 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x20 ) ) {
+    if ( !( flag & 0x20 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x40 ) ) {
+    if ( !( flag & 0x40 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x80 ) ) {
+    if ( !( flag & 0x80 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x100 ) ) {
+    if ( !( flag & 0x100 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x200 ) ) {
+    if ( !( flag & 0x200 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x400 ) ) {
+    if ( !( flag & 0x400 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x800 ) ) {
+    if ( !( flag & 0x800 ) )
+    {
         *(unsigned int *)dataPtr = readPtr->ReadU32();
         dataPtr += 4;
     }
@@ -549,12 +590,15 @@ static void ConvALCNum_Camera( ccStreamReader *readPtr, unsigned char * &dataPtr
     unsigned int flag;
 
     key = ( readPtr->ReadU32() << 2 ) + 1;
-    for ( i = 0; i < num; i++ ) {
-        if ( tbl[ i ].lcnum == key ) {
+    for ( i = 0; i < num; i++ )
+    {
+        if ( tbl[ i ].lcnum == key )
+        {
             break;
         }
     }
-    if ( i == num ) {
+    if ( i == num )
+    {
         tbl[ i ].lcnum = key;
         tbl[ i ].ctrl = 0;
         num++;
@@ -565,35 +609,43 @@ static void ConvALCNum_Camera( ccStreamReader *readPtr, unsigned char * &dataPtr
     flag = readPtr->ReadU32();
     *(unsigned int *)dataPtr = flag;
     dataPtr += 4;
-    if ( !( flag & 0x2 ) ) {
+    if ( !( flag & 0x2 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x4 ) ) {
+    if ( !( flag & 0x4 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x8 ) ) {
+    if ( !( flag & 0x8 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x10 ) ) {
+    if ( !( flag & 0x10 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x20 ) ) {
+    if ( !( flag & 0x20 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x40 ) ) {
+    if ( !( flag & 0x40 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x80 ) ) {
+    if ( !( flag & 0x80 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
-    if ( !( flag & 0x100 ) ) {
+    if ( !( flag & 0x100 ) )
+    {
         *(float *)dataPtr = readPtr->ReadFloat();
         dataPtr += 4;
     }
@@ -616,12 +668,15 @@ static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &da
     unsigned int vertexNum;
 
     key = ( readPtr->ReadU32() << 2 ) + 1;
-    for ( i = 0; i < num; i++ ) {
-        if ( tbl[ i ].lcnum == key ) {
+    for ( i = 0; i < num; i++ )
+    {
+        if ( tbl[ i ].lcnum == key )
+        {
             break;
         }
     }
-    if ( i == num ) {
+    if ( i == num )
+    {
         tbl[ i ].lcnum = key;
         tbl[ i ].ctrl = 0;
         num++;
@@ -632,11 +687,13 @@ static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &da
     groupNum = readPtr->ReadU32();
     *(unsigned int *)dataPtr = groupNum;
     dataPtr += 4;
-    for ( i = 0; i < groupNum; i++ ) {
+    for ( i = 0; i < groupNum; i++ )
+    {
         vertexNum = readPtr->ReadU32();
         *(unsigned int *)dataPtr = vertexNum;
         dataPtr += 4;
-        for ( j = 0; j < vertexNum; j++ ) {
+        for ( j = 0; j < vertexNum; j++ )
+        {
             *(unsigned short *)dataPtr = readPtr->ReadU16();
             dataPtr += 2;
             *(unsigned short *)dataPtr = readPtr->ReadU16();
@@ -665,12 +722,15 @@ static void ConvALCNum_FsetMatCtrl( ccStreamReader *readPtr, unsigned char * &da
     unsigned int count;
 
     key = ( readPtr->ReadU32() << 2 ) + 1;
-    for ( i = 0; i < num; i++ ) {
-        if ( tbl[ i ].lcnum == key ) {
+    for ( i = 0; i < num; i++ )
+    {
+        if ( tbl[ i ].lcnum == key )
+        {
             break;
         }
     }
-    if ( i == num ) {
+    if ( i == num )
+    {
         tbl[ i ].lcnum = key;
         tbl[ i ].ctrl = 0;
         num++;
@@ -683,13 +743,18 @@ static void ConvALCNum_FsetMatCtrl( ccStreamReader *readPtr, unsigned char * &da
     ctrl->upos = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, count, frameMax );
     ctrl->vpos = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, count >> 3, frameMax );
 
-    if ( tbl[ i ].ctrl == 0 ) {
+    if ( tbl[ i ].ctrl == 0 )
+    {
         tbl[ i ].ctrl = ctrl;
-    } else {
-        if ( ctrl->upos != 0 && ctrl->flag.upos != 1 ) {
+    }
+    else
+    {
+        if ( ctrl->upos != 0 && ctrl->flag.upos != 1 )
+        {
             ccFree( ctrl->upos );
         }
-        if ( ctrl->vpos != 0 && ctrl->flag.vpos != 1 ) {
+        if ( ctrl->vpos != 0 && ctrl->flag.vpos != 1 )
+        {
             ccFree( ctrl->vpos );
         }
         delete ctrl;
@@ -758,14 +823,20 @@ void ccStream::CompleteIndexChunkAdrs()
     // the "resolved" flag below has no debug-info local (the retail loop breaks out of a flag test): MATCH-PENDING
     int found;
 
-    for ( ccs = ccscRoot; ccs != 0; ccs = ccs->next ) {
-        if ( ccs != this && ccs->chunkFlag ) {
+    for ( ccs = ccscRoot; ccs != 0; ccs = ccs->next )
+    {
+        if ( ccs != this && ccs->chunkFlag )
+        {
             chunkFlag = 0;
-            for ( i = 0; i < (int)ccs->chunkIndexNum; i++ ) {
+            for ( i = 0; i < (int)ccs->chunkIndexNum; i++ )
+            {
                 index = &ccs->chunkIndex[ i ];
-                if ( (int)index->chunk == 4 ) {
-                    for ( j = 0; j < (int)chunkIndexNum; j++ ) {
-                        if ( ccCmpChunkPathName( index->path, (char const *)index->name, &chunkIndex[ j ], 2 ) ) {
+                if ( (int)index->chunk == 4 )
+                {
+                    for ( j = 0; j < (int)chunkIndexNum; j++ )
+                    {
+                        if ( ccCmpChunkPathName( index->path, (char const *)index->name, &chunkIndex[ j ], 2 ) )
+                        {
                             index->ccstag = chunkIndex[ j ].ccstag;
                             index->chunk = chunkIndex[ j ].chunk;
                             break;
@@ -780,24 +851,31 @@ void ccStream::CompleteIndexChunkAdrs()
 
     chunkFlag = 0;
     l_chunkIndexNum = chunkIndexNum;
-    for ( j = 0; j < (int)l_chunkIndexNum; j++ ) {
+    for ( j = 0; j < (int)l_chunkIndexNum; j++ )
+    {
         index = &chunkIndex[ j ];
-        if ( (int)index->chunk == 4 ) {
+        if ( (int)index->chunk == 4 )
+        {
             found = 0;
-            for ( ccs = ccscRoot; ccs != 0 && ccs != this; ccs = ccs->next ) {
-                for ( i = 0; i < (int)ccs->chunkIndexNum; i++ ) {
-                    if ( ccCmpChunkPathName( index->path, (char const *)index->name, &ccs->chunkIndex[ i ], 2 ) ) {
+            for ( ccs = ccscRoot; ccs != 0 && ccs != this; ccs = ccs->next )
+            {
+                for ( i = 0; i < (int)ccs->chunkIndexNum; i++ )
+                {
+                    if ( ccCmpChunkPathName( index->path, (char const *)index->name, &ccs->chunkIndex[ i ], 2 ) )
+                    {
                         index->ccstag = ccs->chunkIndex[ i ].ccstag;
                         index->chunk = ccs->chunkIndex[ i ].chunk;
                         found = 1;
                         break;
                     }
                 }
-                if ( found ) {
+                if ( found )
+                {
                     break;
                 }
             }
-            if ( !found ) {
+            if ( !found )
+            {
                 chunkFlag = 1;
             }
         }
@@ -819,17 +897,23 @@ void ccStream::CompleteChunkAdrs()
     int j;                                   // t4
     int i;                                   // a2
 
-    for ( i = 0; i < chunkIndexNum; i++ ) {
+    for ( i = 0; i < chunkIndexNum; i++ )
+    {
         index = &chunkIndex[ i ];
         chunk = index->chunk;
-        if ( (int)chunk != 4 && index->ccstag == 0x0800 && chunk != 0 ) {
+        if ( (int)chunk != 4 && index->ccstag == 0x0800 && chunk != 0 )
+        {
             for ( mmat = ( (ccModelChunk *)chunk )->mmat;
-                  mmat < ( (ccModelChunk *)chunk )->mmat + ( (ccModelChunk *)chunk )->mmatNum; mmat++ ) {
-                if ( (unsigned int)mmat->materialIndex & 1 ) {
+                  mmat < ( (ccModelChunk *)chunk )->mmat + ( (ccModelChunk *)chunk )->mmatNum; mmat++ )
+                  {
+                if ( (unsigned int)mmat->materialIndex & 1 )
+                {
                     mmat->materialIndex = (ccChunkIndex *)( (char *)chunkIndex + ( ( (unsigned int)mmat->materialIndex >> 2 ) << 6 ) );
                 }
-                for ( j = 0; j < (int)mmat->boneNum; j++ ) {
-                    if ( (unsigned int)mmat->boneData[ j ] & 1 ) {
+                for ( j = 0; j < (int)mmat->boneNum; j++ )
+                {
+                    if ( (unsigned int)mmat->boneData[ j ] & 1 )
+                    {
                         mmat->boneData[ j ] = (ccChunkIndex *)( (char *)chunkIndex + ( ( (unsigned int)mmat->boneData[ j ] >> 2 ) << 6 ) );
                     }
                 }
@@ -863,8 +947,10 @@ void ccStream::CompleteChunk()
     // SKELETON: retail walks the chunk lists in order (objects, clumps, bboxes, hits, models, each resolving
     // its parent and model index) and calls ccGetExternalIndex for the references it cannot resolve in this
     // stream. The per-list conditions and the parent resolution are not recovered.
-    for ( i = 0; i < (int)chunkIndexNum; i++ ) {
-        if ( (int)chunkIndex[ i ].chunk == 4 ) {
+    for ( i = 0; i < (int)chunkIndexNum; i++ )
+    {
+        if ( (int)chunkIndex[ i ].chunk == 4 )
+        {
             ccGetExternalIndex( &chunkIndex[ i ] );
         }
     }
@@ -887,14 +973,17 @@ void ccStream::CompleteDecodeSetup()
     CompleteChunkAdrs();
     CompleteChunk();
 
-    for ( matChunk = materialChunkRoot; matChunk != 0; matChunk = (ccMaterialChunk *)matChunk->next ) {
+    for ( matChunk = materialChunkRoot; matChunk != 0; matChunk = (ccMaterialChunk *)matChunk->next )
+    {
         mat = (ccMaterial *)operator new( 24 );  // retail: __nw(24) then Init, no constructor call (libcc3d.h declares only the copy constructor)
-        if ( mat != 0 ) {
+        if ( mat != 0 )
+        {
             mat->Init( matChunk );
         }
         matChunk->index->subst = mat;
     }
-    for ( lightChunk = lightChunkRoot; lightChunk != 0; lightChunk = lightChunk->next ) {
+    for ( lightChunk = lightChunkRoot; lightChunk != 0; lightChunk = lightChunk->next )
+    {
         lightChunk->index->subst = ccCreateLight( lightChunk );
     }
 }
@@ -910,8 +999,10 @@ void ccAnmNote::DelAll()
     ccAnmNote *nxt;
     ccAnmNote *now;
     now = this;
-    if ( now != 0 ) {
-        do {
+    if ( now != 0 )
+    {
+        do
+        {
             nxt = now->next;
             delete now;
             now = nxt;
@@ -933,31 +1024,50 @@ void ccStream::DeleteAnmIndex()
 
     l_indexNum = chunkIndexNum;
     l_anmIndex = anmIndex;
-    for ( i = 0; i < l_indexNum; i++ ) {
-        if ( l_anmIndex[ i ].flag & 1 ) {
-            if ( l_anmIndex[ i ].ccstag == 0x0500 ) {
-                if ( l_anmIndex[ i ].subst != 0 ) {
+    for ( i = 0; i < l_indexNum; i++ )
+    {
+        if ( l_anmIndex[ i ].flag & 1 )
+        {
+            if ( l_anmIndex[ i ].ccstag == 0x0500 )
+            {
+                if ( l_anmIndex[ i ].subst != 0 )
+                {
                     ::operator delete( l_anmIndex[ i ].subst );
                 }
-            } else if ( l_anmIndex[ i ].ccstag == 0x1900 ) {
+            }
+            else if ( l_anmIndex[ i ].ccstag == 0x1900 )
+            {
                 // retail: a virtual deleting destructor through the subst object's vtable
-                if ( l_anmIndex[ i ].subst != 0 ) {
+                if ( l_anmIndex[ i ].subst != 0 )
+                {
                     ::operator delete( l_anmIndex[ i ].subst );
                 }
-            } else if ( l_anmIndex[ i ].ccstag == 0x1700 ) {
-                if ( l_anmIndex[ i ].subst != 0 ) {
+            }
+            else if ( l_anmIndex[ i ].ccstag == 0x1700 )
+            {
+                if ( l_anmIndex[ i ].subst != 0 )
+                {
                     delete (ccLayer *)l_anmIndex[ i ].subst;
                 }
-            } else if ( l_anmIndex[ i ].ccstag == 0x1800 ) {
-                if ( l_anmIndex[ i ].subst != 0 ) {
+            }
+            else if ( l_anmIndex[ i ].ccstag == 0x1800 )
+            {
+                if ( l_anmIndex[ i ].subst != 0 )
+                {
                     delete (ccShadowPacket *)l_anmIndex[ i ].subst;
                 }
-            } else if ( l_anmIndex[ i ].ccstag == 0x0800 ) {
-                if ( l_anmIndex[ i ].subst != 0 ) {
+            }
+            else if ( l_anmIndex[ i ].ccstag == 0x0800 )
+            {
+                if ( l_anmIndex[ i ].subst != 0 )
+                {
                     delete (ccModel *)l_anmIndex[ i ].subst;
                 }
-            } else if ( l_anmIndex[ i ].ccstag == 0x0900 ) {
-                if ( l_anmIndex[ i ].subst != 0 ) {
+            }
+            else if ( l_anmIndex[ i ].ccstag == 0x0900 )
+            {
+                if ( l_anmIndex[ i ].subst != 0 )
+                {
                     delete (ccClump *)l_anmIndex[ i ].subst;
                 }
             }
@@ -982,30 +1092,38 @@ void ccStream::DelSceneObject()
     ccFree( frameOffsetTbl );
     frameOffsetTbl = 0;
     lightChunk = lightChunkRoot;
-    while ( lightChunk != 0 ) {
+    while ( lightChunk != 0 )
+    {
         drawEnv->lightGrp.DelGrp( (ccLight *)lightChunk->index->subst );
         lightChunk = lightChunk->next;
     }
-    if ( noteRoot != 0 ) {
+    if ( noteRoot != 0 )
+    {
         noteRoot->DelAll();
     }
     noteRoot = 0;
-    if ( drawLayerList != 0 ) {
+    if ( drawLayerList != 0 )
+    {
         delete drawLayerList;
     }
-    if ( anmIndex != 0 ) {
+    if ( anmIndex != 0 )
+    {
         DeleteAnmIndex();
     }
-    if ( modifyMat != 0 ) {
+    if ( modifyMat != 0 )
+    {
         delete modifyMat;
     }
-    if ( defaultShadow != 0 && ( dupFlag & 8 ) ) {
+    if ( defaultShadow != 0 && ( dupFlag & 8 ) )
+    {
         delete defaultShadow;
     }
-    if ( defaultLayer != 0 && ( dupFlag & 4 ) ) {
+    if ( defaultLayer != 0 && ( dupFlag & 4 ) )
+    {
         delete defaultLayer;
     }
-    if ( drawEnv != 0 && ( dupFlag & 1 ) ) {
+    if ( drawEnv != 0 && ( dupFlag & 1 ) )
+    {
         delete drawEnv;
     }
     drawLayerList = 0;
@@ -1028,11 +1146,14 @@ ccStreamDrawLayerList::~ccStreamDrawLayerList()
     ccStreamDrawLayer *nxt;                  // s1
 
     now = root;
-    while ( now != 0 ) {
+    while ( now != 0 )
+    {
         nxt = now->next;
-        if ( now->root != 0 ) {
+        if ( now->root != 0 )
+        {
             ccStreamDrawObj *obj = now->root;
-            do {
+            do
+            {
                 ccStreamDrawObj *objNxt = obj->next;
                 delete obj;
                 obj = objNxt;
@@ -1059,13 +1180,18 @@ void ccStreamDrawLayerList::Draw()
 
     // retail tests the layer's visibility byte (+6) before each list and sets up the active
     // ccDrawEnv's shadow for a ccObj entry; neither is written yet (their fields are not recorded)
-    for ( now = root; now != 0; now = now->next ) {
+    for ( now = root; now != 0; now = now->next )
+    {
         ccLayer::active = now->layer;
-        for ( onow = now->root; onow != 0; onow = onow->next ) {
+        for ( onow = now->root; onow != 0; onow = onow->next )
+        {
             coord = onow->coord;
-            if ( coord->ccstag == 0x0e00 ) {
+            if ( coord->ccstag == 0x0e00 )
+            {
                 ( (ccEffObj *)coord )->DrawNoAnm();
-            } else if ( coord->ccstag == 0x0100 ) {
+            }
+            else if ( coord->ccstag == 0x0100 )
+            {
                 ( (ccObj *)coord )->Draw( 1.0f );
             }
         }
@@ -1085,23 +1211,34 @@ void ccStreamDrawLayerList::SetTransparency( float t )
     ccStreamDrawObj *onow;                   // t0
     ccStreamDrawLayer *now;                  // a3
 
-    for ( now = root; now != 0; now = now->next ) {
+    for ( now = root; now != 0; now = now->next )
+    {
         ccLayer::active = now->layer;
-        for ( onow = now->root; onow != 0; onow = onow->next ) {
+        for ( onow = now->root; onow != 0; onow = onow->next )
+        {
             coord = onow->coord;
-            if ( coord->ccstag == 0x0e00 ) {
+            if ( coord->ccstag == 0x0e00 )
+            {
                 coord->localtp = t;
-                if ( coord->flag & 1 ) {
+                if ( coord->flag & 1 )
+                {
                     coord->flag |= 4;
-                } else {
+                }
+                else
+                {
                     coord->worldtp = t;
                 }
                 // retail also stores t at +0xc4 here: a field of the derived coord class, not yet recorded
-            } else if ( coord->ccstag == 0x0100 ) {
+            }
+            else if ( coord->ccstag == 0x0100 )
+            {
                 coord->localtp = t;
-                if ( coord->flag & 1 ) {
+                if ( coord->flag & 1 )
+                {
                     coord->flag |= 4;
-                } else {
+                }
+                else
+                {
                     coord->worldtp = t;
                 }
             }
@@ -1189,7 +1326,8 @@ static void ccStream_PlaySceneThread( ccTscb *tscb )
     tscb->name = ccsc->ccsName;
     ccsc->PlaySceneMain( tscb, func, flag );
     ccDeleteThread( tscb );
-    for ( ;; ) {
+    for ( ;; )
+    {
         tscb->Breath( 1 );
     }
 }
@@ -1219,30 +1357,38 @@ void ccStream::PlaySceneMain( ccTscb *tscb, void *func, unsigned int flag )
 {
     // SKELETON: the call order and the start/stop flags of retail's play loop. The loop's conditions, the
     // per-layer counters it touches (the layer byte at +6) and the camera and view arguments are not recovered.
-    if ( state & 0x80 ) {
+    if ( state & 0x80 )
+    {
         ccPcmSound::active->StartPlay();
     }
-    while ( !( state & 0x10 ) ) {
+    while ( !( state & 0x10 ) )
+    {
         DecodeFrameSection();
         tscb->Breath( 1 );
     }
     tscb->Breath( 1 );
-    if ( flag & 0x2 ) {
+    if ( flag & 0x2 )
+    {
         ccDrawEnv::active = drawEnv;
     }
     ccLayer::active = defaultLayer;
-    if ( drawLayerList != 0 ) {
+    if ( drawLayerList != 0 )
+    {
         drawLayerList->Draw();
     }
-    if ( flag & 0x2 ) {
+    if ( flag & 0x2 )
+    {
         PrtDebugStatus( 0, 0x1a );
     }
-    if ( state & 0x10 ) {
-        if ( flag & 0x1 ) {
+    if ( state & 0x10 )
+    {
+        if ( flag & 0x1 )
+        {
             ResetScene();
         }
     }
-    if ( !( flag & 0x4 ) ) {
+    if ( !( flag & 0x4 ) )
+    {
         tscb->Breath( 2 );
     }
     DelSceneObject();
@@ -1257,10 +1403,12 @@ ccStream::EndScene
 */
 void ccStream::EndScene()
 {
-    if ( state & 0x80 ) {
+    if ( state & 0x80 )
+    {
         ccPcmSound::active->EndPlay();
     }
-    if ( sceneTscb != 0 ) {
+    if ( sceneTscb != 0 )
+    {
         ctrl |= 0x10;
         sceneTscb = 0;
     }
@@ -1279,7 +1427,8 @@ void ccStream::ResetScene()
     int l_indexNum;                          // s2
     ccAnmIndex *l_anmIndex;                  // s1
 
-    if ( frameOffsetTbl != 0 ) {
+    if ( frameOffsetTbl != 0 )
+    {
         readBuff = reader;
         frameCnt = 0;
         frameNow = 0;
@@ -1290,8 +1439,10 @@ void ccStream::ResetScene()
 
         l_indexNum = chunkIndexNum;
         l_anmIndex = anmIndex;
-        for ( i = 0; i < l_indexNum; i++ ) {
-            if ( l_anmIndex[ i ].ccstag == 0x0e00 && l_anmIndex[ i ].subst != 0 ) {
+        for ( i = 0; i < l_indexNum; i++ )
+        {
+            if ( l_anmIndex[ i ].ccstag == 0x0e00 && l_anmIndex[ i ].subst != 0 )
+            {
                 ( (ccEffObj *)l_anmIndex[ i ].subst )->EndAnm();
             }
         }
@@ -1309,11 +1460,16 @@ void ccStream::PrtDebugStatus( int lx, int ly )
 {
     // retail first sets the font's packet colour and scale from ccSpriteColorTable and lx/ly
     // (not yet written: the ccSprite fields it stores to are not recorded)
-    if ( state & 0x20 ) {
+    if ( state & 0x20 )
+    {
         font->MakePacketStr( "  END(", 0 );
-    } else if ( ctrl & 1 ) {
+    }
+    else if ( ctrl & 1 )
+    {
         font->MakePacketStr( "PAUSE(", 0 );
-    } else {
+    }
+    else
+    {
         font->MakePacketStr( " PLAY(", 0 );
     }
     font->MakeNum( 0, 4, frameNow );

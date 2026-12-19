@@ -84,7 +84,8 @@ main_loop
 #ifdef NON_MATCHING // 00181190 main_loop__Fi OPEN: 18 of 23 words, register/schedule, size or frame differs
 static void main_loop( int iopMSINBuffAddr )
 {
-    if ( *(int *)( msinBf + 4 ) != 0 ) {
+    if ( *(int *)( msinBf + 4 ) != 0 )
+    {
         ccTransToIOP( (void *)iopMSINBuffAddr, msinBf, 256 );
         *(int *)( msinBf + 4 ) = 0;
         seNum = (unsigned char)( seNum + 1 );
@@ -99,11 +100,15 @@ ccSound::gameInterrupt
 */
 void ccSound::gameInterrupt()
 {
-    if ( ccSnd->stageParam == 2 ) {
-        if ( game->CheckSceneReplace() ) {
+    if ( ccSnd->stageParam == 2 )
+    {
+        if ( game->CheckSceneReplace() )
+        {
             gameStart = 0;
         }
-    } else {
+    }
+    else
+    {
         gameStart = 0;
     }
 }
@@ -161,34 +166,46 @@ int ccSndCmd( int command, int data )
     int sifCheck;
     unsigned int mode;
     int rsize;
-    if ( ccSnd->loadFlag != 0 ) {
+    if ( ccSnd->loadFlag != 0 )
+    {
         return -1;
     }
-    if ( ccSnd->rpcCmd == 1 ) {
+    if ( ccSnd->rpcCmd == 1 )
+    {
         return -1;
     }
     ccSnd->rpcCmd = 1;
     if ( (unsigned int)( command - 0x40 ) < 2 || command == 0x8090 || command == 0x80c0
-        || (unsigned int)( command - 0xb0 ) < 4 || command == 0x110 || command == 0x111 ) {
+        || (unsigned int)( command - 0xb0 ) < 4 || command == 0x110 || command == 0x111 )
+        {
         mode = 1;
-    } else {
+    }
+    else
+    {
         mode = 0;
     }
-    if ( command & 0x8000 ) {
+    if ( command & 0x8000 )
+    {
         rsize = 64;
     }
-    if ( command == 0x80c0 ) {
+    if ( command == 0x80c0 )
+    {
         rsize = 96;
     }
-    if ( command & 0x1000 ) {
+    if ( command & 0x1000 )
+    {
         sceSifCallRpc( &gCd, command, mode, data, 64, sbuff, rsize, 0, 0 );
-    } else {
+    }
+    else
+    {
         sbuff[ 0 ] = data;
         sceSifCallRpc( &gCd, command, mode, sbuff, 16, sbuff, rsize, 0, 0 );
     }
-    if ( mode == 1 ) {
+    if ( mode == 1 )
+    {
         wait = 0;
-        while ( sceSifCheckStatRpc( &gCd ) != 0 ) {
+        while ( sceSifCheckStatRpc( &gCd ) != 0 )
+        {
             wait = (unsigned short)( wait + 1 );
         }
     }
@@ -214,15 +231,18 @@ static int ccTransToIOP( void *iopAddr, void *eeAddr, int size )
     transData.mode = 0;
     FlushCache( 0 );
     did = sceSifSetDma( &transData, 1 );
-    for ( wait = 0; wait < 10001; wait++ ) {
+    for ( wait = 0; wait < 10001; wait++ )
+    {
         sifDma = sceSifDmaStat( did );
-        if ( sifDma < 0 ) {
+        if ( sifDma < 0 )
+        {
             goto done;
         }
     }
     sifDmaFalse = 1;
 done:
-    if ( did != 0 ) {
+    if ( did != 0 )
+    {
         return 0;
     }
     return -1;
@@ -241,7 +261,8 @@ void ccSndInit()
     rpcInit2();
     rpcInit3();
     spuInit();
-    for ( i = 0; i < 4; i++ ) {
+    for ( i = 0; i < 4; i++ )
+    {
         hdSynPortVol[ i ] = 256;
         hdSynPortVolR[ i ] = 256;
     }
@@ -257,12 +278,16 @@ static int rpcInit()
 {
     int i;
     sceSifInitRpc( 0 );
-    do {
-        if ( sceSifBindRpc( &gCd.rpcd, 0x12346, 0 ) < 0 ) {
-            while ( 1 ) {
+    do
+    {
+        if ( sceSifBindRpc( &gCd.rpcd, 0x12346, 0 ) < 0 )
+        {
+            while ( 1 )
+            {
             }
         }
-        for ( i = 10000; i--; ) {
+        for ( i = 10000; i--; )
+        {
         }
     } while ( gCd.serve == 0 );
     return 1;
@@ -278,20 +303,28 @@ static int rpcInit3()
 {
     int i;
     sceSifInitRpc( 0 );
-    do {
-        if ( sceSifBindRpc( &gCd3.rpcd, 0x12348, 0 ) < 0 ) {
-            while ( 1 ) {
+    do
+    {
+        if ( sceSifBindRpc( &gCd3.rpcd, 0x12348, 0 ) < 0 )
+        {
+            while ( 1 )
+            {
             }
         }
-        for ( i = 10000; i--; ) {
+        for ( i = 10000; i--; )
+        {
         }
     } while ( gCd3.serve == 0 );
-    do {
-        if ( sceSifBindRpc( &gCd4.rpcd, 0x12349, 0 ) < 0 ) {
-            while ( 1 ) {
+    do
+    {
+        if ( sceSifBindRpc( &gCd4.rpcd, 0x12349, 0 ) < 0 )
+        {
+            while ( 1 )
+            {
             }
         }
-        for ( i = 10000; i--; ) {
+        for ( i = 10000; i--; )
+        {
         }
     } while ( gCd4.serve == 0 );
     return 1;
@@ -308,7 +341,8 @@ static void spuInit()
     int i;
     sceSdRemoteInit();
     sceSdRemote( 1, 0x8000, 0 );
-    for ( i = 0; i < 2; i++ ) {
+    for ( i = 0; i < 2; i++ )
+    {
         sceSdRemote( 1, 0x8050, i | 0x1d00, 0x1fffff - ( i << 17 ) );
         r_attr.depth_L = 0x7fff;
         r_attr.depth_R = 0x7fff;
@@ -379,7 +413,8 @@ static int ccSetCSL()
     ( (int *)msinBf )[ 0 ] = 244;
     ( (int *)msinBf )[ 1 ] = 0;
     ( (int *)msinBf )[ 63 ] = 1;
-    if ( sceMSIn_Init( &msinCtx ) != 0 ) {
+    if ( sceMSIn_Init( &msinCtx ) != 0 )
+    {
         return 1;
     }
     msinCtxPtr = &msinCtx;
@@ -394,7 +429,8 @@ ccSndSysWait
 */
 void ccSndSysWait()
 {
-    while ( !ccSnd->standby ) {
+    while ( !ccSnd->standby )
+    {
         ccBreathThread( 1 );
     }
 }
@@ -424,12 +460,18 @@ static void sqStatusGet()
     int sqPortStatus;
     int i;
     sqPortStatus = ccSndCmd3( 0x8090, 0 );
-    for ( i = 0; i < 3; i++ ) {
-        if ( sqStatus[ i ] == 2 ) {
+    for ( i = 0; i < 3; i++ )
+    {
+        if ( sqStatus[ i ] == 2 )
+        {
             sqStatus[ i ] = 2;
-        } else if ( sqStatus[ i ] == 1 ) {
+        }
+        else if ( sqStatus[ i ] == 1 )
+        {
             sqStatus[ i ] = 3;
-        } else if ( !( sqPortStatus & ( 1 << i ) ) && sqStatus[ i ] == 3 ) {
+        }
+        else if ( !( sqPortStatus & ( 1 << i ) ) && sqStatus[ i ] == 3 )
+        {
             sqStatus[ i ] = 0;
         }
     }
@@ -461,7 +503,8 @@ ccSound::initAfterLoad
 void ccSound::initAfterLoad()
 {
     int i;
-    for ( i = 0; i < 8; i++ ) {
+    for ( i = 0; i < 8; i++ )
+    {
         loopID[ i ] = -1;
     }
 }
@@ -476,12 +519,16 @@ static int rpcInit2()
 {
     int i;
     sceSifInitRpc( 0 );
-    do {
-        if ( sceSifBindRpc( &gCd2.rpcd, 0x12347, 0 ) < 0 ) {
-            while ( 1 ) {
+    do
+    {
+        if ( sceSifBindRpc( &gCd2.rpcd, 0x12347, 0 ) < 0 )
+        {
+            while ( 1 )
+            {
             }
         }
-        for ( i = 10000; i--; ) {
+        for ( i = 10000; i--; )
+        {
         }
     } while ( gCd2.serve == 0 );
     return 1;
@@ -542,12 +589,16 @@ sewordCmd
 int sewordCmd( int command, int data )
 {
     int rsize;
-    if ( rpc3called == 0 ) {
-        if ( ( command & 0xfff0 ) == 0x8020 || ( command & 0xfff0 ) == 0x80e0 || ( command & 0xfff0 ) == 0x80f0 ) {
+    if ( rpc3called == 0 )
+    {
+        if ( ( command & 0xfff0 ) == 0x8020 || ( command & 0xfff0 ) == 0x80e0 || ( command & 0xfff0 ) == 0x80f0 )
+        {
             rpc3called = 1;
             sceSifCallRpc( &gCd3, command, 0, data, 64, sbuff3, 64, 0, 0 );
             rpc3called = 0;
-        } else {
+        }
+        else
+        {
             sbuff3[ 0 ] = data;
             rpc3called = 1;
             sceSifCallRpc( &gCd3, command, 0, sbuff3, 16, sbuff3, 64, 0, 0 );
@@ -567,12 +618,14 @@ sewordCmd2
 #ifdef NON_MATCHING // 00183e00 sewordCmd2__FiPvi OPEN: 28 of 42 words, register/schedule, size or frame differs
 int sewordCmd2( int command, void *dataAdrs, int dataSize )
 {
-    if ( rpc4called != 0 ) {
+    if ( rpc4called != 0 )
+    {
         return sbuff4[ 0 ];
     }
     rpc4called = 1;
     sceSifCallRpc( &gCd4, command, 0, dataAdrs, dataSize, sbuff4, 0, 0, 0 );
-    while ( sceSifCheckStatRpc( &gCd4 ) != 0 ) {
+    while ( sceSifCheckStatRpc( &gCd4 ) != 0 )
+    {
     }
     rpc4called = 0;
     return sbuff4[ 0 ];
@@ -589,7 +642,8 @@ sewordCmd2a
 int sewordCmd2a( int command, int data )
 {
     sbuff4[ 0 ] = data;
-    if ( rpc4called != 0 ) {
+    if ( rpc4called != 0 )
+    {
         return sbuff4[ 0 ];
     }
     rpc4called = 1;
@@ -608,7 +662,8 @@ void ccSound::strSeInit( int code )
 {
     int i;
     strsndtbl = strSndTbl[ code ];
-    for ( i = 0; i < 4; i++ ) {
+    for ( i = 0; i < 4; i++ )
+    {
         loopNum[ i ][ 0 ] = -1;
         loopNum[ i ][ 1 ] = -1;
     }
@@ -622,8 +677,10 @@ ccSound::strSeEnd
 void ccSound::strSeEnd()
 {
     int i;
-    for ( i = 0; i < 4; i++ ) {
-        if ( loopNum[ i ][ 0 ] >= 0 ) {
+    for ( i = 0; i < 4; i++ )
+    {
+        if ( loopNum[ i ][ 0 ] >= 0 )
+        {
             ccSeOffLoop( loopNum[ i ][ 1 ], loopNum[ i ][ 0 ] );
             loopNum[ i ][ 0 ] = -1;
             loopNum[ i ][ 1 ] = -1;
@@ -647,7 +704,8 @@ void ccSndGetStatus()
     src = (char *)sbuff2;
     dst = (char *)&mStatus;
     i = 24;
-    do {
+    do
+    {
         dst[ 0 ] = src[ 0 ];
         dst[ 1 ] = src[ 1 ];
         src += 2;
@@ -656,7 +714,8 @@ void ccSndGetStatus()
     src = (char *)sbuff2 + 48;
     dst = (char *)&mStatus + 48;
     i = 24;
-    do {
+    do
+    {
         dst[ 0 ] = src[ 0 ];
         dst[ 1 ] = src[ 1 ];
         src += 2;
@@ -666,7 +725,8 @@ void ccSndGetStatus()
     src = (char *)&mStatus + 48;
     dst = (char *)&sSt + 48;
     i = 24;
-    do {
+    do
+    {
         dst[ 0 ] = src[ 0 ];
         dst[ 1 ] = src[ 1 ];
         src += 2;
