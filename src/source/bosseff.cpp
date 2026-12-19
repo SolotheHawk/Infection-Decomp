@@ -1309,33 +1309,127 @@ void ccBossEffThunderbolt::SetBreakPoint()
 ccBossEffThunderbolt::Draw
 ================
 */
-#ifdef NON_MATCHING // 00466410 Draw__20ccBossEffThunderboltFv
 void ccBossEffThunderbolt::Draw()
 {
-    ccParticleGenerator *gp2;                // s0
-    ccParticleGenerator *gp;                 // s0
-    int scale;                               // s2
-    float TestMat[4][4];                     // sp+400
-    float ModelMat[4][4];                    // sp+336
-    float Mat[4][4];                         // sp+272
-    float NextMat[4][4];                     // sp+208
-    float Rot;                               // $f23
-    float ZRot;                              // sp+464
-    float YRot;                              // sp+464
-    float XRot;                              // $f22
-    float range;                             // $f21
-    float ModelRange;                        // $f20
-    float VecRot[4];                         // sp+192
-    float VecScale[4];                       // sp+176
-    float NewPos[4];                         // sp+160
-    float tempSpotNew[4];                    // sp+144
-    float tempSpot[4];                       // sp+128
-    float temp[4];                           // sp+112
-    int i;                                   // s1
-    int tempBre;                             // s0
-    // TODO
+    int tempBre;
+    int i;
+    float temp[4];
+    float tempSpot[4];
+    float tempSpotNew[4];
+    float NewPos[4];
+    float VecScale[4];
+    float VecRot[4];
+    float ModelRange;
+    float range;
+    float XRot;
+    float YRot;
+    float ZRot;
+    float Rot;
+    float NextMat[4][4];
+    float Mat[4][4];
+    float ModelMat[4][4];
+    float TestMat[4][4];
+    int scale;
+    ccParticleGenerator *gp;
+    ccParticleGenerator *gp2;
+
+    if ( flg )
+    {
+        MissileSmokeGenerator[8].gLife = Time;
+        if ( BottomRange + 100 < 350 )
+        {
+            MissileSmokeGenerator[8].gRadius = 350.0f;
+        }
+        else
+        {
+            MissileSmokeGenerator[8].gRadius = BottomRange + 100;
+        }
+        gp = new ccParticleGenerator( &MissileSmokeGenerator[8], &MissileSmokeForceField[9], 0, 0, 0 );
+        sceVu0AddVector( CenterPos, CenterPos, DefaultData.OffSet );
+        sceVu0CopyVector( gp->pos, CenterPos );
+        if ( gp )
+        {
+            gp->SetDistSW( 0 );
+        }
+        startParticleGenerator( gp );
+        flg = 0;
+    }
+    i = 0;
+    while ( i < Num )
+    {
+        ccVu0ClearVector( tempSpotNew );
+        ccVu0ClearVector( temp );
+        ccVu0ClearVector( NewPos );
+        ccVu0ClearVector( VecScale );
+        ccVu0ClearVector( VecRot );
+        sceVu0UnitMatrix( Mat );
+        sceVu0UnitMatrix( NextMat );
+        sceVu0UnitMatrix( TestMat );
+        ModelRange = 200.0f;
+        range = ModelRange * 0.0011111111f;
+        scale = DefaultScale + abs( ccRand() % RandScale );
+        YRot = ccRandF( PI );
+        ZRot = ccRandF( PI );
+        Mat[0][0] = (float)scale;
+        Mat[1][1] = range;
+        Mat[2][2] = (float)scale;
+        NewPos[1] = ModelRange;
+        Rot = ccRandF( PI );
+        XRot = DefaultAngle + fabs( ccRandF( RandAngle ) );
+        sceVu0RotMatrixX( Mat, Mat, XRot );
+        sceVu0RotMatrixZ( Mat, Mat, Rot );
+        sceVu0RotMatrixX( TestMat, TestMat, XRot );
+        sceVu0RotMatrixZ( TestMat, TestMat, Rot );
+        sceVu0CopyVector( tempSpot, Spot[i] );
+        tempSpot[0] += ccRandF( RndPoint[0] );
+        tempSpot[1] += ccRandF( RndPoint[1] );
+        tempSpot[2] += ccRandF( RndPoint[2] );
+        sceVu0TransMatrix( ModelMat, Mat, tempSpot );
+        sceVu0ApplyMatrix( tempSpotNew, TestMat, NewPos );
+        sceVu0AddVector( tempSpotNew, tempSpotNew, tempSpot );
+        ccSetCoordMatrix( EffCmp, ModelMat );
+        EffCmp->Draw();
+        for ( tempBre = 0; tempBre < BreakPoint[i]; tempBre++ )
+        {
+            sceVu0UnitMatrix( Mat );
+            sceVu0UnitMatrix( NextMat );
+            sceVu0UnitMatrix( TestMat );
+            ccVu0ClearVector( NewPos );
+            Mat[0][0] = (float)scale;
+            Mat[1][1] = range;
+            Mat[2][2] = (float)scale;
+            NewPos[1] = ModelRange;
+            Rot = ccRandF( PI );
+            XRot = DefaultAngle + fabs( ccRandF( RandAngle ) );
+            sceVu0RotMatrixX( Mat, Mat, XRot );
+            sceVu0RotMatrixZ( Mat, Mat, Rot );
+            sceVu0RotMatrixX( TestMat, TestMat, XRot );
+            sceVu0RotMatrixZ( TestMat, TestMat, Rot );
+            sceVu0CopyVector( tempSpot, tempSpotNew );
+            sceVu0TransMatrix( ModelMat, Mat, tempSpot );
+            sceVu0ApplyMatrix( tempSpotNew, TestMat, NewPos );
+            sceVu0AddVector( tempSpotNew, tempSpotNew, tempSpot );
+            ccSetCoordMatrix( EffCmp, ModelMat );
+            EffCmp->Draw();
+        }
+        i++;
+    }
+    if ( hoge++ == Time )
+    {
+        m_bEnabled = 0;
+        EndFlg = 1;
+        if ( flg2 )
+        {
+            gp2 = new ccParticleGenerator( &BurstSmokeGenerator[10], &BurstSmokeForceField[15], 0, 0, 0 );
+            if ( gp2 )
+            {
+                gp2->SetDistSW( 0 );
+            }
+            sceVu0CopyVector( gp2->pos, CenterPos );
+            startParticleGenerator( gp2 );
+        }
+    }
 }
-#endif
 
 /*
 ================
