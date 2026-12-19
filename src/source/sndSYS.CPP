@@ -279,12 +279,96 @@ void ccSound::ccFade()
 ccSound::ccSceneFade
 ================
 */
-#ifdef NON_MATCHING // 00181440 ccSceneFade__7ccSoundFv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 170 words
 void ccSound::ccSceneFade()
 {
-    // TODO
+    if ( fade[0].fadeSw )
+    {
+        if ( fade[0].time == 0 )
+        {
+            hdSynPortVol[1] = fade[0].endVol;
+            ccPortVolSet( 1, hdSynPortVol[1] );
+            if ( ( fade[0].fadeSw & 2 ) && fade[0].rate > 0 )
+            {
+                ccSqStop( 0 );
+            }
+            fade[0].fadeSw = 0;
+        }
+        else
+        {
+            fade[0].volume -= fade[0].rate;
+            if ( fade[0].volume < 0 )
+            {
+                fade[0].volume = 0;
+            }
+            if ( fade[0].volume > 0x10000 )
+            {
+                fade[0].volume = 0x10000;
+            }
+            hdSynPortVol[1] = fade[0].volume >> 8;
+            ccPortVolSet( 1, hdSynPortVol[1] );
+            fade[0].time--;
+        }
+    }
+    if ( sqNum >= 2 )
+    {
+        if ( fade[1].fadeSw )
+        {
+            if ( fade[1].time == 0 )
+            {
+                hdSynPortVol[2] = fade[1].endVol;
+                ccPortVolSet( 2, hdSynPortVol[2] );
+                if ( ( fade[1].fadeSw & 2 ) && fade[1].rate > 0 )
+                {
+                    ccSqStop( 1 );
+                }
+                fade[1].fadeSw = 0;
+            }
+            else
+            {
+                fade[1].volume -= fade[1].rate;
+                if ( fade[1].volume < 0 )
+                {
+                    fade[1].volume = 0;
+                }
+                if ( fade[1].volume > 0x10000 )
+                {
+                    fade[1].volume = 0x10000;
+                }
+                hdSynPortVol[2] = fade[1].volume >> 8;
+                ccPortVolSet( 2, hdSynPortVol[2] );
+                fade[1].time--;
+            }
+        }
+        if ( sqNum >= 3 && fade[2].fadeSw )
+        {
+            if ( fade[2].time == 0 )
+            {
+                hdSynPortVol[3] = fade[2].endVol;
+                ccPortVolSet( 3, hdSynPortVol[3] );
+                if ( ( fade[2].fadeSw & 2 ) && fade[2].rate > 0 )
+                {
+                    ccSqStop( 2 );
+                }
+                fade[2].fadeSw = 0;
+            }
+            else
+            {
+                fade[2].volume -= fade[2].rate;
+                if ( fade[2].volume < 0 )
+                {
+                    fade[2].volume = 0;
+                }
+                if ( fade[2].volume > 0x10000 )
+                {
+                    fade[2].volume = 0x10000;
+                }
+                hdSynPortVol[3] = fade[2].volume >> 8;
+                ccPortVolSet( 3, hdSynPortVol[3] );
+                fade[2].time--;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
