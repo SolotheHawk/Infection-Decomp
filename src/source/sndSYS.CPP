@@ -8,6 +8,7 @@
 #include "sdk/sifdev.h"
 #include <string.h>
 #include "source/camera.h"
+#include "source/player.h"
 #include "source/sndlib.h"
 #include "source/sndtbl.h"
 #include "system/cdvd.h"
@@ -892,12 +893,34 @@ int ccSndCmd3( int command, int data )
 ccSound::bgmChange
 ================
 */
-#ifdef NON_MATCHING // 00183380 bgmChange__7ccSoundFv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 86 words
 void ccSound::bgmChange()
 {
-    // TODO
+    if ( sqReadyFlag && battleField && sqNum >= 2 && pgRideFlag != 1 )
+    {
+        if ( bgmChangeFlag == 0 && game->inBattle != 0 )
+        {
+            ccSndCmd3( 0x130, 0 );
+            bgmChangeFlag = 1;
+            sqStatus[1] = 1;
+            if ( playtype != 2 )
+            {
+                ccSqFade( 0, 0, 30, 3 );
+            }
+            ccSqFade( 1, 256, 30, 1 );
+        }
+        else if ( bgmChangeFlag == 1 && game->inBattle == 0 )
+        {
+            ccSndCmd3( 0x130, 0 );
+            bgmChangeFlag = 0;
+            sqStatus[0] = 1;
+            ccSqFade( 1, 0, 30, 3 );
+            if ( playtype != 2 )
+            {
+                ccSqFade( 0, 256, 30, 1 );
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
