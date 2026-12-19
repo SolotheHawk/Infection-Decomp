@@ -882,35 +882,46 @@ void ccStream::CompleteIndexChunkAdrs()
 ccStream::CompleteChunkAdrs
 ================
 */
-#ifdef NON_MATCHING // 00147940 CompleteChunkAdrs__8ccStreamFv OPEN: 65 of 72 words, control flow
+// invented name: turns a stored chunk-index reference (a tagged number) into the index's address
+// (retail inlines it in both loops of CompleteChunkAdrs)
+static inline void CompleteIndexRef( ccStream *ccs, ccChunkIndex **ref )
+{
+    if ( (unsigned int)*ref & 1 )
+    {
+        *ref = &ccs->chunkIndex[ (unsigned int)*ref >> 2 ];
+    }
+}
+
+#ifdef NON_MATCHING // 00147940 CompleteChunkAdrs__8ccStreamFv OPEN: 2 of 72 words, register/schedule: retail holds &mmat->materialIndex in t4 across the test (addiu t4,t0,8 in the delay slot, sw 0(t4)); ours folds it into sw 8(t0)
 void ccStream::CompleteChunkAdrs()
 {
-    ccMmatChunk *mmat;                       // t0
-    ccChunkBasis *chunk;                     // a3
-    ccChunkIndex *index;                     // t0
-    int j;                                   // t4
-    int i;                                   // a2
-
+    ccChunkIndex *index;
+    int j;
+    int i;
+    ccChunkBasis *chunk;
+    ccMmatChunk *mmat;
     for ( i = 0; i < chunkIndexNum; i++ )
     {
         index = &chunkIndex[ i ];
         chunk = index->chunk;
-        if ( (int)chunk != 4 && index->ccstag == 0x0800 && chunk != 0 )
+        if ( (int)chunk != 4 )
         {
-            for ( mmat = ( (ccModelChunk *)chunk )->mmat;
-                  mmat < ( (ccModelChunk *)chunk )->mmat + ( (ccModelChunk *)chunk )->mmatNum; mmat++ )
-                  {
-                if ( (unsigned int)mmat->materialIndex & 1 )
+            switch ( index->ccstag )
+            {
+            case 0x0800:
+                if ( chunk != 0 )
                 {
-                    mmat->materialIndex = (ccChunkIndex *)( (char *)chunkIndex + ( ( (unsigned int)mmat->materialIndex >> 2 ) << 6 ) );
-                }
-                for ( j = 0; j < (int)mmat->boneNum; j++ )
-                {
-                    if ( (unsigned int)mmat->boneData[ j ] & 1 )
+                    for ( mmat = ( (ccModelChunk *)chunk )->mmat;
+                          mmat < ( (ccModelChunk *)chunk )->mmat + ( (ccModelChunk *)chunk )->mmatNum; mmat++ )
                     {
-                        mmat->boneData[ j ] = (ccChunkIndex *)( (char *)chunkIndex + ( ( (unsigned int)mmat->boneData[ j ] >> 2 ) << 6 ) );
+                        CompleteIndexRef( this, &mmat->materialIndex );
+                        for ( j = 0; j < mmat->boneNum; j++ )
+                        {
+                            CompleteIndexRef( this, &mmat->boneData[ j ] );
+                        }
                     }
                 }
+                break;
             }
         }
     }
