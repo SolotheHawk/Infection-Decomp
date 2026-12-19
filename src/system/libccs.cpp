@@ -1873,7 +1873,7 @@ ccShadowChunk::ccShadowChunk()
 ccStream::InitScene
 ================
 */
-#ifdef NON_MATCHING // 00148640 InitScene__8ccStreamFP7ccLayerP9ccDrawEnv OPEN: skeleton body (scene setup not recovered), 878 of 877 words
+#ifdef NON_MATCHING // 00148640 InitScene__8ccStreamFP7ccLayerP9ccDrawEnv OPEN: skeleton body (scene setup not recovered), 878 of 877 words; the full body needs ccStreamShadow( ccShadowChunk *, ccView * ) in system.h (orchestrator-owned)
 void ccStream::InitScene( ccLayer *layer, ccDrawEnv *drawEnv )
 {
     ccEffObj *eff;                           // v0
