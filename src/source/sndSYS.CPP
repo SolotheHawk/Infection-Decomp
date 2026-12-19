@@ -19,6 +19,8 @@ static int sbuff[16];
 static sceSifDmaData transData;
 static int seNum;
 static int sifDmaFalse;
+static int loopid;
+static int loopFlag;
 static _sif_client_data gCd;
 static _sif_client_data gCd2;
 static _sif_client_data gCd3;
@@ -32,6 +34,7 @@ static int rpcInit();
 static int rpcInit2();
 static int rpcInit3();
 static void spuInit();
+static void main_loop( int iopMSINBuffAddr );
 static int ccTransToIOP( void *iopAddr, void *eeAddr, int size );
 
 /*
@@ -115,13 +118,51 @@ ccSound::ccSound()
 ccSoundMain
 ================
 */
-#ifdef NON_MATCHING // 00181010 ccSoundMain__FPv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 94 words
+#ifdef NON_MATCHING // 00181010 ccSoundMain__FPv OPEN: 2 of 94 words, register/schedule: ccSnd load and li a1,1 swapped before outputMode store
 void ccSoundMain( void *data )
 {
     ccSound *snd;
-    int iopMSINBuffAddr;
     ccTscb *tsm;
-    // TODO
+    int iopMSINBuffAddr;
+
+    tsm = (ccTscb *)data;
+    tsm->name = "SOUND";
+    tsm->mask |= 3;
+    snd = new ccSound();
+    ccSnd = snd;
+    iopMSINBuffAddr = ccSndCmd( 0x8010, 0x4000 );
+    ccSnd->outputMode = 1;
+    ccSndCmd( 0x100, 1 );
+    sewordCmd( 0x130, 2 );
+    sewordCmd( 0x140, 1 );
+    ccSndCommSeLoad();
+    snd->standby = 1;
+    ccStartThread( ccSoundRpc, 113, 4096 );
+    wait = 0;
+    seNum = 0;
+    sifDmaFalse = 0;
+    loopid = -1;
+    loopFlag = 0;
+    while ( 1 )
+    {
+        tsm->Breath( 1 );
+        main_loop( iopMSINBuffAddr );
+        if ( ccSnd->gameStart != 0 )
+        {
+            switch ( ccSnd->stageParam )
+            {
+            case 1:
+                waterTest();
+                break;
+            case 2:
+                bgmChurch();
+                break;
+            case 3:
+                bgmBreed();
+                break;
+            }
+        }
+    }
 }
 #endif
 
@@ -167,12 +208,71 @@ void ccSound::gameInterrupt()
 ccSound::ccFade
 ================
 */
-#ifdef NON_MATCHING // 00181250 ccFade__7ccSoundFv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 123 words
 void ccSound::ccFade()
 {
-    // TODO
+    if ( fade[0].fadeSw )
+    {
+        if ( fade[0].time == 0 )
+        {
+            hdSynPortVol[1] = fade[0].endVol;
+            ccPortVolSet( 1, hdSynPortVol[1] );
+            if ( ( fade[0].fadeSw & 2 ) && fade[0].rate >= 0 )
+            {
+                ccSqStop( 0 );
+            }
+            fade[0].fadeSw = 0;
+        }
+        else
+        {
+            fade[0].volume -= fade[0].rate;
+            if ( fade[0].volume < 0 )
+            {
+                fade[0].volume = 0;
+            }
+            if ( fade[0].volume > 0x10000 )
+            {
+                fade[0].volume = 0x10000;
+            }
+            hdSynPortVol[1] = fade[0].volume >> 8;
+            if ( fade[0].time & 1 )
+            {
+                ccPortVolSet( 1, hdSynPortVol[1] );
+            }
+            fade[0].time--;
+        }
+    }
+    if ( sqNum >= 2 && fade[1].fadeSw )
+    {
+        if ( fade[1].time == 0 )
+        {
+            hdSynPortVol[2] = fade[1].endVol;
+            ccPortVolSet( 2, hdSynPortVol[2] );
+            if ( ( fade[1].fadeSw & 2 ) && fade[1].rate >= 0 )
+            {
+                ccSqStop( 1 );
+            }
+            fade[1].fadeSw = 0;
+        }
+        else
+        {
+            fade[1].volume -= fade[1].rate;
+            if ( fade[1].volume < 0 )
+            {
+                fade[1].volume = 0;
+            }
+            if ( fade[1].volume > 0x10000 )
+            {
+                fade[1].volume = 0x10000;
+            }
+            hdSynPortVol[2] = fade[1].volume >> 8;
+            if ( !( fade[1].time & 1 ) )
+            {
+                ccPortVolSet( 2, hdSynPortVol[2] );
+            }
+            fade[1].time--;
+        }
+    }
 }
-#endif
 
 /*
 ================
