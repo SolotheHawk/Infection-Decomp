@@ -2867,7 +2867,7 @@ void ccBossKyvia04::ThunderboltAtk()
 ccBossKyvia04::BIGMegidFlame
 ================
 */
-#ifdef NON_MATCHING // 004db940 BIGMegidFlame__13ccBossKyvia04Fv OPEN: 11 of 303 words with uninit set 0,3 (without it the float-load order shifts the body by a nop), register/schedule: ccPartyManager.memberChar[0] is loaded before SlaveCore for ccBossSkillDamage, and the Blur compare writes sltu into at where ours uses v1
+#ifdef NON_MATCHING // 004db940 BIGMegidFlame__13ccBossKyvia04Fv OPEN: 269 of 304 words as built (11 of 303 with uninit set 0,3, not tabled as it is not exact; without it the float-load order shifts the body by a nop), register/schedule: ccPartyManager.memberChar[0] is loaded before SlaveCore for ccBossSkillDamage, and the Blur compare writes sltu into at where ours uses v1
 void ccBossKyvia04::BIGMegidFlame()
 {
     unsigned int abgr;
