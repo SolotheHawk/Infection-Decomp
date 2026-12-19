@@ -479,170 +479,150 @@ void *ccStream::GetSubstAdrsF( char const *name, int f )
     return 0;
 }
 
+// invented name: writes the controller table's slot for a local-controller number, adding the number if
+// it's new (retail inlines it into every ConvALCNum_ function, none of which records a local)
+static inline void ccAnmPutCntIndex( ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int key, unsigned char *&dst )
+{
+    unsigned int i;
+
+    for ( i = 0; i < num; i++ )
+    {
+        if ( tbl[ i ].lcnum == key )
+        {
+            goto found;
+        }
+    }
+    tbl[ i ].lcnum = key;
+    tbl[ i ].ctrl = 0;
+    num = i + 1;
+found:
+    *( (unsigned int *&)dst )++ = i;
+}
+
+// invented names: write a word or a float to the converted data and step past it
+static inline unsigned int ccAnmPutU32( unsigned char *&dst, unsigned int v )
+{
+    *( (unsigned int *&)dst )++ = v;
+    return v;
+}
+
+static inline void ccAnmPutFloat( unsigned char *&dst, float v )
+{
+    *( (float *&)dst )++ = v;
+}
+
+static inline void ccAnmPutU16( unsigned char *&dst, unsigned short v )
+{
+    *( (unsigned short *&)dst )++ = v;
+}
+
 /*
 ================
 ConvALCNum_Obj
 ================
 */
-#ifdef NON_MATCHING // 00144730 ConvALCNum_Obj__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 139 of 163 words, control flow
+#ifdef NON_MATCHING // 00144730 ConvALCNum_Obj__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 9 of 147 words, register/schedule: key/offset registers a2/a0 swapped, flag copy order
 static void ConvALCNum_Obj( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
-    // the lookup's index and key have no debug-info locals (inline helper): MATCH-PENDING
-    unsigned int key;
-    unsigned int i;
     unsigned int flag;
 
-    key = ( readPtr->ReadU32() << 2 ) + 1;
-    for ( i = 0; i < num; i++ )
-    {
-        if ( tbl[ i ].lcnum == key )
-        {
-            break;
-        }
-    }
-    if ( i == num )
-    {
-        tbl[ i ].lcnum = key;
-        tbl[ i ].ctrl = 0;
-        num++;
-    }
-    *(unsigned int *)dataPtr = i;
-    dataPtr += 4;
-
-    flag = readPtr->ReadU32();
-    *(unsigned int *)dataPtr = flag;
-    dataPtr += 4;
+    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+    flag = ccAnmPutU32( dataPtr, readPtr->GetU32() );
     if ( !( flag & 0x2 ) )
     {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
     }
     if ( !( flag & 0x4 ) )
     {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
     }
     if ( !( flag & 0x8 ) )
     {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
     }
     if ( !( flag & 0x10 ) )
     {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
     }
     if ( !( flag & 0x20 ) )
     {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
     }
     if ( !( flag & 0x40 ) )
     {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
     }
     if ( !( flag & 0x80 ) )
     {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
     }
     if ( !( flag & 0x100 ) )
     {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
     }
     if ( !( flag & 0x200 ) )
     {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
     }
     if ( !( flag & 0x400 ) )
     {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
     }
     if ( !( flag & 0x800 ) )
     {
-        *(unsigned int *)dataPtr = readPtr->ReadU32();
-        dataPtr += 4;
+        ccAnmPutU32( dataPtr, readPtr->GetU32() );
     }
 }
 #endif
+
+// invented name: the rest of a camera controller's data, the keys its flag word doesn't mask
+static inline void ccAnmConvCameraKeys( ccStreamReader *readPtr, unsigned char *&dataPtr, unsigned int flag )
+{
+    ccAnmPutU32( dataPtr, flag );
+    if ( !( flag & 0x2 ) )
+    {
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    }
+    if ( !( flag & 0x4 ) )
+    {
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    }
+    if ( !( flag & 0x8 ) )
+    {
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    }
+    if ( !( flag & 0x10 ) )
+    {
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    }
+    if ( !( flag & 0x20 ) )
+    {
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    }
+    if ( !( flag & 0x40 ) )
+    {
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    }
+    if ( !( flag & 0x80 ) )
+    {
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    }
+    if ( !( flag & 0x100 ) )
+    {
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    }
+}
 
 /*
 ================
 ConvALCNum_Camera
 ================
 */
-#ifdef NON_MATCHING // 00144980 ConvALCNum_Camera__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 109 of 133 words, control flow
+#ifdef NON_MATCHING // 00144980 ConvALCNum_Camera__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 9 of 120 words, register/schedule: key/offset registers a2/a0 swapped, flag copy order
 static void ConvALCNum_Camera( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
-    // the lookup's index and key have no debug-info locals (inline helper): MATCH-PENDING
-    unsigned int key;
-    unsigned int i;
-    unsigned int flag;
-
-    key = ( readPtr->ReadU32() << 2 ) + 1;
-    for ( i = 0; i < num; i++ )
-    {
-        if ( tbl[ i ].lcnum == key )
-        {
-            break;
-        }
-    }
-    if ( i == num )
-    {
-        tbl[ i ].lcnum = key;
-        tbl[ i ].ctrl = 0;
-        num++;
-    }
-    *(unsigned int *)dataPtr = i;
-    dataPtr += 4;
-
-    flag = readPtr->ReadU32();
-    *(unsigned int *)dataPtr = flag;
-    dataPtr += 4;
-    if ( !( flag & 0x2 ) )
-    {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
-    }
-    if ( !( flag & 0x4 ) )
-    {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
-    }
-    if ( !( flag & 0x8 ) )
-    {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
-    }
-    if ( !( flag & 0x10 ) )
-    {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
-    }
-    if ( !( flag & 0x20 ) )
-    {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
-    }
-    if ( !( flag & 0x40 ) )
-    {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
-    }
-    if ( !( flag & 0x80 ) )
-    {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
-    }
-    if ( !( flag & 0x100 ) )
-    {
-        *(float *)dataPtr = readPtr->ReadFloat();
-        dataPtr += 4;
-    }
+    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+    ccAnmConvCameraKeys( readPtr, dataPtr, readPtr->GetU32() );
 }
 #endif
 
@@ -651,49 +631,27 @@ static void ConvALCNum_Camera( ccStreamReader *readPtr, unsigned char * &dataPtr
 ConvALCNum_ModelVertex
 ================
 */
-#ifdef NON_MATCHING // 00144b60 ConvALCNum_ModelVertex__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 90 of 109 words, control flow
+#ifdef NON_MATCHING // 00144b60 ConvALCNum_ModelVertex__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 17 of 101 words, register/schedule: key/offset registers swapped, i/j registers swapped
 static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     unsigned int j;                          // s3
     unsigned int i;                          // s2
-    // the lookup key and the group counts have no debug-info locals (inline helper): MATCH-PENDING
-    unsigned int key;
     unsigned int groupNum;
     unsigned int vertexNum;
 
-    key = ( readPtr->ReadU32() << 2 ) + 1;
-    for ( i = 0; i < num; i++ )
-    {
-        if ( tbl[ i ].lcnum == key )
-        {
-            break;
-        }
-    }
-    if ( i == num )
-    {
-        tbl[ i ].lcnum = key;
-        tbl[ i ].ctrl = 0;
-        num++;
-    }
-    *(unsigned int *)dataPtr = i;
-    dataPtr += 4;
+    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
 
-    groupNum = readPtr->ReadU32();
-    *(unsigned int *)dataPtr = groupNum;
-    dataPtr += 4;
+    groupNum = readPtr->GetU32();
+    ccAnmPutU32( dataPtr, groupNum );
     for ( i = 0; i < groupNum; i++ )
     {
-        vertexNum = readPtr->ReadU32();
-        *(unsigned int *)dataPtr = vertexNum;
-        dataPtr += 4;
+        vertexNum = readPtr->GetU32();
+        ccAnmPutU32( dataPtr, vertexNum );
         for ( j = 0; j < vertexNum; j++ )
         {
-            *(unsigned short *)dataPtr = readPtr->ReadU16();
-            dataPtr += 2;
-            *(unsigned short *)dataPtr = readPtr->ReadU16();
-            dataPtr += 2;
-            *(unsigned short *)dataPtr = readPtr->ReadU16();
-            dataPtr += 2;
+            ccAnmPutU16( dataPtr, readPtr->GetU16() );
+            ccAnmPutU16( dataPtr, readPtr->GetU16() );
+            ccAnmPutU16( dataPtr, readPtr->GetU16() );
         }
         readPtr->ReadPadding( 4 );
         dataPtr = (unsigned char *)( ( (unsigned int)dataPtr + 3 ) & ~3 );
