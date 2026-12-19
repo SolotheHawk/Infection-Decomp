@@ -10,6 +10,7 @@
 #include "system/font.h"
 #include "system/anmctrl.h"
 #include "system/syshelper.h"
+#include "system/sysview.h"
 
 /*
 ================
@@ -1443,49 +1444,130 @@ ccTscb *ccStream::PlayScene( unsigned int pri, void *func, unsigned int flag )
     return sceneTscb;
 }
 
+// invented names: step a layer's flip counter (up to 126 while decoding a frame, down to 0 after it)
+static inline void IncFlipFlag( ccLayer *l )
+{
+    if ( ++l->flipFlag > 126 )
+    {
+        l->flipFlag = 126;
+    }
+}
+
+static inline void DecFlipFlag( ccLayer *l )
+{
+    if ( --l->flipFlag < 0 )
+    {
+        l->flipFlag = 0;
+    }
+}
+
+static inline void IncLayerFlip( ccStreamDrawLayerList *list )
+{
+    ccStreamDrawLayer *now;
+
+    for ( now = list->root; now != 0; now = now->next )
+    {
+        IncFlipFlag( now->layer );
+    }
+}
+
+static inline void DecLayerFlip( ccStreamDrawLayerList *list )
+{
+    ccStreamDrawLayer *now;
+
+    for ( now = list->root; now != 0; now = now->next )
+    {
+        DecFlipFlag( now->layer );
+    }
+}
+
+// invented name: hand every queued animation note to the stream's note callback
+static inline void ProcessNotes( ccStream *stream )
+{
+    ccAnmNote *note;
+
+    if ( stream->funcNoteProcess != 0 )
+    {
+        for ( note = stream->noteRoot; note != 0; note = note->next )
+        {
+            stream->funcNoteProcess( note );
+        }
+    }
+}
+
+// invented name: draw the stream's layers with its own draw environment and camera, then put the active ones back
+static inline void DrawStreamScene( ccStream *stream )
+{
+    ccLayer *oldLayer;
+    ccDrawEnv *oldEnv;
+
+    oldEnv = ccDrawEnv::active;
+    oldLayer = ccLayer::active;
+
+    ccDrawEnv::active = stream->drawEnv;
+    ccLayer::active = stream->defaultLayer;
+    stream->cptr->SetMatrix_PosRotXYZDebug( stream->camPos, stream->camRot, stream->debugCam.mat );
+    stream->defaultLayer->view->SetView( *stream->cptr, 0 );
+    sceVu0CopyVector( stream->drawEnv->lightColor[ 3 ], stream->ambient );
+    if ( stream->drawLayerList != 0 )
+    {
+        stream->drawLayerList->Draw();
+    }
+    ccLayer::active = oldLayer;
+    ccDrawEnv::active = oldEnv;
+}
+
 /*
 ================
 ccStream::PlaySceneMain
 ================
 */
-#ifdef NON_MATCHING // 001494c0 PlaySceneMain__8ccStreamFP6ccTscbPvUi OPEN: skeleton body (loop conditions not recovered), 154 of 155 words
+#ifdef NON_MATCHING // 001494c0 PlaySceneMain__8ccStreamFP6ccTscbPvUi OPEN: 24 of 155 words, control flow: retail tests flag & 4 twice (beqz to the Breath( 2 ) block, then bnez back to the loop head, 2 words more than ours); everything before it matches
 void ccStream::PlaySceneMain( ccTscb *tscb, void *func, unsigned int flag )
 {
-    // SKELETON: the call order and the start/stop flags of retail's play loop. The loop's conditions, the
-    // per-layer counters it touches (the layer byte at +6) and the camera and view arguments are not recovered.
     if ( state & 0x80 )
     {
         ccPcmSound::active->StartPlay();
     }
-    while ( !( state & 0x10 ) )
+    for ( ;; )
     {
-        DecodeFrameSection();
+        if ( !( state & 0x10 ) )
+        {
+            IncLayerFlip( drawLayerList );
+            DecodeFrameSection();
+            DecLayerFlip( drawLayerList );
+        }
         tscb->Breath( 1 );
-    }
-    tscb->Breath( 1 );
-    if ( flag & 0x2 )
-    {
-        ccDrawEnv::active = drawEnv;
-    }
-    ccLayer::active = defaultLayer;
-    if ( drawLayerList != 0 )
-    {
-        drawLayerList->Draw();
-    }
-    if ( flag & 0x2 )
-    {
-        PrtDebugStatus( 0, 0x1a );
-    }
-    if ( state & 0x10 )
-    {
+        if ( ctrl & 0x10 )
+        {
+            ctrl &= ~0x10;
+            break;
+        }
+        if ( func != 0 )
+        {
+            ( (void (*)( ccStream * ))func )( this );
+        }
+        ProcessNotes( this );
+        DrawStreamScene( this );
+        if ( flag & 0x2 )
+        {
+            PrtDebugStatus( 0, 0x1a );
+        }
+        if ( !( state & 0x10 ) )
+        {
+            continue;
+        }
         if ( flag & 0x1 )
         {
             ResetScene();
+            continue;
         }
-    }
-    if ( !( flag & 0x4 ) )
-    {
+        if ( flag & 0x4 )
+        {
+            continue;
+        }
         tscb->Breath( 2 );
+        break;
     }
     DelSceneObject();
     state |= 0x20;
