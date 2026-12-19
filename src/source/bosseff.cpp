@@ -2468,7 +2468,6 @@ void ccBossEffMagicalBall::InitData( float ran, float *Setpos, ccBossBlur *pblur
 ccBossEffMagicalBall::Draw
 ================
 */
-#ifdef NON_MATCHING // 00467aa0 Draw__20ccBossEffMagicalBallFv OPEN: 124 of 568 words, register/schedule: the EntryFlash float arguments schedule one nop later (retail loads 512.0f between the 0.0f and its copy), every later word shifts by one
 void ccBossEffMagicalBall::Draw()
 {
     ccParticleGenerator *gp;
@@ -2537,6 +2536,7 @@ void ccBossEffMagicalBall::Draw()
             }
             if ( Delay == 120 )
             {
+                ccParticleGenerator *gp;
                 gp = new ccParticleGenerator( &MissileSmokeGenerator[14], &MissileSmokeForceField[14], &MissileSmokeForceField[22], 0, 0 );
                 sceVu0CopyVector( gp->pos, Pos );
                 gp->SetDistSW( 0 );
@@ -2605,6 +2605,7 @@ void ccBossEffMagicalBall::Draw()
             }
             if ( Delay == 20 )
             {
+                ccParticleGenerator *gp;
                 ccSeOn( 8 );
                 ccSeOnNote( 39, 60 );
                 if ( m_cbFunc )
@@ -2639,7 +2640,6 @@ void ccBossEffMagicalBall::Draw()
         EffAnm->Draw();
     }
 }
-#endif
 
 /*
 ================
