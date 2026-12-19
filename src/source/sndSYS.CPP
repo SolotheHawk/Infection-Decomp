@@ -1129,7 +1129,6 @@ void ccSoundRpc( void *data )
 sqStatusGet
 ================
 */
-#ifdef NON_MATCHING // 00182fc0 sqStatusGet__Fv OPEN: 13 of 45 words, control flow
 static void sqStatusGet()
 {
     int sqPortStatus;
@@ -1141,17 +1140,19 @@ static void sqStatusGet()
         {
             sqStatus[ i ] = 2;
         }
-        else if ( sqStatus[ i ] == 1 )
+        else if ( sqStatus[ i ] != 1 )
+        {
+            if ( !( sqPortStatus & ( 1 << i ) ) && sqStatus[ i ] == 3 )
+            {
+                sqStatus[ i ] = 0;
+            }
+        }
+        else
         {
             sqStatus[ i ] = 3;
         }
-        else if ( !( sqPortStatus & ( 1 << i ) ) && sqStatus[ i ] == 3 )
-        {
-            sqStatus[ i ] = 0;
-        }
     }
 }
-#endif
 
 /*
 ================
