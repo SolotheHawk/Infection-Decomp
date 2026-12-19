@@ -194,12 +194,26 @@ ccStream *ccStream::GetCCSAdrs( ccStream *check )
     return 0;
 }
 
+// invented name: whether a chunk index entry belongs to the stream's own table
+static inline bool IsInChunkIndex( ccStream *stream, ccChunkIndex *p )
+{
+    if ( p < stream->chunkIndex )
+    {
+        return false;
+    }
+    if ( p < stream->chunkIndex + stream->chunkIndexNum )
+    {
+        return true;
+    }
+    return false;
+}
+
 /*
 ================
 ccStream::~ccStream
 ================
 */
-#ifdef NON_MATCHING // 00143b60 __dt__8ccStreamFv OPEN: skeleton body (teardown order only), 434 of 434 words
+#ifdef NON_MATCHING // 00143b60 __dt__8ccStreamFv OPEN: 235 of 434 words (size differs), control flow: the cross-stream range test (IsInChunkIndex) compiles to sltu at/beqz branches where retail keeps both compares in t1 and builds the bool with li/move (16 words short); the same shift moves every later word; also the camera case (0x500) tests subst twice in retail
 ccStream::~ccStream()
 {
     ccStream *now;                           // v0
@@ -208,34 +222,253 @@ ccStream::~ccStream()
     ccChunkIndex *index;                     // t3
     int i;                                   // a2
     ccStream *ccs;                           // v0
-    // SKELETON: retail's teardown order (the ring buffer, the layer table, each chunk list, then the
-    // anim chunks); the per-chunk loops and the unlink from ccscRoot are not recovered.
-    if ( readBuff != 0 && ( dupFlag & 2 ) )
+
+    for ( ccs = ccscRoot; ccs != this; ccs = ccs->next )
     {
-        delete readBuff;
-    }
-    DelSceneObject();
-    DeleteAnmIndex();
-    if ( layerChunkTbl != 0 )
-    {
-        delete layerChunkTbl;
-    }
-    if ( drawEnv != 0 && ( dupFlag & 1 ) )
-    {
-        delete drawEnv;
-    }
-    if ( ccscRoot == this )
-    {
-        ccscRoot = next;
-    }
-    else
-    {
-        for ( ccs = ccscRoot; ccs != 0 && ccs->next != this; ccs = ccs->next )
+        if ( ccs == 0 )
         {
+            return;
         }
-        if ( ccs != 0 )
+    }
+    {
         {
-            ccs->next = next;
+            if ( layerChunkTbl != 0 )
+            {
+                delete layerChunkTbl;
+                layerChunkTbl = 0;
+            }
+            if ( dupFlag & 2 )
+            {
+                delete reader;
+                reader = 0;
+                dupFlag &= ~2;
+            }
+            for ( ccs = ccscRoot; ccs != 0; ccs = ccs->next )
+            {
+                if ( ccs == this )
+                {
+                    continue;
+                }
+                chunkFlag = 0;
+                for ( i = 0; i < ccs->chunkIndexNum; i++ )
+                {
+                    index = &ccs->chunkIndex[ i ];
+                    if ( index->path[ 0 ] == '#' && index->chunk != 0 && index->chunk != (ccChunkBasis *)4
+                        && IsInChunkIndex( this, *(ccChunkIndex **)index->chunk ) )
+                    {
+                        index->chunk = (ccChunkBasis *)4;
+                        index->ccstag = 0;
+                        chunkFlag = 1;
+                    }
+                }
+                ccs->chunkFlag = ccs->chunkFlag | chunkFlag;
+            }
+            for ( i = 1; i < chunkIndexNum; i++ )
+            {
+                index = &chunkIndex[ i ];
+                if ( index->path[ 0 ] == '#' )
+                {
+                    index->chunk = 0;
+                    index->subst = 0;
+                }
+                chunk = index->chunk;
+                subst = index->subst;
+                switch ( index->ccstag )
+                {
+                case 0x1900:
+                    if ( chunk != 0 )
+                    {
+                        ::operator delete( chunk );
+                    }
+                    index->subst = 0;
+                    index->chunk = 0;
+                    break;
+                case 0x0600:
+                    if ( subst != 0 )
+                    {
+                        delete (ccLight *)subst;
+                    }
+                    if ( chunk != 0 )
+                    {
+                        DelLightChunk( chunk );
+                    }
+                    index->subst = 0;
+                    index->chunk = 0;
+                    break;
+                case 0x0500:
+                    if ( subst != 0 )
+                    {
+                        ::operator delete( subst );
+                    }
+                    if ( chunk != 0 )
+                    {
+                        DelCamChunk( (ccCamChunk *)chunk );
+                    }
+                    index->chunk = 0;
+                    index->subst = 0;
+                    break;
+                case 0x0700:
+                    if ( chunk != 0 )
+                    {
+                        delete (ccAnmChunk *)chunk;
+                    }
+                    index->chunk = 0;
+                    break;
+                case 0x0900:
+                    if ( subst != 0 )
+                    {
+                        delete (ccClump *)subst;
+                    }
+                    if ( chunk != 0 )
+                    {
+                        DelClumpChunk( (ccClumpChunk *)chunk );
+                    }
+                    index->chunk = 0;
+                    index->subst = 0;
+                    break;
+                case 0x1700:
+                    if ( chunk != 0 )
+                    {
+                        ::operator delete( chunk );
+                    }
+                    index->chunk = 0;
+                    index->subst = 0;
+                    break;
+                case 0x1800:
+                    if ( chunk != 0 )
+                    {
+                        ::operator delete( chunk );
+                    }
+                    index->chunk = 0;
+                    index->subst = 0;
+                    break;
+                case 0x0100:
+                    if ( chunk != 0 )
+                    {
+                        DelObjChunk( (ccObjChunk *)chunk );
+                    }
+                    index->chunk = 0;
+                    index->subst = 0;
+                    break;
+                case 0x0a00:
+                    if ( chunk != 0 )
+                    {
+                        ccFree( chunk );
+                        index->chunk = 0;
+                    }
+                    index->subst = 0;
+                    break;
+                case 0x0d00:
+                    if ( chunk != 0 )
+                    {
+                        DelPartChunk( (ccPartChunk *)chunk );
+                    }
+                    index->chunk = 0;
+                    index->subst = 0;
+                    break;
+                case 0x0e00:
+                    if ( chunk != 0 )
+                    {
+                        DelEffChunk( (ccEffChunk *)chunk );
+                    }
+                    index->subst = 0;
+                    index->chunk = 0;
+                    break;
+                case 0x0b00:
+                    if ( chunk != 0 )
+                    {
+                        DelHitChunk( (ccHitChunk *)chunk );
+                    }
+                    index->chunk = 0;
+                    index->subst = 0;
+                    break;
+                case 0x0c00:
+                    if ( chunk != 0 )
+                    {
+                        DelBboxChunk( (ccBboxChunk *)chunk );
+                    }
+                    index->chunk = 0;
+                    index->subst = 0;
+                    break;
+                case 0x0800:
+                    if ( chunk != 0 )
+                    {
+                        DelModelChunk( (ccModelChunk *)chunk );
+                    }
+                    index->chunk = 0;
+                    index->subst = 0;
+                    break;
+                case 0x0200:
+                    if ( subst != 0 )
+                    {
+                        ::operator delete( subst );
+                    }
+                    if ( chunk != 0 )
+                    {
+                        DelMaterialChunk( (ccMaterialChunk *)chunk );
+                    }
+                    index->chunk = 0;
+                    index->subst = 0;
+                    break;
+                case 0x0300:
+                    if ( chunk != 0 )
+                    {
+                        delete (ccTexChunk *)chunk;
+                    }
+                    index->chunk = 0;
+                    break;
+                case 0x0400:
+                    if ( chunk != 0 )
+                    {
+                        delete (ccClutChunk *)chunk;
+                    }
+                    index->chunk = 0;
+                    break;
+                case 0x1300:
+                    if ( chunk != 0 )
+                    {
+                        ccFree( chunk );
+                    }
+                    index->chunk = 0;
+                    break;
+                case 0x1400:
+                    if ( chunk != 0 )
+                    {
+                        ccFree( chunk );
+                    }
+                    index->chunk = 0;
+                    break;
+                case 0x1000:
+                    index->chunk = 0;
+                    break;
+                }
+            }
+            ccFree( chunkIndex );
+            ccFree( cpathIndex );
+            ccFree( sceneSizeTbl );
+            chunkIndex = 0;
+            cpathIndex = 0;
+            sceneSizeTbl = 0;
+            if ( ccscRoot != 0 )
+            {
+                if ( ccscRoot == this )
+                {
+                    ccscRoot = next;
+                }
+                else
+                {
+                    now = ccscRoot;
+                    while ( now->next != 0 )
+                    {
+                        if ( now->next == this )
+                        {
+                            now->next = now->next->next;
+                            break;
+                        }
+                        now = now->next;
+                    }
+                }
+            }
         }
     }
 }
