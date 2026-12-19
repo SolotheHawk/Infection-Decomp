@@ -75,6 +75,30 @@ static inline void ccDupTable( void **dst, void *src, int size )
 
 /*
 ================
+ccAnmSetAnm
+
+Invented name: retail calls ccAnm::SetAnm through an inline that loads the animation before its arguments.
+================
+*/
+static inline void ccAnmSetAnm( ccAnm *anm, ccStream *ccsc, char *name, unsigned int chgframe )
+{
+    anm->SetAnm( ccsc, name, chgframe );
+}
+
+/*
+================
+ccAnmSetTp
+
+Invented name: the local-transparency store retail inlines for an animation.
+================
+*/
+static inline void ccAnmSetTp( ccAnm *anm, float tp )
+{
+    anm->localtp = tp;
+}
+
+/*
+================
 ccBoss03BlurParamCB
 ================
 */
@@ -1350,25 +1374,149 @@ ccBossEffBlazeMissile::ccBossEffBlazeMissile( float (*vec)[4], int ModelFlg, int
 ccBossEffBlazeMissile::Draw
 ================
 */
-#ifdef NON_MATCHING // 00464660 Draw__21ccBossEffBlazeMissileFv
 void ccBossEffBlazeMissile::Draw()
 {
-    ccParticleGenerator *gp5;                // s0
-    ccParticleGenerator *gp4;                // s0
-    ccParticleGenerator *gp3;                // s0
-    ccParticleGenerator *gp2;                // s0
-    ccParticleGenerator *gp;                 // s0
-    int no;                                  // a2
-    int anmFlg;                              // s0
-    float Tpoint;                            // $f20
-    float Spoint;                            // $f21
-    float Tscale[4];                         // sp+112
-    float tempRot[4];                        // sp+96
-    float TPosP[4];                          // sp+80
-    float PosP[4];                           // sp+64
-    // TODO
+    float PosP[4];
+    float TPosP[4];
+    float tempRot[4];
+    float Tscale[4];
+    float Spoint;
+    float Tpoint;
+    int anmFlg;
+    int no;
+    ccParticleGenerator *gp;
+    ccParticleGenerator *gp2;
+    ccParticleGenerator *gp3;
+    ccParticleGenerator *gp4;
+    ccParticleGenerator *gp5;
+
+    Spoint = 0.8f;
+    Tpoint = 0.013f;
+    ccVu0ClearVector( PosP );
+    ccVu0ClearVector( TPosP );
+    ccVu0ClearVector( tempRot );
+    ccVu0ClearVector( Tscale );
+    Tscale[0] = 3.0f;
+    Tscale[1] = 3.0f;
+    Tscale[2] = 3.0f;
+    if ( 0.0f == t )
+    {
+        ccSeOn3DNote( 0x39, Pos, 0x3c );
+    }
+    if ( !EnyFlg )
+    {
+        Spline();
+        ccTransPosW2P( PosP, Pos );
+        ccTransPosW2P( TPosP, Vec4 );
+        Rot[0] = ccGetDirc( PosP, TPosP );
+        EffAnm->Animate();
+        ccAnmSetTp( EffAnm, 0.5f );
+        EffAnm->SetMatrix_PosRotXYZScale( Pos, Rot, Tscale );
+        EffAnm->Draw();
+    }
+    else
+    {
+        Scale[0] += Spoint;
+        Scale[1] += Spoint;
+        Scale[2] += Spoint;
+        for ( no = 0; no < 3; no++ )
+        {
+            if ( Scale[no] > 100.0f )
+            {
+                Scale[no] = 100.0f;
+            }
+        }
+        Transparency -= Tpoint;
+        Tscale[2] = 4.0f;
+        Tscale[1] = 4.0f;
+        Tscale[0] = 4.0f;
+        if ( NO == 1 )
+        {
+            anmFlg = EffAnm->AnimateForward();
+            EffAnm->SetMatrix_PosRotXYZScale( Pos, tempRot, Tscale );
+            EffAnm->Draw();
+            if ( anmFlg )
+            {
+                ccAnmSetAnm( EffAnm, Effccsc, "ANM_x305", EffAnm->anmChunk->frameMax );
+            }
+        }
+    }
+    if ( t > 0.984 && !EnyFlg )
+    {
+        Pgp->ParticleKill();
+        Pgp2->ParticleKill();
+        ccVu0ClearVector( Rot );
+        EnyFlg = 1;
+        if ( NO == 1 )
+        {
+            sceVu0CopyVector( offset, Pos );
+            gp = new ccParticleGenerator( &BurstSmokeGenerator[2], &BurstSmokeForceField[10], 0, 0, 0 );
+            sceVu0CopyVector( gp->pos, offset );
+            if ( gp )
+            {
+                gp->distSW = 0;
+            }
+            startParticleGenerator( gp );
+            gp2 = new ccParticleGenerator( &BurstSmokeGenerator[2], &BurstSmokeForceField[2], 0, 0, 0 );
+            if ( gp2 )
+            {
+                gp2->distSW = 0;
+            }
+            offset[2] += 70.0f;
+            sceVu0CopyVector( gp2->pos, offset );
+            startParticleGenerator( gp2 );
+            gp3 = new ccParticleGenerator( &BurstSmokeGenerator[3], &BurstSmokeForceField[16], &BurstSmokeForceField[2], 0, 0 );
+            if ( gp3 )
+            {
+                gp3->distSW = 0;
+            }
+            sceVu0CopyVector( gp3->pos, offset );
+            startParticleGenerator( gp3 );
+            gp4 = new ccParticleGenerator( &BurstSmokeGenerator[4], &BurstSmokeForceField[3], &BurstSmokeForceField[2], 0, 0 );
+            offset[2] = 0.0f;
+            sceVu0CopyVector( gp4->pos, offset );
+            if ( gp4 )
+            {
+                gp4->distSW = 0;
+            }
+            startParticleGenerator( gp4 );
+            gp5 = new ccParticleGenerator( &BurstSmokeGenerator[7], &BurstSmokeForceField[6], &BurstSmokeForceField[7], &BurstSmokeForceField[8], 0 );
+            offset[2] += 90.0f;
+            sceVu0CopyVector( gp5->pos, offset );
+            if ( gp5 )
+            {
+                gp5->distSW = 0;
+            }
+            startParticleGenerator( gp5 );
+            ccEnemyEffDust( Pos, 10, 5.0f );
+            ccSeOn3DNote( 0x23, Pos, 0x3c );
+            EffAnm->SetAnm( Effccsc, "ANM_x305", 0 );
+        }
+    }
+    if ( EnyFlg )
+    {
+        Enyint++;
+        if ( bossCam )
+        {
+            bossCam->QuakeCam( QuakeVector );
+        }
+    }
+    if ( Enyint > 20 )
+    {
+        if ( m_cbFunc )
+        {
+            if ( m_cbFunc( Pos, 7 ) )
+            {
+                m_bEnabled = 0;
+            }
+        }
+        else
+        {
+            m_bEnabled = 0;
+        }
+    }
+    t += Tpoint;
 }
-#endif
 
 /*
 ================
