@@ -1195,48 +1195,30 @@ void ccStreamDrawLayerList::Draw()
 ccStreamDrawLayerList::SetTransparency
 ================
 */
-#ifdef NON_MATCHING // 00148530 SetTransparency__21ccStreamDrawLayerListFf OPEN: 42 of 50 words, control flow
 void ccStreamDrawLayerList::SetTransparency( float t )
 {
-    ccCoord *coord;                          // t1
-    ccStreamDrawObj *onow;                   // t0
-    ccStreamDrawLayer *now;                  // a3
-
+    ccStreamDrawLayer *now;
+    ccStreamDrawObj *onow;
+    ccCoord *coord;
     for ( now = root; now != 0; now = now->next )
     {
         ccLayer::active = now->layer;
         for ( onow = now->root; onow != 0; onow = onow->next )
         {
             coord = onow->coord;
-            if ( coord->ccstag == 0x0e00 )
+            switch ( coord->ccstag )
             {
-                coord->localtp = t;
-                if ( coord->flag & 1 )
-                {
-                    coord->flag |= 4;
-                }
-                else
-                {
-                    coord->worldtp = t;
-                }
-                // retail also stores t at +0xc4 here: a field of the derived coord class, not yet recorded
-            }
-            else if ( coord->ccstag == 0x0100 )
-            {
-                coord->localtp = t;
-                if ( coord->flag & 1 )
-                {
-                    coord->flag |= 4;
-                }
-                else
-                {
-                    coord->worldtp = t;
-                }
+            case 0x0100:
+                ( (ccObj *)coord )->SetTransparency( t );
+                break;
+            case 0x0e00:
+                ( (ccEffObj *)coord )->SetTransparency( t );
+                ( (ccEffObj *)coord )->eff.transparency = t;
+                break;
             }
         }
     }
 }
-#endif
 
 /*
 ================
