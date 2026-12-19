@@ -2162,16 +2162,173 @@ ccBossEffLight::~ccBossEffLight()
 ccBossEffLight::Draw
 ================
 */
-#ifdef NON_MATCHING // 00466df0 Draw__14ccBossEffLightFv
 void ccBossEffLight::Draw()
 {
-    float tempVec[4];                        // sp+176
-    float tempMatrix[4][4];                  // sp+112
-    float Matrix[4][4];                      // sp+48
-    float color;                             // sp+192
-    // TODO
+    float color;
+    float Matrix[4][4];
+    float tempMatrix[4][4];
+    float tempVec[4];
+
+    if ( Delay > 0 )
+    {
+        Delay--;
+    }
+    else
+    {
+        if ( Delay == 0 )
+        {
+            Delay = -1;
+            ccAddLight( light );
+            if ( light2 )
+            {
+                ccAddLight( light2 );
+            }
+            if ( light3 )
+            {
+                ccAddLight( light3 );
+            }
+        }
+        Time--;
+        sceVu0UnitMatrix( tempMatrix );
+        sceVu0UnitMatrix( Matrix );
+        ccVu0ClearVector( CamRot );
+        ccVu0ClearVector( tempVec );
+        switch ( Mode )
+        {
+        case 0:
+            cameraGetRot( CamRot, camID );
+            Enyfloat = CamRot[2];
+            count2++;
+            if ( CamRot[2] > PI )
+            {
+                CamRot[2] -= PI * 2.0f;
+            }
+            if ( CamRot[2] < -PI )
+            {
+                CamRot[2] += PI * 2.0f;
+            }
+            if ( Enyfloat > PI )
+            {
+                Enyfloat -= PI * 2.0f;
+            }
+            if ( Enyfloat < -PI )
+            {
+                Enyfloat += PI * 2.0f;
+            }
+            sceVu0RotMatrixX( Matrix, Matrix, -PI / 2.0f );
+            sceVu0RotMatrixZ( Matrix, Matrix, Enyfloat );
+            sceVu0ApplyMatrix( Pos, Matrix, Lpos );
+            sceVu0AddVector( Pos, Pos, Vec );
+            if ( count >= 250 )
+            {
+                EnyFlg = 1;
+            }
+            if ( !EnyFlg )
+            {
+                count += 10;
+            }
+            else
+            {
+                count -= 10;
+            }
+            if ( EnyFlg == 1 && Enyint < 15 )
+            {
+                Enyint++;
+                count = 255;
+            }
+            color = ( count << 16 ) | ( ( count >= 2 ) << 8 ) | ( count >= 2 );
+            light->SetColor( (unsigned int)color, 1.0f );
+            light->SetTransMatrix( Pos );
+            break;
+        case 1:
+            cameraGetRot( CamRot, camID );
+            CamRot[2] = CamRot[2];
+            if ( CamRot[2] > PI )
+            {
+                CamRot[2] -= PI * 2.0f;
+            }
+            if ( CamRot[2] < -PI )
+            {
+                CamRot[2] += PI * 2.0f;
+            }
+            sceVu0RotMatrixX( Matrix, tempMatrix, ccRandF( 0.5f ) );
+            sceVu0RotMatrixZ( Matrix, tempMatrix, CamRot[2] );
+            count++;
+            sceVu0ApplyMatrix( Pos, Matrix, Lpos );
+            sceVu0AddVector( Pos, Pos, Vec );
+            if ( count % 3 == 0 )
+            {
+                ccSetColor( light->color, 0x555555, 1.0f );
+                light->SetTransMatrix( Pos );
+            }
+            else
+            {
+                ccSetColor( light->color, 0xffab44, 1.0f );
+            }
+            break;
+        case 2:
+            cameraGetRot( CamRot, camID );
+            CamRot[2] = CamRot[2];
+            count2++;
+            if ( count2 >= 15 )
+            {
+                Enyfloat -= 0.6f;
+                count2 = 15;
+            }
+            else
+            {
+                Enyfloat = CamRot[2];
+            }
+            if ( CamRot[2] > PI )
+            {
+                CamRot[2] -= PI * 2.0f;
+            }
+            if ( CamRot[2] < -PI )
+            {
+                CamRot[2] += PI * 2.0f;
+            }
+            if ( Enyfloat > PI )
+            {
+                Enyfloat -= PI * 2.0f;
+            }
+            if ( Enyfloat < -PI )
+            {
+                Enyfloat += PI * 2.0f;
+            }
+            sceVu0RotMatrixX( Matrix, Matrix, -PI * 0.49f );
+            sceVu0RotMatrixZ( Matrix, Matrix, Enyfloat );
+            sceVu0ApplyMatrix( Pos, Matrix, Lpos );
+            sceVu0ApplyMatrix( tempVec, tempMatrix, Lpos );
+            sceVu0AddVector( Pos, Pos, Vec );
+            sceVu0AddVector( tempVec, tempVec, Vec );
+            if ( count >= 250 )
+            {
+                EnyFlg = 1;
+            }
+            if ( !EnyFlg )
+            {
+                count += 10;
+            }
+            else
+            {
+                count -= 10;
+            }
+            if ( EnyFlg == 1 && Enyint < 15 )
+            {
+                Enyint++;
+                count = 255;
+            }
+            color = count;
+            light->SetColor( (unsigned int)color, 1.0f );
+            light->SetTransMatrix( Pos );
+            break;
+        }
+    }
+    if ( Time < 0 )
+    {
+        m_bEnabled = 0;
+    }
 }
-#endif
 
 /*
 ================
