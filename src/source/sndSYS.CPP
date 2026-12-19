@@ -1325,17 +1325,191 @@ void ccSound::bgmChange()
 ccSndChangeData
 ================
 */
-#ifdef NON_MATCHING // 001834e0 ccSndChangeData__FP8WaveDatai OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 517 words
 void ccSndChangeData( WaveData *wave, int oldNum )
 {
+    SQ_LOAD *sqData;
     SQTBL *sq;
     int i;
     unsigned int heapSize;
     int sqHDaddrTop;
-    SQ_LOAD *sqData;
-    // TODO
+
+    switch ( oldNum )
+    {
+    case -1:
+        ccSnd->initBeforeLoad();
+        while ( 1 )
+        {
+            ccBreathThread( 1 );
+            if ( !ccSnd->soundOffFlag )
+            {
+                break;
+            }
+        }
+        break;
+    case 7:
+    case 27:
+    case 47:
+        ccSqFade( 1, 0, 10, 3 );
+        ccBreathThread( 10 );
+        ccPortVolSet( 2, 0 );
+        ccSqStop( 1 );
+        break;
+    default:
+        ccSqFade( 0, 0, 10, 3 );
+        ccBreathThread( 10 );
+        ccPortVolSet( 1, 0 );
+        ccSqStop( 0 );
+        break;
+    }
+    ccSnd->sdRemote[3] = 4;
+    ccSnd->sdData[3] = 0;
+    switch ( wave->category )
+    {
+    case 3:
+        sqData = sqDataField[wave->fieldType];
+        sqData += wave->bgNum;
+        break;
+    case 4:
+        sqData = &sqDataDungeon[wave->bgNum];
+        break;
+    case 2:
+        sqData = &sqDataTown[wave->bgNum];
+        break;
+    case 6:
+        sqData = &sqDataStream[wave->bgNum];
+        break;
+    case 1:
+        sqData = &sqDataDesktop[wave->bgNum];
+        break;
+    case 7:
+        sqData = &sqDataTitle[wave->bgNum];
+        break;
+    case 5:
+        sqData = &sqDataEvent[wave->bgNum];
+        break;
+    default:
+        return;
+    }
+    heapSize = sqData->hdSize + sqData->sqSize1 + sqData->sqSize2 + sqData->sqSize3;
+    if ( ccSnd->iopSQAddrOld )
+    {
+        sceSifFreeIopHeap( (void *)ccSnd->iopSQAddrOld );
+    }
+    sqHDaddrTop = (int)sceSifAllocIopHeap( heapSize );
+    if ( sqHDaddrTop < 0 )
+    {
+        return;
+    }
+    strcpy( dataLoad.fileName, "\\DATA\\SNDDATA.BIN;1" );
+    dataLoad.iopAddr = sqHDaddrTop;
+    dataLoad.ofs = sqData->ofs;
+    dataLoad.hdSize = sqData->hdSize;
+    dataLoad.sqSize = sqData->sqSize1 + sqData->sqSize2 + sqData->sqSize3;
+    dataLoad.bdSize = sqData->bdSize;
+    dataLoad.spuAddr = commseTbl[2] + 0x5020;
+    ccSndCmd( 0x9310, (int)&dataLoad );
+    ccSnd->SetLoadFlag( 1 );
+    while ( 1 )
+    {
+        if ( sbuff[0] == dataLoad.bdSize )
+        {
+            break;
+        }
+        ccBreathThread( 1 );
+    }
+    ccSnd->sdRemote[4] = 5;
+    ccSnd->sdData[4] = 0;
+    ccSnd->loadFlag = 0;
+    ccBreathThread( 1 );
+    ccSndCmd( 0x140, 0 );
+    sndAddr.hdAddr = sqHDaddrTop;
+    sndAddr.spuAddr = dataLoad.spuAddr;
+    ccSndCmd( 0x9051, (int)&sndAddr );
+    ccSndCmd( 0xa1, 0x2010 );
+    ccSndCmd( 0x40, sqHDaddrTop + dataLoad.hdSize );
+    ccSnd->sqNum = 1;
+    if ( sqData->sqSize2 )
+    {
+        ccSndCmd( 0x9052, (int)&sndAddr );
+        ccSndCmd( 0xa2, 0x2010 );
+        ccSndCmd( 0x41, sqData->sqSize1 + ( sqHDaddrTop + dataLoad.hdSize ) );
+        ccSnd->sqNum = 2;
+    }
+    if ( sqData->sqSize3 )
+    {
+        ccSndCmd( 0x9053, (int)&sndAddr );
+        ccSndCmd( 0xa3, 0x2010 );
+        ccSndCmd( 0x42, sqData->sqSize2 + ( sqData->sqSize1 + ( sqHDaddrTop + dataLoad.hdSize ) ) );
+        ccSnd->sqNum = 3;
+    }
+    ccBreathThread( 1 );
+    ccPortVolSet( 0, hdSynPortVol[0] );
+    switch ( wave->category )
+    {
+    case 3:
+        sq = sqVolTblField[wave->fieldType];
+        sq += wave->bgNum * 3;
+        break;
+    case 2:
+        sq = sqVolTblTown[wave->bgNum];
+        break;
+    case 4:
+        sq = sqVolTblDungeon[wave->bgNum];
+        break;
+    case 1:
+        sq = sqVolTblDesktop[wave->bgNum];
+        break;
+    case 0:
+        sq = sqVolTblToppage[0];
+        break;
+    case 5:
+        sq = sqVolTblEvent[wave->bgNum];
+        break;
+    case 6:
+        sq = sqVolTblStream[wave->bgNum];
+        break;
+    case 7:
+        sq = sqVolTblTitle[0];
+        break;
+    }
+    for ( i = 0; i < 3; i++, sq++ )
+    {
+        ccSnd->sqtbl[i].midiPort = sq->midiPort;
+        ccSnd->sqtbl[i].hdPort = sq->hdPort;
+        ccSnd->sqtbl[i].vol = sq->vol;
+    }
+    for ( i = 1; i < 4; i++ )
+    {
+        hdSynPortVol[i] = ccSnd->sqtbl[i - 1].vol;
+    }
+    ccBreathThread( 1 );
+    ccPortVolSet( 1, hdSynPortVol[1] );
+    ccPortVolSet( 2, hdSynPortVol[2] );
+    ccPortVolSet( 3, hdSynPortVol[3] );
+    for ( i = 0; i < 3; i++ )
+    {
+        sqStatus[i] = -1;
+    }
+    ccSnd->iopSQAddrOld = sqHDaddrTop;
+    ccSnd->initAfterLoad();
+    ccSnd->bgmChangeFlag = 0;
+    ccSnd->bgmStopFlag = 0;
+    ccSnd->sqLoadParam = 1;
+    if ( oldNum != -1 )
+    {
+        switch ( wave->NO )
+        {
+        case 7:
+        case 27:
+        case 47:
+            ccSqPlay( 1 );
+            break;
+        default:
+            ccSqPlay( 0 );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
