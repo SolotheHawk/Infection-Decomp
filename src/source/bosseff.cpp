@@ -672,7 +672,6 @@ void ccEffSamonRing::SetModel( int Mode )
 ccEffSamonRing::ccEffSamonRing
 ================
 */
-#ifdef NON_MATCHING // 00462430 __ct__14ccEffSamonRingFPfPfPfi
 ccEffSamonRing::ccEffSamonRing( float *VP, float *VR, float *VS, int Mode )
 {
     ccClutChunk *old;
@@ -700,14 +699,12 @@ ccEffSamonRing::ccEffSamonRing( float *VP, float *VR, float *VS, int Mode )
     Spoint[0] = Spoint[1] = Spoint[2] = Spoint[3] = 0.5f;
     m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
 ccEffSamonRing::Draw
 ================
 */
-#ifdef NON_MATCHING // 00462660 Draw__14ccEffSamonRingFv
 void ccEffSamonRing::Draw()
 {
     if ( EnyFlg == 0 )
@@ -729,7 +726,6 @@ void ccEffSamonRing::Draw()
     }
     EffCmp->Draw();
 }
-#endif
 
 /*
 ================
@@ -1290,7 +1286,6 @@ ccBossEffExplode::~ccBossEffExplode()
 ccBossEffExplode::Draw
 ================
 */
-#ifdef NON_MATCHING // 004640e0 Draw__16ccBossEffExplodeFv
 void ccBossEffExplode::Draw()
 {
     float dirc[4];
@@ -1319,7 +1314,6 @@ void ccBossEffExplode::Draw()
         m_bEnabled = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -1948,7 +1942,6 @@ ccBossEffThunderbolt::ccBossEffThunderbolt( float *vec, int SetTime, int Ran, sh
 ccBossEffThunderbolt::UnitPoint
 ================
 */
-#ifdef NON_MATCHING // 00466240 UnitPoint__20ccBossEffThunderboltFv
 void ccBossEffThunderbolt::UnitPoint()
 {
     float mat[4][4];
@@ -1967,7 +1960,6 @@ void ccBossEffThunderbolt::UnitPoint()
         sceVu0AddVector( Spot[i], CenterPos, Spot[i] );
     }
 }
-#endif
 
 /*
 ================
@@ -2116,7 +2108,6 @@ void ccBossEffThunderbolt::Draw()
 ccBossEffLight::ccBossEffLight
 ================
 */
-#ifdef NON_MATCHING // 00466a30 __ct__14ccBossEffLightFPfiii
 ccBossEffLight::ccBossEffLight( float *vec, int setmode, int settime, int setdelay )
 {
     float amb[4] = { 0.4f, 0.4f, 0.4f, 2.0f };
@@ -2160,7 +2151,6 @@ ccBossEffLight::ccBossEffLight( float *vec, int setmode, int settime, int setdel
     ccSetColor( light->color, 1, 1.0f );
     m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
@@ -3010,7 +3000,6 @@ HellSpecialExpress::~HellSpecialExpress()
 HellSpecialExpress::HellStartScene
 ================
 */
-#ifdef NON_MATCHING // 00469950 HellStartScene__18HellSpecialExpressFv
 int HellSpecialExpress::HellStartScene()
 {
     ccParticleGenerator *gp;
@@ -3053,7 +3042,6 @@ int HellSpecialExpress::HellStartScene()
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -3321,7 +3309,6 @@ void ccBossEffDead::Draw()
 ccBossEffCinemaFade::ccBossEffCinemaFade
 ================
 */
-#ifdef NON_MATCHING // 0046a7e0 __ct__19ccBossEffCinemaFadeFP13CinemaDataSet
 ccBossEffCinemaFade::ccBossEffCinemaFade( CinemaDataSet *Data )
 {
     Clear();
@@ -3332,14 +3319,12 @@ ccBossEffCinemaFade::ccBossEffCinemaFade( CinemaDataSet *Data )
     m_drawNameFlag = 0;
     m_cinemaName = 0;
 }
-#endif
 
 /*
 ================
 ccBossEffCinemaFade::SetupSkillName
 ================
 */
-#ifdef NON_MATCHING // 0046a8c0 SetupSkillName__19ccBossEffCinemaFadeFP17CINEMASKILLNAME_T
 void ccBossEffCinemaFade::SetupSkillName( CINEMASKILLNAME_T *c )
 {
     int field;
@@ -3372,7 +3357,6 @@ void ccBossEffCinemaFade::SetupSkillName( CINEMASKILLNAME_T *c )
         m_cinemaName = c;
     }
 }
-#endif
 
 /*
 ================
@@ -3902,7 +3886,6 @@ ccBossEffMeteoSworm::~ccBossEffMeteoSworm()
 ccBossEffMeteoSworm::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046c090 Draw__19ccBossEffMeteoSwormFv
 void ccBossEffMeteoSworm::Draw()
 {
     float pos[4];
@@ -3966,7 +3949,6 @@ void ccBossEffMeteoSworm::Draw()
         m_bEnabled = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -4040,7 +4022,6 @@ void ccBossEffMeteo2::Init( float *sp, float *ep, float v, int (*cbFunc)(float *
 ccBossEffMeteo2::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046c600 Draw__15ccBossEffMeteo2Fv
 void ccBossEffMeteo2::Draw()
 {
     float mat[4][4];
@@ -4074,14 +4055,12 @@ void ccBossEffMeteo2::Draw()
         m_rotLight -= PI * 2.0f;
     }
 }
-#endif
 
 /*
 ================
 ccBossEffMeteo2::Move
 ================
 */
-#ifdef NON_MATCHING // 0046c800 Move__15ccBossEffMeteo2Fv
 void ccBossEffMeteo2::Move()
 {
     float posP[4];
@@ -4110,14 +4089,12 @@ void ccBossEffMeteo2::Move()
         ccSeOn3D( 40, pos );
     }
 }
-#endif
 
 /*
 ================
 ccBossEffIceBreak::ccBossEffIceBreak
 ================
 */
-#ifdef NON_MATCHING // 0046c950 __ct__17ccBossEffIceBreakFPff OPEN: 135 of 135 words, size/frame: retail keeps cmpstr[3] in s3 across the ccCoord constructor (frame 144, ours 128); the name argument of the inlined ccClump chunk lookup is loaded late here
 ccBossEffIceBreak::ccBossEffIceBreak( float *tPos, float scale )
 {
     ccStream *ccsc;
@@ -4144,7 +4121,6 @@ ccBossEffIceBreak::ccBossEffIceBreak( float *tPos, float scale )
     startParticleGenerator( m_gp );
     m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
@@ -4235,7 +4211,6 @@ void ccBossEffIceBreak::Draw()
 ccBossEffThunder2::ccBossEffThunder2
 ================
 */
-#ifdef NON_MATCHING // 0046ced0 __ct__17ccBossEffThunder2FPffi
 ccBossEffThunder2::ccBossEffThunder2( float *pos, float , int type )
 {
     ccStream *ccscEff;
@@ -4276,7 +4251,6 @@ ccBossEffThunder2::ccBossEffThunder2( float *pos, float , int type )
     }
     m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
@@ -4428,7 +4402,6 @@ void ccBossEffThunder2::Draw()
 ccBossEffThunder2::Shock
 ================
 */
-#ifdef NON_MATCHING // 0046d710 Shock__17ccBossEffThunder2Fv
 int ccBossEffThunder2::Shock()
 {
     int i;
@@ -4460,14 +4433,12 @@ int ccBossEffThunder2::Shock()
     }
     return 1;
 }
-#endif
 
 /*
 ================
 ccBossEffThunderStorm::ccBossEffThunderStorm
 ================
 */
-#ifdef NON_MATCHING // 0046d880 __ct__21ccBossEffThunderStormFPffi
 ccBossEffThunderStorm::ccBossEffThunderStorm( float *sp, float radius, int num )
 {
     float pos[4];
@@ -4498,7 +4469,6 @@ ccBossEffThunderStorm::ccBossEffThunderStorm( float *sp, float radius, int num )
     }
     m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
@@ -4987,7 +4957,6 @@ void ccBossEffAutoSamonRing::Draw()
 ccBossEffTransform::ccBossEffTransform
 ================
 */
-#ifdef NON_MATCHING // 0046ee10 __ct__18ccBossEffTransformFPf OPEN: 23 of 118 words, register/schedule: retail tests the new ccClump result before copying it to a register (s4) and keeps the this/pos/ccsc registers in another order
 ccBossEffTransform::ccBossEffTransform( float *pos )
 {
     LAY_T *lay;
@@ -5017,7 +4986,6 @@ ccBossEffTransform::ccBossEffTransform( float *pos )
     }
     m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
@@ -5160,7 +5128,6 @@ ccBossEffFinalPhotonFlash::~ccBossEffFinalPhotonFlash()
 ccBossEffFinalPhotonFlash::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046f460 Draw__25ccBossEffFinalPhotonFlashFv
 void ccBossEffFinalPhotonFlash::Draw()
 {
     float dirc[4];
@@ -5204,14 +5171,12 @@ void ccBossEffFinalPhotonFlash::Draw()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccBossEffFinalPhotonFlash::Explode
 ================
 */
-#ifdef NON_MATCHING // 0046f5c0 Explode__25ccBossEffFinalPhotonFlashFv
 void ccBossEffFinalPhotonFlash::Explode()
 {
     ccParticleGenerator *gp5;
@@ -5249,7 +5214,6 @@ void ccBossEffFinalPhotonFlash::Explode()
     startParticleGenerator( gp5 );
     ccEnemyEffDust( m_pos, 10, 5.0f );
 }
-#endif
 
 /*
 ================
@@ -5439,7 +5403,6 @@ void ccBossEffSpikeRain::Draw()
 ccBossEffLaserShot::ccBossEffLaserShot
 ================
 */
-#ifdef NON_MATCHING // 00470130 __ct__18ccBossEffLaserShotFPfPff
 ccBossEffLaserShot::ccBossEffLaserShot( float *sp, float *ep, float v )
 {
     float rotY;
@@ -5468,7 +5431,6 @@ ccBossEffLaserShot::ccBossEffLaserShot( float *sp, float *ep, float v )
     sceVu0ApplyMatrix( m_velocity, mat, offset );
     m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
@@ -5485,7 +5447,6 @@ ccBossEffLaserShot::~ccBossEffLaserShot()
 ccBossEffLaserShot::Draw
 ================
 */
-#ifdef NON_MATCHING // 004703f0 Draw__18ccBossEffLaserShotFv
 void ccBossEffLaserShot::Draw()
 {
     float rotX;
@@ -5531,7 +5492,6 @@ void ccBossEffLaserShot::Draw()
     sceVu0AddVector( m_pos, m_pos, m_velocity );
     ccTransPosP2W( m_pos, m_pos );
 }
-#endif
 
 /*
 ================
@@ -5942,7 +5902,6 @@ void ccBossEffStarDustFlash::_Birst()
 ccBossEffStarDustFlash::_CameraDown
 ================
 */
-#ifdef NON_MATCHING // 004716a0 _CameraDown__22ccBossEffStarDustFlashFv
 void ccBossEffStarDustFlash::_CameraDown()
 {
     float rot;
@@ -5996,7 +5955,6 @@ void ccBossEffStarDustFlash::_CameraDown()
         m_camRot = rot;
     }
 }
-#endif
 
 /*
 ================
@@ -6022,7 +5980,6 @@ void ccBossEffStarDustFlash::_Fall()
 ccBossEffThunder3::ccBossEffThunder3
 ================
 */
-#ifdef NON_MATCHING // 00471940 __ct__17ccBossEffThunder3FPA4_fPA4_ffiii
 ccBossEffThunder3::ccBossEffThunder3( float (*sp)[4], float (*ep)[4], float scale, int life, int sync, int type )
 {
     ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
@@ -6065,7 +6022,6 @@ ccBossEffThunder3::ccBossEffThunder3( float (*sp)[4], float (*ep)[4], float scal
     m_coTbl = new CONNECTION_T[m_tblNum];
     m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
@@ -6823,7 +6779,6 @@ ccBossEffEnergyGrow2::~ccBossEffEnergyGrow2()
 ccBossEffEnergyGrow2::Draw
 ================
 */
-#ifdef NON_MATCHING // 00473ed0 Draw__20ccBossEffEnergyGrow2Fv
 void ccBossEffEnergyGrow2::Draw()
 {
     int anmEnd;
@@ -6877,7 +6832,6 @@ void ccBossEffEnergyGrow2::Draw()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -6959,7 +6913,6 @@ void ccBossEffDrain::Draw()
 ccBossEffTeraLaser::ccBossEffTeraLaser
 ================
 */
-#ifdef NON_MATCHING // 00474410 __ct__18ccBossEffTeraLaserFPfPfPfPfPFPf_i
 ccBossEffTeraLaser::ccBossEffTeraLaser( float *pos, float *dirc, float *scale, float *tpos, int (*funcCB)(float *) )
 {
     float posP[4];
@@ -6989,7 +6942,6 @@ ccBossEffTeraLaser::ccBossEffTeraLaser( float *pos, float *dirc, float *scale, f
     m_funcCB = funcCB;
     m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
@@ -7375,7 +7327,6 @@ void ccBossEffLaserRain2::Draw()
 ccBossEffLaserRain2::_LaserHit
 ================
 */
-#ifdef NON_MATCHING // 00475860 _LaserHit__19ccBossEffLaserRain2FPQ219ccBossEffLaserRain27LASER_T
 void ccBossEffLaserRain2::_LaserHit( ccBossEffLaserRain2::LASER_T *p )
 {
     float v[4];
@@ -7393,7 +7344,6 @@ void ccBossEffLaserRain2::_LaserHit( ccBossEffLaserRain2::LASER_T *p )
         effRadiateSomething2( p->ep, r, 45.0f, 4, 4 );
     }
 }
-#endif
 
 /*
 ================
@@ -7491,7 +7441,6 @@ void ccBossEffLaserRain2::_Init( ccBossEffLaserRain2::LASER_T *p )
 ccBossEffLaserRain2::_Entry
 ================
 */
-#ifdef NON_MATCHING // 00475d80 _Entry__19ccBossEffLaserRain2Fi
 void ccBossEffLaserRain2::_Entry( int num )
 {
     LASER_T *p;
@@ -7514,7 +7463,6 @@ void ccBossEffLaserRain2::_Entry( int num )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -7563,7 +7511,6 @@ ccBossEffLaserRain::~ccBossEffLaserRain()
 ccBossEffLaserRain::_LaserHit
 ================
 */
-#ifdef NON_MATCHING // 00476700 _LaserHit__18ccBossEffLaserRainFPQ218ccBossEffLaserRain7LASER_T
 void ccBossEffLaserRain::_LaserHit( ccBossEffLaserRain::LASER_T *p )
 {
     float v[4];
@@ -7581,7 +7528,6 @@ void ccBossEffLaserRain::_LaserHit( ccBossEffLaserRain::LASER_T *p )
         effRadiateSomething2( p->ep, r, 45.0f, 4, 4 );
     }
 }
-#endif
 
 /*
 ================
@@ -7685,7 +7631,6 @@ void ccBossEffLaserRain::_Init( ccBossEffLaserRain::LASER_T *p )
 ccBossEffLaserRain::_Entry
 ================
 */
-#ifdef NON_MATCHING // 00476c70 _Entry__18ccBossEffLaserRainFi
 void ccBossEffLaserRain::_Entry( int num )
 {
     LASER_T *p;
@@ -7708,7 +7653,6 @@ void ccBossEffLaserRain::_Entry( int num )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -7815,7 +7759,6 @@ ccBossEffPhantom::~ccBossEffPhantom()
 ccBossEffPhantom::InitRadiateParam
 ================
 */
-#ifdef NON_MATCHING // 00477270 InitRadiateParam__16ccBossEffPhantomFv
 void ccBossEffPhantom::InitRadiateParam()
 {
     float d;
@@ -7876,14 +7819,12 @@ void ccBossEffPhantom::InitRadiateParam()
     }
     m_radiateTime = 25;
 }
-#endif
 
 /*
 ================
 ccBossEffPhantom::ChangePtclGenerator
 ================
 */
-#ifdef NON_MATCHING // 00477520 ChangePtclGenerator__16ccBossEffPhantomFv
 void ccBossEffPhantom::ChangePtclGenerator()
 {
     ccParticleGeneratorParam *gen;
@@ -7922,7 +7863,6 @@ void ccBossEffPhantom::ChangePtclGenerator()
         elm++;
     }
 }
-#endif
 
 // invented: the debug info records no locals for the loop; retail loads the table pointer as an argument
 inline void ccBossEffPhantom::InitFall( ELEMENT_T *tbl )
@@ -8230,7 +8170,6 @@ inline ccBossEffEruption::ccBossEffEruption( float *pos, short tex )
 ccBossEffEruptionCreate
 ================
 */
-#ifdef NON_MATCHING // 00477fb0 ccBossEffEruptionCreate__FPfsff
 int ccBossEffEruptionCreate( float *pos, short tex, float , float )
 {
     ccBossEffEruption *eruption;
@@ -8238,7 +8177,6 @@ int ccBossEffEruptionCreate( float *pos, short tex, float , float )
     eruption = new ccBossEffEruption( pos, tex );
     return ccBossEffEntry( eruption );
 }
-#endif
 
 /*
 ================
@@ -8329,12 +8267,10 @@ inline HellSpecialExpress::HellSpecialExpress( float *pos, HeDataSet *dataSet )
 HellSpecialExpressCreate
 ================
 */
-#ifdef NON_MATCHING // 00478720 HellSpecialExpressCreate__FPfP9HeDataSet
 int HellSpecialExpressCreate( float *pos, HeDataSet *func )
 {
     return ccBossEffEntry( new HellSpecialExpress( pos, func ) );
 }
-#endif
 
 // invented: retail has no out-of-line copy; the Create function inlines it
 inline ccBossEffWaveShock::ccBossEffWaveShock( float *vp, float s )
@@ -8371,7 +8307,6 @@ int ccBossEffWaveShockCreate( float *pos, float *, float scale )
 ccBossEffMagicSquareCreate
 ================
 */
-#ifdef NON_MATCHING // 00478b10 ccBossEffMagicSquareCreate__FPfi
 int ccBossEffMagicSquareCreate( float *pos, int Mode )
 {
     float POS[4];
@@ -8474,7 +8409,6 @@ int ccBossEffMagicSquareCreate( float *pos, int Mode )
     ccBossEffLightCreate( pos, Mode, time, delay );
     return -1;
 }
-#endif
 
 /*
 ================
@@ -8521,13 +8455,11 @@ int ccBossEffIceBreakCreate( float *tpos, float scale )
 ccBossEffThunderStormCreate
 ================
 */
-#ifdef NON_MATCHING // 00479300 ccBossEffThunderStormCreate__FPffi
 int ccBossEffThunderStormCreate( float *pos, float radius, int n )
 {
     ccSeOnNote( 41, 67 );
     return ccBossEffEntry( new ccBossEffThunderStorm( pos, radius, n ) );
 }
-#endif
 
 /*
 ================
@@ -8551,12 +8483,10 @@ inline ccBossEffMagicalBall::ccBossEffMagicalBall( float ran, float *pos, ccBoss
 ccBossEffMagicalBallCreate
 ================
 */
-#ifdef NON_MATCHING // 004794b0 ccBossEffMagicalBallCreate__FfPfP10ccBossBlurPFPfi_i OPEN: 68 of 71 words, register/schedule: the inlined constructor's this lives in a stack slot in retail, in a register here
 int ccBossEffMagicalBallCreate( float ren, float *pos, ccBossBlur *blur, int (*cbFunc)(float *, int) )
 {
     return ccBossEffEntry( new ccBossEffMagicalBall( ren, pos, blur, cbFunc ) );
 }
-#endif
 
 // invented: retail has no out-of-line copy; the Create function inlines it
 inline ccBossEffDead::ccBossEffDead( float *pos, float *ran, int time )
@@ -8577,12 +8507,10 @@ inline ccBossEffDead::ccBossEffDead( float *pos, float *ran, int time )
 ccBossEffDeadCreate
 ================
 */
-#ifdef NON_MATCHING // 004795d0 ccBossEffDeadCreate__FPfPfi
 int ccBossEffDeadCreate( float *pos, float *ran, int time )
 {
     return ccBossEffEntry( new ccBossEffDead( pos, ran, time ) );
 }
-#endif
 
 /*
 ================
@@ -8624,12 +8552,10 @@ inline ccBossEffAutoSamonRing::ccBossEffAutoSamonRing( float *pos, float *dirc, 
 ccBossEffAutoSamonRingCreate
 ================
 */
-#ifdef NON_MATCHING // 00479900 ccBossEffAutoSamonRingCreate__FPfPfPfi
 int ccBossEffAutoSamonRingCreate( float *pos, float *dirc, float *param, int type )
 {
     return ccBossEffEntry( new ccBossEffAutoSamonRing( pos, dirc, param, type ) );
 }
-#endif
 
 // invented: retail has no out-of-line copy; the Create function inlines it
 inline ccBossEffFinalPhotonFlash::ccBossEffFinalPhotonFlash( float *pos )
@@ -8653,12 +8579,10 @@ inline ccBossEffFinalPhotonFlash::ccBossEffFinalPhotonFlash( float *pos )
 ccBossEffFinalPhotonFlashCreate
 ================
 */
-#ifdef NON_MATCHING // 00479a90 ccBossEffFinalPhotonFlashCreate__FPf
 int ccBossEffFinalPhotonFlashCreate( float *pos )
 {
     return ccBossEffEntry( new ccBossEffFinalPhotonFlash( pos ) );
 }
-#endif
 
 /*
 ================
@@ -8770,7 +8694,6 @@ int ccBossEffEnergyGrowCreate( float *pos, float *gp, float *vp, float *rp, floa
 ccBossEffExplode2Create
 ================
 */
-#ifdef NON_MATCHING // 0047a420 ccBossEffExplode2Create__FPf
 int ccBossEffExplode2Create( float *pos )
 {
     ccParticleGenerator *gp5;
@@ -8803,7 +8726,6 @@ int ccBossEffExplode2Create( float *pos )
     ccEnemyEffDust( pos, 10, 5.0f );
     return -1;
 }
-#endif
 
 /*
 ================
@@ -8820,7 +8742,6 @@ int ccBossEffRefrectionLaserCreate( float *sp, float *ep, ccChar * *tp, int tpNu
 ccBossEffTransEffectCreate
 ================
 */
-#ifdef NON_MATCHING // 0047a7a0 ccBossEffTransEffectCreate__FPf
 int ccBossEffTransEffectCreate( float *pos )
 {
     ccParticleGenerator *gp2;
@@ -8848,7 +8769,6 @@ int ccBossEffTransEffectCreate( float *pos )
     }
     return -1;
 }
-#endif
 
 /*
 ================
@@ -8879,7 +8799,6 @@ inline ccBossEffWave::ccBossEffWave( float *pos, void (*func)(ccAnm *, float *) 
 ccBossEffWaveCreate
 ================
 */
-#ifdef NON_MATCHING // 0047a9f0 ccBossEffWaveCreate__FPfPFP5ccAnmPf_v
 int ccBossEffWaveCreate( float *pos, void (*func)(ccAnm *, float *) )
 {
     ccBossEffWave *n;
@@ -8887,7 +8806,6 @@ int ccBossEffWaveCreate( float *pos, void (*func)(ccAnm *, float *) )
     n = new ccBossEffWave( pos, func );
     return ccBossEffEntry( n );
 }
-#endif
 
 // invented: retail has no out-of-line copy; the Create function inlines it
 inline ccBossEffFlush::ccBossEffFlush( float ss, float es, float *pos )
@@ -8909,12 +8827,10 @@ inline ccBossEffFlush::ccBossEffFlush( float ss, float es, float *pos )
 ccBossEffFlushCreate
 ================
 */
-#ifdef NON_MATCHING // 0047ab70 ccBossEffFlushCreate__FPfff
 int ccBossEffFlushCreate( float *pos, float ss, float es )
 {
     return ccBossEffEntry( new ccBossEffFlush( ss, es, pos ) );
 }
-#endif
 
 /*
 ================
