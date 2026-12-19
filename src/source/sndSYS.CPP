@@ -5,6 +5,8 @@
 #include "system/thread.h"
 #include "sdk/sifrpc.h"
 #include "sdk/libsd.h"
+#include "sdk/sifdev.h"
+#include <string.h>
 #include "source/camera.h"
 #include "source/sndlib.h"
 #include "source/sndtbl.h"
@@ -29,11 +31,14 @@ static unsigned int sbuff2[16];
 static unsigned int sbuff3[16];
 static unsigned int sbuff4[16];
 static SND_STATUS mStatus;
+static CCSND_LOAD dataLoad;
+static CCSND_BANK gBank;
 
 static int rpcInit();
 static int rpcInit2();
 static int rpcInit3();
 static void spuInit();
+static int ccSetCSL();
 static void main_loop( int iopMSINBuffAddr );
 static int ccTransToIOP( void *iopAddr, void *eeAddr, int size );
 
@@ -131,7 +136,7 @@ void ccSoundMain( void *data )
     snd = new ccSound();
     ccSnd = snd;
     iopMSINBuffAddr = ccSndCmd( 0x8010, 0x4000 );
-    ccSnd->outputMode = 1;
+    ccSnd->SetOutputMode( 1 );
     ccSndCmd( 0x100, 1 );
     sewordCmd( 0x130, 2 );
     sewordCmd( 0x140, 1 );
@@ -598,14 +603,45 @@ static void spuInit()
 ccSndCommSeLoad
 ================
 */
-#ifdef NON_MATCHING // 00182050 ccSndCommSeLoad__Fv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 94 words
 int ccSndCommSeLoad()
 {
-    unsigned int *data;
     int seHDaddrTop;
-    // TODO
+    unsigned int *data;
+
+    sceSifInitIopHeap();
+    data = commseTbl;
+    seHDaddrTop = (int)sceSifAllocIopHeap( data[1] );
+    if ( seHDaddrTop < 0 )
+    {
+        return -1;
+    }
+    strcpy( dataLoad.fileName, "\\DATA\\SNDDATA.BIN;1" );
+    dataLoad.iopAddr = seHDaddrTop;
+    dataLoad.ofs = data[0];
+    dataLoad.hdSize = data[1];
+    dataLoad.bdSize = data[2];
+    dataLoad.spuAddr = 0x5010;
+    ccSndCmd( 0x9210, (int)&dataLoad );
+    ccSnd->SetLoadFlag( 1 );
+    while ( 1 )
+    {
+        if ( sbuff[0] == dataLoad.bdSize )
+        {
+            break;
+        }
+        ccBreathThread( 1 );
+    }
+    ccSnd->loadFlag = 0;
+    ccSetCSL();
+    gBank.hdAddr = dataLoad.iopAddr;
+    gBank.spuAddr = 0x5010;
+    sndAddr.hdAddr = gBank.hdAddr;
+    sndAddr.spuAddr = gBank.spuAddr;
+    ccSndCmd( 0x9050, (int)&sndAddr );
+    ccSndCmd( 0xa0, 0x1040 );
+    ccSndCmd( 0xb0, 0x100 );
+    return 0;
 }
-#endif
 
 /*
 ================

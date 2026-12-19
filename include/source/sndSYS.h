@@ -34,7 +34,10 @@ public:
     void initAfterLoad();
     void strSeInit( int code );
 
-    // invented names: inline getters (ccSaveData::Init reads each volume as a word before narrowing it)
+    // invented names: inline setters (retail loads ccSnd before the constant, as an inlined call does) and
+    // inline getters (ccSaveData::Init reads each volume as a word before narrowing it)
+    void SetLoadFlag( unsigned char flg ) { loadFlag = flg; }
+    void SetOutputMode( int mode ) { outputMode = mode; }
     int GetMainVol() { return mainVol; }
     int GetBgmVol() { return bgmVol; }
     int GetSeVol() { return seVol; }
@@ -208,5 +211,7 @@ extern unsigned char rpc3called;
 extern unsigned char rpc4called;
 extern int sqStatus[3];
 extern SND_STATUS sSt;
+// defined by snddtbl.cpp; declared here until its header carries it
+extern unsigned int commseTbl[];
 
 #endif // SNDSYS_H
