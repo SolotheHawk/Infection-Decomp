@@ -1355,7 +1355,7 @@ int ccBossKyvia04::CheckDmgSmokeEff()
 ccBossKyvia04::KyviaRndTarget
 ================
 */
-#ifdef NON_MATCHING // 004d5290 KyviaRndTarget__13ccBossKyvia04Fv OPEN: 33 of 81 words, register/schedule: size differs, same three-place wall as the other kyvia random-target loops
+#ifdef NON_MATCHING // 004d5290 KyviaRndTarget__13ccBossKyvia04Fv OPEN: 33 of 81 words, register/schedule: retail has no nop at the exit of the Retake loop (bgtz s2 follows the loop at once); while/for/do forms and moving the search into the loop body leave the nop (same wall as ccBoss02::RndTarget)
 ccChar *ccBossKyvia04::KyviaRndTarget()
 {
     ccChar *target;
@@ -1592,7 +1592,7 @@ int ccBossKyvia04::KyviaMagicalBallDamage( float *pos, int atkFlg )
 ccBossKyvia04::Kyvia_HellE_Damage
 ================
 */
-#ifdef NON_MATCHING // 004d5c00 Kyvia_HellE_Damage__13ccBossKyvia04FP6ccChar OPEN: 6 of 90 words, register/schedule: a0 vs v0 for one operand
+#ifdef NON_MATCHING // 004d5c00 Kyvia_HellE_Damage__13ccBossKyvia04FP6ccChar OPEN: 6 of 90 words, register/schedule: retail holds the clamped Damage in a0 (move a0,v0 after dptoli) where ours keeps v0; the permuter reaches 0 only through the dead store actProccess = ( Damage = 5 ), a fakematch
 void ccBossKyvia04::Kyvia_HellE_Damage( ccChar *target )
 {
     int i;
@@ -2870,7 +2870,7 @@ void ccBossKyvia04::ThunderboltAtk()
 ccBossKyvia04::BIGMegidFlame
 ================
 */
-#ifdef NON_MATCHING // 004db940 BIGMegidFlame__13ccBossKyvia04Fv OPEN: 65 of 303 words, register/schedule: ccBossSkillDamage argument order and schedule
+#ifdef NON_MATCHING // 004db940 BIGMegidFlame__13ccBossKyvia04Fv OPEN: 11 of 303 words with uninit set 0,3 (without it the float-load order shifts the body by a nop), register/schedule: ccPartyManager.memberChar[0] is loaded before SlaveCore for ccBossSkillDamage, and the Blur compare writes sltu into at where ours uses v1
 void ccBossKyvia04::BIGMegidFlame()
 {
     unsigned int abgr;
@@ -2907,6 +2907,7 @@ void ccBossKyvia04::BIGMegidFlame()
             if ( FightFlg )
             {
                 ccVu0ClearVector( TogetPos );
+                TogetPos[0] = 0.0f;
                 TogetPos[1] = -1700.0f;
                 TogetPos[2] = 1000.0f;
                 TogetherCharPos( TogetPos, 0 );
