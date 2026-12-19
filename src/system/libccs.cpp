@@ -926,66 +926,184 @@ void ccStream::CompleteChunkAdrs()
 ccStream::CompleteChunk
 ================
 */
-#ifdef NON_MATCHING // 00147a60 CompleteChunk__8ccStreamFv OPEN: skeleton body (per-list loops not recovered), 304 of 305 words
+// invented name: the placeholder ccChunkIndex::chunk holds before its chunk is looked up
+#define CC_CHUNK_UNSET      ( (ccChunkBasis *)4 )
+
+// invented name: the index's chunk, 0 while there is none (the same helper libcc3d.cpp uses)
+inline ccChunkBasis *ccIndexChunk( ccChunkIndex *index )
+{
+    if ( index->chunk != 0 && index->chunk != CC_CHUNK_UNSET )
+    {
+        return index->chunk;
+    }
+    return 0;
+}
+
+// invented names: ccModelChunk::type bits the stream's chunk completion tests
+#define CC_MODEL_SHARE_OBJ  0x06
+#define CC_MODEL_SHADOW     0x08
+
+#ifdef NON_MATCHING // 00147a60 CompleteChunk__8ccStreamFv OPEN: 19 of 305 words, register/schedule: retail keeps the model chunk in t1 and the clump's index table in t2 (ours swaps them), and the shift loop's parent value in v1 with the counter in a1 (ours a0 and a2)
 void ccStream::CompleteChunk()
 {
-    ccModelChunk *model;                     // v1
-    int n;                                   // v1
-    int checkFlag;                           // s1
-    ccChunkIndex *parentObjIndex;            // v0
-    ccChunkIndex *modelIndex;                // s0
-    ccStream *ccs;                           // v0
-    ccClumpChunk *clumpChunk;                // s0
-    ccChunkIndex *objIndex;                  // t4
-    ccBboxChunk *next;                       // s0
-    ccBboxChunk *bboxChunk;                  // v0
-    ccHitChunk *hitChunk;                    // a1
-    int j;                                   // t3
-    int i;                                   // a1
-    // SKELETON: retail walks the chunk lists in order (objects, clumps, bboxes, hits, models, each resolving
-    // its parent and model index) and calls ccGetExternalIndex for the references it cannot resolve in this
-    // stream. The per-list conditions and the parent resolution are not recovered.
-    for ( i = 0; i < (int)chunkIndexNum; i++ )
+    ccModelChunk *model;
+    int n;
+    ccChunkIndex *modelIndex;
+    int checkFlag;
+    ccChunkIndex *parentObjIndex;
+    ccStream *ccs;
+    ccClumpChunk *clumpChunk;
+    int j;
+    ccChunkIndex *objIndex;
+    ccBboxChunk *next;
+    ccBboxChunk *bboxChunk;
+    ccHitChunk *hitChunk;
+    int i;
+
+
+    for ( hitChunk = hitChunkRoot; hitChunk != 0; hitChunk = hitChunk->next )
     {
-        if ( (int)chunkIndex[ i ].chunk == 4 )
+        if ( ccIndexChunk( hitChunk->modelIndex ) )
         {
-            ccGetExternalIndex( &chunkIndex[ i ] );
+            ( (ccModelChunk *)ccIndexChunk( hitChunk->modelIndex ) )->hitIndex = hitChunk->index;
         }
+    }
+    for ( bboxChunk = bboxChunkRoot; bboxChunk != 0; bboxChunk = next )
+    {
+        if ( ccIndexChunk( bboxChunk->modelIndex ) )
+        {
+            model = (ccModelChunk *)ccIndexChunk( bboxChunk->modelIndex );
+            model->bbox = bboxChunk->bbox;
+        }
+        next = bboxChunk->next;
+        bboxChunk->index->chunk = 0;
+        ccFree( bboxChunk );
+    }
+    bboxChunkRoot = 0;
+    for ( clumpChunk = clumpChunkRoot; clumpChunk != 0; clumpChunk = clumpChunk->next )
+    {
+        clumpChunk->parentTbl = (short *)ccMalloc( clumpChunk->objNum * 2 );
+        for ( i = 0; i < clumpChunk->objNum; i++ )
+        {
+            objIndex = clumpChunk->objIndexTbl[ i ];
+            if ( objIndex->ccstag == 0x0100 )
+            {
+                model = (ccModelChunk *)ccIndexChunk( ( (ccObjChunk *)objIndex->chunk )->modelIndex );
+                if ( model && ( model->type & CC_MODEL_SHARE_OBJ ) )
+                {
+                    model->objIndexTbl = clumpChunk->objIndexTbl;
+                    model->objIndexNum = clumpChunk->objNum;
+                }
+            }
+            for ( j = 0; j < clumpChunk->objNum; j++ )
+            {
+                if ( ( (ccObjChunk *)objIndex->chunk )->parentIndex == clumpChunk->objIndexTbl[ j ] )
+                {
+                    clumpChunk->parentTbl[ i ] = j;
+                    goto parentFound;
+                }
+            }
+            j = -1;
+parentFound:
+            clumpChunk->parentTbl[ i ] = j;
+        }
+    }
+    for ( ccs = ccscRoot; ccs != 0; ccs = ccs->next )
+    {
+        if ( ccs->shadowChunkFlag )
+        {
+            for ( clumpChunk = ccs->clumpChunkRoot; clumpChunk != 0; clumpChunk = clumpChunk->next )
+            {
+                if ( clumpChunk->shadowCheckFlag )
+                {
+                    checkFlag = 0;
+                    for ( j = 0; j < clumpChunk->objNum; j++ )
+                    {
+                        objIndex = ccGetExternalIndex( clumpChunk->objIndexTbl[ j ] );
+                        if ( objIndex != 0 )
+                        {
+                            if ( objIndex->ccstag == 0x0100 )
+                            {
+                                modelIndex = ( (ccObjChunk *)objIndex->chunk )->modelIndex;
+                                if ( modelIndex->chunk && ( ( (ccModelChunk *)modelIndex->chunk )->type & CC_MODEL_SHADOW ) )
+                                {
+                                    parentObjIndex = ccGetExternalIndex( clumpChunk->objIndexTbl[ clumpChunk->parentTbl[ j ] ] );
+                                    if ( parentObjIndex != 0 && parentObjIndex->ccstag == 0x0100 )
+                                    {
+                                        ( (ccObjChunk *)parentObjIndex->chunk )->shadowIndex = modelIndex;
+                                    }
+                                    clumpChunk->objNum--;
+                                    for ( i = j; i < clumpChunk->objNum; i++ )
+                                    {
+                                        n = clumpChunk->parentTbl[ i + 1 ];
+                                        if ( n >= j )
+                                        {
+                                            n--;
+                                        }
+                                        clumpChunk->parentTbl[ i ] = n;
+                                        clumpChunk->objIndexTbl[ i ] = clumpChunk->objIndexTbl[ i + 1 ];
+                                    }
+                                    j--;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            checkFlag = 1;
+                        }
+                    }
+                    clumpChunk->shadowCheckFlag = checkFlag;
+                }
+            }
+        }
+    }
+    for ( model = modelChunkRoot; model != 0; model = model->next )
+    {
     }
 }
 #endif
+
+// invented names: the two passes that build the substitute objects of a stream's materials and lights
+// (retail inlines both into CompleteDecodeSetup, which records no locals)
+static inline void ccMakeMaterials( ccStream *ccs )
+{
+    ccMaterial *mat;
+    ccMaterialChunk *chunk;
+
+    for ( chunk = ccs->materialChunkRoot; chunk != 0; chunk = (ccMaterialChunk *)chunk->next )
+    {
+        mat = (ccMaterial *)operator new( 24 );  // retail: __nw(24) then Init, no constructor call (libcc3d.h declares only the copy constructor)
+        if ( mat != 0 )
+        {
+            mat->Init( chunk );
+        }
+        chunk->index->subst = mat;
+    }
+}
+
+static inline void ccMakeLights( ccStream *ccs )
+{
+    ccLightChunk *chunk;
+
+    for ( chunk = ccs->lightChunkRoot; chunk != 0; chunk = chunk->next )
+    {
+        chunk->index->subst = ccCreateLight( chunk );
+    }
+}
 
 /*
 ================
 ccStream::CompleteDecodeSetup
 ================
 */
-#ifdef NON_MATCHING // 00147f30 CompleteDecodeSetup__8ccStreamFv OPEN: 52 of 60 words, inline/call set
 void ccStream::CompleteDecodeSetup()
 {
-    ccMaterialChunk *matChunk;
-    ccMaterial *mat;
-    ccLightChunk *lightChunk;
-
     CompleteIndexChunkAdrs();
     CompleteChunkAdrs();
     CompleteChunk();
-
-    for ( matChunk = materialChunkRoot; matChunk != 0; matChunk = (ccMaterialChunk *)matChunk->next )
-    {
-        mat = (ccMaterial *)operator new( 24 );  // retail: __nw(24) then Init, no constructor call (libcc3d.h declares only the copy constructor)
-        if ( mat != 0 )
-        {
-            mat->Init( matChunk );
-        }
-        matChunk->index->subst = mat;
-    }
-    for ( lightChunk = lightChunkRoot; lightChunk != 0; lightChunk = lightChunk->next )
-    {
-        lightChunk->index->subst = ccCreateLight( lightChunk );
-    }
+    ccMakeMaterials( this );
+    ccMakeLights( this );
 }
-#endif
 
 /*
 ================
