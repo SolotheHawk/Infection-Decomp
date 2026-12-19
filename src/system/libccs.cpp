@@ -499,6 +499,8 @@ found:
     *( (unsigned int *&)dst )++ = i;
 }
 
+static ccAnmIndexCntTbl ALCNumTbl[ 1024 ];
+
 // invented name: the controller table's slot for a local-controller number, adding the number if it's new
 static inline unsigned int ccAnmFindCntIndex( ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int key )
 {
@@ -743,7 +745,7 @@ void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dat
 ccStream::MakeAnimeIndex
 ================
 */
-#ifdef NON_MATCHING // 001474b0 MakeAnimeIndex__8ccStreamFP10ccAnmChunk OPEN: skeleton body (sizes and arguments not recovered), 131 of 132 words
+#ifdef NON_MATCHING // 001474b0 MakeAnimeIndex__8ccStreamFP10ccAnmChunk OPEN: 16 of 132 words (measured with ConvLCNum2ALCNum kept out of line), register/schedule: retail starts the three index loops' strides as sll zero (ours move zero), holds the index table in s0 and the loop limit in s2 (ours s2, t8), and builds the resize in a1
 void ccStream::MakeAnimeIndex( ccAnmChunk *anmChunk )
 {
     ccCoordChunk *coord;                     // t6
@@ -751,15 +753,55 @@ void ccStream::MakeAnimeIndex( ccAnmChunk *anmChunk )
     ccChunkIndex *index;                     // t0
     unsigned int j;                          // v0
     unsigned int i;                          // a1
-    unsigned char *readPtr;                  // sp+76
     unsigned int num;                        // sp+72
+    unsigned char *readPtr;                  // sp+76
     ccAnmIndexCntTbl *tbl;                   // s0
-    // SKELETON: retail sizes the index-count table and the byte stream from the chunk's frame data, converts
-    // each chunk through ConvLCNum2ALCNum, then reduces the buffer (ccMemReduce). Only the calls are written here.
-    tbl = (ccAnmIndexCntTbl *)ccMalloc( 0 );
-    anmChunk->ConvLCNum2ALCNum( reader, readPtr, tbl, num, 0 );
-    resize = num;
-    ccMemReduce( readPtr, resize );
+
+    num = 0;
+    tbl = ALCNumTbl;
+    readPtr = (unsigned char *)anmChunk->data;
+    anmChunk->ConvLCNum2ALCNum( readBuff, readPtr, tbl, num, version );
+    resize = ( (unsigned int)readPtr + 15 & ~15 ) - (unsigned int)anmChunk;
+    if ( resize > 32 )
+    {
+        ccMemReduce( anmChunk, resize );
+    }
+    anmChunk->indexNum = num;
+    anmChunk->indexTbl = (ccAnmIndexTbl *)ccMalloc( num * sizeof( ccAnmIndexTbl ) );
+    for ( i = 0; i < num; i++ )
+    {
+        anmChunk->indexTbl[ i ].index = chunkIndex + ( tbl[ i ].lcnum >> 2 );
+        anmChunk->indexTbl[ i ].ctrl = tbl[ i ].ctrl;
+    }
+    anmChunk->matNum = 0;
+    anmChunk->parentTbl = (short *)ccMalloc( num * sizeof( short ) );
+    for ( i = 0; i < anmChunk->indexNum; i++ )
+    {
+        index = anmChunk->indexTbl[ i ].index;
+        switch ( index->ccstag )
+        {
+        case 0x100:
+        case 0xa00:
+        case 0xe00:
+        case 0xd00:
+            coord = (ccCoordChunk *)index->chunk;
+            for ( j = 0; j < anmChunk->indexNum; j++ )
+            {
+                if ( coord->parentIndex == anmChunk->indexTbl[ j ].index )
+                {
+                    anmChunk->parentTbl[ i ] = j;
+                    goto next;
+                }
+            }
+            break;
+        case 0x200:
+            anmChunk->matNum++;
+            break;
+        }
+        anmChunk->parentTbl[ i ] = -1;
+next:
+        ;
+    }
 }
 #endif
 
