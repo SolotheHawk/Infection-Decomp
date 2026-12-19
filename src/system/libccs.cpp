@@ -806,76 +806,69 @@ void ccStream::MakeAnimeIndex( ccAnmChunk *anmChunk )
 ccStream::CompleteIndexChunkAdrs
 ================
 */
-#ifdef NON_MATCHING // 001476c0 CompleteIndexChunkAdrs__8ccStreamFv OPEN: 152 of 167 words, control flow
 void ccStream::CompleteIndexChunkAdrs()
 {
-    unsigned int l_chunkIndexNum;            // s7
-    int j;                                   // s2
-    int i;                                   // s1
-    ccChunkIndex *index;                     // s0
-    ccStream *ccs;                           // v0
-    // the "resolved" flag below has no debug-info local (the retail loop breaks out of a flag test): MATCH-PENDING
-    int found;
+    unsigned int l_chunkIndexNum;
+    ccChunkIndex *index;
+    int i;
+    int j;
+    ccStream *ccs;
 
+    // a reference that resolves skips the "unresolved" mark (the gotos), as retail's branches do
     for ( ccs = ccscRoot; ccs != 0; ccs = ccs->next )
     {
         if ( ccs != this && ccs->chunkFlag )
         {
             chunkFlag = 0;
-            for ( i = 0; i < (int)ccs->chunkIndexNum; i++ )
+            for ( i = 0; i < ccs->chunkIndexNum; i++ )
             {
                 index = &ccs->chunkIndex[ i ];
                 if ( (int)index->chunk == 4 )
                 {
-                    for ( j = 0; j < (int)chunkIndexNum; j++ )
+                    for ( j = 0; j < chunkIndexNum; j++ )
                     {
                         if ( ccCmpChunkPathName( index->path, (char const *)index->name, &chunkIndex[ j ], 2 ) )
                         {
                             index->ccstag = chunkIndex[ j ].ccstag;
                             index->chunk = chunkIndex[ j ].chunk;
-                            break;
+                            goto resolved1;
                         }
                     }
+                    chunkFlag = 1;
                 }
+resolved1:      ;
             }
-            chunkFlag = 1;
             ccs->chunkFlag = chunkFlag;
         }
     }
 
     chunkFlag = 0;
     l_chunkIndexNum = chunkIndexNum;
-    for ( j = 0; j < (int)l_chunkIndexNum; j++ )
+    for ( i = 0; i < l_chunkIndexNum; i++ )
     {
-        index = &chunkIndex[ j ];
+        index = &chunkIndex[ i ];
         if ( (int)index->chunk == 4 )
         {
-            found = 0;
-            for ( ccs = ccscRoot; ccs != 0 && ccs != this; ccs = ccs->next )
+            for ( ccs = ccscRoot; ccs != 0; ccs = ccs->next )
             {
-                for ( i = 0; i < (int)ccs->chunkIndexNum; i++ )
+                if ( ccs != this )
                 {
-                    if ( ccCmpChunkPathName( index->path, (char const *)index->name, &ccs->chunkIndex[ i ], 2 ) )
+                    for ( j = 0; j < ccs->chunkIndexNum; j++ )
                     {
-                        index->ccstag = ccs->chunkIndex[ i ].ccstag;
-                        index->chunk = ccs->chunkIndex[ i ].chunk;
-                        found = 1;
-                        break;
+                        if ( ccCmpChunkPathName( index->path, (char const *)index->name, &ccs->chunkIndex[ j ], 2 ) )
+                        {
+                            index->ccstag = ccs->chunkIndex[ j ].ccstag;
+                            index->chunk = ccs->chunkIndex[ j ].chunk;
+                            goto resolved2;
+                        }
                     }
                 }
-                if ( found )
-                {
-                    break;
-                }
             }
-            if ( !found )
-            {
-                chunkFlag = 1;
-            }
+            chunkFlag = 1;
         }
+resolved2:  ;
     }
 }
-#endif
 
 /*
 ================
