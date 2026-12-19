@@ -2514,89 +2514,137 @@ void ccBossKyvia04::MagicBallAtk()
 ccBossKyvia04::ThunderboltAtk
 ================
 */
-#ifdef NON_MATCHING // 004da930 ThunderboltAtk__13ccBossKyvia04Fv OPEN: 956 of 1026 words, inline/call set: body is still the kyvia03 port, not rewritten against retail (census: retail only Lpos, Ltview, dmy, mat, Lrot)
 void ccBossKyvia04::ThunderboltAtk()
 {
     int i;
     ccParticleGenerator *Gp;
     ccChar *ch;
-    unsigned char t_flg;
 
     switch ( actProccess )
     {
     case 0:
-        if ( SlaveCore->GetActNum() )
+        if ( FightFlg == 0 )
         {
-            SlaveCore->SetCoreState( 8 );
+            if ( SlaveCore->GetActNum() )
+            {
+                SlaveCore->SetCoreState( 8 );
+                StageID = BeginStageEffect( 0x64000000, 15, 15, 32277 );
+                actProccess++;
+                LockPlayer( 0 );
+            }
+        }
+        else
+        {
             StageID = BeginStageEffect( 0x64000000, 15, 15, 32277 );
             actProccess++;
-            actCount = 0;
             LockPlayer( 0 );
-            QuakeVector[0] = 30.0f;
-            QuakeVector[1] = 30.0f;
-            QuakeVector[2] = 20.0f;
-            Sdat.RndPoint[0] = 10.0f;
-            Sdat.RndPoint[1] = 10.0f;
-            Sdat.RndPoint[2] = 10.0f;
-            Sdat.RndPoint[3] = 0.5f;
-            Sdat.DefaultAngle = 0.5f;
-            Sdat.RandAngle = 0.9f;
-            Sdat.DefaultScale = 2;
-            Sdat.RandScale = 3;
-            Sdat.Mode = 1;
-            Sdat.EFF_SW = 0;
-            switch ( ThunderType )
-            {
-            case 0:
-                ThunderTime = 90;
-                dat.RndPoint[0] = 50.0f;
-                dat.RndPoint[1] = 50.0f;
-                dat.RndPoint[2] = 50.0f;
-                dat.RndPoint[3] = 0.5f;
-                dat.DefaultAngle = 0.0f;
-                dat.RandAngle = 1.0f;
-                dat.DefaultScale = 1;
-                dat.RandScale = 4;
-                dat.Mode = 1;
-                dat.EFF_SW = 1;
-                T_NUM = 3;
-                T_Range = 100;
-                break;
-            case 1:
-                ThunderTime = 90;
-                dat.RndPoint[0] = 20.0f;
-                dat.RndPoint[1] = 30.0f;
-                dat.RndPoint[2] = 50.0f;
-                dat.RndPoint[3] = 1.0f;
-                dat.DefaultAngle = 0.0f;
-                dat.RandAngle = fPI;
-                dat.DefaultScale = 2;
-                dat.RandScale = 5;
-                dat.Mode = 1;
-                dat.EFF_SW = 1;
-                T_NUM = 4;
-                T_Range = 550;
-                break;
-            case 2:
-                ThunderTime = 120;
-                dat.RndPoint[0] = 50.0f;
-                dat.RndPoint[1] = 50.0f;
-                dat.RndPoint[2] = 50.0f;
-                dat.RndPoint[3] = 1.0f;
-                dat.DefaultAngle = 0.0f;
-                dat.RandAngle = fPI;
-                dat.DefaultScale = 3;
-                dat.RandScale = 10;
-                dat.Mode = 1;
-                dat.EFF_SW = 1;
-                T_NUM = 15;
-                T_Range = 450;
-                break;
-            }
+        }
+        QuakeVector[0] = 30.0f;
+        QuakeVector[1] = 30.0f;
+        QuakeVector[2] = 20.0f;
+        Sdat.RndPoint[0] = 10.0f;
+        Sdat.RndPoint[1] = 10.0f;
+        Sdat.RndPoint[2] = 10.0f;
+        Sdat.RndPoint[3] = 0.5f;
+        Sdat.DefaultAngle = 0.5f;
+        Sdat.RandAngle = 0.9f;
+        Sdat.DefaultScale = 2;
+        Sdat.RandScale = 3;
+        Sdat.Mode = 1;
+        Sdat.EFF_SW = 0;
+        switch ( ThunderType )
+        {
+        case 0:
+            ThunderTime = 90;
+            dat.RndPoint[0] = 0.0f;
+            dat.RndPoint[1] = 0.0f;
+            dat.RndPoint[2] = 50.0f;
+            dat.RndPoint[3] = 0.8f;
+            dat.DefaultAngle = 0.0f;
+            dat.RandAngle = fPI;
+            dat.DefaultScale = 1;
+            dat.RandScale = 4;
+            dat.Mode = 1;
+            dat.EFF_SW = 0;
+            T_NUM = 4;
+            T_Range = 500;
+            break;
+        case 1:
+            ThunderTime = 90;
+            dat.RndPoint[0] = 100.0f;
+            dat.RndPoint[1] = 100.0f;
+            dat.RndPoint[2] = 50.0f;
+            dat.RndPoint[3] = 0.2f;
+            dat.DefaultAngle = 0.0f;
+            dat.RandAngle = fPI;
+            dat.DefaultScale = 2;
+            dat.RandScale = 5;
+            dat.Mode = 1;
+            dat.EFF_SW = 1;
+            T_NUM = 10;
+            T_Range = 400;
+            break;
+        case 2:
+            ThunderTime = 120;
+            dat.RndPoint[0] = 50.0f;
+            dat.RndPoint[1] = 50.0f;
+            dat.RndPoint[2] = 50.0f;
+            dat.RndPoint[3] = 1.0f;
+            dat.DefaultAngle = 0.0f;
+            dat.RandAngle = fPI;
+            dat.DefaultScale = 3;
+            dat.RandScale = 10;
+            dat.Mode = 1;
+            dat.EFF_SW = 1;
+            T_NUM = 15;
+            T_Range = 350;
+            break;
         }
         break;
     case 1:
-        if ( SlaveCore->CoreState == 6 )
+        if ( FightFlg == 0 )
+        {
+            if ( SlaveCore->CoreState == 6 )
+            {
+                float Lpos[4];
+                float Lrot[4];
+                float mat[4][4];
+
+                sceVu0UnitMatrix( mat );
+                ccVu0ClearVector( Lpos );
+                ccVu0ClearVector( Lrot );
+                if ( ThunderType == 2 )
+                {
+                    actProccess = 50;
+                    bossCam->SetMode( 5, 0.0f, 0, 0 );
+                    Lpos[1] = 3500.0f;
+                    cameraGetRot( Lrot, camID );
+                    sceVu0RotMatrixX( mat, mat, 0.6f );
+                    sceVu0RotMatrixZ( mat, mat, Lrot[2] );
+                    sceVu0ApplyMatrix( Lpos, mat, Lpos );
+                    sceVu0AddVector( Lpos, DiscPos, Lpos );
+                    bossCam->SetFreeCamPosView( Lpos, DiscPos );
+                    actCount = 0;
+                }
+                else
+                {
+                    actProccess = 2;
+                    switch ( DiscLV )
+                    {
+                    case 1:
+                        bossCam->SetMode( 3, ccGetDist( pos, DiscPos ) + 2000.0f, 0, 0 );
+                        break;
+                    case 2:
+                        bossCam->SetMode( 3, ccGetDist( pos, DiscPos ) + 2000.0f, 0, 0 );
+                        break;
+                    case 3:
+                        bossCam->SetMode( 3, ccGetDist( pos, DiscPos ) + 2000.0f, 0, 0 );
+                        break;
+                    }
+                }
+            }
+        }
+        else
         {
             float Lpos[4];
             float Lrot[4];
@@ -2609,25 +2657,29 @@ void ccBossKyvia04::ThunderboltAtk()
             {
                 actProccess = 50;
                 bossCam->SetMode( 5, 0.0f, 0, 0 );
-                Lpos[1] = 3800.0f;
+                Lpos[1] = 3500.0f;
                 cameraGetRot( Lrot, camID );
-                sceVu0RotMatrixX( mat, mat, 0.7f );
+                sceVu0RotMatrixX( mat, mat, 0.6f );
                 sceVu0RotMatrixZ( mat, mat, Lrot[2] );
                 sceVu0ApplyMatrix( Lpos, mat, Lpos );
                 sceVu0AddVector( Lpos, DiscPos, Lpos );
-                bossCam->SetFreeCamPosView( Lpos, pos );
+                bossCam->SetFreeCamPosView( Lpos, DiscPos );
                 actCount = 0;
             }
             else
             {
                 actProccess = 2;
-                if ( DiscLV != DiscMaxLV )
+                switch ( DiscLV )
                 {
-                    bossCam->SetMode( 3, 4000.0f, 0, 0 );
-                }
-                else
-                {
-                    bossCam->SetMode( 3, 3000.0f, 0, 0 );
+                case 1:
+                    bossCam->SetMode( 3, ccGetDist( pos, DiscPos ) + 2000.0f, 0, 0 );
+                    break;
+                case 2:
+                    bossCam->SetMode( 3, ccGetDist( pos, DiscPos ) + 2000.0f, 0, 0 );
+                    break;
+                case 3:
+                    bossCam->SetMode( 3, ccGetDist( pos, DiscPos ) + 2000.0f, 0, 0 );
+                    break;
                 }
             }
         }
@@ -2637,25 +2689,27 @@ void ccBossKyvia04::ThunderboltAtk()
         int bossNo;
         ccBossEffThunderbolt *bolt;
         float Ltemp[4];
-        float Ltempview[4];
+        float Ltview[4];
         float Lpos[4];
         float Lrot[4];
+        float dmy[4];
         float mat[4][4];
         float boltvec[4];
 
         cameraGetPos( Ltemp, camID );
+        cameraGetView( Ltview, camID );
         sceVu0UnitMatrix( mat );
         ccVu0ClearVector( Lpos );
         ccVu0ClearVector( Lrot );
+        ccVu0ClearVector( dmy );
         cameraGetRot( Lrot, camID );
-        cameraGetView( Ltempview, camID );
-        Lpos[1] = -2.5f;
-        Lpos[2] = -18.0f;
-        Ltempview[2] += 10.0f;
+        Lpos[1] = -8.0f;
+        Lpos[2] = -4.0f;
+        Ltview[2] += 5.0f;
         sceVu0RotMatrixZ( mat, mat, Lrot[2] );
         sceVu0ApplyMatrix( Lpos, mat, Lpos );
         sceVu0AddVector( Ltemp, Ltemp, Lpos );
-        bossCam->SetFreeCamPosView( Ltemp, Ltempview );
+        bossCam->SetFreeCamPosView( Ltemp, Ltview );
         if ( ThunderSound() )
         {
             actProccess = 3;
@@ -2665,7 +2719,6 @@ void ccBossKyvia04::ThunderboltAtk()
             bossNo = ccBossEffThunderboltCreate( DiscPos, ThunderTime, T_Range, T_NUM, &dat );
             bolt = (ccBossEffThunderbolt *)ccGetBossEffAdrs( bossNo );
             sceVu0CopyVector( bolt->DefaultData.OffSet, boltvec );
-            ccSeOn3D( 41, DiscPos );
         }
         break;
     }
@@ -2678,10 +2731,8 @@ void ccBossKyvia04::ThunderboltAtk()
 
         ccVu0ClearVector( boltvec );
         boltvec[2] = 500.0f;
-        t_flg = ThunderSound();
-        if ( t_flg && bossCam->ResetFlg == 0 )
+        if ( ThunderSound() && bossCam->ResetFlg == 0 )
         {
-            ccSeOn3D( 41, DiscPos );
             for ( i = 0; i < 3; i++ )
             {
                 ch = ccPartyManager.memberChar[i];
@@ -2736,6 +2787,12 @@ void ccBossKyvia04::ThunderboltAtk()
                 QuakeVector[2] = 100.0f;
             }
         }
+        if ( actCount == 30 )
+        {
+            QuakeVector[0] = 10.0f;
+            QuakeVector[1] = 10.0f;
+            QuakeVector[2] = 20.0f;
+        }
         if ( actCount == ThunderTime / 2 )
         {
             QuakeVector[0] = 30.0f;
@@ -2743,11 +2800,6 @@ void ccBossKyvia04::ThunderboltAtk()
             QuakeVector[2] = 40.0f;
         }
         ThunderDmg();
-        if ( actCount && actCount % 5 == 0 )
-        {
-            ccSeOnNote( 70, ccRand() % 20 + 70 );
-            ccSeOn( 94 );
-        }
         bossCam->QuakeCam( QuakeVector );
         if ( actCount++ == ThunderTime )
         {
@@ -2763,7 +2815,10 @@ void ccBossKyvia04::ThunderboltAtk()
         }
         break;
     case 7:
-        SlaveCore->SetCoreState( 7 );
+        if ( FightFlg == 0 )
+        {
+            SlaveCore->SetCoreState( 7 );
+        }
         if ( ThunderType == 2 )
         {
             if ( bossCam )
@@ -2792,15 +2847,23 @@ void ccBossKyvia04::ThunderboltAtk()
         }
         break;
     case 9:
-        if ( SlaveCore->FadeCheck() )
+        if ( FightFlg == 0 )
         {
-            UnlockPlayer();
+            if ( SlaveCore->FadeCheck() )
+            {
+                ChangeAction( 0, 1, 4 );
+                UnlockPlayer();
+            }
+        }
+        else
+        {
+            SlaveCore->EndFadeEX();
             ChangeAction( 0, 1, 4 );
+            UnlockPlayer();
         }
         break;
     }
 }
-#endif
 
 /*
 ================
