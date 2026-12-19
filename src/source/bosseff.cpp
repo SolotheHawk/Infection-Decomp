@@ -1645,14 +1645,47 @@ void ccBossEffMagicalBall::DrawPlasma()
 ccBossEffMagicalBall::SetSpPoint
 ================
 */
-#ifdef NON_MATCHING // 00468850 SetSpPoint__20ccBossEffMagicalBallFv
 void ccBossEffMagicalBall::SetSpPoint()
 {
-    float Mat[4][4];                         // sp+48
-    int n;                                   // s0
-    // TODO
+    float Mat[4][4];
+    int n;
+
+    for ( n = 0; n < NUM; n++ )
+    {
+        ccVu0ClearVector( SBpoint1[n] );
+        ccVu0ClearVector( SBpoint2[n] );
+        ccVu0ClearVector( SBpoint3[n] );
+        ccVu0ClearVector( RndSBpoint1[n] );
+        ccVu0ClearVector( RndSBpoint2[n] );
+        ccVu0ClearVector( RndSBpoint3[n] );
+        sceVu0UnitMatrix( Mat );
+        sceVu0RotMatrixX( Mat, Mat, ccRandF( PI ) );
+        sceVu0RotMatrixY( Mat, Mat, ccRandF( PI ) );
+        SBpoint1[n][0] = fabs( ccRandF( 100.0f ) ) + 150.0;
+        SBpoint1[n][1] = -fabs( ccRandF( 100.0f ) ) - 350.0;
+        SBpoint1[n][2] = fabs( ccRandF( 100.0f ) ) + 150.0;
+        sceVu0ApplyMatrix( SBpoint1[n], Mat, SBpoint1[n] );
+        SBpoint2[n][0] = fabs( ccRandF( 100.0f ) ) + 150.0;
+        SBpoint2[n][1] = -fabs( ccRandF( 100.0f ) ) - 750.0;
+        SBpoint2[n][2] = fabs( ccRandF( 100.0f ) ) + 150.0;
+        sceVu0ApplyMatrix( SBpoint2[n], Mat, SBpoint2[n] );
+        SBpoint3[n][0] = ccRandF( 100.0f );
+        SBpoint3[n][1] = MaxScale * -17.5;
+        SBpoint3[n][2] = ccRandF( 100.0f );
+        sceVu0ApplyMatrix( SBpoint3[n], Mat, SBpoint3[n] );
+        RndSBpoint1[n][0] = ccRandF( 10.0f );
+        RndSBpoint1[n][1] = ccRandF( 10.0f );
+        RndSBpoint1[n][2] = ccRandF( 15.0f );
+        RndSBpoint2[n][0] = ccRandF( 10.0f );
+        RndSBpoint2[n][1] = ccRandF( 5.0f );
+        RndSBpoint2[n][2] = ccRandF( 5.0f );
+        RndSBpoint3[n][0] = ccRandF( 5.0f );
+        RndSBpoint3[n][1] = ccRandF( 10.0f );
+        RndSBpoint3[n][2] = ccRandF( 8.0f );
+        SetT[n] = 1.0f;
+        TempT[n] = fabs( ccRandF( 0.1f ) );
+    }
 }
-#endif
 
 /*
 ================
