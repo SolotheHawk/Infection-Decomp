@@ -1125,37 +1125,40 @@ void ccStream::DelSceneObject()
     dupFlag &= ~0x0d;
 }
 
+// invented name: frees a layer and its draw objects (retail inlines it as the layer's destructor)
+static inline void DelDrawLayer( ccStreamDrawLayer *layer )
+{
+    ccStreamDrawObj *obj;
+    ccStreamDrawObj *objNxt;
+
+    if ( layer )
+    {
+        for ( obj = layer->root; obj != 0; obj = objNxt )
+        {
+            objNxt = obj->next;
+            delete obj;
+        }
+        layer->root = 0;
+        delete layer;
+    }
+}
+
 /*
 ================
 ccStreamDrawLayerList::~ccStreamDrawLayerList
 ================
 */
-#ifdef NON_MATCHING // 00148340 __dt__21ccStreamDrawLayerListFv OPEN: 35 of 47 words, control flow
 ccStreamDrawLayerList::~ccStreamDrawLayerList()
 {
-    ccStreamDrawLayer *now;                  // s0
-    ccStreamDrawLayer *nxt;                  // s1
-
-    now = root;
-    while ( now != 0 )
+    ccStreamDrawLayer *now;
+    ccStreamDrawLayer *nxt;
+    for ( now = root; now != 0; now = nxt )
     {
         nxt = now->next;
-        if ( now->root != 0 )
-        {
-            ccStreamDrawObj *obj = now->root;
-            do
-            {
-                ccStreamDrawObj *objNxt = obj->next;
-                delete obj;
-                obj = objNxt;
-            } while ( obj != 0 );
-        }
-        now->root = 0;
-        delete now;
-        now = nxt;
+        DelDrawLayer( now );
     }
+    root = 0;
 }
-#endif
 
 // invented name: a layer that isn't mid-flip draws (retail inlines it, materializing the bool)
 static inline bool IsLayerDrawable( ccLayer *layer )
