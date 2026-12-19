@@ -11,6 +11,10 @@
 #include "source/player.h"
 #include "source/sndlib.h"
 #include "source/sndtbl.h"
+#include "source/party.h"
+#include "source/world_man.h"
+#include "source/stream.h"
+#include "source/sdmng.h"
 #include "system/cdvd.h"
 
 static sceCslBuffGrp msinBfGrp[2];
@@ -736,18 +740,274 @@ int ccSndCommSeLoad()
 ccSndSQLoad
 ================
 */
-#ifdef NON_MATCHING // 001821d0 ccSndSQLoad__Fi OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 686 words
 int ccSndSQLoad( int param )
 {
     char *playType;
-    SQ_LOAD *sqData;
     SQTBL *sq;
+    SQ_LOAD *sqData;
     int i;
     unsigned int heapSize;
     int sqHDaddrTop;
-    // TODO
+
+    ccSnd->initBeforeLoad();
+    do
+    {
+        ccBreathThread( 1 );
+    } while ( ccSnd->soundOffFlag );
+    ccSndCmd3( 0x200, param );
+    ccSnd->stageParam = 0;
+    switch ( param )
+    {
+    case 3:
+        if ( checkPartyMenberNum( 8 ) != -1 )
+        {
+            sqData = sqDataField[11];
+            playType = playTypeTbl[11];
+        }
+        else
+        {
+            sqData = sqDataField[worldman->GetFieldType()];
+            if ( sqData == 0 )
+            {
+                break;
+            }
+            sqData += worldman->GetBG();
+            playType = playTypeTbl[worldman->GetFieldType()];
+            playType += worldman->GetBG();
+        }
+        ccSnd->battleField = 1;
+        ccSnd->playtype = *playType;
+        break;
+    case 4:
+        sqData = &sqDataDungeon[worldman->GetDungeonType()];
+        playType = &dungeonPlayType[worldman->GetDungeonType()];
+        ccSnd->battleField = 1;
+        ccSnd->playtype = *playType;
+        break;
+    case 2:
+        if ( saveData->crisis == 0 )
+        {
+            sqData = &sqDataTown[worldman->GetTownType()];
+        }
+        else
+        {
+            sqData = &sqDataTown[worldman->GetTownType() + 5];
+        }
+        ccSnd->battleField = 0;
+        ccSnd->playtype = 0;
+        if ( worldman->GetTownType() == 0 )
+        {
+            ccSnd->stageParam = 1;
+        }
+        else if ( worldman->GetTownType() > 0 )
+        {
+            ccSnd->stageParam = 3;
+            for ( i = 0; i < 4; i++ )
+            {
+                ccSnd->free[i] = 0;
+            }
+        }
+        break;
+    case 1:
+        sqData = sqDataDesktop;
+        ccSnd->battleField = 0;
+        ccSnd->playtype = 0;
+        break;
+    case 5:
+        sqData = &sqDataEvent[game->field];
+        playType = &eventPlayType[game->field];
+        if ( *playType == 4 )
+        {
+            ccSnd->battleField = 1;
+            ccSnd->playtype = 0;
+        }
+        else
+        {
+            ccSnd->playtype = *playType;
+            ccSnd->battleField = 0;
+        }
+        if ( game->field == 15 )
+        {
+            ccSnd->stageParam = 2;
+            for ( i = 0; i < 4; i++ )
+            {
+                ccSnd->free[i] = 0;
+            }
+        }
+        if ( game->field == 48 )
+        {
+            ccSnd->playtype = 0;
+        }
+        else if ( game->areaPrev == 2 )
+        {
+            ccSnd->playtype = 1;
+        }
+        break;
+    case 0:
+        sqData = sqDataToppage;
+        ccSnd->battleField = 0;
+        ccSnd->playtype = 0;
+        break;
+    case 6:
+        sqData = &sqDataStream[ccGetStreamCode()];
+        ccSnd->battleField = 0;
+        ccSnd->playtype = 0;
+        break;
+    case 7:
+        sqData = sqDataTitle;
+        ccSnd->battleField = 0;
+        ccSnd->playtype = 0;
+        break;
+    default:
+        return -1;
+    }
+    ccSndCmd3( 0x300, ccSnd->playtype );
+    if ( sqData == 0 )
+    {
+        for ( i = 0; i < 60; i++ )
+        {
+            ccSnd->sqNum = 0;
+            ccBreathThread( 1 );
+        }
+        ccPortVolSet( 0, hdSynPortVol[0] );
+        ccSnd->initAfterLoad();
+        return -1;
+    }
+    if ( sqData->ofs == -1 )
+    {
+        for ( i = 0; i < 60; i++ )
+        {
+            ccSnd->sqNum = 0;
+            ccBreathThread( 1 );
+        }
+        ccPortVolSet( 0, hdSynPortVol[0] );
+        ccSnd->initAfterLoad();
+        return -1;
+    }
+    heapSize = sqData->hdSize + sqData->sqSize1 + sqData->sqSize2 + sqData->sqSize3;
+    ccSnd->fade[1].fadeSw = 0;
+    ccSnd->fade[0].fadeSw = 0;
+    if ( ccSnd->iopSQAddrOld )
+    {
+        sceSifFreeIopHeap( (void *)ccSnd->iopSQAddrOld );
+    }
+    sqHDaddrTop = (int)sceSifAllocIopHeap( heapSize );
+    if ( sqHDaddrTop < 0 )
+    {
+        return -1;
+    }
+    strcpy( dataLoad.fileName, "\\DATA\\SNDDATA.BIN;1" );
+    dataLoad.iopAddr = sqHDaddrTop;
+    dataLoad.ofs = sqData->ofs;
+    dataLoad.hdSize = sqData->hdSize;
+    dataLoad.sqSize = sqData->sqSize1 + sqData->sqSize2 + sqData->sqSize3;
+    dataLoad.bdSize = sqData->bdSize;
+    dataLoad.spuAddr = commseTbl[2] + 0x5020;
+    ccSndCmd( 0x9310, (int)&dataLoad );
+    ccSnd->SetLoadFlag( 1 );
+    while ( 1 )
+    {
+        if ( sbuff[0] == dataLoad.bdSize )
+        {
+            break;
+        }
+        ccBreathThread( 1 );
+    }
+    ccSnd->loadFlag = 0;
+    sndAddr.hdAddr = sqHDaddrTop;
+    sndAddr.spuAddr = dataLoad.spuAddr;
+    ccSndCmd( 0x9051, (int)&sndAddr );
+    ccSndCmd( 0xa1, 0x2010 );
+    ccSndCmd( 0x40, sqHDaddrTop + dataLoad.hdSize );
+    ccSnd->sqNum = 1;
+    if ( sqData->sqSize2 )
+    {
+        ccSndCmd( 0x9052, (int)&sndAddr );
+        ccSndCmd( 0xa2, 0x2010 );
+        ccSndCmd( 0x41, sqData->sqSize1 + ( sqHDaddrTop + dataLoad.hdSize ) );
+        ccSnd->sqNum = 2;
+    }
+    if ( sqData->sqSize3 )
+    {
+        ccSndCmd( 0x9053, (int)&sndAddr );
+        ccSndCmd( 0xa3, 0x2010 );
+        ccSndCmd( 0x42, sqData->sqSize2 + ( sqData->sqSize1 + ( sqHDaddrTop + dataLoad.hdSize ) ) );
+        ccSnd->sqNum = 3;
+    }
+    switch ( param )
+    {
+    case 3:
+        if ( checkPartyMenberNum( 8 ) != -1 )
+        {
+            sq = sqVolTblField[11];
+        }
+        else
+        {
+            sq = sqVolTblField[worldman->GetFieldType()];
+            sq += worldman->GetBG() * 3;
+        }
+        break;
+    case 2:
+        if ( saveData->crisis == 0 )
+        {
+            sq = sqVolTblTown[worldman->GetTownType()];
+        }
+        else
+        {
+            sq = sqVolTblTown[worldman->GetTownType() + 5];
+        }
+        break;
+    case 4:
+        sq = sqVolTblDungeon[worldman->GetDungeonType()];
+        break;
+    case 1:
+        sq = sqVolTblDesktop[0];
+        break;
+    case 0:
+        sq = sqVolTblToppage[0];
+        break;
+    case 5:
+        sq = sqVolTblEvent[game->field];
+        break;
+    case 6:
+        sq = sqVolTblStream[ccGetStreamCode()];
+        break;
+    case 7:
+        sq = sqVolTblTitle[0];
+        break;
+    }
+    for ( i = 0; i < 3; i++, sq++ )
+    {
+        ccSnd->sqtbl[i].midiPort = sq->midiPort;
+        ccSnd->sqtbl[i].hdPort = sq->hdPort;
+        ccSnd->sqtbl[i].vol = sq->vol;
+    }
+    for ( i = 1; i < 4; i++ )
+    {
+        if ( i == 2 && param == 3 )
+        {
+            hdSynPortVol[i] = 0;
+        }
+        else
+        {
+            hdSynPortVol[i] = ccSnd->sqtbl[i - 1].vol;
+        }
+    }
+    ccPortVolSet( 0, hdSynPortVol[0] );
+    ccPortVolSet( 1, hdSynPortVol[1] );
+    ccPortVolSet( 2, hdSynPortVol[2] );
+    ccPortVolSet( 3, hdSynPortVol[3] );
+    for ( i = 0; i < 3; i++ )
+    {
+        sqStatus[i] = -1;
+    }
+    ccSnd->iopSQAddrOld = sqHDaddrTop;
+    ccSnd->initAfterLoad();
+    ccSnd->bgmChangeFlag = 0;
+    ccSnd->bgmStopFlag = 0;
+    ccSnd->sqLoadParam = param;
+    return 0;
 }
-#endif
 
 /*
 ================

@@ -213,5 +213,17 @@ extern int sqStatus[3];
 extern SND_STATUS sSt;
 // defined by snddtbl.cpp; declared here until its header carries it
 extern unsigned int commseTbl[];
+// sequence-load tables, defined by snddtbl.cpp and declared in sndSYS.CPP in the retail debug info
+extern SQ_LOAD *sqDataField[];
+extern char *playTypeTbl[];
+extern SQ_LOAD sqDataDungeon[];
+extern char dungeonPlayType[];
+extern SQ_LOAD sqDataTown[];
+extern SQ_LOAD sqDataDesktop[];
+extern SQ_LOAD sqDataEvent[];
+extern char eventPlayType[];
+extern SQ_LOAD sqDataToppage[];
+extern SQ_LOAD sqDataStream[];
+extern SQ_LOAD sqDataTitle[];
 
 #endif // SNDSYS_H
