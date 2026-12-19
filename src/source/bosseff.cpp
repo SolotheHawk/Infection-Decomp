@@ -1537,15 +1537,175 @@ void ccBossEffMagicalBall::InitData( float ran, float *Setpos, ccBossBlur *pblur
 ccBossEffMagicalBall::Draw
 ================
 */
-#ifdef NON_MATCHING // 00467aa0 Draw__20ccBossEffMagicalBallFv
+#ifdef NON_MATCHING // 00467aa0 Draw__20ccBossEffMagicalBallFv OPEN: 129 of 568 words, register/schedule: trans lands in $f0 not $f1, and the EntryFlash float arguments schedule one nop later
 void ccBossEffMagicalBall::Draw()
 {
-    ccParticleGenerator *gp;                 // v0
-    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
-    float trans;                             // sp+80
-    int n;                                   // s0
-    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
-    // TODO
+    ccParticleGenerator *gp;
+    float trans;
+    int n;
+
+    switch ( EffMode )
+    {
+    case 1:
+            if ( EffCmp )
+            {
+                EffCmp->SetMatrix_PosRotXYZScale( Pos, Rot, Scale );
+                EffCmp->SetTransparency( Transparency );
+            }
+            if ( EffAnm )
+            {
+                EffAnm->SetMatrix_PosRotXYZScale( Pos, Rot, Scale );
+                EffAnm->localtp = Transparency;
+            }
+            if ( ScalePoint == 0.0f )
+            {
+                ccSeOnNote( 60, 32 );
+                ccSeOnNote( 56, 60 );
+            }
+            ScalePoint += 1.5f;
+        Scale[0] = ScalePoint;
+            Scale[1] = ScalePoint;
+            Scale[2] = ScalePoint;
+            if ( ScalePoint > MaxScale )
+            {
+                EffMode++;
+                Delay = 0;
+                MissileSmokeGenerator[12].gLife = 150;
+                MissileSmokeGenerator[10].gLife = 120;
+                gp = new ccParticleGenerator( &MissileSmokeGenerator[12], &MissileSmokeForceField[13], &MissileSmokeForceField[22], 0, 0 );
+                sceVu0CopyVector( gp->pos, Pos );
+                gp->SetDistSW( 0 );
+                startParticleGenerator( gp );
+                gp = new ccParticleGenerator( &MissileSmokeGenerator[12], &MissileSmokeForceField[13], &MissileSmokeForceField[23], 0, 0 );
+                sceVu0CopyVector( gp->pos, Pos );
+                gp->SetDistSW( 0 );
+                startParticleGenerator( gp );
+                for ( n = 0; n < NUM; n++ )
+                {
+                    Plasma_gp[n] = new ccParticleGenerator( &MissileSmokeGenerator[10], &MissileSmokeForceField[11], 0, 0, 0 );
+                    Plasma_gp[n]->SyncPos( PlaPos[n] );
+                    Plasma_gp[n]->SetDistSW( 0 );
+                    startParticleGenerator( Plasma_gp[n] );
+                    Plasma_gp2[n] = new ccParticleGenerator( &MissileSmokeGenerator[10], &MissileSmokeForceField[11], 0, 0, 0 );
+                    Plasma_gp2[n]->SyncPos( PlaPos2[n] );
+                    Plasma_gp2[n]->SetDistSW( 0 );
+                    startParticleGenerator( Plasma_gp2[n] );
+                }
+            }
+    
+        break;
+    case 2:
+            Delay++;
+            if ( Delay < 120 )
+            {
+                if ( Delay % 6 == 0 )
+                {
+                    ccSeOnNote( 229, 60 );
+                }
+                DrawPlasma();
+            }
+            if ( Delay == 120 )
+            {
+                gp = new ccParticleGenerator( &MissileSmokeGenerator[14], &MissileSmokeForceField[14], &MissileSmokeForceField[22], 0, 0 );
+                sceVu0CopyVector( gp->pos, Pos );
+                gp->SetDistSW( 0 );
+                startParticleGenerator( gp );
+            }
+            if ( Delay == 150 )
+            {
+                EffMode++;
+                Delay = 0;
+                BlurDelay = 80;
+            }
+    
+        break;
+    case 3:
+            if ( Delay++ == BlurDelay )
+            {
+                if ( blur )
+                {
+                    ccSetBossBlurColor( blur, 0x30808080 );
+                    ccSetBossBlurScale( blur, 1.0f );
+                }
+                if ( m_cbFunc )
+                {
+                    m_cbFunc( Pos, 2 );
+                }
+                m_bEnabled = 0;
+            }
+            if ( Delay > 20 )
+            {
+                trans = EffAnm->localtp - 0.05f;
+                if ( trans < 0.0f )
+                {
+                    trans = 0.0f;
+                }
+                EffAnm->localtp = trans;
+                if ( blur )
+                {
+                    DePoint = BlurDelay - Delay;
+                    if ( DePoint > 20 )
+                    {
+                        ccSetBossBlurScale( blur, (float)DePoint * 0.001f + 1.0f );
+                    }
+                    else
+                    {
+                        ABGR -= 0x2000000;
+                        ccSetBossBlurColor( blur, ABGR );
+                    }
+                }
+            }
+            if ( Delay == 35 )
+            {
+                ccSeOnNote( 35, 60 );
+            }
+            if ( Delay == 30 )
+            {
+                if ( m_cbFunc )
+                {
+                    m_cbFunc( Pos, 1 );
+                }
+                ccSeOnNote( 40, 60 );
+            }
+            if ( Delay == 30 )
+            {
+                ccSeOnNote( 39, 60 );
+            }
+            if ( Delay == 20 )
+            {
+                ccSeOn( 8 );
+                ccSeOnNote( 39, 60 );
+                if ( m_cbFunc )
+                {
+                    m_cbFunc( Pos, 3 );
+                }
+                if ( blur )
+                {
+                    ccSetBossBlurScale( blur, 1.06f );
+                    ABGR = 0x60808080;
+                    ccSetBossBlurColor( blur, ABGR );
+                }
+                scFadeDef->EntryFlash( 5, 0x50ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                gp = new ccParticleGenerator( &MissileSmokeGenerator[15], &MissileSmokeForceField[15], &MissileSmokeForceField[22], 0, 0 );
+                sceVu0CopyVector( gp->pos, Pos );
+                gp->SetDistSW( 0 );
+                startParticleGenerator( gp );
+                gp = new ccParticleGenerator( &MissileSmokeGenerator[15], &MissileSmokeForceField[15], &MissileSmokeForceField[23], 0, 0 );
+                sceVu0CopyVector( gp->pos, Pos );
+                gp->SetDistSW( 0 );
+                startParticleGenerator( gp );
+                gp = new ccParticleGenerator( &MissileSmokeGenerator[16], &MissileSmokeForceField[15], 0, 0, 0 );
+                sceVu0CopyVector( gp->pos, Pos );
+                gp->SetDistSW( 0 );
+                startParticleGenerator( gp );
+            }
+    
+        break;
+    }
+    if ( EffAnm )
+    {
+        EffAnm->Draw();
+    }
 }
 #endif
 
