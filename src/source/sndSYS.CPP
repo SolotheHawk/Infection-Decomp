@@ -45,6 +45,12 @@ static int rpcInit2();
 static int rpcInit3();
 static void spuInit();
 static int ccSetCSL();
+
+// invented name: inline helper over gCd2 (retail computes the buffer addresses before the client)
+static inline int ccSndCallRpc2( unsigned int command, int mode, void *sendBuf, int sendSize, void *recvBuf, int recvSize )
+{
+    return sceSifCallRpc( &gCd2, command, mode, sendBuf, sendSize, recvBuf, recvSize, 0, 0 );
+}
 static void main_loop( int iopMSINBuffAddr );
 static void sqStatusGet();
 static int ccTransToIOP( void *iopAddr, void *eeAddr, int size );
@@ -876,17 +882,74 @@ static int rpcInit2()
 ccSndCmd3
 ================
 */
-#ifdef NON_MATCHING // 00183190 ccSndCmd3__Fii OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 121 words
 int ccSndCmd3( int command, int data )
 {
-    int waitCnt;
     int test;
+    int waitCnt;
     int sifCheck;
     int mode;
     int rsize;
-    // TODO
+
+    rsize = 0;
+    waitCnt = 0;
+    if ( ccSnd->loadFlag != 0 )
+    {
+        return -1;
+    }
+    if ( ccSnd->rpcCmd3 == 1 )
+    {
+        return -1;
+    }
+    if ( sifFlag < 0 )
+    {
+        sifFlag = 0;
+        return -1;
+    }
+    ccSnd->rpcCmd3 = 1;
+    mode = 1;
+    if ( command & 0x8000 )
+    {
+        rsize = 64;
+    }
+    if ( command == 0x80c0 )
+    {
+        rsize = 96;
+    }
+    if ( command & 0x1000 )
+    {
+        ccSndCallRpc2( command, mode, (void *)data, 64, sbuff2, rsize );
+    }
+    else
+    {
+        sbuff2[0] = data;
+        test = ccSndCallRpc2( command, mode, sbuff2, 16, sbuff2, rsize );
+    }
+    cmdBuff[cmdNum] = command;
+    cmdNum = cmdNum + 1;
+    if ( cmdNum > 15 )
+    {
+        cmdNum = 0;
+    }
+    if ( test < 0 )
+    {
+        sifRpcFalse = 1;
+        return -1;
+    }
+    while ( 1 )
+    {
+        sifFlag = -1;
+        sifCheck = sceSifCheckStatRpc( &gCd2 );
+        if ( sifCheck == 0 )
+        {
+            sifFlag = 0;
+            break;
+        }
+        waitCnt++;
+    }
+    ccSnd->rpcCmd3 = 0;
+    cmdOld = command;
+    return sbuff2[0];
 }
-#endif
 
 /*
 ================
