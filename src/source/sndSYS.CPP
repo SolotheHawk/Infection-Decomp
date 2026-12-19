@@ -146,7 +146,6 @@ ccSound::ccSound()
 ccSoundMain
 ================
 */
-#ifdef NON_MATCHING // 00181010 ccSoundMain__FPv OPEN: 2 of 94 words, register/schedule: ccSnd load and li a1,1 swapped before outputMode store
 void ccSoundMain( void *data )
 {
     ccSound *snd;
@@ -192,7 +191,6 @@ void ccSoundMain( void *data )
         }
     }
 }
-#endif
 
 /*
 ================
