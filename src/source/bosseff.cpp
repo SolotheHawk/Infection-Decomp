@@ -7924,42 +7924,288 @@ void ccBossEffPhantom::ChangePtclGenerator()
 }
 #endif
 
+// invented: the debug info records no locals for the loop; retail loads the table pointer as an argument
+inline void ccBossEffPhantom::InitFall( ELEMENT_T *tbl )
+{
+    int i;
+
+    for ( i = 0; i < 14; i++ )
+    {
+        ccVu0ClearVector( tbl->velocity );
+        tbl->velocity[2] = -100.0f;
+        tbl->interval = i / 2 * 5;
+        tbl->status = 3;
+        tbl->colorIndex = i & 7;
+        tbl++;
+    }
+}
+
 /*
 ================
 ccBossEffPhantom::Draw
 ================
 */
-#ifdef NON_MATCHING // 00477690 Draw__16ccBossEffPhantomFv
 void ccBossEffPhantom::Draw()
 {
-    float r[4];                              // sp+416
-    int i;                                   // a2
-    int fallNum;                             // a1
-    float posP[4];                           // sp+400
-    float offset[4];                         // sp+384
-    float mat[4][4];                         // sp+320
-    float v[4];                              // sp+304
-    int bAllEnd;                             // s4
-    float spd[4];                            // sp+288
-    int idTbl[8];                            // sp+256
-    ccEffectElement *eff;                    // v0
-    int cnt;                                 // s3
-    float param[4];                          // sp+240
-    float dirc[4];                           // sp+224
-    float s;                                 // $f20
-    // ccEff *eff;                              // s1 (listed again: an inner block's local of the same name)
-    float camView[4];                        // sp+208
-    ccBossCam *cam;                          // s3
-    // float posP[4];                           // sp+192 (listed again: an inner block's local of the same name)
-    // float offset[4];                         // sp+176 (listed again: an inner block's local of the same name)
-    // float mat[4][4];                         // sp+112 (listed again: an inner block's local of the same name)
-    float vR;                                // sp+432
-    int tblNum;                              // s2
-    float radius;                            // $f20
-    ELEMENT_T *tbl;                          // s1
-    // TODO
+    ELEMENT_T *tbl;
+    float radius;
+    int tblNum;
+    float mat[4][4];
+    float offset[4];
+    float posP[4];
+    ccBossCam *cam;
+    float camView[4];
+
+    tbl = m_elements;
+    radius = m_radius;
+    tblNum = 8;
+    cam = cmn_bossCam;
+    sceVu0CopyVector( camView, m_pos );
+    sceVu0CopyVector( posP, m_posP );
+    switch ( m_actProccess )
+    {
+    case 0:
+        if ( m_actCount++ > 30 )
+        {
+            m_actCount = 0;
+            m_actProccess++;
+        }
+        if ( cam )
+        {
+            cam->SetFreeCamPosView( m_camPos, camView );
+        }
+        break;
+    case 1:
+    case 2:
+        while ( tblNum-- )
+        {
+            sceVu0UnitMatrix( mat );
+            ccVu0ClearVector( offset );
+            sceVu0RotMatrixZ( mat, mat, tbl->rot );
+            offset[0] = radius;
+            sceVu0ApplyMatrix( offset, mat, offset );
+            sceVu0AddVector( tbl->pos, posP, offset );
+            ccTransPosP2W( tbl->pos, tbl->pos );
+            tbl->rot += 0.05235988f;
+            if ( tbl->rot > PI )
+            {
+                tbl->rot -= 6.2831855f;
+            }
+            tbl++;
+        }
+        m_posP[2] += 66.666664f;
+        if ( m_actProccess == 1 && m_posP[2] > 2000.0f )
+        {
+            m_actProccess++;
+        }
+        else if ( m_actProccess == 2 )
+        {
+            m_radius -= ELEMENT_RADIUS / 60.0f;
+            if ( m_radius < 0.0f )
+            {
+                m_radius = 0.0f;
+                m_actProccess++;
+                m_camPos[2] = 5000.0f;
+            }
+        }
+        ccTransPosP2W( m_pos, m_posP );
+        if ( m_actProccess == 2 && m_pos[2] > 2000.0f )
+        {
+            m_camPos[2] = 2500.0f;
+            camView[2] -= 200.0f;
+        }
+        if ( cam )
+        {
+            cam->SetFreeCamPosView( m_camPos, camView );
+        }
+        break;
+    case 3:
+        {
+            float dirc[4];
+            float param[4];
+            float s;
+            ccEff *eff;
+
+            eff = m_corona;
+            eff->scaleX = eff->scaleY = m_scale;
+            eff->SetRenderState( S_ZENABLE, 0 );
+            eff->color = 0x80e0ffff;
+            eff->Draw( m_pos, 0 );
+            s = m_scale;
+            s -= 100.0f;
+            if ( s < 0.0f )
+            {
+                ccVu0ClearVector( dirc );
+                param[0] = 0.0f;
+                param[1] = 0.6666667f;
+                param[2] = 10.0f;
+                s = 0.0f;
+                ccBossEffAutoSamonRingCreate( m_pos, dirc, param, 195 );
+                InitRadiateParam();
+                m_actCount = 0;
+                m_actProccess++;
+        }
+        m_scale = s;
+        }
+        break;
+    case 4:
+        {
+            int cnt;
+
+            cnt = m_radiateTime;
+            if ( cnt )
+            {
+                cnt--;
+                tblNum = 14;
+                while ( tblNum-- )
+                {
+                    ccTransPosW2P( posP, tbl->pos );
+                    sceVu0AddVector( posP, posP, tbl->velocity );
+                    ccTransPosP2W( tbl->pos, posP );
+                    tbl++;
+                }
+        }
+        else
+        {
+            if ( m_actCount++ == 30 )
+            {
+                InitFall( m_elements );
+                ChangePtclGenerator();
+                m_actCount = 0;
+                m_actProccess++;
+            }
+        }
+        m_radiateTime = cnt;
+        }
+        break;
+    case 5:
+        {
+            ccEffectElement *eff;
+            int idTbl[8] = { 2, 1, 0, 3, 4, 5, 1, 2 };
+            float spd[4];
+            int bAllEnd;
+            float v[4];
+
+            bAllEnd = 1;
+            ccVu0ClearVector( spd );
+            tblNum = 14;
+            while ( tblNum-- )
+            {
+                if ( tbl->status == 3 && tbl->interval-- == 0 )
+                {
+                    tbl->status = 2;
+                }
+                else if ( tbl->status == 2 )
+                {
+                    ccTransPosW2P( posP, tbl->pos );
+                    sceVu0AddVector( posP, posP, tbl->velocity );
+                    ccTransPosP2W( tbl->pos, posP );
+                    tbl->velocity[2] -= 5.0f;
+                    if ( posP[2] < 0.0f )
+                    {
+                        eff = effExplode3( tbl->pos, spd, 1.0f, idTbl[tbl->colorIndex] );
+                        if ( eff )
+                        {
+                            eff->SetScaleAnm( 1.0f, 4.0f, 15.0f );
+                        }
+                        ccSeOnNote( 35, 55 );
+                        ccSeOn( 40 );
+                        if ( tbl->gp )
+                        {
+                            tbl->gp->ParticleDelete();
+                        }
+                        tbl->status = 5;
+                        if ( cam )
+                        {
+                            v[0] = 30.0f;
+                            v[1] = 15.0f;
+                            v[2] = 20.0f;
+                            v[3] = 1.0f;
+                            cam->QuakeCam( v );
+                        }
+                    }
+                }
+                if ( tbl->status != 5 )
+                {
+                    bAllEnd = 0;
+                }
+                tbl++;
+        }
+        switch ( m_actCount++ )
+        {
+        case 11:
+        case 20:
+        case 23:
+        case 27:
+            ccSeOn( 57 );
+            break;
+        }
+        if ( cam )
+        {
+            camView[2] -= 200.0f;
+            cam->SetFreeCamPosView( m_camPos, camView );
+        }
+        m_pos[2] -= 100.0f;
+        if ( m_elements[0].pos[2] < 1000.0f )
+        {
+            float mat[4][4];
+            float offset[4];
+            float posP[4];
+
+            m_camPos[2] = 100.0f;
+            m_pos[2] = 200.0f;
+            ccVu0ClearVector( offset );
+            sceVu0UnitMatrix( mat );
+            ccTransPosW2P( posP, m_basePos );
+            offset[0] = 1000.0f;
+            sceVu0RotMatrixZ( mat, mat, m_camDirc );
+            sceVu0ApplyMatrix( offset, mat, offset );
+            sceVu0AddVector( m_camPos, posP, offset );
+            ccTransPosP2W( m_camPos, m_camPos );
+            m_camPos[2] = 100.0f;
+            m_pos[2] = 300.0f;
+        }
+        if ( m_firstExplodeFlag == 0 )
+        {
+            float r[4];
+            int fallNum;
+            int i;
+
+            fallNum = 0;
+            tbl = m_elements;
+            for ( i = 0; i < 14; i++ )
+            {
+                if ( tbl->status == 5 )
+                {
+                    fallNum++;
+                }
+                tbl++;
+            }
+            if ( fallNum >= 3 )
+            {
+                ccVu0ClearVector( r );
+                r[1] = DEG2RAD( -16384 );
+                effRadiateSomething2( m_pos, r, 45.0f, 4, 16 );
+                ccBossEffExplode2Create( m_basePos );
+                m_firstExplodeFlag = 1;
+            }
+        }
+        if ( bAllEnd )
+        {
+            m_actCount = 0;
+            m_actProccess++;
+        }
+        }
+        break;
+    case 6:
+        if ( m_actCount++ == 25 )
+        {
+            cam->SetMode( 6, 0.0f, 0, 0 );
+            m_bEnabled = 0;
+        }
+        break;
+    }
 }
-#endif
 
 // invented: retail has no out-of-line copy; the particle burst starts from the constructor
 inline ccBossEffEruption::ccBossEffEruption( float *pos, short tex )

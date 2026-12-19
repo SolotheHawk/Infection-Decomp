@@ -628,6 +628,7 @@ public:
     ccBossEffPhantom( float *pos, float dirc );
     void InitRadiateParam();
     void ChangePtclGenerator();
+    void InitFall( ELEMENT_T *tbl ); // invented: loop of Draw case 4, no locals recorded
 
     ccEff *m_corona;                             // 0x10
     ELEMENT_T m_elements[14];                    // 0x20
