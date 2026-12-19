@@ -449,13 +449,13 @@ ccStream::GetSubstAdrsF
 */
 void *ccStream::GetSubstAdrsF( char const *name, int f )
 {
-    unsigned int l_chunkIndexNum;
-    unsigned int l_chunkIndexNum;
-    ccChunkIndex *l_chunkIndex;
-    ccAnmIndex *l_anmIndex;
-    unsigned int i;
-    ccChunkIndex *index;
-    ccSearchChunkName tmp;
+    unsigned int l_chunkIndexNum;            // s0
+    ccChunkIndex *l_chunkIndex;              // s1
+    ccAnmIndex *l_anmIndex;                  // s6
+    unsigned int i;                          // s2
+    ccChunkIndex *index;                     // v0
+    ccSearchChunkName tmp;                   // sp+128
+
     l_chunkIndexNum = chunkIndexNum;
     l_chunkIndex = chunkIndex;
     l_anmIndex = anmIndex;
