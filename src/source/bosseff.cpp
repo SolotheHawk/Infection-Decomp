@@ -1577,17 +1577,111 @@ ccBossEffMeteoriteMissile::~ccBossEffMeteoriteMissile()
 ccBossEffMeteoriteMissile::ccBossEffMeteoriteMissile
 ================
 */
-#ifdef NON_MATCHING // 00464ed0 __ct__25ccBossEffMeteoriteMissileFPA4_ffiiPFPf_iP9ccBossCam
 ccBossEffMeteoriteMissile::ccBossEffMeteoriteMissile( float (*POS)[4], float range, int IN, int OUT, int (*func)(float *), ccBossCam *Cam )
 {
-    float Xrot;                              // $f20
-    float rndRange;                          // $f20
-    float mat[4][4];                         // sp+80
-    int no;                                  // s0
-    char *CMPSTR;                            // v0
-    // TODO
+    char *CMPSTR = 0; // the debug info records it; nothing reads it
+    int no;
+    float mat[4][4];
+    float rndRange;
+    float Xrot;
+
+    t = 0;
+    EnyFlg = 0;
+    Enyint = 0;
+    bossCam = Cam;
+    m_cbFunc = func;
+    EffEobj = 0;
+    EffAnm = 0;
+    EffCmp = 0;
+    Transparency = 1.0f;
+    ccVu0ClearVector( Scale );
+    ccVu0ClearVector( Rot );
+    sceVu0CopyVector( Pos, POS[0] );
+    INnum = IN;
+    OUTnum = OUT;
+    End = new float[INnum][4];
+    rndRange = 0.5f;
+    for ( no = 0; no < INnum; no++ )
+    {
+        sceVu0UnitMatrix( mat );
+        ccVu0ClearVector( End[no] );
+        sceVu0RotMatrixZ( mat, mat, ccRandF( 3.14f ) );
+        End[no][1] = range * ( 1.0f - rndRange ) + ccRandF( range * rndRange );
+        End[no][1] = fabs( End[no][1] );
+        sceVu0ApplyMatrix( End[no], mat, End[no] );
+    }
+    Start = new float[INnum][4];
+    Pos2 = new float[INnum][4];
+    Pos3 = new float[INnum][4];
+    Xrot = PI * -0.8125f;
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixX( mat, mat, Xrot );
+    for ( no = 0; no < INnum; no++ )
+    {
+        ccVu0ClearVector( Start[no] );
+        ccVu0ClearVector( Pos2[no] );
+        ccVu0ClearVector( Pos3[no] );
+        Start[no][1] = -500.0f;
+        Pos2[no][1] = -500.0f;
+        Pos3[no][1] = -500.0f;
+        sceVu0ApplyMatrix( Start[no], mat, Start[no] );
+        sceVu0ApplyMatrix( Pos2[no], mat, Pos2[no] );
+        sceVu0ApplyMatrix( Pos3[no], mat, Pos3[no] );
+        sceVu0AddVector( Pos3[no], End[no], Pos3[no] );
+        sceVu0AddVector( Pos2[no], Pos3[no], Pos2[no] );
+        sceVu0AddVector( Pos2[no], Pos3[no], Pos2[no] );
+        sceVu0AddVector( Start[no], Pos2[no], Start[no] );
+    }
+    t = new float[INnum];
+    Time = new float[INnum];
+    for ( no = 0; no < INnum; no++ )
+    {
+        t[no] = ccRandF( 0.03f );
+        t[no] = 0.03f + fabs( t[no] );
+        Time[no] = 0.0f;
+    }
+    Effccsc = ccStream::GetCCSAdrs( "particle" );
+    EffAnm = new ccAnm[INnum];
+    for ( no = 0; no < INnum; no++ )
+    {
+        EffAnm[no].SetAnm( Effccsc, "ANM_x300", 0 );
+    }
+    m_bEnabled = 1;
+    QuakeVector[0] = 30.0f;
+    QuakeVector[1] = 40.0f;
+    QuakeVector[2] = 50.0f;
+    NowPos = new float[INnum][4];
+    for ( no = 0; no < INnum; no++ )
+    {
+        Pgptemp[no] = 0;
+        Pgptemp2[no] = 0;
+        Pgptemp3[no] = 0;
+    }
+    for ( no = 0; no < INnum; no++ )
+    {
+        Pgptemp2[no] = new ccParticleGenerator( &MissileSmokeGenerator[6], &MissileSmokeForceField[5], 0, 0, 0 );
+        Pgptemp2[no]->SyncPos( NowPos[no] );
+        if ( Pgptemp2[no] )
+        {
+            Pgptemp2[no]->distSW = 0;
+        }
+        startParticleGenerator( Pgptemp2[no] );
+        Pgptemp[no] = new ccParticleGenerator( &MissileSmokeGenerator[7], &MissileSmokeForceField[6], 0, 0, 0 );
+        Pgptemp[no]->SyncPos( NowPos[no] );
+        if ( Pgptemp[no] )
+        {
+            Pgptemp[no]->distSW = 0;
+        }
+        startParticleGenerator( Pgptemp[no] );
+    }
+    EnyFlg = new unsigned char[INnum];
+    Enyint = new int[INnum];
+    for ( no = 0; no < INnum; no++ )
+    {
+        EnyFlg[no] = 0;
+        Enyint[no] = 0;
+    }
 }
-#endif
 
 /*
 ================
