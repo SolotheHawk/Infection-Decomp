@@ -21,6 +21,11 @@ static int sbuff[16];
 static sceSifDmaData transData;
 static int seNum;
 static int sifDmaFalse;
+static int cmdOld;
+static int sifFlag;
+static int sifRpcFalse;
+static int cmdNum;
+static int cmdBuff[16];
 static int loopid;
 static int loopFlag;
 static _sif_client_data gCd;
@@ -40,6 +45,7 @@ static int rpcInit3();
 static void spuInit();
 static int ccSetCSL();
 static void main_loop( int iopMSINBuffAddr );
+static void sqStatusGet();
 static int ccTransToIOP( void *iopAddr, void *eeAddr, int size );
 
 /*
@@ -709,14 +715,75 @@ void ccSndSysWait()
 ccSoundRpc
 ================
 */
-#ifdef NON_MATCHING // 00182dc0 ccSoundRpc__FPv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 125 words
 void ccSoundRpc( void *data )
 {
     ccTscb *tsm;
     int i;
-    // TODO
+
+    tsm = (ccTscb *)data;
+    tsm->name = "SND_RPC";
+    tsm->mask |= 3;
+    sqStFlag = 0;
+    voiceStFlag = 0;
+    while ( !ccSnd->standby )
+    {
+        tsm->Breath( 1 );
+    }
+    cmdOld = -1;
+    sifFlag = 0;
+    sifRpcFalse = 0;
+    sceSifInitRpc( 0 );
+    cmdNum = 0;
+    while ( 1 )
+    {
+        tsm->Breath( 1 );
+        for ( i = 0; i < 16; i++ )
+        {
+            cmdBuff[i] = -1;
+        }
+        cmdNum = 0;
+        if ( sqStFlag )
+        {
+            sqStatusGet();
+        }
+        if ( voiceStFlag )
+        {
+            ccSndGetStatus();
+        }
+        if ( !ccSnd->bgmStopFlag && ccSnd->gameStart )
+        {
+            ccSnd->bgmChange();
+            ccSnd->ccFade();
+        }
+        if ( !ccSnd->gameStart )
+        {
+            ccSnd->ccSceneFade();
+        }
+        if ( ccSnd->gateHackFlag )
+        {
+            ccSndGateHackCtrl();
+        }
+        if ( ccSnd->gameStart )
+        {
+            if ( game->area == 1 || game->area == 2 )
+            {
+                skillVoicePlay();
+            }
+        }
+        if ( ccSnd->bgmWavFlag )
+        {
+            wavPlay();
+        }
+        evVoicePlay();
+        ccSndChangeOption();
+        ccSnd->sdCommand();
+        if ( ccSnd->soundOffFlag )
+        {
+            ccSndCmd( 0x140, 0 );
+            ccSnd->soundOffFlag = 0;
+        }
+    }
 }
-#endif
 
 /*
 ================
