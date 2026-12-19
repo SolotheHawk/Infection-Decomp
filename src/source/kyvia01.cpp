@@ -1106,7 +1106,6 @@ void ccBossKyvia01::HandAtk()
 ccBossKyvia01::LightAtk
 ================
 */
-#ifdef NON_MATCHING // 004bc340 LightAtk__13ccBossKyvia01Fv OPEN: 20 of 2753 words, register/schedule: SplinePoint cube t*t*t multiplies operands as t*(t*t) (mul.s f4,f1,f5 vs f5,f1)
 void ccBossKyvia01::LightAtk()
 {
     ccParticleGenerator *gp;
@@ -1304,7 +1303,7 @@ void ccBossKyvia01::LightAtk()
                 ch = ccPartyManager.memberChar[i];
                 if ( ccCheckTarget( ch ) && ch->HP > 0 )
                 {
-                    this->gp = new ccParticleGenerator( &KyviaGenerator[3], &KyviaGeneratorForceField[12], &KyviaGeneratorForceField[3], 0, 0 );
+                    this->gp = new ccParticleGenerator( &KyviaGenerator[3], &KyviaGeneratorForceField[12], &KyviaGeneratorForceField[4], 0, 0 );
                     sceVu0CopyVector( this->gp->pos, LBpos[i] );
                     startParticleGenerator( this->gp );
                 }
@@ -1351,7 +1350,6 @@ void ccBossKyvia01::LightAtk()
         break;
     }
 }
-#endif
 
 /*
 ================

@@ -1204,7 +1204,6 @@ void ccBossKyvia02::HandAtk()
 ccBossKyvia02::LightAtk
 ================
 */
-#ifdef NON_MATCHING // 004c31c0 LightAtk__13ccBossKyvia02Fv OPEN: 18 of 2765 words, register/schedule: SplinePoint cube t*t*t multiply operand order
 void ccBossKyvia02::LightAtk()
 {
     ccParticleGenerator *gp;
@@ -1452,7 +1451,6 @@ void ccBossKyvia02::LightAtk()
         break;
     }
 }
-#endif
 
 /*
 ================
