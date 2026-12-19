@@ -1554,21 +1554,91 @@ void ccBossEffMagicalBall::Draw()
 ccBossEffMagicalBall::DrawPlasma
 ================
 */
-#ifdef NON_MATCHING // 00468380 DrawPlasma__20ccBossEffMagicalBallFv
 void ccBossEffMagicalBall::DrawPlasma()
 {
-    int nrot;                                // a1
-    float Mat2[4][4];                        // sp+176
-    float Mat[4][4];                         // sp+112
-    float PlPos2[4];                         // sp+96
-    float Dammy[4];                          // sp+80
-    float SubScale[4];                       // sp+64
-    float PlPos[4];                          // sp+48
-    int c;                                   // v1
-    int n;                                   // s0
-    // TODO
+    int n;
+    int c;
+    float PlPos[4];
+    float SubScale[4];
+    float Dammy[4];
+    float PlPos2[4];
+    float Mat[4][4];
+    float Mat2[4][4];
+    int nrot;
+
+    SubScale[0] = 2.0f;
+    SubScale[1] = 2.0f;
+    SubScale[2] = 1.0f;
+    ccVu0ClearVector( Dammy );
+    sceVu0UnitMatrix( Mat );
+    for ( n = 0; n < NUM; n++ )
+    {
+        if ( time[n] >= 0.0f )
+        {
+            if ( time[n] > 1.0f )
+            {
+                time[n] = 0.0f;
+                Mode[n]++;
+            }
+            c = Mode[n];
+            switch ( c )
+            {
+            case 1:
+                Spline( PlPos, SBpoint3[n], SBpoint3[n], SBpoint2[n], SBpoint1[n], time[n] );
+                break;
+            case 2:
+                Spline( PlPos, SBpoint3[n], SBpoint2[n], SBpoint1[n], Dammy, time[n] );
+                break;
+            case 3:
+                Spline( PlPos, SBpoint2[n], SBpoint1[n], Dammy, Dammy, time[n] );
+                break;
+            case 4:
+                if ( n != 0 && n % 3 == 0 && m_cbFunc )
+                {
+                    m_cbFunc( Pos, 0 );
+                }
+                Mode[n] = 0;
+                SBpoint1[n][3] = 1.0f;
+                SBpoint2[n][3] = 1.0f;
+                SBpoint3[n][3] = 1.0f;
+                SetT[n] -= TempT[n];
+                break;
+            }
+            if ( SetT[n] < 0.0f )
+            {
+                SetT[n] = 1.0f;
+            }
+            sceVu0CopyVector( PlPos2, PlPos );
+            sceVu0UnitMatrix( Mat );
+            sceVu0RotMatrixX( Mat, Mat, Rot[0] );
+            sceVu0RotMatrixY( Mat, Mat, Rot[1] );
+            sceVu0RotMatrixZ( Mat, Mat, Rot[2] );
+            sceVu0RotMatrixX( Mat2, Mat, -PI );
+            sceVu0ApplyMatrix( PlPos, Mat, PlPos );
+            sceVu0ApplyMatrix( PlPos2, Mat2, PlPos2 );
+            sceVu0AddVector( PlaPos[n], Pos, PlPos );
+            sceVu0AddVector( PlaPos2[n], Pos, PlPos2 );
+        }
+        time[n] += 0.2f;
+    }
+    Count++;
+    if ( Count % 30 == 0 )
+    {
+        CFLG = -CFLG;
+    }
+    for ( nrot = 0; nrot < 3; nrot++ )
+    {
+        Rot[nrot] += 0.03f;
+        if ( Rot[nrot] > PI )
+        {
+            Rot[nrot] -= PI * 2.0f;
+        }
+        if ( Rot[nrot] < -PI )
+        {
+            Rot[nrot] += PI * 2.0f;
+        }
+    }
 }
-#endif
 
 /*
 ================
