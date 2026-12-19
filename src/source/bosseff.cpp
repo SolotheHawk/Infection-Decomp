@@ -3361,7 +3361,7 @@ void ccBossEffCinemaFade::SetupSkillName( CINEMASKILLNAME_T *c )
 ccBossEffCinemaFade::CinemaOn
 ================
 */
-#ifdef NON_MATCHING // 0046a9b0 CinemaOn__19ccBossEffCinemaFadeFi
+#ifdef NON_MATCHING // 0046a9b0 CinemaOn__19ccBossEffCinemaFadeFi OPEN: 27 of 47 words, control flow: the compare chain of the mode test lays out its branches differently (retail slti into v1, compiled into at)
 void ccBossEffCinemaFade::CinemaOn( int skillID )
 {
     CINEMASKILLNAME_T *c;
@@ -3404,7 +3404,7 @@ void ccBossEffCinemaFade::CinemaOff()
 ccBossEffCinemaFade::Init
 ================
 */
-#ifdef NON_MATCHING // 0046aa80 Init__19ccBossEffCinemaFadeFP13CinemaDataSet
+#ifdef NON_MATCHING // 0046aa80 Init__19ccBossEffCinemaFadeFP13CinemaDataSet OPEN: 10 of 102 words, register/schedule: retail loads the float constants for the first Entry call in the order 4400, 43c0, 4380, 4340 after the mov.s, compiled loads them before it (no uninit set fixes it), and one addu has its operands swapped
 void ccBossEffCinemaFade::Init( CinemaDataSet * )
 {
     int i;
@@ -5880,7 +5880,7 @@ void ccBossEffStarDustFlash::_Concentrate( ccBossEffStarDustFlash::STAR_T *star 
 ccBossEffStarDustFlash::_Birst
 ================
 */
-#ifdef NON_MATCHING // 00471600 _Birst__22ccBossEffStarDustFlashFv
+#ifdef NON_MATCHING // 00471600 _Birst__22ccBossEffStarDustFlashFv OPEN: 26 of 38 words, size: retail loads scFadeDef gp-relative after the float argument setup; compiled loads it later (an uninit set of 3 reduces it to 4 of 37 words, size still differs)
 void ccBossEffStarDustFlash::_Birst()
 {
     if ( m_actCount++ == 15 )
@@ -6697,10 +6697,12 @@ ccBossEffWave::~ccBossEffWave()
 ccBossEffWave::Draw
 ================
 */
-#ifdef NON_MATCHING // 00473a30 Draw__13ccBossEffWaveFv
+#ifdef NON_MATCHING // 00473a30 Draw__13ccBossEffWaveFv OPEN: 6 of 46 words, register/schedule: retail keeps anmEnd in s0 and the SetTransMatrix target in s1, compiled has them swapped
 void ccBossEffWave::Draw()
 {
-    int anmEnd = m_anmWave->AnimateForward();
+    int anmEnd;
+
+    anmEnd = m_anmWave->AnimateForward();
 
     m_anmWave->SetTransMatrix( m_pos );
     m_anmWave->Draw();
@@ -7533,6 +7535,8 @@ ccBossEffLaserRain::_Init
 void ccBossEffLaserRain::_Init( ccBossEffLaserRain::LASER_T *p )
 {
     float offset[4];
+    float dirc;
+    float radius;
     float tpos[4];
     float spP[4];
     float epP[4];
@@ -7547,27 +7551,17 @@ void ccBossEffLaserRain::_Init( ccBossEffLaserRain::LASER_T *p )
 
     sceVu0CopyVector( tpos, m_targetPos );
     ccVu0ClearVector( offset );
-    {
-        float dirc;
-        float radius;
-
-        radius = ccRandF( 2000.0f );
-        dirc = ccRandF( PI );
-        offset[0] = radius * cosf( dirc );
-        offset[1] = radius * sinf( dirc );
-        offset[2] = 1000.0f;
-    }
+    radius = ccRandF( 2000.0f );
+    dirc = ccRandF( PI );
+    offset[0] = radius * cosf( dirc );
+    offset[1] = radius * sinf( dirc );
+    offset[2] = 1000.0f;
     sceVu0AddVector( p->sp, tpos, offset );
-    {
-        float dirc;
-        float radius;
-
-        radius = ccRandF( 1000.0f );
-        dirc = ccRandF( PI );
-        offset[0] = radius * cosf( dirc );
-        offset[1] = radius * sinf( dirc );
-        offset[2] = 0.0f;
-    }
+    radius = ccRandF( 1000.0f );
+    dirc = ccRandF( PI );
+    offset[0] = radius * cosf( dirc );
+    offset[1] = radius * sinf( dirc );
+    offset[2] = 0.0f;
     sceVu0AddVector( p->ep, tpos, offset );
     ccTransPosW2P( spP, p->sp );
     ccTransPosW2P( epP, p->ep );
@@ -8288,7 +8282,7 @@ inline ccBossEffWaveShock::ccBossEffWaveShock( float *vp, float s )
 ccBossEffWaveShockCreate
 ================
 */
-#ifdef NON_MATCHING // 00478820 ccBossEffWaveShockCreate__FPfPff
+#ifdef NON_MATCHING // 00478820 ccBossEffWaveShockCreate__FPfPff OPEN: 115 of 188 words, inline/call set: retail frame is 96 against 80 and calls 16 functions against 13 (the Eruption constructor exists out of line and inlined)
 int ccBossEffWaveShockCreate( float *pos, float *, float scale )
 {
     ccSeOn3DNote( 36, pos, 60 );
@@ -8626,7 +8620,7 @@ inline ccBossEffLightBallShock::ccBossEffLightBallShock( float *vp )
 ccBossEffLightBallShockCreate
 ================
 */
-#ifdef NON_MATCHING // 00479dc0 ccBossEffLightBallShockCreate__FPf
+#ifdef NON_MATCHING // 00479dc0 ccBossEffLightBallShockCreate__FPf OPEN: 142 of 184 words, inline/call set: retail frame is 128 against 96 (the AutoSamonRing constructor exists out of line and inlined)
 int ccBossEffLightBallShockCreate( float *pos )
 {
     return ccBossEffEntry( new ccBossEffLightBallShock( pos ) );
@@ -8658,7 +8652,7 @@ int ccBossEffThunder3Create( float (*sp)[4], float (*ep)[4], float scale, int li
 ccBossEffPollenCreate
 ================
 */
-#ifdef NON_MATCHING // 0047a260 ccBossEffPollenCreate__FPf
+#ifdef NON_MATCHING // 0047a260 ccBossEffPollenCreate__FPf OPEN: 3 of 45 words, register/schedule: retail sets up a3 (the second force field) before a0 and a1 for the generator constructor call
 int ccBossEffPollenCreate( float *pos )
 {
     ccParticleForceFieldParam *ff;
