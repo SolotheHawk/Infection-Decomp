@@ -1634,47 +1634,12 @@ void ccSound::strSeEnd()
 ccSndGetStatus
 ================
 */
-#ifdef NON_MATCHING // 00184050 ccSndGetStatus__Fv OPEN: 71 of 79 words, control flow
 void ccSndGetStatus()
 {
-    char *src;                               // invented: the byte-copy cursors have no debug-info locals
-    char *dst;
-    int i;
-
     ccSndCmd3( 0x80c0, 0 );
-    src = (char *)sbuff2;
-    dst = (char *)&mStatus;
-    i = 24;
-    do
-    {
-        dst[ 0 ] = src[ 0 ];
-        dst[ 1 ] = src[ 1 ];
-        src += 2;
-        dst += 2;
-    } while ( --i > 0 );
-    src = (char *)sbuff2 + 48;
-    dst = (char *)&mStatus + 48;
-    i = 24;
-    do
-    {
-        dst[ 0 ] = src[ 0 ];
-        dst[ 1 ] = src[ 1 ];
-        src += 2;
-        dst += 2;
-    } while ( --i > 0 );
+    mStatus = *(SND_STATUS *)sbuff2;
     sSt = mStatus;
-    src = (char *)&mStatus + 48;
-    dst = (char *)&sSt + 48;
-    i = 24;
-    do
-    {
-        dst[ 0 ] = src[ 0 ];
-        dst[ 1 ] = src[ 1 ];
-        src += 2;
-        dst += 2;
-    } while ( --i > 0 );
 }
-#endif
 
 // __sinit_sndSYS.CPP: the compiler's static initializer for this unit's globals
 
