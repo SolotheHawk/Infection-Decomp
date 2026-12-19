@@ -499,6 +499,25 @@ found:
     *( (unsigned int *&)dst )++ = i;
 }
 
+// invented name: the controller table's slot for a local-controller number, adding the number if it's new
+static inline unsigned int ccAnmFindCntIndex( ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int key )
+{
+    unsigned int i;
+
+    for ( i = 0; i < num; i++ )
+    {
+        if ( tbl[ i ].lcnum == key )
+        {
+            goto found;
+        }
+    }
+    tbl[ i ].lcnum = key;
+    tbl[ i ].ctrl = 0;
+    num = i + 1;
+found:
+    return i;
+}
+
 // invented names: write a word or a float to the converted data and step past it
 static inline unsigned int ccAnmPutU32( unsigned char *&dst, unsigned int v )
 {
@@ -664,29 +683,14 @@ static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &da
 ConvALCNum_FsetMatCtrl
 ================
 */
-#ifdef NON_MATCHING // 00144d00 ConvALCNum_FsetMatCtrl__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUiUi OPEN: 76 of 101 words, control flow
+#ifdef NON_MATCHING // 00144d00 ConvALCNum_FsetMatCtrl__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUiUi OPEN: 16 of 97 words, register/schedule: retail keeps the table index in s4 and the second ReadU32 in s5 (ours swapped); the key sits in a1 and the scan pointer in a0 (ours a0, a1); count is an invented local (MATCH-PENDING if exact)
 static void ConvALCNum_FsetMatCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
 {
     ccAnmMatCtrl *ctrl;                      // s3
-    // the lookup key, index and count have no debug-info locals (inline helper): MATCH-PENDING
-    unsigned int key;
-    unsigned int i;
     unsigned int count;
+    unsigned int i;
 
-    key = ( readPtr->ReadU32() << 2 ) + 1;
-    for ( i = 0; i < num; i++ )
-    {
-        if ( tbl[ i ].lcnum == key )
-        {
-            break;
-        }
-    }
-    if ( i == num )
-    {
-        tbl[ i ].lcnum = key;
-        tbl[ i ].ctrl = 0;
-        num++;
-    }
+    i = ccAnmFindCntIndex( tbl, num, ( readPtr->ReadU32() << 2 ) + 1 );
 
     count = readPtr->ReadU32();
     ctrl = (ccAnmMatCtrl *)operator new( 16 );
