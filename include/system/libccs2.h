@@ -224,6 +224,22 @@ public:
     unsigned short overCheck;                    // 0x188
 };
 
+inline ccClump::ccClump( ccStream *ccsc, char const *name )
+{
+    Init( (ccClumpChunk *)ccsc->GetChunk( name ) );
+}
+
+inline ccEff::ccEff( ccStream *ccsc, char const *name, int fogSw )
+{
+    Init( (ccEffChunk *)ccsc->GetChunk( name ), fogSw );
+}
+
+inline ccObj::ccObj( ccStream *ccsc, char const *name )
+{
+    Init( (ccObjChunk *)ccsc->GetChunk( name ), 0, 0 );
+}
+
+
 enum ccAnmOption
 {
     HT_ENV_GLOBAL = 1195985921,

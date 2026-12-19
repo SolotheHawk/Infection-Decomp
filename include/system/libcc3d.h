@@ -406,6 +406,7 @@ public:
     // succession from the chunk its table names (bodies in libcc3d.cpp)
     ccObj() {}
     ccObj( ccObjChunk *chunk ) { Init( chunk, 0, 0 ); }
+    inline ccObj( class ccStream *ccsc, char const *name );
     ccObj( ccObj &src );
     ccObj( ccCoordChunk *own, ccObjChunk *chunk, ccCoord **boneObjTbl, unsigned int boneObjNum );
     void Init( ccObjChunk *chunk, ccCoord * *boneObjTbl, unsigned int boneObjNum );
@@ -504,6 +505,7 @@ public:
     // inline constructors (retail has no out-of-line copy; the clump-chunk one is expanded at each new)
     ccClump() {}
     ccClump( ccClumpChunk *chunk ) { Init( chunk ); }
+    inline ccClump( class ccStream *ccsc, char const *name );
     void SetHitMatrix( ccCoord *coord );
     void Init( ccClumpChunk *chunk );
     // invented name: hangs each node on the parent the chunk's table names, or on the clump (retail inlines
@@ -545,6 +547,7 @@ public:
     // inline constructors (retail has no out-of-line copy)
     ccEff() {}
     ccEff( ccEffChunk *chunk, int fogSw ) { Init( chunk, fogSw ); }
+    inline ccEff( class ccStream *ccsc, char const *name, int fogSw );
     void Draw( unsigned short patNum );
     void SetRenderState( CC_RENDER_STATE_TYPE state, int value );
     // invented name: the fog bit of the sprite's PRIM (retail inlines it in ccClump::SetFogSw)
