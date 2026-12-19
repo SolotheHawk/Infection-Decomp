@@ -1537,7 +1537,7 @@ void ccBossEffMagicalBall::InitData( float ran, float *Setpos, ccBossBlur *pblur
 ccBossEffMagicalBall::Draw
 ================
 */
-#ifdef NON_MATCHING // 00467aa0 Draw__20ccBossEffMagicalBallFv OPEN: 129 of 568 words, register/schedule: trans lands in $f0 not $f1, and the EntryFlash float arguments schedule one nop later
+#ifdef NON_MATCHING // 00467aa0 Draw__20ccBossEffMagicalBallFv OPEN: 124 of 568 words, register/schedule: the EntryFlash float arguments schedule one nop later (retail loads 512.0f between the 0.0f and its copy), every later word shifts by one
 void ccBossEffMagicalBall::Draw()
 {
     ccParticleGenerator *gp;
@@ -1635,7 +1635,8 @@ void ccBossEffMagicalBall::Draw()
             }
             if ( Delay > 20 )
             {
-                trans = EffAnm->localtp - 0.05f;
+                trans = EffAnm->localtp;
+                trans -= 0.05f;
                 if ( trans < 0.0f )
                 {
                     trans = 0.0f;
