@@ -4887,33 +4887,127 @@ ccBossEffThunder3::~ccBossEffThunder3()
 ccBossEffThunder3::Draw
 ================
 */
-#ifdef NON_MATCHING // 00471c40 Draw__17ccBossEffThunder3Fv
 void ccBossEffThunder3::Draw()
 {
-    float t;                                 // $f1
-    ccClump *bow;                            // s3
-    float transparency;                      // $f24
-    float scale;                             // $f23
-    float dist3D;                            // $f22
-    float dist;                              // $f20
-    float dircZ;                             // $f21
-    float tan;                               // $f20
-    CONNECTION_T *co;                        // s2
-    CONNECTION_T *nco;                       // s1
-    float tposP[4];                          // sp+272
-    float posP[4];                           // sp+256
-    float ep[4];                             // sp+240
-    float sp[4];                             // sp+224
-    float mat[4][4];                         // sp+160
-    float rotz;                              // sp+288
-    float o[4];                              // sp+144
-    float offset[4];                         // sp+128
-    int m;                                   // s1
-    int i;                                   // s0
-    CONNECTION_T *tbl;                       // v0
-    // TODO
+    int i;
+    int m;
+    CONNECTION_T *co;
+    float offset[4];
+    float o[4];
+    float rotz;
+    float mat[4][4];
+    float sp[4];
+    float ep[4];
+    float posP[4];
+    float tposP[4];
+    CONNECTION_T *nco;
+    float tan;
+    float dircZ;
+    float dist;
+    float dist3D;
+    float scale;
+    float transparency;
+    ccClump *bow;
+    float t;
+
+    co = m_coTbl;
+    transparency = m_transparency;
+    bow = &m_thunder;
+    sceVu0CopyVector( sp, m_sp );
+    sceVu0CopyVector( ep, m_ep );
+    if ( m_spSync )
+    {
+        sceVu0CopyVector( sp, *m_spSync );
+    }
+    if ( m_epSync )
+    {
+        sceVu0CopyVector( ep, *m_epSync );
+    }
+    m = m_tblNum;
+    ccTransPosW2P( posP, sp );
+    ccTransPosW2P( tposP, ep );
+    dist3D = ccGetDist3D( posP, tposP );
+    dist3D /= (float)m;
+    dircZ = ccGetDirc( posP, tposP );
+    tan = atan2f( posP[2] - tposP[2], ccGetDist( posP, tposP ) );
+    for ( i = 0; i < m; i++ )
+    {
+        ccVu0ClearVector( offset );
+        offset[0] = (float)i * dist3D;
+        ccVu0ClearVector( o );
+        o[1] = ccRandF( 200.0f );
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixX( mat, mat, ccRandF( PI ) );
+        sceVu0ApplyMatrix( o, mat, o );
+        sceVu0AddVector( offset, offset, o );
+        rotz = ccRandF( PI );
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixY( mat, mat, tan );
+        sceVu0RotMatrixZ( mat, mat, dircZ );
+        sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( co->pos, sp, offset );
+        co++;
+    }
+    sceVu0CopyVector( m_coTbl->pos, sp );
+    sceVu0CopyVector( m_coTbl[m_tblNum - 1].pos, ep );
+    co = m_coTbl;
+    nco = co + 1;
+    scale = m_scale;
+    for ( i = 0; i < m_anmIndex - 1; i++ )
+    {
+        ccTransPosW2P( posP, co->pos );
+        ccTransPosW2P( tposP, nco->pos );
+        dircZ = ccGetDirc( posP, tposP );
+        dist = ccGetDist( posP, tposP );
+        dist3D = ccGetDist3D( posP, tposP );
+        tan = atan2f( co->pos[2] - nco->pos[2], dist );
+        if ( tan < -PI )
+        {
+            tan += PI * 2.0f;
+        }
+        if ( tan > PI )
+        {
+            tan -= PI * 2.0f;
+        }
+        sceVu0UnitMatrix( mat );
+        mat[0][0] = scale;
+        mat[1][1] = dist3D * 0.0011111111f;
+        mat[2][2] = scale;
+        sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+        sceVu0RotMatrixY( mat, mat, tan );
+        sceVu0RotMatrixZ( mat, mat, dircZ );
+        sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+        sceVu0TransMatrix( mat, mat, co->pos );
+        ccSetCoordMatrix( bow, mat );
+        bow->SetTransparency( transparency );
+        bow->Draw();
+        co++;
+        nco++;
+    }
+    if ( m_anmIndex == m_tblNum )
+    {
+        if ( m_life > 0 )
+        {
+            m_life--;
+        }
+        else
+        {
+            t = m_transparency;
+            t -= 0.033333335f;
+            if ( t < 0.0f )
+            {
+                t = 0.0f;
+                m_bEnabled = 0;
+            }
+            m_transparency = t;
+        }
+    }
+    else
+    {
+        m_anmIndex++;
+    }
 }
-#endif
 
 /*
 ================
