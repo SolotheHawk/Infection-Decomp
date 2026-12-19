@@ -61,6 +61,17 @@ static inline int ccSndCallRpc2( unsigned int command, int mode, void *sendBuf, 
 {
     return sceSifCallRpc( &gCd2, command, mode, sendBuf, sendSize, recvBuf, recvSize, 0, 0 );
 }
+// invented name: inline helper over gCd3 (retail computes the buffer addresses before the client)
+static inline int ccSndCallRpc3( unsigned int command, void *sendBuf, int sendSize )
+{
+    return sceSifCallRpc( &gCd3, command, 0, sendBuf, sendSize, sbuff3, 64, 0, 0 );
+}
+
+// invented name: inline helper over gCd4 (retail computes the buffer addresses before the client)
+static inline int ccSndCallRpc4( unsigned int command, int mode, void *sendBuf, int sendSize, void *recvBuf, int recvSize )
+{
+    return sceSifCallRpc( &gCd4, command, mode, sendBuf, sendSize, recvBuf, recvSize, 0, 0 );
+}
 static void main_loop( int iopMSINBuffAddr );
 static void sqStatusGet();
 static int ccTransToIOP( void *iopAddr, void *eeAddr, int size );
@@ -1514,26 +1525,28 @@ void ccSndChangeData( WaveData *wave, int oldNum )
 sewordCmd
 ================
 */
-#ifdef NON_MATCHING // 00183d00 sewordCmd__Fii OPEN: 54 of 62 words, control flow
+#ifdef NON_MATCHING // 00183d00 sewordCmd__Fii OPEN: 47 of 62 words, register/schedule: retail loads li t2,64 in the entry block before the rpc3called test (every later word shifts by one)
 int sewordCmd( int command, int data )
 {
     int rsize;
-    if ( rpc3called == 0 )
+
+    if ( rpc3called != 0 )
     {
-        if ( ( command & 0xfff0 ) == 0x8020 || ( command & 0xfff0 ) == 0x80e0 || ( command & 0xfff0 ) == 0x80f0 )
-        {
-            rpc3called = 1;
-            sceSifCallRpc( &gCd3, command, 0, data, 64, sbuff3, 64, 0, 0 );
-            rpc3called = 0;
-        }
-        else
-        {
-            sbuff3[ 0 ] = data;
-            rpc3called = 1;
-            sceSifCallRpc( &gCd3, command, 0, sbuff3, 16, sbuff3, 64, 0, 0 );
-            rpc3called = 0;
-        }
+        rsize = sbuff3[ 0 ];
+        return rsize;
     }
+    if ( ( command & 0xfff0 ) == 0x8020 || ( command & 0xfff0 ) == 0x80e0 || ( command & 0xfff0 ) == 0x80f0 )
+    {
+        rpc3called = 1;
+        ccSndCallRpc3( command, (void *)data, 64 );
+    }
+    else
+    {
+        sbuff3[ 0 ] = data;
+        rpc3called = 1;
+        ccSndCallRpc3( command, sbuff3, 16 );
+    }
+    rpc3called = 0;
     rsize = sbuff3[ 0 ];
     return rsize;
 }
@@ -1544,30 +1557,30 @@ int sewordCmd( int command, int data )
 sewordCmd2
 ================
 */
-#ifdef NON_MATCHING // 00183e00 sewordCmd2__FiPvi OPEN: 28 of 42 words, register/schedule, size or frame differs
 int sewordCmd2( int command, void *dataAdrs, int dataSize )
 {
+    int waitCnt = 0; // the debug info records it; nothing reads it
+    int sifCheck;
+
     if ( rpc4called != 0 )
     {
         return sbuff4[ 0 ];
     }
     rpc4called = 1;
-    sceSifCallRpc( &gCd4, command, 0, dataAdrs, dataSize, sbuff4, 0, 0, 0 );
-    while ( sceSifCheckStatRpc( &gCd4 ) != 0 )
+    ccSndCallRpc4( command, 1, dataAdrs, dataSize, sbuff4, 0 );
+    do
     {
-    }
+        sifCheck = sceSifCheckStatRpc( &gCd4 );
+    } while ( sifCheck != 0 );
     rpc4called = 0;
     return sbuff4[ 0 ];
 }
-
-#endif
 
 /*
 ================
 sewordCmd2a
 ================
 */
-#ifdef NON_MATCHING // 00183eb0 sewordCmd2a__Fii OPEN: 8 of 35 words, register/schedule or referent
 int sewordCmd2a( int command, int data )
 {
     sbuff4[ 0 ] = data;
@@ -1576,11 +1589,10 @@ int sewordCmd2a( int command, int data )
         return sbuff4[ 0 ];
     }
     rpc4called = 1;
-    sceSifCallRpc( &gCd4, command, 0, sbuff4, 16, sbuff4, 64, 0, 0 );
+    ccSndCallRpc4( command, 0, sbuff4, 16, sbuff4, 64 );
     rpc4called = 0;
     return sbuff4[ 0 ];
 }
-#endif
 
 /*
 ================
