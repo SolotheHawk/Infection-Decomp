@@ -35,6 +35,12 @@ public:
     unsigned char ThunderSound();
     void MegidFlame();
     void CheckDiscMove();
+    // invented name: retail loads the HP before the MaxHP * 0.7 product and converts it afterwards, as an inline
+    // helper's argument is evaluated
+    int HpBelowRate( short hp )
+    {
+        return hp < MaxHP * 0.7;
+    }
     void HandAtk();
     ccBossKyvia03( int kLv );
     void LightAtk();
