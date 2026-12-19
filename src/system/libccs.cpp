@@ -447,16 +447,15 @@ ccChunkBasis *ccStream::GetChunkAdrsF( char const *name, int f )
 ccStream::GetSubstAdrsF
 ================
 */
-#ifdef NON_MATCHING // 00144630 GetSubstAdrsF__8ccStreamFPCci OPEN: 38 of 64 words, register/schedule, size or frame differs
 void *ccStream::GetSubstAdrsF( char const *name, int f )
 {
-    unsigned int i;                          // s2
-    ccAnmIndex *l_anmIndex;                  // s6
-    ccChunkIndex *l_chunkIndex;              // s1
-    unsigned int l_chunkIndexNum;            // s0
-    ccChunkIndex *index;                     // v0
-    ccSearchChunkName tmp;                   // sp+128
-
+    unsigned int l_chunkIndexNum;
+    unsigned int l_chunkIndexNum;
+    ccChunkIndex *l_chunkIndex;
+    ccAnmIndex *l_anmIndex;
+    unsigned int i;
+    ccChunkIndex *index;
+    ccSearchChunkName tmp;
     l_chunkIndexNum = chunkIndexNum;
     l_chunkIndex = chunkIndex;
     l_anmIndex = anmIndex;
@@ -466,21 +465,19 @@ void *ccStream::GetSubstAdrsF( char const *name, int f )
         index = &l_chunkIndex[ i ];
         if ( *index->path != '#' )
         {
-            index = ccMatchIndex( tmp, index );
-            if ( index != 0 )
+            if ( ccMatchIndex( tmp, index ) != 0 )
             {
                 if ( state & 0x8 )
                 {
                     return l_anmIndex[ i ].subst;
                 }
-                return index->subst;
+                return l_chunkIndex[ i ].subst;
             }
         }
     }
     ccASSERT( f != 0 );
     return 0;
 }
-#endif
 
 /*
 ================
