@@ -1441,16 +1441,23 @@ void ccStream::ResetScene()
     }
 }
 
+// invented name: the font's drawn size as a multiple of its source size (it belongs to ccSprite; mother.cpp
+// carries the same helper)
+static inline void SetFontCell( ccFont *f, float w, float h )
+{
+    f->dx = w * f->sx;
+    f->dy = h * f->sy;
+}
+
 /*
 ================
 ccStream::PrtDebugStatus
 ================
 */
-#ifdef NON_MATCHING // 00149860 PrtDebugStatus__8ccStreamFii OPEN: 73 of 76 words, register/schedule, size or frame differs
 void ccStream::PrtDebugStatus( int lx, int ly )
 {
-    // retail first sets the font's packet colour and scale from ccSpriteColorTable and lx/ly
-    // (not yet written: the ccSprite fields it stores to are not recorded)
+    SetFontColor( font, 7 );
+    SetFontCell( font, lx, ly );
     if ( state & 0x20 )
     {
         font->MakePacketStr( "  END(", 0 );
@@ -1467,5 +1474,4 @@ void ccStream::PrtDebugStatus( int lx, int ly )
     font->MakePacketStr( ")", 0 );
     font->MakePacketStr( ccsName, 0 );
 }
-#endif
 
