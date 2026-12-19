@@ -732,12 +732,10 @@ void ccEffSamonRing::Draw()
 ccEffSamonRing::BurstScale
 ================
 */
-#ifdef NON_MATCHING // 00462750 BurstScale__14ccEffSamonRingFPf
-inline void ccEffSamonRing::BurstScale( float *scale )
+void ccEffSamonRing::BurstScale( float *scale )
 {
     sceVu0CopyVector( Spoint, scale );
 }
-#endif
 
 /*
 ================
@@ -4934,7 +4932,6 @@ ccBossEffAutoSamonRing::~ccBossEffAutoSamonRing()
 ccBossEffAutoSamonRing::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046ed70 Draw__22ccBossEffAutoSamonRingFv
 void ccBossEffAutoSamonRing::Draw()
 {
     float s[4];
@@ -4950,7 +4947,6 @@ void ccBossEffAutoSamonRing::Draw()
         m_ring = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -7212,8 +7208,8 @@ ccBossEffLaserRain2::~ccBossEffLaserRain2()
 ================
 ccBossEffLaserRain2::Draw
 ================
+*/
 #ifdef NON_MATCHING // 004753a0 Draw__19ccBossEffLaserRain2Fv OPEN: 35 of 301 words, control flow: retail ends the coAllHit branch with an unconditional b to the loop increment (a continue would add a nop block)
-#ifdef NON_MATCHING // 004753a0 Draw__19ccBossEffLaserRain2Fv
 void ccBossEffLaserRain2::Draw()
 {
     LASER_T *tbl;
