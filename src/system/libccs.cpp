@@ -1009,68 +1009,46 @@ void ccAnmNote::DelAll()
 ccStream::DeleteAnmIndex
 ================
 */
-#ifdef NON_MATCHING // 00148030 DeleteAnmIndex__8ccStreamFv OPEN: 92 of 98 words, control flow
 void ccStream::DeleteAnmIndex()
 {
-    unsigned int i;                          // s2
-    unsigned int l_indexNum;                 // s1
-    ccAnmIndex *l_anmIndex;                  // s0
-
+    ccAnmIndex *l_anmIndex;
+    unsigned int l_indexNum;
+    unsigned int i;
     l_indexNum = chunkIndexNum;
     l_anmIndex = anmIndex;
     for ( i = 0; i < l_indexNum; i++ )
     {
         if ( l_anmIndex[ i ].flag & 1 )
         {
-            if ( l_anmIndex[ i ].ccstag == 0x0500 )
+            switch ( l_anmIndex[ i ].ccstag )
             {
+            case 0x0900:
+                delete (ccClump *)l_anmIndex[ i ].subst;
+                break;
+            case 0x0800:
+                delete (ccModel *)l_anmIndex[ i ].subst;
+                break;
+            case 0x1800:
+                delete (ccStreamShadow *)l_anmIndex[ i ].subst;
+                break;
+            case 0x1700:
+                delete (ccLayer *)l_anmIndex[ i ].subst;
+                break;
+            case 0x1900:
+                delete (ccModifier *)l_anmIndex[ i ].subst;
+                break;
+            case 0x0500:
                 if ( l_anmIndex[ i ].subst != 0 )
                 {
                     ::operator delete( l_anmIndex[ i ].subst );
                 }
-            }
-            else if ( l_anmIndex[ i ].ccstag == 0x1900 )
-            {
-                // retail: a virtual deleting destructor through the subst object's vtable
-                if ( l_anmIndex[ i ].subst != 0 )
-                {
-                    ::operator delete( l_anmIndex[ i ].subst );
-                }
-            }
-            else if ( l_anmIndex[ i ].ccstag == 0x1700 )
-            {
-                if ( l_anmIndex[ i ].subst != 0 )
-                {
-                    delete (ccLayer *)l_anmIndex[ i ].subst;
-                }
-            }
-            else if ( l_anmIndex[ i ].ccstag == 0x1800 )
-            {
-                if ( l_anmIndex[ i ].subst != 0 )
-                {
-                    delete (ccShadowPacket *)l_anmIndex[ i ].subst;
-                }
-            }
-            else if ( l_anmIndex[ i ].ccstag == 0x0800 )
-            {
-                if ( l_anmIndex[ i ].subst != 0 )
-                {
-                    delete (ccModel *)l_anmIndex[ i ].subst;
-                }
-            }
-            else if ( l_anmIndex[ i ].ccstag == 0x0900 )
-            {
-                if ( l_anmIndex[ i ].subst != 0 )
-                {
-                    delete (ccClump *)l_anmIndex[ i ].subst;
-                }
+                break;
             }
         }
     }
     ccFree( anmIndex );
     anmIndex = 0;
 }
-#endif
 
 /*
 ================
