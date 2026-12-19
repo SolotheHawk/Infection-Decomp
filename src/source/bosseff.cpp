@@ -422,12 +422,200 @@ ccEffSamonRing::~ccEffSamonRing()
 ccEffSamonRing::SetModel
 ================
 */
-#ifdef NON_MATCHING // 00461bd0 SetModel__14ccEffSamonRingFi
 void ccEffSamonRing::SetModel( int Mode )
 {
-    // TODO
+    switch ( Mode )
+    {
+    case 32:
+    case 161:
+        CMPSTR = "CMP_x030";
+        CLUT = "CLT_x030";
+        CLUTSTR = "CLT_x030";
+        break;
+    case 162:
+        CMPSTR = "CMP_x030";
+        CLUT = "CLT_x030";
+        CLUTSTR = "CLT_x030c1";
+        break;
+    case 163:
+        CMPSTR = "CMP_x030";
+        CLUT = "CLT_x030";
+        CLUTSTR = "CLT_x030c2";
+        break;
+    case 164:
+        CMPSTR = "CMP_x030";
+        CLUT = "CLT_x030";
+        CLUTSTR = "CLT_x030c3";
+        break;
+    case 165:
+        CMPSTR = "CMP_x030";
+        CLUT = "CLT_x030";
+        CLUTSTR = "CLT_x030c4";
+        break;
+    case 166:
+        CMPSTR = "CMP_x030";
+        CLUT = "CLT_x030";
+        CLUTSTR = "CLT_x030c5";
+        break;
+    case 167:
+        CMPSTR = "CMP_x030";
+        CLUT = "CLT_x030";
+        CLUTSTR = "CLT_x030c6";
+        break;
+    case 33:
+    case 168:
+        CMPSTR = "CMP_x031";
+        CLUT = "CLT_x031";
+        CLUTSTR = "CLT_x031";
+        break;
+    case 169:
+        CMPSTR = "CMP_x031";
+        CLUT = "CLT_x031";
+        CLUTSTR = "CLT_x031c1";
+        break;
+    case 170:
+        CMPSTR = "CMP_x031";
+        CLUT = "CLT_x031";
+        CLUTSTR = "CLT_x031c2";
+        break;
+    case 171:
+        CMPSTR = "CMP_x031";
+        CLUT = "CLT_x031";
+        CLUTSTR = "CLT_x031c3";
+        break;
+    case 172:
+        CMPSTR = "CMP_x031";
+        CLUT = "CLT_x031";
+        CLUTSTR = "CLT_x031c4";
+        break;
+    case 173:
+        CMPSTR = "CMP_x031";
+        CLUT = "CLT_x031";
+        CLUTSTR = "CLT_x031c5";
+        break;
+    case 174:
+        CMPSTR = "CMP_x031";
+        CLUT = "CLT_x031";
+        CLUTSTR = "CLT_x031c6";
+        break;
+    case 34:
+        CMPSTR = "CMP_x032";
+        break;
+    case 35:
+    case 175:
+        CMPSTR = "CMP_x033";
+        CLUT = "CLT_x033";
+        CLUTSTR = "CLT_x033";
+        break;
+    case 176:
+        CMPSTR = "CMP_x033";
+        CLUT = "CLT_x033";
+        CLUTSTR = "CLT_x033c1";
+        break;
+    case 177:
+        CMPSTR = "CMP_x033";
+        CLUT = "CLT_x033";
+        CLUTSTR = "CLT_x033c2";
+        break;
+    case 178:
+        CMPSTR = "CMP_x033";
+        CLUT = "CLT_x033";
+        CLUTSTR = "CLT_x033c3";
+        break;
+    case 179:
+        CMPSTR = "CMP_x033";
+        CLUT = "CLT_x033";
+        CLUTSTR = "CLT_x033c4";
+        break;
+    case 180:
+        CMPSTR = "CMP_x033";
+        CLUT = "CLT_x033";
+        CLUTSTR = "CLT_x033c5";
+        break;
+    case 181:
+        CMPSTR = "CMP_x033";
+        CLUT = "CLT_x033";
+        CLUTSTR = "CLT_x033c6";
+        break;
+    case 42:
+    case 190:
+        CMPSTR = "CMP_x037";
+        CLUT = "CLT_x037";
+        CLUTSTR = "CLT_x037";
+        break;
+    case 191:
+        CMPSTR = "CMP_x037";
+        CLUT = "CLT_x037";
+        CLUTSTR = "CLT_x037c1";
+        break;
+    case 192:
+        CMPSTR = "CMP_x037";
+        CLUT = "CLT_x037";
+        CLUTSTR = "CLT_x037c2";
+        break;
+    case 193:
+        CMPSTR = "CMP_x037";
+        CLUT = "CLT_x037";
+        CLUTSTR = "CLT_x037c3";
+        break;
+    case 194:
+        CMPSTR = "CMP_x037";
+        CLUT = "CLT_x037";
+        CLUTSTR = "CLT_x037c4";
+        break;
+    case 195:
+        CMPSTR = "CMP_x037";
+        CLUT = "CLT_x037";
+        CLUTSTR = "CLT_x037c5";
+        break;
+    case 196:
+        CMPSTR = "CMP_x037";
+        CLUT = "CLT_x037";
+        CLUTSTR = "CLT_x037c6";
+        break;
+    case 43:
+    case 197:
+        CMPSTR = "CMP_x038";
+        CLUT = "CLT_x003";
+        CLUTSTR = "CLT_x003";
+        break;
+    case 198:
+        CMPSTR = "CMP_x038";
+        CLUT = "CLT_x003";
+        CLUTSTR = "CLT_x003c1";
+        break;
+    case 199:
+        CMPSTR = "CMP_x038";
+        CLUT = "CLT_x003";
+        CLUTSTR = "CLT_x003c2";
+        break;
+    case 200:
+        CMPSTR = "CMP_x038";
+        CLUT = "CLT_x003";
+        CLUTSTR = "CLT_x003c3";
+        break;
+    case 201:
+        CMPSTR = "CMP_x038";
+        CLUT = "CLT_x003";
+        CLUTSTR = "CLT_x003c4";
+        break;
+    case 202:
+        CMPSTR = "CMP_x038";
+        CLUT = "CLT_x003";
+        CLUTSTR = "CLT_x003c5";
+        break;
+    case 203:
+        CMPSTR = "CMP_x038";
+        CLUT = "CLT_x003";
+        CLUTSTR = "CLT_x003c6";
+        break;
+    }
+    CCSSTR = "particle";
+    if ( ( Mode >= 161 && Mode <= 167 ) || ( Mode >= 175 && Mode <= 181 ) || ( Mode >= 190 && Mode <= 196 ) || ( Mode >= 197 && Mode <= 203 ) )
+    {
+        CCSSTR = "xeffect";
+    }
 }
-#endif
 
 /*
 ================
