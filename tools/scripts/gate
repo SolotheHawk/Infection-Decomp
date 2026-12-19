@@ -2,7 +2,7 @@
 # gate     the byte gate, from a clean rebuild into a fresh directory (AGENTS.md, "The byte gate")
 source "$(dirname "$0")/common.sh"
 if [ -n "$(git status --porcelain -- src include config 2>/dev/null)" ]; then
-  echo "gate: uncommitted changes in src/ include/ config/: commit first"; echo "GATE FAILED"; exit 1
+  echo "GATE NOT RUN: uncommitted changes in src/ include/ config/ (commit first)"; exit 1
 fi
 rm -rf build/obj build/gate; mkdir -p build/gate
 make -s -j"$(nproc)" all || { echo "build failed"; echo "GATE FAILED"; exit 1; }
