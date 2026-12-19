@@ -399,7 +399,6 @@ void ccSound::ccSceneFade()
 ccSound::sdCommand
 ================
 */
-#ifdef NON_MATCHING // 001816f0 sdCommand__7ccSoundFv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 220 words
 void ccSound::sdCommand()
 {
     unsigned short mvolR;
@@ -408,9 +407,71 @@ void ccSound::sdCommand()
     int i;
     sceSdEffectAttr r_attr;
     int command;
-    // TODO
+
+    for ( i = 0; i < 8; i++ )
+    {
+        command = sdRemote[i];
+        switch ( command )
+        {
+        case 1:
+            sceSdRemote( 1, 0x8010, 0x981, sdData[i] );
+            sceSdRemote( 1, 0x8010, 0xa81, sdData[i] );
+            if ( sdData[i] == 0 )
+            {
+                mvolL = sceSdRemote( 1, 0x8020, 0x1181 );
+                if ( mvolL != 0 )
+                {
+                    sceSdRemote( 1, 0x8010, 0x981, 0 );
+                }
+                mvolR = sceSdRemote( 1, 0x8020, 0x1281 );
+                if ( mvolR != 0 )
+                {
+                    sceSdRemote( 1, 0x8010, 0xa81, 0 );
+                }
+            }
+            break;
+        case 2:
+            sceSdRemote( 1, 0x8010, 0xf80, sdData[i] );
+            sceSdRemote( 1, 0x8010, 0x1080, sdData[i] );
+            break;
+        case 3:
+            ccSndCmd( 0x100, sdData[i] );
+            break;
+        case 4:
+            r_attr.depth_L = 0;
+            r_attr.depth_R = 0;
+            r_attr.delay = 0;
+            r_attr.mode = 256;
+            sceSdRemote( 1, 0x8130, 0, &r_attr );
+            sceSdRemote( 1, 0x8130, 1, &r_attr );
+            for ( num = 0; num < 2; num++ )
+            {
+                sceSdRemote( 1, 0x8010, num | 0xb80, 0 );
+                sceSdRemote( 1, 0x8010, num | 0xc80, 0 );
+            }
+            sceSdRemote( 1, 0x8070, 2, 0 );
+            sceSdRemote( 1, 0x8070, 3, 0 );
+            break;
+        case 5:
+            r_attr.depth_L = 0x7fff;
+            r_attr.depth_R = 0x7fff;
+            r_attr.delay = 127;
+            r_attr.mode = 261;
+            sceSdRemote( 1, 0x8130, 0, &r_attr );
+            sceSdRemote( 1, 0x8130, 1, &r_attr );
+            for ( num = 0; num < 2; num++ )
+            {
+                sceSdRemote( 1, 0x8010, num | 0xb80, 16383 );
+                sceSdRemote( 1, 0x8010, num | 0xc80, 16383 );
+            }
+            sceSdRemote( 1, 0x8070, 2, 1 );
+            sceSdRemote( 1, 0x8070, 3, 1 );
+            break;
+        }
+        sdRemote[i] = 0;
+        sdData[i] = 0;
+    }
 }
-#endif
 
 /*
 ================
