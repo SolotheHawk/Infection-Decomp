@@ -99,6 +99,32 @@ static inline void ccAnmSetTp( ccAnm *anm, float tp )
 
 /*
 ================
+ccCalcLaserVelocity
+
+Invented name: the velocity of a speed v along the line from sp to ep, in the camera frame (retail inlines it in
+the refrection laser's Draw, evaluating its arguments before the call's own work).
+================
+*/
+static inline void ccCalcLaserVelocity( float *velocity, float *sp, float *ep, float v )
+{
+    float offset[4];
+    float mat[4][4];
+    float spP[4];
+    float epP[4];
+
+    ccTransPosW2P( spP, sp );
+    ccTransPosW2P( epP, ep );
+    sceVu0UnitMatrix( mat );
+    ccVu0ClearVector( offset );
+    offset[0] = v;
+    sceVu0RotMatrixY( mat, mat, atan2f( spP[2] - epP[2], ccGetDist( spP, epP ) ) );
+    sceVu0RotMatrixZ( mat, mat, ccGetDirc( spP, epP ) );
+    sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+    sceVu0ApplyMatrix( velocity, mat, offset );
+}
+
+/*
+================
 ccBoss03BlurParamCB
 ================
 */
@@ -6537,32 +6563,162 @@ ccBossEffRefrectionLaser::~ccBossEffRefrectionLaser()
 ccBossEffRefrectionLaser::Draw
 ================
 */
-#ifdef NON_MATCHING // 004731b0 Draw__24ccBossEffRefrectionLaserFv
 void ccBossEffRefrectionLaser::Draw()
 {
-    float velocity[4];                       // sp+464
-    float (*points)[4];                      // v1
-    int i;                                   // s2
-    float v[4];                              // sp+448
-    float mat[4][4];                         // sp+384
-    float pos[4];                            // sp+368
-    float offset[4];                         // sp+352
-    float spd[4];                            // sp+336
-    // int i;                                   // s3 (listed again: an inner block's local of the same name)
-    int allStop;                             // s2
-    // int i;                                   // s4 (listed again: an inner block's local of the same name)
-    float matObj[4][4];                      // sp+272
-    float matAnm[4][4];                      // sp+208
-    ccObj *laserWhite;                       // s3
-    ccObj *laserBlue;                        // s2
-    float s;                                 // $f20
-    // float mat[4][4];                         // sp+144 (listed again: an inner block's local of the same name)
-    float npP[4];                            // sp+128
-    float spP[4];                            // sp+112
-    CONNECTION_T *co;                        // s1
-    // TODO
+    CONNECTION_T *co;
+    float spP[4];
+    float npP[4];
+    float mat[4][4];
+    float s;
+    ccObj *laserBlue;
+    ccObj *laserWhite;
+    float matAnm[4][4];
+    float matObj[4][4];
+    int i;
+    int allStop;
+
+    co = m_connection;
+    laserBlue = m_laserBlue;
+    laserWhite = m_laserWhite;
+    if ( m_connection[0].status == 0 )
+    {
+        ccTransPosW2P( spP, co->pos );
+        ccTransPosW2P( npP, co[1].pos );
+        sceVu0UnitMatrix( mat );
+        sceVu0UnitMatrix( matObj );
+        sceVu0UnitMatrix( matAnm );
+        sceVu0RotMatrixX( mat, mat, atan2f( spP[2] - npP[2], ccGetDist( spP, npP ) ) );
+        sceVu0RotMatrixZ( mat, mat, ccGetDirc( spP, npP ) );
+        sceVu0TransMatrix( mat, mat, co->pos );
+        sceVu0RotMatrixX( matAnm, matAnm, PI / 2.0f );
+        sceVu0MulMatrix( matAnm, mat, matAnm );
+        m_anmHead->Animate();
+        ccSetCoordMatrix( m_anmHead, matAnm );
+        m_anmHead->Draw();
+        matObj[0][0] = matObj[1][1] = 2.0f;
+        matObj[2][2] = 3.0f;
+        sceVu0RotMatrixX( matObj, matObj, -PI / 2.0f );
+        sceVu0MulMatrix( matObj, mat, matObj );
+        ccSetCoordMatrix( m_cmpHead, matObj );
+        m_cmpHead->Draw();
+    }
+    {
+        int i;
+
+        for ( i = 0; i < 15; i++ )
+        {
+            if ( co[1].status == 0 )
+            {
+                ccTransPosW2P( spP, co->pos );
+                ccTransPosW2P( npP, co[1].pos );
+                s = ccGetDist3D( spP, npP ) / 2000.0f;
+                sceVu0UnitMatrix( mat );
+                mat[2][2] = s;
+                sceVu0RotMatrixX( mat, mat, -PI / 2.0f );
+                sceVu0RotMatrixX( mat, mat, atan2f( spP[2] - npP[2], ccGetDist( spP, npP ) ) );
+                sceVu0RotMatrixZ( mat, mat, ccGetDirc( spP, npP ) );
+                sceVu0TransMatrix( mat, mat, co->pos );
+                ccSetCoordMatrix( laserWhite, mat );
+                laserWhite->SetTransparency( co->transparency );
+                laserWhite->Draw( 1.0f );
+                ccDrawEnv::active->SetFogBlend( 50.0f, 0xff0000 );
+                ccSetCoordMatrix( laserBlue, mat );
+                laserBlue->SetTransparency( co->transparency );
+                laserBlue->Draw( 1.0f );
+                ccDrawEnv::active->ResetFogBlend();
+            }
+            co++;
+        }
+    }
+    co = m_connection;
+    if ( m_refIndex == m_refNum - 1 )
+    {
+        float spd[4];
+        float offset[4];
+        float pos[4];
+        float mat[4][4];
+        float v[4];
+        int i;
+
+        allStop = 1;
+        ccTransPosW2P( npP, m_refPoints[m_refIndex] );
+        for ( i = 0; i < 16; i++ )
+        {
+            if ( co->status == 0 )
+            {
+                ccTransPosW2P( spP, co->pos );
+                if ( ccGetDist3D( spP, npP ) <= m_spd )
+                {
+                    co->status = 1;
+                    if ( i == 0 )
+                    {
+                        ccVu0ClearVector( offset );
+                        offset[0] = ccRandF( 100.0f );
+                        sceVu0UnitMatrix( mat );
+                        sceVu0RotMatrixY( mat, mat, ccRandF( PI ) );
+                        sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+                        sceVu0ApplyMatrix( offset, mat, offset );
+                        ccTransPosW2P( pos, co->pos );
+                        sceVu0AddVector( pos, pos, offset );
+                        ccTransPosP2W( pos, pos );
+                        ccVu0ClearVector( spd );
+                        effExplode3( pos, spd, 1.5f, -1 );
+                        if ( cmn_bossCam )
+                        {
+                            v[0] = v[1] = 35.0f;
+                            v[2] = 50.0f;
+                            v[3] = 1.0f;
+                            cmn_bossCam->QuakeCam( v );
+                        }
+                    }
+                }
+                else
+                {
+                    allStop = 0;
+                }
+            }
+            co++;
+        }
+        if ( allStop )
+        {
+            OffEnabled();
+        }
+    }
+    else if ( co->status == 0 )
+    {
+        ccTransPosW2P( spP, co->pos );
+        ccTransPosW2P( npP, m_refPoints[m_refIndex] );
+        if ( ccGetDist3D( spP, npP ) <= m_spd )
+        {
+            sceVu0CopyVector( co->pos, m_refPoints[m_refIndex] );
+            if ( m_func )
+            {
+                m_func( m_refCharTbl[m_refIndex - 1] );
+            }
+            m_refIndex++;
+        }
+    }
+    co = &m_connection[15];
+    for ( i = 15; i > 0; i-- )
+    {
+        sceVu0CopyVector( co->pos, co[-1].pos );
+        co--;
+    }
+    {
+        float velocity[4];
+        float (*points)[4];
+
+        co = m_connection;
+        points = m_refPoints;
+        ccCalcLaserVelocity( velocity, co->pos, points[m_refIndex], m_spd );
+        if ( co->status == 0 )
+        {
+            ccTransPosW2P( spP, co->pos );
+            sceVu0AddVector( spP, spP, velocity );
+            ccTransPosP2W( co->pos, spP );
+        }
+    }
 }
-#endif
 
 /*
 ================
