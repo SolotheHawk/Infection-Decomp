@@ -1306,7 +1306,7 @@ int ccBossKyvia04::KyviaScene()
 ccBossKyvia04::CheckDmgSmokeEff
 ================
 */
-#ifdef NON_MATCHING // 004d4fd0 CheckDmgSmokeEff__13ccBossKyvia04Fv OPEN: 11 of 175 words, control flow: retail branches on the DiscLV test straight into the body and shares one li -1 block; slt result in v0 with bnez
+#ifdef NON_MATCHING // 004d4fd0 CheckDmgSmokeEff__13ccBossKyvia04Fv OPEN: 2 of 175 words, register/schedule: slt result lands in v0 in retail, at here
 int ccBossKyvia04::CheckDmgSmokeEff()
 {
     float mat[4][4];
@@ -1319,15 +1319,17 @@ int ccBossKyvia04::CheckDmgSmokeEff()
     {
         return -1;
     }
-    if ( SlaveCore->HP > MaxHP - SwitchHp * dmyProccess )
+    if ( SlaveCore->HP <= MaxHP - SwitchHp * dmyProccess )
     {
-        return -1;
-    }
-    if ( DmgGp[HpProccess] != 0 )
-    {
-        return -1;
+        if ( DmgGp[HpProccess] != 0 )
+        {
+            return -1;
+        }
     }
     else
+    {
+        return -1;
+    }
     {
         ccVu0ClearVector( DmgOffset );
         ccVu0ClearVector( dmy );

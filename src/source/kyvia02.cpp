@@ -934,7 +934,7 @@ void ccBossKyvia02::CheckDiscMove()
 ccBossKyvia02::CheckDmgSmokeEff
 ================
 */
-#ifdef NON_MATCHING // 004c2190 CheckDmgSmokeEff__13ccBossKyvia02Fv OPEN: 11 of 174 words, control flow: slt result lands in v0 with a different branch
+#ifdef NON_MATCHING // 004c2190 CheckDmgSmokeEff__13ccBossKyvia02Fv OPEN: 2 of 174 words, register/schedule: slt result lands in v0 in retail, at here
 int ccBossKyvia02::CheckDmgSmokeEff()
 {
     float mat[4][4];
@@ -947,15 +947,17 @@ int ccBossKyvia02::CheckDmgSmokeEff()
     {
         return -1;
     }
-    if ( SlaveCore->HP > MaxHP - SwitchHp * dmyProccess )
+    if ( SlaveCore->HP <= MaxHP - SwitchHp * dmyProccess )
     {
-        return -1;
-    }
-    if ( DmgGp[HpProccess] != 0 )
-    {
-        return -1;
+        if ( DmgGp[HpProccess] != 0 )
+        {
+            return -1;
+        }
     }
     else
+    {
+        return -1;
+    }
     {
         ccVu0ClearVector( DmgOffset );
         ccVu0ClearVector( dmy );
