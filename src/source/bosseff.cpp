@@ -2822,20 +2822,149 @@ void HellSpecialExpress::Clear()
 HellSpecialExpress::Init
 ================
 */
-#ifdef NON_MATCHING // 00468f90 Init__18HellSpecialExpressFPfP9HeDataSet
 void HellSpecialExpress::Init( float *pos, HeDataSet *dataSet )
 {
-    ccClutChunk *OldClt;                     // v0
-    ccClutChunk *NewClt;                     // s0
-    float REflg;                             // $f21
-    float Rot;                               // $f20
-    float tmpMat[4][4];                      // sp+112
-    float tmpRot[4];                         // sp+96
-    float tmpPos[4];                         // sp+80
-    int n;                                   // s0
-    // TODO
+    int n;
+    float tmpPos[4];
+    float tmpRot[4];
+    float tmpMat[4][4];
+    float Rot;
+    float REflg;
+    ccClutChunk *NewClt;
+    ccClutChunk *OldClt;
+
+    sceVu0CopyVector( Spoint1, pos );
+    sceVu0CopyVector( Spoint2, pos );
+    sceVu0CopyVector( Spoint3, pos );
+    sceVu0CopyVector( Spoint4, pos );
+    cameraGetRot( tmpRot, camID );
+    REflg = 1.2f;
+    if ( dataSet->KyviaLV == 3 )
+    {
+        REflg = -2.0f;
+    }
+
+    sceVu0UnitMatrix( tmpMat );
+    ccVu0ClearVector( tmpPos );
+    tmpPos[1] = REflg * 800.0f;
+    Rot = tmpRot[2];
+    Rot += ccRandF( 0.5f ) + PI;
+    if ( Rot > PI )
+    {
+        Rot -= PI * 2.0f;
+    }
+    if ( Rot < -PI )
+    {
+        Rot += PI * 2.0f;
+    }
+    sceVu0RotMatrixZ( tmpMat, tmpMat, Rot );
+    sceVu0RotMatrixX( tmpMat, tmpMat, ccRandF( 0.2f ) );
+    sceVu0ApplyMatrix( tmpPos, tmpMat, tmpPos );
+    tmpPos[2] += 200.0f;
+    if ( dataSet->KyviaLV == 2 )
+    {
+        tmpPos[2] += 300.0f;
+    }
+    sceVu0AddVector( Spoint3, Spoint4, tmpPos );
+
+    sceVu0UnitMatrix( tmpMat );
+    ccVu0ClearVector( tmpPos );
+    tmpPos[1] = REflg * 800.0f;
+    Rot = tmpRot[2];
+    Rot += ccRandF( 0.5f ) + PI;
+    if ( Rot > PI )
+    {
+        Rot -= PI * 2.0f;
+    }
+    if ( Rot < -PI )
+    {
+        Rot += PI * 2.0f;
+    }
+    sceVu0RotMatrixZ( tmpMat, tmpMat, Rot );
+    sceVu0RotMatrixX( tmpMat, tmpMat, ccRandF( 0.2f ) );
+    sceVu0ApplyMatrix( tmpPos, tmpMat, tmpPos );
+    tmpPos[2] += 200.0f;
+    if ( dataSet->KyviaLV == 2 )
+    {
+        tmpPos[2] += 200.0f;
+    }
+    sceVu0AddVector( Spoint2, Spoint3, tmpPos );
+
+    sceVu0UnitMatrix( tmpMat );
+    ccVu0ClearVector( tmpPos );
+    tmpPos[1] = REflg * 800.0f;
+    Rot = tmpRot[2];
+    Rot += ccRandF( 0.5f ) + PI;
+    if ( Rot > PI )
+    {
+        Rot -= PI * 2.0f;
+    }
+    if ( Rot < -PI )
+    {
+        Rot += PI * 2.0f;
+    }
+    sceVu0RotMatrixZ( tmpMat, tmpMat, Rot );
+    sceVu0RotMatrixX( tmpMat, tmpMat, ccRandF( 0.2f ) );
+    sceVu0ApplyMatrix( tmpPos, tmpMat, tmpPos );
+    tmpPos[2] -= 200.0f;
+    sceVu0AddVector( Spoint1, Spoint2, tmpPos );
+
+    sceVu0UnitMatrix( tmpMat );
+    ccVu0ClearVector( tmpPos );
+    tmpPos[1] = 1600.0f;
+    tmpPos[2] = ( 1.0f - REflg ) * 300.0f + 100.0f;
+    sceVu0RotMatrixZ( tmpMat, tmpMat, tmpRot[2] );
+    sceVu0ApplyMatrix( tmpPos, tmpMat, tmpPos );
+    sceVu0AddVector( targetCamPos, Spoint4, tmpPos );
+
+    for ( n = 0; n < 5; n++ )
+    {
+        ActProccess[n] = 1;
+    }
+    EndCount = 70;
+    SoulNum = 3;
+    ccsc = ccStream::GetCCSAdrs( "xeffect" );
+    BungAnm = new ccAnm;
+    BungAnm->SetAnm( ccsc, "ANM_ex31lhit", 0 );
+    NewClt = (ccClutChunk *)ccsc->GetChunkAdrsF( "CLT_exx004c1", 0 );
+    OldClt = (ccClutChunk *)ccsc->GetChunkAdrsF( "CLT_exx004", 0 );
+    BungAnm->ChangeClut( NewClt, OldClt );
+    sceVu0CopyVector( BungPos, Spoint4 );
+    BungScale[2] = 8.0f;
+    BungScale[1] = 8.0f;
+    BungScale[0] = 8.0f;
+    for ( n = 0; n < SoulNum; n++ )
+    {
+        Sgp[n] = new ccParticleGenerator( &MissileSmokeGenerator[18], &MissileSmokeForceField[13], 0, 0, 0 );
+        Sgp[n]->SyncPos( Pos[n] );
+        Sgp[n]->SetDistSW( 0 );
+        startParticleGenerator( Sgp[n] );
+        Kgp[n] = new ccParticleGenerator( &MissileSmokeGenerator[19], &MissileSmokeForceField[13], 0, 0, 0 );
+        Kgp[n]->SyncPos( Pos[n] );
+        Kgp[n]->SetDistSW( 0 );
+        startParticleGenerator( Kgp[n] );
+        Pgp[n] = new ccParticleGenerator( &MissileSmokeGenerator[21], &MissileSmokeForceField[17], 0, 0, 0 );
+        Pgp[n]->SyncPos( Pos[n] );
+        Pgp[n]->SetDistSW( 0 );
+        startParticleGenerator( Pgp[n] );
+    }
+    Ogp = new ccParticleGenerator( &MissileSmokeGenerator[20], &MissileSmokeForceField[16], 0, 0, 0 );
+    Ogp->SyncPos( Pos[SoulNum - 1] );
+    Ogp->SetDistSW( 0 );
+    startParticleGenerator( Ogp );
+    m_bEnabled = 1;
+    time[1] = -0.3f;
+    time[2] = -0.6f;
+    if ( dataSet )
+    {
+        HellDataSet = *dataSet;
+    }
+    ccSetBossBlurColor( HellDataSet.blur, 0x65808080 );
+    ccSetBossBlurScale( HellDataSet.blur, 1.01f );
+    HellDataSet.bossCam->SetMode( 5, 0.0f, 0, 0 );
+    HellAct = 0;
+    HellCou = 0;
 }
-#endif
 
 /*
 ================
