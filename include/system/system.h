@@ -836,6 +836,9 @@ public:
     float dirc[4];                               // 0x160
     float length;                                // 0x170
     float alpha;                                 // 0x174
+
+    // retail has no out-of-line copy; InitScene expands it at each new (body in libccs2.h, after ccShadowChunk)
+    inline ccStreamShadow( ccShadowChunk *chunk, ccView *view );
 };
 
 struct ccBoneData

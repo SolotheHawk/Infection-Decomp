@@ -8,7 +8,9 @@
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern ccParticleGeneratorParam g_pollenGenerator[];
 extern ccParticleForceFieldParam g_pollenFF[];
+extern ccParticleGeneratorParam g_thunderGenerator;
 extern ccParticleForceFieldParam g_thunderForceField[];
+extern ccParticleGeneratorParam g_eruptionGenerator;
 extern ccParticleForceFieldParam g_eruptionForceField[];
 extern ccParticleGeneratorParam InisFieldGenerator[];
 extern ccParticleForceFieldParam InisFieldForceField[];

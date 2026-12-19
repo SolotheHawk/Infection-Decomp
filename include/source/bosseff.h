@@ -1539,8 +1539,4 @@ static inline int ccBossEffEntry( ccIBossEff *eff )
     return slot;
 }
 
-// needs to move to efftblB.h with the rest of that module's globals
-extern ccParticleGeneratorParam g_thunderGenerator;
-extern ccParticleGeneratorParam g_eruptionGenerator;
-
 #endif // BOSSEFF_H

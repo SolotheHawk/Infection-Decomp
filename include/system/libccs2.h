@@ -239,6 +239,13 @@ inline ccObj::ccObj( ccStream *ccsc, char const *name )
     Init( (ccObjChunk *)ccsc->GetChunk( name ), 0, 0 );
 }
 
+inline ccStreamShadow::ccStreamShadow( ccShadowChunk *chunk, ccView *view ) : ccShadowPacket( chunk, view )
+{
+    alpha = 0.0f;
+    length = chunk->length;
+    ccVu0ClearVector( dirc );
+}
+
 
 enum ccAnmOption
 {
