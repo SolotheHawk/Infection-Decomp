@@ -46,6 +46,12 @@ static int rpcInit3();
 static void spuInit();
 static int ccSetCSL();
 
+// invented name: inline helper over gCd (retail computes the buffer addresses before the client)
+static inline int ccSndCallRpc( unsigned int command, int mode, void *sendBuf, int sendSize, void *recvBuf, int recvSize )
+{
+    return sceSifCallRpc( &gCd, command, mode, sendBuf, sendSize, recvBuf, recvSize, 0, 0 );
+}
+
 // invented name: inline helper over gCd2 (retail computes the buffer addresses before the client)
 static inline int ccSndCallRpc2( unsigned int command, int mode, void *sendBuf, int sendSize, void *recvBuf, int recvSize )
 {
@@ -411,12 +417,14 @@ void ccSound::sdCommand()
 ccSndCmd
 ================
 */
-#ifdef NON_MATCHING // 00181a60 ccSndCmd__Fii OPEN: 107 of 112 words, control flow
+#ifdef NON_MATCHING // 00181a60 ccSndCmd__Fii OPEN: 31 of 112 words, register/schedule: command takes v0 here and a2 in retail (the temporaries shift down one register)
 int ccSndCmd( int command, int data )
 {
-    int sifCheck;
-    unsigned int mode;
     int rsize;
+    unsigned int mode;
+    int sifCheck;
+
+    rsize = 0;
     if ( ccSnd->loadFlag != 0 )
     {
         return -1;
@@ -428,7 +436,7 @@ int ccSndCmd( int command, int data )
     ccSnd->rpcCmd = 1;
     if ( (unsigned int)( command - 0x40 ) < 2 || command == 0x8090 || command == 0x80c0
         || (unsigned int)( command - 0xb0 ) < 4 || command == 0x110 || command == 0x111 )
-        {
+    {
         mode = 1;
     }
     else
@@ -445,23 +453,29 @@ int ccSndCmd( int command, int data )
     }
     if ( command & 0x1000 )
     {
-        sceSifCallRpc( &gCd, command, mode, data, 64, sbuff, rsize, 0, 0 );
+        ccSndCallRpc( command, mode, (void *)data, 64, sbuff, rsize );
     }
     else
     {
-        sbuff[ 0 ] = data;
-        sceSifCallRpc( &gCd, command, mode, sbuff, 16, sbuff, rsize, 0, 0 );
+        sbuff[0] = data;
+        ccSndCallRpc( command, mode, sbuff, 16, sbuff, rsize );
     }
     if ( mode == 1 )
     {
         wait = 0;
-        while ( sceSifCheckStatRpc( &gCd ) != 0 )
+        while ( 1 )
         {
-            wait = (unsigned short)( wait + 1 );
+            sifCheck = sceSifCheckStatRpc( &gCd );
+            if ( sifCheck == 0 )
+            {
+                break;
+            }
+            wait++;
+            wait = (unsigned short)wait;
         }
     }
     ccSnd->rpcCmd = 0;
-    return sbuff[ 0 ];
+    return sbuff[0];
 }
 #endif
 
