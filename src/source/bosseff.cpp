@@ -3106,28 +3106,124 @@ ccBossEffThunder2::~ccBossEffThunder2()
 ccBossEffThunder2::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046d230 Draw__17ccBossEffThunder2Fv
+#ifdef NON_MATCHING // 0046d230 Draw__17ccBossEffThunder2Fv MATCH-PENDING: R1 census, byte-exact but the second loop counter j is invented (retail lists two i; block-scoped or for-scoped i locals shift the s-registers, 35 of 310 words)
 void ccBossEffThunder2::Draw()
 {
-    float t;                                 // $f1
-    ccEff *thunder;                          // s5
-    ccClump *bow;                            // s5
-    int i;                                   // s2
-    int anmIndex;                            // s4
-    float tan;                               // $f21
-    float posP[4];                           // sp+240
-    float tposP[4];                          // sp+224
-    float spos[4];                           // sp+208
-    float dircZ;                             // $f22
-    float dist3D;                            // $f20
-    float dist;                              // $f21
-    float mat[4][4];                         // sp+144
-    float rotz;                              // $f20
-    float pv[4];                             // sp+128
-    // int i;                                   // s3 (listed again: an inner block's local of the same name)
-    CONNECTION_T *nco;                       // s2
-    CONNECTION_T *co;                        // s1
-    // TODO
+    CONNECTION_T *co;
+    CONNECTION_T *nco;
+    int i;
+    int j;
+    float pv[4];
+    float rotz;
+    float mat[4][4];
+    float dist;
+    float dist3D;
+    float dircZ;
+    float spos[4];
+    float tposP[4];
+    float posP[4];
+    float tan;
+    int anmIndex;
+    ccClump *bow;
+    ccEff *thunder;
+    float t;
+
+    anmIndex = m_anmIndex;
+    sceVu0CopyVector( spos, m_connection[0].pos );
+    co = &m_connection[1];
+    for ( i = 0; i < 8; i++ )
+    {
+        pv[0] = ccRandF( 100.0f );
+        pv[1] = 0.0f;
+        pv[2] = (float)-i * 100.0f - 100.0f;
+        pv[3] = 1.0f;
+        rotz = ccRandF( PI );
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, rotz );
+        sceVu0ApplyMatrix( pv, mat, pv );
+        sceVu0AddVector( co->pos, pv, spos );
+        co++;
+    }
+    co = m_connection;
+    nco = co + 1;
+    {
+    for ( j = 0; j < anmIndex; j++ )
+    {
+        ccTransPosW2P( posP, co->pos );
+        ccTransPosW2P( tposP, nco->pos );
+        dircZ = ccGetDirc( posP, tposP );
+        dist = ccGetDist( posP, tposP );
+        dist3D = ccGetDist3D( posP, tposP );
+        tan = atan2f( co->pos[2] - nco->pos[2], dist );
+        if ( tan < -PI )
+        {
+            tan += PI * 2.0f;
+        }
+        if ( tan > PI )
+        {
+            tan -= PI * 2.0f;
+        }
+        sceVu0UnitMatrix( mat );
+        mat[0][0] = 3.0f;
+        mat[1][1] = dist3D * 0.0011111111f;
+        mat[2][2] = 3.0f;
+        sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+        sceVu0RotMatrixY( mat, mat, tan );
+        sceVu0RotMatrixZ( mat, mat, dircZ );
+        sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+        sceVu0TransMatrix( mat, mat, co->pos );
+        bow = co->bow;
+        ccSetCoordMatrix( bow, mat );
+        bow->SetTransparency( m_eTransparency );
+        bow->Draw();
+        tan -= PI / 2.0f;
+        if ( tan < -PI )
+        {
+            tan += PI * 2.0f;
+        }
+        if ( tan > PI )
+        {
+            tan -= PI * 2.0f;
+        }
+        thunder = co->thunder;
+        thunder->scaleY = dist3D * 0.025f;
+        thunder->scaleX = 3.0f;
+        thunder->rotate = tan;
+        thunder->transparency = m_eTransparency;
+        thunder->Draw( co->pos, ccRand() % co->thunder->patNum );
+        co++;
+        nco++;
+    }
+    }
+    if ( anmIndex != 9 )
+    {
+        anmIndex++;
+        if ( anmIndex == 9 )
+        {
+            m_bShock = 1;
+        }
+    }
+    if ( m_bShock == 1 )
+    {
+        Shock();
+        m_bShock = 2;
+    }
+    else if ( m_bShock >= 2 )
+    {
+        t = m_eTransparency;
+        t -= 0.06666667f;
+        if ( t < 0.0f )
+        {
+            t = 0.0f;
+            if ( m_actCount++ == 30 )
+            {
+                m_bEnabled = 0;
+            }
+        }
+        m_eTransparency = t;
+        m_bShock = 3;
+    }
+    m_anmIndex = anmIndex;
 }
 #endif
 
