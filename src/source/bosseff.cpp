@@ -7007,36 +7007,200 @@ ccBossEffTeraLaser::~ccBossEffTeraLaser()
 ccBossEffTeraLaser::Draw
 ================
 */
-#ifdef NON_MATCHING // 00474730 Draw__18ccBossEffTeraLaserFv
 void ccBossEffTeraLaser::Draw()
 {
-    float posP[4];                           // sp+400
-    float v[4];                              // sp+384
-    ccEffectElement *eff;                    // v0
-    int i;                                   // s2
-    float d;                                 // $f20
-    float p[4];                              // sp+368
-    // float v[4];                              // sp+352 (listed again: an inner block's local of the same name)
-    // ccEffectElement *eff;                    // s1 (listed again: an inner block's local of the same name)
-    // ccEffectElement *eff;                    // v0 (listed again: an inner block's local of the same name)
-    float param[4];                          // sp+336
-    // float d[4];                              // sp+320 (listed again: an inner block's local of the same name)
-    float vpP[4];                            // sp+304
-    float cpP[4];                            // sp+288
-    float tpP[4];                            // sp+272
-    float vp[4];                             // sp+256
-    float oldView[4];                        // sp+240
-    float oldPos[4];                         // sp+224
-    float cp[4];                             // sp+208
-    // float posP[4];                           // sp+192 (listed again: an inner block's local of the same name)
-    // float vp[4];                             // sp+176 (listed again: an inner block's local of the same name)
-    // float cp[4];                             // sp+160 (listed again: an inner block's local of the same name)
-    int count;                               // s1
-    float mat[4][4];                         // sp+96
-    ccClump *cmpLaser;                       // s0
-    // TODO
+    float mat[4][4];
+    ccClump *cmpLaser;
+    int count;
+
+    cmpLaser = m_cmpLaser;
+    count = m_actCount++;
+    switch ( m_actProccess )
+    {
+    case 0:
+        m_energyGrow->Draw();
+        if ( count >= 170 )
+        {
+            float cp[4];
+            float vp[4];
+            float posP[4];
+
+            ccTransPosW2P( posP, m_pos );
+            sceVu0CopyVector( cp, posP );
+            cp[0] += 200.0f;
+            cp[1] -= 2400.0f;
+            cp[2] += 30.0f;
+            ccTransPosP2W( cp, cp );
+            sceVu0CopyVector( vp, posP );
+            vp[0] += 70.0f;
+            vp[1] -= 2000.0f;
+            ccTransPosP2W( vp, vp );
+            scFadeDef->EntryFlash( 15, 0x80e0ffff, 0, 0, 512.0f, 384.0f );
+            m_actCount = 0;
+            m_actProccess++;
+        }
+        break;
+    case 1:
+        if ( count >= 15 )
+        {
+            if ( count < 46 )
+            {
+                float cp[4];
+
+                sceVu0CopyVector( cp, cmn_bossCam->CamPos );
+                cp[2] += 33.333332f;
+                if ( cmn_bossCam->ResetFlg == 5 )
+                {
+                    sceVu0CopyVector( cmn_bossCam->CamPos, cp );
+                }
+            }
+            else if ( count < 61 )
+            {
+                float oldPos[4];
+                float oldView[4];
+                float vp[4];
+
+                ccTransPosW2P( oldPos, m_camPos );
+                ccTransPosW2P( oldView, m_camView );
+                sceVu0CopyVector( vp, cmn_bossCam->CamView );
+                ccTransPosW2P( vp, vp );
+                vp[1] += ( oldPos[1] - oldView[1] ) / 15.0f;
+                ccTransPosP2W( vp, vp );
+                if ( cmn_bossCam->ResetFlg == 5 )
+                {
+                    sceVu0CopyVector( cmn_bossCam->CamView, vp );
+                }
+            }
+            else if ( count >= 90 )
+            {
+                float tpP[4];
+                float cpP[4];
+                float vpP[4];
+
+                sceVu0CopyVector( cpP, cmn_bossCam->CamPos );
+                sceVu0CopyVector( vpP, cmn_bossCam->CamView );
+                ccTransPosW2P( cpP, cpP );
+                ccTransPosW2P( vpP, vpP );
+                ccTransPosW2P( tpP, m_targetPos );
+                sceVu0CopyVector( cpP, tpP );
+                cpP[1] -= 2500.0f;
+                cpP[2] += 174.0f;
+                sceVu0CopyVector( vpP, tpP );
+                vpP[1] -= 2000.0f;
+                vpP[2] += 186.0f;
+                sceVu0CopyVector( m_pos, m_targetPos );
+                ccVu0ClearVector( m_dirc );
+                m_dirc[0] = -PI / 2.0f;
+                ccTransPosP2W( cpP, cpP );
+                ccTransPosP2W( vpP, vpP );
+                cmn_bossCam->SetFreeCamPosView( cpP, vpP );
+                m_actCount = 0;
+                m_actProccess++;
+            }
+        }
+        break;
+    case 2:
+        if ( count == 5 )
+        {
+            float d[4];
+            float param[4];
+            ccEffectElement *eff;
+
+            ccVu0ClearVector( d );
+            param[0] = 0.0f;
+            param[1] = 6.6666665f;
+            param[2] = 1000.0f;
+            param[3] = 1.0f;
+            ccBossEffAutoSamonRingCreate( m_targetPos, d, param, 195 );
+            eff = effExplode3( m_targetPos, d, 0.0f, 0 );
+            if ( eff )
+            {
+                eff->SetScaleAnm( 0.0f, 4.0f, 15.0f );
+            }
+        }
+        else if ( count == 25 )
+        {
+            float d;
+            ccEffectElement *eff;
+            int i;
+            float v[4];
+            float p[4];
+
+            ccBossEffExplodeCreate( m_targetPos );
+            d = 0.0f;
+            for ( i = 0; i < 3; i++ )
+            {
+                d += 2.0943952f;
+                if ( d > PI )
+                {
+                    d -= PI * 2.0f;
+                }
+                ccVu0ClearVector( v );
+                ccTransPosW2P( p, m_targetPos );
+                p[0] += sinf( d ) * 500.0f;
+                p[1] += cosf( d ) * 500.0f;
+                ccTransPosP2W( p, p );
+                eff = effExplode3( p, v, 1.0f, 0 );
+                eff->SetScaleAnm( 4.0f, 10.0f, (float)( fabs( ccRandF( 5.0f ) ) * 15.0 ) );
+            }
+        }
+        else if ( count >= 40 )
+        {
+            float v[4];
+            ccEffectElement *eff;
+
+            if ( count == 55 )
+            {
+                ccBossEffExplode2Create( m_targetPos );
+                ccVu0ClearVector( v );
+                eff = effExplode3( m_targetPos, v, 1.0f, 0 );
+                eff->SetScaleAnm( 4.0f, 10.0f, 15.0f );
+            }
+            else if ( count == 85 )
+            {
+                if ( m_funcCB )
+                {
+                    m_funcCB( m_targetPos );
+                }
+            }
+            m_scale[0] -= 0.083333336f;
+            if ( m_scale[0] < 0.0f )
+            {
+                m_scale[0] = 0.0f;
+                m_actCount = 0;
+                m_actProccess++;
+            }
+            m_scale[1] = m_scale[0];
+        }
+        {
+            float posP[4];
+
+            ccTransPosW2P( posP, m_targetPos );
+            posP[2] += m_scale[2] * 2000.0f;
+        }
+        break;
+    case 3:
+        if ( count == 60 )
+        {
+            m_bEnabled = 0;
+        }
+        break;
+    }
+    if ( m_actProccess != 0 )
+    {
+        sceVu0UnitMatrix( mat );
+        mat[0][0] = m_scale[0];
+        mat[1][1] = m_scale[1];
+        mat[2][2] = m_scale[2];
+        sceVu0RotMatrixX( mat, mat, -PI / 2.0f );
+        sceVu0RotMatrixX( mat, mat, m_dirc[0] );
+        sceVu0RotMatrixY( mat, mat, m_dirc[1] );
+        sceVu0RotMatrixZ( mat, mat, m_dirc[2] );
+        sceVu0CopyVector( mat[3], m_pos );
+        ccSetCoordMatrix( cmpLaser, mat );
+        cmpLaser->Draw();
+    }
 }
-#endif
 
 /*
 ================
