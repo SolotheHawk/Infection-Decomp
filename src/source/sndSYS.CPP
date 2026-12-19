@@ -53,13 +53,62 @@ void ccLoad_SndModules()
 ccSound::ccSound
 ================
 */
-#ifdef NON_MATCHING // 00180ed0 __ct__7ccSoundFv OPEN: NOT WRITTEN (scaffold stub; body not recovered), retail 79 words
 ccSound::ccSound()
 {
     int i;
-    // TODO
+
+    mainVol = 256;
+    bgmVol = 256;
+    seVol = 256;
+    outputMode = 1;
+    standby = 0;
+    gameStart = 0;
+    for ( i = 0; i < 8; i++ )
+    {
+        sdRemote[i] = 0;
+        sdData[i] = 0;
+    }
+    fade[2].fadeSw = 0;
+    fade[1].fadeSw = 0;
+    fade[0].fadeSw = 0;
+    sqNum = 0;
+    iopSQAddrOld = -1;
+    loadFlag = 0;
+    for ( i = 0; i < 8; i++ )
+    {
+        loopID[i] = -1;
+    }
+    sndDebugFlag = 0;
+    fieldNum = 0;
+    fieldType = 0;
+    battleField = 0;
+    bgmChangeFlag = 0;
+    bgmStopFlag = 0;
+    changeBgmVol = 0;
+    changeSeVol = 0;
+    strtbl = 0;
+    rpcCmd = 0;
+    rpcCmd3 = 0;
+    waterFlag = 0;
+    tobjFlag = 0;
+    playtype = 0;
+    stageParam = 0;
+    for ( i = 0; i < 4; i++ )
+    {
+        selWordsBuf[i].charType = -1;
+        selWordsBuf[i].skillID = -1;
+    }
+    skillVoiceNum = 0;
+    soundOffFlag = 0;
+    bgmWavFlag = 0;
+    evVoiceFlag = 0;
+    sqReadyFlag = 0;
+    gateHackFlag = 0;
+    moviePlayerFlag = 0;
+    staffRollFlag = 0;
+    voiceCmdBuf[1] = -1;
+    voiceCmdBuf[0] = -1;
 }
-#endif
 
 /*
 ================
