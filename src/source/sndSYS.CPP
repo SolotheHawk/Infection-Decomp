@@ -197,17 +197,16 @@ void ccSoundMain( void *data )
 main_loop
 ================
 */
-#ifdef NON_MATCHING // 00181190 main_loop__Fi OPEN: 18 of 23 words, register/schedule, size or frame differs
 static void main_loop( int iopMSINBuffAddr )
 {
-    if ( *(int *)( msinBf + 4 ) != 0 )
+    if ( ( (int *)msinBf )[ 1 ] != 0 )
     {
         ccTransToIOP( (void *)iopMSINBuffAddr, msinBf, 256 );
-        *(int *)( msinBf + 4 ) = 0;
-        seNum = (unsigned char)( seNum + 1 );
+        ( (int *)msinBf )[ 1 ] = 0;
+        seNum++;
+        seNum = (unsigned char)seNum;
     }
 }
-#endif
 
 /*
 ================
@@ -547,7 +546,6 @@ int ccSndCmd( int command, int data )
 ccTransToIOP
 ================
 */
-#ifdef NON_MATCHING // 00181c20 ccTransToIOP__FPvPvi OPEN: 25 of 47 words, control flow
 static int ccTransToIOP( void *iopAddr, void *eeAddr, int size )
 {
     unsigned int did;
@@ -559,23 +557,24 @@ static int ccTransToIOP( void *iopAddr, void *eeAddr, int size )
     transData.mode = 0;
     FlushCache( 0 );
     did = sceSifSetDma( &transData, 1 );
-    for ( wait = 0; wait < 10001; wait++ )
+    wait = 0;
+    do
     {
         sifDma = sceSifDmaStat( did );
         if ( sifDma < 0 )
         {
             goto done;
         }
-    }
+        wait++;
+    } while ( wait <= 10000 );
     sifDmaFalse = 1;
 done:
-    if ( did != 0 )
+    if ( did == 0 )
     {
-        return 0;
+        return -1;
     }
-    return -1;
+    return 0;
 }
-#endif
 
 /*
 ================
