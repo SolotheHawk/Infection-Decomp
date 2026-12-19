@@ -1,4 +1,4 @@
-// enesub.cpp -- TODO: one-line purpose
+// enesub.cpp -- enemy effect helpers: breaths, rings, radiating boxes and spline effects
 
 #include "source/enesub.h"
 #include "math.h"

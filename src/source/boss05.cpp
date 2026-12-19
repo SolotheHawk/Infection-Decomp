@@ -1,4 +1,4 @@
-// boss05.cpp -- TODO: one-line purpose
+// boss05.cpp -- the fifth boss: its thinking, skills, magic and slaves
 
 #include "source/boss05.h"
 #include "source/areab0.h"

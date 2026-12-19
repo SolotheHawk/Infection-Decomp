@@ -1,4 +1,4 @@
-// kyvia03.cpp -- TODO: one-line purpose
+// kyvia03.cpp -- ccBossKyvia03, its thinking, attacks and action patterns
 
 #include "source/kyvia03.h"
 #include "source/kyviaCore.h"

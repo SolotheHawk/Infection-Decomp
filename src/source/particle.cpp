@@ -1,4 +1,4 @@
-// particle.cpp -- TODO: one-line purpose
+// particle.cpp -- the particle system: controllers, generators and condition effects
 
 #include "source/particle.h"
 #include "system/thread.h"

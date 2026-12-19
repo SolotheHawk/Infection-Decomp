@@ -1,4 +1,4 @@
-// field.cpp -- TODO: one-line purpose
+// field.cpp -- the field mesh: heights, area checks and quad normals
 
 #include "source/field.h"
 #include "source/world_man.h"

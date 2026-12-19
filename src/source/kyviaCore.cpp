@@ -1,4 +1,4 @@
-// kyviaCore.cpp -- TODO: one-line purpose
+// kyviaCore.cpp -- Kyvia's core: the gomora list, action start and end, and damage judgment
 
 #include "source/kyviaCore.h"
 #include "source/kyviaGomora.h"

@@ -1,4 +1,4 @@
-// stfroll.cpp -- TODO: one-line purpose
+// stfroll.cpp -- the staff roll: its text, links and background
 
 #include "source/stfroll.h"
 #include "source/filelib.h"

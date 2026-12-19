@@ -1,4 +1,4 @@
-// kyviaGomora.cpp -- TODO: one-line purpose
+// kyviaGomora.cpp -- Kyvia's gomora: their movement, splines and skills
 
 #include "source/kyviaGomora.h"
 #include "source/kyviaCore.h"

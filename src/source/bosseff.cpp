@@ -1,4 +1,4 @@
-// bosseff.cpp -- TODO: one-line purpose
+// bosseff.cpp -- boss effects: lasers, missiles, magic squares, thunder, meteors and the effect manager
 
 #include "source/bosseff.h"
 #include "source/bosscam.h"
