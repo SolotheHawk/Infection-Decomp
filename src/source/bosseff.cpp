@@ -685,7 +685,7 @@ ccEffSamonRing::ccEffSamonRing( float *VP, float *VR, float *VS, int Mode )
     CLUTSTR = 0;
     SetModel( Mode );
     Effccsc = ccStream::GetCCSAdrs( CCSSTR );
-    EffCmp = new ccClump( (ccClumpChunk *)Effccsc->GetChunk( CMPSTR ) );
+    EffCmp = new ccClump( Effccsc, CMPSTR );
     if ( CLUTSTR )
     {
         EffCmp->Duplicate( 0x2000 );
@@ -812,7 +812,7 @@ ccBossEffIceMissile::ccBossEffIceMissile( float (*vec)[4], int ModelFlg, int (*f
     sceVu0CopyVector( Vec4, vec[3] );
     CMPSTR = "CMP_x202a";
     Effccsc = ccStream::GetCCSAdrs( "particle" );
-    EffCmp = new ccClump( (ccClumpChunk *)Effccsc->GetChunk( CMPSTR ) );
+    EffCmp = new ccClump( Effccsc, CMPSTR );
     char *nameTbl[4] = { "OBJ_x048", "OBJ_x049", "OBJ_x050", "OBJ_x051" };
     char *cltTbl[4] = { "CLT_x048", "CLT_x049", "CLT_x050", "CLT_x051" };
     char buff[32];
@@ -1080,7 +1080,7 @@ ccBossEffLightningMissile::ccBossEffLightningMissile( float (*vec)[4], int Model
     sceVu0CopyVector( Vec4, vec[3] );
     CMPSTR = "CMP_x500";
     Effccsc = ccStream::GetCCSAdrs( "particle" );
-    EffCmp = new ccClump( (ccClumpChunk *)Effccsc->GetChunk( CMPSTR ) );
+    EffCmp = new ccClump( Effccsc, CMPSTR );
     m_bEnabled = 1;
     sceVu0CopyVector( Pos, Vec1 );
     Pgp = 0;
@@ -1251,7 +1251,7 @@ ccBossEffExplode::ccBossEffExplode( float *p )
     anm = new ccAnm;
     anm->SetAnm( ccsc, "ANM_ex31lhit", 0 );
     m_bEnabled = 1;
-    cmpDome = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_ex31exp1" ) );
+    cmpDome = new ccClump( ccsc, "CMP_ex31exp1" );
     ccVu0ClearVector( scale );
     transparency = 1.0f;
     ccVu0ZeroVector( offset );
@@ -1923,7 +1923,7 @@ ccBossEffThunderbolt::ccBossEffThunderbolt( float *vec, int SetTime, int Ran, sh
     }
     CmpStr = "CMP_x012";
     Effccsc = ccStream::GetCCSAdrs( "particle" );
-    EffCmp = new ccClump( (ccClumpChunk *)Effccsc->GetChunk( CmpStr ) );
+    EffCmp = new ccClump( Effccsc, CmpStr );
     EffCmp->Duplicate( 0x2000 );
     tempChunk = (ccClutChunk *)Effccsc->GetChunk( CLUTSTR );
     old = (ccClutChunk *)Effccsc->GetChunk( CLUT );
@@ -2413,7 +2413,7 @@ void ccBossEffMagicalBall::InitData( float ran, float *Setpos, ccBossBlur *pblur
     EffAnm->SetAnm( Effccsc, AnmStr, 0 );
     EffAnm->Animate();
     Effccsc = ccStream::GetCCSAdrs( "particle" );
-    PlaEff = new ccEff( (ccEffChunk *)Effccsc->GetChunk( PlaStr ), 1 );
+    PlaEff = new ccEff( Effccsc, PlaStr, 1 );
     ccSetEffClut( PlaEff, Effccsc, ClutStr );
     PlaEff->scaleX = 1.5f;
     PlaEff->scaleY = 1.5f;
@@ -3663,7 +3663,7 @@ ccBossEffNeedle::ccBossEffNeedle( float *p, float l, float v, float a, int n, sh
     needle = ndl;
     for ( i = 0; i < n; i++ )
     {
-        ndl->needle = new ccObj( (ccObjChunk *)ccsc->GetChunk( "OBJ_ex71body2" ) );
+        ndl->needle = new ccObj( ccsc, "OBJ_ex71body2" );
         dirc[0] = ccRandF( PI );
         dirc[1] = ccRandF( PI );
         dirc[2] = ccRandF( PI );
@@ -4011,7 +4011,7 @@ void ccBossEffMeteo2::Init( float *sp, float *ep, float v, int (*cbFunc)(float *
     }
     m_anmFire = new ccAnm;
     m_anmFire->SetAnm( m_ccsc, "ANM_x300", 0 );
-    m_cmpLight = new ccClump( (ccClumpChunk *)m_ccsc->GetChunk( "CMP_x100" ) );
+    m_cmpLight = new ccClump( m_ccsc, "CMP_x100" );
     m_rotLight = 0.0f;
 }
 
@@ -4108,7 +4108,7 @@ ccBossEffIceBreak::ccBossEffIceBreak( float *tPos, float scale )
     m_proccess = 0;
     sceVu0CopyVector( m_tPos, tPos );
     n = abs( ccRand() );
-    m_cmpIce = new ccClump( (ccClumpChunk *)ccsc->GetChunk( cmpstr[3] ) );
+    m_cmpIce = new ccClump( ccsc, cmpstr[3] );
     ff = g_IceSmokeForceField;
     sceVu0CopyVector( headPos, tPos );
     headPos[2] = 180.0f;
@@ -4240,7 +4240,7 @@ ccBossEffThunder2::ccBossEffThunder2( float *pos, float , int type )
     {
         thunder = new ccEff( (ccEffChunk *)ccscPtcl->GetChunk( "EFF_x011" ), 1 );
         thunder->tex.clutChunk = (ccClutChunk *)ccscPtcl->GetChunk( "CLT_x011c2" );
-        bow = new ccClump( (ccClumpChunk *)ccscPtcl->GetChunk( "CMP_x012" ) );
+        bow = new ccClump( ccscPtcl, "CMP_x012" );
         bow->ChangeClut( clt, (ccClutChunk *)0 );
         co->thunder = thunder;
         co->bow = bow;
@@ -4964,7 +4964,7 @@ ccBossEffTransform::ccBossEffTransform( float *pos )
     ccsc = ccStream::GetCCSAdrs( "x81" );
     clt = (ccClutChunk *)ccsc->GetChunk( "CLT_ex8efc2c1" );
     old = (ccClutChunk *)ccsc->GetChunk( "CLT_ex8efc2" );
-    m_cmpLay = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_ex8efc2" ) );
+    m_cmpLay = new ccClump( ccsc, "CMP_ex8efc2" );
     m_cmpLay->ChangeClut( clt, old );
     sceVu0CopyVector( m_pos, pos );
     m_count = 0;
@@ -5410,7 +5410,7 @@ ccBossEffLaserShot::ccBossEffLaserShot( float *sp, float *ep, float v )
     ccStream *ccsc;
 
     ccsc = ccStream::GetCCSAdrs( "xeffect" );
-    m_laser = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_ex31les0" ) );
+    m_laser = new ccClump( ccsc, "CMP_ex31les0" );
     sceVu0CopyVector( m_pos, sp );
     sceVu0CopyVector( m_sp, sp );
     sceVu0CopyVector( m_ep, ep );
@@ -6485,13 +6485,13 @@ ccBossEffRefrectionLaser::ccBossEffRefrectionLaser( float *sp, float *ep, ccChar
         co++;
     }
     ccscEff = ccStream::GetCCSAdrs( "xeffect" );
-    m_laserBlue = new ccObj( (ccObjChunk *)ccscEff->GetChunk( "OBJ_ex31les1" ) );
+    m_laserBlue = new ccObj( ccscEff, "OBJ_ex31les1" );
     ccSetModelAlphaBlend( m_laserBlue->model );
-    m_laserWhite = new ccObj( (ccObjChunk *)ccscEff->GetChunk( "OBJ_ex31les0" ) );
+    m_laserWhite = new ccObj( ccscEff, "OBJ_ex31les0" );
     m_anmHead = new ccAnm;
     m_anmHead->SetAnm( ccscEff, "ANM_ex31les3", 0 );
     m_anmHead->SetBlendType( 1 );
-    m_cmpHead = new ccClump( (ccClumpChunk *)ccscEff->GetChunk( "CMP_ex31les3" ) );
+    m_cmpHead = new ccClump( ccscEff, "CMP_ex31les3" );
     m_bEnabled = 1;
 }
 
@@ -6919,7 +6919,7 @@ ccBossEffTeraLaser::ccBossEffTeraLaser( float *pos, float *dirc, float *scale, f
     ccStream *ccsc;
 
     ccsc = ccStream::GetCCSAdrs( "x81" );
-    m_cmpLaser = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_ex8efc3" ) );
+    m_cmpLaser = new ccClump( ccsc, "CMP_ex8efc3" );
     sceVu0CopyVector( m_pos, pos );
     sceVu0CopyVector( m_targetPos, tpos );
     sceVu0CopyVector( m_dirc, dirc );
@@ -7163,13 +7163,13 @@ ccBossEffLaserRain2::ccBossEffLaserRain2( float *tpos, float range, float (*posT
     ccStream *ccscEff;
 
     ccscEff = ccStream::GetCCSAdrs( "xeffect" );
-    m_laserBlue = new ccObj( (ccObjChunk *)ccscEff->GetChunk( "OBJ_ex31les1" ) );
+    m_laserBlue = new ccObj( ccscEff, "OBJ_ex31les1" );
     ccSetModelAlphaBlend( m_laserBlue->model );
-    m_laserWhite = new ccObj( (ccObjChunk *)ccscEff->GetChunk( "OBJ_ex31les0" ) );
+    m_laserWhite = new ccObj( ccscEff, "OBJ_ex31les0" );
     m_anmHead = new ccAnm;
     m_anmHead->SetAnm( ccscEff, "ANM_ex31les3", 0 );
     m_anmHead->SetBlendType( 1 );
-    m_cmpHead = new ccClump( (ccClumpChunk *)ccscEff->GetChunk( "CMP_ex31les3" ) );
+    m_cmpHead = new ccClump( ccscEff, "CMP_ex31les3" );
     sceVu0CopyVector( m_targetPos, tpos );
     m_range = range;
     m_laserNum = posTblNum;
@@ -7473,13 +7473,13 @@ ccBossEffLaserRain::ccBossEffLaserRain( float *tpos )
     ccStream *ccscEff;
 
     ccscEff = ccStream::GetCCSAdrs( "xeffect" );
-    m_laserBlue = new ccObj( (ccObjChunk *)ccscEff->GetChunk( "OBJ_ex31les1" ) );
+    m_laserBlue = new ccObj( ccscEff, "OBJ_ex31les1" );
     ccSetModelAlphaBlend( m_laserBlue->model );
-    m_laserWhite = new ccObj( (ccObjChunk *)ccscEff->GetChunk( "OBJ_ex31les0" ) );
+    m_laserWhite = new ccObj( ccscEff, "OBJ_ex31les0" );
     m_anmHead = new ccAnm;
     m_anmHead->SetAnm( ccscEff, "ANM_ex31les3", 0 );
     m_anmHead->SetBlendType( 1 );
-    m_cmpHead = new ccClump( (ccClumpChunk *)ccscEff->GetChunk( "CMP_ex31les3" ) );
+    m_cmpHead = new ccClump( ccscEff, "CMP_ex31les3" );
     sceVu0CopyVector( m_targetPos, tpos );
     for ( i = 0; i < 32; i++ )
     {
