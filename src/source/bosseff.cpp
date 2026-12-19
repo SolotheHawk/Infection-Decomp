@@ -3034,19 +3034,154 @@ int HellSpecialExpress::HellStartScene()
 HellSpecialExpress::Draw
 ================
 */
-#ifdef NON_MATCHING // 00469bd0 Draw__18HellSpecialExpressFv
 void HellSpecialExpress::Draw()
 {
-    int n;                                   // s1
-    ccParticleGenerator *gp;                 // s1
-    // ccParticleGenerator *gp;                 // s1 (listed again: an inner block's local of the same name)
-    int num;                                 // s0
-    float damy[4];                           // sp+64
-    float scale;                             // sp+80
-    unsigned int abgr;                       // v0
-    // TODO
+    unsigned int abgr;
+    float scale;
+    float damy[4];
+    int num;
+    ccParticleGenerator *gp;
+    int n;
+
+    ccVu0ClearVector( damy );
+    if ( HellStartScene() )
+    {
+        if ( BungStartFlg == 0 )
+        {
+            for ( num = 0; num < SoulNum; num++ )
+            {
+                if ( time[num] >= 0.0f )
+                {
+                    if ( time[num] > 1.0f )
+                    {
+                        time[num] = 0.0f;
+                        ActProccess[num]++;
+                    }
+                    switch ( ActProccess[num] )
+                    {
+                    case 1:
+                        Spline( Pos[num], Spoint1, Spoint1, Spoint2, Spoint3, time[num] );
+                        break;
+                    case 2:
+                        Spline( Pos[num], Spoint1, Spoint2, Spoint3, Spoint4, time[num] );
+                        break;
+                    case 3:
+                        Spline( Pos[num], Spoint2, Spoint3, Spoint4, Spoint4, time[num] );
+                        break;
+                    case 4:
+                        if ( num == 0 )
+                        {
+                            ActProccess[num]++;
+                            gp = new ccParticleGenerator( &MissileSmokeGenerator[22], &MissileSmokeForceField[9], 0, 0, 0 );
+                            sceVu0CopyVector( gp->pos, Spoint4 );
+                            gp->distSW = 0;
+                            startParticleGenerator( gp );
+                        }
+                        if ( num == SoulNum - 1 )
+                        {
+                            abgr = HellDataSet.blur->m_abgr;
+                            if ( abgr >= 0x50808080 )
+                            {
+                                abgr -= 0x1000000;
+                            }
+                            ccSetBossBlurColor( HellDataSet.blur, abgr );
+                            if ( EndCount-- <= 0 && HellDataSet.blur->m_abgr < 0x60808081 )
+                            {
+                                ccParticleGenerator *gp;
+
+                                BungStartFlg = 1;
+                                gp = new ccParticleGenerator( &MissileSmokeGenerator[23], &MissileSmokeForceField[9], &MissileSmokeForceField[17], 0, 0 );
+                                sceVu0CopyVector( gp->pos, Spoint4 );
+                                gp->distSW = 0;
+                                startParticleGenerator( gp );
+                                gp = new ccParticleGenerator( &MissileSmokeGenerator[24], &MissileSmokeForceField[13], &MissileSmokeForceField[18], 0, 0 );
+                                sceVu0CopyVector( gp->pos, Spoint4 );
+                                gp->distSW = 0;
+                                startParticleGenerator( gp );
+                                gp = new ccParticleGenerator( &MissileSmokeGenerator[25], &MissileSmokeForceField[17], 0, 0, 0 );
+                                sceVu0CopyVector( gp->pos, Spoint4 );
+                                gp->distSW = 0;
+                                startParticleGenerator( gp );
+                                if ( HellDataSet.cbFunc )
+                                {
+                                    HellDataSet.cbFunc( HellDataSet.target );
+                                }
+                                if ( ccCheckParticleGenerator( Ogp ) )
+                                {
+                                    Ogp->ParticleKill();
+                                    Ogp = 0;
+                                }
+                                for ( n = 0; n < SoulNum; n++ )
+                                {
+                                    if ( ccCheckParticleGenerator( Sgp[n] ) )
+                                    {
+                                        Sgp[n]->ParticleKill();
+                                        Sgp[n] = 0;
+                                    }
+                                    if ( ccCheckParticleGenerator( Kgp[n] ) )
+                                    {
+                                        Kgp[n]->ParticleKill();
+                                        Kgp[n] = 0;
+                                    }
+                                    if ( ccCheckParticleGenerator( Pgp[n] ) )
+                                    {
+                                        Pgp[n]->ParticleKill();
+                                        Pgp[n] = 0;
+                                    }
+                                }
+                            }
+                        }
+                        break;
+                    }
+                    if ( num == 0 )
+                    {
+                        damy[2] = 200.0f;
+                        sceVu0AddVector( damy, Pos[0], damy );
+                        HellDataSet.bossCam->SetFreeCamPosView( targetCamPos, damy );
+                    }
+                }
+                if ( ActProccess[num] < 4 )
+                {
+                    time[num] += 0.02f;
+                }
+            }
+        }
+        else
+        {
+            BungAnm->SetMatrix_PosRotXYZScale( BungPos, BungRot, BungScale );
+            if ( BungAnm->AnimateForward() )
+            {
+                abgr = HellDataSet.blur->m_abgr;
+                scale = HellDataSet.blur->m_scale;
+                if ( scale >= 1.0f )
+                {
+                    scale -= 0.001f;
+                    ccSetBossBlurScale( HellDataSet.blur, scale );
+                }
+                if ( abgr >= 0x30808080 )
+                {
+                    abgr -= 0x1000000;
+                    ccSetBossBlurColor( HellDataSet.blur, abgr );
+                }
+                else
+                {
+                    ccSetBossBlurScale( HellDataSet.blur, 1.0f );
+                    m_bEnabled = 0;
+                    HellDataSet.bossCam->SetMode( 6, 0.0f, 0, 0 );
+                }
+            }
+            else
+            {
+                BungAnm->Draw();
+                BungAnm->Draw();
+                damy[0] = 20.0f;
+                damy[1] = 20.0f;
+                damy[2] = 40.0f;
+                HellDataSet.bossCam->QuakeCam( damy );
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
