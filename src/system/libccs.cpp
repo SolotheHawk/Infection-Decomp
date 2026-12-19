@@ -954,23 +954,301 @@ static void ConvALCNum_FsetMatCtrl( ccStreamReader *readPtr, unsigned char * &da
 }
 #endif
 
+// invented names: the object, material and light animation controllers a local controller number selects
+// (retail inlines them into ConvLCNum2ALCNum, none of which records a local)
+static inline void ccAnmConvObjCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax, unsigned int key )
+{
+    ccAnmObjCtrl *ctrl;
+    unsigned int idx;
+    unsigned int flag;
+
+    idx = ccAnmFindCntIndex( tbl, num, key );
+    flag = readPtr->GetU32();
+    ctrl = (ccAnmObjCtrl *)operator new( 24 );
+    ctrl->ccstag = 0x102;
+    *(unsigned int *)&ctrl->flag = flag;
+    tbl[ idx ].ctrl = ctrl;
+    ctrl->trans = ccAnmCtrlFVec3_SetCtrl( readPtr, dataPtr, flag, frameMax );
+    ctrl->rot = ccAnmCtrlRot_SetCtrl( readPtr, dataPtr, flag >> 3, frameMax );
+    ctrl->scale = ccAnmCtrlFVec3_SetCtrl( readPtr, dataPtr, flag >> 6, frameMax );
+    ctrl->tp = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, flag >> 9, frameMax );
+}
+
+static inline void ccAnmConvDistantLightCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
+{
+    ccAnmDistantLightCtrl *ctrl;
+    unsigned int idx;
+
+    ctrl = (ccAnmDistantLightCtrl *)operator new( 20 );
+    ctrl->ccstag = 0x603;
+    idx = ccAnmFindCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1 );
+    tbl[ idx ].ctrl = ctrl;
+    *(unsigned int *)&ctrl->flag = readPtr->GetU32();
+    ctrl->rot = ccAnmCtrlRot_SetCtrl( readPtr, dataPtr, ctrl->flag.rot, frameMax );
+    ctrl->color = ccAnmCtrlColor_SetCtrl( readPtr, dataPtr, ctrl->flag.color, frameMax );
+    ctrl->intensity = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.intensity, frameMax );
+}
+
+static inline void ccAnmConvDirectLightCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
+{
+    ccAnmDirectLightCtrl *ctrl;
+    unsigned int idx;
+
+    ctrl = (ccAnmDirectLightCtrl *)operator new( 40 );
+    ctrl->ccstag = 0x605;
+    idx = ccAnmFindCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1 );
+    tbl[ idx ].ctrl = ctrl;
+    *(unsigned int *)&ctrl->flag = readPtr->GetU32();
+    ctrl->trans = ccAnmCtrlFVec3_SetCtrl( readPtr, dataPtr, ctrl->flag.trans, frameMax );
+    ctrl->rot = ccAnmCtrlRot_SetCtrl( readPtr, dataPtr, ctrl->flag.rot, frameMax );
+    ctrl->color = ccAnmCtrlColor_SetCtrl( readPtr, dataPtr, ctrl->flag.color, frameMax );
+    ctrl->intensity = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.intensity, frameMax );
+    ctrl->farDownStart = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.farDownStart, frameMax );
+    ctrl->farDownEnd = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.farDownEnd, frameMax );
+    ctrl->hotSpot = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.hotSpot, frameMax );
+    ctrl->fallOff = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.fallOff, frameMax );
+}
+
+static inline void ccAnmConvSpotLightCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
+{
+    ccAnmSpotLightCtrl *ctrl;
+    unsigned int idx;
+
+    ctrl = (ccAnmSpotLightCtrl *)operator new( 40 );
+    ctrl->ccstag = 0x607;
+    idx = ccAnmFindCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1 );
+    tbl[ idx ].ctrl = ctrl;
+    *(unsigned int *)&ctrl->flag = readPtr->GetU32();
+    ctrl->trans = ccAnmCtrlFVec3_SetCtrl( readPtr, dataPtr, ctrl->flag.trans, frameMax );
+    ctrl->rot = ccAnmCtrlRot_SetCtrl( readPtr, dataPtr, ctrl->flag.rot, frameMax );
+    ctrl->color = ccAnmCtrlColor_SetCtrl( readPtr, dataPtr, ctrl->flag.color, frameMax );
+    ctrl->intensity = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.intensity, frameMax );
+    ctrl->farDownStart = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.farDownStart, frameMax );
+    ctrl->farDownEnd = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.farDownEnd, frameMax );
+    ctrl->hotSpot = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.hotSpot, frameMax );
+    ctrl->fallOff = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.fallOff, frameMax );
+}
+
+static inline void ccAnmConvOmniLightCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
+{
+    ccAnmOmniLightCtrl *ctrl;
+    unsigned int idx;
+
+    ctrl = (ccAnmOmniLightCtrl *)operator new( 28 );
+    ctrl->ccstag = 0x609;
+    idx = ccAnmFindCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1 );
+    tbl[ idx ].ctrl = ctrl;
+    *(unsigned int *)&ctrl->flag = readPtr->GetU32();
+    ctrl->trans = ccAnmCtrlFVec3_SetCtrl( readPtr, dataPtr, ctrl->flag.trans, frameMax );
+    ctrl->color = ccAnmCtrlColor_SetCtrl( readPtr, dataPtr, ctrl->flag.color, frameMax );
+    ctrl->intensity = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.intensity, frameMax );
+    ctrl->farDownStart = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.farDownStart, frameMax );
+    ctrl->farDownEnd = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.farDownEnd, frameMax );
+}
+
+// invented names: the pieces of ConvLCNum2ALCNum retail expands in place
+static inline unsigned short ccAnmConvHeader( ccStreamReader *readPtr, unsigned char * &dataPtr )
+{
+    unsigned short type;
+
+    type = readPtr->GetU16();
+    ccAnmPutU16( dataPtr, type );
+    readPtr->ReadPadding( 4 );
+    dataPtr = (unsigned char *)( ( (unsigned int)dataPtr + 3 ) & ~3 );
+    ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    return type;
+}
+
+static inline void ccAnmConvKeyList( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+{
+    unsigned int i;
+    unsigned int n;
+
+    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+    n = readPtr->GetU16();
+    ccAnmPutU16( dataPtr, n );
+    readPtr->ReadPadding( 4 );
+    dataPtr = (unsigned char *)( ( (unsigned int)dataPtr + 3 ) & ~3 );
+    for ( i = 0; i < n; i++ )
+    {
+        ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+        ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    }
+}
+
+static inline void ccAnmConvNestedList( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+{
+    unsigned int i;
+    unsigned int j;
+    unsigned int n;
+    unsigned int m;
+
+    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+    n = ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    for ( i = 0; i < n; i++ )
+    {
+        m = ccAnmPutU32( dataPtr, readPtr->GetU32() );
+        for ( j = 0; j < m; j++ )
+        {
+            ccAnmPutU32( dataPtr, readPtr->GetU32() );
+        }
+    }
+}
+
+static inline void ccAnmConvFlagRecord( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+{
+    unsigned int flag;
+
+    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+    flag = ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    if ( flag & 0x20 )
+    {
+        ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    }
+}
+
+static inline void ccAnmConvMatFlags( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+{
+    unsigned int flag;
+
+    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+    flag = ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    if ( !( flag & 0x1 ) )
+    {
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    }
+    if ( !( flag & 0x2 ) )
+    {
+        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    }
+}
+
 /*
 ================
 ccAnmChunk::ConvLCNum2ALCNum
 ================
 */
-#ifdef NON_MATCHING // 00144e90 ConvLCNum2ALCNum__10ccAnmChunkFP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUiUs OPEN: skeleton body (controller dispatch not recovered), 1195 of 1194 words
+#ifdef NON_MATCHING // 00144e90 ConvLCNum2ALCNum__10ccAnmChunkFP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUiUs OPEN: 1046 of 1194 words, inline/call set: retail expands the key search inside each ctrl case and calls ConvALCNum_Camera; ours calls ccAnmFindCntIndex there and expands Camera; the key/offset registers a2/a0 swap at every search site; 0xff01 stores frame before the cursor bump
 void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned short  )
 {
     unsigned int frame;                      // v0
-    // SKELETON: the controller-type dispatch (retail calls the four ConvALCNum helpers and the Ctrl SetCtrl
-    // functions in a loop over the controllers, each guarded by its type) is not recovered; the first
-    // frame count and the object-table pass are written.
-    frame = readPtr->ReadU32();
-    ConvALCNum_Obj( readPtr, dataPtr, tbl, num );
-    ConvALCNum_ModelVertex( readPtr, dataPtr, tbl, num );
-    ConvALCNum_Camera( readPtr, dataPtr, tbl, num );
-    ConvALCNum_FsetMatCtrl( readPtr, dataPtr, tbl, num, frame );
+
+    frame = 0;
+    do
+    {
+        switch ( ccAnmConvHeader( readPtr, dataPtr ) )
+        {
+        case 0x1901:
+            ccAnmConvKeyList( readPtr, dataPtr, tbl, num );
+            break;
+        case 0x101:
+            ConvALCNum_Obj( readPtr, dataPtr, tbl, num );
+            break;
+        case 0x802:
+            ConvALCNum_ModelVertex( readPtr, dataPtr, tbl, num );
+            break;
+        case 0x803:
+            ccAnmConvNestedList( readPtr, dataPtr, tbl, num );
+            break;
+        case 0x502:
+            ConvALCNum_Camera( readPtr, dataPtr, tbl, num );
+            break;
+        case 0x601:
+            ambient = ccAnmPutU32( dataPtr, readPtr->GetU32() ) & 0xffffff;
+            break;
+        case 0x602:
+            ccAnmConvFlagRecord( readPtr, dataPtr, tbl, num );
+            break;
+        case 0x604:
+            ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+            ccAnmPutU32( dataPtr, readPtr->GetU32() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutU32( dataPtr, readPtr->GetU32() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            break;
+        case 0x606:
+            ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+            ccAnmPutU32( dataPtr, readPtr->GetU32() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutU32( dataPtr, readPtr->GetU32() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            break;
+        case 0x608:
+            ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+            ccAnmPutU32( dataPtr, readPtr->GetU32() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutU32( dataPtr, readPtr->GetU32() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            break;
+        case 0xff01:
+            frame = ccAnmPutU32( dataPtr, readPtr->GetU32() );
+            if ( frame == 1 )
+            {
+                data = (unsigned int *)dataPtr;
+            }
+            break;
+        case 0x108:
+            ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+            ccAnmPutU32( dataPtr, readPtr->GetU32() );
+            ccAnmPutU32( dataPtr, readPtr->GetU32() );
+            break;
+        case 0x102:
+            ccAnmConvObjCtrl( readPtr, dataPtr, tbl, num, frameMax, ( readPtr->GetU32() << 2 ) + 1 );
+            break;
+        case 0x202:
+            ConvALCNum_FsetMatCtrl( readPtr, dataPtr, tbl, num, frameMax );
+            break;
+        case 0x603:
+            ccAnmConvDistantLightCtrl( readPtr, dataPtr, tbl, num, frameMax );
+            break;
+        case 0x605:
+            ccAnmConvDirectLightCtrl( readPtr, dataPtr, tbl, num, frameMax );
+            break;
+        case 0x607:
+            ccAnmConvSpotLightCtrl( readPtr, dataPtr, tbl, num, frameMax );
+            break;
+        case 0x609:
+            ccAnmConvOmniLightCtrl( readPtr, dataPtr, tbl, num, frameMax );
+            break;
+        case 0x201:
+            ccAnmConvMatFlags( readPtr, dataPtr, tbl, num );
+            this->flag |= 0x1;
+            break;
+        case 0x5:
+            ccAnmPutU32( dataPtr, readPtr->GetU32() );
+            break;
+        default:
+            ccASSERT( 0 );
+            break;
+        }
+        ccASSERT( num < 1024 );
+    } while ( frame < 0xffffff00 );
 }
 #endif
 
