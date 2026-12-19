@@ -360,12 +360,10 @@ void ccStream::DelLightChunk( void *chunk )
 ccStream::DecodeSetup
 ================
 */
-#ifdef NON_MATCHING // 001443b0 DecodeSetup__8ccStreamFv OPEN: 8 of 72 words, register/schedule or referent
 void ccStream::DecodeSetup()
 {
-    unsigned short category;                 // s1
-    unsigned int vcheck;                     // s1
-
+    unsigned short category;
+    unsigned int vcheck;
     if ( dataTop != 0 )
     {
         reader->OpenData( dataTop );
@@ -380,18 +378,17 @@ void ccStream::DecodeSetup()
     ccASSERT( category == 1 );
     readBuff->ReadU32();
     DecodeHeaderSection();
-    readBuff->ReadU16();
     category = readBuff->ReadU16();
+    readBuff->ReadU16();
     readBuff->ReadU32();
     ccASSERT( category == 2 );
     DecodeIndexSection();
-    readBuff->ReadU16();
     category = readBuff->ReadU16();
+    readBuff->ReadU16();
     readBuff->ReadU32();
     ccASSERT( category == 3 );
     DecodeSetupSection();
 }
-#endif
 
 /*
 ================
@@ -1083,11 +1080,9 @@ void ccStream::DeleteAnmIndex()
 ccStream::DelSceneObject
 ================
 */
-#ifdef NON_MATCHING // 001481c0 DelSceneObject__8ccStreamFv OPEN: 1 of 95 words, register/schedule or referent
 void ccStream::DelSceneObject()
 {
-    ccLightChunk *lightChunk;                // s1
-
+    ccLightChunk *lightChunk;
     state &= ~0x40;
     ccFree( frameOffsetTbl );
     frameOffsetTbl = 0;
@@ -1100,8 +1095,8 @@ void ccStream::DelSceneObject()
     if ( noteRoot != 0 )
     {
         noteRoot->DelAll();
+        noteRoot = 0;
     }
-    noteRoot = 0;
     if ( drawLayerList != 0 )
     {
         delete drawLayerList;
@@ -1132,7 +1127,6 @@ void ccStream::DelSceneObject()
     modifyMat = 0;
     dupFlag &= ~0x0d;
 }
-#endif
 
 /*
 ================
@@ -1420,13 +1414,11 @@ void ccStream::EndScene()
 ccStream::ResetScene
 ================
 */
-#ifdef NON_MATCHING // 00149790 ResetScene__8ccStreamFv OPEN: 5 of 49 words, register/schedule or referent
 void ccStream::ResetScene()
 {
-    int i;                                   // s0
-    int l_indexNum;                          // s2
-    ccAnmIndex *l_anmIndex;                  // s1
-
+    int i;
+    ccAnmIndex *l_anmIndex;
+    int l_indexNum;
     if ( frameOffsetTbl != 0 )
     {
         readBuff = reader;
@@ -1448,7 +1440,6 @@ void ccStream::ResetScene()
         }
     }
 }
-#endif
 
 /*
 ================
