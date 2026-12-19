@@ -1320,7 +1320,6 @@ void kyviaGomora::CheckCountAtkTime()
 kyviaGomora::RndTarget
 ================
 */
-#ifdef NON_MATCHING // 004e6e80 RndTarget__11kyviaGomoraFv OPEN: 15 of 77 words, register/schedule: retail walks cmndPcRoot in a1 in both loops (pc recorded in v0, n in a0); ours puts the walker in a0 and n in a1
 ccChar *kyviaGomora::RndTarget()
 {
     ccChar *target;
@@ -1336,16 +1335,15 @@ ccChar *kyviaGomora::RndTarget()
     {
         num++;
     }
-    while ( 1 )
+// the retry is a goto: retail has no loop-exit nop after it
+retry:
+    CharFlg = abs( ccRand() % 15 );
+    target = SelectTarget( CharFlg, 999999.0f );
+    if ( Retake > 0 && !target )
     {
-        CharFlg = abs( ccRand() % 15 );
-        target = SelectTarget( CharFlg, 999999.0f );
-        if ( Retake <= 0 || target )
-        {
-            break;
-        }
         Retake--;
         ccInitRand();
+        goto retry;
     }
     if ( Retake <= 0 && !target )
     {
@@ -1354,14 +1352,14 @@ ccChar *kyviaGomora::RndTarget()
         {
             if ( pc->HP > 0 )
             {
-                return pc;
+                target = pc;
+                break;
             }
             pc = pc->cmndLink;
         }
     }
     return target;
 }
-#endif
 
 /*
 ================

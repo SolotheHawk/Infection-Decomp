@@ -1355,7 +1355,6 @@ int ccBossKyvia04::CheckDmgSmokeEff()
 ccBossKyvia04::KyviaRndTarget
 ================
 */
-#ifdef NON_MATCHING // 004d5290 KyviaRndTarget__13ccBossKyvia04Fv OPEN: 33 of 81 words, register/schedule: retail has no nop at the exit of the Retake loop (bgtz s2 follows the loop at once); while/for/do forms and moving the search into the loop body leave the nop (same wall as ccBoss02::RndTarget)
 ccChar *ccBossKyvia04::KyviaRndTarget()
 {
     ccChar *target;
@@ -1371,17 +1370,15 @@ ccChar *ccBossKyvia04::KyviaRndTarget()
     {
         num++;
     }
-    while ( 1 )
+// the retry is a goto: retail has no loop-exit nop after it
+retry:
+    CharFlg = abs( ccRand() % 15 );
+    target = SelectTarget( CharFlg, 999999.0f );
+    if ( Retake > 0 && !target )
     {
-        CharFlg = abs( ccRand() % 15 );
-        target = SelectTarget( CharFlg, 999999.0f );
-        if ( Retake > 0 && !target )
-        {
-            Retake--;
-            ccInitRand();
-            continue;
-        }
-        break;
+        Retake--;
+        ccInitRand();
+        goto retry;
     }
     if ( ( Retake <= 0 && !target ) || target->HP == 0 )
     {
@@ -1390,14 +1387,14 @@ ccChar *ccBossKyvia04::KyviaRndTarget()
         {
             if ( pc->HP > 0 )
             {
-                return pc;
+                target = pc;
+                break;
             }
             pc = pc->cmndLink;
         }
     }
     return target;
 }
-#endif
 
 /*
 ================
