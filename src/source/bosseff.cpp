@@ -1688,26 +1688,119 @@ ccBossEffMeteoriteMissile::ccBossEffMeteoriteMissile( float (*POS)[4], float ran
 ccBossEffMeteoriteMissile::Draw
 ================
 */
-#ifdef NON_MATCHING // 00465770 Draw__25ccBossEffMeteoriteMissileFv
 void ccBossEffMeteoriteMissile::Draw()
 {
-    float dmy[4];                            // sp+160
-    int v;                                   // s2
-    float rot[4];                            // sp+144
-    ccParticleGenerator *killgp3;            // v0
-    ccParticleGenerator *killgp2;            // v0
-    ccParticleGenerator *killgp;             // v0
-    ccParticleGenerator *gp;                 // s1
-    float Tpoint;                            // sp+176
-    float Spoint;                            // sp+176
-    int no;                                  // s0
-    float Tscale[4];                         // sp+128
-    float tempRot[4];                        // sp+112
-    float TPosP[4];                          // sp+96
-    float PosP[4];                           // sp+80
-    // TODO
+    float PosP[4];
+    float TPosP[4];
+    float tempRot[4];
+    float Tscale[4];
+    int no;
+    float Spoint = 0.0f; // the debug info records it; nothing reads it
+    float Tpoint = 0.0f; // the debug info records it; nothing reads it
+    ccParticleGenerator *gp;
+    ccParticleGenerator *killgp = 0; // the debug info records these three; nothing reads them
+    ccParticleGenerator *killgp2 = 0;
+    ccParticleGenerator *killgp3 = 0;
+    float rot[4];
+    int v;
+    float dmy[4];
+
+    ccVu0ClearVector( PosP );
+    ccVu0ClearVector( TPosP );
+    ccVu0ClearVector( tempRot );
+    ccVu0ClearVector( Tscale );
+    Tscale[0] = 3.0f;
+    Tscale[1] = 3.0f;
+    Tscale[2] = 3.0f;
+    for ( no = 0; no < INnum; no++ )
+    {
+        if ( !EnyFlg[no] )
+        {
+            Spline( NowPos[no], Start[no], Pos2[no], Pos3[no], End[no], Time[no] );
+            sceVu0AddVector( NowPos[no], Pos, NowPos[no] );
+            ccAnmSetTp( &EffAnm[no], 0.5f );
+            EffAnm[no].SetMatrix_PosRotXYZScale( NowPos[no], tempRot, Tscale );
+            EffAnm[no].Draw();
+        }
+        if ( Time[no] > 0.984 && !EnyFlg[no] )
+        {
+            ccVu0ClearVector( rot );
+            cameraGetRot( rot, 2 );
+            v = 75;
+            Pgptemp[no]->ParticleDelete();
+            Pgptemp2[no]->ParticleDelete();
+            EnyFlg[no] = 1;
+            ccSeOn3DNote( 0x23, Pos, 0x3c );
+            if ( no == 0 )
+            {
+                gp = new ccParticleGenerator( &BurstSmokeGenerator[8], &BurstSmokeForceField[11], &BurstSmokeForceField[12], &BurstSmokeForceField[13], 0 );
+                sceVu0CopyVector( gp->pos, Pos );
+                if ( gp )
+                {
+                    gp->distSW = 0;
+                }
+                startParticleGenerator( gp );
+                gp = new ccParticleGenerator( &BurstSmokeGenerator[9], &BurstSmokeForceField[11], &BurstSmokeForceField[12], &BurstSmokeForceField[14], 0 );
+                sceVu0CopyVector( gp->pos, Pos );
+                if ( gp )
+                {
+                    gp->distSW = 0;
+                }
+                startParticleGenerator( gp );
+                ccVu0ClearVector( dmy );
+                dmy[2] = 120.0f;
+                gp = new ccParticleGenerator( &BurstSmokeGenerator[11], &BurstSmokeForceField[17], &BurstSmokeForceField[12], &BurstSmokeForceField[16], 0 );
+                sceVu0AddVector( dmy, dmy, Pos );
+                sceVu0CopyVector( gp->pos, dmy );
+                if ( gp )
+                {
+                    gp->distSW = 0;
+                }
+                startParticleGenerator( gp );
+                rot[2] -= PI;
+                rot[0] = 0.0f;
+                rot[1] = 0.0f;
+                if ( rot[2] > PI )
+                {
+                    rot[2] -= PI * 2.0f;
+                }
+                if ( rot[2] < -PI )
+                {
+                    rot[2] += PI * 2.0f;
+                }
+                effSmokeRock( NowPos[no], rot, v, 0, 20, -1 );
+            }
+        }
+        if ( EnyFlg[no] )
+        {
+            Enyint[no]++;
+            if ( bossCam && Enyint[no] < 60 )
+            {
+                bossCam->QuakeCam( QuakeVector );
+            }
+        }
+        if ( no == 0 && ( Enyint[no] == 20 || Enyint[no] == 60 ) && m_cbFunc )
+        {
+            m_cbFunc( Pos );
+        }
+        Time[no] += t[no];
+    }
+    for ( no = 0; no < INnum; no++ )
+    {
+        if ( EnyFlg[no] == 1 )
+        {
+            if ( Enyint[no] < 90 )
+            {
+                return;
+            }
+        }
+        else
+        {
+            return;
+        }
+    }
+    m_bEnabled = 0;
 }
-#endif
 
 /*
 ================
