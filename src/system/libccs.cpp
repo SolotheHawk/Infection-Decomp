@@ -1157,38 +1157,54 @@ ccStreamDrawLayerList::~ccStreamDrawLayerList()
 }
 #endif
 
+// invented name: a layer that isn't mid-flip draws (retail inlines it, materializing the bool)
+static inline bool IsLayerDrawable( ccLayer *layer )
+{
+    if ( layer->flipFlag > 0 )
+    {
+        return false;
+    }
+    return true;
+}
+
 /*
 ================
 ccStreamDrawLayerList::Draw
 ================
 */
-#ifdef NON_MATCHING // 00148400 Draw__21ccStreamDrawLayerListFv OPEN: 73 of 76 words, inline/call set
 void ccStreamDrawLayerList::Draw()
 {
-    ccCoord *coord;                          // s2
-    ccStreamDrawObj *onow;                   // s1
-    ccStreamDrawLayer *now;                  // s0
-
-    // retail tests the layer's visibility byte (+6) before each list and sets up the active
-    // ccDrawEnv's shadow for a ccObj entry; neither is written yet (their fields are not recorded)
+    ccStreamDrawLayer *now;
+    ccStreamDrawObj *onow;
+    ccCoord *coord;
     for ( now = root; now != 0; now = now->next )
     {
         ccLayer::active = now->layer;
-        for ( onow = now->root; onow != 0; onow = onow->next )
+        if ( IsLayerDrawable( now->layer ) )
         {
-            coord = onow->coord;
-            if ( coord->ccstag == 0x0e00 )
+            for ( onow = now->root; onow != 0; onow = onow->next )
             {
-                ( (ccEffObj *)coord )->DrawNoAnm();
-            }
-            else if ( coord->ccstag == 0x0100 )
-            {
-                ( (ccObj *)coord )->Draw( 1.0f );
+                coord = onow->coord;
+                switch ( coord->ccstag )
+                {
+                case 0x0100:
+                    if ( onow->shadow )
+                    {
+                        ccDrawEnv::active->SetShadowPacket( onow->shadow );
+                        ccDrawEnv::active->shadowLength = onow->shadow->length;
+                        sceVu0CopyVector( ccDrawEnv::active->shadowVector, onow->shadow->dirc );
+                        ccDrawEnv::active->SetShadowAlpha( onow->shadow->alpha );
+                    }
+                    ( (ccObj *)coord )->Draw( 1.0f );
+                    break;
+                case 0x0e00:
+                    ( (ccEffObj *)coord )->DrawNoAnm();
+                    break;
+                }
             }
         }
     }
 }
-#endif
 
 /*
 ================
