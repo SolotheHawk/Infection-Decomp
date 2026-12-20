@@ -1,0 +1,2108 @@
+// effect.cpp -- TODO: one-line purpose
+
+#include "source/effect.h"
+#include <math.h>
+#include "sdk/libvu0.h"
+#include "system/system.h"
+#include "system/thread.h"
+#include "source/effect2.h"
+#include "system/libcc3d.h"
+#include "system/libccs2.h"
+
+// Unit-private scratch type of Main and MainStr (one name, several layouts across units).
+class S
+{
+public:
+    float tt;
+    float dist;
+    float tRate;
+    float camPos[4];
+    float tPos[4];
+};
+
+/*
+================
+ccSetQuaternion
+================
+*/
+void ccSetQuaternion( float *q, float *v, float w )
+{
+    float t[4];                              // sp+64
+
+    sceVu0ScaleVector( t, v, sin( 0.5f * w ) );
+    t[3] = cos( 0.5f * w );
+    sceVu0CopyVector( q, t );
+}
+
+/*
+================
+ccQuaternionToMatrix
+================
+*/
+#ifdef NON_MATCHING // 001c2cf0 ccQuaternionToMatrix__FPA4_fPf
+void ccQuaternionToMatrix( float (*m)[4], float *q )
+{
+    float wz;                                // $f28
+    float wy;                                // $f27
+    float wx;                                // $f26
+    float yz;                                // $f25
+    float xz;                                // $f24
+    float xy;                                // $f23
+    float zz;                                // $f22
+    float yy;                                // $f21
+    float xx;                                // $f20
+    float s;                                 // sp+80
+    float norm;                              // $f1
+    // TODO
+}
+#endif
+
+/*
+================
+ccThEffect
+================
+*/
+#ifdef NON_MATCHING // 001c2e60 ccThEffect__FPv
+void ccThEffect( void *data )
+{
+    ccEffectElementManager *elmMngr;         // v0
+    ccTscb *tsm;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThEffectDelete
+================
+*/
+#ifdef NON_MATCHING // 001c2f20 ccThEffectDelete__FPv
+void ccThEffectDelete( void * )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccThEffectStr
+================
+*/
+#ifdef NON_MATCHING // 001c2f70 ccThEffectStr__FPv
+void ccThEffectStr( void *data )
+{
+    ccTscb *tsm;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThEffectStrDelete
+================
+*/
+#ifdef NON_MATCHING // 001c3000 ccThEffectStrDelete__FPv
+void ccThEffectStrDelete( void * )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffectCtrl::ccEffectCtrl
+================
+*/
+#ifdef NON_MATCHING // 001c3030 __ct__12ccEffectCtrlFi
+ccEffectCtrl::ccEffectCtrl( int sw )
+{
+    ccEffectTbl *et;                         // s2
+    ccStream *ccs;                           // s1
+    int j;                                   // s5
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffectCtrl::~ccEffectCtrl
+================
+*/
+#ifdef NON_MATCHING // 001c35f0 __dt__12ccEffectCtrlFv
+ccEffectCtrl::~ccEffectCtrl()
+{
+    ccThunderBoltElement *bep;               // v0
+    ccEffectTbl *et;                         // s2
+    int j;                                   // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffectCtrl::Main
+================
+*/
+#ifdef NON_MATCHING // 001c38a0 Main__12ccEffectCtrlFv
+void ccEffectCtrl::Main()
+{
+    ccLayer *alp;                            // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffectCtrl::MainStr
+================
+*/
+#ifdef NON_MATCHING // 001c39c0 MainStr__12ccEffectCtrlFv
+void ccEffectCtrl::MainStr()
+{
+    ccLayer *alp;                            // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccNewEffect
+================
+*/
+#ifdef NON_MATCHING // 001c3a60 ccNewEffect__Fi
+ccEffect *ccNewEffect( int e )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffect::InitEffect
+================
+*/
+#ifdef NON_MATCHING // 001c3af0 InitEffect__8ccEffectFii
+void ccEffect::InitEffect( int effectID, int sw )
+{
+    int i;                                   // a0
+    ccEffectCtrl *cp;                        // s0
+    int t;                                   // v1
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffect::Main
+================
+*/
+#ifdef NON_MATCHING // 001c3e10 Main__8ccEffectFv
+void ccEffect::Main()
+{
+    float op[4];                             // sp+1408
+    ccParticleGenerator *gp;                 // s0
+    int damageTime;                          // s1
+    int countTime;                           // s0
+    int animTime;                            // v1
+    int startTime;                           // v1
+    int fadeOutTime;                         // v0
+    int fadeInTime;                          // v0
+    ccEffect *ep;                            // a0
+    int b;                                   // s1
+    int a;                                   // s0
+    ccParticle *p;                           // s2
+    float mat[4][4];                         // sp+1344
+    float fc[4];                             // sp+1328
+    float f;                                 // $f20
+    int n;                                   // s1
+    int i;                                   // s0
+    // float p[4];                              // sp+1312 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    // float p[4];                              // sp+1296 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
+    // int b;                                   // s1 (listed again: an inner block's local of the same name)
+    // int a;                                   // s0 (listed again: an inner block's local of the same name)
+    int td;                                  // v0
+    float c;                                 // $f1
+    float rr;                                // $f20
+    int maxTbl[4];                           // sp+1280
+    int maxFragmentTbl[4];                   // sp+1264
+    int *sw;                                 // s0
+    float sp[4];                             // sp+1248
+    float dd;                                // $f20
+    ccThunderBoltElement *bep;               // v0
+    ccEffTimeTbl *ttp;                       // s1
+    ccEffect2 *eff2;                         // v0
+    float tp[4];                             // sp+1232
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    // int b;                                   // s1 (listed again: an inner block's local of the same name)
+    // int a;                                   // s0 (listed again: an inner block's local of the same name)
+    // int sw;                                  // v0 (listed again: an inner block's local of the same name)
+    short FADE_TIME;                         // s0
+    float DELAY;                             // $f20
+    float zz;                                // sp+1808
+    float pp[4];                             // sp+1216
+    // short FADE_TIME;                         // s0 (listed again: an inner block's local of the same name)
+    // float DELAY;                             // $f20 (listed again: an inner block's local of the same name)
+    // float zz;                                // sp+1808 (listed again: an inner block's local of the same name)
+    // short FADE_TIME;                         // s0 (listed again: an inner block's local of the same name)
+    // float DELAY;                             // $f20 (listed again: an inner block's local of the same name)
+    // float zz;                                // sp+1808 (listed again: an inner block's local of the same name)
+    float pos[4];                            // sp+1200
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    float sc;                                // $f21
+    float r;                                 // $f20
+    int rn;                                  // s0
+    // float a[4];                              // sp+1184 (listed again: an inner block's local of the same name)
+    // float sp[4];                             // sp+1168 (listed again: an inner block's local of the same name)
+    float m[4][4];                           // sp+1104
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    int pgt4[3];                             // sp+1784
+    int pgt3[3];                             // sp+1768
+    int pgt2[3];                             // sp+1752
+    int pgt1[3];                             // sp+1736
+    // float pp[4];                             // sp+1088 (listed again: an inner block's local of the same name)
+    // float pp[4];                             // sp+1072 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    // float pp[4];                             // sp+1056 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // a0 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // v1 (listed again: an inner block's local of the same name)
+    // float pp[4];                             // sp+1040 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    // ccThunderBoltElement *bep;               // v0 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    // ccEffect2 *eff2;                         // v0 (listed again: an inner block's local of the same name)
+    // float tp[4];                             // sp+1024 (listed again: an inner block's local of the same name)
+    int rc;                                  // s0
+    int sr;                                  // s0
+    float rp[4];                             // sp+1008
+    // float tp[4];                             // sp+992 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    // short FADE_TIME;                         // s0 (listed again: an inner block's local of the same name)
+    // float DELAY;                             // $f20 (listed again: an inner block's local of the same name)
+    // float zz;                                // sp+1808 (listed again: an inner block's local of the same name)
+    // short FADE_TIME;                         // s0 (listed again: an inner block's local of the same name)
+    // float DELAY;                             // $f20 (listed again: an inner block's local of the same name)
+    // short FADE_TIME;                         // s0 (listed again: an inner block's local of the same name)
+    // float DELAY;                             // $f20 (listed again: an inner block's local of the same name)
+    // float zz;                                // sp+1808 (listed again: an inner block's local of the same name)
+    short sd;                                // v0
+    float d;                                 // sp+1808
+    // float r;                                 // sp+1808 (listed again: an inner block's local of the same name)
+    // float op[4];                             // sp+976 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    float rd;                                // $f24
+    float t;                                 // $f2
+    float v;                                 // $f23
+    // short sd;                                // v0 (listed again: an inner block's local of the same name)
+    float oz;                                // $f23
+    float df;                                // sp+1808
+    // float rd;                                // $f24 (listed again: an inner block's local of the same name)
+    // short sd;                                // v0 (listed again: an inner block's local of the same name)
+    // float sp[4];                             // sp+960 (listed again: an inner block's local of the same name)
+    // float pp[4];                             // sp+944 (listed again: an inner block's local of the same name)
+    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
+    float TC_DRILL_RADIUS;                   // sp+1808
+    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
+    // int countTime;                           // v0 (listed again: an inner block's local of the same name)
+    // int animTime;                            // a0 (listed again: an inner block's local of the same name)
+    // int startTime;                           // v1 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
+    // float m[4][4];                           // sp+880 (listed again: an inner block's local of the same name)
+    // float v[4];                              // sp+864 (listed again: an inner block's local of the same name)
+    float q[4];                              // sp+848
+    float deg;                               // sp+1808
+    // unsigned short dd;                       // v1 (listed again: an inner block's local of the same name)
+    float vibrateOffset;                     // $f1
+    int vibrateCycle;                        // v1
+    short os1;                               // s5
+    short os0;                               // s6
+    // int fadeOutTime;                         // s7 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // s6 (listed again: an inner block's local of the same name)
+    int ttt;                                 // s5
+    // float vibrateOffset;                     // $f1 (listed again: an inner block's local of the same name)
+    // int vibrateCycle;                        // v1 (listed again: an inner block's local of the same name)
+    // short os1;                               // s5 (listed again: an inner block's local of the same name)
+    // short os0;                               // s6 (listed again: an inner block's local of the same name)
+    // int startTime;                           // v0 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s7 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // s6 (listed again: an inner block's local of the same name)
+    // int ttt;                                 // s5 (listed again: an inner block's local of the same name)
+    // float vibrateOffset;                     // $f1 (listed again: an inner block's local of the same name)
+    // int vibrateCycle;                        // v1 (listed again: an inner block's local of the same name)
+    // short os1;                               // s5 (listed again: an inner block's local of the same name)
+    // short os0;                               // s6 (listed again: an inner block's local of the same name)
+    // int startTime;                           // v0 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s7 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // s6 (listed again: an inner block's local of the same name)
+    // int ttt;                                 // s5 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
+    float SY_E;                              // $f4
+    float SY_S;                              // $f3
+    float SXZ_E;                             // sp+1808
+    float SXZ_S;                             // $f2
+    int sxyOutTime;                          // a3
+    int sxyInTime;                           // v0
+    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
+    float SXY_E;                             // $f6
+    float SXY_M;                             // $f5
+    float SXY_S;                             // $f4
+    float SZ_M;                              // $f3
+    float SZ_E;                              // sp+1808
+    float SZ_S;                              // $f2
+    int szOutTime;                           // a3
+    int szInTime;                            // v0
+    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
+    // float SZ_E;                              // $f4 (listed again: an inner block's local of the same name)
+    // float SZ_M;                              // $f3 (listed again: an inner block's local of the same name)
+    // float SZ_S;                              // $f2 (listed again: an inner block's local of the same name)
+    float SXY;                               // sp+1808
+    // float sp[4];                             // sp+832 (listed again: an inner block's local of the same name)
+    // int *sw;                                 // v1 (listed again: an inner block's local of the same name)
+    int downTime;                            // s5
+    // int fadeOutTime;                         // s6 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // s6 (listed again: an inner block's local of the same name)
+    // short d;                                 // v0 (listed again: an inner block's local of the same name)
+    // float r;                                 // $f23 (listed again: an inner block's local of the same name)
+    short ROT_Z[4];                          // sp+1728
+    float TRANS_Z[4][4];                     // sp+768
+    // float SZ_E[4][4];                        // sp+704 (listed again: an inner block's local of the same name)
+    // float SZ_S[4][4];                        // sp+640 (listed again: an inner block's local of the same name)
+    // float SXY_E[4][4];                       // sp+576 (listed again: an inner block's local of the same name)
+    // float SXY_S[4][4];                       // sp+512 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s7 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // fp (listed again: an inner block's local of the same name)
+    int anmTime;                             // s6
+    int anmCnt;                              // s5
+    // short ROT_Z[2];                          // sp+1804 (listed again: an inner block's local of the same name)
+    // float TRANS_Z[2][4];                     // sp+480 (listed again: an inner block's local of the same name)
+    // float SZ_E[2][4];                        // sp+448 (listed again: an inner block's local of the same name)
+    // float SZ_S[2][4];                        // sp+416 (listed again: an inner block's local of the same name)
+    // float SXY_E[2][4];                       // sp+384 (listed again: an inner block's local of the same name)
+    // float SXY_S[2][4];                       // sp+352 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s7 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // fp (listed again: an inner block's local of the same name)
+    // int anmTime;                             // s6 (listed again: an inner block's local of the same name)
+    // int anmCnt;                              // s5 (listed again: an inner block's local of the same name)
+    // short ROT_Z;                             // s6 (listed again: an inner block's local of the same name)
+    // float SZ_E[4];                           // sp+336 (listed again: an inner block's local of the same name)
+    // float SZ_S[4];                           // sp+320 (listed again: an inner block's local of the same name)
+    // float SXY_E[4];                          // sp+304 (listed again: an inner block's local of the same name)
+    // float SXY_S[4];                          // sp+288 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s7 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // fp (listed again: an inner block's local of the same name)
+    // int anmTime;                             // s5 (listed again: an inner block's local of the same name)
+    // int fadeOutTime[2];                      // sp+1720 (listed again: an inner block's local of the same name)
+    // int fadeInTime[2];                       // sp+1712 (listed again: an inner block's local of the same name)
+    float SXYZ_E[2];                         // sp+1704
+    float SXYZ_S[2];                         // sp+1696
+    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
+    // float SZ_E[2];                           // sp+1688 (listed again: an inner block's local of the same name)
+    // float SZ_S[2];                           // sp+1680 (listed again: an inner block's local of the same name)
+    // float SXY_E[2];                          // sp+1672 (listed again: an inner block's local of the same name)
+    // float SXY_S[2];                          // sp+1664 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
+    // float SXY_E[2];                          // sp+1656 (listed again: an inner block's local of the same name)
+    // float SXY_S[2];                          // sp+1648 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
+    // float SXYZ_E[2];                         // sp+1640 (listed again: an inner block's local of the same name)
+    // float SXYZ_S[2];                         // sp+1632 (listed again: an inner block's local of the same name)
+    // short ROT_Z[2];                          // sp+1800 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
+    // float SZ_E[2];                           // sp+1624 (listed again: an inner block's local of the same name)
+    // float SZ_M[2];                           // sp+1616 (listed again: an inner block's local of the same name)
+    // float SZ_S[2];                           // sp+1608 (listed again: an inner block's local of the same name)
+    // float SXY_E[2];                          // sp+1600 (listed again: an inner block's local of the same name)
+    // float SXY_S[2];                          // sp+1592 (listed again: an inner block's local of the same name)
+    // short ROT_Z[2];                          // sp+1796 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
+    // float SZ_E[2];                           // sp+1584 (listed again: an inner block's local of the same name)
+    // float SZ_S[2];                           // sp+1576 (listed again: an inner block's local of the same name)
+    // float SXY_E[2];                          // sp+1568 (listed again: an inner block's local of the same name)
+    // float SXY_S[2];                          // sp+1560 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
+    // float SZ_E;                              // $f3 (listed again: an inner block's local of the same name)
+    // float SZ_S;                              // sp+1808 (listed again: an inner block's local of the same name)
+    // float SXY_E;                             // sp+1808 (listed again: an inner block's local of the same name)
+    // float SXY_S;                             // $f2 (listed again: an inner block's local of the same name)
+    // float t;                                 // sp+1808 (listed again: an inner block's local of the same name)
+    float sz_lim;                            // $f3
+    float sxy_lim;                           // $f7
+    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // s6 (listed again: an inner block's local of the same name)
+    // float SZ_E;                              // $f6 (listed again: an inner block's local of the same name)
+    // float SZ_S;                              // $f5 (listed again: an inner block's local of the same name)
+    // float SXY_E;                             // $f1 (listed again: an inner block's local of the same name)
+    // float SXY_S;                             // $f4 (listed again: an inner block's local of the same name)
+    // float sz_lim;                            // $f3 (listed again: an inner block's local of the same name)
+    // float sxy_lim;                           // $f6 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // s6 (listed again: an inner block's local of the same name)
+    // float SZ_E[3];                           // sp+1544 (listed again: an inner block's local of the same name)
+    // float SZ_S[3];                           // sp+1528 (listed again: an inner block's local of the same name)
+    // float SXY_E[3];                          // sp+1512 (listed again: an inner block's local of the same name)
+    // float SXY_S[3];                          // sp+1496 (listed again: an inner block's local of the same name)
+    int rotStopTime;                         // v1
+    int liftTime;                            // s5
+    // int fadeOutTime;                         // s6 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // s6 (listed again: an inner block's local of the same name)
+    // float SZ_E;                              // sp+1808 (listed again: an inner block's local of the same name)
+    // float SZ_S;                              // $f2 (listed again: an inner block's local of the same name)
+    // float SXY;                               // sp+1808 (listed again: an inner block's local of the same name)
+    int atr;                                 // s5
+    float mm[4][4];                          // sp+224
+    // float pp[4];                             // sp+208 (listed again: an inner block's local of the same name)
+    // float t;                                 // sp+1808 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s7 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // fp (listed again: an inner block's local of the same name)
+    int WAIT;                                // a0
+    int STOP;                                // v1
+    int LIFTUP;                              // s6
+    // float sc;                                // $f2 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
+    // float sc;                                // sp+1808 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
+    float zoomRate2;                         // $f3
+    float zoomRate;                          // $f2
+    // float sc;                                // sp+1808 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
+    // float zoomRate2;                         // $f3 (listed again: an inner block's local of the same name)
+    // float zoomRate;                          // $f2 (listed again: an inner block's local of the same name)
+    // float sc;                                // sp+1808 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // s6 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // s5 (listed again: an inner block's local of the same name)
+    int zoomTime;                            // v0
+    float zoomStart;                         // $f2
+    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
+    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
+    float DISP_FC;                           // $f22
+    float RANGE_T;                           // $f21
+    float NO_DISP_FC;                        // $f20
+    ccClump *clump;                          // s2
+    ccEff *tex;                              // s1
+    ccAnm *anm;                              // s0
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffect::FadeIn
+================
+*/
+#ifdef NON_MATCHING // 001cc0c0 FadeIn__8ccEffectFii
+void ccEffect::FadeIn( int fadeInTime, int tt )
+{
+    int timeCnt;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffect::FadeOut
+================
+*/
+#ifdef NON_MATCHING // 001cc120 FadeOut__8ccEffectFii
+void ccEffect::FadeOut( int fadeOutTime, int tt )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffect::FadeInOut
+================
+*/
+#ifdef NON_MATCHING // 001cc190 FadeInOut__8ccEffectFiii
+void ccEffect::FadeInOut( int fadeInTime, int fadeOutTime, int life )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffect2::InitEffect
+================
+*/
+#ifdef NON_MATCHING // 001cc240 InitEffect__9ccEffect2Fi
+void ccEffect2::InitEffect( int effectID )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffect2::Main
+================
+*/
+#ifdef NON_MATCHING // 001cc290 Main__9ccEffect2Fv
+void ccEffect2::Main()
+{
+    ccThunderBoltElement *bep;               // v0
+    // ccThunderBoltElement *bep;               // v0 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+effHitMark
+================
+*/
+#ifdef NON_MATCHING // 001cc3e0 effHitMark__FPf
+ccEffect *effHitMark( float *pos )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+effHitRing
+================
+*/
+#ifdef NON_MATCHING // 001cc410 effHitRing__FPfPf
+ccEffect *effHitRing( float *pos, float *rot )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effHitPhoton
+================
+*/
+#ifdef NON_MATCHING // 001cc550 effHitPhoton__FPfPf
+ccEffect *effHitPhoton( float *pos, float *rot )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effHitMarkStr
+================
+*/
+#ifdef NON_MATCHING // 001cc620 effHitMarkStr__FPfPfP7ccLayer
+ccEffect *effHitMarkStr( float *pos, float *rot, ccLayer *layerPtr )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effAttributeGuard
+================
+*/
+#ifdef NON_MATCHING // 001cc890 effAttributeGuard__FP6ccCharP6ccChar
+ccEffect *effAttributeGuard( ccChar *target, ccChar *attacker )
+{
+    float scale[4];                          // sp+144
+    float b[4];                              // sp+128
+    float a[4];                              // sp+112
+    float rot[4];                            // sp+96
+    float pos[4];                            // sp+80
+    float size;                              // $f20
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effAttributeCritical
+================
+*/
+#ifdef NON_MATCHING // 001ccb40 effAttributeCritical__FP6ccChar
+ccEffect *effAttributeCritical( ccChar *target )
+{
+    float pos[4];                            // sp+48
+    int col1;                                // v0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effHealSkill
+================
+*/
+#ifdef NON_MATCHING // 001cccf0 effHealSkill__FP6ccChari
+ccEffect *effHealSkill( ccChar *target, int id )
+{
+    int level;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effHeal
+================
+*/
+#ifdef NON_MATCHING // 001ccd20 effHeal__FP6ccChari
+ccEffect *effHeal( ccChar *target, int level )
+{
+    float p[4];                              // sp+64
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effFlareRing
+================
+*/
+#ifdef NON_MATCHING // 001ccec0 effFlareRing__FPfi
+ccEffect *effFlareRing( float *pos, int col )
+{
+    int clt;                                 // s0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effHugeFlareRing
+================
+*/
+#ifdef NON_MATCHING // 001cd050 effHugeFlareRing__FPfi
+ccEffect *effHugeFlareRing( float *pos, int col )
+{
+    int clt;                                 // s0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effStackRangeRing
+================
+*/
+#ifdef NON_MATCHING // 001cd1e0 effStackRangeRing__FPfi
+ccEffect *effStackRangeRing( float *pos, int range )
+{
+    int life;                                // s0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effAfterDrain
+================
+*/
+#ifdef NON_MATCHING // 001cd380 effAfterDrain__FP6ccChari
+ccEffect *effAfterDrain( ccChar *target, int size )
+{
+    int t;                                   // s0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effMeteoFireBall2
+================
+*/
+#ifdef NON_MATCHING // 001cd4e0 effMeteoFireBall2__FPfP6ccChari
+ccEffect *effMeteoFireBall2( float *p, ccChar *t, int atr )
+{
+    int rn;                                  // s0
+    short et[4][3];                          // sp+176
+    int p3;                                  // s2
+    int p2;                                  // s1
+    int p1;                                  // s0
+    int i;                                   // s0
+    float z2;                                // sp+208
+    float z1;                                // sp+208
+    float z0;                                // $f20
+    float pp[4];                             // sp+160
+    float r[4];                              // sp+144
+    ccEffect *eff2;                          // v0
+    ccEffect *eff1;                          // v0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSmokeRock
+================
+*/
+#ifdef NON_MATCHING // 001cda30 effSmokeRock__FPfPffiii
+ccEffect *effSmokeRock( float *p, float *r, float v, int n, int c, int  )
+{
+    float x;                                 // sp+240
+    int tf;                                  // s2
+    int ts;                                  // s1
+    int i;                                   // s0
+    int rn;                                  // s1
+    float m[4][4];                           // sp+176
+    float a[4];                              // sp+160
+    ccEffect *eff;                           // v0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effLevelUp
+================
+*/
+#ifdef NON_MATCHING // 001cdde0 effLevelUp__FP6ccChar
+ccEffect *effLevelUp( ccChar *t )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effTransferRing
+================
+*/
+#ifdef NON_MATCHING // 001cdef0 effTransferRing__FP6ccCharf
+ccEffect *effTransferRing( ccChar *t, float offZ )
+{
+    float p[4];                              // sp+64
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effTransfer
+================
+*/
+#ifdef NON_MATCHING // 001ce020 effTransfer__FP6ccChar
+ccEffect *effTransfer( ccChar *t )
+{
+    float p[4];                              // sp+48
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effWarpTransfer
+================
+*/
+#ifdef NON_MATCHING // 001ce120 effWarpTransfer__FP6ccChar
+ccEffect *effWarpTransfer( ccChar *t )
+{
+    float p[4];                              // sp+48
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effTransferStr
+================
+*/
+#ifdef NON_MATCHING // 001ce220 effTransferStr__FPffP7ccLayer
+ccEffect *effTransferStr( float *pos, float offZ, ccLayer *layerPtr )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSmoke
+================
+*/
+#ifdef NON_MATCHING // 001ce300 effSmoke__FPfPffiiUsUs
+int effSmoke( float *pos, float *speed, float scale, int life, int id, unsigned short f_in, unsigned short f_out )
+{
+    int rn;                                  // s0
+    ccParticle *pp;                          // s3
+    // TODO
+}
+#endif
+
+/*
+================
+effSmokeN
+================
+*/
+#ifdef NON_MATCHING // 001ce490 effSmokeN__FPfPffiiUsUs
+int effSmokeN( float *pos, float *speed, float scale, int life, int id, unsigned short f_in, unsigned short f_out )
+{
+    int rn;                                  // s1
+    ccParticle *pp;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffPawSmoke
+================
+*/
+#ifdef NON_MATCHING // 001ce640 ccEffPawSmoke__FP6ccCharf
+int ccEffPawSmoke( ccChar *tp, float speed )
+{
+    float m[4][4];                           // sp+128
+    float s[4];                              // sp+112
+    float p[4];                              // sp+96
+    float rp[4];                             // sp+80
+    float lp[4];                             // sp+64
+    ccObj *op;                               // s0
+    int ha;                                  // v0
+    int c;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+effIceRock
+================
+*/
+#ifdef NON_MATCHING // 001ceaa0 effIceRock__FPfPfffi
+ccEffect *effIceRock( float *p, float *r, float v, float s, int n )
+{
+    float x;                                 // sp+224
+    int i;                                   // s1
+    int rn;                                  // s0
+    float m[4][4];                           // sp+160
+    float scale[4];                          // sp+144
+    float a[4];                              // sp+128
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effOpenBox
+================
+*/
+#ifdef NON_MATCHING // 001ced40 effOpenBox__FPf
+int effOpenBox( float *pos )
+{
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effResurrect
+================
+*/
+#ifdef NON_MATCHING // 001cedd0 effResurrect__FP6ccChar
+ccEffect *effResurrect( ccChar *tp )
+{
+    float pos[4];                            // sp+64
+    ccParticleGenerator *gp;                 // s0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effCure
+================
+*/
+#ifdef NON_MATCHING // 001cef50 effCure__FP6ccChar
+ccEffect *effCure( ccChar *tp )
+{
+    float pos[4];                            // sp+64
+    ccParticleGenerator *gp;                 // s0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSanity
+================
+*/
+#ifdef NON_MATCHING // 001cf0d0 effSanity__FP6ccChar
+ccEffect *effSanity( ccChar *tp )
+{
+    float pos[4];                            // sp+64
+    ccParticleGenerator *gp;                 // s0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effProtect
+================
+*/
+#ifdef NON_MATCHING // 001cf250 effProtect__FP6ccCharii
+ccEffect *effProtect( ccChar *target, int sw, int size )
+{
+    int t;                                   // s0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effVirusCrystal
+================
+*/
+#ifdef NON_MATCHING // 001cf420 effVirusCrystal__FPf
+ccEffect *effVirusCrystal( float *pos )
+{
+    ccParticleGenerator *gp;                 // v0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effWoodFragment
+================
+*/
+#ifdef NON_MATCHING // 001cf540 effWoodFragment__FPfPfffii
+ccEffect *effWoodFragment( float *p, float *d, float v, float r, int n, int c )
+{
+    float x;                                 // sp+224
+    int i;                                   // s1
+    int rn;                                  // s0
+    float m[4][4];                           // sp+160
+    float a[4];                              // sp+144
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effEggshellFragment
+================
+*/
+#ifdef NON_MATCHING // 001cf8b0 effEggshellFragment__FPfPfffii
+ccEffect *effEggshellFragment( float *p, float *d, float v, float r, int n, int c )
+{
+    float x;                                 // sp+224
+    int i;                                   // s1
+    int rn;                                  // s0
+    float m[4][4];                           // sp+160
+    float a[4];                              // sp+144
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effPotFragment
+================
+*/
+#ifdef NON_MATCHING // 001cfc20 effPotFragment__FPfPfffii
+ccEffect *effPotFragment( float *p, float *d, float v, float r, int n, int c )
+{
+    float x;                                 // sp+224
+    int i;                                   // s1
+    int rn;                                  // s0
+    float m[4][4];                           // sp+160
+    float a[4];                              // sp+144
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effBoneFragment
+================
+*/
+#ifdef NON_MATCHING // 001cff90 effBoneFragment__FPfPfffii
+ccEffect *effBoneFragment( float *p, float *d, float v, float r, int n, int c )
+{
+    float x;                                 // sp+224
+    int i;                                   // s1
+    int rn;                                  // s0
+    float m[4][4];                           // sp+160
+    float a[4];                              // sp+144
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effCrushBarrel
+================
+*/
+#ifdef NON_MATCHING // 001d0300 effCrushBarrel__FPfi
+int effCrushBarrel( float *p, int c )
+{
+    float v;                                 // $f21
+    float r;                                 // $f20
+    int n;                                   // s1
+    float tt[4];                             // sp+96
+    float pp[4];                             // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+effCrushEgg
+================
+*/
+#ifdef NON_MATCHING // 001d0420 effCrushEgg__FPfi
+int effCrushEgg( float *p, int c )
+{
+    float v;                                 // $f21
+    float r;                                 // $f20
+    int n;                                   // s1
+    float tt[4];                             // sp+96
+    float pp[4];                             // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+effCrushPot
+================
+*/
+#ifdef NON_MATCHING // 001d0540 effCrushPot__FPfi
+int effCrushPot( float *p, int c )
+{
+    float v;                                 // $f21
+    float r;                                 // $f20
+    int n;                                   // s1
+    float tt[4];                             // sp+96
+    float pp[4];                             // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+effCrushCorpse
+================
+*/
+#ifdef NON_MATCHING // 001d0660 effCrushCorpse__FPfi
+int effCrushCorpse( float *p, int c )
+{
+    float v;                                 // $f21
+    float r;                                 // $f20
+    int n;                                   // s1
+    float tt[4];                             // sp+96
+    float pp[4];                             // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+effOpenTrapBox
+================
+*/
+#ifdef NON_MATCHING // 001d0780 effOpenTrapBox__FPfii
+ccEffect *effOpenTrapBox( float *p, int bc, int sc )
+{
+    float v;                                 // $f21
+    float r;                                 // $f20
+    int m;                                   // v0
+    int n;                                   // s0
+    float tt[4];                             // sp+128
+    float pp[4];                             // sp+112
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effRemoveTrap
+================
+*/
+#ifdef NON_MATCHING // 001d0980 effRemoveTrap__FPfii
+ccEffect *effRemoveTrap( float *p, int t1, int t2 )
+{
+    ccParticleGenerator *gp;                 // v0
+    ccEffect *eff;                           // v0
+    int tx2;                                 // s1
+    int tx1;                                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+effFountain
+================
+*/
+#ifdef NON_MATCHING // 001d0ae0 effFountain__FPfPi
+int effFountain( float *p, int *sw )
+{
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effBossRoomEntrance
+================
+*/
+#ifdef NON_MATCHING // 001d0be0 effBossRoomEntrance__FPfPi
+int effBossRoomEntrance( float *p, int *sw )
+{
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effDungeonEntrance
+================
+*/
+#ifdef NON_MATCHING // 001d0c90 effDungeonEntrance__FPfPii
+int effDungeonEntrance( float *p, int *sw, int col )
+{
+    int tx;                                  // v1
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effUseSymbol
+================
+*/
+#ifdef NON_MATCHING // 001d0d70 effUseSymbol__FPf
+int effUseSymbol( float *p )
+{
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effStatueOfGod
+================
+*/
+#ifdef NON_MATCHING // 001d0e60 effStatueOfGod__FPfPi
+int effStatueOfGod( float *p, int *sw )
+{
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effEvolvePG
+================
+*/
+#ifdef NON_MATCHING // 001d0f00 effEvolvePG__FP6ccChar
+ccEffect *effEvolvePG( ccChar *tp )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effGrowPG
+================
+*/
+#ifdef NON_MATCHING // 001d0fd0 effGrowPG__FP6ccChar
+int effGrowPG( ccChar *tp )
+{
+    float p[4];                              // sp+48
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effMagicAttackSign
+================
+*/
+#ifdef NON_MATCHING // 001d1090 effMagicAttackSign__FP6ccChari
+int effMagicAttackSign( ccChar *tp, int atr )
+{
+    int p2;                                  // s1
+    int p1;                                  // s0
+    float pp[4];                             // sp+64
+    ccParticleGenerator *gp;                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+effUpheavalFragment
+================
+*/
+#ifdef NON_MATCHING // 001d12a0 effUpheavalFragment__FPfPffii
+ccEffect *effUpheavalFragment( float *p, float *r, float v, int n, int atr )
+{
+    ccEff *tex;                              // v0
+    int p3;                                  // fp
+    int p2;                                  // s2
+    int p1;                                  // s1
+    float x;                                 // sp+304
+    int life;                                // s5
+    int i;                                   // s6
+    int rn;                                  // s0
+    float m[4][4];                           // sp+240
+    float a[4];                              // sp+224
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effUpheavalFlash
+================
+*/
+#ifdef NON_MATCHING // 001d1740 effUpheavalFlash__FPfPffii
+ccEffect *effUpheavalFlash( float *p, float *r, float v, int n, int atr )
+{
+    int p3;                                  // s5
+    int p2;                                  // s2
+    int p1;                                  // s1
+    float x;                                 // sp+288
+    int i;                                   // s6
+    int rn;                                  // s0
+    float m[4][4];                           // sp+224
+    float a[4];                              // sp+208
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSummonsRing
+================
+*/
+#ifdef NON_MATCHING // 001d1aa0 effSummonsRing__FPfiii
+ccEffect *effSummonsRing( float *p, int atr, int lvl, int sw )
+{
+    int p2;                                  // s5
+    int p1;                                  // s4
+    ccEffect *eff;                           // v0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSummonsElement
+================
+*/
+#ifdef NON_MATCHING // 001d1d30 effSummonsElement__FPfffii
+ccEffect *effSummonsElement( float *p, float ofs, float dd, int atr, int sp )
+{
+    int p2;                                  // v0
+    float pos[4];                            // sp+64
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSummonsShockWave
+================
+*/
+#ifdef NON_MATCHING // 001d1f10 effSummonsShockWave__FPfii
+ccEffect *effSummonsShockWave( float *p, int atr, int lvl )
+{
+    int p2;                                  // s1
+    int p1;                                  // v0
+    int i;                                   // s0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSmmonsFragment
+================
+*/
+#ifdef NON_MATCHING // 001d22b0 effSmmonsFragment__FPfPffii
+ccEffect *effSmmonsFragment( float *p, float *r, float v, int num, int atr )
+{
+    ccEff *tex;                              // v0
+    int p2;                                  // s2
+    int p1;                                  // s1
+    float x;                                 // sp+272
+    int t;                                   // s5
+    int i;                                   // s6
+    int rn;                                  // s0
+    float m[4][4];                           // sp+208
+    float a[4];                              // sp+192
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effPhysicalSkillHitShockWave
+================
+*/
+#ifdef NON_MATCHING // 001d2790 effPhysicalSkillHitShockWave__FPfi
+ccEffect *effPhysicalSkillHitShockWave( float *p, int atr )
+{
+    int af;                                  // s6
+    int p3;                                  // s4
+    int p2;                                  // s3
+    int p1;                                  // s2
+    int i;                                   // s1
+    float sp[4];                             // sp+128
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillExecRing
+================
+*/
+#ifdef NON_MATCHING // 001d2d80 effSkillExecRing__FP6ccCharPfii
+ccEffect *effSkillExecRing( ccChar *tp, float *ofst, int atr, int flag )
+{
+    int p2;                                  // s0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillExecForceRing
+================
+*/
+#ifdef NON_MATCHING // 001d2f50 effSkillExecForceRing__FP6ccCharii
+ccEffect *effSkillExecForceRing( ccChar *tp, int atr, int flag )
+{
+    int p2;                                  // s0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillExecForceRing2
+================
+*/
+#ifdef NON_MATCHING // 001d3100 effSkillExecForceRing2__FP6ccCharii
+ccEffect *effSkillExecForceRing2( ccChar *tp, int atr, int flag )
+{
+    int p2;                                  // s0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillExecSummonsCircle
+================
+*/
+#ifdef NON_MATCHING // 001d32b0 effSkillExecSummonsCircle__FP6ccCharPfii
+ccEffect *effSkillExecSummonsCircle( ccChar *tp, float *ofst, int atr, int flag )
+{
+    int p2;                                  // s0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillExecCircle
+================
+*/
+#ifdef NON_MATCHING // 001d3450 effSkillExecCircle__FP6ccCharPfii
+ccEffect *effSkillExecCircle( ccChar *tp, float *ofst, int atr, int flag )
+{
+    int p2;                                  // s0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillStart
+================
+*/
+#ifdef NON_MATCHING // 001d35f0 effSkillStart__FP6ccChariii
+ccEffect *effSkillStart( ccChar *tp, int id, int item, int sw )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillStart
+================
+*/
+#ifdef NON_MATCHING // 001d3650 effSkillStart__FP6ccCharP12ccSkillParamii
+ccEffect *effSkillStart( ccChar *tp, ccSkillParam *skp, int item, int sw )
+{
+    int p1;                                  // s3
+    int atr;                                 // s4
+    float pos[4];                            // sp+128
+    ccEffect *eff;                           // v0
+    ccParticleGenerator *gp;                 // s3
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillStartEffect
+================
+*/
+#ifdef NON_MATCHING // 001d39d0 effSkillStartEffect__FP6ccCharii
+ccEffect *effSkillStartEffect( ccChar *tp, int atr, int sw )
+{
+    int p1;                                  // s3
+    float pos[4];                            // sp+96
+    ccEffect *eff;                           // v0
+    ccParticleGenerator *gp;                 // s3
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillTornadeRings
+================
+*/
+#ifdef NON_MATCHING // 001d3d00 effSkillTornadeRings__FP6ccCharii
+ccEffect *effSkillTornadeRings( ccChar *tp, int atr, int level )
+{
+    float tt[4];                             // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillTornadeRingsPos
+================
+*/
+#ifdef NON_MATCHING // 001d3d80 effSkillTornadeRingsPos__FPfii
+ccEffect *effSkillTornadeRingsPos( float *tpos, int atr, int level )
+{
+    int i;                                   // s0
+    float p[4];                              // sp+160
+    ccParticleGenerator *gp;                 // v0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillTornadeRingsPos
+================
+*/
+#ifdef NON_MATCHING // 001d4350 effSkillTornadeRingsPos__FPfPfii
+ccEffect *effSkillTornadeRingsPos( float *tpos, float *offset, int atr, int level )
+{
+    float p[4];                              // sp+160
+    int i;                                   // s0
+    float pos[4];                            // sp+144
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillTornadeSmoke
+================
+*/
+#ifdef NON_MATCHING // 001d48b0 effSkillTornadeSmoke__FPfPfii
+void effSkillTornadeSmoke( float *tpos, float *offset, int atr, int  )
+{
+    float tposP[4];                          // sp+96
+    float p[4];                              // sp+80
+    int c;                                   // s0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effDarkSmoke
+================
+*/
+#ifdef NON_MATCHING // 001d4a20 effDarkSmoke__FPfPffi
+ccEffect *effDarkSmoke( float *p, float *r, float v, int n )
+{
+    float x;                                 // sp+208
+    int i;                                   // s1
+    int rn;                                  // s0
+    float m[4][4];                           // sp+144
+    float a[4];                              // sp+128
+    ccEffect *eff;                           // v0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effRadiateSomething
+================
+*/
+#ifdef NON_MATCHING // 001d4cd0 effRadiateSomething__FPfPffii
+ccEffect *effRadiateSomething( float *p, float *r, float v, int atr, int n )
+{
+    float sc;                                // $f20
+    float x;                                 // sp+272
+    int clt;                                 // s3
+    int pat;                                 // s5
+    int tex;                                 // s2
+    int i;                                   // s1
+    int rn;                                  // s0
+    float m[4][4];                           // sp+208
+    float a[4];                              // sp+192
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effRadiateSomething2
+================
+*/
+#ifdef NON_MATCHING // 001d5110 effRadiateSomething2__FPfPffii
+ccEffect *effRadiateSomething2( float *p, float *r, float v, int atr, int n )
+{
+    float sc;                                // $f20
+    float x;                                 // sp+272
+    int clt;                                 // s3
+    int pat;                                 // s5
+    int tex;                                 // s2
+    int i;                                   // s1
+    int rn;                                  // s0
+    float m[4][4];                           // sp+208
+    float a[4];                              // sp+192
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillTornadeObjectPos
+================
+*/
+#ifdef NON_MATCHING // 001d5560 effSkillTornadeObjectPos__FPfPfii
+void effSkillTornadeObjectPos( float *tpos, float *v, int atr, int level )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillTornadeObjectPos
+================
+*/
+#ifdef NON_MATCHING // 001d5680 effSkillTornadeObjectPos__FPfPfPfii
+void effSkillTornadeObjectPos( float *tpos, float *offset, float *v, int atr, int level )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillTornadeObjPos
+================
+*/
+#ifdef NON_MATCHING // 001d57b0 effSkillTornadeObjPos__FPfPfPfi
+void effSkillTornadeObjPos( float *tpos, float *offset, float *v, int atr )
+{
+    int tn;                                  // v0
+    int en;                                  // s5
+    int p1;                                  // s4
+    int rn;                                  // s3
+    float s;                                 // $f20
+    ccEff *tex;                              // v0
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillTornadeThunderPos
+================
+*/
+#ifdef NON_MATCHING // 001d5b20 effSkillTornadeThunderPos__FPfi
+void effSkillTornadeThunderPos( float *tpos, int level )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillTornadeThunderPos
+================
+*/
+#ifdef NON_MATCHING // 001d5c50 effSkillTornadeThunderPos__FPfPfi
+void effSkillTornadeThunderPos( float *tpos, float *offset, int level )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillChargeObject
+================
+*/
+#ifdef NON_MATCHING // 001d5da0 effSkillChargeObject__FP6ccCharii
+ccEffect *effSkillChargeObject( ccChar *tp, int atr, int lvl )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillChargeObj
+================
+*/
+#ifdef NON_MATCHING // 001d5eb0 effSkillChargeObj__FP6ccCharfiPii
+void effSkillChargeObj( ccChar *tp, float r, int atr, int *sw, int wait )
+{
+    ccEff *tex;                              // v0
+    int en;                                  // s1
+    int p1;                                  // a1
+    int rn;                                  // s0
+    float ap[4];                             // sp+208
+    float deg[4];                            // sp+192
+    float cp[4];                             // sp+176
+    float sp[4];                             // sp+160
+    float v;                                 // $f21
+    float d2;                                // $f25
+    float d1;                                // $f24
+    float rz;                                // $f23
+    float rr;                                // $f22
+    float sc;                                // $f20
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSmokeIce
+================
+*/
+#ifdef NON_MATCHING // 001d6410 effSmokeIce__FPfPfffi
+ccEffect *effSmokeIce( float *p, float *r, float v, float s, int n )
+{
+    float x;                                 // $f20
+    int i;                                   // s1
+    int rn;                                  // s0
+    float m[4][4];                           // sp+144
+    float a[4];                              // sp+128
+    ccEffect *eff;                           // v0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSmokeSparks
+================
+*/
+#ifdef NON_MATCHING // 001d6750 effSmokeSparks__FPfPfffi
+ccEffect *effSmokeSparks( float *p, float *r, float v, float s, int n )
+{
+    float x;                                 // $f20
+    int i;                                   // s1
+    int rn;                                  // s0
+    float m[4][4];                           // sp+144
+    float a[4];                              // sp+128
+    ccEffect *eff;                           // v0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSmokeLeaf
+================
+*/
+#ifdef NON_MATCHING // 001d6a70 effSmokeLeaf__FPfPfffi
+ccEffect *effSmokeLeaf( float *p, float *r, float v, float s, int n )
+{
+    float x;                                 // $f20
+    int i;                                   // s3
+    int rn;                                  // s2
+    float m[4][4];                           // sp+144
+    float a[4];                              // sp+128
+    ccEff *tex;                              // v0
+    ccEffect *eff;                           // v0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSmokeElectric
+================
+*/
+#ifdef NON_MATCHING // 001d6db0 effSmokeElectric__FPfPfffi
+ccEffect *effSmokeElectric( float *p, float *r, float v, float s, int n )
+{
+    float x;                                 // $f20
+    int i;                                   // s1
+    int rn;                                  // s0
+    float m[4][4];                           // sp+144
+    float a[4];                              // sp+128
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSmokeSmoke
+================
+*/
+#ifdef NON_MATCHING // 001d7060 effSmokeSmoke__FPfPfffi
+ccEffect *effSmokeSmoke( float *p, float *r, float v, float s, int n )
+{
+    float x;                                 // $f20
+    int i;                                   // s1
+    int rn;                                  // s0
+    float m[4][4];                           // sp+144
+    float a[4];                              // sp+128
+    ccEffect *eff;                           // v0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effAbilityUp
+================
+*/
+#ifdef NON_MATCHING // 001d7380 effAbilityUp__FP6ccChari
+ccEffect *effAbilityUp( ccChar *tp, int ab )
+{
+    float p[4];                              // sp+64
+    ccEffect *eff;                           // v0
+    ccParticleGenerator *gp;                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+effAbilityDown
+================
+*/
+#ifdef NON_MATCHING // 001d7630 effAbilityDown__FP6ccChari
+ccEffect *effAbilityDown( ccChar *tp, int ab )
+{
+    ccEffect *eff;                           // v0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+checkEffAbilityColor
+================
+*/
+#ifdef NON_MATCHING // 001d78c0 checkEffAbilityColor__Fi
+int checkEffAbilityColor( int ab )
+{
+    int col;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effDrainCtrl
+================
+*/
+#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii
+ccEffect *effDrainCtrl( ccChar *ap, ccChar *bp, int type, int time, int num )
+{
+    int en;                                  // s0
+    float tp[4];                             // sp+128
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effDrain
+================
+*/
+#ifdef NON_MATCHING // 001d7c40 effDrain__FP6ccCharP6ccCharii
+ccEffect *effDrain( ccChar *ap, ccChar *bp, int type, int num )
+{
+    float sc;                                // $f20
+    float f;                                 // $f21
+    int i;                                   // s1
+    int rn;                                  // s0
+    int tn;                                  // s7
+    int en;                                  // s5
+    float mat[4][4];                         // sp+240
+    float q[4];                              // sp+224
+    float p[4];                              // sp+208
+    float bv[4];                             // sp+192
+    float av[4];                             // sp+176
+    ccEffect *eff;                           // v0
+    ccParticleGenerator *gp;                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSkillBreakSE
+================
+*/
+#ifdef NON_MATCHING // 001d80c0 effSkillBreakSE__FPfi
+void effSkillBreakSE( float *pos, int attr )
+{
+    int id;                                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSBLockon
+================
+*/
+#ifdef NON_MATCHING // 001d8190 effSBLockon__FPf
+ccEffect *effSBLockon( float *p )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSBLockonMark
+================
+*/
+#ifdef NON_MATCHING // 001d8250 effSBLockonMark__FPf
+ccEffect *effSBLockonMark( float *p )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effSBStackNum
+================
+*/
+#ifdef NON_MATCHING // 001d8330 effSBStackNum__FPf
+ccEffect *effSBStackNum( float *p )
+{
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effTCDrillMissile
+================
+*/
+#ifdef NON_MATCHING // 001d8410 effTCDrillMissile__FPfPfi
+ccEffect *effTCDrillMissile( float *p, float *c, int size )
+{
+    float tcdRadius[3];                      // sp+176
+    float rd;                                // $f20
+    float zd;                                // $f21
+    int tcdMax;                              // s7
+    int i;                                   // s0
+    short dd;                                // s6
+    short ds;                                // s4
+    float r[4];                              // sp+160
+    ccAnm *ap;                               // s4
+    ccEffect *eff;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffect::MainStr
+================
+*/
+#ifdef NON_MATCHING // 001d8810 MainStr__8ccEffectFv
+void ccEffect::MainStr()
+{
+    float p[4];                              // sp+224
+    ccParticleGenerator *gp;                 // s0
+    int fadeOutTime;                         // a0
+    int fadeInTime;                          // v1
+    // ccParticle *p;                           // s2 (listed again: an inner block's local of the same name)
+    float mat[4][4];                         // sp+160
+    float fc[4];                             // sp+144
+    float f;                                 // $f20
+    int n;                                   // s1
+    int i;                                   // s0
+    float sc;                                // sp+256
+    // int fadeOutTime;                         // s6 (listed again: an inner block's local of the same name)
+    // int fadeInTime;                          // s5 (listed again: an inner block's local of the same name)
+    int zoomTime;                            // v0
+    float zoomStart;                         // $f2
+    // int fadeOutTime;                         // a2 (listed again: an inner block's local of the same name)
+    float SY_E;                              // $f4
+    float SY_S;                              // $f3
+    float SXZ_E;                             // sp+256
+    float SXZ_S;                             // $f2
+    float DISP_FC;                           // sp+256
+    float RANGE_T;                           // sp+256
+    float NO_DISP_FC;                        // sp+256
+    ccClump *clump;                          // s2
+    ccEff *tex;                              // s1
+    ccAnm *anm;                              // s0
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effCheckAttributeGuardEntry
+================
+*/
+#ifdef NON_MATCHING // 001d9510 effCheckAttributeGuardEntry__FP6ccChar
+int effCheckAttributeGuardEntry( ccChar *tp )
+{
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effAddAttributeGuardEntry
+================
+*/
+#ifdef NON_MATCHING // 001d9560 effAddAttributeGuardEntry__FP6ccChar
+int effAddAttributeGuardEntry( ccChar *tp )
+{
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effDelAttributeGuardEntry
+================
+*/
+#ifdef NON_MATCHING // 001d95c0 effDelAttributeGuardEntry__FP6ccChar
+int effDelAttributeGuardEntry( ccChar *tp )
+{
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+// __sinit_effect.cpp: the compiler's static initializer for this unit's globals
+
