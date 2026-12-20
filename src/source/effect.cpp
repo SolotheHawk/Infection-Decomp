@@ -53,9 +53,20 @@ public:
     float tt;
     float dist;
     float tRate;
-    float camPos[4];
-    float tPos[4];
+    sceVu0FVECTOR camPos;
+    sceVu0FVECTOR tPos;
 };
+
+// invented name: takes a 16-byte-rounded block off the scratchpad stack (retail rounds the size at run time)
+static inline void *ccSpadAlloc( unsigned int size )
+{
+    unsigned int top;
+
+    size = ( size + 15 ) & ~15;
+    top = ccSys->spadAdrs;
+    ccSys->spadAdrs = top + size;
+    return (void *)top;
+}
 
 // invented name: sets a sprite's clut (retail inlines it in effHitMarkStr; it takes the clut first)
 static inline void SetEffClut( ccEff *e, ccClutChunk *c )
@@ -5299,37 +5310,303 @@ ccEffect *effTCDrillMissile( float *p, float *c, int size )
 ccEffect::MainStr
 ================
 */
-#ifdef NON_MATCHING // 001d8810 MainStr__8ccEffectFv
+#ifdef NON_MATCHING // 001d8810 MainStr__8ccEffectFv OPEN: 1 of 832 words, register/schedule: the id 2 zoom ramp's mul.s takes (sc - zoomStart) first in retail, cnt first here; uninit does not move it
 void ccEffect::MainStr()
 {
-    float p[4];                              // sp+224
-    ccParticleGenerator *gp;                 // s0
-    int fadeOutTime;                         // a0
-    int fadeInTime;                          // v1
-    // ccParticle *p;                           // s2 (listed again: an inner block's local of the same name)
-    float mat[4][4];                         // sp+160
-    float fc[4];                             // sp+144
-    float f;                                 // $f20
-    int n;                                   // s1
-    int i;                                   // s0
-    float sc;                                // sp+256
-    // int fadeOutTime;                         // s6 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // s5 (listed again: an inner block's local of the same name)
-    int zoomTime;                            // v0
-    float zoomStart;                         // $f2
-    // int fadeOutTime;                         // a2 (listed again: an inner block's local of the same name)
-    float SY_E;                              // $f4
-    float SY_S;                              // $f3
-    float SXZ_E;                             // sp+256
-    float SXZ_S;                             // $f2
-    float DISP_FC;                           // sp+256
-    float RANGE_T;                           // sp+256
-    float NO_DISP_FC;                        // sp+256
-    ccClump *clump;                          // s2
-    ccEff *tex;                              // s1
-    ccAnm *anm;                              // s0
-    S *s;                                    // v0
-    // TODO
+    S *s;
+    ccAnm *anm;
+    ccEff *tex;
+    ccClump *clump;
+
+    anm = 0;
+    tex = 0;
+    clump = 0;
+    if ( id >= 0 )
+    {
+        switch ( effectStrTbl[id].type )
+        {
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            tex = (ccEff *)effPtr;
+            break;
+        case 1:
+            anm = (ccAnm *)effPtr;
+            break;
+        case 0:
+            clump = (ccClump *)effPtr;
+            break;
+        }
+    }
+    if ( endFlag == 1 )
+    {
+        status = 0;
+        if ( anm )
+        {
+            delete anm;
+        }
+        if ( tex )
+        {
+            delete tex;
+        }
+        if ( clump )
+        {
+            delete clump;
+        }
+        effPtr = 0;
+        return;
+    }
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    s->tt = 1.0f;
+    if ( posPtr )
+    {
+        sceVu0CopyVector( pos, *posPtr );
+    }
+    if ( rotPtr )
+    {
+        sceVu0CopyVector( rot, *rotPtr );
+    }
+    if ( linkPtr )
+    {
+        sceVu0CopyVector( pos, linkPtr->pos );
+        sceVu0CopyVector( rot, linkPtr->rot );
+    }
+    switch ( id )
+    {
+    case 1:
+    {
+        float SXZ_S = 0.5f;
+        float SXZ_E = 2.5f;
+        float SY_S = 0.4f;
+        float SY_E = 2.0f;
+        int fadeOutTime = 8;
+
+        scale[2] = scale[0] = SXZ_S + cnt * ( ( SXZ_E - SXZ_S ) / lifeTime );
+        scale[1] = SY_S + cnt * ( ( SY_E - SY_S ) / lifeTime );
+        FadeOut( fadeOutTime, lifeTime );
+        break;
+    }
+    case 2:
+    {
+        float zoomStart = 0.1f;
+        int fadeInTime = 10;
+        int fadeOutTime = 5;
+        float sc = 1.0f;
+
+        if ( cnt < fadeInTime )
+        {
+            sc = zoomStart + ( sc - zoomStart ) * (float)cnt / fadeInTime;
+            sceVu0ScaleVector( scale, oneVector, sc );
+        }
+        else if ( cnt == fadeInTime )
+        {
+            sceVu0CopyVector( scale, oneVector );
+        }
+        FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        pos[2] += offset[2];
+        break;
+    }
+    }
+    if ( !pauseSW && anm )
+    {
+        anm->SetMatrix_PosRotZYXScale( pos, rot, scale );
+        if ( anm->AnimateForward() )
+        {
+            endFlag = 1;
+        }
+    }
+    if ( !pauseSW )
+    {
+        s->tRate = 1.0f;
+        if ( anm && dispSW )
+        {
+            anm->localtp = transparency * s->tRate;
+            anm->Draw();
+        }
+        if ( tex )
+        {
+            if ( dispSW )
+            {
+                sceVu0CopyVector( tex->pos, pos );
+                tex->transparency = transparency * s->tRate;
+                tex->Draw( texAnmPat );
+            }
+            switch ( effectStrTbl[id].type )
+            {
+            case 3:
+                if ( ++texAnmPat >= tex->patNum )
+                {
+                    endFlag = 1;
+                }
+                break;
+            case 4:
+                if ( ++texAnmPat >= tex->patNum )
+                {
+                    texAnmPat = 0;
+                }
+                break;
+            case 5:
+                if ( ++texAnmPat >= tex->patNum )
+                {
+                    texAnmPat = tex->patNum - 1;
+                }
+                break;
+            }
+        }
+        if ( clump && dispSW )
+        {
+            sceVu0CopyVector( s->tPos, pos );
+            if ( zyxFlag )
+            {
+                clump->SetMatrix_PosRotZYXScale( s->tPos, rot, scale );
+            }
+            else
+            {
+                clump->SetMatrix_PosRotXYZScale( s->tPos, rot, scale );
+            }
+            clump->SetTransparency( transparency * s->tRate );
+            clump->Draw();
+        }
+    }
+    if ( !pauseSW && tex )
+    {
+        switch ( effectStrTbl[id].type )
+        {
+        case 3:
+            if ( ++texAnmPat >= tex->patNum )
+            {
+                endFlag = 1;
+            }
+            break;
+        case 4:
+            if ( ++texAnmPat >= tex->patNum )
+            {
+                texAnmPat = 0;
+            }
+            break;
+        case 5:
+            if ( ++texAnmPat >= tex->patNum )
+            {
+                texAnmPat = tex->patNum - 1;
+            }
+            break;
+        }
+    }
+    switch ( id )
+    {
+    case -1:
+    {
+        int i;
+        int n;
+        float f;
+        float fc[4];
+        float mat[4][4];
+        ccParticle *p;
+
+        if ( cnt < 2 )
+        {
+            for ( i = 0; i < 5; i++ )
+            {
+                p = ccParticleSetup( 102, pos, 12, 0, 0 );
+                if ( p )
+                {
+                    p->strFlag = 1;
+                    n = rand() >> 3;
+                    ccVu0ZeroVector( fc );
+                    f = DEG2RAD( n & 0x7c0 );
+                    fc[0] = sinf( f );
+                    fc[1] = -1.0f * cosf( f );
+                    f = DEG2RAD( ( n >> 3 ) & 0xff00 );
+                    sceVu0UnitMatrix( mat );
+                    sceVu0RotMatrixY( mat, mat, f );
+                    sceVu0ApplyMatrix( fc, mat, fc );
+                    sceVu0Normalize( p->dirc, fc );
+                    p->dirc[3] = 1.0f;
+                    sceVu0UnitMatrix( mat );
+                    sceVu0RotMatrixX( mat, mat, rot[0] );
+                    sceVu0RotMatrixZ( mat, mat, rot[2] );
+                    sceVu0ApplyMatrix( p->dirc, mat, p->dirc );
+                    p->dirc[3] = 1.0f;
+                    p->speed = 30.0f - 21.0f * ( ( rand() >> 3 ) % 101 ) / 100.0f;
+                    sceVu0ScaleVector( p->velocity, p->dirc, p->speed );
+                    p->fadeInD = 1024;
+                    p->fadeOutD = 113;
+                    p->gene = &hitPhotonDummyStrG;
+                    p->layer = layer;
+                }
+            }
+        }
+        else
+        {
+            endFlag = 1;
+        }
+        break;
+    }
+    case 2:
+    {
+        int fadeInTime = 10;
+        int fadeOutTime = 5;
+
+        if ( cnt == fadeInTime )
+        {
+            speed[2] = ( 20.0f - offset[2] ) / (float)( lifeTime - fadeInTime - fadeOutTime );
+        }
+        if ( cnt < lifeTime - fadeOutTime )
+        {
+            offset[2] += speed[2];
+        }
+        rot[2] = DEG2RAD( RAD2DEG( rot[2] ) + 2048 );
+        break;
+    }
+    case -2:
+    {
+        float p[4];
+        ccParticleGenerator *gp;
+
+        if ( cnt == 0 || cnt == 3 || cnt == 6 )
+        {
+            ccEffect *ep;
+            ccLayer *lp;
+            float oz;
+            float v[4];
+
+            lp = layer;
+            oz = 20.0f + offset[2];
+            ep = effcStr->NewEffectStr( 2, lp );
+            if ( ep )
+            {
+                ep->lifeTime = 40;
+                ep->posPtr = &pos;
+                ep->offset[2] = oz;
+                ccVu0ClearVector( v );
+                sceVu0CopyVector( ep->scale, v );
+                v[2] = DEG2RAD( rand() & 0x3f00 );
+                sceVu0CopyVector( ep->rot, v );
+            }
+        }
+        else if ( cnt == 10 )
+        {
+            sceVu0CopyVector( p, pos );
+            p[2] += offset[2];
+            gp = new ccParticleGenerator( &particleGeneratorTbl[82], 0, 0, 0, 0 );
+            sceVu0CopyVector( gp->pos, p );
+            gp->layer = layer;
+            gp->strFlag = 1;
+            startParticleGenerator( gp );
+        }
+        break;
+    }
+    }
+    cnt++;
+    if ( lifeTime != -1 )
+    {
+        if ( age++ > lifeTime )
+        {
+            endFlag = 1;
+        }
+    }
+    ccSys->spadAdrs = (unsigned int)s;
 }
 #endif
 
