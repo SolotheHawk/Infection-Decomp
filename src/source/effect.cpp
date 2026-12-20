@@ -853,63 +853,143 @@ void ccEffect::Main()
 ccEffect::FadeIn
 ================
 */
-#ifdef NON_MATCHING // 001cc0c0 FadeIn__8ccEffectFii
 void ccEffect::FadeIn( int fadeInTime, int tt )
 {
-    int timeCnt;                             // v0
-    // TODO
+    int timeCnt;
+    timeCnt = tt;
+    if ( timeCnt < 0 )
+    {
+        timeCnt = cnt;
+    }
+    if ( timeCnt <= fadeInTime )
+    {
+        transparency = (float)timeCnt / (float)fadeInTime;
+    }
+    else
+    {
+        transparency = 1.0f;
+    }
 }
-#endif
 
 /*
 ================
 ccEffect::FadeOut
 ================
 */
-#ifdef NON_MATCHING // 001cc120 FadeOut__8ccEffectFii
 void ccEffect::FadeOut( int fadeOutTime, int tt )
 {
-    // TODO
+    if ( cnt >= tt - fadeOutTime )
+    {
+        transparency = (float)( tt - cnt ) / (float)fadeOutTime;
+        if ( transparency < 0.0f )
+        {
+            transparency = 0.0f;
+        }
+    }
+    else
+    {
+        transparency = 1.0f;
+    }
 }
-#endif
 
 /*
 ================
 ccEffect::FadeInOut
 ================
 */
-#ifdef NON_MATCHING // 001cc190 FadeInOut__8ccEffectFiii
 void ccEffect::FadeInOut( int fadeInTime, int fadeOutTime, int life )
 {
-    // TODO
+    if ( cnt <= fadeInTime )
+    {
+        transparency = (float)cnt / (float)fadeInTime;
+    }
+    else if ( cnt >= life - fadeOutTime )
+    {
+        transparency = (float)( life - cnt ) / (float)fadeOutTime;
+        if ( transparency < 0.0f )
+        {
+            transparency = 0.0f;
+        }
+    }
+    else
+    {
+        transparency = 1.0f;
+    }
 }
-#endif
 
 /*
 ================
 ccEffect2::InitEffect
 ================
 */
-#ifdef NON_MATCHING // 001cc240 InitEffect__9ccEffect2Fi
 void ccEffect2::InitEffect( int effectID )
 {
-    // TODO
+    id = effectID;
+    status = 1;
+    lifeTime = -1;
+    age = 0;
+    cnt = 0;
+    endFlag = 0;
+    targetPtr = 0;
+    effPtr = 0;
 }
-#endif
 
 /*
 ================
 ccEffect2::Main
 ================
 */
-#ifdef NON_MATCHING // 001cc290 Main__9ccEffect2Fv
 void ccEffect2::Main()
 {
-    ccThunderBoltElement *bep;               // v0
-    // ccThunderBoltElement *bep;               // v0 (listed again: an inner block's local of the same name)
-    // TODO
+    if ( endFlag == 1 )
+    {
+        ccThunderBoltElement *bep;           // v0
+
+        status = 0;
+        switch ( id )
+        {
+        case 0:
+        case 1:
+            bep = (ccThunderBoltElement *)effPtr;
+            if ( bep )
+            {
+                delete bep;
+            }
+            break;
+        }
+        effPtr = 0;
+    }
+    else
+    {
+        ccThunderBoltElement *bep;           // v0
+
+        switch ( id )
+        {
+        case 0:
+        case 1:
+            bep = (ccThunderBoltElement *)effPtr;
+            if ( bep->EndFlg == 0 )
+            {
+                bep->Draw();
+            }
+            else
+            {
+                endFlag = 1;
+                delete bep;
+                effPtr = 0;
+            }
+            break;
+        }
+        cnt++;
+        if ( lifeTime != -1 )
+        {
+            if ( lifeTime < age++ )
+            {
+                endFlag = 1;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
