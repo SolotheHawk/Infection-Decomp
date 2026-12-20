@@ -5226,22 +5226,64 @@ ccEffect *effSBStackNum( float *p )
 effTCDrillMissile
 ================
 */
-#ifdef NON_MATCHING // 001d8410 effTCDrillMissile__FPfPfi
 ccEffect *effTCDrillMissile( float *p, float *c, int size )
 {
-    float tcdRadius[3];                      // sp+176
-    float rd;                                // $f20
-    float zd;                                // $f21
-    int tcdMax;                              // s7
-    int i;                                   // s0
-    short dd;                                // s6
-    short ds;                                // s4
-    float r[4];                              // sp+160
-    ccAnm *ap;                               // s4
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    ccAnm *ap;
+    float r[4];
+    short ds;
+    short dd;
+    int i;
+    int tcdMax = 5;
+    float zd;
+    float rd;
+    float tcdRadius[3] = { 300.0f, 400.0f, 500.0f };
+
+    sceVu0SubVector( r, c, p );
+    r[2] = atan2f( r[1], r[0] );
+    dd = RAD2DEG( r[2] );
+    size = size % 3;
+    for ( i = 0; i < tcdMax; i++ )
+    {
+        eff = effc->NewEffect( 168 );
+        if ( eff )
+        {
+            ccVu0ZeroVector( r );
+            ds = ( i << 16 ) / tcdMax;
+            r[2] = DEG2RAD( dd + ds + 16384 );
+            rd = DEG2RAD( dd + ds + 32768 );
+            p[0] = tcdRadius[size] * cosf( rd );
+            p[1] = tcdRadius[size] * sinf( rd );
+            sceVu0AddVector( p, p, c );
+            p[2] += 300.0f;
+            p[3] = 1.0f;
+            zd = p[2];
+            p[2] = ccLandHitCheck( p, 0x20000001 );
+            if ( zd == p[2] )
+            {
+                p[2] = zd - 300.0f;
+            }
+            p[2] += -96.5f;
+            sceVu0CopyVector( eff->pos, p );
+            sceVu0CopyVector( eff->posT, c );
+            sceVu0CopyVector( eff->rot, r );
+            eff->scale[3] = tcdRadius[size];
+            eff->temp[3].i = ( eff->sn % 5 ) * 5 + 1;
+            eff->param = RAD2DEG( rd );
+            eff->zyxFlag = 0;
+            ap = new ccAnm;
+            ap->SetAnm( effTCDrillNut, 0 );
+            ap->SetShadowSw( 1 );
+            eff->temp[0].i = (int)ap;
+            ap = new ccAnm;
+            ap->SetAnm( effTCDrillAct, 0 );
+            ap->SetShadowSw( 1 );
+            eff->temp[1].i = (int)ap;
+            eff->temp[2].i = i;
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
