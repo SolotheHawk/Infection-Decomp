@@ -4066,35 +4066,89 @@ ccEffect *effSkillTornadeRingsPos( float *tpos, float *offset, int atr, int leve
 effSkillTornadeSmoke
 ================
 */
-#ifdef NON_MATCHING // 001d48b0 effSkillTornadeSmoke__FPfPfii
-void effSkillTornadeSmoke( float *tpos, float *offset, int atr, int  )
+void effSkillTornadeSmoke( float *tpos, float *offset, int atr, int )
 {
-    float tposP[4];                          // sp+96
-    float p[4];                              // sp+80
-    int c;                                   // s0
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+    int c;
+    float p[4];
+    float tposP[4];
+
+    c = 1;
+    switch ( atr & 0xfc )
+    {
+    case 4:
+        c = 114;
+        break;
+    case 8:
+        c = 110;
+        break;
+    case 16:
+        c = 8;
+        break;
+    case 32:
+        c = 112;
+        break;
+    case 64:
+        c = 11;
+        break;
+    }
+    gp = new ccParticleGenerator( &particleGeneratorTbl[196], 0, 0, 0, 0 );
+    ccTransPosW2P( tposP, tpos );
+    sceVu0AddVector( p, tposP, offset );
+    ccTransPosP2W( p, p );
+    p[2] += 40.0f;
+    sceVu0CopyVector( gp->pos, p );
+    gp->pTexMod = c;
+    startParticleGenerator( gp );
 }
-#endif
 
 /*
 ================
 effDarkSmoke
 ================
 */
-#ifdef NON_MATCHING // 001d4a20 effDarkSmoke__FPfPffi
 ccEffect *effDarkSmoke( float *p, float *r, float v, int n )
 {
-    float x;                                 // sp+208
-    int i;                                   // s1
-    int rn;                                  // s0
-    float m[4][4];                           // sp+144
-    float a[4];                              // sp+128
-    ccEffect *eff;                           // v0
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+    ccEffect *eff;
+    float a[4];
+    float m[4][4];
+    int rn;
+    int i;
+    float x;
+
+    for ( i = 0; i < n; i++ )
+    {
+        rn = rand() >> 3;
+        a[0] = 0.0f;
+        a[1] = DEG2RAD( ( rn << 8 ) & 0xfc00 );
+        a[2] = DEG2RAD( ( rn & 0xf00 ) + 4096 );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, a );
+        ccVu0ClearVector( a );
+        a[1] = -1.0f;
+        sceVu0ApplyMatrix( a, m, a );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, r );
+        sceVu0ApplyMatrix( a, m, a );
+        eff = effc->NewEffect( -15 );
+        if ( eff )
+        {
+            eff->lifeTime = 60;
+            sceVu0CopyVector( eff->pos, p );
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->speed, a, v * x );
+            eff->velocity = v;
+            eff->rotSpeed[0] = ( rn >> 4 ) & 0xf000;
+            eff->rotSpeed[2] = ( rn >> 8 ) & 0xf000;
+            gp = new ccParticleGenerator( &particleGeneratorTbl[189], 0, 0, 0, 0 );
+            gp->pTexMod = 31;
+            gp->SyncPos( eff->pos );
+            startParticleGenerator( gp );
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
