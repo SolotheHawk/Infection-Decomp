@@ -36,6 +36,7 @@ static ccAnmChunk *effTCDrillAct;
 static ccStream *effTCDrillCcs;
 static ccEffectCtrl *effc;
 static ccEffectCtrl *effcStr;
+static float effIV = -4.0f;
 
 class S
 {
@@ -4353,7 +4354,6 @@ ccEffect *effRadiateSomething2( float *p, float *r, float v, int atr, int n )
 effSkillTornadeObjectPos
 ================
 */
-#ifdef NON_MATCHING // 001d5560 effSkillTornadeObjectPos__FPfPfii
 void effSkillTornadeObjectPos( float *tpos, float *v, int atr, int level )
 {
     ccEffect *eff;
@@ -4368,14 +4368,12 @@ void effSkillTornadeObjectPos( float *tpos, float *v, int atr, int level )
         sceVu0CopyVector( eff->posT, tpos );
     }
 }
-#endif
 
 /*
 ================
 effSkillTornadeObjectPos
 ================
 */
-#ifdef NON_MATCHING // 001d5680 effSkillTornadeObjectPos__FPfPfPfii
 void effSkillTornadeObjectPos( float *tpos, float *offset, float *v, int atr, int level )
 {
     ccEffect *eff;
@@ -4391,7 +4389,6 @@ void effSkillTornadeObjectPos( float *tpos, float *offset, float *v, int atr, in
         sceVu0CopyVector( eff->offset, offset );
     }
 }
-#endif
 
 /*
 ================
@@ -4467,7 +4464,6 @@ void effSkillTornadeObjPos( float *tpos, float *offset, float *v, int atr )
 effSkillTornadeThunderPos
 ================
 */
-#ifdef NON_MATCHING // 001d5b20 effSkillTornadeThunderPos__FPfi
 void effSkillTornadeThunderPos( float *tpos, int level )
 {
     ccEffect *eff;
@@ -4482,14 +4478,12 @@ void effSkillTornadeThunderPos( float *tpos, int level )
         ccSeOn3D( 68, tpos );
     }
 }
-#endif
 
 /*
 ================
 effSkillTornadeThunderPos
 ================
 */
-#ifdef NON_MATCHING // 001d5c50 effSkillTornadeThunderPos__FPfPfi
 void effSkillTornadeThunderPos( float *tpos, float *offset, int level )
 {
     ccEffect *eff;
@@ -4505,14 +4499,12 @@ void effSkillTornadeThunderPos( float *tpos, float *offset, int level )
         ccSeOn3D( 68, tpos );
     }
 }
-#endif
 
 /*
 ================
 effSkillChargeObject
 ================
 */
-#ifdef NON_MATCHING // 001d5da0 effSkillChargeObject__FP6ccCharii
 ccEffect *effSkillChargeObject( ccChar *tp, int atr, int lvl )
 {
     ccEffect *eff;
@@ -4530,34 +4522,104 @@ ccEffect *effSkillChargeObject( ccChar *tp, int atr, int lvl )
     }
     return eff;
 }
-#endif
 
 /*
 ================
 effSkillChargeObj
 ================
 */
-#ifdef NON_MATCHING // 001d5eb0 effSkillChargeObj__FP6ccCharfiPii
 void effSkillChargeObj( ccChar *tp, float r, int atr, int *sw, int wait )
 {
-    ccEff *tex;                              // v0
-    int en;                                  // s1
-    int p1;                                  // a1
-    int rn;                                  // s0
-    float ap[4];                             // sp+208
-    float deg[4];                            // sp+192
-    float cp[4];                             // sp+176
-    float sp[4];                             // sp+160
-    float v;                                 // $f21
-    float d2;                                // $f25
-    float d1;                                // $f24
-    float rz;                                // $f23
-    float rr;                                // $f22
-    float sc;                                // $f20
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    float sc;
+    float rr;
+    float rz;
+    float d1;
+    float d2;
+    float v;
+    float sp[4];
+    float cp[4];
+    float deg[4];
+    float ap[4];
+    int rn;
+    int p1;
+    int en;
+    ccEff *tex;
+
+    v = -40.0f;
+    rn = rand() >> 3;
+    p1 = rn & 3;
+    switch ( atr & 0xfc )
+    {
+    case 8:
+        en = p1 + 102;
+        sc = 0.1f * ( 0.5f * (float)( ( ( rn >> 2 ) % 7 ) + 3 ) );
+        break;
+    case 16:
+        en = 106;
+        sc = 0.1f * ( 4.0f * (float)( ( ( rn >> 2 ) % 7 ) + 3 ) );
+        break;
+    case 32:
+        en = p1 + 107;
+        sc = 1.0f;
+        break;
+    case 64:
+        en = 111;
+        sc = 0.1f * ( 0.5f * (float)( ( ( rn >> 2 ) % 7 ) + 3 ) );
+        break;
+    case 128:
+        en = 112;
+        sc = 0.1f * ( 2.0f * (float)( ( ( rn >> 2 ) % 7 ) + 3 ) );
+        break;
+    }
+    eff = effc->NewEffect( en );
+    if ( eff )
+    {
+        sceVu0CopyVector( cp, tp->pos );
+        cp[2] += 0.5f * tp->base->height;
+        rr = r + (float)( ( rn & 0xff0 ) % 20 ) - 10.0f;
+        d1 = DEG2RAD( ( rn % 24576 ) - 9216 );
+        rz = rr * cosf( d1 );
+        d2 = DEG2RAD( ( rn >> 8 ) & 0xfc00 );
+        sp[0] = rz * cosf( d2 );
+        sp[1] = rz * sinf( d2 );
+        sp[2] = rr * sinf( d1 );
+        sceVu0AddVector( sp, sp, cp );
+        sp[2] += 50.0f;
+        if ( atr & 0x20 )
+        {
+            tex = (ccEff *)eff->effPtr;
+            tex->rotate = DEG2RAD( ( rand() >> 3 ) & 0xf800 );
+        }
+        if ( atr & 0x80 )
+        {
+            ccVu0ZeroVector( deg );
+            sceVu0CopyVector( ap, tp->pos );
+            sceVu0SubVector( ap, ap, sp );
+            deg[2] = DEG2RAD( RAD2DEG( atan2f( ap[1], ap[0] ) ) + 16384 );
+            sceVu0CopyVector( eff->rot, deg );
+        }
+        switch ( atr & 0xfc )
+        {
+        case 8:
+        case 32:
+        case 128:
+            ( (ccClump *)eff->effPtr )->SetFogSw( 1 );
+            break;
+        }
+        sceVu0CopyVector( eff->pos, sp );
+        eff->lifeTime = 60;
+        eff->velocity = v;
+        eff->speed[2] = effIV;
+        eff->targetPtr = tp;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        sceVu0ScaleVector( eff->scale, oneVector, sc );
+        eff->temp[0].i = (int)sw;
+        eff->temp[1].i = wait;
+        eff->temp[2].f = rr;
+        eff->param = atr;
+    }
 }
-#endif
 
 /*
 ================
