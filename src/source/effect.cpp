@@ -38,6 +38,15 @@ static ccEffectCtrl *effc;
 static ccEffectCtrl *effcStr;
 static float effIV = -4.0f;
 
+ccParticleForceField ccpfSmoke1;
+ccParticleForceField ccpfSmoke2;
+ccParticleForceField ccpfSmoke3;
+ccParticleForceField ccpfSmoke4;
+ccParticleGenerator ccpgSmoke( 0, 0, 0, 0, 0 );
+ccParticleGenerator ccpgPawSmoke( 0, 0, 0, 0, 0 );
+ccParticleGenerator hitPhotonDummyG( 0, 0, 0, 0, 0 );
+ccParticleGenerator hitPhotonDummyStrG( 0, 0, 0, 0, 0 );
+
 class S
 {
 public:
