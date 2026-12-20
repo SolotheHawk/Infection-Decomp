@@ -59,10 +59,10 @@ static inline float *GetWorldPosPtr( ccCoord *c )
     return c->lwMatrix[3];
 }
 
-// invented name: the crush effects' shared tail, a generator of table entry 110 started at p (retail inlines it in effCrush*)
-static inline void effCrushDust( float *p )
+// invented name: the crush effects' shared tail, a generator of the given table entry started at p (retail inlines it in effCrush*, effOpenTrapBox)
+static inline void effCrushDust( float *p, int idx )
 {
-    ccParticleGenerator *gp = new ccParticleGenerator( &particleGeneratorTbl[110], 0, 0, 0, 0 );
+    ccParticleGenerator *gp = new ccParticleGenerator( &particleGeneratorTbl[idx], 0, 0, 0, 0 );
 
     if ( gp != 0 )
     {
@@ -2405,7 +2405,7 @@ int effCrushBarrel( float *p, int c )
     ccVu0ZeroVector( tt );
     tt[0] = DEG2RAD( -16384 );
     effWoodFragment( p, tt, v, r, n, c );
-    effCrushDust( p );
+    effCrushDust( p, 110 );
     return 1;
 }
 
@@ -2427,7 +2427,7 @@ int effCrushEgg( float *p, int c )
     ccVu0ZeroVector( tt );
     tt[0] = DEG2RAD( -16384 );
     effEggshellFragment( p, tt, v, r, n, c );
-    effCrushDust( p );
+    effCrushDust( p, 110 );
     return 1;
 }
 
@@ -2449,7 +2449,7 @@ int effCrushPot( float *p, int c )
     ccVu0ZeroVector( tt );
     tt[0] = DEG2RAD( -16384 );
     effPotFragment( p, tt, v, r, n, c );
-    effCrushDust( p );
+    effCrushDust( p, 110 );
     return 1;
 }
 
@@ -2471,7 +2471,7 @@ int effCrushCorpse( float *p, int c )
     ccVu0ZeroVector( tt );
     tt[0] = DEG2RAD( -16384 );
     effBoneFragment( p, tt, v, r, n, c );
-    effCrushDust( p );
+    effCrushDust( p, 110 );
     return 1;
 }
 
@@ -2480,19 +2480,36 @@ int effCrushCorpse( float *p, int c )
 effOpenTrapBox
 ================
 */
-#ifdef NON_MATCHING // 001d0780 effOpenTrapBox__FPfii
 ccEffect *effOpenTrapBox( float *p, int bc, int sc )
 {
-    float v;                                 // $f21
-    float r;                                 // $f20
-    int m;                                   // v0
-    int n;                                   // s0
-    float tt[4];                             // sp+128
-    float pp[4];                             // sp+112
-    ccEffect *eff;                           // v0
-    // TODO
+    float pp[4];
+    float tt[4];
+    ccEffect *eff;
+    int m;
+    int n = 15;
+    float r = 50.0f;
+    float v = 18.0f;
+
+    eff = effc->NewEffect( -5 );
+    if ( eff )
+    {
+        eff->lifeTime = 5;
+        sceVu0CopyVector( eff->pos, p );
+        m = ( sc == 0 ) ? 1 : 0;
+        eff->param = m;
+        sceVu0CopyVector( pp, p );
+        pp[2] += r;
+        if ( bc )
+        {
+            ccVu0ZeroVector( tt );
+            tt[0] = DEG2RAD( -16384 );
+            effWoodFragment( p, tt, v, r, n, bc );
+        }
+        effCrushDust( p, sc + 110 );
+        ccSeOn3D( 39, p );
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
