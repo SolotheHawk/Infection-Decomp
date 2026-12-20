@@ -1666,6 +1666,8 @@ void ccBoss03::OnThinkNeedle()
     float epr[4];
     float pr[4];
     float tpos[4];
+    float v = 0.0f; // the debug info records v and vr; nothing reads them
+    float vr = 0.0f;
 
     sceVu0UnitMatrix( mr );
     npos[0] = 0;
@@ -2046,6 +2048,7 @@ void ccBoss03::OnThinkLeafDrop()
 {
     int ln;
     int num;
+    int proccess = 0; // the debug info records it; nothing reads it
 
     SpdUp( 10.0f, 10.0f );
     m_bDropping = 1;
@@ -2192,6 +2195,7 @@ ccBoss03::OnThinkDestroyLeaf
 */
 void ccBoss03::OnThinkDestroyLeaf()
 {
+    int i = 0; // the debug info records it; nothing reads it
     moveSpd = 0;
     ccVu0ClearVector( moveVector );
     if ( anm->frameNow == 0 && actCount++ == 0 )
