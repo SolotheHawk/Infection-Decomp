@@ -3360,70 +3360,246 @@ ccEffect *effPhysicalSkillHitShockWave( float *p, int atr )
 effSkillExecRing
 ================
 */
-#ifdef NON_MATCHING // 001d2d80 effSkillExecRing__FP6ccCharPfii
 ccEffect *effSkillExecRing( ccChar *tp, float *ofst, int atr, int flag )
 {
-    int p2;                                  // s0
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    int p2;
+
+    switch ( atr & 0xfc )
+    {
+    case 4:
+        p2 = 200;
+        break;
+    case 8:
+        p2 = 198;
+        break;
+    case 16:
+        p2 = 199;
+        break;
+    case 32:
+        p2 = 0;
+        break;
+    case 64:
+        p2 = 200;
+        break;
+    case 128:
+        p2 = 201;
+        break;
+    default:
+        p2 = 203;
+        break;
+    }
+    eff = effc->NewEffect( 82 );
+    if ( eff )
+    {
+        eff->lifeTime = 20;
+        eff->param = flag;
+        sceVu0CopyVector( eff->offset, ofst );
+        eff->posPtr = &tp->pos;
+        if ( p2 )
+        {
+            ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 197 ) );
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
 effSkillExecForceRing
 ================
 */
-#ifdef NON_MATCHING // 001d2f50 effSkillExecForceRing__FP6ccCharii
 ccEffect *effSkillExecForceRing( ccChar *tp, int atr, int flag )
 {
-    int p2;                                  // s0
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    int p2;
+
+    switch ( atr & 0xfc )
+    {
+    case 4:
+        p2 = 181;
+        break;
+    case 8:
+        p2 = 0;
+        break;
+    case 16:
+        p2 = 176;
+        break;
+    case 32:
+        p2 = 178;
+        break;
+    case 64:
+        p2 = 177;
+        break;
+    case 128:
+        p2 = 179;
+        break;
+    default:
+        p2 = 180;
+        break;
+    }
+    eff = effc->NewEffect( 83 );
+    if ( eff )
+    {
+        eff->lifeTime = 30;
+        eff->param = flag;
+        eff->posPtr = &tp->pos;
+        if ( p2 )
+        {
+            ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 175 ) );
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
 effSkillExecForceRing2
 ================
 */
-#ifdef NON_MATCHING // 001d3100 effSkillExecForceRing2__FP6ccCharii
 ccEffect *effSkillExecForceRing2( ccChar *tp, int atr, int flag )
 {
-    int p2;                                  // s0
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    int p2;
+
+    switch ( atr & 0xfc )
+    {
+    case 4:
+        p2 = 167;
+        break;
+    case 8:
+        p2 = 0;
+        break;
+    case 16:
+        p2 = 162;
+        break;
+    case 32:
+        p2 = 164;
+        break;
+    case 64:
+        p2 = 163;
+        break;
+    case 128:
+        p2 = 165;
+        break;
+    default:
+        p2 = 166;
+        break;
+    }
+    eff = effc->NewEffect( 84 );
+    if ( eff )
+    {
+        eff->lifeTime = 30;
+        eff->param = flag;
+        eff->posPtr = &tp->pos;
+        if ( p2 )
+        {
+            ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 161 ) );
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
 effSkillExecSummonsCircle
 ================
 */
-#ifdef NON_MATCHING // 001d32b0 effSkillExecSummonsCircle__FP6ccCharPfii
 ccEffect *effSkillExecSummonsCircle( ccChar *tp, float *ofst, int atr, int flag )
 {
-    int p2;                                  // s0
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    int p2;
+
+    switch ( atr & 0xfc )
+    {
+    case 4:
+        p2 = 230;
+        break;
+    case 8:
+        p2 = 0;
+        break;
+    case 16:
+        p2 = 225;
+        break;
+    case 32:
+        p2 = 227;
+        break;
+    case 64:
+        p2 = 226;
+        break;
+    case 128:
+        p2 = 228;
+        break;
+    default:
+        p2 = 229;
+        break;
+    }
+    eff = effc->NewEffect( 85 );
+    if ( eff )
+    {
+        eff->lifeTime = 25;
+        eff->param = flag;
+        sceVu0CopyVector( eff->offset, ofst );
+        eff->posPtr = &tp->pos;
+        if ( p2 )
+        {
+            SetEffClut( (ccEff *)eff->effPtr, (ccClutChunk *)ccParticleAdrs( p2 ) );
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
 effSkillExecCircle
 ================
 */
-#ifdef NON_MATCHING // 001d3450 effSkillExecCircle__FP6ccCharPfii
 ccEffect *effSkillExecCircle( ccChar *tp, float *ofst, int atr, int flag )
 {
-    int p2;                                  // s0
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    int p2;
+
+    switch ( atr & 0xfc )
+    {
+    case 4:
+        p2 = 130;
+        break;
+    case 8:
+        p2 = 126;
+        break;
+    case 16:
+        p2 = 127;
+        break;
+    case 32:
+        p2 = 0;
+        break;
+    case 64:
+        p2 = 128;
+        break;
+    case 128:
+        p2 = 129;
+        break;
+    default:
+        p2 = 131;
+        break;
+    }
+    eff = effc->NewEffect( 86 );
+    if ( eff )
+    {
+        eff->lifeTime = 25;
+        eff->param = flag;
+        sceVu0CopyVector( eff->offset, ofst );
+        eff->posPtr = &tp->pos;
+        if ( p2 )
+        {
+            SetEffClut( (ccEff *)eff->effPtr, (ccClutChunk *)ccParticleAdrs( p2 ) );
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
