@@ -10,6 +10,9 @@
 #include "system/libccs2.h"
 
 // Unit-private scratch type of Main and MainStr (one name, several layouts across units).
+static ccEffectCtrl *effc;
+static ccEffectCtrl *effcStr;
+
 class S
 {
 public:
@@ -42,18 +45,43 @@ ccQuaternionToMatrix
 #ifdef NON_MATCHING // 001c2cf0 ccQuaternionToMatrix__FPA4_fPf
 void ccQuaternionToMatrix( float (*m)[4], float *q )
 {
-    float wz;                                // $f28
-    float wy;                                // $f27
-    float wx;                                // $f26
-    float yz;                                // $f25
-    float xz;                                // $f24
-    float xy;                                // $f23
-    float zz;                                // $f22
-    float yy;                                // $f21
-    float xx;                                // $f20
-    float s;                                 // sp+80
     float norm;                              // $f1
-    // TODO
+    float s;                                 // sp+80
+    float xx;                                // $f20
+    float yy;                                // $f21
+    float zz;                                // $f22
+    float xy;                                // $f23
+    float xz;                                // $f24
+    float yz;                                // $f25
+    float wx;                                // $f26
+    float wy;                                // $f27
+    float wz;                                // $f28
+
+    norm = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
+    s = 0.0f;
+    if ( norm > 0.0f )
+    {
+        s = 2.0f / norm;
+    }
+    xx = s * ( q[0] * q[0] );
+    yy = s * ( q[1] * q[1] );
+    zz = s * ( q[2] * q[2] );
+    xy = s * ( q[0] * q[1] );
+    xz = s * ( q[0] * q[2] );
+    yz = s * ( q[1] * q[2] );
+    wx = s * ( q[0] * q[3] );
+    wy = s * ( q[1] * q[3] );
+    wz = s * ( q[3] * q[2] );
+    sceVu0UnitMatrix( m );
+    m[0][0] = 1.0f - ( yy + zz );
+    m[1][0] = xy + wz;
+    m[2][0] = xz - wy;
+    m[0][1] = xy - wz;
+    m[1][1] = 1.0f - ( xx + zz );
+    m[2][1] = yz + wx;
+    m[0][2] = xz + wy;
+    m[1][2] = yz - wx;
+    m[2][2] = 1.0f - ( xx + yy );
 }
 #endif
 
@@ -62,51 +90,77 @@ void ccQuaternionToMatrix( float (*m)[4], float *q )
 ccThEffect
 ================
 */
-#ifdef NON_MATCHING // 001c2e60 ccThEffect__FPv
 void ccThEffect( void *data )
 {
-    ccEffectElementManager *elmMngr;         // v0
-    ccTscb *tsm;                             // v0
-    // TODO
+    ccEffectElementManager *elmMngr;
+    ccTscb *tsm;
+
+    tsm = (ccTscb *)data;
+    if ( !ccEffectElementManager::m_instance )
+    {
+        ccEffectElementManager::m_instance = new ccEffectElementManager;
+    }
+    elmMngr = ccEffectElementManager::m_instance;
+    effc = new ccEffectCtrl( 0 );
+    tsm->name = "EFFECT";
+    tsm->func = ccThEffectDelete;
+    tsm->tmng = 0;
+    for ( ;; )
+    {
+        tsm->Breath( 1 );
+        effc->Main();
+        elmMngr->Main();
+    }
 }
-#endif
 
 /*
 ================
 ccThEffectDelete
 ================
 */
-#ifdef NON_MATCHING // 001c2f20 ccThEffectDelete__FPv
 void ccThEffectDelete( void * )
 {
-    // TODO
+    delete effc;
+    if ( ccEffectElementManager::m_instance )
+    {
+        delete ccEffectElementManager::m_instance;
+    }
+    ccEffectElementManager::m_instance = 0;
 }
-#endif
 
 /*
 ================
 ccThEffectStr
 ================
 */
-#ifdef NON_MATCHING // 001c2f70 ccThEffectStr__FPv
 void ccThEffectStr( void *data )
 {
-    ccTscb *tsm;                             // v0
-    // TODO
+    ccTscb *tsm;
+
+    tsm = (ccTscb *)data;
+    effcStr = new ccEffectCtrl( 1 );
+    tsm->name = "EFFECT(STR)";
+    tsm->func = ccThEffectStrDelete;
+    tsm->tmng = 0;
+    for ( ;; )
+    {
+        tsm->Breath( 1 );
+        if ( !strEffectStopFlag )
+        {
+            effcStr->MainStr();
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccThEffectStrDelete
 ================
 */
-#ifdef NON_MATCHING // 001c3000 ccThEffectStrDelete__FPv
 void ccThEffectStrDelete( void * )
 {
-    // TODO
+    delete effcStr;
 }
-#endif
 
 /*
 ================
