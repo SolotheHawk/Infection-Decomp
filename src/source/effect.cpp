@@ -15,6 +15,8 @@
 #include "source/world_man.h"
 
 // Unit-private scratch type of Main and MainStr (one name, several layouts across units).
+static float oneVector[4] = { 1.0f, 1.0f, 1.0f, 0.0f };
+static unsigned int effectSerialNum;
 static ccEffect effWork[500];
 static ccEffect effStrWork[50];
 static ccEffect2 effWork2[100];
@@ -456,15 +458,80 @@ ccEffect *ccNewEffect( int e )
 ccEffect::InitEffect
 ================
 */
-#ifdef NON_MATCHING // 001c3af0 InitEffect__8ccEffectFii
 void ccEffect::InitEffect( int effectID, int sw )
 {
-    int i;                                   // a0
-    ccEffectCtrl *cp;                        // s0
-    int t;                                   // v1
-    // TODO
+    int i;
+    ccEffectCtrl *cp;
+    int t;
+    ccVu0ZeroVector( offset );
+    ccVu0ZeroVector( rot );
+    ccVu0ZeroVector( speed );
+    sceVu0CopyVector( scale, oneVector );
+    dispSW = 1;
+    distSW = 1;
+    zyxFlag = 1;
+    pauseSW = 0;
+    param = 0;
+    level = 0;
+    id = effectID;
+    status = 1;
+    flags = 0;
+    lifeTime = -1;
+    age = 0;
+    cnt = 0;
+    texAnmPat = 0;
+    endFlag = 0;
+    rotSpeed[3] = 0;
+    rotSpeed[2] = 0;
+    rotSpeed[1] = 0;
+    rotSpeed[0] = 0;
+    velocity = 0;
+    transparency = 1.0f;
+    sn = effectSerialNum;
+    effectSerialNum++;
+    targetPtr = 0;
+    effPtr = 0;
+    posPtr = 0;
+    rotPtr = 0;
+    linkPtr = 0;
+    layer = 0;
+    for ( i = 0; i < 4; i++ )
+    {
+        temp[i].i = 0;
+    }
+    if ( effectID >= 0 )
+    {
+        if ( sw )
+        {
+            t = effectStrTbl[effectID].type;
+            cp = effcStr;
+        }
+        else
+        {
+            t = effectTbl[effectID].type;
+            cp = effc;
+        }
+        switch ( t )
+        {
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            effPtr = new ccEff( (ccEffChunk *)cp->adrs[effectID], 1 );
+            ( (ccEff *)effPtr )->SetFogSw( 0 );
+            break;
+        case 1:
+            effPtr = new ccAnm;
+            ( (ccAnm *)effPtr )->SetAnm( (ccAnmChunk *)cp->adrs[effectID], 0 );
+            ( (ccAnm *)effPtr )->SetFogSw( 0 );
+            break;
+        case 0:
+            effPtr = new ccClump( (ccClumpChunk *)cp->adrs[effectID] );
+            ( (ccClump *)effPtr )->SetFogSw( 0 );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
