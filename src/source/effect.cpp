@@ -2,6 +2,7 @@
 
 #include "source/effect.h"
 #include <math.h>
+#include <stdlib.h>
 #include "sdk/libvu0.h"
 #include "system/system.h"
 #include "system/thread.h"
@@ -17,6 +18,7 @@
 #include "source/common.h"
 #include "source/entctrl.h"
 #include "source/gamectrl.h"
+#include "source/hit.h"
 #include "source/sndlib.h"
 
 // Unit-private scratch type of Main and MainStr (one name, several layouts across units).
@@ -1450,24 +1452,122 @@ ccEffect *effAfterDrain( ccChar *target, int size )
 effMeteoFireBall2
 ================
 */
-#ifdef NON_MATCHING // 001cd4e0 effMeteoFireBall2__FPfP6ccChari
+#ifdef NON_MATCHING // 001cd4e0 effMeteoFireBall2__FPfP6ccChari OPEN: 16 of 337 words, register/schedule: p, t, atr land in s5, s6, s4 (retail s4, s5, s6)
 ccEffect *effMeteoFireBall2( float *p, ccChar *t, int atr )
 {
-    int rn;                                  // s0
-    short et[4][3];                          // sp+176
-    int p3;                                  // s2
-    int p2;                                  // s1
-    int p1;                                  // s0
-    int i;                                   // s0
-    float z2;                                // sp+208
-    float z1;                                // sp+208
-    float z0;                                // $f20
-    float pp[4];                             // sp+160
-    float r[4];                              // sp+144
-    ccEffect *eff2;                          // v0
-    ccEffect *eff1;                          // v0
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+    ccEffect *eff1;
+    ccEffect *eff2;
+    float r[4];
+    float pp[4];
+    float hit;
+    float z0;
+    int i;
+    int p1;
+    int p2;
+    int p3;
+    int rn;
+
+    p3 = p2 = p1 = -1;
+    short et[4][3] = { { 185, 186, 187 }, { 87, 88, 89 }, { -1, -1, -1 }, { 188, -1, -1 } };
+    switch ( atr )
+    {
+    case 4:
+        p1 = 87;
+        p3 = 0;
+        break;
+    case 16:
+        p1 = 6;
+        p2 = 5;
+        p3 = 1;
+        break;
+    case 64:
+        p1 = -14;
+        p3 = 2;
+        break;
+    case 128:
+        p1 = 88;
+        p3 = 3;
+        break;
+    }
+    ccASSERT( ccCheckTarget( t ) != 0 );
+    eff1 = effc->NewEffect( p1 );
+    if ( eff1 )
+    {
+        eff1->lifeTime = 300;
+        eff1->param = atr;
+        sceVu0CopyVector( eff1->offset, p );
+        eff1->targetPtr = t;
+        sceVu0CopyVector( eff1->posT, eff1->targetPtr->pos );
+        switch ( p3 )
+        {
+        case 1:
+            ccVu0ClearVector( r );
+            r[0] = DEG2RAD( 16384 );
+            sceVu0CopyVector( eff1->rot, r );
+            break;
+        case 3:
+            ccVu0ClearVector( r );
+            r[0] = DEG2RAD( 8192 );
+            sceVu0CopyVector( eff1->rot, r );
+            sceVu0ScaleVector( eff1->scale, oneVector, 4.0f );
+            ( (ccClump *)eff1->effPtr )->SetFogSw( 1 );
+            break;
+        default:
+            ccVu0ClearVector( r );
+            rn = rand() >> 3;
+            r[0] = DEG2RAD( rn & 0x7000 );
+            r[1] = DEG2RAD( ( rn << 4 ) & 0x7000 );
+            r[2] = DEG2RAD( ( rn << 8 ) & 0xf000 );
+            sceVu0CopyVector( eff1->rot, r );
+            if ( p3 == 0 )
+            {
+                ( (ccClump *)eff1->effPtr )->SetFogSw( 1 );
+            }
+            break;
+        }
+        eff1->speed[2] = -20.0f;
+        sceVu0CopyVector( r, t->pos );
+        sceVu0AddVector( r, r, p );
+        r[2] = p[2];
+        sceVu0CopyVector( eff1->pos, r );
+        eff1->flags = 1;
+        if ( p2 > 0 )
+        {
+            eff2 = effc->NewEffect( p2 );
+            if ( eff2 )
+            {
+                eff2->lifeTime = 300;
+                eff2->linkPtr = eff1;
+            }
+        }
+        sceVu0CopyVector( pp, t->pos );
+        z0 = pp[2];
+        sceVu0AddVector( pp, pp, p );
+        pp[3] = 1.0f;
+        {
+            hit = ccLandHitCheck2( pp, -1.0f * ( 500.0f + pp[2] ), 0x20000000 );
+            if ( hit == 9900.0f )
+            {
+                eff1->temp[0].f = z0;
+            }
+            else
+            {
+                eff1->temp[0].f = hit;
+            }
+        }
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( et[p3][i] > 0 )
+            {
+                gp = new ccParticleGenerator( &particleGeneratorTbl[et[p3][i]], 0, 0, 0, 0 );
+                gp->SyncPos( eff1->pos );
+                gp->syncSW = &eff1->flags;
+                startParticleGenerator( gp );
+            }
+        }
+    }
+    return eff1;
 }
 #endif
 
