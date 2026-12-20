@@ -2156,16 +2156,54 @@ ccEffect *effVirusCrystal( float *pos )
 effWoodFragment
 ================
 */
-#ifdef NON_MATCHING // 001cf540 effWoodFragment__FPfPfffii
+#ifdef NON_MATCHING // 001cf540 effWoodFragment__FPfPfffii OPEN: 6 of 217 words, register/schedule: d, n and c land in s3, s5, s6 (retail s5, s6, s3)
 ccEffect *effWoodFragment( float *p, float *d, float v, float r, int n, int c )
 {
-    float x;                                 // sp+224
-    int i;                                   // s1
-    int rn;                                  // s0
-    float m[4][4];                           // sp+160
-    float a[4];                              // sp+144
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    float a[4];
+    float m[4][4];
+    int rn;
+    int i;
+    float x;
+
+    for ( i = 0; i < n; i++ )
+    {
+        rn = rand() >> 3;
+        a[0] = 0.0f;
+        a[1] = DEG2RAD( ( rn << 8 ) & 0xfc00 );
+        a[2] = DEG2RAD( rn % 12288 + 4096 );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, a );
+        ccVu0ClearVector( a );
+        a[1] = -1.0f;
+        sceVu0ApplyMatrix( a, m, a );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, d );
+        sceVu0ApplyMatrix( a, m, a );
+        eff = effc->NewEffect( ( rn & 15 ) % 3 + 25 );
+        if ( eff )
+        {
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->speed, a, v * x );
+            eff->velocity = v;
+            eff->rotSpeed[0] = ( rn >> 4 ) & 0x3c00;
+            eff->rotSpeed[2] = ( rn >> 8 ) & 0x3c00;
+            eff->rot[0] += DEG2RAD( eff->rotSpeed[0] * 3 );
+            eff->rot[2] += DEG2RAD( eff->rotSpeed[2] * 3 );
+            sceVu0Normalize( a, eff->speed );
+            x = ( 100.0f - (float)( ( rn >> 16 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( a, a, r * x );
+            sceVu0AddVector( a, a, p );
+            eff->lifeTime = 90;
+            sceVu0CopyVector( eff->pos, a );
+            if ( c )
+            {
+                ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+                ( (ccClump *)eff->effPtr )->ChangeClut( WoodClt2, WoodClt1 );
+            }
+        }
+    }
+    return eff;
 }
 #endif
 
@@ -2174,16 +2212,54 @@ ccEffect *effWoodFragment( float *p, float *d, float v, float r, int n, int c )
 effEggshellFragment
 ================
 */
-#ifdef NON_MATCHING // 001cf8b0 effEggshellFragment__FPfPfffii
+#ifdef NON_MATCHING // 001cf8b0 effEggshellFragment__FPfPfffii OPEN: 6 of 217 words, register/schedule: d, n and c land in s3, s5, s6 (retail s5, s6, s3)
 ccEffect *effEggshellFragment( float *p, float *d, float v, float r, int n, int c )
 {
-    float x;                                 // sp+224
-    int i;                                   // s1
-    int rn;                                  // s0
-    float m[4][4];                           // sp+160
-    float a[4];                              // sp+144
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    float a[4];
+    float m[4][4];
+    int rn;
+    int i;
+    float x;
+
+    for ( i = 0; i < n; i++ )
+    {
+        rn = rand() >> 3;
+        a[0] = 0.0f;
+        a[1] = DEG2RAD( ( rn << 8 ) & 0xfc00 );
+        a[2] = DEG2RAD( rn % 12288 + 4096 );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, a );
+        ccVu0ClearVector( a );
+        a[1] = -1.0f;
+        sceVu0ApplyMatrix( a, m, a );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, d );
+        sceVu0ApplyMatrix( a, m, a );
+        eff = effc->NewEffect( ( rn & 15 ) % 3 + 138 );
+        if ( eff )
+        {
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->speed, a, v * x );
+            eff->velocity = v;
+            eff->rotSpeed[0] = ( rn >> 4 ) & 0x3c00;
+            eff->rotSpeed[2] = ( rn >> 8 ) & 0x3c00;
+            eff->rot[0] += DEG2RAD( eff->rotSpeed[0] * 3 );
+            eff->rot[2] += DEG2RAD( eff->rotSpeed[2] * 3 );
+            sceVu0Normalize( a, eff->speed );
+            x = ( 100.0f - (float)( ( rn >> 16 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( a, a, r * x );
+            sceVu0AddVector( a, a, p );
+            eff->lifeTime = 90;
+            sceVu0CopyVector( eff->pos, a );
+            if ( c )
+            {
+                ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+                ( (ccClump *)eff->effPtr )->ChangeClut( WoodClt2, WoodClt1 );
+            }
+        }
+    }
+    return eff;
 }
 #endif
 
@@ -2192,16 +2268,54 @@ ccEffect *effEggshellFragment( float *p, float *d, float v, float r, int n, int 
 effPotFragment
 ================
 */
-#ifdef NON_MATCHING // 001cfc20 effPotFragment__FPfPfffii
+#ifdef NON_MATCHING // 001cfc20 effPotFragment__FPfPfffii OPEN: 6 of 217 words, register/schedule: d, n and c land in s3, s5, s6 (retail s5, s6, s3)
 ccEffect *effPotFragment( float *p, float *d, float v, float r, int n, int c )
 {
-    float x;                                 // sp+224
-    int i;                                   // s1
-    int rn;                                  // s0
-    float m[4][4];                           // sp+160
-    float a[4];                              // sp+144
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    float a[4];
+    float m[4][4];
+    int rn;
+    int i;
+    float x;
+
+    for ( i = 0; i < n; i++ )
+    {
+        rn = rand() >> 3;
+        a[0] = 0.0f;
+        a[1] = DEG2RAD( ( rn << 8 ) & 0xfc00 );
+        a[2] = DEG2RAD( rn % 12288 + 4096 );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, a );
+        ccVu0ClearVector( a );
+        a[1] = -1.0f;
+        sceVu0ApplyMatrix( a, m, a );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, d );
+        sceVu0ApplyMatrix( a, m, a );
+        eff = effc->NewEffect( ( rn & 15 ) % 3 + 142 );
+        if ( eff )
+        {
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->speed, a, v * x );
+            eff->velocity = v;
+            eff->rotSpeed[0] = ( rn >> 4 ) & 0x3c00;
+            eff->rotSpeed[2] = ( rn >> 8 ) & 0x3c00;
+            eff->rot[0] += DEG2RAD( eff->rotSpeed[0] * 3 );
+            eff->rot[2] += DEG2RAD( eff->rotSpeed[2] * 3 );
+            sceVu0Normalize( a, eff->speed );
+            x = ( 100.0f - (float)( ( rn >> 16 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( a, a, r * x );
+            sceVu0AddVector( a, a, p );
+            eff->lifeTime = 90;
+            sceVu0CopyVector( eff->pos, a );
+            if ( c )
+            {
+                ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+                ( (ccClump *)eff->effPtr )->ChangeClut( WoodClt2, WoodClt1 );
+            }
+        }
+    }
+    return eff;
 }
 #endif
 
@@ -2210,16 +2324,54 @@ ccEffect *effPotFragment( float *p, float *d, float v, float r, int n, int c )
 effBoneFragment
 ================
 */
-#ifdef NON_MATCHING // 001cff90 effBoneFragment__FPfPfffii
+#ifdef NON_MATCHING // 001cff90 effBoneFragment__FPfPfffii OPEN: 6 of 217 words, register/schedule: d, n and c land in s3, s5, s6 (retail s5, s6, s3)
 ccEffect *effBoneFragment( float *p, float *d, float v, float r, int n, int c )
 {
-    float x;                                 // sp+224
-    int i;                                   // s1
-    int rn;                                  // s0
-    float m[4][4];                           // sp+160
-    float a[4];                              // sp+144
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    float a[4];
+    float m[4][4];
+    int rn;
+    int i;
+    float x;
+
+    for ( i = 0; i < n; i++ )
+    {
+        rn = rand() >> 3;
+        a[0] = 0.0f;
+        a[1] = DEG2RAD( ( rn << 8 ) & 0xfc00 );
+        a[2] = DEG2RAD( rn % 12288 + 4096 );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, a );
+        ccVu0ClearVector( a );
+        a[1] = -1.0f;
+        sceVu0ApplyMatrix( a, m, a );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, d );
+        sceVu0ApplyMatrix( a, m, a );
+        eff = effc->NewEffect( ( rn & 15 ) % 3 + 146 );
+        if ( eff )
+        {
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->speed, a, v * x );
+            eff->velocity = v;
+            eff->rotSpeed[0] = ( rn >> 4 ) & 0x3c00;
+            eff->rotSpeed[2] = ( rn >> 8 ) & 0x3c00;
+            eff->rot[0] += DEG2RAD( eff->rotSpeed[0] * 3 );
+            eff->rot[2] += DEG2RAD( eff->rotSpeed[2] * 3 );
+            sceVu0Normalize( a, eff->speed );
+            x = ( 100.0f - (float)( ( rn >> 16 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( a, a, r * x );
+            sceVu0AddVector( a, a, p );
+            eff->lifeTime = 90;
+            sceVu0CopyVector( eff->pos, a );
+            if ( c )
+            {
+                ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+                ( (ccClump *)eff->effPtr )->ChangeClut( WoodClt2, WoodClt1 );
+            }
+        }
+    }
+    return eff;
 }
 #endif
 
