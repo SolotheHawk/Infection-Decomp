@@ -319,6 +319,7 @@ ccSkill *_ccSkillRequest( ccChar *cp, ccChar *tp, int id, int type )
     int adef;
     int atr;
     char name[20];
+    int ii = 0; // the debug info records it; nothing reads it
     int sf;
     ccSkill *np;
     ccSkill *sp;
@@ -973,6 +974,8 @@ ccGetArmsEffectAttribute
 */
 int ccGetArmsEffectAttribute( int a )
 {
+    int n = 0; // the debug info records it; nothing reads it
+
     switch ( a )
     {
     case 2:
