@@ -4398,17 +4398,67 @@ void effSkillTornadeObjectPos( float *tpos, float *offset, float *v, int atr, in
 effSkillTornadeObjPos
 ================
 */
-#ifdef NON_MATCHING // 001d57b0 effSkillTornadeObjPos__FPfPfPfi
+#ifdef NON_MATCHING // 001d57b0 effSkillTornadeObjPos__FPfPfPfi OPEN: 10 of 217 words, register/schedule: params land in s7,s8,s2,s1 (tpos,offset,v,atr) where retail has s8,s2,s1,s7; same rotation as the Fragment family
 void effSkillTornadeObjPos( float *tpos, float *offset, float *v, int atr )
 {
-    int tn;                                  // v0
-    int en;                                  // s5
-    int p1;                                  // s4
-    int rn;                                  // s3
-    float s;                                 // $f20
-    ccEff *tex;                              // v0
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    ccEff *tex;
+    float s;
+    int rn;
+    int p1;
+    int en;
+    int tn;
+
+    rn = rand() >> 3;
+    p1 = rn & 3;
+    switch ( atr & 0xfc )
+    {
+    case 4:
+        en = p1 + 92;
+        s = 0.1f * ( 0.5f * (float)( ( ( rn >> 2 ) % 7 ) + 3 ) );
+        break;
+    case 8:
+        en = p1 + 96;
+        s = 0.1f * (float)( ( ( rn >> 2 ) % 7 ) + 3 );
+        break;
+    case 16:
+        en = 100;
+        s = 0.1f * ( 4.0f * (float)( ( ( rn >> 2 ) % 7 ) + 3 ) );
+        break;
+    case 32:
+        en = 101;
+        s = 1.0f;
+        break;
+    }
+    eff = effc->NewEffect( en );
+    if ( eff )
+    {
+        eff->lifeTime = 35;
+        sceVu0CopyVector( eff->speed, v );
+        sceVu0CopyVector( eff->posT, tpos );
+        eff->velocity = 0.1f * ( v[3] * (float)( ( rn & 0xff0 ) % 7 + 1 ) );
+        eff->rotSpeed[2] = rn & 0xf000;
+        sceVu0ScaleVector( eff->scale, oneVector, s );
+        if ( atr & 0x30 )
+        {
+            tex = (ccEff *)eff->effPtr;
+            eff->texAnmPat = p1;
+            tex->rotate = DEG2RAD( ( rand() >> 3 ) & 0xf100 );
+        }
+        else
+        {
+            eff->rotSpeed[0] = ( rn >> 4 ) & 0xf000;
+            eff->rotSpeed[1] = ( rn >> 8 ) & 0xf000;
+        }
+        switch ( atr & 0xfc )
+        {
+        case 4:
+        case 8:
+            ( (ccClump *)eff->effPtr )->SetFogSw( 1 );
+            break;
+        }
+        sceVu0CopyVector( eff->offset, offset );
+    }
 }
 #endif
 
