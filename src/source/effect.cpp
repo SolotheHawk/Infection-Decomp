@@ -2550,40 +2550,64 @@ ccEffect *effRemoveTrap( float *p, int t1, int t2 )
 effFountain
 ================
 */
-#ifdef NON_MATCHING // 001d0ae0 effFountain__FPfPi
 int effFountain( float *p, int *sw )
 {
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+
+    gp = new ccParticleGenerator( &particleGeneratorTbl[120], 0, 0, 0, 0 );
+    sceVu0CopyVector( gp->pos, p );
+    gp->syncSW = sw;
+    startParticleGenerator( gp );
+    gp = new ccParticleGenerator( &particleGeneratorTbl[121], 0, 0, 0, 0 );
+    sceVu0CopyVector( gp->pos, p );
+    gp->syncSW = sw;
+    startParticleGenerator( gp );
+    return 1;
 }
-#endif
 
 /*
 ================
 effBossRoomEntrance
 ================
 */
-#ifdef NON_MATCHING // 001d0be0 effBossRoomEntrance__FPfPi
 int effBossRoomEntrance( float *p, int *sw )
 {
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+
+    gp = new ccParticleGenerator( &particleGeneratorTbl[122], 0, 0, 0, 0 );
+    if ( gp )
+    {
+        sceVu0CopyVector( gp->pos, p );
+        gp->syncSW = sw;
+        startParticleGenerator( gp );
+    }
+    return 1;
 }
-#endif
 
 /*
 ================
 effDungeonEntrance
 ================
 */
-#ifdef NON_MATCHING // 001d0c90 effDungeonEntrance__FPfPii
 int effDungeonEntrance( float *p, int *sw, int col )
 {
-    int tx;                                  // v1
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    int tx;
+    ccParticleGenerator *gp;
+
+    gp = new ccParticleGenerator( &particleGeneratorTbl[238], 0, 0, 0, 0 );
+    if ( gp )
+    {
+        sceVu0CopyVector( gp->pos, p );
+        gp->syncSW = sw;
+        tx = effDungeonEntranceColor[col];
+        if ( tx != -1 )
+        {
+            gp->pTexMod = tx;
+        }
+        startParticleGenerator( gp );
+    }
+    return 1;
 }
-#endif
 
 /*
 ================
