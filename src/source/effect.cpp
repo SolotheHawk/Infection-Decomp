@@ -5042,23 +5042,85 @@ ccEffect *effDrainCtrl( ccChar *ap, ccChar *bp, int type, int time, int num )
 effDrain
 ================
 */
-#ifdef NON_MATCHING // 001d7c40 effDrain__FP6ccCharP6ccCharii
+#ifdef NON_MATCHING // 001d7c40 effDrain__FP6ccCharP6ccCharii OPEN: 30 of 287 words, register/schedule: only register names differ (rn, i, eff, bp, ap land in s1, s2, s3, s5, s4 where retail has s0, s1, s2, s3, s4; en s0 where retail has s5); STALL
 ccEffect *effDrain( ccChar *ap, ccChar *bp, int type, int num )
 {
-    float sc;                                // $f20
-    float f;                                 // $f21
-    int i;                                   // s1
-    int rn;                                  // s0
-    int tn;                                  // s7
-    int en;                                  // s5
-    float mat[4][4];                         // sp+240
-    float q[4];                              // sp+224
-    float p[4];                              // sp+208
-    float bv[4];                             // sp+192
-    float av[4];                             // sp+176
-    ccEffect *eff;                           // v0
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+    ccEffect *eff;
+    float av[4];
+    float bv[4];
+    float p[4];
+    float q[4];
+    float mat[4][4];
+    int rn;
+    int i;
+    int tn;
+    int en;
+    float f;
+    float sc;
+
+    switch ( type )
+    {
+    case 0:
+        en = 132;
+        tn = 104;
+        sc = 3.0f;
+        break;
+    case 1:
+        en = 133;
+        tn = 118;
+        sc = 3.0f;
+        break;
+    }
+    for ( i = 0; i < num; i++ )
+    {
+        eff = effc->NewEffect( en );
+        if ( eff )
+        {
+            eff->lifeTime = 240;
+            eff->targetPtr = ap;
+            sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+            sceVu0CopyVector( av, ap->pos );
+            av[2] += 0.5f * ap->base->height;
+            sceVu0CopyVector( bv, bp->pos );
+            bv[2] += 0.5f * bp->base->height;
+            sceVu0CopyVector( eff->pos, bv );
+            sceVu0SubVector( p, bv, av );
+            normal2Angle( q, p );
+            rn = rand() >> 3;
+            ccVu0ZeroVector( p );
+            f = DEG2RAD( rn & 0x1f00 );
+            p[0] = sinf( f );
+            p[1] = -1.0f * cosf( f );
+            f = DEG2RAD( ( rn << 8 ) & 0xff00 );
+            sceVu0UnitMatrix( mat );
+            sceVu0RotMatrixY( mat, mat, f );
+            sceVu0ApplyMatrix( p, mat, p );
+            p[3] = 1.0f;
+            sceVu0UnitMatrix( mat );
+            sceVu0RotMatrixX( mat, mat, DEG2RAD( -8192 ) );
+            sceVu0RotMatrixZ( mat, mat, q[2] );
+            sceVu0ApplyMatrix( p, mat, p );
+            p[3] = 1.0f;
+            sceVu0Normalize( eff->rot, p );
+            eff->velocity = 33.0f - 3.3f * (float)( rn % 101 ) / 100.0f;
+            sceVu0ScaleVector( eff->speed, eff->rot, eff->velocity );
+            eff->temp[0].s[0] = 2048;
+            eff->temp[1].i = 1;
+            ( (ccEff *)eff->effPtr )->tex.clutChunk = (ccClutChunk *)ccParticleAdrs( tn );
+            ( (ccEff *)eff->effPtr )->scaleY = sc;
+            ( (ccEff *)eff->effPtr )->scaleX = sc;
+            eff->texAnmPat = eff->sn % ( (ccEff *)eff->effPtr )->patNum;
+            gp = new ccParticleGenerator( &particleGeneratorTbl[type + 227], 0, 0, 0, 0 );
+            if ( gp )
+            {
+                gp->syncSW = &eff->temp[1].i;
+                gp->SyncPos( eff->pos );
+                startParticleGenerator( gp );
+            }
+        }
+    }
+    return eff;
 }
 #endif
 
