@@ -676,7 +676,7 @@ ccEffSamonRing::ccEffSamonRing( float *VP, float *VR, float *VS, int Mode )
 {
     ccClutChunk *old;
     ccClutChunk *tempChunk;
-    int ClutFlg;
+    int ClutFlg = 0; // the debug info records it; nothing reads it
 
     EnyFlg = 0;
     Flg = 0;
@@ -3000,12 +3000,14 @@ HellSpecialExpress::HellStartScene
 */
 int HellSpecialExpress::HellStartScene()
 {
-    ccParticleGenerator *gp;
     float damy[4];
 
     switch ( HellAct )
     {
     case 0:
+    {
+        ccParticleGenerator *gp;
+
         ccVu0ClearVector( damy );
         gp = new ccParticleGenerator( &MissileSmokeGenerator[26], &MissileSmokeForceField[19], &MissileSmokeForceField[20], 0, 0 );
         sceVu0CopyVector( gp->pos, Spoint1 );
@@ -3021,7 +3023,11 @@ int HellSpecialExpress::HellStartScene()
         HellDataSet.bossCam->SetFreeCamPosView( targetCamPos, damy );
         HellAct++;
         break;
+    }
     case 1:
+    {
+        ccParticleGenerator *gp;
+
         HellCou++;
         if ( HellCou == 90 )
         {
@@ -3033,6 +3039,7 @@ int HellSpecialExpress::HellStartScene()
             startParticleGenerator( gp );
         }
         break;
+    }
     case 2:
         return 1;
     default:
@@ -4061,6 +4068,7 @@ ccBossEffMeteo2::Move
 */
 void ccBossEffMeteo2::Move()
 {
+    float v = 0.0f; // the debug info records it; nothing reads it
     float posP[4];
     float r[4];
     float spd[4];
@@ -4402,7 +4410,6 @@ ccBossEffThunder2::Shock
 */
 int ccBossEffThunder2::Shock()
 {
-    int i;
     float pos[4];
     float rot[4];
     float v;
@@ -4416,13 +4423,13 @@ int ccBossEffThunder2::Shock()
     rot[0] = DEG2RAD( -16384 );
     rot[2] = ccRandF( PI );
     v = 45.0f;
-    for ( i = 0; i < 4; i++ )
+    for ( int i = 0; i < 4; i++ )
     {
         effRadiateSomething2( pos, rot, v, 4, 4 );
     }
     sceVu0CopyVector( expPos, pos );
     ccVu0ClearVector( expSpd );
-    for ( i = 0; i < 5; i++ )
+    for ( int i = 0; i < 5; i++ )
     {
         expSpd[0] = ccRandF( 10.0f );
         expSpd[1] = ccRandF( 10.0f );
@@ -4574,7 +4581,7 @@ ccBossEffBrightMagicSquare::ccBossEffBrightMagicSquare( float *sp, float *dirc, 
     ccClutChunk *cltFoton;
     float pos[4];
     float mat[4][4];
-    float height; // the debug info records it; nothing uses it
+    float height = 0.0f; // the debug info records it; nothing reads it
     ccParticleForceFieldParam *ff;
 
     foton = new FOTON_T[num];
@@ -5089,6 +5096,7 @@ ccBossEffTransform::EntryLay
 */
 void ccBossEffTransform::EntryLay( int n )
 {
+    int index = 0; // the debug info records it; nothing reads it
     LAY_T *lay;
     int i;
 
@@ -5678,7 +5686,7 @@ void ccBossEffStarDustFlash::_Generate()
 {
     float p0[4];
     float p1[4];
-    float v;
+    float v = 0.0f; // the debug info records it; nothing reads it
     float s;
     char allEnd;
     char allGen;
@@ -6036,6 +6044,7 @@ ccBossEffThunder3::Draw
 */
 void ccBossEffThunder3::Draw()
 {
+    CONNECTION_T *tbl = 0; // the debug info records it; nothing reads it
     int i;
     int m;
     CONNECTION_T *co;
@@ -8192,7 +8201,8 @@ ccBossEffSamonRingCreate
 */
 int ccBossEffSamonRingCreate( float *pos, float *rot, float *scale, int mode )
 {
-    return ccBossEffEntry( new ccEffSamonRing( pos, rot, scale, mode ) );
+    ccEffSamonRing *p = new ccEffSamonRing( pos, rot, scale, mode );
+    return ccBossEffEntry( p );
 }
 
 /*
@@ -8202,7 +8212,8 @@ ccBossEffIceMissileCreate
 */
 int ccBossEffIceMissileCreate( float (*Bdata)[4], int flg, int (*cbFunc)(float *, int), ccBossCam *Cam )
 {
-    return ccBossEffEntry( new ccBossEffIceMissile( Bdata, flg, cbFunc, Cam ) );
+    ccBossEffIceMissile *p = new ccBossEffIceMissile( Bdata, flg, cbFunc, Cam );
+    return ccBossEffEntry( p );
 }
 
 /*
@@ -8212,7 +8223,8 @@ ccBossEffLightningMissileCreate
 */
 int ccBossEffLightningMissileCreate( float (*Bdata)[4], int flg, int (*cbFunc)(float *, int), ccBossCam *Cam )
 {
-    return ccBossEffEntry( new ccBossEffLightningMissile( Bdata, flg, cbFunc, Cam ) );
+    ccBossEffLightningMissile *p = new ccBossEffLightningMissile( Bdata, flg, cbFunc, Cam );
+    return ccBossEffEntry( p );
 }
 
 /*
@@ -8222,7 +8234,8 @@ ccBossEffBlazeMissileCreate
 */
 int ccBossEffBlazeMissileCreate( float (*Bdata)[4], int flg, int (*cbFunc)(float *, int), ccBossCam *Cam )
 {
-    return ccBossEffEntry( new ccBossEffBlazeMissile( Bdata, flg, cbFunc, Cam ) );
+    ccBossEffBlazeMissile *p = new ccBossEffBlazeMissile( Bdata, flg, cbFunc, Cam );
+    return ccBossEffEntry( p );
 }
 
 /*
@@ -8232,7 +8245,8 @@ ccBossEffMeteoriteMissileCreate
 */
 int ccBossEffMeteoriteMissileCreate( float (*Bdata)[4], float ren, int IN, int OUT, int (*cbFunc)(float *), ccBossCam *Cam )
 {
-    return ccBossEffEntry( new ccBossEffMeteoriteMissile( Bdata, ren, IN, OUT, cbFunc, Cam ) );
+    ccBossEffMeteoriteMissile *p = new ccBossEffMeteoriteMissile( Bdata, ren, IN, OUT, cbFunc, Cam );
+    return ccBossEffEntry( p );
 }
 
 /*
@@ -8242,7 +8256,8 @@ ccBossEffThunderboltCreate
 */
 int ccBossEffThunderboltCreate( float *vec, int time, int ran, short num, ThunderData *dat )
 {
-    return ccBossEffEntry( new ccBossEffThunderbolt( vec, time, ran, num, dat ) );
+    ccBossEffThunderbolt *p = new ccBossEffThunderbolt( vec, time, ran, num, dat );
+    return ccBossEffEntry( p );
 }
 
 // retail expands the constructor in HellSpecialExpressCreate
