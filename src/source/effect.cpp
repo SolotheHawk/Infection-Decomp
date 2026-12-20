@@ -1766,28 +1766,55 @@ ccEffect *effTransferStr( float *pos, float offZ, ccLayer *layerPtr )
 effSmoke
 ================
 */
-#ifdef NON_MATCHING // 001ce300 effSmoke__FPfPffiiUsUs
 int effSmoke( float *pos, float *speed, float scale, int life, int id, unsigned short f_in, unsigned short f_out )
 {
-    int rn;                                  // s0
-    ccParticle *pp;                          // s3
-    // TODO
+    int rn;
+    ccParticle *pp;
+
+    rn = rand() >> 3;
+    pp = ccParticleSetup( id, pos, (int)( life - 0.5f * life * ( rn % 101 ) / 100.0f ), 0, &ccpgSmoke );
+    if ( pp )
+    {
+        sceVu0CopyVector( pp->velocity, speed );
+        pp->speed = (float)fabs( sqrtf( sceVu0InnerProduct( pp->velocity, pp->velocity ) ) );
+        pp->size = scale;
+        pp->scale[1] = scale;
+        pp->scale[0] = scale;
+        pp->fadeInD = f_in;
+        pp->fadeOutD = f_out;
+        pp->rotate[3] = ( rn >> 3 ) & 0xfff0;
+        return 1;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 effSmokeN
 ================
 */
-#ifdef NON_MATCHING // 001ce490 effSmokeN__FPfPffiiUsUs
 int effSmokeN( float *pos, float *speed, float scale, int life, int id, unsigned short f_in, unsigned short f_out )
 {
-    int rn;                                  // s1
-    ccParticle *pp;                          // s0
-    // TODO
+    ccParticle *pp;
+    int rn;
+
+    rn = rand() >> 3;
+    pp = ccParticleSetup( id, pos, (int)( life - 0.5f * life * ( rn % 101 ) / 100.0f ), 0, &ccpgSmoke );
+    if ( pp )
+    {
+        pp->distSW = 0;
+        sceVu0CopyVector( pp->velocity, speed );
+        pp->speed = (float)fabs( sqrtf( sceVu0InnerProduct( pp->velocity, pp->velocity ) ) );
+        pp->size = scale;
+        pp->scale[1] = scale;
+        pp->scale[0] = scale;
+        pp->fadeInD = f_in;
+        pp->fadeOutD = f_out;
+        pp->rotate[3] = ( rn >> 3 ) & 0xfff0;
+        return 1;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
