@@ -1353,12 +1353,52 @@ ccEffect *effHugeFlareRing( float *pos, int col )
 effStackRangeRing
 ================
 */
-#ifdef NON_MATCHING // 001cd1e0 effStackRangeRing__FPfi
+#ifdef NON_MATCHING // 001cd1e0 effStackRangeRing__FPfi MATCH-PENDING: R17, byte-exact only with a dead store of eff before the helper (retail zeroes the result register ahead of the effc load)
 ccEffect *effStackRangeRing( float *pos, int range )
 {
-    int life;                                // s0
-    ccEffect *eff;                           // v0
-    // TODO
+    int life;
+    ccEffect *eff;
+
+    eff = 0;
+    life = 9;
+    eff = effc->NewEffect( 172 );
+    if ( eff )
+    {
+        sceVu0CopyVector( eff->pos, pos );
+        eff->temp[0].f = 1.0f;
+        eff->temp[1].i = 0;
+        eff->param = range;
+        switch ( range )
+        {
+        case 1:
+            eff->temp[0].f = 1.0f;
+            break;
+        case 2:
+            eff->temp[0].f = 1.5f;
+            break;
+        case 3:
+            eff->temp[0].f = 2.0f;
+            break;
+        case 4:
+            eff->temp[0].f = 2.5f;
+            break;
+        case 5:
+            eff->temp[0].f = 3.0f;
+            break;
+        case 6:
+            eff->temp[0].f = 3.5f;
+            break;
+        case 7:
+            eff->temp[0].f = 4.0f;
+            break;
+        case 8:
+            eff->temp[0].f = 4.5f;
+            life += 11;
+            break;
+        }
+        eff->lifeTime = (float)life;
+    }
+    return eff;
 }
 #endif
 
@@ -1367,14 +1407,43 @@ ccEffect *effStackRangeRing( float *pos, int range )
 effAfterDrain
 ================
 */
-#ifdef NON_MATCHING // 001cd380 effAfterDrain__FP6ccChari
 ccEffect *effAfterDrain( ccChar *target, int size )
 {
-    int t;                                   // s0
-    ccEffect *eff;                           // v0
-    // TODO
+    int t;
+    ccEffect *eff;
+
+    if ( size == -1 )
+    {
+        switch ( ccCheckObjectSize( target ) )
+        {
+        case 4:
+            size = 0;
+            break;
+        case 3:
+            size = 1;
+            break;
+        case 1:
+            size = 2;
+            break;
+        }
+    }
+    switch ( size )
+    {
+    case 0:
+    case 1:
+    case 2:
+        t = size + 12;
+        break;
+    }
+    eff = effc->NewEffect( t );
+    if ( eff )
+    {
+        sceVu0CopyVector( eff->pos, target->pos );
+        eff->targetPtr = target;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
