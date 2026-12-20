@@ -1305,6 +1305,8 @@ int ccFellow::Attack( ccChar *tp, int  )
     float dist;
     int result;
     int itemUse;
+    int a = 0; // the debug info records it; nothing reads it
+    int n = 0; // the debug info records it; nothing reads it
 
     result = 1;
     itemUse = 0;
