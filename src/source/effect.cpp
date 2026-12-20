@@ -8,8 +8,20 @@
 #include "source/effect2.h"
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
+#include "system/sysview.h"
+#include "system/syslayer.h"
+#include "source/mother.h"
+#include "source/camera.h"
 
 // Unit-private scratch type of Main and MainStr (one name, several layouts across units).
+static ccEffect effWork[500];
+static ccEffect effStrWork[50];
+static ccEffect2 effWork2[100];
+static ccClutChunk *WoodClt1;
+static ccClutChunk *WoodClt2;
+static ccAnmChunk *effTCDrillNut;
+static ccAnmChunk *effTCDrillAct;
+static ccStream *effTCDrillCcs;
 static ccEffectCtrl *effc;
 static ccEffectCtrl *effcStr;
 
@@ -167,16 +179,108 @@ void ccThEffectStrDelete( void * )
 ccEffectCtrl::ccEffectCtrl
 ================
 */
-#ifdef NON_MATCHING // 001c3030 __ct__12ccEffectCtrlFi
 ccEffectCtrl::ccEffectCtrl( int sw )
 {
-    ccEffectTbl *et;                         // s2
-    ccStream *ccs;                           // s1
-    int j;                                   // s5
-    int i;                                   // s0
-    // TODO
+    int i;
+    int j;
+    ccStream *ccs;
+    ccEffectTbl *et;
+    strFlag = sw;
+    if ( strFlag )
+    {
+        et = effectStrTbl;
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( et[i].type != 6 )
+            {
+                ccs = ccStream::GetCCSAdrs( et[i].ccs );
+                adrs[i] = ccs->GetChunkAdrsF( et[i].anm, 0 );
+            }
+        }
+        eff = effStrWork;
+        for ( i = 0; i < 50; i++ )
+        {
+            eff[i].status = 0;
+            eff[i].effPtr = 0;
+            eff[i].layer = 0;
+        }
+        ccs = ccStream::GetCCSAdrs( et[0].ccs );
+        hitMarkStrClut = (ccClutChunk *)ccs->GetChunkAdrsF( "CLT_x007c1", 0 );
+        ccs = ccStream::GetCCSAdrs( et[1].ccs );
+        hitRingStrClut1 = (ccClutChunk *)ccs->GetChunkAdrsF( "CLT_x037", 0 );
+        hitRingStrClut2 = (ccClutChunk *)ccs->GetChunkAdrsF( "CLT_x037c1", 0 );
+        eff2 = 0;
+    }
+    else
+    {
+        if ( game->area == 0 )
+        {
+            et = effectTbl2;
+            j = 4;
+        }
+        else
+        {
+            et = effectTbl;
+            j = 173;
+        }
+        for ( i = 0; i < j; i++ )
+        {
+            if ( et[i].type != 6 )
+            {
+                ccs = ccStream::GetCCSAdrs( et[i].ccs );
+                adrs[i] = ccs->GetChunkAdrsF( et[i].anm, 0 );
+            }
+        }
+        if ( game->area != 0 )
+        {
+            ccs = ccStream::GetCCSAdrs( et[25].ccs );
+            WoodClt1 = (ccClutChunk *)ccs->GetChunkAdrsF( "CLT_x036", 0 );
+            WoodClt2 = (ccClutChunk *)ccs->GetChunkAdrsF( "CLT_x036c1", 0 );
+            ccs = ccStream::GetCCSAdrs( "x703" );
+            effTCDrillCcs = ccs;
+            effTCDrillNut = (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_x703nut0", 0 );
+            effTCDrillAct = (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_x703atc0", 0 );
+        }
+        eff = effWork;
+        for ( i = 0; i < 500; i++ )
+        {
+            eff[i].status = 0;
+            eff[i].effPtr = 0;
+        }
+        eff2 = effWork2;
+        for ( i = 0; i < 100; i++ )
+        {
+            eff2[i].status = 0;
+            eff2[i].effPtr = 0;
+        }
+        for ( i = 0; i < 20; i++ )
+        {
+            effAttributeGuardEntry[i] = 0;
+        }
+        effSBL = new ccLayer( 60, sysLayer.view );
+        effSBL->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
+    }
+    ccpfSmoke1.param = &ccpffpSmoke1;
+    ccpfSmoke2.param = &ccpffpSmoke2;
+    ccpfSmoke3.param = &ccpffpSmoke3;
+    ccpfSmoke4.param = &ccpffpSmoke4;
+    ccpgSmoke.ff[0] = &ccpfSmoke1;
+    ccpgSmoke.ff[1] = &ccpfSmoke2;
+    ccpgSmoke.ff[2] = &ccpfSmoke3;
+    ccpgPawSmoke.ff[0] = &ccpfSmoke1;
+    ccpgPawSmoke.ff[1] = &ccpfSmoke2;
+    ccpgPawSmoke.ff[2] = &ccpfSmoke4;
+    if ( strFlag )
+    {
+        hitPhotonDummyStrG.ff[0] = new ccParticleForceField( &hitPhotonDummyF1 );
+        hitPhotonDummyStrG.ff[1] = new ccParticleForceField( &hitPhotonDummyF2 );
+    }
+    else
+    {
+        hitPhotonDummyG.ff[0] = new ccParticleForceField( &hitPhotonDummyF1 );
+        hitPhotonDummyG.ff[1] = new ccParticleForceField( &hitPhotonDummyF2 );
+    }
 }
-#endif
 
 /*
 ================

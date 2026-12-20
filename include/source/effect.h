@@ -247,6 +247,8 @@ extern int effDungeonEntranceColor[7];
 extern int strEffectStopFlag;
 extern ccLayer *effSBL;
 class ccClutChunk;
+extern ccClutChunk *hitMarkStrClut;
+extern ccClutChunk *hitRingStrClut1;
 extern ccClutChunk *hitRingStrClut2;
 extern ccChar *effAttributeGuardEntry[20];
 extern ccParticleForceField ccpfSmoke1;
