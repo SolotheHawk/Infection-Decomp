@@ -1215,27 +1215,42 @@ ccEffect *effAttributeCritical( ccChar *target )
 effHealSkill
 ================
 */
-#ifdef NON_MATCHING // 001cccf0 effHealSkill__FP6ccChari
 ccEffect *effHealSkill( ccChar *target, int id )
 {
-    int level;                               // v0
-    // TODO
+    int level;
+
+    level = id - 149;
+    return effHeal( target, level );
 }
-#endif
 
 /*
 ================
 effHeal
 ================
 */
-#ifdef NON_MATCHING // 001ccd20 effHeal__FP6ccChari
 ccEffect *effHeal( ccChar *target, int level )
 {
-    float p[4];                              // sp+64
-    ccEffect *eff;                           // v0
-    // TODO
+    float p[4];
+    ccEffect *eff;
+
+    eff = effc->NewEffect( 130 );
+    if ( eff )
+    {
+        eff->lifeTime = 30;
+        eff->posPtr = &target->pos;
+    }
+    eff = effc->NewEffect( -19 );
+    if ( eff )
+    {
+        eff->lifeTime = 30;
+        eff->level = level;
+        eff->posPtr = &target->pos;
+        ccParticleHeal( target, 1 );
+        sceVu0CopyVector( p, target->pos );
+        ccSeOn3D( 75, p );
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
