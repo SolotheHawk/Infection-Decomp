@@ -2516,16 +2516,34 @@ ccEffect *effOpenTrapBox( float *p, int bc, int sc )
 effRemoveTrap
 ================
 */
-#ifdef NON_MATCHING // 001d0980 effRemoveTrap__FPfii
 ccEffect *effRemoveTrap( float *p, int t1, int t2 )
 {
-    ccParticleGenerator *gp;                 // v0
-    ccEffect *eff;                           // v0
-    int tx2;                                 // s1
-    int tx1;                                 // s0
-    // TODO
+    ccParticleGenerator *gp;
+    ccEffect *eff;
+    int tx1 = 101;
+    int tx2 = 118;
+
+    if ( t1 != -1 )
+    {
+        tx1 = t1;
+    }
+    if ( t2 != -1 )
+    {
+        tx2 = t2;
+    }
+    eff = effc->NewEffect( -6 );
+    if ( eff )
+    {
+        eff->lifeTime = 5;
+        sceVu0CopyVector( eff->pos, p );
+        eff->param = tx2;
+        gp = new ccParticleGenerator( &particleGeneratorTbl[118], 0, 0, 0, 0 );
+        sceVu0CopyVector( gp->pos, p );
+        gp->pTexMod = tx1;
+        startParticleGenerator( gp );
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
