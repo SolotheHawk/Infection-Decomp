@@ -4356,8 +4356,17 @@ effSkillTornadeObjectPos
 #ifdef NON_MATCHING // 001d5560 effSkillTornadeObjectPos__FPfPfii
 void effSkillTornadeObjectPos( float *tpos, float *v, int atr, int level )
 {
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+
+    eff = effc->NewEffect( -16 );
+    if ( eff )
+    {
+        eff->lifeTime = 30;
+        eff->level = level;
+        eff->param = atr;
+        sceVu0CopyVector( eff->speed, v );
+        sceVu0CopyVector( eff->posT, tpos );
+    }
 }
 #endif
 
@@ -4369,8 +4378,18 @@ effSkillTornadeObjectPos
 #ifdef NON_MATCHING // 001d5680 effSkillTornadeObjectPos__FPfPfPfii
 void effSkillTornadeObjectPos( float *tpos, float *offset, float *v, int atr, int level )
 {
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+
+    eff = effc->NewEffect( -16 );
+    if ( eff )
+    {
+        eff->lifeTime = 30;
+        eff->level = level;
+        eff->param = atr;
+        sceVu0CopyVector( eff->speed, v );
+        sceVu0CopyVector( eff->posT, tpos );
+        sceVu0CopyVector( eff->offset, offset );
+    }
 }
 #endif
 
