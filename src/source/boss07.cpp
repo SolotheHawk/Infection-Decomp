@@ -249,6 +249,7 @@ int ccBoss07::ExecPatternIndex( int *_patTbl, int _index )
     int chNum;
     int i;
     ccChar *ch;
+    ccChar *target = 0; // the debug info records it; nothing reads it
 
     index = _index;
     pattern = _patTbl[index++];
