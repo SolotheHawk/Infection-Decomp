@@ -4515,8 +4515,20 @@ effSkillChargeObject
 #ifdef NON_MATCHING // 001d5da0 effSkillChargeObject__FP6ccCharii
 ccEffect *effSkillChargeObject( ccChar *tp, int atr, int lvl )
 {
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+
+    eff = effc->NewEffect( -18 );
+    if ( eff )
+    {
+        eff->lifeTime = 200;
+        eff->targetPtr = tp;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        eff->param = atr;
+        eff->level = lvl;
+        eff->temp[0].i = 0;
+        eff->temp[1].i = 0;
+    }
+    return eff;
 }
 #endif
 
