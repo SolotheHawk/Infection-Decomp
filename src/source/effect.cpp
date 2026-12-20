@@ -996,25 +996,32 @@ void ccEffect2::Main()
 effHitMark
 ================
 */
-#ifdef NON_MATCHING // 001cc3e0 effHitMark__FPf
 ccEffect *effHitMark( float *pos )
 {
-    // TODO
+    ccParticleHitMark( pos );
+    return 0;
 }
-#endif
 
 /*
 ================
 effHitRing
 ================
 */
-#ifdef NON_MATCHING // 001cc410 effHitRing__FPfPf
 ccEffect *effHitRing( float *pos, float *rot )
 {
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    eff = effc->NewEffect( 131 );
+    if ( eff )
+    {
+        eff->lifeTime = 15;
+        sceVu0CopyVector( eff->pos, pos );
+        sceVu0CopyVector( eff->rot, rot );
+        eff->zyxFlag = 0;
+        ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+        ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( 191 ), (ccClutChunk *)ccParticleAdrs( 190 ) );
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
@@ -1025,7 +1032,14 @@ effHitPhoton
 ccEffect *effHitPhoton( float *pos, float *rot )
 {
     ccEffect *eff;                           // v0
-    // TODO
+
+    eff = effc->NewEffect( -23 );
+    if ( eff != 0 )
+    {
+        sceVu0CopyVector( eff->pos, pos );
+        sceVu0CopyVector( eff->rot, rot );
+    }
+    return eff;
 }
 #endif
 
