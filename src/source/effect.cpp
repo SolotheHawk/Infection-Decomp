@@ -12,6 +12,7 @@
 #include "system/syslayer.h"
 #include "source/mother.h"
 #include "source/camera.h"
+#include "source/world_man.h"
 
 // Unit-private scratch type of Main and MainStr (one name, several layouts across units).
 static ccEffect effWork[500];
@@ -287,42 +288,156 @@ ccEffectCtrl::ccEffectCtrl( int sw )
 ccEffectCtrl::~ccEffectCtrl
 ================
 */
-#ifdef NON_MATCHING // 001c35f0 __dt__12ccEffectCtrlFv
 ccEffectCtrl::~ccEffectCtrl()
 {
-    ccThunderBoltElement *bep;               // v0
-    ccEffectTbl *et;                         // s2
-    int j;                                   // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int j;
+    ccEffectTbl *et;
+    ccThunderBoltElement *bep;
+    if ( strFlag )
+    {
+        j = 50;
+        et = effectStrTbl;
+    }
+    else
+    {
+        j = 500;
+        et = effectTbl;
+    }
+    for ( i = 0; i < j; i++ )
+    {
+        if ( eff[i].effPtr )
+        {
+            switch ( et[eff[i].id].type )
+            {
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+                delete eff[i].effPtr;
+                break;
+            case 1:
+                delete (ccAnm *)eff[i].effPtr;
+                break;
+            case 0:
+                delete (ccClump *)eff[i].effPtr;
+                break;
+            }
+        }
+    }
+    if ( !strFlag )
+    {
+        for ( i = 0; i < 100; i++ )
+        {
+            if ( eff2[i].effPtr )
+            {
+                switch ( eff2[i].id )
+                {
+                case 0:
+                case 1:
+                    bep = (ccThunderBoltElement *)eff2[i].effPtr;
+                    if ( bep )
+                    {
+                        delete bep;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    if ( strFlag )
+    {
+        if ( hitPhotonDummyStrG.ff[0] )
+        {
+            delete hitPhotonDummyStrG.ff[0];
+        }
+        // the original tests ff[0] again before deleting ff[1]
+        if ( hitPhotonDummyStrG.ff[0] )
+        {
+            delete hitPhotonDummyStrG.ff[1];
+        }
+        hitPhotonDummyStrG.ff[0] = 0;
+        hitPhotonDummyStrG.ff[1] = 0;
+    }
+    else
+    {
+        if ( hitPhotonDummyG.ff[0] )
+        {
+            delete hitPhotonDummyG.ff[0];
+        }
+        // the original tests ff[0] again before deleting ff[1]
+        if ( hitPhotonDummyG.ff[0] )
+        {
+            delete hitPhotonDummyG.ff[1];
+        }
+        hitPhotonDummyG.ff[0] = 0;
+        hitPhotonDummyG.ff[1] = 0;
+        delete effSBL;
+        effSBL = 0;
+    }
 }
-#endif
 
 /*
 ================
 ccEffectCtrl::Main
 ================
 */
-#ifdef NON_MATCHING // 001c38a0 Main__12ccEffectCtrlFv
 void ccEffectCtrl::Main()
 {
-    ccLayer *alp;                            // v0
-    int i;                                   // s0
-    // TODO
+    ccLayer *alp;
+    int i;
+    worldman->SetActiveLayer( 3 );
+    for ( i = 0; i < 500; i++ )
+    {
+        if ( eff[i].status )
+        {
+            if ( eff[i].layer )
+            {
+                ccLayer::active = eff[i].layer;
+            }
+            else
+            {
+                worldman->SetActiveLayer( 3 );
+            }
+            eff[i].Main();
+        }
+    }
+    worldman->SetActiveLayer( 3 );
+    for ( i = 0; i < 100; i++ )
+    {
+        if ( eff2[i].status )
+        {
+            eff2[i].Main();
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccEffectCtrl::MainStr
 ================
 */
-#ifdef NON_MATCHING // 001c39c0 MainStr__12ccEffectCtrlFv
+#ifdef NON_MATCHING // 001c39c0 MainStr__12ccEffectCtrlFv MATCH-PENDING: census, the saved active layer has no recorded local (old)
 void ccEffectCtrl::MainStr()
 {
     ccLayer *alp;                            // v0
     int i;                                   // s0
-    // TODO
+    ccLayer *old;
+
+    old = ccLayer::active;
+    for ( i = 0; i < 50; i++ )
+    {
+        if ( eff[i].status )
+        {
+            alp = eff[i].layer;
+            if ( alp )
+            {
+                ccLayer::active = alp;
+            }
+            eff[i].MainStr();
+        }
+    }
+    ccLayer::active = old;
 }
 #endif
 
@@ -331,12 +446,10 @@ void ccEffectCtrl::MainStr()
 ccNewEffect
 ================
 */
-#ifdef NON_MATCHING // 001c3a60 ccNewEffect__Fi
 ccEffect *ccNewEffect( int e )
 {
-    // TODO
+    return effc->NewEffect( e );
 }
-#endif
 
 /*
 ================

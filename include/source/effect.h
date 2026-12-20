@@ -67,12 +67,32 @@ public:
     ~ccEffectCtrl();
     ccEffectCtrl( int sw );
     void Main();
+    // invented name: starts effect e in the first free slot, or returns 0 (retail inlines it in ccNewEffect)
+    ccEffect *NewEffect( int e );
 
     ccEffect *eff;                               // 0x00
     ccEffect2 *eff2;                             // 0x04
     int strFlag;                                 // 0x08
     void * adrs[173];                            // 0x0c
 };
+
+inline ccEffect *ccEffectCtrl::NewEffect( int e )
+{
+    ccEffect *ep;
+    int i;
+
+    ep = 0;
+    for ( i = 0; i < 500; i++ )
+    {
+        if ( !eff[i].status )
+        {
+            ep = &eff[i];
+            ep->InitEffect( e, 0 );
+            break;
+        }
+    }
+    return ep;
+}
 
 class ccEffect2
 {   // size 0x14
