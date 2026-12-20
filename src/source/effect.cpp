@@ -3232,19 +3232,128 @@ ccEffect *effSmmonsFragment( sceVu0FVECTOR p, sceVu0FVECTOR r, float v, int num,
 effPhysicalSkillHitShockWave
 ================
 */
-#ifdef NON_MATCHING // 001d2790 effPhysicalSkillHitShockWave__FPfi
 ccEffect *effPhysicalSkillHitShockWave( float *p, int atr )
 {
-    int af;                                  // s6
-    int p3;                                  // s4
-    int p2;                                  // s3
-    int p1;                                  // s2
-    int i;                                   // s1
-    float sp[4];                             // sp+128
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    float sp[4];
+    int i;
+    int p1;
+    int p2;
+    int p3;
+    int af;
+
+    af = 1;
+    ccVu0ZeroVector( sp );
+    sp[0] = DEG2RAD( -16384 );
+    switch ( atr )
+    {
+    case 4:
+        p1 = 167;
+        p2 = 219;
+        p3 = 212;
+        effSmokeRock( p, sp, 30.0f, 0, 8, -1 );
+        break;
+    case 8:
+        p1 = 0;
+        p2 = 0;
+        p3 = 0;
+        effSmokeIce( p, sp, 30.0f, 0.5f, 8 );
+        break;
+    case 16:
+        p1 = 162;
+        p2 = 218;
+        p3 = 211;
+        effSmokeSparks( p, sp, 30.0f, 2.0f, 8 );
+        break;
+    case 32:
+        p1 = 164;
+        p2 = 220;
+        p3 = 213;
+        effSmokeLeaf( p, sp, 30.0f, 1.0f, 16 );
+        break;
+    case 64:
+        p1 = 163;
+        p2 = 219;
+        p3 = 212;
+        effSmokeElectric( p, sp, 30.0f, 1.0f, 16 );
+        break;
+    case 128:
+        p1 = 165;
+        p2 = 221;
+        p3 = 214;
+        effSmokeSmoke( p, sp, 30.0f, 2.0f, 8 );
+        break;
+    default:
+        p1 = 166;
+        p2 = 222;
+        p3 = 215;
+        af = 0;
+        break;
+    }
+    if ( af )
+    {
+        effRadiateSomething( p, sp, 30.0f, atr, 8 );
+    }
+    if ( checkCameraShakeRange( p ) )
+    {
+        cameraShake( 0, 2, 10, 0 );
+    }
+    ccSeOn3D( 35, p );
+    for ( i = 0; i < 5; i++ )
+    {
+        switch ( i )
+        {
+        case 0:
+            eff = effc->NewEffect( 79 );
+            if ( eff )
+            {
+                eff->lifeTime = 15;
+                eff->param = i;
+                eff->level = 1;
+                sceVu0CopyVector( eff->pos, p );
+                if ( p1 )
+                {
+                    ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+                    ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p1 ), (ccClutChunk *)ccParticleAdrs( 161 ) );
+                }
+            }
+            break;
+        case 1:
+        case 2:
+            eff = effc->NewEffect( 80 );
+            if ( eff )
+            {
+                eff->lifeTime = 15;
+                eff->param = i - 1;
+                eff->level = 1;
+                sceVu0CopyVector( eff->pos, p );
+                if ( p2 )
+                {
+                    ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+                    ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 217 ) );
+                }
+            }
+            break;
+        case 3:
+        case 4:
+            eff = effc->NewEffect( 81 );
+            if ( eff )
+            {
+                eff->lifeTime = 20;
+                eff->param = i - 3;
+                eff->level = 1;
+                sceVu0CopyVector( eff->pos, p );
+                if ( p3 )
+                {
+                    ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+                    ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p3 ), (ccClutChunk *)ccParticleAdrs( 210 ) );
+                }
+            }
+            break;
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
