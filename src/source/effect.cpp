@@ -1642,11 +1642,25 @@ ccEffect *effSmokeRock( float *p, float *r, float v, int, int n, int c )
 effLevelUp
 ================
 */
-#ifdef NON_MATCHING // 001cdde0 effLevelUp__FP6ccChar
+#ifdef NON_MATCHING // 001cdde0 effLevelUp__FP6ccChar MATCH-PENDING: R17, byte-exact only with a dead store of eff before the helper (retail zeroes the result register ahead of the effc load)
 ccEffect *effLevelUp( ccChar *t )
 {
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+
+    eff = 0;
+    eff = effc->NewEffect( 2 );
+    if ( eff )
+    {
+        eff->targetPtr = t;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        eff->lifeTime = 80;
+        eff->velocity = 10.0f;
+        eff->temp[0].i = 0;
+        eff->temp[1].f = 20.0f + t->base->height;
+        ( (ccEff *)eff->effPtr )->SetRenderState( (CC_RENDER_STATE_TYPE)0, 0 );
+        eff->layer = effSBL;
+    }
+    return eff;
 }
 #endif
 
@@ -1655,26 +1669,50 @@ ccEffect *effLevelUp( ccChar *t )
 effTransferRing
 ================
 */
-#ifdef NON_MATCHING // 001cdef0 effTransferRing__FP6ccCharf
 ccEffect *effTransferRing( ccChar *t, float offZ )
 {
-    float p[4];                              // sp+64
-    ccEffect *eff;                           // v0
-    // TODO
+    float p[4];
+    ccEffect *eff;
+
+    eff = effc->NewEffect( 3 );
+    if ( eff )
+    {
+        eff->lifeTime = 40;
+        ccVu0ClearVector( p );
+        sceVu0CopyVector( eff->scale, p );
+        p[2] = offZ;
+        sceVu0CopyVector( eff->offset, p );
+        p[2] = DEG2RAD( rand() & 0x3f00 );
+        sceVu0CopyVector( eff->rot, p );
+        eff->targetPtr = t;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
 effTransfer
 ================
 */
-#ifdef NON_MATCHING // 001ce020 effTransfer__FP6ccChar
+#ifdef NON_MATCHING // 001ce020 effTransfer__FP6ccChar MATCH-PENDING: R17, byte-exact only with a dead store of eff before the helper (retail zeroes the result register ahead of the effc load)
 ccEffect *effTransfer( ccChar *t )
 {
-    float p[4];                              // sp+48
-    ccEffect *eff;                           // v0
-    // TODO
+    float p[4];
+    ccEffect *eff;
+
+    eff = 0;
+    eff = effc->NewEffect( 4 );
+    if ( eff )
+    {
+        eff->targetPtr = t;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        eff->lifeTime = 12;
+        eff->temp[0].f = 20.0f + t->base->height;
+        sceVu0CopyVector( p, t->pos );
+        ccSeOn3D( 76, p );
+    }
+    return eff;
 }
 #endif
 
