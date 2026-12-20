@@ -1192,7 +1192,7 @@ void ccCoord::SetMatrix_PosRotZYX( float *pos, float *rot )
 ccCoord::_SetLWMatrix
 ================
 */
-#ifdef NON_MATCHING // 00138380 _SetLWMatrix__7ccCoordFv
+#ifdef NON_MATCHING // 00138380 _SetLWMatrix__7ccCoordFv OPEN: 67 of 66 words, control flow (branches 6/0, returns 1/1): body not written; it is VU0 microcode (vmulax/vmadd, vlqi/vsqi on vi-register loops, qmtc2/qmfc2) that R18 bars from a .cpp body, and no module-header helper covers it
 void ccCoord::_SetLWMatrix()
 {
     // TODO
@@ -4257,7 +4257,7 @@ _sceDmaTag *ccSetMaterialPacket( ccDrawModelParam *param )
 _ccCheckBoundingBoxEx
 ================
 */
-#ifdef NON_MATCHING // 0013e9e0 _ccCheckBoundingBoxEx__FPA4_fP6ccViewPA4_fi
+#ifdef NON_MATCHING // 0013e9e0 _ccCheckBoundingBoxEx__FPA4_fP6ccViewPA4_fi OPEN: 51 of 50 words, register/schedule (frame 64/0): body not written; it is VU0 microcode (ctc2, lqc2, vcallmsr, a bc2t wait loop) that R18 bars from a .cpp body, and no module-header helper covers it
 int _ccCheckBoundingBoxEx( float (*vec)[4], ccView *view, float (*localScreen)[4], int func )
 {
     // int res;                                 // v0
