@@ -178,7 +178,7 @@ ccEffect *effAbilityDown( ccChar *tp, int ab );
 ccEffect *effPhysicalSkillHitShockWave( float *p, int atr );
 void ccThEffect( void *data );
 ccEffect *effSkillChargeObject( ccChar *tp, int atr, int lvl );
-ccEffect *effSmmonsFragment( float *p, float *r, float v, int num, int atr );
+ccEffect *effSmmonsFragment( sceVu0FVECTOR p, sceVu0FVECTOR r, float v, int num, int atr );
 ccEffect *effTransferStr( float *pos, float offZ, ccLayer *layerPtr );
 void ccQuaternionToMatrix( float (*m)[4], float *q );
 ccEffect *effFlareRing( float *pos, int col );
