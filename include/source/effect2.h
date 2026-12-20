@@ -119,6 +119,7 @@ public:
     float (*m_syncPos)[4];                       // 0x180
     float (*m_syncDirc)[4];                      // 0x184
 
+    virtual void Main() = 0;
     virtual ~ccEffectElement();
 };
 
