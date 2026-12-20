@@ -5129,24 +5129,55 @@ ccEffect *effDrain( ccChar *ap, ccChar *bp, int type, int num )
 effSkillBreakSE
 ================
 */
-#ifdef NON_MATCHING // 001d80c0 effSkillBreakSE__FPfi
 void effSkillBreakSE( float *pos, int attr )
 {
-    int id;                                  // v0
-    // TODO
+    int id;
+
+    id = -1;
+    switch ( attr & 0xfc )
+    {
+    case 4:
+        id = 65;
+        break;
+    case 8:
+        id = 66;
+        break;
+    case 32:
+        id = 67;
+        break;
+    case 64:
+        id = 68;
+        break;
+    case 128:
+        id = 69;
+        break;
+    case 16:
+        id = 35;
+        break;
+    }
+    if ( id >= 0 )
+    {
+        ccSeOn3D( id, pos );
+    }
 }
-#endif
 
 /*
 ================
 effSBLockon
 ================
 */
-#ifdef NON_MATCHING // 001d8190 effSBLockon__FPf
+#ifdef NON_MATCHING // 001d8190 effSBLockon__FPf OPEN: 8 of 47 words, register/schedule: p lands in s1 and eff in s0 where retail has s0 and s1 (effSBLockonMark and effSBStackNum, the same shape plus a SetRenderState call, match)
 ccEffect *effSBLockon( float *p )
 {
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+
+    eff = effc->NewEffect( -26 );
+    if ( eff )
+    {
+        eff->lifeTime = 80;
+        sceVu0CopyVector( eff->pos, p );
+    }
+    return eff;
 }
 #endif
 
@@ -5155,26 +5186,40 @@ ccEffect *effSBLockon( float *p )
 effSBLockonMark
 ================
 */
-#ifdef NON_MATCHING // 001d8250 effSBLockonMark__FPf
 ccEffect *effSBLockonMark( float *p )
 {
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+
+    eff = effc->NewEffect( 166 );
+    if ( eff )
+    {
+        eff->lifeTime = 90;
+        sceVu0CopyVector( eff->pos, p );
+        ( (ccEff *)eff->effPtr )->SetRenderState( (CC_RENDER_STATE_TYPE)0, 0 );
+        eff->layer = effSBL;
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
 effSBStackNum
 ================
 */
-#ifdef NON_MATCHING // 001d8330 effSBStackNum__FPf
 ccEffect *effSBStackNum( float *p )
 {
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+
+    eff = effc->NewEffect( 167 );
+    if ( eff )
+    {
+        eff->lifeTime = 60;
+        sceVu0CopyVector( eff->pos, p );
+        ( (ccEff *)eff->effPtr )->SetRenderState( (CC_RENDER_STATE_TYPE)0, 0 );
+        eff->layer = effSBL;
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
