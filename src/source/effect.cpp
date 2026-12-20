@@ -2614,37 +2614,53 @@ int effDungeonEntrance( float *p, int *sw, int col )
 effUseSymbol
 ================
 */
-#ifdef NON_MATCHING // 001d0d70 effUseSymbol__FPf
 int effUseSymbol( float *p )
 {
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+
+    gp = new ccParticleGenerator( &particleGeneratorTbl[123], 0, 0, 0, 0 );
+    sceVu0CopyVector( gp->pos, p );
+    startParticleGenerator( gp );
+    gp = new ccParticleGenerator( &particleGeneratorTbl[124], 0, 0, 0, 0 );
+    sceVu0CopyVector( gp->pos, p );
+    startParticleGenerator( gp );
+    return 1;
 }
-#endif
 
 /*
 ================
 effStatueOfGod
 ================
 */
-#ifdef NON_MATCHING // 001d0e60 effStatueOfGod__FPfPi
 int effStatueOfGod( float *p, int *sw )
 {
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+
+    gp = new ccParticleGenerator( &particleGeneratorTbl[125], 0, 0, 0, 0 );
+    sceVu0CopyVector( gp->pos, p );
+    gp->syncSW = sw;
+    startParticleGenerator( gp );
+    return 1;
 }
-#endif
 
 /*
 ================
 effEvolvePG
 ================
 */
-#ifdef NON_MATCHING // 001d0f00 effEvolvePG__FP6ccChar
+#ifdef NON_MATCHING // 001d0f00 effEvolvePG__FP6ccChar OPEN: 9 of 49 words, register/schedule: tp and eff land in s1, s0 (retail s0, s1)
 ccEffect *effEvolvePG( ccChar *tp )
 {
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+
+    eff = effc->NewEffect( -7 );
+    if ( eff )
+    {
+        eff->lifeTime = 120;
+        eff->targetPtr = tp;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+    }
+    return eff;
 }
 #endif
 
@@ -2653,14 +2669,18 @@ ccEffect *effEvolvePG( ccChar *tp )
 effGrowPG
 ================
 */
-#ifdef NON_MATCHING // 001d0fd0 effGrowPG__FP6ccChar
 int effGrowPG( ccChar *tp )
 {
-    float p[4];                              // sp+48
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    float p[4];
+    ccParticleGenerator *gp;
+
+    gp = new ccParticleGenerator( &particleGeneratorTbl[129], 0, 0, 0, 0 );
+    sceVu0CopyVector( p, tp->pos );
+    p[2] = 0.5f * tp->base->height;
+    sceVu0CopyVector( gp->pos, p );
+    startParticleGenerator( gp );
+    return 1;
 }
-#endif
 
 /*
 ================
