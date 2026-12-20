@@ -1983,10 +1983,25 @@ effResurrect
 #ifdef NON_MATCHING // 001cedd0 effResurrect__FP6ccChar
 ccEffect *effResurrect( ccChar *tp )
 {
-    float pos[4];                            // sp+64
-    ccParticleGenerator *gp;                 // s0
-    ccEffect *eff;                           // v0
-    // TODO
+    float pos[4];
+    ccParticleGenerator *gp;
+    ccEffect *eff;
+
+    eff = effc->NewEffect( -1 );
+    if ( eff )
+    {
+        eff->lifeTime = 120;
+        eff->targetPtr = tp;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        eff->temp[0].f = 0.5f * tp->base->height;
+        gp = new ccParticleGenerator( &particleGeneratorTbl[61], 0, 0, 0, 0 );
+        ccVu0ZeroVector( pos );
+        pos[2] = 100.0f + tp->base->height;
+        sceVu0CopyVector( gp->offset, pos );
+        gp->SyncPos( tp->pos );
+        startParticleGenerator( gp );
+    }
+    return eff;
 }
 #endif
 
@@ -1998,10 +2013,25 @@ effCure
 #ifdef NON_MATCHING // 001cef50 effCure__FP6ccChar
 ccEffect *effCure( ccChar *tp )
 {
-    float pos[4];                            // sp+64
-    ccParticleGenerator *gp;                 // s0
-    ccEffect *eff;                           // v0
-    // TODO
+    float pos[4];
+    ccParticleGenerator *gp;
+    ccEffect *eff;
+
+    eff = effc->NewEffect( -2 );
+    if ( eff )
+    {
+        eff->lifeTime = 120;
+        eff->targetPtr = tp;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        eff->temp[0].f = 0.5f * tp->base->height;
+        gp = new ccParticleGenerator( &particleGeneratorTbl[107], 0, 0, 0, 0 );
+        ccVu0ZeroVector( pos );
+        pos[2] = 100.0f + tp->base->height;
+        sceVu0CopyVector( gp->offset, pos );
+        gp->SyncPos( tp->pos );
+        startParticleGenerator( gp );
+    }
+    return eff;
 }
 #endif
 
@@ -2013,10 +2043,25 @@ effSanity
 #ifdef NON_MATCHING // 001cf0d0 effSanity__FP6ccChar
 ccEffect *effSanity( ccChar *tp )
 {
-    float pos[4];                            // sp+64
-    ccParticleGenerator *gp;                 // s0
-    ccEffect *eff;                           // v0
-    // TODO
+    float pos[4];
+    ccParticleGenerator *gp;
+    ccEffect *eff;
+
+    eff = effc->NewEffect( -3 );
+    if ( eff )
+    {
+        eff->lifeTime = 120;
+        eff->targetPtr = tp;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        eff->temp[0].f = 0.5f * tp->base->height;
+        gp = new ccParticleGenerator( &particleGeneratorTbl[108], 0, 0, 0, 0 );
+        ccVu0ZeroVector( pos );
+        pos[2] = 100.0f + tp->base->height;
+        sceVu0CopyVector( gp->offset, pos );
+        gp->SyncPos( tp->pos );
+        startParticleGenerator( gp );
+    }
+    return eff;
 }
 #endif
 
@@ -2025,26 +2070,84 @@ ccEffect *effSanity( ccChar *tp )
 effProtect
 ================
 */
-#ifdef NON_MATCHING // 001cf250 effProtect__FP6ccCharii
 ccEffect *effProtect( ccChar *target, int sw, int size )
 {
-    int t;                                   // s0
-    ccEffect *eff;                           // v0
-    // TODO
+    int t;
+    ccEffect *eff;
+
+    if ( size == -1 )
+    {
+        switch ( ccCheckObjectSize( target ) )
+        {
+        case 4:
+            size = 0;
+            break;
+        case 3:
+            size = 1;
+            break;
+        case 1:
+            size = 2;
+            break;
+        }
+    }
+    if ( sw )
+    {
+        switch ( size )
+        {
+        case 0:
+        case 1:
+        case 2:
+            t = size + 22;
+            break;
+        }
+    }
+    else
+    {
+        switch ( size )
+        {
+        case 0:
+        case 1:
+        case 2:
+            t = size + 19;
+            break;
+        }
+    }
+    eff = effc->NewEffect( t );
+    if ( eff )
+    {
+        sceVu0CopyVector( eff->pos, target->pos );
+        eff->targetPtr = target;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        eff->posPtr = &target->pos;
+        if ( sw )
+        {
+            ccSeOn3D( 80, eff->pos );
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
 effVirusCrystal
 ================
 */
-#ifdef NON_MATCHING // 001cf420 effVirusCrystal__FPf
+#ifdef NON_MATCHING // 001cf420 effVirusCrystal__FPf OPEN: 9 of 71 words, register/schedule: pos and eff land in s1 and s0 (retail s0 and s1)
 ccEffect *effVirusCrystal( float *pos )
 {
-    ccParticleGenerator *gp;                 // v0
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    ccParticleGenerator *gp;
+
+    eff = effc->NewEffect( -4 );
+    if ( eff )
+    {
+        eff->lifeTime = 60;
+        sceVu0CopyVector( eff->pos, pos );
+        gp = new ccParticleGenerator( &particleGeneratorTbl[109], 0, 0, 0, 0 );
+        sceVu0CopyVector( gp->pos, pos );
+        startParticleGenerator( gp );
+    }
+    return eff;
 }
 #endif
 
