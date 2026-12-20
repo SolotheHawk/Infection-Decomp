@@ -2916,31 +2916,120 @@ ccEffect *effUpheavalFlash( float *p, sceVu0FVECTOR r, float v, int n, int atr )
 effSummonsRing
 ================
 */
-#ifdef NON_MATCHING // 001d1aa0 effSummonsRing__FPfiii
 ccEffect *effSummonsRing( float *p, int atr, int lvl, int sw )
 {
-    int p2;                                  // s5
-    int p1;                                  // s4
-    ccEffect *eff;                           // v0
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+    ccEffect *eff;
+    int p1;
+    int p2;
+
+    eff = effc->NewEffect( 56 );
+    if ( eff )
+    {
+        eff->lifeTime = 40;
+        switch ( atr )
+        {
+        case 4:
+            p1 = 0;
+            p2 = 167;
+            break;
+        case 8:
+            p1 = 1;
+            p2 = 0;
+            break;
+        case 16:
+            p1 = 2;
+            p2 = 162;
+            break;
+        case 32:
+            p1 = 3;
+            p2 = 164;
+            break;
+        case 64:
+            p1 = 4;
+            p2 = 163;
+            break;
+        case 128:
+            p1 = 5;
+            p2 = 165;
+            break;
+        default:
+            p1 = 6;
+            p2 = 166;
+            break;
+        }
+        eff->param = atr;
+        eff->level = lvl;
+        sceVu0CopyVector( eff->pos, p );
+        eff->flags = sw;
+        if ( p2 )
+        {
+            ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 161 ) );
+        }
+        gp = new ccParticleGenerator( &particleGeneratorTbl[p1 + 150], 0, 0, 0, 0 );
+        sceVu0CopyVector( gp->pos, p );
+        startParticleGenerator( gp );
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
 effSummonsElement
 ================
 */
-#ifdef NON_MATCHING // 001d1d30 effSummonsElement__FPfffii
 ccEffect *effSummonsElement( float *p, float ofs, float dd, int atr, int sp )
 {
-    int p2;                                  // v0
-    float pos[4];                            // sp+64
-    ccEffect *eff;                           // v0
-    // TODO
+    float pos[4];
+    ccEffect *eff;
+    int p2;
+
+    switch ( atr )
+    {
+    case 4:
+        p2 = 57;
+        break;
+    case 8:
+        p2 = 58;
+        break;
+    case 16:
+        p2 = 59;
+        break;
+    case 32:
+        p2 = 60;
+        break;
+    case 64:
+        p2 = 61;
+        break;
+    case 128:
+        p2 = 62;
+        break;
+    default:
+        p2 = 63;
+        if ( sp == 1 )
+        {
+            p2 = 164;
+        }
+        if ( sp == 2 )
+        {
+            p2 = 165;
+        }
+        break;
+    }
+    eff = effc->NewEffect( p2 );
+    if ( eff )
+    {
+        eff->lifeTime = 65;
+        sceVu0CopyVector( eff->pos, p );
+        pos[0] = 0.5f * ofs;
+        pos[1] = 50.0f + pos[0];
+        pos[0] = pos[0] + p[2];
+        sceVu0CopyVector( eff->offset, pos );
+        eff->rotSpeed[2] = RAD2DEG( dd );
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
