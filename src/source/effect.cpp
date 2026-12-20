@@ -5287,39 +5287,59 @@ void ccEffect::MainStr()
 effCheckAttributeGuardEntry
 ================
 */
-#ifdef NON_MATCHING // 001d9510 effCheckAttributeGuardEntry__FP6ccChar
 int effCheckAttributeGuardEntry( ccChar *tp )
 {
-    int i;                                   // v0
-    // TODO
+    int i;
+
+    for ( i = 0; i < 20; i++ )
+    {
+        if ( effAttributeGuardEntry[i] == tp )
+        {
+            return i;
+        }
+    }
+    return -1;
 }
-#endif
 
 /*
 ================
 effAddAttributeGuardEntry
 ================
 */
-#ifdef NON_MATCHING // 001d9560 effAddAttributeGuardEntry__FP6ccChar
 int effAddAttributeGuardEntry( ccChar *tp )
 {
-    int i;                                   // v0
-    // TODO
+    int i;
+
+    for ( i = 0; i < 20; i++ )
+    {
+        if ( effAttributeGuardEntry[i] == 0 )
+        {
+            effAttributeGuardEntry[i] = tp;
+            return i;
+        }
+    }
+    return -1;
 }
-#endif
 
 /*
 ================
 effDelAttributeGuardEntry
 ================
 */
-#ifdef NON_MATCHING // 001d95c0 effDelAttributeGuardEntry__FP6ccChar
 int effDelAttributeGuardEntry( ccChar *tp )
 {
-    int i;                                   // v0
-    // TODO
+    int i;
+
+    for ( i = 0; i < 20; i++ )
+    {
+        if ( effAttributeGuardEntry[i] == tp )
+        {
+            effAttributeGuardEntry[i] = 0;
+            return i;
+        }
+    }
+    return -1;
 }
-#endif
 
 // __sinit_effect.cpp: the compiler's static initializer for this unit's globals
 
