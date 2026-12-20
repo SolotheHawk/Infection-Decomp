@@ -3816,29 +3816,136 @@ ccEffect *effSkillStartEffect( ccChar *tp, int atr, int sw )
 effSkillTornadeRings
 ================
 */
-#ifdef NON_MATCHING // 001d3d00 effSkillTornadeRings__FP6ccCharii
 ccEffect *effSkillTornadeRings( ccChar *tp, int atr, int level )
 {
-    float tt[4];                             // sp+64
-    // TODO
+    float tt[4];
+
+    if ( ccCheckTarget( tp ) )
+    {
+        sceVu0CopyVector( tt, tp->pos );
+        return effSkillTornadeRingsPos( tt, atr, level );
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 effSkillTornadeRingsPos
 ================
 */
-#ifdef NON_MATCHING // 001d3d80 effSkillTornadeRingsPos__FPfii
 ccEffect *effSkillTornadeRingsPos( float *tpos, int atr, int level )
 {
-    int i;                                   // s0
-    float p[4];                              // sp+160
-    ccParticleGenerator *gp;                 // v0
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    ccParticleGenerator *gp;
+    float p[4];
+    int i;
+    int tx[4];
+
+    switch ( atr & 0xfc )
+    {
+    case 4:
+        tx[0] = 181;
+        tx[1] = 223;
+        tx[2] = 216;
+        tx[3] = 114;
+        break;
+    case 8:
+        tx[0] = 0;
+        tx[1] = 0;
+        tx[2] = 0;
+        tx[3] = 110;
+        break;
+    case 16:
+        tx[0] = 176;
+        tx[1] = 218;
+        tx[2] = 211;
+        tx[3] = 151;
+        break;
+    case 32:
+        tx[0] = 178;
+        tx[1] = 220;
+        tx[2] = 213;
+        tx[3] = 153;
+        break;
+    case 64:
+        tx[0] = 177;
+        tx[1] = 219;
+        tx[2] = 212;
+        tx[3] = 152;
+        break;
+    }
+    eff = effc->NewEffect( 89 );
+    if ( eff )
+    {
+        eff->lifeTime = 60;
+        eff->param = level - 1;
+        eff->temp[0].i = 1;
+        sceVu0CopyVector( eff->posT, tpos );
+        sceVu0CopyVector( eff->pos, tpos );
+        if ( tx[0] )
+        {
+            ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[0] ), (ccClutChunk *)ccParticleAdrs( 175 ) );
+        }
+    }
+    for ( i = 0; i < 2; i++ )
+    {
+        eff = effc->NewEffect( 90 );
+        if ( eff )
+        {
+            eff->lifeTime = 60;
+            eff->param = level - 1;
+            eff->flags = i;
+            eff->temp[0].i = 1;
+            sceVu0CopyVector( eff->posT, tpos );
+            sceVu0CopyVector( eff->pos, tpos );
+            if ( tx[1] )
+            {
+                ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+                ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[1] ), (ccClutChunk *)ccParticleAdrs( 217 ) );
+            }
+        }
+    }
+    for ( i = 0; i < 4; i++ )
+    {
+        eff = effc->NewEffect( 91 );
+        if ( eff )
+        {
+            eff->lifeTime = 60;
+            eff->param = level - 1;
+            eff->flags = i;
+            eff->temp[0].i = 1;
+            sceVu0CopyVector( eff->posT, tpos );
+            sceVu0CopyVector( eff->pos, tpos );
+            if ( tx[2] )
+            {
+                ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+                ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[2] ), (ccClutChunk *)ccParticleAdrs( 210 ) );
+            }
+        }
+    }
+    if ( level >= 2 )
+    {
+        gp = new ccParticleGenerator( &particleGeneratorTbl[level + 191], &skillTornadeSmokePFF1[level - 1], &skillTornadeSmokePFF2[level - 1], &skillTornadeSmokePFF3[level - 1], 0 );
+        sceVu0CopyVector( p, tpos );
+        sceVu0CopyVector( gp->pos, p );
+        gp->pTexMod = tx[3];
+        startParticleGenerator( gp );
+        if ( atr & 0x40 )
+        {
+            effSkillTornadeThunderPos( tpos, level );
+        }
+        else
+        {
+            p[0] = DEG2RAD( skillTornadeSmokePFF2[level - 1].rotate * 2 );
+            p[1] = 0.25f * particleGeneratorTbl[level + 191].pIV;
+            p[2] = 0.75f * skillTornadeSmokePFF1[level - 1].force[2];
+            p[3] = particleGeneratorTbl[level + 191].gRadius;
+            effSkillTornadeObjectPos( tpos, p, atr, level );
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
