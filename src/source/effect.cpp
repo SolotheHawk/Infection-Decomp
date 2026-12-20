@@ -13,6 +13,11 @@
 #include "source/mother.h"
 #include "source/camera.h"
 #include "source/world_man.h"
+#include "source/calc.h"
+#include "source/common.h"
+#include "source/entctrl.h"
+#include "source/gamectrl.h"
+#include "source/sndlib.h"
 
 // Unit-private scratch type of Main and MainStr (one name, several layouts across units).
 static float oneVector[4] = { 1.0f, 1.0f, 1.0f, 0.0f };
@@ -1090,19 +1095,67 @@ ccEffect *effHitMarkStr( float *pos, float *rot, ccLayer *layerPtr )
 effAttributeGuard
 ================
 */
-#ifdef NON_MATCHING // 001cc890 effAttributeGuard__FP6ccCharP6ccChar
 ccEffect *effAttributeGuard( ccChar *target, ccChar *attacker )
 {
-    float scale[4];                          // sp+144
-    float b[4];                              // sp+128
-    float a[4];                              // sp+112
-    float rot[4];                            // sp+96
-    float pos[4];                            // sp+80
-    float size;                              // $f20
-    ccEffect *eff;                           // v0
-    // TODO
+    float pos[4];
+    float rot[4];
+    float a[4];
+    float b[4];
+    float scale[4];
+    float size;
+    ccEffect *eff;
+
+    if ( !ccCheckTarget( target ) )
+    {
+        return 0;
+    }
+    if ( !ccCheckTarget( attacker ) )
+    {
+        return 0;
+    }
+    eff = effc->NewEffect( 170 );
+    if ( eff )
+    {
+        eff->targetPtr = target;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        sceVu0CopyVector( pos, target->pos );
+        pos[2] = pos[2] + 0.5f * target->base->height;
+        ccVu0ZeroVector( rot );
+        if ( target == attacker )
+        {
+            sceVu0CopyVector( b, target->dirc );
+            rot[2] = b[2];
+        }
+        else
+        {
+            sceVu0CopyVector( a, target->pos );
+            a[2] = 0.0f;
+            sceVu0CopyVector( b, attacker->pos );
+            b[2] = 0.0f;
+            sceVu0SubVector( b, b, a );
+            rot[2] = DEG2RAD( RAD2DEG( atan2f( b[1], b[0] ) ) + 16384 );
+        }
+        sceVu0CopyVector( eff->pos, pos );
+        sceVu0CopyVector( eff->rot, rot );
+        switch ( ccCheckObjectSize( target ) )
+        {
+        case 4:
+            size = 1.0f;
+            break;
+        case 3:
+            size = 2.0f;
+            break;
+        case 1:
+            size = 3.5f;
+            break;
+        }
+        sceVu0ScaleVector( scale, oneVector, size );
+        sceVu0CopyVector( eff->scale, scale );
+        sceVu0CopyVector( pos, target->pos );
+        ccSeOn3D( 99, pos );
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
