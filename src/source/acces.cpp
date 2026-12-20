@@ -462,12 +462,15 @@ ccThWallLoad
 */
 void Acces_control::ccThWallLoad( void *tscbtemp )
 {
-    ((ccTscb *)tscbtemp)->name = "WALL LOAD";
-    ccLoadFLAddOne( (ccFileList *)((ccTscb *)tscbtemp)->param[1] );
-    ((ccTscb *)tscbtemp)->param[0] = 1;
+    ccTscb *tsm;
+
+    tsm = (ccTscb *)tscbtemp;
+    tsm->name = "WALL LOAD";
+    ccLoadFLAddOne( (ccFileList *)tsm->param[1] );
+    tsm->param[0] = 1;
     for ( ;; )
     {
-        ((ccTscb *)tscbtemp)->Breath( 1 );
+        tsm->Breath( 1 );
     }
 }
 
