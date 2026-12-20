@@ -832,7 +832,7 @@ int ccBoss::ExecPatternIndex( int *patTbl, int index )
                 lastChar = ch;
             }
         }
-        for ( i = 0; i < 3; i++ )
+        for ( int i = 0; i < 3; i++ )
         {
             ch = ccPartyManager.memberChar[i];
             if ( ch != lastChar && ccCheckTarget( ch ) && ch->condition.dead == 0 )
@@ -976,6 +976,8 @@ void ccBoss::Draw()
     float ambs[4];
     int near;
     float rate;
+    short conCol = 0; // the debug info records it; nothing reads it
+    float limit = 0.0f; // the debug info records it; nothing reads it
 
     worldman->SetActiveLayer( 5 );
     if ( condition.dead != 0 )
@@ -1403,6 +1405,7 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
         ccBattleAbility *tba;
         int i;
         ccCondition *cd;
+        ccCondition *tcon = 0; // the debug info records it; nothing reads it
         ccChar *ret;
         float tposP[4];
         float p[4];
