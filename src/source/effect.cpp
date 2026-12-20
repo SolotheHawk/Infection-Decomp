@@ -4916,14 +4916,33 @@ ccEffect *effAbilityUp( ccChar *tp, int ab )
 effAbilityDown
 ================
 */
-#ifdef NON_MATCHING // 001d7630 effAbilityDown__FP6ccChari
 ccEffect *effAbilityDown( ccChar *tp, int ab )
 {
-    ccEffect *eff;                           // v0
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+    ccEffect *eff;
+
+    gp = new ccParticleGenerator( &particleGeneratorTbl[217], 0, 0, 0, 0 );
+    gp->SyncPos( CharPosPtr( tp ) );
+    gp->pTexMod = tableAbilityDownS1[checkEffAbilityColor( ab )];
+    startParticleGenerator( gp );
+    gp = new ccParticleGenerator( &particleGeneratorTbl[218], 0, 0, 0, 0 );
+    gp->SyncPos( CharPosPtr( tp ) );
+    gp->pTexMod = tableAbilityDownS2[checkEffAbilityColor( ab )];
+    startParticleGenerator( gp );
+    gp = new ccParticleGenerator( &particleGeneratorTbl[219], 0, 0, 0, 0 );
+    gp->SyncPos( CharPosPtr( tp ) );
+    gp->pTexMod = tableAbilityDownS2[checkEffAbilityColor( ab )];
+    startParticleGenerator( gp );
+    eff = effc->NewEffect( -22 );
+    if ( eff )
+    {
+        eff->lifeTime = -1;
+        eff->targetPtr = tp;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        eff->param = ab;
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
