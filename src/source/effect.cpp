@@ -59,6 +59,13 @@ static inline float *GetWorldPosPtr( ccCoord *c )
     return c->lwMatrix[3];
 }
 
+// invented name: the position of a character (retail inlines it where a generator is tied to a character: the call
+// evaluates the position before the generator's bitfield load)
+static inline float *CharPosPtr( ccChar *c )
+{
+    return c->pos;
+}
+
 // invented name: the crush effects' shared tail, a generator of the given table entry started at p (retail inlines it in effCrush*, effOpenTrapBox)
 static inline void effCrushDust( float *p, int idx )
 {
@@ -1992,7 +1999,6 @@ int effOpenBox( float *pos )
 effResurrect
 ================
 */
-#ifdef NON_MATCHING // 001cedd0 effResurrect__FP6ccChar
 ccEffect *effResurrect( ccChar *tp )
 {
     float pos[4];
@@ -2010,19 +2016,17 @@ ccEffect *effResurrect( ccChar *tp )
         ccVu0ZeroVector( pos );
         pos[2] = 100.0f + tp->base->height;
         sceVu0CopyVector( gp->offset, pos );
-        gp->SyncPos( tp->pos );
+        gp->SyncPos( CharPosPtr( tp ) );
         startParticleGenerator( gp );
     }
     return eff;
 }
-#endif
 
 /*
 ================
 effCure
 ================
 */
-#ifdef NON_MATCHING // 001cef50 effCure__FP6ccChar
 ccEffect *effCure( ccChar *tp )
 {
     float pos[4];
@@ -2040,19 +2044,17 @@ ccEffect *effCure( ccChar *tp )
         ccVu0ZeroVector( pos );
         pos[2] = 100.0f + tp->base->height;
         sceVu0CopyVector( gp->offset, pos );
-        gp->SyncPos( tp->pos );
+        gp->SyncPos( CharPosPtr( tp ) );
         startParticleGenerator( gp );
     }
     return eff;
 }
-#endif
 
 /*
 ================
 effSanity
 ================
 */
-#ifdef NON_MATCHING // 001cf0d0 effSanity__FP6ccChar
 ccEffect *effSanity( ccChar *tp )
 {
     float pos[4];
@@ -2070,12 +2072,11 @@ ccEffect *effSanity( ccChar *tp )
         ccVu0ZeroVector( pos );
         pos[2] = 100.0f + tp->base->height;
         sceVu0CopyVector( gp->offset, pos );
-        gp->SyncPos( tp->pos );
+        gp->SyncPos( CharPosPtr( tp ) );
         startParticleGenerator( gp );
     }
     return eff;
 }
-#endif
 
 /*
 ================
@@ -2687,16 +2688,53 @@ int effGrowPG( ccChar *tp )
 effMagicAttackSign
 ================
 */
-#ifdef NON_MATCHING // 001d1090 effMagicAttackSign__FP6ccChari
 int effMagicAttackSign( ccChar *tp, int atr )
 {
-    int p2;                                  // s1
-    int p1;                                  // s0
-    float pp[4];                             // sp+64
-    ccParticleGenerator *gp;                 // s0
-    // TODO
+    ccParticleGenerator *gp;
+    float pp[4];
+    int p2;
+    int p1;
+
+    switch ( atr )
+    {
+    case 4:
+        p1 = 136;
+        p2 = 140;
+        break;
+    case 8:
+        p1 = 130;
+        p2 = 137;
+        break;
+    case 16:
+        p1 = 131;
+        p2 = 139;
+        break;
+    case 32:
+        p1 = 133;
+        p2 = 138;
+        break;
+    case 64:
+        p1 = 132;
+        p2 = 140;
+        break;
+    case 128:
+        p1 = 134;
+        p2 = 141;
+        break;
+    default:
+        return 0;
+    }
+    gp = new ccParticleGenerator( &particleGeneratorTbl[p1], 0, 0, 0, 0 );
+    ccVu0ZeroVector( pp );
+    pp[2] = 20.0f;
+    sceVu0CopyVector( gp->offset, pp );
+    gp->SyncPos( CharPosPtr( tp ) );
+    startParticleGenerator( gp );
+    gp = new ccParticleGenerator( &particleGeneratorTbl[p2], 0, 0, 0, 0 );
+    gp->SyncPos( CharPosPtr( tp ) );
+    startParticleGenerator( gp );
+    return 1;
 }
-#endif
 
 /*
 ================
