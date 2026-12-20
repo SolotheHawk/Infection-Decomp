@@ -59,6 +59,18 @@ static inline float *GetWorldPosPtr( ccCoord *c )
     return c->lwMatrix[3];
 }
 
+// invented name: the crush effects' shared tail, a generator of table entry 110 started at p (retail inlines it in effCrush*)
+static inline void effCrushDust( float *p )
+{
+    ccParticleGenerator *gp = new ccParticleGenerator( &particleGeneratorTbl[110], 0, 0, 0, 0 );
+
+    if ( gp != 0 )
+    {
+        sceVu0CopyVector( gp->pos, p );
+        startParticleGenerator( gp );
+    }
+}
+
 // invented name: effSmoke with the generator as a parameter (retail inlines this form in ccEffPawSmoke)
 static inline int effSmokeGen( float *pos, float *speed, float scale, int life, int id, unsigned short f_in, unsigned short f_out, ccParticleGenerator *gen )
 {
@@ -2380,68 +2392,88 @@ ccEffect *effBoneFragment( float *p, float *d, float v, float r, int n, int c )
 effCrushBarrel
 ================
 */
-#ifdef NON_MATCHING // 001d0300 effCrushBarrel__FPfi
 int effCrushBarrel( float *p, int c )
 {
-    float v;                                 // $f21
-    float r;                                 // $f20
-    int n;                                   // s1
-    float tt[4];                             // sp+96
-    float pp[4];                             // sp+80
-    // TODO
+    float pp[4];
+    float tt[4];
+    int n = 15;
+    float r = 50.0f;
+    float v = 18.0f;
+
+    sceVu0CopyVector( pp, p );
+    pp[2] += r;
+    ccVu0ZeroVector( tt );
+    tt[0] = DEG2RAD( -16384 );
+    effWoodFragment( p, tt, v, r, n, c );
+    effCrushDust( p );
+    return 1;
 }
-#endif
 
 /*
 ================
 effCrushEgg
 ================
 */
-#ifdef NON_MATCHING // 001d0420 effCrushEgg__FPfi
 int effCrushEgg( float *p, int c )
 {
-    float v;                                 // $f21
-    float r;                                 // $f20
-    int n;                                   // s1
-    float tt[4];                             // sp+96
-    float pp[4];                             // sp+80
-    // TODO
+    float pp[4];
+    float tt[4];
+    int n = 15;
+    float r = 50.0f;
+    float v = 18.0f;
+
+    sceVu0CopyVector( pp, p );
+    pp[2] += r;
+    ccVu0ZeroVector( tt );
+    tt[0] = DEG2RAD( -16384 );
+    effEggshellFragment( p, tt, v, r, n, c );
+    effCrushDust( p );
+    return 1;
 }
-#endif
 
 /*
 ================
 effCrushPot
 ================
 */
-#ifdef NON_MATCHING // 001d0540 effCrushPot__FPfi
 int effCrushPot( float *p, int c )
 {
-    float v;                                 // $f21
-    float r;                                 // $f20
-    int n;                                   // s1
-    float tt[4];                             // sp+96
-    float pp[4];                             // sp+80
-    // TODO
+    float pp[4];
+    float tt[4];
+    int n = 15;
+    float r = 50.0f;
+    float v = 18.0f;
+
+    sceVu0CopyVector( pp, p );
+    pp[2] += r;
+    ccVu0ZeroVector( tt );
+    tt[0] = DEG2RAD( -16384 );
+    effPotFragment( p, tt, v, r, n, c );
+    effCrushDust( p );
+    return 1;
 }
-#endif
 
 /*
 ================
 effCrushCorpse
 ================
 */
-#ifdef NON_MATCHING // 001d0660 effCrushCorpse__FPfi
 int effCrushCorpse( float *p, int c )
 {
-    float v;                                 // $f21
-    float r;                                 // $f20
-    int n;                                   // s1
-    float tt[4];                             // sp+96
-    float pp[4];                             // sp+80
-    // TODO
+    float pp[4];
+    float tt[4];
+    int n = 15;
+    float r = 50.0f;
+    float v = 18.0f;
+
+    sceVu0CopyVector( pp, p );
+    pp[2] += r;
+    ccVu0ZeroVector( tt );
+    tt[0] = DEG2RAD( -16384 );
+    effBoneFragment( p, tt, v, r, n, c );
+    effCrushDust( p );
+    return 1;
 }
-#endif
 
 /*
 ================
