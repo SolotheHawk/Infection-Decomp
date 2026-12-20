@@ -285,9 +285,12 @@ Web_control::HtmlDataSet
 */
 void Web_control::HtmlDataSet()
 {
+    int Flg;
+
     SetLength();
     WriteList();
-    if ( setPage() == 1 )
+    Flg = setPage();
+    if ( Flg == 1 )
     {
         Webmode = 3;
         pushflg = 0;
@@ -727,12 +730,15 @@ LoadHtml
 */
 void Web_control::LoadHtml( ccTscb *tscb )
 {
-    tscb->name = "PAGE LOAD";
-    ccLoadFLAddOne( (ccFileList *)tscb->param[1] );
-    tscb->param[0] = 1;
+    ccTscb *tsm;
+
+    tsm = tscb;
+    tsm->name = "PAGE LOAD";
+    ccLoadFLAddOne( (ccFileList *)tsm->param[1] );
+    tsm->param[0] = 1;
     for ( ;; )
     {
-        tscb->Breath( 1 );
+        tsm->Breath( 1 );
     }
 }
 
