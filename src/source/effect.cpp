@@ -1162,15 +1162,53 @@ ccEffect *effAttributeGuard( ccChar *target, ccChar *attacker )
 effAttributeCritical
 ================
 */
-#ifdef NON_MATCHING // 001ccb40 effAttributeCritical__FP6ccChar
 ccEffect *effAttributeCritical( ccChar *target )
 {
-    float pos[4];                            // sp+48
-    int col1;                                // v0
-    ccEffect *eff;                           // v0
-    // TODO
+    float pos[4];
+    int col1;
+    ccEffect *eff;
+
+    eff = effc->NewEffect( 169 );
+    if ( eff )
+    {
+        eff->targetPtr = target;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        ccVu0ZeroVector( pos );
+        pos[2] = 0.5f * target->base->height;
+        sceVu0CopyVector( eff->offset, pos );
+        eff->lifeTime = 50;
+        eff->velocity = 10.0f;
+        eff->temp[0].i = 0;
+        switch ( target->CheckCharAttribute( 1 ) )
+        {
+        case 2:
+            col1 = 237;
+            break;
+        case 3:
+            col1 = 238;
+            break;
+        case 4:
+            col1 = 239;
+            break;
+        case 5:
+            col1 = 240;
+            break;
+        case 6:
+            col1 = 241;
+            break;
+        case 7:
+            col1 = 242;
+            break;
+        default:
+            col1 = 237;
+            break;
+        }
+        ( (ccEff *)eff->effPtr )->tex.clutChunk = (ccClutChunk *)ccParticleAdrs( col1 );
+        ( (ccEff *)eff->effPtr )->SetRenderState( (CC_RENDER_STATE_TYPE)0, 0 );
+        eff->layer = effSBL;
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
