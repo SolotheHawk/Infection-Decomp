@@ -4470,8 +4470,17 @@ effSkillTornadeThunderPos
 #ifdef NON_MATCHING // 001d5b20 effSkillTornadeThunderPos__FPfi
 void effSkillTornadeThunderPos( float *tpos, int level )
 {
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+
+    eff = effc->NewEffect( -17 );
+    if ( eff )
+    {
+        eff->lifeTime = 30;
+        eff->level = level;
+        sceVu0CopyVector( eff->posT, tpos );
+        eff->param = ( level - 1 ) * 4 + rand() % 4;
+        ccSeOn3D( 68, tpos );
+    }
 }
 #endif
 
@@ -4483,8 +4492,18 @@ effSkillTornadeThunderPos
 #ifdef NON_MATCHING // 001d5c50 effSkillTornadeThunderPos__FPfPfi
 void effSkillTornadeThunderPos( float *tpos, float *offset, int level )
 {
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+
+    eff = effc->NewEffect( -17 );
+    if ( eff )
+    {
+        eff->lifeTime = 30;
+        eff->level = level;
+        sceVu0CopyVector( eff->posT, tpos );
+        eff->param = ( level - 1 ) * 4 + rand() % 4;
+        sceVu0CopyVector( eff->offset, offset );
+        ccSeOn3D( 68, tpos );
+    }
 }
 #endif
 
