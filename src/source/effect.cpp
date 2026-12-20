@@ -51,6 +51,37 @@ static inline void SetEffClut( ccEff *e, ccClutChunk *c )
     e->tex.clutChunk = c;
 }
 
+// invented name: the position of the up-to-date lwMatrix (retail inlines it in ccEffPawSmoke; ccCoord::GetWorldPos
+// copies it out instead, which loads the arguments in another order)
+static inline float *GetWorldPosPtr( ccCoord *c )
+{
+    c->SetLWMatrix();
+    return c->lwMatrix[3];
+}
+
+// invented name: effSmoke with the generator as a parameter (retail inlines this form in ccEffPawSmoke)
+static inline int effSmokeGen( float *pos, float *speed, float scale, int life, int id, unsigned short f_in, unsigned short f_out, ccParticleGenerator *gen )
+{
+    int rn;
+    ccParticle *pp;
+
+    rn = rand() >> 3;
+    pp = ccParticleSetup( id, pos, (int)( life - 0.5f * life * ( rn % 101 ) / 100.0f ), 0, gen );
+    if ( pp )
+    {
+        sceVu0CopyVector( pp->velocity, speed );
+        pp->speed = (float)fabs( sqrtf( sceVu0InnerProduct( pp->velocity, pp->velocity ) ) );
+        pp->size = scale;
+        pp->scale[1] = scale;
+        pp->scale[0] = scale;
+        pp->fadeInD = f_in;
+        pp->fadeOutD = f_out;
+        pp->rotate[3] = ( rn >> 3 ) & 0xfff0;
+        return 1;
+    }
+    return 0;
+}
+
 /*
 ================
 ccSetQuaternion
@@ -1821,20 +1852,66 @@ int effSmokeN( float *pos, float *speed, float scale, int life, int id, unsigned
 ccEffPawSmoke
 ================
 */
-#ifdef NON_MATCHING // 001ce640 ccEffPawSmoke__FP6ccCharf
 int ccEffPawSmoke( ccChar *tp, float speed )
 {
-    float m[4][4];                           // sp+128
-    float s[4];                              // sp+112
-    float p[4];                              // sp+96
-    float rp[4];                             // sp+80
-    float lp[4];                             // sp+64
-    ccObj *op;                               // s0
-    int ha;                                  // v0
-    int c;                                   // s0
-    // TODO
+    int c;
+    int ha;
+    ccObj *op;
+    float lp[4];
+    float rp[4];
+    float p[4];
+    float s[4];
+    float m[4][4];
+
+    sceVu0CopyVector( p, tp->dirc );
+    sceVu0UnitMatrix( m );
+    sceVu0RotMatrixZ( m, m, p[2] );
+    op = (ccObj *)tp->clump->GetObjAdrsF( "OBJ_t0 l foot", 0, 0 );
+    sceVu0CopyVector( lp, GetWorldPosPtr( op ) );
+    lp[3] = 1.0f;
+    op = (ccObj *)tp->clump->GetObjAdrsF( "OBJ_t0 r foot", 0, 0 );
+    sceVu0CopyVector( rp, GetWorldPosPtr( op ) );
+    rp[3] = 1.0f;
+    if ( lp[2] < rp[2] )
+    {
+        sceVu0CopyVector( p, lp );
+    }
+    else
+    {
+        sceVu0CopyVector( p, rp );
+    }
+    ccLandHitCheck( p, 0x20000000 );
+    ha = checkHitResultAttlibute() & 0xf0f0f0;
+    switch ( ha )
+    {
+    case 0x606060:
+    case 0x505050:
+    case 0x404040:
+    case 0xe0e0e0:
+    case 0xd0d0d0:
+    case 0xc0c0c0:
+    case 0x90b0c0:
+    case 0x7090a0:
+    case 0x507080:
+    case 0x405060:
+    case 0x304050:
+        c = 4;
+        break;
+    case 0x8080f0:
+    case 0x70c0e0:
+    case 0x60b0d0:
+    case 0xc0d000:
+    case 0xb0c000:
+        return 0;
+    default:
+        c = 133;
+        break;
+    }
+    ccVu0ClearVector( s );
+    s[1] = 0.1f * ( 0.0375f * ( -1.0f * speed ) * (float)( 10 - rand() % 5 ) );
+    sceVu0ApplyMatrix( s, m, s );
+    return effSmokeGen( p, s, 1.5f, 10, c, 1024, 64, &ccpgPawSmoke );
 }
-#endif
 
 /*
 ================
