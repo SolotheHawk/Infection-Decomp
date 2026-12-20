@@ -187,7 +187,7 @@ ccEffect *effAttributeCritical( ccChar *target );
 ccEffect *effStackRangeRing( float *pos, int range );
 void effSkillTornadeThunderPos( float *tpos, float *offset, int level );
 ccEffect *effSBLockonMark( float *p );
-ccEffect *effUpheavalFragment( float *p, float *r, float v, int n, int atr );
+ccEffect *effUpheavalFragment( sceVu0FVECTOR p, sceVu0FVECTOR r, float v, int n, int atr );
 ccEffect *effSanity( ccChar *tp );
 ccEffect *effSummonsShockWave( float *p, int atr, int lvl );
 ccEffect *effPotFragment( float *p, float *d, float v, float r, int n, int c );
