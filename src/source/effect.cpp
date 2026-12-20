@@ -38,6 +38,12 @@ public:
     float tPos[4];
 };
 
+// invented name: sets a sprite's clut (retail inlines it in effHitMarkStr; it takes the clut first)
+static inline void SetEffClut( ccEff *e, ccClutChunk *c )
+{
+    e->tex.clutChunk = c;
+}
+
 /*
 ================
 ccSetQuaternion
@@ -1052,7 +1058,30 @@ effHitMarkStr
 ccEffect *effHitMarkStr( float *pos, float *rot, ccLayer *layerPtr )
 {
     ccEffect *eff;                           // v0
-    // TODO
+
+    eff = effcStr->NewEffectStr( 0, layerPtr );
+    if ( eff )
+    {
+        sceVu0CopyVector( eff->pos, pos );
+        SetEffClut( (ccEff *)eff->effPtr, hitMarkStrClut );
+    }
+    eff = effcStr->NewEffectStr( 1, layerPtr );
+    if ( eff )
+    {
+        eff->lifeTime = 15;
+        sceVu0CopyVector( eff->pos, pos );
+        sceVu0CopyVector( eff->rot, rot );
+        eff->zyxFlag = 0;
+        ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+        ( (ccClump *)eff->effPtr )->ChangeClut( hitRingStrClut2, hitRingStrClut1 );
+    }
+    eff = effcStr->NewEffectStr( -1, layerPtr );
+    if ( eff )
+    {
+        sceVu0CopyVector( eff->pos, pos );
+        sceVu0CopyVector( eff->rot, rot );
+    }
+    return eff;
 }
 #endif
 

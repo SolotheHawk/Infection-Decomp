@@ -69,6 +69,8 @@ public:
     void Main();
     // invented name: starts effect e in the first free slot, or returns 0 (retail inlines it in ccNewEffect)
     ccEffect *NewEffect( int e );
+    // invented name: the streaming pool's NewEffect; a layer goes to the slot (retail inlines it in effHitMarkStr)
+    ccEffect *NewEffectStr( int e, ccLayer *lp );
 
     ccEffect *eff;                               // 0x00
     ccEffect2 *eff2;                             // 0x04
@@ -88,6 +90,28 @@ inline ccEffect *ccEffectCtrl::NewEffect( int e )
         {
             ep = &eff[i];
             ep->InitEffect( e, 0 );
+            break;
+        }
+    }
+    return ep;
+}
+
+inline ccEffect *ccEffectCtrl::NewEffectStr( int e, ccLayer *lp )
+{
+    ccEffect *ep;
+    int i;
+
+    ep = 0;
+    for ( i = 0; i < 50; i++ )
+    {
+        if ( !eff[i].status )
+        {
+            ep = &eff[i];
+            ep->InitEffect( e, 1 );
+            if ( lp )
+            {
+                ep->layer = lp;
+            }
             break;
         }
     }
