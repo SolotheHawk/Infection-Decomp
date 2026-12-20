@@ -2536,7 +2536,7 @@ void ccBoss02::IceAttack()
 {
     int n;
     float Rot2;
-    float Rot;
+    float Rot = 0.0f; // the debug info records it; nothing reads it
     float Z;
     float Y;
     float Mat[4][4];
