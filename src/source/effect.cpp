@@ -4727,18 +4727,52 @@ ccEffect *effSmokeSparks( float *p, float *r, float v, float s, int n )
 effSmokeLeaf
 ================
 */
-#ifdef NON_MATCHING // 001d6a70 effSmokeLeaf__FPfPfffi
+#ifdef NON_MATCHING // 001d6a70 effSmokeLeaf__FPfPfffi OPEN: 26 of 205 words, register/schedule: p, r, i, rn, eff land in s3, s2, s0, s4, s1 where retail has s1, s0, s3, s2, s4; declaration order permuted (24 orders, best 23 words)
 ccEffect *effSmokeLeaf( float *p, float *r, float v, float s, int n )
 {
-    float x;                                 // $f20
-    int i;                                   // s3
-    int rn;                                  // s2
-    float m[4][4];                           // sp+144
-    float a[4];                              // sp+128
-    ccEff *tex;                              // v0
-    ccEffect *eff;                           // v0
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+    ccEffect *eff;
+    ccEff *tex;
+    float a[4];
+    float m[4][4];
+    int rn;
+    int i;
+    float x;
+
+    for ( i = 0; i < n; i++ )
+    {
+        rn = rand() >> 3;
+        a[0] = 0.0f;
+        a[1] = DEG2RAD( ( rn << 8 ) & 0xfc00 );
+        a[2] = DEG2RAD( ( rn & 0xf00 ) + 4096 );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, a );
+        ccVu0ClearVector( a );
+        a[1] = -1.0f;
+        sceVu0ApplyMatrix( a, m, a );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, r );
+        sceVu0ApplyMatrix( a, m, a );
+        eff = effc->NewEffect( 127 );
+        if ( eff )
+        {
+            eff->lifeTime = 60;
+            sceVu0CopyVector( eff->pos, p );
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->scale, oneVector, s * x );
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->speed, a, v * x );
+            eff->velocity = v * x;
+            tex = (ccEff *)eff->effPtr;
+            tex->rotate = DEG2RAD( ( rand() >> 3 ) & 0xf100 );
+            tex->SetFogSw( 1 );
+            gp = new ccParticleGenerator( &particleGeneratorTbl[85], 0, 0, 0, 0 );
+            gp->SyncPos( eff->pos );
+            gp->pTexMod = 1;
+            startParticleGenerator( gp );
+        }
+    }
+    return eff;
 }
 #endif
 
@@ -4747,37 +4781,95 @@ ccEffect *effSmokeLeaf( float *p, float *r, float v, float s, int n )
 effSmokeElectric
 ================
 */
-#ifdef NON_MATCHING // 001d6db0 effSmokeElectric__FPfPfffi
 ccEffect *effSmokeElectric( float *p, float *r, float v, float s, int n )
 {
-    float x;                                 // $f20
-    int i;                                   // s1
-    int rn;                                  // s0
-    float m[4][4];                           // sp+144
-    float a[4];                              // sp+128
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    float a[4];
+    float m[4][4];
+    int rn;
+    int i;
+    float x;
+
+    for ( i = 0; i < n; i++ )
+    {
+        rn = rand() >> 3;
+        a[0] = 0.0f;
+        a[1] = DEG2RAD( ( rn << 8 ) & 0xfc00 );
+        a[2] = DEG2RAD( ( rn & 0xf00 ) + 4096 );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, a );
+        ccVu0ClearVector( a );
+        a[1] = -1.0f;
+        sceVu0ApplyMatrix( a, m, a );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, r );
+        sceVu0ApplyMatrix( a, m, a );
+        eff = effc->NewEffect( 128 );
+        if ( eff )
+        {
+            eff->lifeTime = 60;
+            sceVu0CopyVector( eff->pos, p );
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->scale, oneVector, s * x );
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->speed, a, v * x );
+            eff->velocity = v * x;
+            eff->rotSpeed[0] = ( rn >> 4 ) & 0xf000;
+            eff->rotSpeed[2] = ( rn >> 8 ) & 0xf000;
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
 effSmokeSmoke
 ================
 */
-#ifdef NON_MATCHING // 001d7060 effSmokeSmoke__FPfPfffi
 ccEffect *effSmokeSmoke( float *p, float *r, float v, float s, int n )
 {
-    float x;                                 // $f20
-    int i;                                   // s1
-    int rn;                                  // s0
-    float m[4][4];                           // sp+144
-    float a[4];                              // sp+128
-    ccEffect *eff;                           // v0
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+    ccEffect *eff;
+    float a[4];
+    float m[4][4];
+    int rn;
+    int i;
+    float x;
+
+    for ( i = 0; i < n; i++ )
+    {
+        rn = rand() >> 3;
+        a[0] = 0.0f;
+        a[1] = DEG2RAD( ( rn << 8 ) & 0xfc00 );
+        a[2] = DEG2RAD( ( rn & 0xf00 ) + 4096 );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, a );
+        ccVu0ClearVector( a );
+        a[1] = -1.0f;
+        sceVu0ApplyMatrix( a, m, a );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, r );
+        sceVu0ApplyMatrix( a, m, a );
+        eff = effc->NewEffect( 129 );
+        if ( eff )
+        {
+            eff->lifeTime = 60;
+            sceVu0CopyVector( eff->pos, p );
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->scale, oneVector, s * x );
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->speed, a, v * x );
+            eff->velocity = v * x;
+            eff->rotSpeed[0] = ( rn >> 4 ) & 0xf000;
+            eff->rotSpeed[2] = ( rn >> 8 ) & 0xf000;
+            gp = new ccParticleGenerator( &particleGeneratorTbl[85], 0, 0, 0, 0 );
+            gp->SyncPos( eff->pos );
+            gp->pTexMod = 31;
+            startParticleGenerator( gp );
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
