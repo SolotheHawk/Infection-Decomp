@@ -233,7 +233,7 @@ ccEffect *effSkillStart( ccChar *tp, ccSkillParam *skp, int item, int sw );
 ccEffect *ccNewEffect( int e );
 ccEffect *effSkillExecSummonsCircle( ccChar *tp, float *ofst, int atr, int flag );
 ccEffect *effHealSkill( ccChar *target, int id );
-ccEffect *effUpheavalFlash( float *p, float *r, float v, int n, int atr );
+ccEffect *effUpheavalFlash( float *p, sceVu0FVECTOR r, float v, int n, int atr );
 ccEffect *effProtect( ccChar *target, int sw, int size );
 int ccEffPawSmoke( ccChar *tp, float speed );
 int effSmoke( float *pos, float *speed, float scale, int life, int id, unsigned short f_in, unsigned short f_out );

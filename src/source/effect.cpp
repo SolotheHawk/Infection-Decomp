@@ -2842,21 +2842,74 @@ ccEffect *effUpheavalFragment( sceVu0FVECTOR p, sceVu0FVECTOR r, float v, int n,
 effUpheavalFlash
 ================
 */
-#ifdef NON_MATCHING // 001d1740 effUpheavalFlash__FPfPffii
-ccEffect *effUpheavalFlash( float *p, float *r, float v, int n, int atr )
+ccEffect *effUpheavalFlash( float *p, sceVu0FVECTOR r, float v, int n, int atr )
 {
-    int p3;                                  // s5
-    int p2;                                  // s2
-    int p1;                                  // s1
-    float x;                                 // sp+288
-    int i;                                   // s6
-    int rn;                                  // s0
-    float m[4][4];                           // sp+224
-    float a[4];                              // sp+208
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    float a[4];
+    float m[4][4];
+    int rn;
+    int i;
+    float x;
+    int p1;
+    int p2;
+    int p3;
+
+    p2 = -1;
+    p3 = p2;
+    for ( i = 0; i < n; i++ )
+    {
+        rn = rand() >> 3;
+        a[0] = 0.0f;
+        a[1] = DEG2RAD( ( rn << 8 ) & 0xfc00 );
+        a[2] = DEG2RAD( 6144 - ( rn & 0xfc0 ) );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, a );
+        ccVu0ClearVector( a );
+        a[1] = -1.0f;
+        sceVu0ApplyMatrix( a, m, a );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, r );
+        sceVu0ApplyMatrix( a, m, a );
+        switch ( atr )
+        {
+        case 0:
+            p1 = 52;
+            p2 = 121;
+            p3 = 118;
+            break;
+        case 1:
+            p1 = 53;
+            break;
+        case 2:
+            p1 = 54;
+            p2 = 119;
+            p3 = 118;
+            break;
+        case 3:
+            p1 = 55;
+            p2 = 120;
+            p3 = 118;
+            break;
+        }
+        eff = effc->NewEffect( p1 );
+        if ( eff )
+        {
+            sceVu0CopyVector( eff->pos, p );
+            eff->lifeTime = 25;
+            ( (ccEff *)eff->effPtr )->patNum = ( rand() >> 3 ) % 4;
+            if ( p2 != -1 )
+            {
+                ( (ccEff *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( p3 ) );
+            }
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->speed, a, v * x );
+            eff->velocity = v;
+            eff->rotSpeed[0] = ( rn >> 4 ) & 0x3c0;
+            eff->rotSpeed[2] = ( rn >> 8 ) & 0x3c0;
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
