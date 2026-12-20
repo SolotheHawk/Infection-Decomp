@@ -4252,22 +4252,101 @@ ccEffect *effRadiateSomething( float *p, float *r, float v, int atr, int n )
 effRadiateSomething2
 ================
 */
-#ifdef NON_MATCHING // 001d5110 effRadiateSomething2__FPfPffii
 ccEffect *effRadiateSomething2( float *p, float *r, float v, int atr, int n )
 {
-    float sc;                                // $f20
-    float x;                                 // sp+272
-    int clt;                                 // s3
-    int pat;                                 // s5
-    int tex;                                 // s2
-    int i;                                   // s1
-    int rn;                                  // s0
-    float m[4][4];                           // sp+208
-    float a[4];                              // sp+192
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    float a[4];
+    float m[4][4];
+    int rn;
+    int i;
+    int tex;
+    int pat;
+    int clt;
+    float x;
+    float sc;
+
+    pat = 0;
+    clt = 0;
+    switch ( atr & 0xfc )
+    {
+    case 4:
+        tex = ( ( rand() >> 3 ) & 3 ) + 134;
+        sc = 0.5f;
+        break;
+    case 8:
+        tex = ( ( rand() >> 3 ) & 3 ) + 155;
+        sc = 0.5f;
+        break;
+    case 16:
+        tex = 159;
+        pat = ( rand() >> 3 ) & 7;
+        clt = 151;
+        sc = 1.0f;
+        break;
+    case 32:
+        tex = 160;
+        pat = ( rand() >> 3 ) & 3;
+        clt = 153;
+        sc = 1.0f;
+        break;
+    case 64:
+        tex = 161;
+        pat = ( rand() >> 3 ) & 7;
+        clt = 145;
+        sc = 1.0f;
+        break;
+    case 128:
+        tex = 162;
+        pat = ( rand() >> 3 ) & 3;
+        sc = 1.0f;
+        break;
+    default:
+        tex = 163;
+        sc = 1.0f;
+        break;
+    }
+    for ( i = 0; i < n; i++ )
+    {
+        rn = rand() >> 3;
+        a[0] = 0.0f;
+        a[1] = DEG2RAD( ( rn << 8 ) & 0xfc00 );
+        a[2] = DEG2RAD( ( rn & 0xf00 ) + 4096 );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, a );
+        ccVu0ClearVector( a );
+        a[1] = -1.0f;
+        sceVu0ApplyMatrix( a, m, a );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, r );
+        sceVu0ApplyMatrix( a, m, a );
+        eff = effc->NewEffect( tex );
+        if ( eff )
+        {
+            eff->lifeTime = 25;
+            sceVu0CopyVector( eff->pos, p );
+            eff->texAnmPat = pat;
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->scale, oneVector, sc * x );
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->speed, a, v * x );
+            eff->velocity = v;
+            eff->rotSpeed[0] = ( rn >> 4 ) & 0xf000;
+            eff->rotSpeed[2] = ( rn >> 8 ) & 0xf000;
+            if ( clt )
+            {
+                SetEffClut( (ccEff *)eff->effPtr, (ccClutChunk *)ccParticleAdrs( clt ) );
+            }
+            switch ( atr & 0xfc )
+            {
+            case 4:
+            case 8:
+                ( (ccClump *)eff->effPtr )->SetFogSw( 1 );
+                break;
+            }
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
