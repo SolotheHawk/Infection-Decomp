@@ -4994,13 +4994,46 @@ int checkEffAbilityColor( int ab )
 effDrainCtrl
 ================
 */
-#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii
+#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii OPEN: 17 of 146 words, register/schedule: type, time, num land in s3, s2, s5 where retail has s5, s3, s2 (the parameter rotation of effSkillTornadeObjPos); local declaration orders tried
 ccEffect *effDrainCtrl( ccChar *ap, ccChar *bp, int type, int time, int num )
 {
-    int en;                                  // s0
-    float tp[4];                             // sp+128
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    float tp[4];
+    int en;
+
+    eff = effc->NewEffect( -24 );
+    if ( eff )
+    {
+        eff->param = type;
+        eff->lifeTime = (int)(float)time;
+        eff->flags = num;
+        eff->targetPtr = ap;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        eff->temp[0].i = (int)bp;
+        eff->temp[1].f = (float)num / (float)time;
+    }
+    switch ( type )
+    {
+    case 0:
+        en = 154;
+        break;
+    case 1:
+        en = 153;
+        break;
+    }
+    eff = effc->NewEffect( en );
+    if ( eff )
+    {
+        sceVu0CopyVector( tp, bp->pos );
+        tp[2] += 0.5f * bp->base->height;
+        sceVu0CopyVector( eff->offset, tp );
+        eff->lifeTime = 50;
+        eff->velocity = 10.0f;
+        eff->temp[0].i = 0;
+        ( (ccEff *)eff->effPtr )->SetRenderState( (CC_RENDER_STATE_TYPE)0, 0 );
+        eff->layer = effSBL;
+    }
+    return eff;
 }
 #endif
 
