@@ -4876,15 +4876,40 @@ ccEffect *effSmokeSmoke( float *p, float *r, float v, float s, int n )
 effAbilityUp
 ================
 */
-#ifdef NON_MATCHING // 001d7380 effAbilityUp__FP6ccChari
 ccEffect *effAbilityUp( ccChar *tp, int ab )
 {
-    float p[4];                              // sp+64
-    ccEffect *eff;                           // v0
-    ccParticleGenerator *gp;                 // s0
-    // TODO
+    ccParticleGenerator *gp;
+    ccEffect *eff;
+    float p[4];
+
+    eff = effc->NewEffect( -20 );
+    if ( eff )
+    {
+        eff->targetPtr = tp;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        eff->param = ab;
+        gp = new ccParticleGenerator( &particleGeneratorTbl[212], 0, 0, 0, 0 );
+        gp->SyncPos( CharPosPtr( tp ) );
+        gp->pTexMod = tableAbilityUpS1[checkEffAbilityColor( ab )];
+        startParticleGenerator( gp );
+        gp = new ccParticleGenerator( &particleGeneratorTbl[213], 0, 0, 0, 0 );
+        gp->SyncPos( CharPosPtr( tp ) );
+        ccVu0ZeroVector( p );
+        p[2] += 50.0f;
+        sceVu0CopyVector( gp->offset, p );
+        gp->pTexMod = tableAbilityUpS2[checkEffAbilityColor( ab )];
+        startParticleGenerator( gp );
+    }
+    eff = effc->NewEffect( -21 );
+    if ( eff )
+    {
+        eff->lifeTime = -1;
+        eff->targetPtr = tp;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        eff->param = ab;
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
@@ -4905,13 +4930,45 @@ ccEffect *effAbilityDown( ccChar *tp, int ab )
 checkEffAbilityColor
 ================
 */
-#ifdef NON_MATCHING // 001d78c0 checkEffAbilityColor__Fi
 int checkEffAbilityColor( int ab )
 {
-    int col;                                 // v0
-    // TODO
+    int col = 6;
+
+    switch ( ab )
+    {
+    case 29:
+    case 13:
+        col = 0;
+        break;
+    case 30:
+    case 14:
+    case 21:
+        col = 1;
+        break;
+    case 31:
+    case 15:
+        col = 2;
+        break;
+    case 32:
+    case 16:
+    case 20:
+        col = 3;
+        break;
+    case 33:
+    case 17:
+        col = 4;
+        break;
+    case 34:
+    case 18:
+    case 0:
+    case 1:
+    case 4:
+    case 6:
+        col = 5;
+        break;
+    }
+    return col;
 }
-#endif
 
 /*
 ================
