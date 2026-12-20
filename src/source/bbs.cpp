@@ -19,7 +19,7 @@ static int ccStrRangeCopy( char *pDst, char const *pSrc, int nbegin, int nsize )
 {
     int nlast;
     int nstart;
-    int i;
+    int i = 0; // the debug info records it; nothing reads it
     int buffindex;
 
     nstart = nbegin * 2;
@@ -344,6 +344,14 @@ void ccThBBSCtrl::DrawWritingMsgPage()
     char strbuff[128];
     ccKanji *kanjiTmp;
     int dateX;
+    // the debug info records these; nothing reads them
+    char *sentence = 0;
+    int maxline = 0;
+    int x = 0;
+    int y = 0;
+    int copySize = 0;
+    int dateY = 0;
+    int rmax = 0;
 
     my = 216;
     pmsg = m_WriteMsgPage.msgObj;
@@ -876,6 +884,12 @@ void ccThBBSCtrl::ShowMessage()
     int my;
     int startLine;
     ccKanji *kanjiTmp;
+    // the debug info records these; nothing reads them
+    int tx = 0;
+    int ty = 0;
+    int i = 0;
+    int rmin = 0;
+    int rmax = 0;
 
     pth = m_ThreadTbl[m_ThreadPage.index];
     pmsg = pth->m_msgTbl[m_MsgPage.index];
