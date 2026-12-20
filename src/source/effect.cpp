@@ -1576,21 +1576,66 @@ ccEffect *effMeteoFireBall2( float *p, ccChar *t, int atr )
 effSmokeRock
 ================
 */
-#ifdef NON_MATCHING // 001cda30 effSmokeRock__FPfPffiii
-ccEffect *effSmokeRock( float *p, float *r, float v, int n, int c, int  )
+ccEffect *effSmokeRock( float *p, float *r, float v, int, int n, int c )
 {
-    float x;                                 // sp+240
-    int tf;                                  // s2
-    int ts;                                  // s1
-    int i;                                   // s0
-    int rn;                                  // s1
-    float m[4][4];                           // sp+176
-    float a[4];                              // sp+160
-    ccEffect *eff;                           // v0
-    ccParticleGenerator *gp;                 // v0
-    // TODO
+    ccParticleGenerator *gp;
+    ccEffect *eff;
+    float a[4];
+    float m[4][4];
+    int rn;
+    int i;
+    int ts;
+    int tf;
+
+    for ( i = 0; i < n; i++ )
+    {
+        rn = rand() >> 3;
+        a[0] = 0.0f;
+        a[1] = DEG2RAD( ( rn << 8 ) & 0xfc00 );
+        a[2] = DEG2RAD( ( rn & 0xf00 ) + 4096 );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, a );
+        ccVu0ClearVector( a );
+        a[1] = -1.0f;
+        sceVu0ApplyMatrix( a, m, a );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, r );
+        sceVu0ApplyMatrix( a, m, a );
+        eff = effc->NewEffect( ( rn & 15 ) % 3 + 9 );
+        if ( eff )
+        {
+            eff->lifeTime = 90;
+            sceVu0CopyVector( eff->pos, p );
+            sceVu0ScaleVector( eff->speed, a, v * ( ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f ) );
+            eff->velocity = v;
+            eff->rotSpeed[0] = ( rn >> 4 ) & 0xf000;
+            eff->rotSpeed[2] = ( rn >> 8 ) & 0xf000;
+            tf = -1;
+            switch ( c )
+            {
+            case 0:
+                ts = 189;
+                break;
+            case -1:
+            default:
+                ts = 85;
+                tf = 86;
+                break;
+            }
+            ( (ccClump *)eff->effPtr )->SetFogSw( 1 );
+            gp = new ccParticleGenerator( &particleGeneratorTbl[ts], 0, 0, 0, 0 );
+            gp->SyncPos( eff->pos );
+            startParticleGenerator( gp );
+            if ( tf > 0 )
+            {
+                gp = new ccParticleGenerator( &particleGeneratorTbl[tf], 0, 0, 0, 0 );
+                gp->SyncPos( eff->pos );
+                startParticleGenerator( gp );
+            }
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
