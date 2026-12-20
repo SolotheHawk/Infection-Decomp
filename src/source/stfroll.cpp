@@ -504,6 +504,7 @@ void ccThStaffRollCtrl::_Fix()
     ccMask *maskBG;
     float t;
     float bgt;
+    int allOut = 0; // the debug info records it; nothing reads it
 
     line = m_lineTbl;
     t = m_transparency;
