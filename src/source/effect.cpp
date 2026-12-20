@@ -1257,12 +1257,46 @@ ccEffect *effHeal( ccChar *target, int level )
 effFlareRing
 ================
 */
-#ifdef NON_MATCHING // 001ccec0 effFlareRing__FPfi
+#ifdef NON_MATCHING // 001ccec0 effFlareRing__FPfi MATCH-PENDING: R17, byte-exact only with a dead store of eff before the helper (retail zeroes the result register ahead of the effc load)
 ccEffect *effFlareRing( float *pos, int col )
 {
-    int clt;                                 // s0
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    int clt;
+
+    eff = 0;
+    eff = effc->NewEffect( 7 );
+    if ( eff )
+    {
+        eff->lifeTime = 15;
+        sceVu0CopyVector( eff->pos, pos );
+        if ( col > 0 && col < 7 )
+        {
+            ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+            switch ( col )
+            {
+            case 1:
+                clt = 191;
+                break;
+            case 2:
+                clt = 192;
+                break;
+            case 3:
+                clt = 193;
+                break;
+            case 4:
+                clt = 194;
+                break;
+            case 5:
+                clt = 195;
+                break;
+            case 6:
+                clt = 196;
+                break;
+            }
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( clt ), (ccClutChunk *)ccParticleAdrs( 190 ) );
+        }
+    }
+    return eff;
 }
 #endif
 
@@ -1271,12 +1305,46 @@ ccEffect *effFlareRing( float *pos, int col )
 effHugeFlareRing
 ================
 */
-#ifdef NON_MATCHING // 001cd050 effHugeFlareRing__FPfi
+#ifdef NON_MATCHING // 001cd050 effHugeFlareRing__FPfi MATCH-PENDING: R17, byte-exact only with a dead store of eff before the helper (retail zeroes the result register ahead of the effc load)
 ccEffect *effHugeFlareRing( float *pos, int col )
 {
-    int clt;                                 // s0
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    int clt;
+
+    eff = 0;
+    eff = effc->NewEffect( 171 );
+    if ( eff )
+    {
+        eff->lifeTime = 20;
+        sceVu0CopyVector( eff->pos, pos );
+        if ( col > 0 && col < 7 )
+        {
+            ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+            switch ( col )
+            {
+            case 1:
+                clt = 191;
+                break;
+            case 2:
+                clt = 192;
+                break;
+            case 3:
+                clt = 193;
+                break;
+            case 4:
+                clt = 194;
+                break;
+            case 5:
+                clt = 195;
+                break;
+            case 6:
+                clt = 196;
+                break;
+            }
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( clt ), (ccClutChunk *)ccParticleAdrs( 190 ) );
+        }
+    }
+    return eff;
 }
 #endif
 
