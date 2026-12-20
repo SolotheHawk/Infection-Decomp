@@ -1721,12 +1721,24 @@ ccEffect *effTransfer( ccChar *t )
 effWarpTransfer
 ================
 */
-#ifdef NON_MATCHING // 001ce120 effWarpTransfer__FP6ccChar
+#ifdef NON_MATCHING // 001ce120 effWarpTransfer__FP6ccChar MATCH-PENDING: R17, byte-exact only with a dead store of eff before the helper (retail zeroes the result register ahead of the effc load)
 ccEffect *effWarpTransfer( ccChar *t )
 {
-    float p[4];                              // sp+48
-    ccEffect *eff;                           // v0
-    // TODO
+    float p[4];
+    ccEffect *eff;
+
+    eff = 0;
+    eff = effc->NewEffect( -25 );
+    if ( eff )
+    {
+        eff->targetPtr = t;
+        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        eff->lifeTime = 2;
+        eff->temp[0].f = 20.0f + t->base->height;
+        sceVu0CopyVector( p, t->pos );
+        ccSeOn3D( 76, p );
+    }
+    return eff;
 }
 #endif
 
@@ -1735,13 +1747,19 @@ ccEffect *effWarpTransfer( ccChar *t )
 effTransferStr
 ================
 */
-#ifdef NON_MATCHING // 001ce220 effTransferStr__FPffP7ccLayer
 ccEffect *effTransferStr( float *pos, float offZ, ccLayer *layerPtr )
 {
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+
+    eff = effcStr->NewEffectStr( -2, layerPtr );
+    if ( eff )
+    {
+        eff->lifeTime = 50;
+        sceVu0CopyVector( eff->pos, pos );
+        eff->offset[2] = offZ;
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
