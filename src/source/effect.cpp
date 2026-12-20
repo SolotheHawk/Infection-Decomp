@@ -3036,16 +3036,90 @@ ccEffect *effSummonsElement( float *p, float ofs, float dd, int atr, int sp )
 effSummonsShockWave
 ================
 */
-#ifdef NON_MATCHING // 001d1f10 effSummonsShockWave__FPfii
 ccEffect *effSummonsShockWave( float *p, int atr, int lvl )
 {
-    int p2;                                  // s1
-    int p1;                                  // v0
-    int i;                                   // s0
-    ccEffect *eff;                           // v0
-    // TODO
+    ccEffect *eff;
+    int i;
+    int p1;
+    int p2;
+
+    for ( i = 0; i < 3; i++ )
+    {
+        eff = effc->NewEffect( 64 );
+        if ( eff )
+        {
+            eff->lifeTime = 20;
+            switch ( atr )
+            {
+            case 4:
+                p2 = 223;
+                break;
+            case 8:
+                p2 = 0;
+                break;
+            case 16:
+                p2 = 218;
+                break;
+            case 32:
+                p2 = 220;
+                break;
+            case 64:
+                p2 = 219;
+                break;
+            case 128:
+                p2 = 221;
+                break;
+            default:
+                p2 = 222;
+                break;
+            }
+            eff->param = i;
+            eff->level = lvl;
+            sceVu0CopyVector( eff->pos, p );
+            if ( p2 )
+            {
+                ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+                ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 217 ) );
+            }
+        }
+    }
+    eff = effc->NewEffect( 65 );
+    if ( eff )
+    {
+        eff->lifeTime = 40;
+        switch ( atr )
+        {
+        case 4:
+            p2 = 216;
+            break;
+        case 8:
+            p2 = 0;
+            break;
+        case 16:
+            p2 = 211;
+            break;
+        case 32:
+            p2 = 213;
+            break;
+        case 64:
+            p2 = 212;
+            break;
+        case 128:
+            p2 = 214;
+            break;
+        default:
+            p2 = 215;
+            break;
+        }
+        sceVu0CopyVector( eff->pos, p );
+        if ( p2 )
+        {
+            ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 210 ) );
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
