@@ -1,4 +1,4 @@
-// effect.cpp -- TODO: one-line purpose
+// effect.cpp -- effect table, per-effect Main dispatch and the effect spawn helpers
 
 #include "source/effect.h"
 #include <math.h>
@@ -22,6 +22,11 @@
 #include "source/sndlib.h"
 #include "source/skill.h"
 #include "source/player.h"
+#include "source/menu.h"
+
+// math.h lacks these two (orchestrator-owned header)
+extern "C" float acosf( float x );
+extern "C" float asinf( float x );
 
 // Unit-private scratch type of Main and MainStr (one name, several layouts across units).
 static float oneVector[4] = { 1.0f, 1.0f, 1.0f, 0.0f };
@@ -37,6 +42,8 @@ static ccStream *effTCDrillCcs;
 static ccEffectCtrl *effc;
 static ccEffectCtrl *effcStr;
 static float effIV = -4.0f;
+static float effSR = 0.8f;
+static float panelCamDist = 1000.0f;
 
 ccParticleForceField ccpfSmoke1;
 ccParticleForceField ccpfSmoke2;
@@ -143,7 +150,7 @@ void ccSetQuaternion( float *q, float *v, float w )
 ccQuaternionToMatrix
 ================
 */
-#ifdef NON_MATCHING // 001c2cf0 ccQuaternionToMatrix__FPA4_fPf
+#ifdef NON_MATCHING // 001c2cf0 ccQuaternionToMatrix__FPA4_fPf OPEN: 67 of 91 words, register/schedule: retail inlines it into ccEffect::Main and its out-of-line copy keeps a different float allocation; STALL
 void ccQuaternionToMatrix( float (*m)[4], float *q )
 {
     float norm;                              // $f1
@@ -619,318 +626,2701 @@ void ccEffect::InitEffect( int effectID, int sw )
     }
 }
 
+// invented name: the rotation axis of quaternion q (retail inlines it in ccEffect::Main)
+static inline void ccGetQuaternionAxis( float *v, float *q )
+{
+    float t[4];
+
+    sceVu0ScaleVectorXYZ( t, q, 1.0f / sinf( acosf( q[3] ) ) );
+    t[3] = 1.0f;
+    sceVu0CopyVector( v, t );
+}
+
+// invented name: the quaternion that turns direction a onto direction b (retail inlines it in ccEffect::Main)
+static inline void ccSetQuaternionFromVectors( float *q, float *a, float *b )
+{
+    float t[4];
+    float dot;
+    float n;
+    float k;
+
+    ccVu0ClearVector( q );
+    sceVu0OuterProduct( t, a, b );
+    dot = sceVu0InnerProduct( a, b );
+    n = sqrtf( ( dot + 1.0f ) * 2.0f );
+    if ( n == 0.0f )
+    {
+        q[2] = 1.0f;
+        ccSetQuaternion( q, q, DEG2RAD( 0x7fff ) );
+    }
+    else
+    {
+        k = 1.0f / n;
+        q[0] = t[0] * k;
+        q[1] = t[1] * k;
+        q[2] = t[2] * k;
+        q[3] = n * 0.5f;
+    }
+}
+
 /*
 ================
 ccEffect::Main
 ================
 */
-#ifdef NON_MATCHING // 001c3e10 Main__8ccEffectFv
+#ifdef NON_MATCHING // 001c3e10 Main__8ccEffectFv OPEN: 7966 of 8363 words, inline/call set: size 0x8074 vs 0x82ac, ccQuaternionToMatrix is not inlined, ccLandHitCheck2/effDarkSmoke/effSkillExecCircle/RAD2DEG calls sit at other statement positions, frame 1776 vs 1808
 void ccEffect::Main()
 {
-    float op[4];                             // sp+1408
-    ccParticleGenerator *gp;                 // s0
-    int damageTime;                          // s1
-    int countTime;                           // s0
-    int animTime;                            // v1
-    int startTime;                           // v1
-    int fadeOutTime;                         // v0
-    int fadeInTime;                          // v0
-    ccEffect *ep;                            // a0
-    int b;                                   // s1
-    int a;                                   // s0
-    ccParticle *p;                           // s2
-    float mat[4][4];                         // sp+1344
-    float fc[4];                             // sp+1328
-    float f;                                 // $f20
-    int n;                                   // s1
-    int i;                                   // s0
-    // float p[4];                              // sp+1312 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    // float p[4];                              // sp+1296 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // v0 (listed again: an inner block's local of the same name)
-    // int b;                                   // s1 (listed again: an inner block's local of the same name)
-    // int a;                                   // s0 (listed again: an inner block's local of the same name)
-    int td;                                  // v0
-    float c;                                 // $f1
-    float rr;                                // $f20
-    int maxTbl[4];                           // sp+1280
-    int maxFragmentTbl[4];                   // sp+1264
-    int *sw;                                 // s0
-    float sp[4];                             // sp+1248
-    float dd;                                // $f20
-    ccThunderBoltElement *bep;               // v0
-    ccEffTimeTbl *ttp;                       // s1
-    ccEffect2 *eff2;                         // v0
-    float tp[4];                             // sp+1232
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    // int b;                                   // s1 (listed again: an inner block's local of the same name)
-    // int a;                                   // s0 (listed again: an inner block's local of the same name)
-    // int sw;                                  // v0 (listed again: an inner block's local of the same name)
-    short FADE_TIME;                         // s0
-    float DELAY;                             // $f20
-    float zz;                                // sp+1808
-    float pp[4];                             // sp+1216
-    // short FADE_TIME;                         // s0 (listed again: an inner block's local of the same name)
-    // float DELAY;                             // $f20 (listed again: an inner block's local of the same name)
-    // float zz;                                // sp+1808 (listed again: an inner block's local of the same name)
-    // short FADE_TIME;                         // s0 (listed again: an inner block's local of the same name)
-    // float DELAY;                             // $f20 (listed again: an inner block's local of the same name)
-    // float zz;                                // sp+1808 (listed again: an inner block's local of the same name)
-    float pos[4];                            // sp+1200
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    float sc;                                // $f21
-    float r;                                 // $f20
-    int rn;                                  // s0
-    // float a[4];                              // sp+1184 (listed again: an inner block's local of the same name)
-    // float sp[4];                             // sp+1168 (listed again: an inner block's local of the same name)
-    float m[4][4];                           // sp+1104
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    int pgt4[3];                             // sp+1784
-    int pgt3[3];                             // sp+1768
-    int pgt2[3];                             // sp+1752
-    int pgt1[3];                             // sp+1736
-    // float pp[4];                             // sp+1088 (listed again: an inner block's local of the same name)
-    // float pp[4];                             // sp+1072 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    // float pp[4];                             // sp+1056 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // a0 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // v1 (listed again: an inner block's local of the same name)
-    // float pp[4];                             // sp+1040 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    // ccThunderBoltElement *bep;               // v0 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    // ccEffect2 *eff2;                         // v0 (listed again: an inner block's local of the same name)
-    // float tp[4];                             // sp+1024 (listed again: an inner block's local of the same name)
-    int rc;                                  // s0
-    int sr;                                  // s0
-    float rp[4];                             // sp+1008
-    // float tp[4];                             // sp+992 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    // short FADE_TIME;                         // s0 (listed again: an inner block's local of the same name)
-    // float DELAY;                             // $f20 (listed again: an inner block's local of the same name)
-    // float zz;                                // sp+1808 (listed again: an inner block's local of the same name)
-    // short FADE_TIME;                         // s0 (listed again: an inner block's local of the same name)
-    // float DELAY;                             // $f20 (listed again: an inner block's local of the same name)
-    // short FADE_TIME;                         // s0 (listed again: an inner block's local of the same name)
-    // float DELAY;                             // $f20 (listed again: an inner block's local of the same name)
-    // float zz;                                // sp+1808 (listed again: an inner block's local of the same name)
-    short sd;                                // v0
-    float d;                                 // sp+1808
-    // float r;                                 // sp+1808 (listed again: an inner block's local of the same name)
-    // float op[4];                             // sp+976 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    float rd;                                // $f24
-    float t;                                 // $f2
-    float v;                                 // $f23
-    // short sd;                                // v0 (listed again: an inner block's local of the same name)
-    float oz;                                // $f23
-    float df;                                // sp+1808
-    // float rd;                                // $f24 (listed again: an inner block's local of the same name)
-    // short sd;                                // v0 (listed again: an inner block's local of the same name)
-    // float sp[4];                             // sp+960 (listed again: an inner block's local of the same name)
-    // float pp[4];                             // sp+944 (listed again: an inner block's local of the same name)
-    // ccParticleGenerator *gp;                 // s0 (listed again: an inner block's local of the same name)
-    float TC_DRILL_RADIUS;                   // sp+1808
-    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
-    // int countTime;                           // v0 (listed again: an inner block's local of the same name)
-    // int animTime;                            // a0 (listed again: an inner block's local of the same name)
-    // int startTime;                           // v1 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
-    // float m[4][4];                           // sp+880 (listed again: an inner block's local of the same name)
-    // float v[4];                              // sp+864 (listed again: an inner block's local of the same name)
-    float q[4];                              // sp+848
-    float deg;                               // sp+1808
-    // unsigned short dd;                       // v1 (listed again: an inner block's local of the same name)
-    float vibrateOffset;                     // $f1
-    int vibrateCycle;                        // v1
-    short os1;                               // s5
-    short os0;                               // s6
-    // int fadeOutTime;                         // s7 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // s6 (listed again: an inner block's local of the same name)
-    int ttt;                                 // s5
-    // float vibrateOffset;                     // $f1 (listed again: an inner block's local of the same name)
-    // int vibrateCycle;                        // v1 (listed again: an inner block's local of the same name)
-    // short os1;                               // s5 (listed again: an inner block's local of the same name)
-    // short os0;                               // s6 (listed again: an inner block's local of the same name)
-    // int startTime;                           // v0 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s7 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // s6 (listed again: an inner block's local of the same name)
-    // int ttt;                                 // s5 (listed again: an inner block's local of the same name)
-    // float vibrateOffset;                     // $f1 (listed again: an inner block's local of the same name)
-    // int vibrateCycle;                        // v1 (listed again: an inner block's local of the same name)
-    // short os1;                               // s5 (listed again: an inner block's local of the same name)
-    // short os0;                               // s6 (listed again: an inner block's local of the same name)
-    // int startTime;                           // v0 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s7 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // s6 (listed again: an inner block's local of the same name)
-    // int ttt;                                 // s5 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
-    float SY_E;                              // $f4
-    float SY_S;                              // $f3
-    float SXZ_E;                             // sp+1808
-    float SXZ_S;                             // $f2
-    int sxyOutTime;                          // a3
-    int sxyInTime;                           // v0
-    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
-    float SXY_E;                             // $f6
-    float SXY_M;                             // $f5
-    float SXY_S;                             // $f4
-    float SZ_M;                              // $f3
-    float SZ_E;                              // sp+1808
-    float SZ_S;                              // $f2
-    int szOutTime;                           // a3
-    int szInTime;                            // v0
-    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
-    // float SZ_E;                              // $f4 (listed again: an inner block's local of the same name)
-    // float SZ_M;                              // $f3 (listed again: an inner block's local of the same name)
-    // float SZ_S;                              // $f2 (listed again: an inner block's local of the same name)
-    float SXY;                               // sp+1808
-    // float sp[4];                             // sp+832 (listed again: an inner block's local of the same name)
-    // int *sw;                                 // v1 (listed again: an inner block's local of the same name)
-    int downTime;                            // s5
-    // int fadeOutTime;                         // s6 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // s6 (listed again: an inner block's local of the same name)
-    // short d;                                 // v0 (listed again: an inner block's local of the same name)
-    // float r;                                 // $f23 (listed again: an inner block's local of the same name)
-    short ROT_Z[4];                          // sp+1728
-    float TRANS_Z[4][4];                     // sp+768
-    // float SZ_E[4][4];                        // sp+704 (listed again: an inner block's local of the same name)
-    // float SZ_S[4][4];                        // sp+640 (listed again: an inner block's local of the same name)
-    // float SXY_E[4][4];                       // sp+576 (listed again: an inner block's local of the same name)
-    // float SXY_S[4][4];                       // sp+512 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s7 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // fp (listed again: an inner block's local of the same name)
-    int anmTime;                             // s6
-    int anmCnt;                              // s5
-    // short ROT_Z[2];                          // sp+1804 (listed again: an inner block's local of the same name)
-    // float TRANS_Z[2][4];                     // sp+480 (listed again: an inner block's local of the same name)
-    // float SZ_E[2][4];                        // sp+448 (listed again: an inner block's local of the same name)
-    // float SZ_S[2][4];                        // sp+416 (listed again: an inner block's local of the same name)
-    // float SXY_E[2][4];                       // sp+384 (listed again: an inner block's local of the same name)
-    // float SXY_S[2][4];                       // sp+352 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s7 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // fp (listed again: an inner block's local of the same name)
-    // int anmTime;                             // s6 (listed again: an inner block's local of the same name)
-    // int anmCnt;                              // s5 (listed again: an inner block's local of the same name)
-    // short ROT_Z;                             // s6 (listed again: an inner block's local of the same name)
-    // float SZ_E[4];                           // sp+336 (listed again: an inner block's local of the same name)
-    // float SZ_S[4];                           // sp+320 (listed again: an inner block's local of the same name)
-    // float SXY_E[4];                          // sp+304 (listed again: an inner block's local of the same name)
-    // float SXY_S[4];                          // sp+288 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s7 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // fp (listed again: an inner block's local of the same name)
-    // int anmTime;                             // s5 (listed again: an inner block's local of the same name)
-    // int fadeOutTime[2];                      // sp+1720 (listed again: an inner block's local of the same name)
-    // int fadeInTime[2];                       // sp+1712 (listed again: an inner block's local of the same name)
-    float SXYZ_E[2];                         // sp+1704
-    float SXYZ_S[2];                         // sp+1696
-    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
-    // float SZ_E[2];                           // sp+1688 (listed again: an inner block's local of the same name)
-    // float SZ_S[2];                           // sp+1680 (listed again: an inner block's local of the same name)
-    // float SXY_E[2];                          // sp+1672 (listed again: an inner block's local of the same name)
-    // float SXY_S[2];                          // sp+1664 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
-    // float SXY_E[2];                          // sp+1656 (listed again: an inner block's local of the same name)
-    // float SXY_S[2];                          // sp+1648 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
-    // float SXYZ_E[2];                         // sp+1640 (listed again: an inner block's local of the same name)
-    // float SXYZ_S[2];                         // sp+1632 (listed again: an inner block's local of the same name)
-    // short ROT_Z[2];                          // sp+1800 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
-    // float SZ_E[2];                           // sp+1624 (listed again: an inner block's local of the same name)
-    // float SZ_M[2];                           // sp+1616 (listed again: an inner block's local of the same name)
-    // float SZ_S[2];                           // sp+1608 (listed again: an inner block's local of the same name)
-    // float SXY_E[2];                          // sp+1600 (listed again: an inner block's local of the same name)
-    // float SXY_S[2];                          // sp+1592 (listed again: an inner block's local of the same name)
-    // short ROT_Z[2];                          // sp+1796 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
-    // float SZ_E[2];                           // sp+1584 (listed again: an inner block's local of the same name)
-    // float SZ_S[2];                           // sp+1576 (listed again: an inner block's local of the same name)
-    // float SXY_E[2];                          // sp+1568 (listed again: an inner block's local of the same name)
-    // float SXY_S[2];                          // sp+1560 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
-    // float SZ_E;                              // $f3 (listed again: an inner block's local of the same name)
-    // float SZ_S;                              // sp+1808 (listed again: an inner block's local of the same name)
-    // float SXY_E;                             // sp+1808 (listed again: an inner block's local of the same name)
-    // float SXY_S;                             // $f2 (listed again: an inner block's local of the same name)
-    // float t;                                 // sp+1808 (listed again: an inner block's local of the same name)
-    float sz_lim;                            // $f3
-    float sxy_lim;                           // $f7
-    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // s6 (listed again: an inner block's local of the same name)
-    // float SZ_E;                              // $f6 (listed again: an inner block's local of the same name)
-    // float SZ_S;                              // $f5 (listed again: an inner block's local of the same name)
-    // float SXY_E;                             // $f1 (listed again: an inner block's local of the same name)
-    // float SXY_S;                             // $f4 (listed again: an inner block's local of the same name)
-    // float sz_lim;                            // $f3 (listed again: an inner block's local of the same name)
-    // float sxy_lim;                           // $f6 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // s6 (listed again: an inner block's local of the same name)
-    // float SZ_E[3];                           // sp+1544 (listed again: an inner block's local of the same name)
-    // float SZ_S[3];                           // sp+1528 (listed again: an inner block's local of the same name)
-    // float SXY_E[3];                          // sp+1512 (listed again: an inner block's local of the same name)
-    // float SXY_S[3];                          // sp+1496 (listed again: an inner block's local of the same name)
-    int rotStopTime;                         // v1
-    int liftTime;                            // s5
-    // int fadeOutTime;                         // s6 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // s6 (listed again: an inner block's local of the same name)
-    // float SZ_E;                              // sp+1808 (listed again: an inner block's local of the same name)
-    // float SZ_S;                              // $f2 (listed again: an inner block's local of the same name)
-    // float SXY;                               // sp+1808 (listed again: an inner block's local of the same name)
-    int atr;                                 // s5
-    float mm[4][4];                          // sp+224
-    // float pp[4];                             // sp+208 (listed again: an inner block's local of the same name)
-    // float t;                                 // sp+1808 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s7 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // fp (listed again: an inner block's local of the same name)
-    int WAIT;                                // a0
-    int STOP;                                // v1
-    int LIFTUP;                              // s6
-    // float sc;                                // $f2 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
-    // float sc;                                // sp+1808 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
-    float zoomRate2;                         // $f3
-    float zoomRate;                          // $f2
-    // float sc;                                // sp+1808 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s5 (listed again: an inner block's local of the same name)
-    // float zoomRate2;                         // $f3 (listed again: an inner block's local of the same name)
-    // float zoomRate;                          // $f2 (listed again: an inner block's local of the same name)
-    // float sc;                                // sp+1808 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // s6 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // s5 (listed again: an inner block's local of the same name)
-    int zoomTime;                            // v0
-    float zoomStart;                         // $f2
-    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
-    // int fadeOutTime;                         // v0 (listed again: an inner block's local of the same name)
-    // int fadeInTime;                          // v0 (listed again: an inner block's local of the same name)
-    float DISP_FC;                           // $f22
-    float RANGE_T;                           // $f21
-    float NO_DISP_FC;                        // $f20
-    ccClump *clump;                          // s2
-    ccEff *tex;                              // s1
-    ccAnm *anm;                              // s0
-    S *s;                                    // v0
-    // TODO
+    S *s;
+    ccAnm *anm;
+    ccEff *tex;
+    ccClump *clump;
+    float NO_DISP_FC;
+    float RANGE_T;
+    float DISP_FC;
+
+    anm = 0;
+    tex = 0;
+    clump = 0;
+    NO_DISP_FC = 7000.0f;
+    RANGE_T = 2000.0f;
+    DISP_FC = NO_DISP_FC - RANGE_T;
+    if ( id >= 0 )
+    {
+        switch ( effectTbl[id].type )
+        {
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            tex = (ccEff *)effPtr;
+            break;
+        case 1:
+            anm = (ccAnm *)effPtr;
+            break;
+        case 0:
+            clump = (ccClump *)effPtr;
+            break;
+        }
+    }
+    if ( endFlag == 1 )
+    {
+        status = 0;
+        if ( anm )
+        {
+            delete anm;
+        }
+        if ( tex )
+        {
+            delete tex;
+        }
+        if ( clump )
+        {
+            delete clump;
+        }
+        effPtr = 0;
+        return;
+    }
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    s->tt = 1.0f;
+    if ( posPtr )
+    {
+        sceVu0CopyVector( pos, *posPtr );
+    }
+    if ( rotPtr )
+    {
+        sceVu0CopyVector( rot, *rotPtr );
+    }
+    if ( linkPtr )
+    {
+        sceVu0CopyVector( pos, linkPtr->pos );
+        sceVu0CopyVector( rot, linkPtr->rot );
+    }
+    switch ( id )
+    {
+    case -15:
+    case 9:
+    case 10:
+    case 11:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+    case 42:
+    case 43:
+    case 44:
+    case 45:
+    case 46:
+    case 47:
+    case 48:
+    case 49:
+    case 50:
+    case 51:
+    case 52:
+    case 53:
+    case 54:
+    case 55:
+    case 66:
+    case 67:
+    case 68:
+    case 69:
+    case 70:
+    case 71:
+    case 72:
+    case 73:
+    case 74:
+    case 75:
+    case 76:
+    case 77:
+    case 78:
+    case 114:
+    case 115:
+    case 116:
+    case 117:
+    case 118:
+    case 119:
+    case 120:
+    case 121:
+    case 122:
+    case 123:
+    case 124:
+    case 125:
+    case 126:
+    case 127:
+    case 128:
+    case 129:
+    case 134:
+    case 135:
+    case 136:
+    case 137:
+    case 138:
+    case 139:
+    case 140:
+    case 141:
+    case 142:
+    case 143:
+    case 144:
+    case 145:
+    case 146:
+    case 147:
+    case 148:
+    case 149:
+    case 155:
+    case 156:
+    case 157:
+    case 158:
+    case 159:
+    case 160:
+    case 161:
+    case 162:
+    case 163:
+        rot[0] = DEG2RAD( rotSpeed[0] + RAD2DEG( rot[0] ) );
+        rot[2] = DEG2RAD( rotSpeed[2] + RAD2DEG( rot[2] ) );
+        sceVu0AddVector( pos, pos, speed );
+        if ( ( flags & 3 ) != 3 && pos[2] < -500.0f )
+        {
+            flags |= 3;
+            age = cnt = 80;
+        }
+        pos[3] = 1.0f;
+        if ( !( flags & 1 ) )
+        {
+            speed[2] -= 2.0f;
+        }
+        break;
+    case 5:
+        FadeInOut( 10, 3, lifeTime );
+        if ( linkPtr )
+        {
+            sceVu0CopyVector( pos, linkPtr->pos );
+            sceVu0CopyVector( rot, linkPtr->rot );
+            flags = linkPtr->flags;
+            if ( flags == 0 )
+            {
+                age = cnt = linkPtr->cnt;
+            }
+        }
+        break;
+    case 0:
+    case 6:
+    case 87:
+    case 88:
+        FadeInOut( 10, 3, lifeTime );
+        if ( id != 88 )
+        {
+            rot[1] = DEG2RAD( RAD2DEG( rot[1] ) + 0x400 );
+        }
+        if ( ccCheckTarget( targetPtr ) )
+        {
+            sceVu0CopyVector( posT, targetPtr->pos );
+        }
+        sceVu0AddVector( pos, posT, offset );
+        pos[2] = offset[2];
+        pos[3] = 1.0f;
+        break;
+    case 3:
+        if ( cnt < 10 )
+        {
+            sceVu0ScaleVector( scale, oneVector, (float)cnt * 0.9f / 10.0f + 0.1f );
+        }
+        else if ( cnt == 10 )
+        {
+            sceVu0CopyVector( scale, oneVector );
+        }
+        FadeInOut( 10, 5, lifeTime );
+        sceVu0CopyVector( pos, targetPtr->pos );
+        pos[2] += offset[2];
+        break;
+    case 7:
+        sceVu0ScaleVector( scale, oneVector, cnt * ( 0.9f - cnt * 0.03f ) + 1.0f );
+        FadeOut( 10, lifeTime );
+        break;
+    case 171:
+        sceVu0ScaleVector( scale, oneVector, cnt * ( 2.9f - cnt * 0.03f ) + 1.0f );
+        FadeOut( 10, lifeTime );
+        break;
+    case 172:
+        temp[1].f += ( temp[0].f - temp[1].f ) * 0.3f;
+        sceVu0ScaleVector( scale, oneVector, temp[1].f );
+        FadeOut( 6, lifeTime );
+        break;
+    case 29:
+    case 30:
+    case 31:
+    case 32:
+    case 33:
+    case 34:
+    case 35:
+    case 36:
+    case 37:
+    case 38:
+    case 39:
+    case 40:
+    case 41:
+        {
+            int LIFTUP = 14;
+            int STOP = 17;
+            int WAIT = 27;
+            int fadeInTime = 6;
+            int fadeOutTime = 55;
+            float t;
+            sceVu0FVECTOR pp;
+            sceVu0FMATRIX mm;
+            int atr;
+
+            if ( cnt == 0 )
+            {
+                offset[3] = -500.0f;
+                speed[0] = 45.0f;
+            }
+            else if ( cnt < LIFTUP )
+            {
+                t = speed[0];
+                speed[0] = t - 1.1f;
+                offset[3] = offset[3] + t - 1.1f;
+            }
+            else if ( cnt < STOP )
+            {
+                t = speed[0];
+                speed[0] = t * -0.5f;
+                offset[3] = offset[3] + t * -0.5f;
+            }
+            else if ( cnt < WAIT )
+            {
+                speed[0] = -10.0f;
+            }
+            else
+            {
+                offset[3] = offset[3] + speed[0];
+            }
+            sceVu0UnitMatrix( mm );
+            sceVu0RotMatrix( mm, mm, rot );
+            ccVu0ClearVector( pp );
+            pp[2] = offset[3];
+            sceVu0ApplyMatrix( pp, mm, pp );
+            sceVu0AddVector( pos, offset, pp );
+            pos[3] = 1.0f;
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+            if ( cnt == LIFTUP )
+            {
+                switch ( id )
+                {
+                case 29:
+                case 30:
+                case 31:
+                case 32:
+                    atr = 0;
+                    break;
+                case 33:
+                case 34:
+                case 35:
+                case 36:
+                    atr = 1;
+                    break;
+                case 37:
+                case 38:
+                case 39:
+                case 40:
+                    atr = 2;
+                    break;
+                case 41:
+                    atr = 3;
+                    break;
+                }
+                ccVu0ClearVector( pp );
+                pp[0] = DEG2RAD( -0x4000 );
+                effUpheavalFragment( pos, pp, 40.0f, 6, atr );
+                ccVu0ClearVector( pp );
+                pp[0] = DEG2RAD( -0x4000 );
+                effUpheavalFlash( pos, pp, 40.0f, 6, atr );
+            }
+        }
+        break;
+    case 56:
+        {
+            float SXY = 2.6f;
+            float SZ_S = 0.5f;
+            float SZ_E = 2.2f;
+            int fadeInTime = 3;
+            int fadeOutTime = 5;
+
+            scale[0] = scale[1] = SXY;
+            scale[2] = SZ_S + cnt * ( ( SZ_E - SZ_S ) / lifeTime );
+            rot[2] = DEG2RAD( RAD2DEG( rot[2] ) + 0x333 );
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 57:
+    case 58:
+    case 59:
+    case 60:
+    case 61:
+    case 62:
+    case 63:
+    case 164:
+    case 165:
+        {
+            int fadeInTime = 10;
+            int fadeOutTime = 15;
+            int liftTime = 10;
+            int rotStopTime = 20;
+
+            if ( cnt < rotStopTime )
+            {
+                rot[2] = DEG2RAD( rotSpeed[2] + ( ( rotStopTime - cnt ) * 0x8000 ) / rotStopTime );
+            }
+            else
+            {
+                rot[2] = DEG2RAD( rotSpeed[2] );
+            }
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+            if ( cnt < liftTime )
+            {
+                pos[2] = offset[0] + ( offset[1] * cnt ) / 10.0f;
+            }
+            else
+            {
+                pos[2] = offset[0] + offset[1];
+            }
+        }
+        break;
+    case 64:
+        {
+            float SXY_S[3] = { 2.2f, 3.0f, 3.8f };
+            float SXY_E[3] = { 3.0f, 6.0f, 9.0f };
+            float SZ_S[3] = { 0.6f, 0.5f, 0.4f };
+            float SZ_E[3] = { 8.0f, 7.0f, 6.0f };
+            int fadeInTime = 5;
+            int fadeOutTime = 10;
+            float sxy_lim;
+            float sz_lim;
+
+            sxy_lim = SXY_S[param] + ( level * ( SXY_E[param] - SXY_S[param] ) ) / 5.0f;
+            sz_lim = SZ_S[param] + ( level * ( SZ_E[param] - SZ_S[param] ) ) / 5.0f;
+            scale[0] = SXY_S[param] + cnt * ( ( SXY_E[param] - SXY_S[param] ) / lifeTime );
+            if ( sxy_lim < scale[0] )
+            {
+                scale[0] = sxy_lim;
+            }
+            scale[1] = scale[0];
+            scale[2] = SZ_S[param] + cnt * ( ( SZ_E[param] - SZ_S[param] ) / lifeTime );
+            if ( sz_lim < scale[2] )
+            {
+                scale[2] = sz_lim;
+            }
+            if ( param == 1 )
+            {
+                rot[2] = DEG2RAD( RAD2DEG( rot[2] ) - 0x333 );
+            }
+            else
+            {
+                rot[2] = DEG2RAD( RAD2DEG( rot[2] ) + 0x333 );
+            }
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 65:
+        {
+            int fadeInTime = 5;
+            int fadeOutTime = 10;
+            float sxy_lim;
+            float sz_lim;
+
+            sxy_lim = ( level * 1.7f ) / 5.0f + 0.5f;
+            sz_lim = ( level * 9.0f ) / 5.0f + 0.0f;
+            scale[0] = cnt * ( 1.7f / lifeTime ) + 0.5f;
+            if ( sxy_lim < scale[0] )
+            {
+                scale[0] = sxy_lim;
+            }
+            scale[1] = scale[0];
+            scale[2] = cnt * ( 9.0f / lifeTime ) + 0.0f;
+            if ( sz_lim < scale[2] )
+            {
+                scale[2] = sz_lim;
+            }
+            rot[2] = DEG2RAD( RAD2DEG( rot[2] ) + 0x333 );
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 79:
+        {
+            int fadeInTime = 5;
+            int fadeOutTime = 5;
+
+            scale[1] = scale[0] = cnt * ( 2.3f / lifeTime ) + 0.5f;
+            scale[2] = cnt * ( 1.0f / lifeTime ) + 0.5f;
+            rot[2] = DEG2RAD( RAD2DEG( rot[2] ) + 0x444 );
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 80:
+        {
+            float SXY_S[2] = { 1.0f, 1.0f };
+            float SXY_E[2] = { 2.8f, 3.6f };
+            float SZ_S[2] = { 1.0f, 1.0f };
+            float SZ_E[2] = { 2.1f, 2.3f };
+            int fadeInTime = 5;
+            int fadeOutTime = 5;
+            short ROT_Z[2] = { -2184, 2184 };
+
+            scale[1] = scale[0] = SXY_S[param] + cnt * ( ( SXY_E[param] - SXY_S[param] ) / lifeTime );
+            scale[2] = SZ_S[param] + cnt * ( ( SZ_E[param] - SZ_S[param] ) / lifeTime );
+            rot[2] = DEG2RAD( ROT_Z[param] + RAD2DEG( rot[2] ) );
+            if ( param != 0 )
+            {
+                pos[2] += 12.6f;
+            }
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 81:
+        {
+            float SXY_S[2] = { 1.0f, 1.0f };
+            float SXY_E[2] = { 3.0f, 2.0f };
+            float SZ_S[2] = { 1.0f, 1.0f };
+            float SZ_M[2] = { 4.5f, 6.8f };
+            float SZ_E[2] = { 5.3f, 8.9f };
+            int fadeInTime = 5;
+            int fadeOutTime = 5;
+            short ROT_Z[2] = { -1092, 1092 };
+
+            scale[1] = scale[0] = SXY_S[param] + cnt * ( ( SXY_E[param] - SXY_S[param] ) / lifeTime );
+            scale[2] = SZ_S[param] + cnt * ( ( SZ_E[param] - SZ_S[param] ) / lifeTime );
+            rot[2] = DEG2RAD( ROT_Z[param] + RAD2DEG( rot[2] ) );
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 82:
+        {
+            float SXYZ_S[2] = { 0.0f, 2.0f };
+            float SXYZ_E[2] = { 2.0f, 0.0f };
+            int fadeInTime = 2;
+            int fadeOutTime = 15;
+
+            pos[2] += offset[2];
+            scale[2] = scale[1] = scale[0] = SXYZ_S[param] + cnt * ( ( SXYZ_E[param] - SXYZ_S[param] ) / lifeTime );
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 83:
+        {
+            float SXY_S[2] = { 0.5f, 2.5f };
+            float SXY_E[2] = { 2.5f, 0.5f };
+            int fadeInTime = 5;
+            int fadeOutTime = 15;
+
+            scale[1] = scale[0] = SXY_S[param] + cnt * ( ( SXY_E[param] - SXY_S[param] ) / lifeTime );
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 84:
+        {
+            float SXY_S[2] = { 1.0f, 3.0f };
+            float SXY_E[2] = { 3.0f, 1.0f };
+            float SZ_S[2] = { 0.2f, 1.2f };
+            float SZ_E[2] = { 1.2f, 0.2f };
+            int fadeInTime = 5;
+            int fadeOutTime = 15;
+
+            scale[1] = scale[0] = SXY_S[param] + cnt * ( ( SXY_E[param] - SXY_S[param] ) / lifeTime );
+            scale[2] = SZ_S[param] + cnt * ( ( SZ_E[param] - SZ_S[param] ) / lifeTime );
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 85:
+    case 86:
+        {
+            float SXYZ_S[2] = { 0.0f, 2.0f };
+            float SXYZ_E[2] = { 2.0f, 0.0f };
+            int fadeInTime[2] = { 2, 12 };
+            int fadeOutTime[2] = { 15, 2 };
+
+            pos[2] += offset[2];
+            tex->scaleX = tex->scaleY = SXYZ_S[param] + cnt * ( ( SXYZ_E[param] - SXYZ_S[param] ) / lifeTime );
+            FadeInOut( fadeInTime[param], fadeOutTime[param], lifeTime );
+        }
+        break;
+    case 89:
+        {
+            int anmTime = 30;
+            int fadeInTime = 5;
+            int fadeOutTime = 25;
+            float SXY_S[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
+            float SXY_E[4] = { 0.6f, 1.5f, 2.0f, 2.5f };
+            float SZ_S[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
+            float SZ_E[4] = { 0.5625f, 0.625f, 0.6875f, 0.75f };
+            short ROT_Z = 0x222;
+
+            if ( temp[0].i == 0 )
+            {
+                sceVu0AddVector( pos, pos, offset );
+            }
+            else
+            {
+                sceVu0AddVector( pos, posT, offset );
+            }
+            pos[3] = 1.0f;
+            rot[2] = DEG2RAD( RAD2DEG( rot[2] ) + ROT_Z );
+            scale[1] = scale[0] = SXY_S[param] + cnt * ( ( SXY_E[param] - SXY_S[param] ) / anmTime );
+            scale[2] = SZ_S[param] + cnt * ( ( SZ_E[param] - SZ_S[param] ) / anmTime );
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 90:
+        {
+            int anmCnt;
+            int anmTime = 30;
+            int fadeInTime = 5;
+            int fadeOutTime = 25;
+            float SXY_S[2][4] = { { 1.0f, 1.0f, 2.6f, 2.6f }, { 1.0f, 1.0f, 1.0f, 1.0f } };
+            float SXY_E[2][4] = { { 1.55f, 1.55f, 6.06f, 6.06f }, { 1.5f, 1.5f, 6.1f, 6.1f } };
+            float SZ_S[2][4] = { { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f } };
+            float SZ_E[2][4] = { { 3.25f, 5.5f, 7.75f, 10.0f }, { 4.625f, 8.25f, 10.875f, 15.5f } };
+            float TRANS_Z[2][4] = { { 50.0f, 60.0f, 70.0f, 80.0f }, { 93.75f, 112.5f, 131.25f, 150.0f } };
+            short ROT_Z[2] = { 16384, -16384 };
+
+            anmCnt = cnt;
+            if ( anmCnt > anmTime )
+            {
+                anmCnt = anmTime;
+            }
+            if ( temp[0].i == 0 )
+            {
+                sceVu0AddVector( pos, pos, offset );
+            }
+            else
+            {
+                sceVu0AddVector( pos, posT, offset );
+            }
+            pos[2] += ( anmCnt * TRANS_Z[flags][param] ) / anmTime;
+            pos[3] = 1.0f;
+            rot[2] = DEG2RAD( ROT_Z[flags] / anmTime + RAD2DEG( rot[2] ) );
+            scale[1] = scale[0] = SXY_S[flags][param] + cnt * ( ( SXY_E[flags][param] - SXY_S[flags][param] ) / anmTime );
+            scale[2] = SZ_S[flags][param] + cnt * ( ( SZ_E[flags][param] - SZ_S[flags][param] ) / anmTime );
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 91:
+        {
+            int anmCnt;
+            int anmTime = 30;
+            int fadeInTime = 5;
+            int fadeOutTime = 25;
+            float SXY_S[4][4] = { { 0.1f, 0.1f, 1.0f, 1.0f }, { 0.1f, 0.1f, 1.0f, 1.0f }, { 0.1f, 0.1f, 1.0f, 1.0f }, { 0.6f, 0.6f, 1.0f, 1.0f } };
+            float SXY_E[4][4] = { { 0.525f, 0.05f, 6.0f, 8.0f }, { 0.8f, 0.6f, 6.4f, 6.2f }, { 1.05f, 0.524f, 6.0f, 6.0f }, { 1.0f, 0.524f, 7.0f, 7.0f } };
+            float SZ_S[4][4] = { { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f } };
+            float SZ_E[4][4] = { { 1.475f, 1.95f, 2.425f, 2.9f }, { 1.6f, 2.2f, 2.8f, 3.4f }, { 1.875f, 2.75f, 3.625f, 4.5f }, { 1.6f, 2.2f, 2.8f, 3.4f } };
+            float TRANS_Z[4][4] = { { 56.25f, 67.5f, 78.75f, 90.0f }, { 150.0f, 180.0f, 210.0f, 240.0f }, { 250.0f, 300.0f, 350.0f, 400.0f }, { 350.0f, 420.0f, 490.0f, 560.0f } };
+            short ROT_Z[4] = { 16384, -16384, 16384, -16384 };
+
+            anmCnt = cnt;
+            if ( anmCnt > anmTime )
+            {
+                anmCnt = anmTime;
+            }
+            if ( temp[0].i == 0 )
+            {
+                sceVu0AddVector( pos, pos, offset );
+            }
+            else
+            {
+                sceVu0AddVector( pos, posT, offset );
+            }
+            pos[2] += ( anmCnt * TRANS_Z[flags][param] ) / anmTime;
+            pos[3] = 1.0f;
+            rot[2] = DEG2RAD( ROT_Z[flags] / anmTime + RAD2DEG( rot[2] ) );
+            scale[1] = scale[0] = SXY_S[flags][param] + cnt * ( ( SXY_E[flags][param] - SXY_S[flags][param] ) / anmTime );
+            scale[2] = SZ_S[flags][param] + cnt * ( ( SZ_E[flags][param] - SZ_S[flags][param] ) / anmTime );
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 100:
+    case 101:
+        tex->scaleX = tex->scaleY = scale[0];
+        // fall through
+    case 92:
+    case 93:
+    case 94:
+    case 95:
+    case 96:
+    case 97:
+    case 98:
+    case 99:
+        {
+            float r;
+            short d;
+            int fadeInTime = 5;
+            int fadeOutTime = 10;
+
+            velocity += speed[1];
+            d = RAD2DEG( ( speed[0] * speed[3] ) / velocity );
+            rotSpeed[2] += d;
+            r = DEG2RAD( rotSpeed[2] );
+            offset[0] = velocity * cosf( r );
+            offset[1] = velocity * sinf( r );
+            offset[2] += speed[2];
+            sceVu0AddVector( pos, posT, offset );
+            rot[2] = -r;
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 102:
+    case 103:
+    case 104:
+    case 105:
+    case 106:
+    case 107:
+    case 108:
+    case 109:
+    case 110:
+    case 111:
+    case 112:
+        {
+            int fadeInTime = 20;
+            int fadeOutTime = 10;
+            int downTime = 20;
+            int *sw;
+            sceVu0FVECTOR sp;
+
+            sw = (int *)temp[0].i;
+            if ( flags == 0 && *sw != 0 && temp[1].i-- < 0 )
+            {
+                flags = 1;
+                if ( !ccCheckTarget( targetPtr ) )
+                {
+                    ccVu0ZeroVector( speed );
+                }
+                else
+                {
+                    sceVu0CopyVector( sp, targetPtr->pos );
+                    sp[2] += targetPtr->base->height * 0.5f;
+                    sceVu0SubVector( speed, sp, pos );
+                    sceVu0Normalize( speed, speed );
+                }
+            }
+            if ( flags == 0 )
+            {
+                if ( cnt < downTime )
+                {
+                    pos[2] += speed[2];
+                    if ( cnt > 6 )
+                    {
+                        speed[2] *= effSR;
+                    }
+                }
+                else if ( cnt == downTime )
+                {
+                    ccVu0ZeroVector( speed );
+                }
+            }
+            else
+            {
+                velocity += 10.0f;
+                sceVu0ScaleVector( sp, speed, velocity );
+                sceVu0AddVector( pos, pos, sp );
+                pos[3] = 1.0f;
+            }
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 113:
+        {
+            float SXY = 2.6f;
+            float SZ_S = 2.5f;
+            float SZ_M = 2.2f;
+            float SZ_E = 0.5f;
+            int fadeInTime = 5;
+            int fadeOutTime = 0;
+            int szInTime = 5;
+            int szOutTime = 15;
+
+            scale[0] = scale[1] = SXY;
+            if ( cnt < szInTime )
+            {
+                scale[2] = ( cnt * ( SZ_M - SZ_S ) ) / szInTime + SZ_S;
+            }
+            else if ( cnt < lifeTime - szOutTime )
+            {
+                scale[2] = SZ_M;
+            }
+            else
+            {
+                scale[2] = ( ( lifeTime - cnt ) * ( SZ_M - SZ_E ) ) / szOutTime + SZ_E;
+            }
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 130:
+        {
+            float SZ_S = 1.0f;
+            float SZ_E = 0.0f;
+            float SZ_M = 2.3f;
+            float SXY_S = 0.2f;
+            float SXY_M = 1.2f;
+            float SXY_E = 4.0f;
+            int fadeInTime = 5;
+            int fadeOutTime = 5;
+            int sxyInTime = 10;
+            int sxyOutTime = 10;
+
+            if ( cnt < lifeTime - sxyOutTime )
+            {
+                scale[2] = cnt * ( ( SZ_M - SZ_S ) / ( lifeTime - sxyOutTime ) ) + SZ_S;
+            }
+            else
+            {
+                scale[2] = SZ_M - ( sxyOutTime - ( lifeTime - cnt ) ) * ( ( SZ_M - SZ_E ) / sxyOutTime );
+            }
+            if ( cnt < sxyInTime )
+            {
+                scale[0] = ( cnt * ( SXY_M - SXY_S ) ) / sxyInTime + SXY_S;
+            }
+            else if ( cnt < lifeTime - sxyOutTime )
+            {
+                scale[0] = SXY_M;
+            }
+            else
+            {
+                scale[0] = ( ( lifeTime - cnt ) * ( SXY_E - SXY_M ) ) / sxyOutTime + SXY_E;
+            }
+            scale[1] = scale[0];
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 131:
+        {
+            float SXZ_S = 0.5f;
+            float SXZ_E = 2.5f;
+            float SY_S = 0.4f;
+            float SY_E = 2.0f;
+            int fadeOutTime = 8;
+
+            scale[2] = scale[0] = SXZ_S + cnt * ( ( SXZ_E - SXZ_S ) / lifeTime );
+            scale[1] = SY_S + cnt * ( ( SY_E - SY_S ) / lifeTime );
+            FadeOut( fadeOutTime, lifeTime );
+        }
+        break;
+    case 150:
+    case 151:
+    case 152:
+    case 153:
+    case 154:
+        {
+            int ttt;
+            int fadeInTime = 3;
+            int fadeOutTime = 5;
+            int startTime = 3;
+            short os0;
+            short os1;
+            int vibrateCycle = 0x3333;
+            float vibrateOffset = 0.7f;
+
+            if ( cnt < startTime )
+            {
+                tex->scaleX = tex->scaleY = 0.0f;
+            }
+            else
+            {
+                tex->scaleX = tex->scaleY = 2.5f;
+                ttt = cnt - startTime;
+                if ( ttt < 4 )
+                {
+                    FadeIn( fadeInTime, ttt );
+                }
+                else
+                {
+                    FadeOut( fadeOutTime, lifeTime );
+                }
+                sceVu0CopyVector( pos, offset );
+                ccTransPosW2CZW( pos, pos, panelCamDist );
+                os0 = temp[0].s[0];
+                temp[0].i += vibrateCycle;
+                os1 = temp[0].s[0];
+                pos[2] -= velocity * sinf( DEG2RAD( os1 ) );
+                if ( ( os0 >= 0 && os1 < 0 ) || ( os0 < 0 && os1 >= 0 ) )
+                {
+                    velocity *= vibrateOffset;
+                }
+                if ( velocity < 0.5f )
+                {
+                    velocity = 0.0f;
+                }
+            }
+        }
+        break;
+    case 169:
+        {
+            int ttt;
+            int fadeInTime = 3;
+            int fadeOutTime = 5;
+            int startTime = 3;
+            short os0;
+            short os1;
+            int vibrateCycle = 0x3333;
+            float vibrateOffset = 0.7f;
+
+            if ( cnt < startTime )
+            {
+                tex->scaleX = tex->scaleY = 0.0f;
+            }
+            else
+            {
+                tex->scaleX = tex->scaleY = 2.5f;
+                ttt = cnt - startTime;
+                if ( ttt < 4 )
+                {
+                    FadeIn( fadeInTime, ttt );
+                }
+                else
+                {
+                    FadeOut( fadeOutTime, lifeTime );
+                }
+                if ( ccCheckTarget( targetPtr ) )
+                {
+                    sceVu0CopyVector( posT, targetPtr->pos );
+                }
+                sceVu0CopyVector( pos, posT );
+                sceVu0AddVector( pos, pos, offset );
+                pos[3] = 1.0f;
+                ccTransPosW2CZW( pos, pos, panelCamDist );
+                os0 = temp[0].s[0];
+                temp[0].i += vibrateCycle;
+                os1 = temp[0].s[0];
+                pos[2] -= velocity * sinf( DEG2RAD( os1 ) );
+                if ( ( os0 >= 0 && os1 < 0 ) || ( os0 < 0 && os1 >= 0 ) )
+                {
+                    velocity *= vibrateOffset;
+                }
+                if ( velocity < 0.5f )
+                {
+                    velocity = 0.0f;
+                }
+            }
+        }
+        break;
+    case 2:
+        {
+            int ttt;
+            int fadeInTime = 3;
+            int fadeOutTime = 5;
+            short os0;
+            short os1;
+            int vibrateCycle = 0x3333;
+            float vibrateOffset = 0.7f;
+
+            if ( cnt < 50 )
+            {
+                tex->scaleX = tex->scaleY = 0.0f;
+            }
+            else
+            {
+                tex->scaleX = tex->scaleY = 3.0f;
+                ttt = cnt - 50;
+                if ( ttt < 4 )
+                {
+                    FadeIn( fadeInTime, ttt );
+                }
+                else
+                {
+                    FadeOut( fadeOutTime, lifeTime );
+                }
+                if ( ccCheckTarget( targetPtr ) )
+                {
+                    sceVu0CopyVector( posT, targetPtr->pos );
+                }
+                sceVu0CopyVector( pos, posT );
+                pos[2] += temp[1].f;
+                ccTransPosW2CZW( pos, pos, panelCamDist );
+                os0 = temp[0].s[0];
+                temp[0].i += vibrateCycle;
+                os1 = temp[0].s[0];
+                pos[2] -= velocity * sinf( DEG2RAD( os1 ) );
+                if ( ( os0 >= 0 && os1 < 0 ) || ( os0 < 0 && os1 >= 0 ) )
+                {
+                    velocity *= vibrateOffset;
+                }
+                if ( velocity < 0.5f )
+                {
+                    velocity = 0.0f;
+                }
+            }
+        }
+        break;
+    case 132:
+    case 133:
+        if ( age < lifeTime - 1 && ccCheckTarget( targetPtr ) )
+        {
+            unsigned short dd;
+            float deg;
+            sceVu0FVECTOR q;
+            sceVu0FVECTOR v;
+            sceVu0FMATRIX m;
+
+            if ( cnt > 30 )
+            {
+                temp[0].s[0] += 0x30;
+                if ( temp[0].s[0] > 0x4000 )
+                {
+                    temp[0].s[0] = 0x4000;
+                }
+            }
+            if ( cnt < 3 )
+            {
+                sceVu0AddVector( pos, pos, speed );
+                pos[3] = 1.0f;
+                ccTransPosFW2LW( pos, pos );
+            }
+            else
+            {
+                sceVu0CopyVector( v, targetPtr->pos );
+                v[2] += targetPtr->base->height * 0.5f;
+                ccTransPosFW2LW( v, v );
+                ccTransPosFW2LW( q, pos );
+                sceVu0SubVector( v, v, q );
+                if ( sqrtf( sceVu0InnerProduct( v, v ) ) <= targetPtr->base->width )
+                {
+                    endFlag = 1;
+                    temp[1].i = 0;
+                }
+                else
+                {
+                    sceVu0Normalize( v, v );
+                    ccSetQuaternionFromVectors( q, v, rot );
+                    deg = acosf( q[3] ) * 2.0f;
+                    ccGetQuaternionAxis( v, q );
+                    dd = RAD2DEG( deg );
+                    if ( temp[0].s[0] < dd )
+                    {
+                        dd = temp[0].s[0];
+                    }
+                    deg = DEG2RAD( dd );
+                    ccSetQuaternion( q, v, deg );
+                    ccQuaternionToMatrix( m, q );
+                    sceVu0ApplyMatrix( rot, m, rot );
+                    sceVu0Normalize( rot, rot );
+                    sceVu0ScaleVector( speed, rot, velocity );
+                    sceVu0AddVector( pos, pos, speed );
+                    pos[3] = 1.0f;
+                    ccTransPosFW2LW( pos, pos );
+                }
+            }
+        }
+        else
+        {
+            endFlag = 1;
+            temp[1].i = 0;
+        }
+        break;
+    case 166:
+        {
+            int fadeInTime = 8;
+            int fadeOutTime = 10;
+            int startTime = 15;
+            int animTime = 20;
+            int countTime;
+
+            countTime = cnt;
+            if ( countTime < startTime )
+            {
+                tex->scaleX = tex->scaleY = ( ( startTime - countTime ) * 16.0f * 2.0f ) / startTime;
+            }
+            else if ( countTime > animTime )
+            {
+                tex->scaleX = tex->scaleY = 2.0f;
+                ++texAnmPat;
+                if ( texAnmPat >= tex->patNum )
+                {
+                    texAnmPat = tex->patNum - 1;
+                }
+            }
+            FadeInOut( fadeInTime, fadeOutTime, lifeTime );
+        }
+        break;
+    case 167:
+        {
+            int fadeOutTime = 10;
+
+            tex->scaleX = tex->scaleY = 2.0f;
+            if ( texAnmPat >= tex->patNum )
+            {
+                texAnmPat = tex->patNum - 1;
+            }
+            FadeOut( fadeOutTime, lifeTime );
+        }
+        break;
+    case 168:
+        {
+            float TC_DRILL_RADIUS;
+            ccParticleGenerator *gp;
+            sceVu0FVECTOR pp;
+            sceVu0FVECTOR sp;
+            short sd;
+            float rd;
+            float df;
+            float oz;
+            float v;
+            float t;
+            sceVu0FVECTOR op;
+            float r;
+            float d;
+
+            switch ( flags )
+            {
+            case 0:
+                if ( temp[3].i <= cnt )
+                {
+                    flags++;
+                    offset[3] = pos[2] + 150.0f;
+                    speed[2] = 40.0f;
+                    texAnmPat = 1;
+                    ccVu0ClearVector( pp );
+                    pp[0] = DEG2RAD( -0x4000 );
+                    sceVu0CopyVector( sp, pos );
+                    sp[2] = ( offset[3] - 53.5f ) - 30.0f;
+                    effSmmonsFragment( sp, pp, 40.0f, 3, 4 );
+                    sceVu0CopyVector( sp, pos );
+                    sp[2] += 150.0f;
+                    ccSeOn3D( 39, sp );
+                    if ( checkCameraShakeRange( sp ) )
+                    {
+                        cameraShake( 0, 2, 8, 0 );
+                    }
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[241], 0, 0, 0, 0 );
+                    sceVu0CopyVector( gp->pos, sp );
+                    startParticleGenerator( gp );
+                }
+                break;
+            case 1:
+                pos[2] += speed[2];
+                speed[2] -= 3.5f;
+                if ( pos[2] <= offset[3] && speed[2] < 0.0f )
+                {
+                    flags++;
+                    texAnmPat = 0;
+                    pos[2] = offset[3];
+                }
+                break;
+            case 2:
+                if ( cnt > 39 )
+                {
+                    flags++;
+                    cnt = 0;
+                }
+                break;
+            case 3:
+                if ( cnt < 5 )
+                {
+                    rot[2] = DEG2RAD( RAD2DEG( rot[2] ) - 0xccc );
+                }
+                else
+                {
+                    flags++;
+                    cnt = 0;
+                }
+                break;
+            case 4:
+                if ( cnt < 40 )
+                {
+                    param += 0x100;
+                    rd = DEG2RAD( param );
+                    oz = pos[2];
+                    sceVu0CopyVector( pos, posT );
+                    pos[0] += scale[3] * cosf( rd );
+                    pos[1] += scale[3] * sinf( rd );
+                    pos[2] += scale[3];
+                    pos[3] = 1.0f;
+                    df = ccLandHitCheck( pos, 0x20000001 );
+                    if ( df == pos[2] || fabs( df - oz ) > 100.0 )
+                    {
+                        pos[2] -= scale[3];
+                    }
+                    else
+                    {
+                        pos[2] = df;
+                    }
+                    pos[2] += 53.5f;
+                    rot[2] = DEG2RAD( (short)param - 0x8000 );
+                    if ( temp[2].i == 0 && cnt % 25 == 1 )
+                    {
+                        ccSeOn3D( 100, pos );
+                    }
+                }
+                else
+                {
+                    flags++;
+                    cnt = 0;
+                }
+                break;
+            case 5:
+                if ( cnt < 5 )
+                {
+                    rot[2] = DEG2RAD( RAD2DEG( rot[2] ) + 0xccc );
+                }
+                else
+                {
+                    flags++;
+                    cnt = 0;
+                    rot[2] = DEG2RAD( (short)param - 0x4000 );
+                    temp[3].i = ( sn % 5 ) * 10 + 3;
+                }
+                break;
+            case 6:
+                if ( temp[3].i <= cnt )
+                {
+                    flags++;
+                    cnt = 0;
+                    texAnmPat = 1;
+                    speed[2] = 30.0f;
+                    t = ( speed[2] / 3.5f ) * 2.0f;
+                    v = ( scale[3] - 25.0f ) / t;
+                    rd = DEG2RAD( (short)param - 0x8000 );
+                    speed[0] = v * cosf( rd );
+                    speed[1] = v * sinf( rd );
+                    speed[3] = 0.0f;
+                    offset[0] = v;
+                    offset[3] = ccLandHitCheck( posT, 0x20000001 );
+                    ccSeOn3D( 101, pos );
+                }
+                break;
+            case 7:
+                sceVu0CopyVector( op, pos );
+                sceVu0AddVector( pos, pos, speed );
+                sceVu0SubVector( op, pos, op );
+                r = asinf( op[2] / sqrtf( sceVu0InnerProduct( op, op ) ) );
+                sd = RAD2DEG( r );
+                rot[0] = DEG2RAD( 0x4000 - sd );
+                speed[2] -= 3.5f;
+                if ( ( pos[2] <= offset[3] || pos[2] <= -500.0f ) && speed[2] < 0.0f )
+                {
+                    flags++;
+                    texAnmPat = 0;
+                    pos[2] = offset[3];
+                    cnt = 0;
+                    effSkillBreakSE( pos, 16 );
+                    ccMenu->menuNoiz->SetNoizBs( 30 );
+                    if ( checkCameraShakeRange( pos ) )
+                    {
+                        cameraShake( 2, 1, 10, 2 );
+                    }
+                    ccVu0ClearVector( op );
+                    op[0] = DEG2RAD( -0x4000 );
+                    effSmokeRock( pos, op, 50.0f, 2, 3, 0 );
+                    sceVu0CopyVector( op, pos );
+                    op[2] += 20.0f;
+                    effFlareRing( op, 1 );
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[239], 0, 0, 0, 0 );
+                    sceVu0CopyVector( op, pos );
+                    op[2] += 20.0f;
+                    sceVu0CopyVector( gp->pos, op );
+                    startParticleGenerator( gp );
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[240], 0, 0, 0, 0 );
+                    sceVu0CopyVector( gp->pos, pos );
+                    startParticleGenerator( gp );
+                }
+                break;
+            case 8:
+            case 9:
+                flags++;
+                delete (ccAnm *)temp[0].i;
+                temp[0].i = 0;
+                delete (ccAnm *)temp[1].i;
+                temp[1].i = 0;
+            default:
+                goto done;
+            }
+            anm = (ccAnm *)temp[texAnmPat].i;
+            ccDrawEnv::active->shadowAlpha = 0x80;
+            ccDrawEnv::active->shadowLength = 450.0f;
+        }
+        break;
+    }
+    if ( !pauseSW && anm )
+    {
+        ccTransPosFW2LW( pos, pos );
+        if ( zyxFlag )
+        {
+            anm->SetMatrix_PosRotZYXScale( pos, rot, scale );
+        }
+        else
+        {
+            anm->SetMatrix_PosRotXYZScale( pos, rot, scale );
+        }
+        if ( anm->AnimateForward() )
+        {
+            if ( id == 170 && effCheckAttributeGuardEntry( targetPtr ) != -1 )
+            {
+                effDelAttributeGuardEntry( targetPtr );
+            }
+            endFlag = 1;
+        }
+    }
+    if ( !pauseSW )
+    {
+        cameraGetPos( s->camPos, camID );
+        ccTransPosFW2LW( s->tPos, pos );
+        if ( ccCheckCameraDeg( pos, 0x3000 ) )
+        {
+            dispSW = 1;
+        }
+        else
+        {
+            dispSW = 0;
+        }
+        if ( !distSW )
+        {
+            s->tRate = 1.0f;
+        }
+        else
+        {
+            sceVu0SubVector( s->camPos, s->camPos, s->tPos );
+            s->dist = sqrtf( sceVu0InnerProduct( s->camPos, s->camPos ) );
+            if ( s->dist < NO_DISP_FC )
+            {
+                s->tRate = ( DISP_FC - s->dist ) / RANGE_T;
+                if ( s->tRate < 0.0f )
+                {
+                    s->tRate = 0.0f;
+                }
+                if ( s->tRate > 1.0f )
+                {
+                    s->tRate = 1.0f;
+                }
+                if ( dispSW && s->tRate == 0.0f )
+                {
+                    dispSW = 0;
+                }
+            }
+            else
+            {
+                dispSW = 0;
+            }
+        }
+        if ( anm && dispSW )
+        {
+            anm->localtp = transparency * s->tRate;
+            anm->Draw();
+        }
+        if ( tex )
+        {
+            if ( dispSW )
+            {
+                ccTransPosFW2LW( tex->pos, pos );
+                tex->transparency = transparency * s->tRate;
+                tex->Draw( texAnmPat );
+            }
+            switch ( effectTbl[id].type )
+            {
+            case 3:
+                if ( ++texAnmPat >= tex->patNum )
+                {
+                    endFlag = 1;
+                }
+                break;
+            case 4:
+                if ( ++texAnmPat >= tex->patNum )
+                {
+                    texAnmPat = 0;
+                }
+                break;
+            case 5:
+                if ( ++texAnmPat >= tex->patNum )
+                {
+                    texAnmPat = tex->patNum - 1;
+                }
+                break;
+            }
+        }
+        if ( clump && dispSW )
+        {
+            ccTransPosFW2LW( s->tPos, pos );
+            if ( zyxFlag )
+            {
+                clump->SetMatrix_PosRotZYXScale( s->tPos, rot, scale );
+            }
+            else
+            {
+                clump->SetMatrix_PosRotXYZScale( s->tPos, rot, scale );
+            }
+            clump->SetTransparency( transparency * s->tRate );
+            clump->Draw();
+        }
+    }
+    if ( !pauseSW && tex )
+    {
+        switch ( effectTbl[id].type )
+        {
+        case 3:
+            if ( ++texAnmPat >= tex->patNum )
+            {
+                endFlag = 1;
+            }
+            break;
+        case 4:
+            if ( ++texAnmPat >= tex->patNum )
+            {
+                texAnmPat = 0;
+            }
+            break;
+        case 5:
+            if ( ++texAnmPat >= tex->patNum )
+            {
+                texAnmPat = tex->patNum - 1;
+            }
+            break;
+        }
+    }
+    switch ( id )
+    {
+    case 9:
+    case 10:
+    case 11:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+    case -15:
+    case 114:
+    case 115:
+    case 116:
+    case 117:
+    case 118:
+    case 119:
+    case 120:
+    case 121:
+    case 122:
+    case 123:
+    case 124:
+    case 125:
+    case 126:
+    case 127:
+    case 128:
+    case 129:
+    case 138:
+    case 139:
+    case 140:
+    case 141:
+    case 142:
+    case 143:
+    case 144:
+    case 145:
+    case 146:
+    case 147:
+    case 148:
+    case 149:
+        {
+            float zz;
+            float DELAY = 10.0f;
+            short FADE_TIME = lifeTime - (short)DELAY;
+
+            if ( speed[2] >= -3.0f || ( cnt & 3 ) != ( sn & 3 ) )
+            {
+                if ( ( cnt & 1 ) && ( flags & 3 ) == 1 )
+                {
+                    speed[0] *= 0.8f;
+                    speed[1] *= 0.8f;
+                    speed[2] *= -0.5f;
+                    if ( fabs( speed[0] ) < 4.0 )
+                    {
+                        speed[0] = 0.0f;
+                    }
+                    if ( fabs( speed[1] ) < 4.0 )
+                    {
+                        speed[1] = 0.0f;
+                    }
+                    if ( fabs( speed[2] ) < 8.0 )
+                    {
+                        speed[2] = 0.0f;
+                        flags |= 1;
+                    }
+                    rotSpeed[0] = (unsigned short)( rotSpeed[0] * 0.8f );
+                    rotSpeed[2] = (unsigned short)( rotSpeed[2] * 0.8f );
+                    if ( abs( rotSpeed[0] ) < 16 )
+                    {
+                        rotSpeed[0] = 0;
+                    }
+                    if ( abs( rotSpeed[2] ) < 16 )
+                    {
+                        rotSpeed[2] = 0;
+                    }
+                    if ( speed[0] == 0.0f && speed[1] == 0.0f && speed[2] == 0.0f )
+                    {
+                        rotSpeed[0] = rotSpeed[2] = 0;
+                        age = cnt = FADE_TIME;
+                        flags |= 2;
+                    }
+                }
+            }
+            else
+            {
+                zz = ccLandHitCheck2( pos, speed[2] - 20.0f, 0x20000000 );
+                if ( ( flags & 1 ) || zz != 9900.0f )
+                {
+                    pos[2] = zz;
+                    speed[0] *= 0.8f;
+                    speed[1] *= 0.8f;
+                    speed[2] *= -0.5f;
+                    if ( fabs( speed[0] ) < 4.0 )
+                    {
+                        speed[0] = 0.0f;
+                    }
+                    if ( fabs( speed[1] ) < 4.0 )
+                    {
+                        speed[1] = 0.0f;
+                    }
+                    if ( fabs( speed[2] ) < 8.0 )
+                    {
+                        speed[2] = 0.0f;
+                        flags |= 1;
+                    }
+                    rotSpeed[0] = (unsigned short)( rotSpeed[0] * 0.8f );
+                    rotSpeed[2] = (unsigned short)( rotSpeed[2] * 0.8f );
+                    if ( abs( rotSpeed[0] ) < 16 )
+                    {
+                        rotSpeed[0] = 0;
+                    }
+                    if ( abs( rotSpeed[2] ) < 16 )
+                    {
+                        rotSpeed[2] = 0;
+                    }
+                    if ( speed[0] == 0.0f && speed[1] == 0.0f && speed[2] == 0.0f )
+                    {
+                        rotSpeed[0] = rotSpeed[2] = 0;
+                        age = cnt = FADE_TIME;
+                        flags |= 2;
+                    }
+                }
+            }
+            FadeOut( (int)DELAY, lifeTime );
+            break;
+        }
+    case 155:
+    case 156:
+    case 157:
+    case 158:
+    case 159:
+    case 160:
+    case 161:
+    case 162:
+    case 163:
+        {
+            float DELAY = 10.0f;
+            short FADE_TIME = lifeTime - (short)DELAY;
+
+            FadeOut( (int)DELAY, FADE_TIME );
+            break;
+        }
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+        {
+            float zz;
+            float DELAY = 10.0f;
+            short FADE_TIME = lifeTime - (short)DELAY;
+
+            if ( speed[2] >= -3.0f || ( cnt & 3 ) != ( sn & 3 ) )
+            {
+                if ( ( cnt & 1 ) && ( flags & 3 ) == 1 )
+                {
+                    speed[0] *= 0.75f;
+                    speed[1] *= 0.75f;
+                    speed[2] *= -0.75f;
+                    if ( fabs( speed[0] ) < 4.0 )
+                    {
+                        speed[0] = 0.0f;
+                    }
+                    if ( fabs( speed[1] ) < 4.0 )
+                    {
+                        speed[1] = 0.0f;
+                    }
+                    if ( fabs( speed[2] ) < 8.0 )
+                    {
+                        speed[2] = 0.0f;
+                        flags |= 1;
+                    }
+                    rotSpeed[0] = (unsigned short)( rotSpeed[0] * 0.75f );
+                    rotSpeed[2] = (unsigned short)( rotSpeed[2] * 0.75f );
+                    if ( abs( rotSpeed[0] ) < 16 )
+                    {
+                        rotSpeed[0] = 0;
+                    }
+                    if ( abs( rotSpeed[2] ) < 16 )
+                    {
+                        rotSpeed[2] = 0;
+                    }
+                    if ( speed[0] == 0.0f && speed[1] == 0.0f && speed[2] == 0.0f )
+                    {
+                        rotSpeed[0] = rotSpeed[2] = 0;
+                        age = cnt = FADE_TIME;
+                        flags |= 2;
+                    }
+                }
+            }
+            else
+            {
+                zz = ccLandHitCheck2( pos, speed[2] - 20.0f, 0x20000000 );
+                if ( ( flags & 1 ) || zz != 9900.0f )
+                {
+                    pos[2] = zz;
+                    speed[0] *= 0.75f;
+                    speed[1] *= 0.75f;
+                    speed[2] *= -0.75f;
+                    if ( fabs( speed[0] ) < 4.0 )
+                    {
+                        speed[0] = 0.0f;
+                    }
+                    if ( fabs( speed[1] ) < 4.0 )
+                    {
+                        speed[1] = 0.0f;
+                    }
+                    if ( fabs( speed[2] ) < 8.0 )
+                    {
+                        speed[2] = 0.0f;
+                        flags |= 1;
+                    }
+                    rotSpeed[0] = (unsigned short)( rotSpeed[0] * 0.75f );
+                    rotSpeed[2] = (unsigned short)( rotSpeed[2] * 0.75f );
+                    if ( abs( rotSpeed[0] ) < 16 )
+                    {
+                        rotSpeed[0] = 0;
+                    }
+                    if ( abs( rotSpeed[2] ) < 16 )
+                    {
+                        rotSpeed[2] = 0;
+                    }
+                    if ( speed[0] == 0.0f && speed[1] == 0.0f && speed[2] == 0.0f )
+                    {
+                        rotSpeed[0] = rotSpeed[2] = 0;
+                        age = cnt = FADE_TIME;
+                        flags |= 2;
+                    }
+                }
+            }
+            FadeOut( (int)DELAY, lifeTime );
+            break;
+        }
+    case 87:
+    case 88:
+    case 6:
+    case 0:
+        {
+            ccParticleGenerator *gp;
+            float tp[4];
+            float rp[4];
+            int sr;
+            int rc;
+
+            if ( flags != 0 )
+            {
+                if ( pos[2] <= temp[0].f )
+                {
+                    effSkillBreakSE( pos, param );
+                    sceVu0CopyVector( tp, pos );
+                    tp[2] = temp[0].f;
+                    if ( checkCameraShakeRange( tp ) )
+                    {
+                        cameraShake( 0, 1, 10, 0 );
+                    }
+                    sr = param & 0x14;
+                    if ( sr == 0 )
+                    {
+                        if ( param & 0x80 )
+                        {
+                            ccVu0ClearVector( rp );
+                            rp[0] = DEG2RAD( -16384 );
+                            effDarkSmoke( tp, rp, 45.0f, 9 );
+                        }
+                    }
+                    else
+                    {
+                        ccVu0ClearVector( rp );
+                        rp[0] = DEG2RAD( -16384 );
+                        effSmokeRock( tp, rp, 45.0f, 2, 9, -1 );
+                    }
+                    if ( param == 128 )
+                    {
+                        rc = 4;
+                    }
+                    else if ( param == 16 )
+                    {
+                        rc = 1;
+                    }
+                    else if ( param == 4 )
+                    {
+                        rc = 6;
+                    }
+                    else
+                    {
+                        rc = 1;
+                    }
+                    tp[2] += 20.0f;
+                    effFlareRing( tp, rc );
+                    if ( rc == 1 )
+                    {
+                        gp = new ccParticleGenerator( &particleGeneratorTbl[91], 0, 0, 0, 0 );
+                        sceVu0CopyVector( gp->pos, tp );
+                        startParticleGenerator( gp );
+                        gp = new ccParticleGenerator( &particleGeneratorTbl[93], 0, 0, 0, 0 );
+                        sceVu0CopyVector( gp->pos, tp );
+                        startParticleGenerator( gp );
+                    }
+                    flags = 0;
+                    age = cnt = lifeTime - 3;
+                }
+                else
+                {
+                    speed[2] -= 3.2f;
+                    offset[2] += speed[2];
+                }
+            }
+            break;
+        }
+    case -14:
+        {
+            float tp[4];
+            ccEffect2 *eff2;
+            ccParticleGenerator *gp;
+            ccThunderBoltElement *bep;
+
+            if ( cnt == 20 )
+            {
+                pos[2] = temp[0].f;
+                eff2 = effc->NewEffect2( 0 );
+                bep = new ccThunderBoltElement( pos, 1, 1.0f, 1, &skillThunderEff );
+                eff2->effPtr = bep;
+                ccSeOn3D( 0x29, pos );
+                effSkillBreakSE( pos, param );
+                if ( checkCameraShakeRange( pos ) )
+                {
+                    cameraShake( 0, 1, 10, 0 );
+                }
+                sceVu0CopyVector( tp, pos );
+                tp[2] += 20.0f;
+                effFlareRing( tp, 2 );
+                gp = new ccParticleGenerator( &particleGeneratorTbl[190], 0, 0, 0, 0 );
+                sceVu0CopyVector( gp->pos, tp );
+                startParticleGenerator( gp );
+                gp = new ccParticleGenerator( &particleGeneratorTbl[191], 0, 0, 0, 0 );
+                sceVu0CopyVector( gp->pos, tp );
+                startParticleGenerator( gp );
+                age = cnt = lifeTime;
+            }
+            break;
+        }
+    case 2:
+        {
+            ccParticleGenerator *gp;
+            float pp[4];
+
+            if ( !ccCheckTarget( targetPtr ) || ( targetPtr->condition.dead != 0 && targetPtr->condition.dead != 5 ) )
+            {
+                endFlag = 1;
+            }
+            else
+            {
+                if ( cnt == 0 )
+                {
+                    pp[2] = temp[1].f;
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[222], 0, 0, 0, 0 );
+                    gp->SyncPos( CharPosPtr( targetPtr ) );
+                    sceVu0CopyVector( gp->offset, pp );
+                    startParticleGenerator( gp );
+                }
+                else if ( cnt == 15 )
+                {
+                    pp[2] = temp[1].f;
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[223], 0, 0, 0, 0 );
+                    gp->SyncPos( CharPosPtr( targetPtr ) );
+                    sceVu0CopyVector( gp->offset, pp );
+                    startParticleGenerator( gp );
+                }
+                else if ( cnt == 25 )
+                {
+                    pp[2] = temp[1].f;
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[224], 0, 0, 0, 0 );
+                    gp->SyncPos( CharPosPtr( targetPtr ) );
+                    sceVu0CopyVector( gp->offset, pp );
+                    startParticleGenerator( gp );
+                }
+                else if ( cnt == 40 )
+                {
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[225], 0, 0, 0, 0 );
+                    gp->SyncPos( CharPosPtr( targetPtr ) );
+                    startParticleGenerator( gp );
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[226], 0, 0, 0, 0 );
+                    gp->SyncPos( CharPosPtr( targetPtr ) );
+                    startParticleGenerator( gp );
+                }
+                else if ( cnt == 50 )
+                {
+                    ccSeOn3D( 0x54, posT );
+                }
+            }
+            break;
+        }
+    case 3:
+        {
+            int fadeInTime = 10;
+            int fadeOutTime = 5;
+
+            if ( cnt == fadeInTime )
+            {
+                speed[2] = ( 20.0f - offset[2] ) / (float)( lifeTime - fadeInTime - fadeOutTime );
+            }
+            if ( cnt < lifeTime - fadeOutTime )
+            {
+                offset[2] += speed[2];
+            }
+            rot[2] = DEG2RAD( RAD2DEG( rot[2] ) + 2048 );
+            break;
+        }
+    case 4:
+        {
+            ccParticleGenerator *gp;
+            float pp[4];
+
+            if ( cnt == 0 )
+            {
+                effTransferRing( targetPtr, temp[0].f );
+            }
+            else if ( cnt == 3 )
+            {
+                effTransferRing( targetPtr, temp[0].f );
+            }
+            else if ( cnt == 6 )
+            {
+                effTransferRing( targetPtr, temp[0].f );
+            }
+            else if ( cnt == 10 )
+            {
+                pp[2] = temp[0].f;
+                gp = new ccParticleGenerator( &particleGeneratorTbl[82], 0, 0, 0, 0 );
+                gp->SyncPos( CharPosPtr( targetPtr ) );
+                sceVu0CopyVector( gp->offset, pp );
+                startParticleGenerator( gp );
+            }
+            break;
+        }
+    case -25:
+        {
+            ccParticleGenerator *gp;
+            float pp[4];
+
+            if ( cnt == 0 )
+            {
+                pp[2] = temp[0].f;
+                gp = new ccParticleGenerator( &particleGeneratorTbl[82], 0, 0, 0, 0 );
+                gp->SyncPos( CharPosPtr( targetPtr ) );
+                sceVu0CopyVector( gp->offset, pp );
+                startParticleGenerator( gp );
+            }
+            break;
+        }
+    case -1:
+    case -2:
+    case -3:
+        {
+            float pp[4];
+            int pgt1[3] = { 95, 99, 103 };
+            int pgt2[3] = { 97, 101, 105 };
+            int pgt3[3] = { 96, 100, 104 };
+            int pgt4[3] = { 98, 102, 106 };
+            ccParticleGenerator *gp;
+
+            if ( !ccCheckTarget( targetPtr ) )
+            {
+                endFlag = 1;
+            }
+            else
+            {
+                if ( cnt == 30 )
+                {
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[pgt4[-id - 1]], 0, 0, 0, 0 );
+                    pp[2] = temp[0].f;
+                    sceVu0CopyVector( gp->offset, pp );
+                    gp->SyncPos( CharPosPtr( targetPtr ) );
+                    startParticleGenerator( gp );
+                }
+                else if ( cnt == 55 )
+                {
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[pgt3[-id - 1]], 0, 0, 0, 0 );
+                    pp[2] = temp[0].f;
+                    sceVu0CopyVector( gp->offset, pp );
+                    gp->SyncPos( CharPosPtr( targetPtr ) );
+                    startParticleGenerator( gp );
+                }
+                else if ( cnt == 12 )
+                {
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[pgt1[-id - 1]], 0, 0, 0, 0 );
+                    pp[2] = temp[0].f;
+                    sceVu0CopyVector( gp->offset, pp );
+                    gp->SyncPos( CharPosPtr( targetPtr ) );
+                    startParticleGenerator( gp );
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[pgt2[-id - 1]], 0, 0, 0, 0 );
+                    pp[2] = temp[0].f;
+                    sceVu0CopyVector( gp->offset, pp );
+                    gp->SyncPos( CharPosPtr( targetPtr ) );
+                    startParticleGenerator( gp );
+                }
+            }
+            break;
+        }
+    case -4:
+        {
+            ccParticleGenerator *gp;
+
+            if ( cnt == 13 || cnt == 20 )
+            {
+                gp = new ccParticleGenerator( &particleGeneratorTbl[109], 0, 0, 0, 0 );
+                sceVu0CopyVector( gp->pos, pos );
+                startParticleGenerator( gp );
+            }
+            break;
+        }
+    case -5:
+        {
+            float m[4][4];
+            float sp[4];
+            float a[4];
+            int rn;
+            float r;
+            float sc;
+
+            sc = 1.8f;
+            rn = rand();
+            a[0] = 0.0f;
+            a[1] = DEG2RAD( ( ( rn >> 3 ) << 8 ) & 0xfc00 );
+            a[2] = DEG2RAD( ( rn >> 3 ) % 0x3000 + 0x1000 );
+            sceVu0UnitMatrix( m );
+            sceVu0RotMatrix( m, m, a );
+            ccVu0ClearVector( sp );
+            r = ( 100.0f - ( rn >> 19 ) % 20 ) / 100.0f;
+            sp[1] = r * -1.0f * 75.0f;
+            sceVu0ApplyMatrix( sp, m, sp );
+            sceVu0AddVector( sp, sp, pos );
+            sp[3] = 1.0f;
+            ccParticleExplode( sp, speed, sc, param );
+            break;
+        }
+    case -6:
+        {
+            ccParticleGenerator *gp;
+
+            if ( cnt == lifeTime )
+            {
+                gp = new ccParticleGenerator( &particleGeneratorTbl[119], 0, 0, 0, 0 );
+                sceVu0CopyVector( gp->pos, pos );
+                gp->pTexMod = param;
+                startParticleGenerator( gp );
+            }
+            break;
+        }
+    case -7:
+        {
+            ccParticleGenerator *gp;
+            float pos[4];
+
+            if ( cnt == 30 )
+            {
+                gp = new ccParticleGenerator( &particleGeneratorTbl[128], 0, 0, 0, 0 );
+                pos[2] = targetPtr->base->height * 0.5f;
+                sceVu0CopyVector( gp->offset, pos );
+                gp->SyncPos( CharPosPtr( targetPtr ) );
+                startParticleGenerator( gp );
+            }
+            else if ( cnt == 12 )
+            {
+                gp = new ccParticleGenerator( &particleGeneratorTbl[126], 0, 0, 0, 0 );
+                pos[2] = targetPtr->base->height * 0.5f;
+                sceVu0CopyVector( gp->offset, pos );
+                gp->SyncPos( CharPosPtr( targetPtr ) );
+                startParticleGenerator( gp );
+                gp = new ccParticleGenerator( &particleGeneratorTbl[127], 0, 0, 0, 0 );
+                pos[2] = targetPtr->base->height * 0.5f;
+                sceVu0CopyVector( gp->offset, pos );
+                gp->SyncPos( CharPosPtr( targetPtr ) );
+                startParticleGenerator( gp );
+            }
+            break;
+        }
+    case -8:
+    case -9:
+    case -10:
+    case -11:
+        ccASSERT( 0 );
+        break;
+    case 42:
+    case 43:
+    case 44:
+    case 45:
+        {
+            float zz;
+            float DELAY = 10.0f;
+            short FADE_TIME = lifeTime - (short)DELAY;
+
+            if ( speed[2] >= -3.0f || ( cnt & 3 ) != ( sn & 3 ) )
+            {
+                if ( ( cnt & 1 ) && ( flags & 3 ) == 1 )
+                {
+                    speed[0] *= 0.75f;
+                    speed[1] *= 0.75f;
+                    speed[2] *= -0.75f;
+                    if ( fabs( speed[0] ) < 4.0 )
+                    {
+                        speed[0] = 0.0f;
+                    }
+                    if ( fabs( speed[1] ) < 4.0 )
+                    {
+                        speed[1] = 0.0f;
+                    }
+                    if ( fabs( speed[2] ) < 8.0 )
+                    {
+                        speed[2] = 0.0f;
+                        flags |= 1;
+                    }
+                    rotSpeed[0] = (unsigned short)( rotSpeed[0] * 0.75f );
+                    rotSpeed[2] = (unsigned short)( rotSpeed[2] * 0.75f );
+                    if ( abs( rotSpeed[0] ) < 16 )
+                    {
+                        rotSpeed[0] = 0;
+                    }
+                    if ( abs( rotSpeed[2] ) < 16 )
+                    {
+                        rotSpeed[2] = 0;
+                    }
+                    if ( speed[0] == 0.0f && speed[1] == 0.0f && speed[2] == 0.0f )
+                    {
+                        rotSpeed[0] = rotSpeed[2] = 0;
+                        age = cnt = FADE_TIME;
+                        flags |= 2;
+                    }
+                }
+            }
+            else
+            {
+                zz = ccLandHitCheck2( pos, speed[2] - 20.0f, 0x20000000 );
+                if ( ( flags & 1 ) || zz != 9900.0f )
+                {
+                    pos[2] = zz;
+                    speed[0] *= 0.75f;
+                    speed[1] *= 0.75f;
+                    speed[2] *= -0.75f;
+                    if ( fabs( speed[0] ) < 4.0 )
+                    {
+                        speed[0] = 0.0f;
+                    }
+                    if ( fabs( speed[1] ) < 4.0 )
+                    {
+                        speed[1] = 0.0f;
+                    }
+                    if ( fabs( speed[2] ) < 8.0 )
+                    {
+                        speed[2] = 0.0f;
+                        flags |= 1;
+                    }
+                    rotSpeed[0] = (unsigned short)( rotSpeed[0] * 0.75f );
+                    rotSpeed[2] = (unsigned short)( rotSpeed[2] * 0.75f );
+                    if ( abs( rotSpeed[0] ) < 16 )
+                    {
+                        rotSpeed[0] = 0;
+                    }
+                    if ( abs( rotSpeed[2] ) < 16 )
+                    {
+                        rotSpeed[2] = 0;
+                    }
+                    if ( speed[0] == 0.0f && speed[1] == 0.0f && speed[2] == 0.0f )
+                    {
+                        rotSpeed[0] = rotSpeed[2] = 0;
+                        age = cnt = FADE_TIME;
+                        flags |= 2;
+                    }
+                }
+            }
+            FadeOut( (int)DELAY, lifeTime );
+            break;
+        }
+    case 46:
+    case 47:
+    case 48:
+    case 49:
+        {
+            float zz;
+            float DELAY = 10.0f;
+            short FADE_TIME = lifeTime - (short)DELAY;
+
+            if ( speed[2] >= -3.0f || ( cnt & 3 ) != ( sn & 3 ) )
+            {
+                if ( ( cnt & 1 ) && ( flags & 3 ) == 1 )
+                {
+                    speed[0] *= 0.75f;
+                    speed[1] *= 0.75f;
+                    speed[2] *= -0.75f;
+                    if ( fabs( speed[0] ) < 4.0 )
+                    {
+                        speed[0] = 0.0f;
+                    }
+                    if ( fabs( speed[1] ) < 4.0 )
+                    {
+                        speed[1] = 0.0f;
+                    }
+                    if ( fabs( speed[2] ) < 8.0 )
+                    {
+                        speed[2] = 0.0f;
+                        flags |= 1;
+                    }
+                    rotSpeed[0] = (unsigned short)( rotSpeed[0] * 0.75f );
+                    rotSpeed[2] = (unsigned short)( rotSpeed[2] * 0.75f );
+                    if ( abs( rotSpeed[0] ) < 16 )
+                    {
+                        rotSpeed[0] = 0;
+                    }
+                    if ( abs( rotSpeed[2] ) < 16 )
+                    {
+                        rotSpeed[2] = 0;
+                    }
+                    if ( speed[0] == 0.0f && speed[1] == 0.0f && speed[2] == 0.0f )
+                    {
+                        rotSpeed[0] = rotSpeed[2] = 0;
+                        age = cnt = FADE_TIME;
+                        flags |= 2;
+                    }
+                }
+            }
+            else
+            {
+                zz = ccLandHitCheck2( pos, speed[2] - 20.0f, 0x20000000 );
+                if ( ( flags & 1 ) || zz != 9900.0f )
+                {
+                    pos[2] = zz;
+                    speed[0] *= 0.75f;
+                    speed[1] *= 0.75f;
+                    speed[2] *= -0.75f;
+                    if ( fabs( speed[0] ) < 4.0 )
+                    {
+                        speed[0] = 0.0f;
+                    }
+                    if ( fabs( speed[1] ) < 4.0 )
+                    {
+                        speed[1] = 0.0f;
+                    }
+                    if ( fabs( speed[2] ) < 8.0 )
+                    {
+                        speed[2] = 0.0f;
+                        flags |= 1;
+                    }
+                    rotSpeed[0] = (unsigned short)( rotSpeed[0] * 0.75f );
+                    rotSpeed[2] = (unsigned short)( rotSpeed[2] * 0.75f );
+                    if ( abs( rotSpeed[0] ) < 16 )
+                    {
+                        rotSpeed[0] = 0;
+                    }
+                    if ( abs( rotSpeed[2] ) < 16 )
+                    {
+                        rotSpeed[2] = 0;
+                    }
+                    if ( speed[0] == 0.0f && speed[1] == 0.0f && speed[2] == 0.0f )
+                    {
+                        rotSpeed[0] = rotSpeed[2] = 0;
+                        age = cnt = FADE_TIME;
+                        flags |= 2;
+                    }
+                }
+            }
+            FadeOut( (int)DELAY, lifeTime );
+            break;
+        }
+    case 50:
+    case 51:
+    case 52:
+    case 53:
+    case 54:
+    case 55:
+        FadeOut( 5, lifeTime );
+        break;
+    case 19:
+    case 20:
+    case 21:
+        if ( cnt == 30 )
+        {
+            ccSeOn3D( 0x4f, pos );
+        }
+        break;
+    case 56:
+        {
+            float pp[4];
+
+            if ( cnt == 12 )
+            {
+                effSummonsShockWave( pos, param, level );
+            }
+            if ( flags == 0 && cnt == 22 )
+            {
+                ccVu0ClearVector( pp );
+                pp[0] = DEG2RAD( -16384 );
+                effSmmonsFragment( pos, pp, 40.0f, level * 2 + 6, param );
+            }
+            break;
+        }
+    case 66:
+    case 67:
+    case 68:
+    case 69:
+    case 70:
+    case 71:
+    case 72:
+    case 73:
+    case 74:
+    case 75:
+    case 76:
+    case 77:
+    case 78:
+        {
+            float zz;
+            float DELAY = 10.0f;
+            short FADE_TIME = lifeTime - (short)DELAY;
+
+            if ( speed[2] >= -3.0f || ( cnt & 3 ) != ( sn & 3 ) )
+            {
+                if ( ( cnt & 1 ) && ( flags & 3 ) == 1 )
+                {
+                    speed[0] *= 0.75f;
+                    speed[1] *= 0.75f;
+                    speed[2] *= -0.75f;
+                    if ( fabs( speed[0] ) < 4.0 )
+                    {
+                        speed[0] = 0.0f;
+                    }
+                    if ( fabs( speed[1] ) < 4.0 )
+                    {
+                        speed[1] = 0.0f;
+                    }
+                    if ( fabs( speed[2] ) < 8.0 )
+                    {
+                        speed[2] = 0.0f;
+                        flags |= 1;
+                    }
+                    rotSpeed[0] = (unsigned short)( rotSpeed[0] * 0.75f );
+                    rotSpeed[2] = (unsigned short)( rotSpeed[2] * 0.75f );
+                    if ( abs( rotSpeed[0] ) < 16 )
+                    {
+                        rotSpeed[0] = 0;
+                    }
+                    if ( abs( rotSpeed[2] ) < 16 )
+                    {
+                        rotSpeed[2] = 0;
+                    }
+                    if ( speed[0] == 0.0f && speed[1] == 0.0f && speed[2] == 0.0f )
+                    {
+                        rotSpeed[0] = rotSpeed[2] = 0;
+                        age = cnt = FADE_TIME;
+                        flags |= 2;
+                    }
+                }
+            }
+            else
+            {
+                zz = ccLandHitCheck2( pos, speed[2] - 20.0f, 0x20000000 );
+                if ( ( flags & 1 ) || zz != 9900.0f )
+                {
+                    pos[2] = zz;
+                    speed[0] *= 0.75f;
+                    speed[1] *= 0.75f;
+                    speed[2] *= -0.75f;
+                    if ( fabs( speed[0] ) < 4.0 )
+                    {
+                        speed[0] = 0.0f;
+                    }
+                    if ( fabs( speed[1] ) < 4.0 )
+                    {
+                        speed[1] = 0.0f;
+                    }
+                    if ( fabs( speed[2] ) < 8.0 )
+                    {
+                        speed[2] = 0.0f;
+                        flags |= 1;
+                    }
+                    rotSpeed[0] = (unsigned short)( rotSpeed[0] * 0.75f );
+                    rotSpeed[2] = (unsigned short)( rotSpeed[2] * 0.75f );
+                    if ( abs( rotSpeed[0] ) < 16 )
+                    {
+                        rotSpeed[0] = 0;
+                    }
+                    if ( abs( rotSpeed[2] ) < 16 )
+                    {
+                        rotSpeed[2] = 0;
+                    }
+                    if ( speed[0] == 0.0f && speed[1] == 0.0f && speed[2] == 0.0f )
+                    {
+                        rotSpeed[0] = rotSpeed[2] = 0;
+                        age = cnt = FADE_TIME;
+                        flags |= 2;
+                    }
+                }
+            }
+            FadeOut( (int)DELAY, lifeTime );
+            break;
+        }
+    case -12:
+    case -13:
+        if ( !ccCheckTarget( targetPtr ) )
+        {
+            endFlag = 1;
+        }
+        else if ( age == lifeTime )
+        {
+            if ( flags == 0 )
+            {
+                effSkillExecCircle( targetPtr, offset, param, id == -13 );
+            }
+            else
+            {
+                effSkillExecSummonsCircle( targetPtr, offset, param, id == -13 );
+            }
+        }
+        break;
+    case -16:
+        {
+            int sw;
+            int a;
+            int b;
+
+            a = (int)velocity;
+            sw = level;
+            if ( sw == 4 )
+            {
+                velocity += 26.0f / lifeTime;
+            }
+            else if ( sw == 3 )
+            {
+                velocity += 20.0f / lifeTime;
+            }
+            else if ( sw == 2 )
+            {
+                velocity += 14.0f / lifeTime;
+            }
+            else if ( sw == 1 )
+            {
+                velocity += 8.0f / lifeTime;
+            }
+            b = (int)velocity - a;
+            for ( ; b != 0; b-- )
+            {
+                effSkillTornadeObjPos( posT, offset, speed, param );
+            }
+            break;
+        }
+    case -17:
+        {
+            int i;
+            float tp[4];
+            ccEffect2 *eff2;
+            ccEffTimeTbl *ttp;
+            ccThunderBoltElement *bep;
+
+            ttp = tornadeThunderTbl[param];
+            if ( cnt == (int)(float)ttp[flags].time )
+            {
+                ccTransPosW2P( tp, posT );
+                sceVu0AddVector( tp, tp, offset );
+                tp[3] = 1.0f;
+                ccTransPosP2W( tp, tp );
+                for ( i = ttp[flags].param; i != 0; i-- )
+                {
+                    eff2 = effc->NewEffect2( 1 );
+                    bep = new ccThunderBoltElement( tp, 1, 250.0f, abs( ccRand() & 7 ) + 1, &skillThunderEff2 );
+                    eff2->effPtr = bep;
+                }
+                flags++;
+            }
+            break;
+        }
+    case 102:
+    case 103:
+    case 104:
+    case 105:
+    case 106:
+    case 107:
+    case 108:
+    case 109:
+    case 110:
+    case 111:
+    case 112:
+        {
+            float dd;
+            float sp[4];
+            int *sw;
+            int maxFragmentTbl[4] = { 6, 8, 10, 12 };
+
+            if ( flags != 0 )
+            {
+                sw = (int *)temp[0].i;
+                if ( !ccCheckTarget( targetPtr ) )
+                {
+                    *sw += 1;
+                    endFlag = 1;
+                }
+                else
+                {
+                    sceVu0CopyVector( sp, targetPtr->pos );
+                    sp[2] += targetPtr->base->height * 0.5f;
+                    sceVu0SubVector( sp, sp, pos );
+                    dd = sqrtf( sceVu0InnerProduct( sp, sp ) );
+                    if ( dd < fabs( velocity ) )
+                    {
+                        *sw += 1;
+                        endFlag = 1;
+                    }
+                }
+                if ( endFlag != 1 && lifeTime - 1 <= age )
+                {
+                    *sw += 1;
+                    endFlag = 1;
+                }
+            }
+            break;
+        }
+    case -18:
+        {
+            int maxTbl[4] = { 8, 16, 24, 32 };
+            float rr;
+            float c;
+            int td;
+            int a;
+            int b;
+
+            if ( temp[3].i == 0 )
+            {
+                a = (int)temp[2].f;
+                if ( maxTbl[level] < 20 )
+                {
+                    c = 1.0f;
+                }
+                else
+                {
+                    c = (float)maxTbl[level] / 20.0f;
+                }
+                temp[2].f += c;
+                b = (int)temp[2].f - a;
+                while ( b != 0 )
+                {
+                    rr = cnt * 15.0f;
+                    td = (int)( rr * 0.033f );
+                    if ( ccCheckTarget( targetPtr ) )
+                    {
+                        effSkillChargeObj( targetPtr, rr + 100.0f, param, &temp[0].i, cnt >> 1 );
+                    }
+                    b--;
+                    temp[1].i++;
+                    if ( maxTbl[level] <= temp[1].i )
+                    {
+                        temp[3].i = 1;
+                    }
+                }
+            }
+            else if ( maxTbl[level] + 1 <= temp[0].i )
+            {
+                endFlag = 1;
+            }
+            if ( lifeTime - 2 <= age )
+            {
+                temp[0].i = 99;
+            }
+            break;
+        }
+    case -19:
+        {
+            ccParticleGenerator *gp;
+
+            if ( ( cnt & 3 ) == 0 )
+            {
+                if ( flags++ < level )
+                {
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[211], 0, 0, 0, 0 );
+                    gp->SyncPos( *posPtr );
+                    startParticleGenerator( gp );
+                }
+                else
+                {
+                    endFlag = 1;
+                }
+            }
+            break;
+        }
+    case -20:
+        {
+            ccParticleGenerator *gp;
+
+            if ( !ccCheckTarget( targetPtr ) )
+            {
+                endFlag = 1;
+            }
+            else
+            {
+                if ( cnt == 4 )
+                {
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[214], 0, 0, 0, 0 );
+                    gp->SyncPos( CharPosPtr( targetPtr ) );
+                    gp->pTexMod = tableAbilityUpS3[checkEffAbilityColor( param )];
+                    startParticleGenerator( gp );
+                }
+                else if ( cnt == 10 )
+                {
+                    gp = new ccParticleGenerator( &particleGeneratorTbl[215], 0, 0, 0, 0 );
+                    gp->SyncPos( CharPosPtr( targetPtr ) );
+                    gp->pTexMod = tableAbilityUpS4[checkEffAbilityColor( param )];
+                    startParticleGenerator( gp );
+                }
+                if ( cnt > 10 )
+                {
+                    endFlag = 1;
+                }
+            }
+            break;
+        }
+    case -21:
+        {
+            ccParticleGenerator *gp;
+            float p[4];
+
+            if ( !ccCheckTarget( targetPtr ) )
+            {
+                endFlag = 1;
+            }
+            else if ( ( cnt - 30 ) % 45 == 0 )
+            {
+                gp = new ccParticleGenerator( &particleGeneratorTbl[212], 0, 0, 0, 0 );
+                gp->SyncPos( CharPosPtr( targetPtr ) );
+                gp->pTexMod = tableAbilityUpS1[checkEffAbilityColor( param )];
+                startParticleGenerator( gp );
+                gp = new ccParticleGenerator( &particleGeneratorTbl[213], 0, 0, 0, 0 );
+                gp->SyncPos( CharPosPtr( targetPtr ) );
+                ccVu0ZeroVector( p );
+                p[2] += 50.0f;
+                sceVu0CopyVector( gp->offset, p );
+                gp->pTexMod = tableAbilityUpS2[checkEffAbilityColor( param )];
+                startParticleGenerator( gp );
+            }
+            else if ( ( cnt - 30 ) % 45 == 20 )
+            {
+                gp = new ccParticleGenerator( &particleGeneratorTbl[214], 0, 0, 0, 0 );
+                gp->SyncPos( CharPosPtr( targetPtr ) );
+                gp->pTexMod = tableAbilityUpS3[checkEffAbilityColor( param )];
+                startParticleGenerator( gp );
+            }
+            break;
+        }
+    case -22:
+        {
+            ccParticleGenerator *gp;
+            float p[4];
+
+            if ( !ccCheckTarget( targetPtr ) )
+            {
+                endFlag = 1;
+            }
+            else if ( ( cnt - 30 ) % 30 == 0 )
+            {
+                gp = new ccParticleGenerator( &particleGeneratorTbl[220], 0, 0, 0, 0 );
+                gp->SyncPos( CharPosPtr( targetPtr ) );
+                gp->pTexMod = tableAbilityDownS1[checkEffAbilityColor( param )];
+                startParticleGenerator( gp );
+                gp = new ccParticleGenerator( &particleGeneratorTbl[221], 0, 0, 0, 0 );
+                gp->SyncPos( CharPosPtr( targetPtr ) );
+                gp->pTexMod = tableAbilityDownS2[checkEffAbilityColor( param )];
+                startParticleGenerator( gp );
+                gp = new ccParticleGenerator( &particleGeneratorTbl[219], 0, 0, 0, 0 );
+                gp->SyncPos( CharPosPtr( targetPtr ) );
+                ccVu0ZeroVector( p );
+                p[2] += 50.0f;
+                sceVu0CopyVector( gp->offset, p );
+                gp->pTexMod = tableAbilityDownS3[checkEffAbilityColor( param )];
+                startParticleGenerator( gp );
+            }
+            break;
+        }
+    case -23:
+        {
+            int i;
+            int n;
+            float f;
+            float fc[4];
+            float mat[4][4];
+            ccParticle *p;
+
+            if ( cnt < 2 )
+            {
+                for ( i = 0; i < 5; i++ )
+                {
+                    p = ccParticleSetup( 102, pos, 12, 0, 0 );
+                    if ( p )
+                    {
+                        n = rand() >> 3;
+                        ccVu0ZeroVector( fc );
+                        f = DEG2RAD( n & 0x7c0 );
+                        fc[0] = sinf( f );
+                        fc[1] = -1.0f * cosf( f );
+                        f = DEG2RAD( ( n >> 3 ) & 0xff00 );
+                        sceVu0UnitMatrix( mat );
+                        sceVu0RotMatrixY( mat, mat, f );
+                        sceVu0ApplyMatrix( fc, mat, fc );
+                        sceVu0Normalize( p->dirc, fc );
+                        p->dirc[3] = 1.0f;
+                        sceVu0UnitMatrix( mat );
+                        sceVu0RotMatrixX( mat, mat, rot[0] );
+                        sceVu0RotMatrixZ( mat, mat, rot[2] );
+                        sceVu0ApplyMatrix( p->dirc, mat, p->dirc );
+                        p->dirc[3] = 1.0f;
+                        p->speed = 30.0f - 21.0f * ( ( rand() >> 3 ) % 101 ) / 100.0f;
+                        sceVu0ScaleVector( p->velocity, p->dirc, p->speed );
+                        p->fadeInD = 1024;
+                        p->fadeOutD = 113;
+                        p->gene = &hitPhotonDummyG;
+                    }
+                }
+            }
+            else
+            {
+                endFlag = 1;
+            }
+            break;
+        }
+    case -24:
+        {
+            int a;
+            int b;
+
+            a = (int)temp[2].f;
+            temp[2].f += temp[1].f;
+            b = (int)temp[2].f - a;
+            if ( b > 0 )
+            {
+                if ( ccCheckTarget( targetPtr ) && ccCheckTarget( (ccChar *)temp[0].i ) )
+                {
+                    effDrain( targetPtr, (ccChar *)temp[0].i, param, b );
+                }
+                flags -= b;
+            }
+            if ( flags < 1 )
+            {
+                endFlag = 1;
+            }
+            break;
+        }
+    case -26:
+        {
+            int fadeInTime = 0;
+            int fadeOutTime = 0;
+            int startTime = 0;
+            int animTime = 30;
+            int countTime = 5;
+            int damageTime = 80;
+            ccParticleGenerator *gp;
+            float op[4];
+
+            if ( cnt == startTime )
+            {
+                effSBLockonMark( pos );
+                ccSeOn3D( 0x66, pos );
+            }
+            if ( cnt == animTime )
+            {
+                temp[0].i = (int)effSBStackNum( pos );
+                ccSeOn3D( 0x67, pos );
+                effStackRangeRing( pos, flags + 1 );
+            }
+            if ( cnt > animTime && ( cnt - 31 ) % countTime == 4 )
+            {
+                ( (ccEffect *)temp[0].i )->texAnmPat++;
+                flags++;
+                if ( flags < 8 )
+                {
+                    ccSeOn3D( 0x67, pos );
+                    effStackRangeRing( pos, flags + 1 );
+                }
+            }
+            if ( cnt == damageTime )
+            {
+                effSkillBreakSE( pos, 0x10 );
+                ccMenu->menuNoiz->SetNoizBs( 50 );
+                if ( checkCameraShakeRange( pos ) )
+                {
+                    cameraShake( 2, 1, 50, 2 );
+                }
+                ccVu0ClearVector( op );
+                op[0] = DEG2RAD( -16384 );
+                effSmokeRock( pos, op, 55.0f, 2, 12, 0 );
+                sceVu0CopyVector( op, pos );
+                effHugeFlareRing( op, 1 );
+                gp = new ccParticleGenerator( &particleGeneratorTbl[242], 0, 0, 0, 0 );
+                sceVu0CopyVector( op, pos );
+                op[2] += 20.0f;
+                sceVu0CopyVector( gp->pos, op );
+                startParticleGenerator( gp );
+                gp = new ccParticleGenerator( &particleGeneratorTbl[243], 0, 0, 0, 0 );
+                sceVu0CopyVector( gp->pos, pos );
+                startParticleGenerator( gp );
+            }
+            break;
+        }
+    case 168:
+        ccDrawEnv::active->shadowAlpha = 0x80;
+        break;
+    }
+done:
+    cnt++;
+    if ( lifeTime != -1 )
+    {
+        if ( age++ > lifeTime )
+        {
+            endFlag = 1;
+        }
+    }
+    ccSys->spadAdrs = (unsigned int)s;
 }
 #endif
 
@@ -1114,7 +3504,7 @@ ccEffect *effHitRing( float *pos, float *rot )
 effHitPhoton
 ================
 */
-#ifdef NON_MATCHING // 001cc550 effHitPhoton__FPfPf
+#ifdef NON_MATCHING // 001cc550 effHitPhoton__FPfPf OPEN: 10 of 52 words, register/schedule: register names differ
 ccEffect *effHitPhoton( float *pos, float *rot )
 {
     ccEffect *eff;                           // v0
@@ -5014,7 +7404,7 @@ int checkEffAbilityColor( int ab )
 effDrainCtrl
 ================
 */
-#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii OPEN: 17 of 146 words, register/schedule: type, time, num land in s3, s2, s5 where retail has s5, s3, s2 (the parameter rotation of effSkillTornadeObjPos); local declaration orders tried
+#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii OPEN: 10 of 146 words, register/schedule: type, time, num land in s3, s2, s5 where retail has s5, s3, s2 (the parameter rotation of effSkillTornadeObjPos); local declaration orders tried
 ccEffect *effDrainCtrl( ccChar *ap, ccChar *bp, int type, int time, int num )
 {
     ccEffect *eff;

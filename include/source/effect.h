@@ -71,8 +71,10 @@ public:
     ccEffect *NewEffect( int e );
     // invented name: the streaming pool's NewEffect; a layer goes to the slot (retail inlines it in effHitMarkStr)
     ccEffect *NewEffectStr( int e, ccLayer *lp );
+    // invented name: starts effect e in the first free slot of the thunder pool, or returns 0 (retail inlines it in ccEffect::Main)
+    ccEffect2 *NewEffect2( int e );
 
-    ccEffect *eff;                               // 0x00
+    ccEffect *eff;                              // 0x00
     ccEffect2 *eff2;                             // 0x04
     int strFlag;                                 // 0x08
     void * adrs[173];                            // 0x0c
@@ -133,6 +135,24 @@ public:
     ccChar *targetPtr;                           // 0x0c
     void *effPtr;                                // 0x10
 };
+
+inline ccEffect2 *ccEffectCtrl::NewEffect2( int e )
+{
+    ccEffect2 *ep;
+    int i;
+
+    ep = 0;
+    for ( i = 0; i < 100; i++ )
+    {
+        if ( !eff2[i].status )
+        {
+            ep = &eff2[i];
+            ep->InitEffect( e );
+            break;
+        }
+    }
+    return ep;
+}
 
 struct ccEffThunderData
 {   // size 0x40
