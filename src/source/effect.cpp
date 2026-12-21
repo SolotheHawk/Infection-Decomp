@@ -516,7 +516,7 @@ ccEffectCtrl::Main
 */
 void ccEffectCtrl::Main()
 {
-    ccLayer *alp;
+    ccLayer *alp = 0; // the debug info records it; nothing reads it
     int i;
     worldman->SetActiveLayer( 3 );
     for ( i = 0; i < 500; i++ )
