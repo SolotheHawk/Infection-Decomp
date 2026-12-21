@@ -4574,7 +4574,6 @@ void ccObj::Draw( float tp )
 ccObj::CheckBoundingBox
 ================
 */
-#ifdef NON_MATCHING // 0013f3b0 CheckBoundingBox__5ccObjFv OPEN: referent, two words: retail's mc0_CheckBoundingBox relocations carry the VU address 0xf8, which the object's against the undefined symbol lack (the parked build also inlines the empty _ccCheckBoundingBoxEx stub here)
 int ccObj::CheckBoundingBox()
 {
     if ( model )
@@ -4584,7 +4583,6 @@ int ccObj::CheckBoundingBox()
     }
     return 0;
 }
-#endif
 
 /*
 ================

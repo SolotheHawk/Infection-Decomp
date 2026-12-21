@@ -1670,7 +1670,7 @@ inline ccSpcChar *ccSPC::BootRegistry( int listNum, int spcID )
 // in s3 before the clearing stores, ours keeps the i * 44 offset. Tried the
 // body without a helper (130 words), BootRegistry taking a pointer or a
 // reference (130), a local registry pointer (54, kept).
-#ifdef NON_MATCHING // 005a00d0 Reboot__5ccSPCFv OPEN: 54 of 125 words, register/order: retail keeps the address of the 28 member in s3 (addiu s3,s2,28) where this build keeps the scaled index
+#ifdef NON_MATCHING // 005a00d0 Reboot__5ccSPCFv OPEN: 51 of 125 words, register/order: retail keeps the address of the 28 member in s3 (addiu s3,s2,28) where this build keeps the scaled index
 void ccSPC::Reboot()
 {
     int i;
@@ -1930,6 +1930,7 @@ inline void ccSPC::LoadSpc( int listNum, int spcID )
 }
 #endif
 
+#ifdef NON_MATCHING // 005a08e0 inviteSpc__Fi OPEN: 331 of 412 words, inline/call set: matches only beside the parked bodies (it expands parked spc.cpp functions inline, which the default build calls: 13 calls against retail's 22)
 ccChar *inviteSpc( int spcID )
 {
     ccAI *ap;
@@ -1997,6 +1998,7 @@ ccChar *inviteSpc( int spcID )
     }
     return sw;
 }
+#endif
 
 /*
 ================
