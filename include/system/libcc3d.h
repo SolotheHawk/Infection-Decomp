@@ -1435,6 +1435,84 @@ struct ccModel_ModelPacket
     ccModel_ModelD1 d1;                          // 0x30
 };
 void ccModelDmaTag_SetST( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaST *stData );
+// The VU0 data memory holds a stack of ccCoord pointers for ccCoord::_SetLWMatrix: vi1 is the write index and vi2
+// the index of the outermost coord whose lwMatrix is stale. Retail's _SetLWMatrix is the only user of the
+// operations below (one site each); no C spelling reaches the vi registers, VU0 data memory or the vf registers.
+// The names are invented: the engine's own macros aren't recorded.
+
+// sets the write index vi1 and the mark vi2 to 1 (two `viaddi`)
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0InitStack() asm __volatile__( "viaddi $vi1, $vi0, 1 \n viaddi $vi2, $vi0, 1" )
+
+// moves the mark vi2 to the write index vi1 (`viadd`)
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0MarkStackTop() asm __volatile__( "viadd $vi2, $vi0, $vi1" )
+
+// pushes a pointer: `qmtc2` into vf1, then `vsqi` stores vf1 at vi1 and advances it
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0PushPointer( p ) asm __volatile__( "qmtc2 %0, $vf1 \n vsqi.xyzw $vf1xyzw, ($vi1++)" : : "r"( p ) )
+
+// pushes the end marker: `vsqi` of vf0 (its low word is 0) at vi1, advancing it
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0PushEnd() asm __volatile__( "vsqi.xyzw $vf0xyzw, ($vi1++)" )
+
+// sets the write index vi1 to one above the mark vi2 (`viaddi`)
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0SeekAboveMark() asm __volatile__( "viaddi $vi1, $vi2, 1" )
+
+// pops the coord at the mark and its parent: `vlqi` of the entry at vi1 into vf21 and of the one at vi2 into
+// vf20, then vi2 steps back one (`viaddi`)
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0PopPair() \
+    asm __volatile__( "vlqi.xyzw $vf21xyzw, ($vi1++) \n vlqi.xyzw $vf20xyzw, ($vi2++) \n viaddi $vi2, $vi2, -1" )
+
+// reads the pointer in vf21 (`qmfc2`)
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0ReadVF21( p ) asm __volatile__( "qmfc2 %0, $vf21" : "=r"( p ) )
+
+// reads the pointer in vf20 (`qmfc2`)
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0ReadVF20( p ) asm __volatile__( "qmfc2 %0, $vf20" : "=r"( p ) )
+
+// loads a ccCoord's lwMatrix (offset 0) into vf5-vf8 (four `lqc2`; the offset is in the template because the
+// compiler would fold a member address into an `addiu` retail doesn't have)
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0LoadWorldMatrixVF5( c ) \
+    asm __volatile__( "lqc2 $vf5, 0(%0) \n lqc2 $vf6, 16(%0) \n lqc2 $vf7, 32(%0) \n lqc2 $vf8, 48(%0)" : : "r"( c ) )
+
+// loads a ccCoord's matrix (offset 0x40) into vf5-vf8
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0LoadLocalMatrixVF5( c ) \
+    asm __volatile__( "lqc2 $vf5, 64(%0) \n lqc2 $vf6, 80(%0) \n lqc2 $vf7, 96(%0) \n lqc2 $vf8, 112(%0)" : : "r"( c ) )
+
+// loads a ccCoord's matrix (offset 0x40) into vf9-vf12
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0LoadLocalMatrixVF9( c ) \
+    asm __volatile__( "lqc2 $vf9, 64(%0) \n lqc2 $vf10, 80(%0) \n lqc2 $vf11, 96(%0) \n lqc2 $vf12, 112(%0)" : : "r"( c ) )
+
+// multiplies the matrix in vf5-vf8 by the one in vf9-vf12, the product in vf5-vf8 (`vmulax`, `vmadday`,
+// `vmaddaz`, `vmaddw` per row, then `vmove`)
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0MulMatrixVF5VF9() \
+    asm __volatile__( "vmulax.xyzw $ACC, $vf5, $vf9x \n vmadday.xyzw $ACC, $vf6, $vf9y \n vmaddaz.xyzw $ACC, $vf7, $vf9z \n vmaddw.xyzw $vf1, $vf8, $vf9w \n" \
+                      "vmulax.xyzw $ACC, $vf5, $vf10x \n vmadday.xyzw $ACC, $vf6, $vf10y \n vmaddaz.xyzw $ACC, $vf7, $vf10z \n vmaddw.xyzw $vf2, $vf8, $vf10w \n" \
+                      "vmulax.xyzw $ACC, $vf5, $vf11x \n vmadday.xyzw $ACC, $vf6, $vf11y \n vmaddaz.xyzw $ACC, $vf7, $vf11z \n vmaddw.xyzw $vf3, $vf8, $vf11w \n" \
+                      "vmulax.xyzw $ACC, $vf5, $vf12x \n vmadday.xyzw $ACC, $vf6, $vf12y \n vmaddaz.xyzw $ACC, $vf7, $vf12z \n vmaddw.xyzw $vf8, $vf8, $vf12w \n" \
+                      "vmove.xyzw $vf5, $vf1 \n vmove.xyzw $vf6, $vf2 \n vmove.xyzw $vf7, $vf3" )
+
+// steps vi2 back and loads the entry there into the x word of vf20 (`vlqd`)
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0PopNext() asm __volatile__( "vlqd.x $vf20x, (--$vi2)" )
+
+// stores vf5-vf8 to a ccCoord's lwMatrix (four `sqc2`)
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0StoreMatrixVF5( c ) \
+    asm __volatile__( "sqc2 $vf5, 0(%0) \n sqc2 $vf6, 16(%0) \n sqc2 $vf7, 32(%0) \n sqc2 $vf8, 48(%0)" : : "r"( c ) )
+
+// reads the stack mark vi2 (`cfc2`)
+// RULE-EXCEPTION: R18, an original asm helper: every instruction in it is a VU0 (COP2) one (AGENTS.md, R18 ruling)
+#define ccVu0ReadStackMark( n ) asm __volatile__( "cfc2 %0, $vi2" : "=r"( n ) )
+
 // waits until VU0 is idle: six nops, `bc2t` back to them while VU0 is running, its delay slot nop, and one more
 // the assembler adds (invented name: the engine's own macro isn't recorded). Retail has this nine-word sequence
 // twice in _ccCheckBoundingBoxEx (here before the setup; ccVu0WaitDone after the microprogram call). MWCC has

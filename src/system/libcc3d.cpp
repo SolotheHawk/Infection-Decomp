@@ -1192,10 +1192,49 @@ void ccCoord::SetMatrix_PosRotZYX( float *pos, float *rot )
 ccCoord::_SetLWMatrix
 ================
 */
-#ifdef NON_MATCHING // 00138380 _SetLWMatrix__7ccCoordFv OPEN: 67 of 66 words, control flow (branches 6/0, returns 1/1): body not written; it is VU0 microcode (vmulax/vmadd, vlqi/vsqi on vi-register loops, qmtc2/qmfc2) that R18 bars from a .cpp body, and no module-header helper covers it
+#ifdef NON_MATCHING // 00138380 _SetLWMatrix__7ccCoordFv OPEN: 20 of 66 words, register/schedule: structure and every VU0 word match (words 66/65); retail keeps the flag, parent pointer and loop test in t0 where the compiler picks v1, tests the flag with lb (signed) where matCalcSW (unsigned char) gives lbu, and has a `move t0,zero` before the stores that no source here explains: the hand-written look (t0, lb, unscheduled nops) suggests the original was an asm routine
 void ccCoord::_SetLWMatrix()
 {
-    // TODO
+    ccCoord *c;
+    ccCoord *p;
+    int n;
+
+    ccVu0InitStack();
+    c = this;
+    do
+    {
+        if ( c->matCalcSW )
+        {
+            ccVu0MarkStackTop();
+        }
+        ccVu0PushPointer( c );
+        c = c->parent;
+    } while ( c );
+    ccVu0PushEnd();
+    ccVu0SeekAboveMark();
+    ccVu0PopPair();
+    ccVu0ReadVF21( p );
+    if ( p )
+    {
+        ccVu0LoadWorldMatrixVF5( p );
+    }
+    else
+    {
+        ccVu0ReadVF20( c );
+        ccVu0LoadLocalMatrixVF5( c );
+        goto store;
+    }
+    do
+    {
+        ccVu0ReadVF20( c );
+        ccVu0LoadLocalMatrixVF9( c );
+        ccVu0MulMatrixVF5VF9();
+store:
+        ccVu0PopNext();
+        ccVu0StoreMatrixVF5( c );
+        c->matCalcSW = 0;
+        ccVu0ReadStackMark( n );
+    } while ( n );
 }
 #endif
 
