@@ -512,7 +512,6 @@ void Acces_control::PhantomDrawBack()
 Acces_control::SetLength
 ================
 */
-#ifdef NON_MATCHING // 00404f20 SetLength__13Acces_controlFv OPEN: 3 of 104 words, register/schedule: retail loads WallNumber before Numremit for the (Numremit << 4) / (WallNumber << 4) ratio, ours loads Numremit first; the debug info records locals T and h that the code never uses
 void Acces_control::SetLength()
 {
     float Len;
@@ -520,8 +519,10 @@ void Acces_control::SetLength()
     float y;
     float x;
     float Temp;
+    float T;
 
-    Temp = scrsize.hi * ( (float)( Numremit << 4 ) / (float)( WallNumber << 4 ) );
+    T = (float)( WallNumber << 4 );
+    Temp = scrsize.hi * ( (float)( Numremit << 4 ) / T );
     if ( Temp > scrsize.hi )
     {
         Temp = scrsize.hi;
@@ -548,7 +549,6 @@ void Acces_control::SetLength()
     SetSpritePos( scrmask, 12.0f, 135.0f );
     scrmask->MakePacket( 0, 1 );
 }
-#endif
 
 /*
 ================
