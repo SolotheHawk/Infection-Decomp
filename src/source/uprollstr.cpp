@@ -402,14 +402,14 @@ ccDamUprStr *ccDamUprStr::AddStr( char const *str, int col, int ftype, ccChar *c
 ccConditionIconNum
 ================
 */
-#ifdef NON_MATCHING // 0051bcb0 ccConditionIconNum__FP6ccChar OPEN: class register/schedule or referent (same calls, branches, size, frame), 52 of 265 words: retail keeps i in a0 and n1 in a3 (ours the reverse), the base-type flags in a3, and loads speedValue before the 1.0f constant; no order of the five leading locals fixes i/n1
+#ifdef NON_MATCHING // 0051bcb0 ccConditionIconNum__FP6ccChar OPEN: 4 of 265 words, register/schedule: in case 6 retail loads speedValue into $f1 and the 1.0f constant into $f0, this build the reverse
 int ccConditionIconNum( ccChar *cmnd )
 {
     int n0;
     ccBattleAbility *bta;
-    int n1;
     ccAttribute *atr;
     ccCondition *con;
+    int n1;
     ccSpcParam *sprm;
     ccEnemyParam *eprm;
     ccBossParam *bprm;
@@ -419,19 +419,20 @@ int ccConditionIconNum( ccChar *cmnd )
     con = &cmnd->condition;
     bta = 0;
     atr = 0;
-    if ( cmnd->base->type & 7 )
+    n1 = cmnd->base->type;
+    if ( n1 & 7 )
     {
         sprm = (ccSpcParam *)cmnd->personality;
         bta = &sprm->temp.battleAbility;
         atr = &sprm->temp.attribute;
     }
-    else if ( cmnd->base->type & 0x60 )
+    else if ( n1 & 0x60 )
     {
         eprm = (ccEnemyParam *)cmnd->personality;
         bta = &eprm->temp.battleAbility;
         atr = &eprm->temp.attribute;
     }
-    else if ( cmnd->base->type & 0x80 )
+    else if ( n1 & 0x80 )
     {
         bprm = (ccBossParam *)cmnd->personality;
         bta = &bprm->temp.battleAbility;
