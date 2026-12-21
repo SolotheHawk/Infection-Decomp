@@ -1204,7 +1204,7 @@ void ccBoss08_c::OnThinkTeraLaser()
 ccBoss08_c::OnThinkSlaveAttack
 ================
 */
-#ifdef NON_MATCHING // 004b4950 OnThinkSlaveAttack__10ccBoss08_cFv OPEN: 5 of 155 words, register/schedule: retail keeps the constant 1 in v1 (flag store and mode compare) and loads m_slvAtkMode into a0; compiled swaps them (permuter's only exact states read m_slvAtkMode into a temporary retail's debug info does not record: an inline helper not found)
+#ifdef NON_MATCHING // 004b4950 OnThinkSlaveAttack__10ccBoss08_cFv OPEN: 5 of 155 words, register/schedule: retail keeps the constant 1 in v1 and loads m_slvAtkMode into a0; matches with a ccBoss08_c accessor GetSlvAtkMode() at both compare sites (header change, pending)
 void ccBoss08_c::OnThinkSlaveAttack()
 {
     ccBoss08KillerEye *eye;
