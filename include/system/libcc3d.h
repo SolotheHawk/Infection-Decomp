@@ -1435,6 +1435,49 @@ struct ccModel_ModelPacket
     ccModel_ModelD1 d1;                          // 0x30
 };
 void ccModelDmaTag_SetST( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaST *stData );
+// waits until VU0 is idle: six nops, `bc2t` back to them while VU0 is running, its delay slot nop, and one more
+// the assembler adds (invented name: the engine's own macro isn't recorded). Retail has this nine-word sequence
+// twice in _ccCheckBoundingBoxEx (here before the setup; ccVu0WaitDone after the microprogram call). MWCC has
+// no C form for COP2 branches
+// RULE-EXCEPTION: R18, an original asm helper: its branch is the COP2 condition `bc2t` (AGENTS.md, R18 ruling)
+#define ccVu0WaitIdle() \
+    asm __volatile__( "vu0idle: nop \n nop \n nop \n nop \n nop \n nop \n bc2t vu0idle \n nop" )
+
+// the same wait after the microprogram call (invented name); a second macro because the assembler rejects a
+// label defined twice in one function
+// RULE-EXCEPTION: R18, an original asm helper: its branch is the COP2 condition `bc2t` (AGENTS.md, R18 ruling)
+#define ccVu0WaitDone() \
+    asm __volatile__( "vu0done: nop \n nop \n nop \n nop \n nop \n nop \n bc2t vu0done \n nop" )
+
+// sets VU0's microprogram address register vi27 for the next vcallmsr (invented name). Retail has
+// `ctc2 reg,$vi27` once, in _ccCheckBoundingBoxEx; MWCC emits COP2 moves only from assembly
+// RULE-EXCEPTION: R18, an original asm helper: its one instruction is a VU0 control move (AGENTS.md, R18 ruling)
+#define ccVu0SetMicroAddr( addr ) asm __volatile__( "ctc2 %0, $vi27" : : "r"( addr ) )
+
+// loads the inputs of the bounding box microprogram into VU0's registers (invented name): four clip vectors into
+// vf13-vf16 (a to d), a 4x4 matrix into vf1-vf4 (m) and three vertices into vf18-vf20 (v). Retail has these eleven
+// `lqc2` once, in _ccCheckBoundingBoxEx. They are one statement because the assembler puts a nop after an asm
+// statement that ends in a COP2 load, which retail doesn't have between them
+// RULE-EXCEPTION: R18, an original asm helper: every instruction is a VU0 load (AGENTS.md, R18 ruling)
+#define ccVu0LoadBoundingBoxInputs( a, b, c, d, m, v ) \
+    asm __volatile__( "lqc2 $vf13, 0(%0) \n lqc2 $vf14, 0(%1) \n lqc2 $vf15, 0(%2) \n lqc2 $vf16, 0(%3) \n" \
+                      "lqc2 $vf1, 0(%4) \n lqc2 $vf2, 16(%4) \n lqc2 $vf3, 32(%4) \n lqc2 $vf4, 48(%4) \n" \
+                      "lqc2 $vf18, 0(%5) \n lqc2 $vf19, 16(%5) \n lqc2 $vf20, 32(%5)" \
+                      : : "r"( a ), "r"( b ), "r"( c ), "r"( d ), "r"( m ), "r"( v ) )
+
+// starts the VU0 microprogram whose address ccVu0SetMicroAddr set: `vcallmsr $vi27` with its delay slot (invented
+// name). Retail has it once, in _ccCheckBoundingBoxEx, as lqc2, vcallmsr, nop, nop. The assembler treats vcallmsr
+// as having a delay slot and fills it with the instruction before it unless a nop stands there: the first nop
+// is that slot, the second one follows it
+// RULE-EXCEPTION: R18, an original asm helper: its instruction is the VU0 microprogram call (AGENTS.md, R18 ruling)
+#define ccVu0CallMicro() asm __volatile__( "nop \n vcallmsr $vi27 \n nop" )
+
+// reads the result VU0's microprogram left in vi1 (invented name): `vnop` then `cfc2 reg,$vi1`. Retail has the
+// pair once, in _ccCheckBoundingBoxEx
+// RULE-EXCEPTION: R18, an original asm helper: its instructions are a VU0 nop and a VU0 control move
+// (AGENTS.md, R18 ruling)
+#define ccVu0ReadResult( r ) asm __volatile__( "vnop \n cfc2 %0, $vi1" : "=r"( r ) )
+
 int _ccCheckBoundingBoxEx( float (*vec)[4], ccView *view, float (*localScreen)[4], int func );
 // the VU0 microprogram the bounding box check runs (func is its address in VU memory, in 8-byte instructions)
 extern "C" void mc0_CheckBoundingBox( void );

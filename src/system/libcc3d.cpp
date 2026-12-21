@@ -4257,17 +4257,26 @@ _sceDmaTag *ccSetMaterialPacket( ccDrawModelParam *param )
 _ccCheckBoundingBoxEx
 ================
 */
-#ifdef NON_MATCHING // 0013e9e0 _ccCheckBoundingBoxEx__FPA4_fP6ccViewPA4_fi OPEN: 51 of 50 words, register/schedule (frame 64/0): body not written; it is VU0 microcode (ctc2, lqc2, vcallmsr, a bc2t wait loop) that R18 bars from a .cpp body, and no module-header helper covers it
 int _ccCheckBoundingBoxEx( float (*vec)[4], ccView *view, float (*localScreen)[4], int func )
 {
-    // int res;                                 // v0
-    // float (*scissorMax)[4];                  // v0
-    // float (*scissorMin)[4];                  // v0
-    // float (*clipMax)[4];                     // v0
-    // float (*clipMin)[4];                     // v0
-    // TODO
+    int res;
+    float (*scissorMax)[4];
+    float (*scissorMin)[4];
+    float (*clipMax)[4];
+    float (*clipMin)[4];
+
+    scissorMax = (float (*)[4])view->bboxClipMax;
+    scissorMin = (float (*)[4])view->bboxClipMin;
+    clipMax = (float (*)[4])view->clipMax;
+    clipMin = (float (*)[4])view->clipMin;
+    ccVu0WaitIdle();
+    ccVu0SetMicroAddr( func );
+    ccVu0LoadBoundingBoxInputs( clipMin, clipMax, scissorMin, scissorMax, localScreen, vec );
+    ccVu0CallMicro();
+    ccVu0WaitDone();
+    ccVu0ReadResult( res );
+    return res;
 }
-#endif
 
 /*
 ================
