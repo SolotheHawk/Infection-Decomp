@@ -2407,6 +2407,7 @@ void ccBoss03::OnThinkRise()
 ccBoss03::OnThinkFall
 ================
 */
+#ifdef NON_MATCHING // 0048e3d0 OnThinkFall__8ccBoss03Fv MATCH-PENDING: R17, exact only through AsLeaf, a cast-only helper used at this one site while the same cast elsewhere stays plain (a steering device); without it 5 words open
 void ccBoss03::OnThinkFall()
 {
     int i;
@@ -2454,6 +2455,7 @@ void ccBoss03::OnThinkFall()
         break;
     }
 }
+#endif
 
 /*
 ================
