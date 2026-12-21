@@ -192,7 +192,6 @@ void ccThBBSCtrl::Release()
 ccThBBSCtrl::_CreateReadTable
 ================
 */
-#ifdef NON_MATCHING // 004020e0 _CreateReadTable__11ccThBBSCtrlFv OPEN: 6 of 77 words, register/schedule: the inner counter k takes a1 and the saveData pointer a0, retail has them the other way round
 void ccThBBSCtrl::_CreateReadTable()
 {
     int i;
@@ -205,7 +204,7 @@ void ccThBBSCtrl::_CreateReadTable()
     {
         for ( k = 0; k < thTbl[i].msgNum; k++ )
         {
-            if ( saveData->bbsList[i][k] )
+            if ( saveData->GetBbsState( i, k ) )
             {
                 m_ThreadTbl[m_thNum] = new ccBBSThreadObj;
                 m_ThreadTbl[m_thNum]->Init( &thTbl[i], i );
@@ -215,7 +214,6 @@ void ccThBBSCtrl::_CreateReadTable()
         }
     }
 }
-#endif
 
 
 /*
@@ -256,7 +254,7 @@ int ccThBBSCtrl::CheckNewMessage()
     {
         for ( k = 0; k < thList[i].msgNum; k++ )
         {
-            if ( saveData->bbsList[i][k] == 1 )
+            if ( saveData->GetBbsState( i, k ) == 1 )
             {
                 return 1;
             }
