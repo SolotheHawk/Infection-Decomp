@@ -98,6 +98,12 @@ static inline float *GetWorldPosPtr( ccCoord *c )
     return c->lwMatrix[3];
 }
 
+// invented name: an int count as a float
+static inline float IntToFloat( int n )
+{
+    return (float)n;
+}
+
 // invented name: the position of a character (retail inlines it where a generator is tied to a character: the call
 // evaluates the position before the generator's bitfield load)
 static inline float *CharPosPtr( ccChar *c )
@@ -7678,7 +7684,7 @@ ccEffect *effTCDrillMissile( float *p, float *c, int size )
 ccEffect::MainStr
 ================
 */
-#ifdef NON_MATCHING // 001d8810 MainStr__8ccEffectFv OPEN: 1 of 832 words, register/schedule: the id 2 zoom ramp's mul.s takes (sc - zoomStart) first in retail, cnt first here; uninit does not move it
+#ifdef NON_MATCHING // 001d8810 MainStr__8ccEffectFv MATCH-PENDING: R17, byte-exact with the stand-in helper IntToFloat( cnt ) in the id 2 zoom ramp (no retail evidence for a helper; without it 1 of 832 words: mul.s takes (sc - zoomStart) first in retail)
 void ccEffect::MainStr()
 {
     S *s;
@@ -7764,7 +7770,7 @@ void ccEffect::MainStr()
 
         if ( cnt < fadeInTime )
         {
-            sc = zoomStart + ( sc - zoomStart ) * (float)cnt / fadeInTime;
+            sc = zoomStart + ( sc - zoomStart ) * IntToFloat( cnt ) / fadeInTime;
             sceVu0ScaleVector( scale, oneVector, sc );
         }
         else if ( cnt == fadeInTime )
