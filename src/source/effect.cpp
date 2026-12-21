@@ -4072,6 +4072,7 @@ ccEffect *effSmokeRock( float *p, float *r, float v, int, int n, int c )
     ccEffect *eff;
     float a[4];
     float m[4][4];
+    float x;
     int rn;
     int i;
     int ts;
@@ -4096,7 +4097,8 @@ ccEffect *effSmokeRock( float *p, float *r, float v, int, int n, int c )
         {
             eff->lifeTime = 90;
             sceVu0CopyVector( eff->pos, p );
-            sceVu0ScaleVector( eff->speed, a, v * ( ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f ) );
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->speed, a, v * x );
             eff->velocity = v;
             eff->rotSpeed[0] = ( rn >> 4 ) & 0xf000;
             eff->rotSpeed[2] = ( rn >> 8 ) & 0xf000;
@@ -4374,6 +4376,7 @@ ccEffect *effIceRock( float *p, float *r, float v, float s, int n )
     float a[4];
     float scale[4];
     float m[4][4];
+    float x;
     int rn;
     int i;
 
@@ -4399,7 +4402,8 @@ ccEffect *effIceRock( float *p, float *r, float v, float s, int n )
             eff->lifeTime = 90;
             sceVu0CopyVector( eff->pos, p );
             sceVu0CopyVector( eff->scale, scale );
-            sceVu0ScaleVector( eff->speed, a, v * ( ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f ) );
+            x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
+            sceVu0ScaleVector( eff->speed, a, v * x );
             eff->speed[2] *= 0.6f;
             eff->velocity = v;
             eff->rotSpeed[0] = ( rn >> 4 ) & 0xf00;
