@@ -1456,7 +1456,6 @@ ccLight *ccCreateLight( ccLightChunk *chunk )
 ccSetColor
 ================
 */
-#ifdef NON_MATCHING // 00138b60 ccSetColor__FPfUif OPEN: 4 of 148 words, register/schedule: after the division retail scales h first (reusing its constant register for 1/255), this build scales v first
 void ccSetColor( float *vec, unsigned int col, float rate )
 {
     struct S
@@ -1497,8 +1496,8 @@ void ccSetColor( float *vec, unsigned int col, float rate )
         s = ( col >> 8 ) & 0xff;
         v = ( col >> 16 ) & 0xff;
         h *= 1.0f / 256.0f;
-        v *= rate / 255.0f;
         s *= 1.0f / 255.0f;
+        v *= rate / 255.0f;
         p1 = v * ( 1.0f - s );
         p2 = v * ( 1.0f - s * h );
         p3 = v * ( 1.0f + s * h - s );
@@ -1537,7 +1536,6 @@ void ccSetColor( float *vec, unsigned int col, float rate )
         }
     }
 }
-#endif
 
 /*
 ================
