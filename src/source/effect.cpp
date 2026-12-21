@@ -24,11 +24,6 @@
 #include "source/player.h"
 #include "source/menu.h"
 
-// math.h lacks these two (orchestrator-owned header)
-extern "C" float acosf( float x );
-extern "C" float asinf( float x );
-
-// Unit-private scratch type of Main and MainStr (one name, several layouts across units).
 static float oneVector[4] = { 1.0f, 1.0f, 1.0f, 0.0f };
 static unsigned int effectSerialNum;
 static ccEffect effWork[500];
