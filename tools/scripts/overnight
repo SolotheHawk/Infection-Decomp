@@ -3,16 +3,52 @@
 #                         shared equally). No AI is involved: it only uses this machine's processors.
 # overnight -p            prepare only: show which walls can be searched, then stop
 # overnight -f [HOURS]    fresh: forget earlier results and search every wall again
+# overnight -r            review: each candidate and improved wall with what its best output changed, plainest first:
+#                         spelling (no permuter device: apply it to the real source and check), macro (a do-while
+#                         block: look for a statement macro), helper (an inline_fn: look for the class's real inline),
+#                         and the devices that are never source (R17): temp (new_var), comma ((0, x)), mask
+#                         (& 0xFFFF...), block (if (1)). A device can still point at a lead (a temp at an argument
+#                         loaded early: a helper parameter), but it is not itself a fix.
 # A rerun resumes: a wall already searched keeps its row and its outputs and is skipped, unless its differing-word
 # count changed since (the source was edited) or its search failed. The hours are shared among the walls left.
 # Results: build/permute/overnight.tsv (unit, symbol, words differing, base score, best score found, state).
 # A lower best score is a lead to translate into real source; 0 is a candidate, not a match. Each search's
 # output stays in build/permute/SYMBOL/ (output-<score>-<n>/diff.txt). Ctrl-C stops; the results so far remain.
 source "$(dirname "$0")/common.sh"
-prep_only=0 fresh=0
+prep_only=0 fresh=0 review=0
 while [ "${1:0:1}" = - ]; do
-  case $1 in -p) prep_only=1 ;; -f) fresh=1 ;; *) echo "usage: overnight [-p] [-f] [HOURS]"; exit 2 ;; esac; shift
+  case $1 in -p) prep_only=1 ;; -f) fresh=1 ;; -r) review=1 ;; *) echo "usage: overnight [-p] [-f] [-r] [HOURS]"; exit 2 ;; esac; shift
 done
+if [ $review = 1 ]; then
+  out=build/permute/overnight.tsv
+  [ -f "$out" ] || { echo "no $out (run overnight first)"; exit 2; }
+  tools/scripts/walls >/dev/null || exit 1
+  # one row per wall: rank (0 = spelling only ... 3 = devices only), unit, symbol, words, best, kinds, diff path
+  grep -v '^#' "$out" | awk -F'\t' '$6 == "candidate" || $6 == "improved"' | while IFS=$'\t' read -r u sym words base best state; do
+    # only walls still parked (the table keeps rows until the next search)
+    awk -F'\t' -v s="$sym" '$2 == s { f = 1 } END { exit !f }' build/walls.tsv || continue
+    d=$(ls -d "build/permute/$sym/output-$best-"* 2>/dev/null | head -1)
+    [ -f "$d/diff.txt" ] || continue
+    kinds=$(grep -E '^\+[^+]' "$d/diff.txt" | awk '
+      /new_var/                       { k["temp"] = 1; next }
+      /\(0, /                         { k["comma"] = 1; next }
+      /& 0x[Ff][Ff][Ff][Ff][Ff][Ff]/  { k["mask"] = 1; next }
+      /if \((0|1)\)/                  { k["block"] = 1; next }
+      /do \{|while \(0\)/             { k["macro"] = 1; next }
+      /inline_fn/                     { k["helper"] = 1; next }
+      /[^ \t{}]/                      { k["spelling"] = 1 }
+      END { for (x in k) printf "%s ", x }')
+    rank=3
+    case " $kinds" in *" temp "*|*" comma "*|*" mask "*|*" block "*) ;; *) rank=1 ;; esac
+    [ $rank = 1 ] && case " $kinds" in *" macro "*|*" helper "*) ;; *) rank=0 ;; esac
+    [ $rank = 3 ] && case " $kinds" in *" spelling "*|*" macro "*|*" helper "*) rank=2 ;; esac
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$rank" "$u" "$sym" "$words" "$best" "${kinds% }" "$d/diff.txt"
+  done | sort -t$'\t' -k1,1n -k5,5n | awk -F'\t' '
+    BEGIN { last = -1; split("spelling only: apply and check|macro or helper, no device: restore the real one|a device beside other changes: drop the device, try the rest|devices only: never source (at most a lead)", h, "|") }
+    $1 != last { print "== " h[$1 + 1]; last = $1 }
+    { printf "  %-24s %-48s %-8s best %-5s %s\n           %s\n", $2, $3, $4, $5, $6, $7 }'
+  exit 0
+fi
 hours=${1:-8}
 [[ $hours =~ ^[0-9]+$ ]] && [ "$hours" -gt 0 ] || { echo "usage: overnight [-p] [HOURS]"; exit 2; }
 [ -f tools/permuter/permuter.py ] || { echo "no tools/permuter (see tools/scripts/permuter)"; exit 2; }
