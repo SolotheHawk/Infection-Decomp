@@ -27,9 +27,10 @@ awk -F'\t' '
     if (st=="MATCH" && (filewide[u] || bad[u SUBSEP base] || inv[ub SUBSEP sym])) st="MATCH-PENDING"
     print u "\t" sym "\t" st }' "$out.rules" "$out.census" "$out.match" > "$out"
 # a merged inline copy exists once per overlay (the gate hashes the image, where it is one function): drop its repeats from the table (the first producer in each overlay keeps its row), so
-# every reader of it (progress, figures) counts the copy once
-awk -F'\t' 'FNR==NR{ if($5=="inline") inl[$7]=1; if(!($4 in ovl)) ovl[$4]=$1; next }
-  { if(($2 in inl) && $3 ~ /^MATCH/) { ik = ovl[$1] SUBSEP $2; if (ik in seen) { dup++; next } seen[ik] = 1 } print }
+# every reader of it (progress, figures) counts the copy once. A function the debug info files under a header
+# (an inline virtual: boss.h) is one retail function however many units emit it: counted once in all
+awk -F'\t' 'FNR==NR{ if($5=="inline") inl[$7]=1; if($4 ~ /\.h$/) hdr[$7]=1; if(!($4 in ovl)) ovl[$4]=$1; next }
+  { if((($2 in inl) || ($2 in hdr)) && $3 ~ /^MATCH/) { ik = ($2 in hdr) ? $2 : ovl[$1] SUBSEP $2; if (ik in seen) { dup++; next } seen[ik] = 1 } print }
   END { print dup + 0 > "build/report.dups" }' "$FT" "$out" > "$out.dedup" && mv "$out.dedup" "$out"
 # sizes by unit and symbol: two units can each have a file-static function of the same name (dogAction);
 # by symbol alone when the debug info files the function under a header (an inline destructor: uprollstr.h)
