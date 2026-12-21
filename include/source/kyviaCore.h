@@ -133,6 +133,10 @@ public:
     unsigned char FadeFlg;                       // 0x29594
     int db_Flg;                                  // 0x29598
     int MovePattern;                             // 0x2959c
+
+    // invented name: retail has no out-of-line copy; SwitchDeadCheck (kyvia01-04)
+    // expands it, loading the object before the value
+    void SetAtkFlg( short f ) { kAtkFlg = f; }
 };
 
 #endif // KYVIACORE_H

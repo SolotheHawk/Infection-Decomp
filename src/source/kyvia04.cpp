@@ -1107,7 +1107,6 @@ void ccBossKyvia04::SwitchActionPattern()
 ccBossKyvia04::SwitchDeadCheck
 ================
 */
-#ifdef NON_MATCHING // 004d4600 SwitchDeadCheck__13ccBossKyvia04Fv OPEN: 11 of 76 words, register/schedule: t0/t1 swapped; LEAD: kyviaCore inline SetAtkFlg( short ) (invented name) used for kAtkFlg = 3 and = 2 makes it exact, needs header
 void ccBossKyvia04::SwitchDeadCheck()
 {
     if ( SlaveCore->kAtkFlg == 2 )
@@ -1117,11 +1116,11 @@ void ccBossKyvia04::SwitchDeadCheck()
     else if ( SlaveCore->kAtkFlg == 1 )
     {
         ChangeAction( 1, 0, 4 );
-        SlaveCore->kAtkFlg = 3;
+        SlaveCore->SetAtkFlg( 3 );
     }
     else if ( SlaveCore->kAtkFlg == 3 )
     {
-        SlaveCore->kAtkFlg = 2;
+        SlaveCore->SetAtkFlg( 2 );
     }
     else if ( SlaveCore->kDmgFlg == 4 )
     {
@@ -1133,7 +1132,6 @@ void ccBossKyvia04::SwitchDeadCheck()
         SlaveCore->kDmgFlg = 0;
     }
 }
-#endif
 
 /*
 ================
