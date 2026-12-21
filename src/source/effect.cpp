@@ -3519,11 +3519,9 @@ ccEffect *effHitPhoton( float *pos, float *rot )
 effHitMarkStr
 ================
 */
-#ifdef NON_MATCHING // 001cc620 effHitMarkStr__FPfPfP7ccLayer
 ccEffect *effHitMarkStr( float *pos, float *rot, ccLayer *layerPtr )
 {
-    ccEffect *eff;                           // v0
-
+    ccEffect *eff;
     eff = effcStr->NewEffectStr( 0, layerPtr );
     if ( eff )
     {
@@ -3548,7 +3546,6 @@ ccEffect *effHitMarkStr( float *pos, float *rot, ccLayer *layerPtr )
     }
     return eff;
 }
-#endif
 
 /*
 ================
