@@ -976,7 +976,7 @@ int ccBoss03::ExecPatternIndex( int *tbl, int _index )
 ccBoss03::ChangeAction
 ================
 */
-#ifdef NON_MATCHING // 0048a750 ChangeAction__8ccBoss03Fssi OPEN: 5 of 108 words, register/schedule or referent
+#ifdef NON_MATCHING // 0048a750 ChangeAction__8ccBoss03Fssi OPEN: 5 of 108 words, register/schedule: retail evaluates the InitAfterImage count (m_aiMngr.maxAfterImgs) before this and anm; matches with a ccBossAfterImageManager accessor GetMaxAfterImgs() (header change, pending)
 void ccBoss03::ChangeAction( short n, short forbid, int af )
 {
     int chg;
