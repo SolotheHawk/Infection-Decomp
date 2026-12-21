@@ -250,21 +250,27 @@ ccIBossEff *ccGetBossEffAdrs( int n )
 ccBossEffManager::ccBossEffManager
 ================
 */
-#ifdef NON_MATCHING // 004614b0 __ct__16ccBossEffManagerFv OPEN: 5 of 99 words, register/schedule: retail stores m_defLayer in both arms of the null test (v0 for the zero case)
+// invented name: selects the layer the blur draws into; a null layer falls
+// back to the blur's own
+static inline void ccSetBossBlurLayer( ccBossBlur *blur, ccLayer *layer )
+{
+    if ( layer == 0 )
+    {
+        blur->m_setLayer = blur->m_defLayer;
+    }
+    else
+    {
+        blur->m_setLayer = layer;
+    }
+}
+
 ccBossEffManager::ccBossEffManager()
 {
     int i;
 
     m_blur.m_defLayer = new ccLayer;
     m_blur.m_defLayer->Init( 200, sysLayer.view );
-    if ( m_blur.m_defLayer == 0 )
-    {
-        m_blur.m_setLayer = 0;
-    }
-    else
-    {
-        m_blur.m_setLayer = m_blur.m_defLayer;
-    }
+    ccSetBossBlurLayer( &m_blur, m_blur.m_defLayer );
     m_blur.m_bs = new ccBufferSampling;
     m_blur.m_scale = 1.01f;
     m_blur.m_rot = 0.0f;
@@ -283,7 +289,6 @@ ccBossEffManager::ccBossEffManager()
     m_cinema = new ccBossEffCinemaFade( 0 );
     Init();
 }
-#endif
 
 /*
 ================
