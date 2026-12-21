@@ -15,11 +15,11 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin measures -->
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **2,440 of 4,467 (54.62%)** | 996,460 (35.78%) |
-| byte-exact (including the matches above) | 2,440 | 996,460 (35.78%) |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **2,445 of 4,467 (54.73%)** | 998,576 (35.86%) |
+| byte-exact (including the matches above) | 2,445 | 998,576 (35.86%) |
 | byte-exact but held back (`MATCH-PENDING`, kept parked) | 28 | |
 
-- **Byte gate:** `GATE OK`, 996,460 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 998,576 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
 - **Data check:** all 995 data objects the build defines match retail's.
 - **Units:** 137 of 198 have source. The rest still come from the retail bytes.
@@ -120,7 +120,7 @@ Two project rulings shape that:
   [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger)'s pass tracing: this compiler build contains the
   same trace hooks.
 <!-- figures:begin parked -->
-- **Parked work.** 280 functions are parked: 28 byte-exact but `MATCH-PENDING`, 245 written walls and 7 not yet
+- **Parked work.** 275 functions are parked: 28 byte-exact but `MATCH-PENDING`, 240 written walls and 7 not yet
   written (six in `libcc3d.cpp`, one in `field.cpp`). `tools/scripts/walls` lists each with its class and reason.
 - **Unwritten units.** 61 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
 <!-- figures:end parked -->
