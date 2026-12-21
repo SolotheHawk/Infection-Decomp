@@ -104,6 +104,28 @@ static inline float IntToFloat( int n )
     return (float)n;
 }
 
+// invented name: starts effect e in the first free slot of effc, or returns 0 (retail inlines it in effFlareRing and
+// its siblings, zeroing the result before it reads effc, unlike the ccEffectCtrl::NewEffect expansions)
+static inline ccEffect *StartEffect( int e )
+{
+    ccEffect *ep;
+    ccEffectCtrl *cp;
+    int i;
+
+    ep = 0;
+    cp = effc;
+    for ( i = 0; i < 500; i++ )
+    {
+        if ( !cp->eff[i].status )
+        {
+            ep = &cp->eff[i];
+            ep->InitEffect( e, 0 );
+            break;
+        }
+    }
+    return ep;
+}
+
 // invented name: the position of a character (retail inlines it where a generator is tied to a character: the call
 // evaluates the position before the generator's bitfield load)
 static inline float *CharPosPtr( ccChar *c )
@@ -3734,14 +3756,12 @@ ccEffect *effHeal( ccChar *target, int level )
 effFlareRing
 ================
 */
-#ifdef NON_MATCHING // 001ccec0 effFlareRing__FPfi MATCH-PENDING: R17, byte-exact only with a dead store of eff before the helper (retail zeroes the result register ahead of the effc load)
 ccEffect *effFlareRing( float *pos, int col )
 {
     ccEffect *eff;
     int clt;
 
-    eff = 0;
-    eff = effc->NewEffect( 7 );
+    eff = StartEffect( 7 );
     if ( eff )
     {
         eff->lifeTime = 15;
@@ -3775,21 +3795,18 @@ ccEffect *effFlareRing( float *pos, int col )
     }
     return eff;
 }
-#endif
 
 /*
 ================
 effHugeFlareRing
 ================
 */
-#ifdef NON_MATCHING // 001cd050 effHugeFlareRing__FPfi MATCH-PENDING: R17, byte-exact only with a dead store of eff before the helper (retail zeroes the result register ahead of the effc load)
 ccEffect *effHugeFlareRing( float *pos, int col )
 {
     ccEffect *eff;
     int clt;
 
-    eff = 0;
-    eff = effc->NewEffect( 171 );
+    eff = StartEffect( 171 );
     if ( eff )
     {
         eff->lifeTime = 20;
@@ -3823,22 +3840,20 @@ ccEffect *effHugeFlareRing( float *pos, int col )
     }
     return eff;
 }
-#endif
 
 /*
 ================
 effStackRangeRing
 ================
 */
-#ifdef NON_MATCHING // 001cd1e0 effStackRangeRing__FPfi MATCH-PENDING: R17, byte-exact only with a dead store of eff before the helper (retail zeroes the result register ahead of the effc load)
+#ifdef NON_MATCHING // 001cd1e0 effStackRangeRing__FPfi OPEN: 2 of 102 words, register/schedule: retail zeroes the effect pointer before loading life = 9, this build loads life first
 ccEffect *effStackRangeRing( float *pos, int range )
 {
     int life;
     ccEffect *eff;
 
-    eff = 0;
     life = 9;
-    eff = effc->NewEffect( 172 );
+    eff = StartEffect( 172 );
     if ( eff )
     {
         sceVu0CopyVector( eff->pos, pos );
@@ -4117,13 +4132,11 @@ ccEffect *effSmokeRock( float *p, float *r, float v, int, int n, int c )
 effLevelUp
 ================
 */
-#ifdef NON_MATCHING // 001cdde0 effLevelUp__FP6ccChar MATCH-PENDING: R17, byte-exact only with a dead store of eff before the helper (retail zeroes the result register ahead of the effc load)
 ccEffect *effLevelUp( ccChar *t )
 {
     ccEffect *eff;
 
-    eff = 0;
-    eff = effc->NewEffect( 2 );
+    eff = StartEffect( 2 );
     if ( eff )
     {
         eff->targetPtr = t;
@@ -4137,7 +4150,6 @@ ccEffect *effLevelUp( ccChar *t )
     }
     return eff;
 }
-#endif
 
 /*
 ================
@@ -4170,14 +4182,12 @@ ccEffect *effTransferRing( ccChar *t, float offZ )
 effTransfer
 ================
 */
-#ifdef NON_MATCHING // 001ce020 effTransfer__FP6ccChar MATCH-PENDING: R17, byte-exact only with a dead store of eff before the helper (retail zeroes the result register ahead of the effc load)
 ccEffect *effTransfer( ccChar *t )
 {
     float p[4];
     ccEffect *eff;
 
-    eff = 0;
-    eff = effc->NewEffect( 4 );
+    eff = StartEffect( 4 );
     if ( eff )
     {
         eff->targetPtr = t;
@@ -4189,21 +4199,18 @@ ccEffect *effTransfer( ccChar *t )
     }
     return eff;
 }
-#endif
 
 /*
 ================
 effWarpTransfer
 ================
 */
-#ifdef NON_MATCHING // 001ce120 effWarpTransfer__FP6ccChar MATCH-PENDING: R17, byte-exact only with a dead store of eff before the helper (retail zeroes the result register ahead of the effc load)
 ccEffect *effWarpTransfer( ccChar *t )
 {
     float p[4];
     ccEffect *eff;
 
-    eff = 0;
-    eff = effc->NewEffect( -25 );
+    eff = StartEffect( -25 );
     if ( eff )
     {
         eff->targetPtr = t;
@@ -4215,7 +4222,6 @@ ccEffect *effWarpTransfer( ccChar *t )
     }
     return eff;
 }
-#endif
 
 /*
 ================
