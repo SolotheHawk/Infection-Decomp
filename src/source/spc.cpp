@@ -1930,7 +1930,7 @@ inline void ccSPC::LoadSpc( int listNum, int spcID )
 }
 #endif
 
-#ifdef NON_MATCHING // 005a08e0 inviteSpc__Fi OPEN: 3 of 412 words, register/schedule: levelOld store takes the level in v1 and ai in v0, retail has them swapped; all 24 declaration orders tried
+#ifdef NON_MATCHING // 005a08e0 inviteSpc__Fi OPEN: 3 of 412 words, register/schedule: levelOld store takes the level in v1 and ai in v0, retail has them swapped; matches with ccAI::SetLevelOld( short ) at both levelOld sites (header change, pending)
 ccChar *inviteSpc( int spcID )
 {
     ccAI *ap;
