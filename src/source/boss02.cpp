@@ -1547,7 +1547,12 @@ void ccBoss02::Pattern06()
 ccBoss02::Pattern07
 ================
 */
-#ifdef NON_MATCHING // 00482e50 Pattern07__8ccBoss02Fv OPEN: 27 of 201 words, register/schedule: retail evaluates PI / RotPoint before loading Rot and SubRot
+// invented name: the angle one of n steps around half a turn covers
+static inline float HalfTurnStep( float n )
+{
+    return PI / n;
+}
+
 void ccBoss02::Pattern07()
 {
     float RotPoint;
@@ -1578,13 +1583,13 @@ void ccBoss02::Pattern07()
     }
     if ( Enyint == 1 )
     {
-        Rot += PI / RotPoint;
+        Rot += HalfTurnStep( RotPoint );
     }
     else
     {
-        Rot -= PI / RotPoint;
+        Rot -= HalfTurnStep( RotPoint );
     }
-    SubRot += PI / RotPoint;
+    SubRot += HalfTurnStep( RotPoint );
     if ( Rot > PI )
     {
         Rot -= 2 * PI;
@@ -1593,7 +1598,7 @@ void ccBoss02::Pattern07()
     {
         Rot += 2 * PI;
     }
-    if ( 2 * PI - PI / RotPoint < SubRot )
+    if ( 2 * PI - HalfTurnStep( RotPoint ) < SubRot )
     {
         ResetData();
     }
@@ -1602,7 +1607,6 @@ void ccBoss02::Pattern07()
     sceVu0ApplyMatrix( Test, Mat, sub );
     sceVu0AddVector( pos, Test, SubVec );
 }
-#endif
 
 /*
 ================
