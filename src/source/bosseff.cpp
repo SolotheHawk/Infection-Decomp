@@ -5684,7 +5684,7 @@ void ccBossEffStarDustFlash::_Generate()
 {
     float p0[4];
     float p1[4];
-    float v = 0.0f; // the debug info records it; nothing reads it
+    float v;
     float s;
     char allEnd;
     char allGen;
