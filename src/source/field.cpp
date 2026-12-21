@@ -10,7 +10,6 @@
 FIELD::FIELD
 ================
 */
-#ifdef NON_MATCHING // 005ad9a0 __ct__5FIELDFv OPEN: 3 of 90 words, register/schedule: the lui of the 128.0f constant is scheduled before the element address (retail after it); no uninit set closes it
 FIELD::FIELD()
 {
     int i;
@@ -36,13 +35,10 @@ FIELD::FIELD()
     {
         for ( j = 0; j < 80; j++ )
         {
-            color[i][j][2] = 128.0f;
-            color[i][j][1] = 128.0f;
-            color[i][j][0] = 128.0f;
+            color[i][j][0] = color[i][j][1] = color[i][j][2] = 128.0f;
         }
     }
 }
-#endif
 
 /*
 ================

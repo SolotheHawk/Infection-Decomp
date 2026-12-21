@@ -24,6 +24,20 @@
 #include "source/player.h"
 #include "source/menu.h"
 
+// invented name: the four *Fragment functions place a fragment at a random
+// distance along its direction of travel; retail's register allocation shows
+// a statement macro's do-while block around these six statements
+#define FRAGMENT_PLACE( eff, a, p, r, rn, x )                              \
+    do                                                                     \
+    {                                                                      \
+        sceVu0Normalize( a, eff->speed );                                  \
+        x = ( 100.0f - (float)( ( rn >> 16 ) % 50 ) ) / 100.0f;            \
+        sceVu0ScaleVector( a, a, r * x );                                  \
+        sceVu0AddVector( a, a, p );                                        \
+        eff->lifeTime = 90;                                                \
+        sceVu0CopyVector( eff->pos, a );                                   \
+    } while ( 0 )
+
 static float oneVector[4] = { 1.0f, 1.0f, 1.0f, 0.0f };
 static unsigned int effectSerialNum;
 static ccEffect effWork[500];
@@ -4574,7 +4588,6 @@ ccEffect *effVirusCrystal( float *pos )
 effWoodFragment
 ================
 */
-#ifdef NON_MATCHING // 001cf540 effWoodFragment__FPfPfffii OPEN: 6 of 217 words, register/schedule: d, n and c land in s3, s5, s6 (retail s5, s6, s3)
 ccEffect *effWoodFragment( float *p, float *d, float v, float r, int n, int c )
 {
     ccEffect *eff;
@@ -4608,12 +4621,7 @@ ccEffect *effWoodFragment( float *p, float *d, float v, float r, int n, int c )
             eff->rotSpeed[2] = ( rn >> 8 ) & 0x3c00;
             eff->rot[0] += DEG2RAD( eff->rotSpeed[0] * 3 );
             eff->rot[2] += DEG2RAD( eff->rotSpeed[2] * 3 );
-            sceVu0Normalize( a, eff->speed );
-            x = ( 100.0f - (float)( ( rn >> 16 ) % 50 ) ) / 100.0f;
-            sceVu0ScaleVector( a, a, r * x );
-            sceVu0AddVector( a, a, p );
-            eff->lifeTime = 90;
-            sceVu0CopyVector( eff->pos, a );
+            FRAGMENT_PLACE( eff, a, p, r, rn, x );
             if ( c )
             {
                 ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
@@ -4623,14 +4631,12 @@ ccEffect *effWoodFragment( float *p, float *d, float v, float r, int n, int c )
     }
     return eff;
 }
-#endif
 
 /*
 ================
 effEggshellFragment
 ================
 */
-#ifdef NON_MATCHING // 001cf8b0 effEggshellFragment__FPfPfffii OPEN: 6 of 217 words, register/schedule: d, n and c land in s3, s5, s6 (retail s5, s6, s3)
 ccEffect *effEggshellFragment( float *p, float *d, float v, float r, int n, int c )
 {
     ccEffect *eff;
@@ -4664,12 +4670,7 @@ ccEffect *effEggshellFragment( float *p, float *d, float v, float r, int n, int 
             eff->rotSpeed[2] = ( rn >> 8 ) & 0x3c00;
             eff->rot[0] += DEG2RAD( eff->rotSpeed[0] * 3 );
             eff->rot[2] += DEG2RAD( eff->rotSpeed[2] * 3 );
-            sceVu0Normalize( a, eff->speed );
-            x = ( 100.0f - (float)( ( rn >> 16 ) % 50 ) ) / 100.0f;
-            sceVu0ScaleVector( a, a, r * x );
-            sceVu0AddVector( a, a, p );
-            eff->lifeTime = 90;
-            sceVu0CopyVector( eff->pos, a );
+            FRAGMENT_PLACE( eff, a, p, r, rn, x );
             if ( c )
             {
                 ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
@@ -4679,14 +4680,12 @@ ccEffect *effEggshellFragment( float *p, float *d, float v, float r, int n, int 
     }
     return eff;
 }
-#endif
 
 /*
 ================
 effPotFragment
 ================
 */
-#ifdef NON_MATCHING // 001cfc20 effPotFragment__FPfPfffii OPEN: 6 of 217 words, register/schedule: d, n and c land in s3, s5, s6 (retail s5, s6, s3)
 ccEffect *effPotFragment( float *p, float *d, float v, float r, int n, int c )
 {
     ccEffect *eff;
@@ -4720,12 +4719,7 @@ ccEffect *effPotFragment( float *p, float *d, float v, float r, int n, int c )
             eff->rotSpeed[2] = ( rn >> 8 ) & 0x3c00;
             eff->rot[0] += DEG2RAD( eff->rotSpeed[0] * 3 );
             eff->rot[2] += DEG2RAD( eff->rotSpeed[2] * 3 );
-            sceVu0Normalize( a, eff->speed );
-            x = ( 100.0f - (float)( ( rn >> 16 ) % 50 ) ) / 100.0f;
-            sceVu0ScaleVector( a, a, r * x );
-            sceVu0AddVector( a, a, p );
-            eff->lifeTime = 90;
-            sceVu0CopyVector( eff->pos, a );
+            FRAGMENT_PLACE( eff, a, p, r, rn, x );
             if ( c )
             {
                 ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
@@ -4735,14 +4729,12 @@ ccEffect *effPotFragment( float *p, float *d, float v, float r, int n, int c )
     }
     return eff;
 }
-#endif
 
 /*
 ================
 effBoneFragment
 ================
 */
-#ifdef NON_MATCHING // 001cff90 effBoneFragment__FPfPfffii OPEN: 6 of 217 words, register/schedule: d, n and c land in s3, s5, s6 (retail s5, s6, s3)
 ccEffect *effBoneFragment( float *p, float *d, float v, float r, int n, int c )
 {
     ccEffect *eff;
@@ -4776,12 +4768,7 @@ ccEffect *effBoneFragment( float *p, float *d, float v, float r, int n, int c )
             eff->rotSpeed[2] = ( rn >> 8 ) & 0x3c00;
             eff->rot[0] += DEG2RAD( eff->rotSpeed[0] * 3 );
             eff->rot[2] += DEG2RAD( eff->rotSpeed[2] * 3 );
-            sceVu0Normalize( a, eff->speed );
-            x = ( 100.0f - (float)( ( rn >> 16 ) % 50 ) ) / 100.0f;
-            sceVu0ScaleVector( a, a, r * x );
-            sceVu0AddVector( a, a, p );
-            eff->lifeTime = 90;
-            sceVu0CopyVector( eff->pos, a );
+            FRAGMENT_PLACE( eff, a, p, r, rn, x );
             if ( c )
             {
                 ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
@@ -4791,7 +4778,6 @@ ccEffect *effBoneFragment( float *p, float *d, float v, float r, int n, int c )
     }
     return eff;
 }
-#endif
 
 /*
 ================

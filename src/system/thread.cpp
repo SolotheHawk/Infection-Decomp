@@ -408,7 +408,6 @@ void ccInitThread()
 ccThControl
 ================
 */
-#ifdef NON_MATCHING // 0015a5c0 ccThControl__FPv open: del dispatch layout (zero case last, no sign extension of del), 70 words differ; also StartThread, ResumeThread, TerminateThread, DeleteThread missing from sdk/eekernel.h
 void ccThControl( void * )
 {
     ccTscb *prev;
@@ -436,7 +435,7 @@ void ccThControl( void * )
             {
                 tscb->del++;
             }
-            if ( tscb->del )
+            if ( tscb->del != 0 )
             {
                 if ( tscb->del == 2 )
                 {
@@ -449,7 +448,7 @@ void ccThControl( void * )
                 if ( tscb->del >= 3 )
                 {
                     SetLink( prev, tscb->link );
-                    if ( tscbEnd->link == tscb )
+                    if ( tscb == tscbEnd->link )
                     {
                         SetLink( tscbEnd, prev );
                     }
@@ -467,7 +466,7 @@ void ccThControl( void * )
                     tscb = prev;
                 }
             }
-            else if ( tscb->mask & TSCB_SUSPENDED )
+            else if ( ( tscb->mask & TSCB_SUSPENDED ) != 0 )
             {
                 tscb->mask &= ~TSCB_SUSPENDED;
                 ResumeThread( tscb->tid );
@@ -479,7 +478,6 @@ void ccThControl( void * )
         }
     }
 }
-#endif
 
 /*
 ================

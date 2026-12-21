@@ -137,6 +137,8 @@ public:
     // invented name: retail has no out-of-line copy; SwitchDeadCheck (kyvia01-04)
     // expands it, loading the object before the value
     void SetAtkFlg( short f ) { kAtkFlg = f; }
+    // invented name: CheckDmgSmokeEff (kyvia01-04) expands it
+    short GetHP() { return HP; }
 };
 
 #endif // KYVIACORE_H

@@ -496,18 +496,16 @@ void Acces_control::DrawBack()
 Acces_control::PhantomDrawBack
 ================
 */
-#ifdef NON_MATCHING // 00404e90 PhantomDrawBack__13Acces_controlFv OPEN: 9 of 36 words, register/schedule: retail computes the 272-byte slot offset before loading the PhantomAnm pointer and tests the loop with slti at
 void Acces_control::PhantomDrawBack()
 {
     int PhantomNum;
 
-    for ( PhantomNum = 0; PhantomNum < 9; PhantomNum++ )
+    for ( PhantomNum = 0; PhantomNum <= 8; PhantomNum++ )
     {
         PhantomAnm[PhantomNum].Animate();
         PhantomAnm[PhantomNum].Draw();
     }
 }
-#endif
 
 /*
 ================

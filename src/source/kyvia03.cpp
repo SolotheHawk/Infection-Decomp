@@ -966,7 +966,6 @@ void ccBossKyvia03::CheckDiscMove()
 ccBossKyvia03::CheckDmgSmokeEff
 ================
 */
-#ifdef NON_MATCHING // 004caa60 CheckDmgSmokeEff__13ccBossKyvia03Fv OPEN: 2 of 174 words, register/schedule: slt result lands in v0 in retail, at here
 int ccBossKyvia03::CheckDmgSmokeEff()
 {
     float mat[4][4];
@@ -979,7 +978,7 @@ int ccBossKyvia03::CheckDmgSmokeEff()
     {
         return -1;
     }
-    if ( SlaveCore->HP <= MaxHP - SwitchHp * dmyProccess )
+    if ( MaxHP - SwitchHp * dmyProccess >= SlaveCore->GetHP() )
     {
         if ( DmgGp[HpProccess] != 0 )
         {
@@ -1008,7 +1007,6 @@ int ccBossKyvia03::CheckDmgSmokeEff()
         return HpProccess;
     }
 }
-#endif
 
 /*
 ================

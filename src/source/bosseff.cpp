@@ -3648,12 +3648,11 @@ void ccBossEffWaveShock::Draw()
 ccBossEffNeedle::ccBossEffNeedle
 ================
 */
-#ifdef NON_MATCHING // 0046b4a0 __ct__15ccBossEffNeedleFPffffisss OPEN: 8 of 153 words, register/schedule: t1/t2/ccsc/ndl/i take s0-s2 in another order
 ccBossEffNeedle::ccBossEffNeedle( float *p, float l, float v, float a, int n, short t1, short t2, short  )
 {
-    NEEDLE_T *ndl;
     float dirc[4];
     int i;
+    NEEDLE_T *ndl;
     ccStream *ccsc;
 
     ccsc = ccStream::GetCCSAdrs( "xeffect" );
@@ -3681,7 +3680,6 @@ ccBossEffNeedle::ccBossEffNeedle( float *p, float l, float v, float a, int n, sh
     actProccess = 0;
     m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
