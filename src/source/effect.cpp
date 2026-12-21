@@ -5447,7 +5447,7 @@ ccEffect *effSummonsShockWave( float *p, int atr, int lvl )
 {
     ccEffect *eff;
     int i;
-    int p1;
+    int p1 = 0; // the debug info records it; nothing reads it
     int p2;
 
     for ( i = 0; i < 3; i++ )
