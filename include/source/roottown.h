@@ -47,15 +47,15 @@ public:
     ccStream *ccs;                               // 0x1a4
     ccClump *bg;                                 // 0x1a8
 
-    virtual void Draw();
-    virtual void DrawBG();
-    virtual void DrawObj();
-    virtual void DrawObj2();
-    virtual void DrawFloor();
-    virtual void DrawMap();
-    virtual void DrawObj( float * );
-    virtual void DrawObj2( float * );
-    virtual void DrawFloor( float * );
+    virtual void Draw() {}
+    virtual void DrawBG() {}
+    virtual void DrawObj() {}
+    virtual void DrawObj2() {}
+    virtual void DrawFloor() {}
+    virtual void DrawMap() {}
+    virtual void DrawObj( float * ) {}
+    virtual void DrawObj2( float * ) {}
+    virtual void DrawFloor( float * ) {}
 };
 
 #endif // ROOTTOWN_H

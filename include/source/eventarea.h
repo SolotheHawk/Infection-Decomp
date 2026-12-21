@@ -40,11 +40,11 @@ public:
     ccStream *ccs;                               // 0x1a4
     ccClump * bg[6];                             // 0x1a8
 
-    virtual void Draw();
-    virtual void DrawBG();
-    virtual void DrawObj();
-    virtual void DrawObj2();
-    virtual void DrawFloor();
+    virtual void Draw() {}
+    virtual void DrawBG() {}
+    virtual void DrawObj() {}
+    virtual void DrawObj2() {}
+    virtual void DrawFloor() {}
 };
 
 #endif // EVENTAREA_H

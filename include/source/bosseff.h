@@ -1203,7 +1203,7 @@ class ccBossEffEruption : public ccIBossEff
 {   // size 0x10
 public:
     ccBossEffEruption( float *pos, short tex );
-    virtual void Draw();
+    virtual void Draw() {}
     virtual ~ccBossEffEruption();
 
 };

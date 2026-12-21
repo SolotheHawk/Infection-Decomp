@@ -54,7 +54,7 @@ public:
     ccEntryObj *next;                            // 0x1c4
     void (*destFunc)(ccEntryObj *);              // 0x1c8
 
-    virtual unsigned char main();
+    virtual unsigned char main() { return 0; }
 };
 
 class ccEntryCtrl

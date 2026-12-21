@@ -24,11 +24,11 @@ class ccEnemy : public ccEntryObj
 {   // size 0x340
 public:
     virtual unsigned char main();
-    virtual unsigned char freeze();
-    virtual void think();
-    virtual void action();
-    virtual void exclusive();
-    virtual void note( ccAnmNote * );
+    virtual unsigned char freeze() { return freezeFlag; }
+    virtual void think() {}
+    virtual void action() {}
+    virtual void exclusive() {}
+    virtual void note( ccAnmNote * ) {}
     void moveEnemy();
     void actMove( float targetMd, float paramMd, float targetDd, float paramDd, float targetSpd, float paramSpd, float paramReduce );
     void noteEnemy();

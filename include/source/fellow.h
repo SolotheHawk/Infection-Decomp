@@ -22,9 +22,9 @@ class ccAnmNote;
 class ccFellow : public ccSpcChar
 {   // size 0x250
 public:
-    virtual void Brains();
+    virtual void Brains() {}
     virtual void Move();
-    virtual void Privately();
+    virtual void Privately() {}
     virtual void Main();
     virtual int Attack( ccChar *tp, int  );
     virtual void Influence();

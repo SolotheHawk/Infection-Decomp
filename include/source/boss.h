@@ -264,33 +264,33 @@ public:
     virtual void Move();
     virtual void Affect();
     virtual void ChangeAction( short n, short forbid, int af );
-    virtual int CheckActNum();
+    virtual int CheckActNum() { return actNum; }
     virtual void DrawParts( ccAnm *pa, int cf );
     virtual void DrawPartsClump( ccClump *pa );
     virtual void ExecPattern( int pat, int p0, int p1, int p2 );
     virtual int ExecPatternIndex( int *patTbl, int index );
-    virtual void SetPatternTbl( int *tbl );
+    virtual void SetPatternTbl( int *tbl ) { patTbl = tbl; patIndex = 0; }
     virtual void ChangeNextPattern();
-    virtual int CheckEpitaph();
-    virtual int CheckExit();
-    virtual void OffExit();
-    virtual void OnExit();
-    virtual void OffDraw();
-    virtual void OnDraw();
-    virtual void OffBodyHit();
-    virtual void OnBodyHit();
-    virtual void OffCheatHP();
-    virtual void OnCheatHP();
-    virtual short GetPP();
+    virtual int CheckEpitaph() { return epitaph; }
+    virtual int CheckExit() { return exit; }
+    virtual void OffExit() { exit = 0; }
+    virtual void OnExit() { exit = 1; }
+    virtual void OffDraw() { drawSW = 0; }
+    virtual void OnDraw() { drawSW = 1; }
+    virtual void OffBodyHit() { bodyHitSW = 0; }
+    virtual void OnBodyHit() { bodyHitSW = 1; }
+    virtual void OffCheatHP() { cheatHP = 0; }
+    virtual void OnCheatHP() { cheatHP = 1; }
+    virtual short GetPP() { return ( (ccBossParam *)personality )->PP; }
     virtual short GetMaxPP();
     virtual void SpdUp( float ms, float rate );
     virtual void SpdDown( float ms, float rate );
-    virtual void SetMaster( ccBoss *m, int n );
-    virtual void Order( int on );
-    virtual int CheckSlaveID();
-    virtual void Action();
-    virtual void Think();
-    virtual void Slave();
+    virtual void SetMaster( ccBoss *m, int n ) { master = m; slaveID = n; }
+    virtual void Order( int on ) { orderNum = on; }
+    virtual int CheckSlaveID() { return slaveID; }
+    virtual void Action() {}
+    virtual void Think() {}
+    virtual void Slave() {}
     int m_stopTime;                              // 0x29328
     int m_stopCounter;                           // 0x2932c
     char useBossEffect;                          // 0x29330

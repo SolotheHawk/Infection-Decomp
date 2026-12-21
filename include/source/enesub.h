@@ -206,7 +206,7 @@ public:
     short actNum;                                // 0x84
     short actCnt;                                // 0x86
     float param[4];                              // 0x88
-    virtual void ctrl();                         // the vptr: 0x98
+    virtual void ctrl() {}                       // the vptr: 0x98
 };
 
 class ccGimBoxRad : public ccPrimRadiate
