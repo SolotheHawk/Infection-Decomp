@@ -1682,7 +1682,6 @@ void ccBoss02::Pattern08()
 ccBoss02::Pattern10
 ================
 */
-#ifdef NON_MATCHING // 00483450 Pattern10__8ccBoss02Fv OPEN: 25 of 427 words, register/schedule: PI / RotPoint evaluated before the Rot load (as Pattern07), RotPoint and Zrot registers, Alpha < 0 compare form
 void ccBoss02::Pattern10()
 {
     int WaitCount;
@@ -1743,7 +1742,7 @@ void ccBoss02::Pattern10()
         SetCameraEyes();
         break;
     case 2:
-        Rot += PI / RotPoint;
+        Rot += HalfTurnStep( RotPoint );
         if ( Rot > PI )
         {
             Rot -= 2 * PI;
@@ -1755,7 +1754,7 @@ void ccBoss02::Pattern10()
         }
         dirc[2] = Rot;
         Alpha -= APoint;
-        if ( Alpha < 0 )
+        if ( 0 > Alpha )
         {
             Alpha = 0;
             EscapeActCou = 3;
@@ -1768,7 +1767,7 @@ void ccBoss02::Pattern10()
         break;
     case 3:
         Alpha += APoint;
-        Rot += PI / RotPoint;
+        Rot += HalfTurnStep( RotPoint );
         if ( Rot > PI )
         {
             Rot -= 2 * PI;
@@ -1817,7 +1816,6 @@ void ccBoss02::Pattern10()
         Alpha = 0;
     }
 }
-#endif
 
 /*
 ================
