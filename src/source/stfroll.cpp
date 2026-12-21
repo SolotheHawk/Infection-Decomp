@@ -1017,7 +1017,11 @@ void ccThStaffRollLine::Except()
 ccThStaffRollLine::DrawBackShadow
 ================
 */
-#ifdef NON_MATCHING // 00414210 DrawBackShadow__17ccThStaffRollLineFP6ccMask OPEN: 2 of 63 words, register/schedule: retail loads m_backShadowAlpha into a temporary and multiplies by 0.5f into t; this build loads it straight into t's register
+// invented name: the back shadow's alpha, half the line's (retail loads the argument before the constant)
+static inline float ccHalfAlpha( float a )
+{
+    return 0.5f * a;
+}
 void ccThStaffRollLine::DrawBackShadow( ccMask * )
 {
     float t;
@@ -1027,8 +1031,7 @@ void ccThStaffRollLine::DrawBackShadow( ccMask * )
     LINKELEMENT_T *link;
 
     link = m_linkRoot;
-    t = m_backShadowAlpha;
-    t *= 0.5f;
+    t = ccHalfAlpha( m_backShadowAlpha );
     while ( link )
     {
         x = link->x;
@@ -1042,5 +1045,4 @@ void ccThStaffRollLine::DrawBackShadow( ccMask * )
         link = link->next;
     }
 }
-#endif
 
