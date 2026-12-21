@@ -29,6 +29,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+// invented name: a boss slave seen as a leaf
+static inline ccBoss03Leaf *AsLeaf( ccBoss *b )
+{
+    return (ccBoss03Leaf *)b;
+}
+
 /*
 ================
 ccThBoss03Delete
@@ -2401,7 +2407,6 @@ void ccBoss03::OnThinkRise()
 ccBoss03::OnThinkFall
 ================
 */
-#ifdef NON_MATCHING // 0048e3d0 OnThinkFall__8ccBoss03Fv OPEN: 5 of 135 words, register/schedule: leaf and _CountDroppedLeaves's pointer parameter swap a1/a2 (retail: leaf a2, parameter copy a1)
 void ccBoss03::OnThinkFall()
 {
     int i;
@@ -2432,7 +2437,7 @@ void ccBoss03::OnThinkFall()
         UnlockPlayer();
         EntryCmndTarget();
         pos[2] = 0;
-        leaf = (ccBoss03Leaf *)slaveCtrl[0];
+        leaf = AsLeaf( slaveCtrl[0] );
         if ( _CountDroppedLeaves( leaf ) == 12 )
         {
             for ( i = 0; i < 12; i++ )
@@ -2449,7 +2454,6 @@ void ccBoss03::OnThinkFall()
         break;
     }
 }
-#endif
 
 /*
 ================
