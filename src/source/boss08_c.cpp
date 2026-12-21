@@ -1204,7 +1204,6 @@ void ccBoss08_c::OnThinkTeraLaser()
 ccBoss08_c::OnThinkSlaveAttack
 ================
 */
-#ifdef NON_MATCHING // 004b4950 OnThinkSlaveAttack__10ccBoss08_cFv OPEN: 5 of 155 words, register/schedule: retail keeps the constant 1 in v1 and loads m_slvAtkMode into a0; matches with a ccBoss08_c accessor GetSlvAtkMode() at both compare sites (header change, pending)
 void ccBoss08_c::OnThinkSlaveAttack()
 {
     ccBoss08KillerEye *eye;
@@ -1218,7 +1217,7 @@ void ccBoss08_c::OnThinkSlaveAttack()
     {
     case 0:
         m_pauseSlaveFlag = 1;
-        if ( m_slvAtkMode == 1 )
+        if ( GetSlvAtkMode() == 1 )
         {
             if ( checkPartyAnnihilation() || compulsionGameOver )
             {
@@ -1261,7 +1260,7 @@ void ccBoss08_c::OnThinkSlaveAttack()
         }
         break;
     case 2:
-        if ( m_slvAtkMode == 1 )
+        if ( GetSlvAtkMode() == 1 )
         {
             m_pauseSlaveFlag = 0;
             ChangeNextPattern();
@@ -1269,7 +1268,6 @@ void ccBoss08_c::OnThinkSlaveAttack()
         break;
     }
 }
-#endif
 
 /*
 ================

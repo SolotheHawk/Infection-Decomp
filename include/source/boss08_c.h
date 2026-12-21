@@ -74,6 +74,8 @@ public:
 class ccBoss08_c : public ccBoss
 {   // size 0xa4f30
 public:
+    // invented name: OnThinkSlaveAttack reads the mode through it
+    int GetSlvAtkMode() { return m_slvAtkMode; }
     virtual void PreDrawAnm();
     virtual int IsValidArea( float *p );
     virtual ~ccBoss08_c();

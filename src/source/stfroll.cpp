@@ -1022,6 +1022,7 @@ static inline float ccHalfAlpha( float a )
 {
     return 0.5f * a;
 }
+#ifdef NON_MATCHING // 00414210 DrawBackShadow__17ccThStaffRollLineFP6ccMask MATCH-PENDING: R17, exact only through ccHalfAlpha, a one-site 0.5f * a helper nothing else in the unit uses (a steering device); without it 2 words open
 void ccThStaffRollLine::DrawBackShadow( ccMask * )
 {
     float t;
@@ -1045,4 +1046,5 @@ void ccThStaffRollLine::DrawBackShadow( ccMask * )
         link = link->next;
     }
 }
+#endif
 

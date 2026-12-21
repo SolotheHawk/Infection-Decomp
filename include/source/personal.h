@@ -21,6 +21,8 @@ struct ccAIEntry;
 class ccAI
 {   // size 0x260
 public:
+    // invented name: both levelOld stores in spc.cpp go through it
+    void SetLevelOld( short l ) { levelOld = l; }
     void ChatMessageLevelDown();
     int CureOtherSPC( int sid );
     void SetRemoteCmd( int cmd );

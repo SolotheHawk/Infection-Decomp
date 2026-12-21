@@ -1687,7 +1687,7 @@ void ccSPC::Reboot()
             ap = new ccAI( ( spcID & 0xffff ) );
             sp->ai = ap;
             sp->ai->bodyPtr = sp;
-            sp->ai->levelOld = sp->base->level;
+            sp->ai->SetLevelOld( sp->base->level );
             sp->ai->ChangeMode( 1, 1 );
             if ( sp->CheckBootStatus() & 4 )
             {
@@ -1930,7 +1930,6 @@ inline void ccSPC::LoadSpc( int listNum, int spcID )
 }
 #endif
 
-#ifdef NON_MATCHING // 005a08e0 inviteSpc__Fi OPEN: 3 of 412 words, register/schedule: levelOld store takes the level in v1 and ai in v0, retail has them swapped; matches with ccAI::SetLevelOld( short ) at both levelOld sites (header change, pending)
 ccChar *inviteSpc( int spcID )
 {
     ccAI *ap;
@@ -1964,7 +1963,7 @@ ccChar *inviteSpc( int spcID )
             ap = new ccAI( ( spcID & 0xffff ) );
             sw->ai = ap;
             sw->ai->bodyPtr = sw;
-            sw->ai->levelOld = sw->base->level;
+            sw->ai->SetLevelOld( sw->base->level );
             sw->ai->ChangeMode( 1, 1 );
             if ( sw->CheckBootStatus() & 4 )
             {
@@ -1998,7 +1997,6 @@ ccChar *inviteSpc( int spcID )
     }
     return sw;
 }
-#endif
 
 /*
 ================
