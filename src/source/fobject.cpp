@@ -199,7 +199,18 @@ void FOBJECT2::SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs
 FOBJECT2::Draw
 ================
 */
-#ifdef NON_MATCHING // 005b13f0 Draw__8FOBJECT2Fv OPEN: 24 of 194 words, same fade-value order as FOBJECT::Draw
+// invented names: the distance fade of a placed object; the object is evaluated before the fade value
+static inline void FadeAnm2( ccAnm *a, float l )
+{
+    a->localtp = l < 8600.0f ? 1.0f : ( 9600.0f - l ) / 1000.0f;
+}
+
+static inline void FadeClump2( ccClump *c, float l )
+{
+    c->SetTransparency( l < 8600.0f ? 1.0f : ( 9600.0f - l ) / 1000.0f );
+}
+
+#ifdef NON_MATCHING // 005b13f0 Draw__8FOBJECT2Fv OPEN: 5 of 194 words, register/schedule: retail keeps the fade value in $f1 (anm) and $f12 (clump argument), this build in $f0 and $f1
 void FOBJECT2::Draw()
 {
     struct S
@@ -235,7 +246,7 @@ void FOBJECT2::Draw()
         if ( anm )
         {
             anm->Animate();
-            anm->localtp = l < 8600.0f ? 1.0f : ( 9600.0f - l ) / 1000.0f;
+            FadeAnm2( anm, l );
             anm->SetMatrix_PosRotZYX( pos, rot );
             anm->HitEnable();
             anm->SetHitMatrix();
@@ -243,7 +254,7 @@ void FOBJECT2::Draw()
         }
         else
         {
-            clump->SetTransparency( l < 8600.0f ? 1.0f : ( 9600.0f - l ) / 1000.0f );
+            FadeClump2( clump, l );
             clump->SetMatrix_PosRotZYX( pos, rot );
             clump->SetHitMatrix( clump );
             clump->HitEnable();
