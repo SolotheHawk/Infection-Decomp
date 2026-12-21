@@ -693,7 +693,6 @@ void Web_control::SetWeb()
 Web_control::setPage
 ================
 */
-#ifdef NON_MATCHING // 0040ea50 setPage__11Web_controlFv OPEN: 3 of 89 words, register/schedule: the Html->html value that tscb->param[1] stores sits in v1 and tscb in v0, retail has them the other way round
 int Web_control::setPage()
 {
     switch ( HtmlProccess )
@@ -702,8 +701,8 @@ int Web_control::setPage()
         WebMask = new ccMask( 1, 0 );
         WebScrmask = new ccMask( 1, 0 );
         tscb = ccStartThread( (void (*)(void *))LoadHtml, 2, 0x800 );
-        tscb->param[0] = 0;
-        tscb->param[1] = (int)Html->html;
+        tscb->SetParam( 0, 0 );
+        tscb->SetParam( 1, (int)Html->html );
         SetSpriteLayer( WebScrmask, Layer );
         WebScrmask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
         HtmlProccess++;
@@ -721,7 +720,6 @@ int Web_control::setPage()
     }
     return 0;
 }
-#endif
 
 /*
 ================
