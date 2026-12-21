@@ -1930,9 +1930,7 @@ inline void ccSPC::LoadSpc( int listNum, int spcID )
 }
 #endif
 
-// OPEN: 31 of 412 words, register/schedule: registers only (retail ap in s0 and
-// sw in s3; ours sw in s0, ap in s1). All 24 declaration orders tried.
-#ifdef NON_MATCHING // 005a08e0 inviteSpc__Fi OPEN: 31 of 412 words, register only: s3/s0/s1 rotate from word 0x474 on
+#ifdef NON_MATCHING // 005a08e0 inviteSpc__Fi OPEN: 3 of 412 words, register/schedule: levelOld store takes the level in v1 and ai in v0, retail has them swapped; all 24 declaration orders tried
 ccChar *inviteSpc( int spcID )
 {
     ccAI *ap;
@@ -1981,7 +1979,7 @@ ccChar *inviteSpc( int spcID )
     {
         ccSpcManager.registry[listNum].partyFlag = 1;
         sw = ccSpcManager.registry[listNum].charPtr;
-        if ( sw )
+        if ( ccSpcManager.registry[listNum].charPtr )
         {
             if ( sw->partyFlag == -2 )
             {
