@@ -549,7 +549,7 @@ void ccEffectCtrl::Main()
 ccEffectCtrl::MainStr
 ================
 */
-#ifdef NON_MATCHING // 001c39c0 MainStr__12ccEffectCtrlFv MATCH-PENDING: census, the saved active layer has no recorded local (old)
+#ifdef NON_MATCHING // 001c39c0 MainStr__12ccEffectCtrlFv MATCH-PENDING: census, the saved active layer has no recorded local (old); an inline getter assigned to it, with or without an initializer, still records it, and using alp for the save needs 7 more words
 void ccEffectCtrl::MainStr()
 {
     ccLayer *alp;                            // v0
