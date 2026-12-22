@@ -12,8 +12,11 @@
 #include "system/system.h"
 #include <string.h>
 
-// stands in for an event's missing message
-static ccEvMsgData errorData = { 256, 0, 0 };
+// stands in for an event's missing message: "ERROR" says "there is no message data", in red
+static ccEvMsgData errorData = {
+    256,
+    "#R\x82" "d\x82q\x82q\x82n\x82q#W",
+    "#R\x83\x81\x83" "b\x83Z\x81[\x83W\x83" "f\x81[\x83^\x82\xaa\x82\xa0\x82\xe8\x82\xdc\x82\xb9\x82\xf1#W" };
 
 /*
 ================
