@@ -96,6 +96,7 @@ public:
     int GetIDOLPos();
     void ChangeFieldClut( ccAnm *anm );
     void DoorSe( float *pos );
+    int GetRoomNumber( float *p );
 
     int code;                                    // 0x00
     int level;                                   // 0x04

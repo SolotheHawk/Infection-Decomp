@@ -4,6 +4,7 @@
 #include "source/evmng.h"
 #include "source/entctrl.h"
 #include "source/calc.h"
+#include "source/player.h"
 #include "source/sndlib.h"
 #include "system/libhit.h"
 #include "source/fractal.h"
@@ -2035,29 +2036,86 @@ void DUNGEON::GetRoom2DPos( int *pos2d )
     pos2d[2] = size;
 }
 
+// invented name: the room number under a position, from the floor's map of 750-wide cells
+inline int DUNGEON::GetRoomNumber( float *p )
+{
+    float xofs;
+    float yofs;
+    int xp;
+    int yp;
+    int mx;
+    int my;
+
+    xofs = p[0] + 30000.0f;
+    yofs = 30000.0f + -1.0f * p[1];
+    xp = xofs / 750.0f;
+    yp = yofs / 750.0f;
+    mx = p[0] / 750.0f;
+    my = p[1] / 750.0f;
+    return realmap[level][mx][my].here;
+}
+
 /*
 ================
 DUNGEON::ShowMap
 ================
 */
-#ifdef NON_MATCHING // 005cf260 ShowMap__7DUNGEONFv
 int DUNGEON::ShowMap()
 {
-    unsigned char *texp;                     // v0
-    ccTexChunk *tex;                         // v0
-    int here;                                // s2
-    float n[4];                              // sp+160
-    float p3[4];                             // sp+144
-    float p2[4];                             // sp+128
-    float p[4];                              // sp+112
-    float rot[4];                            // sp+96
-    int k;                                   // a0
-    int j;                                   // v1
-    int i;                                   // v0
-    int now;                                 // s1
-    // TODO
+    int now;
+    int i;
+    int j;
+    int k;
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float p2[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float p3[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float n[4] = { 0.0f, 0.0f, -1.0f, 1.0f };
+    int here;
+    ccTexChunk *tex;
+    unsigned char *texp;
+
+    sceVu0CopyVector( p, plw.pw->pos );
+    here = GetRoomNumber( p );
+    DeleteRoom( level, here );
+    tex = (ccTexChunk *)ccs->GetChunkAdrsF( "TEX_xdsmap02", 0 );
+    texp = tex->bltData ? (unsigned char *)tex->bltData->dataAdrs : 0;
+    for ( now = 0; now < 15; now++ )
+    {
+        if ( animIdx[level][now].info && !minimap[level][now].flag )
+        {
+            SetRoom( level, now );
+            MakeMiniMap( now );
+            for ( j = 0; j < 200; j++ )
+            {
+                k = 199;
+                for ( i = 0; i < 200; i++ )
+                {
+                    switch ( smallmap[level][i][j] )
+                    {
+                    case 1:
+                        texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 255;
+                        break;
+                    case 2:
+                        texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 254;
+                        break;
+                    case 3:
+                        texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 253;
+                        break;
+                    case 4:
+                        texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 251;
+                        break;
+                    }
+                    k--;
+                }
+            }
+            DeleteRoom( level, now );
+            return 0;
+        }
+    }
+    SetRoom( level, here );
+    return 1;
 }
-#endif
 
 /*
 ================
