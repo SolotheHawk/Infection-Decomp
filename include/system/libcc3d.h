@@ -1609,4 +1609,10 @@ unsigned int ccModelDmaST_GetUseSize( unsigned int vertexNum );
 extern ccCam defaultCamera;
 extern ccDistantLight defaultDistantLight;
 
+// invented name: turns an object's fog on or off
+static inline void ccSetObjFogSw( ccObj *obj, int sw )
+{
+    obj->fogSW = sw;
+}
+
 #endif // LIBCC3D_H

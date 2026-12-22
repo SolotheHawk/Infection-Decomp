@@ -105,12 +105,6 @@ static inline void ccSkillTornadeSmoke( float *tpos, float *offset, ccSkillParam
     effSkillTornadeSmoke( tpos, offset, param->type & 0xfc, level );
 }
 
-// invented name: switches an object's fog (retail inlines it, with the switch as its parameter)
-static inline void ccSetObjFogSw( ccObj *obj, int sw )
-{
-    obj->fogSW = sw;
-}
-
 static ccParticleGeneratorParam effElementGeneratorTbl[13] = {
     { 0, 2, 1, 0, 0, 1, 1, 30, 10.0f, 25, 44, 0, 0, 10.0f, 30.0f, 0.4f, 0.0f, 0.0f, 0, 0, 256, 256, { -1, -1, -1, -1 } },
     { 0, 2, 1, 1, 0, 1, 0, -1, 70.0f, 10, 114, 0, 0, 6.0f, 5.0f, 0.2f, 0.0f, 0.0f, 0, 0, 4352, 80, { -1, -1, -1, -1 } },

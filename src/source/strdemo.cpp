@@ -303,13 +303,6 @@ static inline unsigned int ccFramesLeft( unsigned int end, unsigned int now )
     return end - now;
 }
 
-// invented name: switches an object's fog (retail inlines it, with the switch
-// as its parameter; effect2.cpp has the same helper)
-static inline void ccSetObjFogSw( ccObj *obj, int sw )
-{
-    obj->fogSW = sw;
-}
-
 // invented name: switches the fog of the stream's objects named in a list
 // that ends with an empty name
 static inline void ccSetStreamFogSw( ccStream *ccs, char **names, int sw )
