@@ -67,8 +67,8 @@ CountEnemySkill
 // invented name: how many of the enemy's skills are of a type
 static inline int CountEnemySkill( ccEnemy *ep, int type )
 {
-    int i;
     int c = 0;
+    int i;
 
     for ( i = 0; i < ep->skillNum; i++ )
     {
@@ -2119,10 +2119,10 @@ ccAI::ChatMessageAttackTarget
 #ifdef NON_MATCHING // 0058d7b0 ChatMessageAttackTarget__4ccAIFP6ccChar
 int ccAI::ChatMessageAttackTarget( ccChar *tp )
 {
-    int a;
-    int n;
-    ccSpcChar *bp;
     int result = 0;
+    ccSpcChar *bp;
+    int n;
+    int a;
 
     bp = (ccSpcChar *)bodyPtr;
     if ( bp->partyFlag == 1 )
@@ -2141,15 +2141,17 @@ int ccAI::ChatMessageAttackTarget( ccChar *tp )
                 result = 4;
                 return result;
             }
-            if ( CountTargetInArea( 224, 1000.0f ) >= 6 &&
-                 ( n == 3 || n == 9 || n == 10 || n == 11 || n == 12 || n == 15 ) )
+            if ( CountTargetInArea( 224, 1000.0f ) > 5 )
             {
-                ChatMessageALotOfEnemy();
-                result = 5;
-                return result;
+                if ( n == 3 || n == 9 || n == 10 || n == 11 || n == 12 || n == 15 )
+                {
+                    ChatMessageALotOfEnemy();
+                    result = 5;
+                    return result;
+                }
             }
-            if ( CountEnemySkill( (ccEnemy *)tp, 0x20000 ) &&
-                 ( n == 2 || n == 5 || n == 6 || n == 9 || n == 13 || n == 14 || n == 17 ) )
+            else if ( CountEnemySkill( (ccEnemy *)tp, 0x20000 ) &&
+                      ( n == 2 || n == 5 || n == 6 || n == 9 || n == 13 || n == 14 || n == 17 ) )
             {
                 ChatMessageConditionModifyEnemy();
                 result = 6;
@@ -2162,19 +2164,19 @@ int ccAI::ChatMessageAttackTarget( ccChar *tp )
         }
         if ( ( rand() >> 3 ) % 3 )
         {
-            if ( tp->base->level - bp->base->level >= 3 )
+            if ( tp->base->level - bp->base->level > 2 )
             {
-                ChatMessage( SelectMessage( timidMessages, ( rand() >> 3 ) % 3 ), 0, 0, 0 );
+                ChatMessage( timidMessages[MessageIndex()][( rand() >> 3 ) % 3], 0, 0, 0 );
                 result = 1;
             }
             else if ( tp->base->level - bp->base->level < -2 )
             {
-                ChatMessage( SelectMessage( bullMessages, ( rand() >> 3 ) % 3 ), 0, 0, 0 );
+                ChatMessage( bullMessages[MessageIndex()][( rand() >> 3 ) % 3], 0, 0, 0 );
                 result = 2;
             }
             else
             {
-                ChatMessage( SelectMessage( dashForEnemyMessages, ( rand() >> 3 ) % 3 ), 0, 0, 0 );
+                ChatMessage( dashForEnemyMessages[MessageIndex()][( rand() >> 3 ) % 3], 0, 0, 0 );
                 result = 3;
             }
         }
