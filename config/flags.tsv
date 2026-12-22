@@ -184,7 +184,7 @@ system/main.cpp	-O2	main byte-exact at -O2 with the pending shared declarations
 system/oakdebug.cpp	-O2	default: both functions are an empty jr ra, which every level emits; unconfirmed
 system/ringbuff.cpp	-O2,p	ResetBuffer: the loop-exit nop needs -O2,p
 system/shadow.cpp	-O4,p	delay 16/17
-system/sprite.cpp	-O2	delay 0/14
+system/sprite.cpp	-O2,p -inline auto	-inline auto: ~ccMask expands ~ccSprite and MakePacketS expands CopyTex and MakePacket after their out-of-line copies
 system/sysaxis.cpp	-O4,p	delay 4/4; EigenVec2Mat, m2a, a2m byte-exact at -O4,p (probe SDK declarations)
 system/sysblt.cpp	-O4,p	delay 9/9
 system/sysdebug.cpp	-O4,p	delay 6/6

@@ -33,6 +33,9 @@ public:
     void SetTex( char *ccs, char *chunk, int tr );
     void CopyTex( ccSprite *m );
     void SendPacket();
+    // invented name: the packet's free end, the packet allocated in the layer's work memory on first use; 0
+    // when there is none (retail inlines it in MakePacketStr and ccMask::SendPacketS)
+    ccDma *GetPacket();
 
     int flipFlag;                                // 0x00
     int ctrl;                                    // 0x04
@@ -168,6 +171,40 @@ static inline void SetSpriteTransp( ccSprite *s, float t )
 static inline void SetSpriteLayer( ccSprite *s, ccLayer *l )
 {
     s->layer = l;
+}
+
+// invented names: the first vertex colour as one packed colour (0xAABBGGRR, ccMask hands it to its second
+// sprite), and the alpha of a vertex's second colour word
+static inline unsigned long GetSpriteRGBA( ccSprite *s )
+{
+    return ( s->color[0][0] & 0xff ) | ( ( s->color[0][0] & 0xff00000000 ) >> 24 )
+        | ( ( s->color[0][1] & 0xff ) << 16 ) | ( ( s->color[0][1] & 0xff00000000 ) >> 8 );
+}
+
+static inline unsigned long GetSpriteAlpha( unsigned long col )
+{
+    return ( col >> 32 ) & 0xff;
+}
+
+// invented name: the source corner in texels with its width mode
+static inline void SetSpriteSource( ccSprite *s, int u, int v, int wi )
+{
+    s->wu = u * 16;
+    s->wv = v * 16;
+    s->wi = wi;
+}
+
+// invented name: sets or clears bits of the sprite's control word
+static inline void SetSpriteCtrl( ccSprite *s, int bits, int on )
+{
+    if ( on )
+    {
+        s->ctrl |= bits;
+    }
+    else
+    {
+        s->ctrl &= ~bits;
+    }
 }
 
 struct ccSpriteZbuf
