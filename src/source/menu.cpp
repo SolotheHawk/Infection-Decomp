@@ -1097,13 +1097,12 @@ void ccMenuCtrl::ParameterDisp( float x, float y, ccBattleAbility *btr, ccBattle
 ccMenuCtrl::SkillDisp
 ================
 */
-#ifdef NON_MATCHING // 00524e20 SkillDisp__10ccMenuCtrlFffPs OPEN: 42 of 202 words, size/frame: two nops retail has in the row loop's tail are missing and i and kn swap registers
 void ccMenuCtrl::SkillDisp( float x, float y, short *sklist )
 {
-    int i;
-    int ski;
-    int kn;
     char str[177];
+    int kn;
+    int ski;
+    int i;
 
     x += 10.0f;
     strcpy( str, statusMenuStr[2] );
@@ -1135,10 +1134,10 @@ void ccMenuCtrl::SkillDisp( float x, float y, short *sklist )
                 str[0] = 0;
                 kn = 0;
                 ski++;
-                if ( ski >= 5 )
-                {
-                    break;
-                }
+            }
+            if ( ski >= 5 )
+            {
+                break;
             }
         }
     }
@@ -1147,7 +1146,6 @@ void ccMenuCtrl::SkillDisp( float x, float y, short *sklist )
         settingKanji[ski]->Extract( str );
     }
 }
-#endif
 
 /*
 ================
