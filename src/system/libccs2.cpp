@@ -7,7 +7,9 @@
 #include "system/sysmem.h"
 #include "system/syshelper.h"
 #include "system/anmctrl.h"
+#include "system/syslayer.h"
 #include "system/sysview.h"
+#include "system/sysdrawenv.h"
 #include "system/syspcm.h"
 #include "system/sysblt.h"
 #include "system/sysframe.h"
@@ -3385,16 +3387,53 @@ int ccAnm::_AnimateFrame( unsigned int frame )
 ccAnm::Draw
 ================
 */
-#ifdef NON_MATCHING // 001524d0 Draw__5ccAnmFv
 void ccAnm::Draw()
 {
-    unsigned int saveAmbient;                // s2
-    ccView *localView;                       // s1
-    ccView *saveView;                        // v0
-    int i;                                   // s0
-    // TODO
+    int i;
+    ccView *localView;
+    unsigned int saveAmbient;
+    ccView *saveView;
+
+    if ( cam )
+    {
+        saveView = ccLayer::active->view;
+        localView = (ccView *)ccMalloc( sizeof( ccView ) );
+        *localView = *saveView;
+        ccLayer::active->view = localView;
+        ccLayer::active->view->SetView( *cam, 0 );
+    }
+    ccDrawEnv::active->localLightGrp = &lightGrp;
+    if ( anmChunk->ambient != 0x80000000 )
+    {
+        saveAmbient = ccDrawEnv::active->GetAmbient();
+        ccDrawEnv::active->SetAmbient( anmChunk->ambient );
+    }
+    for ( i = 0; i < anmChunk->indexNum; i++ )
+    {
+        if ( anmIndex[i].flag & 4 )
+        {
+            switch ( anmIndex[i].ccstag )
+            {
+            case 0x100:
+                ( (ccObj *)anmIndex[i].subst )->Draw( localtp );
+                break;
+            case 0xe00:
+                ( (ccEffObj *)anmIndex[i].subst )->DrawNoAnm();
+                break;
+            }
+        }
+    }
+    if ( cam )
+    {
+        ccFree( localView );
+        ccLayer::active->view = saveView;
+    }
+    if ( anmChunk->ambient != 0x80000000 )
+    {
+        ccDrawEnv::active->SetAmbient( saveAmbient );
+    }
+    ccDrawEnv::active->localLightGrp = 0;
 }
-#endif
 
 /*
 ================
