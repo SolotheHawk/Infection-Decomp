@@ -4,6 +4,7 @@
 #include "source/evmng.h"
 #include "source/entctrl.h"
 #include "source/calc.h"
+#include "source/ccnavi.h"
 #include "source/player.h"
 #include "source/sndlib.h"
 #include "system/libhit.h"
@@ -2285,49 +2286,238 @@ void DUNGEON::DrawWater()
 DUNGEON::DrawBG
 ================
 */
-#ifdef NON_MATCHING // 005ce3d0 DrawBG__7DUNGEONFi
 void DUNGEON::DrawBG( int here )
 {
-    ccMaterial *mat;                         // s0
-    float scale[4];                          // sp+96
-    float rot[4];                            // sp+80
-    float BGPos[4];                          // sp+64
-    static float rot2[4];                           // 0x00696c00
-    static float rot3[4];                           // 0x00696c10
-    static float v;                                 // 0x00378d90
-    // (MW's init guard for a function static: compiler-made)
-    static float v2;                                // 0x00378d98
-    // signed char init;                        // 0x00378d94 (listed again: an inner block's local of the same name)
-    // TODO
+    static float v = 0.0f;
+    static float v2 = 1.0f;
+    ccMaterial *mat;
+    float BGPos[4];
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float scale[4];
+    static float rot2[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    static float rot3[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+    if ( type == 8 || type == 9 )
+    {
+        BGPos[0] = pos[level][here][0];
+        BGPos[1] = pos[level][here][1];
+        BGPos[2] = 0.0f;
+        if ( type == 8 )
+        {
+            switch ( worldman->GetBG() )
+            {
+            case 0:
+                mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sfp7bac1", 0 );
+                break;
+            case 1:
+                mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sfp7bac2", 0 );
+                break;
+            case 2:
+                mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sfp7bac3", 0 );
+                break;
+            case 3:
+                mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sfp7bac4", 0 );
+                break;
+            }
+            mat->v = ccFtoI12( v ) - mat->chunk->cropV;
+            v += 0.003f;
+            if ( v > 1.0f )
+            {
+                v = v - 1.0f;
+            }
+        }
+        if ( type == 9 )
+        {
+            switch ( worldman->GetBG() )
+            {
+            case 0:
+                mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sfp9dat1_3", 0 );
+                break;
+            case 1:
+                mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sfp9dat2_3", 0 );
+                break;
+            case 2:
+                mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sfp9dat3_3", 0 );
+                break;
+            case 3:
+                mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sfp9dat4_3", 0 );
+                break;
+            }
+            mat->v = ccFtoI12( v ) - mat->chunk->cropV;
+            v += 0.003f;
+            if ( v > 1.0f )
+            {
+                v = v - 1.0f;
+            }
+        }
+        switch ( minimap[level][here].size )
+        {
+        case 0:
+            scale[0] = scale[1] = scale[2] = 0.5f;
+            break;
+        case 1:
+            scale[0] = scale[1] = scale[2] = 1.0f;
+            break;
+        case 2:
+            scale[0] = scale[1] = scale[2] = 1.5f;
+            break;
+        }
+        ccLayer::active = worldman->bgLayer[0];
+        BG[0]->SetMatrix_PosRotZYXScale( BGPos, rot, scale );
+        BG[0]->Draw();
+        ccLayer::active = worldman->bgLayer[1];
+        BG[1]->SetMatrix_PosRotZYXScale( BGPos, rot, scale );
+        BG[1]->Draw();
+        ccLayer::active = worldman->bgLayer[2];
+        BG[2]->SetMatrix_PosRotZYXScale( BGPos, rot2, scale );
+        BG[2]->Draw();
+        ccLayer::active = worldman->bgLayer[3];
+        BG[3]->SetMatrix_PosRotZYXScale( BGPos, rot3, scale );
+        BG[3]->Draw();
+        if ( type == 9 )
+        {
+            ccLayer::active = worldman->bgLayer[4];
+            BG[4]->SetMatrix_PosRotZYXScale( BGPos, rot2, scale );
+            BG[4]->Draw();
+        }
+    }
 }
-#endif
+
+// invented name: the room number under a position, from the floor's map of 750-wide cells
+inline int DUNGEON::GetRoomNumber( float *p )
+{
+    float xofs;
+    float yofs;
+    int xp;
+    int yp;
+    int mx;
+    int my;
+
+    xofs = p[0] + 30000.0f;
+    yofs = 30000.0f + -1.0f * p[1];
+    xp = xofs / 750.0f;
+    yp = yofs / 750.0f;
+    mx = p[0] / 750.0f;
+    my = p[1] / 750.0f;
+    return realmap[level][mx][my].here;
+}
 
 /*
 ================
 DUNGEON::Draw
 ================
 */
-#ifdef NON_MATCHING // 005ce930 Draw__7DUNGEONFv
+#ifdef NON_MATCHING // 005ce930 Draw__7DUNGEONFv OPEN: 1 of 421 words, register/schedule: the operand order of the background colour compare's beq
 void DUNGEON::Draw()
 {
-    unsigned int bgcol;                      // v0
-    unsigned char *texp;                     // v0
-    ccTexChunk *tex;                         // v0
-    int here;                                // s3
-    float postmp[4];                         // sp+224
-    int pos2d[4];                            // sp+208
-    float n[4];                              // sp+192
-    float p3[4];                             // sp+176
-    float p2[4];                             // sp+160
-    float p[4];                              // sp+144
-    float rot[4];                            // sp+128
-    int ret;                                 // v0
-    int yp;                                  // v0
-    int xp;                                  // v0
-    int k;                                   // v1
-    int j;                                   // v0
-    int i;                                   // s2
-    // TODO
+    int i;
+    int j;
+    int k;
+    int ret;
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float p2[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float p3[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float n[4] = { 0.0f, 0.0f, -1.0f, 1.0f };
+    int pos2d[4];
+    float postmp[4];
+    int here;
+    ccTexChunk *tex;
+    unsigned char *texp;
+    unsigned int bgcol;
+
+    GetRoom2DPos( pos2d );
+    sceVu0CopyVector( p, plw.pw->pos );
+    here = GetRoomNumber( p );
+    worldman->Get2DPos( p, postmp );
+    DrawBG( here );
+    worldman->SetActiveLayer( 1 );
+    DrawWater();
+    worldman->SetActiveLayer( 3 );
+    DrawEff();
+    worldman->SetActiveLayer( 1 );
+    rot[2] = rotate[level][here];
+    if ( type == 9 )
+    {
+        objTexGrp->LockBlt();
+    }
+    for ( i = 0; i < 10; i++ )
+    {
+        if ( object[i] )
+        {
+            object[i]->Draw();
+        }
+        if ( anmobj[i] )
+        {
+            anmobj[i]->Animate();
+            anmobj[i]->Draw();
+        }
+        if ( anmobj2[i] )
+        {
+            anmobj2[i]->Animate();
+            anmobj2[i]->Draw();
+        }
+    }
+    MoveDoor( here );
+    worldman->SetActiveLayer( 1 );
+    ret = MakeMiniMap( here );
+    if ( ret )
+    {
+        tex = (ccTexChunk *)ccs->GetChunkAdrsF( "TEX_xdsmap02", 0 );
+        texp = tex->bltData ? (unsigned char *)tex->bltData->dataAdrs : 0;
+        for ( j = 0; j < 200; j++ )
+        {
+            k = 199;
+            for ( i = 0; i < 200; i++ )
+            {
+                switch ( smallmap[level][i][j] )
+                {
+                case 1:
+                    texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 255;
+                    break;
+                case 2:
+                    texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 254;
+                    break;
+                case 3:
+                    texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 253;
+                    break;
+                case 4:
+                    texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 251;
+                    break;
+                }
+                k--;
+            }
+        }
+    }
+    if ( room[level][here] )
+    {
+        if ( ccSys->bgColor != fog )
+        {
+            bgcol = fog & 0x00ffffff;
+            ccSetBGColor( ccSys, bgcol );
+        }
+        if ( roomEnterFlag )
+        {
+            SetPathFindingMap();
+            roomEnterFlag = 0;
+        }
+        room[level][here]->Draw();
+    }
+    if ( blockObject )
+    {
+        blockObject->Draw();
+    }
+    if ( type == 9 )
+    {
+        objTexGrp->UnlockBlt();
+        objTexGrp->MakePacketLoadData( ccLayer::active );
+    }
+    worldman->SetActiveLayer( 1 );
+    if ( !game->inBattle )
+    {
+        DrawMap();
+    }
+    worldman->SetActiveLayer( 0 );
 }
 #endif
 
@@ -2431,25 +2621,6 @@ void DUNGEON::GetRoom2DPos( int *pos2d )
     pos2d[0] -= size / 2;
     pos2d[1] -= size / 2;
     pos2d[2] = size;
-}
-
-// invented name: the room number under a position, from the floor's map of 750-wide cells
-inline int DUNGEON::GetRoomNumber( float *p )
-{
-    float xofs;
-    float yofs;
-    int xp;
-    int yp;
-    int mx;
-    int my;
-
-    xofs = p[0] + 30000.0f;
-    yofs = 30000.0f + -1.0f * p[1];
-    xp = xofs / 750.0f;
-    yp = yofs / 750.0f;
-    mx = p[0] / 750.0f;
-    my = p[1] / 750.0f;
-    return realmap[level][mx][my].here;
 }
 
 /*
