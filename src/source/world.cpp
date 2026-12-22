@@ -11,6 +11,7 @@
 #include "source/snow.h"
 #include "system/libccs2.h"
 #include "system/syshelper.h"
+#include "system/system.h"
 
 /*
 ================
@@ -184,19 +185,52 @@ void WORLD::Quit()
 CalcObjectVertexColor
 ================
 */
-#ifdef NON_MATCHING // 005a4560 CalcObjectVertexColor__FPfP8ccStreamP5ccObjP14ccDistantLight
+#ifdef NON_MATCHING // 005a4560 CalcObjectVertexColor__FPfP8ccStreamP5ccObjP14ccDistantLight OPEN: 39 of 183 words, register/schedule: retail computes light->color (t0) before Lambert's other arguments, and one nop differs after the loop
 void CalcObjectVertexColor( float *amb, ccStream *, ccObj *obj, ccDistantLight *light )
 {
-    ccModelDmaVertex *vertexData;            // s4
-    ccModelDmaNormal *normalData;            // s3
-    ccModelDmaColor *colorData;              // s2
-    ccMmat *mmat;                            // s1
-    ccModel *model;                          // sp+160
-    float direc[4];                          // sp+208
-    float color[4];                          // sp+192
-    float n[4];                              // sp+176
-    int i;                                   // s0
-    // TODO
+    float n[4];
+    float color[4];
+    float direc[4];
+    int i;
+    ccModelDmaVertex *vertexData;
+    ccModelDmaNormal *normalData;
+    ccModelDmaColor *colorData;
+    ccMmat *mmat;
+    ccModel *model = obj->model;
+
+    if ( model )
+    {
+        light->GetDirc( direc );
+        for ( mmat = model->mmat; mmat < model->mmat + model->mmatNum; mmat++ )
+        {
+            colorData = mmat->colorData;
+            normalData = mmat->normalData;
+            vertexData = mmat->vertexData;
+            if ( !( model->type & 6 ) )
+            {
+                for ( i = 0; i < mmat->vertexNum; i++ )
+                {
+                    n[0] = normalData->x / 64.0f;
+                    n[1] = normalData->y / 64.0f;
+                    n[2] = normalData->z / 64.0f;
+                    if ( n[0] == 0.0f && n[1] == 0.0f && n[2] == 1.0f )
+                    {
+                        color[0] = 0.0f;
+                    }
+                    color[0] = (unsigned int)colorData->r;
+                    color[1] = (unsigned int)colorData->g;
+                    color[2] = (unsigned int)colorData->b;
+                    Lambert( light->dirc, n, color, amb, light->color );
+                    colorData->r = (int)color[0];
+                    colorData->g = (int)color[1];
+                    colorData->b = (int)color[2];
+                    colorData++;
+                    normalData++;
+                    vertexData++;
+                }
+            }
+        }
+    }
 }
 #endif
 
@@ -829,38 +863,138 @@ void WORLD::SetDungeonEnter( int index, FOBJECT_TABLE *tbl )
 WORLD::SetKeyObject
 ================
 */
-#ifdef NON_MATCHING // 005ac120 SetKeyObject__5WORLDFP13FOBJECT_TABLEi
 void WORLD::SetKeyObject( FOBJECT_TABLE *tbl, int loop )
 {
-    FOBJECT_INFO_TABLE *ptr;                 // s3
-    int idx;                                 // s7
-    int cnt;                                 // s2
-    int y;                                   // s1
-    int x;                                   // s0
-    int i;                                   // s6
-    FOBJECT2 *fp;                            // v0
-    // TODO
+    int i;
+    int x;
+    int y;
+    int cnt = 0;
+    FOBJECT_INFO_TABLE *ptr;
+    int idx;
+    FOBJECT2 *fp;
+
+    for ( i = 0; i < loop; i++ )
+    {
+        ptr = tbl->p;
+        idx = fieldrand( tbl->num );
+        ptr += idx;
+        while ( 1 )
+        {
+            x = fieldrand( 40 - ptr->w );
+            y = fieldrand( 40 - ptr->h );
+            if ( ( ptr->flat & 2 ) || ( ptr->flat & 4 ) )
+            {
+                if ( !field->CheckMount( x, y, x + ptr->w, y + ptr->h ) &&
+                     !field->CheckArea( x, y, x + ptr->w, y + ptr->h ) )
+                {
+                    break;
+                }
+            }
+            else if ( ptr->flat & 8 )
+            {
+                if ( !field->CheckMount( x, y, x + ptr->w, y + ptr->h ) &&
+                     !field->CheckAreaHeight( x, y, ptr->w, ptr->h ) &&
+                     !field->CheckArea( x, y, x + ptr->w, y + ptr->h ) )
+                {
+                    break;
+                }
+            }
+            else if ( !field->CheckArea( x, y, x + ptr->w, y + ptr->h ) )
+            {
+                break;
+            }
+            if ( ++cnt == 300 )
+            {
+                return;
+            }
+        }
+        if ( ptr->flat & 2 )
+        {
+            field->Flat( x, y, ptr->w * 3, ptr->h * 3 );
+            field->Hide( x, y, ptr->w, ptr->h );
+        }
+        fp = new FOBJECT2;
+        fp->type = 1;
+        fp->idx = idx;
+        fp->SetPosition2( x, y, ptr->w, ptr->h, field, ccs, ptr->clumpname, ptr->anmname );
+        fp->wp[2] = GetHeight( fp->wp[0], fp->wp[1] );
+        if ( ptr->flat & 2 )
+        {
+            fp->wp[2] = 0.0f;
+        }
+        fobj2[KeyObjNum] = fp;
+        KeyObjNum++;
+    }
 }
-#endif
 
 /*
 ================
 WORLD::SetSubObject
 ================
 */
-#ifdef NON_MATCHING // 005ac470 SetSubObject__5WORLDFP13FOBJECT_TABLEi
 void WORLD::SetSubObject( FOBJECT_TABLE *tbl, int loop )
 {
-    FOBJECT_INFO_TABLE *ptr;                 // s3
-    int idx;                                 // s7
-    int cnt;                                 // s2
-    int y;                                   // s1
-    int x;                                   // s0
-    int i;                                   // s6
-    FOBJECT2 *fp;                            // v0
-    // TODO
+    int i;
+    int x;
+    int y;
+    int cnt = 0;
+    FOBJECT_INFO_TABLE *ptr;
+    int idx;
+    FOBJECT2 *fp;
+
+    for ( i = 0; i < loop; i++ )
+    {
+        ptr = tbl->p;
+        idx = fieldrand( tbl->num );
+        ptr += idx;
+        while ( 1 )
+        {
+            x = fieldrand( 40 - ptr->w );
+            y = fieldrand( 40 - ptr->h );
+            if ( ( ptr->flat & 2 ) || ( ptr->flat & 4 ) )
+            {
+                if ( !field->CheckMount( x, y, x + ptr->w, y + ptr->h ) &&
+                     !field->CheckArea( x, y, x + ptr->w, y + ptr->h ) )
+                {
+                    break;
+                }
+            }
+            else if ( ptr->flat & 8 )
+            {
+                if ( !field->CheckMount( x, y, x + ptr->w, y + ptr->h ) &&
+                     !field->CheckAreaHeight( x, y, ptr->w, ptr->h ) &&
+                     !field->CheckArea( x, y, x + ptr->w, y + ptr->h ) )
+                {
+                    break;
+                }
+            }
+            else if ( !field->CheckArea( x, y, x + ptr->w, y + ptr->h ) )
+            {
+                break;
+            }
+            if ( ++cnt == 300 )
+            {
+                return;
+            }
+        }
+        if ( ( ptr->flat & 2 ) || ( ptr->flat & 4 ) )
+        {
+            field->Hide( x, y, ptr->w, ptr->h );
+            field->Flat( x, y, ptr->w * 3, ptr->h * 3 );
+        }
+        fp = new FOBJECT2;
+        fp->type = 2;
+        fp->idx = idx;
+        fp->SetPosition2( x, y, ptr->w, ptr->h, field, ccs, ptr->clumpname, ptr->anmname );
+        fp->wp[2] = GetHeight( fp->wp[0], fp->wp[1] );
+        if ( ( ptr->flat & 2 ) || ( ptr->flat & 4 ) )
+        {
+            fp->wp[2] = 0.0f;
+        }
+        fobj2[KeyObjNum] = fp;
+        KeyObjNum++;
+    }
 }
-#endif
 
 /*
 ================
@@ -870,15 +1004,53 @@ WORLD::SetLake
 #ifdef NON_MATCHING // 005ac7e0 SetLake__5WORLDFP13FOBJECT_TABLE
 void WORLD::SetLake( FOBJECT_TABLE *tbl )
 {
-    FOBJECT_INFO_TABLE *ptr;                 // s3
-    int idx;                                 // s2
-    int cnt;                                 // v0
-    int y;                                   // s1
-    int x;                                   // s0
-    int j;                                   // a2
-    int i;                                   // a1
-    FOBJECT2 *fp;                            // v0
-    // TODO
+    int i;
+    int j;
+    int x;
+    int y;
+    int cnt;
+    FOBJECT_INFO_TABLE *ptr;
+    int idx;
+    FOBJECT2 *fp;
+
+    ptr = tbl->p;
+    idx = fieldrand( tbl->num );
+    ptr += idx;
+    do
+    {
+        x = fieldrand( 37 );
+        y = fieldrand( 37 );
+    } while ( field->CheckMount( x, y, x + 3, y + 3 ) || field->CheckArea( x, y, x + 3, y + 3 ) );
+    field->Hide( x + 1, y + 1, 1, 1 );
+    field->Flat( x, y, 9, 9 );
+    for ( j = y; j < y + 3; j++ )
+    {
+        for ( i = x; i < x + 3; i++ )
+        {
+            field->check[i][j] = 1;
+        }
+    }
+    fp = new FOBJECT2;
+    fp->type = 7;
+    fp->idx = idx;
+    fp->SetPosition2( x + 1, y + 1, ptr->w, ptr->h, field, ccs, ptr->clumpname, ptr->anmname );
+    fp->wp[2] = GetHeight( fp->wp[0], fp->wp[1] );
+    fp->wp[2] = 0.0f;
+    fobj2[KeyObjNum] = fp;
+    water = KeyObjNum;
+    waterSurface = new ccAnm;
+    waterSurface->SetAnm( (ccAnmChunk *)effccs->GetChunk( "ANM_sfwat1_1a" ), 0 );
+    waterSurface->SetTransMatrix( fp->wp );
+    waterSurface2 = new ccAnm;
+    waterSurface2->SetAnm( (ccAnmChunk *)effccs->GetChunk( "ANM_sfwat1_1a" ), 0 );
+    waterSurface2->SetTransMatrix( fp->wp );
+    waterSurface3 = new ccAnm;
+    waterSurface3->SetAnm( (ccAnmChunk *)effccs->GetChunk( "ANM_sfwat1_1a" ), 0 );
+    waterSurface3->SetTransMatrix( fp->wp );
+    waterSurface->SetFogSw( 0 );
+    waterSurface2->SetFogSw( 0 );
+    waterSurface3->SetFogSw( 0 );
+    KeyObjNum++;
 }
 #endif
 
@@ -887,38 +1059,136 @@ void WORLD::SetLake( FOBJECT_TABLE *tbl )
 WORLD::SetBaseObject
 ================
 */
-#ifdef NON_MATCHING // 005acbb0 SetBaseObject__5WORLDFP13FOBJECT_TABLEi
 void WORLD::SetBaseObject( FOBJECT_TABLE *tbl, int loop )
 {
-    FOBJECT_INFO_TABLE *ptr;                 // s3
-    int idx;                                 // s7
-    int cnt;                                 // s2
-    int y;                                   // s1
-    int x;                                   // s0
-    int i;                                   // s6
-    FOBJECT *fp;                             // v0
-    // TODO
+    int i;
+    int x;
+    int y;
+    int cnt = 0;
+    FOBJECT_INFO_TABLE *ptr;
+    int idx;
+    FOBJECT *fp;
+
+    for ( i = 0; i < loop; i++ )
+    {
+        ptr = tbl->p;
+        idx = fieldrand( tbl->num );
+        ptr += idx;
+        while ( 1 )
+        {
+            x = fieldrand( 40 - ptr->w );
+            y = fieldrand( 40 - ptr->h );
+            if ( ( ptr->flat & 2 ) || ( ptr->flat & 4 ) )
+            {
+                if ( !field->CheckMount( x, y, x + ptr->w, y + ptr->h ) &&
+                     !field->CheckArea( x, y, x + ptr->w, y + ptr->h ) )
+                {
+                    break;
+                }
+            }
+            else if ( ptr->flat & 8 )
+            {
+                if ( !field->CheckMount( x, y, x + ptr->w, y + ptr->h ) &&
+                     !field->CheckAreaHeight( x, y, ptr->w, ptr->h ) &&
+                     !field->CheckArea( x, y, x + ptr->w, y + ptr->h ) )
+                {
+                    break;
+                }
+            }
+            else if ( !field->CheckArea( x, y, x + ptr->w, y + ptr->h ) )
+            {
+                break;
+            }
+            if ( ++cnt == 300 )
+            {
+                return;
+            }
+        }
+        if ( ptr->flat & 2 )
+        {
+            field->Flat( x, y, ptr->w * 3, ptr->h * 3 );
+            field->Hide( x, y, ptr->w, ptr->h );
+        }
+        fp = new FOBJECT;
+        fp->type = 3;
+        fp->idx = idx;
+        fp->SetPosition2( x, y, ptr->w, ptr->h, field, ccs, ptr->clumpname, ptr->anmname );
+        fp->wp[2] = GetHeight( fp->wp[0], fp->wp[1] );
+        if ( ptr->flat & 2 )
+        {
+            fp->wp[2] = 0.0f;
+        }
+        fobj[x][y] = fp;
+    }
 }
-#endif
 
 /*
 ================
 WORLD::SetTreeObject
 ================
 */
-#ifdef NON_MATCHING // 005acf00 SetTreeObject__5WORLDFP13FOBJECT_TABLEi
 void WORLD::SetTreeObject( FOBJECT_TABLE *tbl, int loop )
 {
-    FOBJECT_INFO_TABLE *ptr;                 // s3
-    int idx;                                 // s7
-    int cnt;                                 // s2
-    int y;                                   // s1
-    int x;                                   // s0
-    int i;                                   // s6
-    FOBJECT *fp;                             // v0
-    // TODO
+    int i;
+    int x;
+    int y;
+    int cnt = 0;
+    FOBJECT_INFO_TABLE *ptr;
+    int idx;
+    FOBJECT *fp;
+
+    for ( i = 0; i < loop; i++ )
+    {
+        ptr = tbl->p;
+        idx = fieldrand( tbl->num );
+        ptr += idx;
+        while ( 1 )
+        {
+            x = fieldrand( 40 - ptr->w );
+            y = fieldrand( 40 - ptr->h );
+            if ( ( ptr->flat & 2 ) || ( ptr->flat & 4 ) )
+            {
+                if ( !field->CheckMount( x, y, x + ptr->w, y + ptr->h ) &&
+                     !field->CheckArea( x, y, x + ptr->w, y + ptr->h ) )
+                {
+                    break;
+                }
+            }
+            else if ( ptr->flat & 8 )
+            {
+                if ( !field->CheckMount( x, y, x + ptr->w, y + ptr->h ) &&
+                     !field->CheckAreaHeight( x, y, ptr->w, ptr->h ) &&
+                     !field->CheckArea( x, y, x + ptr->w, y + ptr->h ) )
+                {
+                    break;
+                }
+            }
+            else if ( !field->CheckArea( x, y, x + ptr->w, y + ptr->h ) )
+            {
+                break;
+            }
+            if ( ++cnt == 300 )
+            {
+                return;
+            }
+        }
+        if ( ptr->flat & 2 )
+        {
+            field->Flat( x, y, ptr->w * 3, ptr->h * 3 );
+            field->Hide( x, y, ptr->w, ptr->h );
+        }
+        fp = new FOBJECT;
+        fp->type = 4;
+        fp->idx = idx;
+        fp->SetPosition2( x, y, ptr->w, ptr->h, field, ccs, ptr->clumpname, ptr->anmname );
+        fp->wp[2] = GetHeight( fp->wp[0], fp->wp[1] );
+        if ( ptr->flat & 2 )
+        {
+            fp->wp[2] = 0.0f;
+        }
+        fobj[x][y] = fp;
+    }
 }
-#endif
 
 /*
 ================
