@@ -2209,12 +2209,331 @@ void ccEvVoiceStop()
 ccVoiceRequest
 ================
 */
-#ifdef NON_MATCHING // 0017eeb0 ccVoiceRequest__Fii
 void ccVoiceRequest( int id, int mesNum )
 {
-    // TODO
+    switch ( id )
+    {
+    case -2:
+        if ( !saveData->voice )
+        {
+            vdRequest = &chibigusoTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &chibigusoTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 0;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -3:
+        if ( !saveData->voice )
+        {
+            vdRequest = &gusoponTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &gusoponTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 0;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -4:
+        if ( !saveData->voice )
+        {
+            vdRequest = &kizokuTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &kizokuTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 0;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -5:
+        if ( !saveData->voice )
+        {
+            vdRequest = &ironTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &ironTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 0;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -6:
+        if ( !saveData->voice )
+        {
+            vdRequest = &poisonTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &poisonTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 0;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -7:
+        if ( !saveData->voice )
+        {
+            vdRequest = &boneTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &boneTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 0;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -8:
+        if ( !saveData->voice )
+        {
+            vdRequest = &suneTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &suneTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 0;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -9:
+        if ( !saveData->voice )
+        {
+            vdRequest = &aquaTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &aquaTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 0;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -10:
+        if ( !saveData->voice )
+        {
+            vdRequest = &milkTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &milkTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 0;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -11:
+        if ( !saveData->voice )
+        {
+            vdRequest = &rockerTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &rockerTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 0;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -12:
+        if ( !saveData->voice )
+        {
+            vdRequest = &woodTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &woodTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 0;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -13:
+        if ( !saveData->voice )
+        {
+            vdRequest = &inu0VoiceTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &inu0VoiceTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 5;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -14:
+        if ( !saveData->voice )
+        {
+            vdRequest = &inu1VoiceTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &inu1VoiceTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 5;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -15:
+        if ( !saveData->voice )
+        {
+            vdRequest = &inu2VoiceTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &inu2VoiceTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 5;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -16:
+        if ( !saveData->voice )
+        {
+            vdRequest = &inu3VoiceTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &inu3VoiceTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 5;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -20:
+        if ( !saveData->voice )
+        {
+            vdRequest = &fountainVoiceTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &fountainVoiceTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 1;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -30:
+        if ( !saveData->voice )
+        {
+            vdRequest = &partyInOutVoiceTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &partyInOutVoiceTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 2;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -31:
+        if ( !saveData->voice )
+        {
+            vdRequest = &spcTalkVoiceTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &spcTalkVoiceTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 3;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -32:
+        if ( !saveData->voice )
+        {
+            vdRequest = &presentVoiceTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &presentVoiceTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 4;
+            ccMesVoicePlay();
+        }
+        break;
+
+    case -40:
+        if ( !saveData->voice )
+        {
+            vdRequest = &fidhellVoiceTbl[mesNum];
+        }
+        else
+        {
+            vdRequest = &fidhellVoiceTblE[mesNum];
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            voiceFile = 19;
+            ccMesVoicePlay();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
