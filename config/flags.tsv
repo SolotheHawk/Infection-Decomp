@@ -19,7 +19,7 @@ source/area06.cpp	-O2,p	probe: DrawBG/DrawFloor (loop-exit nop needs ,p)
 source/area07.cpp	-O2,p	probe: DrawBG/DrawFloor (loop-exit nop needs ,p)
 source/areab0.cpp	-O2	delay 0/8
 source/areabk0.cpp	-O2	delay 0/12
-source/audio.cpp	-O2	delay 0/21
+source/audio.cpp	-O2,p -inline level=3	-O2,p: loop nop; level=3: retail expands the inline std::vector destructor chain (three dtors) into Audio_control::~Audio_control
 source/bbs.cpp	-O2,p	probe: ccBBSThreadObj ctor (the loop-exit nop needs ,p); ccScrollBar::Init
 source/book.cpp	-O2	delay 0/42
 source/boss.cpp	-O2,p -inline auto,level=4	-O2,p: the loop-exit nop of the after-image manager constructor appears only with ,p; -inline auto: retail expands that constructor into ccBoss::ccBoss after its out-of-line copy; level=4: retail expands the Entry/Erase target wrappers three levels deep into ccBossSkillDamage

@@ -1,0 +1,4 @@
+# source/audio.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+ControlDataSet__13Audio_controlFP7ccLayer	3
+MainAudio_control__13Audio_controlFv	3
