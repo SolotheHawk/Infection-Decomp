@@ -8535,7 +8535,7 @@ static inline int ccLayerShown( ccLayer *l )
 ccThStrParty
 ================
 */
-#ifdef NON_MATCHING // 0056ab00 ccThStrParty__FP6ccTscb OPEN: 24 of 250 words, register/schedule
+#ifdef NON_MATCHING // 0056ab00 ccThStrParty__FP6ccTscb OPEN: 22 of 250 words, register/schedule: the party index and strmccs swap saved registers, as do the draw loop counters
 static void ccThStrParty( ccTscb *tscb )
 {
     ccObj *obj;
@@ -8565,11 +8565,11 @@ static void ccThStrParty( ccTscb *tscb )
         tscb->Breath( 1 );
     }
     dn = 0;
-    for ( i = 0; i < 3; i++ )
+    for ( int i = 0; i < 3; i++ )
     {
         if ( strFlag & ( 1 << i ) )
         {
-            ch = ccPartyManager.memberChar[i];
+            ch = ccGetPartyChar( i );
             if ( ch )
             {
                 ccs = ch->ccsc;
@@ -8607,8 +8607,8 @@ static void ccThStrParty( ccTscb *tscb )
             break;
         case 1:
             ccDrawEnv::active = strmccs->drawEnv;
-            pn = 0;
-            for ( i = 0; i < 3; i++ )
+            i = 0;
+            for ( pn = 0; i < 3; i++ )
             {
                 if ( wk->anm[i] )
                 {
