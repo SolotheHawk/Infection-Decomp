@@ -1466,13 +1466,55 @@ void bgmChurch()
         pos2[0] = 0.0f;
         pos2[2] = 0.0f;
         dist = ccGetDist( pos1, pos2 );
-        dist = 3500.0f - dist;
-        if ( dist < 0.0f )
+        per = 3500.0f - dist;
+        if ( per < 0.0f )
         {
-            dist = 0.0f;
+            per = 0.0f;
         }
-        per = dist / 35.0f;
-        vol = 2.56f * per;
+        per = per / 35.0f;
+        vol = (unsigned int)( 2.56f * per );
+        volume = vol * ccSnd->bgmVol >> 8;
+        if ( hdSynPortVol[1] != volume )
+        {
+            ccPortVolSet( 1, vol );
+        }
+    }
+    ccSnd->free[1] = block;
+        ccSndCmd3( 768, 0 );
+    }
+    if ( ccSnd->free[1] != block )
+    {
+        if ( block == 1 )
+        {
+            hdSynPortVol[2] = 256;
+            ccPortVolSet( 2, hdSynPortVol[2] );
+            ccSndCmd3( 304, 0 );
+            sqStatus[1] = 1;
+            ccSqFade( 0, 0, 30, 3 );
+        }
+        else
+        {
+            ccSndCmd3( 304, 0 );
+            sqStatus[0] = 1;
+            ccSqFade( 1, 0, 30, 3 );
+        }
+    }
+    if ( block != 1 )
+    {
+        pos1[0] = 0.0f;
+        pos1[1] = 3500.0f;
+        pos1[2] = 0.0f;
+        sceVu0CopyVector( pos2, activeCamPtr->pos );
+        pos2[0] = 0.0f;
+        pos2[2] = 0.0f;
+        dist = ccGetDist( pos1, pos2 );
+        per = 3500.0f - dist;
+        if ( per < 0.0f )
+        {
+            per = 0.0f;
+        }
+        per = per / 35.0f;
+        vol = (unsigned int)( 2.56f * per );
         volume = vol * ccSnd->bgmVol >> 8;
         if ( hdSynPortVol[1] != volume )
         {
