@@ -120,6 +120,12 @@ static inline void SetSpritePosXF( ccSprite *s, int x, float y )
     s->dy = y;
 }
 
+// invented name: an item as one number, the category above the id
+static inline int ccGetItemCode( ccItemList *il )
+{
+    return ( il->category << 16 ) | (unsigned short)il->id;
+}
+
 static inline void ccSetItemData( ccItemList *il, int id, int category, int num )
 {
     il->category = category;
@@ -3581,25 +3587,270 @@ void ccMenuCtrl::ItemMenuDisp()
 ccMenuCtrl::ImportantItemMenu
 ================
 */
-#ifdef NON_MATCHING // 0052f980 ImportantItemMenu__10ccMenuCtrlFv
 void ccMenuCtrl::ImportantItemMenu()
 {
-    char *strT;                              // s1
-    int pn;                                  // v0
-    int rn;                                  // s1
-    int fn;                                  // s1
-    int in;                                  // v0
-    ccItemList *il;                          // s1
-    int useful;                              // v0
-    // ccItemList *il;                          // s1 (listed again: an inner block's local of the same name)
-    int x;                                   // s2
-    ccMsgData m;                             // sp+1232
-    int i;                                   // v0
-    ccItemList itlist[291];                  // sp+64
-    ccMenuList *ml;                          // s1
-    // TODO
+    char *strT;
+    int pn;
+    int rn;
+    int fn;
+    int in;
+    ccItemList *il;
+    int useful;
+    int x;
+    int i;
+    ccItemList itlist[291];
+    ccMsgData m;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        ccChangeCmndTarget( 0 );
+        exceptionDisp = 1;
+        bgStatus = 1;
+        if ( !saveData->plcol )
+        {
+            ml->pageNum = 2;
+        }
+        else if ( saveData->parodyFlag )
+        {
+            ml->pageNum = 3;
+        }
+        else
+        {
+            ml->pageNum = 4;
+        }
+        if ( ml->page >= ml->pageNum )
+        {
+            ml->page = ml->pageNum - 1;
+        }
+        if ( ml->page < 0 )
+        {
+            ml->page = 0;
+        }
+        SetImportantItemList( ml->page, itlist, 1 );
+        proccess++;
+        break;
+    case 1:
+        x = ml->page;
+        SelectScr( ml->pageNum, 0, 0 );
+        if ( x != ml->page )
+        {
+            kanjiAlpha = -24;
+        }
+        SetImportantItemList( ml->page, itlist, 1 );
+        il = &itlist[ml->select];
+        x = ccPushButton();
+        if ( x == saveData->assignPADcancel )
+        {
+            ReturnMenu();
+            break;
+        }
+        if ( x == saveData->assignPADok )
+        {
+            useful = ccCheckItemUseful( il->category, il->id );
+            if ( il->category >= 0 )
+            {
+                if ( !useful )
+                {
+                    menuStatus = 3;
+                    waitCount = 0;
+                    proccess = 10;
+                    break;
+                }
+                if ( game->area == 0 && il->category != 12 &&
+                     ( il->category != 15 || !useful ) )
+                {
+                    menuStatus = 3;
+                    waitCount = 1;
+                    proccess = 10;
+                }
+                else if ( useful == 2 )
+                {
+                    menuStatus = 3;
+                    if ( il->category == 15 && il->id == 49 )
+                    {
+                        if ( game->area == 1 &&
+                             ( game->field == 13 || game->field == 67 ) )
+                        {
+                            waitCount = 4;
+                            proccess = 10;
+                        }
+                        else if ( game->inBattle )
+                        {
+                            waitCount = 5;
+                            proccess = 10;
+                        }
+                        else if ( game->area != 1 )
+                        {
+                            if ( game->area == 2 &&
+                                 ( worldman->GetDungeonType() == 8 ||
+                                   worldman->GetDungeonType() == 9 ) )
+                            {
+                                waitCount = 4;
+                                proccess = 10;
+                            }
+                            else
+                            {
+                                waitCount = 2;
+                                proccess = 10;
+                            }
+                        }
+                        else
+                        {
+                            proccess = 20;
+                        }
+                    }
+                    else if ( il->category == 15 && il->id >= 273 &&
+                              il->id < 281 && game->area )
+                    {
+                        waitCount = 8;
+                        proccess = 10;
+                    }
+                    else
+                    {
+                        proccess++;
+                    }
+                    break;
+                }
+                else if ( useful == 1 )
+                {
+                    ChangeMenu( 65 );
+                    break;
+                }
+            }
+        }
+        m.emode = 0x100;
+        ccSetItemHelp( &m, il->category, il->id );
+        ccMsg->DispMsg( &m, 0 );
+        break;
+    case 2:
+        if ( menuStatus == 0 )
+        {
+            SetImportantItemList( ml->page, itlist, 1 );
+            il = &itlist[ml->select];
+            ccUseItemRequest( plw.pw, plw.pw, ccGetItemCode( il ), 0 );
+            if ( il->category == 15 && il->id == 49 )
+            {
+                CloseMenu();
+            }
+            else if ( il->category == 15 && il->id >= 273 && il->id < 281 )
+            {
+                fn = menuFade->EntryFade( 1, 0x80000000, 0x80000000, 0.0f,
+                                          0.0f, 512.0f, 448.0f );
+                ccMsg->CloseInstant();
+                ccWakeAllThread();
+                Disp();
+                ccBreathThread( 1 );
+                StillOff();
+                Disp();
+                ccBreathThread( 1 );
+                ccSleepAllThread();
+                StillOn();
+                menuFade->ContinueFade( fn, 10, 0 );
+                while ( menuFade->CheckFade( fn ) )
+                {
+                    Disp();
+                    ccBreathThread( 1 );
+                }
+                menuFade->DeleteFade( fn );
+                bgStatus = 1;
+                waitCount = 5;
+                proccess = 12;
+            }
+            else
+            {
+                waitCount = 0;
+                proccess = 12;
+            }
+        }
+        break;
+    case 20:
+        if ( menuStatus == 0 )
+        {
+            rn = rand() % 3;
+            in = -1;
+            for ( i = 0; i < 3; i++ )
+            {
+                in = ccPgAdultCheck( game->server, rn );
+                if ( in >= 0 )
+                {
+                    break;
+                }
+                rn++;
+                if ( rn > 2 )
+                {
+                    rn = 0;
+                }
+            }
+            if ( in < 0 )
+            {
+                ccOpenHelp(
+                    ccKanjiStrSeparate( puccigusoCallWarnStr, 0 ),
+                    ccKanjiStrSeparate( puccigusoCallWarnStr, 1 ) );
+                waitCount = 0;
+                proccess++;
+            }
+            else
+            {
+                ccUseItemRequest( plw.pw, plw.pw, 0xf0031, in );
+                CloseMenu();
+            }
+        }
+        break;
+    case 21:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 22:
+        if ( waitCount++ > 6 )
+        {
+            menuStatus = 1;
+            proccess = 0;
+        }
+        break;
+    case 10:
+        if ( menuStatus == 0 )
+        {
+            strT = ccKanjiStrSeparate( itemMenuHelp[waitCount], 1 );
+            if ( *strT == 0 )
+            {
+                ccOpenHelp(
+                    ccKanjiStrSeparate( itemMenuHelp[waitCount], 0 ), 0 );
+            }
+            else
+            {
+                ccOpenHelp(
+                    ccKanjiStrSeparate( itemMenuHelp[waitCount], 0 ),
+                    strT );
+            }
+            proccess++;
+        }
+        break;
+    case 11:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 12:
+        if ( waitCount++ > 6 )
+        {
+            menuStatus = 1;
+            exceptionDisp = 1;
+            proccess = 1;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
