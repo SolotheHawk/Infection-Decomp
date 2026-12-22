@@ -3,6 +3,7 @@
 #include "source/menu.h"
 #include "source/mother.h"
 #include "system/syshelper.h"
+#include "source/entctrl.h"
 #include "system/font.h"
 #include "source/calc.h"
 #include "source/pgbreed.h"
@@ -27,6 +28,7 @@
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
 #include "system/syshelper.h"
+#include "source/entctrl.h"
 #include "system/font.h"
 #include "source/calc.h"
 #include "source/pgbreed.h"
@@ -83,6 +85,22 @@ static inline void ccSetItemData( ccItemList *il, int id, int category, int num 
     il->category = category;
     il->id = id;
     il->num = num;
+}
+
+// invented name: counts one more, up to max
+static inline void ccCountUp( short *count, int max )
+{
+    ( *count )++;
+    if ( *count > max )
+    {
+        *count = max;
+    }
+}
+
+// invented name: one more of a Puchiguso food has been used
+static inline void ccCountFood( int n, ccSaveData *save )
+{
+    ccCountUp( &save->pucciFoodCount[n], 10000 );
 }
 
 static inline void ccRestartMsgFade( ccMessage *m )
@@ -3360,13 +3378,47 @@ void ccMenuCtrl::SymbolMenu()
 ccMenuCtrl::VirusMenu
 ================
 */
-#ifdef NON_MATCHING // 00546dd0 VirusMenu__10ccMenuCtrlFv
 void ccMenuCtrl::VirusMenu()
 {
-    ccEntryParam *ent;                       // v0
-    // TODO
+    ccEntryParam *ent;
+
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        itemNum = -1;
+        if ( cmndTarget )
+        {
+            cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
+            ent = &( (ccEntryObj *)cmndTarget )->entParam;
+            itemNum = ent->param[1];
+        }
+        ccChangeCmndTarget( 0 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        if ( waitCount++ > 20 )
+        {
+            if ( still == 0 )
+            {
+                bgStatus = 1;
+                mode = 0;
+                ccSleepAllThread();
+                StillOn();
+            }
+            proccess++;
+        }
+        break;
+    case 2:
+        if ( itemNum < 0 )
+        {
+            itemNum = 0xf0000;
+        }
+        ChangeMenu( 29 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -3532,11 +3584,48 @@ void ccMenuCtrl::FountainMenuDisp3()
 ccMenuCtrl::FoodMenu
 ================
 */
-#ifdef NON_MATCHING // 0054a420 FoodMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 0054a420 FoodMenu__10ccMenuCtrlFv OPEN: 2 of 149 words, register/schedule: retail loads saveData before the index's -26
 void ccMenuCtrl::FoodMenu()
 {
-    int gid;                                 // v0
-    // TODO
+    int gid;
+
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        itemNum = -1;
+        if ( cmndTarget )
+        {
+            cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
+            gid = cmndTarget->base->id + 4;
+            itemNum = 0xf0000 | (unsigned short)gid;
+        }
+        ccChangeCmndTarget( 0 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        if ( waitCount++ > 20 )
+        {
+            if ( still == 0 )
+            {
+                bgStatus = 1;
+                mode = 0;
+                ccSleepAllThread();
+                StillOn();
+            }
+            proccess++;
+        }
+        break;
+    case 2:
+        if ( itemNum < 0 )
+        {
+            itemNum = 0xf001a;
+        }
+        ccCountFood( (unsigned short)itemNum - 26, saveData );
+        ChangeMenu( 29 );
+        break;
+    }
 }
 #endif
 
