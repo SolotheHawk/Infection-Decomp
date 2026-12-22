@@ -1261,15 +1261,14 @@ void ccAI::RequestChatCmd( int cmd, ccChar *tp, int skillID )
             skillMask = 3;
         }
         break;
-    case 6:
-        ChangeStrategy( 0 );
-        skillMask = 0;
-        break;
     case 5:
     case 12:
     case 19:
         break;
+    case 6:
     default:
+        ChangeStrategy( 0 );
+        skillMask = 0;
         break;
     }
     chatCmdNew = cmd;
