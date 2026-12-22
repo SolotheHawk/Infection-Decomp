@@ -5,6 +5,10 @@
 #include "source/boss.h"
 #include "source/bosseff.h"
 #include "source/common.h"
+#include "source/camera.h"
+#include "source/menu.h"
+#include "source/menuwin.h"
+#include "source/effect.h"
 #include "source/player.h"
 #include "source/skill.h"
 #include "system/libccs2.h"
@@ -88,17 +92,55 @@ static ccParticleForceFieldParam effElementFFTbl[22] = {
 ccElementShock
 ================
 */
-#ifdef NON_MATCHING // 004e8a20 ccElementShock__FPfi
 static void ccElementShock( float *_pos, int attr )
 {
-    float mat[4][4];                         // sp+96
-    float offset[4];                         // sp+80
-    float pos[4];                            // sp+64
-    int ringTex;                             // s0
-    float dirc[4];                           // sp+48
-    // TODO
+    float dirc[4];
+    int ringTex;
+    float pos[4];
+    float offset[4];
+    float mat[4][4];
+
+    ccVu0ClearVector( dirc );
+    switch ( attr & 0xfc )
+    {
+    case 0x10:
+        ringTex = 191;
+        break;
+    case 8:
+        ringTex = 190;
+        break;
+    case 0x40:
+        ringTex = 192;
+        break;
+    case 4:
+        ringTex = 196;
+        break;
+    case 0x20:
+        ringTex = 193;
+        break;
+    case 0x80:
+        ringTex = 194;
+        break;
+    default:
+        ringTex = -1;
+        break;
+    }
+    if ( ringTex != -1 )
+    {
+        dirc[1] = ccRandF( PI );
+        dirc[2] = ccRandF( PI );
+        ccVu0ClearVector( offset );
+        offset[0] = 100.0f + ccRandF( 300.0f );
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixY( mat, mat, fabs( ccRandF( PI ) ) );
+        sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        ccTransPosW2P( pos, _pos );
+        sceVu0AddVector( pos, _pos, offset );
+        ccTransPosP2W( pos, pos );
+        effSummonRingElement( pos, dirc, ringTex );
+    }
 }
-#endif
 
 /*
 ================
@@ -575,15 +617,57 @@ void ccDrawElement::Main()
 ccFallElement::Shock
 ================
 */
-#ifdef NON_MATCHING // 004ea6c0 Shock__13ccFallElementFPf
 void ccFallElement::Shock( float *pos )
 {
-    int attr;                                // s0
-    float spd[4];                            // sp+80
-    float r[4];                              // sp+64
-    // TODO
+    int attr;
+    float r[4];
+    float spd[4];
+
+    ccVu0ClearVector( r );
+    r[0] = DEG2RAD( -16384 );
+    r[2] = ccRandF( PI );
+    ccVu0ClearVector( spd );
+    switch ( m_attr & 0xfc )
+    {
+    case 0x10:
+        attr = 0;
+        break;
+    case 8:
+        attr = 1;
+        break;
+    case 0x40:
+        attr = 2;
+        break;
+    case 0x20:
+        attr = 3;
+        break;
+    case 0x80:
+        attr = 4;
+        break;
+    case 4:
+        attr = 5;
+        break;
+    }
+    effExplode3( pos, spd, 2.0f, attr );
+    effRadiateSomething2( pos, r, 20.0f, m_attr & 0xfc, 4 );
+    if ( checkCameraShakeRange( pos ) )
+    {
+        cameraShake( 2, 2, 3, 2 );
+    }
+    if ( m_attr == 8 )
+    {
+        ccSeOn3D( 0x41, pos );
+        if ( !m_iceShockSEOne )
+        {
+            ccSeOn3DNote( 0x42, pos, 0x30 );
+            m_iceShockSEOne = 1;
+        }
+    }
+    else
+    {
+        effSkillBreakSE( pos, m_attr );
+    }
 }
-#endif
 
 /*
 ================
@@ -654,15 +738,31 @@ void ccThunderFallElement::Main()
 ccThunderFallElement::Shock
 ================
 */
-#ifdef NON_MATCHING // 004eb0a0 Shock__20ccThunderFallElementFPf
 void ccThunderFallElement::Shock( float *pos )
 {
-    ccEffectElement *eff;                    // s0
-    float dirc[4];                           // sp+80
-    float spd[4];                            // sp+64
-    // TODO
+    ccEffectElement *eff;
+    float spd[4];
+    float dirc[4];
+
+    ccVu0ClearVector( dirc );
+    ccVu0ClearVector( spd );
+    if ( m_level == 4 )
+    {
+        eff = effExplode3( pos, spd, 1.0f, 2 );
+        if ( eff )
+        {
+            eff->SetScaleAnm( 0.0f, 4.0f, 15.0f );
+            eff->SetFade( 1.0f, 0.0f, 30.0f );
+        }
+        ccSeOn3DNote( 0x38, m_tPos, 0x48 );
+    }
+    else
+    {
+        effExplode3( pos, spd, 2.0f, 2 );
+    }
+    ccSeOn3DNote( 0x29, pos, 0x43 );
+    effSkillBreakSE( pos, 0x40 );
 }
-#endif
 
 /*
 ================
@@ -772,59 +872,179 @@ void ccConvergenceElement::MoveSE( float *pos )
 ccConvergenceElement::ShockSE
 ================
 */
-#ifdef NON_MATCHING // 004ec8c0 ShockSE__20ccConvergenceElementFv
 void ccConvergenceElement::ShockSE()
 {
-    float pos[4];                            // sp+32
-    // TODO
+    float pos[4];
+
+    sceVu0CopyVector( pos, m_tPos );
+    switch ( m_attr )
+    {
+    case 8:
+        if ( m_level == 3 )
+        {
+            if ( !m_shockSEOne )
+            {
+                m_shockSEOne = 1;
+                ccSeOn3DNote( 0x42, pos, 0x30 );
+                ccSeOn3D( 0x23, pos );
+                ccSeOn3DNote( 0x38, pos, 0x48 );
+            }
+        }
+        else
+        {
+            ccSeOn3D( 0x41, pos );
+        }
+        break;
+    case 0x80:
+        ccSeOn3DNote( 0xaa, m_tPos, 0x34 );
+        break;
+    default:
+        effSkillBreakSE( pos, m_attr );
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccConvergenceElement::Shock3
 ================
 */
-#ifdef NON_MATCHING // 004ec9c0 Shock3__20ccConvergenceElementFPf
 void ccConvergenceElement::Shock3( float *_pos )
 {
-    float v;                                 // $f20
-    float r[4];                              // sp+64
-    // TODO
+    float v;
+    float r[4];
+
+    ccVu0ClearVector( r );
+    r[0] = DEG2RAD( -16384 );
+    r[2] = ccRandF( PI );
+    v = 45.0f;
+    switch ( m_attr & 0xfc )
+    {
+    case 8:
+        effRadiateSomething2( _pos, r, v, m_attr & 0xfc, m_level * 5 / 2 );
+        break;
+    case 0x10:
+        effSmokeRock( _pos, r, v, 0, 1, 0 );
+        effRadiateSomething2( _pos, r, v, m_attr, 1 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccConvergenceElement::Shock4
 ================
 */
-#ifdef NON_MATCHING // 004ecad0 Shock4__20ccConvergenceElementFPf
 void ccConvergenceElement::Shock4( float *_pos )
 {
-    float s;                                 // $f21
-    float spd[4];                            // sp+176
-    ccEffectElement *eff;                    // s1
-    ccParticleGenerator *gp;                 // s1
-    ccParticleForceFieldParam *ff;           // s3
-    ccParticleGeneratorParam *gen;           // s1
-    // float s;                                 // $f21 (listed again: an inner block's local of the same name)
-    // float spd[4];                            // sp+160 (listed again: an inner block's local of the same name)
-    // ccEffectElement *eff;                    // s1 (listed again: an inner block's local of the same name)
-    // float s;                                 // $f20 (listed again: an inner block's local of the same name)
-    // float spd[4];                            // sp+144 (listed again: an inner block's local of the same name)
-    // ccEffectElement *eff;                    // s1 (listed again: an inner block's local of the same name)
-    // float s;                                 // $f21 (listed again: an inner block's local of the same name)
-    // float spd[4];                            // sp+128 (listed again: an inner block's local of the same name)
-    // ccEffectElement *eff;                    // s1 (listed again: an inner block's local of the same name)
-    // float s;                                 // $f20 (listed again: an inner block's local of the same name)
-    // float spd[4];                            // sp+112 (listed again: an inner block's local of the same name)
-    // ccEffectElement *eff;                    // s1 (listed again: an inner block's local of the same name)
-    float v;                                 // $f20
-    float r[4];                              // sp+96
-    // TODO
+    float v;
+    float r[4];
+
+    ccVu0ClearVector( r );
+    r[0] = DEG2RAD( -16384 );
+    r[2] = ccRandF( PI );
+    v = 45.0f;
+    switch ( m_attr )
+    {
+    case 0x10:
+    {
+        float s;
+        float spd[4];
+        ccEffectElement *eff;
+
+        ccVu0ClearVector( spd );
+        s = 5.0f;
+        eff = effExplode3( _pos, spd, s, 0 );
+        if ( eff )
+        {
+            eff->SetScaleAnm( 1.0f, s, 15.0f );
+        }
+        break;
+    }
+    case 8:
+    {
+        float s;
+        float spd[4];
+        ccEffectElement *eff;
+
+        ccVu0ClearVector( spd );
+        s = 5.0f;
+        eff = effExplode3( _pos, spd, s, 1 );
+        if ( eff )
+        {
+            eff->SetScaleAnm( 1.0f, s, 15.0f );
+        }
+        effRadiateSomething( _pos, r, v, m_attr & 0xfc, m_level * 5 / 2 );
+        break;
+    }
+    case 0x20:
+    {
+        float s;
+        float spd[4];
+        ccEffectElement *eff;
+
+        ccVu0ClearVector( spd );
+        s = 5.0f;
+        eff = effExplode3( _pos, spd, s, 3 );
+        if ( eff )
+        {
+            eff->SetScaleAnm( 1.0f, s, 15.0f );
+        }
+        break;
+    }
+    case 0x40:
+    {
+        float s;
+        float spd[4];
+        ccEffectElement *eff;
+        ccParticleGeneratorParam *gen;
+        ccParticleForceFieldParam *ff;
+        ccParticleGenerator *gp;
+
+        ccVu0ClearVector( spd );
+        s = 5.0f;
+        eff = effExplode3( _pos, spd, s, 2 );
+        if ( eff )
+        {
+            eff->SetScaleAnm( 1.0f, s, 15.0f );
+        }
+        gen = &effElementGeneratorTbl[2];
+        ff = &effElementFFTbl[8];
+        // the original's quirk: the arguments are evaluated right to left, so the first force field
+        // comes out as the entry after ff and the second as ff itself
+        gp = new ccParticleGenerator( gen, ff, ff++, 0, 0 );
+        if ( gp )
+        {
+            ccSetGeneratorPos( gp, m_tPos );
+            gp->pTexMod = 156;
+            startParticleGenerator( gp );
+        }
+        effRadiateSomething( _pos, r, v, m_attr & 0xfc, m_level * 5 / 2 );
+        break;
+    }
+    case 0x80:
+    {
+        float s;
+        float spd[4];
+        ccEffectElement *eff;
+
+        ccVu0ClearVector( spd );
+        s = 5.0f;
+        eff = effExplode3( _pos, spd, s, 4 );
+        if ( eff )
+        {
+            eff->SetScaleAnm( 1.0f, s, 15.0f );
+        }
+        effRadiateSomething( _pos, r, v, m_attr & 0xfc, m_level * 5 / 2 );
+        break;
+    }
+    }
+    if ( checkCameraShakeRange( m_tPos ) )
+    {
+        ccMenu->menuNoiz->SetNoizBs( 20 );
+        cameraShake( 2, 2, 20, 2 );
+    }
 }
-#endif
 
 /*
 ================
