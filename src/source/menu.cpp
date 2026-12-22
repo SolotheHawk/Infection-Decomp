@@ -3865,14 +3865,96 @@ void ccMenuCtrl::ScreenMenu()
 ccMenuCtrl::ScreenMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0053f250 ScreenMenuDisp__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 0053f250 ScreenMenuDisp__10ccMenuCtrlFv OPEN: 6 of 361 words, register/schedule: retail loads each axis label before the font (as LevelDisp)
 void ccMenuCtrl::ScreenMenuDisp()
 {
-    float y;                                 // sp+48
-    float x;                                 // sp+48
-    int a;                                   // a0
-    ccMenuList *ml;                          // s0
-    // TODO
+    float y;
+    float x;
+    int a;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    menuWindow->SetType( 1 );
+    SetSpriteColor( menuWindow, 7 );
+    SetSpriteAlpha( menuWindow, alpha );
+    SetSpritePos( menuWindow, 200.0f, 188.0f );
+    menuWindow->DispSquare( 6, 2, 0 );
+    SetFontColor( font, 7 );
+    font->SetType( 1 );
+    font->ctrl |= 0x10;
+    SetSpriteAlpha( font, alpha );
+    SetSpritePos( font, 216.0f, 204.0f );
+    font->MakePacketStr( "X :", 0 );
+    font->MakeSignedNum( 3, ml->sx / 3 - 16 );
+    SetSpritePos( font, 216.0f, 224.0f );
+    font->MakePacketStr( "Y :", 0 );
+    font->MakeSignedNum( 3, ml->sy - 16 );
+    SetSpriteColor( menuWindowA, 10 );
+    a = waitCount;
+    if ( a > 15 )
+    {
+        a = 30 - a;
+    }
+    a = ( a << 7 ) / 15;
+    a += 16;
+    if ( a > alpha )
+    {
+        a = alpha;
+    }
+    SetSpriteAlpha( menuWindowA, a );
+    SetSpriteTexel( menuWindowA, 84, 129 );
+    SetSpriteSrcSize( menuWindowA, 1, 1 );
+    SetSpriteCenter( menuWindowA, 0.0f, 0.0f );
+    SetSpriteDrawSize( menuWindowA, 10.0f, 80.0f );
+    SetSpritePos( menuWindowA, 0.0f, 0.0f );
+    menuWindowA->MakePacket( 0, 1 );
+    SetSpriteDrawSize( menuWindowA, 70.0f, 10.0f );
+    SetSpritePos( menuWindowA, 10.0f, 0.0f );
+    menuWindowA->MakePacket( 0, 1 );
+    x = 0.0f;
+    y = 368.0f;
+    SetSpriteDrawSize( menuWindowA, 10.0f, 80.0f );
+    SetSpritePos( menuWindowA, x, y );
+    menuWindowA->MakePacket( 0, 1 );
+    SetSpriteDrawSize( menuWindowA, 70.0f, 10.0f );
+    SetSpritePos( menuWindowA, 10.0f, 438.0f );
+    menuWindowA->MakePacket( 0, 1 );
+    x = 502.0f;
+    y = 0.0f;
+    SetSpriteDrawSize( menuWindowA, 10.0f, 80.0f );
+    SetSpritePos( menuWindowA, x, y );
+    menuWindowA->MakePacket( 0, 1 );
+    SetSpriteDrawSize( menuWindowA, 70.0f, 10.0f );
+    SetSpritePos( menuWindowA, 432.0f, 0.0f );
+    menuWindowA->MakePacket( 0, 1 );
+    x = 502.0f;
+    y = 368.0f;
+    SetSpriteDrawSize( menuWindowA, 10.0f, 80.0f );
+    SetSpritePos( menuWindowA, x, y );
+    menuWindowA->MakePacket( 0, 1 );
+    SetSpriteDrawSize( menuWindowA, 70.0f, 10.0f );
+    SetSpritePos( menuWindowA, 432.0f, 438.0f );
+    menuWindowA->MakePacket( 0, 1 );
+    x = 251.0f;
+    y = 112.0f;
+    SetSpriteDrawSize( menuWindowA, 10.0f, 48.0f );
+    SetSpritePos( menuWindowA, x, y );
+    menuWindowA->MakePacket( 0, 1 );
+    x = 251.0f;
+    y = 288.0f;
+    SetSpriteDrawSize( menuWindowA, 10.0f, 48.0f );
+    SetSpritePos( menuWindowA, x, y );
+    menuWindowA->MakePacket( 0, 1 );
+    x = 128.0f;
+    y = 219.0f;
+    SetSpriteDrawSize( menuWindowA, 48.0f, 10.0f );
+    SetSpritePos( menuWindowA, x, y );
+    menuWindowA->MakePacket( 0, 1 );
+    x = 336.0f;
+    y = 219.0f;
+    SetSpriteDrawSize( menuWindowA, 48.0f, 10.0f );
+    SetSpritePos( menuWindowA, x, y );
+    menuWindowA->MakePacket( 0, 1 );
 }
 #endif
 
