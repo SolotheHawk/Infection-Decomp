@@ -4209,22 +4209,111 @@ void ccMenuCtrl::EquipStatusMenu()
 ccMenuCtrl::EquipStatusMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00539ca0 EquipStatusMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::EquipStatusMenuDisp()
 {
-    short *sl;                               // a0
-    short sklist[40];                        // sp+304
-    ccEquipmentParam *eqp;                   // s1
-    int n1;                                  // v0
-    int n0;                                  // s0
-    int y;                                   // s5
-    int x;                                   // s4
-    int i;                                   // s4
-    char str[177];                           // sp+112
-    ccMenuList *ml;                          // s3
-    // TODO
+    ccMenuList *ml;
+    char str[177];
+    short sklist[40];
+    int i;
+    int x;
+    int y;
+    int n0;
+    int n1;
+    ccEquipmentParam *eqp;
+    short *sl;
+
+    ml = &menuList[menu];
+    i = 0;
+    SetSpriteColor( menuWindow, 7 );
+    menuWindow->SetAlpha( alpha );
+    menuWindow->SetPos( 39.0f, 58.0f );
+    menuWindow->DispSquare( 29, 12, 0 );
+    menuWindow->SetPos( 214.0f, 70.0f );
+    menuWindow->DispLineV( 6 );
+    menuWindow->SetPos( 46.0f, 217.0f );
+    menuWindow->DispLineH( 28 );
+    menuWindow->SetPos( 228.0f, 139.0f );
+    menuWindow->DispLineH( 15 );
+    SetSpriteColor( itemIcon, 7 );
+    itemIcon->SetAlpha( alpha );
+    n0 = 40;
+    font->SetType( 1 );
+    SetFontColor( font, 7 );
+    font->SetAlpha( alpha );
+    font->ctrl |= 0x10;
+    menuWindow->SetType( 1 );
+    SetSpriteColor( menuWindow, 7 );
+    menuWindow->SetAlpha( alpha );
+    eqp = ccGetEquipParam( itemNum );
+    str[0] = 0;
+    ccKanjiStrcat( str, statusMenuStr[4], 16 );
+    ccKanjiStrcat( str, eqp->name, 16 );
+    settingKanji[6]->Extract( str );
+    settingKanji[6]->SetClm( 16, 0, 0, 1 );
+    SetSpriteColor( settingKanji[6], 17 );
+    settingKanji[6]->SetAlpha( alpha );
+    settingKanji[6]->SetPos( 50.0f, 72.0f );
+    settingKanji[6]->MakePacket( 0, 1 );
+    SetSpriteColor( settingKanji[6], 7 );
+    settingKanji[6]->SetAlpha( alpha );
+    settingKanji[6]->SetPos( 66.0f, 90.0f );
+    settingKanji[6]->MakePacket( 1, 1 );
+    itemIcon->SetSource( 0, 288, 9 );
+    itemIcon->SetSize( 14, 16 );
+    itemIcon->SetPos( 50.0f, 88.0f );
+    itemIcon->MakePacket( ccGetItemIcon( itemNum >> 16, itemNum & 0xffff ),
+                          1 );
+    sl = eqp->skillID;
+    for ( i = 0; i < 20; i++ )
+    {
+        sklist[i * 2] = -1;
+        sklist[i * 2 + 1] = 7;
+    }
+    sklist[0] = sl[0];
+    sklist[2] = sl[1];
+    sklist[4] = sl[2];
+    SkillDisp( 220.0f, 72.0f, sklist );
+    x = 220;
+    y = 153;
+    BeffDisp( x, y, &eqp->beff, 0 );
+    ParameterDisp( 40.0f, 227.0f, &eqp->elm.battleAbility, 0,
+                   &eqp->elm.attribute, 0, &eqp->elm.tolerance, 0 );
+    n1 = ml->sx;
+    if ( n1 == 0 && ml->sy == 0 )
+    {
+        x = 40;
+        y = 89;
+        n0 = 10;
+    }
+    else if ( n1 > 0 && ml->sy < 3 )
+    {
+        x = ( n1 - 1 ) * 126 + 221;
+        y = ml->sy * 17 + 89;
+        n0 = 7;
+    }
+    else if ( n1 > 0 && ml->sy < 6 )
+    {
+        x = ( n1 - 1 ) * 126 + 221;
+        y = ( ml->sy - 3 ) * 17 + 170;
+        n0 = 7;
+    }
+    else if ( ml->sy >= 6 )
+    {
+        if ( n1 >= 2 )
+        {
+            x = ( n1 - 2 ) * 90 + 292;
+            y = ( ml->sy - 6 ) * 17 + 244;
+            n0 = 4;
+        }
+        else
+        {
+            x = n1 * 126 + 40;
+            y = ( ml->sy - 6 ) * 17 + 244;
+            n0 = 6;
+        }
+    }
+    menuWindow->DispSelectCursol( x, y, n0, ml->sy + n1 * 10, alpha, 3 );
 }
-#endif
 
 /*
 ================
