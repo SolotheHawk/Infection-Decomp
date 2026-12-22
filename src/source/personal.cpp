@@ -1070,27 +1070,6 @@ int ccAI::CureSPC( ccChar *target, int sid )
 
 /*
 ================
-ccAI::CureOtherSPC
-================
-*/
-#ifdef NON_MATCHING // 00584820 CureOtherSPC__4ccAIFi
-int ccAI::CureOtherSPC( int sid )
-{
-    ccCondition *cd;                         // v0
-    ccSpcChar *tp;                           // s4
-    ccSpcChar *op;                           // s3
-    int iid;                                 // s6
-    int nm2;                                 // s2
-    int nm;                                  // s2
-    int r;                                   // s1
-    int i;                                   // s0
-    int c;                                   // v0
-    // TODO
-}
-#endif
-
-/*
-================
 SpcID
 ================
 */
@@ -1099,6 +1078,135 @@ static inline short SpcID( ccChar *cp )
 {
     return cp->base->id;
 }
+
+/*
+================
+ccAI::CureOtherSPC
+================
+*/
+#ifdef NON_MATCHING // 00584820 CureOtherSPC__4ccAIFi
+int ccAI::CureOtherSPC( int sid )
+{
+    int c;
+    int i;
+    int r;
+    int nm;
+    int nm2;
+    int iid;
+    ccSpcChar *op;
+    ccSpcChar *tp;
+    ccCondition *cd;
+
+    if ( selfFlag )
+    {
+        return 0;
+    }
+    for ( i = 0; i < 3; i++ )
+    {
+        if ( getPartyMenberID( i ) != SpcID( bodyPtr ) )
+        {
+            tp = (ccSpcChar *)getPartyMenberChar( i );
+            if ( tp && tp->partyFlag > 0 )
+            {
+                cd = &tp->condition;
+                if ( cd->dead == 0 || cd->dead == 5 )
+                {
+                    if ( sid == 0 )
+                    {
+                        c = CheckConditionMinus( tp, -3 );
+                    }
+                    else
+                    {
+                        c = CheckConditionMinus( tp, sid );
+                    }
+                    if ( !c )
+                    {
+                        continue;
+                    }
+                    r = ccSkillRecoveryCheck( c );
+                    if ( r == 178 )
+                    {
+                        nm = 0x30000;
+                    }
+                    else if ( r == 179 )
+                    {
+                        nm = 0x40000;
+                    }
+                    else
+                    {
+                        continue;
+                    }
+                    if ( CheckSolution( nm, tp ) )
+                    {
+                        continue;
+                    }
+                    if ( CheckSkillList( r ) && ccSkillCostCheck( bodyPtr, r ) )
+                    {
+                        SysMsgFromMeToMe( nm, tp, 30, 0, 0 );
+                        if ( firstTime )
+                        {
+                            firstTime = 0;
+                        }
+                        return 1;
+                    }
+                    iid = SearchItemListBySkill( r );
+                    if ( iid != -1 )
+                    {
+                        if ( !selfFlag && game->inBattle != 1 )
+                        {
+                            op = (ccSpcChar *)CheckSkillOtherSPC( r );
+                            if ( op && ( checkSkillOtherSPCFlag == -1 || ( rand() >> 3 ) & 1 ) )
+                            {
+                                nm2 = tp->CheckSysMsgID();
+                                if ( checkSkillOtherSPCFlag != -1 )
+                                {
+                                    if ( r == 178 )
+                                    {
+                                        nm2 |= 0x90000;
+                                    }
+                                    else if ( r == 179 )
+                                    {
+                                        nm2 |= 0xa0000;
+                                    }
+                                }
+                                else
+                                {
+                                    if ( r == 178 )
+                                    {
+                                        nm2 |= 0x30000;
+                                    }
+                                    else if ( r == 179 )
+                                    {
+                                        nm2 |= 0x40000;
+                                    }
+                                }
+                                ccAISysMsgSendP( nm2, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), op->CheckSysMsgID(), 0, 30,
+                                                 checkSkillOtherSPCFlag, 0 );
+                                continue;
+                            }
+                        }
+                        if ( r == 178 )
+                        {
+                            nm = 0x90000;
+                        }
+                        else if ( r == 179 )
+                        {
+                            nm = 0xa0000;
+                        }
+                        SysMsgFromMeToMe( nm, tp, 30, iid, 0 );
+                        if ( firstTime )
+                        {
+                            firstTime = 0;
+                        }
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+#endif
 
 /*
 ================
