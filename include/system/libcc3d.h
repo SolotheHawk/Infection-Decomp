@@ -303,6 +303,9 @@ public:
 class ccTexChunk : public ccChunkBasis
 {   // size 0x48
 public:
+    ccTexChunk() {}
+    // invented inline: retail has no out-of-line copy; the root towns' constructors expand it at new
+    ccTexChunk( ccChunkIndex *index, ccChunkIndex *clutIndex, ccTexChunkDesc *desc ) { Init( index, clutIndex, desc ); }
     void Init( ccChunkIndex *index, ccChunkIndex *clutIndex, ccTexChunkDesc *desc );
     void AddBltGrp( ccChunkIndex *index );
     void SetBuffAdrs( short *buffAdrs );

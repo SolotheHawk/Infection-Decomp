@@ -142,7 +142,7 @@ ROOTTOWN05::ROOTTOWN05()
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( (ccAnmOption)1 );
     lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr5bac1a", 0 ), 0 );
-    lgtAnm->GetLight( town05Light[0].lightName );
+    lgtAnm->GetSubst( town05Light[0].lightName );
     lgtAnm->Animate();
     lightNum = 0;
     lgtAnm->GetAmbient( amb );
@@ -152,14 +152,14 @@ ROOTTOWN05::ROOTTOWN05()
         switch ( town05Light[i].type )
         {
         case 0:
-            dist = (ccDistantLight *)lgtAnm->GetLight( town05Light[i].lightName );
+            dist = (ccDistantLight *)lgtAnm->GetSubst( town05Light[i].lightName );
             cc3d->lightGrp.AddGrp( dist );
             worldman->SetLightDirection( dist );
             lightList[lightNum] = dist;
             lightNum++;
             break;
         case 1:
-            omni = (ccOmniLight *)lgtAnm->GetLight( town05Light[i].lightName );
+            omni = (ccOmniLight *)lgtAnm->GetSubst( town05Light[i].lightName );
             cc3d->lightGrp.AddGrp( omni );
             lightList[lightNum] = omni;
             lightNum++;
@@ -410,7 +410,7 @@ void ROOTTOWN05::DrawMap()
                 by1 = RT05ICONPOS[i].tmpy + 10;
                 bx2 = bx1 + 46;
                 by2 = by1 + 35;
-                if ( bx1 + 8 <= px && px <= bx2 && by1 <= py && py <= by2 )
+                if ( bx1 + 8 <= px && bx2 >= px && by1 <= py && by2 >= py )
                 {
                     alpha2 = 64;
                 }
@@ -445,7 +445,7 @@ void ROOTTOWN05::DrawMap()
                     RT05ICONPOS[i].tmpx2 = 340.0f + RT05ICONPOS[i].x + 15.0f - 54.0f + 6.0f;
                     RT05ICONPOS[i].tmpy2 = 36.0f + RT05ICONPOS[i].y - cy - addy - 59.0f + 14.0f;
                 }
-                if ( bx1 + 8 <= px && px <= bx2 && by1 <= py && py <= by2 )
+                if ( bx1 + 8 <= px && bx2 >= px && by1 <= py && by2 >= py )
                 {
                     alpha2 = 64;
                 }

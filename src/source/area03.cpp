@@ -82,7 +82,7 @@ EVENTAREA03::EVENTAREA03()
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( (ccAnmOption)1 );
     lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se2_1_1a", 0 ), 0 );
-    lgtAnm->GetLight( eventarea03Light[0].lightName );
+    lgtAnm->GetSubst( eventarea03Light[0].lightName );
     if ( lgtAnm->anmIndex )
     {
         lgtAnm->_AnimateForward( lgtAnm->frameSpd );
@@ -95,14 +95,14 @@ EVENTAREA03::EVENTAREA03()
         switch ( eventarea03Light[i].type )
         {
         case 0:
-            dist = (ccDistantLight *)lgtAnm->GetLight( eventarea03Light[i].lightName );
+            dist = (ccDistantLight *)lgtAnm->GetSubst( eventarea03Light[i].lightName );
             cc3d->lightGrp.AddGrp( dist );
             worldman->SetLightDirection( dist );
             lightList[lightNum] = dist;
             lightNum++;
             break;
         case 1:
-            omni = (ccOmniLight *)lgtAnm->GetLight( eventarea03Light[i].lightName );
+            omni = (ccOmniLight *)lgtAnm->GetSubst( eventarea03Light[i].lightName );
             cc3d->lightGrp.AddGrp( omni );
             lightList[lightNum] = omni;
             lightNum++;

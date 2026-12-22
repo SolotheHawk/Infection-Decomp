@@ -114,7 +114,6 @@ ICONPOS RT01ICONPOS[6] =
 ROOTTOWN01::ROOTTOWN01
 ================
 */
-#ifdef NON_MATCHING // 00421470 __ct__10ROOTTOWN01Fv OPEN: 322 of 838 words, size: retail builds the texture chunk through a ccTexChunk( index, clutIndex, desc ) constructor (null test around Init) that libcc3d.h does not declare; with it added this body and its uninit row are exact
 ROOTTOWN01::ROOTTOWN01()
 {
     int i;
@@ -210,9 +209,8 @@ ROOTTOWN01::ROOTTOWN01()
     desc.mipmap = 0;
     desc.pos[0].x = 0x380;
     desc.pos[0].y = 0;
-    texChunk = new ccTexChunk;
-    texChunk->Init( &nullTexIndex, &nullClutIndex, &desc );
-    obj = (ccObj *)waterAnm[0]->GetLight( watername[0] );
+    texChunk = new ccTexChunk( &nullTexIndex, &nullClutIndex, &desc );
+    obj = (ccObj *)waterAnm[0]->GetSubst( watername[0] );
     texc = texChunk;
     if ( obj->model )
     {
@@ -243,7 +241,7 @@ ROOTTOWN01::ROOTTOWN01()
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( (ccAnmOption)1 );
     lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr1town1a", 0 ), 0 );
-    lgtAnm->GetLight( town00Light[0].lightName );
+    lgtAnm->GetSubst( town00Light[0].lightName );
     lgtAnm->Animate();
     lightNum = 0;
     lgtAnm->GetAmbient( amb );
@@ -253,14 +251,14 @@ ROOTTOWN01::ROOTTOWN01()
         switch ( town00Light[i].type )
         {
         case 0:
-            dist = (ccDistantLight *)lgtAnm->GetLight( town00Light[i].lightName );
+            dist = (ccDistantLight *)lgtAnm->GetSubst( town00Light[i].lightName );
             cc3d->lightGrp.AddGrp( dist );
             worldman->SetLightDirection( dist );
             lightList[lightNum] = dist;
             lightNum++;
             break;
         case 1:
-            omni = (ccOmniLight *)lgtAnm->GetLight( town00Light[i].lightName );
+            omni = (ccOmniLight *)lgtAnm->GetSubst( town00Light[i].lightName );
             cc3d->lightGrp.AddGrp( omni );
             lightList[lightNum] = omni;
             lightNum++;
@@ -272,7 +270,6 @@ ROOTTOWN01::ROOTTOWN01()
     objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
     floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
 }
-#endif
 
 /*
 ================
@@ -295,7 +292,6 @@ ROOTTOWN01::~ROOTTOWN01()
 ROOTTOWN01::DrawBG
 ================
 */
-#ifdef NON_MATCHING // 00422250 DrawBG__10ROOTTOWN01Fv OPEN: 6 of 154 words, register only: after the vftoi12 conversions retail does qmfc2 into a0 and sign-extends in place, this build does qmfc2 into v1 (TOBJ::Move's wall)
 void ROOTTOWN01::DrawBG()
 {
     ccMaterial *mat;
@@ -324,10 +320,10 @@ void ROOTTOWN01::DrawBG()
     if ( saveData->crisis )
     {
         mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr1dat1_2", 0 );
-        mat->u = ccTexCoordI12( v[1] ) - mat->chunk->cropU;
+        mat->u = ccFtoI12( v[1] ) - mat->chunk->cropU;
         mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr1dat1_3", 0 );
-        mat->u = ccTexCoordI12( v[1] ) - mat->chunk->cropU;
-        mat->v = ccTexCoordI12( v[1] ) - mat->chunk->cropV;
+        mat->u = ccFtoI12( v[1] ) - mat->chunk->cropU;
+        mat->v = ccFtoI12( v[1] ) - mat->chunk->cropV;
         ccLayer::active = worldman->bgLayer[2];
         cbg[0]->SetMatrix_PosRotZYX( pos, rot );
         cbg[0]->Draw();
@@ -339,7 +335,6 @@ void ROOTTOWN01::DrawBG()
         cbg[2]->Draw();
     }
 }
-#endif
 
 /*
 ================

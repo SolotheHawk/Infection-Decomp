@@ -287,8 +287,8 @@ public:
     void SetNoteProcess( void (*func)(ccAnmNote *) ) { funcNoteProcess = func; }
     void SetAnmCtrlWork( ccAnmCtrlWork *wp, int time );
     void *GetSubstAdrsF( char const *name, bool  );
-    // invented name: a light of the animation, by name (retail evaluates the name before the ccAnm)
-    void *GetLight( char const *name ) { return GetSubstAdrsF( name, 0 ); }
+    // invented name: a light or object of the animation, by name (retail evaluates the name before the ccAnm)
+    void *GetSubst( char const *name ) { return GetSubstAdrsF( name, 0 ); }
     void Draw();
     void SetUV( int u, int v, ccMaterialChunk *check, int mask );
     void SetAnm( ccStream *ccsc, char *name, unsigned int chgframe );
@@ -574,5 +574,14 @@ struct CCSTRM_FSET_OBJ
     unsigned int dispSW;                         // 0x30
 };
 void ccSetHitData( HIT_POLYGON *hit, float (*vt)[4], int , unsigned int attlibute );
+
+// invented name: scrolls an animation's textures by an offset in texture coordinates (the root towns' water)
+static inline void SetAnmUV( ccAnm *a, float u, float v, int mask )
+{
+    unsigned short iu = ccFtoI12( u );
+    unsigned short iv = ccFtoI12( v );
+
+    a->SetUV( iu, iv, 0, mask );
+}
 
 #endif // LIBCCS2_H

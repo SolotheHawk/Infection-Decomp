@@ -90,12 +90,6 @@ inline void SetUVX( ccSprite *sp, int u, int v )
     sp->wi = 1;
 }
 
-inline void SetCenterX( ccSprite *sp, float x, float y )
-{
-    sp->cx = x;
-    sp->cy = y;
-}
-
 inline void ScaleX( ccSprite *sp, float s )
 {
     sp->sx *= s;
@@ -155,13 +149,13 @@ int ccDfComp::Main()
         }
         SetSizeX( m_dfInfo, 128, 16 );
         SetUVX( m_dfInfo, 0, m_Sy );
-        SetCenterX( m_dfInfo, -64.0f, -9.0f );
+        SetSpriteCenter( m_dfInfo, -64.0f, -9.0f );
         ScaleX( m_dfInfo, m_scale );
         SetPosX( m_dfInfo, 252.0f - xo + m_Sx, 110.0f - m_Y );
         m_dfInfo->MakePacket( 0, 1 );
         SetUVX( m_dfInfo, 0, m_Sy + 16 );
         SetSizeX( m_dfInfo, 128, 15 );
-        SetCenterX( m_dfInfo, -64.0f, -9.0f );
+        SetSpriteCenter( m_dfInfo, -64.0f, -9.0f );
         ScaleX( m_dfInfo, m_scale );
         SetPosX( m_dfInfo, 260.0f + xo, 147.0f + m_Y );
         m_dfInfo->MakePacket( 0, 1 );

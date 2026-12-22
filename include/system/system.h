@@ -942,6 +942,25 @@ inline void *ccGetGP()
 #define ccVu0FtoI12( d, f ) \
     asm( "qmtc2 %1, $vf1 \n vftoi12.x $vf1x, $vf1x \n qmfc2 %0, $vf1" : "=r"( d ) : "r"( f ) )
 
+// a float as a 12-bit fixed point int (invented name): ccVu0FtoI12's conversion with the sign extension an int
+// result needs, since qmfc2 leaves the y component above the word. At all 46 retail sites that use the value as
+// an int (MoveTexture, TOBJ::Move, the root towns, the field objects) `dsll32; dsra32` follows qmfc2 at once, in
+// qmfc2's own register; a cast of the quadword in C extends into another register at the material scrolls
+// RULE-EXCEPTION: R18, an original asm helper: VU0 moves, a VU0 conversion and the word taken from its quadword
+// (AGENTS.md, R18 ruling)
+#define ccVu0FtoI12Int( d, f ) \
+    asm( "qmtc2 %1, $vf1 \n vftoi12.x $vf1x, $vf1x \n qmfc2 %0, $vf1 \n dsll32 %0, %0, 0 \n dsra32 %0, %0, 0" \
+         : "=r"( d ) : "r"( f ) )
+
+// invented name: the conversion as a value (retail records no local for it)
+static inline int ccFtoI12( float f )
+{
+    int d;
+
+    ccVu0FtoI12Int( d, f );
+    return d;
+}
+
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern float col255to1Vector[4];
 extern float FZeroVector[4];

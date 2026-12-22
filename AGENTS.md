@@ -74,7 +74,7 @@ The skills hold the method; this file holds the project's commands and rulings, 
     info doesn't record, the temporary is an inline helper's parameter (MW evaluates a helper's arguments before
     the object or global the helper then reaches). Restore the helper in its class's header, invented name
     marked: `ccLayer::AddActive( z, ... )` (lattice SendPacket), `ccStream::GetChunk( name )` (area01),
-    `ccAnm::GetLight( name )`, `ccDelLight`. Never keep the temporary itself. Where no helper explains it yet,
+    `ccAnm::GetSubst( name )`, `ccDelLight`. Never keep the temporary itself. Where no helper explains it yet,
     the order also moves with compile context (the definition parsed just before a helper): park it
     `OPEN: ... (AGENTS.md, inline context)`.
   - **Float constants loading in the wrong order: the uninitialized byte.** For a float constant built with

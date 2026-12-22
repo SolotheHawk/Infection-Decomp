@@ -186,7 +186,7 @@ void EVENTAREA07::ChangeBlock( int block )
         lgtAnm = new ccAnm;
         lgtAnm->SetLightEnv( (ccAnmOption)1 );
         lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_7bg1a", 0 ), 0 );
-        lgtAnm->GetLight( eventarea07Light[0].lightName );
+        lgtAnm->GetSubst( eventarea07Light[0].lightName );
         if ( lgtAnm->anmIndex )
         {
             lgtAnm->_AnimateForward( lgtAnm->frameSpd );
@@ -199,14 +199,14 @@ void EVENTAREA07::ChangeBlock( int block )
             switch ( eventarea07Light[i].type )
             {
             case 0:
-                dist = (ccDistantLight *)lgtAnm->GetLight( eventarea07Light[i].lightName );
+                dist = (ccDistantLight *)lgtAnm->GetSubst( eventarea07Light[i].lightName );
                 cc3d->lightGrp.AddGrp( dist );
                 worldman->SetLightDirection( dist );
                 lightList[lightNum] = dist;
                 lightNum++;
                 break;
             case 1:
-                omni = (ccOmniLight *)lgtAnm->GetLight( eventarea07Light[i].lightName );
+                omni = (ccOmniLight *)lgtAnm->GetSubst( eventarea07Light[i].lightName );
                 cc3d->lightGrp.AddGrp( omni );
                 lightList[lightNum] = omni;
                 lightNum++;
@@ -263,7 +263,7 @@ void EVENTAREA07::ChangeBlock( int block )
         lgtAnm = new ccAnm;
         lgtAnm->SetLightEnv( (ccAnmOption)1 );
         lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_7bg2a", 0 ), 0 );
-        lgtAnm->GetLight( eventarea0702Light[0].lightName );
+        lgtAnm->GetSubst( eventarea0702Light[0].lightName );
         if ( lgtAnm->anmIndex )
         {
             lgtAnm->_AnimateForward( lgtAnm->frameSpd );
@@ -276,14 +276,14 @@ void EVENTAREA07::ChangeBlock( int block )
             switch ( eventarea0702Light[i].type )
             {
             case 0:
-                dist = (ccDistantLight *)lgtAnm->GetLight( eventarea0702Light[i].lightName );
+                dist = (ccDistantLight *)lgtAnm->GetSubst( eventarea0702Light[i].lightName );
                 cc3d->lightGrp.AddGrp( dist );
                 worldman->SetLightDirection( dist );
                 lightList[lightNum] = dist;
                 lightNum++;
                 break;
             case 1:
-                omni = (ccOmniLight *)lgtAnm->GetLight( eventarea0702Light[i].lightName );
+                omni = (ccOmniLight *)lgtAnm->GetSubst( eventarea0702Light[i].lightName );
                 cc3d->lightGrp.AddGrp( omni );
                 lightList[lightNum] = omni;
                 lightNum++;

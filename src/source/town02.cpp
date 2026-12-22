@@ -83,7 +83,6 @@ ICONPOS RT02ICONPOS[6] =
 ROOTTOWN02::ROOTTOWN02
 ================
 */
-#ifdef NON_MATCHING // 004240c0 __ct__10ROOTTOWN02Fv OPEN: 36 of 967 words, size: retail builds the texture chunk through a ccTexChunk( index, clutIndex, desc ) constructor (null test around Init) that libcc3d.h does not declare; with it added this body and its uninit row are exact
 ROOTTOWN02::ROOTTOWN02()
 {
     int i;
@@ -182,7 +181,7 @@ ROOTTOWN02::ROOTTOWN02()
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( (ccAnmOption)1 );
     lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr2bac1a", 0 ), 0 );
-    lgtAnm->GetLight( town02Light[0].lightName );
+    lgtAnm->GetSubst( town02Light[0].lightName );
     lgtAnm->Animate();
     lightNum = 0;
     lgtAnm->GetAmbient( amb );
@@ -192,14 +191,14 @@ ROOTTOWN02::ROOTTOWN02()
         switch ( town02Light[i].type )
         {
         case 0:
-            dist = (ccDistantLight *)lgtAnm->GetLight( town02Light[i].lightName );
+            dist = (ccDistantLight *)lgtAnm->GetSubst( town02Light[i].lightName );
             cc3d->lightGrp.AddGrp( dist );
             worldman->SetLightDirection( dist );
             lightList[lightNum] = dist;
             lightNum++;
             break;
         case 1:
-            omni = (ccOmniLight *)lgtAnm->GetLight( town02Light[i].lightName );
+            omni = (ccOmniLight *)lgtAnm->GetSubst( town02Light[i].lightName );
             cc3d->lightGrp.AddGrp( omni );
             lightList[lightNum] = omni;
             lightNum++;
@@ -245,8 +244,7 @@ ROOTTOWN02::ROOTTOWN02()
     desc.mipmap = 0;
     desc.pos[0].x = 0x380;
     desc.pos[0].y = 0;
-    texChunk = new ccTexChunk;
-    texChunk->Init( &nullTexIndex, &nullClutIndex, &desc );
+    texChunk = new ccTexChunk( &nullTexIndex, &nullClutIndex, &desc );
     obj = (ccObj *)waterAnm[0]->GetSubstAdrsF( "OBJ_sr2wat00", 0 );
     texc = texChunk;
     if ( obj->model )
@@ -254,7 +252,6 @@ ROOTTOWN02::ROOTTOWN02()
         obj->model->ChangeTex( texc, (ccTexChunk *)0 );
     }
 }
-#endif
 
 /*
 ================
@@ -286,7 +283,6 @@ ROOTTOWN02::~ROOTTOWN02()
 ROOTTOWN02::DrawBG
 ================
 */
-#ifdef NON_MATCHING // 00425130 DrawBG__10ROOTTOWN02Fv OPEN: 10 of 243 words, register only: after the vftoi12 conversions retail does qmfc2 into a0 and sign-extends in place, this build does qmfc2 into v1 (TOBJ::Move's wall)
 void ROOTTOWN02::DrawBG()
 {
     ccDummyPosChunk *dmy;
@@ -312,9 +308,9 @@ void ROOTTOWN02::DrawBG()
         v2 = 0.0f;
     }
     mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr2clo_1", 0 );
-    mat->v = ccTexCoordI12( v[0] ) - mat->chunk->cropV;
+    mat->v = ccFtoI12( v[0] ) - mat->chunk->cropV;
     mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr2clo_2", 0 );
-    mat->v = ccTexCoordI12( v[1] ) - mat->chunk->cropV;
+    mat->v = ccFtoI12( v[1] ) - mat->chunk->cropV;
     pos[0] = 0.0f;
     pos[1] = 0.0f;
     pos[2] = 0.0f;
@@ -336,10 +332,10 @@ void ROOTTOWN02::DrawBG()
     if ( saveData->crisis )
     {
         mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr2dat1_2", 0 );
-        mat->u = ccTexCoordI12( v2 ) - mat->chunk->cropU;
+        mat->u = ccFtoI12( v2 ) - mat->chunk->cropU;
         mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr2dat1_3", 0 );
-        mat->u = ccTexCoordI12( v2 ) - mat->chunk->cropU;
-        mat->v = ccTexCoordI12( v2 ) - mat->chunk->cropV;
+        mat->u = ccFtoI12( v2 ) - mat->chunk->cropU;
+        mat->v = ccFtoI12( v2 ) - mat->chunk->cropV;
         ccLayer::active = worldman->bgLayer[2];
         cbg[0]->SetMatrix_PosRotZYX( pos, rot );
         cbg[0]->Draw();
@@ -351,7 +347,6 @@ void ROOTTOWN02::DrawBG()
         cbg[2]->Draw();
     }
 }
-#endif
 
 /*
 ================
@@ -435,7 +430,7 @@ void ROOTTOWN02::DrawFloor()
 ROOTTOWN02::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 00425760 DrawMap__10ROOTTOWN02Fv OPEN: 147 of 975 words, register/schedule: same operations; the float constants of the icon positions load after their operand where retail loads them first (the uninitialized byte, no set found yet), and the RT02ICONPOS x test sits in a0 where retail has a2
+#ifdef NON_MATCHING // 00425760 DrawMap__10ROOTTOWN02Fv OPEN: 143 of 975 words, register/schedule: same operations; the float constants of the icon positions load after their operand where retail loads them first (the uninitialized byte, no set found yet), and the RT02ICONPOS x test sits in a0 where retail has a2
 void ROOTTOWN02::DrawMap()
 {
     float direc[4];
@@ -539,7 +534,7 @@ void ROOTTOWN02::DrawMap()
                 by1 = RT02ICONPOS[i].tmpy + 10;
                 bx2 = bx1 + 54;
                 by2 = by1 + 39;
-                if ( bx1 <= px && px <= bx2 && by1 <= py && py <= by2 )
+                if ( bx1 <= px && bx2 >= px && by1 <= py && by2 >= py )
                 {
                     alpha2 = 64;
                 }

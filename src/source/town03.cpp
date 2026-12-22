@@ -317,7 +317,6 @@ void AIRSHIP::Move()
 ROOTTOWN03::ROOTTOWN03
 ================
 */
-#ifdef NON_MATCHING // 004274f0 __ct__10ROOTTOWN03Fv OPEN: 36 of 915 words, size: retail builds the texture chunk through a ccTexChunk( index, clutIndex, desc ) constructor (null test around Init) that libcc3d.h does not declare; with it added this body and its uninit row are exact
 ROOTTOWN03::ROOTTOWN03()
 {
     int i;
@@ -414,7 +413,7 @@ ROOTTOWN03::ROOTTOWN03()
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( (ccAnmOption)1 );
     lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr3bac1a", 0 ), 0 );
-    lgtAnm->GetLight( town03Light[0].lightName );
+    lgtAnm->GetSubst( town03Light[0].lightName );
     lgtAnm->Animate();
     lightNum = 0;
     lgtAnm->GetAmbient( amb );
@@ -424,14 +423,14 @@ ROOTTOWN03::ROOTTOWN03()
         switch ( town03Light[i].type )
         {
         case 0:
-            dist = (ccDistantLight *)lgtAnm->GetLight( town03Light[i].lightName );
+            dist = (ccDistantLight *)lgtAnm->GetSubst( town03Light[i].lightName );
             cc3d->lightGrp.AddGrp( dist );
             worldman->SetLightDirection( dist );
             lightList[lightNum] = dist;
             lightNum++;
             break;
         case 1:
-            omni = (ccOmniLight *)lgtAnm->GetLight( town03Light[i].lightName );
+            omni = (ccOmniLight *)lgtAnm->GetSubst( town03Light[i].lightName );
             cc3d->lightGrp.AddGrp( omni );
             lightList[lightNum] = omni;
             lightNum++;
@@ -471,8 +470,7 @@ ROOTTOWN03::ROOTTOWN03()
     desc.mipmap = 0;
     desc.pos[0].x = 0x380;
     desc.pos[0].y = 0;
-    texChunk = new ccTexChunk;
-    texChunk->Init( &nullTexIndex, &nullClutIndex, &desc );
+    texChunk = new ccTexChunk( &nullTexIndex, &nullClutIndex, &desc );
     obj = (ccObj *)waterAnm[0]->GetSubstAdrsF( "OBJ_sr3wat00", 0 );
     texc = texChunk;
     if ( obj->model )
@@ -480,7 +478,6 @@ ROOTTOWN03::ROOTTOWN03()
         obj->model->ChangeTex( texc, (ccTexChunk *)0 );
     }
 }
-#endif
 
 /*
 ================
@@ -508,7 +505,6 @@ ROOTTOWN03::~ROOTTOWN03()
 ROOTTOWN03::DrawBG
 ================
 */
-#ifdef NON_MATCHING // 00428470 DrawBG__10ROOTTOWN03Fv OPEN: 6 of 161 words, register only: after the vftoi12 conversions retail does qmfc2 into a0 and sign-extends in place, this build does qmfc2 into v1 (TOBJ::Move's wall)
 void ROOTTOWN03::DrawBG()
 {
     ccMaterial *mat;
@@ -539,10 +535,10 @@ void ROOTTOWN03::DrawBG()
     if ( saveData->crisis )
     {
         mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr3dat1_2", 0 );
-        mat->u = ccTexCoordI12( v[1] ) - mat->chunk->cropU;
+        mat->u = ccFtoI12( v[1] ) - mat->chunk->cropU;
         mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr3dat1_3", 0 );
-        mat->u = ccTexCoordI12( v[1] ) - mat->chunk->cropU;
-        mat->v = ccTexCoordI12( v[1] ) - mat->chunk->cropV;
+        mat->u = ccFtoI12( v[1] ) - mat->chunk->cropU;
+        mat->v = ccFtoI12( v[1] ) - mat->chunk->cropV;
         ccLayer::active = worldman->bgLayer[4];
         cbg[0]->SetMatrix_PosRotZYX( pos, rot );
         cbg[0]->Draw();
@@ -554,7 +550,6 @@ void ROOTTOWN03::DrawBG()
         cbg[2]->Draw();
     }
 }
-#endif
 
 /*
 ================

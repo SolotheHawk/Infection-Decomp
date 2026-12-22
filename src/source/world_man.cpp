@@ -78,16 +78,6 @@ unsigned int fieldrand( unsigned int range )
 MoveTexture
 ================
 */
-#ifdef NON_MATCHING // 0019c4b0 MoveTexture__FP7MOVETEXP8ccStream OPEN: 4 of 63 words, register only: after both vftoi12 conversions retail does qmfc2 into a0 and sign-extends in place, this build does qmfc2 into v1 (the dead input) and sign-extends into a0 (TOBJ::Move's wall)
-// invented name: the conversion as a value (retail records no local for the VU0 result); also in tobj.cpp, parked
-static inline int ccFtoI12( float f )
-{
-    u_long128 d;
-
-    ccVu0FtoI12( d, f );
-    return (int)d;
-}
-
 void MoveTexture( MOVETEX *tex, ccStream *ccs )
 {
     ccMaterial *mat;
@@ -106,7 +96,6 @@ void MoveTexture( MOVETEX *tex, ccStream *ccs )
     mat->u = ccFtoI12( tex->u ) - mat->chunk->cropU;
     mat->v = ccFtoI12( tex->v ) - mat->chunk->cropV;
 }
-#endif
 
 /*
 ================

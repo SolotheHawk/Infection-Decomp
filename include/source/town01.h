@@ -62,43 +62,4 @@ extern char *wateranmname[4];
 extern LIGHT_INFO town00Light[6];
 extern ICONPOS RT01ICONPOS[6];
 
-// invented names: the source corner in texels, and the sprite's rotation
-static inline void SetSpriteTexel( ccSprite *s, int u, int v )
-{
-    s->wu = u * 16;
-    s->wv = v * 16;
-    s->wi = 1;
-}
-
-static inline void SetSpriteRot( ccSprite *s, float rot )
-{
-    s->rot = rot;
-}
-
-// invented name: the centre a sprite turns about, in the family of sprite.h's SetSprite* (retail loads the sprite
-// once for the two stores, in the root towns' map drawing)
-static inline void SetSpriteCenter( ccSprite *s, float x, float y )
-{
-    s->cx = x;
-    s->cy = y;
-}
-
-// invented name: the 4.12 fixed point of a texture coordinate, with system.h's ccVu0FtoI12
-static inline int ccTexCoordI12( float f )
-{
-    u_long128 d;
-
-    ccVu0FtoI12( d, f );
-    return (int)d;
-}
-
-// invented name: a water surface's scroll, given in texture coordinates (the root towns' water animations)
-static inline void SetAnmUV( ccAnm *a, float u, float v, int mask )
-{
-    unsigned short iu = ccTexCoordI12( u );
-    unsigned short iv = ccTexCoordI12( v );
-
-    a->SetUV( iu, iv, 0, mask );
-}
-
 #endif // TOWN01_H

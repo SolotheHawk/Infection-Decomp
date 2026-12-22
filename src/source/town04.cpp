@@ -165,7 +165,7 @@ ROOTTOWN04::ROOTTOWN04()
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( (ccAnmOption)1 );
     lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr4bac1a", 0 ), 0 );
-    lgtAnm->GetLight( town04Light[0].lightName );
+    lgtAnm->GetSubst( town04Light[0].lightName );
     lgtAnm->Animate();
     lightNum = 0;
     lgtAnm->GetAmbient( amb );
@@ -175,14 +175,14 @@ ROOTTOWN04::ROOTTOWN04()
         switch ( town04Light[i].type )
         {
         case 0:
-            dist = (ccDistantLight *)lgtAnm->GetLight( town04Light[i].lightName );
+            dist = (ccDistantLight *)lgtAnm->GetSubst( town04Light[i].lightName );
             cc3d->lightGrp.AddGrp( dist );
             worldman->SetLightDirection( dist );
             lightList[lightNum] = dist;
             lightNum++;
             break;
         case 1:
-            omni = (ccOmniLight *)lgtAnm->GetLight( town04Light[i].lightName );
+            omni = (ccOmniLight *)lgtAnm->GetSubst( town04Light[i].lightName );
             cc3d->lightGrp.AddGrp( omni );
             lightList[lightNum] = omni;
             lightNum++;
@@ -227,7 +227,6 @@ ROOTTOWN04::~ROOTTOWN04()
 ROOTTOWN04::DrawBG
 ================
 */
-#ifdef NON_MATCHING // 0042a900 DrawBG__10ROOTTOWN04Fv OPEN: 10 of 229 words, register only: after the vftoi12 conversions retail does qmfc2 into a0 and sign-extends in place, this build does qmfc2 into v1 (TOBJ::Move's wall)
 void ROOTTOWN04::DrawBG()
 {
     ccDummyPosChunk *dmy;
@@ -247,9 +246,9 @@ void ROOTTOWN04::DrawBG()
         v[1] = 0.0f;
     }
     mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr4clo1", 0 );
-    mat->u = ccTexCoordI12( v[0] ) - mat->chunk->cropU;
+    mat->u = ccFtoI12( v[0] ) - mat->chunk->cropU;
     mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr4clo2", 0 );
-    mat->u = ccTexCoordI12( v[0] ) - mat->chunk->cropU;
+    mat->u = ccFtoI12( v[0] ) - mat->chunk->cropU;
     pos[0] = 0.0f;
     pos[1] = 0.0f;
     pos[2] = 0.0f;
@@ -266,10 +265,10 @@ void ROOTTOWN04::DrawBG()
     if ( saveData->crisis )
     {
         mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr4dat1_2", 0 );
-        mat->u = ccTexCoordI12( v[1] ) - mat->chunk->cropU;
+        mat->u = ccFtoI12( v[1] ) - mat->chunk->cropU;
         mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr4dat1_3", 0 );
-        mat->u = ccTexCoordI12( v[1] ) - mat->chunk->cropU;
-        mat->v = ccTexCoordI12( v[1] ) - mat->chunk->cropV;
+        mat->u = ccFtoI12( v[1] ) - mat->chunk->cropU;
+        mat->v = ccFtoI12( v[1] ) - mat->chunk->cropV;
         ccLayer::active = worldman->bgLayer[2];
         cbg[0]->SetMatrix_PosRotZYX( pos, rot );
         cbg[0]->Draw();
@@ -288,7 +287,6 @@ void ROOTTOWN04::DrawBG()
     bg2[3]->SetMatrix_PosRotZYX( pos, rot );
     bg2[3]->Draw();
 }
-#endif
 
 /*
 ================
@@ -372,7 +370,7 @@ void ROOTTOWN04::DrawFloor()
 ROOTTOWN04::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 0042af00 DrawMap__10ROOTTOWN04Fv OPEN: 147 of 993 words, register/schedule: same operations; the float constants of the icon positions load after their operand where retail loads them first (the uninitialized byte, no set found yet), and the RT04ICONPOS x test sits in a0 where retail has a2
+#ifdef NON_MATCHING // 0042af00 DrawMap__10ROOTTOWN04Fv OPEN: 143 of 993 words, register/schedule: same operations; the float constants of the icon positions load after their operand where retail loads them first (the uninitialized byte, no set found yet), and the RT04ICONPOS x test sits in a0 where retail has a2
 void ROOTTOWN04::DrawMap()
 {
     int bx1;
@@ -478,7 +476,7 @@ void ROOTTOWN04::DrawMap()
                 by1 = RT04ICONPOS[i].tmpy + 10;
                 bx2 = bx1 + 46;
                 by2 = by1 + 35;
-                if ( bx1 + 8 <= px && px <= bx2 && by1 <= py && py <= by2 )
+                if ( bx1 + 8 <= px && bx2 >= px && by1 <= py && by2 >= py )
                 {
                     alpha2 = 64;
                 }

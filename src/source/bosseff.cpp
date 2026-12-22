@@ -827,7 +827,7 @@ ccBossEffIceMissile::ccBossEffIceMissile( float (*vec)[4], int ModelFlg, int (*f
         EffAnm2->SetAnm( Effccsc, "ANM_x305", 0 );
         for ( i = 0; i < 4; i++ )
         {
-            obj = (ccObj *)EffAnm2->GetLight( nameTbl[i] );
+            obj = (ccObj *)EffAnm2->GetSubst( nameTbl[i] );
             strcpy( buff, cltTbl[i] );
             strcat( buff, "c1" );
             clut = (ccClutChunk *)Effccsc->GetChunkAdrsF( buff, 0 );
