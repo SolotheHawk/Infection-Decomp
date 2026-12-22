@@ -298,10 +298,8 @@ static inline char *ccGetServerName( int server )
 }
 
 // invented names: a server's gate order, and a character's skills
-static inline short *ccGetGateOrder( ccSaveData *save, int server )
+static inline short *ccGetGateOrder( short ( *tbl )[64], int server )
 {
-    short ( *tbl )[64] = save->gateOrderList;
-
     return tbl[server];
 }
 
@@ -357,7 +355,7 @@ static inline void ccRestartMsgFade( ccMessage *m )
     m->kanjiAlpha = -32;
 }
 
-// invented names: the two-line help of the option menus (retail evaluates the
+// invented names: the one- or two-line help of the option menus (retail evaluates the
 // second line first, as the arguments of an inline function)
 static inline void ccOpenHelp( char *m0, char *m1 )
 {
@@ -468,10 +466,9 @@ ccMenuCtrl::ccMenuCtrl()
 ccMenuCtrl::~ccMenuCtrl
 ================
 */
-#ifdef NON_MATCHING // 0051cc00 __dt__10ccMenuCtrlFv OPEN: 169 of 178 words, call set: exact once uprollstr.h declares static void ResetAll() in ccDamUprStr
 ccMenuCtrl::~ccMenuCtrl()
 {
-    // ccDamUprStr::ResetAll();  needs ResetAll declared static (uprollstr.h)
+    ccDamUprStr::ResetAll();
     delete ccMsg;
     delete ccChat;
     delete menuNoiz;
@@ -506,7 +503,6 @@ ccMenuCtrl::~ccMenuCtrl()
     delete menuWin;
     delete menuLayer;
 }
-#endif
 
 /*
 ================
@@ -3508,7 +3504,6 @@ void ccMenuCtrl::PartyOutMenu()
 ccMenuCtrl::PartyDisbandMenu
 ================
 */
-#ifdef NON_MATCHING // 0053c340 PartyDisbandMenu__10ccMenuCtrlFv OPEN: 299 of 358 words, size/frame: exact once menumsg.h declares extern char *partyOutMenuInfo[]
 void ccMenuCtrl::PartyDisbandMenu()
 {
     ccCharBaseParam *b;
@@ -3619,7 +3614,6 @@ void ccMenuCtrl::PartyDisbandMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -3904,7 +3898,6 @@ void ccMenuCtrl::ControllerMenuDisp()
 ccMenuCtrl::VibrationMenu
 ================
 */
-#ifdef NON_MATCHING // 0053ea80 VibrationMenu__10ccMenuCtrlFv OPEN: 153 of 194 words, size/frame: exact once menumsg.h declares vibrationMenuInfo unsized (retail loads it absolutely)
 void ccMenuCtrl::VibrationMenu()
 {
     int i;
@@ -3973,7 +3966,6 @@ void ccMenuCtrl::VibrationMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -4282,7 +4274,6 @@ void ccMenuCtrl::SoundMenuDisp()
 ccMenuCtrl::ResetMenu
 ================
 */
-#ifdef NON_MATCHING // 00540270 ResetMenu__10ccMenuCtrlFv OPEN: 271 of 303 words, size/frame: 3 words with resetMenuInfo declared [] in menumsg.h
 void ccMenuCtrl::ResetMenu()
 {
     int i;
@@ -4296,7 +4287,7 @@ void ccMenuCtrl::ResetMenu()
         ExtractKanji( dialogDefault );
         ml->select = 1;
         waitCount = 0;
-        ccMsg->OpenInfo( resetMenuInfo[0], 0, 0, 0, -1, -1 );
+        ccOpenHelp( resetMenuInfo[0], 0 );
         proccess++;
         break;
     case 1:
@@ -4356,14 +4347,12 @@ void ccMenuCtrl::ResetMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccMenuCtrl::DataDrainDemoMenu
 ================
 */
-#ifdef NON_MATCHING // 00540730 DataDrainDemoMenu__10ccMenuCtrlFv OPEN: 156 of 198 words, size/frame: exact once menumsg.h declares datadrainDemoMenuInfo unsized (retail loads it absolutely)
 void ccMenuCtrl::DataDrainDemoMenu()
 {
     int i;
@@ -4433,7 +4422,6 @@ void ccMenuCtrl::DataDrainDemoMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -4493,7 +4481,6 @@ void ccMenuCtrl::DataDrainDemoMenuDisp()
 ccMenuCtrl::VoiceMenu
 ================
 */
-#ifdef NON_MATCHING // 00540d20 VoiceMenu__10ccMenuCtrlFv OPEN: 145 of 188 words, size/frame: exact once menumsg.h declares voiceMenuInfo unsized (retail loads it absolutely)
 void ccMenuCtrl::VoiceMenu()
 {
     int i;
@@ -4559,7 +4546,6 @@ void ccMenuCtrl::VoiceMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -4619,7 +4605,6 @@ void ccMenuCtrl::VoiceMenuDisp()
 ccMenuCtrl::StrwinMenu
 ================
 */
-#ifdef NON_MATCHING // 005412e0 StrwinMenu__10ccMenuCtrlFv OPEN: 145 of 186 words, size/frame: exact once menumsg.h declares strwinMenuInfo unsized (retail loads it absolutely)
 void ccMenuCtrl::StrwinMenu()
 {
     int i;
@@ -4685,7 +4670,6 @@ void ccMenuCtrl::StrwinMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -7240,9 +7224,9 @@ void ccMenuCtrl::GtListMenuDisp()
     my = 0;
     for ( i = 0; i < 64; i++ )
     {
-        if ( ccGetGateOrder( saveData, game->server )[i] >= 0 )
+        if ( ccGetGateOrder( saveData->gateOrderList, game->server )[i] >= 0 )
         {
-            gateList[my] = ccGetGateOrder( saveData, game->server )[i];
+            gateList[my] = ccGetGateOrder( saveData->gateOrderList, game->server )[i];
             my++;
         }
     }
