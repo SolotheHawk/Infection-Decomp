@@ -23,13 +23,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// invented name: sets the generator's position sync switch, as SetDistSW does
-// the distance one (retail loads the generator before the value)
-static inline void ccSetGSync( ccParticleGenerator *gp, int sw )
-{
-    gp->gSyncFlag = sw;
-}
-
 // invented name: the speed after a bounce, back at half the rate
 static inline float ccBounceSpeed( float speed )
 {
@@ -5474,7 +5467,7 @@ ccDarkBallElement::ccDarkBallElement()
     m_gpConv = new ccParticleGenerator( gen, ++ff, ff, 0, 0 );
     m_gpConv->SetPos( m_pos );
     m_gpConv->SetDistSW( 0 );
-    ccSetGSync( m_gpConv, 1 );
+    m_gpConv->SetGSync( 1 );
     m_gpConv->SyncPos( m_pos );
     startParticleGenerator( m_gpConv );
     m_gpConv->SetPause( 1 );
@@ -5485,7 +5478,7 @@ ccDarkBallElement::ccDarkBallElement()
     m_gpStar->SetPos( m_pos );
     m_gpStar->SetDistSW( 0 );
     m_gpStar->pTexMod = texTbl[0];
-    ccSetGSync( m_gpStar, 1 );
+    m_gpStar->SetGSync( 1 );
     m_gpStar->SyncPos( m_pos );
     startParticleGenerator( m_gpStar );
     m_gpStar->SetPause( 1 );

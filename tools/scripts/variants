@@ -20,9 +20,10 @@ grep -qE "^#ifdef NON_MATCHING // [0-9a-f]+ $s( |:|$)" "src/$u" || { echo "varia
 o=build/parked/${u%.*}.o
 make -s tools "$o" || exit 2
 tools/build/stall check "$s" || exit 3
+# the script's own files start with +, which no variant's name can
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
-cat "${3:-/dev/stdin}" > "$W/spec" || exit 2
-names=$(tools/build/variants "src/$u" "$s" "$W/spec" "$W") || exit 2
+cat "${3:-/dev/stdin}" > "$W/+spec" || exit 2
+names=$(tools/build/variants "src/$u" "$s" "$W/+spec" "$W") || exit 2
 cmd=$(make -n -W "src/$u" "$o" | grep -m1 '^tools/bin/wibo '); cmd=${cmd% -o *}
 export W u s cmd OD; export -f code_hash
 one() { # NAME: "words name note", and the code's hash
@@ -41,11 +42,11 @@ one() { # NAME: "words name note", and the code's hash
 export -f one
 # half the CPUs: other lanes build beside this one
 printf '%s\n' $names | xargs -P $(( ($(nproc) + 1) / 2 )) -I{} bash -c 'one "$1" > "$W/$1.res"' _ {}
-cat "$W"/*.res | sort -t$'\t' -k1,1n -k2,2 > "$W/all"
-awk -F'\t' '{ printf "%-5s  %-24s %s\n", $1 >= 99998 ? "-" : $1, $2, $3 }' "$W/all"
+cat "$W"/*.res | sort -t$'\t' -k1,1n -k2,2 > "$W/+all"
+awk -F'\t' '{ printf "%-5s  %-24s %s\n", $1 >= 99998 ? "-" : $1, $2, $3 }' "$W/+all"
 echo "source: $(tools/build/fcheck -u "$u" -s "$s" "$o" | head -1)"
 # one round for the batch, under the best variant's code: applying that one next costs no further round
-read -r best name _ < "$W/all"
+read -r best name _ < "$W/+all"
 if [ "$best" -gt 0 ] && [ "$best" -lt 99998 ]; then
   tools/build/stall record "$s" "$best" "$(cat "$W/$name.hash")" || tools/build/stall check "$s"
 fi

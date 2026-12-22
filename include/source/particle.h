@@ -36,6 +36,9 @@ public:
     void SetPause( int f ) { pauseFlag = f; }
     // invented name: sets the distance switch (retail inlines it in ccBossKyvia04::InitWallGpStart)
     void SetDistSW( int f ) { distSW = f; }
+    // invented name: sets the generator's sync switch, as SetDistSW does the distance one (retail inlines it in
+    // ccDarkBallElement's constructor, loading the generator before the value)
+    void SetGSync( int f ) { gSyncFlag = f; }
     // invented name: places the generator (retail inlines it in effect2's elements, working out the position
     // argument before it loads the generator)
     void SetPos( float *p ) { sceVu0CopyVector( pos, p ); }

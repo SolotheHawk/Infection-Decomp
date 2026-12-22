@@ -3464,7 +3464,7 @@ void ccLeafMark::InitAtOnce()
         m_gpSmoke->SyncPos( m_pos );
         ccSetParticleTexMod( m_gpSmoke, 102 );
         m_gpSmoke2 = new ccParticleGenerator( gp, ff++, ff, 0, 0 );
-        m_gpSmoke2->gSyncFlag = 1;
+        m_gpSmoke2->SetGSync( 1 );
         m_gpSmoke2->SyncPos( m_pos );
         ccSetParticleTexMod( m_gpSmoke2, 102 );
         startParticleGenerator( m_gpSmoke );
