@@ -107,6 +107,11 @@ public:
     {
         rot = r;
     }
+    // invented name: the opacity
+    void SetTransp( float t )
+    {
+        transp = t;
+    }
     // invented name: the layer the packets go to
     void SetLayer( ccLayer *l )
     {
@@ -182,11 +187,6 @@ inline void ccSprite::SetColor( int idx )
 static inline void ClearSpriteCtrl( ccSprite *s, int bits )
 {
     s->ctrl &= ~bits;
-}
-
-static inline void SetSpriteTransp( ccSprite *s, float t )
-{
-    s->transp = t;
 }
 
 // invented names: the first vertex colour as one packed colour (0xAABBGGRR, ccMask hands it to its second

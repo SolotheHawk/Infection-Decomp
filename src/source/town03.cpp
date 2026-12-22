@@ -644,9 +644,9 @@ void ROOTTOWN03::DrawMap()
         {
             cy = 0;
         }
-        SetSpriteTransp( map[0], worldman->GetMapAlpha() );
-        SetSpriteTransp( map[1], worldman->GetMapAlpha() );
-        SetSpriteTransp( map[2], worldman->GetMapAlpha() );
+        map[0]->SetTransp( worldman->GetMapAlpha() );
+        map[1]->SetTransp( worldman->GetMapAlpha() );
+        map[2]->SetTransp( worldman->GetMapAlpha() );
         sceVu0CopyVector( direc, plw.pw->dirc );
         sceVu0CopyVector( pos, plw.pw->pos );
         x = pos[0] / 100.0f;

@@ -752,7 +752,7 @@ struct BossSkillName
         if ( mask )
         {
             mask->SendPacket();
-            SetSpriteTransp( mask, 1.0f );
+            mask->SetTransp( 1.0f );
             mask->SetUV( 0, index * 20 );
             mask->SetDrawSize( 256.0f, 20.0f );
             mask->SetSrcSize( 256, 20 );

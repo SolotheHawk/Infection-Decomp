@@ -525,7 +525,7 @@ void ccThStaffRollCtrl::_Fix()
         line++;
     }
     maskBG = m_maskBG;
-    SetSpriteTransp( maskBG, m_bgTransparency );
+    maskBG->SetTransp( m_bgTransparency );
     maskBG->wu = 0;
     maskBG->wv = 0;
     maskBG->wi = 1;
@@ -622,7 +622,7 @@ void ccThStaffRollCtrl::_End()
         line++;
     }
     maskBG = m_maskBG;
-    SetSpriteTransp( maskBG, m_bgTransparency );
+    maskBG->SetTransp( m_bgTransparency );
     maskBG->wu = 0;
     maskBG->wv = 0;
     maskBG->wi = 1;
@@ -675,7 +675,7 @@ void ccThStaffRollCtrl::_BGOnly()
         break;
     }
     maskBG = m_maskBG;
-    SetSpriteTransp( maskBG, m_bgTransparency );
+    maskBG->SetTransp( m_bgTransparency );
     maskBG->wu = 0;
     maskBG->wv = 0;
     maskBG->wi = 1;
@@ -773,7 +773,7 @@ void ccThStaffRollLine::Draw( char const *str )
         }
     }
     kanji->SetPosInt( m_x, m_y );
-    SetSpriteTransp( kanji, m_transparency );
+    kanji->SetTransp( m_transparency );
     kanji->Disp( viewBuffer, -1, 1.0f, 1.0f );
     SetSpriteColor( kanji, 7 );
 }
@@ -786,7 +786,7 @@ ccThStaffRollLine::Init
 void ccThStaffRollLine::Init()
 {
     m_transparency = 1.0f;
-    SetSpriteTransp( m_kanji, 1.0f );
+    m_kanji->SetTransp( 1.0f );
     ClearLink();
     memset( m_viewBuffer, 0, 45 );
     memset( m_strBuild, 0, 45 );
@@ -1038,7 +1038,7 @@ void ccThStaffRollLine::DrawBackShadow( ccMask * )
         kanji = &link->kanjiBack;
         kanji->dx = x - 261;
         kanji->dy = y + 1;
-        SetSpriteTransp( kanji, t );
+        kanji->SetTransp( t );
         kanji->Disp( link->convertBuffer, -1, 1.0f, 1.0f );
         SetSpriteColor( kanji, 15 );
         link = link->next;
