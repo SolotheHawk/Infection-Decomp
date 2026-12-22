@@ -2,6 +2,7 @@
 
 #include "source/menu.h"
 #include <stdlib.h>
+#include <string.h>
 #include <math.h>
 #include "source/mother.h"
 #include "system/syshelper.h"
@@ -208,6 +209,16 @@ static inline void *ccSpadAlloc( unsigned int size )
     top = ccSys->spadAdrs;
     ccSys->spadAdrs = top + size;
     return (void *)top;
+}
+
+// invented name: one more symbol, up to 10000
+static inline void ccCountSymbol( ccSaveData *save )
+{
+    save->symbolCount++;
+    if ( save->symbolCount > 10000 )
+    {
+        save->symbolCount = 10000;
+    }
 }
 
 static inline void ccRestartMsgFade( ccMessage *m )
@@ -3268,14 +3279,47 @@ void ccMenuCtrl::PcMenu()
 ccMenuCtrl::NpcMenu
 ================
 */
-#ifdef NON_MATCHING // 00542510 NpcMenu__10ccMenuCtrlFv
 void ccMenuCtrl::NpcMenu()
 {
-    ccEvMsgData *msg;                        // v0
-    ccCharBaseParam *base;                   // v0
-    // TODO
+    ccEvMsgData *msg;
+    ccCharBaseParam *base;
+
+    switch ( proccess )
+    {
+    case 0:
+        if ( ccCheckTarget( cmndTarget ) )
+        {
+            base = cmndTarget->base;
+            if ( base->msg )
+            {
+                cmndTarget->EntryAffect( plw.pw, 15, 0, 0, 0 );
+                msg = (ccEvMsgData *)base->msg;
+                ccMsg->Open( msg, cmndTarget->GetName(), -1, -1 );
+            }
+            else
+            {
+                CloseMenu();
+            }
+        }
+        else
+        {
+            CloseMenu();
+        }
+        proccess++;
+        break;
+    case 1:
+        if ( !ccCheckTarget( cmndTarget ) || game->inBattle )
+        {
+            CloseMenu();
+            ccMsg->Close();
+        }
+        else if ( ccMsg->Check( 1 ) )
+        {
+            CloseMenu();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -3895,14 +3939,63 @@ void ccMenuCtrl::TrapBoxMenu()
 ccMenuCtrl::SymbolMenu
 ================
 */
-#ifdef NON_MATCHING // 00546aa0 SymbolMenu__10ccMenuCtrlFv
 void ccMenuCtrl::SymbolMenu()
 {
-    ccSkillParam *sk;                        // s1
-    char str[39];                            // sp+48
-    // TODO
+    ccSkillParam *sk;
+    char str[39];
+
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        trapNum = -1;
+        if ( cmndTarget )
+        {
+            cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
+            trapNum = cmndTarget->skillID;
+        }
+        ccChangeCmndTarget( 0 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        if ( waitCount++ > 20 )
+        {
+            if ( still == 0 )
+            {
+                mode = 0;
+                bgStatus = 1;
+                ccSleepAllThread();
+                StillOn();
+            }
+            proccess++;
+        }
+        break;
+    case 2:
+        sk = ccGetSkillParam( trapNum );
+        strcpy( str, getSkillMenuStr );
+        strcat( str, sk->name );
+        strcat( str, "#W!" );
+        ccMsg->OpenInfo( str, 0, 0, 0, -1, -1 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 3:
+        if ( waitCount++ > 10 )
+        {
+            proccess++;
+        }
+        break;
+    case 4:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccCountSymbol( saveData );
+            ccMsg->Close();
+            CloseMenu();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
