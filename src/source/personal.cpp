@@ -2625,9 +2625,9 @@ ccAI::SearchItemListBySkill
 #ifdef NON_MATCHING // 00588920 SearchItemListBySkill__4ccAIFi
 int ccAI::SearchItemListBySkill( int n )
 {
+    int i;
     int result;
     int m;
-    int i;
     ccItemList *il;
 
     il = saveData->GetItemList( bodyPtr->base->id );
@@ -5393,7 +5393,7 @@ ccChar *ccAI::CheckSkillOtherSPC( int sid )
                     default:
                         continue;
                     }
-                    if ( tp->ai->skillMask & mk && !tp->ai->CheckHealingSchedule() )
+                    if ( mk & tp->ai->skillMask && !tp->ai->CheckHealingSchedule() )
                     {
                         if ( tp->ai->CheckSkillList( sid ) && ccSkillCostCheck( tp, sid ) )
                         {
