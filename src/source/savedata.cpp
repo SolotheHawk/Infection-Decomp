@@ -2,8 +2,6 @@
 
 #include "source/savedata.h"
 #include "source/namemsg.h"
-#include "source/yesnomsg.h"
-#include "source/cardmsg.h"
 #include "source/menuwin.h"
 #include "source/opening.h"
 #include "source/sdmng.h"

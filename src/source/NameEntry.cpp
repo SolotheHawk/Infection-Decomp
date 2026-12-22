@@ -3,9 +3,8 @@
 
 #include "source/NameEntry.h"
 #include "source/NameCodeTbl.h"
-#include "source/entrymsg.h"
-#include "source/menuwin.h"
 #include "source/namemsg.h"
+#include "source/menuwin.h"
 #include "source/opening.h"
 #include "source/sdmng.h"
 #include "source/sndSYS.h"

@@ -6,7 +6,7 @@
 #include "source/mother.h"
 #include "source/mailtbl.h"
 #include "source/mailtblp.h"
-#include "source/deskmsg.h"
+#include "source/namemsg.h"
 #include "source/evmng.h"
 #include "source/sndlib.h"
 #include "system/sysview.h"

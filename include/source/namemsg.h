@@ -1,4 +1,4 @@
-// namemsg.h -- the name-entry messages: every unit that includes this header
+// namemsg.h -- the desktop screens' messages: every unit that includes this header
 // gets its own copy of them (file-static), as retail's symbols show
 //
 // Invented file name: the debug info records these statics in 19 units
@@ -58,6 +58,58 @@ static char *StrMsg[4] =
     STR_SUR_NAME,
     STR_GAME_NAME,
     STR_ERR_NAME,
+};
+
+// a dialog's yes and no
+static char *STR_YES = "YES";
+static char *STR_NO = "NO";
+
+// the memory card screens
+static char *STR_LV = "Lv. ";
+static char *STR_ALLTIME = "Time";
+static char *STR_NODETA = "Unused";
+static char *STR_DATA = "Data";
+static char *STR_CLEAR = " Data Flag";
+static char *STR_PARODY = " Parody Mode";
+
+// the slot choice
+static char *STR_MEMORYCARD = "MEMORY CARD";
+static char *STR_SLOT1 = "slot 1";
+static char *STR_SLOT2 = "slot 2";
+static char *STR_NOFLG_DETA = "No Data Flag";
+
+// the sound and movie player
+static char *STR_STR_MODE = "Movie Mode";
+static char *STR_SND_MODE = "Sound Mode";
+static char *STR_STR_LOCK =
+    "#YClear the game#W\0for #YVol.\0#W movies.\0Watch movies \0you've obtained.\0Change desktop \0"
+    "music.\0???\0#YClear the game#W.\0Cannot be used in\0Parody Mode.\0";
+
+// the mailer
+static char *STR_NORES = "Don't reply";
+static char *STR_SEND_COMP = "Reply sent.";
+static char *STR_SEL_REMAIL = "Choose reply e-mail.";
+static char *STR_SEND_MAIL = "Send e-mail?\0\0";
+static char *STR_NEWMAIL = "You have new mail.\0\0";
+static char *STR_MAIL = "You have \0 new mail.\0No new mail.\0 new mails.\0";
+
+// the name-entry screen
+static char *STR_YES_J = "YES\0\0";
+static char *STR_NO_J = "NO\0\0";
+// Shift-JIS: "please enter the reading"
+static char *STR_WARNING = "\211\271\223\307\202\335\223\374\227\315\202\265\202\304\202\255\202\276\202\263\202\242\0\0";
+static char *STR_ENTER2 = "";
+static char *STR_ALLNAME_RESET = "Start from previous field.\0\0";
+static char *STR_AFFIRMATION2 = "Registering name.\0Proceed?\0";
+static char *STR_ENTRY_NAME = "Your Name\0\0";
+static char *STR_ENTRY_GAME_NAME = "Character Name\0\0";
+
+// the three titles of the name preview, the current field's one highlighted
+static char *NameInfoBlock[3] =
+{
+    "#G\0User Name\0Character Name\0",
+    "\0#GUser Name\0Character Name\0",
+    "\0User Name\0#GCharacter Name\0",
 };
 
 #endif // NAMEMSG_H

@@ -13,7 +13,7 @@
 #include "source/sdmng.h"
 #include "system/mslvector.h"
 #include "system/system.h"
-#include "source/deskmsg.h"
+#include "source/namemsg.h"
 
 class ccLayer;
 class ccMask;
