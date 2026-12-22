@@ -1057,14 +1057,127 @@ ccAI::CureSPC
 #ifdef NON_MATCHING // 00584380 CureSPC__4ccAIFP6ccChari
 int ccAI::CureSPC( ccChar *target, int sid )
 {
-    ccSpcChar *op;                           // s0
-    ccSpcChar *tp;                           // s5
-    int iid;                                 // s4
-    int nm2;                                 // s3
-    int nm;                                  // s3
-    int r;                                   // s2
-    int c;                                   // v0
-    // TODO
+    int c;
+    int r;
+    int nm;
+    int nm2;
+    int iid;
+    ccSpcChar *tp;
+    ccSpcChar *op;
+
+    if ( selfFlag && target != bodyPtr )
+    {
+        return 0;
+    }
+    tp = (ccSpcChar *)target;
+    if ( sid == 0 )
+    {
+        c = CheckConditionMinus( tp, -3 );
+    }
+    else
+    {
+        c = CheckConditionMinus( tp, sid );
+    }
+    if ( !c )
+    {
+        return 0;
+    }
+    r = ccSkillRecoveryCheck( c );
+    if ( r == 178 )
+    {
+        nm = 0x30000;
+    }
+    else if ( r == 179 )
+    {
+        nm = 0x40000;
+    }
+    else
+    {
+        return 0;
+    }
+    if ( CheckSolution( nm, tp ) )
+    {
+        return 0;
+    }
+    if ( CheckSkillList( r ) && ccSkillCostCheck( bodyPtr, r ) )
+    {
+        if ( !selfFlag && game->inBattle != 1 )
+        {
+            op = (ccSpcChar *)CheckSkillOtherSPC( r );
+            if ( op && checkSkillOtherSPCFlag == -1 && ( rand() >> 3 ) & 1 )
+            {
+                nm2 = tp->CheckSysMsgID();
+                if ( r == 178 )
+                {
+                    nm2 |= 0x90000;
+                }
+                else if ( r == 179 )
+                {
+                    nm2 |= 0xa0000;
+                }
+                ccAISysMsgSend( nm2, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), op->CheckSysMsgID(), 0, 30 );
+                return 0;
+            }
+        }
+        SysMsgFromMeToMe( nm, tp, 30, 0, 0 );
+        if ( firstTime )
+        {
+            firstTime = 0;
+        }
+        return 1;
+    }
+    iid = SearchItemListBySkill( r );
+    if ( iid == -1 )
+    {
+        return 0;
+    }
+    if ( !selfFlag && game->inBattle != 1 )
+    {
+        op = (ccSpcChar *)CheckSkillOtherSPC( r );
+        if ( op && ( checkSkillOtherSPCFlag == -1 || ( rand() >> 3 ) & 1 ) )
+        {
+            nm2 = tp->CheckSysMsgID();
+            if ( checkSkillOtherSPCFlag != -1 )
+            {
+                if ( r == 178 )
+                {
+                    nm2 |= 0x90000;
+                }
+                else if ( r == 179 )
+                {
+                    nm2 |= 0xa0000;
+                }
+            }
+            else
+            {
+                if ( r == 178 )
+                {
+                    nm2 |= 0x30000;
+                }
+                else if ( r == 179 )
+                {
+                    nm2 |= 0x40000;
+                }
+            }
+            ccAISysMsgSendP( nm2, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), op->CheckSysMsgID(), 0, 30,
+                             checkSkillOtherSPCFlag, 0 );
+            return 0;
+        }
+    }
+    if ( r == 178 )
+    {
+        nm = 0x90000;
+    }
+    else if ( r == 179 )
+    {
+        nm = 0xa0000;
+    }
+    SysMsgFromMeToMe( nm, tp, 30, iid, 0 );
+    if ( firstTime )
+    {
+        firstTime = 0;
+    }
+    return 1;
 }
 #endif
 
@@ -5650,9 +5763,56 @@ ccAI::ChatCommandHealPlz
 #ifdef NON_MATCHING // 005962d0 ChatCommandHealPlz__4ccAIFv
 int ccAI::ChatCommandHealPlz()
 {
-    ccCondition *cd;                         // v0
-    int result;                              // v0
-    // TODO
+    ccCondition *cd;
+    int result = 0;
+
+    if ( !( skillMask & 4 ) )
+    {
+        return result;
+    }
+    cd = &bodyPtr->condition;
+    if ( bodyPtr->condition.confusion || cd->sleep || cd->charm || cd->hold || cd->paralysis || cd->dead )
+    {
+        return result;
+    }
+    if ( bodyPtr->skillID > 1 )
+    {
+        return result;
+    }
+    if ( CheckHealingSchedule() )
+    {
+        return 0;
+    }
+    if ( game->inBattle == 1 )
+    {
+        result = HealPlzBattleMode();
+    }
+    else
+    {
+        result = HealPlzNormalMode();
+    }
+    if ( game->inBattle != 1 )
+    {
+        if ( strategy == 3 )
+        {
+            selfFlag = 1;
+            skillMask = 4;
+        }
+        else
+        {
+            skillMask = 0;
+        }
+        if ( chatCmd == 16 )
+        {
+            chatCmd = -1;
+            chatCmdFlag = 0;
+        }
+    }
+    if ( firstTime )
+    {
+        firstTime = 0;
+    }
+    return result;
 }
 #endif
 
@@ -5664,16 +5824,100 @@ ccAI::ResurrectSPC
 #ifdef NON_MATCHING // 00596490 ResurrectSPC__4ccAIFv
 int ccAI::ResurrectSPC()
 {
-    ccCondition *cd;                         // v0
-    ccSpcChar *tp;                           // s3
-    ccSpcChar *op;                           // s2
-    int iid;                                 // v0
-    int sid;                                 // v0
-    int nm;                                  // s1
-    int i;                                   // s1
-    // TODO
+    ccCondition *cd;
+    ccSpcChar *tp;
+    ccSpcChar *op;
+    int iid;
+    int sid;
+    int nm;
+    int i;
+
+    if ( selfFlag )
+    {
+        return 0;
+    }
+    iid = SearchItemListBySkill( 180 );
+    sid = CheckSkillList( 180 ) && ccSkillCostCheck( bodyPtr, 180 ) ? 1 : 0;
+    if ( iid == -1 && !sid )
+    {
+        return 0;
+    }
+    for ( i = 0; i < getPartyMenberNum(); i++ )
+    {
+        if ( getPartyMenberID( i ) != SpcID( bodyPtr ) )
+        {
+            tp = (ccSpcChar *)getPartyMenberChar( i );
+            if ( tp && tp->condition.dead != 0 && tp->condition.dead != 5 && !CheckSolution( 0x50000, tp ) )
+            {
+                if ( sid == 1 )
+                {
+                    SysMsgFromMeToMe( 0x50000, tp, 30, 0, 0 );
+                    if ( firstTime )
+                    {
+                        firstTime = 0;
+                    }
+                    return 1;
+                }
+                else if ( iid != -1 )
+                {
+                    if ( game->inBattle != 1 )
+                    {
+                        op = (ccSpcChar *)CheckSkillOtherSPC( 180 );
+                        if ( op && ( checkSkillOtherSPCFlag == -1 || ( rand() >> 3 ) & 1 ) )
+                        {
+                            nm = tp->CheckSysMsgID();
+                            if ( checkSkillOtherSPCFlag != -1 )
+                            {
+                                nm |= 0xb0000;
+                            }
+                            else
+                            {
+                                nm |= 0x50000;
+                            }
+                            ccAISysMsgSendP( nm, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), op->CheckSysMsgID(), 0, 30,
+                                             checkSkillOtherSPCFlag, 0 );
+                            return 0;
+                        }
+                    }
+                    SysMsgFromMeToMe( 0xb0000, tp, 30, iid, 0 );
+                    if ( firstTime )
+                    {
+                        firstTime = 0;
+                    }
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
 }
 #endif
+
+/*
+================
+ccAI::IsHPUnderRate
+
+Invented name: HealSPC asks this of each member it may heal. A null member
+means the AI's own body.
+================
+*/
+inline int ccAI::IsHPUnderRate( ccChar *cp, float rate )
+{
+    int result = 0;
+
+    if ( !cp )
+    {
+        cp = bodyPtr;
+    }
+    if ( !cp->condition.dead || cp->condition.dead == 5 )
+    {
+        if ( cp->HP < (int)( rate * cp->maxHP / 100.0f ) )
+        {
+            result = 1;
+        }
+    }
+    return result;
+}
 
 /*
 ================
@@ -5683,16 +5927,102 @@ ccAI::HealSPC
 #ifdef NON_MATCHING // 00596b00 HealSPC__4ccAIFP6ccCharf
 int ccAI::HealSPC( ccChar *target, float rate )
 {
-    ccCondition *cd;                         // v0
-    ccSpcChar *op;                           // s2
-    ccSpcChar *cp;                           // s2
-    ccSpcChar *tp;                           // s1
-    int mhp;                                 // s6
-    int result;                              // v0
-    int iid;                                 // s0
-    int nm;                                  // s0
-    int i;                                   // s0
-    // TODO
+    int i;
+    int nm;
+    int iid;
+    int result;
+    int mhp;
+    ccSpcChar *tp;
+    ccSpcChar *cp;
+    ccSpcChar *op;
+    ccCondition *cd;
+
+    mhp = 9999;
+    tp = 0;
+    if ( selfFlag )
+    {
+        target = bodyPtr;
+    }
+    if ( !target )
+    {
+        for ( i = 0; i < 3; i++ )
+        {
+            cp = (ccSpcChar *)getPartyMenberChar( i );
+            if ( cp && cp->partyFlag > 0 )
+            {
+                cd = &cp->condition;
+                if ( ( cp->condition.dead == 0 || cd->dead == 5 ) && IsHPUnderRate( cp, rate ) &&
+                     !CheckSolution( 0x20000, cp ) && cp->HP < mhp )
+                {
+                    mhp = cp->HP;
+                    tp = cp;
+                }
+            }
+        }
+    }
+    else
+    {
+        if ( !IsHPUnderRate( target, rate ) )
+        {
+            return 0;
+        }
+        if ( CheckSolution( 0x20000, target ) )
+        {
+            return 0;
+        }
+        tp = (ccSpcChar *)target;
+    }
+    if ( !tp )
+    {
+        return 0;
+    }
+    if ( CheckHealHpSkill() )
+    {
+        if ( !selfFlag && game->inBattle != 1 )
+        {
+            op = (ccSpcChar *)CheckHealSkillOtherSPC( 1 );
+            if ( op && checkHealSkillOtherSPCFlag == -1 && ( rand() >> 3 ) & 1 )
+            {
+                nm = tp->CheckSysMsgID() | 0x20000;
+                ccAISysMsgSend( nm, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), op->CheckSysMsgID(), 0, 30 );
+                return 0;
+            }
+        }
+        SysMsgFromMeToMe( 0x20000, tp, 30, 0, 0 );
+    }
+    else
+    {
+        iid = SearchItemListByHeal( tp->maxHP - tp->HP );
+        if ( iid == -1 )
+        {
+            return 0;
+        }
+        if ( !selfFlag && game->inBattle != 1 )
+        {
+            op = (ccSpcChar *)CheckHealSkillOtherSPC( 1 );
+            if ( op && ( checkHealSkillOtherSPCFlag == -1 || ( rand() >> 3 ) ) )
+            {
+                nm = tp->CheckSysMsgID();
+                if ( checkHealSkillOtherSPCFlag != -1 )
+                {
+                    nm |= 0x80000;
+                }
+                else
+                {
+                    nm |= 0x20000;
+                }
+                ccAISysMsgSendP( nm, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), op->CheckSysMsgID(), 0, 30,
+                                 checkHealSkillOtherSPCFlag, 0 );
+                return 0;
+            }
+        }
+        SysMsgFromMeToMe( 0x80000, tp, 30, iid, 0 );
+    }
+    if ( firstTime )
+    {
+        firstTime = 0;
+    }
+    return 1;
 }
 #endif
 
@@ -5704,7 +6034,35 @@ ccAI::HealPlzNormalMode
 #ifdef NON_MATCHING // 005972d0 HealPlzNormalMode__4ccAIFv
 int ccAI::HealPlzNormalMode()
 {
-    // TODO
+    if ( CureOnlyCharmConfusionOtherSPC() )
+    {
+        return 1;
+    }
+    if ( ResurrectSPC() )
+    {
+        return 1;
+    }
+    if ( CurePoisonSPC() )
+    {
+        return 1;
+    }
+    if ( HealSPC( 0, 100.0f ) )
+    {
+        return 1;
+    }
+    if ( CureOnlyParalysisSleepOtherSPC() )
+    {
+        return 1;
+    }
+    if ( CureSPC( getPartyMenberChar( 0 ), 0 ) )
+    {
+        return 1;
+    }
+    if ( CureSPC( bodyPtr, 0 ) )
+    {
+        return 1;
+    }
+    return CureOtherSPC( 0 ) != 0;
 }
 #endif
 
@@ -5716,7 +6074,39 @@ ccAI::HealPlzBattleMode
 #ifdef NON_MATCHING // 00597410 HealPlzBattleMode__4ccAIFv
 int ccAI::HealPlzBattleMode()
 {
-    // TODO
+    if ( ResurrectSPC() )
+    {
+        return 1;
+    }
+    if ( CureOnlyCharmConfusionOtherSPC() )
+    {
+        return 1;
+    }
+    if ( HealSPC( 0, chatCmdFlag == 2 ? 100.0f : 33.333f ) )
+    {
+        return 1;
+    }
+    if ( CureOnlyParalysisSleepOtherSPC() )
+    {
+        return 1;
+    }
+    if ( CurePoisonSPC() )
+    {
+        return 1;
+    }
+    if ( CureSPC( getPartyMenberChar( 0 ), 0 ) )
+    {
+        return 1;
+    }
+    if ( CureSPC( bodyPtr, 0 ) )
+    {
+        return 1;
+    }
+    if ( CureOtherSPC( 0 ) )
+    {
+        return 1;
+    }
+    return HealSPC( 0, 75.0f ) != 0;
 }
 #endif
 
