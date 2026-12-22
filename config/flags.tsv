@@ -22,7 +22,7 @@ source/areabk0.cpp	-O2	delay 0/12
 source/audio.cpp	-O2	delay 0/21
 source/bbs.cpp	-O2,p	probe: ccBBSThreadObj ctor (the loop-exit nop needs ,p); ccScrollBar::Init
 source/book.cpp	-O2	delay 0/42
-source/boss.cpp	-O2,p -inline auto,level=6	-O2,p: the loop-exit nop of the after-image manager constructor appears only with ,p; -inline auto: retail expands that constructor into ccBoss::ccBoss after its out-of-line copy; level=4: retail expands the Entry/Erase target wrappers three levels deep into ccBossSkillDamage
+source/boss.cpp	-O2,p -inline auto,level=4	-O2,p: the loop-exit nop of the after-image manager constructor appears only with ,p; -inline auto: retail expands that constructor into ccBoss::ccBoss after its out-of-line copy; level=4: retail expands the Entry/Erase target wrappers three levels deep into ccBossSkillDamage
 source/boss.h	-O2	delay 0/17
 source/boss01.cpp	-O2,p -inline auto	-O2,p: OnThinkNeutral, OnThinkEpitaphNeutral and OnThinkDamage match only with ,p; -inline auto: retail expands SetPatternMode into the constructor after its out-of-line copy
 source/boss02.cpp	-O2,p	-O2,p: __ct__8ccBoss02 loads small integral float constants with lui/mtc1 only with ,p (-O2 emits li/cvt.s.w)
@@ -48,7 +48,7 @@ source/dfcomplete.cpp	-O2,p	delay 0/6
 source/dog.cpp	-O2,p	probe (every function matches; ccDog::effect needs ,p: its float constants are built with lui/ori+mtc1, -O2 loads them gp-relative)
 source/dungeon.cpp	-O2	delay 0/53
 source/effect.cpp	-O2,p -inline auto	probes: every loop-bearing function and the inlined helpers match at -O2,p -inline auto; plain -O2 leaves the loop-exit nop out
-source/effect2.cpp	-O2,p -inline auto,level=6	probe: the loop-bearing constructors and __dt__22ccEffectElementManagerFv keep the nop at the loop-exit label that only ,p emits; ccExplodeElement::Draw expands AnimateFade, which the unit also defines out of line; level=3: retail expands the ccEffectElement constructor, with the ccAnimateObject constructor in it, into every element constructor (2 leaves a call); level=4: effThunderShock and ccUpheavalElementGenerate expand the effect manager constructor inside effSummonRingElement
+source/effect2.cpp	-O2,p -inline auto,level=4	probe: the loop-bearing constructors and __dt__22ccEffectElementManagerFv keep the nop at the loop-exit label that only ,p emits; ccExplodeElement::Draw expands AnimateFade, which the unit also defines out of line; level=3: retail expands the ccEffectElement constructor, with the ccAnimateObject constructor in it, into every element constructor (2 leaves a call); level=4: effThunderShock and ccUpheavalElementGenerate expand the effect manager constructor inside effSummonRingElement
 source/effect2.h	-O2	default
 source/enemy.cpp	-O2	delay 0/38
 source/enemy.h	-O2	default
@@ -74,9 +74,9 @@ source/enemyU.cpp	-O2,p	probe: entry, dest, constructor, think, exclusive, note 
 source/enemyV.cpp	-O2,p	probe: entry, dest, constructor, think, exclusive, note match with -O2,p; the units float constants are built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enemyW.cpp	-O2,p	probe: entry, dest, constructor, think, exclusive, note match with -O2,p; the units float constants are built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enemyz.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
-source/enesub.cpp	-O2,p -inline auto,level=6	float constants built with lui/ori+mtc1 (hsv2rgb); retail inlines unit functions into callers (initCell, eneSplineB) but not mov2rot into move: auto,level=4
+source/enesub.cpp	-O2,p -inline auto,level=4	float constants built with lui/ori+mtc1 (hsv2rgb); retail inlines unit functions into callers (initCell, eneSplineB) but not mov2rot into move: auto,level=4
 source/enesub.h	-O2	default
-source/entctrl.cpp	-O2,p -inline auto,level=6	delay 0/49; ,p: loop-exit nop in ccCheckActiveObject; -inline auto: ccCheckDrainEnemy and ccGetDrainId expand ccGetEnemyRace after its out-of-line copy; level=4: ccRegisterEnemyOne expands ccGetDrainId, which expands ccGetEnemyRace and ccCheckMiddleBoss
+source/entctrl.cpp	-O2,p -inline auto,level=4	delay 0/49; ,p: loop-exit nop in ccCheckActiveObject; -inline auto: ccCheckDrainEnemy and ccGetDrainId expand ccGetEnemyRace after its out-of-line copy; level=4: ccRegisterEnemyOne expands ccGetDrainId, which expands ccGetEnemyRace and ccCheckMiddleBoss
 source/entctrl.h	-O2	default
 source/eventarea.h	-O2	default
 source/evmng.cpp	-O2	delay 0/35
@@ -176,7 +176,7 @@ system/anmctrl.cpp	-O4,p	all 16 matched functions need -O4,p (delay slots filled
 system/cdvd.cpp	-O2,p	probe (ccLoadModule, Read2: the loop-exit nops need ,p)
 system/fade.cpp	-O2,p	probe (ccScFade::Init, EntryFade: the loop-exit nops need ,p)
 system/font.cpp	-O2	delay 0/23
-system/libcc3d.cpp	-O4,p -inline auto,level=6	matches: -inline auto: ccLight ctors expand ccCoord(), ccEffObj::ChangeClut expands ccEff::ChangeClut; level=4: ccObj::Duplicate expands ccModel::Duplicate down to the ccBbox assignment (3 leaves it a call; 2 also leaves ccCoord() a call in __sinit)
+system/libcc3d.cpp	-O4,p -inline auto,level=4	matches: -inline auto: ccLight ctors expand ccCoord(), ccEffObj::ChangeClut expands ccEff::ChangeClut; level=4: ccObj::Duplicate expands ccModel::Duplicate down to the ccBbox assignment (3 leaves it a call; 2 also leaves ccCoord() a call in __sinit)
 system/libccs.cpp	-O4,p -inline auto	-inline auto: Init matches only with it (retail expands the empty ccStreamReader constructor, out-of-line copy kept, into Init, as a call to the ring-buffer base constructor); matched: Init, ccStream ctor, GetCCSAdrs(char), the Del*Chunk wrappers; delay 35/36 (-O4,p)
 system/libccs2.cpp	-O4,p	delay 72/72
 system/libhit.cpp	-O2	delay 0/26
