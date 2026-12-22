@@ -30,6 +30,9 @@
     ( (unsigned long)( prim ) | ( (unsigned long)( iip ) << 3 ) | ( (unsigned long)( tme ) << 4 ) \
         | ( (unsigned long)( fge ) << 5 ) | ( (unsigned long)( abe ) << 6 ) | ( (unsigned long)( aa1 ) << 7 ) \
         | ( (unsigned long)( fst ) << 8 ) | ( (unsigned long)( ctxt ) << 9 ) | ( (unsigned long)( fix ) << 10 ) )
+#define SCE_GS_SET_SCISSOR( x0, x1, y0, y1 ) \
+    ( (unsigned long)( x0 ) | ( (unsigned long)( x1 ) << 16 ) | ( (unsigned long)( y0 ) << 32 ) \
+        | ( (unsigned long)( y1 ) << 48 ) )
 #define SCE_GS_SET_UV( u, v ) ( (unsigned long)( u ) | ( (unsigned long)( v ) << 16 ) )
 #define SCE_GS_SET_XYZ( x, y, z ) \
     ( (unsigned long)( x ) | ( (unsigned long)( y ) << 16 ) | ( (unsigned long)( z ) << 32 ) )
@@ -1028,16 +1031,80 @@ static void iFuncDrawBuffTrans( BuffTransPacket *pk )
                                                                 0, 0, 0, 0, 0, 0, 0 );
 }
 
+// invented name: a tag pair the DMA interrupt calls func with data from (its first tag's next is 1)
+static inline void ccSetFuncTag( ccDmaFuncTag *df, unsigned int func, void *data )
+{
+    *(u_long128 *)&df->dmaTag = 0;
+    df->dmaTag.id = 0x70;
+    df->dmaTag.qwc = 0;
+    *(u_long128 *)&df->dmaTag2 = 0;
+    df->dmaTag2.id = 0x20;
+    df->dmaTag2.qwc = 0;
+    df->dmaTag.next = (_sceDmaTag *)1;
+    df->dmaTag2.p[0] = func;
+    df->dmaTag2.p[1] = (unsigned int)data;
+}
+
 /*
 ================
 ccMakePacketDrawBuffTrans
 ================
 */
-#ifdef NON_MATCHING // 00108a10 ccMakePacketDrawBuffTrans__FUiUiUiUiUiPiP7ccLayer
+#ifdef NON_MATCHING // 00108a10 ccMakePacketDrawBuffTrans__FUiUiUiUiUiPiP7ccLayer OPEN: 191 of 263 words, size: retail keeps the two tag addresses in registers for AddPacketFront, ours indexes off pk
 void *ccMakePacketDrawBuffTrans( unsigned int tbp0, unsigned int tbw, unsigned int tpsm, unsigned int texw, unsigned int texh, int *wpos, ccLayer *layer )
 {
-    BuffTransPacket *pk;                     // v0
-    // TODO
+    BuffTransPacket *pk;
+
+    pk = (BuffTransPacket *)ccDrawPacket::GetCheckWork( sizeof( BuffTransPacket ), layer->packetCtrl.useGrp->grpRoot,
+                                                        ccDrawPacket::checkSize );
+    if ( pk )
+    {
+        *(u_long128 *)&pk->d0.nextTag = 0;
+        pk->d0.nextTag.id = 0x20;
+        pk->d0.nextTag.qwc = 16;
+        layer->packetCtrl.AddPacketFront( &pk->d0.nextTag, &pk->d0.nextTag );
+        ccSetFuncTag( &pk->df, (unsigned int)iFuncDrawBuffTrans, pk );
+        layer->packetCtrl.AddPacketFront( &pk->df.dmaTag, &pk->df.dmaTag2 );
+        pk->d0.nextTag.p[0] = 0;
+        pk->d0.nextTag.p[1] = 0;
+        pk->d0.vif0Tag[0] = 0;
+        pk->d0.vif0Tag[1] = 0;
+        pk->d0.vif0Tag[2] = 0x13000000;
+        pk->d0.vif0Tag[3] = 0x5100000f;
+        ( (unsigned long *)&pk->d0.vif0.gif0Tag )[1] = 0xeeeeeeeeeeeeeeeeUL;
+        ( (unsigned long *)&pk->d0.vif0.gif0Tag )[0] = SCE_GIF_SET_TAG( 1, 1, 1, SCE_GS_SET_PRIM( 6, 0, 1, 0, 0, 0,
+                                                                                                  1, 1, 0 ), 0, 14 );
+        *(unsigned long *)&pk->d0.vif0.gif0.frame = SCE_GS_SET_FRAME( tbp0 >> 5, tbw, tpsm, 0 );
+        pk->d0.vif0.gif0.framea = 0x4d;
+        *(unsigned long *)&pk->d0.vif0.gif0.scissor = SCE_GS_SET_SCISSOR( 0, texw - 1, 0, texh - 1 );
+        pk->d0.vif0.gif0.scissora = 0x41;
+        *(unsigned long *)&pk->d0.vif0.gif0.xyoffset = 0;
+        pk->d0.vif0.gif0.xyoffseta = 0x19;
+        *(unsigned long *)&pk->d0.vif0.gif0.test = 0x30000;
+        pk->d0.vif0.gif0.testa = 0x48;
+        *(unsigned long *)&pk->d0.vif0.gif0.zbuf = ccSys->zbuf_1 | (unsigned long)1 << 32;
+        pk->d0.vif0.gif0.zbufa = 0x4f;
+        *(unsigned long *)&pk->d0.vif0.gif0.tex0 = SCE_GS_SET_TEX0( ccGetFrameBuffAdrs( 0 ), 8, ccSys->fbuffType,
+                                                                    9, 9, 0, 0, 0, 0, 0, 0, 0 );
+        pk->d0.vif0.gif0.tex0a = 7;
+        *(unsigned long *)&pk->d0.vif0.gif0.tex1 = 0;
+        pk->d0.vif0.gif0.tex1a = 0x15;
+        *(unsigned long *)&pk->d0.vif0.gif0.clamp = 5;
+        pk->d0.vif0.gif0.clampa = 9;
+        *(unsigned long *)&pk->d0.vif0.gif0.texflush = 0;
+        pk->d0.vif0.gif0.texflusha = 0x3f;
+        *(unsigned long *)&pk->d0.vif0.gif0.rgbaq = 0x3f80000080808080UL;
+        pk->d0.vif0.gif0.rgbaqa = 1;
+        *(unsigned long *)&pk->d0.vif0.gif0.uv0 = SCE_GS_SET_UV( wpos[0], wpos[1] );
+        pk->d0.vif0.gif0.uv0a = 3;
+        *(unsigned long *)&pk->d0.vif0.gif0.xyz0 = 0;
+        pk->d0.vif0.gif0.xyz0a = 0xd;
+        *(unsigned long *)&pk->d0.vif0.gif0.uv1 = SCE_GS_SET_UV( wpos[2], wpos[3] );
+        pk->d0.vif0.gif0.uv1a = 3;
+        *(unsigned long *)&pk->d0.vif0.gif0.xyz1 = SCE_GS_SET_XYZ( texw << 4, texh << 4, 0 );
+        pk->d0.vif0.gif0.xyz1a = 5;
+    }
+    return pk;
 }
 #endif
 
