@@ -20,6 +20,8 @@
 #include "source/calc.h"
 #include "system/libhit.h"
 #include "source/player.h"
+#include "source/water.h"
+#include "source/mother.h"
 #include "source/sndlib.h"
 #include "source/effect.h"
 #include "system/fade.h"
@@ -930,20 +932,20 @@ void WORLD::Generate()
 
 // invented names: the two steps of the sky's texture scroll (WORLD::DrawBG). Retail converts both offsets and
 // promotes them before it tests the object's model, which takes two helpers
-static inline void ObjSetUV( ccObj *obj, int u, int v )
+static inline void ObjSetUV( ccObj *obj, int u, int v, int mask )
 {
     if ( obj->model )
     {
-        obj->model->SetUV( u, v, 0, 2 );
+        obj->model->SetUV( u, v, 0, mask );
     }
 }
 
-static inline void SetObjUV( ccObj *obj, float u, float v )
+static inline void SetObjUV( ccObj *obj, float u, float v, int mask )
 {
     unsigned short cu = ccFtoI12( u );
     unsigned short cv = ccFtoI12( v );
 
-    ObjSetUV( obj, cu, cv );
+    ObjSetUV( obj, cu, cv, mask );
 }
 
 /*
@@ -1008,7 +1010,7 @@ void WORLD::DrawBG()
     BG[2]->Draw();
     if ( fieldType == 6 )
     {
-        SetObjUV( (ccObj *)BG[5]->objTbl[0], v, 0.0f );
+        SetObjUV( (ccObj *)BG[5]->objTbl[0], v, 0.0f, 2 );
         BG[5]->SetMatrix_PosRotZYX( BGPos, rot3 );
         BG[5]->Draw();
     }
@@ -1471,36 +1473,265 @@ void WORLD::DrawEffect()
 WORLD::Draw
 ================
 */
-#ifdef NON_MATCHING // 005a97b0 Draw__5WORLDFv
 void WORLD::Draw()
 {
-    char * dmynameM[7];                      // sp+448
-    char * dmynameI[7];                      // sp+416
-    char * dmynameD[4];                      // sp+400
-    char * dmynameC[4];                      // sp+384
-    char * dmynameB[4];                      // sp+368
-    char * dmynameA[4];                      // sp+352
-    char * dmynameH[7];                      // sp+320
-    char * dmynameG[7];                      // sp+288
-    char * dmynameK[7];                      // sp+256
-    char * dmynameP[7];                      // sp+224
-    float dist[6];                           // sp+192
-    ccObj *obj;                              // v0
-    ccMaterial *mat;                         // v0
-    float scale[4];                          // sp+176
-    float ppos[4];                           // sp+160
-    float tmp[4];                            // sp+144
-    float rot[4];                            // sp+128
-    float pos[4];                            // sp+112
-    float m[4][4];                           // sp+48
-    int i;                                   // s0
-    static float v;                                 // 0x00378d54
-    static float u;                                 // 0x00378d4c
-    // (MW's init guard for a function static: compiler-made)
-    // signed char init;                        // 0x00378d50 (listed again: an inner block's local of the same name)
-    // TODO
+    static float u = 0.0f;
+    static float v = 0.0f;
+    int i;
+    float m[4][4];
+    float pos[4] = { 24000.0f, 24000.0f, 100.0f, 1.0f };
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float tmp[4];
+    float ppos[4];
+    float scale[4];
+    ccMaterial *mat;
+    ccObj *obj;
+
+    if ( !snowfirst )
+    {
+        snowfirst = 1;
+        if ( worldman->GetWeather() == 4 || worldman->GetWeather() == 5 )
+        {
+            for ( i = 0; i < 10; i++ )
+            {
+                DrawSnow();
+            }
+        }
+    }
+    if ( !game->inBattle )
+    {
+        DrawMiniMap();
+    }
+    worldman->dof2->MakePacket( &sysLayer );
+    worldman->dof->MakePacket( &sysLayer );
+    worldman->SetActiveLayer( 6 );
+    if ( mirageWall )
+    {
+        sceVu0CopyVector( ppos, plw.pw->pos );
+        ppos[2] = 0.0f;
+        pos[0] = 0.0f;
+        pos[1] = -6000.0f;
+        if ( worldman->GetFieldType() == 0 || worldman->GetFieldType() == 1 )
+        {
+            pos[1] = -3000.0f;
+        }
+        pos[2] = 0.0f;
+        pos[3] = 1.0f;
+        if ( checkCameraType() == 1 )
+        {
+            cameraGetRot2( rot, 1 );
+        }
+        else
+        {
+            cameraGetRot( rot, checkCameraID() );
+        }
+        rot[0] = 0.0f;
+        rot[1] = 0.0f;
+        scale[0] = 1.3f;
+        scale[1] = 1.0f;
+        scale[2] = 1.0f;
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, rot );
+        sceVu0ApplyMatrix( pos, m, pos );
+        sceVu0AddVector( pos, ppos, pos );
+        pos[3] = 1.0f;
+        ccTransPosW2P( tmp, pos );
+        ccTransPosP2W( pos, tmp );
+        mirageWall->SetMatrix_PosRotXYZScale( pos, rot, scale );
+        mirageWall->Animate();
+        mirageWall->SetLocalTp( 0.7f );
+        waterUVModifi( (ccObj *)mirageWall->GetSubstAdrsF( "OBJ_sfzair00", 0 ) );
+        mirageWall->Draw();
+    }
+    if ( waterSurface2 )
+    {
+        mat = (ccMaterial *)effccs->GetSubstAdrsF( "MAT_sfzwat1_1", 0 );
+        mat->u = ccFtoI12( u ) - mat->chunk->cropU;
+        obj = (ccObj *)waterSurface3->GetSubstAdrsF( "OBJ_water00", 0 );
+        SetObjUV( obj, 0.0f, v, 1 );
+        worldman->SetActiveLayer( 1 );
+        waterSurface2->GetWorldPos( pos );
+        ccTransPosW2P( tmp, pos );
+        ccTransPosP2W( pos, tmp );
+        waterSurface->SetTransMatrix( pos );
+        waterSurface->Animate();
+        waterSurface->Draw();
+        waterSurface3->SetTransMatrix( pos );
+        waterSurface3->Animate();
+        waterSurface3->Draw();
+        worldman->SetActiveLayer( 6 );
+        waterSurface2->SetTransMatrix( pos );
+        waterSurface2->Animate();
+        waterUVModifi( (ccObj *)waterSurface2->GetSubstAdrsF( "OBJ_water00", 0 ) );
+        waterSurface2->Draw();
+        u += 0.005f;
+        v += 0.005f;
+        if ( v > 1.0f )
+        {
+            u = 0.0f;
+            v = 0.0f;
+        }
+    }
+    worldman->refLayer->MakePacketDrawBuffTrans( texChunk );
+    worldman->SetActiveLayer( 1 );
+    objTexGrp->LockBlt();
+    DrawObject();
+    objTexGrp->UnlockBlt();
+    objTexGrp->MakePacketLoadData( ccLayer::active );
+    worldman->SetActiveLayer( 2 );
+    objTexGrp2->LockBlt();
+    for ( i = 0; i < KeyObjNum; i++ )
+    {
+        if ( fobj2[i]->type == 0 || fobj2[i]->type == 1 )
+        {
+            fobj2[i]->Draw();
+        }
+    }
+    objTexGrp2->UnlockBlt();
+    objTexGrp2->MakePacketLoadData( ccLayer::active );
+    worldman->SetActiveLayer( 4 );
+    floorTexGrp->LockBlt();
+    DrawMesh();
+    floorTexGrp->UnlockBlt();
+    floorTexGrp->MakePacketLoadData( ccLayer::active );
+    worldman->SetActiveLayer( 3 );
+    DrawEffect();
+    worldman->SetActiveLayer( 5 );
+    if ( tobj )
+    {
+        tobj->Move();
+        tobj->Draw();
+    }
+    if ( bird )
+    {
+        bird->Move();
+        bird->Draw();
+    }
+    worldman->SetActiveLayer( 3 );
+    if ( worldman->CheckLensFlare() )
+    {
+        float dist[6] = { 0.2f, 0.3f, 0.5f, 0.55f, 0.75f, 0.8f };
+        char *dmynameP[7] = {
+            "DMY_sfp7lig_1point",
+            "DMY_sfp7lig_2point",
+            "DMY_sfp7lig_3point",
+            "DMY_sfp7lig_4point",
+            "DMY_sfp7lig_5point",
+            "DMY_sfp7lig_6point",
+            "DMY_sfp7lig_7point",
+        };
+        char *dmynameK[7] = {
+            "DMY_sfklig_1point",
+            "DMY_sfklig_2point",
+            "DMY_sfklig_3point",
+            "DMY_sfklig_4point",
+            "DMY_sfklig_5point",
+            "DMY_sfklig_6point",
+            "DMY_sfklig_7point",
+        };
+        char *dmynameG[7] = {
+            "DMY_sfglig_1point",
+            "DMY_sfglig_2point",
+            "DMY_sfglig_3point",
+            "DMY_sfglig_4point",
+            "DMY_sfglig_5point",
+            "DMY_sfglig_6point",
+            "DMY_sfglig_7point",
+        };
+        char *dmynameH[7] = {
+            "DMY_sfhlig_1point",
+            "DMY_sfhlig_2point",
+            "DMY_sfhlig_3point",
+            "DMY_sfhlig_4point",
+            "DMY_sfhlig_5point",
+            "DMY_sfhlig_6point",
+            "DMY_sfhlig_7point",
+        };
+        char *dmynameA[4] = {
+            "DMY_sfalig_1point",
+            "DMY_sfalig_2point",
+            "DMY_sfalig_3point",
+            "DMY_sfalig_4point",
+        };
+        char *dmynameB[4] = {
+            "DMY_sfblig_1point",
+            "DMY_sfblig_2point",
+            "DMY_sfblig_3point",
+            "DMY_sfblig_4point",
+        };
+        char *dmynameC[4] = {
+            "DMY_sfclig_1point",
+            "DMY_sfclig_2point",
+            "DMY_sfclig_3point",
+            "DMY_sfclig_4point",
+        };
+        char *dmynameD[4] = {
+            "DMY_sfdlig_1point",
+            "DMY_sfdlig_2point",
+            "DMY_sfdlig_3point",
+            "DMY_sfdlig_4point",
+        };
+        char *dmynameI[7] = {
+            "DMY_sfilig_1point",
+            "DMY_sfilig_2point",
+            "DMY_sfilig_3point",
+            "DMY_sfilig_4point",
+            "DMY_sfilig_5point",
+            "DMY_sfilig_6point",
+            "DMY_sfilig_7point",
+        };
+        char *dmynameM[7] = {
+            "DMY_sfmlig_1point",
+            "DMY_sfmlig_2point",
+            "DMY_sfmlig_3point",
+            "DMY_sfmlig_4point",
+            "DMY_sfmlig_5point",
+            "DMY_sfmlig_6point",
+            "DMY_sfmlig_7point",
+        };
+        switch ( fieldType )
+        {
+        case 0:
+            lensflare->Draw( bgccs, dmynameA[bgNum], 1 );
+            break;
+        case 1:
+            lensflare->Draw( bgccs, dmynameB[bgNum], 1 );
+            break;
+        case 2:
+            lensflare->Draw( bgccs, dmynameC[bgNum], 1 );
+            break;
+        case 3:
+            lensflare->Draw( bgccs, dmynameD[bgNum], 1 );
+            break;
+        case 5:
+            lensflare->Draw( bgccs, dmynameG[bgNum], 1 );
+            break;
+        case 6:
+            lensflare->Draw( bgccs, dmynameH[bgNum], 1 );
+            break;
+        case 7:
+            lensflare->Draw( bgccs, dmynameI[bgNum], 1 );
+            break;
+        case 8:
+            lensflare->Draw( bgccs, dmynameK[bgNum], 1 );
+            break;
+        case 9:
+            lensflare->Draw( bgccs, dmynameM[bgNum], 1 );
+            break;
+        case 10:
+            lensflare->Draw( bgccs, dmynameP[bgNum], 1 );
+            break;
+        }
+    }
+    switch ( fieldType )
+    {
+    case 0:
+        DrawSteam( 1 );
+        break;
+    }
+    DrawBG();
+    worldman->SetActiveLayer( 0 );
 }
-#endif
 
 /*
 ================
