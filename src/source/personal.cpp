@@ -1468,11 +1468,182 @@ cancel:
 ccAI::ChatCommand
 ================
 */
-#ifdef NON_MATCHING // 00583d60 ChatCommand__4ccAIFv
+#ifdef NON_MATCHING // 00583d60 ChatCommand__4ccAIFv OPEN: 6 of 392 words, register/schedule: the first condition pointer sits in a0 (retail v1), and case 5 compares the two skill ids with the operands swapped
 void ccAI::ChatCommand()
 {
-    ccCondition *cp;                         // v0
-    // TODO
+    ccCondition *cp;
+
+    if ( !( (ccSpcChar *)bodyPtr )->SpcListNum && strategy )
+    {
+        strategy = 0;
+    }
+    if ( chatCmdFlag == 2 )
+    {
+        if ( ( (ccSpcChar *)bodyPtr )->CheckAction( 0 ) )
+        {
+            chatCmdFlag = 1;
+        }
+    }
+    else if ( chatCmdFlag == -2 )
+    {
+        if ( !goBackFlag || distPl <= 1750.0f )
+        {
+            goBackFlag = 0;
+            if ( chatCmd == chatCmdNew )
+            {
+                cp = &bodyPtr->condition;
+                if ( bodyPtr->condition.dead )
+                {
+                    if ( !( ( rand() >> 3 ) & 3 ) )
+                    {
+                        ChatMessageGhost();
+                    }
+                }
+                else if ( cp->paralysis || cp->sleep || cp->confusion || cp->charm )
+                {
+                    ChatMessageConditionMinus();
+                }
+                else
+                {
+                    firstTime = 1;
+                    goto accept;
+                }
+                chatCmd = -1;
+                chatCmdFlag = -1;
+            }
+            if ( ChatCommandFulfilCheck() )
+            {
+            accept:
+                chatCmd = chatCmdNew;
+                chatCmdTime = 0;
+                chatCmdFlag = 2;
+                ChatMessageChatCmdAccept( chatCmd );
+                navi.finishFlag = 1;
+                switch ( chatCmd )
+                {
+                case 3:
+                case 9:
+                    if ( game->area )
+                    {
+                        goBackFlag = 1;
+                    }
+                    break;
+                case 12:
+                case 19:
+                    break;
+                case 11:
+                    if ( ( (ccSpcParam *)bodyPtr->personality )->job == 5 )
+                    {
+                        skillMask = 2;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    if ( chatCmd != -1 )
+    {
+        switch ( chatCmd )
+        {
+        case 11:
+            if ( ccCheckTarget( targetPtrCCmd ) == 0 || targetPtrCCmd->condition.dead )
+            {
+                goto reset;
+            }
+            if ( game->area != 2 )
+            {
+                if ( distPl <= 3500.0f )
+                {
+                    break;
+                }
+                goto reset;
+            }
+            break;
+        case 5:
+            if ( bodyPtr->skillID == chatCmdSkill && bodyPtr->targetChar == targetPtrCCmd )
+            {
+                goto reset;
+            }
+            cp = &bodyPtr->condition;
+            if ( bodyPtr->condition.confusion || cp->charm )
+            {
+                goto reset;
+            }
+            break;
+        case 3:
+        case 9:
+            if ( game->area == 0 )
+            {
+                if ( chatCmdTime >= 900 )
+                {
+                    goto reset;
+                }
+            }
+            else if ( game->inBattle != 1 )
+            {
+                goto reset;
+            }
+            break;
+        case 16:
+        case 18:
+            break;
+        case 13:
+        case 14:
+        case 17:
+        case 4:
+        case 2:
+        case 1:
+            if ( game->inBattle != 1 )
+            {
+                if ( strategy != 3 )
+                {
+                    skillMask = 0;
+                }
+            reset:
+                chatCmd = -1;
+                chatCmdFlag = 0;
+            }
+            break;
+        }
+        chatCmdTime++;
+    }
+    if ( spcBattleCondition == 3 )
+    {
+        if ( strategy == 3 )
+        {
+            skillMask = 0;
+            selfFlag = 0;
+        }
+        ChangeStrategyCMD( partyStrategy );
+        if ( strategy == 3 )
+        {
+            skillMask = 4;
+            selfFlag = 1;
+        }
+        else
+        {
+            skillMask &= ~3;
+            selfFlag = 0;
+        }
+        if ( chatCmd != 16 && chatCmd != 18 )
+        {
+            chatCmd = -1;
+            chatCmdFlag = 0;
+        }
+    }
+    else if ( spcBattleCondition == 1 )
+    {
+        if ( strategy == 3 )
+        {
+            skillMask = 4;
+            selfFlag = 1;
+        }
+    }
+    if ( spcBattleCondition == 5 && battleFlag )
+    {
+        ChatMessageVictory();
+        battleFlag = 0;
+    }
 }
 #endif
 
