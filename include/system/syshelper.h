@@ -31,6 +31,9 @@ public:
 class ccChunkSearchResult
 {   // size 0x8
 public:
+    // inline constructor and destructor, as ccSubstSearchResult's (strdemo.cpp's Func_str0580 expands both)
+    ccChunkSearchResult( unsigned short tSize ) { tbl = 0; Reset( tSize ); }
+    ~ccChunkSearchResult() { if ( tbl ) { delete[] tbl; } }
     void Reset( unsigned short tSize );
     void SetTbl( ccChunkBasis *data );
 

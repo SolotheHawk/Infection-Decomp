@@ -446,10 +446,9 @@ public:
     // invented name: how many frames the reflection lasts before it fades
     void SetExecTime( int time ) { execTime = time; }
     void StartFadeOut() { flag = 2; }
-    // invented name: the layer the samples are drawn on. A pass-through
-    // accessor: only the load order of MakePacket's argument shows it, so the
-    // functions that expand Exec are MATCH-PENDING
-    ccLayer *Layer() { return layer; }
+    // draws the samples on a layer (inline: retail has no copy of it, but loads
+    // the layer first, as a helper's argument)
+    void MakePacket( ccLayer *l_layer ) { ccBufferSampling::MakePacket( l_layer ); }
     // flag 1: drawing, for execTime frames if it is set; 2: fading out
     void Exec()
     {
@@ -458,7 +457,7 @@ public:
         switch ( flag )
         {
         case 1:
-            MakePacket( Layer() );
+            MakePacket( layer );
             if ( !( ccs->ctrl & 1 ) )
             {
                 if ( execTime )
@@ -496,7 +495,7 @@ public:
                 a = 0;
             }
             color = ( color & 0xffffff ) + ( a << 24 );
-            MakePacket( Layer() );
+            MakePacket( layer );
             break;
         }
     }
@@ -787,25 +786,6 @@ inline ccObjPartCreate0580::ccObjPartCreate0580(
     birthNum2 = l_param->create.birthNum2;
     timeEnd = l_param->create.timeEnd;
 }
-
-// invented name: a chunk search's result that clears and frees itself
-// (ccSubstSearchResult in syshelper.h does; ccChunkSearchResult is declared
-// there without the pair)
-struct ccStrChunkSearch : public ccChunkSearchResult
-{
-    ccStrChunkSearch( unsigned short tSize )
-    {
-        tbl = 0;
-        Reset( tSize );
-    }
-    ~ccStrChunkSearch()
-    {
-        if ( tbl )
-        {
-            delete[] tbl;
-        }
-    }
-};
 
 // the effects a streamed demo draws over its scene
 struct ccStrEffectCtrl

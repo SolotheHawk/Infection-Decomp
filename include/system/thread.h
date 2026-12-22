@@ -17,6 +17,9 @@ public:
     void Breath( int cnt );
     // invented name: stores a thread parameter (acces.cpp; retail loads the value before the thread)
     void SetParam( int n, int v ) { param[n] = v; }
+    // invented name: a thread parameter, SetParam's counterpart (strdemo.cpp's demo threads; read directly, the
+    // stream they run on takes another register)
+    int GetParam( int n ) { return param[n]; }
     void GoThread( void (*func)(void *), int pri );
 
     void (*entry)(void *);                       // 0x00

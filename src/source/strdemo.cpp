@@ -65,7 +65,6 @@ static demoFuncTbl StreamDemoFuncTbl[23] = {
     { "", 0 },
 };
 
-// the scales of the three rocks of str0580
 // the heights of the characters, for the effect of a transfer
 static float charHeightTbl[18] = {
     160.0f, 190.0f, 190.0f, 190.0f, 185.0f, 220.0f, 180.0f, 180.0f, 210.0f,
@@ -240,6 +239,7 @@ static ccEventObjTbl eventObjTbl_0581[6] = {
 static float str0581Fog[2] = { 30000.0f, 50000.0f };
 
 
+// the scales of the three rocks of str0580
 static float rockScaleTbl[4] = { 0.2f, 0.4f, 1.0f, 1.0f };
 
 int eventMsg = -2;
@@ -308,9 +308,8 @@ static inline float ccRandMax( float max )
     return max * rand() / 2147483648.0f;
 }
 
-// invented name: the frames a stream still has to play. A pass-through
-// helper: only the order its two arguments are loaded in shows it, so the
-// functions that use it are MATCH-PENDING
+// invented name: the frames left from now to end (retail loads now first, as
+// a helper's arguments are evaluated)
 static inline unsigned int ccFramesLeft( unsigned int end, unsigned int now )
 {
     return end - now;
@@ -338,13 +337,6 @@ static inline void ccSetStreamFogSw( ccStream *ccs, char **names, int sw )
             ccSetObjFogSw( obj, sw );
         }
     }
-}
-
-// invented name: the stream a demo thread was started on. A pass-through
-// helper: only the register the stream is kept in shows it
-static inline ccStream *ccGetDemoStream( ccTscb *tscb )
-{
-    return (ccStream *)tscb->param[0];
 }
 
 // invented name: a random number under n, 0 if n is 0
@@ -533,7 +525,6 @@ int ccGetStreamDemoMsg()
 Func_str8000
 ================
 */
-#ifdef NON_MATCHING // 00184460 Func_str8000__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str8000( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -546,7 +537,7 @@ static void Func_str8000( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn;
     fd = ectrl->fd;
@@ -607,14 +598,12 @@ static void Func_str8000( ccTscb *tscb )
         tscb->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================
 Func_str8800
 ================
 */
-#ifdef NON_MATCHING // 00185170 Func_str8800__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str8800( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -627,7 +616,7 @@ static void Func_str8800( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn;
     fd = ectrl->fd;
@@ -685,14 +674,12 @@ static void Func_str8800( ccTscb *tscb )
         tscb->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================
 Func_str9001sub
 ================
 */
-#ifdef NON_MATCHING // 00185e30 Func_str9001sub__FUiP15ccStrEffectCtrlP8ccStream MATCH-PENDING: R17, pass-through helpers ccFramesLeft (byte exact)
 static void Func_str9001sub( unsigned int eventExNoteParam, ccStrEffectCtrl *ectrl, ccStream *ccs )
 {
     unsigned int tim;
@@ -735,14 +722,12 @@ static void Func_str9001sub( unsigned int eventExNoteParam, ccStrEffectCtrl *ect
         break;
     }
 }
-#endif
 
 /*
 ================
 Func_str9001
 ================
 */
-#ifdef NON_MATCHING // 00186210 Func_str9001__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str9001( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -754,7 +739,7 @@ static void Func_str9001( ccTscb *tscb )
     ccAnmNote *eventExNote;
     unsigned int eventExNoteParam;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn; // the debug info records these four; nothing reads them
     fd = ectrl->fd;
@@ -777,14 +762,13 @@ static void Func_str9001( ccTscb *tscb )
         tscb->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================
 Func_str9000
 ================
 */
-#ifdef NON_MATCHING // 00186af0 Func_str9000__FP6ccTscb OPEN: 42 of 1015 words, control flow: retail lays BossSkillName's one zeroing block before the test of the game's status (a goto in the constructor does; no plain condition found), and float loads out of order; also R17 pass-through helpers
+#ifdef NON_MATCHING // 00186af0 Func_str9000__FP6ccTscb OPEN: 42 of 1015 words, control flow: retail lays BossSkillName's one zeroing block before the test of the game's status (a goto in the constructor does; no plain condition found), and float loads out of order
 static void Func_str9000( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -798,7 +782,7 @@ static void Func_str9000( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     view = ccs->defaultLayer->view;
     view->SetFrame( 0.0f, 30.0f, 512.0f, 324.0f, 256.0f, 162.0f, 1.0f, 0.84375f );
     ccs->drawEnv->SetFog( 1500.0f, 12000.0f, 0.0f, 70.0f, 0x1e1e1e );
@@ -875,7 +859,6 @@ static void Func_str9000( ccTscb *tscb )
 Func_str7100
 ================
 */
-#ifdef NON_MATCHING // 00187ad0 Func_str7100__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str7100( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -888,7 +871,7 @@ static void Func_str7100( ccTscb *tscb )
     ccAnmNote *eventExNote;
     unsigned int eventExNoteParam;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     ccsnum = ccs->ccsName[4] - '0';
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn;
@@ -940,14 +923,13 @@ static void Func_str7100( ccTscb *tscb )
         tscb->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================
 Func_str0001
 ================
 */
-#ifdef NON_MATCHING // 001885d0 Func_str0001__FP6ccTscb OPEN: 23 of 850 words, register/schedule: the inlined ccBufferShade_sc::Exec has sd and i in each other's saved registers; also R17 pass-through helpers
+#ifdef NON_MATCHING // 001885d0 Func_str0001__FP6ccTscb OPEN: 23 of 850 words, register/schedule: the inlined ccBufferShade_sc::Exec has sd and i in each other's saved registers
 static void Func_str0001( ccTscb *tscb )
 {
     static float fogt[2] __attribute__( ( section( ".data" ) ) ) = { 7500.0f, 20000.0f };
@@ -966,7 +948,7 @@ static void Func_str0001( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     obj = (ccObj *)ccs->GetSubstAdrsF( "OBJ_se1_6flo1", 0 );
     obj->SetRenderState( CC_RENDER_STATE_TYPE( 1 ), 0 );
     ccSetStreamFogSw( ccs, fogOffObj, 0 );
@@ -1021,7 +1003,6 @@ static void Func_str0001( ccTscb *tscb )
 Func_str0150
 ================
 */
-#ifdef NON_MATCHING // 00189320 Func_str0150__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0150( ccTscb *tscb )
 {
     static char *fogObj0150[2] = { "OBJ_sfp7bac2", "" };
@@ -1032,7 +1013,7 @@ static void Func_str0150( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     if ( strEffLayer )
     {
         strEffLayer->view = ccs->defaultLayer->view;
@@ -1067,14 +1048,12 @@ static void Func_str0150( ccTscb *tscb )
         tscb->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================
 Func_str0300
 ================
 */
-#ifdef NON_MATCHING // 00189e10 Func_str0300__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0300( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1087,7 +1066,7 @@ static void Func_str0300( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn;
     fd = ectrl->fd;
@@ -1148,14 +1127,12 @@ static void Func_str0300( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================
 Func_str0240
 ================
 */
-#ifdef NON_MATCHING // 0018abb0 Func_str0240__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0240( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1170,7 +1147,7 @@ static void Func_str0240( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     // the debug info records it; nothing reads it
     kite = (ccObj *)ccs->GetSubstAdrsF( "OBJ_trall", 0 );
     if ( strEffLayer )
@@ -1212,14 +1189,12 @@ static void Func_str0240( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================
 Func_str0250
 ================
 */
-#ifdef NON_MATCHING // 0018b700 Func_str0250__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0250( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1232,7 +1207,7 @@ static void Func_str0250( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     if ( strEffLayer )
     {
         strEffLayer->view = ccs->defaultLayer->view;
@@ -1309,14 +1284,13 @@ static void Func_str0250( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================
 Func_str0570
 ================
 */
-#ifdef NON_MATCHING // 0018c780 Func_str0570__FP6ccTscb OPEN: 27 of 1047 words, register/schedule: sd and i of the inlined ccBufferShade_sc::Exec swapped, and one float load order (uninit set 9 fixes that one); also R17 pass-through helpers
+#ifdef NON_MATCHING // 0018c780 Func_str0570__FP6ccTscb OPEN: 27 of 1047 words, register/schedule: sd and i of the inlined ccBufferShade_sc::Exec swapped, and one float load order (uninit set 9 fixes that one)
 static void Func_str0570( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1329,7 +1303,7 @@ static void Func_str0570( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     if ( strEffLayer )
     {
         strEffLayer->view = ccs->defaultLayer->view;
@@ -1599,7 +1573,7 @@ void ccEffPart0580::Create( ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord
 Func_str0580
 ================
 */
-#ifdef NON_MATCHING // 0018e340 Func_str0580__FP6ccTscb OPEN: 102 of 2136 words, register/schedule: evobj and part, and sd and i of the inlined Exec, in each other's saved registers; argument order of GetChunkAdrs (the result's constructor belongs in syshelper.h) and of ccEffPart0580::Create; one float load order; also R17 pass-through helpers
+#ifdef NON_MATCHING // 0018e340 Func_str0580__FP6ccTscb OPEN: 98 of 2136 words, register/schedule: evobj and part, and sd and i of the inlined Exec, in each other's saved registers; argument order of ccEffPart0580::Create; one float load order
 static void Func_str0580( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1618,11 +1592,11 @@ static void Func_str0580( ccTscb *tscb )
     ccAnmNote *eventExNote;
     unsigned int eventExNoteParam;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     ccse = ccGetStreamCcs( "str0580e" );
     smeff = (ccEffChunk *)ccse->GetChunkAdrsF( "EFF_x001", 0 );
     {
-        ccStrChunkSearch res( 64 );
+        ccChunkSearchResult res( 64 );
         int i; // the chunks'
 
 
@@ -1774,7 +1748,7 @@ static void Func_str0580( ccTscb *tscb )
 Func_str0581
 ================
 */
-#ifdef NON_MATCHING // 001904a0 Func_str0581__FP6ccTscb OPEN: 30 of 1364 words, register/schedule: sd and i of the inlined ccBufferShade_sc::Exec swapped, one float load order, and the order of ccEffPart0580::Create's arguments; also R17 pass-through helpers
+#ifdef NON_MATCHING // 001904a0 Func_str0581__FP6ccTscb OPEN: 30 of 1364 words, register/schedule: sd and i of the inlined ccBufferShade_sc::Exec swapped, one float load order, and the order of ccEffPart0580::Create's arguments
 static void Func_str0581( ccTscb *tscb )
 {
     static char *fogOffObj[4] = {
@@ -1794,7 +1768,7 @@ static void Func_str0581( ccTscb *tscb )
     ccAnmNote *eventExNote;
     unsigned int eventExNoteParam;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     if ( strEffLayer )
     {
         strEffLayer->view = ccs->defaultLayer->view;
@@ -1927,7 +1901,6 @@ static void Func_str0581( ccTscb *tscb )
 Func_str0090
 ================
 */
-#ifdef NON_MATCHING // 001919f0 Func_str0090__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0090( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1939,7 +1912,7 @@ static void Func_str0090( ccTscb *tscb )
     ccAnmNote *eventExNote;
     unsigned int eventExNoteParam;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn; // the debug info records rn, fd and br; nothing reads them
     fd = ectrl->fd;
@@ -1970,14 +1943,12 @@ static void Func_str0090( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================
 Func_str0301
 ================
 */
-#ifdef NON_MATCHING // 001923b0 Func_str0301__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0301( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1987,7 +1958,7 @@ static void Func_str0301( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     if ( strEffLayer )
     {
         strEffLayer->view = ccs->defaultLayer->view;
@@ -2016,14 +1987,12 @@ static void Func_str0301( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================
 Func_str0350
 ================
 */
-#ifdef NON_MATCHING // 00192e80 Func_str0350__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0350( ccTscb *tscb )
 {
     static char *fogOffObj[2] = { "OBJ_sfp7bac2", "" };
@@ -2034,7 +2003,7 @@ static void Func_str0350( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     if ( strEffLayer )
     {
         strEffLayer->view = ccs->defaultLayer->view;
@@ -2062,14 +2031,12 @@ static void Func_str0350( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================
 Func_str0305
 ================
 */
-#ifdef NON_MATCHING // 001938d0 Func_str0305__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0305( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -2082,7 +2049,7 @@ static void Func_str0305( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     if ( strEffLayer )
     {
         strEffLayer->view = ccs->defaultLayer->view;
@@ -2121,14 +2088,12 @@ static void Func_str0305( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================
 Func_str0110
 ================
 */
-#ifdef NON_MATCHING // 00194410 Func_str0110__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0110( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -2140,7 +2105,7 @@ static void Func_str0110( ccTscb *tscb )
     ccAnmNote *eventExNote;
     unsigned int eventExNoteParam;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn;
     fd = ectrl->fd;
@@ -2200,14 +2165,12 @@ static void Func_str0110( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================
 Func_str0120
 ================
 */
-#ifdef NON_MATCHING // 001950b0 Func_str0120__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0120( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -2221,7 +2184,7 @@ static void Func_str0120( ccTscb *tscb )
     ccAnmNote *eventExNote;
     unsigned int eventExNoteParam;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     if ( strEffLayer )
     {
         strEffLayer->view = ccs->defaultLayer->view;
@@ -2307,14 +2270,12 @@ static void Func_str0120( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================
 Func_str0130
 ================
 */
-#ifdef NON_MATCHING // 001961c0 Func_str0130__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0130( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -2328,7 +2289,7 @@ static void Func_str0130( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     view = ccs->defaultLayer->view;
     view->SetFrame( 0.0f, 48.0f, 512.0f, 288.0f, 256.0f, 192.0f, 0.75f, 0.75f );
     ectrl = new ccStrEffectCtrl( ccs );
@@ -2357,14 +2318,12 @@ static void Func_str0130( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================
 Func_str0610
 ================
 */
-#ifdef NON_MATCHING // 00196c00 Func_str0610__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0610( ccTscb *tscb )
 {
     static char *fogObj0610[2] = { "OBJ_sfp7bac2", "" };
@@ -2376,7 +2335,7 @@ static void Func_str0610( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = ccGetDemoStream( tscb );
+    ccs = (ccStream *)tscb->GetParam( 0 );
     if ( strEffLayer )
     {
         strEffLayer->view = ccs->defaultLayer->view;
@@ -2424,7 +2383,6 @@ static void Func_str0610( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================
