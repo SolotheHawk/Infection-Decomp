@@ -346,7 +346,6 @@ void ROOTTOWN01::DrawBG()
 ROOTTOWN01::DrawObj
 ================
 */
-#ifdef NON_MATCHING // 004224c0 DrawObj__10ROOTTOWN01FPf
 void ROOTTOWN01::DrawObj( float *camPos )
 {
     int i;
@@ -379,25 +378,22 @@ void ROOTTOWN01::DrawObj( float *camPos )
             {
                 if ( i != 7 && i != 9 && i != 10 && i != 16 && i != 17 )
                 {
-                    if ( clip[2] )
+                    if ( !clip[2] )
                     {
-                        if ( i != 12 )
+                        if ( i == 11 && camPos[1] > 2000.0f )
                         {
-                            if ( i == 11 && camPos[1] > 2000.0f )
-                            {
-                                modelArray[29]->Draw();
-                            }
-                            else if ( i == 8 && camPos[1] > 2200.0f )
-                            {
-                                modelArray[30]->Draw();
-                            }
-                            else if ( i != 29 && i != 30 )
-                            {
-                                modelArray[i]->Draw();
-                            }
+                            modelArray[29]->Draw();
+                        }
+                        else if ( i == 8 && camPos[1] > 2200.0f )
+                        {
+                            modelArray[30]->Draw();
+                        }
+                        else if ( i != 29 && i != 30 )
+                        {
+                            modelArray[i]->Draw();
                         }
                     }
-                    else
+                    else if ( i != 12 )
                     {
                         if ( i == 11 && camPos[1] > 2000.0f )
                         {
@@ -437,14 +433,12 @@ void ROOTTOWN01::DrawObj( float *camPos )
     objTexGrp->UnlockBlt();
     objTexGrp->MakePacketLoadData( ccLayer::active );
 }
-#endif
 
 /*
 ================
 ROOTTOWN01::DrawObj2
 ================
 */
-#ifdef NON_MATCHING // 00422900 DrawObj2__10ROOTTOWN01FPf
 void ROOTTOWN01::DrawObj2( float *camPos )
 {
     int i;
@@ -471,16 +465,13 @@ void ROOTTOWN01::DrawObj2( float *camPos )
             }
             else
             {
-                if ( camPos[1] > 2600.0f && ( i == 12 || i == 25 || i == 26 ) )
+                if ( !( camPos[1] > 2600.0f && ( i == 12 || i == 25 || i == 26 ) ) )
                 {
-                }
-                else if ( camPos[0] < -3000.0f && camPos[1] < -3200.0f
-                          && ( i == 21 || i == 25 || i == 28 ) )
-                {
-                }
-                else
-                {
-                    modelArray[i]->Draw();
+                    if ( !( camPos[0] < -3000.0f && camPos[1] < -3200.0f
+                            && ( i == 21 || i == 25 || i == 28 ) ) )
+                    {
+                        modelArray[i]->Draw();
+                    }
                 }
             }
         }
@@ -498,7 +489,6 @@ void ROOTTOWN01::DrawObj2( float *camPos )
     objTexGrp2->UnlockBlt();
     objTexGrp2->MakePacketLoadData( ccLayer::active );
 }
-#endif
 
 /*
 ================
