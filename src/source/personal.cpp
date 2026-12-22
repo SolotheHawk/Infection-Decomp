@@ -18,6 +18,8 @@
 #include "source/evmng.h"
 #include <string.h>
 #include <stdlib.h>
+#include <math.h>
+#include "source/player.h"
 
 struct S;
 struct SP;
@@ -347,10 +349,22 @@ ccAI::DistanceToTarget
 #ifdef NON_MATCHING // 00582f50 DistanceToTarget__4ccAIFP6ccChar
 float ccAI::DistanceToTarget( ccChar *tt )
 {
-    float result;                            // $f20
-    float tp[4];                             // sp+80
-    float ap[4];                             // sp+64
-    // TODO
+    float result;
+    float ap[4];
+    float tp[4];
+
+    result = 100000.0f;
+    if ( ccCheckTarget( tt ) )
+    {
+        sceVu0CopyVector( ap, bodyPtr->posP );
+        sceVu0CopyVector( tp, tt->posP );
+        sceVu0SubVector( ap, tp, ap );
+        ap[2] = 0.0f;
+        ap[3] = 1.0f;
+        result = sqrtf( sceVu0InnerProduct( ap, ap ) ) -
+                 ( tt->GetBaseParam()->width + bodyPtr->GetBaseParam()->width );
+    }
+    return result;
 }
 #endif
 
@@ -362,9 +376,25 @@ ccAI::DirectionOfTarget
 #ifdef NON_MATCHING // 00583030 DirectionOfTarget__4ccAIFP6ccChar
 float ccAI::DirectionOfTarget( ccChar *tt )
 {
-    float tp[4];                             // sp+64
-    float ap[4];                             // sp+48
-    // TODO
+    float ap[4];
+    float tp[4];
+
+    sceVu0CopyVector( ap, bodyPtr->posP );
+    if ( !tt )
+    {
+        if ( targetPtr )
+        {
+            tt = targetPtr;
+        }
+        else
+        {
+            sceVu0CopyVector( ap, bodyPtr->dirc );
+            return ap[2];
+        }
+    }
+    sceVu0CopyVector( tp, tt->posP );
+    sceVu0SubVector( ap, tp, ap );
+    return atan2f( ap[0], -ap[1] );
 }
 #endif
 
@@ -376,9 +406,16 @@ ccAI::SetTargetPosDirc
 #ifdef NON_MATCHING // 005830f0 SetTargetPosDirc__4ccAIFPf
 void ccAI::SetTargetPosDirc( float *tp )
 {
-    float bp[4];                             // sp+48
-    float ap[4];                             // sp+32
-    // TODO
+    float ap[4];
+    float bp[4];
+
+    ccTransPosW2P( bp, tp );
+    sceVu0CopyVector( ap, bodyPtr->posP );
+    sceVu0SubVector( ap, bp, ap );
+    dircTg = atan2f( ap[0], -ap[1] );
+    sceVu0CopyVector( ap, bodyPtr->dirc );
+    ap[2] = dircTg;
+    sceVu0CopyVector( bodyPtr->dirc, ap );
 }
 #endif
 
@@ -390,9 +427,17 @@ ccAI::Greeting
 #ifdef NON_MATCHING // 00583190 Greeting__4ccAIFP6ccChari
 void ccAI::Greeting( ccChar *target, int  )
 {
-    float tp[4];                             // sp+48
-    float ap[4];                             // sp+32
-    // TODO
+    float ap[4];
+    float tp[4];
+
+    targetPtr = target;
+    talkFlag = 1;
+    sceVu0CopyVector( ap, bodyPtr->posP );
+    sceVu0CopyVector( tp, targetPtr->posP );
+    sceVu0SubVector( ap, tp, ap );
+    gDeg = RAD2DEG( atan2f( ap[0], -ap[1] ) );
+    ( (ccSpcChar *)bodyPtr )->moveFlag = 0;
+    ( (ccSpcChar *)bodyPtr )->runFlag = 0;
 }
 #endif
 
@@ -422,8 +467,22 @@ ccAI::SetRemoteCmd
 #ifdef NON_MATCHING // 005832e0 SetRemoteCmd__4ccAIFi
 void ccAI::SetRemoteCmd( int cmd )
 {
-    float dirc[4];                           // sp+32
-    // TODO
+    float dirc[4];
+
+    remoteCmd = cmd;
+    remoteFlag = 1;
+    if ( cmd == 0 )
+    {
+        sceVu0CopyVector( dirc, bodyPtr->dirc );
+        gDeg = RAD2DEG( dirc[2] );
+    }
+    else if ( cmd == 5 )
+    {
+        if ( !( (ccSpcChar *)bodyPtr )->partyFlag )
+        {
+            ( (ccSpcChar *)bodyPtr )->partyFlag = -2;
+        }
+    }
 }
 #endif
 
@@ -435,8 +494,20 @@ ccAI::SetGoalPos
 #ifdef NON_MATCHING // 005833a0 SetGoalPos__4ccAIFPfi
 void ccAI::SetGoalPos( float *v, int t )
 {
-    float pos[4];                            // sp+48
-    // TODO
+    float pos[4];
+
+    switch ( t )
+    {
+    case 0:
+        gPoint = -1;
+        break;
+    case 1:
+        sceVu0CopyVector( pos, bodyPtr->pos );
+        navi.RouteSearchByMap( pos, v );
+        gPoint = -2;
+        break;
+    }
+    sceVu0CopyVector( gPos, v );
 }
 #endif
 
@@ -2479,7 +2550,8 @@ void ccAI::ChatMessageDamage( int dmg )
             }
         }
     }
-    if ( bp->maxHP / 3 > bp->HP - dmg && !( CheckSkillMask() & 4 ) )
+    max = bp->maxHP;
+    if ( bp->HP - dmg < max / 3 && !( CheckSkillMask() & 4 ) )
     {
         if ( !ccAISys->GetMessageByType( 0x10000, sysMsg.id ) )
         {
@@ -2805,9 +2877,24 @@ ccAI::ChatMessagePresentOtherFellow
 #ifdef NON_MATCHING // 00591c10 ChatMessagePresentOtherFellow__4ccAIFP6ccChar
 void ccAI::ChatMessagePresentOtherFellow( ccChar *tp )
 {
-    float r[4];                              // sp+64
-    ccSpcChar *bp;                           // s0
-    // TODO
+    float r[4];
+    ccSpcChar *bp;
+
+    if ( !CheckTarget( tp ) )
+    {
+        return;
+    }
+    bp = (ccSpcChar *)bodyPtr;
+    if ( bp->partyFlag == 1 && ( rand() >> 3 ) & 1 )
+    {
+        ChatMessage( presentOtherFellowMessages[MessageIndex()], tp->base->name, 0, 0 );
+        if ( bp->CheckAction( 1 ) )
+        {
+            sceVu0CopyVector( r, bp->dirc );
+            r[2] = DirectionOfTarget( getPartyMenberChar( 0 ) );
+            sceVu0CopyVector( bp->dirc, r );
+        }
+    }
 }
 #endif
 
@@ -2836,9 +2923,19 @@ ccAI::ChatMessageOpenTrapBox
 #ifdef NON_MATCHING // 00591ec0 ChatMessageOpenTrapBox__4ccAIFv
 void ccAI::ChatMessageOpenTrapBox()
 {
-    float r[4];                              // sp+64
-    ccSpcChar *bp;                           // v0
-    // TODO
+    float r[4];
+    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+
+    if ( bp->partyFlag == 1 )
+    {
+        ChatMessage( openTrapBoxMessages[MessageIndex()], 0, 0, 0 );
+        if ( bp->CheckAction( 1 ) )
+        {
+            sceVu0CopyVector( r, bp->dirc );
+            r[2] = DirectionOfTarget( getPartyMenberChar( 0 ) );
+            sceVu0CopyVector( bp->dirc, r );
+        }
+    }
 }
 #endif
 
@@ -2980,12 +3077,38 @@ ccAI::ChatMessageWalkingTalk
 #ifdef NON_MATCHING // 00592900 ChatMessageWalkingTalk__4ccAIFv
 void ccAI::ChatMessageWalkingTalk()
 {
-    ccSpcChar *bp;                           // s2
-    int pn;                                  // s1
-    int mn;                                  // s2
-    int tt;                                  // v0
-    int i;                                   // s0
-    // TODO
+    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+    int pn;
+    int mn;
+    int tt;
+    int i = 0;
+
+    if ( bp->partyFlag == 1 )
+    {
+        pn = getPartyMenberNum();
+        mn = checkPartyMenberNum( bp->base->id );
+        if ( pn < 3 )
+        {
+            tt = 0;
+        }
+        else
+        {
+            while ( 1 )
+            {
+                tt = ( rand() >> 3 ) % pn;
+                if ( ++i >= 5 )
+                {
+                    tt = 0;
+                    break;
+                }
+                if ( tt != mn )
+                {
+                    break;
+                }
+            }
+        }
+        ChatMessage( walkingTalkMessages[MessageIndex()][( rand() >> 3 ) % 3], getPartyMenberChar( tt )->base->name, 0, 0 );
+    }
 }
 #endif
 
