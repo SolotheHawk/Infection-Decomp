@@ -1097,16 +1097,123 @@ ccAI::CureOnlyCharmConfusionOtherSPC
 #ifdef NON_MATCHING // 00584c50 CureOnlyCharmConfusionOtherSPC__4ccAIFv
 int ccAI::CureOnlyCharmConfusionOtherSPC()
 {
-    ccCondition *cd;                         // v0
-    ccSpcChar *tp;                           // s4
-    ccSpcChar *op;                           // s3
-    int iid;                                 // s6
-    int nm2;                                 // s2
-    int nm;                                  // s2
-    int r;                                   // s1
-    int i;                                   // s0
-    int c;                                   // v0
-    // TODO
+    int c = 0; // the debug info records it; nothing reads it
+    int i;
+    int r;
+    int nm;
+    int nm2;
+    int iid;
+    ccSpcChar *op;
+    ccSpcChar *tp;
+    ccCondition *cd;
+
+    if ( selfFlag )
+    {
+        return 0;
+    }
+    for ( i = 0; i < 3; i++ )
+    {
+        if ( bodyPtr->base->id != getPartyMenberID( i ) )
+        {
+            tp = (ccSpcChar *)getPartyMenberChar( i );
+            if ( tp && tp->partyFlag > 0 )
+            {
+                cd = &tp->condition;
+                if ( cd->dead == 0 || cd->dead == 5 )
+                {
+                    if ( cd->charm )
+                    {
+                        r = ccSkillRecoveryCheck( 159 );
+                    }
+                    else if ( cd->confusion )
+                    {
+                        r = ccSkillRecoveryCheck( 161 );
+                    }
+                    else
+                    {
+                        continue;
+                    }
+                    if ( r == 178 )
+                    {
+                        nm = 0x30000;
+                    }
+                    else if ( r == 179 )
+                    {
+                        nm = 0x40000;
+                    }
+                    else
+                    {
+                        continue;
+                    }
+                    if ( CheckSolution( nm, tp ) )
+                    {
+                        continue;
+                    }
+                    if ( CheckSkillList( r ) && ccSkillCostCheck( bodyPtr, r ) )
+                    {
+                        SysMsgFromMeToMe( nm, tp, 30, 0, 0 );
+                        if ( firstTime )
+                        {
+                            firstTime = 0;
+                        }
+                        return 1;
+                    }
+                    iid = SearchItemListBySkill( r );
+                    if ( iid != -1 )
+                    {
+                        if ( game->inBattle != 1 )
+                        {
+                            op = (ccSpcChar *)CheckSkillOtherSPC( r );
+                            if ( op && ( checkSkillOtherSPCFlag == -1 || ( rand() >> 3 ) & 1 ) )
+                            {
+                                nm2 = tp->CheckSysMsgID();
+                                if ( checkSkillOtherSPCFlag != -1 )
+                                {
+                                    if ( r == 178 )
+                                    {
+                                        nm2 |= 0x90000;
+                                    }
+                                    else if ( r == 179 )
+                                    {
+                                        nm2 |= 0xa0000;
+                                    }
+                                }
+                                else
+                                {
+                                    if ( r == 178 )
+                                    {
+                                        nm2 |= 0x30000;
+                                    }
+                                    else if ( r == 179 )
+                                    {
+                                        nm2 |= 0x40000;
+                                    }
+                                }
+                                ccAISysMsgSendP( nm2, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), op->CheckSysMsgID(), 0, 30,
+                                                 checkSkillOtherSPCFlag, 0 );
+                                continue;
+                            }
+                        }
+                        if ( r == 178 )
+                        {
+                            nm = 0x90000;
+                        }
+                        else if ( r == 179 )
+                        {
+                            nm = 0xa0000;
+                        }
+                        SysMsgFromMeToMe( nm, tp, 30, iid, 0 );
+                        if ( firstTime )
+                        {
+                            firstTime = 0;
+                        }
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -1139,16 +1246,93 @@ ccAI::CurePoisonSPC
 #ifdef NON_MATCHING // 00585450 CurePoisonSPC__4ccAIFv
 int ccAI::CurePoisonSPC()
 {
-    ccCondition *cd;                         // v0
-    ccSpcChar *tp;                           // s0
-    ccSpcChar *cp;                           // s4
-    ccSpcChar *op;                           // s2
-    int mhp;                                 // s3
-    int iid;                                 // s3
-    int sid;                                 // s2
-    int nm2;                                 // s0
-    int i;                                   // s2
-    // TODO
+    int i;
+    int nm2;
+    int sid;
+    int iid;
+    int mhp;
+    ccSpcChar *op;
+    ccSpcChar *cp;
+    ccSpcChar *tp;
+    ccCondition *cd;
+
+    mhp = 9999;
+    tp = 0;
+    if ( selfFlag )
+    {
+        tp = (ccSpcChar *)bodyPtr;
+        if ( !tp->condition.poison )
+        {
+            return 0;
+        }
+        if ( CheckSolution( 0x30000, tp ) )
+        {
+            return 0;
+        }
+    }
+    else
+    {
+        for ( i = 0; i < 3; i++ )
+        {
+            cp = (ccSpcChar *)getPartyMenberChar( i );
+            if ( cp && cp->partyFlag > 0 )
+            {
+                cd = &cp->condition;
+                if ( cd->dead == 0 || cd->dead == 5 )
+                {
+                    if ( cd->poison && !CheckSolution( 0x30000, cp ) && cp->HP < mhp )
+                    {
+                        mhp = cp->HP;
+                        tp = cp;
+                    }
+                }
+            }
+        }
+    }
+    if ( !tp )
+    {
+        return 0;
+    }
+    sid = ccSkillRecoveryCheck( 156 );
+    if ( CheckSkillList( sid ) && ccSkillCostCheck( bodyPtr, sid ) )
+    {
+        SysMsgFromMeToMe( 0x30000, tp, 30, 0, 0 );
+        if ( firstTime )
+        {
+            firstTime = 0;
+        }
+        return 1;
+    }
+    iid = SearchItemListBySkill( sid );
+    if ( iid == -1 )
+    {
+        return 0;
+    }
+    if ( !selfFlag && game->inBattle != 1 )
+    {
+        op = (ccSpcChar *)CheckSkillOtherSPC( sid );
+        if ( op && ( checkSkillOtherSPCFlag == -1 || ( rand() >> 3 ) & 1 ) )
+        {
+            nm2 = tp->CheckSysMsgID();
+            if ( checkSkillOtherSPCFlag != -1 )
+            {
+                nm2 |= 0x90000;
+            }
+            else
+            {
+                nm2 |= 0x30000;
+            }
+            ccAISysMsgSendP( nm2, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), op->CheckSysMsgID(), 0, 30,
+                             checkSkillOtherSPCFlag, 0 );
+            return 0;
+        }
+    }
+    SysMsgFromMeToMe( 0x90000, tp, 30, iid, 0 );
+    if ( firstTime )
+    {
+        firstTime = 0;
+    }
+    return 1;
 }
 #endif
 
