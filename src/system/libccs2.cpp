@@ -1,4 +1,4 @@
-// libccs2.cpp -- TODO: one-line purpose
+// libccs2.cpp -- reading ccs streams: the chunk and frame decoders (ccStream) and the animations (ccAnm)
 
 #include "system/libccs2.h"
 #include "system/system.h"
@@ -446,14 +446,6 @@ void ccStream::Decode_Bbox()
         ccSetBbox( chunk->bbox, s->minX, s->minY, s->minZ, s->maxX, s->maxY, s->maxZ );
     }
 }
-
-// the engine's VU1 drawing microprograms for decoded meshes (their addresses are VU offsets)
-extern "C" void mc03b_DrawModel0( void );
-extern "C" void mc03b_DrawModel1( void );
-extern "C" void mc03m_DrawModel0( void );
-extern "C" void mc03m_DrawModel1( void );
-// libvu0 (its place is include/sdk/libvu0.h)
-extern "C" void sceVu0ITOF4Vector( sceVu0FVECTOR v0, sceVu0IVECTOR v1 );
 
 // invented name: the words of the bone list part of a skinned mesh's transfer
 static inline int ccBoneBlockSize( int num )
@@ -3113,7 +3105,7 @@ void ccStream::DecodeF_ModelVertex()
         readBuff->ReadPadding( 4 );
     }
 done:
-    ;
+    return;
 }
 
 /*
@@ -3165,7 +3157,7 @@ void ccStream::DecodeF_ModelNormal()
         }
     }
 done:
-    ;
+    return;
 }
 
 /*

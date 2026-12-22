@@ -1,4 +1,4 @@
-// syslayer.cpp -- TODO: one-line purpose
+// syslayer.cpp -- the drawing layers (ccLayer): sort lists and the screen effects
 
 #include <stdlib.h>
 #include "system/syslayer.h"

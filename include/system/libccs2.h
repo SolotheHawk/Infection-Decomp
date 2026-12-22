@@ -606,4 +606,12 @@ static inline void ccSetEffClut( ccEff *eff, ccStream *ccsc, char const *name )
     eff->tex.clutChunk = (ccClutChunk *)ccsc->GetChunk( name );
 }
 
+// the engine's VU1 drawing microprograms for decoded meshes (their addresses are VU offsets)
+extern "C" void mc03b_DrawModel0( void );
+extern "C" void mc03b_DrawModel1( void );
+extern "C" void mc03m_DrawModel0( void );
+extern "C" void mc03m_DrawModel1( void );
+// libvu0 (its place is include/sdk/libvu0.h)
+extern "C" void sceVu0ITOF4Vector( sceVu0FVECTOR v0, sceVu0IVECTOR v1 );
+
 #endif // LIBCCS2_H
