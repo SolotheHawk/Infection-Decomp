@@ -23,6 +23,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+// invented name: sets the generator's position sync switch, as SetDistSW does
+// the distance one (retail loads the generator before the value)
+static inline void ccSetGSync( ccParticleGenerator *gp, int sw )
+{
+    gp->gSyncFlag = sw;
+}
+
 // invented name: the speed after a bounce, back at half the rate
 static inline float ccBounceSpeed( float speed )
 {
@@ -5452,7 +5459,6 @@ void ccDarkHandElement::Draw()
 ccDarkBallElement::ccDarkBallElement
 ================
 */
-#ifdef NON_MATCHING // 004f9160 __ct__17ccDarkBallElementFv OPEN: 20 of 264 words, register: the shared zero of the two bitfield stores and the generator pointer take a1 and a2 the other way round
 ccDarkBallElement::ccDarkBallElement()
 {
     ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
@@ -5468,7 +5474,7 @@ ccDarkBallElement::ccDarkBallElement()
     m_gpConv = new ccParticleGenerator( gen, ++ff, ff, 0, 0 );
     m_gpConv->SetPos( m_pos );
     m_gpConv->SetDistSW( 0 );
-    m_gpConv->gSyncFlag = 1;
+    ccSetGSync( m_gpConv, 1 );
     m_gpConv->SyncPos( m_pos );
     startParticleGenerator( m_gpConv );
     m_gpConv->SetPause( 1 );
@@ -5479,12 +5485,11 @@ ccDarkBallElement::ccDarkBallElement()
     m_gpStar->SetPos( m_pos );
     m_gpStar->SetDistSW( 0 );
     m_gpStar->pTexMod = texTbl[0];
-    m_gpStar->gSyncFlag = 1;
+    ccSetGSync( m_gpStar, 1 );
     m_gpStar->SyncPos( m_pos );
     startParticleGenerator( m_gpStar );
     m_gpStar->SetPause( 1 );
 }
-#endif
 
 /*
 ================
