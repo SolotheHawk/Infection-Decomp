@@ -2513,18 +2513,353 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
 }
 #endif
 
+inline void ccMenuCtrl::ChangeStatus( int n )
+{
+    if ( n == 88 )
+    {
+        if ( menuStatus == 0 )
+        {
+            menu = menuNext;
+            if ( menu != -1 )
+            {
+                menuStatus = 1;
+                reverseHead = 0;
+            }
+            else
+            {
+                if ( !forbid || forbidChatExcept )
+                {
+                    panelStatus = 1;
+                }
+                cmndTargetFix = 0;
+            }
+        }
+        menuWindow->InitCursol( 1 );
+        menuWindowPr->InitCursol( 1 );
+    }
+}
+
+// invented names: a thread's two deletion handlers and their objects
+static inline void ccSetThreadDelete( ccTscb *tscb, void ( *f )( void * ),
+                                      void *m )
+{
+    tscb->func = f;
+    tscb->tmng = m;
+}
+
+static inline void ccSetThreadDeleteI( ccTscb *tscb, void ( *f )( void * ),
+                                       void *m )
+{
+    tscb->funcI = f;
+    tscb->tmngI = m;
+}
+
 /*
 ================
 ccThMenu
 ================
 */
-#ifdef NON_MATCHING // 005280d0 ccThMenu__FPv
+#ifdef NON_MATCHING // 005280d0 ccThMenu__FPv OPEN: 4 of 463 words, register/schedule: the finished menu number sits in v1 where retail uses a1
 void ccThMenu( void *data )
 {
-    int n;                                   // v0
-    ccPlayer *pl;                            // v0
-    ccTscb *tsmMenu;                         // s0
-    // TODO
+    int n;
+    ccPlayer *pl;
+    ccTscb *tsmMenu;
+
+    tsmMenu = (ccTscb *)data;
+    tsmMenu->name = "MENU";
+    tsmMenu->mask |= 2;
+    ccMenu = new ccMenuCtrl;
+    ccSetThreadDelete( tsmMenu, ccThMenuDelete, ccMenu );
+    ccSetThreadDeleteI( tsmMenu, ccThMenuDeleteInstant, ccMenu );
+    do
+    {
+        tsmMenu->Breath( 1 );
+        pl = (ccPlayer *)ccPartyManager.memberChar[0];
+    } while ( !pl );
+    while ( 1 )
+    {
+        tsmMenu->Breath( 1 );
+        n = ccMenu->openReqNum;
+        if ( n >= 0 )
+        {
+            if ( n & 0x1000 )
+            {
+                ccMenu->OpenMenuNWD( n & 0xfff );
+            }
+            else
+            {
+                ccMenu->OpenMenu( n );
+            }
+        }
+        ccMenu->ChangeStatus( ccMenu->GetMenu() );
+        switch ( ccMenu->GetMenu() )
+        {
+        case -1:
+        case 88:
+            break;
+        case 0:
+        case 1:
+        case 2:
+            ccMenu->SystemMenu();
+            break;
+        case 3:
+            ccMenu->ChatMenu();
+            break;
+        case 4:
+            ccMenu->SkillMenu();
+            break;
+        case 5:
+            ccMenu->ItemMenu();
+            break;
+        case 6:
+            ccMenu->ImportantItemMenu();
+            break;
+        case 7:
+            ccMenu->ThrowItemMenu();
+            break;
+        case 31:
+            ccMenu->ItemStatusMenu();
+            break;
+        case 8:
+            ccMenu->StatusMenu();
+            break;
+        case 9:
+            ccMenu->PartyMenu();
+            break;
+        case 10:
+            ccMenu->GateoutMenu();
+            break;
+        case 11:
+            ccMenu->LogoutMenu();
+            break;
+        case 12:
+            ccMenu->SystemMenu();
+            break;
+        case 13:
+            ccMenu->ControllerMenu();
+            break;
+        case 14:
+            ccMenu->VibrationMenu();
+            break;
+        case 15:
+            ccMenu->ScreenMenu();
+            break;
+        case 16:
+            ccMenu->SoundMenu();
+            break;
+        case 17:
+            ccMenu->ResetMenu();
+            break;
+        case 18:
+            ccMenu->DataDrainDemoMenu();
+            break;
+        case 19:
+            ccMenu->VoiceMenu();
+            break;
+        case 20:
+            ccMenu->StrwinMenu();
+            break;
+        case 21:
+            ccMenu->SpcMenu();
+            break;
+        case 22:
+            ccMenu->PcMenu();
+            break;
+        case 23:
+            ccMenu->NpcMenu();
+            break;
+        case 24:
+            ccMenu->VenderMenu();
+            break;
+        case 25:
+            ccMenu->RecorderMenu();
+            break;
+        case 26:
+            ccMenu->FairyshopMenu();
+            break;
+        case 27:
+            ccMenu->BreederMenu();
+            break;
+        case 28:
+            ccMenu->GateMenu();
+            break;
+        case 29:
+            ccMenu->GetItemMenu();
+            break;
+        case 30:
+            ccMenu->ReplaceItemMenu();
+            break;
+        case 32:
+            ccMenu->ItemBoxMenu();
+            break;
+        case 33:
+            ccMenu->TrapBoxMenu();
+            break;
+        case 34:
+            ccMenu->ItemObjMenu();
+            break;
+        case 35:
+            ccMenu->TrapObjMenu();
+            break;
+        case 36:
+            ccMenu->SymbolMenu();
+            break;
+        case 37:
+            ccMenu->VirusMenu();
+            break;
+        case 38:
+            ccMenu->ItemIdolMenu();
+            break;
+        case 39:
+            ccMenu->TimeIdolMenu();
+            break;
+        case 40:
+            ccMenu->FountainMenu();
+            break;
+        case 41:
+            ccMenu->FountainMenu2();
+            break;
+        case 42:
+            ccMenu->FountainMenu3();
+            break;
+        case 43:
+            ccMenu->FoodMenu();
+            break;
+        case 44:
+            ccMenu->NorainuMenu();
+            break;
+        case 45:
+            ccMenu->OtonainuMenu();
+            break;
+        case 46:
+            ccMenu->InuMenu();
+            break;
+        case 47:
+            ccMenu->TalkMenu();
+            break;
+        case 48:
+            ccMenu->TradeMenu();
+            break;
+        case 49:
+            ccMenu->TradeSubMenu();
+            break;
+        case 50:
+            ccMenu->PresentMenu();
+            break;
+        case 51:
+            ccMenu->SellMenu();
+            break;
+        case 52:
+            ccMenu->BuyMenu();
+            break;
+        case 53:
+            ccMenu->RecordMenu();
+            break;
+        case 54:
+            ccMenu->ItemDepositMenu();
+            break;
+        case 55:
+            ccMenu->ItemDrawMenu();
+            break;
+        case 56:
+            ccMenu->BreedingMenu();
+            break;
+        case 57:
+            ccMenu->GtRandomMenu();
+            break;
+        case 58:
+            ccMenu->GtNewMenu();
+            break;
+        case 59:
+            ccMenu->GtListMenu();
+            break;
+        case 60:
+            ccMenu->GtRecordMenu();
+            break;
+        case 61:
+            ccMenu->GtTownMenu();
+            break;
+        case 62:
+            ccMenu->GtHackMenu();
+            break;
+        case 63:
+            ccMenu->EquipmentMenu();
+            break;
+        case 64:
+            ccMenu->EquipStatusMenu();
+            break;
+        case 65:
+            ccMenu->TargetMenu();
+            break;
+        case 66:
+            ccMenu->DataDrainMenu();
+            break;
+        case 67:
+            ccMenu->DataDrainSubMenu();
+            break;
+        case 74:
+            ccMenu->StreamMenu();
+            break;
+        case 68:
+            ccMenu->PartyInMenu();
+            break;
+        case 69:
+            ccMenu->PartyOutMenu();
+            break;
+        case 70:
+            ccMenu->PartyDisbandMenu();
+            break;
+        case 71:
+            ccMenu->ChatMenu1();
+            break;
+        case 72:
+            ccMenu->ChatMenu2();
+            break;
+        case 73:
+            ccMenu->ChatMenu3();
+            break;
+        case 75:
+            ccMenu->PersonalMenuT();
+            break;
+        case 76:
+            ccMenu->PartyMenuT();
+            break;
+        case 77:
+            ccMenu->PartyInMenuT();
+            break;
+        case 78:
+            ccMenu->GateMenuT();
+            break;
+        case 79:
+            ccMenu->GtNewMenuT();
+            break;
+        case 80:
+            ccMenu->PersonalMenuTS();
+            break;
+        case 81:
+            ccMenu->SkillMenuT();
+            break;
+        case 82:
+            ccMenu->TargetMenuT();
+            break;
+        case 83:
+            ccMenu->ChatMenuT();
+            break;
+        case 84:
+            ccMenu->ItemBoxMenuT();
+        case 85:
+            ccMenu->ItemBoxMenuT();
+            break;
+        case 86:
+            ccMenu->TransFieldMenu();
+            break;
+        case 87:
+            ccMenu->AreaInfoMenu();
+            break;
+        }
+        ccMenu->Disp();
+    }
 }
 #endif
 

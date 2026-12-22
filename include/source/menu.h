@@ -44,6 +44,19 @@ public:
     void ItemDepositMenuDisp();
     void SystemMenu();
     void TradeMenuDisp();
+    // invented names: the menu shown, 88 while another one is being changed
+    // to, and the step that finishes a change
+    int GetMenu()
+    {
+        int n = menu;
+
+        if ( n != menuNext )
+        {
+            n = 88;
+        }
+        return n;
+    }
+    void ChangeStatus( int n );
     void ChangeMenu();
     void ChangeMenu( int m );
     void ImportantItemMenu();
