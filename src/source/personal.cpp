@@ -1317,7 +1317,7 @@ int ccAI::ActInTown()
             {
                 TownNavigator( tp, mp, 1 );
             }
-            if ( MoveP2P( mp, naviMapPtr[navi.route[navi.landmark]].pos, 1 ) < 50.0f )
+            if ( MoveP2P( mp, naviMapPtr[GetRoutePoint( navi.landmark )].pos, 1 ) < 50.0f )
             {
                 navi.landmark++;
                 if ( navi.step <= navi.landmark )

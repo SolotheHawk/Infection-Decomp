@@ -252,7 +252,8 @@ public:
     // (both GetMessageByType callers load it unsigned)
     unsigned short GetEntryID() { return sysMsg.id; }
     // invented name: inline accessor for a point of the navigation route
-    // (ActInTown forms the index before it is added to the object)
+    // (ActInTown reads both its current and its last point; retail forms the
+    // index before it is added to the object)
     unsigned char GetRoutePoint( int n ) { return navi.route[n]; }
     // invented name: retail's inline arms-range test (ccFellow::CheckNote);
     // a distance of -1 means "use the stored target distance"
