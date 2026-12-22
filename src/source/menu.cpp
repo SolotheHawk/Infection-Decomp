@@ -316,37 +316,35 @@ void ccMenuCtrl::SkillDisp( float x, float y, short *sklist )
 ccMenuCtrl::BeffDisp
 ================
 */
-#ifdef NON_MATCHING // 00525150 BeffDisp__10ccMenuCtrlFffP11ccConditionP11ccCondition
 void ccMenuCtrl::BeffDisp( float x, float y, ccCondition *cono, ccCondition *con )
 {
-    ccBattleEffect *befop;
-    ccBattleEffect befo;
-    ccBattleEffect *befp;
     ccBattleEffect bef;
+    ccBattleEffect *befp;
+    ccBattleEffect befo;
+    ccBattleEffect *befop;
 
-    befop = 0;
     befp = 0;
+    befop = 0;
     if ( cono )
     {
+        befop = &befo;
         befo.drainHP = cono->drainHP;
         befo.drainSP = cono->drainSP;
         befo.critical = cono->critical;
         befo.dying = cono->dying;
         befo.invincible = cono->invincible;
-        befop = &befo;
     }
     if ( con )
     {
+        befp = &bef;
         bef.drainHP = con->drainHP;
         bef.drainSP = con->drainSP;
         bef.critical = con->critical;
         bef.dying = con->dying;
         bef.invincible = con->invincible;
-        befp = &bef;
     }
     BeffDisp( x, y, befop, befp );
 }
-#endif
 
 /*
 ================
@@ -419,12 +417,11 @@ void ccMenuCtrl::OpenMenuNWD( int t )
 ccMenuCtrl::CloseMenu
 ================
 */
-#ifdef NON_MATCHING // 00525e20 CloseMenu__10ccMenuCtrlFv
 void ccMenuCtrl::CloseMenu()
 {
     menuNext = -1;
     menuStatus = 3;
-    mapStatus = 3;
+    bgStatus = 3;
     if ( still == 1 )
     {
         ccWakeAllThread();
@@ -439,18 +436,16 @@ void ccMenuCtrl::CloseMenu()
     }
     firstTime = 0;
 }
-#endif
 
 /*
 ================
 ccMenuCtrl::CloseMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00525ec0 CloseMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::CloseMenuDisp()
 {
     menuStatus = 3;
-    mapStatus = 3;
+    bgStatus = 3;
     panelStatus = 1;
     panelAlpha = -24;
     if ( still == 1 )
@@ -466,7 +461,6 @@ void ccMenuCtrl::CloseMenuDisp()
         ccBreathThread( 1 );
     }
 }
-#endif
 
 /*
 ================
@@ -503,16 +497,14 @@ void ccMenuCtrl::ChangeMenu( int m )
 ccMenuCtrl::CheckMenuType
 ================
 */
-#ifdef NON_MATCHING // 00526150 CheckMenuType__10ccMenuCtrlFv
 int ccMenuCtrl::CheckMenuType()
 {
-    if ( menu == menuNext )
+    if ( menu != menuNext )
     {
         return 'X';
     }
-    return 'X';
+    return menu;
 }
-#endif
 
 /*
 ================
@@ -3439,20 +3431,20 @@ int ccGetParamColor( int n0, int n1 )
 ccGetNowMaxColor
 ================
 */
-#ifdef NON_MATCHING // 0056a9f0 ccGetNowMaxColor__Fii
 int ccGetNowMaxColor( int n, int m )
 {
     int col;
 
-    if ( n * 100 / m < 20 )
+    n = n * 100 / m;
+    if ( n < 20 )
     {
         col = 2;
     }
-    else if ( n * 100 / m < 40 )
+    else if ( n < 40 )
     {
         col = 23;
     }
-    else if ( n * 100 / m < 60 )
+    else if ( n < 60 )
     {
         col = 6;
     }
@@ -3462,7 +3454,6 @@ int ccGetNowMaxColor( int n, int m )
     }
     return col;
 }
-#endif
 
 /*
 ================
