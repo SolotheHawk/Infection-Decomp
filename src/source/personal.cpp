@@ -2872,15 +2872,15 @@ int ccAI::ChatCommandFulfilCheck()
             goto deny;
         }
         if ( chatCmdNew == 13 )
-    {
+        {
             if ( !CheckSkillList2( 0, 224 ) )
             {
                 ChatMessageCanNot();
                 goto deny;
             }
-    }
-    else if ( chatCmdNew == 14 )
-    {
+        }
+        else if ( chatCmdNew == 14 )
+        {
             if ( !CheckSkillList2( 1, 224 ) && !SearchItemListByMagicAttack() )
             {
                 ChatMessageCanNot();
@@ -2888,7 +2888,7 @@ int ccAI::ChatCommandFulfilCheck()
             }
         }
         if ( chatCmdNew == 0 )
-    {
+        {
             if ( !CheckSkillList2( 0, 224 ) && !CheckSkillList2( 1, 224 ) )
             {
                 ChatMessageCanNot();
@@ -3303,17 +3303,6 @@ int ccAI::CureSPC( ccChar *target, int sid )
 
 /*
 ================
-SpcID
-================
-*/
-// invented name: the party member's number, as the short it is
-static inline short SpcID( ccChar *cp )
-{
-    return cp->base->id;
-}
-
-/*
-================
 ccAI::CureOtherSPC
 ================
 */
@@ -3335,7 +3324,7 @@ int ccAI::CureOtherSPC( int sid )
     }
     for ( i = 0; i < 3; i++ )
     {
-        if ( getPartyMenberID( i ) != SpcID( bodyPtr ) )
+        if ( getPartyMenberID( i ) != bodyPtr->GetID() )
         {
             tp = (ccSpcChar *)getPartyMenberChar( i );
             if ( tp && tp->partyFlag > 0 )
@@ -3462,7 +3451,7 @@ int ccAI::CureOnlyCharmConfusionOtherSPC()
     }
     for ( i = 0; i < 3; i++ )
     {
-        if ( getPartyMenberID( i ) != SpcID( bodyPtr ) )
+        if ( getPartyMenberID( i ) != bodyPtr->GetID() )
         {
             tp = (ccSpcChar *)getPartyMenberChar( i );
             if ( tp && tp->partyFlag > 0 )
@@ -3589,7 +3578,7 @@ int ccAI::CureOnlyParalysisSleepOtherSPC()
     }
     for ( i = 0; i < 3; i++ )
     {
-        if ( getPartyMenberID( i ) != SpcID( bodyPtr ) )
+        if ( getPartyMenberID( i ) != bodyPtr->GetID() )
         {
             tp = (ccSpcChar *)getPartyMenberChar( i );
             if ( tp && tp->partyFlag > 0 )
@@ -4910,6 +4899,8 @@ int ccAI::CheckHealParty( int flag )
                     m3 |= 1;
                 }
             }
+            // 150 to 154 as one unsigned test: retail subtracts 150 and compares
+            // below 5, which two comparisons do not give
             else if ( (unsigned int)( sl[i] - 150 ) <= 4 || sl[i] == 155 )
             {
                 if ( ccSkillCostCheck( bodyPtr, sl[i] ) )
@@ -6332,7 +6323,6 @@ void ccAI::SysMsgWithdrawal()
 ccAI::ReadSysMsg
 ================
 */
-#ifdef NON_MATCHING // 0058aeb0 ReadSysMsg__4ccAIFv OPEN: 4 of 983 words, register/schedule: the dead fellow's name and HP against maxHP / 3 load in another order; matches with inline ccChar::GetName() and GetMaxHP() in common.h
 int ccAI::ReadSysMsg()
 {
     ccAISysMsg *m;
@@ -6435,7 +6425,7 @@ int ccAI::ReadSysMsg()
                     }
                     else
                     {
-                        ChatMessageDeadOtherFellow( ( (ccChar *)m->pointer )->GetBaseParam()->name );
+                        ChatMessageDeadOtherFellow( ( (ccChar *)m->pointer )->GetName() );
                     }
                     break;
                 case 13:
@@ -6518,7 +6508,7 @@ int ccAI::ReadSysMsg()
                     }
                     break;
                 case 22:
-                    if ( bodyPtr->maxHP / 3 > bodyPtr->GetHP() && !( CheckSkillMask() & 4 ) )
+                    if ( bodyPtr->GetHP() < bodyPtr->GetMaxHP() / 3 && !( CheckSkillMask() & 4 ) )
                     {
                         if ( ( (ccFellow *)bodyPtr )->GetGhostFlag() == 0 )
                         {
@@ -6729,7 +6719,6 @@ int ccAI::ReadSysMsg()
     }
     return result;
 }
-#endif
 
 /*
 ================
@@ -7494,7 +7483,7 @@ int ccAI::ChatCommandExecute()
 ccAI::ChatMessageAttackTarget
 ================
 */
-#ifdef NON_MATCHING // 0058d7b0 ChatMessageAttackTarget__4ccAIFP6ccChar OPEN: 9 of 291 words, register/schedule: name arguments load in another order (6 words with inline GetName, GetMaxHP, GetLevel, GetHP in common.h)
+#ifdef NON_MATCHING // 0058d7b0 ChatMessageAttackTarget__4ccAIFP6ccChar OPEN: 6 of 291 words, register/schedule: the skill count loop takes other registers (its counter in a1, retail v1)
 int ccAI::ChatMessageAttackTarget( ccChar *tp )
 {
     int result = 0;
@@ -7542,12 +7531,12 @@ int ccAI::ChatMessageAttackTarget( ccChar *tp )
         }
         if ( ( rand() >> 3 ) % 3 )
         {
-            if ( tp->base->level - bp->base->level > 2 )
+            if ( tp->GetLevel() - bp->GetLevel() > 2 )
             {
                 ChatMessage( timidMessages[MessageIndex()][( rand() >> 3 ) % 3], 0, 0, 0 );
                 result = 1;
             }
-            else if ( tp->base->level - bp->base->level < -2 )
+            else if ( tp->GetLevel() - bp->GetLevel() < -2 )
             {
                 ChatMessage( bullMessages[MessageIndex()][( rand() >> 3 ) % 3], 0, 0, 0 );
                 result = 2;
@@ -7891,7 +7880,6 @@ void ccAI::ChatMessageVictory()
 ccAI::ChatMessageNeutral
 ================
 */
-#ifdef NON_MATCHING // 0058ec30 ChatMessageNeutral__4ccAIFv OPEN: 12 of 530 words, register/schedule: HP against maxHP / 3, the level test and the name arguments load in another order (4 words with inline GetName, GetMaxHP, GetLevel in common.h)
 void ccAI::ChatMessageNeutral()
 {
     ccSpcChar *bp;
@@ -7910,7 +7898,7 @@ void ccAI::ChatMessageNeutral()
     bp = (ccSpcChar *)bodyPtr;
     if ( !game->inBattle && bp->partyFlag == 1 )
     {
-        if ( bp->GetHP() < bp->maxHP / 3 && !( CheckSkillMask() & 4 ) )
+        if ( bp->GetHP() < bp->GetMaxHP() / 3 && !( CheckSkillMask() & 4 ) )
         {
             if ( !ccAISys->GetMessageByType( 0x10000, GetEntryID() ) )
             {
@@ -7951,9 +7939,9 @@ void ccAI::ChatMessageNeutral()
                     talk11:
                         tp = (ccSpcChar *)getPartyMenberChar( n );
                     }
-                    if ( bp->base->level + 1 < tp->base->level )
+                    if ( tp->GetLevel() > bp->GetLevel() + 1 )
                     {
-                        ChatMessageFellowIsHighLevel( tp->base->name );
+                        ChatMessageFellowIsHighLevel( tp->GetName() );
                         if ( bp->CheckAction( 1 ) )
                         {
                             float r[4];
@@ -7996,7 +7984,7 @@ void ccAI::ChatMessageNeutral()
                     tep = ccGetEquipParam( ( (ccSpcParam *)tp->personality )->job, ( (ccSpcParam *)tp->personality )->equipment.weapon )->price;
                     if ( mep < tep )
                     {
-                        ChatMessageBetterWeapon( tp->base->name );
+                        ChatMessageBetterWeapon( tp->GetName() );
                         if ( bp->CheckAction( 1 ) )
                         {
                             float r[4];
@@ -8009,7 +7997,7 @@ void ccAI::ChatMessageNeutral()
                     }
                     else if ( tep < mep )
                     {
-                        ChatMessageWorseWeaponMessages( tp->base->name );
+                        ChatMessageWorseWeaponMessages( tp->GetName() );
                         if ( bp->CheckAction( 1 ) )
                         {
                             float r[4];
@@ -8040,7 +8028,6 @@ void ccAI::ChatMessageNeutral()
         }
     }
 }
-#endif
 
 /*
 ================
@@ -10095,7 +10082,7 @@ int ccAI::ResurrectSPC()
     }
     for ( i = 0; i < getPartyMenberNum(); i++ )
     {
-        if ( getPartyMenberID( i ) != SpcID( bodyPtr ) )
+        if ( getPartyMenberID( i ) != bodyPtr->GetID() )
         {
             tp = (ccSpcChar *)getPartyMenberChar( i );
             if ( tp )

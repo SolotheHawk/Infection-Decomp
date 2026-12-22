@@ -293,10 +293,9 @@ public:
     ccAIEntry * entry[5];                        // 0x30c
     ccAI * entryAI[5];                           // 0x320
 
-    // invented names: retail records no locals in the free functions that
-    // walk the entry table, so the walk was a member's
-    // invented names: the entry lookups SendMessage expands (retail records no
-    // counter for them)
+    // invented names, down to DeleteEntry and GetEntryChar: retail records no
+    // locals in the free functions that walk these tables, so the walks were
+    // members'. The first two are the entry lookups SendMessage expands
     ccAI *GetEntryAI( int id )
     {
         int i;

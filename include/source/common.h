@@ -69,6 +69,12 @@ public:
     // invented name: the hit points left (ccBoss::SelectTarget keeps the
     // short it returns without extending it again)
     short GetHP() { return HP; }
+    // invented names: inline accessors (the party AI's functions load through
+    // them: ReadSysMsg, CureOtherSPC, ResurrectSPC)
+    short GetMaxHP() { return maxHP; }
+    char *GetName() { return base->name; }
+    short GetID() { return base->id; }
+    short GetLevel() { return base->level; }
     // invented name: the skill points left (ccSkill::ConditionModifySystem reads them
     // before it looks up the skill's cost)
     short GetSP() { return SP; }
