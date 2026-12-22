@@ -98,6 +98,7 @@ public:
     void ChangeDungeonClut( ccAnm *anm );
     void DoorSe( float *pos );
     int GetRoomNumber( float *p );
+    void AddGimPos( float *p, float *dirc, int room, int kind );
 
     int code;                                    // 0x00
     int level;                                   // 0x04

@@ -16,6 +16,7 @@
 #include "system/sprite.h"
 #include "system/system.h"
 #include "source/world_man.h"
+#include <math.h>
 #include <string.h>
 #include "source/sdmng.h"
 #include "source/effect.h"
@@ -1007,29 +1008,278 @@ void DUNGEON::MakeRoom( int idx, FOOT *foot, ROOM_INFO *info, int num )
     }
 }
 
+// invented name: fills the first free gimmick place
+inline void DUNGEON::AddGimPos( float *p, float *dirc, int room, int kind )
+{
+    int i;
+
+    for ( i = 0; i < 750; i++ )
+    {
+        if ( gimPos[i].type == -1 )
+        {
+            break;
+        }
+    }
+    sceVu0CopyVector( gimPos[i].pos, p );
+    sceVu0CopyVector( gimPos[i].dirc, dirc );
+    gimPos[i].floor = level;
+    gimPos[i].room = room;
+    gimPos[i].type = kind;
+}
+
+// invented name: the heading of a matrix's x axis, as a rotation vector
+static inline void GetMatrixDirc( float *dirc, float (*m)[4] )
+{
+    float mat[4][4];
+    float v[4];
+    float angle;
+
+    sceVu0CopyMatrix( mat, m );
+    v[0] = 1.0f;
+    sceVu0ApplyMatrix( v, mat, v );
+    angle = atan2f( v[1], v[0] );
+    dirc[0] = 0.0f;
+    dirc[1] = 0.0f;
+    dirc[2] = angle;
+    dirc[3] = 0.0f;
+}
+
 /*
 ================
 DUNGEON::SetAllGim
 ================
 */
-#ifdef NON_MATCHING // 005bb340 SetAllGim__7DUNGEONFi
+#ifdef NON_MATCHING // 005bb340 SetAllGim__7DUNGEONFi OPEN: 1489 of 1562 words, size/frame: ours holds idx*4, idx*16, &p[2] and &result.num in s4-s8 across the eight searches, retail recomputes them (frame 768, ours 848)
 void DUNGEON::SetAllGim( int idx )
 {
-    float ofs[4];                            // sp+240
-    // ccSubstSearchResult result4;             // sp+760
-    // ccSubstSearchResult result3;             // sp+752
-    // ccSubstSearchResult result2;             // sp+744
-    // ccSubstSearchResult result;              // sp+736
-    ccCoord *coord;                          // s3
-    float m[4][4];                           // sp+176
-    float dirc[4];                           // sp+160
-    float tmp2[4];                           // sp+144
-    float tmp[4];                            // sp+128
-    float circlePos[4];                      // sp+112
-    float p[4];                              // sp+96
-    float rot[4];                            // sp+80
-    int i;                                   // s2
-    // TODO
+    int i;
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float circlePos[4];
+    float tmp[4];
+    float tmp2[4];
+    float dirc[4];
+    float m[4][4];
+    ccCoord *coord;
+    ccSubstSearchResult result( 64 );
+    ccSubstSearchResult result2( 64 );
+    ccSubstSearchResult result3( 64 );
+    ccSubstSearchResult result4( 64 );
+    float ofs[4];
+
+    rot[0] = rot[1] = 0.0f;
+    rot[2] = rotate[level][idx];
+    rot[3] = 1.0f;
+    result.num = 0;
+    room[level][idx]->GetSubstAdrs( "OBJ_0ppi*", &result );
+    p[0] = pos[level][idx][0];
+    p[1] = pos[level][idx][1];
+    p[2] = 0.0f;
+    for ( i = 0; i < result.num; i++ )
+    {
+        coord = (ccCoord *)result.tbl[i].adrs;
+        coord->SetLWMatrix();
+        coord->GetWorldPos( circlePos );
+        tmp[0] = 0.0f;
+        tmp[1] = -150.0f;
+        tmp[2] = 0.0f;
+        tmp[3] = 1.0f;
+        sceVu0ApplyMatrix( tmp, coord->lwMatrix, tmp );
+        sceVu0SubVector( tmp2, tmp, circlePos );
+        dirc[0] = 0.0f;
+        dirc[1] = 0.0f;
+        dirc[2] = atan2( tmp2[0], -1.0f * tmp2[1] );
+        dirc[3] = 0.0f;
+        if ( CheckEntryItemBox( level, idx ) == 1 )
+        {
+            AddGimPos( circlePos, dirc, idx, 0 );
+        }
+    }
+    rot[0] = rot[1] = 0.0f;
+    rot[2] = rotate[level][idx];
+    rot[3] = 1.0f;
+    result2.num = 0;
+    room[level][idx]->GetSubstAdrs( "OBJ_0ppm*", &result2 );
+    p[0] = pos[level][idx][0];
+    p[1] = pos[level][idx][1];
+    p[2] = 0.0f;
+    for ( i = 0; i < result2.num; i++ )
+    {
+        coord = (ccCoord *)result2.tbl[i].adrs;
+        coord->SetLWMatrix();
+        coord->GetWorldPos( circlePos );
+        tmp[0] = 0.0f;
+        tmp[1] = -150.0f;
+        tmp[2] = 0.0f;
+        tmp[3] = 1.0f;
+        sceVu0ApplyMatrix( tmp, coord->lwMatrix, tmp );
+        sceVu0SubVector( tmp2, tmp, circlePos );
+        dirc[0] = 0.0f;
+        dirc[1] = 0.0f;
+        dirc[2] = atan2f( tmp2[0], tmp2[1] );
+        dirc[2] = atan2f( tmp[0], tmp[1] );
+        dirc[3] = 0.0f;
+        if ( CheckEntryCircle( level, idx ) == 1 )
+        {
+            AddGimPos( circlePos, dirc, idx, 1 );
+        }
+    }
+    rot[0] = rot[1] = 0.0f;
+    rot[2] = rotate[level][idx];
+    rot[3] = 1.0f;
+    result3.num = 0;
+    room[level][idx]->GetSubstAdrs( "OBJ_0ppg", &result3 );
+    p[0] = pos[level][idx][0];
+    p[1] = pos[level][idx][1];
+    p[2] = 0.0f;
+    for ( i = 0; i < result3.num; i++ )
+    {
+        coord = (ccCoord *)result3.tbl[i].adrs;
+        coord->SetLWMatrix();
+        coord->GetWorldPos( circlePos );
+        sceVu0CopyMatrix( m, coord->lwMatrix );
+        m[3][0] = 0.0f;
+        m[3][1] = 0.0f;
+        m[3][2] = 0.0f;
+        GetMatrixDirc( dirc, m );
+        AddGimPos( circlePos, dirc, idx, 2 );
+    }
+    rot[0] = rot[1] = 0.0f;
+    rot[2] = rotate[level][idx];
+    rot[3] = 1.0f;
+    result3.num = 0;
+    room[level][idx]->GetSubstAdrs( "OBJ_o_fountain_l0_", &result3 );
+    p[0] = pos[level][idx][0];
+    p[1] = pos[level][idx][1];
+    p[2] = 0.0f;
+    for ( i = 0; i < result3.num; i++ )
+    {
+        coord = (ccCoord *)result3.tbl[i].adrs;
+        coord->SetLWMatrix();
+        coord->GetWorldPos( circlePos );
+        sceVu0CopyMatrix( m, coord->lwMatrix );
+        m[3][0] = 0.0f;
+        m[3][1] = 0.0f;
+        m[3][2] = 0.0f;
+        GetMatrixDirc( dirc, m );
+        AddGimPos( circlePos, dirc, idx, 2 );
+    }
+    rot[0] = rot[1] = 0.0f;
+    rot[2] = rotate[level][idx];
+    rot[3] = 1.0f;
+    result4.num = 0;
+    room[level][idx]->GetSubstAdrs( "OBJ_0ps0*", &result4 );
+    p[0] = pos[level][idx][0];
+    p[1] = pos[level][idx][1];
+    p[2] = 0.0f;
+    for ( i = 0; i < result4.num; i++ )
+    {
+        ofs[0] = 0.0f;
+        ofs[1] = -400.0f;
+        ofs[2] = 0.0f;
+        ofs[3] = 0.0f;
+        coord = (ccCoord *)result4.tbl[i].adrs;
+        coord->SetLWMatrix();
+        coord->GetWorldPos( circlePos );
+        sceVu0ApplyMatrix( ofs, coord->lwMatrix, ofs );
+        sceVu0AddVector( circlePos, ofs, circlePos );
+        sceVu0CopyMatrix( m, coord->lwMatrix );
+        m[3][0] = 0.0f;
+        m[3][1] = 0.0f;
+        m[3][2] = 0.0f;
+        GetMatrixDirc( dirc, m );
+        if ( fieldrand( 100 ) > 30 )
+        {
+            AddGimPos( circlePos, dirc, idx, 3 );
+        }
+    }
+    rot[0] = rot[1] = 0.0f;
+    rot[2] = rotate[level][idx];
+    rot[3] = 1.0f;
+    result4.num = 0;
+    room[level][idx]->GetSubstAdrs( "OBJ_0ps1*", &result4 );
+    p[0] = pos[level][idx][0];
+    p[1] = pos[level][idx][1];
+    p[2] = 0.0f;
+    for ( i = 0; i < result4.num; i++ )
+    {
+        ofs[0] = -200.0f;
+        ofs[1] = -100.0f;
+        ofs[2] = 150.0f;
+        ofs[3] = 0.0f;
+        coord = (ccCoord *)result4.tbl[i].adrs;
+        coord->SetLWMatrix();
+        coord->GetWorldPos( circlePos );
+        sceVu0ApplyMatrix( ofs, coord->lwMatrix, ofs );
+        sceVu0AddVector( circlePos, ofs, circlePos );
+        sceVu0CopyMatrix( m, coord->lwMatrix );
+        m[3][0] = 0.0f;
+        m[3][1] = 0.0f;
+        m[3][2] = 0.0f;
+        GetMatrixDirc( dirc, m );
+        if ( fieldrand( 100 ) > 30 )
+        {
+            AddGimPos( circlePos, dirc, idx, 4 );
+        }
+    }
+    rot[0] = rot[1] = 0.0f;
+    rot[2] = rotate[level][idx];
+    rot[3] = 1.0f;
+    result4.num = 0;
+    room[level][idx]->GetSubstAdrs( "OBJ_0ps2*", &result4 );
+    p[0] = pos[level][idx][0];
+    p[1] = pos[level][idx][1];
+    p[2] = 0.0f;
+    for ( i = 0; i < result4.num; i++ )
+    {
+        ofs[0] = 0.0f;
+        ofs[1] = 0.0f;
+        ofs[2] = 150.0f;
+        ofs[3] = 0.0f;
+        coord = (ccCoord *)result4.tbl[i].adrs;
+        coord->SetLWMatrix();
+        coord->GetWorldPos( circlePos );
+        sceVu0ApplyMatrix( ofs, coord->lwMatrix, ofs );
+        sceVu0AddVector( circlePos, ofs, circlePos );
+        sceVu0CopyMatrix( m, coord->lwMatrix );
+        m[3][0] = 0.0f;
+        m[3][1] = 0.0f;
+        m[3][2] = 0.0f;
+        GetMatrixDirc( dirc, m );
+        if ( fieldrand( 100 ) > 30 )
+        {
+            AddGimPos( circlePos, dirc, idx, 5 );
+        }
+    }
+    rot[0] = rot[1] = 0.0f;
+    rot[2] = rotate[level][idx];
+    rot[3] = 1.0f;
+    result4.num = 0;
+    room[level][idx]->GetSubstAdrs( "OBJ_0ps3*", &result4 );
+    p[0] = pos[level][idx][0];
+    p[1] = pos[level][idx][1];
+    p[2] = 0.0f;
+    for ( i = 0; i < result4.num; i++ )
+    {
+        ofs[0] = 0.0f;
+        ofs[1] = -150.0f;
+        ofs[2] = 0.0f;
+        ofs[3] = 0.0f;
+        coord = (ccCoord *)result4.tbl[i].adrs;
+        coord->SetLWMatrix();
+        coord->GetWorldPos( circlePos );
+        sceVu0ApplyMatrix( ofs, coord->lwMatrix, ofs );
+        sceVu0AddVector( circlePos, ofs, circlePos );
+        sceVu0CopyMatrix( m, coord->lwMatrix );
+        m[3][0] = 0.0f;
+        m[3][1] = 0.0f;
+        m[3][2] = 0.0f;
+        GetMatrixDirc( dirc, m );
+        if ( fieldrand( 100 ) > 30 )
+        {
+            AddGimPos( circlePos, dirc, idx, 6 );
+        }
+    }
 }
 #endif
 
