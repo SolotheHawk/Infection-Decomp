@@ -2230,20 +2230,169 @@ void DUNGEON::EntryObject( ccCoord *coord, int lvl, int idx, char *name, int num
 DUNGEON::SetObject
 ================
 */
-#ifdef NON_MATCHING // 005c70c0 SetObject__7DUNGEONFii
 void DUNGEON::SetObject( int lvl, int idx )
 {
-    ccCoord *coord;                          // s2
-    // ccSubstSearchResult result;              // sp+312
-    float m[4][4];                           // sp+240
-    float rot[4];                            // sp+224
-    float dmy[4];                            // sp+208
-    float p[4];                              // sp+192
-    int k;                                   // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int k;
+    float p[4];
+    float dmy[4];
+    float rot[4];
+    float m[4][4];
+    ccSubstSearchResult result( 64 );
+    ccCoord *coord;
+
+    if ( type == 8 || type == 9 )
+    {
+        k = 0;
+        result.num = 0;
+        room[level][idx]->GetSubstAdrs( "OBJ_0ps0*", &result );
+        for ( i = 0; i < result.num; i++ )
+        {
+            coord = (ccCoord *)result.tbl[i].adrs;
+            EntryObject( coord, lvl, idx, "CMP_o_statue_l2_", k );
+            k++;
+        }
+        result.num = 0;
+        room[level][idx]->GetSubstAdrs( "OBJ_0ps1*", &result );
+        for ( i = 0; i < result.num; i++ )
+        {
+            coord = (ccCoord *)result.tbl[i].adrs;
+            EntryObject( coord, lvl, idx, "CMP_o_statue_l3_", k );
+            k++;
+        }
+        result.num = 0;
+        room[level][idx]->GetSubstAdrs( "OBJ_0ps2*", &result );
+        for ( i = 0; i < result.num; i++ )
+        {
+            coord = (ccCoord *)result.tbl[i].adrs;
+            EntryObject( coord, lvl, idx, "CMP_o_flower_l2_", k );
+            k++;
+        }
+        result.num = 0;
+        room[level][idx]->GetSubstAdrs( "OBJ_0ps3*", &result );
+        for ( i = 0; i < result.num; i++ )
+        {
+            coord = (ccCoord *)result.tbl[i].adrs;
+            EntryObject( coord, lvl, idx, "CMP_o_flower_l3_", k );
+            k++;
+        }
+        result.num = 0;
+        room[level][idx]->GetSubstAdrs( "OBJ_0ps4*", &result );
+        for ( i = 0; i < result.num; i++ )
+        {
+            coord = (ccCoord *)result.tbl[i].adrs;
+            switch ( fieldrand( 4 ) )
+            {
+            case 0:
+                EntryObject( coord, lvl, idx, "CMP_o_statue_l0_", k );
+                break;
+            case 1:
+                EntryObject( coord, lvl, idx, "CMP_o_statue_l1_", k );
+                break;
+            case 2:
+                EntryObject( coord, lvl, idx, "CMP_o_flower_l0_", k );
+                break;
+            case 3:
+                EntryObject( coord, lvl, idx, "CMP_o_flower_l1_", k );
+                break;
+            }
+            k++;
+        }
+    }
+    if ( type != 3 && type != 7 )
+    {
+        return;
+    }
+    for ( i = 0; i < 10; i++ )
+    {
+        delete anmobj[i];
+        anmobj[i] = 0;
+    }
+    k = 0;
+    room[lvl][idx]->GetSubstAdrs( "OBJ_0paw0*", &result );
+    p[0] = pos[lvl][idx][0];
+    p[1] = pos[lvl][idx][1];
+    p[2] = 0.0f;
+    for ( i = 0; i < result.num; i++ )
+    {
+        coord = (ccCoord *)result.tbl[i].adrs;
+        if ( !anmobj[k] )
+        {
+            anmobj[k] = new ccAnm;
+            anmobj[k]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd5aw0_a" ), 0 );
+            anmobj[k]->Animate();
+            p[0] = pos[lvl][idx][0];
+            p[1] = pos[lvl][idx][1];
+            p[2] = 0.0f;
+            rot[0] = 0.0f;
+            rot[1] = 0.0f;
+            rot[2] = rotate[lvl][idx];
+            sceVu0CopyVector( dmy, coord->matrix[3] );
+            sceVu0CopyMatrix( m, coord->matrix );
+            sceVu0RotMatrix( m, m, rot );
+            sceVu0TransMatrix( m, m, p );
+            sceVu0CopyMatrix( anmobj[i]->matrix, m ); // indexed by i, not k: so in retail
+            anmobj[k]->matCalcSW = 1;
+            anmobj[k]->HitEnable( 1 );
+            anmobj[k]->SetHitMatrix();
+            if ( worldman->clutType == 3 )
+            {
+                ChangeFieldClut( anmobj[k] );
+            }
+            if ( worldman->clutType == 4 )
+            {
+                ChangeFieldClut( anmobj[k] );
+            }
+        }
+        k++;
+        if ( k == 10 )
+        {
+            return;
+        }
+    }
+    result.num = 0;
+    room[lvl][idx]->GetSubstAdrs( "OBJ_0paw1*", &result );
+    p[0] = pos[lvl][idx][0];
+    p[1] = pos[lvl][idx][1];
+    p[2] = 0.0f;
+    for ( i = 0; i < result.num; i++ )
+    {
+        coord = (ccCoord *)result.tbl[i].adrs;
+        if ( !anmobj[k] )
+        {
+            anmobj[k] = new ccAnm;
+            anmobj[k]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd5aw1_a" ), 0 );
+            anmobj[k]->Animate();
+            p[0] = pos[lvl][idx][0];
+            p[1] = pos[lvl][idx][1];
+            p[2] = 0.0f;
+            rot[0] = 0.0f;
+            rot[1] = 0.0f;
+            rot[2] = rotate[lvl][idx];
+            sceVu0CopyVector( dmy, coord->matrix[3] );
+            sceVu0CopyMatrix( m, coord->matrix );
+            sceVu0RotMatrix( m, m, rot );
+            sceVu0TransMatrix( m, m, p );
+            sceVu0CopyMatrix( anmobj[i]->matrix, m ); // indexed by i, not k: so in retail
+            anmobj[k]->matCalcSW = 1;
+            anmobj[k]->HitEnable( 1 );
+            anmobj[k]->SetHitMatrix();
+            if ( worldman->clutType == 3 )
+            {
+                ChangeFieldClut( anmobj[k] );
+            }
+            if ( worldman->clutType == 4 )
+            {
+                ChangeFieldClut( anmobj[k] );
+            }
+        }
+        k++;
+        if ( k == 10 )
+        {
+            return;
+        }
+    }
 }
-#endif
 
 /*
 ================
