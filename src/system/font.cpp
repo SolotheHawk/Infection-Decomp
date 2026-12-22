@@ -436,30 +436,309 @@ void ccKanji::Extract( char *str )
 ccKanji::Disp
 ================
 */
-#ifdef NON_MATCHING // 0015e380 Disp__7ccKanjiFPciff
-void ccKanji::Disp( char *str, int c, float , float  )
+void ccKanji::Disp( char *str, int c, float, float )
 {
-    int alpha;                               // v0
-    char ch;                                 // sp+192
-    int afi;                                 // s5
-    int aflp;                                // s7
-    int f;                                   // s4
-    int cs;                                  // sp+176
-    int cm;                                  // s3
-    int cn;                                  // s6
-    float dxo;                               // sp+352
-    int x;                                   // fp
-    int v;                                   // s2
-    int u;                                   // sp+160
-    unsigned int code;                       // a0
-    char *name;                              // v0
-    // char *name;                              // v0 (listed again: an inner block's local of the same name)
-    int ixn;                                 // a2
-    int ix;                                  // a1
-    char strn[82];                           // sp+256
-    // TODO
+    unsigned long col[2];    // the first vertex colour, restored at the end
+    char strn[82];
+    int ix;
+    int ixn;
+    unsigned int code;
+    int u;
+    int cs;
+    char ch;
+    int v;
+    int x;
+    float dxo;               // the debug info records it; nothing reads it
+    int cn;
+    int cm;
+    int f;
+    int aflp;
+    int afi;
+    int alpha;
+
+    if ( c == 0 )
+    {
+        return;
+    }
+    ix = 0;
+    ixn = 0;
+    while ( str[ix] )
+    {
+        if ( str[ix] == '#' && str[ix + 1] == '0' )
+        {
+            char *name = saveData->plName;
+
+            while ( *name )
+            {
+                strn[ixn++] = *name++;
+            }
+            ix += 2;
+        }
+        else if ( str[ix] == '#' && str[ix + 1] == '1' )
+        {
+            char *name = saveData->plRealName;
+
+            while ( *name )
+            {
+                strn[ixn++] = *name++;
+            }
+            ix += 2;
+        }
+        else if ( str[ix] == '#' || str[ix] == '%' )
+        {
+            strn[ixn] = str[ix];
+            strn[ixn + 1] = str[ix + 1];
+            ix += 2;
+            ixn += 2;
+        }
+        else if ( str[ix] >= 32 && str[ix] < 128 )
+        {
+            strn[ixn] = str[ix];
+            ix++;
+            ixn++;
+        }
+        else
+        {
+            code = ccGetExtendedCode( (unsigned char)str[ix] << 8 | (unsigned char)str[ix + 1] );
+            if ( (unsigned char)( code >> 8 ) == '%' )
+            {
+                strn[ixn] = code >> 8;
+                strn[ixn + 1] = code;
+                ix += 2;
+                ixn += 2;
+            }
+            else
+            {
+                strn[ixn] = '_';
+                ix++;
+                ixn++;
+            }
+        }
+    }
+    strn[ixn] = 0;
+    str = strn;
+    Extract( str );
+    if ( c < 0 || clm < c )
+    {
+        c = clm;
+    }
+    if ( kt == 0 || kt == 1 )
+    {
+        u = 8;
+        v = 16;
+        x = v;
+    }
+    else
+    {
+        u = 12;
+        v = 20;
+        x = 10;
+    }
+    cn = 0;
+    cm = 0;
+    cs = 0;
+    f = 0;
+    aflp = 0;
+    afi = 0;
+    col[0] = color[0][0];
+    col[1] = color[0][1];
+    ch = 0;
+    while ( 1 )
+    {
+        if ( *str == 0 || cn >= c )
+        {
+            f |= 2;
+            if ( cm )
+            {
+                f |= 1;
+            }
+        }
+        else if ( *str == '#' )
+        {
+            ch = str[1];
+            if ( cm )
+            {
+                f |= 1;
+            }
+            str += 2;
+        }
+        else if ( *str == '%' )
+        {
+            if ( str[1] >= '0' && str[1] <= '9' )
+            {
+                afi += u;
+                if ( kt == 2 )
+                {
+                    afi -= englishFontOfsL[str[1] - '0' + 95];
+                }
+                else if ( kt == 0 )
+                {
+                    afi -= englishFontOfsS[str[1] - '0' + 95];
+                }
+            }
+            else if ( str[1] >= 'A' && str[1] <= 'Z' )
+            {
+                afi += u;
+                if ( kt == 2 )
+                {
+                    afi -= englishFontOfsL[str[1] - 'A' + 105];
+                }
+                else if ( kt == 0 )
+                {
+                    afi -= englishFontOfsS[str[1] - 'A' + 105];
+                }
+            }
+            else if ( str[1] == '%' )
+            {
+                afi += u;
+                if ( kt == 2 )
+                {
+                    afi -= englishFontOfsL[str[1] - ' '];
+                }
+                else if ( kt == 0 )
+                {
+                    afi -= englishFontOfsS[str[1] - ' '];
+                }
+            }
+            else if ( str[1] == '#' )
+            {
+                afi += u;
+                if ( kt == 2 )
+                {
+                    afi -= englishFontOfsL[str[1] - ' '];
+                }
+                else if ( kt == 0 )
+                {
+                    afi -= englishFontOfsS[str[1] - ' '];
+                }
+            }
+            else
+            {
+                str += 2;
+                continue;
+            }
+            str += 2;
+            cn++;
+            cm++;
+            if ( cs + cm >= x )
+            {
+                f |= 1;
+            }
+        }
+        else if ( *str >= 32 && *str < 128 )
+        {
+            cn++;
+            cm++;
+            if ( cs + cm >= x )
+            {
+                f |= 1;
+            }
+            afi += u;
+            if ( kt == 2 )
+            {
+                afi -= englishFontOfsL[*str - ' '];
+            }
+            else if ( kt == 0 )
+            {
+                afi -= englishFontOfsS[*str - ' '];
+            }
+            str++;
+        }
+        else
+        {
+            cn++;
+            cm++;
+            if ( cs + cm >= x )
+            {
+                f |= 1;
+            }
+            afi += u;
+            if ( kt == 2 )
+            {
+                afi -= englishFontOfsL['_' - ' '];
+            }
+            else if ( kt == 0 )
+            {
+                afi -= englishFontOfsS['_' - ' '];
+            }
+            str++;
+        }
+        if ( f & 1 )
+        {
+            if ( kt == 2 )
+            {
+                SetSpriteDrawSize( this, afi, v );
+                SetSpriteSrcSize( this, afi - 1, v );
+                SetSpriteUV( this, aflp << 4, v * ( ( cn - 1 ) / x ) );
+                aflp += afi;
+                afi = 0;
+            }
+            else if ( kt == 0 )
+            {
+                SetSpriteDrawSize( this, afi - 1, v );
+                SetSpriteSrcSize( this, afi, v );
+                SetSpriteUV( this, aflp << 4, v * ( ( cn - 1 ) / x ) );
+                aflp += afi;
+                afi = 0;
+            }
+            else
+            {
+                sx = afi;
+                su = afi;
+                sy = v;
+                sv = v;
+                SetSpriteUV( this, aflp << 4, v * ( ( cn - 1 ) / x ) );
+                aflp += afi;
+                afi = 0;
+            }
+            MakePacket( 0, 1 );
+            if ( kt == 0 )
+            {
+                SetSpritePos( this, dx + 1.0f, dy );
+            }
+            f &= ~1;
+            cs += cm;
+            if ( cs >= x )
+            {
+                cs = 0;
+                aflp = 0;
+            }
+            cm = 0;
+        }
+        if ( f & 2 )
+        {
+            break;
+        }
+        if ( ch )
+        {
+            alpha = ( color[0][1] >> 32 ) & 0xff;
+            switch ( ch )
+            {
+            case 'W':
+                color[0][0] = col[0];
+                color[0][1] = col[1];
+                break;
+            case 'R':
+                SetSpriteColor( this, 18 );
+                break;
+            case 'G':
+                SetSpriteColor( this, 20 );
+                break;
+            case 'B':
+                SetSpriteColor( this, 17 );
+                break;
+            case 'Y':
+                SetSpriteColor( this, 6 );
+                break;
+            }
+            color[0][1] = ( color[0][1] & 0xff ) | ( (unsigned long)alpha << 32 );
+            ch = 0;
+        }
+    }
+    color[0][0] = col[0];
+    color[0][1] = col[1];
+    SendPacket();
 }
-#endif
 
 /*
 ================
@@ -515,7 +794,6 @@ void ccKanjiStrcat( char *s0, char *s1, int m )
     char str[51];
     char *s2;
     int i;
-    char *name;
     unsigned int code;
 
     s2 = str;
@@ -534,7 +812,8 @@ void ccKanjiStrcat( char *s0, char *s1, int m )
         }
         if ( *s1 == '#' && s1[1] == '0' )
         {
-            name = saveData->plName;
+            char *name = saveData->plName;
+
             while ( i < m && *name )
             {
                 *s2++ = *name++;
@@ -545,7 +824,8 @@ void ccKanjiStrcat( char *s0, char *s1, int m )
         }
         if ( *s1 == '#' && s1[1] == '1' )
         {
-            name = saveData->plRealName;
+            char *name = saveData->plRealName;
+
             while ( i < m && *name )
             {
                 *s2++ = *name++;
@@ -612,7 +892,6 @@ ccKanjiStrlen
 int ccKanjiStrlen( char *m )
 {
     unsigned int code;
-    char *name;
     int i;
 
     i = 0;
@@ -626,12 +905,14 @@ int ccKanjiStrlen( char *m )
         {
             if ( m[1] == '0' )
             {
-                name = saveData->plName;
+                char *name = saveData->plName;
+
                 i += ccKanjiStrlen( name );
             }
             else if ( m[1] == '1' )
             {
-                name = saveData->plRealName;
+                char *name = saveData->plRealName;
+
                 i += ccKanjiStrlen( name );
             }
             m += 2;
@@ -688,7 +969,6 @@ ccKanjiStrWidth
 int ccKanjiStrWidth( char *m, int kt )
 {
     unsigned int code;
-    char *name;
     int i;
 
     i = 0;
@@ -702,12 +982,14 @@ int ccKanjiStrWidth( char *m, int kt )
         {
             if ( m[1] == '0' )
             {
-                name = saveData->plName;
+                char *name = saveData->plName;
+
                 i += ccKanjiStrWidth( name, kt );
             }
             else if ( m[1] == '1' )
             {
-                name = saveData->plRealName;
+                char *name = saveData->plRealName;
+
                 i += ccKanjiStrWidth( name, kt );
             }
             m += 2;
@@ -881,7 +1163,6 @@ char *ccKanjiStrSeparate( char *m, int n )
 dec2sjis
 ================
 */
-#ifdef NON_MATCHING // 0015f8e0 dec2sjis__FiPcii
 char *dec2sjis( int num, char *sj, int clm, int ctrl )
 {
     char n[16];
@@ -910,7 +1191,7 @@ char *dec2sjis( int num, char *sj, int clm, int ctrl )
                 *sj++ = n[i] + '0';
                 ctrl = 2;
             }
-            else if ( ( ctrl == 0 && i == 15 ) || ( n[i] == 0 && i == 15 ) )
+            else if ( ( ctrl == 0 && i == 15 ) || ( !n[i] && i == 15 ) )
             {
                 *sj++ = '0';
             }
@@ -923,7 +1204,6 @@ char *dec2sjis( int num, char *sj, int clm, int ctrl )
     *sj = 0;
     return ret;
 }
-#endif
 
 /*
 ================
