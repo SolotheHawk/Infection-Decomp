@@ -11449,22 +11449,19 @@ void ccMenuCtrl::GtNewMenuDisp()
 ccMenuCtrl::GtListMenu
 ================
 */
-#ifdef NON_MATCHING // 005624a0 GtListMenu__10ccMenuCtrlFv OPEN: 3 of 732 words, register/schedule: the gate list's indexed address goes to a0, retail keeps it in v1
 void ccMenuCtrl::GtListMenu()
 {
-    ccSpcChar *spc;                          // v0
-    short gateList[64];                      // sp+64
-    int i;                                   // v0
-    ccMenuList *ml;                          // s0
-
+    ccSpcChar *spc;
+    short gateList[64];
+    int i;
+    ccMenuList *ml;
     ml = &menuList[menu];
     ml->my = 0;
     for ( i = 0; i < 64; i++ )
     {
-        short code = ccGetGateOrder( saveData, game->server )[i];
-        if ( code >= 0 )
+        if ( ccGetGateOrder( saveData, game->server )[i] >= 0 )
         {
-            gateList[ml->my] = code;
+            gateList[ml->my] = ccGetGateOrder( saveData, game->server )[i];
             ml->my++;
         }
     }
@@ -11674,7 +11671,6 @@ void ccMenuCtrl::GtListMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
