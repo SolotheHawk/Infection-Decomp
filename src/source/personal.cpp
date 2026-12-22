@@ -1363,8 +1363,26 @@ ccAISystem::ccAISystem
 #ifdef NON_MATCHING // 0058bee0 __ct__10ccAISystemFv
 ccAISystem::ccAISystem()
 {
-    int i;                                   // a1
-    // TODO
+    int i;
+
+    time = 0;
+    entryNum = 0;
+    nextID = 0;
+    historyTop = 0;
+    ocarinaUseFlag = 0;
+    for ( i = 0; i < 16; i++ )
+    {
+        msgBuff[i].state = 0;
+        msgBuff[i].name = -1;
+    }
+    for ( i = 0; i < 16; i++ )
+    {
+        msgHistory[i].name = -1;
+    }
+    for ( i = 0; i < 5; i++ )
+    {
+        entry[i] = 0;
+    }
 }
 #endif
 
@@ -1376,9 +1394,40 @@ ccAISystem::AddEntry
 #ifdef NON_MATCHING // 0058bfa0 AddEntry__10ccAISystemFP4ccAIP9ccAIEntry
 int ccAISystem::AddEntry( ccAI *a, ccAIEntry *p )
 {
-    int j;                                   // t0
-    int i;                                   // a3
-    // TODO
+    int i;
+    int j;
+
+    if ( entryNum >= 5 )
+    {
+        return -1;
+    }
+    for ( i = 0; i < 5; i++ )
+    {
+        if ( entry[i] == 0 )
+        {
+            break;
+        }
+    }
+retry:
+    for ( j = 0; j < 5; j++ )
+    {
+        if ( entry[j] && entry[j]->id == nextID )
+        {
+            nextID++;
+            nextID &= 0x7fff;
+            goto retry;
+        }
+    }
+    entry[i] = p;
+    p->id = nextID;
+    p->msgMax = 10;
+    p->msgNum = 0;
+    p->msgTop = 0;
+    p->msgTail = 0;
+    entryAI[i] = a;
+    nextID++;
+    entryNum++;
+    return entry[i]->id;
 }
 #endif
 
@@ -1404,10 +1453,47 @@ ccAISystem::SearchHistoryMessage
 #ifdef NON_MATCHING // 0058c470 SearchHistoryMessage__10ccAISystemFUii
 ccAISysMsg *ccAISystem::SearchHistoryMessage( unsigned int n, int t )
 {
-    unsigned int e;                          // t0
-    int c;                                   // a3
-    int i;                                   // a2
-    // TODO
+    int i;
+    int c;
+    unsigned int e;
+
+    if ( t == -1 )
+    {
+        for ( i = 0; i < 16; i++ )
+        {
+            if ( msgHistory[i].name == n )
+            {
+                return &msgHistory[i];
+            }
+        }
+    }
+    else
+    {
+        e = time - t;
+        i = historyTop - 1;
+        if ( i < 0 )
+        {
+            i = 15;
+        }
+        c = 0;
+        while ( msgHistory[i].deliveryTime >= e )
+        {
+            if ( msgHistory[i].name == n )
+            {
+                return &msgHistory[i];
+            }
+            i--;
+            if ( i < 0 )
+            {
+                i = 15;
+            }
+            if ( ++c >= 16 )
+            {
+                break;
+            }
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -1419,10 +1505,47 @@ ccAISystem::SearchHistoryMessageP
 #ifdef NON_MATCHING // 0058c560 SearchHistoryMessageP__10ccAISystemFUiiiPv
 ccAISysMsg *ccAISystem::SearchHistoryMessageP( unsigned int n, int p, int t, void *ptr )
 {
-    unsigned int e;                          // t2
-    int c;                                   // t1
-    int i;                                   // a3
-    // TODO
+    int i;
+    int c;
+    unsigned int e;
+
+    if ( t == -1 )
+    {
+        for ( i = 0; i < 16; i++ )
+        {
+            if ( msgHistory[i].name == n && msgHistory[i].param == p && ( ptr == 0 || msgHistory[i].pointer == ptr ) )
+            {
+                return &msgHistory[i];
+            }
+        }
+    }
+    else
+    {
+        e = time - t;
+        i = historyTop - 1;
+        if ( i < 0 )
+        {
+            i = 15;
+        }
+        c = 0;
+        while ( msgHistory[i].deliveryTime >= e )
+        {
+            if ( msgHistory[i].name == n && msgHistory[i].param == p && ( ptr == 0 || msgHistory[i].pointer == ptr ) )
+            {
+                return &msgHistory[i];
+            }
+            i--;
+            if ( i < 0 )
+            {
+                i = 15;
+            }
+            if ( ++c >= 16 )
+            {
+                break;
+            }
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -1450,9 +1573,18 @@ ccAISystem::DeleteDelayMessage
 #ifdef NON_MATCHING // 0058c7b0 DeleteDelayMessage__10ccAISystemFUiUsUs
 int ccAISystem::DeleteDelayMessage( unsigned int n, unsigned short s, unsigned short r )
 {
-    int num;                                 // v0
-    int i;                                   // t1
-    // TODO
+    int num = 0;
+    int i;
+
+    for ( i = 0; i < 16; i++ )
+    {
+        if ( msgBuff[i].state && msgBuff[i].name == n && ( s == 0xffff || msgBuff[i].sender == s ) && ( r == 0xffff || msgBuff[i].receiver == r ) )
+        {
+            msgBuff[i].state = 0;
+            num++;
+        }
+    }
+    return num;
 }
 #endif
 
@@ -1489,9 +1621,28 @@ ccAISysMsgReceiveTop
 #ifdef NON_MATCHING // 0058c980 ccAISysMsgReceiveTop__FP9ccAIEntryP10ccAISysMsg
 int ccAISysMsgReceiveTop( ccAIEntry *receiver, ccAISysMsg *message )
 {
-    ccAISysMsg *mp;                          // v0
-    int result;                              // v0
-    // TODO
+    ccAISysMsg *mp;
+    int result = 0;
+
+    if ( receiver->msgNum < receiver->msgMax )
+    {
+        receiver->msgNum++;
+        result = 1;
+    }
+    else
+    {
+        if ( --receiver->msgTail < 0 )
+        {
+            receiver->msgTail = 9;
+        }
+    }
+    if ( --receiver->msgTop < 0 )
+    {
+        receiver->msgTop = 9;
+    }
+    mp = &receiver->msgBuff[receiver->msgTop];
+    *mp = *message;
+    return result;
 }
 #endif
 
@@ -1503,9 +1654,24 @@ ccAISysMsgReceiveTail
 #ifdef NON_MATCHING // 0058ca50 ccAISysMsgReceiveTail__FP9ccAIEntryP10ccAISysMsg
 int ccAISysMsgReceiveTail( ccAIEntry *receiver, ccAISysMsg *message )
 {
-    ccAISysMsg *mp;                          // v0
-    int result;                              // v0
-    // TODO
+    ccAISysMsg *mp;
+    int result = 0;
+
+    if ( receiver->msgNum < receiver->msgMax )
+    {
+        receiver->msgNum++;
+        if ( receiver->msgNum > 1 )
+        {
+            if ( ++receiver->msgTail >= 10 )
+            {
+                receiver->msgTail = 0;
+            }
+        }
+        mp = &receiver->msgBuff[receiver->msgTail];
+        *mp = *message;
+        result = 1;
+    }
+    return result;
 }
 #endif
 
@@ -1517,8 +1683,19 @@ ccAISysMsgSend
 #ifdef NON_MATCHING // 0058cb10 ccAISysMsgSend__FisUsUsUsUs
 int ccAISysMsgSend( int name, short , unsigned short sender, unsigned short receiver, unsigned short priority, unsigned short delayTime )
 {
-    ccAISysMsg *msg;                         // v0
-    // TODO
+    ccAISysMsg *msg = ccAISys->GetFreeMessage();
+
+    if ( msg )
+    {
+        msg->name = name;
+        msg->param = 0;
+        msg->sender = sender;
+        msg->receiver = receiver;
+        msg->priority = priority;
+        msg->deliveryTime = ccAISys->time + delayTime;
+        return ccAISys->SendMessage( msg );
+    }
+    return -1;
 }
 #endif
 
@@ -1530,8 +1707,20 @@ ccAISysMsgSendP
 #ifdef NON_MATCHING // 0058cbe0 ccAISysMsgSendP__FisUsUsUsUsiPv
 int ccAISysMsgSendP( int name, short , unsigned short sender, unsigned short receiver, unsigned short priority, unsigned short delayTime, int param, void *ptr )
 {
-    ccAISysMsg *msg;                         // v0
-    // TODO
+    ccAISysMsg *msg = ccAISys->GetFreeMessage();
+
+    if ( msg )
+    {
+        msg->name = name;
+        msg->param = param;
+        msg->pointer = ptr;
+        msg->sender = sender;
+        msg->receiver = receiver;
+        msg->priority = priority;
+        msg->deliveryTime = ccAISys->time + delayTime;
+        return ccAISys->SendMessage( msg );
+    }
+    return -1;
 }
 #endif
 
@@ -1982,7 +2171,7 @@ void ccAI::ChatMessageResurrectPlz()
     {
         ChatMessage( resurrectPlzMessages[MessageIndex()], 0, 0, 0 );
     }
-    ccAISysMsgDeleteDelay( 0x10016, sysMsg.id, sysMsg.id );
+    ccAISysMsgDeleteDelay( 0x10016, sysMsg.GetID(), sysMsg.GetID() );
 }
 #endif
 

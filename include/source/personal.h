@@ -272,6 +272,25 @@ public:
 
     // invented names: retail records no locals in the free functions that
     // walk the entry table, so the walk was a member's
+    ccAISysMsg *GetFreeMessage()
+    {
+        int i;
+
+        for ( i = 0; i < 16; i++ )
+        {
+            if ( msgBuff[i].state == 0 )
+            {
+                msgBuff[i].param = 0;
+                msgBuff[i].pointer = 0;
+                msgBuff[i].state = 1;
+                msgBuff[i].sender = 0xffff;
+                msgBuff[i].receiver = 0xffff;
+                msgBuff[i].priority = 0;
+                return &msgBuff[i];
+            }
+        }
+        return 0;
+    }
     void DeleteEntry( int id )
     {
         int i;
