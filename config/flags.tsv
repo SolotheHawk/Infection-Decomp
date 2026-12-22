@@ -48,7 +48,7 @@ source/dfcomplete.cpp	-O2,p	delay 0/6
 source/dog.cpp	-O2,p	probe (every function matches; ccDog::effect needs ,p: its float constants are built with lui/ori+mtc1, -O2 loads them gp-relative)
 source/dungeon.cpp	-O2	delay 0/53
 source/effect.cpp	-O2,p -inline auto	probes: every loop-bearing function and the inlined helpers match at -O2,p -inline auto; plain -O2 leaves the loop-exit nop out
-source/effect2.cpp	-O2,p -inline auto	probe: the loop-bearing constructors and __dt__22ccEffectElementManagerFv keep the nop at the loop-exit label that only ,p emits; ccExplodeElement::Draw expands AnimateFade, which the unit also defines out of line
+source/effect2.cpp	-O2,p -inline auto,level=3	probe: the loop-bearing constructors and __dt__22ccEffectElementManagerFv keep the nop at the loop-exit label that only ,p emits; ccExplodeElement::Draw expands AnimateFade, which the unit also defines out of line; level=3: retail expands the ccEffectElement constructor, with the ccAnimateObject constructor in it, into every element constructor (2 leaves a call)
 source/effect2.h	-O2	default
 source/enemy.cpp	-O2	delay 0/38
 source/enemy.h	-O2	default

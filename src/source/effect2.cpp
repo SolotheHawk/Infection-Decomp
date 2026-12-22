@@ -1,6 +1,7 @@
 // effect2.cpp -- skill effect elements: the animated objects the skills and summons are built from
 
 #include "source/effect2.h"
+#include "source/particle.h"
 #include "source/boss.h"
 #include "source/common.h"
 #include "source/player.h"
@@ -20,6 +21,54 @@ static inline void ccSetCoordMatrix( ccCoord *coord, float ( *mat )[4] )
     sceVu0CopyMatrix( coord->matrix, mat );
     coord->matCalcSW = 1;
 }
+
+// invented name: places a particle generator (retail inlines it, working out the position argument before it
+// reads the generator)
+static inline void ccSetGeneratorPos( ccParticleGenerator *gp, float *pos )
+{
+    sceVu0CopyVector( gp->pos, pos );
+}
+
+static ccParticleGeneratorParam effElementGeneratorTbl[13] = {
+    { 0, 2, 1, 0, 0, 1, 1, 30, 10.0f, 25, 44, 0, 0, 10.0f, 30.0f, 0.4f, 0.0f, 0.0f, 0, 0, 256, 256, { -1, -1, -1, -1 } },
+    { 0, 2, 1, 1, 0, 1, 0, -1, 70.0f, 10, 114, 0, 0, 6.0f, 5.0f, 0.2f, 0.0f, 0.0f, 0, 0, 4352, 80, { -1, -1, -1, -1 } },
+    { 0, 2, 1, 0, 0, 1, 0, 30, 200.0f, 50, 158, 0, 32767, 25.0f, 50.0f, 0.3f, 0.0f, 0.0f, 0, 0, 256, 256, { -1, -1, -1, -1 } },
+    { 0, 2, 1, 1, 1, 0, 0, -1, 200.0f, 15, 156, 0, 0, 0.0f, 10.0f, 0.0f, 0.5f, 0.0f, 0, 0, 512, 64, { -1, -1, -1, -1 } },
+    { 0, 2, 2, 0, 0, 0, 0, -1, 300.0f, 35, 109, 0, 0, 10.0f, 100.0f, 0.3f, 0.0f, 0.0f, 0, 0, 256, 1024, { -1, -1, -1, -1 } },
+    { 0, 2, 2, 0, 0, 0, 0, -1, 100.0f, 15, 123, 0, 0, 10.0f, 100.0f, 0.3f, 0.0f, 0.0f, 0, 0, 256, 1024, { -1, -1, -1, -1 } },
+    { 0, 0, 2, 1, 0, 0, 0, -1, 50.0f, 20, 31, 0, 0, 3.0f, 60.0f, 0.1f, 0.0f, 0.0f, 0, 0, 256, 256, { -1, -1, -1, -1 } },
+    { 0, 1, 0, 0, 0, 0, 0, -1, 500.0f, 90, 91, 0, -16384, 10.0f, 10.0f, 1.0f, 0.5f, 0.5f, 0, 0, 512, 192, { -1, -1, -1, -1 } },
+    { 1, 1, 0, 1, 0, 1, 7, -1, 200.0f, 30, 2, 0, 0, 0.0f, 100.0f, 1.0f, 0.5f, 0.0f, 0, 0, 256, 2048, { -1, -1, -1, -1 } },
+    { 0, 0, 2, 1, 0, 0, 0, -1, 50.0f, 20, 31, 0, 0, 3.0f, 30.0f, 0.1f, 0.0f, 0.0f, 0, 0, 256, 256, { -1, -1, -1, -1 } },
+    { 0, 1, 1, 1, 1, 0, 0, 40, 100.0f, 25, 115, 0, 0, 30.0f, 60.0f, 0.3f, 0.0f, 0.0f, 0, 0, 256, 256, { -1, -1, -1, -1 } },
+    { 0, 2, 1, 0, 0, 0, 0, 1, 300.0f, 35, 141, 0, 0, 10.0f, 100.0f, 0.3f, 0.0f, 0.0f, 0, 0, 256, 1024, { -1, -1, -1, -1 } },
+    { 0, 0, 2, 1, 0, 0, 0, -1, 50.0f, 20, 31, 0, 0, 3.0f, 60.0f, 0.1f, 0.0f, 0.0f, 0, 0, 256, 256, { -1, -1, -1, -1 } },
+};
+
+static ccParticleForceFieldParam effElementFFTbl[22] = {
+    { 0, 0, 6, 0, 0.0f, { 1.4f, 15.0f, 30.0f, 1.0f } },
+    { 0, 0, 1, 0, 0.0f, { 0.0f, 0.0f, -0.5f, 1.0f } },
+    { 0, 0, 1, 0, 0.0f, { 0.0f, 0.0f, -0.5f, 1.0f } },
+    { 0, 0, 1, 0, 0.0f, { 0.0f, 0.0f, 0.4f, 1.0f } },
+    { 0, 0, 2, 240, 0.0f, { 0.0f, 0.0f, 0.01f, 1.0f } },
+    { 0, 0, 6, 0, 0.0f, { 2.0f, 2.0f, 5.0f, 1.0f } },
+    { 0, 0, 6, 0, 0.0f, { 1.4f, 8.0f, 30.0f, 1.0f } },
+    { 0, 0, 6, 0, 0.0f, { 3.0f, 1.5f, 10.0f, 1.0f } },
+    { 0, 0, 6, 0, 0.0f, { 7.5f, 3.0f, 6.0f, 1.0f } },
+    { 0, 0, 2, 0, 0.0f, { 0.0f, 0.0f, 0.0f, 1.0f } },
+    { 0, 0, 6, 0, 0.0f, { 1.4f, 25.0f, 60.0f, 1.0f } },
+    { 0, 0, 6, 0, 0.0f, { 1.0f, 5.0f, 15.0f, 1.0f } },
+    { 1, 3, 1, 0, 0.0f, { 0.2f, 0.0f, 0.0f, 1.0f } },
+    { 1, 0, 6, 0, 0.0f, { 20.0f, 0.2f, 30.0f, 1.0f } },
+    { 0, 0, 6, 0, 0.0f, { 8.0f, 1.5f, 15.0f, 1.0f } },
+    { 0, 0, 2, 1024, 0.0f, { 0.0f, 0.0f, 0.0f, 1.0f } },
+    { 0, 0, 6, 0, 0.0f, { 1.0f, 6.0f, 1.0f, 1.0f } },
+    { 0, 0, 6, 0, 0.0f, { 4.0f, 0.0f, 15.0f, 1.0f } },
+    { 0, 0, 6, 0, 0.0f, { 1.4f, 15.0f, 60.0f, 1.0f } },
+    { 0, 0, 1, 0, 0.0f, { 0.0f, 0.0f, -0.6f, 1.0f } },
+    { 1, 0, 6, 0, 0.0f, { 10.0f, 0.1f, 50.0f, 1.0f } },
+    { 0, 0, 1, 0, 0.0f, { 0.0f, 0.0f, 1.0f, 1.0f } },
+};
 
 /*
 ================
@@ -79,12 +128,11 @@ ccEffectElementManager::~ccEffectElementManager()
 ccEffectElementManager::Main
 ================
 */
-#ifdef NON_MATCHING // 004e8da0 Main__22ccEffectElementManagerFv
 void ccEffectElementManager::Main()
 {
-    ccEffectElement *eff;
-    ccEffectElement **tbl;
     int m;
+    ccEffectElement **tbl;
+    ccEffectElement *eff;
 
     m = 256;
     tbl = m_effTbl;
@@ -148,7 +196,6 @@ void ccEffectElementManager::Main()
     }
     worldman->SetActiveLayer( 0 );
 }
-#endif
 
 /*
 ================
@@ -2016,13 +2063,16 @@ void ccLightBallElement::Init( float *pos, short attr )
 ccDarkHandElement::ccDarkHandElement
 ================
 */
-#ifdef NON_MATCHING // 004f8b60 __ct__17ccDarkHandElementFv
 ccDarkHandElement::ccDarkHandElement()
 {
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc;
+
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    SetFade( 0.0f, 1.0f, 6.0f );
+    m_hand = new ccAnm;
+    m_hand->SetAnm( ccsc, "ANM_x605", 0 );
+    ccVu0ClearVector( m_offset );
 }
-#endif
 
 /*
 ================
@@ -2061,11 +2111,34 @@ ccDarkBallElement::ccDarkBallElement
 #ifdef NON_MATCHING // 004f9160 __ct__17ccDarkBallElementFv
 ccDarkBallElement::ccDarkBallElement()
 {
-    int texTbl[3];                           // sp+64
-    ccParticleForceFieldParam *ff;           // s1
-    ccParticleGeneratorParam *gen;           // s0
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
+    ccParticleGeneratorParam *gen;
+    ccParticleForceFieldParam *ff;
+
+    m_effDark = new ccEff( (ccEffChunk *)ccsc->GetChunk( "EFF_x000" ), 1 );
+    m_effDark->SetFogSw( 0 );
+    m_effDark->SetBlendType( 2 );
+    m_effDark->tex.clutChunk = (ccClutChunk *)ccsc->GetChunk( "CLT_x000c7" );
+    gen = &effElementGeneratorTbl[4];
+    ff = &effElementFFTbl[11];
+    m_gpConv = new ccParticleGenerator( gen, ++ff, ff, 0, 0 );
+    ccSetGeneratorPos( m_gpConv, m_pos );
+    m_gpConv->SetDistSW( 0 );
+    m_gpConv->gSyncFlag = 1;
+    m_gpConv->SyncPos( m_pos );
+    startParticleGenerator( m_gpConv );
+    m_gpConv->SetPause( 1 );
+    int texTbl[3] = { 123, 120, 119 };
+
+    gen = &effElementGeneratorTbl[5];
+    m_gpStar = new ccParticleGenerator( gen, 0, 0, 0, 0 );
+    ccSetGeneratorPos( m_gpStar, m_pos );
+    m_gpStar->SetDistSW( 0 );
+    m_gpStar->pTexMod = texTbl[0];
+    m_gpStar->gSyncFlag = 1;
+    m_gpStar->SyncPos( m_pos );
+    startParticleGenerator( m_gpStar );
+    m_gpStar->SetPause( 1 );
 }
 #endif
 
@@ -2106,13 +2179,20 @@ void ccDarkBallElement::Draw()
 ccFireElement::ccFireElement
 ================
 */
-#ifdef NON_MATCHING // 004f96f0 __ct__13ccFireElementFv
 ccFireElement::ccFireElement()
 {
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc;
+
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    m_anmFire = new ccAnm;
+    m_anmFire->SetAnm( ccsc, "ANM_x300", 0 );
+    m_anmFire->SetFogSw( 0 );
+    m_cmpKasa = new ccClump( ccsc, "CMP_x100" );
+    m_cmpKasa->SetFogSw( 0 );
+    m_kasaRot = 0.0f;
+    m_syncSW = 1;
+    m_count = 0;
 }
-#endif
 
 /*
 ================
@@ -2175,14 +2255,14 @@ void ccFireElement::Draw()
 ccNeedleElement::ccNeedleElement
 ================
 */
-#ifdef NON_MATCHING // 004f9be0 __ct__15ccNeedleElementFv
 ccNeedleElement::ccNeedleElement()
 {
-    char * nameTbl[4];                       // sp+64
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
+    char *nameTbl[4] = { "CMP_x406a", "CMP_x406b", "CMP_x406c", "CMP_x406e" };
+
+    m_needle = new ccClump;
+    m_needle->Init( (ccClumpChunk *)ccsc->GetChunk( nameTbl[abs( ccRand() & 3 )] ) );
 }
-#endif
 
 /*
 ================
@@ -2214,15 +2294,23 @@ void ccNeedleElement::Draw()
 ccStarElement::ccStarElement
 ================
 */
-#ifdef NON_MATCHING // 004f9ee0 __ct__13ccStarElementFv
 ccStarElement::ccStarElement()
 {
-    ccParticleForceFieldParam *ff;           // s1
-    ccParticleGeneratorParam *gen;           // s0
-    ccStream *ccsc;                          // v0
-    // TODO
+    ccParticleGeneratorParam *gen;
+    ccParticleForceFieldParam *ff;
+    ccStream *ccsc;
+
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    m_star.Init( (ccEffChunk *)ccsc->GetChunk( "EFF_x018" ), 1 );
+    m_star.SetFogSw( 0 );
+    gen = &effElementGeneratorTbl[8];
+    ff = &effElementFFTbl[16];
+    m_gpTail = new ccParticleGenerator( gen, ff, 0, 0, 0 );
+    ccSetGeneratorPos( m_gpTail, m_pos );
+    m_gpTail->SyncPos( m_pos );
+    startParticleGenerator( m_gpTail );
+    m_gpTail->SetPause( 1 );
 }
-#endif
 
 /*
 ================
@@ -2267,14 +2355,12 @@ void ccStarElement::Draw()
 ccRockElement::ccRockElement
 ================
 */
-#ifdef NON_MATCHING // 004fa2c0 __ct__13ccRockElementFv
 ccRockElement::ccRockElement()
 {
-    char * nameTbl[4];                       // sp+80
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
+    char *nameTbl[4] = { "CMP_x102a", "CMP_x102b", "CMP_x102c", "CMP_x102d" };
+    m_cmpRock = new ccClump( ccsc, nameTbl[ccRand() & 3] );
 }
-#endif
 
 /*
 ================
@@ -2306,14 +2392,18 @@ void ccRockElement::Draw()
 ccDarkElement::ccDarkElement
 ================
 */
-#ifdef NON_MATCHING // 004fa5b0 __ct__13ccDarkElementFv
 ccDarkElement::ccDarkElement()
 {
-    int i;                                   // s0
-    ccStream *ccsc;                          // s0
-    // TODO
+    int i;
+    ccStream *ccsc;
+
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    m_cmpDark = new ccClump( ccsc, "CMP_x604" );
+    for ( i = 0; i < 3; i++ )
+    {
+        m_dirc[i] = ccRandF( PI );
+    }
 }
-#endif
 
 /*
 ================
@@ -2354,14 +2444,17 @@ void ccDarkElement::Draw()
 ccThunderElement::ccThunderElement
 ================
 */
-#ifdef NON_MATCHING // 004fa940 __ct__16ccThunderElementFv
 ccThunderElement::ccThunderElement()
 {
-    CONNECTION_T *co;                        // v0
-    ccStream *ccscPtcl;                      // s0
-    // TODO
+    CONNECTION_T *co = m_connection; // the debug info records it; nothing reads it
+    ccStream *ccscPtcl;
+
+    ccscPtcl = ccStream::GetCCSAdrs( "particle" );
+    m_bow = new ccClump( ccscPtcl, "CMP_x012" );
+    m_bow->SetFogSw( 0 );
+    m_anmIndex = 0;
+    m_bShock = 0;
 }
-#endif
 
 /*
 ================
@@ -2522,13 +2615,15 @@ void ccRingElement::Draw()
 ccFireBallElement::ccFireBallElement
 ================
 */
-#ifdef NON_MATCHING // 004fbfd0 __ct__17ccFireBallElementFv
 ccFireBallElement::ccFireBallElement()
 {
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc;
+
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    m_anmBall = new ccAnm;
+    m_anmBall->SetAnm( ccsc, "ANM_x300", 0 );
+    m_anmBall->SetFogSw( 0 );
 }
-#endif
 
 /*
 ================
@@ -2566,13 +2661,15 @@ void ccFireBallElement::Draw()
 ccPlasmaBallElement::ccPlasmaBallElement
 ================
 */
-#ifdef NON_MATCHING // 004fc2d0 __ct__19ccPlasmaBallElementFv
 ccPlasmaBallElement::ccPlasmaBallElement()
 {
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc;
+
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    m_anmBall = new ccAnm;
+    m_anmBall->SetAnm( ccsc, "ANM_x502", 0 );
+    m_anmBall->SetFogSw( 0 );
 }
-#endif
 
 /*
 ================
@@ -2683,14 +2780,13 @@ void ccTreeUpheavalElement::Draw()
 ccBlantchElement::ccBlantchElement
 ================
 */
-#ifdef NON_MATCHING // 004fd2e0 __ct__16ccBlantchElementFv
 ccBlantchElement::ccBlantchElement()
 {
-    char * name[4];                          // sp+80
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
+    char *name[4] = { "CMP_x406a", "CMP_x406b", "CMP_x406c", "CMP_x406e" };
+
+    m_cmpTree = new ccClump( ccsc, name[abs( ccRand() & 3 )] );
 }
-#endif
 
 /*
 ================
@@ -2722,13 +2818,14 @@ void ccBlantchElement::Draw()
 ccDarkBatElement::ccDarkBatElement
 ================
 */
-#ifdef NON_MATCHING // 004fd5e0 __ct__16ccDarkBatElementFv
 ccDarkBatElement::ccDarkBatElement()
 {
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc;
+
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    m_anmBat = new ccAnm;
+    m_anmBat->SetAnm( ccsc, "ANM_x603", 0 );
 }
-#endif
 
 /*
 ================
