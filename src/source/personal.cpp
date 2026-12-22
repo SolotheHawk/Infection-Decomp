@@ -2097,7 +2097,23 @@ ccAI::AffectMessages
 #ifdef NON_MATCHING // 00586570 AffectMessages__4ccAIFiP6ccChari
 void ccAI::AffectMessages( int words, ccChar *pp, int sid )
 {
-    // TODO
+    switch ( words )
+    {
+    case 7:
+    case 8:
+    case 16:
+        ChatMessageThanksHeal( pp, sid );
+        break;
+    case 20:
+        ChatMessageThanksResurrect( pp );
+        break;
+    case 17:
+        ChatMessageThanksBuff( pp );
+        break;
+    case 18:
+        ChatMessageConditionModify( sid );
+        break;
+    }
 }
 #endif
 
@@ -3785,11 +3801,30 @@ ccAI::ReadSysMsg2
 #ifdef NON_MATCHING // 0058be10 ReadSysMsg2__4ccAIFv
 int ccAI::ReadSysMsg2()
 {
-    ccChar *sp;                              // v0
-    int result;                              // v0
-    int of;                                  // v0
-    ccAISysMsg *m;                           // v0
-    // TODO
+    ccAISysMsg *m;
+    int of;
+    int result = 0;
+    ccChar *sp;
+
+    while ( sysMsg.msgNum )
+    {
+        m = &sysMsg.msgBuff[sysMsg.msgTop];
+        of = sysMsg.id;
+        sp = ccAISysMsgCheckEntryChar( m->sender );
+        sysMsg.msgNum--;
+        if ( sysMsg.msgTop == sysMsg.msgTail )
+        {
+            if ( ++sysMsg.msgTail >= sysMsg.msgMax )
+            {
+                sysMsg.msgTail = 0;
+            }
+        }
+        if ( ++sysMsg.msgTop >= sysMsg.msgMax )
+        {
+            sysMsg.msgTop = 0;
+        }
+    }
+    return result;
 }
 #endif
 
@@ -4102,14 +4137,48 @@ int ccAISystem::DeleteDelayMessage( unsigned int n, unsigned short s, unsigned s
 
 /*
 ================
+ccAISystem::SendQueuedMessages
+
+Invented name: the AI thread's pass over the queued messages.
+================
+*/
+inline void ccAISystem::SendQueuedMessages()
+{
+    int i;
+
+    for ( i = 0; i < 16; i++ )
+    {
+        if ( msgBuff[i].state )
+        {
+            if ( SendMessage( &msgBuff[i] ) == 1 )
+            {
+                msgBuff[i].name = -1;
+                msgBuff[i].state = 0;
+            }
+        }
+    }
+}
+
+/*
+================
 ccThAISystem
 ================
 */
 #ifdef NON_MATCHING // 0058c850 ccThAISystem__FPv
 void ccThAISystem( void *data )
 {
-    ccTscb *tsm;                             // s0
-    // TODO
+    ccTscb *tsm = (ccTscb *)data;
+
+    tsm->name = "AI_SYSTEM";
+    tsm->func = ccThAISystemDelete;
+    tsm->tmng = 0;
+    ccAISys = new ccAISystem;
+    while ( 1 )
+    {
+        tsm->Breath( 1 );
+        ccAISys->time++;
+        ccAISys->SendQueuedMessages();
+    }
 }
 #endif
 
@@ -6665,10 +6734,16 @@ ccAI::CheckEyeLineToTarget
 #ifdef NON_MATCHING // 005976c0 CheckEyeLineToTarget__4ccAIFP6ccChar
 float ccAI::CheckEyeLineToTarget( ccChar *tp )
 {
-    float d;                                 // sp+80
-    float b[4];                              // sp+64
-    float a[4];                              // sp+48
-    // TODO
+    float a[4];
+    float b[4];
+    float d;
+
+    sceVu0CopyVector( a, bodyPtr->pos );
+    sceVu0CopyVector( b, tp->pos );
+    a[2] += bodyPtr->base->height * 0.75f;
+    b[2] = a[2];
+    d = ccHitCheckLM( a, b, 8 );
+    return d;
 }
 #endif
 

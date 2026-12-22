@@ -264,6 +264,9 @@ class ccAISystem
 {   // size 0x334
 public:
     int SendMessage( ccAISysMsg *m );
+    // invented name: the AI thread's pass over the queued messages (its
+    // counter is not a local of ccThAISystem in retail)
+    void SendQueuedMessages();
     int AddEntry( ccAI *a, ccAIEntry *p );
     int CalcEstimateDamage( ccChar *p, int t );
     ccAISystem();
