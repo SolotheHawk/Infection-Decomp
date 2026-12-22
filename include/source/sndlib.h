@@ -48,6 +48,11 @@ struct VOICE_BANK
     unsigned int vol;                            // 0x0c
     char fName[48];                              // 0x10
 };
+// defined by setbl.cpp; declared here until its header carries them
+extern SE_NT *spcSeTbl[];
+extern SE_NT *enemySeTbl[];
+extern SE_NT inuSeData[];
+
 void ccAllSoundOff();
 void ccSetOutputMode( int mode );
 int ccSeOn3DLoop( int code, float *pos );

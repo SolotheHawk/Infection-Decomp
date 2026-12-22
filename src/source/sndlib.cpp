@@ -820,62 +820,155 @@ static int seHitAttr( int hitAttr )
 ccSeSetParamSPC
 ================
 */
-#ifdef NON_MATCHING // 0017aa20 ccSeSetParamSPC__FUiP6ccChar
 void ccSeSetParamSPC( unsigned int param, ccChar *ch )
 {
-    float pos[4];                            // sp+64
-    SE_NT *setbl;                            // a1
-    ccCharBaseParam *bp;                     // v0
-    // TODO
+    float pos[4];
+    ccCharBaseParam *bp;
+    SE_NT *setbl;
+
+    bp = ch->GetBaseParam();
+    sceVu0CopyVector( pos, ch->pos );
+    setbl = spcSeTbl[bp->id];
+    if ( setbl )
+    {
+        setbl += param;
+        if ( setbl->code >= 0 )
+        {
+            if ( !param )
+            {
+                ccSeOnPCStep( ch );
+            }
+            else if ( setbl->note )
+            {
+                ccSeOn3DNote( setbl->code, pos, setbl->note );
+            }
+            else
+            {
+                ccSeOn3D( setbl->code, pos );
+            }
+        }
+    }
 }
-#endif
+
+// invented name: a party member's footstep; ccSeSetParamInu has it too, at
+// the same steps
+static inline void ccSeStepPC( ccChar *ch, int ccstype )
+{
+    float pos[4];
+    int hitAttr;
+    int code;
+    char note;
+
+    hitAttr = ch->hitAttribute;
+    sceVu0CopyVector( pos, ch->pos );
+    code = seHitAttr( hitAttr );
+    if ( code == 202 )
+    {
+        note = 67;
+        ccSeOn3DNote( code, pos, note );
+    }
+    else
+    {
+        switch ( ccstype )
+        {
+        case 0:
+            note = 60;
+            break;
+
+        case 1:
+            note = 65;
+            break;
+
+        case 2:
+            note = 58;
+            break;
+
+        default:
+            note = 61;
+            break;
+        }
+        ccSeOn3DNote( code, pos, note );
+    }
+}
 
 /*
 ================
 ccSeSetParamPC
 ================
 */
-#ifdef NON_MATCHING // 0017aaf0 ccSeSetParamPC__FUiP6ccChari
 void ccSeSetParamPC( unsigned int param, ccChar *ch, int ccstype )
 {
-    char note;                               // v0
-    int code;                                // v0
-    int hitAttr;                             // v0
-    float pos[4];                            // sp+48
-    ccCharBaseParam *bp;                     // v0
-    // TODO
+    ccCharBaseParam *bp;
+
+    bp = ch->GetBaseParam();    // the debug info records it; nothing reads it
+    if ( param == 0 )
+    {
+        ccSeStepPC( ch, ccstype );
+    }
 }
-#endif
 
 /*
 ================
 ccSeSetParamEnemy
 ================
 */
-#ifdef NON_MATCHING // 0017abd0 ccSeSetParamEnemy__FUiP6ccChari
 void ccSeSetParamEnemy( unsigned int param, ccChar *ch, int category )
 {
-    float pos[4];                            // sp+48
-    SE_NT *setbl;                            // a1
-    ccCharBaseParam *bp;                     // v0
-    // TODO
+    float pos[4];
+    ccCharBaseParam *bp;
+    SE_NT *setbl;
+
+    sceVu0CopyVector( pos, ch->pos );
+    bp = ch->GetBaseParam();
+    setbl = enemySeTbl[category];
+    if ( setbl )
+    {
+        setbl += param;
+        if ( setbl->code >= 0 )
+        {
+            if ( setbl->note )
+            {
+                ccSeOn3DNote( setbl->code, pos, setbl->note );
+            }
+            else
+            {
+                ccSeOn3D( setbl->code, pos );
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccSeSetParamInu
 ================
 */
-#ifdef NON_MATCHING // 0017ac70 ccSeSetParamInu__FUiP6ccChar
 void ccSeSetParamInu( unsigned int param, ccChar *ch )
 {
-    float pos[4];                            // sp+48
-    SE_NT *setbl;                            // v1
-    ccCharBaseParam *bp;                     // v0
-    // TODO
+    float pos[4];
+    ccCharBaseParam *bp;
+    SE_NT *setbl;
+
+    sceVu0CopyVector( pos, ch->pos );
+    bp = ch->GetBaseParam();    // the debug info records it; nothing reads it
+    setbl = &inuSeData[param];
+    if ( setbl->code >= 0 )
+    {
+        if ( param < 2 )
+        {
+            ccSeStepPC( ch, 0 );
+            return;
+        }
+        if ( setbl->note )
+        {
+            ccSeOn3DNote( setbl->code, pos, setbl->note );
+        }
+        else
+        {
+            ccSeOn3D( setbl->code, pos );
+        }
+    }
 }
-#endif
 
 /*
 ================
