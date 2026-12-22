@@ -18,6 +18,8 @@
 #include "source/tobj.h"
 #include "source/camera.h"
 #include "source/calc.h"
+#include "system/libhit.h"
+#include <math.h>
 
 /*
 ================
@@ -937,31 +939,101 @@ void WORLD::AddCenter( float x, float y )
 WORLD::GetHeight
 ================
 */
-#ifdef NON_MATCHING // 005aa520 GetHeight__5WORLDFff
+#ifdef NON_MATCHING // 005aa520 GetHeight__5WORLDFff OPEN: 2 of 284 words, register: field loaded into a0, retail a2; exact with the unit in config/helper-regs.tsv
 float WORLD::GetHeight( float xpos, float ypos )
 {
-    float z3;                                // $f7
-    float y3;                                // $f6
-    float x3;                                // $f5
-    float z2;                                // $f4
-    float y2;                                // $f3
-    float x2;                                // $f2
-    float z1;                                // $f1
-    float y1;                                // sp+336
-    float x1;                                // sp+336
-    float r;                                 // sp+336
-    float n[4];                              // sp+320
-    float ln[4];                             // sp+304
-    float le[4];                             // sp+288
-    float ls[4];                             // sp+272
-    float v[6][4];                           // sp+176
-    int my;                                  // s2
-    int mx;                                  // s1
-    float yofs;                              // $f21
-    float xofs;                              // $f20
-    float y;                                 // sp+336
-    float x;                                 // sp+336
-    // TODO
+    float x;                                 // recorded; nothing reads it
+    float y;                                 // recorded; nothing reads it
+    float xofs;
+    float yofs;
+    int mx;
+    int my;
+    float r;
+    float x1;
+    float y1;
+    float z1;
+    float x2;
+    float y2;
+    float z2;
+    float x3;
+    float y3;
+    float z3;
+
+    mx = xpos / 600.0f;
+    my = ypos / 600.0f;
+    if ( field->check3[mx / 2][my / 2] == 1 )
+    {
+        return -500.0f;
+    }
+    xofs = fmod( xpos, 600.0 );
+    yofs = fmod( ypos, 600.0 );
+    float v[6][4] = {
+        { 0.0f, 600.0f, 0.0f, 1.0f },
+        { 0.0f, 0.0f, 0.0f, 1.0f },
+        { 600.0f, 600.0f, 0.0f, 1.0f },
+        { 600.0f, 0.0f, 0.0f, 1.0f },
+        { 600.0f, 600.0f, 0.0f, 1.0f },
+        { 0.0f, 0.0f, 0.0f, 1.0f },
+    };
+    float ls[4];
+    float le[4];
+    float ln[4];
+    float n[4];
+    v[0][2] = field->GetHeight( mx, my + 1 );
+    v[1][2] = field->GetHeight( mx, my );
+    v[2][2] = field->GetHeight( mx + 1, my + 1 );
+    v[3][2] = field->GetHeight( mx + 1, my );
+    v[4][2] = field->GetHeight( mx + 1, my + 1 );
+    v[5][2] = field->GetHeight( mx, my );
+    ls[0] = xofs;
+    ls[1] = yofs;
+    ls[2] = 2500.0f;
+    le[0] = xofs;
+    le[1] = yofs;
+    le[2] = -1200.0f;
+    x1 = v[0][0];
+    y1 = v[0][1];
+    z1 = v[0][2];
+    x2 = v[1][0];
+    y2 = v[1][1];
+    z2 = v[1][2];
+    x3 = v[2][0];
+    y3 = v[2][1];
+    z3 = v[2][2];
+    ln[0] = ( y2 - y1 ) * ( z3 - z2 ) - ( z2 - z1 ) * ( y3 - y2 );
+    ln[1] = ( z2 - z1 ) * ( x3 - x2 ) - ( x2 - x1 ) * ( z3 - z2 );
+    ln[2] = ( x2 - x1 ) * ( y3 - y2 ) - ( y2 - y1 ) * ( x3 - x2 );
+    sceVu0Normalize( n, ln );
+    r = collisionLP( ls, le, v[0], v[1], v[2], n );
+    if ( r != -1.0f )
+    {
+        return le[2];
+    }
+    ls[0] = xofs;
+    ls[1] = yofs;
+    ls[2] = 2500.0f;
+    le[0] = xofs;
+    le[1] = yofs;
+    le[2] = -1200.0f;
+    x1 = v[3][0];
+    y1 = v[3][1];
+    z1 = v[3][2];
+    x2 = v[4][0];
+    y2 = v[4][1];
+    z2 = v[4][2];
+    x3 = v[5][0];
+    y3 = v[5][1];
+    z3 = v[5][2];
+    ln[0] = ( y2 - y1 ) * ( z3 - z2 ) - ( z2 - z1 ) * ( y3 - y2 );
+    ln[1] = ( z2 - z1 ) * ( x3 - x2 ) - ( x2 - x1 ) * ( z3 - z2 );
+    ln[2] = ( x2 - x1 ) * ( y3 - y2 ) - ( y2 - y1 ) * ( x3 - x2 );
+    sceVu0Normalize( n, ln );
+    r = collisionLP( ls, le, v[3], v[4], v[5], n );
+    if ( r != -1.0f )
+    {
+        return le[2];
+    }
+    return -1.0f;
 }
 #endif
 
@@ -1248,7 +1320,7 @@ void WORLD::SetSpecialObj()
 WORLD::SetMagicCircle
 ================
 */
-#ifdef NON_MATCHING // 005ab610 SetMagicCircle__5WORLDFv OPEN: 2 of 269 words, register: retail loads worldman->eventAreaNumber into a2, ours into a0
+#ifdef NON_MATCHING // 005ab610 SetMagicCircle__5WORLDFv OPEN: 2 of 269 words, register: retail a2, ours a0; exact with the unit in config/helper-regs.tsv
 void WORLD::SetMagicCircle()
 {
     int i;
