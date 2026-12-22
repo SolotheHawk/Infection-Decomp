@@ -77,6 +77,9 @@ public:
     // chunk decoders' show); GetIndexN gives 0 for id 0
     ccChunkIndex *GetIndex( unsigned int id ) { return &chunkIndex[id]; }
     ccChunkIndex *GetIndexN( unsigned int id ) { return id ? &chunkIndex[id] : 0; }
+    // invented names: what the playing animation has for a chunk id, and its chunk type (0 without one)
+    void *GetAnmSubst( unsigned int id ) { return anmIndex ? anmIndex[id].subst : 0; }
+    unsigned short GetAnmTag( unsigned int id ) { return anmIndex ? anmIndex[id].ccstag : 0; }
     void DelMaterialChunk( ccMaterialChunk *chunk );
     void Decode_Anime();
     void DelSceneObject();

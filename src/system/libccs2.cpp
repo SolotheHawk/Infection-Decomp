@@ -1030,31 +1030,96 @@ unsigned int ccStream::DecodeF_Top()
 ccStream::DecodeF_Pcm
 ================
 */
-#ifdef NON_MATCHING // 0014e4a0 DecodeF_Pcm__8ccStreamFv
 void ccStream::DecodeF_Pcm()
 {
-    unsigned int *adrs;                      // s3
-    int j;                                   // s2
-    int i;                                   // s1
-    S s;                                     // sp+96
-    // TODO
+    struct S
+    {
+        CCSTRM_FSET_PCM fsetPcm;
+    };
+
+    S s;
+    int i;
+    int j;
+    unsigned int *adrs;
+
+    readBuff->ReadStruct( &s.fsetPcm, sizeof( CCSTRM_FSET_PCM ) );
+    ccPcmSound *pcm = ccGetActivePcm();
+    for ( i = 0; i < s.fsetPcm.dataNum; i++ )
+    {
+        adrs = 0;
+        if ( !pcmTransStream || pcmTransStream == this )
+        {
+            if ( pcm )
+            {
+                adrs = (unsigned int *)pcm->GetWriteBlock();
+            }
+        }
+        if ( adrs )
+        {
+            for ( j = 0; j < s.fsetPcm.dataSize; j++ )
+            {
+                *adrs++ = readBuff->ReadU32();
+            }
+            pcm->SetWriteBlock();
+        }
+        else
+        {
+            for ( j = 0; j < s.fsetPcm.dataSize; j++ )
+            {
+                readBuff->ReadU32();
+            }
+        }
+    }
 }
-#endif
+
+// invented names: the next value of a frame's record, which the stream leaves out when the record's flag bit
+// is set (the value is then not used); a texture coordinate in 4096ths
+static inline float ccReadAnmValue( ccStream *ccs, unsigned int flag, unsigned int omit )
+{
+    float value;
+
+    if ( !( flag & omit ) )
+    {
+        value = ccs->readBuff->ReadFloat();
+    }
+    return value;
+}
+
+static inline unsigned short ccFixUV( float value )
+{
+    return (int)( 4096.0f * value );
+}
 
 /*
 ================
 ccStream::DecodeF_Material
 ================
 */
-#ifdef NON_MATCHING // 0014e5b0 DecodeF_Material__8ccStreamFv
+#ifdef NON_MATCHING // 0014e5b0 DecodeF_Material__8ccStreamFv OPEN: 8 of 76 words, register: retail keeps myID in s1 and flag & 2 in s0, ours the reverse
 void ccStream::DecodeF_Material()
 {
-    int i;                                   // a3
-    unsigned int flag;                       // v0
-    unsigned int myID;                       // s1
-    ccMaterial *material;                    // a2
-    ccAnmModifyMat *mma;                     // v0
-    // TODO
+    ccAnmModifyMat *mma;
+    ccMaterial *material;
+    unsigned int myID;
+    unsigned int flag;
+    int i;
+
+    myID = readBuff->ReadU32();
+    flag = readBuff->ReadU32();
+    float u = ccReadAnmValue( this, flag, 2 );
+    float v = ccReadAnmValue( this, flag, 2 );
+    unsigned short su = ccFixUV( u );
+    unsigned short sv = ccFixUV( v );
+    mma = (ccAnmModifyMat *)GetAnmSubst( myID );
+    if ( mma )
+    {
+        for ( i = 0; i < mma->substNum; i++ )
+        {
+            material = mma->substTbl[i];
+            material->u = su - material->chunk->cropU;
+            material->v = sv - material->chunk->cropV;
+        }
+    }
 }
 #endif
 
@@ -1063,32 +1128,86 @@ void ccStream::DecodeF_Material()
 ccStream::DecodeF_Morpher
 ================
 */
-#ifdef NON_MATCHING // 0014e6e0 DecodeF_Morpher__8ccStreamFv
 void ccStream::DecodeF_Morpher()
 {
-    ccModel *targetModel;                    // v0
-    int num;                                 // s2
-    ccMorpher *morpher;                      // v0
-    int tnum;                                // s1
-    int i;                                   // s0
-    S s[1];                                  // sp+112
-    // TODO
+    struct S
+    {
+        CCSTRM_FSET_MORPHER f;
+        CCSTRM_FSET_MORPHER_TBL t;
+    };
+
+    S s[1];
+    int i;
+    int tnum;
+    ccMorpher *morpher;
+    int num;
+    ccModel *targetModel;
+
+    readBuff->ReadStruct( &s->f, sizeof( CCSTRM_FSET_MORPHER ) );
+    tnum = s->f.targetNum;
+    morpher = (ccMorpher *)GetAnmSubst( s->f.myID );
+    if ( morpher )
+    {
+        num = 0;
+        for ( i = 0; i < tnum; i++ )
+        {
+            readBuff->ReadStruct( &s->t, sizeof( CCSTRM_FSET_MORPHER_TBL ) );
+            targetModel = (ccModel *)GetAnmSubst( s->t.targetID );
+            if ( targetModel )
+            {
+                morpher->SetTarget( targetModel, s->t.blendRate, num++ );
+            }
+        }
+        morpher->SetTargetNum( num );
+    }
+    else
+    {
+        for ( i = 0; i < tnum; i++ )
+        {
+            readBuff->ReadStruct( &s->t, sizeof( CCSTRM_FSET_MORPHER_TBL ) );
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccStream::DecodeF_Shadow
 ================
 */
-#ifdef NON_MATCHING // 0014e830 DecodeF_Shadow__8ccStreamFv
 void ccStream::DecodeF_Shadow()
 {
-    ccStreamShadow *shadow;                  // v0
-    S s[1];                                  // sp+80
-    // TODO
+    ccStreamShadow *shadow;
+    struct S
+    {
+        CCSTRM_FSET_SHADOW f;
+        sceVu0FMATRIX m;
+        sceVu0FVECTOR rot;
+        sceVu0FVECTOR vec;
+        float tp;
+    };
+
+    S s[1];
+
+    readBuff->ReadStruct( &s->f, sizeof( CCSTRM_FSET_SHADOW ) );
+    shadow = (ccStreamShadow *)GetAnmSubst( s->f.myID );
+    if ( !shadow )
+    {
+        shadow = defaultShadow;
+    }
+    if ( shadow )
+    {
+        s->rot[0] = 3.14159265f * s->f.rx / 180.0f;
+        s->rot[1] = 3.14159265f * s->f.ry / 180.0f;
+        s->rot[2] = 3.14159265f * s->f.rz / 180.0f;
+        s->vec[0] = 0.0f;
+        s->vec[2] = -1.0f;
+        s->vec[1] = 0.0f;
+        sceVu0UnitMatrix( s->m );
+        sceVu0RotMatrix( s->m, s->m, s->rot );
+        sceVu0ApplyMatrix( shadow->dirc, s->m, s->vec );
+        shadow->alpha = s->f.transparency;
+    }
 }
-#endif
 
 /*
 ================
@@ -1129,27 +1248,74 @@ void ccStream::DecodeF_Camera()
 ccStream::DecodeF_Ambient
 ================
 */
-#ifdef NON_MATCHING // 0014eef0 DecodeF_Ambient__8ccStreamFv
 void ccStream::DecodeF_Ambient()
 {
-    S s[1];                                  // sp+48
-    // TODO
+    struct S
+    {
+        int ivec[4];
+        float fvec[4];
+        unsigned int rgb;
+    };
+
+    S s[1];
+
+    s->rgb = readBuff->ReadU32();
+    s->ivec[0] = s->rgb & 0xff;
+    s->ivec[1] = ( s->rgb >> 8 ) & 0xff;
+    s->ivec[2] = ( s->rgb >> 16 ) & 0xff;
+    s->ivec[3] = 0;
+    sceVu0ITOF0Vector( s->fvec, s->ivec );
+    sceVu0MulVector( ambient, s->fvec, col255to1Vector );
 }
-#endif
 
 /*
 ================
 ccStream::DecodeF_DistantLight
 ================
 */
-#ifdef NON_MATCHING // 0014ef80 DecodeF_DistantLight__8ccStreamFv
 void ccStream::DecodeF_DistantLight()
 {
-    ccDistantLight *light;                   // v0
-    S s[1];                                  // sp+80
-    // TODO
+    ccDistantLight *light;
+    struct S
+    {
+        unsigned int myID;
+        unsigned int flag;
+        sceVu0FVECTOR rot;
+        unsigned int color;
+        float intensity;
+    };
+
+    S s[1];
+
+    s->myID = readBuff->ReadU32();
+    s->flag = readBuff->ReadU32();
+    light = (ccDistantLight *)GetAnmSubst( s->myID );
+    if ( light )
+    {
+        s->rot[0] = 3.14159265f * readBuff->ReadFloat() / 180.0f;
+        s->rot[1] = 3.14159265f * readBuff->ReadFloat() / 180.0f;
+        s->rot[2] = 3.14159265f * readBuff->ReadFloat() / 180.0f;
+        s->color = readBuff->ReadU32();
+        light->SetMatrix_RotZYX( s->rot );
+        ccSetColor( light->color, s->color, 1.0f );
+        if ( s->flag & 0x20 )
+        {
+            s->intensity = readBuff->ReadFloat();
+            light->SetIntensity( s->intensity );
+        }
+    }
+    else
+    {
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadU32();
+        if ( s->flag & 0x20 )
+        {
+            readBuff->ReadFloat();
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -1198,13 +1364,30 @@ void ccStream::DecodeF_OmniLight()
 ccStream::DecodeF_Note
 ================
 */
-#ifdef NON_MATCHING // 0014f830 DecodeF_Note__8ccStreamFUi
 void ccStream::DecodeF_Note( unsigned int time )
 {
-    ccAnmNote *note;                         // v0
-    // TODO
+    ccAnmNote *note;
+
+    unsigned int id = readBuff->GetU32();
+    unsigned int event = readBuff->GetU32();
+    unsigned int param = readBuff->GetU32();
+    note = new ccAnmNote;
+    note->event = event;
+    note->param = param;
+    note->coord = (ccCoord *)GetAnmSubst( id );
+    note->ccstag = GetAnmTag( id );
+    note->time = time;
+    if ( anm )
+    {
+        note->next = anm->noteRoot;
+        anm->noteRoot = note;
+    }
+    else
+    {
+        note->next = noteRoot;
+        noteRoot = note;
+    }
 }
-#endif
 
 /*
 ================
