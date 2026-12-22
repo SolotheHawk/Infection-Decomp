@@ -46,6 +46,29 @@ ccScFade *scFadeSys;
 ccScFade *scFadeDef;
 ccSaveData *saveData;
 
+// ccKanji::Extract's working set, taken from the scratchpad
+struct S
+{   // size 0x48
+    unsigned long code;                          // 0x00
+    unsigned long hi;                            // 0x08
+    unsigned long lo;                            // 0x10
+    unsigned char *im;                           // 0x18
+    unsigned char *tx;                           // 0x1c
+    int tw;                                      // 0x20
+    int th;                                      // 0x24
+    int clm;                                     // 0x28
+    int c;                                       // 0x2c
+    int line;                                    // 0x30
+    int l;                                       // 0x34
+    unsigned char col;                           // 0x38
+    unsigned char s0;                            // 0x39
+    unsigned char s1;                            // 0x3a
+    unsigned char s2;                            // 0x3b
+    int afi;                                     // 0x3c
+    int afo;                                     // 0x40
+    int aflp;                                    // 0x44
+};
+
 static void bits2str( int bit, int clm, unsigned long num, char *str );
 static void dec2str( int clm, unsigned long num, char *str, int f );
 static void sdec2str( int clm, long num, char *str, int f );
@@ -400,36 +423,303 @@ static unsigned short ccGetExtendedCode( unsigned short code )
 ccKanji::Extract
 ================
 */
-#ifdef NON_MATCHING // 0015d490 Extract__7ccKanjiFPc
 void ccKanji::Extract( char *str )
 {
-    int j;                                   // a3
-    int i;                                   // a2
-    // int j;                                   // a3 (listed again: an inner block's local of the same name)
-    // int i;                                   // a2 (listed again: an inner block's local of the same name)
-    // int j;                                   // a3 (listed again: an inner block's local of the same name)
-    // int i;                                   // a2 (listed again: an inner block's local of the same name)
-    // int j;                                   // a3 (listed again: an inner block's local of the same name)
-    // int i;                                   // a2 (listed again: an inner block's local of the same name)
-    // int j;                                   // v0 (listed again: an inner block's local of the same name)
-    // int j;                                   // a2 (listed again: an inner block's local of the same name)
-    // int i;                                   // v1 (listed again: an inner block's local of the same name)
-    // int j;                                   // a0 (listed again: an inner block's local of the same name)
-    // int i;                                   // v1 (listed again: an inner block's local of the same name)
-    // int j;                                   // a3 (listed again: an inner block's local of the same name)
-    // int i;                                   // a2 (listed again: an inner block's local of the same name)
-    // int j;                                   // v0 (listed again: an inner block's local of the same name)
-    // int j;                                   // a2 (listed again: an inner block's local of the same name)
-    // int i;                                   // v1 (listed again: an inner block's local of the same name)
-    // int j;                                   // a0 (listed again: an inner block's local of the same name)
-    // int i;                                   // v1 (listed again: an inner block's local of the same name)
-    // int j;                                   // a3 (listed again: an inner block's local of the same name)
-    // int i;                                   // a2 (listed again: an inner block's local of the same name)
-    unsigned char *img;                      // s2
-    // S *s;                                 // v0 (a unit-private type)
-    // TODO
+    S *s;
+    unsigned char *img;
+
+    texAdrsIndex++;
+    texAdrsIndex &= 1;
+    biT->SetDataAdrs( texAdrs[texAdrsIndex] );
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs += ( sizeof( S ) + 15 ) & ~15;
+    s->tw = 1 << tex0.TW;
+    s->th = 1 << tex0.TH;
+    s->c = 0;
+    s->l = 0;
+    s->col = 0;
+    s->afi = 0;
+    s->afo = 0;
+    s->aflp = 0;
+    clm = 0;
+    if ( kt == 0 || kt == 1 )
+    {
+        s->clm = s->tw / 8;
+        s->line = s->th / 16;
+    }
+    else
+    {
+        s->clm = s->tw / 12;
+        s->line = s->th / 20;
+    }
+    s->tw /= 2;
+    for ( ; ; )
+    {
+        if ( !*str )
+        {
+            break;
+        }
+        // the two bytes go through int: retail sign-extends the word it stores
+        s->hi = (int)(unsigned char)str[0];
+        s->lo = (int)(unsigned char)str[1];
+        s->hi = ccGetExtendedCode( s->hi << 8 | s->lo );
+        s->lo = (unsigned char)s->hi;
+        s->hi >>= 8;
+        if ( s->hi == '#' )
+        {
+            str += 2;
+            continue;
+        }
+        if ( s->hi == '%' )
+        {
+            str += 2;
+            if ( s->lo >= '0' && s->lo <= '9' )
+            {
+                s->code = s->lo + 47;
+            }
+            else if ( s->lo >= 'A' && s->lo <= 'Z' )
+            {
+                s->code = s->lo + 40;
+            }
+            else if ( s->lo == '%' )
+            {
+                s->code = 5;
+            }
+            else if ( s->lo == '#' )
+            {
+                s->code = 3;
+            }
+            else
+            {
+                continue;
+            }
+        }
+        else if ( s->hi >= ' ' && s->hi < 128 )
+        {
+            s->code = s->hi - ' ';
+            str++;
+        }
+        else
+        {
+            s->code = '?';
+            str++;
+        }
+        if ( kt == 0 || kt == 1 )
+        {
+            img = (unsigned char *)ef8x16;
+            s->im = img + ( s->code >> 4 ) * 0x400 + ( s->code & 15 ) * 4;
+            s->afi = englishFontOfsS[s->code];
+            if ( kt == 0 )
+            {
+                s->tx = (unsigned char *)texAdrs[texAdrsIndex] + ( s->c * 4 - s->aflp / 2 ) + s->tw * ( ( s->line - s->l ) * 16 ) - s->tw;
+                s->afo = ( 9 - s->afi ) / 2;
+                if ( ( s->aflp & 1 ) == 0 )
+                {
+                    int i;
+                    int j;
+
+                    for ( i = 0; i < 16; i++ )
+                    {
+                        for ( j = 0; j < s->afo; j++ )
+                        {
+                            s->tx[j] = s->im[j];
+                        }
+                        s->tx -= s->tw;
+                        s->im += 64;
+                    }
+                }
+                else
+                {
+                    int i;
+                    int j;
+
+                    for ( i = 0; i < 16; i++ )
+                    {
+                        for ( j = 0; j < s->afo; j++ )
+                        {
+                            s->tx[j - 1] = ( s->tx[j - 1] & 0xf ) | ( ( s->im[j] << 4 ) & 0xf0 );
+                            s->tx[j] = ( s->im[j] >> 4 ) & 0xf;
+                        }
+                        s->tx -= s->tw;
+                        s->im += 64;
+                    }
+                }
+                s->aflp += s->afi;
+            }
+            else
+            {
+                s->tx = (unsigned char *)texAdrs[texAdrsIndex] + s->c * 4 + s->tw * ( ( s->line - s->l ) * 16 ) - s->tw;
+                int i;
+
+                for ( i = 0; i < 16; i++ )
+                {
+                    s->afo = s->afi / 4;
+                    for ( int j = 0; j < s->afo; j++ )
+                    {
+                        s->tx[j] = 0;
+                    }
+                    for ( int j = s->afo; j < 4; j++ )
+                    {
+                        s->tx[j] = s->im[j - s->afo];
+                    }
+                    s->tx -= s->tw;
+                    s->im += 64;
+                }
+            }
+        }
+        else
+        {
+            img = (unsigned char *)ef12x20;
+            s->im = img + (int)( ( s->code >> 4 ) * 0x780 ) + (int)( ( s->code & 15 ) * 6 );
+            s->afi = englishFontOfsL[s->code];
+            if ( kt == 2 )
+            {
+                s->tx = (unsigned char *)texAdrs[texAdrsIndex] + ( s->c * 6 - s->aflp / 2 ) + s->tw * 8 + s->tw * ( ( s->line - s->l ) * 20 ) - s->tw;
+                s->afo = ( 13 - s->afi ) / 2;
+                if ( ( s->aflp & 1 ) == 0 )
+                {
+                    int i;
+                    int j;
+
+                    for ( i = 0; i < 20; i++ )
+                    {
+                        for ( j = 0; j < s->afo; j++ )
+                        {
+                            s->tx[j] = s->im[j];
+                        }
+                        s->tx -= s->tw;
+                        s->im += 96;
+                    }
+                }
+                else
+                {
+                    int i;
+                    int j;
+
+                    for ( i = 0; i < 20; i++ )
+                    {
+                        for ( j = 0; j < s->afo; j++ )
+                        {
+                            s->tx[j - 1] = ( s->tx[j - 1] & 0xf ) | ( ( s->im[j] << 4 ) & 0xf0 );
+                            s->tx[j] = ( s->im[j] >> 4 ) & 0xf;
+                        }
+                        s->tx -= s->tw;
+                        s->im += 96;
+                    }
+                }
+                s->aflp += s->afi;
+            }
+            else
+            {
+                s->tx = (unsigned char *)texAdrs[texAdrsIndex] + s->c * 6 + s->tw * 8 + s->tw * ( ( s->line - s->l ) * 20 ) - s->tw;
+                int i;
+
+                for ( i = 0; i < 20; i++ )
+                {
+                    s->afo = s->afi / 4;
+                    for ( int j = 0; j < s->afo; j++ )
+                    {
+                        s->tx[j] = 0;
+                    }
+                    for ( int j = s->afo; j < 6; j++ )
+                    {
+                        s->tx[j] = s->im[j - s->afo];
+                    }
+                    s->tx -= s->tw;
+                    s->im += 96;
+                }
+            }
+        }
+        clm++;
+        s->c++;
+        if ( s->c >= s->clm )
+        {
+            if ( kt == 2 )
+            {
+                int i;
+                int j;
+
+                s->im = img;
+                s->tx = (unsigned char *)texAdrs[texAdrsIndex] + ( s->c * 6 - s->aflp / 2 ) + s->tw * 8 + s->tw * ( ( s->line - s->l ) * 20 ) - s->tw;
+                s->afo = s->aflp / 2 + ( 64 - s->c * 6 );
+                for ( i = 0; i < 20; i++ )
+                {
+                    for ( j = 0; j < s->afo; j++ )
+                    {
+                        s->tx[j] = *s->im;
+                    }
+                    s->tx -= s->tw;
+                    s->im += 96;
+                }
+            }
+            else if ( kt == 0 )
+            {
+                int i;
+                int j;
+
+                s->im = img;
+                s->tx = (unsigned char *)texAdrs[texAdrsIndex] + ( s->c * 4 - s->aflp / 2 ) + s->tw * ( ( s->line - s->l ) * 16 ) - s->tw;
+                s->afo = s->aflp / 2 + ( 64 - s->c * 4 );
+                for ( i = 0; i < 16; i++ )
+                {
+                    for ( j = 0; j < s->afo; j++ )
+                    {
+                        s->tx[j] = *s->im;
+                    }
+                    s->tx -= s->tw;
+                    s->im += 64;
+                }
+            }
+            s->aflp = 0;
+            s->c = 0;
+            s->l++;
+            if ( s->l >= s->line )
+            {
+                break;
+            }
+        }
+    }
+    if ( s->c != 0 )
+    {
+        if ( kt == 2 )
+        {
+            int i;
+            int j;
+
+            s->im = img;
+            s->tx = (unsigned char *)texAdrs[texAdrsIndex] + ( s->c * 6 - s->aflp / 2 ) + s->tw * 8 + s->tw * ( ( s->line - s->l ) * 20 ) - s->tw;
+            s->afo = s->aflp / 2 + ( 64 - s->c * 6 );
+            for ( i = 0; i < 20; i++ )
+            {
+                for ( j = 0; j < s->afo; j++ )
+                {
+                    s->tx[j] = *s->im;
+                }
+                s->tx -= s->tw;
+                s->im += 96;
+            }
+        }
+        else if ( kt == 0 )
+        {
+            int i;
+            int j;
+
+            s->im = img;
+            s->tx = (unsigned char *)texAdrs[texAdrsIndex] + ( s->c * 4 - s->aflp / 2 ) + s->tw * ( ( s->line - s->l ) * 16 ) - s->tw;
+            s->afo = s->aflp / 2 + ( 64 - s->c * 4 );
+            for ( i = 0; i < 16; i++ )
+            {
+                for ( j = 0; j < s->afo; j++ )
+                {
+                    s->tx[j] = *s->im;
+                }
+                s->tx -= s->tw;
+                s->im += 64;
+            }
+        }
+    }
+    ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================

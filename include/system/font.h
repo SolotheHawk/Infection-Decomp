@@ -199,4 +199,8 @@ class ccScFade;
 extern ccScFade *scFadeSys;
 extern ccScFade *scFadeDef;
 
+// the two font images (font.cpp's data)
+extern char ef8x16[];
+extern char ef12x20[];
+
 #endif // FONT_H
