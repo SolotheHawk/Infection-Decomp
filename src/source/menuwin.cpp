@@ -817,15 +817,14 @@ void ccMenuWindow::DispTarget( int sn, int df )
 ccMenuWindow::DispPageCursol
 ================
 */
-#ifdef NON_MATCHING // 001baa10 DispPageCursol__12ccMenuWindowFi
 void ccMenuWindow::DispPageCursol( int f )
 {
+    float cux;
+    float cuy;
+    float xspd;
+    float yspd;
     float x;
     float y;
-    float yspd;
-    float xspd;
-    float cuy;
-    float cux;
 
     SetType( 1 );
     pageCursolAlpha += pageCursolAlphaCnt;
@@ -872,39 +871,38 @@ void ccMenuWindow::DispPageCursol( int f )
         x = dx;
         y = dy;
         SetPos( x, y );
-        SetSpriteCenter( this, -27.0f, -8.0f );
+        SetCenter( -27.0f, -8.0f );
         SetDrawSize( 9.0f, 16.0f );
-        ccScaleSprite( this, cux, cuy );
+        Scale( cux, cuy );
         MakePacket( 26, 1 );
         SetPos( x, y );
-        SetSpriteCenter( this, -18.0f, -8.0f );
+        SetCenter( -18.0f, -8.0f );
         SetDrawSize( 9.0f, 16.0f );
-        ccScaleSprite( this, cux, cuy );
+        Scale( cux, cuy );
         MakePacket( 22, 1 );
         SetPos( x, y );
-        SetSpriteCenter( this, -9.0f, -8.0f );
+        SetCenter( -9.0f, -8.0f );
         SetDrawSize( 9.0f, 16.0f );
-        ccScaleSprite( this, cux, cuy );
+        Scale( cux, cuy );
         MakePacket( 0, 1 );
         SetPos( x, y );
-        SetSpriteCenter( this, 0.0f, -8.0f );
+        SetCenter( 0.0f, -8.0f );
         SetDrawSize( 9.0f, 16.0f );
-        ccScaleSprite( this, cux, cuy );
+        Scale( cux, cuy );
         MakePacket( 8, 1 );
         SetPos( x, y );
-        SetSpriteCenter( this, 9.0f, -8.0f );
+        SetCenter( 9.0f, -8.0f );
         SetDrawSize( 9.0f, 16.0f );
-        ccScaleSprite( this, cux, cuy );
+        Scale( cux, cuy );
         MakePacket( 19, 1 );
         SetPos( x, y );
-        SetSpriteCenter( this, 18.0f, -8.0f );
+        SetCenter( 18.0f, -8.0f );
         SetDrawSize( 9.0f, 16.0f );
-        ccScaleSprite( this, cux, cuy );
+        Scale( cux, cuy );
         MakePacket( 27, 1 );
-        SetSpriteCenter( this, 0.0f, 0.0f );
+        SetCenter( 0.0f, 0.0f );
     }
 }
-#endif
 
 /*
 ================

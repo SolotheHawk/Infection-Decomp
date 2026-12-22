@@ -126,15 +126,6 @@ public:
     short pageCursolAlphaCnt;                    // 0x1ae
 };
 
-// invented name: scales a sprite's size and the centre it turns about (the page cursor's arrows)
-static inline void ccScaleSprite( ccSprite *s, float x, float y )
-{
-    s->sx *= x;
-    s->sy *= y;
-    s->cx *= x;
-    s->cy *= y;
-}
-
 class ccMenuList
 {   // size 0x20
 public:

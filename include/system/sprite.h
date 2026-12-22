@@ -61,6 +61,19 @@ public:
     }
     // the member form of SetSpriteColor (defined below the class)
     void SetColor( int idx );
+    void SetCenter( float x, float y )
+    {
+        cx = x;
+        cy = y;
+    }
+    // invented name: scales the drawn size and the centre the sprite turns about (the page cursor's arrows)
+    void Scale( float x, float y )
+    {
+        sx *= x;
+        sy *= y;
+        cx *= x;
+        cy *= y;
+    }
     void SetPos( float x, float y )
     {
         dx = x;
