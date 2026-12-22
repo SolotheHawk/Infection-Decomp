@@ -4008,21 +4008,239 @@ void ccMenuCtrl::ImportantItemMenuDisp()
 ccMenuCtrl::ThrowItemMenu
 ================
 */
-#ifdef NON_MATCHING // 00530d60 ThrowItemMenu__10ccMenuCtrlFv
 void ccMenuCtrl::ThrowItemMenu()
 {
-    char strN[33];                           // sp+304
-    char str[41];                            // sp+256
-    int mn;                                  // s0
-    int i;                                   // v0
-    int x;                                   // s1
-    ccItemList *il;                          // s1
-    ccMsgData m;                             // sp+224
-    ccItemList itlist[40];                   // sp+64
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    int mn;
+    int i;
+    int x;
+    ccItemList *il;
+    ccItemList itlist[40];
+    ccMsgData m;
+    char str[41];
+    char strN[33];
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        ccChangeCmndTarget( 0 );
+        exceptionDisp = 1;
+        bgStatus = 1;
+        ml->pageNum = 5;
+        if ( ml->page >= ml->pageNum )
+        {
+            ml->page = ml->pageNum - 1;
+        }
+        if ( ml->page < 0 )
+        {
+            ml->page = 0;
+        }
+        SetItemList( 0, ml->page, itlist, 1 );
+        proccess++;
+        break;
+    case 1:
+        x = ml->page;
+        SelectScr( ml->pageNum, 0, 0 );
+        if ( x != ml->page )
+        {
+            kanjiAlpha = -24;
+        }
+        SetItemList( 0, ml->page, itlist, 1 );
+        il = &itlist[ml->select];
+        if ( ( ccSys->pad[0].push & 0x10 ) && il->category >= 0 &&
+             il->category < 10 )
+        {
+            ccSeOn( 18 );
+            itemNum = ( il->category << 16 ) | il->id;
+            ChangeMenu( 64 );
+        }
+        else
+        {
+            i = ccPushButton();
+            if ( i == saveData->assignPADcancel )
+            {
+                menuWindow->InitCursol( 1 );
+                menuWindowPr->InitCursol( 1 );
+                ReturnMenu();
+            }
+            else
+            {
+                if ( i == saveData->assignPADok )
+                {
+                    menuWindow->InitCursol( 1 );
+                    menuWindowPr->InitCursol( 1 );
+                    if ( il->category >= 0 )
+                    {
+                        exceptionDisp = 2;
+                        waitCount = 1;
+                        proccess++;
+                    }
+                }
+                m.emode = 0x100;
+                ccSetItemHelp( &m, il->category, il->id );
+                ccMsg->DispMsg( &m, 0 );
+            }
+        }
+        break;
+    case 2:
+        SetItemList( 0, ml->page, itlist, 0 );
+        il = &itlist[ml->select];
+        mn = il->num;
+        if ( ccSys->pad[0].repeat & PAD_UP )
+        {
+            waitCount++;
+            if ( waitCount > mn )
+            {
+                waitCount = mn;
+            }
+            else
+            {
+                ccSeOn( 17 );
+            }
+        }
+        else if ( ccSys->pad[0].repeat & PAD_DOWN )
+        {
+            waitCount--;
+            if ( waitCount <= 0 )
+            {
+                waitCount = 1;
+            }
+            else
+            {
+                ccSeOn( 17 );
+            }
+        }
+        else if ( ccSys->pad[0].repeat & PAD_LEFT )
+        {
+            if ( waitCount < mn )
+            {
+                waitCount += 10;
+                ccSeOn( 17 );
+                if ( waitCount > mn )
+                {
+                    waitCount = mn;
+                }
+            }
+            else
+            {
+                waitCount = mn;
+            }
+        }
+        else if ( ccSys->pad[0].repeat & PAD_RIGHT )
+        {
+            if ( waitCount > 1 )
+            {
+                waitCount -= 10;
+                ccSeOn( 17 );
+                if ( waitCount <= 0 )
+                {
+                    waitCount = 1;
+                }
+            }
+            else
+            {
+                waitCount = 1;
+            }
+        }
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            exceptionDisp = 1;
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess = 1;
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            menuStatus = 3;
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess++;
+        }
+        m.emode = 0x100;
+        m.str[0] = 0;
+        m.str[1] = ccKanjiStrSeparate( itemMenuHelp[6], 0 );
+        m.str[2] = ccKanjiStrSeparate( itemMenuHelp[6], 1 );
+        m.str[3] = ccKanjiStrSeparate( itemMenuHelp[6], 2 );
+        ccMsg->DispMsg( &m, 0 );
+        break;
+    case 3:
+        if ( menuStatus == 0 )
+        {
+            SetItemList( 0, ml->page, itlist, 0 );
+            il = &itlist[ml->select];
+            str[0] = 0;
+            strcat( str, ccKanjiStrSeparate( itemMenuHelp[7], 0 ) );
+            dec2sjis( waitCount, strN, 16, 0 );
+            strcat( str, strN );
+            strcat( str, " #G" );
+            strcat( str, ccGetItemName( il->category, il->id ) );
+            strcat( str, "#W." );
+            ccOpenHelp( str, 0 );
+            exceptionDisp = 0;
+            menuStatus = 1;
+            ml->disp = 11;
+            ml->sx = ml->x;
+            ml->sy = ml->y;
+            ml->x = 6;
+            ml->y = 2;
+            ml->index = ml->select;
+            ml->select = 0;
+            ExtractKanji( dialogDefault );
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess++;
+        }
+        break;
+    case 4:
+        Select( 0, 0, 0 );
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            menuStatus = 3;
+            ccMsg->Close();
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess++;
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            ccMsg->Close();
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            if ( ml->select == 1 )
+            {
+                menuStatus = 3;
+                proccess++;
+            }
+            else
+            {
+                SetItemList( 0, ml->page, itlist, 0 );
+                il = &itlist[ml->index];
+                saveData->DelItem( 0, il->category, il->id, waitCount );
+                menuStatus = 3;
+                proccess++;
+            }
+        }
+        break;
+    case 5:
+        if ( menuStatus == 0 )
+        {
+            ml->select = ml->index;
+            ml->x = ml->sx;
+            ml->y = ml->sy;
+            ml->disp = 4;
+            exceptionDisp = 1;
+            menuStatus = 1;
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess = 1;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
