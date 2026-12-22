@@ -11,6 +11,7 @@
 #include "source/effect.h"
 #include "source/player.h"
 #include "source/skill.h"
+#include "source/evmng.h"
 #include "system/libccs2.h"
 #include "source/calc.h"
 #include "source/sndlib.h"
@@ -3605,8 +3606,22 @@ ccFallElementGenerate
 #ifdef NON_MATCHING // 004fef30 ccFallElementGenerate__FP7ccSkillii
 ccEffectElement *ccFallElementGenerate( ccSkill *skillPtr, int atr, int level )
 {
-    ccEffectElement *eff;                    // v0
-    // TODO
+    ccEffectElement *eff;
+
+    if ( ( atr & 0xfc ) == 0x40 )
+    {
+        eff = new ccThunderFallElement( skillPtr, level );
+    }
+    else
+    {
+        eff = new ccFallElement( skillPtr, atr & 0xfc, level );
+    }
+    if ( ccEffectElementManager::Instance()->Entry( eff ) == false )
+    {
+        delete eff;
+        eff = 0;
+    }
+    return eff;
 }
 #endif
 
@@ -3712,8 +3727,11 @@ ccConvergenceElementGenerate
 #ifdef NON_MATCHING // 004ffd10 ccConvergenceElementGenerate__FP7ccSkillii
 ccEffectElement *ccConvergenceElementGenerate( ccSkill *skillPtr, int attr, int level )
 {
-    ccEffectElement *eff;                    // s0
-    // TODO
+    ccEffectElement *eff;
+
+    eff = new ccConvergenceElement( skillPtr, attr & 0xfc, level );
+    ccEffectElementManager::Instance()->Entry( eff );
+    return eff;
 }
 #endif
 
@@ -3722,14 +3740,17 @@ ccEffectElement *ccConvergenceElementGenerate( ccSkill *skillPtr, int attr, int 
 effSummonRingElement
 ================
 */
-#ifdef NON_MATCHING // 004ffe20 effSummonRingElement__FPfPfi
 void effSummonRingElement( float *pos, float *dirc, int type )
 {
-    ccRingElement *eff;                      // v0
-    float s[4];                              // sp+80
-    // TODO
+    ccRingElement *eff;
+    float s[4];
+
+    s[0] = s[1] = s[2] = 1.0f;
+    s[3] = 1.0f;
+    eff = new ccRingElement( pos, dirc, s, type );
+    eff->EnyFlg = 1;
+    ccEffectElementManager::Instance()->Entry( eff );
 }
-#endif
 
 /*
 ================
@@ -3739,8 +3760,13 @@ effEnergyGrow
 #ifdef NON_MATCHING // 004fff50 effEnergyGrow__FPfPfPfPfPfii
 ccEffectElement *effEnergyGrow( float *pos, float *gp, float *vp, float *rp, float *fp, int life, int type )
 {
-    ccEnergyGrowElement *eff;                // v0
-    // TODO
+    ccEnergyGrowElement *eff;
+
+    eff = new ccEnergyGrowElement( gp, vp, rp, fp, type );
+    sceVu0CopyVector( eff->m_pos, pos );
+    eff->m_life = life;
+    ccEffectElementManager::Instance()->Entry( eff );
+    return eff;
 }
 #endif
 
@@ -3749,14 +3775,26 @@ ccEffectElement *effEnergyGrow( float *pos, float *gp, float *vp, float *rp, flo
 effExplode3
 ================
 */
-#ifdef NON_MATCHING // 005000b0 effExplode3__FPfPffi
 ccEffectElement *effExplode3( float *pos, float *spd, float scale, int attr )
 {
-    int attrTbl[6];                          // sp+80
-    ccEffectElement *eff;                    // v0
-    // TODO
+    int attrTbl[6] = { 0x10, 8, 0x40, 0x20, 0x80, 4 };
+    ccEffectElement *eff;
+
+    if ( attr < 0 || attr > 5 )
+    {
+        attr = abs( ccRand() % 6 );
+    }
+    eff = new ccExplodeElement( attrTbl[attr] & 0xfc );
+    sceVu0CopyVector( eff->m_pos, pos );
+    sceVu0CopyVector( eff->m_speed, spd );
+    eff->m_scale[0] = eff->m_scale[1] = eff->m_scale[2] = scale;
+    if ( ccEffectElementManager::Instance()->Entry( eff ) == false )
+    {
+        delete eff;
+        eff = 0;
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
@@ -3766,14 +3804,29 @@ effThunderShock
 #ifdef NON_MATCHING // 005002a0 effThunderShock__FPfi
 void effThunderShock( float *pos, int type )
 {
-    ccEffectElement *eff;                    // v0
-    ccParticleGenerator *gp;                 // s0
-    ccParticleForceFieldParam *ff;           // s2
-    ccParticleGeneratorParam *gen;           // s0
-    int ringTex;                             // v0
-    float dirc[4];                           // sp+80
-    float spd[4];                            // sp+64
-    // TODO
+    ccEffectElement *eff;
+    ccParticleGenerator *gp;
+    ccParticleForceFieldParam *ff;
+    ccParticleGeneratorParam *gen;
+    int ringTex;
+    float dirc[4];
+    float spd[4];
+
+    ccVu0ClearVector( dirc );
+    ccVu0ClearVector( spd );
+    ringTex = 200;
+    effSummonRingElement( pos, dirc, ringTex );
+    gen = &effElementGeneratorTbl[2];
+    ff = &effElementFFTbl[8];
+    gp = new ccParticleGenerator( gen, ff, ff++, 0, 0 );
+    ccSetGeneratorPos( gp, pos );
+    gp->pTexMod = 11;
+    startParticleGenerator( gp );
+    eff = effExplode3( pos, spd, 1.0f, 2 );
+    if ( eff )
+    {
+        eff->SetScaleAnm( 1.0f, 5.0f, 15.0f );
+    }
 }
 #endif
 
@@ -3785,11 +3838,34 @@ ccSummonsElementGenerate
 #ifdef NON_MATCHING // 005006b0 ccSummonsElementGenerate__FP7ccSkillii
 ccEffectElement *ccSummonsElementGenerate( ccSkill *skillPtr, int attr, int level )
 {
-    float pos[4];                            // sp+80
-    ccSummonsSystemElement *eff;             // v0
-    // TODO
+    float pos[4];
+    ccSummonsSystemElement *eff;
+
+    eff = new ccSummonsSystemElement( skillPtr, attr, level );
+    ccEffectElementManager::Instance()->Entry( eff );
+    sceVu0CopyVector( pos, skillPtr->tPos );
+    return eff;
 }
 #endif
+
+/*
+================
+ccSoilUpheavalMngrElement::ccSoilUpheavalMngrElement
+================
+*/
+inline ccSoilUpheavalMngrElement::ccSoilUpheavalMngrElement( ccSkill *skillPtr, int level )
+{
+    m_skillPtr = skillPtr;
+    m_level = level;
+    m_target = skillPtr->target;
+    sceVu0CopyVector( m_pos, skillPtr->tPos );
+    sceVu0CopyVector( m_sp, skillPtr->tPos );
+    sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    if ( level == 4 )
+    {
+        ccStream::GetCCSAdrs( "particle" );
+    }
+}
 
 /*
 ================
@@ -3799,8 +3875,30 @@ ccUpheavalElementGenerate
 #ifdef NON_MATCHING // 005007e0 ccUpheavalElementGenerate__FP7ccSkilli
 ccEffectElement *ccUpheavalElementGenerate( ccSkill *skillPtr, int level )
 {
-    ccEffectElement *eff;                    // v0
-    // TODO
+    ccEffectElement *eff;
+
+    eff = 0;
+    switch ( skillPtr->param->type & 0xfc )
+    {
+    case 8:
+        eff = new ccIceUpheavalMngrElement( skillPtr, level );
+        break;
+    case 0x20:
+        eff = new ccTreeUpheavalMngrElement( skillPtr, level );
+        break;
+    case 4:
+        eff = new ccSoilUpheavalMngrElement( skillPtr, level );
+        break;
+    case 0x80:
+        eff = new ccDarkUpheavalMngrElement( skillPtr, level );
+        break;
+    }
+    if ( ccEffectElementManager::Instance()->Entry( eff ) == false )
+    {
+        delete eff;
+        eff = 0;
+    }
+    return eff;
 }
 #endif
 
@@ -3812,8 +3910,15 @@ ccSkillTornadeElementsGenerate
 #ifdef NON_MATCHING // 00500bd0 ccSkillTornadeElementsGenerate__FP7ccSkilli
 ccEffectElement *ccSkillTornadeElementsGenerate( ccSkill *skillPtr, int level )
 {
-    ccEffectElement *eff;                    // v0
-    // TODO
+    ccEffectElement *eff;
+
+    eff = new ccTornadeElement( skillPtr, level );
+    if ( ccEffectElementManager::Instance()->Entry( eff ) == false )
+    {
+        delete eff;
+        eff = 0;
+    }
+    return eff;
 }
 #endif
 

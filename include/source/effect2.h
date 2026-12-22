@@ -191,6 +191,37 @@ public:
     ccEffectElementManager();
     ~ccEffectElementManager();
     static ccEffectElementManager *m_instance;
+    // invented names: the manager, made on first use, and the putting of an element into a free slot
+    // (false with the table full); retail inlines both into every function that makes an element
+    static ccEffectElementManager *Instance()
+    {
+        if ( !m_instance )
+        {
+            m_instance = new ccEffectElementManager;
+        }
+        return m_instance;
+    }
+    bool Entry( ccEffectElement *eff )
+    {
+        int index;
+        int i;
+
+        index = -1;
+        for ( i = 0; i < 1024; i++ )
+        {
+            if ( !m_effTbl[i] )
+            {
+                index = i;
+                m_effTbl[i] = eff;
+                break;
+            }
+        }
+        if ( index == -1 )
+        {
+            return false;
+        }
+        return true;
+    }
 
     ccEffectElement * m_effTbl[1024];            // 0x00
 };
@@ -877,6 +908,8 @@ public:
     void _Level4();
     void _Level3();
     ccEffectElement *_Entry( int s );
+    // retail has no out-of-line copy: expanded in ccUpheavalElementGenerate
+    ccSoilUpheavalMngrElement( ccSkill *skillPtr, int level );
 
     ccSkill *m_skillPtr;                         // 0x5a0
     sceVu0FVECTOR m_tPos;                        // 0x5b0
