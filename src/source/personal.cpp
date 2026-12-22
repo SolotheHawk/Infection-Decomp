@@ -4901,7 +4901,7 @@ int ccAI::CheckDebuffSkillListNum()
 ccAI::CheckHealHpSkill
 ================
 */
-#ifdef NON_MATCHING // 00587cd0 CheckHealHpSkill__4ccAIFv
+#ifdef NON_MATCHING // 00587cd0 CheckHealHpSkill__4ccAIFv OPEN: 8 of 84 words, register/schedule: the skill list walk takes other registers
 int ccAI::CheckHealHpSkill()
 {
     int i;
@@ -5766,7 +5766,7 @@ void ccAI::ChangeMode( int n, int f )
 ccAI::CheckNeedHealing
 ================
 */
-#ifdef NON_MATCHING // 00589820 CheckNeedHealing__4ccAIFP6ccChari
+#ifdef NON_MATCHING // 00589820 CheckNeedHealing__4ccAIFP6ccChari OPEN: 4 of 58 words, register/schedule: the heal limit (maxHP scaled by healRate) takes other registers
 int ccAI::CheckNeedHealing( ccChar *tp, int flag )
 {
     ccCondition *cd;
@@ -6986,7 +6986,7 @@ retry:
 ccAISystem::SendMessage
 ================
 */
-#ifdef NON_MATCHING // 0058c0b0 SendMessage__10ccAISystemFP10ccAISysMsg
+#ifdef NON_MATCHING // 0058c0b0 SendMessage__10ccAISystemFP10ccAISysMsg OPEN: 9 of 239 words, register/schedule: the copy of the message takes other registers
 int ccAISystem::SendMessage( ccAISysMsg *m )
 {
     int i;
@@ -7664,7 +7664,7 @@ int ccAI::ChatCommandExecute()
 ccAI::ChatMessageAttackTarget
 ================
 */
-#ifdef NON_MATCHING // 0058d7b0 ChatMessageAttackTarget__4ccAIFP6ccChar
+#ifdef NON_MATCHING // 0058d7b0 ChatMessageAttackTarget__4ccAIFP6ccChar OPEN: 9 of 291 words, register/schedule: name arguments load in another order (6 words with inline GetName, GetMaxHP, GetLevel, GetHP in common.h)
 int ccAI::ChatMessageAttackTarget( ccChar *tp )
 {
     int result = 0;
@@ -8097,7 +8097,7 @@ void ccAI::ChatMessageVictory()
 ccAI::ChatMessageNeutral
 ================
 */
-#ifdef NON_MATCHING // 0058ec30 ChatMessageNeutral__4ccAIFv
+#ifdef NON_MATCHING // 0058ec30 ChatMessageNeutral__4ccAIFv OPEN: 12 of 530 words, register/schedule: HP against maxHP / 3, the level test and the name arguments load in another order (4 words with inline GetName, GetMaxHP, GetLevel in common.h)
 void ccAI::ChatMessageNeutral()
 {
     ccSpcChar *bp;
@@ -8116,7 +8116,7 @@ void ccAI::ChatMessageNeutral()
     bp = (ccSpcChar *)bodyPtr;
     if ( !game->inBattle && bp->partyFlag == 1 )
     {
-        if ( bp->maxHP / 3 > bp->HP && !( CheckSkillMask() & 4 ) )
+        if ( bp->GetHP() < bp->maxHP / 3 && !( CheckSkillMask() & 4 ) )
         {
             if ( !ccAISys->GetMessageByType( 0x10000, GetEntryID() ) )
             {
@@ -8150,7 +8150,7 @@ void ccAI::ChatMessageNeutral()
                             {
                                 goto first11;
                             }
-                        } while ( n == m );
+                        } while ( m == n );
                         goto talk11;
                     first11:
                         n = 0;
@@ -8191,7 +8191,7 @@ void ccAI::ChatMessageNeutral()
                             {
                                 goto first12;
                             }
-                        } while ( n == m );
+                        } while ( m == n );
                         goto talk12;
                     first12:
                         n = 0;
@@ -9074,7 +9074,7 @@ void ccAI::ChatMessageGratsLevelUp( ccChar *tp )
 ccAI::ChatMessageWalkingTalk
 ================
 */
-#ifdef NON_MATCHING // 00592900 ChatMessageWalkingTalk__4ccAIFv
+#ifdef NON_MATCHING // 00592900 ChatMessageWalkingTalk__4ccAIFv OPEN: 7 of 103 words, register/schedule: the message table arguments load in another order
 void ccAI::ChatMessageWalkingTalk()
 {
     int i = 0;
