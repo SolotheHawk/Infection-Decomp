@@ -310,6 +310,8 @@ static void CheckFile( const char *path )
             while ( *b == ' ' || *b == '\t' ) b++;
             if ( ( !strncmp( b, "====", 4 ) && strspn( b, "=" ) == strlen( b ) ) || ( strstr( raw, "/*" ) && strstr( raw, "===" ) ) )
                 bannerSeen = 1;
+            /* or the comment above an inline helper, which covers the helpers it introduces */
+            if ( b == raw && !strncmp( b, "// invented name", 16 ) ) bannerSeen = 1;
         }
         if ( strstr( raw, "RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA" ) ) markLine = ln;
         if ( strstr( raw, "RULE-EXCEPTION: R18" ) ) r18Line = ln;

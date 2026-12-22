@@ -1,4 +1,4 @@
-// dungeon.cpp -- TODO: one-line purpose
+// dungeon.cpp -- DUNGEON: a dungeon's floors, rooms, doors, lights and mini map
 
 #include "source/dungeon.h"
 #include "source/evmng.h"

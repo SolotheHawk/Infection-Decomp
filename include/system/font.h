@@ -205,7 +205,7 @@ extern ccScFade *scFadeDef;
 extern char ef8x16[];
 extern char ef12x20[];
 
-// invented name: the alpha word of a font's colour (SetSpriteAlpha's twin)
+// invented name: the alpha word of a font's colour (ccSprite::SetAlpha's twin)
 static inline void SetFontAlpha( ccFont *f, int a )
 {
     f->color[0][1] = ( f->color[0][1] & 0xff ) | ( (unsigned long)a << 32 );

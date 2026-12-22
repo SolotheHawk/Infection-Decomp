@@ -1,4 +1,4 @@
-// menu.cpp -- TODO: one-line purpose
+// menu.cpp -- the in-game menu (ccMenuCtrl): its lists, windows and help lines, the gate and hacking menus
 
 #include "source/menu.h"
 #include <stdlib.h>
@@ -82,8 +82,6 @@ static void ccThStrParty( ccTscb *tscb );
 static void ccThEquipMenu( ccTscb *tscb );
 static void ccThControllerMenu( ccTscb *tscb );
 
-// invented name: the message's text fades in again (retail loads ccMsg before
-// the value)
 // invented names: open a voiced talk, or change to another (the arguments are
 // read before ccMsg)
 static inline void ccOpenTalk( ccEvMsgData *msg, char *name, int voice,
@@ -331,6 +329,8 @@ static inline void ccSetIconUV( ccSprite *s, int u, int v )
     s->wi = 4;
 }
 
+// invented name: the message's text fades in again (retail loads ccMsg before
+// the value)
 static inline void ccRestartMsgFade( ccMessage *m )
 {
     m->kanjiAlpha = -32;
@@ -7412,13 +7412,6 @@ void ccMenuCtrl::GtTownMenuDisp()
     }
 }
 
-// invented name: the sprite's alpha blend type, in the family of sprite.h's
-// SetSprite*
-static inline void SetSpriteBlend( ccSprite *s, int type )
-{
-    s->alphaBlendType = type;
-}
-
 /*
 ================
 ccHackMenu::ccHackMenu
@@ -7487,7 +7480,7 @@ ccHackMenu::ccHackMenu( ccStream *c )
     compAnm->SetFogSw( 0 );
     hackMask = new ccSprite;
     hackMask->SetPrim( 4, 0 );
-    SetSpriteBlend( hackMask, 1 );
+    hackMask->SetBlend( 1 );
     hackMask->SetTex( "xdhhack", "TEX_xdhroma1", 1 );
     hackMask->SetLayer( maskLayer );
     ccSetIconUV( hackMask, 0, 0 );

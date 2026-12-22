@@ -1,4 +1,4 @@
-// menuwin.cpp -- TODO: one-line purpose
+// menuwin.cpp -- the menu's windows, frames, cursors and screen noise (ccMenuWindow, ccFacePanel, ccNoiz)
 
 #include "source/menuwin.h"
 #include "source/sdmng.h"

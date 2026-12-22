@@ -1,4 +1,4 @@
-// world.cpp -- TODO: one-line purpose
+// world.cpp -- WORLD: a field's terrain, weather, placed objects and mini map
 
 #include "source/world.h"
 #include "source/fractal.h"

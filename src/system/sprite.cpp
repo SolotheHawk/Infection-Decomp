@@ -1,4 +1,4 @@
-// sprite.cpp -- TODO: one-line purpose
+// sprite.cpp -- 2D sprites (ccSprite) and the masked sprite (ccMask): textures, packets and drawing
 
 #include "system/sprite.h"
 #include "system/libccs2.h"

@@ -1,4 +1,4 @@
-// message.cpp -- TODO: one-line purpose
+// message.cpp -- the message window (ccMessage) and the party's chat balloons (ccChatMsg)
 
 #include "source/message.h"
 #include "source/menuwin.h"

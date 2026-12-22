@@ -1,4 +1,4 @@
-// sndlib.cpp -- TODO: one-line purpose
+// sndlib.cpp -- the game's sound calls: effects, positional and looping sounds, music, voices and streams
 
 #include "source/sndlib.h"
 #include "sdk/sce.h"

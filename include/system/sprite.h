@@ -107,6 +107,11 @@ public:
     {
         rot = r;
     }
+    // invented name: the alpha blend type
+    void SetBlend( int type )
+    {
+        alphaBlendType = type;
+    }
     // invented name: the opacity
     void SetTransp( float t )
     {
@@ -163,7 +168,8 @@ public:
 
 // invented names: ccSprite inlines retail expands wherever a sprite is coloured or placed (font.h's SetFont*
 // are the ccFont twins). SetSpriteRGB sets the first vertex colour from a packed colour, SetSpriteColor takes a
-// ccSpriteColorTable index, SetSpriteAlpha the alpha word above colour[0][1]'s low byte.
+// ccSpriteColorTable index. Both stay beside the members: the two forms of the colour compile differently
+// (ccSprite::SetColor in DispSlideBar and ccFacePanel::Draw, these in ccChatMsg::DrawWindow and WebDataSet).
 static inline void SetSpriteRGB( ccSprite *s, unsigned long col )
 {
     s->color[0][0] = ( col & 0xff ) | ( ( col & 0xff00 ) << 24 );

@@ -1,4 +1,4 @@
-// font.cpp -- TODO: one-line purpose
+// font.cpp -- the text fonts (ccFont) and kanji strings (ccKanji), and their number formatters
 
 #include "system/font.h"
 #include "system/fade.h"
