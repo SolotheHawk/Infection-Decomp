@@ -339,9 +339,31 @@ struct demoFuncTbl
     void (*func)(ccTscb *);                      // 0x04
 };
 
+struct ccEventObjTbl
+{   // size 0x10
+    unsigned int eventNum;                       // 0x00
+    char *name;                                  // 0x04
+    unsigned int type;                           // 0x08
+    void *param;                                 // 0x0c
+};
+
 class ccEventObj
 {   // size 0xc
 public:
+    // starts at the table's first object. The coordinate of an object
+    // without a name is left unset
+    ccEventObj( ccStream *l_ccs, ccEventObjTbl *l_tbl )
+    {
+        ccCoord *l_coord;
+
+        ccs = l_ccs;
+        tbl = l_tbl;
+        if ( l_tbl->name )
+        {
+            l_coord = (ccCoord *)ccs->GetSubstAdrsF( l_tbl->name, 1 );
+        }
+        coord = l_coord;
+    }
     ccCoord *SetObj( unsigned int eventNum );
 
     ccStream *ccs;                               // 0x00
@@ -511,20 +533,6 @@ struct ccStrMsgEasy
     int color;                                   // 0x14
 };
 
-struct ccEventObjTbl
-{   // size 0x10
-    unsigned int eventNum;                       // 0x00
-    char *name;                                  // 0x04
-    unsigned int type;                           // 0x08
-    void *param;                                 // 0x0c
-};
-
-struct ccStrPartGrp
-{   // size 0x10
-    ccPartList createrRoot;                      // 0x00
-    ccPartList root;                             // 0x08
-};
-
 class ccPartCreate
 {   // size 0x30
 public:
@@ -542,6 +550,55 @@ public:
 
     virtual ~ccPartCreate();
     virtual int Ctrl();
+};
+
+struct ccStrPartGrp
+{   // size 0x10
+    // deletes what is still linked in: the creators, then the parts
+    ~ccStrPartGrp()
+    {
+        ccPartList *p;
+        ccPartList *next;
+
+        for ( p = createrRoot.next; p != &createrRoot; p = next )
+        {
+            next = p->next;
+            delete (ccPartCreate *)p;
+        }
+        for ( p = root.next; p != &root; p = next )
+        {
+            next = p->next;
+            delete (ccStrPart *)p;
+        }
+    }
+
+    // invented name: one frame of the creators and of the parts; one that
+    // does not return 0 is deleted
+    void Ctrl()
+    {
+        ccPartList *p;
+        ccPartList *next;
+
+        for ( p = createrRoot.next; p != &createrRoot; p = next )
+        {
+            next = p->next;
+            if ( ( (ccPartCreate *)p )->Ctrl() )
+            {
+                delete (ccPartCreate *)p;
+            }
+        }
+        for ( p = root.next; p != &root; p = next )
+        {
+            next = p->next;
+            if ( ( (ccStrPart *)p )->Ctrl() )
+            {
+                delete (ccStrPart *)p;
+            }
+        }
+    }
+
+    ccPartList createrRoot;                      // 0x00
+    ccPartList root;                             // 0x08
 };
 
 struct BossSkillNameTbl
@@ -615,6 +672,28 @@ struct ccBufferShade_sc
         flag = 0;
         alphaFadeTime = 0;
     }
+    // invented name: shades the first two buffers as a growing blur
+    void Start()
+    {
+        float offset;
+        int size;
+        int i;
+
+        offset = -0.0041f;
+        size = 2;
+        for ( i = 0; i < 2; i++ )
+        {
+            bs[i].SetShade( size, 1000.0f, ( ( 4 - i ) << 28 ) + 0x808080 );
+            bs[i].ox = offset;
+            bs[i].oy = offset;
+            bs[i].sx = 1.0f;
+            bs[i].sy = 1.0f;
+            offset *= 2.0f;
+            size <<= 1;
+        }
+        flag = 2;
+    }
+    void Stop() { flag = 0; }
     // draws the first flag buffers, their alpha stepping to alphaFadeEnd
     void Exec()
     {

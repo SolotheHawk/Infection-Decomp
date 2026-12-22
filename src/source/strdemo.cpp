@@ -96,6 +96,39 @@ static BossSkillNameTbl bossSkillNameTbl[6] = {
     { "x04", "TEX_kbi_skl", 2 },       { "x51", "TEX_gol_skl", 1 }
 };
 
+// the parts str0580 and str0581 throw, and the notes and objects they are
+// thrown at
+static ccEffPartParam0580 p0580_1 = {
+    { 10.0f, 0.0f, 4.0f, 0.0f }, { 0.0f, 0.0f, -0.05f, 0.0f },
+    2.0f, 2.0f, 0.1f, 0.1f, 1.0f, -0.05f, 360.0f, 70.0f, 0.0f, 0.0f,
+    3, 0, 0x80606060
+};
+static ccEffPartParam0580 p0580_2 = {
+    { 0.0f, 0.0f, 25.0f, 0.0f }, { 0.0f, 0.0f, -0.01f, 0.0f },
+    6.0f, 6.0f, 0.5f, 0.5f, 1.0f, -0.04f, 360.0f, 800.0f, 0.0f, -100.0f,
+    5, 0, 0x80606060
+};
+static ccEffPartParam0580 p0580_4 = {
+    { 7.0f, -7.0f, 0.5f, 0.0f }, { 0.0f, 0.0f, 0.0f, 0.0f },
+    2.0f, 1.0f, 0.1f, 0.1f, 1.0f, -0.01f, 360.0f, 300.0f, 0.0f, -100.0f,
+    20, 0, 0x40606060
+};
+static ccObjPartParam0580 p0580_3 = {
+    15.0f, -0.0f, 80.0f, 20.0f, -6.0f, 800.0f, 1.0f, 10.0f, 2.0f, 20.0f,
+    { 0x3000, 0x2000, 1 }
+};
+static ccPartParam0580 p0580_0 = { &p0580_2, &p0580_3 };
+static ccEventObjTbl eventObjTbl_0581[6] = {
+    { 0, "EXT_t0", 2, &p0580_0 },
+    { 602, "EXT_t0", 0, &p0580_1 },
+    { 603, "EXT_t0", 0, &p0580_1 },
+    { 604, "EXT_t0", 0, &p0580_1 },
+    { 607, "OBJ_marker01", 0, &p0580_4 },
+    { 100000, 0, 0, 0 }
+};
+static float str0581Fog[2] = { 30000.0f, 50000.0f };
+
+
 static float rockScaleTbl[4] = { 0.2f, 0.4f, 1.0f, 1.0f };
 
 int eventMsg = -2;
@@ -105,6 +138,26 @@ static ccTscb *eventExTscb2;
 static unsigned int eventExNum;
 static ccAnmNote eventExNoteTbl[8];
 static unsigned int eventExNoteParamTbl[8];
+
+// invented name: a stream of the scene's, under its name or under its name
+// with a p added
+static inline ccStream *ccGetStreamCcs( char const *name )
+{
+    ccStream *ccs;
+    char buf[16];
+    int len;
+
+    ccs = ccStream::GetCCSAdrsNE( name );
+    if ( !ccs )
+    {
+        len = strlen( name );
+        strcpy( buf, name );
+        buf[len] = 'p';
+        buf[len + 1] = 0;
+        ccs = ccStream::GetCCSAdrs( buf );
+    }
+    return ccs;
+}
 
 // invented name: takes size bytes, rounded up to a quadword, off the
 // scratchpad stack
@@ -1447,21 +1500,148 @@ Func_str0581
 #ifdef NON_MATCHING // 001904a0 Func_str0581__FP6ccTscb
 static void Func_str0581( ccTscb *tscb )
 {
-    unsigned int eventExNoteParam;           // v0
-    ccAnmNote *eventExNote;                  // v0
-    ccBufferShade_sc *sd;                    // s5
-    ccBufferReverce_sc *br;                  // sp+192
-    ccBufferSampling_sc *bs;                 // s1
-    ccScFade_sc *fd;                         // s0
-    ccRasterNoizeSDM_sc *rn;                 // s6
-    ccStrEffectCtrl *ectrl;                  // v0
-    ccStrPartGrp *part;                      // v0
-    ccEventObj *evobj;                       // v0
-    ccEffChunk *smeff;                       // sp+188
-    ccStream *ccse;                          // v0
-    ccStream *ccs;                           // v0
-    static char * fogOffObj[4];                     // 0x0030bf60
-    // TODO
+    static char *fogOffObj[4] = {
+        "EXT_se1_6bac1", "EXT_se1_6clo1_1", "EXT_se1_6clo1_2", ""
+    };
+    ccStream *ccs;
+    ccStream *ccse;
+    ccEffChunk *smeff;
+    ccEventObj *evobj;
+    ccStrPartGrp *part;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccBufferShade_sc *sd;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+
+    ccs = ccGetDemoStream( tscb );
+    if ( strEffLayer )
+    {
+        strEffLayer->view = ccs->defaultLayer->view;
+    }
+    ccs->defaultLayer->view->divZ = 3000.0f;
+    ccse = ccGetStreamCcs( "str0580e" );
+    smeff = (ccEffChunk *)ccse->GetChunkAdrsF( "EFF_x001", 0 );
+    ccs->drawEnv->SetFog( 30000.0f, 50000.0f, 0 );
+    ccSetStreamFogSw( ccs, fogOffObj, 0 );
+    evobj = new ccEventObj( ccs, eventObjTbl_0581 );
+    part = new ccStrPartGrp;
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn;
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    sd = ectrl->sd;
+    while ( !tscb->param[1] && ( ccs->state & 0x40 ) )
+    {
+        ccs->drawEnv->SetFog( str0581Fog[0], str0581Fog[1], 0 );
+        switch ( ccs->frameNow )
+        {
+        case 1050:
+            bs->Reflex( 1.005f, 0x58808080 );
+            break;
+        case 1155:
+            bs->Stop();
+            break;
+        case 2:
+            break;
+        }
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            if ( eventExNoteParam >= 600 && eventExNoteParam <= 610 )
+            {
+                if ( evobj->SetObj( eventExNoteParam ) )
+                {
+                    switch ( evobj->tbl->type )
+                    {
+                    case 0:
+                        ccEffPart0580::Create(
+                            part, smeff, evobj->coord,
+                            (ccEffPartParam0580 *)evobj->tbl->param );
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                switch ( eventExNoteParam )
+                {
+                case 699:
+                    ccTransferStrNote( eventExNote, 17, strEffLayer );
+                    break;
+                case 900:
+                    fd->Fade( 45, 0x80ffffff, 0xffffff );
+                    break;
+                case 901:
+                case 902:
+                case 903:
+                case 904:
+                    fd->Fade( 5, 0x80ffffff, 0xffffff );
+                    break;
+                case 899:
+                    fd->Fade( 30, 0, 0x80000000 );
+                    break;
+                case 55:
+                    sd->Start();
+                    bs->Reflex( 1.01f, 0x50808080 );
+                    bs->z = 1000.0f;
+                    break;
+                case 56:
+                    sd->Stop();
+                    bs->Stop();
+                    break;
+                case 65:
+                    bs->Reflex( 1.005f, 0x40808080 );
+                    bs->SetFadeOut( 15 );
+                    break;
+                default:
+                    switch ( eventExNoteParam % 10 )
+                    {
+                    case 1:
+                        rn->Start();
+                        break;
+                    case 2:
+                        rn->Stop();
+                        break;
+                    case 3:
+                        br->Start();
+                        break;
+                    case 4:
+                        br->Stop();
+                        break;
+                    case 5:
+                        bs->Reflex( 1.02f, 0x40808080 );
+                        break;
+                    case 6:
+                        bs->StartFadeOut();
+                        break;
+                    case 7:
+                        fd->Fade( 1, 0xffffff, 0x80ffffff );
+                        break;
+                    case 8:
+                        fd->Fade( 1, 0x80ffffff, 0xffffff );
+                        break;
+                    case 0:
+                        break;
+                    }
+                    break;
+                }
+            }
+        }
+        ccLayer::active = ccs->defaultLayer;
+        part->Ctrl();
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    bs->Stop();
+    tscb->Breath( 1 );
+    delete part;
+    delete evobj;
+    delete ectrl;
+    ccDeleteThread( tscb );
 }
 #endif
 
