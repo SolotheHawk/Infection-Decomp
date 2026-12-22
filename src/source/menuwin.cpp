@@ -56,24 +56,152 @@ void ccMenuWindow::InitCursol( int f )
 ccMenuWindow::DispSelectCursol
 ================
 */
-#ifdef NON_MATCHING // 001b7910 DispSelectCursol__12ccMenuWindowFffiiii
 void ccMenuWindow::DispSelectCursol( float x, float y, int w, int sn, int a, int df )
 {
-    float spd;                               // $f20
-    int aw;                                  // v0
-    int c;                                   // a1
-    float r;                                 // $f2
-    int i;                                   // s0
-    float ofs;                               // $f20
-    int ca;                                  // s2
-    // int ca;                                  // s2 (listed again: an inner block's local of the same name)
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    // int i;                                   // a3 (listed again: an inner block's local of the same name)
-    short sa;                                // a2
-    // int i;                                   // a3 (listed again: an inner block's local of the same name)
-    // TODO
+    if ( cursolSelNum == -2 )
+    {
+        for ( int i = 0; i < 6; i++ )
+        {
+            wingX[i] = x - 16.0f;
+            wingY[i] = y - 18.0f;
+        }
+    }
+    if ( sn != cursolSelNum )
+    {
+        cursolSelNum = sn;
+        short sa = 255;
+        for ( int i = 0; i < 12; i++ )
+        {
+            if ( sa > cursolAlpha[i] )
+            {
+                sa = cursolAlpha[i];
+                cursolIndex = i;
+            }
+        }
+        cursolAlpha[cursolIndex] = 128;
+        cursolW[cursolIndex] = ( w - 1 ) * 14;
+        cursolX[cursolIndex] = x + 6.0f;
+        cursolY[cursolIndex] = y - 2.0f;
+    }
+    SetSource( 96, 96, 3 );
+    SetSrcSize( 16, 20 );
+    for ( int i = 0; i < 12; i++ )
+    {
+        if ( cursolAlpha[i] )
+        {
+            if ( i == cursolIndex )
+            {
+                if ( cursolAlpha[i] < 48 )
+                {
+                    cursolAlpha[i] = 96;
+                }
+                else
+                {
+                    int ca = ( 32 - cursolAlpha[i] ) / 16;
+                    ca /= 3 - ccSys->GetFrameRate();
+                    if ( ca >= 0 )
+                    {
+                        ca = -1;
+                    }
+                    cursolAlpha[i] += ca;
+                }
+            }
+            else
+            {
+                int ca = cursolAlpha[i] / 8;
+                ca /= 3 - ccSys->GetFrameRate();
+                if ( ca < 4 )
+                {
+                    ca = 4;
+                }
+                cursolAlpha[i] -= ca;
+                if ( cursolAlpha[i] < 8 )
+                {
+                    cursolAlpha[i] = 0;
+                    continue;
+                }
+            }
+            if ( cursolAlpha[i] > a )
+            {
+                cursolAlpha[i] = a;
+            }
+            if ( df & 2 )
+            {
+                SetAlpha( cursolAlpha[i] );
+                SetDrawSize( 16.0f, 20.0f );
+                SetPos( cursolX[i], cursolY[i] );
+                MakePacket( 0, 1 );
+                SetDrawSize( cursolW[i], 20.0f );
+                SetPos( 16.0f + cursolX[i], cursolY[i] );
+                MakePacket( 1, 1 );
+                SetDrawSize( 16.0f, 20.0f );
+                SetPos( 16.0f + cursolX[i] + cursolW[i], cursolY[i] );
+                MakePacket( 2, 1 );
+            }
+        }
+    }
+    if ( df & 1 )
+    {
+        SetAlpha( a );
+        SetType( 2 );
+        SetDrawSize( 20.0f, 20.0f );
+        float spd = cursolAlpha[cursolIndex];
+        if ( spd > 96.0 )
+        {
+            spd /= 10.0f;
+        }
+        else
+        {
+            spd /= 12.0f;
+            spd -= 4.0f;
+        }
+        x += spd - 16.0f;
+        y += spd - 18.0f;
+        for ( int i = 5; i >= 0; i-- )
+        {
+            if ( i )
+            {
+                float r = 3.0f - ccSys->GetFrameRate();
+                wingX[i] = wingX[i - 1] + ( x - wingX[i - 1] ) / ( ( 10.0f - i ) * r );
+                wingY[i] = wingY[i - 1] + ( y - wingY[i - 1] ) / ( ( 10.0f - i ) * r );
+                int c = 128 - i * 8;
+                c |= c << 16 | c << 8;
+                SetSpriteRGB( this, c );
+                int aw = 48 - i * 8;
+                if ( aw > a )
+                {
+                    aw = a;
+                }
+                SetAlpha( aw );
+            }
+            else
+            {
+                wingX[0] += ( x - wingX[0] ) / ( 4.5f / ccSys->GetFrameRate() );
+                wingY[0] += ( y - wingY[0] ) / ( 4.5f / ccSys->GetFrameRate() );
+                SetSpriteColor( this, 7 );
+                SetAlpha( a );
+            }
+            SetPos( wingX[i], wingY[i] );
+            MakePacket( 10, 1 );
+        }
+    }
+    if ( df & 4 )
+    {
+        SetAlpha( a );
+        float ofs = cursolAlpha[cursolIndex];
+        ofs /= 96.0f;
+        ofs += 1.0f;
+        dx = x - 10.0f;
+        dy = 8.0f + y;
+        SetType( 1 );
+        cx = -7.0f;
+        cy = -8.0f;
+        Scale( ofs, ofs );
+        MakePacket( 26, 1 );
+        cx = 0.0f;
+        cy = 0.0f;
+    }
 }
-#endif
 
 /*
 ================

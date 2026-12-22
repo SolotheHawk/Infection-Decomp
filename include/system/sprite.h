@@ -74,6 +74,11 @@ public:
         cx *= x;
         cy *= y;
     }
+    // invented name: the alpha word as a member (ccMenuWindow::DispSelectCursol takes no address of the colour)
+    void SetAlpha( int a )
+    {
+        color[0][1] = ( color[0][1] & 0xff ) | ( (unsigned long)a << 32 );
+    }
     void SetPos( float x, float y )
     {
         dx = x;
