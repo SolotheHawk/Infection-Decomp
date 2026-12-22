@@ -2792,18 +2792,177 @@ void ccMenuCtrl::ChatMenu3()
 ccMenuCtrl::SkillMenu
 ================
 */
-#ifdef NON_MATCHING // 0052cae0 SkillMenu__10ccMenuCtrlFv
 void ccMenuCtrl::SkillMenu()
 {
-    ccSkillParam *skp;                       // s0
-    ccMsgData m;                             // sp+112
-    int i;                                   // v0
-    int x;                                   // s2
-    short sl[20];                            // sp+64
-    ccMenuList *ml;                          // s0
-    // TODO
+    short sl[20];
+    ccSkillParam *skp;
+    ccMsgData m;
+    int i;
+    int x;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        ccChangeCmndTarget( 0 );
+        exceptionDisp = 1;
+        if ( !saveData->plcol )
+        {
+            ml->pageNum = 5;
+        }
+        else
+        {
+            ml->pageNum = 6;
+            if ( ml->page == 5 )
+            {
+                drainStatus = 1;
+            }
+            else
+            {
+                drainStatus = 3;
+            }
+        }
+        bgStatus = 1;
+        if ( ml->page >= ml->pageNum )
+        {
+            ml->page = ml->pageNum - 1;
+        }
+        if ( ml->page < 0 )
+        {
+            ml->page = 0;
+        }
+        SetSkillList( 0, ml->page, sl, 1 );
+        proccess++;
+        break;
+    case 1:
+        x = ml->page;
+        SelectScr( ml->pageNum, 0, 0 );
+        if ( x != ml->page )
+        {
+            kanjiAlpha = -24;
+            if ( ml->page == 5 )
+            {
+                drainStatus = 1;
+            }
+            else
+            {
+                drainStatus = 3;
+            }
+        }
+        SetSkillList( 0, ml->page, sl, 1 );
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            drainStatus = 3;
+            ReturnMenu();
+            break;
+        }
+        if ( i == saveData->assignPADok )
+        {
+            if ( sl[ml->select] >= 0 )
+            {
+                if ( !game->area )
+                {
+                    menuStatus = 3;
+                    drainStatus = 3;
+                    waitCount = 0;
+                    proccess++;
+                    break;
+                }
+                if ( ccGetSkillParam( sl[ml->select] )->cost
+                     > plw.pw->GetSP() )
+                {
+                    menuStatus = 3;
+                    drainStatus = 3;
+                    waitCount = 1;
+                    proccess++;
+                    break;
+                }
+                if ( ( sl[ml->select] == 2 || sl[ml->select] == 3
+                       || sl[ml->select] == 4 || sl[ml->select] == 5 )
+                     && ( !eventMng->CheckOperate( 17, 0 )
+                          || saveData->eventStatus[40] ) )
+                {
+                    menuStatus = 3;
+                    drainStatus = 3;
+                    if ( volumeNum >= 4 )
+                    {
+                        waitCount = 3;
+                    }
+                    else
+                    {
+                        waitCount = 2;
+                    }
+                    proccess++;
+                    break;
+                }
+                ChangeMenu( 65 );
+                break;
+            }
+        }
+        m.emode = 256;
+        if ( sl[ml->select] >= 0 )
+        {
+            skp = ccGetSkillParam( sl[ml->select] );
+            m.str[0] = skp->name;
+            m.str[1] = ccKanjiStrSeparate( skp->str, 0 );
+            m.str[2] = ccKanjiStrSeparate( skp->str, 1 );
+            m.str[3] = ccKanjiStrSeparate( skp->str, 2 );
+        }
+        else
+        {
+            m.str[0] = 0;
+            m.str[1] = 0;
+            m.str[2] = 0;
+            m.str[3] = 0;
+        }
+        ccMsg->DispMsg( &m, 0 );
+        break;
+    case 2:
+        if ( menuStatus == 0 )
+        {
+            if ( waitCount == 2 )
+            {
+                ccOpenHelp(
+                    ccKanjiStrSeparate( skillMenuHelp[waitCount], 0 ),
+                    ccKanjiStrSeparate( skillMenuHelp[waitCount], 1 ) );
+            }
+            else
+            {
+                ccOpenHelp(
+                    ccKanjiStrSeparate( skillMenuHelp[waitCount], 0 ), 0 );
+            }
+            proccess++;
+        }
+        break;
+    case 3:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 4:
+        if ( waitCount++ > 6 )
+        {
+            if ( ml->page == 5 )
+            {
+                drainStatus = 1;
+            }
+            else
+            {
+                drainStatus = 3;
+            }
+            menuStatus = 1;
+            exceptionDisp = 1;
+            proccess = 1;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
