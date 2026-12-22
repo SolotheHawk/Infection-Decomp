@@ -795,15 +795,85 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
 ccMenuCtrl::LevelDisp
 ================
 */
-#ifdef NON_MATCHING // 00523a30 LevelDisp__10ccMenuCtrlFffii
+#ifdef NON_MATCHING // 00523a30 LevelDisp__10ccMenuCtrlFffii OPEN: 6 of 264 words, register/schedule: retail loads each unit string before the font (exact only through a helper that takes it as char const * and casts, which is steering)
 void ccMenuCtrl::LevelDisp( float x, float y, int cnum, int wf )
 {
-    int n;                                   // v1
-    int clm;                                 // v0
-    char str[177];                           // sp+80
-    ccCharBaseParam *b;                      // s0
-    ccSpcParam *p;                           // v0
-    // TODO
+    int n;
+    int clm;
+    char str[177];
+    ccCharBaseParam *b;
+    ccSpcParam *p;
+
+    p = ccGetCharParam( cnum );
+    b = &p->base;
+    font->SetType( 1 );
+    SetFontColor( font, 7 );
+    SetSpriteAlpha( font, alpha );
+    font->ctrl |= 0x10;
+    strcpy( str, statusMenuStr[0] );
+    ccKanjiStrcat( str, ccKanjiStrSeparate( statusClassStr, p->job ), 16 );
+    settingKanji[0]->Extract( str );
+    settingKanji[0]->SetClm( 16, 0, 0, 1 );
+    SetSpriteColor( settingKanji[0], 7 );
+    SetSpriteAlpha( settingKanji[0], kanjiAlpha );
+    if ( wf )
+    {
+        SetSpritePos( menuWindow, x, y );
+        menuWindow->DispSquare( 11, 3, 0 );
+    }
+    x += 10.0f;
+    y += 8.0f;
+    SetSpritePos( settingKanji[0], x, y );
+    settingKanji[0]->MakePacket( 0, 1 );
+    SetSpritePos( font, x + 52.0f, y );
+    if ( b->level >= 10 )
+    {
+        clm = 2;
+    }
+    else
+    {
+        clm = 1;
+    }
+    font->MakeNum( 0, clm, b->level );
+    y += 17.0f;
+    SetSpritePos( settingKanji[0], x, y );
+    settingKanji[0]->MakePacket( 1, 1 );
+    SetSpritePos( font, x + 52.0f, y );
+    if ( b->exp >= 100 )
+    {
+        clm = 3;
+    }
+    else if ( b->exp >= 10 )
+    {
+        clm = 2;
+    }
+    else
+    {
+        clm = 1;
+    }
+    font->MakeNum( 0, clm, b->exp );
+    font->MakePacketStr( "/1000", 0 );
+    y += 17.0f;
+    SetSpritePos( settingKanji[0], x, y );
+    settingKanji[0]->MakePacket( 2, 1 );
+    SetSpritePos( font, x + 52.0f, y );
+    n = b->gold;
+    clm = 1;
+    while ( n )
+    {
+        n /= 10;
+        if ( n )
+        {
+            clm++;
+        }
+    }
+    font->MakeNum( 0, clm, b->gold );
+    font->MakePacketStr( "GP", 0 );
+    y += 17.0f;
+    SetSpritePos( settingKanji[0], x, y );
+    settingKanji[0]->MakePacket( 3, 1 );
+    SetSpritePos( settingKanji[0], x + 56.0f, y );
+    settingKanji[0]->MakePacket( 4, 1 );
 }
 #endif
 
