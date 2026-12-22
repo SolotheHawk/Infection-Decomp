@@ -425,28 +425,140 @@ void WORLD::DrawHeightOnMiniMap( int subx, int suby, int *xpos, int *ypos, float
 }
 #endif
 
+static char *mapmsg[2] = { "Overall Map", "Default Map" };
+
 /*
 ================
 WORLD::DrawMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a3940 DrawMiniMap__5WORLDFv
+#ifdef NON_MATCHING // 005a3940 DrawMiniMap__5WORLDFv OPEN: 253 of 394 words, size/frame: retail recomputes subx * 2 and (suby - 80) * 2 at every call, ours keeps them in saved registers
 void WORLD::DrawMiniMap()
 {
-    int alpha;                               // s2
-    float pos[4];                            // sp+112
-    float direc[4];                          // sp+96
-    float y;                                 // sp+144
-    float x;                                 // sp+144
-    int suby;                                // s1
-    int subx;                                // s0
-    int ypos[2];                             // sp+136
-    int xpos[2];                             // sp+128
-    static float alpharate;                         // 0x00378d0c
-    static float r;                                 // 0x00378d04
-    // (MW's init guard for a function static: compiler-made)
-    // signed char init;                        // 0x00378d08 (listed again: an inner block's local of the same name)
-    // TODO
+    static float r = 0.0f;
+    static float alpharate = 0.7f;
+    int xpos[2];
+    int ypos[2];
+    int subx;
+    int suby;
+    float x;
+    float y;
+    float direc[4];
+    float pos[4];
+    int alpha;
+
+    if ( worldman->fieldMapMode == 2 )
+    {
+        return;
+    }
+    minimap->transp = worldman->GetMapAlpha();
+    minimap2->transp = worldman->GetMapAlpha();
+    kanji->transp = worldman->GetMapAlpha();
+    SetSpritePos( kanji, 10.0f, 6.0f );
+    SetSpriteColor( kanji, 7 );
+    if ( worldman->fieldMapMode == 1 )
+    {
+        kanji->Disp( mapmsg[0], -1, 1.0f, 1.0f );
+    }
+    else
+    {
+        kanji->Disp( mapmsg[1], -1, 1.0f, 1.0f );
+    }
+    ccRotate( r, 0.31415927f );
+    alpha = 64.0f * cosf( r );
+    alpha += 80;
+    if ( alpha > 128 )
+    {
+        alpha = 128;
+    }
+    sceVu0CopyVector( direc, plw.pw->dirc );
+    sceVu0CopyVector( pos, plw.pw->pos );
+    x = pos[0] / 300.0f;
+    y = pos[1] / 300.0f;
+    subx = x;
+    suby = y;
+    subx = 80 - subx;
+    xpos[0] = -80;
+    xpos[1] = 80;
+    ypos[0] = -80;
+    ypos[1] = 80;
+    if ( xpos[0] - subx * 2 >= 0 )
+    {
+        xpos[1] = -240;
+    }
+    else if ( xpos[0] - subx * 2 < -159 )
+    {
+        xpos[0] = 240;
+    }
+    if ( ypos[0] - ( suby - 80 ) * 2 >= 0 )
+    {
+        ypos[1] = -240;
+    }
+    else if ( ypos[0] - ( suby - 80 ) * 2 < -159 )
+    {
+        ypos[0] = 240;
+    }
+    DrawHeightOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos, alpharate );
+    if ( worldman->fieldMapMode == 0 )
+    {
+        DrawKeyObjectOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos, alpharate );
+        DrawSubObjectOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos, alpharate );
+    }
+    switch ( worldman->eventAreaNumber )
+    {
+    case 28:
+    case 39:
+    case 40:
+    case 41:
+    case 42:
+    case 53:
+    case 54:
+    case 55:
+    case 56:
+    case 57:
+    case 78:
+    case 79:
+    case 80:
+    case 81:
+    case 82:
+    case 109:
+    case 110:
+    case 111:
+    case 112:
+    case 113:
+        break;
+    default:
+        DrawDungeonOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos );
+        break;
+    }
+    if ( ccCheckFountain() == 1 )
+    {
+        DrawLakeOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos );
+    }
+    if ( mapFlag )
+    {
+        DrawCircleOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos );
+    }
+    SetSpriteTexel( minimap2, 0, 80 );
+    SetSpriteSrcSize( minimap2, 16, 16 );
+    SetSpriteDrawSize( minimap2, 16.0f, 16.0f );
+    SetSpritePos( minimap2, 80.0f, 80.0f );
+    SetSpriteRot( minimap2, direc[2] );
+    SetSpriteCenter( minimap2, -8.0f, -4.0f );
+    SetSpriteAlpha( minimap2, alpha );
+    minimap2->ctrl |= 0x40;
+    minimap2->MakePacketS( 0, 1 );
+    ClearSpriteCtrl( minimap2, 0x40 );
+    SetSpriteTexel( minimap, 96, 96 );
+    SetSpriteDrawSize( minimap, 160.0f, 160.0f );
+    SetSpriteSrcSize( minimap, 160, 160 );
+    SetSpritePos( minimap, 0.0f, 0.0f );
+    SetSpriteCenter( minimap, 0.0f, 0.0f );
+    SetSpriteAlpha( minimap, 112 );
+    minimap->MakePacket( 0, 1 );
+    minimap2->SendPacketS();
+    minimap->SendPacketS();
+    worldman->SetActiveLayer( 1 );
 }
 #endif
 
