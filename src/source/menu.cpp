@@ -4704,6 +4704,12 @@ void ccMenuCtrl::StrwinMenuDisp()
     }
 }
 
+// invented name: a saved trade-list switch of a party character
+static inline char ccGetTradeSW( ccSaveData *save, int n, int i )
+{
+    return save->tpcTradeListSW[n][i];
+}
+
 // invented names: the saved trade count of a character
 static inline int ccCheckTrade( int type, int id )
 {
@@ -4806,19 +4812,129 @@ void ccMenuCtrl::SpcMenu()
 ccMenuCtrl::PcMenu
 ================
 */
-#ifdef NON_MATCHING // 00541e90 PcMenu__10ccMenuCtrlFv
 void ccMenuCtrl::PcMenu()
 {
-    int i;                                   // v0
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    ccEvMsgData *msg;                        // s3
-    ccEvMsgData * *msgp;                     // v0
-    ccCharBaseParam *base;                   // v0
-    int tf;                                  // s2
-    ccMenuList *ml;                          // s1
-    // TODO
+    ccMenuList *ml;
+    int tf;
+    ccEvMsgData **msgp;
+    ccEvMsgData *msg;
+    ccCharBaseParam *base;
+    int i;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        if ( ccCheckTarget( cmndTarget ) == 0 )
+        {
+            CloseMenu();
+            break;
+        }
+        ExtractChoices();
+        tf = 0;
+        base = cmndTarget->base;
+        if ( firstTime )
+        {
+            if ( base->msg )
+            {
+                cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
+                msg = (ccEvMsgData *)base->msg;
+                if ( base->id >= 66 && base->id < 80 )
+                {
+                    msg = *(ccEvMsgData **)msg;
+                    tf = 1;
+                    talkTradeFlag = 0;
+                }
+                else if ( base->id >= 30 && base->id < 66 )
+                {
+                    talkNum = rand() % 3;
+                    talkLoopCnt = 0;
+                    msg = *(ccEvMsgData **)msg;
+                    ml->y = 2;
+                }
+                else
+                {
+                    talkNum = 1;
+                    ml->y = 1;
+                }
+                ccOpenTalk( msg, cmndTarget->base->name, -1, -1 );
+            }
+            ml->select = 0;
+            if ( ccCheckTrade( cmndTarget->base->type,
+                               cmndTarget->base->id ) < 0 )
+            {
+                ccAddTrade( cmndTarget->base->type, cmndTarget->base->id );
+            }
+        }
+        if ( base->id >= 66 && base->id < 80 )
+        {
+            if ( tf )
+            {
+                tf = rand() % 3;
+            }
+            else
+            {
+                tf = talkNum;
+                if ( tf < 0 )
+                {
+                    tf = 0;
+                }
+                if ( tf > 2 )
+                {
+                    tf = 2;
+                }
+            }
+            talkNum = -1;
+            for ( int i = 0; i < 3; i++ )
+            {
+                if ( ccGetTradeSW( saveData, base->id - 66, tf ) )
+                {
+                    talkNum = tf;
+                    break;
+                }
+                tf++;
+                if ( tf > 2 )
+                {
+                    tf = 0;
+                }
+            }
+            ml->y = 2;
+        }
+        proccess++;
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        if ( !ccCheckTarget( cmndTarget ) || game->inBattle )
+        {
+            CloseMenu();
+            ccMsg->Close();
+        }
+        else
+        {
+            i = ccPushButton();
+            if ( i == saveData->assignPADcancel )
+            {
+                if ( ccCheckTarget( cmndTarget ) )
+                {
+                    cmndTarget->EntryAffect( plw.pw, 0, 0, 0, 0 );
+                }
+                CloseMenu();
+                ccMsg->Close();
+            }
+            else if ( i == saveData->assignPADok )
+            {
+                if ( ml->select )
+                {
+                    ccChangeCmndTarget( 0 );
+                }
+                ChangeMenu();
+                ccMsg->Close();
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
