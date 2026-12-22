@@ -128,7 +128,7 @@ source/mailer.cpp	-O2	delay 0/35
 source/mailtbl.cpp	-O2,p	unrolled: __sinit copies ReMail into MailTbl one entry at a time (-O2 loops); both __sinit match
 source/mailtblp.cpp	-O2,p	unrolled: __sinit copies ReMail into MailTbl one entry at a time (-O2 loops); both __sinit match
 source/mcard.cpp	-O2	delay 0/10
-source/menu.cpp	-O2	delay 0/164
+source/menu.cpp	-O2,p -inline auto	CloseMenu and CloseMenuDisp expand the out-of-line StillOff; loops need ,p
 source/menuwin.cpp	-O2	delay 0/30
 source/merchan.cpp	-O2,p	all 9 compiled functions match; plain -O2 loses setMerchant's loop exit nop
 source/message.cpp	-O2	delay 0/23

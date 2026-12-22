@@ -1,0 +1,3510 @@
+// menu.cpp -- TODO: one-line purpose
+
+#include "source/menu.h"
+#include "source/mother.h"
+#include "system/syshelper.h"
+#include "source/spc.h"
+#include "source/mcard.h"
+#include "source/player.h"
+#include "source/pgbreed.h"
+#include "system/libcc3d.h"
+#include "source/message.h"
+#include "source/menuwin.h"
+#include "source/sdmng.h"
+#include "source/evmng.h"
+#include "source/boss02.h"
+#include "source/boss.h"
+#include "source/filelib.h"
+#include "system/thread.h"
+#include "system/syslayer.h"
+#include "system/system.h"
+#include "source/party.h"
+
+static ccFileList flGtHackMenu = { 5, "XDHHACK.CCS" };
+static ccFileList flContMenu = { 5, "XCONTROL.CCS" };
+// a face sprite's ccs file and texture chunk, per character
+static char *menuFaceCcsList[38] =
+{
+    "xwin_f00", "TEX_xwin_f00",
+    "xwin_f00", "TEX_xwin_f01",
+    "xwin_f00", "TEX_xwin_f02",
+    "xwin_f00", "TEX_xwin_f03",
+    "xwin_f00", "TEX_xwin_f04",
+    "xwin_f00", "TEX_xwin_f05",
+    "xwin_f00", "TEX_xwin_f06",
+    "xwin_f00", "TEX_xwin_f07",
+    "xwin_f00", "TEX_xwin_f08",
+    "xwin_f00", "TEX_xwin_f09",
+    "xwin_f00", "TEX_xwin_f10",
+    "xwin_f00", "TEX_xwin_f11",
+    "xwin_f00", "TEX_xwin_f12",
+    "xwin_f00", "TEX_xwin_f13",
+    "xwin_f00", "TEX_xwin_f14",
+    "xwin_f00", "TEX_xwin_f15",
+    "xwin_f00", "TEX_xwin_f16",
+    "xwin_f00", "TEX_xwin_f17",
+    "xwin_f00", "TEX_xwin_f18"
+};
+static ccMenuList menuList[89];
+
+static char **ccCheckMenuFaceName( int num );
+
+/*
+================
+ccThMenuDelete
+================
+*/
+static void ccThMenuDelete( void *m )
+{
+    delete (ccMenuCtrl *)m;
+    ccMenu = 0;
+}
+
+/*
+================
+ccThMenuDeleteInstant
+================
+*/
+static void ccThMenuDeleteInstant( void *m )
+{
+    ccMenuCtrl *mc;
+
+    mc = (ccMenuCtrl *)m;
+    if ( mc->still )
+    {
+        mc->StillOff();
+    }
+}
+
+/*
+================
+ccMenuCtrl::ccMenuCtrl
+================
+*/
+#ifdef NON_MATCHING // 0051c140 __ct__10ccMenuCtrlFv
+ccMenuCtrl::ccMenuCtrl()
+{
+    int i;                                   // s0
+    char * *str;                             // v0
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    // int i;                                   // v1 (listed again: an inner block's local of the same name)
+    // int i;                                   // v1 (listed again: an inner block's local of the same name)
+    // int i;                                   // v1 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::~ccMenuCtrl
+================
+*/
+#ifdef NON_MATCHING // 0051cc00 __dt__10ccMenuCtrlFv
+ccMenuCtrl::~ccMenuCtrl()
+{
+    int i;                                   // s2
+    // int i;                                   // s2 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::InitMenuList
+================
+*/
+void ccMenuCtrl::InitMenuList()
+{
+    int i;
+
+    for ( i = 0; i < 89; i++ )
+    {
+        menuList[i].element = &menuElementData[i];
+        menuList[i].data = menuElementData[i].data;
+        menuList[i].disp = *menuList[i].data++;
+        menuList[i].x = *menuList[i].data++;
+        menuList[i].y = *menuList[i].data++;
+    }
+}
+
+/*
+================
+ccMenuCtrl::Disp
+================
+*/
+#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv
+void ccMenuCtrl::Disp()
+{
+    int r;                                   // v0
+    int a;                                   // a0
+    float xo;                                // $f1
+    float xs;                                // sp+656
+    float d;                                 // sp+656
+    // int a;                                   // v0 (listed again: an inner block's local of the same name)
+    float pos2[4];                           // sp+624
+    float pos[4];                            // sp+608
+    int hv[4];                               // sp+592
+    float rot;                               // $f20
+    float posP[4];                           // sp+576
+    ccBossParam *ep;                         // v0
+    // ccEnemyParam *ep;                        // v0 (listed again: an inner block's local of the same name)
+    int pcnt;                                // s7
+    // float d;                                 // sp+656 (listed again: an inner block's local of the same name)
+    // int a;                                   // s4 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+560 (listed again: an inner block's local of the same name)
+    int tpc;                                 // v0
+    float posE[4];                           // sp+544
+    int hvE[4];                              // sp+528
+    ccChar * cslist[12];                     // sp+480
+    int ela;                                 // v1
+    int flash;                               // a0
+    int ofsy;                                // v0
+    int bure;                                // v0
+    int fcol;                                // s5
+    int alertSE;                             // s6
+    // int a;                                   // v0 (listed again: an inner block's local of the same name)
+    int an;                                  // v0
+    int mhp;                                 // v0
+    char str[8];                             // sp+648
+    int i;                                   // v1
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    float spd;                               // $f20
+    // int hv[4];                               // sp+464 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+448 (listed again: an inner block's local of the same name)
+    ccAttribute *tatElm;                     // s1
+    ccAttribute *tat;                        // s3
+    ccBattleAbility *tbtElm;                 // sp+224
+    ccBattleAbility *tbt;                    // v0
+    char *strDef;                            // s4
+    unsigned long col1;                      // t0
+    unsigned long col0;                      // a0
+    int b;                                   // v0
+    int g;                                   // v0
+    // int r;                                   // v0 (listed again: an inner block's local of the same name)
+    int ero;                                 // a0
+    int cnt;                                 // v1
+    // int a;                                   // a0 (listed again: an inner block's local of the same name)
+    // float spd;                               // $f1 (listed again: an inner block's local of the same name)
+    // int cnt;                                 // v0 (listed again: an inner block's local of the same name)
+    int sel;                                 // sp+208
+    int bc;                                  // sp+192
+    char nameStr[177];                       // sp+256
+    ccChar *cmndt;                           // s5
+    ccChar *cmnd;                            // v0
+    int exDefX;                              // fp
+    int n2;                                  // s6
+    int n1;                                  // v0
+    int n0;                                  // v0
+    // int i;                                   // v0 (listed again: an inner block's local of the same name)
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SetPanelBure
+================
+*/
+void ccMenuCtrl::SetPanelBure( int id, short bure )
+{
+    if ( id >= 0 && id < 3 )
+    {
+        panelBure[id] = bure;
+    }
+    panelFlash[id] = 4;
+}
+
+/*
+================
+ccMenuCtrl::ExceptionDisp
+================
+*/
+#ifdef NON_MATCHING // 00522460 ExceptionDisp__10ccMenuCtrlFv
+void ccMenuCtrl::ExceptionDisp()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ConditionIconDisp
+================
+*/
+#ifdef NON_MATCHING // 00522910 ConditionIconDisp__10ccMenuCtrlFP6ccCharffi
+void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
+{
+    int i;                                   // s4
+    ccBossParam *bprm;                       // v0
+    ccEnemyParam *eprm;                      // v0
+    ccSpcParam *sprm;                        // v0
+    ccAttribute *atr;                        // s3
+    ccBattleAbility *bta;                    // s2
+    ccCondition *con;                        // v0
+    int n1;                                  // s1
+    int n0;                                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::FacePanelDisp
+================
+*/
+#ifdef NON_MATCHING // 00522eb0 FacePanelDisp__10ccMenuCtrlFffiiiiiiiii
+void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int hp, int mhp, int sp, int msp, int fcol, int fcol2 )
+{
+    float hsx;                               // $f20
+    int n0;                                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::LevelDisp
+================
+*/
+#ifdef NON_MATCHING // 00523a30 LevelDisp__10ccMenuCtrlFffii
+void ccMenuCtrl::LevelDisp( float x, float y, int cnum, int wf )
+{
+    int n;                                   // v1
+    int clm;                                 // v0
+    char str[177];                           // sp+80
+    ccCharBaseParam *b;                      // s0
+    ccSpcParam *p;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ParameterDisp
+================
+*/
+#ifdef NON_MATCHING // 00523e50 ParameterDisp__10ccMenuCtrlFffP15ccBattleAbilityP15ccBattleAbilityP11ccAttributeP11ccAttributeP11ccToleranceP11ccTolerance
+void ccMenuCtrl::ParameterDisp( float x, float y, ccBattleAbility *btr, ccBattleAbility *bto, ccAttribute *atr, ccAttribute *ato, ccTolerance *tor, ccTolerance *too )
+{
+    char str[177];                           // sp+176
+    float yb;                                // $f20
+    float xb;                                // sp+368
+    int i;                                   // s5
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SkillDisp
+================
+*/
+#ifdef NON_MATCHING // 00524e20 SkillDisp__10ccMenuCtrlFffPs
+void ccMenuCtrl::SkillDisp( float x, float y, short *sklist )
+{
+    int i;                                   // s2
+    int ski;                                 // s1
+    int kn;                                  // s0
+    char str[177];                           // sp+128
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::BeffDisp
+================
+*/
+#ifdef NON_MATCHING // 00525150 BeffDisp__10ccMenuCtrlFffP11ccConditionP11ccCondition
+void ccMenuCtrl::BeffDisp( float x, float y, ccCondition *cono, ccCondition *con )
+{
+    ccBattleEffect *befop;
+    ccBattleEffect befo;
+    ccBattleEffect *befp;
+    ccBattleEffect bef;
+
+    befop = 0;
+    befp = 0;
+    if ( cono )
+    {
+        befo.drainHP = cono->drainHP;
+        befo.drainSP = cono->drainSP;
+        befo.critical = cono->critical;
+        befo.dying = cono->dying;
+        befo.invincible = cono->invincible;
+        befop = &befo;
+    }
+    if ( con )
+    {
+        bef.drainHP = con->drainHP;
+        bef.drainSP = con->drainSP;
+        bef.critical = con->critical;
+        bef.dying = con->dying;
+        bef.invincible = con->invincible;
+        befp = &bef;
+    }
+    BeffDisp( x, y, befop, befp );
+}
+#endif
+
+/*
+================
+ccMenuCtrl::BeffDisp
+================
+*/
+#ifdef NON_MATCHING // 005251f0 BeffDisp__10ccMenuCtrlFffP14ccBattleEffectP14ccBattleEffect
+void ccMenuCtrl::BeffDisp( float x, float y, ccBattleEffect *cono, ccBattleEffect *con )
+{
+    int col;                                 // v0
+    int kn;                                  // s0
+    char str[177];                           // sp+96
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::StillOff
+================
+*/
+void ccMenuCtrl::StillOff()
+{
+    still = 0;
+    fontOnFlip();
+    menuLayer->OnFlipExcept();
+}
+
+/*
+================
+ccMenuCtrl::StillOn
+================
+*/
+void ccMenuCtrl::StillOn()
+{
+    still = 1;
+    fontOffFlip();
+    menuLayer->OffFlipExcept();
+    DecFlipFlag( menuNoiz->noizLayer );
+    DecFlipFlag( &ccSys->stillLayer );
+    DecFlipFlag( game->layer );
+}
+
+/*
+================
+ccMenuCtrl::OpenMenu
+================
+*/
+#ifdef NON_MATCHING // 00525b40 OpenMenu__10ccMenuCtrlFi
+void ccMenuCtrl::OpenMenu( int t )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::OpenMenuNWD
+================
+*/
+#ifdef NON_MATCHING // 00525ce0 OpenMenuNWD__10ccMenuCtrlFi
+void ccMenuCtrl::OpenMenuNWD( int t )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::CloseMenu
+================
+*/
+#ifdef NON_MATCHING // 00525e20 CloseMenu__10ccMenuCtrlFv
+void ccMenuCtrl::CloseMenu()
+{
+    menuNext = -1;
+    menuStatus = 3;
+    mapStatus = 3;
+    if ( still == 1 )
+    {
+        ccWakeAllThread();
+        Disp();
+        ccBreathThread( 1 );
+        StillOff();
+    }
+    else
+    {
+        Disp();
+        ccBreathThread( 1 );
+    }
+    firstTime = 0;
+}
+#endif
+
+/*
+================
+ccMenuCtrl::CloseMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00525ec0 CloseMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::CloseMenuDisp()
+{
+    menuStatus = 3;
+    mapStatus = 3;
+    panelStatus = 1;
+    panelAlpha = -24;
+    if ( still == 1 )
+    {
+        ccWakeAllThread();
+        Disp();
+        ccBreathThread( 1 );
+        StillOff();
+    }
+    else
+    {
+        Disp();
+        ccBreathThread( 1 );
+    }
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ChangeMenu
+================
+*/
+#ifdef NON_MATCHING // 00525f60 ChangeMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ChangeMenu()
+{
+    int ev;                                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ChangeMenu
+================
+*/
+void ccMenuCtrl::ChangeMenu( int m )
+{
+    menuNext = m;
+    menuList[menuNext].prev = menu;
+    proccess = 0;
+    waitCount = 0;
+    menuStatus = 3;
+    firstTime = 0;
+    menuWindow->InitCursol( 1 );
+    menuWindowPr->InitCursol( 1 );
+}
+
+/*
+================
+ccMenuCtrl::CheckMenuType
+================
+*/
+#ifdef NON_MATCHING // 00526150 CheckMenuType__10ccMenuCtrlFv
+int ccMenuCtrl::CheckMenuType()
+{
+    if ( menu == menuNext )
+    {
+        return 'X';
+    }
+    return 'X';
+}
+#endif
+
+/*
+================
+ccMenuCtrl::Select
+================
+*/
+#ifdef NON_MATCHING // 00526170 Select__10ccMenuCtrlFiii
+int ccMenuCtrl::Select( int pn, int lim, int af )
+{
+    int mpn;                                 // s7
+    int msn;                                 // s2
+    int ret;                                 // s1
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SelectScr
+================
+*/
+#ifdef NON_MATCHING // 00526490 SelectScr__10ccMenuCtrlFiii
+int ccMenuCtrl::SelectScr( int pn, int lim, int ofs )
+{
+    int sel;                                 // a0
+    int mpn;                                 // s6
+    int msn;                                 // s2
+    int ret;                                 // s1
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SelectXY
+================
+*/
+#ifdef NON_MATCHING // 00526730 SelectXY__10ccMenuCtrlFiiiiiii
+int ccMenuCtrl::SelectXY( int x0, int x1, int y0, int y1, int lim, int xs, int ys )
+{
+    int ret;                                 // s1
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SetMenuFace
+================
+*/
+void ccMenuCtrl::SetMenuFace( int code )
+{
+    char **strC;
+    int num;
+
+    num = ccPartyManager.CheckMemberID( code );
+    if ( num != -1 )
+    {
+        strC = ccCheckMenuFaceName( code );
+        if ( strC )
+        {
+            menuFace[num]->SetTex( strC[0], strC[1], 1 );
+        }
+    }
+}
+
+/*
+================
+ccMenuCtrl::SetMerchantCamera
+================
+*/
+#ifdef NON_MATCHING // 005269d0 SetMerchantCamera__10ccMenuCtrlFv
+void ccMenuCtrl::SetMerchantCamera()
+{
+    struct S
+    {
+        float pos[4];
+        float view[4];
+        float dirc[4];
+        float m[4][4];
+    };
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SetFountainCamera
+================
+*/
+#ifdef NON_MATCHING // 00526c60 SetFountainCamera__10ccMenuCtrlFv
+void ccMenuCtrl::SetFountainCamera()
+{
+    float dirc;                              // $f20
+    struct S
+    {
+        float pos[4];
+        float view[4];
+        float dirc[4];
+        float m[4][4];
+    };
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SetProtect
+================
+*/
+void ccMenuCtrl::SetProtect( int pn, ccChar *c )
+{
+    int i;
+
+    if ( c->condition.dead == 0 )
+    {
+        for ( i = 0; i < 12; i++ )
+        {
+            if ( protectCnt[i] == 0 )
+            {
+                protectCnt[i] = 60;
+                protect[i] = pn;
+                protectChar[i] = c;
+                break;
+            }
+        }
+    }
+}
+
+/*
+================
+ccMenuCtrl::SetSkillList
+================
+*/
+#ifdef NON_MATCHING // 00526ed0 SetSkillList__10ccMenuCtrlFiiPsi
+void ccMenuCtrl::SetSkillList( int sid, int ca, short *sklist, int flag )
+{
+    int sel;                                 // a3
+    ccMenuList *ml;                          // a2
+    int i;                                   // s4
+    int de;                                  // v0
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    int sn;                                  // s3
+    ccSkillParam *skp;                       // v0
+    short *sl;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SetItemList
+================
+*/
+#ifdef NON_MATCHING // 005272d0 SetItemList__10ccMenuCtrlFiiP10ccItemListi
+void ccMenuCtrl::SetItemList( int sid, int ca, ccItemList *itlist, int flag )
+{
+    int sel;                                 // a3
+    ccMenuList *ml;                          // a2
+    int i;                                   // a1
+    int in;                                  // v1
+    ccItemList *il;                          // v0
+    int caTbl[5];                            // sp
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SetImportantItemList
+================
+*/
+#ifdef NON_MATCHING // 005274f0 SetImportantItemList__10ccMenuCtrlFiP10ccItemListi
+void ccMenuCtrl::SetImportantItemList( int ca, ccItemList *itlist, int flag )
+{
+    int sel;                                 // a3
+    ccMenuList *ml;                          // a2
+    int i;                                   // t0
+    int in;                                  // v1
+    char *il;                                // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SetPlItemList
+================
+*/
+#ifdef NON_MATCHING // 00527740 SetPlItemList__10ccMenuCtrlFiP10ccItemListi
+void ccMenuCtrl::SetPlItemList( int ca, ccItemList *itlist, int flag )
+{
+    int sel;                                 // a3
+    ccMenuList *ml;                          // a2
+    int i;                                   // t0
+    int in;                                  // v1
+    ccItemList *il;                          // v0
+    int caTbl[5];                            // sp
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::AddSpcItem
+================
+*/
+#ifdef NON_MATCHING // 00527950 AddSpcItem__10ccMenuCtrlFP6ccChariiii
+int ccMenuCtrl::AddSpcItem( ccChar *spc, int ca, int id, int num, int tf )
+{
+    ccEquipment *eq;                         // a0
+    int elv;                                 // s5
+    int numo;                                // a0
+    int ido;                                 // s6
+    int cao;                                 // s7
+    int i;                                   // s4
+    int sid;                                 // fp
+    int ret;                                 // sp+160
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::AddSpcItemSub
+================
+*/
+#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii
+void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
+{
+    int vpr;                                 // v0
+    int i;                                   // s0
+    int vpn;                                 // s5
+    int vp;                                  // v0
+    ccItemList *il;                          // v0
+    int in;                                  // v0
+    int pr;                                  // v0
+    int sid;                                 // s6
+    // TODO
+}
+#endif
+
+/*
+================
+ccThMenu
+================
+*/
+#ifdef NON_MATCHING // 005280d0 ccThMenu__FPv
+void ccThMenu( void *data )
+{
+    int n;                                   // v0
+    ccPlayer *pl;                            // v0
+    ccTscb *tsmMenu;                         // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SystemMenu
+================
+*/
+#ifdef NON_MATCHING // 00528810 SystemMenu__10ccMenuCtrlFv
+void ccMenuCtrl::SystemMenu()
+{
+    ccMsgData m;                             // sp+112
+    char *str;                               // s0
+    int sel;                                 // a1
+    int i;                                   // v0
+    ccMenuList *ml;                          // s5
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ChatMenu
+================
+*/
+#ifdef NON_MATCHING // 00528f20 ChatMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ChatMenu()
+{
+    ccMsgData m;                             // sp+128
+    char *strH;                              // s0
+    int y;                                   // a1
+    ccEquipment *eq;                         // a3
+    // int y;                                   // a1 (listed again: an inner block's local of the same name)
+    // ccEquipment *eq;                         // a3 (listed again: an inner block's local of the same name)
+    ccSpcChar *cmnd;                         // v0
+    char str[64];                            // sp+64
+    int i;                                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ChatMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00529fa0 ChatMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::ChatMenuDisp()
+{
+    ccChar *cmnd;                            // v0
+    int mn;                                  // s1
+    // ccChar *cmnd;                            // v0 (listed again: an inner block's local of the same name)
+    int i;                                   // s3
+    int y;                                   // s2
+    char str[177];                           // sp+96
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ChatMenu1
+================
+*/
+#ifdef NON_MATCHING // 0052a950 ChatMenu1__10ccMenuCtrlFv
+void ccMenuCtrl::ChatMenu1()
+{
+    ccMsgData m;                             // sp+144
+    char *strc;                              // s0
+    ccChar *cmnd;                            // v0
+    // ccChar *cmnd;                            // v0 (listed again: an inner block's local of the same name)
+    // ccChar *cmnd;                            // v0 (listed again: an inner block's local of the same name)
+    // ccChar *cmnd;                            // v0 (listed again: an inner block's local of the same name)
+    int y;                                   // v0
+    int chk;                                 // v0
+    // int chk;                                 // v0 (listed again: an inner block's local of the same name)
+    // int chk;                                 // v0 (listed again: an inner block's local of the same name)
+    int pn;                                  // s2
+    // int y;                                   // a2 (listed again: an inner block's local of the same name)
+    // ccSpcChar *cmnd;                         // v0 (listed again: an inner block's local of the same name)
+    int i;                                   // v0
+    char str[64];                            // sp+80
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ChatMenu2
+================
+*/
+#ifdef NON_MATCHING // 0052ba80 ChatMenu2__10ccMenuCtrlFv
+void ccMenuCtrl::ChatMenu2()
+{
+    ccSkillParam *skp;                       // s0
+    ccMsgData m;                             // sp+128
+    int i;                                   // v0
+    int x;                                   // s3
+    short *sl0;                              // v0
+    ccChar *cmnd;                            // v0
+    int y;                                   // a2
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    short sl[20];                            // sp+80
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ChatMenu3
+================
+*/
+#ifdef NON_MATCHING // 0052c0b0 ChatMenu3__10ccMenuCtrlFv
+void ccMenuCtrl::ChatMenu3()
+{
+    ccMsgData m;                             // sp+416
+    char *strc;                              // s0
+    float dist;                              // sp+448
+    float pos1[4];                           // sp+400
+    float pos0[4];                           // sp+384
+    ccChar *cmndt;                           // v0
+    ccSkillParam *spm;                       // s1
+    ccCondition *con;                        // v0
+    float pos[4];                            // sp+368
+    ccChar * clist[16];                      // sp+304
+    ccChar *cmndc;                           // v0
+    ccChar *cmnd;                            // v0
+    int y;                                   // s1
+    int i;                                   // v0
+    char str[177];                           // sp+112
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SkillMenu
+================
+*/
+#ifdef NON_MATCHING // 0052cae0 SkillMenu__10ccMenuCtrlFv
+void ccMenuCtrl::SkillMenu()
+{
+    ccSkillParam *skp;                       // s0
+    ccMsgData m;                             // sp+112
+    int i;                                   // v0
+    int x;                                   // s2
+    short sl[20];                            // sp+64
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SkillMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 0052d180 SkillMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::SkillMenuDisp()
+{
+    int y;                                   // s6
+    int x;                                   // v0
+    int i;                                   // s2
+    int my;                                  // v0
+    char str[177];                           // sp+208
+    int ski;                                 // s1
+    int kn;                                  // s0
+    short sl[20];                            // sp+160
+    int df;                                  // v0
+    // int x;                                   // v0 (listed again: an inner block's local of the same name)
+    int n1;                                  // v0
+    int n0;                                  // v0
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    // int y;                                   // a0 (listed again: an inner block's local of the same name)
+    ccChar *cmnd;                            // v0
+    ccMenuList *ml;                          // s5
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ItemMenu
+================
+*/
+#ifdef NON_MATCHING // 0052db30 ItemMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ItemMenu()
+{
+    char *strT;                              // s0
+    ccMsgData m;                             // sp+224
+    int in;                                  // v0
+    int useful;                              // v0
+    int i;                                   // v0
+    ccItemList *il;                          // s0
+    int x;                                   // s2
+    ccItemList itlist[40];                   // sp+64
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ItemMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 0052e6c0 ItemMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::ItemMenuDisp()
+{
+    int y;                                   // s2
+    int x;                                   // v0
+    int sid;                                 // v0
+    float pos[4];                            // sp+496
+    ccChar *cmnd;                            // v0
+    int useful;                              // v0
+    int rh;                                  // s2
+    ccItemList *il;                          // s1
+    int i;                                   // s6
+    int my;                                  // v0
+    char str[177];                           // sp+304
+    int ski;                                 // s0
+    int kn;                                  // s5
+    int df;                                  // v0
+    // int x;                                   // v0 (listed again: an inner block's local of the same name)
+    int n1;                                  // v0
+    int n0;                                  // v0
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    int ins;                                 // v1
+    // int i;                                   // v1 (listed again: an inner block's local of the same name)
+    // ccItemList *il;                          // v0 (listed again: an inner block's local of the same name)
+    int in;                                  // a0
+    ccItemList itlist[40];                   // sp+144
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    // int y;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccChar *cmnd;                            // v0 (listed again: an inner block's local of the same name)
+    ccMenuList *ml;                          // s7
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ImportantItemMenu
+================
+*/
+#ifdef NON_MATCHING // 0052f980 ImportantItemMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ImportantItemMenu()
+{
+    char *strT;                              // s1
+    int pn;                                  // v0
+    int rn;                                  // s1
+    int fn;                                  // s1
+    int in;                                  // v0
+    ccItemList *il;                          // s1
+    int useful;                              // v0
+    // ccItemList *il;                          // s1 (listed again: an inner block's local of the same name)
+    int x;                                   // s2
+    ccMsgData m;                             // sp+1232
+    int i;                                   // v0
+    ccItemList itlist[291];                  // sp+64
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ImportantItemMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 005305d0 ImportantItemMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::ImportantItemMenuDisp()
+{
+    int y;                                   // s3
+    int x;                                   // v0
+    int useful;                              // v0
+    int rh;                                  // s3
+    ccItemList *il;                          // s2
+    int i;                                   // s5
+    int my;                                  // v0
+    char str[177];                           // sp+1312
+    int ski;                                 // s1
+    int kn;                                  // s0
+    ccItemList itlist[291];                  // sp+144
+    // int x;                                   // v0 (listed again: an inner block's local of the same name)
+    int n1;                                  // v0
+    int n0;                                  // v0
+    ccMenuList *ml;                          // s6
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ThrowItemMenu
+================
+*/
+#ifdef NON_MATCHING // 00530d60 ThrowItemMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ThrowItemMenu()
+{
+    char strN[33];                           // sp+304
+    char str[41];                            // sp+256
+    int mn;                                  // s0
+    int i;                                   // v0
+    int x;                                   // s1
+    ccItemList *il;                          // s1
+    ccMsgData m;                             // sp+224
+    ccItemList itlist[40];                   // sp+64
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ThrowItemMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00531820 ThrowItemMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::ThrowItemMenuDisp()
+{
+    int y;                                   // s0
+    int x;                                   // s1
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::TargetMenu
+================
+*/
+#ifdef NON_MATCHING // 00531af0 TargetMenu__10ccMenuCtrlFv
+void ccMenuCtrl::TargetMenu()
+{
+    int i;                                   // s0
+    ccItemList *il;                          // s0
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    int sp;                                  // v0
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    // int i;                                   // v0 (listed again: an inner block's local of the same name)
+    ccMsgData m;                             // sp+688
+    float dist;                              // sp+720
+    float pos1[4];                           // sp+672
+    ccBossParam *ep;                         // v0
+    // ccEnemyParam *ep;                        // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s2 (listed again: an inner block's local of the same name)
+    float pos0[4];                           // sp+656
+    ccChar *cmndt;                           // v0
+    // ccBossParam *ep;                         // v0 (listed again: an inner block's local of the same name)
+    // ccEnemyParam *ep;                        // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // v0 (listed again: an inner block's local of the same name)
+    float pos[4];                            // sp+640
+    // int i;                                   // s5 (listed again: an inner block's local of the same name)
+    // int i;                                   // s5 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+624 (listed again: an inner block's local of the same name)
+    // ccItemList *il;                          // s3 (listed again: an inner block's local of the same name)
+    int cnum;                                // s2
+    int sid;                                 // s1
+    ccItemParam *ipm;                        // sp+188
+    ccSkillParam *spm;                       // s6
+    short sl[20];                            // sp+576
+    ccItemList itlist[40];                   // sp+416
+    float tr;                                // sp+720
+    int tt;                                  // s7
+    ccChar * cmndList[8];                    // sp+384
+    ccChar *cmnd;                            // v0
+    char str[177];                           // sp+192
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    ccMenuList *mlPrev;                      // fp
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::DataDrainMenu
+================
+*/
+#ifdef NON_MATCHING // 00532ae0 DataDrainMenu__10ccMenuCtrlFv
+void ccMenuCtrl::DataDrainMenu()
+{
+    int i;                                   // s0
+    char *str;                               // s2
+    int dn;                                  // v0
+    int de;                                  // v0
+    int dc;                                  // v0
+    int r;                                   // v0
+    float pos[4];                            // sp+320
+    // char str[145];                           // sp+160 (listed again: an inner block's local of the same name)
+    // int i;                                   // a2 (listed again: an inner block's local of the same name)
+    // int i;                                   // a2 (listed again: an inner block's local of the same name)
+    ccItemList *il;                          // v0
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    int rnd;                                 // s2
+    int exp;                                 // v1
+    // float pos[4];                            // sp+144 (listed again: an inner block's local of the same name)
+    ccBattleAbility *baTime;                 // s1
+    ccBattleAbility *baTemp;                 // s5
+    ccSpcParam *param;                       // v0
+    ccChar *c;                               // v0
+    int ero;                                 // v0
+    // int r;                                   // s0 (listed again: an inner block's local of the same name)
+    ccBossParamData *ed;                     // v0
+    // ccEnemyParamData *ed;                    // s3 (listed again: an inner block's local of the same name)
+    float dist;                              // sp+336
+    // float pos[4];                            // sp+128 (listed again: an inner block's local of the same name)
+    ccSkillParam *spm;                       // s1
+    ccBossParam *ep;                         // v0
+    // ccEnemyParam *ep;                        // v0 (listed again: an inner block's local of the same name)
+    float pos0[4];                           // sp+112
+    ccChar *cmnd;                            // v0
+    // ccBossParamData *ed;                     // v0 (listed again: an inner block's local of the same name)
+    // ccEnemyParamData *ed;                    // s0 (listed again: an inner block's local of the same name)
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    float fl;                                // sp+336
+    ccStream *ccs;                           // s1
+    ccTscb *tsmStrm;                         // v0
+    ccTscb *tsmEne;                          // s0
+    int sn;                                  // s2
+    int bgcol;                               // s5
+    // int r;                                   // s0 (listed again: an inner block's local of the same name)
+    int fn;                                  // s1
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::DataDrainSubMenu
+================
+*/
+#ifdef NON_MATCHING // 00535210 DataDrainSubMenu__10ccMenuCtrlFv
+void ccMenuCtrl::DataDrainSubMenu()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::StreamMenu
+================
+*/
+#ifdef NON_MATCHING // 00535340 StreamMenu__10ccMenuCtrlFv
+void ccMenuCtrl::StreamMenu()
+{
+    ccTscb *tsmTarget;                       // s0
+    ccStream *ccs;                           // s2
+    ccTscb *tsmStrm;                         // v0
+    int bgcol;                               // s1
+    int sfcnt;                               // v0
+    int sfcol;                               // v0
+    int fn;                                  // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::StatusMenu
+================
+*/
+#ifdef NON_MATCHING // 00535620 StatusMenu__10ccMenuCtrlFv
+void ccMenuCtrl::StatusMenu()
+{
+    ccMsgData m;                             // sp+96
+    ccCondition *con;                        // v0
+    int i;                                   // a0
+    ccSkillParam *spm;                       // v0
+    // int i;                                   // a3 (listed again: an inner block's local of the same name)
+    int cfn;                                 // a2
+    short *sl;                               // v0
+    char *str;                               // s1
+    // int i;                                   // a2 (listed again: an inner block's local of the same name)
+    int pn;                                  // v0
+    // int i;                                   // a2 (listed again: an inner block's local of the same name)
+    int y;                                   // v1
+    ccChar *cmnd;                            // v0
+    int cf;                                  // s3
+    ccMenuList *ml;                          // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::StatusMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 005362d0 StatusMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::StatusMenuDisp()
+{
+    short *sl;                               // v0
+    short sklist[40];                        // sp+336
+    int w;                                   // v0
+    ccEquipmentParam *eqp;                   // s6
+    ccEquipment *equip;                      // s3
+    ccSpcParam *b;                           // v0
+    ccChar *cmnd;                            // v0
+    int n1;                                  // v0
+    int n0;                                  // s5
+    int y;                                   // s4
+    int x;                                   // s0
+    int cnum;                                // s5
+    int i;                                   // s3
+    char str[177];                           // sp+144
+    ccMenuList *ml;                          // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::EquipmentMenu
+================
+*/
+#ifdef NON_MATCHING // 00536f70 EquipmentMenu__10ccMenuCtrlFv
+void ccMenuCtrl::EquipmentMenu()
+{
+    ccMsgData m;                             // sp+512
+    ccCondition *cono;                       // v0
+    int y;                                   // v1
+    ccSkillParam *spm;                       // v0
+    char *str;                               // s2
+    int sid;                                 // s6
+    short sklist[20][2];                     // sp+432
+    ccCharParamElement real;                 // sp+400
+    ccCondition con;                         // sp+352
+    char *strw;                              // s1
+    ccEquipmentParam *eqp;                   // v0
+    int cf;                                  // s5
+    // ccEquipmentParam *eqp;                   // v0 (listed again: an inner block's local of the same name)
+    int id;                                  // v0
+    ccSpcParam *b;                           // v0
+    ccSpcChar *spc;                          // v0
+    int ln;                                  // sp+172
+    int elv;                                 // s7
+    int caw;                                 // fp
+    int ca;                                  // s2
+    ccItemList *il;                          // v0
+    int i;                                   // s1
+    int eid[40];                             // sp+192
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::EquipmentMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00538130 EquipmentMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::EquipmentMenuDisp()
+{
+    int sid;                                 // v0
+    short sklist[20][2];                     // sp+640
+    ccCharParamElement real;                 // sp+608
+    ccCondition con;                         // sp+560
+    int i;                                   // s4
+    int num;                                 // s3
+    ccEquipmentParam *eqp;                   // v0
+    int n1;                                  // v0
+    int n0;                                  // sp+160
+    int y;                                   // s3
+    int x;                                   // s2
+    // ccEquipmentParam *eqp;                   // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    int my;                                  // s5
+    int id;                                  // fp
+    ccSpcParam *b;                           // v0
+    ccSpcChar *spc;                          // v0
+    int ln;                                  // v0
+    int elv;                                 // s6
+    int caw;                                 // s2
+    int ca;                                  // v0
+    ccItemList *il;                          // v0
+    int eid[40];                             // sp+400
+    char str[177];                           // sp+208
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccThEquipMenu
+================
+*/
+static void ccThEquipMenu( ccTscb *tscb )
+{
+    tscb->mask |= 2;
+    tscb->name = "EQUIP CHANGE";
+    ccSpcManager.ChangeEquip( tscb->GetParam( 1 ), tscb->GetParam( 2 ),
+                              tscb->GetParam( 3 ) );
+    tscb->param[0] = 0;
+    for ( ;; )
+    {
+        tscb->Breath( 1 );
+    }
+}
+
+/*
+================
+ccEquipChangeMenuSub
+================
+*/
+#ifdef NON_MATCHING // 00538de0 ccEquipChangeMenuSub__FiP11ccConditionP18ccCharParamElementPsii
+static void ccEquipChangeMenuSub( int spcNum, ccCondition *con, ccCharParamElement *real, short *sklist, int ca, int sid )
+{
+    ccCharParamElement tune;                 // sp+176
+    ccEquipmentParam *eqp;                   // s0
+    int j;                                   // a2
+    int df;                                  // a0
+    int i;                                   // a1
+    // int j;                                   // a2 (listed again: an inner block's local of the same name)
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    int sn;                                  // v0
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    int ix;                                  // v0
+    short sln[20];                           // sp+128
+    short *sl;                               // v0
+    ccEquipment eq;                          // sp+208
+    ccSpcParam *b;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::EquipStatusMenu
+================
+*/
+#ifdef NON_MATCHING // 00539430 EquipStatusMenu__10ccMenuCtrlFv
+void ccMenuCtrl::EquipStatusMenu()
+{
+    ccBattleEffect *con;                     // v1
+    ccEquipmentParam *e;                     // v0
+    int y;                                   // s3
+    ccSkillParam *spm;                       // v0
+    // ccEquipmentParam *e;                     // v0 (listed again: an inner block's local of the same name)
+    char *str;                               // s2
+    ccMsgData m;                             // sp+96
+    int i;                                   // s1
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::EquipStatusMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00539ca0 EquipStatusMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::EquipStatusMenuDisp()
+{
+    short *sl;                               // a0
+    short sklist[40];                        // sp+304
+    ccEquipmentParam *eqp;                   // s1
+    int n1;                                  // v0
+    int n0;                                  // s0
+    int y;                                   // s5
+    int x;                                   // s4
+    int i;                                   // s4
+    char str[177];                           // sp+112
+    ccMenuList *ml;                          // s3
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::PartyMenu
+================
+*/
+#ifdef NON_MATCHING // 0053a370 PartyMenu__10ccMenuCtrlFv
+void ccMenuCtrl::PartyMenu()
+{
+    ccMsgData m;                             // sp+112
+    char *strh;                              // s0
+    int i;                                   // v0
+    int pn;                                  // v0
+    ccMenuList *ml;                          // s5
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::PartyInMenu
+================
+*/
+#ifdef NON_MATCHING // 0053a7a0 PartyInMenu__10ccMenuCtrlFv
+void ccMenuCtrl::PartyInMenu()
+{
+    int y;                                   // s2
+    int i;                                   // v0
+    char str[145];                           // sp+96
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::PartyInMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 0053b6e0 PartyInMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::PartyInMenuDisp()
+{
+    ccSpcParam *spc;                         // v0
+    char * *strT;                            // v0
+    int y;                                   // s2
+    int x;                                   // v0
+    int cnum;                                // v0
+    int i;                                   // s1
+    char str[177];                           // sp+112
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThPartyAdd
+================
+*/
+static void ccThPartyAdd( ccTscb *tscb )
+{
+    int id;
+
+    tscb->mask |= 0x12;
+    tscb->name = "PARTY ADD";
+    id = ccPartyManager.AddMember( tscb->GetParam( 1 ) );
+    ccSleepNoSleepThread( 3, 0 );
+    tscb->param[0] = 0;
+    for ( ;; )
+    {
+        tscb->Breath( 1 );
+    }
+}
+
+/*
+================
+ccMenuCtrl::PartyOutMenu
+================
+*/
+#ifdef NON_MATCHING // 0053ba90 PartyOutMenu__10ccMenuCtrlFv
+void ccMenuCtrl::PartyOutMenu()
+{
+    int id;                                  // v0
+    int y;                                   // a0
+    int i;                                   // v0
+    char str[177];                           // sp+64
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::PartyDisbandMenu
+================
+*/
+#ifdef NON_MATCHING // 0053c340 PartyDisbandMenu__10ccMenuCtrlFv
+void ccMenuCtrl::PartyDisbandMenu()
+{
+    ccCharBaseParam *b;                      // v0
+    ccChar *cmnd;                            // v0
+    int i;                                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GateoutMenu
+================
+*/
+#ifdef NON_MATCHING // 0053c8e0 GateoutMenu__10ccMenuCtrlFv
+void ccMenuCtrl::GateoutMenu()
+{
+    int i;                                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::LogoutMenu
+================
+*/
+#ifdef NON_MATCHING // 0053cd60 LogoutMenu__10ccMenuCtrlFv
+void ccMenuCtrl::LogoutMenu()
+{
+    int i;                                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ControllerMenu
+================
+*/
+#ifdef NON_MATCHING // 0053d0e0 ControllerMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ControllerMenu()
+{
+    char *str;                               // s0
+    int i;                                   // v0
+    // char *str;                               // s0 (listed again: an inner block's local of the same name)
+    ccStream *ccs;                           // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThControllerMenu
+================
+*/
+static void ccThControllerMenu( ccTscb *tscb )
+{
+    tscb->mask |= 2;
+    tscb->name = "CONTROLLER LOAD";
+    ccLoadFLAddOne( &flContMenu );
+    tscb->param[0] = 0;
+    for ( ;; )
+    {
+        tscb->Breath( 1 );
+    }
+}
+
+/*
+================
+ccMenuCtrl::ControllerMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 0053d550 ControllerMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::ControllerMenuDisp()
+{
+    int i;                                   // s1
+    float y;                                 // sp+80
+    float x;                                 // sp+80
+    int sn;                                  // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::VibrationMenu
+================
+*/
+#ifdef NON_MATCHING // 0053ea80 VibrationMenu__10ccMenuCtrlFv
+void ccMenuCtrl::VibrationMenu()
+{
+    int i;                                   // v0
+    char *str;                               // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::VibrationMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 0053ed90 VibrationMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::VibrationMenuDisp()
+{
+    int i;                                   // s2
+    int n2;                                  // s1
+    int n1;                                  // v0
+    int n0;                                  // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ScreenMenu
+================
+*/
+#ifdef NON_MATCHING // 0053f060 ScreenMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ScreenMenu()
+{
+    int i;                                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ScreenMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 0053f250 ScreenMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::ScreenMenuDisp()
+{
+    float y;                                 // sp+48
+    float x;                                 // sp+48
+    int a;                                   // a0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SoundMenu
+================
+*/
+#ifdef NON_MATCHING // 0053f800 SoundMenu__10ccMenuCtrlFv
+void ccMenuCtrl::SoundMenu()
+{
+    int i;                                   // v0
+    int m;                                   // a0
+    int sel;                                 // s1
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SoundMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 0053fbc0 SoundMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::SoundMenuDisp()
+{
+    float n1;                                // sp+64
+    float n0;                                // sp+64
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ResetMenu
+================
+*/
+#ifdef NON_MATCHING // 00540270 ResetMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ResetMenu()
+{
+    int i;                                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::DataDrainDemoMenu
+================
+*/
+#ifdef NON_MATCHING // 00540730 DataDrainDemoMenu__10ccMenuCtrlFv
+void ccMenuCtrl::DataDrainDemoMenu()
+{
+    int r;                                   // v1
+    int i;                                   // v0
+    // int r;                                   // a0 (listed again: an inner block's local of the same name)
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::DataDrainDemoMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00540a50 DataDrainDemoMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::DataDrainDemoMenuDisp()
+{
+    int i;                                   // s2
+    int n2;                                  // s1
+    int n1;                                  // v0
+    int n0;                                  // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::VoiceMenu
+================
+*/
+#ifdef NON_MATCHING // 00540d20 VoiceMenu__10ccMenuCtrlFv
+void ccMenuCtrl::VoiceMenu()
+{
+    int i;                                   // v0
+    char *str;                               // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::VoiceMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00541010 VoiceMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::VoiceMenuDisp()
+{
+    int i;                                   // s2
+    int n2;                                  // s1
+    int n1;                                  // v0
+    int n0;                                  // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::StrwinMenu
+================
+*/
+#ifdef NON_MATCHING // 005412e0 StrwinMenu__10ccMenuCtrlFv
+void ccMenuCtrl::StrwinMenu()
+{
+    int i;                                   // v0
+    char *str;                               // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::StrwinMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 005415d0 StrwinMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::StrwinMenuDisp()
+{
+    int i;                                   // s2
+    int n2;                                  // s1
+    int n1;                                  // v0
+    int n0;                                  // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SpcMenu
+================
+*/
+#ifdef NON_MATCHING // 005418a0 SpcMenu__10ccMenuCtrlFv
+void ccMenuCtrl::SpcMenu()
+{
+    int i;                                   // v0
+    ccEvMsgData *msg;                        // v0
+    ccEvMsgData * *msgp;                     // v0
+    ccCharBaseParam *base;                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::PcMenu
+================
+*/
+#ifdef NON_MATCHING // 00541e90 PcMenu__10ccMenuCtrlFv
+void ccMenuCtrl::PcMenu()
+{
+    int i;                                   // v0
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    ccEvMsgData *msg;                        // s3
+    ccEvMsgData * *msgp;                     // v0
+    ccCharBaseParam *base;                   // v0
+    int tf;                                  // s2
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::NpcMenu
+================
+*/
+#ifdef NON_MATCHING // 00542510 NpcMenu__10ccMenuCtrlFv
+void ccMenuCtrl::NpcMenu()
+{
+    ccEvMsgData *msg;                        // v0
+    ccCharBaseParam *base;                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::VenderMenu
+================
+*/
+#ifdef NON_MATCHING // 00542840 VenderMenu__10ccMenuCtrlFv
+void ccMenuCtrl::VenderMenu()
+{
+    int i;                                   // v0
+    ccEvMsgData *msg;                        // v0
+    ccEvMsgData * *msgp;                     // v0
+    ccCharBaseParam *base;                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::RecorderMenu
+================
+*/
+#ifdef NON_MATCHING // 00542df0 RecorderMenu__10ccMenuCtrlFv
+void ccMenuCtrl::RecorderMenu()
+{
+    int i;                                   // v0
+    ccEvMsgData *msg;                        // v0
+    ccEvMsgData * *msgp;                     // v0
+    ccCharBaseParam *base;                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::FairyshopMenu
+================
+*/
+#ifdef NON_MATCHING // 00543390 FairyshopMenu__10ccMenuCtrlFv
+void ccMenuCtrl::FairyshopMenu()
+{
+    int i;                                   // v0
+    ccEvMsgData *msg;                        // v0
+    ccEvMsgData * *msgp;                     // v0
+    ccCharBaseParam *base;                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::BreederMenu
+================
+*/
+#ifdef NON_MATCHING // 00543930 BreederMenu__10ccMenuCtrlFv
+void ccMenuCtrl::BreederMenu()
+{
+    int i;                                   // v0
+    ccEvMsgData * *msg;                      // v0
+    ccCharBaseParam *base;                   // v0
+    short *dt;                               // v0
+    char str[177];                           // sp+64
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GetItemMenu
+================
+*/
+#ifdef NON_MATCHING // 00544020 GetItemMenu__10ccMenuCtrlFv
+void ccMenuCtrl::GetItemMenu()
+{
+    int num;                                 // v0
+    char *imp;                               // v0
+    char str[2][51];                         // sp+48
+    ccItemList *il;                          // v0
+    ccMenuList *mlPrev;                      // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::AreaItem
+================
+*/
+#ifdef NON_MATCHING // 00544c00 AreaItem__10ccMenuCtrlFii
+int ccMenuCtrl::AreaItem( int in, int ltype )
+{
+    WORDPARAM *wp;                           // a0
+    EVENTAREA_INFO *info;                    // v0
+    int *il;                                 // s1
+    int ofs;                                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ReplaceItemMenu
+================
+*/
+#ifdef NON_MATCHING // 00544e50 ReplaceItemMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ReplaceItemMenu()
+{
+    ccMsgData m;                             // sp+336
+    int x;                                   // s1
+    int i;                                   // v0
+    char str[2][51];                         // sp+224
+    ccItemList *il;                          // s1
+    ccItemList itlist[40];                   // sp+64
+    ccMenuList *mlPrev;                      // s1
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ItemStatusMenu
+================
+*/
+#ifdef NON_MATCHING // 00545e70 ItemStatusMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ItemStatusMenu()
+{
+    ccMsgData m;                             // sp+240
+    int i;                                   // v0
+    ccItemList *il;                          // s0
+    int x;                                   // s3
+    // int i;                                   // a2 (listed again: an inner block's local of the same name)
+    ccChar *cmnd;                            // v0
+    int y;                                   // a1
+    ccItemList itlist[40];                   // sp+80
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ItemStatusMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 005462a0 ItemStatusMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::ItemStatusMenuDisp()
+{
+    ccChar *cmnd;                            // v0
+    int fn;                                  // s0
+    int y;                                   // a0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ItemBoxMenu
+================
+*/
+#ifdef NON_MATCHING // 00546450 ItemBoxMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ItemBoxMenu()
+{
+    ccEntryParam *ent;                       // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::TrapBoxMenu
+================
+*/
+#ifdef NON_MATCHING // 005466d0 TrapBoxMenu__10ccMenuCtrlFv
+void ccMenuCtrl::TrapBoxMenu()
+{
+    int tn;                                  // v0
+    ccEntryParam *ent;                       // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SymbolMenu
+================
+*/
+#ifdef NON_MATCHING // 00546aa0 SymbolMenu__10ccMenuCtrlFv
+void ccMenuCtrl::SymbolMenu()
+{
+    ccSkillParam *sk;                        // s1
+    char str[39];                            // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::VirusMenu
+================
+*/
+#ifdef NON_MATCHING // 00546dd0 VirusMenu__10ccMenuCtrlFv
+void ccMenuCtrl::VirusMenu()
+{
+    ccEntryParam *ent;                       // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ItemObjMenu
+================
+*/
+#ifdef NON_MATCHING // 00546fd0 ItemObjMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ItemObjMenu()
+{
+    ccEntryParam *ent;                       // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::TrapObjMenu
+================
+*/
+#ifdef NON_MATCHING // 00547360 TrapObjMenu__10ccMenuCtrlFv
+void ccMenuCtrl::TrapObjMenu()
+{
+    int tn;                                  // v0
+    ccEntryParam *ent;                       // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ItemIdolMenu
+================
+*/
+#ifdef NON_MATCHING // 005477e0 ItemIdolMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ItemIdolMenu()
+{
+    ccEntryParam *ent;                       // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::TimeIdolMenu
+================
+*/
+#ifdef NON_MATCHING // 00547a50 TimeIdolMenu__10ccMenuCtrlFv
+void ccMenuCtrl::TimeIdolMenu()
+{
+    ccMsgData m;                             // sp+352
+    char str[3][64];                         // sp+160
+    int i;                                   // a0
+    int r;                                   // s0
+    int ro;                                  // v0
+    char strTemp[33];                        // sp+112
+    char strT[20];                           // sp+80
+    int ts;                                  // v0
+    int tm;                                  // v0
+    int th;                                  // v0
+    int t;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::FountainMenu
+================
+*/
+#ifdef NON_MATCHING // 00548060 FountainMenu__10ccMenuCtrlFv
+void ccMenuCtrl::FountainMenu()
+{
+    int i;                                   // v0
+    char *strH;                              // s2
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::FountainMenu2
+================
+*/
+#ifdef NON_MATCHING // 00548420 FountainMenu2__10ccMenuCtrlFv
+void ccMenuCtrl::FountainMenu2()
+{
+    ccMsgData m;                             // sp+224
+    int i;                                   // v0
+    ccItemList * ilist[40];                  // sp+64
+    ccItemList *il;                          // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::FountainMenu3
+================
+*/
+#ifdef NON_MATCHING // 00548a00 FountainMenu3__10ccMenuCtrlFv
+void ccMenuCtrl::FountainMenu3()
+{
+    ccMsgData m;                             // sp+272
+    int inp;                                 // s4
+    short *fet;                              // s3
+    int inx;                                 // s2
+    int elv;                                 // v0
+    int in;                                  // v1
+    int ca;                                  // s5
+    ccSpcChar *ch;                           // v0
+    int i;                                   // s0
+    // int in;                                  // a1 (listed again: an inner block's local of the same name)
+    // short *fet;                              // a0 (listed again: an inner block's local of the same name)
+    // int elv;                                 // v0 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // v0 (listed again: an inner block's local of the same name)
+    char str[145];                           // sp+112
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::FountainMenuDisp2
+================
+*/
+#ifdef NON_MATCHING // 00549ed0 FountainMenuDisp2__10ccMenuCtrlFv
+void ccMenuCtrl::FountainMenuDisp2()
+{
+    int y;                                   // v0
+    int x;                                   // v0
+    int dy;                                  // s2
+    int my;                                  // s1
+    ccItemList *il0;                         // v0
+    ccItemList *il;                          // v0
+    int i;                                   // s5
+    char str[177];                           // sp+128
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::FountainMenuDisp3
+================
+*/
+#ifdef NON_MATCHING // 0054a260 FountainMenuDisp3__10ccMenuCtrlFv
+void ccMenuCtrl::FountainMenuDisp3()
+{
+    char str[32];                            // sp+48
+    char *strN;                              // s0
+    int elv;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::FoodMenu
+================
+*/
+#ifdef NON_MATCHING // 0054a420 FoodMenu__10ccMenuCtrlFv
+void ccMenuCtrl::FoodMenu()
+{
+    int gid;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::NorainuMenu
+================
+*/
+#ifdef NON_MATCHING // 0054a680 NorainuMenu__10ccMenuCtrlFv
+void ccMenuCtrl::NorainuMenu()
+{
+    int i;                                   // v0
+    ccEvMsgData *msg;                        // s1
+    ccCharBaseParam *base;                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::OtonainuMenu
+================
+*/
+#ifdef NON_MATCHING // 0054ac40 OtonainuMenu__10ccMenuCtrlFv
+void ccMenuCtrl::OtonainuMenu()
+{
+    int i;                                   // v0
+    ccEvMsgData *msg;                        // s1
+    ccCharBaseParam *base;                   // v0
+    ccPGuso *pg;                             // s6
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::InuMenu
+================
+*/
+#ifdef NON_MATCHING // 0054b1d0 InuMenu__10ccMenuCtrlFv
+void ccMenuCtrl::InuMenu()
+{
+    ccPGuso *pg;                             // v1
+    int n;                                   // v1
+    char *imp;                               // v0
+    // ccPGuso *pg;                             // v0 (listed again: an inner block's local of the same name)
+    int i;                                   // v0
+    // ccPGuso *pg;                             // v0 (listed again: an inner block's local of the same name)
+    // ccPGuso *pg;                             // v0 (listed again: an inner block's local of the same name)
+    ccEvMsgData *msg;                        // s0
+    ccCharBaseParam *base;                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::InuMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 0054bb10 InuMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::InuMenuDisp()
+{
+    GROWTH_PARAM *g;                         // v0
+    int y;                                   // v0
+    int x;                                   // v0
+    int i;                                   // s0
+    ccMenuList *ml;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::BreedingMenu
+================
+*/
+#ifdef NON_MATCHING // 0054bdd0 BreedingMenu__10ccMenuCtrlFv
+void ccMenuCtrl::BreedingMenu()
+{
+    ccEvMsgData *msg;                        // s1
+    ccCharBaseParam *base;                   // v0
+    char strn[33];                           // sp+240
+    int mn;                                  // s2
+    char *imp;                               // v0
+    ccPGuso *pg;                             // s2
+    int my;                                  // a1
+    int i;                                   // v0
+    char str[145];                           // sp+80
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::BreedingMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 0054cd70 BreedingMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::BreedingMenuDisp()
+{
+    FOOD_PARAM *f;                           // s1
+    GROWTH_PARAM *g;                         // v0
+    int df;                                  // v0
+    int y;                                   // s1
+    int x;                                   // v0
+    int dy;                                  // s3
+    int my;                                  // s2
+    int impi;                                // fp
+    char *imp;                               // v0
+    int i;                                   // s1
+    char str[177];                           // sp+160
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::TalkMenu
+================
+*/
+#ifdef NON_MATCHING // 0054de30 TalkMenu__10ccMenuCtrlFv
+void ccMenuCtrl::TalkMenu()
+{
+    int tn;                                  // a0
+    ccMsgData m;                             // sp+400
+    // ccMsgData m;                             // sp+368 (listed again: an inner block's local of the same name)
+    int i;                                   // v1
+    int mn;                                  // s3
+    int ln;                                  // s2
+    char strN[33];                           // sp+320
+    char str[3][62];                         // sp+128
+    ccItemList *il;                          // s1
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    int tf;                                  // v1
+    ccEvMsgData *msg;                        // s1
+    ccEvMsgData * *msgp;                     // v0
+    ccCharBaseParam *base;                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::TradeMenu
+================
+*/
+#ifdef NON_MATCHING // 0054e720 TradeMenu__10ccMenuCtrlFv
+void ccMenuCtrl::TradeMenu()
+{
+    ccMsgData m;                             // sp+208
+    int id;                                  // a1
+    ccCharBaseParam *base;                   // v0
+    int tf;                                  // s0
+    ccItemList *il;                          // v0
+    ccItemList *tsil;                        // v0
+    ccItemList *isil;                        // v0
+    int tsn;                                 // a0
+    int isn;                                 // v1
+    short ts[16];                            // sp+176
+    short is[40];                            // sp+96
+    int i;                                   // v0
+    ccMenuList *ml;                          // s4
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::TradeSubMenu
+================
+*/
+#ifdef NON_MATCHING // 0054f4b0 TradeSubMenu__10ccMenuCtrlFv
+void ccMenuCtrl::TradeSubMenu()
+{
+    char *strw;                              // s0
+    int i;                                   // s0
+    char str[64];                            // sp+464
+    int in;                                  // s3
+    int ca;                                  // s2
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    int ix;                                  // s0
+    int pr;                                  // v0
+    // char str[64];                            // sp+400 (listed again: an inner block's local of the same name)
+    // int in;                                  // v0 (listed again: an inner block's local of the same name)
+    // int ca;                                  // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    // char str[39];                            // sp+352 (listed again: an inner block's local of the same name)
+    int id;                                  // v0
+    ccCharBaseParam *base;                   // v0
+    int in3;                                 // s3
+    int in2;                                 // s1
+    int in1;                                 // s5
+    int in0;                                 // s6
+    ccMsgData m;                             // sp+320
+    // int in;                                  // v1 (listed again: an inner block's local of the same name)
+    // int id;                                  // v1 (listed again: an inner block's local of the same name)
+    int fs;                                  // v1
+    // ccCharBaseParam *base;                   // v0 (listed again: an inner block's local of the same name)
+    int pr3;                                 // s2
+    int pr2;                                 // s6
+    int pr1;                                 // s7
+    int pr0;                                 // sp+176
+    int rate3;                               // s5
+    int rate2;                               // fp
+    int rate1;                               // sp+160
+    int rate0;                               // s1
+    // int id;                                  // t0 (listed again: an inner block's local of the same name)
+    // int ca;                                  // v0 (listed again: an inner block's local of the same name)
+    int j;                                   // a3
+    int n;                                   // a2
+    int cf;                                  // s0
+    // int cf;                                  // a1 (listed again: an inner block's local of the same name)
+    // int in;                                  // a0 (listed again: an inner block's local of the same name)
+    // int id;                                  // a1 (listed again: an inner block's local of the same name)
+    // ccCharBaseParam *base;                   // v0 (listed again: an inner block's local of the same name)
+    int tf;                                  // s2
+    ccItemList *il;                          // s1
+    ccItemList *tsil;                        // v0
+    ccItemList *isil;                        // v0
+    int tsn;                                 // v1
+    int isn;                                 // a0
+    short ts[16];                            // sp+288
+    short is[40];                            // sp+208
+    // int i;                                   // v0 (listed again: an inner block's local of the same name)
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::TradeMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00551570 TradeMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::TradeMenuDisp()
+{
+    int in;                                  // v1
+    // int in;                                  // v1 (listed again: an inner block's local of the same name)
+    int my;                                  // s4
+    int id;                                  // v1
+    int fs;                                  // v1
+    ccCharBaseParam *base;                   // v0
+    int pr3;                                 // fp
+    int pr2;                                 // sp+240
+    int pr1;                                 // sp+224
+    int rate3;                               // s7
+    int rate2;                               // sp+208
+    int rate1;                               // sp+192
+    int rate0;                               // s2
+    // int id;                                  // a1 (listed again: an inner block's local of the same name)
+    int ca;                                  // v0
+    int j;                                   // a0
+    int n;                                   // v1
+    int pr0;                                 // s4
+    // int id;                                  // a0 (listed again: an inner block's local of the same name)
+    // ccCharBaseParam *base;                   // v0 (listed again: an inner block's local of the same name)
+    ccItemList *tsil;                        // v0
+    short ts[16];                            // sp+544
+    int tsn;                                 // s3
+    int tf;                                  // sp+176
+    ccItemList *isil;                        // v0
+    short is[40];                            // sp+464
+    int isn;                                 // s5
+    float y;                                 // sp+576
+    float x;                                 // sp+576
+    int i;                                   // s2
+    char str[177];                           // sp+272
+    ccItemList *il;                          // s1
+    ccMenuList *ml;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::PresentMenu
+================
+*/
+#ifdef NON_MATCHING // 00553cd0 PresentMenu__10ccMenuCtrlFv
+void ccMenuCtrl::PresentMenu()
+{
+    char str[64];                            // sp+368
+    ccEvMsgData *m;                          // s3
+    int voiceOfs;                            // s2
+    int fs;                                  // v0
+    int price;                               // s1
+    char strN[33];                           // sp+320
+    // char str[41];                            // sp+272 (listed again: an inner block's local of the same name)
+    int mn;                                  // s1
+    int i;                                   // v0
+    int x;                                   // s2
+    ccItemList *il;                          // s2
+    // ccMsgData m;                             // sp+240 (listed again: an inner block's local of the same name)
+    ccItemList itlist[40];                   // sp+80
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::PresentMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00555020 PresentMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::PresentMenuDisp()
+{
+    int y;                                   // s0
+    int x;                                   // s1
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SellMenu
+================
+*/
+#ifdef NON_MATCHING // 005552f0 SellMenu__10ccMenuCtrlFv
+void ccMenuCtrl::SellMenu()
+{
+    char strN[33];                           // sp+336
+    char str[65];                            // sp+256
+    int mn;                                  // s0
+    int i;                                   // v0
+    int x;                                   // s1
+    ccItemList *il;                          // s1
+    ccMsgData m;                             // sp+224
+    ccItemList itlist[40];                   // sp+64
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SellMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00555ee0 SellMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::SellMenuDisp()
+{
+    int pr;                                  // v1
+    int n1;                                  // s3
+    int n0;                                  // s2
+    ccItemList *il;                          // s1
+    ccItemList itlist[40];                   // sp+96
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::BuyMenu
+================
+*/
+#ifdef NON_MATCHING // 00556480 BuyMenu__10ccMenuCtrlFv
+void ccMenuCtrl::BuyMenu()
+{
+    char *strw;                              // s0
+    int gold;                                // v0
+    char strN[33];                           // sp+192
+    char str[65];                            // sp+112
+    int mn;                                  // s0
+    // char *str;                               // s0 (listed again: an inner block's local of the same name)
+    int i;                                   // v0
+    // int i;                                   // v1 (listed again: an inner block's local of the same name)
+    int *il;                                 // s1
+    ccMsgData m;                             // sp+80
+    ccMenuList *mlPrev;                      // v1
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::BuyMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 005572e0 BuyMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::BuyMenuDisp()
+{
+    int df;                                  // v0
+    int x;                                   // v0
+    int n1;                                  // s3
+    int n0;                                  // s2
+    char *strI;                              // v0
+    int y;                                   // s2
+    char str[177];                           // sp+128
+    int *il;                                 // s6
+    int i;                                   // a0
+    int ins;                                 // v1
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    ccItemList *il1;                         // v0
+    int in;                                  // v1
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    ccMenuList *mlPrev;                      // s3
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::RecordMenu
+================
+*/
+#ifdef NON_MATCHING // 00558260 RecordMenu__10ccMenuCtrlFv
+void ccMenuCtrl::RecordMenu()
+{
+    ccMsgData m;                             // sp+112
+    char *str3;                              // v0
+    char *str2;                              // s5
+    char *str1;                              // s3
+    char *str0;                              // s0
+    char *str;                               // s4
+    int i;                                   // v0
+    int pns;                                 // v0
+    int pn;                                  // v0
+    // int i;                                   // v0 (listed again: an inner block's local of the same name)
+    ccMenuList *ml;                          // s4
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::RecordMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00558db0 RecordMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::RecordMenuDisp()
+{
+    int sec;                                 // s3
+    int minute;                              // s2
+    int hour;                                // v0
+    int pt;                                  // v0
+    ccSaveDataInfo *info;                    // v0
+    int sk;                                  // s6
+    int n1;                                  // v0
+    int n0;                                  // s1
+    char str[177];                           // sp+160
+    int i;                                   // s0
+    ccMenuList *ml;                          // fp
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ItemDepositMenu
+================
+*/
+#ifdef NON_MATCHING // 00559960 ItemDepositMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ItemDepositMenu()
+{
+    char *strw;                              // s0
+    char strN[33];                           // sp+320
+    char str[41];                            // sp+272
+    int sn;                                  // v0
+    int mn;                                  // s0
+    int i;                                   // v0
+    int in;                                  // v0
+    // int i;                                   // s2 (listed again: an inner block's local of the same name)
+    int x;                                   // s1
+    ccItemList *il;                          // s1
+    ccMsgData m;                             // sp+240
+    ccItemList itlist[40];                   // sp+80
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ItemDepositMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 0055a6f0 ItemDepositMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::ItemDepositMenuDisp()
+{
+    int y;                                   // s0
+    int x;                                   // s2
+    ccItemList *il;                          // s1
+    ccItemList itlist[40];                   // sp+80
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ItemDrawMenu
+================
+*/
+#ifdef NON_MATCHING // 0055ac40 ItemDrawMenu__10ccMenuCtrlFv
+void ccMenuCtrl::ItemDrawMenu()
+{
+    char *strw;                              // s0
+    char strN[33];                           // sp+560
+    char str[41];                            // sp+512
+    int sn;                                  // v0
+    int mn;                                  // s0
+    int i;                                   // v0
+    int in;                                  // v0
+    // int i;                                   // s2 (listed again: an inner block's local of the same name)
+    int x;                                   // s1
+    ccItemList *il;                          // s1
+    ccMsgData m;                             // sp+480
+    ccItemList itlist[99];                   // sp+80
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ItemDrawMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 0055b9f0 ItemDrawMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::ItemDrawMenuDisp()
+{
+    int y;                                   // s2
+    int x;                                   // s1
+    ccItemList *il;                          // s0
+    // int y;                                   // s6 (listed again: an inner block's local of the same name)
+    // int x;                                   // v0 (listed again: an inner block's local of the same name)
+    // ccItemList *il;                          // s3 (listed again: an inner block's local of the same name)
+    int i;                                   // s2
+    int my;                                  // v0
+    char str[177];                           // sp+544
+    int ski;                                 // s1
+    int kn;                                  // s0
+    ccItemList itlist[99];                   // sp+144
+    int df;                                  // v0
+    // int x;                                   // v0 (listed again: an inner block's local of the same name)
+    int n1;                                  // v0
+    int n0;                                  // v0
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    int ins;                                 // v1
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccItemList *il;                          // v0 (listed again: an inner block's local of the same name)
+    int in;                                  // v1
+    ccMenuList *ml;                          // s5
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GateMenu
+================
+*/
+#ifdef NON_MATCHING // 0055cbe0 GateMenu__10ccMenuCtrlFv
+void ccMenuCtrl::GateMenu()
+{
+    char *str;                               // s0
+    ccMsgData m;                             // sp+112
+    int y;                                   // a1
+    int i;                                   // v0
+    ccMenuList *ml;                          // s5
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GtRandomMenu
+================
+*/
+#ifdef NON_MATCHING // 0055d1e0 GtRandomMenu__10ccMenuCtrlFv
+void ccMenuCtrl::GtRandomMenu()
+{
+    ccSpcChar *spc;                          // v0
+    EVENTAREA_INFO *info;                    // v0
+    WORDPARAM *wp;                           // s0
+    char str[177];                           // sp+80
+    int ry;                                  // s1
+    int my;                                  // s0
+    int i;                                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GtNewMenu
+================
+*/
+#ifdef NON_MATCHING // 0055df10 GtNewMenu__10ccMenuCtrlFv
+void ccMenuCtrl::GtNewMenu()
+{
+    int fn;                                  // v0
+    ccSpcChar *spc;                          // v0
+    EVENTAREA_INFO *info;                    // v0
+    WORDPARAM *wp;                           // s2
+    char str[177];                           // sp+96
+    int my;                                  // s2
+    // int my;                                  // s2 (listed again: an inner block's local of the same name)
+    // int my;                                  // s2 (listed again: an inner block's local of the same name)
+    char *strI;                              // s2
+    int i;                                   // v0
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccGetGtNewColor
+================
+*/
+#ifdef NON_MATCHING // 0055f310 ccGetGtNewColor__Fiiiiiii
+static int ccGetGtNewColor( int w0, int w1, int w2, int x0, int x1, int x2, int n )
+{
+    int i;                                   // v1
+    int col[3];                              // sp
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GtNewMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 0055f430 GtNewMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::GtNewMenuDisp()
+{
+    float spd;                               // sp+432
+    int aa1;                                 // s4
+    int aa;                                  // s6
+    WORDPARAM dwp;                           // sp+368
+    WORDPARAM * twp[3];                      // sp+416
+    EVENTAREA_INFO *info;                    // v0
+    WORDPARAM *wpm;                          // s2
+    int ltp;                                 // v0
+    int lv;                                  // v0
+    int dy;                                  // s4
+    int my;                                  // s5
+    int y;                                   // s3
+    int x;                                   // s2
+    int yb;                                  // fp
+    WORDPARAM *wp;                           // v0
+    int wn;                                  // sp+172
+    int wi;                                  // v0
+    int a;                                   // s6
+    int i;                                   // s1
+    char str[177];                           // sp+176
+    ccMenuList *ml;                          // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GtListMenu
+================
+*/
+#ifdef NON_MATCHING // 005624a0 GtListMenu__10ccMenuCtrlFv
+void ccMenuCtrl::GtListMenu()
+{
+    ccSpcChar *spc;                          // v0
+    EVENTAREA_INFO *info;                    // v0
+    WORDPARAM *wp;                           // s0
+    char str[177];                           // sp+192
+    // EVENTAREA_INFO *info;                    // s1 (listed again: an inner block's local of the same name)
+    ccEvMsgData m;                           // sp+384
+    short gateList[64];                      // sp+64
+    int i;                                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GtListMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00563010 GtListMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::GtListMenuDisp()
+{
+    EVENTAREA_INFO *info;                    // s7
+    int y;                                   // fp
+    int dy;                                  // s2
+    int i;                                   // s1
+    int my;                                  // s5
+    short gateList[64];                      // sp+352
+    char str[177];                           // sp+160
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GtRecordMenu
+================
+*/
+#ifdef NON_MATCHING // 005634d0 GtRecordMenu__10ccMenuCtrlFv
+void ccMenuCtrl::GtRecordMenu()
+{
+    ccSpcChar *spc;                          // v0
+    EVENTAREA_INFO *info;                    // v0
+    WORDPARAM *wp;                           // s0
+    char str[177];                           // sp+64
+    int wi;                                  // v0
+    int y;                                   // a0
+    int i;                                   // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GtRecordMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00564080 GtRecordMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::GtRecordMenuDisp()
+{
+    WORDPARAM *wp;                           // s5
+    int dy;                                  // s2
+    int wi;                                  // v0
+    int i;                                   // s6
+    int y;                                   // s1
+    char str[177];                           // sp+144
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GtTownMenu
+================
+*/
+#ifdef NON_MATCHING // 00564480 GtTownMenu__10ccMenuCtrlFv
+void ccMenuCtrl::GtTownMenu()
+{
+    ccSpcChar *spc;                          // v0
+    char *strh;                              // s0
+    ccMsgData m;                             // sp+256
+    int y;                                   // a0
+    int i;                                   // v0
+    char str[177];                           // sp+64
+    short townList[5];                       // sp+288
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GtTownMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00564df0 GtTownMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::GtTownMenuDisp()
+{
+    int j;                                   // a3
+    int ty;                                  // s1
+    short townList[5];                       // sp+64
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccHackMenu::ccHackMenu
+================
+*/
+#ifdef NON_MATCHING // 00564ff0 __ct__10ccHackMenuFP8ccStream
+ccHackMenu::ccHackMenu( ccStream *c )
+{
+    int s;                                   // s2
+    // ccSubstSearchResult resultOn;  (no default constructor: from its search call)
+    EVENTAREA_INFO *info;                    // s1
+    ccObj *obj;                              // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccHackMenu::Draw
+================
+*/
+#ifdef NON_MATCHING // 00565510 Draw__10ccHackMenuFv
+void ccHackMenu::Draw()
+{
+    int n;                                   // s1
+    int sc;                                  // v0
+    int alpha;                               // a1
+    int sn;                                  // v0
+    char str[4];                             // sp+220
+    int req;                                 // a0
+    int num1;                                // s3
+    int num0;                                // v0
+    int i;                                   // s2
+    int l;                                   // s1
+    int c;                                   // s5
+    int ix;                                  // v1
+    // int i;                                   // s2 (listed again: an inner block's local of the same name)
+    int s;                                   // s1
+    float m[4][4];                           // sp+144
+    ccObj *obj;                              // s1
+    float p2;                                // sp+224
+    int anm;                                 // v0
+    EVENTAREA_INFO *info;                    // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccHackMenu::Select
+================
+*/
+#ifdef NON_MATCHING // 00565ed0 Select__10ccHackMenuFv
+int ccHackMenu::Select()
+{
+    int num1;                                // v0
+    int num0;                                // v0
+    EVENTAREA_INFO *info;                    // s1
+    int ret;                                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GtHackMenu
+================
+*/
+#ifdef NON_MATCHING // 005661e0 GtHackMenu__10ccMenuCtrlFv
+void ccMenuCtrl::GtHackMenu()
+{
+    int r;                                   // v0
+    int d;                                   // s3
+    ccHackMenu *hm;                          // v0
+    ccStream *ccs;                           // s0
+    int bgcol;                               // s2
+    // int r;                                   // v0 (listed again: an inner block's local of the same name)
+    EVENTAREA_INFO *info;                    // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThGtHackMenu
+================
+*/
+static void ccThGtHackMenu( ccTscb *tscb )
+{
+    tscb->mask |= 2;
+    tscb->name = "GATE HACK";
+    ccLoadFLAddOne( &flGtHackMenu );
+    tscb->param[0] = 0;
+    for ( ;; )
+    {
+        tscb->Breath( 1 );
+    }
+}
+
+/*
+================
+ccMenuCtrl::GtHackMenuDisp
+================
+*/
+#ifdef NON_MATCHING // 00566d00 GtHackMenuDisp__10ccMenuCtrlFv
+void ccMenuCtrl::GtHackMenuDisp()
+{
+    float y;                                 // sp+32
+    float x;                                 // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::PersonalMenuT
+================
+*/
+#ifdef NON_MATCHING // 005670c0 PersonalMenuT__10ccMenuCtrlFv
+void ccMenuCtrl::PersonalMenuT()
+{
+    ccEvMsgData *em;                         // s2
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::PartyMenuT
+================
+*/
+#ifdef NON_MATCHING // 00567410 PartyMenuT__10ccMenuCtrlFv
+void ccMenuCtrl::PartyMenuT()
+{
+    ccEvMsgData *em;                         // s2
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::PartyInMenuT
+================
+*/
+#ifdef NON_MATCHING // 00567660 PartyInMenuT__10ccMenuCtrlFv
+void ccMenuCtrl::PartyInMenuT()
+{
+    char str[145];                           // sp+64
+    ccEvMsgData *em;                         // s1
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GateMenuT
+================
+*/
+#ifdef NON_MATCHING // 00567e50 GateMenuT__10ccMenuCtrlFv
+void ccMenuCtrl::GateMenuT()
+{
+    ccChar *cmnd;                            // v0
+    ccEvMsgData *em;                         // s2
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::GtNewMenuT
+================
+*/
+#ifdef NON_MATCHING // 00568350 GtNewMenuT__10ccMenuCtrlFv
+void ccMenuCtrl::GtNewMenuT()
+{
+    ccSpcChar *spc;                          // v0
+    int my;                                  // s2
+    // int my;                                  // s2 (listed again: an inner block's local of the same name)
+    // int my;                                  // s2 (listed again: an inner block's local of the same name)
+    int i;                                   // s3
+    ccEvMsgData *em;                         // s2
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::PersonalMenuTS
+================
+*/
+#ifdef NON_MATCHING // 00569480 PersonalMenuTS__10ccMenuCtrlFv
+void ccMenuCtrl::PersonalMenuTS()
+{
+    ccEvMsgData *em;                         // s2
+    ccMenuList *ml;                          // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::SkillMenuT
+================
+*/
+#ifdef NON_MATCHING // 005697b0 SkillMenuT__10ccMenuCtrlFv
+void ccMenuCtrl::SkillMenuT()
+{
+    int x;                                   // s1
+    ccEvMsgData *em;                         // s1
+    short sl[20];                            // sp+64
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::TargetMenuT
+================
+*/
+#ifdef NON_MATCHING // 00569a00 TargetMenuT__10ccMenuCtrlFv
+void ccMenuCtrl::TargetMenuT()
+{
+    int i;                                   // s2
+    ccEvMsgData *em;                         // s1
+    ccChar * cmndList[8];                    // sp+288
+    ccChar *cmnd;                            // v0
+    char str[177];                           // sp+96
+    ccMenuList *mlPrev;                      // v0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ChatMenuT
+================
+*/
+#ifdef NON_MATCHING // 00569d30 ChatMenuT__10ccMenuCtrlFv
+void ccMenuCtrl::ChatMenuT()
+{
+    int x;                                   // s1
+    ccChar *cmnd;                            // v0
+    ccEvMsgData *em;                         // s1
+    int i;                                   // s0
+    ccMenuList *ml;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::ItemBoxMenuT
+================
+*/
+#ifdef NON_MATCHING // 0056a300 ItemBoxMenuT__10ccMenuCtrlFv
+void ccMenuCtrl::ItemBoxMenuT()
+{
+    ccEntryParam *ent;                       // v0
+    ccEvMsgData *em;                         // a1
+    // TODO
+}
+#endif
+
+/*
+================
+ccMenuCtrl::TransFieldMenu
+================
+*/
+#ifdef NON_MATCHING // 0056a640 TransFieldMenu__10ccMenuCtrlFv
+void ccMenuCtrl::TransFieldMenu()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccOpenGameOverMenu
+================
+*/
+void ccOpenGameOverMenu()
+{
+    game->ChangeRequest( 1, 7 );
+}
+
+/*
+================
+ccMenuCtrl::AreaInfoMenu
+================
+*/
+#ifdef NON_MATCHING // 0056a7f0 AreaInfoMenu__10ccMenuCtrlFv
+void ccMenuCtrl::AreaInfoMenu()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccCheckMenuFaceName
+================
+*/
+static char **ccCheckMenuFaceName( int num )
+{
+    if ( num == 0 && saveData->plcol == 0 )
+    {
+        num = 18;
+    }
+    return &menuFaceCcsList[num * 2];
+}
+
+/*
+================
+ccCheckMenuFaceNameParty
+================
+*/
+static char **ccCheckMenuFaceNameParty( int num )
+{
+    int id;
+
+    id = ccPartyManager.memberID[num];
+    if ( id == -1 )
+    {
+        return 0;
+    }
+    return ccCheckMenuFaceName( id );
+}
+
+/*
+================
+ccGetParamColor
+================
+*/
+int ccGetParamColor( int n0, int n1 )
+{
+    int col;
+
+    if ( n0 > 990 )
+    {
+        n0 = 990;
+    }
+    if ( n1 > 990 )
+    {
+        n1 = 990;
+    }
+    if ( n0 > n1 )
+    {
+        col = 20;
+    }
+    else if ( n0 < n1 )
+    {
+        col = 23;
+    }
+    else
+    {
+        col = 7;
+    }
+    return col;
+}
+
+/*
+================
+ccGetNowMaxColor
+================
+*/
+#ifdef NON_MATCHING // 0056a9f0 ccGetNowMaxColor__Fii
+int ccGetNowMaxColor( int n, int m )
+{
+    int col;
+
+    if ( n * 100 / m < 20 )
+    {
+        col = 2;
+    }
+    else if ( n * 100 / m < 40 )
+    {
+        col = 23;
+    }
+    else if ( n * 100 / m < 60 )
+    {
+        col = 6;
+    }
+    else
+    {
+        col = 22;
+    }
+    return col;
+}
+#endif
+
+/*
+================
+ccThStrPartyDelete
+================
+*/
+static void ccThStrPartyDelete( void *t )
+{
+    ccStrParty *wk;
+    int i;
+
+    wk = (ccStrParty *)t;
+    for ( i = 0; i < 3; i++ )
+    {
+        delete wk->anm[i];
+        delete wk->cmp[i];
+    }
+    delete wk;
+}
+
+/*
+================
+ccThStrParty
+================
+*/
+#ifdef NON_MATCHING // 0056ab00 ccThStrParty__FP6ccTscb
+static void ccThStrParty( ccTscb *tscb )
+{
+    ccObj *obj;                              // v0
+    int i;                                   // s2
+    int pn;                                  // s1
+    ccStream *ccs;                           // s7
+    ccChar *ch;                              // v0
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    int dn;                                  // sp+160
+    ccStream *strmccs;                       // v0
+    int strFlag;                             // v0
+    // int i;                                   // v1 (listed again: an inner block's local of the same name)
+    ccStrParty *wk;                          // s6
+    // TODO
+}
+#endif
+
+// __sinit_menu.cpp: the compiler's static initializer for this unit's globals
+

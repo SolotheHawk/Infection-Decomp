@@ -29,6 +29,7 @@ class ccNoiz;
 class ccStream;
 class ccAnm;
 class ccClump;
+struct ccMenuElement;
 
 class ccMenuCtrl
 {   // size 0x240
@@ -337,5 +338,7 @@ extern int *idolSubItemList[5];
 extern int *areaItemList[];
 extern int *DangerItemBoxList[];
 extern int *SukaItemBoxList[];
+// file static of menu.cpp: declared here until its data is written
+extern ccMenuElement menuElementData[];
 
 #endif // MENU_H
