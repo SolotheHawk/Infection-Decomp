@@ -351,6 +351,10 @@ struct ccEventObjTbl
 class ccEventObj
 {   // size 0xc
 public:
+    // invented names: the current object's coordinate and its parameter block
+    // (retail loads them before the other arguments of the calls they feed)
+    ccCoord *Coord() { return coord; }
+    void *Param() { return tbl->param; }
     // starts at the table's first object. The coordinate of an object
     // without a name is left unset
     ccEventObj( ccStream *l_ccs, ccEventObjTbl *l_tbl )

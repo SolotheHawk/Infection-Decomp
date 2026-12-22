@@ -1656,21 +1656,21 @@ static void Func_str0580( ccTscb *tscb )
                     {
                     case 0:
                         ccEffPart0580::Create(
-                            part, smeff, evobj->coord,
-                            (ccEffPartParam0580 *)evobj->tbl->param );
+                            part, smeff, evobj->Coord(),
+                            (ccEffPartParam0580 *)evobj->Param() );
                         break;
                     case 1:
                         ccObjPartCreate0580::Create(
-                            part, rockChunk, evobj->coord,
-                            (ccObjPartParam0580 *)evobj->tbl->param );
+                            part, rockChunk, evobj->Coord(),
+                            (ccObjPartParam0580 *)evobj->Param() );
                         break;
                     case 2:
                         ccEffPart0580::Create(
-                            part, smeff, evobj->coord,
-                            ( (ccPartParam0580 *)evobj->tbl->param )->param0 );
+                            part, smeff, evobj->Coord(),
+                            ( (ccPartParam0580 *)evobj->Param() )->param0 );
                         ccObjPartCreate0580::Create(
-                            part, rockChunk, evobj->coord,
-                            ( (ccPartParam0580 *)evobj->tbl->param )->param1 );
+                            part, rockChunk, evobj->Coord(),
+                            ( (ccPartParam0580 *)evobj->Param() )->param1 );
                         break;
                     }
                 }
@@ -1810,8 +1810,8 @@ static void Func_str0581( ccTscb *tscb )
                     {
                     case 0:
                         ccEffPart0580::Create(
-                            part, smeff, evobj->coord,
-                            (ccEffPartParam0580 *)evobj->tbl->param );
+                            part, smeff, evobj->Coord(),
+                            (ccEffPartParam0580 *)evobj->Param() );
                         break;
                     }
                 }
@@ -2408,12 +2408,18 @@ void ccEndStreamDemoThread()
     }
 }
 
+// invented name: names a demo's thread after the scene it runs (retail loads
+// the name after the thread has been started)
+static inline void ccSetThreadName( ccTscb *tscb, demoFuncTbl *tbl )
+{
+    tscb->name = tbl->ccsName;
+}
+
 /*
 ================
 ccSetStreamDemoThread
 ================
 */
-#ifdef NON_MATCHING // 001979c0 ccSetStreamDemoThread__FP8ccStream OPEN: 21 of 121 words, size or frame: retail keeps the character tested in a1 and loads the table's name after the call; not closed
 void ccSetStreamDemoThread( ccStream *ccs )
 {
     demoFuncTbl *funcTbl;
@@ -2441,14 +2447,11 @@ void ccSetStreamDemoThread( ccStream *ccs )
     {
         ccsName[sl] = '\0';
     }
-    if ( ccsName[3] == '7' )
+    if ( ccsName[3] == '7' && ccsName[4] >= '0' && ccsName[4] < '5' )
     {
-        if ( ccsName[4] >= '0' && ccsName[4] < '5' )
-        {
-            ccsName[5] = '1';
-            ccsName[5] = '0';
-            ccsName[6] = '0';
-        }
+        ccsName[5] = '1';
+        ccsName[5] = '0';
+        ccsName[6] = '0';
     }
     else if ( ccsName[3] == '8' )
     {
@@ -2481,11 +2484,11 @@ void ccSetStreamDemoThread( ccStream *ccs )
     }
     if ( funcTbl->func )
     {
-        eventExTscb = ccStartThread( (void (*)( void * ))funcTbl->func, 96, 2048 );
-        eventExTscb->name = funcTbl->ccsName;
+        ccSetThreadName( eventExTscb = ccStartThread(
+                             (void (*)( void * ))funcTbl->func, 96, 2048 ),
+                         funcTbl );
         eventExTscb->param[0] = (int)ccs;
         eventExTscb->param[1] = 0;
     }
 }
-#endif
 
