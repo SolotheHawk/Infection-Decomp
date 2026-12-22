@@ -91,6 +91,7 @@ static ccMenuList menuList[89];
 
 static char **ccCheckMenuFaceName( int num );
 static void ccThStrParty( ccTscb *tscb );
+static void ccThControllerMenu( ccTscb *tscb );
 
 // invented name: the message's text fades in again (retail loads ccMsg before
 // the value)
@@ -611,12 +612,136 @@ void ccMenuCtrl::SetPanelBure( int id, short bure )
 ccMenuCtrl::ExceptionDisp
 ================
 */
-#ifdef NON_MATCHING // 00522460 ExceptionDisp__10ccMenuCtrlFv
 void ccMenuCtrl::ExceptionDisp()
 {
-    // TODO
+    switch ( menu )
+    {
+    case 3:
+        ChatMenuDisp();
+        break;
+    case 72:
+        SkillMenuDisp();
+        break;
+    case 4:
+        SkillMenuDisp();
+        break;
+    case 5:
+        ItemMenuDisp();
+        break;
+    case 6:
+        ImportantItemMenuDisp();
+        break;
+    case 7:
+        ThrowItemMenuDisp();
+        break;
+    case 30:
+        ItemMenuDisp();
+        break;
+    case 31:
+        ItemStatusMenuDisp();
+        break;
+    case 8:
+        StatusMenuDisp();
+        break;
+    case 63:
+        EquipmentMenuDisp();
+        break;
+    case 64:
+        EquipStatusMenuDisp();
+        break;
+    case 15:
+        ScreenMenuDisp();
+        break;
+    case 13:
+        ControllerMenuDisp();
+        break;
+    case 14:
+        VibrationMenuDisp();
+        break;
+    case 18:
+        DataDrainDemoMenuDisp();
+        break;
+    case 19:
+        VoiceMenuDisp();
+        break;
+    case 20:
+        StrwinMenuDisp();
+        break;
+    case 16:
+        SoundMenuDisp();
+        break;
+    case 48:
+    case 49:
+        TradeMenuDisp();
+        break;
+    case 50:
+        PresentMenuDisp();
+        break;
+    case 51:
+        SellMenuDisp();
+        break;
+    case 52:
+        BuyMenuDisp();
+        break;
+    case 53:
+        RecordMenuDisp();
+        break;
+    case 54:
+        ItemDepositMenuDisp();
+        break;
+    case 55:
+        ItemDrawMenuDisp();
+        break;
+    case 41:
+        FountainMenuDisp2();
+        break;
+    case 42:
+        FountainMenuDisp3();
+        break;
+    case 56:
+        BreedingMenuDisp();
+        break;
+    case 46:
+        InuMenuDisp();
+        break;
+    case 57:
+        GtNewMenuDisp();
+        break;
+    case 58:
+        GtNewMenuDisp();
+        break;
+    case 59:
+        GtListMenuDisp();
+        break;
+    case 60:
+        GtRecordMenuDisp();
+        break;
+    case 61:
+        GtTownMenuDisp();
+        break;
+    case 62:
+        GtHackMenuDisp();
+        break;
+    case 68:
+        PartyInMenuDisp();
+        break;
+    case 77:
+        PartyInMenuDisp();
+        break;
+    case 79:
+        GtNewMenuDisp();
+        break;
+    case 81:
+        SkillMenuDisp();
+        break;
+    case 83:
+        ChatMenuDisp();
+        break;
+    case 87:
+        GtNewMenuDisp();
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -3114,17 +3239,84 @@ void ccMenuCtrl::LogoutMenu()
 ccMenuCtrl::ControllerMenu
 ================
 */
-#ifdef NON_MATCHING // 0053d0e0 ControllerMenu__10ccMenuCtrlFv
 void ccMenuCtrl::ControllerMenu()
 {
-    char *str;                               // s0
-    int i;                                   // v0
-    // char *str;                               // s0 (listed again: an inner block's local of the same name)
-    ccStream *ccs;                           // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    char *str;
+    int i;
+    ccStream *ccs;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        exceptionDisp = 0;
+        menuStatus = 3;
+        ExtractKanji( ctrlMenuStr );
+        ml->select = saveData->camType;
+        ml->index = ml->select;
+        proccess++;
+        break;
+    case 1:
+        tscb = ccStartThread( (void (*)( void * ))ccThControllerMenu, 34,
+                              2048 );
+        tscb->SetParam( 0, 1 );
+        while ( 1 )
+        {
+            if ( !tscb->GetParam( 0 ) )
+            {
+                ccDeleteThread( tscb );
+                break;
+            }
+            Disp();
+            ccBreathThread( 1 );
+        }
+        ccs = ccStream::GetCCSAdrs( "xcontrol" );
+        menuMask->SetTex( "xcontrol", "TEX_xcontrol", 1 );
+        menuStatus = 1;
+        exceptionDisp = 1;
+        str = ctrlMenuHelp[ml->index];
+        ccChangeHelp( ccKanjiStrSeparate( str, 0 ),
+                      ccKanjiStrSeparate( str, 1 ) );
+        ccMsg->dx = 39.0f;
+        ccMsg->dy = 444.0f;
+        proccess++;
+        break;
+    case 2:
+        Select( 0, 0, 0 );
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            ccMsg->Close();
+            menuStatus = 3;
+            proccess++;
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            ml->index = ml->select;
+            saveData->camType = ml->select;
+            setCameraCtrlType( ml->select );
+            char *str = ctrlMenuHelp[ml->index];
+            ccChangeHelp( ccKanjiStrSeparate( str, 0 ),
+                          ccKanjiStrSeparate( str, 1 ) );
+            ccMsg->dx = 39.0f;
+            ccMsg->dy = 444.0f;
+        }
+        break;
+    case 3:
+        if ( menuStatus == 0 )
+        {
+            exceptionDisp = 0;
+            Disp();
+            ccBreathThread( 1 );
+            Disp();
+            ccBreathThread( 1 );
+            ccFileListDeleteOne( &flContMenu );
+            ReturnMenu();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
