@@ -6,6 +6,7 @@
 #include <math.h>
 #include "source/mother.h"
 #include "system/syshelper.h"
+#include "source/msgtbl.h"
 #include "source/useitem.h"
 #include "source/uprollstr.h"
 #include "source/stream.h"
@@ -42,6 +43,7 @@
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
 #include "system/syshelper.h"
+#include "source/msgtbl.h"
 #include "source/useitem.h"
 #include "source/uprollstr.h"
 #include "source/stream.h"
@@ -3294,14 +3296,116 @@ void ccMenuCtrl::PartyOutMenu()
 ccMenuCtrl::PartyDisbandMenu
 ================
 */
-#ifdef NON_MATCHING // 0053c340 PartyDisbandMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 0053c340 PartyDisbandMenu__10ccMenuCtrlFv OPEN: 303 of 358 words, size/frame: exact once menumsg.h declares extern char *partyOutMenuInfo[]
 void ccMenuCtrl::PartyDisbandMenu()
 {
-    ccCharBaseParam *b;                      // v0
-    ccChar *cmnd;                            // v0
-    int i;                                   // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccCharBaseParam *b;
+    ccChar *cmnd;
+    int i;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        ml->disp = 4;
+        if ( ccPartyManager.num < 2 )
+        {
+            ccOpenHelp( ccKanjiStrSeparate( partyMenuWarn[1], 0 ),
+                        ccKanjiStrSeparate( partyMenuWarn[1], 1 ) );
+            proccess = 10;
+        }
+        else
+        {
+            panelStatus = 1;
+            ml->disp = 11;
+            ccOpenHelp( ccKanjiStrSeparate( partyOutMenuInfo[1], 0 ), 0 );
+            ExtractKanji( dialogDefault );
+            ml->select = 0;
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        i = ccPushButton();
+        if ( i == saveData->assignPADok )
+        {
+            ccMsg->Close();
+            if ( ml->select == 1 )
+            {
+                panelStatus = 3;
+                ReturnMenu();
+            }
+            else
+            {
+                menuStatus = 3;
+                panelStatus = 3;
+                menuWindow->InitCursol( 1 );
+                menuWindowPr->InitCursol( 1 );
+                proccess = 20;
+            }
+        }
+        else if ( i == saveData->assignPADcancel )
+        {
+            ccMsg->Close();
+            panelStatus = 3;
+            ReturnMenu();
+        }
+        break;
+    case 10:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        break;
+    case 20:
+        if ( menuStatus == 0 )
+        {
+            ml->x = 9;
+            ml->index = 1;
+            proccess++;
+        }
+        break;
+    case 21:
+        if ( ml->index > 2 )
+        {
+            CloseMenu();
+        }
+        else
+        {
+            cmnd = ccPartyManager.memberChar[ml->index];
+            if ( cmnd )
+            {
+                b = cmnd->base;
+                if ( saveData->talkNum[b->id] == 0 )
+                {
+                    ccOpenTalk( spcMsgPartyOut10[b->id], b->name, -30,
+                                 b->id * 3 + 2 );
+                }
+                else
+                {
+                    ccOpenTalk( spcMsgPartyOut11[b->id], b->name, -30,
+                                 b->id * 3 + 2 );
+                }
+                proccess++;
+            }
+            else
+            {
+                ml->index++;
+            }
+        }
+        break;
+    case 22:
+        if ( ccMsg->Check( 1 ) )
+        {
+            ccPartyManager.DelMember( ml->index );
+            ml->index++;
+            proccess--;
+        }
+        break;
+    }
 }
 #endif
 
@@ -5542,17 +5646,93 @@ void ccMenuCtrl::FountainMenu()
 ccMenuCtrl::FountainMenu2
 ================
 */
-#ifdef NON_MATCHING // 00548420 FountainMenu2__10ccMenuCtrlFv
 void ccMenuCtrl::FountainMenu2()
 {
-    ccMsgData m;                             // sp+224
-    int i;                                   // v0
-    ccItemList * ilist[40];                  // sp+64
-    ccItemList *il;                          // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    ccItemList *ilist[40];
+    ccMenuList *ml;
+    ccItemList *il;
+
+    ml = &menuList[menu];
+    il = saveData->itemList[0];
+    ml->my = 0;
+    for ( i = 0; i < 40; i++ )
+    {
+        ilist[i] = 0;
+        if ( il->category == 6 || il->category == 7 || il->category == 8 ||
+             il->category == 9 || il->category == 0 || il->category == 1 ||
+             il->category == 2 || il->category == 3 || il->category == 4 ||
+             il->category == 5 )
+        {
+            ilist[ml->my] = il;
+            ml->my++;
+        }
+        il++;
+    }
+    switch ( proccess )
+    {
+    case 0:
+        if ( ml->my > 0 )
+        {
+            ml->y = ml->my;
+            if ( ml->y > 8 )
+            {
+                ml->y = 8;
+            }
+            ml->dy = 0;
+            exceptionDisp = 1;
+            menuStatus = 1;
+            proccess += 2;
+        }
+        else
+        {
+            ccOpenHelp( ccKanjiStrSeparate( fountainMenuHelp[1], 0 ), 0 );
+            proccess++;
+        }
+        break;
+    case 1:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            cmndTargetFix = 0;
+            CloseMenu();
+        }
+        break;
+    case 2:
+    {
+        ccMsgData m;
+
+        SelectScr( 0, 0, 0 );
+        il = ilist[ml->select];
+        if ( ccSys->pad[0].push & 0x10 )
+        {
+            ccSeOn( 18 );
+            itemNum = ( il->category << 16 ) | il->id;
+            ChangeMenu( 64 );
+            break;
+        }
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            cmndTargetFix = 0;
+            CloseMenu();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            itemNum = ( il->category << 16 ) | il->id;
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            ChangeMenu( 42 );
+        }
+        m.emode = 256;
+        ccSetItemHelp( &m, il->category, il->id );
+        ccMsg->DispMsg( &m, 0 );
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
