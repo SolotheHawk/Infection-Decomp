@@ -6592,12 +6592,167 @@ ccSkillDamageValue
 #ifdef NON_MATCHING // 00594e90 ccSkillDamageValue__FP6ccCharP6ccChari
 int ccSkillDamageValue( ccChar *cp, ccChar *tp, int sid )
 {
-    int atr;                                 // s3
-    float dmgRate;                           // $f20
-    int job;                                 // v0
-    int tt;                                  // a0
-    int dmg;                                 // s0
-    // TODO
+    int dmg;
+    int tt;
+    int job;
+    float dmgRate;
+    int atr;
+
+    dmgRate = 1.0f;
+    SkillDamageValueAttributeCritical = 0;
+    SkillDamageValueAttributeGuard = 0;
+    if ( ccCheckTarget( tp ) == 0 || tp->condition.dead )
+    {
+        return 0;
+    }
+    if ( ( cp->base->type & 5 ) && ( tp->base->type & 0xe0 ) )
+    {
+        atr = ccSkillAttributeCheck( sid );
+        if ( atr != -1 )
+        {
+            if ( tp->CheckCharAttribute( 1 ) == atr )
+            {
+                dmgRate = 2.0f;
+                SkillDamageValueAttributeCritical = 1;
+            }
+            else if ( tp->CheckCharAttribute( 0 ) == atr )
+            {
+                SkillDamageValueAttributeGuard = 1;
+            }
+        }
+    }
+    dmg = cp->CalcBattleDamage( tp, sid, dmgRate, 0 );
+    tt = ccGetSkillParam( sid )->type;
+    if ( tt & 1 )
+    {
+        job = ( (ccSpcParam *)cp->personality )->job;
+        switch ( job )
+        {
+        case 0:
+            if ( tt & 0x400 )
+            {
+                dmg *= 4;
+            }
+            else if ( tt & 0x800 )
+            {
+                dmg *= 6;
+            }
+            else if ( tt & 0x1000 )
+            {
+                dmg *= 16;
+            }
+            break;
+        case 1:
+            if ( tt & 0x400 )
+            {
+                dmg *= 2;
+            }
+            else if ( tt & 0x1000 )
+            {
+                dmg *= 4;
+            }
+            break;
+        case 2:
+            if ( tt & 0x800 )
+            {
+                dmg *= 3;
+            }
+            else if ( tt & 0x1000 )
+            {
+                dmg *= 3;
+            }
+            break;
+        case 3:
+            if ( tt & 0x800 )
+            {
+                dmg *= 2;
+            }
+            break;
+        case 4:
+            if ( tt & 0x400 )
+            {
+                dmg *= 3;
+            }
+            else if ( tt & 0x800 )
+            {
+                dmg *= 4;
+            }
+            else if ( tt & 0x1000 )
+            {
+                dmg *= 2;
+            }
+            break;
+        }
+    }
+    else if ( tt & 2 )
+    {
+        switch ( sid )
+        {
+        case 194:
+        case 195:
+        case 196:
+            dmg *= sid - 192;
+            break;
+        case 226:
+        case 227:
+        case 228:
+            dmg *= sid - 224;
+            break;
+        case 258:
+        case 259:
+        case 260:
+            dmg *= sid - 256;
+            break;
+        case 274:
+        case 275:
+        case 276:
+            dmg *= sid - 272;
+            break;
+        case 197:
+        case 198:
+        case 199:
+        case 200:
+        case 209:
+        case 210:
+        case 211:
+        case 212:
+        case 229:
+        case 230:
+        case 231:
+        case 232:
+        case 241:
+        case 242:
+        case 243:
+        case 244:
+        case 261:
+        case 262:
+        case 263:
+        case 264:
+            dmg *= 9;
+            break;
+        case 202:
+        case 203:
+        case 204:
+            dmg *= sid - 200;
+            break;
+        case 218:
+        case 219:
+        case 220:
+            dmg *= sid - 216;
+            break;
+        case 250:
+        case 251:
+        case 252:
+            dmg *= sid - 248;
+            break;
+        case 282:
+        case 283:
+        case 284:
+            dmg *= sid - 280;
+            break;
+        }
+    }
+    return dmg;
 }
 #endif
 
