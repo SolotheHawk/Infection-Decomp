@@ -3653,25 +3653,62 @@ void ccDarkSummonsElement::EntryBat()
 ccSoilSummonsElement::ccSoilSummonsElement
 ================
 */
-#ifdef NON_MATCHING // 004f4d10 __ct__20ccSoilSummonsElementFP7ccSkilli
 ccSoilSummonsElement::ccSoilSummonsElement( ccSkill *skillPtr, int level )
 {
-    int i;                                   // s2
-    int levelCount[4];                       // sp+272
-    float dirc[4];                           // sp+256
-    float basePos[4];                        // sp+240
-    float basePosP[4];                       // sp+224
-    float spP[4];                            // sp+208
-    float sp[4];                             // sp+192
-    float mat[4][4];                         // sp+128
-    float offset[4];                         // sp+112
-    float tposP[4];                          // sp+96
-    float tpos[4];                           // sp+80
-    ccEffectElement *elm;                    // s1
-    ELEMENT_T *elements;                     // s0
-    // TODO
+    ELEMENT_T *elements;
+    ccEffectElement *elm;
+    float tpos[4];
+    float tposP[4];
+    float offset[4];
+    float mat[4][4];
+    float sp[4];
+    float spP[4];
+    float basePosP[4];
+    float basePos[4];
+    float dirc[4];
+    int levelCount[4] = { 0, 0, 16, 32 };
+    int i;
+
+    m_skillPtr = skillPtr;
+    m_target = skillPtr->target;
+    m_level = level;
+    sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    sceVu0CopyVector( tpos, skillPtr->tPos );
+    ccTransPosW2P( tposP, tpos );
+    sceVu0CopyVector( basePosP, tposP );
+    basePosP[2] += 180.0f;
+    ccTransPosP2W( basePos, basePosP );
+    sceVu0CopyVector( m_pos, basePos );
+    sceVu0CopyVector( m_sp, basePos );
+    m_elements = 0;
+    m_elmNum = levelCount[level - 1];
+    m_elements = new ELEMENT_T[m_elmNum];
+    elements = m_elements;
+    for ( i = 0; i < m_elmNum; i++ )
+    {
+        ccVu0ClearVector( offset );
+        offset[0] = 1000.0 + fabs( ccRandF( 500.0f ) );
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixY( mat, mat, -1.0 * fabs( ccRandF( PI ) ) );
+        sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( spP, basePosP, offset );
+        ccTransPosP2W( sp, spP );
+        elm = &elements[i].elm;
+        sceVu0CopyVector( elm->m_pos, sp );
+        sceVu0CopyVector( elm->m_sp, sp );
+        sceVu0CopyVector( elm->m_ep, basePos );
+        elm->SetFade( 0.0f, 1.0f, 15.0f );
+        elm->SetScale( 3.0f );
+        elm->m_speed[0] = elm->m_speed[1] = elm->m_speed[2] = 50.0f;
+        elements[i].status = 0;
+        elements[i].interval = i / 2 * 5;
+        ccVu0ClearVector( dirc );
+        dirc[1] = ccRandF( PI );
+        dirc[2] = ccRandF( PI );
+        effSummonRingElement( basePos, dirc, 167 );
+    }
 }
-#endif
 
 /*
 ================
@@ -3688,27 +3725,103 @@ ccSoilSummonsElement::~ccSoilSummonsElement()
 ccSoilSummonsElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004f5390 Main__20ccSoilSummonsElementFv
 void ccSoilSummonsElement::Main()
 {
-    float pos[4];                            // sp+240
-    float spd[4];                            // sp+224
-    float radZ;                              // $f22
-    float radY;                              // $f21
-    float speed;                             // sp+256
-    int i;                                   // s3
-    int allEnd;                              // s2
-    int scaleEnd;                            // v0
-    int fadeEnd;                             // v0
-    float mat[4][4];                         // sp+160
-    float epP[4];                            // sp+144
-    float posP[4];                           // sp+128
-    float offset[4];                         // sp+112
-    ccDrawElement *elm;                      // s1
-    ELEMENT_T *elements;                     // s0
-    // TODO
+    ELEMENT_T *elements;
+    ccDrawElement *elm;
+    float offset[4];
+    float posP[4];
+    float epP[4];
+    float mat[4][4];
+    int fadeEnd = 0;     // the debug info records it and nothing reads it
+    int scaleEnd = 0;    // the debug info records it and nothing reads it
+    int allEnd;
+    int i;
+    float speed;
+    float radY;
+    float radZ;
+    float spd[4];
+    float pos[4];
+
+    elements = m_elements;
+    allEnd = 1;
+    if ( ccSkillEntryCheck( m_skillPtr ) )
+    {
+        sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    }
+    for ( i = 0; i < m_elmNum; i++ )
+    {
+        elm = &elements[i].elm;
+        if ( !elm->m_delFlag )
+        {
+            switch ( elements[i].status )
+            {
+            case 0:
+                if ( elements[i].interval-- <= 0 )
+                {
+                    elements[i].status++;
+                }
+                break;
+            case 1:
+                ccTransPosW2P( posP, elm->m_pos );
+                ccTransPosW2P( epP, elm->m_ep );
+                radY = atan2f( posP[2] - epP[2], ccGetDist( posP, epP ) );
+                radZ = ccGetDirc( posP, epP );
+                speed = elm->m_speed[0];
+                ccVu0ClearVector( offset );
+                offset[0] = speed;
+                sceVu0UnitMatrix( mat );
+                sceVu0RotMatrixY( mat, mat, radY );
+                sceVu0RotMatrixZ( mat, mat, radZ );
+                sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+                sceVu0ApplyMatrix( offset, mat, offset );
+                sceVu0AddVector( posP, posP, offset );
+                ccTransPosP2W( elm->m_pos, posP );
+                elm->m_dirc[1] = radY;
+                elm->m_dirc[2] = radZ;
+                if ( ccGetDist3D( posP, epP ) <= speed + 10.0f )
+                {
+                    effSummonRingElement( elm->m_pos, elm->m_dirc, 196 );
+                    if ( m_level == 4 )
+                    {
+                        ccVu0ClearVector( spd );
+                        sceVu0CopyVector( pos, elm->m_pos );
+                        pos[0] += ccRandF( 100.0f );
+                        pos[1] += ccRandF( 100.0f );
+                        pos[2] += ccRandF( 100.0f );
+                        effExplode3( pos, spd, 1.0f, 5 );
+                    }
+                    if ( checkCameraShakeRange( m_tPos ) )
+                    {
+                        ccMenu->menuNoiz->SetNoizBs( 20 );
+                        cameraShake( 2, 2, 20, 2 );
+                    }
+                    effRadiateSomething( elm->m_pos, elm->m_dirc, 45.0f, 4, 4 );
+                    if ( i == 0 && ccSkillEntryCheck( m_skillPtr ) )
+                    {
+                        ccSkillElementDamage( m_skillPtr );
+                    }
+                    ccSeOn3D( 65, elm->m_pos );
+                    elm->m_delFlag = 1;
+                }
+                speed += 1.0f;
+                if ( speed >= 100.0f )
+                {
+                    speed = 100.0f;
+                }
+                elm->m_speed[0] = elm->m_speed[1] = elm->m_speed[2] = speed;
+                elm->AnimateFade();
+                elm->Main();
+                break;
+            }
+            allEnd = 0;
+        }
+    }
+    if ( allEnd )
+    {
+        m_delFlag = 1;
+    }
 }
-#endif
 
 /*
 ================
