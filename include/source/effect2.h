@@ -799,17 +799,15 @@ public:
     // invented name: fades the circle out over the given time (retail has no out-of-line copy)
     void FadeOut( float limit, float time )
     {
-        float d;
-
         m_fadeLimit = limit;
-        d = m_transparency - limit;
-        if ( d <= 0.0f )
+        limit = m_transparency - limit;
+        if ( limit <= 0.0f )
         {
             m_fadeSpd = 0.0f;
         }
         else
         {
-            m_fadeSpd = d / -time;
+            m_fadeSpd = limit / -time;
         }
     }
 

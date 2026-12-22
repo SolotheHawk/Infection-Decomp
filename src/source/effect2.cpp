@@ -84,6 +84,27 @@ static inline void ccBezierPointP( float *out, float *p0, float *p1, float *p2, 
     out[3] = 1.0f;
 }
 
+// invented name: the ground 1000 units below a position, where there is one, in world space (retail's
+// temporaries are not in the debug info's locals)
+static inline void ccGetGroundPos( float *out, float *pos )
+{
+    float a[4];
+    float b[4];
+    float d;
+
+    ccTransPosW2P( a, pos );
+    b[2] = a[2] + 1000.0f;
+    d = ccHitCheckLM2( a, b, 0x20000000 );
+    if ( d != -1.0f )
+    {
+        ccTransPosP2W( out, b );
+    }
+    if ( d == -1.0f )
+    {
+        sceVu0CopyVector( out, pos );
+    }
+}
+
 // invented name: an object of an animation, by name (retail evaluates the name before the ccAnm)
 static inline ccObj *ccGetAnmObj( ccAnm *anm, char const *name )
 {
@@ -1912,7 +1933,7 @@ ccSummonsSystemElement::~ccSummonsSystemElement()
 ccSummonsSystemElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004ed840 Main__22ccSummonsSystemElementFv
+#ifdef NON_MATCHING // 004ed840 Main__22ccSummonsSystemElementFv OPEN: 34 of 78 words, size/frame: retail reads the circle's m_status[1] (scaleEnd) and nothing uses it; no spelling keeps the load
 void ccSummonsSystemElement::Main()
 {
     ccMagicCircleElement *eff;
@@ -4448,30 +4469,113 @@ ccTreeSummonsElement::ccTreeSummonsElement
 #ifdef NON_MATCHING // 004f5850 __ct__20ccTreeSummonsElementFP7ccSkilli
 ccTreeSummonsElement::ccTreeSummonsElement( ccSkill *skillPtr, int level )
 {
-    int i;                                   // s1
-    float rot;                               // $f20
-    ROOTS_T *roots;                          // s0
-    // int i;                                   // s2 (listed again: an inner block's local of the same name)
-    ccEffectElement *elm;                    // s1
-    float cpP[4];                            // sp+320
-    float mat[4][4];                         // sp+256
-    float offset[4];                         // sp+240
-    float ep[4];                             // sp+224
-    float sp[4];                             // sp+208
-    float epP[4];                            // sp+192
-    float spP[4];                            // sp+176
-    NEEDLE_T *needle;                        // s0
-    float gpos[4];                           // sp+160
-    ccParticleForceFieldParam *ff;           // s1
-    ccParticleGeneratorParam *gen;           // s0
-    ccParticleGenerator *gp;                 // s0
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    int ringNum[4];                          // sp+144
-    float dirc[4];                           // sp+128
-    float tposP[4];                          // sp+112
-    float tpos[4];                           // sp+96
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
+    float tpos[4];
+    float tposP[4];
+
+    sceVu0CopyVector( tpos, skillPtr->tPos );
+    ccTransPosW2P( tposP, tpos );
+    m_skillPtr = skillPtr;
+    m_target = skillPtr->target;
+    m_level = level;
+    sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    ccGetGroundPos( m_pos, tpos );
+    sceVu0CopyVector( m_sp, m_pos );
+    m_anmRoots = new ccAnm;
+    m_anmRoots->SetAnm( ccsc, "ANM_x403", 0 );
+    m_cmpTree = new ccClump( ccsc, "CMP_x401b_1" );
+    SetFade( 0.0f, 1.0f, 15.0f );
+    SetScaleAnm( 0.0f, 3.0f, 15.0f );
+
+    float dirc[4];
+    int ringNum[4] = { 0, 0, 8, 16 };
+
+    for ( int i = 0; i < ringNum[level - 1]; i++ )
+    {
+        ccVu0ClearVector( dirc );
+        dirc[1] = ccRandF( PI );
+        dirc[2] = ccRandF( PI );
+        effSummonRingElement( m_pos, dirc, 164 );
+    }
+
+    float gpos[4];
+    ccParticleGenerator *gp;
+    ccParticleGeneratorParam *gen;
+    ccParticleForceFieldParam *ff;
+
+    sceVu0CopyVector( gpos, m_pos );
+    gpos[2] += 400.0f;
+    gen = &effElementGeneratorTbl[7];
+    ff = &effElementFFTbl[15];
+    gp = new ccParticleGenerator( gen, ff, 0, 0, 0 );
+    ccSetGeneratorPos( gp, gpos );
+    m_gpLeaf = gp;
+    startParticleGenerator( gp );
+    m_needleTbl = 0;
+    if ( m_level == 4 )
+    {
+        NEEDLE_T *needle;
+        float spP[4];
+        float epP[4];
+        float sp[4];
+        float ep[4];
+        float offset[4];
+        float mat[4][4];
+        float cpP[4];
+
+        sceVu0CopyVector( spP, tposP );
+        spP[2] += 500.0f;
+        ccTransPosP2W( sp, spP );
+        sceVu0CopyVector( epP, tposP );
+        epP[2] += 90.0f;
+        ccTransPosP2W( ep, epP );
+        m_needleTbl = new NEEDLE_T[32];
+        needle = m_needleTbl;
+        for ( int i = 0; i < 32; i++ )
+        {
+            ccEffectElement *elm;
+
+            elm = &needle[i].elm;
+            ccVu0ClearVector( offset );
+            offset[2] = 500.0 + fabs( ccRandF( 500.0f ) );
+            sceVu0AddVector( cpP, spP, offset );
+            ccTransPosP2W( needle[i].cp[0], cpP );
+            elm->m_dirc[1] = atan2f( spP[2] - cpP[2], ccGetDist( spP, cpP ) );
+            elm->m_dirc[2] = ccGetDirc( spP, cpP );
+            ccVu0ClearVector( offset );
+            offset[0] = ( 1.0 - fabs( ccRandF( 0.5f ) ) ) * 1000.0;
+            sceVu0UnitMatrix( mat );
+            sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+            sceVu0ApplyMatrix( offset, mat, offset );
+            sceVu0AddVector( cpP, spP, offset );
+            ccTransPosP2W( needle[i].cp[1], cpP );
+            needle[i].status = 0;
+            needle[i].splineTime = 0.0f;
+            needle[i].interval = ccRand() % 15 + 15;
+            sceVu0CopyVector( elm->m_pos, sp );
+            sceVu0CopyVector( elm->m_sp, sp );
+            sceVu0CopyVector( elm->m_ep, ep );
+            elm->SetFade( 0.0f, 1.0f, 15.0f );
+            elm->SetScaleAnm( 0.0f, 1.0f, 15.0f );
+        }
+    }
+
+    ROOTS_T *roots;
+    float rot;
+
+    roots = m_rootsTbl;
+    rot = 0.0f;
+    for ( int i = 0; i < 8; i++ )
+    {
+        sceVu0CopyVector( roots->pos, m_pos );
+        roots->pos[0] += 100.0f * cosf( rot );
+        roots->pos[1] += 100.0f * sinf( rot );
+        rot += PI / 4.0f;
+        if ( rot > PI )
+        {
+            rot -= PI * 2.0f;
+        }
+    }
 }
 #endif
 
@@ -4497,33 +4601,236 @@ ccTreeSummonsElement::~ccTreeSummonsElement()
 ccTreeSummonsElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004f6420 Main__20ccTreeSummonsElementFv
+#ifdef NON_MATCHING // 004f6420 Main__20ccTreeSummonsElementFv OPEN: 583 of 772 words, register: this and the roots table pointer take s0 and s1 the other way round, and level 3's last AnimateFade result is not preset to 1
 void ccTreeSummonsElement::Main()
 {
-    float dirc[4];                           // sp+192
-    float radZ;                              // sp+288
-    float radY;                              // $f20
-    float npP[4];                            // sp+176
-    float np[4];                             // sp+160
-    float posP[4];                           // sp+144
-    int scaleEnd;                            // v0
-    int fadeEnd;                             // v0
-    int i;                                   // s3
-    ccEffectElement *elm;                    // s2
-    NEEDLE_T *needle;                        // s4
-    int allEnd;                              // v0
-    // int scaleEnd;                            // s4 (listed again: an inner block's local of the same name)
-    // int fadeEnd;                             // v0 (listed again: an inner block's local of the same name)
-    // int fadeEnd;                             // v0 (listed again: an inner block's local of the same name)
-    // int scaleEnd;                            // s4 (listed again: an inner block's local of the same name)
-    // int fadeEnd;                             // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // s4 (listed again: an inner block's local of the same name)
-    float scale[4];                          // sp+128
-    ROOTS_T *rootsTbl;                       // s0
-    float transparency;                      // $f20
-    ccAnm *roots;                            // s3
-    ccClump *tree;                           // s2
-    // TODO
+    ROOTS_T *rootsTbl;
+    ccClump *tree;
+    ccAnm *roots;
+    float transparency;
+    float scale[4];
+    int i;
+
+    tree = m_cmpTree;
+    roots = m_anmRoots;
+    transparency = m_transparency;
+    rootsTbl = m_rootsTbl;
+    if ( ccSkillEntryCheck( m_skillPtr ) )
+    {
+        sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    }
+    sceVu0ScaleVector( scale, m_scale, 0.5f );
+    for ( i = 0; i < 8; i++ )
+    {
+        roots->SetMatrix_PosRotZYXScale( rootsTbl->pos, m_dirc, scale );
+        roots->SetLocalTp( m_transparency );
+        roots->Draw();
+        rootsTbl++;
+    }
+    switch ( m_level )
+    {
+    case 3:
+        switch ( m_proccess )
+        {
+        case 0:
+        {
+            int fadeEnd;
+            int scaleEnd;
+
+            fadeEnd = AnimateFade();
+            scaleEnd = AnimateScale();
+            tree->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+            tree->SetTransparency( transparency );
+            tree->Draw();
+            roots->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+            roots->SetLocalTp( transparency );
+            roots->Draw();
+            if ( fadeEnd && scaleEnd )
+            {
+                SetFade( 1.0f, 0.0f, 15.0f );
+                m_gpLeaf->SetPause( 0 );
+                m_proccess++;
+            }
+            break;
+        }
+        case 1:
+        {
+            int fadeEnd;
+
+            tree->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+            tree->SetTransparency( transparency );
+            tree->Draw();
+            roots->Animate();
+            roots->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+            roots->SetLocalTp( transparency );
+            roots->Draw();
+            if ( m_count >= 120 )
+            {
+                if ( m_count == 120 )
+                {
+                    m_gpLeaf->SetPause( 1 );
+                    if ( ccSkillEntryCheck( m_skillPtr ) )
+                    {
+                        ccSkillElementDamage( m_skillPtr );
+                    }
+                }
+
+                fadeEnd = AnimateFade();
+                if ( fadeEnd )
+                {
+                    m_delFlag = 1;
+                }
+            }
+            if ( !( m_count & 15 ) )
+            {
+                ccSeOn3D( 56, m_tPos );
+                if ( checkCameraShakeRange( m_tPos ) )
+                {
+                    ccMenu->menuNoiz->SetNoizBs( 20 );
+                    cameraShake( 2, 2, 20, 2 );
+                }
+            }
+            m_count++;
+            break;
+        }
+        }
+        break;
+    case 4:
+        if ( !( ++m_count & 15 ) )
+        {
+            ccSeOn3D( 56, m_tPos );
+            if ( checkCameraShakeRange( m_tPos ) )
+            {
+                ccMenu->menuNoiz->SetNoizBs( 20 );
+                cameraShake( 2, 2, 20, 2 );
+            }
+        }
+        switch ( m_proccess )
+        {
+        case 0:
+        {
+            int fadeEnd;
+            int scaleEnd;
+
+            fadeEnd = AnimateFade();
+            scaleEnd = AnimateScale();
+            tree->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+            tree->SetTransparency( transparency );
+            tree->Draw();
+            roots->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+            roots->SetLocalTp( transparency );
+            roots->Draw();
+            if ( fadeEnd && scaleEnd )
+            {
+                m_gpLeaf->SetPause( 0 );
+                m_proccess++;
+            }
+            break;
+        }
+        case 1:
+        {
+            int allEnd;
+            NEEDLE_T *needle;
+            ccEffectElement *elm;
+            int i;
+
+            needle = m_needleTbl;
+            tree->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+            tree->SetTransparency( transparency );
+            tree->Draw();
+            roots->Animate();
+            roots->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+            roots->SetLocalTp( transparency );
+            roots->Draw();
+            allEnd = 1;
+            for ( i = 0; i < 32; i++ )
+            {
+                elm = &needle[i].elm;
+                elm->Main();
+                switch ( needle[i].status )
+                {
+                case 0:
+                    if ( needle[i].interval-- < 0 )
+                    {
+                        needle[i].status++;
+                    }
+                    allEnd = 0;
+                    break;
+                case 1:
+                {
+                    int fadeEnd;
+                    int scaleEnd;
+
+                    fadeEnd = elm->AnimateFade();
+                    scaleEnd = elm->AnimateScale();
+                    if ( fadeEnd && scaleEnd )
+                    {
+                        needle[i].status++;
+                    }
+                    allEnd = 0;
+                    break;
+                }
+                case 2:
+                {
+                    float posP[4];
+                    float np[4];
+                    float npP[4];
+                    float radY;
+                    float radZ;
+
+                    ccBezierPoint( np, elm->m_sp, needle[i].cp[0], needle[i].cp[1], elm->m_ep,
+                                   needle[i].splineTime );
+                    ccTransPosP2W( np, np );
+                    np[3] = 1.0f;
+                    ccTransPosW2P( posP, elm->m_pos );
+                    ccTransPosW2P( npP, np );
+                    radY = atan2f( posP[2] - npP[2], ccGetDist( posP, npP ) );
+                    radZ = ccGetDirc( posP, npP );
+                    elm->m_dirc[1] = radY;
+                    elm->m_dirc[2] = radZ;
+                    sceVu0CopyVector( elm->m_pos, np );
+                    needle[i].splineTime += 0.03f;
+                    if ( needle[i].splineTime > 1.0f )
+                    {
+                        float dirc[4];
+
+                        needle[i].status++;
+                        needle[i].interval = 0;
+                        elm->SetFade( 1.0f, 0.0f, 15.0f );
+                        ccVu0ClearVector( dirc );
+                        dirc[1] = ccRandF( PI );
+                        dirc[2] = ccRandF( PI );
+                        effSummonRingElement( elm->m_pos, dirc, 196 );
+                        effSkillBreakSE( elm->m_pos, 32 );
+                        if ( i == 0 && ccSkillEntryCheck( m_skillPtr ) )
+                        {
+                            ccSkillElementDamage( m_skillPtr );
+                        }
+                    }
+                    allEnd = 0;
+                    break;
+                }
+                case 3:
+                    if ( 15 < needle[i].interval++ )
+                    {
+                        if ( elm->AnimateFade() )
+                        {
+                            needle[i].status++;
+                        }
+                    }
+                    allEnd = 0;
+                    break;
+                }
+            }
+            if ( allEnd )
+            {
+                m_delFlag = 1;
+            }
+            break;
+        }
+        }
+        break;
+    }
 }
 #endif
 
@@ -4961,7 +5268,6 @@ ccMagicCircleElement::~ccMagicCircleElement()
 ccMagicCircleElement::Draw
 ================
 */
-#ifdef NON_MATCHING // 004f87d0 Draw__20ccMagicCircleElementFv
 void ccMagicCircleElement::Draw()
 {
     float s;
@@ -4994,7 +5300,8 @@ void ccMagicCircleElement::Draw()
     }
     if ( m_fadeSpd != 0.0f )
     {
-        t = m_transparency + m_fadeSpd;
+        t = m_transparency;
+        t += m_fadeSpd;
         if ( m_fadeSpd > 0.0f )
         {
             if ( t >= m_fadeLimit )
@@ -5013,7 +5320,6 @@ void ccMagicCircleElement::Draw()
         m_transparency = t;
     }
 }
-#endif
 
 /*
 ================
@@ -5279,13 +5585,12 @@ ccFireElement::~ccFireElement()
 ccFireElement::Draw
 ================
 */
-#ifdef NON_MATCHING // 004f99e0 Draw__13ccFireElementFv
 void ccFireElement::Draw()
 {
     float mat[4][4];
     int anmEnd;
-    ccClump *kasa;
     ccAnm *fire;
+    ccClump *kasa;
 
     fire = m_anmFire;
     kasa = m_cmpKasa;
@@ -5317,7 +5622,6 @@ void ccFireElement::Draw()
         m_kasaRot -= 2.0f * PI;
     }
 }
-#endif
 
 /*
 ================
