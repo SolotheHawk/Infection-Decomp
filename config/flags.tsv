@@ -124,7 +124,7 @@ source/kyviaCore.cpp	-O2,p	-O2,p: the loop-exit nop of StepGomoraList and 4 more
 source/kyviaGomora.cpp	-O2,p	-O2,p: 29 of 32 functions match, loop-exit nops of RndTarget and CheckCountAtkTime
 source/lattice.cpp	-O2,p	delay 0/8
 source/loaddisp.cpp	-O2,p	-O2,p: the loop-exit nop of ccLoadDispTh (11 words left, 65 at -O2); the 7 matched functions hold at both
-source/mailer.cpp	-O2,p -inline level=3	-O2,p: float constants built with lui/ori, loop nops; level=3: retail expands the inline std::vector destructor chain (two dtors) into MailList_control::~MailList_control
+source/mailer.cpp	-O2,p -inline auto,level=3	-O2,p: float constants built with lui/ori, loop nops; level=3: the inline std::vector destructor chain; auto: ResWindow_Control expands TempResDataDel, defined before it (the destructor, earlier, calls it)
 source/mailtbl.cpp	-O2,p	unrolled: __sinit copies ReMail into MailTbl one entry at a time (-O2 loops); both __sinit match
 source/mailtblp.cpp	-O2,p	unrolled: __sinit copies ReMail into MailTbl one entry at a time (-O2 loops); both __sinit match
 source/mcard.cpp	-O2	delay 0/10

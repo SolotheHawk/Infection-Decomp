@@ -2,3 +2,6 @@
 # symbol	constants, numbered as `uninit` numbers them
 InfoWindowEnd__16MailList_controlFv	1,2,6
 InfoWindow__16MailList_controlFv	1,2,6
+ReplyMail__16MailList_controlFP10ccMailData	4
+SetBack__16MailList_controlFP8ccStreamP7ccLayerP6ccMask	3,4
+__ct__16MailList_controlFv	20,24

@@ -1,4 +1,4 @@
-// mailer.cpp -- TODO: one-line purpose
+// mailer.cpp -- the mail window of the desktop: the mail list, reading a mail and replying to it
 
 #include "source/mailer.h"
 #include "source/camera.h"
@@ -23,7 +23,6 @@
 MailList_control::MainMailer
 ================
 */
-#ifdef NON_MATCHING // 00408350 MainMailer__16MailList_controlFv
 int MailList_control::MainMailer()
 {
     int m;
@@ -38,6 +37,7 @@ int MailList_control::MainMailer()
             if ( ( ccSys->pad[0].push & saveData->assignPADcancel ) && dtMenu->CheckMenuType() == -1 )
             {
                 MailMode = 4;
+                return 0;
             }
             return 0;
         }
@@ -70,19 +70,16 @@ int MailList_control::MainMailer()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 MailList_control::MailList_control
 ================
 */
-#ifdef NON_MATCHING // 004085a0 __ct__16MailList_controlFv
 MailList_control::MailList_control()
 {
     int n;
 
-    mailNO = 0;
     reflg = 0;
     mailnumber = 0;
     mail = 0;
@@ -120,10 +117,8 @@ MailList_control::MailList_control()
     scrsize.y = 0.0f;
     scrsize.wid = 4.0f;
     scrsize.hi = 224.0f;
-    resLayer = new ccLayer;
-    resLayer->Init( 128, 0 );
-    reskLayer = new ccLayer;
-    reskLayer->Init( 129, 0 );
+    resLayer = new ccLayer( 128, 0 );
+    reskLayer = new ccLayer( 129, 0 );
     ressize.x = 90.0f;
     ressize.y = 230.0f;
     ressize.wid = 224.0f;
@@ -172,7 +167,6 @@ MailList_control::MailList_control()
     PhotName[25] = "CMP_xddphot26";
     PhotName[26] = "CMP_xddphot27";
 }
-#endif
 
 /*
 ================
@@ -232,7 +226,6 @@ MailList_control::~MailList_control()
 MailList_control::SetBack
 ================
 */
-#ifdef NON_MATCHING // 00408e00 SetBack__16MailList_controlFP8ccStreamP7ccLayerP6ccMask
 void MailList_control::SetBack( ccStream *ccsc, ccLayer *layer, ccMask *mask1 )
 {
     mask = mask1;
@@ -246,7 +239,6 @@ void MailList_control::SetBack( ccStream *ccsc, ccLayer *layer, ccMask *mask1 )
     Mailview->Animate();
     Tempstream = ccsc;
 }
-#endif
 
 /*
 ================
@@ -547,12 +539,10 @@ int MailList_control::AddMailList()
 MailList_control::MailList
 ================
 */
-#ifdef NON_MATCHING // 00409a20 MailList__16MailList_controlFv
 ccMailData *MailList_control::MailList()
 {
     ccMailData *mail;
 
-    mail = 0;
     MoveLine();
     if ( ChangePhotFlg )
     {
@@ -566,14 +556,15 @@ ccMailData *MailList_control::MailList()
         mail = maillist.at( mailNO );
         pushflg = 0;
         pushcnt = 0;
+        return mail;
     }
     else if ( ( ccSys->pad[0].push & saveData->assignPADcancel ) && dtMenu->CheckMenuType() == -1 )
     {
         MailMode = 4;
+        return 0;
     }
-    return mail;
+    return 0;
 }
-#endif
 
 /*
 ================
@@ -704,15 +695,13 @@ void MailList_control::WriteMail( int pos, ccMailData *mail )
 MailList_control::WriteTitle
 ================
 */
-#ifdef NON_MATCHING // 0040a3f0 WriteTitle__16MailList_controlFi
+#ifdef NON_MATCHING // 0040a3f0 WriteTitle__16MailList_controlFi OPEN: 434 of 435 words, size/frame: retail keeps &maillist.data_ in a register across the loop; exact with vector begin()/end() through a reference to data_ (mslvector.h)
 void MailList_control::WriteTitle( int breakRemit )
 {
     int counter = 0;
     int n = 0;
     char colortitle[34] = "";
     char colorfrom[20] = "";
-    char STR[80] = "";
-    char NUM[10] = "";
     ccMailData **theIterator;
     int csr;
 
@@ -722,7 +711,7 @@ void MailList_control::WriteTitle( int breakRemit )
     if ( IconSFlg )
     {
         IconScale += 0.012f;
-        if ( 1.3f < IconScale )
+        if ( IconScale > 1.3f )
         {
             IconScale = 1.3f;
             IconSFlg = 0;
@@ -742,22 +731,22 @@ void MailList_control::WriteTitle( int breakRemit )
         for ( theIterator = maillist.begin() + breakRemit; theIterator != maillist.end(); theIterator++ )
         {
             mail = *theIterator;
-            if ( mailNO == n + breakRemit )
+            if ( mailNO == counter + breakRemit )
             {
                 strcat( colortitle, mail->title );
-                kanji[counter].SetPos( 139.0f, 48 + n * 17 );
-                kanji[counter].Disp( colortitle, -1, 1.0f, 1.0f );
+                kanji[n].SetPos( 139.0f, 48 + counter * 17 );
+                kanji[n].Disp( colortitle, -1, 1.0f, 1.0f );
                 strcat( colorfrom, mail->from );
-                ( &kanji[counter] + 1 )->SetPos( 20.0f, 48 + n * 17 );
-                ( &kanji[counter] + 1 )->Disp( colorfrom, -1, 1.0f, 1.0f );
-                csr = n;
+                ( &kanji[n] + 1 )->SetPos( 20.0f, 48 + counter * 17 );
+                ( &kanji[n] + 1 )->Disp( colorfrom, -1, 1.0f, 1.0f );
+                csr = counter;
             }
             else
             {
-                kanji[counter].SetPos( 139.0f, 48 + n * 17 );
-                kanji[counter].Disp( mail->title, -1, 1.0f, 1.0f );
-                ( &kanji[counter] + 1 )->SetPos( 20.0f, 48 + n * 17 );
-                ( &kanji[counter] + 1 )->Disp( mail->from, -1, 1.0f, 1.0f );
+                kanji[n].SetPos( 139.0f, 48 + counter * 17 );
+                kanji[n].Disp( mail->title, -1, 1.0f, 1.0f );
+                ( &kanji[n] + 1 )->SetPos( 20.0f, 48 + counter * 17 );
+                ( &kanji[n] + 1 )->Disp( mail->from, -1, 1.0f, 1.0f );
             }
             if ( mail->mailFlg == 0 )
             {
@@ -765,7 +754,7 @@ void MailList_control::WriteTitle( int breakRemit )
                 mask->SetSize( 13, 10 );
                 mask->SetCenter( -6.0f, -17.0f );
                 mask->Scale( IconScale, IconScale );
-                mask->SetPos( 8.0f, 48.0f + 9.0f * ( IconScale - 1.0f ) + ( n + 1 ) * 17 );
+                mask->SetPos( 8.0f, 48.0f + 9.0f * ( IconScale - 1.0f ) + ( counter + 1 ) * 17 );
                 mask->MakePacket( 0, 1 );
                 mask->SetCenter( 0.0f, 0.0f );
             }
@@ -773,17 +762,20 @@ void MailList_control::WriteTitle( int breakRemit )
             {
                 mask->SetUV( 192, 13 );
                 mask->SetSize( 13, 10 );
-                mask->SetPos( 0.0f, 48 + n * 17 );
+                mask->SetPos( 0.0f, 48 + counter * 17 );
                 mask->MakePacket( 0, 1 );
             }
-            n++;
-            if ( n == Numremit )
+            counter++;
+            if ( counter == Numremit )
             {
                 break;
             }
-            counter += 2;
+            n += 2;
         }
     }
+    char NUM[10] = "";
+    char STR[80] = "";
+
     if ( NewMailNum > 0 )
     {
         dec2sjis( NewMailNum, NUM, 3, 0 );
@@ -812,9 +804,13 @@ void MailList_control::WriteTitle( int breakRemit )
 MailList_control::PreviewMail
 ================
 */
-#ifdef NON_MATCHING // 0040aac0 PreviewMail__16MailList_controlFP10ccMailData
+#ifdef NON_MATCHING // 0040aac0 PreviewMail__16MailList_controlFP10ccMailData OPEN: 2 of 123 words, register/schedule: retail computes mail->NO before loading saveData; a ccSaveData member holding the index (sdmng.h) matches
 void MailList_control::PreviewMail( ccMailData *mail )
 {
+    int check = 0; // the debug info records it; nothing reads it
+    ccMailData *damymail = 0; // the debug info records it; nothing reads it
+    int breakRemit = 0; // the debug info records it; nothing reads it
+
     switch ( preMode )
     {
     case 5:
@@ -831,31 +827,34 @@ void MailList_control::PreviewMail( ccMailData *mail )
         }
         break;
     case 7:
-        if ( Redel < 3 )
+        if ( preMode == 7 )
         {
-            SetLength( PrePos, 0, mail );
-            Redel++;
-        }
-        else
-        {
-            SetLength( PrePos, 0, mail );
-            Redel = 0;
-            PrePos = 0;
-            if ( saveData->mailList[mail->NO] != 5 && saveData->mailList[mail->NO] != 6 )
+            if ( Redel < 3 )
             {
-                saveData->mailList[mail->NO] = 4;
+                SetLength( PrePos, 0, mail );
+                Redel++;
             }
-            if ( mail->mailFlg == 0 )
+            else
             {
-                NewMailNum--;
+                SetLength( PrePos, 0, mail );
+                Redel = 0;
+                PrePos = 0;
+                if ( saveData->mailList[mail->NO] != 5 && saveData->mailList[mail->NO] != 6 )
+                {
+                    saveData->mailList[mail->NO] = 4;
+                }
+                if ( mail->mailFlg == 0 )
+                {
+                    NewMailNum--;
+                }
+                mail->mailFlg = 1;
+                delete [] sentence;
+                delete [] kMail;
+                sentence = 0;
+                kMail = 0;
+                preMode = 5;
+                MailMode = 1;
             }
-            mail->mailFlg = 1;
-            delete [] sentence;
-            delete [] kMail;
-            sentence = 0;
-            kMail = 0;
-            preMode = 5;
-            MailMode = 1;
         }
         break;
     }
@@ -867,7 +866,6 @@ void MailList_control::PreviewMail( ccMailData *mail )
 MailList_control::ReplyMail
 ================
 */
-#ifdef NON_MATCHING // 0040acb0 ReplyMail__16MailList_controlFP10ccMailData
 void MailList_control::ReplyMail( ccMailData *mail )
 {
     switch ( preMode )
@@ -881,42 +879,44 @@ void MailList_control::ReplyMail( ccMailData *mail )
         SubReplyMail( mail );
         break;
     case 7:
-        if ( Redel == 1 )
+        if ( preMode == 7 )
         {
-            if ( lock != 1 )
+            if ( Redel != 1 )
             {
-                if ( ( ccSys->pad[0].push & saveData->assignPADok ) && dtMenu->CheckMenuType() == -1 )
-                {
-                    SetPhot();
-                    pushflg = 0;
-                    pushcnt = 0;
-                }
-                else
-                {
-                    if ( alpha == 0 )
-                    {
-                        ccSeOn( 15 );
-                    }
-                    alpha += 5;
-                    if ( alpha >= 128 )
-                    {
-                        alpha = 128;
-                    }
-                    SetA( InfoKanji, alpha );
-                    InfoWindowEnd();
-                    break;
-                }
+                Redel = 1;
             }
-            ReplyMailDel( mail );
-        }
-        else
-        {
-            Redel = 1;
+            else
+            {
+                if ( lock != 1 )
+                {
+                    if ( ( ccSys->pad[0].push & saveData->assignPADok ) && dtMenu->CheckMenuType() == -1 )
+                    {
+                        SetPhot();
+                        pushflg = 0;
+                        pushcnt = 0;
+                    }
+                    else
+                    {
+                        if ( alpha == 0 )
+                        {
+                            ccSeOn( 15 );
+                        }
+                        alpha += 5;
+                        if ( alpha >= 128 )
+                        {
+                            alpha = 128;
+                        }
+                        SetA( InfoKanji, alpha );
+                        InfoWindowEnd();
+                        break;
+                    }
+                }
+                ReplyMailDel( mail );
+            }
         }
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -953,6 +953,10 @@ MailList_control::SubReplyMail
 */
 void MailList_control::SubReplyMail( ccMailData *Mail )
 {
+    int remitpos = 0; // the debug info records it; nothing reads it
+    int breakRemit = 0; // the debug info records it; nothing reads it
+    int point = 0; // the debug info records it; nothing reads it
+    int n = 0; // the debug info records it; nothing reads it
     int Resflg;
 
     Resflg = -1;
@@ -1023,10 +1027,11 @@ void MailList_control::SubReplyMail( ccMailData *Mail )
 MailList_control::ResWindow_Control
 ================
 */
-#ifdef NON_MATCHING // 0040b1a0 ResWindow_Control__16MailList_controlFP10ccMailData
+#ifdef NON_MATCHING // 0040b1a0 ResWindow_Control__16MailList_controlFP10ccMailData OPEN: 8 of 660 words, register/schedule: retail computes mail->NO before loading saveData; a ccSaveData member setting mailList[n] (sdmng.h) matches
 int MailList_control::ResWindow_Control( ccMailData *mail )
 {
     int n;
+    int A_Point;
     int endflg;
 
     endflg = 0;
@@ -1048,7 +1053,7 @@ int MailList_control::ResWindow_Control( ccMailData *mail )
         if ( alpha >= 128 )
         {
             alpha = 128;
-            if ( !TempResDataDel() )
+            if ( TempResDataDel() == 0 )
             {
                 ResMode = 9;
             }
@@ -1068,7 +1073,7 @@ int MailList_control::ResWindow_Control( ccMailData *mail )
             ResNo++;
             ccSeOn( 6 );
         }
-        if ( ResNo >= 3 )
+        if ( ResNo > 2 )
         {
             ResNo = 0;
         }
@@ -1081,14 +1086,14 @@ int MailList_control::ResWindow_Control( ccMailData *mail )
             pushflg = 0;
             pushcnt = 0;
             ccSeOn( 4 );
-            switch ( ResNo )
+            if ( ResNo == 0 || ResNo == 1 )
             {
-            case 0:
-            case 1:
                 SetResPhot();
                 ResMode = 13;
                 return ResNo;
-            case 2:
+            }
+            else if ( ResNo == 2 )
+            {
                 ResMode = 15;
                 lock = 1;
                 return 4;
@@ -1173,7 +1178,7 @@ int MailList_control::ResWindow_Control( ccMailData *mail )
             checkNo--;
             ccSeOn( 6 );
         }
-        if ( checkNo >= 2 )
+        if ( checkNo > 1 )
         {
             checkNo = 0;
         }
@@ -1189,12 +1194,14 @@ int MailList_control::ResWindow_Control( ccMailData *mail )
                 if ( ResNo == 0 )
                 {
                     PreviewRes( &mail->oneRes, checkNo );
-                    saveData->mailList[mail->NO] = 5;
+                    A_Point = mail->NO;
+                    saveData->mailList[A_Point] = 5;
                 }
                 if ( ResNo == 1 )
                 {
                     PreviewRes( &mail->twoRes, checkNo );
-                    saveData->mailList[mail->NO] = 6;
+                    A_Point = mail->NO;
+                    saveData->mailList[A_Point] = 6;
                 }
                 if ( ResNo == 0 )
                 {
@@ -1254,31 +1261,34 @@ int MailList_control::ResWindow_Control( ccMailData *mail )
         }
         break;
     case 15:
-        TempResDataDel();
-        if ( lock == 1 )
+        if ( ResMode == 15 )
         {
-            endflg = 3;
-        }
-        ResMode = 8;
-        ResNo = 0;
-        checkNo = 0;
-        if ( ResW_DEL_Flg )
-        {
-            endflg = 1;
-        }
-        delete [] reskanji;
-        reskanji = 0;
-        if ( endflg == 0 )
-        {
-            return 2;
-        }
-        if ( endflg == 1 )
-        {
-            return 3;
-        }
-        if ( endflg == 3 )
-        {
-            return 5;
+            TempResDataDel();
+            if ( lock == 1 )
+            {
+                endflg = 3;
+            }
+            ResMode = 8;
+            ResNo = 0;
+            checkNo = 0;
+            if ( ResW_DEL_Flg )
+            {
+                endflg = 1;
+            }
+            delete [] reskanji;
+            reskanji = 0;
+            if ( endflg == 0 )
+            {
+                return 2;
+            }
+            if ( endflg == 1 )
+            {
+                return 3;
+            }
+            if ( endflg == 3 )
+            {
+                return 5;
+            }
         }
         break;
     }
@@ -1290,16 +1300,37 @@ int MailList_control::ResWindow_Control( ccMailData *mail )
 }
 #endif
 
+// invented name: draws a reply's text from the line PreResPos on, then its title and sender
+inline void MailList_control::WriteReMail( ccReMailData *mail )
+{
+    int remitpos;
+    int n;
+
+    for ( remitpos = PreResPos, n = 0; remitpos < mail->line; remitpos++ )
+    {
+        ResSen[remitpos].SetPosInt( 20, 48 + n * 17 );
+        ResSen[remitpos].Disp( ResSentence[remitpos], -1, 1.0f, 1.0f );
+        n++;
+        if ( Numremit == n )
+        {
+            break;
+        }
+    }
+    ResSen[mail->line].SetPos( 139.0f, 22.0f );
+    ResSen[mail->line].Disp( mail->title, -1, 1.0f, 1.0f );
+    ( &ResSen[mail->line] + 1 )->SetPos( 20.0f, 22.0f );
+    ( &ResSen[mail->line] + 1 )->Disp( mail->from, -1, 1.0f, 1.0f );
+}
+
 /*
 ================
 MailList_control::PreviewRes
 ================
 */
-#ifdef NON_MATCHING // 0040bbf0 PreviewRes__16MailList_controlFP12ccReMailDatai
 void MailList_control::PreviewRes( ccReMailData *mail, int flg )
 {
     int breakRemit;
-    int remitpos;
+    int remitpos = 0; // the debug info records it; nothing reads it
 
     breakRemit = 0;
     switch ( PreResMode )
@@ -1332,21 +1363,7 @@ void MailList_control::PreviewRes( ccReMailData *mail, int flg )
         }
         if ( PreResMode != 19 )
         {
-            breakRemit = 0;
-            for ( remitpos = PreResPos; remitpos < mail->line; remitpos++ )
-            {
-                ResSen[remitpos].SetPos( 20.0f, 48 + breakRemit * 17 );
-                ResSen[remitpos].Disp( ResSentence[remitpos], -1, 1.0f, 1.0f );
-                breakRemit++;
-                if ( Numremit == breakRemit )
-                {
-                    break;
-                }
-            }
-            ResSen[mail->line].SetPos( 139.0f, 22.0f );
-            ResSen[mail->line].Disp( mail->title, -1, 1.0f, 1.0f );
-            ( &ResSen[mail->line] + 1 )->SetPos( 20.0f, 22.0f );
-            ( &ResSen[mail->line] + 1 )->Disp( mail->from, -1, 1.0f, 1.0f );
+            WriteReMail( mail );
         }
         break;
     case 18:
@@ -1370,35 +1387,23 @@ void MailList_control::PreviewRes( ccReMailData *mail, int flg )
         }
         if ( flg == -1 || flg == 0 )
         {
-            breakRemit = 0;
-            for ( remitpos = PreResPos; remitpos < mail->line; remitpos++ )
-            {
-                ResSen[remitpos].SetPos( 20.0f, 48 + breakRemit * 17 );
-                ResSen[remitpos].Disp( ResSentence[remitpos], -1, 1.0f, 1.0f );
-                breakRemit++;
-                if ( Numremit == breakRemit )
-                {
-                    break;
-                }
-            }
-            ResSen[mail->line].SetPos( 139.0f, 22.0f );
-            ResSen[mail->line].Disp( mail->title, -1, 1.0f, 1.0f );
-            ( &ResSen[mail->line] + 1 )->SetPos( 20.0f, 22.0f );
-            ( &ResSen[mail->line] + 1 )->Disp( mail->from, -1, 1.0f, 1.0f );
+            WriteReMail( mail );
             SetLength( PreResPos, 0, mail );
         }
         break;
     case 19:
-        mail->mailFlg = 1;
-        tmp_ResSen = ResSen;
-        tmp_ResSentence = ResSentence;
-        ResSentence = 0;
-        ResSen = 0;
-        PreResMode = 16;
+        if ( PreResMode == 19 )
+        {
+            mail->mailFlg = 1;
+            tmp_ResSen = ResSen;
+            tmp_ResSentence = ResSentence;
+            ResSentence = 0;
+            ResSen = 0;
+            PreResMode = 16;
+        }
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -1418,22 +1423,28 @@ void MailList_control::SetA( ccKanji *kanji, int alpha )
     }
 }
 
+// invented name: the place of a window's bottom row of 8-pixel tiles (the y is worked out before the x is
+// stored, as an inline function's result is)
+static inline float ccBottomRowY( float height, int top )
+{
+    return height - 8.0f + top;
+}
+
 /*
 ================
 MailList_control::ResWindow
 ================
 */
-#ifdef NON_MATCHING // 0040c250 ResWindow__16MailList_controlFP4RECTi
+#ifdef NON_MATCHING // 0040c250 ResWindow__16MailList_controlFP4RECTi MATCH-PENDING: R17, census: float locals wid and hi, which the debug info does not record
 void MailList_control::ResWindow( RECT *SetSize, int Sety )
 {
-    int na;
-    int Y;
-    int X;
-    float wid;
+    int na = 0; // the debug info records it; nothing reads it
     float hi;
+    float wid;
+    int X;
+    int Y;
 
-    resmask->SetDrawSize( 8.0f, 8.0f );
-    resmask->SetSrcSize( 8, 8 );
+    resmask->SetSize( 8, 8 );
     if ( SetSize == 0 )
     {
         hi = ressize.hi;
@@ -1446,13 +1457,13 @@ void MailList_control::ResWindow( RECT *SetSize, int Sety )
     }
     for ( X = 0; X <= wid; X += 8 )
     {
-        if ( X < 8 )
+        if ( X > 7 )
         {
-            resmask->SetUV( 0, 31 );
+            resmask->SetUV( 128, 31 );
         }
         else
         {
-            resmask->SetUV( 128, 31 );
+            resmask->SetUV( 0, 31 );
         }
         if ( !( X < wid - 8.0f ) )
         {
@@ -1483,19 +1494,19 @@ void MailList_control::ResWindow( RECT *SetSize, int Sety )
     }
     for ( X = 0; X <= wid; X += 8 )
     {
-        if ( X < 8 )
+        if ( X > 7 )
         {
-            resmask->SetUV( 0, 47 );
+            resmask->SetUV( 128, 47 );
         }
         else
         {
-            resmask->SetUV( 128, 47 );
+            resmask->SetUV( 0, 47 );
         }
         if ( !( X < wid - 8.0f ) )
         {
             resmask->SetUV( 256, 47 );
         }
-        resmask->SetPos( X, hi - 8.0f + Sety );
+        resmask->SetPos( X, ccBottomRowY( hi, Sety ) );
         resmask->MakePacket( 0, 1 );
     }
 }

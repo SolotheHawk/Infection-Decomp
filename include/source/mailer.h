@@ -55,6 +55,8 @@ public:
     int InfoWindow();
     void InfoWindowEnd();
     int FlgCheck( ccMailData *flgmail );
+    // invented name (mailer.cpp): a reply's text, title and sender
+    void WriteReMail( ccReMailData *mail );
 
     ccAnm *Mailview;                             // 0x00
     char *MailviewList;                          // 0x04
