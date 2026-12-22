@@ -351,12 +351,13 @@ void ccSeOn( int code )
     SETBL *se;
 
     se = &seData[code];
-    if ( !sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+    if ( sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
                           (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 ) )
     {
-        sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
-                        (unsigned char)( se->ch | 0x90 ) | ( se->note & 0x7f ) << 8 | ( se->velocity & 0x7f ) << 16 );
+        return;
     }
+    sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+                    (unsigned char)( se->ch | 0x90 ) | ( se->note & 0x7f ) << 8 | ( se->velocity & 0x7f ) << 16 );
 }
 #endif
 
@@ -379,12 +380,13 @@ void ccSeOnNote( int code, char note )
         note = 127;
     }
     se = &seData[code];
-    if ( !sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+    if ( sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
                           (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 ) )
     {
-        sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
-                        (unsigned char)( se->ch | 0x90 ) | ( note & 0x7f ) << 8 | ( se->velocity & 0x7f ) << 16 );
+        return;
     }
+    sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+                    (unsigned char)( se->ch | 0x90 ) | ( note & 0x7f ) << 8 | ( se->velocity & 0x7f ) << 16 );
 }
 #endif
 
@@ -1747,10 +1749,49 @@ void ccSndStreamCtrl( int code, STREAMDATA *sdata, int param )
 ccSndEvRequest
 ================
 */
-#ifdef NON_MATCHING // 0017de80 ccSndEvRequest__Fiiii
+#ifdef NON_MATCHING // 0017de80 ccSndEvRequest__Fiiii OPEN: 104 of 257 words, control flow: retail expanded ccSeOn and ccSeOnNote leave a second jump after the retried message; no form of their exits gives it without losing their own match
 void ccSndEvRequest( int cmd, int param1, int param2, int param3 )
 {
-    // TODO
+    switch ( cmd )
+    {
+    case 0:
+        ccSqPlay( param1 );
+        break;
+
+    case 2:
+        ccSqFade( param1, param2, param3, 3 );
+        break;
+
+    case 4:
+        if ( param2 == -1 )
+        {
+            ccSeOn( param1 );
+        }
+        else
+        {
+            ccSeOnNote( param1, param2 );
+        }
+        break;
+
+    case 7:
+        ccEvVoiceStop();
+        break;
+
+    case 8:
+        ccPortVolSet( param1, param2 );
+        break;
+
+    case 10:
+        ccSnd->staffRollFlag = 1;
+        break;
+
+    case 1:
+    case 3:
+    case 5:
+    case 6:
+    case 9:
+        break;
+    }
 }
 #endif
 
@@ -2135,10 +2176,37 @@ void ccSndGateHackCtrl()
 ccSndMoviePlayer
 ================
 */
-#ifdef NON_MATCHING // 00180b30 ccSndMoviePlayer__Fii
 void ccSndMoviePlayer( int sw, int playNum )
 {
-    // TODO
+    if ( !sw )
+    {
+        switch ( playNum )
+        {
+        case 7:
+        case 27:
+            ccSqStop( 1 );
+            break;
+
+        default:
+            ccSqStop( 0 );
+            break;
+        }
+        ccSnd->moviePlayerFlag = 1;
+    }
+    else
+    {
+        switch ( playNum )
+        {
+        case 7:
+        case 27:
+            ccSqPlay( 1 );
+            break;
+
+        default:
+            ccSqPlay( 0 );
+            break;
+        }
+        ccSnd->moviePlayerFlag = 0;
+    }
 }
-#endif
 
