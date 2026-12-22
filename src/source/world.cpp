@@ -60,7 +60,7 @@ void WORLD::DrawSubObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
 WORLD::DrawLakeOnMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a2510 DrawLakeOnMiniMap__5WORLDFiiPiPi OPEN: 26 of 204 words, register/schedule: order of the x and y offset sums in the event-area loop, registers in the other branch
+#ifdef NON_MATCHING // 005a2510 DrawLakeOnMiniMap__5WORLDFiiPiPi OPEN: 23 of 204 words, register: event-area offsets and the other branch take other registers
 void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
 {
     float pos[4];
@@ -89,11 +89,7 @@ void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
         y = fobj2[water]->wp[1] / 300.0f;
         for ( i = 0; i < 9; i++ )
         {
-            circleY = y + suby - 9;
-            circleY += posofs[i * 2 + 1];
-            circleX = x + ( subx - 80 );
-            circleX = circleX - 9 + posofs[i * 2];
-            SetSpritePosInt( minimap, circleX, circleY );
+            SetSpritePosInt( minimap, ( circleX = x + ( subx - 80 ) ) - 9 + posofs[i * 2], ( circleY = y + suby ) - 9 + posofs[i * 2 + 1] );
             SetSpriteCenter( minimap, 0.0f, 0.0f );
             minimap->MakePacket( 0, 1 );
         }
