@@ -719,18 +719,198 @@ void ccMenuWindow::DispLineV( int v )
 ccMenuWindow::DispButton
 ================
 */
-#ifdef NON_MATCHING // 001b9ca0 DispButton__12ccMenuWindowFi
 void ccMenuWindow::DispButton( int bn )
 {
-    float y;                                 // $f22
-    float x;                                 // $f21
-    int cc;                                  // v0
-    float sp1;                               // sp+64
-    float sp0;                               // $f1
-    float spd;                               // $f20
-    // TODO
+    float spd;
+    float sp0;
+    float sp1;
+    int cc;
+    float x;
+    float y;
+
+    if ( ccSys->GetFrameRate() == 2 )
+    {
+        spd = ccSys->count % 24;
+        sp0 = 12.0f;
+        sp1 = 24.0f;
+    }
+    else
+    {
+        spd = ccSys->count % 48;
+        sp0 = 24.0f;
+        sp1 = 48.0f;
+    }
+    if ( spd >= sp0 )
+    {
+        spd = sp1 - spd;
+    }
+    spd = 16.0f + ( 112.0f * spd ) / sp0;
+    cc = spd;
+    spd = 128.0f - cc;
+    spd /= 300.0f;
+    spd += 1.0f;
+    x = dx;
+    y = dy;
+    switch ( bn )
+    {
+    case 4:
+        dx = x;
+        dy = y;
+        SetType( 2 );
+        cx = -16.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 32, 1 );
+        dx = x;
+        dy = y;
+        SetType( 2 );
+        cx = 0.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 33, 1 );
+        break;
+    case 5:
+        dx = x;
+        dy = y;
+        SetType( 2 );
+        cx = -16.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 34, 1 );
+        dx = x;
+        dy = y;
+        SetType( 2 );
+        cx = 0.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 35, 1 );
+        break;
+    case 6:
+        dx = x;
+        dy = y;
+        SetType( 2 );
+        cx = -16.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 36, 1 );
+        dx = x;
+        dy = y;
+        SetType( 2 );
+        cx = 0.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 37, 1 );
+        break;
+    case 7:
+        dx = x;
+        dy = y;
+        SetType( 2 );
+        cx = -16.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 38, 1 );
+        dx = x;
+        dy = y;
+        SetType( 2 );
+        cx = 0.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 39, 1 );
+        break;
+    case 0:
+        dx = x;
+        dy = y;
+        SetType( 2 );
+        cx = -8.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 16, 1 );
+        break;
+    case 1:
+        dx = x;
+        dy = y;
+        SetType( 2 );
+        cx = -8.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 17, 1 );
+        break;
+    case 2:
+        dx = x;
+        dy = y;
+        SetType( 2 );
+        cx = -8.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 18, 1 );
+        break;
+    case 3:
+        dx = x;
+        dy = y;
+        SetType( 2 );
+        cx = -8.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 19, 1 );
+        break;
+    case 8:
+        dx = x;
+        dy = y;
+        SetType( 2 );
+        cx = -8.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 8, 1 );
+        break;
+    case 9:
+        dx = x;
+        dy = y;
+        SetType( 2 );
+        cx = -8.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 9, 1 );
+        break;
+    case 10:
+        dx = x;
+        dy = y;
+        SetType( 1 );
+        cx = -7.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 24, 1 );
+        break;
+    case 11:
+        dx = x;
+        dy = y;
+        SetType( 1 );
+        cx = -7.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 25, 1 );
+        break;
+    case 12:
+        dx = x;
+        dy = y;
+        SetType( 1 );
+        cx = -7.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 26, 1 );
+        break;
+    case 13:
+        dx = x;
+        dy = y;
+        SetType( 1 );
+        cx = -7.0f;
+        cy = -8.0f;
+        Scale( spd, spd );
+        MakePacket( 27, 1 );
+        break;
+    }
+    cx = 0.0f;
+    cy = 0.0f;
 }
-#endif
 
 /*
 ================
