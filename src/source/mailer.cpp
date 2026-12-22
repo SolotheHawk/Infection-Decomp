@@ -802,7 +802,6 @@ void MailList_control::WriteTitle( int breakRemit )
 MailList_control::PreviewMail
 ================
 */
-#ifdef NON_MATCHING // 0040aac0 PreviewMail__16MailList_controlFP10ccMailData OPEN: 2 of 123 words, register/schedule: retail computes mail->NO before loading saveData; a ccSaveData member holding the index (sdmng.h) matches
 void MailList_control::PreviewMail( ccMailData *mail )
 {
     int check = 0; // the debug info records it; nothing reads it
@@ -837,9 +836,9 @@ void MailList_control::PreviewMail( ccMailData *mail )
                 SetLength( PrePos, 0, mail );
                 Redel = 0;
                 PrePos = 0;
-                if ( saveData->mailList[mail->NO] != 5 && saveData->mailList[mail->NO] != 6 )
+                if ( saveData->GetMailState( mail->NO ) != 5 && saveData->GetMailState( mail->NO ) != 6 )
                 {
-                    saveData->mailList[mail->NO] = 4;
+                    saveData->SetMailState( mail->NO, 4 );
                 }
                 if ( mail->mailFlg == 0 )
                 {
@@ -857,7 +856,6 @@ void MailList_control::PreviewMail( ccMailData *mail )
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -1025,7 +1023,6 @@ void MailList_control::SubReplyMail( ccMailData *Mail )
 MailList_control::ResWindow_Control
 ================
 */
-#ifdef NON_MATCHING // 0040b1a0 ResWindow_Control__16MailList_controlFP10ccMailData OPEN: 8 of 660 words, register/schedule: retail computes mail->NO before loading saveData; a ccSaveData member setting mailList[n] (sdmng.h) matches
 int MailList_control::ResWindow_Control( ccMailData *mail )
 {
     int n;
@@ -1193,13 +1190,13 @@ int MailList_control::ResWindow_Control( ccMailData *mail )
                 {
                     PreviewRes( &mail->oneRes, checkNo );
                     A_Point = mail->NO;
-                    saveData->mailList[A_Point] = 5;
+                    saveData->SetMailState( A_Point, 5 );
                 }
                 if ( ResNo == 1 )
                 {
                     PreviewRes( &mail->twoRes, checkNo );
                     A_Point = mail->NO;
-                    saveData->mailList[A_Point] = 6;
+                    saveData->SetMailState( A_Point, 6 );
                 }
                 if ( ResNo == 0 )
                 {
@@ -1296,7 +1293,6 @@ int MailList_control::ResWindow_Control( ccMailData *mail )
     }
     return -1;
 }
-#endif
 
 // invented name: draws a reply's text from the line PreResPos on, then its title and sender
 inline void MailList_control::WriteReMail( ccReMailData *mail )

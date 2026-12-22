@@ -290,6 +290,9 @@ public:
     int dtWallpaperList[3];                      // 0x2238
     int dtBgmList[3];                            // 0x2244
     int dtStrList[5];                            // 0x2250
+    // invented names: a mail's state (1 new, 2 seen, 4 read, 5 and 6 answered)
+    char GetMailState( int n ) { return mailList[n]; }
+    void SetMailState( int n, int state ) { mailList[n] = state; }
     char mailList[512];                          // 0x2264
     short mailOrderList[512];                    // 0x2464
     char webnewsList[128];                       // 0x2864
