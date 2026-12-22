@@ -272,6 +272,12 @@ static inline char *ccListTitle( ccMenuList *ml )
     return ml->element->strT;
 }
 
+// invented name: a list's entry name
+static inline char *ccListName( ccMenuList *ml )
+{
+    return ml->element->str;
+}
+
 // invented name: a server's recorded gate
 static inline int ccGetGateRecord( ccSaveData *save, int server, int n )
 {
@@ -5685,18 +5691,125 @@ void ccMenuCtrl::FairyshopMenu()
 ccMenuCtrl::BreederMenu
 ================
 */
-#ifdef NON_MATCHING // 00543930 BreederMenu__10ccMenuCtrlFv
 void ccMenuCtrl::BreederMenu()
 {
-    int i;                                   // v0
-    ccEvMsgData * *msg;                      // v0
-    ccCharBaseParam *base;                   // v0
-    short *dt;                               // v0
-    char str[177];                           // sp+64
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    ccEvMsgData **msg;
+    ccCharBaseParam *base;
+    short *dt;
+    char str[177];
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        if ( ccCheckTarget( cmndTarget ) == 0 )
+        {
+            CloseMenu();
+            break;
+        }
+        str[0] = 0;
+        dt = ml->data;
+        ccKanjiStrcat( str, ccListName( &menuList[dt[0]] ), 16 );
+        ccKanjiStrcat( str, ccKanjiStrSeparate( breederMenuStr, 0 ), 16 );
+        ccKanjiStrcat( str, ccKanjiStrSeparate( breederMenuStr, 1 ), 16 );
+        ccKanjiStrcat( str, ccKanjiStrSeparate( breederMenuStr, 2 ), 16 );
+        menuKanji->Extract( str );
+        if ( firstTime )
+        {
+            base = cmndTarget->base;
+            if ( base->msg )
+            {
+                cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
+                msg = (ccEvMsgData **)base->msg;
+                ccOpenTalk( msg[game->server], cmndTarget->base->name, -1,
+                            -1 );
+            }
+            ml->select = 0;
+        }
+        if ( saveData->GetItemNum( 0, 15, 49 ) <= 0 )
+        {
+            talkNum = 1;
+        }
+        else
+        {
+            talkNum = 3;
+        }
+        mapStatus = 3;
+        SetMerchantCamera();
+        proccess++;
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        if ( !cmndTarget )
+        {
+            changeCamera( 1 );
+            mapStatus = 1;
+            CloseMenu();
+            ccMsg->Close();
+        }
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            if ( ccCheckTarget( cmndTarget ) )
+            {
+                cmndTarget->EntryAffect( plw.pw, 0, 0, 0, 0 );
+            }
+            changeCamera( 1 );
+            mapStatus = 1;
+            CloseMenu();
+            ccMsg->Close();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            if ( ml->select )
+            {
+                menuStatus = 3;
+                proccess++;
+            }
+            else
+            {
+                ChangeMenu();
+                ccMsg->Close();
+            }
+        }
+        break;
+    case 2:
+        if ( ccCheckTarget( cmndTarget ) )
+        {
+            cmndTarget->EntryAffect( plw.pw, 15, 0, 0, 0 );
+            if ( game->town == 1 )
+            {
+                ccOpenTalk( breedTeachMsgTbl[ml->select - 1],
+                            cmndTarget->base->name, -1, -1 );
+            }
+            else
+            {
+                ccOpenTalk( breedTeachMsgTbl2[ml->select - 1],
+                            cmndTarget->base->name, -1, -1 );
+            }
+        }
+        else
+        {
+            changeCamera( 1 );
+            mapStatus = 1;
+            CloseMenu();
+            ccMsg->Close();
+        }
+        proccess++;
+        break;
+    case 3:
+        if ( ccMsg->Check( 1 ) )
+        {
+            menuStatus = 1;
+            proccess = 0;
+            firstTime = 0;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
