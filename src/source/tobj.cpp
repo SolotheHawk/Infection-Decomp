@@ -99,7 +99,7 @@ void TOBJ::Init( ccStream *ccsp, char *name, int t )
 TOBJ::Draw
 ================
 */
-#ifdef NON_MATCHING // 005d08d0 Draw__4TOBJFv OPEN: 53 of 309 words, size or frame: retail holds ccDrawEnv::active across the shadowAlpha conversion (a setter), keeps type in a2 where this build uses a0, and one word of size elsewhere (AGENTS.md, inline context)
+#ifdef NON_MATCHING // 005d08d0 Draw__4TOBJFv OPEN: 6 of 309 words, register only: the two reads of type after the SetMatrix_PosRotZYX calls sit in a2 where this build uses a0
 void TOBJ::Draw()
 {
     float dogPos[4];
@@ -218,15 +218,15 @@ void TOBJ::Draw()
     if ( clip == 0 )
     {
         ccDrawEnv::active->shadowLength = 3.0f * pos[2];
-        ccDrawEnv::active->shadowAlpha = ( (int)( 256.0f * alpha ) + 1 ) >> 1;
-        ccDrawEnv::active->shadowPacket = worldman->shadow2;
+        ccDrawEnv::active->SetShadowAlpha( alpha );
+        ccDrawEnv::active->SetShadowPacket( worldman->shadow2 );
         anm->Draw();
         if ( type == 4 )
         {
             dog[0]->Draw();
             dog[1]->Draw();
         }
-        ccDrawEnv::active->shadowPacket = worldman->shadow;
+        ccDrawEnv::active->SetShadowPacket( worldman->shadow );
     }
 }
 #endif
