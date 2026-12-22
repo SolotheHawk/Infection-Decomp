@@ -2552,151 +2552,154 @@ ccAI::ChatMessageNeutral
 #ifdef NON_MATCHING // 0058ec30 ChatMessageNeutral__4ccAIFv
 void ccAI::ChatMessageNeutral()
 {
-    int tep;
-    int mep;
-    int pn;
-    int n;
-    int m;
-    int i;
-    ccSpcChar *tp;
     ccSpcChar *bp;
+    ccSpcChar *tp;
+    int i;
+    int m;
+    int n;
+    int pn;
+    int mep;
+    int tep;
 
-    if ( game->inBattle || talkFlag )
+    if ( game->inBattle )
+    {
+        return;
+    }
+    else if ( talkFlag )
     {
         return;
     }
     bp = (ccSpcChar *)bodyPtr;
-    if ( game->inBattle || bp->partyFlag != 1 )
+    if ( !game->inBattle && bp->partyFlag == 1 )
     {
-        return;
-    }
-    if ( bp->HP < bp->maxHP / 3 && !( CheckSkillMask() & 4 ) )
-    {
-        if ( !ccAISys->GetMessageByType( 0x10000, sysMsg.id ) )
+        if ( bp->maxHP / 3 > bp->HP && !( CheckSkillMask() & 4 ) )
         {
-            ccAISysMsgSendP( 0x10016, 0, sysMsg.GetID(), sysMsg.GetID(), 0, ( ( rand() >> 3 ) % 4 ) * 11, -1, bodyPtr );
-        }
-    }
-    else if ( bp->HP > bp->HP / 2 || CheckSkillMask() & 4 )
-    {
-        ccAISysMsgDeleteDelay( 0x10016, sysMsg.GetID(), sysMsg.GetID() );
-    }
-    if ( ( rand() >> 3 ) & 7 )
-    {
-        switch ( bp->base->id )
-        {
-        case 11:
-            if ( ( rand() >> 3 ) & 1 )
+            if ( !ccAISys->GetMessageByType( 0x10000, sysMsg.id ) )
             {
-                pn = getPartyMenberNum();
-                m = checkPartyMenberNum( 11 );
-                if ( pn < 3 )
-                {
-                    tp = (ccSpcChar *)getPartyMenberChar( 0 );
-                }
-                else
-                {
-                    i = 0;
-                    do
-                    {
-                        n = ( rand() >> 3 ) % pn;
-                        if ( ++i >= 5 )
-                        {
-                            goto first11;
-                        }
-                    } while ( n == m );
-                    goto talk11;
-                first11:
-                    n = 0;
-                talk11:
-                    tp = (ccSpcChar *)getPartyMenberChar( n );
-                }
-                if ( bp->base->level + 1 < tp->base->level )
-                {
-                    ChatMessageFellowIsHighLevel( tp->base->name );
-                    if ( bp->CheckAction( 1 ) )
-                    {
-                        float r[4];
-
-                        sceVu0CopyVector( r, bp->dirc );
-                        r[2] = DirectionOfTarget( tp );
-                        sceVu0CopyVector( bp->dirc, r );
-                    }
-                    return;
-                }
+                ccAISysMsgSendP( 0x10016, 0, sysMsg.GetID(), sysMsg.GetID(), 0, ( ( rand() >> 3 ) % 4 ) * 11, -1, bodyPtr );
             }
-            break;
-        case 12:
-            if ( ( rand() >> 3 ) & 1 )
+        }
+        else if ( bp->HP > bp->HP / 2 || CheckSkillMask() & 4 )
+        {
+            ccAISysMsgDeleteDelay( 0x10016, sysMsg.GetID(), sysMsg.GetID() );
+        }
+        if ( ( rand() >> 3 ) & 7 )
+        {
+            switch ( bp->base->id )
             {
-                pn = getPartyMenberNum();
-                m = checkPartyMenberNum( 12 );
-                if ( pn < 3 )
+            case 11:
+                if ( ( rand() >> 3 ) & 1 )
                 {
-                    tp = (ccSpcChar *)getPartyMenberChar( 0 );
-                }
-                else
-                {
-                    i = 0;
-                    do
+                    pn = getPartyMenberNum();
+                    m = checkPartyMenberNum( 11 );
+                    if ( pn < 3 )
                     {
-                        n = ( rand() >> 3 ) % pn;
-                        if ( ++i >= 5 )
+                        tp = (ccSpcChar *)getPartyMenberChar( 0 );
+                    }
+                    else
+                    {
+                        i = 0;
+                        do
                         {
-                            goto first12;
+                            n = ( rand() >> 3 ) % pn;
+                            if ( ++i >= 5 )
+                            {
+                                goto first11;
+                            }
+                        } while ( n == m );
+                        goto talk11;
+                    first11:
+                        n = 0;
+                    talk11:
+                        tp = (ccSpcChar *)getPartyMenberChar( n );
+                    }
+                    if ( bp->base->level + 1 < tp->base->level )
+                    {
+                        ChatMessageFellowIsHighLevel( tp->base->name );
+                        if ( bp->CheckAction( 1 ) )
+                        {
+                            float r[4];
+
+                            sceVu0CopyVector( r, bp->dirc );
+                            r[2] = DirectionOfTarget( tp );
+                            sceVu0CopyVector( bp->dirc, r );
                         }
-                    } while ( n == m );
-                    goto talk12;
-                first12:
-                    n = 0;
-                talk12:
-                    tp = (ccSpcChar *)getPartyMenberChar( n );
-                }
-                mep = ccGetEquipParam( ( (ccSpcParam *)bp->personality )->job, ( (ccSpcParam *)bp->personality )->equipment.weapon )->price;
-                tep = ccGetEquipParam( ( (ccSpcParam *)tp->personality )->job, ( (ccSpcParam *)tp->personality )->equipment.weapon )->price;
-                if ( mep < tep )
-                {
-                    ChatMessageBetterWeapon( tp->base->name );
-                    if ( bp->CheckAction( 1 ) )
-                    {
-                        float r[4];
-
-                        sceVu0CopyVector( r, bp->dirc );
-                        r[2] = DirectionOfTarget( tp );
-                        sceVu0CopyVector( bp->dirc, r );
+                        return;
                     }
-                    return;
                 }
-                else if ( tep < mep )
+                break;
+            case 12:
+                if ( ( rand() >> 3 ) & 1 )
                 {
-                    ChatMessageWorseWeaponMessages( tp->base->name );
-                    if ( bp->CheckAction( 1 ) )
+                    pn = getPartyMenberNum();
+                    m = checkPartyMenberNum( 12 );
+                    if ( pn < 3 )
                     {
-                        float r[4];
-
-                        sceVu0CopyVector( r, bp->dirc );
-                        r[2] = DirectionOfTarget( tp );
-                        sceVu0CopyVector( bp->dirc, r );
+                        tp = (ccSpcChar *)getPartyMenberChar( 0 );
                     }
-                    return;
+                    else
+                    {
+                        i = 0;
+                        do
+                        {
+                            n = ( rand() >> 3 ) % pn;
+                            if ( ++i >= 5 )
+                            {
+                                goto first12;
+                            }
+                        } while ( n == m );
+                        goto talk12;
+                    first12:
+                        n = 0;
+                    talk12:
+                        tp = (ccSpcChar *)getPartyMenberChar( n );
+                    }
+                    mep = ccGetEquipParam( ( (ccSpcParam *)bp->personality )->job, ( (ccSpcParam *)bp->personality )->equipment.weapon )->price;
+                    tep = ccGetEquipParam( ( (ccSpcParam *)tp->personality )->job, ( (ccSpcParam *)tp->personality )->equipment.weapon )->price;
+                    if ( mep < tep )
+                    {
+                        ChatMessageBetterWeapon( tp->base->name );
+                        if ( bp->CheckAction( 1 ) )
+                        {
+                            float r[4];
+
+                            sceVu0CopyVector( r, bp->dirc );
+                            r[2] = DirectionOfTarget( tp );
+                            sceVu0CopyVector( bp->dirc, r );
+                        }
+                        return;
+                    }
+                    else if ( tep < mep )
+                    {
+                        ChatMessageWorseWeaponMessages( tp->base->name );
+                        if ( bp->CheckAction( 1 ) )
+                        {
+                            float r[4];
+
+                            sceVu0CopyVector( r, bp->dirc );
+                            r[2] = DirectionOfTarget( tp );
+                            sceVu0CopyVector( bp->dirc, r );
+                        }
+                        return;
+                    }
                 }
+                break;
             }
-            break;
+            m = ( rand() >> 3 ) % 100;
+            if ( m < 60 )
+            {
+                n = 0;
+            }
+            else if ( m < 90 )
+            {
+                n = 1;
+            }
+            else
+            {
+                n = 2;
+            }
+            ChatMessage( neutralMessages[MessageIndex()][n], 0, 0, 0 );
         }
-        m = ( rand() >> 3 ) % 100;
-        if ( m < 60 )
-        {
-            n = 0;
-        }
-        else if ( m < 90 )
-        {
-            n = 1;
-        }
-        else
-        {
-            n = 2;
-        }
-        ChatMessage( neutralMessages[MessageIndex()][n], 0, 0, 0 );
     }
 }
 #endif
