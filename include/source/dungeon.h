@@ -95,6 +95,7 @@ public:
     void ChangeDungeonClut( ccClump *clump );
     int GetIDOLPos();
     void ChangeFieldClut( ccAnm *anm );
+    void ChangeDungeonClut( ccAnm *anm );
     void DoorSe( float *pos );
     int GetRoomNumber( float *p );
 

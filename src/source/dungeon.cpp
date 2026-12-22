@@ -1945,46 +1945,221 @@ void DUNGEON::CloseDoor2( int, int )
     CloseStart = door[0]->anmChunk->frameMax;
 }
 
+// invented name: the number of frames of an animation
+static inline unsigned int GetFrameMax( ccAnm *anm )
+{
+    return anm->anmChunk->frameMax;
+}
+
+// invented name: ChangeDungeonClut for an animation
+inline void DUNGEON::ChangeDungeonClut( ccAnm *anm )
+{
+    int i;
+
+    if ( type == 8 || type == 9 )
+    {
+        if ( worldman->GetBG() )
+        {
+            for ( i = 0; i < 64; i++ )
+            {
+                if ( !clut0[i] )
+                {
+                    break;
+                }
+                anm->ChangeClut( clut1[i], clut0[i] );
+            }
+        }
+    }
+}
+
 /*
 ================
 DUNGEON::OpenDoor
 ================
 */
-#ifdef NON_MATCHING // 005c8820 OpenDoor__7DUNGEONFii
 void DUNGEON::OpenDoor( int lvl, int idx )
 {
-    EDITDUNGEON *now;                        // v0
-    char * doorname[1];                      // sp+284
-    unsigned char flag;                      // v0
-    float m[4][4];                           // sp+208
-    float rot[4];                            // sp+192
-    float p[4];                              // sp+176
-    ccCoord *coord;                          // s6
-    // ccSubstSearchResult result;              // sp+272
-    int j;                                   // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int j;
+    ccCoord *coord;
+    float p[4];
+    float rot[4];
+    float m[4][4];
+    unsigned char flag;
+    EDITDUNGEON *now;
+    ccSubstSearchResult result( 64 );
+    char *doorname[1] = { "OBJ_0pae0_*" };
+
+    lockNum = 0;
+    lockOff = 0;
+    doorAnm = 0;
+    doorFlag = 0;
+    room[lvl][idx]->GetSubstAdrs( doorname[0], &result );
+    lockNum = result.num;
+    for ( i = 0; i < 4; i++ )
+    {
+        delete door[i];
+        door[i] = 0;
+    }
+    now = GetEditDungeonPtr( isEventArea );
+    if ( now )
+    {
+        for ( j = 0; j < now->gimnum; j++ )
+        {
+        }
+    }
+    for ( i = 0; i < result.num; i++ )
+    {
+        coord = (ccCoord *)result.tbl[i].adrs;
+        door[i] = new ccAnm;
+        switch ( type )
+        {
+        case 0:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd1ae0_a" ), 0 );
+            break;
+        case 1:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd2ae0_a" ), 0 );
+            break;
+        case 2:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd3ae0_a" ), 0 );
+            break;
+        case 3:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd5ae0_a" ), 0 );
+            break;
+        case 4:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd1ae0_a" ), 0 );
+            break;
+        case 5:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd2ae0_a" ), 0 );
+            break;
+        case 6:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd3ae0_a" ), 0 );
+            break;
+        case 7:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd5ae0_a" ), 0 );
+            break;
+        case 8:
+        case 9:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd4ae0_a" ), 0 );
+            ChangeDungeonClut( door[i] );
+            break;
+        }
+        p[0] = pos[lvl][idx][0];
+        p[1] = pos[lvl][idx][1];
+        p[2] = 0.0f;
+        rot[0] = 0.0f;
+        rot[1] = 0.0f;
+        rot[2] = rotate[lvl][idx];
+        sceVu0CopyMatrix( m, coord->matrix );
+        sceVu0RotMatrix( m, m, rot );
+        sceVu0TransMatrix( m, m, p );
+        sceVu0CopyMatrix( door[i]->matrix, m );
+        door[i]->matCalcSW = 1;
+        doorFlag = 1;
+        stillOpenDoor = 1;
+        for ( j = 0; j < GetFrameMax( door[i] ); j++ )
+        {
+            door[i]->Animate();
+        }
+        door[i]->HitEnable( 1 );
+        door[i]->SetHitMatrix();
+        if ( worldman->clutType == 3 )
+        {
+            ChangeFieldClut( door[i] );
+        }
+        if ( worldman->clutType == 4 )
+        {
+            ChangeFieldClut( door[i] );
+        }
+    }
 }
-#endif
 
 /*
 ================
 DUNGEON::CloseDoor
 ================
 */
-#ifdef NON_MATCHING // 005c8f50 CloseDoor__7DUNGEONFii
 void DUNGEON::CloseDoor( int lvl, int idx )
 {
-    char * doorname[1];                      // sp+284
-    float m[4][4];                           // sp+208
-    float rot[4];                            // sp+192
-    float p[4];                              // sp+176
-    ccCoord *coord;                          // s6
-    // ccSubstSearchResult result;              // sp+272
-    int i;                                   // s0
-    // TODO
+    int i;
+    ccCoord *coord;
+    float p[4];
+    float rot[4];
+    float m[4][4];
+    ccSubstSearchResult result( 64 );
+    char *doorname[1] = { "OBJ_0pae0_*" };
+
+    lockNum = 0;
+    lockOff = 0;
+    doorAnm = 0;
+    doorFlag = 0;
+    room[lvl][idx]->GetSubstAdrs( doorname[0], &result );
+    lockNum = result.num;
+    for ( i = 0; i < 4; i++ )
+    {
+        delete door[i];
+        door[i] = 0;
+    }
+    for ( i = 0; i < result.num; i++ )
+    {
+        coord = (ccCoord *)result.tbl[i].adrs;
+        door[i] = new ccAnm;
+        switch ( type )
+        {
+        case 0:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd1ae0_a" ), 0 );
+            break;
+        case 1:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd2ae0_a" ), 0 );
+            break;
+        case 2:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd3ae0_a" ), 0 );
+            break;
+        case 3:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd5ae0_a" ), 0 );
+            break;
+        case 4:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd1ae0_a" ), 0 );
+            break;
+        case 5:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd2ae0_a" ), 0 );
+            break;
+        case 6:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd3ae0_a" ), 0 );
+            break;
+        case 7:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd5ae0_a" ), 0 );
+            break;
+        case 8:
+        case 9:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd4ae0_a" ), 0 );
+            ChangeDungeonClut( door[i] );
+            break;
+        }
+        p[0] = pos[lvl][idx][0];
+        p[1] = pos[lvl][idx][1];
+        p[2] = 0.0f;
+        rot[0] = 0.0f;
+        rot[1] = 0.0f;
+        rot[2] = rotate[lvl][idx];
+        sceVu0CopyMatrix( m, coord->matrix );
+        sceVu0RotMatrix( m, m, rot );
+        sceVu0TransMatrix( m, m, p );
+        sceVu0CopyMatrix( door[i]->matrix, m );
+        door[i]->matCalcSW = 1;
+        door[i]->Animate();
+        door[i]->HitEnable( 1 );
+        door[i]->SetHitMatrix();
+        if ( worldman->clutType == 3 )
+        {
+            ChangeFieldClut( door[i] );
+        }
+        if ( worldman->clutType == 4 )
+        {
+            ChangeFieldClut( door[i] );
+        }
+    }
 }
-#endif
 
 // invented name: the type of an edited dungeon's large room (type 16 and up) at a floor and room number, or 0
 static inline int GetBigRoomType( EDITDUNGEON *edit, int floor, int index )
@@ -2184,12 +2359,6 @@ void DUNGEON::DrawMap()
     // TODO
 }
 #endif
-
-// invented name: the number of frames of an animation
-static inline int GetFrameMax( ccAnm *anm )
-{
-    return anm->anmChunk->frameMax;
-}
 
 // invented name: the sound of a moving door, by the dungeon's type
 inline void DUNGEON::DoorSe( float *pos )
