@@ -53,6 +53,8 @@
 static ccFileList flGtHackMenu = { 5, "XDHHACK.CCS" };
 static ccFileList flContMenu = { 5, "XCONTROL.CCS" };
 // a face sprite's ccs file and texture chunk, per character
+static int timeIdolItem[5];
+
 static char *menuFaceCcsList[38] =
 {
     "xwin_f00", "TEX_xwin_f00",
@@ -6023,23 +6025,130 @@ void ccMenuCtrl::ItemIdolMenu()
 ccMenuCtrl::TimeIdolMenu
 ================
 */
-#ifdef NON_MATCHING // 00547a50 TimeIdolMenu__10ccMenuCtrlFv
 void ccMenuCtrl::TimeIdolMenu()
 {
-    ccMsgData m;                             // sp+352
-    char str[3][64];                         // sp+160
-    int i;                                   // a0
-    int r;                                   // s0
-    int ro;                                  // v0
-    char strTemp[33];                        // sp+112
-    char strT[20];                           // sp+80
-    int ts;                                  // v0
-    int tm;                                  // v0
-    int th;                                  // v0
-    int t;                                   // v0
-    // TODO
+    char strT[20];
+    char strTemp[33];
+    int i;
+    int r;
+    int ts;
+    int tm;
+    int th;
+    int t;
+    int ro;
+    char str[3][64];
+    ccMsgData m;
+
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        if ( cmndTarget )
+        {
+            cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
+        }
+        ccChangeCmndTarget( 0 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        if ( waitCount++ > 20 )
+        {
+            if ( still == 0 )
+            {
+                mode = 0;
+                ccSleepAllThread();
+                StillOn();
+            }
+            bgStatus = 1;
+            proccess++;
+        }
+        break;
+    case 2:
+        t = game->gameCnt[2];
+        th = t / 216000;
+        if ( th > 99 )
+        {
+            th = 99;
+        }
+        tm = ( t % 216000 ) / 3600;
+        ts = ( t % 3600 ) / 60;
+        dec2sjis( th, strTemp, 2, 2 );
+        strcpy( strT, strTemp );
+        strcat( strT, ":" );
+        dec2sjis( tm, strTemp, 2, 2 );
+        strcat( strT, strTemp );
+        strcat( strT, ":" );
+        dec2sjis( ts, strTemp, 2, 2 );
+        strcat( strT, strTemp );
+        ro = saveData->timeIdolRank;
+        if ( ro < 0 )
+        {
+            ro = 5;
+        }
+        r = saveData->CheckTimeIdolRankIn( t );
+        if ( r >= 0 )
+        {
+            if ( r < ro )
+            {
+                t = 2;
+                drainItemCnt = ro - r;
+                for ( i = 0; i < drainItemCnt; i++ )
+                {
+                    drainItem[i] = timeIdolItem[r + i];
+                }
+                saveData->SetTimeIdolRank( r, saveData->plName, strT );
+                proccess++;
+            }
+            else
+            {
+                t = 1;
+                drainItemCnt = 1;
+                drainItem[0] = 0xb0036;
+                if ( r == ro )
+                {
+                    saveData->SetTimeIdolRank( r, saveData->plName, strT );
+                }
+                proccess++;
+            }
+        }
+        else
+        {
+            t = 0;
+            drainItemCnt = 1;
+            drainItem[0] = 0xb0038;
+            proccess++;
+        }
+        strcpy( str[0], ccKanjiStrSeparate( timeIdolMenuHelp[3], 0 ) );
+        strcat( str[0], strT );
+        if ( t == 2 )
+        {
+            strcpy( str[1], ccKanjiStrSeparate( timeIdolMenuHelp[t], 0 ) );
+            strcat( str[1], ccKanjiStrSeparate( timeIdolMenuStr, r ) );
+            strcat( str[1], ccKanjiStrSeparate( timeIdolMenuHelp[t], 1 ) );
+            strcpy( str[2], ccKanjiStrSeparate( timeIdolMenuHelp[t], 1 ) );
+            strcpy( str[2], ccKanjiStrSeparate( timeIdolMenuStr, r + 5 ) );
+        }
+        else
+        {
+            strcpy( str[1], ccKanjiStrSeparate( timeIdolMenuHelp[t], 0 ) );
+            strcpy( str[2], ccKanjiStrSeparate( timeIdolMenuHelp[t], 1 ) );
+        }
+        m.emode = 256;
+        m.str[0] = 0;
+        m.str[1] = str[0];
+        m.str[2] = str[1];
+        m.str[3] = str[2];
+        ccMsg->Open( &m, 0, -1, -1 );
+        break;
+    case 3:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ChangeMenu( 67 );
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
