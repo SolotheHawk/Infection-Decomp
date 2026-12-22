@@ -324,16 +324,157 @@ FOOT::FOOT( int level, MAP_INFO (*RealMap)[80][80] )
 FOOT::FOOT
 ================
 */
-#ifdef NON_MATCHING // 005b6ce0 __ct__4FOOTFiiiiiUcPA80_A80_8MAP_INFO
+#ifdef NON_MATCHING // 005b6ce0 __ct__4FOOTFiiiiiUcPA80_A80_8MAP_INFO OPEN: 222 of 406 words, register/schedule: retail keeps i in s0, door in s1, roomsize in s2 and the map pointer in s3, ours differ; two extra nops in the exit switches
 FOOT::FOOT( int level, int n, int xpos, int ypos, int s, unsigned char d, MAP_INFO (*RealMap)[80][80] )
 {
-    float blocksize;                         // sp+128
-    int exit;                                // v0
-    int roomsize;                            // s2
-    int door;                                // s1
-    int j;                                   // v0
-    int i;                                   // s0
-    // TODO
+    const float blocksize = 750.0f;
+    int i;
+    int door;
+    int roomsize;
+    int exit;
+    int j;
+
+    x = xpos;
+    y = ypos;
+    roomNumber = n;
+    live = 1;
+    direc = 0;
+    oldDirec = d;
+    size = s;
+    switch ( s )
+    {
+    case 0:
+        door = 1;
+        roomsize = 4;
+        break;
+    case 1:
+        door = 3;
+        roomsize = 8;
+        break;
+    case 2:
+        door = 7;
+        roomsize = 16;
+        break;
+    }
+    for ( j = y; j < y + roomsize; j++ )
+    {
+        for ( i = x; i < x + roomsize; i++ )
+        {
+            RealMap[level][i][j].here = n;
+        }
+    }
+    pos[0] = blocksize * ( x + roomsize / 2 );
+    pos[1] = blocksize * ( y + roomsize / 2 );
+    while ( 1 )
+    {
+        exitNum = fieldrand( 4000 ) / 1000;
+        if ( !exitNum )
+        {
+            exitNum = 1;
+        }
+        for ( i = 0; i < 4; i++ )
+        {
+            exitSize[i] = 128;
+        }
+        i = exitNum;
+        while ( i != 0 )
+        {
+            switch ( fieldrand( 400 ) / 4 )
+            {
+            case 0:
+                if ( !( direc & 1 ) )
+                {
+                    direc |= 1;
+                    exit = ChooseRoomSize();
+                    exitSize[0] = exit;
+                    i--;
+                }
+                break;
+            case 1:
+                if ( !( direc & 2 ) )
+                {
+                    direc |= 2;
+                    exit = ChooseRoomSize();
+                    exitSize[1] = exit;
+                    i--;
+                }
+                break;
+            case 2:
+                if ( !( direc & 4 ) )
+                {
+                    direc |= 4;
+                    exit = ChooseRoomSize();
+                    exitSize[2] = exit;
+                    i--;
+                }
+                break;
+            case 3:
+                if ( !( direc & 8 ) )
+                {
+                    direc |= 8;
+                    exit = ChooseRoomSize();
+                    exitSize[3] = exit;
+                    i--;
+                }
+                break;
+            }
+        }
+        if ( direc & d )
+        {
+            switch ( d )
+            {
+            case 1:
+                exitSize[0] = 128;
+                break;
+            case 2:
+                exitSize[1] = 128;
+                break;
+            case 4:
+                exitSize[2] = 128;
+                break;
+            case 8:
+                exitSize[3] = 128;
+                break;
+            }
+            direc -= d;
+            exitNum--;
+            if ( exitNum == 0 )
+            {
+                continue;
+            }
+        }
+        break;
+    }
+    if ( level == worldman->dungeonLevelNum - 1 )
+    {
+        for ( i = 0; i < 4; i++ )
+        {
+            if ( exitSize[i] != 128 )
+            {
+                exitSize[i] = 1;
+            }
+        }
+    }
+    if ( oldDirec & 1 )
+    {
+        RealMap[level][x + door][y].d = 1;
+        RealMap[level][x + door + 1][y].d = 1;
+    }
+    if ( oldDirec & 2 )
+    {
+        RealMap[level][x + door][y + roomsize - 1].d = 2;
+        RealMap[level][x + door + 1][y + roomsize - 1].d = 2;
+    }
+    if ( oldDirec & 4 )
+    {
+        RealMap[level][x][y + door].d = 4;
+        RealMap[level][x][y + door + 1].d = 4;
+    }
+    if ( oldDirec & 8 )
+    {
+        RealMap[level][x + roomsize - 1][y + door].d = 8;
+        RealMap[level][x + roomsize - 1][y + door + 1].d = 8;
+    }
 }
 #endif
 
