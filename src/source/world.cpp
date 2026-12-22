@@ -917,22 +917,64 @@ void WORLD::SetMagicCircle()
 WORLD::SetCover
 ================
 */
-#ifdef NON_MATCHING // 005aba50 SetCover__5WORLDFv
 void WORLD::SetCover()
 {
-    float z;                                 // $f20
-    int t;                                   // s4
-    int y;                                   // s3
-    int x;                                   // s2
-    float ypos;                              // sp+144
-    float xpos;                              // sp+144
-    FCOVER *fc;                              // v0
-    int err;                                 // v0
-    int j;                                   // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int j;
+    int err;                                 // recorded; nothing reads it
+    FCOVER *fc;
+    float xpos;
+    float ypos;
+    int x;
+    int y;
+    int t;
+    float z;
+
+    for ( i = 0; i < 40; i++ )
+    {
+        for ( j = 0; j < 40; j++ )
+        {
+            if ( field->check2[i][j] != 1 && !field->check3[i][j] )
+            {
+                t = fieldrand( 4 );
+                xpos = 1200.0f * i;
+                ypos = 1200.0f * j;
+                switch ( t )
+                {
+                case 0:
+                    y = 0;
+                    x = 0;
+                    xpos -= 300.0f;
+                    ypos -= 300.0f;
+                    break;
+                case 1:
+                    x = 1;
+                    y = 0;
+                    xpos += 300.0f;
+                    ypos -= 300.0f;
+                    break;
+                case 2:
+                    x = 0;
+                    y = 1;
+                    xpos -= 300.0f;
+                    ypos += 300.0f;
+                    break;
+                case 3:
+                    x = 1;
+                    y = 1;
+                    xpos += 300.0f;
+                    ypos += 300.0f;
+                    break;
+                }
+                z = GetHeight( xpos, ypos );
+                fc = new FCOVER;
+                fc->SetPosition( i, j, t, field, ccs, SmallMeshName[fieldType].p[fieldrand( SmallMeshName[fieldType].num )], z );
+                fcover[i][j] = fc;
+                field->SetSmallMESH( 2 * i + 1 + x, 2 * j + 1 + y, fcover[i][j]->model );
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
