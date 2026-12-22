@@ -3401,7 +3401,7 @@ void ccMenuCtrl::PartyInMenu()
 ccMenuCtrl::PartyInMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00561b90 PartyInMenuDisp__10ccMenuCtrlFv OPEN: 105 of 208 words, register/schedule: 1 word beside its real callees (operand order of saveData + i * 220); the parked build inlines empty ones
+#ifdef NON_MATCHING // 00561b90 PartyInMenuDisp__10ccMenuCtrlFv OPEN: 1 of 208 words, register/schedule: (operand order of saveData + i * 220); the parked build inlines empty ones
 void ccMenuCtrl::PartyInMenuDisp()
 {
     ccMenuList *ml;
@@ -5857,7 +5857,7 @@ void ccMenuCtrl::TimeIdolMenu()
 ccMenuCtrl::FountainMenu
 ================
 */
-#ifdef NON_MATCHING // 00548060 FountainMenu__10ccMenuCtrlFv OPEN: 107 of 240 words, register/schedule: 5 words beside its real callees (cmndTargetFix = 0 in the select test's delay slot); the parked build inlines empty ones
+#ifdef NON_MATCHING // 00548060 FountainMenu__10ccMenuCtrlFv OPEN: 5 of 240 words, register/schedule: (cmndTargetFix = 0 in the select test's delay slot); the parked build inlines empty ones
 void ccMenuCtrl::FountainMenu()
 {
     int i;
@@ -6731,7 +6731,7 @@ void ccMenuCtrl::SellMenu()
 ccMenuCtrl::SellMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00555ee0 SellMenuDisp__10ccMenuCtrlFv OPEN: 347 of 357 words, register/schedule: 6 words beside its real callees (the unit string loads before the font, as LevelDisp); the parked build inlines empty ones
+#ifdef NON_MATCHING // 00555ee0 SellMenuDisp__10ccMenuCtrlFv OPEN: 6 of 357 words, register/schedule: (the unit string loads before the font, as LevelDisp); the parked build inlines empty ones
 void ccMenuCtrl::SellMenuDisp()
 {
     ccMenuList *ml;
@@ -8076,7 +8076,7 @@ void ccMenuCtrl::SkillMenuT()
 ccMenuCtrl::TargetMenuT
 ================
 */
-#ifdef NON_MATCHING // 00569a00 TargetMenuT__10ccMenuCtrlFv OPEN: 47 of 201 words, register/schedule: 8 words beside its real callees (i and em swap s1 and s2); the parked build inlines empty ones
+#ifdef NON_MATCHING // 00569a00 TargetMenuT__10ccMenuCtrlFv OPEN: 8 of 201 words, register/schedule: (i and em swap s1 and s2); the parked build inlines empty ones
 void ccMenuCtrl::TargetMenuT()
 {
     ccMenuList *ml;

@@ -1,0 +1,3 @@
+# tables merged row by row (tools/scripts/merge-rows; `lane merge` defines the driver)
+config/flags.tsv merge=rows
+config/helper-regs.tsv merge=rows

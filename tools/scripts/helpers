@@ -1,0 +1,29 @@
+#!/bin/bash
+# helpers WORD...     the inline helpers src/ and include/ already have whose name, signature or body holds every WORD
+#                     (any case): look here before inventing one. e.g. helpers clut anm, helpers flipFlag
+# helpers -d          helpers with the same body in more than one file: move one into the header its type lives in
+# Prints file:line, the signature, and the body on one line. Class members defined in a class body are found too when
+# they are written on one line or with their brace on its own line.
+source "$(dirname "$0")/common.sh"
+dup=; [ "$1" = -d ] && dup=1
+[ $# -gt 0 ] || { sed -n '2,5p' "$0"; exit 2; }
+find include src -name '*.h' -o -name '*.cpp' -o -name '*.CPP' -o -name '*.c' | sort | xargs awk -v dup="$dup" -v words="$*" '
+  function flush(   t, i, ok, b) {
+    gsub(/[ \t]+/, " ", sig); gsub(/[ \t]+/, " ", body); sub(/^ /, "", sig); sub(/^ /, "", body)
+    if (dup) { b = body; gsub(/ /, "", b); if (length(b) > 12) { n[b]++; if (!((b, FILENAME) in inf)) { inf[b, FILENAME] = 1; files[b]++ }
+        at[b] = at[b] "  " start "  " sig "\n"; text[b] = body } }
+    else { t = tolower(sig " " body); ok = 1; for (i = 1; i <= nw; i++) if (!index(t, w[i])) ok = 0
+      if (ok) print start "  " sig "  { " substr(body, 1, 200) " }" }
+    state = 0 }
+  BEGIN { nw = split(tolower(words), w, " ") }
+  FNR == 1 { state = 0; incls = 0 }
+  { line = $0; sub(/\r$/, "", line); sub(/[ \t]*\/\/.*/, "", line) }
+  /^(class|struct) [^;]*$/ { incls = 1 } /^};/ { incls = 0 }
+  state == 0 && (line ~ /^(static )?inline / || (incls && line ~ /^    [A-Za-z~].*\(.*\)( const)?( *:.*)?( *\{.*\})?$/ && line !~ /;$/)) {
+    start = FILENAME ":" FNR; ind = line; sub(/[^ ].*/, "", ind); sig = line; body = ""
+    if (match(line, /\{.*\}$/)) { body = substr(line, RSTART + 1, RLENGTH - 2); sig = substr(line, 1, RSTART - 1); flush(); next }
+    if (line ~ /;$/) next
+    state = 1; next }
+  state == 1 { if (line == ind "{") { state = 2; next } if (line ~ /;$/ || line == "" || line ~ /[{}]/) { state = 0; next } sig = sig " " line; next }
+  state == 2 { if (line == ind "}") { flush(); next } body = body " " line }
+  END { if (dup) for (b in n) if (files[b] > 1) printf "%d files: { %s }\n%s", files[b], substr(text[b], 1, 160), at[b] }'

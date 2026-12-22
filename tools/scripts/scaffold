@@ -59,7 +59,7 @@ base=$(basename "$u")
 } > "$out"
 # a type the locals or signatures use from a header the unit doesn't include yet: include the header that defines it
 for pass in 1 2 3 4 5 6 7 8; do
-  missing=$(make -s "build/parked/${u%.cpp}.o" 2>&1 | grep -oE "undefined identifier '[A-Za-z_][A-Za-z_0-9]*'" | sort -u | sed -E "s/.*'(.*)'/\1/")
+  missing=$(UNWRITTEN=1 make -s "build/parked/${u%.cpp}.o" 2>&1 | grep -oE "undefined identifier '[A-Za-z_][A-Za-z_0-9]*'" | sort -u | sed -E "s/.*'(.*)'/\1/")
   [ -n "$missing" ] || break
   added=0
   for t in $missing; do
@@ -70,5 +70,5 @@ for pass in 1 2 3 4 5 6 7 8; do
   done
   [ "$added" = 1 ] || break
 done
-rm -f "build/parked/${u%.cpp}.o"
+rm -f "build/parked/${u%.cpp}.o" "build/parked/src/$u"
 echo "wrote $out: $(grep -c '^#ifdef NON_MATCHING' "$out") functions parked"

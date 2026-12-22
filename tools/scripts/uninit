@@ -108,6 +108,7 @@ def main(argv):
     os.makedirs(work, exist_ok=True)
 
     # the unit's own compile command, parked bodies in, writing to the work directory
+    subprocess.run(['make', '-s', 'build/parked/src/' + unit], check=True)
     target = 'build/parked/' + re.sub(r'\.cpp$', '.o', unit)
     dry = subprocess.run(['make', '-n', '-W', 'src/' + unit, target], capture_output=True, text=True, check=True)
     command = [l for l in dry.stdout.splitlines() if l.startswith('tools/bin/wibo ')][0].split()

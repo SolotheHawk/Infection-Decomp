@@ -1,0 +1,14 @@
+#!/bin/bash
+# written FILE     a unit's source without the bodies nobody has written yet (a NON_MATCHING block still holding
+# scaffold's `// TODO`): their lines come out blank, so line numbers stay. The parked build compiles this, so a call to
+# an unwritten function stays a call: an empty body would be inlined into its callers and change them. A static or
+# inline one is kept, as nothing else declares it. UNWRITTEN=1 keeps them all (scaffold, to find missing headers).
+if [ -n "$UNWRITTEN" ]; then exec cat "$1"; fi
+awk '
+  /^#ifdef NON_MATCHING \/\/ / { on = 1; n = 0; todo = keep = 0 }
+  !on { print; next }
+  { b[++n] = $0 }
+  /^[ \t]*\/\/ TODO[ \t\r]*$/ { todo = 1 }
+  /^(static|inline) / { keep = 1 }
+  /^#endif/ { for (i = 1; i <= n; i++) print (todo && !keep ? "" : b[i]); on = 0 }
+  END { if (on) for (i = 1; i <= n; i++) print b[i] }' "$1"

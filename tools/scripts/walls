@@ -23,10 +23,11 @@ for u in "${units[@]}"; do
     sym=${sym%:}
     w=$(awk -v s="$sym" '$2 == s { if ($1 == "MATCH") print "exact"; else { for (i = 3; i <= NF; i++) if ($(i+1) == "of") { print $i "/" $(i+2); break } } }' <<< "$fc")
     cls=
-    if [ "$w" = exact ]; then cls="byte-exact"
-    elif [ "$(awk -F'\t' -v s="$sym" '$1 == s { print $2; exit }' <<< "$sz")" = 8 ] || grep -qxF "$sym" <<< "$todo"; then
+    if grep -qxF "$sym" <<< "$todo"; then cls="unwritten (empty body)"
+    elif [ "$w" = exact ]; then cls="byte-exact"
+    elif [ "$(awk -F'\t' -v s="$sym" '$1 == s { print $2; exit }' <<< "$sz")" = 8 ]; then
       cls="unwritten (empty body)"; fi
-    printf '%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "${w:-not compiled}" "${cls:--}" "$why"
+    printf '%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "${w:-$([ "${cls#unwritten}" = "$cls" ] && echo "not compiled" || echo -)}" "${cls:--}" "$why"
   done >> "$JOBDIR/jobs"
 done
 # diff's class for the written ones, which is where the time goes: side by side, on half the CPUs (lanes build

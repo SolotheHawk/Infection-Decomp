@@ -20,6 +20,7 @@ unpark_syms() {
           # unit defines between banner and function)
           $t =~ s{(^|\n)(?://[^\n]*\n)*#ifdef NON_MATCHING // [0-9a-f]+ \Q$s\E(?![A-Za-z0-9_])[^\n]*\n(.*?)\n#endif\n}{
               my ( $lead, $b ) = ( $1, $2 );
+              die "$file: $s holds a nested #ifdef: take it out by hand\n" if $b =~ /^#if/m;
               $b =~ s{^(    \S[^\n]*?;)\s+// (?:[vast]\d|s8|fp|ra|\$?f\d+|sp\+\d+)\s*$}{$1}mg;
               "$lead$b\n" }se or die "$file: $s is not parked\n";
       }

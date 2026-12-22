@@ -1,0 +1,26 @@
+#!/bin/bash
+# merge-rows BASE OURS THEIRS PATH     git merge driver for the tables in config/ (.gitattributes; `lane merge` turns it on)
+# Three-way merge by row, so two lanes that change neighbouring rows don't conflict. A row's key is its first column,
+# in helper-regs.tsv the whole row. A row both sides changed differently is a real conflict: exit 1, OURS kept as it was.
+out=$(mktemp); trap 'rm -f "$out"' EXIT
+awk -F'\t' -v whole="$([[ $4 == *helper-regs.tsv ]] && echo 1)" '
+  function key(   k) { k = (whole || /^#/ || $0 == "") ? $0 : $1; return k }
+  FNR == 1 { f++ }
+  f == 1 { b[key()] = $0; next }
+  f == 2 { o[key()] = $0; ord[++n] = key(); next }
+  { t[key()] = $0; if (!(key() in o)) { after[key()] = prev; new[++m] = key() } prev = key() }
+  END {
+    for (i = 1; i <= m; i++) { k = new[i]
+      if (k in b) { if (b[k] != t[k]) { print "both sides: " k " (removed here, changed there)" > "/dev/stderr"; bad = 1 } continue }
+      add[after[k]] = add[after[k]] SUBSEP k }
+    put(add[""])
+    for (i = 1; i <= n; i++) { k = ord[i]
+      if (!(k in t) && (k in b)) { if (o[k] != b[k]) { print "both sides: " k " (changed here, removed there)" > "/dev/stderr"; bad = 1 } }
+      else if (!(k in t) || o[k] == t[k] || ((k in b) && t[k] == b[k])) print o[k]
+      else if ((k in b) && o[k] == b[k]) print t[k]
+      else { print "both sides: " k > "/dev/stderr"; bad = 1 }
+      put(add[k]) }
+    exit bad }
+  function put(list,   p, c, j) { c = split(list, p, SUBSEP); for (j = 2; j <= c; j++) { print t[p[j]]; put(add[p[j]]) } }
+' "$1" "$2" "$3" > "$out" || exit 1
+cat "$out" > "$2"

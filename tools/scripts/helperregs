@@ -22,6 +22,7 @@ W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; export W
 one() { # UNIT: "unit symbol without with" for each function
   local u=$1 n=${1//\//_} o cmd m
   o=build/parked/${u%.*}.o
+  make -s "build/parked/src/$u" || return 1
   cmd=$(make -n -W "src/$u" "$o" 2>/dev/null | grep -m1 '^tools/bin/wibo ')
   [ -n "$cmd" ] || { echo "helperregs: no compile command for $u" >&2; return 1; }
   cmd=${cmd% -o *}; cmd=${cmd#tools/bin/wibo * }

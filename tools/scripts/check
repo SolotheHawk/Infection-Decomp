@@ -52,8 +52,10 @@ awk -F'\t' '$6 != "ok" { print "  " $1 "  " $2 "  " $6 }' build/walls.tsv
 
 # the units compiled with the runtime helpers' registers recorded: every row must still show it
 hr=$(tools/scripts/helperregs) || fail=1
+hs=$(tools/scripts/helperregs -s | awk -F'\t' '$5 == "exact, not in the table"')
 echo "helper-regs table: $(echo "$hr" | grep -c 'ok$') ok, $(echo "$hr" | grep -c 'open$') open, $(echo "$hr" | grep -c STALE) stale (tools/scripts/helperregs)"
 echo "$hr" | grep STALE | sed 's/^/  /'
+[ -z "$hs" ] || { echo "helper-regs rows missing: a row for the unit makes these exact (it must break nothing: helperregs UNIT)"; echo "$hs" | sed 's/^/  /'; }
 
 g=$(tools/scripts/gate 2>&1)
 echo "$g" | grep -E '^data:'

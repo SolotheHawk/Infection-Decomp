@@ -69,10 +69,11 @@ merge)
   [ -z "$un" ] || { echo "$un"; die "untracked files in the lane: commit or remove them (the slot's build would see them, main would not)"; }
   echo "== baseline on main"; tools/scripts/report | head -2; cp build/report.tsv build/report.base.tsv
   echo "== bring main into $br"
-  if ! git -C "$S" rebase main >/dev/null 2>&1; then
+  rows="merge.rows.driver=tools/scripts/merge-rows %O %A %B %P"
+  if ! git -C "$S" -c "$rows" rebase main >/dev/null 2>&1; then
     git -C "$S" rebase --abort 2>/dev/null
     echo "rebase conflicted: merging main instead"
-    git -C "$S" merge --no-edit main >/dev/null 2>&1 || { git -C "$S" status --short | grep -E '^(U.|.U|AA|DD)'
+    git -C "$S" -c "$rows" merge --no-edit main >/dev/null 2>&1 || { git -C "$S" status --short | grep -E '^(U.|.U|AA|DD)'
       die "merge conflicts in $S: resolve and commit there, then rerun"; }
   fi
   # what the lane changed outside its own units: their source, header and float table, and their rows of flags.tsv

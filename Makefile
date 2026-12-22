@@ -62,14 +62,20 @@ build/obj/%.o: src/%.c config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find i
 	@rm -f $@
 	$(call mwcc_for,$*.c) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) $(EXTRA) $< -o $@
 
+# the parked build's source: bodies nobody has written yet left out (tools/scripts/written)
+build/parked/src/%: src/% tools/scripts/written
+	@mkdir -p $(dir $@)
+	@tools/scripts/written $< > $@
+.PRECIOUS: build/parked/src/%
+
 # the same units with their parked (NON_MATCHING) bodies compiled in, kept apart from build/obj so a check of
 # unfinished work never leaves a stale default object behind (`match -n`)
-build/parked/%.o: src/%.cpp config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
+build/parked/%.o: build/parked/src/%.cpp config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
 	@rm -f $@
 	$(call mwcc_for,$*.cpp) $(CFLAGS) $(call unitflags,$*.cpp) -DNON_MATCHING $(EXTRA) $< -o $@
 
-build/parked/%.o: src/%.c config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
+build/parked/%.o: build/parked/src/%.c config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
 	@rm -f $@
 	$(call mwcc_for,$*.c) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) -DNON_MATCHING $(EXTRA) $< -o $@
@@ -79,7 +85,7 @@ build/obj/%.o: src/%.CPP config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find
 	@rm -f $@
 	$(call mwcc_for,$*.CPP) $(CFLAGS) $(call unitflags,$*.CPP) $(EXTRA) $< -o $@
 
-build/parked/%.o: src/%.CPP config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
+build/parked/%.o: build/parked/src/%.CPP config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
 	@rm -f $@
 	$(call mwcc_for,$*.CPP) $(CFLAGS) $(call unitflags,$*.CPP) -DNON_MATCHING $(EXTRA) $< -o $@

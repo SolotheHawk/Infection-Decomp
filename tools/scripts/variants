@@ -58,16 +58,18 @@ if [ -n "$decls" ]; then
 else cat "${3:-/dev/stdin}" > "$W/+spec" || exit 2; fi
 names=$(tools/build/variants "src/$u" "$s" "$W/+spec" "$W") || exit 2
 cmd=$(make -n -W "src/$u" "$o" | grep -m1 '^tools/bin/wibo '); cmd=${cmd% -o *}
-tools/build/fcheck -u "$u" "$o" | awk '$1 == "MATCH" { print $2 }' | sort > "$W/+match"
-export W u s cmd OD; export -f code_hash
+src=src/$u; [ $dir = obj ] || src=build/parked/$src
+tools/build/fcheck -u "$u" "$o" | awk '$1 == "MATCH" && $2 !~ /^__sinit_/ { print $2 }' | sort > "$W/+match"
+export W u s cmd OD src dir; export -f code_hash
 one() { # NAME: "words name note", and the code's hash
   local n=$1 k w x
-  k=${cmd/ src\/$u/ $W/$n.cpp}; [ -d "$W/$n/include" ] && k=${k/ -Iinclude/ -I$W/$n/include -Iinclude}
+  [ $dir = obj ] || { tools/scripts/written "$W/$n.cpp" > "$W/$n.w" && mv "$W/$n.w" "$W/$n.cpp"; }
+  k=${cmd/ $src/ $W/$n.cpp}; [ -d "$W/$n/include" ] && k=${k/ -Iinclude/ -I$W/$n/include -Iinclude}
   MWCIncludes=include eval "$k -o $W/$n.o" < /dev/null > "$W/$n.log" 2>&1 ||
     { printf '99999\t%s\tdoes not compile: %s\n' "$n" "$(grep -A3 -i 'error' "$W/$n.log" | tr -d '\r#' | tr '\n' ' ' | cut -c1-160)"; return; }
   w=$(tools/build/fcheck -u "$u" -s "$s" "$W/$n.o" | head -1)
   # the other functions, by matched or not only: a stalled one's count stays withheld
-  tools/build/fcheck -u "$u" "$W/$n.o" | awk '$1 == "MATCH" { print $2 }' | sort > "$W/$n.match"
+  tools/build/fcheck -u "$u" "$W/$n.o" | awk '$1 == "MATCH" && $2 !~ /^__sinit_/ { print $2 }' | sort > "$W/$n.match"
   x=$(comm -23 "$W/+match" "$W/$n.match" | grep -vxF "$s" | awk 'NR <= 3 { r = r " " $0 } END { if (NR) print "  breaks " NR ":" r (NR > 3 ? " ..." : "") }'
       comm -13 "$W/+match" "$W/$n.match" | grep -vxF "$s" | awk 'NR <= 3 { r = r " " $0 } END { if (NR) print "  also matches " NR ":" r (NR > 3 ? " ..." : "") }')
   x=${x//$'\n'/}
