@@ -251,7 +251,8 @@ public:
         trSpd = 0.0f;
     }
     virtual int Ctrl();
-    void Create( ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord, ccEffPartParam0580 *param );
+    // static: retail passes no this
+    static void Create( ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord, ccEffPartParam0580 *param );
 
     ccEff eff;                                   // 0x10
     float pos[4];                                // 0x80
@@ -515,6 +516,8 @@ class ccObjPartCreate0580 : public ccPartCreate
 {   // size 0x44
 public:
     virtual int Ctrl();
+    // invented name: gives a part one of the three rocks, at the rock's scale
+    void SetRock( ccObjPart0580 *op, float *scale );
 
     ccStrPartGrp *grp;                           // 0x30
     ccObjChunk * *chunk;                         // 0x34

@@ -93,6 +93,12 @@ static inline float ccRandMax( float max )
     return max * rand() / 2147483648.0f;
 }
 
+// invented name: a random number under n, 0 if n is 0
+static inline int ccRandInt( int n )
+{
+    return n ? rand() % n : 0;
+}
+
 // invented name: takes the latest of the queued notes and its parameter
 static inline ccAnmNote *ccGetEventExNote( unsigned int &param )
 {
@@ -156,53 +162,44 @@ found:
 ccStrPart::~ccStrPart
 ================
 */
-#ifdef NON_MATCHING // 00184220 __dt__9ccStrPartFv
 ccStrPart::~ccStrPart()
 {
 }
-#endif
 
 /*
 ================
 ccPartCreate::~ccPartCreate
 ================
 */
-#ifdef NON_MATCHING // 001842a0 __dt__12ccPartCreateFv
 ccPartCreate::~ccPartCreate()
 {
 }
-#endif
 
 /*
 ================
 ccStrPart::Ctrl
 ================
 */
-#ifdef NON_MATCHING // 00184320 Ctrl__9ccStrPartFv
 int ccStrPart::Ctrl()
 {
     return 1;
 }
-#endif
 
 /*
 ================
 ccPartCreate::Ctrl
 ================
 */
-#ifdef NON_MATCHING // 00184330 Ctrl__12ccPartCreateFv
 int ccPartCreate::Ctrl()
 {
     return 1;
 }
-#endif
 
 /*
 ================
 ccSetStreamDemoNote
 ================
 */
-#ifdef NON_MATCHING // 00184340 ccSetStreamDemoNote__FP9ccAnmNote
 static void ccSetStreamDemoNote( ccAnmNote *anmNote )
 {
     switch ( anmNote->event )
@@ -224,14 +221,12 @@ static void ccSetStreamDemoNote( ccAnmNote *anmNote )
     }
     ccSndStreamSE( anmNote );
 }
-#endif
 
 /*
 ================
 ccGetStreamDemoMsg
 ================
 */
-#ifdef NON_MATCHING // 00184440 ccGetStreamDemoMsg__Fv
 int ccGetStreamDemoMsg()
 {
     int value;
@@ -240,7 +235,6 @@ int ccGetStreamDemoMsg()
     eventMsg = -2;
     return value;
 }
-#endif
 
 /*
 ================
@@ -554,7 +548,6 @@ static void Func_str0570( ccTscb *tscb )
 ccObjPart0580::Ctrl
 ================
 */
-#ifdef NON_MATCHING // 0018d7e0 Ctrl__13ccObjPart0580Fv
 int ccObjPart0580::Ctrl()
 {
     sceVu0AddVector( pos, pos, spd );
@@ -569,14 +562,22 @@ int ccObjPart0580::Ctrl()
     obj.Draw( 1.0f );
     return 0;
 }
-#endif
 
 /*
 ================
 ccObjPartCreate0580::Ctrl
 ================
 */
-#ifdef NON_MATCHING // 0018d8a0 Ctrl__19ccObjPartCreate0580Fv
+inline void ccObjPartCreate0580::SetRock( ccObjPart0580 *op, float *scale )
+{
+    int n;
+
+    n = rand() % 3;
+    scale[0] = scale[1] = scale[2] = rockScaleTbl[n];
+    sceVu0CopyVector( op->scale, scale );
+    op->obj.Init( chunk[n], 0, 0 );
+}
+
 int ccObjPartCreate0580::Ctrl()
 {
     class S
@@ -589,17 +590,17 @@ int ccObjPartCreate0580::Ctrl()
     };
 
     int rnum;
-    ccObjPart0580 *op;
-    S *s;
+    float opa = 0.0f; // the debug info records it; nothing reads it
     int num;
     int i;
+    ccObjPart0580 *op;
+    S *s;
 
     if ( coord && param )
     {
-        birthCnt1 = ( birthCnt1 & 0xfff ) + birthNum1;
-        birthCnt2 = ( birthCnt2 & 0xfff ) + birthNum2;
-        num = birthCnt2 >> 12;
-        rnum = num ? rand() % num : 0;
+        birthCnt1 = birthNum1 + ( birthCnt1 & 0xfff );
+        birthCnt2 = birthNum2 + ( birthCnt2 & 0xfff );
+        rnum = ccRandInt( birthCnt2 >> 12 );
         num = ( birthCnt1 >> 12 ) + rnum;
         for ( i = 0; i < num; i++ )
         {
@@ -632,10 +633,7 @@ int ccObjPartCreate0580::Ctrl()
             s->v1[2] = PI * ( param->zrot + ccRandMax( param->zrot2 ) ) / 180.0f;
             sceVu0CopyVector( op->rot, s->v0 );
             sceVu0CopyVector( op->rotspd, s->v1 );
-            num = rand() % 3;
-            s->v0[0] = s->v0[1] = s->v0[2] = rockScaleTbl[num];
-            sceVu0CopyVector( op->scale, s->v0 );
-            op->obj.Init( chunk[num], 0, 0 );
+            SetRock( op, s->v0 );
             ccSys->spadAdrs = (unsigned int)s;
         }
     }
@@ -646,14 +644,12 @@ int ccObjPartCreate0580::Ctrl()
     }
     return 1;
 }
-#endif
 
 /*
 ================
 ccEffPart0580::Ctrl
 ================
 */
-#ifdef NON_MATCHING // 0018dee0 Ctrl__13ccEffPart0580Fv
 int ccEffPart0580::Ctrl()
 {
     sceVu0AddVector( pos, pos, spd );
@@ -671,14 +667,12 @@ int ccEffPart0580::Ctrl()
     eff.Draw( pos, patNow );
     return 0;
 }
-#endif
 
 /*
 ================
 ccEffPart0580::Create
 ================
 */
-#ifdef NON_MATCHING // 0018dfc0 Create__13ccEffPart0580FP12ccStrPartGrpP10ccEffChunkP7ccCoordP18ccEffPartParam0580
 void ccEffPart0580::Create( ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord, ccEffPartParam0580 *param )
 {
     class S
@@ -688,15 +682,16 @@ void ccEffPart0580::Create( ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord
         sceVu0FVECTOR v0;
     };
 
-    ccEffPart0580 *pt;
-    int i;
+    float opa = 0.0f; // the debug info records it; nothing reads it
     int num;
+    int i;
+    ccEffPart0580 *pt;
     S *s;
 
     if ( coord && param )
     {
         s = (S *)ccSpadAlloc( sizeof( S ) );
-        num = param->birthNum + ( param->birthNum2 ? rand() % param->birthNum2 : 0 );
+        num = param->birthNum + ccRandInt( param->birthNum2 );
         for ( i = 0; i < num; i++ )
         {
             pt = new ccEffPart0580;
@@ -726,7 +721,6 @@ void ccEffPart0580::Create( ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord
         ccSys->spadAdrs = (unsigned int)s;
     }
 }
-#endif
 
 /*
 ================
@@ -950,19 +944,16 @@ static void Func_str0610( ccTscb *tscb )
 ccInitStreamDemoThread
 ================
 */
-#ifdef NON_MATCHING // 00197990 ccInitStreamDemoThread__Fv
 void ccInitStreamDemoThread()
 {
     eventExTscb = 0;
 }
-#endif
 
 /*
 ================
 ccEndStreamDemoThread
 ================
 */
-#ifdef NON_MATCHING // 001979a0 ccEndStreamDemoThread__Fv
 void ccEndStreamDemoThread()
 {
     if ( eventExTscb )
@@ -971,7 +962,6 @@ void ccEndStreamDemoThread()
         eventExTscb = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -1031,19 +1021,25 @@ void ccSetStreamDemoThread( ccStream *ccs )
         }
     }
     ccs->funcNoteProcess = ccSetStreamDemoNote;
-    for ( funcTbl = StreamDemoFuncTbl; funcTbl->ccsName[0]; funcTbl++ )
+    funcTbl = StreamDemoFuncTbl;
+    while ( 1 )
     {
+        if ( !funcTbl->ccsName[0] )
+        {
+            return;
+        }
         if ( !strcmp( funcTbl->ccsName, ccsName ) )
         {
-            if ( funcTbl->func )
-            {
-                eventExTscb = ccStartThread( (void (*)( void * ))funcTbl->func, 96, 2048 );
-                eventExTscb->name = funcTbl->ccsName;
-                eventExTscb->param[0] = (int)ccs;
-                eventExTscb->param[1] = 0;
-            }
             break;
         }
+        funcTbl++;
+    }
+    if ( funcTbl->func )
+    {
+        eventExTscb = ccStartThread( (void (*)( void * ))funcTbl->func, 96, 2048 );
+        eventExTscb->name = funcTbl->ccsName;
+        eventExTscb->param[0] = (int)ccs;
+        eventExTscb->param[1] = 0;
     }
 }
 #endif
