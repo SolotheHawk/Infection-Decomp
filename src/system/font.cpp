@@ -1,6 +1,50 @@
 // font.cpp -- TODO: one-line purpose
 
 #include "system/font.h"
+#include "system/fade.h"
+#include "system/oakdebug.h"
+#include "system/syslayer.h"
+#include "system/sysblt.h"
+#include "system/sysmem.h"
+#include "system/system.h"
+#include "source/sdmng.h"
+
+#include <string.h>
+
+static short maskTbl[5] = { 0, 1, 3, 7, 15 };
+static char hexTbl[17] = "0123456789ABCDEF";
+static char fontTempStr[128];
+
+ccLayer *fontLayer;
+ccFont *font;
+ccFont *fontDef;
+ccFont *fontSys;
+ccSprite *fontTex;
+ccScFade *scFadeSys;
+ccScFade *scFadeDef;
+ccSaveData *saveData;
+
+static void bits2str( int bit, int clm, unsigned long num, char *str );
+static void dec2str( int clm, unsigned long num, char *str, int f );
+static void sdec2str( int clm, long num, char *str, int f );
+static unsigned short ccGetExtendedCode( unsigned short code );
+
+// invented names: a flip counter stepped down to 0 and up to 126 (the font's and the screen fader's)
+static inline void ccFlipOn( int &flipFlag )
+{
+    if ( --flipFlag < 0 )
+    {
+        flipFlag = 0;
+    }
+}
+
+static inline void ccFlipOff( int &flipFlag )
+{
+    if ( ++flipFlag > 126 )
+    {
+        flipFlag = 126;
+    }
+}
 
 /*
 ================
@@ -10,7 +54,18 @@ fontInit
 #ifdef NON_MATCHING // 0015c900 fontInit__Fv
 void fontInit()
 {
-    // TODO
+    fontTex = 0;
+    fontSys = (ccFont *)new ccSprite;
+    fontSys->SetPrim( 512, 0 );
+    fontDef = (ccFont *)new ccSprite;
+    fontDef->SetPrim( 1024, 0 );
+    fontSys->SetType( 0 );
+    fontDef->SetType( 0 );
+    font = fontDef;
+    fontLayer = new ccLayer( 240, 0 );
+    scFadeSys = new ccScFade;
+    scFadeDef = new ccScFade;
+    vLineSysInit( 64 );
 }
 #endif
 
@@ -19,125 +74,213 @@ void fontInit()
 fontSetup
 ================
 */
-#ifdef NON_MATCHING // 0015ca70 fontSetup__Fv
 void fontSetup()
 {
-    // TODO
+    fontTex = new ccSprite;
+    fontTex->SetPrim( 0, 0 );
+    fontTex->SetTex( "xasc00", "TEX_xasc00", 1 );
+    fontSys->CopyTex( fontTex );
+    fontDef->CopyTex( fontTex );
 }
-#endif
 
 /*
 ================
 fontSend
 ================
 */
-#ifdef NON_MATCHING // 0015cb00 fontSend__FP7ccLayer
 void fontSend( ccLayer *sl )
 {
-    // TODO
+    if ( fontTex )
+    {
+        fontSys->layer = sl;
+        fontSys->SendPacket();
+        SetSpriteLayer( fontDef, fontLayer );
+        fontDef->SendPacket();
+        scFadeSys->SetLayer( sl );
+        scFadeSys->SendPacket();
+        scFadeDef->SetLayer( fontLayer );
+        scFadeDef->SendPacket();
+        vLineSend();
+    }
 }
-#endif
 
 /*
 ================
 fontOnFlip
 ================
 */
-#ifdef NON_MATCHING // 0015cb90 fontOnFlip__Fv
 void fontOnFlip()
 {
-    // TODO
+    ccFlipOn( fontDef->flipFlag );
+    ccFlipOn( scFadeDef->flipFlag );
 }
-#endif
 
 /*
 ================
 fontOffFlip
 ================
 */
-#ifdef NON_MATCHING // 0015cbd0 fontOffFlip__Fv
 void fontOffFlip()
 {
-    // TODO
+    ccFlipOff( fontDef->flipFlag );
+    ccFlipOff( scFadeDef->flipFlag );
 }
-#endif
 
 /*
 ================
 ccFont::SetType
 ================
 */
-#ifdef NON_MATCHING // 0015cc20 SetType__6ccFontFi
 void ccFont::SetType( int t )
 {
-    // TODO
+    switch ( t )
+    {
+    case 1:
+        SetSpriteSize( this, 12, 16 );
+        SetSpriteSource( this, 0, 0, 16 );
+        break;
+    case 0:
+        SetSpriteSize( this, 8, 12 );
+        SetSpriteSource( this, 128, 168, 16 );
+        break;
+    case 2:
+        SetSpriteSize( this, 10, 12 );
+        SetSpriteSource( this, 128, 96, 12 );
+        break;
+    case 3:
+        SetSpriteSize( this, 14, 16 );
+        SetSpriteSource( this, 192, 0, 4 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccFont::MakeNum
 ================
 */
-#ifdef NON_MATCHING // 0015cd40 MakeNum__6ccFontFiiUl
 void ccFont::MakeNum( int t, int clm, unsigned long num )
 {
-    // TODO
+    if ( clm > 127 )
+    {
+        clm = 127;
+    }
+    if ( t )
+    {
+        bits2str( t, clm, num, fontTempStr );
+    }
+    else
+    {
+        dec2str( clm, num, fontTempStr, 0 );
+    }
+    MakePacketStr( fontTempStr, 0 );
 }
-#endif
 
 /*
 ================
 ccFont::MakeSignedNum
 ================
 */
-#ifdef NON_MATCHING // 0015cde0 MakeSignedNum__6ccFontFil
 void ccFont::MakeSignedNum( int clm, long num )
 {
-    // TODO
+    if ( clm > 126 )
+    {
+        clm = 126;
+    }
+    sdec2str( clm, num, fontTempStr, 0 );
+    MakePacketStr( fontTempStr, 0 );
 }
-#endif
 
 /*
 ================
 bits2str
 ================
 */
-#ifdef NON_MATCHING // 0015ce50 bits2str__FiiUlPc
 static void bits2str( int bit, int clm, unsigned long num, char *str )
 {
-    int i;                                   // t1
-    unsigned long mask;                      // t0
-    // TODO
+    unsigned long mask;
+    int i;
+
+    mask = maskTbl[bit];
+    str[clm] = 0;
+    for ( i = clm - 1; i >= 0; i-- )
+    {
+        str[i] = hexTbl[(int)( num & mask )];
+        num >>= bit;
+    }
 }
-#endif
 
 /*
 ================
 dec2str
 ================
 */
-#ifdef NON_MATCHING // 0015cec0 dec2str__FiUlPci
 static void dec2str( int clm, unsigned long num, char *str, int f )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    str[clm] = 0;
+    for ( i = clm - 1; i >= 0; i-- )
+    {
+        str[i] = (char)( num % 10 ) + '0';
+        num /= 10;
+    }
+    if ( num == 0 && f == 0 )
+    {
+        for ( i = 0; i < clm - 1; i++ )
+        {
+            if ( str[i] != '0' )
+            {
+                break;
+            }
+            str[i] = ' ';
+        }
+    }
 }
-#endif
 
 /*
 ================
 sdec2str
 ================
 */
-#ifdef NON_MATCHING // 0015cfc0 sdec2str__FilPci
 static void sdec2str( int clm, long num, char *str, int f )
 {
-    char s;                                  // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    char s;
+
+    if ( num < 0 || f < 0 )
+    {
+        s = '-';
+        num = -num;
+    }
+    else
+    {
+        s = ' ';
+    }
+    str[0] = '0';
+    str[clm + 1] = 0;
+    for ( i = clm; i > 0; i-- )
+    {
+        str[i] = (char)( num % 10 ) + '0';
+        num /= 10;
+    }
+    if ( num == 0 )
+    {
+        for ( i = 0; i < clm; i++ )
+        {
+            if ( str[i] != '0' )
+            {
+                break;
+            }
+            str[i] = ' ';
+        }
+        str[i - 1] = s;
+    }
+    else
+    {
+        str[0] = s;
+    }
 }
-#endif
 
 /*
 ================
@@ -147,11 +290,33 @@ ccKanji::Init
 #ifdef NON_MATCHING // 0015d0f0 Init__7ccKanjiFii
 void ccKanji::Init( int l, int m )
 {
-    int sch;                                 // v0
-    int scw;                                 // v0
-    int sth;                                 // s2
-    int stw;                                 // s0
-    // TODO
+    int sch;
+    int scw;
+    int sth;
+    int stw;
+
+    kt = 0;
+    SetPrim( m, 0 );
+    CopyTex( fontTex );
+    if ( l >= 4 )
+    {
+        l = 3;
+    }
+    tex0.TW = 7;
+    tex0.TH = l + 4;
+    tex0.TBW = tex0.TBW >> 1;
+    stw = 1 << tex0.TW;
+    sth = 1 << tex0.TH;
+    bltGrp = new ccBltGrp;
+    biT = new ccBltData;
+    biT->Init( 0, tex0.PSM, stw, sth );
+    bltGrp->AddBltInfo( biT );
+    bltGrp->SetBuffAdrs( tex0.TBP0 );
+    texAdrsIndex = 0;
+    texAdrs[0] = (u_long128 *)ccMalloc( biT->dataSize << 4 );
+    texAdrs[1] = (u_long128 *)ccMalloc( biT->dataSize << 4 );
+    biT->SetDataAdrs( texAdrs[texAdrsIndex] );
+    ctrl |= 0x10;
 }
 #endif
 
@@ -160,24 +325,55 @@ void ccKanji::Init( int l, int m )
 ccKanji::~ccKanji
 ================
 */
-#ifdef NON_MATCHING // 0015d300 __dt__7ccKanjiFv
 ccKanji::~ccKanji()
 {
-    // TODO
+    ccFree( texAdrs[1] );
+    ccFree( texAdrs[0] );
+    delete bltGrp;
 }
-#endif
 
 /*
 ================
 ccGetExtendedCode
 ================
 */
-#ifdef NON_MATCHING // 0015d390 ccGetExtendedCode__FUs
 static unsigned short ccGetExtendedCode( unsigned short code )
 {
-    // TODO
+    switch ( code )
+    {
+    case 0x83a2:
+        code = '%' << 8 | '0';
+        break;
+    case 0x83a9:
+        code = '%' << 8 | '1';
+        break;
+    case 0x83b0:
+        code = '%' << 8 | '2';
+        break;
+    case 0x83b6:
+        code = '%' << 8 | '3';
+        break;
+    case 0x83a6:
+        code = '%' << 8 | '4';
+        break;
+    case 0x819b:
+        code = '%' << 8 | '5';
+        break;
+    case 0x81a2:
+        code = '%' << 8 | '6';
+        break;
+    case 0x81a0:
+        code = '%' << 8 | '7';
+        break;
+    case 0x817e:
+        code = '%' << 8 | '8';
+        break;
+    case 0x8165:
+        code = '%' << 8 | 'D';
+        break;
+    }
+    return code;
 }
-#endif
 
 /*
 ================
@@ -210,7 +406,7 @@ void ccKanji::Extract( char *str )
     // int j;                                   // a3 (listed again: an inner block's local of the same name)
     // int i;                                   // a2 (listed again: an inner block's local of the same name)
     unsigned char *img;                      // s2
-    S *s;                                    // v0
+    // S *s;                                 // v0 (a unit-private type)
     // TODO
 }
 #endif
@@ -250,28 +446,44 @@ void ccKanji::Disp( char *str, int c, float , float  )
 ccKanji::SetClm
 ================
 */
-#ifdef NON_MATCHING // 0015edb0 SetClm__7ccKanjiFiiii
 void ccKanji::SetClm( int c, int u, int v, int wi )
 {
-    int sv;                                  // t1
-    int su;                                  // v1
-    // TODO
+    int su;
+    int sv;
+
+    if ( c < 0 )
+    {
+        c = clm;
+    }
+    if ( kt == 0 || kt == 1 )
+    {
+        su = 8;
+        sv = 16;
+    }
+    else
+    {
+        su = 12;
+        sv = 20;
+    }
+    SetSpriteSize( this, c * su, sv );
+    SetSpriteSource( this, u * su, v * sv, wi );
 }
-#endif
 
 /*
 ================
 ccInitKanji
 ================
 */
-#ifdef NON_MATCHING // 0015ee40 ccInitKanji__Fii
 ccKanji *ccInitKanji( int m, int t )
 {
-    ccKanji *k;                              // v0
-    int ln;                                  // s0
-    // TODO
+    ccKanji *k;
+    int ln;
+
+    ln = t == 0 ? 2 : 3;
+    k = new ccKanji( ln, m );
+    k->kt = t;
+    return k;
 }
-#endif
 
 /*
 ================
@@ -281,13 +493,97 @@ ccKanjiStrcat
 #ifdef NON_MATCHING // 0015eed0 ccKanjiStrcat__FPcPci
 void ccKanjiStrcat( char *s0, char *s1, int m )
 {
-    unsigned int code;                       // a0
-    char *name;                              // v0
-    // char *name;                              // v0 (listed again: an inner block's local of the same name)
-    int i;                                   // t0
-    char *s2;                                // a3
-    char str[51];                            // sp+16
-    // TODO
+    unsigned int code;
+    char *name;
+    int i;
+    char *s2;
+    char str[51];
+
+    s2 = str;
+    for ( i = 0; i < m; )
+    {
+        if ( s1 == 0 )
+        {
+            *s2++ = ' ';
+            i++;
+            continue;
+        }
+        code = *s1;
+        if ( code == '#' && s1[1] == '0' )
+        {
+            name = saveData->plName;
+            while ( *name )
+            {
+                *s2++ = *name++;
+                if ( ++i >= m )
+                {
+                    break;
+                }
+            }
+            s1 += 2;
+            continue;
+        }
+        if ( code == '#' && s1[1] == '1' )
+        {
+            name = saveData->plRealName;
+            while ( *name )
+            {
+                *s2++ = *name++;
+                if ( ++i >= m )
+                {
+                    break;
+                }
+            }
+            s1 += 2;
+            continue;
+        }
+        if ( code == 0 )
+        {
+            *s2++ = ' ';
+            i++;
+        }
+        else if ( code == '#' )
+        {
+            s2[0] = code;
+            s2[1] = s1[1];
+            s2 += 2;
+            s1 += 2;
+        }
+        else if ( code == '%' )
+        {
+            s2[0] = code;
+            s2[1] = s1[1];
+            s2 += 2;
+            s1 += 2;
+            i++;
+        }
+        else if ( code >= 32 && code < 128 )
+        {
+            *s2++ = code;
+            s1++;
+            i++;
+        }
+        else
+        {
+            code = ccGetExtendedCode( (unsigned char)code << 8 | (unsigned char)s1[1] );
+            if ( (unsigned char)( code >> 8 ) == '%' )
+            {
+                s2[0] = code >> 8;
+                s2[1] = code;
+                s2 += 2;
+                s1 += 2;
+                i++;
+            }
+            else
+            {
+                *s2++ = '_';
+                s1++;
+                i++;
+            }
+        }
+    }
+    *s2 = 0;
+    strcat( s0, str );
 }
 #endif
 
@@ -299,11 +595,69 @@ ccKanjiStrlen
 #ifdef NON_MATCHING // 0015f120 ccKanjiStrlen__FPc
 int ccKanjiStrlen( char *m )
 {
-    unsigned int code;                       // v0
-    char *name;                              // v0
-    // char *name;                              // v0 (listed again: an inner block's local of the same name)
-    int i;                                   // s0
-    // TODO
+    unsigned int code;
+    char *name;
+    int i;
+
+    i = 0;
+    while ( *m )
+    {
+        if ( *m == '#' )
+        {
+            if ( m[1] == '0' )
+            {
+                name = saveData->plName;
+                i += ccKanjiStrlen( name );
+            }
+            else if ( m[1] == '1' )
+            {
+                name = saveData->plRealName;
+                i += ccKanjiStrlen( name );
+            }
+            m += 2;
+        }
+        else if ( *m == '%' )
+        {
+            if ( m[1] == '%' )
+            {
+                m += 2;
+                i++;
+            }
+            else if ( m[1] == '#' )
+            {
+                m += 2;
+                i++;
+            }
+            else
+            {
+                m += 2;
+            }
+        }
+        else
+        {
+            code = (unsigned char)*m;
+            if ( code >= 32 && code < 128 )
+            {
+                m++;
+                i++;
+            }
+            else
+            {
+                code = ccGetExtendedCode( code << 8 | (unsigned char)m[1] );
+                if ( (unsigned char)( code >> 8 ) == '%' )
+                {
+                    m += 2;
+                    i++;
+                }
+                else
+                {
+                    m++;
+                    i++;
+                }
+            }
+        }
+    }
+    return i;
 }
 #endif
 
@@ -328,13 +682,31 @@ int ccKanjiStrWidth( char *m, int kt )
 ccKanjiStrSeparate
 ================
 */
-#ifdef NON_MATCHING // 0015f860 ccKanjiStrSeparate__FPci
 char *ccKanjiStrSeparate( char *m, int n )
 {
-    int i;                                   // a2
-    // TODO
+    int i;
+
+    for ( i = 0; i < n; i++ )
+    {
+        for ( ;; )
+        {
+            if ( *m == 0 )
+            {
+                m++;
+                break;
+            }
+            if ( *m >= 32 && *m < 128 )
+            {
+                m++;
+            }
+            else
+            {
+                m += 2;
+            }
+        }
+    }
+    return m;
 }
-#endif
 
 /*
 ================
@@ -344,11 +716,43 @@ dec2sjis
 #ifdef NON_MATCHING // 0015f8e0 dec2sjis__FiPcii
 char *dec2sjis( int num, char *sj, int clm, int ctrl )
 {
-    int i;                                   // v0
-    // int i;                                   // t0 (listed again: an inner block's local of the same name)
-    char n[16];                              // sp
-    char *ret;                               // v0
-    // TODO
+    char n[16];
+    char *ret;
+    int i;
+
+    ret = sj;
+    if ( clm > 0 )
+    {
+        for ( i = 15; i >= 0; i-- )
+        {
+            n[i] = 0;
+            if ( num )
+            {
+                n[i] = num % 10;
+                num /= 10;
+            }
+        }
+        int i;
+
+        for ( i = 16 - clm; i < 16; i++ )
+        {
+            if ( n[i] || ctrl == 2 )
+            {
+                *sj++ = n[i] + '0';
+                ctrl = 2;
+            }
+            else if ( ( ctrl == 0 && i == 15 ) || ( !n[i] && i == 15 ) )
+            {
+                *sj++ = '0';
+            }
+            else if ( ctrl == 1 )
+            {
+                *sj++ = ' ';
+            }
+        }
+    }
+    *sj = 0;
+    return ret;
 }
 #endif
 
@@ -357,11 +761,20 @@ char *dec2sjis( int num, char *sj, int clm, int ctrl )
 sjis2dec
 ================
 */
-#ifdef NON_MATCHING // 0015fa30 sjis2dec__FPc
 int sjis2dec( char *sj )
 {
-    int num;                                 // v0
-    // TODO
+    int num;
+
+    if ( sj[0] < '0' || sj[0] > '9' )
+    {
+        return -1;
+    }
+    if ( sj[1] < '0' || sj[1] > '9' )
+    {
+        return -1;
+    }
+    num = ( sj[0] - '0' ) * 10;
+    num += sj[1] - '0';
+    return num;
 }
-#endif
 
