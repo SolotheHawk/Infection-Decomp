@@ -13,7 +13,7 @@
 #include <string.h>
 
 // stands in for an event's missing message
-static ccEvMsgData errorData;
+static ccEvMsgData errorData = { 256, 0, 0 };
 
 /*
 ================
