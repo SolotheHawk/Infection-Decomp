@@ -3572,8 +3572,7 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
         {
         case 0x100:
             obj = (ccObj *)wp->anmIndex->subst;
-            sceVu0CopyMatrix( obj->matrix, s->m0 );
-            obj->matCalcSW = 1;
+            ccSetCoordMatrix( obj, s->m0 );
             obj->SetTransparency( s->tp );
             break;
         case 0xe00:
@@ -3592,16 +3591,14 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
                     eff->StartAnm();
                 }
             }
-            sceVu0CopyMatrix( eff->matrix, s->m0 );
-            eff->matCalcSW = 1;
+            ccSetCoordMatrix( eff, s->m0 );
             ccSetEffTransparency( eff, s->tp );
             eff->eff.scaleX = s->m1[0][0];
             eff->eff.scaleY = s->m1[1][1];
             break;
         case 0xd00:
             part = (ccPart *)wp->anmIndex->subst;
-            sceVu0CopyMatrix( part->matrix, s->m0 );
-            part->matCalcSW = 1;
+            ccSetCoordMatrix( part, s->m0 );
             break;
         }
         ccSys->spadAdrs = (unsigned int)s;
@@ -3644,8 +3641,7 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
         ccAnmCtrlRot_Set( s0->rot, work, time, ctrl0->flag.rot );
         ccAnmCtrlColor_Set( s0->color, work, time, ctrl0->flag.color );
         ccAnmCtrlFloat_Set( s0->inten, work, time, ctrl0->flag.intensity, 1.0f );
-        sceVu0CopyMatrix( light0->ccCoord::matrix, s0->rot );
-        light0->matCalcSW = 1;
+        ccSetCoordMatrix( light0, s0->rot );
         sceVu0CopyVector( light0->color, s0->color );
         light0->intensity = s0->inten;
         ccSys->spadAdrs = (unsigned int)s0;
@@ -3670,8 +3666,7 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
         ccAnmCtrlFloat_Set( s1->hotsp, work, time, ctrl1->flag.hotSpot, 0.0f );
         ccAnmCtrlFloat_Set( s1->falof, work, time, ctrl1->flag.fallOff, 0.0f );
         sceVu0TransMatrix( s1->rot, s1->rot, s1->trans );
-        sceVu0CopyMatrix( light1->ccCoord::matrix, s1->rot );
-        light1->matCalcSW = 1;
+        ccSetCoordMatrix( light1, s1->rot );
         sceVu0CopyVector( light1->color, s1->color );
         light1->intensity = s1->inten;
         light1->farDownStart = s1->fards;
@@ -3700,8 +3695,7 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
         ccAnmCtrlFloat_Set( s2->hotsp, work, time, ctrl2->flag.hotSpot, 0.0f );
         ccAnmCtrlFloat_Set( s2->falof, work, time, ctrl2->flag.fallOff, 0.0f );
         sceVu0TransMatrix( s2->rot, s2->rot, s2->trans );
-        sceVu0CopyMatrix( light2->ccCoord::matrix, s2->rot );
-        light2->matCalcSW = 1;
+        ccSetCoordMatrix( light2, s2->rot );
         sceVu0CopyVector( light2->color, s2->color );
         light2->intensity = s2->inten;
         light2->farDownStart = s2->fards;
