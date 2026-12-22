@@ -921,19 +921,120 @@ float WORLD::GetHeight( float xpos, float ypos )
 WORLD::SetFood
 ================
 */
-#ifdef NON_MATCHING // 005aa990 SetFood__5WORLDFv
+#ifdef NON_MATCHING // 005aa990 SetFood__5WORLDFv OPEN: 18 of 319 words, register: retail keeps the random index k in v0, ours in v1, in both food loops
 void WORLD::SetFood()
 {
-    int foodIndex[3];                        // sp+256
-    int foodNum;                             // s2
-    ccEntryParam param;                      // sp+144
-    float pos[4];                            // sp+128
-    ccCoord *coord;                          // s1
-    // ccSubstSearchResult result;              // sp+248
-    int k;                                   // v0
-    int j;                                   // s5
-    int i;                                   // s0
-    // TODO
+    int i;
+    int j;
+    int k;
+    ccSubstSearchResult result( 64 );
+    ccCoord *coord;
+    float pos[4];
+    ccEntryParam param;
+    int foodNum;
+    int foodIndex[3];
+
+    if ( water )
+    {
+        ccEntryParamClear( &param );
+        sceVu0CopyVector( param.pos, fobj2[water]->wp );
+        param.pos[2] = 0.0f;
+        param.type = 1;
+        param.id = 20;
+        param.area = 1;
+        param.entRoot = -1;
+        param.areaNum = game->field;
+        param.land = 0;
+        g_entCtrl->entryObject( &param );
+    }
+    for ( i = 0; i < KeyObjNum; i++ )
+    {
+        result.num = 0;
+        if ( fobj2[i]->anm )
+        {
+            fobj2[i]->anm->GetSubstAdrs( "OBJ_xgfood0a*", &result );
+        }
+        else
+        {
+            fobj2[i]->clump->GetObjAdrsF( "OBJ_xgfood0a*", 0, &result );
+        }
+        if ( result.num < 4 && result.num )
+        {
+            foodNum = fieldrand( result.num ) + 1;
+            foodIndex[0] = 0;
+            foodIndex[1] = 0;
+            foodIndex[2] = 0;
+            while ( foodNum )
+            {
+                do
+                {
+                    k = ccRand() % result.num;
+                } while ( foodIndex[k] );
+                foodIndex[k] = 1;
+                coord = (ccCoord *)result.tbl[k].adrs;
+                coord->GetWorldPos( pos );
+                sceVu0AddVector( pos, pos, fobj2[i]->wp );
+                pos[3] = 1.0f;
+                ccEntryParamClear( &param );
+                sceVu0CopyVector( param.pos, pos );
+                param.type = 1;
+                param.id = worldman->GetFood();
+                param.area = 1;
+                param.entRoot = -1;
+                param.areaNum = game->field;
+                param.land = 0;
+                g_entCtrl->entryObject( &param );
+                foodNum--;
+            }
+        }
+    }
+    for ( j = 0; j < 40; j++ )
+    {
+        for ( i = 0; i < 40; i++ )
+        {
+            result.num = 0;
+            if ( fobj[i][j] )
+            {
+                if ( fobj[i][j]->anm )
+                {
+                    fobj[i][j]->anm->GetSubstAdrs( "OBJ_xgfood0a*", &result );
+                }
+                else
+                {
+                    fobj[i][j]->clump->GetObjAdrsF( "OBJ_xgfood0a*", 0, &result );
+                }
+                if ( result.num < 4 && result.num )
+                {
+                    foodNum = fieldrand( result.num ) + 1;
+                    foodIndex[0] = 0;
+                    foodIndex[1] = 0;
+                    foodIndex[2] = 0;
+                    while ( foodNum )
+                    {
+                        do
+                        {
+                            k = ccRand() % result.num;
+                        } while ( foodIndex[k] );
+                        foodIndex[k] = 1;
+                        coord = (ccCoord *)result.tbl[k].adrs;
+                        coord->GetWorldPos( pos );
+                        sceVu0AddVector( pos, pos, fobj[i][j]->wp );
+                        pos[3] = 1.0f;
+                        ccEntryParamClear( &param );
+                        sceVu0CopyVector( param.pos, pos );
+                        param.type = 1;
+                        param.id = worldman->GetFood();
+                        param.area = 1;
+                        param.entRoot = -1;
+                        param.areaNum = game->field;
+                        param.land = 0;
+                        g_entCtrl->entryObject( &param );
+                        foodNum--;
+                    }
+                }
+            }
+        }
+    }
 }
 #endif
 
