@@ -602,22 +602,124 @@ void ccStream::Decode_Mmat01( ccModelChunk *, ccMmatChunk *mmat, unsigned short 
 ccStream::Decode_Model
 ================
 */
-#ifdef NON_MATCHING // 0014bce0 Decode_Model__8ccStreamFv
 void ccStream::Decode_Model()
 {
-    int c;                                   // v1
-    ccChunkIndex *mmatIndex;                 // s3
-    ccVertexMinMum vmm;                      // sp+176
-    ccMmatChunk *mmat;                       // s2
-    ccModelChunk *chunk;                     // s1
-    short zoffs;                             // s3
-    unsigned short mmatNum;                  // s6
-    unsigned short flag;                     // s1
-    unsigned short mtype;                    // s0
-    float vertexScale;                       // $f20
-    // TODO
+    float vertexScale;
+    unsigned short mtype;
+    unsigned short flag;
+    unsigned short mmatNum;
+    short zoffs;
+    ccModelChunk *chunk;
+    ccMmatChunk *mmat;
+    ccVertexMinMum vmm;
+    ccChunkIndex *mmatIndex;
+    int c;
+
+    ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
+    vertexScale = readBuff->ReadFloat();
+    mtype = readBuff->ReadU16();
+    mmatNum = readBuff->ReadU16();
+    flag = readBuff->ReadU16();
+    zoffs = readBuff->ReadS16();
+    readBuff->ReadU8();
+    readBuff->ReadPadding( 4 );
+    if ( version < 0x100 )
+    {
+        mtype &= 0xff;
+    }
+    index->ccstag = 0x800;
+    if ( mmatNum == 0 )
+    {
+        index->chunk = 0;
+        return;
+    }
+    ccASSERT( index->chunk == 0 || index->chunk == CC_CHUNK_UNSET );
+    chunk = (ccModelChunk *)ccMalloc( sizeof( ccModelChunk ) + mmatNum * sizeof( ccMmatChunk ) );
+    index->chunk = chunk;
+    chunk->next = modelChunkRoot;
+    modelChunkRoot = chunk;
+    chunk->index = index;
+    chunk->mmatNum = mmatNum;
+    chunk->vertexScale = vertexScale;
+    chunk->type = mtype;
+    chunk->blendType = (signed char)flag & 3;
+    chunk->zoffs = zoffs;
+    chunk->hitIndex = 0;
+    chunk->objIndexTbl = 0;
+    chunk->objIndexNum = 0;
+    vmm.minx = vmm.miny = vmm.minz = 0x10000;
+    vmm.maxx = vmm.maxy = vmm.maxz = -0x10000;
+    for ( mmat = chunk->mmat; mmat < &chunk->mmat[mmatNum]; mmat++ )
+    {
+        if ( chunk->type & 2 )
+        {
+            mmatIndex = GetIndex( readBuff->ReadU32() );
+            mmat->materialIndex = GetIndex( readBuff->ReadU32() );
+            mmat->vertexNum = readBuff->ReadU32();
+            mmat->boneNum = readBuff->ReadU32();
+            mmat->offsetNum = readBuff->ReadU32();
+            mmat->csBoneData = 0;
+            mmat->csBoneSize = 0;
+        }
+        else if ( chunk->type & 4 )
+        {
+            mmatIndex = 0;
+            mmat->materialIndex = GetIndex( readBuff->ReadU32() );
+            mmat->vertexNum = readBuff->ReadU32();
+            mmat->offsetNum = readBuff->ReadU32();
+            mmat->boneNum = 0;
+        }
+        else
+        {
+            mmat->boneNum = 0;
+            mmat->offsetNum = 0;
+            mmat->csBoneData = 0;
+            mmat->csBoneSize = 0;
+            if ( chunk->type & 8 )
+            {
+                mmatIndex = 0;
+                mmat->materialIndex = GetIndex( 0 );
+                mmat->vertexNum = 0;
+            }
+            else
+            {
+                mmatIndex = GetIndex( readBuff->ReadU32() );
+                mmat->materialIndex = GetIndex( readBuff->ReadU32() );
+                mmat->vertexNum = readBuff->ReadU32();
+            }
+        }
+        if ( mmatIndex )
+        {
+            mmatIndex->ccstag = 0;
+            mmatIndex->chunk = 0;
+        }
+        if ( mtype & 4 )
+        {
+            Decode_Mmat02( chunk, mmat, chunk->type, vmm );
+        }
+        else if ( chunk->type & 8 )
+        {
+            DecodeShadowModel( mmat, index, readBuff, vmm );
+        }
+        else
+        {
+            Decode_Mmat01( chunk, mmat, chunk->type, vmm );
+        }
+    }
+    if ( mtype & 6 )
+    {
+        c = -( ( vmm.maxx - vmm.minx ) >> 1 );
+        vmm.minx = ( vmm.minx << 1 ) + c;
+        vmm.maxx = ( vmm.maxx << 1 ) + c;
+        c = -( ( vmm.maxy - vmm.miny ) >> 1 );
+        vmm.miny = ( vmm.miny << 1 ) + c;
+        vmm.maxy = ( vmm.maxy << 1 ) + c;
+        c = -( ( vmm.maxz - vmm.minz ) >> 1 );
+        vmm.minz = ( vmm.minz << 1 ) + c;
+        vmm.maxz = ( vmm.maxz << 1 ) + c;
+    }
+    ccBbox_SetBox( &chunk->bbox, &vmm, chunk->vertexScale );
 }
-#endif
 
 /*
 ================
