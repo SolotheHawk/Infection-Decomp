@@ -894,10 +894,10 @@ extern void *_stack_size[];
 extern void *_end[];
 
 // halts on a write to address 0 followed by a nop (invented name: the engine's own macro isn't recorded).
-// All 98 halt sites in retail are `sw zero,0(zero)` plus a nop the scheduler never fills, which only an
-// explicit nop reproduces
+// Retail has 116 such stores (`sw zero,0(zero)`) in 70 functions, 111 with a nop right after, which the scheduler
+// never fills and only an explicit nop reproduces; the other five are plain stores
 // RULE-EXCEPTION: R18, ccASSERT is the original's halt: a store to address 0, then an unfilled nop that no C
-// spelling reproduces; retail has it at 95 sites in 49 functions and this macro matches every one (AGENTS.md, R18 ruling)
+// spelling reproduces (AGENTS.md, R18 ruling)
 #define ccASSERT( x ) if ( !( x ) ) { *(int *)0 = 0; asm( "nop" ); }
 
 // stores VU0's constant register vf0, (0, 0, 0, 1), to a 16-byte-aligned vector (invented name: the engine's own

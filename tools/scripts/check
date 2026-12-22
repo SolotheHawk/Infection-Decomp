@@ -10,6 +10,9 @@ make -s tools || exit 2
 ht=$(tools/scripts/headertest 2>&1)
 echo "$ht" | grep -E '^(compile|declarations|layouts):' | sed 's/ (.*//'
 echo "$ht" | grep -q '^compile: exit 0' || fail=1
+# every declaration and layout, and at least one: "0 of 0" is a check that compared nothing
+echo "$ht" | awk '/^(declarations|layouts): / { n++; if ($2 != $4 || $4 == 0) bad = 1 } END { exit bad || n != 2 }' ||
+  { echo "headers: declarations or layouts differ from retail, or weren't compared (tools/scripts/headertest)"; fail=1; }
 
 # each class's vtable pointer where retail's constructors store it (a wrong place headertest can't see)
 vp=$(tools/build/vptr iso/SLUS_202.67 $(find include src -name '*.h' -o -name '*.cpp' -o -name '*.c' | sort)) || fail=1

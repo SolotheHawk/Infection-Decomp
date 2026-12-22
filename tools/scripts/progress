@@ -25,5 +25,7 @@ mv "$out.tmp" "$out"
 tools/scripts/walls >/dev/null
 data=$(tools/build/fcheck -q -d $(find build/obj -name '*.o' | sort) | tail -1 | awk '{print $2}')
 pp=$(grep -rhE '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+ MATCH-PENDING' src | wc -l)
-tools/build/figures README.md "$FT" build/report.tsv build/walls.tsv src "$data" "$pp" || exit 1
+rests() { local n; n=$(echo "$rp" | sed -nE "s/^$1: +([0-9]+) of the matched.*/\\1/p"); echo "${n:-0}"; }
+tools/build/figures README.md "$FT" build/report.tsv build/walls.tsv src "$data" "$pp" \
+  "$(rests 'uninit table')" "$(rests 'helper registers')" "$(rests provisional)" || exit 1
 echo "progress: $out ($want)"

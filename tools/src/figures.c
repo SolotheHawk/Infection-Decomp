@@ -1,10 +1,12 @@
 /* figures: rewrite the README's figure blocks from the tools' tables.
  *
- *   figures README FUNCTIONS.TSV REPORT.TSV WALLS.TSV SRCDIR DATA_OBJECTS PENDING_PARKED
+ *   figures README FUNCTIONS.TSV REPORT.TSV WALLS.TSV SRCDIR DATA_OBJECTS PENDING_PARKED UNINIT HELPER PROVISIONAL
  *
+ * UNINIT, HELPER, PROVISIONAL: `report`'s counts of matches that rest on config/uninit/, on config/helper-regs.tsv and
+ * on the provisional pragma ruling.
  * A block is the text between `<!-- figures:begin NAME -->` and `<!-- figures:end NAME -->`; the markers stay.
- * Blocks: measures (the table and the gate/data/units bullets), parked (the parked-work and unwritten-units
- * bullets). Totals count game and inline functions of the function table, as report does. */
+ * Blocks: measures (the table and the gate/data/units bullets), rest (the matches that rest on a table or a
+ * provisional ruling), parked (the parked-work and unwritten-units bullets). Totals count game and inline functions of the function table, as report does. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -31,7 +33,7 @@ static const char *word(int n) { static const char *w[] = { "zero","one","two","
 static int unit_idx(const char *u) { for (int i = 0; i < nunit; i++) if (!strcmp(units[i], u)) return i; return -1; }
 
 int main(int argc, char **argv) {
-    if (argc != 8) { fprintf(stderr, "usage: figures README FUNCTIONS REPORT WALLS SRCDIR DATA PENDING_PARKED\n"); return 2; }
+    if (argc != 11) { fprintf(stderr, "usage: figures README FUNCTIONS REPORT WALLS SRCDIR DATA PENDING_PARKED UNINIT HELPER PROVISIONAL\n"); return 2; }
     long n; char *ft = rd(argv[2], &n), *col[16], *save;
     long total = 0, bytes = 0;
     for (char *l = strtok_r(ft, "\n", &save); l; l = strtok_r(NULL, "\n", &save)) {
@@ -55,11 +57,12 @@ int main(int argc, char **argv) {
     for (int i = 0; i < nunit; i++) { char p[600]; struct stat st; snprintf(p, sizeof p, "%s/%s", argv[5], units[i]);
         if (!stat(p, &st)) withsrc++; }
     /* walls: unwritten bodies by unit, written walls, parked pending */
-    long wtot = 0, unw = 0; int cnt[MAXU] = { 0 };
+    long wtot = 0, unw = 0, order = 0; int cnt[MAXU] = { 0 };
     char *wt = rd(argv[4], &n);
     for (char *l = strtok_r(wt, "\n", &save); l; l = strtok_r(NULL, "\n", &save)) {
         int c = split(l, col, 16); if (c < 4) continue;
         wtot++;
+        if (!strncmp(col[3], "register/schedule or referent", 29)) order++;
         if (strstr(col[3], "unwritten")) { unw++; int u = unit_idx(col[0]); if (u >= 0) cnt[u]++; }
     }
     long pp = atol(argv[7]), walls = wtot - unw - pp;
@@ -86,15 +89,21 @@ int main(int argc, char **argv) {
         char t[200]; snprintf(t, sizeof t, "%s%s%s in `%s`", i ? (", ") : "", word(cnt[ord[i]]), "", u);
         strcat(lst, t); }
     snprintf(pk, sizeof pk,
-        "- **Parked work.** %ld functions are parked: %ld byte-exact but `MATCH-PENDING`, %ld written walls and %ld not yet\n"
-        "  written%s%s%s. `tools/scripts/walls` lists each with its class and reason.\n"
+        "- **Parked work.** %ld functions are parked: %ld byte-exact but `MATCH-PENDING`, %ld written but not yet matching and\n"
+        "  %ld not yet written%s%s%s. `tools/scripts/walls` lists each with its class and reason.\n"
+        "- **Order and registers.** In %ld of the %ld written ones the calls, branches and size already agree with retail; only\n"
+        "  instruction order or register choice differs. Two causes are known: an inline helper of the original that isn't\n"
+        "  restored yet, and compiler state left over from earlier functions (above). The rest are open.\n"
         "- **Unwritten units.** %d units have no source yet. `tools/scripts/scaffold UNIT` starts one.\n",
-        wtot, pp, walls, unw, no ? " (" : "", lst, no ? ")" : "", nunit - withsrc);
+        wtot, pp, walls, unw, no ? " (" : "", lst, no ? ")" : "", order, walls, nunit - withsrc);
+    char rs[1024];
+    snprintf(rs, sizeof rs, "Today %s matches rest on the first table, %s on the second and %s on the provisional ruling under\n"
+        "[Open questions](#open-questions); `tools/scripts/report` prints all three.\n", argv[8], argv[9], word(atoi(argv[10])));
 
     char *rm = rd(argv[1], &n); char *out = malloc(n + 16384); out[0] = 0;
-    const char *names[] = { "measures", "parked" }; const char *txt[] = { m, pk };
+    const char *names[] = { "measures", "rest", "parked" }; const char *txt[] = { m, rs, pk };
     char *cur = rm;
-    for (int k = 0; k < 2; k++) {
+    for (int k = 0; k < 3; k++) {
         char bg[80], en[80]; snprintf(bg, sizeof bg, "<!-- figures:begin %s -->", names[k]); snprintf(en, sizeof en, "<!-- figures:end %s -->", names[k]);
         char *s = strstr(cur, bg), *e2 = s ? strstr(s, en) : NULL;
         if (!s || !e2) { fprintf(stderr, "figures: markers for '%s' missing in %s\n", names[k], argv[1]); return 1; }

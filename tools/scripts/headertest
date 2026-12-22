@@ -4,6 +4,13 @@
 # mangled names (constructors, destructors and virtuals can't be referenced that way).
 source "$(dirname "$0")/common.sh"
 inc=${1:-include}; t=build/headertest; mkdir -p $t
+# what retail's debug info and symbols say, for the comparisons below: made here once per checkout, as scaffold does
+# (the generator's own headers go to a scratch directory; include/ isn't touched)
+make -s tools/build/headergen || exit 2
+if [ ! -s build/headergen/refs.cpp ] || [ build/headergen/refs.cpp -ot tools/build/headergen ]; then
+  mkdir -p build/headergen; tools/build/headergen iso/SLUS_202.67 "$FT" build/headergen/hdr > /dev/null || { echo "headergen failed"; exit 1; }
+fi
+[ -s build/headergen/expected.txt ] && [ -s build/headergen/layout.cpp ] || { echo "nothing to compare with: build/headergen/ is incomplete"; exit 1; }
 mwcc() { MWCIncludes=$inc tools/bin/wibo compilers/mwcps2-3.0.1-020123/mwccps2.exe -c -O2 -lang c++ -gccinc -I$inc "$@"; }
 { find "$inc" -name '*.h' | sed "s|^$inc/||" | sort | sed 's/.*/#include "&"/'; echo; cat build/headergen/refs.cpp; echo; echo '// layouts: a type whose size differs from retail fails to compile here'; cat build/headergen/layout.cpp; } > $t/all.cpp
 mwcc -maxerrors 2000 $t/all.cpp -o $t/all.o > $t/compile.log 2>&1
