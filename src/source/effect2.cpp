@@ -84,16 +84,17 @@ static inline void ccBezierPointP( float *out, float *p0, float *p1, float *p2, 
     out[3] = 1.0f;
 }
 
-// invented name: the ground 1000 units below a position, where there is one, in world space (retail's
+// invented name: the ground on the line from a position to `height` along the z axis of P space, or the
+// position itself where there is none (retail's
 // temporaries are not in the debug info's locals)
-static inline void ccGetGroundPos( float *out, float *pos )
+static inline void ccGetGroundPos( float *out, float *pos, float height )
 {
     float a[4];
     float b[4];
     float d;
 
     ccTransPosW2P( a, pos );
-    b[2] = a[2] + 1000.0f;
+    b[2] = a[2] + height;
     d = ccHitCheckLM2( a, b, 0x20000000 );
     if ( d != -1.0f )
     {
@@ -4466,7 +4467,6 @@ void ccSoilSummonsElement::Main()
 ccTreeSummonsElement::ccTreeSummonsElement
 ================
 */
-#ifdef NON_MATCHING // 004f5850 __ct__20ccTreeSummonsElementFP7ccSkilli
 ccTreeSummonsElement::ccTreeSummonsElement( ccSkill *skillPtr, int level )
 {
     ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
@@ -4479,7 +4479,7 @@ ccTreeSummonsElement::ccTreeSummonsElement( ccSkill *skillPtr, int level )
     m_target = skillPtr->target;
     m_level = level;
     sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
-    ccGetGroundPos( m_pos, tpos );
+    ccGetGroundPos( m_pos, tpos, 1000.0f );
     sceVu0CopyVector( m_sp, m_pos );
     m_anmRoots = new ccAnm;
     m_anmRoots->SetAnm( ccsc, "ANM_x403", 0 );
@@ -4531,10 +4531,10 @@ ccTreeSummonsElement::ccTreeSummonsElement( ccSkill *skillPtr, int level )
         ccTransPosP2W( ep, epP );
         m_needleTbl = new NEEDLE_T[32];
         needle = m_needleTbl;
+        ccEffectElement *elm;
+
         for ( int i = 0; i < 32; i++ )
         {
-            ccEffectElement *elm;
-
             elm = &needle[i].elm;
             ccVu0ClearVector( offset );
             offset[2] = 500.0 + fabs( ccRandF( 500.0f ) );
@@ -4577,7 +4577,6 @@ ccTreeSummonsElement::ccTreeSummonsElement( ccSkill *skillPtr, int level )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -7443,7 +7442,7 @@ void effSummonRingElement( float *pos, float *dirc, int type )
 effEnergyGrow
 ================
 */
-#ifdef NON_MATCHING // 004fff50 effEnergyGrow__FPfPfPfPfPfii
+#ifdef NON_MATCHING // 004fff50 effEnergyGrow__FPfPfPfPfPfii OPEN: 4 of 87 words, register: type and life are held in s6 and s1 the other way round
 ccEffectElement *effEnergyGrow( float *pos, float *gp, float *vp, float *rp, float *fp, int life, int type )
 {
     ccEnergyGrowElement *eff;
