@@ -2139,8 +2139,47 @@ ccAI::SearchTarget
 #ifdef NON_MATCHING // 00586a50 SearchTarget__4ccAIFii
 ccChar *ccAI::SearchTarget( int targetType, int forceFlag )
 {
-    ccChar *rp;                              // v0
-    // TODO
+    ccChar *rp;
+
+    if ( ( (ccSpcChar *)bodyPtr )->partyFlag == 1 )
+    {
+        switch ( strategy )
+        {
+        case 0:
+        case 3:
+            rp = SearchTargetNear( targetType, forceFlag );
+            break;
+        case 1:
+            rp = getPartyMenberChar( 0 )->targetChar;
+            if ( ccCheckTarget( rp ) && !rp->condition.dead )
+            {
+                if ( rp->base->type & bodyPtr->base->type )
+                {
+                    rp = 0;
+                }
+            }
+            else
+            {
+                rp = 0;
+            }
+            if ( !rp )
+            {
+                rp = SearchTargetNear( targetType, forceFlag );
+            }
+            break;
+        case 2:
+            rp = SearchTargetNear( targetType, forceFlag );
+            break;
+        default:
+            rp = SearchTargetNear( targetType, forceFlag );
+            break;
+        }
+    }
+    else
+    {
+        rp = SearchTargetNear( targetType, forceFlag );
+    }
+    return rp;
 }
 #endif
 
@@ -3720,11 +3759,34 @@ ccAI::CheckFrontObstacle
 #ifdef NON_MATCHING // 00589e90 CheckFrontObstacle__4ccAIFf
 int ccAI::CheckFrontObstacle( float d )
 {
-    ccSpcChar *bp;                           // s0
-    float ep[4];                             // sp+64
-    float sp[4];                             // sp+48
-    float dd;                                // $f20
-    // TODO
+    float dd;
+    float sp[4];
+    float ep[4];
+    ccSpcChar *bp;
+
+    bp = (ccSpcChar *)bodyPtr;
+    sceVu0CopyVector( sp, bp->pos );
+    if ( d == -999.0f )
+    {
+        sceVu0CopyVector( ep, bp->dirc );
+    }
+    else
+    {
+        ep[2] = d;
+    }
+    sp[2] += 99.0f;
+    dd = bp->bodyHit.radius + 1.1f * bp->speed;
+    ep[0] = dd * sinf( ep[2] );
+    ep[1] = -1.0f * dd * cosf( ep[2] );
+    ep[2] = 0.0f;
+    sceVu0AddVector( ep, ep, sp );
+    ep[3] = 1.0f;
+    dd = ccHitCheckLM( sp, ep, 1 );
+    if ( dd != -1.0f )
+    {
+        return 1;
+    }
+    return 0;
 }
 #endif
 
@@ -4091,11 +4153,42 @@ ccAISystem::CalcEstimateDamage
 #ifdef NON_MATCHING // 0058c6a0 CalcEstimateDamage__10ccAISystemFP6ccChari
 int ccAISystem::CalcEstimateDamage( ccChar *p, int t )
 {
-    unsigned int e;                          // t2
-    int result;                              // v0
-    int c;                                   // t1
-    int i;                                   // t0
-    // TODO
+    int i;
+    int c;
+    int result = 0;
+    unsigned int e;
+
+    if ( t == -1 )
+    {
+        for ( i = 0; i < 16; i++ )
+        {
+            if ( msgHistory[i].name == 0x10008 && msgHistory[i].pointer == p )
+            {
+                result += msgHistory[i].param;
+            }
+        }
+    }
+    else
+    {
+        e = time - t;
+        i = historyTop - 1;
+        if ( i < 0 )
+        {
+            i = 15;
+        }
+        for ( c = 0; c < 16 && msgHistory[i].deliveryTime >= e; c++ )
+        {
+            if ( msgHistory[i].name == 0x10008 && msgHistory[i].pointer == p )
+            {
+                result += msgHistory[i].param;
+            }
+            if ( --i < 0 )
+            {
+                i = 15;
+            }
+        }
+    }
+    return result;
 }
 #endif
 
@@ -6717,12 +6810,23 @@ ccAI::CheckGoalBeaconPos
 #ifdef NON_MATCHING // 005975b0 CheckGoalBeaconPos__4ccAIFPf
 int ccAI::CheckGoalBeaconPos( float *p )
 {
-    short py;                                // s2
-    short px;                                // s0
-    short gy;                                // s1
-    short gx;                                // v0
-    float t[4];                              // sp+96
-    // TODO
+    float t[4];
+    short gx;
+    short gy;
+    short px;
+    short py;
+
+    worldman->Get2DPos( p, t );
+    px = (short)t[0];
+    py = (short)t[1];
+    navi.CheckBeaconPos2D( t, navi.beacon.num - 1 );
+    gx = (short)t[0];
+    gy = (short)t[1];
+    if ( px != gx || py != gy )
+    {
+        return 1;
+    }
+    return 0;
 }
 #endif
 
