@@ -93,6 +93,14 @@ static inline float ccRandMax( float max )
     return max * rand() / 2147483648.0f;
 }
 
+// invented name: the frames a stream still has to play. A pass-through
+// helper: only the order its two arguments are loaded in shows it, so the
+// functions that use it are MATCH-PENDING
+static inline unsigned int ccFramesLeft( unsigned int end, unsigned int now )
+{
+    return end - now;
+}
+
 // invented name: a random number under n, 0 if n is 0
 static inline int ccRandInt( int n )
 {
@@ -244,15 +252,15 @@ Func_str8000
 #ifdef NON_MATCHING // 00184460 Func_str8000__FP6ccTscb
 static void Func_str8000( ccTscb *tscb )
 {
-    unsigned int tim;
-    unsigned int eventExNoteParam;
-    ccAnmNote *eventExNote;
-    ccBufferReverce_sc *br;
-    ccBufferSampling_sc *bs;
-    ccScFade_sc *fd;
-    ccRasterNoizeSDM_sc *rn;
-    ccStrEffectCtrl *ectrl;
     ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+    unsigned int tim;
 
     ccs = (ccStream *)tscb->param[0];
     ectrl = new ccStrEffectCtrl( ccs );
@@ -299,7 +307,7 @@ static void Func_str8000( ccTscb *tscb )
                 bs->Reflex( 1.125f, 0x48808080 );
                 break;
             case 999:
-                tim = ccs->frameEnd - ccs->frameNow;
+                tim = ccFramesLeft( ccs->frameEnd, ccs->frameNow );
                 fd->Fade( tim, 0xffffff, 0x80ffffff );
                 break;
             }
@@ -325,16 +333,73 @@ Func_str8800
 #ifdef NON_MATCHING // 00185170 Func_str8800__FP6ccTscb
 static void Func_str8800( ccTscb *tscb )
 {
-    unsigned int tim;                        // s2
-    unsigned int eventExNoteParam;           // a0
-    ccAnmNote *eventExNote;                  // v0
-    ccBufferReverce_sc *br;                  // fp
-    ccBufferSampling_sc *bs;                 // s1
-    ccScFade_sc *fd;                         // s0
-    ccRasterNoizeSDM_sc *rn;                 // s5
-    ccStrEffectCtrl *ectrl;                  // v0
-    ccStream *ccs;                           // v0
-    // TODO
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+    unsigned int tim;
+
+    ccs = (ccStream *)tscb->param[0];
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn;
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    while ( !tscb->param[1] )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            default:
+                switch ( eventExNoteParam % 10 )
+                {
+                case 1:
+                    rn->Start();
+                    break;
+                case 2:
+                    rn->Stop();
+                    break;
+                case 3:
+                    br->flag = 1;
+                    break;
+                case 4:
+                    br->flag = 0;
+                    break;
+                case 5:
+                    bs->Reflex( 1.005f, 0x60808080 );
+                    break;
+                case 6:
+                    bs->Stop();
+                    break;
+                case 7:
+                    fd->Fade( 1, 0xffffff, 0x80ffffff );
+                    break;
+                case 8:
+                    fd->Fade( 1, 0x80ffffff, 0xffffff );
+                    break;
+                }
+                break;
+            case 999:
+                tim = ccFramesLeft( ccs->frameEnd, ccs->frameNow );
+                fd->Fade( tim, 0xffffff, 0x80ffffff );
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
+    while ( 1 )
+    {
+        tscb->Breath( 1 );
+    }
 }
 #endif
 
@@ -465,16 +530,76 @@ Func_str0300
 #ifdef NON_MATCHING // 00189e10 Func_str0300__FP6ccTscb
 static void Func_str0300( ccTscb *tscb )
 {
-    unsigned int tim;                        // s2
-    unsigned int eventExNoteParam;           // a0
-    ccAnmNote *eventExNote;                  // v0
-    ccBufferReverce_sc *br;                  // fp
-    ccBufferSampling_sc *bs;                 // s1
-    ccScFade_sc *fd;                         // s0
-    ccRasterNoizeSDM_sc *rn;                 // s5
-    ccStrEffectCtrl *ectrl;                  // v0
-    ccStream *ccs;                           // v0
-    // TODO
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+    unsigned int tim;
+
+    ccs = (ccStream *)tscb->param[0];
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn;
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    while ( !tscb->param[1] && ( ccs->state & 0x40 ) )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 55:
+                bs->Reflex( 1.125f, 0x48808080 );
+                break;
+            case 75:
+                bs->Reflex( 1.015f, 0x40808080 );
+                break;
+            case 999:
+                tim = ccFramesLeft( ccs->frameEnd, ccs->frameNow );
+                fd->Fade( tim, 0xffffff, 0x80ffffff );
+                break;
+            default:
+                switch ( eventExNoteParam % 10 )
+                {
+                case 1:
+                    rn->Start();
+                    break;
+                case 2:
+                    rn->Stop();
+                    break;
+                case 3:
+                    br->flag = 1;
+                    break;
+                case 4:
+                    br->flag = 0;
+                    break;
+                case 5:
+                    bs->Reflex( 1.015f, 0x50808080 );
+                    break;
+                case 6:
+                    bs->Stop();
+                    break;
+                case 7:
+                    fd->Fade( 1, 0xffffff, 0x80ffffff );
+                    break;
+                case 8:
+                    fd->Fade( 1, 0x80ffffff, 0xffffff );
+                    break;
+                }
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    bs->Stop();
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
 }
 #endif
 

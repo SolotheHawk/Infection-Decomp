@@ -116,7 +116,8 @@ public:
         int l_y;
         int l_h;
 
-        l_y = rand() % 50 + i * 48;
+        l_y = rand() % 50;
+        l_y += i * 48;
         l_h = rand() % 11 + 2;
         Start( l_y, l_h );
     }
@@ -174,10 +175,29 @@ struct ccRasterNoizeSDM
         int l_h;
         ccRasterNoizeSD *n;
 
-        l_y = rand() % 50 + i * 48;
+        l_y = rand() % 50;
+        l_y += i * 48;
         l_h = rand() % 11 + 2;
         n = &noize[i];
         n->Start( l_y, l_h );
+    }
+
+    // invented name: one frame of the i-th band's burst
+    void Exec( int i )
+    {
+        ccRasterNoizeSD *n;
+
+        n = &noize[i];
+        n->Exec( i );
+    }
+    void MakePacket()
+    {
+        int i;
+
+        for ( i = 0; i < 8; i++ )
+        {
+            noize[i].MakePacket();
+        }
     }
 
     ccRasterNoizeSD noize[8];                    // 0x00
@@ -213,13 +233,10 @@ public:
             {
                 for ( i = 0; i < 8; i++ )
                 {
-                    noize[i].Exec( i );
+                    ccRasterNoizeSDM::Exec( i );
                 }
             }
-            for ( i = 0; i < 8; i++ )
-            {
-                noize[i].MakePacket();
-            }
+            ccRasterNoizeSDM::MakePacket();
         }
     }
 
@@ -388,6 +405,10 @@ public:
         execTime = 0;
         fadeTime = 0;
     }
+    // invented name: the layer the samples are drawn on. A pass-through
+    // accessor: only the load order of MakePacket's argument shows it, so the
+    // functions that expand Exec are MATCH-PENDING
+    ccLayer *Layer() { return layer; }
     // flag 1: drawing, for execTime frames if it is set; 2: fading out
     void Exec()
     {
@@ -396,7 +417,7 @@ public:
         switch ( flag )
         {
         case 1:
-            MakePacket( layer );
+            MakePacket( Layer() );
             if ( !( ccs->ctrl & 1 ) )
             {
                 if ( execTime )
@@ -434,7 +455,7 @@ public:
                 a = 0;
             }
             color = ( color & 0xffffff ) + ( a << 24 );
-            MakePacket( layer );
+            MakePacket( Layer() );
             break;
         }
     }

@@ -1,0 +1,3 @@
+# source/strdemo.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+Func_str0300__FP6ccTscb	1
