@@ -99,6 +99,13 @@ static inline void ccChangeTalk( ccEvMsgData *msg, char *name, int voice,
 }
 
 // invented name: fills one entry of an item list
+// invented name: the next line of a talk table, numbered by its entry
+static inline void ccChangeLine( ccEvMsgData *em, int n )
+{
+    em += n;
+    ccChangeTalk( em, em->name, 2, n );
+}
+
 static inline void ccSetItemData( ccItemList *il, int id, int category, int num )
 {
     il->category = category;
@@ -9219,13 +9226,185 @@ void ccMenuCtrl::PartyMenuT()
 ccMenuCtrl::PartyInMenuT
 ================
 */
-#ifdef NON_MATCHING // 00567660 PartyInMenuT__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 00567660 PartyInMenuT__10ccMenuCtrlFv OPEN: 351 of 507 words, referent form: matches with partyInMenuInfo declared unsized ([]) in menumsg.h
 void ccMenuCtrl::PartyInMenuT()
 {
-    char str[145];                           // sp+64
-    ccEvMsgData *em;                         // s1
-    ccMenuList *ml;                          // s0
-    // TODO
+    char str[145];
+    ccEvMsgData *em;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    em = ccGetEvTable( 2 );
+    switch ( proccess )
+    {
+    case 0:
+        ml->x = 9;
+        ml->my = 1;
+        ml->y = ml->my;
+        ml->dy = 0;
+        ml->index = 0;
+        ml->select = ml->index;
+        ml->disp = 7;
+        menuStatus = 1;
+        exceptionDisp = 1;
+        waitCount = 0;
+        faceNum = 2;
+        ccOpenTalk( &em[15], em[15].name, 2, 15 );
+        proccess++;
+        break;
+    case 1:
+        if ( ccMsg->Check( 1 ) )
+        {
+            if ( waitCount++ > 1 )
+            {
+                ccChangeLine( em, waitCount + 15 );
+                proccess++;
+            }
+            else
+            {
+                ccChangeLine( em, waitCount + 15 );
+            }
+        }
+        break;
+    case 2:
+        SelectScr( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            ccEvVoiceStop();
+            ccMsg->Close();
+            ccSeOn( 18 );
+            menuStatus = 3;
+            panelStatus = 3;
+            ml->index = ml->select;
+            proccess++;
+        }
+        break;
+    case 3:
+        if ( menuStatus == 0 )
+        {
+            exceptionDisp = 0;
+            proccess++;
+        }
+        break;
+    case 4:
+        menuStatus = 1;
+        ml->disp = 11;
+        ml->x = 6;
+        ml->y = 2;
+        ml->select = 0;
+        reverseHead = 2;
+        ExtractKanji( dialogDefault );
+        strcpy( str, ccKanjiStrSeparate( partyInMenuInfo[0], 0 ) );
+        strcat( str, ccGetSpcData( saveData, faceNum )->base.name );
+        strcat( str, ccKanjiStrSeparate( partyInMenuInfo[0], 1 ) );
+        ccOpenHelp( str, 0 );
+        menuWindow->InitCursol( 1 );
+        menuWindowPr->InitCursol( 1 );
+        proccess++;
+        break;
+    case 5:
+        Select( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            if ( ml->select == 1 )
+            {
+                ccSeOn( 20 );
+            }
+            else
+            {
+                ccMsg->Close();
+                ccSeOn( 18 );
+                menuStatus = 3;
+                proccess = 10;
+            }
+        }
+        break;
+    case 10:
+        if ( menuStatus == 0 )
+        {
+            ml->x = 9;
+            ccOpenHelp( ccKanjiStrSeparate( partyInMenuInfo[1], 0 ),
+                        ccKanjiStrSeparate( partyInMenuInfo[1], 1 ) );
+            waitCount = 0;
+            tscb = ccStartThread( (void (*)( void * ))ccThPartyAdd, 34, 4096 );
+            if ( tscb )
+            {
+                tscb->param[0] = 1;
+                tscb->SetParam( 1, faceNum );
+            }
+            proccess++;
+        }
+        break;
+    case 11:
+        if ( tscb )
+        {
+            if ( tscb->param[0] == 0 )
+            {
+                ccDeleteThread( tscb );
+                SetMenuFace( faceNum );
+                proccess++;
+            }
+            if ( waitCount < 30 )
+            {
+                waitCount++;
+            }
+        }
+        else
+        {
+            ccMsg->Close();
+            CloseMenu();
+        }
+        break;
+    case 12:
+        if ( waitCount == 30 )
+        {
+            ccMsg->Close();
+        }
+        else if ( waitCount > 40 )
+        {
+            ccOpenTalk( &em[19], em[19].name, 2, 19 );
+            proccess++;
+        }
+        waitCount++;
+        break;
+    case 13:
+        if ( ccMsg->Check( 1 ) )
+        {
+            bgStatus = 3;
+            if ( still == 1 )
+            {
+                ccWakeAllThread();
+                Disp();
+                ccBreathThread( 1 );
+                StillOff();
+            }
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 14:
+        if ( waitCount++ > 6 )
+        {
+            waitCount = 0;
+            panelStatus = 1;
+            proccess++;
+        }
+        break;
+    case 15:
+        if ( waitCount++ > 60 )
+        {
+            waitCount = 0;
+            panelStatus = 3;
+            proccess++;
+        }
+        break;
+    case 16:
+        if ( waitCount++ > 6 )
+        {
+            CloseMenu();
+        }
+        break;
+    }
 }
 #endif
 
