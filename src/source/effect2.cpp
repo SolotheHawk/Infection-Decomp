@@ -1621,14 +1621,32 @@ void ccIceUpheavalMngrElement::_SetupLevel4()
 ccTreeUpheavalMngrElement::ccTreeUpheavalMngrElement
 ================
 */
-#ifdef NON_MATCHING // 004ef920 __ct__25ccTreeUpheavalMngrElementFP7ccSkilli
 ccTreeUpheavalMngrElement::ccTreeUpheavalMngrElement( ccSkill *skillPtr, int level )
 {
-    float tposP[4];                          // sp+96
-    float tpos[4];                           // sp+80
-    // TODO
+    float tpos[4];
+    float tposP[4];
+
+    m_skillPtr = skillPtr;
+    m_level = level;
+    m_target = skillPtr->target;
+    sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    sceVu0CopyVector( tpos, skillPtr->tPos );
+    ccTransPosW2P( tposP, skillPtr->tPos );
+    sceVu0CopyVector( m_pos, tpos );
+    sceVu0CopyVector( m_sp, tpos );
+    m_bigTree = 0;
+    m_gpLeaf = 0;
+    m_anmRoots = 0;
+    switch ( level )
+    {
+    case 3:
+        _SetupLevel3();
+        break;
+    case 4:
+        _SetupLevel4();
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -1657,81 +1675,283 @@ ccTreeUpheavalMngrElement::~ccTreeUpheavalMngrElement()
 ccTreeUpheavalMngrElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004efd60 Main__25ccTreeUpheavalMngrElementFv
 void ccTreeUpheavalMngrElement::Main()
 {
-    // TODO
+    if ( ccSkillEntryCheck( m_skillPtr ) )
+    {
+        sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    }
+    if ( m_level == 3 )
+    {
+        _Level3();
+    }
+    else
+    {
+        _Level4();
+    }
 }
-#endif
 
 /*
 ================
 ccTreeUpheavalMngrElement::_Level3
 ================
 */
-#ifdef NON_MATCHING // 004efde0 _Level3__25ccTreeUpheavalMngrElementFv
 void ccTreeUpheavalMngrElement::_Level3()
 {
-    ccEffectElement *elm;                    // v0
-    // ccEffectElement *elm;                    // v0 (listed again: an inner block's local of the same name)
-    // ccEffectElement *elm;                    // v0 (listed again: an inner block's local of the same name)
-    int s;                                   // v0
-    int count;                               // s0
-    int level;                               // v0
-    // TODO
+    int level;
+    int count;
+    int s;
+
+    level = m_level; // the debug info records it; nothing reads it
+    count = m_count++;
+    if ( count == 35 || count == 37 || count == 39 || count == 41 )
+    {
+        ccEffectElement *elm;
+
+        s = ( count - 35 ) / 2 + 1;
+        elm = _EntryLevel4( s );
+        if ( elm )
+        {
+            elm->SetScale( 3.0f );
+        }
+    }
+    else if ( count == 55 || count == 57 || count == 59 || count == 61 )
+    {
+        ccEffectElement *elm;
+
+        s = ( count - 55 ) / 2 + 5;
+        elm = _EntryLevel4( s );
+        if ( elm )
+        {
+            elm->SetScale( 3.0f );
+        }
+    }
+    else if ( count == 75 || count == 77 || count == 79 || count == 81 )
+    {
+        ccEffectElement *elm;
+
+        s = ( count - 75 ) / 2 + 9;
+        elm = _EntryLevel4( s );
+        if ( elm )
+        {
+            elm->SetScale( 3.0f );
+        }
+    }
+    if ( count == 49 || count == 69 || count == 89 )
+    {
+        if ( ccSkillEntryCheck( m_skillPtr ) )
+        {
+            ccSkillElementDamage( m_skillPtr );
+        }
+        ccSeOn3DNote( 0x38, m_tPos, 0x43 );
+        if ( checkCameraShakeRange( m_tPos ) )
+        {
+            cameraShake( 0, 2, 10, 0 );
+        }
+    }
+    else if ( count == 111 )
+    {
+        m_delFlag = 1;
+    }
 }
-#endif
 
 /*
 ================
 ccTreeUpheavalMngrElement::_Level4
 ================
 */
-#ifdef NON_MATCHING // 004f0030 _Level4__25ccTreeUpheavalMngrElementFv
 void ccTreeUpheavalMngrElement::_Level4()
 {
-    int scaleEnd;                            // v0
-    int fadeEnd;                             // v0
-    int s;                                   // v0
-    int count;                               // s1
-    int level;                               // v0
-    // int scaleEnd;                            // v0 (listed again: an inner block's local of the same name)
-    // int fadeEnd;                             // v0 (listed again: an inner block's local of the same name)
-    int moveEnd;                             // s1
-    float spP[4];                            // sp+160
-    int WAIT;                                // v0
-    int STOP;                                // v0
-    int LIFTUP;                              // v0
-    int cnt;                                 // s3
-    float t;                                 // sp+208
-    float dirc[4];                           // sp+144
-    float scale[4];                          // sp+128
-    float pos[4];                            // sp+112
-    float offset[4];                         // sp+96
-    ccAnm *roots;                            // s3
-    ccClump *bigTree;                        // s1
-    ccAnimateObject *animate;                // s0
-    // TODO
+    ccAnimateObject *animate;
+    ccClump *bigTree;
+    ccAnm *roots;
+    float offset[4];
+    float pos[4];
+    float scale[4];
+    float dirc[4];
+    float t;
+    int count;
+    int level;
+
+    animate = &m_treeAnimate;
+    bigTree = m_bigTree;
+    roots = m_anmRoots;
+    sceVu0CopyVector( pos, animate->m_pos );
+    sceVu0CopyVector( dirc, animate->m_dirc );
+    sceVu0CopyVector( scale, animate->m_scale );
+    t = animate->m_transparency;
+    bigTree->SetMatrix_PosRotZYXScale( pos, dirc, scale );
+    bigTree->SetTransparency( t );
+    bigTree->Draw();
+    roots->Animate();
+    sceVu0ScaleVector( scale, scale, 0.5f );
+    roots->SetMatrix_PosRotZYXScale( pos, dirc, scale );
+    roots->SetLocalTp( t );
+    roots->Draw();
+    level = m_level; // the debug info records it; nothing reads it
+    switch ( m_proccess )
+    {
+    case 0:
+    {
+        int LIFTUP = 0; // the debug info records these; the bytes hold only their values
+        int STOP = 0;
+        int WAIT = 0;
+        int cnt;
+        int moveEnd;
+        float spP[4];
+        int fadeEnd;
+        int scaleEnd;
+
+        cnt = m_count++;
+        moveEnd = 0;
+        ccTransPosW2P( spP, m_sp );
+        sceVu0CopyVector( offset, m_treeOffset );
+        if ( cnt == 0 )
+        {
+            offset[2] = -500.0f;
+            animate->m_speed[0] = animate->m_speed[1] = animate->m_speed[2] = 45.0f;
+            ccSeOn3D( 0x38, m_tPos );
+            ccSeOn3D( 0x43, m_tPos );
+        }
+        else
+        {
+            offset[2] += 25.0f;
+            if ( offset[2] >= 0.0f )
+            {
+                offset[2] = 0.0f;
+                moveEnd = 1;
+            }
+        }
+        sceVu0AddVector( spP, spP, offset );
+        sceVu0CopyVector( m_treeOffset, offset );
+        ccTransPosP2W( animate->m_pos, spP );
+        fadeEnd = animate->AnimateFade();
+        scaleEnd = animate->AnimateScale();
+        if ( fadeEnd && scaleEnd )
+        {
+            if ( moveEnd )
+            {
+                m_gpLeaf->SetPause( 0 );
+                m_count = 0;
+                m_proccess++;
+            }
+        }
+        break;
+    }
+    case 1:
+    {
+        int s;
+
+        count = m_count++;
+        if ( count == 35 || count == 37 || count == 39 || count == 41 )
+        {
+            s = ( count - 35 ) / 2 + 1;
+            _EntryLevel4( s );
+        }
+        else if ( count == 55 || count == 57 || count == 59 || count == 61 )
+        {
+            s = ( count - 55 ) / 2 + 5;
+            _EntryLevel4( s );
+        }
+        else if ( count == 75 || count == 77 || count == 79 || count == 81 )
+        {
+            s = ( count - 75 ) / 2 + 9;
+            _EntryLevel4( s );
+        }
+        else if ( count == 95 || count == 97 || count == 99 || count == 101 )
+        {
+            s = ( count - 95 ) / 2 + 13;
+            _EntryLevel4( s );
+        }
+        if ( count == 49 || count == 69 || count == 89 || count == 109 )
+        {
+            if ( ccSkillEntryCheck( m_skillPtr ) )
+            {
+                ccSkillElementDamage( m_skillPtr );
+            }
+            ccSeOn3DNote( 0x38, m_tPos, 0x43 );
+            if ( checkCameraShakeRange( m_tPos ) )
+            {
+                cameraShake( 0, 2, 10, 0 );
+            }
+        }
+        if ( count == 131 )
+        {
+            animate->SetFade( 1.0f, 0.0f, 10.0f );
+            animate->SetScaleAnm( 5.0f, 0.0f, 10.0f );
+            m_proccess++;
+        }
+        break;
+    }
+    case 2:
+    {
+        int fadeEnd;
+        int scaleEnd;
+
+        fadeEnd = animate->AnimateFade();
+        scaleEnd = animate->AnimateScale();
+        if ( fadeEnd && scaleEnd )
+        {
+            m_delFlag = 1;
+        }
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
 ccTreeUpheavalMngrElement::_EntryLevel4
 ================
 */
-#ifdef NON_MATCHING // 004f0740 _EntryLevel4__25ccTreeUpheavalMngrElementFi
 ccEffectElement *ccTreeUpheavalMngrElement::_EntryLevel4( int s )
 {
-    short pillarDegTbl[16];                  // sp+112
-    float rr[4];                             // sp+96
-    float pp[4];                             // sp+80
-    float r;                                 // $f21
-    float d;                                 // $f20
-    ccEffectElement *eff;                    // v0
-    // TODO
+    ccEffectElement *eff;
+    float d;
+    float r;
+    float pp[4];
+    float rr[4];
+    short pillarDegTbl[16] = { 0x0000, (short)0x8000, 0x4000, (short)0xc000, 0x6000, (short)0xe000, 0x2000, (short)0xa000, (short)0xc000, 0x4000, 0x0000, (short)0x8000, 0x2000, (short)0xa000, 0x6000, (short)0xe000 };
+
+    eff = new ccTreeUpheavalElement( -1 );
+    if ( eff )
+    {
+        eff->m_life = 80;
+        if ( s < 5 )
+        {
+            r = 450.0f;
+        }
+        else if ( s < 9 )
+        {
+            r = 500.0f;
+        }
+        else if ( s < 13 )
+        {
+            r = 600.0f;
+        }
+        else
+        {
+            r = 700.0f;
+        }
+        d = DEG2RAD( pillarDegTbl[s - 1] );
+        ccTransPosW2P( pp, m_sp );
+        pp[0] += r * cosf( d );
+        pp[1] += r * sinf( d );
+        sceVu0CopyVector( eff->m_sp, pp );
+        ccTransPosP2W( pp, pp );
+        sceVu0CopyVector( eff->m_pos, pp );
+        sceVu0CopyVector( eff->m_sp, pp );
+        ccVu0ZeroVector( rr );
+        rr[2] = DEG2RAD( (short)( RAD2DEG( d ) + 32767 + 16385 ) );
+        sceVu0CopyVector( eff->m_dirc, rr );
+        if ( ccEffectElementManager::Instance()->Entry( eff ) == false )
+        {
+            delete eff;
+            eff = 0;
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
@@ -1748,18 +1968,36 @@ void ccTreeUpheavalMngrElement::_SetupLevel3()
 ccTreeUpheavalMngrElement::_SetupLevel4
 ================
 */
-#ifdef NON_MATCHING // 004f0a20 _SetupLevel4__25ccTreeUpheavalMngrElementFv
 void ccTreeUpheavalMngrElement::_SetupLevel4()
 {
-    ccParticleGenerator *gp;                 // s0
-    ccParticleForceFieldParam *ff;           // s1
-    ccParticleGeneratorParam *gen;           // s0
-    float gpos[4];                           // sp+80
-    ccAnimateObject *animate;                // s1
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc;
+    ccAnimateObject *animate;
+    float gpos[4];
+    ccParticleGeneratorParam *gen;
+    ccParticleForceFieldParam *ff;
+    ccParticleGenerator *gp;
+
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    animate = &m_treeAnimate;
+    m_bigTree = new ccClump;
+    m_bigTree->Init( (ccClumpChunk *)ccsc->GetChunk( "CMP_x407_1" ) );
+    m_bigTree->SetShadowSw( 0 );
+    animate->SetFade( 0.0f, 1.0f, 15.0f );
+    animate->SetScaleAnm( 0.0f, 5.0f, 15.0f );
+    sceVu0CopyVector( animate->m_pos, m_pos );
+    ccVu0ClearVector( m_treeOffset );
+    m_anmRoots = new ccAnm;
+    m_anmRoots->SetAnm( ccsc, "ANM_x403", 0 );
+    sceVu0CopyVector( gpos, m_pos );
+    gpos[2] += 400.0f;
+    gen = &effElementGeneratorTbl[7];
+    ff = &effElementFFTbl[15];
+    gp = new ccParticleGenerator( gen, ff, 0, 0, 0 );
+    ccSetGeneratorPos( gp, gpos );
+    m_gpLeaf = gp;
+    startParticleGenerator( gp );
+    gp->SetPause( 1 );
 }
-#endif
 
 /*
 ================
