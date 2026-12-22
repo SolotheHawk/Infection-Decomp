@@ -258,6 +258,31 @@ static inline void ccViewScreenClip( ccView *view, int *pos )
     sceVu0FTOI4Vector( pos, vec );
 }
 
+// invented name: a tag that counts qwc quadwords of data behind it
+static inline _sceDmaTag *ccSetCntTag( _sceDmaTag *tag, int qwc )
+{
+    *(u_long128 *)tag = 0;
+    tag->id = 0x20;
+    tag->qwc = qwc;
+    return tag;
+}
+
+// invented name: a tag pair the DMA interrupt calls func with data from (its first tag's next is 1); returns
+// the second tag
+static inline _sceDmaTag *ccSetFuncTag( ccDmaFuncTag *df, unsigned int func, void *data )
+{
+    *(u_long128 *)&df->dmaTag = 0;
+    df->dmaTag.id = 0x70;
+    df->dmaTag.qwc = 0;
+    *(u_long128 *)&df->dmaTag2 = 0;
+    df->dmaTag2.id = 0x20;
+    df->dmaTag2.qwc = 0;
+    df->dmaTag.next = (_sceDmaTag *)1;
+    df->dmaTag2.p[0] = func;
+    df->dmaTag2.p[1] = (unsigned int)data;
+    return &df->dmaTag2;
+}
+
 /*
 ================
 ccRasterNoize::MakePacket
@@ -595,30 +620,303 @@ static void iFuncBuffSampling1( bsPacket1 *pk1 )
 }
 #endif
 
+// the scratch-pad work of MakePacket
+struct S
+{   // size 0xb0
+    int wpos[4];                                 // 0x00
+    float spos[4];                               // 0x10
+    float m0[4][4];                              // 0x20
+    float v0[4];                                 // 0x60
+    float v1[4];                                 // 0x70
+    float v2[4];                                 // 0x80
+    float v3[4];                                 // 0x90
+    int i0[4];                                   // 0xa0
+};
+
+// invented name: ccView::GetScreenClip( float * ) as retail expands it here; the body belongs in sysview.h
+static inline void ccViewScreenClipF( ccView *view, float *pos )
+{
+    pos[0] = view->bboxClipMin[0];
+    pos[1] = view->bboxClipMin[1];
+    pos[2] = view->bboxClipMax[0];
+    pos[3] = view->bboxClipMax[1];
+}
+
 /*
 ================
 ccBufferSampling::MakePacket
 ================
 */
-#ifdef NON_MATCHING // 00106dd0 MakePacket__16ccBufferSamplingFP7ccLayer
+#ifdef NON_MATCHING // 00106dd0 MakePacket__16ccBufferSamplingFP7ccLayer OPEN: 244 of 1228 words, register: schedule and allocation of the scratch-pad pointer, the mask constants and the tag values
 void ccBufferSampling::MakePacket( ccLayer *layer )
 {
-    float h;                                 // $f21
-    float w;                                 // $f20
-    S *s;                                    // v0
-    ccBufferSamplingPacket0 *bs0;            // s1
-    bsPacket0 *pk0;                          // v0
-    int thw;                                 // t9
-    // float h;                                 // $f21 (listed again: an inner block's local of the same name)
-    // float w;                                 // $f20 (listed again: an inner block's local of the same name)
-    int ih;                                  // a1
-    int iw;                                  // t6
-    // S *s;                                    // v0 (listed again: an inner block's local of the same name)
-    ccBufferSamplingPacket2 *bs2;            // s2
-    ccBufferSamplingPacket1 *bs1;            // s1
-    bsPacket1 *pk1;                          // v0
-    ccView *view;                            // s0
-    // TODO
+    ccView *view;
+
+    view = layer->view;
+    if ( texuse )
+    {
+        bsPacket1 *pk1;
+
+        pk1 = (bsPacket1 *)ccDrawPacket::GetCheckWork( sizeof( bsPacket1 ), layer->packetCtrl.useGrp->grpRoot,
+                                                       ccDrawPacket::checkSize );
+        if ( pk1 )
+        {
+            ccBufferSamplingPacket1 *bs1;
+            ccBufferSamplingPacket2 *bs2;
+            int ih;
+            int iw;
+            S *s;
+            float w;
+            float h;
+            int thw;
+
+            _sceDmaTag *tag2 = ccSetCntTag( &pk1->bs2.nextTag, 19 );
+            layer->packetCtrl.AddPacketFront( &pk1->bs2.nextTag, tag2 );
+            _sceDmaTag *tag1 = ccSetCntTag( &pk1->bs1.nextTag, 22 );
+            layer->packetCtrl.AddPacketFront( &pk1->bs1.nextTag, tag1 );
+
+            s = (S *)ccSys->spadAdrs;
+            ccSys->spadAdrs += sizeof( S );
+            bs1 = &pk1->bs1;
+            bs2 = &pk1->bs2;
+            ccViewWindowPos( view, s->wpos );
+            ccViewScreenClipF( view, s->spos );
+
+            pk1->bs1.box[0].uv.U = pk1->bs1.box[2].uv.U = s->wpos[0];
+            pk1->bs1.box[1].uv.U = pk1->bs1.box[3].uv.U = s->wpos[2];
+            pk1->bs1.box[0].uv.V = pk1->bs1.box[1].uv.V = s->wpos[1];
+            pk1->bs1.box[2].uv.V = pk1->bs1.box[3].uv.V = s->wpos[3];
+            pk1->bs1.box[0].uvaddr = pk1->bs1.box[1].uvaddr = pk1->bs1.box[2].uvaddr = pk1->bs1.box[3].uvaddr = 3;
+            iw = ( 1 << tw ) << 4;
+            ih = ( 1 << th ) << 4;
+            pk1->bs1.box[0].xyz.Z = pk1->bs1.box[1].xyz.Z = pk1->bs1.box[2].xyz.Z = pk1->bs1.box[3].xyz.Z = 0xffffffff;
+            pk1->bs1.box[0].xyz.X = pk1->bs1.box[2].xyz.X = 8;
+            pk1->bs1.box[1].xyz.X = pk1->bs1.box[3].xyz.X = iw + 8;
+            pk1->bs1.box[0].xyz.Y = pk1->bs1.box[1].xyz.Y = 8;
+            pk1->bs1.box[2].xyz.Y = pk1->bs1.box[3].xyz.Y = ih + 8;
+            pk1->bs1.box[0].xyzaddr = pk1->bs1.box[1].xyzaddr = 0xd;
+            pk1->bs1.box[2].xyzaddr = pk1->bs1.box[3].xyzaddr = 5;
+
+            pk1->bs2.box[0].uv.U = pk1->bs2.box[2].uv.U = 0;
+            pk1->bs2.box[1].uv.U = pk1->bs2.box[3].uv.U = iw;
+            pk1->bs2.box[0].uv.V = pk1->bs2.box[1].uv.V = 0;
+            pk1->bs2.box[2].uv.V = pk1->bs2.box[3].uv.V = ih;
+            pk1->bs2.box[0].uvaddr = pk1->bs2.box[1].uvaddr = pk1->bs2.box[2].uvaddr = pk1->bs2.box[3].uvaddr = 3;
+
+            sceVu0UnitMatrix( s->m0 );
+            w = s->spos[2] - s->spos[0];
+            h = s->spos[3] - s->spos[1];
+            s->m0[0][0] = 8.0f * ( sx * w );
+            s->m0[1][1] = 8.0 * ( sy * h );
+            sceVu0RotMatrixZ( s->m0, s->m0, roll );
+            s->m0[3][0] = 8.0f * ( s->spos[2] + s->spos[0] ) + w * ox;
+            s->m0[3][1] = 8.0f * ( s->spos[3] + s->spos[1] ) + h * oy;
+            s->v0[0] = s->v2[0] = -1.0f - cx;
+            s->v1[0] = s->v3[0] = 1.0f - cx;
+            s->v0[1] = s->v1[1] = -1.0f - cy;
+            s->v2[1] = s->v3[1] = 1.0f - cy;
+            s->v0[2] = s->v1[2] = s->v2[2] = s->v3[2] = 0.0f;
+            s->v0[3] = s->v1[3] = s->v2[3] = s->v3[3] = 1.0f;
+            sceVu0ApplyMatrix( s->v0, s->m0, s->v0 );
+            sceVu0ApplyMatrix( s->v1, s->m0, s->v1 );
+            sceVu0ApplyMatrix( s->v2, s->m0, s->v2 );
+            sceVu0ApplyMatrix( s->v3, s->m0, s->v3 );
+            sceVu0FTOI0Vector( s->i0, s->v0 );
+            bs2->box[0].xyz.X = s->i0[0] - 8;
+            bs2->box[0].xyz.Y = s->i0[1] - 8;
+            sceVu0FTOI0Vector( s->i0, s->v1 );
+            bs2->box[1].xyz.X = s->i0[0] - 8;
+            bs2->box[1].xyz.Y = s->i0[1] - 8;
+            sceVu0FTOI0Vector( s->i0, s->v2 );
+            bs2->box[2].xyz.X = s->i0[0] - 8;
+            bs2->box[2].xyz.Y = s->i0[1] - 8;
+            sceVu0FTOI0Vector( s->i0, s->v3 );
+            bs2->box[3].xyz.X = s->i0[0] - 8;
+            bs2->box[3].xyz.Y = s->i0[1] - 8;
+            s->v0[0] = 0.0f;
+            s->v0[1] = 0.0f;
+            s->v0[2] = z;
+            s->v0[3] = 1.0f;
+            sceVu0ApplyMatrix( s->v0, view->view_screen, s->v0 );
+            s->v0[2] /= s->v0[3];
+            sceVu0FTOI4Vector( s->i0, s->v0 );
+            bs2->box[0].xyz.Z = bs2->box[1].xyz.Z = bs2->box[2].xyz.Z = bs2->box[3].xyz.Z = (unsigned int)s->i0[2];
+            ccSys->spadAdrs = (unsigned int)s;
+            bs2->box[0].xyzaddr = bs2->box[1].xyzaddr = 0xd;
+            bs2->box[2].xyzaddr = bs2->box[3].xyzaddr = 5;
+
+            thw = ( 1 << tw ) >> 6;
+            if ( !thw )
+            {
+                thw = 1;
+            }
+
+            bs1->nextTag.p[0] = 0x11000000;
+            bs1->nextTag.p[1] = bs1->nextTag.qwc | 0x50000000;
+            ( (unsigned long *)&bs1->giftag )[0] = SCE_GIF_SET_TAG( bs1->nextTag.qwc - 1, 1, 1,
+                                                                   SCE_GS_SET_PRIM( 4, 0, 1, 0, 0, 0, 1, 1, 0 ), 0, 1 );
+            ( (unsigned long *)&bs1->giftag )[1] = 14;
+            *(unsigned long *)&bs1->pabe = 0;
+            bs1->pabeaddr = 0x49;
+            *(unsigned long *)&bs1->fba1 = 1;
+            bs1->fba1addr = 0x4b;
+            *(unsigned long *)&bs1->texa = 0x7f | 1 << 15 | (unsigned long)0x81 << 32;
+            bs1->texaaddr = 0x3b;
+            *(unsigned long *)&bs1->texflush = page;
+            bs1->texflushaddr = 0x3f;
+            *(unsigned long *)&bs1->tex0 = SCE_GS_SET_TEX0( ccGetFrameBuffAdrs( page ), 8, 0, 9, 9, 0, 0, 0, 0, 0, 0,
+                                                            0 );
+            bs1->tex0addr = 7;
+            *(unsigned long *)&bs1->tex1 = 0x60;
+            bs1->tex1addr = 0x15;
+            *(unsigned long *)&bs1->clamp1 = 5;
+            bs1->clamp1addr = 9;
+            *(unsigned long *)&bs1->test = 0;
+            bs1->testaddr = 0x48;
+            *(unsigned long *)&bs1->rgbaq = 0x3f80000080808080UL;
+            bs1->rgbaqaddr = 1;
+            *(unsigned long *)&bs1->xyoffs = 16 | (unsigned long)16 << 32;
+            bs1->xyoffsaddr = 0x19;
+            *(unsigned long *)&bs1->scissor = SCE_GS_SET_SCISSOR( 0, ( 1 << tw ) - 1, 0, ( 1 << th ) - 1 );
+            bs1->scissoraddr = 0x41;
+            *(unsigned long *)&bs1->zbuf = (unsigned long)1 << 32;
+            bs1->zbufaddr = 0x4f;
+            *(unsigned long *)&bs1->frame1 = SCE_GS_SET_FRAME( tbp / 32, thw, psm, 0 );
+            bs1->frame1addr = 0x4d;
+
+            bs2->nextTag.p[0] = 0x11000000;
+            bs2->nextTag.p[1] = bs2->nextTag.qwc | 0x50000000;
+            ( (unsigned long *)&bs2->giftag )[0] = SCE_GIF_SET_TAG( bs2->nextTag.qwc - 1, 1, 1,
+                                                                   SCE_GS_SET_PRIM( 4, 0, 1, 0, 1, 0, 1, 0, 0 ), 0, 1 );
+            ( (unsigned long *)&bs2->giftag )[1] = 14;
+            *(unsigned long *)&bs2->fba1 = 1;
+            bs2->fba1addr = 0x4a;
+            *(unsigned long *)&bs2->texflush = 0;
+            bs2->texflushaddr = 0x3f;
+            *(unsigned long *)&bs2->tex0 = SCE_GS_SET_TEX0( tbp, thw, psm, tw, th, 0, 0, 0, 0, 0, 0, 0 );
+            bs2->tex0addr = 6;
+            *(unsigned long *)&bs2->tex1 = 0x60;
+            bs2->tex1addr = 0x14;
+            *(unsigned long *)&bs2->clamp1 = *(unsigned long *)&clamp;
+            bs2->clamp1addr = 8;
+            *(unsigned long *)&bs2->alpha1 = alphaBlendTbl[blend];
+            bs2->alpha1addr = 0x42;
+            *(unsigned long *)&bs2->test = 0x51001;
+            bs2->testaddr = 0x47;
+            *(unsigned long *)&bs2->rgbaq = color | (unsigned long)0x3f800000 << 32;
+            bs2->rgbaqaddr = 1;
+            *(unsigned long *)&bs2->zbuf = ccSys->zbuf_1 | (unsigned long)1 << 32;
+            bs2->zbufaddr = 0x4e;
+            *(unsigned long *)&bs2->frame1 = SCE_GS_SET_FRAME( ccGetFrameBuffAdrs( page ) / 32, 8, 0, 0 );
+            bs2->frame1addr = 0x7f;
+
+            _sceDmaTag *tail = ccSetFuncTag( &pk1->df, (unsigned int)iFuncBuffSampling1, pk1 );
+            layer->packetCtrl.AddPacketFront( &pk1->df.dmaTag, tail );
+        }
+    }
+    else
+    {
+        bsPacket0 *pk0;
+
+        pk0 = (bsPacket0 *)ccDrawPacket::GetCheckWork( sizeof( bsPacket0 ), layer->packetCtrl.useGrp->grpRoot,
+                                                       ccDrawPacket::checkSize );
+        if ( pk0 )
+        {
+            float w;
+            float h;
+            S *s;
+            ccBufferSamplingPacket0 *bs0;
+
+            _sceDmaTag *tag0 = ccSetCntTag( &pk0->bs0.nextTag, 20 );
+            layer->packetCtrl.AddPacketFront( &pk0->bs0.nextTag, tag0 );
+
+            s = (S *)ccSys->spadAdrs;
+            ccSys->spadAdrs += sizeof( S );
+            bs0 = &pk0->bs0;
+            ccViewWindowPos( view, s->wpos );
+            ccViewScreenClipF( view, s->spos );
+
+            pk0->bs0.box[0].uv.U = pk0->bs0.box[2].uv.U = s->wpos[0];
+            pk0->bs0.box[1].uv.U = pk0->bs0.box[3].uv.U = s->wpos[2];
+            pk0->bs0.box[0].uv.V = pk0->bs0.box[1].uv.V = s->wpos[1];
+            pk0->bs0.box[2].uv.V = pk0->bs0.box[3].uv.V = s->wpos[3];
+
+            sceVu0UnitMatrix( s->m0 );
+            w = s->spos[2] - s->spos[0];
+            h = s->spos[3] - s->spos[1];
+            s->m0[0][0] = 8.0f * ( sx * w );
+            s->m0[1][1] = 8.0 * ( sy * h );
+            sceVu0RotMatrixZ( s->m0, s->m0, roll );
+            s->m0[3][0] = 8.0f * ( s->spos[2] + s->spos[0] ) + w * ox;
+            s->m0[3][1] = 8.0f * ( s->spos[3] + s->spos[1] ) + h * oy;
+            s->v0[0] = s->v2[0] = -1.0f - cx;
+            s->v1[0] = s->v3[0] = 1.0f - cx;
+            s->v0[1] = s->v1[1] = -1.0f - cy;
+            s->v2[1] = s->v3[1] = 1.0f - cy;
+            s->v0[2] = s->v1[2] = s->v2[2] = s->v3[2] = 0.0f;
+            s->v0[3] = s->v1[3] = s->v2[3] = s->v3[3] = 1.0f;
+            sceVu0ApplyMatrix( s->v0, s->m0, s->v0 );
+            sceVu0ApplyMatrix( s->v1, s->m0, s->v1 );
+            sceVu0ApplyMatrix( s->v2, s->m0, s->v2 );
+            sceVu0ApplyMatrix( s->v3, s->m0, s->v3 );
+            sceVu0FTOI0Vector( s->i0, s->v0 );
+            bs0->box[0].xyz.X = s->i0[0] - 8;
+            bs0->box[0].xyz.Y = s->i0[1] - 8;
+            sceVu0FTOI0Vector( s->i0, s->v1 );
+            bs0->box[1].xyz.X = s->i0[0] - 8;
+            bs0->box[1].xyz.Y = s->i0[1] - 8;
+            sceVu0FTOI0Vector( s->i0, s->v2 );
+            bs0->box[2].xyz.X = s->i0[0] - 8;
+            bs0->box[2].xyz.Y = s->i0[1] - 8;
+            sceVu0FTOI0Vector( s->i0, s->v3 );
+            bs0->box[3].xyz.X = s->i0[0] - 8;
+            bs0->box[3].xyz.Y = s->i0[1] - 8;
+            s->v0[0] = 0.0f;
+            s->v0[1] = 0.0f;
+            s->v0[2] = z;
+            s->v0[3] = 1.0f;
+            sceVu0ApplyMatrix( s->v0, view->view_screen, s->v0 );
+            s->v0[2] /= s->v0[3];
+            sceVu0FTOI4Vector( s->i0, s->v0 );
+            bs0->box[0].xyz.Z = bs0->box[1].xyz.Z = bs0->box[2].xyz.Z = bs0->box[3].xyz.Z = (unsigned int)s->i0[2];
+            ccSys->spadAdrs = (unsigned int)s;
+
+            bs0->nextTag.p[0] = 0x11000000;
+            bs0->nextTag.p[1] = bs0->nextTag.qwc | 0x50000000;
+            ( (unsigned long *)&bs0->giftag )[0] = SCE_GIF_SET_TAG( bs0->nextTag.qwc - 1, 1, 1,
+                                                                   SCE_GS_SET_PRIM( 4, 0, 1, 0, 1, 0, 1, 0, 0 ), 0, 1 );
+            ( (unsigned long *)&bs0->giftag )[1] = 14;
+            *(unsigned long *)&bs0->texflush = page;
+            bs0->texflushaddr = 0x3f;
+            *(unsigned long *)&bs0->tex0 = SCE_GS_SET_TEX0( ccGetFrameBuffAdrs( page ), 8, 0, 9, 9, 0, 0, 0, 0, 0, 0,
+                                                            0 );
+            bs0->tex0addr = 6;
+            *(unsigned long *)&bs0->tex1 = 0x60;
+            bs0->tex1addr = 0x14;
+            *(unsigned long *)&bs0->clamp1 = *(unsigned long *)&clamp;
+            bs0->clamp1addr = 8;
+            *(unsigned long *)&bs0->alpha1 = alphaBlendTbl[blend];
+            bs0->alpha1addr = 0x42;
+            *(unsigned long *)&bs0->pabe = 0;
+            bs0->pabeaddr = 0x49;
+            *(unsigned long *)&bs0->texa = 0x7f | 1 << 15 | (unsigned long)0x81 << 32;
+            bs0->texaaddr = 0x3b;
+            *(unsigned long *)&bs0->rgbaq = color | (unsigned long)0x3f800000 << 32;
+            bs0->rgbaqaddr = 1;
+            *(unsigned long *)&bs0->fba1 = 1;
+            bs0->fba1addr = 0x4a;
+            *(unsigned long *)&bs0->zbuf = ccSys->zbuf_1 | (unsigned long)1 << 32;
+            bs0->zbufaddr = 0x4e;
+            *(unsigned long *)&bs0->test = 0x51001;
+            bs0->testaddr = 0x47;
+            bs0->box[0].uvaddr = bs0->box[1].uvaddr = bs0->box[2].uvaddr = bs0->box[3].uvaddr = 3;
+            bs0->box[0].xyzaddr = bs0->box[1].xyzaddr = 0xd;
+            bs0->box[2].xyzaddr = bs0->box[3].xyzaddr = 5;
+
+            _sceDmaTag *tail = ccSetFuncTag( &pk0->df, (unsigned int)iFuncBuffSampling0, pk0 );
+            layer->packetCtrl.AddPacketFront( &pk0->df.dmaTag, tail );
+        }
+    }
 }
 #endif
 
@@ -1030,31 +1328,6 @@ static void iFuncDrawBuffTrans( BuffTransPacket *pk )
 {
     *(unsigned long *)&pk->d0.vif0.gif0.tex0 = SCE_GS_SET_TEX0( ccGetFrameBuffAdrs( 1 ), 8, ccSys->fbuffType, 9, 9,
                                                                 0, 0, 0, 0, 0, 0, 0 );
-}
-
-// invented name: a tag that counts qwc quadwords of data behind it
-static inline _sceDmaTag *ccSetCntTag( _sceDmaTag *tag, int qwc )
-{
-    *(u_long128 *)tag = 0;
-    tag->id = 0x20;
-    tag->qwc = qwc;
-    return tag;
-}
-
-// invented name: a tag pair the DMA interrupt calls func with data from (its first tag's next is 1); returns
-// the second tag
-static inline _sceDmaTag *ccSetFuncTag( ccDmaFuncTag *df, unsigned int func, void *data )
-{
-    *(u_long128 *)&df->dmaTag = 0;
-    df->dmaTag.id = 0x70;
-    df->dmaTag.qwc = 0;
-    *(u_long128 *)&df->dmaTag2 = 0;
-    df->dmaTag2.id = 0x20;
-    df->dmaTag2.qwc = 0;
-    df->dmaTag.next = (_sceDmaTag *)1;
-    df->dmaTag2.p[0] = func;
-    df->dmaTag2.p[1] = (unsigned int)data;
-    return &df->dmaTag2;
 }
 
 /*
