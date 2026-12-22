@@ -462,23 +462,94 @@ void WORLD::Generate()
 }
 #endif
 
+// invented names: the two steps of the sky's texture scroll (WORLD::DrawBG). Retail converts both offsets and
+// promotes them before it tests the object's model, which takes two helpers
+static inline void ObjSetUV( ccObj *obj, int u, int v )
+{
+    if ( obj->model )
+    {
+        obj->model->SetUV( u, v, 0, 2 );
+    }
+}
+
+static inline void SetObjUV( ccObj *obj, float u, float v )
+{
+    unsigned short cu = ccFtoI12( u );
+    unsigned short cv = ccFtoI12( v );
+
+    ObjSetUV( obj, cu, cv );
+}
+
 /*
 ================
 WORLD::DrawBG
 ================
 */
-#ifdef NON_MATCHING // 005a7ef0 DrawBG__5WORLDFv
+#ifdef NON_MATCHING // 005a7ef0 DrawBG__5WORLDFv OPEN: 9 of 266 words, register: retail loads v into v1 and keeps the sky object in v0; ours loads v into a0 and the object in v1
 void WORLD::DrawBG()
 {
-    ccMaterial *mat;                         // v0
-    float rot[4];                            // sp+32
-    static float rot3[4];                           // 0x006588c0
-    static float v;                                 // 0x00378d14
-    static float rot2[4];                           // 0x006588b0
-    // (MW's init guard for a function static: compiler-made)
-    static float v2;                                // 0x00378d1c
-    // signed char init;                        // 0x00378d18 (listed again: an inner block's local of the same name)
-    // TODO
+    static float v = 0.0f;
+    static float v2 = 1.0f;
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    static float rot2[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    static float rot3[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    ccMaterial *mat;
+
+    BGPos[0] = ofs_x;
+    BGPos[1] = ofs_y;
+    BGPos[2] = 0.0f;
+    if ( isHacked == 2 )
+    {
+        mat = (ccMaterial *)bgccs->GetSubstAdrsF( BgMatName[fieldType].p[bgNum], 0 );
+        mat->v = ccFtoI12( v ) - mat->chunk->cropV;
+        v += 0.003f;
+        if ( v > 1.0f )
+        {
+            v -= 1.0f;
+        }
+    }
+    else
+    {
+        rot2[2] += 0.001f;
+        if ( rot2[2] > 3.14f )
+        {
+            rot2[2] = -3.14f;
+        }
+        rot3[2] -= 0.001f;
+        if ( rot3[2] < -3.14f )
+        {
+            rot3[2] = 3.14f;
+        }
+        mat = (ccMaterial *)bgccs->GetSubstAdrsF( BgMatName2[fieldType].p[bgNum], 0 );
+        mat->v = ccFtoI12( v ) - mat->chunk->cropV;
+        ccLayer::active = worldman->bgLayer[4];
+        BG[4]->SetMatrix_PosRotZYX( BGPos, rot );
+        BG[4]->Draw();
+        v -= 0.003f;
+        if ( v < 0.0f )
+        {
+            v += 1.0f;
+        }
+    }
+    ccLayer::active = worldman->bgLayer[0];
+    BG[0]->SetMatrix_PosRotZYX( BGPos, rot );
+    BG[0]->Draw();
+    ccLayer::active = worldman->bgLayer[1];
+    BG[1]->SetMatrix_PosRotZYX( BGPos, rot );
+    BG[1]->Draw();
+    ccLayer::active = worldman->bgLayer[2];
+    BG[2]->SetMatrix_PosRotZYX( BGPos, rot2 );
+    BG[2]->Draw();
+    if ( fieldType == 6 )
+    {
+        SetObjUV( (ccObj *)BG[5]->objTbl[0], v, 0.0f );
+        BG[5]->SetMatrix_PosRotZYX( BGPos, rot3 );
+        BG[5]->Draw();
+    }
+    ccLayer::active = worldman->bgLayer[3];
+    BG[3]->SetMatrix_PosRotZYX( BGPos, rot3 );
+    BG[3]->Draw();
+    ccLayer::active = worldman->bgLayer[0];
 }
 #endif
 
