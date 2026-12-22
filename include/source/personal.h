@@ -270,11 +270,42 @@ public:
     short nextID;                                // 0x08
     ccAISysMsg msgBuff[16];                      // 0x0c
     ccAISysMsg msgHistory[16];                   // 0x18c
+    // invented name: inline accessor (retail loads the time before it masks
+    // the delay added to it)
+    unsigned int GetTime() { return time; }
     ccAIEntry * entry[5];                        // 0x30c
     ccAI * entryAI[5];                           // 0x320
 
     // invented names: retail records no locals in the free functions that
     // walk the entry table, so the walk was a member's
+    // invented names: the entry lookups SendMessage expands (retail records no
+    // counter for them)
+    ccAI *GetEntryAI( int id )
+    {
+        int i;
+
+        for ( i = 0; i < 5; i++ )
+        {
+            if ( entry[i] && entry[i]->id == id )
+            {
+                return entryAI[i];
+            }
+        }
+        return 0;
+    }
+    int GetEntryIndex( int id )
+    {
+        int i;
+
+        for ( i = 0; i < 5; i++ )
+        {
+            if ( entry[i] && entry[i]->id == id )
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
     // the queued message of a kind (the name's upper half) for an entry
     ccAISysMsg *GetMessageByType( int type, unsigned short receiver )
     {

@@ -1481,9 +1481,70 @@ ccAISystem::SendMessage
 #ifdef NON_MATCHING // 0058c0b0 SendMessage__10ccAISystemFP10ccAISysMsg
 int ccAISystem::SendMessage( ccAISysMsg *m )
 {
-    int result;                              // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int result = 0;
+
+    if ( m->deliveryTime != time )
+    {
+        return -1;
+    }
+    if ( !GetEntryAI( m->sender ) )
+    {
+        m->name = -1;
+        m->state = 0;
+        return -1;
+    }
+    if ( m->priority )
+    {
+        if ( m->receiver == 0xffff )
+        {
+            for ( i = 0; i < 5; i++ )
+            {
+                if ( entry[i] && ccAISysMsgReceiveTop( entry[i], m ) )
+                {
+                    result = 1;
+                }
+            }
+        }
+        else if ( GetEntryAI( m->receiver ) )
+        {
+            if ( ccAISysMsgReceiveTop( entry[GetEntryIndex( m->receiver )], m ) )
+            {
+                result = 1;
+            }
+        }
+    }
+    else
+    {
+        if ( m->receiver == 0xffff )
+        {
+            for ( i = 0; i < 5; i++ )
+            {
+                if ( entry[i] && ccAISysMsgReceiveTail( entry[i], m ) )
+                {
+                    result = 1;
+                }
+            }
+        }
+        else if ( GetEntryAI( m->receiver ) )
+        {
+            if ( ccAISysMsgReceiveTail( entry[GetEntryIndex( m->receiver )], m ) )
+            {
+                result = 1;
+            }
+        }
+    }
+    if ( result )
+    {
+        msgHistory[historyTop] = *m;
+        if ( ++historyTop >= 16 )
+        {
+            historyTop = 0;
+        }
+    }
+    m->name = -1;
+    m->state = 0;
+    return result;
 }
 #endif
 
@@ -1747,7 +1808,7 @@ int ccAISysMsgSend( int name, short , unsigned short sender, unsigned short rece
         msg->sender = sender;
         msg->receiver = receiver;
         msg->priority = priority;
-        msg->deliveryTime = ccAISys->time + delayTime;
+        msg->deliveryTime = ccAISys->GetTime() + delayTime;
         return ccAISys->SendMessage( msg );
     }
     return -1;
@@ -1772,7 +1833,7 @@ int ccAISysMsgSendP( int name, short , unsigned short sender, unsigned short rec
         msg->sender = sender;
         msg->receiver = receiver;
         msg->priority = priority;
-        msg->deliveryTime = ccAISys->time + delayTime;
+        msg->deliveryTime = ccAISys->GetTime() + delayTime;
         return ccAISys->SendMessage( msg );
     }
     return -1;
@@ -2418,7 +2479,7 @@ void ccAI::ChatMessageDamage( int dmg )
             }
         }
     }
-    if ( bp->HP - dmg < bp->maxHP / 3 && !( CheckSkillMask() & 4 ) )
+    if ( bp->maxHP / 3 > bp->HP - dmg && !( CheckSkillMask() & 4 ) )
     {
         if ( !ccAISys->GetMessageByType( 0x10000, sysMsg.id ) )
         {
