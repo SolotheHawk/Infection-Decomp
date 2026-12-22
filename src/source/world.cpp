@@ -19,6 +19,9 @@
 #include "source/camera.h"
 #include "source/calc.h"
 #include "system/libhit.h"
+#include "source/player.h"
+#include "source/sndlib.h"
+#include "source/effect.h"
 #include <math.h>
 
 /*
@@ -1987,26 +1990,65 @@ void WORLD::SetHackFlag( int f )
 WORLD::DrawSteam
 ================
 */
-#ifdef NON_MATCHING // 005ad600 DrawSteam__5WORLDFi
 void WORLD::DrawSteam( int flag )
 {
-    int y;                                   // v0
-    int x;                                   // s1
-    float pos2[4];                           // sp+64
-    int cnt;                                 // s2
-    int size;                                // s1
-    int i;                                   // s0
-    static int sleep;                               // 0x00378d64
-    static int num;                                 // 0x00378d6c
-    static int life;                                // 0x00378d5c
-    static float pos[4];                            // 0x00730580
-    static float step;                              // 0x00378d70
-    // (MW's init guard for a function static: compiler-made)
-    // signed char init;                        // 0x00378d68 (listed again: an inner block's local of the same name)
-    // signed char init;                        // 0x00378d60 (listed again: an inner block's local of the same name)
-    // TODO
+    static int life = 0;
+    static int sleep = 0;
+    static int num;
+    static float step = 0.5f;
+    static float pos[4];
+    int i;
+    int size;
+    int cnt;
+    float pos2[4];
+    int x;
+    int y;
+
+    if ( !flag )
+    {
+        sleep = 0;
+        step = 0.5f;
+        num = 0;
+        return;
+    }
+    if ( !sleep )
+    {
+        if ( !num )
+        {
+            x = fieldrand( 2000 ) - 1000;
+            y = fieldrand( 2000 ) - 1000;
+            pos[0] = x;
+            pos[1] = y;
+            ccTransPosP2W( pos, pos );
+            pos[2] = 20.0f + GetHeight( pos[0], pos[1] );
+            pos[3] = 1.0f;
+            ccSeOn3D( 43, pos );
+        }
+        sleep = fieldrand( 4 ) + 3;
+        cnt = fieldrand( 5 ) + 2;
+        for ( i = 0; i < cnt; i++ )
+        {
+            pos2[0] = fieldrand( 50 );
+            pos2[0] /= 100.0f;
+            pos2[1] = fieldrand( 50 );
+            pos2[1] /= 100.0f;
+            pos2[2] = fieldrand( 10 ) + 10;
+            pos2[3] = 1.0f;
+            size = fieldrand( 5 ) + 3;
+            life = fieldrand( 3 ) + 1;
+            life *= 10;
+            effSmoke( pos, pos2, size, life, 109, 512, 32 );
+        }
+        num++;
+        if ( num == 8 )
+        {
+            sleep = fieldrand( 6 ) + 4;
+            sleep *= 30;
+            num = 0;
+        }
+    }
+    sleep--;
 }
-#endif
 
 /*
 ================
