@@ -1386,21 +1386,76 @@ void WORLD::SetCover()
 WORLD::SetDungeonEnter
 ================
 */
-#ifdef NON_MATCHING // 005abd20 SetDungeonEnter__5WORLDFiP13FOBJECT_TABLE
 void WORLD::SetDungeonEnter( int index, FOBJECT_TABLE *tbl )
 {
-    ccDummyPosRotChunk *dmy;                 // v0
-    float in1[4];                            // sp+176
-    float in0[4];                            // sp+160
-    float dist;                              // sp+192
-    float dpos[4];                           // sp+144
-    int y;                                   // s1
-    int x;                                   // s0
-    int i;                                   // s5
-    FOBJECT2 *fp;                            // v0
-    // TODO
+    FOBJECT2 *fp;
+    int i;
+    int x;
+    int y;
+    float dpos[4];
+    float dist;
+    ccDummyPosRotChunk *dmy;
+
+    for ( i = 0; i <= 0; i++ )
+    {
+        while ( 1 )
+        {
+            x = fieldrand( 40 - tbl->p->w );
+            y = fieldrand( 40 - tbl->p->h );
+            if ( field->CheckMount( x, y, x + tbl->p->w, y + tbl->p->h ) ||
+                 field->CheckArea( x, y, x + tbl->p->w, y + tbl->p->h ) )
+            {
+                continue;
+            }
+            if ( game->field )
+            {
+                dpos[0] = 1200.0f * x + 1200.0f * tbl->p->w / 2.0f;
+                dpos[1] = 1200.0f * y + 1200.0f * tbl->p->h / 2.0f;
+                dpos[2] = 0.0f;
+                dpos[3] = 0.0f;
+                dist = ccGetDist( worldman->fieldStartPos, dpos );
+                if ( worldman->eventAreaNumber != 14 )
+                {
+                    if ( dist < 8000.0f )
+                    {
+                        continue;
+                    }
+                }
+                else if ( !( dist < 8000.0f ) )
+                {
+                    continue;
+                }
+            }
+            break;
+        }
+        if ( tbl->p->flat & 2 )
+        {
+            field->Flat( x, y, tbl->p->w * 3, tbl->p->h * 3 );
+            field->Hide( x, y, tbl->p->w, tbl->p->h );
+        }
+        fp = new FOBJECT2;
+        fp->type = 0;
+        fp->SetPosition2( x, y, tbl->p->w, tbl->p->h, field, ccs, tbl->p->clumpname, tbl->p->anmname );
+        fp->wp[2] = 0.0f;
+        dx[index] = fp->mx;
+        dy[index] = fp->my;
+        worldman->dungeonPos[i][0] = fp->wp[0];
+        worldman->dungeonPos[i][1] = fp->wp[1];
+        worldman->dungeonPos[i][2] = 0.0f;
+        float in0[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+        float in1[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+        dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_inpoint0" );
+        sceVu0AddVector( in0, in0, dmy->pos );
+        sceVu0AddVector( in0, in0, fp->wp );
+        dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_inpoint1" );
+        sceVu0AddVector( in1, in1, dmy->pos );
+        sceVu0AddVector( in1, in1, fp->wp );
+        worldman->SetDungeonMarkerPoint( in0, in1 );
+        fp->HitEnable();
+        fobj2[KeyObjNum] = fp;
+        KeyObjNum++;
+    }
 }
-#endif
 
 /*
 ================
