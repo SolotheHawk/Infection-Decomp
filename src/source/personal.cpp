@@ -10,6 +10,8 @@
 #include "system/font.h"
 #include "source/calc.h"
 #include "source/enemy.h"
+#include "source/camera.h"
+#include "system/libhit.h"
 #include "source/skill.h"
 #include "source/gamectrl.h"
 #include "source/party.h"
@@ -22,7 +24,17 @@
 #include <math.h>
 #include "source/player.h"
 
-struct S;
+// scratchpad work areas
+struct S
+{
+    float dist;
+    float distm;
+    sceVu0FVECTOR posP0;
+    sceVu0FVECTOR posP1;
+    sceVu0FVECTOR posW0;
+    sceVu0FVECTOR posW1;
+    sceVu0FVECTOR posWS;
+};
 struct SP;
 
 /*
@@ -963,15 +975,96 @@ ccAI::CountTargetInArea
 ================
 */
 #ifdef NON_MATCHING // 00587060 CountTargetInArea__4ccAIFif
-int ccAI::CountTargetInArea( int targetType, float range )
+int ccAI::CountTargetInArea( int mask, float range )
 {
-    int result;                              // s1
-    float zOfst;                             // sp+112
-    ccCondition *cp;                         // v0
-    ccEntryObj *cmndE;                       // s0
-    ccChar *cmnd;                            // v0
-    S *s;                                    // v0
-    // TODO
+    float zOfst = 0.8f;
+    ccCondition *cp;
+    ccChar *cmnd;
+    ccEntryObj *cmndE;
+    int result;
+    S *s;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    result = 0;
+    sceVu0CopyVector( s->posP0, bodyPtr->posP );
+    sceVu0CopyVector( s->posW0, bodyPtr->pos );
+    s->posW0[2] += zOfst * bodyPtr->GetBaseParam()->height;
+    cp = &bodyPtr->condition;
+    if ( cp->charm )
+    {
+        if ( mask & 6 )
+        {
+            mask = 224;
+        }
+        else if ( mask & 0xe0 )
+        {
+            mask = 6;
+        }
+    }
+    if ( cp->confusion )
+    {
+        mask = 230;
+    }
+    if ( mask & 6 && cmndPcRoot )
+    {
+        for ( cmnd = cmndPcRoot; cmnd; cmnd = cmnd->cmndLink )
+        {
+            if ( mask & cmnd->base->type && cmnd != bodyPtr && !cmnd->condition.dead )
+            {
+                if ( game->area == 2 )
+                {
+                    sceVu0CopyVector( s->posWS, s->posW0 );
+                    sceVu0CopyVector( s->posW1, cmnd->pos );
+                    s->posW1[2] += zOfst * bodyPtr->GetBaseParam()->height;
+                    if ( ccHitCheckLM( s->posWS, s->posW1, 8 ) != -1.0f )
+                    {
+                        continue;
+                    }
+                }
+                sceVu0CopyVector( s->posP1, cmnd->posP );
+                sceVu0SubVector( s->posP1, s->posP1, s->posP0 );
+                s->posP1[2] = 0.0f;
+                s->posP1[3] = 1.0f;
+                s->dist = sqrtf( sceVu0InnerProduct( s->posP1, s->posP1 ) );
+                if ( s->dist <= range )
+                {
+                    result++;
+                }
+            }
+        }
+    }
+    if ( mask & 0xe0 && g_entCtrl->enNum )
+    {
+        for ( cmndE = g_entCtrl->enHead; cmndE; cmndE = cmndE->next )
+        {
+            if ( mask & cmndE->base->type && cmndE != bodyPtr && cmndE->condition.dead < 2 )
+            {
+                if ( game->area == 2 )
+                {
+                    sceVu0CopyVector( s->posWS, s->posW0 );
+                    sceVu0CopyVector( s->posW1, cmndE->pos );
+                    s->posW1[2] += zOfst * bodyPtr->GetBaseParam()->height;
+                    if ( ccHitCheckLM( s->posWS, s->posW1, 8 ) != -1.0f )
+                    {
+                        continue;
+                    }
+                }
+                sceVu0CopyVector( s->posP1, cmndE->pos );
+                ccTransPosW2P( s->posP1, s->posP1 );
+                sceVu0SubVector( s->posP1, s->posP1, s->posP0 );
+                s->posP1[2] = 0.0f;
+                s->posP1[3] = 1.0f;
+                s->dist = sqrtf( sceVu0InnerProduct( s->posP1, s->posP1 ) );
+                if ( s->dist <= range )
+                {
+                    result++;
+                }
+            }
+        }
+    }
+    ccSys->spadAdrs = (unsigned int)s;
+    return result;
 }
 #endif
 
