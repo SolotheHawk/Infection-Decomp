@@ -12,6 +12,7 @@
 
 #include "source/roottown.h"
 #include "system/libcc3d.h"
+#include "system/sprite.h"
 
 class ccAnm;
 class ccTexChunk;
@@ -58,5 +59,13 @@ extern char *watername[4];
 extern char *wateranmname[4];
 extern LIGHT_INFO town00Light[6];
 extern ICONPOS RT01ICONPOS[6];
+
+// invented name: the centre a sprite turns about, in the family of sprite.h's SetSprite* (retail loads the sprite
+// once for the two stores, in the root towns' map drawing)
+static inline void SetSpriteCenter( ccSprite *s, float x, float y )
+{
+    s->cx = x;
+    s->cy = y;
+}
 
 #endif // TOWN01_H
