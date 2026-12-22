@@ -338,14 +338,63 @@ void CalcObjectVertexColor( float *amb, ccStream *, ccObj *obj, ccDistantLight *
 WORLD::SetRainEffect
 ================
 */
-#ifdef NON_MATCHING // 005a4840 SetRainEffect__5WORLDFv
 void WORLD::SetRainEffect()
 {
-    int j;                                   // v1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int j;
+
+    for ( i = 0; i < 50; i++ )
+    {
+        j = fieldrand( 4000 ) / 1000;
+        switch ( j )
+        {
+        case 0:
+            if ( worldman->GetWeather() == 2 )
+            {
+                rain[i].eff = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sfp8rai1" ), 1 );
+            }
+            else
+            {
+                rain[i].eff = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sfp8rai7" ), 1 );
+            }
+            break;
+        case 1:
+            if ( worldman->GetWeather() == 2 )
+            {
+                rain[i].eff = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sfp8rai2" ), 1 );
+            }
+            else
+            {
+                rain[i].eff = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sfp8rai8" ), 1 );
+            }
+            break;
+        case 2:
+            if ( worldman->GetWeather() == 2 )
+            {
+                rain[i].eff = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sfp8rai3" ), 1 );
+            }
+            else
+            {
+                rain[i].eff = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sfp8rai9" ), 1 );
+            }
+            break;
+        case 3:
+            if ( worldman->GetWeather() == 2 )
+            {
+                rain[i].eff = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sfp8rai4" ), 1 );
+            }
+            else
+            {
+                rain[i].eff = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sfp8rai10" ), 1 );
+            }
+            break;
+        }
+        rain[i].mark = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sfp8rai6" ), 1 );
+        rain[i].state = 0;
+        rain[i].anum = fieldrand( 20 );
+        rain[i].flag = 0;
+    }
 }
-#endif
 
 /*
 ================
