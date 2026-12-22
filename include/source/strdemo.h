@@ -10,8 +10,15 @@
 
 #include "system/syslayer.h"
 #include "system/libcc3d.h"
+#include "system/libccs2.h"
 #include "system/fade.h"
+#include "system/sprite.h"
+#include "system/system.h"
+#include "system/sysview.h"
+#include "system/thread.h"
 #include "sdk/sce.h"
+#include "sdk/libvu0.h"
+#include <stdlib.h>
 
 class ccStream;
 class ccLayer;
@@ -35,20 +42,25 @@ struct ccObjPartParam0580;
 class ccObj;
 class ccMask;
 
-struct ccStrEffectCtrl
-{   // size 0x20
-    ccStream *ccs;                               // 0x00
-    ccLayer *layer;                              // 0x04
-    ccRasterNoizeSDM_sc *rn;                     // 0x08
-    ccScFade_sc *fd;                             // 0x0c
-    ccBufferSampling_sc *bs;                     // 0x10
-    ccBufferReverce_sc *br;                      // 0x14
-    ccBufferShade_sc *sd;                        // 0x18
-    BossSkillName *bsn;                          // 0x1c
-};
 
+// a node of a ring of parts, linked to itself while it is in none
 struct ccPartList
 {   // size 0x8
+    ccPartList() { back = this; next = this; }
+    ~ccPartList()
+    {
+        back->next = next;
+        next->back = back;
+    }
+    // invented name: links a part in behind this node
+    void Add( ccPartList *part )
+    {
+        part->next = next;
+        part->back = this;
+        next->back = part;
+        next = part;
+    }
+
     ccPartList *back;                            // 0x00
     ccPartList *next;                            // 0x04
 };
@@ -56,6 +68,23 @@ struct ccPartList
 class ccBufferReverce_sc : public ccBufferReverce
 {   // size 0xc
 public:
+    // the constructors and the per-frame steps of the effects below are inline
+    // (retail has no copy of them); their names are invented
+    ccBufferReverce_sc( ccStream *l_ccs, ccLayer *l_layer )
+    {
+        ccs = l_ccs;
+        layer = l_layer;
+        flag = 0;
+    }
+    void Exec()
+    {
+        if ( flag )
+        {
+            ccLayer::active = layer;
+            MakePacket();
+        }
+    }
+
     ccStream *ccs;                               // 0x00
     ccLayer *layer;                              // 0x04
     unsigned char flag;                          // 0x08
@@ -64,6 +93,54 @@ public:
 class ccRasterNoizeSD : public ccRasterNoize
 {   // size 0x64
 public:
+    ccRasterNoizeSD() {}
+    void Init( ccLayer *l_layer )
+    {
+        ccRasterNoize::Init( l_layer );
+        moveY = 0;
+        offsY = 0;
+        posY = 0;
+    }
+    // invented name: starts a new burst l_h lines high at line l_y
+    void Start( int l_y, int l_h )
+    {
+        offsY = 0;
+        posY = l_y;
+        moveY = rand() % 32 - 16;
+        time = rand() % 15 + 5;
+        SetYH( l_y, l_h );
+    }
+    // invented name: a new burst at a random height in the i-th band
+    void Restart( int i )
+    {
+        int l_y;
+        int l_h;
+
+        l_y = rand() % 50 + i * 48;
+        l_h = rand() % 11 + 2;
+        Start( l_y, l_h );
+    }
+    // invented name: one frame of the burst, restarted as its time runs out
+    void Exec( int i )
+    {
+        SetNoize( 20 );
+        offsY += moveY;
+        SetY( posY + ( offsY >> 4 ) );
+        if ( CountDown() )
+        {
+            Restart( i );
+        }
+    }
+    // invented name: one frame off the burst's time
+    int CountDown()
+    {
+        if ( --time <= 0 )
+        {
+            return 1;
+        }
+        return 0;
+    }
+
     int moveY;                                   // 0x54
     int offsY;                                   // 0x58
     int posY;                                    // 0x5c
@@ -72,12 +149,80 @@ public:
 
 struct ccRasterNoizeSDM
 {   // size 0x320
+    ccRasterNoizeSDM( ccLayer *l_layer )
+    {
+        int i;
+
+        for ( i = 0; i < 8; i++ )
+        {
+            noize[i].Init( l_layer );
+        }
+    }
+    void SetTex( unsigned int fx, unsigned int fy )
+    {
+        int i;
+
+        for ( i = 0; i < 8; i++ )
+        {
+            noize[i].SetTex( fx, fy );
+        }
+    }
+    // invented name: starts a new burst in the i-th band of the screen
+    void Start( int i )
+    {
+        int l_y;
+        int l_h;
+        ccRasterNoizeSD *n;
+
+        l_y = rand() % 50 + i * 48;
+        l_h = rand() % 11 + 2;
+        n = &noize[i];
+        n->Start( l_y, l_h );
+    }
+
     ccRasterNoizeSD noize[8];                    // 0x00
 };
 
 class ccRasterNoizeSDM_sc : public ccRasterNoizeSDM
 {   // size 0x328
 public:
+    ccRasterNoizeSDM_sc( ccStream *l_ccs, ccLayer *l_layer ) : ccRasterNoizeSDM( l_layer )
+    {
+        ccs = l_ccs;
+        flag = 0;
+        SetTex( 0x380, 0 );
+    }
+    void Start()
+    {
+        int i;
+
+        for ( i = 0; i < 8; i++ )
+        {
+            ccRasterNoizeSDM::Start( i );
+        }
+        flag = 1;
+    }
+    void Stop() { flag = 0; }
+    void Exec()
+    {
+        int i;
+
+        if ( flag )
+        {
+            if ( !( ccs->ctrl & 1 ) )
+            {
+                for ( i = 0; i < 8; i++ )
+                {
+                    noize[i].Exec( i );
+                }
+            }
+            for ( i = 0; i < 8; i++ )
+            {
+                noize[i].MakePacket();
+            }
+        }
+    }
+
     ccStream *ccs;                               // 0x320
     unsigned char flag;                          // 0x324
 };
@@ -85,8 +230,6 @@ public:
 class ccStrPart : public ccPartList
 {   // size 0xc
 public:
-
-
     virtual ~ccStrPart();
     virtual int Ctrl();
 };
@@ -94,7 +237,19 @@ public:
 class ccEffPart0580 : public ccStrPart
 {   // size 0xd0
 public:
-    virtual ~ccEffPart0580();
+    ccEffPart0580()
+    {
+        ccVu0ClearVector( pos );
+        ccVu0ClearVector( spd );
+        ccVu0ZeroVector( acl );
+        patNum = patNow = 0;
+        xscale = 1.0f;
+        yscale = 1.0f;
+        tr = 1.0f;
+        xscaleSpd = 0.0f;
+        yscaleSpd = 0.0f;
+        trSpd = 0.0f;
+    }
     virtual int Ctrl();
     void Create( ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord, ccEffPartParam0580 *param );
 
@@ -115,6 +270,51 @@ public:
 class ccScFade_sc : public ccScFade
 {   // size 0xa8
 public:
+    ccScFade_sc( ccStream *l_ccs, ccLayer *l_layer )
+    {
+        ccs = l_ccs;
+        layer = l_layer;
+        flag = 0;
+        fdpn = -1;
+    }
+    void Delete()
+    {
+        if ( fdpn != -1 )
+        {
+            DeleteFade( fdpn );
+            fdpn = -1;
+        }
+        flag = 0;
+    }
+    // a fade over the layer's view
+    void Entry( int t, int c0, int c1 )
+    {
+        float x;
+        float y;
+        float w;
+        float h;
+
+        flag = 1;
+        x = layer->view->x;
+        y = layer->view->y;
+        w = layer->view->w;
+        h = layer->view->h;
+        fdpn = EntryFade( t ? t : 1, c0, c1, x, y, w, h );
+    }
+    void Fade( int t, int c0, int c1 )
+    {
+        Delete();
+        Entry( t, c0, c1 );
+    }
+    void Exec()
+    {
+        if ( flag )
+        {
+            ccLayer::active = layer;
+            SendPacket();
+        }
+    }
+
     ccStream *ccs;                               // 0x98
     ccLayer *layer;                              // 0x9c
     unsigned char flag;                          // 0xa0
@@ -161,6 +361,83 @@ struct ccStrMsg
 class ccBufferSampling_sc : public ccBufferSampling
 {   // size 0x50
 public:
+    ccBufferSampling_sc( ccStream *l_ccs, ccLayer *l_layer )
+    {
+        ccs = l_ccs;
+        layer = l_layer;
+        flag = 0;
+        execTime = 0;
+        fadeTime = 0;
+        fadeAlpha0 = 0;
+        fadeAlpha1 = 0;
+    }
+    // a lasting reflection of the screen
+    void Reflex( float scale, unsigned int abgr )
+    {
+        SetReflex( scale, 0.0f, abgr );
+        flag = 1;
+        execTime = 0;
+        fadeTime = 0;
+        fadeAlpha0 = 0;
+        fadeAlpha1 = 0;
+    }
+    void Stop()
+    {
+        flag = 0;
+        execTime = 0;
+        fadeTime = 0;
+    }
+    // flag 1: drawing, for execTime frames if it is set; 2: fading out
+    void Exec()
+    {
+        int a;
+
+        switch ( flag )
+        {
+        case 1:
+            MakePacket( layer );
+            if ( !( ccs->ctrl & 1 ) )
+            {
+                if ( execTime )
+                {
+                    execTime--;
+                    if ( execTime == 0 )
+                    {
+                        flag = 2;
+                    }
+                }
+            }
+            break;
+        case 2:
+            if ( !( ccs->ctrl & 1 ) )
+            {
+                fadeTime--;
+                if ( fadeTime == 0 )
+                {
+                    flag = 0;
+                    execTime = 0;
+                    fadeTime = 0;
+                    if ( fadeAlpha0 )
+                    {
+                        flag = 1;
+                    }
+                }
+            }
+            a = fadeAlpha0 + ( ( fadeTime * fadeAlpha1 ) >> 12 );
+            if ( a > 255 )
+            {
+                a = 255;
+            }
+            if ( a < 0 )
+            {
+                a = 0;
+            }
+            color = ( color & 0xffffff ) + ( a << 24 );
+            MakePacket( layer );
+            break;
+        }
+    }
+
     ccStream *ccs;                               // 0x38
     ccLayer *layer;                              // 0x3c
     int execTime;                                // 0x40
@@ -173,7 +450,6 @@ public:
 class ccObjPart0580 : public ccStrPart
 {   // size 0x120
 public:
-    virtual ~ccObjPart0580();
     virtual int Ctrl();
 
     ccObj obj __attribute__( ( aligned( 8 ) ) ); // 0x10
@@ -238,7 +514,6 @@ struct BossSkillNameTbl
 class ccObjPartCreate0580 : public ccPartCreate
 {   // size 0x44
 public:
-    virtual ~ccObjPartCreate0580();
     virtual int Ctrl();
 
     ccStrPartGrp *grp;                           // 0x30
@@ -291,6 +566,33 @@ struct ccObjPartParam0580
 
 struct ccBufferShade_sc
 {   // size 0xf8
+    ccBufferShade_sc( ccStream *l_ccs, ccLayer *l_layer )
+    {
+        ccs = l_ccs;
+        layer = l_layer;
+        flag = 0;
+        alphaFadeTime = 0;
+    }
+    // draws the first flag buffers, their alpha stepping to alphaFadeEnd
+    void Exec()
+    {
+        int i;
+
+        if ( alphaFadeTime )
+        {
+            alpha = alphaFadeEnd + ( ( alphaFadeAdd * alphaFadeTime ) >> 16 );
+            for ( i = flag - 1; i >= 0; i-- )
+            {
+                bs[i].color = ( alpha << 24 ) + ( bs[i].color & 0xffffff );
+            }
+            alphaFadeTime--;
+        }
+        for ( i = flag - 1; i >= 0; i-- )
+        {
+            bs[i].MakePacket( layer );
+        }
+    }
+
     ccBufferSampling bs[4];                      // 0x00
     ccStream *ccs;                               // 0xe0
     ccLayer *layer;                              // 0xe4
@@ -303,6 +605,27 @@ struct ccBufferShade_sc
 
 struct BossSkillName
 {   // size 0xc
+    ~BossSkillName()
+    {
+        delete mask;
+        delete layer;
+    }
+    // draws the name, the index-th line of 256 by 20 texels
+    void Exec()
+    {
+        if ( mask )
+        {
+            mask->SendPacket();
+            SetSpriteTransp( mask, 1.0f );
+            SetSpriteUV( mask, 0, index * 20 );
+            SetSpriteDrawSize( mask, 256.0f, 20.0f );
+            SetSpriteSrcSize( mask, 256, 20 );
+            SetSpritePos( mask, 128.0f, 10.0f );
+            mask->MakePacket( 0, 1 );
+            mask->SendPacket();
+        }
+    }
+
     ccMask *mask;                                // 0x00
     ccLayer *layer;                              // 0x04
     short index;                                 // 0x08
@@ -312,6 +635,54 @@ struct ccPartParam0580
 {   // size 0x8
     ccEffPartParam0580 *param0;                  // 0x00
     ccObjPartParam0580 *param1;                  // 0x04
+};
+
+// the effects a streamed demo draws over its scene
+struct ccStrEffectCtrl
+{   // size 0x20
+    ccStrEffectCtrl( ccStream *l_ccs )
+    {
+        ccs = l_ccs;
+        layer = new ccLayer( 100, l_ccs->defaultLayer->view );
+        rn = new ccRasterNoizeSDM_sc( ccs, layer );
+        fd = new ccScFade_sc( ccs, layer );
+        bs = new ccBufferSampling_sc( ccs, layer );
+        br = new ccBufferReverce_sc( ccs, layer );
+        sd = new ccBufferShade_sc( ccs, layer );
+        bsn = 0;
+    }
+    ~ccStrEffectCtrl()
+    {
+        delete bsn;
+        delete sd;
+        delete rn;
+        delete fd;
+        delete br;
+        delete bs;
+        delete layer;
+    }
+    // invented name: one frame of every effect
+    void Exec()
+    {
+        bs->Exec();
+        fd->Exec();
+        rn->Exec();
+        br->Exec();
+        sd->Exec();
+        if ( bsn )
+        {
+            bsn->Exec();
+        }
+    }
+
+    ccStream *ccs;                               // 0x00
+    ccLayer *layer;                              // 0x04
+    ccRasterNoizeSDM_sc *rn;                     // 0x08
+    ccScFade_sc *fd;                             // 0x0c
+    ccBufferSampling_sc *bs;                     // 0x10
+    ccBufferReverce_sc *br;                      // 0x14
+    ccBufferShade_sc *sd;                        // 0x18
+    BossSkillName *bsn;                          // 0x1c
 };
 void ccSetStreamDemoThread( ccStream *ccs );
 void ccEndStreamDemoThread();
