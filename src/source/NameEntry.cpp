@@ -1,4 +1,5 @@
-// NameEntry.cpp -- TODO: one-line purpose
+// NameEntry.cpp -- the name-entry screen of the registration: the character grids, the kanji lists and the
+// confirmation of the last, user and character names
 
 #include "source/NameEntry.h"
 #include "source/NameCodeTbl.h"
