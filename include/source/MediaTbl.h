@@ -16,4 +16,6 @@ struct StrData
     int StrNum;                                  // 0x08
 };
 
+extern StrData Stream[];
+
 #endif // MEDIATBL_H

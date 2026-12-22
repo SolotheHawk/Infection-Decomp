@@ -11,6 +11,8 @@ void *memcpy( void *dst, const void *src, unsigned int n );
 void *memset( void *s, int c, unsigned int n );
 char *strcpy( char *dst, const char *src );
 char *strchr( const char *s, int c );
+char *strncpy( char *dst, const char *src, unsigned int n );
+char *strstr( const char *str, const char *key );
 char *strcat( char *dst, const char *src );
 char *strupr( char *str );      // MSL's extension
 char *strlwr( char *str );      // MSL's extension

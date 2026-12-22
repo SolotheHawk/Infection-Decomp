@@ -12,13 +12,6 @@
 
 #include <string.h>
 
-// MSL functions include/string.h doesn't declare yet (they belong there)
-extern "C"
-{
-char *strstr( const char *str, const char *key );
-char *strncpy( char *dst, const char *src, unsigned int n );
-}
-
 struct CUR_XY;
 class ccLayer;
 class ccKanji;

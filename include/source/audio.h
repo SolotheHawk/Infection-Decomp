@@ -36,8 +36,6 @@ public:
 
 }
 
-extern StrData Stream[];                         // MediaTbl.cpp
-
 // invented names: the save data's tests of an unlocked movie and music track (CheckWallpaper's counterparts;
 // retail loads saveData ahead of the index, as a call's arguments are)
 static inline int ccCheckStreamList( ccSaveData *save, int n )
