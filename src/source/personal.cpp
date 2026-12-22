@@ -5350,12 +5350,66 @@ ccAI::CheckSkillOtherSPC
 #ifdef NON_MATCHING // 00595400 CheckSkillOtherSPC__4ccAIFi
 ccChar *ccAI::CheckSkillOtherSPC( int sid )
 {
-    int myID;                                // s6
-    int mk;                                  // a1
-    int i;                                   // s1
-    ccCondition *cd;                         // v0
-    ccSpcChar *tp;                           // s0
-    // TODO
+    ccSpcChar *tp;
+    ccCondition *cd;
+    int i;
+    int mk;
+    int myID;
+
+    checkSkillOtherSPCFlag = -1;
+    if ( getPartyMenberNum() < 3 )
+    {
+        return 0;
+    }
+    myID = checkPartyMenberNum( bodyPtr->base->id );
+    for ( i = 1; i < 3; i++ )
+    {
+        if ( i != myID )
+        {
+            tp = (ccSpcChar *)getPartyMenberChar( i );
+            if ( tp )
+            {
+                cd = &tp->condition;
+                if ( ( tp->condition.dead == 0 || tp->condition.dead == 5 ) && !cd->hold && !cd->sleep &&
+                     !cd->paralysis && !cd->charm && !cd->confusion && tp->ai->skillMask )
+                {
+                    switch ( ccSkillCheckType( sid ) )
+                    {
+                    case 0:
+                        mk = 1;
+                        break;
+                    case 1:
+                        mk = 2;
+                        break;
+                    case 2:
+                        mk = 16;
+                        break;
+                    case 3:
+                        mk = 4;
+                        break;
+                    case -2:
+                        mk = 8;
+                        break;
+                    default:
+                        continue;
+                    }
+                    if ( tp->ai->skillMask & mk && !tp->ai->CheckHealingSchedule() )
+                    {
+                        if ( tp->ai->CheckSkillList( sid ) && ccSkillCostCheck( tp, sid ) )
+                        {
+                            return tp;
+                        }
+                        checkSkillOtherSPCFlag = tp->ai->SearchItemListBySkill( sid );
+                        if ( checkSkillOtherSPCFlag != -1 )
+                        {
+                            return tp;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -5503,8 +5557,42 @@ ccAI::CheckHealingSchedule
 #ifdef NON_MATCHING // 00595bf0 CheckHealingSchedule__4ccAIFv
 int ccAI::CheckHealingSchedule()
 {
-    unsigned short m;                        // v0
-    // TODO
+    unsigned short m;
+
+    m = sysMsg.id;
+    if ( ccAISys->GetMessageByType( 0x20000, m ) )
+    {
+        return 0x20000;
+    }
+    if ( ccAISys->GetMessageByType( 0x80000, m ) )
+    {
+        return 0x80000;
+    }
+    if ( ccAISys->GetMessageByType( 0x30000, m ) )
+    {
+        return 0x30000;
+    }
+    if ( ccAISys->GetMessageByType( 0x90000, m ) )
+    {
+        return 0x90000;
+    }
+    if ( ccAISys->GetMessageByType( 0x40000, m ) )
+    {
+        return 0x40000;
+    }
+    if ( ccAISys->GetMessageByType( 0xa0000, m ) )
+    {
+        return 0xa0000;
+    }
+    if ( ccAISys->GetMessageByType( 0x50000, m ) )
+    {
+        return 0x50000;
+    }
+    if ( ccAISys->GetMessageByType( 0xb0000, m ) )
+    {
+        return 0xb0000;
+    }
+    return 0;
 }
 #endif
 
