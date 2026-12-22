@@ -3,6 +3,7 @@
 #include "source/menu.h"
 #include "source/mother.h"
 #include "system/syshelper.h"
+#include "source/evmsg.h"
 #include "source/entctrl.h"
 #include "system/font.h"
 #include "source/calc.h"
@@ -28,6 +29,7 @@
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
 #include "system/syshelper.h"
+#include "source/evmsg.h"
 #include "source/entctrl.h"
 #include "system/font.h"
 #include "source/calc.h"
@@ -72,11 +74,18 @@ static char **ccCheckMenuFaceName( int num );
 
 // invented name: the message's text fades in again (retail loads ccMsg before
 // the value)
-// invented name: opens a character's voiced talk (the voice group is looked up
-// before the name is read)
-static inline void ccOpenTalk( ccEvMsgData *msg, char *name, int voice )
+// invented names: open a voiced talk, or change to another (the arguments are
+// read before ccMsg)
+static inline void ccOpenTalk( ccEvMsgData *msg, char *name, int voice,
+                               int mode )
 {
-    ccMsg->Open( msg, name, voice, 0 );
+    ccMsg->Open( msg, name, voice, mode );
+}
+
+static inline void ccChangeTalk( ccEvMsgData *msg, char *name, int voice,
+                                 int mode )
+{
+    ccMsg->Change( msg, name, voice, mode );
 }
 
 // invented name: fills one entry of an item list
@@ -101,6 +110,16 @@ static inline void ccCountUp( short *count, int max )
 static inline void ccCountFood( int n, ccSaveData *save )
 {
     ccCountUp( &save->pucciFoodCount[n], 10000 );
+}
+
+// invented name: one of evmsg's tables, the parody mode's or the usual one
+static inline ccEvMsgData *ccGetEvTable( int n )
+{
+    if ( saveData->parodyFlag )
+    {
+        return evMsgTblM1p[n];
+    }
+    return evMsgTblM1[n];
 }
 
 static inline void ccRestartMsgFade( ccMessage *m )
@@ -3661,7 +3680,7 @@ void ccMenuCtrl::NorainuMenu()
                     cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
                     msg = (ccEvMsgData *)base->msg;
                     ccOpenTalk( msg, cmndTarget->base->name,
-                                ccCheckVoiceGrp( cmndTarget->GetID() ) );
+                                ccCheckVoiceGrp( cmndTarget->GetID() ), 0 );
                 }
                 ml->select = 0;
             }
@@ -3760,7 +3779,7 @@ void ccMenuCtrl::OtonainuMenu()
                     cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
                     msg = (ccEvMsgData *)base->msg;
                     ccOpenTalk( msg, cmndTarget->base->name,
-                                ccCheckVoiceGrp( base->id ) );
+                                ccCheckVoiceGrp( base->id ), 0 );
                 }
                 ml->select = 0;
             }
@@ -4739,14 +4758,59 @@ void ccMenuCtrl::GtHackMenuDisp()
 ccMenuCtrl::PersonalMenuT
 ================
 */
-#ifdef NON_MATCHING // 005670c0 PersonalMenuT__10ccMenuCtrlFv
 void ccMenuCtrl::PersonalMenuT()
 {
-    ccEvMsgData *em;                         // s2
-    ccMenuList *ml;                          // s1
-    // TODO
+    ccEvMsgData *em;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    em = ccGetEvTable( 2 );
+    switch ( proccess )
+    {
+    case 0:
+        ExtractChoices();
+        cmndTargetFix = 1;
+        ccChangeCmndTarget( 0 );
+        menuStatus = 0;
+        ccOpenTalk( &em[12], em[12].name, 2, 12 );
+        proccess++;
+        break;
+    case 1:
+        if ( ccSys->pad[0].push & saveData->assignPADpersonal )
+        {
+            ccSeOn( 16 );
+            bgStatus = 1;
+            menuStatus = 1;
+            if ( still == 0 )
+            {
+                ccSleepAllThread();
+                StillOn();
+            }
+            reverseHead = 191;
+            ccEvVoiceStop();
+            ccChangeTalk( &em[13], em[13].name, 2, 13 );
+            proccess++;
+        }
+        break;
+    case 2:
+        Select( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            if ( ml->select == 6 )
+            {
+                ccEvVoiceStop();
+                ccSeOn( 18 );
+                ccMsg->Close();
+                ChangeMenu();
+            }
+            else
+            {
+                ccSeOn( 20 );
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -4816,14 +4880,57 @@ void ccMenuCtrl::GtNewMenuT()
 ccMenuCtrl::PersonalMenuTS
 ================
 */
-#ifdef NON_MATCHING // 00569480 PersonalMenuTS__10ccMenuCtrlFv
 void ccMenuCtrl::PersonalMenuTS()
 {
-    ccEvMsgData *em;                         // s2
-    ccMenuList *ml;                          // s1
-    // TODO
+    ccEvMsgData *em;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    em = ccGetEvTable( 3 );
+    switch ( proccess )
+    {
+    case 0:
+        ExtractChoices();
+        cmndTargetFix = 1;
+        ccChangeCmndTarget( 0 );
+        menuStatus = 0;
+        reverseHead = 254;
+        ccOpenTalk( &em[34], em[34].name, 3, 34 );
+        proccess++;
+        break;
+    case 1:
+        if ( ccSys->pad[0].push & saveData->assignPADpersonal )
+        {
+            ccSeOn( 16 );
+            bgStatus = 1;
+            menuStatus = 1;
+            if ( still == 0 )
+            {
+                ccSleepAllThread();
+                StillOn();
+            }
+            proccess++;
+        }
+        break;
+    case 2:
+        Select( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            if ( ml->select == 0 )
+            {
+                ccEvVoiceStop();
+                ccSeOn( 18 );
+                ccMsg->Close();
+                ChangeMenu();
+            }
+            else
+            {
+                ccSeOn( 20 );
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
