@@ -1031,8 +1031,18 @@ static void iFuncDrawBuffTrans( BuffTransPacket *pk )
                                                                 0, 0, 0, 0, 0, 0, 0 );
 }
 
-// invented name: a tag pair the DMA interrupt calls func with data from (its first tag's next is 1)
-static inline void ccSetFuncTag( ccDmaFuncTag *df, unsigned int func, void *data )
+// invented name: a tag that counts qwc quadwords of data behind it
+static inline _sceDmaTag *ccSetCntTag( _sceDmaTag *tag, int qwc )
+{
+    *(u_long128 *)tag = 0;
+    tag->id = 0x20;
+    tag->qwc = qwc;
+    return tag;
+}
+
+// invented name: a tag pair the DMA interrupt calls func with data from (its first tag's next is 1); returns
+// the second tag
+static inline _sceDmaTag *ccSetFuncTag( ccDmaFuncTag *df, unsigned int func, void *data )
 {
     *(u_long128 *)&df->dmaTag = 0;
     df->dmaTag.id = 0x70;
@@ -1043,6 +1053,7 @@ static inline void ccSetFuncTag( ccDmaFuncTag *df, unsigned int func, void *data
     df->dmaTag.next = (_sceDmaTag *)1;
     df->dmaTag2.p[0] = func;
     df->dmaTag2.p[1] = (unsigned int)data;
+    return &df->dmaTag2;
 }
 
 /*
@@ -1050,7 +1061,6 @@ static inline void ccSetFuncTag( ccDmaFuncTag *df, unsigned int func, void *data
 ccMakePacketDrawBuffTrans
 ================
 */
-#ifdef NON_MATCHING // 00108a10 ccMakePacketDrawBuffTrans__FUiUiUiUiUiPiP7ccLayer OPEN: 191 of 263 words, size: retail keeps the two tag addresses in registers for AddPacketFront, ours indexes off pk
 void *ccMakePacketDrawBuffTrans( unsigned int tbp0, unsigned int tbw, unsigned int tpsm, unsigned int texw, unsigned int texh, int *wpos, ccLayer *layer )
 {
     BuffTransPacket *pk;
@@ -1059,12 +1069,12 @@ void *ccMakePacketDrawBuffTrans( unsigned int tbp0, unsigned int tbw, unsigned i
                                                         ccDrawPacket::checkSize );
     if ( pk )
     {
-        *(u_long128 *)&pk->d0.nextTag = 0;
-        pk->d0.nextTag.id = 0x20;
-        pk->d0.nextTag.qwc = 16;
-        layer->packetCtrl.AddPacketFront( &pk->d0.nextTag, &pk->d0.nextTag );
-        ccSetFuncTag( &pk->df, (unsigned int)iFuncDrawBuffTrans, pk );
-        layer->packetCtrl.AddPacketFront( &pk->df.dmaTag, &pk->df.dmaTag2 );
+        _sceDmaTag *tag = ccSetCntTag( &pk->d0.nextTag, 16 );
+
+        layer->packetCtrl.AddPacketFront( &pk->d0.nextTag, tag );
+        _sceDmaTag *tail = ccSetFuncTag( &pk->df, (unsigned int)iFuncDrawBuffTrans, pk );
+
+        layer->packetCtrl.AddPacketFront( &pk->df.dmaTag, tail );
         pk->d0.nextTag.p[0] = 0;
         pk->d0.nextTag.p[1] = 0;
         pk->d0.vif0Tag[0] = 0;
@@ -1106,7 +1116,6 @@ void *ccMakePacketDrawBuffTrans( unsigned int tbp0, unsigned int tbw, unsigned i
     }
     return pk;
 }
-#endif
 
 /*
 ================
