@@ -68,12 +68,109 @@ void DUNGEON::GetBanRoom( BLOCKOBJECT_INFO *info )
 CheckBossEffect
 ================
 */
-#ifdef NON_MATCHING // 005b63a0 CheckBossEffect__Fv
 static int CheckBossEffect()
 {
-    // TODO
+    switch ( game->field )
+    {
+    case 17:
+        if ( saveData->eventFlag[14] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+    case 19:
+        if ( saveData->eventFlag[18] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+    case 18:
+        if ( saveData->eventFlag[17] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+    case 21:
+        if ( saveData->eventFlag[21] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+    case 22:
+        if ( saveData->eventFlag[24] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+    case 44:
+        if ( saveData->eventFlag[104] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+    case 45:
+        if ( saveData->eventFlag[105] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+    case 50:
+        if ( saveData->eventFlag[113] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+    case 72:
+        if ( saveData->eventFlag[206] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+    case 74:
+        if ( saveData->eventFlag[209] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+    case 75:
+        if ( saveData->eventFlag[213] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+    case 76:
+        if ( saveData->eventFlag[214] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+    case 100:
+        if ( saveData->eventFlag[302] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+    case 103:
+    case 104:
+    case 105:
+    case 106:
+        if ( saveData->eventFlag[311] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+    case 23:
+    case 25:
+    case 48:
+    case 71:
+    case 77:
+    case 101:
+        return 0;
+    default:
+        return 1;
+    }
+    return 1;
 }
-#endif
 
 /*
 ================
@@ -386,22 +483,137 @@ void DUNGEON::MakeRealMap()
 }
 #endif
 
+// invented name: an edit data's item word (the attribute above, the three-digit number below) as the four
+// characters ccGetItemEditCode reads
+static inline int MakeItemEditText( int item )
+{
+    int h;
+    int t;
+    int o;
+    int attr;
+    int num;
+
+    attr = item >> 16;
+    num = item - ( attr << 16 );
+    h = num / 100 + '0';
+    num %= 100;
+    t = num / 10 + '0';
+    o = num % 10 + '0';
+    return ( attr << 24 ) | ( h << 16 ) | ( t << 8 ) | o;
+}
+
+// invented name: takes the next statue place off the list: its index, or -1
+inline int DUNGEON::GetIDOLPos()
+{
+    int i;
+
+    for ( i = 0; i < 750; i++ )
+    {
+        if ( gimPos[i].type == 2 )
+        {
+            gimPos[i].type = -1;
+            return i;
+        }
+    }
+    return -1;
+}
+
+// invented name: the edited dungeon's room at a floor and room number, or 0
+static inline ROOMDATA *GetRoomData( EDITDUNGEON *edit, int floor, int index )
+{
+    int i;
+
+    if ( !edit )
+    {
+        return 0;
+    }
+    for ( i = 0; i < edit->roomnum; i++ )
+    {
+        if ( floor == edit->roomname[i].floor && index == edit->roomname[i].index )
+        {
+            return &edit->roomname[i];
+        }
+    }
+    return 0;
+}
+
 /*
 ================
 DUNGEON::SetIDOL
 ================
 */
-#ifdef NON_MATCHING // 005be750 SetIDOL__7DUNGEONFv
 void DUNGEON::SetIDOL()
 {
-    int id;                                  // a1
-    ROOMDATA *roomdata;                      // v0
-    float rot;                               // sp+156
-    ccEntryParam param;                      // sp+48
-    int i;                                   // v0
-    // TODO
+    ccEntryParam param;
+    float rot;
+    ROOMDATA *roomdata;
+    int i;
+
+    while ( 1 )
+    {
+        i = GetIDOLPos();
+        if ( i == -1 )
+        {
+            break;
+        }
+        ccEntryParamClear( &param );
+        sceVu0CopyVector( param.pos, gimPos[i].pos );
+        param.type = 1;
+        if ( worldman->timeSym == 1 && type != 8 && type != 9 )
+        {
+            param.id = 44;
+        }
+        else if ( lakeFlag == 1 )
+        {
+            param.id = 20;
+        }
+        else
+        {
+            switch ( worldman->GetFieldAttrb() )
+            {
+            case 0:
+                param.id = 42;
+                break;
+            case 1:
+                param.id = 38;
+                break;
+            case 2:
+                param.id = 39;
+                break;
+            case 3:
+                param.id = 40;
+                break;
+            case 4:
+                param.id = 41;
+                break;
+            case 5:
+                param.id = 43;
+                break;
+            }
+        }
+        param.area = 2;
+        param.floor = gimPos[i].floor;
+        param.block = gimPos[i].room;
+        param.land = 0;
+        rot = rotate[param.floor][param.block];
+        ccRotate( rot, 3.14f );
+        param.dirc[2] = rot;
+        param.entRoot = -1;
+        param.areaNum = game->dungeon;
+        if ( isEventArea )
+        {
+            param.entRoot = 0;
+            param.param[0] = gimIdx;
+            roomdata = GetRoomData( edit, gimPos[i].floor, gimPos[i].room );
+            if ( roomdata->itemID )
+            {
+                param.param[1] = ccGetItemEditCode( MakeItemEditText( roomdata->itemID ) );
+            }
+            gimIdx++;
+        }
+        g_entCtrl->entryObject( &param );
+    }
 }
-#endif
 
 /*
 ================
