@@ -1033,31 +1033,294 @@ void DUNGEON::SetAllGim( int idx )
 }
 #endif
 
+// invented name: the type of an edited dungeon's large room (type 16 and up) at a floor and room number, or 0
+static inline int GetBigRoomType( EDITDUNGEON *edit, int floor, int index )
+{
+    int i;
+
+    if ( !edit )
+    {
+        return 0;
+    }
+    for ( i = 0; i < edit->roomnum; i++ )
+    {
+        if ( edit->roomname[i].type >= 16 && floor == edit->roomname[i].floor && index == edit->roomname[i].index )
+        {
+            return edit->roomname[i].type;
+        }
+    }
+    return 0;
+}
+
 /*
 ================
 DUNGEON::MakeRoom
 ================
 */
-#ifdef NON_MATCHING // 005bcbb0 MakeRoom__7DUNGEONFP8ROOMDATAP9ROOM_INFOi
+#ifdef NON_MATCHING // 005bcbb0 MakeRoom__7DUNGEONFP8ROOMDATAP9ROOM_INFOi OPEN: 85 of 1307 words, register/schedule, size differs: retail keeps level in a3 across the ccASSERT, ours reloads it
 void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
 {
-    ccCoord *coord;                          // s2
-    // ccCoord *coord;                          // s2 (listed again: an inner block's local of the same name)
-    char * symroom[10];                      // sp+352
-    // ccSubstSearchResult result3;             // sp+392
-    float blocksize;                         // sp+400
-    char name[128];                          // sp+224
-    float circlePos[4];                      // sp+208
-    float p[4];                              // sp+192
-    float rot[4];                            // sp+176
-    unsigned char direc;                     // a0
-    int ret;                                 // v0
-    int roomsize;                            // s2
-    int idx;                                 // v0
-    int exit;                                // v0
-    int r;                                   // s5
-    int k;                                   // s7
-    // TODO
+    int k;
+    int r;
+    int exit;
+    int idx;
+    int roomsize;
+    int ret;
+    unsigned char direc;
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float circlePos[4];
+    char name[128];
+    const float blocksize = 750.0f;
+    float org[2];
+    ccSubstSearchResult result3( 64 );
+    char *symroom[10] = { "ANM_sd1m0n90", "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd1m0n90",
+        "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd4m0n80", "ANM_sd4m0n80" };
+    ccCoord *coord;
+
+    if ( roomdata->floor != level )
+    {
+        return;
+    }
+    idx = roomdata->index;
+    ccASSERT( idx < 15 );
+    if ( !GetBigRoomType( edit, level, idx ) )
+    {
+        switch ( roomdata->size )
+        {
+        case 0:
+            roomsize = 4;
+            break;
+        case 1:
+            roomsize = 8;
+            break;
+        case 2:
+            roomsize = 16;
+            break;
+        }
+    }
+    else
+    {
+        roomsize = 16;
+    }
+    org[0] = blocksize * ( roomdata->x + roomsize / 2 );
+    org[1] = blocksize * ( roomdata->y + roomsize / 2 );
+    direc = roomdata->dirc;
+    for ( k = 0; k < num; k++ )
+    {
+        if ( direc == info[k].exit )
+        {
+            r = roomdata->type;
+            if ( r >= 6 )
+            {
+                r = 0;
+            }
+            room[level][idx] = new ccAnm;
+            if ( roomdata->type >= 12 )
+            {
+                switch ( roomdata->type )
+                {
+                case 12:
+                case 13:
+                    r = 0;
+                    room[level][idx]->SetAnm( (ccAnmChunk *)ccs->GetChunk( info[k].roomobj[r] ), 0 );
+                    break;
+                case 14:
+                    room[level][idx]->SetAnm( (ccAnmChunk *)ccs->GetChunk( symroom[type] ), 0 );
+                    symFlag = 1;
+                    symFloor = level;
+                    symBlock = idx;
+                    break;
+                case 16:
+                case 17:
+                case 18:
+                case 19:
+                case 20:
+                case 21:
+                case 22:
+                case 23:
+                case 24:
+                case 34:
+                    pos[level][idx][0] = org[0];
+                    pos[level][idx][1] = org[1];
+                    DeleteRoom( level, idx );
+                    return;
+                case 25:
+                    if ( worldman->eventAreaNumber == 23 )
+                    {
+                        spccs = ccStream::GetCCSAdrs( "se1_3" );
+                        room[level][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunk( "ANM_se1_3_1a" ), 0 );
+                    }
+                    else if ( worldman->eventAreaNumber == 25 )
+                    {
+                        spccs = ccStream::GetCCSAdrs( "se1_4" );
+                        room[level][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunk( "ANM_se1_4_1a" ), 0 );
+                    }
+                    break;
+                case 28:
+                    spccs = ccStream::GetCCSAdrs( "se1_4" );
+                    room[level][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunk( "ANM_se1_4_1a" ), 0 );
+                    break;
+                case 26:
+                    spccs = ccStream::GetCCSAdrs( "se1_7_2" );
+                    room[level][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunk( "ANM_se1_7sh2a" ), 0 );
+                    break;
+                case 35:
+                    spccs = ccStream::GetCCSAdrs( "se3_5_2" );
+                    room[level][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunk( "ANM_se3_5_2a" ), 0 );
+                    break;
+                case 29:
+                    spccs = ccStream::GetCCSAdrs( "se2_2" );
+                    room[level][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunk( "ANM_se2_2_1a" ), 0 );
+                    break;
+                case 30:
+                    spccs = ccStream::GetCCSAdrs( "se3_1" );
+                    room[level][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunk( "ANM_se3_1_1a" ), 0 );
+                    break;
+                case 31:
+                    spccs = ccStream::GetCCSAdrs( "se3_3" );
+                    room[level][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunk( "ANM_se3_3_1a" ), 0 );
+                    break;
+                case 32:
+                    spccs = ccStream::GetCCSAdrs( "se4_2" );
+                    room[level][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunk( "ANM_se4_2_1a" ), 0 );
+                    break;
+                case 33:
+                    spccs = ccStream::GetCCSAdrs( "se4_6" );
+                    room[level][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunk( "ANM_se4_6_1a" ), 0 );
+                    break;
+                default:
+                    r = 0;
+                    break;
+                }
+            }
+            else
+            {
+                room[level][idx]->SetAnm( (ccAnmChunk *)ccs->GetChunk( info[k].roomobj[r] ), 0 );
+            }
+            room[level][idx]->Animate();
+            animIdx[level][idx].k = k;
+            animIdx[level][idx].r = r;
+            animIdx[level][idx].size = roomdata->size;
+            animIdx[level][idx].info = info;
+            rotate[level][idx] = info[k].r;
+            pos[level][idx][0] = org[0];
+            pos[level][idx][1] = org[1];
+            rot[2] = rotate[level][idx];
+            p[0] = pos[level][idx][0];
+            p[1] = pos[level][idx][1];
+            room[level][idx]->SetMatrix_PosRotZYX( p, rot );
+            exit = 0;
+            if ( direc & 1 )
+            {
+                exit++;
+            }
+            if ( direc & 2 )
+            {
+                exit++;
+            }
+            if ( direc & 4 )
+            {
+                exit++;
+            }
+            if ( direc & 8 )
+            {
+                exit++;
+            }
+            minimap[level][idx].size = roomdata->size;
+            minimap[level][idx].direc = 128;
+            if ( direc & 0x20 )
+            {
+                minimap[level][idx].direc = 4;
+            }
+            else if ( direc & 0x10 )
+            {
+                minimap[level][idx].direc = 3;
+            }
+            else if ( exit == 2 && ( direc & 1 ) && ( direc & 2 ) )
+            {
+                minimap[level][idx].direc = 5;
+            }
+            else if ( exit == 2 && ( direc & 4 ) && ( direc & 8 ) )
+            {
+                minimap[level][idx].direc = 5;
+            }
+            else if ( exit == 2 )
+            {
+                minimap[level][idx].direc = 6;
+            }
+            else if ( exit == 3 )
+            {
+                minimap[level][idx].direc = 0;
+            }
+            else if ( exit == 4 )
+            {
+                minimap[level][idx].direc = 1;
+            }
+            else if ( exit == 1 )
+            {
+                if ( minimap[level][idx].direc == 128 )
+                {
+                    minimap[level][idx].direc = 2;
+                }
+            }
+            minimap[level][idx].flag = 0;
+            if ( direc & 0x10 )
+            {
+                if ( type != 8 && type != 9 )
+                {
+                    strcpy( name, "OBJ_0ppp" );
+                    coord = (ccCoord *)room[level][idx]->GetSubstAdrsF( name, 0 );
+                    coord->SetLWMatrix();
+                    coord->GetWorldPos( circlePos );
+                    sceVu0CopyVector( startpos[0][level], circlePos );
+                    if ( rotate[level][idx] == 0.0f )
+                    {
+                        startpos[0][level][3] = 3.1415927f;
+                    }
+                    if ( rotate[level][idx] == 3.1415927f )
+                    {
+                        startpos[0][level][3] = 0.0f;
+                    }
+                    if ( rotate[level][idx] == 1.5707964f )
+                    {
+                        startpos[0][level][3] = -1.5707964f;
+                    }
+                    if ( rotate[level][idx] == -1.5707964f )
+                    {
+                        startpos[0][level][3] = 1.5707964f;
+                    }
+                }
+            }
+            if ( direc & 0x20 )
+            {
+                strcpy( name, "OBJ_0ppp" );
+                coord = (ccCoord *)room[level][idx]->GetSubstAdrsF( name, 0 );
+                coord->SetLWMatrix();
+                coord->GetWorldPos( circlePos );
+                sceVu0CopyVector( startpos[1][level], circlePos );
+                if ( rotate[level][idx] == 0.0f )
+                {
+                    startpos[1][level][3] = 3.1415927f;
+                }
+                if ( rotate[level][idx] == 3.1415927f )
+                {
+                    startpos[1][level][3] = 0.0f;
+                }
+                if ( rotate[level][idx] == 1.5707964f )
+                {
+                    startpos[1][level][3] = -1.5707964f;
+                }
+                if ( rotate[level][idx] == -1.5707964f )
+                {
+                    startpos[1][level][3] = 1.5707964f;
+                }
+            }
+            SetAllGim( idx );
+            DeleteRoom( level, idx );
+            return;
+        }
+    }
 }
 #endif
 
@@ -1169,25 +1432,6 @@ static inline int MakeBoxItemEditText( int item )
     t = ( num - num % 10 ) / 10 + '0';
     o = ( item & 0xff ) % 10 + '0';
     return ( attr << 24 ) | ( h << 16 ) | ( t << 8 ) | o;
-}
-
-// invented name: the type of an edited dungeon's large room (type 16 and up) at a floor and room number, or 0
-static inline int GetBigRoomType( EDITDUNGEON *edit, int floor, int index )
-{
-    int i;
-
-    if ( !edit )
-    {
-        return 0;
-    }
-    for ( i = 0; i < edit->roomnum; i++ )
-    {
-        if ( edit->roomname[i].type >= 16 && floor == edit->roomname[i].floor && index == edit->roomname[i].index )
-        {
-            return edit->roomname[i].type;
-        }
-    }
-    return 0;
 }
 
 // invented name: takes the next place of one kind off the list: its index, or -1
