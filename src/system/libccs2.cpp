@@ -9,6 +9,8 @@
 #include "system/anmctrl.h"
 #include "system/sysview.h"
 #include "system/syspcm.h"
+#include "system/sysblt.h"
+#include "system/sysframe.h"
 #include "string.h"
 #include "math.h"
 
@@ -1058,47 +1060,286 @@ void ccStream::Decode_DummyPosRot()
     }
 }
 
+// the CSM1 order of a 256-colour palette's entries
+static unsigned char clut256Tbl[256] =
+{
+    0, 1, 2, 3, 4, 5, 6, 7, 16, 17, 18, 19, 20, 21, 22, 23,
+    8, 9, 10, 11, 12, 13, 14, 15, 24, 25, 26, 27, 28, 29, 30, 31,
+    32, 33, 34, 35, 36, 37, 38, 39, 48, 49, 50, 51, 52, 53, 54, 55,
+    40, 41, 42, 43, 44, 45, 46, 47, 56, 57, 58, 59, 60, 61, 62, 63,
+    64, 65, 66, 67, 68, 69, 70, 71, 80, 81, 82, 83, 84, 85, 86, 87,
+    72, 73, 74, 75, 76, 77, 78, 79, 88, 89, 90, 91, 92, 93, 94, 95,
+    96, 97, 98, 99, 100, 101, 102, 103, 112, 113, 114, 115, 116, 117, 118, 119,
+    104, 105, 106, 107, 108, 109, 110, 111, 120, 121, 122, 123, 124, 125, 126, 127,
+    128, 129, 130, 131, 132, 133, 134, 135, 144, 145, 146, 147, 148, 149, 150, 151,
+    136, 137, 138, 139, 140, 141, 142, 143, 152, 153, 154, 155, 156, 157, 158, 159,
+    160, 161, 162, 163, 164, 165, 166, 167, 176, 177, 178, 179, 180, 181, 182, 183,
+    168, 169, 170, 171, 172, 173, 174, 175, 184, 185, 186, 187, 188, 189, 190, 191,
+    192, 193, 194, 195, 196, 197, 198, 199, 208, 209, 210, 211, 212, 213, 214, 215,
+    200, 201, 202, 203, 204, 205, 206, 207, 216, 217, 218, 219, 220, 221, 222, 223,
+    224, 225, 226, 227, 228, 229, 230, 231, 240, 241, 242, 243, 244, 245, 246, 247,
+    232, 233, 234, 235, 236, 237, 238, 239, 248, 249, 250, 251, 252, 253, 254, 255,
+};
+
+// invented: ccClutChunk's inline constructor, written out (its place is libcc3d.h)
+static inline ccClutChunk *ccNewClutChunk( ccChunkIndex *index, ccClutChunkDesc *desc )
+{
+    ccClutChunk *chunk = new ccClutChunk;
+
+    if ( chunk )
+    {
+        chunk->Init( index, desc );
+    }
+    return chunk;
+}
+
 /*
 ================
 ccStream::Decode_Clut
 ================
 */
-#ifdef NON_MATCHING // 0014d660 Decode_Clut__8ccStreamFv
 void ccStream::Decode_Clut()
 {
-    unsigned int alpha;                      // s0
-    unsigned int d;                          // v0
-    int f;                                   // a1
-    unsigned int i;                          // s0
-    ccChunkIndex *bltIndex;                  // s7
-    S s[1];                                  // sp+144
-    // TODO
+    unsigned int alpha;
+    unsigned int d;
+    int f;
+    unsigned int i;
+    ccChunkIndex *bltIndex;
+    struct S
+    {
+        ccBltData *bltData;
+        ccClutChunkDesc desc;
+        unsigned short w;
+        unsigned short h;
+        unsigned int dataSize;
+        unsigned int *dataAdrs;
+    };
+
+    S s[1];
+
+    bltIndex = 0;
+    s->desc.pos.x = s->desc.pos.y = 0;
+    ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
+    if ( version >= 0x92 )
+    {
+        bltIndex = GetIndex( readBuff->ReadU32() );
+    }
+    if ( version >= 0x90 )
+    {
+        s->desc.flag = readBuff->ReadU8();
+        s->desc.cpsm = readBuff->ReadU8();
+        readBuff->ReadU8();
+        readBuff->ReadU8();
+        s->desc.pos.x = readBuff->ReadU16();
+        s->desc.pos.y = readBuff->ReadU16();
+        s->dataSize = readBuff->ReadU32();
+    }
+    if ( s->dataSize > 16 )
+    {
+        s->desc.psm = 19;
+        s->w = 16;
+        s->h = 16;
+    }
+    else
+    {
+        s->desc.psm = 20;
+        s->w = 8;
+        s->h = 2;
+    }
+    f = 0;
+    if ( ( s->desc.pos.x | s->desc.pos.y ) == 0 )
+    {
+        f = 1;
+    }
+    else if ( s->desc.pos.x < 768 )
+    {
+        f = 1;
+    }
+    if ( f )
+    {
+        s->desc.pos.x = 896;
+        s->desc.pos.y = 992;
+        s->desc.flag |= 1;
+    }
+    if ( index->chunk != 0 && index->chunk != CC_CHUNK_UNSET )
+    {
+        for ( i = 0; i < s->dataSize; i++ )
+        {
+            readBuff->ReadU32();
+        }
+    }
+    else
+    {
+        ccClutChunk *chunk = ccNewClutChunk( index, &s->desc );
+
+        chunk->next = clutChunkRoot;
+        clutChunkRoot = chunk;
+        index->chunk = chunk;
+        index->ccstag = 0x400;
+        alpha = 0;
+        s->dataAdrs = chunk->bltData ? (unsigned int *)chunk->bltData->dataAdrs : 0;
+        if ( s->desc.psm == 19 )
+        {
+            for ( i = 0; i < s->dataSize; i++ )
+            {
+                d = readBuff->ReadU32();
+                s->dataAdrs[clut256Tbl[i]] = d;
+                alpha |= d & 0xff000000;
+            }
+        }
+        else
+        {
+            for ( i = 0; i < s->dataSize; i++ )
+            {
+                d = readBuff->ReadU32();
+                s->dataAdrs[i] = d;
+                alpha |= d & 0xff000000;
+            }
+        }
+        s->desc.flag |= ( ( alpha & 0x7f000000 ) == 0 ) ? 0 : 4;
+        if ( !( s->desc.flag & 1 ) )
+        {
+            chunk->bltData->LoadData();
+            chunk->DelBltData();
+        }
+        chunk->flag = s->desc.flag;
+        if ( bltIndex && bltIndex->name[0] )
+        {
+            chunk->AddBltGrp( bltIndex );
+        }
+    }
 }
-#endif
+
+// invented name: sends a texture's images, every mipmap level
+static inline void ccLoadTexData( ccTexChunk *chunk )
+{
+    int i;
+
+    for ( i = 0; i <= chunk->mipmap; i++ )
+    {
+        chunk->bltData[i].LoadData();
+    }
+}
 
 /*
 ================
 ccStream::Decode_Texture
 ================
 */
-#ifdef NON_MATCHING // 0014d9a0 Decode_Texture__8ccStreamFv
 void ccStream::Decode_Texture()
 {
-    int f;                                   // a0
-    unsigned int *dp;                        // v0
-    unsigned int size;                       // s2
-    int j;                                   // s1
-    unsigned int alpha;                      // s0
-    unsigned int dataSize;                   // a0
-    unsigned short h;                        // s2
-    unsigned short w;                        // s1
-    unsigned int i;                          // s0
-    ccChunkIndex *bltIndex;                  // sp+160
-    S s[1];                                  // sp+208
-    static short warnPos[4][2];                     // 0x0034ac90
-    // TODO
+    ccChunkIndex *bltIndex;
+    unsigned int i;
+    unsigned short w;
+    unsigned short h;
+    unsigned int dataSize;
+    unsigned int alpha;
+    int j;
+    unsigned int size;
+    unsigned int *dp;
+    int f;
+    struct S
+    {
+        ccTexChunkDesc desc;
+        ccBltData *bltData;
+        u_long128 *dataAdrs;
+        unsigned int dataSize;
+        unsigned short w;
+        unsigned short h;
+    };
+
+    S s[1];
+    static short warnPos[4][2] = { { 896, 0 }, { 960, 0 }, { 960, 512 }, { 960, 768 } };
+
+    bltIndex = 0;
+    ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
+    ccChunkIndex *clutIndex = GetIndex( readBuff->ReadU32() );
+    if ( version >= 0x92 )
+    {
+        bltIndex = GetIndex( readBuff->ReadU32() );
+    }
+    s->desc.flag = readBuff->ReadU8();
+    s->desc.psm = readBuff->ReadU8();
+    if ( version >= 0x90 )
+    {
+        s->desc.mipmap = readBuff->ReadU8();
+        s->desc.aref = readBuff->ReadU8();
+        s->desc.tw = readBuff->ReadU8();
+        s->desc.th = readBuff->ReadU8();
+        readBuff->ReadPadding( 4 );
+    }
+    w = 1 << s->desc.tw;
+    h = 1 << s->desc.th;
+    s->dataSize = 0;
+    for ( i = 0; i <= s->desc.mipmap; i++ )
+    {
+        s->desc.pos[i].x = 0;
+        s->desc.pos[i].y = 0;
+        dataSize = ccGetTexTransSize( s->desc.psm, w, h ) * 4;
+        s->dataSize += dataSize;
+    }
+    if ( index->chunk != 0 && index->chunk != CC_CHUNK_UNSET )
+    {
+        for ( i = 0; i < s->dataSize; i++ )
+        {
+            readBuff->ReadU32();
+        }
+    }
+    else
+    {
+        ccTexChunk *chunk = new ccTexChunk( index, clutIndex, &s->desc );
+
+        chunk->next = texChunkRoot;
+        texChunkRoot = chunk;
+        index->chunk = chunk;
+        index->ccstag = 0x300;
+        alpha = 0;
+        for ( j = 0; j <= s->desc.mipmap; j++ )
+        {
+            dp = chunk->bltData ? (unsigned int *)chunk->bltData[j].dataAdrs : 0;
+            s->desc.pos[j].x = readBuff->ReadU16();
+            s->desc.pos[j].y = readBuff->ReadU16();
+            for ( size = readBuff->ReadU32(); size; size-- )
+            {
+                alpha |= ( *dp++ = readBuff->ReadU32() ) >> 24;
+            }
+        }
+        if ( !clutIndex && !( alpha & 0x7f ) )
+        {
+            s->desc.flag |= 4;
+        }
+        for ( i = 0; i <= s->desc.mipmap; i++ )
+        {
+            f = 0;
+            if ( ( s->desc.pos[i].x | s->desc.pos[i].y ) == 0 )
+            {
+                f = 1;
+            }
+            else if ( s->desc.pos[i].x < 768 )
+            {
+                f = 1;
+            }
+            if ( f )
+            {
+                s->desc.pos[i].x = warnPos[i][0];
+                s->desc.pos[i].y = warnPos[i][1];
+                s->desc.flag |= 1;
+                chunk->SetBuffAdrs( s->desc.pos );
+            }
+        }
+        chunk->SetBuffAdrs( s->desc.pos );
+        if ( !( s->desc.flag & 1 ) )
+        {
+            ccLoadTexData( chunk );
+            chunk->DelBltData();
+        }
+        chunk->flag = s->desc.flag;
+        if ( bltIndex && bltIndex->name[0] )
+        {
+            chunk->AddBltGrp( bltIndex );
+        }
+    }
 }
-#endif
 
 // invented name: the PCM stream that is playing
 static inline ccPcmSound *ccGetActivePcm()
