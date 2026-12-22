@@ -41,7 +41,29 @@ struct S
     sceVu0FVECTOR posW1;
     sceVu0FVECTOR posWS;
 };
-struct SP;
+struct SP
+{
+    int nDmg;
+    int limSP;
+    int tHP;
+    int mobT;
+    int mobM;
+    int sw;
+    int cDmg;
+    int cSP;
+    int cArea;
+    int mSP;
+    int cItem;
+    int sDmg[4];
+    int sSP[4];
+    int sArea[4];
+    int sSkill[4];
+    int sItem[4];
+    int agDmg;
+    int agSP;
+    int agSkill;
+    int agItem;
+};
 
 /*
 ================
@@ -7680,25 +7702,333 @@ int ccAI::BuffForUnusedFellow( int skillID )
 ccAI::SelectAttackSkill
 ================
 */
-#ifdef NON_MATCHING // 005941f0 SelectAttackSkill__4ccAIFP6ccChar
+#ifdef NON_MATCHING // 005941f0 SelectAttackSkill__4ccAIFP6ccChar OPEN: 171 of 804 words, register/schedule: this, tp and rFlag take other saved registers; also the third recompute of the SP limit is folded, the last rFlag test is bgez (retail slti) and the firstTime test lacks andi
 int ccAI::SelectAttackSkill( ccChar *tp )
 {
-    int spm;                                 // v0
-    int dmm;                                 // v0
-    // int spm;                                 // v0 (listed again: an inner block's local of the same name)
-    // int dmm;                                 // v0 (listed again: an inner block's local of the same name)
-    int beFlag;                              // fp
-    int rFlag;                               // s6
-    int max;                                 // v0
-    int result;                              // s7
-    int sid;                                 // s3
-    int k;                                   // v1
-    int j;                                   // v0
-    int i;                                   // s2
-    ccItemList *il;                          // v0
-    short *sl;                               // v0
-    SP *sp;                                  // v0
-    // TODO
+    int rFlag;
+    int i;
+    int sid;
+    SP *sp;
+    short *sl;
+    int result;
+    int beFlag;
+    ccItemList *il;
+    int j;
+    int k;
+    int max;
+
+    result = -1;
+    rFlag = -1;
+    beFlag = 0;
+    SelectAttackSkillResult = -1;
+    if ( !tp->base->type )
+    {
+        return result;
+    }
+    i = 0;
+    sl = SkillListOf( saveData, bodyPtr->base->id );
+    for ( max = 0; max < 20; max++ )
+    {
+        sid = sl[max];
+        if ( sid != -1 && ccSkillCheckType( sid ) == 0 && ccSkillCostCheck( bodyPtr, sid ) )
+        {
+            i++;
+        }
+    }
+    if ( !i )
+    {
+        i = 0;
+        sl = SkillListOf( saveData, bodyPtr->base->id );
+        for ( max = 0; max < 20; max++ )
+        {
+            sid = sl[max];
+            if ( sid != -1 && ccSkillCheckType( sid ) == 1 && ccSkillCostCheck( bodyPtr, sid ) )
+            {
+                i++;
+            }
+        }
+        if ( !i && !CheckItemList2( 8 ) )
+        {
+            return -1;
+        }
+    }
+    sp = (SP *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)sp + ( ( sizeof( SP ) + 15 ) & ~15 );
+    for ( i = 0; i < 4; i++ )
+    {
+        sp->sDmg[i] = 0;
+        sp->sSP[i] = 99999;
+        sp->sArea[i] = 0;
+        sp->sSkill[i] = -1;
+        sp->sItem[i] = -1;
+    }
+    sp->agDmg = 0;
+    sp->agSP = 99999;
+    sp->agSkill = -1;
+    sp->agItem = -1;
+    if ( ( rand() >> 3 ) % 100 < 22 )
+    {
+        rFlag = ( rand() >> 3 ) % 4 + 1;
+    }
+    if ( CheckBossEntry( 0 ) )
+    {
+        beFlag = 1;
+    }
+    if ( beFlag && rFlag == 4 )
+    {
+        rFlag = 1;
+    }
+    sp->tHP = tp->HP;
+    sp->tHP -= ccAISys->CalcEstimateDamage( tp, 5 );
+    if ( sp->tHP <= 0 )
+    {
+        goto end;
+    }
+    sp->mSP = bodyPtr->SP;
+    sp->nDmg = ccSkillDamageValue( bodyPtr, tp, 1 );
+    if ( sp->tHP < sp->nDmg * 3 && param->mercy && !firstTime && ( (ccSpcParam *)bodyPtr->personality )->job != 5 )
+    {
+        goto end;
+    }
+    if ( sp->mSP < bodyPtr->maxSP * param->savingSP / 100 )
+    {
+        if ( sp->mSP < param->savingSP * bodyPtr->maxSP / 400 )
+        {
+            goto items;
+        }
+        sp->limSP = bodyPtr->maxSP * param->savingSP / 400;
+    }
+    else
+    {
+        sp->limSP = sp->mSP;
+    }
+    sl = SkillListOf( saveData, bodyPtr->base->id );
+    if ( CheckSkillMask() & 2 )
+    {
+        for ( i = 0; i < 20; i++ )
+        {
+            sid = sl[i];
+            if ( sid != -1 && ccSkillCheckType( sid ) == 1 && !( sid == 2 || sid == 3 || sid == 4 ) && sid != 5 )
+            {
+                sp->cSP = ccGetSkillParam( sid )->cost;
+                if ( sp->cSP <= sp->limSP )
+                {
+                    sp->cDmg = ccSkillDamageValue( bodyPtr, tp, sid );
+                    for ( j = 0; j < 4; j++ )
+                    {
+                        if ( sp->cDmg >= sp->sDmg[j] )
+                        {
+                            if ( !sp->sDmg[j] || sp->cSP <= sp->sSP[j] )
+                            {
+                            insert1:
+                                if ( ( (ccSpcParam *)bodyPtr->personality )->job == 5 || !param->mercy || sp->tHP >= sp->sDmg[j] ||
+                                     sp->tHP >= sp->cDmg || firstTime )
+                                {
+                                for ( k = 3; k > j; k-- )
+                                {
+                                    sp->sDmg[k] = sp->sDmg[k - 1];
+                                    sp->sSP[k] = sp->sSP[k - 1];
+                                    sp->sSkill[k] = sp->sSkill[k - 1];
+                                }
+                                sp->sDmg[j] = sp->cDmg;
+                                sp->sSP[j] = sp->cSP;
+                                sp->sSkill[j] = sid;
+                                break;
+                                }
+                            }
+                            else
+                            {
+                                int dmm = sp->cDmg / sp->sDmg[j];
+                                int spm = sp->cSP / sp->sSP[j];
+
+                                if ( dmm >= spm )
+                                {
+                                    goto insert1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if ( ( (ccSpcParam *)bodyPtr->personality )->job != 5 && CheckSkillMask() & 1 )
+    {
+        for ( i = 0; i < 20; i++ )
+        {
+            sid = sl[i];
+            if ( sid != -1 && ccSkillCheckType( sid ) == 0 )
+            {
+                sp->cSP = ccGetSkillParam( sid )->cost;
+                if ( sp->cSP <= sp->limSP )
+                {
+                    sp->cDmg = ccSkillDamageValue( bodyPtr, tp, sid );
+                    for ( j = 0; j < 4; j++ )
+                    {
+                        if ( sp->cDmg >= sp->sDmg[j] )
+                        {
+                            if ( !sp->sDmg[j] || sp->cSP <= sp->sSP[j] )
+                            {
+                            insert2:
+                                if ( !param->mercy || sp->tHP >= sp->sDmg[j] ||
+                                     sp->tHP >= sp->cDmg || firstTime )
+                                {
+                                for ( k = 3; k > j; k-- )
+                                {
+                                    sp->sDmg[k] = sp->sDmg[k - 1];
+                                    sp->sSP[k] = sp->sSP[k - 1];
+                                    sp->sSkill[k] = sp->sSkill[k - 1];
+                                }
+                                sp->sDmg[j] = sp->cDmg;
+                                sp->sSP[j] = sp->cSP;
+                                sp->sSkill[j] = sid;
+                                break;
+                                }
+                            }
+                            else
+                            {
+                                int dmm = sp->cDmg / sp->sDmg[j];
+                                int spm = sp->cSP / sp->sSP[j];
+
+                                if ( dmm >= spm )
+                                {
+                                    goto insert2;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+items:
+    if ( CheckSkillMask() & 2 )
+    {
+        il = saveData->GetItemList( bodyPtr->base->id );
+        for ( i = 0; i < 40; i++ )
+        {
+            if ( IsUsableItemCode( il[i].category << 16 ) && il[i].id != -1 )
+            {
+                sp->cItem = ( il[i].category << 16 ) | il[i].id;
+                sid = ccGetItemParam( sp->cItem )->skillID;
+                if ( ccSkillCheckType( sid ) == 1 )
+                {
+                    sp->cDmg = ccSkillDamageValue( bodyPtr, tp, sid );
+                    for ( j = 0; j < 4; j++ )
+                    {
+                        if ( sp->cDmg >= sp->sDmg[j] )
+                        {
+                            if ( ( (ccSpcParam *)bodyPtr->personality )->job == 5 || !param->mercy ||
+                                 sp->tHP >= sp->sDmg[j] || sp->cDmg <= sp->tHP )
+                            {
+                                for ( k = 3; k > j; k-- )
+                                {
+                                    sp->sDmg[k] = sp->sDmg[k - 1];
+                                    sp->sSP[k] = sp->sSP[k - 1];
+                                    sp->sSkill[k] = sp->sSkill[k - 1];
+                                    sp->sItem[k] = sp->sItem[k - 1];
+                                }
+                                sp->sDmg[j] = sp->cDmg;
+                                sp->sSP[k] = 0;
+                                sp->sSkill[k] = sid;
+                                sp->sItem[j] = sp->cItem;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if ( rFlag == 4 )
+    {
+        if ( sp->agSkill == -1 && sp->agItem == -1 )
+        {
+            rFlag = ( rand() >> 3 ) % 3 + 1;
+        }
+        else
+        {
+            if ( !sp->agSP )
+            {
+                sp->sw = 2;
+                SelectAttackSkillResult = sp->agItem;
+                result = sp->sw;
+            }
+            else
+            {
+                sp->sw = 1;
+                SelectAttackSkillResult = sp->agSkill;
+                result = sp->sw;
+            }
+            goto done;
+        }
+    }
+    if ( rFlag != -1 )
+    {
+        for ( ;; )
+        {
+            if ( sp->sSkill[rFlag] == -1 && sp->sItem[rFlag] == -1 )
+            {
+                break;
+            }
+            if ( !sp->sSP[rFlag] )
+            {
+                sp->sw = 2;
+                SelectAttackSkillResult = sp->sItem[rFlag];
+                result = sp->sw;
+            }
+            else
+            {
+                sp->sw = 1;
+                SelectAttackSkillResult = sp->sSkill[rFlag];
+                result = sp->sw;
+            }
+            if ( !beFlag || sp->sDmg[rFlag] )
+            {
+                goto done;
+            }
+            if ( --rFlag < 0 )
+            {
+                result = -2;
+                goto done;
+            }
+        }
+    }
+    if ( !firstTime && sp->sDmg[0] <= 0 )
+    {
+        result = -2;
+    }
+    if ( sp->sItem[0] != -1 )
+    {
+        sp->sw = 2;
+        SelectAttackSkillResult = sp->sItem[0];
+        if ( result != -2 )
+        {
+            result = sp->sw;
+        }
+    }
+    else if ( sp->sSkill[0] != -1 )
+    {
+        sp->sw = 1;
+        SelectAttackSkillResult = sp->sSkill[0];
+        if ( result != -2 )
+        {
+            result = sp->sw;
+        }
+    }
+    else
+    {
+        result = -1;
+        sp->sw = 0;
+    }
+done:
+    if ( result == -2 )
+    {
+        result = -1;
+    }
+end:
+    ccSys->spadAdrs = (unsigned int)sp;
+    return result;
 }
 #endif
 
