@@ -1683,7 +1683,7 @@ static inline int GetBigRoomType( EDITDUNGEON *edit, int floor, int index )
 DUNGEON::MakeRoom
 ================
 */
-#ifdef NON_MATCHING // 005bcbb0 MakeRoom__7DUNGEONFP8ROOMDATAP9ROOM_INFOi OPEN: 85 of 1307 words, register/schedule, size differs: retail keeps level in a3 across the ccASSERT, ours reloads it
+#ifdef NON_MATCHING // 005bcbb0 MakeRoom__7DUNGEONFP8ROOMDATAP9ROOM_INFOi OPEN: 42 of 1307 words, register/schedule: retail keeps level in a3 across ccASSERT
 void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
 {
     int k;
@@ -3856,21 +3856,280 @@ ROOMLIGHT::~ROOMLIGHT()
     delete light;
 }
 
+// invented name: the near end of an omni light's fall-off; retail loads the
+// light before the constant, as through an argument
+static inline void SetFarDownStart( ccOmniLight *light, float start )
+{
+    light->farDownStart = start;
+}
+
+/*
+================
+ROOMLIGHT::SetLamp
+
+invented name: puts a flame and its omni light at an offset from a room's
+light object
+================
+*/
+inline void ROOMLIGHT::SetLamp( ccCoord *coord, ccStream *stream,
+    char const *name, float x, float y, float z, unsigned int col )
+{
+    float ofs[4];
+    float wpos[4];
+
+    ofs[0] = x;
+    ofs[1] = y;
+    ofs[2] = z;
+    ofs[3] = 0.0f;
+    eff = new ccEff( stream, name, 1 );
+    eff->prim = eff->prim & ~0x20u; // clear the fog bit of the GS primitive
+    coord->GetWorldPos( wpos );
+    sceVu0ApplyMatrix( effPos, coord->lwMatrix, ofs );
+    sceVu0AddVector( effPos, effPos, wpos );
+    patNum = fieldrand( eff->patNum );
+    use = 1;
+    light = new ccOmniLight;
+    light->SetColor( col, 1.0f );
+    SetFarDownStart( light, 100.0f );
+    light->SetFarDownEnd( 250.0f );
+    light->SetTransMatrix( wpos );
+    ccAddLight( light );
+}
+
+/*
+================
+ROOMLIGHT::SetFlame
+
+invented name: as SetLamp, the flame alone
+================
+*/
+inline void ROOMLIGHT::SetFlame( ccCoord *coord, ccStream *stream,
+    char const *name, float x, float y, float z )
+{
+    float ofs[4];
+    float wpos[4];
+
+    ofs[0] = x;
+    ofs[1] = y;
+    ofs[2] = z;
+    ofs[3] = 0.0f;
+    eff = new ccEff( stream, name, 1 );
+    eff->prim = eff->prim & ~0x20u; // clear the fog bit of the GS primitive
+    coord->GetWorldPos( wpos );
+    sceVu0ApplyMatrix( effPos, coord->lwMatrix, ofs );
+    sceVu0AddVector( effPos, effPos, wpos );
+    patNum = fieldrand( eff->patNum );
+    use = 1;
+}
+
+/*
+================
+ROOMLIGHT::SetFlame2
+
+invented name: the second flame of a lamp
+================
+*/
+inline void ROOMLIGHT::SetFlame2( ccCoord *coord, ccStream *stream,
+    char const *name, float x, float y, float z )
+{
+    float ofs[4];
+    float wpos[4];
+
+    ofs[0] = x;
+    ofs[1] = y;
+    ofs[2] = z;
+    ofs[3] = 0.0f;
+    eff2 = new ccEff( stream, name, 1 );
+    coord->GetWorldPos( wpos );
+    sceVu0ApplyMatrix( effPos2, coord->lwMatrix, ofs );
+    sceVu0AddVector( effPos2, effPos2, wpos );
+    patNum2 = fieldrand( eff2->patNum );
+}
+
 /*
 ================
 DUNGEON::SetLight
 ================
 */
-#ifdef NON_MATCHING // 005c4560 SetLight__7DUNGEONFii
+#ifdef NON_MATCHING // 005c4560 SetLight__7DUNGEONFii OPEN: 2432 of 2629 words, size differs: retail works out i*8 once above the switch on the dungeon type; ours does it in each case, so later rows are shifted
 void DUNGEON::SetLight( int lvl, int idx )
 {
-    ccCoord *coord;                          // v0
-    // ccSubstSearchResult result;              // sp+816
-    unsigned int color;                      // v0
-    int cnt;                                 // s2
-    int j;                                   // v0
-    int i;                                   // s1
-    // TODO
+    ccCoord *coord;
+    unsigned int color;
+    int cnt;
+    int j;
+    int i;
+
+    i = 0;
+    cnt = 0;
+    ccSubstSearchResult result( 64 );
+
+    for ( ; i < 32; i++ )
+    {
+        if ( roomlight[i] )
+        {
+            delete roomlight[i];
+        }
+        roomlight[i] = 0;
+    }
+    result.num = 0;
+    room[lvl][idx]->GetSubstAdrs( "OBJ_o_light_m0*", &result );
+    for ( i = 0; i < result.num; i++ )
+    {
+        if ( cnt >= 32 )
+        {
+            return;
+        }
+        switch ( type )
+        {
+        case 0:
+        case 4:
+            roomlight[cnt] = new ROOMLIGHT;
+            coord = (ccCoord *)result.tbl[i].adrs;
+            color = 0xe6fafa;
+            roomlight[cnt]->SetLamp( coord, ccs, "EFF_0lel0_", 0.0f, -2.35f, 310.0f, color );
+            cnt++;
+            break;
+        case 1:
+        case 5:
+            roomlight[cnt] = new ROOMLIGHT;
+            coord = (ccCoord *)result.tbl[i].adrs;
+            color = 0xe6fafa;
+            roomlight[cnt]->SetLamp( coord, ccs, "EFF_0lel0_", 0.0f, -0.35f, 310.0f, color );
+            cnt++;
+            break;
+        case 2:
+        case 6:
+            roomlight[cnt] = new ROOMLIGHT;
+            coord = (ccCoord *)result.tbl[i].adrs;
+            color = 0x96b4fa;
+            roomlight[cnt]->SetLamp( coord, ccs, "EFF_0lec0_", 0.0f, 175.0f, 215.0f, color );
+            coord = (ccCoord *)result.tbl[i].adrs;
+            roomlight[cnt]->SetFlame2( coord, ccs, "EFF_0lec1_", 0.0f, 175.0f, 215.0f );
+            cnt++;
+            break;
+        case 3:
+        case 7:
+            roomlight[cnt] = new ROOMLIGHT;
+            coord = (ccCoord *)result.tbl[i].adrs;
+            color = 0x6ec3e1;
+            roomlight[cnt]->SetLamp( coord, ccs, "EFF_0leb0_", 0.0f, 64.0f, 416.0f, color );
+            cnt++;
+            break;
+        }
+    }
+    result.num = 0;
+    room[lvl][idx]->GetSubstAdrs( "OBJ_o_light_s0*", &result );
+    for ( i = 0; i < result.num; i++ )
+    {
+        if ( cnt >= 32 )
+        {
+            return;
+        }
+        switch ( type )
+        {
+        case 0:
+        case 4:
+            roomlight[cnt] = new ROOMLIGHT;
+            coord = (ccCoord *)result.tbl[i].adrs;
+            color = 0x96b4fa;
+            roomlight[cnt]->SetLamp( coord, ccs, "EFF_0let0_", 0.0f, 0.0f, 90.0f, color );
+            coord = (ccCoord *)result.tbl[i].adrs;
+            roomlight[cnt]->SetFlame2( coord, ccs, "EFF_0let1_", 0.0f, 0.0f, 90.0f );
+            cnt++;
+            break;
+        case 1:
+        case 5:
+            roomlight[cnt] = new ROOMLIGHT;
+            coord = (ccCoord *)result.tbl[i].adrs;
+            color = 0x96b4fa;
+            roomlight[cnt]->SetLamp( coord, ccs, "EFF_0lec0_", 45.0f, 0.0f, 205.0f, color );
+            coord = (ccCoord *)result.tbl[i].adrs;
+            roomlight[cnt]->SetFlame2( coord, ccs, "EFF_0lec1_", 45.0f, 0.0f, 205.0f );
+            j = cnt + 1;
+            if ( j >= 32 )
+            {
+                return;
+            }
+            roomlight[j] = new ROOMLIGHT;
+            coord = (ccCoord *)result.tbl[i].adrs;
+            color = 0x96b4fa;
+            roomlight[j]->SetLamp( coord, ccs, "EFF_0lec0_", -45.0f, 0.0f, 205.0f, color );
+            coord = (ccCoord *)result.tbl[i].adrs;
+            roomlight[j]->SetFlame2( coord, ccs, "EFF_0lec1_", -45.0f, 0.0f, 205.0f );
+            cnt += 2;
+            break;
+        case 2:
+        case 6:
+            roomlight[cnt] = new ROOMLIGHT;
+            coord = (ccCoord *)result.tbl[i].adrs;
+            color = 0x96b4fa;
+            roomlight[cnt]->SetLamp( coord, ccs, "EFF_0lec0_", 0.0f, 10.0f, 215.0f, color );
+            coord = (ccCoord *)result.tbl[i].adrs;
+            roomlight[cnt]->SetFlame2( coord, ccs, "EFF_0lec1_", 0.0f, 10.0f, 215.0f );
+            cnt++;
+            break;
+        case 3:
+        case 7:
+            roomlight[cnt] = new ROOMLIGHT;
+            coord = (ccCoord *)result.tbl[i].adrs;
+            color = 0xe6fafa;
+            roomlight[cnt]->SetLamp( coord, ccs, "EFF_0leb0_", 0.0f, 0.0f, 400.0f, color );
+            j = cnt + 1;
+            if ( j >= 32 )
+            {
+                return;
+            }
+            roomlight[j] = new ROOMLIGHT;
+            coord = (ccCoord *)result.tbl[i].adrs;
+            color = 0xe6fafa;
+            roomlight[j]->SetLamp( coord, ccs, "EFF_0leb0_", 100.0f, 0.0f, 275.0f, color );
+            j = cnt + 2;
+            if ( j >= 32 )
+            {
+                return;
+            }
+            roomlight[j] = new ROOMLIGHT;
+            coord = (ccCoord *)result.tbl[i].adrs;
+            color = 0xe6fafa;
+            roomlight[j]->SetLamp( coord, ccs, "EFF_0leb0_", -100.0f, 0.0f, 200.0f, color );
+            cnt += 3;
+            break;
+        }
+    }
+    result.num = 0;
+    room[lvl][idx]->GetSubstAdrs( "OBJ_o_altar_l0*", &result );
+    for ( i = 0; i < result.num; i++ )
+    {
+        if ( cnt >= 32 )
+        {
+            return;
+        }
+        switch ( type )
+        {
+        case 2:
+        case 6:
+            roomlight[cnt] = new ROOMLIGHT;
+            coord = (ccCoord *)result.tbl[i].adrs;
+            color = 0x96b4fa;
+            roomlight[cnt]->SetLamp( coord, ccs, "EFF_0lec0_", 200.0f, 310.0f, 215.0f, color );
+            coord = (ccCoord *)result.tbl[i].adrs;
+            roomlight[cnt]->SetFlame2( coord, ccs, "EFF_0lec1_", 200.0f, 310.0f, 215.0f );
+            j = cnt + 1;
+            if ( j >= 32 )
+            {
+                return;
+            }
+            roomlight[j] = new ROOMLIGHT;
+            coord = (ccCoord *)result.tbl[i].adrs;
+            color = 0x96b4fa;
+            roomlight[j]->SetLamp( coord, ccs, "EFF_0lec0_", -200.0f, 310.0f, 215.0f, color );
+            coord = (ccCoord *)result.tbl[i].adrs;
+            roomlight[j]->SetFlame2( coord, ccs, "EFF_0lec1_", -200.0f, 310.0f, 215.0f );
+            cnt += 2;
+            break;
+        }
+    }
 }
 #endif
 
@@ -4615,26 +4874,369 @@ int DUNGEON::GetNearDoorPosition( float *nxt, float *now, int floor, int block )
     return 1;
 }
 
+// invented name: the block numbers of a shifted position. Nothing reads them,
+// but retail still makes the two conversions
+static inline void GetShiftedBlock( float *wpos )
+{
+    const float blocksize = 750.0f;
+    float x = 30000.0f + wpos[0];
+    float y = 30000.0f + -1.0f * wpos[1];
+    int col = (int)( x / blocksize );
+    int row = (int)( y / blocksize );
+}
+
+// invented names: the save data's area bans, through helpers (retail loads the
+// dungeon number before saveData)
+static inline int CheckAreaBan( int field, int dungeon, int floor, int block )
+{
+    return saveData->CheckAreaBan( field, dungeon, floor, block );
+}
+
+static inline void SetAreaBan( int field, int dungeon, int floor, int block )
+{
+    saveData->SetAreaBan( field, dungeon, floor, block );
+}
+
 /*
 ================
 DUNGEON::GotoNextRoom
 ================
 */
-#ifdef NON_MATCHING // 005c9e10 GotoNextRoom__7DUNGEONFPfPf
+#ifdef NON_MATCHING // 005c9e10 GotoNextRoom__7DUNGEONFPfPf OPEN: 2178 of 2260 words, size/frame: retail saves s7 and f22 and reads the map cell after all four conversions; ours works level*19200 out first, so later rows are shifted
 int DUNGEON::GotoNextRoom( float *nxt, float *now )
 {
-    ccDummyPosRotChunk *dmyPosRot;           // v0
-    float blocksize;                         // sp+208
-    unsigned char direc;                     // v0
-    unsigned char next;                      // v0
-    unsigned char here;                      // v0
-    int ret;                                 // v0
-    ROOMDATA *roomdata;                      // v0
-    ccCoord *coord;                          // s1
-    float dmy[4];                            // sp+192
-    float p[4];                              // sp+176
-    float rot[4];                            // sp+160
-    // TODO
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float dmy[4];
+    float blocksize = 750.0f;
+    ccCoord *coord;
+    ROOMDATA *roomdata;
+    int ret;
+    unsigned char here;
+    unsigned char next;
+    unsigned char direc;
+    ccDummyPosRotChunk *dmyPosRot;
+
+    GetShiftedBlock( now );
+    here = realmap[level][(int)( now[0] / blocksize )][(int)( now[1] / blocksize )].here;
+    next = realmap[level][(int)( now[0] / blocksize )][(int)( now[1] / blocksize )].next;
+    direc = realmap[level][(int)( now[0] / blocksize )][(int)( now[1] / blocksize )].d;
+    p[0] = pos[level][here][0];
+    p[1] = pos[level][here][1];
+    worldman->SetPrevRoom( p );
+    room[level][here]->HitDisable();
+    DeleteRoom( level, here );
+    worldman->specialRoom = -1;
+    if ( next == 15 && UpRoom[level] == here )
+    {
+        mapHideFlag = 1;
+        SetMapStatus( ccMenu, 3 );
+        if ( level )
+        {
+            sceVu0CopyVector( nxt, startpos[1][level - 1] );
+            SetRoom( level - 1, DownRoom[level - 1] );
+        }
+        roomEnterFlag = 1;
+        return 15;
+    }
+    if ( next == 15 && DownRoom[level] == here )
+    {
+        mapHideFlag = 1;
+        SetMapStatus( ccMenu, 3 );
+        if ( type == 8 || type == 9 )
+        {
+            return -1;
+        }
+        sceVu0CopyVector( nxt, startpos[0][level + 1] );
+        SetRoom( level + 1, UpRoom[level + 1] );
+        roomEnterFlag = 1;
+        return -1;
+    }
+    switch ( isEventArea )
+    {
+    case 23:
+        switch ( GetBigRoomType( edit, level, next ) )
+        {
+        case 25:
+                if ( CheckAreaBan( 23, game->dungeon, level, next ) )
+                {
+                    SetRoom( level, here );
+                    return -100;
+                }
+                worldman->specialRoom = 0;
+                p[0] = pos[level][next][0];
+                p[1] = pos[level][next][1];
+                room[level][next] = new ccAnm;
+                room[level][next]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se1_3_1a", 0 ), 0 );
+                room[level][next]->SetTransMatrix( p );
+                room[level][next]->Animate();
+                coord = (ccCoord *)room[level][next]->GetSubstAdrsF( "OBJ_user_point", 0 );
+                coord->GetWorldPos( dmy );
+                sceVu0CopyVector( nxt, dmy );
+                delete room[level][next];
+                room[level][next] = 0;
+                goto set;
+        }
+        break;
+    case 25:
+        switch ( GetBigRoomType( edit, level, next ) )
+        {
+        case 25:
+        case 28:
+                if ( CheckAreaBan( 25, game->dungeon, level, next ) )
+                {
+                    SetRoom( level, here );
+                    return -100;
+                }
+                worldman->specialRoom = 0;
+                p[0] = pos[level][next][0];
+                p[1] = pos[level][next][1];
+                room[level][next] = new ccAnm;
+                room[level][next]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se1_4_1a", 0 ), 0 );
+                room[level][next]->SetTransMatrix( p );
+                room[level][next]->Animate();
+                coord = (ccCoord *)room[level][next]->GetSubstAdrsF( "OBJ_user_point", 0 );
+                coord->GetWorldPos( dmy );
+                sceVu0CopyVector( nxt, dmy );
+                delete room[level][next];
+                room[level][next] = 0;
+                goto set;
+        }
+        break;
+    case 48:
+        switch ( GetBigRoomType( edit, level, next ) )
+        {
+        case 29:
+                if ( CheckAreaBan( 48, game->dungeon, level, next ) )
+                {
+                    SetRoom( level, here );
+                    return -100;
+                }
+                worldman->specialRoom = 0;
+                p[0] = pos[level][next][0];
+                p[1] = pos[level][next][1];
+                room[level][next] = new ccAnm;
+                room[level][next]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se2_2_1a", 0 ), 0 );
+                room[level][next]->SetTransMatrix( p );
+                room[level][next]->Animate();
+                coord = (ccCoord *)room[level][next]->GetSubstAdrsF( "OBJ_user_point", 0 );
+                coord->GetWorldPos( dmy );
+                sceVu0CopyVector( nxt, dmy );
+                delete room[level][next];
+                room[level][next] = 0;
+                goto set;
+        }
+        break;
+    case 71:
+        switch ( GetBigRoomType( edit, level, next ) )
+        {
+        case 30:
+                if ( CheckAreaBan( 71, game->dungeon, level, next ) )
+                {
+                    SetRoom( level, here );
+                    return -100;
+                }
+                worldman->specialRoom = 0;
+                p[0] = pos[level][next][0];
+                p[1] = pos[level][next][1];
+                room[level][next] = new ccAnm;
+                room[level][next]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se3_1_1a", 0 ), 0 );
+                room[level][next]->SetTransMatrix( p );
+                room[level][next]->Animate();
+                coord = (ccCoord *)room[level][next]->GetSubstAdrsF( "OBJ_user_point", 0 );
+                coord->GetWorldPos( dmy );
+                sceVu0CopyVector( nxt, dmy );
+                delete room[level][next];
+                room[level][next] = 0;
+                goto set;
+        }
+        break;
+    case 77:
+        switch ( GetBigRoomType( edit, level, next ) )
+        {
+        case 31:
+                if ( CheckAreaBan( 77, game->dungeon, level, next ) )
+                {
+                    SetRoom( level, here );
+                    return -100;
+                }
+                worldman->specialRoom = 0;
+                p[0] = pos[level][next][0];
+                p[1] = pos[level][next][1];
+                room[level][next] = new ccAnm;
+                room[level][next]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se3_3_1a", 0 ), 0 );
+                room[level][next]->SetTransMatrix( p );
+                room[level][next]->Animate();
+                coord = (ccCoord *)room[level][next]->GetSubstAdrsF( "OBJ_user_point", 0 );
+                coord->GetWorldPos( dmy );
+                sceVu0CopyVector( nxt, dmy );
+                delete room[level][next];
+                room[level][next] = 0;
+                goto set;
+        }
+        break;
+    case 101:
+        switch ( GetBigRoomType( edit, level, next ) )
+        {
+        case 32:
+                if ( CheckAreaBan( 101, game->dungeon, level, next ) )
+                {
+                    SetRoom( level, here );
+                    return -100;
+                }
+                worldman->specialRoom = 0;
+                p[0] = pos[level][next][0];
+                p[1] = pos[level][next][1];
+                room[level][next] = new ccAnm;
+                room[level][next]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se4_2_1a", 0 ), 0 );
+                room[level][next]->SetTransMatrix( p );
+                room[level][next]->Animate();
+                coord = (ccCoord *)room[level][next]->GetSubstAdrsF( "OBJ_user_point", 0 );
+                coord->GetWorldPos( dmy );
+                sceVu0CopyVector( nxt, dmy );
+                delete room[level][next];
+                room[level][next] = 0;
+                goto set;
+        }
+        break;
+    case 16:
+        switch ( GetBigRoomType( edit, level, next ) )
+        {
+        case 26:
+                if ( CheckAreaBan( 108, game->dungeon, level, next ) )
+                {
+                    SetRoom( level, here );
+                    return -100;
+                }
+                p[0] = pos[level][next][0];
+                p[1] = pos[level][next][1];
+                room[level][next] = new ccAnm;
+                room[level][next]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se1_7sh2a", 0 ), 0 );
+                room[level][next]->SetTransMatrix( p );
+                room[level][next]->Animate();
+                delete room[level][next];
+                room[level][next] = 0;
+                goto move;
+        }
+        break;
+    case 91:
+        switch ( GetBigRoomType( edit, level, next ) )
+        {
+        case 35:
+                if ( CheckAreaBan( 108, game->dungeon, level, next ) )
+                {
+                    SetRoom( level, here );
+                    return -100;
+                }
+                p[0] = pos[level][next][0];
+                p[1] = pos[level][next][1];
+                room[level][next] = new ccAnm;
+                room[level][next]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se3_5_2a", 0 ), 0 );
+                room[level][next]->SetTransMatrix( p );
+                room[level][next]->Animate();
+                dmyPosRot = (ccDummyPosRotChunk *)spccs->GetChunkAdrsF( "DMY_marker01", 0 );
+                sceVu0CopyVector( nxt, dmyPosRot->pos );
+                sceVu0AddVector( nxt, nxt, p );
+                delete room[level][next];
+                room[level][next] = 0;
+                goto set;
+        }
+        break;
+    case 27:
+    case 46:
+    case 66:
+    case 47:
+    case 73:
+    case 108:
+        switch ( GetBigRoomType( edit, level, next ) )
+        {
+                if ( CheckAreaBan( isEventArea, game->dungeon, level, next ) )
+                {
+                    SetRoom( level, here );
+                    return -100;
+                }
+                if ( isEventArea == 66 )
+                {
+                    SetAreaBan( isEventArea, game->dungeon, level, next );
+                }
+                return -255;
+        }
+        break;
+    }
+    worldman->warpFlag = 0;
+    if ( isEventArea )
+    {
+        roomdata = GetRoomData( edit, level, here );
+        if ( next == roomdata->next0 && roomdata->nFlag )
+        {
+            sceVu0CopyVector( nxt, worldman->warpPoint[roomdata->nFlag - 1].pos );
+            if ( isEventArea == 52 )
+            {
+                nxt[3] = 0.0f;
+            }
+            next = worldman->warpPoint[roomdata->nFlag - 1].block;
+            worldman->warpFlag = 1;
+            goto set;
+        }
+        if ( next == roomdata->next1 && roomdata->sFlag )
+        {
+            sceVu0CopyVector( nxt, worldman->warpPoint[roomdata->sFlag - 1].pos );
+            if ( isEventArea == 52 )
+            {
+                nxt[3] = 0.0f;
+            }
+            next = worldman->warpPoint[roomdata->sFlag - 1].block;
+            worldman->warpFlag = 1;
+            goto set;
+        }
+        if ( next == roomdata->next2 && roomdata->eFlag )
+        {
+            sceVu0CopyVector( nxt, worldman->warpPoint[roomdata->wFlag - 1].pos );
+            if ( isEventArea == 52 )
+            {
+                nxt[3] = 0.0f;
+            }
+            next = worldman->warpPoint[roomdata->wFlag - 1].block;
+            worldman->warpFlag = 1;
+            goto set;
+        }
+        if ( next == roomdata->next3 && roomdata->wFlag )
+        {
+            sceVu0CopyVector( nxt, worldman->warpPoint[roomdata->eFlag - 1].pos );
+            if ( isEventArea == 52 )
+            {
+                nxt[3] = 0.0f;
+            }
+            next = worldman->warpPoint[roomdata->eFlag - 1].block;
+            worldman->warpFlag = 1;
+            goto set;
+        }
+    }
+    move:
+    sceVu0CopyVector( nxt, now );
+    switch ( direc )
+    {
+    case 2:
+        nxt[1] += 1.5f * blocksize;
+        nxt[3] = 3.1415927f;
+        break;
+    case 1:
+        nxt[1] -= 1.5f * blocksize;
+        nxt[3] = 0.0f;
+        break;
+    case 8:
+        nxt[0] += 1.5f * blocksize;
+        nxt[3] = 1.5707964f;
+        break;
+    case 4:
+        nxt[0] -= 1.5f * blocksize;
+        nxt[3] = -1.5707964f;
+        break;
+    }
+    set:
+    SetRoom( level, next );
+    roomEnterFlag = 1;
+    return next;
 }
 #endif
 

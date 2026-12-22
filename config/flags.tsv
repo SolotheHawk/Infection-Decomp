@@ -46,7 +46,7 @@ source/desktop.cpp	-O2	probe (ccThDesktopDelete, ccAddRequestFileListDesktop, __
 source/desktopMode.cpp	-O2	delay 0/16
 source/dfcomplete.cpp	-O2,p	delay 0/6
 source/dog.cpp	-O2,p	probe (every function matches; ccDog::effect needs ,p: its float constants are built with lui/ori+mtc1, -O2 loads them gp-relative)
-source/dungeon.cpp	-O2,p -inline auto	OpenDoor inlines GetEditDungeonPtr; -O4,p matches one of seven
+source/dungeon.cpp	-O2,p -inline auto,level=3	SetLight inlines GetWorldPos and SetLWMatrix inside its lamp helpers (a three-deep chain); OpenDoor inlines GetEditDungeonPtr; -O4,p matches one of seven
 source/effect.cpp	-O2,p -inline auto	probes: every loop-bearing function and the inlined helpers match at -O2,p -inline auto; plain -O2 leaves the loop-exit nop out
 source/effect2.cpp	-O2,p -inline auto,level=4	probe: the loop-bearing constructors and __dt__22ccEffectElementManagerFv keep the nop at the loop-exit label that only ,p emits; ccExplodeElement::Draw expands AnimateFade, which the unit also defines out of line; level=3: retail expands the ccEffectElement constructor, with the ccAnimateObject constructor in it, into every element constructor (2 leaves a call); level=4: effThunderShock and ccUpheavalElementGenerate expand the effect manager constructor inside effSummonRingElement
 source/effect2.h	-O2	default

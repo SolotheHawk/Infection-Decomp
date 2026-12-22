@@ -178,7 +178,23 @@ public:
 class ROOMLIGHT
 {   // size 0x40
 public:
+    ROOMLIGHT()
+    {
+        use = 0;
+        patNum = 0;
+        patNum2 = 0;
+        eff = 0;
+        eff2 = 0;
+        light = 0;
+    }
     ~ROOMLIGHT();
+    // invented names (defined in dungeon.cpp)
+    void SetLamp( ccCoord *coord, ccStream *stream, char const *name,
+        float x, float y, float z, unsigned int col );
+    void SetFlame( ccCoord *coord, ccStream *stream, char const *name,
+        float x, float y, float z );
+    void SetFlame2( ccCoord *coord, ccStream *stream, char const *name,
+        float x, float y, float z );
     // invented name (defined in dungeon.cpp)
     void Draw();
 
