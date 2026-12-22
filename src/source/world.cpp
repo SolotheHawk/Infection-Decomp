@@ -452,7 +452,7 @@ void WORLD::DrawMiniMap()
     minimap->transp = worldman->GetMapAlpha();
     minimap2->transp = worldman->GetMapAlpha();
     kanji->transp = worldman->GetMapAlpha();
-    SetSpritePos( kanji, 10.0f, 6.0f );
+    kanji->SetPos( 10.0f, 6.0f );
     SetSpriteColor( kanji, 7 );
     if ( worldman->fieldMapMode == 1 )
     {
@@ -540,7 +540,7 @@ void WORLD::DrawMiniMap()
     SetSpriteTexel( minimap2, 0, 80 );
     SetSpriteSrcSize( minimap2, 16, 16 );
     SetSpriteDrawSize( minimap2, 16.0f, 16.0f );
-    SetSpritePos( minimap2, 80.0f, 80.0f );
+    minimap2->SetPos( 80.0f, 80.0f );
     SetSpriteRot( minimap2, direc[2] );
     SetSpriteCenter( minimap2, -8.0f, -4.0f );
     minimap2->SetAlpha( alpha );
@@ -550,7 +550,7 @@ void WORLD::DrawMiniMap()
     SetSpriteTexel( minimap, 96, 96 );
     SetSpriteDrawSize( minimap, 160.0f, 160.0f );
     SetSpriteSrcSize( minimap, 160, 160 );
-    SetSpritePos( minimap, 0.0f, 0.0f );
+    minimap->SetPos( 0.0f, 0.0f );
     SetSpriteCenter( minimap, 0.0f, 0.0f );
     minimap->SetAlpha( 112 );
     minimap->MakePacket( 0, 1 );

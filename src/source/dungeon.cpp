@@ -5444,7 +5444,7 @@ void DUNGEON::DrawMap()
         SetSpriteUV( map3, 0, 0 );
         SetSpriteSrcSize( map3, 16, 16 );
         SetSpriteDrawSize( map3, 16.0f, 16.0f );
-        SetSpritePos( map3, 80.0f, 80.0f );
+        map3->SetPos( 80.0f, 80.0f );
         map3->rot = d[2];
         SetSpriteCenter( map3, -8.0f, -4.0f );
         map3->SetAlpha( alpha );
@@ -5470,7 +5470,7 @@ void DUNGEON::DrawMap()
         worldman->SetActiveLayer( 1 );
         if ( type != 8 && type != 9 )
         {
-            SetSpritePos( kanji[0], 350.0f, 34.0f );
+            kanji[0]->SetPos( 350.0f, 34.0f );
             SetSpriteColor( kanji[0], 7 );
             kanji[0]->Disp( levelstr[level], -1, 1.0f, 1.0f );
         }

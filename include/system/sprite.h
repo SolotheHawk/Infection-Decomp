@@ -151,12 +151,6 @@ inline void ccSprite::SetColor( int idx )
     color[0][1] = ( color[0][1] & 0xffffffff00000000 ) | ( ( col & 0xff0000 ) >> 16 );
 }
 
-static inline void SetSpritePos( ccSprite *s, float x, float y )
-{
-    s->dx = x;
-    s->dy = y;
-}
-
 // invented names: the same two with int parameters, which retail converts at the store (the bbs scroll bar)
 static inline void SetSpritePosInt( ccSprite *s, int x, int y )
 {

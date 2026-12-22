@@ -467,20 +467,20 @@ void Web_control::WriteList()
         {
             strcat( colortitle, Temphtml->title );
             ClearSpriteCtrl( &kanji[n], 0x10 );
-            SetSpritePos( &kanji[n], 44.0f, 5.0f + kh );
+            kanji[n].SetPos( 44.0f, 5.0f + kh );
             kanji[n].Disp( colortitle, -1, 1.0f, 1.0f );
             csr = (int)( 5.0f + kh );
         }
         else
         {
-            SetSpritePos( &kanji[n], 44.0f, 5.0f + kh );
+            kanji[n].SetPos( 44.0f, 5.0f + kh );
             kanji[n].Disp( Temphtml->title, -1, 1.0f, 1.0f );
         }
         if ( Temphtml->flg == 0 )
         {
             SetSpriteUV( mask, 0, 55 );
             SetSpriteSize( mask, 25, 9 );
-            SetSpritePos( mask, 12.0f, 7.0f + kh );
+            mask->SetPos( 12.0f, 7.0f + kh );
             mask->MakePacket( 0, 1 );
         }
         n++;
@@ -587,7 +587,7 @@ void Web_control::SetLength()
     {
         y = scrsize.y + moveY * (float)MinMax;
     }
-    SetSpritePos( mask, x, y );
+    mask->SetPos( x, y );
     mask->MakePacket( 0, 1 );
 }
 
@@ -666,7 +666,7 @@ void Web_control::SetWebLength()
     {
         y = scrweb.y + Len * breakRemit;
     }
-    SetSpritePos( WebScrmask, x, y );
+    WebScrmask->SetPos( x, y );
     WebScrmask->MakePacket( 0, 1 );
 }
 #endif
@@ -777,7 +777,7 @@ void Web_control::PreviwWeb()
     SetSpriteUV( WebMask, 0, Hi );
     SetSpriteDrawSize( WebMask, websize.wid - 23.0f, websize.hi );
     SetSpriteSrcSize( WebMask, (int)( websize.wid - 23.0f ), (int)websize.hi );
-    SetSpritePos( WebMask, 0.0f, 0.0f );
+    WebMask->SetPos( 0.0f, 0.0f );
     WebMask->MakePacket( 0, 1 );
 }
 

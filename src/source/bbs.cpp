@@ -398,7 +398,7 @@ void ccThBBSCtrl::DrawWritingMsgPage()
         if ( pmsg->m_sentenceTbl[line] )
         {
             kanjiTmp = m_MsgPage.m_kMsgTbl[nkanji++];
-            SetSpritePos( kanjiTmp, 40.0f, my );
+            kanjiTmp->SetPos( 40.0f, my );
             kanjiTmp->Disp( pmsg->m_sentenceTbl[line], -1, 1.0f, 1.0f );
         }
     }
@@ -406,7 +406,7 @@ void ccThBBSCtrl::DrawWritingMsgPage()
     {
         ccStrRangeCopy( strbuff, pmsg->m_sentenceTbl[lineIndex], 0, strCnt );
         kanjiTmp = m_MsgPage.m_kMsgTbl[nkanji];
-        SetSpritePos( kanjiTmp, 40.0f, my );
+        kanjiTmp->SetPos( 40.0f, my );
         kanjiTmp->Disp( strbuff, -1, 1.0f, 1.0f );
     }
     frameCnt++;
@@ -552,11 +552,11 @@ void ccThBBSCtrl::DrawThreadPage()
         {
             SetSpriteUV( m_maskBbs, 0, 0 );
             SetSpriteSize( m_maskBbs, 32, 16 );
-            SetSpritePos( m_maskBbs, 50.0f, y );
+            m_maskBbs->SetPos( 50.0f, y );
             m_maskBbs->MakePacket( 0, 1 );
         }
         kanjiTmp = m_ThreadPage.m_kanjiTbl[i - startLine];
-        SetSpritePos( kanjiTmp, 100.0f, y );
+        kanjiTmp->SetPos( 100.0f, y );
         kanjiTmp->Disp( m_ThreadTbl[i]->m_thList->title, -1, 1.0f, 1.0f );
         SetSpriteColor( kanjiTmp, 7 );
     }
@@ -729,7 +729,7 @@ void ccThBBSCtrl::DrawMessagePage()
         {
             SetSpriteUV( m_maskBbs, 0, 0 );
             SetSpriteSize( m_maskBbs, 32, 16 );
-            SetSpritePos( m_maskBbs, 48.0f, 65.0f );
+            m_maskBbs->SetPos( 48.0f, 65.0f );
             m_maskBbs->MakePacket( 0, 1 );
         }
     }
@@ -748,33 +748,33 @@ void ccThBBSCtrl::DrawMessagePage()
     {
         pmsg = pth->m_msgTbl[startLine];
         kanjiTmp = m_MsgPage.m_kTitleTbl[thLine++];
-        SetSpritePos( kanjiTmp, 112.0f, dateY );
+        kanjiTmp->SetPos( 112.0f, dateY );
         kanjiTmp->Disp( pmsg->m_msgList->title, -1, 1.0f, 1.0f );
         SetSpriteColor( kanjiTmp, 7 );
         if ( saveData->GetBbsState( pth->GetIndex(), pmsg->GetIndex() ) == 1 )
         {
             SetSpriteUV( m_maskBbs, 0, 0 );
             SetSpriteSize( m_maskBbs, 32, 16 );
-            SetSpritePos( m_maskBbs, 48.0f, dateY );
+            m_maskBbs->SetPos( 48.0f, dateY );
             m_maskBbs->MakePacket( 0, 1 );
         }
         if ( startLine == pth->m_maxVisibles - 1 )
         {
             SetSpriteUV( m_maskBbs, 0, 48 );
             SetSpriteSize( m_maskBbs, 16, 16 );
-            SetSpritePos( m_maskBbs, 80.0f, dateY );
+            m_maskBbs->SetPos( 80.0f, dateY );
             m_maskBbs->MakePacket( 0, 1 );
         }
         else
         {
             SetSpriteUV( m_maskBbs, 0, 32 );
             SetSpriteSize( m_maskBbs, 16, 16 );
-            SetSpritePos( m_maskBbs, 80.0f, dateY );
+            m_maskBbs->SetPos( 80.0f, dateY );
             m_maskBbs->MakePacket( 0, 1 );
         }
         SetSpriteUV( m_maskBbs, 256, 32 );
         SetSpriteSize( m_maskBbs, 16, 16 );
-        SetSpritePos( m_maskBbs, 96.0f, dateY );
+        m_maskBbs->SetPos( 96.0f, dateY );
         m_maskBbs->MakePacket( 0, 1 );
         dateX = strlen( pmsg->m_msgList->title ) * 8 + 126;
         SetSpriteUV( m_maskBbs, 512, pmsg->m_msgList->dateindex * 16 );
@@ -936,7 +936,7 @@ void ccThBBSCtrl::ShowMessage()
         if ( pmsg->m_sentenceTbl[startLine] )
         {
             kanjiTmp = m_MsgPage.m_kMsgTbl[msgLine];
-            SetSpritePos( kanjiTmp, 48.0f, my );
+            kanjiTmp->SetPos( 48.0f, my );
             kanjiTmp->Disp( pmsg->m_sentenceTbl[startLine], -1, 1.0f, 1.0f );
             msgLine++;
         }

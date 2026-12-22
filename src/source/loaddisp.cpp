@@ -381,12 +381,12 @@ void ccLoadDisp::townDisp()
 {
     SetSpriteColor( kanji[0], 7 );
     kanji[0]->SetAlpha( alpha );
-    SetSpritePos( kanji[0], x1, y1 );
+    kanji[0]->SetPos( x1, y1 );
     kanji[0]->Disp( dest1, -1, 1.0f, 1.0f );
 
     SetSpriteColor( kanji[1], 7 );
     kanji[1]->SetAlpha( alpha );
-    SetSpritePos( kanji[1], x2, y2 );
+    kanji[1]->SetPos( x2, y2 );
     kanji[1]->Disp( dest2, -1, 1.0f, 1.0f );
 }
 
@@ -399,7 +399,7 @@ void ccLoadDisp::fieldDisp()
 {
     SetSpriteColor( kanji[0], 7 );
     kanji[0]->SetAlpha( alpha );
-    SetSpritePos( kanji[0], x1, y1 );
+    kanji[0]->SetPos( x1, y1 );
     kanji[0]->Disp( dest1, -1, 1.0f, 1.0f );
 }
 
@@ -434,11 +434,11 @@ void ccLoadDisp::serverDisp()
         break;
     }
     kanji[3]->SetAlpha( alpha );
-    SetSpritePos( kanji[3], sx, sy );
+    kanji[3]->SetPos( sx, sy );
     kanji[3]->Disp( svname1, -1, 1.0f, 1.0f );
 
     kanji[4]->SetAlpha( alpha );
-    SetSpritePos( kanji[4], sx + 24.0f, sy );
+    kanji[4]->SetPos( sx + 24.0f, sy );
     kanji[4]->Disp( svname2, -1, 1.0f, 1.0f );
 }
 

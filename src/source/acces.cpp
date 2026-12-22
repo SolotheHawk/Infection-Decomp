@@ -541,12 +541,12 @@ void Acces_control::SetLength()
     {
         y = scrsize.y + moveY * (float)MinMax;
     }
-    SetSpritePos( scrmask, x, y );
+    scrmask->SetPos( x, y );
     scrmask->MakePacket( 0, 1 );
     SetSpriteUV( scrmask, 0, 23 );
     SetSpriteSrcSize( scrmask, 7, 7 );
     SetSpriteDrawSize( scrmask, laysize.wid - 21.0f, 2.0f );
-    SetSpritePos( scrmask, 12.0f, 135.0f );
+    scrmask->SetPos( 12.0f, 135.0f );
     scrmask->MakePacket( 0, 1 );
 }
 
@@ -575,9 +575,9 @@ void Acces_control::WriteList()
             SetSpritePosInt( &kanji[n], 32, n * 17 + 3 );
             kanji[n].Disp( colortitle, -1, 1.0f, 1.0f );
             csr = n * 17 + 7;
-            SetSpritePos( &kanji[WallNumber], 18.0f, 165.0f );
+            kanji[WallNumber].SetPos( 18.0f, 165.0f );
             kanji[WallNumber].Disp( TempWall->comment, -1, 1.0f, 1.0f );
-            SetSpritePos( &kanji[WallNumber] + 1, 18.0f, 186.0f );
+            ( &kanji[WallNumber] + 1 )->SetPos( 18.0f, 186.0f );
             ( &kanji[WallNumber] + 1 )->Disp( ccKanjiStrSeparate( TempWall->comment, 1 ), -1, 1.0f, 1.0f );
         }
         else
