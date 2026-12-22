@@ -5539,14 +5539,47 @@ void ccMenuCtrl::PersonalMenuT()
 ccMenuCtrl::PartyMenuT
 ================
 */
-#ifdef NON_MATCHING // 00567410 PartyMenuT__10ccMenuCtrlFv
 void ccMenuCtrl::PartyMenuT()
 {
-    ccEvMsgData *em;                         // s2
-    ccMenuList *ml;                          // s1
-    // TODO
+    ccEvMsgData *em;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    em = ccGetEvTable( 2 );
+    switch ( proccess )
+    {
+    case 0:
+        ExtractChoices();
+        reverseHead = 6;
+        ccOpenTalk( &em[14], em[14].name, 2, 14 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        if ( waitCount++ > 10 )
+        {
+            proccess++;
+        }
+        break;
+    case 2:
+        Select( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            if ( ml->select == 0 )
+            {
+                ccEvVoiceStop();
+                ccSeOn( 18 );
+                ccMsg->Close();
+                ChangeMenu();
+            }
+            else
+            {
+                ccSeOn( 20 );
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -5659,16 +5692,60 @@ void ccMenuCtrl::PersonalMenuTS()
 ccMenuCtrl::SkillMenuT
 ================
 */
-#ifdef NON_MATCHING // 005697b0 SkillMenuT__10ccMenuCtrlFv
 void ccMenuCtrl::SkillMenuT()
 {
-    int x;                                   // s1
-    ccEvMsgData *em;                         // s1
-    short sl[20];                            // sp+64
-    ccMenuList *ml;                          // s0
-    // TODO
+    int x;
+    ccEvMsgData *em;
+    short sl[20];
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    em = ccGetEvTable( 3 );
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        ccChangeCmndTarget( 0 );
+        exceptionDisp = 1;
+        ml->pageNum = 5;
+        ml->select = 0;
+        ml->page = 0;
+        bgStatus = 1;
+        ccOpenTalk( &em[35], em[35].name, 3, 35 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        if ( waitCount++ > 10 )
+        {
+            proccess++;
+        }
+        break;
+    case 2:
+        x = ml->page;
+        SelectScr( ml->pageNum, 0, 0 );
+        if ( x != ml->page )
+        {
+            kanjiAlpha = -24;
+        }
+        SetSkillList( 0, ml->page, sl, 1 );
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            if ( ml->page == 2 && ml->select == 0 )
+            {
+                ccEvVoiceStop();
+                ccSeOn( 18 );
+                ccMsg->Close();
+                ChangeMenu( 82 );
+            }
+            else
+            {
+                ccSeOn( 20 );
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
