@@ -9,15 +9,60 @@
 #define MENUWIN_H
 
 #include "system/sprite.h"
+#include "source/camera.h"
+
+#include <stdlib.h>
 
 class ccLayer;
-struct ccRasterNoizeMenuSDM;
 class ccBufferSampling;
 class ccBufferReverce;
 struct ccMenuElement;
 class ccSprite;
 class ccMenuWindow;
 class ccKanji;
+
+// invented names: what ccNoiz's constructor and SetNoizRn do to all eight raster bands (retail expands them
+// there and in Draw, holding the set's address and the layer once)
+static inline void ccInitRasterNoizeMenu( ccRasterNoizeMenuSDM *m, ccLayer *layer )
+{
+    for ( int i = 0; i < 8; i++ )
+    {
+        m->noize[i].Init( layer );
+        m->noize[i].moveY = 0;
+        m->noize[i].offsY = 0;
+        m->noize[i].posY = 0;
+    }
+}
+
+static inline void ccSetTexRasterNoizeMenu( ccRasterNoizeMenuSDM *m )
+{
+    for ( int i = 0; i < 8; i++ )
+    {
+        m->noize[i].SetTex( 896, 0 );
+    }
+}
+
+static inline void ccSetRandomRasterNoizeMenu( ccRasterNoizeMenuSDM *m )
+{
+    for ( int i = 0; i < 8; i++ )
+    {
+        int y = rand() % 50 + i * 48;
+        int h = rand() % 11 + 2;
+
+        m->noize[i].offsY = 0;
+        m->noize[i].posY = y;
+        m->noize[i].moveY = rand() % 32 - 16;
+        m->noize[i].SetYH( y, h );
+    }
+}
+
+static inline void ccMakePacketRasterNoizeMenu( ccRasterNoizeMenuSDM *m )
+{
+    for ( int i = 0; i < 8; i++ )
+    {
+        m->noize[i].MakePacket();
+    }
+}
 
 class ccNoiz
 {   // size 0x20

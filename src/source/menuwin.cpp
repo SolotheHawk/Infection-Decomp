@@ -1,31 +1,52 @@
 // menuwin.cpp -- TODO: one-line purpose
 
 #include "source/menuwin.h"
+#include "source/camera.h"
+#include "source/evmng.h"
+#include "source/mother.h"
+#include "source/sndlib.h"
+#include "system/syslayer.h"
+#include "system/system.h"
+#include "system/sysmem.h"
+
+#include <stdlib.h>
 
 /*
 ================
 ccMenuWindow::ccMenuWindow
 ================
 */
-#ifdef NON_MATCHING // 001b7860 __ct__12ccMenuWindowFv
 ccMenuWindow::ccMenuWindow()
 {
-    // TODO
+    CopyTex( menuWin );
+    InitCursol( 0 );
 }
-#endif
 
 /*
 ================
 ccMenuWindow::InitCursol
 ================
 */
-#ifdef NON_MATCHING // 001b78b0 InitCursol__12ccMenuWindowFi
 void ccMenuWindow::InitCursol( int f )
 {
-    int i;                                   // a1
-    // TODO
+    int i;
+
+    if ( f )
+    {
+        cursolSelNum = -1;
+    }
+    else
+    {
+        cursolSelNum = -2;
+    }
+    cursolIndex = 0;
+    for ( i = 0; i < 12; i++ )
+    {
+        cursolAlpha[i] = 0;
+    }
+    pageCursolAlpha = 0;
+    pageCursolAlphaCnt = 0;
 }
-#endif
 
 /*
 ================
@@ -283,36 +304,51 @@ void ccMenuWindow::DispPageCursol( int f )
 ccInitMenuWindow
 ================
 */
-#ifdef NON_MATCHING // 001baf50 ccInitMenuWindow__FP7ccLayer
 void ccInitMenuWindow( ccLayer *layer )
 {
-    // TODO
+    menuWin = new ccSprite;
+    if ( game->status != 1 )
+    {
+        menuWin->SetTex( "xwindow", "TEX_xwindo00", 1 );
+    }
+    else
+    {
+        menuWin->SetTex( "xwindo10", "TEX_xwindo10", 1 );
+    }
+    SetSpriteLayer( menuWin, layer );
 }
-#endif
 
 /*
 ================
 ccDelMenuWindow
 ================
 */
-#ifdef NON_MATCHING // 001bb000 ccDelMenuWindow__Fv
 void ccDelMenuWindow()
 {
-    // TODO
+    delete menuWin;
 }
-#endif
 
 /*
 ================
 ccMenuList::ccMenuList
 ================
 */
-#ifdef NON_MATCHING // 001bb030 __ct__10ccMenuListFv
 ccMenuList::ccMenuList()
 {
-    // TODO
+    element = 0;
+    data = 0;
+    prev = -1;
+    select = 0;
+    page = 0;
+    disp = 5;
+    x = 0;
+    y = 0;
+    sx = 0;
+    sy = 0;
+    dy = 0;
+    my = 0;
+    index = 0;
 }
-#endif
 
 /*
 ================
@@ -322,7 +358,16 @@ ccNoiz::ccNoiz
 #ifdef NON_MATCHING // 001bb080 __ct__6ccNoizFv
 ccNoiz::ccNoiz()
 {
-    // TODO
+    cntRn = 0;
+    cntBs = 0;
+    cntBsRem = 0;
+    cntBr = 0;
+    noizLayer = new ccLayer( 241, sysLayer.view );
+    raster = new ccRasterNoizeMenuSDM;
+    ccInitRasterNoizeMenu( raster, noizLayer );
+    ccSetTexRasterNoizeMenu( raster );
+    bsample = new ccBufferSampling;
+    breverse = new ccBufferReverce;
 }
 #endif
 
@@ -331,12 +376,13 @@ ccNoiz::ccNoiz()
 ccNoiz::~ccNoiz
 ================
 */
-#ifdef NON_MATCHING // 001bb250 __dt__6ccNoizFv
 ccNoiz::~ccNoiz()
 {
-    // TODO
+    delete bsample;
+    delete breverse;
+    delete raster;
+    delete noizLayer;
 }
-#endif
 
 /*
 ================
@@ -346,7 +392,15 @@ ccNoiz::SetNoizRn
 #ifdef NON_MATCHING // 001bb2e0 SetNoizRn__6ccNoizFi
 void ccNoiz::SetNoizRn( int rn )
 {
-    // TODO
+    if ( rn > 0 )
+    {
+        cntRn = rn;
+        ccSetRandomRasterNoizeMenu( raster );
+    }
+    else if ( rn == 0 )
+    {
+        cntRn = 0;
+    }
 }
 #endif
 
@@ -355,24 +409,36 @@ void ccNoiz::SetNoizRn( int rn )
 ccNoiz::SetNoizBs
 ================
 */
-#ifdef NON_MATCHING // 001bb410 SetNoizBs__6ccNoizFi
 void ccNoiz::SetNoizBs( int bs )
 {
-    // TODO
+    if ( bs > 0 )
+    {
+        cntBs = bs;
+        cntBsRem = 6;
+        bsample->SetReflex( 1.028f, 0.0f, 0x50808080 );
+    }
+    else if ( bs == 0 )
+    {
+        cntBs = 0;
+    }
 }
-#endif
 
 /*
 ================
 ccNoiz::SetNoizBr
 ================
 */
-#ifdef NON_MATCHING // 001bb480 SetNoizBr__6ccNoizFi
 void ccNoiz::SetNoizBr( int br )
 {
-    // TODO
+    if ( br >= 0 )
+    {
+        cntBr = br;
+    }
+    else if ( br == 0 )
+    {
+        cntBr = 0;
+    }
 }
-#endif
 
 /*
 ================
@@ -382,7 +448,13 @@ ccNoiz::SetNoiz
 #ifdef NON_MATCHING // 001bb4b0 SetNoiz__6ccNoizFiii
 void ccNoiz::SetNoiz( int rn, int bs, int br )
 {
-    // TODO
+    if ( rn || bs || br )
+    {
+        ccSeOn( 94 );
+    }
+    SetNoizRn( rn );
+    SetNoizBs( bs );
+    SetNoizBr( br );
 }
 #endif
 
@@ -394,9 +466,43 @@ ccNoiz::Draw
 #ifdef NON_MATCHING // 001bb690 Draw__6ccNoizFv
 void ccNoiz::Draw()
 {
-    int col;                                 // v1
-    ccLayer *saveLayer;                      // s0
-    // TODO
+    int col;
+    ccLayer *saveLayer;
+
+    saveLayer = ccLayer::active;
+    ccLayer::active = noizLayer;
+    if ( cntRn )
+    {
+        if ( --cntRn < 0 )
+        {
+            cntRn = 0;
+        }
+        ccMakePacketRasterNoizeMenu( raster );
+    }
+    if ( cntBs )
+    {
+        if ( --cntBs < 0 )
+        {
+            cntBs = 0;
+        }
+        bsample->MakePacket( noizLayer );
+    }
+    else if ( cntBsRem )
+    {
+        col = cntBsRem * 80 / 6;
+        bsample->SetReflex( 1.028f, 0.0f, col << 24 | 0x808080 );
+        bsample->MakePacket( noizLayer );
+        cntBsRem--;
+    }
+    if ( cntBr )
+    {
+        if ( --cntBr < 0 )
+        {
+            cntBr = 0;
+        }
+        breverse->MakePacket();
+    }
+    ccLayer::active = saveLayer;
 }
 #endif
 
@@ -405,24 +511,28 @@ void ccNoiz::Draw()
 ccFacePanel::ccFacePanel
 ================
 */
-#ifdef NON_MATCHING // 001bb830 __ct__11ccFacePanelFP7ccLayer
 ccFacePanel::ccFacePanel( ccLayer *layer )
 {
-    // TODO
+    face = new ccSprite;
+    face->SetPrim( 2, 0 );
+    SetSpriteLayer( face, layer );
+    face->SetTex( "xwin_f00", "TEX_xwin_f18", 1 );
+    SetSpriteUV( face, 0, 0 );
+    win = new ccMenuWindow;
+    win->SetPrim( 32, 0 );
+    SetSpriteLayer( win, layer );
 }
-#endif
 
 /*
 ================
 ccFacePanel::~ccFacePanel
 ================
 */
-#ifdef NON_MATCHING // 001bb990 __dt__11ccFacePanelFv
 ccFacePanel::~ccFacePanel()
 {
-    // TODO
+    delete win;
+    delete face;
 }
-#endif
 
 /*
 ================
