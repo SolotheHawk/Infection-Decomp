@@ -5,6 +5,7 @@
 #include <math.h>
 #include "source/mother.h"
 #include "system/syshelper.h"
+#include "source/personal.h"
 #include "source/skill.h"
 #include "source/merchan.h"
 #include "source/camera.h"
@@ -36,6 +37,7 @@
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
 #include "system/syshelper.h"
+#include "source/personal.h"
 #include "source/skill.h"
 #include "system/fade.h"
 #include "source/spc.h"
@@ -5897,17 +5899,141 @@ void ccMenuCtrl::TargetMenuT()
 ccMenuCtrl::ChatMenuT
 ================
 */
-#ifdef NON_MATCHING // 00569d30 ChatMenuT__10ccMenuCtrlFv
 void ccMenuCtrl::ChatMenuT()
 {
-    int x;                                   // s1
-    ccChar *cmnd;                            // v0
-    ccEvMsgData *em;                         // s1
-    int i;                                   // s0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int x;
+    ccChar *cmnd;
+    ccEvMsgData *em;
+    int i;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    em = ccGetEvTable( 3 );
+    switch ( proccess )
+    {
+    case 0:
+        ccOpenTalk( &em[45], em[45].name, 3, 45 );
+        proccess++;
+        break;
+    case 1:
+        if ( ccSys->pad[0].push & saveData->assignPADchat )
+        {
+            ccEvVoiceStop();
+            ccSeOn( 16 );
+            if ( still == 0 )
+            {
+                ccSleepAllThread();
+                StillOn();
+            }
+            cmndTargetFix = 1;
+            targetForbid = 0;
+            ccChangeCmndTarget( 0 );
+            menuStatus = bgStatus = 1;
+            ml->disp = 9;
+            ml->select = 0;
+            ml->page = 0;
+            ml->pageNum = 3;
+            ml->x = 12;
+            ml->my = ml->y = 7;
+            exceptionDisp = 2;
+            reverseHead = 4093;
+            ccChangeTalk( &em[46], em[46].name, 3, 46 );
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 2:
+        if ( waitCount++ > 10 )
+        {
+            proccess = 20;
+        }
+        break;
+    case 20:
+        x = ml->page;
+        SelectScr( 3, 0, 0 );
+        if ( x != ml->page )
+        {
+            kanjiAlpha = -24;
+        }
+        switch ( ml->page )
+        {
+        case 0:
+            reverseHead = 4093;
+            ml->my = 7;
+            break;
+        case 1:
+            reverseHead = 4095;
+            ml->my = 4;
+            if ( ml->select >= ml->my )
+            {
+                ml->select = ml->my - 1;
+            }
+            break;
+        case 2:
+            reverseHead = 4095;
+            if ( ccPartyManager.num < 3 )
+            {
+                ml->my = 1;
+            }
+            else
+            {
+                ml->my = 2;
+            }
+            if ( ml->select >= ml->my )
+            {
+                ml->select = ml->my - 1;
+            }
+            break;
+        }
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            if ( ml->page == 0 && ml->select == 1 )
+            {
+                ccEvVoiceStop();
+                ccSeOn( 18 );
+                cmnd = ccGetPartyChar( 1 );
+                ( (ccSpcChar *)cmnd )->ai->manualSW = 0;
+                ccChat->OpenChat( plw.pw, ccKanjiStrSeparate( chatMenuStr,
+                                                          ml->select ) );
+                ccChangeCmndTarget( 0 );
+                ccMsg->Close();
+                menuStatus = 3;
+                bgStatus = 3;
+                panelStatus = 3;
+                if ( still == 1 )
+                {
+                    ccWakeAllThread();
+                    Disp();
+                    ccBreathThread( 1 );
+                    StillOff();
+                }
+                for ( i = 0; i < 4; i++ )
+                {
+                    Disp();
+                    ccBreathThread( 1 );
+                }
+                ( (ccSpcChar *)cmnd )->RequestChatCmd( 5, plw.pw, 155 );
+                waitCount = 0;
+                proccess++;
+            }
+            else
+            {
+                ccSeOn( 20 );
+            }
+        }
+        break;
+    case 21:
+        if ( waitCount++ > 10 )
+        {
+            cmnd = ccGetPartyChar( 1 );
+            ( (ccSpcChar *)cmnd )->ManualModeAI( 1 );
+            ( (ccSpcChar *)cmnd )->ai->SetRemoteCmd( 0 );
+            CloseMenu();
+            panelStatus = 3;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
