@@ -2,8 +2,11 @@
 
 #include "source/menu.h"
 #include <stdlib.h>
+#include <math.h>
 #include "source/mother.h"
 #include "system/syshelper.h"
+#include "source/merchan.h"
+#include "source/camera.h"
 #include "system/fade.h"
 #include "source/spc.h"
 #include "source/evmsg.h"
@@ -189,6 +192,18 @@ static inline void ccSetScreenPos( ccSaveData *save, int x, int y )
 static inline ccChar *ccGetPartyChar( int n )
 {
     return ccPartyManager.memberChar[n];
+}
+
+// invented name: takes a 16-byte-rounded block off the scratchpad stack (retail
+// rounds the size at run time; enesub.cpp and hit.cpp hold the same)
+static inline void *ccSpadAlloc( unsigned int size )
+{
+    unsigned int top;
+
+    size = ( size + 15 ) & ~15;
+    top = ccSys->spadAdrs;
+    ccSys->spadAdrs = top + size;
+    return (void *)top;
 }
 
 static inline void ccRestartMsgFade( ccMessage *m )
@@ -1124,7 +1139,6 @@ void ccMenuCtrl::SetMenuFace( int code )
 ccMenuCtrl::SetMerchantCamera
 ================
 */
-#ifdef NON_MATCHING // 005269d0 SetMerchantCamera__10ccMenuCtrlFv
 void ccMenuCtrl::SetMerchantCamera()
 {
     struct S
@@ -1134,20 +1148,58 @@ void ccMenuCtrl::SetMerchantCamera()
         float dirc[4];
         float m[4][4];
     };
-    S *s;                                    // v0
-    // TODO
+    S *s;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    changeCamera( 3 );
+    if ( cmndTarget->base->type & 0x8000000 )
+    {
+        cameraSetView( breederCamView[game->server - 1], camID );
+        cameraSetPos( breederCamPos[game->server - 1], camID );
+        cameraGetRot( s->dirc, camID );
+        cameraSetRot( s->dirc, camID );
+    }
+    else
+    {
+        sceVu0CopyVector( s->view, cmndTarget->pos );
+        s->view[2] += 100.0f;
+        cameraSetView( s->view, camID );
+        sceVu0CopyVector( s->dirc, cmndTarget->dirc );
+        s->dirc[1] -= 0.1308997f;
+        s->dirc[2] -= 1.3707963f;
+        if ( s->dirc[2] < -PI )
+        {
+            s->dirc[2] += 2 * PI;
+        }
+        else if ( s->dirc[2] > PI )
+        {
+            s->dirc[2] -= 2 * PI;
+        }
+        s->pos[0] = 500.0f;
+        s->pos[1] = 0.0f;
+        s->pos[2] = 0.0f;
+        s->pos[3] = 1.0f;
+        sceVu0UnitMatrix( s->m );
+        sceVu0RotMatrixX( s->m, s->m, s->dirc[0] );
+        sceVu0RotMatrixY( s->m, s->m, s->dirc[1] );
+        sceVu0RotMatrixZ( s->m, s->m, s->dirc[2] );
+        sceVu0ApplyMatrix( s->pos, s->m, s->pos );
+        sceVu0AddVector( s->pos, s->pos, s->view );
+        cameraSetPos( s->pos, camID );
+        cameraGetRot( s->dirc, camID );
+        cameraSetRot( s->dirc, camID );
+    }
+    ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
 ccMenuCtrl::SetFountainCamera
 ================
 */
-#ifdef NON_MATCHING // 00526c60 SetFountainCamera__10ccMenuCtrlFv
 void ccMenuCtrl::SetFountainCamera()
 {
-    float dirc;                              // $f20
     struct S
     {
         float pos[4];
@@ -1155,10 +1207,41 @@ void ccMenuCtrl::SetFountainCamera()
         float dirc[4];
         float m[4][4];
     };
-    S *s;                                    // v0
-    // TODO
+    float dirc;
+    S *s;
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    changeCamera( 3 );
+    sceVu0CopyVector( s->view, cmndTargetPrev->pos );
+    s->view[2] += 100.0f;
+    if ( s->view[2] < 0.0f )
+    {
+        s->view[2] = 0.0f;
+    }
+    else if ( s->view[2] > 800.0f )
+    {
+        s->view[2] = 800.0f;
+    }
+    sceVu0CopyVector( s->pos, plw.pw->pos );
+    s->pos[2] += 100.0f;
+    ccVu0ClearVector( s->dirc );
+    s->dirc[0] = 240.0f;
+    dirc = atan2f( s->pos[1] - s->view[1], s->pos[0] - s->view[0] ) -
+           0.20943952f;
+    if ( dirc < -PI )
+    {
+        dirc += 2 * PI;
+    }
+    sceVu0UnitMatrix( s->m );
+    sceVu0RotMatrixZ( s->m, s->m, dirc );
+    sceVu0ApplyMatrix( s->dirc, s->m, s->dirc );
+    sceVu0AddVector( s->pos, s->pos, s->dirc );
+    cameraSetView( s->view, camID );
+    cameraSetPos( s->pos, camID );
+    cameraGetRot( s->dirc, camID );
+    cameraSetRot( s->dirc, camID );
+    ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
