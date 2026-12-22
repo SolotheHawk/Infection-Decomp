@@ -1221,30 +1221,304 @@ int WORLD::MakeHill( int size )
 WORLD::Generate
 ================
 */
-#ifdef NON_MATCHING // 005a6da0 Generate__5WORLDFv
+#ifdef NON_MATCHING // 005a6da0 Generate__5WORLDFv OPEN: 599 of 1106 words, size differs: retail builds the first thunder prim mask in 64 bits (8 words, later rows shifted) and takes the address of flyPos[2] before fieldrand
 void WORLD::Generate()
 {
-    ccTexChunk *texc;                        // v0
-    float h;                                 // sp+192
-    unsigned char *texp;                     // v0
-    ccTexChunk *tex;                         // v0
-    float flyPos[4];                         // sp+176
-    float dirc[4];                           // sp+160
-    int flag;                                // v0
-    float dist;                              // sp+192
-    float percent;                           // $f20
-    float ambient[4];                        // sp+144
-    float startPos[4];                       // sp+128
-    float pos[4];                            // sp+112
-    int large;                               // s4
-    int small;                               // s3
-    int cnt;                                 // v0
-    ccObj *obj;                              // s1
-    int size;                                // v0
-    int k;                                   // s3
-    int j;                                   // s2
-    int i;                                   // s1
-    // TODO
+    float pos[4] = { 24000.0f, 24000.0f, 0.0f, 1.0f };
+    float startPos[4];
+    float ambient[4];
+    float dirc[4];
+    float flyPos[4];
+    float dist;
+    float h;
+    float percent;
+    ccTexChunk *texc;
+    ccTexChunk *tex;
+    unsigned char *texp;
+    ccObj *obj;
+    int flag;
+    int large;
+    int small;
+    int cnt;
+    int size;
+    int k;
+    int j;
+    int i;
+
+    water = 0;
+    field->MakeField( 0 );
+    if ( game->field )
+    {
+        for ( j = -1; j < 2; j++ )
+        {
+            for ( i = -1; i < 2; i++ )
+            {
+                field->check[20 + i][20 + j] = 1;
+                field->mnt[20 + i][20 + j] = 1;
+            }
+        }
+        field->Flat( 20, 20, 3, 3 );
+        field->CalcWorldMeshPosition( pos, 20, 20 );
+        worldman->SetStartPos( pos );
+    }
+    switch ( worldman->wordparam->ground )
+    {
+    case 0:
+        small = 3;
+        large = 1;
+        break;
+    case 1:
+        small = 5;
+        large = 1;
+        break;
+    case 2:
+        small = 8;
+        large = 1;
+        break;
+    }
+    while ( large )
+    {
+        if ( MakeHill( fieldrand( 10 ) + 20 ) == 1 )
+        {
+            large--;
+        }
+    }
+    while ( small )
+    {
+        if ( MakeHill( fieldrand( 10 ) + 10 ) == 1 )
+        {
+            small--;
+        }
+    }
+    cc3d->GetAmbient( ambient );
+    for ( i = 0; i < 40; i++ )
+    {
+        for ( j = 0; j < 40; j++ )
+        {
+            chip[i][j]->SetClump( ccs, BaseMeshName[fieldType].p[0] );
+        }
+    }
+    switch ( worldman->eventAreaNumber )
+    {
+    case 28:
+    case 39:
+    case 40:
+    case 41:
+    case 42:
+    case 53:
+    case 54:
+    case 55:
+    case 56:
+    case 57:
+    case 78:
+    case 79:
+    case 80:
+    case 81:
+    case 82:
+    case 109:
+    case 110:
+    case 111:
+    case 112:
+    case 113:
+        break;
+    default:
+        SetDungeonEnter( 0, &EnterObjTABLE[fieldType] );
+        break;
+    }
+    if ( fieldType == 10 || fieldType == 2 || fieldType == 3 || fieldType == 9 || fieldType == 8 )
+    {
+        SetLake( &LakeObjTABLE[fieldType] );
+    }
+    maxKeyObj = 20;
+    maxBaseObj = 35;
+    maxSubObj = 30;
+    maxTreeObj = 35;
+    if ( fieldType == 7 )
+    {
+        maxKeyObj /= 2;
+        maxBaseObj /= 3;
+        maxTreeObj /= 2;
+    }
+    if ( fieldType == 1 )
+    {
+        maxTreeObj /= 6;
+    }
+    percent = 1.0f;
+    switch ( worldman->wordparam->object )
+    {
+    case 0:
+        percent = 0.8f;
+        break;
+    case 1:
+        percent = 0.9f;
+        break;
+    }
+    maxKeyObj = (int)( maxKeyObj * percent );
+    maxSubObj = (int)( maxSubObj * percent );
+    maxBaseObj = (int)( maxBaseObj * percent );
+    maxTreeObj = (int)( maxTreeObj * percent );
+    field->InitQuad();
+    SetKeyObject( &KeyObjTABLE[fieldType], maxKeyObj );
+    SetSubObject( &SubObjTABLE[fieldType], maxSubObj );
+    SetBaseObject( &BaseObjTABLE[fieldType], maxBaseObj );
+    if ( fieldType != 1 )
+    {
+        SetTreeObject( &TreeObjTABLE[fieldType], maxTreeObj );
+    }
+    else
+    {
+        SetTreeObject_B( &TreeObjTABLE[fieldType], maxTreeObj );
+    }
+    field->InitQuad();
+    if ( isHacked == 2 )
+    {
+        field->CalcVertexColor( ambient, (ccDistantLight *)lgtAnm->GetSubstAdrsF(
+            BGTBL[fieldType].p[bgNum].lgname, 0 ) );
+    }
+    else
+    {
+        field->CalcVertexColor( ambient, (ccDistantLight *)lgtAnm->GetSubstAdrsF(
+            BGTBL2[fieldType].p[bgNum].lgname, 0 ) );
+    }
+    SetCover();
+    for ( ;; )
+    {
+        for ( j = 0; j < 40; j++ )
+        {
+            for ( i = 0; i < 40; i++ )
+            {
+                if ( field->check[i][j] == 0 && field->check[i + 1][j] == 0 && field->check[i][j + 1] == 0
+                    && field->check[i + 1][j + 1] == 0 && fieldrand( 100 ) > 95 )
+                {
+                    field->CalcWorldMeshPosition( startPos, i, j );
+                    flag = worldman->IsProtectArea();
+                    if ( !flag )
+                    {
+                        goto found;
+                    }
+                    dist = ccGetDist( startPos, worldman->dungeonPos[0] );
+                    if ( !( dist <= 7000.0f ) )
+                    {
+                        goto found;
+                    }
+                }
+            }
+        }
+    }
+    found:
+    if ( game->field )
+    {
+        field->CalcWorldMeshPosition( startPos, 20, 20 );
+    }
+    worldman->SetStartPos( startPos );
+    if ( ( game->server == 0 || game->server == 1 || game->server == 2 || game->server == 3
+        || game->server == 4 ) && fieldrand( 100 ) > 85 )
+    {
+        tobj = new TOBJ;
+        tobj->Init( tccs, tobjAnm[game->server], game->server );
+    }
+    if ( worldman->GetWeather() == 2 || worldman->GetWeather() == 3 )
+    {
+        SetRainEffect();
+    }
+    if ( worldman->GetWeather() == 3 )
+    {
+        thunder.cnt = 0;
+        thunder.eff[0] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sfp8thu1", 0 ), 1 );
+        thunder.eff[0]->prim = thunder.eff[0]->prim & ~0x20u;
+        thunder.eff[1] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sfp8thu2", 0 ), 1 );
+        thunder.eff[1]->prim = thunder.eff[1]->prim & ~0x20u;
+        thunder.eff[2] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sfp8thu3", 0 ), 1 );
+        thunder.eff[2]->prim = thunder.eff[2]->prim & ~0x20u;
+        thunder.eff[3] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sfp8thu4", 0 ), 1 );
+        thunder.eff[3]->prim = thunder.eff[3]->prim & ~0x20u;
+    }
+    if ( worldman->GetTime() == 2 || isHacked == 3 )
+    {
+        if ( worldman->GetFieldType() != 9 )
+        {
+            for ( i = 0; i < 5; i++ )
+            {
+                firefly[i] = new FIREFLY;
+                flag = 1;
+                while ( flag )
+                {
+                    pos[0] = fieldrand( worldman->maxx );
+                    pos[1] = fieldrand( worldman->maxy );
+                    pos[2] = GetHeight( pos[0], pos[1] );
+                    firefly[i]->SetBasePosition( pos );
+                    if ( isHacked == 3 )
+                    {
+                        firefly[i]->Init( effccs, 600 );
+                    }
+                    else
+                    {
+                        firefly[i]->Init( effccs, "EFF_sfpfir_1", "EFF_sfpfir_2", 300 );
+                    }
+                    flag = 0;
+                }
+            }
+        }
+    }
+    if ( worldman->GetFieldType() == 9 )
+    {
+        for ( i = 0; i < 15; i++ )
+        {
+            cnt = fieldrand( 2000 ) - 1000;
+            dirc[0] = cnt / 1000.0f;
+            cnt = fieldrand( 2000 ) - 1000;
+            dirc[1] = cnt / 1000.0f;
+            cnt = fieldrand( 2000 ) - 1000;
+            dirc[2] = cnt / 1000.0f;
+            sceVu0CopyVector( flyPos, startPos );
+            flyPos[2] += fieldrand( 300 );
+            firefly2[i] = new FIREFLY2;
+            firefly2[i]->Init( effccs, "EFF_sfzfir1" );
+            firefly2[i]->SetDirc( dirc );
+            firefly2[i]->SetBasePosition( flyPos );
+        }
+    }
+    tex = (ccTexChunk *)ccs->GetChunkAdrsF( fieldminimap[fieldType], 0 );
+    texp = tex->bltData ? (unsigned char *)tex->bltData->dataAdrs : 0;
+    for ( j = 0; j < 80; j++ )
+    {
+        k = 79;
+        for ( i = 0; i < 80; i++ )
+        {
+            h = field->GetHeight( i, j );
+            h *= 0.12402344f;
+            texp[( 255 - j ) * 256 + k] = (char)(unsigned int)h + 128;
+            k--;
+        }
+    }
+    if ( fieldType == 10 && worldman->GetTime() != 2 && worldman->GetWeather() != 2
+        && worldman->GetWeather() != 3 )
+    {
+        bird = new BIRD;
+        bird->Init( effccs, "CMP_sfp8how1", 0 );
+        bird->SetPos( worldman->dungeonPos[0][0], worldman->dungeonPos[0][1] );
+    }
+    desc.flag = 80;
+    desc.psm = 0;
+    desc.tw = 7;
+    desc.th = 7;
+    desc.aref = 112;
+    desc.mipmap = 0;
+    desc.pos[0].x = 896;
+    desc.pos[0].y = 0;
+    if ( !texChunk )
+    {
+        texc = new ccTexChunk( &nullTexIndex, &nullClutIndex, &desc );
+        texChunk = texc;
+    }
+    if ( waterSurface2 )
+    {
+        obj = (ccObj *)waterSurface2->GetSubstAdrsF( "OBJ_water00", 0 );
+        obj->Duplicate( 8200 );
+        ChangeObjTex( obj, texChunk );
+        obj = (ccObj *)waterSurface3->GetSubstAdrsF( "OBJ_water00", 0 );
+        obj->Duplicate( 8192 );
+    }
 }
 #endif
 
