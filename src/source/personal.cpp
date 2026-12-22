@@ -2381,9 +2381,83 @@ ccAI::AttackTarget
 #ifdef NON_MATCHING // 00586630 AttackTarget__4ccAIFP6ccChar
 void ccAI::AttackTarget( ccChar *target )
 {
-    float a[4];                              // sp+112
-    ccSpcChar *bp;                           // s0
-    // TODO
+    ccSpcChar *bp;
+    float a[4];
+
+    bp = (ccSpcChar *)bodyPtr;
+    if ( !bp->condition.confusion && !bp->condition.charm )
+    {
+        if ( targetPtr && ( targetPtr->base->type & 0x700000f ) )
+        {
+            targetFlag = 0;
+            if ( bp->skillID == 1 )
+            {
+                StopNormalAttack();
+            }
+            return;
+        }
+    }
+    else if ( bp->condition.charm )
+    {
+        if ( targetPtr && ( targetPtr->base->type & 0xe0 ) )
+        {
+            targetFlag = 0;
+            if ( bp->skillID == 1 )
+            {
+                StopNormalAttack();
+            }
+            return;
+        }
+    }
+    if ( bp->partyFlag == 1 )
+    {
+        if ( goBackFlag )
+        {
+            return;
+        }
+        if ( !CheckBossEntry( 0 ) && game->area == 1 && distPl > 3500.0f )
+        {
+            goBackFlag = 1;
+            ccAISysMsgDeleteDelay( 0x10013, sysMsg.GetID(), sysMsg.GetID() );
+            ccAISysMsgSendP( 0x10013, -1, sysMsg.GetID(), sysMsg.GetID(), 0, 40, -1, bp );
+            followSW = 1;
+            targetFlag = 0;
+            targetPtr = 0;
+            if ( bp->CheckAction( 0 ) )
+            {
+                bp->targetChar = 0;
+            }
+            return;
+        }
+    }
+    if ( navi.finishFlag )
+    {
+        FollowTarget( target );
+    }
+    else
+    {
+        FollowBeacon();
+        if ( DistanceToTarget( target ) <= 150.0f )
+        {
+            navi.finishFlag = 1;
+        }
+        else if ( count % 90 == 0 )
+        {
+            sceVu0CopyVector( a, target->pos );
+            if ( CheckGoalBeaconPos( a ) )
+            {
+                navi.finishFlag = 1;
+            }
+        }
+    }
+    if ( bp->base->type & 1 )
+    {
+        ( (ccPlayer *)bodyPtr )->Attack( target, strategy );
+    }
+    else if ( bp->base->type & 4 )
+    {
+        ( (ccFellow *)bodyPtr )->Attack( target, strategy );
+    }
 }
 #endif
 
@@ -6528,14 +6602,13 @@ ccChar *ccAI::CheckBossEntry( int n )
     int targetType;
     ccChar *cmndE = cmndEneRoot;
 
-    switch ( n )
+    if ( n == 0 )
     {
-    default:
-        targetType = 0x80;
-        break;
-    case 0:
         targetType = 0xc0;
-        break;
+    }
+    else
+    {
+        targetType = 0x80;
     }
     for ( ; cmndE; cmndE = cmndE->cmndLink )
     {
