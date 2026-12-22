@@ -113,7 +113,6 @@ static inline int CountEnemySkill( ccEnemy *ep, int type )
 ccAI::ccAI
 ================
 */
-#ifdef NON_MATCHING // 0057c5f0 __ct__4ccAIFi
 ccAI::ccAI( int spcID )
 {
     manualSW = 0;
@@ -192,26 +191,22 @@ ccAI::ccAI( int spcID )
         break;
     }
 }
-#endif
 
 /*
 ================
 ccAI::Imprint
 ================
 */
-#ifdef NON_MATCHING // 0057c9d0 Imprint__4ccAIFi
 void ccAI::Imprint( int spcID )
 {
     param = &spcAIParam[spcID];
 }
-#endif
 
 /*
 ================
 ccAI::Brains
 ================
 */
-#ifdef NON_MATCHING // 0057ca00 Brains__4ccAIFv
 int ccAI::Brains()
 {
     int result;
@@ -312,7 +307,6 @@ done:
     }
     return result;
 }
-#endif
 
 /*
 ================
@@ -1227,7 +1221,6 @@ int ccAI::ActInDungeon()
 ccAI::ActInTown
 ================
 */
-#ifdef NON_MATCHING // 0057f660 ActInTown__4ccAIFv
 int ccAI::ActInTown()
 {
     int n;
@@ -1776,14 +1769,12 @@ int ccAI::ActInTown()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::ManualControl
 ================
 */
-#ifdef NON_MATCHING // 00580ef0 ManualControl__4ccAIFv
 int ccAI::ManualControl()
 {
     ccSpcChar *sp;
@@ -1947,14 +1938,12 @@ int ccAI::ManualControl()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::SetDircZ
 ================
 */
-#ifdef NON_MATCHING // 00581500 SetDircZ__4ccAIFUs
 void ccAI::SetDircZ( unsigned short dd )
 {
     float dirc[4];
@@ -1965,14 +1954,12 @@ void ccAI::SetDircZ( unsigned short dd )
     dirc[2] = DEG2RAD( dd );
     sceVu0CopyVector( sp->dirc, dirc );
 }
-#endif
 
 /*
 ================
 ccAI::FollowPlayer
 ================
 */
-#ifdef NON_MATCHING // 00581580 FollowPlayer__4ccAIFv
 void ccAI::FollowPlayer()
 {
     short angle;
@@ -2135,14 +2122,12 @@ void ccAI::FollowPlayer()
         sceVu0CopyVector( bp->dirc, dirc );
     }
 }
-#endif
 
 /*
 ================
 ccAI::LeavePlayer
 ================
 */
-#ifdef NON_MATCHING // 00581cb0 LeavePlayer__4ccAIFv
 void ccAI::LeavePlayer()
 {
     float dist;
@@ -2226,14 +2211,12 @@ void ccAI::LeavePlayer()
         sceVu0CopyVector( bp->dirc, dirc );
     }
 }
-#endif
 
 /*
 ================
 ccAI::FollowTarget
 ================
 */
-#ifdef NON_MATCHING // 00582090 FollowTarget__4ccAIFP6ccChar
 void ccAI::FollowTarget( ccChar *target )
 {
     float ap[4];
@@ -2369,14 +2352,12 @@ void ccAI::FollowTarget( ccChar *target )
         }
     }
 }
-#endif
 
 /*
 ================
 ccAI::FollowTargetTown
 ================
 */
-#ifdef NON_MATCHING // 005826b0 FollowTargetTown__4ccAIFP6ccChar
 void ccAI::FollowTargetTown( ccChar *target )
 {
     float ap[4];
@@ -2418,14 +2399,12 @@ void ccAI::FollowTargetTown( ccChar *target )
         ((ccSpcChar *)bodyPtr)->runFlag = 1;
     }
 }
-#endif
 
 /*
 ================
 ccAI::FollowBeacon
 ================
 */
-#ifdef NON_MATCHING // 00582930 FollowBeacon__4ccAIFv
 void ccAI::FollowBeacon()
 {
     ccDummyPosChunk *dp;
@@ -2465,14 +2444,12 @@ void ccAI::FollowBeacon()
         }
     }
 }
-#endif
 
 /*
 ================
 ccAI::FollowTargetDirc
 ================
 */
-#ifdef NON_MATCHING // 00582ad0 FollowTargetDirc__4ccAIFP6ccChar
 void ccAI::FollowTargetDirc( ccChar *target )
 {
     float ap[4];
@@ -2498,52 +2475,44 @@ void ccAI::FollowTargetDirc( ccChar *target )
         sceVu0CopyVector( bodyPtr->dirc, dirc );
     }
 }
-#endif
 
 /*
 ================
 ccAI::TownNavigator
 ================
 */
-#ifdef NON_MATCHING // 00582c50 TownNavigator__4ccAIFPfPfi
 int ccAI::TownNavigator( float *goal, float *start, int dest )
 {
     ccNaviGetLandmarkPos( goal, ccNaviSearchLandmark( dest ) );
     return navi.RouteSearchByMap( start, goal );
 }
-#endif
 
 /*
 ================
 ccAI::TownNavigatorPoint
 ================
 */
-#ifdef NON_MATCHING // 00582cc0 TownNavigatorPoint__4ccAIFPfPfi
 int ccAI::TownNavigatorPoint( float *goal, float *start, int n )
 {
     ccNaviGetLandmarkPos( goal, n );
     return navi.RouteSearchByMap( start, goal );
 }
-#endif
 
 /*
 ================
 ccAI::TownNavigatorPos
 ================
 */
-#ifdef NON_MATCHING // 00582d20 TownNavigatorPos__4ccAIFPfPf
 int ccAI::TownNavigatorPos( float *start, float *goal )
 {
     return navi.RouteSearchByMap( start, goal );
 }
-#endif
 
 /*
 ================
 ccAI::MoveP2P
 ================
 */
-#ifdef NON_MATCHING // 00582d50 MoveP2P__4ccAIFPfPfi
 float ccAI::MoveP2P( float *p1, float *p2, int runFlag )
 {
     float ap[4];
@@ -2578,14 +2547,12 @@ float ccAI::MoveP2P( float *p1, float *p2, int runFlag )
     sceVu0CopyVector( bodyPtr->dirc, deg );
     return distP;
 }
-#endif
 
 /*
 ================
 ccAI::DistanceToTarget
 ================
 */
-#ifdef NON_MATCHING // 00582f50 DistanceToTarget__4ccAIFP6ccChar
 float ccAI::DistanceToTarget( ccChar *tt )
 {
     float result;
@@ -2605,14 +2572,12 @@ float ccAI::DistanceToTarget( ccChar *tt )
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::DirectionOfTarget
 ================
 */
-#ifdef NON_MATCHING // 00583030 DirectionOfTarget__4ccAIFP6ccChar
 float ccAI::DirectionOfTarget( ccChar *tt )
 {
     float ap[4];
@@ -2635,14 +2600,12 @@ float ccAI::DirectionOfTarget( ccChar *tt )
     sceVu0SubVector( ap, tp, ap );
     return atan2f( ap[0], -ap[1] );
 }
-#endif
 
 /*
 ================
 ccAI::SetTargetPosDirc
 ================
 */
-#ifdef NON_MATCHING // 005830f0 SetTargetPosDirc__4ccAIFPf
 void ccAI::SetTargetPosDirc( float *tp )
 {
     float ap[4];
@@ -2656,14 +2619,12 @@ void ccAI::SetTargetPosDirc( float *tp )
     ap[2] = dircTg;
     sceVu0CopyVector( bodyPtr->dirc, ap );
 }
-#endif
 
 /*
 ================
 ccAI::Greeting
 ================
 */
-#ifdef NON_MATCHING // 00583190 Greeting__4ccAIFP6ccChari
 void ccAI::Greeting( ccChar *target, int  )
 {
     float ap[4];
@@ -2678,14 +2639,12 @@ void ccAI::Greeting( ccChar *target, int  )
     ( (ccSpcChar *)bodyPtr )->moveFlag = 0;
     ( (ccSpcChar *)bodyPtr )->runFlag = 0;
 }
-#endif
 
 /*
 ================
 ccAI::ManualMode
 ================
 */
-#ifdef NON_MATCHING // 00583270 ManualMode__4ccAIFv
 void ccAI::ManualMode()
 {
     float dirc[4];
@@ -2696,14 +2655,12 @@ void ccAI::ManualMode()
     gRotSp = 64;
     remoteCmd = 0;
 }
-#endif
 
 /*
 ================
 ccAI::SetRemoteCmd
 ================
 */
-#ifdef NON_MATCHING // 005832e0 SetRemoteCmd__4ccAIFi
 void ccAI::SetRemoteCmd( int cmd )
 {
     float dirc[4];
@@ -2723,14 +2680,12 @@ void ccAI::SetRemoteCmd( int cmd )
         }
     }
 }
-#endif
 
 /*
 ================
 ccAI::SetGoalPos
 ================
 */
-#ifdef NON_MATCHING // 005833a0 SetGoalPos__4ccAIFPfi
 void ccAI::SetGoalPos( float *v, int t )
 {
     float pos[4];
@@ -2748,14 +2703,12 @@ void ccAI::SetGoalPos( float *v, int t )
     }
     sceVu0CopyVector( gPos, v );
 }
-#endif
 
 /*
 ================
 ccAI::RequestChatCmd
 ================
 */
-#ifdef NON_MATCHING // 00583440 RequestChatCmd__4ccAIFiP6ccChari
 void ccAI::RequestChatCmd( int cmd, ccChar *tp, int skillID )
 {
     ccCondition *cp;
@@ -2850,14 +2803,12 @@ void ccAI::RequestChatCmd( int cmd, ccChar *tp, int skillID )
     targetPtrCCmd = tp;
     chatCmdFlag = -2;
 }
-#endif
 
 /*
 ================
 ccAI::ChatCommandFulfilCheck
 ================
 */
-#ifdef NON_MATCHING // 00583750 ChatCommandFulfilCheck__4ccAIFv
 int ccAI::ChatCommandFulfilCheck()
 {
     ccCondition *cp;
@@ -3035,7 +2986,6 @@ cancel:
     chatCmdFlag = 0;
     return 0;
 }
-#endif
 
 /*
 ================
@@ -3226,7 +3176,6 @@ void ccAI::ChatCommand()
 ccAI::CureSPC
 ================
 */
-#ifdef NON_MATCHING // 00584380 CureSPC__4ccAIFP6ccChari
 int ccAI::CureSPC( ccChar *target, int sid )
 {
     int c;
@@ -3351,7 +3300,6 @@ int ccAI::CureSPC( ccChar *target, int sid )
     }
     return 1;
 }
-#endif
 
 /*
 ================
@@ -3369,7 +3317,6 @@ static inline short SpcID( ccChar *cp )
 ccAI::CureOtherSPC
 ================
 */
-#ifdef NON_MATCHING // 00584820 CureOtherSPC__4ccAIFi
 int ccAI::CureOtherSPC( int sid )
 {
     int c;
@@ -3491,14 +3438,12 @@ int ccAI::CureOtherSPC( int sid )
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::CureOnlyCharmConfusionOtherSPC
 ================
 */
-#ifdef NON_MATCHING // 00584c50 CureOnlyCharmConfusionOtherSPC__4ccAIFv
 int ccAI::CureOnlyCharmConfusionOtherSPC()
 {
     int c;
@@ -3620,14 +3565,12 @@ int ccAI::CureOnlyCharmConfusionOtherSPC()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::CureOnlyParalysisSleepOtherSPC
 ================
 */
-#ifdef NON_MATCHING // 00585050 CureOnlyParalysisSleepOtherSPC__4ccAIFv
 int ccAI::CureOnlyParalysisSleepOtherSPC()
 {
     int c;
@@ -3749,14 +3692,12 @@ int ccAI::CureOnlyParalysisSleepOtherSPC()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::CurePoisonSPC
 ================
 */
-#ifdef NON_MATCHING // 00585450 CurePoisonSPC__4ccAIFv
 int ccAI::CurePoisonSPC()
 {
     int i;
@@ -3847,14 +3788,12 @@ int ccAI::CurePoisonSPC()
     }
     return 1;
 }
-#endif
 
 /*
 ================
 ccAI::ChatCommandDeBuffPlz
 ================
 */
-#ifdef NON_MATCHING // 005857c0 ChatCommandDeBuffPlz__4ccAIFv
 int ccAI::ChatCommandDeBuffPlz()
 {
     int i;
@@ -3968,14 +3907,12 @@ int ccAI::ChatCommandDeBuffPlz()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::ChatCommandBuffPlz
 ================
 */
-#ifdef NON_MATCHING // 00585c70 ChatCommandBuffPlz__4ccAIFv
 int ccAI::ChatCommandBuffPlz()
 {
     int i;
@@ -4095,14 +4032,12 @@ done:
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessage
 ================
 */
-#ifdef NON_MATCHING // 00586130 ChatMessage__4ccAIFPcPcPcPc
 void ccAI::ChatMessage( char *message, char *temp, char *arg1, char *arg2 )
 {
     if ( !manualSW && message )
@@ -4111,14 +4046,12 @@ void ccAI::ChatMessage( char *message, char *temp, char *arg1, char *arg2 )
         chatRequest = 1;
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageModify
 ================
 */
-#ifdef NON_MATCHING // 00586190 ChatMessageModify__4ccAIFPcPcPcPc
 void ccAI::ChatMessageModify( char *message, char *name, char *arg1, char *arg2 )
 {
     int n;
@@ -4208,14 +4141,12 @@ void ccAI::ChatMessageModify( char *message, char *name, char *arg1, char *arg2 
     }
     *np = 0;
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageSender
 ================
 */
-#ifdef NON_MATCHING // 00586420 ChatMessageSender__4ccAIFv
 void ccAI::ChatMessageSender()
 {
     if ( !checkPartyAnnihilation() )
@@ -4258,14 +4189,12 @@ void ccAI::ChatMessageSender()
         }
     }
 }
-#endif
 
 /*
 ================
 ccAI::AffectMessages
 ================
 */
-#ifdef NON_MATCHING // 00586570 AffectMessages__4ccAIFiP6ccChari
 void ccAI::AffectMessages( int words, ccChar *pp, int sid )
 {
     switch ( words )
@@ -4286,14 +4215,12 @@ void ccAI::AffectMessages( int words, ccChar *pp, int sid )
         break;
     }
 }
-#endif
 
 /*
 ================
 ccAI::AttackTarget
 ================
 */
-#ifdef NON_MATCHING // 00586630 AttackTarget__4ccAIFP6ccChar
 void ccAI::AttackTarget( ccChar *target )
 {
     ccSpcChar *bp;
@@ -4374,14 +4301,12 @@ void ccAI::AttackTarget( ccChar *target )
         ( (ccFellow *)bodyPtr )->Attack( target, strategy );
     }
 }
-#endif
 
 /*
 ================
 ccAI::SearchTarget
 ================
 */
-#ifdef NON_MATCHING // 00586a50 SearchTarget__4ccAIFii
 ccChar *ccAI::SearchTarget( int targetType, int forceFlag )
 {
     ccChar *rp;
@@ -4426,14 +4351,12 @@ ccChar *ccAI::SearchTarget( int targetType, int forceFlag )
     }
     return rp;
 }
-#endif
 
 /*
 ================
 ccAI::SearchTargetNear
 ================
 */
-#ifdef NON_MATCHING // 00586bd0 SearchTargetNear__4ccAIFii
 ccChar *ccAI::SearchTargetNear( int mask, int mode )
 {
     float zOfst = 0.8f;
@@ -4530,14 +4453,12 @@ ccChar *ccAI::SearchTargetNear( int mask, int mode )
     ccSys->spadAdrs = (unsigned int)s;
     return ret;
 }
-#endif
 
 /*
 ================
 ccAI::CountTargetInArea
 ================
 */
-#ifdef NON_MATCHING // 00587060 CountTargetInArea__4ccAIFif
 int ccAI::CountTargetInArea( int mask, float range )
 {
     float zOfst = 0.8f;
@@ -4629,14 +4550,12 @@ int ccAI::CountTargetInArea( int mask, float range )
     ccSys->spadAdrs = (unsigned int)s;
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::levelCheck
 ================
 */
-#ifdef NON_MATCHING // 00587440 levelCheck__4ccAIFv
 int ccAI::levelCheck()
 {
     ccSpcChar *bp;
@@ -4659,14 +4578,12 @@ int ccAI::levelCheck()
     levelOld = bp->base->level;
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::SearchDebuffUnusedEnemy
 ================
 */
-#ifdef NON_MATCHING // 00587550 SearchDebuffUnusedEnemy__4ccAIFi
 ccChar *ccAI::SearchDebuffUnusedEnemy( int skill )
 {
     float zOfst = 0.8f;
@@ -4717,14 +4634,12 @@ ccChar *ccAI::SearchDebuffUnusedEnemy( int skill )
     ccSys->spadAdrs = (unsigned int)s;
     return ret;
 }
-#endif
 
 /*
 ================
 ccAI::SearchBuffUnusedFellow
 ================
 */
-#ifdef NON_MATCHING // 00587790 SearchBuffUnusedFellow__4ccAIFi
 ccChar *ccAI::SearchBuffUnusedFellow( int skill )
 {
     float zOfst = 0.8f;
@@ -4775,19 +4690,16 @@ ccChar *ccAI::SearchBuffUnusedFellow( int skill )
     ccSys->spadAdrs = (unsigned int)s;
     return ret;
 }
-#endif
 
 /*
 ================
 ccAI::CheckTarget
 ================
 */
-#ifdef NON_MATCHING // 005879d0 CheckTarget__4ccAIFP6ccChar
 int ccAI::CheckTarget( ccChar *tp )
 {
     return ccCheckTarget( tp );
 }
-#endif
 
 /*
 ================
@@ -4806,7 +4718,6 @@ static inline short *SkillListOf( ccSaveData *sd, int id )
 ccAI::CheckSkillList
 ================
 */
-#ifdef NON_MATCHING // 00587a00 CheckSkillList__4ccAIFi
 int ccAI::CheckSkillList( int skillID )
 {
     short *sl = SkillListOf( saveData, bodyPtr->base->id );
@@ -4821,14 +4732,12 @@ int ccAI::CheckSkillList( int skillID )
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::CheckSkillList2
 ================
 */
-#ifdef NON_MATCHING // 00587a70 CheckSkillList2__4ccAIFii
 int ccAI::CheckSkillList2( int stype, int ttype )
 {
     int i;
@@ -4844,14 +4753,12 @@ int ccAI::CheckSkillList2( int stype, int ttype )
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::CheckBuffSkillListNum
 ================
 */
-#ifdef NON_MATCHING // 00587b60 CheckBuffSkillListNum__4ccAIFv
 int ccAI::CheckBuffSkillListNum()
 {
     int i;
@@ -4869,14 +4776,12 @@ int ccAI::CheckBuffSkillListNum()
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::CheckDebuffSkillListNum
 ================
 */
-#ifdef NON_MATCHING // 00587c20 CheckDebuffSkillListNum__4ccAIFv
 int ccAI::CheckDebuffSkillListNum()
 {
     int i;
@@ -4894,7 +4799,6 @@ int ccAI::CheckDebuffSkillListNum()
     }
     return result;
 }
-#endif
 
 /*
 ================
@@ -4946,7 +4850,6 @@ int ccAI::CheckHealHpSkill()
 ccAI::CheckHealParty
 ================
 */
-#ifdef NON_MATCHING // 00587e20 CheckHealParty__4ccAIFi
 int ccAI::CheckHealParty( int flag )
 {
     int i;
@@ -5091,14 +4994,12 @@ int ccAI::CheckHealParty( int flag )
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::SearchHealSkill
 ================
 */
-#ifdef NON_MATCHING // 005882a0 SearchHealSkill__4ccAIFP6ccChar
 int ccAI::SearchHealSkill( ccChar *tp )
 {
     short *sl;
@@ -5167,14 +5068,12 @@ int ccAI::SearchHealSkill( ccChar *tp )
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::CheckUsableItem
 ================
 */
-#ifdef NON_MATCHING // 00588480 CheckUsableItem__4ccAIFi
 int ccAI::CheckUsableItem( int itemID )
 {
     int result;
@@ -5196,14 +5095,12 @@ int ccAI::CheckUsableItem( int itemID )
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::CheckItemList
 ================
 */
-#ifdef NON_MATCHING // 005884d0 CheckItemList__4ccAIFi
 int ccAI::CheckItemList( int itemID )
 {
     ccItemList *il;
@@ -5221,7 +5118,6 @@ int ccAI::CheckItemList( int itemID )
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -5251,7 +5147,6 @@ static inline int IsUsableItemCode( int code )
 ccAI::CheckItemList2
 ================
 */
-#ifdef NON_MATCHING // 00588560 CheckItemList2__4ccAIFi
 int ccAI::CheckItemList2( int itype )
 {
     int i;
@@ -5333,14 +5228,12 @@ int ccAI::CheckItemList2( int itype )
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::ConsumeItemList
 ================
 */
-#ifdef NON_MATCHING // 00588860 ConsumeItemList__4ccAIFi
 int ccAI::ConsumeItemList( int itemID )
 {
     ccItemList *il;
@@ -5367,14 +5260,12 @@ int ccAI::ConsumeItemList( int itemID )
     }
     return -1;
 }
-#endif
 
 /*
 ================
 ccAI::SearchItemListBySkill
 ================
 */
-#ifdef NON_MATCHING // 00588920 SearchItemListBySkill__4ccAIFi
 int ccAI::SearchItemListBySkill( int n )
 {
     int i;
@@ -5396,14 +5287,12 @@ int ccAI::SearchItemListBySkill( int n )
     }
     return -1;
 }
-#endif
 
 /*
 ================
 ccAI::SearchItemListByHeal
 ================
 */
-#ifdef NON_MATCHING // 00588a50 SearchItemListByHeal__4ccAIFi
 int ccAI::SearchItemListByHeal( int n )
 {
     int i;
@@ -5466,14 +5355,12 @@ int ccAI::SearchItemListByHeal( int n )
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::SearchItemListByBuff
 ================
 */
-#ifdef NON_MATCHING // 00588d30 SearchItemListByBuff__4ccAIFv
 int ccAI::SearchItemListByBuff()
 {
     int i;
@@ -5496,14 +5383,12 @@ int ccAI::SearchItemListByBuff()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::SearchItemListByDebuff
 ================
 */
-#ifdef NON_MATCHING // 00588e90 SearchItemListByDebuff__4ccAIFv
 int ccAI::SearchItemListByDebuff()
 {
     int m;
@@ -5524,14 +5409,12 @@ int ccAI::SearchItemListByDebuff()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::SearchItemListByMagicAttack
 ================
 */
-#ifdef NON_MATCHING // 00588fc0 SearchItemListByMagicAttack__4ccAIFv
 int ccAI::SearchItemListByMagicAttack()
 {
     int m;
@@ -5552,14 +5435,12 @@ int ccAI::SearchItemListByMagicAttack()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::StopNormalAttack
 ================
 */
-#ifdef NON_MATCHING // 005890f0 StopNormalAttack__4ccAIFv
 int ccAI::StopNormalAttack()
 {
     int result = bodyPtr->skillID;
@@ -5570,14 +5451,12 @@ int ccAI::StopNormalAttack()
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::UseSkill
 ================
 */
-#ifdef NON_MATCHING // 00589140 UseSkill__4ccAIFiP6ccChar
 int ccAI::UseSkill( int sid, ccChar *target )
 {
     int result = 0;
@@ -5647,14 +5526,12 @@ int ccAI::UseSkill( int sid, ccChar *target )
 done:
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::UseItem
 ================
 */
-#ifdef NON_MATCHING // 00589410 UseItem__4ccAIFiP6ccChar
 int ccAI::UseItem( int iid, ccChar *target )
 {
     ccCondition *cp;
@@ -5722,14 +5599,12 @@ int ccAI::UseItem( int iid, ccChar *target )
 done:
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::ChangeMode
 ================
 */
-#ifdef NON_MATCHING // 00589740 ChangeMode__4ccAIFii
 void ccAI::ChangeMode( int n, int f )
 {
     int i;
@@ -5759,7 +5634,6 @@ void ccAI::ChangeMode( int n, int f )
         battleFlag = -1;
     }
 }
-#endif
 
 /*
 ================
@@ -5804,7 +5678,6 @@ int ccAI::CheckNeedHealing( ccChar *tp, int flag )
 ccAI::CheckConditionMinus
 ================
 */
-#ifdef NON_MATCHING // 00589910 CheckConditionMinus__4ccAIFP6ccChari
 int ccAI::CheckConditionMinus( ccChar *p, int n )
 {
     int result = 0;
@@ -6123,14 +5996,12 @@ int ccAI::CheckConditionMinus( ccChar *p, int n )
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::CheckFrontObstacle
 ================
 */
-#ifdef NON_MATCHING // 00589e90 CheckFrontObstacle__4ccAIFf
 int ccAI::CheckFrontObstacle( float d )
 {
     float dd;
@@ -6162,14 +6033,12 @@ int ccAI::CheckFrontObstacle( float d )
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::CheckFrontObstacleF
 ================
 */
-#ifdef NON_MATCHING // 00589fe0 CheckFrontObstacleF__4ccAIFPf
 int ccAI::CheckFrontObstacleF( float *goal )
 {
     ccSpcChar *bp;
@@ -6437,31 +6306,26 @@ int ccAI::CheckFrontObstacleF( float *goal )
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::SysMsgEntry
 ================
 */
-#ifdef NON_MATCHING // 0058ae50 SysMsgEntry__4ccAIFv
 void ccAI::SysMsgEntry()
 {
     ccAISysMsgEntry( this, &sysMsg );
 }
-#endif
 
 /*
 ================
 ccAI::SysMsgWithdrawal
 ================
 */
-#ifdef NON_MATCHING // 0058ae80 SysMsgWithdrawal__4ccAIFv
 void ccAI::SysMsgWithdrawal()
 {
     ccAISysMsgWithdrawal( sysMsg.id );
 }
-#endif
 
 /*
 ================
@@ -6872,7 +6736,6 @@ int ccAI::ReadSysMsg()
 ccAI::ReadSysMsg2
 ================
 */
-#ifdef NON_MATCHING // 0058be10 ReadSysMsg2__4ccAIFv
 int ccAI::ReadSysMsg2()
 {
     ccAISysMsg *m;
@@ -6903,14 +6766,12 @@ int ccAI::ReadSysMsg2()
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAISystem::ccAISystem
 ================
 */
-#ifdef NON_MATCHING // 0058bee0 __ct__10ccAISystemFv
 ccAISystem::ccAISystem()
 {
     int i;
@@ -6934,14 +6795,12 @@ ccAISystem::ccAISystem()
         entry[i] = 0;
     }
 }
-#endif
 
 /*
 ================
 ccAISystem::AddEntry
 ================
 */
-#ifdef NON_MATCHING // 0058bfa0 AddEntry__10ccAISystemFP4ccAIP9ccAIEntry
 int ccAISystem::AddEntry( ccAI *a, ccAIEntry *p )
 {
     int i;
@@ -6979,7 +6838,6 @@ retry:
     entryNum++;
     return entry[i]->id;
 }
-#endif
 
 /*
 ================
@@ -7061,7 +6919,6 @@ int ccAISystem::SendMessage( ccAISysMsg *m )
 ccAISystem::SearchHistoryMessage
 ================
 */
-#ifdef NON_MATCHING // 0058c470 SearchHistoryMessage__10ccAISystemFUii
 ccAISysMsg *ccAISystem::SearchHistoryMessage( unsigned int n, int t )
 {
     int i;
@@ -7106,14 +6963,12 @@ ccAISysMsg *ccAISystem::SearchHistoryMessage( unsigned int n, int t )
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAISystem::SearchHistoryMessageP
 ================
 */
-#ifdef NON_MATCHING // 0058c560 SearchHistoryMessageP__10ccAISystemFUiiiPv
 ccAISysMsg *ccAISystem::SearchHistoryMessageP( unsigned int n, int p, int t, void *ptr )
 {
     int i;
@@ -7158,14 +7013,12 @@ ccAISysMsg *ccAISystem::SearchHistoryMessageP( unsigned int n, int p, int t, voi
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAISystem::CalcEstimateDamage
 ================
 */
-#ifdef NON_MATCHING // 0058c6a0 CalcEstimateDamage__10ccAISystemFP6ccChari
 int ccAISystem::CalcEstimateDamage( ccChar *p, int t )
 {
     int i;
@@ -7210,14 +7063,12 @@ int ccAISystem::CalcEstimateDamage( ccChar *p, int t )
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAISystem::DeleteDelayMessage
 ================
 */
-#ifdef NON_MATCHING // 0058c7b0 DeleteDelayMessage__10ccAISystemFUiUsUs
 int ccAISystem::DeleteDelayMessage( unsigned int n, unsigned short s, unsigned short r )
 {
     int num = 0;
@@ -7246,7 +7097,6 @@ int ccAISystem::DeleteDelayMessage( unsigned int n, unsigned short s, unsigned s
     }
     return num;
 }
-#endif
 
 /*
 ================
@@ -7277,7 +7127,6 @@ inline void ccAISystem::SendQueuedMessages()
 ccThAISystem
 ================
 */
-#ifdef NON_MATCHING // 0058c850 ccThAISystem__FPv
 void ccThAISystem( void *data )
 {
     ccTscb *tsm = (ccTscb *)data;
@@ -7293,26 +7142,22 @@ void ccThAISystem( void *data )
         ccAISys->SendQueuedMessages();
     }
 }
-#endif
 
 /*
 ================
 ccThAISystemDelete
 ================
 */
-#ifdef NON_MATCHING // 0058c950 ccThAISystemDelete__FPv
 void ccThAISystemDelete( void * )
 {
     delete ccAISys;
 }
-#endif
 
 /*
 ================
 ccAISysMsgReceiveTop
 ================
 */
-#ifdef NON_MATCHING // 0058c980 ccAISysMsgReceiveTop__FP9ccAIEntryP10ccAISysMsg
 int ccAISysMsgReceiveTop( ccAIEntry *receiver, ccAISysMsg *message )
 {
     ccAISysMsg *mp;
@@ -7338,14 +7183,12 @@ int ccAISysMsgReceiveTop( ccAIEntry *receiver, ccAISysMsg *message )
     *mp = *message;
     return result;
 }
-#endif
 
 /*
 ================
 ccAISysMsgReceiveTail
 ================
 */
-#ifdef NON_MATCHING // 0058ca50 ccAISysMsgReceiveTail__FP9ccAIEntryP10ccAISysMsg
 int ccAISysMsgReceiveTail( ccAIEntry *receiver, ccAISysMsg *message )
 {
     ccAISysMsg *mp;
@@ -7367,14 +7210,12 @@ int ccAISysMsgReceiveTail( ccAIEntry *receiver, ccAISysMsg *message )
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAISysMsgSend
 ================
 */
-#ifdef NON_MATCHING // 0058cb10 ccAISysMsgSend__FisUsUsUsUs
 int ccAISysMsgSend( int name, short , unsigned short sender, unsigned short receiver, unsigned short priority, unsigned short delayTime )
 {
     ccAISysMsg *msg = ccAISys->GetFreeMessage();
@@ -7391,14 +7232,12 @@ int ccAISysMsgSend( int name, short , unsigned short sender, unsigned short rece
     }
     return -1;
 }
-#endif
 
 /*
 ================
 ccAISysMsgSendP
 ================
 */
-#ifdef NON_MATCHING // 0058cbe0 ccAISysMsgSendP__FisUsUsUsUsiPv
 int ccAISysMsgSendP( int name, short , unsigned short sender, unsigned short receiver, unsigned short priority, unsigned short delayTime, int param, void *ptr )
 {
     ccAISysMsg *msg = ccAISys->GetFreeMessage();
@@ -7416,55 +7255,46 @@ int ccAISysMsgSendP( int name, short , unsigned short sender, unsigned short rec
     }
     return -1;
 }
-#endif
 
 /*
 ================
 ccAISysMsgEntry
 ================
 */
-#ifdef NON_MATCHING // 0058ccc0 ccAISysMsgEntry__FP4ccAIP9ccAIEntry
 int ccAISysMsgEntry( ccAI *a, ccAIEntry *p )
 {
     return ccAISys->AddEntry( a, p );
 }
-#endif
 
 /*
 ================
 ccAISysMsgWithdrawal
 ================
 */
-#ifdef NON_MATCHING // 0058ccf0 ccAISysMsgWithdrawal__Fi
 void ccAISysMsgWithdrawal( int id )
 {
     ccAISys->DeleteEntry( id );
 }
-#endif
 
 /*
 ================
 ccAISysMsgCheckEntryChar
 ================
 */
-#ifdef NON_MATCHING // 0058cd70 ccAISysMsgCheckEntryChar__Fi
 ccChar *ccAISysMsgCheckEntryChar( int n )
 {
     return ccAISys->GetEntryChar( n );
 }
-#endif
 
 /*
 ================
 ccAISysMsgDeleteDelay
 ================
 */
-#ifdef NON_MATCHING // 0058cdd0 ccAISysMsgDeleteDelay__FUiUsUs
 int ccAISysMsgDeleteDelay( unsigned int n, unsigned short s, unsigned short r )
 {
     return ccAISys->DeleteDelayMessage( n, s, r );
 }
-#endif
 
 /*
 ================
@@ -7738,7 +7568,6 @@ int ccAI::ChatMessageAttackTarget( ccChar *tp )
 ccAI::MessageIndex
 ================
 */
-#ifdef NON_MATCHING // 0058dc40 MessageIndex__4ccAIFv
 int ccAI::MessageIndex()
 {
     int result = bodyPtr->base->id;
@@ -7749,14 +7578,12 @@ int ccAI::MessageIndex()
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageAccept
 ================
 */
-#ifdef NON_MATCHING // 0058dc80 ChatMessageAccept__4ccAIFv
 void ccAI::ChatMessageAccept()
 {
     int n;
@@ -7781,14 +7608,12 @@ void ccAI::ChatMessageAccept()
         ChatMessage( chatCmdAcceptMessages[MessageIndex()][n], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageHealStart
 ================
 */
-#ifdef NON_MATCHING // 0058ddd0 ChatMessageHealStart__4ccAIFv
 void ccAI::ChatMessageHealStart()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -7798,14 +7623,12 @@ void ccAI::ChatMessageHealStart()
         ChatMessage( chatCmdHealStartMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageCureStart
 ================
 */
-#ifdef NON_MATCHING // 0058deb0 ChatMessageCureStart__4ccAIFv
 void ccAI::ChatMessageCureStart()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -7815,14 +7638,12 @@ void ccAI::ChatMessageCureStart()
         ChatMessage( chatCmdCureStartMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageResurrectStart
 ================
 */
-#ifdef NON_MATCHING // 0058df90 ChatMessageResurrectStart__4ccAIFv
 void ccAI::ChatMessageResurrectStart()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -7832,14 +7653,12 @@ void ccAI::ChatMessageResurrectStart()
         ChatMessage( chatCmdResurrectStartMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageOOM
 ================
 */
-#ifdef NON_MATCHING // 0058e070 ChatMessageOOM__4ccAIFv
 void ccAI::ChatMessageOOM()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -7849,14 +7668,12 @@ void ccAI::ChatMessageOOM()
         ChatMessage( shortOfSpMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageCanNot
 ================
 */
-#ifdef NON_MATCHING // 0058e130 ChatMessageCanNot__4ccAIFv
 void ccAI::ChatMessageCanNot()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -7866,14 +7683,12 @@ void ccAI::ChatMessageCanNot()
         ChatMessage( chatCmdNothingDenyMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageNoBattleModeDeny
 ================
 */
-#ifdef NON_MATCHING // 0058e1f0 ChatMessageNoBattleModeDeny__4ccAIFv
 void ccAI::ChatMessageNoBattleModeDeny()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -7883,14 +7698,12 @@ void ccAI::ChatMessageNoBattleModeDeny()
         ChatMessage( chatCmdNoBattleModeDenyMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageGhost
 ================
 */
-#ifdef NON_MATCHING // 0058e2b0 ChatMessageGhost__4ccAIFv
 void ccAI::ChatMessageGhost()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -7900,14 +7713,12 @@ void ccAI::ChatMessageGhost()
         ChatMessage( chatCmdGhostDenyMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageConditionMinus
 ================
 */
-#ifdef NON_MATCHING // 0058e390 ChatMessageConditionMinus__4ccAIFv
 void ccAI::ChatMessageConditionMinus()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -7917,14 +7728,12 @@ void ccAI::ChatMessageConditionMinus()
         ChatMessage( conditionRedMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageThanksHeal
 ================
 */
-#ifdef NON_MATCHING // 0058e450 ChatMessageThanksHeal__4ccAIFP6ccChari
 void ccAI::ChatMessageThanksHeal( ccChar *tp, int hp )
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -7941,14 +7750,12 @@ void ccAI::ChatMessageThanksHeal( ccChar *tp, int hp )
         ccAISysMsgDeleteDelay( 0x10016, sysMsg.GetID(), sysMsg.GetID() );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageThanksResurrect
 ================
 */
-#ifdef NON_MATCHING // 0058e5b0 ChatMessageThanksResurrect__4ccAIFP6ccChar
 void ccAI::ChatMessageThanksResurrect( ccChar *tp )
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -7958,14 +7765,12 @@ void ccAI::ChatMessageThanksResurrect( ccChar *tp )
         ChatMessage( thxResurrectMessages[MessageIndex()], tp->base->name, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageThanksBuff
 ================
 */
-#ifdef NON_MATCHING // 0058e680 ChatMessageThanksBuff__4ccAIFP6ccChar
 void ccAI::ChatMessageThanksBuff( ccChar *tp )
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -7975,14 +7780,12 @@ void ccAI::ChatMessageThanksBuff( ccChar *tp )
         ChatMessage( thxBuffMessages[MessageIndex()], tp->base->name, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageUseOcarina
 ================
 */
-#ifdef NON_MATCHING // 0058e750 ChatMessageUseOcarina__4ccAIFv
 void ccAI::ChatMessageUseOcarina()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -7992,14 +7795,12 @@ void ccAI::ChatMessageUseOcarina()
         ChatMessage( chatCmdUseOcarinaMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageNoOcarinaDeny
 ================
 */
-#ifdef NON_MATCHING // 0058e810 ChatMessageNoOcarinaDeny__4ccAIFv
 void ccAI::ChatMessageNoOcarinaDeny()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8009,14 +7810,12 @@ void ccAI::ChatMessageNoOcarinaDeny()
         ChatMessage( chatCmdNoOcarinaDenyMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageDisableOcarinaDeny
 ================
 */
-#ifdef NON_MATCHING // 0058e8d0 ChatMessageDisableOcarinaDeny__4ccAIFv
 void ccAI::ChatMessageDisableOcarinaDeny()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8026,14 +7825,12 @@ void ccAI::ChatMessageDisableOcarinaDeny()
         ChatMessage( chatCmdDisableOcarinaDenyMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageEnteredField
 ================
 */
-#ifdef NON_MATCHING // 0058e990 ChatMessageEnteredField__4ccAIFv
 void ccAI::ChatMessageEnteredField()
 {
     int n;
@@ -8058,14 +7855,12 @@ void ccAI::ChatMessageEnteredField()
         ChatMessage( enteredFieldMessages[MessageIndex()][n], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageVictory
 ================
 */
-#ifdef NON_MATCHING // 0058eae0 ChatMessageVictory__4ccAIFv
 void ccAI::ChatMessageVictory()
 {
     int n;
@@ -8090,7 +7885,6 @@ void ccAI::ChatMessageVictory()
         ChatMessage( victoryMessages[MessageIndex()][n], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
@@ -8253,7 +8047,6 @@ void ccAI::ChatMessageNeutral()
 ccAI::ChatMessageHealPlz
 ================
 */
-#ifdef NON_MATCHING // 0058f480 ChatMessageHealPlz__4ccAIFv
 void ccAI::ChatMessageHealPlz()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8263,14 +8056,12 @@ void ccAI::ChatMessageHealPlz()
         ChatMessage( healPlzMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageTreatmentPlz
 ================
 */
-#ifdef NON_MATCHING // 0058f540 ChatMessageTreatmentPlz__4ccAIFv
 void ccAI::ChatMessageTreatmentPlz()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8280,14 +8071,12 @@ void ccAI::ChatMessageTreatmentPlz()
         ChatMessage( treatmentPlzMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageResurrectPlz
 ================
 */
-#ifdef NON_MATCHING // 0058f600 ChatMessageResurrectPlz__4ccAIFv
 void ccAI::ChatMessageResurrectPlz()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8298,14 +8087,12 @@ void ccAI::ChatMessageResurrectPlz()
     }
     ccAISysMsgDeleteDelay( 0x10016, sysMsg.GetID(), sysMsg.GetID() );
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageReencounter
 ================
 */
-#ifdef NON_MATCHING // 0058f6e0 ChatMessageReencounter__4ccAIFv
 void ccAI::ChatMessageReencounter()
 {
     int n;
@@ -8330,14 +8117,12 @@ void ccAI::ChatMessageReencounter()
         ChatMessage( reencounterMessages[MessageIndex()][n], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageEnteredTown
 ================
 */
-#ifdef NON_MATCHING // 0058f810 ChatMessageEnteredTown__4ccAIFv
 void ccAI::ChatMessageEnteredTown()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8364,14 +8149,12 @@ void ccAI::ChatMessageEnteredTown()
         }
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageChatCmdAccept
 ================
 */
-#ifdef NON_MATCHING // 0058fb40 ChatMessageChatCmdAccept__4ccAIFi
 void ccAI::ChatMessageChatCmdAccept( int cmd )
 {
     switch ( cmd )
@@ -8451,14 +8234,12 @@ void ccAI::ChatMessageChatCmdAccept( int cmd )
         break;
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageDamage
 ================
 */
-#ifdef NON_MATCHING // 005901d0 ChatMessageDamage__4ccAIFi
 void ccAI::ChatMessageDamage( int dmg )
 {
     int fatal;
@@ -8514,14 +8295,12 @@ void ccAI::ChatMessageDamage( int dmg )
         ccAISysMsgDeleteDelay( 0x10016, sysMsg.GetID(), sysMsg.GetID() );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageAttack
 ================
 */
-#ifdef NON_MATCHING // 00590790 ChatMessageAttack__4ccAIFP6ccCharii
 void ccAI::ChatMessageAttack( ccChar *tp, int dmg, int sid )
 {
     int atr;
@@ -8594,14 +8373,12 @@ void ccAI::ChatMessageAttack( ccChar *tp, int dmg, int sid )
         }
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageEquipOK
 ================
 */
-#ifdef NON_MATCHING // 00590c90 ChatMessageEquipOK__4ccAIFv
 void ccAI::ChatMessageEquipOK()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8611,14 +8388,12 @@ void ccAI::ChatMessageEquipOK()
         ChatMessage( changeEquipOkMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageEquipNOT
 ================
 */
-#ifdef NON_MATCHING // 00590d50 ChatMessageEquipNOT__4ccAIFi
 void ccAI::ChatMessageEquipNOT( int stat )
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8635,14 +8410,12 @@ void ccAI::ChatMessageEquipNOT( int stat )
         }
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageAttributeCritical
 ================
 */
-#ifdef NON_MATCHING // 00590ea0 ChatMessageAttributeCritical__4ccAIFv
 void ccAI::ChatMessageAttributeCritical()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8652,14 +8425,12 @@ void ccAI::ChatMessageAttributeCritical()
         ChatMessage( attributeCriticalMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageAttributeGuard
 ================
 */
-#ifdef NON_MATCHING // 00590f60 ChatMessageAttributeGuard__4ccAIFi
 void ccAI::ChatMessageAttributeGuard( int atype )
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8669,14 +8440,12 @@ void ccAI::ChatMessageAttributeGuard( int atype )
         ChatMessage( attributeGuardMessages[MessageIndex()], 0, getAttributeStr( atype, 0 ), 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageAttributeFollow
 ================
 */
-#ifdef NON_MATCHING // 00591040 ChatMessageAttributeFollow__4ccAIFi
 void ccAI::ChatMessageAttributeFollow( int atype )
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8686,14 +8455,12 @@ void ccAI::ChatMessageAttributeFollow( int atype )
         ChatMessage( attributeFollowMessages[MessageIndex()], 0, getAttributeStr( atype, 0 ), getAttributeStr( atype, 1 ) );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageHealPlzAccept
 ================
 */
-#ifdef NON_MATCHING // 00591140 ChatMessageHealPlzAccept__4ccAIFv
 void ccAI::ChatMessageHealPlzAccept()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8703,14 +8470,12 @@ void ccAI::ChatMessageHealPlzAccept()
         ChatMessage( chatCmdHealPlzAcceptMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageSkillAccept
 ================
 */
-#ifdef NON_MATCHING // 00591200 ChatMessageSkillAccept__4ccAIFv
 void ccAI::ChatMessageSkillAccept()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8720,14 +8485,12 @@ void ccAI::ChatMessageSkillAccept()
         ChatMessage( chatCmdSkillAcceptMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageAssignAccept
 ================
 */
-#ifdef NON_MATCHING // 005912c0 ChatMessageAssignAccept__4ccAIFv
 void ccAI::ChatMessageAssignAccept()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8737,14 +8500,12 @@ void ccAI::ChatMessageAssignAccept()
         ChatMessage( chatCmdAssignAcceptMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageConditionModify
 ================
 */
-#ifdef NON_MATCHING // 00591380 ChatMessageConditionModify__4ccAIFi
 void ccAI::ChatMessageConditionModify( int condition )
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8779,14 +8540,12 @@ void ccAI::ChatMessageConditionModify( int condition )
         break;
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageWaitPlz
 ================
 */
-#ifdef NON_MATCHING // 005918f0 ChatMessageWaitPlz__4ccAIFv
 void ccAI::ChatMessageWaitPlz()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8796,14 +8555,12 @@ void ccAI::ChatMessageWaitPlz()
         ChatMessage( waitPlzMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageGhostCondition
 ================
 */
-#ifdef NON_MATCHING // 005919d0 ChatMessageGhostCondition__4ccAIFv
 void ccAI::ChatMessageGhostCondition()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8813,14 +8570,12 @@ void ccAI::ChatMessageGhostCondition()
         ChatMessage( ghostConditionMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageLevelDown
 ================
 */
-#ifdef NON_MATCHING // 00591a90 ChatMessageLevelDown__4ccAIFv
 void ccAI::ChatMessageLevelDown()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8830,14 +8585,12 @@ void ccAI::ChatMessageLevelDown()
         ChatMessage( levelDownMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageLevelUp
 ================
 */
-#ifdef NON_MATCHING // 00591b50 ChatMessageLevelUp__4ccAIFv
 void ccAI::ChatMessageLevelUp()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8847,14 +8600,12 @@ void ccAI::ChatMessageLevelUp()
         ChatMessage( levelUpMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessagePresentOtherFellow
 ================
 */
-#ifdef NON_MATCHING // 00591c10 ChatMessagePresentOtherFellow__4ccAIFP6ccChar
 void ccAI::ChatMessagePresentOtherFellow( ccChar *tp )
 {
     float r[4];
@@ -8876,14 +8627,12 @@ void ccAI::ChatMessagePresentOtherFellow( ccChar *tp )
         }
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageDeadOtherFellow
 ================
 */
-#ifdef NON_MATCHING // 00591e00 ChatMessageDeadOtherFellow__4ccAIFPc
 void ccAI::ChatMessageDeadOtherFellow( char *tname )
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8893,14 +8642,12 @@ void ccAI::ChatMessageDeadOtherFellow( char *tname )
         ChatMessage( deadOtherFellowMessages[MessageIndex()], tname, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageOpenTrapBox
 ================
 */
-#ifdef NON_MATCHING // 00591ec0 ChatMessageOpenTrapBox__4ccAIFv
 void ccAI::ChatMessageOpenTrapBox()
 {
     float r[4];
@@ -8917,14 +8664,12 @@ void ccAI::ChatMessageOpenTrapBox()
         }
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageQuitPucciguso
 ================
 */
-#ifdef NON_MATCHING // 00592070 ChatMessageQuitPucciguso__4ccAIFv
 void ccAI::ChatMessageQuitPucciguso()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8934,14 +8679,12 @@ void ccAI::ChatMessageQuitPucciguso()
         ChatMessage( quitPuccigusoMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageConditionModifyEnemy
 ================
 */
-#ifdef NON_MATCHING // 00592150 ChatMessageConditionModifyEnemy__4ccAIFv
 void ccAI::ChatMessageConditionModifyEnemy()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8951,14 +8694,12 @@ void ccAI::ChatMessageConditionModifyEnemy()
         ChatMessage( conditionModifyEnemyMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageOpenTreasureBox
 ================
 */
-#ifdef NON_MATCHING // 00592210 ChatMessageOpenTreasureBox__4ccAIFv
 void ccAI::ChatMessageOpenTreasureBox()
 {
     float r[4];
@@ -8975,14 +8716,12 @@ void ccAI::ChatMessageOpenTreasureBox()
         }
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageALotOfEnemy
 ================
 */
-#ifdef NON_MATCHING // 005923f0 ChatMessageALotOfEnemy__4ccAIFv
 void ccAI::ChatMessageALotOfEnemy()
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -8992,14 +8731,12 @@ void ccAI::ChatMessageALotOfEnemy()
         ChatMessage( aLotOfEnemyMessages[MessageIndex()], 0, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageBetterWeapon
 ================
 */
-#ifdef NON_MATCHING // 005924b0 ChatMessageBetterWeapon__4ccAIFPc
 void ccAI::ChatMessageBetterWeapon( char *tname )
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -9009,14 +8746,12 @@ void ccAI::ChatMessageBetterWeapon( char *tname )
         ChatMessage( betterWeaponMessages[( rand() >> 3 ) % 3], tname, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageWorseWeaponMessages
 ================
 */
-#ifdef NON_MATCHING // 00592590 ChatMessageWorseWeaponMessages__4ccAIFPc
 void ccAI::ChatMessageWorseWeaponMessages( char *tname )
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -9026,14 +8761,12 @@ void ccAI::ChatMessageWorseWeaponMessages( char *tname )
         ChatMessage( worseWeaponMessages[( rand() >> 3 ) % 3], tname, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageFellowIsHighLevel
 ================
 */
-#ifdef NON_MATCHING // 00592670 ChatMessageFellowIsHighLevel__4ccAIFPc
 void ccAI::ChatMessageFellowIsHighLevel( char *tname )
 {
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
@@ -9043,14 +8776,12 @@ void ccAI::ChatMessageFellowIsHighLevel( char *tname )
         ChatMessage( fellowIsHighLevelMessages[( rand() >> 3 ) % 3], tname, 0, 0 );
     }
 }
-#endif
 
 /*
 ================
 ccAI::ChatMessageGratsLevelUp
 ================
 */
-#ifdef NON_MATCHING // 00592750 ChatMessageGratsLevelUp__4ccAIFP6ccChar
 void ccAI::ChatMessageGratsLevelUp( ccChar *tp )
 {
     float r[4];
@@ -9067,7 +8798,6 @@ void ccAI::ChatMessageGratsLevelUp( ccChar *tp )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -9116,7 +8846,6 @@ void ccAI::ChatMessageWalkingTalk()
 ccAI::Reconnoiter
 ================
 */
-#ifdef NON_MATCHING // 00592aa0 Reconnoiter__4ccAIFv
 int ccAI::Reconnoiter()
 {
     int result;
@@ -9330,27 +9059,23 @@ int ccAI::Reconnoiter()
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::ChangeStrategyCMD
 ================
 */
-#ifdef NON_MATCHING // 00593770 ChangeStrategyCMD__4ccAIFi
 void ccAI::ChangeStrategyCMD( int n )
 {
     strategyCMD = n;
     strategy = n;
 }
-#endif
 
 /*
 ================
 ccAI::ChangeStrategy
 ================
 */
-#ifdef NON_MATCHING // 00593780 ChangeStrategy__4ccAIFi
 void ccAI::ChangeStrategy( int n )
 {
     if ( ( (ccSpcChar *)bodyPtr )->SpcListNum )
@@ -9358,19 +9083,16 @@ void ccAI::ChangeStrategy( int n )
         strategy = n;
     }
 }
-#endif
 
 /*
 ================
 ccAI::CheckTargetConditionBySkill
 ================
 */
-#ifdef NON_MATCHING // 005937a0 CheckTargetConditionBySkill__4ccAIFP6ccChari
 int ccAI::CheckTargetConditionBySkill( ccChar *tp, int sid )
 {
     return ccCheckTargetConditionBySkill( tp, sid );
 }
-#endif
 
 /*
 ================
@@ -9824,19 +9546,16 @@ end:
 ccAI::CheckSkillMask
 ================
 */
-#ifdef NON_MATCHING // 00594e80 CheckSkillMask__4ccAIFv
 int ccAI::CheckSkillMask()
 {
     return skillMask;
 }
-#endif
 
 /*
 ================
 ccSkillDamageValue
 ================
 */
-#ifdef NON_MATCHING // 00594e90 ccSkillDamageValue__FP6ccCharP6ccChari
 int ccSkillDamageValue( ccChar *cp, ccChar *tp, int sid )
 {
     int dmg;
@@ -10001,14 +9720,12 @@ int ccSkillDamageValue( ccChar *cp, ccChar *tp, int sid )
     }
     return dmg;
 }
-#endif
 
 /*
 ================
 ccAI::CheckSkillOtherSPC
 ================
 */
-#ifdef NON_MATCHING // 00595400 CheckSkillOtherSPC__4ccAIFi
 ccChar *ccAI::CheckSkillOtherSPC( int sid )
 {
     ccSpcChar *tp;
@@ -10072,14 +9789,12 @@ ccChar *ccAI::CheckSkillOtherSPC( int sid )
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::CheckHealSkillOtherSPC
 ================
 */
-#ifdef NON_MATCHING // 005957b0 CheckHealSkillOtherSPC__4ccAIFi
 ccChar *ccAI::CheckHealSkillOtherSPC( int hp )
 {
     ccSpcChar *tp;
@@ -10119,7 +9834,6 @@ ccChar *ccAI::CheckHealSkillOtherSPC( int hp )
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -10168,7 +9882,6 @@ ccChar *ccAI::CheckBossEntry( int n )
 ccAI::CheckSolution
 ================
 */
-#ifdef NON_MATCHING // 005959c0 CheckSolution__4ccAIFiP6ccChar
 int ccAI::CheckSolution( int n, ccChar *tp )
 {
     int nm;
@@ -10208,14 +9921,12 @@ int ccAI::CheckSolution( int n, ccChar *tp )
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::CheckHealingSchedule
 ================
 */
-#ifdef NON_MATCHING // 00595bf0 CheckHealingSchedule__4ccAIFv
 int ccAI::CheckHealingSchedule()
 {
     unsigned short m;
@@ -10255,14 +9966,12 @@ int ccAI::CheckHealingSchedule()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::CheckSchedule
 ================
 */
-#ifdef NON_MATCHING // 00596040 CheckSchedule__4ccAIFv
 int ccAI::CheckSchedule()
 {
     int n;
@@ -10284,14 +9993,12 @@ int ccAI::CheckSchedule()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::SysMsgFromMeToMe
 ================
 */
-#ifdef NON_MATCHING // 005961a0 SysMsgFromMeToMe__4ccAIFiP6ccChariiP6ccChar
 int ccAI::SysMsgFromMeToMe( int n, ccChar *tp, int t, int p, ccChar *pp )
 {
     int me;
@@ -10301,14 +10008,12 @@ int ccAI::SysMsgFromMeToMe( int n, ccChar *tp, int t, int p, ccChar *pp )
     me = ( (ccSpcChar *)bodyPtr )->CheckSysMsgID();
     return ccAISysMsgSendP( nm, -1, me, me, 0, t, p, pp );
 }
-#endif
 
 /*
 ================
 ccAI::ChatCommandHealPlz
 ================
 */
-#ifdef NON_MATCHING // 005962d0 ChatCommandHealPlz__4ccAIFv
 int ccAI::ChatCommandHealPlz()
 {
     ccCondition *cd;
@@ -10362,14 +10067,12 @@ int ccAI::ChatCommandHealPlz()
     }
     return result;
 }
-#endif
 
 /*
 ================
 ccAI::ResurrectSPC
 ================
 */
-#ifdef NON_MATCHING // 00596490 ResurrectSPC__4ccAIFv
 int ccAI::ResurrectSPC()
 {
     int i;
@@ -10443,7 +10146,6 @@ int ccAI::ResurrectSPC()
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -10477,7 +10179,6 @@ inline int ccAI::IsHPUnderRate( ccChar *cp, float rate )
 ccAI::HealSPC
 ================
 */
-#ifdef NON_MATCHING // 00596b00 HealSPC__4ccAIFP6ccCharf
 int ccAI::HealSPC( ccChar *target, float rate )
 {
     int i;
@@ -10582,14 +10283,12 @@ int ccAI::HealSPC( ccChar *target, float rate )
     }
     return 1;
 }
-#endif
 
 /*
 ================
 ccAI::HealPlzNormalMode
 ================
 */
-#ifdef NON_MATCHING // 005972d0 HealPlzNormalMode__4ccAIFv
 int ccAI::HealPlzNormalMode()
 {
     if ( CureOnlyCharmConfusionOtherSPC() )
@@ -10622,14 +10321,12 @@ int ccAI::HealPlzNormalMode()
     }
     return CureOtherSPC( 0 ) != 0;
 }
-#endif
 
 /*
 ================
 ccAI::HealPlzBattleMode
 ================
 */
-#ifdef NON_MATCHING // 00597410 HealPlzBattleMode__4ccAIFv
 int ccAI::HealPlzBattleMode()
 {
     if ( ResurrectSPC() )
@@ -10666,14 +10363,12 @@ int ccAI::HealPlzBattleMode()
     }
     return HealSPC( 0, 75.0f ) != 0;
 }
-#endif
 
 /*
 ================
 ccAI::CheckGoalBeaconPos
 ================
 */
-#ifdef NON_MATCHING // 005975b0 CheckGoalBeaconPos__4ccAIFPf
 int ccAI::CheckGoalBeaconPos( float *p )
 {
     float t[4];
@@ -10694,14 +10389,12 @@ int ccAI::CheckGoalBeaconPos( float *p )
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::CheckEyeLineToTarget
 ================
 */
-#ifdef NON_MATCHING // 005976c0 CheckEyeLineToTarget__4ccAIFP6ccChar
 float ccAI::CheckEyeLineToTarget( ccChar *tp )
 {
     float a[4];
@@ -10715,14 +10408,12 @@ float ccAI::CheckEyeLineToTarget( ccChar *tp )
     d = ccHitCheckLM( a, b, 8 );
     return d;
 }
-#endif
 
 /*
 ================
 getAttributeStr
 ================
 */
-#ifdef NON_MATCHING // 00597760 getAttributeStr__Fii
 char *getAttributeStr( int atype, int sw )
 {
     char *result;
@@ -10746,5 +10437,4 @@ char *getAttributeStr( int atype, int sw )
     }
     return result;
 }
-#endif
 
