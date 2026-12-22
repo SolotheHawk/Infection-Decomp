@@ -9,6 +9,7 @@
 #define SYSDRAWENV_H
 
 #include "system/libcc3d.h"
+#include "system/syslayer.h"
 #include "sdk/sce.h"
 
 class ccDrawEnv;
@@ -76,6 +77,20 @@ inline void ccDelLight( ccLight *light )
 inline void ccAddLight( ccLight *light )
 {
     cc3d->lightGrp.AddGrp( light );
+}
+
+// invented name: the parameters of a model drawn in the active layer and environment (FOBJECT2::Draw, FCOVER::Draw
+// and FIELD_MESH::draw expand it; retail loads the transparency before the stores)
+static inline void SetDrawModelParam( ccDrawModelParam *p, sceVu0FMATRIX *m, float t )
+{
+    p->modifier = 0;
+    p->local_world = m;
+    p->layer = ccLayer::active;
+    p->view = p->layer->view;
+    p->env = ccDrawEnv::active;
+    p->transparency = t;
+    p->tex1 = *(unsigned long *)&p->env->tex1;
+    p->prim = 44;
 }
 
 #endif // SYSDRAWENV_H

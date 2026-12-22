@@ -78,20 +78,6 @@ void FOBJECT::SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs,
     my = (int)( ypos / 600.0f );
 }
 
-// invented name: the parameters of a model drawn in the active layer and environment (FOBJECT2::Draw and
-// FCOVER::Draw expand it; retail loads the transparency before the stores)
-static inline void SetDrawModelParam( ccDrawModelParam *p, sceVu0FMATRIX *m, float t )
-{
-    p->modifier = 0;
-    p->local_world = m;
-    p->layer = ccLayer::active;
-    p->view = p->layer->view;
-    p->env = ccDrawEnv::active;
-    p->transparency = t;
-    p->tex1 = *(unsigned long *)&p->env->tex1;
-    p->prim = 44;
-}
-
 // invented names: the distance fade of a placed object, spelled as FCOVER::Draw spells it; the object is
 // evaluated before the fade value
 static inline void FadeAnm( ccAnm *a, float l )

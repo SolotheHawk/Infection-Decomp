@@ -8,6 +8,7 @@ source/dungeon.cpp	MakeMiniMap__7DUNGEONFi
 source/enesub.cpp	ccFractionalRgba__FUiUif
 source/enesub.cpp	setAlphaPart__10ccPrimPartFf
 source/fellow.cpp	Action__8ccFellowFv
+source/fieldmesh.cpp	draw__10FIELD_MESHFv
 source/kyvia03.cpp	SwitchActionPattern__13ccBossKyvia03Fv
 source/kyviaCore.cpp	ActionStart_K__9kyviaCoreFv
 source/kyviaCore.cpp	ActionStart__9kyviaCoreFv

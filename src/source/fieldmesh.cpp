@@ -66,19 +66,6 @@ void FIELD_MESH::SetClump( ccStream *ccs, char *name )
 FIELD_MESH::draw
 ================
 */
-#ifdef NON_MATCHING // 005af5c0 draw__10FIELD_MESHFv OPEN: 3 of 110 words, the order moving with compile context (AGENTS.md, inline context); retail evaluates S::t before the draw-parameter stores, which a shared inline helper taking t explains (SetDrawParamX below is a stand-in: the same block is open in fobject's FCOVER::Draw and written out in sobj, so it belongs in a shared header, request to lane C); left: retail keeps &lp[1] in a2, this build in a0. diff class: register/schedule or referent (same calls, branches, size, frame)
-inline void SetDrawParamX( ccDrawModelParam *p, float (*lw)[4][4], float trans )
-{
-    p->modifier = 0;
-    p->local_world = lw;
-    p->layer = ccLayer::active;
-    p->view = p->layer->view;
-    p->env = ccDrawEnv::active;
-    p->transparency = trans;
-    p->tex1 = *(unsigned long *)&p->env->tex1;
-    p->prim = 44;
-}
-
 void FIELD_MESH::draw()
 {
     struct S
@@ -115,13 +102,12 @@ void FIELD_MESH::draw()
                 s->t = 7200.0f - l;
                 s->t /= 500.0f;
             }
-            SetDrawParamX( &s->param, &s->local_world, s->t );
+            SetDrawModelParam( &s->param, &s->local_world, s->t );
             model->Draw( &s->param );
             ccSys->spadAdrs = (unsigned int)s;
         }
     }
 }
-#endif
 
 /*
 ================
