@@ -2995,19 +2995,75 @@ void ccAnm::ApplyClump( ccClump *clump, ccStream * )
 ccAnm::ResetAnmCtrlWork
 ================
 */
-#ifdef NON_MATCHING // 00150000 ResetAnmCtrlWork__5ccAnmFP13ccAnmCtrlWork
 void ccAnm::ResetAnmCtrlWork( ccAnmCtrlWork *wp )
 {
-    ccAnmOmniLightCtrl *ctrl;                // v0
-    // ccAnmSpotLightCtrl *ctrl;                // v0 (listed again: an inner block's local of the same name)
-    // ccAnmDirectLightCtrl *ctrl;              // v0 (listed again: an inner block's local of the same name)
-    // ccAnmDistantLightCtrl *ctrl;             // v0 (listed again: an inner block's local of the same name)
-    // ccAnmMatCtrl *ctrl;                      // v0 (listed again: an inner block's local of the same name)
-    // ccAnmObjCtrl *ctrl;                      // v0 (listed again: an inner block's local of the same name)
-    char *work;                              // sp+44
-    // TODO
+    char *work;
+
+    work = (char *)( wp + 1 );
+    switch ( wp->ctrl->ccstag )
+    {
+    case 0x102:
+    {
+        ccAnmObjCtrl *ctrl = (ccAnmObjCtrl *)wp->ctrl;
+        ccAnmCtrlFVec3_Init( work, ctrl->trans, ctrl->flag.trans );
+        ccAnmCtrlRot_Init( work, ctrl->rot, ctrl->flag.rot );
+        ccAnmCtrlFVec3_Init( work, ctrl->scale, ctrl->flag.scale );
+        ccAnmCtrlFloat_Init( work, ctrl->tp, ctrl->flag.tp );
+        break;
+    }
+    case 0x202:
+    {
+        ccAnmMatCtrl *ctrl = (ccAnmMatCtrl *)wp->ctrl;
+        ccAnmCtrlFloat_Init( work, ctrl->upos, ctrl->flag.upos );
+        ccAnmCtrlFloat_Init( work, ctrl->vpos, ctrl->flag.vpos );
+        break;
+    }
+    case 0x603:
+    {
+        ccAnmDistantLightCtrl *ctrl = (ccAnmDistantLightCtrl *)wp->ctrl;
+        ccAnmCtrlRot_Init( work, ctrl->rot, ctrl->flag.rot );
+        ccAnmCtrlColor_Init( work, ctrl->color, ctrl->flag.color );
+        ccAnmCtrlFloat_Init( work, ctrl->intensity, ctrl->flag.intensity );
+        break;
+    }
+    case 0x605:
+    {
+        ccAnmDirectLightCtrl *ctrl = (ccAnmDirectLightCtrl *)wp->ctrl;
+        ccAnmCtrlFVec3_Init( work, ctrl->trans, ctrl->flag.trans );
+        ccAnmCtrlRot_Init( work, ctrl->rot, ctrl->flag.rot );
+        ccAnmCtrlColor_Init( work, ctrl->color, ctrl->flag.color );
+        ccAnmCtrlFloat_Init( work, ctrl->intensity, ctrl->flag.intensity );
+        ccAnmCtrlFloat_Init( work, ctrl->farDownStart, ctrl->flag.farDownStart );
+        ccAnmCtrlFloat_Init( work, ctrl->farDownEnd, ctrl->flag.farDownEnd );
+        ccAnmCtrlFloat_Init( work, ctrl->hotSpot, ctrl->flag.hotSpot );
+        ccAnmCtrlFloat_Init( work, ctrl->fallOff, ctrl->flag.fallOff );
+        break;
+    }
+    case 0x607:
+    {
+        ccAnmSpotLightCtrl *ctrl = (ccAnmSpotLightCtrl *)wp->ctrl;
+        ccAnmCtrlFVec3_Init( work, ctrl->trans, ctrl->flag.trans );
+        ccAnmCtrlRot_Init( work, ctrl->rot, ctrl->flag.rot );
+        ccAnmCtrlColor_Init( work, ctrl->color, ctrl->flag.color );
+        ccAnmCtrlFloat_Init( work, ctrl->intensity, ctrl->flag.intensity );
+        ccAnmCtrlFloat_Init( work, ctrl->farDownStart, ctrl->flag.farDownStart );
+        ccAnmCtrlFloat_Init( work, ctrl->farDownEnd, ctrl->flag.farDownEnd );
+        ccAnmCtrlFloat_Init( work, ctrl->hotSpot, ctrl->flag.hotSpot );
+        ccAnmCtrlFloat_Init( work, ctrl->fallOff, ctrl->flag.fallOff );
+        break;
+    }
+    case 0x609:
+    {
+        ccAnmOmniLightCtrl *ctrl = (ccAnmOmniLightCtrl *)wp->ctrl;
+        ccAnmCtrlFVec3_Init( work, ctrl->trans, ctrl->flag.trans );
+        ccAnmCtrlColor_Init( work, ctrl->color, ctrl->flag.color );
+        ccAnmCtrlFloat_Init( work, ctrl->intensity, ctrl->flag.intensity );
+        ccAnmCtrlFloat_Init( work, ctrl->farDownStart, ctrl->flag.farDownStart );
+        ccAnmCtrlFloat_Init( work, ctrl->farDownEnd, ctrl->flag.farDownEnd );
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
