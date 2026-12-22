@@ -77,14 +77,49 @@ void WORLD::DrawKeyObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
 WORLD::DrawSubObjectOnMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a1ff0 DrawSubObjectOnMiniMap__5WORLDFiiPiPif
+#ifdef NON_MATCHING // 005a1ff0 DrawSubObjectOnMiniMap__5WORLDFiiPiPif OPEN: 47 of 326 words, register: retail keeps a0/a1 free; exact with the unit in config/helper-regs.tsv
 void WORLD::DrawSubObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, float rate )
 {
-    int circleY;                             // v0
-    int circleX;                             // v0
-    int j;                                   // s4
-    int i;                                   // sp+176
-    // TODO
+    int i;
+    int j;
+    int circleX;
+    int circleY;
+
+    for ( i = 0; i < 40; i++ )
+    {
+        for ( j = 0; j < 40; j++ )
+        {
+            if ( fobj[i][j] )
+            {
+                if ( fobj[i][j]->type == 3 )
+                {
+                    SetSpriteTexel( minimap, BaseIconTBL[fieldType][fobj[i][j]->idx].x, BaseIconTBL[fieldType][fobj[i][j]->idx].y );
+                    SetSpriteSize( minimap, BaseIconTBL[fieldType][fobj[i][j]->idx].w, BaseIconTBL[fieldType][fobj[i][j]->idx].h );
+                    SetSpriteAlpha( minimap, 64.0f * rate );
+                    circleX = MapCellPos( xpos, 79 - fobj[i][j]->mx );
+                    circleY = MapCellPos( ypos, fobj[i][j]->my );
+                    SetSpritePosInt( minimap, circleX - subx - BaseIconTBL[fieldType][fobj[i][j]->idx].ofsx,
+                                     circleY - suby - BaseIconTBL[fieldType][fobj[i][j]->idx].ofsy );
+                    SetSpriteCenter( minimap, 0.0f, 0.0f );
+                    minimap->MakePacket( 0, 1 );
+                }
+                else if ( fobj[i][j]->type == 4 )
+                {
+                    SetSpriteTexel( minimap, TreeIconTBL[fieldType][fobj[i][j]->idx].x, TreeIconTBL[fieldType][fobj[i][j]->idx].y );
+                    SetSpriteSize( minimap, TreeIconTBL[fieldType][fobj[i][j]->idx].w, TreeIconTBL[fieldType][fobj[i][j]->idx].h );
+                    SetSpriteCenter( minimap, TreeIconTBL[fieldType][fobj[i][j]->idx].ofsx,
+                                     TreeIconTBL[fieldType][fobj[i][j]->idx].ofsy );
+                    SetSpriteAlpha( minimap, 64.0f * rate );
+                    circleX = MapCellPos( xpos, 79 - fobj[i][j]->mx );
+                    circleY = MapCellPos( ypos, fobj[i][j]->my );
+                    SetSpritePosInt( minimap, circleX - subx - TreeIconTBL[fieldType][fobj[i][j]->idx].ofsx,
+                                     circleY - suby - TreeIconTBL[fieldType][fobj[i][j]->idx].ofsy );
+                    SetSpriteCenter( minimap, 0.0f, 0.0f );
+                    minimap->MakePacket( 0, 1 );
+                }
+            }
+        }
+    }
 }
 #endif
 
