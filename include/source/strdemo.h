@@ -112,27 +112,12 @@ public:
         time = rand() % 15 + 5;
         SetYH( l_y, l_h );
     }
-    // invented name: a new burst at a random height in the i-th band
-    void Restart( int i )
-    {
-        int l_y;
-        int l_h;
-
-        l_y = rand() % 50;
-        l_y += i * 48;
-        l_h = rand() % 11 + 2;
-        Start( l_y, l_h );
-    }
-    // invented name: one frame of the burst, restarted as its time runs out
-    void Exec( int i )
+    // invented name: one frame of the burst
+    void Exec()
     {
         SetNoize( 20 );
         offsY += moveY;
         SetY( posY + ( offsY >> 4 ) );
-        if ( CountDown() )
-        {
-            Restart( i );
-        }
     }
     // invented name: one frame off the burst's time
     int CountDown()
@@ -184,13 +169,18 @@ struct ccRasterNoizeSDM
         n->Start( l_y, l_h );
     }
 
-    // invented name: one frame of the i-th band's burst
+    // invented name: one frame of the i-th band's burst, a new one started as
+    // its time runs out
     void Exec( int i )
     {
         ccRasterNoizeSD *n;
 
         n = &noize[i];
-        n->Exec( i );
+        n->Exec();
+        if ( n->CountDown() )
+        {
+            Start( i );
+        }
     }
     void MakePacket()
     {

@@ -135,6 +135,13 @@ static inline void ccSetStreamFogSw( ccStream *ccs, char **names, int sw )
     }
 }
 
+// invented name: the stream a demo thread was started on. A pass-through
+// helper: only the register the stream is kept in shows it
+static inline ccStream *ccGetDemoStream( ccTscb *tscb )
+{
+    return (ccStream *)tscb->param[0];
+}
+
 // invented name: a random number under n, 0 if n is 0
 static inline int ccRandInt( int n )
 {
@@ -312,7 +319,7 @@ static void Func_str8000( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = (ccStream *)tscb->param[0];
+    ccs = ccGetDemoStream( tscb );
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn;
     fd = ectrl->fd;
@@ -393,7 +400,7 @@ static void Func_str8800( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = (ccStream *)tscb->param[0];
+    ccs = ccGetDemoStream( tscb );
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn;
     fd = ectrl->fd;
@@ -520,7 +527,7 @@ static void Func_str9001( ccTscb *tscb )
     ccAnmNote *eventExNote;
     unsigned int eventExNoteParam;
 
-    ccs = (ccStream *)tscb->param[0];
+    ccs = ccGetDemoStream( tscb );
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn; // the debug info records these four; nothing reads them
     fd = ectrl->fd;
@@ -585,7 +592,7 @@ static void Func_str7100( ccTscb *tscb )
     ccAnmNote *eventExNote;
     unsigned int eventExNoteParam;
 
-    ccs = (ccStream *)tscb->param[0];
+    ccs = ccGetDemoStream( tscb );
     ccsnum = ccs->ccsName[4] - '0';
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn;
@@ -700,7 +707,7 @@ static void Func_str0300( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = (ccStream *)tscb->param[0];
+    ccs = ccGetDemoStream( tscb );
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn;
     fd = ectrl->fd;
@@ -1116,7 +1123,7 @@ static void Func_str0350( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = (ccStream *)tscb->param[0];
+    ccs = ccGetDemoStream( tscb );
     if ( strEffLayer )
     {
         strEffLayer->view = ccs->defaultLayer->view;
@@ -1164,7 +1171,7 @@ static void Func_str0305( ccTscb *tscb )
     unsigned int eventExNoteParam;
     unsigned int tim;
 
-    ccs = (ccStream *)tscb->param[0];
+    ccs = ccGetDemoStream( tscb );
     if ( strEffLayer )
     {
         strEffLayer->view = ccs->defaultLayer->view;
@@ -1255,17 +1262,45 @@ Func_str0130
 #ifdef NON_MATCHING // 001961c0 Func_str0130__FP6ccTscb
 static void Func_str0130( ccTscb *tscb )
 {
-    unsigned int tim;                        // s2
-    unsigned int eventExNoteParam;           // a0
-    ccAnmNote *eventExNote;                  // v0
-    ccBufferReverce_sc *br;                  // v0
-    ccBufferSampling_sc *bs;                 // fp
-    ccScFade_sc *fd;                         // s0
-    ccRasterNoizeSDM_sc *rn;                 // v0
-    ccStrEffectCtrl *ectrl;                  // v0
-    ccView *view;                            // sp+160
-    ccStream *ccs;                           // v0
-    // TODO
+    ccStream *ccs;
+    ccView *view;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+    unsigned int tim;
+
+    ccs = ccGetDemoStream( tscb );
+    view = ccs->defaultLayer->view;
+    view->SetFrame( 0.0f, 48.0f, 512.0f, 288.0f, 256.0f, 192.0f, 0.75f, 0.75f );
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn; // the debug info records rn and br; nothing reads them
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    while ( !tscb->param[1] && ( ccs->state & 0x40 ) )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 899:
+                tim = ccFramesLeft( ccs->frameEnd, ccs->frameNow );
+                fd->Fade( tim, 0, 0x80000000 );
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    bs->Stop();
+    view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
 }
 #endif
 
