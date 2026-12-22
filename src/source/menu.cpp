@@ -4704,22 +4704,102 @@ void ccMenuCtrl::StrwinMenuDisp()
     }
 }
 
+// invented names: the saved trade count of a character
+static inline int ccCheckTrade( int type, int id )
+{
+    return saveData->CheckTradeCount( type, id );
+}
+
+static inline void ccAddTrade( int type, int id )
+{
+    saveData->AddTradeCount( type, id );
+}
+
 /*
 ================
 ccMenuCtrl::SpcMenu
 ================
 */
-#ifdef NON_MATCHING // 005418a0 SpcMenu__10ccMenuCtrlFv
 void ccMenuCtrl::SpcMenu()
 {
-    int i;                                   // v0
-    ccEvMsgData *msg;                        // v0
-    ccEvMsgData * *msgp;                     // v0
-    ccCharBaseParam *base;                   // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    ccEvMsgData *msg;
+    ccEvMsgData **msgp;
+    ccCharBaseParam *base;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        if ( ccCheckTarget( cmndTarget ) == 0 )
+        {
+            CloseMenu();
+            break;
+        }
+        ExtractChoices();
+        if ( firstTime )
+        {
+            base = cmndTarget->base;
+            if ( base->msg )
+            {
+                cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
+                msgp = (ccEvMsgData **)base->msg;
+                msg = msgp[saveData->talkNum[base->id]];
+                ccOpenTalk( msg, cmndTarget->base->name, -31, base->id * 2 );
+            }
+            ml->select = 0;
+            if ( ccCheckTrade( cmndTarget->base->type,
+                              cmndTarget->base->id ) < 0 )
+            {
+                ccAddTrade( cmndTarget->base->type,
+                            cmndTarget->base->id );
+            }
+        }
+        talkNum = 1;
+        proccess++;
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        if ( !ccCheckTarget( cmndTarget ) )
+        {
+            CloseMenu();
+            ccMsg->Close();
+        }
+        else if ( game->inBattle )
+        {
+            cmndTarget->EntryAffect( plw.pw, 0, 0, 0, 0 );
+            CloseMenu();
+            ccMsg->Close();
+        }
+        else
+        {
+            i = ccPushButton();
+            if ( i == saveData->assignPADcancel )
+            {
+                ccEvVoiceStop();
+                if ( ccCheckTarget( cmndTarget ) )
+                {
+                    cmndTarget->EntryAffect( plw.pw, 0, 0, 0, 0 );
+                }
+                CloseMenu();
+                ccMsg->Close();
+            }
+            else if ( i == saveData->assignPADok )
+            {
+                ccEvVoiceStop();
+                if ( ml->select )
+                {
+                    ccChangeCmndTarget( 0 );
+                }
+                ChangeMenu();
+                ccMsg->Close();
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
