@@ -275,6 +275,7 @@ class ccResistantShieldElement : public ccEffectElement
 public:
     virtual void Main();
     virtual ~ccResistantShieldElement();
+    ccResistantShieldElement( ccChar *ch, int type );
 
     ccAnm *m_anmShield;                          // 0x190
     ccChar *m_targetChar;                        // 0x194

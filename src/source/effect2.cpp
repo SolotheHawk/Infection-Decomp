@@ -12,6 +12,7 @@
 #include "source/player.h"
 #include "source/skill.h"
 #include "source/evmng.h"
+#include "source/entctrl.h"
 #include "system/libccs2.h"
 #include "source/calc.h"
 #include "source/sndlib.h"
@@ -3865,15 +3866,34 @@ ccLightBallElement::~ccLightBallElement()
 ccLightBallElement::Init
 ================
 */
-#ifdef NON_MATCHING // 004f8a20 Init__18ccLightBallElementFPfs
 void ccLightBallElement::Init( float *pos, short attr )
 {
-    ccParticleForceFieldParam *ff;           // s3
-    ccParticleGeneratorParam *gen;           // s2
-    short tex;                               // s0
-    // TODO
+    ccParticleGeneratorParam *gen;
+    ccParticleForceFieldParam *ff;
+    short tex;
+
+    sceVu0CopyVector( m_pos, pos );
+    sceVu0CopyVector( m_sp, pos );
+    if ( attr >= 8 )
+    {
+        tex = 31;
+    }
+    else
+    {
+        if ( attr < 0 )
+        {
+            attr = 0;
+        }
+        tex = attr + 109;
+    }
+    gen = &effElementGeneratorTbl[12];
+    ff = &effElementFFTbl[14];
+    m_gpBall = new ccParticleGenerator( gen, ff, 0, 0, 0 );
+    m_gpBall->SyncPos( m_pos );
+    m_gpBall->SetDistSW( 0 );
+    m_gpBall->pTexMod = tex;
+    startParticleGenerator( m_gpBall );
 }
-#endif
 
 /*
 ================
@@ -5564,64 +5584,186 @@ ccResistantShieldElement::~ccResistantShieldElement()
 ccResistantShieldElement::Main
 ================
 */
-#ifdef NON_MATCHING // 00501970 Main__24ccResistantShieldElementFv
 void ccResistantShieldElement::Main()
 {
-    float mat[4][4];                         // sp+80
-    float offset[4];                         // sp+64
-    float posP[4];                           // sp+48
-    int anmEnd;                              // v0
-    // TODO
+    int anmEnd;
+    float posP[4];
+    float offset[4];
+    float mat[4][4];
+
+    if ( !( ccCheckTarget( m_targetChar ) && ( m_targetChar->condition.dead == 0 || m_targetChar->condition.dead == 1 ) ) )
+    {
+        m_delFlag = 1;
+        return;
+    }
+    sceVu0CopyVector( posP, m_targetChar->posP );
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrix( mat, mat, m_dirc );
+    sceVu0ApplyMatrix( offset, mat, m_offset );
+    sceVu0AddVector( posP, posP, offset );
+    ccTransPosP2W( m_pos, posP );
+    anmEnd = m_anmShield->AnimateForward();
+    m_anmShield->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+    m_anmShield->Draw();
+    if ( anmEnd )
+    {
+        m_delFlag = 1;
+    }
 }
-#endif
 
 /*
 ================
 effResistantShield
 ================
 */
-#ifdef NON_MATCHING // 00501ab0 effResistantShield__FP6ccCharii
 ccEffectElement *effResistantShield( ccChar *ch, int type, int size )
 {
-    float s;                                 // $f1
-    // float s;                                 // $f20 (listed again: an inner block's local of the same name)
-    float scale[4];                          // sp+64
-    int charType;                            // v0
-    ccEffectElement *eff;                    // v0
-    // TODO
+    ccEffectElement *eff;
+    int charType;
+    float scale[4];
+
+    eff = 0;
+    charType = ch->base->type;
+    ccVu0ClearVector( scale );
+    if ( charType & 0x60 )
+    {
+        float s;
+
+        s = 0.0f;
+        if ( size < 0 )
+        {
+            size = ccCheckObjectSize( ch );
+        }
+        switch ( size )
+        {
+        case 4:
+            s = 2.0f;
+            break;
+        case 3:
+            s = 4.0f;
+            break;
+        case 1:
+            s = 7.0f;
+            break;
+        }
+        scale[0] = scale[1] = scale[2] = 0.5f * s;
+        eff = effResistantShield( ch, type, scale );
+    }
+    else if ( charType & 0x80 )
+    {
+        float s;
+
+        s = 0.0f;
+        switch ( size )
+        {
+        case 4:
+            s = 2.0f;
+            break;
+        case 3:
+            s = 4.0f;
+            break;
+        case 1:
+            s = 7.0f;
+            break;
+        }
+        if ( s > 0.0f )
+        {
+            scale[0] = scale[1] = scale[2] = s;
+        }
+        else
+        {
+            scale[0] = ch->base->width;
+            scale[1] = ch->base->width;
+            scale[2] = 0.5f * ch->base->height;
+            scale[3] = 1.0f;
+            sceVu0ScaleVector( scale, scale, 0.01f );
+        }
+        eff = effResistantShield( ch, type, scale );
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
 effResistantShield
 ================
 */
-#ifdef NON_MATCHING // 00501cb0 effResistantShield__FP6ccChariPf
+inline ccResistantShieldElement::ccResistantShieldElement( ccChar *ch, int type )
+{
+    ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
+
+    if ( type < 0 )
+    {
+        type = 0;
+    }
+    else if ( type > 1 )
+    {
+        type = 1;
+    }
+    m_anmShield = new ccAnm;
+    if ( type == 0 )
+    {
+        m_anmShield->SetAnm( ccsc, "ANM_x070", 0 );
+    }
+    else
+    {
+        m_anmShield->SetAnm( ccsc, "ANM_x069", 0 );
+    }
+    m_targetChar = ch;
+}
+
 ccEffectElement *effResistantShield( ccChar *ch, int type, float *scale )
 {
-    float dirc[4];                           // sp+144
-    float tposP[4];                          // sp+128
-    float posP[4];                           // sp+112
-    float pos[4];                            // sp+96
-    float offset[4];                         // sp+80
-    ccChar *tch;                             // v0
-    ccEffectElement *eff;                    // v0
-    // TODO
+    ccEffectElement *eff;
+    ccChar *tch;
+    float offset[4];
+    float pos[4];
+    float posP[4];
+    float tposP[4];
+    float dirc[4];
+
+    if ( !( ccCheckTarget( ch ) && ( ch->condition.dead == 0 || ch->condition.dead == 1 ) ) )
+    {
+        return 0;
+    }
+    tch = ch->affectPerson;
+    if ( ccCheckTarget( tch ) && !( tch->condition.dead == 0 || tch->condition.dead == 1 ) )
+    {
+        return 0;
+    }
+    eff = new ccResistantShieldElement( ch, type );
+    if ( eff && ccEffectElementManager::Instance()->Entry( eff ) )
+    {
+        ccVu0ClearVector( offset );
+        offset[1] -= 0.5f * ch->base->width;
+        offset[2] = 0.5f * ch->base->height;
+        sceVu0CopyVector( eff->m_offset, offset );
+        sceVu0CopyVector( eff->m_scale, scale );
+        sceVu0CopyVector( pos, ch->pos );
+        sceVu0CopyVector( posP, ch->posP );
+        sceVu0CopyVector( tposP, ch->affectPerson->posP );
+        ccVu0ClearVector( dirc );
+        dirc[2] = ccGetDirc( posP, tposP );
+        sceVu0CopyVector( eff->m_dirc, dirc );
+        ccSeOn3D( 99, pos );
+    }
+    else if ( eff )
+    {
+        delete eff;
+        eff = 0;
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
 ccEnergyGrowElement::Main
 ================
 */
-#ifdef NON_MATCHING // 00502240 Main__19ccEnergyGrowElementFv
 void ccEnergyGrowElement::Main()
 {
-    // TODO
+    Draw();
 }
-#endif
 
 /*
 ================
