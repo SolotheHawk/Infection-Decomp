@@ -42,6 +42,7 @@
 #include "source/tradelst.h"
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
+#include "source/opening.h"
 
 // pad bits (invented names, after the SCE pad's)
 #define PAD_L1      0x0004
@@ -10416,12 +10417,24 @@ void ccMenuCtrl::BuyMenuDisp()
 }
 #endif
 
+// invented name: the memory card slot last saved to
+static inline int ccGetSavePort()
+{
+    return saveSys->port;
+}
+
+// invented name: the save file last saved to
+static inline int ccGetSaveFile()
+{
+    return saveSys->fileNum;
+}
+
 /*
 ================
 ccMenuCtrl::RecordMenu
 ================
 */
-#ifdef NON_MATCHING // 00558260 RecordMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 00558260 RecordMenu__10ccMenuCtrlFv OPEN: 80 of 724 words, register/schedule: the result word, ml and the message strings' registers, the cursol store's load order
 void ccMenuCtrl::RecordMenu()
 {
     ccMsgData m;                             // sp+112
@@ -10430,12 +10443,286 @@ void ccMenuCtrl::RecordMenu()
     char *str1;                              // s3
     char *str0;                              // s0
     char *str;                               // s4
-    int i;                                   // v0
     int pns;                                 // v0
     int pn;                                  // v0
-    // int i;                                   // v0 (listed again: an inner block's local of the same name)
+    int i;                                   // v0
     ccMenuList *ml;                          // s4
-    // TODO
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        saveSys->StartReq( 3 );
+        menuStatus = 0;
+        bgStatus = 1;
+        ml->disp = 4;
+        ml->index = ccGetSavePort();
+        ml->page = ccGetSaveFile();
+        ml->select = ml->index;
+        ml->sx = 4;
+        waitCount = 0;
+        proccess++;
+    case 1:
+        if ( menuStatus == 0 && waitCount == 0 )
+        {
+            exceptionDisp = 1;
+            menuStatus = 1;
+            ml->disp = 4;
+            ml->x = 11;
+            ml->y = 2;
+            saveSys->SlotSelectReq();
+            menuWindow->InitCursol( 1 );
+            proccess++;
+        }
+        break;
+    case 2:
+        ml->select = ml->index;
+        Select( 0, 0, 0 );
+        ml->index = ml->select;
+        i = ccPushButton();
+        if ( i == saveData->assignPADok )
+        {
+            menuWindow->InitCursol( 1 );
+            saveSys->LoadInfoReq( ml->index );
+            menuStatus = 3;
+            ml->select = 0;
+            waitCount = 10;
+            proccess++;
+        }
+        else if ( i == saveData->assignPADcancel )
+        {
+            menuWindow->InitCursol( 1 );
+            proccess = 100;
+        }
+        break;
+    case 3:
+        if ( saveSys->result == 1 )
+        {
+            proccess++;
+        }
+        break;
+    case 4:
+        if ( menuStatus == 0 && waitCount == 0 )
+        {
+            exceptionDisp = 0;
+            ml->disp = 4;
+            ml->x = 27;
+            ml->y = 12;
+            ml->select = ml->page;
+            menuWindow->InitCursol( 1 );
+            saveSys->SaveSelectReq();
+            proccess++;
+        }
+        break;
+    case 5:
+        if ( saveSys->result == 25 )
+        {
+            exceptionDisp = 2;
+            menuStatus = 1;
+            ml->select = ml->page;
+            Select( 0, 0, 0 );
+            ml->page = ml->select;
+            i = ccPushButton();
+            if ( i == saveData->assignPADok )
+            {
+                menuWindow->InitCursol( 1 );
+                saveSys->SaveDataReq( ml->page );
+                menuStatus = 3;
+                ml->select = 0;
+                waitCount = 10;
+                proccess++;
+            }
+            else if ( i == saveData->assignPADcancel )
+            {
+                menuWindow->InitCursol( 1 );
+                menuStatus = 3;
+                waitCount = 10;
+                proccess = 1;
+            }
+        }
+        break;
+    case 6:
+        if ( saveSys->result == 1 )
+        {
+            proccess++;
+        }
+        break;
+    case 7:
+        if ( waitCount == 0 && saveSys->result == 1 )
+        {
+            proccess = 4;
+        }
+        break;
+    case 100:
+        saveSys->EndReq();
+        menuStatus = 3;
+        bgStatus = 3;
+        proccess++;
+        break;
+    case 101:
+        if ( menuStatus == 0 )
+        {
+            exceptionDisp = 0;
+            ccChangeCmndTarget( cmndTargetPrev );
+            ccWakeAllThread();
+            Disp();
+            ccBreathThread( 1 );
+            StillOff();
+            ReturnMenu();
+        }
+        break;
+    }
+    if ( waitCount > 0 )
+    {
+        waitCount--;
+    }
+    else
+    {
+        waitCount = 0;
+    }
+    if ( proccess != 0 && (short)proccess < 100 )
+    {
+        pn = saveSys->result;
+        pns = pn & 0xfff;
+        if ( pns == 0 && proccess != 1 )
+        {
+            saveSys->NextProccess( 0 );
+            menuStatus = 3;
+            waitCount = 10;
+            proccess = 1;
+        }
+        if ( pns == 2 )
+        {
+            saveSys->LoadInfoReq( ml->index );
+        }
+        if ( pns == 28 )
+        {
+            if ( pn != ml->sx )
+            {
+                ccSeOn( 74 );
+                waitCount = 10;
+            }
+        }
+        else if ( pns == 38 )
+        {
+            if ( pn != ml->sx )
+            {
+                ccSeOn( 74 );
+                waitCount = 10;
+            }
+        }
+        else if ( pns == 34 )
+        {
+            if ( pn != ml->sx )
+            {
+                ccSeOn( 74 );
+                waitCount = 10;
+            }
+        }
+        else if ( pns == 0 || pns == 29 || pns == 24 || pns == 39
+                  || pns == 35 )
+        {
+            if ( pn != ml->sx )
+            {
+                waitCount = 10;
+            }
+        }
+        pns = pn & 0x3000;
+        if ( pns )
+        {
+            if ( menuStatus != 0 && menuStatus != 3 )
+            {
+                menuStatus = 3;
+                waitCount = 10;
+            }
+            if ( waitCount == 0 && ccPushOK() )
+            {
+                saveSys->NextProccess( 0 );
+                waitCount = 10;
+                ccMsg->cursol = 0;
+            }
+        }
+        if ( pn & 0x8000 )
+        {
+            if ( menuStatus == 0 && waitCount == 0 )
+            {
+                exceptionDisp = 0;
+                menuStatus = 1;
+                ml->disp = 11;
+                ml->x = 6;
+                ml->y = 2;
+                ml->select = 1;
+                menuWindow->InitCursol( 1 );
+                ExtractKanji( dialogDefault );
+            }
+            if ( waitCount == 0 )
+            {
+                Select( 0, 0, 0 );
+                i = ccPushButton();
+                if ( i == saveData->assignPADok )
+                {
+                    saveSys->NextProccess( 1 - ml->select );
+                    menuStatus = 3;
+                    waitCount = 10;
+                }
+                else if ( i == saveData->assignPADcancel )
+                {
+                    saveSys->NextProccess( 0 );
+                    menuStatus = 3;
+                    waitCount = 10;
+                }
+            }
+        }
+        ml->sx = pn;
+        if ( waitCount == 0 )
+        {
+            str = saveSys->GetMessage( pn );
+            if ( str )
+            {
+                if ( pn & 0x1b000 )
+                {
+                    str0 = ccKanjiStrSeparate( str, 0 );
+                    str1 = ccKanjiStrSeparate( str, 1 );
+                    str2 = ccKanjiStrSeparate( str, 2 );
+                    str3 = ccKanjiStrSeparate( str, 3 );
+                    if ( !*str0 )
+                    {
+                        str0 = 0;
+                    }
+                    if ( !*str1 )
+                    {
+                        str1 = 0;
+                    }
+                    if ( !*str2 )
+                    {
+                        str2 = 0;
+                    }
+                    if ( !*str3 )
+                    {
+                        str3 = 0;
+                    }
+                    ccMsg->DispInfo( str0, str1, str2, str3 );
+                    if ( pns )
+                    {
+                        ccMsg->cursol = 1;
+                    }
+                    else if ( !( pn & 0x8000 ) )
+                    {
+                        ccMsg->cursol = 3;
+                    }
+                }
+                else if ( menuStatus )
+                {
+                    m.emode = 256;
+                    m.str[0] = 0;
+                    m.str[1] = ccKanjiStrSeparate( str, 0 );
+                    m.str[2] = ccKanjiStrSeparate( str, 1 );
+                    m.str[3] = ccKanjiStrSeparate( str, 2 );
+                    ccMsg->DispMsg( &m, 0 );
+                }
+            }
+        }
+    }
 }
 #endif
 
