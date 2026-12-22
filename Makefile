@@ -12,7 +12,12 @@ CC_DIR   := compilers/mwcps2-3.0.1-020123
 WIBO     := tools/bin/wibo
 # the compiler with its uninitialized float-constant byte set from config/uninit/<unit>.tsv (tools/src/mwpatch.c)
 MWCC_EXE := build/mwcc/mwccps2.exe
-MWCC     := $(WIBO) $(MWCC_EXE)
+# the same compiler with a0 and a1 already recorded as its runtime helpers' argument registers, for the units
+# config/helper-regs.tsv lists (tools/src/mwpatch.c, -m)
+HELPER_EXE   := build/mwcc/mwccps2-a0a1.exe
+HELPER_UNITS := $(shell awk -F'\t' 'NF > 1 && $$1 ~ /\// { print $$1 }' config/helper-regs.tsv | sort -u)
+mwcc_for = $(WIBO) $(if $(filter $(1),$(HELPER_UNITS)),$(HELPER_EXE),$(MWCC_EXE))
+CC_DEPS  := $(MWCC_EXE) $(HELPER_EXE) config/helper-regs.tsv
 UNINIT   := $(shell find config/uninit -name '*.tsv' 2>/dev/null | sort)
 # EXTRA (extra compiler flags for a trial build) is part of every object's inputs: a change rebuilds them, so an
 # object built with other flags is never reused
@@ -43,38 +48,41 @@ $(MWCC_EXE): $(CC_DIR)/mwccps2.exe $(UNINIT) $(shell find config/uninit -type d 
 	cp $(CC_DIR)/LMGR326B.dll $(dir $@)
 	tools/build/mwpatch $< $@ $(UNINIT)
 
-build/obj/%.o: src/%.cpp config/flags.tsv $(MWCC_EXE) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
+$(HELPER_EXE): $(MWCC_EXE)
+	tools/build/mwpatch -m 0x30 $(CC_DIR)/mwccps2.exe $@ $(UNINIT)
+
+build/obj/%.o: src/%.cpp config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
 	@rm -f $@
-	$(MWCC) $(CFLAGS) $(call unitflags,$*.cpp) $(EXTRA) $< -o $@
+	$(call mwcc_for,$*.cpp) $(CFLAGS) $(call unitflags,$*.cpp) $(EXTRA) $< -o $@
 
 # mwUtils_PS2.c, the one C unit: its symbols are unmangled
-build/obj/%.o: src/%.c config/flags.tsv $(MWCC_EXE) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
+build/obj/%.o: src/%.c config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
 	@rm -f $@
-	$(MWCC) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) $(EXTRA) $< -o $@
+	$(call mwcc_for,$*.c) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) $(EXTRA) $< -o $@
 
 # the same units with their parked (NON_MATCHING) bodies compiled in, kept apart from build/obj so a check of
 # unfinished work never leaves a stale default object behind (`match -n`)
-build/parked/%.o: src/%.cpp config/flags.tsv $(MWCC_EXE) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
+build/parked/%.o: src/%.cpp config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
 	@rm -f $@
-	$(MWCC) $(CFLAGS) $(call unitflags,$*.cpp) -DNON_MATCHING $(EXTRA) $< -o $@
+	$(call mwcc_for,$*.cpp) $(CFLAGS) $(call unitflags,$*.cpp) -DNON_MATCHING $(EXTRA) $< -o $@
 
-build/parked/%.o: src/%.c config/flags.tsv $(MWCC_EXE) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
+build/parked/%.o: src/%.c config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
 	@rm -f $@
-	$(MWCC) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) -DNON_MATCHING $(EXTRA) $< -o $@
+	$(call mwcc_for,$*.c) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) -DNON_MATCHING $(EXTRA) $< -o $@
 
-build/obj/%.o: src/%.CPP config/flags.tsv $(MWCC_EXE) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
+build/obj/%.o: src/%.CPP config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
 	@rm -f $@
-	$(MWCC) $(CFLAGS) $(call unitflags,$*.CPP) $(EXTRA) $< -o $@
+	$(call mwcc_for,$*.CPP) $(CFLAGS) $(call unitflags,$*.CPP) $(EXTRA) $< -o $@
 
-build/parked/%.o: src/%.CPP config/flags.tsv $(MWCC_EXE) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
+build/parked/%.o: src/%.CPP config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
 	@rm -f $@
-	$(MWCC) $(CFLAGS) $(call unitflags,$*.CPP) -DNON_MATCHING $(EXTRA) $< -o $@
+	$(call mwcc_for,$*.CPP) $(CFLAGS) $(call unitflags,$*.CPP) -DNON_MATCHING $(EXTRA) $< -o $@
 
 # these include dwarf1.c as a library
 tools/build/globals tools/build/headergen tools/build/vptr: tools/src/dwarf1.c

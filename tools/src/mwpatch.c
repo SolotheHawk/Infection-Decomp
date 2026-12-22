@@ -1,4 +1,4 @@
-/* mwpatch IN.exe OUT.exe TABLE.tsv...
+/* mwpatch [-m MASK] IN.exe OUT.exe TABLE.tsv...
  *
  * Writes a copy of mwccps2.exe (CodeWarrior PS2 3.0.1-020123) whose uninitialized "contains a call" byte is set
  * from a table instead of left to the heap.
@@ -16,6 +16,14 @@
  *
  * TABLE: one file per unit (config/uninit/<unit>.tsv), one line per function, `SYMBOL<TAB>N,N,...`; `#` starts
  * a comment. A symbol listed twice is an error.
+ *
+ * -m MASK: the starting value of the compiler's record of the integer registers its runtime helpers take
+ * arguments in (0x53ca50, one bit per register: 0x10 is a0, 0x30 a0 and a1). Every call to such a helper adds
+ * its argument registers (0x4a545d, 0x4a5536) and is taken to read all of the recorded ones (0x4a5397); nothing
+ * ever clears it, not even the next file of the same run. After one double-precision helper (dpadd, dpmul,
+ * _dpfgt: a0 and a1), every later fptosi or fptoui call keeps temporaries out of a0 and a1. The units of
+ * config/helper-regs.tsv were compiled with a0 and a1 recorded from the start: the Makefile builds those with a
+ * compiler patched with -m 0x30, all others with mask 0, as a fresh run of the compiler has it.
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -26,6 +34,7 @@
 #define SITE        0x4b94f8u       /* add esp,0x28; pop ebp; pop edi; pop esi; pop ebx; ret */
 #define SECT_RVA    0x195000u       /* the new section: right after .reloc */
 #define SECT_VA     (IMAGE_BASE + SECT_RVA)
+#define HELPER_REGS 0x53ca50u      /* in .data, 0 in the original */
 #define CAVE        (SECT_VA + 0x10)
 #define TABLE       (SECT_VA + 0x100)
 
@@ -94,8 +103,18 @@ static uint8_t *slurp( const char *path, size_t *len )
 
 int main( int argc, char **argv )
 {
+    uint32_t mask = 0;
+    if ( argc > 2 && !strcmp( argv[1], "-m" ) )
+    {
+        char *end;
+        mask = strtoul( argv[2], &end, 0 );
+        if ( !*argv[2] || *end )
+            die( "bad register mask: ", argv[2] );
+        argv += 2;
+        argc -= 2;
+    }
     if ( argc < 3 )
-        die( "usage: mwpatch IN.exe OUT.exe TABLE.tsv...", NULL );
+        die( "usage: mwpatch [-m MASK] IN.exe OUT.exe TABLE.tsv...", NULL );
 
     size_t len, tlen;
     uint8_t *exe = slurp( argv[1], &len );
@@ -112,6 +131,19 @@ int main( int argc, char **argv )
     uint32_t site = SITE - IMAGE_BASE - rd32( text + 12 ) + rd32( text + 20 );
     if ( memcmp( exe + site, site_bytes, sizeof site_bytes ) )
         die( "patch site doesn't hold the expected return (already patched?): ", argv[1] );
+
+    /* the helpers' register record, through the header of the section that holds it */
+    uint32_t regs = 0;
+    for ( int i = 0; i < nsect; i++ )
+    {
+        uint8_t *h = sects + 40 * i;
+        uint32_t rva = HELPER_REGS - IMAGE_BASE;
+        if ( rva >= rd32( h + 12 ) && rva + 4 <= rd32( h + 12 ) + rd32( h + 16 ) )
+            regs = rva - rd32( h + 12 ) + rd32( h + 20 );
+    }
+    if ( !regs || rd32( exe + regs ) )
+        die( "the helpers' register record isn't where it should be: ", argv[1] );
+    wr32( exe + regs, mask );
 
     /* the section's contents: LAST, COUNT, cave, then the table, its names and flag arrays */
     uint8_t sect[0x10000] = { 0 };

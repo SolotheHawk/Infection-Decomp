@@ -23,6 +23,7 @@ EARLY_RETURN = 0x4b94f8     # the cost pass's return for such a constant; ebx = 
 FUNC_NAME = 0x435feb        # code generation of one function; eax = its mangled name
 HASCALL = 5                 # byte offsets in the expression node
 VALUE = 0x18
+HELPER_REGS = 0x53ca50      # the runtime helpers' recorded argument registers (tools/src/mwpatch.c, -m)
 
 
 def in_gdb():
@@ -55,7 +56,13 @@ def in_gdb():
             return False
 
     class Function(gdb.Breakpoint):
+        first = True
+
         def stop(self):
+            # a unit of config/helper-regs.tsv: the unpatched compiler starts with the record its table gives it
+            if Function.first and os.environ.get('UNINIT_HELPER_REGS'):
+                inferior.write_memory(HELPER_REGS, struct.pack('<I', int(os.environ['UNINIT_HELPER_REGS'], 0)))
+            Function.first = False
             log.write('F %s\n' % read(reg('$rax'), 512).split(b'\0')[0].decode())
             log.flush()
             return False
@@ -104,6 +111,7 @@ def main(argv):
     dry = subprocess.run(['make', '-n', '-W', 'src/' + unit, target], capture_output=True, text=True, check=True)
     command = [l for l in dry.stdout.splitlines() if l.startswith('tools/bin/wibo ')][0].split()
     # the unpatched compiler: the patched one (tools/src/mwpatch.c) sets the byte itself
+    helper_regs = '0x30' if command[1].endswith('-a0a1.exe') else ''
     command[1] = 'compilers/mwcps2-3.0.1-020123/mwccps2.exe'
 
     local = threading.local()
@@ -118,7 +126,8 @@ def main(argv):
 
     def build(state):
         obj, log, forced = files()
-        env = dict(os.environ, MWCIncludes='include', UNINIT_LOG=log, UNINIT_FORCE='')
+        env = dict(os.environ, MWCIncludes='include', UNINIT_LOG=log, UNINIT_FORCE='',
+                   UNINIT_HELPER_REGS=helper_regs)
         if state is not None:
             with open(forced, 'w') as f:
                 f.writelines('%d %d\n' % kv for kv in state.items())

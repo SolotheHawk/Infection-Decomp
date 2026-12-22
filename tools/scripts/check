@@ -47,12 +47,17 @@ nn=$(awk -F'\t' '$6 != "ok"' build/walls.tsv | grep -c .)
 echo "park notes: $nn missing or stale (tools/scripts/walls)"
 awk -F'\t' '$6 != "ok" { print "  " $1 "  " $2 "  " $6 }' build/walls.tsv
 
+# the units compiled with the runtime helpers' registers recorded: every row must still show it
+hr=$(tools/scripts/helperregs) || fail=1
+echo "helper-regs table: $(echo "$hr" | grep -c 'ok$') ok, $(echo "$hr" | grep -c 'open$') open, $(echo "$hr" | grep -c STALE) stale (tools/scripts/helperregs)"
+echo "$hr" | grep STALE | sed 's/^/  /'
+
 g=$(tools/scripts/gate 2>&1)
 echo "$g" | grep -E '^data:'
 # anything but GATE OK fails the check (GATE FAILED, GATE NOT RUN, or no GATE line at all)
 if echo "$g" | grep -qE '^GATE OK'; then echo "$g" | grep -E '^GATE OK'
 else echo "$g" | grep -qE '^GATE' && echo "$g" | grep -E '^GATE' || echo "$g" | tail -5; fail=1; fi
-rp=$(tools/scripts/report | grep -E '^(matched|bytes|provisional|uninit|MATCH)')
+rp=$(tools/scripts/report | grep -E '^(matched|bytes|provisional|uninit|helper|MATCH)')
 echo "$rp"
 # the independent check (shares no code with fcheck): every compiled function must agree with retail, and the count
 # of those must equal the byte-matched count (a difference is a tool bug)

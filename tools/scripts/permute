@@ -32,8 +32,10 @@ if [[ $sym =~ ^(.+)__([0-9]+)([A-Za-z_].*)$ ]]; then
   cls=${BASH_REMATCH[3]:0:${BASH_REMATCH[2]}}
   case ${BASH_REMATCH[1]} in __ct) name=$cls::$cls ;; __dt) name=$cls::~$cls ;; *) name=$cls::${BASH_REMATCH[1]} ;; esac
 fi
-make -s build/mwcc/mwccps2.exe || exit 1
-CC="tools/bin/wibo build/mwcc/mwccps2.exe"
+make -s build/mwcc/mwccps2.exe build/mwcc/mwccps2-a0a1.exe || exit 1
+exe=mwccps2.exe
+grep -q "^$u"$'\t' config/helper-regs.tsv && exe=mwccps2-a0a1.exe   # as the Makefile's mwcc_for
+CC="tools/bin/wibo build/mwcc/$exe"
 out=build/permute/$sym
 mkdir -p "$out"
 rm -rf "$out"; mkdir -p "$out"

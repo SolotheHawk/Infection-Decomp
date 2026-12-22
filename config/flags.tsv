@@ -167,7 +167,7 @@ source/uprollstr.cpp	-O2,p	probe (ccUprollStr::Ctrl, AddStr, ccDamUprStr::ResetA
 source/uprollstr.h	-O2	default
 source/useitem.cpp	-O2	delay 0/4
 source/walltbl.cpp	-O2	default (__sinit_walltbl.cpp matches, but tells no flags apart)
-source/water.cpp	-O3,p	unconfirmed: both parked bodies are retail but for 7 register words at -O3,p or -O4,p (scheduled prologue and constant loads; 170+ words off at -O2,p)
+source/water.cpp	-O3,p	waterUVModifi, waterUVModifi2 (byte-exact with config/helper-regs.tsv; -O2,p is 170+ words off, -O4,p not told apart)
 source/wavetbl.cpp	-O2	default (__sinit_wavetbl.cpp matches, but tells no flags apart)
 source/webnews.cpp	-O2,p -inline level=3	-O2,p: the loop-exit nop of AddHtmlList; delay 0/21; level=3: retail expands the inline std::vector destructor chain (three dtors) into Web_control::~Web_control
 source/world.cpp	-O2	delay 0/40
