@@ -7,6 +7,8 @@
 #include "source/world_man.h"
 #include "source/field.h"
 #include "source/fieldmesh.h"
+#include "source/fobject.h"
+#include "source/snow.h"
 #include "system/libccs2.h"
 #include "system/syshelper.h"
 
@@ -258,16 +260,42 @@ void WORLD::SetSmoke2d( int i )
 WORLD::MakeHill
 ================
 */
-#ifdef NON_MATCHING // 005a6b00 MakeHill__5WORLDFi
+#ifdef NON_MATCHING // 005a6b00 MakeHill__5WORLDFi OPEN: 133 of 165 words, size/frame: retail recomputes x / 2 * 2 inside the fill loop instead of keeping it from the CheckMount arguments
 int WORLD::MakeHill( int size )
 {
-    int cnt;                                 // s2
-    FRACTAL2 *fractal;                       // v0
-    int j;                                   // s3
-    int i;                                   // s2
-    int y;                                   // s1
-    int x;                                   // s0
-    // TODO
+    int cnt = 0;
+    FRACTAL2 *fractal = new FRACTAL2( size );
+    int x;
+    int y;
+    int i;
+    int j;
+
+    fractal->Generate();
+    while ( 1 )
+    {
+        x = fieldrand( 80 - size );
+        y = fieldrand( 80 - size );
+        if ( field->CheckMount( x / 2 * 2 / 2, y / 2 * 2 / 2,
+                                x / 2 * 2 / 2 + size / 2, y / 2 * 2 / 2 + size / 2 ) == 0 )
+        {
+            break;
+        }
+        if ( ++cnt == 100 )
+        {
+            delete fractal;
+            return 0;
+        }
+    }
+    for ( i = 0; i < size; i++ )
+    {
+        for ( j = 0; j < size; j++ )
+        {
+            field->SetHeight( i + x / 2 * 2, j + y / 2 * 2, fractal->getHeight( i, j ) );
+            field->mnt[x / 2 * 2 / 2 + i / 2][y / 2 * 2 / 2 + j / 2] = 1;
+        }
+    }
+    delete fractal;
+    return 1;
 }
 #endif
 
@@ -328,35 +356,142 @@ void WORLD::DrawBG()
 WORLD::DrawObject
 ================
 */
-#ifdef NON_MATCHING // 005a8320 DrawObject__5WORLDFv
 void WORLD::DrawObject()
 {
-    int l;                                   // v0
-    int k;                                   // v0
-    int y;                                   // s3
-    int x;                                   // s2
-    int j;                                   // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int j;
+    int x = (int)( ofs_x / 1200.0f );
+    int y = (int)( ofs_y / 1200.0f );
+    int k;
+    int l;
+
+    for ( i = 0; i < KeyObjNum; i++ )
+    {
+        if ( fobj2[i]->type != 0 && fobj2[i]->type != 1 && fobj2[i]->type != 6 )
+        {
+            fobj2[i]->Draw();
+        }
+    }
+    for ( i = x - 6; i < x + 6; i++ )
+    {
+        for ( j = y - 6; j < y + 6; j++ )
+        {
+            k = i;
+            if ( i >= 40 )
+            {
+                k = i - 40;
+            }
+            else if ( i < 0 )
+            {
+                k = i + 40;
+            }
+            l = j;
+            if ( j >= 40 )
+            {
+                l = j - 40;
+            }
+            else if ( j < 0 )
+            {
+                l = j + 40;
+            }
+            if ( fobj[k][l] )
+            {
+                if ( fobj[k][l]->clump )
+                {
+                    fobj[k][l]->clump->HitDisable();
+                }
+                else
+                {
+                    fobj[k][l]->anm->HitDisable();
+                }
+            }
+            if ( fobj[chip[k][l]->mx][chip[k][l]->my] )
+            {
+                fobj[chip[k][l]->mx][chip[k][l]->my]->Draw( chip[k][l]->wp );
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 WORLD::DrawMesh
 ================
 */
-#ifdef NON_MATCHING // 005a8570 DrawMesh__5WORLDFv
+#ifdef NON_MATCHING // 005a8570 DrawMesh__5WORLDFv OPEN: 14 of 188 words, register: fobj2[i] is kept in a2 in the first loop and the second loop holds k in v1, l in a0
 void WORLD::DrawMesh()
 {
-    float lp[4];                             // sp+112
-    int l;                                   // v0
-    int k;                                   // v0
-    int y;                                   // s3
-    int x;                                   // s2
-    int j;                                   // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int j;
+    int x;
+    int y;
+    int k;
+    int l;
+    float lp[4];
+
+    for ( i = 0; i < KeyObjNum; i++ )
+    {
+        if ( fobj2[i]->type == 6 )
+        {
+            fobj2[i]->Draw();
+        }
+    }
+    x = (int)( ofs_x / 1200.0f );
+    y = (int)( ofs_y / 1200.0f );
+    for ( i = x - 6; i < x + 6; i++ )
+    {
+        for ( j = y - 6; j < y + 6; j++ )
+        {
+            k = i;
+            if ( i >= 40 )
+            {
+                k = i - 40;
+            }
+            else if ( i < 0 )
+            {
+                k = i + 40;
+            }
+            l = j;
+            if ( j >= 40 )
+            {
+                l = j - 40;
+            }
+            else if ( j < 0 )
+            {
+                l = j + 40;
+            }
+            chip[k][l]->draw();
+        }
+    }
+    for ( i = x - 6; i < x + 6; i++ )
+    {
+        for ( j = y - 6; j < y + 6; j++ )
+        {
+            k = i;
+            if ( i >= 40 )
+            {
+                k = i - 40;
+            }
+            else if ( i < 0 )
+            {
+                k = i + 40;
+            }
+            l = j;
+            if ( j >= 40 )
+            {
+                l = j - 40;
+            }
+            else if ( j < 0 )
+            {
+                l = j + 40;
+            }
+            if ( fcover[chip[k][l]->mx][chip[k][l]->my] )
+            {
+                sceVu0AddVector( lp, fcover[chip[k][l]->mx][chip[k][l]->my]->pos, chip[k][l]->wp );
+                fcover[chip[k][l]->mx][chip[k][l]->my]->Draw( lp );
+            }
+        }
+    }
 }
 #endif
 
@@ -394,14 +529,37 @@ void WORLD::DrawRain()
 WORLD::DrawSnow
 ================
 */
-#ifdef NON_MATCHING // 005a8f40 DrawSnow__5WORLDFv
 void WORLD::DrawSnow()
 {
-    int weather;                             // v0
-    int i;                                   // s0
-    // TODO
+    int i;
+    int weather = worldman->GetWeather();
+
+    if ( weather == 4 || weather == 5 )
+    {
+        if ( weather == 5 )
+        {
+            for ( i = 0; i < 200; i++ )
+            {
+                snow[i]->Move();
+            }
+            for ( i = 0; i < 200; i++ )
+            {
+                snow[i]->Draw();
+            }
+        }
+        else
+        {
+            for ( i = 0; i < 100; i++ )
+            {
+                snow[i]->Move();
+            }
+            for ( i = 0; i < 100; i++ )
+            {
+                snow[i]->Draw();
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
