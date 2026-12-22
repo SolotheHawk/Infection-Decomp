@@ -592,12 +592,37 @@ ccAI::MoveP2P
 #ifdef NON_MATCHING // 00582d50 MoveP2P__4ccAIFPfPfi
 float ccAI::MoveP2P( float *p1, float *p2, int runFlag )
 {
-    float deg[4];                            // sp+112
-    float ap[4];                             // sp+96
-    float dircP;                             // $f21
-    float distP;                             // $f20
-    short ds;                                // v0
-    // TODO
+    float ap[4];
+    float deg[4];
+    float distP;
+    float dircP;
+
+    sceVu0CopyVector( deg, bodyPtr->dirc );
+    sceVu0SubVector( ap, p2, p1 );
+    short ds = RAD2DEG( atan2f( ap[0], -ap[1] ) );
+    dircP = DEG2RAD( ds );
+    ap[2] = 0.0f;
+    distP = (int)( sqrtf( sceVu0InnerProduct( ap, ap ) ) - ( (ccSpcChar *)bodyPtr )->bodyHit.radius );
+    if ( ( (ccSpcChar *)bodyPtr )->CheckAction( 2 ) &&
+         distP >= ( (ccSpcParam *)bodyPtr->personality )->velocity )
+    {
+        deg[2] = dircP;
+    }
+    if ( !( (ccSpcChar *)bodyPtr )->moveFlag )
+    {
+        if ( ( (ccSpcChar *)bodyPtr )->CheckAction( 1 ) &&
+             distP > ( (ccSpcParam *)bodyPtr->personality )->velocity )
+        {
+            ( (ccSpcChar *)bodyPtr )->moveFlag = 1;
+            ( (ccSpcChar *)bodyPtr )->runFlag = runFlag != 0;
+        }
+    }
+    else if ( runFlag )
+    {
+        ( (ccSpcChar *)bodyPtr )->runFlag = runFlag != 0;
+    }
+    sceVu0CopyVector( bodyPtr->dirc, deg );
+    return distP;
 }
 #endif
 
