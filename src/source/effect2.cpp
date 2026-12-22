@@ -3098,22 +3098,58 @@ ccEffectElement *ccSoilUpheavalMngrElement::_Entry( int s )
 ccFireSummonElement::ccFireSummonElement
 ================
 */
-#ifdef NON_MATCHING // 004f1570 __ct__19ccFireSummonElementFP7ccSkilli
 ccFireSummonElement::ccFireSummonElement( ccSkill *skillPtr, int level )
 {
-    float dirc[4];                           // sp+240
-    int i;                                   // s1
-    float tposP[4];                          // sp+224
-    float mat[4][4];                         // sp+160
-    float offset[4];                         // sp+144
-    float sp[4];                             // sp+128
-    float spP[4];                            // sp+112
-    int levelCount[4];                       // sp+96
-    float tpos[4];                           // sp+80
-    ccEffectElement *elm;                    // s0
-    // TODO
+    ccEffectElement *elm;
+    float tpos[4];
+    int levelCount[4] = { 1, 2, 4, 16 };
+    float spP[4];
+    float sp[4];
+    float offset[4];
+    float mat[4][4];
+    float tposP[4];
+    int i;
+    float dirc[4];
+
+    sceVu0CopyVector( tpos, skillPtr->tPos );
+    m_level = level;
+    m_target = skillPtr->target;
+    m_skillPtr = skillPtr;
+    sceVu0CopyVector( m_pos, tpos );
+    m_elmNum = levelCount[level - 1];
+    m_elements = new ELEMENT_T[m_elmNum];
+    sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    ccTransPosW2P( tposP, tpos );
+    tposP[2] += 280.0f;
+    for ( i = 0; i < m_elmNum; i++ )
+    {
+        m_elements[i].elm = new ccExplodeElement( 16 );
+        elm = m_elements[i].elm;
+        if ( m_level == 1 )
+        {
+            sceVu0CopyVector( sp, tpos );
+            sceVu0CopyVector( spP, tposP );
+        }
+        else
+        {
+            ccVu0ClearVector( offset );
+            offset[0] = 100.0 + fabs( ccRandF( 500.0f ) );
+            sceVu0UnitMatrix( mat );
+            sceVu0RotMatrixY( mat, mat, ccRandF( PI ) );
+            sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+            sceVu0ApplyMatrix( offset, mat, offset );
+            sceVu0AddVector( spP, tposP, offset );
+            ccTransPosP2W( sp, spP );
+        }
+        sceVu0CopyVector( elm->m_pos, sp );
+        sceVu0CopyVector( elm->m_sp, sp );
+        m_elements[i].interval = i * 5 / 2 + 1;
+        ccVu0ClearVector( dirc );
+        dirc[1] = ccRandF( PI );
+        dirc[2] = ccRandF( PI );
+        effSummonRingElement( sp, dirc, 162 );
+    }
 }
-#endif
 
 /*
 ================
@@ -3143,15 +3179,45 @@ ccFireSummonElement::~ccFireSummonElement()
 ccFireSummonElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004f1b00 Main__19ccFireSummonElementFv
 void ccFireSummonElement::Main()
 {
-    int i;                                   // s1
-    int allEnd;                              // a0
-    ELEMENT_T *elements;                     // s0
-    // TODO
+    ELEMENT_T *elements;
+    int allEnd;
+    int i;
+
+    elements = m_elements;
+    allEnd = 1;
+    for ( i = 0; i < m_elmNum; i++ )
+    {
+        if ( !elements->elm->m_delFlag )
+        {
+            if ( --elements->interval <= 0 )
+            {
+                if ( elements->interval == 0 )
+                {
+                    ccElementShock( elements->elm->m_pos, 16 );
+                    ccSeOn3D( 35, elements->elm->m_pos );
+                    if ( checkCameraShakeRange( m_tPos ) )
+                    {
+                        ccMenu->menuNoiz->SetNoizBs( 20 );
+                        cameraShake( 2, 2, 20, 2 );
+                    }
+                    if ( i == 0 && ccSkillEntryCheck( m_skillPtr ) )
+                    {
+                        ccSkillElementDamage( m_skillPtr );
+                    }
+                }
+                elements->elm->Main();
+            }
+            allEnd = 0;
+        }
+        elements++;
+    }
+    if ( allEnd )
+    {
+        m_delFlag = 1;
+    }
 }
-#endif
 
 /*
 ================
