@@ -24,6 +24,14 @@
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
 
+// pad bits (invented names, after the SCE pad's)
+#define PAD_L1      0x0004
+#define PAD_R1      0x0008
+#define PAD_UP      0x1000
+#define PAD_RIGHT   0x2000
+#define PAD_DOWN    0x4000
+#define PAD_LEFT    0x8000
+
 static ccFileList flGtHackMenu = { 5, "XDHHACK.CCS" };
 static ccFileList flContMenu = { 5, "XCONTROL.CCS" };
 // a face sprite's ccs file and texture chunk, per character
@@ -52,6 +60,13 @@ static char *menuFaceCcsList[38] =
 static ccMenuList menuList[89];
 
 static char **ccCheckMenuFaceName( int num );
+
+// invented name: the message's text fades in again (retail loads ccMsg before
+// the value)
+static inline void ccRestartMsgFade( ccMessage *m )
+{
+    m->kanjiAlpha = -32;
+}
 
 // invented name: the value under a list's cursor (retail forms the list's
 // address once)
@@ -586,47 +601,330 @@ int ccMenuCtrl::CheckMenuType()
 ccMenuCtrl::Select
 ================
 */
-#ifdef NON_MATCHING // 00526170 Select__10ccMenuCtrlFiii
 int ccMenuCtrl::Select( int pn, int lim, int af )
 {
-    int mpn;                                 // s7
-    int msn;                                 // s2
-    int ret;                                 // s1
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    int ret;
+    int msn;
+    int mpn;
+
+    ml = &menuList[menu];
+    ret = 0;
+    msn = ml->select;
+    mpn = ml->page;
+    if ( ml->y > 0 )
+    {
+        if ( ccSys->pad[0].repeat & PAD_UP )
+        {
+            ml->select = msn - 1;
+            if ( ml->select < 0 )
+            {
+                if ( lim & 2 )
+                {
+                    ml->select = 0;
+                }
+                else
+                {
+                    ml->select = ml->y - 1;
+                    ret = 1;
+                    ccSeOn( 17 );
+                }
+            }
+            else
+            {
+                ret = 1;
+                ccSeOn( 17 );
+            }
+        }
+        else if ( ccSys->pad[0].repeat & PAD_DOWN )
+        {
+            ml->select = msn + 1;
+            if ( ml->select >= ml->y )
+            {
+                if ( lim & 2 )
+                {
+                    ml->select = ml->y - 1;
+                }
+                else
+                {
+                    ml->select = 0;
+                    ret = 1;
+                    ccSeOn( 17 );
+                }
+            }
+            else
+            {
+                ret = 1;
+                ccSeOn( 17 );
+            }
+        }
+    }
+    if ( ml->select >= ml->y )
+    {
+        ml->select = ml->y - 1;
+    }
+    if ( ml->select < 0 )
+    {
+        ml->select = 0;
+    }
+    if ( af && msn != ml->select )
+    {
+        ccRestartMsgFade( ccMsg );
+    }
+    if ( pn < 2 )
+    {
+        return ret;
+    }
+    if ( ccSys->pad[0].repeat & ( PAD_LEFT | PAD_L1 ) )
+    {
+        ml->page--;
+        if ( ml->page < 0 )
+        {
+            if ( lim & 1 )
+            {
+                ml->page = 0;
+            }
+            else
+            {
+                ml->page = pn - 1;
+                kanjiAlpha = -24;
+                ret |= 2;
+                ccSeOn( 17 );
+            }
+        }
+        else
+        {
+            kanjiAlpha = -24;
+            ret |= 2;
+            ccSeOn( 17 );
+        }
+    }
+    else if ( ccSys->pad[0].repeat & ( PAD_RIGHT | PAD_R1 ) )
+    {
+        ml->page++;
+        if ( ml->page >= pn )
+        {
+            if ( lim & 1 )
+            {
+                ml->page = pn - 1;
+            }
+            else
+            {
+                ml->page = 0;
+                kanjiAlpha = -24;
+                ret |= 2;
+                ccSeOn( 17 );
+            }
+        }
+        else
+        {
+            kanjiAlpha = -24;
+            ret |= 2;
+            ccSeOn( 17 );
+        }
+    }
+    if ( af && mpn != ml->page )
+    {
+        ccRestartMsgFade( ccMsg );
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccMenuCtrl::SelectScr
 ================
 */
-#ifdef NON_MATCHING // 00526490 SelectScr__10ccMenuCtrlFiii
 int ccMenuCtrl::SelectScr( int pn, int lim, int ofs )
 {
-    int sel;                                 // a0
-    int mpn;                                 // s6
-    int msn;                                 // s2
-    int ret;                                 // s1
-    ccMenuList *ml;                          // s0
-    // TODO
+    int sel;
+    ccMenuList *ml;
+    int ret;
+    int msn;
+    int mpn;
+
+    ml = &menuList[menu];
+    ret = 0;
+    msn = ml->select;
+    mpn = ml->page;
+    if ( ccSys->pad[0].repeat & PAD_UP )
+    {
+        ret = 1;
+        ml->select = msn - 1;
+        ccSeOn( 17 );
+    }
+    else if ( ccSys->pad[0].repeat & PAD_DOWN )
+    {
+        ret = 1;
+        ml->select = msn + 1;
+        ccSeOn( 17 );
+    }
+    if ( ml->select < 0 )
+    {
+        if ( lim & 2 )
+        {
+            ml->select = 0;
+        }
+        else
+        {
+            ml->select = ml->my - 1;
+        }
+    }
+    else if ( ml->select >= ml->my )
+    {
+        if ( lim & 2 )
+        {
+            ml->select = ml->my - 1;
+        }
+        else
+        {
+            ml->select = 0;
+        }
+    }
+    sel = ml->select - ofs;
+    if ( sel < 0 )
+    {
+        sel = 0;
+    }
+    if ( sel < ml->dy )
+    {
+        ml->dy = sel;
+    }
+    else if ( sel >= ml->dy + ml->y )
+    {
+        ml->dy = sel - ( ml->y - 1 );
+    }
+    if ( msn != ml->select )
+    {
+        ccRestartMsgFade( ccMsg );
+    }
+    if ( pn < 2 )
+    {
+        return ret;
+    }
+    if ( ccSys->pad[0].repeat & ( PAD_LEFT | PAD_L1 ) )
+    {
+        ret |= 2;
+        ml->page--;
+        ccSeOn( 17 );
+    }
+    else if ( ccSys->pad[0].repeat & ( PAD_RIGHT | PAD_R1 ) )
+    {
+        ret |= 2;
+        ml->page++;
+        ccSeOn( 17 );
+    }
+    if ( ml->page < 0 )
+    {
+        if ( lim & 1 )
+        {
+            ml->page = 0;
+        }
+        else
+        {
+            ml->page = pn - 1;
+        }
+    }
+    else if ( ml->page >= pn )
+    {
+        if ( lim & 1 )
+        {
+            ml->page = pn - 1;
+        }
+        else
+        {
+            ml->page = 0;
+        }
+    }
+    if ( mpn != ml->page )
+    {
+        ccRestartMsgFade( ccMsg );
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccMenuCtrl::SelectXY
 ================
 */
-#ifdef NON_MATCHING // 00526730 SelectXY__10ccMenuCtrlFiiiiiii
 int ccMenuCtrl::SelectXY( int x0, int x1, int y0, int y1, int lim, int xs, int ys )
 {
-    int ret;                                 // s1
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    int ret;
+
+    ml = &menuList[menu];
+    ret = 0;
+    if ( ccSys->pad[0].repeat & PAD_DOWN )
+    {
+        ret = 1;
+        ccSeOn( 17 );
+        ml->sy += ys;
+        if ( y1 < ml->sy )
+        {
+            if ( lim & 2 )
+            {
+                ml->sy = y1;
+            }
+            else
+            {
+                ml->sy = y0;
+            }
+        }
+    }
+    else if ( ccSys->pad[0].repeat & PAD_UP )
+    {
+        ret = 1;
+        ccSeOn( 17 );
+        ml->sy -= ys;
+        if ( ml->sy < y0 )
+        {
+            if ( lim & 2 )
+            {
+                ml->sy = y0;
+            }
+            else
+            {
+                ml->sy = y1;
+            }
+        }
+    }
+    if ( ccSys->pad[0].repeat & PAD_RIGHT )
+    {
+        ret |= 2;
+        ccSeOn( 17 );
+        ml->sx += xs;
+        if ( x1 < ml->sx )
+        {
+            if ( lim & 1 )
+            {
+                ml->sx = x1;
+            }
+            else
+            {
+                ml->sx = x0;
+            }
+        }
+    }
+    else if ( ccSys->pad[0].repeat & PAD_LEFT )
+    {
+        ret |= 2;
+        ccSeOn( 17 );
+        ml->sx -= xs;
+        if ( ml->sx < x0 )
+        {
+            if ( lim & 1 )
+            {
+                ml->sx = x0;
+            }
+            else
+            {
+                ml->sx = x1;
+            }
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
