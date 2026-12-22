@@ -15,6 +15,7 @@
 #include "system/sprite.h"
 #include "system/system.h"
 #include "system/sysview.h"
+#include "system/syshelper.h"
 #include "system/thread.h"
 #include "sdk/sce.h"
 #include "sdk/libvu0.h"
@@ -614,6 +615,15 @@ public:
     virtual int Ctrl();
     // invented name: gives a part one of the three rocks, at the rock's scale
     void SetRock( ccObjPart0580 *op, float *scale );
+    ccObjPartCreate0580( ccStrPartGrp *l_grp, ccObjChunk **l_chunk,
+                         ccCoord *l_coord, ccObjPartParam0580 *l_param );
+    // invented name: starts a creator of rocks at a coordinate, as
+    // ccEffPart0580::Create starts the effects
+    static void Create( ccStrPartGrp *l_grp, ccObjChunk **l_chunk,
+                        ccCoord *l_coord, ccObjPartParam0580 *l_param )
+    {
+        new ccObjPartCreate0580( l_grp, l_chunk, l_coord, l_param );
+    }
 
     ccStrPartGrp *grp;                           // 0x30
     ccObjChunk * *chunk;                         // 0x34
@@ -773,6 +783,43 @@ struct ccPartParam0580
 {   // size 0x8
     ccEffPartParam0580 *param0;                  // 0x00
     ccObjPartParam0580 *param1;                  // 0x04
+};
+
+// the constructor is inline, after the group it links itself into
+inline ccObjPartCreate0580::ccObjPartCreate0580(
+    ccStrPartGrp *l_grp, ccObjChunk **l_chunk, ccCoord *l_coord,
+    ccObjPartParam0580 *l_param )
+{
+    grp = l_grp;
+    chunk = l_chunk;
+    coord = l_coord;
+    param = l_param;
+    l_grp->createrRoot.Add( &list );
+    time = 0;
+    birthCnt1 = 0;
+    birthCnt2 = 0;
+    birthNum1 = l_param->create.birthNum1;
+    birthNum2 = l_param->create.birthNum2;
+    timeEnd = l_param->create.timeEnd;
+}
+
+// invented name: a chunk search's result that clears and frees itself
+// (ccSubstSearchResult in syshelper.h does; ccChunkSearchResult is declared
+// there without the pair)
+struct ccStrChunkSearch : public ccChunkSearchResult
+{
+    ccStrChunkSearch( unsigned short tSize )
+    {
+        tbl = 0;
+        Reset( tSize );
+    }
+    ~ccStrChunkSearch()
+    {
+        if ( tbl )
+        {
+            delete[] tbl;
+        }
+    }
 };
 
 // the effects a streamed demo draws over its scene

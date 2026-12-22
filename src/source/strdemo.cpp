@@ -98,6 +98,11 @@ static BossSkillNameTbl bossSkillNameTbl[6] = {
 
 // the parts str0580 and str0581 throw, and the notes and objects they are
 // thrown at
+static ccEffPartParam0580 p0580 = {
+    { 0.0f, 0.0f, 12.0f, 0.0f }, { 0.0f, 0.0f, -0.01f, 0.0f },
+    6.0f, 6.0f, 0.5f, 0.5f, 1.0f, -0.05f, 360.0f, 100.0f, 0.0f, 0.0f,
+    1, 1, 0x80606060
+};
 static ccEffPartParam0580 p0580_1 = {
     { 10.0f, 0.0f, 4.0f, 0.0f }, { 0.0f, 0.0f, -0.05f, 0.0f },
     2.0f, 2.0f, 0.1f, 0.1f, 1.0f, -0.05f, 360.0f, 70.0f, 0.0f, 0.0f,
@@ -118,6 +123,112 @@ static ccObjPartParam0580 p0580_3 = {
     { 0x3000, 0x2000, 1 }
 };
 static ccPartParam0580 p0580_0 = { &p0580_2, &p0580_3 };
+static ccEventObjTbl eventObjTbl_0580[104] = {
+    { 0, "EXT_t0", 2, &p0580_0 },
+    { 500, "OBJ_pas_center01", 2, &p0580_0 },
+    { 501, "OBJ_pas_center02", 2, &p0580_0 },
+    { 502, "OBJ_pas_center03", 2, &p0580_0 },
+    { 503, "OBJ_pas_center05", 2, &p0580_0 },
+    { 504, "OBJ_pas_center04", 2, &p0580_0 },
+    { 505, "OBJ_pas_center26", 2, &p0580_0 },
+    { 506, "OBJ_pas_center06", 2, &p0580_0 },
+    { 507, "OBJ_pas_center07", 2, &p0580_0 },
+    { 508, "OBJ_pas_center08", 2, &p0580_0 },
+    { 509, "OBJ_pas_center09", 2, &p0580_0 },
+    { 510, "OBJ_pas_center10", 2, &p0580_0 },
+    { 511, "OBJ_pas_center11", 2, &p0580_0 },
+    { 512, "OBJ_pas_center12", 2, &p0580_0 },
+    { 513, "OBJ_pas_center13", 2, &p0580_0 },
+    { 514, "OBJ_pas_center14", 2, &p0580_0 },
+    { 515, "OBJ_pas_center15", 2, &p0580_0 },
+    { 516, "OBJ_pas_center26", 2, &p0580_0 },
+    { 517, "OBJ_pas_center06", 2, &p0580_0 },
+    { 518, "OBJ_pas_center07", 2, &p0580_0 },
+    { 519, "OBJ_pas_center08", 2, &p0580_0 },
+    { 520, "OBJ_pas_center09", 2, &p0580_0 },
+    { 521, "OBJ_pas_center10", 2, &p0580_0 },
+    { 522, "OBJ_pas_center11", 2, &p0580_0 },
+    { 523, "OBJ_pas_center12", 2, &p0580_0 },
+    { 524, "OBJ_pas_center13", 2, &p0580_0 },
+    { 525, "OBJ_pas_center14", 2, &p0580_0 },
+    { 526, "OBJ_pas_center15", 2, &p0580_0 },
+    { 527, "OBJ_pas_center16", 2, &p0580_0 },
+    { 528, "OBJ_pas_center17", 2, &p0580_0 },
+    { 529, "OBJ_pas_center18", 2, &p0580_0 },
+    { 530, "OBJ_pas_center19", 2, &p0580_0 },
+    { 531, "OBJ_pas_center20", 2, &p0580_0 },
+    { 532, "OBJ_pas_center21", 2, &p0580_0 },
+    { 533, "OBJ_pas_center27", 2, &p0580_0 },
+    { 534, "OBJ_pas_center22", 2, &p0580_0 },
+    { 535, "OBJ_pas_center23", 2, &p0580_0 },
+    { 536, "OBJ_pas_center24", 2, &p0580_0 },
+    { 537, "OBJ_pas_center25", 2, &p0580_0 },
+    { 538, "OBJ_pas_center28", 2, &p0580_0 },
+    { 539, "OBJ_pas_center30", 2, &p0580_0 },
+    { 540, "OBJ_pas_center31", 2, &p0580_0 },
+    { 541, "OBJ_pas_center32", 2, &p0580_0 },
+    { 542, "OBJ_pas_center34", 2, &p0580_0 },
+    { 543, "OBJ_pas_center35", 2, &p0580_0 },
+    { 544, "OBJ_pas_center36", 2, &p0580_0 },
+    { 545, "OBJ_pas_center37", 2, &p0580_0 },
+    { 546, "OBJ_pas_center38", 2, &p0580_0 },
+    { 547, "OBJ_pas_center39", 2, &p0580_0 },
+    { 548, "OBJ_pas_center40", 2, &p0580_0 },
+    { 549, "OBJ_pas_center41", 2, &p0580_0 },
+    { 550, "OBJ_pas_center42", 2, &p0580_0 },
+    { 551, "OBJ_pas_center43", 2, &p0580_0 },
+    { 552, "OBJ_pas_center44", 2, &p0580_0 },
+    { 553, "OBJ_pas_center45", 2, &p0580_0 },
+    { 554, "OBJ_pas_center46", 2, &p0580_0 },
+    { 555, "OBJ_pas_center47", 2, &p0580_0 },
+    { 556, "OBJ_pas_center48", 2, &p0580_0 },
+    { 557, "OBJ_pas_center49", 2, &p0580_0 },
+    { 558, "OBJ_pas_center50", 2, &p0580_0 },
+    { 559, "OBJ_pas_center51", 2, &p0580_0 },
+    { 560, "EXT_ex0b_l06b", 2, &p0580_0 },
+    { 561, "OBJ_pas_center53", 2, &p0580_0 },
+    { 562, "EXT_ex0b_l04", 2, &p0580_0 },
+    { 563, "OBJ_pas_center34", 2, &p0580_0 },
+    { 564, "OBJ_pas_center35", 2, &p0580_0 },
+    { 565, "OBJ_pas_center36", 2, &p0580_0 },
+    { 566, "OBJ_pas_center37", 2, &p0580_0 },
+    { 567, "OBJ_pas_center38", 2, &p0580_0 },
+    { 568, "OBJ_pas_center39", 2, &p0580_0 },
+    { 569, "OBJ_pas_center40", 2, &p0580_0 },
+    { 570, "OBJ_pas_center41", 2, &p0580_0 },
+    { 571, "OBJ_pas_center42", 2, &p0580_0 },
+    { 572, "OBJ_pas_center43", 2, &p0580_0 },
+    { 573, "OBJ_pas_center44", 2, &p0580_0 },
+    { 574, "OBJ_pas_center45", 2, &p0580_0 },
+    { 575, "OBJ_pas_center46", 2, &p0580_0 },
+    { 576, "OBJ_pas_center47", 2, &p0580_0 },
+    { 577, "OBJ_pas_center48", 2, &p0580_0 },
+    { 578, "OBJ_pas_center49", 2, &p0580_0 },
+    { 579, "OBJ_pas_center50", 2, &p0580_0 },
+    { 580, "OBJ_pas_center51", 2, &p0580_0 },
+    { 581, "EXT_ex0b_l06b", 2, &p0580_0 },
+    { 582, "OBJ_pas_center01", 0, &p0580 },
+    { 583, "EXT_ex0b_l03", 2, &p0580_0 },
+    { 584, "EXT_ex0b_l04", 0, &p0580 },
+    { 585, "EXT_ex0b_l02", 0, &p0580 },
+    { 586, "EXT_ex0b_l01", 0, &p0580 },
+    { 587, "OBJ_pas_center34", 2, &p0580_0 },
+    { 588, "OBJ_pas_center35", 2, &p0580_0 },
+    { 589, "OBJ_pas_center36", 2, &p0580_0 },
+    { 590, "OBJ_pas_center37", 2, &p0580_0 },
+    { 591, "OBJ_pas_center38", 2, &p0580_0 },
+    { 592, "OBJ_pas_center39", 2, &p0580_0 },
+    { 593, "OBJ_pas_center40", 2, &p0580_0 },
+    { 594, "OBJ_pas_center41", 2, &p0580_0 },
+    { 595, "OBJ_pas_center42", 2, &p0580_0 },
+    { 596, "OBJ_pas_center43", 2, &p0580_0 },
+    { 597, "OBJ_pas_center44", 2, &p0580_0 },
+    { 598, "OBJ_pas_center45", 2, &p0580_0 },
+    { 599, "OBJ_pas_center46", 2, &p0580_0 },
+    { 600, "OBJ_pas_center47", 2, &p0580_0 },
+    { 601, "OBJ_eda_center01", 2, &p0580_0 },
+    { 100000, 0, 0, 0 }
+};
 static ccEventObjTbl eventObjTbl_0581[6] = {
     { 0, "EXT_t0", 2, &p0580_0 },
     { 602, "EXT_t0", 0, &p0580_1 },
@@ -1471,24 +1582,170 @@ Func_str0580
 #ifdef NON_MATCHING // 0018e340 Func_str0580__FP6ccTscb
 static void Func_str0580( ccTscb *tscb )
 {
-    int i;                                   // s5
-    unsigned int eventExNoteParam;           // v0
-    ccAnmNote *eventExNote;                  // v0
-    ccBufferShade_sc *sd;                    // v0
-    ccBufferReverce_sc *br;                  // sp+176
-    ccBufferSampling_sc *bs;                 // s1
-    ccScFade_sc *fd;                         // s0
-    ccRasterNoizeSDM_sc *rn;                 // fp
-    ccStrEffectCtrl *ectrl;                  // v0
-    ccStrPartGrp *part;                      // v0
-    ccEventObj *evobj;                       // v0
-    ccChunkSearchResult res;                 // sp+304
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    ccObjChunk * rockChunk[4];               // sp+272
-    ccEffChunk *smeff;                       // sp+172
-    ccStream *ccse;                          // v0
-    ccStream *ccs;                           // v0
-    // TODO
+    ccStream *ccs;
+    ccStream *ccse;
+    ccEffChunk *smeff;
+    ccObjChunk *rockChunk[4];
+    int i;
+    ccStrPartGrp *part;
+    ccEventObj *evobj;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccBufferShade_sc *sd;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+
+    ccs = ccGetDemoStream( tscb );
+    ccse = ccGetStreamCcs( "str0580e" );
+    smeff = (ccEffChunk *)ccse->GetChunkAdrsF( "EFF_x001", 0 );
+    {
+        ccStrChunkSearch res( 64 );
+        int i; // the chunks'
+
+
+        ccse->GetChunkAdrs( "OBJ_se1_6ro*", &res );
+        ccASSERT( res.num == 4 );
+        for ( i = 0; i < 4; i++ )
+        {
+            rockChunk[i] = (ccObjChunk *)res.tbl[i].adrs;
+        }
+    }
+    ccs->defaultLayer->view->divZ = 2000.0f;
+    evobj = new ccEventObj( ccs, eventObjTbl_0580 );
+    part = new ccStrPartGrp;
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn;
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    sd = ectrl->sd; // the debug info records it; nothing reads it
+    while ( !tscb->param[1] && ( ccs->state & 0x40 ) )
+    {
+        switch ( ccs->frameNow )
+        {
+        case 1500:
+        case 1575:
+        case 1630:
+        case 1664:
+        case 1682:
+        case 1694:
+        case 1706:
+        case 1718:
+        case 1730:
+        case 1741:
+            bs->Reflex( 1.0f, 0x4c808080 );
+            bs->oy = 0.16f;
+            break;
+        case 1565:
+        case 1592:
+        case 1640:
+        case 1670:
+        case 1685:
+        case 1697:
+        case 1709:
+        case 1721:
+        case 1733:
+        case 1744:
+            bs->StartFadeOut();
+            break;
+        }
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            if ( eventExNoteParam >= 500 && eventExNoteParam <= 610 )
+            {
+                if ( evobj->SetObj( eventExNoteParam ) )
+                {
+                    switch ( evobj->tbl->type )
+                    {
+                    case 0:
+                        ccEffPart0580::Create(
+                            part, smeff, evobj->coord,
+                            (ccEffPartParam0580 *)evobj->tbl->param );
+                        break;
+                    case 1:
+                        ccObjPartCreate0580::Create(
+                            part, rockChunk, evobj->coord,
+                            (ccObjPartParam0580 *)evobj->tbl->param );
+                        break;
+                    case 2:
+                        ccEffPart0580::Create(
+                            part, smeff, evobj->coord,
+                            ( (ccPartParam0580 *)evobj->tbl->param )->param0 );
+                        ccObjPartCreate0580::Create(
+                            part, rockChunk, evobj->coord,
+                            ( (ccPartParam0580 *)evobj->tbl->param )->param1 );
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                switch ( eventExNoteParam )
+                {
+                case 999:
+                    fd->Fade( 30, 0xffffff, 0x80ffffff );
+                    break;
+                default:
+                    switch ( eventExNoteParam % 10 )
+                    {
+                    case 1:
+                        rn->Start();
+                        break;
+                    case 2:
+                        rn->Stop();
+                        break;
+                    case 3:
+                        br->Start();
+                        break;
+                    case 4:
+                        br->Stop();
+                        break;
+                    case 5:
+                        bs->Reflex( 1.0f, 0x4c808080 );
+                        bs->oy = 0.16f;
+                        break;
+                    case 6:
+                        bs->Stop();
+                        break;
+                    case 7:
+                        fd->Fade( 1, 0xffffff, 0x80ffffff );
+                        break;
+                    case 8:
+                        fd->Fade( 1, 0x80ffffff, 0xffffff );
+                        break;
+                    case 0:
+                        break;
+                    }
+                    break;
+                }
+            }
+        }
+        ccLayer::active = ccs->defaultLayer;
+        part->Ctrl();
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    eventExTscb2 = tscb;
+    bs->Stop();
+    ectrl->Exec();
+    tscb->Breath( 1 );
+    delete part;
+    delete evobj;
+    while ( tscb->param[1] != 2 )
+    {
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    for ( i = 0; i < 3; i++ )
+    {
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    delete ectrl;
+    ccDeleteThread( tscb );
 }
 #endif
 
