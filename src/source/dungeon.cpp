@@ -7,17 +7,16 @@
 #include "source/fractal.h"
 #include "source/snow.h"
 #include "system/sysdrawenv.h"
+#include "system/font.h"
+#include "system/sprite.h"
 #include "system/system.h"
 #include "source/world_man.h"
 #include <string.h>
 #include "source/sdmng.h"
 #include "source/effect.h"
 #include "source/water.h"
-#include "source/evmng.h"
-#include "source/entctrl.h"
 #include "source/camera.h"
 #include "source/mcard.h"
-#include "system/sysdrawenv.h"
 #include "system/libccs2.h"
 #include "system/syshelper.h"
 
@@ -377,14 +376,71 @@ DUNGEON::DUNGEON( int c )
 DUNGEON::~DUNGEON
 ================
 */
-#ifdef NON_MATCHING // 005b9d90 __dt__7DUNGEONFv
 DUNGEON::~DUNGEON()
 {
-    int j;                                   // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int j;
+
+    for ( i = 0; i < 60; i++ )
+    {
+        delete fire[i];
+    }
+    for ( i = 0; i < 20; i++ )
+    {
+        delete leaf[i];
+    }
+    delete tree;
+    delete clutAnm;
+    delete texChunk;
+    delete kanji[0];
+    for ( i = 0; i < 3; i++ )
+    {
+        delete water[i];
+    }
+    for ( i = 0; i < 5; i++ )
+    {
+        delete BG[i];
+    }
+    delete blockObject;
+    blockObject = 0;
+    for ( i = 0; i < 4; i++ )
+    {
+        delete door[i];
+    }
+    if ( directLight )
+    {
+        ccDelLight( directLight );
+    }
+    for ( i = 0; i < 10; i++ )
+    {
+        for ( j = 0; j < 15; j++ )
+        {
+            delete room[i][j];
+        }
+    }
+    for ( i = 0; i < 5; i++ )
+    {
+        delete firefly[i];
+    }
+    ccDelLight( envLight[0] );
+    delete envLight[0];
+    delete[] gimPos;
+    delete map;
+    delete map1;
+    delete map2;
+    delete map3;
+    delete worldman->mapLayer;
+    for ( i = 0; i < 10; i++ )
+    {
+        delete object[i];
+        delete anmobj[i];
+        delete anmobj2[i];
+    }
+    for ( i = 0; i < 32; i++ )
+    {
+        delete roomlight[i];
+    }
 }
-#endif
 
 /*
 ================
