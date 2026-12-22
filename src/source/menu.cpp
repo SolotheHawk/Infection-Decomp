@@ -113,6 +113,13 @@ static inline void ccChangeLine( ccEvMsgData *em, int n )
     ccChangeTalk( em, em->name, 2, n );
 }
 
+// invented name: places a sprite at a column computed in ints
+static inline void SetSpritePosXF( ccSprite *s, int x, float y )
+{
+    s->dx = x;
+    s->dy = y;
+}
+
 static inline void ccSetItemData( ccItemList *il, int id, int category, int num )
 {
     il->category = category;
@@ -3599,27 +3606,151 @@ void ccMenuCtrl::ImportantItemMenu()
 ccMenuCtrl::ImportantItemMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 005305d0 ImportantItemMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::ImportantItemMenuDisp()
 {
-    int y;                                   // s3
-    int x;                                   // v0
-    int useful;                              // v0
-    int rh;                                  // s3
-    ccItemList *il;                          // s2
-    int i;                                   // s5
-    int my;                                  // v0
-    char str[177];                           // sp+1312
-    int ski;                                 // s1
-    int kn;                                  // s0
-    ccItemList itlist[291];                  // sp+144
-    // int x;                                   // v0 (listed again: an inner block's local of the same name)
-    int n1;                                  // v0
-    int n0;                                  // v0
-    ccMenuList *ml;                          // s6
-    // TODO
+    ccMenuList *ml;
+    int n0;
+    int n1;
+    ccItemList itlist[291];
+    char str[177];
+    int kn;
+    int ski;
+    int my;
+    int i;
+    ccItemList *il;
+    int rh;
+    int useful;
+    int x;
+    int y;
+
+    ml = &menuList[menu];
+    menuWindow->SetAlpha( alpha );
+    menuWindow->SetType( 1 );
+    menuWindow->SetPos( 39.0f, 96.0f );
+    menuWindow->DispSquareTag( ml->x, ml->y, ml->page, ml->pageNum, 8 );
+    if ( ml->y < ml->my )
+    {
+        menuWindow->SetPos( 39.0f, 96.0f );
+        menuWindow->DispScrollBar( ml->x, ml->y, ml->dy, ml->my );
+    }
+    menuWindow->SetPos( 55.0f, 64.0f );
+    menuWindow->DispButton( 4 );
+    SetSpritePosXF( menuWindow, ( ml->x + 2 ) * 14 + 23, 64.0f );
+    menuWindow->DispButton( 6 );
+    SetSpriteColor( menuWindow, 7 );
+    menuWindow->SetAlpha( alpha );
+    menuWindow->SetCenter( 0.0f, 0.0f );
+    if ( kanjiAlpha > 0 )
+    {
+        menuKanji->SetClm( 16, 0, 0, 1 );
+        SetSpriteColor( menuKanji, 7 );
+        menuKanji->SetAlpha( kanjiAlpha );
+        SetSpritePosXF( menuKanji, ( ml->page + 2 ) * 14 + 39, 84.0f );
+        menuKanji->MakePacket( 0, 1 );
+        menuKanji->Extract( ccKanjiStrSeparate( impItemMenuTag, ml->page ) );
+    }
+    x = ml->x;
+    if ( ml->y < ml->my )
+    {
+        x--;
+    }
+    menuWindow->DispSelectCursol( 39.0f, ( ml->select - ml->dy ) * 20 + 112,
+                                  x, ml->select + ml->page * 256, alpha, 3 );
+    SetImportantItemList( ml->page, itlist, 0 );
+    if ( kanjiAlpha > 0 )
+    {
+        kn = 0;
+        ski = 0;
+        settingKanji[0]->SetClm( 16, 0, 0, 1 );
+        settingKanji[1]->SetClm( 16, 0, 0, 1 );
+        font->SetType( 1 );
+        str[0] = 0;
+        for ( i = 0; i < 291; i++ )
+        {
+            il = &itlist[i];
+            if ( il->category < 0 )
+            {
+                continue;
+            }
+            if ( ml->dy > i )
+            {
+                continue;
+            }
+            {
+                ccKanjiStrcat( str, ccGetItemName( il ), 16 );
+                rh = 0;
+                useful = ccCheckItemUseful( il->category, il->id );
+                if ( !useful )
+                {
+                    rh |= 1;
+                }
+                else if ( game->area == 0 && il->category != 12 &&
+                          ( il->category != 15 || !useful ) )
+                {
+                    rh |= 1;
+                }
+                else if ( useful == 2 )
+                {
+                    rh &= ~1;
+                    if ( il->category == 15 && il->id == 49 )
+                    {
+                        if ( game->inBattle )
+                        {
+                            rh |= 1;
+                        }
+                        else if ( game->area != 1 )
+                        {
+                            rh |= 1;
+                        }
+                        else if ( game->area == 1 &&
+                                  ( game->field == 13 || game->field == 67 ) )
+                        {
+                            rh |= 1;
+                        }
+                    }
+                    if ( il->category == 15 && il->id >= 273 && il->id < 281 &&
+                         game->area )
+                    {
+                        rh |= 1;
+                    }
+                }
+                if ( rh & 1 )
+                {
+                    SetSpriteColor( settingKanji[ski], 0 );
+                    SetFontColor( font, 0 );
+                }
+                else
+                {
+                    SetSpriteColor( settingKanji[ski], 7 );
+                    SetFontColor( font, 7 );
+                }
+                settingKanji[ski]->SetAlpha( kanjiAlpha );
+                font->SetAlpha( kanjiAlpha );
+                y = ( ski * 8 + kn ) * 20 + 112;
+                settingKanji[ski]->SetPos( 67.0f, y );
+                settingKanji[ski]->MakePacket( kn, 1 );
+                font->SetPos( 235.0f, y );
+                font->MakeNum( 0, 2, il->num );
+                kn++;
+                if ( kn >= 8 )
+                {
+                    settingKanji[ski]->Extract( str );
+                    str[0] = 0;
+                    kn = 0;
+                    ski++;
+                }
+                if ( ski > 0 )
+                {
+                    break;
+                }
+            }
+        }
+        if ( kn )
+        {
+            settingKanji[ski]->Extract( str );
+        }
+    }
 }
-#endif
 
 /*
 ================
