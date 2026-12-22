@@ -102,6 +102,11 @@ public:
         wv = v * 16;
         wi = 1;
     }
+    // invented name: the rotation
+    void SetRot( float r )
+    {
+        rot = r;
+    }
     // invented name: the layer the packets go to
     void SetLayer( ccLayer *l )
     {
@@ -177,11 +182,6 @@ inline void ccSprite::SetColor( int idx )
 static inline void ClearSpriteCtrl( ccSprite *s, int bits )
 {
     s->ctrl &= ~bits;
-}
-
-static inline void SetSpriteRot( ccSprite *s, float rot )
-{
-    s->rot = rot;
 }
 
 static inline void SetSpriteTransp( ccSprite *s, float t )

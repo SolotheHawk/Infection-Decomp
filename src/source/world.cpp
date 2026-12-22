@@ -536,7 +536,7 @@ void WORLD::DrawMiniMap()
     minimap2->SetSrcSize( 16, 16 );
     minimap2->SetDrawSize( 16.0f, 16.0f );
     minimap2->SetPos( 80.0f, 80.0f );
-    SetSpriteRot( minimap2, direc[2] );
+    minimap2->SetRot( direc[2] );
     minimap2->SetCenter( -8.0f, -4.0f );
     minimap2->SetAlpha( alpha );
     minimap2->ctrl |= 0x40;

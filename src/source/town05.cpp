@@ -377,7 +377,7 @@ void ROOTTOWN05::DrawMap()
         map[2]->SetDrawSize( 16.0f, 16.0f );
         map[2]->SetSrcSize( 16, 16 );
         map[2]->SetPos( 87.0f + x, 92.0f + y - 14.0f );
-        SetSpriteRot( map[2], direc[2] );
+        map[2]->SetRot( direc[2] );
         map[2]->SetCenter( -8.0f, -10.0f );
         map[2]->SetAlpha( alpha );
         map[2]->MakePacketS( 0, 1 );
@@ -510,7 +510,7 @@ void ROOTTOWN05::DrawMap()
         map[0]->SetDrawSize( 24.0f, 140.0f );
         map[0]->SetSrcSize( 24, 140 );
         map[0]->SetPos( 71.0f, 12.0f );
-        SetSpriteRot( map[0], -1.5707964f );
+        map[0]->SetRot( -1.5707964f );
         map[0]->SetCenter( -12.0f, -70.0f );
         if ( cy + addy < 10 )
         {
@@ -522,7 +522,7 @@ void ROOTTOWN05::DrawMap()
         map[0]->SetDrawSize( 24.0f, 140.0f );
         map[0]->SetSrcSize( 24, 140 );
         map[0]->SetPos( 71.0f, 148.0f );
-        SetSpriteRot( map[0], 1.5707964f );
+        map[0]->SetRot( 1.5707964f );
         map[0]->SetCenter( -12.0f, -70.0f );
         coveralpha = 128;
         if ( addy > 38 )

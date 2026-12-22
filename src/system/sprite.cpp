@@ -985,7 +985,7 @@ void ccMask::MakePacketS( int code, int t )
     SetSpriteRGB( msp, GetSpriteRGBA( this ) );
     msp->SetAlpha( GetSpriteAlpha( this ) );
     SetSpriteTransp( msp, transp );
-    SetSpriteRot( msp, rot );
+    msp->SetRot( rot );
     msp->SetCenter( cx, cy );
     SetSpriteCtrl( msp, 0x10, ctrl & 0x10 );
     SetSpriteCtrl( msp, 0x20, ctrl & 0x20 );
