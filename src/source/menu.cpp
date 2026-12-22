@@ -1613,18 +1613,92 @@ int ccMenuCtrl::AddSpcItem( ccChar *spc, int ca, int id, int num, int tf )
 ccMenuCtrl::AddSpcItemSub
 ================
 */
-#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii
+#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii OPEN: 146 of 210 words, size/frame: retail keeps the two gold clamps apart (likely nested inline setters; ours merges the constants)
 void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
 {
-    int vpr;                                 // v0
-    int i;                                   // s0
-    int vpn;                                 // s5
-    int vp;                                  // v0
-    ccItemList *il;                          // v0
-    int in;                                  // v0
-    int pr;                                  // v0
-    int sid;                                 // s6
-    // TODO
+    int vpr;
+    int i;
+    int vpn;
+    int vp;
+    ccItemList *il;
+    int in;
+    int pr;
+    int sid;
+
+    sid = spc->base->id;
+    pr = ccGetItemPrice( ca, id );
+    in = saveData->GetItemNum( sid, ca, id );
+    if ( in && in + num >= 100 )
+    {
+        if ( !game->area )
+        {
+            vpn = in + num - 99;
+            pr = spc->base->gold + pr * vpn / 2;
+            if ( pr > 9999999 )
+            {
+                pr = 9999999;
+            }
+            if ( pr >= 10000000 )
+            {
+                pr = 9999999;
+            }
+            spc->base->gold = pr;
+        }
+    }
+    else if ( saveData->GetItemSlot( sid ) < 0
+              && saveData->GetItemNum( sid, ca, id ) <= 0 )
+    {
+        il = saveData->itemList[sid];
+        vpr = pr;
+        if ( spc->base->id == 1 && ca == 14 && id == 10 )
+        {
+            vpr = 9999999;
+        }
+        vpn = -1;
+        for ( i = 0; i < 40; i++, il++ )
+        {
+            if ( il->category == 10 && il->id >= 0 && il->id < 6 )
+            {
+                continue;
+            }
+            if ( spc->base->id == 1 && il->category == 14 && il->id == 10 )
+            {
+                continue;
+            }
+            vp = ccGetItemPrice( il->category, il->id );
+            if ( vp <= vpr )
+            {
+                vpr = vp;
+                vpn = i;
+            }
+        }
+        if ( vpn < 0 )
+        {
+            vpr = pr;
+            vpn = num;
+            num = 0;
+        }
+        else
+        {
+            il = &saveData->itemList[sid][vpn];
+            vpn = il->num;
+            saveData->DelItem( sid, il->category, il->id, vpn );
+        }
+        if ( !game->area )
+        {
+            pr = spc->base->gold + vpr * vpn / 2;
+            if ( pr >= 10000000 )
+            {
+                pr = 9999999;
+            }
+            if ( pr >= 10000000 )
+            {
+                pr = 9999999;
+            }
+            spc->base->gold = pr;
+        }
+    }
+    saveData->AddItem( sid, ca, id, num );
 }
 #endif
 
