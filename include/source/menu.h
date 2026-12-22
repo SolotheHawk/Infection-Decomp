@@ -149,6 +149,9 @@ public:
     // invented name: draws a string into the menu's text sprite (retail loads
     // the string before the sprite)
     void ExtractKanji( char *str ) { menuKanji->Extract( str ); }
+    // invented name: draws the current list's entries as the choices (defined
+    // in menu.cpp)
+    void ExtractChoices();
     void SetFountainCamera();
     // invented name: goes back to the menu that opened this one (defined in
     // menu.cpp)
