@@ -116,18 +116,83 @@ void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
 WORLD::DrawCircleOnMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a2840 DrawCircleOnMiniMap__5WORLDFiiPiPi
+#ifdef NON_MATCHING // 005a2840 DrawCircleOnMiniMap__5WORLDFiiPiPi OPEN: 60 of 261 words, register: the parameters and x, y, temp take other saved registers; one loop-label nop
 void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
 {
-    ccEntryObj *temp;                        // s2
-    float pos[4];                            // sp+240
-    int posofs[18];                          // sp+160
-    int circleY;                             // v0
-    int circleX;                             // v0
-    int y;                                   // fp
-    int x;                                   // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int x;
+    int y;
+    int circleX;
+    int circleY;
+    int posofs[18] = {
+        0, 0, -160, 0, 160, 0, 0, -160, 0, 160,
+        -160, -160, 160, -160, -160, 160, 160, 160,
+    };
+    float pos[4];
+    ccEntryObj *temp;
+
+    SetSpriteTexel( minimap, 80, 0 );
+    SetSpriteSize( minimap, 16, 16 );
+    if ( worldman->fieldMapMode == 1 )
+    {
+        sceVu0CopyVector( pos, plw.pw->pos );
+        x = pos[0] / 300.0f;
+        y = pos[1] / 300.0f;
+        subx = x - 80;
+        suby = 80 - y;
+        SetSpriteTexel( minimap, 88, 8 );
+        SetSpriteSize( minimap, 4, 4 );
+    }
+    for ( temp = g_entCtrl->mcHead; temp; temp = temp->next )
+    {
+        if ( worldman->fieldMapMode == 1 )
+        {
+            x = 160 - temp->entParam.x * 2;
+            y = temp->entParam.y * 2;
+            for ( i = 0; i < 9; i++ )
+            {
+                SetSpritePosInt( minimap, x + subx - 1 + posofs[i * 2], y + suby - 1 + posofs[i * 2 + 1] );
+                SetSpriteCenter( minimap, 0.0f, 0.0f );
+                if ( temp->destFlag )
+                {
+                    if ( temp->alpha )
+                    {
+                        temp->alpha--;
+                    }
+                    SetSpriteAlpha( minimap, temp->alpha );
+                }
+                else
+                {
+                    temp->alpha = 128;
+                    SetSpriteAlpha( minimap, temp->alpha );
+                }
+                minimap->MakePacket( 0, 1 );
+            }
+        }
+        else
+        {
+            circleX = 79 - temp->entParam.x;
+            circleX = circleX >= 40 ? xpos[1] + ( circleX - 40 ) * 4 : xpos[0] + circleX * 4;
+            circleY = temp->entParam.y;
+            circleY = circleY >= 40 ? ypos[1] + ( circleY - 40 ) * 4 : ypos[0] + circleY * 4;
+            SetSpritePosInt( minimap, circleX - subx - 8, circleY - suby - 8 );
+            SetSpriteCenter( minimap, 0.0f, 0.0f );
+            if ( temp->destFlag )
+            {
+                if ( temp->alpha )
+                {
+                    temp->alpha--;
+                }
+                SetSpriteAlpha( minimap, temp->alpha );
+            }
+            else
+            {
+                temp->alpha = 128;
+                SetSpriteAlpha( minimap, temp->alpha );
+            }
+            minimap->MakePacket( 0, 1 );
+        }
+    }
 }
 #endif
 
