@@ -1,6 +1,8 @@
 // menuwin.cpp -- TODO: one-line purpose
 
 #include "source/menuwin.h"
+#include "source/sdmng.h"
+#include "system/font.h"
 #include "source/camera.h"
 #include "source/evmng.h"
 #include "source/mother.h"
@@ -1058,17 +1060,100 @@ ccFacePanel::~ccFacePanel()
 ccFacePanel::Draw
 ================
 */
-#ifdef NON_MATCHING // 001bba30 Draw__11ccFacePanelFffi
 void ccFacePanel::Draw( float x, float y, int a )
 {
-    int msp;                                 // v0
-    int sp;                                  // v0
-    int mhp;                                 // v0
-    int hp;                                  // v0
-    float hsx;                               // $f20
-    int n0;                                  // s0
-    char *name;                              // v0
-    // TODO
+    // the health and magic bars: the values are both the maximum here
+    int msp;
+    int sp;
+    int mhp;
+    int hp;
+    float hsx;
+    int n0;
+    char *name;
+
+    name = saveData->spcParam[0].base.name;
+    ccKanjiStrlen( name );
+    SetSpriteColor( win, 7 );
+    SetSpriteAlpha( win, a );
+    win->SetPos( x, y );
+    win->DispTarget( 8, 1 );
+    hsx = 74.0f + x;
+    win->SetSource( 68, 128, 2 );
+    win->SetSrcSize( 8, 16 );
+    win->SetDrawSize( 8.0f, 25.0f );
+    win->ctrl |= 0x20;
+    win->SetPos( hsx, 24.0f + y + 6.0f );
+    win->MakePacket( 1, 1 );
+    win->SetPos( hsx + 10.0f, 52.0f + y + 6.0f );
+    win->MakePacket( 1, 1 );
+    win->ctrl &= ~0x20;
+    win->SetDrawSize( 80.0f, 25.0f );
+    win->SetPos( hsx + 8.0f, 24.0f + y + 6.0f );
+    win->MakePacket( 0, 1 );
+    win->SetDrawSize( 60.0f, 25.0f );
+    win->SetPos( hsx + 10.0f + 8.0f, 52.0f + y + 6.0f );
+    win->MakePacket( 0, 1 );
+    win->SetDrawSize( 8.0f, 25.0f );
+    win->SetPos( hsx + 8.0f + 80.0f, 24.0f + y + 6.0f );
+    win->MakePacket( 1, 1 );
+    win->SetPos( hsx + 10.0f + 8.0f + 60.0f, 52.0f + y + 6.0f );
+    win->MakePacket( 1, 1 );
+    win->SetSource( 0, 128, 1 );
+    win->SetDrawSize( 84.0f, 16.0f );
+    win->SetSrcSize( 84, 16 );
+    win->SetPos( 6.0f + hsx, 24.0f + y );
+    win->MakePacket( 0, 1 );
+    win->SetPos( 6.0f + hsx, 52.0f + y );
+    win->MakePacket( 1, 1 );
+    win->SetSource( 84, 128, 1 );
+    win->SetSrcSize( 8, 8 );
+    hp = saveData->spcParam[0].maxHP;
+    mhp = saveData->spcParam[0].maxHP;
+    n0 = hp * 56 / mhp;
+    win->SetDrawSize( n0, 8.0f );
+    win->SetPos( 6.0f + hsx + 84.0f - 56.0f - 2.0f, 24.0f + y + 4.0f );
+    SetSpriteRGB( win, 0x508030 );
+    SetSpriteAlpha( win, a );
+    win->MakePacket( 0, 1 );
+    if ( n0 < 56 )
+    {
+        win->SetDrawSize( 56 - n0, 8.0f );
+        SetSpriteColor( win, 18 );
+        SetSpriteAlpha( win, a );
+        win->MakePacket( 0, 1 );
+    }
+    sp = saveData->spcParam[0].maxSP;
+    msp = saveData->spcParam[0].maxSP;
+    n0 = sp * 56 / msp;
+    win->SetDrawSize( n0, 8.0f );
+    win->SetPos( 6.0f + hsx + 84.0f - 56.0f - 2.0f, 52.0f + y + 4.0f );
+    SetSpriteRGB( win, 0x805030 );
+    SetSpriteAlpha( win, a );
+    win->MakePacket( 0, 1 );
+    if ( n0 < 56 )
+    {
+        win->SetDrawSize( 56 - n0, 8.0f );
+        SetSpriteColor( win, 18 );
+        SetSpriteAlpha( win, a );
+        win->MakePacket( 0, 1 );
+    }
+    SetSpriteColor( win, 7 );
+    font->SetType( 2 );
+    font->SetColor( 22 );
+    SetSpriteAlpha( font, a );
+    SetSpritePos( font, 16.0f + ( 6.0f + hsx ) - 10.0f, 38.0f + y );
+    font->MakePacketStr( (char *)"---/---", 0 );
+    font->SetColor( 22 );
+    SetSpriteAlpha( font, a );
+    SetSpritePos( font, 16.0f + ( 6.0f + hsx ) - 10.0f, 66.0f + y );
+    font->MakePacketStr( (char *)"---/---", 0 );
+    SetSpriteColor( face, 7 );
+    SetSpriteAlpha( face, a );
+    face->SetPos( x, y );
+    face->SetSrcSize( 96, 96 );
+    face->SetDrawSize( 96.0f, 96.0f );
+    face->MakePacket( 0, 1 );
+    win->SendPacket();
+    face->SendPacket();
 }
-#endif
 
