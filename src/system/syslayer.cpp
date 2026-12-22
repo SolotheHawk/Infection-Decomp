@@ -5,6 +5,7 @@
 #include "system/system.h"
 #include "system/sysframe.h"
 #include "system/sysview.h"
+#include "system/sysmemi.h"
 
 // the SDK's CLAMP register packer (written from the SDK's documented interface: no SDK headers are available)
 #define SCE_GS_SET_CLAMP( wms, wmt, minu, maxu, minv, maxv ) \
@@ -408,6 +409,94 @@ void ccDLSort::Add( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag )
 }
 #endif
 
+// stand-in: ccView's constructor and destructor, inline in retail (ccLayer::Init, ~ccLayer and InitCCSys expand
+// them); their bodies belong to ccView in sysview.h
+static inline void ccViewSetClipZ( ccView *view, float zn, float zf, float divz )
+{
+    view->bboxClipMin[3] = zn;
+    view->clipMin[3] = zn;
+    view->bboxClipMax[3] = zf;
+    view->clipMax[3] = zf;
+    view->divZ = divz;
+}
+
+class ccViewObj : public ccView
+{
+public:
+    ccViewObj()
+    {
+        ccVu0ClearVector( clipMin );
+        ccVu0ClearVector( clipMax );
+        clipMax[0] = clipMax[1] = 4095.0f;
+        ccVu0ClearVector( bboxClipMin );
+        ccVu0ClearVector( bboxClipMax );
+        bboxClipMax[0] = bboxClipMax[1] = 4095.0f;
+        ccViewSetClipZ( this, 32.0f, 1048576.0f, 1000.0f );
+        ccViewSetClipZ( this, 8.0f, 1048576.0f, 1000.0f );
+        frot = 0.0f;
+        fcx = 0.0f;
+        fcy = 0.0f;
+        zmin = 1.0f;
+        zmax = 268435456.0f;
+        SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+        next = ccView::root;
+        ccView::root = this;
+    }
+
+    ~ccViewObj()
+    {
+        ccView *now;
+        ccView *old;
+
+        if ( ccView::root )
+        {
+            old = 0;
+            for ( now = ccView::root; now; now = now->next )
+            {
+                if ( this == now )
+                {
+                    if ( old )
+                    {
+                        old->next = now->next;
+                    }
+                    else
+                    {
+                        ccView::root = now->next;
+                    }
+                    break;
+                }
+                old = now;
+            }
+        }
+    }
+};
+
+/*
+================
+ccDrawPacketCtrl::~ccDrawPacketCtrl
+================
+*/
+// no out-of-line copy survives: ~ccLayer expands it
+inline ccDrawPacketCtrl::~ccDrawPacketCtrl()
+{
+    ccDrawPacketTag *tag;
+
+    for ( tag = useGrp->grpRoot; tag; tag = tag->next )
+    {
+        tag->grpRootPtr = 0;
+    }
+    tag = drawGrp->grpRoot;
+    if ( tag )
+    {
+        ccDrawPacket::delGrpTbl[ccDrawPacket::delGrpNum] = tag;
+        for ( ; tag; tag = tag->next )
+        {
+            tag->grpRootPtr = &ccDrawPacket::delGrpTbl[ccDrawPacket::delGrpNum];
+        }
+        ccDrawPacket::delGrpNum++;
+    }
+}
+
 /*
 ================
 ccLayer::Init
@@ -416,7 +505,21 @@ ccLayer::Init
 #ifdef NON_MATCHING // 00108260 Init__7ccLayerFsP6ccView
 void ccLayer::Init( short pri, ccView *view )
 {
-    // TODO
+    if ( view )
+    {
+        this->view = view;
+        viewFlag = 0;
+    }
+    else
+    {
+        this->view = new ccViewObj;
+        viewFlag = 1;
+    }
+    priority = pri;
+    flipFlag = 0;
+    Add();
+    page = 1;
+    Refresh();
 }
 #endif
 
@@ -428,7 +531,15 @@ ccLayer::~ccLayer
 #ifdef NON_MATCHING // 001083d0 __dt__7ccLayerFv
 ccLayer::~ccLayer()
 {
-    // TODO
+    Del();
+    if ( active == this )
+    {
+        active = &sysLayer;
+    }
+    if ( viewFlag )
+    {
+        delete (ccViewObj *)view;
+    }
 }
 #endif
 
@@ -437,12 +548,14 @@ ccLayer::~ccLayer()
 ccLayer::Refresh
 ================
 */
-#ifdef NON_MATCHING // 00108540 Refresh__7ccLayerFv
 void ccLayer::Refresh()
 {
-    // TODO
+    sort.root = 0;
+    if ( flipFlag == 0 )
+    {
+        page = ( page + 1 ) & 1;
+    }
 }
-#endif
 
 /*
 ================
@@ -458,59 +571,129 @@ void ccLayer::AddAll( _sceDmaTag *tag )
 }
 #endif
 
+// invented names: hide or show every layer but the num in tbl once more
+static inline void IncFlipFlag( ccLayer *l )
+{
+    if ( ++l->flipFlag > 126 )
+    {
+        l->flipFlag = 126;
+    }
+}
+
+static inline void ccLayerOffFlipExcept( ccLayer **tbl, int num )
+{
+    ccLayer *now;
+    ccLayer **p;
+
+    for ( now = ccLayer::root; now; now = now->next )
+    {
+        for ( p = tbl; p < tbl + num; p++ )
+        {
+            if ( now == *p )
+            {
+                goto next;
+            }
+        }
+        IncFlipFlag( now );
+    next:;
+    }
+}
+
+static inline void ccLayerOnFlipExcept( ccLayer **tbl, int num )
+{
+    ccLayer *now;
+    ccLayer **p;
+
+    for ( now = ccLayer::root; now; now = now->next )
+    {
+        for ( p = tbl; p < tbl + num; p++ )
+        {
+            if ( now == *p )
+            {
+                goto next;
+            }
+        }
+        DecFlipFlag( now );
+    next:;
+    }
+}
+
 /*
 ================
 ccLayer::OffFlipExcept
 ================
 */
-#ifdef NON_MATCHING // 00108830 OffFlipExcept__7ccLayerFv
 void ccLayer::OffFlipExcept()
 {
-    ccLayer * tbl[1];                        // sp+12
-    // TODO
+    ccLayer *tbl[1];
+
+    tbl[0] = this;
+    ccLayerOffFlipExcept( tbl, 1 );
 }
-#endif
 
 /*
 ================
 ccLayer::OnFlipExcept
 ================
 */
-#ifdef NON_MATCHING // 001088b0 OnFlipExcept__7ccLayerFv
 void ccLayer::OnFlipExcept()
 {
-    ccLayer * tbl[1];                        // sp+12
-    // TODO
+    ccLayer *tbl[1];
+
+    tbl[0] = this;
+    ccLayerOnFlipExcept( tbl, 1 );
 }
-#endif
 
 /*
 ================
 ccLayer::Add
 ================
 */
-#ifdef NON_MATCHING // 00108930 Add__7ccLayerFv
 void ccLayer::Add()
 {
-    ccLayer *now;                            // a3
-    ccLayer *old;                            // a2
-    // TODO
+    ccLayer *old;
+    ccLayer *now;
+
+    // next is the first member, so the list head stands in as the first link
+    old = (ccLayer *)&root;
+    now = old->next;
+    while ( now )
+    {
+        if ( now->priority < priority )
+        {
+            break;
+        }
+        old = now;
+        now = now->next;
+    }
+    next = old->next;
+    old->next = this;
 }
-#endif
 
 /*
 ================
 ccLayer::Del
 ================
 */
-#ifdef NON_MATCHING // 00108980 Del__7ccLayerFv
 void ccLayer::Del()
 {
-    ccLayer *now;                            // v1
-    ccLayer *old;                            // a1
-    // TODO
+    ccLayer *now;
+    ccLayer *old;
+
+    // next is the first member, so the list head stands in as the first link
+    old = (ccLayer *)&root;
+    now = old->next;
+    while ( now )
+    {
+        if ( now == this )
+        {
+            old->next = now->next;
+            return;
+        }
+        old = now;
+        now = now->next;
+    }
 }
-#endif
 
 /*
 ================
