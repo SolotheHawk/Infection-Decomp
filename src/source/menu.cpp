@@ -4188,21 +4188,288 @@ static void ccEquipChangeMenuSub( int spcNum, ccCondition *con, ccCharParamEleme
 ccMenuCtrl::EquipStatusMenu
 ================
 */
-#ifdef NON_MATCHING // 00539430 EquipStatusMenu__10ccMenuCtrlFv
 void ccMenuCtrl::EquipStatusMenu()
 {
-    ccBattleEffect *con;                     // v1
-    ccEquipmentParam *e;                     // v0
-    int y;                                   // s3
-    ccSkillParam *spm;                       // v0
-    // ccEquipmentParam *e;                     // v0 (listed again: an inner block's local of the same name)
-    char *str;                               // s2
-    ccMsgData m;                             // sp+96
-    int i;                                   // s1
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    int i;
+    ccMsgData m;
+    char *str;
+    ccSkillParam *spm;
+    int y;
+    ccBattleEffect *con;
+
+    ml = &menuList[menu];
+    i = 0;
+    switch ( proccess )
+    {
+    case 0:
+        exceptionDisp = 1;
+        ml->sx = 0;
+        ml->sy = 0;
+        i = 1;
+        proccess++;
+    case 1:
+        if ( ml->sx == 0 && ml->sy == 0 )
+        {
+            if ( ccSys->pad[0].repeat & PAD_RIGHT )
+            {
+                ml->sx++;
+                ml->sy = 0;
+                ccSeOn( 17 );
+                i++;
+            }
+            else if ( ccSys->pad[0].repeat & PAD_DOWN )
+            {
+                ccSeOn( 17 );
+                ml->sy = 6;
+                i++;
+            }
+        }
+        else if ( ml->sx > 0 && ml->sy < 3 )
+        {
+            if ( ccSys->pad[0].repeat & PAD_RIGHT )
+            {
+                ml->sx++;
+                if ( ml->sx > 2 )
+                {
+                    ml->sx = 2;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                    i++;
+                }
+            }
+            else if ( ccSys->pad[0].repeat & PAD_LEFT )
+            {
+                ml->sx--;
+                if ( ml->sx <= 0 )
+                {
+                    ml->sx = 0;
+                    ml->sy = 0;
+                }
+                ccSeOn( 17 );
+                i++;
+            }
+            else if ( ccSys->pad[0].repeat & PAD_UP )
+            {
+                ml->sy--;
+                if ( ml->sy < 0 )
+                {
+                    ml->sy = 0;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                    i++;
+                }
+            }
+            else if ( ccSys->pad[0].repeat & PAD_DOWN )
+            {
+                ccSeOn( 17 );
+                ml->sy++;
+                i++;
+            }
+        }
+        else if ( ml->sx > 0 && ml->sy < 6 )
+        {
+            if ( ccSys->pad[0].repeat & PAD_RIGHT )
+            {
+                ml->sx++;
+                if ( ml->sx > 2 )
+                {
+                    ml->sx = 2;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                    i++;
+                }
+            }
+            else if ( ccSys->pad[0].repeat & PAD_LEFT )
+            {
+                ml->sx--;
+                if ( ml->sx <= 0 )
+                {
+                    ml->sx = 0;
+                    ml->sy = 0;
+                }
+                ccSeOn( 17 );
+                i++;
+            }
+            else if ( ccSys->pad[0].repeat & PAD_UP )
+            {
+                ccSeOn( 17 );
+                ml->sy--;
+                i++;
+            }
+            else if ( ccSys->pad[0].repeat & PAD_DOWN )
+            {
+                ccSeOn( 17 );
+                ml->sy++;
+                if ( ml->sy > 5 )
+                {
+                    ml->sx++;
+                    ml->sy = 6;
+                }
+                i++;
+            }
+        }
+        else if ( ml->sy >= 6 )
+        {
+            if ( ccSys->pad[0].repeat & PAD_RIGHT )
+            {
+                ml->sx++;
+                if ( ml->sx > 3 )
+                {
+                    ml->sx = 3;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                    i++;
+                }
+            }
+            else if ( ccSys->pad[0].repeat & PAD_LEFT )
+            {
+                ml->sx--;
+                if ( ml->sx < 0 )
+                {
+                    ml->sx = 0;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                    i++;
+                }
+            }
+            else if ( ccSys->pad[0].repeat & PAD_UP )
+            {
+                ccSeOn( 17 );
+                ml->sy--;
+                if ( ml->sy < 6 )
+                {
+                    if ( ml->sx < 2 )
+                    {
+                        ml->sx = 0;
+                        ml->sy = 0;
+                    }
+                    else
+                    {
+                        ml->sx--;
+                        ml->sy = 5;
+                    }
+                }
+                i++;
+            }
+            else if ( ccSys->pad[0].repeat & PAD_DOWN )
+            {
+                ml->sy++;
+                if ( ml->sy > 9 )
+                {
+                    ml->sy = 9;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                    i++;
+                }
+            }
+        }
+        if ( ccPushCancel() )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        if ( i )
+        {
+            m.emode = 0x100;
+            if ( ml->sx == 0 && ml->sy == 0 )
+            {
+                ccSetItemHelp( &m, itemNum >> 16, itemNum & 0xffff );
+                m.str[3] = 0;
+                ccMsg->Change( &m, 0, -1, -1 );
+            }
+            else
+            {
+                str = statusMenuHelp[ml->sx][ml->sy + 5];
+                if ( ml->sx > 0 && ml->sy < 6 )
+                {
+                    if ( ml->sy < 3 )
+                    {
+                        ccEquipmentParam *e = ccGetEquipParam( itemNum );
+
+                        if ( ml->sx == 1 && e->skillID[ml->sy] >= 0 )
+                        {
+                            spm = ccGetSkillParam( e->skillID[ml->sy] );
+                            str = spm->str;
+                        }
+                    }
+                    else if ( ml->sy < 6 )
+                    {
+                        y = ml->sy - 3 + ( ml->sx - 1 ) * 3;
+                        i = 0;
+                        ccEquipmentParam *e = ccGetEquipParam( itemNum );
+
+                        con = &e->beff;
+                        if ( con->drainHP )
+                        {
+                            if ( y == i )
+                            {
+                                str = statusBeffStr[0];
+                            }
+                            i++;
+                        }
+                        if ( con->drainSP )
+                        {
+                            if ( y == i )
+                            {
+                                str = statusBeffStr[1];
+                            }
+                            i++;
+                        }
+                        if ( con->critical )
+                        {
+                            if ( y == i )
+                            {
+                                str = statusBeffStr[2];
+                            }
+                            i++;
+                        }
+                        if ( con->dying )
+                        {
+                            if ( y == i )
+                            {
+                                str = statusBeffStr[3];
+                            }
+                            i++;
+                        }
+                        if ( con->invincible )
+                        {
+                            if ( y == i )
+                            {
+                                str = statusBeffStr[4];
+                            }
+                        }
+                    }
+                }
+                m.str[0] = 0;
+                m.str[1] = ccKanjiStrSeparate( str, 0 );
+                m.str[2] = ccKanjiStrSeparate( str, 1 );
+                if ( ml->sx > 0 && ml->sy < 6 )
+                {
+                    m.str[3] = ccKanjiStrSeparate( str, 2 );
+                }
+                else
+                {
+                    m.str[3] = 0;
+                }
+                ccMsg->Change( &m, 0, -1, -1 );
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
