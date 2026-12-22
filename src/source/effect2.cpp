@@ -5072,50 +5072,195 @@ ccEnergyGrowElement::~ccEnergyGrowElement()
 ccEnergyGrowElement::Draw
 ================
 */
-#ifdef NON_MATCHING // 004fe280 Draw__19ccEnergyGrowElementFv
 void ccEnergyGrowElement::Draw()
 {
-    float movV;                              // $f22
-    float movMax;                            // $f21
-    float movA;                              // $f20
-    int allend;                              // s3
-    float v;                                 // $f1
-    float t;                                 // $f2
-    int tblNum;                              // s2
-    ccEff *eff;                              // s1
-    ENERGY_T *tbl;                           // s0
-    // TODO
+    ENERGY_T *tbl;
+    ccEff *eff;
+    int tblNum;
+    float t;
+    float v;
+    int allend;
+    float movA;
+    float movMax;
+    float movV;
+
+    eff = &m_energy;
+    tblNum = m_tblNum;
+    allend = 1;
+    movA = m_movA;
+    movMax = m_movMax;
+    movV = m_movV;
+    tbl = m_energyTbl;
+    while ( tblNum-- )
+    {
+        if ( tbl->status )
+        {
+            allend = 0;
+            eff->transparency = tbl->transparency;
+            eff->Draw( tbl->pos, tbl->anmIndex );
+            v = tbl->velocity;
+            tbl->pos[2] += v;
+            v += movA;
+            if ( movV < movMax && v > movMax )
+            {
+                v = movMax;
+            }
+            tbl->velocity = v;
+            switch ( tbl->status )
+            {
+            case 1:
+                t = tbl->transparency;
+                t += 1.0f / tbl->fadeIn;
+                if ( t > 1.0f )
+                {
+                    t = 1.0f;
+                    tbl->status++;
+                }
+                tbl->transparency = t;
+                break;
+            case 2:
+                t = tbl->noFade;
+                t -= 1.0f;
+                if ( t < 0.0f )
+                {
+                    t = 0.0f;
+                    tbl->status++;
+                }
+                tbl->noFade = t;
+                break;
+            case 3:
+                t = tbl->transparency;
+                t -= 1.0f / tbl->fadeOut;
+                if ( t < 0.0f )
+                {
+                    t = 0.0f;
+                    tbl->status = 0;
+                }
+                tbl->transparency = t;
+                break;
+            }
+        }
+        tbl++;
+    }
+    if ( m_life )
+    {
+        _Entry( m_genV );
+    }
+    if ( m_genA )
+    {
+        m_genV += m_genA;
+    }
+    if ( m_genRnd )
+    {
+        m_genV = (int)( m_genV * ccRandF( 1.0f, m_genRnd ) );
+    }
+    if ( m_genV < 0 )
+    {
+        m_genV = -m_genV;
+    }
+    if ( m_radius < m_radMax )
+    {
+        m_radius += m_radV;
+    }
+    if ( m_life > 0 )
+    {
+        m_life--;
+    }
+    else if ( m_life == 0 && allend )
+    {
+        m_delFlag = 1;
+    }
 }
-#endif
 
 /*
 ================
 ccEnergyGrowElement::_Entry
 ================
 */
-#ifdef NON_MATCHING // 004fe570 _Entry__19ccEnergyGrowElementFi
 void ccEnergyGrowElement::_Entry( int n )
 {
-    float fadeRnd;                           // $f24
-    int noFade;                              // s4
-    int fadeOut;                             // s3
-    int fadeIn;                              // s6
-    float rnd;                               // sp+288
-    float radRnd;                            // $f23
-    ENERGY_T *tbl;                           // s2
-    float movRnd;                            // $f22
-    float velocity;                          // $f21
-    float radius;                            // $f20
-    float mat[4][4];                         // sp+224
-    float offset[4];                         // sp+208
-    float pos[4];                            // sp+192
-    int tblNum;                              // s7
-    int index;                               // s1
-    int k;                                   // a0
-    int i;                                   // s0
-    // TODO
+    int i;
+    int k;
+    int index;
+    int tblNum;
+    float pos[4];
+    float offset[4];
+    float mat[4][4];
+    float radius;
+    float velocity;
+    float movRnd;
+    ENERGY_T *tbl;
+    float radRnd;
+    float rnd;
+    int fadeIn;
+    int fadeOut;
+    int noFade;
+    float fadeRnd;
+
+    index = 0;
+    tblNum = m_tblNum;
+    radius = m_radius;
+    velocity = m_movV;
+    movRnd = m_movRnd;
+    tbl = m_energyTbl;
+    radRnd = m_radRnd;
+    fadeIn = (int)m_fadeIn;
+    fadeOut = (int)m_fadeOut;
+    noFade = (int)m_noFade;
+    fadeRnd = m_fadeRnd;
+    sceVu0CopyVector( pos, m_pos );
+    for ( i = 0; i < n; i++ )
+    {
+        for ( k = index; k < tblNum; k++ )
+        {
+            if ( tbl->status == 0 )
+            {
+                rnd = radRnd + fabs( ccRandF( 1.0f - radRnd ) );
+                ccVu0ClearVector( offset );
+                offset[0] = radius * rnd;
+                sceVu0UnitMatrix( mat );
+                sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+                sceVu0ApplyMatrix( offset, mat, offset );
+                sceVu0AddVector( tbl->pos, pos, offset );
+                rnd = 1.0f;
+                if ( movRnd )
+                {
+                    if ( movRnd == 1.0f )
+                    {
+                        rnd = fabs( ccRandF( 1.0f ) );
+                    }
+                    else
+                    {
+                        rnd = movRnd + fabs( ccRandF( 1.0f - movRnd ) );
+                    }
+                }
+                tbl->velocity = velocity * rnd;
+                rnd = 1.0f;
+                if ( fadeRnd )
+                {
+                    if ( fadeRnd == 1.0f )
+                    {
+                        rnd = fabs( ccRandF( 1.0f ) );
+                    }
+                    else
+                    {
+                        rnd = fadeRnd + fabs( ccRandF( 1.0f - fadeRnd ) );
+                    }
+                }
+                tbl->fadeIn = fadeIn * rnd;
+                tbl->noFade = noFade * rnd;
+                tbl->fadeOut = fadeOut * rnd;
+                tbl->status = 1;
+                tbl->transparency = 1.0f;
+                index++;
+                tbl++;
+                break;
+            }
+            index++;
+            tbl++;
+        }
+    }
 }
-#endif
 
 /*
 ================
