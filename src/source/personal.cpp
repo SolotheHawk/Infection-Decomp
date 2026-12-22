@@ -1355,9 +1355,9 @@ ccAI::CheckSkillList2
 #ifdef NON_MATCHING // 00587a70 CheckSkillList2__4ccAIFii
 int ccAI::CheckSkillList2( int stype, int ttype )
 {
-    short *sl = SkillListOf( saveData, bodyPtr->base->id );
-    int result = 0;
     int i;
+    int result = 0;
+    short *sl = SkillListOf( saveData, bodyPtr->base->id );
 
     for ( i = 0; i < 20; i++ )
     {
@@ -1378,15 +1378,15 @@ ccAI::CheckBuffSkillListNum
 #ifdef NON_MATCHING // 00587b60 CheckBuffSkillListNum__4ccAIFv
 int ccAI::CheckBuffSkillListNum()
 {
-    short *sl = SkillListOf( saveData, bodyPtr->base->id );
-    int result = 0;
-    int j;
     int i;
+    int j;
+    int result = 0;
+    short *sl = SkillListOf( saveData, bodyPtr->base->id );
 
     for ( i = 0; i < 20; i++ )
     {
         j = sl[i];
-        if ( j != -1 && !( j >= 178 && j <= 180 ) && ccSkillCheckType( j ) == 2 )
+        if ( j != -1 && !( j == 178 || j == 179 || j == 180 ) && ccSkillCheckType( j ) == 2 )
         {
             result++;
         }
@@ -1403,10 +1403,10 @@ ccAI::CheckDebuffSkillListNum
 #ifdef NON_MATCHING // 00587c20 CheckDebuffSkillListNum__4ccAIFv
 int ccAI::CheckDebuffSkillListNum()
 {
-    short *sl = SkillListOf( saveData, bodyPtr->base->id );
-    int result = 0;
-    int j;
     int i;
+    int j;
+    int result = 0;
+    short *sl = SkillListOf( saveData, bodyPtr->base->id );
 
     for ( i = 0; i < 20; i++ )
     {
@@ -1428,17 +1428,17 @@ ccAI::CheckHealHpSkill
 #ifdef NON_MATCHING // 00587cd0 CheckHealHpSkill__4ccAIFv
 int ccAI::CheckHealHpSkill()
 {
-    short *sl = SkillListOf( saveData, bodyPtr->base->id );
-    int result = 0;
-    int chp;
-    int sid;
-    int j;
     int i;
+    int chp;
+    int result = 0;
+    short *sl = SkillListOf( saveData, bodyPtr->base->id );
+    int sid;
+    int j = 0; // the debug info records it; nothing reads it
 
     for ( i = 0; i < 20; i++ )
     {
         sid = sl[i];
-        if ( sid != -1 && ( ( sid >= 150 && sid <= 154 ) || sid == 155 ) && ccSkillCostCheck( bodyPtr, sid ) )
+        if ( sid != -1 && ( sid == 150 || sid == 151 || sid == 152 || sid == 153 || sid == 154 || sid == 155 ) && ccSkillCostCheck( bodyPtr, sid ) )
         {
             switch ( sid )
             {
@@ -1497,20 +1497,20 @@ ccAI::SearchHealSkill
 int ccAI::SearchHealSkill( ccChar *tp )
 {
     short *sl;
-    int result;
-    int n;
     int m;
-    int i;
-    int mhp;
-    int thp;
-    int rhp;
+    int n;
+    int result;
     int nhp;
+    int rhp;
+    int thp;
+    int mhp;
+    int i;
 
     thp = 9999;
     mhp = 0;
     n = m = -1;
     result = 0;
-    nhp = tp->maxHP - tp->HP;
+    nhp = tp->maxHP - tp->GetHP();
     sl = SkillListOf( saveData, bodyPtr->base->id );
     for ( i = 0; i < 20; i++ )
     {
@@ -1536,9 +1536,9 @@ int ccAI::SearchHealSkill( ccChar *tp )
             }
             if ( rhp && ccSkillCostCheck( bodyPtr, sl[i] ) )
             {
-                if ( rhp >= nhp )
+                if ( nhp <= rhp )
                 {
-                    if ( rhp <= thp )
+                    if ( thp >= rhp )
                     {
                         n = sl[i];
                         thp = rhp;
