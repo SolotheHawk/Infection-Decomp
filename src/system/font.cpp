@@ -730,14 +730,15 @@ char *dec2sjis( int num, char *sj, int clm, int ctrl )
         }
         int i;
 
-        for ( i = 16 - clm; i < 16; i++ )
+        clm = 16 - clm;
+        for ( i = clm; i < 16; i++ )
         {
             if ( n[i] || ctrl == 2 )
             {
                 *sj++ = n[i] + '0';
                 ctrl = 2;
             }
-            else if ( ( ctrl == 0 && i == 15 ) || ( !n[i] && i == 15 ) )
+            else if ( ( ctrl == 0 && i == 15 ) || ( n[i] == 0 && i == 15 ) )
             {
                 *sj++ = '0';
             }
