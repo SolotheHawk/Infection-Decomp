@@ -1286,10 +1286,180 @@ ccAI::ChatCommandFulfilCheck
 #ifdef NON_MATCHING // 00583750 ChatCommandFulfilCheck__4ccAIFv
 int ccAI::ChatCommandFulfilCheck()
 {
-    int i;                                   // v0
-    ccCondition *cp;                         // v0
-    int n;                                   // v0
-    // TODO
+    ccCondition *cp;
+    int n;
+    int i;
+
+    cp = &bodyPtr->condition;
+    if ( bodyPtr->condition.dead )
+    {
+        if ( !( ( rand() >> 3 ) & 3 ) )
+        {
+            ChatMessageGhost();
+        }
+        goto deny;
+    }
+    if ( cp->paralysis || cp->sleep || cp->confusion || cp->charm )
+    {
+        ChatMessageConditionMinus();
+        goto deny;
+    }
+    if ( chatCmdNew == 5 )
+    {
+        if ( !CheckSkillList( chatCmdSkill ) )
+        {
+            i = SearchItemListBySkill( chatCmdSkill );
+            if ( i != -1 )
+            {
+                chatCmdNew = 99;
+                chatCmdItem = i;
+            }
+            else
+            {
+                ChatMessageCanNot();
+                goto deny;
+            }
+        }
+        else if ( !ccSkillCostCheck( bodyPtr, chatCmdSkill ) )
+        {
+            i = SearchItemListBySkill( chatCmdSkill );
+            if ( i != -1 )
+            {
+                chatCmdNew = 99;
+                chatCmdItem = i;
+            }
+            else
+            {
+                ChatMessageOOM();
+                goto deny;
+            }
+        }
+        else
+        {
+            firstTime = 1;
+        }
+    }
+    else if ( chatCmdNew == 13 || chatCmdNew == 14 || chatCmdNew == 0 )
+    {
+        if ( game->inBattle != 1 )
+        {
+            ChatMessageNoBattleModeDeny();
+            goto deny;
+        }
+        if ( chatCmdNew == 13 )
+    {
+            if ( !CheckSkillList2( 0, 224 ) )
+            {
+                ChatMessageCanNot();
+                goto deny;
+            }
+    }
+    else if ( chatCmdNew == 14 )
+    {
+            if ( !CheckSkillList2( 1, 224 ) && !SearchItemListByMagicAttack() )
+            {
+                ChatMessageCanNot();
+                goto deny;
+            }
+        }
+        if ( chatCmdNew == 0 )
+    {
+            if ( !CheckSkillList2( 0, 224 ) && !CheckSkillList2( 1, 224 ) )
+            {
+                ChatMessageCanNot();
+                goto deny;
+            }
+        }
+        firstTime = 1;
+    }
+    else if ( chatCmdNew == 16 )
+    {
+        n = CheckHealParty( 1 );
+        if ( n == -2 )
+        {
+            ChatMessageAccept();
+            goto cancel;
+        }
+        if ( n == -1 )
+        {
+            ChatMessageOOM();
+            goto deny;
+        }
+        if ( !n )
+        {
+            ChatMessageCanNot();
+            goto deny;
+        }
+        firstTime = 1;
+    }
+    else if ( chatCmdNew == 18 )
+    {
+        if ( !CheckBuffSkillListNum() && !SearchItemListByBuff() )
+        {
+            ChatMessageCanNot();
+            goto deny;
+        }
+        firstTime = 1;
+    }
+    else if ( chatCmdNew == 17 )
+    {
+        if ( game->inBattle != 1 )
+        {
+            ChatMessageNoBattleModeDeny();
+            goto cancel;
+        }
+        if ( !CheckSkillList2( -2, 224 ) && !CheckItemList2( 7 ) )
+        {
+            ChatMessageCanNot();
+            goto deny;
+        }
+        firstTime = 1;
+    }
+    else if ( chatCmdNew == 19 )
+    {
+        if ( game->area != 2 || ( worldman->GetFieldType() == 4 && game->dungeon == 0 ) )
+        {
+            ChatMessageDisableOcarinaDeny();
+            goto cancel;
+        }
+        if ( !CheckItemList( 0xd0001 ) )
+        {
+            ChatMessageNoOcarinaDeny();
+            goto deny;
+        }
+        if ( ( (ccSpcChar *)bodyPtr )->CheckAction( 0 ) != 1 || bodyPtr->skillID )
+        {
+            ChatMessageEquipNOT( 1 );
+            goto cancel;
+        }
+    }
+    return 1;
+deny:
+    if ( strategyCMD == 3 )
+    {
+        skillMask = 4;
+        selfFlag = 1;
+    }
+    else
+    {
+        skillMask = 0;
+    }
+    chatCmd = -1;
+    chatCmdFlag = -1;
+    return 0;
+cancel:
+    if ( strategy == 3 )
+    {
+        skillMask = 4;
+        selfFlag = 1;
+    }
+    else
+    {
+        skillMask = 0;
+    }
+    chatCmd = -1;
+    chatCmdFlag = 0;
+    return 0;
 }
 #endif
 
