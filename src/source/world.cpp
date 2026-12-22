@@ -1193,20 +1193,64 @@ void WORLD::SetTreeObject( FOBJECT_TABLE *tbl, int loop )
 WORLD::SetTreeObject_B
 ================
 */
-#ifdef NON_MATCHING // 005ad250 SetTreeObject_B__5WORLDFP13FOBJECT_TABLEi
 void WORLD::SetTreeObject_B( FOBJECT_TABLE *tbl, int loop )
 {
-    FOBJECT_INFO_TABLE *ptr;                 // v0
-    int len;                                 // s3
-    int cnt;                                 // fp
-    int y;                                   // s2
-    int x;                                   // s1
-    int j;                                   // s0
-    int i;                                   // sp+176
-    FOBJECT *fp;                             // v0
-    // TODO
+    int i;
+    int j;
+    int x;
+    int y;
+    int cnt = 0;
+    int len;
+    FOBJECT_INFO_TABLE *ptr;
+    FOBJECT *fp;
+
+    for ( i = 0; i < loop; i++ )
+    {
+        len = fieldrand( 3 ) + 3;
+        while ( 1 )
+        {
+            x = fieldrand( 40 - len );
+            y = fieldrand( 39 );
+            if ( !field->CheckMount( x, y, x + len, y + 1 ) && !field->CheckArea( x, y, x + len, y + 1 ) )
+            {
+                break;
+            }
+            if ( ++cnt == 300 )
+            {
+                return;
+            }
+        }
+        field->Flat( x, y, len * 3, 3 );
+        field->Hide( x, y, len, 1 );
+        fp = new FOBJECT;
+        fp->type = 4;
+        fp->idx = fieldrand( 2 );
+        ptr = tbl->p;
+        ptr += fp->idx;
+        fp->SetPosition2( x, y, ptr->w, ptr->h, field, ccs, ptr->clumpname, ptr->anmname );
+        fp->wp[2] = 0.0f;
+        fobj[x][y] = fp;
+        for ( j = 0; j < len - 2; j++ )
+        {
+            fp = new FOBJECT;
+            fp->type = 4;
+            fp->idx = fieldrand( 2 ) + 2;
+            ptr = tbl->p;
+            ptr += fp->idx;
+            fp->SetPosition2( x + j + 1, y, ptr->w, ptr->h, field, ccs, ptr->clumpname, ptr->anmname );
+            fp->wp[2] = 0.0f;
+            fobj[x + j + 1][y] = fp;
+        }
+        fp = new FOBJECT;
+        fp->type = 4;
+        fp->idx = 4;
+        ptr = tbl->p;
+        ptr += fp->idx;
+        fp->SetPosition2( x + len - 1, y, ptr->w, ptr->h, field, ccs, ptr->clumpname, ptr->anmname );
+        fp->wp[2] = 0.0f;
+        fobj[x + len - 1][y] = fp;
+    }
 }
-#endif
 
 /*
 ================
