@@ -114,17 +114,6 @@ static inline void ccBoss05Flash( void )
 
 /*
 ================
-ccBoss05Param
-================
-*/
-// invented name: the parameter block of a boss or one of its brothers
-static inline ccBossParam *ccBoss05Param( ccChar *ch )
-{
-    return (ccBossParam *)ch->personality;
-}
-
-/*
-================
 ccBoss05SetTransparency
 ================
 */
@@ -676,8 +665,8 @@ void ccBoss05::Main()
                 bossCam->CamMain();
             }
         }
-        ccBoss05Param( m_brotherP )->PPcount = ccBoss05Param( this )->PPcount;
-        ccBoss05Param( m_brotherM )->PPcount = ccBoss05Param( this )->PPcount;
+        ccGetBossParam( m_brotherP )->PPcount = ccGetBossParam( this )->PPcount;
+        ccGetBossParam( m_brotherM )->PPcount = ccGetBossParam( this )->PPcount;
         Slave();
         m_slaveHold = 0;
         if ( effSW )
@@ -1829,7 +1818,7 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
                 }
                 if ( ( (ccBossParam *)br->personality )->PPcount >= 0 )
                 {
-                    ccBoss05Param( this )->PPcount = ( (ccBossParam *)br->personality )->PPcount;
+                    ccGetBossParam( this )->PPcount = ( (ccBossParam *)br->personality )->PPcount;
                 }
                 if ( ( (ccBossParam *)br->personality )->PPcount == 300 )
                 {
@@ -1841,17 +1830,17 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
                         p = m_brotherM;
                     }
                     effProtect( p, 0, 2 );
-                    ccBoss05Param( p )->PP = 0;
-                    ccBoss05Param( p )->PPcount = 300;
+                    ccGetBossParam( p )->PP = 0;
+                    ccGetBossParam( p )->PPcount = 300;
                 }
-                ccBoss05Param( this )->PP = br->GetPP();
+                ccGetBossParam( this )->PP = br->GetPP();
                 if ( br == m_brotherP )
                 {
-                    ccBoss05Param( m_brotherM )->PP = br->GetPP();
+                    ccGetBossParam( m_brotherM )->PP = br->GetPP();
                 }
                 else
                 {
-                    ccBoss05Param( m_brotherP )->PP = br->GetPP();
+                    ccGetBossParam( m_brotherP )->PP = br->GetPP();
                 }
             }
             else
@@ -1908,12 +1897,12 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
             m_brotherM->SetBaseParam( ccGetBossParam( 4 ), &param );
             HP = 6000;
             maxHP = 6000;
-            ccBoss05Param( this )->PP = -1;
-            ccBoss05Param( this )->PPcount = 0;
-            ccBoss05Param( m_brotherP )->PP = -1;
-            ccBoss05Param( m_brotherM )->PP = -1;
-            ccBoss05Param( m_brotherP )->PPcount = 0;
-            ccBoss05Param( m_brotherM )->PPcount = 0;
+            ccGetBossParam( this )->PP = -1;
+            ccGetBossParam( this )->PPcount = 0;
+            ccGetBossParam( m_brotherP )->PP = -1;
+            ccGetBossParam( m_brotherM )->PP = -1;
+            ccGetBossParam( m_brotherP )->PPcount = 0;
+            ccGetBossParam( m_brotherM )->PPcount = 0;
             m_brotherP->HP = 6000;
             m_brotherM->HP = 6000;
             m_brotherP->maxHP = 6000;

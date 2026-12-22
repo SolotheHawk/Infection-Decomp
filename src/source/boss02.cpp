@@ -74,17 +74,6 @@ ccBoss02 *ccBoss02::THIS;
 
 /*
 ================
-ccBoss02Param
-================
-*/
-// invented name: the parameter block of a boss
-static inline ccBossParam *ccBoss02Param( ccChar *ch )
-{
-    return (ccBossParam *)ch->personality;
-}
-
-/*
-================
 ccSetBossBlurRot
 ================
 */
@@ -342,7 +331,7 @@ ccBoss02::ccBoss02()
     dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunkAdrsF( "DMY_center01", 0 );
     sceVu0CopyVector( vecCenter, dmy->pos );
     ccTransPosW2P( vecCenterP, vecCenter );
-    bparam = ccBoss02Param( this );
+    bparam = ccGetBossParam( this );
     bdata = ccGetBossParam( 1 );
     ccEntryCmnd( this );
 }

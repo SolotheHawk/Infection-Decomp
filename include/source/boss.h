@@ -358,4 +358,10 @@ static inline void ccCalcOffsetPos( float *p, float *tpos, float tdirc,
     ccTransPosP2W( p, p );
 }
 
+// invented name: a boss's parameters
+static inline ccBossParam *ccGetBossParam( ccChar *ch )
+{
+    return (ccBossParam *)ch->personality;
+}
+
 #endif // BOSS_H
