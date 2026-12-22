@@ -7052,18 +7052,18 @@ void ccBubbleElement::Draw()
 ccFallElementGenerate
 ================
 */
-#ifdef NON_MATCHING // 004fef30 ccFallElementGenerate__FP7ccSkillii MATCH-PENDING: R17, exact only with the u suffix on the first mask, which keeps the compiler from sharing it with the constructor argument's
 ccEffectElement *ccFallElementGenerate( ccSkill *skillPtr, int atr, int level )
 {
     ccEffectElement *eff;
 
-    if ( ( atr & 0xfcu ) == 0x40 )
+    if ( ( atr & 0xfc ) == 0x40 )
     {
         eff = new ccThunderFallElement( skillPtr, level );
     }
     else
     {
-        eff = new ccFallElement( skillPtr, atr & 0xfc, level );
+        atr &= 0xfc;
+        eff = new ccFallElement( skillPtr, atr, level );
     }
     if ( ccEffectElementManager::Instance()->Entry( eff ) == false )
     {
@@ -7072,7 +7072,6 @@ ccEffectElement *ccFallElementGenerate( ccSkill *skillPtr, int atr, int level )
     }
     return eff;
 }
-#endif
 
 /*
 ================
