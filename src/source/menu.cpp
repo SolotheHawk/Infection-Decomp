@@ -342,6 +342,18 @@ static inline void ccSetItemHelp( ccMsgData *m, int ca, int id )
     }
 }
 
+// invented names: the help window's position, and the saved camera type
+static inline void ccSetMsgPos( ccMessage *msg, float x, float y )
+{
+    msg->dx = x;
+    msg->dy = y;
+}
+
+static inline void ccSetCamType( ccSaveData *save, int type )
+{
+    save->camType = type;
+}
+
 static inline void ccRestartMsgFade( ccMessage *m )
 {
     m->kanjiAlpha = -32;
@@ -3278,8 +3290,7 @@ void ccMenuCtrl::ControllerMenu()
         str = ctrlMenuHelp[ml->index];
         ccChangeHelp( ccKanjiStrSeparate( str, 0 ),
                       ccKanjiStrSeparate( str, 1 ) );
-        ccMsg->dx = 39.0f;
-        ccMsg->dy = 444.0f;
+        ccSetMsgPos( ccMsg, 39.0f, 444.0f );
         proccess++;
         break;
     case 2:
@@ -3294,13 +3305,12 @@ void ccMenuCtrl::ControllerMenu()
         else if ( i == saveData->assignPADok )
         {
             ml->index = ml->select;
-            saveData->camType = ml->select;
+            ccSetCamType( saveData, ml->select );
             setCameraCtrlType( ml->select );
             char *str = ctrlMenuHelp[ml->index];
             ccChangeHelp( ccKanjiStrSeparate( str, 0 ),
                           ccKanjiStrSeparate( str, 1 ) );
-            ccMsg->dx = 39.0f;
-            ccMsg->dy = 444.0f;
+            ccSetMsgPos( ccMsg, 39.0f, 444.0f );
         }
         break;
     case 3:
