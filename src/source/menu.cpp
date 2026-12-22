@@ -140,6 +140,23 @@ static inline ccEvMsgData *ccGetEvTable( int n )
     return evMsgTblM1[n];
 }
 
+// invented name: the confirm or cancel button, with its sound, if one was
+// pushed (cancel first)
+static inline int ccPushButton()
+{
+    if ( ccSys->pad[0].push & saveData->assignPADcancel )
+    {
+        ccSeOn( 19 );
+        return saveData->assignPADcancel;
+    }
+    if ( ccSys->pad[0].push & saveData->assignPADok )
+    {
+        ccSeOn( 18 );
+        return saveData->assignPADok;
+    }
+    return 0;
+}
+
 // invented name: the cancel button, with its sound, if it was pushed
 static inline int ccPushCancel()
 {
@@ -250,6 +267,12 @@ static inline int ccCheckPartyInvite( int id )
         }
     }
     return r;
+}
+
+// invented name: a help window of three lines
+static inline void ccOpenList( char *m0, char *m1, char *m2 )
+{
+    ccMsg->OpenInfo( m0, m1, m2, 0, -20, 0 );
 }
 
 static inline void ccRestartMsgFade( ccMessage *m )
@@ -4526,13 +4549,58 @@ void ccMenuCtrl::TimeIdolMenu()
 ccMenuCtrl::FountainMenu
 ================
 */
-#ifdef NON_MATCHING // 00548060 FountainMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 00548060 FountainMenu__10ccMenuCtrlFv OPEN: 5 of 240 words, register/schedule: retail puts cmndTargetFix = 0 in the delay slot of the select test
 void ccMenuCtrl::FountainMenu()
 {
-    int i;                                   // v0
-    char *strH;                              // s2
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    char *strH;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        bgStatus = 1;
+        cmndTargetFix = 1;
+        ccChangeCmndTarget( 0 );
+        strH = fountainMenuHelp[0];
+        ccOpenList( ccKanjiStrSeparate( strH, 0 ),
+                    ccKanjiStrSeparate( strH, 1 ),
+                    ccKanjiStrSeparate( strH, 2 ) );
+        ExtractKanji( dialogDefault );
+        ml->select = 0;
+        proccess++;
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        i = ccPushButton();
+        if ( i == saveData->assignPADok )
+        {
+            ccMsg->Close();
+            ccEvVoiceStop();
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            cmndTargetFix = 0;
+            if ( ml->select == 1 )
+            {
+                CloseMenu();
+            }
+            else
+            {
+                ChangeMenu( 41 );
+            }
+        }
+        else if ( i == saveData->assignPADcancel )
+        {
+            ccMsg->Close();
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            cmndTargetFix = 0;
+            ccEvVoiceStop();
+            CloseMenu();
+        }
+        break;
+    }
 }
 #endif
 
