@@ -4,6 +4,7 @@
 #include "source/evmng.h"
 #include "source/entctrl.h"
 #include "source/calc.h"
+#include "source/menu.h"
 #include "source/ccnavi.h"
 #include "source/player.h"
 #include "source/sndlib.h"
@@ -1985,23 +1986,104 @@ void DUNGEON::CloseDoor( int lvl, int idx )
 }
 #endif
 
+// invented name: the type of an edited dungeon's large room (type 16 and up) at a floor and room number, or 0
+static inline int GetBigRoomType( EDITDUNGEON *edit, int floor, int index )
+{
+    int i;
+
+    if ( !edit )
+    {
+        return 0;
+    }
+    for ( i = 0; i < edit->roomnum; i++ )
+    {
+        if ( edit->roomname[i].type >= 16 && floor == edit->roomname[i].floor && index == edit->roomname[i].index )
+        {
+            return edit->roomname[i].type;
+        }
+    }
+    return 0;
+}
+
 /*
 ================
 DUNGEON::RoomSelect
 ================
 */
-#ifdef NON_MATCHING // 005c95c0 RoomSelect__7DUNGEONFPfii
+#ifdef NON_MATCHING // 005c95c0 RoomSelect__7DUNGEONFPfii OPEN: 3 of 374 words, register/schedule: the store of ccMenu's map status loads ccMenu into v1 and the value into v0; ours the reverse
 void DUNGEON::RoomSelect( float *nxt, int floor, int block )
 {
-    float m[4][4];                           // sp+160
-    // ccSubstSearchResult result;              // sp+232
-    float rot[4];                            // sp+144
-    float lp[4];                             // sp+128
-    float dmy[4];                            // sp+112
-    float p[4];                              // sp+96
-    ccCoord *coord;                          // s3
-    int ret;                                 // v0
-    // TODO
+    ccCoord *coord;
+    int ret;
+    float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    ccSubstSearchResult result( 64 );
+    float dmy[4];
+    float lp[4];
+    float rot[4];
+    float m[4][4];
+
+    roomEnterFlag = 1;
+    mapHideFlag = 2;
+    ccMenu->mapStatus = 3;
+    p[0] = pos[floor][block][0];
+    p[1] = pos[floor][block][1];
+    p[2] = 0.0f;
+    level = floor;
+    sceVu0CopyVector( nxt, p );
+    switch ( isEventArea )
+    {
+    case 71:
+        ret = GetBigRoomType( edit, floor, block );
+        switch ( ret )
+        {
+        case 30:
+            worldman->specialRoom = 0;
+            room[floor][block]->SetTransMatrix( p );
+            room[floor][block]->Animate();
+            coord = (ccCoord *)room[floor][block]->GetSubstAdrsF( "OBJ_user_point", 0 );
+            coord->GetWorldPos( dmy );
+            sceVu0CopyVector( nxt, dmy );
+            return;
+        }
+        break;
+    case 77:
+        ret = GetBigRoomType( edit, floor, block );
+        switch ( ret )
+        {
+        case 31:
+            worldman->specialRoom = 0;
+            room[floor][block]->SetTransMatrix( p );
+            room[floor][block]->Animate();
+            coord = (ccCoord *)room[floor][block]->GetSubstAdrsF( "OBJ_user_point", 0 );
+            coord->GetWorldPos( dmy );
+            sceVu0CopyVector( nxt, dmy );
+            return;
+        }
+        break;
+    }
+    result.num = 0;
+    room[floor][block]->GetSubstAdrs( "OBJ_w_0g10_*", &result );
+    if ( !result.num )
+    {
+        room[floor][block]->GetSubstAdrs( "OBJ_0pae0_*", &result );
+    }
+    if ( !result.num )
+    {
+        return;
+    }
+    coord = (ccCoord *)result.tbl[0].adrs;
+    rot[0] = 0.0f;
+    rot[1] = 0.0f;
+    rot[2] = worldman->dungeon[game->GetDungeon()]->rotate[floor][block];
+    lp[0] = 0.0f;
+    lp[1] = -200.0f;
+    lp[2] = 0.0f;
+    lp[3] = 1.0f;
+    coord->GetWorldPos( p );
+    sceVu0UnitMatrix( m );
+    sceVu0RotMatrix( m, m, rot );
+    sceVu0ApplyMatrix( lp, coord->lwMatrix, lp );
+    sceVu0CopyVector( nxt, lp );
 }
 #endif
 
@@ -2632,25 +2714,6 @@ DUNGEON::GetStartPosition
 void DUNGEON::GetStartPosition( float *p )
 {
     sceVu0CopyVector( p, startpos[0][0] );
-}
-
-// invented name: the type of an edited dungeon's large room (type 16 and up) at a floor and room number, or 0
-static inline int GetBigRoomType( EDITDUNGEON *edit, int floor, int index )
-{
-    int i;
-
-    if ( !edit )
-    {
-        return 0;
-    }
-    for ( i = 0; i < edit->roomnum; i++ )
-    {
-        if ( edit->roomname[i].type >= 16 && floor == edit->roomname[i].floor && index == edit->roomname[i].index )
-        {
-            return edit->roomname[i].type;
-        }
-    }
-    return 0;
 }
 
 /*
