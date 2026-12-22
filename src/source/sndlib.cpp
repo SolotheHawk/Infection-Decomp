@@ -10,11 +10,15 @@
 #include "source/sndtbl.h"
 #include "source/camera.h"
 #include "system/libccs.h"
+#include "source/calc.h"
+#include <math.h>
 
 // the command ccBgmPlay and ccBgmStop leave for the sound thread
 static int bgmWavCmd;
 
 static void ccSndStreamBGM( int );
+static int calcVel( float *pos, SETBL *se );
+static int calcPan( float *pos );
 
 /*
 ================
@@ -369,17 +373,52 @@ void ccSeOnNote( int code, char note )
 ccSeOn3D
 ================
 */
-#ifdef NON_MATCHING // 00179d90 ccSeOn3D__FiPf
 void ccSeOn3D( int code, float *pos )
 {
-    unsigned short cdeg;                     // s2
-    int panpot;                              // s3
-    int velocity;                            // s1
-    SETBL *se;                               // s0
-    sceMSInHsMsg hsMsg;                      // sp+136
-    // TODO
+    SETBL *se;
+    sceMSInHsMsg hsMsg;
+    int velocity;
+    int panpot;
+    unsigned short cdeg;
+
+    se = &seData[code];
+    velocity = calcVel( pos, se );
+    if ( velocity > se->velocity )
+    {
+        velocity = se->velocity;
+    }
+    ccSnd->testVelocity = velocity;
+    if ( velocity >= 0 )
+    {
+        panpot = calcPan( pos );
+        cdeg = panpot & 0xffff;
+        sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+                        (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 );
+        hsMsg.d[0] = 0xf9;
+        hsMsg.d[1] = 1;
+        hsMsg.d[2] = se->ch;
+        hsMsg.d[3] = panpot >> 16;
+        hsMsg.d[4] = 0;
+        sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+        if ( cdeg > 16384 && cdeg < 0xc000 )
+        {
+            hsMsg.d[0] = 0xf9;
+            hsMsg.d[1] = 2;
+            hsMsg.d[2] = se->ch;
+            hsMsg.d[3] = 120;
+            hsMsg.d[4] = 63;
+            sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+        }
+        hsMsg.d[0] = 0xfd;
+        hsMsg.d[1] = 16;
+        hsMsg.d[2] = se->ch;
+        hsMsg.d[3] = se->note;
+        hsMsg.d[4] = 0;
+        hsMsg.d[5] = velocity;
+        hsMsg.d[6] = 0;
+        sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+    }
 }
-#endif
 
 /*
 ================
@@ -422,45 +461,92 @@ int ccSeOn3DLoop( int code, float *pos )
 calcVel
 ================
 */
-#ifdef NON_MATCHING // 0017a370 calcVel__FPfP5SETBL
 static int calcVel( float *pos, SETBL *se )
 {
-    float decay;                             // sp+64
-    float per;                               // sp+64
-    int velocity;                            // v0
-    float z;                                 // $f4
-    float y;                                 // $f3
-    float x;                                 // $f2
-    float dist;                              // sp+64
-    float cpos[4];                           // sp+48
-    // TODO
+    float cpos[4];
+    float dist;
+    float x;
+    float y;
+    float z;
+    int velocity;
+    float per;
+    float decay;
+
+    // retail tests the pointer as a signed word (bgtz)
+    if ( (int)activeCamPtr <= 0 )
+    {
+        return 127;
+    }
+    sceVu0CopyVector( cpos, activeCamPtr->pos );
+    x = pos[0] - cpos[0];
+    y = pos[1] - cpos[1];
+    z = pos[2] - cpos[2];
+    dist = sqrtf( x * x + y * y + z * z );
+    decay = 5500.0f * se->decay / 256.0f;
+    dist = decay - dist;
+    if ( dist < 0.0f )
+    {
+        dist = 0.0f;
+    }
+    per = dist / 10.0f;
+    velocity = se->velocity * per / 100.0f;
+    if ( velocity <= 0 )
+    {
+        velocity = -1;
+    }
+    else if ( velocity > 127 )
+    {
+        velocity = 127;
+    }
+    return velocity;
 }
-#endif
 
 /*
 ================
 calcPan
 ================
 */
-#ifdef NON_MATCHING // 0017a4c0 calcPan__FPf
 static int calcPan( float *pos )
 {
-    int param;                               // v0
-    int panpot;                              // v0
-    float pandeg;                            // sp+96
-    short degCam2;                           // v0
-    float degCam;                            // sp+96
-    unsigned short cdeg;                     // s0
-    float z;                                 // sp+96
-    float y;                                 // sp+96
-    float x;                                 // sp+96
-    short deg2;                              // s0
-    float deg;                               // $f20
-    float viewPos[4];                        // sp+80
-    float cpos[4];                           // sp+64
-    // TODO
+    float cpos[4];
+    float viewPos[4];
+    float deg;
+    short deg2;
+    float x;
+    float y;
+    float z;
+    unsigned short cdeg;
+    float degCam;
+    short degCam2;
+    float pandeg;
+    int panpot;
+    int param;
+
+    // retail tests the pointer as a signed word (bgtz)
+    if ( (int)activeCamPtr <= 0 )
+    {
+        return 0x3f0000;
+    }
+    sceVu0CopyVector( cpos, activeCamPtr->pos );
+    sceVu0CopyVector( viewPos, activeCamPtr->view );
+    y = pos[1] - cpos[1];
+    x = pos[0] - cpos[0];
+    deg = atan2f( y, x );
+    if ( deg == 0.0f && checkCameraType() == 1 )
+    {
+        return 0x3f0000;
+    }
+    deg2 = RAD2DEG( deg );
+    x = viewPos[0] - cpos[0];
+    y = viewPos[1] - cpos[1];
+    degCam = atan2f( y, x );
+    degCam2 = RAD2DEG( degCam );
+    cdeg = deg2 - degCam2;
+    pandeg = DEG2RAD( cdeg );
+    panpot = 63.0f - 63.0f * sinf( pandeg );
+    param = ( panpot << 16 ) + cdeg;
+    return param;
 }
-#endif
 
 /*
 ================
