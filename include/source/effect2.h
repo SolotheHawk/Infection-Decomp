@@ -460,6 +460,9 @@ public:
     ccTornadeElement( ccSkill *skillPtr, int level );
     void _Level4();
     void _Level3();
+    // invented name: makes the next of the tornado's rings in the element of a skill's parameters (retail inlines
+    // it in the levels)
+    void _Rings( ccSkillParam *param, int level );
 
     ccSkill *m_skillPtr;                         // 0x190
     sceVu0FMATRIX m_offsets;                     // 0x1a0

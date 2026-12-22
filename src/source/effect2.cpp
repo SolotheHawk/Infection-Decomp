@@ -50,6 +50,22 @@ static inline void ccSkillElementDamage( ccSkill *skill )
     ccSkillDamage2( skill->creator, skill->target, skill->tPos, skill->tType, skill->acFlag, ID );
 }
 
+// invented name: the skill's damage by an attacker on its target position, when it has no target character
+// (retail inlines it: the tornado's levels)
+static inline void ccSkillPosDamage( ccChar *attacker, ccSkill *skill )
+{
+    int ID = skill->ID;
+
+    ccSkillDamage( attacker, skill->tPos, skill->tType, ID );
+}
+
+// invented name: the tornado's smoke in the element of a skill's parameters (retail inlines it in the
+// tornado's fourth level)
+static inline void ccSkillTornadeSmoke( float *tpos, float *offset, ccSkillParam *param, int level )
+{
+    effSkillTornadeSmoke( tpos, offset, param->type & 0xfc, level );
+}
+
 // invented name: switches an object's fog (retail inlines it, with the switch as its parameter)
 static inline void ccSetObjFogSw( ccObj *obj, int sw )
 {
@@ -5336,94 +5352,295 @@ ccEffectElement *ccFallElementGenerate( ccSkill *skillPtr, int atr, int level )
 ccTornadeElement::ccTornadeElement
 ================
 */
-#ifdef NON_MATCHING // 004ff0d0 __ct__16ccTornadeElementFP7ccSkilli
 ccTornadeElement::ccTornadeElement( ccSkill *skillPtr, int level )
 {
-    int i;                                   // s0
-    float radius;                            // $f21
-    float r;                                 // $f20
-    // TODO
+    float r;
+    float radius;
+    int i;
+
+    m_level = level;
+    m_skillPtr = skillPtr;
+    m_target = skillPtr->target;
+    sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    m_skillType = m_skillPtr->param->type;
+    r = 0.0f;
+    radius = 300.0f;
+    m_index = 0;
+    for ( i = 0; i < 3; i++ )
+    {
+        ccVu0ClearVector( m_offsets[i] );
+        m_offsets[i][0] = radius * cosf( r );
+        m_offsets[i][1] = radius * sinf( r );
+        r += 2.0943952f;
+        if ( r > PI )
+        {
+            r -= 6.2831855f;
+        }
+    }
+    ccVu0ClearVector( m_offsets[3] );
 }
-#endif
 
 /*
 ================
 ccTornadeElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004ff3f0 Main__16ccTornadeElementFv
 void ccTornadeElement::Main()
 {
-    // TODO
+    if ( ccSkillEntryCheck( m_skillPtr ) )
+    {
+        sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+        if ( !ccCheckTarget( m_skillPtr->creator ) )
+        {
+            m_delFlag = 1;
+            return;
+        }
+    }
+    if ( m_level == 3 )
+    {
+        _Level3();
+    }
+    else
+    {
+        _Level4();
+    }
 }
-#endif
+
+/*
+================
+ccTornadeElement::_Rings
+================
+*/
+inline void ccTornadeElement::_Rings( ccSkillParam *param, int level )
+{
+    effSkillTornadeRingsPos( m_tPos, m_offsets[m_index++], param->type & 0xfc, level );
+}
 
 /*
 ================
 ccTornadeElement::_Level3
 ================
 */
-#ifdef NON_MATCHING // 004ff4a0 _Level3__16ccTornadeElementFv
 void ccTornadeElement::_Level3()
 {
-    float p[4];                              // sp+368
-    int sndcode[4];                          // sp+352
-    // float p[4];                              // sp+336 (listed again: an inner block's local of the same name)
-    ccChar *target;                          // s3
-    ccChar *creator;                         // s2
-    int index;                               // s1
-    float tPosP[4];                          // sp+320
-    float tPos[4];                           // sp+304
-    int count;                               // s0
-    int TC9;                                 // s6
-    int TC8;                                 // s7
-    int TC7;                                 // fp
-    int TC6;                                 // sp+256
-    int TC5;                                 // sp+240
-    int TC4;                                 // sp+224
-    int TC3;                                 // sp+208
-    int TC2;                                 // sp+192
-    int TC1;                                 // sp+176
-    int BLUR;                                // sp+160
-    int START_2[4];                          // sp+288
-    int START_1[4];                          // sp+272
-    // TODO
+    int START_1[4] = { 20, 25, 30, 35 };
+    int START_2[4] = { 30, 35, 40, 45 };
+    int BLUR = START_2[0] + 10;
+    int TC1 = START_2[1] + 5;
+    int TC2 = TC1 + 5;
+    int TC3 = TC2 + 5;
+    int TC4 = TC3 + 5;
+    int TC5 = TC4 + 5;
+    int TC6 = TC5 + 5;
+    int TC7 = TC6 + 5;
+    int TC8 = TC7 + 5;
+    int TC9 = TC8 + 5;
+    int count;
+    float tPos[4];
+    float tPosP[4];
+    int index;
+    ccChar *creator;
+    ccChar *target;
+
+    count = m_count++;
+    index = -1;
+    creator = 0;
+    target = 0;
+    if ( ccSkillEntryCheck( m_skillPtr ) )
+    {
+        creator = m_skillPtr->creator;
+        target = m_skillPtr->target;
+    }
+    sceVu0CopyVector( tPos, m_tPos );
+    ccTransPosW2P( tPosP, tPos );
+    if ( count == START_1[0] )
+    {
+        index = 0;
+    }
+    else if ( count == START_1[1] )
+    {
+        index = 1;
+    }
+    else if ( count == START_1[2] )
+    {
+        index = 2;
+    }
+    if ( index >= 0 )
+    {
+        float p[4];
+
+        effSkillTornadeSmoke( m_tPos, m_offsets[index], m_skillType & 0xfc, m_level );
+        sceVu0AddVector( p, tPos, m_offsets[m_index] );
+        effSummonRingElement( p, m_dirc, 195 );
+    }
+    index = -1;
+    if ( count == START_2[0] )
+    {
+        index = 0;
+    }
+    else if ( count == START_2[1] )
+    {
+        index = 1;
+    }
+    else if ( count == START_2[2] )
+    {
+        index = 2;
+    }
+    if ( index >= 0 )
+    {
+        int sndcode[4] = { 58, 59, 60, 61 };
+        float p[4];
+
+        ccTransPosW2P( p, m_tPos );
+        sceVu0AddVector( p, p, m_offsets[m_index] );
+        ccTransPosP2W( p, p );
+        ccSeOn3D( sndcode[m_level - 1], p );
+        _Rings( m_skillPtr->param, 2 );
+    }
+    if ( count == TC1 || count == TC2 || count == TC3 || count == TC4 || count == TC5 || count == TC6 || count == TC7 || count == TC8 || count == TC9 )
+    {
+        if ( ccSkillEntryCheck( m_skillPtr ) )
+        {
+            if ( target && ccCheckTarget( target ) )
+            {
+                ccSkillDamage( creator, target, m_skillPtr );
+            }
+            else
+            {
+                ccSkillPosDamage( creator, m_skillPtr );
+            }
+        }
+    }
+    else if ( count > TC9 )
+    {
+        m_delFlag = 1;
+    }
+    if ( count == BLUR && checkCameraShakeRange( m_tPos ) )
+    {
+        ccMenu->menuNoiz->SetNoizBs( 20 );
+        cameraShake( 2, 2, 20, 2 );
+    }
 }
-#endif
 
 /*
 ================
 ccTornadeElement::_Level4
 ================
 */
-#ifdef NON_MATCHING // 004ff8b0 _Level4__16ccTornadeElementFv
 void ccTornadeElement::_Level4()
 {
-    float p[4];                              // sp+368
-    int sndcode[4];                          // sp+352
-    int level;                               // s5
-    // float p[4];                              // sp+336 (listed again: an inner block's local of the same name)
-    ccChar *creator;                         // v0
-    ccChar *target;                          // v0
-    int index;                               // s1
-    float tPosP[4];                          // sp+320
-    float tPos[4];                           // sp+304
-    int count;                               // s0
-    int TC9;                                 // s6
-    int TC8;                                 // s7
-    int TC7;                                 // fp
-    int TC6;                                 // sp+256
-    int TC5;                                 // sp+240
-    int TC4;                                 // sp+224
-    int TC3;                                 // sp+208
-    int TC2;                                 // sp+192
-    int TC1;                                 // sp+176
-    int BLUR;                                // sp+160
-    int START_2[4];                          // sp+288
-    int START_1[4];                          // sp+272
-    // TODO
+    int level;
+    int START_1[4] = { 20, 25, 30, 35 };
+    int START_2[4] = { 30, 35, 40, 45 };
+    int BLUR = START_2[0] + 10;
+    int TC1 = START_2[3] + 5;
+    int TC2 = TC1 + 5;
+    int TC3 = TC2 + 5;
+    int TC4 = TC3 + 5;
+    int TC5 = TC4 + 5;
+    int TC6 = TC5 + 5;
+    int TC7 = TC6 + 5;
+    int TC8 = TC7 + 5;
+    int TC9 = TC8 + 5;
+    int count;
+    float tPos[4];
+    float tPosP[4];
+    int index;
+    ccChar *target;
+    ccChar *creator;
+
+    count = m_count++;
+    index = -1;
+    target = 0;
+    creator = 0;
+    if ( ccSkillEntryCheck( m_skillPtr ) )
+    {
+        target = m_skillPtr->target;
+        creator = m_skillPtr->creator;
+    }
+    sceVu0CopyVector( tPos, m_tPos );
+    ccTransPosW2P( tPosP, tPos );
+    if ( count == START_1[0] )
+    {
+        index = 0;
+    }
+    else if ( count == START_1[1] )
+    {
+        index = 1;
+    }
+    else if ( count == START_1[2] )
+    {
+        index = 2;
+    }
+    else if ( count == START_1[3] )
+    {
+        index = 3;
+    }
+    if ( index == 3 )
+    {
+        float p[4];
+
+        ccSkillTornadeSmoke( m_tPos, m_offsets[index], m_skillPtr->param, 3 );
+        sceVu0AddVector( p, tPos, m_offsets[m_index] );
+        effSummonRingElement( p, m_dirc, 195 );
+    }
+    index = -1;
+    if ( count == START_2[0] )
+    {
+        index = 0;
+    }
+    else if ( count == START_2[1] )
+    {
+        index = 1;
+    }
+    else if ( count == START_2[2] )
+    {
+        index = 2;
+    }
+    else if ( count == START_2[3] )
+    {
+        index = 3;
+    }
+    if ( index >= 0 )
+    {
+        level = 2;
+        int sndcode[4] = { 58, 59, 60, 61 };
+        float p[4];
+
+        if ( index == 3 )
+        {
+            level = 4;
+        }
+        ccTransPosW2P( p, m_tPos );
+        sceVu0AddVector( p, p, m_offsets[m_index] );
+        ccTransPosP2W( p, p );
+        ccSeOn3D( sndcode[level - 1], p );
+        _Rings( m_skillPtr->param, level );
+    }
+    if ( count == TC1 || count == TC2 || count == TC3 || count == TC4 || count == TC5 || count == TC6 || count == TC7 || count == TC8 || count == TC9 )
+    {
+        if ( ccSkillEntryCheck( m_skillPtr ) )
+        {
+            if ( target && ccCheckTarget( target ) )
+            {
+                ccSkillDamage( creator, target, m_skillPtr );
+            }
+            else
+            {
+                ccSkillPosDamage( creator, m_skillPtr );
+            }
+        }
+    }
+    else if ( count > TC9 )
+    {
+        m_delFlag = 1;
+    }
+    if ( count == BLUR && checkCameraShakeRange( m_tPos ) )
+    {
+        ccMenu->menuNoiz->SetNoizBs( 20 );
+        cameraShake( 0, 2, 20, 2 );
+    }
 }
-#endif
 
 /*
 ================
@@ -5609,7 +5826,6 @@ ccEffectElement *ccUpheavalElementGenerate( ccSkill *skillPtr, int level )
 ccSkillTornadeElementsGenerate
 ================
 */
-#ifdef NON_MATCHING // 00500bd0 ccSkillTornadeElementsGenerate__FP7ccSkilli
 ccEffectElement *ccSkillTornadeElementsGenerate( ccSkill *skillPtr, int level )
 {
     ccEffectElement *eff;
@@ -5622,7 +5838,6 @@ ccEffectElement *ccSkillTornadeElementsGenerate( ccSkill *skillPtr, int level )
     }
     return eff;
 }
-#endif
 
 /*
 ================
