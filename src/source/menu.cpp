@@ -5321,15 +5321,96 @@ void ccMenuCtrl::SoundMenu()
 ccMenuCtrl::SoundMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0053fbc0 SoundMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::SoundMenuDisp()
 {
-    float n1;                                // sp+64
-    float n0;                                // sp+64
-    ccMenuList *ml;                          // s0
-    // TODO
+    float n1;
+    float n0;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    menuWindow->SetType( 1 );
+    SetSpriteColor( menuWindow, 7 );
+    menuWindow->SetAlpha( alpha );
+    n0 = 152.0f;
+    n1 = 96.0f;
+    menuWindow->SetPos( n0, n1 );
+    menuWindow->DispSquare( 12, 10, ccListTitle( ml ) );
+    n0 += 14.0f;
+    menuKanji->Extract( soundMenuStr );
+    menuKanji->SetClm( 16, 0, 0, 1 );
+    SetSpriteColor( menuKanji, 7 );
+    menuKanji->SetAlpha( alpha );
+    n1 += 20.0f;
+    menuWindow->SetPos( 12.0f + n0, 16.0f + n1 );
+    menuWindow->DispSlideBar( 8, temp[0], 32 );
+    menuKanji->SetPos( n0, n1 );
+    if ( ml->select == 0 )
+    {
+        menuWindow->DispSelectCursol( n0 - 14.0f, n1, 12, ml->select, alpha,
+                                      3 );
+    }
+    menuKanji->MakePacket( 0, 1 );
+    n1 += 50.0f;
+    menuWindow->SetPos( 12.0f + n0, 16.0f + n1 );
+    menuWindow->DispSlideBar( 8, temp[1], 32 );
+    menuKanji->SetPos( n0, n1 );
+    if ( ml->select == 1 )
+    {
+        menuWindow->DispSelectCursol( n0 - 14.0f, n1, 12, ml->select, alpha,
+                                      3 );
+    }
+    menuKanji->MakePacket( 1, 1 );
+    n1 += 50.0f;
+    menuWindow->SetPos( 12.0f + n0, 16.0f + n1 );
+    menuWindow->DispSlideBar( 8, temp[2], 32 );
+    menuKanji->SetPos( n0, n1 );
+    if ( ml->select == 2 )
+    {
+        menuWindow->DispSelectCursol( n0 - 14.0f, n1, 12, ml->select, alpha,
+                                      3 );
+    }
+    menuKanji->MakePacket( 2, 1 );
+    n1 += 48.0f;
+    menuKanji->SetPos( n0, n1 );
+    SetSpriteColor( menuKanji, 7 );
+    menuKanji->SetAlpha( alpha );
+    menuKanji->MakePacket( 3, 1 );
+    if ( saveData->output == 0 )
+    {
+        SetSpriteColor( menuKanji, 6 );
+        if ( ml->select == 3 )
+        {
+            menuWindow->DispSelectCursol( 12.0f + n0 - 14.0f, 16.0f + n1, 4,
+                                          ml->select + saveData->output,
+                                          alpha, 3 );
+        }
+    }
+    else
+    {
+        SetSpriteColor( menuKanji, 7 );
+    }
+    menuKanji->SetAlpha( alpha );
+    menuKanji->SetPos( 12.0f + n0, 16.0f + n1 );
+    menuKanji->MakePacket( 4, 1 );
+    if ( saveData->output == 1 )
+    {
+        SetSpriteColor( menuKanji, 6 );
+        if ( ml->select == 3 )
+        {
+            menuWindow->DispSelectCursol( 72.0f + ( 12.0f + n0 ) - 14.0f,
+                                          16.0f + n1, 4,
+                                          ml->select + saveData->output,
+                                          alpha, 3 );
+        }
+    }
+    else
+    {
+        SetSpriteColor( menuKanji, 7 );
+    }
+    menuKanji->SetAlpha( alpha );
+    menuKanji->SetPos( 72.0f + ( 12.0f + n0 ), 16.0f + n1 );
+    menuKanji->MakePacket( 5, 1 );
 }
-#endif
 
 /*
 ================
