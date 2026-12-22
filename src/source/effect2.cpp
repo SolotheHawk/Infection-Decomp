@@ -41,6 +41,14 @@ static inline ccObj *ccGetAnmObj( ccAnm *anm, char const *name )
     return (ccObj *)anm->GetSubstAdrsF( name, 0 );
 }
 
+// invented name: the skill's damage on its target position (retail inlines it)
+static inline void ccSkillElementDamage( ccSkill *skill )
+{
+    int ID = skill->ID;
+
+    ccSkillDamage2( skill->creator, skill->target, skill->tPos, skill->tType, skill->acFlag, ID );
+}
+
 // invented name: switches an object's fog (retail inlines it, with the switch as its parameter)
 static inline void ccSetObjFogSw( ccObj *obj, int sw )
 {
@@ -1297,18 +1305,39 @@ void ccSummonsSystemElement::Main()
 ccDarkUpheavalMngrElement::ccDarkUpheavalMngrElement
 ================
 */
-#ifdef NON_MATCHING // 004ed980 __ct__25ccDarkUpheavalMngrElementFP7ccSkilli
 ccDarkUpheavalMngrElement::ccDarkUpheavalMngrElement( ccSkill *skillPtr, int level )
 {
-    float epP[4];                            // sp+128
-    float ep[4];                             // sp+112
-    float tposP[4];                          // sp+96
-    float tpos[4];                           // sp+80
-    ccEffectElement *elm;                    // v0
-    int attr;                                // v0
-    // TODO
+    int attr;
+    ccEffectElement *elm = 0; // the debug info records it; nothing reads it
+    float tpos[4];
+    float tposP[4];
+    float ep[4];
+    float epP[4];
+
+    m_skillPtr = skillPtr;
+    m_level = level;
+    m_target = skillPtr->target;
+    attr = skillPtr->param->type & 0xfc;
+    m_attr = attr;
+    sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    sceVu0CopyVector( tpos, skillPtr->tPos );
+    ccTransPosW2P( tposP, tpos );
+    sceVu0CopyVector( epP, tposP );
+    epP[2] -= 500.0f;
+    ccTransPosP2W( ep, epP );
+    if ( ccHitCheckLM2( tpos, ep, 0x20000000 ) != -1.0f )
+    {
+        sceVu0CopyVector( m_pos, ep );
+        sceVu0CopyVector( m_sp, ep );
+        sceVu0CopyVector( m_ep, ep );
+    }
+    else
+    {
+        sceVu0CopyVector( m_pos, tpos );
+        sceVu0CopyVector( m_sp, tpos );
+        sceVu0CopyVector( m_ep, tpos );
+    }
 }
-#endif
 
 /*
 ================
@@ -1324,34 +1353,106 @@ ccDarkUpheavalMngrElement::~ccDarkUpheavalMngrElement()
 ccDarkUpheavalMngrElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004edce0 Main__25ccDarkUpheavalMngrElementFv
 void ccDarkUpheavalMngrElement::Main()
 {
-    int s;                                   // v0
-    int level;                               // s1
-    int count;                               // s0
-    // TODO
+    int count;
+    int level;
+    int s;
+
+    if ( ccSkillEntryCheck( m_skillPtr ) )
+    {
+        sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    }
+    count = m_count++;
+    level = m_level;
+    if ( count == 0 )
+    {
+        ccSeOn3DNote( 0xbf, m_pos, 0x48 );
+    }
+    if ( count == 20 || count == 22 || count == 24 || count == 26 )
+    {
+        s = ( count - 20 ) / 2 + 1;
+        _Entry( s );
+    }
+    if ( count == 40 || count == 42 || count == 44 || count == 46 )
+    {
+        s = ( count - 40 ) / 2 + 5;
+        _Entry( s );
+    }
+    if ( count == 60 || count == 62 || count == 64 || count == 66 )
+    {
+        s = ( count - 60 ) / 2 + 9;
+        _Entry( s );
+    }
+    if ( level == 4 && ( count == 80 || count == 82 || count == 84 || count == 86 ) )
+    {
+        s = ( count - 80 ) / 2 + 13;
+        _Entry( s );
+    }
+    if ( count == 80 || count == 100 || count == 120 || ( level == 4 && count == 140 ) )
+    {
+        if ( ccSkillEntryCheck( m_skillPtr ) )
+        {
+            ccSkillElementDamage( m_skillPtr );
+        }
+        ccSeOn3DNote( 0xab, m_tPos, 0x38 );
+    }
+    if ( ( level == 3 && count == 126 ) || ( level == 4 && count == 146 ) )
+    {
+        m_delFlag = 1;
+    }
 }
-#endif
 
 /*
 ================
 ccDarkUpheavalMngrElement::_Entry
 ================
 */
-#ifdef NON_MATCHING // 004edfa0 _Entry__25ccDarkUpheavalMngrElementFi
 ccEffectElement *ccDarkUpheavalMngrElement::_Entry( int s )
 {
-    short pillarDegTbl[16];                  // sp+112
-    int sc;                                  // v0
-    float rr[4];                             // sp+96
-    float pp[4];                             // sp+80
-    float r;                                 // $f21
-    float d;                                 // $f20
-    ccEffectElement *elm;                    // v0
-    // TODO
+    ccEffectElement *elm;
+    float d;
+    float r;
+    float pp[4];
+    float rr[4];
+    int sc = 0; // the debug info records it; nothing reads it
+    short pillarDegTbl[16] = { 0x0000, (short)0x8000, 0x4000, (short)0xc000, 0x6000, (short)0xe000, 0x2000, (short)0xa000, (short)0xc000, 0x4000, 0x0000, (short)0x8000, 0x2000, (short)0xa000, 0x6000, (short)0xe000 };
+
+    elm = new ccDarkHandElement;
+    elm->m_life = 80;
+    if ( s < 5 )
+    {
+        r = 150.0f;
+    }
+    else if ( s < 9 )
+    {
+        r = 200.0f;
+    }
+    else if ( s < 13 )
+    {
+        r = 300.0f;
+    }
+    else
+    {
+        r = 400.0f;
+    }
+    d = DEG2RAD( pillarDegTbl[s - 1] );
+    sceVu0CopyVector( pp, m_pos );
+    pp[0] += r * cosf( d );
+    pp[1] += r * sinf( d );
+    sceVu0CopyVector( elm->m_pos, pp );
+    sceVu0CopyVector( elm->m_sp, pp );
+    ccVu0ZeroVector( rr );
+    rr[2] = DEG2RAD( (short)( RAD2DEG( d ) + 32767 + 16385 ) );
+    sceVu0CopyVector( elm->m_dirc, rr );
+    elm->SetScale( 1.0f + fabs( ccRandF( 1.5f ) ) );
+    if ( ccEffectElementManager::Instance()->Entry( elm ) == false )
+    {
+        delete elm;
+        elm = 0;
+    }
+    return elm;
 }
-#endif
 
 /*
 ================
@@ -1674,64 +1775,195 @@ ccSoilUpheavalMngrElement::~ccSoilUpheavalMngrElement()
 ccSoilUpheavalMngrElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004f0d30 Main__25ccSoilUpheavalMngrElementFv
 void ccSoilUpheavalMngrElement::Main()
 {
-    // TODO
+    if ( ccSkillEntryCheck( m_skillPtr ) )
+    {
+        sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    }
+    if ( m_level == 3 )
+    {
+        _Level3();
+    }
+    else
+    {
+        _Level4();
+    }
 }
-#endif
 
 /*
 ================
 ccSoilUpheavalMngrElement::_Level3
 ================
 */
-#ifdef NON_MATCHING // 004f0db0 _Level3__25ccSoilUpheavalMngrElementFv
 void ccSoilUpheavalMngrElement::_Level3()
 {
-    ccEffectElement *elm;                    // v0
-    // ccEffectElement *elm;                    // v0 (listed again: an inner block's local of the same name)
-    // ccEffectElement *elm;                    // v0 (listed again: an inner block's local of the same name)
-    int s;                                   // v0
-    int count;                               // s0
-    int level;                               // v0
-    // TODO
+    int level;
+    int count;
+    int s;
+
+    level = m_level; // the debug info records it; nothing reads it
+    count = m_count++;
+    if ( count == 35 || count == 37 || count == 39 || count == 41 )
+    {
+        ccEffectElement *elm;
+
+        s = ( count - 35 ) / 2 + 1;
+        elm = _Entry( s );
+        if ( elm )
+        {
+            elm->SetScale( 2.0f );
+        }
+    }
+    else if ( count == 55 || count == 57 || count == 59 || count == 61 )
+    {
+        ccEffectElement *elm;
+
+        s = ( count - 55 ) / 2 + 5;
+        elm = _Entry( s );
+        if ( elm )
+        {
+            elm->SetScale( 2.0f );
+        }
+    }
+    else if ( count == 75 || count == 77 || count == 79 || count == 81 )
+    {
+        ccEffectElement *elm;
+
+        s = ( count - 75 ) / 2 + 9;
+        elm = _Entry( s );
+        if ( elm )
+        {
+            elm->SetScale( 2.0f );
+        }
+    }
+    if ( count == 49 || count == 69 || count == 89 )
+    {
+        if ( ccSkillEntryCheck( m_skillPtr ) )
+        {
+            ccSkillElementDamage( m_skillPtr );
+        }
+        ccSeOn3DNote( 0x38, m_tPos, 0x43 );
+        if ( checkCameraShakeRange( m_tPos ) )
+        {
+            cameraShake( 0, 2, 10, 0 );
+        }
+    }
+    else if ( count == 111 )
+    {
+        m_delFlag = 1;
+    }
 }
-#endif
 
 /*
 ================
 ccSoilUpheavalMngrElement::_Level4
 ================
 */
-#ifdef NON_MATCHING // 004f1000 _Level4__25ccSoilUpheavalMngrElementFv
 void ccSoilUpheavalMngrElement::_Level4()
 {
-    int s;                                   // v0
-    int count;                               // s0
-    int level;                               // v0
-    // TODO
+    int level;
+    int count;
+    int s;
+
+    level = m_level; // the debug info records it; nothing reads it
+    count = m_count++;
+    if ( count == 35 || count == 37 || count == 39 || count == 41 )
+    {
+        s = ( count - 35 ) / 2 + 1;
+        _Entry( s );
+    }
+    else if ( count == 55 || count == 57 || count == 59 || count == 61 )
+    {
+        s = ( count - 55 ) / 2 + 5;
+        _Entry( s );
+    }
+    else if ( count == 75 || count == 77 || count == 79 || count == 81 )
+    {
+        s = ( count - 75 ) / 2 + 9;
+        _Entry( s );
+    }
+    else if ( count == 95 || count == 97 || count == 99 || count == 101 )
+    {
+        s = ( count - 95 ) / 2 + 13;
+        _Entry( s );
+    }
+    if ( count == 49 || count == 69 || count == 89 || count == 109 )
+    {
+        if ( ccSkillEntryCheck( m_skillPtr ) )
+        {
+            ccSkillElementDamage( m_skillPtr );
+        }
+        ccSeOn3DNote( 0x38, m_tPos, 0x43 );
+        if ( checkCameraShakeRange( m_tPos ) )
+        {
+            cameraShake( 0, 2, 10, 0 );
+        }
+    }
+    else if ( count == 131 )
+    {
+        m_delFlag = 1;
+    }
 }
-#endif
 
 /*
 ================
 ccSoilUpheavalMngrElement::_Entry
 ================
 */
-#ifdef NON_MATCHING // 004f1280 _Entry__25ccSoilUpheavalMngrElementFi
 ccEffectElement *ccSoilUpheavalMngrElement::_Entry( int s )
 {
-    short pillarDegTbl[16];                  // sp+112
-    float rr[4];                             // sp+96
-    float pp[4];                             // sp+80
-    float sc;                                // $f22
-    float r;                                 // $f21
-    float d;                                 // $f20
-    ccEffectElement *eff;                    // v0
-    // TODO
+    ccEffectElement *eff;
+    float d;
+    float r;
+    float sc;
+    float pp[4];
+    float rr[4];
+    short pillarDegTbl[16] = { 0x0000, (short)0x8000, 0x4000, (short)0xc000, 0x6000, (short)0xe000, 0x2000, (short)0xa000, (short)0xc000, 0x4000, 0x0000, (short)0x8000, 0x2000, (short)0xa000, 0x6000, (short)0xe000 };
+
+    eff = new ccSoilUpheavalElement( -1 );
+    if ( eff )
+    {
+        eff->m_life = 80;
+        if ( s < 5 )
+        {
+            r = 250.0f;
+            sc = 1.0f;
+        }
+        else if ( s < 9 )
+        {
+            r = 300.0f;
+            sc = 2.0f;
+        }
+        else if ( s < 13 )
+        {
+            r = 400.0f;
+            sc = 3.0f;
+        }
+        else
+        {
+            r = 500.0f;
+            sc = 3.5f;
+        }
+        d = DEG2RAD( pillarDegTbl[s - 1] );
+        ccTransPosW2P( pp, m_sp );
+        pp[0] += r * cosf( d );
+        pp[1] += r * sinf( d );
+        ccTransPosP2W( pp, pp );
+        sceVu0CopyVector( eff->m_pos, pp );
+        sceVu0CopyVector( eff->m_sp, pp );
+        eff->SetScale( sc );
+        ccVu0ZeroVector( rr );
+        rr[2] = DEG2RAD( (short)( RAD2DEG( d ) + 32767 + 16385 ) );
+        sceVu0CopyVector( eff->m_dirc, rr );
+        if ( ccEffectElementManager::Instance()->Entry( eff ) == false )
+        {
+            delete eff;
+            eff = 0;
+        }
+    }
+    return eff;
 }
-#endif
 
 /*
 ================
@@ -2453,8 +2685,8 @@ ccMagicCircleElement::Draw
 #ifdef NON_MATCHING // 004f87d0 Draw__20ccMagicCircleElementFv
 void ccMagicCircleElement::Draw()
 {
-    float t;
     float s;
+    float t;
     ccClump *cmp;
 
     cmp = m_cmpCircle;
@@ -2468,18 +2700,18 @@ void ccMagicCircleElement::Draw()
         {
             if ( s >= m_scaleLimit )
             {
+                s = m_scaleLimit;
                 m_scaleSpd = 0.0f;
                 m_status[1]++;
-                s = m_scaleLimit;
             }
         }
         else if ( s <= m_scaleLimit )
         {
+            s = m_scaleLimit;
             m_scaleSpd = 0.0f;
             m_status[1]++;
-            s = m_scaleLimit;
         }
-        m_scale[0] = m_scale[1] = m_scale[2] = s;
+        SetScale( s );
     }
     if ( m_fadeSpd != 0.0f )
     {
@@ -2488,16 +2720,16 @@ void ccMagicCircleElement::Draw()
         {
             if ( t >= m_fadeLimit )
             {
+                t = m_fadeLimit;
                 m_fadeSpd = 0.0f;
                 m_status[0]++;
-                t = m_fadeLimit;
             }
         }
         else if ( t <= m_fadeLimit )
         {
+            t = m_fadeLimit;
             m_fadeSpd = 0.0f;
             m_status[0]++;
-            t = m_fadeLimit;
         }
         m_transparency = t;
     }
