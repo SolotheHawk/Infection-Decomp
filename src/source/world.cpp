@@ -843,20 +843,19 @@ static inline void SetClumpColor( ccStream *ccs, char *name, float *ambient,
 WORLD::Init
 ================
 */
-#ifdef NON_MATCHING // 005a4cd0 Init__5WORLDFv OPEN: 1763 of 1886 words, register/schedule, size differs: float-constant load order at ccView::SetFrame and the two SetFog calls, and a nop retail has at two places
 void WORLD::Init()
 {
     float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float pos[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    int i;
+    int j;
     ccTexChunk *texc;
     ccDistantLight *light;
     unsigned int fogcolor;
-    int b;
-    int g;
     int r;
+    int g;
+    int b;
     ccObj *obj;
-    int j;
-    int i;
 
     texChunk = 0;
     fireNum = 0;
@@ -1154,7 +1153,6 @@ void WORLD::Init()
         mirageWall = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -1762,7 +1760,6 @@ void WORLD::DrawMesh()
 WORLD::DrawRain
 ================
 */
-#ifdef NON_MATCHING // 005a8860 DrawRain__5WORLDFv OPEN: 101 of 440 words, register/schedule: order of the EntryFlash float arguments (retail loads 512.0f before copying 0.0f to the second argument) and one nop
 void WORLD::DrawRain()
 {
     static int tcnt = fieldrand( 60 ) + 60;
@@ -1877,7 +1874,6 @@ void WORLD::DrawRain()
         }
     }
 }
-#endif
 
 /*
 ================

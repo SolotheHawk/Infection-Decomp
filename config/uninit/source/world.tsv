@@ -1,0 +1,4 @@
+# source/world.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+DrawRain__5WORLDFv	15
+Init__5WORLDFv	7,8,9,10,11,12,13,14
