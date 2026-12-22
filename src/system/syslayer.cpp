@@ -30,6 +30,7 @@
     ( (unsigned long)( prim ) | ( (unsigned long)( iip ) << 3 ) | ( (unsigned long)( tme ) << 4 ) \
         | ( (unsigned long)( fge ) << 5 ) | ( (unsigned long)( abe ) << 6 ) | ( (unsigned long)( aa1 ) << 7 ) \
         | ( (unsigned long)( fst ) << 8 ) | ( (unsigned long)( ctxt ) << 9 ) | ( (unsigned long)( fix ) << 10 ) )
+#define SCE_GS_SET_UV( u, v ) ( (unsigned long)( u ) | ( (unsigned long)( v ) << 16 ) )
 #define SCE_GS_SET_XYZ( x, y, z ) \
     ( (unsigned long)( x ) | ( (unsigned long)( y ) << 16 ) | ( (unsigned long)( z ) << 32 ) )
 
@@ -125,45 +126,6 @@ void ccRasterNoize::SetNoize( int max )
 
 /*
 ================
-ccRasterNoize::MakePacket
-================
-*/
-#ifdef NON_MATCHING // 001063d0 MakePacket__13ccRasterNoizeFv
-void ccRasterNoize::MakePacket()
-{
-    int i;                                   // s0
-    int w;                                   // v1
-    int spos[4];                             // sp+176
-    int wpos[4];                             // sp+160
-    packet_p0 *pk0;                          // v0
-    unsigned int sizel0;                     // s1
-    unsigned int size1;                      // a0
-    unsigned int size0;                      // s0
-    // TODO
-}
-#endif
-
-/*
-================
-ccBufferReverce::ccBufferReverce
-================
-*/
-ccBufferReverce::ccBufferReverce()
-{
-    Init();
-}
-
-/*
-================
-ccBufferReverce::Init
-================
-*/
-void ccBufferReverce::Init()
-{
-}
-
-/*
-================
 ccDrawPacket::GetCheckWork
 ================
 */
@@ -172,7 +134,6 @@ inline void *ccDrawPacket::GetCheckWork( int size, ccDrawPacketTag * &grpRoot, i
 {
     ccDrawPacketTag *tag;
     unsigned char *adrs;
-    int rest;
 
     if ( !csize1 || csize1 < size )
     {
@@ -181,23 +142,24 @@ inline void *ccDrawPacket::GetCheckWork( int size, ccDrawPacketTag * &grpRoot, i
     if ( checkRoot != &grpRoot )
     {
         tag = (ccDrawPacketTag *)checkAdrs;
-        rest = csize1 - size;
-        size += sizeof( ccDrawPacketTag );
+        int need = size + sizeof( ccDrawPacketTag );
+
         csize1 += sizeof( ccDrawPacketTag );
-        adrs = checkAdrs + size;
+        adrs = checkAdrs + need;
         checkTag->size = checkAdrs - (unsigned char *)checkTag;
         tag->size = csize1;
+        csize1 -= need;
         tag->grpRootPtr = &grpRoot;
         tag->next = grpRoot;
         grpRoot = tag;
-        if ( rest <= sizeof( ccDrawPacketTag ) * 2 )
+        if ( (unsigned int)csize1 <= sizeof( ccDrawPacketTag ) * 2 )
         {
             checkSize = 0;
         }
         else
         {
             checkAdrs = adrs;
-            checkSize = rest - sizeof( ccDrawPacketTag );
+            checkSize = csize1 - sizeof( ccDrawPacketTag );
             checkRoot = &grpRoot;
             checkTag = tag;
         }
@@ -271,6 +233,15 @@ static inline void ccLinkPacketAfter( _sceDmaTag *tag, _sceDmaTag *headTag, _sce
     tag->next = headTag;
 }
 
+// invented name: ccView::GetWindowPos as retail expands it here; the body belongs in sysview.h
+static inline void ccViewWindowPos( ccView *view, int *pos )
+{
+    pos[0] = view->scissor.SCAX0 << 4;
+    pos[1] = view->scissor.SCAY0 << 4;
+    pos[2] = ( view->scissor.SCAX1 + 1 ) << 4;
+    pos[3] = ( view->scissor.SCAY1 + 1 ) << 4;
+}
+
 // invented name: ccView::GetScreenClip( int * ) as retail expands it here; the body belongs in sysview.h
 static inline void ccViewScreenClip( ccView *view, int *pos )
 {
@@ -281,6 +252,134 @@ static inline void ccViewScreenClip( ccView *view, int *pos )
     vec[2] = view->bboxClipMax[0];
     vec[3] = view->bboxClipMax[1];
     sceVu0FTOI4Vector( pos, vec );
+}
+
+/*
+================
+ccRasterNoize::MakePacket
+================
+*/
+#ifdef NON_MATCHING // 001063d0 MakePacket__13ccRasterNoizeFv OPEN: 204 of 290 words, register: schedule and allocation of the packet constants and loop counters; retail keeps size1 apart (census)
+void ccRasterNoize::MakePacket()
+{
+    struct packet_line0
+    {
+        sceGsUv uv0;
+        unsigned long uv0Adrs;
+        sceGsXyz xyz0;
+        unsigned long xyz0Adrs;
+        sceGsUv uv1;
+        unsigned long uv1Adrs;
+        sceGsXyz xyz1;
+        unsigned long xyz1Adrs;
+    };
+    struct packet_g0
+    {
+        sceGsZbuf zbuf;
+        unsigned long zbufAdrs;
+        sceGsTest test;
+        unsigned long testAdrs;
+        sceGsTex0 tex0;
+        unsigned long tex0Adrs;
+        sceGsTex1 tex1;
+        unsigned long tex1Adrs;
+        sceGsClamp clamp;
+        unsigned long clampAdrs;
+        sceGsTexflush texflush;
+        unsigned long texflushAdrs;
+        sceGsRgbaq rgbaq;
+        unsigned long rgbaqAdrs;
+        packet_line0 line[0];
+    };
+    struct packet_v0
+    {
+        unsigned long gtag0[2];
+        packet_g0 g0;
+    };
+    struct packet_p0
+    {
+        _sceDmaTag dtag0;
+        packet_v0 v0;
+    };
+    int i;
+    int w;
+    int wpos[4];
+    int spos[4];
+    packet_p0 *pk0;
+    unsigned int sizel0;
+    unsigned int size1;
+    unsigned int size0;
+
+    sizel0 = h * sizeof( packet_line0 );
+    size0 = sizel0 + sizeof( packet_p0 );
+    size1 = h * 32 + 80;
+    pk0 = (packet_p0 *)ccDrawPacket::GetCheckWork( size0 + size1, layer->packetCtrl.useGrp->grpRoot,
+                                                   ccDrawPacket::checkSize );
+    if ( pk0 )
+    {
+        ccViewWindowPos( layer->view, wpos );
+        ccViewScreenClip( layer->view, spos );
+        w = wpos[2] - wpos[0];
+        *(u_long128 *)&pk0->dtag0 = 0;
+        pk0->dtag0.id = 0x20;
+        pk0->dtag0.qwc = ( size0 - 16 ) >> 4;
+        pk0->dtag0.p[0] = 0x13000000;
+        pk0->dtag0.p[1] = ( sizel0 + 128 ) >> 4 | 0x51000000;
+        pk0->v0.gtag0[0] = SCE_GIF_SET_TAG( ( sizel0 + 112 ) >> 4, 1, 1, SCE_GS_SET_PRIM( 6, 0, 1, 0, 0, 0, 1, 0, 0 ),
+                                            0, 1 );
+        pk0->v0.gtag0[1] = 14;
+        *(unsigned long *)&pk0->v0.g0.zbuf = ccSys->zbuf_1 | (unsigned long)1 << 32;
+        pk0->v0.g0.zbufAdrs = 0x4e;
+        *(unsigned long *)&pk0->v0.g0.test = 0x30000;
+        pk0->v0.g0.testAdrs = 0x47;
+        *(unsigned long *)&pk0->v0.g0.tex0 = SCE_GS_SET_TEX0( tbp0, 8, tpsm, 9, 9, 0, 0, 0, 0, 0, 0, 0 );
+        pk0->v0.g0.tex0Adrs = 6;
+        *(unsigned long *)&pk0->v0.g0.tex1 = 0;
+        pk0->v0.g0.tex1Adrs = 0x14;
+        *(unsigned long *)&pk0->v0.g0.clamp = 0;
+        pk0->v0.g0.clampAdrs = 8;
+        *(unsigned long *)&pk0->v0.g0.texflush = 0;
+        pk0->v0.g0.texflushAdrs = 0x3f;
+        *(unsigned long *)&pk0->v0.g0.rgbaq = 0x80808080UL;
+        pk0->v0.g0.rgbaqAdrs = 1;
+        for ( i = 0; i < h; i++ )
+        {
+            *(unsigned long *)&pk0->v0.g0.line[i].uv0 = SCE_GS_SET_UV( 0, ( y + i ) << 4 );
+            pk0->v0.g0.line[i].uv0Adrs = 3;
+            *(unsigned long *)&pk0->v0.g0.line[i].xyz0 =
+                SCE_GS_SET_XYZ( spos[0] + ampli[i], spos[1] + ( ( y + i ) << 4 ), 0xffffffff );
+            pk0->v0.g0.line[i].xyz0Adrs = 0xd;
+            *(unsigned long *)&pk0->v0.g0.line[i].uv1 = SCE_GS_SET_UV( w, ( y + i + 1 ) << 4 );
+            pk0->v0.g0.line[i].uv1Adrs = 3;
+            *(unsigned long *)&pk0->v0.g0.line[i].xyz1 =
+                SCE_GS_SET_XYZ( spos[2] + ampli[i], spos[1] + ( ( y + i + 1 ) << 4 ), 0xffffffff );
+            pk0->v0.g0.line[i].xyz1Adrs = 5;
+        }
+        layer->packetCtrl.AddPacketFront( &pk0->dtag0, &pk0->dtag0 );
+        wpos[1] += y << 4;
+        wpos[3] = wpos[1] + 512;
+        ccMakePacketDrawBuffTrans( tbp0, 8, tpsm, 512, 32, wpos, layer );
+    }
+}
+#endif
+
+/*
+================
+ccBufferReverce::ccBufferReverce
+================
+*/
+ccBufferReverce::ccBufferReverce()
+{
+    Init();
+}
+
+/*
+================
+ccBufferReverce::Init
+================
+*/
+void ccBufferReverce::Init()
+{
 }
 
 /*
