@@ -20,6 +20,8 @@
 #include "source/message.h"
 #include "source/mother.h"
 #include "source/world_man.h"
+#include "source/roottown.h"
+#include "system/libccs2.h"
 #include "source/evmng.h"
 #include <string.h>
 #include <stdlib.h>
@@ -423,12 +425,44 @@ ccAI::FollowTargetTown
 #ifdef NON_MATCHING // 005826b0 FollowTargetTown__4ccAIFP6ccChar
 void ccAI::FollowTargetTown( ccChar *target )
 {
-    float dirc[4];                           // sp+112
-    float posP[4];                           // sp+96
-    float tp[4];                             // sp+80
-    float ap[4];                             // sp+64
-    short ds;                                // v0
-    // TODO
+    float ap[4];
+    float tp[4];
+    float posP[4];
+    float dirc[4];
+
+    if ( ccCheckTarget( target ) == 0 )
+    {
+        return;
+    }
+    sceVu0CopyVector( posP, bodyPtr->posP );
+    sceVu0CopyVector( dirc, bodyPtr->dirc );
+    sceVu0CopyVector( tp, target->pos );
+    ccTransPosW2P( tp, tp );
+    sceVu0SubVector( ap, tp, posP );
+    short ds = RAD2DEG( atan2f( ap[1], ap[0] ) );
+    ds += 0x4000;
+    dircTg = DEG2RAD( ds );
+    ap[2] = 0.0f;
+    distTg = (int)( sqrtf( sceVu0InnerProduct( ap, ap ) ) - bodyPtr->GetBaseParam()->width -
+                    target->GetBaseParam()->width );
+    if ( ((ccSpcChar *)bodyPtr)->CheckAction( 2 ) && distTg > param->noTurnRange )
+    {
+        dirc[2] = dircTg;
+    }
+    sceVu0CopyVector( bodyPtr->dirc, dirc );
+    if ( ((ccSpcChar *)bodyPtr)->moveFlag )
+    {
+        if ( distTg < 50.0f )
+        {
+            ((ccSpcChar *)bodyPtr)->moveFlag = 0;
+            ((ccSpcChar *)bodyPtr)->runFlag = 0;
+        }
+    }
+    else if ( ((ccSpcChar *)bodyPtr)->CheckAction( 1 ) && distTg > 180.0f )
+    {
+        ((ccSpcChar *)bodyPtr)->moveFlag = 1;
+        ((ccSpcChar *)bodyPtr)->runFlag = 1;
+    }
 }
 #endif
 
@@ -440,12 +474,42 @@ ccAI::FollowBeacon
 #ifdef NON_MATCHING // 00582930 FollowBeacon__4ccAIFv
 void ccAI::FollowBeacon()
 {
-    ccDummyPosChunk *dp;                     // v0
-    float dd;                                // sp+80
-    float tp[4];                             // sp+64
-    float mp[4];                             // sp+48
-    ccSpcChar *bp;                           // s0
-    // TODO
+    ccDummyPosChunk *dp;
+    float dd;
+    float tp[4];
+    float mp[4];
+    ccSpcChar *bp;
+
+    bp = (ccSpcChar *)bodyPtr;
+    sceVu0CopyVector( mp, bp->pos );
+    navi.GetDestination( tp );
+    dd = MoveP2P( mp, tp, 1 );
+    if ( dd < 150.0f )
+    {
+        if ( !navi.finishFlag )
+        {
+            navi.landmark++;
+        }
+        if ( navi.landmark >= navi.step )
+        {
+            navi.finishFlag = 1;
+            lastMarker = navi.name;
+            if ( navi.name )
+            {
+                dp = (ccDummyPosChunk *)worldman->roottown->ccs->GetChunkAdrsF( naviPointNameTable[navi.name], 0 );
+                SetTargetPosDirc( dp->pos );
+            }
+            bp->moveFlag = 0;
+            bp->runFlag = 0;
+            if ( game->area == 0 )
+            {
+                actTime = ( rand() >> 3 ) % 15 * 30 + 100;
+                actTypeOld = actType;
+                actType = 11;
+                actCnt = 0;
+            }
+        }
+    }
 }
 #endif
 
@@ -457,12 +521,29 @@ ccAI::FollowTargetDirc
 #ifdef NON_MATCHING // 00582ad0 FollowTargetDirc__4ccAIFP6ccChar
 void ccAI::FollowTargetDirc( ccChar *target )
 {
-    float dirc[4];                           // sp+96
-    float posP[4];                           // sp+80
-    float tp[4];                             // sp+64
-    float ap[4];                             // sp+48
-    short ds;                                // v0
-    // TODO
+    float ap[4];
+    float tp[4];
+    float posP[4];
+    float dirc[4];
+
+    if ( ccCheckTarget( target ) == 0 || target->condition.dead == 1 )
+    {
+        return;
+    }
+    sceVu0CopyVector( posP, bodyPtr->posP );
+    sceVu0CopyVector( dirc, bodyPtr->dirc );
+    sceVu0CopyVector( tp, target->posP );
+    sceVu0SubVector( ap, tp, posP );
+    short ds = RAD2DEG( atan2f( ap[1], ap[0] ) );
+    ds += 0x4000;
+    dircTg = DEG2RAD( ds );
+    ap[2] = 0.0f;
+    distTg = (int)( sqrtf( sceVu0InnerProduct( ap, ap ) ) - bodyPtr->GetBaseParam()->width );
+    if ( ((ccSpcChar *)bodyPtr)->CheckAction( 2 ) && distTg > param->noTurnRange )
+    {
+        dirc[2] = dircTg;
+    }
+    sceVu0CopyVector( bodyPtr->dirc, dirc );
 }
 #endif
 
