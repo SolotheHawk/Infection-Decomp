@@ -7362,34 +7362,34 @@ int ccAI::Reconnoiter()
                 {
                     tt = SearchTarget( 224, 0 );
                 }
-    }
-    else
-    {
-        tt = SearchTarget( 224, 0 );
-    }
-}
-else if ( strategy == 4 )
-{
-    if ( targetPtr != targetPtrCCmd || mode != 3 )
-    {
-        if ( bp->skillID == 1 )
-        {
-            StopNormalAttack();
-        }
-        if ( !bp->skillID )
-        {
-            followSW = 0;
-            targetFlag = 1;
-            targetPtr = targetPtrCCmd;
-            if ( bp->CheckAction( 0 ) )
-            {
-                bp->targetChar = targetPtr;
             }
-            ChangeMode( 3, 0 );
+            else
+            {
+                tt = SearchTarget( 224, 0 );
+            }
         }
-    }
-    tt = targetPtr;
-}
+        else if ( strategy == 4 )
+        {
+            if ( targetPtr != targetPtrCCmd || mode != 3 )
+            {
+                if ( bp->skillID == 1 )
+                {
+                    StopNormalAttack();
+                }
+                if ( !bp->skillID )
+                {
+                    followSW = 0;
+                    targetFlag = 1;
+                    targetPtr = targetPtrCCmd;
+                    if ( bp->CheckAction( 0 ) )
+                    {
+                        bp->targetChar = targetPtr;
+                    }
+                    ChangeMode( 3, 0 );
+                }
+            }
+            tt = targetPtr;
+        }
     }
     else
     {
