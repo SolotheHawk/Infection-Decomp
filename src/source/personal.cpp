@@ -233,23 +233,165 @@ ccAI::FollowPlayer
 #ifdef NON_MATCHING // 00581580 FollowPlayer__4ccAIFv
 void ccAI::FollowPlayer()
 {
-    float g[4];                              // sp+192
-    int n;                                   // s0
-    // int n;                                   // v0 (listed again: an inner block's local of the same name)
-    // float g[4];                              // sp+176 (listed again: an inner block's local of the same name)
-    float s[4];                              // sp+160
-    ccSpcChar *lp;                           // s2
-    ccSpcChar *bp;                           // s1
-    float dirc[4];                           // sp+144
-    float posP[4];                           // sp+128
-    float pp[4];                             // sp+112
-    float tp[4];                             // sp+96
-    float dist;                              // $f20
-    float yy;                                // sp+208
-    float xx;                                // sp+208
-    float dd;                                // $f21
-    short angle;                             // s0
-    // TODO
+    short angle;
+    float dist;
+    float yy;
+    float xx;
+    float dd;
+    float tp[4];
+    float pp[4];
+    float posP[4];
+    float dirc[4];
+    ccSpcChar *bp;
+    ccSpcChar *lp;
+
+    lp = (ccSpcChar *)getPartyMenberChar( 0 );
+    bp = (ccSpcChar *)bodyPtr;
+    if ( ccCheckTarget( lp ) == 0 )
+    {
+        bp->moveFlag = 0;
+        bp->runFlag = 0;
+        followSW = 0;
+        goBackFlag = 0;
+        return;
+    }
+    sceVu0CopyVector( posP, bp->posP );
+    sceVu0CopyVector( dirc, bp->dirc );
+    if ( bp->moveFlag )
+    {
+        sceVu0CopyVector( pp, lp->dirc );
+        angle = RAD2DEG( pp[2] );
+        int n = checkPartyMenberNum( bp->base->id );
+        dd = DEG2RAD( angle + fpAngleOffset[n] );
+        ccVu0ClearVector( tp );
+        tp[0] += 200.0f * sinf( dd );
+        tp[1] -= 200.0f * cosf( dd );
+        xx = tp[0] - posP[0];
+        yy = tp[1] - posP[1];
+        dd = atan2f( yy, xx );
+        angle = RAD2DEG( dd );
+        dd = DEG2RAD( angle + 0x4000 );
+        sceVu0SubVector( tp, tp, posP );
+        tp[2] = 0.0f;
+        dist = sqrtf( sceVu0InnerProduct( tp, tp ) );
+        if ( distPl > 200.0f )
+        {
+            dirc[2] = dd;
+        }
+    }
+    else
+    {
+        dist = distPl;
+    }
+    switch ( game->area )
+    {
+    case 2:
+        if ( CheckFrontObstacle( dirc[2] ) )
+        {
+            float s[4];
+            float g[4];
+
+            sceVu0CopyVector( s, bp->pos );
+            sceVu0CopyVector( g, lp->pos );
+            if ( navi.PathFindingInDungeon( s, g ) > 0 )
+            {
+                return;
+            }
+            if ( bp->moveFlag )
+            {
+                bp->moveFlag = 0;
+                bp->runFlag = 0;
+            }
+            return;
+        }
+        break;
+    case 1:
+        {
+            float g[4];
+
+            sceVu0CopyVector( g, lp->pos );
+            int n = CheckFrontObstacleF( g );
+            if ( n > 0 )
+            {
+                if ( detourCnt <= 0 )
+                {
+                    dirc[2] = aiOpenDirc;
+                    sceVu0CopyVector( bp->dirc, dirc );
+                    if ( n == 2 )
+                    {
+                        detourCnt = 60;
+                    }
+                    else if ( detourCnt <= 0 )
+                    {
+                        detourCnt = 30;
+                    }
+                }
+                else if ( n == 2 )
+                {
+                    detourCnt = 60;
+                }
+            }
+            else if ( n == 0 && detourCnt > 5 )
+            {
+                detourCnt = 5;
+            }
+        }
+        break;
+    }
+    if ( bp->moveFlag )
+    {
+        if ( dist < 70.0f || distPl < fpOkRange )
+        {
+            goBackFlag = 0;
+            if ( lp->moveFlag == 1 && !lp->runFlag && dist > 20.0f )
+            {
+                bp->runFlag = 0;
+            }
+            else
+            {
+                sceVu0CopyVector( pp, lp->dirc );
+                dirc[2] = pp[2];
+                bp->moveFlag = 0;
+                bp->runFlag = 0;
+            }
+        }
+        else
+        {
+            bp->moveFlag = 1;
+            if ( dist < 50.0f && bp->runFlag == 1 )
+            {
+                bp->runFlag = 0;
+            }
+            else if ( dist > 250.0f && !bp->runFlag && ( !lp->moveFlag || lp->runFlag == 1 ) )
+            {
+                bp->runFlag = 1;
+            }
+        }
+    }
+    else if ( dist > 280.0f )
+    {
+        if ( bp->CheckAction( 1 ) )
+        {
+            bp->moveFlag = 1;
+            if ( !lp->moveFlag || lp->runFlag == 1 )
+            {
+                bp->runFlag = 1;
+            }
+            if ( dist > 350.0f )
+            {
+                bp->runFlag = 1;
+            }
+        }
+    }
+    else
+    {
+        goBackFlag = 0;
+        bp->moveFlag = 0;
+    }
+    if ( detourCnt <= 0 )
+    {
+        sceVu0CopyVector( bp->dirc, dirc );
+    }
 }
 #endif
 
@@ -261,16 +403,86 @@ ccAI::LeavePlayer
 #ifdef NON_MATCHING // 00581cb0 LeavePlayer__4ccAIFv
 void ccAI::LeavePlayer()
 {
-    ccSpcChar *lp;                           // s1
-    ccSpcChar *bp;                           // s0
-    float dirc[4];                           // sp+128
-    float posP[4];                           // sp+112
-    float pp[4];                             // sp+96
-    float tp[4];                             // sp+80
-    float dist;                              // $f20
-    float dd;                                // sp+144
-    short angle;                             // v0
-    // TODO
+    float dist;
+    float dd;
+    float tp[4];
+    float pp[4];
+    float posP[4];
+    float dirc[4];
+    ccSpcChar *bp;
+    ccSpcChar *lp;
+
+    lp = (ccSpcChar *)getPartyMenberChar( 0 );
+    bp = (ccSpcChar *)bodyPtr;
+    if ( ccCheckTarget( lp ) == 0 )
+    {
+        bp->moveFlag = 0;
+        bp->runFlag = 0;
+        followSW = 0;
+        goBackFlag = 0;
+        return;
+    }
+    sceVu0CopyVector( posP, bp->posP );
+    sceVu0CopyVector( dirc, bp->dirc );
+    sceVu0CopyVector( posP, bp->posP );
+    sceVu0CopyVector( tp, lp->posP );
+    sceVu0SubVector( pp, posP, tp );
+    short angle = RAD2DEG( atan2f( pp[1], pp[0] ) );
+    dd = DEG2RAD( angle + 0x4000 );
+    dist = distPl;
+    if ( bp->moveFlag )
+    {
+        if ( dist < 200.0f )
+        {
+            dirc[2] = dd;
+        }
+    }
+    else
+    {
+        dirc[2] = dd;
+    }
+    switch ( game->area )
+    {
+    case 2:
+        if ( CheckFrontObstacle( dirc[2] ) )
+        {
+            sceVu0CopyVector( posP, bp->pos );
+            sceVu0CopyVector( tp, lp->pos );
+            sceVu0SubVector( pp, posP, tp );
+            sceVu0Normalize( pp, pp );
+            sceVu0ScaleVector( pp, pp, 280.0f );
+            if ( navi.PathFindingInDungeon( posP, pp ) )
+            {
+                return;
+            }
+            if ( bp->moveFlag )
+            {
+                bp->moveFlag = 0;
+                bp->runFlag = 0;
+            }
+            return;
+        }
+        break;
+    }
+    if ( bp->moveFlag )
+    {
+        if ( dist > 260.0f )
+        {
+            goBackFlag = 0;
+            dirc[2] = DEG2RAD( RAD2DEG( dirc[2] ) + 0x8000 );
+            sceVu0CopyVector( bp->dirc, dirc );
+            bp->moveFlag = 0;
+            bp->runFlag = 0;
+        }
+    }
+    else if ( dist < 150.0f && bp->CheckAction( 1 ) )
+    {
+        bp->moveFlag = 1;
+    }
+    if ( bp->moveFlag )
+    {
+        sceVu0CopyVector( bp->dirc, dirc );
+    }
 }
 #endif
 
