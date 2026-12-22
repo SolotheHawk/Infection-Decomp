@@ -160,12 +160,6 @@ static inline void SetSpriteSize( ccSprite *s, int w, int h )
     s->sv = h;
 }
 
-static inline void SetSpriteSrcSize( ccSprite *s, int w, int h )
-{
-    s->su = w;
-    s->sv = h;
-}
-
 static inline void SetSpriteUV( ccSprite *s, int u, int v )
 {
     s->wu = u;

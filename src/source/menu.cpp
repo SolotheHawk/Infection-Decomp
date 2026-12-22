@@ -748,7 +748,7 @@ void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
 
     ccSetIconUV( conIcon, 0, 0 );
     conIcon->SetDrawSize( 32.0f, 32.0f );
-    SetSpriteSrcSize( conIcon, 32, 32 );
+    conIcon->SetSrcSize( 32, 32 );
     SetSpriteColor( conIcon, 7 );
     conIcon->SetAlpha( a );
     n1 = 0;
@@ -4087,7 +4087,7 @@ void ccMenuCtrl::ScreenMenuDisp()
     }
     menuWindowA->SetAlpha( a );
     SetSpriteTexel( menuWindowA, 84, 129 );
-    SetSpriteSrcSize( menuWindowA, 1, 1 );
+    menuWindowA->SetSrcSize( 1, 1 );
     SetSpriteCenter( menuWindowA, 0.0f, 0.0f );
     menuWindowA->SetDrawSize( 10.0f, 80.0f );
     menuWindowA->SetPos( 0.0f, 0.0f );
@@ -7491,7 +7491,7 @@ ccHackMenu::ccHackMenu( ccStream *c )
     hackMask->SetTex( "xdhhack", "TEX_xdhroma1", 1 );
     hackMask->SetLayer( maskLayer );
     ccSetIconUV( hackMask, 0, 0 );
-    SetSpriteSrcSize( hackMask, 56, 48 );
+    hackMask->SetSrcSize( 56, 48 );
     hackMask->SetDrawSize( 56.0f, 50.0f );
 }
 
