@@ -3943,17 +3943,81 @@ ccDarkHandElement::~ccDarkHandElement()
 ccDarkHandElement::Draw
 ================
 */
-#ifdef NON_MATCHING // 004f8de0 Draw__17ccDarkHandElementFv
+#ifdef NON_MATCHING // 004f8de0 Draw__17ccDarkHandElementFv OPEN: 179 of 223 words, schedule: in the bounce branch retail loads m_speed[0] before the -0.5 constant (one more nop, so every later word shifts)
 void ccDarkHandElement::Draw()
 {
-    ccAnm *hand;                             // s1
-    float spP[4];                            // sp+80
-    int WAIT;                                // v0
-    int STOP;                                // v0
-    int LIFTUP;                              // v0
-    float offset[4];                         // sp+64
-    int cnt;                                 // s0
-    // TODO
+    int cnt;
+    float offset[4];
+    int LIFTUP;
+    int STOP;
+    int WAIT;
+    float spP[4];
+    ccAnm *hand;
+
+    LIFTUP = 14;
+    STOP = 17;
+    WAIT = 60;
+    cnt = m_count++;
+    hand = m_hand;
+    ccTransPosW2P( spP, m_sp );
+    sceVu0CopyVector( offset, m_offset );
+    if ( cnt == 0 )
+    {
+        offset[2] = -500.0f;
+        m_speed[0] = m_speed[1] = m_speed[2] = 45.0f;
+    }
+    else if ( cnt < LIFTUP )
+    {
+        m_speed[0] = m_speed[1] = m_speed[2] = m_speed[0] - 1.1f;
+        offset[2] += m_speed[0];
+    }
+    else if ( cnt < STOP )
+    {
+        m_speed[0] = m_speed[1] = m_speed[2] = -0.5f * m_speed[0];
+        offset[2] += m_speed[0];
+    }
+    else if ( cnt < WAIT )
+    {
+        if ( cnt == STOP )
+        {
+            ccSeOn3D( 56, m_pos );
+        }
+        m_speed[0] = m_speed[1] = m_speed[2] = -10.0f;
+    }
+    else
+    {
+        offset[2] += m_speed[0];
+    }
+    hand->Animate();
+    hand->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+    hand->SetLocalTp( m_transparency );
+    hand->Draw();
+    sceVu0CopyVector( m_offset, offset );
+    sceVu0AddVector( spP, spP, offset );
+    ccTransPosP2W( m_pos, spP );
+    switch ( m_proccess )
+    {
+    case 0:
+        if ( cnt < LIFTUP )
+        {
+            AnimateFade();
+        }
+        else
+        {
+            SetFade( 1.0f, 0.0f, 10.0f );
+            m_proccess++;
+        }
+        break;
+    case 1:
+        if ( cnt > WAIT )
+        {
+            if ( AnimateFade() )
+            {
+                m_delFlag = 1;
+            }
+        }
+        break;
+    }
 }
 #endif
 
@@ -5452,13 +5516,42 @@ ccBubbleElement::~ccBubbleElement()
 ccBubbleElement::Draw
 ================
 */
-#ifdef NON_MATCHING // 004fecd0 Draw__15ccBubbleElementFv
+#ifdef NON_MATCHING // 004fecd0 Draw__15ccBubbleElementFv OPEN: 2 of 149 words, register: the pattern-count comparison's result is in at where retail has v0
 void ccBubbleElement::Draw()
 {
-    int scaleEnd;                            // v0
-    int fadeEnd;                             // v0
-    ccEff *eff;                              // s1
-    // TODO
+    ccEff *eff;
+    int fadeEnd;
+    int scaleEnd;
+
+    eff = m_bubble;
+    eff->transparency = m_transparency;
+    eff->scaleX = m_scale[0];
+    eff->scaleY = m_scale[1];
+    eff->Draw( m_pos, m_pat );
+    m_pat++;
+    if ( eff->patNum <= m_pat )
+    {
+        m_pat = 0;
+    }
+    fadeEnd = AnimateFade();
+    scaleEnd = AnimateScale();
+    switch ( m_proccess )
+    {
+    case 0:
+        if ( fadeEnd && scaleEnd )
+        {
+            SetFade( 1.0f, 0.0f, 8.0f );
+            SetScaleAnm( m_scale[0], 0.0f, 8.0f );
+            m_proccess++;
+        }
+        break;
+    case 1:
+        if ( fadeEnd && scaleEnd )
+        {
+            m_delFlag = 1;
+        }
+        break;
+    }
 }
 #endif
 
