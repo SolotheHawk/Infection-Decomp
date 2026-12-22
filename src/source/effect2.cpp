@@ -1328,7 +1328,7 @@ ccConvergenceElement::~ccConvergenceElement()
 ccConvergenceElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004ebc70 Main__20ccConvergenceElementFv OPEN: 142 of 758 words, register: i, elm and allEnd take s2, s1, s1/s3 where retail has s1, s3, s2
+#ifdef NON_MATCHING // 004ebc70 Main__20ccConvergenceElementFv MATCH-PENDING: R17, exact only with the element fetched through GetElm, a pass-through nothing but the register assignment argues for; with the member read directly, i, elm and allEnd take the wrong registers (142 of 758 words)
 void ccConvergenceElement::Main()
 {
     ELEMENT_T *elements;
@@ -1374,7 +1374,7 @@ void ccConvergenceElement::Main()
                         ccSeOn3D( 0x3f, m_tPos );
                         m_generateSEOne = 1;
                     }
-                    elm = elements[i].elm;
+                    elm = elements[i].GetElm();
                     elm->Main();
                     sceVu0CopyVector( sp, elm->m_sp );
                     sceVu0CopyVector( ep, elm->m_ep );
@@ -1467,7 +1467,7 @@ void ccConvergenceElement::Main()
 
             for ( i = 0; i < elmNum; i++ )
             {
-                elm = elements[i].elm;
+                elm = elements[i].GetElm();
                 if ( !elm->m_delFlag )
                 {
                     elm->Main();
@@ -6732,7 +6732,7 @@ void ccExplodeElement::Draw()
 ccEnergyGrowElement::ccEnergyGrowElement
 ================
 */
-#ifdef NON_MATCHING // 004fde60 __ct__19ccEnergyGrowElementFPfPfPfPfi MATCH-PENDING: R17, exact only with the (unsigned int) cast on the table index; retail keeps type - 134 unfolded from the array offset, type -= 134 leaves 2 words (the result in s1, retail v0)
+#ifdef NON_MATCHING // 004fde60 __ct__19ccEnergyGrowElementFPfPfPfPfi MATCH-PENDING: R17, exact only with the (unsigned int) cast on the table index; retail keeps type - 134 unfolded from the array offset, type -= 134 leaves 2 words (the result in s1, retail v0), and so does a one-site helper returning the index
 ccEnergyGrowElement::ccEnergyGrowElement( float *gp, float *vp, float *rp, float *fp, int type )
 {
     int n;
