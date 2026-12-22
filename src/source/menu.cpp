@@ -289,6 +289,12 @@ static inline GROWTH_PARAM *ccGetGrowth( ccSaveData *save, int town )
     return &save->growth[town];
 }
 
+// invented name: a list's window title
+static inline char *ccListTitle( ccMenuList *ml )
+{
+    return ml->element->strT;
+}
+
 static inline void ccRestartMsgFade( ccMessage *m )
 {
     m->kanjiAlpha = -32;
@@ -639,14 +645,56 @@ void ccMenuCtrl::ParameterDisp( float x, float y, ccBattleAbility *btr, ccBattle
 ccMenuCtrl::SkillDisp
 ================
 */
-#ifdef NON_MATCHING // 00524e20 SkillDisp__10ccMenuCtrlFffPs
+#ifdef NON_MATCHING // 00524e20 SkillDisp__10ccMenuCtrlFffPs OPEN: 42 of 202 words, size/frame: two nops retail has in the row loop's tail are missing and i and kn swap registers
 void ccMenuCtrl::SkillDisp( float x, float y, short *sklist )
 {
-    int i;                                   // s2
-    int ski;                                 // s1
-    int kn;                                  // s0
-    char str[177];                           // sp+128
-    // TODO
+    int i;
+    int ski;
+    int kn;
+    char str[177];
+
+    x += 10.0f;
+    strcpy( str, statusMenuStr[2] );
+    settingKanji[2]->Extract( str );
+    SetSpriteColor( settingKanji[2], 17 );
+    SetSpriteAlpha( settingKanji[2], kanjiAlpha );
+    settingKanji[2]->SetClm( 16, 0, 0, 1 );
+    SetSpritePos( settingKanji[2], x, y );
+    settingKanji[2]->MakePacket( 0, 1 );
+    y += 18.0f;
+    kn = 0;
+    ski = 3;
+    settingKanji[3]->SetClm( 16, 0, 0, 1 );
+    settingKanji[4]->SetClm( 16, 0, 0, 1 );
+    str[0] = 0;
+    for ( i = 0; i < 20; i++ )
+    {
+        if ( sklist[i * 2] >= 0 )
+        {
+            ccKanjiStrcat( str, ccGetSkillParam( sklist[i * 2] )->name, 16 );
+            SetSpriteColor( settingKanji[ski], sklist[i * 2 + 1] );
+            SetSpriteAlpha( settingKanji[ski], kanjiAlpha );
+            SetSpritePos( settingKanji[ski], x + ( ski - 3 ) * 126,
+                          y + ( kn % 8 ) * 17 );
+            settingKanji[ski]->MakePacket( kn, 1 );
+            kn++;
+            if ( kn >= 8 )
+            {
+                settingKanji[ski]->Extract( str );
+                str[0] = 0;
+                kn = 0;
+                ski++;
+                if ( ski >= 5 )
+                {
+                    break;
+                }
+            }
+        }
+    }
+    if ( kn )
+    {
+        settingKanji[ski]->Extract( str );
+    }
 }
 #endif
 
@@ -4775,21 +4823,70 @@ void ccMenuCtrl::FountainMenu3()
 ccMenuCtrl::FountainMenuDisp2
 ================
 */
-#ifdef NON_MATCHING // 00549ed0 FountainMenuDisp2__10ccMenuCtrlFv
 void ccMenuCtrl::FountainMenuDisp2()
 {
-    int y;                                   // v0
-    int x;                                   // v0
-    int dy;                                  // s2
-    int my;                                  // s1
-    ccItemList *il0;                         // v0
-    ccItemList *il;                          // v0
-    int i;                                   // s5
-    char str[177];                           // sp+128
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    char str[177];
+    int i;
+    ccItemList *il;
+    int my;
+    ccItemList *il0;
+    int dy;
+    int x;
+    int y;
+
+    ml = &menuList[menu];
+    SetSpritePos( menuWindow, 39.0f, 96.0f );
+    if ( ml->my > ml->y )
+    {
+        menuWindow->DispSquareSB( 11, ml->y, ml->dy, ml->my, 0,
+                                  ccListTitle( ml ) );
+    }
+    else
+    {
+        menuWindow->DispSquare( 11, ml->y, ccListTitle( ml ) );
+    }
+    str[0] = 0;
+    il0 = saveData->itemList[0];
+    my = 0;
+    dy = 0;
+    il = il0;
+    menuKanji->SetClm( 16, 0, 0, 1 );
+    SetSpriteColor( menuKanji, 7 );
+    font->SetType( 1 );
+    SetFontColor( font, 7 );
+    for ( i = 0; i < 40; il++, i++ )
+    {
+        if ( il->category == 6 || il->category == 7 || il->category == 8
+             || il->category == 9 || il->category == 0 || il->category == 1
+             || il->category == 2 || il->category == 3 || il->category == 4
+             || il->category == 5 )
+        {
+            if ( ml->dy <= my )
+            {
+                ccKanjiStrcat( str, ccGetItemName( il->category, il->id ), 16 );
+                if ( dy == ml->select - ml->dy )
+                {
+                    menuWindow->DispSelectCursol( 39.0f, dy * 20 + 112, 11,
+                                                  ml->select, alpha, 3 );
+                }
+                SetSpriteAlpha( font, alpha );
+                SetSpritePos( font, 161.0f, dy * 20 + 114 );
+                font->MakeNum( 0, 3, il->num );
+                SetSpriteAlpha( menuKanji, alpha );
+                SetSpritePos( menuKanji, 53.0f, dy * 20 + 112 );
+                menuKanji->MakePacket( dy, 1 );
+                dy++;
+                if ( dy >= 8 )
+                {
+                    break;
+                }
+            }
+            my++;
+        }
+    }
+    menuKanji->Extract( str );
 }
-#endif
 
 /*
 ================
