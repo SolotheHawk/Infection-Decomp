@@ -2153,7 +2153,7 @@ ccChar *ccAI::SearchTarget( int targetType, int forceFlag )
             rp = getPartyMenberChar( 0 )->targetChar;
             if ( ccCheckTarget( rp ) && !rp->condition.dead )
             {
-                if ( rp->base->type & bodyPtr->base->type )
+                if ( rp->GetBaseParam()->type & bodyPtr->GetBaseParam()->type )
                 {
                     rp = 0;
                 }
@@ -4176,7 +4176,8 @@ int ccAISystem::CalcEstimateDamage( ccChar *p, int t )
         {
             i = 15;
         }
-        for ( c = 0; c < 16 && msgHistory[i].deliveryTime >= e; c++ )
+        c = 0;
+        while ( msgHistory[i].deliveryTime >= e )
         {
             if ( msgHistory[i].name == 0x10008 && msgHistory[i].pointer == p )
             {
@@ -4185,6 +4186,10 @@ int ccAISystem::CalcEstimateDamage( ccChar *p, int t )
             if ( --i < 0 )
             {
                 i = 15;
+            }
+            if ( ++c >= 16 )
+            {
+                break;
             }
         }
     }
