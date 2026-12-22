@@ -23,6 +23,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+// invented name: the speed after a bounce, back at half the rate
+static inline float ccBounceSpeed( float speed )
+{
+    return speed * -0.5f;
+}
+
 // invented name: the point at time t of the cubic Bezier curve p0..p3, each taken to screen space first
 static inline void ccBezierPoint( float *out, float *p0, float *p1, float *p2, float *p3, float t )
 {
@@ -5365,7 +5371,6 @@ ccDarkHandElement::~ccDarkHandElement()
 ccDarkHandElement::Draw
 ================
 */
-#ifdef NON_MATCHING // 004f8de0 Draw__17ccDarkHandElementFv OPEN: 179 of 223 words, schedule: in the bounce branch retail loads m_speed[0] before the -0.5 constant (one more nop, so every later word shifts)
 void ccDarkHandElement::Draw()
 {
     int cnt;
@@ -5395,7 +5400,7 @@ void ccDarkHandElement::Draw()
     }
     else if ( cnt < STOP )
     {
-        m_speed[0] = m_speed[1] = m_speed[2] = -0.5f * m_speed[0];
+        m_speed[0] = m_speed[1] = m_speed[2] = ccBounceSpeed( m_speed[0] );
         offset[2] += m_speed[0];
     }
     else if ( cnt < WAIT )
@@ -5441,7 +5446,6 @@ void ccDarkHandElement::Draw()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -6386,7 +6390,7 @@ void ccSoilUpheavalElement::Draw()
     }
     else if ( cnt < STOP )
     {
-        speed[0] = -0.5f * speed[0];
+        speed[0] = ccBounceSpeed( speed[0] );
         offset[2] += speed[0];
     }
     else if ( cnt < WAIT )
@@ -6497,7 +6501,7 @@ void ccTreeUpheavalElement::Draw()
     }
     else if ( cnt < STOP )
     {
-        speed[0] = -0.5f * speed[0];
+        speed[0] = ccBounceSpeed( speed[0] );
         offset[2] += speed[0];
     }
     else if ( cnt < WAIT )
