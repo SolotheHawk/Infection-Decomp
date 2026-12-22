@@ -1001,7 +1001,6 @@ void WORLD::SetSubObject( FOBJECT_TABLE *tbl, int loop )
 WORLD::SetLake
 ================
 */
-#ifdef NON_MATCHING // 005ac7e0 SetLake__5WORLDFP13FOBJECT_TABLE
 void WORLD::SetLake( FOBJECT_TABLE *tbl )
 {
     int i;
@@ -1009,8 +1008,8 @@ void WORLD::SetLake( FOBJECT_TABLE *tbl )
     int x;
     int y;
     int cnt;
-    FOBJECT_INFO_TABLE *ptr;
     int idx;
+    FOBJECT_INFO_TABLE *ptr;
     FOBJECT2 *fp;
 
     ptr = tbl->p;
@@ -1052,7 +1051,6 @@ void WORLD::SetLake( FOBJECT_TABLE *tbl )
     waterSurface3->SetFogSw( 0 );
     KeyObjNum++;
 }
-#endif
 
 /*
 ================
