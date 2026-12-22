@@ -326,6 +326,21 @@ public:
         }
         return 0;
     }
+    // invented name: the message still queued with this name, argument and
+    // pointer (BuffForUnusedFellow and DebuffForUnusedEnemy ask before they send)
+    ccAISysMsg *GetMessageByPointer( int name, int param, void *ptr )
+    {
+        int i;
+
+        for ( i = 0; i < 16; i++ )
+        {
+            if ( msgBuff[i].state && msgBuff[i].name == name && msgBuff[i].param == param && msgBuff[i].pointer == ptr )
+            {
+                return &msgBuff[i];
+            }
+        }
+        return 0;
+    }
     ccAISysMsg *GetFreeMessage()
     {
         int i;

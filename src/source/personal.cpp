@@ -4767,15 +4767,54 @@ int ccAI::CheckTargetConditionBySkill( ccChar *tp, int sid )
 ccAI::DebuffForUnusedEnemy
 ================
 */
-#ifdef NON_MATCHING // 005937d0 DebuffForUnusedEnemy__4ccAIFi
-int ccAI::DebuffForUnusedEnemy( int sid )
+#ifdef NON_MATCHING // 005937d0 DebuffForUnusedEnemy__4ccAIFi OPEN: 4 of 322 words, register/schedule: retail loads ccAISys after the message name at both history searches
+int ccAI::DebuffForUnusedEnemy( int skillID )
 {
-    ccChar *p;                               // s3
-    int m;                                   // v0
-    int nm;                                  // v0
-    int iid;                                 // v0
-    int si;                                  // s2
-    // TODO
+    int si = 0;
+    ccChar *p;
+    int m = 0; // the debug info records it; nothing reads it
+    int nm;
+    int iid;
+
+    if ( CheckSkillList( skillID ) && ccSkillCostCheck( bodyPtr, skillID ) )
+    {
+        si = 1;
+    }
+    iid = SearchItemListBySkill( skillID );
+    if ( iid != -1 )
+    {
+        si = 2;
+    }
+    if ( si )
+    {
+        p = SearchDebuffUnusedEnemy( skillID );
+        if ( !p )
+        {
+            return 0;
+        }
+        if ( si == 1 )
+        {
+            if ( ccAISys->SearchHistoryMessageP( 0x60000, skillID, 90, p ) ||
+                 ccAISys->GetMessageByPointer( 0x60000, skillID, p ) )
+            {
+                return 0;
+            }
+            nm = ( (ccSpcChar *)bodyPtr )->CheckSysMsgID();
+            ccAISysMsgSendP( 0x60000, -1, nm, nm, 0, 30, skillID, p );
+        }
+        else if ( si == 2 )
+        {
+            if ( ccAISys->SearchHistoryMessageP( 0x70000, iid, 180, p ) ||
+                 ccAISys->GetMessageByPointer( 0x70000, iid, p ) )
+            {
+                return 0;
+            }
+            nm = ( (ccSpcChar *)bodyPtr )->CheckSysMsgID();
+            ccAISysMsgSendP( 0x70000, -1, nm, nm, 0, 30, iid, p );
+        }
+        return 1;
+    }
+    return 0;
 }
 #endif
 
@@ -4784,15 +4823,54 @@ int ccAI::DebuffForUnusedEnemy( int sid )
 ccAI::BuffForUnusedFellow
 ================
 */
-#ifdef NON_MATCHING // 00593ce0 BuffForUnusedFellow__4ccAIFi
-int ccAI::BuffForUnusedFellow( int sid )
+#ifdef NON_MATCHING // 00593ce0 BuffForUnusedFellow__4ccAIFi OPEN: 4 of 322 words, register/schedule: retail loads ccAISys after the message name at both history searches
+int ccAI::BuffForUnusedFellow( int skillID )
 {
-    ccChar *p;                               // s3
-    int m;                                   // v0
-    int nm;                                  // v0
-    int iid;                                 // v0
-    int si;                                  // s2
-    // TODO
+    int si = 0;
+    ccChar *p;
+    int m = 0; // the debug info records it; nothing reads it
+    int nm;
+    int iid;
+
+    if ( CheckSkillList( skillID ) && ccSkillCostCheck( bodyPtr, skillID ) )
+    {
+        si = 1;
+    }
+    iid = SearchItemListBySkill( skillID );
+    if ( iid != -1 )
+    {
+        si = 2;
+    }
+    if ( si )
+    {
+        p = SearchBuffUnusedFellow( skillID );
+        if ( !p )
+        {
+            return 0;
+        }
+        if ( si == 1 )
+        {
+            if ( ccAISys->SearchHistoryMessageP( 0x60000, skillID, 90, p ) ||
+                 ccAISys->GetMessageByPointer( 0x60000, skillID, p ) )
+            {
+                return 0;
+            }
+            nm = ( (ccSpcChar *)bodyPtr )->CheckSysMsgID();
+            ccAISysMsgSendP( 0x60000, -1, nm, nm, 0, 30, skillID, p );
+        }
+        else if ( si == 2 )
+        {
+            if ( ccAISys->SearchHistoryMessageP( 0x70000, iid, 180, p ) ||
+                 ccAISys->GetMessageByPointer( 0x70000, iid, p ) )
+            {
+                return 0;
+            }
+            nm = ( (ccSpcChar *)bodyPtr )->CheckSysMsgID();
+            ccAISysMsgSendP( 0x70000, -1, nm, nm, 0, 30, iid, p );
+        }
+        return 1;
+    }
+    return 0;
 }
 #endif
 
