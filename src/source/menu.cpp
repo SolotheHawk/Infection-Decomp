@@ -5788,14 +5788,69 @@ void ccMenuCtrl::ChatMenuT()
 ccMenuCtrl::ItemBoxMenuT
 ================
 */
-#ifdef NON_MATCHING // 0056a300 ItemBoxMenuT__10ccMenuCtrlFv
 void ccMenuCtrl::ItemBoxMenuT()
 {
-    ccEntryParam *ent;                       // v0
-    ccEvMsgData *em;                         // a1
-    // TODO
+    ccEntryParam *ent;
+    ccEvMsgData *em;
+
+    switch ( proccess )
+    {
+    case 0:
+        em = ccGetEvTable( 4 );
+        if ( menu == 84 )
+        {
+            ccOpenTalk( &em[16], em[16].name, 4, 16 );
+        }
+        else
+        {
+            ccOpenTalk( &em[20], em[20].name, 4, 20 );
+        }
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        if ( waitCount++ > 8 )
+        {
+            if ( ccSys->pad[0].push & saveData->assignPADaction )
+            {
+                ccSeOn( 16 );
+                ccEvVoiceStop();
+                ccMsg->Close();
+                cmndTargetFix = 1;
+                itemNum = -1;
+                trapNum = -1;
+                if ( cmndTarget )
+                {
+                    cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
+                    ent = &( (ccEntryObj *)cmndTarget )->entParam;
+                    itemNum = ent->param[1];
+                }
+                ccChangeCmndTarget( 0 );
+                waitCount = 0;
+                proccess++;
+            }
+        }
+        break;
+    case 2:
+        if ( waitCount++ > 20 )
+        {
+            if ( still == 0 )
+            {
+                bgStatus = 1;
+                mode = 0;
+                ccSleepAllThread();
+                StillOn();
+            }
+            proccess++;
+        }
+        break;
+    case 3:
+        itemNum = AreaItem( itemNum, 0 );
+        ccCountItemBox( saveData );
+        ChangeMenu( 29 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
