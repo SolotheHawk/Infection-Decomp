@@ -93,7 +93,7 @@ public:
     int GetDownRoom() { return DownRoom[level]; }
     // invented name (defined in dungeon.cpp)
     void ChangeDungeonClut( ccClump *clump );
-    int GetIDOLPos();
+    int GetGimPos( int kind );
     void ChangeFieldClut( ccAnm *anm );
     void ChangeDungeonClut( ccAnm *anm );
     void DoorSe( float *pos );

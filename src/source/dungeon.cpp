@@ -960,14 +960,14 @@ static inline int MakeItemEditText( int item )
     return ( attr << 24 ) | ( h << 16 ) | ( t << 8 ) | o;
 }
 
-// invented name: takes the next statue place off the list: its index, or -1
-inline int DUNGEON::GetIDOLPos()
+// invented name: takes the next place of one kind off the list: its index, or -1
+inline int DUNGEON::GetGimPos( int kind )
 {
     int i;
 
     for ( i = 0; i < 750; i++ )
     {
-        if ( gimPos[i].type == 2 )
+        if ( gimPos[i].type == kind )
         {
             gimPos[i].type = -1;
             return i;
@@ -1010,7 +1010,7 @@ void DUNGEON::SetIDOL()
 
     while ( 1 )
     {
-        i = GetIDOLPos();
+        i = GetGimPos( 2 );
         if ( i == -1 )
         {
             break;
@@ -1099,15 +1099,135 @@ void DUNGEON::SetItemBox()
 DUNGEON::SetMagicCircle
 ================
 */
-#ifdef NON_MATCHING // 005bf590 SetMagicCircle__7DUNGEONFv
 void DUNGEON::SetMagicCircle()
 {
-    float dmy[4];                            // sp+160
-    ccEntryParam param;                      // sp+64
-    int i;                                   // v0
-    // TODO
+    ccEntryParam param;
+    float dmy[4];
+    int i;
+
+    while ( 1 )
+    {
+        i = GetGimPos( 1 );
+        if ( i == -1 )
+        {
+            break;
+        }
+        ccEntryParamClear( &param );
+        sceVu0CopyVector( param.pos, gimPos[i].pos );
+        param.pos[2] = 0.0f;
+        param.type = 1;
+        param.id = 15;
+        param.area = 2;
+        param.floor = gimPos[i].floor;
+        param.block = gimPos[i].room;
+        param.entRoot = -1;
+        param.areaNum = game->dungeon;
+        g_entCtrl->entryObject( &param );
+    }
+    if ( isEventArea && edit )
+    {
+        for ( i = 0; i < edit->gimnum; i++ )
+        {
+            if ( edit->gimname[i].type == 1 )
+            {
+                ccEntryParamClear( &param );
+                dmy[0] = edit->gimname[i].x;
+                dmy[1] = edit->gimname[i].y;
+                dmy[2] = 0.0f;
+                sceVu0CopyVector( param.pos, dmy );
+                param.type = 1;
+                param.id = 15;
+                param.area = 2;
+                param.floor = edit->gimname[i].floor;
+                param.block = edit->gimname[i].index;
+                param.entRoot = -1;
+                param.areaNum = game->dungeon;
+                param.param[0] = gimIdx;
+                gimIdx++;
+                g_entCtrl->entryObject( &param );
+            }
+        }
+    }
+    if ( type == 8 || type == 9 )
+    {
+        while ( 1 )
+        {
+            i = GetGimPos( 3 );
+            if ( i == -1 )
+            {
+                break;
+            }
+            ccEntryParamClear( &param );
+            sceVu0CopyVector( param.pos, gimPos[i].pos );
+            param.type = 1;
+            param.id = 18;
+            param.area = 2;
+            param.floor = gimPos[i].floor;
+            param.block = gimPos[i].room;
+            param.entRoot = -1;
+            param.areaNum = game->dungeon;
+            param.land = 0;
+            g_entCtrl->entryObject( &param );
+        }
+        while ( 1 )
+        {
+            i = GetGimPos( 4 );
+            if ( i == -1 )
+            {
+                break;
+            }
+            ccEntryParamClear( &param );
+            sceVu0CopyVector( param.pos, gimPos[i].pos );
+            param.type = 1;
+            param.id = 18;
+            param.area = 2;
+            param.floor = gimPos[i].floor;
+            param.block = gimPos[i].room;
+            param.entRoot = -1;
+            param.areaNum = game->dungeon;
+            param.land = 0;
+            g_entCtrl->entryObject( &param );
+        }
+        while ( 1 )
+        {
+            i = GetGimPos( 5 );
+            if ( i == -1 )
+            {
+                break;
+            }
+            ccEntryParamClear( &param );
+            sceVu0CopyVector( param.pos, gimPos[i].pos );
+            param.type = 1;
+            param.id = 18;
+            param.area = 2;
+            param.floor = gimPos[i].floor;
+            param.block = gimPos[i].room;
+            param.entRoot = -1;
+            param.areaNum = game->dungeon;
+            param.land = 0;
+            g_entCtrl->entryObject( &param );
+        }
+        while ( 1 )
+        {
+            i = GetGimPos( 6 );
+            if ( i == -1 )
+            {
+                break;
+            }
+            ccEntryParamClear( &param );
+            sceVu0CopyVector( param.pos, gimPos[i].pos );
+            param.type = 1;
+            param.id = 18;
+            param.area = 2;
+            param.floor = gimPos[i].floor;
+            param.block = gimPos[i].room;
+            param.entRoot = -1;
+            param.areaNum = game->dungeon;
+            param.land = 0;
+            g_entCtrl->entryObject( &param );
+        }
+    }
 }
-#endif
 
 /*
 ================
