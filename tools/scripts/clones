@@ -1,0 +1,14 @@
+#!/bin/bash
+# clones [-m MIN%] [UNIT...]   unmatched functions whose code nearly repeats another function's, matched ones first
+#                              (tools/src/clones.c; needs a current build/report.tsv: tools/scripts/report)
+source "$(dirname "$0")/common.sh"
+min=70; [ "$1" = -m ] && { min=$2; shift 2; }
+make -s tools || exit 2
+[ -f build/report.tsv ] || { echo "clones: build/report.tsv missing (run tools/scripts/report)" >&2; exit 2; }
+T=$(mktemp); trap 'rm -f "$T"' EXIT
+# a merged inline copy has no unit in the table ("?"): it is matched when any unit's copy is
+awk -F'\t' 'FNR==NR { if($3 ~ /^MATCH/) { print $1 "\t" $2; m[$2]=1 } next } $5=="inline" && ($7 in m) { print $4 "\t" $7 }' \
+  build/report.tsv "$FT" | sort -u > "$T"
+tools/build/clones iso/SLUS_202.67 iso/DATA "$FT" "$T" "$min" |
+  awk -F'\t' -v us="$*" 'BEGIN { n=split(us, a, " "); for(i=1;i<=n;i++) want[a[i]]=1 } !n || ($1 in want)' |
+  sort -t$'\t' -k1,1 -k5,5 -k3,3nr | column -t -s$'\t'
