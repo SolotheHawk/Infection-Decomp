@@ -1705,24 +1705,95 @@ void DUNGEON::SetAnmObject( int lvl, int idx )
     }
 }
 
+// invented name: places an animation by a matrix
+static inline void SetAnmMatrix( ccAnm *anm, float (*mat)[4] )
+{
+    sceVu0CopyMatrix( anm->matrix, mat );
+    anm->matCalcSW = 1;
+}
+
+// invented name: gives an object's model another texture
+static inline void ChangeObjTex( ccObj *obj, ccTexChunk *texChunk )
+{
+    if ( obj->model )
+    {
+        obj->model->ChangeTex( texChunk, (ccTexChunk *)0 );
+    }
+}
+
 /*
 ================
 DUNGEON::SetWater
 ================
 */
-#ifdef NON_MATCHING // 005c3f30 SetWater__7DUNGEONFii
+#ifdef NON_MATCHING // 005c3f30 SetWater__7DUNGEONFii OPEN: 74 of 354 words, register/schedule: retail loads the first subst's coordinate into a1 where ours uses v0 (two places), and ours has a nop after the SNOW constructor
 void DUNGEON::SetWater( int lvl, int idx )
 {
-    float firePos[4];                        // sp+272
-    char * waterObjName[10];                 // sp+224
-    char * waterAnmName[10];                 // sp+176
-    ccObj *obj;                              // s0
-    float mat[4][4];                         // sp+112
-    ccCoord *coord;                          // v0
-    // ccSubstSearchResult result;              // sp+296
-    float p[4];                              // sp+96
-    int i;                                   // s3
-    // TODO
+    int i;
+    float p[4];
+    ccSubstSearchResult result( 64 );
+    float mat[4][4];
+    char *waterAnmName[10] = { "ANM_sd1af0_a", "ANM_sd2af0_a", "ANM_sd3af0_a", "ANM_sd5af0_a", "ANM_sd1af0_a",
+        "ANM_sd2af0_a", "ANM_sd3af0_a", "ANM_sd5af0_a", "ANM_sd4af0_a", "ANM_sd4af0_a" };
+    char *waterObjName[10] = { "OBJ_f_8s40_", "OBJ_f_8s40_", "OBJ_f_8s40_", "OBJ_f_8s40_", "OBJ_f_8s40_",
+        "OBJ_f_8s40_", "OBJ_f_8s40_", "OBJ_f_8s40_", "OBJ_f_8s40_", "OBJ_f_8s40_" };
+    float firePos[4];
+    ccObj *obj;
+
+    for ( i = 0; i < 3; i++ )
+    {
+        delete water[i];
+        water[i] = 0;
+    }
+    result.num = 0;
+    room[lvl][idx]->GetSubstAdrs( "OBJ_0paf0_", &result );
+    p[0] = pos[lvl][idx][0];
+    p[1] = pos[lvl][idx][1];
+    p[2] = 0.0f;
+    if ( result.num )
+    {
+        sceVu0CopyMatrix( mat, ( (ccCoord *)result.tbl[0].adrs )->matrix );
+        sceVu0TransMatrix( mat, mat, p );
+        water[0] = new ccAnm;
+        water[0]->SetAnm( (ccAnmChunk *)ccs->GetChunk( waterAnmName[type] ), 0 );
+        water[0]->SetFogSw( 0 );
+        obj = (ccObj *)water[0]->GetSubstAdrsF( waterObjName[type], 0 );
+        obj->Duplicate( 0x2008 );
+        ChangeObjTex( obj, texChunk );
+        water[1] = new ccAnm;
+        water[1]->SetAnm( (ccAnmChunk *)ccs->GetChunk( waterAnmName[type] ), 0 );
+        water[1]->SetFogSw( 0 );
+        obj = (ccObj *)water[1]->GetSubstAdrsF( waterObjName[type], 0 );
+        obj->Duplicate( 0x2000 );
+        water[2] = new ccAnm;
+        water[2]->SetAnm( (ccAnmChunk *)ccs->GetChunk( waterAnmName[type] ), 0 );
+        water[2]->SetFogSw( 0 );
+        obj = (ccObj *)water[2]->GetSubstAdrsF( waterObjName[type], 0 );
+        obj->Duplicate( 0x2000 );
+        SetAnmMatrix( water[0], mat );
+        water[0]->Animate();
+        SetAnmMatrix( water[1], mat );
+        water[1]->Animate();
+        SetAnmMatrix( water[2], mat );
+        water[2]->Animate();
+    }
+    result.num = 0;
+    room[lvl][idx]->GetSubstAdrs( "OBJ_o_magma*", &result );
+    for ( i = 0; i < result.num; i++ )
+    {
+        sceVu0CopyMatrix( mat, ( (ccCoord *)result.tbl[i].adrs )->matrix );
+        sceVu0CopyVector( firePos, mat[3] );
+        firePos[2] = -100.0f;
+        fire[i] = new SNOW( ccs, firePos );
+        if ( worldman->clutType == 3 )
+        {
+            ChangeClut( fire[i]->eff, "c1" );
+        }
+        if ( worldman->clutType == 4 )
+        {
+            ChangeClut( fire[i]->eff, "c2" );
+        }
+    }
 }
 #endif
 
