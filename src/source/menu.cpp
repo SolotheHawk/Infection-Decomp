@@ -307,6 +307,19 @@ static inline char *ccGetServerName( int server )
     return ccKanjiStrSeparate( serverStr, server );
 }
 
+// invented names: a server's gate order, and a character's skills
+static inline short *ccGetGateOrder( ccSaveData *save, int server )
+{
+    short ( *tbl )[64] = save->gateOrderList;
+
+    return tbl[server];
+}
+
+static inline short *ccGetSkillTable( ccSaveData *save, int sid )
+{
+    return save->skillList[sid];
+}
+
 static inline void ccRestartMsgFade( ccMessage *m )
 {
     m->kanjiAlpha = -32;
@@ -1448,20 +1461,125 @@ void ccMenuCtrl::SetProtect( int pn, ccChar *c )
 ccMenuCtrl::SetSkillList
 ================
 */
-#ifdef NON_MATCHING // 00526ed0 SetSkillList__10ccMenuCtrlFiiPsi
 void ccMenuCtrl::SetSkillList( int sid, int ca, short *sklist, int flag )
 {
-    int sel;                                 // a3
-    ccMenuList *ml;                          // a2
-    int i;                                   // s4
-    int de;                                  // v0
-    // int i;                                   // a1 (listed again: an inner block's local of the same name)
-    int sn;                                  // s3
-    ccSkillParam *skp;                       // v0
-    short *sl;                               // v0
-    // TODO
+    ccMenuList *ml;
+    int sel;
+    int de;
+    int sn;
+    ccSkillParam *skp;
+    short *sl;
+
+    sl = ccGetSkillTable( saveData, sid );
+    sn = 0;
+    if ( ca == 5 )
+    {
+        for ( int i = 0; i < 20; i++ )
+        {
+            sklist[i] = -1;
+            if ( sl[i] >= 2 && sl[i] < 6 )
+            {
+                sn++;
+            }
+        }
+        if ( sn )
+        {
+            de = saveData->drainEvolution;
+            sn = 0;
+            sklist[sn++] = 2;
+            if ( de >= 9 )
+            {
+                sklist[sn++] = 3;
+            }
+            if ( de >= 10 )
+            {
+                sklist[2] = 4;
+                sn++;
+            }
+            if ( de >= 11 )
+            {
+                sklist[3] = 5;
+                sn++;
+            }
+        }
+    }
+    else
+    {
+        for ( int i = 0; i < 20; i++ )
+        {
+            sklist[i] = -1;
+            if ( sl[i] >= 0 )
+            {
+                skp = ccGetSkillParam( sl[i] );
+                switch ( ca )
+                {
+                case 0:
+                    if ( skp->type & 1 )
+                    {
+                        sklist[sn++] = sl[i];
+                    }
+                    break;
+                case 1:
+                    if ( ( skp->type & 2 ) && !( skp->type & 0x10000 )
+                         && !( skp->type & 0x20000 )
+                         && !( skp->type & 0x40000 )
+                         && ( sl[i] < 2 || sl[i] > 5 ) )
+                    {
+                        sklist[sn++] = sl[i];
+                    }
+                    break;
+                case 2:
+                    if ( ( skp->type & 0x40000 )
+                         || ( sl[i] >= 178 && sl[i] < 181 ) )
+                    {
+                        sklist[sn++] = sl[i];
+                    }
+                    break;
+                case 3:
+                    if ( ( skp->type & 0x10000 )
+                         && ( sl[i] < 178 || sl[i] > 180 ) )
+                    {
+                        sklist[sn++] = sl[i];
+                    }
+                    break;
+                case 4:
+                    if ( skp->type & 0x20000 )
+                    {
+                        sklist[sn++] = sl[i];
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    if ( flag )
+    {
+        ml = &menuList[menu];
+        ml->my = sn;
+        if ( ml->my <= 0 )
+        {
+            ml->my = 1;
+        }
+        sel = ml->select - ml->dy;
+        if ( ml->my - ml->y < ml->dy )
+        {
+            ml->dy = ml->my - ml->y;
+            if ( ml->dy < 0 )
+            {
+                ml->dy = 0;
+            }
+        }
+        ml->select = ml->dy + sel;
+        if ( ml->select > ml->my - 1 )
+        {
+            ml->select = ml->my - 1;
+        }
+        else if ( ml->select < 0 )
+        {
+            ml->select = 0;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -5973,20 +6091,85 @@ void ccMenuCtrl::GtListMenu()
 ccMenuCtrl::GtListMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00563010 GtListMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::GtListMenuDisp()
 {
-    EVENTAREA_INFO *info;                    // s7
-    int y;                                   // fp
-    int dy;                                  // s2
-    int i;                                   // s1
-    int my;                                  // s5
-    short gateList[64];                      // sp+352
-    char str[177];                           // sp+160
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    char str[177];
+    short gateList[64];
+    int my;
+    int i;
+    int dy;
+    int y;
+    EVENTAREA_INFO *info;
+
+    if ( exceptionDisp == 4 )
+    {
+        GtNewMenuDisp();
+        return;
+    }
+    ml = &menuList[menu];
+    my = 0;
+    for ( i = 0; i < 64; i++ )
+    {
+        if ( ccGetGateOrder( saveData, game->server )[i] >= 0 )
+        {
+            gateList[my] = ccGetGateOrder( saveData, game->server )[i];
+            my++;
+        }
+    }
+    font->SetType( 1 );
+    font->ctrl |= 0x10;
+    SetSpritePos( menuWindow, 39.0f, 96.0f );
+    if ( ml->my > ml->y )
+    {
+        menuWindow->DispSquareSB( ml->x, ml->y, ml->dy, ml->my, 0, "WORD" );
+    }
+    else
+    {
+        menuWindow->DispSquare( ml->x, ml->y, "WORD" );
+    }
+    for ( i = 0; i < my; i++ )
+    {
+        if ( i >= ml->dy )
+        {
+            dy = i - ml->dy;
+            if ( dy >= ml->y )
+            {
+                break;
+            }
+            y = dy * 20 + 112;
+            if ( ml->select == i )
+            {
+                menuWindow->DispSelectCursol( 39.0f, y, ml->x, ml->select,
+                                              alpha, 3 );
+            }
+            SetSpriteColor( settingKanji[dy], 7 );
+            SetSpriteAlpha( settingKanji[dy], alpha );
+            strcpy( str, " " );
+            strcat( str, ccGetServerName( game->server ) );
+            info = worldman->GetEventAreaInfo( gateList[i] );
+            strcat( str, " " );
+            strcat( str, info->wordA );
+            strcat( str, " " );
+            strcat( str, info->wordB );
+            strcat( str, " " );
+            strcat( str, info->wordC );
+            strcat( str, "                " );
+            SetSpriteAlpha( settingKanji[dy], alpha );
+            SetSpritePos( settingKanji[dy], 67.0f, y );
+            settingKanji[dy]->Disp( str, -1, 1.0f, 1.0f );
+            settingKanjiSend[dy] = 0;
+            if ( ccCheckGateMark( saveData, game->server, gateList[i] ) )
+            {
+                menuWindow->SetType( 1 );
+                SetSpriteColor( menuWindow, 7 );
+                SetSpriteAlpha( menuWindow, alpha );
+                SetSpritePos( menuWindow, 53.0f, y );
+                menuWindow->MakePacket( 28, 1 );
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
