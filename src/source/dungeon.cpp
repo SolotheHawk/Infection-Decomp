@@ -3,10 +3,15 @@
 #include "source/dungeon.h"
 #include "source/evmng.h"
 #include "source/entctrl.h"
+#include "source/calc.h"
+#include "system/system.h"
 #include "source/world_man.h"
 #include <string.h>
 #include "source/sdmng.h"
 #include "source/effect.h"
+#include "source/water.h"
+#include "source/evmng.h"
+#include "source/entctrl.h"
 #include "source/camera.h"
 #include "source/mcard.h"
 #include "system/sysdrawenv.h"
@@ -383,17 +388,89 @@ void DUNGEON::SetMagicCircle()
 DUNGEON::EntryBreakObjectMain
 ================
 */
-#ifdef NON_MATCHING // 005bfc40 EntryBreakObjectMain__7DUNGEONFPci
+#ifdef NON_MATCHING // 005bfc40 EntryBreakObjectMain__7DUNGEONFPci OPEN: 3 of 177 words, register/schedule: retail forms room[level] + this in v0 before idx*4 in v1, ours the reverse
 void DUNGEON::EntryBreakObjectMain( char *name, int gimID )
 {
-    int breakID[4];                          // sp+224
-    ccEntryParam param;                      // sp+128
-    int idx;                                 // v0
-    // ccSubstSearchResult result;              // sp+248
-    float entryPos[4];                       // sp+112
-    ccCoord *coord;                          // s1
-    int i;                                   // s0
-    // TODO
+    float entryPos[4];
+    int i;
+    ccSubstSearchResult result( 64 );
+    ccEntryParam param;
+    int breakID[4];
+    ccCoord *coord;
+    int idx;
+
+    idx = game->block;
+    result.num = 0;
+    switch ( type )
+    {
+    case 0:
+    case 4:
+        breakID[0] = 8;
+        breakID[1] = 10;
+        breakID[2] = 7;
+        breakID[3] = 12;
+        break;
+    case 1:
+    case 5:
+        breakID[0] = 8;
+        breakID[1] = 9;
+        breakID[2] = 7;
+        breakID[3] = 12;
+        break;
+    case 2:
+    case 6:
+        breakID[0] = 10;
+        breakID[1] = 9;
+        breakID[2] = 11;
+        breakID[3] = 12;
+        break;
+    case 3:
+    case 7:
+        breakID[0] = 13;
+        breakID[1] = 14;
+        breakID[2] = 11;
+        breakID[3] = 12;
+        break;
+    }
+    room[level][idx]->GetSubstAdrs( name, &result );
+    for ( i = 0; i < result.num; i++ )
+    {
+        coord = (ccCoord *)result.tbl[i].adrs;
+        if ( !coord->parent )
+        {
+            sceVu0CopyMatrix( coord->lwMatrix, coord->matrix );
+            coord->matCalcSW = 0;
+        }
+        else
+        {
+            coord->_SetLWMatrix();
+        }
+        if ( !coord->parent )
+        {
+            sceVu0CopyMatrix( coord->lwMatrix, coord->matrix );
+            coord->matCalcSW = 0;
+        }
+        else
+        {
+            coord->_SetLWMatrix();
+        }
+        sceVu0CopyVector( entryPos, coord->lwMatrix[3] );
+        ccEntryParamClear( &param );
+        sceVu0CopyVector( param.pos, entryPos );
+        param.type = 1;
+        param.id = breakID[fieldrand( 4 )];
+        if ( gimID )
+        {
+            param.id = gimID;
+        }
+        param.area = 2;
+        param.floor = level;
+        param.block = idx;
+        param.entRoot = 2;
+        param.areaNum = game->dungeon;
+        param.land = 0;
+        g_entCtrl->entryObject( &param );
+    }
 }
 #endif
 
@@ -745,20 +822,58 @@ void DUNGEON::SetLight( int lvl, int idx )
 }
 #endif
 
+// invented name: gives a model the dungeon's replacement color tables (the field areas 8 and 9 only)
+inline void DUNGEON::ChangeDungeonClut( ccClump *clump )
+{
+    int i;
+
+    if ( type == 8 || type == 9 )
+    {
+        if ( worldman->GetBG() )
+        {
+            for ( i = 0; i < 64; i++ )
+            {
+                if ( !clut0[i] )
+                {
+                    break;
+                }
+                clump->ChangeClut( clut1[i], clut0[i] );
+            }
+        }
+    }
+}
+
 /*
 ================
 DUNGEON::EntryObject
 ================
 */
-#ifdef NON_MATCHING // 005c6e80 EntryObject__7DUNGEONFP7ccCoordiiPci
 void DUNGEON::EntryObject( ccCoord *coord, int lvl, int idx, char *name, int num )
 {
-    float m[4][4];                           // sp+160
-    float rot[4];                            // sp+144
-    float p[4];                              // sp+128
-    // TODO
+    float p[4];
+    float rot[4];
+    float m[4][4];
+
+    if ( num < 10 )
+    {
+        object[num] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( name, 0 ) );
+        p[0] = pos[lvl][idx][0];
+        p[1] = pos[lvl][idx][1];
+        p[2] = 0.0f;
+        rot[0] = 0.0f;
+        rot[1] = 0.0f;
+        rot[2] = rotate[lvl][idx];
+        sceVu0CopyMatrix( m, coord->matrix );
+        sceVu0RotMatrix( m, m, rot );
+        sceVu0TransMatrix( m, m, p );
+        sceVu0CopyMatrix( object[num]->matrix, m );
+        object[num]->matCalcSW = 1;
+        object[num]->HitEnable( 1 );
+        object[num]->SetHitMatrix( object[num]->matrix );
+        ChangeDungeonClut( object[num] );
+        return;
+    }
 }
-#endif
 
 /*
 ================
@@ -885,18 +1000,52 @@ void DUNGEON::RoomSelect( float *nxt, int floor, int block )
 DUNGEON::GetNearDoorPosition
 ================
 */
-#ifdef NON_MATCHING // 005c9ba0 GetNearDoorPosition__7DUNGEONFPfPfii
 int DUNGEON::GetNearDoorPosition( float *nxt, float *now, int floor, int block )
 {
-    float dist;                              // $f20
-    // ccSubstSearchResult result;              // sp+168
-    float doorPos[4];                        // sp+144
-    float p[4];                              // sp+128
-    ccCoord *coord;                          // s2
-    int i;                                   // s0
-    // TODO
+    float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float doorPos[4];
+    ccSubstSearchResult result( 64 );
+    float dist;
+    ccCoord *coord;
+    int i;
+
+    dist = 12000.0f;
+    p[0] = pos[floor][block][0];
+    p[1] = pos[floor][block][1];
+    p[2] = 0.0f;
+    sceVu0CopyVector( nxt, now );
+    result.num = 0;
+    room[floor][block]->GetSubstAdrs( "OBJ_w_0g10_*", &result );
+    if ( !result.num )
+    {
+        room[floor][block]->GetSubstAdrs( "OBJ_0pae0_*", &result );
+    }
+    if ( !result.num )
+    {
+        return 0;
+    }
+    for ( i = 0; i < result.num; i++ )
+    {
+        coord = (ccCoord *)result.tbl[i].adrs;
+        if ( !coord->parent )
+        {
+            sceVu0CopyMatrix( coord->lwMatrix, coord->matrix );
+            coord->matCalcSW = 0;
+        }
+        else
+        {
+            coord->_SetLWMatrix();
+        }
+        sceVu0CopyVector( p, coord->lwMatrix[3] );
+        if ( dist > ccGetDist( now, p ) )
+        {
+            dist = ccGetDist( now, p );
+            sceVu0CopyVector( doorPos, p );
+        }
+    }
+    sceVu0CopyVector( nxt, doorPos );
+    return 1;
 }
-#endif
 
 /*
 ================
@@ -1012,14 +1161,31 @@ void DUNGEON::DrawEff()
 DUNGEON::DrawWater
 ================
 */
-#ifdef NON_MATCHING // 005ce1c0 DrawWater__7DUNGEONFv
 void DUNGEON::DrawWater()
 {
-    static float u;                                 // 0x00378d88
-    // (MW's init guard for a function static: compiler-made)
-    // TODO
+    static float u = 0.0f;
+
+    if ( water[0] )
+    {
+        water[0]->Animate();
+        water[1]->Animate();
+        water[2]->Animate();
+        SetAnmUV( water[1], u, 0.0f, 2 );
+        SetAnmUV( water[2], 0.0f, u, 1 );
+        u = 0.005f + u;
+        if ( !( u < 1.0f ) )
+        {
+            u = 0.0f;
+        }
+        waterUVModifi( (ccObj *)water[0]->GetSubst( "OBJ_f_8s40_" ) );
+        worldman->SetActiveLayer( 1 );
+        water[1]->Draw();
+        water[2]->Draw();
+        worldman->SetActiveLayer( 6 );
+        water[0]->Draw();
+        worldman->refLayer->MakePacketDrawBuffTrans( texChunk );
+    }
 }
-#endif
 
 /*
 ================
