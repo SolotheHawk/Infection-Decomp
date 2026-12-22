@@ -88,6 +88,13 @@ static inline short ccGetMenuData( ccMenuList *l )
     return l->data[l->select];
 }
 
+// invented name: a character's type (retail reads the word; a direct store
+// into a short would read the half)
+static inline int ccGetCharType( ccChar *c )
+{
+    return c->base->type;
+}
+
 inline void ccMenuCtrl::ExtractChoices()
 {
     short *data;
@@ -2718,34 +2725,191 @@ void ccMenuCtrl::NpcMenu()
 ccMenuCtrl::VenderMenu
 ================
 */
-#ifdef NON_MATCHING // 00542840 VenderMenu__10ccMenuCtrlFv
 void ccMenuCtrl::VenderMenu()
 {
-    int i;                                   // v0
-    ccEvMsgData *msg;                        // v0
-    ccEvMsgData * *msgp;                     // v0
-    ccCharBaseParam *base;                   // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    ccEvMsgData *msg;
+    ccEvMsgData **msgp;
+    ccCharBaseParam *base;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        if ( ccCheckTarget( cmndTarget ) == 0 )
+        {
+            CloseMenu();
+        }
+        else
+        {
+            ExtractChoices();
+            if ( firstTime )
+            {
+                base = cmndTarget->base;
+                if ( base->msg )
+                {
+                    cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
+                    msgp = (ccEvMsgData **)base->msg;
+                    msg = msgp[game->server];
+                    ccMsg->Open( msg, cmndTarget->GetName(), -1, -1 );
+                }
+                ml->select = 0;
+            }
+            talkNum = 1;
+            mapStatus = 3;
+            SetMerchantCamera();
+            proccess++;
+        }
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        if ( !cmndTarget )
+        {
+            changeCamera( 1 );
+            mapStatus = 1;
+            CloseMenu();
+            ccMsg->Close();
+        }
+        if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            ccSeOn( 19 );
+            i = saveData->assignPADcancel;
+        }
+        else if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            ccSeOn( 18 );
+            i = saveData->assignPADok;
+        }
+        else
+        {
+            i = 0;
+        }
+        if ( i == saveData->assignPADcancel )
+        {
+            if ( ccCheckTarget( cmndTarget ) )
+            {
+                cmndTarget->EntryAffect( plw.pw, 0, 0, 0, 0 );
+            }
+            changeCamera( 1 );
+            mapStatus = 1;
+            CloseMenu();
+            ccMsg->Close();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            if ( ml->select )
+            {
+                if ( still == 0 )
+                {
+                    ccSleepAllThread();
+                    StillOn();
+                }
+                ml->index = ccGetCharType( cmndTarget );
+                ccChangeCmndTarget( 0 );
+            }
+            ChangeMenu();
+            ccMsg->Close();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccMenuCtrl::RecorderMenu
 ================
 */
-#ifdef NON_MATCHING // 00542df0 RecorderMenu__10ccMenuCtrlFv
 void ccMenuCtrl::RecorderMenu()
 {
-    int i;                                   // v0
-    ccEvMsgData *msg;                        // v0
-    ccEvMsgData * *msgp;                     // v0
-    ccCharBaseParam *base;                   // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    ccEvMsgData *msg;
+    ccEvMsgData **msgp;
+    ccCharBaseParam *base;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        if ( ccCheckTarget( cmndTarget ) == 0 )
+        {
+            CloseMenu();
+        }
+        else
+        {
+            ExtractChoices();
+            if ( firstTime )
+            {
+                base = cmndTarget->base;
+                if ( base->msg )
+                {
+                    cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
+                    msgp = (ccEvMsgData **)base->msg;
+                    msg = msgp[game->server];
+                    ccMsg->Open( msg, cmndTarget->GetName(), -1, -1 );
+                }
+                ml->select = 0;
+            }
+            talkNum = 1;
+            mapStatus = 3;
+            SetMerchantCamera();
+            proccess++;
+        }
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        if ( !cmndTarget )
+        {
+            changeCamera( 1 );
+            mapStatus = 1;
+            CloseMenu();
+            ccMsg->Close();
+        }
+        if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            ccSeOn( 19 );
+            i = saveData->assignPADcancel;
+        }
+        else if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            ccSeOn( 18 );
+            i = saveData->assignPADok;
+        }
+        else
+        {
+            i = 0;
+        }
+        if ( i == saveData->assignPADcancel )
+        {
+            if ( ccCheckTarget( cmndTarget ) )
+            {
+                cmndTarget->EntryAffect( plw.pw, 0, 0, 0, 0 );
+            }
+            changeCamera( 1 );
+            mapStatus = 1;
+            CloseMenu();
+            ccMsg->Close();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            if ( ml->select )
+            {
+                if ( still == 0 )
+                {
+                    ccSleepAllThread();
+                    StillOn();
+                }
+                ccChangeCmndTarget( 0 );
+            }
+            ChangeMenu();
+            ccMsg->Close();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
