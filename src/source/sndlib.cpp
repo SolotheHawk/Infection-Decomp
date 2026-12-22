@@ -4,6 +4,7 @@
 #include "sdk/sce.h"
 #include "source/town01.h"
 #include "source/mother.h"
+#include "source/stream.h"
 #include "source/player.h"
 #include "source/town01.h"
 #include "system/system.h"
@@ -20,6 +21,7 @@
 #include "source/sdmng.h"
 #include "source/world_man.h"
 #include "source/mother.h"
+#include "source/stream.h"
 #include "source/player.h"
 #include "source/town01.h"
 #include "system/system.h"
@@ -1619,14 +1621,126 @@ static void ccSndStreamBGM( int param )
 ccSndStreamCtrl
 ================
 */
-#ifdef NON_MATCHING // 0017d190 ccSndStreamCtrl__FiP10STREAMDATAi
 void ccSndStreamCtrl( int code, STREAMDATA *sdata, int param )
 {
-    int i;                                   // a0
-    int sflag;                               // a3
-    // TODO
+    int i;
+    int sflag;
+
+    sflag = sdata->size;
+    if ( ccSnd->moviePlayerFlag )
+    {
+        return;
+    }
+    strPtr->strcode = code;
+    if ( !param )
+    {
+        if ( !( sflag & 1 ) )
+        {
+            return;
+        }
+        switch ( code )
+        {
+        case 8:
+        case 58:
+            ccSnd->stageParam = 0;
+            hdSynPortVol[2] = 256;
+            ccPortVolSet( 2, hdSynPortVol[2] );
+            ccSndCmd3( 304, 0 );
+            sqStatus[1] = 1;
+            ccSqFade( 0, 0, 30, 3 );
+            break;
+
+        case 25:
+        case 26:
+            ccSqFade( 0, 0, 30, 1 );
+            break;
+
+        case 56:
+            ccSnd->battleField = 0;
+            ccSndCmd3( 304, 0 );
+            ccSqFade( 0, 0, 30, 3 );
+            ccSqFade( 1, 256, 30, 1 );
+            break;
+
+        case 57:
+            ccSqFade( 1, 0, 30, 3 );
+            break;
+
+        case 112:
+        case 113:
+        case 114:
+        case 115:
+        case 116:
+        case 117:
+        case 118:
+        case 119:
+            ccSqFade( 0, 128, 30, 1 );
+            break;
+        }
+    }
+    else
+    {
+        if ( ( sflag & 2 ) && game->status != 7 )
+        {
+            switch ( code )
+            {
+            case 3:
+                ccSqPlayVol( 0, 0 );
+                ccSqFade( 0, 256, 30, 1 );
+                break;
+
+            case 8:
+                ccSqStop( 0 );
+                ccSqStop( 1 );
+                break;
+
+            case 9:
+                break;
+
+            case 12:
+                ccSqPlay( 1 );
+                break;
+
+            case 13:
+                ccSnd->stageParam = 0;
+                for ( i = 0; i < 8; i++ )
+                {
+                    if ( ccSnd->loopID[i] != -1 )
+                    {
+                        ccSeOffLoop( 42, ccSnd->loopID[i] );
+                        break;
+                    }
+                }
+                break;
+
+            case 25:
+            case 26:
+                ccSqPlayVol( 0, 0 );
+                ccSqFade( 0, 256, 30, 1 );
+                break;
+
+            case 107:
+                if ( game->field == 16 )
+                {
+                    ccSqPlay( 0 );
+                    ccSqPlay( 2 );
+                }
+                break;
+
+            case 112:
+            case 113:
+            case 114:
+            case 115:
+            case 116:
+            case 117:
+            case 118:
+            case 119:
+                ccSqFade( 0, 256, 30, 1 );
+                break;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
