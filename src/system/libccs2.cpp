@@ -1,6 +1,12 @@
 // libccs2.cpp -- TODO: one-line purpose
 
 #include "system/libccs2.h"
+#include "system/system.h"
+#include "system/sysmem.h"
+#include "system/syshelper.h"
+#include "system/anmctrl.h"
+#include "system/sysview.h"
+#include "string.h"
 
 /*
 ================
@@ -69,54 +75,72 @@ void ccStream::DecodeSetupSection()
 ccStream::Decode_Setup
 ================
 */
-#ifdef NON_MATCHING // 0014a360 Decode_Setup__8ccStreamFv
 void ccStream::Decode_Setup()
 {
-    // TODO
 }
-#endif
+
+// invented name: marks a chunk index with its section's tag
+static inline void ccSetIndexTag( ccChunkIndex &index, unsigned short tag )
+{
+    index.ccstag = tag;
+}
 
 /*
 ================
 ccStream::Decode_FBPage
 ================
 */
-#ifdef NON_MATCHING // 0014a370 Decode_FBPage__8ccStreamFv
 void ccStream::Decode_FBPage()
 {
-    int i;                                   // s0
-    CCSTRM_FB_PAGE_INFO s1[1];               // sp+56
-    CCSTRM_FB_PAGE s0[1];                    // sp+48
-    // TODO
+    int i;
+    CCSTRM_FB_PAGE s0[1];
+    CCSTRM_FB_PAGE_INFO s1[1];
+
+    readBuff->ReadStruct( s0, sizeof( CCSTRM_FB_PAGE ) );
+    ccSetIndexTag( chunkIndex[s0->myID], 0x1200 );
+    for ( i = 0; i < s0->infoNum; i++ )
+    {
+        readBuff->ReadStruct( s1, sizeof( CCSTRM_FB_PAGE_INFO ) );
+    }
 }
-#endif
 
 /*
 ================
 ccStream::Decode_FBRect
 ================
 */
-#ifdef NON_MATCHING // 0014a3f0 Decode_FBRect__8ccStreamFv
 void ccStream::Decode_FBRect()
 {
-    CCSTRM_FB_RECT s0[1];                    // sp+32
-    // TODO
+    CCSTRM_FB_RECT s0[1];
+
+    readBuff->ReadStruct( s0, sizeof( CCSTRM_FB_RECT ) );
+    ccSetIndexTag( chunkIndex[s0->myID], 0x1100 );
 }
-#endif
+
+// invented name: a blt group's chunk index: its section tag, and no chunk of its own
+static inline void ccSetBltGrpIndex( ccChunkIndex &index )
+{
+    index.ccstag = 0x1000;
+    index.chunk = 0;
+}
 
 /*
 ================
 ccStream::Decode_BltGrp
 ================
 */
-#ifdef NON_MATCHING // 0014a440 Decode_BltGrp__8ccStreamFv
 void ccStream::Decode_BltGrp()
 {
-    int i;                                   // s0
-    CCSTRM_BLT_GRP s0[1];                    // sp+56
-    // TODO
+    int i;
+    CCSTRM_BLT_GRP s0[1];
+
+    readBuff->ReadStruct( s0, sizeof( CCSTRM_BLT_GRP ) );
+    ccSetBltGrpIndex( chunkIndex[s0->myID] );
+    for ( i = 0; i < s0->texNum; i++ )
+    {
+        readBuff->ReadU32();
+    }
 }
-#endif
 
 /*
 ================
@@ -561,25 +585,22 @@ unsigned int ccStream::DecodeFrameChunk( unsigned int nowf, unsigned int decf, i
 ccStream::Decode_Frame
 ================
 */
-#ifdef NON_MATCHING // 0014e460 Decode_Frame__8ccStreamFv
 void ccStream::Decode_Frame()
 {
-    // TODO
+    frameEnd = readBuff->ReadU32() - 1;
 }
-#endif
 
 /*
 ================
 ccStream::DecodeF_Top
 ================
 */
-#ifdef NON_MATCHING // 0014e490 DecodeF_Top__8ccStreamFv
 unsigned int ccStream::DecodeF_Top()
 {
-    unsigned int frame;                      // v0
-    // TODO
+    unsigned int frame = readBuff->ReadU32();
+
+    return frame;
 }
-#endif
 
 /*
 ================
@@ -807,12 +828,21 @@ void ccStream::DecodeF_ModelNormal()
 ccAnm::ccAnm
 ================
 */
-#ifdef NON_MATCHING // 0014fc80 __ct__5ccAnmFv
 ccAnm::ccAnm()
 {
-    // TODO
+    lightGrp.begin = 0;
+    lightGrp.end = 0;
+    clumpListRoot = 0;
+    frameSpd = 0x100;
+    anmIndex = 0;
+    anmChunk = 0;
+    noteRoot = 0;
+    cam = 0;
+    modifyMat = 0;
+    workRoot = 0;
+    optFlag = 0;
+    funcNoteProcess = funcDefaultNoteProcess;
 }
-#endif
 
 /*
 ================
@@ -848,13 +878,15 @@ void ccAnm::DeleteAnmIndex()
 ccAnm::ApplyClump
 ================
 */
-#ifdef NON_MATCHING // 0014ffb0 ApplyClump__5ccAnmFP7ccClumpP8ccStream
 void ccAnm::ApplyClump( ccClump *clump, ccStream * )
 {
-    ccAnmClumpList *cl;                      // v0
-    // TODO
+    ccAnmClumpList *cl;
+
+    cl = (ccAnmClumpList *)ccMalloc( sizeof( ccAnmClumpList ) );
+    cl->clump = clump;
+    cl->next = clumpListRoot;
+    clumpListRoot = cl;
 }
-#endif
 
 /*
 ================
@@ -965,22 +997,20 @@ void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int  )
 ccAnm::SetAnm
 ================
 */
-#ifdef NON_MATCHING // 00151c60 SetAnm__5ccAnmFP8ccStreamPcUi
 void ccAnm::SetAnm( ccStream *ccsc, char *name, unsigned int chgframe )
 {
-    // TODO
+    SetAnm( (ccAnmChunk *)ccsc->GetChunk( name ), chgframe );
 }
-#endif
 
 /*
 ================
 ccAnm::SetLightEnv
 ================
 */
-#ifdef NON_MATCHING // 00151cb0 SetLightEnv__5ccAnmF11ccAnmOption
+#ifdef NON_MATCHING // 00151cb0 SetLightEnv__5ccAnmF11ccAnmOption OPEN: 9 of 9 words, size: retail sign-extends the option through a byte before masking it in
 void ccAnm::SetLightEnv( ccAnmOption opt )
 {
-    // TODO
+    optFlag = ( optFlag & ~1 ) | ( opt & 1 );
 }
 #endif
 
@@ -1069,13 +1099,18 @@ void ccAnm::SetHitMatrix()
 ccAnm::NoteProcess
 ================
 */
-#ifdef NON_MATCHING // 00152210 NoteProcess__5ccAnmFv
 void ccAnm::NoteProcess()
 {
-    ccAnmNote *note;                         // s0
-    // TODO
+    ccAnmNote *note;
+
+    if ( funcNoteProcess )
+    {
+        for ( note = noteRoot; note; note = note->next )
+        {
+            funcNoteProcess( note );
+        }
+    }
 }
-#endif
 
 /*
 ================
