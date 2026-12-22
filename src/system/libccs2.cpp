@@ -977,32 +977,207 @@ void ccStream::Decode_Pcm()
 ccStream::DecodeFrameSection
 ================
 */
-#ifdef NON_MATCHING // 0014ded0 DecodeFrameSection__8ccStreamFv
 void ccStream::DecodeFrameSection()
 {
-    unsigned int i;                          // s0
-    // unsigned int i;                          // v1 (listed again: an inner block's local of the same name)
-    int add;                                 // a1
-    unsigned int decf;                       // v0
-    unsigned int nowf;                       // s0
-    // TODO
+    int add;
+    unsigned int decf;
+    unsigned int nowf;
+
+    noteRoot->DelAll();
+    noteRoot = 0;
+    if ( ctrl & 0x20 )
+    {
+        ctrl &= ~0x20;
+        if ( frameOffsetTbl )
+        {
+            readBuff->SetReadPointer( (void *)frameOffsetTbl[0] );
+            if ( frameSpd != 256 )
+            {
+                drawLayerList->SetTransparency( 0.0f );
+            }
+            frameNow = 1;
+            DecodeFrameChunk( 0, 1, 0 );
+        }
+        return;
+    }
+    decf = frameNow;
+    add = 0;
+    nowf = decf;
+    if ( ctrl & 4 )
+    {
+        ctrl &= ~4;
+        goto step;
+    }
+    if ( ~ctrl & 1 )
+    {
+step:
+        frameCnt += frameSpd;
+        add = frameCnt >> 8;
+        frameCnt = (char)frameCnt;
+    }
+    if ( add >= 0 )
+    {
+        decf += add;
+        if ( decf > frameEnd )
+        {
+            ctrl |= 1;
+            decf = frameEnd;
+        }
+        if ( decf != nowf )
+        {
+            if ( frameOffsetTbl )
+            {
+                for ( unsigned int i = decf; i > nowf; i-- )
+                {
+                    if ( frameOffsetTbl[i] )
+                    {
+                        readBuff->SetReadPointer( (void *)frameOffsetTbl[i] );
+                        break;
+                    }
+                }
+            }
+            if ( frameSpd != 256 )
+            {
+                drawLayerList->SetTransparency( 0.0f );
+            }
+            frameNow = decf;
+            decf = DecodeFrameChunk( nowf, decf, 0 );
+            if ( decf == -1 )
+            {
+                state |= 4;
+                state |= 0x10;
+            }
+            else if ( decf == -2 )
+            {
+                state |= 4;
+                state |= 0x10;
+                ResetScene();
+            }
+        }
+    }
+    else
+    {
+        if ( decf < 1 - add )
+        {
+            decf = 1;
+            ctrl |= 1;
+        }
+        else
+        {
+            decf += add;
+        }
+        if ( decf < nowf )
+        {
+            if ( frameOffsetTbl )
+            {
+                for ( unsigned int i = decf; ; i-- )
+                {
+                    if ( frameOffsetTbl[i] )
+                    {
+                        readBuff->SetReadPointer( (void *)frameOffsetTbl[i] );
+                        if ( frameSpd != 256 )
+                        {
+                            drawLayerList->SetTransparency( 0.0f );
+                        }
+                        frameNow = decf;
+                        DecodeFrameChunk( i, decf, 0 );
+                        break;
+                    }
+                }
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccStream::DecodeFrameChunk
 ================
 */
-#ifdef NON_MATCHING // 0014e1b0 DecodeFrameChunk__8ccStreamFUiUii
 unsigned int ccStream::DecodeFrameChunk( unsigned int nowf, unsigned int decf, int over )
 {
-    unsigned short fchunk;                   // s5
-    unsigned int dp;                         // s1
-    int oberCheckSave;                       // s0
-    // TODO
+    int oberCheckSave;
+    unsigned int dp;
+    unsigned short fchunk;
+
+    oberCheckSave = overCheck;
+    overCheck = over;
+    if ( readBuff )
+    {
+        readBuff->overCheck = over;
+    }
+    for ( ; nowf <= decf; )
+    {
+        dp = (unsigned int)readBuff->GetReadPointer();
+        fchunk = readBuff->ReadU16();
+        readBuff->ReadPadding( 4 );
+        readBuff->ReadU32();
+        switch ( fchunk )
+        {
+        case 0x1901:
+            DecodeF_Morpher();
+            break;
+        case 0x201:
+            DecodeF_Material();
+            break;
+        case 0x1801:
+            DecodeF_Shadow();
+            break;
+        case 0x101:
+            DecodeF_Obj();
+            break;
+        case 0x802:
+            DecodeF_ModelVertex();
+            break;
+        case 0x803:
+            DecodeF_ModelNormal();
+            break;
+        case 0x502:
+            DecodeF_Camera();
+            break;
+        case 0x601:
+            DecodeF_Ambient();
+            break;
+        case 0x602:
+            DecodeF_DistantLight();
+            break;
+        case 0x604:
+            DecodeF_DirectLight();
+            break;
+        case 0x606:
+            DecodeF_SpotLight();
+            break;
+        case 0x608:
+            DecodeF_OmniLight();
+            break;
+        case 0x108:
+            DecodeF_Note( nowf );
+            break;
+        case 0xff01:
+            nowf = DecodeF_Top();
+            if ( frameOffsetTbl && nowf < frameMax )
+            {
+                frameOffsetTbl[nowf] = dp;
+            }
+            break;
+        case 0x5:
+            Decode_Frame();
+            break;
+        case 0x2201:
+            DecodeF_Pcm();
+            break;
+        default:
+            ccASSERT( 0 );
+            break;
+        }
+    }
+    overCheck = oberCheckSave;
+    if ( readBuff )
+    {
+        readBuff->overCheck = oberCheckSave;
+    }
+    return nowf;
 }
-#endif
 
 /*
 ================
