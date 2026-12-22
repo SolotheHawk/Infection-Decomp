@@ -7310,11 +7310,216 @@ ccAI::Reconnoiter
 #ifdef NON_MATCHING // 00592aa0 Reconnoiter__4ccAIFv
 int ccAI::Reconnoiter()
 {
-    ccChar *tt;                              // v0
-    ccCondition *cp;                         // v0
-    ccSpcChar *bp;                           // s1
-    int result;                              // s0
-    // TODO
+    int result;
+    ccSpcChar *bp;
+    ccCondition *cp;
+    ccChar *tt;
+
+    result = 0;
+    tt = 0;
+    bp = (ccSpcChar *)bodyPtr;
+    cp = &bp->condition;
+    if ( bp->partyFlag == 1 )
+    {
+        if ( ocarinaUseFlag )
+        {
+            result = 0;
+        }
+        else if ( goBackFlag )
+        {
+            result = 0;
+        }
+        else if ( pgRideFlag == 1 )
+        {
+            result = 0;
+        }
+        else if ( strategy == 0 || bp->condition.charm || bp->condition.confusion || strategy == 3 )
+        {
+            tt = SearchTarget( 224, 0 );
+        }
+        else if ( strategy == 1 )
+        {
+            tt = getPartyMenberChar( 0 )->targetChar;
+            if ( !ccCheckTarget( tt ) || ( tt->base->type & 0x700000f ) ||
+                 ( tt->condition.dead != 0 && tt->condition.dead != 1 ) )
+            {
+                tt = SearchTarget( 224, 0 );
+            }
+        }
+        else if ( strategy == 2 )
+        {
+            if ( mode == 1 || mode == 3 )
+            {
+                if ( ( (ccSpcChar *)getPartyMenberChar( 0 ) )->CheckAction( 4 ) )
+                {
+                    tt = 0;
+                }
+                else if ( ( (ccSpcChar *)getPartyMenberChar( 0 ) )->stopCnt < 15 )
+                {
+                    tt = 0;
+                }
+                else
+                {
+                    tt = SearchTarget( 224, 0 );
+                }
+    }
+    else
+    {
+        tt = SearchTarget( 224, 0 );
+    }
+}
+else if ( strategy == 4 )
+{
+    if ( targetPtr != targetPtrCCmd || mode != 3 )
+    {
+        if ( bp->skillID == 1 )
+        {
+            StopNormalAttack();
+        }
+        if ( !bp->skillID )
+        {
+            followSW = 0;
+            targetFlag = 1;
+            targetPtr = targetPtrCCmd;
+            if ( bp->CheckAction( 0 ) )
+            {
+                bp->targetChar = targetPtr;
+            }
+            ChangeMode( 3, 0 );
+        }
+    }
+    tt = targetPtr;
+}
+    }
+    else
+    {
+        tt = SearchTarget( 224, 0 );
+    }
+    if ( tt )
+    {
+        if ( !bp->CheckAction( 0 ) )
+        {
+            return 0;
+        }
+        if ( cp->charm || cp->confusion || !bp->partyFlag )
+        {
+            bp->targetChar = tt;
+            targetPtr = tt;
+            targetFlag = 1;
+            followSW = 0;
+            navi.finishFlag = 1;
+            distTg = DistanceToTarget( tt );
+            if ( mode != 3 )
+            {
+                ChangeMode( 3, 0 );
+                result = 1;
+            }
+            return result;
+        }
+        if ( strategy == 1 )
+        {
+            bp->targetChar = tt;
+            targetPtr = tt;
+            targetFlag = 1;
+            followSW = 0;
+            navi.finishFlag = 1;
+            distTg = DistanceToTarget( tt );
+            if ( mode != 3 )
+            {
+                ChangeMode( 3, 0 );
+                result = 1;
+                ChatMessageAttackTarget( 0 );
+            }
+        }
+        else if ( strategy == 3 )
+        {
+            bp->targetChar = tt;
+            targetPtr = tt;
+            targetFlag = 1;
+            distTg = DistanceToTarget( tt );
+        }
+        else if ( strategy == 4 )
+        {
+            bp->targetChar = tt;
+            targetPtr = tt;
+            targetFlag = 1;
+            distTg = DistanceToTarget( tt );
+        }
+        else
+        {
+            if ( DistanceToTarget( tt ) <= param->territory )
+            {
+                if ( mode != 3 )
+                {
+                    ChangeMode( 3, 0 );
+                    result = 1;
+                    ChatMessageAttackTarget( tt );
+                }
+                bp->targetChar = tt;
+                targetPtr = tt;
+                targetFlag = 1;
+                followSW = 0;
+                navi.finishFlag = 1;
+                distTg = DistanceToTarget( tt );
+            }
+            else if ( mode == 2 && !( tt->base->type & 0xc0 ) && DistanceToTarget( tt ) > param->cautionRange )
+            {
+                bp->targetChar = 0;
+                targetPtr = 0;
+                targetFlag = 0;
+                followSW = 0;
+                navi.finishFlag = 1;
+                if ( mode != 1 )
+                {
+                    ChangeMode( 1, 0 );
+                    result = 1;
+                }
+            }
+            else
+            {
+                bp->targetChar = tt;
+                targetPtr = tt;
+                targetFlag = 1;
+                followSW = 0;
+                navi.finishFlag = 1;
+                distTg = DistanceToTarget( tt );
+                if ( tt->base->type & 0xc0 )
+                {
+                    if ( mode != 3 )
+                    {
+                        ChangeMode( 3, 0 );
+                        result = 1;
+                        ChatMessageAttackTarget( 0 );
+                    }
+                }
+                else
+                {
+                    if ( mode != 2 )
+                    {
+                        ChangeMode( 2, 0 );
+                        result = 1;
+                    }
+                }
+            }
+        }
+    }
+    else if ( mode != 1 && mode != 5 )
+    {
+        if ( bp->CheckAction( 0 ) )
+        {
+            bp->targetChar = 0;
+            targetPtr = 0;
+            targetFlag = 0;
+            followSW = 0;
+            navi.finishFlag = 1;
+            if ( mode != 1 )
+            {
+                ChangeMode( 1, 0 );
+                result = 1;
+            }
+        }
+    }
+    return result;
 }
 #endif
 
