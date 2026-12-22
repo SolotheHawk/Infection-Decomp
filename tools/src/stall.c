@@ -4,6 +4,8 @@
  *   stall record SYMBOL WORDS HASH [BODY]   one compile of SYMBOL: WORDS differing words, HASH of its compiled
  *                                    code, BODY a hash of its source
  *   stall check SYMBOL               exit 3 when SYMBOL is stalled
+ *   stall batch SYMBOL WORDS HASH    one batch of variants, the best one's WORDS and HASH: a round unless it
+ *                                    improved, even when the best is the code the function already had
  *   stall best SYMBOL                the fewest words it reached (nothing if it isn't tracked)
  *   stall lead SYMBOL REASON...      a new lead: reopen a stalled SYMBOL, the reason logged; once per function
  *   stall reopen SYMBOL REASON...    the orchestrator's: reopen it again, logged as such
@@ -173,11 +175,11 @@ int main( int argc, char **argv )
     }
     if ( argc < 3 )
     {
-        fprintf( stderr, "usage: stall record SYMBOL WORDS HASH [BODY] | check SYMBOL | best SYMBOL | lead SYMBOL REASON | "
+        fprintf( stderr, "usage: stall record SYMBOL WORDS HASH [BODY] | batch SYMBOL WORDS HASH | check SYMBOL | best SYMBOL | lead SYMBOL REASON | "
                          "reopen SYMBOL REASON | clear SYMBOL | list\n" );
         return 2;
     }
-    if ( !strcmp( cmd, "record" ) && ( argc == 5 || argc == 6 ) )
+    if ( ( !strcmp( cmd, "record" ) && ( argc == 5 || argc == 6 ) ) || ( !strcmp( cmd, "batch" ) && argc == 5 ) )
     {
         int words = atoi( argv[3] );
         if ( words == 0 )
@@ -190,7 +192,7 @@ int main( int argc, char **argv )
             return 0;
         }
         r = Find( argv[2], 1 );
-        if ( strcmp( r->hash, argv[4] ) )
+        if ( !strcmp( cmd, "batch" ) || strcmp( r->hash, argv[4] ) )
         {
             if ( r->best < 0 || words < r->best )
             {
@@ -269,7 +271,7 @@ int main( int argc, char **argv )
         printf( "%s reopened for %d more rounds (lead logged in " LEADS ")\n", r->sym, Limit() );
         return 0;
     }
-    fprintf( stderr, "usage: stall record SYMBOL WORDS HASH [BODY] | check SYMBOL | best SYMBOL | lead SYMBOL REASON | "
+    fprintf( stderr, "usage: stall record SYMBOL WORDS HASH [BODY] | batch SYMBOL WORDS HASH | check SYMBOL | best SYMBOL | lead SYMBOL REASON | "
                          "reopen SYMBOL REASON | clear SYMBOL | list\n" );
     return 2;
 }

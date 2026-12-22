@@ -2408,11 +2408,18 @@ void ccEndStreamDemoThread()
     }
 }
 
-// invented name: names a demo's thread after the scene it runs (retail loads
-// the name after the thread has been started)
-static inline void ccSetThreadName( ccTscb *tscb, demoFuncTbl *tbl )
+// invented name: starts a demo's thread, named after the scene, on a stream
+// (retail inlines it, reaching the new thread through the call's result to
+// name it and through eventExTscb after that)
+static inline void ccStartDemoThread( demoFuncTbl *tbl, ccStream *ccs )
 {
+    ccTscb *tscb;
+
+    tscb = ccStartThread( (void (*)( void * ))tbl->func, 96, 2048 );
+    eventExTscb = tscb;
     tscb->name = tbl->ccsName;
+    eventExTscb->param[0] = (int)ccs;
+    eventExTscb->param[1] = 0;
 }
 
 /*
@@ -2484,11 +2491,7 @@ void ccSetStreamDemoThread( ccStream *ccs )
     }
     if ( funcTbl->func )
     {
-        ccSetThreadName( eventExTscb = ccStartThread(
-                             (void (*)( void * ))funcTbl->func, 96, 2048 ),
-                         funcTbl );
-        eventExTscb->param[0] = (int)ccs;
-        eventExTscb->param[1] = 0;
+        ccStartDemoThread( funcTbl, ccs );
     }
 }
 

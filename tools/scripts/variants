@@ -48,6 +48,6 @@ echo "source: $(tools/build/fcheck -u "$u" -s "$s" "$o" | head -1)"
 # one round for the batch, under the best variant's code: applying that one next costs no further round
 read -r best name _ < "$W/+all"
 if [ "$best" -gt 0 ] && [ "$best" -lt 99998 ]; then
-  tools/build/stall record "$s" "$best" "$(cat "$W/$name.hash")" || tools/build/stall check "$s"
+  tools/build/stall batch "$s" "$best" "$(cat "$W/$name.hash")" || tools/build/stall check "$s"
 fi
 exit 0
