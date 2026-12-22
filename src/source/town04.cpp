@@ -144,23 +144,23 @@ ROOTTOWN04::ROOTTOWN04()
         cbg[1]->SetFogSw( 0 );
         cbg[2]->SetFogSw( 0 );
         map[0] = new ccMask( 128, 32 );
-        SetSpriteLayer( map[0], worldman->mapLayer );
+        map[0]->SetLayer( worldman->mapLayer );
         map[0]->SetTex( "town04d", "TEX_sr4map1", 1 );
         map[1] = new ccMask( 128, 32 );
-        SetSpriteLayer( map[1], fontLayer );
+        map[1]->SetLayer( fontLayer );
         map[1]->SetTex( "town04d", "TEX_sr4map1", 1 );
     }
     else
     {
         map[0] = new ccMask( 128, 32 );
-        SetSpriteLayer( map[0], worldman->mapLayer );
+        map[0]->SetLayer( worldman->mapLayer );
         map[0]->SetTex( "town04", "TEX_sr4map1", 1 );
         map[1] = new ccMask( 128, 32 );
-        SetSpriteLayer( map[1], fontLayer );
+        map[1]->SetLayer( fontLayer );
         map[1]->SetTex( "town04", "TEX_sr4map1", 1 );
     }
     map[2] = new ccMask( 6, 6 );
-    SetSpriteLayer( map[2], worldman->mapLayer );
+    map[2]->SetLayer( worldman->mapLayer );
     map[2]->SetTex( "xallow0", "TEX_xallow0", 1 );
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( (ccAnmOption)1 );

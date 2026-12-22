@@ -850,7 +850,7 @@ DUNGEON::DUNGEON( int c )
     center[1] = 0.0f;
     kanji[0] = ccInitKanji( 16, 0 );
     kanji[0]->ctrl |= 0x10;
-    SetSpriteLayer( kanji[0], fontLayer );
+    kanji[0]->SetLayer( fontLayer );
     fog = 0;
     fogParam = dungeonFog;
     fogIndex = 0;
@@ -891,7 +891,7 @@ DUNGEON::DUNGEON( int c )
     worldman->mapLayer = new ccLayer( 50, 0 );
     worldman->mapLayer->view->SetFrame( 340.0f, 28.0f, 160.0f, 160.0f, 80.0f, 80.0f, 1.0f, 1.0f );
     map1 = new ccMask( 50, 5 );
-    SetSpriteLayer( map1, worldman->mapLayer );
+    map1->SetLayer( worldman->mapLayer );
     if ( worldman->texType == 1 )
     {
         map1->SetTex( DungeonName2[worldman->GetDungeonType() * 2 + 1], "TEX_xdsmap01", 1 );
@@ -901,7 +901,7 @@ DUNGEON::DUNGEON( int c )
         map1->SetTex( DungeonName[worldman->GetDungeonType() * 2 + 1], "TEX_xdsmap01", 1 );
     }
     map = new ccMask( 2, 0 );
-    SetSpriteLayer( map, worldman->mapLayer );
+    map->SetLayer( worldman->mapLayer );
     if ( worldman->texType == 1 )
     {
         map->SetTex( DungeonName2[worldman->GetDungeonType() * 2 + 1], "TEX_xdsmap01", 1 );
@@ -911,7 +911,7 @@ DUNGEON::DUNGEON( int c )
         map->SetTex( DungeonName[worldman->GetDungeonType() * 2 + 1], "TEX_xdsmap01", 1 );
     }
     map2 = new ccMask( 2, 0 );
-    SetSpriteLayer( map2, worldman->mapLayer );
+    map2->SetLayer( worldman->mapLayer );
     if ( worldman->texType == 1 )
     {
         map2->SetTex( DungeonName2[worldman->GetDungeonType() * 2 + 1], "TEX_xdsmap02", 1 );
@@ -921,7 +921,7 @@ DUNGEON::DUNGEON( int c )
         map2->SetTex( DungeonName[worldman->GetDungeonType() * 2 + 1], "TEX_xdsmap02", 1 );
     }
     map3 = new ccMask( 50, 5 );
-    SetSpriteLayer( map3, worldman->mapLayer );
+    map3->SetLayer( worldman->mapLayer );
     map3->SetTex( "xallow0", "TEX_xallow0", 1 );
     for ( i = 0; i < 10; i++ )
     {

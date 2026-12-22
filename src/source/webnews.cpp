@@ -238,13 +238,13 @@ void Web_control::WebDataSet()
         kanji = new ccKanji[htmlnumber];
     }
     mask = new ccMask( 20, 0 );
-    SetSpriteLayer( mask, Layer );
+    mask->SetLayer( Layer );
     mask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
     SetSpriteUV( mask, 0, 55 );
     SetSpriteSize( mask, 9, 25 );
     for ( m = 0; m < htmlnumber; m++ )
     {
-        SetSpriteLayer( &kanji[m], Layer );
+        kanji[m].SetLayer( Layer );
         SetSpriteColor( &kanji[m], 7 );
         ClearSpriteCtrl( &kanji[m], 0x10 );
     }
@@ -705,7 +705,7 @@ int Web_control::setPage()
         tscb = ccStartThread( (void (*)(void *))LoadHtml, 2, 0x800 );
         tscb->SetParam( 0, 0 );
         tscb->SetParam( 1, (int)Html->html );
-        SetSpriteLayer( WebScrmask, Layer );
+        WebScrmask->SetLayer( Layer );
         WebScrmask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
         HtmlProccess++;
         break;
@@ -713,7 +713,7 @@ int Web_control::setPage()
         if ( tscb->param[0] != 0 )
         {
             ccDeleteThread( tscb );
-            SetSpriteLayer( WebMask, Layer );
+            WebMask->SetLayer( Layer );
             WebMask->SetTex( Html->ccsName, Html->chunk, 1 );
             HtmlProccess = 0;
             return 1;

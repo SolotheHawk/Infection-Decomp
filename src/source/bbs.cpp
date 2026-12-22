@@ -107,26 +107,26 @@ void ccThBBSCtrl::Init( ccThToppageCtrl *tc )
     m_lpLayer = new ccLayer( 127, 0 );
     m_lpLayer->SetViewFrameDesktop( 0.0f, 0.0f, 512.0f, 448.0f );
     m_maskBbs = new ccMask( 96, 0 );
-    SetSpriteLayer( m_maskBbs, m_lpLayer );
+    m_maskBbs->SetLayer( m_lpLayer );
     m_maskBbs->SetTex( "xdttopen0", "TEX_xdtbbsp1", 1 );
     for ( i = 0; i < 18; i++ )
     {
         m_ThreadPage.m_kanjiTbl[i] = new ccKanji;
-        SetSpriteLayer( m_ThreadPage.m_kanjiTbl[i], m_lpLayer );
+        m_ThreadPage.m_kanjiTbl[i]->SetLayer( m_lpLayer );
     }
     for ( i = 0; i < 7; i++ )
     {
         m_MsgPage.m_kTitleTbl[i] = new ccKanji;
-        SetSpriteLayer( m_MsgPage.m_kTitleTbl[i], m_lpLayer );
+        m_MsgPage.m_kTitleTbl[i]->SetLayer( m_lpLayer );
     }
     for ( i = 0; i < 10; i++ )
     {
         m_MsgPage.m_kMsgTbl[i] = new ccKanji;
-        SetSpriteLayer( m_MsgPage.m_kMsgTbl[i], m_lpLayer );
+        m_MsgPage.m_kMsgTbl[i]->SetLayer( m_lpLayer );
         m_MsgPage.m_kMsgTbl[i]->SetPrim( 32, 0 );
     }
-    SetSpriteLayer( &m_MsgPage.m_kThread, m_lpLayer );
-    SetSpriteLayer( &m_MsgPage.m_kNoMsg, m_lpLayer );
+    m_MsgPage.m_kThread.SetLayer( m_lpLayer );
+    m_MsgPage.m_kNoMsg.SetLayer( m_lpLayer );
     m_ThreadPage.m_Anm.SetAnm( lpStrm, "ANM_xdtbbsa1", 0 );
     m_ThreadPage.m_Anm.Animate();
     m_MsgPage.m_Anm.SetAnm( lpStrm, "ANM_xdtbbsa0", 0 );

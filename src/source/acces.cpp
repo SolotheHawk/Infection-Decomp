@@ -177,16 +177,16 @@ void Acces_control::SetData()
     scrmask = new ccMask( 3, 0 );
     for ( m = 0; m < WallNumber + 2; m++ )
     {
-        SetSpriteLayer( &kanji[m], layer );
+        kanji[m].SetLayer( layer );
         SetSpriteColor( &kanji[m], 7 );
     }
     ScrLayer = new ccLayer( 129, 0 );
     ScrLayer->SetViewFrame( laysize.x, laysize.y, laysize.wid, laysize.hi );
-    SetSpriteLayer( mask, layer );
+    mask->SetLayer( layer );
     mask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
     SetSpriteUV( mask, 208, 0 );
     SetSpriteSize( mask, 14, 11 );
-    SetSpriteLayer( scrmask, ScrLayer );
+    scrmask->SetLayer( ScrLayer );
     scrmask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
 }
 

@@ -181,7 +181,7 @@ void ccLoadDisp::setupInit()
     case 1:
         waku = ccStream::GetCCSAdrs( "xdl_tit" );
         wakuMask = new ccMask( 64, 64 );
-        SetSpriteLayer( wakuMask, loadLayer );
+        wakuMask->SetLayer( loadLayer );
         wakuMask->SetTex( "xdl_tit", "TEX_xdl_tit", 1 );
         break;
     case 2:

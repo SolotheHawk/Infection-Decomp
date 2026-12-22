@@ -7489,7 +7489,7 @@ ccHackMenu::ccHackMenu( ccStream *c )
     hackMask->SetPrim( 4, 0 );
     SetSpriteBlend( hackMask, 1 );
     hackMask->SetTex( "xdhhack", "TEX_xdhroma1", 1 );
-    SetSpriteLayer( hackMask, maskLayer );
+    hackMask->SetLayer( maskLayer );
     ccSetIconUV( hackMask, 0, 0 );
     SetSpriteSrcSize( hackMask, 56, 48 );
     SetSpriteDrawSize( hackMask, 56.0f, 50.0f );

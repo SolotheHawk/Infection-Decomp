@@ -853,7 +853,7 @@ void WORLD::Init()
     worldman->mapLayer = new ccLayer( 50, 0 );
     worldman->mapLayer->SetViewFrame( 340.0f, 28.0f, 160.0f, 160.0f );
     minimap = new ccMask( 512, 64 );
-    SetSpriteLayer( minimap, worldman->mapLayer );
+    minimap->SetLayer( worldman->mapLayer );
     if ( isHacked == 2 )
     {
         minimap->SetTex( fieldccs[fieldType], fieldminimap[fieldType], 1 );
@@ -863,14 +863,14 @@ void WORLD::Init()
         minimap->SetTex( fieldccs2[fieldType], fieldminimap[fieldType], 1 );
     }
     minimap2 = new ccMask( 16, 16 );
-    SetSpriteLayer( minimap2, worldman->mapLayer );
+    minimap2->SetLayer( worldman->mapLayer );
     minimap2->SetTex( "xallow0", "TEX_xallow0", 1 );
     eff2d = new ccMask( 64, 64 );
-    SetSpriteLayer( eff2d, worldman->effLayer );
+    eff2d->SetLayer( worldman->effLayer );
     eff2d->SetTex( "field_eff", "TEX_sfsmo1", 1 );
     kanji = ccInitKanji( 16, 0 );
     kanji->ctrl |= 0x10;
-    SetSpriteLayer( kanji, worldman->mapLayer );
+    kanji->SetLayer( worldman->mapLayer );
     if ( isHacked == 2 )
     {
         ccs = ccStream::GetCCSAdrs( fieldccs[fieldType] );

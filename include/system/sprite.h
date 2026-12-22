@@ -218,11 +218,6 @@ static inline void SetSpriteTransp( ccSprite *s, float t )
     s->transp = t;
 }
 
-static inline void SetSpriteLayer( ccSprite *s, ccLayer *l )
-{
-    s->layer = l;
-}
-
 // invented names: the first vertex colour as one packed colour (0xAABBGGRR, ccMask hands it to its second
 // sprite), and its alpha
 static inline unsigned long GetSpriteRGBA( ccSprite *s )
