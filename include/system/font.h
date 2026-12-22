@@ -211,4 +211,11 @@ static inline void SetFontAlpha( ccFont *f, int a )
     f->color[0][1] = ( f->color[0][1] & 0xff ) | ( (unsigned long)a << 32 );
 }
 
+// invented name: the step to the next character and line, from the cell's size at the font's scale
+static inline void SetFontCell( ccFont *f, float w, float h )
+{
+    f->dx = w * f->sx;
+    f->dy = h * f->sy;
+}
+
 #endif // FONT_H

@@ -2123,14 +2123,6 @@ void ccStream::ResetScene()
     }
 }
 
-// invented name: the font's drawn size as a multiple of its source size (it belongs to ccSprite; mother.cpp
-// carries the same helper)
-static inline void SetFontCell( ccFont *f, float w, float h )
-{
-    f->dx = w * f->sx;
-    f->dy = h * f->sy;
-}
-
 /*
 ================
 ccStream::PrtDebugStatus

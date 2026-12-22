@@ -443,13 +443,6 @@ static inline int PadOn( ccPad *p )
     return 0;
 }
 
-// invented name: the font's drawn size as a multiple of its source size (it belongs to ccSprite)
-static inline void SetFontCell( ccFont *f, float w, float h )
-{
-    f->dx = w * f->sx;
-    f->dy = h * f->sy;
-}
-
 static void ccSetupDemo();
 static void ccSetupDesktop();
 static void ccSetupToppage();
