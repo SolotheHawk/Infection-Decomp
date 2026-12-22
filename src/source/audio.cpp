@@ -23,7 +23,7 @@ static void BgmRead( void *data );
 Audio_control::MainAudio_control
 ================
 */
-#ifdef NON_MATCHING // 00405700 MainAudio_control__13Audio_controlFv OPEN: 2 of 283 words, control flow: retail's table sends case 3 to the break that ends case 1, the compiler threads it to the end of the switch
+#ifdef NON_MATCHING // 00405700 MainAudio_control__13Audio_controlFv OPEN: 87 of 284 words, control flow: retail's table sends case 3 to the break that ends case 1, the compiler threads it to the end of the switch; 2 of 283 with float constant 3 flagged (uninit)
 int Audio_control::MainAudio_control()
 {
     int m;
@@ -621,7 +621,7 @@ void Audio_control::Wavelist()
 Audio_control::ChangeWeve
 ================
 */
-#ifdef NON_MATCHING // 004072c0 ChangeWeve__13Audio_controlFv OPEN: 4 of 108 words, register: WaveList[listNO] as an index (vector operator[], not in mslvector.h)
+#ifdef NON_MATCHING // 004072c0 ChangeWeve__13Audio_controlFv OPEN: 4 of 108 words, register: exact with WaveList[listNO] (a vector operator[] returning a reference, not in mslvector.h)
 void Audio_control::ChangeWeve()
 {
     int NO;
@@ -794,7 +794,7 @@ void Audio_control::SetLength( int MinMax, int Number )
 Audio_control::WriteStrList
 ================
 */
-#ifdef NON_MATCHING // 00407860 WriteStrList__13Audio_controlFii OPEN: 332 of 337 words, size/frame: retail keeps &StrList.data_ in s8 across the loop (frame 240, ours 224)
+#ifdef NON_MATCHING // 00407860 WriteStrList__13Audio_controlFii OPEN: 332 of 337 words, size/frame: exact with vector begin() and end() reading data_ through a reference accessor (mslvector.h)
 void Audio_control::WriteStrList( int listNO, int MinMax )
 {
     int n = 0;
@@ -803,8 +803,8 @@ void Audio_control::WriteStrList( int listNO, int MinMax )
     int csr;
     int counter = 0;                         // the debug info records it; nothing reads it
     int BookLockFlg;
-    StrData **theIterator;
     StrData *strList;
+    StrData **theIterator;
 
     strcpy( colortitle, "#G" );
     strcpy( colorfrom, "#G" );
