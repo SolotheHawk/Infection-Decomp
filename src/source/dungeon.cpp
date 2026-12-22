@@ -4,6 +4,9 @@
 #include "source/evmng.h"
 #include "source/entctrl.h"
 #include "source/calc.h"
+#include "source/fractal.h"
+#include "source/snow.h"
+#include "system/sysdrawenv.h"
 #include "system/system.h"
 #include "source/world_man.h"
 #include <string.h>
@@ -189,15 +192,66 @@ int FOOT::Move( int level, int d, MAP_INFO (*RealMap)[80][80], int flag, int  )
 FOOT::CheckDirection
 ================
 */
-#ifdef NON_MATCHING // 005b78c0 CheckDirection__4FOOTFiPA80_A80_8MAP_INFO
 unsigned char FOOT::CheckDirection( int level, MAP_INFO (*RealMap)[80][80] )
 {
-    int d;                                   // t0
-    int door;                                // a3
-    int roomsize;                            // v1
-    // TODO
+    int roomsize;
+    int door;
+    int d;
+
+    d = 0;
+    switch ( size )
+    {
+    case 0:
+        roomsize = 4;
+        door = 1;
+        break;
+    case 1:
+        roomsize = 8;
+        door = 3;
+        break;
+    case 2:
+        roomsize = 16;
+        door = 7;
+        break;
+    }
+    if ( y - 1 > 0 )
+    {
+        if ( RealMap[level][x + door][y].d && RealMap[level][x + door][y - 1].d && RealMap[level][x + door + 1][y - 1].d )
+        {
+            RealMap[level][x + door][y].next = RealMap[level][x + door][y - 1].here;
+            RealMap[level][x + door + 1][y].next = RealMap[level][x + door][y - 1].here;
+            d |= 1;
+        }
+    }
+    if ( y + roomsize < 80 )
+    {
+        if ( RealMap[level][x + door][y + roomsize - 1].d && RealMap[level][x + door][y + roomsize].d && RealMap[level][x + door + 1][y + roomsize].d )
+        {
+            RealMap[level][x + door][y + roomsize - 1].next = RealMap[level][x + door][y + roomsize].here;
+            RealMap[level][x + door + 1][y + roomsize - 1].next = RealMap[level][x + door + 1][y + roomsize].here;
+            d |= 2;
+        }
+    }
+    if ( x - 1 > 0 )
+    {
+        if ( RealMap[level][x][y + door].d && RealMap[level][x - 1][y + door].d && RealMap[level][x - 1][y + door + 1].d )
+        {
+            RealMap[level][x][y + door].next = RealMap[level][x - 1][y + door].here;
+            RealMap[level][x][y + door + 1].next = RealMap[level][x - 1][y + door + 1].here;
+            d |= 4;
+        }
+    }
+    if ( x + roomsize < 80 )
+    {
+        if ( RealMap[level][x + roomsize - 1][y + door].d && RealMap[level][x + roomsize][y + door].d && RealMap[level][x + roomsize][y + door + 1].d )
+        {
+            RealMap[level][x + roomsize - 1][y + door].next = RealMap[level][x + roomsize][y + door].here;
+            RealMap[level][x + roomsize - 1][y + door + 1].next = RealMap[level][x + roomsize][y + door + 1].here;
+            d |= 8;
+        }
+    }
+    return d;
 }
-#endif
 
 /*
 ================
@@ -619,21 +673,140 @@ void DUNGEON::Generate()
 DUNGEON::SetClutList
 ================
 */
-#ifdef NON_MATCHING // 005c1440 SetClutList__7DUNGEONFPc
 void DUNGEON::SetClutList( char *add )
 {
-    char clutname[128];                      // sp+1072
-    char * clutlist4[40];                    // sp+912
-    char * clutlist3[42];                    // sp+736
-    char * clutlist2[37];                    // sp+576
-    char * clutlist1[62];                    // sp+320
-    char * clutlist0[52];                    // sp+112
-    char *clutlist;                          // s2
-    int num;                                 // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int num;
+    char *clutlist;
+    char *clutlist0[52] = {
+        "CLT_sd100c00", "CLT_sd100c01", "CLT_sd100c02", "CLT_sd100c03",
+        "CLT_sd100f00", "CLT_sd100f01", "CLT_sd100f02", "CLT_sd100f03",
+        "CLT_sd100f04", "CLT_sd100f05", "CLT_sd100f06", "CLT_sd100f07",
+        "CLT_sd100f08", "CLT_sd100g00", "CLT_sd100g01", "CLT_sd100g02",
+        "CLT_sd100g03", "CLT_sd100g04", "CLT_sd100g05", "CLT_sd100g06",
+        "CLT_sd100g07", "CLT_sd100g08", "CLT_sd100o00", "CLT_sd100o01",
+        "CLT_sd100o02", "CLT_sd100o03", "CLT_sd100o04", "CLT_sd100o05",
+        "CLT_sd100o06", "CLT_sd100o07", "CLT_sd100o08", "CLT_sd100o09",
+        "CLT_sd100o10", "CLT_sd100p00", "CLT_sd100p01", "CLT_sd100p02",
+        "CLT_sd100p03", "CLT_sd100p04", "CLT_sd100p05", "CLT_sd100w00",
+        "CLT_sd100w01", "CLT_sd100w02", "CLT_sd100w03", "CLT_sd100w04",
+        "CLT_sd100w05", "CLT_sd100w06", "CLT_sd100w07", "CLT_sd100w08",
+        "CLT_sd100w09", "CLT_sd100w10", "CLT_sd100w11", "CLT_sd100w14"
+    };
+    char *clutlist1[62] = {
+        "CLT_sd200c00", "CLT_sd200c01", "CLT_sd200c02", "CLT_sd200c03",
+        "CLT_sd200f00", "CLT_sd200f01", "CLT_sd200f02", "CLT_sd200f03",
+        "CLT_sd200f04", "CLT_sd200f05", "CLT_sd200f06", "CLT_sd200f07",
+        "CLT_sd200f08", "CLT_sd200g00", "CLT_sd200g01", "CLT_sd200g02",
+        "CLT_sd200g03", "CLT_sd200g04", "CLT_sd200g05", "CLT_sd200g06",
+        "CLT_sd200g07", "CLT_sd200g08", "CLT_sd200o00", "CLT_sd200o01",
+        "CLT_sd200o02", "CLT_sd200o03", "CLT_sd200o04", "CLT_sd200o05",
+        "CLT_sd200o06", "CLT_sd200o07", "CLT_sd200o08", "CLT_sd200o09",
+        "CLT_sd200o10", "CLT_sd200o11", "CLT_sd200o12", "CLT_sd200o13",
+        "CLT_sd200o14", "CLT_sd200p00", "CLT_sd200p01", "CLT_sd200p02",
+        "CLT_sd200p03", "CLT_sd200p04", "CLT_sd200p06", "CLT_sd200p07",
+        "CLT_sd200w00", "CLT_sd200w01", "CLT_sd200w02", "CLT_sd200w03",
+        "CLT_sd200w04", "CLT_sd200w05", "CLT_sd200w06", "CLT_sd200w07",
+        "CLT_sd200w08", "CLT_sd200w09", "CLT_sd200w10", "CLT_sd200w11",
+        "CLT_sd200w12", "CLT_sd200w13", "CLT_sd200o15", "CLT_sd200o16",
+        "CLT_sd200o17", "CLT_sd200o18"
+    };
+    char *clutlist2[37] = {
+        "CLT_sd300f00", "CLT_sd300f01", "CLT_sd300f02", "CLT_sd300f03",
+        "CLT_sd300f04", "CLT_sd300f05", "CLT_sd300f06", "CLT_sd300f07",
+        "CLT_sd300g00", "CLT_sd300g01", "CLT_sd300g02", "CLT_sd300g03",
+        "CLT_sd300g04", "CLT_sd300g05", "CLT_sd300g06", "CLT_sd300g07",
+        "CLT_sd300g08", "CLT_sd300o00", "CLT_sd300o01", "CLT_sd300o02",
+        "CLT_sd300o03", "CLT_sd300o04", "CLT_sd300o05", "CLT_sd300o06",
+        "CLT_sd300o07", "CLT_sd300o08", "CLT_sd300o09", "CLT_sd300o10",
+        "CLT_sd300o11", "CLT_sd300w00", "CLT_sd300w01", "CLT_sd300w02",
+        "CLT_sd300w03", "CLT_sd300w04", "CLT_sd300w05", "CLT_sd300w06",
+        "CLT_sd300w07"
+    };
+    char *clutlist3[42] = {
+        "CLT_sd500c00", "CLT_sd500c01", "CLT_sd500c02", "CLT_sd500c03",
+        "CLT_sd500f00", "CLT_sd500f01", "CLT_sd500f02", "CLT_sd500f03",
+        "CLT_sd500f04", "CLT_sd500g00", "CLT_sd500g01", "CLT_sd500g02",
+        "CLT_sd500g03", "CLT_sd500g04", "CLT_sd500g05", "CLT_sd500g06",
+        "CLT_sd500g07", "CLT_sd500g08", "CLT_sd500o00", "CLT_sd500o01",
+        "CLT_sd500o02", "CLT_sd500o03", "CLT_sd500o04", "CLT_sd500o05",
+        "CLT_sd500o06", "CLT_sd500o07", "CLT_sd500o08", "CLT_sd500o09",
+        "CLT_sd500o10", "CLT_sd500o12", "CLT_sd500o13", "CLT_sd500o14",
+        "CLT_sd500p00", "CLT_sd500p01", "CLT_sd500p02", "CLT_sd500w00",
+        "CLT_sd500w01", "CLT_sd500w02", "CLT_sd500w03", "CLT_sd500w04",
+        "CLT_sd500w05", "CLT_sd500w06"
+    };
+    char *clutlist4[40] = {
+        "CLT_sd400f00", "CLT_sd400f01", "CLT_sd400f02", "CLT_sd400f03",
+        "CLT_sd400f04", "CLT_sd400f05", "CLT_sd400f06", "CLT_sd400o00",
+        "CLT_sd400o01", "CLT_sd400o02", "CLT_sd400o03", "CLT_sd400o04",
+        "CLT_sd400o05", "CLT_sd400o06", "CLT_sd400o07", "CLT_sd400o08",
+        "CLT_sd400o09", "CLT_sd400o10", "CLT_sd400o11", "CLT_sd400o12",
+        "CLT_sd400o13", "CLT_sd400o14", "CLT_sd400o15", "CLT_sd400o16",
+        "CLT_sd400o17", "CLT_sd400o18", "CLT_sd400o19", "CLT_sd400o20",
+        "CLT_sd400o21", "CLT_sd400o22", "CLT_sd400o23", "CLT_sd400o24",
+        "CLT_sd400o25", "CLT_sd400w00", "CLT_sd400w01", "CLT_sd400w02",
+        "CLT_sd400w03", "CLT_sd400w04", "CLT_sd400w05", "CLT_sd400w06"
+    };
+    char clutname[128];
+
+    switch ( type )
+    {
+    case 0:
+        num = 52;
+        clutlist = clutlist0[0];
+        break;
+    case 1:
+        num = 62;
+        clutlist = clutlist1[0];
+        break;
+    case 2:
+        num = 37;
+        clutlist = clutlist2[0];
+        break;
+    case 3:
+        num = 42;
+        clutlist = clutlist3[0];
+        break;
+    case 8:
+    case 9:
+        num = 40;
+        clutlist = clutlist4[0];
+        break;
+    default:
+        return;
+    }
+    for ( i = 0; i < num; i++ )
+    {
+        switch ( type )
+        {
+        case 0:
+            clutlist = clutlist0[i];
+            break;
+        case 1:
+            clutlist = clutlist1[i];
+            break;
+        case 2:
+            clutlist = clutlist2[i];
+            break;
+        case 3:
+            clutlist = clutlist3[i];
+            break;
+        case 8:
+        case 9:
+            clutlist = clutlist4[i];
+            break;
+        }
+        strcpy( clutname, clutlist );
+        strcat( clutname, add );
+        if ( num < 64 )
+        {
+            clut0[i] = (ccClutChunk *)ccs->GetChunkAdrsF( clutlist, 0 );
+            clut1[i] = (ccClutChunk *)ccs->GetChunkAdrsF( clutname, 0 );
+        }
+        clutlist++;
+    }
 }
-#endif
 
 /*
 ================
@@ -695,13 +868,62 @@ void DUNGEON::ChangeClut( ccEff *eff, char *add )
 DUNGEON::DeleteRoom
 ================
 */
-#ifdef NON_MATCHING // 005c1980 DeleteRoom__7DUNGEONFii
 void DUNGEON::DeleteRoom( int lvl, int idx )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    delete clutAnm;
+    clutAnm = 0;
+    delete tree;
+    tree = 0;
+    for ( i = 0; i < 20; i++ )
+    {
+        delete leaf[i];
+        leaf[i] = 0;
+    }
+    for ( i = 0; i < 60; i++ )
+    {
+        delete fire[i];
+        fire[i] = 0;
+    }
+    delete room[lvl][idx];
+    room[lvl][idx] = 0;
+    delete blockObject;
+    blockObject = 0;
+    if ( directLight )
+    {
+        ccDelLight( directLight );
+    }
+    for ( i = 0; i < 3; i++ )
+    {
+        delete water[i];
+        water[i] = 0;
+    }
+    for ( i = 0; i < 5; i++ )
+    {
+        delete firefly[i];
+        firefly[i] = 0;
+    }
+    for ( i = 0; i < 10; i++ )
+    {
+        delete object[i];
+        delete anmobj[i];
+        delete anmobj2[i];
+        object[i] = 0;
+        anmobj[i] = 0;
+        anmobj2[i] = 0;
+    }
+    for ( i = 0; i < 32; i++ )
+    {
+        delete roomlight[i];
+        roomlight[i] = 0;
+    }
+    for ( i = 0; i < 4; i++ )
+    {
+        delete door[i];
+        door[i] = 0;
+    }
 }
-#endif
 
 /*
 ================
@@ -1142,19 +1364,84 @@ int DUNGEON::MakeMiniMap( int here )
 }
 #endif
 
+// invented name: the opacity an effect sprite shows at one frame of its pattern
+static inline float GetEffAlpha( ccEff *eff, unsigned short patNum )
+{
+    return eff->transparency * ( (unsigned int)eff->pat[patNum].transparency / 4096.0f );
+}
+
+// invented name: draws a room's lamp sprites and sets its light to the first sprite's opacity
+inline void ROOMLIGHT::Draw()
+{
+    if ( eff )
+    {
+        eff->Draw( effPos, patNum );
+        if ( eff2 )
+        {
+            eff2->Draw( effPos2, patNum2 );
+            patNum2++;
+            if ( patNum2 >= eff2->patNum )
+            {
+                patNum2 = 0;
+            }
+        }
+        light->intensity = GetEffAlpha( eff, patNum );
+        patNum++;
+        if ( patNum >= eff->patNum )
+        {
+            patNum = 0;
+        }
+    }
+}
+
 /*
 ================
 DUNGEON::DrawEff
 ================
 */
-#ifdef NON_MATCHING // 005cdee0 DrawEff__7DUNGEONFv
 void DUNGEON::DrawEff()
 {
-    int flag;                                // v0
-    int i;                                   // s0
-    // TODO
+    int flag;
+    int i;
+
+    for ( i = 0; i < 60; i++ )
+    {
+        if ( fire[i] )
+        {
+            fire[i]->Move();
+            fire[i]->Draw();
+        }
+    }
+    for ( i = 0; i < 32; i++ )
+    {
+        if ( roomlight[i] )
+        {
+            roomlight[i]->Draw();
+        }
+    }
+    if ( type == 8 || type == 9 )
+    {
+        flag = worldman->GetTime();
+        if ( flag == 2 || ishack == 3 )
+        {
+            for ( i = 0; i < 5; i++ )
+            {
+                firefly[i]->Move();
+                firefly[i]->Draw();
+            }
+        }
+    }
+    if ( tree )
+    {
+        tree->Animate();
+        tree->Draw();
+        for ( i = 0; i < 20; i++ )
+        {
+            leaf[i]->Move();
+            leaf[i]->Draw();
+        }
+    }
 }
-#endif
 
 /*
 ================

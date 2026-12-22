@@ -172,6 +172,8 @@ class ROOMLIGHT
 {   // size 0x40
 public:
     ~ROOMLIGHT();
+    // invented name (defined in dungeon.cpp)
+    void Draw();
 
     int patNum;                                  // 0x00
     int patNum2;                                 // 0x04
