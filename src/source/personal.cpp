@@ -3,6 +3,8 @@
 #include "source/personal.h"
 #include "system/thread.h"
 #include "source/spc.h"
+#include "source/fellow.h"
+#include "source/useitem.h"
 #include "source/evmng.h"
 #include "source/sdmng.h"
 #include "source/entctrl.h"
@@ -1972,9 +1974,71 @@ ccAI::UseSkill
 #ifdef NON_MATCHING // 00589140 UseSkill__4ccAIFiP6ccChar
 int ccAI::UseSkill( int sid, ccChar *target )
 {
-    ccSpcChar *bp;                           // s1
-    int result;                              // s0
-    // TODO
+    int result = 0;
+    ccSpcChar *bp;
+
+    if ( sid < 0 || sid >= 304 )
+    {
+        return 0;
+    }
+    bp = (ccSpcChar *)bodyPtr;
+    if ( !bp->CheckAction( 3 ) )
+    {
+        return -1;
+    }
+    if ( target && ccCheckTarget( target ) )
+    {
+        if ( !target->condition.dead )
+        {
+            if ( !( bp->base->type & 1 ) && bp->base->type & 4 )
+            {
+                result = ( (ccFellow *)bodyPtr )->UseSkill( sid, target );
+                if ( result == -1 )
+                {
+                    FollowTarget( target );
+                }
+                else if ( result == 1 && chatCmd == 5 )
+                {
+                    chatCmd = -1;
+                    chatCmdFlag = 0;
+                }
+            }
+            return result;
+        }
+        else if ( sid == 180 && target->condition.dead && target->condition.dead != 5 )
+        {
+            if ( !( bp->base->type & 1 ) && bp->base->type & 4 )
+            {
+                result = ( (ccFellow *)bodyPtr )->UseSkill( sid, target );
+                if ( result == -1 )
+                {
+                    FollowTarget( target );
+                }
+                else if ( result == 1 && chatCmd == 5 )
+                {
+                    chatCmd = -1;
+                    chatCmdFlag = 0;
+                }
+            }
+            return result;
+        }
+    }
+    if ( chatCmd != -1 )
+    {
+        chatCmd = -1;
+        chatCmdFlag = 0;
+        if ( strategyCMD == 5 )
+        {
+            ChangeStrategyCMD( strategyCMD );
+        }
+    }
+    targetFlag = 0;
+    targetPtr = 0;
+    if ( bp->CheckAction( 0 ) )
+    {
+        bp->targetChar = 0;
+    }
+    return result;
 }
 #endif
 
@@ -1986,12 +2050,69 @@ ccAI::UseItem
 #ifdef NON_MATCHING // 00589410 UseItem__4ccAIFiP6ccChar
 int ccAI::UseItem( int iid, ccChar *target )
 {
-    ccCondition *cp;                         // v0
-    ccSpcChar *bp;                           // v0
-    int result;                              // s6
-    int c;                                   // v0
-    int i;                                   // v0
-    // TODO
+    ccCondition *cp;
+    ccSpcChar *bp;
+    int result = 0;
+    int c;
+    int i;
+
+    bp = (ccSpcChar *)bodyPtr;
+    cp = &bp->condition;
+    if ( !cp->sleep && !cp->hold && !cp->paralysis && !cp->charm && !cp->confusion )
+    {
+        c = iid >> 16;
+        if ( IsUsableItemCode( iid ) && CheckItemList( iid ) && ccCheckTarget( target ) &&
+             ( target->condition.dead < 2 || ( target->condition.dead && ccGetItemParam( iid )->skillID == 180 ) ) )
+        {
+            ccUseItemRequest( bodyPtr, target, iid, 0 );
+            ConsumeItemList( iid );
+            if ( chatCmd == 99 )
+            {
+                chatCmd = -1;
+                chatCmdFlag = 0;
+            }
+            switch ( c )
+            {
+            case 10:
+                switch ( iid & 0xffff )
+                {
+                case 18:
+                case 19:
+                case 20:
+                case 21:
+                case 22:
+                    break;
+                default:
+                    result = 1;
+                    break;
+                }
+                break;
+            case 11:
+                result = 1;
+                break;
+            case 13:
+            case 14:
+            case 15:
+                break;
+            default:
+                result = 1;
+                break;
+            }
+            return result;
+        }
+    }
+    if ( chatCmd != -1 )
+    {
+        chatCmd = -1;
+        chatCmdFlag = 0;
+    }
+    targetFlag = 0;
+    targetPtr = 0;
+    if ( bp->CheckAction( 0 ) )
+    {
+        bp->targetChar = 0;
+    }
+    return result;
 }
 #endif
 
@@ -2003,8 +2124,32 @@ ccAI::ChangeMode
 #ifdef NON_MATCHING // 00589740 ChangeMode__4ccAIFii
 void ccAI::ChangeMode( int n, int f )
 {
-    int i;                                   // v0
-    // TODO
+    int i;
+
+    if ( mode == n )
+    {
+        return;
+    }
+    if ( !f )
+    {
+        i = sysMsg.id;
+        if ( i == -1 )
+        {
+            return;
+        }
+        ccAISysMsgSend( n | 0xc0000, mode, i, i, 0, 0 );
+    }
+    modeOld = mode;
+    mode = n;
+    if ( n == 3 )
+    {
+        battleFlag = 1;
+        attackCycle = 0;
+    }
+    else if ( n == 1 )
+    {
+        battleFlag = -1;
+    }
 }
 #endif
 
@@ -2016,10 +2161,33 @@ ccAI::CheckNeedHealing
 #ifdef NON_MATCHING // 00589820 CheckNeedHealing__4ccAIFP6ccChari
 int ccAI::CheckNeedHealing( ccChar *tp, int flag )
 {
-    ccCondition *cd;                         // v0
-    int n;                                   // a0
-    int result;                              // v0
-    // TODO
+    ccCondition *cd;
+    int n;
+    int result = 0;
+
+    if ( !tp )
+    {
+        tp = bodyPtr;
+    }
+    cd = &tp->condition;
+    if ( cd->dead != 0 && cd->dead != 5 )
+    {
+        return 0;
+    }
+    if ( flag || game->inBattle != 1 || ( strategy == 3 && bodyPtr == tp ) )
+    {
+        n = tp->maxHP;
+    }
+    else
+    {
+        n = tp->maxHP;
+        n = spcAIParam[bodyPtr->base->id].healRate * n / 100;
+    }
+    if ( tp->HP < n )
+    {
+        result = 1;
+    }
+    return result;
 }
 #endif
 
