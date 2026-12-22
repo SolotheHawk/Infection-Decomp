@@ -305,7 +305,7 @@ void ROOTTOWN05::DrawFloor()
 ROOTTOWN05::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 0042ce10 DrawMap__10ROOTTOWN05Fv
+#ifdef NON_MATCHING // 0042ce10 DrawMap__10ROOTTOWN05Fv OPEN: 713 of 1027 words, register/schedule: same operations; the float constants of the icon positions load after their operand where retail loads them first (the uninitialized byte, no set found yet), and the RT05ICONPOS x test sits in a0 where retail has a2
 void ROOTTOWN05::DrawMap()
 {
     int bx1;
@@ -348,7 +348,6 @@ void ROOTTOWN05::DrawMap()
         y = -1.0f * pos[1];
         y /= 100.0f;
         y *= steph;
-        y += 16.0f;
         if ( cy )
         {
             addy = (int)y;
@@ -369,27 +368,27 @@ void ROOTTOWN05::DrawMap()
         }
         SetSpriteDrawSize( map[0], 140.0f, 160.0f );
         SetSpriteSrcSize( map[0], 140, 160 );
-        SetSpriteUV( map[0], 0, cy + addy );
+        SetSpriteTexel( map[0], 0, cy + addy );
         SetSpritePos( map[0], 0.0f, 0.0f );
         SetSpriteCenter( map[0], 0.0f, 0.0f );
         SetSpriteAlpha( map[0], 128 );
         map[0]->MakePacket( 0, 1 );
-        SetSpriteUV( map[2], 0, 0 );
+        SetSpriteTexel( map[2], 0, 0 );
         SetSpriteDrawSize( map[2], 16.0f, 16.0f );
         SetSpriteSrcSize( map[2], 16, 16 );
-        SetSpritePos( map[2], 70.0f + x, 80.0f + y - 14.0f );
-        map[2]->rot = direc[2];
+        SetSpritePos( map[2], 87.0f + x, 92.0f + y - 14.0f );
+        SetSpriteRot( map[2], direc[2] );
         SetSpriteCenter( map[2], -8.0f, -10.0f );
         SetSpriteAlpha( map[2], alpha );
         map[2]->MakePacketS( 0, 1 );
-        px = (int)( 340.0f + x + 70.0f );
-        py = (int)( 36.0f + 80.0f + y - 14.0f );
+        px = (int)( 340.0f + x + 87.0f );
+        py = (int)( 36.0f + 92.0f + y - 14.0f );
         SetSpriteCenter( map[1], 0.0f, 0.0f );
         for ( i = 0; i < sizeof( RT05ICONPOS ) / sizeof( RT05ICONPOS[0] ); i++ )
         {
-            if ( cy + addy < RT05ICONPOS[i].y )
+            if ( cy + addy < RT05ICONPOS[i].y && RT05ICONPOS[i].y < cy + addy + 160 )
             {
-                SetSpriteUV( map[1], 164 * 16, 0 );
+                SetSpriteTexel( map[1], 164, 0 );
                 SetSpriteSrcSize( map[1], 54, 59 );
                 SetSpriteCenter( map[0], -27.0f, -29.0f );
                 SetSpriteDrawSize( map[1], 54.0f, 59.0f );
@@ -429,7 +428,7 @@ void ROOTTOWN05::DrawMap()
                 }
                 map[1]->MakePacket( 0, 1 );
                 ClearSpriteCtrl( map[1], 0x20 );
-                SetSpriteUV( map[1], RT05ICONPOS[i].u * 16, RT05ICONPOS[i].v );
+                SetSpriteTexel( map[1], RT05ICONPOS[i].u, RT05ICONPOS[i].v );
                 SetSpriteDrawSize( map[1], 25.0f, 24.0f );
                 SetSpriteSrcSize( map[1], 25, 24 );
                 if ( RT05ICONPOS[i].x > mapw / 2 )
@@ -445,6 +444,14 @@ void ROOTTOWN05::DrawMap()
                                   36.0f + RT05ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
                     RT05ICONPOS[i].tmpx2 = 340.0f + RT05ICONPOS[i].x + 15.0f - 54.0f + 6.0f;
                     RT05ICONPOS[i].tmpy2 = 36.0f + RT05ICONPOS[i].y - cy - addy - 59.0f + 14.0f;
+                }
+                if ( bx1 + 8 <= px && px <= bx2 && by1 <= py && py <= by2 )
+                {
+                    alpha2 = 64;
+                }
+                else
+                {
+                    alpha2 = 128;
                 }
                 if ( alpha2 == 128 )
                 {
@@ -468,7 +475,7 @@ void ROOTTOWN05::DrawMap()
             {
                 if ( RT05ICONPOS[i].alpha != 0 && RT05ICONPOS[i].tmpx != -1 )
                 {
-                    SetSpriteUV( map[1], 164 * 16, 0 );
+                    SetSpriteTexel( map[1], 164, 0 );
                     SetSpriteSrcSize( map[1], 54, 59 );
                     SetSpriteDrawSize( map[1], 54.0f, 59.0f );
                     SetSpritePosInt( map[1], RT05ICONPOS[i].tmpx, RT05ICONPOS[i].tmpy );
@@ -483,7 +490,7 @@ void ROOTTOWN05::DrawMap()
                     }
                     map[1]->MakePacket( 0, 1 );
                     ClearSpriteCtrl( map[1], 0x20 );
-                    SetSpriteUV( map[1], RT05ICONPOS[i].u * 16, RT05ICONPOS[i].v );
+                    SetSpriteTexel( map[1], RT05ICONPOS[i].u, RT05ICONPOS[i].v );
                     SetSpriteDrawSize( map[1], 25.0f, 24.0f );
                     SetSpriteSrcSize( map[1], 25, 24 );
                     SetSpritePosInt( map[1], RT05ICONPOS[i].tmpx2, RT05ICONPOS[i].tmpy2 );
@@ -502,11 +509,11 @@ void ROOTTOWN05::DrawMap()
             }
         }
         coveralpha = 128;
-        SetSpriteUV( map[0], 140 * 16, 0 );
+        SetSpriteTexel( map[0], 140, 0 );
         SetSpriteDrawSize( map[0], 24.0f, 140.0f );
         SetSpriteSrcSize( map[0], 24, 140 );
         SetSpritePos( map[0], 71.0f, 12.0f );
-        map[0]->rot = -1.5707964f;
+        SetSpriteRot( map[0], -1.5707964f );
         SetSpriteCenter( map[0], -12.0f, -70.0f );
         if ( cy + addy < 10 )
         {
@@ -514,11 +521,11 @@ void ROOTTOWN05::DrawMap()
         }
         SetSpriteAlpha( map[0], coveralpha );
         map[0]->MakePacketS( 0, 1 );
-        SetSpriteUV( map[0], 140 * 16, 0 );
+        SetSpriteTexel( map[0], 140, 0 );
         SetSpriteDrawSize( map[0], 24.0f, 140.0f );
         SetSpriteSrcSize( map[0], 24, 140 );
         SetSpritePos( map[0], 71.0f, 148.0f );
-        map[0]->rot = 1.5707964f;
+        SetSpriteRot( map[0], 1.5707964f );
         SetSpriteCenter( map[0], -12.0f, -70.0f );
         coveralpha = 128;
         if ( addy > 38 )

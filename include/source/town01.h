@@ -62,6 +62,19 @@ extern char *wateranmname[4];
 extern LIGHT_INFO town00Light[6];
 extern ICONPOS RT01ICONPOS[6];
 
+// invented names: the source corner in texels, and the sprite's rotation
+static inline void SetSpriteTexel( ccSprite *s, int u, int v )
+{
+    s->wu = u * 16;
+    s->wv = v * 16;
+    s->wi = 1;
+}
+
+static inline void SetSpriteRot( ccSprite *s, float rot )
+{
+    s->rot = rot;
+}
+
 // invented name: the centre a sprite turns about, in the family of sprite.h's SetSprite* (retail loads the sprite
 // once for the two stores, in the root towns' map drawing)
 static inline void SetSpriteCenter( ccSprite *s, float x, float y )

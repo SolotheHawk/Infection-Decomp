@@ -536,21 +536,197 @@ void ROOTTOWN01::DrawFloor( float *camPos )
 ROOTTOWN01::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 00422d00 DrawMap__10ROOTTOWN01Fv
+#ifdef NON_MATCHING // 00422d00 DrawMap__10ROOTTOWN01Fv OPEN: 573 of 902 words, register/schedule: same operations; the float constants of the icon positions load after their operand where retail loads them first (the uninitialized byte, no set found yet), and the RT01ICONPOS x test sits in a0 where retail has a2
 void ROOTTOWN01::DrawMap()
 {
-    int coveralpha;                          // a0
-    int alpha;                               // s3
-    float y;                                 // $f21
-    float x;                                 // $f20
-    int cy;                                  // s2
-    int addy;                                // s1
-    int i;                                   // s7
-    float pos[4];                            // sp+192
-    float direc[4];                          // sp+176
-    static float r;                                 // 0x00378b4c
-    // (MW's init guard for a function static: compiler-made)
-    // TODO
+    float direc[4];
+    float pos[4];
+    int i;
+    int addy = 0;
+    int cy = ( maph - 160 ) / 2;
+    float x;
+    float y;
+    int alpha;
+    int coveralpha;
+    static float r = 0.0f;
+
+    if ( worldman->townMapMode != 1 )
+    {
+        ccRotate( r, 0.31415927f );
+        alpha = (int)( 64.0f * cosf( r ) ) + 80;
+        if ( alpha > 128 )
+        {
+            alpha = 128;
+        }
+        if ( cy < 0 )
+        {
+            cy = 0;
+        }
+        SetSpriteTransp( map[0], worldman->GetMapAlpha() );
+        SetSpriteTransp( map[1], worldman->GetMapAlpha() );
+        SetSpriteTransp( map[2], worldman->GetMapAlpha() );
+        sceVu0CopyVector( direc, plw.pw->dirc );
+        sceVu0CopyVector( pos, plw.pw->pos );
+        x = pos[0] / 100.0f;
+        x *= stepw;
+        y = -1.0f * pos[1];
+        y /= 100.0f;
+        y *= steph;
+        if ( cy )
+        {
+            addy = (int)y;
+            if ( addy > cy )
+            {
+                addy = cy;
+                y -= cy;
+            }
+            else if ( addy < -cy )
+            {
+                addy = -cy;
+                y += cy;
+            }
+            else
+            {
+                y = 0.0f;
+            }
+        }
+        SetSpriteDrawSize( map[0], 140.0f, 160.0f );
+        SetSpriteSrcSize( map[0], 140, 160 );
+        SetSpriteTexel( map[0], 0, cy + addy );
+        SetSpritePos( map[0], 0.0f, 0.0f );
+        SetSpriteCenter( map[0], 0.0f, 0.0f );
+        SetSpriteAlpha( map[0], 128 );
+        map[0]->MakePacket( 0, 1 );
+        SetSpriteTexel( map[2], 0, 0 );
+        SetSpriteSrcSize( map[2], 16, 16 );
+        SetSpriteDrawSize( map[2], 16.0f, 16.0f );
+        SetSpritePos( map[2], 68.0f + x, 80.0f + y + 4.0f );
+        SetSpriteRot( map[2], direc[2] );
+        SetSpriteCenter( map[2], -8.0f, -10.0f );
+        SetSpriteAlpha( map[2], alpha );
+        map[2]->MakePacketS( 0, 1 );
+        SetSpriteCenter( map[1], 0.0f, 0.0f );
+        for ( i = 0; i < sizeof( RT01ICONPOS ) / sizeof( RT01ICONPOS[0] ); i++ )
+        {
+            if ( cy + addy < RT01ICONPOS[i].y )
+            {
+                SetSpriteTexel( map[1], 164, 0 );
+                SetSpriteSrcSize( map[1], 54, 59 );
+                SetSpriteDrawSize( map[1], 54.0f, 59.0f );
+                if ( RT01ICONPOS[i].x > mapw / 2 )
+                {
+                    SetSpritePos( map[1], 340.0f + RT01ICONPOS[i].x, 36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f );
+                    RT01ICONPOS[i].tmpx = 340.0f + RT01ICONPOS[i].x;
+                    RT01ICONPOS[i].tmpy = 36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f;
+                }
+                else
+                {
+                    SetSpritePos( map[1], 340.0f + RT01ICONPOS[i].x + 6.0f - 54.0f,
+                                  36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f );
+                    RT01ICONPOS[i].tmpx = 340.0f + RT01ICONPOS[i].x + 6.0f - 54.0f;
+                    RT01ICONPOS[i].tmpy = 36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f;
+                    map[1]->ctrl |= 0x20;
+                }
+                SetSpriteAlpha( map[1], RT01ICONPOS[i].alpha );
+                map[1]->MakePacket( 0, 1 );
+                ClearSpriteCtrl( map[1], 0x20 );
+                SetSpriteTexel( map[1], RT01ICONPOS[i].u, RT01ICONPOS[i].v );
+                SetSpriteDrawSize( map[1], 25.0f, 24.0f );
+                SetSpriteSrcSize( map[1], 25, 24 );
+                if ( RT01ICONPOS[i].x > mapw / 2 )
+                {
+                    SetSpritePos( map[1], 340.0f + RT01ICONPOS[i].x + 15.0f,
+                                  36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
+                    RT01ICONPOS[i].tmpx2 = 340.0f + RT01ICONPOS[i].x + 15.0f;
+                    RT01ICONPOS[i].tmpy2 = 36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f + 14.0f;
+                }
+                else
+                {
+                    SetSpritePos( map[1], 340.0f + RT01ICONPOS[i].x + 15.0f - 54.0f + 6.0f,
+                                  36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
+                    RT01ICONPOS[i].tmpx2 = 340.0f + RT01ICONPOS[i].x + 15.0f - 54.0f + 6.0f;
+                    RT01ICONPOS[i].tmpy2 = 36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f + 14.0f;
+                }
+                SetSpriteAlpha( map[1], RT01ICONPOS[i].alpha );
+                map[1]->MakePacket( 0, 1 );
+                if ( RT01ICONPOS[i].alpha != 128 )
+                {
+                    RT01ICONPOS[i].alpha += 4;
+                    if ( RT01ICONPOS[i].alpha > 128 )
+                    {
+                        RT01ICONPOS[i].alpha = 128;
+                    }
+                }
+            }
+            else
+            {
+                if ( RT01ICONPOS[i].alpha != 0 && RT01ICONPOS[i].tmpx != -1 )
+                {
+                    SetSpriteTexel( map[1], 164, 0 );
+                    SetSpriteSrcSize( map[1], 54, 59 );
+                    SetSpriteDrawSize( map[1], 54.0f, 59.0f );
+                    SetSpritePosInt( map[1], RT01ICONPOS[i].tmpx, RT01ICONPOS[i].tmpy );
+                    SetSpriteCenter( map[1], 0.0f, 0.0f );
+                    SetSpriteAlpha( map[1], RT01ICONPOS[i].alpha );
+                    if ( RT01ICONPOS[i].x > mapw / 2 )
+                    {
+                        ClearSpriteCtrl( map[1], 0x20 );
+                    }
+                    else
+                    {
+                        map[1]->ctrl |= 0x20;
+                    }
+                    map[1]->MakePacket( 0, 1 );
+                    ClearSpriteCtrl( map[1], 0x20 );
+                    SetSpriteTexel( map[1], RT01ICONPOS[i].u, RT01ICONPOS[i].v );
+                    SetSpriteDrawSize( map[1], 25.0f, 24.0f );
+                    SetSpriteSrcSize( map[1], 25, 24 );
+                    SetSpritePosInt( map[1], RT01ICONPOS[i].tmpx2, RT01ICONPOS[i].tmpy2 );
+                    SetSpriteCenter( map[1], 0.0f, 0.0f );
+                    SetSpriteAlpha( map[1], RT01ICONPOS[i].alpha );
+                    map[1]->MakePacket( 0, 1 );
+                    RT01ICONPOS[i].alpha -= 4;
+                    if ( RT01ICONPOS[i].alpha < 0 )
+                    {
+                        RT01ICONPOS[i].alpha = 0;
+                    }
+                }
+                else
+                {
+                    RT01ICONPOS[i].alpha = 0;
+                }
+            }
+        }
+        coveralpha = 128;
+        SetSpriteTexel( map[0], 140, 0 );
+        SetSpriteDrawSize( map[0], 24.0f, 140.0f );
+        SetSpriteSrcSize( map[0], 24, 140 );
+        SetSpritePos( map[0], 71.0f, 12.0f );
+        SetSpriteRot( map[0], -1.5707964f );
+        SetSpriteCenter( map[0], -12.0f, -70.0f );
+        if ( cy + addy < 10 )
+        {
+            coveralpha = ( cy + addy ) * 128 / 10;
+        }
+        SetSpriteAlpha( map[0], coveralpha );
+        map[0]->MakePacketS( 0, 1 );
+        SetSpriteTexel( map[0], 140, 0 );
+        SetSpriteDrawSize( map[0], 24.0f, 140.0f );
+        SetSpriteSrcSize( map[0], 24, 140 );
+        SetSpritePos( map[0], 71.0f, 148.0f );
+        SetSpriteRot( map[0], 1.5707964f );
+        SetSpriteCenter( map[0], -12.0f, -70.0f );
+        coveralpha = 128;
+        if ( addy > 38 )
+        {
+            coveralpha = ( cy - addy ) * 128 / 10;
+        }
+        SetSpriteAlpha( map[0], coveralpha );
+        map[0]->MakePacketS( 0, 1 );
+        map[2]->SendPacketS();
+        map[0]->SendPacketS();
+        map[1]->SendPacketS();
+    }
 }
 #endif
 
