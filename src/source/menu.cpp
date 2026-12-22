@@ -6,6 +6,7 @@
 #include <math.h>
 #include "source/mother.h"
 #include "system/syshelper.h"
+#include "source/uprollstr.h"
 #include "source/stream.h"
 #include "system/libccs2.h"
 #include "source/personal.h"
@@ -40,6 +41,7 @@
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
 #include "system/syshelper.h"
+#include "source/uprollstr.h"
 #include "source/stream.h"
 #include "system/libccs2.h"
 #include "source/personal.h"
@@ -275,6 +277,12 @@ static inline void ccOpenList( char *m0, char *m1, char *m2 )
     ccMsg->OpenInfo( m0, m1, m2, 0, -20, 0 );
 }
 
+// invented name: a bit of a town's marked gate words
+static inline int ccCheckGateMark( ccSaveData *save, int town, int n )
+{
+    return save->gateListMark[town][n / 32] & ( 1 << ( n % 32 ) );
+}
+
 static inline void ccRestartMsgFade( ccMessage *m )
 {
     m->kanjiAlpha = -32;
@@ -392,12 +400,45 @@ ccMenuCtrl::~ccMenuCtrl
 ================
 */
 #ifdef NON_MATCHING // 0051cc00 __dt__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 0051cc00 __dt__10ccMenuCtrlFv OPEN: 169 of 178 words, call set: exact with ccDamUprStr::ResetAll declared static in uprollstr.h
 ccMenuCtrl::~ccMenuCtrl()
 {
-    int i;                                   // s2
-    // int i;                                   // s2 (listed again: an inner block's local of the same name)
-    // TODO
+    // ccDamUprStr::ResetAll();  needs ResetAll declared static (uprollstr.h)
+    delete ccMsg;
+    delete ccChat;
+    delete menuNoiz;
+    delete menuMask;
+    delete menuDrain;
+    delete menuProtect;
+    delete menuBg;
+    delete itemIcon;
+    delete conIcon;
+    delete menuIcon;
+    for ( int i = 0; i < 3; i++ )
+    {
+        delete menuFace[i];
+    }
+    delete menuFace[3];
+    delete menuFade;
+    delete flyFont;
+    delete menuFont;
+    for ( int i = 0; i < 8; i++ )
+    {
+        delete settingKanji[i];
+    }
+    delete nameKanjiPr;
+    delete nameKanji;
+    delete menuKanjiPr;
+    delete menuKanji;
+    delete targetCursol;
+    delete eneLife;
+    delete menuWindowA;
+    delete menuWindowPr;
+    delete menuWindow;
+    delete menuWin;
+    delete menuLayer;
 }
+#endif
 #endif
 
 /*
@@ -5804,16 +5845,37 @@ void ccMenuCtrl::GtTownMenu()
 ccMenuCtrl::GtTownMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00564df0 GtTownMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::GtTownMenuDisp()
 {
-    int j;                                   // a3
-    int ty;                                  // s1
-    short townList[5];                       // sp+64
-    int i;                                   // s0
-    // TODO
+    int i;
+    int j;
+    int ty;
+    short townList[5];
+
+    ty = 0;
+    for ( i = 0; i < 5; i++ )
+    {
+        if ( ( saveData->townMoveFlag & ( 1 << i ) ) && i != game->town )
+        {
+            townList[ty++] = i;
+        }
+    }
+    for ( i = 0; i < ty; i++ )
+    {
+        for ( j = 0; j < 160; j++ )
+        {
+            if ( ccCheckGateMark( saveData, townList[i], j ) != 0 )
+            {
+                menuWindowPr->SetType( 1 );
+                SetSpriteColor( menuWindowPr, 7 );
+                SetSpriteAlpha( menuWindowPr, alpha );
+                SetSpritePos( menuWindowPr, 53.0f, i * 20 + 112 );
+                menuWindowPr->MakePacket( 28, 1 );
+                break;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
