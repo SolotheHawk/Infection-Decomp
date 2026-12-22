@@ -3414,19 +3414,32 @@ void ccWaterSummonsElement::Level4()
 ccThunderSummonsElement::ccThunderSummonsElement
 ================
 */
-#ifdef NON_MATCHING // 004f25f0 __ct__23ccThunderSummonsElementFP7ccSkilli
 ccThunderSummonsElement::ccThunderSummonsElement( ccSkill *skillPtr, int level )
 {
-    float basePosP[4];                       // sp+160
-    float spP[4];                            // sp+144
-    float sp[4];                             // sp+128
-    float tposP[4];                          // sp+112
-    float tpos[4];                           // sp+96
-    int levelCount[4];                       // sp+80
-    ccStream *ccsc;                          // v0
-    // TODO
+    ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );    // the debug info records it; nothing reads it
+    int levelCount[4] = { 1, 2, 8, 16 };
+    float tpos[4];
+    float tposP[4];
+    float sp[4];
+    float spP[4];
+    float basePosP[4];
+
+    sceVu0CopyVector( tpos, skillPtr->tPos );
+    ccTransPosW2P( tposP, tpos );
+    sceVu0CopyVector( spP, tposP );
+    spP[2] += 280.0f;
+    ccTransPosP2W( sp, spP );
+    sceVu0CopyVector( m_pos, sp );
+    sceVu0CopyVector( m_sp, sp );
+    sceVu0CopyVector( m_basePos, sp );
+    sceVu0CopyVector( basePosP, spP );
+    m_skillPtr = skillPtr;
+    m_target = skillPtr->target;
+    m_level = level;
+    sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    m_shockSEOne = 0;
+    _Init();
 }
-#endif
 
 /*
 ================
@@ -3442,74 +3455,298 @@ ccThunderSummonsElement::~ccThunderSummonsElement()
 ccThunderSummonsElement::_EntryThunder
 ================
 */
-#ifdef NON_MATCHING // 004f2a00 _EntryThunder__23ccThunderSummonsElementFi
 void ccThunderSummonsElement::_EntryThunder( int num )
 {
-    int n;                                   // v1
-    int i;                                   // s2
-    S_THUNDER_T *smallTbl;                   // s1
-    int index;                               // s0
-    float radius;                            // sp+256
-    ccThunderElement *eff;                   // v0
-    float mat[4][4];                         // sp+192
-    float offset[4];                         // sp+176
-    float epP[4];                            // sp+160
-    float spP[4];                            // sp+144
-    float ep[4];                             // sp+128
-    float sp[4];                             // sp+112
-    // TODO
+    float sp[4];
+    float ep[4];
+    float spP[4];
+    float epP[4];
+    float offset[4];
+    float mat[4][4];
+    ccThunderElement *eff;
+    float radius;
+    int index;
+    S_THUNDER_T *smallTbl;
+    int i;
+    int n;
+
+    smallTbl = m_smallThunderTbl;
+    for ( n = 0; n < num; n++ )
+    {
+        index = -1;
+        for ( i = 0; i < 16; i++ )
+        {
+            if ( !smallTbl[i].thunder )
+            {
+                index = i;
+                break;
+            }
+        }
+        if ( index == -1 )
+        {
+            break;
+        }
+        eff = new ccThunderElement;
+        sceVu0CopyVector( ep, m_tPos );
+        ccTransPosW2P( epP, ep );
+        ccTransPosW2P( spP, m_basePos );
+        spP[2] += 2000.0f;
+        radius = abs( (int)ccRandF( 500.0f ) );
+        ccVu0ClearVector( offset );
+        offset[0] = radius;
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( epP, epP, offset );
+        ccTransPosP2W( ep, epP );
+        sceVu0CopyVector( spP, epP );
+        spP[2] += 2000.0f;
+        ccTransPosP2W( sp, spP );
+        sceVu0CopyVector( eff->m_pos, sp );
+        sceVu0CopyVector( eff->m_sp, sp );
+        sceVu0CopyVector( eff->m_ep, ep );
+        eff->m_anmIndex = 18;
+        if ( !ccEffectElementManager::Instance()->Entry( eff ) )
+        {
+            delete eff;
+            break;
+        }
+        smallTbl[index].thunder = eff;
+        smallTbl[index].status = 0;
+    }
+    effSkillBreakSE( m_tPos, 64 );
+    ccSeOn3D( 41, m_tPos );
 }
-#endif
 
 /*
 ================
 ccThunderSummonsElement::_Init
 ================
 */
-#ifdef NON_MATCHING // 004f2d90 _Init__23ccThunderSummonsElementFv
 void ccThunderSummonsElement::_Init()
 {
-    float dirc[4];                           // sp+240
-    int i;                                   // s0
-    int levelCnt[4];                         // sp+224
-    // int i;                                   // s2 (listed again: an inner block's local of the same name)
-    float rot;                               // sp+256
-    float mat[4][4];                         // sp+160
-    float epP[4];                            // sp+144
-    float ep[4];                             // sp+128
-    float spP[4];                            // sp+112
-    float sp[4];                             // sp+96
-    float offset[4];                         // sp+80
-    THUNDER_T *thunder;                      // s1
-    ccThunderElement *eff;                   // s0
-    // TODO
+    ccThunderElement *eff;
+    THUNDER_T *thunder;
+    float offset[4];
+    float sp[4];
+    float spP[4];
+    float ep[4];
+    float epP[4];
+    float mat[4][4];
+    float rot;
+
+    memset( m_smallThunderTbl, 0, sizeof( m_smallThunderTbl ) );
+    thunder = m_thunderTbl;
+    for ( int i = 0; i < 6; i++ )
+    {
+        eff = &thunder[i].elm;
+        sceVu0CopyVector( ep, m_tPos );
+        ccTransPosW2P( epP, ep );
+        ccTransPosW2P( spP, m_basePos );
+        spP[2] += 2000.0f;
+        ccVu0ClearVector( offset );
+        offset[0] = abs( (int)ccRandF( 100.0f ) );
+        sceVu0UnitMatrix( mat );
+        rot = ccRandF( PI );
+        sceVu0RotMatrixZ( mat, mat, rot );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( spP, spP, offset );
+        ccTransPosP2W( sp, spP );
+        ccVu0ClearVector( offset );
+        offset[0] = abs( (int)ccRandF( 100.0f ) );
+        sceVu0UnitMatrix( mat );
+        rot = ccRandF( PI );
+        sceVu0RotMatrixZ( mat, mat, rot );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( epP, epP, offset );
+        ccTransPosP2W( ep, epP );
+        sceVu0CopyVector( eff->m_pos, sp );
+        sceVu0CopyVector( eff->m_sp, sp );
+        sceVu0CopyVector( eff->m_ep, ep );
+        thunder[i].status = 0;
+    }
+
+    int levelCnt[4] = { 1, 2, 8, 16 };
+
+    for ( int i = 0; i < levelCnt[m_level - 1]; i++ )
+    {
+        float dirc[4];
+
+        ccVu0ClearVector( dirc );
+        dirc[1] = ccRandF( PI );
+        dirc[2] = ccRandF( PI );
+        effSummonRingElement( m_basePos, dirc, 163 );
+    }
+    m_thunderTbl[0].elm.SetScale( 5.0f );
 }
-#endif
 
 /*
 ================
 ccThunderSummonsElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004f30a0 Main__23ccThunderSummonsElementFv
 void ccThunderSummonsElement::Main()
 {
-    int i;                                   // s3
-    float v[4];                              // sp+96
-    // int i;                                   // s3 (listed again: an inner block's local of the same name)
-    S_THUNDER_T *stbl;                       // s1
-    int count;                               // a0
-    THUNDER_T *tbl;                          // s2
-    ccThunderElement *thunder;               // v0
-    float basePosP[4];                       // sp+80
-    // int i;                                   // s3 (listed again: an inner block's local of the same name)
-    // THUNDER_T *tbl;                          // s2 (listed again: an inner block's local of the same name)
-    // ccThunderElement *thunder;               // v0 (listed again: an inner block's local of the same name)
-    int shockOn;                             // v0
-    int allEnd;                              // s1
-    // TODO
+    int allEnd;
+    int shockOn;
+
+    allEnd = 1;
+    if ( ccSkillEntryCheck( m_skillPtr ) )
+    {
+        sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    }
+    switch ( m_level )
+    {
+    case 3:
+    {
+        ccThunderElement *thunder;
+        THUNDER_T *tbl;
+
+        tbl = m_thunderTbl;
+        for ( int i = 0; i < 6; i++ )
+        {
+            thunder = &tbl->elm;
+            if ( !thunder->m_delFlag )
+            {
+                thunder->Main();
+                allEnd = 0;
+                switch ( tbl->status )
+                {
+                case 0:
+                    if ( thunder->m_status[0] )
+                    {
+                        tbl->status++;
+                        if ( i == 5 )
+                        {
+                            effThunderShock( thunder->m_ep, 0 );
+                        }
+                        if ( checkCameraShakeRange( thunder->m_ep ) )
+                        {
+                            shockOn = m_shockSEOne;
+                            if ( !shockOn )
+                            {
+                                m_shockSEOne = 1;
+                                ccSeOn3DNote( 56, m_tPos, 72 );
+                                ccSeOn3D( 35, m_tPos );
+                                effSkillBreakSE( m_tPos, 64 );
+                                ccSeOn3D( 41, m_tPos );
+                            }
+                            cameraShake( 2, 2, 30, 2 );
+                        }
+                        if ( i == 0 && ccSkillEntryCheck( m_skillPtr ) )
+                        {
+                            ccSkillElementDamage( m_skillPtr );
+                        }
+                        allEnd = 0;
+                    }
+                    break;
+                }
+            }
+            tbl++;
+        }
+        if ( allEnd )
+        {
+            m_delFlag = 1;
+        }
+        break;
+    }
+    case 4:
+    {
+        float basePosP[4];
+        ccThunderElement *thunder;
+        THUNDER_T *tbl;
+        int count;
+        S_THUNDER_T *stbl;
+
+        ccTransPosW2P( basePosP, m_basePos );
+        switch ( m_proccess )
+        {
+        case 0:
+            tbl = m_thunderTbl;
+            count = m_count++;
+            if ( count < 60 )
+            {
+                if ( ( count & 7 ) == 0 )
+                {
+                    _EntryThunder( 2 );
+                }
+                stbl = m_smallThunderTbl;
+                for ( int i = 0; i < 6; i++ )
+                {
+                    thunder = stbl->thunder;
+                    if ( thunder )
+                    {
+                        if ( stbl->status == 0 && thunder->m_status[0] )
+                        {
+                            float v[4];
+
+                            ccVu0ClearVector( v );
+                            effExplode3( thunder->m_ep, v, 2.0f, 2 );
+                            effSummonRingElement( thunder->m_ep, m_dirc, 195 );
+                            stbl->status++;
+                        }
+                        else if ( thunder->m_delFlag )
+                        {
+                            stbl->thunder = 0;
+                        }
+                    }
+                    stbl++;
+                }
+            }
+            else
+            {
+                for ( int i = 0; i < 6; i++ )
+                {
+                    thunder = &tbl->elm;
+                    if ( !thunder->m_delFlag )
+                    {
+                        thunder->Main();
+                        allEnd = 0;
+                        switch ( tbl->status )
+                        {
+                        case 0:
+                            if ( thunder->m_status[0] )
+                            {
+                                tbl->status++;
+                                if ( i == 5 )
+                                {
+                                    effThunderShock( thunder->m_ep, 0 );
+                                    if ( ccSkillEntryCheck( m_skillPtr ) )
+                                    {
+                                        ccSkillElementDamage( m_skillPtr );
+                                    }
+                                }
+                                if ( checkCameraShakeRange( thunder->m_ep ) )
+                                {
+                                    shockOn = m_shockSEOne;
+                                    if ( !shockOn )
+                                    {
+                                        m_shockSEOne = 1;
+                                        ccSeOn3DNote( 56, m_tPos, 72 );
+                                        ccSeOn3D( 35, m_tPos );
+                                        effSkillBreakSE( m_tPos, 64 );
+                                        ccSeOn3D( 41, m_tPos );
+                                    }
+                                    cameraShake( 2, 2, 30, 2 );
+                                }
+                                allEnd = 0;
+                            }
+                            break;
+                        }
+                    }
+                    tbl++;
+                }
+                if ( allEnd )
+                {
+                    m_delFlag = 1;
+                }
+            }
+            break;
+        }
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
