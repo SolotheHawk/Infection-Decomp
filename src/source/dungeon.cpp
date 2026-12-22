@@ -12,6 +12,7 @@
 #include "source/fractal.h"
 #include "source/snow.h"
 #include "system/sysdrawenv.h"
+#include "system/sysview.h"
 #include "system/font.h"
 #include "system/sprite.h"
 #include "system/system.h"
@@ -695,25 +696,400 @@ unsigned char FOOT::CheckDirection( int level, MAP_INFO (*RealMap)[80][80] )
     return d;
 }
 
+// invented name: the fog table of a clut and texture set, and the row in it for the dungeon's type
+inline void DUNGEON::SetFogParam( float *normal, float *hacked )
+{
+    if ( type == 8 || type == 9 )
+    {
+        fogParam = dungeonFog_forest;
+        fogIndex = worldman->GetBG();
+    }
+    else if ( type >= 4 )
+    {
+        fogParam = hacked;
+        fogIndex = type - 4;
+    }
+    else
+    {
+        fogParam = normal;
+        fogIndex = type;
+    }
+}
+
+// invented name: the edited dungeon of an event area and dungeon code, or 0
+static inline EDITDUNGEON *FindEditDungeon( int area, int code )
+{
+    int i;
+
+    if ( worldman->GetFieldType() == 4 && !code )
+    {
+        return 0;
+    }
+    if ( area )
+    {
+        for ( i = 0; i < sizeof( EditDungeon ) / sizeof( EditDungeon[0] ); i++ )
+        {
+            if ( area == EditDungeon[i].evNumber && code == EditDungeon[i].index )
+            {
+                return &EditDungeon[i];
+            }
+        }
+    }
+    return 0;
+}
+
 /*
 ================
 DUNGEON::DUNGEON
 ================
 */
-#ifdef NON_MATCHING // 005b7c00 __ct__7DUNGEONFi
+#ifdef NON_MATCHING // 005b7c00 __ct__7DUNGEONFi OPEN: 47 of 2146 words, register/schedule: a0/a1 for a2/a3 around the fog tables (a config/helper-regs.tsv row for the unit removes it), float-constant load order at ccView::SetFrame, ccSys loaded after the mask
 DUNGEON::DUNGEON( int c )
 {
-    ccTexChunk *texc;                        // v0
-    float rot[4];                            // sp+128
-    float color[4];                          // sp+112
-    int b;                                   // v0
-    int g;                                   // s2
-    int r;                                   // s1
-    float amb[4];                            // sp+96
-    int k;                                   // v1
-    int j;                                   // v0
-    int i;                                   // s1
-    // TODO
+    int i;
+    int j;
+    int k;
+    int r;
+    int g;
+    int b;
+    ccTexChunk *texc;
+
+    roomEnterFlag = 1;
+    mapHideFlag = 0;
+    gimIdx = 0;
+    symFlag = 0;
+    lockNum = 0;
+    lockOff = 0;
+    doorAnm = 0;
+    lakeFlag = 0;
+    isEventArea = worldman->GetEventAreaNumber();
+    if ( isEventArea && worldman->GetFieldType() == 4 && !c )
+    {
+        isEventArea = 0;
+    }
+    clutAnm = 0;
+    tree = 0;
+    float amb[4] = { 0.2f, 0.2f, 0.2f, 1.0f };
+    level = 0;
+    blockObject = 0;
+    for ( i = 0; i < 3; i++ )
+    {
+        water[i] = 0;
+    }
+    for ( i = 0; i < 20; i++ )
+    {
+        leaf[i] = 0;
+    }
+    directLight = 0;
+    for ( i = 0; i < 32; i++ )
+    {
+        roomlight[i] = 0;
+    }
+    gimPos = new GIMPOS[750];
+    for ( i = 0; i < 750; i++ )
+    {
+        gimPos[i].type = -1;
+    }
+    type = worldman->GetDungeonType();
+    if ( worldman->texType == 1 )
+    {
+        ccs = ccStream::GetCCSAdrs( DungeonName2[worldman->GetDungeonType() * 2 + 1] );
+    }
+    else
+    {
+        ccs = ccStream::GetCCSAdrs( DungeonName[worldman->GetDungeonType() * 2 + 1] );
+    }
+    for ( i = 0; i < 64; i++ )
+    {
+        clut0[i] = 0;
+        clut1[i] = 0;
+    }
+    if ( type == 8 || type == 9 )
+    {
+        switch ( worldman->GetBG() )
+        {
+        case 1:
+            SetClutList( "c1" );
+            break;
+        case 2:
+            SetClutList( "c2" );
+            break;
+        case 3:
+            SetClutList( "c3" );
+            break;
+        }
+    }
+    else
+    {
+        switch ( type )
+        {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            if ( worldman->clutType == 3 )
+            {
+                SetClutList( "c1" );
+            }
+            if ( worldman->clutType == 4 )
+            {
+                SetClutList( "c2" );
+            }
+            break;
+        }
+    }
+    ishack = worldman->hackFlag;
+    for ( i = 0; i < 10; i++ )
+    {
+        object[i] = 0;
+        anmobj[i] = 0;
+        anmobj2[i] = 0;
+    }
+    code = c;
+    center[0] = 0.0f;
+    center[1] = 0.0f;
+    kanji[0] = ccInitKanji( 16, 0 );
+    kanji[0]->ctrl |= 0x10;
+    SetSpriteLayer( kanji[0], fontLayer );
+    fog = 0;
+    fogParam = dungeonFog;
+    fogIndex = 0;
+    if ( worldman->clutType == 2 && worldman->texType == 0 )
+    {
+        SetFogParam( dungeonFog, dungeonFog_hacked );
+    }
+    if ( worldman->clutType == 3 && worldman->texType == 0 )
+    {
+        SetFogParam( dungeonFog_C1, dungeonFog_hacked_C1 );
+    }
+    if ( worldman->clutType == 4 && worldman->texType == 0 )
+    {
+        SetFogParam( dungeonFog_C2, dungeonFog_hacked_C2 );
+    }
+    if ( worldman->clutType == 2 && worldman->texType == 1 )
+    {
+        SetFogParam( dungeonFog_TEX, dungeonFog_hacked_TEX );
+    }
+    if ( worldman->clutType == 3 && worldman->texType == 1 )
+    {
+        SetFogParam( dungeonFog_TEX_C1, dungeonFog_hacked_TEX_C1 );
+    }
+    if ( worldman->clutType == 4 && worldman->texType == 1 )
+    {
+        SetFogParam( dungeonFog_TEX_C2, dungeonFog_hacked_TEX_C2 );
+    }
+    r = (int)fogParam[fogIndex * 9];
+    g = (int)fogParam[fogIndex * 9 + 1];
+    b = (int)fogParam[fogIndex * 9 + 2];
+    amb[0] = fogParam[fogIndex * 9 + 6] / 255.0f;
+    amb[1] = fogParam[fogIndex * 9 + 7] / 255.0f;
+    amb[2] = fogParam[fogIndex * 9 + 8] / 255.0f;
+    fog = r | ( ( b << 16 ) | ( g << 8 ) );
+    cc3d->SetFog( fogParam[fogIndex * 9 + 3], fogParam[fogIndex * 9 + 4], 0.0f, fogParam[fogIndex * 9 + 5], fog );
+    ccSetBGColor( ccSys, fog & 0x00ffffff );
+    cc3d->SetAmbient( amb );
+    worldman->mapLayer = new ccLayer( 50, 0 );
+    worldman->mapLayer->view->SetFrame( 340.0f, 28.0f, 160.0f, 160.0f, 80.0f, 80.0f, 1.0f, 1.0f );
+    map1 = new ccMask( 50, 5 );
+    SetSpriteLayer( map1, worldman->mapLayer );
+    if ( worldman->texType == 1 )
+    {
+        map1->SetTex( DungeonName2[worldman->GetDungeonType() * 2 + 1], "TEX_xdsmap01", 1 );
+    }
+    else
+    {
+        map1->SetTex( DungeonName[worldman->GetDungeonType() * 2 + 1], "TEX_xdsmap01", 1 );
+    }
+    map = new ccMask( 2, 0 );
+    SetSpriteLayer( map, worldman->mapLayer );
+    if ( worldman->texType == 1 )
+    {
+        map->SetTex( DungeonName2[worldman->GetDungeonType() * 2 + 1], "TEX_xdsmap01", 1 );
+    }
+    else
+    {
+        map->SetTex( DungeonName[worldman->GetDungeonType() * 2 + 1], "TEX_xdsmap01", 1 );
+    }
+    map2 = new ccMask( 2, 0 );
+    SetSpriteLayer( map2, worldman->mapLayer );
+    if ( worldman->texType == 1 )
+    {
+        map2->SetTex( DungeonName2[worldman->GetDungeonType() * 2 + 1], "TEX_xdsmap02", 1 );
+    }
+    else
+    {
+        map2->SetTex( DungeonName[worldman->GetDungeonType() * 2 + 1], "TEX_xdsmap02", 1 );
+    }
+    map3 = new ccMask( 50, 5 );
+    SetSpriteLayer( map3, worldman->mapLayer );
+    map3->SetTex( "xallow0", "TEX_xallow0", 1 );
+    for ( i = 0; i < 10; i++ )
+    {
+        UpRoom[i] = 15;
+        DownRoom[i] = 15;
+    }
+    for ( i = 0; i < 10; i++ )
+    {
+        for ( j = 0; j < 15; j++ )
+        {
+            animIdx[i][j].info = 0;
+            flag[i][j] = 0;
+            room[i][j] = 0;
+            minimap[i][j].flag = 0;
+        }
+    }
+    for ( k = 0; k < 10; k++ )
+    {
+        for ( i = 0; i < 80; i++ )
+        {
+            for ( j = 0; j < 80; j++ )
+            {
+                realmap[k][i][j].d = 0;
+                realmap[k][i][j].next = 15;
+                realmap[k][i][j].here = 15;
+            }
+        }
+    }
+    for ( i = 0; i < 150; i++ )
+    {
+        roomdata[i].floor = 10;
+    }
+    edit = FindEditDungeon( worldman->eventAreaNumber, code );
+    if ( edit )
+    {
+        for ( i = 0; i < edit->roomnum; i++ )
+        {
+            memcpy( &roomdata[i], &edit->roomname[i], sizeof( ROOMDATA ) );
+        }
+    }
+    float color[4] = { 0.7f, 0.7f, 0.7f, 0.7f };
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+    rot[0] = -0.8f;
+    rot[1] = 0.0f;
+    rot[2] = -0.6f;
+    envLight[0] = new ccDistantLight;
+    sceVu0CopyVector( envLight[0]->color, color );
+    envLight[0]->SetMatrix_RotZYX( rot );
+    ccAddLight( envLight[0] );
+    worldman->SetLightDirection( envLight[0] );
+    for ( k = 0; k < 10; k++ )
+    {
+        for ( j = 0; j < 200; j++ )
+        {
+            for ( i = 0; i < 200; i++ )
+            {
+                smallmap[k][i][j] = 0;
+            }
+        }
+    }
+    desc.flag = 80;
+    desc.psm = 0;
+    desc.tw = 7;
+    desc.th = 7;
+    desc.aref = 112;
+    desc.mipmap = 0;
+    desc.pos[0].x = 896;
+    desc.pos[0].y = 0;
+    texc = new ccTexChunk( &nullTexIndex, &nullClutIndex, &desc );
+    texChunk = texc;
+    for ( i = 0; i < 4; i++ )
+    {
+        door[i] = 0;
+    }
+    worldman->specialRoom = -1;
+    BG[0] = 0;
+    BG[1] = 0;
+    BG[2] = 0;
+    BG[3] = 0;
+    BG[4] = 0;
+    for ( i = 0; i < 5; i++ )
+    {
+        firefly[i] = 0;
+    }
+    if ( type == 8 )
+    {
+        effccs = ccStream::GetCCSAdrs( "field_eff" );
+        switch ( worldman->GetBG() )
+        {
+        case 0:
+            BG[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_l0_", 0 ) );
+            BG[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_m0_", 0 ) );
+            BG[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_clo_l0_", 0 ) );
+            BG[3] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_clo_m0_", 0 ) );
+            break;
+        case 1:
+            BG[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_l1_", 0 ) );
+            BG[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_m1_", 0 ) );
+            BG[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_clo_l1_", 0 ) );
+            BG[3] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_clo_m1_", 0 ) );
+            break;
+        case 2:
+            BG[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_l2_", 0 ) );
+            BG[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_m2_", 0 ) );
+            BG[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_clo_l2_", 0 ) );
+            BG[3] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_clo_m2_", 0 ) );
+            break;
+        case 3:
+            BG[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_l3_", 0 ) );
+            BG[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_m3_", 0 ) );
+            BG[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_clo_l3_", 0 ) );
+            BG[3] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_clo_m3_", 0 ) );
+            break;
+        }
+        BG[0]->SetFogSw( 0 );
+        BG[1]->SetFogSw( 0 );
+        BG[2]->SetFogSw( 0 );
+        BG[3]->SetFogSw( 0 );
+    }
+    if ( type == 9 )
+    {
+        effccs = ccStream::GetCCSAdrs( "field_eff" );
+        switch ( worldman->GetBG() )
+        {
+        case 0:
+            BG[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_l0_", 0 ) );
+            BG[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_m0_", 0 ) );
+            BG[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_ero_l0_", 0 ) );
+            BG[3] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_ero_m0_", 0 ) );
+            BG[4] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_ero_s0_", 0 ) );
+            break;
+        case 1:
+            BG[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_l1_", 0 ) );
+            BG[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_m1_", 0 ) );
+            BG[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_ero_l1_", 0 ) );
+            BG[3] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_ero_m1_", 0 ) );
+            BG[4] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_ero_s1_", 0 ) );
+            break;
+        case 2:
+            BG[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_l2_", 0 ) );
+            BG[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_m2_", 0 ) );
+            BG[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_ero_l2_", 0 ) );
+            BG[3] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_ero_m2_", 0 ) );
+            BG[4] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_ero_s2_", 0 ) );
+            break;
+        case 3:
+            BG[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_l3_", 0 ) );
+            BG[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_bac_m3_", 0 ) );
+            BG[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_ero_l3_", 0 ) );
+            BG[3] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_ero_m3_", 0 ) );
+            BG[4] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_o_ero_s3_", 0 ) );
+            break;
+        }
+        BG[0]->SetFogSw( 0 );
+        BG[1]->SetFogSw( 0 );
+        BG[2]->SetFogSw( 0 );
+        BG[3]->SetFogSw( 0 );
+        BG[4]->SetFogSw( 0 );
+    }
+    for ( i = 0; i < 60; i++ )
+    {
+        fire[i] = 0;
+    }
+    if ( type == 9 )
+    {
+        objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
+    }
 }
 #endif
 
@@ -2959,25 +3335,329 @@ void DUNGEON::DeleteRoom( int lvl, int idx )
     }
 }
 
+// invented name: gives an animated object the dungeon's replacement color tables, outside the field areas 8 and 9
+inline void DUNGEON::ChangeFieldClut( ccAnm *anm )
+{
+    int i;
+
+    if ( type != 8 && type != 9 )
+    {
+        for ( i = 0; i < 64; i++ )
+        {
+            if ( !clut0[i] )
+            {
+                break;
+            }
+            anm->ChangeClut( clut1[i], clut0[i] );
+        }
+    }
+}
+
+// invented name: ChangeDungeonClut for an animation
+inline void DUNGEON::ChangeDungeonClut( ccAnm *anm )
+{
+    int i;
+
+    if ( type == 8 || type == 9 )
+    {
+        if ( worldman->GetBG() )
+        {
+            for ( i = 0; i < 64; i++ )
+            {
+                if ( !clut0[i] )
+                {
+                    break;
+                }
+                anm->ChangeClut( clut1[i], clut0[i] );
+            }
+        }
+    }
+}
+
 /*
 ================
 DUNGEON::SetRoom
 ================
 */
-#ifdef NON_MATCHING // 005c1ca0 SetRoom__7DUNGEONFii
+#ifdef NON_MATCHING // 005c1ca0 SetRoom__7DUNGEONFii OPEN: 53 of 1898 words, register/schedule: float-constant load order at the SetFog calls
 void DUNGEON::SetRoom( int lvl, int idx )
 {
-    float blocksize;                         // sp+272
-    char * symroom[10];                      // sp+224
-    float rpos[4];                           // sp+208
-    float rot[4];                            // sp+192
-    float p[4];                              // sp+176
-    ROOMDATA *roomdata;                      // v0
-    float amb[4];                            // sp+160
-    float ambient[4];                        // sp+144
-    int ret;                                 // v0
-    int i;                                   // s0
-    // TODO
+    const float blocksize = 750.0f;
+    float ambient[4];
+    float amb[4] = { 0.2f, 0.2f, 0.2f, 1.0f };
+    float p[4];
+    float rot[4];
+    float rpos[4];
+    char *symroom[10] = { "ANM_sd1m0n90", "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd1m0n90",
+        "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd4m0n80", "ANM_sd4m0n80" };
+    ROOMDATA *roomdata;
+    int ret;
+    int i;
+
+    stillOpenDoor = 0;
+    CloseStart = 0;
+    if ( directLight )
+    {
+        ccDelLight( directLight );
+    }
+    room[lvl][idx] = new ccAnm;
+    if ( ( lakeFlag == 1 || symFlag == 1 ) && symFloor == lvl && symBlock == idx )
+    {
+        amb[0] = fogParam[fogIndex * 9 + 6] / 255.0f;
+        amb[1] = fogParam[fogIndex * 9 + 7] / 255.0f;
+        amb[2] = fogParam[fogIndex * 9 + 8] / 255.0f;
+        cc3d->SetFog( fogParam[fogIndex * 9 + 3], fogParam[fogIndex * 9 + 4], 0.0f, fogParam[fogIndex * 9 + 5], fog );
+        cc3d->SetAmbient( amb );
+        if ( symFlag == 1 )
+        {
+            room[lvl][idx]->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( symroom[type], 0 ), 0 );
+            ChangeDungeonClut( room[lvl][idx] );
+            if ( worldman->clutType == 3 )
+            {
+                ChangeFieldClut( room[lvl][idx] );
+            }
+            if ( worldman->clutType == 4 )
+            {
+                ChangeFieldClut( room[lvl][idx] );
+            }
+        }
+        else
+        {
+            room[lvl][idx]->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( symroom[type], 0 ), 0 );
+            ChangeDungeonClut( room[lvl][idx] );
+            if ( worldman->clutType == 3 )
+            {
+                ChangeFieldClut( room[lvl][idx] );
+            }
+            if ( worldman->clutType == 4 )
+            {
+                ChangeFieldClut( room[lvl][idx] );
+            }
+        }
+    }
+    else
+    {
+        ret = GetBigRoomType( edit, lvl, idx );
+        switch ( ret )
+        {
+        case 25:
+            roomdata = GetRoomData( edit, lvl, idx );
+            rpos[0] = blocksize * ( roomdata->x + 4 );
+            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[2] = 0.0f;
+            room[lvl][idx]->SetLightEnv( (ccAnmOption)1 );
+            if ( worldman->eventAreaNumber == 23 )
+            {
+                room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se1_3_1a", 0 ), 0 );
+                room[lvl][idx]->Animate();
+                directLight = (ccDirectLight *)room[lvl][idx]->GetSubstAdrsF( "LGT_se1_3lig1", 0 );
+            }
+            else if ( worldman->eventAreaNumber == 25 )
+            {
+                room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se1_4_1a", 0 ), 0 );
+                room[lvl][idx]->Animate();
+                directLight = (ccDirectLight *)room[lvl][idx]->GetSubstAdrsF( "LGT_se1_3lig1", 0 );
+            }
+            directLight->SetMatrix_PosRotZYX( rpos, rot );
+            room[lvl][idx]->GetAmbient( ambient );
+            ccAddLight( directLight );
+            cc3d->SetAmbient( ambient );
+            cc3d->SetFog( 32767.0f, 65536.0f, 0.0f, 100.0f, 0 );
+            rotate[lvl][idx] = 0.0f;
+            break;
+        case 28:
+            roomdata = GetRoomData( edit, lvl, idx );
+            rpos[0] = blocksize * ( roomdata->x + 4 );
+            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[2] = 0.0f;
+            room[lvl][idx]->SetLightEnv( (ccAnmOption)1 );
+            room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se1_4_1a", 0 ), 0 );
+            room[lvl][idx]->Animate();
+            directLight = (ccDirectLight *)room[lvl][idx]->GetSubstAdrsF( "LGT_se1_3lig1", 0 );
+            directLight->SetMatrix_PosRotZYX( rpos, rot );
+            room[lvl][idx]->GetAmbient( ambient );
+            ccAddLight( directLight );
+            cc3d->SetAmbient( ambient );
+            cc3d->SetFog( 32767.0f, 65536.0f, 0.0f, 100.0f, 0 );
+            rotate[lvl][idx] = 0.0f;
+            break;
+        case 26:
+            roomdata = GetRoomData( edit, lvl, idx );
+            rpos[0] = blocksize * ( roomdata->x + 8 );
+            rpos[1] = blocksize * ( roomdata->y + 8 );
+            rpos[0] = blocksize * ( roomdata->x + 4 );
+            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[2] = 0.0f;
+            room[lvl][idx]->SetLightEnv( (ccAnmOption)1 );
+            room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se1_7sh2a", 0 ), 0 );
+            room[lvl][idx]->Animate();
+            room[lvl][idx]->GetAmbient( ambient );
+            cc3d->SetFog( 32767.0f, 65536.0f, 0.0f, 100.0f, 0 );
+            rotate[lvl][idx] = 3.1415927f;
+            break;
+        case 29:
+            roomdata = GetRoomData( edit, lvl, idx );
+            rpos[0] = blocksize * ( roomdata->x + 4 );
+            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[2] = 0.0f;
+            room[lvl][idx]->SetLightEnv( (ccAnmOption)1 );
+            room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se2_2_1a", 0 ), 0 );
+            room[lvl][idx]->Animate();
+            directLight = (ccDirectLight *)room[lvl][idx]->GetSubstAdrsF( "LGT_se2_2lig1", 0 );
+            directLight->SetMatrix_PosRotZYX( rpos, rot );
+            room[lvl][idx]->GetAmbient( ambient );
+            ccAddLight( directLight );
+            cc3d->SetAmbient( ambient );
+            cc3d->SetFog( 32767.0f, 65536.0f, 0.0f, 100.0f, 0 );
+            rotate[lvl][idx] = 0.0f;
+            break;
+        case 30:
+            roomdata = GetRoomData( edit, lvl, idx );
+            rpos[0] = blocksize * ( roomdata->x + 4 );
+            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[2] = 0.0f;
+            room[lvl][idx]->SetLightEnv( (ccAnmOption)1 );
+            room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se3_1_1a", 0 ), 0 );
+            room[lvl][idx]->Animate();
+            directLight = (ccDirectLight *)room[lvl][idx]->GetSubstAdrsF( "LGT_se3_1lig1", 0 );
+            directLight->SetMatrix_PosRotZYX( rpos, rot );
+            room[lvl][idx]->GetAmbient( ambient );
+            ccAddLight( directLight );
+            cc3d->SetAmbient( ambient );
+            cc3d->SetFog( 32767.0f, 65536.0f, 0.0f, 100.0f, 0 );
+            rotate[lvl][idx] = 0.0f;
+            break;
+        case 31:
+            roomdata = GetRoomData( edit, lvl, idx );
+            rpos[0] = blocksize * ( roomdata->x + 4 );
+            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[2] = 0.0f;
+            room[lvl][idx]->SetLightEnv( (ccAnmOption)1 );
+            room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se3_3_1a", 0 ), 0 );
+            room[lvl][idx]->Animate();
+            directLight = (ccDirectLight *)room[lvl][idx]->GetSubstAdrsF( "LGT_se3_3lig1", 0 );
+            directLight->SetMatrix_PosRotZYX( rpos, rot );
+            room[lvl][idx]->GetAmbient( ambient );
+            ccAddLight( directLight );
+            cc3d->SetAmbient( ambient );
+            cc3d->SetFog( 32767.0f, 65536.0f, 0.0f, 100.0f, 0 );
+            rotate[lvl][idx] = 0.0f;
+            break;
+        case 32:
+            roomdata = GetRoomData( edit, lvl, idx );
+            rpos[0] = blocksize * ( roomdata->x + 4 );
+            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[2] = 0.0f;
+            room[lvl][idx]->SetLightEnv( (ccAnmOption)1 );
+            room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se4_2_1a", 0 ), 0 );
+            room[lvl][idx]->Animate();
+            directLight = (ccDirectLight *)room[lvl][idx]->GetSubstAdrsF( "LGT_se4_2lig1", 0 );
+            directLight->SetMatrix_PosRotZYX( rpos, rot );
+            room[lvl][idx]->GetAmbient( ambient );
+            ccAddLight( directLight );
+            cc3d->SetAmbient( ambient );
+            cc3d->SetFog( 32767.0f, 65536.0f, 0.0f, 100.0f, 0 );
+            rpos[0] = pos[lvl][idx][0];
+            rpos[1] = pos[lvl][idx][1];
+            rpos[2] = 0.0f;
+            tree = new ccAnm;
+            tree->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se4_2lea", 0 ), 0 );
+            tree->SetTransMatrix( rpos );
+            tree->Animate();
+            for ( i = 0; i < 20; i++ )
+            {
+                leaf[i] = new LEAF( spccs, rpos );
+            }
+            rotate[lvl][idx] = 0.0f;
+            break;
+        case 33:
+            roomdata = GetRoomData( edit, lvl, idx );
+            rpos[0] = blocksize * ( roomdata->x + 4 );
+            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[2] = 0.0f;
+            room[lvl][idx]->SetLightEnv( (ccAnmOption)1 );
+            room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se4_6_1a", 0 ), 0 );
+            room[lvl][idx]->Animate();
+            directLight = (ccDirectLight *)room[lvl][idx]->GetSubstAdrsF( "LGT_se4_6lig1", 0 );
+            directLight->SetMatrix_PosRotZYX( rpos, rot );
+            room[lvl][idx]->GetAmbient( ambient );
+            ccAddLight( directLight );
+            cc3d->SetAmbient( ambient );
+            cc3d->SetFog( 32767.0f, 65536.0f, 0.0f, 100.0f, 0 );
+            rotate[lvl][idx] = 0.0f;
+            break;
+        case 35:
+            roomdata = GetRoomData( edit, lvl, idx );
+            rpos[0] = blocksize * ( roomdata->x + 4 );
+            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[2] = 0.0f;
+            room[lvl][idx]->SetLightEnv( (ccAnmOption)1 );
+            room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se3_5_2a", 0 ), 0 );
+            room[lvl][idx]->Animate();
+            room[lvl][idx]->GetAmbient( ambient );
+            cc3d->SetFog( 32767.0f, 65536.0f, 0.0f, 100.0f, 0 );
+            rotate[lvl][idx] = 0.0f;
+            break;
+        default:
+            amb[0] = fogParam[fogIndex * 9 + 6] / 255.0f;
+            amb[1] = fogParam[fogIndex * 9 + 7] / 255.0f;
+            amb[2] = fogParam[fogIndex * 9 + 8] / 255.0f;
+            cc3d->SetFog( fogParam[fogIndex * 9 + 3], fogParam[fogIndex * 9 + 4], 0.0f, fogParam[fogIndex * 9 + 5], fog );
+            cc3d->SetAmbient( amb );
+            room[lvl][idx]->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( animIdx[lvl][idx].info[animIdx[lvl][idx].k].roomobj[animIdx[lvl][idx].r], 0 ), 0 );
+            ChangeDungeonClut( room[lvl][idx] );
+            if ( worldman->clutType == 3 )
+            {
+                ChangeFieldClut( room[lvl][idx] );
+            }
+            if ( worldman->clutType == 4 )
+            {
+                ChangeFieldClut( room[lvl][idx] );
+            }
+            break;
+        }
+    }
+    room[lvl][idx]->Animate();
+    p[0] = pos[lvl][idx][0];
+    p[1] = pos[lvl][idx][1];
+    p[2] = 0.0f;
+    rot[0] = 0.0f;
+    rot[1] = 0.0f;
+    rot[2] = rotate[lvl][idx];
+    room[lvl][idx]->SetMatrix_PosRotZYX( p, rot );
+    room[lvl][idx]->HitEnable( 1 );
+    room[lvl][idx]->SetHitMatrix();
+    SetWater( lvl, idx );
+    SetLight( lvl, idx );
+    SetObject( lvl, idx );
+    SetDoor( lvl, idx );
+    SetAnmObject( lvl, idx );
+    if ( type == 8 || type == 9 )
+    {
+        if ( worldman->GetTime() == 2 || ishack == 3 )
+        {
+            for ( i = 0; i < 5; i++ )
+            {
+                delete firefly[i];
+            }
+            for ( i = 0; i < 5; i++ )
+            {
+                firefly[i] = new FIREFLY;
+                rpos[0] = p[0] + fieldrand( 1000 );
+                rpos[1] = p[1] + fieldrand( 1000 );
+                rpos[2] = 0.0f;
+                firefly[i]->SetBasePosition( rpos );
+                if ( ishack == 3 )
+                {
+                    firefly[i]->Init( effccs, 600 );
+                }
+                else
+                {
+                    firefly[i]->Init( effccs, "EFF_sfpfir_1", "EFF_sfpfir_2", 300 );
+                }
+            }
+        }
+    }
 }
 #endif
 
@@ -2996,24 +3676,6 @@ void DUNGEON::ClearRoom()
         for ( j = 0; j < 15; j++ )
         {
             DeleteRoom( i, j );
-        }
-    }
-}
-
-// invented name: gives an animated object the dungeon's replacement color tables, outside the field areas 8 and 9
-inline void DUNGEON::ChangeFieldClut( ccAnm *anm )
-{
-    int i;
-
-    if ( type != 8 && type != 9 )
-    {
-        for ( i = 0; i < 64; i++ )
-        {
-            if ( !clut0[i] )
-            {
-                break;
-            }
-            anm->ChangeClut( clut1[i], clut0[i] );
         }
     }
 }
@@ -3438,27 +4100,6 @@ void DUNGEON::SetObject( int lvl, int idx )
 static inline unsigned int GetFrameMax( ccAnm *anm )
 {
     return anm->anmChunk->frameMax;
-}
-
-// invented name: ChangeDungeonClut for an animation
-inline void DUNGEON::ChangeDungeonClut( ccAnm *anm )
-{
-    int i;
-
-    if ( type == 8 || type == 9 )
-    {
-        if ( worldman->GetBG() )
-        {
-            for ( i = 0; i < 64; i++ )
-            {
-                if ( !clut0[i] )
-                {
-                    break;
-                }
-                anm->ChangeClut( clut1[i], clut0[i] );
-            }
-        }
-    }
 }
 
 /*

@@ -99,6 +99,7 @@ public:
     void DoorSe( float *pos );
     int GetRoomNumber( float *p );
     void AddGimPos( float *p, float *dirc, int room, int kind );
+    void SetFogParam( float *normal, float *hacked );
 
     int code;                                    // 0x00
     int level;                                   // 0x04
