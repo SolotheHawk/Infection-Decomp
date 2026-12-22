@@ -1039,7 +1039,7 @@ void ccChatMsg::Disp( int t )
             chat[i]->SetLayer( layer );
             chat[i]->SetPosInt( scope[i][0], scope[i][1] );
             SetSpriteColor( chat[i], 7 );
-            SetSpriteAlpha( chat[i], a * 128 / 72 );
+            chat[i]->SetAlpha( a * 128 / 72 );
             chat[i]->Disp( data[i], -1, 1.0f, 1.0f );
         }
     }
@@ -1160,7 +1160,7 @@ ccChatMsg::DrawWindow
 void ccChatMsg::DrawWindow( int h, int v, int n, int col, int a )
 {
     SetSpriteColor( window, col );
-    SetSpriteAlpha( window, a );
+    window->SetAlpha( a );
     window->SetDrawSize( 14.0f, 16.0f );
     window->SetPos( h - 14, v - 8 );
     window->MakePacket( 0, 1 );

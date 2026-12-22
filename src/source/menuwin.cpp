@@ -213,25 +213,25 @@ void ccMenuWindow::SetType( int t )
     switch ( t )
     {
     case 0:
-        SetSpriteSrcSize( this, 9, 16 );
-        SetSpriteDrawSize( this, 9.0f, 16.0f );
-        SetSpriteSource( this, 0, 32, 28 );
+        SetSrcSize( 9, 16 );
+        SetDrawSize( 9.0f, 16.0f );
+        SetSource( 0, 32, 28 );
         break;
     case 2:
-        SetSpriteSrcSize( this, 16, 16 );
-        SetSpriteDrawSize( this, 16.0f, 16.0f );
-        SetSpriteSource( this, 0, 48, 16 );
+        SetSrcSize( 16, 16 );
+        SetDrawSize( 16.0f, 16.0f );
+        SetSource( 0, 48, 16 );
         break;
     case 3:
-        SetSpriteSrcSize( this, 24, 24 );
-        SetSpriteDrawSize( this, 24.0f, 24.0f );
-        SetSpriteSource( this, 128, 64, 2 );
+        SetSrcSize( 24, 24 );
+        SetDrawSize( 24.0f, 24.0f );
+        SetSource( 128, 64, 2 );
         break;
     case 1:
     default:
-        SetSpriteSrcSize( this, 14, 16 );
-        SetSpriteDrawSize( this, 14.0f, 16.0f );
-        SetSpriteSource( this, 0, 0, 18 );
+        SetSrcSize( 14, 16 );
+        SetDrawSize( 14.0f, 16.0f );
+        SetSource( 0, 0, 18 );
         break;
     }
 }
@@ -289,8 +289,8 @@ void ccMenuWindow::DispLine( int cn, int len, char *str )
         SetType( 1 );
         break;
     case 5:
-        SetSpriteSrcSize( this, 14, 16 );
-        SetSpriteSource( this, 176, 84, 4 );
+        SetSrcSize( 14, 16 );
+        SetSource( 176, 84, 4 );
         SetDrawSizeInt( su, sv );
         MakePacket( 1, 1 );
         SetDrawSizeInt( su * (int)str, sv );
@@ -323,18 +323,18 @@ void ccMenuWindow::DispLine( int cn, int len, char *str )
             }
             if ( code >= 110 )
             {
-                SetSpriteSource( this, 176, 68, 5 );
-                SetSpriteSrcSize( this, 14, 16 );
+                SetSource( 176, 68, 5 );
+                SetSrcSize( 14, 16 );
             }
             else if ( code >= 100 )
             {
-                SetSpriteSource( this, 176, 48, 5 );
-                SetSpriteSrcSize( this, 14, 20 );
+                SetSource( 176, 48, 5 );
+                SetSrcSize( 14, 20 );
             }
             else
             {
-                SetSpriteSource( this, 0, 0, 18 );
-                SetSpriteSrcSize( this, 14, 16 );
+                SetSource( 0, 0, 18 );
+                SetSrcSize( 14, 16 );
             }
             if ( code == 102 || code == 112 )
             {
@@ -710,8 +710,8 @@ void ccMenuWindow::DispScrollBar( int w, int h, int n, int m )
 
     x = dx + ( w + 1 ) * su;
     y = dy;
-    SetSpriteSrcSize( this, 8, 16 );
-    SetSpriteSource( this, 210, 0, 3 );
+    SetSrcSize( 8, 16 );
+    SetSource( 210, 0, 3 );
     len = ( h - 1 ) * 20;
     if ( len < 0.0f )
     {
@@ -1165,7 +1165,7 @@ void ccMenuWindow::DispPageCursol( int f )
         xspd = 20.0f * pageCursolAlpha / 128.0f;
         yspd = 6.0f * pageCursolAlpha / 128.0f;
         SetType( 1 );
-        SetSpriteAlpha( this, pageCursolAlpha );
+        SetAlpha( pageCursolAlpha );
         SetDrawSize( xspd, 20.0f );
         SetPos( dx - xspd / 2.0f, dy + yspd );
         MakePacket( 24, 1 );
@@ -1173,7 +1173,7 @@ void ccMenuWindow::DispPageCursol( int f )
     else
     {
         SetType( 0 );
-        SetSpriteAlpha( this, pageCursolAlpha );
+        SetAlpha( pageCursolAlpha );
         cux = 0.2f * pageCursolAlpha / 128.0f + 1.0;
         cuy = 0.1f * pageCursolAlpha / 128.0f + 1.0;
         x = dx;
@@ -1228,7 +1228,7 @@ void ccInitMenuWindow( ccLayer *layer )
     {
         menuWin->SetTex( "xwindo10", "TEX_xwindo10", 1 );
     }
-    SetSpriteLayer( menuWin, layer );
+    menuWin->SetLayer( layer );
 }
 
 /*
@@ -1429,12 +1429,12 @@ ccFacePanel::ccFacePanel( ccLayer *layer )
 {
     face = new ccSprite;
     face->SetPrim( 2, 0 );
-    SetSpriteLayer( face, layer );
+    face->SetLayer( layer );
     face->SetTex( "xwin_f00", "TEX_xwin_f18", 1 );
     SetSpriteUV( face, 0, 0 );
     win = new ccMenuWindow;
     win->SetPrim( 32, 0 );
-    SetSpriteLayer( win, layer );
+    win->SetLayer( layer );
 }
 
 /*
@@ -1467,7 +1467,7 @@ void ccFacePanel::Draw( float x, float y, int a )
     name = saveData->spcParam[0].base.name;
     ccKanjiStrlen( name );
     SetSpriteColor( win, 7 );
-    SetSpriteAlpha( win, a );
+    win->SetAlpha( a );
     win->SetPos( x, y );
     win->DispTarget( 8, 1 );
     hsx = 74.0f + x;
@@ -1506,13 +1506,13 @@ void ccFacePanel::Draw( float x, float y, int a )
     win->SetDrawSize( n0, 8.0f );
     win->SetPos( 6.0f + hsx + 84.0f - 56.0f - 2.0f, 24.0f + y + 4.0f );
     SetSpriteRGB( win, 0x508030 );
-    SetSpriteAlpha( win, a );
+    win->SetAlpha( a );
     win->MakePacket( 0, 1 );
     if ( n0 < 56 )
     {
         win->SetDrawSize( 56 - n0, 8.0f );
         SetSpriteColor( win, 18 );
-        SetSpriteAlpha( win, a );
+        win->SetAlpha( a );
         win->MakePacket( 0, 1 );
     }
     sp = saveData->spcParam[0].maxSP;
@@ -1521,27 +1521,27 @@ void ccFacePanel::Draw( float x, float y, int a )
     win->SetDrawSize( n0, 8.0f );
     win->SetPos( 6.0f + hsx + 84.0f - 56.0f - 2.0f, 52.0f + y + 4.0f );
     SetSpriteRGB( win, 0x805030 );
-    SetSpriteAlpha( win, a );
+    win->SetAlpha( a );
     win->MakePacket( 0, 1 );
     if ( n0 < 56 )
     {
         win->SetDrawSize( 56 - n0, 8.0f );
         SetSpriteColor( win, 18 );
-        SetSpriteAlpha( win, a );
+        win->SetAlpha( a );
         win->MakePacket( 0, 1 );
     }
     SetSpriteColor( win, 7 );
     font->SetType( 2 );
     font->SetColor( 22 );
-    SetSpriteAlpha( font, a );
-    SetSpritePos( font, 16.0f + ( 6.0f + hsx ) - 10.0f, 38.0f + y );
+    font->SetAlpha( a );
+    font->SetPos( 16.0f + ( 6.0f + hsx ) - 10.0f, 38.0f + y );
     font->MakePacketStr( (char *)"---/---", 0 );
     font->SetColor( 22 );
-    SetSpriteAlpha( font, a );
-    SetSpritePos( font, 16.0f + ( 6.0f + hsx ) - 10.0f, 66.0f + y );
+    font->SetAlpha( a );
+    font->SetPos( 16.0f + ( 6.0f + hsx ) - 10.0f, 66.0f + y );
     font->MakePacketStr( (char *)"---/---", 0 );
     SetSpriteColor( face, 7 );
-    SetSpriteAlpha( face, a );
+    face->SetAlpha( a );
     face->SetPos( x, y );
     face->SetSrcSize( 96, 96 );
     face->SetDrawSize( 96.0f, 96.0f );

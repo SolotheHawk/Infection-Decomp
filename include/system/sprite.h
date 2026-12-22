@@ -53,6 +53,7 @@ public:
         su = w;
         sv = h;
     }
+    // invented name: the source corner in texels with its width mode
     void SetSource( int u, int v, int w )
     {
         wu = u * 16;
@@ -251,14 +252,6 @@ static inline unsigned long GetSpriteRGBA( ccSprite *s )
 static inline int GetSpriteAlpha( ccSprite *s )
 {
     return ( s->color[0][1] >> 32 ) & 0xff;
-}
-
-// invented name: the source corner in texels with its width mode
-static inline void SetSpriteSource( ccSprite *s, int u, int v, int wi )
-{
-    s->wu = u * 16;
-    s->wv = v * 16;
-    s->wi = wi;
 }
 
 // invented name: sets or clears bits of the sprite's control word

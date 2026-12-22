@@ -994,16 +994,16 @@ ccMask::MakePacketS
 void ccMask::MakePacketS( int code, int t )
 {
     msp->CopyTex( this );
-    SetSpriteLayer( msp, layer );
-    SetSpriteSource( msp, wu >> 4, wv >> 4, wi );
-    SetSpriteSrcSize( msp, su, sy );
-    SetSpriteDrawSize( msp, sx, sy );
-    SetSpritePos( msp, dx, dy );
+    msp->SetLayer( layer );
+    msp->SetSource( wu >> 4, wv >> 4, wi );
+    msp->SetSrcSize( su, sy );
+    msp->SetDrawSize( sx, sy );
+    msp->SetPos( dx, dy );
     SetSpriteRGB( msp, GetSpriteRGBA( this ) );
-    SetSpriteAlpha( msp, GetSpriteAlpha( this ) );
+    msp->SetAlpha( GetSpriteAlpha( this ) );
     SetSpriteTransp( msp, transp );
     SetSpriteRot( msp, rot );
-    SetSpriteCenter( msp, cx, cy );
+    msp->SetCenter( cx, cy );
     SetSpriteCtrl( msp, 0x10, ctrl & 0x10 );
     SetSpriteCtrl( msp, 0x20, ctrl & 0x20 );
     SetSpriteCtrl( msp, 0x40, ctrl & 0x40 );

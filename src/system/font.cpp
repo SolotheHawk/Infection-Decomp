@@ -137,7 +137,7 @@ void fontSend( ccLayer *sl )
     {
         fontSys->layer = sl;
         fontSys->SendPacket();
-        SetSpriteLayer( fontDef, fontLayer );
+        fontDef->SetLayer( fontLayer );
         fontDef->SendPacket();
         scFadeSys->SetLayer( sl );
         scFadeSys->SendPacket();
@@ -180,19 +180,19 @@ void ccFont::SetType( int t )
     {
     case 1:
         SetSpriteSize( this, 12, 16 );
-        SetSpriteSource( this, 0, 0, 16 );
+        SetSource( 0, 0, 16 );
         break;
     case 0:
         SetSpriteSize( this, 8, 12 );
-        SetSpriteSource( this, 128, 168, 16 );
+        SetSource( 128, 168, 16 );
         break;
     case 2:
         SetSpriteSize( this, 10, 12 );
-        SetSpriteSource( this, 128, 96, 12 );
+        SetSource( 128, 96, 12 );
         break;
     case 3:
         SetSpriteSize( this, 14, 16 );
-        SetSpriteSource( this, 192, 0, 4 );
+        SetSource( 192, 0, 4 );
         break;
     }
 }
@@ -957,16 +957,16 @@ void ccKanji::Disp( char *str, int c, float, float )
         {
             if ( kt == 2 )
             {
-                SetSpriteDrawSize( this, afi, v );
-                SetSpriteSrcSize( this, afi - 1, v );
+                SetDrawSize( afi, v );
+                SetSrcSize( afi - 1, v );
                 SetSpriteUV( this, aflp << 4, v * ( ( cn - 1 ) / x ) );
                 aflp += afi;
                 afi = 0;
             }
             else if ( kt == 0 )
             {
-                SetSpriteDrawSize( this, afi - 1, v );
-                SetSpriteSrcSize( this, afi, v );
+                SetDrawSize( afi - 1, v );
+                SetSrcSize( afi, v );
                 SetSpriteUV( this, aflp << 4, v * ( ( cn - 1 ) / x ) );
                 aflp += afi;
                 afi = 0;
@@ -984,7 +984,7 @@ void ccKanji::Disp( char *str, int c, float, float )
             MakePacket( 0, 1 );
             if ( kt == 0 )
             {
-                SetSpritePos( this, dx + 1.0f, dy );
+                SetPos( dx + 1.0f, dy );
             }
             f &= ~1;
             cs += cm;
@@ -1055,7 +1055,7 @@ void ccKanji::SetClm( int c, int u, int v, int wi )
         sv = 20;
     }
     SetSpriteSize( this, c * su, sv );
-    SetSpriteSource( this, u * su, v * sv, wi );
+    SetSource( u * su, v * sv, wi );
 }
 
 /*
