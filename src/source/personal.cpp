@@ -1091,13 +1091,24 @@ int ccAI::CureOtherSPC( int sid )
 
 /*
 ================
+SpcID
+================
+*/
+// invented name: the party member's number, as the short it is
+static inline short SpcID( ccChar *cp )
+{
+    return cp->base->id;
+}
+
+/*
+================
 ccAI::CureOnlyCharmConfusionOtherSPC
 ================
 */
 #ifdef NON_MATCHING // 00584c50 CureOnlyCharmConfusionOtherSPC__4ccAIFv
 int ccAI::CureOnlyCharmConfusionOtherSPC()
 {
-    int c = 0; // the debug info records it; nothing reads it
+    int c;
     int i;
     int r;
     int nm;
@@ -1113,7 +1124,7 @@ int ccAI::CureOnlyCharmConfusionOtherSPC()
     }
     for ( i = 0; i < 3; i++ )
     {
-        if ( bodyPtr->base->id != getPartyMenberID( i ) )
+        if ( getPartyMenberID( i ) != SpcID( bodyPtr ) )
         {
             tp = (ccSpcChar *)getPartyMenberChar( i );
             if ( tp && tp->partyFlag > 0 )
@@ -1123,16 +1134,17 @@ int ccAI::CureOnlyCharmConfusionOtherSPC()
                 {
                     if ( cd->charm )
                     {
-                        r = ccSkillRecoveryCheck( 159 );
+                        c = 159;
                     }
                     else if ( cd->confusion )
                     {
-                        r = ccSkillRecoveryCheck( 161 );
+                        c = 161;
                     }
                     else
                     {
                         continue;
                     }
+                    r = ccSkillRecoveryCheck( c );
                     if ( r == 178 )
                     {
                         nm = 0x30000;
