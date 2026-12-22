@@ -15,14 +15,14 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin measures -->
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **2,521 of 4,467 (56.44%)** | 1,020,336 (36.64%) |
-| byte-exact (including the matches above) | 2,521 | 1,020,336 (36.64%) |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **2,523 of 4,467 (56.48%)** | 1,053,280 (37.82%) |
+| byte-exact (including the matches above) | 2,523 | 1,053,280 (37.82%) |
 | byte-exact but held back (`MATCH-PENDING`, kept parked) | 25 | |
 
-- **Byte gate:** `GATE OK`, 1,020,336 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 1,053,280 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
-- **Data check:** all 1,001 data objects the build defines match retail's.
-- **Units:** 137 of 198 have source. The rest still come from the retail bytes.
+- **Data check:** all 1,005 data objects the build defines match retail's.
+- **Units:** 139 of 198 have source. The rest still come from the retail bytes.
 <!-- figures:end measures -->
 - **Independent check:** `tools/build/xcheck`, which shares no code with `fcheck`, reads the ELF files itself and agrees
   with it on every matched function.
@@ -122,7 +122,7 @@ Two project rulings shape that:
 <!-- figures:begin parked -->
 - **Parked work.** 236 functions are parked: 25 byte-exact but `MATCH-PENDING`, 206 written walls and 5 not yet
   written (four in `libcc3d.cpp`, one in `field.cpp`). `tools/scripts/walls` lists each with its class and reason.
-- **Unwritten units.** 61 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
+- **Unwritten units.** 59 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
 <!-- figures:end parked -->
 
 ## How this is made
