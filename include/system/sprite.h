@@ -160,13 +160,6 @@ static inline void SetSpriteSize( ccSprite *s, int w, int h )
     s->sv = h;
 }
 
-// invented names: the drawn size and the source size set apart (PreviwWeb)
-static inline void SetSpriteDrawSize( ccSprite *s, float w, float h )
-{
-    s->sx = w;
-    s->sy = h;
-}
-
 static inline void SetSpriteSrcSize( ccSprite *s, int w, int h )
 {
     s->su = w;

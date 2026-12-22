@@ -180,7 +180,7 @@ static inline void DrawScrollMarkMask( ccMask *mask, float y )
 {
     SetSpriteUV( mask, 0, 64 );
     SetSpriteSrcSize( mask, 16, 16 );
-    SetSpriteDrawSize( mask, 16.0f, 16.0f );
+    mask->SetDrawSize( 16.0f, 16.0f );
     mask->SetPos( 240.0f, y );
     mask->MakePacket( 0, 1 );
 }

@@ -528,7 +528,7 @@ void Acces_control::SetLength()
     }
     SetSpriteUV( scrmask, 0, 23 );
     SetSpriteSrcSize( scrmask, 7, 7 );
-    SetSpriteDrawSize( scrmask, scrsize.wid, Temp );
+    scrmask->SetDrawSize( scrsize.wid, Temp );
     x = laysize.wid - scrsize.wid;
     h = (float)( WallNumber - Numremit );
     moveY = ( scrsize.hi - Temp ) / h;
@@ -545,7 +545,7 @@ void Acces_control::SetLength()
     scrmask->MakePacket( 0, 1 );
     SetSpriteUV( scrmask, 0, 23 );
     SetSpriteSrcSize( scrmask, 7, 7 );
-    SetSpriteDrawSize( scrmask, laysize.wid - 21.0f, 2.0f );
+    scrmask->SetDrawSize( laysize.wid - 21.0f, 2.0f );
     scrmask->SetPos( 12.0f, 135.0f );
     scrmask->MakePacket( 0, 1 );
 }

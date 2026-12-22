@@ -747,7 +747,7 @@ void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
     int i;
 
     ccSetIconUV( conIcon, 0, 0 );
-    SetSpriteDrawSize( conIcon, 32.0f, 32.0f );
+    conIcon->SetDrawSize( 32.0f, 32.0f );
     SetSpriteSrcSize( conIcon, 32, 32 );
     SetSpriteColor( conIcon, 7 );
     conIcon->SetAlpha( a );
@@ -4089,54 +4089,54 @@ void ccMenuCtrl::ScreenMenuDisp()
     SetSpriteTexel( menuWindowA, 84, 129 );
     SetSpriteSrcSize( menuWindowA, 1, 1 );
     SetSpriteCenter( menuWindowA, 0.0f, 0.0f );
-    SetSpriteDrawSize( menuWindowA, 10.0f, 80.0f );
+    menuWindowA->SetDrawSize( 10.0f, 80.0f );
     menuWindowA->SetPos( 0.0f, 0.0f );
     menuWindowA->MakePacket( 0, 1 );
-    SetSpriteDrawSize( menuWindowA, 70.0f, 10.0f );
+    menuWindowA->SetDrawSize( 70.0f, 10.0f );
     menuWindowA->SetPos( 10.0f, 0.0f );
     menuWindowA->MakePacket( 0, 1 );
     x = 0.0f;
     y = 368.0f;
-    SetSpriteDrawSize( menuWindowA, 10.0f, 80.0f );
+    menuWindowA->SetDrawSize( 10.0f, 80.0f );
     menuWindowA->SetPos( x, y );
     menuWindowA->MakePacket( 0, 1 );
-    SetSpriteDrawSize( menuWindowA, 70.0f, 10.0f );
+    menuWindowA->SetDrawSize( 70.0f, 10.0f );
     menuWindowA->SetPos( 10.0f, 438.0f );
     menuWindowA->MakePacket( 0, 1 );
     x = 502.0f;
     y = 0.0f;
-    SetSpriteDrawSize( menuWindowA, 10.0f, 80.0f );
+    menuWindowA->SetDrawSize( 10.0f, 80.0f );
     menuWindowA->SetPos( x, y );
     menuWindowA->MakePacket( 0, 1 );
-    SetSpriteDrawSize( menuWindowA, 70.0f, 10.0f );
+    menuWindowA->SetDrawSize( 70.0f, 10.0f );
     menuWindowA->SetPos( 432.0f, 0.0f );
     menuWindowA->MakePacket( 0, 1 );
     x = 502.0f;
     y = 368.0f;
-    SetSpriteDrawSize( menuWindowA, 10.0f, 80.0f );
+    menuWindowA->SetDrawSize( 10.0f, 80.0f );
     menuWindowA->SetPos( x, y );
     menuWindowA->MakePacket( 0, 1 );
-    SetSpriteDrawSize( menuWindowA, 70.0f, 10.0f );
+    menuWindowA->SetDrawSize( 70.0f, 10.0f );
     menuWindowA->SetPos( 432.0f, 438.0f );
     menuWindowA->MakePacket( 0, 1 );
     x = 251.0f;
     y = 112.0f;
-    SetSpriteDrawSize( menuWindowA, 10.0f, 48.0f );
+    menuWindowA->SetDrawSize( 10.0f, 48.0f );
     menuWindowA->SetPos( x, y );
     menuWindowA->MakePacket( 0, 1 );
     x = 251.0f;
     y = 288.0f;
-    SetSpriteDrawSize( menuWindowA, 10.0f, 48.0f );
+    menuWindowA->SetDrawSize( 10.0f, 48.0f );
     menuWindowA->SetPos( x, y );
     menuWindowA->MakePacket( 0, 1 );
     x = 128.0f;
     y = 219.0f;
-    SetSpriteDrawSize( menuWindowA, 48.0f, 10.0f );
+    menuWindowA->SetDrawSize( 48.0f, 10.0f );
     menuWindowA->SetPos( x, y );
     menuWindowA->MakePacket( 0, 1 );
     x = 336.0f;
     y = 219.0f;
-    SetSpriteDrawSize( menuWindowA, 48.0f, 10.0f );
+    menuWindowA->SetDrawSize( 48.0f, 10.0f );
     menuWindowA->SetPos( x, y );
     menuWindowA->MakePacket( 0, 1 );
 }
@@ -7492,7 +7492,7 @@ ccHackMenu::ccHackMenu( ccStream *c )
     hackMask->SetLayer( maskLayer );
     ccSetIconUV( hackMask, 0, 0 );
     SetSpriteSrcSize( hackMask, 56, 48 );
-    SetSpriteDrawSize( hackMask, 56.0f, 50.0f );
+    hackMask->SetDrawSize( 56.0f, 50.0f );
 }
 
 /*

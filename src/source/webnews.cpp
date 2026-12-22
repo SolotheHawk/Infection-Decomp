@@ -574,7 +574,7 @@ void Web_control::SetLength()
     }
     SetSpriteUV( mask, 0, 23 );
     SetSpriteSrcSize( mask, 7, 7 );
-    SetSpriteDrawSize( mask, scrsize.wid, Temp );
+    mask->SetDrawSize( scrsize.wid, Temp );
     x = laysize.wid - scrsize.wid - 1.0f;
     h = (float)( htmlnumber - Numremit );
     moveY = ( scrsize.hi - Temp ) / h;
@@ -650,7 +650,7 @@ void Web_control::SetWebLength()
     }
     SetSpriteUV( WebScrmask, 0, 23 );
     SetSpriteSrcSize( WebScrmask, 7, 7 );
-    SetSpriteDrawSize( WebScrmask, scrweb.wid, Temp );
+    WebScrmask->SetDrawSize( scrweb.wid, Temp );
     x = scrweb.x - 1.0f;
     moveY = (int)( ( (float)Html->hight - websize.hi ) / (float)MovePoint );
     Len = ( scrweb.hi - Temp ) / (float)moveY;
@@ -775,7 +775,7 @@ Web_control::PreviwWeb
 void Web_control::PreviwWeb()
 {
     SetSpriteUV( WebMask, 0, Hi );
-    SetSpriteDrawSize( WebMask, websize.wid - 23.0f, websize.hi );
+    WebMask->SetDrawSize( websize.wid - 23.0f, websize.hi );
     SetSpriteSrcSize( WebMask, (int)( websize.wid - 23.0f ), (int)websize.hi );
     WebMask->SetPos( 0.0f, 0.0f );
     WebMask->MakePacket( 0, 1 );

@@ -5313,7 +5313,7 @@ void DUNGEON::DrawMap()
         SetSpriteCenter( map1, 0.0f, 0.0f );
         SetSpriteUV( map1, 3824, 1 );
         SetSpriteSrcSize( map1, 4, 4 );
-        SetSpriteDrawSize( map1, 4.0f, 4.0f );
+        map1->SetDrawSize( 4.0f, 4.0f );
         for ( ; temp; temp = temp->next )
         {
             if ( temp->entParam.floor == level && minimap[level][temp->entParam.block].flag == 1 )
@@ -5344,7 +5344,7 @@ void DUNGEON::DrawMap()
         SetSpriteCenter( map1, 0.0f, 0.0f );
         SetSpriteUV( map1, 3888, 1 );
         SetSpriteSrcSize( map1, 4, 4 );
-        SetSpriteDrawSize( map1, 4.0f, 4.0f );
+        map1->SetDrawSize( 4.0f, 4.0f );
         for ( ; temp; temp = temp->next )
         {
             if ( temp->entParam.floor == level && minimap[level][temp->entParam.block].flag == 1 )
@@ -5395,7 +5395,7 @@ void DUNGEON::DrawMap()
             y = (int)( startpos[0][level][1] / 300.0f );
             SetSpriteUV( map1, 3728, 45 );
             SetSpriteSrcSize( map1, 14, 10 );
-            SetSpriteDrawSize( map1, 14.0f, 10.0f );
+            map1->SetDrawSize( 14.0f, 10.0f );
             map1->SetPosInt( x * 2 - sx, y * 2 - sy );
             map1->rot = 0.0f;
             SetSpriteCenter( map1, -6.0f, -5.0f );
@@ -5412,7 +5412,7 @@ void DUNGEON::DrawMap()
             y = (int)( startpos[1][level][1] / 300.0f );
             SetSpriteUV( map1, 3600, 19 );
             SetSpriteSrcSize( map1, 29, 10 );
-            SetSpriteDrawSize( map1, 29.0f, 10.0f );
+            map1->SetDrawSize( 29.0f, 10.0f );
             map1->SetPosInt( x * 2 - sx, y * 2 - sy );
             map1->rot = 0.0f;
             SetSpriteCenter( map1, -15.0f, -5.0f );
@@ -5433,7 +5433,7 @@ void DUNGEON::DrawMap()
                     SetSpriteCenter( map1, 0.0f, 0.0f );
                     SetSpriteUV( map1, 3600, 70 );
                     SetSpriteSrcSize( map1, 18, 18 );
-                    SetSpriteDrawSize( map1, 18.0f, 18.0f );
+                    map1->SetDrawSize( 18.0f, 18.0f );
                     map1->SetPosInt( x * 2 - 9 - sx, y * 2 - 9 - sy );
                     map1->SetAlpha( 128 );
                     map1->MakePacket( 0, 1 );
@@ -5443,7 +5443,7 @@ void DUNGEON::DrawMap()
         }
         SetSpriteUV( map3, 0, 0 );
         SetSpriteSrcSize( map3, 16, 16 );
-        SetSpriteDrawSize( map3, 16.0f, 16.0f );
+        map3->SetDrawSize( 16.0f, 16.0f );
         map3->SetPos( 80.0f, 80.0f );
         map3->rot = d[2];
         SetSpriteCenter( map3, -8.0f, -4.0f );
@@ -5452,13 +5452,13 @@ void DUNGEON::DrawMap()
         map3->MakePacketS( 0, 1 );
         ClearSpriteCtrl( map3, 0x40 );
         SetSpriteUV( map, 0, 0 );
-        SetSpriteDrawSize( map, 448.0f, 448.0f );
+        map->SetDrawSize( 448.0f, 448.0f );
         SetSpriteSrcSize( map, 224, 224 );
         map->SetPosInt( -24 - sx, -24 - sy );
         map->SetAlpha( (int)( 64.0f * alpharate ) );
         map->MakePacket( 0, 1 );
         SetSpriteUV( map2, 0, 0 );
-        SetSpriteDrawSize( map2, 448.0f, 448.0f );
+        map2->SetDrawSize( 448.0f, 448.0f );
         SetSpriteSrcSize( map2, 224, 224 );
         map2->SetPosInt( -24 - sx, -24 - sy );
         map2->SetAlpha( 128 );

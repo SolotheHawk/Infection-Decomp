@@ -335,63 +335,63 @@ void WORLD::DrawHeightOnMiniMap( int subx, int suby, int *xpos, int *ypos, float
         suby = y;
         suby = 80 - suby;
         SetSpriteTexel( minimap, 0, 0 );
-        SetSpriteDrawSize( minimap, 160.0f, 160.0f );
+        minimap->SetDrawSize( 160.0f, 160.0f );
         SetSpriteSrcSize( minimap, 80, 80 );
         minimap->SetPosInt( subx - 80, suby );
         SetSpriteCenter( minimap, 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
-        SetSpriteDrawSize( minimap, 160.0f, 160.0f );
+        minimap->SetDrawSize( 160.0f, 160.0f );
         SetSpriteSrcSize( minimap, 80, 80 );
         minimap->SetPosInt( subx - 240, suby );
         SetSpriteCenter( minimap, 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
-        SetSpriteDrawSize( minimap, 160.0f, 160.0f );
+        minimap->SetDrawSize( 160.0f, 160.0f );
         SetSpriteSrcSize( minimap, 80, 80 );
         minimap->SetPosInt( subx + 80, suby );
         SetSpriteCenter( minimap, 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
-        SetSpriteDrawSize( minimap, 160.0f, 160.0f );
+        minimap->SetDrawSize( 160.0f, 160.0f );
         SetSpriteSrcSize( minimap, 80, 80 );
         minimap->SetPosInt( subx - 80, suby - 160 );
         SetSpriteCenter( minimap, 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
-        SetSpriteDrawSize( minimap, 160.0f, 160.0f );
+        minimap->SetDrawSize( 160.0f, 160.0f );
         SetSpriteSrcSize( minimap, 80, 80 );
         minimap->SetPosInt( subx - 80, suby + 160 );
         SetSpriteCenter( minimap, 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
-        SetSpriteDrawSize( minimap, 160.0f, 160.0f );
+        minimap->SetDrawSize( 160.0f, 160.0f );
         SetSpriteSrcSize( minimap, 80, 80 );
         minimap->SetPosInt( subx - 240, suby - 160 );
         SetSpriteCenter( minimap, 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
-        SetSpriteDrawSize( minimap, 160.0f, 160.0f );
+        minimap->SetDrawSize( 160.0f, 160.0f );
         SetSpriteSrcSize( minimap, 80, 80 );
         minimap->SetPosInt( subx + 80, suby - 160 );
         SetSpriteCenter( minimap, 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
-        SetSpriteDrawSize( minimap, 160.0f, 160.0f );
+        minimap->SetDrawSize( 160.0f, 160.0f );
         SetSpriteSrcSize( minimap, 80, 80 );
         minimap->SetPosInt( subx - 240, suby + 160 );
         SetSpriteCenter( minimap, 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
-        SetSpriteDrawSize( minimap, 160.0f, 160.0f );
+        minimap->SetDrawSize( 160.0f, 160.0f );
         SetSpriteSrcSize( minimap, 80, 80 );
         minimap->SetPosInt( subx + 80, suby + 160 );
         SetSpriteCenter( minimap, 0.0f, 0.0f );
@@ -401,7 +401,7 @@ void WORLD::DrawHeightOnMiniMap( int subx, int suby, int *xpos, int *ypos, float
     else
     {
         SetSpriteTexel( minimap, 0, 0 );
-        SetSpriteDrawSize( minimap, 160.0f, 160.0f );
+        minimap->SetDrawSize( 160.0f, 160.0f );
         SetSpriteSrcSize( minimap, 40, 40 );
         minimap->SetPosInt( xpos[0] - subx, ypos[0] - suby );
         SetSpriteCenter( minimap, 0.0f, 0.0f );
@@ -535,7 +535,7 @@ void WORLD::DrawMiniMap()
     }
     SetSpriteTexel( minimap2, 0, 80 );
     SetSpriteSrcSize( minimap2, 16, 16 );
-    SetSpriteDrawSize( minimap2, 16.0f, 16.0f );
+    minimap2->SetDrawSize( 16.0f, 16.0f );
     minimap2->SetPos( 80.0f, 80.0f );
     SetSpriteRot( minimap2, direc[2] );
     SetSpriteCenter( minimap2, -8.0f, -4.0f );
@@ -544,7 +544,7 @@ void WORLD::DrawMiniMap()
     minimap2->MakePacketS( 0, 1 );
     ClearSpriteCtrl( minimap2, 0x40 );
     SetSpriteTexel( minimap, 96, 96 );
-    SetSpriteDrawSize( minimap, 160.0f, 160.0f );
+    minimap->SetDrawSize( 160.0f, 160.0f );
     SetSpriteSrcSize( minimap, 160, 160 );
     minimap->SetPos( 0.0f, 0.0f );
     SetSpriteCenter( minimap, 0.0f, 0.0f );
@@ -1990,7 +1990,7 @@ void WORLD::DrawEffect()
             eff2d->transp = smokeAlpha;
             for ( i = 0; i < smokeNum; i++ )
             {
-                SetSpriteDrawSize( eff2d, 512.0f, 512.0f );
+                eff2d->SetDrawSize( 512.0f, 512.0f );
                 SetSpriteSrcSize( eff2d, 128, 128 );
                 eff2d->SetPosInt( smoke2d[i].x, smoke2d[i].y );
                 SetSpriteCenter( eff2d, 0.0f, 0.0f );

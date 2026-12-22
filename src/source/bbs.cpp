@@ -381,7 +381,7 @@ void ccThBBSCtrl::DrawWritingMsgPage()
         dateX = strlen( pmsg->m_msgList->title ) * 8 + 54;
         SetSpriteUV( m_maskBbs, 512, pmsg->m_msgList->dateindex * 16 );
         SetSpriteSrcSize( m_maskBbs, 64, 16 );
-        SetSpriteDrawSize( m_maskBbs, 64.0f, 16.0f );
+        m_maskBbs->SetDrawSize( 64.0f, 16.0f );
         m_maskBbs->SetPosInt( dateX, 216 );
         m_maskBbs->MakePacket( 0, 1 );
     }
@@ -779,7 +779,7 @@ void ccThBBSCtrl::DrawMessagePage()
         dateX = strlen( pmsg->m_msgList->title ) * 8 + 126;
         SetSpriteUV( m_maskBbs, 512, pmsg->m_msgList->dateindex * 16 );
         SetSpriteSrcSize( m_maskBbs, 64, 16 );
-        SetSpriteDrawSize( m_maskBbs, 64.0f, 16.0f );
+        m_maskBbs->SetDrawSize( 64.0f, 16.0f );
         m_maskBbs->SetPosInt( dateX, dateY );
         m_maskBbs->MakePacket( 0, 1 );
     }
@@ -923,7 +923,7 @@ void ccThBBSCtrl::ShowMessage()
     {
         SetSpriteUV( m_maskBbs, 512, pmsg->m_msgList->dateindex * 16 );
         SetSpriteSrcSize( m_maskBbs, 64, 16 );
-        SetSpriteDrawSize( m_maskBbs, 64.0f, 16.0f );
+        m_maskBbs->SetDrawSize( 64.0f, 16.0f );
         m_maskBbs->SetPosInt( strlen( pmsg->m_msgList->title ) * 8 + 54, 216 );
         m_maskBbs->MakePacket( 0, 1 );
     }

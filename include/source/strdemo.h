@@ -754,7 +754,7 @@ struct BossSkillName
             mask->SendPacket();
             SetSpriteTransp( mask, 1.0f );
             SetSpriteUV( mask, 0, index * 20 );
-            SetSpriteDrawSize( mask, 256.0f, 20.0f );
+            mask->SetDrawSize( 256.0f, 20.0f );
             SetSpriteSrcSize( mask, 256, 20 );
             mask->SetPos( 128.0f, 10.0f );
             mask->MakePacket( 0, 1 );
