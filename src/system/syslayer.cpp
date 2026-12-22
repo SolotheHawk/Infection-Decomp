@@ -335,24 +335,76 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
 ccDLSortNode::StoreDLNode
 ================
 */
-#ifdef NON_MATCHING // 00108100 StoreDLNode__12ccDLSortNodeFP16ccDrawPacketCtrl
 void ccDLSortNode::StoreDLNode( ccDrawPacketCtrl *packetCtrl )
 {
-    // TODO
+    if ( front )
+    {
+        front->StoreDLNode( packetCtrl );
+    }
+    packetCtrl->AddPacketBack( headTag, tailTag );
+    if ( back )
+    {
+        back->StoreDLNode( packetCtrl );
+    }
 }
-#endif
+
+// invented name: the next node of the sort buffer, filled
+static inline ccDLSortNode *ccNewSortNode( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag )
+{
+    ccDLSortNode *node = ccDLSort::buffNow++;
+
+    node->z = z;
+    node->front = 0;
+    node->back = 0;
+    node->headTag = headTag;
+    node->tailTag = tailTag;
+    return node;
+}
 
 /*
 ================
 ccDLSort::Add
 ================
 */
-#ifdef NON_MATCHING // 001081d0 Add__8ccDLSortFfP10_sceDmaTagP10_sceDmaTag
+#ifdef NON_MATCHING // 001081d0 Add__8ccDLSortFfP10_sceDmaTagP10_sceDmaTag OPEN: 27 of 35 words, order: retail leaves a nop in the delay slot after the buffer bound test, ours fills it from the fall-through
 void ccDLSort::Add( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag )
 {
-    ccDLSortNode *nxt;                       // v0
-    ccDLSortNode *now;                       // v1
-    // TODO
+    ccDLSortNode *nxt;
+    ccDLSortNode *now;
+
+    if ( buffNow < buffEnd )
+    {
+        ccDLSortNode *node = ccNewSortNode( z, headTag, tailTag );
+
+        if ( root )
+        {
+            nxt = root;
+            do
+            {
+                now = nxt;
+                if ( z > now->z )
+                {
+                    nxt = now->back;
+                    if ( nxt == 0 )
+                    {
+                        now->back = node;
+                    }
+                }
+                else
+                {
+                    nxt = now->front;
+                    if ( nxt == 0 )
+                    {
+                        now->front = node;
+                    }
+                }
+            } while ( nxt );
+        }
+        else
+        {
+            root = node;
+        }
+    }
 }
 #endif
 
