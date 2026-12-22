@@ -126,6 +126,37 @@ static inline ccEvMsgData *ccGetEvTable( int n )
     return evMsgTblM1[n];
 }
 
+// invented name: the OK button, with its sound, if it was pushed
+static inline int ccPushOK()
+{
+    if ( ccSys->pad[0].push & saveData->assignPADok )
+    {
+        ccSeOn( 18 );
+        return saveData->assignPADok;
+    }
+    return 0;
+}
+
+// invented name: one more item box, up to 10000
+static inline void ccCountItemBox( ccSaveData *save )
+{
+    save->itemBoxCount++;
+    if ( save->itemBoxCount > 10000 )
+    {
+        save->itemBoxCount = 10000;
+    }
+}
+
+// invented name: one more item object, up to 10000
+static inline void ccCountItemObj( ccSaveData *save )
+{
+    save->itemObjCount++;
+    if ( save->itemObjCount > 10000 )
+    {
+        save->itemObjCount = 10000;
+    }
+}
+
 static inline void ccRestartMsgFade( ccMessage *m )
 {
     m->kanjiAlpha = -32;
@@ -3507,14 +3538,99 @@ void ccMenuCtrl::ItemBoxMenu()
 ccMenuCtrl::TrapBoxMenu
 ================
 */
-#ifdef NON_MATCHING // 005466d0 TrapBoxMenu__10ccMenuCtrlFv
 void ccMenuCtrl::TrapBoxMenu()
 {
-    int tn;                                  // v0
-    ccEntryParam *ent;                       // v0
-    // TODO
+    int tn;
+    ccEntryParam *ent;
+
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        itemNum = -1;
+        trapNum = -1;
+        if ( cmndTarget )
+        {
+            cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
+            ent = &( (ccEntryObj *)cmndTarget )->entParam;
+            itemNum = ent->param[1];
+            trapNum = cmndTarget->skillID;
+        }
+        ccChangeCmndTarget( 0 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        if ( waitCount++ > 20 )
+        {
+            if ( still == 0 )
+            {
+                bgStatus = 1;
+                mode = 0;
+                ccSleepAllThread();
+                StillOn();
+            }
+            if ( trapNum == -1 )
+            {
+                proccess = 6;
+            }
+            else
+            {
+                proccess++;
+            }
+        }
+        break;
+    case 2:
+        tn = -1;
+        switch ( trapNum )
+        {
+        case 1:
+            tn = 1;
+            break;
+        case 156:
+            tn = 2;
+            break;
+        case 162:
+            tn = 3;
+            break;
+        }
+        if ( tn == -1 )
+        {
+            proccess = 6;
+            break;
+        }
+        ccOpenHelp( ccKanjiStrSeparate( getTrapMenuStr, 0 ),
+                    ccKanjiStrSeparate( getTrapMenuStr, tn ) );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 3:
+        if ( waitCount++ > 8 )
+        {
+            proccess++;
+        }
+        break;
+    case 4:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 5:
+        if ( waitCount++ > 6 )
+        {
+            proccess++;
+        }
+        break;
+    case 6:
+        itemNum = AreaItem( itemNum, 2 );
+        ccCountItemBox( saveData );
+        ChangeMenu( 29 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -3595,14 +3711,115 @@ void ccMenuCtrl::ItemObjMenu()
 ccMenuCtrl::TrapObjMenu
 ================
 */
-#ifdef NON_MATCHING // 00547360 TrapObjMenu__10ccMenuCtrlFv
 void ccMenuCtrl::TrapObjMenu()
 {
-    int tn;                                  // v0
-    ccEntryParam *ent;                       // v0
-    // TODO
+    int tn;
+    ccEntryParam *ent;
+
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        if ( waitCount++ > 2 )
+        {
+            itemNum = -1;
+            trapNum = -1;
+            if ( cmndTarget )
+            {
+                ent = &( (ccEntryObj *)cmndTarget )->entParam;
+                itemNum = ent->param[1];
+                trapNum = cmndTarget->skillID;
+                plw.pw->BreakSomething( 0 );
+            }
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 2:
+        waitCount++;
+        if ( waitCount >= 12 )
+        {
+            plw.pw->AttackCancel();
+            proccess++;
+        }
+        break;
+    case 3:
+        if ( cmndTarget )
+        {
+            cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
+        }
+        ccChangeCmndTarget( 0 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 4:
+        if ( waitCount++ > 25 )
+        {
+            if ( still == 0 )
+            {
+                bgStatus = 1;
+                mode = 0;
+                ccSleepAllThread();
+                StillOn();
+            }
+            if ( trapNum == -1 )
+            {
+                proccess = 4;
+            }
+            else
+            {
+                proccess++;
+            }
+        }
+        break;
+    case 5:
+        tn = -1;
+        switch ( trapNum )
+        {
+        case 1:
+            tn = 1;
+            break;
+        case 156:
+            tn = 2;
+            break;
+        case 162:
+            tn = 3;
+            break;
+        }
+        if ( tn == -1 )
+        {
+            proccess = 4;
+            break;
+        }
+        ccOpenHelp( ccKanjiStrSeparate( getTrapMenuStr, 0 ),
+                    ccKanjiStrSeparate( getTrapMenuStr, tn ) );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 6:
+        if ( waitCount++ > 10 )
+        {
+            proccess++;
+        }
+        break;
+    case 7:
+        if ( ccPushOK() )
+        {
+            ccMsg->Close();
+            proccess++;
+        }
+        break;
+    case 8:
+        itemNum = AreaItem( itemNum, 3 );
+        ccCountItemObj( saveData );
+        ChangeMenu( 29 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
