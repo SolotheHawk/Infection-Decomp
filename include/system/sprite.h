@@ -139,6 +139,11 @@ static inline void ClearSpriteCtrl( ccSprite *s, int bits )
     s->ctrl &= ~bits;
 }
 
+static inline void SetSpriteTransp( ccSprite *s, float t )
+{
+    s->transp = t;
+}
+
 static inline void SetSpriteLayer( ccSprite *s, ccLayer *l )
 {
     s->layer = l;

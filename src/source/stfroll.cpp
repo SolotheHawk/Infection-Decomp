@@ -525,7 +525,7 @@ void ccThStaffRollCtrl::_Fix()
         line++;
     }
     maskBG = m_maskBG;
-    maskBG->transp = m_bgTransparency;
+    SetSpriteTransp( maskBG, m_bgTransparency );
     maskBG->wu = 0;
     maskBG->wv = 0;
     maskBG->wi = 1;
@@ -622,7 +622,7 @@ void ccThStaffRollCtrl::_End()
         line++;
     }
     maskBG = m_maskBG;
-    maskBG->transp = m_bgTransparency;
+    SetSpriteTransp( maskBG, m_bgTransparency );
     maskBG->wu = 0;
     maskBG->wv = 0;
     maskBG->wi = 1;
@@ -675,7 +675,7 @@ void ccThStaffRollCtrl::_BGOnly()
         break;
     }
     maskBG = m_maskBG;
-    maskBG->transp = m_bgTransparency;
+    SetSpriteTransp( maskBG, m_bgTransparency );
     maskBG->wu = 0;
     maskBG->wv = 0;
     maskBG->wi = 1;
@@ -773,7 +773,7 @@ void ccThStaffRollLine::Draw( char const *str )
         }
     }
     SetSpritePosInt( kanji, m_x, m_y );
-    kanji->transp = m_transparency;
+    SetSpriteTransp( kanji, m_transparency );
     kanji->Disp( viewBuffer, -1, 1.0f, 1.0f );
     SetSpriteColor( kanji, 7 );
 }
@@ -783,11 +783,10 @@ void ccThStaffRollLine::Draw( char const *str )
 ccThStaffRollLine::Init
 ================
 */
-#ifdef NON_MATCHING // 00413b10 Init__17ccThStaffRollLineFv OPEN: 4 of 40 words, register/schedule: the 1.0f constant takes v1 where retail takes v0 (the pointer takes the other); uninit and statement order do not close it
 void ccThStaffRollLine::Init()
 {
     m_transparency = 1.0f;
-    m_kanji->transp = 1.0f;
+    SetSpriteTransp( m_kanji, 1.0f );
     ClearLink();
     memset( m_viewBuffer, 0, 45 );
     memset( m_strBuild, 0, 45 );
@@ -795,7 +794,6 @@ void ccThStaffRollLine::Init()
     memset( m_stopFlgTbl, 0, 44 );
     memset( m_strFix, 0, 45 );
 }
-#endif
 
 /*
 ================
@@ -1040,7 +1038,7 @@ void ccThStaffRollLine::DrawBackShadow( ccMask * )
         kanji = &link->kanjiBack;
         kanji->dx = x - 261;
         kanji->dy = y + 1;
-        kanji->transp = t;
+        SetSpriteTransp( kanji, t );
         kanji->Disp( link->convertBuffer, -1, 1.0f, 1.0f );
         SetSpriteColor( kanji, 15 );
         link = link->next;

@@ -454,7 +454,6 @@ void ccThBBSCtrl::DrawWritingMsgPage()
 ccThBBSCtrl::ExitWritingMsgPage
 ================
 */
-#ifdef NON_MATCHING // 004029b0 ExitWritingMsgPage__11ccThBBSCtrlFv OPEN: 14 of 55 words, register/schedule: retail keeps the loop index in a0 and loads the message index into a1; ours has them swapped
 void ccThBBSCtrl::ExitWritingMsgPage()
 {
     ccBBSMsgObj *pmsg;
@@ -466,7 +465,7 @@ void ccThBBSCtrl::ExitWritingMsgPage()
     for ( index = 0; index < m_thNum; index++ )
     {
         pth = m_ThreadTbl[index];
-        if ( pth->m_logicalindex == m_WriteMsgPage.thIndex )
+        if ( pth->GetIndex() == m_WriteMsgPage.thIndex )
         {
             break;
         }
@@ -475,14 +474,13 @@ void ccThBBSCtrl::ExitWritingMsgPage()
     for ( index = 0; index < pth->m_maxVisibles; index++ )
     {
         pmsg = pth->m_msgTbl[index];
-        if ( pmsg->m_logicalindex == m_WriteMsgPage.msgIndex )
+        if ( pmsg->GetIndex() == m_WriteMsgPage.msgIndex )
         {
             break;
         }
     }
     m_MsgPage.index = index;
 }
-#endif
 
 /*
 ================
@@ -628,7 +626,6 @@ void ccThBBSCtrl::InitMessagePage()
 ccThBBSCtrl::DrawMessagePage
 ================
 */
-#ifdef NON_MATCHING // 00403060 DrawMessagePage__11ccThBBSCtrlFv OPEN: 4 of 537 words, register/schedule: retail loads the bbsList message index, thread index and saveData in that order (v1, a0, a1); ours loads saveData first (the same shape as ExitWritingMsgPage's store)
 void ccThBBSCtrl::DrawMessagePage()
 {
     int i;
@@ -754,7 +751,7 @@ void ccThBBSCtrl::DrawMessagePage()
         SetSpritePos( kanjiTmp, 112.0f, dateY );
         kanjiTmp->Disp( pmsg->m_msgList->title, -1, 1.0f, 1.0f );
         SetSpriteColor( kanjiTmp, 7 );
-        if ( saveData->GetBbsState( pth->m_logicalindex, pmsg->m_logicalindex ) == 1 )
+        if ( saveData->GetBbsState( pth->GetIndex(), pmsg->GetIndex() ) == 1 )
         {
             SetSpriteUV( m_maskBbs, 0, 0 );
             SetSpriteSize( m_maskBbs, 32, 16 );
@@ -808,7 +805,6 @@ void ccThBBSCtrl::DrawMessagePage()
         break;
     }
 }
-#endif
 
 /*
 ================

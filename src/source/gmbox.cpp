@@ -631,7 +631,7 @@ unsigned char ccGimBox::main()
             rate *= setTransparency;
             ccDrawEnv::active->shadowAlpha = ( (int)( 256.0f * rate ) + 1 ) >> 1;
             ccDrawEnv::active->shadowLength = base->height + 2.0f * base->height;
-            anm->localtp = rate;
+            anm->SetLocalTp( rate );
             worldman->SetActiveLayer( layer );
             anm->SetMatrix_PosRotZYX( pos, dirc );
             anm->Draw();

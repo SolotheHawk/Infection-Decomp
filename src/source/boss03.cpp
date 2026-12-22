@@ -1238,7 +1238,7 @@ void ccBoss03::PreDrawAnm()
             m_growInterval = 3;
         }
         anm->SetMatrix_PosRotZYX( pos, dirc );
-        anm->localtp = 1.0f;
+        anm->SetLocalTp( 1.0f );
         break;
     case 25:
         if ( actProccess != 1 )
@@ -2595,13 +2595,12 @@ void ccBoss03Leaf::Main()
 ccBoss03Leaf::PreDrawAnm
 ================
 */
-#ifdef NON_MATCHING // 0048efd0 PreDrawAnm__12ccBoss03LeafFv OPEN: 3 of 140 words, register/schedule: case 19 loads anm before the 1.0f constant, ours after
 void ccBoss03Leaf::PreDrawAnm()
 {
     switch ( actNum )
     {
     case 19:
-        anm->localtp = 1.0f;
+        anm->SetLocalTp( 1.0f );
         anmStatus = anm->AnimateForward();
         anm->SetMatrix_PosRotZYX( pos, m_vecRot );
         break;
@@ -2611,7 +2610,7 @@ void ccBoss03Leaf::PreDrawAnm()
         break;
     case 14:
         anmStatus = anm->AnimateForward();
-        anm->localtp = 0;
+        anm->SetLocalTp( 0 );
         break;
     case 23:
         m_transparency -= m_transSpd;
@@ -2629,7 +2628,6 @@ void ccBoss03Leaf::PreDrawAnm()
         break;
     }
 }
-#endif
 
 /*
 ================

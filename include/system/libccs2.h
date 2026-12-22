@@ -281,6 +281,9 @@ public:
     void Animate() { if ( anmIndex ) _AnimateForward( frameSpd ); }
     int AnimateForward() { return anmIndex == 0 ? 0 : _AnimateForward( frameSpd ); }
     // invented name: sets the function that processes the animation's notes (retail inlines it)
+    // invented name: the transparency alone, without the dirty marks SetTransparency leaves (retail loads the
+    // object before the value in FOBJECT::Draw, 4TOBJ::Draw and ccBoss03Leaf::PreDrawAnm)
+    void SetLocalTp( float t ) { localtp = t; }
     void SetNoteProcess( void (*func)(ccAnmNote *) ) { funcNoteProcess = func; }
     void SetAnmCtrlWork( ccAnmCtrlWork *wp, int time );
     void *GetSubstAdrsF( char const *name, bool  );

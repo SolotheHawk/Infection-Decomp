@@ -555,7 +555,7 @@ unsigned char ccMagicCircle::main()
             {
                 rate = ccGetCameraTransparency( pos, 0.0f, 0.0f, 7000.0f, 600.0f );
                 rate *= setTransparency;
-                anm->localtp = rate;
+                anm->SetLocalTp( rate );
                 worldman->SetActiveLayer( 3 );
                 anm->SetMatrix_PosRotZYX( pos, dirc );
                 anm->Draw();

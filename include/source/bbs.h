@@ -63,6 +63,7 @@ class ccBBSThreadObj
 {   // size 0x210
 public:
     int BbsCheck();
+    int GetIndex() { return m_logicalindex; }    // invented name: ccThBBSCtrl reads it through this
     // invented name: the message of this logical index, or 0 (retail expands the search in the writer pages)
     ccBBSMsgObj *GetMsgObj( int logic );
     ~ccBBSThreadObj();
@@ -81,6 +82,7 @@ class ccBBSMsgObj
 {   // size 0x480
 public:
     char *GetLineText( int line );
+    int GetIndex() { return m_logicalindex; }    // invented name: ccThBBSCtrl reads it through this
     int GetLineLengthNoColor( int line );
     void SetSaveState( int state );
     void _SetupTimeIdolMessage();
@@ -199,7 +201,7 @@ inline ccBBSThreadObj *ccThBBSCtrl::GetThreadObj( int logic )
 {
     for ( int i = 0; i < m_thNum; i++ )
     {
-        if ( logic == m_ThreadTbl[i]->m_logicalindex )
+        if ( logic == m_ThreadTbl[i]->GetIndex() )
         {
             return m_ThreadTbl[i];
         }

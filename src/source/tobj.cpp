@@ -99,7 +99,7 @@ void TOBJ::Init( ccStream *ccsp, char *name, int t )
 TOBJ::Draw
 ================
 */
-#ifdef NON_MATCHING // 005d08d0 Draw__4TOBJFv OPEN: 60 of 309 words; retail loads anm before the localtp constant (both stores), keeps type in a2 where this build uses a0, and one word of size elsewhere (AGENTS.md, inline context)
+#ifdef NON_MATCHING // 005d08d0 Draw__4TOBJFv OPEN: 53 of 309 words, size or frame: retail holds ccDrawEnv::active across the shadowAlpha conversion (a setter), keeps type in a2 where this build uses a0, and one word of size elsewhere (AGENTS.md, inline context)
 void TOBJ::Draw()
 {
     float dogPos[4];
@@ -119,11 +119,11 @@ void TOBJ::Draw()
     }
     if ( type == 0 )
     {
-        anm->localtp = 0.8f;
+        anm->SetLocalTp( 0.8f );
     }
     else
     {
-        anm->localtp = 1.0f;
+        anm->SetLocalTp( 1.0f );
     }
     if ( life > 100 && alpha < 1.0f )
     {
@@ -142,11 +142,11 @@ void TOBJ::Draw()
                 alpha = 1.0f;
             }
         }
-        anm->localtp = alpha;
+        anm->SetLocalTp( alpha );
         if ( type == 4 )
         {
-            dog[0]->localtp = alpha;
-            dog[1]->localtp = alpha;
+            dog[0]->SetLocalTp( alpha );
+            dog[1]->SetLocalTp( alpha );
         }
     }
     if ( life < 100 )
@@ -156,11 +156,11 @@ void TOBJ::Draw()
         {
             alpha = 0.0f;
         }
-        anm->localtp = alpha;
+        anm->SetLocalTp( alpha );
         if ( type == 4 )
         {
-            dog[0]->localtp = alpha;
-            dog[1]->localtp = alpha;
+            dog[0]->SetLocalTp( alpha );
+            dog[1]->SetLocalTp( alpha );
         }
     }
     if ( type != 3 )

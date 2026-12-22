@@ -967,7 +967,6 @@ void ccBossKyvia04::DeadCheck()
 ccBossKyvia04::KyviaSwitchActionPattern
 ================
 */
-#ifdef NON_MATCHING // 004d3f00 KyviaSwitchActionPattern__13ccBossKyvia04Fv OPEN: 11 of 203 words, register/schedule: t0/t1 swapped
 void ccBossKyvia04::KyviaSwitchActionPattern()
 {
     short KyviaAct;
@@ -980,11 +979,11 @@ void ccBossKyvia04::KyviaSwitchActionPattern()
     else if ( KyviaAct == 1 )
     {
         ChangeAction( 1, 0, 4 );
-        SlaveCore->kAtkFlg = 3;
+        SlaveCore->SetAtkFlg( 3 );
     }
     else if ( KyviaAct == 3 )
     {
-        SlaveCore->kAtkFlg = 2;
+        SlaveCore->SetAtkFlg( 2 );
     }
     else if ( SlaveCore->kDmgFlg == 4 )
     {
@@ -1023,7 +1022,6 @@ void ccBossKyvia04::KyviaSwitchActionPattern()
         SlaveCore->kAtkFlg = 0;
     }
 }
-#endif
 
 /*
 ================

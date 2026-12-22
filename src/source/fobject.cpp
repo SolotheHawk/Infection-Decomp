@@ -78,12 +78,59 @@ void FOBJECT::SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs,
     my = (int)( ypos / 600.0f );
 }
 
+// invented name: the parameters of a model drawn in the active layer and environment (FOBJECT2::Draw and
+// FCOVER::Draw expand it; retail loads the transparency before the stores)
+static inline void SetDrawModelParam( ccDrawModelParam *p, sceVu0FMATRIX *m, float t )
+{
+    p->modifier = 0;
+    p->local_world = m;
+    p->layer = ccLayer::active;
+    p->view = p->layer->view;
+    p->env = ccDrawEnv::active;
+    p->transparency = t;
+    p->tex1 = *(unsigned long *)&p->env->tex1;
+    p->prim = 44;
+}
+
+// invented names: the distance fade of a placed object, spelled as FCOVER::Draw spells it; the object is
+// evaluated before the fade value
+static inline void FadeAnm( ccAnm *a, float l )
+{
+    float t;
+
+    if ( l < 6700.0f )
+    {
+        t = 1.0f;
+    }
+    else
+    {
+        t = 7200.0f - l;
+        t /= 500.0f;
+    }
+    a->SetLocalTp( t );
+}
+
+static inline void FadeClump( ccClump *c, float l )
+{
+    float t;
+
+    if ( l < 6700.0f )
+    {
+        t = 1.0f;
+    }
+    else
+    {
+        t = 7200.0f - l;
+        t /= 500.0f;
+    }
+    c->SetTransparency( t );
+}
+
 /*
 ================
 FOBJECT::Draw
 ================
 */
-#ifdef NON_MATCHING // 005b0e90 Draw__7FOBJECTFPf OPEN: 24 of 117 words, retail loads the ccAnm/ccClump pointer before the fade value and computes the fade in f12 (a distance-fade helper, AGENTS.md inline context)
 void FOBJECT::Draw( float * )
 {
     float lp[4];
@@ -94,7 +141,7 @@ void FOBJECT::Draw( float * )
     len = sqrt( lp[0] * lp[0] + lp[1] * lp[1] );
     if ( clump )
     {
-        clump->SetTransparency( len < 6700.0f ? 1.0f : ( 7200.0f - len ) / 500.0f );
+        FadeClump( clump, len );
         clump->SetMatrix_PosRotZYX( pos, rot );
         clump->SetHitMatrix( clump );
         clump->HitEnable();
@@ -103,14 +150,13 @@ void FOBJECT::Draw( float * )
     else
     {
         anm->Animate();
-        anm->localtp = len < 6700.0f ? 1.0f : ( 7200.0f - len ) / 500.0f;
+        FadeAnm( anm, len );
         anm->SetMatrix_PosRotZYX( pos, rot );
         anm->SetHitMatrix();
         anm->HitEnable();
         anm->Draw();
     }
 }
-#endif
 
 /*
 ================
@@ -202,15 +248,36 @@ FOBJECT2::Draw
 // invented names: the distance fade of a placed object; the object is evaluated before the fade value
 static inline void FadeAnm2( ccAnm *a, float l )
 {
-    a->localtp = l < 8600.0f ? 1.0f : ( 9600.0f - l ) / 1000.0f;
+    float t;
+
+    if ( l < 8600.0f )
+    {
+        t = 1.0f;
+    }
+    else
+    {
+        t = 9600.0f - l;
+        t /= 1000.0f;
+    }
+    a->SetLocalTp( t );
 }
 
 static inline void FadeClump2( ccClump *c, float l )
 {
-    c->SetTransparency( l < 8600.0f ? 1.0f : ( 9600.0f - l ) / 1000.0f );
+    float t;
+
+    if ( l < 8600.0f )
+    {
+        t = 1.0f;
+    }
+    else
+    {
+        t = 9600.0f - l;
+        t /= 1000.0f;
+    }
+    c->SetTransparency( t );
 }
 
-#ifdef NON_MATCHING // 005b13f0 Draw__8FOBJECT2Fv OPEN: 5 of 194 words, register/schedule: retail keeps the fade value in $f1 (anm) and $f12 (clump argument), this build in $f0 and $f1
 void FOBJECT2::Draw()
 {
     struct S
@@ -267,19 +334,11 @@ void FOBJECT2::Draw()
         ccSys->spadAdrs = (unsigned int)( s + 1 );
         sceVu0UnitMatrix( s->local_world );
         sceVu0TransMatrix( s->local_world, s->local_world, pos );
-        s->param.modifier = 0;
-        s->param.local_world = &s->local_world;
-        s->param.layer = ccLayer::active;
-        s->param.view = s->param.layer->view;
-        s->param.env = ccDrawEnv::active;
-        s->param.transparency = 1.0f;
-        s->param.tex1 = *(unsigned long *)&s->param.env->tex1;
-        s->param.prim = 44;
+        SetDrawModelParam( &s->param, &s->local_world, 1.0f );
         model->Draw( &s->param );
         ccSys->spadAdrs = (unsigned int)s;
     }
 }
-#endif
 
 /*
 ================
@@ -372,7 +431,6 @@ void FCOVER::SetPosition( int , int , int t, FIELD *, ccStream *ccs, char *name,
 FCOVER::Draw
 ================
 */
-#ifdef NON_MATCHING // 005b19d0 Draw__6FCOVERFPf OPEN: 10 of 98 words, retail loads S::t early, before the param stores (AGENTS.md, inline context)
 void FCOVER::Draw( float *p )
 {
     struct S
@@ -404,18 +462,10 @@ void FCOVER::Draw( float *p )
                 s->t = 7200.0f - l;
                 s->t /= 500.0f;
             }
-            s->param.modifier = 0;
-            s->param.local_world = &s->local_world;
-            s->param.layer = ccLayer::active;
-            s->param.view = s->param.layer->view;
-            s->param.env = ccDrawEnv::active;
-            s->param.transparency = s->t;
-            s->param.tex1 = *(unsigned long *)&s->param.env->tex1;
-            s->param.prim = 44;
+            SetDrawModelParam( &s->param, &s->local_world, s->t );
             model->Draw( &s->param );
             ccSys->spadAdrs = (unsigned int)s;
         }
     }
 }
-#endif
 

@@ -556,17 +556,19 @@ void Web_control::TimeAlphaCurDraw( int x, int y, int Modeflg, ccMask *MaskData 
 Web_control::SetLength
 ================
 */
-#ifdef NON_MATCHING // 0040e5d0 SetLength__11Web_controlFv OPEN: 13 of 76 words, register/schedule: retail converts htmlnumber - Numremit before reloading scrsize.hi for the Len subtraction, ours subtracts first
 void Web_control::SetLength()
 {
-    float moveY;
     float Len;
+    float moveY;
     float y;
-    float x;
     float Temp;
+    float x;
+    float T;
+    float h;
 
-    Temp = scrsize.hi * ( (float)( Numremit << 4 ) / (float)( htmlnumber << 4 ) );
-    if ( scrsize.hi < Temp )
+    T = (float)( htmlnumber << 4 );
+    Temp = scrsize.hi * ( (float)( Numremit << 4 ) / T );
+    if ( Temp > scrsize.hi )
     {
         Temp = scrsize.hi;
     }
@@ -574,7 +576,8 @@ void Web_control::SetLength()
     SetSpriteSrcSize( mask, 7, 7 );
     SetSpriteDrawSize( mask, scrsize.wid, Temp );
     x = laysize.wid - scrsize.wid - 1.0f;
-    moveY = ( scrsize.hi - Temp ) / (float)( htmlnumber - Numremit );
+    h = (float)( htmlnumber - Numremit );
+    moveY = ( scrsize.hi - Temp ) / h;
     Len = scrsize.hi - Temp;
     if ( listNO == htmlnumber - 1 )
     {
@@ -587,7 +590,6 @@ void Web_control::SetLength()
     SetSpritePos( mask, x, y );
     mask->MakePacket( 0, 1 );
 }
-#endif
 
 
 /*

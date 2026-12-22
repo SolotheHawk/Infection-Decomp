@@ -191,7 +191,6 @@ void FIELD::SetObjectPosition2( unsigned int x, unsigned int y, int w, int h, cc
 FIELD::CheckArea
 ================
 */
-#ifdef NON_MATCHING // 005ae600 CheckArea__5FIELDFiiii OPEN: 19 of 32 words, size/frame: the return path sign-extends the char (dsll32/dsra32) and retail does not; a char return matches, the debug info says int
 int FIELD::CheckArea( int x, int y, int x2, int y2 )
 {
     int j;
@@ -200,7 +199,7 @@ int FIELD::CheckArea( int x, int y, int x2, int y2 )
     {
         for ( i = x; i < x2; i++ )
         {
-            if ( check[i][j] )
+            if ( check[i][j] != 0 )
             {
                 return check[i][j];
             }
@@ -208,7 +207,6 @@ int FIELD::CheckArea( int x, int y, int x2, int y2 )
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -253,7 +251,6 @@ int FIELD::CheckAreaHeight( int x, int y, int w, int h )
 FIELD::CheckMount
 ================
 */
-#ifdef NON_MATCHING // 005ae790 CheckMount__5FIELDFiiii OPEN: 19 of 32 words, size/frame: the same return-path sign extension as CheckArea
 int FIELD::CheckMount( int x, int y, int x2, int y2 )
 {
     int j;
@@ -262,7 +259,7 @@ int FIELD::CheckMount( int x, int y, int x2, int y2 )
     {
         for ( i = x; i < x2; i++ )
         {
-            if ( mnt[i][j] )
+            if ( mnt[i][j] != 0 )
             {
                 return mnt[i][j];
             }
@@ -270,7 +267,6 @@ int FIELD::CheckMount( int x, int y, int x2, int y2 )
     }
     return 0;
 }
-#endif
 
 /*
 ================
