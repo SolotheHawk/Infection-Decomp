@@ -5806,12 +5806,12 @@ ccThunderElement::~ccThunderElement()
 ccThunderElement::Draw
 ================
 */
-#ifdef NON_MATCHING // 004fabc0 Draw__16ccThunderElementFv OPEN: 12 of 242 words, register: the segment counter i and anmIndex have s4 and s5 the other way round
 void ccThunderElement::Draw()
 {
     CONNECTION_T *co;
     CONNECTION_T *nco;
     ccClump *bow;
+    int i;
     float pv[4];
     float rotz;
     float mat[4][4];
@@ -5838,7 +5838,7 @@ void ccThunderElement::Draw()
     ccTransPosW2P( spP, m_sp );
     ccTransPosW2P( epP, m_ep );
     co = nco;
-    for ( int i = 0; i < 18; i++ )
+    for ( i = 0; i < 18; i++ )
     {
         pv[0] = ccRandF( 100.0f );
         pv[1] = 0.0f;
@@ -5905,7 +5905,6 @@ void ccThunderElement::Draw()
     }
     m_anmIndex = anmIndex;
 }
-#endif
 
 /*
 ================
