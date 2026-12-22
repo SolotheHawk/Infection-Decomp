@@ -283,6 +283,12 @@ static inline int ccCheckGateMark( ccSaveData *save, int town, int n )
     return save->gateListMark[town][n / 32] & ( 1 << ( n % 32 ) );
 }
 
+// invented name: a town's breeding record
+static inline GROWTH_PARAM *ccGetGrowth( ccSaveData *save, int town )
+{
+    return &save->growth[town];
+}
+
 static inline void ccRestartMsgFade( ccMessage *m )
 {
     m->kanjiAlpha = -32;
@@ -5084,17 +5090,42 @@ void ccMenuCtrl::InuMenu()
 ccMenuCtrl::InuMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0054bb10 InuMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::InuMenuDisp()
 {
-    GROWTH_PARAM *g;                         // v0
-    int y;                                   // v0
-    int x;                                   // v0
-    int i;                                   // s0
-    ccMenuList *ml;                          // v0
-    // TODO
+    GROWTH_PARAM *g;
+    int y;
+    int x;
+    int i;
+    ccMenuList *ml;
+
+    SetSpritePos( menuWindow, 336.0f, 36.0f );
+    menuWindow->DispSquare( 9, 6, "STATUS" );
+    SetSpriteColor( settingKanji[0], 7 );
+    SetSpriteAlpha( settingKanji[0], alpha );
+    settingKanji[0]->SetClm( 16, 0, 0, 1 );
+    settingKanji[0]->Extract( breedingMenuStr );
+    for ( i = 0; i < 6; i++ )
+    {
+        SetSpritePos( settingKanji[0], 350.0f, i * 20 + 52 );
+        settingKanji[0]->MakePacket( i, 1 );
+    }
+    g = ccGetGrowth( saveData, game->town );
+    font->SetType( 1 );
+    SetFontColor( font, 7 );
+    SetSpriteAlpha( font, alpha );
+    SetSpritePos( font, 434.0f, 52.0f );
+    font->MakeSignedNum( 3, g->size );
+    SetSpritePos( font, 434.0f, 72.0f );
+    font->MakeSignedNum( 3, g->smell );
+    SetSpritePos( font, 434.0f, 92.0f );
+    font->MakeSignedNum( 3, g->crooked );
+    SetSpritePos( font, 434.0f, 112.0f );
+    font->MakeSignedNum( 3, g->cruel );
+    SetSpritePos( font, 434.0f, 132.0f );
+    font->MakeSignedNum( 3, g->iq );
+    SetSpritePos( font, 434.0f, 152.0f );
+    font->MakeSignedNum( 3, g->pure );
 }
-#endif
 
 /*
 ================
@@ -5930,16 +5961,102 @@ void ccHackMenu::Draw()
 ccHackMenu::Select
 ================
 */
-#ifdef NON_MATCHING // 00565ed0 Select__10ccHackMenuFv
 int ccHackMenu::Select()
 {
-    int num1;                                // v0
-    int num0;                                // v0
-    EVENTAREA_INFO *info;                    // s1
-    int ret;                                 // s0
-    // TODO
+    int ret;
+    EVENTAREA_INFO *info;
+    int num0;
+    int num1;
+
+    ret = 0;
+    if ( !eventMng->CheckOperate( 15, 0 ) )
+    {
+        return 0;
+    }
+    info = worldman->GetEventAreaInfo();
+    if ( selectCnt == 0 )
+    {
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            if ( info->protect[1] == setNum[0] && info->protect[3] == setNum[1]
+                 && info->protect[5] == setNum[2]
+                 && info->protect[7] == setNum[3] )
+            {
+                ret = saveData->assignPADok;
+                ccSeOn( 222 );
+            }
+            else
+            {
+                ccSeOn( 220 );
+            }
+        }
+        else if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            ret = saveData->assignPADcancel;
+        }
+        else if ( ccSys->pad[0].repeat & PAD_LEFT )
+        {
+            ccSeOn( 221 );
+            selectOld = select;
+            select++;
+            if ( select > 3 )
+            {
+                select = 0;
+            }
+            selectCnt = -10;
+        }
+        else if ( ccSys->pad[0].repeat & PAD_RIGHT )
+        {
+            ccSeOn( 221 );
+            selectOld = select;
+            select--;
+            if ( select < 0 )
+            {
+                select = 3;
+            }
+            selectCnt = 10;
+        }
+        else if ( ccSys->pad[0].repeat & PAD_UP )
+        {
+            num0 = saveData->GetItemNum( 0, 15, info->protect[select * 2] );
+            if ( num0 - setNum[select] > 0 )
+            {
+                setNum[select]++;
+                if ( setNum[select] > info->protect[select * 2 + 1] )
+                {
+                    setNum[select] = info->protect[select * 2 + 1];
+                    ccSeOn( 220 );
+                }
+                else
+                {
+                    ccSeOn( 219 );
+                }
+            }
+        }
+        else if ( ccSys->pad[0].repeat & PAD_DOWN )
+        {
+            setNum[select]--;
+            if ( setNum[select] < 0 )
+            {
+                setNum[select] = 0;
+                ccSeOn( 220 );
+            }
+            else
+            {
+                ccSeOn( 219 );
+            }
+        }
+    }
+    else if ( selectCnt > 0 )
+    {
+        selectCnt--;
+    }
+    else
+    {
+        selectCnt++;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
