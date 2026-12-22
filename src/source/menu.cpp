@@ -282,6 +282,12 @@ static inline char *ccGetServerName( int server )
     return ccKanjiStrSeparate( serverStr, server );
 }
 
+// invented name: a gate in a server's order
+static inline short ccGetGateOrderId( ccSaveData *save, int server, int n )
+{
+    return save->gateOrderList[server][n];
+}
+
 // invented names: a server's gate order, and a character's skills
 static inline short *ccGetGateOrder( short ( *tbl )[64], int server )
 {
@@ -7216,15 +7222,100 @@ void ccMenuCtrl::ItemDrawMenuDisp()
 ccMenuCtrl::GateMenu
 ================
 */
-#ifdef NON_MATCHING // 0055cbe0 GateMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 0055cbe0 GateMenu__10ccMenuCtrlFv OPEN: , register/schedule: the loop counters and the count swap v0/a1; EntryFlash's float order matches under uninit set 3,4,8
 void ccMenuCtrl::GateMenu()
 {
-    char *str;                               // s0
-    ccMsgData m;                             // sp+112
-    int y;                                   // a1
-    int i;                                   // v0
-    ccMenuList *ml;                          // s5
-    // TODO
+    char *str;
+    ccMsgData m;
+    int y;
+    int i;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        if ( firstTime && ccCheckTarget( cmndTarget ) )
+        {
+            cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
+            menuFade->EntryFlash( 8, 0x3040c0c0, 0.0f, 0.0f, 512.0f, 448.0f );
+        }
+        ExtractChoices();
+        y = 0;
+        for ( int i = 0; i < 64; i++ )
+        {
+            if ( ccGetGateOrderId( saveData, game->server, i ) >= 0 )
+            {
+                y++;
+            }
+        }
+        if ( y == 0 )
+        {
+            reverseHead |= 4;
+        }
+        y = 0;
+        for ( int i = 0; i < 20; i++ )
+        {
+            if ( ccGetGateRecord( saveData, game->server, i ) >= 0 )
+            {
+                y++;
+            }
+        }
+        if ( y == 0 )
+        {
+            reverseHead |= 8;
+        }
+        y = 0;
+        for ( int i = 0; i < 5; i++ )
+        {
+            if ( ( saveData->townMoveFlag & ( 1 << i ) ) && i != game->town )
+            {
+                y++;
+            }
+        }
+        if ( y == 0 )
+        {
+            reverseHead |= 16;
+        }
+        proccess++;
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            if ( ccCheckTarget( cmndTarget ) )
+            {
+                cmndTarget->EntryAffect( plw.pw, 0, 0, 0, 0 );
+                menuFade->EntryFlash( 8, 0x3040c0c0, 0.0f, 0.0f, 512.0f,
+                                      448.0f );
+            }
+            cmndTargetFix = 0;
+            CloseMenu();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            ccChangeCmndTarget( 0 );
+            if ( ml->select != 4 || eventMng->CheckOperate( 16, 0 ) )
+            {
+                if ( still == 0 )
+                {
+                    ccSleepAllThread();
+                    StillOn();
+                }
+            }
+            ChangeMenu();
+        }
+        break;
+    }
+    m.emode = 256;
+    str = gateMenuHelp[ml->select];
+    m.str[0] = 0;
+    m.str[1] = ccKanjiStrSeparate( str, 0 );
+    m.str[2] = ccKanjiStrSeparate( str, 1 );
+    m.str[3] = ccKanjiStrSeparate( str, 2 );
+    ccMsg->DispMsg( &m, 0 );
 }
 #endif
 
