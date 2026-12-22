@@ -244,13 +244,6 @@ static inline void _ShiftLeafPos( ccBoss *ch )
     sceVu0CopyVector( ch->posP, tposP );
 }
 
-// invented name: replaces a coordinate's local matrix and marks its world matrix stale
-static inline void _SetCoordMatrix( ccCoord *c, float (*m)[4] )
-{
-    sceVu0CopyMatrix( c->matrix, m );
-    c->matCalcSW = 1;
-}
-
 // invented name: the world position of an object (retail inlines it where a boss reads one)
 static inline void _GetObjPos( ccObj *ob, float *p )
 {
@@ -3272,7 +3265,7 @@ int ccBoss03LeafExplode::Draw()
     mat[0][0] = mat[1][1] = mat[2][2] = m_stExp.scale;
     m_exp->SetTransMatrix( pos );
     sceVu0MulMatrix( mat, m_exp->matrix, mat );
-    _SetCoordMatrix( m_exp, mat );
+    ccSetCoordMatrix( m_exp, mat );
     m_exp->SetTransparency( m_stExp.alpha );
     m_exp->Draw( 1.0f );
     if ( m_stExp.alpha )

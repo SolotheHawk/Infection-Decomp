@@ -173,29 +173,13 @@ void TOBJ::Draw()
             result.num = 0;
             anm->GetSubstAdrs( "OBJ_dummy_rei0", &result );
             coord = (ccCoord *)result.tbl[0].adrs;
-            if ( coord->parent == 0 )
-            {
-                sceVu0CopyMatrix( coord->lwMatrix, coord->matrix );
-                coord->matCalcSW = 0;
-            }
-            else
-            {
-                coord->_SetLWMatrix();
-            }
+            coord->SetLWMatrix();
             sceVu0CopyVector( dogPos, coord->lwMatrix[3] );
             dog[0]->SetMatrix_PosRotZYX( dogPos, dogRot );
             result.num = 0;
             anm->GetSubstAdrs( "OBJ_dummy_rei1", &result );
             coord = (ccCoord *)result.tbl[0].adrs;
-            if ( coord->parent == 0 )
-            {
-                sceVu0CopyMatrix( coord->lwMatrix, coord->matrix );
-                coord->matCalcSW = 0;
-            }
-            else
-            {
-                coord->_SetLWMatrix();
-            }
+            coord->SetLWMatrix();
             sceVu0CopyVector( dogPos, coord->lwMatrix[3] );
             dog[1]->SetMatrix_PosRotZYX( dogPos, dogRot );
         }

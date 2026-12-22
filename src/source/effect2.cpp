@@ -23,13 +23,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// invented name: gives a coordinate a local matrix (retail inlines it, holding the coordinate across the copy)
-static inline void ccSetCoordMatrix( ccCoord *coord, float ( *mat )[4] )
-{
-    sceVu0CopyMatrix( coord->matrix, mat );
-    coord->matCalcSW = 1;
-}
-
 // invented name: places a particle generator (retail inlines it, working out the position argument before it
 // reads the generator)
 static inline void ccSetGeneratorPos( ccParticleGenerator *gp, float *pos )
@@ -104,12 +97,6 @@ static inline void ccGetGroundPos( float *out, float *pos, float height )
     {
         sceVu0CopyVector( out, pos );
     }
-}
-
-// invented name: an object of an animation, by name (retail evaluates the name before the ccAnm)
-static inline ccObj *ccGetAnmObj( ccAnm *anm, char const *name )
-{
-    return (ccObj *)anm->GetSubstAdrsF( name, 0 );
 }
 
 // invented name: the skill's damage on its target position (retail inlines it)
@@ -6704,7 +6691,7 @@ ccExplodeElement::ccExplodeElement( int attr )
     }
     for ( i = 0; i < 4; i++ )
     {
-        obj = ccGetAnmObj( m_anm, nameTbl[i] );
+        obj = (ccObj *)m_anm->GetSubst( nameTbl[i] );
         strcpy( buff, cltTbl[i] );
         strcat( buff, c );
         clut = (ccClutChunk *)ccsc->GetChunk( buff );

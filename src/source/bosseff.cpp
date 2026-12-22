@@ -17,13 +17,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// invented name: gives a coordinate a local matrix (retail inlines it, holding the coordinate across the copy)
-static inline void ccSetCoordMatrix( ccCoord *coord, float ( *mat )[4] )
-{
-    sceVu0CopyMatrix( coord->matrix, mat );
-    coord->matCalcSW = 1;
-}
-
 // the blur's destructor, expanded where the manager is destroyed
 inline ccBossBlur::~ccBossBlur()
 {

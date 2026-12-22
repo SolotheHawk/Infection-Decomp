@@ -193,6 +193,13 @@ public:
     unsigned short ccstag;                       // 0x8e
 };
 
+// invented name: gives a coordinate a local matrix (retail inlines it, holding the coordinate across the copy)
+static inline void ccSetCoordMatrix( ccCoord *coord, float (*mat)[4] )
+{
+    sceVu0CopyMatrix( coord->matrix, mat );
+    coord->matCalcSW = 1;
+}
+
 struct ccTex
 {   // size 0xc
     ccTexChunk *texChunk;                        // 0x00

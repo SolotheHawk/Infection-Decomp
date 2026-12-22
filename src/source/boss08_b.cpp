@@ -37,14 +37,6 @@
 ccSetCoordMatrix
 ================
 */
-// invented name: gives a coordinate a local matrix (retail inlines it,
-// holding the coordinate across the copy)
-static inline void ccSetCoordMatrix( ccCoord *coord, float (*mat)[4] )
-{
-    sceVu0CopyMatrix( coord->matrix, mat );
-    coord->matCalcSW = 1;
-}
-
 static int boss08BNormalActTbl[21] =
 {
     2, 60, 4, 1, 2, 90, 17, 2,
