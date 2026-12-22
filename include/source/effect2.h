@@ -78,6 +78,25 @@ public:
     void SetFade( float st, float et, float time );
     int AnimateSpeed();
     void SetScaleAnm( float ss, float es, float time );
+    // invented names: move from sp to ep, or change the speed from ss to es, in time frames (retail
+    // inlines them: the convergence element's moves)
+    void SetPosAnm( float *sp, float *ep, float time )
+    {
+        sceVu0SubVector( m_speed, ep, sp );
+        sceVu0ScaleVector( m_speed, m_speed, 1.0f / time );
+        sceVu0CopyVector( m_sp, sp );
+        sceVu0CopyVector( m_ep, ep );
+        m_posFlag = 1;
+    }
+    void SetSpeedAnm( float *ss, float *es, float time )
+    {
+        sceVu0SubVector( m_accel, es, ss );
+        sceVu0ScaleVector( m_accel, m_accel, 1.0f / time );
+        sceVu0CopyVector( m_startSpeed, ss );
+        sceVu0CopyVector( m_endSpeed, es );
+        sceVu0CopyVector( m_speed, ss );
+        m_accelFlag = 1;
+    }
 
     float m_startFade;                           // 0x00
     float m_endFade;                             // 0x04
