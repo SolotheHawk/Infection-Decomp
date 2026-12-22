@@ -960,6 +960,42 @@ static inline int MakeItemEditText( int item )
     return ( attr << 24 ) | ( h << 16 ) | ( t << 8 ) | o;
 }
 
+// invented name: MakeItemEditText for an item box's flag (the attribute above, a byte-sized number below)
+static inline int MakeBoxItemEditText( int item )
+{
+    int h;
+    int t;
+    int o;
+    int attr;
+    int num;
+
+    attr = item >> 16;
+    num = item & 0xff;
+    h = ( num - num % 100 ) / 100 + '0';
+    t = ( num - num % 10 ) / 10 + '0';
+    o = ( item & 0xff ) % 10 + '0';
+    return ( attr << 24 ) | ( h << 16 ) | ( t << 8 ) | o;
+}
+
+// invented name: the type of an edited dungeon's large room (type 16 and up) at a floor and room number, or 0
+static inline int GetBigRoomType( EDITDUNGEON *edit, int floor, int index )
+{
+    int i;
+
+    if ( !edit )
+    {
+        return 0;
+    }
+    for ( i = 0; i < edit->roomnum; i++ )
+    {
+        if ( edit->roomname[i].type >= 16 && floor == edit->roomname[i].floor && index == edit->roomname[i].index )
+        {
+            return edit->roomname[i].type;
+        }
+    }
+    return 0;
+}
+
 // invented name: takes the next place of one kind off the list: its index, or -1
 inline int DUNGEON::GetGimPos( int kind )
 {
@@ -1080,17 +1116,200 @@ void DUNGEON::SetIDOL()
 DUNGEON::SetItemBox
 ================
 */
-#ifdef NON_MATCHING // 005beb30 SetItemBox__7DUNGEONFv
+#ifdef NON_MATCHING // 005beb30 SetItemBox__7DUNGEONFv OPEN: 37 of 663 words, register/schedule: the constants 1 and 2 before the direction switch are colored a1/a0 in retail, v1/v0 ours, and the item-text digits follow
 void DUNGEON::SetItemBox()
 {
-    BLOCKOBJECT_INFO info;                   // sp+464
-    int paramTbl[53];                        // sp+240
-    float dmy[4];                            // sp+224
-    ccEntryParam param;                      // sp+128
-    int cnt;                                 // v0
-    int idx;                                 // v0
-    int i;                                   // v0
-    // TODO
+    int i;
+    int idx;
+    int cnt;
+    ccEntryParam param;
+    float dmy[4];
+    int paramTbl[53] = { 6, 1, 0, 0, 17, 0, 19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6,
+        6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6 };
+    BLOCKOBJECT_INFO info;
+
+    DeleteRoom( 0, 0 );
+    paramTbl[5] = worldman->GetFood();
+    while ( 1 )
+    {
+        i = GetGimPos( 0 );
+        if ( i == -1 )
+        {
+            break;
+        }
+        ccEntryParamClear( &param );
+        sceVu0CopyVector( param.pos, gimPos[i].pos );
+        sceVu0CopyVector( param.dirc, gimPos[i].dirc );
+        param.type = 1;
+        cnt = fieldrand( 100 );
+        param.id = 0;
+        if ( cnt < 10 )
+        {
+            if ( type == 8 || type == 9 )
+            {
+                param.id = worldman->GetFood();
+            }
+            else
+            {
+                param.id = 22;
+            }
+        }
+        else if ( cnt < 30 )
+        {
+            param.id = worldman->GetFood();
+        }
+        param.area = 2;
+        param.floor = gimPos[i].floor;
+        param.block = gimPos[i].room;
+        param.entRoot = -1;
+        param.areaNum = game->dungeon;
+        SetRoom( gimPos[i].floor, gimPos[i].room );
+        g_entCtrl->entryObject( &param );
+        DeleteRoom( gimPos[i].floor, gimPos[i].room );
+    }
+    if ( isEventArea && edit )
+    {
+        for ( i = 0; i < edit->gimnum; i++ )
+        {
+            ccEntryParamClear( &param );
+            dmy[0] = edit->gimname[i].x;
+            dmy[1] = edit->gimname[i].y;
+            dmy[2] = 0.0f;
+            sceVu0CopyVector( param.pos, dmy );
+            param.type = 1;
+            param.area = 2;
+            param.floor = edit->gimname[i].floor;
+            param.block = edit->gimname[i].index;
+            param.entRoot = 0;
+            param.areaNum = game->dungeon;
+            dmy[0] = dmy[1] = dmy[2] = dmy[3] = 0.0f;
+            switch ( edit->gimname[i].direc )
+            {
+            case 0:
+                dmy[2] = 0.0f;
+                break;
+            case 1:
+                dmy[2] = 3.1415927f;
+                break;
+            case 2:
+                dmy[2] = 1.5707964f;
+                break;
+            case 3:
+                dmy[2] = -1.5707964f;
+                break;
+            }
+            sceVu0CopyVector( param.dirc, dmy );
+            switch ( GetBigRoomType( edit, param.floor, param.block ) )
+            {
+            case 16:
+            case 17:
+            case 18:
+            case 19:
+            case 20:
+            case 21:
+            case 22:
+            case 23:
+            case 24:
+            case 34:
+                break;
+            default:
+                SetRoom( param.floor, param.block );
+                break;
+            }
+            switch ( edit->gimname[i].type )
+            {
+            case 0:
+                dmy[0] = edit->gimname[i].x;
+                dmy[1] = edit->gimname[i].y;
+                dmy[2] = 250.0f;
+                sceVu0CopyVector( param.pos, dmy );
+                param.id = 0;
+                switch ( edit->gimname[i].kind )
+                {
+                case 0:
+                    param.id = 0;
+                    break;
+                case 1:
+                    param.id = 2;
+                    break;
+                case 2:
+                    param.id = 4;
+                    break;
+                }
+                idx = edit->gimname[i].flag;
+                if ( idx )
+                {
+                    param.param[1] = ccGetItemEditCode( MakeBoxItemEditText( idx ) );
+                }
+                param.param[0] = gimIdx;
+                gimIdx++;
+                g_entCtrl->entryObject( &param );
+                break;
+            case 3:
+                if ( edit->gimname[i].kind < 7 || edit->gimname[i].kind >= 27 )
+                {
+                    param.id = paramTbl[edit->gimname[i].kind];
+                    if ( param.id == 19 )
+                    {
+                        GetBanRoom( &info );
+                        if ( info.lvl == -1 )
+                        {
+                            GetNearDoorPosition( param.pos, param.pos, param.floor, param.block );
+                            param.param[0] = gimIdx;
+                            gimIdx++;
+                            if ( CheckBossEffect() == 1 )
+                            {
+                                g_entCtrl->entryObject( &param );
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if ( edit->gimname[i].kind >= 27 )
+                        {
+                            param.param[1] = ( edit->gimname[i].kind - 27 ) | 0xf0000;
+                        }
+                        if ( !edit->gimname[i].kind )
+                        {
+                            param.param[1] = 0;
+                        }
+                        param.param[0] = gimIdx;
+                        gimIdx++;
+                        g_entCtrl->entryObject( &param );
+                    }
+                }
+                break;
+            }
+            switch ( GetBigRoomType( edit, param.floor, param.block ) )
+            {
+            case 16:
+            case 17:
+            case 18:
+            case 19:
+            case 20:
+            case 21:
+            case 22:
+            case 23:
+            case 24:
+            case 34:
+                break;
+            default:
+                DeleteRoom( param.floor, param.block );
+                break;
+            }
+        }
+    }
+    if ( !worldman->dungeonback )
+    {
+        SetRoom( 0, 0 );
+    }
+    else
+    {
+        DeleteRoom( 0, worldman->lastRoom );
+        SetRoom( 0, worldman->lastRoom );
+    }
+    worldman->dungeonback = 0;
 }
 #endif
 
@@ -2279,25 +2498,6 @@ void DUNGEON::CloseDoor( int lvl, int idx )
             ChangeFieldClut( door[i] );
         }
     }
-}
-
-// invented name: the type of an edited dungeon's large room (type 16 and up) at a floor and room number, or 0
-static inline int GetBigRoomType( EDITDUNGEON *edit, int floor, int index )
-{
-    int i;
-
-    if ( !edit )
-    {
-        return 0;
-    }
-    for ( i = 0; i < edit->roomnum; i++ )
-    {
-        if ( edit->roomname[i].type >= 16 && floor == edit->roomname[i].floor && index == edit->roomname[i].index )
-        {
-            return edit->roomname[i].type;
-        }
-    }
-    return 0;
 }
 
 /*
