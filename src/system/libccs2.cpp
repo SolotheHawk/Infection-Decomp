@@ -447,30 +447,405 @@ void ccStream::Decode_Bbox()
     }
 }
 
+// the engine's VU1 drawing microprograms for decoded meshes (their addresses are VU offsets)
+extern "C" void mc03b_DrawModel0( void );
+extern "C" void mc03b_DrawModel1( void );
+extern "C" void mc03m_DrawModel0( void );
+extern "C" void mc03m_DrawModel1( void );
+// libvu0 (its place is include/sdk/libvu0.h)
+extern "C" void sceVu0ITOF4Vector( sceVu0FVECTOR v0, sceVu0IVECTOR v1 );
+
+// invented name: the words of the bone list part of a skinned mesh's transfer
+static inline int ccBoneBlockSize( int num )
+{
+    return ( ( 3 * num + 1 ) >> 1 ) + 6 + 3 * num;
+}
+
+// invented name: the words of a rigid mesh's transfer of num vertices
+static inline int ccVertexBlockSize( int num )
+{
+    return num ? ( num + 6 ) + ( num + 1 ) + ( 3 * num + 12 ) : 0;
+}
+
 /*
 ================
 ccStream::Decode_Mmat02
 ================
 */
-#ifdef NON_MATCHING // 0014a600 Decode_Mmat02__8ccStreamFP12ccModelChunkP11ccMmatChunkUsR14ccVertexMinMum
+#ifdef NON_MATCHING // 0014a600 Decode_Mmat02__8ccStreamFP12ccModelChunkP11ccMmatChunkUsR14ccVertexMinMum OPEN: 1094 of 1190 words, size: the packet builders are a first reconstruction (block sizes, loop shapes and locals not yet fitted)
 void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned short , ccVertexMinMum &vmm )
 {
-    int vcnt;                                // t4
-    int k;                                   // t3
-    int i;                                   // s0
-    S s[1];                                  // sp+224
-    short ocnt;                              // v0
-    unsigned short *d16;                     // v0
-    unsigned int ofsNum;                     // s1
-    // S *s;                                    // s0 (listed again: an inner block's local of the same name)
-    // int k;                                   // fp (listed again: an inner block's local of the same name)
-    // int i;                                   // v0 (listed again: an inner block's local of the same name)
-    unsigned int size;                       // a2
-    unsigned int *vd32;                      // s6
-    unsigned int *d32;                       // v0
-    static int transAdrs[3];                        // 0x0034ac80
-    // int transAdrs[3];                        // 0x0034ac70 (listed again: an inner block's local of the same name)
-    // TODO
+    unsigned int size;
+    unsigned int *vd32;
+    unsigned int *d32;
+
+    mmat->dmaTagData = 0;
+    mmat->vertexData = 0;
+    mmat->normalData = 0;
+    mmat->colorData = 0;
+    mmat->stData = 0;
+    mmat->offsetTbl = 0;
+    mmat->boneData = 0;
+    mmat->bone2Id = 0;
+    if ( mmat->offsetNum )
+    {
+        // a skinned mesh: the bone offsets go out in groups that fit VU1's memory, then the normals,
+        // the texture coordinates, a GIF tag and the microprogram call of each group
+        struct S
+        {
+            ccBoneData ofs[128];
+            short onumTbl[2048];
+            short vnumTbl[2048];
+            float v0[4];
+            int vi0[4];
+            unsigned int *data;
+            unsigned int offsetNum;
+            unsigned int transNum;
+            unsigned int tvnum;
+            unsigned int tonum;
+            ccDma gtag;
+            float sc;
+            int calAdrs;
+        };
+        S *s;
+        int k;
+        int i;
+        unsigned int ofsNum;
+        unsigned short *d16;
+        short ocnt;
+
+        s = new S;
+        s->sc = model->vertexScale / 256.0f;
+        size = mmat->vertexNum + 13 + ( mmat->offsetNum + 1 + ccBoneBlockSize( mmat->offsetNum ) )
+               + ( ( 3 * mmat->offsetNum + 1 + 3 * mmat->vertexNum ) / 248 + 1 ) * 20;
+        size = ( size * 11 / 10 + 3 ) & ~3;
+        s->data = (unsigned int *)ccMalloc( size * 4 );
+        mmat->csBoneData = s->data;
+        mmat->csBoneSize = size >> 2;
+        s->offsetNum = mmat->offsetNum;
+        s->transNum = -1;
+        s->tvnum = 0;
+        s->tonum = 0;
+        vd32 = s->data;
+        ofsNum = 0;
+        for ( k = 0; k < s->transNum; k++ )
+        {
+            static int transAdrs[3] = { 0x118, 0x210, 0x308 };
+
+            for ( ;; )
+            {
+                if ( ofsNum == 0 )
+                {
+                    do
+                    {
+                        readBuff->ReadStruct( &s->ofs[s->tonum], sizeof( ccBoneData ) );
+                        s->offsetNum--;
+                        s->tonum++;
+                        ofsNum++;
+                    } while ( !s->ofs[s->tonum - 1].flag );
+                }
+                else
+                {
+                    for ( i = 0; i < ofsNum; i++ )
+                    {
+                        s->ofs[i] = s->ofs[s->tonum + i];
+                    }
+                    s->tvnum = 0;
+                    s->tonum = ofsNum;
+                }
+                if ( 3 * s->tonum + 1 + 3 * s->tvnum >= 249 )
+                {
+                    s->tonum -= ofsNum;
+                    break;
+                }
+                if ( s->offsetNum == 0 )
+                {
+                    s->tvnum++;
+                    s->transNum = k + 1;
+                    ofsNum = 0;
+                    break;
+                }
+                s->tvnum++;
+                ofsNum = 0;
+            }
+            s->vnumTbl[k] = s->tvnum;
+            s->onumTbl[k] = s->tonum;
+            d32 = vd32;
+            d32[0] = transAdrs[k % 3] | 0x03000000;
+            d32[1] = 0x02000000;
+            d32[2] = 0x01000103;
+            d32[3] = 0x05000000;
+            d32[4] = ( s->tonum << 16 ) | 0x6900c001;
+            vd32 += s->tvnum + 13 + ( s->tonum + 1 + ccBoneBlockSize( s->tonum ) );
+            d16 = (unsigned short *)( d32 + 5 );
+            ocnt = 0;
+            for ( i = 0; i < s->tonum; i++ )
+            {
+                d16[0] = s->ofs[i].pow << 4;
+                d16[1] = ( s->ofs[i].id << 2 ) + 20;
+                if ( !s->ofs[i].flag )
+                {
+                    ocnt++;
+                }
+                else
+                {
+                    d16[2 - 3 * ocnt] = ocnt + 1;
+                    ocnt = 0;
+                }
+                d16[2] = 1;
+                d16 += 3;
+            }
+            if ( (unsigned int)d16 & 2 )
+            {
+                *d16++ = 0;
+            }
+            d32 = (unsigned int *)d16;
+            *d32++ = ( s->tonum << 16 ) | 0x68008002;
+            for ( i = 0; i < s->tonum; i++ )
+            {
+                if ( vmm.minx > s->ofs[i].x )
+                {
+                    vmm.minx = s->ofs[i].x;
+                }
+                else if ( vmm.maxx < s->ofs[i].x )
+                {
+                    vmm.maxx = s->ofs[i].x;
+                }
+                if ( vmm.miny > s->ofs[i].y )
+                {
+                    vmm.miny = s->ofs[i].y;
+                }
+                else if ( vmm.maxy < s->ofs[i].y )
+                {
+                    vmm.maxy = s->ofs[i].y;
+                }
+                if ( vmm.minz > s->ofs[i].z )
+                {
+                    vmm.minz = s->ofs[i].z;
+                }
+                else if ( vmm.maxz < s->ofs[i].z )
+                {
+                    vmm.maxz = s->ofs[i].z;
+                }
+                s->vi0[0] = s->ofs[i].x;
+                s->vi0[1] = s->ofs[i].y;
+                s->vi0[2] = s->ofs[i].z;
+                sceVu0ITOF4Vector( s->v0, s->vi0 );
+                sceVu0ScaleVector( s->v0, s->v0, s->sc );
+                d32[0] = ( (unsigned int *)s->v0 )[0];
+                d32[1] = ( (unsigned int *)s->v0 )[1];
+                d32[2] = ( (unsigned int *)s->v0 )[2];
+                d32 += 3;
+            }
+        }
+        vd32 = s->data;
+        for ( k = 0; k < s->transNum; k++ )
+        {
+            s->tvnum = s->vnumTbl[k];
+            s->tonum = s->onumTbl[k];
+            d32 = vd32 + ccBoneBlockSize( s->tonum );
+            *d32++ = ( s->tonum << 16 ) | 0x6e008003;
+            vd32 += s->tvnum + 13 + ( s->tonum + 1 + ccBoneBlockSize( s->tonum ) );
+            for ( i = 0; i < s->tonum; i++ )
+            {
+                *d32++ = readBuff->ReadU32();
+            }
+        }
+        vd32 = s->data;
+        for ( k = 0; k < s->transNum; k++ )
+        {
+            s->tvnum = s->vnumTbl[k];
+            s->tonum = s->onumTbl[k];
+            d32 = vd32 + ccBoneBlockSize( s->tonum ) + ( s->tonum + 1 );
+            vd32 += s->tvnum + 13 + ( s->tonum + 1 + ccBoneBlockSize( s->tonum ) );
+            d32[0] = 0x01000404;
+            d32[1] = 0x05000001;
+            d32[2] = 0x20000000;
+            d32[3] = 0x50505050;
+            d32[4] = ( s->tvnum << 16 ) | ( ( 3 * s->tonum + 1 ) | 0xc000 ) | 0x75000000;
+            d32 += 5;
+            for ( i = 0; i < s->tvnum; i++ )
+            {
+                *d32++ = ( readBuff->ReadU32() & 0x0fffffff ) << 4;
+            }
+        }
+        vd32 = s->data;
+        for ( k = 0; k < s->transNum; k++ )
+        {
+            s->tvnum = s->vnumTbl[k];
+            s->tonum = s->onumTbl[k];
+            d32 = vd32 + ccBoneBlockSize( s->tonum ) + ( s->tonum + 1 ) + ( s->tvnum + 5 );
+            vd32 += s->tvnum + 13 + ( s->tonum + 1 + ccBoneBlockSize( s->tonum ) );
+            d32[0] = 0x05000000;
+            d32[1] = 0x6c01c000;
+            s->gtag.ul64[0] = s->tvnum | 0x3000000000008000;
+            s->gtag.ul64[1] = 0x512;
+            d32[2] = s->gtag.ul32[0];
+            d32[3] = s->gtag.ul32[1];
+            d32[4] = s->gtag.ul32[2];
+            d32[5] = 3 * s->tonum + 1;
+        }
+        vd32 = s->data;
+        s->calAdrs = (int)mc03b_DrawModel0 >> 3;
+        for ( k = 0; k < s->transNum; k++ )
+        {
+            s->tvnum = s->vnumTbl[k];
+            s->tonum = s->onumTbl[k];
+            d32 = vd32 + ccBoneBlockSize( s->tonum ) + ( s->tonum + 1 ) + ( s->tvnum + 5 ) + 6;
+            vd32 += s->tvnum + 13 + ( s->tonum + 1 + ccBoneBlockSize( s->tonum ) );
+            d32[0] = 0x11000000;
+            d32[1] = s->calAdrs | 0x14000000;
+            s->calAdrs = (int)mc03b_DrawModel1 >> 3;
+            d32 += 2;
+        }
+        while ( (unsigned int)d32 & 0xf )
+        {
+            *d32++ = 0;
+        }
+        mmat->csBoneSize = ( (char *)d32 - (char *)mmat->csBoneData ) >> 4;
+        ccASSERT( size >> 2 >= mmat->csBoneSize );
+        delete s;
+    }
+    else
+    {
+        // a rigid mesh: up to 82 vertices a transfer
+        struct S
+        {
+            float v0[4];
+            int vi0[4];
+            ccDma gtag;
+            unsigned int *data;
+            ccsVertex vert;
+            float sc;
+            int vertexNum;
+            int matrixAdrs;
+            int calAdrs;
+        };
+        static int transAdrs[3] = { 0x118, 0x210, 0x308 };
+        S s[1];
+        int vcnt;
+        int k;
+        int i;
+        int n;
+
+        s->vertexNum = mmat->vertexNum;
+        s->sc = model->vertexScale / 256.0f;
+        size = ( 1 + s->vertexNum / 82 * ccVertexBlockSize( 82 ) + ccVertexBlockSize( s->vertexNum % 82 ) + 3 ) & ~3;
+        s->data = (unsigned int *)ccMalloc( size * 4 );
+        ccClearLastQword( s->data, size * 4 );
+        mmat->csBoneData = s->data;
+        mmat->csBoneSize = size >> 2;
+        s->matrixAdrs = readBuff->ReadU32();
+        s->matrixAdrs = ( s->matrixAdrs << 2 ) + 20;
+        *s->data++ = 0x01000103;
+        vd32 = s->data;
+        k = 0;
+        for ( vcnt = s->vertexNum; vcnt > 0; vcnt -= n )
+        {
+            n = vcnt < 83 ? vcnt : 82;
+            d32 = vd32;
+            vd32 += ccVertexBlockSize( n );
+            s->gtag.ul64[0] = n | 0x3000000000008000;
+            s->gtag.ul64[1] = 0x512;
+            d32[0] = transAdrs[k % 3] | 0x03000000;
+            d32[1] = 0x02000000;
+            d32[2] = 0x05000000;
+            d32[3] = 0x6c01c000;
+            d32[4] = s->gtag.ul32[0];
+            d32[5] = s->gtag.ul32[1];
+            d32[6] = s->gtag.ul32[2];
+            d32[7] = s->matrixAdrs;
+            k++;
+        }
+        vd32 = s->data;
+        for ( vcnt = s->vertexNum; vcnt > 0; vcnt -= n )
+        {
+            n = vcnt < 83 ? vcnt : 82;
+            d32 = vd32 + 8;
+            vd32 += ccVertexBlockSize( n );
+            d32[0] = 0x05000000;
+            d32[1] = 0x20000000;
+            d32[2] = 0x40404040;
+            d32[3] = ( n << 16 ) | 0x7800c001;
+            d32 += 4;
+            for ( i = 0; i < n; i++ )
+            {
+                s->vi0[0] = readBuff->ReadS16();
+                s->vi0[1] = readBuff->ReadS16();
+                s->vi0[2] = readBuff->ReadS16();
+                if ( vmm.minx > s->vi0[0] )
+                {
+                    vmm.minx = s->vi0[0];
+                }
+                else if ( vmm.maxx < s->vi0[0] )
+                {
+                    vmm.maxx = s->vi0[0];
+                }
+                if ( vmm.miny > s->vi0[1] )
+                {
+                    vmm.miny = s->vi0[1];
+                }
+                else if ( vmm.maxy < s->vi0[1] )
+                {
+                    vmm.maxy = s->vi0[1];
+                }
+                if ( vmm.minz > s->vi0[2] )
+                {
+                    vmm.minz = s->vi0[2];
+                }
+                else if ( vmm.maxz < s->vi0[2] )
+                {
+                    vmm.maxz = s->vi0[2];
+                }
+                sceVu0ITOF4Vector( s->v0, s->vi0 );
+                sceVu0ScaleVector( s->v0, s->v0, s->sc );
+                d32[0] = ( (unsigned int *)s->v0 )[0];
+                d32[1] = ( (unsigned int *)s->v0 )[1];
+                d32[2] = ( (unsigned int *)s->v0 )[2];
+                d32 += 3;
+            }
+        }
+        readBuff->ReadPadding( 4 );
+        vd32 = s->data;
+        for ( vcnt = s->vertexNum; vcnt > 0; vcnt -= n )
+        {
+            n = vcnt < 83 ? vcnt : 82;
+            d32 = vd32 + 3 * n + 12;
+            vd32 += ccVertexBlockSize( n );
+            *d32++ = ( n << 16 ) | 0x6e008002;
+            for ( i = 0; i < n; i++ )
+            {
+                *d32++ = readBuff->ReadU32();
+            }
+        }
+        vd32 = s->data;
+        for ( vcnt = s->vertexNum; vcnt > 0; vcnt -= n )
+        {
+            n = vcnt < 83 ? vcnt : 82;
+            d32 = vd32 + 8 + ( 3 * n + 4 ) + ( n + 1 );
+            vd32 += ccVertexBlockSize( n );
+            d32[0] = 0x05000001;
+            d32[1] = 0x20000000;
+            d32[2] = 0x50505050;
+            d32[3] = ( n << 16 ) | 0x7500c003;
+            d32 += 4;
+            for ( i = 0; i < n; i++ )
+            {
+                *d32++ = ( readBuff->ReadU32() & 0x0fffffff ) << 4;
+            }
+        }
+        s->calAdrs = (int)mc03m_DrawModel0 >> 3;
+        vd32 = s->data;
+        for ( vcnt = s->vertexNum; vcnt > 0; vcnt -= n )
+        {
+            n = vcnt < 83 ? vcnt : 82;
+            d32 = vd32 + 8 + ( 3 * n + 4 ) + ( n + 1 ) + ( n + 4 );
+            vd32 += ccVertexBlockSize( n );
+            d32[0] = 0x11000000;
+            d32[1] = s->calAdrs | 0x14000000;
+            s->calAdrs = (int)mc03m_DrawModel1 >> 3;
+        }
+    }
 }
 #endif
 
