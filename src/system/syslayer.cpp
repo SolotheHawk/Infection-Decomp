@@ -10,6 +10,23 @@
 #define SCE_GS_SET_CLAMP( wms, wmt, minu, maxu, minv, maxv ) \
     ( (unsigned long)( wms ) | ( (unsigned long)( wmt ) << 2 ) | ( (unsigned long)( minu ) << 4 ) \
         | ( (unsigned long)( maxu ) << 14 ) | ( (unsigned long)( minv ) << 24 ) | ( (unsigned long)( maxv ) << 34 ) )
+#define SCE_GS_SET_TEX0( tbp0, tbw, psm, tw, th, tcc, tfx, cbp, cpsm, csm, csa, cld ) \
+    ( (unsigned long)( tbp0 ) | ( (unsigned long)( tbw ) << 14 ) | ( (unsigned long)( psm ) << 20 ) \
+        | ( (unsigned long)( tw ) << 26 ) | ( (unsigned long)( th ) << 30 ) | ( (unsigned long)( tcc ) << 34 ) \
+        | ( (unsigned long)( tfx ) << 35 ) | ( (unsigned long)( cbp ) << 37 ) | ( (unsigned long)( cpsm ) << 51 ) \
+        | ( (unsigned long)( csm ) << 55 ) | ( (unsigned long)( csa ) << 56 ) | ( (unsigned long)( cld ) << 61 ) )
+#define SCE_GS_SET_FRAME( fbp, fbw, psm, fbmask ) \
+    ( (unsigned long)( fbp ) | ( (unsigned long)( fbw ) << 16 ) | ( (unsigned long)( psm ) << 24 ) \
+        | ( (unsigned long)( fbmask ) << 32 ) )
+
+// invented name: the address of the frame buffer n swaps before the one shown last (0: the one being drawn);
+// ccDma callbacks use it to patch a buffered frame into their packet as it is sent
+static inline short ccGetFrameBuffAdrs( int n )
+{
+    int i = ( ccSys->page + 1 + n ) & 1;
+
+    return ccSys->fbuffAdrs[i];
+}
 
 // invented names: a length in layer units as screen units, by the view's layer_screen scale
 static inline float ccViewScreenX( ccView *view, float x )
@@ -253,28 +270,36 @@ void ccBufferSampling::SetShade( int _psm, int fx, int fy, int _tw, int _th, flo
     texuse = 1;
 }
 
+// invented name: the frame buffer a sampling pass reads, from the pass's number
+static inline short ccGetSamplingBuffAdrs( int n )
+{
+    return ccGetFrameBuffAdrs( ++n );
+}
+
 /*
 ================
 iFuncBuffSampling0
 ================
 */
-#ifdef NON_MATCHING // 00106d20 iFuncBuffSampling0__FP9bsPacket0
 static void iFuncBuffSampling0( bsPacket0 *pk0 )
 {
-    // TODO
+    *(unsigned long *)&pk0->bs0.tex0 = SCE_GS_SET_TEX0( ccGetSamplingBuffAdrs( *(int *)&pk0->bs0.texflush ), 8, 0, 9, 9,
+                                                        0, 0, 0, 0, 0, 0, 0 );
 }
-#endif
 
 /*
 ================
 iFuncBuffSampling1
 ================
 */
-#ifdef NON_MATCHING // 00106d70 iFuncBuffSampling1__FP9bsPacket1
+#ifdef NON_MATCHING // 00106d70 iFuncBuffSampling1__FP9bsPacket1 OPEN: 4 of 21 words, order: retail loads the texflush word before ccSys
 static void iFuncBuffSampling1( bsPacket1 *pk1 )
 {
-    unsigned long tbp;                       // v0
-    // TODO
+    unsigned long tbp;
+
+    tbp = ccGetSamplingBuffAdrs( *(int *)&pk1->bs1.texflush );
+    *(unsigned long *)&pk1->bs1.tex0 = SCE_GS_SET_TEX0( tbp, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0 );
+    *(unsigned long *)&pk1->bs2.frame1 = SCE_GS_SET_FRAME( tbp >> 5, 8, 0, 0 );
 }
 #endif
 
@@ -440,12 +465,11 @@ void ccLayer::Del()
 iFuncDrawBuffTrans
 ================
 */
-#ifdef NON_MATCHING // 001089c0 iFuncDrawBuffTrans__FP15BuffTransPacket
 static void iFuncDrawBuffTrans( BuffTransPacket *pk )
 {
-    // TODO
+    *(unsigned long *)&pk->d0.vif0.gif0.tex0 = SCE_GS_SET_TEX0( ccGetFrameBuffAdrs( 1 ), 8, ccSys->fbuffType, 9, 9,
+                                                                0, 0, 0, 0, 0, 0, 0 );
 }
-#endif
 
 /*
 ================
