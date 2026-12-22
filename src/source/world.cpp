@@ -14,6 +14,7 @@
 #include "system/system.h"
 #include "system/font.h"
 #include "system/sprite.h"
+#include "system/sysview.h"
 #include "system/syslayer.h"
 #include "source/tobj.h"
 #include "source/camera.h"
@@ -813,28 +814,345 @@ void WORLD::SetRainEffect()
     }
 }
 
+// invented name: gives an object's model another texture
+static inline void ChangeObjTex( ccObj *obj, ccTexChunk *texChunk )
+{
+    if ( obj->model )
+    {
+        obj->model->ChangeTex( texChunk, (ccTexChunk *)0 );
+    }
+}
+
+// invented name: colours a field model's vertices from the light, through a
+// throwaway clump
+static inline void SetClumpColor( ccStream *ccs, char *name, float *ambient,
+    ccDistantLight *light )
+{
+    int i;
+    ccClump *clump = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( name, 0 ) );
+
+    for ( i = 0; i < clump->objNum; i++ )
+    {
+        CalcObjectVertexColor( ambient, ccs, (ccObj *)clump->objTbl[i], light );
+    }
+    delete clump;
+}
+
 /*
 ================
 WORLD::Init
 ================
 */
-#ifdef NON_MATCHING // 005a4cd0 Init__5WORLDFv
+#ifdef NON_MATCHING // 005a4cd0 Init__5WORLDFv OPEN: 1763 of 1886 words, register/schedule, size differs: float-constant load order at ccView::SetFrame and the two SetFog calls, and a nop retail has at two places
 void WORLD::Init()
 {
-    ccTexChunk *texc;                        // v0
-    ccDistantLight *light;                   // s1
-    float ambient[4];                        // sp+176
-    char * aur_name[6];                      // sp+144
-    unsigned int fogcolor;                   // s0
-    int b;                                   // s2
-    int g;                                   // s1
-    int r;                                   // s0
-    ccObj *obj;                              // s0
-    float pos[4];                            // sp+128
-    float rot[4];                            // sp+112
-    int j;                                   // s1
-    int i;                                   // s0
-    // TODO
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float pos[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    ccTexChunk *texc;
+    ccDistantLight *light;
+    unsigned int fogcolor;
+    int b;
+    int g;
+    int r;
+    ccObj *obj;
+    int j;
+    int i;
+
+    texChunk = 0;
+    fireNum = 0;
+    field = new FIELD;
+    fieldType = worldman->GetFieldType();
+    bgNum = worldman->GetBG();
+    dungeonNum = 0;
+    KeyObjNum = 0;
+    mountNum = 0;
+    flag = 0;
+    ofs_x = 0.0f;
+    ofs_y = 0.0f;
+    mapFlag = 0;
+    worldman->mapLayer = new ccLayer( 50, 0 );
+    worldman->mapLayer->SetViewFrame( 340.0f, 28.0f, 160.0f, 160.0f );
+    minimap = new ccMask( 512, 64 );
+    SetSpriteLayer( minimap, worldman->mapLayer );
+    if ( isHacked == 2 )
+    {
+        minimap->SetTex( fieldccs[fieldType], fieldminimap[fieldType], 1 );
+    }
+    else
+    {
+        minimap->SetTex( fieldccs2[fieldType], fieldminimap[fieldType], 1 );
+    }
+    minimap2 = new ccMask( 16, 16 );
+    SetSpriteLayer( minimap2, worldman->mapLayer );
+    minimap2->SetTex( "xallow0", "TEX_xallow0", 1 );
+    eff2d = new ccMask( 64, 64 );
+    SetSpriteLayer( eff2d, worldman->effLayer );
+    eff2d->SetTex( "field_eff", "TEX_sfsmo1", 1 );
+    kanji = ccInitKanji( 16, 0 );
+    kanji->ctrl |= 0x10;
+    SetSpriteLayer( kanji, worldman->mapLayer );
+    if ( isHacked == 2 )
+    {
+        ccs = ccStream::GetCCSAdrs( fieldccs[fieldType] );
+    }
+    else
+    {
+        ccs = ccStream::GetCCSAdrs( fieldccs2[fieldType] );
+    }
+    if ( game->server == 0 || game->server == 1 || game->server == 2 || game->server == 3 || game->server == 4 )
+    {
+        tccs = ccStream::GetCCSAdrs( tobjCCS[game->server] );
+    }
+    else
+    {
+        tccs = 0;
+    }
+    effccs = ccStream::GetCCSAdrs( "field_eff" );
+    lensflare = new LENSFLARE( effccs );
+    for ( i = 0; i < 50; i++ )
+    {
+        rain[i].eff = 0;
+        rain[i].mark = 0;
+    }
+    thunder.eff[0] = 0;
+    thunder.eff[1] = 0;
+    thunder.eff[2] = 0;
+    thunder.eff[3] = 0;
+    field->SetCCS( ccs );
+    for ( i = 0; i < 40; i++ )
+    {
+        for ( j = 0; j < 40; j++ )
+        {
+            fobj[i][j] = 0;
+            chip[i][j] = 0;
+        }
+    }
+    for ( i = 0; i < 40; i++ )
+    {
+        for ( j = 0; j < 40; j++ )
+        {
+            fcover[i][j] = 0;
+        }
+    }
+    for ( i = 0; i < 200; i++ )
+    {
+        fobj2[i] = 0;
+    }
+    waterSurface = 0;
+    waterSurface2 = 0;
+    waterSurface3 = 0;
+    for ( i = 0; i < 5; i++ )
+    {
+        BG[i] = 0;
+    }
+    if ( isHacked == 2 )
+    {
+        backccs[fieldType][4] = bgNum + '1';
+        bgccs = ccStream::GetCCSAdrs( backccs[fieldType] );
+    }
+    else
+    {
+        backccs2[fieldType][6] = bgNum + '1';
+        bgccs = ccStream::GetCCSAdrs( backccs2[fieldType] );
+    }
+    if ( isHacked == 2 )
+    {
+        BG[0] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL[fieldType].p[bgNum].clumpname0, 0 ) );
+        BG[1] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL[fieldType].p[bgNum].clumpname1, 0 ) );
+        BG[2] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL[fieldType].p[bgNum].clumpname2, 0 ) );
+        BG[3] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL[fieldType].p[bgNum].clumpname3, 0 ) );
+        BG[0]->SetFogSw( 0 );
+        BG[1]->SetFogSw( 0 );
+        BG[2]->SetFogSw( 0 );
+        BG[3]->SetFogSw( 0 );
+        r = (int)BGTBL[fieldType].p[bgNum].fr;
+        g = (int)BGTBL[fieldType].p[bgNum].fg;
+        b = (int)BGTBL[fieldType].p[bgNum].fb;
+    }
+    else
+    {
+        BG[0] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL2[fieldType].p[bgNum].p, 0 ) );
+        BG[1] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL2[fieldType].p[bgNum].clumpname0, 0 ) );
+        BG[2] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL2[fieldType].p[bgNum].clumpname1, 0 ) );
+        BG[3] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL2[fieldType].p[bgNum].clumpname2, 0 ) );
+        BG[4] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL2[fieldType].p[bgNum].clumpname3, 0 ) );
+        BG[0]->SetFogSw( 0 );
+        BG[1]->SetFogSw( 0 );
+        BG[2]->SetFogSw( 0 );
+        BG[3]->SetFogSw( 0 );
+        BG[4]->SetFogSw( 0 );
+        r = (int)BGTBL2[fieldType].p[bgNum].fr;
+        g = (int)BGTBL2[fieldType].p[bgNum].fg;
+        b = (int)BGTBL2[fieldType].p[bgNum].fb;
+    }
+    if ( fieldType == 6 )
+    {
+        char *aur_name[6] = { "CMP_sfh7aur1", "CMP_sfh7aur2", "CMP_sfh7aur3",
+            "CMP_sfh7aur4", "CMP_sfh7aur5", "CMP_sfh7aur6" };
+
+        BG[5] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( aur_name[bgNum], 0 ) );
+        BG[5]->SetFogSw( 0 );
+    }
+    float ambient[4];
+
+    fogcolor = r | ( ( b << 16 ) | ( g << 8 ) );
+    if ( isHacked == 2 )
+    {
+        cc3d->SetFog( BGTBL[fieldType].p[bgNum].near, BGTBL[fieldType].p[bgNum].far, 0.0f,
+            BGTBL[fieldType].p[bgNum].per, fogcolor );
+    }
+    else
+    {
+        cc3d->SetFog( BGTBL2[fieldType].p[bgNum].near, BGTBL2[fieldType].p[bgNum].far, 0.0f,
+            BGTBL2[fieldType].p[bgNum].per, fogcolor );
+    }
+    ccSetBGColor( ccSys, fogcolor & 0xffffff );
+    lgtAnm = new ccAnm;
+    lgtAnm->SetLightEnv( (ccAnmOption)1 );
+    if ( isHacked == 2 )
+    {
+        lgtAnm->SetAnm( (ccAnmChunk *)bgccs->GetChunkAdrsF( BGTBL[fieldType].p[bgNum].anmname, 0 ), 0 );
+        lgtAnm->Animate();
+        light = (ccDistantLight *)lgtAnm->GetSubstAdrsF( BGTBL[fieldType].p[bgNum].lgname, 0 );
+    }
+    else
+    {
+        lgtAnm->SetAnm( (ccAnmChunk *)bgccs->GetChunkAdrsF( BGTBL2[fieldType].p[bgNum].anmname, 0 ), 0 );
+        lgtAnm->Animate();
+        light = (ccDistantLight *)lgtAnm->GetSubstAdrsF( BGTBL2[fieldType].p[bgNum].lgname, 0 );
+    }
+    lgtAnm->GetAmbient( ambient );
+    cc3d->lightGrp.AddGrp( light );
+    cc3d->SetAmbient( ambient );
+    worldman->SetLightDirection( light );
+    for ( i = 0; i < EnterObjTABLE[fieldType].num; i++ )
+    {
+        SetClumpColor( ccs, EnterObjTABLE[fieldType].p[i].clumpname, ambient, light );
+    }
+    for ( i = 0; i < BaseObjTABLE[fieldType].num; i++ )
+    {
+        SetClumpColor( ccs, BaseObjTABLE[fieldType].p[i].clumpname, ambient, light );
+    }
+    for ( i = 0; i < SubObjTABLE[fieldType].num; i++ )
+    {
+        SetClumpColor( ccs, SubObjTABLE[fieldType].p[i].clumpname, ambient, light );
+    }
+    for ( i = 0; i < KeyObjTABLE[fieldType].num; i++ )
+    {
+        SetClumpColor( ccs, KeyObjTABLE[fieldType].p[i].clumpname, ambient, light );
+    }
+    for ( i = 0; i < TreeObjTABLE[fieldType].num; i++ )
+    {
+        SetClumpColor( ccs, TreeObjTABLE[fieldType].p[i].clumpname, ambient, light );
+    }
+    if ( fieldType == 10 || fieldType == 2 || fieldType == 3 || fieldType == 9 || fieldType == 8 )
+    {
+        for ( i = 0; i < LakeObjTABLE[fieldType].num; i++ )
+        {
+            SetClumpColor( ccs, LakeObjTABLE[fieldType].p[i].clumpname, ambient, light );
+        }
+    }
+    switch ( fieldType )
+    {
+    case 2:
+        for ( i = 0; i < sizeof( field_c_etcObj ) / sizeof( char * ); i++ )
+        {
+            SetClumpColor( ccs, field_c_etcObj[i], ambient, light );
+        }
+        break;
+    case 7:
+        for ( i = 0; i < sizeof( field_i_etcObj ) / sizeof( char * ); i++ )
+        {
+            SetClumpColor( ccs, field_i_etcObj[i], ambient, light );
+        }
+        break;
+    }
+    for ( i = 0; i < 40; i++ )
+    {
+        for ( j = 0; j < 40; j++ )
+        {
+            chip[i][j] = new FIELD_MESH;
+            chip[i][j]->SetParent( field );
+        }
+    }
+    bgTexGrp = (ccBltGrpChunk *)bgccs->GetChunkAdrsF( "BLT_bg", 0 );
+    objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
+    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
+    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
+    for ( i = 0; i < 200; i++ )
+    {
+        snow[i] = 0;
+    }
+    if ( worldman->GetWeather() == 4 || worldman->GetWeather() == 5 )
+    {
+        if ( worldman->GetWeather() == 5 )
+        {
+            for ( i = 0; i < 200; i++ )
+            {
+                snow[i] = new SNOW( ccs, 1 );
+            }
+        }
+        else
+        {
+            for ( i = 0; i < 100; i++ )
+            {
+                snow[i] = new SNOW( ccs, 0 );
+            }
+        }
+    }
+    if ( fieldType == 0 )
+    {
+        for ( i = 0; i < 16; i++ )
+        {
+            snow[i] = new SNOW( ccs, 2 );
+        }
+    }
+    if ( fieldType == 2 || fieldType == 3 || fieldType == 5 || fieldType == 6 )
+    {
+        smokeSleepTime = fieldrand( 300 );
+        smokeSleepTime += 150;
+        for ( i = 0; i < 5; i++ )
+        {
+            SetSmoke2d( i );
+        }
+    }
+    tobj = 0;
+    bird = 0;
+    particle = ccStream::GetCCSAdrs( "particle" );
+    cmnEff = 0;
+    cmnEff = new ccEff( (ccEffChunk *)particle->GetChunkAdrsF( "EFF_x001", 0 ), 1 );
+    switch ( fieldType )
+    {
+    case 0:
+        DrawSteam( 0 );
+        break;
+    }
+    if ( worldman->GetFieldType() == 0 || worldman->GetFieldType() == 1
+        || worldman->GetFieldType() == 2 || worldman->GetFieldType() == 3 )
+    {
+        mirage = ccStream::GetCCSAdrs( "sfzair1" );
+        mirageWall = new ccAnm;
+        mirageWall->SetAnm( (ccAnmChunk *)mirage->GetChunkAdrsF( "ANM_sfzair1a", 0 ), 0 );
+        mirageWall->SetFogSw( 0 );
+        obj = (ccObj *)mirageWall->GetSubstAdrsF( "OBJ_sfzair00", 0 );
+        obj->Duplicate( 8200 );
+        desc.flag = 80;
+        desc.psm = 0;
+        desc.tw = 7;
+        desc.th = 7;
+        desc.aref = 112;
+        desc.mipmap = 0;
+        desc.pos[0].x = 896;
+        desc.pos[0].y = 0;
+        texc = new ccTexChunk( &nullTexIndex, &nullClutIndex, &desc );
+        texChunk = texc;
+        ChangeObjTex( obj, texChunk );
+    }
+    else
+    {
+        mirage = 0;
+        mirageWall = 0;
+    }
 }
 #endif
 
