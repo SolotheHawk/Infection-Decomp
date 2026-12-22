@@ -370,7 +370,7 @@ void ROOTTOWN04::DrawFloor()
 ROOTTOWN04::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 0042af00 DrawMap__10ROOTTOWN04Fv OPEN: 143 of 993 words, register/schedule: same operations; the float constants of the icon positions load after their operand where retail loads them first (the uninitialized byte, no set found yet), and the RT04ICONPOS x test sits in a0 where retail has a2
+#ifdef NON_MATCHING // 0042af00 DrawMap__10ROOTTOWN04Fv OPEN: 143 of 993 words, register/schedule: retail keeps RT04ICONPOS.x, the map[1] pointer of ClearSpriteCtrl and the icon v in a2 where this build uses a0, and in the tmpy stores retail loads 36.0f before the icon y and this build after it
 void ROOTTOWN04::DrawMap()
 {
     int bx1;

@@ -531,7 +531,7 @@ void ROOTTOWN01::DrawFloor( float *camPos )
 ROOTTOWN01::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 00422d00 DrawMap__10ROOTTOWN01Fv OPEN: 573 of 902 words, register/schedule: same operations; the float constants of the icon positions load after their operand where retail loads them first (the uninitialized byte, no set found yet), and the RT01ICONPOS x test sits in a0 where retail has a2
+#ifdef NON_MATCHING // 00422d00 DrawMap__10ROOTTOWN01Fv OPEN: 573 of 902 words, register/schedule: retail keeps RT01ICONPOS.x, the map[1] pointer of ClearSpriteCtrl and the icon v in a2 where this build uses a0, and in the tmpy stores retail loads 36.0f before the icon y and this build after it
 void ROOTTOWN01::DrawMap()
 {
     float direc[4];
@@ -730,7 +730,7 @@ void ROOTTOWN01::DrawMap()
 ROOTTOWN01::Draw
 ================
 */
-#ifdef NON_MATCHING // 00423b10 Draw__10ROOTTOWN01Fv OPEN: 39 of 331 words, register: this, the nearest-water index and its loop counter take s-registers in another order (invented ccNearestObj)
+#ifdef NON_MATCHING // 00423b10 Draw__10ROOTTOWN01Fv OPEN: 38 of 331 words, register: this and the nearest-water loop counter swap s1/s2. ccNearestObj is an invented one-site helper; no other function carries the same search
 // invented name: the water surface nearest to a point, its position left in pos
 static inline int ccNearestObj( ccObj **obj, int num, float *center, float *pos )
 {
@@ -745,8 +745,8 @@ static inline int ccNearestObj( ccObj **obj, int num, float *center, float *pos 
         dist = ccGetDist( pos, center );
         if ( dist < min )
         {
-            min = dist;
             n = j;
+            min = dist;
         }
     }
     return n;

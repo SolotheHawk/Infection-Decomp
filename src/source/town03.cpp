@@ -618,7 +618,7 @@ void ROOTTOWN03::DrawFloor()
 ROOTTOWN03::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 004288f0 DrawMap__10ROOTTOWN03Fv OPEN: 678 of 1014 words, register/schedule: same calls and branches; s-registers rotated (retail i in s7, alpha in s3, cy in s2) and the icon positions' float constants load after their operand
+#ifdef NON_MATCHING // 004288f0 DrawMap__10ROOTTOWN03Fv OPEN: 678 of 1014 words, register/schedule: same calls and branches; i, alpha and cy take other s-registers, the a2/a0 temporaries as in town01, and in the tmpy stores retail loads 36.0f before the icon y and this build after it
 void ROOTTOWN03::DrawMap()
 {
     float direc[4];
