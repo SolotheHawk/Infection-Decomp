@@ -19,15 +19,102 @@
 ccSetHitData
 ================
 */
-#ifdef NON_MATCHING // 00149990 ccSetHitData__FP11HIT_POLYGONPA4_fiUi
 void ccSetHitData( HIT_POLYGON *hit, float (*vt)[4], int , unsigned int attlibute )
 {
-    unsigned int nd;                         // v1
-    unsigned short d;                        // v0
-    float t[4];                              // sp+64
-    // TODO
+    unsigned int nd;
+    unsigned short d;
+    float t[4];
+
+    sceVu0CopyVector( hit->vp1, vt[0] );
+    sceVu0CopyVector( hit->vp2, vt[1] );
+    sceVu0CopyVector( hit->vp3, vt[2] );
+    hit->vp1[3] = hit->vp2[3] = hit->vp3[3] = 1.0f;
+    hit->xmin = hit->vp1[0];
+    if ( hit->vp2[0] < hit->xmin )
+    {
+        hit->xmin = hit->vp2[0];
+    }
+    if ( hit->vp3[0] < hit->xmin )
+    {
+        hit->xmin = hit->vp3[0];
+    }
+    hit->ymin = hit->vp1[1];
+    if ( hit->vp2[1] < hit->ymin )
+    {
+        hit->ymin = hit->vp2[1];
+    }
+    if ( hit->vp3[1] < hit->ymin )
+    {
+        hit->ymin = hit->vp3[1];
+    }
+    hit->zmin = hit->vp1[2];
+    if ( hit->vp2[2] < hit->zmin )
+    {
+        hit->zmin = hit->vp2[2];
+    }
+    if ( hit->vp3[2] < hit->zmin )
+    {
+        hit->zmin = hit->vp3[2];
+    }
+    hit->xmax = hit->vp1[0];
+    if ( hit->vp2[0] > hit->xmax )
+    {
+        hit->xmax = hit->vp2[0];
+    }
+    if ( hit->vp3[0] > hit->xmax )
+    {
+        hit->xmax = hit->vp3[0];
+    }
+    hit->ymax = hit->vp1[1];
+    if ( hit->vp2[1] > hit->ymax )
+    {
+        hit->ymax = hit->vp2[1];
+    }
+    if ( hit->vp3[1] > hit->ymax )
+    {
+        hit->ymax = hit->vp3[1];
+    }
+    hit->zmax = hit->vp1[2];
+    if ( hit->vp2[2] > hit->zmax )
+    {
+        hit->zmax = hit->vp2[2];
+    }
+    if ( hit->vp3[2] > hit->zmax )
+    {
+        hit->zmax = hit->vp3[2];
+    }
+    makeNormal( hit->vp1, hit->vp2, hit->vp3, hit->nv );
+    sceVu0CopyVector( t, hit->nv );
+    t[2] = 0.0f;
+    d = (unsigned int)( 32768.0f * ( atan2f( hit->nv[2], sqrtf( sceVu0InnerProduct( t, t ) ) ) + 3.14159265f )
+                        / 3.14159265f - 32768.0f );
+    if ( d > 7168 && d < 25600 )
+    {
+        nd = 0x20000000;
+    }
+    else if ( d > 40960 && d < 57344 )
+    {
+        nd = 0x80000000;
+    }
+    else
+    {
+        nd = 0x40000000;
+    }
+    hit->attlibute = ( attlibute & 0x1fffffff ) | nd;
+    sceVu0SubVector( hit->dv1, hit->vp2, hit->vp1 );
+    hit->dv1[3] = 1.0f;
+    hit->dvs[0] = sqrtf( sceVu0InnerProduct( hit->dv1, hit->dv1 ) );
+    sceVu0Normalize( hit->dv1, hit->dv1 );
+    sceVu0SubVector( hit->dv2, hit->vp3, hit->vp2 );
+    hit->dv2[3] = 1.0f;
+    hit->dvs[1] = sqrtf( sceVu0InnerProduct( hit->dv2, hit->dv2 ) );
+    sceVu0Normalize( hit->dv2, hit->dv2 );
+    sceVu0SubVector( hit->dv3, hit->vp1, hit->vp3 );
+    hit->dv3[3] = 1.0f;
+    hit->dvs[2] = sqrtf( sceVu0InnerProduct( hit->dv3, hit->dv3 ) );
+    sceVu0Normalize( hit->dv3, hit->dv3 );
+    hit->d = -1.0f * sceVu0InnerProduct( hit->nv, hit->vp1 );
 }
-#endif
 
 /*
 ================
@@ -913,22 +1000,113 @@ void ccStream::Decode_Eff()
 ccStream::Decode_Hit
 ================
 */
-#ifdef NON_MATCHING // 0014ce50 Decode_Hit__8ccStreamFv
 void ccStream::Decode_Hit()
 {
-    int j;                                   // s1
-    // int j;                                   // s3 (listed again: an inner block's local of the same name)
-    int i;                                   // sp+192
-    HIT_POLYGON *hitPolygon;                 // s2
-    HIT_OBJECT *hitObject;                   // sp+176
-    HIT_MODEL *hitModel;                     // sp+172
-    ccHitChunk *chunk;                       // sp+168
-    unsigned int vertexNum;                  // s1
-    H h[1];                                  // sp+224
-    CCSTRM_HIT s[1];                         // sp+208
-    // TODO
+    CCSTRM_HIT s[1];
+    H h[1];
+    unsigned int vertexNum;
+    ccHitChunk *chunk;
+    HIT_MODEL *hitModel;
+    HIT_OBJECT *hitObject;
+    HIT_POLYGON *hitPolygon;
+    int i;
+
+    readBuff->ReadStruct( s, sizeof( CCSTRM_HIT ) );
+    ccChunkIndex *index = GetIndex( s->myID );
+    ccChunkIndex *modelIndex = GetIndex( s->parentID );
+    if ( s->hmatNum )
+    {
+        chunk = (ccHitChunk *)ccMalloc( sizeof( ccHitChunk ) );
+        chunk->next = hitChunkRoot;
+        hitChunkRoot = chunk;
+        chunk->index = index;
+        chunk->modelIndex = modelIndex;
+        index->ccstag = 0xb00;
+        index->chunk = chunk;
+        h->v[0][3] = 0.0f;
+        h->v[1][3] = 0.0f;
+        h->v[2][3] = 0.0f;
+        h->xmin = h->ymin = h->zmin = 16777216.0f;
+        h->xmax = h->ymax = h->zmax = -16777216.0f;
+        s->totalVertexNum /= 3;
+        hitModel = (HIT_MODEL *)ccMalloc( sizeof( HIT_MODEL ) + sizeof( HIT_OBJECT )
+                                          + s->totalVertexNum * sizeof( HIT_POLYGON ) );
+        hitObject = (HIT_OBJECT *)( hitModel + 1 );
+        hitPolygon = (HIT_POLYGON *)( hitObject + 1 );
+        for ( i = 0; i < s->hmatNum; i++ )
+        {
+            vertexNum = readBuff->ReadU32();
+            h->color = readBuff->ReadU32();
+            for ( int j = 0; j < vertexNum / 3; j++ )
+            {
+                h->v[0][0] = readBuff->ReadFloat();
+                h->v[0][1] = readBuff->ReadFloat();
+                h->v[0][2] = readBuff->ReadFloat();
+                h->v[1][0] = readBuff->ReadFloat();
+                h->v[1][1] = readBuff->ReadFloat();
+                h->v[1][2] = readBuff->ReadFloat();
+                h->v[2][0] = readBuff->ReadFloat();
+                h->v[2][1] = readBuff->ReadFloat();
+                h->v[2][2] = readBuff->ReadFloat();
+                ccSetHitData( &hitPolygon[j], h->v, 3, h->color );
+                if ( h->xmin > hitPolygon[j].xmin )
+                {
+                    h->xmin = hitPolygon[j].xmin;
+                }
+                if ( h->ymin > hitPolygon[j].ymin )
+                {
+                    h->ymin = hitPolygon[j].ymin;
+                }
+                if ( h->zmin > hitPolygon[j].zmin )
+                {
+                    h->zmin = hitPolygon[j].zmin;
+                }
+                if ( h->xmax < hitPolygon[j].xmax )
+                {
+                    h->xmax = hitPolygon[j].xmax;
+                }
+                if ( h->ymax < hitPolygon[j].ymax )
+                {
+                    h->ymax = hitPolygon[j].ymax;
+                }
+                if ( h->zmax < hitPolygon[j].zmax )
+                {
+                    h->zmax = hitPolygon[j].zmax;
+                }
+            }
+            for ( int j = 0; j < vertexNum / 3; j++ )
+            {
+                h->v[0][0] = readBuff->ReadFloat();
+                h->v[0][1] = readBuff->ReadFloat();
+                h->v[0][2] = readBuff->ReadFloat();
+                h->v[1][0] = readBuff->ReadFloat();
+                h->v[1][1] = readBuff->ReadFloat();
+                h->v[1][2] = readBuff->ReadFloat();
+                h->v[2][0] = readBuff->ReadFloat();
+                h->v[2][1] = readBuff->ReadFloat();
+                h->v[2][2] = readBuff->ReadFloat();
+            }
+            hitPolygon += vertexNum / 3;
+        }
+        chunk->hitModel = hitModel;
+        hitObject->xmin = h->xmin;
+        hitObject->ymin = h->ymin;
+        hitObject->zmin = h->zmin;
+        hitObject->dummy = 0.0f;
+        hitObject->xmax = h->xmax;
+        hitObject->ymax = h->ymax;
+        hitObject->zmax = h->zmax;
+        hitObject->polygonNum = s->totalVertexNum;
+        hitModel->xmin = h->xmin;
+        hitModel->ymin = h->ymin;
+        hitModel->zmin = h->zmin;
+        hitModel->dummy = 0.0f;
+        hitModel->xmax = h->xmax;
+        hitModel->ymax = h->ymax;
+        hitModel->zmax = h->zmax;
+        hitModel->objectNum = 1;
+    }
 }
-#endif
 
 /*
 ================
