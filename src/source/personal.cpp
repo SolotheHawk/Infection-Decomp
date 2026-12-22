@@ -2561,11 +2561,7 @@ void ccAI::ChatMessageNeutral()
     int mep;
     int tep;
 
-    if ( game->inBattle )
-    {
-        return;
-    }
-    else if ( talkFlag )
+    if ( game->inBattle || manualSW )
     {
         return;
     }
