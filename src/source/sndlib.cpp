@@ -11,11 +11,17 @@
 #include "source/camera.h"
 #include "system/libccs.h"
 #include "source/calc.h"
+#include "source/evmng.h"
+#include "source/seWavTbl.h"
+#include "source/sdmng.h"
 #include "source/common.h"
 #include <math.h>
 
 // the command ccBgmPlay and ccBgmStop leave for the sound thread
 static int bgmWavCmd;
+// the voice the sound thread reads next, and its file
+static VOICE_DATA *vdRequest;
+static int voiceFile;
 
 static void ccSndStreamBGM( int );
 static int calcVel( float *pos, SETBL *se );
@@ -252,27 +258,29 @@ void ccSqPlayVol( int sqId, unsigned short vol )
     int midiport;
     int hdport;
 
-    if ( sqId < ccSnd->sqNum )
+    // the early return keeps -inline auto from expanding it, as retail does
+    if ( sqId >= ccSnd->sqNum )
     {
-        if ( sqStatus[sqId] == 1 || sqStatus[sqId] == 3 )
-        {
-            return;
-        }
-        hdport = ccSnd->sqtbl[sqId].hdPort;
-        midiport = ccSnd->sqtbl[sqId].midiPort;
-        if ( vol < 0 )
-        {
-            vol = 0;
-        }
-        if ( vol > ccSnd->sqtbl[sqId].vol )
-        {
-            vol = ccSnd->sqtbl[sqId].vol;
-        }
-        hdSynPortVol[hdport] = vol;
-        ccPortVolSet( hdport, hdSynPortVol[hdport] );
-        ccSndCmd3( midiport + 272, 0 );
-        sqStatus[sqId] = 1;
+        return;
     }
+    if ( sqStatus[sqId] == 1 || sqStatus[sqId] == 3 )
+    {
+        return;
+    }
+    hdport = ccSnd->sqtbl[sqId].hdPort;
+    midiport = ccSnd->sqtbl[sqId].midiPort;
+    if ( vol < 0 )
+    {
+        vol = 0;
+    }
+    if ( vol > ccSnd->sqtbl[sqId].vol )
+    {
+        vol = ccSnd->sqtbl[sqId].vol;
+    }
+    hdSynPortVol[hdport] = vol;
+    ccPortVolSet( hdport, hdSynPortVol[hdport] );
+    ccSndCmd3( midiport + 272, 0 );
+    sqStatus[sqId] = 1;
 }
 
 /*
@@ -303,10 +311,10 @@ ccSqFade
 */
 void ccSqFade( int sqId, unsigned short per, int t, unsigned char sw )
 {
-    int midiport;
     int hdport;
-    int endVol;
+    int midiport;
     int nowVol;
+    int endVol;
 
     if ( sqId < ccSnd->sqNum )
     {
@@ -1021,12 +1029,12 @@ void ccAllSoundOff()
 ccSoundFadeOut
 ================
 */
-#ifdef NON_MATCHING // 0017ae60 ccSoundFadeOut__Fv
 void ccSoundFadeOut()
 {
-    // TODO
+    ccSqFade( 0, 0, 8, 3 );
+    ccSqFade( 1, 0, 8, 3 );
+    ccSqFade( 2, 0, 8, 3 );
 }
-#endif
 
 /*
 ================
@@ -1211,13 +1219,32 @@ void ccSndEvRequest( int cmd, int param1, int param2, int param3 )
 ccWordsPlay
 ================
 */
-#ifdef NON_MATCHING // 0017e290 ccWordsPlay__FiP6ccChar
 int ccWordsPlay( int code, ccChar *cp )
 {
-    ccCharBaseParam *bp;                     // v0
-    // TODO
+    ccCharBaseParam *bp;
+
+    if ( eventMng->puppetShow )
+    {
+        return -1;
+    }
+    bp = cp->GetBaseParam();
+    if ( !( bp->type & 5 ) )
+    {
+        return -1;
+    }
+    if ( code >= 304 )
+    {
+        return -1;
+    }
+    ccSnd->selWordsBuf[ccSnd->skillVoiceNum].charType = bp->id;
+    ccSnd->selWordsBuf[ccSnd->skillVoiceNum].skillID = code;
+    ccSnd->skillVoiceNum++;
+    if ( ccSnd->skillVoiceNum > 3 )
+    {
+        ccSnd->skillVoiceNum = 3;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
@@ -1366,84 +1393,202 @@ void ccVoiceRequest( int id, int mesNum )
 ccCheckVoiceGrp
 ================
 */
-#ifdef NON_MATCHING // 0017fff0 ccCheckVoiceGrp__Fi
 int ccCheckVoiceGrp( int id )
 {
-    // TODO
+    switch ( id )
+    {
+    case 154:
+    case 155:
+        return -2;
+
+    case 156:
+    case 157:
+        return -3;
+
+    case 145:
+        return -4;
+
+    case 146:
+        return -5;
+
+    case 147:
+        return -6;
+
+    case 148:
+        return -7;
+
+    case 149:
+        return -8;
+
+    case 150:
+        return -9;
+
+    case 151:
+        return -10;
+
+    case 152:
+        return -11;
+
+    case 153:
+        return -12;
+
+    case 141:
+        return -13;
+
+    case 142:
+        return -14;
+
+    case 143:
+        return -15;
+
+    case 144:
+        return -16;
+
+    default:
+        return -1;
+    }
 }
-#endif
 
 /*
 ================
 ccVoicePgFood
 ================
 */
-#ifdef NON_MATCHING // 001800e0 ccVoicePgFood__Fi
 void ccVoicePgFood( int id )
 {
-    // TODO
+    if ( game->inBattle )
+    {
+        return;
+    }
+    if ( !saveData->voice )
+    {
+        vdRequest = &voiceFoodTbl[id];
+    }
+    else
+    {
+        vdRequest = &voiceFoodTblE[id];
+    }
+    if ( !vdRequest )
+    {
+        return;
+    }
+    if ( vdRequest->ofs == -1 )
+    {
+        return;
+    }
+    voiceFile = 18;
+    ccMesVoicePlay();
 }
-#endif
 
 /*
 ================
 ccPgBgmInit
 ================
 */
-#ifdef NON_MATCHING // 001801d0 ccPgBgmInit__Fv
 void ccPgBgmInit()
 {
-    // TODO
+    ccEvVoiceStop();
+    ccSqFade( 0, 0, 8, 3 );
+    ccSqFade( 1, 0, 8, 3 );
 }
-#endif
 
 /*
 ================
 ccPgBgmEnd
 ================
 */
-#ifdef NON_MATCHING // 00180360 ccPgBgmEnd__Fi
 void ccPgBgmEnd( int param )
 {
-    // TODO
+    ccBgmStop();
+    if ( param == 0 )
+    {
+        switch ( ccSnd->playtype )
+        {
+        case 0:
+            ccSqPlayVol( 0, 0 );
+            ccSqFade( 0, 256, 10, 1 );
+            break;
+
+        case 1:
+            ccSqPlayVol( 0, 0 );
+            ccSqFade( 0, 256, 10, 1 );
+            break;
+
+        case 2:
+        case 3:
+            break;
+        }
+    }
+    ccSnd->bgmChangeFlag = 0;
 }
-#endif
 
 /*
 ================
 ccSndGameOver
 ================
 */
-#ifdef NON_MATCHING // 00180580 ccSndGameOver__Fv
 void ccSndGameOver()
 {
-    // TODO
+    ccSnd->gameInterrupt();
+    ccSqFade( 0, 0, 20, 3 );
+    ccSqFade( 1, 0, 20, 3 );
+    ccSqFade( 2, 0, 20, 3 );
 }
-#endif
 
 /*
 ================
 ccSndGateHack
 ================
 */
-#ifdef NON_MATCHING // 00180780 ccSndGateHack__Fi
 void ccSndGateHack( int sw )
 {
-    // TODO
+    switch ( sw )
+    {
+    case 0:
+        ccSnd->gateHackFlag = 1;
+        ccSqFade( 0, 0, 20, 3 );
+        ccSqFade( 2, 0, 20, 3 );
+        break;
+
+    case 1:
+        ccSnd->gateHackFlag = 2;
+        break;
+
+    case 2:
+        ccSnd->gateHackFlag = 0;
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccSndGateHackCtrl
 ================
 */
-#ifdef NON_MATCHING // 00180910 ccSndGateHackCtrl__Fv
 void ccSndGateHackCtrl()
 {
-    // TODO
+    switch ( ccSnd->gateHackFlag )
+    {
+    case 0:
+        break;
+
+    case 1:
+        ccSnd->ccSceneFade();
+        break;
+
+    case 2:
+        ccSqPlayVol( 0, 0 );
+        ccSqFade( 0, 256, 20, 1 );
+        ccSqPlayVol( 2, 0 );
+        ccSqFade( 2, 256, 20, 1 );
+        ccSnd->gateHackFlag++;
+        break;
+
+    case 3:
+        ccSnd->ccSceneFade();
+        break;
+    }
 }
-#endif
 
 /*
 ================
