@@ -5,6 +5,7 @@
 #include <math.h>
 #include "source/mother.h"
 #include "system/syshelper.h"
+#include "source/skill.h"
 #include "source/merchan.h"
 #include "source/camera.h"
 #include "system/fade.h"
@@ -35,6 +36,7 @@
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
 #include "system/syshelper.h"
+#include "source/skill.h"
 #include "system/fade.h"
 #include "source/spc.h"
 #include "source/evmsg.h"
@@ -5823,17 +5825,70 @@ void ccMenuCtrl::SkillMenuT()
 ccMenuCtrl::TargetMenuT
 ================
 */
-#ifdef NON_MATCHING // 00569a00 TargetMenuT__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 00569a00 TargetMenuT__10ccMenuCtrlFv OPEN: 8 of 201 words, register/schedule: i and em swap s1 and s2
 void ccMenuCtrl::TargetMenuT()
 {
-    int i;                                   // s2
-    ccEvMsgData *em;                         // s1
-    ccChar * cmndList[8];                    // sp+288
-    ccChar *cmnd;                            // v0
-    char str[177];                           // sp+96
-    ccMenuList *mlPrev;                      // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    ccEvMsgData *em;
+    int i;
+    char str[177];
+    ccChar *cmndList[8];
+    ccChar *cmnd;
+    ccMenuList *mlPrev;
+
+    ml = &menuList[menu];
+    str[0] = 0;
+    em = ccGetEvTable( 3 );
+    ml->y = 0;
+    for ( i = 0; i < 3; i++ )
+    {
+        cmnd = ccGetPartyChar( i );
+        if ( cmnd )
+        {
+            ccKanjiStrcat( str, cmnd->GetName(), 16 );
+            cmndList[ml->y] = cmnd;
+            ml->y++;
+        }
+    }
+    menuKanji->Extract( str );
+    switch ( proccess )
+    {
+    case 0:
+        bgStatus = 3;
+        ml->disp = 6;
+        ml->select = 0;
+        cmndTargetFix = 1;
+        ccChangeCmndTarget( cmndList[ml->select] );
+        targetForbid = 0;
+        ccOpenTalk( &em[36], em[36].name, 3, 36 );
+        menuWindow->InitCursol( 1 );
+        menuWindowPr->InitCursol( 1 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        if ( waitCount++ > 10 )
+        {
+            proccess++;
+        }
+        break;
+    case 2:
+        Select( 0, 0, 0 );
+        cmndTargetFix = 1;
+        ccChangeCmndTarget( cmndList[ml->select] );
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            ccEvVoiceStop();
+            ccMsg->Close();
+            proccess++;
+        }
+        break;
+    case 3:
+        ccSkillRequest( plw.pw, cmndTarget, 150 );
+        CloseMenu();
+        panelStatus = 3;
+        break;
+    }
 }
 #endif
 
