@@ -2502,14 +2502,17 @@ void ccThunderElement::Draw()
 ccIceElement::ccIceElement
 ================
 */
-#ifdef NON_MATCHING // 004faf90 __ct__12ccIceElementFi
 ccIceElement::ccIceElement( int type )
 {
-    char * nameTbl[9];                       // sp+80
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
+    char *nameTbl[9] = { "CMP_x201a", "CMP_x201b", "CMP_x201c", "CMP_x201d", "CMP_x202a", "CMP_x202b", "CMP_x202c", "CMP_x202d", "CMP_x203a" };
+
+    if ( type < 0 || type > 8 )
+    {
+        type = abs( ccRand() ) % 8;
+    }
+    m_cmpIce = new ccClump( ccsc, nameTbl[type] );
 }
-#endif
 
 /*
 ================
@@ -2559,27 +2562,228 @@ ccRingElement::~ccRingElement()
 ccRingElement::SetModel
 ================
 */
-#ifdef NON_MATCHING // 004fb3f0 SetModel__13ccRingElementFi
 void ccRingElement::SetModel( int Mode )
 {
-    // TODO
+    switch ( Mode )
+    {
+    case 32:
+    case 161:
+        CMPSTR = "CMP_x030";
+        CLUT = "CLT_x030";
+        CLUTSTR = "CLT_x030";
+        break;
+    case 162:
+        CMPSTR = "CMP_x030";
+        CLUT = "CLT_x030";
+        CLUTSTR = "CLT_x030c1";
+        break;
+    case 163:
+        CMPSTR = "CMP_x030";
+        CLUT = "CLT_x030";
+        CLUTSTR = "CLT_x030c2";
+        break;
+    case 164:
+        CMPSTR = "CMP_x030";
+        CLUT = "CLT_x030";
+        CLUTSTR = "CLT_x030c3";
+        break;
+    case 165:
+        CMPSTR = "CMP_x030";
+        CLUT = "CLT_x030";
+        CLUTSTR = "CLT_x030c4";
+        break;
+    case 166:
+        CMPSTR = "CMP_x030";
+        CLUT = "CLT_x030";
+        CLUTSTR = "CLT_x030c5";
+        break;
+    case 167:
+        CMPSTR = "CMP_x030";
+        CLUT = "CLT_x030";
+        CLUTSTR = "CLT_x030c6";
+        break;
+    case 33:
+    case 168:
+        CMPSTR = "CMP_x031";
+        CLUT = "CLT_x031";
+        CLUTSTR = "CLT_x031";
+        break;
+    case 169:
+        CMPSTR = "CMP_x031";
+        CLUT = "CLT_x031";
+        CLUTSTR = "CLT_x031c1";
+        break;
+    case 170:
+        CMPSTR = "CMP_x031";
+        CLUT = "CLT_x031";
+        CLUTSTR = "CLT_x031c2";
+        break;
+    case 171:
+        CMPSTR = "CMP_x031";
+        CLUT = "CLT_x031";
+        CLUTSTR = "CLT_x031c3";
+        break;
+    case 172:
+        CMPSTR = "CMP_x031";
+        CLUT = "CLT_x031";
+        CLUTSTR = "CLT_x031c4";
+        break;
+    case 173:
+        CMPSTR = "CMP_x031";
+        CLUT = "CLT_x031";
+        CLUTSTR = "CLT_x031c5";
+        break;
+    case 174:
+        CMPSTR = "CMP_x031";
+        CLUT = "CLT_x031";
+        CLUTSTR = "CLT_x031c6";
+        break;
+    case 34:
+        CMPSTR = "CMP_x032";
+        break;
+    case 35:
+    case 175:
+        CMPSTR = "CMP_x033";
+        CLUT = "CLT_x033";
+        CLUTSTR = "CLT_x033";
+        break;
+    case 176:
+        CMPSTR = "CMP_x033";
+        CLUT = "CLT_x033";
+        CLUTSTR = "CLT_x033c1";
+        break;
+    case 177:
+        CMPSTR = "CMP_x033";
+        CLUT = "CLT_x033";
+        CLUTSTR = "CLT_x033c2";
+        break;
+    case 178:
+        CMPSTR = "CMP_x033";
+        CLUT = "CLT_x033";
+        CLUTSTR = "CLT_x033c3";
+        break;
+    case 179:
+        CMPSTR = "CMP_x033";
+        CLUT = "CLT_x033";
+        CLUTSTR = "CLT_x033c4";
+        break;
+    case 180:
+        CMPSTR = "CMP_x033";
+        CLUT = "CLT_x033";
+        CLUTSTR = "CLT_x033c5";
+        break;
+    case 181:
+        CMPSTR = "CMP_x033";
+        CLUT = "CLT_x033";
+        CLUTSTR = "CLT_x033c6";
+        break;
+    case 42:
+    case 190:
+        CMPSTR = "CMP_x037";
+        CLUT = "CLT_x037";
+        CLUTSTR = "CLT_x037";
+        break;
+    case 191:
+        CMPSTR = "CMP_x037";
+        CLUT = "CLT_x037";
+        CLUTSTR = "CLT_x037c1";
+        break;
+    case 192:
+        CMPSTR = "CMP_x037";
+        CLUT = "CLT_x037";
+        CLUTSTR = "CLT_x037c2";
+        break;
+    case 193:
+        CMPSTR = "CMP_x037";
+        CLUT = "CLT_x037";
+        CLUTSTR = "CLT_x037c3";
+        break;
+    case 194:
+        CMPSTR = "CMP_x037";
+        CLUT = "CLT_x037";
+        CLUTSTR = "CLT_x037c4";
+        break;
+    case 195:
+        CMPSTR = "CMP_x037";
+        CLUT = "CLT_x037";
+        CLUTSTR = "CLT_x037c5";
+        break;
+    case 196:
+        CMPSTR = "CMP_x037";
+        CLUT = "CLT_x037";
+        CLUTSTR = "CLT_x037c6";
+        break;
+    case 43:
+    case 197:
+        CMPSTR = "CMP_x038";
+        CLUT = "CLT_x003";
+        CLUTSTR = "CLT_x003";
+        break;
+    case 198:
+        CMPSTR = "CMP_x038";
+        CLUT = "CLT_x003";
+        CLUTSTR = "CLT_x003c1";
+        break;
+    case 199:
+        CMPSTR = "CMP_x038";
+        CLUT = "CLT_x003";
+        CLUTSTR = "CLT_x003c2";
+        break;
+    case 200:
+        CMPSTR = "CMP_x038";
+        CLUT = "CLT_x003";
+        CLUTSTR = "CLT_x003c3";
+        break;
+    case 201:
+        CMPSTR = "CMP_x038";
+        CLUT = "CLT_x003";
+        CLUTSTR = "CLT_x003c4";
+        break;
+    case 202:
+        CMPSTR = "CMP_x038";
+        CLUT = "CLT_x003";
+        CLUTSTR = "CLT_x003c5";
+        break;
+    case 203:
+        CMPSTR = "CMP_x038";
+        CLUT = "CLT_x003";
+        CLUTSTR = "CLT_x003c6";
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccRingElement::ccRingElement
 ================
 */
-#ifdef NON_MATCHING // 004fbbe0 __ct__13ccRingElementFPfPfPfi
 ccRingElement::ccRingElement( float *VP, float *VR, float *VS, int Mode )
 {
-    ccClutChunk *old;                        // v0
-    ccClutChunk *tempChunk;                  // s0
-    int ClutFlg;                             // v0
-    // TODO
+    ccClutChunk *old;
+    ccClutChunk *tempChunk;
+    int ClutFlg = 0; // the debug info records it; nothing reads it
+
+    EnyFlg = 0;
+    Flg = 0;
+    Transparency = 1.0f;
+    Tpoint = 0.05f;
+    CLUTSTR = 0;
+    SetModel( Mode );
+    Effccsc = ccStream::GetCCSAdrs( "particle" );
+    EffCmp = new ccClump( Effccsc, CMPSTR );
+    EffCmp->SetFogSw( 0 );
+    if ( CLUTSTR )
+    {
+        EffCmp->Duplicate( 0x2000 );
+        tempChunk = (ccClutChunk *)Effccsc->GetChunk( CLUTSTR );
+        old = (ccClutChunk *)Effccsc->GetChunk( CLUT );
+        EffCmp->ChangeClut( tempChunk, old );
+    }
+    sceVu0CopyVector( Pos, VP );
+    sceVu0CopyVector( Rot, VR );
+    sceVu0CopyVector( Scale, VS );
+    Spoint[0] = Spoint[1] = Spoint[2] = Spoint[3] = 0.5f;
 }
-#endif
 
 /*
 ================
@@ -2702,14 +2906,19 @@ void ccPlasmaBallElement::Draw()
 ccSoilUpheavalElement::ccSoilUpheavalElement
 ================
 */
-#ifdef NON_MATCHING // 004fc5a0 __ct__21ccSoilUpheavalElementFi
 ccSoilUpheavalElement::ccSoilUpheavalElement( int type )
 {
-    char * nameTbl[4];                       // sp+64
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
+    char *nameTbl[4] = { "CMP_x101a", "CMP_x101b", "CMP_x101c", "CMP_x101d" };
+
+    m_attr = 4;
+    if ( type < 0 || type > 3 )
+    {
+        type = abs( ccRand() & 3 );
+    }
+    m_rock.Init( (ccClumpChunk *)ccsc->GetChunk( nameTbl[type] ) );
+    SetFade( 0.0f, 1.0f, 8.0f );
 }
-#endif
 
 /*
 ================
@@ -2736,14 +2945,20 @@ void ccSoilUpheavalElement::Draw()
 ccTreeUpheavalElement::ccTreeUpheavalElement
 ================
 */
-#ifdef NON_MATCHING // 004fcc00 __ct__21ccTreeUpheavalElementFi
 ccTreeUpheavalElement::ccTreeUpheavalElement( int type )
 {
-    char * nameTbl[4];                       // sp+64
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
+    char *nameTbl[4] = { "CMP_x401a_1", "CMP_x401b_1", "CMP_x401c_1", "CMP_x401d_1" };
+
+    m_attr = 32;
+    if ( type < 0 || type > 3 )
+    {
+        type = abs( ccRand() & 3 );
+    }
+    m_tree.Init( (ccClumpChunk *)ccsc->GetChunk( nameTbl[type] ) );
+    SetFade( 0.0f, 1.0f, 8.0f );
+    m_scale[0] = m_scale[1] = m_scale[2] = 2.0f;
 }
-#endif
 
 /*
 ================
@@ -2998,13 +3213,17 @@ void ccEnergyGrowElement::_Entry( int n )
 ccBubbleElement::ccBubbleElement
 ================
 */
-#ifdef NON_MATCHING // 004fe960 __ct__15ccBubbleElementFv
 ccBubbleElement::ccBubbleElement()
 {
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc;
+
+    ccsc = ccStream::GetCCSAdrs( "particle" );
+    m_bubble = new ccEff( ccsc, "EFF_x006", 1 );
+    m_bubble->SetFogSw( 0 );
+    m_pat = 0;
+    SetFade( 0.0f, 1.0f, 8.0f );
+    SetScaleAnm( 0.0f, 10.0f, 8.0f );
 }
-#endif
 
 /*
 ================
