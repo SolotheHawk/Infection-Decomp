@@ -1951,14 +1951,6 @@ static inline void IncFlipFlag( ccLayer *l )
     }
 }
 
-static inline void DecFlipFlag( ccLayer *l )
-{
-    if ( --l->flipFlag < 0 )
-    {
-        l->flipFlag = 0;
-    }
-}
-
 static inline void IncLayerFlip( ccStreamDrawLayerList *list )
 {
     ccStreamDrawLayer *now;

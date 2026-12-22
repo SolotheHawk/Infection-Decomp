@@ -35,15 +35,6 @@ struct ROOM_INFO;
 struct CCSND_STR;
 struct CCSND_STR_BGM;
 
-// invented name: retail takes the layer's address before the decrement and clamps through it (it belongs to ccLayer)
-static inline void DecFlipFlag( ccLayer *l )
-{
-    if ( --l->flipFlag < 0 )
-    {
-        l->flipFlag = 0;
-    }
-}
-
 class ccGame
 {   // size 0x88
 public:

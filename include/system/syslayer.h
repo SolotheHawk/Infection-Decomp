@@ -141,4 +141,14 @@ public:
 };
 void *ccMakePacketDrawBuffTrans( unsigned int tbp0, unsigned int tbw, unsigned int tpsm, unsigned int texw, unsigned int texh, int *wpos, ccLayer *layer );
 
+// invented name: one less reason to keep a layer hidden (retail takes the layer's address before the decrement and
+// clamps through it)
+static inline void DecFlipFlag( ccLayer *l )
+{
+    if ( --l->flipFlag < 0 )
+    {
+        l->flipFlag = 0;
+    }
+}
+
 #endif // SYSLAYER_H
