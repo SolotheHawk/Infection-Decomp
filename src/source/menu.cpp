@@ -140,6 +140,17 @@ static inline ccEvMsgData *ccGetEvTable( int n )
     return evMsgTblM1[n];
 }
 
+// invented name: the cancel button, with its sound, if it was pushed
+static inline int ccPushCancel()
+{
+    if ( ccSys->pad[0].push & saveData->assignPADcancel )
+    {
+        ccSeOn( 19 );
+        return saveData->assignPADcancel;
+    }
+    return 0;
+}
+
 // invented name: the OK button, with its sound, if it was pushed
 static inline int ccPushOK()
 {
@@ -2945,16 +2956,92 @@ void ccMenuCtrl::ScreenMenuDisp()
 ccMenuCtrl::SoundMenu
 ================
 */
-#ifdef NON_MATCHING // 0053f800 SoundMenu__10ccMenuCtrlFv
 void ccMenuCtrl::SoundMenu()
 {
-    int i;                                   // v0
-    int m;                                   // a0
-    int sel;                                 // s1
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    int sel;
+    int i;
+    int m;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        exceptionDisp = 1;
+        ml->y = 4;
+        temp[0] = saveData->mainVol * 32 / 256;
+        temp[1] = saveData->bgmVol * 32 / 256;
+        temp[2] = saveData->seVol * 32 / 256;
+        temp[3] = saveData->output;
+        proccess++;
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        sel = 0;
+        m = ccSys->pad[0].repeat;
+        if ( m & PAD_LEFT )
+        {
+            i = ml->select;
+            if ( temp[i] > 0 )
+            {
+                temp[i]--;
+                if ( temp[ml->select] < 0 )
+                {
+                    temp[ml->select] = 0;
+                }
+                ccSeOn( 17 );
+                sel++;
+            }
+            else
+            {
+                temp[i] = 0;
+            }
+        }
+        else if ( m & PAD_RIGHT )
+        {
+            m = 0;
+            switch ( ml->select )
+            {
+            case 0:
+                m = 32;
+                break;
+            case 1:
+                m = 32;
+                break;
+            case 2:
+                m = 32;
+                break;
+            case 3:
+                m = 1;
+                break;
+            }
+            if ( temp[ml->select] < m )
+            {
+                temp[ml->select]++;
+                ccSeOn( 17 );
+                sel++;
+            }
+            else
+            {
+                temp[ml->select] = m;
+            }
+        }
+        i = ccPushCancel();
+        if ( i == saveData->assignPADcancel )
+        {
+            ReturnMenu();
+        }
+        if ( sel )
+        {
+            saveData->mainVol = temp[0] * 256 / 32;
+            saveData->bgmVol = temp[1] * 256 / 32;
+            saveData->seVol = temp[2] * 256 / 32;
+            saveData->output = temp[3];
+            saveData->SetSoundEnv();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -5692,14 +5779,50 @@ static void ccThGtHackMenu( ccTscb *tscb )
 ccMenuCtrl::GtHackMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00566d00 GtHackMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::GtHackMenuDisp()
 {
-    float y;                                 // sp+32
-    float x;                                 // sp+32
-    // TODO
+    float y;
+    float x;
+
+    menuKanji->kt = 0;
+    menuKanji->Extract( gtHackStr );
+    menuKanji->SetClm( 12, 0, 0, 1 );
+    SetSpriteColor( menuKanji, 7 );
+    SetSpriteAlpha( menuKanji, alpha );
+    SetSpritePos( menuKanji, 68.0f, 402.0f );
+    menuKanji->MakePacket( 0, 1 );
+    SetSpritePos( menuKanji, 180.0f, 402.0f );
+    menuKanji->MakePacket( 1, 1 );
+    SetSpritePos( menuKanji, 314.0f, 402.0f );
+    menuKanji->MakePacket( 2, 1 );
+    SetSpritePos( menuKanji, 418.0f, 402.0f );
+    menuKanji->MakePacket( 3, 1 );
+    menuWindow->SetType( 2 );
+    SetSpriteColor( menuWindow, 18 );
+    SetSpriteAlpha( menuWindow, alpha );
+    SetSpritePos( menuWindow, 32.0f, 404.0f );
+    menuWindow->MakePacket( 20, 1 );
+    SetSpritePos( menuWindow, 50.0f, 404.0f );
+    menuWindow->MakePacket( 22, 1 );
+    SetSpritePos( menuWindow, 153.0f, 395.0f );
+    menuWindow->MakePacket( 21, 1 );
+    SetSpritePos( menuWindow, 153.0f, 413.0f );
+    menuWindow->MakePacket( 23, 1 );
+    SetSpriteColor( menuWindow, 7 );
+    SetSpriteAlpha( menuWindow, alpha );
+    SetSpritePos( menuWindow, 144.0f, 404.0f );
+    menuWindow->MakePacket( 20, 1 );
+    SetSpritePos( menuWindow, 162.0f, 404.0f );
+    menuWindow->MakePacket( 22, 1 );
+    SetSpritePos( menuWindow, 41.0f, 395.0f );
+    menuWindow->MakePacket( 21, 1 );
+    SetSpritePos( menuWindow, 41.0f, 413.0f );
+    menuWindow->MakePacket( 23, 1 );
+    SetSpritePos( menuWindow, 296.0f, 402.0f );
+    menuWindow->MakePacket( 19, 1 );
+    SetSpritePos( menuWindow, 400.0f, 402.0f );
+    menuWindow->MakePacket( 16, 1 );
 }
-#endif
 
 /*
 ================
