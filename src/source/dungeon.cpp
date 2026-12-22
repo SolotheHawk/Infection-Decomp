@@ -236,19 +236,88 @@ static int ChooseRoomSize()
 FOOT::FOOT
 ================
 */
-#ifdef NON_MATCHING // 005b6840 __ct__4FOOTFiPA80_A80_8MAP_INFO
 FOOT::FOOT( int level, MAP_INFO (*RealMap)[80][80] )
 {
-    int s;                                   // v0
-    float blocksize;                         // sp+96
-    int exit;                                // v0
-    int roomsize;                            // s1
-    int door;                                // s0
-    int j;                                   // v1
-    int i;                                   // v0
-    // TODO
+    const float blocksize = 750.0f;
+    int s;
+    int exit;
+    int door;
+    int roomsize;
+    int i;
+    int j;
+
+    x = y = 40;
+    roomNumber = 0;
+    live = 1;
+    direc = 0;
+    oldDirec = 0;
+    s = fieldrand( 1000 );
+    size = ChooseRoomSize();
+    if ( volumeNum != 1 && game->server >= 2 && size == 2 )
+    {
+        if ( fieldrand( 100 ) > 30 )
+        {
+            size = 1;
+        }
+    }
+    switch ( size )
+    {
+    case 0:
+        door = 1;
+        roomsize = 4;
+        break;
+    case 1:
+        door = 3;
+        roomsize = 8;
+        break;
+    case 2:
+        door = 7;
+        roomsize = 16;
+        break;
+    }
+    x -= roomsize / 2;
+    y -= roomsize / 2;
+    pos[0] = blocksize * ( x + roomsize / 2 );
+    pos[1] = blocksize * ( y + roomsize / 2 );
+    exitNum = 1;
+    for ( i = 0; i < 4; i++ )
+    {
+        exitSize[i] = 128;
+    }
+    if ( !( direc & 2 ) )
+    {
+        direc = 2;
+        exit = ChooseRoomSize();
+        exitSize[1] = exit;
+    }
+    for ( j = y; j < y + roomsize; j++ )
+    {
+        for ( i = x; i < x + roomsize; i++ )
+        {
+            RealMap[level][i][j].here = 0;
+        }
+    }
+    if ( direc & 1 )
+    {
+        RealMap[level][x + door][y].d = 1;
+        RealMap[level][x + door + 1][y].d = 1;
+    }
+    if ( direc & 2 )
+    {
+        RealMap[level][x + door][y + roomsize - 1].d = 2;
+        RealMap[level][x + door + 1][y + roomsize - 1].d = 2;
+    }
+    if ( direc & 4 )
+    {
+        RealMap[level][x][y + door].d = 4;
+        RealMap[level][x][y + door + 1].d = 4;
+    }
+    if ( direc & 8 )
+    {
+        RealMap[level][x + roomsize - 1][y + door].d = 8;
+        RealMap[level][x + roomsize - 1][y + door + 1].d = 8;
+    }
 }
-#endif
 
 /*
 ================
@@ -273,18 +342,148 @@ FOOT::FOOT( int level, int n, int xpos, int ypos, int s, unsigned char d, MAP_IN
 FOOT::Move
 ================
 */
-#ifdef NON_MATCHING // 005b7330 Move__4FOOTFiiPA80_A80_8MAP_INFOii
-int FOOT::Move( int level, int d, MAP_INFO (*RealMap)[80][80], int flag, int  )
+int FOOT::Move( int level, int d, MAP_INFO (*RealMap)[80][80], int flag, int )
 {
-    int ofs;                                 // v0
-    int door;                                // t3
-    int loopsize;                            // t2
-    int roomsize;                            // t1
-    int j;                                   // v1
-    int i;                                   // v0
-    // TODO
+    int i;
+    int j;
+    int roomsize;
+    int loopsize;
+    int door;
+    int ofs;
+
+    if ( exitSize[d] == 128 )
+    {
+        return 0;
+    }
+    switch ( size )
+    {
+    case 0:
+        door = 1;
+        roomsize = 4;
+        break;
+    case 1:
+        door = 3;
+        roomsize = 8;
+        break;
+    case 2:
+        door = 7;
+        roomsize = 16;
+        break;
+    }
+    switch ( exitSize[d] )
+    {
+    case 0:
+        switch ( size )
+        {
+        case 0:
+            ofs = 0;
+            break;
+        case 1:
+            ofs = 2;
+            break;
+        case 2:
+            ofs = 6;
+            break;
+        }
+        loopsize = 4;
+        break;
+    case 1:
+        switch ( size )
+        {
+        case 0:
+            ofs = -2;
+            break;
+        case 1:
+            ofs = 0;
+            break;
+        case 2:
+            ofs = 4;
+            break;
+        }
+        loopsize = 8;
+        break;
+    case 2:
+        switch ( size )
+        {
+        case 0:
+            ofs = -6;
+            break;
+        case 1:
+            ofs = -4;
+            break;
+        case 2:
+            ofs = 0;
+            break;
+        }
+        loopsize = 16;
+        break;
+    }
+    switch ( d )
+    {
+    case 0:
+        nextX[d] = x + ofs;
+        nextY[d] = y - loopsize;
+        break;
+    case 1:
+        nextX[d] = x + ofs;
+        nextY[d] = y + roomsize;
+        break;
+    case 2:
+        nextX[d] = x - loopsize;
+        nextY[d] = y + ofs;
+        break;
+    case 3:
+        nextX[d] = x + roomsize;
+        nextY[d] = y + ofs;
+        break;
+    }
+    if ( nextX[d] >= 80 || nextX[d] < 0 )
+    {
+        return 0;
+    }
+    if ( nextY[d] >= 80 || nextY[d] < 0 )
+    {
+        return 0;
+    }
+    for ( j = nextY[d]; j < nextY[d] + loopsize; j++ )
+    {
+        for ( i = nextX[d]; i < nextX[d] + loopsize; i++ )
+        {
+            if ( i >= 80 || j >= 80 )
+            {
+                return 0;
+            }
+            if ( RealMap[level][i][j].here != 15 )
+            {
+                return 0;
+            }
+        }
+    }
+    if ( !flag )
+    {
+        return 1;
+    }
+    switch ( d )
+    {
+    case 0:
+        RealMap[level][x + door][y].d = 1;
+        RealMap[level][x + door + 1][y].d = 1;
+        break;
+    case 1:
+        RealMap[level][x + door][y + roomsize - 1].d = 2;
+        RealMap[level][x + door + 1][y + roomsize - 1].d = 2;
+        break;
+    case 2:
+        RealMap[level][x][y + door].d = 4;
+        RealMap[level][x][y + door + 1].d = 4;
+        break;
+    case 3:
+        RealMap[level][x + roomsize - 1][y + door].d = 8;
+        RealMap[level][x + roomsize - 1][y + door + 1].d = 8;
+        break;
+    }
+    return 1;
 }
-#endif
 
 /*
 ================
@@ -530,15 +729,72 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
 DUNGEON::MakeRealMap
 ================
 */
-#ifdef NON_MATCHING // 005be020 MakeRealMap__7DUNGEONFv
+#ifdef NON_MATCHING // 005be020 MakeRealMap__7DUNGEONFv OPEN: 73 of 459 words, register/schedule: retail keeps roomsize in t0, door in a3 and the inner index in t2; ours differ
 void DUNGEON::MakeRealMap()
 {
-    int roomsize;                            // t0
-    int door;                                // a3
-    int k;                                   // v0
-    int j;                                   // a1
-    int i;                                   // a2
-    // TODO
+    int i;
+    int door;
+    int roomsize;
+    int j;
+    int k;
+
+    for ( i = 0; i < 150; i++ )
+    {
+        if ( roomdata[i].floor != level )
+        {
+            continue;
+        }
+        switch ( roomdata[i].size )
+        {
+        case 0:
+            door = 1;
+            roomsize = 4;
+            break;
+        case 1:
+            door = 3;
+            roomsize = 8;
+            break;
+        case 2:
+            door = 7;
+            roomsize = 16;
+            break;
+        }
+        for ( j = 0; j < roomsize; j++ )
+        {
+            for ( k = 0; k < roomsize; k++ )
+            {
+                realmap[level][j + roomdata[i].x][k + roomdata[i].y].here = roomdata[i].index;
+            }
+        }
+        if ( roomdata[i].dirc & 1 )
+        {
+            realmap[level][roomdata[i].x + door][roomdata[i].y].d = 1;
+            realmap[level][roomdata[i].x + door + 1][roomdata[i].y].d = 1;
+            realmap[level][roomdata[i].x + door][roomdata[i].y].next = roomdata[i].next0;
+            realmap[level][roomdata[i].x + door + 1][roomdata[i].y].next = roomdata[i].next0;
+        }
+        if ( roomdata[i].dirc & 2 )
+        {
+            realmap[level][roomdata[i].x + door][roomdata[i].y + roomsize - 1].d = 2;
+            realmap[level][roomdata[i].x + door + 1][roomdata[i].y + roomsize - 1].d = 2;
+            realmap[level][roomdata[i].x + door][roomdata[i].y + roomsize - 1].next = roomdata[i].next1;
+            realmap[level][roomdata[i].x + door + 1][roomdata[i].y + roomsize - 1].next = roomdata[i].next1;
+        }
+        if ( roomdata[i].dirc & 4 )
+        {
+            realmap[level][roomdata[i].x][roomdata[i].y + door].d = 4;
+            realmap[level][roomdata[i].x][roomdata[i].y + door + 1].d = 4;
+            realmap[level][roomdata[i].x][roomdata[i].y + door].next = roomdata[i].next2;
+            realmap[level][roomdata[i].x][roomdata[i].y + door + 1].next = roomdata[i].next2;
+        }
+        if ( roomdata[i].dirc & 8 )
+        {
+            realmap[level][roomdata[i].x + roomsize - 1][roomdata[i].y + door].d = 8;
+            realmap[level][roomdata[i].x + roomsize - 1][roomdata[i].y + door + 1].d = 8;
+            realmap[level][roomdata[i].x + roomsize - 1][roomdata[i].y + door].next = roomdata[i].next3;
+            realmap[level][roomdata[i].x + roomsize - 1][roomdata[i].y + door + 1].next = roomdata[i].next3;
+        }
+    }
 }
 #endif
 
