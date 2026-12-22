@@ -55,7 +55,7 @@ void WORLD::DrawKeyObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
             circleX = MapCellPos( xpos, 79 - fobj2[i]->mx );
             circleY = MapCellPos( ypos, fobj2[i]->my );
             minimap->SetPosInt( circleX - subx - KeyIconTBL[fieldType][fobj2[i]->idx].ofsx, circleY - suby - KeyIconTBL[fieldType][fobj2[i]->idx].ofsy );
-            SetSpriteCenter( minimap, 0.0f, 0.0f );
+            minimap->SetCenter( 0.0f, 0.0f );
             minimap->MakePacket( 0, 1 );
         }
         else if ( fobj2[i]->type == 2 )
@@ -66,7 +66,7 @@ void WORLD::DrawKeyObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
             circleX = MapCellPos( xpos, 79 - fobj2[i]->mx );
             circleY = MapCellPos( ypos, fobj2[i]->my );
             minimap->SetPosInt( circleX - subx - SubIconTBL[fieldType][fobj2[i]->idx].ofsx, circleY - suby - SubIconTBL[fieldType][fobj2[i]->idx].ofsy );
-            SetSpriteCenter( minimap, 0.0f, 0.0f );
+            minimap->SetCenter( 0.0f, 0.0f );
             minimap->MakePacket( 0, 1 );
         }
     }
@@ -98,20 +98,19 @@ void WORLD::DrawSubObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
                     circleX = MapCellPos( xpos, 79 - fobj[i][j]->mx );
                     circleY = MapCellPos( ypos, fobj[i][j]->my );
                     minimap->SetPosInt( circleX - subx - BaseIconTBL[fieldType][fobj[i][j]->idx].ofsx, circleY - suby - BaseIconTBL[fieldType][fobj[i][j]->idx].ofsy );
-                    SetSpriteCenter( minimap, 0.0f, 0.0f );
+                    minimap->SetCenter( 0.0f, 0.0f );
                     minimap->MakePacket( 0, 1 );
                 }
                 else if ( fobj[i][j]->type == 4 )
                 {
                     SetSpriteTexel( minimap, TreeIconTBL[fieldType][fobj[i][j]->idx].x, TreeIconTBL[fieldType][fobj[i][j]->idx].y );
                     SetSpriteSize( minimap, TreeIconTBL[fieldType][fobj[i][j]->idx].w, TreeIconTBL[fieldType][fobj[i][j]->idx].h );
-                    SetSpriteCenter( minimap, TreeIconTBL[fieldType][fobj[i][j]->idx].ofsx,
-                                     TreeIconTBL[fieldType][fobj[i][j]->idx].ofsy );
+                    minimap->SetCenter( TreeIconTBL[fieldType][fobj[i][j]->idx].ofsx, TreeIconTBL[fieldType][fobj[i][j]->idx].ofsy );
                     minimap->SetAlpha( 64.0f * rate );
                     circleX = MapCellPos( xpos, 79 - fobj[i][j]->mx );
                     circleY = MapCellPos( ypos, fobj[i][j]->my );
                     minimap->SetPosInt( circleX - subx - TreeIconTBL[fieldType][fobj[i][j]->idx].ofsx, circleY - suby - TreeIconTBL[fieldType][fobj[i][j]->idx].ofsy );
-                    SetSpriteCenter( minimap, 0.0f, 0.0f );
+                    minimap->SetCenter( 0.0f, 0.0f );
                     minimap->MakePacket( 0, 1 );
                 }
             }
@@ -154,7 +153,7 @@ void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
         for ( i = 0; i < 9; i++ )
         {
             minimap->SetPosInt( ( circleX = x + ( subx - 80 ) ) - 9 + posofs[i * 2], ( circleY = y + suby ) - 9 + posofs[i * 2 + 1] );
-            SetSpriteCenter( minimap, 0.0f, 0.0f );
+            minimap->SetCenter( 0.0f, 0.0f );
             minimap->MakePacket( 0, 1 );
         }
     }
@@ -163,7 +162,7 @@ void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
         circleX = MapCellPos( xpos, 79 - fobj2[water]->mx );
         circleY = MapCellPos( ypos, fobj2[water]->my );
         minimap->SetPosInt( circleX - subx - 9, circleY - suby - 9 );
-        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        minimap->SetCenter( 0.0f, 0.0f );
         minimap->MakePacket( 0, 1 );
     }
 }
@@ -210,7 +209,7 @@ void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
             for ( i = 0; i < 9; i++ )
             {
                 minimap->SetPosInt( x + subx - 1 + posofs[i * 2], y + suby - 1 + posofs[i * 2 + 1] );
-                SetSpriteCenter( minimap, 0.0f, 0.0f );
+                minimap->SetCenter( 0.0f, 0.0f );
                 if ( temp->destFlag )
                 {
                     if ( temp->alpha )
@@ -232,7 +231,7 @@ void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
             circleX = MapCellPos( xpos, 79 - temp->entParam.x );
             circleY = MapCellPos( ypos, temp->entParam.y );
             minimap->SetPosInt( circleX - subx - 8, circleY - suby - 8 );
-            SetSpriteCenter( minimap, 0.0f, 0.0f );
+            minimap->SetCenter( 0.0f, 0.0f );
             if ( temp->destFlag )
             {
                 if ( temp->alpha )
@@ -287,13 +286,13 @@ void WORLD::DrawDungeonOnMiniMap( int subx, int suby, int *xpos, int *ypos )
             SetSpriteTexel( minimap, FP_DUNGEON.x, FP_DUNGEON.y );
             SetSpriteSize( minimap, FP_DUNGEON.w, FP_DUNGEON.h );
             minimap->SetPosInt( ( circleX = x + ( subx - 80 ) ) - 9 + posofs[i * 2], ( circleY = y + suby ) - 9 + posofs[i * 2 + 1] );
-            SetSpriteCenter( minimap, 0.0f, 0.0f );
+            minimap->SetCenter( 0.0f, 0.0f );
             minimap->SetAlpha( 128 );
             minimap->MakePacket( 0, 1 );
             SetSpriteTexel( minimap, 81, 65 );
             SetSpriteSize( minimap, 12, 15 );
             minimap->SetPosInt( circleX - 6 + posofs[i * 2], circleY - 17 + posofs[i * 2 + 1] );
-            SetSpriteCenter( minimap, 0.0f, 0.0f );
+            minimap->SetCenter( 0.0f, 0.0f );
             minimap->MakePacket( 0, 1 );
         }
     }
@@ -302,13 +301,13 @@ void WORLD::DrawDungeonOnMiniMap( int subx, int suby, int *xpos, int *ypos )
         circleX = MapCellPos( xpos, 79 - dx[0] );
         circleY = MapCellPos( ypos, dy[0] );
         minimap->SetPosInt( circleX - subx - FP_DUNGEON.ofsx, circleY - suby - FP_DUNGEON.ofsy );
-        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        minimap->SetCenter( 0.0f, 0.0f );
         minimap->SetAlpha( 128 );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 81, 65 );
         SetSpriteSize( minimap, 12, 15 );
         minimap->SetPosInt( circleX - subx - FP_DUNGEON.ofsx + 3, circleY - suby - FP_DUNGEON.ofsy - 8 );
-        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        minimap->SetCenter( 0.0f, 0.0f );
         minimap->SetAlpha( 128 );
         minimap->MakePacket( 0, 1 );
     }
@@ -338,63 +337,63 @@ void WORLD::DrawHeightOnMiniMap( int subx, int suby, int *xpos, int *ypos, float
         minimap->SetDrawSize( 160.0f, 160.0f );
         minimap->SetSrcSize( 80, 80 );
         minimap->SetPosInt( subx - 80, suby );
-        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        minimap->SetCenter( 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
         minimap->SetDrawSize( 160.0f, 160.0f );
         minimap->SetSrcSize( 80, 80 );
         minimap->SetPosInt( subx - 240, suby );
-        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        minimap->SetCenter( 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
         minimap->SetDrawSize( 160.0f, 160.0f );
         minimap->SetSrcSize( 80, 80 );
         minimap->SetPosInt( subx + 80, suby );
-        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        minimap->SetCenter( 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
         minimap->SetDrawSize( 160.0f, 160.0f );
         minimap->SetSrcSize( 80, 80 );
         minimap->SetPosInt( subx - 80, suby - 160 );
-        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        minimap->SetCenter( 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
         minimap->SetDrawSize( 160.0f, 160.0f );
         minimap->SetSrcSize( 80, 80 );
         minimap->SetPosInt( subx - 80, suby + 160 );
-        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        minimap->SetCenter( 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
         minimap->SetDrawSize( 160.0f, 160.0f );
         minimap->SetSrcSize( 80, 80 );
         minimap->SetPosInt( subx - 240, suby - 160 );
-        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        minimap->SetCenter( 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
         minimap->SetDrawSize( 160.0f, 160.0f );
         minimap->SetSrcSize( 80, 80 );
         minimap->SetPosInt( subx + 80, suby - 160 );
-        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        minimap->SetCenter( 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
         minimap->SetDrawSize( 160.0f, 160.0f );
         minimap->SetSrcSize( 80, 80 );
         minimap->SetPosInt( subx - 240, suby + 160 );
-        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        minimap->SetCenter( 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 0, 0 );
         minimap->SetDrawSize( 160.0f, 160.0f );
         minimap->SetSrcSize( 80, 80 );
         minimap->SetPosInt( subx + 80, suby + 160 );
-        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        minimap->SetCenter( 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
     }
@@ -404,7 +403,7 @@ void WORLD::DrawHeightOnMiniMap( int subx, int suby, int *xpos, int *ypos, float
         minimap->SetDrawSize( 160.0f, 160.0f );
         minimap->SetSrcSize( 40, 40 );
         minimap->SetPosInt( xpos[0] - subx, ypos[0] - suby );
-        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        minimap->SetCenter( 0.0f, 0.0f );
         minimap->SetAlpha( 112.0f * rate );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 40, 0 );
@@ -538,7 +537,7 @@ void WORLD::DrawMiniMap()
     minimap2->SetDrawSize( 16.0f, 16.0f );
     minimap2->SetPos( 80.0f, 80.0f );
     SetSpriteRot( minimap2, direc[2] );
-    SetSpriteCenter( minimap2, -8.0f, -4.0f );
+    minimap2->SetCenter( -8.0f, -4.0f );
     minimap2->SetAlpha( alpha );
     minimap2->ctrl |= 0x40;
     minimap2->MakePacketS( 0, 1 );
@@ -547,7 +546,7 @@ void WORLD::DrawMiniMap()
     minimap->SetDrawSize( 160.0f, 160.0f );
     minimap->SetSrcSize( 160, 160 );
     minimap->SetPos( 0.0f, 0.0f );
-    SetSpriteCenter( minimap, 0.0f, 0.0f );
+    minimap->SetCenter( 0.0f, 0.0f );
     minimap->SetAlpha( 112 );
     minimap->MakePacket( 0, 1 );
     minimap2->SendPacketS();
@@ -1993,7 +1992,7 @@ void WORLD::DrawEffect()
                 eff2d->SetDrawSize( 512.0f, 512.0f );
                 eff2d->SetSrcSize( 128, 128 );
                 eff2d->SetPosInt( smoke2d[i].x, smoke2d[i].y );
-                SetSpriteCenter( eff2d, 0.0f, 0.0f );
+                eff2d->SetCenter( 0.0f, 0.0f );
                 eff2d->SetAlpha( 96 );
                 eff2d->MakePacket( 0, 1 );
                 smoke2d[i].x += smoke2d[i].speedX;

@@ -495,7 +495,7 @@ void ROOTTOWN02::DrawMap()
         map[0]->SetSrcSize( 140, 160 );
         SetSpriteTexel( map[0], 0, cy + addy );
         map[0]->SetPos( 0.0f, 0.0f );
-        SetSpriteCenter( map[0], 0.0f, 0.0f );
+        map[0]->SetCenter( 0.0f, 0.0f );
         map[0]->SetAlpha( 128 );
         map[0]->MakePacket( 0, 1 );
         SetSpriteTexel( map[2], 0, 0 );
@@ -503,12 +503,12 @@ void ROOTTOWN02::DrawMap()
         map[2]->SetSrcSize( 16, 16 );
         map[2]->SetPos( 340.0f + x + 68.0f, 36.0f + 80.0f + y - 14.0f );
         SetSpriteRot( map[2], direc[2] );
-        SetSpriteCenter( map[2], -8.0f, -10.0f );
+        map[2]->SetCenter( -8.0f, -10.0f );
         map[2]->SetAlpha( alpha );
         map[2]->MakePacketS( 0, 1 );
         px = (int)( 340.0f + x + 68.0f );
         py = (int)( 36.0f + 80.0f + y - 14.0f );
-        SetSpriteCenter( map[1], 0.0f, 0.0f );
+        map[1]->SetCenter( 0.0f, 0.0f );
         for ( i = 0; i < sizeof( RT02ICONPOS ) / sizeof( RT02ICONPOS[0] ); i++ )
         {
             if ( cy + addy < RT02ICONPOS[i].y )
@@ -627,7 +627,7 @@ void ROOTTOWN02::DrawMap()
         map[0]->SetSrcSize( 24, 140 );
         map[0]->SetPos( 71.0f, 12.0f );
         SetSpriteRot( map[0], -1.5707964f );
-        SetSpriteCenter( map[0], -12.0f, -70.0f );
+        map[0]->SetCenter( -12.0f, -70.0f );
         if ( cy + addy < 10 )
         {
             coveralpha = ( cy + addy ) * 128 / 10;
@@ -639,7 +639,7 @@ void ROOTTOWN02::DrawMap()
         map[0]->SetSrcSize( 24, 140 );
         map[0]->SetPos( 71.0f, 148.0f );
         SetSpriteRot( map[0], 1.5707964f );
-        SetSpriteCenter( map[0], -12.0f, -70.0f );
+        map[0]->SetCenter( -12.0f, -70.0f );
         coveralpha = 128;
         if ( addy > 38 )
         {

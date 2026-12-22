@@ -5310,7 +5310,7 @@ void DUNGEON::DrawMap()
         sceVu0CopyVector( d, plw.pw->dirc );
         temp = g_entCtrl->mcHead;
         map1->rot = 0.0f;
-        SetSpriteCenter( map1, 0.0f, 0.0f );
+        map1->SetCenter( 0.0f, 0.0f );
         SetSpriteUV( map1, 3824, 1 );
         map1->SetSrcSize( 4, 4 );
         map1->SetDrawSize( 4.0f, 4.0f );
@@ -5341,7 +5341,7 @@ void DUNGEON::DrawMap()
         }
         temp = g_entCtrl->gimHead;
         map1->rot = 0.0f;
-        SetSpriteCenter( map1, 0.0f, 0.0f );
+        map1->SetCenter( 0.0f, 0.0f );
         SetSpriteUV( map1, 3888, 1 );
         map1->SetSrcSize( 4, 4 );
         map1->SetDrawSize( 4.0f, 4.0f );
@@ -5398,7 +5398,7 @@ void DUNGEON::DrawMap()
             map1->SetDrawSize( 14.0f, 10.0f );
             map1->SetPosInt( x * 2 - sx, y * 2 - sy );
             map1->rot = 0.0f;
-            SetSpriteCenter( map1, -6.0f, -5.0f );
+            map1->SetCenter( -6.0f, -5.0f );
             map1->SetAlpha( alpha );
             if ( type != 8 && type != 9 )
             {
@@ -5415,7 +5415,7 @@ void DUNGEON::DrawMap()
             map1->SetDrawSize( 29.0f, 10.0f );
             map1->SetPosInt( x * 2 - sx, y * 2 - sy );
             map1->rot = 0.0f;
-            SetSpriteCenter( map1, -15.0f, -5.0f );
+            map1->SetCenter( -15.0f, -5.0f );
             map1->SetAlpha( alpha );
             map1->MakePacket( 0, 1 );
         }
@@ -5430,7 +5430,7 @@ void DUNGEON::DrawMap()
                     x = 200 - x;
                     y = (int)( temp->entParam.pos[1] / 300.0f );
                     map1->rot = 0.0f;
-                    SetSpriteCenter( map1, 0.0f, 0.0f );
+                    map1->SetCenter( 0.0f, 0.0f );
                     SetSpriteUV( map1, 3600, 70 );
                     map1->SetSrcSize( 18, 18 );
                     map1->SetDrawSize( 18.0f, 18.0f );
@@ -5446,7 +5446,7 @@ void DUNGEON::DrawMap()
         map3->SetDrawSize( 16.0f, 16.0f );
         map3->SetPos( 80.0f, 80.0f );
         map3->rot = d[2];
-        SetSpriteCenter( map3, -8.0f, -4.0f );
+        map3->SetCenter( -8.0f, -4.0f );
         map3->SetAlpha( alpha );
         map3->ctrl |= 0x40;
         map3->MakePacketS( 0, 1 );

@@ -186,14 +186,6 @@ static inline void SetSpriteRot( ccSprite *s, float rot )
     s->rot = rot;
 }
 
-// invented name: the centre a sprite turns about, in the family of sprite.h's SetSprite* (retail loads the sprite
-// once for the two stores, in the root towns' map drawing)
-static inline void SetSpriteCenter( ccSprite *s, float x, float y )
-{
-    s->cx = x;
-    s->cy = y;
-}
-
 static inline void SetSpriteTransp( ccSprite *s, float t )
 {
     s->transp = t;
