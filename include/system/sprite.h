@@ -167,12 +167,6 @@ static inline void SetSpriteDrawSize( ccSprite *s, float w, float h )
     s->sy = h;
 }
 
-static inline void SetSpriteDrawSizeInt( ccSprite *s, int w, int h )
-{
-    s->sx = w;
-    s->sy = h;
-}
-
 static inline void SetSpriteSrcSize( ccSprite *s, int w, int h )
 {
     s->su = w;
