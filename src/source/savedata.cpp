@@ -436,7 +436,6 @@ void SaveData_control::DrawCur()
 SaveData_control::TimeAlphaCurDraw
 ================
 */
-#ifdef NON_MATCHING // 004101b0 TimeAlphaCurDraw__16SaveData_controlFiii OPEN: 9 of 158 words, register: a0 for a2 before the float to int conversion (exact with a config/helper-regs.tsv row)
 void SaveData_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
 {
     int TmpAlpha;
@@ -501,7 +500,6 @@ void SaveData_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
     mask->SendPacket();
     mask->SetAlpha( 128 );
 }
-#endif
 
 /*
 ================

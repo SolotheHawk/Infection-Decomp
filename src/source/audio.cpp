@@ -667,7 +667,6 @@ void Audio_control::ChangeWeve()
 Audio_control::TimeAlphaCurDraw
 ================
 */
-#ifdef NON_MATCHING // 00407470 TimeAlphaCurDraw__13Audio_controlFiii OPEN: 4 of 133 words, register: a0 for a2 before fptosi, the helpers' register record (exact with a config/helper-regs.tsv row)
 void Audio_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
 {
     int Sw;
@@ -709,7 +708,6 @@ void Audio_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
     mask->SendPacket();
     mask->SetAlpha( 128 );
 }
-#endif
 
 /*
 ================

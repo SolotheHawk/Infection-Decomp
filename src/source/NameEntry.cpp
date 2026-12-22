@@ -1522,7 +1522,6 @@ void NameEntry_Control::KanjiDraw()
 NameEntry_Control::DrawCur
 ================
 */
-#ifdef NON_MATCHING // 00418860 DrawCur__17NameEntry_ControlFv OPEN: 2 of 61 words, register: a0 for a2 before fptosi (exact with a config/helper-regs.tsv row)
 void NameEntry_Control::DrawCur()
 {
     if ( m_WinAct == 1 )
@@ -1543,7 +1542,6 @@ void NameEntry_Control::DrawCur()
         }
     }
 }
-#endif
 
 /*
 ================
