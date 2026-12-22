@@ -10,6 +10,7 @@
 #include "system/sysview.h"
 #include "system/syspcm.h"
 #include "string.h"
+#include "math.h"
 
 /*
 ================
@@ -1231,15 +1232,71 @@ void ccStream::DecodeF_Obj()
 ccStream::DecodeF_Camera
 ================
 */
-#ifdef NON_MATCHING // 0014ece0 DecodeF_Camera__8ccStreamFv
+#ifdef NON_MATCHING // 0014ece0 DecodeF_Camera__8ccStreamFv OPEN: 5 of 132 words, schedule: retail stores cptr before it sets up the first vector copy
 void ccStream::DecodeF_Camera()
 {
-    float rot[4];                            // sp+80
-    float pos[4];                            // sp+64
-    unsigned int flag;                       // s0
-    unsigned int myID;                       // s1
-    ccCam *cam;                              // v0
-    // TODO
+    float pos[4];
+    float rot[4];
+    unsigned int flag;
+    unsigned int myID;
+    ccCam *cam;
+
+    myID = readBuff->ReadU32();
+    flag = readBuff->ReadU32();
+    cam = (ccCam *)GetAnmSubst( myID );
+    if ( cam )
+    {
+        if ( !( flag & 1 ) )
+        {
+            if ( !( flag & 2 ) )
+            {
+                pos[0] = readBuff->ReadFloat();
+            }
+            if ( !( flag & 4 ) )
+            {
+                pos[1] = readBuff->ReadFloat();
+            }
+            if ( !( flag & 8 ) )
+            {
+                pos[2] = readBuff->ReadFloat();
+            }
+            if ( !( flag & 0x10 ) )
+            {
+                rot[0] = 3.14159265f * readBuff->ReadFloat() / 180.0f;
+            }
+            if ( !( flag & 0x20 ) )
+            {
+                rot[1] = 3.14159265f * readBuff->ReadFloat() / 180.0f;
+            }
+            if ( !( flag & 0x40 ) )
+            {
+                rot[2] = 3.14159265f * readBuff->ReadFloat() / 180.0f;
+            }
+            if ( !( flag & 0x80 ) )
+            {
+                rot[3] = readBuff->ReadFloat();
+            }
+            if ( !( flag & 0x100 ) )
+            {
+                cam->viewRange = readBuff->ReadFloat();
+            }
+            cam->SetMatrix_PosRotXYZ( pos, rot );
+            cptr = cam;
+            sceVu0CopyVector( camPos, pos );
+            sceVu0CopyVector( camRot, rot );
+        }
+    }
+    else
+    {
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+    }
 }
 #endif
 
@@ -1317,47 +1374,211 @@ void ccStream::DecodeF_DistantLight()
     }
 }
 
+// invented name: the fall-off of a direct light, with its square (as ccOmniLight::SetFarDownEnd)
+static inline void ccSetDirectFallOff( ccDirectLight *light, float fallOff )
+{
+    light->fallOff = fallOff;
+    light->fallOff2 = fallOff * fallOff;
+}
+
 /*
 ================
 ccStream::DecodeF_DirectLight
 ================
 */
-#ifdef NON_MATCHING // 0014f130 DecodeF_DirectLight__8ccStreamFv
 void ccStream::DecodeF_DirectLight()
 {
-    ccDirectLight *light;                    // v0
-    S s[1];                                  // sp+160
-    // TODO
+    ccDirectLight *light;
+    struct S
+    {
+        unsigned int myID;
+        unsigned int flag;
+        sceVu0FVECTOR trans;
+        sceVu0FVECTOR rot;
+        unsigned int color;
+        float intensity;
+        float farDownStart;
+        float farDownEnd;
+        float hotSpot;
+        float fallOff;
+    };
+
+    S s[1];
+
+    s->myID = readBuff->ReadU32();
+    s->flag = readBuff->ReadU32();
+    light = (ccDirectLight *)GetAnmSubst( s->myID );
+    if ( light )
+    {
+        s->trans[0] = readBuff->ReadFloat();
+        s->trans[1] = readBuff->ReadFloat();
+        s->trans[2] = readBuff->ReadFloat();
+        s->trans[3] = 1.0f;
+        s->rot[0] = 3.14159265f * readBuff->ReadFloat() / 180.0f;
+        s->rot[1] = 3.14159265f * readBuff->ReadFloat() / 180.0f;
+        s->rot[2] = 3.14159265f * readBuff->ReadFloat() / 180.0f;
+        s->color = readBuff->ReadU32();
+        s->intensity = readBuff->ReadFloat();
+        s->hotSpot = readBuff->ReadFloat();
+        s->fallOff = readBuff->ReadFloat();
+        s->farDownStart = readBuff->ReadFloat();
+        s->farDownEnd = readBuff->ReadFloat();
+        ccSetColor( light->color, s->color, 1.0f );
+        light->intensity = s->intensity;
+        light->SetMatrix_PosRotZYX( s->trans, s->rot );
+        light->farDownStart = s->farDownStart;
+        light->farDownEnd = s->farDownEnd;
+        light->hotSpot = s->hotSpot;
+        ccSetDirectFallOff( light, s->fallOff );
+    }
+    else
+    {
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadU32();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+    }
 }
-#endif
+
+// invented names: the angles of a spot light's cone, each with its tangent
+static inline void ccSetSpotHotSpot( ccSpotLight *light, float hotSpot )
+{
+    light->hotSpot = hotSpot;
+    light->hotSpotTan = tanf( hotSpot );
+}
+
+static inline void ccSetSpotFallOff( ccSpotLight *light, float fallOff )
+{
+    light->fallOff = fallOff;
+    light->fallOffTan = tanf( fallOff );
+}
 
 /*
 ================
 ccStream::DecodeF_SpotLight
 ================
 */
-#ifdef NON_MATCHING // 0014f3b0 DecodeF_SpotLight__8ccStreamFv
 void ccStream::DecodeF_SpotLight()
 {
-    ccSpotLight *light;                      // v0
-    S s[1];                                  // sp+160
-    // TODO
+    ccSpotLight *light;
+    struct S
+    {
+        unsigned int myID;
+        unsigned int flag;
+        sceVu0FVECTOR trans;
+        sceVu0FVECTOR rot;
+        unsigned int color;
+        float intensity;
+        float farDownStart;
+        float farDownEnd;
+        float hotSpot;
+        float fallOff;
+    };
+
+    S s[1];
+
+    s->myID = readBuff->ReadU32();
+    s->flag = readBuff->ReadU32();
+    light = (ccSpotLight *)GetAnmSubst( s->myID );
+    if ( light )
+    {
+        s->trans[0] = readBuff->ReadFloat();
+        s->trans[1] = readBuff->ReadFloat();
+        s->trans[2] = readBuff->ReadFloat();
+        s->trans[3] = 1.0f;
+        s->rot[0] = 3.14159265f * readBuff->ReadFloat() / 180.0f;
+        s->rot[1] = 3.14159265f * readBuff->ReadFloat() / 180.0f;
+        s->rot[2] = 3.14159265f * readBuff->ReadFloat() / 180.0f;
+        s->color = readBuff->ReadU32();
+        s->intensity = readBuff->ReadFloat();
+        s->hotSpot = 3.14159265f * readBuff->ReadFloat() / 180.0f / 2.0f;
+        s->fallOff = 3.14159265f * readBuff->ReadFloat() / 180.0f / 2.0f;
+        s->farDownStart = readBuff->ReadFloat();
+        s->farDownEnd = readBuff->ReadFloat();
+        light->SetMatrix_PosRotZYX( s->trans, s->rot );
+        ccSetColor( light->color, s->color, 1.0f );
+        light->intensity = s->intensity;
+        ccSetSpotHotSpot( light, s->hotSpot );
+        ccSetSpotFallOff( light, s->fallOff );
+        light->farDownStart = s->farDownStart;
+        light->farDownEnd = s->farDownEnd;
+    }
+    else
+    {
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadU32();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+    }
 }
-#endif
 
 /*
 ================
 ccStream::DecodeF_OmniLight
 ================
 */
-#ifdef NON_MATCHING // 0014f6a0 DecodeF_OmniLight__8ccStreamFv
 void ccStream::DecodeF_OmniLight()
 {
-    ccOmniLight *light;                      // v0
-    S s[1];                                  // sp+112
-    // TODO
+    ccOmniLight *light;
+    struct S
+    {
+        unsigned int myID;
+        unsigned int flag;
+        sceVu0FVECTOR trans;
+        unsigned int color;
+        float intensity;
+        float farDownStart;
+        float farDownEnd;
+    };
+
+    S s[1];
+
+    s->myID = readBuff->ReadU32();
+    s->flag = readBuff->ReadU32();
+    light = (ccOmniLight *)GetAnmSubst( s->myID );
+    if ( light )
+    {
+        s->trans[0] = readBuff->ReadFloat();
+        s->trans[1] = readBuff->ReadFloat();
+        s->trans[2] = readBuff->ReadFloat();
+        s->trans[3] = 1.0f;
+        s->color = readBuff->ReadU32();
+        s->intensity = readBuff->ReadFloat();
+        s->farDownStart = readBuff->ReadFloat();
+        s->farDownEnd = readBuff->ReadFloat();
+        light->SetTransMatrix( s->trans );
+        light->SetColor( s->color, 1.0f );
+        light->intensity = s->intensity;
+        light->farDownStart = s->farDownStart;
+        light->SetFarDownEnd( s->farDownEnd );
+    }
+    else
+    {
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadU32();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+        readBuff->ReadFloat();
+    }
 }
-#endif
 
 /*
 ================
