@@ -2,7 +2,8 @@
 
 A matching decompilation of **.hack//Infection Part 1** (PlayStation 2, NTSC-U, `SLUS_202.67`, CyberConnect2 /
 Bandai, 2002): C++ source that the original compiler turns back into the retail game's code byte for byte,
-function by function, written to read like the source the original team wrote.
+function by function, written to read like the source the original team wrote. The build uses that compiler with one
+documented [patch](#the-patched-compiler).
 
 This repository holds no game data. To build or check anything you need your own copy of the game.
 
@@ -105,8 +106,8 @@ so it only ever contains code that matches; for those functions the gate falls b
 ## What counts as matched
 
 Byte-exact is necessary but not enough. A function counts only when it also passes the code rules: no fake code
-that steers the compiler, no assembly beyond the original's own (below), one declaration per type and global, real vtables. Its locals must also
-agree with retail's debug info. The compiler records every local of every scope, so a local the source invents
+that steers the compiler, no assembly beyond the original's own (below), one declaration per type and global, real
+vtables. Its locals must also agree with retail's debug info. The compiler records every local of every scope, so a local the source invents
 is caught mechanically. Functions that are byte-exact but fail one of these are `MATCH-PENDING`: kept, reported,
 not counted.
 
@@ -121,16 +122,19 @@ Two project rulings shape that:
 
 ### The patched compiler
 
-The build doesn't run the retail compiler as it came. It runs a copy that `tools/src/mwpatch.c` patches, because two
-pieces of the original's state were left over from whatever it had compiled before, and no source decides them:
+The build doesn't run the original compiler as it came. It runs a copy that `tools/src/mwpatch.c` patches, because two
+pieces of the compiler's state can be left over from whatever it compiled before, which no surviving source shows:
 - **An uninitialized byte** on float constants, which changes the order they load in. The patched copy clears it, except
   for the constants `config/uninit/` lists.
 - **A record of the registers its runtime helpers use**, never cleared between functions or files. The units in
   `config/helper-regs.tsv` are compiled as if an earlier file had already set it.
 
-A row is allowed only when it is the function's whole remaining difference, and the source stays ordinary. The patched
-copy passes `pin_check.sh` like the original.
+The first table takes a row only when it settles the function's whole remaining difference; a unit enters the second only
+when that makes a function exact, or nearly, and breaks none. The source stays ordinary either way. The patched copy
+passes `pin_check.sh` like the original.
 <!-- figures:begin rest -->
+Today 95 matches rest on the first table, 12 on the second and four on the provisional ruling under
+[Open questions](#open-questions); `tools/scripts/report` prints all three.
 <!-- figures:end rest -->
 
 ## Open questions
@@ -140,8 +144,11 @@ copy passes `pin_check.sh` like the original.
   of its 49 merged inline copies unscheduled, but nothing shows the original source had the pragma. They are counted
   for now, marked `PROVISIONAL-PRAGMA` at the code; without them the count is 4 lower.
 <!-- figures:begin parked -->
-- **Parked work.** 251 functions are parked: 27 byte-exact but `MATCH-PENDING`, 219 written walls and 5 not yet
-  written (four in `libcc3d.cpp`, one in `field.cpp`). `tools/scripts/walls` lists each with its class and reason.
+- **Parked work.** 251 functions are parked: 27 byte-exact but `MATCH-PENDING`, 219 written but not yet matching and
+  5 not yet written (four in `libcc3d.cpp`, one in `field.cpp`). `tools/scripts/walls` lists each with its class and reason.
+- **Order and registers.** In 118 of the 219 written ones the calls, branches and size already agree with retail; only
+  instruction order or register choice differs. Two causes are known: an inline helper of the original that isn't
+  restored yet, and compiler state left over from earlier functions (above). The rest are open.
 - **Unwritten units.** 51 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
 <!-- figures:end parked -->
 
