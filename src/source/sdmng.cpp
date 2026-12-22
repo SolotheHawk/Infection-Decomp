@@ -3405,7 +3405,7 @@ void ccSaveData::AddTradeCount( int charType, int id )
 ccSaveData::AddLvErosion
 ================
 */
-#ifdef NON_MATCHING // 001787a0 AddLvErosion__10ccSaveDataFif OPEN: 47 words, register/size: retail copies n to t1 before the table init and sign-extends fptosi's result
+#ifdef NON_MATCHING // 001787a0 AddLvErosion__10ccSaveDataFif OPEN: 12 of 50 words, register/schedule: retail adds the product as a short (dsll32/dsra32) and works out n + 5 on its own, as an inline helper taking both would; the shapes tried are longer
 void ccSaveData::AddLvErosion( int n, float f )
 {
     int erosionTbl[16] =

@@ -132,11 +132,6 @@ void ccView::SetLayerCenter( float _fcx, float _fcy )
 ccView::SetFrame
 ================
 */
-// MATCH-PENDING note: the 64-bit scissor build is byte-exact except one OR operand order and a2/a0 for ccSys.
-// An inline helper taking the four converted edges (a | b << 16 | c << 32 | d << 48) fixes the OR order
-// (13 words left); the a2/a0 temporaries remain: retail keeps a0 and a1 out of every temporary here,
-// as if both were still live (an inline boundary or signature not yet found). Permuter: no state below 70.
-#ifdef NON_MATCHING // 00104ae0 SetFrame__6ccViewFffffffff OPEN: 14 of 216 words, register only: ccSys in a2 (this build a0)
 void ccView::SetFrame( float x, float y, float w, float h, float cx, float cy, float ax, float ay )
 {
     float xs;
@@ -156,10 +151,8 @@ void ccView::SetFrame( float x, float y, float w, float h, float cx, float cy, f
     y *= ys;
     h *= ys;
     cy *= ys;
-    *(unsigned long *)&scissor = (unsigned long)( 0.5f + x )
-        | ( (unsigned long)( 0.5f + x + w ) - 1 ) << 16
-        | (unsigned long)( 0.5f + y ) << 32
-        | ( (unsigned long)( 0.5f + y + h ) - 1 ) << 48;
+    *(unsigned long *)&scissor = ccGsScissor( (unsigned long)( 0.5f + x ), (unsigned long)( 0.5f + x + w ) - 1,
+        (unsigned long)( 0.5f + y ), (unsigned long)( 0.5f + y + h ) - 1 );
     x += 2048.0f - (float)( ccSys->screenW / 2 );
     y += 2048.0f - (float)( ccSys->screenH / 2 );
     scx = x + cx;
@@ -170,7 +163,6 @@ void ccView::SetFrame( float x, float y, float w, float h, float cx, float cy, f
     bboxClipMax[1] = (float)(unsigned int)( 0.5f + ( y + h ) );
     SetAspect( ax, ay );
 }
-#endif
 
 /*
 ================

@@ -625,7 +625,7 @@ void ccFellow::Influence()
 ccFellow::Action
 ================
 */
-#ifdef NON_MATCHING // 0041c670 Action__8ccFellowFv OPEN: 1679 of 1753 words, register/schedule: three extra-move sites (first ccCheckTarget arg via v0, ccGetSkillParam arg via v1, SetActNum(2) via v1) shift every later word; retail also keeps a0/a1 free of temps where mine uses them
+#ifdef NON_MATCHING // 0041c670 Action__8ccFellowFv OPEN: 10 of 1753 words, register only: in case 12 retail keeps actCnt in v0, waitTime in v1 and endTime in a0 (v1, a0 and a1 here)
 void ccFellow::Action()
 {
     int st;
@@ -1152,7 +1152,14 @@ void ccFellow::Action()
         else if ( actCnt > endTime )
         {
             anmFlag = 1;
-            t = ghostFlag ? 0.5f : 1.0f;
+            if ( ghostFlag )
+            {
+                t = 0.5f;
+            }
+            else
+            {
+                t = 1.0f;
+            }
         }
         else if ( actCnt > startTime )
         {

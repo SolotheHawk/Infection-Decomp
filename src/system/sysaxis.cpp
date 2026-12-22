@@ -10,9 +10,6 @@
 EigenVector
 ================
 */
-// parked: register residue only (the constant 3 and the index temporaries get
-// t0/a3/a2 in retail, a2/a1/a0 here); same calls, same CFG
-#ifdef NON_MATCHING // 00105be0 EigenVector__FPfPfPA4_f OPEN: 15 of 135 words, register only: retail keeps the divisor 3 in t0 (this build a2)
 int EigenVector( float *t, float *v0, float (*m)[4] )
 {
     float me[4][4];
@@ -56,7 +53,6 @@ int EigenVector( float *t, float *v0, float (*m)[4] )
     }
     return 1;
 }
-#endif
 
 /*
 ================

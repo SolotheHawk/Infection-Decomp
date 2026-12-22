@@ -729,7 +729,6 @@ void kyviaCore::StartInit()
 kyviaCore::ActionStart
 ================
 */
-#ifdef NON_MATCHING // 004df0d0 ActionStart__9kyviaCoreFv OPEN: 19 of 301 words, register/schedule: the pauseFlag blocks and the KyviaLV load take t0/a3/a2 and a2 in retail, a2/a1/a0 and a0 here
 void kyviaCore::ActionStart()
 {
     float OffSet[4];
@@ -807,14 +806,12 @@ void kyviaCore::ActionStart()
         break;
     }
 }
-#endif
 
 /*
 ================
 kyviaCore::ActionStart_K
 ================
 */
-#ifdef NON_MATCHING // 004df590 ActionStart_K__9kyviaCoreFv OPEN: 6 of 188 words, register/schedule: the switch selector is in a2 in retail, a0 here
 void kyviaCore::ActionStart_K()
 {
     ccEntryCmnd( this );
@@ -866,7 +863,6 @@ void kyviaCore::ActionStart_K()
         break;
     }
 }
-#endif
 
 /*
 ================

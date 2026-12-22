@@ -12,7 +12,6 @@
 waterUVModifi
 ================
 */
-#ifdef NON_MATCHING // 00502330 waterUVModifi__FP5ccObj OPEN: 7 of 166 words, register only: retail takes a2/a3 for the screen-offset constants and the second stData index where this build takes a0/a1
 void waterUVModifi( ccObj *obj )
 {
     struct S
@@ -71,14 +70,12 @@ void waterUVModifi( ccObj *obj )
         ccSys->spadAdrs = (unsigned int)s;
     }
 }
-#endif
 
 /*
 ================
 waterUVModifi2
 ================
 */
-#ifdef NON_MATCHING // 005025d0 waterUVModifi2__FP5ccObjPff OPEN: 7 of 195 words, register only: retail takes a2/a3 for the screen-offset constants and the second stData index where this build takes a1/a2
 int waterUVModifi2( ccObj *obj, float *camPos, float clp )
 {
     struct S
@@ -148,5 +145,4 @@ int waterUVModifi2( ccObj *obj, float *camPos, float clp )
     ccSys->spadAdrs = (unsigned int)s;
     return 1;
 }
-#endif
 

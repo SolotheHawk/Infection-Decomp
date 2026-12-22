@@ -27,6 +27,13 @@ class ccView;
          "vmaddw.xyzw $vf9, $vf7, $vf8w \n vftoi0.xyzw $vf9, $vf9 \n sqc2 $vf9, 0(%0)" \
          : : "r"( o ), "r"( m ), "r"( v ) )
 
+// invented name: the GS SCISSOR register's value, inclusive window edges (SetFrame's OR order is an inline
+// function's; the same expression as a macro differs)
+static inline unsigned long ccGsScissor( unsigned long x0, unsigned long x1, unsigned long y0, unsigned long y1 )
+{
+    return x0 | x1 << 16 | y0 << 32 | y1 << 48;
+}
+
 class ccView
 {   // size 0x280
 public:

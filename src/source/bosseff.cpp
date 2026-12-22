@@ -862,7 +862,6 @@ ccBossEffIceMissile::ccBossEffIceMissile( float (*vec)[4], int ModelFlg, int (*f
 ccBossEffIceMissile::Draw
 ================
 */
-#ifdef NON_MATCHING // 00462d00 Draw__19ccBossEffIceMissileFv OPEN: 4 of 434 words, register/schedule: the clamp loop counter no lives in a0 where retail keeps it in a2
 void ccBossEffIceMissile::Draw()
 {
     float PosP[4];
@@ -1009,7 +1008,6 @@ void ccBossEffIceMissile::Draw()
         t += 0.005f;
     }
 }
-#endif
 
 /*
 ================

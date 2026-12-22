@@ -116,7 +116,6 @@ unsigned int hsv2rgb( unsigned int col )
 ccFractionalRgba
 ================
 */
-#ifdef NON_MATCHING // 00437dd0 ccFractionalRgba__FUiUif OPEN: 5 of 185 words, register/schedule: a1 is in $a2 in retail, $a0 here
 unsigned int ccFractionalRgba( unsigned int c0, unsigned int c1, float per )
 {
     int r0;
@@ -240,7 +239,6 @@ unsigned int ccFractionalRgba( unsigned int c0, unsigned int c1, float per )
     ret = r | ( ( g << 8 ) | ( ( a << 24 ) | ( b << 16 ) ) );
     return ret;
 }
-#endif
 
 /*
 ================
@@ -493,7 +491,6 @@ void ccPrimPacket::sendPacket( int sw )
 ccPrimPart::setAlphaPart
 ================
 */
-#ifdef NON_MATCHING // 004389c0 setAlphaPart__10ccPrimPartFf OPEN: 7 of 61 words, register/schedule: ai is in $a2 in retail, $a0 here
 void ccPrimPart::setAlphaPart( float rate )
 {
     ccPrimVert *lv;
@@ -527,7 +524,6 @@ void ccPrimPart::setAlphaPart( float rate )
         lv->color |= ai << 24;
     }
 }
-#endif
 
 /*
 ================

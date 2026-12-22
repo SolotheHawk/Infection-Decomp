@@ -316,7 +316,6 @@ void Acces_control::WallList()
 Acces_control::TimeAlphaCurDraw
 ================
 */
-#ifdef NON_MATCHING // 00404860 TimeAlphaCurDraw__13Acces_controlFiii OPEN: 4 of 133 words, register/schedule: retail holds tp1 in a2, ours in a0 (no declaration order changes it)
 void Acces_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
 {
     int Sw;
@@ -358,7 +357,6 @@ void Acces_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
     mask->SendPacket();
     SetSpriteAlpha( mask, 128 );
 }
-#endif
 
 /*
 ================
