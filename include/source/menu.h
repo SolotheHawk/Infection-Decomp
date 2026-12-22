@@ -147,6 +147,9 @@ public:
     // constant)
     void Forbid() { forbid = 1; }
     void SetFountainCamera();
+    // invented name: goes back to the menu that opened this one (defined in
+    // menu.cpp)
+    void ReturnMenu();
     void StrwinMenuDisp();
     void EquipmentMenuDisp();
     void PartyMenuT();

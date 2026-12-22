@@ -19,6 +19,9 @@
 #include "system/syslayer.h"
 #include "system/system.h"
 #include "source/party.h"
+#include "source/world_man.h"
+#include "source/sndlib.h"
+#include "source/gamectrl.h"
 
 static ccFileList flGtHackMenu = { 5, "XDHHACK.CCS" };
 static ccFileList flContMenu = { 5, "XCONTROL.CCS" };
@@ -48,6 +51,23 @@ static char *menuFaceCcsList[38] =
 static ccMenuList menuList[89];
 
 static char **ccCheckMenuFaceName( int num );
+
+// invented name: the value under a list's cursor (retail forms the list's
+// address once)
+static inline short ccGetMenuData( ccMenuList *l )
+{
+    return l->data[l->select];
+}
+
+inline void ccMenuCtrl::ReturnMenu()
+{
+    menuNext = menuList[menu].prev;
+    menuStatus = 3;
+    proccess = 0;
+    waitCount = 0;
+    menuWindow->InitCursol( 1 );
+    menuWindowPr->InitCursol( 1 );
+}
 
 /*
 ================
@@ -393,24 +413,55 @@ void ccMenuCtrl::StillOn()
 ccMenuCtrl::OpenMenu
 ================
 */
-#ifdef NON_MATCHING // 00525b40 OpenMenu__10ccMenuCtrlFi
 void ccMenuCtrl::OpenMenu( int t )
 {
-    // TODO
+    openReqNum = -1;
+    menuNext = t;
+    menu = t;
+    menuList[menu].prev = -1;
+    menuStatus = 1;
+    panelStatus = 3;
+    proccess = 0;
+    waitCount = 0;
+    reverseHead = 0;
+    exceptionDisp = 0;
+    if ( mode == 0 && still == 0 )
+    {
+        ccSleepAllThread();
+        StillOn();
+    }
+    if ( t != 75 && t != 78 && t != 80 && t != 83 && t != 84 && t != 85 )
+    {
+        ccSeOn( 16 );
+    }
+    menuWindow->InitCursol( 0 );
+    menuWindowPr->InitCursol( 0 );
 }
-#endif
 
 /*
 ================
 ccMenuCtrl::OpenMenuNWD
 ================
 */
-#ifdef NON_MATCHING // 00525ce0 OpenMenuNWD__10ccMenuCtrlFi
 void ccMenuCtrl::OpenMenuNWD( int t )
 {
-    // TODO
+    openReqNum = -1;
+    menuNext = t;
+    menu = t;
+    menuList[menu].prev = -1;
+    panelStatus = 3;
+    proccess = 0;
+    waitCount = 0;
+    reverseHead = 0;
+    exceptionDisp = 0;
+    if ( mode == 0 && still == 0 )
+    {
+        ccSleepAllThread();
+        StillOn();
+    }
+    menuWindow->InitCursol( 0 );
+    menuWindowPr->InitCursol( 0 );
 }
-#endif
 
 /*
 ================
@@ -467,13 +518,36 @@ void ccMenuCtrl::CloseMenuDisp()
 ccMenuCtrl::ChangeMenu
 ================
 */
-#ifdef NON_MATCHING // 00525f60 ChangeMenu__10ccMenuCtrlFv
 void ccMenuCtrl::ChangeMenu()
 {
-    int ev;                                  // v0
-    // TODO
+    int ev;
+
+    menuNext = ccGetMenuData( &menuList[menu] );
+    ev = -1;
+    switch ( menuNext )
+    {
+    case 10:
+        ev = 14;
+        break;
+    }
+    if ( eventMng->CheckOperate( ev, 0 ) )
+    {
+        if ( menuNext != -1 )
+        {
+            menuList[menuNext].prev = menu;
+            proccess = 0;
+            waitCount = 0;
+        }
+        menuStatus = 3;
+        firstTime = 0;
+    }
+    else
+    {
+        CloseMenu();
+    }
+    menuWindow->InitCursol( 1 );
+    menuWindowPr->InitCursol( 1 );
 }
-#endif
 
 /*
 ================
@@ -1214,12 +1288,19 @@ void ccMenuCtrl::DataDrainMenu()
 ccMenuCtrl::DataDrainSubMenu
 ================
 */
-#ifdef NON_MATCHING // 00535210 DataDrainSubMenu__10ccMenuCtrlFv
 void ccMenuCtrl::DataDrainSubMenu()
 {
-    // TODO
+    if ( drainItemCnt )
+    {
+        drainItemCnt--;
+        itemNum = drainItem[drainItemCnt];
+        ChangeMenu( 29 );
+    }
+    else
+    {
+        CloseMenu();
+    }
 }
-#endif
 
 /*
 ================
@@ -2899,14 +2980,47 @@ void ccMenuCtrl::GtNewMenu()
 ccGetGtNewColor
 ================
 */
-#ifdef NON_MATCHING // 0055f310 ccGetGtNewColor__Fiiiiiii
 static int ccGetGtNewColor( int w0, int w1, int w2, int x0, int x1, int x2, int n )
 {
-    int i;                                   // v1
-    int col[3];                              // sp
-    // TODO
+    int i;
+    int col[3] = { 2, 4, 17 };
+
+    i = 0;
+    switch ( n )
+    {
+    case 0:
+        if ( x1 != 255 && w0 < w1 )
+        {
+            i++;
+        }
+        if ( x2 != 255 && w0 < w2 )
+        {
+            i++;
+        }
+        break;
+    case 1:
+        if ( x0 != 255 && w1 < w0 )
+        {
+            i++;
+        }
+        if ( x2 != 255 && w1 < w2 )
+        {
+            i++;
+        }
+        break;
+    case 2:
+        if ( x0 != 255 && w2 < w0 )
+        {
+            i++;
+        }
+        if ( x1 != 255 && w2 < w1 )
+        {
+            i++;
+        }
+        break;
+    }
+    return col[i];
 }
-#endif
 
 /*
 ================
@@ -3334,12 +3448,36 @@ void ccMenuCtrl::ItemBoxMenuT()
 ccMenuCtrl::TransFieldMenu
 ================
 */
-#ifdef NON_MATCHING // 0056a640 TransFieldMenu__10ccMenuCtrlFv
 void ccMenuCtrl::TransFieldMenu()
 {
-    // TODO
+    switch ( proccess )
+    {
+    case 0:
+        menuStatus = 3;
+        bgStatus = 3;
+        if ( still == 1 )
+        {
+            ccWakeAllThread();
+            Disp();
+            ccBreathThread( 1 );
+            StillOff();
+        }
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        if ( waitCount++ > 120 )
+        {
+            waitCount = 120;
+            if ( !checkPartyAnnihilation() && !compulsionGameOver )
+            {
+                CloseMenu();
+                worldman->GoField();
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -3356,12 +3494,26 @@ void ccOpenGameOverMenu()
 ccMenuCtrl::AreaInfoMenu
 ================
 */
-#ifdef NON_MATCHING // 0056a7f0 AreaInfoMenu__10ccMenuCtrlFv
 void ccMenuCtrl::AreaInfoMenu()
 {
-    // TODO
+    switch ( proccess )
+    {
+    case 0:
+        exceptionDisp = 4;
+        temp[0] = worldman->A;
+        temp[1] = worldman->B;
+        temp[2] = worldman->C;
+        proccess++;
+        break;
+    case 1:
+        if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            ccSeOn( 19 );
+            ReturnMenu();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
