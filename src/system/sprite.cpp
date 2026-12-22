@@ -274,7 +274,7 @@ void ccSprite::SetPrim( int m, int t )
 ccSprite::SendPacket
 ================
 */
-#ifdef NON_MATCHING // 0015abb0 SendPacket__8ccSpriteFv
+#ifdef NON_MATCHING // 0015abb0 SendPacket__8ccSpriteFv OPEN: 12 of 179 words, register: after SetTag retail holds the reloaded packet in a0 and &useGrp->dtag0 in v1, ours in v1 and a0
 void ccSprite::SendPacket()
 {
     ccDma *p;
@@ -357,15 +357,15 @@ void ccSprite::MakePacket( int code, int t )
 ccSprite::MakePacketStr
 ================
 */
-#ifdef NON_MATCHING // 0015aed0 MakePacketStr__8ccSpriteFPci
+#ifdef NON_MATCHING // 0015aed0 MakePacketStr__8ccSpriteFPci OPEN: 176 of 1145 words, register: l and p take s1 and s3 the other way round; needs system/sprite.cpp in config/helper-regs.tsv (70 words with it)
 void ccSprite::MakePacketStr( char *str, int t )
 {
     int i;
     int nl;
     unsigned long a;
-    S *s;
     ccDma *p;
     ccLayer *l;
+    S *s;
 
     if ( flipFlag )
     {
@@ -443,35 +443,43 @@ void ccSprite::MakePacketStr( char *str, int t )
         s->bvf[1][0] = dx;
     }
 
-    a = (unsigned long)( (float)GetSpriteAlpha( color[0][1] ) * transp );
+    a = ( color[0][1] >> 32 ) & 0xff;
+    a = (unsigned long)( (float)a * transp );
     s->trgba01.ul64[0] = color[0][0];
     s->trgba01.ul64[1] = ( color[0][1] & 0xff ) | ( a << 32 );
     if ( ctrl & 4 )
     {
-        a = (unsigned long)( (float)GetSpriteAlpha( color[1][1] ) * transp );
+        a = ( color[1][1] >> 32 ) & 0xff;
+        a = (unsigned long)( (float)a * transp );
         s->trgba02.ul64[0] = color[1][0];
         s->trgba02.ul64[1] = ( color[1][1] & 0xff ) | ( a << 32 );
-        a = (unsigned long)( (float)GetSpriteAlpha( color[2][1] ) * transp );
+        a = ( color[2][1] >> 32 ) & 0xff;
+        a = (unsigned long)( (float)a * transp );
         s->trgba03.ul64[0] = color[2][0];
         s->trgba03.ul64[1] = ( color[2][1] & 0xff ) | ( a << 32 );
-        a = (unsigned long)( (float)GetSpriteAlpha( color[3][1] ) * transp );
+        a = ( color[3][1] >> 32 ) & 0xff;
+        a = (unsigned long)( (float)a * transp );
         s->trgba04.ul64[0] = color[3][0];
         s->trgba04.ul64[1] = ( color[3][1] & 0xff ) | ( a << 32 );
     }
     if ( ctrl & 0x10 )
     {
-        a = (unsigned long)( (float)GetSpriteAlpha( color[0][1] ) * transp );
+        a = ( color[0][1] >> 32 ) & 0xff;
+        a = (unsigned long)( (float)a * transp );
         s->srgba01.ul64[0] = 0x1000000010;
         s->srgba01.ul64[1] = ( a << 32 ) | 0x10;
         if ( ctrl & 4 )
         {
-            a = (unsigned long)( (float)GetSpriteAlpha( color[1][1] ) * transp );
+            a = ( color[1][1] >> 32 ) & 0xff;
+            a = (unsigned long)( (float)a * transp );
             s->srgba02.ul64[0] = 0x1000000010;
             s->srgba02.ul64[1] = ( a << 32 ) | 0x10;
-            a = (unsigned long)( (float)GetSpriteAlpha( color[2][1] ) * transp );
+            a = ( color[2][1] >> 32 ) & 0xff;
+            a = (unsigned long)( (float)a * transp );
             s->srgba03.ul64[0] = 0x1000000010;
             s->srgba03.ul64[1] = ( a << 32 ) | 0x10;
-            a = (unsigned long)( (float)GetSpriteAlpha( color[3][1] ) * transp );
+            a = ( color[3][1] >> 32 ) & 0xff;
+            a = (unsigned long)( (float)a * transp );
             s->srgba04.ul64[0] = 0x1000000010;
             s->srgba04.ul64[1] = ( a << 32 ) | 0x10;
         }
@@ -893,7 +901,7 @@ void ccSprite::Trans()
 ccSprite::SetTex
 ================
 */
-#ifdef NON_MATCHING // 0015c2f0 SetTex__8ccSpriteFPcPci
+#ifdef NON_MATCHING // 0015c2f0 SetTex__8ccSpriteFPcPci OPEN: 30 of 110 words, register and load order in the inlined TEX0 helper
 void ccSprite::SetTex( char *ccs, char *chunk, int tr )
 {
     ccClutChunk *cc;
@@ -982,7 +990,7 @@ void ccMask::SendPacketS()
 ccMask::MakePacketS
 ================
 */
-#ifdef NON_MATCHING // 0015c690 MakePacketS__6ccMaskFii
+#ifdef NON_MATCHING // 0015c690 MakePacketS__6ccMaskFii OPEN: 9 of 156 words, register: needs system/sprite.cpp in config/helper-regs.tsv (5 words with it)
 void ccMask::MakePacketS( int code, int t )
 {
     msp->CopyTex( this );
@@ -992,7 +1000,7 @@ void ccMask::MakePacketS( int code, int t )
     SetSpriteDrawSize( msp, sx, sy );
     SetSpritePos( msp, dx, dy );
     SetSpriteRGB( msp, GetSpriteRGBA( this ) );
-    SetSpriteAlpha( msp, GetSpriteAlpha( color[0][1] ) );
+    SetSpriteAlpha( msp, GetSpriteAlpha( this ) );
     SetSpriteTransp( msp, transp );
     SetSpriteRot( msp, rot );
     SetSpriteCenter( msp, cx, cy );

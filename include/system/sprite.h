@@ -174,16 +174,16 @@ static inline void SetSpriteLayer( ccSprite *s, ccLayer *l )
 }
 
 // invented names: the first vertex colour as one packed colour (0xAABBGGRR, ccMask hands it to its second
-// sprite), and the alpha of a vertex's second colour word
+// sprite), and its alpha
 static inline unsigned long GetSpriteRGBA( ccSprite *s )
 {
     return ( s->color[0][0] & 0xff ) | ( ( s->color[0][0] & 0xff00000000 ) >> 24 )
         | ( ( s->color[0][1] & 0xff ) << 16 ) | ( ( s->color[0][1] & 0xff00000000 ) >> 8 );
 }
 
-static inline unsigned long GetSpriteAlpha( unsigned long col )
+static inline int GetSpriteAlpha( ccSprite *s )
 {
-    return ( col >> 32 ) & 0xff;
+    return ( s->color[0][1] >> 32 ) & 0xff;
 }
 
 // invented name: the source corner in texels with its width mode
