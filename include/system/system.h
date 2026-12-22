@@ -1005,4 +1005,16 @@ inline void ccSetBGColor( ccSystem *sys, unsigned int color )
         (unsigned long)( sys->bgColor | 0x80000000 ) | ( (unsigned long)0x3f800000 << 32 );
 }
 
+// invented name: takes a 16-byte-rounded block off the scratchpad stack (retail rounds the size at run time); the
+// caller puts ccSys->spadAdrs back when it is done
+static inline void *ccSpadAlloc( unsigned int size )
+{
+    unsigned int top;
+
+    size = ( size + 15 ) & ~15;
+    top = ccSys->spadAdrs;
+    ccSys->spadAdrs = top + size;
+    return (void *)top;
+}
+
 #endif // SYSTEM_H

@@ -217,18 +217,6 @@ static inline void ccSetScreenPos( ccSaveData *save, int x, int y )
     save->screenY = y;
 }
 
-// invented name: takes a 16-byte-rounded block off the scratchpad stack (retail
-// rounds the size at run time; enesub.cpp and hit.cpp hold the same)
-static inline void *ccSpadAlloc( unsigned int size )
-{
-    unsigned int top;
-
-    size = ( size + 15 ) & ~15;
-    top = ccSys->spadAdrs;
-    ccSys->spadAdrs = top + size;
-    return (void *)top;
-}
-
 // invented name: one more symbol, up to 10000
 static inline void ccCountSymbol( ccSaveData *save )
 {

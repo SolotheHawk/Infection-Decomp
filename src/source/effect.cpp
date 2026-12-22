@@ -73,17 +73,6 @@ public:
     sceVu0FVECTOR tPos;
 };
 
-// invented name: takes a 16-byte-rounded block off the scratchpad stack (retail rounds the size at run time)
-static inline void *ccSpadAlloc( unsigned int size )
-{
-    unsigned int top;
-
-    size = ( size + 15 ) & ~15;
-    top = ccSys->spadAdrs;
-    ccSys->spadAdrs = top + size;
-    return (void *)top;
-}
-
 // invented name: sets a sprite's clut (retail inlines it in effHitMarkStr; it takes the clut first)
 static inline void SetEffClut( ccEff *e, ccClutChunk *c )
 {

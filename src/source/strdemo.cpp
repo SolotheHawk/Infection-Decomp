@@ -290,18 +290,6 @@ inline BossSkillName::BossSkillName( int no )
     }
 }
 
-// invented name: takes size bytes, rounded up to a quadword, off the
-// scratchpad stack
-static inline void *ccSpadAlloc( unsigned int size )
-{
-    void *p;
-
-    size = ( size + 15 ) & ~15;
-    p = (void *)ccSys->spadAdrs;
-    ccSys->spadAdrs += size;
-    return p;
-}
-
 // invented name: a random value from 0 up to max
 static inline float ccRandMax( float max )
 {

@@ -1145,22 +1145,6 @@ void ccEnemyEffDust( float *lpos, int num, float scale )
 
 /*
 ================
-ccSpadAlloc
-================
-*/
-// invented name: takes a 16-byte-rounded block off the scratchpad stack (retail rounds the size at run time)
-static inline void *ccSpadAlloc( unsigned int size )
-{
-    unsigned int top;
-
-    size = ( size + 15 ) & ~15;
-    top = ccSys->spadAdrs;
-    ccSys->spadAdrs = top + size;
-    return (void *)top;
-}
-
-/*
-================
 ccEnemyEffDust
 ================
 */

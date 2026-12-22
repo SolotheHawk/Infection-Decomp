@@ -429,21 +429,6 @@ inline ccBltGrpChunk::ccBltGrpChunk( ccChunkIndex *index )
 
 /*
 ================
-ccSpadAlloc
-================
-*/
-// invented name: takes size bytes off the scratch-pad stack (ccSpadFree gives them back)
-inline void *ccSpadAlloc( unsigned int size )
-{
-    void *p;
-
-    p = (void *)ccSys->spadAdrs;
-    ccSys->spadAdrs += size;
-    return p;
-}
-
-/*
-================
 ccSpadFree
 ================
 */

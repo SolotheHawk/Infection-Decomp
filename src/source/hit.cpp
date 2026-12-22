@@ -11,23 +11,6 @@
 
 /*
 ================
-ccSpadAlloc
-================
-*/
-// invented name: takes size bytes, rounded up to a quadword, off the scratch-pad stack (the caller gives them
-// back)
-inline void *ccSpadAlloc( int size )
-{
-    void *p;
-
-    size = ( size + 15 ) & ~15;
-    p = (void *)ccSys->spadAdrs;
-    ccSys->spadAdrs += size;
-    return p;
-}
-
-/*
-================
 initHitCheck
 ================
 */
