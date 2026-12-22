@@ -1191,13 +1191,55 @@ ccAI::SearchDebuffUnusedEnemy
 ================
 */
 #ifdef NON_MATCHING // 00587550 SearchDebuffUnusedEnemy__4ccAIFi
-ccChar *ccAI::SearchDebuffUnusedEnemy( int sid )
+ccChar *ccAI::SearchDebuffUnusedEnemy( int skill )
 {
-    float zOfst;                             // sp+96
-    ccChar *ret;                             // s0
-    ccChar *cmnd;                            // v0
-    S *s;                                    // v0
-    // TODO
+    float zOfst = 0.8f;
+    ccChar *ret;
+    ccChar *cmnd;
+    S *s;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    ret = 0;
+    sceVu0CopyVector( s->posP0, bodyPtr->posP );
+    sceVu0CopyVector( s->posW0, bodyPtr->pos );
+    s->posW0[2] += zOfst * bodyPtr->GetBaseParam()->height;
+    s->distm = -1.0f;
+    if ( cmndEneRoot )
+    {
+        for ( cmnd = cmndEneRoot; cmnd; cmnd = cmnd->cmndLink )
+        {
+            if ( cmnd->condition.dead < 2 )
+            {
+                if ( game->area == 2 )
+                {
+                    sceVu0CopyVector( s->posWS, s->posW0 );
+                    sceVu0CopyVector( s->posW1, cmnd->pos );
+                    s->posW1[2] += zOfst * bodyPtr->GetBaseParam()->height;
+                    if ( ccHitCheckLM( s->posWS, s->posW1, 8 ) != -1.0f )
+                    {
+                        continue;
+                    }
+                }
+                if ( CheckTargetConditionBySkill( cmnd, skill ) )
+                {
+                    continue;
+                }
+                sceVu0CopyVector( s->posP1, cmnd->posP );
+                sceVu0SubVector( s->posP1, s->posP1, s->posP0 );
+                s->posP1[2] = 0.0f;
+                s->posP1[3] = 1.0f;
+                s->dist = sqrtf( sceVu0InnerProduct( s->posP1, s->posP1 ) );
+                if ( s->dist < param->cautionRange && ( s->distm >= s->dist || s->distm < 0.0f ) )
+                {
+                    ret = cmnd;
+                    s->distm = s->dist;
+                }
+            }
+        }
+    }
+    ccSys->spadAdrs = (unsigned int)s;
+    return ret;
 }
 #endif
 
@@ -1221,33 +1263,36 @@ ccChar *ccAI::SearchBuffUnusedFellow( int skill )
     sceVu0CopyVector( s->posW0, bodyPtr->pos );
     s->posW0[2] += zOfst * bodyPtr->GetBaseParam()->height;
     s->distm = -1.0f;
-    for ( cmnd = cmndPcRoot; cmnd; cmnd = cmnd->cmndLink )
+    if ( cmndPcRoot )
     {
-        if ( !cmnd->condition.dead )
+        for ( cmnd = cmndPcRoot; cmnd; cmnd = cmnd->cmndLink )
         {
-            if ( game->area == 2 )
+            if ( !cmnd->condition.dead )
             {
-                sceVu0CopyVector( s->posWS, s->posW0 );
-                sceVu0CopyVector( s->posW1, cmnd->pos );
-                s->posW1[2] += zOfst * bodyPtr->GetBaseParam()->height;
-                if ( ccHitCheckLM( s->posWS, s->posW1, 8 ) != -1.0f )
+                if ( game->area == 2 )
+                {
+                    sceVu0CopyVector( s->posWS, s->posW0 );
+                    sceVu0CopyVector( s->posW1, cmnd->pos );
+                    s->posW1[2] += zOfst * bodyPtr->GetBaseParam()->height;
+                    if ( ccHitCheckLM( s->posWS, s->posW1, 8 ) != -1.0f )
+                    {
+                        continue;
+                    }
+                }
+                if ( CheckTargetConditionBySkill( cmnd, skill ) )
                 {
                     continue;
                 }
-            }
-            if ( CheckTargetConditionBySkill( cmnd, skill ) )
-            {
-                continue;
-            }
-            sceVu0CopyVector( s->posP1, cmnd->posP );
-            sceVu0SubVector( s->posP1, s->posP1, s->posP0 );
-            s->posP1[2] = 0.0f;
-            s->posP1[3] = 1.0f;
-            s->dist = sqrtf( sceVu0InnerProduct( s->posP1, s->posP1 ) );
-            if ( s->dist < param->cautionRange && ( s->distm >= s->dist || s->distm < 0.0f ) )
-            {
-                ret = cmnd;
-                s->distm = s->dist;
+                sceVu0CopyVector( s->posP1, cmnd->posP );
+                sceVu0SubVector( s->posP1, s->posP1, s->posP0 );
+                s->posP1[2] = 0.0f;
+                s->posP1[3] = 1.0f;
+                s->dist = sqrtf( sceVu0InnerProduct( s->posP1, s->posP1 ) );
+                if ( s->dist < param->cautionRange && ( s->distm >= s->dist || s->distm < 0.0f ) )
+                {
+                    ret = cmnd;
+                    s->distm = s->dist;
+                }
             }
         }
     }
