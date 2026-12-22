@@ -761,19 +761,69 @@ Func_str0001
 #ifdef NON_MATCHING // 001885d0 Func_str0001__FP6ccTscb
 static void Func_str0001( ccTscb *tscb )
 {
-    unsigned int tim;                        // s2
-    unsigned int eventExNoteParam;           // a0
-    ccAnmNote *eventExNote;                  // v0
-    ccBufferReverce_sc *br;                  // v0
-    ccBufferSampling_sc *bs;                 // s1
-    ccScFade_sc *fd;                         // s0
-    ccRasterNoizeSDM_sc *rn;                 // s5
-    ccStrEffectCtrl *ectrl;                  // v0
-    ccObj *obj;                              // v0
-    ccStream *ccs;                           // v0
-    static float fogt[2];                           // 0x0034e370
-    static char * fogOffObj[5];                     // 0x0030bd80
-    // TODO
+    static float fogt[2] __attribute__( ( section( ".data" ) ) ) = { 7500.0f, 20000.0f };
+    static char *fogOffObj[5] = {
+        "OBJ_se1_6bac1", "OBJ_se1_6clo1_1", "OBJ_se1_6clo1_2",
+        "OBJ_se1_6moo1", ""
+    };
+    ccStream *ccs;
+    ccObj *obj;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+    unsigned int tim;
+
+    ccs = ccGetDemoStream( tscb );
+    obj = (ccObj *)ccs->GetSubstAdrsF( "OBJ_se1_6flo1", 0 );
+    obj->SetRenderState( CC_RENDER_STATE_TYPE( 1 ), 0 );
+    ccSetStreamFogSw( ccs, fogOffObj, 0 );
+    ccs->drawEnv->SetFog( fogt[0], fogt[1], 0 );
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn;
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br; // the debug info records it; nothing reads it
+    bs->layer = (ccLayer *)ccs->GetSubstAdrsF( "LYR_jm", 0 );
+    bs->Reflex( 1.015f, 0x58808080 );
+    fd->Fade( 30, 0x80000000, 0 );
+    while ( !tscb->param[1] && ( ccs->state & 0x40 ) )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 5:
+                bs->Reflex( 1.015f, 0x58808080 );
+                break;
+            case 15:
+                bs->Reflex( 1.015f, 0x60808080 );
+                break;
+            case 6:
+                bs->Reflex( 1.015f, 0x50808080 );
+                break;
+            case 11:
+                rn->Start();
+                break;
+            case 12:
+                rn->Stop();
+                break;
+            case 999:
+                tim = ccFramesLeft( ccs->frameEnd, ccs->frameNow );
+                fd->Fade( tim, 0xffffff, 0x80ffffff );
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    bs->Stop();
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
 }
 #endif
 
@@ -1301,15 +1351,45 @@ Func_str0090
 #ifdef NON_MATCHING // 001919f0 Func_str0090__FP6ccTscb
 static void Func_str0090( ccTscb *tscb )
 {
-    unsigned int eventExNoteParam;           // a0
-    ccAnmNote *eventExNote;                  // v0
-    ccBufferReverce_sc *br;                  // v0
-    ccBufferSampling_sc *bs;                 // s0
-    ccScFade_sc *fd;                         // v0
-    ccRasterNoizeSDM_sc *rn;                 // v0
-    ccStrEffectCtrl *ectrl;                  // v0
-    ccStream *ccs;                           // v0
-    // TODO
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+
+    ccs = ccGetDemoStream( tscb );
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn; // the debug info records rn, fd and br; nothing reads them
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    ccs->drawEnv->SetFog( 200.0f, 7000.0f, 0x141e00 );
+    while ( !tscb->param[1] && ( ccs->state & 0x40 ) )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 5:
+            case 15:
+                bs->Reflex( 1.001f, 0x6c808080 );
+                break;
+            case 6:
+            case 16:
+                bs->StartFadeOut();
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    bs->Stop();
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
 }
 #endif
 
