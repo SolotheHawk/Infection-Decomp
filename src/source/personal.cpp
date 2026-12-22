@@ -6595,24 +6595,25 @@ ccChar *ccAI::CheckHealSkillOtherSPC( int hp )
 ccAI::CheckBossEntry
 ================
 */
-#ifdef NON_MATCHING // 00595940 CheckBossEntry__4ccAIFi
+#ifdef NON_MATCHING // 00595940 CheckBossEntry__4ccAIFi OPEN: 7 of 32 words, register/schedule: the arms of the target-type choice are laid out the other way round and cmndEneRoot loads before it
 ccChar *ccAI::CheckBossEntry( int n )
 {
     ccChar *result = 0;
     int targetType;
     ccChar *cmndE = cmndEneRoot;
 
-    if ( n == 0 )
+    switch ( n )
     {
-        targetType = 0xc0;
-    }
-    else
-    {
+    default:
         targetType = 0x80;
+        break;
+    case 0:
+        targetType = 0xc0;
+        break;
     }
     for ( ; cmndE; cmndE = cmndE->cmndLink )
     {
-        if ( cmndE->base->type & targetType )
+        if ( targetType & cmndE->base->type )
         {
             if ( !( cmndE->base->type & 0x80 ) )
             {
