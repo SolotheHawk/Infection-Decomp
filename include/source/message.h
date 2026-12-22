@@ -9,6 +9,7 @@
 #define MESSAGE_H
 
 #include "sdk/sce.h"
+#include <string.h>
 
 class ccChar;
 class ccSprite;
@@ -52,6 +53,12 @@ public:
     ~ccMessage();
     void SetInfo( char * *mc );
     void Close();
+    // invented name: takes a line into the message's own buffer
+    void CopyStr( int i, char *str )
+    {
+        strcpy( msgStr[i], str );
+        msg.str[i] = msgStr[i];
+    }
     void Change( ccEvMsgData *m, char *n, int grp, int msgnum );
     int Check( int chk );
     void DispMsg( ccMsgData *m, char *n );
