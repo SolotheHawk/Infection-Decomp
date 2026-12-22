@@ -317,7 +317,7 @@ void AIRSHIP::Move()
 ROOTTOWN03::ROOTTOWN03
 ================
 */
-#ifdef NON_MATCHING // 004274f0 __ct__10ROOTTOWN03Fv OPEN: 43 of 915 words, size: retail builds the texture chunk through a ccTexChunk( index, clutIndex, desc ) constructor (null test around Init) that libcc3d.h does not declare; with it added this body and its uninit row are exact
+#ifdef NON_MATCHING // 004274f0 __ct__10ROOTTOWN03Fv OPEN: 36 of 915 words, size: retail builds the texture chunk through a ccTexChunk( index, clutIndex, desc ) constructor (null test around Init) that libcc3d.h does not declare; with it added this body and its uninit row are exact
 ROOTTOWN03::ROOTTOWN03()
 {
     int i;
