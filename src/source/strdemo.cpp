@@ -768,7 +768,7 @@ static void Func_str9001( ccTscb *tscb )
 Func_str9000
 ================
 */
-#ifdef NON_MATCHING // 00186af0 Func_str9000__FP6ccTscb OPEN: 42 of 1015 words, control flow: retail lays BossSkillName's one zeroing block before the test of the game's status (a goto in the constructor does; no plain condition found), and float loads out of order
+#ifdef NON_MATCHING // 00186af0 Func_str9000__FP6ccTscb OPEN: 42 of 1015 words, control flow: retail lays BossSkillName's one zeroing block before the test of the game's status (a goto in the constructor does; no plain condition found), its mask->layer store and SetTex arguments load in another order, and float loads are out of order
 static void Func_str9000( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1573,7 +1573,7 @@ void ccEffPart0580::Create( ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord
 Func_str0580
 ================
 */
-#ifdef NON_MATCHING // 0018e340 Func_str0580__FP6ccTscb OPEN: 98 of 2136 words, register/schedule: evobj and part, and sd and i of the inlined Exec, in each other's saved registers; argument order of ccEffPart0580::Create; one float load order
+#ifdef NON_MATCHING // 0018e340 Func_str0580__FP6ccTscb OPEN: 96 of 2136 words, register/schedule: evobj and part, and sd and i of the inlined Exec, in each other's saved registers; a nop of retail's in the inlined ccObjPartCreate0580 constructor; one float load order
 static void Func_str0580( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1748,7 +1748,7 @@ static void Func_str0580( ccTscb *tscb )
 Func_str0581
 ================
 */
-#ifdef NON_MATCHING // 001904a0 Func_str0581__FP6ccTscb OPEN: 30 of 1364 words, register/schedule: sd and i of the inlined ccBufferShade_sc::Exec swapped, one float load order, and the order of ccEffPart0580::Create's arguments
+#ifdef NON_MATCHING // 001904a0 Func_str0581__FP6ccTscb OPEN: 27 of 1364 words, register/schedule: sd and i of the inlined ccBufferShade_sc::Exec swapped, and one float load order
 static void Func_str0581( ccTscb *tscb )
 {
     static char *fogOffObj[4] = {
