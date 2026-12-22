@@ -168,6 +168,14 @@ static inline void ccCountItemIdol( ccSaveData *save )
     }
 }
 
+// invented name: the current field's list in a table of six per server
+static inline int *ccGetFieldList( int **tbl, int server )
+{
+    int attr = worldman->GetFieldAttrb();
+
+    return tbl[server * 6 + attr];
+}
+
 static inline void ccRestartMsgFade( ccMessage *m )
 {
     m->kanjiAlpha = -32;
@@ -3464,16 +3472,60 @@ void ccMenuCtrl::GetItemMenu()
 ccMenuCtrl::AreaItem
 ================
 */
-#ifdef NON_MATCHING // 00544c00 AreaItem__10ccMenuCtrlFii
 int ccMenuCtrl::AreaItem( int in, int ltype )
 {
-    WORDPARAM *wp;                           // a0
-    EVENTAREA_INFO *info;                    // v0
-    int *il;                                 // s1
-    int ofs;                                 // s0
-    // TODO
+    WORDPARAM *wp;
+    EVENTAREA_INFO *info;
+    int *il;
+    int ofs;
+
+    ofs = 0;
+    if ( in < 0 )
+    {
+        switch ( ltype )
+        {
+        case 0:
+            il = ccGetFieldList( ItemBoxList, game->server );
+            break;
+        case 1:
+            il = ccGetFieldList( DangerItemBoxList, game->server );
+            break;
+        case 2:
+            il = SukaItemBoxList[game->server];
+            break;
+        case 3:
+        default:
+            il = ccGetFieldList( areaItemList, game->server );
+            break;
+        case 4:
+            il = ccGetFieldList( idolItemList, game->server );
+            break;
+        case 5:
+            il = idolSubItemList[game->server];
+            break;
+        }
+        if ( game->field )
+        {
+            info = worldman->GetEventAreaInfo();
+            ofs += info->item;
+        }
+        else
+        {
+            wp = worldman->wordparam;
+            ofs += ( wp->areaLevel - 1 ) * 25 + 10;
+            ofs += wp->itemOfs;
+        }
+        ofs += game->floor + 1;
+        ofs += rand() % 5;
+        if ( ofs > 129 )
+        {
+            ofs = 129;
+        }
+        il += ofs;
+        in = *il;
+    }
+    return in;
 }
-#endif
 
 /*
 ================
