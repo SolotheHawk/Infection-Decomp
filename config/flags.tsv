@@ -4,7 +4,7 @@
 # last instruction could fill the jr delay slot, N did (-O4,p fills them, -O2 leaves a nop). "default" = no
 # evidence yet: confirm on the first match and update this row. -O2 and -O1 have matched the same probes so far.
 source/BreakMirror.cpp	-O2,p	delay 0/8
-source/DataControl.cpp	-O2	delay 0/26
+source/DataControl.cpp	-O2,p	14 of 29 functions exact under -O2,p, 13 under -O2 (first bodies)
 source/MediaTbl.cpp	-O2	default (__sinit_MediaTbl.cpp matches, but tells no flags apart)
 source/NameCodeTbl.cpp	-O2	default (__sinit_NameCodeTbl.cpp matches, but tells no flags apart)
 source/NameEntry.cpp	-O2	delay 0/49

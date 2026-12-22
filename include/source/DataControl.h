@@ -18,6 +18,12 @@ class ccMask;
 class Data_Control
 {   // size 0x8c
 public:
+    Data_Control()
+    {
+        m_pri = 0;
+        m_MEMORYCARD = 0;
+    }
+    ~Data_Control() {}
     void DispButton( int dx, int dy );
     int Data_Select();
     void TimeAlphaCurDraw( int x, int y, int Modeflg );

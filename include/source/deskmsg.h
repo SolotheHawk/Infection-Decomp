@@ -9,6 +9,8 @@
 #ifndef DESKMSG_H
 #define DESKMSG_H
 
+#include "source/yesnomsg.h"
+
 // the sound and movie player
 static char *STR_STR_MODE = "Movie Mode";
 static char *STR_SND_MODE = "Sound Mode";
@@ -17,8 +19,6 @@ static char *STR_STR_LOCK =
     "music.\0???\0#YClear the game#W.\0Cannot be used in\0Parody Mode.\0";
 
 // the mailer
-static char *STR_YES = "YES";
-static char *STR_NO = "NO";
 static char *STR_NORES = "Don't reply";
 static char *STR_SEND_COMP = "Reply sent.";
 static char *STR_SEL_REMAIL = "Choose reply e-mail.";
