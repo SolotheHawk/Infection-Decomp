@@ -280,16 +280,138 @@ ccAI::FollowTarget
 #ifdef NON_MATCHING // 00582090 FollowTarget__4ccAIFP6ccChar
 void ccAI::FollowTarget( ccChar *target )
 {
-    float g[4];                              // sp+176
-    int n;                                   // s0
-    // float g[4];                              // sp+160 (listed again: an inner block's local of the same name)
-    float s[4];                              // sp+144
-    float dirc[4];                           // sp+128
-    float posP[4];                           // sp+112
-    float tp[4];                             // sp+96
-    float ap[4];                             // sp+80
-    short ds;                                // v0
-    // TODO
+    float ap[4];
+    float tp[4];
+    float posP[4];
+    float dirc[4];
+
+    if ( ccCheckTarget( target ) == 0 )
+    {
+        return;
+    }
+    sceVu0CopyVector( posP, bodyPtr->posP );
+    sceVu0CopyVector( dirc, bodyPtr->dirc );
+    sceVu0CopyVector( tp, target->pos );
+    ccTransPosW2P( tp, tp );
+    sceVu0SubVector( ap, tp, posP );
+    short ds = RAD2DEG( atan2f( ap[1], ap[0] ) );
+    ds += 0x4000;
+    dircTg = DEG2RAD( ds );
+    ap[2] = 0.0f;
+    distTg = (int)( sqrtf( sceVu0InnerProduct( ap, ap ) ) - bodyPtr->GetBaseParam()->width -
+                    target->GetBaseParam()->width );
+    if ( ((ccSpcChar *)bodyPtr)->CheckAction( 2 ) && distTg > param->noTurnRange )
+    {
+        dirc[2] = dircTg;
+    }
+    switch ( game->area )
+    {
+    case 2:
+        if ( CheckFrontObstacle( dirc[2] ) )
+        {
+            float s[4];
+            float g[4];
+
+            sceVu0CopyVector( s, bodyPtr->pos );
+            sceVu0CopyVector( g, target->pos );
+            if ( navi.PathFindingInDungeon( s, g ) )
+            {
+                return;
+            }
+            if ( ((ccSpcChar *)bodyPtr)->moveFlag )
+            {
+                ((ccSpcChar *)bodyPtr)->moveFlag = 0;
+                ((ccSpcChar *)bodyPtr)->runFlag = 0;
+            }
+            return;
+        }
+        break;
+    case 1:
+        {
+            float g[4];
+
+            sceVu0CopyVector( g, target->pos );
+            int n = CheckFrontObstacleF( g );
+            if ( n > 0 )
+            {
+                if ( detourCnt <= 0 )
+                {
+                    dirc[2] = aiOpenDirc;
+                    sceVu0CopyVector( bodyPtr->dirc, dirc );
+                    if ( n == 2 )
+                    {
+                        detourCnt = 60;
+                    }
+                    else if ( detourCnt <= 0 )
+                    {
+                        detourCnt = 30;
+                    }
+                }
+                else if ( n == 2 )
+                {
+                    detourCnt = 60;
+                }
+            }
+            else if ( n == 0 && detourCnt > 5 )
+            {
+                detourCnt = 5;
+            }
+        }
+        break;
+    }
+    if ( bodyPtr->skillID < 2 && detourCnt <= 0 )
+    {
+        sceVu0CopyVector( bodyPtr->dirc, dirc );
+    }
+    if ( mode == 2 )
+    {
+        if ( ((ccSpcChar *)bodyPtr)->moveFlag )
+        {
+            if ( distTg < param->stopRange )
+            {
+                ((ccSpcChar *)bodyPtr)->moveFlag = 0;
+                ((ccSpcChar *)bodyPtr)->runFlag = 0;
+                return;
+            }
+            if ( DistanceToTarget( getPartyMenberChar( 0 ) ) >= param->territory )
+            {
+                ((ccSpcChar *)bodyPtr)->moveFlag = 0;
+                ((ccSpcChar *)bodyPtr)->runFlag = 0;
+            }
+            else
+            {
+                ((ccSpcChar *)bodyPtr)->runFlag = 1;
+            }
+        }
+        else if ( ((ccSpcChar *)bodyPtr)->CheckAction( 1 ) )
+        {
+            if ( distTg > param->stopRange || DistanceToTarget( getPartyMenberChar( 0 ) ) < param->territory )
+            {
+                ((ccSpcChar *)bodyPtr)->moveFlag = 1;
+                ((ccSpcChar *)bodyPtr)->runFlag = 1;
+            }
+        }
+    }
+    else
+    {
+        if ( ((ccSpcChar *)bodyPtr)->moveFlag )
+        {
+            if ( distTg < param->stopRange )
+            {
+                ((ccSpcChar *)bodyPtr)->moveFlag = 0;
+                ((ccSpcChar *)bodyPtr)->runFlag = 0;
+            }
+            else
+            {
+                ((ccSpcChar *)bodyPtr)->runFlag = 1;
+            }
+        }
+        else if ( ((ccSpcChar *)bodyPtr)->CheckAction( 1 ) && distTg > param->attackRange )
+        {
+            ((ccSpcChar *)bodyPtr)->moveFlag = 1;
+            ((ccSpcChar *)bodyPtr)->runFlag = 1;
+        }
+    }
 }
 #endif
 
