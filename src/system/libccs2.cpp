@@ -1210,22 +1210,98 @@ void ccStream::DecodeF_Shadow()
     }
 }
 
+// invented name: an effect object's transparency, for its place in the hierarchy and for its sprite
+static inline void ccSetEffTransparency( ccEffObj *eff, float transparency )
+{
+    eff->SetTransparency( transparency );
+    eff->eff.transparency = transparency;
+}
+
 /*
 ================
 ccStream::DecodeF_Obj
 ================
 */
-#ifdef NON_MATCHING // 0014e950 DecodeF_Obj__8ccStreamFv
 void ccStream::DecodeF_Obj()
 {
-    ccEffObj *eff;                           // v0
-    ccObj *obj;                              // v0
-    ccCoord *coord;                          // v0
-    CCSTRM_FSET_OBJ s[1];                    // sp+176
-    S2 s2[1];                                // sp+128
-    // TODO
+    ccEffObj *eff;
+    ccObj *obj;
+    ccCoord *coord;
+    S2 s2[1];
+    CCSTRM_FSET_OBJ s[1];
+
+    readBuff->ReadStruct( s, sizeof( CCSTRM_FSET_OBJ ) );
+    coord = (ccCoord *)GetAnmSubst( s->myID );
+    if ( coord )
+    {
+        s2->pos[0] = s->tx;
+        s2->pos[1] = s->ty;
+        s2->pos[2] = s->tz;
+        s2->pos[3] = 1.0f;
+        s2->rot[0] = 3.14159265f * s->rx / 180.0f;
+        s2->rot[1] = 3.14159265f * s->ry / 180.0f;
+        s2->rot[2] = 3.14159265f * s->rz / 180.0f;
+        s2->rot[3] = 0.0f;
+        s2->scale[0] = s->sx;
+        s2->scale[1] = s->sy;
+        s2->scale[2] = s->sz;
+        s2->scale[3] = 1.0f;
+        if ( s->transparency < 0.0f )
+        {
+            s->transparency = 0.0f;
+        }
+        else if ( s->transparency > 1.0f )
+        {
+            s->transparency = 1.0f;
+        }
+        switch ( coord->ccstag )
+        {
+        case 0x100:
+            obj = (ccObj *)coord;
+            if ( obj->partFlag & 1 )
+            {
+                if ( s2->pos[0] != 0.0f || s2->pos[1] != 0.0f || s2->pos[2] != 0.0f )
+                {
+                    obj->dispSW = ( s->dispSW & 1 ) | 2;
+                }
+                else
+                {
+                    obj->dispSW = s->dispSW & 1;
+                }
+            }
+            else
+            {
+                obj->dispSW = ( s->dispSW & 1 ) | 2;
+            }
+            obj->SetMatrix_PosRotZYXScale( s2->pos, s2->rot, s2->scale );
+            obj->SetTransparency( s->transparency );
+            break;
+        case 0xe00:
+            eff = (ccEffObj *)coord;
+            if ( ( eff->partFlag & 1 ) && !eff->CheckAnimate() )
+            {
+                if ( s2->pos[0] != 0.0f || s2->pos[1] != 0.0f || s2->pos[2] != 0.0f )
+                {
+                    eff->StartAnm();
+                }
+            }
+            else if ( eff->localtp == 0.0f && s->transparency != 0.0f )
+            {
+                eff->StartAnm();
+            }
+            eff->Animate( 1 );
+            eff->SetTransMatrix( s2->pos );
+            ccSetEffTransparency( eff, s->transparency );
+            eff->eff.rotate = s2->rot[2];
+            eff->eff.scaleX = s2->scale[0];
+            eff->eff.scaleY = s2->scale[1];
+            break;
+        case 0xd00:
+            coord->SetMatrix_PosRotZYXScale( s2->pos, s2->rot, s2->scale );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -1615,40 +1691,110 @@ void ccStream::DecodeF_Note( unsigned int time )
 ccStream::DecodeF_ModelVertex
 ================
 */
-#ifdef NON_MATCHING // 0014f930 DecodeF_ModelVertex__8ccStreamFv
 void ccStream::DecodeF_ModelVertex()
 {
-    ccMmat *mmat;                            // s3
-    ccModel *model;                          // s2
-    ccCoord *coord;                          // v0
-    unsigned int j;                          // s1
-    unsigned int i;                          // s1
-    unsigned int vertexNum;                  // s0
-    unsigned int mmatNum;                    // s0
-    unsigned int myID;                       // s1
-    // TODO
+    unsigned int myID;
+    unsigned int mmatNum;
+    unsigned int vertexNum;
+    unsigned int i;
+    unsigned int j;
+    ccCoord *coord;
+    ccModel *model;
+    ccMmat *mmat;
+
+    myID = readBuff->ReadU32();
+    mmatNum = readBuff->ReadU32();
+    coord = (ccCoord *)GetAnmSubst( myID );
+    if ( coord )
+    {
+        switch ( coord->ccstag )
+        {
+        case 0x100:
+            model = ( (ccObj *)coord )->model;
+            if ( model )
+            {
+                for ( mmat = model->mmat; mmat < &model->mmat[model->mmatNum]; mmat++ )
+                {
+                    vertexNum = readBuff->ReadU32();
+                    for ( j = 0; j < vertexNum; j++ )
+                    {
+                        mmat->vertexData[j].x = readBuff->ReadS16();
+                        mmat->vertexData[j].y = readBuff->ReadS16();
+                        mmat->vertexData[j].z = readBuff->ReadS16();
+                    }
+                    readBuff->ReadPadding( 4 );
+                }
+                goto done;
+            }
+            break;
+        }
+    }
+    for ( i = 0; i < mmatNum; i++ )
+    {
+        vertexNum = readBuff->ReadU32();
+        for ( j = 0; j < vertexNum; j++ )
+        {
+            readBuff->ReadS16();
+            readBuff->ReadS16();
+            readBuff->ReadS16();
+        }
+        readBuff->ReadPadding( 4 );
+    }
+done:
+    ;
 }
-#endif
 
 /*
 ================
 ccStream::DecodeF_ModelNormal
 ================
 */
-#ifdef NON_MATCHING // 0014fb00 DecodeF_ModelNormal__8ccStreamFv
 void ccStream::DecodeF_ModelNormal()
 {
-    ccMmat *mmat;                            // s3
-    ccModel *model;                          // s2
-    ccCoord *coord;                          // v0
-    unsigned int j;                          // s1
-    unsigned int i;                          // s1
-    unsigned int vertexNum;                  // s0
-    unsigned int mmatNum;                    // s0
-    unsigned int myID;                       // s1
-    // TODO
+    unsigned int myID;
+    unsigned int mmatNum;
+    unsigned int vertexNum;
+    unsigned int i;
+    unsigned int j;
+    ccCoord *coord;
+    ccModel *model;
+    ccMmat *mmat;
+
+    myID = readBuff->ReadU32();
+    mmatNum = readBuff->ReadU32();
+    coord = (ccCoord *)GetAnmSubst( myID );
+    if ( coord )
+    {
+        switch ( coord->ccstag )
+        {
+        case 0x100:
+            model = ( (ccObj *)coord )->model;
+            if ( model )
+            {
+                for ( mmat = model->mmat; mmat < &model->mmat[model->mmatNum]; mmat++ )
+                {
+                    vertexNum = readBuff->ReadU32();
+                    for ( j = 0; j < vertexNum; j++ )
+                    {
+                        ( (int *)mmat->normalData )[j] = readBuff->ReadS32();
+                    }
+                }
+                goto done;
+            }
+            break;
+        }
+    }
+    for ( i = 0; i < mmatNum; i++ )
+    {
+        vertexNum = readBuff->ReadU32();
+        for ( j = 0; j < vertexNum; j++ )
+        {
+            readBuff->ReadS32();
+        }
+    }
+done:
+    ;
 }
-#endif
 
 /*
 ================
