@@ -1686,14 +1686,116 @@ ccAI::ChatCommandDeBuffPlz
 #ifdef NON_MATCHING // 005857c0 ChatCommandDeBuffPlz__4ccAIFv
 int ccAI::ChatCommandDeBuffPlz()
 {
-    ccCondition *cd;                         // v0
-    short *myTbl;                            // s2
-    int debuffSkillMax;                      // v0
-    int sid;                                 // v0
-    int si;                                  // v0
-    int j;                                   // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int j;
+    int si;
+    int sid;
+    int debuffSkillMax;
+    short *myTbl;
+    ccCondition *cd;
+
+    if ( !( skillMask & 8 ) )
+    {
+        return 0;
+    }
+    if ( !firstTime && count % 55 != 0 )
+    {
+        return 0;
+    }
+    cd = &bodyPtr->condition;
+    if ( bodyPtr->condition.confusion || cd->sleep || cd->charm || cd->hold || cd->paralysis || cd->dead )
+    {
+        return 0;
+    }
+    if ( bodyPtr->skillID > 1 )
+    {
+        return 0;
+    }
+    if ( CheckSchedule() )
+    {
+        return 0;
+    }
+    if ( !( debuffSkillMax = CheckDebuffSkillListNum() ) && !( sid = SearchItemListByDebuff() ) )
+    {
+        return 0;
+    }
+    myTbl = spcDebuffPriorityType[debuffTableIndex[bodyPtr->base->id]];
+    for ( i = 0; i < 9; i++ )
+    {
+        if ( myTbl[i] < 0 )
+        {
+            if ( myTbl[i] == -1 )
+            {
+                for ( j = 0; j < 6; j++ )
+                {
+                    if ( DebuffForUnusedEnemy( debuffSkillAbilityTable[j] ) )
+                    {
+                        if ( firstTime )
+                        {
+                            firstTime = 0;
+                        }
+                        return 1;
+                    }
+                }
+            }
+            else if ( myTbl[i] == -2 )
+            {
+                si = worldman->GetFieldAttrb();
+                if ( DebuffForUnusedEnemy( debuffSkillAttributeTable[si] ) )
+                {
+                    if ( firstTime )
+                    {
+                        firstTime = 0;
+                    }
+                    return 1;
+                }
+                for ( j = 0; j < 6; j++ )
+                {
+                    if ( j != worldman->GetFieldAttrb() )
+                    {
+                        if ( DebuffForUnusedEnemy( debuffSkillAttributeTable[j] ) )
+                        {
+                            if ( firstTime )
+                            {
+                                firstTime = 0;
+                            }
+                            return 1;
+                        }
+                    }
+                }
+            }
+        }
+        else if ( DebuffForUnusedEnemy( myTbl[i] ) )
+        {
+            if ( firstTime )
+            {
+                firstTime = 0;
+            }
+            return 1;
+        }
+    }
+    if ( game->inBattle != 1 )
+    {
+        if ( strategy == 3 )
+        {
+            selfFlag = 1;
+            skillMask = 4;
+        }
+        else
+        {
+            skillMask = 0;
+        }
+        if ( chatCmd == 17 )
+        {
+            chatCmd = -1;
+            chatCmdFlag = 0;
+            if ( firstTime )
+            {
+                firstTime = 0;
+            }
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -1705,15 +1807,122 @@ ccAI::ChatCommandBuffPlz
 #ifdef NON_MATCHING // 00585c70 ChatCommandBuffPlz__4ccAIFv
 int ccAI::ChatCommandBuffPlz()
 {
-    ccCondition *cd;                         // v0
-    short *myTbl;                            // s3
-    int result;                              // s2
-    int buffSkillMax;                        // v0
-    int sid;                                 // v0
-    int si;                                  // v0
-    int j;                                   // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int j;
+    int si;
+    int sid;
+    int buffSkillMax;
+    int result = 0;
+    short *myTbl;
+    ccCondition *cd;
+
+    if ( !( skillMask & 0x10 ) )
+    {
+        return result;
+    }
+    if ( !firstTime && count % 90 != 0 )
+    {
+        return 0;
+    }
+    cd = &bodyPtr->condition;
+    if ( bodyPtr->condition.confusion || cd->sleep || cd->charm || cd->hold || cd->paralysis || cd->dead )
+    {
+        return 0;
+    }
+    if ( bodyPtr->skillID > 1 )
+    {
+        return 0;
+    }
+    if ( CheckSchedule() )
+    {
+        return 0;
+    }
+    if ( !( buffSkillMax = CheckBuffSkillListNum() ) && !( sid = SearchItemListByBuff() ) )
+    {
+        return 0;
+    }
+    myTbl = spcBuffPriorityType[buffTableIndex[bodyPtr->base->id]];
+    for ( i = 0; i < 5; i++ )
+    {
+        if ( myTbl[i] < 0 )
+        {
+            if ( myTbl[i] == -1 )
+            {
+                for ( j = 0; j < 6; j++ )
+                {
+                    if ( BuffForUnusedFellow( buffSkillAbilityTable[j] ) )
+                    {
+                        if ( firstTime )
+                        {
+                            firstTime = 0;
+                        }
+                        result = 1;
+                        goto done;
+                    }
+                }
+            }
+            else if ( myTbl[i] == -2 )
+            {
+                si = worldman->GetFieldAttrb();
+                if ( BuffForUnusedFellow( buffSkillAttributeTable[si] ) )
+                {
+                    if ( firstTime )
+                    {
+                        firstTime = 0;
+                    }
+                    result = 1;
+                    goto done;
+                }
+                for ( j = 0; j < 6; j++ )
+                {
+                    if ( j != worldman->GetFieldAttrb() )
+                    {
+                        if ( BuffForUnusedFellow( buffSkillAttributeTable[j] ) )
+                        {
+                            if ( firstTime )
+                            {
+                                firstTime = 0;
+                            }
+                            result = 1;
+                            goto done;
+                        }
+                    }
+                }
+            }
+        }
+        else if ( BuffForUnusedFellow( myTbl[i] ) )
+        {
+            if ( firstTime )
+            {
+                firstTime = 0;
+            }
+            result = 1;
+            goto done;
+        }
+    }
+done:
+    if ( game->inBattle != 1 )
+    {
+        if ( strategy == 3 )
+        {
+            selfFlag = 1;
+            skillMask = 4;
+        }
+        else
+        {
+            skillMask = 0;
+        }
+        if ( chatCmd == 18 )
+        {
+            chatCmd = -1;
+            chatCmdFlag = 0;
+            if ( firstTime )
+            {
+                firstTime = 0;
+            }
+        }
+    }
+    return result;
 }
 #endif
 
