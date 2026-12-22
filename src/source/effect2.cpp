@@ -60,6 +60,30 @@ static inline void ccBezierPoint( float *out, float *p0, float *p1, float *p2, f
     sceVu0ApplyMatrix( out, m, b );
 }
 
+// invented name: the point at time t of the cubic Bezier curve p0..p3, points already in screen space
+static inline void ccBezierPointP( float *out, float *p0, float *p1, float *p2, float *p3, float t )
+{
+    float b[4];
+    float m[4][4];
+    float T;
+    float T2;
+    float t2;
+
+    T = 1.0f - t;
+    T2 = T * T;
+    t2 = t * t;
+    b[0] = T2 * T;
+    b[1] = 3.0f * T2 * t;
+    b[2] = 3.0f * T * t2;
+    b[3] = t * t2;
+    sceVu0CopyVector( m[0], p0 );
+    sceVu0CopyVector( m[1], p1 );
+    sceVu0CopyVector( m[2], p2 );
+    sceVu0CopyVector( m[3], p3 );
+    sceVu0ApplyMatrix( out, m, b );
+    out[3] = 1.0f;
+}
+
 // invented name: an object of an animation, by name (retail evaluates the name before the ccAnm)
 static inline ccObj *ccGetAnmObj( ccAnm *anm, char const *name )
 {
@@ -3776,24 +3800,86 @@ void ccThunderSummonsElement::Main()
 ccDarkSummonsElement::ccDarkSummonsElement
 ================
 */
-#ifdef NON_MATCHING // 004f3510 __ct__20ccDarkSummonsElementFP7ccSkilli
 ccDarkSummonsElement::ccDarkSummonsElement( ccSkill *skillPtr, int level )
 {
-    int i;                                   // s1
-    float dirc[4];                           // sp+144
-    int ringNum;                             // s0
-    // int i;                                   // s1 (listed again: an inner block's local of the same name)
-    BALL_T *ball;                            // s0
-    // int i;                                   // a1 (listed again: an inner block's local of the same name)
-    ELEMENT_T *elements;                     // a0
-    float posP[4];                           // sp+128
-    float pos[4];                            // sp+112
-    float tposP[4];                          // sp+96
-    float tpos[4];                           // sp+80
-    ccStream *ccsc;                          // v0
-    // TODO
+    ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );    // the debug info records it; nothing reads it
+    float tpos[4];
+    float tposP[4];
+    float pos[4];
+    float posP[4];
+
+    sceVu0CopyVector( tpos, skillPtr->tPos );
+    ccTransPosW2P( tposP, tpos );
+    m_skillPtr = skillPtr;
+    m_target = skillPtr->target;
+    m_level = level;
+    sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    sceVu0CopyVector( posP, tposP );
+    posP[2] += 580.0f;
+    ccTransPosP2W( pos, posP );
+    sceVu0CopyVector( m_pos, pos );
+    sceVu0CopyVector( m_sp, pos );
+    sceVu0CopyVector( m_ep, tpos );
+    m_darkBall = new ccDarkBallElement;
+    m_darkBall->SetScale( 50.0f );
+    sceVu0CopyVector( m_darkBall->m_pos, pos );
+    m_ballTbl = 0;
+    m_elements = 0;
+    switch ( level )
+    {
+    case 3:
+    {
+        ELEMENT_T *elements;
+
+        m_elements = new ELEMENT_T[32];
+        elements = m_elements;
+        for ( int i = 0; i < 32; i++ )
+        {
+            elements[i].elm.SetScale( 2.0f );
+            elements[i].status = 0;
+        }
+        break;
+    }
+    case 4:
+    {
+        BALL_T *ball;
+
+        m_ballTbl = new BALL_T[4];
+        ball = m_ballTbl;
+        for ( int i = 0; i < 4; i++ )
+        {
+            ball[i].elm.Init( m_pos, 8 );
+            if ( ball[i].elm.m_gpBall )
+            {
+                ball[i].elm.m_gpBall->SetPause( 1 );
+            }
+            ball[i].status = 0;
+            ball[i].splineTime = 0.0f;
+            ball[i].addTime = 0.04f + ccRandF( 0.01f );
+            ball[i].timeMode = 0;
+            sceVu0CopyVector( ball->spP, posP );
+            sceVu0CopyVector( ball->epP, posP );
+        }
+        break;
+    }
+    }
+
+    int ringNum;
+
+    ringNum = 16;
+    for ( int i = 0; i < ringNum; i++ )
+    {
+        float dirc[4];
+
+        ccVu0ClearVector( dirc );
+        dirc[1] = ccRandF( PI );
+        dirc[2] = ccRandF( PI );
+        effSummonRingElement( m_pos, dirc, 165 );
+    }
+    m_batGenerateSE = 0;
+    m_batShockSE = 0;
+    m_smokeGenerateSEOne = 0;
 }
-#endif
 
 /*
 ================
@@ -3818,95 +3904,366 @@ ccDarkSummonsElement::~ccDarkSummonsElement()
 ccDarkSummonsElement::CalcSplinePoint
 ================
 */
-#ifdef NON_MATCHING // 004f3d80 CalcSplinePoint__20ccDarkSummonsElementFPQ220ccDarkSummonsElement6BALL_T
-void ccDarkSummonsElement::CalcSplinePoint( ccDarkSummonsElement::BALL_T * )
+void ccDarkSummonsElement::CalcSplinePoint( ccDarkSummonsElement::BALL_T *ball )
 {
-    float o;                                 // sp+96
-    float r;                                 // sp+96
-    int index;                               // s2
-    float radTbl[3];                         // sp+80
-    // TODO
+    ccTransPosP2W( ball->cpP, ball->cpP );
+    ccTransPosW2P( ball->spP, ball->cpP );
+
+    float radTbl[3] = { 0.0f, PI * 2.0f / 3.0f, -PI * 2.0f / 3.0f };
+    int index;
+    float r;
+    float o;
+
+    index = abs( ccRand() ) % 3;
+    switch ( ball->timeMode )
+    {
+    case 0:
+        ccTransPosW2P( ball->cpP, m_tPos );
+        ball->cpP[0] += 300.0f * cosf( radTbl[index] );
+        ball->cpP[1] += 300.0f * sinf( radTbl[index] );
+        break;
+    default:
+        ccTransPosW2P( ball->cpP, m_pos );
+        o = ccRandF( 200.0f );
+        r = 300.0f;
+        if ( o < 0.0f )
+        {
+            r *= -1.0f;
+        }
+        ball->cpP[0] += o + r;
+        o = ccRandF( 200.0f );
+        r = 300.0f;
+        if ( o < 0.0f )
+        {
+            r *= -1.0f;
+        }
+        ball->cpP[1] += o + r;
+        ball->cpP[2] += ccRandF( 200.0f );
+        ball->cpP[3] = 1.0f;
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccDarkSummonsElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004f3f80 Main__20ccDarkSummonsElementFv
 void ccDarkSummonsElement::Main()
 {
-    float spd[4];                            // sp+192
-    ccEffectElement *eff;                    // s3
-    int i;                                   // s2
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    int bAllEnd;                             // v1
-    float nposP[4];                          // sp+176
-    int count;                               // v1
-    int deleteNum;                           // v0
-    ccLightBallElement *elm;                 // s1
-    float Btime;                             // $f20
-    BALL_T *tbl;                             // v0
-    // int i;                                   // s3 (listed again: an inner block's local of the same name)
-    float dirc[4];                           // sp+160
-    float epP[4];                            // sp+144
-    // float nposP[4];                          // sp+128 (listed again: an inner block's local of the same name)
-    float posP[4];                           // sp+112
-    float npos[4];                           // sp+96
-    int allEnd;                              // s2
-    // ccEffectElement *elm;                    // s1 (listed again: an inner block's local of the same name)
-    ELEMENT_T *elements;                     // v0
-    // TODO
+    ELEMENT_T *elements;
+    ccEffectElement *elm = 0;    // the debug info records it and nothing reads it
+    int allEnd;
+
+    elements = m_elements;
+    allEnd = 1;
+    if ( ccSkillEntryCheck( m_skillPtr ) )
+    {
+        sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    }
+    switch ( m_level )
+    {
+    case 3:
+    {
+        float npos[4];
+        float posP[4];
+        float nposP[4];
+        float epP[4];
+        float dirc[4];
+        int i;
+
+        for ( i = 0; i < 32; i++ )
+        {
+            if ( elements->status == 1 )
+            {
+                elements->elm.Main();
+                ccBezierPointP( nposP, elements->spP, elements->cpP[0], elements->cpP[1], elements->epP,
+                                elements->splineTime );
+                ccTransPosP2W( npos, nposP );
+                ccTransPosW2P( posP, elements->elm.m_pos );
+                sceVu0CopyVector( epP, elements->epP );
+                if ( elements->splineTime >= 1.0f )
+                {
+                    elements->status = 2;
+                    effSummonRingElement( elements->elm.m_pos, elements->elm.m_dirc, 194 );
+                    if ( !m_batShockSE )
+                    {
+                        ccSeOn3DNote( 187, m_tPos, 72 );
+                        m_batShockSE = 1;
+                        m_proccess = m_count;
+                    }
+                    if ( !( i & 3 ) )
+                    {
+                        ccSeOn3DNote( 170, m_tPos, 52 );
+                    }
+                }
+                elements->splineTime += 0.03f;
+                ccVu0ClearVector( dirc );
+                dirc[1] = atan2f( posP[2] - nposP[2], ccGetDist( posP, nposP ) );
+                dirc[2] = ccGetDirc( posP, nposP );
+                sceVu0CopyVector( elements->elm.m_dirc, dirc );
+                sceVu0CopyVector( elements->elm.m_pos, npos );
+                allEnd = 0;
+            }
+            elements++;
+        }
+        m_darkBall->Main();
+        if ( m_count >= 60 )
+        {
+            if ( allEnd )
+            {
+                m_delFlag = 1;
+                if ( ccSkillEntryCheck( m_skillPtr ) )
+                {
+                    ccSkillElementDamage( m_skillPtr );
+                }
+            }
+        }
+        else if ( !( m_count & 32 ) )
+        {
+            EntryBat();
+        }
+        if ( m_batShockSE && m_count - m_proccess == 60 )
+        {
+            m_batShockSE = 0;
+        }
+        m_count++;
+        break;
+    }
+    case 4:
+    {
+        BALL_T *tbl;
+        float Btime;
+        ccLightBallElement *elm;
+        int deleteNum = 0;    // the debug info records it and nothing reads it
+        int count;
+        float nposP[4];
+        int bAllEnd;
+        int i;
+
+        tbl = m_ballTbl;
+        count = m_count++;
+        if ( count < 150 && !( count & 15 ) )
+        {
+            EntryBall( 1 );
+        }
+        else if ( count >= 150 )
+        {
+            bAllEnd = 1;
+            for ( int i = 0; i < 4; i++ )
+            {
+                if ( tbl[i].status )
+                {
+                    bAllEnd = 0;
+                    break;
+                }
+            }
+            if ( bAllEnd )
+            {
+                m_delFlag = 1;
+                if ( ccSkillEntryCheck( m_skillPtr ) )
+                {
+                    ccSkillElementDamage( m_skillPtr );
+                }
+            }
+        }
+        for ( i = 0; i < 4; i++ )
+        {
+            float spd[4];
+            ccEffectElement *eff;
+
+            elm = &tbl->elm;
+            Btime = tbl->splineTime;
+            if ( !elm->m_delFlag && tbl->status )
+            {
+                ccBezierPointP( nposP, tbl->spP, tbl->cpP, tbl->cpP, tbl->cpP, Btime );
+                ccTransPosP2W( elm->m_pos, nposP );
+                if ( tbl->timeMode > 3 )
+                {
+                    ccVu0ClearVector( spd );
+                    eff = effExplode3( elm->m_ep, spd, 1.0f, 4 );
+                    if ( eff )
+                    {
+                        eff->SetScaleAnm( 1.0f, 3.0f, 15.0f );
+                    }
+                    if ( checkCameraShakeRange( m_tPos ) )
+                    {
+                        ccMenu->menuNoiz->SetNoizBs( 20 );
+                        cameraShake( 2, 2, 20, 2 );
+                    }
+                    ccSeOn3D( 57, m_tPos );
+                    ccSeOn3DNote( 35, m_tPos, 55 );
+                    if ( elm->m_gpBall )
+                    {
+                        elm->m_gpBall->SetPause( 1 );
+                    }
+                    tbl->status = 0;
+                }
+                Btime += tbl->addTime;
+                if ( Btime >= 1.0f )
+                {
+                    tbl->timeMode++;
+                    Btime = 0.0f;
+                    CalcSplinePoint( tbl );
+                    if ( tbl->timeMode == 3 )
+                    {
+                        tbl->addTime *= 2.0f;
+                        sceVu0CopyVector( tbl->cpP, tbl->epP );
+                    }
+                }
+                tbl->splineTime = Btime;
+            }
+            tbl++;
+        }
+        m_darkBall->Main();
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
 ccDarkSummonsElement::EntryBall
 ================
 */
-#ifdef NON_MATCHING // 004f4710 EntryBall__20ccDarkSummonsElementFi
 void ccDarkSummonsElement::EntryBall( int num )
 {
-    float r;                                 // $f20
-    float tposP[4];                          // sp+192
-    float tpos[4];                           // sp+176
-    float posP[4];                           // sp+160
-    float dirc[4];                           // sp+144
-    float dist;                              // sp+208
-    ccEffectElement *elm;                    // s4
-    int i;                                   // a0
-    int n;                                   // s3
-    int create;                              // s2
-    BALL_T *ball;                            // s1
-    int index;                               // s0
-    // TODO
+    int index;
+    BALL_T *ball;
+    int create;
+    int n;
+    int i;
+    ccEffectElement *elm;
+    float dist;
+    float dirc[4];
+    float posP[4];
+    float tpos[4];
+    float tposP[4];
+    float r;
+
+    ball = m_ballTbl;
+    create = 0;
+    for ( n = 0; n < num; n++ )
+    {
+        index = -1;
+        for ( i = 0; i < 4; i++ )
+        {
+            if ( !ball[i].status )
+            {
+                index = i;
+                break;
+            }
+        }
+        if ( index == -1 )
+        {
+            break;
+        }
+        elm = &ball[index].elm;
+        ccTransPosW2P( posP, m_pos );
+        ccVu0ClearVector( dirc );
+        dirc[1] = -PI / 2.0f;
+        dirc[2] = ccRandF( PI );
+        dist = abs( (int)ccRandF( 500.0f ) );
+        sceVu0CopyVector( elm->m_pos, m_pos );
+        sceVu0CopyVector( elm->m_sp, m_pos );
+        ccTransPosW2P( ball[index].spP, m_pos );
+        sceVu0CopyVector( ball[index].cpP, ball[index].spP );
+        r = fabs( ccRandF( 300.0f ) );
+        sceVu0CopyVector( tpos, m_ep );
+        ccTransPosW2P( tposP, tpos );
+        tposP[0] += r * cosf( dirc[2] );
+        tposP[1] += r * sinf( dirc[2] );
+        ccTransPosP2W( elm->m_ep, tposP );
+        sceVu0CopyVector( ball[index].epP, tposP );
+        ball[index].status = 1;
+        ball[index].splineTime = 0.0f;
+        if ( ball[index].elm.m_gpBall )
+        {
+            ball[index].elm.m_gpBall->SetPause( 0 );
+        }
+        ball[index].timeMode = 0;
+        ball[index].splineTime = 0.0f;
+        CalcSplinePoint( &ball[index] );
+        if ( !m_smokeGenerateSEOne )
+        {
+            m_smokeGenerateSEOne = 1;
+            ccSeOn3DNote( 174, m_tPos, 36 );
+        }
+        create++;
+    }
 }
-#endif
 
 /*
 ================
 ccDarkSummonsElement::EntryBat
 ================
 */
-#ifdef NON_MATCHING // 004f4a20 EntryBat__20ccDarkSummonsElementFv
 void ccDarkSummonsElement::EntryBat()
 {
-    float tposP[4];                          // sp+224
-    float tpos[4];                           // sp+208
-    float posP[4];                           // sp+192
-    float dirc[4];                           // sp+176
-    float dist;                              // $f20
-    float mat[4][4];                         // sp+112
-    float offset[4];                         // sp+96
-    ccEffectElement *elm;                    // s2
-    int i;                                   // a0
-    ELEMENT_T *elements;                     // s1
-    int index;                               // s0
-    // TODO
+    int index;
+    ELEMENT_T *elements;
+    int i;
+    ccEffectElement *elm;
+    float offset[4];
+    float mat[4][4];
+    float dist;
+    float dirc[4];
+    float posP[4];
+    float tpos[4];
+    float tposP[4];
+
+    index = -1;
+    elements = m_elements;
+    for ( i = 0; i < 32; i++ )
+    {
+        if ( !elements[i].status )
+        {
+            index = i;
+            break;
+        }
+    }
+    if ( index != -1 )
+    {
+        elm = &elements[index].elm;
+        ccTransPosW2P( posP, m_pos );
+        ccVu0ClearVector( dirc );
+        dirc[1] = abs( (int)ccRandF( PI ) );
+        dirc[2] = ccRandF( PI );
+        dist = 500.0f + abs( (int)ccRandF( 500.0f ) );
+        ccVu0ClearVector( offset );
+        offset[0] = dist;
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrix( mat, mat, dirc );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( elements[index].cpP[0], posP, offset );
+        ccVu0ClearVector( offset );
+        offset[0] = dist;
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, dirc[2] );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( elements[index].cpP[1], posP, offset );
+        sceVu0CopyVector( tpos, m_ep );
+        ccTransPosW2P( tposP, tpos );
+        sceVu0CopyVector( elm->m_pos, m_pos );
+        sceVu0CopyVector( elm->m_sp, m_pos );
+        sceVu0CopyVector( elm->m_ep, tpos );
+        elm->SetScale( 3.0f );
+        sceVu0CopyVector( elements[index].spP, posP );
+        sceVu0CopyVector( elements[index].epP, tposP );
+        elements[index].status = 1;
+        elements[index].splineTime = 0.0f;
+        if ( !m_batGenerateSE )
+        {
+            m_batGenerateSE = 1;
+            ccSeOn3D( 63, m_tPos );
+        }
+    }
+    else
+    {
+        m_batGenerateSE = 0;
+        m_batShockSE = 0;
+    }
 }
-#endif
 
 /*
 ================
