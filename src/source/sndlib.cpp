@@ -483,28 +483,25 @@ void ccSqFade( int sqId, unsigned short per, int t, unsigned char sw )
 ccSeOn
 ================
 */
-#ifdef NON_MATCHING // 00179c10 ccSeOn__Fi MATCH-PENDING: R1, sceMSIn_PutMsg in sdk/libmsin.h must be declared ( ctx, int port, unsigned int msg ); the casts stand in for it
 void ccSeOn( int code )
 {
     SETBL *se;
 
     se = &seData[code];
-    if ( sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+    if ( sceMSIn_PutMsg( msinCtxPtr, se->port,
                           (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 ) )
     {
         return;
     }
-    sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+    sceMSIn_PutMsg( msinCtxPtr, se->port,
                     (unsigned char)( se->ch | 0x90 ) | ( se->note & 0x7f ) << 8 | ( se->velocity & 0x7f ) << 16 );
 }
-#endif
 
 /*
 ================
 ccSeOnNote
 ================
 */
-#ifdef NON_MATCHING // 00179cb0 ccSeOnNote__Fic MATCH-PENDING: R1, sceMSIn_PutMsg in sdk/libmsin.h must be declared ( ctx, int port, unsigned int msg ); the casts stand in for it
 void ccSeOnNote( int code, char note )
 {
     SETBL *se;
@@ -518,22 +515,20 @@ void ccSeOnNote( int code, char note )
         note = 127;
     }
     se = &seData[code];
-    if ( sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+    if ( sceMSIn_PutMsg( msinCtxPtr, se->port,
                           (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 ) )
     {
         return;
     }
-    sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+    sceMSIn_PutMsg( msinCtxPtr, se->port,
                     (unsigned char)( se->ch | 0x90 ) | ( note & 0x7f ) << 8 | ( se->velocity & 0x7f ) << 16 );
 }
-#endif
 
 /*
 ================
 ccSeOn3D
 ================
 */
-#ifdef NON_MATCHING // 00179d90 ccSeOn3D__FiPf MATCH-PENDING: R1, sceMSIn_PutMsg in sdk/libmsin.h must be declared ( ctx, int port, unsigned int msg ); the cast stands in for it
 void ccSeOn3D( int code, float *pos )
 {
     SETBL *se;
@@ -553,7 +548,7 @@ void ccSeOn3D( int code, float *pos )
     {
         panpot = calcPan( pos );
         cdeg = panpot & 0xffff;
-        sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+        sceMSIn_PutMsg( msinCtxPtr, se->port,
                         (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 );
         hsMsg.d[0] = 0xf9;
         hsMsg.d[1] = 1;
@@ -580,14 +575,12 @@ void ccSeOn3D( int code, float *pos )
         sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
     }
 }
-#endif
 
 /*
 ================
 ccSeOn3DNote
 ================
 */
-#ifdef NON_MATCHING // 00179f50 ccSeOn3DNote__FiPfc MATCH-PENDING: R1, sceMSIn_PutMsg in sdk/libmsin.h must be declared ( ctx, int port, unsigned int msg ); the cast stands in for it
 void ccSeOn3DNote( int code, float *pos, char note )
 {
     SETBL *se;
@@ -610,7 +603,7 @@ void ccSeOn3DNote( int code, float *pos, char note )
     {
         panpot = calcPan( pos );
         cdeg = panpot & 0xffff;
-        sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+        sceMSIn_PutMsg( msinCtxPtr, se->port,
                         (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 );
         hsMsg.d[0] = 0xf9;
         hsMsg.d[1] = 1;
@@ -637,14 +630,12 @@ void ccSeOn3DNote( int code, float *pos, char note )
         sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
     }
 }
-#endif
 
 /*
 ================
 ccSeOn3DLoop
 ================
 */
-#ifdef NON_MATCHING // 0017a140 ccSeOn3DLoop__FiPf MATCH-PENDING: R1, sceMSIn_PutMsg in sdk/libmsin.h must be declared ( ctx, int port, unsigned int msg ); the cast stands in for it
 int ccSeOn3DLoop( int code, float *pos )
 {
     SETBL *se;
@@ -676,7 +667,7 @@ int ccSeOn3DLoop( int code, float *pos )
             return -1;
         }
     }
-    sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+    sceMSIn_PutMsg( msinCtxPtr, se->port,
                     (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 );
     hsMsg.d[0] = 0xf9;
     hsMsg.d[1] = 1;
@@ -703,7 +694,6 @@ int ccSeOn3DLoop( int code, float *pos )
     sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
     return id;
 }
-#endif
 
 /*
 ================
@@ -1298,7 +1288,6 @@ void ccSndBgmCtrl()
 waterTest
 ================
 */
-#ifdef NON_MATCHING // 0017bac0 waterTest__Fv MATCH-PENDING: R1, sceMSIn_PutMsg in sdk/libmsin.h must be declared ( ctx, int port, unsigned int msg ); the cast stands in for it
 void waterTest()
 {
     SETBL *se;
@@ -1383,7 +1372,7 @@ void waterTest()
                     return;
                 }
             }
-            sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+            sceMSIn_PutMsg( msinCtxPtr, se->port,
                             (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 );
             hsMsg.d[0] = 0xfd;
             hsMsg.d[1] = 16;
@@ -1426,14 +1415,12 @@ void waterTest()
         }
     }
 }
-#endif
 
 /*
 ================
 tobjSeLoopStart
 ================
 */
-#ifdef NON_MATCHING // 0017bf20 tobjSeLoopStart__FPf MATCH-PENDING: R1, sceMSIn_PutMsg in sdk/libmsin.h must be declared ( ctx, int port, unsigned int msg ); the cast stands in for it
 void tobjSeLoopStart( float *pos )
 {
     SETBL *se;
@@ -1459,7 +1446,7 @@ void tobjSeLoopStart( float *pos )
             return;
         }
     }
-    sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+    sceMSIn_PutMsg( msinCtxPtr, se->port,
                     (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 );
     hsMsg.d[0] = 0xfd;
     hsMsg.d[1] = 16;
@@ -1483,7 +1470,6 @@ void tobjSeLoopStart( float *pos )
         ccSnd->tobjFlag = 1;
     }
 }
-#endif
 
 /*
 ================

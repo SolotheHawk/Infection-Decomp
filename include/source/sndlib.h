@@ -8,9 +8,6 @@
 #ifndef SNDLIB_H
 #define SNDLIB_H
 
-// sdk/libmsin.h does not declare it yet: a high-level MIDI message
-extern "C" int sceMSIn_PutHsMsg( struct sceCslCtx *ctx, int port, struct sceMSInHsMsg *msg );
-
 class ccChar;
 class ccAnmNote;
 struct STREAMDATA;

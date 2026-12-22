@@ -39,6 +39,8 @@ public:
     void Init( unsigned char type, unsigned char psm, unsigned short w, unsigned short h );
     void LoadData();
     ccBltData();
+    // invented inline: allocates an image already set up (ccKanji::Init)
+    ccBltData( unsigned char type, unsigned char psm, unsigned short w, unsigned short h ) { Init( type, psm, w, h ); }
     ~ccBltData();
     // invented name: the image's GS base pointers, both the same (retail inlines it in the texture and clut
     // chunks' SetBuffAdrs, holding the block's address once)

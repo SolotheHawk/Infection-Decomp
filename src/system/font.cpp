@@ -330,7 +330,6 @@ static void sdec2str( int clm, long num, char *str, int f )
 ccKanji::Init
 ================
 */
-#ifdef NON_MATCHING // 0015d0f0 Init__7ccKanjiFii OPEN: 124 of 129 words, inline: needs the ccBltData( type, psm, w, h ) inline ctor in sysblt.h (matches with it)
 void ccKanji::Init( int l, int m )
 {
     int sch;
@@ -351,8 +350,7 @@ void ccKanji::Init( int l, int m )
     stw = 1 << tex0.TW;
     sth = 1 << tex0.TH;
     bltGrp = new ccBltGrp;
-    biT = new ccBltData;
-    biT->Init( 0, tex0.PSM, stw, sth );
+    biT = new ccBltData( 0, tex0.PSM, stw, sth );
     bltGrp->AddBltInfo( biT );
     bltGrp->SetBuffAdrs( tex0.TBP0 );
     texAdrsIndex = 0;
@@ -361,7 +359,6 @@ void ccKanji::Init( int l, int m )
     biT->SetDataAdrs( texAdrs[texAdrsIndex] );
     ctrl |= 0x10;
 }
-#endif
 
 /*
 ================

@@ -9,9 +9,11 @@ source/fellow.cpp	Action__8ccFellowFv
 source/kyvia03.cpp	SwitchActionPattern__13ccBossKyvia03Fv
 source/kyviaCore.cpp	ActionStart_K__9kyviaCoreFv
 source/kyviaCore.cpp	ActionStart__9kyviaCoreFv
+source/message.cpp	Disp__9ccMessageFv
 source/sdmng.cpp	AddLvErosion__10ccSaveDataFif
 source/tobj.cpp	Draw__4TOBJFv
 source/water.cpp	waterUVModifi2__FP5ccObjPff
 source/water.cpp	waterUVModifi__FP5ccObj
+system/sprite.cpp	MakePacketStr__8ccSpriteFPci
 system/sysaxis.cpp	EigenVector__FPfPfPA4_f
 system/sysview.cpp	SetFrame__6ccViewFffffffff

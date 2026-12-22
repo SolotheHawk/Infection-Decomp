@@ -70,7 +70,6 @@ ccMessage::~ccMessage()
 ccMessage::Disp
 ================
 */
-#ifdef NON_MATCHING // 001a4730 Disp__9ccMessageFv OPEN: 13 of 648 words, register/schedule: exact with the helpers' register record (needs config/helper-regs.tsv)
 void ccMessage::Disp()
 {
     int wf;
@@ -323,7 +322,6 @@ void ccMessage::Disp()
     }
     window->SendPacket();
 }
-#endif
 
 /*
 ================
