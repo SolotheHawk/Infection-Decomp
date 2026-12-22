@@ -13,6 +13,7 @@
 #include "source/sdmng.h"
 #include "system/mslvector.h"
 #include "system/system.h"
+#include "source/deskmsg.h"
 
 class ccLayer;
 class ccMask;
@@ -36,13 +37,6 @@ public:
 }
 
 extern StrData Stream[];                         // MediaTbl.cpp
-
-// the player's messages (file-static in every unit that includes them, as namemsg.h's are)
-static char *STR_STR_MODE = "Movie Mode";
-static char *STR_SND_MODE = "Sound Mode";
-static char *STR_STR_LOCK =
-    "#YClear the game#W\0for #YVol.\0#W movies.\0Watch movies \0you've obtained.\0Change desktop \0"
-    "music.\0???\0#YClear the game#W.\0Cannot be used in\0Parody Mode.\0";
 
 // invented names: the save data's tests of an unlocked movie and music track (CheckWallpaper's counterparts;
 // retail loads saveData ahead of the index, as a call's arguments are)
