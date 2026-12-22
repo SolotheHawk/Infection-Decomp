@@ -16,6 +16,8 @@
 #include "system/sprite.h"
 #include "system/syslayer.h"
 #include "source/tobj.h"
+#include "source/camera.h"
+#include "source/calc.h"
 
 /*
 ================
@@ -962,24 +964,121 @@ void WORLD::SetSpecialObj()
 WORLD::SetMagicCircle
 ================
 */
-#ifdef NON_MATCHING // 005ab610 SetMagicCircle__5WORLDFv
+#ifdef NON_MATCHING // 005ab610 SetMagicCircle__5WORLDFv OPEN: 2 of 269 words, register: retail loads worldman->eventAreaNumber into a2, ours into a0
 void WORLD::SetMagicCircle()
 {
-    float dist;                              // $f20
-    float pos[16][4];                        // sp+304
-    int circleNum;                           // s2
-    int circle[16];                          // sp+240
-    int cNum;                                // s4
-    ccEntryParam param;                      // sp+144
-    int cnt;                                 // s3
-    int h;                                   // v0
-    int w;                                   // v0
-    int m;                                   // s2
-    int l;                                   // s6
-    int k;                                   // s2
-    int j;                                   // s5
-    int i;                                   // s1
-    // TODO
+    int i;
+    int j;
+    int l;
+    int m;
+    int w;
+    int h;
+    int cnt;
+    ccEntryParam param;
+    int cNum = 0;
+    int circle[16];
+    int circleNum = 12;
+    float pos[16][4];
+    float dist;
+    int k;
+
+    for ( i = 0; i < 16; i++ )
+    {
+        circle[i] = 0;
+    }
+    switch ( worldman->wordparam->circleOfs )
+    {
+    case 0:
+        circleNum = 4;
+        break;
+    case 1:
+        circleNum = 8;
+        break;
+    case 2:
+        circleNum = 12;
+        break;
+    case 3:
+        return;
+    }
+    for ( i = 0; i < circleNum; i++ )
+    {
+        do
+        {
+            m = fieldrand( 16 );
+        } while ( circle[m] == 1 );
+        circle[m] = 1;
+    }
+    if ( game->field )
+    {
+        for ( i = 0; i < 16; i++ )
+        {
+            circle[i] = 1;
+        }
+    }
+    for ( j = 0; j < 40; j += 10 )
+    {
+        for ( i = 0; i < 40; i += 10 )
+        {
+            do
+            {
+                cnt = 0;
+                w = fieldrand( 10 );
+                h = fieldrand( 10 );
+                l = h;
+                if ( !field->check[k = i + w][j + l] )
+                {
+                    ccEntryParamClear( &param );
+                    field->CalcWorldMeshPosition( param.pos, k, j + l );
+                    param.pos[2] = GetHeight( param.pos[0], param.pos[1] );
+                    dist = ccGetDist( worldman->fieldStartPos, param.pos );
+                    for ( m = 0; m < cNum; m++ )
+                    {
+                        if ( ccGetDist( pos[m], param.pos ) < 6000.0f )
+                        {
+                            dist = 4000.0f;
+                        }
+                    }
+                    if ( dist > 3500.0f )
+                    {
+                        sceVu0CopyVector( pos[cNum], param.pos );
+                        if ( worldman->eventAreaNumber != 14 )
+                        {
+                            if ( circle[cNum] )
+                            {
+                                param.type = 1;
+                                param.id = 15;
+                                param.area = 1;
+                                param.entRoot = -1;
+                                param.areaNum = game->field;
+                                param.x = (int)( param.pos[0] / 600.0f );
+                                param.y = (int)( param.pos[1] / 600.0f );
+                                g_entCtrl->entryObject( &param );
+                            }
+                            else
+                            {
+                                param.type = 0;
+                                param.id = -1;
+                                param.area = 1;
+                                param.entRoot = -1;
+                                param.areaNum = game->field;
+                                g_entCtrl->entryObject( &param );
+                            }
+                        }
+                        cNum++;
+                        if ( cNum == 16 )
+                        {
+                            return;
+                        }
+                        break;
+                    }
+                }
+                else
+                {
+                    cnt++;
+                }
+            } while ( cnt != 100 );
+        }
+    }
 }
 #endif
 
