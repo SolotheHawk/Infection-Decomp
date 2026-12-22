@@ -407,13 +407,49 @@ void DUNGEON::MakeFloor()
 DUNGEON::Generate
 ================
 */
-#ifdef NON_MATCHING // 005c12a0 Generate__7DUNGEONFv
 void DUNGEON::Generate()
 {
-    int k;                                   // s0
-    // TODO
+    int k = 10;
+
+    if ( isEventArea )
+    {
+        for ( level = 0; level < k; level++ )
+        {
+            MakeRealMap();
+        }
+    }
+    else
+    {
+        if ( worldman->A == 131 && type != 8 && type != 9 )
+        {
+            worldman->dungeonLevelNum = 4;
+        }
+        k = worldman->dungeonLevelNum;
+    }
+    if ( type == 8 || type == 9 )
+    {
+        k = 1;
+    }
+    for ( level = 0; level < k; level++ )
+    {
+        floorRoomNum = worldman->dungeonRoomNum + fieldrand( 5 );
+        if ( floorRoomNum >= 15 )
+        {
+            floorRoomNum = 12;
+        }
+        MakeFloor();
+    }
+    level = 0;
+    if ( worldman->prevFlag )
+    {
+        SetRoom( worldman->prevFloor, worldman->prevBlock );
+        worldman->prevFlag = 0;
+    }
+    else
+    {
+        SetRoom( 0, 0 );
+    }
 }
-#endif
 
 /*
 ================
@@ -957,21 +993,65 @@ void DUNGEON::GetStartPosition( float *p )
     sceVu0CopyVector( p, startpos[0][0] );
 }
 
+// invented name: the type of an edited dungeon's large room (type 16 and up) at a floor and room number, or 0
+static inline int GetBigRoomType( EDITDUNGEON *edit, int floor, int index )
+{
+    int i;
+
+    if ( !edit )
+    {
+        return 0;
+    }
+    for ( i = 0; i < edit->roomnum; i++ )
+    {
+        if ( edit->roomname[i].type >= 16 && floor == edit->roomname[i].floor && index == edit->roomname[i].index )
+        {
+            return edit->roomname[i].type;
+        }
+    }
+    return 0;
+}
+
 /*
 ================
 DUNGEON::GetRoom2DPos
 ================
 */
-#ifdef NON_MATCHING // 005cf080 GetRoom2DPos__7DUNGEONFPi
 void DUNGEON::GetRoom2DPos( int *pos2d )
 {
-    float tmp[4];                            // sp+48
-    int ret;                                 // v0
-    int size;                                // s0
-    int here;                                // v0
-    // TODO
+    int here;
+    int size;
+    int ret;
+    float tmp[4];
+
+    here = game->block;
+    ret = GetBigRoomType( edit, level, here );
+    if ( !ret )
+    {
+        switch ( minimap[level][here].size )
+        {
+        case 0:
+            size = 10;
+            break;
+        case 1:
+            size = 20;
+            break;
+        case 2:
+            size = 40;
+            break;
+        }
+    }
+    else
+    {
+        size = 80;
+    }
+    worldman->Get2DPos( pos[level][here], tmp );
+    pos2d[0] = tmp[0];
+    pos2d[1] = tmp[1];
+    pos2d[0] -= size / 2;
+    pos2d[1] -= size / 2;
+    pos2d[2] = size;
 }
-#endif
 
 /*
 ================
@@ -1002,26 +1082,86 @@ int DUNGEON::ShowMap()
 DUNGEON::CheckEntryCircle
 ================
 */
-#ifdef NON_MATCHING // 005cf690 CheckEntryCircle__7DUNGEONFii
 int DUNGEON::CheckEntryCircle( int lvl, int idx )
 {
-    ROOMDATA *roomdata;                      // t0
-    int i;                                   // a3
-    // TODO
+    int i;
+    ROOMDATA *roomdata;
+
+    if ( !edit )
+    {
+        return 1;
+    }
+    for ( i = 0; i < edit->gimnum; i++ )
+    {
+        if ( lvl == edit->gimname[i].floor && idx == edit->gimname[i].index )
+        {
+            switch ( edit->gimname[i].type )
+            {
+            case 0:
+                break;
+            case 1:
+                return 0;
+            case 2:
+                return 0;
+            case 3:
+                return 0;
+            case 4:
+                return 0;
+            }
+        }
+    }
+    roomdata = edit->roomname;
+    for ( i = 0; i < edit->roomnum; i++ )
+    {
+        if ( roomdata[i].eventFlag && lvl == roomdata[i].floor && idx == roomdata[i].index )
+        {
+            return 0;
+        }
+    }
+    return 1;
 }
-#endif
 
 /*
 ================
 DUNGEON::CheckEntryItemBox
 ================
 */
-#ifdef NON_MATCHING // 005cf800 CheckEntryItemBox__7DUNGEONFii
 int DUNGEON::CheckEntryItemBox( int lvl, int idx )
 {
-    ROOMDATA *roomdata;                      // t0
-    int i;                                   // a3
-    // TODO
+    int i;
+    ROOMDATA *roomdata;
+
+    if ( !edit )
+    {
+        return ( fieldrand( 100 ) < 20 ) ^ 1;
+    }
+    for ( i = 0; i < edit->gimnum; i++ )
+    {
+        if ( lvl == edit->gimname[i].floor && idx == edit->gimname[i].index )
+        {
+            switch ( edit->gimname[i].type )
+            {
+            case 0:
+                return 0;
+            case 1:
+                return 0;
+            case 2:
+                return 0;
+            case 3:
+                return 0;
+            case 4:
+                return 0;
+            }
+        }
+    }
+    roomdata = edit->roomname;
+    for ( i = 0; i < edit->roomnum; i++ )
+    {
+        if ( roomdata[i].eventFlag && lvl == roomdata[i].floor && idx == roomdata[i].index )
+        {
+            return 0;
+        }
+    }
+    return ( fieldrand( 100 ) < 20 ) ^ 1;
 }
-#endif
 
