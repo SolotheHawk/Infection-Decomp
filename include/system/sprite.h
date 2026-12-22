@@ -95,6 +95,13 @@ public:
         wv = v * 16;
         wi = 1;
     }
+    // invented name: the source corner in texels
+    void SetTexel( int u, int v )
+    {
+        wu = u * 16;
+        wv = v * 16;
+        wi = 1;
+    }
     // invented name: the layer the packets go to
     void SetLayer( ccLayer *l )
     {
@@ -170,14 +177,6 @@ inline void ccSprite::SetColor( int idx )
 static inline void ClearSpriteCtrl( ccSprite *s, int bits )
 {
     s->ctrl &= ~bits;
-}
-
-// invented names: the source corner in texels, and the sprite's rotation
-static inline void SetSpriteTexel( ccSprite *s, int u, int v )
-{
-    s->wu = u * 16;
-    s->wv = v * 16;
-    s->wi = 1;
 }
 
 static inline void SetSpriteRot( ccSprite *s, float rot )

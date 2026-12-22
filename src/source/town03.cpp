@@ -676,12 +676,12 @@ void ROOTTOWN03::DrawMap()
         }
         map[0]->SetDrawSize( 140.0f, 160.0f );
         map[0]->SetSrcSize( 140, 160 );
-        SetSpriteTexel( map[0], 0, cy + addy );
+        map[0]->SetTexel( 0, cy + addy );
         map[0]->SetPos( 0.0f, 0.0f );
         map[0]->SetCenter( 0.0f, 0.0f );
         map[0]->SetAlpha( 128 );
         map[0]->MakePacket( 0, 1 );
-        SetSpriteTexel( map[2], 0, 0 );
+        map[2]->SetTexel( 0, 0 );
         map[2]->SetDrawSize( 16.0f, 16.0f );
         map[2]->SetSrcSize( 16, 16 );
         map[2]->SetPos( 70.0f + x, 80.0f + y - 14.0f );
@@ -694,7 +694,7 @@ void ROOTTOWN03::DrawMap()
         {
             if ( cy + addy < RT03ICONPOS[i].y )
             {
-                SetSpriteTexel( map[1], 164, 0 );
+                map[1]->SetTexel( 164, 0 );
                 map[1]->SetSrcSize( 54, 59 );
                 map[0]->SetCenter( -27.0f, -29.0f );
                 map[1]->SetDrawSize( 54.0f, 59.0f );
@@ -725,7 +725,7 @@ void ROOTTOWN03::DrawMap()
                 map[1]->SetAlpha( RT03ICONPOS[i].alpha );
                 map[1]->MakePacket( 0, 1 );
                 ClearSpriteCtrl( map[1], 0x20 );
-                SetSpriteTexel( map[1], RT03ICONPOS[i].u, RT03ICONPOS[i].v );
+                map[1]->SetTexel( RT03ICONPOS[i].u, RT03ICONPOS[i].v );
                 map[1]->SetDrawSize( 25.0f, 24.0f );
                 map[1]->SetSrcSize( 25, 24 );
                 ClearSpriteCtrl( map[1], 0x20 );
@@ -764,7 +764,7 @@ void ROOTTOWN03::DrawMap()
             {
                 if ( RT03ICONPOS[i].alpha != 0 && RT03ICONPOS[i].tmpx != -1 )
                 {
-                    SetSpriteTexel( map[1], 164, 0 );
+                    map[1]->SetTexel( 164, 0 );
                     map[1]->SetSrcSize( 54, 59 );
                     map[1]->SetDrawSize( 54.0f, 59.0f );
                     map[1]->SetPosInt( RT03ICONPOS[i].tmpx, RT03ICONPOS[i].tmpy );
@@ -779,7 +779,7 @@ void ROOTTOWN03::DrawMap()
                     }
                     map[1]->MakePacket( 0, 1 );
                     ClearSpriteCtrl( map[1], 0x20 );
-                    SetSpriteTexel( map[1], RT03ICONPOS[i].u, RT03ICONPOS[i].v );
+                    map[1]->SetTexel( RT03ICONPOS[i].u, RT03ICONPOS[i].v );
                     map[1]->SetDrawSize( 25.0f, 24.0f );
                     map[1]->SetSrcSize( 25, 24 );
                     map[1]->SetPosInt( RT03ICONPOS[i].tmpx2, RT03ICONPOS[i].tmpy2 );
@@ -798,7 +798,7 @@ void ROOTTOWN03::DrawMap()
             }
         }
         coveralpha = 128;
-        SetSpriteTexel( map[0], 140, 0 );
+        map[0]->SetTexel( 140, 0 );
         map[0]->SetDrawSize( 24.0f, 140.0f );
         map[0]->SetSrcSize( 24, 140 );
         map[0]->SetPos( 71.0f, 12.0f );
@@ -810,7 +810,7 @@ void ROOTTOWN03::DrawMap()
         }
         map[0]->SetAlpha( coveralpha );
         map[0]->MakePacketS( 0, 1 );
-        SetSpriteTexel( map[0], 140, 0 );
+        map[0]->SetTexel( 140, 0 );
         map[0]->SetDrawSize( 24.0f, 140.0f );
         map[0]->SetSrcSize( 24, 140 );
         map[0]->SetPos( 71.0f, 148.0f );

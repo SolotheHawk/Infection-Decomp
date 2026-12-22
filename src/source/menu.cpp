@@ -4086,7 +4086,7 @@ void ccMenuCtrl::ScreenMenuDisp()
         a = alpha;
     }
     menuWindowA->SetAlpha( a );
-    SetSpriteTexel( menuWindowA, 84, 129 );
+    menuWindowA->SetTexel( 84, 129 );
     menuWindowA->SetSrcSize( 1, 1 );
     menuWindowA->SetCenter( 0.0f, 0.0f );
     menuWindowA->SetDrawSize( 10.0f, 80.0f );
