@@ -61,6 +61,15 @@ struct HIT_POLYGON;
 class ccLayerChunkTbl
 {   // size 0x10
 public:
+    // inline constructor (retail has no out-of-line copy: Decode_Layer), from the numbers of its chunks
+    ccLayerChunkTbl( unsigned int lnum, unsigned int snum )
+    {
+        chunkNum = lnum + snum;
+        layerChunkNum = lnum;
+        shadowChunkNum = snum;
+        defaultLayerChunk = 0;
+        defaultShadowChunk = 0;
+    }
     ~ccLayerChunkTbl();
 
     unsigned short chunkNum;                     // 0x00

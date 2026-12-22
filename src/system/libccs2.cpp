@@ -128,14 +128,111 @@ void ccStream::DecodeIndexSection()
 ccStream::DecodeSetupSection
 ================
 */
-#ifdef NON_MATCHING // 00149ff0 DecodeSetupSection__8ccStreamFv
 void ccStream::DecodeSetupSection()
 {
-    unsigned short ccstag;                   // s2
-    unsigned int dp;                         // s0
-    // TODO
+    unsigned short ccstag;
+    unsigned int dp;
+
+    section = 1;
+    while ( section == 1 )
+    {
+        dp = (unsigned int)readBuff->GetReadPointer();
+        ccstag = readBuff->ReadU16();
+        readBuff->ReadU16();
+        readBuff->ReadU32();
+        switch ( ccstag )
+        {
+        case 0x2200:
+            Decode_Pcm();
+            break;
+        case 0x1000:
+            Decode_BltGrp();
+            break;
+        case 0x1800:
+            Decode_Shadow();
+            break;
+        case 0x1900:
+            Decode_Morpher();
+            break;
+        case 0x1700:
+            Decode_Layer();
+            break;
+        case 0x1200:
+            Decode_FBPage();
+            break;
+        case 0x1100:
+            Decode_FBRect();
+            break;
+        case 0x3:
+            Decode_Setup();
+            break;
+        case 0x700:
+            Decode_Anime();
+            break;
+        case 0xc00:
+            Decode_Bbox();
+            break;
+        case 0xd00:
+            Decode_Particle();
+            break;
+        case 0x100:
+            Decode_Obj();
+            break;
+        case 0x2000:
+            Decode_Obj2();
+            break;
+        case 0xa00:
+            Decode_ExtObj();
+            break;
+        case 0xe00:
+            Decode_Eff();
+            break;
+        case 0xb00:
+            Decode_Hit();
+            break;
+        case 0x800:
+            Decode_Model();
+            break;
+        case 0x900:
+            Decode_Clump();
+            break;
+        case 0x500:
+            Decode_Camera();
+            break;
+        case 0x200:
+            Decode_Material();
+            break;
+        case 0x600:
+            Decode_Light();
+            break;
+        case 0x1300:
+            Decode_DummyPos();
+            break;
+        case 0x1400:
+            Decode_DummyPosRot();
+            break;
+        case 0x300:
+            Decode_Texture();
+            break;
+        case 0x400:
+            Decode_Clut();
+            break;
+        case 0x5:
+            Decode_Frame();
+            if ( readBuff->buffType == 2 || readBuff->buffType == 1 )
+            {
+                frameDataStart = (unsigned int *)dp;
+            }
+            CompleteDecodeSetup();
+            section = 2;
+            state |= 2;
+            return;
+        default:
+            ccASSERT( 0 );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -504,22 +601,107 @@ void ccStream::Decode_Morpher()
 ccStream::Decode_Layer
 ================
 */
-#ifdef NON_MATCHING // 0014c5d0 Decode_Layer__8ccStreamFv
 void ccStream::Decode_Layer()
 {
-    ccShadowChunk *shadowChunk;              // v0
-    ccLayerChunk *layerChunk;                // v0
-    int pri;                                 // s3
-    unsigned int i;                          // s3
-    unsigned int dsnum;                      // s1
-    unsigned int snum;                       // s6
-    unsigned int dlnum;                      // s5
-    unsigned int lnum;                       // fp
-    StreamLayer *sltbl;                      // s7
-    unsigned short layerNum;                 // sp+160
-    // TODO
+    unsigned short layerNum;
+    StreamLayer *sltbl;
+    unsigned int lnum;
+    unsigned int dlnum;
+    unsigned int snum;
+    unsigned int dsnum;
+    unsigned int i;
+    int pri;
+    ccLayerChunk *layerChunk;
+    ccShadowChunk *shadowChunk;
+
+    ccASSERT( !layerChunkTbl );
+    layerNum = readBuff->ReadU16();
+    readBuff->ReadPadding( 4 );
+    sltbl = new StreamLayer[layerNum];
+    lnum = 0;
+    dlnum = 0;
+    snum = 0;
+    dsnum = 0;
+    for ( i = 0; i < layerNum; i++ )
+    {
+        sltbl[i].layerType = readBuff->ReadU8();
+        readBuff->ReadPadding( 4 );
+        sltbl[i].layerIndex = GetIndexN( readBuff->ReadU32() );
+        switch ( sltbl[i].layerType )
+        {
+        case 0:
+            if ( !sltbl[i].layerIndex )
+            {
+                dlnum++;
+            }
+            lnum++;
+            break;
+        case 1:
+            if ( !sltbl[i].layerIndex )
+            {
+                dsnum++;
+            }
+            snum++;
+            break;
+        }
+    }
+    ccLayerChunkTbl *tbl = new ccLayerChunkTbl( lnum + 1 - dlnum, snum + 1 - dsnum );
+    pri = 0;
+    if ( !dlnum )
+    {
+        tbl->defaultLayerChunk = new ccLayerChunk;
+        tbl->defaultLayerChunk->pri = pri++;
+    }
+    if ( !dsnum )
+    {
+        tbl->defaultShadowChunk = new ccShadowChunk;
+        tbl->defaultShadowChunk->pri = pri++;
+    }
+    for ( i = 0; i < layerNum; i++ )
+    {
+        switch ( sltbl[i].layerType )
+        {
+        case 0:
+            if ( sltbl[i].layerIndex )
+            {
+                layerChunk = new ccLayerChunk;
+                sltbl[i].layerIndex->ccstag = 0x1700;
+                sltbl[i].layerIndex->chunk = layerChunk;
+            }
+            else
+            {
+                layerChunk = new ccLayerChunk;
+                tbl->defaultLayerChunk = layerChunk;
+            }
+            layerChunk->pri = pri;
+            break;
+        case 1:
+            if ( sltbl[i].layerIndex )
+            {
+                if ( sltbl[i].layerIndex->chunk != 0 && sltbl[i].layerIndex->chunk != CC_CHUNK_UNSET )
+                {
+                    shadowChunk = (ccShadowChunk *)sltbl[i].layerIndex->chunk;
+                }
+                else
+                {
+                    shadowChunk = new ccShadowChunk;
+                    sltbl[i].layerIndex->ccstag = 0x1800;
+                    sltbl[i].layerIndex->chunk = shadowChunk;
+                }
+            }
+            else
+            {
+                shadowChunk = new ccShadowChunk;
+                tbl->defaultShadowChunk = shadowChunk;
+            }
+            shadowChunk->pri = pri;
+            break;
+        }
+        pri++;
+    }
+    layerChunkTbl = tbl;
+    delete[] sltbl;
 }
-#endif
 
 /*
 ================
