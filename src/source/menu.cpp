@@ -1,6 +1,7 @@
 // menu.cpp -- TODO: one-line purpose
 
 #include "source/menu.h"
+#include <stdlib.h>
 #include "source/mother.h"
 #include "system/syshelper.h"
 #include "system/fade.h"
@@ -154,6 +155,16 @@ static inline void ccCountItemObj( ccSaveData *save )
     if ( save->itemObjCount > 10000 )
     {
         save->itemObjCount = 10000;
+    }
+}
+
+// invented name: one more item idol, up to 10000
+static inline void ccCountItemIdol( ccSaveData *save )
+{
+    save->itemIdolCount++;
+    if ( save->itemIdolCount > 10000 )
+    {
+        save->itemIdolCount = 10000;
     }
 }
 
@@ -3525,13 +3536,55 @@ void ccMenuCtrl::ItemStatusMenuDisp()
 ccMenuCtrl::ItemBoxMenu
 ================
 */
-#ifdef NON_MATCHING // 00546450 ItemBoxMenu__10ccMenuCtrlFv
 void ccMenuCtrl::ItemBoxMenu()
 {
-    ccEntryParam *ent;                       // v0
-    // TODO
+    ccEntryParam *ent;
+
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        itemNum = -1;
+        trapNum = -1;
+        if ( cmndTarget )
+        {
+            cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
+            ent = &( (ccEntryObj *)cmndTarget )->entParam;
+            itemNum = ent->param[1];
+            trapNum = ent->param[2];
+        }
+        ccChangeCmndTarget( 0 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        if ( waitCount++ > 20 )
+        {
+            if ( still == 0 )
+            {
+                bgStatus = 1;
+                mode = 0;
+                ccSleepAllThread();
+                StillOn();
+            }
+            proccess++;
+        }
+        break;
+    case 2:
+        if ( trapNum >= 0 || ( rand() & 7 ) == 0 )
+        {
+            itemNum = AreaItem( itemNum, 1 );
+        }
+        else
+        {
+            itemNum = AreaItem( itemNum, 0 );
+        }
+        ccCountItemBox( saveData );
+        ccSpcMessageOpenTreasureBox();
+        ChangeMenu( 29 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -3826,13 +3879,49 @@ void ccMenuCtrl::TrapObjMenu()
 ccMenuCtrl::ItemIdolMenu
 ================
 */
-#ifdef NON_MATCHING // 005477e0 ItemIdolMenu__10ccMenuCtrlFv
 void ccMenuCtrl::ItemIdolMenu()
 {
-    ccEntryParam *ent;                       // v0
-    // TODO
+    ccEntryParam *ent;
+
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        itemNum = -1;
+        if ( cmndTarget )
+        {
+            cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
+            ent = &( (ccEntryObj *)cmndTarget )->entParam;
+            itemNum = ent->param[1];
+        }
+        ccChangeCmndTarget( 0 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        if ( waitCount++ > 20 )
+        {
+            if ( still == 0 )
+            {
+                bgStatus = 1;
+                mode = 0;
+                ccSleepAllThread();
+                StillOn();
+            }
+            proccess++;
+        }
+        break;
+    case 2:
+        ccCountItemIdol( saveData );
+        ccSpcMessageOpenTreasureBox();
+        drainItemCnt = 3;
+        drainItem[2] = AreaItem( itemNum, 4 );
+        drainItem[1] = AreaItem( -1, 5 );
+        drainItem[0] = AreaItem( -1, 5 );
+        ChangeMenu( 67 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
