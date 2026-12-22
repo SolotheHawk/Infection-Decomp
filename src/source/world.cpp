@@ -22,6 +22,7 @@
 #include "source/player.h"
 #include "source/sndlib.h"
 #include "source/effect.h"
+#include "system/fade.h"
 #include <math.h>
 
 // invented name: a map cell's place on the mini map, whose two halves of 40 cells each start at their own offset
@@ -1167,27 +1168,120 @@ void WORLD::DrawMesh()
 WORLD::DrawRain
 ================
 */
-#ifdef NON_MATCHING // 005a8860 DrawRain__5WORLDFv
+#ifdef NON_MATCHING // 005a8860 DrawRain__5WORLDFv OPEN: 101 of 440 words, register/schedule: order of the EntryFlash float arguments (retail loads 512.0f before copying 0.0f to the second argument) and one nop
 void WORLD::DrawRain()
 {
-    float r;                                 // $f1
-    float crot[4];                           // sp+272
-    float m[4][4];                           // sp+208
-    float tmp[4];                            // sp+192
-    float cpos[4];                           // sp+176
-    float wp[4];                             // sp+160
-    int i;                                   // s0
-    int y;                                   // v1
-    int x;                                   // s2
-    static int seflag;                              // 0x00378d3c
-    static int secnt;                               // 0x00378d34
-    static int tcnt2;                               // 0x00378d2c
-    static int tcnt;                                // 0x00378d24
-    // (MW's init guard for a function static: compiler-made)
-    // signed char init;                        // 0x00378d38 (listed again: an inner block's local of the same name)
-    // signed char init;                        // 0x00378d30 (listed again: an inner block's local of the same name)
-    // signed char init;                        // 0x00378d28 (listed again: an inner block's local of the same name)
-    // TODO
+    static int tcnt = fieldrand( 60 ) + 60;
+    static int tcnt2 = 750;
+    static int secnt = 0;
+    static int seflag = 0;
+    int x;
+    int y;
+    int i;
+    float wp[4];
+    float cpos[4];
+    float tmp[4];
+    float m[4][4];
+    float crot[4];
+    float r;
+
+    cameraGetPos( cpos, 1 );
+    for ( i = 0; i < 50; i++ )
+    {
+        if ( !rain[i].flag )
+        {
+            x = fieldrand( 3000 ) - 1500;
+            y = fieldrand( 3000 ) - 1500;
+            rain[i].pos[0] = x + cpos[0];
+            rain[i].pos[1] = y + cpos[1];
+            flag = 1;
+        }
+        ccTransPosW2P( tmp, rain[i].pos );
+        ccTransPosP2W( wp, tmp );
+        wp[2] = GetHeight( wp[0], wp[1] );
+        sceVu0CopyVector( rain[i].eff->pos, wp );
+        rain[i].eff->Draw( rain[i].anum );
+        rain[i].anum++;
+        if ( rain[i].anum == 20 )
+        {
+            rain[i].anum = 0;
+            rain[i].anum2 = 0;
+            rain[i].state = 1;
+            rain[i].flag = 0;
+            sceVu0CopyVector( rain[i].pos2, rain[i].pos );
+            rain[i].pos2[2] += 10.0f;
+        }
+        if ( rain[i].state == 1 )
+        {
+            wp[2] = 10.0f + GetHeight( wp[0], wp[1] );
+            sceVu0CopyVector( rain[i].mark->pos, wp );
+            rain[i].mark->Draw( rain[i].anum2 );
+            rain[i].anum2++;
+            if ( rain[i].anum2 == 15 )
+            {
+                rain[i].state = 0;
+            }
+        }
+    }
+    if ( worldman->GetWeather() == 3 )
+    {
+        tcnt--;
+        tcnt2--;
+        if ( !tcnt )
+        {
+            thunder.type = fieldrand( 4000 ) / 1000;
+            thunder.eff[thunder.type]->pos[0] = 0.0f;
+            thunder.eff[thunder.type]->pos[1] = -12000.0f;
+            thunder.eff[thunder.type]->pos[1] += fieldrand( 6000 ) - 3000;
+            thunder.eff[thunder.type]->pos[2] = 900.0f;
+            sceVu0UnitMatrix( m );
+            if ( checkCameraType() == 1 )
+            {
+                cameraGetRot2( crot, 1 );
+            }
+            else
+            {
+                cameraGetRot( crot, 1 );
+            }
+            crot[0] = 0.0f;
+            crot[1] = 0.0f;
+            r = fieldrand( 157 ) / 100.0f - 0.785f;
+            if ( crot[2] + r < -3.14f || crot[2] + r > 3.14f )
+            {
+                crot[2] = -1.0f * crot[2];
+            }
+            crot[2] += r;
+            sceVu0RotMatrix( m, m, crot );
+            sceVu0ApplyMatrix( thunder.eff[thunder.type]->pos, m, thunder.eff[thunder.type]->pos );
+            thunder.cnt = 4;
+            tcnt = fieldrand( 30 ) + 30;
+        }
+        if ( !tcnt2 )
+        {
+            scFadeDef->EntryFlash( 10, 0x80ffffff, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT );
+            tcnt2 = fieldrand( 600 ) + 900;
+            secnt = fieldrand( 20 ) + 30;
+            seflag = 1;
+        }
+        if ( seflag )
+        {
+            secnt--;
+        }
+        if ( !secnt && seflag == 1 )
+        {
+            ccSeOn( 236 );
+            seflag = 0;
+        }
+        if ( thunder.cnt )
+        {
+            thunder.eff[thunder.type]->pos[0] += ofs_x;
+            thunder.eff[thunder.type]->pos[1] += ofs_y;
+            thunder.eff[thunder.type]->Draw( 0 );
+            thunder.eff[thunder.type]->pos[0] -= ofs_x;
+            thunder.eff[thunder.type]->pos[1] -= ofs_y;
+            thunder.cnt--;
+        }
+    }
 }
 #endif
 
