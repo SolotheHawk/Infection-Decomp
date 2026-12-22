@@ -80,6 +80,14 @@ public:
     {
         color[0][1] = ( color[0][1] & 0xff ) | ( (unsigned long)a << 32 );
     }
+    // invented name: the drawn and the source size together
+    void SetSize( int w, int h )
+    {
+        sx = w;
+        su = w;
+        sy = h;
+        sv = h;
+    }
     // invented name: the layer the packets go to
     void SetLayer( ccLayer *l )
     {
@@ -149,15 +157,6 @@ inline void ccSprite::SetColor( int idx )
 
     color[0][0] = ( col & 0xff ) | ( ( col & 0xff00 ) << 24 );
     color[0][1] = ( color[0][1] & 0xffffffff00000000 ) | ( ( col & 0xff0000 ) >> 16 );
-}
-
-// invented names: SetSpriteSize sets the drawn and the source size, SetSpriteUV the source corner (v in lines of 16)
-static inline void SetSpriteSize( ccSprite *s, int w, int h )
-{
-    s->sx = w;
-    s->su = w;
-    s->sy = h;
-    s->sv = h;
 }
 
 static inline void SetSpriteUV( ccSprite *s, int u, int v )

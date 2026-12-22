@@ -185,7 +185,7 @@ void Acces_control::SetData()
     mask->SetLayer( layer );
     mask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
     SetSpriteUV( mask, 208, 0 );
-    SetSpriteSize( mask, 14, 11 );
+    mask->SetSize( 14, 11 );
     scrmask->SetLayer( ScrLayer );
     scrmask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
 }
@@ -344,13 +344,13 @@ void Acces_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
     {
         mask->SetAlpha( (int)( 48.0f + TmpAlpha ) );
         SetSpriteUV( mask, 0, 0 );
-        SetSpriteSize( mask, 13, 10 );
+        mask->SetSize( 13, 10 );
     }
     else
     {
         mask->SetAlpha( (int)( 48.0f + TmpAlpha ) );
         SetSpriteUV( mask, 208, 0 );
-        SetSpriteSize( mask, 14, 11 );
+        mask->SetSize( 14, 11 );
     }
     mask->SetPosInt( x, y );
     mask->MakePacket( 0, 1 );

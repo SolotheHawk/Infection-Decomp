@@ -179,19 +179,19 @@ void ccFont::SetType( int t )
     switch ( t )
     {
     case 1:
-        SetSpriteSize( this, 12, 16 );
+        SetSize( 12, 16 );
         SetSource( 0, 0, 16 );
         break;
     case 0:
-        SetSpriteSize( this, 8, 12 );
+        SetSize( 8, 12 );
         SetSource( 128, 168, 16 );
         break;
     case 2:
-        SetSpriteSize( this, 10, 12 );
+        SetSize( 10, 12 );
         SetSource( 128, 96, 12 );
         break;
     case 3:
-        SetSpriteSize( this, 14, 16 );
+        SetSize( 14, 16 );
         SetSource( 192, 0, 4 );
         break;
     }
@@ -1051,7 +1051,7 @@ void ccKanji::SetClm( int c, int u, int v, int wi )
         su = 12;
         sv = 20;
     }
-    SetSpriteSize( this, c * su, sv );
+    SetSize( c * su, sv );
     SetSource( u * su, v * sv, wi );
 }
 

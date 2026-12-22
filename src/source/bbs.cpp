@@ -551,7 +551,7 @@ void ccThBBSCtrl::DrawThreadPage()
         if ( m_ThreadTbl[i]->BbsCheck() == 1 )
         {
             SetSpriteUV( m_maskBbs, 0, 0 );
-            SetSpriteSize( m_maskBbs, 32, 16 );
+            m_maskBbs->SetSize( 32, 16 );
             m_maskBbs->SetPos( 50.0f, y );
             m_maskBbs->MakePacket( 0, 1 );
         }
@@ -722,13 +722,13 @@ void ccThBBSCtrl::DrawMessagePage()
         my = 16 - extraLines * 16;
         ty = my + 65;
         SetSpriteUV( m_maskBbs, 0, 16 );
-        SetSpriteSize( m_maskBbs, 16, 16 );
+        m_maskBbs->SetSize( 16, 16 );
         m_maskBbs->SetPosInt( 80, ty );
         m_maskBbs->MakePacket( 0, 1 );
         if ( extraLines == 0 && pth->BbsCheck() == 1 )
         {
             SetSpriteUV( m_maskBbs, 0, 0 );
-            SetSpriteSize( m_maskBbs, 32, 16 );
+            m_maskBbs->SetSize( 32, 16 );
             m_maskBbs->SetPos( 48.0f, 65.0f );
             m_maskBbs->MakePacket( 0, 1 );
         }
@@ -754,26 +754,26 @@ void ccThBBSCtrl::DrawMessagePage()
         if ( saveData->GetBbsState( pth->GetIndex(), pmsg->GetIndex() ) == 1 )
         {
             SetSpriteUV( m_maskBbs, 0, 0 );
-            SetSpriteSize( m_maskBbs, 32, 16 );
+            m_maskBbs->SetSize( 32, 16 );
             m_maskBbs->SetPos( 48.0f, dateY );
             m_maskBbs->MakePacket( 0, 1 );
         }
         if ( startLine == pth->m_maxVisibles - 1 )
         {
             SetSpriteUV( m_maskBbs, 0, 48 );
-            SetSpriteSize( m_maskBbs, 16, 16 );
+            m_maskBbs->SetSize( 16, 16 );
             m_maskBbs->SetPos( 80.0f, dateY );
             m_maskBbs->MakePacket( 0, 1 );
         }
         else
         {
             SetSpriteUV( m_maskBbs, 0, 32 );
-            SetSpriteSize( m_maskBbs, 16, 16 );
+            m_maskBbs->SetSize( 16, 16 );
             m_maskBbs->SetPos( 80.0f, dateY );
             m_maskBbs->MakePacket( 0, 1 );
         }
         SetSpriteUV( m_maskBbs, 256, 32 );
-        SetSpriteSize( m_maskBbs, 16, 16 );
+        m_maskBbs->SetSize( 16, 16 );
         m_maskBbs->SetPos( 96.0f, dateY );
         m_maskBbs->MakePacket( 0, 1 );
         dateX = strlen( pmsg->m_msgList->title ) * 8 + 126;

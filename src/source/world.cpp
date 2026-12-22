@@ -50,7 +50,7 @@ void WORLD::DrawKeyObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
         if ( fobj2[i]->type == 1 )
         {
             SetSpriteTexel( minimap, KeyIconTBL[fieldType][fobj2[i]->idx].x, KeyIconTBL[fieldType][fobj2[i]->idx].y );
-            SetSpriteSize( minimap, KeyIconTBL[fieldType][fobj2[i]->idx].w, KeyIconTBL[fieldType][fobj2[i]->idx].h );
+            minimap->SetSize( KeyIconTBL[fieldType][fobj2[i]->idx].w, KeyIconTBL[fieldType][fobj2[i]->idx].h );
             minimap->SetAlpha( 64.0f * rate );
             circleX = MapCellPos( xpos, 79 - fobj2[i]->mx );
             circleY = MapCellPos( ypos, fobj2[i]->my );
@@ -61,7 +61,7 @@ void WORLD::DrawKeyObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
         else if ( fobj2[i]->type == 2 )
         {
             SetSpriteTexel( minimap, SubIconTBL[fieldType][fobj2[i]->idx].x, SubIconTBL[fieldType][fobj2[i]->idx].y );
-            SetSpriteSize( minimap, SubIconTBL[fieldType][fobj2[i]->idx].w, SubIconTBL[fieldType][fobj2[i]->idx].h );
+            minimap->SetSize( SubIconTBL[fieldType][fobj2[i]->idx].w, SubIconTBL[fieldType][fobj2[i]->idx].h );
             minimap->SetAlpha( 64.0f * rate );
             circleX = MapCellPos( xpos, 79 - fobj2[i]->mx );
             circleY = MapCellPos( ypos, fobj2[i]->my );
@@ -93,7 +93,7 @@ void WORLD::DrawSubObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
                 if ( fobj[i][j]->type == 3 )
                 {
                     SetSpriteTexel( minimap, BaseIconTBL[fieldType][fobj[i][j]->idx].x, BaseIconTBL[fieldType][fobj[i][j]->idx].y );
-                    SetSpriteSize( minimap, BaseIconTBL[fieldType][fobj[i][j]->idx].w, BaseIconTBL[fieldType][fobj[i][j]->idx].h );
+                    minimap->SetSize( BaseIconTBL[fieldType][fobj[i][j]->idx].w, BaseIconTBL[fieldType][fobj[i][j]->idx].h );
                     minimap->SetAlpha( 64.0f * rate );
                     circleX = MapCellPos( xpos, 79 - fobj[i][j]->mx );
                     circleY = MapCellPos( ypos, fobj[i][j]->my );
@@ -104,7 +104,7 @@ void WORLD::DrawSubObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
                 else if ( fobj[i][j]->type == 4 )
                 {
                     SetSpriteTexel( minimap, TreeIconTBL[fieldType][fobj[i][j]->idx].x, TreeIconTBL[fieldType][fobj[i][j]->idx].y );
-                    SetSpriteSize( minimap, TreeIconTBL[fieldType][fobj[i][j]->idx].w, TreeIconTBL[fieldType][fobj[i][j]->idx].h );
+                    minimap->SetSize( TreeIconTBL[fieldType][fobj[i][j]->idx].w, TreeIconTBL[fieldType][fobj[i][j]->idx].h );
                     minimap->SetCenter( TreeIconTBL[fieldType][fobj[i][j]->idx].ofsx, TreeIconTBL[fieldType][fobj[i][j]->idx].ofsy );
                     minimap->SetAlpha( 64.0f * rate );
                     circleX = MapCellPos( xpos, 79 - fobj[i][j]->mx );
@@ -138,7 +138,7 @@ void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
     };
 
     SetSpriteTexel( minimap, 185, 13 );
-    SetSpriteSize( minimap, 18, 18 );
+    minimap->SetSize( 18, 18 );
     minimap->SetAlpha( 128 );
     if ( worldman->fieldMapMode == 1 )
     {
@@ -189,7 +189,7 @@ void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
     ccEntryObj *temp;
 
     SetSpriteTexel( minimap, 80, 0 );
-    SetSpriteSize( minimap, 16, 16 );
+    minimap->SetSize( 16, 16 );
     if ( worldman->fieldMapMode == 1 )
     {
         sceVu0CopyVector( pos, plw.pw->pos );
@@ -198,7 +198,7 @@ void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
         subx = x - 80;
         suby = 80 - y;
         SetSpriteTexel( minimap, 88, 8 );
-        SetSpriteSize( minimap, 4, 4 );
+        minimap->SetSize( 4, 4 );
     }
     for ( temp = g_entCtrl->mcHead; temp; temp = temp->next )
     {
@@ -271,7 +271,7 @@ void WORLD::DrawDungeonOnMiniMap( int subx, int suby, int *xpos, int *ypos )
     };
 
     SetSpriteTexel( minimap, FP_DUNGEON.x, FP_DUNGEON.y );
-    SetSpriteSize( minimap, FP_DUNGEON.w, FP_DUNGEON.h );
+    minimap->SetSize( FP_DUNGEON.w, FP_DUNGEON.h );
     if ( worldman->fieldMapMode == 1 )
     {
         sceVu0CopyVector( pos, plw.pw->pos );
@@ -284,13 +284,13 @@ void WORLD::DrawDungeonOnMiniMap( int subx, int suby, int *xpos, int *ypos )
         for ( i = 0; i < 9; i++ )
         {
             SetSpriteTexel( minimap, FP_DUNGEON.x, FP_DUNGEON.y );
-            SetSpriteSize( minimap, FP_DUNGEON.w, FP_DUNGEON.h );
+            minimap->SetSize( FP_DUNGEON.w, FP_DUNGEON.h );
             minimap->SetPosInt( ( circleX = x + ( subx - 80 ) ) - 9 + posofs[i * 2], ( circleY = y + suby ) - 9 + posofs[i * 2 + 1] );
             minimap->SetCenter( 0.0f, 0.0f );
             minimap->SetAlpha( 128 );
             minimap->MakePacket( 0, 1 );
             SetSpriteTexel( minimap, 81, 65 );
-            SetSpriteSize( minimap, 12, 15 );
+            minimap->SetSize( 12, 15 );
             minimap->SetPosInt( circleX - 6 + posofs[i * 2], circleY - 17 + posofs[i * 2 + 1] );
             minimap->SetCenter( 0.0f, 0.0f );
             minimap->MakePacket( 0, 1 );
@@ -305,7 +305,7 @@ void WORLD::DrawDungeonOnMiniMap( int subx, int suby, int *xpos, int *ypos )
         minimap->SetAlpha( 128 );
         minimap->MakePacket( 0, 1 );
         SetSpriteTexel( minimap, 81, 65 );
-        SetSpriteSize( minimap, 12, 15 );
+        minimap->SetSize( 12, 15 );
         minimap->SetPosInt( circleX - subx - FP_DUNGEON.ofsx + 3, circleY - suby - FP_DUNGEON.ofsy - 8 );
         minimap->SetCenter( 0.0f, 0.0f );
         minimap->SetAlpha( 128 );

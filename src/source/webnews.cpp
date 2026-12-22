@@ -241,7 +241,7 @@ void Web_control::WebDataSet()
     mask->SetLayer( Layer );
     mask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
     SetSpriteUV( mask, 0, 55 );
-    SetSpriteSize( mask, 9, 25 );
+    mask->SetSize( 9, 25 );
     for ( m = 0; m < htmlnumber; m++ )
     {
         kanji[m].SetLayer( Layer );
@@ -479,7 +479,7 @@ void Web_control::WriteList()
         if ( Temphtml->flg == 0 )
         {
             SetSpriteUV( mask, 0, 55 );
-            SetSpriteSize( mask, 25, 9 );
+            mask->SetSize( 25, 9 );
             mask->SetPos( 12.0f, 7.0f + kh );
             mask->MakePacket( 0, 1 );
         }
@@ -535,13 +535,13 @@ void Web_control::TimeAlphaCurDraw( int x, int y, int Modeflg, ccMask *MaskData 
     {
         TempMask->color[0][1] = ( TempMask->color[0][1] & 0xff ) | ( (unsigned long)(int)( 48.0f + TmpAlpha ) << 32 ); // the alpha word
         SetSpriteUV( TempMask, 0, 0 );
-        SetSpriteSize( TempMask, 13, 10 );
+        TempMask->SetSize( 13, 10 );
     }
     else
     {
         TempMask->color[0][1] = ( TempMask->color[0][1] & 0xff ) | ( (unsigned long)(int)( 48.0f + TmpAlpha ) << 32 ); // the alpha word
         SetSpriteUV( TempMask, 208, 0 );
-        SetSpriteSize( TempMask, 14, 11 );
+        TempMask->SetSize( 14, 11 );
     }
     TempMask->dx = x;
     TempMask->dy = y;
