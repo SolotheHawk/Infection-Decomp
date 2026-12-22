@@ -18,6 +18,9 @@
 #include "source/calc.h"
 #include "source/evmng.h"
 #include "source/seWavTbl.h"
+#include "source/evWav1.h"
+#include "source/evWav2.h"
+#include <string.h>
 #include "source/sdmng.h"
 #include "source/world_man.h"
 #include "source/mother.h"
@@ -36,6 +39,58 @@ static VOICE_DATA *vdRequest;
 static int voiceFile;
 // the sound of the loop tobjSeLoopStart began
 static int looptest;
+// the volume of the sequence-less background stream: parameter and volumes
+// (left in the high half, right in the low)
+static int bgmParam[2][2] = {
+    { 2, 0x7fff7fff },
+    { 0, 0x7fff7fff }
+};
+static char *evVoiceFile[20] = {
+    "cdrom0:\\VOICE\\PGUSO.BIN",
+    "cdrom0:\\VOICE\\FOUNTAIN.BIN",
+    "cdrom0:\\VOICE\\PARTY.BIN",
+    "cdrom0:\\VOICE\\SPCTALK.BIN",
+    "cdrom0:\\VOICE\\PRESENT.BIN",
+    "cdrom0:\\VOICE\\INU.BIN",
+    "cdrom0:\\VOICE\\EVVOL1.BIN",
+    "cdrom0:\\VOICE\\EVVOL1S.BIN",
+    "cdrom0:\\VOICE\\EVVOL1P.BIN",
+    "cdrom0:\\VOICE\\EVVOL2.BIN",
+    "cdrom0:\\VOICE\\EVVOL2S.BIN",
+    "cdrom0:\\VOICE\\EVVOL2P.BIN",
+    "cdrom0:\\VOICE\\EVVOL3.BIN",
+    "cdrom0:\\VOICE\\EVVOL3S.BIN",
+    "cdrom0:\\VOICE\\EVVOL3P.BIN",
+    "cdrom0:\\VOICE\\EVVOL4.BIN",
+    "cdrom0:\\VOICE\\EVVOL4S.BIN",
+    "cdrom0:\\VOICE\\EVVOL4P.BIN",
+    "cdrom0:\\VOICE\\FOOD.BIN",
+    "cdrom0:\\VOICE\\BOSSTALK.BIN",
+};
+static char *evVoiceFileE[20] = {
+    "cdrom0:\\VOICE_E\\PGUSO_E.BIN",
+    "cdrom0:\\VOICE_E\\FOUNT_E.BIN",
+    "cdrom0:\\VOICE_E\\PARTY_E.BIN",
+    "cdrom0:\\VOICE_E\\SPCTALKE.BIN",
+    "cdrom0:\\VOICE_E\\PRESENTE.BIN",
+    "cdrom0:\\VOICE_E\\INU_E.BIN",
+    "cdrom0:\\VOICE_E\\EVVOL1_E.BIN",
+    "cdrom0:\\VOICE_E\\EVVOL1SE.BIN",
+    "cdrom0:\\VOICE_E\\EVVOL1P.BIN",
+    "cdrom0:\\VOICE_E\\EVVOL2.BIN",
+    "cdrom0:\\VOICE_E\\EVVOL2S.BIN",
+    "cdrom0:\\VOICE_E\\EVVOL2P.BIN",
+    "cdrom0:\\VOICE_E\\EVVOL3.BIN",
+    "cdrom0:\\VOICE_E\\EVVOL3S.BIN",
+    "cdrom0:\\VOICE_E\\EVVOL3P.BIN",
+    "cdrom0:\\VOICE_E\\EVVOL4.BIN",
+    "cdrom0:\\VOICE_E\\EVVOL4S.BIN",
+    "cdrom0:\\VOICE_E\\EVVOL4P.BIN",
+    "cdrom0:\\VOICE_E\\FOOD_E.BIN",
+    "cdrom0:\\VOICE_E\\BOSSTALK.BIN",
+};
+// the request the sound processor reads
+static VOICE_BANK vBank;
 
 static void ccSndStreamBGM( int );
 static int calcVel( float *pos, SETBL *se );
@@ -1880,29 +1935,187 @@ void ccBgmStop()
 wavPlay
 ================
 */
-#ifdef NON_MATCHING // 0017e6e0 wavPlay__Fv
 void wavPlay()
 {
-    int volume;                              // v0
-    int volR;                                // a0
-    int volL;                                // v1
-    VOICE_DATA *vdata;                       // v1
-    // TODO
+    int volL;
+    int volume;
+    int volR;
+    VOICE_DATA *vdata;
+
+    switch ( bgmWavCmd )
+    {
+    case 0x8020:
+        vdata = &bgmWavTbl[ccSnd->wavCode];
+        vBank.ofs = vdata->ofs;
+        vBank.siz = vdata->siz;
+        vBank.mode = bgmParam[ccSnd->wavCode][0];
+        volume = bgmParam[ccSnd->wavCode][1];
+        volL = volume >> 16;
+        volR = volume & 0x7fff;
+        volL = volL * ccSnd->bgmVol >> 8;
+        volR = volR * ccSnd->bgmVol >> 8;
+        vBank.vol = ( volL << 16 ) + volR;
+        strcpy( vBank.fName, "cdrom0:\\VOICE\\" );
+        strcat( vBank.fName, "BGM.BIN" );
+        sewordCmd( 0x80f0, (int)&vBank );
+        break;
+
+    case 288:
+        sewordCmd( 288, 0 );
+        break;
+    }
+    ccSnd->bgmWavFlag = 0;
 }
-#endif
 
 /*
 ================
 ccEvVoiceRequest
 ================
 */
-#ifdef NON_MATCHING // 0017e810 ccEvVoiceRequest__Fii
 void ccEvVoiceRequest( int evNum, int mesNum )
 {
-    int volNum;                              // v0
-    // TODO
+    int volNum;
+
+    if ( evNum < -1 )
+    {
+        ccVoiceRequest( evNum, mesNum );
+    }
+    else
+    {
+        volNum = evNum / 100 + 1;
+        switch ( volNum )
+        {
+        case 1:
+            if ( evNum < 50 )
+            {
+                if ( !saveData->parodyFlag )
+                {
+                    if ( !saveData->voice )
+                    {
+                        vdRequest = evVoiceDataVol1M[evNum];
+                    }
+                    else
+                    {
+                        vdRequest = evVoiceDataVol1ME[evNum];
+                    }
+                    voiceFile = 6;
+                }
+                else
+                {
+                    return;
+                }
+            }
+            else
+            {
+                if ( !saveData->voice )
+                {
+                    vdRequest = evVoiceDataVol1S[evNum - 50];
+                }
+                else
+                {
+                    vdRequest = evVoiceDataVol1SE[evNum - 50];
+                }
+                voiceFile = 7;
+            }
+            if ( vdRequest )
+            {
+                vdRequest = &vdRequest[mesNum];
+                if ( vdRequest->ofs != -1 )
+                {
+                    ccMesVoicePlay();
+                }
+            }
+            break;
+
+        case 2:
+            if ( evNum < 150 )
+            {
+                if ( !saveData->parodyFlag )
+                {
+                    vdRequest = evVoiceDataVol2M[evNum - 100];
+                    voiceFile = 9;
+                }
+                else
+                {
+                    vdRequest = evVoiceDataVol2P[evNum - 100];
+                    voiceFile = 11;
+                }
+            }
+            else
+            {
+                vdRequest = evVoiceDataVol2S[evNum - 150];
+                voiceFile = 10;
+            }
+            if ( vdRequest )
+            {
+                vdRequest = &vdRequest[mesNum];
+                if ( vdRequest->ofs != -1 )
+                {
+                    ccMesVoicePlay();
+                }
+            }
+            break;
+
+        case 3:
+            if ( evNum < 250 )
+            {
+                if ( !saveData->parodyFlag )
+                {
+                    vdRequest = evVoiceDataVol3M[evNum - 200];
+                    voiceFile = 12;
+                }
+                else
+                {
+                    vdRequest = evVoiceDataVol3P[evNum - 200];
+                    voiceFile = 14;
+                }
+            }
+            else
+            {
+                vdRequest = evVoiceDataVol3S[evNum - 250];
+                voiceFile = 13;
+            }
+            if ( vdRequest )
+            {
+                vdRequest = &vdRequest[mesNum];
+                if ( vdRequest->ofs != -1 )
+                {
+                    ccMesVoicePlay();
+                }
+            }
+            break;
+
+        case 4:
+            if ( evNum < 350 )
+            {
+                if ( !saveData->parodyFlag )
+                {
+                    vdRequest = evVoiceDataVol4M[evNum - 300];
+                    voiceFile = 15;
+                }
+                else
+                {
+                    vdRequest = evVoiceDataVol4P[evNum - 300];
+                    voiceFile = 17;
+                }
+            }
+            else
+            {
+                vdRequest = evVoiceDataVol4S[evNum - 350];
+                voiceFile = 16;
+            }
+            if ( vdRequest )
+            {
+                vdRequest = &vdRequest[mesNum];
+                if ( vdRequest->ofs != -1 )
+                {
+                    ccMesVoicePlay();
+                }
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -1929,13 +2142,47 @@ void ccMesVoicePlay()
 evVoicePlay
 ================
 */
-#ifdef NON_MATCHING // 0017eca0 evVoicePlay__Fv
 void evVoicePlay()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    if ( !ccSnd->evVoiceFlag )
+    {
+        return;
+    }
+    for ( i = 0; i < 2; i++ )
+    {
+        switch ( ccSnd->voiceCmdBuf[i] )
+        {
+        case 0x80e0:
+            vBank.ofs = vdRequest->ofs;
+            vBank.siz = vdRequest->siz;
+            vBank.mode = 0;
+            vBank.vol = 0x6fff6fff;
+            if ( !saveData->voice )
+            {
+                strcpy( vBank.fName, evVoiceFile[voiceFile] );
+            }
+            else
+            {
+                strcpy( vBank.fName, evVoiceFileE[voiceFile] );
+            }
+            sewordCmd( 0x80e0, (int)&vBank );
+            ccSnd->evVoiceFlag = 0;
+            ccSnd->voiceCmdBuf[i] = -1;
+            break;
+
+        case 288:
+            sewordCmd( 288, 0 );
+            ccSnd->evVoiceFlag = 0;
+            ccSnd->voiceCmdBuf[i] = -1;
+            break;
+
+        case -1:
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
