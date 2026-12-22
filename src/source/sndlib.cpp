@@ -14,6 +14,8 @@
 #include "source/evmng.h"
 #include "source/seWavTbl.h"
 #include "source/sdmng.h"
+#include "source/world_man.h"
+#include "source/mother.h"
 #include "source/common.h"
 #include <math.h>
 
@@ -22,6 +24,8 @@ static int bgmWavCmd;
 // the voice the sound thread reads next, and its file
 static VOICE_DATA *vdRequest;
 static int voiceFile;
+// the sound of the loop tobjSeLoopStart began
+static int looptest;
 
 static void ccSndStreamBGM( int );
 static int calcVel( float *pos, SETBL *se );
@@ -53,7 +57,6 @@ void ccSetMainVol( int vol )
 ccSetBgmVol
 ================
 */
-#ifdef NON_MATCHING // 001794f0 ccSetBgmVol__Fi OPEN: 8 of 19 words, register/schedule: the clamped volume and ccSnd take each other's registers
 void ccSetBgmVol( int vol )
 {
     int volume;
@@ -67,20 +70,18 @@ void ccSetBgmVol( int vol )
     {
         volume = 256;
     }
-    if ( vol != ccSnd->bgmVol )
+    if ( vol != ccSnd->GetBgmVol() )
     {
         ccSnd->bgmVol = volume;
         ccSnd->changeBgmVol = 1;
     }
 }
-#endif
 
 /*
 ================
 ccSetSeVol
 ================
 */
-#ifdef NON_MATCHING // 00179540 ccSetSeVol__Fi OPEN: 8 of 19 words, register/schedule: as ccSetBgmVol
 void ccSetSeVol( int vol )
 {
     int volume;
@@ -94,13 +95,12 @@ void ccSetSeVol( int vol )
     {
         volume = 256;
     }
-    if ( vol != ccSnd->seVol )
+    if ( vol != ccSnd->GetSeVol() )
     {
         ccSnd->seVol = volume;
         ccSnd->changeSeVol = 1;
     }
 }
-#endif
 
 /*
 ================
@@ -983,7 +983,6 @@ void ccSeSetParamInu( unsigned int param, ccChar *ch )
 ccPortVolSet
 ================
 */
-#ifdef NON_MATCHING // 0017ad70 ccPortVolSet__FiUs OPEN: 18 of 38 words, register/schedule: retail sign-extends the SE volume from 24 bits (dsll32/dsra32 8) and masks nothing after the BGM product
 void ccPortVolSet( int port, unsigned short vol )
 {
     int volume;
@@ -993,20 +992,18 @@ void ccPortVolSet( int port, unsigned short vol )
     switch ( port )
     {
     case 0:
-        vol = ccSnd->seVol;
+        volume = ccSnd->seVol * 256 >> 8;
         break;
 
     case 1:
     case 2:
     case 3:
-        volume = vol * ccSnd->bgmVol;
-        vol = volume >> 8;
+        volume = vol * ccSnd->GetBgmVol() >> 8;
         break;
     }
-    hdSynPortVol[port] = vol;
-    ccSndCmd( portParam, vol );
+    hdSynPortVol[port] = volume;
+    ccSndCmd( portParam, volume );
 }
-#endif
 
 /*
 ================
@@ -1041,10 +1038,102 @@ void ccSoundFadeOut()
 ccSndBgmCtrl
 ================
 */
-#ifdef NON_MATCHING // 0017b020 ccSndBgmCtrl__Fv
+#ifdef NON_MATCHING // 0017b020 ccSndBgmCtrl__Fv OPEN: 40 of 677 words, register/schedule: registers ignored it is exact; retail keeps a0 reserved through the town and playtype cases and colors the expanded sequence volume first
 void ccSndBgmCtrl()
 {
-    // TODO
+    switch ( ccSnd->sqLoadParam )
+    {
+    case 2:
+        switch ( worldman->GetTownType() )
+        {
+        case 0:
+            ccSnd->stageParam = 1;
+            ccSnd->waterFlag = 0;
+            if ( saveData->crisis == 1 )
+            {
+                ccSqPlay( 2 );
+            }
+            break;
+
+        case 2:
+            if ( saveData->crisis == 1 )
+            {
+                ccSqPlay( 2 );
+            }
+            break;
+
+        case 1:
+        case 3:
+            ccSqPlay( 2 );
+            break;
+
+        case 4:
+            break;
+        }
+        ccSqPlay( 0 );
+        break;
+
+    case 4:
+        if ( !game->CheckSceneReplace() )
+        {
+            return;
+        }
+    case 3:
+    case 5:
+        if ( ccSnd->staffRollFlag == 1 )
+        {
+            ccSnd->staffRollFlag = 0;
+            break;
+        }
+        switch ( ccSnd->playtype )
+        {
+        case 0:
+            ccSqPlay( 0 );
+            break;
+
+        case 1:
+            ccSqPlay( 0 );
+            ccSqPlay( 2 );
+            break;
+
+        case 2:
+            ccSqPlay( 2 );
+            break;
+
+        case 3:
+            break;
+        }
+        break;
+
+    case 1:
+        if ( ccSnd->staffRollFlag == 1 )
+        {
+            ccSnd->staffRollFlag = 0;
+            break;
+        }
+        switch ( saveData->dtBgm )
+        {
+        case 7:
+        case 27:
+            ccSqPlay( 1 );
+            break;
+
+        default:
+            ccSqPlay( 0 );
+            break;
+        }
+        break;
+
+    case 0:
+    default:
+        ccSqPlay( 0 );
+        break;
+
+    case 6:
+    case 7:
+        break;
+    }
+    ccSnd->sqReadyFlag = 1;
 }
 #endif
 
@@ -1079,40 +1168,137 @@ void waterTest()
 tobjSeLoopStart
 ================
 */
-#ifdef NON_MATCHING // 0017bf20 tobjSeLoopStart__FPf
-void tobjSeLoopStart( float * )
+void tobjSeLoopStart( float *pos )
 {
-    int id;                                  // s1
-    int i;                                   // a1
-    SETBL *se;                               // s0
-    sceMSInHsMsg hsMsg;                      // sp+152
-    // TODO
+    SETBL *se;
+    sceMSInHsMsg hsMsg;
+    int id;
+    int i;
+
+    if ( ccSnd->tobjFlag )
+    {
+        return;
+    }
+    se = &seData[44];
+    for ( i = 0; i < 8; i++ )
+    {
+        if ( ccSnd->loopID[i] == -1 )
+        {
+            ccSnd->loopID[i] = i;
+            id = i;
+            break;
+        }
+        if ( i == 7 )
+        {
+            return;
+        }
+    }
+    sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+                    (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 );
+    hsMsg.d[0] = 0xfd;
+    hsMsg.d[1] = 16;
+    hsMsg.d[2] = se->ch;
+    hsMsg.d[3] = se->note;
+    hsMsg.d[4] = id;
+    hsMsg.d[5] = 127;
+    hsMsg.d[6] = 0;
+    sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+    hsMsg.d[0] = 0xfd;
+    hsMsg.d[1] = 0;
+    hsMsg.d[2] = se->ch;
+    hsMsg.d[3] = se->note;
+    hsMsg.d[4] = id;
+    hsMsg.d[5] = 0;
+    hsMsg.d[6] = 0;
+    sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+    looptest = id;
+    if ( id > -1 )
+    {
+        ccSnd->tobjFlag = 1;
+    }
 }
-#endif
 
 /*
 ================
 tobjSeLoop
 ================
 */
-#ifdef NON_MATCHING // 0017c0d0 tobjSeLoop__FPff
 void tobjSeLoop( float *pos, float alpha )
 {
-    unsigned short cdeg;                     // s2
-    int panpot;                              // v0
-    SETBL *se;                               // s1
-    float decay;                             // sp+208
-    float per;                               // sp+208
-    int velocity;                            // s0
-    float z;                                 // $f4
-    float y;                                 // $f3
-    float x;                                 // $f2
-    float dist;                              // sp+208
-    float cpos[4];                           // sp+176
-    sceMSInHsMsg hsMsg;                      // sp+200
-    // TODO
+    float cpos[4];
+    sceMSInHsMsg hsMsg;
+    float dist;
+    float x;
+    float y;
+    float z;
+    int velocity;
+    float per;
+    float decay;
+    SETBL *se;
+    int panpot;
+    unsigned short cdeg;
+
+    if ( !ccSnd->tobjFlag )
+    {
+        return;
+    }
+    if ( looptest > -1 )
+    {
+        ccSnd->tobjFlag = 1;
+    }
+    se = &seData[44];
+    sceVu0CopyVector( cpos, activeCamPtr->pos );
+    x = pos[0] - cpos[0];
+    y = pos[1] - cpos[1];
+    z = pos[2] - cpos[2];
+    dist = sqrtf( x * x + y * y + z * z );
+    decay = 15000.0f * se->decay / 256.0f;
+    dist = decay - dist;
+    if ( dist < 0.0f )
+    {
+        dist = 0.0f;
+    }
+    per = dist / 10.0f;
+    velocity = se->velocity * per / 100.0f;
+    if ( velocity <= 0 )
+    {
+        velocity = 0;
+    }
+    if ( velocity > 127 )
+    {
+        velocity = 127;
+    }
+    velocity = velocity * alpha;
+    panpot = calcPan( pos );
+    cdeg = panpot & 0xffff;
+    hsMsg.d[0] = 0xfd;
+    hsMsg.d[1] = 1;
+    hsMsg.d[2] = se->ch;
+    hsMsg.d[3] = se->note;
+    hsMsg.d[4] = looptest;
+    hsMsg.d[5] = panpot >> 16;
+    hsMsg.d[6] = 0;
+    sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+    if ( cdeg > 16384 && cdeg < 0xc000 )
+    {
+        hsMsg.d[0] = 0xfd;
+        hsMsg.d[1] = 2;
+        hsMsg.d[2] = se->ch;
+        hsMsg.d[3] = se->note;
+        hsMsg.d[4] = looptest;
+        hsMsg.d[5] = 120;
+        hsMsg.d[6] = 63;
+        sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+    }
+    hsMsg.d[0] = 0xfd;
+    hsMsg.d[1] = 0;
+    hsMsg.d[2] = se->ch;
+    hsMsg.d[3] = se->note;
+    hsMsg.d[4] = looptest;
+    hsMsg.d[5] = velocity;
+    hsMsg.d[6] = 0;
+    sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
 }
-#endif
 
 /*
 ================
