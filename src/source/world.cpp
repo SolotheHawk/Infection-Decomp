@@ -24,18 +24,51 @@
 #include "source/effect.h"
 #include <math.h>
 
+// invented name: a map cell's place on the mini map, whose two halves of 40 cells each start at their own offset
+static inline int MapCellPos( int *ofs, int n )
+{
+    return n >= 40 ? ofs[1] + ( n - 40 ) * 4 : ofs[0] + n * 4;
+}
+
 /*
 ================
 WORLD::DrawKeyObjectOnMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a1b60 DrawKeyObjectOnMiniMap__5WORLDFiiPiPif
+#ifdef NON_MATCHING // 005a1b60 DrawKeyObjectOnMiniMap__5WORLDFiiPiPif OPEN: 45 of 292 words, register: retail keeps a0/a1 free; exact with the unit in config/helper-regs.tsv
 void WORLD::DrawKeyObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, float rate )
 {
-    int circleY;                             // v0
-    int circleX;                             // v0
-    int i;                                   // s5
-    // TODO
+    int i;
+    int circleX;
+    int circleY;
+
+    for ( i = 0; i < KeyObjNum; i++ )
+    {
+        if ( fobj2[i]->type == 1 )
+        {
+            SetSpriteTexel( minimap, KeyIconTBL[fieldType][fobj2[i]->idx].x, KeyIconTBL[fieldType][fobj2[i]->idx].y );
+            SetSpriteSize( minimap, KeyIconTBL[fieldType][fobj2[i]->idx].w, KeyIconTBL[fieldType][fobj2[i]->idx].h );
+            SetSpriteAlpha( minimap, 64.0f * rate );
+            circleX = MapCellPos( xpos, 79 - fobj2[i]->mx );
+            circleY = MapCellPos( ypos, fobj2[i]->my );
+            SetSpritePosInt( minimap, circleX - subx - KeyIconTBL[fieldType][fobj2[i]->idx].ofsx,
+                             circleY - suby - KeyIconTBL[fieldType][fobj2[i]->idx].ofsy );
+            SetSpriteCenter( minimap, 0.0f, 0.0f );
+            minimap->MakePacket( 0, 1 );
+        }
+        else if ( fobj2[i]->type == 2 )
+        {
+            SetSpriteTexel( minimap, SubIconTBL[fieldType][fobj2[i]->idx].x, SubIconTBL[fieldType][fobj2[i]->idx].y );
+            SetSpriteSize( minimap, SubIconTBL[fieldType][fobj2[i]->idx].w, SubIconTBL[fieldType][fobj2[i]->idx].h );
+            SetSpriteAlpha( minimap, 64.0f * rate );
+            circleX = MapCellPos( xpos, 79 - fobj2[i]->mx );
+            circleY = MapCellPos( ypos, fobj2[i]->my );
+            SetSpritePosInt( minimap, circleX - subx - SubIconTBL[fieldType][fobj2[i]->idx].ofsx,
+                             circleY - suby - SubIconTBL[fieldType][fobj2[i]->idx].ofsy );
+            SetSpriteCenter( minimap, 0.0f, 0.0f );
+            minimap->MakePacket( 0, 1 );
+        }
+    }
 }
 #endif
 
@@ -60,7 +93,7 @@ void WORLD::DrawSubObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
 WORLD::DrawLakeOnMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a2510 DrawLakeOnMiniMap__5WORLDFiiPiPi OPEN: 23 of 204 words, register: event-area offsets and the other branch take other registers
+#ifdef NON_MATCHING // 005a2510 DrawLakeOnMiniMap__5WORLDFiiPiPi OPEN: 16 of 204 words, register: event-area offsets and the other branch take other registers
 void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
 {
     float pos[4];
@@ -96,10 +129,8 @@ void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
     }
     else
     {
-        circleX = 79 - fobj2[water]->mx;
-        circleX = circleX >= 40 ? xpos[1] + ( circleX - 40 ) * 4 : xpos[0] + circleX * 4;
-        circleY = fobj2[water]->my;
-        circleY = circleY >= 40 ? ypos[1] + ( circleY - 40 ) * 4 : ypos[0] + circleY * 4;
+        circleX = MapCellPos( xpos, 79 - fobj2[water]->mx );
+        circleY = MapCellPos( ypos, fobj2[water]->my );
         SetSpritePosInt( minimap, circleX - subx - 9, circleY - suby - 9 );
         SetSpriteCenter( minimap, 0.0f, 0.0f );
         minimap->MakePacket( 0, 1 );
@@ -112,7 +143,7 @@ void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
 WORLD::DrawCircleOnMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a2840 DrawCircleOnMiniMap__5WORLDFiiPiPi OPEN: 60 of 261 words, register: the parameters and x, y, temp take other saved registers; one loop-label nop
+#ifdef NON_MATCHING // 005a2840 DrawCircleOnMiniMap__5WORLDFiiPiPi OPEN: 64 of 261 words, register: the parameters and x, y, temp take other saved registers; one loop-label nop
 void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
 {
     int i;
@@ -167,10 +198,8 @@ void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
         }
         else
         {
-            circleX = 79 - temp->entParam.x;
-            circleX = circleX >= 40 ? xpos[1] + ( circleX - 40 ) * 4 : xpos[0] + circleX * 4;
-            circleY = temp->entParam.y;
-            circleY = circleY >= 40 ? ypos[1] + ( circleY - 40 ) * 4 : ypos[0] + circleY * 4;
+            circleX = MapCellPos( xpos, 79 - temp->entParam.x );
+            circleY = MapCellPos( ypos, temp->entParam.y );
             SetSpritePosInt( minimap, circleX - subx - 8, circleY - suby - 8 );
             SetSpriteCenter( minimap, 0.0f, 0.0f );
             if ( temp->destFlag )
@@ -239,10 +268,8 @@ void WORLD::DrawDungeonOnMiniMap( int subx, int suby, int *xpos, int *ypos )
     }
     else
     {
-        circleX = 79 - dx[0];
-        circleX = circleX >= 40 ? xpos[1] + ( circleX - 40 ) * 4 : xpos[0] + circleX * 4;
-        circleY = dy[0];
-        circleY = circleY >= 40 ? ypos[1] + ( circleY - 40 ) * 4 : ypos[0] + circleY * 4;
+        circleX = MapCellPos( xpos, 79 - dx[0] );
+        circleY = MapCellPos( ypos, dy[0] );
         SetSpritePosInt( minimap, circleX - subx - FP_DUNGEON.ofsx, circleY - suby - FP_DUNGEON.ofsy );
         SetSpriteCenter( minimap, 0.0f, 0.0f );
         SetSpriteAlpha( minimap, 128 );
