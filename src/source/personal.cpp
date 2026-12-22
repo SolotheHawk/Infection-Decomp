@@ -958,14 +958,101 @@ ccAI::SearchTargetNear
 ================
 */
 #ifdef NON_MATCHING // 00586bd0 SearchTargetNear__4ccAIFii
-ccChar *ccAI::SearchTargetNear( int targetType, int forceFlag )
+ccChar *ccAI::SearchTargetNear( int mask, int mode )
 {
-    float zOfst;                             // sp+112
-    ccCondition *cp;                         // v0
-    ccChar *ret;                             // s0
-    ccChar *cmnd;                            // v0
-    S *s;                                    // v0
-    // TODO
+    float zOfst = 0.8f;
+    ccCondition *cp;
+    ccChar *ret;
+    ccChar *cmnd;
+    S *s;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    ret = 0;
+    sceVu0CopyVector( s->posP0, bodyPtr->posP );
+    sceVu0CopyVector( s->posW0, bodyPtr->pos );
+    s->posW0[2] += zOfst * bodyPtr->GetBaseParam()->height;
+    s->distm = -1.0f;
+    cp = &bodyPtr->condition;
+    if ( cp->charm )
+    {
+        if ( mask & 6 )
+        {
+            mask = 224;
+        }
+        else if ( mask & 0xe0 )
+        {
+            mask = 6;
+        }
+    }
+    if ( cp->confusion )
+    {
+        mask = 230;
+    }
+    if ( mask & 6 && cmndPcRoot )
+    {
+        for ( cmnd = cmndPcRoot; cmnd; cmnd = cmnd->cmndLink )
+        {
+            if ( mask & cmnd->base->type && cmnd != bodyPtr && cmnd->condition.dead < 2 && ( (ccSpcChar *)cmnd )->partyFlag )
+            {
+                if ( game->area == 2 )
+                {
+                    sceVu0CopyVector( s->posWS, s->posW0 );
+                    sceVu0CopyVector( s->posW1, cmnd->pos );
+                    s->posW1[2] += zOfst * bodyPtr->GetBaseParam()->height;
+                    if ( ccHitCheckLM( s->posWS, s->posW1, 8 ) != -1.0f )
+                    {
+                        continue;
+                    }
+                }
+                sceVu0CopyVector( s->posP1, cmnd->posP );
+                sceVu0SubVector( s->posP1, s->posP1, s->posP0 );
+                s->posP1[2] = 0.0f;
+                s->posP1[3] = 1.0f;
+                s->dist = sqrtf( sceVu0InnerProduct( s->posP1, s->posP1 ) );
+                if ( !mode && !( s->dist < param->cautionRange ) )
+                {
+                    continue;
+                }
+                if ( s->distm >= s->dist || s->distm < 0.0f )
+                {
+                    ret = cmnd;
+                    s->distm = s->dist;
+                }
+            }
+        }
+    }
+    if ( mask & 0xe0 && cmndEneRoot )
+    {
+        for ( cmnd = cmndEneRoot; cmnd; cmnd = cmnd->cmndLink )
+        {
+            if ( mask & cmnd->base->type && cmnd != bodyPtr && cmnd->condition.dead < 2 )
+            {
+                if ( game->area == 2 )
+                {
+                    sceVu0CopyVector( s->posWS, s->posW0 );
+                    sceVu0CopyVector( s->posW1, cmnd->pos );
+                    s->posW1[2] += zOfst * bodyPtr->GetBaseParam()->height;
+                    if ( ccHitCheckLM( s->posWS, s->posW1, 8 ) != -1.0f )
+                    {
+                        continue;
+                    }
+                }
+                sceVu0CopyVector( s->posP1, cmnd->posP );
+                sceVu0SubVector( s->posP1, s->posP1, s->posP0 );
+                s->posP1[2] = 0.0f;
+                s->posP1[3] = 1.0f;
+                s->dist = sqrtf( sceVu0InnerProduct( s->posP1, s->posP1 ) );
+                if ( CheckBossEntry( 0 ) || ( ( mode || s->dist < param->cautionRange ) && ( s->distm >= s->dist || s->distm < 0.0f ) ) )
+                {
+                    ret = cmnd;
+                    s->distm = s->dist;
+                }
+            }
+        }
+    }
+    ccSys->spadAdrs = (unsigned int)s;
+    return ret;
 }
 #endif
 
@@ -1076,9 +1163,25 @@ ccAI::levelCheck
 #ifdef NON_MATCHING // 00587440 levelCheck__4ccAIFv
 int ccAI::levelCheck()
 {
-    ccSpcChar *bp;                           // s0
-    int result;                              // v0
-    // TODO
+    ccSpcChar *bp;
+    int result = 0;
+
+    bp = (ccSpcChar *)bodyPtr;
+    if ( !manualSW && bp->actNum != 14 )
+    {
+        if ( bp->base->level < levelOld )
+        {
+            ccAISysMsgSendP( 0x10009, -1, bp->CheckSysMsgID(), 0xffff, 0, 30, -1, bp );
+            result = -1;
+        }
+        else if ( levelOld < bp->base->level )
+        {
+            ccAISysMsgSendP( 0x1000a, -1, bp->CheckSysMsgID(), 0xffff, 0, 30, -1, bp );
+            result = 1;
+        }
+    }
+    levelOld = bp->base->level;
+    return result;
 }
 #endif
 
@@ -1104,13 +1207,52 @@ ccAI::SearchBuffUnusedFellow
 ================
 */
 #ifdef NON_MATCHING // 00587790 SearchBuffUnusedFellow__4ccAIFi
-ccChar *ccAI::SearchBuffUnusedFellow( int sid )
+ccChar *ccAI::SearchBuffUnusedFellow( int skill )
 {
-    float zOfst;                             // sp+96
-    ccChar *ret;                             // s0
-    ccChar *cmnd;                            // v0
-    S *s;                                    // v0
-    // TODO
+    float zOfst = 0.8f;
+    ccChar *ret;
+    ccChar *cmnd;
+    S *s;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    ret = 0;
+    sceVu0CopyVector( s->posP0, bodyPtr->posP );
+    sceVu0CopyVector( s->posW0, bodyPtr->pos );
+    s->posW0[2] += zOfst * bodyPtr->GetBaseParam()->height;
+    s->distm = -1.0f;
+    for ( cmnd = cmndPcRoot; cmnd; cmnd = cmnd->cmndLink )
+    {
+        if ( !cmnd->condition.dead )
+        {
+            if ( game->area == 2 )
+            {
+                sceVu0CopyVector( s->posWS, s->posW0 );
+                sceVu0CopyVector( s->posW1, cmnd->pos );
+                s->posW1[2] += zOfst * bodyPtr->GetBaseParam()->height;
+                if ( ccHitCheckLM( s->posWS, s->posW1, 8 ) != -1.0f )
+                {
+                    continue;
+                }
+            }
+            if ( CheckTargetConditionBySkill( cmnd, skill ) )
+            {
+                continue;
+            }
+            sceVu0CopyVector( s->posP1, cmnd->posP );
+            sceVu0SubVector( s->posP1, s->posP1, s->posP0 );
+            s->posP1[2] = 0.0f;
+            s->posP1[3] = 1.0f;
+            s->dist = sqrtf( sceVu0InnerProduct( s->posP1, s->posP1 ) );
+            if ( s->dist < param->cautionRange && ( s->distm >= s->dist || s->distm < 0.0f ) )
+            {
+                ret = cmnd;
+                s->distm = s->dist;
+            }
+        }
+    }
+    ccSys->spadAdrs = (unsigned int)s;
+    return ret;
 }
 #endif
 
