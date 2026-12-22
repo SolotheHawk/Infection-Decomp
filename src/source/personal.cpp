@@ -13,6 +13,7 @@
 #include "source/calc.h"
 #include "source/enemy.h"
 #include "source/boss.h"
+#include "source/menu.h"
 #include "source/camera.h"
 #include "system/libhit.h"
 #include "source/skill.h"
@@ -5661,13 +5662,191 @@ int ccAISysMsgDeleteDelay( unsigned int n, unsigned short s, unsigned short r )
 ccAI::ChatCommandExecute
 ================
 */
-#ifdef NON_MATCHING // 0058ce10 ChatCommandExecute__4ccAIFv
+#ifdef NON_MATCHING // 0058ce10 ChatCommandExecute__4ccAIFv OPEN: 74 of 615 words, register/schedule: this and tp take each other's saved register (retail s1 and s2)
 int ccAI::ChatCommandExecute()
 {
-    ccCondition *cp;                         // v0
-    ccSpcChar *bp;                           // s0
-    ccChar *tp;                              // v0
-    // TODO
+    ccSpcChar *bp;
+    ccCondition *cp;
+    ccChar *tp;
+
+    if ( chatCmdFlag != 2 && chatCmdFlag != 1 )
+    {
+        return 0;
+    }
+    bp = (ccSpcChar *)bodyPtr;
+    cp = &bp->condition;
+    if ( bp->partyFlag != 1 )
+    {
+        return 0;
+    }
+    if ( mode == 6 )
+    {
+        return 0;
+    }
+    if ( cp->confusion || cp->sleep || cp->charm || cp->hold || cp->paralysis )
+    {
+        return 0;
+    }
+    if ( goBackFlag )
+    {
+        return 0;
+    }
+    switch ( chatCmd )
+    {
+    case 11:
+        if ( targetPtr == targetPtrCCmd && mode == 3 )
+        {
+            break;
+        }
+        if ( bp->skillID == 1 )
+        {
+            StopNormalAttack();
+        }
+        if ( !bp->skillID )
+        {
+            targetFlag = 1;
+            targetPtr = targetPtrCCmd;
+            if ( bp->CheckAction( 0 ) )
+            {
+                bp->targetChar = targetPtr;
+            }
+            ChangeMode( 3, 0 );
+        }
+        break;
+    case 2:
+    case 8:
+        tp = getPartyMenberChar( 0 )->targetChar;
+        if ( ccCheckTarget( tp ) && ( tp->base->type & 0xe0 ) && tp->condition.dead < 2 && targetPtr != tp )
+        {
+            if ( bp->skillID == 1 )
+            {
+                StopNormalAttack();
+            }
+            if ( !bp->skillID )
+            {
+                targetFlag = 0;
+                targetPtr = 0;
+            }
+        }
+        break;
+    case 4:
+    case 10:
+        if ( game->inBattle == 1 )
+        {
+            if ( bp->skillID == 1 )
+            {
+                StopNormalAttack();
+            }
+            if ( ( !followSW || !goBackFlag ) && mode != 5 )
+            {
+                targetFlag = 0;
+                followSW = 0;
+                targetPtr = 0;
+                bp->moveFlag = 0;
+                bp->runFlag = 0;
+            }
+            if ( mode != 1 && mode != 2 && mode != 5 )
+            {
+                ChangeMode( 1, 0 );
+            }
+        }
+        return 0;
+    case 5:
+        if ( mode != 4 )
+        {
+            if ( bp->skillID == 1 )
+            {
+                StopNormalAttack();
+            }
+            if ( !bp->skillID )
+            {
+                ChangeMode( 4, 0 );
+                navi.finishFlag = 1;
+                targetFlag = 1;
+                targetPtr = targetPtrCCmd;
+                if ( bp->CheckAction( 0 ) )
+                {
+                    bp->targetChar = targetPtr;
+                }
+            }
+        }
+        else
+        {
+            if ( targetPtr != targetPtrCCmd )
+            {
+                navi.finishFlag = 1;
+                targetFlag = 1;
+                targetPtr = targetPtrCCmd;
+                if ( bp->CheckAction( 0 ) )
+                {
+                    bp->targetChar = targetPtr;
+                }
+            }
+            if ( ccCheckTarget( targetPtr ) == 0 )
+            {
+                navi.finishFlag = 1;
+                targetFlag = 0;
+                targetPtr = 0;
+                if ( bp->CheckAction( 0 ) )
+                {
+                    bp->targetChar = 0;
+                }
+                chatCmd = -1;
+                chatCmdFlag = 0;
+                ChangeMode( 1, 0 );
+            }
+        }
+        break;
+    case 99:
+        if ( bp->skillID == 1 )
+        {
+            StopNormalAttack();
+        }
+        if ( !bp->skillID )
+        {
+            if ( UseItem( chatCmdItem, targetPtrCCmd ) )
+            {
+                if ( firstTime )
+                {
+                    firstTime = 0;
+                }
+                return 0;
+            }
+        }
+        break;
+    case 19:
+        if ( !ocarinaUseFlag && eventMng->puppetShow != 1 && !ccAISys->SearchHistoryMessage( 7, 90 ) &&
+             !ccAISys->GetMessageByName( 7 ) )
+        {
+            if ( bp->skillID == 1 )
+            {
+                StopNormalAttack();
+            }
+            if ( ccMenu->CheckMenuType() == -1 && !bp->skillID && bp->CheckAction( 0 ) )
+            {
+                ccUseItemRequest( bodyPtr, bodyPtr, 0xd0001, 0 );
+                ConsumeItemList( 0xd0001 );
+                ChatMessageUseOcarina();
+                if ( !plw.pw->ai->manualSW )
+                {
+                    plw.pw->ManualModeAI( 0 );
+                }
+                ccAISysMsgSend( 6, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), -1, 0, 1 );
+                ccAISysMsgSend( 7, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), -1, 0, 50 );
+                ocarinaUseFlag = bodyPtr->base->id;
+                chatCmd = -1;
+                chatCmdFlag = 0;
+                return 0;
+            }
+        }
+        else
+        {
+            chatCmd = -1;
+            chatCmdFlag = 0;
+        }
+        break;
+    }
+    return 1;
 }
 #endif
 
