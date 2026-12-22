@@ -2593,23 +2593,119 @@ void DUNGEON::MoveDoor( int here )
 DUNGEON::MakeMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005cd850 MakeMiniMap__7DUNGEONFi
+#ifdef NON_MATCHING // 005cd850 MakeMiniMap__7DUNGEONFi OPEN: 94 of 420 words, register/schedule: exact with a config/helper-regs.tsv row for the unit (fptosi keeps temporaries out of a0 and a1)
 int DUNGEON::MakeMiniMap( int here )
 {
-    float n[4];                              // sp+224
-    float p3[4];                             // sp+208
-    float p2[4];                             // sp+192
-    float p[4];                              // sp+176
-    float length;                            // sp+240
-    float y;                                 // $f1
-    float x;                                 // $f20
-    int step;                                // s3
-    int sy;                                  // s2
-    int sx;                                  // s1
-    int ret;                                 // v0
-    int j;                                   // fp
-    int i;                                   // s0
-    // TODO
+    int i;
+    int j;
+    int ret;
+    int sx;
+    int sy;
+    int step;
+    float x;
+    float y;
+    float length;
+    float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float p2[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float p3[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float n[4] = { 0.0f, 0.0f, -1.0f, 1.0f };
+
+    if ( here >= 15 )
+    {
+        return 0;
+    }
+    if ( !minimap[level][here].flag )
+    {
+        minimap[level][here].flag = 1;
+        p[0] = pos[level][here][0];
+        p[1] = pos[level][here][1];
+        p[2] = 1500.0f;
+        p2[0] = pos[level][here][0];
+        p2[1] = pos[level][here][1];
+        p2[2] = -500.0f;
+        if ( !GetBigRoomType( edit, level, here ) )
+        {
+            switch ( minimap[level][here].size )
+            {
+            case 0:
+                x = 150.0f + ( p[0] - 1800.0f );
+                y = 15.0f + ( 150.0f + ( p[1] - 1800.0f ) );
+                step = 12;
+                break;
+            case 1:
+                x = 150.0f + ( p[0] - 3300.0f );
+                y = 15.0f + ( 150.0f + ( p[1] - 3300.0f ) );
+                step = 22;
+                break;
+            case 2:
+                x = 150.0f + ( p[0] - 6300.0f );
+                y = 15.0f + ( 150.0f + ( p[1] - 6300.0f ) );
+                step = 42;
+                break;
+            }
+        }
+        else
+        {
+            x = 150.0f + ( p[0] - 6300.0f );
+            y = 15.0f + ( 150.0f + ( p[1] - 6300.0f ) );
+            step = 82;
+        }
+        p[1] = y;
+        p2[1] = y;
+        for ( j = 0; j < step; j++ )
+        {
+            p[0] = x;
+            p2[0] = x;
+            for ( i = 0; i < step; i++ )
+            {
+                // the first cell of each pair is overwritten at once: retail keeps both conversions
+                sx = p[0] / 375.0f;
+                sx = ( p[0] - 150.0f ) / 300.0f;
+                sy = p[1] / 375.0f;
+                sy = ( p[1] - 165.0f ) / 300.0f;
+                if ( sx < 200 && sy < 200 )
+                {
+                    if ( ccHitCheckLM( p, p2, -1 ) != -1.0f )
+                    {
+                        if ( !smallmap[level][sx][sy] )
+                        {
+                            if ( hitResultNearest.face.attlibute & 0x20000 )
+                            {
+                                smallmap[level][sx][sy] = 3;
+                            }
+                            else if ( hitResultNearest.face.attlibute & 0x80000 )
+                            {
+                                smallmap[level][sx][sy] = 2;
+                            }
+                            else
+                            {
+                                if ( ( hitResultNearest.face.attlibute & 0x00f0f0f0 ) == 0x00c0c0 )
+                                {
+                                    smallmap[level][sx][sy] = 4;
+                                }
+                                else if ( ( hitResultNearest.face.attlibute & 0x00f0f0f0 ) == 0x303030 )
+                                {
+                                    smallmap[level][sx][sy] = 0;
+                                }
+                                else
+                                {
+                                    smallmap[level][sx][sy] = 1;
+                                }
+                            }
+                        }
+                    }
+                }
+                p[0] += 300.0f;
+                p2[0] += 300.0f;
+                p[2] = 1500.0f;
+                p2[2] = -500.0f;
+            }
+            p[1] += 300.0f;
+            p2[1] += 300.0f;
+        }
+        return 1;
+    }
+    return 0;
 }
 #endif
 
