@@ -125,8 +125,8 @@ source/kyviaGomora.cpp	-O2,p	-O2,p: 29 of 32 functions match, loop-exit nops of 
 source/lattice.cpp	-O2,p	delay 0/8
 source/loaddisp.cpp	-O2	probe: ccLoadDispCheck, ccLoadDispThDel and __dt__10ccLoadDispFv (a switch) match with -O2; the loop functions (ccLoadDispTh, serverSetup, townSetup) differ in control flow, not in a loop-exit nop, so -O2,p was not tried
 source/mailer.cpp	-O2	delay 0/35
-source/mailtbl.cpp	-O2	default
-source/mailtblp.cpp	-O2	default
+source/mailtbl.cpp	-O2,p	unrolled: __sinit copies ReMail into MailTbl one entry at a time (-O2 loops); both __sinit match
+source/mailtblp.cpp	-O2,p	unrolled: __sinit copies ReMail into MailTbl one entry at a time (-O2 loops); both __sinit match
 source/mcard.cpp	-O2	delay 0/10
 source/menu.cpp	-O2	delay 0/164
 source/menuwin.cpp	-O2	delay 0/30
