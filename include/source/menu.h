@@ -29,6 +29,7 @@ class ccNoiz;
 class ccStream;
 class ccAnm;
 class ccClump;
+struct ccMenuElement;
 
 class ccMenuCtrl
 {   // size 0x240
@@ -145,7 +146,16 @@ public:
     // invented name: locks the menu (retail loads the menu before the
     // constant)
     void Forbid() { forbid = 1; }
+    // invented name: draws a string into the menu's text sprite (retail loads
+    // the string before the sprite)
+    void ExtractKanji( char *str ) { menuKanji->Extract( str ); }
+    // invented name: draws the current list's entries as the choices (defined
+    // in menu.cpp)
+    void ExtractChoices();
     void SetFountainCamera();
+    // invented name: goes back to the menu that opened this one (defined in
+    // menu.cpp)
+    void ReturnMenu();
     void StrwinMenuDisp();
     void EquipmentMenuDisp();
     void PartyMenuT();
@@ -287,6 +297,11 @@ static inline void ccRequestBossStream( ccMenuCtrl *menu, int num, int flag )
     menu->firstTime = 1;
 }
 
+// the crystals each server's row hides, and the party pictures the event streams draw (menu.cpp)
+extern char *hackCrystalOff[16];
+extern char *spcAnmTbl[];
+extern char *spcDmyTbl[];
+
 class ccHackMenu
 {   // size 0xa0
 public:
@@ -337,5 +352,7 @@ extern int *idolSubItemList[5];
 extern int *areaItemList[];
 extern int *DangerItemBoxList[];
 extern int *SukaItemBoxList[];
+// file static of menu.cpp: declared here until its data is written
+extern ccMenuElement menuElementData[];
 
 #endif // MENU_H

@@ -66,7 +66,7 @@ public:
         }
         return 0;
     }
-    void ResetAll();
+    static void ResetAll();
     void CtrlAll();
     static ccDamUprStr *AddStr( char const *str, int col, int ftype, ccChar *ch, float sx, float sy );
     void DrawAll();
