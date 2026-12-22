@@ -320,6 +320,7 @@ class ccHackMenu
 public:
     int Select();
     ccHackMenu( ccStream *c );
+    ~ccHackMenu();
     void Draw();
 
     int crystal;                                 // 0x00
