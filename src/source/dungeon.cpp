@@ -760,25 +760,8 @@ void DUNGEON::EntryBreakObjectMain( char *name, int gimID )
     for ( i = 0; i < result.num; i++ )
     {
         coord = (ccCoord *)result.tbl[i].adrs;
-        if ( !coord->parent )
-        {
-            sceVu0CopyMatrix( coord->lwMatrix, coord->matrix );
-            coord->matCalcSW = 0;
-        }
-        else
-        {
-            coord->_SetLWMatrix();
-        }
-        if ( !coord->parent )
-        {
-            sceVu0CopyMatrix( coord->lwMatrix, coord->matrix );
-            coord->matCalcSW = 0;
-        }
-        else
-        {
-            coord->_SetLWMatrix();
-        }
-        sceVu0CopyVector( entryPos, coord->lwMatrix[3] );
+        coord->SetLWMatrix();
+        coord->GetWorldPos( entryPos );
         ccEntryParamClear( &param );
         sceVu0CopyVector( param.pos, entryPos );
         param.type = 1;
@@ -1236,27 +1219,90 @@ void DUNGEON::ClearRoom()
     }
 }
 
+// invented name: gives an animated object the dungeon's replacement color tables, outside the field areas 8 and 9
+inline void DUNGEON::ChangeFieldClut( ccAnm *anm )
+{
+    int i;
+
+    if ( type != 8 && type != 9 )
+    {
+        for ( i = 0; i < 64; i++ )
+        {
+            if ( !clut0[i] )
+            {
+                break;
+            }
+            anm->ChangeClut( clut1[i], clut0[i] );
+        }
+    }
+}
+
 /*
 ================
 DUNGEON::SetAnmObject
 ================
 */
-#ifdef NON_MATCHING // 005c3ad0 SetAnmObject__7DUNGEONFii
 void DUNGEON::SetAnmObject( int lvl, int idx )
 {
-    char * anmName[4];                       // sp+304
-    char * serachName[4];                    // sp+288
-    ccCoord *coord;                          // s2
-    // ccSubstSearchResult result;              // sp+328
-    float m[4][4];                           // sp+224
-    float rot[4];                            // sp+208
-    float dmy[4];                            // sp+192
-    float p[4];                              // sp+176
-    int k;                                   // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    int k = 0;
+    ccSubstSearchResult result( 64 );
+    float p[4];
+    float dmy[4];
+    float rot[4];
+    float m[4][4];
+    char *serachName[4] = { "OBJ_0pag0_*", "OBJ_0pac0_*", "OBJ_0par0_*", "OBJ_0pab0_*" };
+    char *anmName[4] = { "ANM_sd1ag0_a", "ANM_sd2ag0_a", "ANM_sd3ag0_a", "ANM_sd5ag0_a" };
+    ccCoord *coord;
+
+    if ( type >= 4 )
+    {
+        return;
+    }
+    for ( i = 0; i < 10; i++ )
+    {
+        delete anmobj2[i];
+        anmobj2[i] = 0;
+    }
+    room[lvl][idx]->GetSubstAdrs( serachName[type], &result );
+    for ( i = 0; i < result.num; i++ )
+    {
+        coord = (ccCoord *)result.tbl[i].adrs;
+        if ( !anmobj2[k] )
+        {
+            anmobj2[k] = new ccAnm;
+            anmobj2[k]->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( anmName[type], 0 ), 0 );
+            anmobj2[k]->Animate();
+            p[0] = pos[lvl][idx][0];
+            p[1] = pos[lvl][idx][1];
+            p[2] = 0.0f;
+            rot[0] = 0.0f;
+            rot[1] = 0.0f;
+            rot[2] = rotate[lvl][idx];
+            sceVu0CopyVector( dmy, coord->matrix[3] );
+            sceVu0CopyMatrix( m, coord->matrix );
+            sceVu0RotMatrix( m, m, rot );
+            sceVu0TransMatrix( m, m, p );
+            sceVu0CopyMatrix( anmobj2[i]->matrix, m );
+            anmobj2[k]->matCalcSW = 1;
+            anmobj2[k]->HitEnable( 1 );
+            anmobj2[k]->SetHitMatrix();
+            if ( worldman->clutType == 3 )
+            {
+                ChangeFieldClut( anmobj2[k] );
+            }
+            if ( worldman->clutType == 4 )
+            {
+                ChangeFieldClut( anmobj2[k] );
+            }
+            k++;
+            if ( k == 10 )
+            {
+                return;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -1519,16 +1565,7 @@ int DUNGEON::GetNearDoorPosition( float *nxt, float *now, int floor, int block )
     for ( i = 0; i < result.num; i++ )
     {
         coord = (ccCoord *)result.tbl[i].adrs;
-        if ( !coord->parent )
-        {
-            sceVu0CopyMatrix( coord->lwMatrix, coord->matrix );
-            coord->matCalcSW = 0;
-        }
-        else
-        {
-            coord->_SetLWMatrix();
-        }
-        sceVu0CopyVector( p, coord->lwMatrix[3] );
+        coord->GetWorldPos( p );
         if ( dist > ccGetDist( now, p ) )
         {
             dist = ccGetDist( now, p );
