@@ -675,23 +675,68 @@ void ccFallElement::Shock( float *pos )
 ccThunderFallElement::ccThunderFallElement
 ================
 */
-#ifdef NON_MATCHING // 004ea890 __ct__20ccThunderFallElementFP7ccSkilli
 ccThunderFallElement::ccThunderFallElement( ccSkill *skillPtr, int level )
 {
-    int i;                                   // s1
-    float epP[4];                            // sp+256
-    float ep[4];                             // sp+240
-    float spP[4];                            // sp+224
-    float sp[4];                             // sp+208
-    float tposP[4];                          // sp+192
-    float tpos[4];                           // sp+176
-    float mat[4][4];                         // sp+112
-    float offset[4];                         // sp+96
-    int levelCount[4];                       // sp+80
-    ELEMENT_T *elements;                     // s0
-    // TODO
+    int levelCount[4] = { 1, 2, 3, 8 };
+    ELEMENT_T *elements;
+    int i;
+
+    m_skillPtr = skillPtr;
+    m_level = level;
+    m_target = skillPtr->target;
+    m_elmNum = levelCount[level - 1];
+    m_elements = new ELEMENT_T[m_elmNum];
+    sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    elements = m_elements;
+    switch ( level )
+    {
+    case 3:
+    case 4:
+    {
+        float offset[4];
+        float mat[4][4];
+        float tpos[4];
+        float tposP[4];
+        float sp[4];
+        float spP[4];
+        float ep[4];
+        float epP[4];
+
+        sceVu0CopyVector( tpos, skillPtr->tPos );
+        ccTransPosW2P( tposP, tpos );
+        for ( i = 0; i < m_elmNum; i++ )
+        {
+            elements[i].elm = new ccThunderElement;
+            ccVu0ClearVector( offset );
+            offset[0] = ccRandF( 300.0f );
+            offset[2] = 2000.0f;
+            sceVu0UnitMatrix( mat );
+            sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+            sceVu0ApplyMatrix( offset, mat, offset );
+            sceVu0AddVector( spP, tposP, offset );
+            ccTransPosP2W( sp, spP );
+            sceVu0CopyVector( epP, spP );
+            epP[2] -= 2100.0f;
+            ccTransPosP2W( ep, epP );
+            if ( ccHitCheckLM2( sp, ep, 0x20000000 ) == -1.0f )
+            {
+                sceVu0CopyVector( ep, tpos );
+            }
+            sceVu0CopyVector( elements[i].elm->m_sp, sp );
+            sceVu0CopyVector( elements[i].elm->m_ep, ep );
+            sceVu0CopyVector( elements[i].elm->m_pos, sp );
+            elements[i].elm->SetScale( 2.0f );
+            elements[i].interval = i * 5;
+            elements[i].status = 0;
+            if ( i & 1 )
+            {
+                ccSeOn3DNote( 0x29, ep, 0x43 );
+            }
+        }
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
@@ -714,25 +759,79 @@ ccThunderFallElement::~ccThunderFallElement()
 ccThunderFallElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004eae10 Main__20ccThunderFallElementFv
 void ccThunderFallElement::Main()
 {
-    ccParticleGenerator *gp;                 // v0
-    ccParticleForceFieldParam *ff;           // s1
-    ccParticleGeneratorParam *gen;           // s0
-    int ID;                                  // v0
-    int tType;                               // v0
-    float tPos[4];                           // sp+128
-    ccChar *creator;                         // v0
-    int DAMAGE[4];                           // sp+112
-    int elmNum;                              // s3
-    int allEnd;                              // s2
-    int count;                               // s5
-    ccEffectElement *elm;                    // s1
-    ELEMENT_T *elements;                     // s0
-    // TODO
+    ELEMENT_T *elements;
+    ccEffectElement *elm;
+    int count;
+    int allEnd;
+    int elmNum;
+
+    elements = m_elements;
+    count = m_count++;
+    allEnd = 1;
+    elmNum = m_elmNum;
+    if ( ccSkillEntryCheck( m_skillPtr ) )
+    {
+        sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    }
+    while ( elmNum-- )
+    {
+        elm = elements->elm;
+        if ( !elm->m_delFlag )
+        {
+            if ( elements->interval-- < 0 )
+            {
+                elm->Main();
+                if ( elm->m_endFlag && !elements->status )
+                {
+                    Shock( elm->m_ep );
+                    elements->status++;
+                }
+            }
+            allEnd = 0;
+        }
+        elements++;
+    }
+    int DAMAGE[4] = { 0, 10, 20, 30 };
+
+    if ( count == DAMAGE[0] + 25 || count == DAMAGE[1] + 25 || count == DAMAGE[2] + 25 || count == DAMAGE[3] + 25 )
+    {
+        if ( ccSkillEntryCheck( m_skillPtr ) )
+        {
+            ccChar *creator = m_skillPtr->creator;
+            float tPos[4];
+
+            sceVu0CopyVector( tPos, m_skillPtr->tPos );
+            int tType = m_skillPtr->tType;
+            int ID = m_skillPtr->ID;
+
+            ccSkillDamage2( creator, m_skillPtr->target, tPos, tType, m_skillPtr->acFlag, ID );
+            if ( checkCameraShakeRange( tPos ) )
+            {
+                ccMenu->menuNoiz->SetNoizBs( 20 );
+                cameraShake( 2, 2, 20, 2 );
+            }
+        }
+    }
+    if ( allEnd )
+    {
+        ccParticleGeneratorParam *gen;
+        ccParticleForceFieldParam *ff;
+        ccParticleGenerator *gp;
+
+        m_delFlag = 1;
+        gen = &effElementGeneratorTbl[2];
+        ff = &effElementFFTbl[8];
+        gp = new ccParticleGenerator( gen, ff, ff++, 0, 0 );
+        if ( gp )
+        {
+            ccSetGeneratorPos( gp, m_tPos );
+            gp->pTexMod = 156;
+            startParticleGenerator( gp );
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -1052,18 +1151,82 @@ void ccConvergenceElement::Shock4( float *_pos )
 ccSummonsSystemElement::ccSummonsSystemElement
 ================
 */
-#ifdef NON_MATCHING // 004ed180 __ct__22ccSummonsSystemElementFP7ccSkillii
 ccSummonsSystemElement::ccSummonsSystemElement( ccSkill *skillPtr, int attr, int level )
 {
-    float fp[4];                             // sp+160
-    float rp[4];                             // sp+144
-    float vp[4];                             // sp+128
-    float gp[4];                             // sp+112
-    float tpos[4];                           // sp+96
-    int energyTex;                           // s0
-    // TODO
+    int energyTex;
+    float tpos[4];
+
+    sceVu0CopyVector( tpos, skillPtr->tPos );
+    m_skillPtr = skillPtr;
+    m_target = skillPtr->target;
+    m_attr = attr & 0xfc;
+    m_level = level;
+    sceVu0CopyVector( m_pos, tpos );
+    switch ( m_attr )
+    {
+    case 0x10:
+        m_effSummon = new ccFireSummonElement( skillPtr, level );
+        energyTex = 135;
+        break;
+    case 8:
+        m_effSummon = new ccWaterSummonsElement( skillPtr, level );
+        energyTex = 134;
+        break;
+    case 0x40:
+        m_effSummon = new ccThunderSummonsElement( skillPtr, level );
+        energyTex = 136;
+        break;
+    case 0x20:
+        m_effSummon = new ccTreeSummonsElement( skillPtr, level );
+        energyTex = 137;
+        break;
+    case 0x80:
+        m_effSummon = new ccDarkSummonsElement( skillPtr, level );
+        energyTex = 138;
+        break;
+    case 4:
+        m_effSummon = new ccSoilSummonsElement( skillPtr, level );
+        energyTex = 140;
+        break;
+    default:
+        m_effSummon = new ccGoblinSummonsElement( skillPtr, level );
+        energyTex = 139;
+        break;
+    }
+    sceVu0CopyVector( tpos, skillPtr->tPos );
+    tpos[2] += 10.0f;
+    m_effCircle = new ccMagicCircleElement( attr );
+    sceVu0CopyVector( m_effCircle->m_pos, tpos );
+    m_effCircle->m_transparency = 0.0f;
+    m_effCircle->SetScale( 0.0f );
+    m_effCircle->ScaleTo( 5.0f, 15.0f );
+    m_effCircle->FadeTo( 1.0f, 15.0f );
+    ccEffectElementManager::Instance()->Entry( m_effCircle );
+
+    float gp[4];
+    float vp[4];
+    float rp[4];
+    float fp[4];
+
+    gp[0] = 3.0f;
+    gp[1] = 1.0f;
+    gp[2] = m_level * 80;
+    gp[3] = 0.0f;
+    vp[0] = 10.0f;
+    vp[1] = 0.5f;
+    vp[2] = 100.0f;
+    vp[3] = 1.0f;
+    rp[0] = 100.0f;
+    rp[1] = 20.0f;
+    rp[2] = 500.0f;
+    rp[3] = 0.5f;
+    fp[0] = 15.0f;
+    fp[1] = 30.0f;
+    fp[2] = 15.0f;
+    fp[3] = 1.0f;
+    effEnergyGrow( m_pos, gp, vp, rp, fp, 60, energyTex );
+    ccSeOn3DNote( 0x38, m_pos, 0x48 );
 }
-#endif
 
 /*
 ================
@@ -1086,10 +1249,46 @@ ccSummonsSystemElement::Main
 #ifdef NON_MATCHING // 004ed840 Main__22ccSummonsSystemElementFv
 void ccSummonsSystemElement::Main()
 {
-    int scaleEnd;                            // v0
-    int fadeEnd;                             // a3
-    ccMagicCircleElement *eff;               // a2
-    // TODO
+    ccMagicCircleElement *eff;
+    int fadeEnd;
+    int scaleEnd;
+
+    eff = m_effCircle;
+    if ( eff )
+    {
+        fadeEnd = 0;
+        switch ( eff->m_status[0] )
+        {
+        case 1:
+            if ( m_count++ == 60 )
+            {
+                eff->FadeOut( 0.0f, 30.0f );
+                eff->m_status[0]++;
+            }
+            break;
+        case 3:
+            fadeEnd = 1;
+            break;
+        }
+        scaleEnd = eff->m_status[1];
+        if ( fadeEnd )
+        {
+            eff->m_delFlag = 1;
+            m_effCircle = 0;
+            m_proccess++;
+        }
+    }
+    if ( m_count >= 30 )
+    {
+        if ( !m_effSummon->m_delFlag )
+        {
+            m_effSummon->Main();
+        }
+        else if ( !m_effCircle )
+        {
+            m_delFlag = 1;
+        }
+    }
 }
 #endif
 
@@ -3835,7 +4034,6 @@ void effThunderShock( float *pos, int type )
 ccSummonsElementGenerate
 ================
 */
-#ifdef NON_MATCHING // 005006b0 ccSummonsElementGenerate__FP7ccSkillii
 ccEffectElement *ccSummonsElementGenerate( ccSkill *skillPtr, int attr, int level )
 {
     float pos[4];
@@ -3846,7 +4044,6 @@ ccEffectElement *ccSummonsElementGenerate( ccSkill *skillPtr, int attr, int leve
     sceVu0CopyVector( pos, skillPtr->tPos );
     return eff;
 }
-#endif
 
 /*
 ================

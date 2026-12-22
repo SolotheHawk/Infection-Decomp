@@ -69,6 +69,8 @@ public:
         m_endFade = 0;
         m_fadeAccel = 0;
     }
+    // invented name: one scale for the three axes (retail inlines it, loading the object once)
+    void SetScale( float s ) { m_scale[0] = m_scale[1] = m_scale[2] = s; }
     void SetScaleAnm( float *ss, float *es, float time );
     int AnimatePos();
     int AnimateScale();
@@ -758,6 +760,33 @@ public:
     virtual ~ccMagicCircleElement();
     virtual void Draw();
     ccMagicCircleElement( int attr );
+    // invented names: grows or fades the circle towards a limit in the given time
+    void ScaleTo( float limit, float time )
+    {
+        m_scaleSpd = limit / time;
+        m_scaleLimit = limit;
+    }
+    void FadeTo( float limit, float time )
+    {
+        m_fadeLimit = limit;
+        m_fadeSpd = limit / time;
+    }
+    // invented name: fades the circle out over the given time (retail has no out-of-line copy)
+    void FadeOut( float limit, float time )
+    {
+        float d;
+
+        m_fadeLimit = limit;
+        d = m_transparency - limit;
+        if ( d <= 0.0f )
+        {
+            m_fadeSpd = 0.0f;
+        }
+        else
+        {
+            m_fadeSpd = d / -time;
+        }
+    }
 
     ccClump *m_cmpCircle;                        // 0x190
     float m_scaleSpd;                            // 0x194
