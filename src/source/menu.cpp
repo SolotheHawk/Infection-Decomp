@@ -995,7 +995,6 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
 ccMenuCtrl::LevelDisp
 ================
 */
-#ifdef NON_MATCHING // 00523a30 LevelDisp__10ccMenuCtrlFffii OPEN: 6 of 264 words, register/schedule: retail loads each unit string before the font (exact only through a helper that takes it as char const * and casts, which is steering)
 void ccMenuCtrl::LevelDisp( float x, float y, int cnum, int wf )
 {
     int n;
@@ -1052,7 +1051,8 @@ void ccMenuCtrl::LevelDisp( float x, float y, int cnum, int wf )
         clm = 1;
     }
     font->MakeNum( 0, clm, b->exp );
-    font->MakePacketStr( "/1000", 0 );
+    // retail loads a literal with this cast before the font
+    font->MakePacketStr( (char *)"/1000", 0 );
     y += 17.0f;
     settingKanji[0]->SetPos( x, y );
     settingKanji[0]->MakePacket( 2, 1 );
@@ -1068,14 +1068,13 @@ void ccMenuCtrl::LevelDisp( float x, float y, int cnum, int wf )
         }
     }
     font->MakeNum( 0, clm, b->gold );
-    font->MakePacketStr( "GP", 0 );
+    font->MakePacketStr( (char *)"GP", 0 );
     y += 17.0f;
     settingKanji[0]->SetPos( x, y );
     settingKanji[0]->MakePacket( 3, 1 );
     settingKanji[0]->SetPos( x + 56.0f, y );
     settingKanji[0]->MakePacket( 4, 1 );
 }
-#endif
 
 /*
 ================
@@ -4053,7 +4052,6 @@ void ccMenuCtrl::ScreenMenu()
 ccMenuCtrl::ScreenMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0053f250 ScreenMenuDisp__10ccMenuCtrlFv OPEN: 6 of 361 words, register/schedule: retail loads each axis label before the font (as LevelDisp)
 void ccMenuCtrl::ScreenMenuDisp()
 {
     float y;
@@ -4072,10 +4070,11 @@ void ccMenuCtrl::ScreenMenuDisp()
     font->ctrl |= 0x10;
     font->SetAlpha( alpha );
     font->SetPos( 216.0f, 204.0f );
-    font->MakePacketStr( "X :", 0 );
+    // retail loads a literal with this cast before the font
+    font->MakePacketStr( (char *)"X :", 0 );
     font->MakeSignedNum( 3, ml->sx / 3 - 16 );
     font->SetPos( 216.0f, 224.0f );
-    font->MakePacketStr( "Y :", 0 );
+    font->MakePacketStr( (char *)"Y :", 0 );
     font->MakeSignedNum( 3, ml->sy - 16 );
     SetSpriteColor( menuWindowA, 10 );
     a = waitCount;
@@ -4144,7 +4143,6 @@ void ccMenuCtrl::ScreenMenuDisp()
     menuWindowA->SetPos( x, y );
     menuWindowA->MakePacket( 0, 1 );
 }
-#endif
 
 /*
 ================
@@ -6720,7 +6718,6 @@ void ccMenuCtrl::SellMenu()
 ccMenuCtrl::SellMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00555ee0 SellMenuDisp__10ccMenuCtrlFv OPEN: 6 of 357 words, register/schedule: the unit string loads before the font, as LevelDisp
 void ccMenuCtrl::SellMenuDisp()
 {
     ccMenuList *ml;
@@ -6748,7 +6745,8 @@ void ccMenuCtrl::SellMenuDisp()
     font->SetAlpha( alpha );
     font->SetPos( 107.0f, 298.0f );
     font->MakeNum( 0, 7, plw.pw->base->gold );
-    font->MakePacketStr( "GP", 0 );
+    // retail loads a literal with this cast before the font
+    font->MakePacketStr( (char *)"GP", 0 );
     if ( exceptionDisp == 2 )
     {
         n0 = ml->x * 14 + 87;
@@ -6767,7 +6765,7 @@ void ccMenuCtrl::SellMenuDisp()
             pr = 9999999;
         }
         font->MakeNum( 0, 7, pr );
-        font->MakePacketStr( "GP", 0 );
+        font->MakePacketStr( (char *)"GP", 0 );
         font->SetPosInt( n0 + 134, n1 );
         font->MakeNum( 0, 2, waitCount );
         menuWindow->SetPosInt( n0, n1 + 32 );
@@ -6780,7 +6778,6 @@ void ccMenuCtrl::SellMenuDisp()
         font->MakeNum( 0, 2, il->num );
     }
 }
-#endif
 
 /*
 ================
