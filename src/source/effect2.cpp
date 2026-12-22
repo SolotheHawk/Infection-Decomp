@@ -37,6 +37,29 @@ static inline void ccSetGeneratorPos( ccParticleGenerator *gp, float *pos )
     sceVu0CopyVector( gp->pos, pos );
 }
 
+// invented name: the point at time t of the cubic Bezier curve p0..p3, each taken to screen space first
+static inline void ccBezierPoint( float *out, float *p0, float *p1, float *p2, float *p3, float t )
+{
+    float b[4];
+    float m[4][4];
+    float T;
+    float T2;
+    float t2;
+
+    T = 1.0f - t;
+    T2 = T * T;
+    t2 = t * t;
+    b[0] = T2 * T;
+    b[1] = 3.0f * T2 * t;
+    b[2] = 3.0f * T * t2;
+    b[3] = t * t2;
+    ccTransPosW2P( m[0], p0 );
+    ccTransPosW2P( m[1], p1 );
+    ccTransPosW2P( m[2], p2 );
+    ccTransPosW2P( m[3], p3 );
+    sceVu0ApplyMatrix( out, m, b );
+}
+
 // invented name: an object of an animation, by name (retail evaluates the name before the ccAnm)
 static inline ccObj *ccGetAnmObj( ccAnm *anm, char const *name )
 {
@@ -4152,34 +4175,117 @@ void ccTreeSummonsElement::Main()
 ccGoblinSummonsElement::ccGoblinSummonsElement
 ================
 */
-#ifdef NON_MATCHING // 004f7020 __ct__22ccGoblinSummonsElementFP7ccSkilli
 ccGoblinSummonsElement::ccGoblinSummonsElement( ccSkill *skillPtr, int level )
 {
-    int i;                                   // s4
-    ccParticleGenerator *gp;                 // s3
-    ccParticleForceFieldParam *ff;           // s2
-    ccParticleGeneratorParam *gen;           // s1
-    ELEMENT_T *elements;                     // s0
-    float d;                                 // sp+352
-    // int i;                                   // s1 (listed again: an inner block's local of the same name)
-    STAR_T *star;                            // s0
-    ccStarElement *elm;                      // v0
-    float mat[4][4];                         // sp+288
-    float epP[4];                            // sp+272
-    float ep[4];                             // sp+256
-    float spP[4];                            // sp+240
-    float sp[4];                             // sp+224
-    float offset[4];                         // sp+208
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    float dirc[4];                           // sp+192
-    int levelCount[4];                       // sp+176
-    float basePosP[4];                       // sp+160
-    float basePos[4];                        // sp+144
-    float tposP[4];                          // sp+128
-    float tpos[4];                           // sp+112
-    // TODO
+    float tpos[4];
+    float tposP[4];
+    float basePos[4];
+    float basePosP[4];
+    int levelCount[4] = { 0, 0, 8, 16 };
+
+    sceVu0CopyVector( tpos, skillPtr->tPos );
+    ccTransPosW2P( tposP, tpos );
+    sceVu0CopyVector( basePosP, tposP );
+    basePosP[2] += 180.0f;
+    ccTransPosP2W( basePos, basePosP );
+    sceVu0CopyVector( m_genPosP, tposP );
+    m_genPosP[2] += 680.0f;
+    ccTransPosP2W( m_genPos, m_genPosP );
+    sceVu0CopyVector( m_pos, basePos );
+    sceVu0CopyVector( m_sp, basePos );
+    sceVu0CopyVector( m_ep, tpos );
+    m_skillPtr = skillPtr;
+    m_target = skillPtr->target;
+    m_level = level;
+    sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    for ( int i = 0; i < levelCount[m_level - 1]; i++ )
+    {
+        float dirc[4];
+
+        dirc[1] = ccRandF( PI );
+        dirc[2] = ccRandF( PI );
+        effSummonRingElement( m_pos, dirc, 166 );
+    }
+    m_starTbl = 0;
+    m_elements = 0;
+    switch ( level )
+    {
+    case 3:
+    {
+        float offset[4];
+        float sp[4];
+        float spP[4];
+        float ep[4];
+        float epP[4];
+        float mat[4][4];
+        ccStarElement *elm;
+        STAR_T *star;
+        float d;
+
+        m_starTbl = new STAR_T[8];
+        star = m_starTbl;
+        for ( int i = 0; i < 8; i++ )
+        {
+            elm = &star->elm;
+            sceVu0CopyVector( sp, m_tPos );
+            ccTransPosW2P( spP, sp );
+            ccVu0ClearVector( offset );
+            offset[0] = 100.0 + fabs( ccRandF( 400.0f ) );
+            offset[2] = 680.0f;
+            sceVu0UnitMatrix( mat );
+            sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+            sceVu0ApplyMatrix( offset, mat, offset );
+            sceVu0AddVector( spP, offset, spP );
+            ccTransPosP2W( sp, spP );
+            sceVu0CopyVector( epP, spP );
+            epP[2] += 1000.0f;
+            d = ccHitCheckLM2( spP, epP, 0x20000000 );
+            if ( d == -1.0f )
+            {
+                ccRandF( PI );
+                sceVu0CopyVector( epP, spP );
+                epP[2] = tposP[2] + ccRandF( 200.0f );
+            }
+            ccTransPosP2W( ep, epP );
+            sceVu0CopyVector( elm->m_sp, sp );
+            sceVu0CopyVector( elm->m_ep, ep );
+            sceVu0CopyVector( elm->m_pos, sp );
+            elm->m_gpTail->SetPause( 1 );
+            elm->SetScale( 3.0f );
+            elm->SetFade( 0.0f, 1.0f, 5.0f );
+            elm->m_accel[2] = elm->m_speed[2] = -10.0f;
+            star->interval = i * 5;
+            star->status = 0;
+            star++;
+        }
+        break;
+    }
+    case 4:
+    {
+        ELEMENT_T *elements;
+        ccParticleGeneratorParam *gen;
+        ccParticleForceFieldParam *ff;
+        ccParticleGenerator *gp;
+
+        m_elements = new ELEMENT_T[8];
+        elements = m_elements;
+        gen = &effElementGeneratorTbl[9];
+        ff = &effElementFFTbl[17];
+        for ( int i = 0; i < 8; i++ )
+        {
+            gp = new ccParticleGenerator( gen, ff, 0, 0, 0 );
+            gp->SyncPos( elements[i].pos );
+            gp->pTexMod = 109;
+            startParticleGenerator( gp );
+            gp->SetPause( 1 );
+            sceVu0CopyVector( elements[i].pos, m_genPos );
+            elements[i].status = 0;
+            elements[i].gp = gp;
+        }
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
@@ -4210,51 +4316,219 @@ ccGoblinSummonsElement::~ccGoblinSummonsElement()
 ccGoblinSummonsElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004f79e0 Main__22ccGoblinSummonsElementFv
 void ccGoblinSummonsElement::Main()
 {
-    ccEffectElement *eff;                    // s1
-    short tex;                               // v0
-    float dirc[4];                           // sp+208
-    float spd[4];                            // sp+192
-    int i;                                   // s4
-    float genPosP[4];                        // sp+176
-    ccSkill *skillPtr;                       // s3
-    float splineTime;                        // $f20
-    float posP[4];                           // sp+160
-    float npP[4];                            // sp+144
-    float np[4];                             // sp+128
-    ELEMENT_T *elements;                     // s2
-    float v[4];                              // sp+112
-    // int i;                                   // s3 (listed again: an inner block's local of the same name)
-    STAR_T *star;                            // s2
-    ccStarElement *elm;                      // v0
-    int allEnd;                              // s1
-    // TODO
+    int allEnd;
+
+    allEnd = 1;
+    switch ( m_level )
+    {
+    case 3:
+    {
+        ccStarElement *elm = 0;    // the debug info records it and nothing reads it
+        STAR_T *star;
+        int i;
+        float v[4];
+
+        star = m_starTbl;
+        for ( i = 0; i < 8; i++ )
+        {
+            if ( !star->elm.m_delFlag )
+            {
+                switch ( star->status )
+                {
+                case 0:
+                    if ( star->interval-- < 0 )
+                    {
+                        star->status++;
+                        ccSeOn3D( 75, star->elm.m_pos );
+                    }
+                    break;
+                case 1:
+                    star->elm.Main();
+                    star->elm.AnimateFade();
+                    sceVu0AddVector( star->elm.m_pos, star->elm.m_pos, star->elm.m_speed );
+                    sceVu0AddVector( star->elm.m_speed, star->elm.m_speed, star->elm.m_accel );
+                    if ( star->elm.m_speed[2] < -200.0f )
+                    {
+                        star->elm.m_speed[2] = -200.0f;
+                    }
+                    if ( star->elm.m_pos[2] <= star->elm.m_ep[2] )
+                    {
+                        star->elm.m_delFlag = 1;
+                        star->elm.m_gpTail->SetPause( 1 );
+                        ccVu0ClearVector( v );
+                        effExplode3( star->elm.m_ep, v, 1.5f, -1 );
+                        effSkillBreakSE( m_pos, 16 );
+                        v[0] = DEG2RAD( -16384 );
+                        v[2] = ccRandF( PI );
+                        effRadiateSomething2( star->elm.m_ep, v, 45.0f, -1, 16 );
+                        star->status++;
+                    }
+                    break;
+                }
+                allEnd = 0;
+            }
+            star++;
+        }
+        if ( allEnd )
+        {
+            if ( ccSkillEntryCheck( m_skillPtr ) )
+            {
+                ccSkillElementDamage( m_skillPtr );
+            }
+            m_delFlag = 1;
+        }
+        break;
+    }
+    case 4:
+    {
+        ELEMENT_T *elements;
+        float np[4];
+        float npP[4];
+        float posP[4];
+        float splineTime;
+        ccSkill *skillPtr;
+        float genPosP[4];
+        int i;
+        float spd[4];
+        float dirc[4];
+        short tex;
+        ccEffectElement *eff;
+
+        elements = m_elements;
+        skillPtr = m_skillPtr;
+        sceVu0CopyVector( genPosP, m_genPosP );
+        for ( i = 0; i < 8; i++ )
+        {
+            if ( elements->status )
+            {
+                ccBezierPoint( npP, genPosP, elements->cpP[0], elements->cpP[1], elements->epP,
+                               elements->splineTime );
+                ccTransPosP2W( npP, npP );
+                npP[3] = 1.0f;
+                ccTransPosW2P( posP, elements->pos );
+                ccTransPosP2W( np, npP );
+                splineTime = elements->splineTime;
+                splineTime += elements->splineSpd;
+                if ( splineTime >= 1.0f )
+                {
+                    tex = abs( (int)( ccSys->count & 7 ) );
+                    ccVu0ClearVector( spd );
+                    ccVu0ClearVector( dirc );
+                    elements->status = 0;
+                    if ( i & 1 )
+                    {
+                        eff = effExplode3( elements->ep, spd, 2.0f, -1 );
+                        if ( eff )
+                        {
+                            eff->SetScaleAnm( 1.0f, 3.0f, 15.0f );
+                        }
+                    }
+                    if ( checkCameraShakeRange( m_tPos ) )
+                    {
+                        ccMenu->menuNoiz->SetNoizBs( 20 );
+                        cameraShake( 2, 2, 20, 2 );
+                    }
+                    dirc[0] = DEG2RAD( -16384 );
+                    effSkillBreakSE( skillPtr->tPos, 16 );
+                }
+                elements->splineTime = splineTime;
+                sceVu0CopyVector( elements->pos, np );
+                sceVu0CopyVector( elements->star.m_pos, np );
+                elements->star.Main();
+                allEnd = 0;
+            }
+            elements++;
+        }
+        if ( m_count++ < 60 )
+        {
+            if ( m_count & 31 )
+            {
+                _EntryElement( 3 );
+            }
+        }
+        else if ( allEnd )
+        {
+            if ( ccSkillEntryCheck( m_skillPtr ) )
+            {
+                ccSkillElementDamage( m_skillPtr );
+            }
+            m_delFlag = 1;
+        }
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
 ccGoblinSummonsElement::_EntryElement
 ================
 */
-#ifdef NON_MATCHING // 004f8070 _EntryElement__22ccGoblinSummonsElementFi
 void ccGoblinSummonsElement::_EntryElement( int n )
 {
-    ccStarElement *star;                     // s0
-    int i;                                   // a0
-    float epP[4];                            // sp+208
-    float tposP[4];                          // sp+192
-    float cpP[4];                            // sp+176
-    float gposP[4];                          // sp+160
-    float mat[4][4];                         // sp+96
-    float offset[4];                         // sp+80
-    ELEMENT_T *elm;                          // s1
-    int index;                               // s0
-    // TODO
+    int index;
+    ELEMENT_T *elm;
+    float offset[4];
+    float mat[4][4];
+    float gposP[4];
+    float cpP[4];
+    float tposP[4];
+    float epP[4];
+    int i;
+    ccStarElement *star;
+
+    elm = m_elements;
+    ccTransPosW2P( tposP, m_ep );
+    sceVu0CopyVector( gposP, m_genPosP );
+    while ( n-- )
+    {
+        index = -1;
+        for ( i = 0; i < 8; i++ )
+        {
+            if ( !elm[i].status )
+            {
+                index = i;
+                break;
+            }
+        }
+        if ( index == -1 )
+        {
+            break;
+        }
+        ccVu0ClearVector( offset );
+        sceVu0UnitMatrix( mat );
+        offset[0] = 100.0 + fabs( ccRandF( 1000.0f ) );
+        sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( cpP, gposP, offset );
+        sceVu0CopyVector( elm->cpP[0], cpP );
+        sceVu0CopyVector( elm->cpP[1], cpP );
+        ccTransPosP2W( elm->cp[0], cpP );
+        ccTransPosP2W( elm->cp[1], cpP );
+        ccVu0ClearVector( offset );
+        offset[0] = fabs( ccRandF( 500.0f ) );
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+        sceVu0ApplyMatrix( offset, mat, offset );
+        sceVu0AddVector( epP, tposP, offset );
+        elm = &m_elements[index];
+        ccTransPosP2W( elm->ep, epP );
+        sceVu0CopyVector( elm->epP, epP );
+        elm->status = 1;
+        elm->gp->SetPause( 0 );
+        elm->splineTime = 0.0f;
+        elm->splineSpd = fabs( ccRandF( 0.02f ) ) + 0.02f;
+        sceVu0CopyVector( elm->pos, m_genPos );
+        star = &elm->star;
+        sceVu0CopyVector( star->m_sp, elm->pos );
+        sceVu0CopyVector( star->m_ep, elm->ep );
+        sceVu0CopyVector( star->m_pos, elm->pos );
+        star->SetScale( 3.0f );
+        star->m_gpTail->SetPause( 1 );
+    }
 }
-#endif
 
 /*
 ================
