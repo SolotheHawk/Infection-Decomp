@@ -980,7 +980,6 @@ ccChatMsg::~ccChatMsg()
 ccChatMsg::Disp
 ================
 */
-#ifdef NON_MATCHING // 001a6320 Disp__9ccChatMsgFi OPEN: 1 of 217 words, register/schedule: the player compare has its operands swapped in the bne
 void ccChatMsg::Disp( int t )
 {
     unsigned int df;
@@ -1024,7 +1023,7 @@ void ccChatMsg::Disp( int t )
             int col;
 
             col = 1;
-            if ( ccPartyManager.memberChar[0] == chatChar[i] )
+            if ( chatChar[i] == ccGetPartyChar( 0 ) )
             {
                 col = 18;
             }
@@ -1043,7 +1042,6 @@ void ccChatMsg::Disp( int t )
     }
     window->SendPacket();
 }
-#endif
 
 /*
 ================

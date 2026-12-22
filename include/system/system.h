@@ -105,6 +105,19 @@ struct ccDmaFuncTag
     _sceDmaTag dmaTag2;                          // 0x10
 };
 
+// invented name: the placeholder ccChunkIndex::chunk holds before its chunk is looked up
+#define CC_CHUNK_UNSET ( (ccChunkBasis *)4 )
+
+// invented name: the index's chunk, 0 while there is none
+inline ccChunkBasis *ccIndexChunk( ccChunkIndex *index )
+{
+    if ( index->chunk != 0 && index->chunk != CC_CHUNK_UNSET )
+    {
+        return index->chunk;
+    }
+    return 0;
+}
+
 struct ccBufferSamplingBox
 {   // size 0x20
     sceGsUv uv;                                  // 0x00

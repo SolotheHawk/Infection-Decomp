@@ -217,13 +217,6 @@ static inline void ccSetScreenPos( ccSaveData *save, int x, int y )
     save->screenY = y;
 }
 
-// invented name: a party member by slot (party.cpp's getPartyMenberChar is a
-// call)
-static inline ccChar *ccGetPartyChar( int n )
-{
-    return ccPartyManager.memberChar[n];
-}
-
 // invented name: takes a 16-byte-rounded block off the scratchpad stack (retail
 // rounds the size at run time; enesub.cpp and hit.cpp hold the same)
 static inline void *ccSpadAlloc( unsigned int size )

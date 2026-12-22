@@ -25,6 +25,13 @@ public:
 };
 extern ccParty ccPartyManager;
 
+// invented name: a party member by slot (menu.cpp and ccChatMsg::Disp; party.cpp's getPartyMenberChar is a
+// call)
+static inline ccChar *ccGetPartyChar( int n )
+{
+    return ccPartyManager.memberChar[n];
+}
+
 int checkPartyMenberNum( int n );
 int getPartyMenberID( int n );
 int getPartyMenberNum();

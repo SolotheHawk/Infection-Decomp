@@ -70,9 +70,6 @@ inline ccBltData::~ccBltData()
 }
 #pragma schedule reset
 
-// invented name: the placeholder ccChunkIndex::chunk holds before its chunk is looked up
-#define CC_CHUNK_UNSET      ( (ccChunkBasis *)4 )
-
 // pi, as the engine writes it (invented name)
 #define CC_PI   3.14159265f
 
@@ -145,21 +142,6 @@ ccShadowModel::ccShadowModel
 inline ccShadowModel::ccShadowModel( ccModelChunk *chunk ) : ccModel( chunk ) {}
 
 ccBltGrpChunk *ccBltGrpChunk::root;
-
-/*
-================
-ccIndexChunk
-================
-*/
-// invented name: the index's chunk, 0 while there is none
-inline ccChunkBasis *ccIndexChunk( ccChunkIndex *index )
-{
-    if ( index->chunk != 0 && index->chunk != CC_CHUNK_UNSET )
-    {
-        return index->chunk;
-    }
-    return 0;
-}
 
 /*
 ================

@@ -11,8 +11,6 @@
 #include "sdk/libvu0.h"
 
 // the tag of a chunk index entry that hasn't resolved (libccs.cpp)
-#define CC_CHUNK_UNSET      ( (ccChunkBasis *)4 )
-
 static unsigned long ccSpriteGIFtagTF[2] = { 0x60ab400000008000, 0x0000000000535316 };
 static unsigned long ccSpriteGIFtagTRF[2] = { 0xa0aa400000000001, 0x0000005353535316 };
 static unsigned long ccSpriteGIFtagTG[2] = { 0xd0ae400000000001, 0x0005315315315316 };
@@ -64,21 +62,6 @@ struct S
     sceVu0IVECTOR svi;                           // 0x1e0
     sceVu0FMATRIX m;                             // 0x1f0
 };
-
-/*
-================
-ccIndexChunk
-================
-*/
-// invented name: the index's chunk, 0 while there is none (as libccs.cpp and libcc3d.cpp define it)
-inline ccChunkBasis *ccIndexChunk( ccChunkIndex *index )
-{
-    if ( index->chunk != 0 && index->chunk != CC_CHUNK_UNSET )
-    {
-        return index->chunk;
-    }
-    return 0;
-}
 
 /*
 ================
@@ -357,7 +340,7 @@ void ccSprite::MakePacket( int code, int t )
 ccSprite::MakePacketStr
 ================
 */
-#ifdef NON_MATCHING // 0015aed0 MakePacketStr__8ccSpriteFPci OPEN: 176 of 1145 words, register: l and p take s1 and s3 the other way round; needs system/sprite.cpp in config/helper-regs.tsv (70 words with it)
+#ifdef NON_MATCHING // 0015aed0 MakePacketStr__8ccSpriteFPci OPEN: 70 of 1145 words, register: l and p take s1 and s3 the other way round
 void ccSprite::MakePacketStr( char *str, int t )
 {
     int i;
@@ -990,7 +973,7 @@ void ccMask::SendPacketS()
 ccMask::MakePacketS
 ================
 */
-#ifdef NON_MATCHING // 0015c690 MakePacketS__6ccMaskFii OPEN: 9 of 156 words, register: needs system/sprite.cpp in config/helper-regs.tsv (5 words with it)
+#ifdef NON_MATCHING // 0015c690 MakePacketS__6ccMaskFii OPEN: 5 of 156 words, register/schedule: the second sprite's pointer takes v0 in retail while the TEX0 copies go through v1
 void ccMask::MakePacketS( int code, int t )
 {
     msp->CopyTex( this );

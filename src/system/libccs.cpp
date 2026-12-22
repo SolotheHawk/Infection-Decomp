@@ -1442,19 +1442,6 @@ void ccStream::CompleteChunkAdrs()
 ccStream::CompleteChunk
 ================
 */
-// invented name: the placeholder ccChunkIndex::chunk holds before its chunk is looked up
-#define CC_CHUNK_UNSET      ( (ccChunkBasis *)4 )
-
-// invented name: the index's chunk, 0 while there is none (the same helper libcc3d.cpp uses)
-inline ccChunkBasis *ccIndexChunk( ccChunkIndex *index )
-{
-    if ( index->chunk != 0 && index->chunk != CC_CHUNK_UNSET )
-    {
-        return index->chunk;
-    }
-    return 0;
-}
-
 // invented names: ccModelChunk::type bits the stream's chunk completion tests
 #define CC_MODEL_SHARE_OBJ  0x06
 #define CC_MODEL_SHADOW     0x08
