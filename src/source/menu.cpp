@@ -3371,26 +3371,141 @@ static void ccThEquipMenu( ccTscb *tscb )
 ccEquipChangeMenuSub
 ================
 */
-#ifdef NON_MATCHING // 00538de0 ccEquipChangeMenuSub__FiP11ccConditionP18ccCharParamElementPsii
 static void ccEquipChangeMenuSub( int spcNum, ccCondition *con, ccCharParamElement *real, short *sklist, int ca, int sid )
 {
-    ccCharParamElement tune;                 // sp+176
-    ccEquipmentParam *eqp;                   // s0
-    int j;                                   // a2
-    int df;                                  // a0
-    int i;                                   // a1
-    // int j;                                   // a2 (listed again: an inner block's local of the same name)
-    // int i;                                   // a1 (listed again: an inner block's local of the same name)
-    int sn;                                  // v0
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    int ix;                                  // v0
-    short sln[20];                           // sp+128
-    short *sl;                               // v0
-    ccEquipment eq;                          // sp+208
-    ccSpcParam *b;                           // v0
-    // TODO
+    ccEquipmentParam *eqp;
+    int df;
+    int i;
+    int sn = spcNum;
+    int ix;
+    short sln[20];
+    ccCharParamElement tune;
+    short *sl;
+    ccSpcParam *b;
+
+    b = ccGetSpcData( saveData, sn );
+    ccEquipment eq = b->equipment;
+    sl = ccGetSkillTable( saveData, sn );
+    for ( int i = 0; i < 20; i++ )
+    {
+        sln[i] = sl[i];
+        sklist[i * 2] = -1;
+    }
+    ccChangeEquipment( &eq, sln, ca, sid, b );
+    ix = 0;
+    for ( int i = 0; i < 20; i++ )
+    {
+        if ( sl[i] > 0 )
+        {
+            sklist[ix * 2] = sl[i];
+            sklist[ix * 2 + 1] = 23;
+            for ( int j = 0; j < 20; j++ )
+            {
+                if ( sl[i] == sln[j] )
+                {
+                    sklist[ix * 2 + 1] = 7;
+                    break;
+                }
+            }
+            if ( ++ix >= 20 )
+            {
+                break;
+            }
+        }
+    }
+    for ( int i = 0; i < 20; i++ )
+    {
+        if ( sln[i] > 0 )
+        {
+            df = 0;
+            for ( int j = 0; j < 20; j++ )
+            {
+                if ( sln[i] == sl[j] )
+                {
+                    df = 1;
+                    break;
+                }
+            }
+            if ( !df )
+            {
+                sklist[ix * 2] = sln[i];
+                sklist[ix * 2 + 1] = 20;
+                if ( ++ix >= 20 )
+                {
+                    break;
+                }
+            }
+        }
+    }
+    con->drainHP = 0;
+    con->drainSP = 0;
+    con->critical = 0;
+    con->dying = 0;
+    con->invincible = 0;
+    eqp = ccGetEquipHeadParam( eq.head );
+    ccSetBeffToCondition( con, &eqp->beff );
+    eqp = ccGetEquipBodyParam( eq.body );
+    ccSetBeffToCondition( con, &eqp->beff );
+    eqp = ccGetEquipArmParam( eq.arm );
+    ccSetBeffToCondition( con, &eqp->beff );
+    eqp = ccGetEquipLegParam( eq.leg );
+    ccSetBeffToCondition( con, &eqp->beff );
+    switch ( b->job )
+    {
+    case 0:
+        eqp = ccGetEquipWeapon1Param( eq.weapon );
+        break;
+    case 1:
+        eqp = ccGetEquipWeapon2Param( eq.weapon );
+        break;
+    case 2:
+        eqp = ccGetEquipWeapon3Param( eq.weapon );
+        break;
+    case 3:
+        eqp = ccGetEquipWeapon4Param( eq.weapon );
+        break;
+    case 4:
+        eqp = ccGetEquipWeapon5Param( eq.weapon );
+        break;
+    case 5:
+        eqp = ccGetEquipWeapon6Param( eq.weapon );
+        break;
+    }
+    ccSetBeffToCondition( con, &eqp->beff );
+    *real = b->elm;
+    eqp = ccGetEquipHeadParam( eq.head );
+    tune = eqp->elm;
+    eqp = ccGetEquipBodyParam( eq.body );
+    ccAddParamElement( &tune, &eqp->elm, 999, -999 );
+    eqp = ccGetEquipLegParam( eq.leg );
+    ccAddParamElement( &tune, &eqp->elm, 999, -999 );
+    eqp = ccGetEquipArmParam( eq.arm );
+    ccAddParamElement( &tune, &eqp->elm, 999, -999 );
+    switch ( b->job )
+    {
+    case 0:
+        eqp = ccGetEquipWeapon1Param( eq.weapon );
+        break;
+    case 1:
+        eqp = ccGetEquipWeapon2Param( eq.weapon );
+        break;
+    case 2:
+        eqp = ccGetEquipWeapon3Param( eq.weapon );
+        break;
+    case 3:
+        eqp = ccGetEquipWeapon4Param( eq.weapon );
+        break;
+    case 4:
+        eqp = ccGetEquipWeapon5Param( eq.weapon );
+        break;
+    case 5:
+        eqp = ccGetEquipWeapon6Param( eq.weapon );
+        break;
+    }
+    ccAddParamElement( &tune, &eqp->elm, 999, -999 );
+    ccAddParamElement( real, &tune, 999, -999 );
+    ccAddParamElement( real, &b->temp, 999, -999 );
 }
-#endif
 
 /*
 ================
