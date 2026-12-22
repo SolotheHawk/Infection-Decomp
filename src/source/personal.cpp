@@ -2427,7 +2427,7 @@ int ccAI::UseSkill( int sid, ccChar *target )
     }
     if ( target && ccCheckTarget( target ) )
     {
-        if ( !target->condition.dead )
+        if ( target->condition.dead == 0 )
         {
             if ( !( bp->base->type & 1 ) && bp->base->type & 4 )
             {
@@ -2442,9 +2442,9 @@ int ccAI::UseSkill( int sid, ccChar *target )
                     chatCmdFlag = 0;
                 }
             }
-            return result;
+            goto done;
         }
-        else if ( sid == 180 && target->condition.dead && target->condition.dead != 5 )
+        else if ( sid == 180 && target->condition.dead != 0 && target->condition.dead != 5 )
         {
             if ( !( bp->base->type & 1 ) && bp->base->type & 4 )
             {
@@ -2459,7 +2459,7 @@ int ccAI::UseSkill( int sid, ccChar *target )
                     chatCmdFlag = 0;
                 }
             }
-            return result;
+            goto done;
         }
     }
     if ( chatCmd != -1 )
@@ -2477,6 +2477,7 @@ int ccAI::UseSkill( int sid, ccChar *target )
     {
         bp->targetChar = 0;
     }
+done:
     return result;
 }
 #endif
