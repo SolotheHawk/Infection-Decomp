@@ -6,6 +6,7 @@
 #include "system/sysframe.h"
 #include "system/sysview.h"
 #include "system/sysmemi.h"
+#include "sdk/libvu0.h"
 
 // the SDK's CLAMP register packer (written from the SDK's documented interface: no SDK headers are available)
 #define SCE_GS_SET_CLAMP( wms, wmt, minu, maxu, minv, maxv ) \
@@ -19,6 +20,18 @@
 #define SCE_GS_SET_FRAME( fbp, fbw, psm, fbmask ) \
     ( (unsigned long)( fbp ) | ( (unsigned long)( fbw ) << 16 ) | ( (unsigned long)( psm ) << 24 ) \
         | ( (unsigned long)( fbmask ) << 32 ) )
+
+// the SDK's GIF tag, PRIM and XYZ packers (written from the SDK's documented interface: no SDK headers are
+// available)
+#define SCE_GIF_SET_TAG( nloop, eop, pre, prim, flg, nreg ) \
+    ( (unsigned long)( nloop ) | ( (unsigned long)( eop ) << 15 ) | ( (unsigned long)( pre ) << 46 ) \
+        | ( (unsigned long)( prim ) << 47 ) | ( (unsigned long)( flg ) << 58 ) | ( (unsigned long)( nreg ) << 60 ) )
+#define SCE_GS_SET_PRIM( prim, iip, tme, fge, abe, aa1, fst, ctxt, fix ) \
+    ( (unsigned long)( prim ) | ( (unsigned long)( iip ) << 3 ) | ( (unsigned long)( tme ) << 4 ) \
+        | ( (unsigned long)( fge ) << 5 ) | ( (unsigned long)( abe ) << 6 ) | ( (unsigned long)( aa1 ) << 7 ) \
+        | ( (unsigned long)( fst ) << 8 ) | ( (unsigned long)( ctxt ) << 9 ) | ( (unsigned long)( fix ) << 10 ) )
+#define SCE_GS_SET_XYZ( x, y, z ) \
+    ( (unsigned long)( x ) | ( (unsigned long)( y ) << 16 ) | ( (unsigned long)( z ) << 32 ) )
 
 // invented name: the address of the frame buffer n swaps before the one shown last (0: the one being drawn);
 // ccDma callbacks use it to patch a buffered frame into their packet as it is sent
@@ -151,18 +164,193 @@ void ccBufferReverce::Init()
 
 /*
 ================
+ccDrawPacket::GetCheckWork
+================
+*/
+// invented name, as sysdl.cpp's: no out-of-line copy survives; the body belongs in sysdl.h
+inline void *ccDrawPacket::GetCheckWork( int size, ccDrawPacketTag * &grpRoot, int csize1 )
+{
+    ccDrawPacketTag *tag;
+    unsigned char *adrs;
+    int rest;
+
+    if ( !csize1 || csize1 < size )
+    {
+        return SearchFreeWork( size, grpRoot, csize1 );
+    }
+    if ( checkRoot != &grpRoot )
+    {
+        tag = (ccDrawPacketTag *)checkAdrs;
+        rest = csize1 - size;
+        size += sizeof( ccDrawPacketTag );
+        csize1 += sizeof( ccDrawPacketTag );
+        adrs = checkAdrs + size;
+        checkTag->size = checkAdrs - (unsigned char *)checkTag;
+        tag->size = csize1;
+        tag->grpRootPtr = &grpRoot;
+        tag->next = grpRoot;
+        grpRoot = tag;
+        if ( rest <= sizeof( ccDrawPacketTag ) * 2 )
+        {
+            checkSize = 0;
+        }
+        else
+        {
+            checkAdrs = adrs;
+            checkSize = rest - sizeof( ccDrawPacketTag );
+            checkRoot = &grpRoot;
+            checkTag = tag;
+        }
+        return tag + 1;
+    }
+    checkSize = csize1 - size;
+    adrs = checkAdrs;
+    checkAdrs = adrs + size;
+    return adrs;
+}
+
+/*
+================
+ccDrawPacketCtrl::AddPacketFront
+================
+*/
+// as fade.cpp, libcc3d.cpp and sprite.cpp define it (sysdl.h)
+inline void ccDrawPacketCtrl::AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag )
+{
+    _sceDmaTag *tag;
+
+    if ( useGrp->dtag0 )
+    {
+        tag = tailTag;
+        if ( ( 1 << ( tailTag->id >> 4 ) ) & 0x39 )
+        {
+            tag = tailTag + ( tailTag->qwc + 1 );
+        }
+        tag->next = useGrp->dtag0;
+        useGrp->dtag0 = headTag;
+    }
+    else
+    {
+        useGrp->dtag0 = headTag;
+        useGrp->dtag1 = tailTag;
+    }
+}
+
+/*
+================
+ccDrawPacketCtrl::SwapGrp
+================
+*/
+inline void ccDrawPacketCtrl::SwapGrp()
+{
+    ccDrawPacketTag *tag;
+
+    drawGrp->dtag0 = 0;
+    drawGrp->dtag1 = 0;
+    for ( tag = drawGrp->grpRoot; tag; tag = tag->next )
+    {
+        tag->grpRootPtr = 0;
+    }
+    drawGrp->grpRoot = 0;
+    useGrp = drawGrp;
+    drawGrp = drawGrp == &grp[0] ? &grp[1] : &grp[0];
+}
+
+// invented name: links a tag list in behind tag
+static inline void ccLinkPacketAfter( _sceDmaTag *tag, _sceDmaTag *headTag, _sceDmaTag *tailTag )
+{
+    if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )
+    {
+        tag += tag->qwc + 1;
+    }
+    if ( ( 1 << ( tailTag->id >> 4 ) ) & 0x39 )
+    {
+        tailTag += tailTag->qwc + 1;
+    }
+    tailTag->next = tag->next;
+    tag->next = headTag;
+}
+
+// invented name: ccView::GetScreenClip( int * ) as retail expands it here; the body belongs in sysview.h
+static inline void ccViewScreenClip( ccView *view, int *pos )
+{
+    sceVu0FVECTOR vec;
+
+    vec[0] = view->bboxClipMin[0];
+    vec[1] = view->bboxClipMin[1];
+    vec[2] = view->bboxClipMax[0];
+    vec[3] = view->bboxClipMax[1];
+    sceVu0FTOI4Vector( pos, vec );
+}
+
+/*
+================
 ccBufferReverce::MakePacket
 ================
 */
-#ifdef NON_MATCHING // 00106890 MakePacket__15ccBufferReverceFv
 void ccBufferReverce::MakePacket()
 {
-    int pos[4];                              // sp+48
-    packet_p0 *pk;                           // v0
-    ccLayer *layer;                          // v0
-    // TODO
+    struct packet_g0
+    {
+        sceGsZbuf zbuf;
+        unsigned long zbufAdrs;
+        sceGsAlpha test;
+        unsigned long testAdrs;
+        sceGsAlpha alpha;
+        unsigned long alphaAdrs;
+        sceGsRgbaq rgbaq;
+        unsigned long rgbaqAdrs;
+        sceGsXyz xyz0;
+        unsigned long xyz0Adrs;
+        sceGsXyz xyz1;
+        unsigned long xyz1Adrs;
+    };
+    struct packet_v0
+    {
+        unsigned long gtag0[2];
+        packet_g0 g0;
+    };
+    struct packet_d0
+    {
+        packet_v0 v0;
+    };
+    struct packet_p0
+    {
+        _sceDmaTag dtag0;
+        packet_d0 d0;
+    };
+    int pos[4];
+    packet_p0 *pk;
+    ccLayer *layer;
+
+    layer = ccLayer::active;
+    pk = (packet_p0 *)ccDrawPacket::GetCheckWork( sizeof( packet_p0 ), layer->packetCtrl.useGrp->grpRoot,
+                                                  ccDrawPacket::checkSize );
+    if ( pk )
+    {
+        *(u_long128 *)&pk->dtag0 = 0;
+        pk->dtag0.id = 0x20;
+        pk->dtag0.qwc = 7;
+        pk->dtag0.p[0] = 0x13000000;
+        pk->dtag0.p[1] = 0x51000007;
+        pk->d0.v0.gtag0[0] = SCE_GIF_SET_TAG( 6, 1, 1, SCE_GS_SET_PRIM( 6, 0, 0, 0, 1, 0, 1, 0, 0 ), 0, 1 );
+        pk->d0.v0.gtag0[1] = 14;
+        ccViewScreenClip( layer->view, pos );
+        *(unsigned long *)&pk->d0.v0.g0.zbuf = ccSys->zbuf_1 | (unsigned long)1 << 32;
+        pk->d0.v0.g0.zbufAdrs = 0x4e;
+        *(unsigned long *)&pk->d0.v0.g0.test = 0x1001;
+        pk->d0.v0.g0.testAdrs = 0x47;
+        *(unsigned long *)&pk->d0.v0.g0.alpha = 0x80000000a4UL;
+        pk->d0.v0.g0.alphaAdrs = 0x42;
+        *(unsigned long *)&pk->d0.v0.g0.rgbaq = 0x3f80000080ffffffUL;
+        pk->d0.v0.g0.rgbaqAdrs = 1;
+        *(unsigned long *)&pk->d0.v0.g0.xyz0 = SCE_GS_SET_XYZ( pos[0], pos[1], 0xffffffff );
+        pk->d0.v0.g0.xyz0Adrs = 0xd;
+        *(unsigned long *)&pk->d0.v0.g0.xyz1 = SCE_GS_SET_XYZ( pos[2], pos[3], 0xffffffff );
+        pk->d0.v0.g0.xyz1Adrs = 5;
+        layer->packetCtrl.AddPacketFront( &pk->dtag0, &pk->dtag0 );
+    }
 }
-#endif
 
 /*
 ================
@@ -561,115 +749,6 @@ void ccLayer::Refresh()
     {
         page = ( page + 1 ) & 1;
     }
-}
-
-/*
-================
-ccDrawPacket::GetCheckWork
-================
-*/
-// invented name, as sysdl.cpp's: no out-of-line copy survives; the body belongs in sysdl.h
-inline void *ccDrawPacket::GetCheckWork( int size, ccDrawPacketTag * &grpRoot, int csize1 )
-{
-    ccDrawPacketTag *tag;
-    unsigned char *adrs;
-    int rest;
-
-    if ( !csize1 || csize1 < size )
-    {
-        return SearchFreeWork( size, grpRoot, csize1 );
-    }
-    if ( checkRoot != &grpRoot )
-    {
-        tag = (ccDrawPacketTag *)checkAdrs;
-        rest = csize1 - size;
-        size += sizeof( ccDrawPacketTag );
-        csize1 += sizeof( ccDrawPacketTag );
-        adrs = checkAdrs + size;
-        checkTag->size = checkAdrs - (unsigned char *)checkTag;
-        tag->size = csize1;
-        tag->grpRootPtr = &grpRoot;
-        tag->next = grpRoot;
-        grpRoot = tag;
-        if ( rest <= sizeof( ccDrawPacketTag ) * 2 )
-        {
-            checkSize = 0;
-        }
-        else
-        {
-            checkAdrs = adrs;
-            checkRoot = &grpRoot;
-            checkSize = rest - sizeof( ccDrawPacketTag );
-            checkTag = tag;
-        }
-        return tag + 1;
-    }
-    checkSize = csize1 - size;
-    adrs = checkAdrs;
-    checkAdrs = adrs + size;
-    return adrs;
-}
-
-/*
-================
-ccDrawPacketCtrl::AddPacketFront
-================
-*/
-// as fade.cpp, libcc3d.cpp and sprite.cpp define it (sysdl.h)
-inline void ccDrawPacketCtrl::AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag )
-{
-    _sceDmaTag *tag;
-
-    if ( useGrp->dtag0 )
-    {
-        tag = tailTag;
-        if ( ( 1 << ( tailTag->id >> 4 ) ) & 0x39 )
-        {
-            tag = tailTag + ( tailTag->qwc + 1 );
-        }
-        tag->next = useGrp->dtag0;
-        useGrp->dtag0 = headTag;
-    }
-    else
-    {
-        useGrp->dtag0 = headTag;
-        useGrp->dtag1 = tailTag;
-    }
-}
-
-/*
-================
-ccDrawPacketCtrl::SwapGrp
-================
-*/
-inline void ccDrawPacketCtrl::SwapGrp()
-{
-    ccDrawPacketTag *tag;
-
-    drawGrp->dtag0 = 0;
-    drawGrp->dtag1 = 0;
-    for ( tag = drawGrp->grpRoot; tag; tag = tag->next )
-    {
-        tag->grpRootPtr = 0;
-    }
-    drawGrp->grpRoot = 0;
-    useGrp = drawGrp;
-    drawGrp = drawGrp == &grp[0] ? &grp[1] : &grp[0];
-}
-
-// invented name: links a tag list in behind tag
-static inline void ccLinkPacketAfter( _sceDmaTag *tag, _sceDmaTag *headTag, _sceDmaTag *tailTag )
-{
-    if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )
-    {
-        tag += tag->qwc + 1;
-    }
-    if ( ( 1 << ( tailTag->id >> 4 ) ) & 0x39 )
-    {
-        tailTag += tailTag->qwc + 1;
-    }
-    tailTag->next = tag->next;
-    tag->next = headTag;
 }
 
 /*
