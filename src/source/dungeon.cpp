@@ -792,26 +792,220 @@ DUNGEON::~DUNGEON()
 DUNGEON::MakeRoom
 ================
 */
-#ifdef NON_MATCHING // 005ba1d0 MakeRoom__7DUNGEONFiP4FOOTP9ROOM_INFOi
 void DUNGEON::MakeRoom( int idx, FOOT *foot, ROOM_INFO *info, int num )
 {
-    char name[128];                          // sp+352
-    char * symroom[10];                      // sp+304
-    // ccSubstSearchResult result4;             // sp+504
-    // ccSubstSearchResult result3;             // sp+496
-    // ccSubstSearchResult result2;             // sp+488
-    // ccSubstSearchResult result;              // sp+480
-    ccCoord *coord;                          // s0
-    float circlePos[4];                      // sp+288
-    float p[4];                              // sp+272
-    float rot[4];                            // sp+256
-    unsigned char direc;                     // a1
-    int exit;                                // s0
-    int r;                                   // sp+172
-    int k;                                   // fp
-    // TODO
+    int k;
+    int r;
+    int exit;
+    unsigned char direc;
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float circlePos[4];
+    ccCoord *coord;
+    ccSubstSearchResult result( 64 );
+    ccSubstSearchResult result2( 64 );
+    ccSubstSearchResult result3( 64 );
+    ccSubstSearchResult result4( 64 );
+    char *symroom[10] = { "ANM_sd1m0n90", "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd1m0n90",
+        "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd4m0n80", "ANM_sd4m0n80" };
+    char name[128];
+
+    direc = foot->CheckDirection( level, realmap );
+    if ( idx == UpRoom[level] )
+    {
+        direc |= 0x10;
+    }
+    if ( idx == DownRoom[level] )
+    {
+        direc |= 0x20;
+    }
+    for ( k = 0; k < num; k++ )
+    {
+        if ( direc == info[k].exit )
+        {
+            r = fieldrand( info[k].num );
+            room[level][idx] = new ccAnm;
+            exit = 0;
+            if ( direc & 1 )
+            {
+                exit++;
+            }
+            if ( direc & 2 )
+            {
+                exit++;
+            }
+            if ( direc & 4 )
+            {
+                exit++;
+            }
+            if ( direc & 8 )
+            {
+                exit++;
+            }
+            if ( !( direc & 0x10 ) && !( direc & 0x20 ) )
+            {
+                if ( type != 8 && type != 9 )
+                {
+                    if ( exit == 1 && foot->size == 1 && level == worldman->dungeonLevelNum - 1 && !symFlag )
+                    {
+                        room[level][idx]->SetAnm( (ccAnmChunk *)ccs->GetChunk( symroom[type] ), 0 );
+                        symFlag = 1;
+                        symFloor = level;
+                        symBlock = idx;
+                    }
+                    else
+                    {
+                        room[level][idx]->SetAnm( (ccAnmChunk *)ccs->GetChunk( info[k].roomobj[r] ), 0 );
+                    }
+                }
+                else
+                {
+                    if ( exit == 1 && foot->size == 1 && !lakeFlag )
+                    {
+                        room[level][idx]->SetAnm( (ccAnmChunk *)ccs->GetChunk( symroom[type] ), 0 );
+                        lakeFlag = 1;
+                        symFloor = level;
+                        symBlock = idx;
+                    }
+                    else
+                    {
+                        room[level][idx]->SetAnm( (ccAnmChunk *)ccs->GetChunk( info[k].roomobj[r] ), 0 );
+                    }
+                }
+            }
+            else
+            {
+                room[level][idx]->SetAnm( (ccAnmChunk *)ccs->GetChunk( info[k].roomobj[r] ), 0 );
+            }
+            room[level][idx]->Animate();
+            animIdx[level][idx].k = k;
+            animIdx[level][idx].r = r;
+            animIdx[level][idx].size = foot->size;
+            animIdx[level][idx].info = info;
+            rotate[level][idx] = info[k].r;
+            pos[level][idx][0] = foot->pos[0];
+            pos[level][idx][1] = foot->pos[1];
+            rot[2] = rotate[level][idx];
+            p[0] = pos[level][idx][0];
+            p[1] = pos[level][idx][1];
+            room[level][idx]->SetMatrix_PosRotZYX( p, rot );
+            minimap[level][idx].size = foot->size;
+            minimap[level][idx].direc = 128;
+            if ( direc & 0x20 )
+            {
+                minimap[level][idx].direc = 4;
+            }
+            else if ( direc & 0x10 )
+            {
+                minimap[level][idx].direc = 3;
+            }
+            else if ( exit == 2 && ( direc & 1 ) && ( direc & 2 ) )
+            {
+                minimap[level][idx].direc = 5;
+            }
+            else if ( exit == 2 && ( direc & 4 ) && ( direc & 8 ) )
+            {
+                minimap[level][idx].direc = 5;
+            }
+            else if ( exit == 2 )
+            {
+                minimap[level][idx].direc = 6;
+            }
+            else if ( exit == 3 )
+            {
+                minimap[level][idx].direc = 0;
+            }
+            else if ( exit == 4 )
+            {
+                minimap[level][idx].direc = 1;
+            }
+            else if ( exit == 1 )
+            {
+                if ( minimap[level][idx].direc == 128 )
+                {
+                    minimap[level][idx].direc = 2;
+                }
+            }
+            if ( direc & 0x10 )
+            {
+                if ( type != 8 && type != 9 )
+                {
+                    strcpy( name, "OBJ_0ppp" );
+                    coord = (ccCoord *)room[level][idx]->GetSubstAdrsF( name, 0 );
+                    coord->SetLWMatrix();
+                    coord->GetWorldPos( circlePos );
+                    sceVu0CopyVector( startpos[0][level], circlePos );
+                    if ( rotate[level][idx] == 0.0f )
+                    {
+                        startpos[0][level][3] = 3.1415927f;
+                    }
+                    if ( rotate[level][idx] == 3.1415927f )
+                    {
+                        startpos[0][level][3] = 0.0f;
+                    }
+                    if ( rotate[level][idx] == 1.5707964f )
+                    {
+                        startpos[0][level][3] = -1.5707964f;
+                    }
+                    if ( rotate[level][idx] == -1.5707964f )
+                    {
+                        startpos[0][level][3] = 1.5707964f;
+                    }
+                }
+                else
+                {
+                    sceVu0CopyVector( startpos[0][0], p );
+                    if ( worldman->GetFieldType() == 4 && !code && !level && !idx )
+                    {
+                        if ( rotate[level][idx] == 0.0f )
+                        {
+                            startpos[0][level][3] = 3.1415927f;
+                        }
+                        if ( rotate[level][idx] == 3.1415927f )
+                        {
+                            startpos[0][level][3] = 0.0f;
+                        }
+                        if ( rotate[level][idx] == 1.5707964f )
+                        {
+                            startpos[0][level][3] = -1.5707964f;
+                        }
+                        if ( rotate[level][idx] == -1.5707964f )
+                        {
+                            startpos[0][level][3] = 1.5707964f;
+                        }
+                    }
+                }
+            }
+            if ( direc & 0x20 )
+            {
+                strcpy( name, "OBJ_0ppp" );
+                coord = (ccCoord *)room[level][idx]->GetSubstAdrsF( name, 0 );
+                coord->SetLWMatrix();
+                coord->GetWorldPos( circlePos );
+                sceVu0CopyVector( startpos[1][level], circlePos );
+                if ( rotate[level][idx] == 0.0f )
+                {
+                    startpos[1][level][3] = 3.1415927f;
+                }
+                if ( rotate[level][idx] == 3.1415927f )
+                {
+                    startpos[1][level][3] = 0.0f;
+                }
+                if ( rotate[level][idx] == 1.5707964f )
+                {
+                    startpos[1][level][3] = -1.5707964f;
+                }
+                if ( rotate[level][idx] == -1.5707964f )
+                {
+                    startpos[1][level][3] = 1.5707964f;
+                }
+            }
+            SetAllGim( idx );
+            DeleteRoom( level, idx );
+            return;
+        }
+    }
 }
-#endif
 
 /*
 ================
