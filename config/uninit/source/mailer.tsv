@@ -1,0 +1,4 @@
+# source/mailer.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+InfoWindowEnd__16MailList_controlFv	1,2,6
+InfoWindow__16MailList_controlFv	1,2,6
