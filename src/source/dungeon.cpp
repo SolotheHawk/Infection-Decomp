@@ -2045,11 +2045,11 @@ void DUNGEON::SetAnmObject( int lvl, int idx )
     }
 }
 
-// invented name: places an animation by a matrix
-static inline void SetAnmMatrix( ccAnm *anm, float (*mat)[4] )
+// invented name: places a coordinate object by a matrix
+static inline void SetCoordMatrix( ccCoord *coord, float (*mat)[4] )
 {
-    sceVu0CopyMatrix( anm->matrix, mat );
-    anm->matCalcSW = 1;
+    sceVu0CopyMatrix( coord->matrix, mat );
+    coord->matCalcSW = 1;
 }
 
 // invented name: gives an object's model another texture
@@ -2110,11 +2110,11 @@ void DUNGEON::SetWater( int lvl, int idx )
         water[2]->SetFogSw( 0 );
         obj = (ccObj *)water[2]->GetSubstAdrsF( waterObjName[type], 0 );
         obj->Duplicate( 0x2000 );
-        SetAnmMatrix( water[0], mat );
+        SetCoordMatrix( water[0], mat );
         water[0]->Animate();
-        SetAnmMatrix( water[1], mat );
+        SetCoordMatrix( water[1], mat );
         water[1]->Animate();
-        SetAnmMatrix( water[2], mat );
+        SetCoordMatrix( water[2], mat );
         water[2]->Animate();
     }
     result.num = 0;
@@ -2394,45 +2394,6 @@ void DUNGEON::SetObject( int lvl, int idx )
     }
 }
 
-/*
-================
-DUNGEON::SetDoor
-================
-*/
-#ifdef NON_MATCHING // 005c7c30 SetDoor__7DUNGEONFii
-void DUNGEON::SetDoor( int lvl, int idx )
-{
-    int minB;                                // a0
-    int minA;                                // v1
-    float gDist[4];                          // sp+368
-    BLOCKOBJECT_INFO info;                   // sp+400
-    float doorPos[4][4];                     // sp+304
-    float nxtRoomPos[4];                     // sp+288
-    EDITDUNGEON *now;                        // v0
-    char * doorname[1];                      // sp+412
-    unsigned char flag;                      // v0
-    float m[4][4];                           // sp+224
-    float rot[4];                            // sp+208
-    float p[4];                              // sp+192
-    ccCoord *coord;                          // s6
-    // ccSubstSearchResult result;              // sp+392
-    int j;                                   // s4
-    int i;                                   // s3
-    // TODO
-}
-#endif
-
-/*
-================
-DUNGEON::CloseDoor2
-================
-*/
-void DUNGEON::CloseDoor2( int, int )
-{
-    stillOpenDoor = 0;
-    CloseStart = door[0]->anmChunk->frameMax;
-}
-
 // invented name: the number of frames of an animation
 static inline unsigned int GetFrameMax( ccAnm *anm )
 {
@@ -2458,6 +2419,201 @@ inline void DUNGEON::ChangeDungeonClut( ccAnm *anm )
             }
         }
     }
+}
+
+/*
+================
+DUNGEON::SetDoor
+================
+*/
+#ifdef NON_MATCHING // 005c7c30 SetDoor__7DUNGEONFii OPEN: 14 of 755 words, register/schedule: the nearest-door pick keeps minA in v1 and minB in a0 and clears minA before the compare; ours the reverse
+void DUNGEON::SetDoor( int lvl, int idx )
+{
+    int i;
+    int j;
+    ccSubstSearchResult result( 64 );
+    ccCoord *coord;
+    float p[4];
+    float rot[4];
+    float m[4][4];
+    unsigned char flag;
+    char *doorname[1] = { "OBJ_0pae0_*" };
+    EDITDUNGEON *now;
+    float nxtRoomPos[4];
+    float doorPos[4][4];
+    BLOCKOBJECT_INFO info;
+    float gDist[4];
+    int minA;
+    int minB;
+
+    lockNum = 0;
+    lockOff = 0;
+    doorAnm = 0;
+    doorFlag = 0;
+    room[lvl][idx]->GetSubstAdrs( doorname[0], &result );
+    lockNum = result.num;
+    for ( i = 0; i < 4; i++ )
+    {
+        delete door[i];
+        door[i] = 0;
+    }
+    now = GetEditDungeonPtr( isEventArea );
+    if ( now )
+    {
+        for ( j = 0; j < now->gimnum; j++ )
+        {
+        }
+    }
+    for ( i = 0; i < result.num; i++ )
+    {
+        coord = (ccCoord *)result.tbl[i].adrs;
+        door[i] = new ccAnm;
+        switch ( type )
+        {
+        case 0:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd1ae0_a" ), 0 );
+            break;
+        case 1:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd2ae0_a" ), 0 );
+            break;
+        case 2:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd3ae0_a" ), 0 );
+            break;
+        case 3:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd5ae0_a" ), 0 );
+            break;
+        case 4:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd1ae0_a" ), 0 );
+            break;
+        case 5:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd2ae0_a" ), 0 );
+            break;
+        case 6:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd3ae0_a" ), 0 );
+            break;
+        case 7:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd5ae0_a" ), 0 );
+            break;
+        case 8:
+        case 9:
+            door[i]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sd4ae0_a" ), 0 );
+            ChangeDungeonClut( door[i] );
+            break;
+        }
+        p[0] = pos[lvl][idx][0];
+        p[1] = pos[lvl][idx][1];
+        p[2] = 0.0f;
+        rot[0] = 0.0f;
+        rot[1] = 0.0f;
+        rot[2] = rotate[lvl][idx];
+        sceVu0CopyMatrix( m, coord->matrix );
+        sceVu0RotMatrix( m, m, rot );
+        sceVu0TransMatrix( m, m, p );
+        sceVu0CopyMatrix( door[i]->matrix, m );
+        door[i]->matCalcSW = 1;
+        flag = ccCheckActiveObject( lvl, idx );
+        if ( flag == 1 )
+        {
+            doorFlag = 1;
+            for ( j = 0; j < GetFrameMax( door[i] ); j++ )
+            {
+                door[i]->Animate();
+            }
+        }
+        else
+        {
+            door[i]->Animate();
+        }
+        door[i]->HitEnable( 1 );
+        door[i]->SetHitMatrix();
+        if ( worldman->clutType == 3 )
+        {
+            ChangeFieldClut( door[i] );
+        }
+        if ( worldman->clutType == 4 )
+        {
+            ChangeFieldClut( door[i] );
+        }
+    }
+    delete blockObject;
+    blockObject = 0;
+    if ( game->field )
+    {
+        GetBanRoom( &info );
+        if ( info.lvl == lvl && info.prevRoom == idx )
+        {
+            blockObject = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_o_block_m0_" ) );
+            sceVu0CopyVector( nxtRoomPos, pos[info.lvl][info.roomNum] );
+            result.num = 0;
+            room[lvl][idx]->GetSubstAdrs( "OBJ_w_0g10_*", &result );
+            if ( !result.num )
+            {
+                room[lvl][idx]->GetSubstAdrs( doorname[0], &result );
+            }
+            for ( i = 0; i < result.num; i++ )
+            {
+                coord = (ccCoord *)result.tbl[i].adrs;
+                p[0] = pos[lvl][idx][0];
+                p[1] = pos[lvl][idx][1];
+                p[2] = 0.0f;
+                rot[0] = 0.0f;
+                rot[1] = 0.0f;
+                rot[2] = rotate[lvl][idx];
+                sceVu0CopyMatrix( m, coord->matrix );
+                sceVu0RotMatrix( m, m, rot );
+                sceVu0TransMatrix( m, m, p );
+                sceVu0CopyVector( doorPos[i], m[3] );
+            }
+            gDist[0] = 100000.0f;
+            gDist[1] = 100000.0f;
+            gDist[2] = 100000.0f;
+            gDist[3] = 100000.0f;
+            if ( result.num > 0 )
+            {
+                gDist[0] = ccGetDist( nxtRoomPos, doorPos[0] );
+            }
+            if ( result.num >= 2 )
+            {
+                gDist[1] = ccGetDist( nxtRoomPos, doorPos[1] );
+            }
+            if ( result.num >= 3 )
+            {
+                gDist[2] = ccGetDist( nxtRoomPos, doorPos[2] );
+            }
+            if ( result.num >= 4 )
+            {
+                gDist[3] = ccGetDist( nxtRoomPos, doorPos[3] );
+            }
+            minA = gDist[0] < gDist[1] ? 0 : 1;
+            minB = gDist[2] < gDist[3] ? 2 : 3;
+            minA = gDist[minA] < gDist[minB] ? minA : minB;
+            coord = (ccCoord *)result.tbl[minA].adrs;
+            p[0] = pos[lvl][idx][0];
+            p[1] = pos[lvl][idx][1];
+            p[2] = 0.0f;
+            rot[0] = 0.0f;
+            rot[1] = 0.0f;
+            rot[2] = rotate[lvl][idx];
+            sceVu0CopyMatrix( m, coord->matrix );
+            sceVu0RotMatrix( m, m, rot );
+            sceVu0TransMatrix( m, m, p );
+            SetCoordMatrix( blockObject, m );
+            blockObject->HitEnable( 1 );
+            blockObject->SetHitMatrix( m );
+        }
+    }
+}
+#endif
+
+/*
+================
+DUNGEON::CloseDoor2
+================
+*/
+void DUNGEON::CloseDoor2( int, int )
+{
+    stillOpenDoor = 0;
+    CloseStart = door[0]->anmChunk->frameMax;
 }
 
 /*
