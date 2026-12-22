@@ -1315,13 +1315,25 @@ int ccAI::CheckTarget( ccChar *tp )
 
 /*
 ================
+SkillListOf
+================
+*/
+// invented name: a character's row of the save's skill lists (retail loads the
+// id and then the save before indexing, as for a helper's arguments)
+static inline short *SkillListOf( ccSaveData *sd, int id )
+{
+    return sd->skillList[id];
+}
+
+/*
+================
 ccAI::CheckSkillList
 ================
 */
 #ifdef NON_MATCHING // 00587a00 CheckSkillList__4ccAIFi
 int ccAI::CheckSkillList( int skillID )
 {
-    short *sl = saveData->skillList[bodyPtr->base->id];
+    short *sl = SkillListOf( saveData, bodyPtr->base->id );
     int i;
 
     for ( i = 0; i < 20; i++ )
@@ -1343,10 +1355,18 @@ ccAI::CheckSkillList2
 #ifdef NON_MATCHING // 00587a70 CheckSkillList2__4ccAIFii
 int ccAI::CheckSkillList2( int stype, int ttype )
 {
-    short *sl;                               // v0
-    int result;                              // s1
-    int i;                                   // s0
-    // TODO
+    short *sl = SkillListOf( saveData, bodyPtr->base->id );
+    int result = 0;
+    int i;
+
+    for ( i = 0; i < 20; i++ )
+    {
+        if ( sl[i] != -1 && ccSkillCheckType( sl[i] ) == stype && ccGetSkillParam( sl[i] )->targetType & ttype )
+        {
+            result++;
+        }
+    }
+    return result;
 }
 #endif
 
@@ -1358,11 +1378,20 @@ ccAI::CheckBuffSkillListNum
 #ifdef NON_MATCHING // 00587b60 CheckBuffSkillListNum__4ccAIFv
 int ccAI::CheckBuffSkillListNum()
 {
-    short *sl;                               // v0
-    int result;                              // s1
-    int j;                                   // v0
-    int i;                                   // s0
-    // TODO
+    short *sl = SkillListOf( saveData, bodyPtr->base->id );
+    int result = 0;
+    int j;
+    int i;
+
+    for ( i = 0; i < 20; i++ )
+    {
+        j = sl[i];
+        if ( j != -1 && !( j >= 178 && j <= 180 ) && ccSkillCheckType( j ) == 2 )
+        {
+            result++;
+        }
+    }
+    return result;
 }
 #endif
 
@@ -1374,11 +1403,20 @@ ccAI::CheckDebuffSkillListNum
 #ifdef NON_MATCHING // 00587c20 CheckDebuffSkillListNum__4ccAIFv
 int ccAI::CheckDebuffSkillListNum()
 {
-    short *sl;                               // v0
-    int result;                              // s1
-    int j;                                   // v0
-    int i;                                   // s0
-    // TODO
+    short *sl = SkillListOf( saveData, bodyPtr->base->id );
+    int result = 0;
+    int j;
+    int i;
+
+    for ( i = 0; i < 20; i++ )
+    {
+        j = sl[i];
+        if ( j != -1 && ccSkillCheckType( j ) == -2 )
+        {
+            result++;
+        }
+    }
+    return result;
 }
 #endif
 
@@ -1390,13 +1428,40 @@ ccAI::CheckHealHpSkill
 #ifdef NON_MATCHING // 00587cd0 CheckHealHpSkill__4ccAIFv
 int ccAI::CheckHealHpSkill()
 {
-    short *sl;                               // v0
-    int result;                              // s2
-    int chp;                                 // s1
-    int sid;                                 // v0
-    int j;                                   // v0
-    int i;                                   // s0
-    // TODO
+    short *sl = SkillListOf( saveData, bodyPtr->base->id );
+    int result = 0;
+    int chp;
+    int sid;
+    int j;
+    int i;
+
+    for ( i = 0; i < 20; i++ )
+    {
+        sid = sl[i];
+        if ( sid != -1 && ( ( sid >= 150 && sid <= 154 ) || sid == 155 ) && ccSkillCostCheck( bodyPtr, sid ) )
+        {
+            switch ( sid )
+            {
+            case 150:
+            case 153:
+                chp = 150;
+                break;
+            case 151:
+            case 154:
+                chp = 400;
+                break;
+            case 152:
+            case 155:
+                chp = 9999;
+                break;
+            }
+            if ( result < chp )
+            {
+                result = chp;
+            }
+        }
+    }
+    return result;
 }
 #endif
 
@@ -1431,16 +1496,71 @@ ccAI::SearchHealSkill
 #ifdef NON_MATCHING // 005882a0 SearchHealSkill__4ccAIFP6ccChar
 int ccAI::SearchHealSkill( ccChar *tp )
 {
-    short *sl;                               // v0
-    int result;                              // sp+204
-    int n;                                   // sp+176
-    int m;                                   // sp+160
-    int i;                                   // s3
-    int mhp;                                 // s2
-    int thp;                                 // s1
-    int rhp;                                 // s0
-    int nhp;                                 // fp
-    // TODO
+    short *sl;
+    int result;
+    int n;
+    int m;
+    int i;
+    int mhp;
+    int thp;
+    int rhp;
+    int nhp;
+
+    thp = 9999;
+    mhp = 0;
+    n = m = -1;
+    result = 0;
+    nhp = tp->maxHP - tp->HP;
+    sl = SkillListOf( saveData, bodyPtr->base->id );
+    for ( i = 0; i < 20; i++ )
+    {
+        if ( sl[i] != -1 )
+        {
+            switch ( sl[i] )
+            {
+            case 150:
+            case 153:
+                rhp = 150;
+                break;
+            case 151:
+            case 154:
+                rhp = 400;
+                break;
+            case 152:
+            case 155:
+                rhp = tp->maxHP;
+                break;
+            default:
+                rhp = 0;
+                break;
+            }
+            if ( rhp && ccSkillCostCheck( bodyPtr, sl[i] ) )
+            {
+                if ( rhp >= nhp )
+                {
+                    if ( rhp <= thp )
+                    {
+                        n = sl[i];
+                        thp = rhp;
+                    }
+                }
+                else if ( rhp > mhp )
+                {
+                    m = sl[i];
+                    mhp = rhp;
+                }
+            }
+        }
+    }
+    if ( n != -1 )
+    {
+        result = n;
+    }
+    else if ( m != -1 )
+    {
+        result = m;
+    }
+    return result;
 }
 #endif
 
@@ -1481,11 +1601,20 @@ ccAI::CheckItemList
 #ifdef NON_MATCHING // 005884d0 CheckItemList__4ccAIFi
 int ccAI::CheckItemList( int itemID )
 {
-    ccItemList *il;                          // v0
-    int n;                                   // a0
-    int c;                                   // a1
-    int i;                                   // a2
-    // TODO
+    ccItemList *il;
+    int n = itemID & 0xffff;
+    int c = itemID >> 16;
+    int i;
+
+    il = saveData->GetItemList( bodyPtr->base->id );
+    for ( i = 0; i < 40; i++ )
+    {
+        if ( c == il[i].category && n == il[i].id )
+        {
+            return il[i].num;
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -1516,11 +1645,26 @@ ccAI::ConsumeItemList
 #ifdef NON_MATCHING // 00588860 ConsumeItemList__4ccAIFi
 int ccAI::ConsumeItemList( int itemID )
 {
-    ccItemList *il;                          // v0
-    int n;                                   // a0
-    int i;                                   // a2
-    int c;                                   // a1
-    // TODO
+    ccItemList *il;
+    int n = itemID & 0xffff;
+    int c = itemID >> 16;
+    int i;
+
+    il = saveData->GetItemList( bodyPtr->base->id );
+    for ( i = 0; i < 40; i++ )
+    {
+        if ( c == il[i].category && n == il[i].id )
+        {
+            if ( --il[i].num <= 0 )
+            {
+                il[i].id = -1;
+                il[i].category = -1;
+                il[i].num = 0;
+            }
+            return il[i].num;
+        }
+    }
+    return -1;
 }
 #endif
 
