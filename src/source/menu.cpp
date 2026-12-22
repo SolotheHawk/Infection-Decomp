@@ -320,6 +320,27 @@ static inline short *ccGetSkillTable( ccSaveData *save, int sid )
     return save->skillList[sid];
 }
 
+// invented name: an item's name and comment in a message
+static inline void ccSetItemHelp( ccMsgData *m, int ca, int id )
+{
+    if ( ca >= 0 && id >= 0 )
+    {
+        char *str = ccGetItemComment( ca, id );
+
+        m->str[0] = ccGetItemName( ca, id );
+        m->str[1] = ccKanjiStrSeparate( str, 0 );
+        m->str[2] = ccKanjiStrSeparate( str, 1 );
+        m->str[3] = ccKanjiStrSeparate( str, 2 );
+    }
+    else
+    {
+        m->str[0] = 0;
+        m->str[1] = 0;
+        m->str[2] = 0;
+        m->str[3] = 0;
+    }
+}
+
 static inline void ccRestartMsgFade( ccMessage *m )
 {
     m->kanjiAlpha = -32;
@@ -2731,17 +2752,72 @@ void ccMenuCtrl::EquipStatusMenuDisp()
 ccMenuCtrl::PartyMenu
 ================
 */
-#ifdef NON_MATCHING // 0053a370 PartyMenu__10ccMenuCtrlFv
 void ccMenuCtrl::PartyMenu()
 {
-    ccMsgData m;                             // sp+112
-    char *strh;                              // s0
-    int i;                                   // v0
-    int pn;                                  // v0
-    ccMenuList *ml;                          // s5
-    // TODO
+    ccMsgData m;
+    char *strh;
+    int i;
+    int pn;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        if ( game->area )
+        {
+            ml->disp = 4;
+            ccOpenHelp( partyMenuWarn[0], 0 );
+            proccess = 10;
+            break;
+        }
+        if ( ccPartyManager.num < 2 )
+        {
+            reverseHead &= ~1;
+            reverseHead |= 6;
+        }
+        else if ( ccPartyManager.num == 3 )
+        {
+            reverseHead |= 1;
+            reverseHead &= ~6;
+        }
+        ml->disp = 7;
+        ExtractChoices();
+        cmndTargetFix = 1;
+        ccChangeCmndTarget( 0 );
+        proccess++;
+        break;
+    case 1:
+        Select( 0, 0, 1 );
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            ReturnMenu();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            ChangeMenu();
+        }
+        break;
+    case 10:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        break;
+    }
+    if ( proccess < 2 )
+    {
+        strh = partyMenuHelp[ml->select];
+        m.emode = 256;
+        m.str[0] = 0;
+        m.str[1] = ccKanjiStrSeparate( strh, 0 );
+        m.str[2] = ccKanjiStrSeparate( strh, 1 );
+        m.str[3] = ccKanjiStrSeparate( strh, 2 );
+        ccMsg->DispMsg( &m, 0 );
+    }
 }
-#endif
 
 /*
 ================
@@ -4333,21 +4409,89 @@ void ccMenuCtrl::ReplaceItemMenu()
 ccMenuCtrl::ItemStatusMenu
 ================
 */
-#ifdef NON_MATCHING // 00545e70 ItemStatusMenu__10ccMenuCtrlFv
 void ccMenuCtrl::ItemStatusMenu()
 {
-    ccMsgData m;                             // sp+240
-    int i;                                   // v0
-    ccItemList *il;                          // s0
-    int x;                                   // s3
-    // int i;                                   // a2 (listed again: an inner block's local of the same name)
-    ccChar *cmnd;                            // v0
-    int y;                                   // a1
-    ccItemList itlist[40];                   // sp+80
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    ccItemList *il;
+    int x;
+    ccChar *cmnd;
+    int y;
+    ccItemList itlist[40];
+    ccMsgData m;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    y = 0;
+    cmnd = 0;
+    for ( int i = 0; i < 3; i++ )
+    {
+        cmnd = ccGetPartyChar( i );
+        if ( cmnd )
+        {
+            if ( y == temp[0] )
+            {
+                break;
+            }
+            y++;
+        }
+    }
+    switch ( proccess )
+    {
+    case 0:
+        if ( !cmnd )
+        {
+            ReturnMenu();
+        }
+        else
+        {
+            exceptionDisp = 1;
+            bgStatus = 1;
+            ml->pageNum = 5;
+            if ( ml->page >= ml->pageNum )
+            {
+                ml->page = ml->pageNum - 1;
+            }
+            if ( ml->page < 0 )
+            {
+                ml->page = 0;
+            }
+            SetItemList( cmnd->base->id, ml->page, itlist, 1 );
+            proccess++;
+        }
+        break;
+    case 1:
+        x = ml->page;
+        SelectScr( ml->pageNum, 0, 0 );
+        if ( x != ml->page )
+        {
+            kanjiAlpha = -24;
+        }
+        SetItemList( cmnd->base->id, ml->page, itlist, 1 );
+        il = &itlist[ml->select];
+        if ( ( ccSys->pad[0].push & 0x10 ) && il->category >= 0
+             && il->category < 10 )
+        {
+            ccSeOn( 18 );
+            itemNum = ( il->category << 16 ) | il->id;
+            ChangeMenu( 64 );
+        }
+        else
+        {
+            i = ccPushButton();
+            if ( i == saveData->assignPADcancel )
+            {
+                ReturnMenu();
+            }
+            else
+            {
+                m.emode = 256;
+                ccSetItemHelp( &m, il->category, il->id );
+                ccMsg->DispMsg( &m, 0 );
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
