@@ -11,6 +11,28 @@
 
 #include <string.h>
 
+// the width each character of the proportional fonts is short of its cell: the 96 ASCII characters,
+// then the digits and letters of the % codes
+static short englishFontOfsL[128] = {
+    3, 6, 2, 1, 1, 1, 0, 5, 4, 4, 0, 0, 5, 0, 5, 0,
+    0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 1, 0, 1, 0,
+    0, 0, 0, 0, 0, 1, 1, 0, 0, 7, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 5, 0, 4, 4, 0,
+    0, 1, 0, 1, 1, 0, 2, 1, 1, 7, 1, 1, 6, 1, 1, 0,
+    0, 1, 2, 1, 2, 1, 0, 0, 1, 2, 3, 5, 7, 5, 1, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+static short englishFontOfsS[128] = {
+    1, 3, 3, 0, 1, 0, 0, 3, 3, 3, 0, 1, 3, 0, 3, 1,
+    0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 1, 0, 0, 0,
+    0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 3, 0, 3, 1, 0,
+    0, 0, 0, 0, 0, 0, 1, 0, 0, 5, 0, 0, 4, 0, 0, 0,
+    0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 2, 1, 5, 1, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
 static short maskTbl[5] = { 0, 1, 3, 7, 15 };
 static char hexTbl[17] = "0123456789ABCDEF";
 static char fontTempStr[128];
@@ -662,14 +684,164 @@ int ccKanjiStrlen( char *m )
 ccKanjiStrWidth
 ================
 */
-#ifdef NON_MATCHING // 0015f2a0 ccKanjiStrWidth__FPci
+#ifdef NON_MATCHING // 0015f2a0 ccKanjiStrWidth__FPci OPEN: 36 of 368 words, register/schedule: the extended code digit tests are unsigned in retail (sltiu on code & 0xff, the index in the same register), signed here
 int ccKanjiStrWidth( char *m, int kt )
 {
-    unsigned int code;                       // a0
-    char *name;                              // v0
-    // char *name;                              // v0 (listed again: an inner block's local of the same name)
-    int i;                                   // s0
-    // TODO
+    unsigned int code;
+    char *name;
+    int i;
+
+    i = 0;
+    while ( 1 )
+    {
+        if ( *m == 0 )
+        {
+            break;
+        }
+        if ( *m == '#' )
+        {
+            if ( m[1] == '0' )
+            {
+                name = saveData->plName;
+                i += ccKanjiStrWidth( name, kt );
+            }
+            else if ( m[1] == '1' )
+            {
+                name = saveData->plRealName;
+                i += ccKanjiStrWidth( name, kt );
+            }
+            m += 2;
+        }
+        else if ( *m == '%' )
+        {
+            if ( kt == 1 )
+            {
+                i += 8;
+            }
+            else if ( kt == 0 )
+            {
+                if ( m[1] >= '0' && m[1] <= '9' )
+                {
+                    i += 8 - englishFontOfsS[m[1] - '0' + 95];
+                }
+                else if ( m[1] >= 'A' && m[1] <= 'Z' )
+                {
+                    i += 8 - englishFontOfsS[m[1] - 'A' + 105];
+                }
+                else if ( m[1] == '%' )
+                {
+                    i += 8 - englishFontOfsS[m[1] - ' '];
+                }
+                else if ( m[1] == '#' )
+                {
+                    i += 8 - englishFontOfsS[m[1] - ' '];
+                }
+            }
+            else if ( kt == 3 )
+            {
+                i += 12;
+            }
+            else
+            {
+                if ( m[1] >= '0' && m[1] <= '9' )
+                {
+                    i += 12 - englishFontOfsL[m[1] - '0' + 95];
+                }
+                else if ( m[1] >= 'A' && m[1] <= 'Z' )
+                {
+                    i += 12 - englishFontOfsL[m[1] - 'A' + 105];
+                }
+                else if ( m[1] == '%' )
+                {
+                    i += 12 - englishFontOfsL[m[1] - ' '];
+                }
+                else if ( m[1] == '#' )
+                {
+                    i += 12 - englishFontOfsL[m[1] - ' '];
+                }
+            }
+            m += 2;
+        }
+        else if ( (unsigned char)*m >= 32 && (unsigned char)*m < 128 )
+        {
+            if ( kt == 1 )
+            {
+                i += 8;
+            }
+            else if ( kt == 0 )
+            {
+                i += 8 - englishFontOfsS[*m - ' '];
+            }
+            else if ( kt == 3 )
+            {
+                i += 12;
+            }
+            else
+            {
+                i += 12 - englishFontOfsL[*m - ' '];
+            }
+            m++;
+        }
+        else
+        {
+            code = ccGetExtendedCode( (unsigned char)*m << 8 | (unsigned char)m[1] );
+            if ( (unsigned char)( code >> 8 ) == '%' )
+            {
+                if ( kt == 1 )
+                {
+                    i += 8;
+                }
+                else if ( kt == 0 )
+                {
+                    if ( ( code & 0xff ) >= '0' && ( code & 0xff ) <= '9' )
+                    {
+                        i += 8 - englishFontOfsS[( code & 0xff ) - '0' + 95];
+                    }
+                    else if ( m[1] >= 'A' && m[1] <= 'Z' )
+                    {
+                        i += 8 - englishFontOfsS[( code & 0xff ) - 'A' + 105];
+                    }
+                }
+                else if ( kt == 3 )
+                {
+                    i += 12;
+                }
+                else
+                {
+                    if ( ( code & 0xff ) >= '0' && ( code & 0xff ) <= '9' )
+                    {
+                        i += 12 - englishFontOfsL[( code & 0xff ) - '0' + 95];
+                    }
+                    else if ( m[1] >= 'A' && m[1] <= 'Z' )
+                    {
+                        i += 12 - englishFontOfsL[( code & 0xff ) - 'A' + 105];
+                    }
+                }
+                m += 2;
+            }
+            else
+            {
+                if ( kt == 1 )
+                {
+                    i += 8;
+                }
+                else if ( kt == 0 )
+                {
+                    i += 8 - englishFontOfsS['_' - ' '];
+                }
+                else if ( kt == 3 )
+                {
+                    i += 12;
+                }
+                else
+                {
+                    i += 12 - englishFontOfsL['_' - ' '];
+                }
+                m++;
+            }
+        }
+    }
+    return i;
 }
 #endif
 
