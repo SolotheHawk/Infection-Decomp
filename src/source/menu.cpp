@@ -23,6 +23,7 @@
 #include "source/sndlib.h"
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
+#include "system/syshelper.h"
 
 // pad bits (invented names, after the SCE pad's)
 #define PAD_L1      0x0004
@@ -1472,15 +1473,35 @@ void ccMenuCtrl::ThrowItemMenu()
 ccMenuCtrl::ThrowItemMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00531820 ThrowItemMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::ThrowItemMenuDisp()
 {
-    int y;                                   // s0
-    int x;                                   // s1
-    ccMenuList *ml;                          // s0
-    // TODO
+    int y;
+    int x;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    ItemMenuDisp();
+    if ( exceptionDisp == 2 )
+    {
+        x = ml->x * 14 + 87;
+        y = ( ml->select - ml->dy ) * 20 + 112;
+        SetSpriteColor( menuWindowPr, 7 );
+        SetSpriteAlpha( menuWindowPr, alpha );
+        SetSpritePosInt( menuWindowPr, x, y - 16 );
+        menuWindowPr->DispSquareW2( 5, 2, 1, 0 );
+        menuWindowPr->DispSelectCursol( x, y, 8, 0, alpha, 6 );
+        menuKanjiPr->Extract( shopStr );
+        menuKanjiPr->SetClm( 16, 0, 0, 1 );
+        SetSpriteColor( menuKanjiPr, 7 );
+        SetSpriteAlpha( menuKanjiPr, alpha );
+        SetSpritePosInt( menuKanjiPr, x + 14, y );
+        menuKanjiPr->MakePacket( 6, 1 );
+        SetFontColor( font, 22 );
+        SetSpriteAlpha( font, alpha );
+        SetSpritePosInt( font, x + 106, y );
+        font->MakeNum( 0, 2, waitCount );
+    }
 }
-#endif
 
 /*
 ================
@@ -3360,15 +3381,35 @@ void ccMenuCtrl::PresentMenu()
 ccMenuCtrl::PresentMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00555020 PresentMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::PresentMenuDisp()
 {
-    int y;                                   // s0
-    int x;                                   // s1
-    ccMenuList *ml;                          // s0
-    // TODO
+    int y;
+    int x;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    ItemMenuDisp();
+    if ( exceptionDisp == 2 )
+    {
+        x = ml->x * 14 + 87;
+        y = ( ml->select - ml->dy ) * 20 + 112;
+        SetSpriteColor( menuWindowPr, 7 );
+        SetSpriteAlpha( menuWindowPr, alpha );
+        SetSpritePosInt( menuWindowPr, x, y - 16 );
+        menuWindowPr->DispSquareW2( 5, 2, 1, 0 );
+        menuWindowPr->DispSelectCursol( x, y, 8, 0, alpha, 6 );
+        menuKanjiPr->Extract( shopStr );
+        menuKanjiPr->SetClm( 16, 0, 0, 1 );
+        SetSpriteColor( menuKanjiPr, 7 );
+        SetSpriteAlpha( menuKanjiPr, alpha );
+        SetSpritePosInt( menuKanjiPr, x + 14, y );
+        menuKanjiPr->MakePacket( 5, 1 );
+        SetFontColor( font, 22 );
+        SetSpriteAlpha( font, alpha );
+        SetSpritePosInt( font, x + 106, y );
+        font->MakeNum( 0, 2, waitCount );
+    }
 }
-#endif
 
 /*
 ================
