@@ -11,6 +11,7 @@
 #include "source/camera.h"
 #include "system/libccs.h"
 #include "source/calc.h"
+#include "source/common.h"
 #include <math.h>
 
 // the command ccBgmPlay and ccBgmStop leave for the sound thread
@@ -19,6 +20,7 @@ static int bgmWavCmd;
 static void ccSndStreamBGM( int );
 static int calcVel( float *pos, SETBL *se );
 static int calcPan( float *pos );
+static int seHitAttr( int hitAttr );
 
 /*
 ================
@@ -425,36 +427,119 @@ void ccSeOn3D( int code, float *pos )
 ccSeOn3DNote
 ================
 */
-#ifdef NON_MATCHING // 00179f50 ccSeOn3DNote__FiPfc
 void ccSeOn3DNote( int code, float *pos, char note )
 {
-    unsigned short cdeg;                     // s2
-    int panpot;                              // s3
-    int velocity;                            // s1
-    SETBL *se;                               // s0
-    sceMSInHsMsg hsMsg;                      // sp+152
-    // TODO
+    SETBL *se;
+    sceMSInHsMsg hsMsg;
+    int velocity;
+    int panpot;
+    unsigned short cdeg;
+
+    se = &seData[code];
+    if ( note < 0 || note > 127 )
+    {
+        return;
+    }
+    velocity = calcVel( pos, se );
+    if ( velocity > se->velocity )
+    {
+        velocity = se->velocity;
+    }
+    if ( velocity >= 0 )
+    {
+        panpot = calcPan( pos );
+        cdeg = panpot & 0xffff;
+        sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+                        (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 );
+        hsMsg.d[0] = 0xf9;
+        hsMsg.d[1] = 1;
+        hsMsg.d[2] = se->ch;
+        hsMsg.d[3] = panpot >> 16;
+        hsMsg.d[4] = 0;
+        sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+        if ( cdeg > 16384 && cdeg < 0xc000 )
+        {
+            hsMsg.d[0] = 0xf9;
+            hsMsg.d[1] = 2;
+            hsMsg.d[2] = se->ch;
+            hsMsg.d[3] = 120;
+            hsMsg.d[4] = 63;
+            sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+        }
+        hsMsg.d[0] = 0xfd;
+        hsMsg.d[1] = 16;
+        hsMsg.d[2] = se->ch;
+        hsMsg.d[3] = note;
+        hsMsg.d[4] = 0;
+        hsMsg.d[5] = velocity;
+        hsMsg.d[6] = 0;
+        sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+    }
 }
-#endif
 
 /*
 ================
 ccSeOn3DLoop
 ================
 */
-#ifdef NON_MATCHING // 0017a140 ccSeOn3DLoop__FiPf
 int ccSeOn3DLoop( int code, float *pos )
 {
-    int i;                                   // a0
-    int id;                                  // s3
-    unsigned short cdeg;                     // s2
-    int panpot;                              // s4
-    int velocity;                            // s1
-    SETBL *se;                               // s0
-    sceMSInHsMsg hsMsg;                      // sp+152
-    // TODO
+    SETBL *se;
+    sceMSInHsMsg hsMsg;
+    int velocity;
+    int panpot;
+    unsigned short cdeg;
+    int id;
+    int i;
+
+    se = &seData[code];
+    velocity = calcVel( pos, se );
+    if ( velocity == -1 )
+    {
+        return -1;
+    }
+    panpot = calcPan( pos );
+    cdeg = panpot & 0xffff;
+    for ( i = 0; i < 8; i++ )
+    {
+        if ( ccSnd->loopID[i] == -1 )
+        {
+            ccSnd->loopID[i] = i;
+            id = i;
+            break;
+        }
+        if ( i == 7 )
+        {
+            return -1;
+        }
+    }
+    sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+                    (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 );
+    hsMsg.d[0] = 0xf9;
+    hsMsg.d[1] = 1;
+    hsMsg.d[2] = se->ch;
+    hsMsg.d[3] = panpot >> 16;
+    hsMsg.d[4] = 0;
+    sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+    if ( cdeg > 16384 && cdeg < 0xc000 )
+    {
+        hsMsg.d[0] = 0xf9;
+        hsMsg.d[1] = 2;
+        hsMsg.d[2] = se->ch;
+        hsMsg.d[3] = 120;
+        hsMsg.d[4] = 63;
+        sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+    }
+    hsMsg.d[0] = 0xfd;
+    hsMsg.d[1] = 16;
+    hsMsg.d[2] = se->ch;
+    hsMsg.d[3] = se->note;
+    hsMsg.d[4] = id;
+    hsMsg.d[5] = velocity;
+    hsMsg.d[6] = 0;
+    sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+    return id;
 }
-#endif
 
 /*
 ================
@@ -575,33 +660,160 @@ void ccSeOffLoop( int code, int id )
 ccSeOnPCStep
 ================
 */
-#ifdef NON_MATCHING // 0017a6b0 ccSeOnPCStep__FP6ccChar
 void ccSeOnPCStep( ccChar *pc )
 {
-    int hitAttr;                             // v0
-    ccCharBaseParam *bp;                     // v0
-    float pos[4];                            // sp+48
-    char note;                               // v0
-    int name;                                // s0
-    int type;                                // v0
-    int area;                                // v0
-    int code;                                // v0
-    // TODO
+    float pos[4];
+    ccCharBaseParam *bp;
+    int name;
+    int type;
+    int area;
+    int hitAttr;
+    int code;
+    char note;
+
+    hitAttr = pc->hitAttribute;
+    sceVu0CopyVector( pos, pc->pos );
+    bp = pc->GetBaseParam();
+    name = bp->id;
+    code = seHitAttr( hitAttr );
+    if ( code == 202 )
+    {
+        note = 67;
+        ccSeOn3DNote( code, pos, note );
+    }
+    else
+    {
+        switch ( name )
+        {
+        case 0:
+            note = 60;
+            break;
+
+        case 1:
+            note = 62;
+            break;
+
+        case 2:
+        case 8:
+        case 3:
+            note = 58;
+            break;
+
+        case 6:
+            note = 64;
+            break;
+
+        case 10:
+            note = 61;
+            break;
+
+        case 15:
+            note = 63;
+            break;
+
+        default:
+            note = 61;
+            break;
+        }
+        ccSeOn3DNote( code, pos, note );
+    }
 }
-#endif
 
 /*
 ================
 seHitAttr
 ================
 */
-#ifdef NON_MATCHING // 0017a7f0 seHitAttr__Fi
 static int seHitAttr( int hitAttr )
 {
-    int code;                                // v0
-    // TODO
+    int code;
+
+    switch ( hitAttr & 0xf0f0f0 )
+    {
+    case 0xc000:
+        code = 21;
+        break;
+
+    case 0x606060:
+        code = 22;
+        break;
+
+    case 0x505050:
+        code = 23;
+        break;
+
+    case 0x404040:
+        code = 23;
+        break;
+
+    case 0xe0e0e0:
+        code = 28;
+        break;
+
+    case 0xd0d0d0:
+        code = 22;
+        break;
+
+    case 0xc0c0c0:
+        code = 28;
+        break;
+
+    case 0x70c0e0:
+        code = 25;
+        break;
+
+    case 0x60b0d0:
+        code = 26;
+        break;
+
+    case 0x4080:
+    case 0x6040:
+    case 0x5030:
+        code = 24;
+        break;
+
+    case 0x3060:
+        code = 24;
+        break;
+
+    case 0x2040:
+        code = 24;
+        break;
+
+    case 0x90b0c0:
+        code = 27;
+        break;
+
+    case 0x20f0:
+        code = 24;
+        break;
+
+    case 0x405060:
+        code = 24;
+        break;
+
+    case 0x304050:
+        code = 24;
+        break;
+
+    case 0xc0d000:
+        code = 55;
+        break;
+
+    case 0xb06010:
+        code = 49;
+        break;
+
+    case 0x8080f0:
+        code = 50;
+        break;
+
+    default:
+        code = 202;
+        break;
+    }
+    return code;
 }
-#endif
 
 /*
 ================
