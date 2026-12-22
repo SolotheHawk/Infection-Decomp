@@ -2180,23 +2180,26 @@ ccAI::ConsumeItemList
 int ccAI::ConsumeItemList( int itemID )
 {
     ccItemList *il;
-    int n = itemID & 0xffff;
-    int c = itemID >> 16;
+    int n;
     int i;
+    int c;
 
+    n = itemID & 0xffff;
+    c = itemID >> 16;
     il = saveData->GetItemList( bodyPtr->base->id );
     for ( i = 0; i < 40; i++ )
     {
-        if ( c == il[i].category && n == il[i].id )
+        if ( c != il[i].category || n != il[i].id )
         {
-            if ( --il[i].num <= 0 )
-            {
-                il[i].id = -1;
-                il[i].category = -1;
-                il[i].num = 0;
-            }
-            return il[i].num;
+            continue;
         }
+        if ( --il[i].num <= 0 )
+        {
+            il[i].id = -1;
+            il[i].category = -1;
+            il[i].num = 0;
+        }
+        return il[i].num;
     }
     return -1;
 }
@@ -2494,7 +2497,7 @@ int ccAI::UseItem( int iid, ccChar *target )
     ccSpcChar *bp;
     int result = 0;
     int c;
-    int i;
+    int i = 0; // the debug info records it; nothing reads it
 
     bp = (ccSpcChar *)bodyPtr;
     cp = &bp->condition;
@@ -2502,7 +2505,7 @@ int ccAI::UseItem( int iid, ccChar *target )
     {
         c = iid >> 16;
         if ( IsUsableItemCode( iid ) && CheckItemList( iid ) && ccCheckTarget( target ) &&
-             ( target->condition.dead < 2 || ( target->condition.dead && ccGetItemParam( iid )->skillID == 180 ) ) )
+             ( target->condition.dead <= 1 || ( target->condition.dead && ccGetItemParam( iid )->skillID == 180 ) ) )
         {
             ccUseItemRequest( bodyPtr, target, iid, 0 );
             ConsumeItemList( iid );
@@ -2538,7 +2541,7 @@ int ccAI::UseItem( int iid, ccChar *target )
                 result = 1;
                 break;
             }
-            return result;
+            goto done;
         }
     }
     if ( chatCmd != -1 )
@@ -2552,6 +2555,7 @@ int ccAI::UseItem( int iid, ccChar *target )
     {
         bp->targetChar = 0;
     }
+done:
     return result;
 }
 #endif
