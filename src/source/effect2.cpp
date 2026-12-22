@@ -520,7 +520,7 @@ int ccAnimateObject::AnimatePos()
 ccFallElement::ccFallElement
 ================
 */
-#ifdef NON_MATCHING // 004e9610 __ct__13ccFallElementFP7ccSkillii
+#ifdef NON_MATCHING // 004e9610 __ct__13ccFallElementFP7ccSkillii OPEN: 4 of 707 words, schedule: at the start of case 3 retail loads this before zeroing rad
 ccFallElement::ccFallElement( ccSkill *skillPtr, int atr, int level )
 {
     float tpos[4];
@@ -1234,7 +1234,6 @@ ccConvergenceElement::ccConvergenceElement( ccSkill *skillPtr, int attr, int lev
             elm->m_fadeAccel = 0.01f;
             elm->SetScaleAnm( 0.0f, 2.5f, 30.0f );
             elm->m_scaleAccel[0] = elm->m_scaleAccel[1] = elm->m_scaleAccel[2] = 0.01f;
-            ccVu0ClearVector( elm->m_speed );
             elm->SetPosAnm( sp, ep, 5.0f );
             sceVu0Normalize( v0, elm->m_speed );
             sceVu0ScaleVector( v0, v0, 5.0f );
@@ -1266,7 +1265,7 @@ ccConvergenceElement::~ccConvergenceElement()
 ccConvergenceElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004ebc70 Main__20ccConvergenceElementFv
+#ifdef NON_MATCHING // 004ebc70 Main__20ccConvergenceElementFv OPEN: 142 of 758 words, register: i, elm and allEnd take s2, s1, s1/s3 where retail has s1, s3, s2
 void ccConvergenceElement::Main()
 {
     ELEMENT_T *elements;
@@ -1280,6 +1279,7 @@ void ccConvergenceElement::Main()
     float pos[4];
     float posP[4];
     int allEnd;
+    float dirc[4];
     int elmNum;
     int generateSEOne;
 
@@ -1390,12 +1390,16 @@ void ccConvergenceElement::Main()
         break;
     }
     case 4:
-        allEnd = 1;
+    {
+        int allClash;
+
+        allClash = 1;
         switch ( m_proccess )
         {
         case 0:
         {
             float v[4];
+            int allCrash = 0; // the debug info records it; nothing reads it
             int i;
 
             for ( i = 0; i < elmNum; i++ )
@@ -1441,7 +1445,7 @@ void ccConvergenceElement::Main()
                                 elements[i].status++;
                             }
                         }
-                        allEnd = 0;
+                        allClash = 0;
                         break;
                     case 1:
                         if ( elements[i].life-- < 0 || elm->AnimatePos() )
@@ -1452,7 +1456,7 @@ void ccConvergenceElement::Main()
                             elm->SetSpeedAnm( elm->m_speed, v, 15.0f );
                             elements[i].life = 15;
                         }
-                        allEnd = 0;
+                        allClash = 0;
                         break;
                     case 2:
                         if ( elements[i].life-- < 0 || elm->AnimatePos() )
@@ -1462,8 +1466,8 @@ void ccConvergenceElement::Main()
                             ringTex = -1;
                             switch ( m_attr & 0xfc )
                             {
-                            case 8:
                             case 0x40:
+                            case 8:
                                 ringTex = 161;
                                 break;
                             case 0x10:
@@ -1481,8 +1485,6 @@ void ccConvergenceElement::Main()
                             }
                             if ( ringTex != -1 )
                             {
-                                float dirc[4];
-
                                 ccVu0ClearVector( dirc );
                                 dirc[1] = ccRandF( PI );
                                 dirc[2] = ccRandF( PI );
@@ -1496,12 +1498,12 @@ void ccConvergenceElement::Main()
                                 cameraShake( 2, 2, 20, 2 );
                             }
                         }
-                        allEnd = 0;
+                        allClash = 0;
                         break;
                     }
                 }
             }
-            if ( allEnd )
+            if ( allClash )
             {
                 m_proccess++;
             }
@@ -1510,8 +1512,10 @@ void ccConvergenceElement::Main()
         case 1:
         {
             float p[4];
+            ELEMENT_T *elements;
             int i;
 
+            elements = m_elements;
             for ( i = 0; i < elmNum; i++ )
             {
                 elements[i].elm->Main();
@@ -1537,6 +1541,7 @@ void ccConvergenceElement::Main()
         }
         }
         break;
+    }
     }
 }
 #endif

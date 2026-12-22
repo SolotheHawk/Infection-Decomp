@@ -82,6 +82,7 @@ public:
     // inlines them: the convergence element's moves)
     void SetPosAnm( float *sp, float *ep, float time )
     {
+        ccVu0ClearVector( m_speed );
         sceVu0SubVector( m_speed, ep, sp );
         sceVu0ScaleVector( m_speed, m_speed, 1.0f / time );
         sceVu0CopyVector( m_sp, sp );
@@ -90,6 +91,7 @@ public:
     }
     void SetSpeedAnm( float *ss, float *es, float time )
     {
+        ccVu0ClearVector( m_accel );
         sceVu0SubVector( m_accel, es, ss );
         sceVu0ScaleVector( m_accel, m_accel, 1.0f / time );
         sceVu0CopyVector( m_startSpeed, ss );
