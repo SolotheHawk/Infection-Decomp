@@ -695,7 +695,6 @@ void MailList_control::WriteMail( int pos, ccMailData *mail )
 MailList_control::WriteTitle
 ================
 */
-#ifdef NON_MATCHING // 0040a3f0 WriteTitle__16MailList_controlFi OPEN: 434 of 435 words, size/frame: retail keeps &maillist.data_ in a register across the loop; exact with vector begin()/end() through a reference to data_ (mslvector.h)
 void MailList_control::WriteTitle( int breakRemit )
 {
     int counter = 0;
@@ -797,7 +796,6 @@ void MailList_control::WriteTitle( int breakRemit )
     }
     TimeAlphaCurDraw( 0, csr * 17 + 53, 0, 0 );
 }
-#endif
 
 /*
 ================

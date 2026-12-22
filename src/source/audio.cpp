@@ -621,7 +621,6 @@ void Audio_control::Wavelist()
 Audio_control::ChangeWeve
 ================
 */
-#ifdef NON_MATCHING // 004072c0 ChangeWeve__13Audio_controlFv OPEN: 4 of 108 words, register: exact with WaveList[listNO] (a vector operator[] returning a reference, not in mslvector.h)
 void Audio_control::ChangeWeve()
 {
     int NO;
@@ -643,7 +642,7 @@ void Audio_control::ChangeWeve()
         && dtMenu->openReqNum < 0 )
     {
         ccSeOn( 4 );
-        NO = ( *( WaveList.begin() + listNO ) )->NO;
+        NO = WaveList[listNO]->NO;
         if ( NO != NowNum && loadFlag != 1 )
         {
             bgmLoad = ccStartThread( BgmRead, 16, 0x800 );
@@ -662,7 +661,6 @@ void Audio_control::ChangeWeve()
         ccSeOn( 7 );
     }
 }
-#endif
 
 /*
 ================
@@ -794,7 +792,6 @@ void Audio_control::SetLength( int MinMax, int Number )
 Audio_control::WriteStrList
 ================
 */
-#ifdef NON_MATCHING // 00407860 WriteStrList__13Audio_controlFii OPEN: 332 of 337 words, size/frame: exact with vector begin() and end() reading data_ through a reference accessor (mslvector.h)
 void Audio_control::WriteStrList( int listNO, int MinMax )
 {
     int n = 0;
@@ -863,7 +860,6 @@ void Audio_control::WriteStrList( int listNO, int MinMax )
     }
     TimeAlphaCurDraw( 20, csr + 1, 0 );
 }
-#endif
 
 /*
 ================

@@ -26,6 +26,7 @@ public:
     ~__vector_pod() { if ( data_ ) { operator delete( data_ ); } }
     unsigned int &at( unsigned int n );
     unsigned int *insert( unsigned int *pos, unsigned int n, const unsigned int &x );
+    unsigned int *&data() { return data_; }
 
     int capacity_;                               // 0x00
     unsigned int size_;                          // 0x04
@@ -46,8 +47,9 @@ public:
     ~vector() { }
     unsigned int size() { return size_; }
     T *at( unsigned int n ) { return (T *)__vector_pod<unsigned int, allocator<unsigned int> >::at( n ); }
-    T **begin() { return (T **)data_; }
-    T **end() { return (T **)( data_ + size_ ); }
+    T **begin() { return (T **)data(); }
+    T **end() { return (T **)( data() + size_ ); }
+    T *&operator[]( unsigned int n ) { return (T *&)data()[n]; }
     void push_back( T *const &x )
     {
         insert( data_ + size_, 1, (const unsigned int &)x );
