@@ -19,6 +19,25 @@ class ccTexChunk;
 class ccLayer;
 class ccDrawPacket;
 
+// converts a float to an int toward zero with VU0's vftoi0 (invented name: the engine's own macro isn't recorded).
+// Retail has `qmtc2; vftoi0.x $vf1x,$vf1x; qmfc2; dsll32; dsra32` at 9 sites (ccRasterNoize's setters,
+// ccMorpher::Modify and ccEff::Draw); a C cast of a float emits cvt.w.s, never a VU0 move
+// RULE-EXCEPTION: R18, an original asm helper: VU0 moves, a VU0 conversion and the word taken from its quadword
+// (AGENTS.md, R18 ruling). volatile: ccRasterNoize::SetNoize keeps the sign extension ahead of the next loop's
+// initialization, which the scheduler hoists past a plain asm
+#define ccVu0FtoI0Int( d, f ) \
+    asm __volatile__( "qmtc2 %1, $vf1 \n vftoi0.x $vf1x, $vf1x \n qmfc2 %0, $vf1 \n dsll32 %0, %0, 0 \n dsra32 %0, %0, 0" \
+         : "=r"( d ) : "r"( f ) )
+
+// invented name: the conversion as a value (retail records no local for it)
+static inline int ccFtoI0( float f )
+{
+    int d;
+
+    ccVu0FtoI0Int( d, f );
+    return d;
+}
+
 class ccDLSortNode
 {   // size 0x14
 public:
