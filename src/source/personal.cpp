@@ -3063,9 +3063,19 @@ ccAI::ChatMessageGratsLevelUp
 #ifdef NON_MATCHING // 00592750 ChatMessageGratsLevelUp__4ccAIFP6ccChar
 void ccAI::ChatMessageGratsLevelUp( ccChar *tp )
 {
-    float r[4];                              // sp+64
-    ccSpcChar *bp;                           // v0
-    // TODO
+    float r[4];
+    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+
+    if ( bp->partyFlag == 1 )
+    {
+        ChatMessage( gratsLevelUpMessages[MessageIndex()], tp->base->name, 0, 0 );
+        if ( bp->CheckAction( 1 ) )
+        {
+            sceVu0CopyVector( r, bp->dirc );
+            r[2] = DirectionOfTarget( tp );
+            sceVu0CopyVector( bp->dirc, r );
+        }
+    }
 }
 #endif
 
@@ -3077,11 +3087,11 @@ ccAI::ChatMessageWalkingTalk
 #ifdef NON_MATCHING // 00592900 ChatMessageWalkingTalk__4ccAIFv
 void ccAI::ChatMessageWalkingTalk()
 {
-    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
-    int pn;
-    int mn;
-    int tt;
     int i = 0;
+    int tt;
+    int mn;
+    int pn;
+    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
 
     if ( bp->partyFlag == 1 )
     {
@@ -3093,19 +3103,18 @@ void ccAI::ChatMessageWalkingTalk()
         }
         else
         {
-            while ( 1 )
+            do
             {
                 tt = ( rand() >> 3 ) % pn;
                 if ( ++i >= 5 )
                 {
-                    tt = 0;
-                    break;
+                    goto first;
                 }
-                if ( tt != mn )
-                {
-                    break;
-                }
-            }
+            } while ( tt == mn );
+            goto talk;
+        first:
+            tt = 0;
+        talk:;
         }
         ChatMessage( walkingTalkMessages[MessageIndex()][( rand() >> 3 ) % 3], getPartyMenberChar( tt )->base->name, 0, 0 );
     }
