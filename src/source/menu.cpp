@@ -22,6 +22,7 @@
 #include "source/world_man.h"
 #include "source/sndlib.h"
 #include "source/gamectrl.h"
+#include "source/menumsg.h"
 
 static ccFileList flGtHackMenu = { 5, "XDHHACK.CCS" };
 static ccFileList flContMenu = { 5, "XCONTROL.CCS" };
@@ -1728,10 +1729,72 @@ ccMenuCtrl::VibrationMenu
 #ifdef NON_MATCHING // 0053ea80 VibrationMenu__10ccMenuCtrlFv
 void ccMenuCtrl::VibrationMenu()
 {
-    int i;                                   // v0
-    char *str;                               // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    char *str;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        menuKanji->Extract( dialogOnOff );
+        ml->select = saveData->vibration ? 0 : 1;
+        ml->x = 6;
+        ml->y = 2;
+        if ( saveData->vibration )
+        {
+            str = ccKanjiStrSeparate( vibrationMenuInfo[0], 0 );
+        }
+        else
+        {
+            str = ccKanjiStrSeparate( vibrationMenuInfo[1], 0 );
+        }
+        ccMsg->OpenInfo( str, 0, 0, 0, -1, -1 );
+        exceptionDisp = 1;
+        proccess++;
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            ccSeOn( 19 );
+            i = saveData->assignPADcancel;
+        }
+        else if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            ccSeOn( 18 );
+            i = saveData->assignPADok;
+        }
+        else
+        {
+            i = 0;
+        }
+        if ( i == saveData->assignPADcancel )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            if ( ml->select == 0 )
+            {
+                saveData->vibration = 1;
+                ccPad::actuaterSw = 1;
+                ccSys->pad[0].SetActuater( 1, 160, 200 );
+                str = ccKanjiStrSeparate( vibrationMenuInfo[0], 0 );
+            }
+            else
+            {
+                saveData->vibration = 0;
+                ccPad::actuaterSw = 0;
+                str = ccKanjiStrSeparate( vibrationMenuInfo[1], 0 );
+            }
+            ccMsg->ChangeInfo( str, 0, 0, 0, -1, -1 );
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+        }
+        break;
+    }
 }
 #endif
 
