@@ -93,7 +93,81 @@ ccAI::ccAI
 #ifdef NON_MATCHING // 0057c5f0 __ct__4ccAIFi
 ccAI::ccAI( int spcID )
 {
-    // TODO
+    manualSW = 0;
+    followSW = 0;
+    targetFlag = 0;
+    talkFlag = 0;
+    runFlag = 0;
+    battleFlag = 0;
+    remoteFlag = 0;
+    goBackFlag = 0;
+    inviteFlag = 0;
+    firstTime = 0;
+    selfFlag = 0;
+    chatCmdFlag = 0;
+    strategy = strategyCMD = partyStrategy;
+    skillMask = 0;
+    chatRequest = 0;
+    mode = 0;
+    modeOld = 0;
+    count = rand() >> 3;
+    bodyPtr = 0;
+    targetPtr = 0;
+    targetPtrCCmd = 0;
+    chatText[0] = 0;
+    remoteCmd = 0;
+    chatCmd = -1;
+    chatCmdNew = -1;
+    chatCmdSkill = 0;
+    arrivalChatCnt = -1;
+    chatRequest = 0;
+    chatCmdTime = 0;
+    atkDellay = 0;
+    actType = 95;
+    actTime = 0;
+    actStep = 0;
+    actCnt = 0;
+    atkMsgCnt = ( rand() >> 3 ) & 7;
+    dmgMsgCnt = ~atkMsgCnt & 7;
+    actDummy = 0;
+    actSkill = 1;
+    lastMarker = 0;
+    noMoveCnt = 0;
+    gDeg = 0;
+    gRotSp = 64;
+    attackCycle = 0;
+    atkTargetCnt = 0;
+    detourCnt = 0;
+    Imprint( spcID );
+    navi.finishFlag = 1;
+    sysMsg.id = -1;
+    switch ( game->area )
+    {
+    case 2:
+        if ( worldman->GetFieldType() != 4 || game->dungeon != 0 )
+        {
+            break;
+        }
+    case 1:
+        if ( game->areaPrev == 0 )
+        {
+            if ( ccCheckGtHack() )
+            {
+                arrivalChatCnt = -1;
+            }
+            else
+            {
+                arrivalChatCnt = 150;
+            }
+        }
+        break;
+    case 0:
+        arrivalChatCnt = 150;
+        break;
+    default:
+        arrivalChatCnt = -1;
+        break;
+    }
 }
 #endif
 
@@ -117,10 +191,103 @@ ccAI::Brains
 #ifdef NON_MATCHING // 0057ca00 Brains__4ccAIFv
 int ccAI::Brains()
 {
-    float dirc[4];                           // sp+64
-    ccSpcChar *bp;                           // v0
-    int result;                              // s0
-    // TODO
+    int result;
+    ccSpcChar *bp;
+    float dirc[4];
+
+    if ( !mode )
+    {
+        return -1;
+    }
+    bp = (ccSpcChar *)bodyPtr;
+    if ( !bp )
+    {
+        return -1;
+    }
+    if ( (unsigned short)bp->base->type != 1 )
+    {
+        distPl = DistanceToTarget( getPartyMenberChar( 0 ) );
+        if ( targetPtr )
+        {
+            dircTg = DirectionOfTarget( targetPtr );
+        }
+    }
+    if ( talkFlag )
+    {
+        sceVu0CopyVector( dirc, bp->dirc );
+        ccSetDirc( &dirc[2], DEG2RAD( gDeg ), 64 );
+        sceVu0CopyVector( bp->dirc, dirc );
+        return 0;
+    }
+    if ( sysMsg.id == -1 )
+    {
+        SysMsgEntry();
+    }
+    else
+    {
+        ReadSysMsg();
+    }
+    levelCheck();
+    if ( bp->partyFlag == 1 )
+    {
+        ChatCommand();
+    }
+    else
+    {
+        skillMask = 3;
+    }
+    if ( !bp->condition.dead )
+    {
+        if ( mode == 6 )
+        {
+            ChangeMode( 1, 0 );
+        }
+    }
+    else if ( ( bp->condition.dead == 4 || bp->condition.dead == 5 ) && bp->ghostFlag )
+    {
+        if ( mode != 6 )
+        {
+            ChangeMode( 6, 0 );
+        }
+    }
+    else
+    {
+        goto done;
+    }
+    if ( manualSW )
+    {
+        result = ManualControl();
+    }
+    else
+    {
+        switch ( game->area )
+        {
+        case 2:
+            result = ActInDungeon();
+            break;
+        case 1:
+            result = ActInField();
+            break;
+        case 0:
+            if ( game->field == 13 )
+            {
+                result = ActInField();
+            }
+            else
+            {
+                result = ActInTown();
+            }
+            break;
+        }
+    }
+done:
+    ChatMessageSender();
+    count++;
+    if ( detourCnt > 0 )
+    {
+        detourCnt--;
+    }
+    return result;
 }
 #endif
 
@@ -1017,8 +1184,98 @@ ccAI::RequestChatCmd
 #ifdef NON_MATCHING // 00583440 RequestChatCmd__4ccAIFiP6ccChari
 void ccAI::RequestChatCmd( int cmd, ccChar *tp, int skillID )
 {
-    ccCondition *cp;                         // v0
-    // TODO
+    ccCondition *cp;
+
+    cp = &bodyPtr->condition;
+    if ( bodyPtr->condition.paralysis || cp->sleep || cp->confusion || cp->charm )
+    {
+        ChatMessageConditionMinus();
+        return;
+    }
+    switch ( cmd )
+    {
+    case 7:
+        strategyCMD = 0;
+    case 1:
+        ChangeStrategy( 0 );
+        skillMask = 0;
+        break;
+    case 8:
+        strategyCMD = 1;
+    case 2:
+        ChangeStrategy( 1 );
+        skillMask = 0;
+        break;
+    case 9:
+        strategyCMD = 2;
+    case 3:
+        ChangeStrategy( 2 );
+        skillMask = 0;
+        break;
+    case 10:
+        strategyCMD = 3;
+    case 4:
+        ChangeStrategy( 3 );
+        skillMask = 4;
+        selfFlag = 1;
+        break;
+    case 0:
+        if ( strategyCMD == 2 || strategyCMD == 0 || strategyCMD == 3 )
+        {
+            ChangeStrategyCMD( 0 );
+        }
+        skillMask = 3;
+        break;
+    case 13:
+        if ( strategyCMD == 2 || strategyCMD == 0 || strategyCMD == 3 )
+        {
+            ChangeStrategyCMD( 0 );
+        }
+        skillMask = 1;
+        break;
+    case 14:
+        if ( strategyCMD == 2 || strategyCMD == 0 || strategyCMD == 3 )
+        {
+            ChangeStrategyCMD( 0 );
+        }
+        skillMask = 2;
+        break;
+    case 15:
+        skillMask = 0;
+        break;
+    case 16:
+        skillMask = 4;
+        selfFlag = 0;
+        break;
+    case 17:
+        skillMask = 8;
+        break;
+    case 18:
+        skillMask = 16;
+        selfFlag = 0;
+        break;
+    case 11:
+        ChangeStrategy( 4 );
+        if ( ( (ccSpcParam *)bodyPtr->personality )->job == 5 )
+        {
+            skillMask = 3;
+        }
+        break;
+    case 6:
+        ChangeStrategy( 0 );
+        skillMask = 0;
+        break;
+    case 5:
+    case 12:
+    case 19:
+        break;
+    default:
+        break;
+    }
+    chatCmdNew = cmd;
+    chatCmdSkill = skillID;
+    targetPtrCCmd = tp;
+    chatCmdFlag = -2;
 }
 #endif
 
