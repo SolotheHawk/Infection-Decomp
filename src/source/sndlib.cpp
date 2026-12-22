@@ -1545,18 +1545,74 @@ void ccSndStreamSE( ccAnmNote *note )
     }
 }
 
+// invented names: retail reads the fade time, level and sequence out of the
+// stream entry before it tests the sequence, as arguments of inline calls
+static inline void ccSqFadeIn( int sqId, unsigned short per, int t )
+{
+    if ( sqId < 3 )
+    {
+        ccSqPlayVol( sqId, 0 );
+        ccSqFade( sqId, per, t, 1 );
+    }
+}
+
+static inline void ccSqCrossFade( int outId, int inId, int t )
+{
+    ccSqFade( outId, 0, t, 3 );
+    ccSqFadeIn( inId, 256, t );
+}
+
 /*
 ================
 ccSndStreamBGM
 ================
 */
-#ifdef NON_MATCHING // 0017cb20 ccSndStreamBGM__Fi
-static void ccSndStreamBGM( int  )
+static void ccSndStreamBGM( int param )
 {
-    CCSND_STR_BGM *bgm;                      // s1
-    // TODO
+    CCSND_STR_BGM *bgm;
+
+    bgm = ccSnd->strsndtbl.strbgm;
+    if ( bgm->bgm1 < 0 )
+    {
+        if ( bgm->param != 5 )
+        {
+            ccSnd->strsndtbl.strbgm++;
+            return;
+        }
+        return;
+    }
+    switch ( bgm->param )
+    {
+    case 0:
+        ccSqPlay( bgm->bgm1 );
+        break;
+
+    case 1:
+        ccSqStop( bgm->bgm1 );
+        if ( bgm->vol1 != -1 )
+        {
+            ccPortVolSet( bgm->bgm1 + 1, bgm->vol1 );
+        }
+        if ( bgm->bgm2 != -1 )
+        {
+            ccSqStop( bgm->bgm2 );
+        }
+        break;
+
+    case 2:
+        ccSqFadeIn( bgm->bgm1, bgm->vol1, bgm->fadeTime );
+        break;
+
+    case 3:
+        ccSqFade( bgm->bgm1, bgm->vol1, bgm->fadeTime, 3 );
+        break;
+
+    case 4:
+        ccSqCrossFade( bgm->bgm1, bgm->bgm2, bgm->fadeTime );
+        break;
+    }
+    ccSnd->strsndtbl.strbgm++;
 }
-#endif
 
 /*
 ================
