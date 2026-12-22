@@ -7090,12 +7090,13 @@ void ccBubbleElement::Draw()
 ccFallElementGenerate
 ================
 */
-#ifdef NON_MATCHING // 004fef30 ccFallElementGenerate__FP7ccSkillii
 ccEffectElement *ccFallElementGenerate( ccSkill *skillPtr, int atr, int level )
 {
     ccEffectElement *eff;
 
-    if ( ( atr & 0xfc ) == 0x40 )
+    // 0xfcu: retail masks atr again for the constructor below, which the signed
+    // mask would share with this test
+    if ( ( atr & 0xfcu ) == 0x40 )
     {
         eff = new ccThunderFallElement( skillPtr, level );
     }
@@ -7110,7 +7111,6 @@ ccEffectElement *ccFallElementGenerate( ccSkill *skillPtr, int atr, int level )
     }
     return eff;
 }
-#endif
 
 /*
 ================
