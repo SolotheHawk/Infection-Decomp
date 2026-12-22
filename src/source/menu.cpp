@@ -136,6 +136,12 @@ static inline void ccSetGold( ccChar *c, int gold )
     c->base->gold = gold;
 }
 
+// invented name: the list's menu to go back to
+static inline int ccGetPrevMenu( ccMenuList *ml )
+{
+    return ml->prev;
+}
+
 static inline void ccSetItemData( ccItemList *il, int id, int category, int num )
 {
     il->category = category;
@@ -7757,16 +7763,246 @@ void ccMenuCtrl::BreederMenu()
 ccMenuCtrl::GetItemMenu
 ================
 */
-#ifdef NON_MATCHING // 00544020 GetItemMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 00544020 GetItemMenu__10ccMenuCtrlFv OPEN: 2 of 759 words, register/schedule: the important item's address lands in v1
 void ccMenuCtrl::GetItemMenu()
 {
-    int num;                                 // v0
-    char *imp;                               // v0
-    char str[2][51];                         // sp+48
-    ccItemList *il;                          // v0
-    ccMenuList *mlPrev;                      // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int num;
+    char *imp;
+    char str[2][51];
+    ccItemList *il;
+    ccMenuList *mlPrev;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    int prev = ccGetPrevMenu( ml );
+    switch ( proccess )
+    {
+    case 0:
+        ml->disp = 4;
+        menuStatus = 0;
+        strcpy( str[0], ccKanjiStrSeparate( getItemMenuStr, 0 ) );
+        strcat( str[0], "#G" );
+        strcat( str[0], ccGetItemName( itemNum >> 16, itemNum & 0xffff ) );
+        strcat( str[0], "#W!" );
+        if ( ( itemNum >> 16 ) != 15 )
+        {
+            ccOpenHelp( str[0], 0 );
+        }
+        else
+        {
+            ccOpenHelp( str[0], ccKanjiStrSeparate( getItemMenuStr, 8 ) );
+        }
+        ccSeOn( 74 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        if ( waitCount++ > 5 )
+        {
+            proccess++;
+        }
+        break;
+    case 2:
+        if ( ccMsg->Check( 0 ) )
+        {
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 3:
+        if ( ( itemNum >> 16 ) == 15 )
+        {
+            imp = saveData->impItemList;
+            imp += itemNum & 0xffff;
+            if ( *imp >= 99 )
+            {
+                proccess = 10;
+                break;
+            }
+        }
+        else
+        {
+            num = saveData->GetItemNum( 0, itemNum >> 16, itemNum & 0xffff );
+            if ( num >= 99 )
+            {
+                proccess = 10;
+                break;
+            }
+            if ( num <= 0 && saveData->GetItemSlot( 0 ) < 0 )
+            {
+                proccess = 20;
+                break;
+            }
+        }
+        saveData->AddItem( 0, itemNum >> 16, itemNum & 0xffff, 1 );
+        ccMsg->Close();
+        waitCount = 0;
+        proccess++;
+        break;
+    case 4:
+        if ( prev == 67 )
+        {
+            if ( waitCount++ > 6 )
+            {
+                ReturnMenu();
+            }
+        }
+        else
+        {
+            CloseMenu();
+            if ( ml->prev == 84 )
+            {
+                panelStatus = 3;
+            }
+            if ( ml->prev == -1 )
+            {
+                panelStatus = 3;
+            }
+            if ( forbid )
+            {
+                panelStatus = 3;
+            }
+        }
+        break;
+    case 10:
+        strcpy( str[0], ccKanjiStrSeparate( getItemMenuStr, 1 ) );
+        strcat( str[0], "#G" );
+        strcat( str[0], ccGetItemName( itemNum >> 16, itemNum & 0xffff ) );
+        strcat( str[0], "#W." );
+        ccChangeHelp( str[0], 0 );
+        waitCount = 0;
+        menuWindow->InitCursol( 0 );
+        menuWindowPr->InitCursol( 0 );
+        proccess++;
+        break;
+    case 11:
+        if ( waitCount++ > 5 )
+        {
+            proccess++;
+        }
+        break;
+    case 12:
+        if ( ccMsg->Check( 0 ) )
+        {
+            strcpy( str[0], ccKanjiStrSeparate( getItemMenuStr, 4 ) );
+            strcat( str[0], "#G" );
+            strcat( str[0], ccGetItemName( itemNum >> 16, itemNum & 0xffff ) );
+            strcat( str[0], "#W." );
+            ccChangeHelp( str[0], 0 );
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 13:
+        if ( waitCount++ > 5 )
+        {
+            proccess++;
+        }
+        break;
+    case 14:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 15:
+        if ( prev == 67 )
+        {
+            if ( waitCount++ > 6 )
+            {
+                ReturnMenu();
+            }
+        }
+        else
+        {
+            CloseMenu();
+            if ( ml->prev == -1 )
+            {
+                panelStatus = 3;
+            }
+            if ( forbid )
+            {
+                panelStatus = 3;
+            }
+        }
+        break;
+    case 20:
+        menuStatus = 1;
+        ml->disp = 11;
+        ml->select = 0;
+        ExtractKanji( dialogDefault );
+        ccChangeHelp( ccKanjiStrSeparate( getItemMenuStr, 2 ),
+                      ccKanjiStrSeparate( getItemMenuStr, 3 ) );
+        menuWindow->InitCursol( 0 );
+        menuWindowPr->InitCursol( 0 );
+        proccess++;
+        break;
+    case 21:
+        Select( 0, 0, 0 );
+        if ( ccPushOK() )
+        {
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            menuStatus = 3;
+            if ( ml->select == 1 )
+            {
+                proccess++;
+            }
+            else
+            {
+                ccMsg->Close();
+                trapNum = itemNum;
+                ChangeMenu( 30 );
+            }
+        }
+        break;
+    case 22:
+        strcpy( str[0], ccKanjiStrSeparate( getItemMenuStr, 4 ) );
+        strcat( str[0], "#G" );
+        strcat( str[0], ccGetItemName( itemNum >> 16, itemNum & 0xffff ) );
+        strcat( str[0], "#W." );
+        ccChangeHelp( str[0], 0 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 23:
+        if ( waitCount++ > 5 )
+        {
+            proccess++;
+        }
+        break;
+    case 24:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 25:
+        if ( prev == 67 )
+        {
+            if ( waitCount++ > 6 )
+            {
+                ReturnMenu();
+            }
+        }
+        else
+        {
+            CloseMenu();
+            if ( ml->prev == -1 )
+            {
+                panelStatus = 3;
+            }
+            if ( forbid )
+            {
+                panelStatus = 3;
+            }
+        }
+        break;
+    }
 }
 #endif
 
