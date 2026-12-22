@@ -176,6 +176,21 @@ static inline int *ccGetFieldList( int **tbl, int server )
     return tbl[server * 6 + attr];
 }
 
+// invented name: stores the screen position (the arguments are computed
+// before saveData is read)
+static inline void ccSetScreenPos( ccSaveData *save, int x, int y )
+{
+    save->screenX = x;
+    save->screenY = y;
+}
+
+// invented name: a party member by slot (party.cpp's getPartyMenberChar is a
+// call)
+static inline ccChar *ccGetPartyChar( int n )
+{
+    return ccPartyManager.memberChar[n];
+}
+
 static inline void ccRestartMsgFade( ccMessage *m )
 {
     m->kanjiAlpha = -32;
@@ -2643,14 +2658,44 @@ void ccMenuCtrl::VibrationMenuDisp()
 ccMenuCtrl::ScreenMenu
 ================
 */
-#ifdef NON_MATCHING // 0053f060 ScreenMenu__10ccMenuCtrlFv
 void ccMenuCtrl::ScreenMenu()
 {
-    int i;                                   // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        bgStatus = 1;
+        ml->sx = saveData->screenX + 48;
+        ml->sy = saveData->screenY + 16;
+        exceptionDisp = 1;
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        waitCount++;
+        waitCount %= 30;
+        SelectXY( 0, 96, 0, 32, 3, 3, 1 );
+        ccSys->SetDisplayOffset( ml->sx - 48, ml->sy - 16 );
+        ccSetScreenPos( saveData, ml->sx - 48, ml->sy - 16 );
+        if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            ccSeOn( 19 );
+            i = saveData->assignPADcancel;
+        }
+        else
+        {
+            i = 0;
+        }
+        if ( i == saveData->assignPADcancel )
+        {
+            ReturnMenu();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -3573,15 +3618,36 @@ void ccMenuCtrl::ItemStatusMenu()
 ccMenuCtrl::ItemStatusMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 005462a0 ItemStatusMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::ItemStatusMenuDisp()
 {
-    ccChar *cmnd;                            // v0
-    int fn;                                  // s0
-    int y;                                   // a0
-    // TODO
+    ccChar *cmnd;
+    int fn;
+    int y;
+
+    ItemMenuDisp();
+    y = 0;
+    cmnd = 0;
+    for ( fn = 0; fn < 3; fn++ )
+    {
+        cmnd = ccGetPartyChar( fn );
+        if ( cmnd )
+        {
+            if ( y == temp[0] )
+            {
+                break;
+            }
+            y++;
+        }
+    }
+    SetSpriteColor( menuWindow, 7 );
+    SetSpriteAlpha( menuWindow, alpha );
+    SetSpritePos( menuWindow, 87.0f, 28.0f );
+    menuWindow->DispTarget( ccKanjiStrlen( cmnd->base->name ), 0 );
+    SetSpriteColor( nameKanji, 7 );
+    SetSpriteAlpha( nameKanji, alpha );
+    SetSpritePos( nameKanji, 112.0f, 33.0f );
+    nameKanji->MakePacket( fn + 2, 1 );
 }
-#endif
 
 /*
 ================
@@ -4145,15 +4211,31 @@ void ccMenuCtrl::FountainMenuDisp2()
 ccMenuCtrl::FountainMenuDisp3
 ================
 */
-#ifdef NON_MATCHING // 0054a260 FountainMenuDisp3__10ccMenuCtrlFv
 void ccMenuCtrl::FountainMenuDisp3()
 {
-    char str[32];                            // sp+48
-    char *strN;                              // s0
-    int elv;                                 // v0
-    // TODO
+    char str[32];
+    char *strN;
+    int elv;
+
+    elv = game->server;
+    if ( worldman->wordparam->areaLevel > 3 )
+    {
+        elv += 5;
+    }
+    strN = ccKanjiStrSeparate( fountainNameStr, elv );
+    SetSpriteColor( menuWindow, 7 );
+    SetSpriteAlpha( menuWindow, alpha );
+    SetSpritePos( menuWindow, 35.0f, 96.0f );
+    menuWindow->DispTarget( ccKanjiStrlen( strN ), 0 );
+    str[0] = 0;
+    ccKanjiStrcat( str, strN, 16 );
+    settingKanji[0]->Extract( str );
+    settingKanji[0]->SetClm( 16, 0, 0, 1 );
+    SetSpriteColor( settingKanji[0], 7 );
+    SetSpriteAlpha( settingKanji[0], alpha );
+    SetSpritePos( settingKanji[0], 60.0f, 101.0f );
+    settingKanji[0]->MakePacket( 0, 1 );
 }
-#endif
 
 /*
 ================
