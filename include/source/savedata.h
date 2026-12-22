@@ -11,6 +11,7 @@
 #include "source/desktop.h"
 #include "source/evmng.h"
 #include "source/mcard.h"
+#include "system/system.h"
 
 struct ccSaveDataInfo;
 class ccStream;
@@ -43,6 +44,8 @@ public:
     void ReCheckData();
     void SaveData();
     void DiaWindow();
+    // invented name: the pad's key with repeat, 1 on the frames it fires (retail expands it at its seven uses)
+    unsigned char CurRepeat( unsigned int key );
 
     int alpha;                                   // 0x00
     unsigned char RecheckFlg;                    // 0x04
@@ -91,5 +94,31 @@ public:
     ccSaveDataInfo *infoState;                   // 0xe8
     ccSaveDataInfo m_DammyInfoState;             // 0xec
 };
+
+inline unsigned char SaveData_control::CurRepeat( unsigned int key )
+{
+    if ( ccSys->pad[0].push & key )
+    {
+        pushflg = 1;
+        return 1;
+    }
+    if ( ccSys->pad[0].unpush & key )
+    {
+        RepeatCount = 30;
+        pushflg = 0;
+        return 0;
+    }
+    if ( ccSys->pad[0].repeat & key )
+    {
+        pushcnt++;
+        if ( pushcnt == RepeatCount )
+        {
+            RepeatCount = 9;
+            pushcnt = 2;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 #endif // SAVEDATA_H

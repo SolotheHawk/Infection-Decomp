@@ -6,6 +6,7 @@
 #include "source/namemsg.h"
 #include "source/yesnomsg.h"
 #include "source/cardmsg.h"
+#include "source/slotmsg.h"
 #include "source/opening.h"
 #include "source/sdmng.h"
 #include "source/sndlib.h"
