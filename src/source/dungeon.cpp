@@ -3845,12 +3845,17 @@ void DUNGEON::CloseDoor( int lvl, int idx )
     }
 }
 
+// invented name (menu.h is where it belongs)
+static inline void SetMapStatus( ccMenuCtrl *menu, int s )
+{
+    menu->mapStatus = s;
+}
+
 /*
 ================
 DUNGEON::RoomSelect
 ================
 */
-#ifdef NON_MATCHING // 005c95c0 RoomSelect__7DUNGEONFPfii OPEN: 3 of 374 words, register/schedule: the store of ccMenu's map status loads ccMenu into v1 and the value into v0; ours the reverse
 void DUNGEON::RoomSelect( float *nxt, int floor, int block )
 {
     ccCoord *coord;
@@ -3864,7 +3869,7 @@ void DUNGEON::RoomSelect( float *nxt, int floor, int block )
 
     roomEnterFlag = 1;
     mapHideFlag = 2;
-    ccMenu->mapStatus = 3;
+    SetMapStatus( ccMenu, 3 );
     p[0] = pos[floor][block][0];
     p[1] = pos[floor][block][1];
     p[2] = 0.0f;
@@ -3925,7 +3930,6 @@ void DUNGEON::RoomSelect( float *nxt, int floor, int block )
     sceVu0ApplyMatrix( lp, coord->lwMatrix, lp );
     sceVu0CopyVector( nxt, lp );
 }
-#endif
 
 /*
 ================
@@ -3993,35 +3997,258 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
 }
 #endif
 
+static char *levelstr[10] = { "B 1", "B 2", "B 3", "B 4", "B 5", "B 6", "B 7", "B 8", "B 9", "B 10" };
+
 /*
 ================
 DUNGEON::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 005cc160 DrawMap__7DUNGEONFv
+#ifdef NON_MATCHING // 005cc160 DrawMap__7DUNGEONFv OPEN: 75 of 1177 words, register/schedule: exact with a config/helper-regs.tsv row for the unit (a0/a2 around float to int conversions)
 void DUNGEON::DrawMap()
 {
-    ccEntryObj *temp;                        // s3
-    float d[4];                              // sp+160
-    int alpha;                               // s7
-    unsigned char *texp;                     // v0
-    ccTexChunk *tex;                         // v0
-    float p[4];                              // sp+144
-    int ty;                                  // v0
-    int tx;                                  // s2
-    int idol;                                // s6
-    int sy;                                  // s5
-    int sx;                                  // s1
-    int y;                                   // a3
-    int x;                                   // s0
-    int k;                                   // a0
-    int j;                                   // v1
-    int i;                                   // v0
-    static float alpharate;                         // 0x00378d80
-    static float r;                                 // 0x00378d78
-    // (MW's init guard for a function static: compiler-made)
-    // signed char init;                        // 0x00378d7c (listed again: an inner block's local of the same name)
-    // TODO
+    static float r = 0.0f;
+    static float alpharate = 0.7f;
+    int i;
+    int j;
+    int k;
+    int x;
+    int y;
+    int sx;
+    int sy;
+    int idol;
+    int tx;
+    int ty;
+    float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float d[4];
+    ccTexChunk *tex;
+    unsigned char *texp;
+    int alpha;
+    ccEntryObj *temp;
+
+    if ( worldman->dungeonMapMode != 1 && worldman->specialRoom == -1 )
+    {
+        if ( mapHideFlag )
+        {
+            tex = (ccTexChunk *)ccs->GetChunkAdrsF( "TEX_xdsmap02", 0 );
+            texp = tex->bltData ? (unsigned char *)tex->bltData->dataAdrs : 0;
+            for ( j = 0; j < 200; j++ )
+            {
+                k = 199;
+                for ( i = 0; i < 200; i++ )
+                {
+                    switch ( smallmap[level][i][j] )
+                    {
+                    case 1:
+                        texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 255;
+                        break;
+                    case 2:
+                        texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 254;
+                        break;
+                    case 3:
+                        texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 253;
+                        break;
+                    case 4:
+                        texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 251;
+                        break;
+                    default:
+                        texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 1;
+                        break;
+                    }
+                    k--;
+                }
+            }
+            if ( mapHideFlag != 2 && !eventMng->puppetShow )
+            {
+                SetMapStatus( ccMenu, 1 );
+            }
+            mapHideFlag = 0;
+        }
+        map->transp = worldman->GetMapAlpha();
+        map1->transp = worldman->GetMapAlpha();
+        map2->transp = worldman->GetMapAlpha();
+        map3->transp = worldman->GetMapAlpha();
+        kanji[0]->transp = worldman->GetMapAlpha();
+        ccRotate( r, 0.31415927f );
+        alpha = (int)( 64.0f * cosf( r ) ) + 80;
+        if ( alpha > 128 )
+        {
+            alpha = 128;
+        }
+        sceVu0CopyVector( p, plw.pw->pos );
+        sx = (int)( p[0] / 300.0f );
+        sx = 200 - sx;
+        sy = (int)( p[1] / 300.0f );
+        sx = (int)( (float)( sx * 2 ) - 80.0f );
+        sy = (int)( (float)( sy * 2 ) - 80.0f );
+        sceVu0CopyVector( d, plw.pw->dirc );
+        temp = g_entCtrl->mcHead;
+        map1->rot = 0.0f;
+        SetSpriteCenter( map1, 0.0f, 0.0f );
+        SetSpriteUV( map1, 3824, 1 );
+        SetSpriteSrcSize( map1, 4, 4 );
+        SetSpriteDrawSize( map1, 4.0f, 4.0f );
+        for ( ; temp; temp = temp->next )
+        {
+            if ( temp->entParam.floor == level && minimap[level][temp->entParam.block].flag == 1 )
+            {
+                tx = (int)temp->entParam.pos[0];
+                ty = (int)temp->entParam.pos[1];
+                x = tx / 300;
+                x = 200 - x;
+                y = ty / 300;
+                x *= 2;
+                y *= 2;
+                x--;
+                if ( tx % 300 > 200 )
+                {
+                    x -= 2;
+                }
+                if ( ty % 300 <= 200 )
+                {
+                    y -= 2;
+                }
+                SetSpritePosInt( map1, x - sx, y - sy );
+                SetSpriteAlpha( map1, 128 );
+                map1->MakePacket( 0, 1 );
+            }
+        }
+        temp = g_entCtrl->gimHead;
+        map1->rot = 0.0f;
+        SetSpriteCenter( map1, 0.0f, 0.0f );
+        SetSpriteUV( map1, 3888, 1 );
+        SetSpriteSrcSize( map1, 4, 4 );
+        SetSpriteDrawSize( map1, 4.0f, 4.0f );
+        for ( ; temp; temp = temp->next )
+        {
+            if ( temp->entParam.floor == level && minimap[level][temp->entParam.block].flag == 1 )
+            {
+                idol = 0;
+                if ( temp->entParam.id >= 38 && temp->entParam.id < 45 )
+                {
+                    idol = 1;
+                }
+                if ( temp->entParam.id <= 5 || temp->entParam.id == 17 || idol == 1 )
+                {
+                    tx = (int)temp->entParam.pos[0];
+                    ty = (int)temp->entParam.pos[1];
+                    x = tx / 300;
+                x = 200 - x;
+                    y = ty / 300;
+                    x *= 2;
+                    y *= 2;
+                    x--;
+                    if ( tx % 300 > 200 )
+                    {
+                        x -= 2;
+                    }
+                    if ( ty % 300 <= 200 )
+                    {
+                        y -= 2;
+                    }
+                    SetSpritePosInt( map1, x - sx, y - sy );
+                    SetSpriteAlpha( map1, 128 );
+                    if ( temp->entParam.id == 17 || idol == 1 )
+                    {
+                        if ( temp->entParam.param[2] )
+                        {
+                            map1->MakePacket( 0, 1 );
+                        }
+                    }
+                    else
+                    {
+                        map1->MakePacket( 0, 1 );
+                    }
+                }
+            }
+        }
+        if ( UpRoom[level] != 15 && minimap[level][UpRoom[level]].flag == 1 )
+        {
+            x = (int)( startpos[0][level][0] / 300.0f );
+            x = 200 - x;
+            y = (int)( startpos[0][level][1] / 300.0f );
+            SetSpriteUV( map1, 3728, 45 );
+            SetSpriteSrcSize( map1, 14, 10 );
+            SetSpriteDrawSize( map1, 14.0f, 10.0f );
+            SetSpritePosInt( map1, x * 2 - sx, y * 2 - sy );
+            map1->rot = 0.0f;
+            SetSpriteCenter( map1, -6.0f, -5.0f );
+            SetSpriteAlpha( map1, alpha );
+            if ( type != 8 && type != 9 )
+            {
+                map1->MakePacket( 0, 1 );
+            }
+        }
+        if ( DownRoom[level] != 15 && minimap[level][DownRoom[level]].flag == 1 )
+        {
+            x = (int)( startpos[1][level][0] / 300.0f );
+            x = 200 - x;
+            y = (int)( startpos[1][level][1] / 300.0f );
+            SetSpriteUV( map1, 3600, 19 );
+            SetSpriteSrcSize( map1, 29, 10 );
+            SetSpriteDrawSize( map1, 29.0f, 10.0f );
+            SetSpritePosInt( map1, x * 2 - sx, y * 2 - sy );
+            map1->rot = 0.0f;
+            SetSpriteCenter( map1, -15.0f, -5.0f );
+            SetSpriteAlpha( map1, alpha );
+            map1->MakePacket( 0, 1 );
+        }
+        if ( type == 8 || type == 9 )
+        {
+            temp = g_entCtrl->gimHead;
+            for ( i = 0; i < g_entCtrl->gimNum; temp = temp->next, i++ )
+            {
+                if ( temp->entParam.id == 20 && minimap[level][temp->entParam.block].flag == 1 )
+                {
+                    x = (int)( temp->entParam.pos[0] / 300.0f );
+                    x = 200 - x;
+                    y = (int)( temp->entParam.pos[1] / 300.0f );
+                    map1->rot = 0.0f;
+                    SetSpriteCenter( map1, 0.0f, 0.0f );
+                    SetSpriteUV( map1, 3600, 70 );
+                    SetSpriteSrcSize( map1, 18, 18 );
+                    SetSpriteDrawSize( map1, 18.0f, 18.0f );
+                    SetSpritePosInt( map1, x * 2 - 9 - sx, y * 2 - 9 - sy );
+                    SetSpriteAlpha( map1, 128 );
+                    map1->MakePacket( 0, 1 );
+                    break;
+                }
+            }
+        }
+        SetSpriteUV( map3, 0, 0 );
+        SetSpriteSrcSize( map3, 16, 16 );
+        SetSpriteDrawSize( map3, 16.0f, 16.0f );
+        SetSpritePos( map3, 80.0f, 80.0f );
+        map3->rot = d[2];
+        SetSpriteCenter( map3, -8.0f, -4.0f );
+        SetSpriteAlpha( map3, alpha );
+        map3->ctrl |= 0x40;
+        map3->MakePacketS( 0, 1 );
+        ClearSpriteCtrl( map3, 0x40 );
+        SetSpriteUV( map, 0, 0 );
+        SetSpriteDrawSize( map, 448.0f, 448.0f );
+        SetSpriteSrcSize( map, 224, 224 );
+        SetSpritePosInt( map, -24 - sx, -24 - sy );
+        SetSpriteAlpha( map, (int)( 64.0f * alpharate ) );
+        map->MakePacket( 0, 1 );
+        SetSpriteUV( map2, 0, 0 );
+        SetSpriteDrawSize( map2, 448.0f, 448.0f );
+        SetSpriteSrcSize( map2, 224, 224 );
+        SetSpritePosInt( map2, -24 - sx, -24 - sy );
+        SetSpriteAlpha( map2, 128 );
+        map2->MakePacket( 0, 1 );
+        map3->SendPacketS();
+        map1->SendPacketS();
+        map2->SendPacket();
+        map->SendPacket();
+        worldman->SetActiveLayer( 1 );
+        if ( type != 8 && type != 9 )
+        {
+            SetSpritePos( kanji[0], 350.0f, 34.0f );
+            SetSpriteColor( kanji[0], 7 );
+            kanji[0]->Disp( levelstr[level], -1, 1.0f, 1.0f );
+        }
+    }
 }
 #endif
 
@@ -4138,7 +4365,7 @@ void DUNGEON::MoveDoor( int here )
 DUNGEON::MakeMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005cd850 MakeMiniMap__7DUNGEONFi OPEN: 94 of 420 words, register/schedule: exact with a config/helper-regs.tsv row for the unit (fptosi keeps temporaries out of a0 and a1)
+#ifdef NON_MATCHING // 005cd850 MakeMiniMap__7DUNGEONFi OPEN: 31 of 420 words, register/schedule: exact with a config/helper-regs.tsv row for the unit
 int DUNGEON::MakeMiniMap( int here )
 {
     int i;
