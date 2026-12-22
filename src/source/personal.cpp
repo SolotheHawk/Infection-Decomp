@@ -9211,7 +9211,7 @@ int ccAI::BuffForUnusedFellow( int skillID )
 ccAI::SelectAttackSkill
 ================
 */
-#ifdef NON_MATCHING // 005941f0 SelectAttackSkill__4ccAIFP6ccChar OPEN: 171 of 804 words, register/schedule: this, tp and rFlag take other saved registers; also the third recompute of the SP limit is folded, the last rFlag test is bgez (retail slti) and the firstTime test lacks andi
+#ifdef NON_MATCHING // 005941f0 SelectAttackSkill__4ccAIFP6ccChar OPEN: 171 of 804 words, control flow: this, tp and rFlag take other saved registers; also the third recompute of the SP limit is folded, the last rFlag test is bgez (retail slti) and the firstTime test lacks andi
 int ccAI::SelectAttackSkill( ccChar *tp )
 {
     int rFlag;
@@ -9840,7 +9840,7 @@ ccChar *ccAI::CheckHealSkillOtherSPC( int hp )
 ccAI::CheckBossEntry
 ================
 */
-#ifdef NON_MATCHING // 00595940 CheckBossEntry__4ccAIFi OPEN: 7 of 32 words, register/schedule: the arms of the target-type choice are laid out the other way round and cmndEneRoot loads before it
+#ifdef NON_MATCHING // 00595940 CheckBossEntry__4ccAIFi OPEN: 7 of 32 words, control flow: the arms of the target-type choice are laid out the other way round and cmndEneRoot loads before it
 ccChar *ccAI::CheckBossEntry( int n )
 {
     ccChar *result = 0;
