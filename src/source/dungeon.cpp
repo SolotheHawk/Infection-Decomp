@@ -4,6 +4,8 @@
 #include "source/evmng.h"
 #include "source/entctrl.h"
 #include "source/calc.h"
+#include "source/sndlib.h"
+#include "system/libhit.h"
 #include "source/fractal.h"
 #include "source/snow.h"
 #include "system/sysdrawenv.h"
@@ -1631,20 +1633,119 @@ void DUNGEON::DrawMap()
 }
 #endif
 
+// invented name: the number of frames of an animation
+static inline int GetFrameMax( ccAnm *anm )
+{
+    return anm->anmChunk->frameMax;
+}
+
+// invented name: the sound of a moving door, by the dungeon's type
+inline void DUNGEON::DoorSe( float *pos )
+{
+    switch ( type )
+    {
+    case 0:
+    case 4:
+        ccSeOn3D( 45, pos );
+        break;
+    case 1:
+    case 5:
+        ccSeOn3D( 46, pos );
+        break;
+    case 2:
+    case 6:
+        ccSeOn3D( 47, pos );
+        break;
+    case 3:
+    case 7:
+        ccSeOn3D( 51, pos );
+        break;
+    case 8:
+    case 9:
+        ccSeOn3D( 48, pos );
+        break;
+    }
+}
+
 /*
 ================
 DUNGEON::MoveDoor
 ================
 */
-#ifdef NON_MATCHING // 005cd3d0 MoveDoor__7DUNGEONFi
 void DUNGEON::MoveDoor( int here )
 {
-    float n[4];                              // sp+96
-    ccObj *obj;                              // s1
-    int i;                                   // s0
-    // TODO
+    int i;
+    ccObj *obj;
+    float n[4] = { 0.0f, 0.0f, -1.0f, 1.0f };
+
+    doorAnm = ccCheckActiveObject();
+    if ( room[level][here] )
+    {
+        for ( i = 0; i < 4; i++ )
+        {
+            if ( door[i] )
+            {
+                if ( !stillOpenDoor )
+                {
+                    if ( doorAnm )
+                    {
+                        if ( !doorFlag )
+                        {
+                            sceVu0CopyVector( n, door[i]->matrix[3] );
+                            DoorSe( n );
+                        }
+                        lockOff = door[i]->AnimateForward();
+                        door[i]->HitEnable( 1 );
+                        if ( type != 3 && type != 7 && type != 8 && type != 9 )
+                        {
+                            door[i]->SetHitMatrix();
+                        }
+                        if ( lockOff && type != 0 && type != 1 && type != 4 && type != 5 && type != 2 && type != 6 )
+                        {
+                            obj = (ccObj *)door[i]->GetSubstAdrsF( "OBJ_w_9e20_", 0 );
+                            if ( obj->model && obj->model->hit )
+                            {
+                                obj->model->hit->HitDisable();
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if ( CloseStart == GetFrameMax( door[i] ) )
+                        {
+                            sceVu0CopyVector( n, door[i]->matrix[3] );
+                            DoorSe( n );
+                        }
+                        if ( CloseStart )
+                        {
+                            obj = (ccObj *)door[i]->GetSubstAdrsF( "OBJ_w_9e20_", 0 );
+                            sceVu0CopyVector( n, obj->matrix[3] );
+                            n[2] = n[2] - 6.4f;
+                            sceVu0UnitMatrix( obj->matrix );
+                            sceVu0TransMatrix( obj->matrix, obj->matrix, n );
+                            obj->matCalcSW = 1;
+                            door[i]->HitEnable( 1 );
+                            door[i]->SetHitMatrix();
+                        }
+                    }
+                }
+                door[i]->Draw();
+            }
+        }
+        if ( doorAnm )
+        {
+            doorFlag = 1;
+        }
+        if ( CloseStart == 1 )
+        {
+            SetDoor( level, here );
+        }
+        if ( CloseStart )
+        {
+            CloseStart--;
+        }
+    }
 }
-#endif
 
 /*
 ================

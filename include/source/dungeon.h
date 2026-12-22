@@ -95,6 +95,7 @@ public:
     void ChangeDungeonClut( ccClump *clump );
     int GetIDOLPos();
     void ChangeFieldClut( ccAnm *anm );
+    void DoorSe( float *pos );
 
     int code;                                    // 0x00
     int level;                                   // 0x04
