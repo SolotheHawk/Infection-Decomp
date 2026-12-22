@@ -5,6 +5,7 @@
 #include "source/calc.h"
 #include "source/effect.h"
 #include "source/sndlib.h"
+#include "source/stream.h"
 #include "system/syshelper.h"
 #include <string.h>
 
@@ -65,6 +66,15 @@ static demoFuncTbl StreamDemoFuncTbl[23] = {
 };
 
 // the scales of the three rocks of str0580
+// the heights of the characters, for the effect of a transfer
+static float charHeightTbl[18] = {
+    160.0f, 190.0f, 190.0f, 190.0f, 185.0f, 220.0f, 180.0f, 180.0f, 210.0f,
+    190.0f, 150.0f, 170.0f, 170.0f, 175.0f, 170.0f, 165.0f, 160.0f, 210.0f
+};
+
+// the positions the transfer effects are started at, used in turn
+static float vecWork[8][4];
+
 static float rockScaleTbl[4] = { 0.2f, 0.4f, 1.0f, 1.0f };
 
 int eventMsg = -2;
@@ -101,6 +111,30 @@ static inline unsigned int ccFramesLeft( unsigned int end, unsigned int now )
     return end - now;
 }
 
+// invented name: switches an object's fog (retail inlines it, with the switch
+// as its parameter; effect2.cpp has the same helper)
+static inline void ccSetObjFogSw( ccObj *obj, int sw )
+{
+    obj->fogSW = sw;
+}
+
+// invented name: switches the fog of the stream's objects named in a list
+// that ends with an empty name
+static inline void ccSetStreamFogSw( ccStream *ccs, char **names, int sw )
+{
+    int i;
+    ccObj *obj;
+
+    for ( i = 0; names[i][0]; i++ )
+    {
+        obj = (ccObj *)ccs->GetSubstAdrsF( names[i], 0 );
+        if ( obj )
+        {
+            ccSetObjFogSw( obj, sw );
+        }
+    }
+}
+
 // invented name: a random number under n, 0 if n is 0
 static inline int ccRandInt( int n )
 {
@@ -118,6 +152,22 @@ static inline ccAnmNote *ccGetEventExNote( unsigned int &param )
     }
     param = 0;
     return 0;
+}
+
+// invented name: a transfer effect at the object a note names
+static inline void ccTransferStrNote( ccAnmNote *note, ccLayer *layer )
+{
+    if ( layer )
+    {
+        note->coord->SetLWMatrix();
+        sceVu0CopyVector( vecWork[vecWorkCnt], note->coord->lwMatrix[3] );
+        effTransferStr( vecWork[vecWorkCnt], charHeightTbl[0], layer );
+        vecWorkCnt++;
+        if ( vecWorkCnt >= 8 )
+        {
+            vecWorkCnt = 0;
+        }
+    }
 }
 
 /*
@@ -411,8 +461,45 @@ Func_str9001sub
 #ifdef NON_MATCHING // 00185e30 Func_str9001sub__FUiP15ccStrEffectCtrlP8ccStream
 static void Func_str9001sub( unsigned int eventExNoteParam, ccStrEffectCtrl *ectrl, ccStream *ccs )
 {
-    unsigned int tim;                        // s1
-    // TODO
+    unsigned int tim;
+
+    switch ( eventExNoteParam )
+    {
+    default:
+        switch ( eventExNoteParam % 10 )
+        {
+        case 1:
+            ectrl->rn->Start();
+            break;
+        case 2:
+            ectrl->rn->Stop();
+            break;
+        case 3:
+            ectrl->br->Start();
+            break;
+        case 4:
+            ectrl->br->Stop();
+            break;
+        case 5:
+            ectrl->bs->Reflex( 1.0f, 0x48808080 );
+            ectrl->bs->SetFadeOut( 60 );
+            break;
+        case 6:
+            ectrl->bs->StartFadeOut();
+            break;
+        case 7:
+            ectrl->fd->Fade( 1, 0xffffff, 0x80ffffff );
+            break;
+        case 8:
+            ectrl->fd->Fade( 1, 0x80ffffff, 0xffffff );
+            break;
+        }
+        break;
+    case 999:
+        tim = ccFramesLeft( ccs->frameEnd, ccs->frameNow );
+        ectrl->fd->Fade( tim, 0xffffff, 0x80ffffff );
+        break;
+    }
 }
 #endif
 
@@ -424,15 +511,37 @@ Func_str9001
 #ifdef NON_MATCHING // 00186210 Func_str9001__FP6ccTscb
 static void Func_str9001( ccTscb *tscb )
 {
-    unsigned int eventExNoteParam;           // v0
-    ccAnmNote *eventExNote;                  // v0
-    ccBufferReverce_sc *br;                  // v0
-    ccBufferSampling_sc *bs;                 // v0
-    ccScFade_sc *fd;                         // v0
-    ccRasterNoizeSDM_sc *rn;                 // v0
-    ccStrEffectCtrl *ectrl;                  // v0
-    ccStream *ccs;                           // v0
-    // TODO
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+
+    ccs = (ccStream *)tscb->param[0];
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn; // the debug info records these four; nothing reads them
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    while ( !tscb->param[1] )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            Func_str9001sub( eventExNoteParam, ectrl, ccs );
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
+    while ( 1 )
+    {
+        tscb->Breath( 1 );
+    }
 }
 #endif
 
@@ -466,16 +575,67 @@ Func_str7100
 #ifdef NON_MATCHING // 00187ad0 Func_str7100__FP6ccTscb
 static void Func_str7100( ccTscb *tscb )
 {
-    unsigned int eventExNoteParam;           // a0
-    ccAnmNote *eventExNote;                  // v0
-    ccBufferReverce_sc *br;                  // s5
-    ccBufferSampling_sc *bs;                 // s1
-    ccScFade_sc *fd;                         // v0
-    ccRasterNoizeSDM_sc *rn;                 // s0
-    ccStrEffectCtrl *ectrl;                  // v0
-    int ccsnum;                              // fp
-    ccStream *ccs;                           // v0
-    // TODO
+    ccStream *ccs;
+    int ccsnum;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+
+    ccs = (ccStream *)tscb->param[0];
+    ccsnum = ccs->ccsName[4] - '0';
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn;
+    fd = ectrl->fd; // the debug info records it; nothing reads it
+    bs = ectrl->bs;
+    br = ectrl->br;
+    while ( !tscb->param[1] )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam % 10 )
+            {
+            case 5:
+                // the original's two branches ask for the same reflection
+                if ( ccsnum == 2 )
+                {
+                    bs->Reflex( 1.015f, 0x50808080 );
+                }
+                else
+                {
+                    bs->Reflex( 1.015f, 0x50808080 );
+                }
+                break;
+            case 6:
+                bs->Stop();
+                break;
+            case 3:
+                br->flag = 1;
+                break;
+            case 4:
+                br->flag = 0;
+                break;
+            case 1:
+                rn->Start();
+                break;
+            case 2:
+                rn->Stop();
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
+    while ( 1 )
+    {
+        tscb->Breath( 1 );
+    }
 }
 #endif
 
@@ -948,14 +1108,41 @@ Func_str0350
 #ifdef NON_MATCHING // 00192e80 Func_str0350__FP6ccTscb
 static void Func_str0350( ccTscb *tscb )
 {
-    unsigned int tim;                        // s2
-    unsigned int eventExNoteParam;           // a0
-    ccAnmNote *eventExNote;                  // v0
-    ccScFade_sc *fd;                         // s0
-    ccStrEffectCtrl *ectrl;                  // v0
-    ccStream *ccs;                           // v0
-    static char * fogOffObj[2];                     // 0x00377d10
-    // TODO
+    static char *fogOffObj[2] = { "OBJ_sfp7bac2", "" };
+    ccScFade_sc *fd;
+    ccStrEffectCtrl *ectrl;
+    ccStream *ccs;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+    unsigned int tim;
+
+    ccs = (ccStream *)tscb->param[0];
+    if ( strEffLayer )
+    {
+        strEffLayer->view = ccs->defaultLayer->view;
+    }
+    ectrl = new ccStrEffectCtrl( ccs );
+    fd = ectrl->fd;
+    ccs->drawEnv->SetFog( 1000.0f, 7500.0f, 0.0f, 85.0f, 0x144870 );
+    ccSetStreamFogSw( ccs, fogOffObj, 0 );
+    while ( !tscb->param[1] && ( ccs->state & 0x40 ) )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 899:
+                tim = ccFramesLeft( ccs->frameEnd, ccs->frameNow );
+                fd->Fade( tim, 0, 0x80000000 );
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
 }
 #endif
 
@@ -967,16 +1154,54 @@ Func_str0305
 #ifdef NON_MATCHING // 001938d0 Func_str0305__FP6ccTscb
 static void Func_str0305( ccTscb *tscb )
 {
-    unsigned int tim;                        // s2
-    unsigned int eventExNoteParam;           // a0
-    ccAnmNote *eventExNote;                  // v0
-    ccBufferReverce_sc *br;                  // v0
-    ccBufferSampling_sc *bs;                 // s1
-    ccScFade_sc *fd;                         // s0
-    ccRasterNoizeSDM_sc *rn;                 // v0
-    ccStrEffectCtrl *ectrl;                  // v0
-    ccStream *ccs;                           // v0
-    // TODO
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+    unsigned int tim;
+
+    ccs = (ccStream *)tscb->param[0];
+    if ( strEffLayer )
+    {
+        strEffLayer->view = ccs->defaultLayer->view;
+    }
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn; // the debug info records rn and br; nothing reads them
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    while ( !tscb->param[1] && ( ccs->state & 0x40 ) )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 5:
+                bs->Reflex( 1.001f, 0x40808080 );
+                bs->SetFadeOut( 20 );
+                break;
+            case 6:
+                bs->StartFadeOut();
+                break;
+            case 500:
+                ccTransferStrNote( eventExNote, strEffLayer );
+                break;
+            case 899:
+                tim = ccFramesLeft( ccs->frameEnd, ccs->frameNow );
+                fd->Fade( tim, 0, 0x80000000 );
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
 }
 #endif
 

@@ -76,6 +76,8 @@ public:
         layer = l_layer;
         flag = 0;
     }
+    void Start() { flag = 1; }
+    void Stop() { flag = 0; }
     void Exec()
     {
         if ( flag )
@@ -405,6 +407,18 @@ public:
         execTime = 0;
         fadeTime = 0;
     }
+    // invented names: sets how long the reflection takes to fade from its
+    // present alpha, and starts that fade
+    void SetFadeOut( int time )
+    {
+        char a;
+
+        a = color >> 24;
+        fadeAlpha0 = 0;
+        fadeAlpha1 = ( a << 12 ) / time;
+        fadeTime = time;
+    }
+    void StartFadeOut() { flag = 2; }
     // invented name: the layer the samples are drawn on. A pass-through
     // accessor: only the load order of MakePacket's argument shows it, so the
     // functions that expand Exec are MATCH-PENDING
