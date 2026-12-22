@@ -28,33 +28,96 @@ void ccSetHitData( HIT_POLYGON *hit, float (*vt)[4], int , unsigned int attlibut
 ccStream::DecodeHeaderSection
 ================
 */
-#ifdef NON_MATCHING // 00149d20 DecodeHeaderSection__8ccStreamFv
 void ccStream::DecodeHeaderSection()
 {
-    int i;                                   // s1
-    // TODO
+    int i;
+
+    readBuff->ReadStruct( ccsName, sizeof( ccsName ) );
+    version = readBuff->ReadU16();
+    readBuff->ReadPadding( 4 );
+    ccASSERT( version >= 0x90 );
+    frameMax = readBuff->ReadU32();
+    sceneNum = readBuff->ReadU32();
+    if ( sceneNum )
+    {
+        sceneSizeTbl = (unsigned int *)ccMalloc( sceneNum << 2 );
+        for ( i = 0; i < sceneNum; i++ )
+        {
+            sceneSizeTbl[i] = readBuff->ReadU32();
+        }
+    }
+    else
+    {
+        sceneSizeTbl = 0;
+    }
+    state |= 1;
 }
-#endif
 
 /*
 ================
 ccStream::DecodeIndexSection
 ================
 */
-#ifdef NON_MATCHING // 00149e10 DecodeIndexSection__8ccStreamFv
 void ccStream::DecodeIndexSection()
 {
-    int j;                                   // a0
-    // int j;                                   // a0 (listed again: an inner block's local of the same name)
-    int n;                                   // v1
-    int i;                                   // s4
-    ccChunkIndex *l_chunkIndex;              // s3
-    ccCpathIndex *l_cpathIndex;              // s2
-    unsigned int l_chunkIndexNum;            // s1
-    unsigned int l_cpathIndexNum;            // s7
-    // TODO
+    unsigned int l_cpathIndexNum;
+    unsigned int l_chunkIndexNum;
+    ccCpathIndex *l_cpathIndex;
+    ccChunkIndex *l_chunkIndex;
+    int n;
+    int i;
+
+    l_cpathIndexNum = readBuff->ReadU32();
+    l_chunkIndexNum = readBuff->ReadU32();
+    l_cpathIndex = (ccCpathIndex *)ccMalloc( l_cpathIndexNum * sizeof( ccCpathIndex ) );
+    l_chunkIndex = (ccChunkIndex *)ccMalloc( l_chunkIndexNum * sizeof( ccChunkIndex ) );
+    for ( i = 0; i < l_cpathIndexNum; i++ )
+    {
+        int j;
+
+        readBuff->ReadStruct( &l_cpathIndex[i], sizeof( ccCpathIndex ) );
+        for ( j = 0; j < 32; j++ )
+        {
+            if ( !l_cpathIndex[i].name[j] )
+            {
+                break;
+            }
+        }
+        for ( ; j < 32; j++ )
+        {
+            l_cpathIndex[i].name[j] = 0;
+        }
+    }
+    for ( i = 0; i < l_chunkIndexNum; i++ )
+    {
+        int j;
+
+        l_chunkIndex[i].chunk = CC_CHUNK_UNSET;
+        l_chunkIndex[i].subst = 0;
+        l_chunkIndex[i].anmIndex = 0;
+        l_chunkIndex[i].ccstag = 0;
+        readBuff->ReadStruct( l_chunkIndex[i].name, 30 );
+        n = readBuff->ReadU16();
+        l_chunkIndex[i].path = l_cpathIndex[n].name;
+        for ( j = 0; j < 32; j++ )
+        {
+            if ( !l_chunkIndex[i].name[j] )
+            {
+                break;
+            }
+        }
+        for ( ; j < 32; j++ )
+        {
+            l_chunkIndex[i].name[j] = 0;
+        }
+    }
+    l_chunkIndex[0].name[0] = 0;
+    l_chunkIndex[0].chunk = 0;
+    cpathIndex = l_cpathIndex;
+    chunkIndex = l_chunkIndex;
+    cpathIndexNum = l_cpathIndexNum;
+    chunkIndexNum = l_chunkIndexNum;
 }
-#endif
 
 /*
 ================
@@ -255,14 +318,25 @@ void ccStream::Decode_Clump()
 ccStream::Decode_Particle
 ================
 */
-#ifdef NON_MATCHING // 0014c340 Decode_Particle__8ccStreamFv
 void ccStream::Decode_Particle()
 {
-    ccPartChunk *chunk;                      // v0
-    CCSTRM_PARTICLE s[1];                    // sp+64
-    // TODO
+    ccPartChunk *chunk;
+    CCSTRM_PARTICLE s[1];
+
+    readBuff->ReadStruct( s, sizeof( CCSTRM_PARTICLE ) );
+    ccChunkIndex *index = GetIndex( s->myID );
+    ccChunkIndex *parent = GetIndex( s->parentID );
+    if ( index->chunk == 0 || index->chunk == CC_CHUNK_UNSET )
+    {
+        chunk = (ccPartChunk *)ccMalloc( sizeof( ccPartChunk ) );
+        chunk->next = partChunkRoot;
+        partChunkRoot = chunk;
+        chunk->index = index;
+        chunk->parentIndex = parent;
+        index->chunk = chunk;
+        index->ccstag = 0xd00;
+    }
 }
-#endif
 
 /*
 ================
@@ -283,25 +357,35 @@ void ccStream::Decode_Shadow()
 ccLayerChunkTbl::~ccLayerChunkTbl
 ================
 */
-#ifdef NON_MATCHING // 0014c4d0 __dt__15ccLayerChunkTblFv
 ccLayerChunkTbl::~ccLayerChunkTbl()
 {
-    // TODO
+    if ( defaultLayerChunk )
+    {
+        delete defaultLayerChunk;
+    }
+    if ( defaultShadowChunk )
+    {
+        delete defaultShadowChunk;
+    }
 }
-#endif
 
 /*
 ================
 ccStream::Decode_Morpher
 ================
 */
-#ifdef NON_MATCHING // 0014c550 Decode_Morpher__8ccStreamFv
 void ccStream::Decode_Morpher()
 {
-    ccMorpherChunk *chunk;                   // v0
-    // TODO
+    ccMorpherChunk *chunk;
+
+    ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
+    ccChunkIndex *model = GetIndexN( readBuff->ReadU32() );
+    chunk = (ccMorpherChunk *)ccMalloc( sizeof( ccMorpherChunk ) );
+    index->ccstag = 0x1900;
+    index->chunk = chunk;
+    chunk->index = index;
+    chunk->modelIndex = model;
 }
-#endif
 
 /*
 ================
@@ -440,55 +524,98 @@ void ccStream::Decode_Material()
 ccStream::Decode_Camera
 ================
 */
-#ifdef NON_MATCHING // 0014d3e0 Decode_Camera__8ccStreamFv
 void ccStream::Decode_Camera()
 {
-    ccCamChunk *chunk;                       // v0
-    // TODO
+    ccCamChunk *chunk;
+
+    ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
+    chunk = (ccCamChunk *)ccMalloc( sizeof( ccCamChunk ) );
+    chunk->next = camChunkRoot;
+    camChunkRoot = chunk;
+    chunk->index = index;
+    index->ccstag = 0x500;
+    index->chunk = chunk;
 }
-#endif
 
 /*
 ================
 ccStream::Decode_Light
 ================
 */
-#ifdef NON_MATCHING // 0014d440 Decode_Light__8ccStreamFv
 void ccStream::Decode_Light()
 {
-    ccLightChunk *chunk;                     // v0
-    short type;                              // s0
-    // TODO
+    ccLightChunk *chunk;
+    short type;
+
+    ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
+    type = readBuff->ReadS16();
+    readBuff->ReadPadding( 4 );
+    chunk = (ccLightChunk *)ccMalloc( sizeof( ccLightChunk ) );
+    chunk->next = lightChunkRoot;
+    lightChunkRoot = chunk;
+    chunk->index = index;
+    chunk->type = type;
+    index->chunk = chunk;
+    index->ccstag = 0x600;
 }
-#endif
 
 /*
 ================
 ccStream::Decode_DummyPos
 ================
 */
-#ifdef NON_MATCHING // 0014d4d0 Decode_DummyPos__8ccStreamFv
 void ccStream::Decode_DummyPos()
 {
-    ccDummyPosChunk *chunk;                  // v0
-    CCSTRM_DUMMY_POS s[1];                   // sp+48
-    // TODO
+    ccDummyPosChunk *chunk;
+    CCSTRM_DUMMY_POS s[1];
+
+    readBuff->ReadStruct( s, sizeof( CCSTRM_DUMMY_POS ) );
+    ccChunkIndex *index = GetIndex( s->myID );
+    if ( index->chunk == 0 || index->chunk == CC_CHUNK_UNSET )
+    {
+        chunk = (ccDummyPosChunk *)ccMalloc( sizeof( ccDummyPosChunk ) );
+        chunk->next = dummyPointChunkRoot;
+        dummyPointChunkRoot = chunk;
+        chunk->index = index;
+        chunk->pos[0] = s->x;
+        chunk->pos[1] = s->y;
+        chunk->pos[2] = s->z;
+        chunk->pos[3] = 1.0f;
+        index->ccstag = 0x1300;
+        index->chunk = chunk;
+    }
 }
-#endif
 
 /*
 ================
 ccStream::Decode_DummyPosRot
 ================
 */
-#ifdef NON_MATCHING // 0014d570 Decode_DummyPosRot__8ccStreamFv
 void ccStream::Decode_DummyPosRot()
 {
-    ccDummyPosRotChunk *chunk;               // v0
-    CCSTRM_DUMMY_POSROT s[1];                // sp+48
-    // TODO
+    ccDummyPosRotChunk *chunk;
+    CCSTRM_DUMMY_POSROT s[1];
+
+    readBuff->ReadStruct( s, sizeof( CCSTRM_DUMMY_POSROT ) );
+    ccChunkIndex *index = GetIndex( s->myID );
+    if ( index->chunk == 0 || index->chunk == CC_CHUNK_UNSET )
+    {
+        chunk = (ccDummyPosRotChunk *)ccMalloc( sizeof( ccDummyPosRotChunk ) );
+        chunk->next = dummyPosRotChunkRoot;
+        dummyPosRotChunkRoot = chunk;
+        chunk->index = index;
+        chunk->pos[0] = s->tx;
+        chunk->pos[1] = s->ty;
+        chunk->pos[2] = s->tz;
+        chunk->pos[3] = 1.0f;
+        chunk->rot[0] = 3.14159265f * s->rx / 180.0f;
+        chunk->rot[1] = 3.14159265f * s->ry / 180.0f;
+        chunk->rot[2] = 3.14159265f * s->rz / 180.0f;
+        chunk->rot[3] = 0.0f;
+        index->chunk = chunk;
+        index->ccstag = 0x1400;
+    }
 }
-#endif
 
 /*
 ================

@@ -73,6 +73,10 @@ public:
 class ccStream
 {   // size 0x190
 public:
+    // invented names: the chunk index of an id (a local assigned from one leaves no debug-info entry, as the
+    // chunk decoders' show); GetIndexN gives 0 for id 0
+    ccChunkIndex *GetIndex( unsigned int id ) { return &chunkIndex[id]; }
+    ccChunkIndex *GetIndexN( unsigned int id ) { return id ? &chunkIndex[id] : 0; }
     void DelMaterialChunk( ccMaterialChunk *chunk );
     void Decode_Anime();
     void DelSceneObject();
