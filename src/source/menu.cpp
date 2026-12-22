@@ -5601,15 +5601,86 @@ void ccMenuCtrl::PartyInMenuT()
 ccMenuCtrl::GateMenuT
 ================
 */
-#ifdef NON_MATCHING // 00567e50 GateMenuT__10ccMenuCtrlFv
 void ccMenuCtrl::GateMenuT()
 {
-    ccChar *cmnd;                            // v0
-    ccEvMsgData *em;                         // s2
-    ccMenuList *ml;                          // s1
-    // TODO
+    ccChar *cmnd;
+    ccEvMsgData *em;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    em = ccGetEvTable( 2 );
+    switch ( proccess )
+    {
+    case 0:
+        cmnd = ccCheckTargetTypeId( 0x2000, 16 );
+        if ( !cmnd )
+        {
+            CloseMenu();
+        }
+        else
+        {
+            cmndTargetFix = 1;
+            ccChangeCmndTarget( cmnd );
+            menuStatus = 0;
+            ccOpenTalk( &em[30], em[30].name, 2, 30 );
+            proccess++;
+        }
+        break;
+    case 1:
+        if ( ccMsg->Check( 1 ) )
+        {
+            ccChangeTalk( &em[31], em[31].name, 2, 31 );
+            proccess++;
+        }
+        break;
+    case 2:
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            ccEvVoiceStop();
+            ccSeOn( 16 );
+            cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
+            menuFade->EntryFlash( 8, 0x3040c0c0, 0.0f, 0.0f, 512.0f,
+                                  448.0f );
+            menuStatus = 1;
+            ExtractChoices();
+            reverseHead |= 0x1d;
+            targetForbid = 0;
+            ccChangeTalk( &em[32], em[32].name, 2, 32 );
+            proccess++;
+        }
+        break;
+    case 3:
+        if ( ccMsg->Check( 1 ) )
+        {
+            ccChangeTalk( &em[33], em[33].name, 2, 33 );
+            proccess++;
+        }
+        break;
+    case 4:
+        Select( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            if ( ml->select == 1 )
+            {
+                ccEvVoiceStop();
+                ccSeOn( 18 );
+                ccChangeCmndTarget( 0 );
+                if ( still == 0 )
+                {
+                    ccSleepAllThread();
+                    StillOn();
+                }
+                ccMsg->Close();
+                ChangeMenu();
+            }
+            else
+            {
+                ccSeOn( 20 );
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
