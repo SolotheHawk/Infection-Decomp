@@ -6,6 +6,8 @@
 #include <math.h>
 #include "source/mother.h"
 #include "system/syshelper.h"
+#include "source/stream.h"
+#include "system/libccs2.h"
 #include "source/personal.h"
 #include "source/skill.h"
 #include "source/merchan.h"
@@ -38,6 +40,8 @@
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
 #include "system/syshelper.h"
+#include "source/stream.h"
+#include "system/libccs2.h"
 #include "source/personal.h"
 #include "source/skill.h"
 #include "system/fade.h"
@@ -84,6 +88,7 @@ static char *menuFaceCcsList[38] =
 static ccMenuList menuList[89];
 
 static char **ccCheckMenuFaceName( int num );
+static void ccThStrParty( ccTscb *tscb );
 
 // invented name: the message's text fades in again (retail loads ccMsg before
 // the value)
@@ -219,6 +224,21 @@ static inline void ccCountSymbol( ccSaveData *save )
     {
         save->symbolCount = 10000;
     }
+}
+
+// invented name: a party member who can be invited and isn't in the party
+static inline int ccCheckPartyInvite( int id )
+{
+    int r = 0;
+
+    if ( saveData->partyMemberFlag & ( 1 << id ) )
+    {
+        if ( ccPartyManager.CheckMemberID( id ) == -1 )
+        {
+            r = 1;
+        }
+    }
+    return r;
 }
 
 static inline void ccRestartMsgFade( ccMessage *m )
@@ -2075,19 +2095,89 @@ void ccMenuCtrl::DataDrainSubMenu()
 ccMenuCtrl::StreamMenu
 ================
 */
-#ifdef NON_MATCHING // 00535340 StreamMenu__10ccMenuCtrlFv
 void ccMenuCtrl::StreamMenu()
 {
-    ccTscb *tsmTarget;                       // s0
-    ccStream *ccs;                           // s2
-    ccTscb *tsmStrm;                         // v0
-    int bgcol;                               // s1
-    int sfcnt;                               // v0
-    int sfcol;                               // v0
-    int fn;                                  // s0
-    // TODO
+    ccTscb *tsmTarget;
+    int bgcol;
+    ccStream *ccs;
+    ccTscb *tsmStrm;
+    int sfcnt;
+    int sfcol;
+    int fn;
+
+    fn = -1;
+    if ( !( streamFlag & 0x100 ) )
+    {
+        sfcol = 0x80000000;
+        sfcnt = 12;
+        if ( streamFlag & 0x200 )
+        {
+            sfcol = 0x80ffffff;
+            sfcnt = 1;
+        }
+        fn = menuFade->EntryFade( sfcnt, 0, sfcol, 0.0f, 0.0f, 512.0f,
+                                  448.0f );
+        do
+        {
+            Disp();
+            ccBreathThread( 1 );
+        } while ( menuFade->CheckFade( fn ) );
+    }
+    if ( still == 1 )
+    {
+        StillOff();
+    }
+    bgcol = ccSys->bgColor;
+    ccSetBGColor( ccSys, 0 );
+    ccBreathThread( 2 );
+    tsmStrm = ccStartThread( (void (*)( void * ))ccThExecuteStream, 65, 2048 );
+    tsmStrm->SetParam( 0, streamNum );
+    ccBreathThread( 2 );
+    while ( !( ccs = ccGetStreamAdrs() ) )
+    {
+        ccBreathThread( 1 );
+    }
+    while ( !( ccs->state & 8 ) )
+    {
+        ccBreathThread( 1 );
+    }
+    if ( fn >= 0 )
+    {
+        menuFade->DeleteFade( fn );
+    }
+    ccBreathThread( 2 );
+    tsmTarget = 0;
+    if ( streamFlag & 7 )
+    {
+        tsmTarget = ccStartThread( (void (*)( void * ))ccThStrParty, 65, 2048 );
+        tsmTarget->SetParam( 0, 1 );
+        tsmTarget->SetParam( 1, streamFlag );
+        tsmTarget->SetParam( 2, (int)ccs );
+    }
+    for ( ;; )
+    {
+        if ( tsmStrm->GetParam( 0 ) == -1 )
+        {
+            break;
+        }
+        ccBreathThread( 1 );
+    }
+    if ( tsmTarget )
+    {
+        ccDeleteThread( tsmTarget );
+    }
+    ccDeleteThread( tsmStrm );
+    ccSetBGColor( ccSys, bgcol & 0xffffff );
+    ccWakeAllThread();
+    menuNext = -1;
+    menu = -1;
+    menuStatus = 3;
+    bgStatus = 3;
+    panelStatus = 1;
+    panelAlpha = -24;
+    cmndTargetFix = 0;
+    firstTime = 0;
 }
-#endif
 
 /*
 ================
@@ -2341,18 +2431,57 @@ void ccMenuCtrl::PartyInMenu()
 ccMenuCtrl::PartyInMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0053b6e0 PartyInMenuDisp__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 00561b90 PartyInMenuDisp__10ccMenuCtrlFv OPEN: 1 of 208 words, register/schedule: operand order of saveData + i * 220 (spcParam[i])
 void ccMenuCtrl::PartyInMenuDisp()
 {
-    ccSpcParam *spc;                         // v0
-    char * *strT;                            // v0
-    int y;                                   // s2
-    int x;                                   // v0
-    int cnum;                                // v0
-    int i;                                   // s1
-    char str[177];                           // sp+112
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    char str[177];
+    int i;
+    int cnum;
+    int x;
+    int y;
+    char **strT;
+    ccSpcParam *spc;
+
+    ml = &menuList[menu];
+    str[0] = 0;
+    y = 0;
+    for ( i = 0; i < 18; i++ )
+    {
+        if ( ccCheckPartyInvite( i ) )
+        {
+            if ( y >= ml->dy )
+            {
+                x = y - ml->dy;
+                if ( x > ml->y )
+                {
+                    break;
+                }
+                ccKanjiStrcat( str, saveData->spcParam[i].base.name, 16 );
+            }
+            y++;
+        }
+    }
+    menuKanji->Extract( str );
+    strT = ccCheckMenuFaceName( faceNum );
+    if ( strT )
+    {
+        menuFace[3]->SetTex( strT[0], strT[1], 1 );
+    }
+    font->SetType( 2 );
+    SetFontColor( font, 22 );
+    SetSpriteAlpha( font, alpha );
+    spc = ccGetCharParam( faceNum );
+    FacePanelDisp( 220.0f, 96.0f, alpha, 3, faceNum, spc->maxHP, spc->maxHP,
+                   spc->maxSP, spc->maxSP, 0x80808080, 0 );
+    font->SetType( 1 );
+    SetFontColor( font, 7 );
+    SetSpriteAlpha( font, alpha );
+    font->ctrl |= 0x10;
+    menuWindow->SetType( 1 );
+    SetSpriteColor( menuWindow, 7 );
+    SetSpriteAlpha( menuWindow, alpha );
+    LevelDisp( 220.0f, 192.0f, faceNum, 1 );
 }
 #endif
 
