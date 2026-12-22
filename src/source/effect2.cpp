@@ -4389,29 +4389,104 @@ ccThunderElement::~ccThunderElement()
 ccThunderElement::Draw
 ================
 */
-#ifdef NON_MATCHING // 004fabc0 Draw__16ccThunderElementFv
+#ifdef NON_MATCHING // 004fabc0 Draw__16ccThunderElementFv OPEN: 12 of 242 words, register: the segment counter i and anmIndex have s4 and s5 the other way round
 void ccThunderElement::Draw()
 {
-    float t;                                 // $f1
-    int i;                                   // s4
-    float transparency;                      // $f20
-    int anmIndex;                            // s5
-    float tan;                               // $f21
-    float posP[4];                           // sp+256
-    float tposP[4];                          // sp+240
-    float epP[4];                            // sp+224
-    float spP[4];                            // sp+208
-    float dircZ;                             // $f23
-    float dist3D;                            // $f22
-    float dist;                              // $f21
-    float mat[4][4];                         // sp+144
-    float rotz;                              // $f21
-    float pv[4];                             // sp+128
-    // int i;                                   // s4 (listed again: an inner block's local of the same name)
-    ccClump *bow;                            // s3
-    CONNECTION_T *nco;                       // s2
-    CONNECTION_T *co;                        // s1
-    // TODO
+    CONNECTION_T *co;
+    CONNECTION_T *nco;
+    ccClump *bow;
+    float pv[4];
+    float rotz;
+    float mat[4][4];
+    float dist;
+    float dist3D;
+    float dircZ;
+    float spP[4];
+    float epP[4];
+    float tposP[4];
+    float posP[4];
+    float tan;
+    float transparency;
+    int anmIndex;
+
+    co = m_connection;
+    nco = &co[1];
+    bow = m_bow;
+    anmIndex = m_anmIndex;
+    transparency = m_transparency;
+    sceVu0CopyVector( co->pos, m_sp );
+    ccTransPosW2P( co->posP, co->pos );
+    sceVu0CopyVector( co[19].pos, m_ep );
+    ccTransPosW2P( co[19].posP, co[19].pos );
+    ccTransPosW2P( spP, m_sp );
+    ccTransPosW2P( epP, m_ep );
+    co = nco;
+    for ( int i = 0; i < 18; i++ )
+    {
+        pv[0] = ccRandF( 100.0f );
+        pv[1] = 0.0f;
+        pv[2] = 100.0f * -i - 100.0f;
+        pv[3] = 1.0f;
+        rotz = ccRandF( PI );
+        sceVu0UnitMatrix( mat );
+        sceVu0RotMatrixZ( mat, mat, rotz );
+        sceVu0ApplyMatrix( pv, mat, pv );
+        sceVu0AddVector( co->posP, pv, spP );
+        ccTransPosP2W( co->pos, co->posP );
+        co++;
+    }
+    co = nco - 1;
+    for ( int i = 0; i < anmIndex; i++ )
+    {
+        sceVu0CopyVector( posP, co->posP );
+        sceVu0CopyVector( tposP, nco->posP );
+        dircZ = ccGetDirc( posP, tposP );
+        dist = ccGetDist( posP, tposP );
+        dist3D = ccGetDist3D( posP, tposP );
+        tan = atan2f( co->pos[2] - nco->pos[2], dist );
+        sceVu0UnitMatrix( mat );
+        mat[0][0] = 3.0f;
+        mat[1][1] = ( 1.0f / 900.0f ) * dist3D;
+        mat[2][2] = 3.0f;
+        sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+        sceVu0RotMatrixY( mat, mat, tan );
+        sceVu0RotMatrixZ( mat, mat, dircZ );
+        sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+        sceVu0TransMatrix( mat, mat, co->pos );
+        ccSetCoordMatrix( bow, mat );
+        bow->SetTransparency( transparency );
+        bow->Draw();
+        co++;
+        nco++;
+    }
+    if ( anmIndex != 19 )
+    {
+        anmIndex++;
+        if ( anmIndex == 19 )
+        {
+            m_bShock = 1;
+        }
+    }
+    if ( m_bShock == 1 )
+    {
+        m_endFlag = 1;
+        m_status[0] = 1;
+        m_bShock = 2;
+    }
+    if ( m_bShock == 2 )
+    {
+        float t;
+
+        t = m_transparency;
+        t -= 1.0f / 15.0f;
+        if ( t < 0.0f )
+        {
+            t = 0.0f;
+            m_delFlag = 1;
+        }
+        m_transparency = t;
+    }
+    m_anmIndex = anmIndex;
 }
 #endif
 
