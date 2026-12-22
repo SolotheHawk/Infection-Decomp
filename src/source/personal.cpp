@@ -1661,10 +1661,10 @@ int ccAI::CheckItemList2( int itype )
     result = 0;
     for ( i = 0; i < 40; i++ )
     {
-        m = il[i].category << 16;
-        if ( IsUsableItemCode( m ) && il[i].id != -1 && il[i].num )
+        if ( IsUsableItemCode( il[i].category << 16 ) && il[i].id != -1 && il[i].num )
         {
-            ip = ccGetItemParam( m | il[i].id );
+            m = ( il[i].category << 16 ) | il[i].id;
+            ip = ccGetItemParam( m );
             sid = ip->skillID;
             sp = sid != -1 ? ccGetSkillParam( sid ) : 0;
             switch ( itype )
@@ -1777,10 +1777,9 @@ int ccAI::SearchItemListBySkill( int n )
     il = saveData->GetItemList( bodyPtr->base->id );
     for ( i = 0; i < 40; i++ )
     {
-        m = il[i].category << 16;
-        if ( IsUsableItemCode( m ) && il[i].id != -1 && il[i].num )
+        if ( IsUsableItemCode( il[i].category << 16 ) && il[i].id != -1 && il[i].num )
         {
-            result = m | il[i].id;
+            result = m = ( il[i].category << 16 ) | il[i].id;
             if ( ccGetItemParam( result )->skillID == n )
             {
                 return result;
@@ -1799,19 +1798,17 @@ ccAI::SearchItemListByHeal
 #ifdef NON_MATCHING // 00588a50 SearchItemListByHeal__4ccAIFi
 int ccAI::SearchItemListByHeal( int n )
 {
-    int result;
-    int m;
     int i;
+    int m;
+    int result = -1;
     ccItemList *il;
 
     il = saveData->GetItemList( bodyPtr->base->id );
-    result = -1;
     for ( i = 0; i < 40; i++ )
     {
-        m = il[i].category << 16;
-        if ( IsUsableItemCode( m ) && il[i].id != -1 && il[i].num )
+        if ( IsUsableItemCode( il[i].category << 16 ) && il[i].id != -1 && il[i].num )
         {
-            m |= il[i].id;
+            m = ( il[i].category << 16 ) | il[i].id;
             if ( ccGetSkillParam( ccGetItemParam( m )->skillID )->type & 0x40000 )
             {
                 switch ( ccGetItemParam( m )->skillID )
@@ -1871,18 +1868,18 @@ ccAI::SearchItemListByBuff
 #ifdef NON_MATCHING // 00588d30 SearchItemListByBuff__4ccAIFv
 int ccAI::SearchItemListByBuff()
 {
+    int i;
     int s;
     int m;
-    int i;
     ccItemList *il;
 
     il = saveData->GetItemList( bodyPtr->base->id );
     for ( i = 0; i < 40; i++ )
     {
-        m = il[i].category << 16;
-        if ( IsUsableItemCode( m ) && il[i].id != -1 && il[i].num )
+        if ( IsUsableItemCode( il[i].category << 16 ) && il[i].id != -1 && il[i].num )
         {
-            s = ccGetItemParam( m | il[i].id )->skillID;
+            m = ( il[i].category << 16 ) | il[i].id;
+            s = ccGetItemParam( m )->skillID;
             if ( ccGetSkillParam( s )->type & 0x10000 && s != 178 && s != 179 && s != 180 )
             {
                 return 1;
@@ -1908,10 +1905,10 @@ int ccAI::SearchItemListByDebuff()
     il = saveData->GetItemList( bodyPtr->base->id );
     for ( i = 0; i < 40; i++ )
     {
-        m = il[i].category << 16;
-        if ( IsUsableItemCode( m ) && il[i].id != -1 && il[i].num )
+        if ( IsUsableItemCode( il[i].category << 16 ) && il[i].id != -1 && il[i].num )
         {
-            if ( ccGetSkillParam( ccGetItemParam( m | il[i].id )->skillID )->type & 0x20000 )
+            m = ( il[i].category << 16 ) | il[i].id;
+            if ( ccGetSkillParam( ccGetItemParam( m )->skillID )->type & 0x20000 )
             {
                 return 1;
             }
@@ -1936,10 +1933,10 @@ int ccAI::SearchItemListByMagicAttack()
     il = saveData->GetItemList( bodyPtr->base->id );
     for ( i = 0; i < 40; i++ )
     {
-        m = il[i].category << 16;
-        if ( IsUsableItemCode( m ) && il[i].id != -1 && il[i].num )
+        if ( IsUsableItemCode( il[i].category << 16 ) && il[i].id != -1 && il[i].num )
         {
-            if ( ccSkillCheckType( ccGetSkillParam( ccGetItemParam( m | il[i].id )->skillID ) ) == 1 )
+            m = ( il[i].category << 16 ) | il[i].id;
+            if ( ccSkillCheckType( ccGetSkillParam( ccGetItemParam( m )->skillID ) ) == 1 )
             {
                 return 1;
             }
