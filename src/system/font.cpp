@@ -51,13 +51,12 @@ static inline void ccFlipOff( int &flipFlag )
 fontInit
 ================
 */
-#ifdef NON_MATCHING // 0015c900 fontInit__Fv
 void fontInit()
 {
     fontTex = 0;
-    fontSys = (ccFont *)new ccSprite;
+    fontSys = new ccFont;
     fontSys->SetPrim( 512, 0 );
-    fontDef = (ccFont *)new ccSprite;
+    fontDef = new ccFont;
     fontDef->SetPrim( 1024, 0 );
     fontSys->SetType( 0 );
     fontDef->SetType( 0 );
@@ -67,7 +66,6 @@ void fontInit()
     scFadeDef = new ccScFade;
     vLineSysInit( 64 );
 }
-#endif
 
 /*
 ================
@@ -287,7 +285,7 @@ static void sdec2str( int clm, long num, char *str, int f )
 ccKanji::Init
 ================
 */
-#ifdef NON_MATCHING // 0015d0f0 Init__7ccKanjiFii
+#ifdef NON_MATCHING // 0015d0f0 Init__7ccKanjiFii OPEN: 124 of 129 words, inline: needs the ccBltData( type, psm, w, h ) inline ctor in sysblt.h (matches with it)
 void ccKanji::Init( int l, int m )
 {
     int sch;
@@ -295,10 +293,10 @@ void ccKanji::Init( int l, int m )
     int sth;
     int stw;
 
-    kt = 0;
     SetPrim( m, 0 );
+    kt = 0;
     CopyTex( fontTex );
-    if ( l >= 4 )
+    if ( l > 3 )
     {
         l = 3;
     }
@@ -490,82 +488,80 @@ ccKanji *ccInitKanji( int m, int t )
 ccKanjiStrcat
 ================
 */
-#ifdef NON_MATCHING // 0015eed0 ccKanjiStrcat__FPcPci
 void ccKanjiStrcat( char *s0, char *s1, int m )
 {
-    unsigned int code;
-    char *name;
-    int i;
-    char *s2;
     char str[51];
+    char *s2;
+    int i;
+    char *name;
+    unsigned int code;
 
     s2 = str;
-    for ( i = 0; i < m; )
+    i = 0;
+    while ( 1 )
     {
+        if ( i >= m )
+        {
+            break;
+        }
         if ( s1 == 0 )
         {
             *s2++ = ' ';
             i++;
             continue;
         }
-        code = *s1;
-        if ( code == '#' && s1[1] == '0' )
+        if ( *s1 == '#' && s1[1] == '0' )
         {
             name = saveData->plName;
-            while ( *name )
+            while ( i < m && *name )
             {
                 *s2++ = *name++;
-                if ( ++i >= m )
-                {
-                    break;
-                }
+                i++;
             }
             s1 += 2;
             continue;
         }
-        if ( code == '#' && s1[1] == '1' )
+        if ( *s1 == '#' && s1[1] == '1' )
         {
             name = saveData->plRealName;
-            while ( *name )
+            while ( i < m && *name )
             {
                 *s2++ = *name++;
-                if ( ++i >= m )
-                {
-                    break;
-                }
+                i++;
             }
             s1 += 2;
             continue;
         }
-        if ( code == 0 )
+        if ( *s1 == 0 )
         {
             *s2++ = ' ';
             i++;
         }
-        else if ( code == '#' )
+        else if ( *s1 == '#' )
         {
-            s2[0] = code;
+            s2[0] = *s1;
             s2[1] = s1[1];
             s2 += 2;
             s1 += 2;
         }
-        else if ( code == '%' )
+        else if ( *s1 == '%' )
         {
-            s2[0] = code;
+            s2[0] = *s1;
             s2[1] = s1[1];
             s2 += 2;
             s1 += 2;
             i++;
         }
-        else if ( code >= 32 && code < 128 )
+        else if ( *s1 >= 32 && *s1 < 128 )
         {
-            *s2++ = code;
+            *s2 = *s1;
+            s2++;
             s1++;
             i++;
         }
         else
         {
-            code = ccGetExtendedCode( (unsigned char)code << 8 | (unsigned char)s1[1] );
+            code = ccGetExtendedCode( (unsigned char)*s1 << 8 | (unsigned char)s1[1] );
             if ( (unsigned char)( code >> 8 ) == '%' )
             {
                 s2[0] = code >> 8;
@@ -585,14 +581,12 @@ void ccKanjiStrcat( char *s0, char *s1, int m )
     *s2 = 0;
     strcat( s0, str );
 }
-#endif
 
 /*
 ================
 ccKanjiStrlen
 ================
 */
-#ifdef NON_MATCHING // 0015f120 ccKanjiStrlen__FPc
 int ccKanjiStrlen( char *m )
 {
     unsigned int code;
@@ -600,8 +594,12 @@ int ccKanjiStrlen( char *m )
     int i;
 
     i = 0;
-    while ( *m )
+    while ( 1 )
     {
+        if ( *m == 0 )
+        {
+            break;
+        }
         if ( *m == '#' )
         {
             if ( m[1] == '0' )
@@ -635,15 +633,14 @@ int ccKanjiStrlen( char *m )
         }
         else
         {
-            code = (unsigned char)*m;
-            if ( code >= 32 && code < 128 )
+            if ( (unsigned char)*m >= 32 && (unsigned char)*m < 128 )
             {
                 m++;
                 i++;
             }
             else
             {
-                code = ccGetExtendedCode( code << 8 | (unsigned char)m[1] );
+                code = ccGetExtendedCode( (unsigned char)*m << 8 | (unsigned char)m[1] );
                 if ( (unsigned char)( code >> 8 ) == '%' )
                 {
                     m += 2;
@@ -659,7 +656,6 @@ int ccKanjiStrlen( char *m )
     }
     return i;
 }
-#endif
 
 /*
 ================
