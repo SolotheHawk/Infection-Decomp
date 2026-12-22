@@ -158,11 +158,11 @@ source/strdemo.cpp	-O2	delay 0/33
 source/stream.cpp	-O2	delay 0/22
 source/tobj.cpp	-O2,p	delay 0/11
 source/toppage.cpp	-O2,p -inline auto	probe (_SetCommand is out of line and inlined into _Normal, Init into _BBS: only -inline auto does; loop-exit nop in ccThToppage needs ,p)
-source/town01.cpp	-O2	delay 0/8
-source/town02.cpp	-O2	delay 0/8
+source/town01.cpp	-O2,p	probe: DrawFloor (loop-exit nop needs ,p)
+source/town02.cpp	-O2,p	probe: DrawFloor (loop-exit nop needs ,p)
 source/town03.cpp	-O2	delay 0/10
 source/town04.cpp	-O2,p	probe: DrawFloor (loop-exit nop needs ,p)
-source/town05.cpp	-O2	delay 0/8
+source/town05.cpp	-O2,p	probe: DrawFloor (loop-exit nop needs ,p)
 source/uprollstr.cpp	-O2,p	probe (ccUprollStr::Ctrl, AddStr, ccDamUprStr::ResetAll, DrawAll, AddStr match; without ,p 5 of 7 differ by the loop-exit nops; -inline auto not needed)
 source/uprollstr.h	-O2	default
 source/useitem.cpp	-O2	delay 0/4

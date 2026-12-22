@@ -13,6 +13,8 @@
 #include "source/roottown.h"
 #include "system/libcc3d.h"
 #include "system/sprite.h"
+#include "system/libccs2.h"
+#include "system/system.h"
 
 class ccAnm;
 class ccTexChunk;
@@ -66,6 +68,24 @@ static inline void SetSpriteCenter( ccSprite *s, float x, float y )
 {
     s->cx = x;
     s->cy = y;
+}
+
+// invented name: the 4.12 fixed point of a texture coordinate, with system.h's ccVu0FtoI12
+static inline int ccTexCoordI12( float f )
+{
+    u_long128 d;
+
+    ccVu0FtoI12( d, f );
+    return (int)d;
+}
+
+// invented name: a water surface's scroll, given in texture coordinates (the root towns' water animations)
+static inline void SetAnmUV( ccAnm *a, float u, float v, int mask )
+{
+    unsigned short iu = ccTexCoordI12( u );
+    unsigned short iv = ccTexCoordI12( v );
+
+    a->SetUV( iu, iv, 0, mask );
 }
 
 #endif // TOWN01_H

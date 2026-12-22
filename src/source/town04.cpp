@@ -228,16 +228,6 @@ ROOTTOWN04::DrawBG
 ================
 */
 #ifdef NON_MATCHING // 0042a900 DrawBG__10ROOTTOWN04Fv OPEN: 10 of 229 words, register only: after the vftoi12 conversions retail does qmfc2 into a0 and sign-extends in place, this build does qmfc2 into v1 (TOBJ::Move's wall)
-// invented name: the conversion as a value (retail records no local for the VU0 result); also in world_man.cpp
-// and tobj.cpp
-static inline int ccFtoI12( float f )
-{
-    u_long128 d;
-
-    ccVu0FtoI12( d, f );
-    return (int)d;
-}
-
 void ROOTTOWN04::DrawBG()
 {
     ccDummyPosChunk *dmy;
@@ -257,9 +247,9 @@ void ROOTTOWN04::DrawBG()
         v[1] = 0.0f;
     }
     mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr4clo1", 0 );
-    mat->u = ccFtoI12( v[0] ) - mat->chunk->cropU;
+    mat->u = ccTexCoordI12( v[0] ) - mat->chunk->cropU;
     mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr4clo2", 0 );
-    mat->u = ccFtoI12( v[0] ) - mat->chunk->cropU;
+    mat->u = ccTexCoordI12( v[0] ) - mat->chunk->cropU;
     pos[0] = 0.0f;
     pos[1] = 0.0f;
     pos[2] = 0.0f;
@@ -276,10 +266,10 @@ void ROOTTOWN04::DrawBG()
     if ( saveData->crisis )
     {
         mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr4dat1_2", 0 );
-        mat->u = ccFtoI12( v[1] ) - mat->chunk->cropU;
+        mat->u = ccTexCoordI12( v[1] ) - mat->chunk->cropU;
         mat = (ccMaterial *)ccs->GetSubstAdrsF( "MAT_sr4dat1_3", 0 );
-        mat->u = ccFtoI12( v[1] ) - mat->chunk->cropU;
-        mat->v = ccFtoI12( v[1] ) - mat->chunk->cropV;
+        mat->u = ccTexCoordI12( v[1] ) - mat->chunk->cropU;
+        mat->v = ccTexCoordI12( v[1] ) - mat->chunk->cropV;
         ccLayer::active = worldman->bgLayer[2];
         cbg[0]->SetMatrix_PosRotZYX( pos, rot );
         cbg[0]->Draw();
@@ -382,29 +372,27 @@ void ROOTTOWN04::DrawFloor()
 ROOTTOWN04::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 0042af00 DrawMap__10ROOTTOWN04Fv
+#ifdef NON_MATCHING // 0042af00 DrawMap__10ROOTTOWN04Fv OPEN: 159 of 993 words, register/schedule: retail holds an icon's x in a2 (here a0) and orders the float loads of the icon positions differently
 void ROOTTOWN04::DrawMap()
 {
-    int coveralpha;
-    int alpha;
-    float y;
-    float x;
-    int cy;
-    int addy;
-    int i;
-    float pos[4];
-    float direc[4];
-    int alpha2;
+    int bx1;
+    int bx2;
+    int by1;
+    int by2;
     int py;
     int px;
-    int by2;
-    int by1;
-    int bx2;
-    int bx1;
+    int alpha2;
+    float direc[4];
+    float pos[4];
+    int i;
+    int addy = 0;
+    int cy = ( maph - 160 ) / 2;
+    float x;
+    float y;
+    int alpha;
+    int coveralpha;
     static float r = 0.0f;
 
-    addy = 0;
-    cy = ( maph - 160 ) / 2;
     if ( worldman->townMapMode != 1 )
     {
         ccRotate( r, 0.31415927f );
@@ -422,8 +410,12 @@ void ROOTTOWN04::DrawMap()
         SetSpriteTransp( map[2], worldman->GetMapAlpha() );
         sceVu0CopyVector( direc, plw.pw->dirc );
         sceVu0CopyVector( pos, plw.pw->pos );
-        x = pos[0] / 100.0f * stepw;
-        y = -1.0f * pos[1] / 100.0f * steph + 16.0f;
+        x = pos[0] / 100.0f;
+        x *= stepw;
+        y = -1.0f * pos[1];
+        y /= 100.0f;
+        y *= steph;
+        y += 16.0f;
         if ( cy )
         {
             addy = (int)y;
@@ -464,29 +456,29 @@ void ROOTTOWN04::DrawMap()
         {
             if ( cy + addy < RT04ICONPOS[i].y )
             {
-                SetSpriteUV( map[1], 0, 164 );
+                SetSpriteUV( map[1], 164 * 16, 0 );
                 SetSpriteSrcSize( map[1], 54, 59 );
                 SetSpriteCenter( map[0], -27.0f, -29.0f );
                 SetSpriteDrawSize( map[1], 54.0f, 59.0f );
                 if ( RT04ICONPOS[i].x > mapw / 2 )
                 {
                     SetSpritePos( map[1], 340.0f + RT04ICONPOS[i].x, 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f );
-                    RT04ICONPOS[i].tmpx = (int)( 340.0f + RT04ICONPOS[i].x );
-                    RT04ICONPOS[i].tmpy = (int)( 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f );
+                    RT04ICONPOS[i].tmpx = 340.0f + RT04ICONPOS[i].x;
+                    RT04ICONPOS[i].tmpy = 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f;
                 }
                 else
                 {
                     SetSpritePos( map[1], 340.0f + RT04ICONPOS[i].x + 6.0f - 54.0f,
                                   36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f );
-                    RT04ICONPOS[i].tmpx = (int)( 340.0f + RT04ICONPOS[i].x + 6.0f - 54.0f );
-                    RT04ICONPOS[i].tmpy = (int)( 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f );
+                    RT04ICONPOS[i].tmpx = 340.0f + RT04ICONPOS[i].x + 6.0f - 54.0f;
+                    RT04ICONPOS[i].tmpy = 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f;
                     map[1]->ctrl |= 0x20;
                 }
                 bx1 = RT04ICONPOS[i].tmpx;
                 by1 = RT04ICONPOS[i].tmpy + 10;
                 bx2 = bx1 + 46;
                 by2 = by1 + 35;
-                if ( px >= bx1 + 8 && px <= bx2 && py >= by1 && py <= by2 )
+                if ( bx1 + 8 <= px && px <= bx2 && by1 <= py && py <= by2 )
                 {
                     alpha2 = 64;
                 }
@@ -511,15 +503,15 @@ void ROOTTOWN04::DrawMap()
                 {
                     SetSpritePos( map[1], 340.0f + RT04ICONPOS[i].x + 15.0f,
                                   36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
-                    RT04ICONPOS[i].tmpx2 = (int)( 340.0f + RT04ICONPOS[i].x + 15.0f );
-                    RT04ICONPOS[i].tmpy2 = (int)( 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
+                    RT04ICONPOS[i].tmpx2 = 340.0f + RT04ICONPOS[i].x + 15.0f;
+                    RT04ICONPOS[i].tmpy2 = 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f + 14.0f;
                 }
                 else
                 {
                     SetSpritePos( map[1], 340.0f + RT04ICONPOS[i].x + 15.0f - 54.0f + 6.0f,
                                   36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
-                    RT04ICONPOS[i].tmpx2 = (int)( 340.0f + RT04ICONPOS[i].x + 15.0f - 54.0f + 6.0f );
-                    RT04ICONPOS[i].tmpy2 = (int)( 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
+                    RT04ICONPOS[i].tmpx2 = 340.0f + RT04ICONPOS[i].x + 15.0f - 54.0f + 6.0f;
+                    RT04ICONPOS[i].tmpy2 = 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f + 14.0f;
                 }
                 if ( alpha2 == 128 )
                 {
@@ -543,7 +535,7 @@ void ROOTTOWN04::DrawMap()
             {
                 if ( RT04ICONPOS[i].alpha != 0 && RT04ICONPOS[i].tmpx != -1 )
                 {
-                    SetSpriteUV( map[1], 0, 164 );
+                    SetSpriteUV( map[1], 164 * 16, 0 );
                     SetSpriteSrcSize( map[1], 54, 59 );
                     SetSpriteDrawSize( map[1], 54.0f, 59.0f );
                     SetSpritePosInt( map[1], RT04ICONPOS[i].tmpx, RT04ICONPOS[i].tmpy );
@@ -577,7 +569,7 @@ void ROOTTOWN04::DrawMap()
             }
         }
         coveralpha = 128;
-        SetSpriteUV( map[0], 0, 140 );
+        SetSpriteUV( map[0], 140 * 16, 0 );
         SetSpriteDrawSize( map[0], 24.0f, 140.0f );
         SetSpriteSrcSize( map[0], 24, 140 );
         SetSpritePos( map[0], 71.0f, 12.0f );
@@ -589,7 +581,7 @@ void ROOTTOWN04::DrawMap()
         }
         SetSpriteAlpha( map[0], coveralpha );
         map[0]->MakePacketS( 0, 1 );
-        SetSpriteUV( map[0], 0, 140 );
+        SetSpriteUV( map[0], 140 * 16, 0 );
         SetSpriteDrawSize( map[0], 24.0f, 140.0f );
         SetSpriteSrcSize( map[0], 24, 140 );
         SetSpritePos( map[0], 71.0f, 148.0f );
