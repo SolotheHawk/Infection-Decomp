@@ -5483,7 +5483,7 @@ void ccDarkHandElement::Draw()
 ccDarkBallElement::ccDarkBallElement
 ================
 */
-#ifdef NON_MATCHING // 004f9160 __ct__17ccDarkBallElementFv
+#ifdef NON_MATCHING // 004f9160 __ct__17ccDarkBallElementFv OPEN: 20 of 264 words, register: the shared zero of the two bitfield stores and the generator pointer take a1 and a2 the other way round
 ccDarkBallElement::ccDarkBallElement()
 {
     ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
@@ -7487,21 +7487,24 @@ ccEffectElement *effExplode3( float *pos, float *spd, float scale, int attr )
 effThunderShock
 ================
 */
-#ifdef NON_MATCHING // 005002a0 effThunderShock__FPfi
 void effThunderShock( float *pos, int type )
 {
     ccEffectElement *eff;
     ccParticleGenerator *gp;
-    ccParticleForceFieldParam *ff;
     ccParticleGeneratorParam *gen;
-    int ringTex;
-    float dirc[4];
+    ccParticleForceFieldParam *ff;
+    int ringTex = 0; // the debug info records it; nothing reads it
     float spd[4];
+    float dirc[4];
 
+    // retail compares type with 0 and 3 and nothing uses the result
+    if ( type < 0 || type > 2 )
+    {
+        type = 0;
+    }
     ccVu0ClearVector( dirc );
     ccVu0ClearVector( spd );
-    ringTex = 200;
-    effSummonRingElement( pos, dirc, ringTex );
+    effSummonRingElement( pos, dirc, 200 );
     gen = &effElementGeneratorTbl[2];
     ff = &effElementFFTbl[8];
     gp = new ccParticleGenerator( gen, ff, ff++, 0, 0 );
@@ -7514,7 +7517,6 @@ void effThunderShock( float *pos, int type )
         eff->SetScaleAnm( 1.0f, 5.0f, 15.0f );
     }
 }
-#endif
 
 /*
 ================
@@ -7556,7 +7558,6 @@ inline ccSoilUpheavalMngrElement::ccSoilUpheavalMngrElement( ccSkill *skillPtr, 
 ccUpheavalElementGenerate
 ================
 */
-#ifdef NON_MATCHING // 005007e0 ccUpheavalElementGenerate__FP7ccSkilli
 ccEffectElement *ccUpheavalElementGenerate( ccSkill *skillPtr, int level )
 {
     ccEffectElement *eff;
@@ -7584,7 +7585,6 @@ ccEffectElement *ccUpheavalElementGenerate( ccSkill *skillPtr, int level )
     }
     return eff;
 }
-#endif
 
 /*
 ================
