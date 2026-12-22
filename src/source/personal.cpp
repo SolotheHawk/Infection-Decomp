@@ -236,14 +236,14 @@ int ccAI::Brains()
     {
         skillMask = 3;
     }
-    if ( !bp->condition.dead )
+    if ( bp->condition.dead == 0 )
     {
         if ( mode == 6 )
         {
             ChangeMode( 1, 0 );
         }
     }
-    else if ( ( bp->condition.dead == 4 || bp->condition.dead == 5 ) && bp->ghostFlag )
+    else if ( ( bp->condition.dead == 4 || bp->condition.dead == 5 ) && ( (ccFellow *)bp )->GetGhostFlag() != 0 )
     {
         if ( mode != 6 )
         {
@@ -262,12 +262,6 @@ int ccAI::Brains()
     {
         switch ( game->area )
         {
-        case 2:
-            result = ActInDungeon();
-            break;
-        case 1:
-            result = ActInField();
-            break;
         case 0:
             if ( game->field == 13 )
             {
@@ -277,6 +271,12 @@ int ccAI::Brains()
             {
                 result = ActInTown();
             }
+            break;
+        case 1:
+            result = ActInField();
+            break;
+        case 2:
+            result = ActInDungeon();
             break;
         }
     }
