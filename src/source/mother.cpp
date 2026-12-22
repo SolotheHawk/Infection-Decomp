@@ -37,11 +37,6 @@ invented name: sets the font's first vertex alpha
 (retail inlines it; it belongs to ccSprite)
 ================
 */
-static inline void SetFontAlpha( ccFont *f, int a )
-{
-    f->color[0][1] = ( f->color[0][1] & 0xff ) | ( (unsigned long)a << 32 );
-}
-
 // invented name: retail sets the sound system's start flag through an inline helper (it belongs to ccSound)
 static inline void SetGameStart( ccSound *snd, int f )
 {
