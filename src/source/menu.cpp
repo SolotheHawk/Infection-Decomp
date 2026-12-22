@@ -9902,23 +9902,290 @@ void ccMenuCtrl::TalkMenu()
 ccMenuCtrl::TradeMenu
 ================
 */
-#ifdef NON_MATCHING // 0054e720 TradeMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 0054e720 TradeMenu__10ccMenuCtrlFv OPEN: 57 of 867 words, register/schedule: the item loops' count and index registers
 void ccMenuCtrl::TradeMenu()
 {
-    ccMsgData m;                             // sp+208
+    ccMenuList *ml;                          // s4
     int id;                                  // a1
     ccCharBaseParam *base;                   // v0
     int tf;                                  // s0
     ccItemList *il;                          // v0
     ccItemList *tsil;                        // v0
-    ccItemList *isil;                        // v0
     int tsn;                                 // a0
     int isn;                                 // v1
-    short ts[16];                            // sp+176
     short is[40];                            // sp+96
+    short ts[16];                            // sp+176
+    ccMsgData m;                             // sp+208
     int i;                                   // v0
-    ccMenuList *ml;                          // s4
-    // TODO
+
+    ml = &menuList[menu];
+    isn = 0;
+    tsn = 0;
+    tf = 0;
+    il = saveData->itemList[0];
+    for ( i = 0; i < 40; i++ )
+    {
+        is[i] = -1;
+        if ( il->category >= 0 && il->category != 15 && il->id >= 0 )
+        {
+            is[isn++] = i;
+        }
+        il++;
+    }
+    if ( !cmndTargetPrev )
+    {
+        proccess = 100;
+    }
+    else
+    {
+        base = cmndTargetPrev->base;
+        if ( base->type & 4 )
+        {
+            tsil = saveData->spcTradeList[base->id - 1];
+        }
+        else if ( base->type & 0x02000018 )
+        {
+            if ( base->id >= 66 && base->id < 80 )
+            {
+                tsil = &tpcTradeList[base->id - 66][0][0];
+                tf = 1;
+            }
+            else
+            {
+                if ( base->id >= 145 && base->id < 154 )
+                {
+                    id = base->id - 109;
+                }
+                else
+                {
+                    id = base->id - 30;
+                }
+                tsil = saveData->npcTradeList[id];
+            }
+        }
+        if ( !tf )
+        {
+            il = tsil;
+            for ( i = 0; i < 16; i++ )
+            {
+                ts[i] = -1;
+                if ( il->category >= 0 && il->category != 15 && il->id >= 0 )
+                {
+                    ts[tsn++] = i;
+                }
+                il++;
+            }
+        }
+        else
+        {
+            for ( i = 0; i < 16; i++ )
+            {
+                ts[i] = -1;
+                if ( i < 3 )
+                {
+                    il = &tsil[i * 4];
+                    if ( il->category >= 0 && il->category != 15
+                         && il->id >= 0
+                         && ccGetTradeSW( saveData, base->id - 66, i ) )
+                    {
+                        ts[tsn++] = i;
+                    }
+                }
+            }
+        }
+    }
+    switch ( proccess )
+    {
+    case 0:
+        talkTradeFlag = 1;
+        ml->disp = 4;
+        if ( isn == 0 )
+        {
+            proccess = 20;
+        }
+        else if ( tsn == 0 )
+        {
+            proccess = 30;
+        }
+        else
+        {
+            if ( !ml->index )
+            {
+                temp[0] = 0;
+                temp[1] = 0;
+                temp[2] = 0;
+                temp[3] = 0;
+                temp[4] = 0;
+                temp[5] = 0;
+                temp[6] = 0;
+                temp[7] = 0;
+                drainItem[0] = -1;
+                drainItem[1] = -1;
+                drainItem[2] = -1;
+                drainItem[3] = -1;
+                ccOpenHelp( ccKanjiStrSeparate( tradeMenuHelp[0], 0 ),
+                            ccKanjiStrSeparate( tradeMenuHelp[0], 1 ) );
+            }
+            bgStatus = 1;
+            if ( !still )
+            {
+                ccSleepAllThread();
+                StillOn();
+            }
+            ml->my = 0;
+            ml->y = 0;
+            exceptionDisp = 0;
+            proccess++;
+        }
+        break;
+    case 1:
+        if ( ml->index == 0 )
+        {
+            if ( ccMsg->Check( 0 ) )
+            {
+                ccMsg->Close();
+                waitCount = 0;
+                ml->index = 1;
+                proccess++;
+            }
+        }
+        else
+        {
+            waitCount = 6;
+            proccess++;
+        }
+        break;
+    case 2:
+        if ( waitCount++ > 6 )
+        {
+            ml->my = tsn;
+            if ( tsn < 8 )
+            {
+                ml->y = tsn;
+            }
+            else
+            {
+                ml->y = 8;
+            }
+            menuStatus = 1;
+            exceptionDisp = 1;
+            menuWindow->InitCursol( 0 );
+            menuWindowPr->InitCursol( 0 );
+            proccess++;
+        }
+        break;
+    case 3:
+        ml->select = temp[4];
+        ml->dy = temp[5];
+        SelectScr( 0, 0, 0 );
+        temp[4] = ml->select;
+        temp[5] = ml->dy;
+        if ( tf )
+        {
+            il = &tsil[ts[temp[4]] * 4];
+        }
+        else
+        {
+            il = &tsil[ts[temp[4]]];
+        }
+        if ( ( ccSys->pad[0].push & 0x10 ) && il->category >= 0
+             && il->category < 10 )
+        {
+            ccSeOn( 18 );
+            itemNum = ( il->category << 16 ) | il->id;
+            ChangeMenu( 64 );
+            break;
+        }
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess = 100;
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            drainItem[0] = ccGetItemCode( il );
+            temp[0] = il->num;
+            menuStatus = 3;
+            ml->index = 0;
+            ChangeMenu( 49 );
+            break;
+        }
+        m.emode = 256;
+        ccSetItemHelp( &m, il->category, il->id );
+        ccMsg->DispMsg( &m, 0 );
+        break;
+    case 20:
+        bgStatus = 1;
+        if ( !still )
+        {
+            ccSleepAllThread();
+            StillOn();
+        }
+        ccOpenHelp( ccKanjiStrSeparate( tradeMenuHelp[3], 0 ), 0 );
+        proccess++;
+        break;
+    case 21:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            proccess = 100;
+        }
+        break;
+    case 30:
+        bgStatus = 1;
+        if ( !still )
+        {
+            ccSleepAllThread();
+            StillOn();
+        }
+        ccOpenHelp( ccKanjiStrSeparate( tradeMenuHelp[3], 0 ), 0 );
+        proccess++;
+        break;
+    case 31:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            proccess = 100;
+        }
+        break;
+    case 40:
+        bgStatus = 1;
+        if ( !still )
+        {
+            ccSleepAllThread();
+            StillOn();
+        }
+        ccOpenHelp( ccKanjiStrSeparate( tradeMenuHelp[4], 0 ),
+                    ccKanjiStrSeparate( tradeMenuHelp[4], 1 ) );
+        proccess++;
+        break;
+    case 41:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            proccess = 100;
+        }
+        break;
+    case 100:
+        menuStatus = 3;
+        bgStatus = 3;
+        ml->index = 0;
+        exceptionDisp = 0;
+        ccChangeCmndTarget( cmndTargetPrev );
+        if ( mode == 1 && still == 1 )
+        {
+            ccWakeAllThread();
+            Disp();
+            ccBreathThread( 1 );
+            StillOff();
+        }
+        ReturnMenu();
+        break;
+    }
 }
 #endif
 
