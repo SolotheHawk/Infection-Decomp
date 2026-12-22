@@ -533,6 +533,7 @@ void ccSeOnNote( int code, char note )
 ccSeOn3D
 ================
 */
+#ifdef NON_MATCHING // 00179d90 ccSeOn3D__FiPf MATCH-PENDING: R1, sceMSIn_PutMsg in sdk/libmsin.h must be declared ( ctx, int port, unsigned int msg ); the cast stands in for it
 void ccSeOn3D( int code, float *pos )
 {
     SETBL *se;
@@ -579,12 +580,14 @@ void ccSeOn3D( int code, float *pos )
         sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
     }
 }
+#endif
 
 /*
 ================
 ccSeOn3DNote
 ================
 */
+#ifdef NON_MATCHING // 00179f50 ccSeOn3DNote__FiPfc MATCH-PENDING: R1, sceMSIn_PutMsg in sdk/libmsin.h must be declared ( ctx, int port, unsigned int msg ); the cast stands in for it
 void ccSeOn3DNote( int code, float *pos, char note )
 {
     SETBL *se;
@@ -634,12 +637,14 @@ void ccSeOn3DNote( int code, float *pos, char note )
         sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
     }
 }
+#endif
 
 /*
 ================
 ccSeOn3DLoop
 ================
 */
+#ifdef NON_MATCHING // 0017a140 ccSeOn3DLoop__FiPf MATCH-PENDING: R1, sceMSIn_PutMsg in sdk/libmsin.h must be declared ( ctx, int port, unsigned int msg ); the cast stands in for it
 int ccSeOn3DLoop( int code, float *pos )
 {
     SETBL *se;
@@ -698,6 +703,7 @@ int ccSeOn3DLoop( int code, float *pos )
     sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
     return id;
 }
+#endif
 
 /*
 ================
@@ -1292,6 +1298,7 @@ void ccSndBgmCtrl()
 waterTest
 ================
 */
+#ifdef NON_MATCHING // 0017bac0 waterTest__Fv MATCH-PENDING: R1, sceMSIn_PutMsg in sdk/libmsin.h must be declared ( ctx, int port, unsigned int msg ); the cast stands in for it
 void waterTest()
 {
     SETBL *se;
@@ -1419,12 +1426,14 @@ void waterTest()
         }
     }
 }
+#endif
 
 /*
 ================
 tobjSeLoopStart
 ================
 */
+#ifdef NON_MATCHING // 0017bf20 tobjSeLoopStart__FPf MATCH-PENDING: R1, sceMSIn_PutMsg in sdk/libmsin.h must be declared ( ctx, int port, unsigned int msg ); the cast stands in for it
 void tobjSeLoopStart( float *pos )
 {
     SETBL *se;
@@ -1474,6 +1483,7 @@ void tobjSeLoopStart( float *pos )
         ccSnd->tobjFlag = 1;
     }
 }
+#endif
 
 /*
 ================
