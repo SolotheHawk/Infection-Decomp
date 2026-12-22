@@ -201,17 +201,63 @@ void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
 WORLD::DrawDungeonOnMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a2c60 DrawDungeonOnMiniMap__5WORLDFiiPiPi
+#ifdef NON_MATCHING // 005a2c60 DrawDungeonOnMiniMap__5WORLDFiiPiPi OPEN: 229 of 322 words, size/frame: retail keeps the loop y on the stack and suby in a saved register, ours spills suby
 void WORLD::DrawDungeonOnMiniMap( int subx, int suby, int *xpos, int *ypos )
 {
-    int posofs[18];                          // sp+192
-    int i;                                   // s1
-    int y;                                   // sp+160
-    int x;                                   // s6
-    float pos[4];                            // sp+176
-    int circleY;                             // v0
-    int circleX;                             // v0
-    // TODO
+    int circleX;
+    int circleY;
+    float pos[4];
+    int x;
+    int y;
+    int i;
+    int posofs[18] = {
+        0, 0, -160, 0, 160, 0, 0, -160, 0, 160,
+        -160, -160, 160, -160, -160, 160, 160, 160,
+    };
+
+    SetSpriteTexel( minimap, FP_DUNGEON.x, FP_DUNGEON.y );
+    SetSpriteSize( minimap, FP_DUNGEON.w, FP_DUNGEON.h );
+    if ( worldman->fieldMapMode == 1 )
+    {
+        sceVu0CopyVector( pos, plw.pw->pos );
+        x = pos[0] / 300.0f;
+        y = pos[1] / 300.0f;
+        subx = x;
+        suby = 80 - y;
+        x = 160 - dx[0] * 2;
+        y = dy[0] * 2;
+        for ( i = 0; i < 9; i++ )
+        {
+            SetSpriteTexel( minimap, FP_DUNGEON.x, FP_DUNGEON.y );
+            SetSpriteSize( minimap, FP_DUNGEON.w, FP_DUNGEON.h );
+            SetSpritePosInt( minimap, ( circleX = x + ( subx - 80 ) ) - 9 + posofs[i * 2], ( circleY = y + suby ) - 9 + posofs[i * 2 + 1] );
+            SetSpriteCenter( minimap, 0.0f, 0.0f );
+            SetSpriteAlpha( minimap, 128 );
+            minimap->MakePacket( 0, 1 );
+            SetSpriteTexel( minimap, 81, 65 );
+            SetSpriteSize( minimap, 12, 15 );
+            SetSpritePosInt( minimap, circleX - 6 + posofs[i * 2], circleY - 17 + posofs[i * 2 + 1] );
+            SetSpriteCenter( minimap, 0.0f, 0.0f );
+            minimap->MakePacket( 0, 1 );
+        }
+    }
+    else
+    {
+        circleX = 79 - dx[0];
+        circleX = circleX >= 40 ? xpos[1] + ( circleX - 40 ) * 4 : xpos[0] + circleX * 4;
+        circleY = dy[0];
+        circleY = circleY >= 40 ? ypos[1] + ( circleY - 40 ) * 4 : ypos[0] + circleY * 4;
+        SetSpritePosInt( minimap, circleX - subx - FP_DUNGEON.ofsx, circleY - suby - FP_DUNGEON.ofsy );
+        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        SetSpriteAlpha( minimap, 128 );
+        minimap->MakePacket( 0, 1 );
+        SetSpriteTexel( minimap, 81, 65 );
+        SetSpriteSize( minimap, 12, 15 );
+        SetSpritePosInt( minimap, circleX - subx - FP_DUNGEON.ofsx + 3, circleY - suby - FP_DUNGEON.ofsy - 8 );
+        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        SetSpriteAlpha( minimap, 128 );
+        minimap->MakePacket( 0, 1 );
+    }
 }
 #endif
 
