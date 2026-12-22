@@ -841,6 +841,10 @@ static void CheckData( const Obj *ob, uint32_t symIdx, int unitOvl )
                     /* an anonymous target (a string literal): compare what it points at by content; the target
                        may sit in the unit's overlay while the object itself is in main's small data */
                     int same = SamePointee( ob, rs - 1, rd32( od + k ), rd32( rd + k ), unitOvl >= 0 ? unitOvl : ovl, ovl );
+                    /* a file static this unit never uses has no retail copy of its own: the copies left are other
+                       units', and their strings sit in those units' overlays */
+                    for ( o = 0; same == 0 && ( r[12] >> 4 ) == 0 && o < NUM_OVL; o++ )
+                        same = SamePointee( ob, rs - 1, rd32( od + k ), rd32( rd + k ), o, -1 );
                     if ( same < 0 ) { snprintf( why, sizeof why, "+%u: pointer with no resolvable target", k ); break; }
                     if ( !same ) { snprintf( why, sizeof why, "+%u: points at different bytes (retail %08x)", k, rd32( rd + k ) ); break; }
                 }

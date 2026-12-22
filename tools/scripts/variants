@@ -69,7 +69,9 @@ one() { # NAME: "words name note", and the code's hash
     { printf '99999\t%s\tdoes not compile: %s\n' "$n" "$(grep -A3 -i 'error' "$W/$n.log" | tr -d '\r#' | tr '\n' ' ' | cut -c1-160)"; return; }
   w=$(tools/build/fcheck -u "$u" -s "$s" "$W/$n.o" | head -1)
   # the other functions, by matched or not only: a stalled one's count stays withheld
-  tools/build/fcheck -u "$u" "$W/$n.o" | awk '$1 == "MATCH" && $2 !~ /^__sinit_/ { print $2 }' | sort > "$W/$n.match"
+  # under obj/UNIT.o: fcheck reads the overlay off the path, which tells apart an inline kept once per overlay
+  v="$W/$n.d/obj/${u%.*}.o"; mkdir -p "${v%/*}"; cp "$W/$n.o" "$v"
+  tools/build/fcheck -u "$u" "$v" | awk '$1 == "MATCH" && $2 !~ /^__sinit_/ { print $2 }' | sort > "$W/$n.match"
   x=$(comm -23 "$W/+match" "$W/$n.match" | grep -vxF "$s" | awk 'NR <= 3 { r = r " " $0 } END { if (NR) print "  breaks " NR ":" r (NR > 3 ? " ..." : "") }'
       comm -13 "$W/+match" "$W/$n.match" | grep -vxF "$s" | awk 'NR <= 3 { r = r " " $0 } END { if (NR) print "  also matches " NR ":" r (NR > 3 ? " ..." : "") }')
   x=${x//$'\n'/}

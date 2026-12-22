@@ -13,6 +13,7 @@
 #ifndef NAMEMSG_H
 #define NAMEMSG_H
 
+// the name-entry dialogs
 static char *STR_NAME = "Please enter your last name.\0\0";
 static char *STR_SUR_NAME = "Please enter your user name.\0\0";
 static char *STR_GAME_NAME = "Please enter your character's\0name.\0";
