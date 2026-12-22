@@ -78,6 +78,9 @@ public:
     void SetFade( float st, float et, float time );
     int AnimateSpeed();
     void SetScaleAnm( float ss, float es, float time );
+    // invented name: places the object (retail inlines it; with the position passed to a function
+    // effEnergyGrow keeps its registers)
+    void SetPos( float *pos ) { sceVu0CopyVector( m_pos, pos ); }
     // invented names: move from sp to ep, or change the speed from ss to es, in time frames (retail
     // inlines them: the convergence element's moves)
     void SetPosAnm( float *sp, float *ep, float time )

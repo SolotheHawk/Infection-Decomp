@@ -588,7 +588,7 @@ ccFallElement::ccFallElement( ccSkill *skillPtr, int atr, int level )
     m_iceShockSEOne = 0;
     sceVu0CopyVector( tpos, skillPtr->tPos );
     ccTransPosW2P( tposP, tpos );
-    sceVu0CopyVector( m_pos, tpos );
+    SetPos( tpos );
     switch ( atr )
     {
     case 0x10:
@@ -1812,7 +1812,7 @@ ccSummonsSystemElement::ccSummonsSystemElement( ccSkill *skillPtr, int attr, int
     m_target = skillPtr->target;
     m_attr = attr & 0xfc;
     m_level = level;
-    sceVu0CopyVector( m_pos, tpos );
+    SetPos( tpos );
     switch ( m_attr )
     {
     case 0x10:
@@ -1847,7 +1847,7 @@ ccSummonsSystemElement::ccSummonsSystemElement( ccSkill *skillPtr, int attr, int
     sceVu0CopyVector( tpos, skillPtr->tPos );
     tpos[2] += 10.0f;
     m_effCircle = new ccMagicCircleElement( attr );
-    sceVu0CopyVector( m_effCircle->m_pos, tpos );
+    m_effCircle->SetPos( tpos );
     m_effCircle->m_transparency = 0.0f;
     m_effCircle->SetScale( 0.0f );
     m_effCircle->ScaleTo( 5.0f, 15.0f );
@@ -1970,13 +1970,13 @@ ccDarkUpheavalMngrElement::ccDarkUpheavalMngrElement( ccSkill *skillPtr, int lev
     ccTransPosP2W( ep, epP );
     if ( ccHitCheckLM2( tpos, ep, 0x20000000 ) != -1.0f )
     {
-        sceVu0CopyVector( m_pos, ep );
+        SetPos( ep );
         sceVu0CopyVector( m_sp, ep );
         sceVu0CopyVector( m_ep, ep );
     }
     else
     {
-        sceVu0CopyVector( m_pos, tpos );
+        SetPos( tpos );
         sceVu0CopyVector( m_sp, tpos );
         sceVu0CopyVector( m_ep, tpos );
     }
@@ -2083,7 +2083,7 @@ ccEffectElement *ccDarkUpheavalMngrElement::_Entry( int s )
     sceVu0CopyVector( pp, m_pos );
     pp[0] += r * cosf( d );
     pp[1] += r * sinf( d );
-    sceVu0CopyVector( elm->m_pos, pp );
+    elm->SetPos( pp );
     sceVu0CopyVector( elm->m_sp, pp );
     ccVu0ZeroVector( rr );
     rr[2] = DEG2RAD( (short)( RAD2DEG( d ) + 32767 + 16385 ) );
@@ -2110,7 +2110,7 @@ ccIceUpheavalMngrElement::ccIceUpheavalMngrElement( ccSkill *skillPtr, int level
     m_attr = skillPtr->param->type & 0xfc;
     m_level = level;
     m_target = skillPtr->target;
-    sceVu0CopyVector( m_pos, skillPtr->tPos );
+    SetPos( skillPtr->tPos );
     sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
     for ( i = 0; i < 128; i++ )
     {
@@ -2466,7 +2466,7 @@ void ccIceUpheavalMngrElement::_SetupLevel3()
     for ( i = 0; i < 32; i++ )
     {
         elm = new ccIceElement( 6 );
-        sceVu0CopyVector( elm->m_pos, m_pos );
+        elm->SetPos( m_pos );
         elm->m_dirc[1] = fabs( ccRandF( PI ) );
         elm->m_dirc[2] = ccRandF( PI );
         elm->SetScaleAnm( ss, es, 8.0f );
@@ -2506,7 +2506,7 @@ void ccIceUpheavalMngrElement::_SetupLevel4()
     es[2] = 10.0f;
     accel[2] = 0.05f;
     m_bigIce = new ccIceElement( 8 );
-    sceVu0CopyVector( m_bigIce->m_pos, m_pos );
+    m_bigIce->SetPos( m_pos );
     m_bigIce->SetScaleAnm( ss, es, 15.0f );
     sceVu0CopyVector( m_bigIce->m_scaleAccel, accel );
     m_bigIce->SetFade( 0.0f, 1.0f, 15.0f );
@@ -2554,7 +2554,7 @@ ccTreeUpheavalMngrElement::ccTreeUpheavalMngrElement( ccSkill *skillPtr, int lev
     sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
     sceVu0CopyVector( tpos, skillPtr->tPos );
     ccTransPosW2P( tposP, skillPtr->tPos );
-    sceVu0CopyVector( m_pos, tpos );
+    SetPos( tpos );
     sceVu0CopyVector( m_sp, tpos );
     m_bigTree = 0;
     m_gpLeaf = 0;
@@ -2861,7 +2861,7 @@ ccEffectElement *ccTreeUpheavalMngrElement::_EntryLevel4( int s )
         pp[1] += r * sinf( d );
         sceVu0CopyVector( eff->m_sp, pp );
         ccTransPosP2W( pp, pp );
-        sceVu0CopyVector( eff->m_pos, pp );
+        eff->SetPos( pp );
         sceVu0CopyVector( eff->m_sp, pp );
         ccVu0ZeroVector( rr );
         rr[2] = DEG2RAD( (short)( RAD2DEG( d ) + 32767 + 16385 ) );
@@ -2906,7 +2906,7 @@ void ccTreeUpheavalMngrElement::_SetupLevel4()
     m_bigTree->SetShadowSw( 0 );
     animate->SetFade( 0.0f, 1.0f, 15.0f );
     animate->SetScaleAnm( 0.0f, 5.0f, 15.0f );
-    sceVu0CopyVector( animate->m_pos, m_pos );
+    animate->SetPos( m_pos );
     ccVu0ClearVector( m_treeOffset );
     m_anmRoots = new ccAnm;
     m_anmRoots->SetAnm( ccsc, "ANM_x403", 0 );
@@ -3110,7 +3110,7 @@ ccEffectElement *ccSoilUpheavalMngrElement::_Entry( int s )
         pp[0] += r * cosf( d );
         pp[1] += r * sinf( d );
         ccTransPosP2W( pp, pp );
-        sceVu0CopyVector( eff->m_pos, pp );
+        eff->SetPos( pp );
         sceVu0CopyVector( eff->m_sp, pp );
         eff->SetScale( sc );
         ccVu0ZeroVector( rr );
@@ -3147,7 +3147,7 @@ ccFireSummonElement::ccFireSummonElement( ccSkill *skillPtr, int level )
     m_level = level;
     m_target = skillPtr->target;
     m_skillPtr = skillPtr;
-    sceVu0CopyVector( m_pos, tpos );
+    SetPos( tpos );
     m_elmNum = levelCount[level - 1];
     m_elements = new ELEMENT_T[m_elmNum];
     sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
@@ -3173,7 +3173,7 @@ ccFireSummonElement::ccFireSummonElement( ccSkill *skillPtr, int level )
             sceVu0AddVector( spP, tposP, offset );
             ccTransPosP2W( sp, spP );
         }
-        sceVu0CopyVector( elm->m_pos, sp );
+        elm->SetPos( sp );
         sceVu0CopyVector( elm->m_sp, sp );
         m_elements[i].interval = i * 5 / 2 + 1;
         ccVu0ClearVector( dirc );
@@ -3278,7 +3278,7 @@ ccWaterSummonsElement::ccWaterSummonsElement( ccSkill *skillPtr, int level )
     sceVu0CopyVector( spP, tposP );
     spP[2] += 280.0f;
     ccTransPosP2W( sp, spP );
-    sceVu0CopyVector( m_pos, sp );
+    SetPos( sp );
     sceVu0CopyVector( m_sp, sp );
     if ( level == 3 )
     {
@@ -3314,7 +3314,7 @@ ccWaterSummonsElement::ccWaterSummonsElement( ccSkill *skillPtr, int level )
             sceVu0ApplyMatrix( offset, mat, offset );
             sceVu0AddVector( offset, spP, offset );
             ccTransPosP2W( offset, offset );
-            sceVu0CopyVector( elm->m_pos, offset );
+            elm->SetPos( offset );
             sceVu0CopyVector( elm->m_sp, offset );
             elm->SetScale( 10.0f );
             elements[i].interval = i * 5 / 2 + 1;
@@ -3461,7 +3461,7 @@ ccThunderSummonsElement::ccThunderSummonsElement( ccSkill *skillPtr, int level )
     sceVu0CopyVector( spP, tposP );
     spP[2] += 280.0f;
     ccTransPosP2W( sp, spP );
-    sceVu0CopyVector( m_pos, sp );
+    SetPos( sp );
     sceVu0CopyVector( m_sp, sp );
     sceVu0CopyVector( m_basePos, sp );
     sceVu0CopyVector( basePosP, spP );
@@ -3534,7 +3534,7 @@ void ccThunderSummonsElement::_EntryThunder( int num )
         sceVu0CopyVector( spP, epP );
         spP[2] += 2000.0f;
         ccTransPosP2W( sp, spP );
-        sceVu0CopyVector( eff->m_pos, sp );
+        eff->SetPos( sp );
         sceVu0CopyVector( eff->m_sp, sp );
         sceVu0CopyVector( eff->m_ep, ep );
         eff->m_anmIndex = 18;
@@ -3592,7 +3592,7 @@ void ccThunderSummonsElement::_Init()
         sceVu0ApplyMatrix( offset, mat, offset );
         sceVu0AddVector( epP, epP, offset );
         ccTransPosP2W( ep, epP );
-        sceVu0CopyVector( eff->m_pos, sp );
+        eff->SetPos( sp );
         sceVu0CopyVector( eff->m_sp, sp );
         sceVu0CopyVector( eff->m_ep, ep );
         thunder[i].status = 0;
@@ -3802,12 +3802,12 @@ ccDarkSummonsElement::ccDarkSummonsElement( ccSkill *skillPtr, int level )
     sceVu0CopyVector( posP, tposP );
     posP[2] += 580.0f;
     ccTransPosP2W( pos, posP );
-    sceVu0CopyVector( m_pos, pos );
+    SetPos( pos );
     sceVu0CopyVector( m_sp, pos );
     sceVu0CopyVector( m_ep, tpos );
     m_darkBall = new ccDarkBallElement;
     m_darkBall->SetScale( 50.0f );
-    sceVu0CopyVector( m_darkBall->m_pos, pos );
+    m_darkBall->SetPos( pos );
     m_ballTbl = 0;
     m_elements = 0;
     switch ( level )
@@ -4149,7 +4149,7 @@ void ccDarkSummonsElement::EntryBall( int num )
         dirc[1] = -PI / 2.0f;
         dirc[2] = ccRandF( PI );
         dist = abs( (int)ccRandF( 500.0f ) );
-        sceVu0CopyVector( elm->m_pos, m_pos );
+        elm->SetPos( m_pos );
         sceVu0CopyVector( elm->m_sp, m_pos );
         ccTransPosW2P( ball[index].spP, m_pos );
         sceVu0CopyVector( ball[index].cpP, ball[index].spP );
@@ -4229,7 +4229,7 @@ void ccDarkSummonsElement::EntryBat()
         sceVu0AddVector( elements[index].cpP[1], posP, offset );
         sceVu0CopyVector( tpos, m_ep );
         ccTransPosW2P( tposP, tpos );
-        sceVu0CopyVector( elm->m_pos, m_pos );
+        elm->SetPos( m_pos );
         sceVu0CopyVector( elm->m_sp, m_pos );
         sceVu0CopyVector( elm->m_ep, tpos );
         elm->SetScale( 3.0f );
@@ -4280,7 +4280,7 @@ ccSoilSummonsElement::ccSoilSummonsElement( ccSkill *skillPtr, int level )
     sceVu0CopyVector( basePosP, tposP );
     basePosP[2] += 180.0f;
     ccTransPosP2W( basePos, basePosP );
-    sceVu0CopyVector( m_pos, basePos );
+    SetPos( basePos );
     sceVu0CopyVector( m_sp, basePos );
     m_elements = 0;
     m_elmNum = levelCount[level - 1];
@@ -4297,7 +4297,7 @@ ccSoilSummonsElement::ccSoilSummonsElement( ccSkill *skillPtr, int level )
         sceVu0AddVector( spP, basePosP, offset );
         ccTransPosP2W( sp, spP );
         elm = &elements[i].elm;
-        sceVu0CopyVector( elm->m_pos, sp );
+        elm->SetPos( sp );
         sceVu0CopyVector( elm->m_sp, sp );
         sceVu0CopyVector( elm->m_ep, basePos );
         elm->SetFade( 0.0f, 1.0f, 15.0f );
@@ -4515,7 +4515,7 @@ ccTreeSummonsElement::ccTreeSummonsElement( ccSkill *skillPtr, int level )
             needle[i].status = 0;
             needle[i].splineTime = 0.0f;
             needle[i].interval = ccRand() % 15 + 15;
-            sceVu0CopyVector( elm->m_pos, sp );
+            elm->SetPos( sp );
             sceVu0CopyVector( elm->m_sp, sp );
             sceVu0CopyVector( elm->m_ep, ep );
             elm->SetFade( 0.0f, 1.0f, 15.0f );
@@ -4750,7 +4750,7 @@ void ccTreeSummonsElement::Main()
                     radZ = ccGetDirc( posP, npP );
                     elm->m_dirc[1] = radY;
                     elm->m_dirc[2] = radZ;
-                    sceVu0CopyVector( elm->m_pos, np );
+                    elm->SetPos( np );
                     needle[i].splineTime += 0.03f;
                     if ( needle[i].splineTime > 1.0f )
                     {
@@ -4817,7 +4817,7 @@ ccGoblinSummonsElement::ccGoblinSummonsElement( ccSkill *skillPtr, int level )
     sceVu0CopyVector( m_genPosP, tposP );
     m_genPosP[2] += 680.0f;
     ccTransPosP2W( m_genPos, m_genPosP );
-    sceVu0CopyVector( m_pos, basePos );
+    SetPos( basePos );
     sceVu0CopyVector( m_sp, basePos );
     sceVu0CopyVector( m_ep, tpos );
     m_skillPtr = skillPtr;
@@ -4875,7 +4875,7 @@ ccGoblinSummonsElement::ccGoblinSummonsElement( ccSkill *skillPtr, int level )
             ccTransPosP2W( ep, epP );
             sceVu0CopyVector( elm->m_sp, sp );
             sceVu0CopyVector( elm->m_ep, ep );
-            sceVu0CopyVector( elm->m_pos, sp );
+            elm->SetPos( sp );
             elm->m_gpTail->SetPause( 1 );
             elm->SetScale( 3.0f );
             elm->SetFade( 0.0f, 1.0f, 5.0f );
@@ -5150,7 +5150,7 @@ void ccGoblinSummonsElement::_EntryElement( int n )
         star = &elm->star;
         sceVu0CopyVector( star->m_sp, elm->pos );
         sceVu0CopyVector( star->m_ep, elm->ep );
-        sceVu0CopyVector( star->m_pos, elm->pos );
+        star->SetPos( elm->pos );
         star->SetScale( 3.0f );
         star->m_gpTail->SetPause( 1 );
     }
@@ -5308,7 +5308,7 @@ void ccLightBallElement::Init( float *pos, short attr )
     ccParticleForceFieldParam *ff;
     short tex;
 
-    sceVu0CopyVector( m_pos, pos );
+    SetPos( pos );
     sceVu0CopyVector( m_sp, pos );
     if ( attr >= 8 )
     {
@@ -7404,18 +7404,16 @@ void effSummonRingElement( float *pos, float *dirc, int type )
 effEnergyGrow
 ================
 */
-#ifdef NON_MATCHING // 004fff50 effEnergyGrow__FPfPfPfPfPfii OPEN: 4 of 87 words, register: type and life are held in s6 and s1 the other way round
 ccEffectElement *effEnergyGrow( float *pos, float *gp, float *vp, float *rp, float *fp, int life, int type )
 {
     ccEnergyGrowElement *eff;
 
     eff = new ccEnergyGrowElement( gp, vp, rp, fp, type );
-    sceVu0CopyVector( eff->m_pos, pos );
+    eff->SetPos( pos );
     eff->m_life = life;
     ccEffectElementManager::Instance()->Entry( eff );
     return eff;
 }
-#endif
 
 /*
 ================
@@ -7432,7 +7430,7 @@ ccEffectElement *effExplode3( float *pos, float *spd, float scale, int attr )
         attr = abs( ccRand() % 6 );
     }
     eff = new ccExplodeElement( attrTbl[attr] & 0xfc );
-    sceVu0CopyVector( eff->m_pos, pos );
+    eff->SetPos( pos );
     sceVu0CopyVector( eff->m_speed, spd );
     eff->m_scale[0] = eff->m_scale[1] = eff->m_scale[2] = scale;
     if ( ccEffectElementManager::Instance()->Entry( eff ) == false )
@@ -7505,7 +7503,7 @@ inline ccSoilUpheavalMngrElement::ccSoilUpheavalMngrElement( ccSkill *skillPtr, 
     m_skillPtr = skillPtr;
     m_level = level;
     m_target = skillPtr->target;
-    sceVu0CopyVector( m_pos, skillPtr->tPos );
+    SetPos( skillPtr->tPos );
     sceVu0CopyVector( m_sp, skillPtr->tPos );
     sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
     if ( level == 4 )
