@@ -12,6 +12,10 @@
 #include "source/skill.h"
 #include "source/gamectrl.h"
 #include "source/party.h"
+#include "source/message.h"
+#include "source/mother.h"
+#include "source/world_man.h"
+#include "source/evmng.h"
 #include <string.h>
 #include <stdlib.h>
 
@@ -740,7 +744,45 @@ ccAI::ChatMessageSender
 #ifdef NON_MATCHING // 00586420 ChatMessageSender__4ccAIFv
 void ccAI::ChatMessageSender()
 {
-    // TODO
+    if ( !checkPartyAnnihilation() )
+    {
+        if ( chatRequest )
+        {
+            ccChat->OpenChat( bodyPtr, chatText );
+            chatRequest = 0;
+        }
+        if ( arrivalChatCnt >= 0 )
+        {
+            if ( arrivalChatCnt == 0 && !game->inBattle )
+            {
+                switch ( game->area )
+                {
+                case 2:
+                    if ( worldman->GetFieldType() != 4 || game->dungeon )
+                    {
+                        break;
+                    }
+                case 1:
+                    if ( !game->areaPrev )
+                    {
+                        if ( ccCheckGtHack() )
+                        {
+                            ChatMessageEnteredField();
+                        }
+                        else
+                        {
+                            ChatMessageEnteredField();
+                        }
+                    }
+                    break;
+                case 0:
+                    ChatMessageEnteredTown();
+                    break;
+                }
+            }
+            arrivalChatCnt--;
+        }
+    }
 }
 #endif
 
@@ -1829,10 +1871,27 @@ ccAI::ChatMessageAccept
 #ifdef NON_MATCHING // 0058dc80 ChatMessageAccept__4ccAIFv
 void ccAI::ChatMessageAccept()
 {
-    int n;                                   // a1
-    int m;                                   // v1
-    ccSpcChar *bp;                           // v0
-    // TODO
+    int n;
+    int m;
+    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+
+    if ( bp->partyFlag == 1 && ( rand() >> 3 ) & 7 )
+    {
+        m = ( rand() >> 3 ) % 100;
+        if ( m < 60 )
+        {
+            n = 0;
+        }
+        else if ( m < 90 )
+        {
+            n = 1;
+        }
+        else
+        {
+            n = 2;
+        }
+        ChatMessage( chatCmdAcceptMessages[MessageIndex()][n], 0, 0, 0 );
+    }
 }
 #endif
 
@@ -1980,8 +2039,19 @@ ccAI::ChatMessageThanksHeal
 #ifdef NON_MATCHING // 0058e450 ChatMessageThanksHeal__4ccAIFP6ccChari
 void ccAI::ChatMessageThanksHeal( ccChar *tp, int hp )
 {
-    ccSpcChar *bp;                           // s0
-    // TODO
+    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+
+    if ( bp->partyFlag == 1 )
+    {
+        if ( ( rand() >> 3 ) & 7 )
+        {
+            ChatMessage( thxHealMessages[MessageIndex()], tp->base->name, 0, 0 );
+        }
+    }
+    if ( hp > bp->HP / 2 || CheckSkillMask() & 4 )
+    {
+        ccAISysMsgDeleteDelay( 0x10016, sysMsg.GetID(), sysMsg.GetID() );
+    }
 }
 #endif
 
@@ -2078,10 +2148,27 @@ ccAI::ChatMessageEnteredField
 #ifdef NON_MATCHING // 0058e990 ChatMessageEnteredField__4ccAIFv
 void ccAI::ChatMessageEnteredField()
 {
-    int n;                                   // a1
-    int m;                                   // v1
-    ccSpcChar *bp;                           // v0
-    // TODO
+    int n;
+    int m;
+    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+
+    if ( bp->partyFlag == 1 && ( rand() >> 3 ) & 7 )
+    {
+        m = ( rand() >> 3 ) % 100;
+        if ( m < 60 )
+        {
+            n = 0;
+        }
+        else if ( m < 90 )
+        {
+            n = 1;
+        }
+        else
+        {
+            n = 2;
+        }
+        ChatMessage( enteredFieldMessages[MessageIndex()][n], 0, 0, 0 );
+    }
 }
 #endif
 
@@ -2093,10 +2180,27 @@ ccAI::ChatMessageVictory
 #ifdef NON_MATCHING // 0058eae0 ChatMessageVictory__4ccAIFv
 void ccAI::ChatMessageVictory()
 {
-    int n;                                   // a1
-    int m;                                   // v1
-    ccSpcChar *bp;                           // v0
-    // TODO
+    int n;
+    int m;
+    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+
+    if ( bp->partyFlag == 1 && !( ( rand() >> 3 ) & 3 ) )
+    {
+        m = ( rand() >> 3 ) % 100;
+        if ( m < 60 )
+        {
+            n = 0;
+        }
+        else if ( m < 90 )
+        {
+            n = 1;
+        }
+        else
+        {
+            n = 2;
+        }
+        ChatMessage( victoryMessages[MessageIndex()][n], 0, 0, 0 );
+    }
 }
 #endif
 
@@ -2183,10 +2287,27 @@ ccAI::ChatMessageReencounter
 #ifdef NON_MATCHING // 0058f6e0 ChatMessageReencounter__4ccAIFv
 void ccAI::ChatMessageReencounter()
 {
-    int n;                                   // a1
-    int m;                                   // v1
-    ccSpcChar *bp;                           // v0
-    // TODO
+    int n;
+    int m;
+    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+
+    if ( bp->partyFlag == 1 )
+    {
+        m = ( rand() >> 3 ) % 100;
+        if ( m < 60 )
+        {
+            n = 0;
+        }
+        else if ( m < 90 )
+        {
+            n = 1;
+        }
+        else
+        {
+            n = 2;
+        }
+        ChatMessage( reencounterMessages[MessageIndex()][n], 0, 0, 0 );
+    }
 }
 #endif
 
@@ -2273,8 +2394,19 @@ ccAI::ChatMessageEquipNOT
 #ifdef NON_MATCHING // 00590d50 ChatMessageEquipNOT__4ccAIFi
 void ccAI::ChatMessageEquipNOT( int stat )
 {
-    ccSpcChar *bp;                           // v0
-    // TODO
+    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+
+    if ( bp->partyFlag == 1 )
+    {
+        if ( stat == 1 )
+        {
+            ChatMessage( changeEquipNotSkillMessages[MessageIndex()], 0, 0, 0 );
+        }
+        else
+        {
+            ChatMessage( changeEquipNotEtcMessages[MessageIndex()], 0, 0, 0 );
+        }
+    }
 }
 #endif
 
