@@ -86,24 +86,65 @@ void ccEffectElementManager::Main()
     ccEffectElement **tbl;
     int m;
 
-    worldman->SetActiveLayer( 3 );
+    m = 256;
     tbl = m_effTbl;
-    for ( m = 0; m < 1024; m++ )
+    worldman->SetActiveLayer( 3 );
+    // the table is walked four slots at a time
+    while ( m-- )
     {
-        eff = *tbl;
+        eff = tbl[0];
         if ( eff )
         {
-            if ( !eff->m_delFlag )
+            if ( eff->m_delFlag )
             {
-                eff->Main();
+                delete eff;
+                tbl[0] = 0;
             }
             else
             {
-                delete eff;
-                *tbl = 0;
+                eff->Main();
             }
         }
-        tbl++;
+        eff = tbl[1];
+        if ( eff )
+        {
+            if ( eff->m_delFlag )
+            {
+                delete eff;
+                tbl[1] = 0;
+            }
+            else
+            {
+                eff->Main();
+            }
+        }
+        eff = tbl[2];
+        if ( eff )
+        {
+            if ( eff->m_delFlag )
+            {
+                delete eff;
+                tbl[2] = 0;
+            }
+            else
+            {
+                eff->Main();
+            }
+        }
+        eff = tbl[3];
+        if ( eff )
+        {
+            if ( eff->m_delFlag )
+            {
+                delete eff;
+                tbl[3] = 0;
+            }
+            else
+            {
+                eff->Main();
+            }
+        }
+        tbl += 4;
     }
     worldman->SetActiveLayer( 0 );
 }
@@ -135,44 +176,41 @@ void ccAnimateObject::SetFade( float st, float et, float time )
 ccAnimateObject::AnimateFade
 ================
 */
-#ifdef NON_MATCHING // 004e8fc0 AnimateFade__15ccAnimateObjectFv
 int ccAnimateObject::AnimateFade()
 {
-    if ( !m_fadeFlag )
+    if ( m_fadeFlag )
     {
-        return 1;
-    }
-    m_transparency += m_fadeSpd;
-    if ( m_endFade < m_startFade )
-    {
-        if ( m_transparency < m_endFade )
+        m_transparency += m_fadeSpd;
+        if ( m_endFade < m_startFade )
+        {
+            if ( m_transparency < m_endFade )
+            {
+                m_transparency = m_endFade;
+                m_fadeFlag = 0;
+                return 1;
+            }
+        }
+        else if ( m_transparency > m_endFade )
         {
             m_transparency = m_endFade;
             m_fadeFlag = 0;
             return 1;
         }
+        m_fadeSpd += m_fadeAccel;
+        return 0;
     }
-    else if ( m_endFade < m_transparency )
-    {
-        m_transparency = m_endFade;
-        m_fadeFlag = 0;
-        return 1;
-    }
-    m_fadeSpd += m_fadeAccel;
-    return 0;
+    return 1;
 }
-#endif
 
 /*
 ================
 ccAnimateObject::SetScaleAnm
 ================
 */
-#ifdef NON_MATCHING // 004e9070 SetScaleAnm__15ccAnimateObjectFfff
 void ccAnimateObject::SetScaleAnm( float ss, float es, float time )
 {
-    float ve[4];
     float vs[4];
+    float ve[4];
 
     vs[0] = vs[1] = vs[2] = ss;
     vs[3] = 1.0f;
@@ -180,7 +218,6 @@ void ccAnimateObject::SetScaleAnm( float ss, float es, float time )
     ve[3] = 1.0f;
     SetScaleAnm( vs, ve, time );
 }
-#endif
 
 /*
 ================
@@ -214,29 +251,35 @@ void ccAnimateObject::SetScaleAnm( float *ss, float *es, float time )
 ccAnimateObject::AnimateScale
 ================
 */
-#ifdef NON_MATCHING // 004e91c0 AnimateScale__15ccAnimateObjectFv
 int ccAnimateObject::AnimateScale()
 {
-    int i;
-    float *es;
-    float *ss;
-    float s[4];
     int allEnd;
+    float s[4];
+    float *ss;
+    float *es;
+    int i;
 
     allEnd = 1;
-    if ( !m_scaleFlag )
+    if ( m_scaleFlag )
     {
-        return 1;
-    }
-    ss = m_startScale;
-    es = m_endScale;
-    sceVu0CopyVector( s, m_scale );
-    sceVu0AddVector( s, s, m_scaleSpd );
-    for ( i = 0; i < 3; i++ )
-    {
-        if ( es[i] <= ss[i] )
+        ss = m_startScale;
+        es = m_endScale;
+        sceVu0CopyVector( s, m_scale );
+        sceVu0AddVector( s, s, m_scaleSpd );
+        for ( i = 0; i < 3; i++ )
         {
-            if ( s[i] <= es[i] )
+            if ( ss[i] < es[i] )
+            {
+                if ( s[i] >= es[i] )
+                {
+                    s[i] = es[i];
+                }
+                else
+                {
+                    allEnd = 0;
+                }
+            }
+            else if ( s[i] <= es[i] )
             {
                 s[i] = es[i];
             }
@@ -245,37 +288,28 @@ int ccAnimateObject::AnimateScale()
                 allEnd = 0;
             }
         }
-        else if ( es[i] <= s[i] )
+        if ( allEnd )
         {
-            s[i] = es[i];
+            m_scaleFlag = 0;
         }
-        else
-        {
-            allEnd = 0;
-        }
+        sceVu0CopyVector( m_scale, s );
+        sceVu0AddVector( m_scaleSpd, m_scaleSpd, m_scaleAccel );
+        return 0;
     }
-    if ( allEnd )
-    {
-        m_scaleFlag = 0;
-    }
-    sceVu0CopyVector( m_scale, s );
-    sceVu0AddVector( m_scaleSpd, m_scaleSpd, m_scaleAccel );
-    return 0;
+    return allEnd;
 }
-#endif
 
 /*
 ================
 ccAnimateObject::AnimateSpeed
 ================
 */
-#ifdef NON_MATCHING // 004e9340 AnimateSpeed__15ccAnimateObjectFv
 int ccAnimateObject::AnimateSpeed()
 {
     int i;
-    float v[4];
-    float ev[4];
     float sv[4];
+    float ev[4];
+    float v[4];
     int allEnd;
 
     allEnd = 1;
@@ -287,9 +321,9 @@ int ccAnimateObject::AnimateSpeed()
         sceVu0CopyVector( v, m_speed );
         for ( i = 0; i < 3; i++ )
         {
-            if ( ev[i] <= sv[i] )
+            if ( sv[i] < ev[i] )
             {
-                if ( v[i] <= ev[i] )
+                if ( v[i] >= ev[i] )
                 {
                     v[i] = ev[i];
                 }
@@ -298,7 +332,7 @@ int ccAnimateObject::AnimateSpeed()
                     allEnd = 0;
                 }
             }
-            else if ( ev[i] <= v[i] )
+            else if ( v[i] <= ev[i] )
             {
                 v[i] = ev[i];
             }
@@ -316,20 +350,18 @@ int ccAnimateObject::AnimateSpeed()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAnimateObject::AnimatePos
 ================
 */
-#ifdef NON_MATCHING // 004e94a0 AnimatePos__15ccAnimateObjectFv
 int ccAnimateObject::AnimatePos()
 {
     int i;
-    float posP[4];
-    float epP[4];
     float spP[4];
+    float epP[4];
+    float posP[4];
     int allEnd;
 
     allEnd = 1;
@@ -341,9 +373,9 @@ int ccAnimateObject::AnimatePos()
         sceVu0AddVector( posP, posP, m_speed );
         for ( i = 0; i < 3; i++ )
         {
-            if ( epP[i] <= spP[i] )
+            if ( spP[i] < epP[i] )
             {
-                if ( posP[i] <= epP[i] )
+                if ( posP[i] >= epP[i] )
                 {
                     posP[i] = epP[i];
                 }
@@ -352,7 +384,7 @@ int ccAnimateObject::AnimatePos()
                     allEnd = 0;
                 }
             }
-            else if ( epP[i] <= posP[i] )
+            else if ( posP[i] <= epP[i] )
             {
                 posP[i] = epP[i];
             }
@@ -371,7 +403,6 @@ int ccAnimateObject::AnimatePos()
     AnimateSpeed();
     return 0;
 }
-#endif
 
 /*
 ================
@@ -2765,7 +2796,6 @@ ccExplodeElement::~ccExplodeElement()
 ccExplodeElement::Draw
 ================
 */
-#ifdef NON_MATCHING // 004fdcf0 Draw__16ccExplodeElementFv
 void ccExplodeElement::Draw()
 {
     int anmEnd;
@@ -2786,7 +2816,6 @@ void ccExplodeElement::Draw()
         m_delFlag = 1;
     }
 }
-#endif
 
 /*
 ================
