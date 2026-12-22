@@ -6460,16 +6460,65 @@ void ccMenuCtrl::SellMenu()
 ccMenuCtrl::SellMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00555ee0 SellMenuDisp__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 00555ee0 SellMenuDisp__10ccMenuCtrlFv OPEN: 6 of 357 words, register/schedule: retail loads the unit string before the font (as LevelDisp)
 void ccMenuCtrl::SellMenuDisp()
 {
-    int pr;                                  // v1
-    int n1;                                  // s3
-    int n0;                                  // s2
-    ccItemList *il;                          // s1
-    ccItemList itlist[40];                   // sp+96
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    ccItemList itlist[40];
+    ccItemList *il;
+    int n0;
+    int n1;
+    int pr;
+
+    ItemMenuDisp();
+    ml = &menuList[menu];
+    SetItemList( 0, ml->page, itlist, 0 );
+    il = &itlist[ml->select];
+    SetSpriteColor( menuWindow, 7 );
+    SetSpriteAlpha( menuWindow, alpha );
+    SetSpritePos( menuWindow, 39.0f, 282.0f );
+    menuWindow->DispSquareW2( 3, 7, 1, 0 );
+    menuKanjiPr->Extract( shopStr );
+    menuKanjiPr->SetClm( 16, 0, 0, 1 );
+    SetSpriteColor( menuKanjiPr, 7 );
+    SetSpriteAlpha( menuKanjiPr, alpha );
+    SetSpritePos( menuKanjiPr, 51.0f, 298.0f );
+    menuKanjiPr->MakePacket( 0, 1 );
+    SetFontColor( font, 7 );
+    SetSpriteAlpha( font, alpha );
+    SetSpritePos( font, 107.0f, 298.0f );
+    font->MakeNum( 0, 7, plw.pw->base->gold );
+    font->MakePacketStr( "GP", 0 );
+    if ( exceptionDisp == 2 )
+    {
+        n0 = ml->x * 14 + 87;
+        n1 = ( ml->select - ml->dy ) * 20 + 112;
+        SetSpritePosInt( menuWindowPr, n0, n1 - 16 );
+        menuWindowPr->DispSquareW2( 7, 2, 1, 0 );
+        menuWindowPr->DispSelectCursol( n0, n1, 10, ml->select - ml->dy,
+                                        alpha, 6 );
+        SetFontColor( font, 22 );
+        SetSpriteAlpha( font, alpha );
+        SetSpritePosInt( font, n0 + 8, n1 );
+        pr = ccGetItemPrice( il->category, il->id ) / 2;
+        pr = waitCount * pr;
+        if ( pr > 9999999 )
+        {
+            pr = 9999999;
+        }
+        font->MakeNum( 0, 7, pr );
+        font->MakePacketStr( "GP", 0 );
+        SetSpritePosInt( font, n0 + 134, n1 );
+        font->MakeNum( 0, 2, waitCount );
+        SetSpritePosInt( menuWindow, n0, n1 + 32 );
+        menuWindow->DispSquareW2( 7, 2, 0, 0 );
+        SetSpritePosInt( menuKanjiPr, n0 + 28, n1 + 40 );
+        menuKanjiPr->MakePacket( 1, 1 );
+        SetFontColor( font, 7 );
+        SetSpriteAlpha( font, alpha );
+        SetSpritePosInt( font, n0 + 134, n1 + 40 );
+        font->MakeNum( 0, 2, il->num );
+    }
 }
 #endif
 
@@ -6601,17 +6650,56 @@ void ccMenuCtrl::ItemDepositMenu()
 ccMenuCtrl::ItemDepositMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0055a6f0 ItemDepositMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::ItemDepositMenuDisp()
 {
-    int y;                                   // s0
-    int x;                                   // s2
-    ccItemList *il;                          // s1
-    ccItemList itlist[40];                   // sp+80
-    ccMenuList *ml;                          // s0
-    // TODO
+    int y;
+    ccItemList *il;
+    int x;
+    ccItemList itlist[40];
+    ccMenuList *ml;
+
+    ItemMenuDisp();
+    ml = &menuList[menu];
+    SetItemList( 0, ml->page, itlist, 0 );
+    il = &itlist[ml->select];
+    if ( exceptionDisp == 2 )
+    {
+        x = ml->x * 14 + 87;
+        y = ( ml->select - ml->dy ) * 20 + 112;
+        SetSpriteColor( menuWindowPr, 7 );
+        SetSpriteAlpha( menuWindowPr, alpha );
+        menuKanjiPr->Extract( shopStr );
+        menuKanjiPr->SetClm( 16, 0, 0, 1 );
+        SetSpriteColor( menuKanjiPr, 7 );
+        SetSpriteAlpha( menuKanjiPr, alpha );
+        SetSpritePosInt( menuWindowPr, x, y - 16 );
+        menuWindowPr->DispSquareW2( 7, 2, 1, 0 );
+        menuWindowPr->DispSelectCursol( x, y, 10, 0, alpha, 6 );
+        SetSpritePosInt( menuKanjiPr, x + 12, y );
+        menuKanjiPr->MakePacket( 2, 1 );
+        SetFontColor( font, 22 );
+        SetSpriteAlpha( font, alpha );
+        SetSpritePosInt( font, x + 136, y );
+        font->MakeNum( 0, 2, waitCount );
+        SetSpriteColor( menuWindowPr, 7 );
+        SetSpriteAlpha( menuWindowPr, alpha );
+        SetFontColor( font, 7 );
+        SetSpriteAlpha( font, alpha );
+        SetSpritePosInt( menuWindowPr, x, y + 32 );
+        menuWindowPr->DispSquareW2( 7, 2, 0, 0 );
+        SetSpritePosInt( menuKanjiPr, x + 12, y + 40 );
+        menuKanjiPr->MakePacket( 4, 1 );
+        SetSpritePosInt( font, x + 136, y + 40 );
+        font->MakeNum( 0, 2,
+                       saveData->GetPlItemNum( il->category, il->id ) );
+        SetSpritePosInt( menuWindowPr, x, y + 64 );
+        menuWindowPr->DispSquareW2( 7, 2, 0, 0 );
+        SetSpritePosInt( menuKanjiPr, x + 12, y + 72 );
+        menuKanjiPr->MakePacket( 1, 1 );
+        SetSpritePosInt( font, x + 136, y + 72 );
+        font->MakeNum( 0, 2, il->num );
+    }
 }
-#endif
 
 /*
 ================
