@@ -11762,20 +11762,232 @@ void ccMenuCtrl::GtListMenuDisp()
 ccMenuCtrl::GtRecordMenu
 ================
 */
-#ifdef NON_MATCHING // 005634d0 GtRecordMenu__10ccMenuCtrlFv
 void ccMenuCtrl::GtRecordMenu()
 {
-    ccSpcChar *spc;                          // v0
-    EVENTAREA_INFO *info;                    // v0
-    WORDPARAM *wp;                           // s0
-    char str[177];                           // sp+64
-    int wi;                                  // v0
-    int y;                                   // a0
-    int i;                                   // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccSpcChar *spc;
+    int wi;
+    int y;
+    int i;
+    ccMenuList *ml;
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        bgStatus = 1;
+        ml->disp = 4;
+        ml->my = 0;
+        for ( i = 0; i < 20; i++ )
+        {
+            if ( ccGetGateRecord( saveData, game->server, i ) >= 0 )
+            {
+                ml->my++;
+            }
+        }
+        if ( ml->my == 0 )
+        {
+            ccOpenHelp( gtListMenuWarn, 0 );
+            proccess = 10;
+        }
+        else
+        {
+            ml->index = 0;
+            ml->dy = 0;
+            proccess++;
+        }
+        break;
+    case 1:
+        ml->x = 23;
+        ml->select = ml->index;
+        if ( ml->my > 8 )
+        {
+            ml->y = 8;
+        }
+        else
+        {
+            ml->y = ml->my;
+        }
+        ml->disp = 4;
+        menuStatus = 1;
+        exceptionDisp = 1;
+        proccess++;
+        break;
+    case 2:
+        SelectScr( 0, 0, 0 );
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            ccWakeAllThread();
+            Disp();
+            ccBreathThread( 1 );
+            StillOff();
+            bgStatus = 3;
+            ccChangeCmndTarget( cmndTargetPrev );
+            ReturnMenu();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            menuStatus = 3;
+            ml->index = ml->select;
+            proccess++;
+        }
+        break;
+    case 3:
+        if ( menuStatus == 0 )
+        {
+            WORDPARAM *wp;                   // s0
+            char str[177];                   // sp+192
+
+            y = 0;
+            for ( i = 0; i < 20; i++ )
+            {
+                wi = ccGetGateRecord( saveData, game->server, i );
+                if ( wi >= 0 )
+                {
+                    if ( y >= ml->dy && ml->index == y )
+                    {
+                        break;
+                    }
+                    y++;
+                }
+            }
+            temp[0] = wi / 1000000;
+            temp[1] = wi % 1000000 / 1000;
+            temp[2] = wi % 1000;
+            menuStatus = 1;
+            exceptionDisp = 4;
+            ml->y = 2;
+            ml->select = 0;
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            strcpy( str, "#B" );
+            strcat( str, ccGetServerName( game->server ) );
+            strcat( str, " " );
+            wp = worldman->GetWordParamPtr( temp[0] );
+            ccKanjiStrcat( str, wp->word, ccKanjiStrlen( wp->word ) );
+            strcat( str, " " );
+            wp = worldman->GetWordParamPtr( temp[1] );
+            ccKanjiStrcat( str, wp->word, ccKanjiStrlen( wp->word ) );
+            strcat( str, " " );
+            wp = worldman->GetWordParamPtr( temp[2] );
+            ccKanjiStrcat( str, wp->word, ccKanjiStrlen( wp->word ) );
+            ccOpenHelp( gtMenuInfo, str );
+            ccSetMessagePos( ccMsg, 39.0f, 444.0f );
+            worldman->SimGenerateCode( temp[0], temp[1], temp[2] );
+            proccess++;
+        }
+        break;
+    case 4:
+        Select( 0, 0, 0 );
+        i = ccPushButton();
+        if ( i == saveData->assignPADok )
+        {
+            ccMsg->Close();
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            if ( ml->select == 0 )
+            {
+                proccess += 2;
+            }
+            else
+            {
+                menuStatus = 3;
+                proccess++;
+            }
+        }
+        else if ( i == saveData->assignPADcancel )
+        {
+            ccMsg->Close();
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            menuStatus = 3;
+            proccess++;
+        }
+        break;
+    case 5:
+        if ( menuStatus == 0 )
+        {
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess = 1;
+        }
+        break;
+    case 6:
+        if ( !eventMng->CheckAreaCode( temp[0], temp[1], temp[2] ) )
+        {
+            if ( ccCheckTarget( cmndTargetPrev ) )
+            {
+                cmndTargetPrev->EntryAffect( plw.pw, 0, 0, 0, 0 );
+            }
+            cmndTargetFix = 0;
+            CloseMenu();
+        }
+        else
+        {
+            EVENTAREA_INFO *info;
+
+            if ( worldman->GetEventAreaNumber()
+                 && !ccCheckProtectArea(
+                        saveData,
+                        ( info = worldman->GetEventAreaInfo() )->code )
+                 && info->server == game->GetServer()
+                 && ( info->protect[1] || info->protect[3]
+                      || info->protect[5] || info->protect[7] ) )
+            {
+                cmndTargetPrev->EntryAffect( plw.pw, 0, 0, 0, 0 );
+                ChangeMenu( 62 );
+            }
+            else
+            {
+                menuStatus = 3;
+                bgStatus = 3;
+                waitCount = 0;
+                ccWakeAllThread();
+                Disp();
+                ccBreathThread( 1 );
+                StillOff();
+                proccess++;
+            }
+        }
+        break;
+    case 7:
+        waitCount++;
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( waitCount == i * 30 + 5 )
+            {
+                spc = (ccSpcChar *)ccPartyManager.memberChar[i];
+                if ( spc )
+                {
+                    spc->TransferOut();
+                }
+            }
+        }
+        if ( waitCount++ > 210 )
+        {
+            ccSpcManager.DeleteNoPartyMember();
+            ccCountArea( saveData );
+            worldman->SetGenerateCode( temp[0], temp[1], temp[2] );
+        }
+        break;
+    case 8:
+    case 9:
+        break;
+    case 10:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccWakeAllThread();
+            Disp();
+            ccBreathThread( 1 );
+            StillOff();
+            bgStatus = 3;
+            ccChangeCmndTarget( cmndTargetPrev );
+            ReturnMenu();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
