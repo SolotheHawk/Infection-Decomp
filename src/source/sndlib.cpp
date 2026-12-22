@@ -4,6 +4,10 @@
 #include "sdk/sce.h"
 #include "source/town01.h"
 #include "source/mother.h"
+#include "source/player.h"
+#include "source/town01.h"
+#include "system/system.h"
+#include "system/libccs2.h"
 #include "system/system.h"
 #include "system/font.h"
 #include "source/sndSYS.h"
@@ -16,6 +20,10 @@
 #include "source/sdmng.h"
 #include "source/world_man.h"
 #include "source/mother.h"
+#include "source/player.h"
+#include "source/town01.h"
+#include "system/system.h"
+#include "system/libccs2.h"
 #include "source/common.h"
 #include <math.h>
 
@@ -1142,26 +1150,133 @@ void ccSndBgmCtrl()
 waterTest
 ================
 */
-#ifdef NON_MATCHING // 0017bac0 waterTest__Fv
 void waterTest()
 {
-    ROOTTOWN01 *rt;                          // v0
-    int areaFlag;                            // s1
-    float xpos;                              // $f20
-    float decay;                             // $f21
-    float per;                               // sp+208
-    int id;                                  // s2
-    int i;                                   // a1
-    unsigned short vol;                      // s1
-    int velocity;                            // a0
-    float dist;                              // sp+208
-    float pos2[4];                           // sp+176
-    float pos1[4];                           // sp+160
-    SETBL *se;                               // s0
-    sceMSInHsMsg hsMsg;                      // sp+200
-    // TODO
+    SETBL *se;
+    sceMSInHsMsg hsMsg;
+    float pos1[4];
+    float pos2[4];
+    float dist;
+    int velocity;
+    unsigned short vol;
+    int i;
+    int id;
+    float per;
+    float decay;
+    float xpos;
+    int areaFlag;
+    ROOTTOWN01 *rt;
+
+    areaFlag = 0;
+    rt = (ROOTTOWN01 *)worldman->roottown;
+    if ( rt && worldman->GetTownType() == 0 && (int)activeCamPtr > 0 )
+    {
+        pos1[0] = 0.0f;
+        pos1[1] = 0.0f;
+        pos1[2] = 0.0f;
+        pos1[2] = 1.0f;    // retail stores this element twice
+        sceVu0CopyVector( pos2, activeCamPtr->pos );
+        xpos = pos2[0];
+        pos2[0] = 0.0f;
+        pos2[2] = 0.0f;
+        se = &seData[42];
+        decay = 3000.0f * se->decay / 256.0f;
+        dist = ccGetDist( pos1, pos2 );
+        if ( dist < 1700.0f )
+        {
+            dist = 0.0f;
+            areaFlag = 1;
+        }
+        else
+        {
+            dist = dist - 1700.0f;
+        }
+        dist = decay - dist;
+        if ( dist < 0.0f )
+        {
+            dist = 0.0f;
+        }
+        per = dist / 10.0f;
+        velocity = se->velocity * per / 100.0f;
+        if ( velocity <= 0 )
+        {
+            velocity = 0;
+        }
+        if ( velocity > 127 )
+        {
+            velocity = 127;
+        }
+        if ( xpos < -3000.0f && !areaFlag && velocity < 48 )
+        {
+            velocity = 48;
+        }
+        if ( pos2[1] < -6300.0f && xpos < 0.0f && !areaFlag )
+        {
+            velocity = 48;
+        }
+        if ( velocity > se->velocity )
+        {
+            velocity = se->velocity;
+        }
+        vol = velocity;
+        if ( !ccSnd->waterFlag )
+        {
+            for ( i = 0; i < 8; i++ )
+            {
+                if ( ccSnd->loopID[i] == -1 )
+                {
+                    ccSnd->loopID[i] = i;
+                    id = i;
+                    break;
+                }
+                if ( i == 7 )
+                {
+                    return;
+                }
+            }
+            sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+                            (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 );
+            hsMsg.d[0] = 0xfd;
+            hsMsg.d[1] = 16;
+            hsMsg.d[2] = se->ch;
+            hsMsg.d[3] = se->note;
+            hsMsg.d[4] = id;
+            hsMsg.d[5] = 127;
+            hsMsg.d[6] = 0;
+            sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+            hsMsg.d[0] = 0xfd;
+            hsMsg.d[1] = 0;
+            hsMsg.d[2] = se->ch;
+            hsMsg.d[3] = se->note;
+            hsMsg.d[4] = id;
+            hsMsg.d[5] = 0;
+            hsMsg.d[6] = 0;
+            sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+            ccSnd->waterFlag = 1;
+            looptest = id;
+        }
+        else
+        {
+            se = &seData[42];    // retail loads the address again here
+            hsMsg.d[0] = 0xfd;
+            hsMsg.d[1] = 1;
+            hsMsg.d[2] = se->ch;
+            hsMsg.d[3] = se->note;
+            hsMsg.d[4] = looptest;
+            hsMsg.d[5] = 60;
+            hsMsg.d[6] = 0;
+            sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+            hsMsg.d[0] = 0xfd;
+            hsMsg.d[1] = 0;
+            hsMsg.d[2] = se->ch;
+            hsMsg.d[3] = se->note;
+            hsMsg.d[4] = looptest;
+            hsMsg.d[5] = vol;
+            hsMsg.d[6] = 0;
+            sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -1308,15 +1423,64 @@ bgmChurch
 #ifdef NON_MATCHING // 0017c3c0 bgmChurch__Fv
 void bgmChurch()
 {
-    int volume;                              // v0
-    int block;                               // v0
-    float xpos;                              // sp+64
-    float per;                               // $f1
-    unsigned short vol;                      // v1
-    float dist;                              // sp+64
-    float pos2[4];                           // sp+48
-    float pos1[4];                           // sp+32
-    // TODO
+    float pos1[4];
+    float pos2[4];
+    float dist;
+    unsigned short vol;
+    float per;
+    float xpos;
+    int block;
+    int volume;
+
+    block = game->block;
+    if ( ccSnd->free[0] == 0 )
+    {
+        ccSqPlayVol( 0, 0 );
+        ccSnd->free[0] = 1;
+        ccSnd->free[1] = block;
+        ccSndCmd3( 768, 0 );
+    }
+    if ( ccSnd->free[1] != block )
+    {
+        if ( block == 1 )
+        {
+            hdSynPortVol[2] = 256;
+            ccPortVolSet( 2, hdSynPortVol[2] );
+            ccSndCmd3( 304, 0 );
+            sqStatus[1] = 1;
+            ccSqFade( 0, 0, 30, 3 );
+        }
+        else
+        {
+            ccSndCmd3( 304, 0 );
+            sqStatus[0] = 1;
+            ccSqFade( 1, 0, 30, 3 );
+        }
+    }
+    if ( block != 1 )
+    {
+        pos1[0] = 0.0f;
+        pos1[1] = 3500.0f;
+        pos1[2] = 0.0f;
+        sceVu0CopyVector( pos2, activeCamPtr->pos );
+        pos2[0] = 0.0f;
+        pos2[2] = 0.0f;
+        dist = ccGetDist( pos1, pos2 );
+        dist = 3500.0f - dist;
+        if ( dist < 0.0f )
+        {
+            dist = 0.0f;
+        }
+        per = dist / 35.0f;
+        vol = 2.56f * per;
+        volume = vol * ccSnd->bgmVol >> 8;
+        if ( hdSynPortVol[1] != volume )
+        {
+            hdSynPortVol[1] = volume;
+            ccSndCmd( 177, volume );
+        }
+    }
+    ccSnd->free[1] = block;
 }
 #endif
 
@@ -1325,15 +1489,38 @@ void bgmChurch()
 bgmBreed
 ================
 */
-#ifdef NON_MATCHING // 0017c6d0 bgmBreed__Fv
 void bgmBreed()
 {
-    ccDummyPosRotChunk *dmy;                 // v0
-    float dist;                              // sp+32
-    float ppos[4];                           // sp+16
-    // TODO
+    ccDummyPosRotChunk *dmy;
+    float ppos[4];
+    float dist;
+
+    if ( ccSnd->free[3] == 0 )
+    {
+        dmy = (ccDummyPosRotChunk *)worldman->roottown->ccs->GetChunk( "DMY_merchant6" );
+        sceVu0CopyVector( ccSnd->freeVec, dmy->pos );
+        ccSnd->free[3] = 1;
+    }
+    sceVu0CopyVector( ppos, plw.pw->pos );
+    dist = ccGetDist( ccSnd->freeVec, ppos );
+    if ( ccSnd->free[0] == 0 )
+    {
+        if ( dist < 1000.0f )
+        {
+            ccSqFade( 0, 0, 30, 3 );
+            ccSqPlayVol( 1, 0 );
+            ccSqFade( 1, 256, 30, 1 );
+            ccSnd->free[0] = 1;
+        }
+    }
+    else if ( dist > 1200.0f )
+    {
+        ccSqFade( 1, 0, 30, 3 );
+        ccSqPlayVol( 0, 0 );
+        ccSqFade( 0, 256, 30, 1 );
+        ccSnd->free[0] = 0;
+    }
 }
-#endif
 
 /*
 ================
