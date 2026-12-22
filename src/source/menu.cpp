@@ -6,6 +6,7 @@
 #include <math.h>
 #include "source/mother.h"
 #include "system/syshelper.h"
+#include "system/sysdrawenv.h"
 #include "source/msgtbl.h"
 #include "source/useitem.h"
 #include "source/uprollstr.h"
@@ -43,6 +44,7 @@
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
 #include "system/syshelper.h"
+#include "system/sysdrawenv.h"
 #include "source/msgtbl.h"
 #include "source/useitem.h"
 #include "source/uprollstr.h"
@@ -357,6 +359,15 @@ static inline void ccSetMsgPos( ccMessage *msg, float x, float y )
 static inline void ccSetCamType( ccSaveData *save, int type )
 {
     save->camType = type;
+}
+
+// invented name: the source corner of an icon sheet whose cells the icon number
+// counts four to a row
+static inline void ccSetIconUV( ccSprite *s, int u, int v )
+{
+    s->wu = u;
+    s->wv = v;
+    s->wi = 4;
 }
 
 static inline void ccRestartMsgFade( ccMessage *m )
@@ -765,19 +776,240 @@ void ccMenuCtrl::ExceptionDisp()
 ccMenuCtrl::ConditionIconDisp
 ================
 */
-#ifdef NON_MATCHING // 00522910 ConditionIconDisp__10ccMenuCtrlFP6ccCharffi
+#ifdef NON_MATCHING // 00522910 ConditionIconDisp__10ccMenuCtrlFP6ccCharffi OPEN: 124 of 357 words, register/schedule
 void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
 {
-    int i;                                   // s4
-    ccBossParam *bprm;                       // v0
-    ccEnemyParam *eprm;                      // v0
-    ccSpcParam *sprm;                        // v0
-    ccAttribute *atr;                        // s3
-    ccBattleAbility *bta;                    // s2
-    ccCondition *con;                        // v0
-    int n1;                                  // s1
-    int n0;                                  // v0
-    // TODO
+    int n0;
+    int n1;
+    ccCondition *con;
+    ccBattleAbility *bta;
+    ccAttribute *atr;
+    ccSpcParam *sprm;
+    ccEnemyParam *eprm;
+    ccBossParam *bprm;
+    int i;
+
+    ccSetIconUV( conIcon, 0, 0 );
+    SetSpriteDrawSize( conIcon, 32.0f, 32.0f );
+    SetSpriteSrcSize( conIcon, 32, 32 );
+    SetSpriteColor( conIcon, 7 );
+    SetSpriteAlpha( conIcon, a );
+    n1 = 0;
+    con = &cmnd->condition;
+    bta = 0;
+    atr = 0;
+    if ( cmnd->base->type & 7 )
+    {
+        sprm = (ccSpcParam *)cmnd->personality;
+        bta = &sprm->temp.battleAbility;
+        atr = &sprm->temp.attribute;
+    }
+    else if ( cmnd->base->type & 0x60 )
+    {
+        eprm = (ccEnemyParam *)cmnd->personality;
+        bta = &eprm->temp.battleAbility;
+        atr = &eprm->temp.attribute;
+    }
+    else if ( cmnd->base->type & 0x80 )
+    {
+        bprm = (ccBossParam *)cmnd->personality;
+        bta = &bprm->temp.battleAbility;
+        atr = &bprm->temp.attribute;
+    }
+    for ( i = 0; i < 21; i++ )
+    {
+        n0 = -1;
+        switch ( i )
+        {
+        case 0:
+            if ( con->poison )
+            {
+                n0 = 0;
+            }
+            break;
+        case 1:
+            if ( con->curse )
+            {
+                n0 = 6;
+            }
+            break;
+        case 2:
+            if ( con->paralysis )
+            {
+                n0 = 1;
+            }
+            break;
+        case 3:
+            if ( con->sleep )
+            {
+                n0 = 5;
+            }
+            break;
+        case 4:
+            if ( con->confusion )
+            {
+                n0 = 4;
+            }
+            break;
+        case 5:
+            if ( con->charm )
+            {
+                n0 = 3;
+            }
+            break;
+        case 6:
+            if ( con->speed )
+            {
+                if ( con->speedValue < 1.0f )
+                {
+                    n0 = 2;
+                }
+                else if ( con->speedValue > 1.0f )
+                {
+                    n0 = 22;
+                }
+            }
+            break;
+        case 7:
+            if ( bta->pAtk < 0 )
+            {
+                n0 = 7;
+            }
+            else if ( bta->pAtk > 0 )
+            {
+                n0 = 23;
+            }
+            break;
+        case 8:
+            if ( bta->pDef < 0 )
+            {
+                n0 = 8;
+            }
+            else if ( bta->pDef > 0 )
+            {
+                n0 = 24;
+            }
+            break;
+        case 9:
+            if ( bta->pHit < 0 )
+            {
+                n0 = 9;
+            }
+            else if ( bta->pHit > 0 )
+            {
+                n0 = 25;
+            }
+            break;
+        case 10:
+            if ( bta->mAtk < 0 )
+            {
+                n0 = 10;
+            }
+            else if ( bta->mAtk > 0 )
+            {
+                n0 = 26;
+            }
+            break;
+        case 11:
+            if ( bta->mDef < 0 )
+            {
+                n0 = 11;
+            }
+            else if ( bta->mDef > 0 )
+            {
+                n0 = 27;
+            }
+            break;
+        case 12:
+            if ( bta->mHit < 0 )
+            {
+                n0 = 12;
+            }
+            else if ( bta->mHit > 0 )
+            {
+                n0 = 28;
+            }
+            break;
+        case 13:
+            if ( atr->soil < 0 )
+            {
+                n0 = 13;
+            }
+            else if ( atr->soil > 0 )
+            {
+                n0 = 29;
+            }
+            break;
+        case 14:
+            if ( atr->water < 0 )
+            {
+                n0 = 14;
+            }
+            else if ( atr->water > 0 )
+            {
+                n0 = 30;
+            }
+            break;
+        case 15:
+            if ( atr->fire < 0 )
+            {
+                n0 = 15;
+            }
+            else if ( atr->fire > 0 )
+            {
+                n0 = 31;
+            }
+            break;
+        case 16:
+            if ( atr->wind < 0 )
+            {
+                n0 = 16;
+            }
+            else if ( atr->wind > 0 )
+            {
+                n0 = 32;
+            }
+            break;
+        case 17:
+            if ( atr->thunder < 0 )
+            {
+                n0 = 17;
+            }
+            else if ( atr->thunder > 0 )
+            {
+                n0 = 33;
+            }
+            break;
+        case 18:
+            if ( atr->dark < 0 )
+            {
+                n0 = 18;
+            }
+            else if ( atr->dark > 0 )
+            {
+                n0 = 34;
+            }
+            break;
+        case 19:
+            if ( con->regeneHP )
+            {
+                n0 = 20;
+            }
+            break;
+        case 20:
+            if ( con->regeneSP )
+            {
+                n0 = 21;
+            }
+            break;
+        }
+        if ( n0 != -1 )
+        {
+            SetSpritePos( conIcon, x + ( n1 % 5 ) * 32, y + -( n1 / 5 ) * 32 );
+            conIcon->MakePacket( n0, 1 );
+            n1++;
+        }
+    }
 }
 #endif
 
@@ -7236,22 +7468,88 @@ void ccMenuCtrl::GtTownMenuDisp()
     }
 }
 
+// invented name: the sprite's alpha blend type, in the family of sprite.h's
+// SetSprite*
+static inline void SetSpriteBlend( ccSprite *s, int type )
+{
+    s->alphaBlendType = type;
+}
+
 /*
 ================
 ccHackMenu::ccHackMenu
 ================
 */
-#ifdef NON_MATCHING // 00564ff0 __ct__10ccHackMenuFP8ccStream
 ccHackMenu::ccHackMenu( ccStream *c )
 {
-    int s;                                   // s2
-    // ccSubstSearchResult resultOn;  (no default constructor: from its search call)
-    EVENTAREA_INFO *info;                    // s1
-    ccObj *obj;                              // v0
-    int i;                                   // s0
-    // TODO
+    int i;
+    ccObj *obj;
+    EVENTAREA_INFO *info;
+    int s;
+
+    crystal = 0;
+    frame = 0;
+    complete = 0;
+    fontStatus = 0;
+    fontAlpha = 0;
+    select = 0;
+    selectOld = 0;
+    selectCnt = 0;
+    info = worldman->GetEventAreaInfo();
+    for ( i = 0; i < 4; i++ )
+    {
+        setNum[i] = 0;
+    }
+    ccs = c;
+    layer = new ccLayer( 127, 0 );
+    maskLayer = new ccLayer( 128, 0 );
+    camAnm = new ccAnm;
+    camAnm->SetAnm( ccs, "ANM_xdhcamer", 0 );
+    camAnm->Animate();
+    backAnm = new ccAnm;
+    backAnm->SetAnm( ccs, "ANM_xdhback0", 0 );
+    backAnm->Animate();
+    backAnm->SetFogSw( 0 );
+    crystalAnm = new ccAnm;
+    crystalAnm->SetAnm( ccs, "ANM_xdhcrys0", 0 );
+    crystalAnm->Animate();
+    crystalAnm->SetFogSw( 0 );
+    ccSubstSearchResult resultOn( 64 );
+    crystalAnm->GetSubstAdrs( "OBJ_xdhon*", &resultOn );
+    for ( i = 0; i < 32; i++ )
+    {
+        ( (ccObj *)resultOn.tbl[i].adrs )->dispSW = 0;
+    }
+    for ( s = 0; s < 4; s++ )
+    {
+        for ( i = 0; i < 4; i++ )
+        {
+            if ( i >= info->protect[s * 2 + 1] )
+            {
+                obj = (ccObj *)crystalAnm->GetSubst( hackCrystalOff[s * 4 + i] );
+                obj->dispSW = 0;
+            }
+        }
+    }
+    obj = (ccObj *)crystalAnm->GetSubst( "OBJ_xdhroll" );
+    sceVu0CopyMatrix( mat, obj->matrix );
+    frameAnm = new ccAnm;
+    frameAnm->SetAnm( ccs, "ANM_xdhfram0", 0 );
+    frameAnm->Animate();
+    frameAnm->SetFogSw( 0 );
+    compAnm = new ccAnm;
+    compAnm->SetAnm( ccs, "ANM_xdhcomp0", 0 );
+    compAnm->Animate();
+    compAnm->SetFogSw( 0 );
+    hackMask = new ccSprite;
+    hackMask->SetPrim( 4, 0 );
+    SetSpriteBlend( hackMask, 1 );
+    hackMask->SetTex( "xdhhack", "TEX_xdhroma1", 1 );
+    SetSpriteLayer( hackMask, maskLayer );
+    ccSetIconUV( hackMask, 0, 0 );
+    SetSpriteSrcSize( hackMask, 56, 48 );
+    SetSpriteDrawSize( hackMask, 56.0f, 50.0f );
 }
-#endif
 
 /*
 ================
@@ -8281,26 +8579,116 @@ static void ccThStrPartyDelete( void *t )
     delete wk;
 }
 
+// invented name: whether a layer is not waiting for its flip
+static inline int ccLayerShown( ccLayer *l )
+{
+    if ( l->flipFlag > 0 )
+    {
+        return 0;
+    }
+    return 1;
+}
+
 /*
 ================
 ccThStrParty
 ================
 */
-#ifdef NON_MATCHING // 0056ab00 ccThStrParty__FP6ccTscb
+#ifdef NON_MATCHING // 0056ab00 ccThStrParty__FP6ccTscb OPEN: 24 of 250 words, register/schedule
 static void ccThStrParty( ccTscb *tscb )
 {
-    ccObj *obj;                              // v0
-    int i;                                   // s2
-    int pn;                                  // s1
-    ccStream *ccs;                           // s7
-    ccChar *ch;                              // v0
-    // int i;                                   // s1 (listed again: an inner block's local of the same name)
-    int dn;                                  // sp+160
-    ccStream *strmccs;                       // v0
-    int strFlag;                             // v0
-    // int i;                                   // v1 (listed again: an inner block's local of the same name)
-    ccStrParty *wk;                          // s6
-    // TODO
+    ccObj *obj;
+    int i;
+    int pn;
+    ccStream *ccs;
+    ccChar *ch;
+    int dn;
+    ccStream *strmccs;
+    int strFlag;
+    ccStrParty *wk;
+
+    wk = new ccStrParty;
+    for ( int i = 0; i < 3; i++ )
+    {
+        wk->cmp[i] = 0;
+        wk->anm[i] = 0;
+    }
+    tscb->mask |= 2;
+    tscb->name = "STR PARTY";
+    tscb->func = ccThStrPartyDelete;
+    tscb->tmng = wk;
+    strFlag = tscb->param[1];
+    strmccs = (ccStream *)tscb->param[2];
+    while ( !( strmccs->state & 0x8 ) )
+    {
+        tscb->Breath( 1 );
+    }
+    dn = 0;
+    for ( i = 0; i < 3; i++ )
+    {
+        if ( strFlag & ( 1 << i ) )
+        {
+            ch = ccPartyManager.memberChar[i];
+            if ( ch )
+            {
+                ccs = ch->ccsc;
+                wk->cmp[i] = new ccClump(
+                    (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_trall", 0 ) );
+                wk->anm[i] = new ccAnm;
+                wk->anm[i]->ApplyClump( wk->cmp[i], ccs );
+                wk->anm[i]->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF(
+                                        spcAnmTbl[ch->base->id], 0 ),
+                                    0 );
+                wk->anm[i]->Animate();
+                wk->anm[i]->SetShadowSw( 0 );
+                dn++;
+            }
+        }
+    }
+    while ( 1 )
+    {
+        tscb->Breath( 1 );
+        if ( !strmccs->GetCCSAdrs( strmccs ) || !( strmccs->state & 0x40 ) )
+        {
+            break;
+        }
+        if ( strmccs->defaultLayer )
+        {
+            if ( !ccLayerShown( strmccs->defaultLayer ) )
+            {
+                continue;
+            }
+            ccLayer::active = strmccs->defaultLayer;
+        }
+        switch ( tscb->param[0] )
+        {
+        case 0:
+            break;
+        case 1:
+            ccDrawEnv::active = strmccs->drawEnv;
+            pn = 0;
+            for ( i = 0; i < 3; i++ )
+            {
+                if ( wk->anm[i] )
+                {
+                    obj = (ccObj *)strmccs->GetSubstAdrsF( spcDmyTbl[pn], 0 );
+                    if ( obj )
+                    {
+                        sceVu0CopyMatrix( wk->anm[i]->matrix, obj->matrix );
+                        wk->anm[i]->Animate();
+                        wk->anm[i]->SetLWMatrix();
+                        wk->anm[i]->Draw();
+                    }
+                    pn++;
+                }
+            }
+            break;
+        }
+    }
+    for ( ;; )
+    {
+        tscb->Breath( 1 );
+    }
 }
 #endif
 

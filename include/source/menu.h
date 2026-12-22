@@ -297,6 +297,11 @@ static inline void ccRequestBossStream( ccMenuCtrl *menu, int num, int flag )
     menu->firstTime = 1;
 }
 
+// the crystals each server's row hides, and the party pictures the event streams draw (menu.cpp)
+extern char *hackCrystalOff[16];
+extern char *spcAnmTbl[];
+extern char *spcDmyTbl[];
+
 class ccHackMenu
 {   // size 0xa0
 public:
