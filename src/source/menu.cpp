@@ -3,6 +3,8 @@
 #include "source/menu.h"
 #include "source/mother.h"
 #include "system/syshelper.h"
+#include "system/fade.h"
+#include "source/spc.h"
 #include "source/evmsg.h"
 #include "source/entctrl.h"
 #include "system/font.h"
@@ -29,6 +31,8 @@
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
 #include "system/syshelper.h"
+#include "system/fade.h"
+#include "source/spc.h"
 #include "source/evmsg.h"
 #include "source/entctrl.h"
 #include "system/font.h"
@@ -2247,28 +2251,162 @@ void ccMenuCtrl::PartyDisbandMenu()
 ccMenuCtrl::GateoutMenu
 ================
 */
-#ifdef NON_MATCHING // 0053c8e0 GateoutMenu__10ccMenuCtrlFv
 void ccMenuCtrl::GateoutMenu()
 {
-    int i;                                   // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        if ( game->inBattle )
+        {
+            ml->disp = 4;
+            ccOpenHelp( inBattleMenuWarn, 0 );
+            proccess = 10;
+        }
+        else
+        {
+            ml->disp = 11;
+            ccOpenHelp( gateoutMenuInfo, 0 );
+            ExtractKanji( dialogDefault );
+            ml->select = 1;
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            ccSeOn( 19 );
+            i = saveData->assignPADcancel;
+        }
+        else if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            ccSeOn( 18 );
+            i = saveData->assignPADok;
+        }
+        else
+        {
+            i = 0;
+        }
+        if ( i == saveData->assignPADok )
+        {
+            ccMsg->Close();
+            if ( ml->select == 1 )
+            {
+                ReturnMenu();
+            }
+            else
+            {
+                menuStatus = 3;
+                fade = menuFade->EntryFade( 20, 0, 0x80000000, 0.0f, 0.0f,
+                                            512.0f, 448.0f );
+                menuWindow->InitCursol( 1 );
+                menuWindowPr->InitCursol( 1 );
+                proccess++;
+            }
+        }
+        else if ( i == saveData->assignPADcancel )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        break;
+    case 2:
+        if ( !menuFade->CheckFade( fade ) )
+        {
+            CloseMenu();
+            i = game->town;
+            if ( i < 0 )
+            {
+                i = 0;
+            }
+            ccSpcManager.DeleteNoPartyMember();
+            game->ChangeArea( 0, i );
+        }
+        break;
+    case 10:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccMenuCtrl::LogoutMenu
 ================
 */
-#ifdef NON_MATCHING // 0053cd60 LogoutMenu__10ccMenuCtrlFv
 void ccMenuCtrl::LogoutMenu()
 {
-    int i;                                   // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        ml->disp = 11;
+        ccOpenHelp( logoutMenuInfo, 0 );
+        ExtractKanji( dialogDefault );
+        ml->select = 1;
+        waitCount = 0;
+        proccess++;
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            ccSeOn( 19 );
+            i = saveData->assignPADcancel;
+        }
+        else if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            ccSeOn( 18 );
+            i = saveData->assignPADok;
+        }
+        else
+        {
+            i = 0;
+        }
+        if ( i == saveData->assignPADok )
+        {
+            ccMsg->Close();
+            if ( ml->select == 1 )
+            {
+                ReturnMenu();
+            }
+            else
+            {
+                menuStatus = 3;
+                fade = menuFade->EntryFade( 20, 0, 0x80000000, 0.0f, 0.0f,
+                                            512.0f, 448.0f );
+                menuWindow->InitCursol( 1 );
+                menuWindowPr->InitCursol( 1 );
+                proccess++;
+            }
+        }
+        else if ( i == saveData->assignPADcancel )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        break;
+    case 2:
+        if ( !menuFade->CheckFade( fade ) )
+        {
+            CloseMenu();
+            game->ChangeRequest( 4, 7 );
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
