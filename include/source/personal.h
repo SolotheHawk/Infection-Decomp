@@ -341,6 +341,21 @@ public:
         }
         return 0;
     }
+    // invented name: the message still queued with this name (CheckSolution
+    // asks before the AI offers the same help again)
+    ccAISysMsg *GetMessageByName( int name )
+    {
+        int i;
+
+        for ( i = 0; i < 16; i++ )
+        {
+            if ( msgBuff[i].state && msgBuff[i].name == name )
+            {
+                return &msgBuff[i];
+            }
+        }
+        return 0;
+    }
     ccAISysMsg *GetFreeMessage()
     {
         int i;

@@ -5367,11 +5367,42 @@ ccAI::CheckHealSkillOtherSPC
 #ifdef NON_MATCHING // 005957b0 CheckHealSkillOtherSPC__4ccAIFi
 ccChar *ccAI::CheckHealSkillOtherSPC( int hp )
 {
-    int myID;                                // s2
-    int i;                                   // s1
-    ccCondition *cd;                         // v0
-    ccSpcChar *tp;                           // s0
-    // TODO
+    int myID;
+    int i;
+    ccCondition *cd;
+    ccSpcChar *tp;
+
+    checkHealSkillOtherSPCFlag = -1;
+    if ( getPartyMenberNum() < 3 )
+    {
+        return 0;
+    }
+    myID = checkPartyMenberNum( bodyPtr->base->id );
+    for ( i = 1; i < 3; i++ )
+    {
+        if ( i != myID )
+        {
+            tp = (ccSpcChar *)getPartyMenberChar( i );
+            if ( tp )
+            {
+                cd = &tp->condition;
+                if ( !tp->condition.dead && !cd->sleep && !cd->hold && !cd->paralysis && !cd->charm && !cd->confusion &&
+                     tp->ai->skillMask & 4 && !tp->ai->CheckHealingSchedule() )
+                {
+                    if ( tp->ai->CheckHealHpSkill() > hp )
+                    {
+                        return tp;
+                    }
+                    checkHealSkillOtherSPCFlag = tp->ai->SearchItemListByHeal( hp );
+                    if ( checkHealSkillOtherSPCFlag != -1 )
+                    {
+                        return tp;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -5425,10 +5456,42 @@ ccAI::CheckSolution
 #ifdef NON_MATCHING // 005959c0 CheckSolution__4ccAIFiP6ccChar
 int ccAI::CheckSolution( int n, ccChar *tp )
 {
-    int c;                                   // v0
-    int nm2;                                 // v0
-    int nm;                                  // v0
-    // TODO
+    int c;
+    int nm2;
+    int nm;
+
+    nm = tp ? ( (ccSpcChar *)tp )->CheckSysMsgID() : 0;
+    switch ( n & 0xffff0000 )
+    {
+    case 0x20000:
+    case 0x80000:
+        n = nm | 0x20000;
+        nm2 = nm | 0x80000;
+        break;
+    case 0x30000:
+    case 0x90000:
+        n = nm | 0x30000;
+        nm2 = nm | 0x90000;
+        break;
+    case 0x40000:
+    case 0xa0000:
+        n = nm | 0x40000;
+        nm2 = nm | 0xa0000;
+        break;
+    case 0x50000:
+    case 0xb0000:
+        n = nm | 0x50000;
+        nm2 = nm | 0xb0000;
+        break;
+    default:
+        return 0;
+    }
+    if ( ccAISys->SearchHistoryMessage( n, 90 ) || ccAISys->GetMessageByName( n ) ||
+         ccAISys->SearchHistoryMessage( nm2, 180 ) || ccAISys->GetMessageByName( nm2 ) )
+    {
+        return 1;
+    }
+    return 0;
 }
 #endif
 
@@ -5453,9 +5516,24 @@ ccAI::CheckSchedule
 #ifdef NON_MATCHING // 00596040 CheckSchedule__4ccAIFv
 int ccAI::CheckSchedule()
 {
-    int n;                                   // v0
-    unsigned short m;                        // s0
-    // TODO
+    int n;
+    unsigned short m;
+
+    m = sysMsg.id;
+    n = CheckHealingSchedule();
+    if ( n )
+    {
+        return n;
+    }
+    if ( ccAISys->GetMessageByType( 0x60000, m ) )
+    {
+        return 0x60000;
+    }
+    if ( ccAISys->GetMessageByType( 0x70000, m ) )
+    {
+        return 0x70000;
+    }
+    return 0;
 }
 #endif
 
@@ -5467,9 +5545,12 @@ ccAI::SysMsgFromMeToMe
 #ifdef NON_MATCHING // 005961a0 SysMsgFromMeToMe__4ccAIFiP6ccChariiP6ccChar
 int ccAI::SysMsgFromMeToMe( int n, ccChar *tp, int t, int p, ccChar *pp )
 {
-    int me;                                  // v0
-    int nm;                                  // s0
-    // TODO
+    int me;
+    int nm;
+
+    nm = n | ( (ccSpcChar *)tp )->CheckSysMsgID();
+    me = ( (ccSpcChar *)bodyPtr )->CheckSysMsgID();
+    return ccAISysMsgSendP( nm, -1, me, me, 0, t, p, pp );
 }
 #endif
 
