@@ -383,6 +383,16 @@ public:
         fadeAlpha0 = 0;
         fadeAlpha1 = 0;
     }
+    // a lasting reflection of the screen, turned by r
+    void Reflex( float scale, float r, unsigned int abgr )
+    {
+        SetReflex( scale, r, abgr );
+        flag = 1;
+        execTime = 0;
+        fadeTime = 0;
+        fadeAlpha0 = 0;
+        fadeAlpha1 = 0;
+    }
     // a lasting reflection of the screen
     void Reflex( float scale, unsigned int abgr )
     {
@@ -410,6 +420,8 @@ public:
         fadeAlpha1 = ( a << 12 ) / time;
         fadeTime = time;
     }
+    // invented name: how many frames the reflection lasts before it fades
+    void SetExecTime( int time ) { execTime = time; }
     void StartFadeOut() { flag = 2; }
     // invented name: the layer the samples are drawn on. A pass-through
     // accessor: only the load order of MakePacket's argument shows it, so the
