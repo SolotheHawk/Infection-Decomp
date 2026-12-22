@@ -743,7 +743,7 @@ static inline EDITDUNGEON *FindEditDungeon( int area, int code )
 DUNGEON::DUNGEON
 ================
 */
-#ifdef NON_MATCHING // 005b7c00 __ct__7DUNGEONFi OPEN: 47 of 2146 words, register/schedule: a0/a1 for a2/a3 around the fog tables (a config/helper-regs.tsv row for the unit removes it), float-constant load order at ccView::SetFrame, ccSys loaded after the mask
+#ifdef NON_MATCHING // 005b7c00 __ct__7DUNGEONFi OPEN: 24 of 2146 words, register/schedule: retail loads worldman before the float constants at ccView::SetFrame, and ccSys before the background colour is masked
 DUNGEON::DUNGEON( int c )
 {
     int i;
@@ -5247,7 +5247,6 @@ static char *levelstr[10] = { "B 1", "B 2", "B 3", "B 4", "B 5", "B 6", "B 7", "
 DUNGEON::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 005cc160 DrawMap__7DUNGEONFv OPEN: 75 of 1177 words, register/schedule: exact with a config/helper-regs.tsv row for the unit (a0/a2 around float to int conversions)
 void DUNGEON::DrawMap()
 {
     static float r = 0.0f;
@@ -5493,7 +5492,6 @@ void DUNGEON::DrawMap()
         }
     }
 }
-#endif
 
 // invented name: the sound of a moving door, by the dungeon's type
 inline void DUNGEON::DoorSe( float *pos )
@@ -5608,7 +5606,6 @@ void DUNGEON::MoveDoor( int here )
 DUNGEON::MakeMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005cd850 MakeMiniMap__7DUNGEONFi OPEN: 31 of 420 words, register/schedule: exact with a config/helper-regs.tsv row for the unit
 int DUNGEON::MakeMiniMap( int here )
 {
     int i;
@@ -5722,7 +5719,6 @@ int DUNGEON::MakeMiniMap( int here )
     }
     return 0;
 }
-#endif
 
 // invented name: the opacity an effect sprite shows at one frame of its pattern
 static inline float GetEffAlpha( ccEff *eff, unsigned short patNum )
@@ -5936,7 +5932,14 @@ void DUNGEON::DrawBG( int here )
     }
 }
 
+// invented name: the background colour ccSetBGColor stored (retail compares it as a value of its own)
+static inline unsigned int ccGetBGColor( ccSystem *sys )
+{
+    return sys->bgColor;
+}
+
 // invented name: the room number under a position, from the floor's map of 750-wide cells
+// (retail also works out xp and yp, which nothing reads)
 inline int DUNGEON::GetRoomNumber( float *p )
 {
     float xofs;
@@ -5960,7 +5963,6 @@ inline int DUNGEON::GetRoomNumber( float *p )
 DUNGEON::Draw
 ================
 */
-#ifdef NON_MATCHING // 005ce930 Draw__7DUNGEONFv OPEN: 1 of 421 words, register/schedule: the operand order of the background colour compare's beq
 void DUNGEON::Draw()
 {
     int i;
@@ -6044,7 +6046,7 @@ void DUNGEON::Draw()
     }
     if ( room[level][here] )
     {
-        if ( ccSys->bgColor != fog )
+        if ( ccGetBGColor( ccSys ) != fog )
         {
             bgcol = fog & 0x00ffffff;
             ccSetBGColor( ccSys, bgcol );
@@ -6072,7 +6074,6 @@ void DUNGEON::Draw()
     }
     worldman->SetActiveLayer( 0 );
 }
-#endif
 
 /*
 ================

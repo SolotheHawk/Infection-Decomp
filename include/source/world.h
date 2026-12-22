@@ -37,9 +37,6 @@ struct BG_INFO_TABLE;
 class ccObj;
 class ccDistantLight;
 
-// math.h lacks it (the header is shared)
-extern "C" double fmod( double x, double y );
-
 class WORLD
 {   // size 0x61e0
 public:

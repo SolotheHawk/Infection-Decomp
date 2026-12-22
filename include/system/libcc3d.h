@@ -481,7 +481,7 @@ class ccDistantLight : public ccLight
 {   // size 0xe0
 public:
     // inline constructors (retail has no out-of-line copy: defaultDistantLight's initializer, ccCreateLight)
-    ccDistantLight() : ccLight( CC_LIGHT_DISTANT, 0 ) { Init( chunk ); }
+    ccDistantLight() : ccLight( CC_LIGHT_DISTANT, 0 ) { Init( 0 ); }
     ccDistantLight( ccLightChunk *chunk ) : ccLight( chunk, -1 ) { Init( chunk ); }
     virtual ~ccDistantLight();
     virtual int CheckRange( ccLightSetInfo *setInfo, float * );

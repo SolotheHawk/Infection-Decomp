@@ -39,7 +39,6 @@ static inline int MapCellPos( int *ofs, int n )
 WORLD::DrawKeyObjectOnMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a1b60 DrawKeyObjectOnMiniMap__5WORLDFiiPiPif OPEN: 45 of 292 words, register: retail keeps a0/a1 free; exact with the unit in config/helper-regs.tsv
 void WORLD::DrawKeyObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, float rate )
 {
     int i;
@@ -74,14 +73,12 @@ void WORLD::DrawKeyObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
         }
     }
 }
-#endif
 
 /*
 ================
 WORLD::DrawSubObjectOnMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a1ff0 DrawSubObjectOnMiniMap__5WORLDFiiPiPif OPEN: 47 of 326 words, register: retail keeps a0/a1 free; exact with the unit in config/helper-regs.tsv
 void WORLD::DrawSubObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, float rate )
 {
     int i;
@@ -125,7 +122,6 @@ void WORLD::DrawSubObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
         }
     }
 }
-#endif
 
 /*
 ================
@@ -328,7 +324,6 @@ void WORLD::DrawDungeonOnMiniMap( int subx, int suby, int *xpos, int *ypos )
 WORLD::DrawHeightOnMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a3170 DrawHeightOnMiniMap__5WORLDFiiPiPif OPEN: 9 of 498 words, register: retail a2, ours a0; exact with the unit in config/helper-regs.tsv
 void WORLD::DrawHeightOnMiniMap( int subx, int suby, int *xpos, int *ypos, float rate )
 {
     float pos[4];
@@ -427,7 +422,6 @@ void WORLD::DrawHeightOnMiniMap( int subx, int suby, int *xpos, int *ypos, float
         minimap->MakePacket( 0, 1 );
     }
 }
-#endif
 
 static char *mapmsg[2] = { "Overall Map", "Default Map" };
 
@@ -1219,7 +1213,7 @@ int WORLD::MakeHill( int size )
 WORLD::Generate
 ================
 */
-#ifdef NON_MATCHING // 005a6da0 Generate__5WORLDFv OPEN: 599 of 1106 words, size differs: retail builds the first thunder prim mask in 64 bits (8 words, later rows shifted) and takes the address of flyPos[2] before fieldrand
+#ifdef NON_MATCHING // 005a6da0 Generate__5WORLDFv OPEN: 558 of 1106 words, size differs: retail builds the first thunder prim mask in 64 bits (8 words, later rows shifted) and takes the address of flyPos[2] before fieldrand
 void WORLD::Generate()
 {
     float pos[4] = { 24000.0f, 24000.0f, 0.0f, 1.0f };
@@ -1678,7 +1672,7 @@ void WORLD::DrawObject()
 WORLD::DrawMesh
 ================
 */
-#ifdef NON_MATCHING // 005a8570 DrawMesh__5WORLDFv OPEN: 14 of 188 words, register: fobj2[i] is kept in a2 in the first loop and the second loop holds k in v1, l in a0
+#ifdef NON_MATCHING // 005a8570 DrawMesh__5WORLDFv OPEN: 9 of 188 words, register: fobj2[i] is kept in a2 in the first loop and the second loop holds k in v1, l in a0
 void WORLD::DrawMesh()
 {
     int i;
@@ -2386,7 +2380,6 @@ void WORLD::AddCenter( float x, float y )
 WORLD::GetHeight
 ================
 */
-#ifdef NON_MATCHING // 005aa520 GetHeight__5WORLDFff OPEN: 2 of 284 words, register: field loaded into a0, retail a2; exact with the unit in config/helper-regs.tsv
 float WORLD::GetHeight( float xpos, float ypos )
 {
     float x;                                 // recorded; nothing reads it
@@ -2482,7 +2475,6 @@ float WORLD::GetHeight( float xpos, float ypos )
     }
     return -1.0f;
 }
-#endif
 
 /*
 ================
@@ -2767,7 +2759,6 @@ void WORLD::SetSpecialObj()
 WORLD::SetMagicCircle
 ================
 */
-#ifdef NON_MATCHING // 005ab610 SetMagicCircle__5WORLDFv OPEN: 2 of 269 words, register: retail a2, ours a0; exact with the unit in config/helper-regs.tsv
 void WORLD::SetMagicCircle()
 {
     int i;
@@ -2883,7 +2874,6 @@ void WORLD::SetMagicCircle()
         }
     }
 }
-#endif
 
 /*
 ================

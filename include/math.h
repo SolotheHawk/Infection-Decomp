@@ -12,6 +12,7 @@ float atan2f( float y, float x );
 float sqrtf( float x );
 float modff( float x, float *iptr );
 float fmodf( float x, float y );
+double fmod( double x, double y );
 double fabs( double x );
 float sinf( float x );
 float cosf( float x );
