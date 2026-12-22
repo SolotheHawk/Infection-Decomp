@@ -1897,7 +1897,6 @@ ccSummonsSystemElement::~ccSummonsSystemElement()
 ccSummonsSystemElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004ed840 Main__22ccSummonsSystemElementFv OPEN: 34 of 78 words, size/frame: retail reads the circle's m_status[1] (scaleEnd) and nothing uses it; no spelling keeps the load
 void ccSummonsSystemElement::Main()
 {
     ccMagicCircleElement *eff;
@@ -1921,7 +1920,12 @@ void ccSummonsSystemElement::Main()
             fadeEnd = 1;
             break;
         }
-        scaleEnd = eff->m_status[1];
+        // the original's quirk: nothing reads scaleEnd (retail still loads the
+        // status)
+        if ( eff->m_status[1] )
+        {
+            scaleEnd = 1;
+        }
         if ( fadeEnd )
         {
             eff->m_delFlag = 1;
@@ -1941,7 +1945,6 @@ void ccSummonsSystemElement::Main()
         }
     }
 }
-#endif
 
 /*
 ================
