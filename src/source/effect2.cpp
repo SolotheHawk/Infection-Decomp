@@ -13,6 +13,7 @@
 #include "source/skill.h"
 #include "source/evmng.h"
 #include "source/entctrl.h"
+#include "source/efftblB.h"
 #include "system/libccs2.h"
 #include "source/calc.h"
 #include "source/sndlib.h"
@@ -5855,79 +5856,225 @@ ccThunderBoltElement::~ccThunderBoltElement()
 ccThunderBoltElement::ccThunderBoltElement
 ================
 */
-#ifdef NON_MATCHING // 00500dc0 __ct__20ccThunderBoltElementFPfifiP16ccEffThunderData
 ccThunderBoltElement::ccThunderBoltElement( float *vec, int SetTime, float Ran, int num, ccEffThunderData *dat )
 {
-    ccClutChunk *old;                        // v0
-    ccClutChunk *tempChunk;                  // s1
-    char *PlaStr;                            // v0
-    char *CmpStr;                            // s2
-    char *CLUTSTR;                           // s1
-    char *CLUT;                              // s0
-    // TODO
+    char *CLUT;
+    char *CLUTSTR;
+    char *CmpStr;
+    char *PlaStr;
+    ccClutChunk *tempChunk;
+    ccClutChunk *old;
+
+    Num = num;
+    Time = SetTime;
+    BottomRange = Ran;
+    EndFlg = 0;
+    m_thunderTbl = new THUNDER_T[Num + 1];
+    if ( dat )
+    {
+        DefaultScale = (int)dat->DefaultScale;
+        RandScale = (int)dat->RandScale;
+        DefaultAngle = dat->DefaultAngle;
+        RandAngle = dat->RandAngle;
+        Thunder_Mode = dat->Mode;
+        flg = dat->EFF_SW;
+        flg2 = dat->EFF_SW;
+        sceVu0CopyVector( RndPoint, dat->RndPoint );
+    }
+    else
+    {
+        flg = 1;
+        flg2 = 1;
+        DefaultScale = 1;
+        RandScale = 10;
+        DefaultAngle = 0.0f;
+        RandAngle = PI;
+        Thunder_Mode = 1;
+        RndPoint[0] = 100.0f;
+        RndPoint[1] = 100.0f;
+        RndPoint[2] = 100.0f;
+        RndPoint[3] = 1.0f;
+        DefaultData.DefaultScale = DefaultScale;
+        DefaultData.RandScale = RandScale;
+        DefaultData.DefaultAngle = DefaultAngle;
+        DefaultData.RandAngle = RandAngle;
+        DefaultData.Mode = Thunder_Mode;
+        DefaultData.EFF_SW = flg;
+        ccVu0ClearVector( DefaultData.OffSet );
+        sceVu0CopyVector( DefaultData.RndPoint, RndPoint );
+    }
+    sceVu0CopyVector( CenterPos, vec );
+    CLUT = "CLT_x012";
+    switch ( Thunder_Mode )
+    {
+    case 0:
+        CLUTSTR = CLUT;
+        break;
+    case 1:
+        CLUTSTR = "CLT_x012c1";
+        break;
+    default:
+        CLUTSTR = CLUT;
+        break;
+    }
+    CmpStr = "CMP_x012";
+    PlaStr = "particle";
+    Effccsc = ccStream::GetCCSAdrs( PlaStr );
+    EffCmp = new ccClump( Effccsc, CmpStr );
+    EffCmp->SetFogSw( 0 );
+    EffCmp->Duplicate( 0x2000 );
+    tempChunk = (ccClutChunk *)Effccsc->GetChunkAdrsF( CLUTSTR, 0 );
+    old = (ccClutChunk *)Effccsc->GetChunkAdrsF( CLUT, 0 );
+    EffCmp->ChangeClut( tempChunk, old );
+    SetBreakPoint();
+    UnitPoint();
+    hoge = 0;
 }
-#endif
 
 /*
 ================
 ccThunderBoltElement::UnitPoint
 ================
 */
-#ifdef NON_MATCHING // 005012f0 UnitPoint__20ccThunderBoltElementFv
 void ccThunderBoltElement::UnitPoint()
 {
-    float mat[4][4];                         // sp+80
-    float B;                                 // $f20
-    int i;                                   // s2
-    THUNDER_T *tbl;                          // v0
-    // TODO
+    THUNDER_T *tbl;
+    int i;
+    float B;
+    float mat[4][4];
+
+    tbl = m_thunderTbl;
+    B = BottomRange / 10.0f;
+    for ( i = 0; i < Num; i++ )
+    {
+        sceVu0UnitMatrix( mat );
+        ccVu0ClearVector( tbl->spot );
+        sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+        tbl->spot[1] = BottomRange - ccRandF( B );
+        sceVu0ApplyMatrix( tbl->spot, mat, tbl->spot );
+        sceVu0AddVector( tbl->spot, CenterPos, tbl->spot );
+        tbl++;
+    }
 }
-#endif
 
 /*
 ================
 ccThunderBoltElement::SetBreakPoint
 ================
 */
-#ifdef NON_MATCHING // 005013f0 SetBreakPoint__20ccThunderBoltElementFv
 void ccThunderBoltElement::SetBreakPoint()
 {
-    THUNDER_T *tbl;                          // s0
-    int i;                                   // s2
-    // TODO
+    int i;
+    THUNDER_T *tbl;
+
+    tbl = m_thunderTbl;
+    for ( i = 0; i < Num; i++ )
+    {
+        tbl[i].breakPoint = abs( ccRand() & 7 ) + 5;
+    }
 }
-#endif
 
 /*
 ================
 ccThunderBoltElement::Draw
 ================
 */
-#ifdef NON_MATCHING // 00501470 Draw__20ccThunderBoltElementFv
 void ccThunderBoltElement::Draw()
 {
-    ccParticleGenerator *gp2;                // s0
-    ccParticleGenerator *gp;                 // s0
-    int num;                                 // s7
-    int breakPointNum;                       // s4
-    float scale;                             // $f24
-    float TestMat[4][4];                     // sp+352
-    float ModelMat[4][4];                    // sp+288
-    float Mat[4][4];                         // sp+224
-    float Rot;                               // $f23
-    float XRot;                              // $f22
-    float range;                             // $f21
-    float ModelRange;                        // $f20
-    float NewPos[4];                         // sp+208
-    float tempSpotNew[4];                    // sp+192
-    float tempSpot[4];                       // sp+176
-    ccClump *thunder;                        // s3
-    THUNDER_T *tbl;                          // s2
-    int i;                                   // s6
-    int tempBre;                             // s1
-    // TODO
+    int tempBre;
+    int i;
+    THUNDER_T *tbl;
+    ccClump *thunder;
+    float tempSpot[4];
+    float tempSpotNew[4];
+    float NewPos[4];
+    float ModelRange;
+    float range;
+    float XRot;
+    float Rot;
+    float Mat[4][4];
+    float ModelMat[4][4];
+    float TestMat[4][4];
+    float scale;
+    int breakPointNum;
+    int num;
+
+    tbl = m_thunderTbl;
+    thunder = EffCmp;
+    num = Num;
+    if ( flg )
+    {
+        ccParticleGenerator *gp;
+
+        MissileSmokeGenerator[8].gLife = Time;
+        if ( 350.0f > 100.0f + BottomRange )
+        {
+            MissileSmokeGenerator[8].gRadius = 350.0f;
+        }
+        else
+        {
+            MissileSmokeGenerator[8].gRadius = 100.0f + BottomRange;
+        }
+        gp = new ccParticleGenerator( &MissileSmokeGenerator[8], &MissileSmokeForceField[9], 0, 0, 0 );
+        sceVu0AddVector( CenterPos, CenterPos, DefaultData.OffSet );
+        sceVu0CopyVector( gp->pos, CenterPos );
+        if ( gp )
+        {
+            gp->SetDistSW( 0 );
+        }
+        startParticleGenerator( gp );
+        flg = 0;
+    }
+    ModelRange = 200.0f;
+    range = ( 1.0f / 900.0f ) * ModelRange;
+    for ( i = 0; i < num; i++ )
+    {
+        ccVu0ClearVector( tempSpotNew );
+        scale = DefaultScale + fabs( ccRandF( RandScale ) );
+        sceVu0CopyVector( tempSpotNew, tbl->spot );
+        breakPointNum = tbl->breakPoint;
+        for ( tempBre = 0; tempBre < breakPointNum; tempBre++ )
+        {
+            sceVu0UnitMatrix( Mat );
+            sceVu0CopyMatrix( TestMat, Mat );
+            ccVu0ClearVector( NewPos );
+            Mat[0][0] = scale;
+            Mat[1][1] = range;
+            Mat[2][2] = scale;
+            NewPos[1] = ModelRange;
+            Rot = ccRandF( PI );
+            XRot = DefaultAngle + fabs( ccRandF( RandAngle ) );
+            sceVu0RotMatrixX( Mat, Mat, XRot );
+            sceVu0RotMatrixZ( Mat, Mat, Rot );
+            sceVu0RotMatrixX( TestMat, TestMat, XRot );
+            sceVu0RotMatrixZ( TestMat, TestMat, Rot );
+            sceVu0CopyVector( tempSpot, tempSpotNew );
+            sceVu0TransMatrix( ModelMat, Mat, tempSpot );
+            sceVu0ApplyMatrix( tempSpotNew, TestMat, NewPos );
+            sceVu0AddVector( tempSpotNew, tempSpotNew, tempSpot );
+            ccSetCoordMatrix( thunder, ModelMat );
+            thunder->Draw();
+        }
+        tbl++;
+    }
+    if ( hoge++ == Time )
+    {
+        m_delFlag = 1;
+        EndFlg = 1;
+        if ( flg2 )
+        {
+            ccParticleGenerator *gp2;
+
+            gp2 = new ccParticleGenerator( &BurstSmokeGenerator[10], &BurstSmokeForceField[15], 0, 0, 0 );
+            if ( gp2 )
+            {
+                gp2->SetDistSW( 0 );
+            }
+            sceVu0CopyVector( gp2->pos, CenterPos );
+            startParticleGenerator( gp2 );
+        }
+    }
 }
-#endif
 
 /*
 ================
