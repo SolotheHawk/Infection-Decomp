@@ -295,6 +295,18 @@ static inline char *ccListTitle( ccMenuList *ml )
     return ml->element->strT;
 }
 
+// invented name: a server's recorded gate
+static inline int ccGetGateRecord( ccSaveData *save, int server, int n )
+{
+    return save->gateRecord[server][n];
+}
+
+// invented name: a server's name
+static inline char *ccGetServerName( int server )
+{
+    return ccKanjiStrSeparate( serverStr, server );
+}
+
 static inline void ccRestartMsgFade( ccMessage *m )
 {
     m->kanjiAlpha = -32;
@@ -3255,12 +3267,79 @@ void ccMenuCtrl::SoundMenuDisp()
 ccMenuCtrl::ResetMenu
 ================
 */
-#ifdef NON_MATCHING // 00540270 ResetMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 00540270 ResetMenu__10ccMenuCtrlFv OPEN: 271 of 303 words, size/frame: 3 words with resetMenuInfo declared [] in menumsg.h
 void ccMenuCtrl::ResetMenu()
 {
-    int i;                                   // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        bgStatus = 1;
+        ExtractKanji( dialogDefault );
+        ml->select = 1;
+        waitCount = 0;
+        ccMsg->OpenInfo( resetMenuInfo[0], 0, 0, 0, -1, -1 );
+        proccess++;
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        i = ccPushButton();
+        if ( i == saveData->assignPADok )
+        {
+            ccMsg->Close();
+            if ( ml->select == 1 )
+            {
+                ReturnMenu();
+            }
+            else
+            {
+                menuStatus = 3;
+                proccess++;
+            }
+        }
+        else if ( i == saveData->assignPADcancel )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        break;
+    case 2:
+        if ( menuStatus == 0 )
+        {
+            menuStatus = 1;
+            ccOpenHelp( ccKanjiStrSeparate( resetMenuInfo[1], 0 ),
+                        ccKanjiStrSeparate( resetMenuInfo[1], 1 ) );
+            ml->select = 1;
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 3:
+        Select( 0, 0, 0 );
+        i = ccPushButton();
+        if ( i == saveData->assignPADok )
+        {
+            ccMsg->Close();
+            if ( ml->select == 1 )
+            {
+                ReturnMenu();
+            }
+            else
+            {
+                game->ChangeRequest( 1, 7 );
+                proccess++;
+            }
+        }
+        else if ( i == saveData->assignPADcancel )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        break;
+    }
 }
 #endif
 
@@ -5934,19 +6013,71 @@ void ccMenuCtrl::GtRecordMenu()
 ccMenuCtrl::GtRecordMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00564080 GtRecordMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::GtRecordMenuDisp()
 {
-    WORDPARAM *wp;                           // s5
-    int dy;                                  // s2
-    int wi;                                  // v0
-    int i;                                   // s6
-    int y;                                   // s1
-    char str[177];                           // sp+144
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    char str[177];
+    int y;
+    int i;
+    int wi;
+    int dy;
+    WORDPARAM *wp;
+
+    if ( exceptionDisp == 4 )
+    {
+        GtNewMenuDisp();
+        return;
+    }
+    ml = &menuList[menu];
+    font->SetType( 1 );
+    font->ctrl |= 0x10;
+    SetSpritePos( menuWindow, 39.0f, 96.0f );
+    if ( ml->my > ml->y )
+    {
+        menuWindow->DispSquareSB( ml->x, ml->y, ml->dy, ml->my, 0, "WORD" );
+    }
+    else
+    {
+        menuWindow->DispSquare( ml->x, ml->y, "WORD" );
+    }
+    y = 0;
+    for ( i = 0; i < 20; i++ )
+    {
+        wi = ccGetGateRecord( saveData, game->server, i );
+        if ( wi >= 0 )
+        {
+            if ( y >= ml->dy )
+            {
+                dy = y - ml->dy;
+                if ( dy >= ml->y )
+                {
+                    break;
+                }
+                if ( ml->select == y )
+                {
+                    menuWindow->DispSelectCursol( 39.0f, dy * 20 + 112, ml->x,
+                                                  ml->select, alpha, 3 );
+                }
+                SetSpriteColor( settingKanji[dy], 7 );
+                strcpy( str, ccGetServerName( game->server ) );
+                strcat( str, " " );
+                wp = worldman->GetWordParamPtr( wi / 1000000 );
+                ccKanjiStrcat( str, wp->word, ccKanjiStrlen( wp->word ) );
+                strcat( str, " " );
+                wp = worldman->GetWordParamPtr( wi % 1000000 / 1000 );
+                ccKanjiStrcat( str, wp->word, ccKanjiStrlen( wp->word ) );
+                strcat( str, " " );
+                wp = worldman->GetWordParamPtr( wi % 1000 );
+                ccKanjiStrcat( str, wp->word, ccKanjiStrlen( wp->word ) );
+                SetSpriteAlpha( settingKanji[dy], alpha );
+                SetSpritePos( settingKanji[dy], 53.0f, dy * 20 + 112 );
+                settingKanji[dy]->Disp( str, -1, 1.0f, 1.0f );
+                settingKanjiSend[dy] = 0;
+            }
+            y++;
+        }
+    }
 }
-#endif
 
 /*
 ================
