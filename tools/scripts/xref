@@ -1,0 +1,21 @@
+#!/bin/bash
+# xref SYMBOL [UNIT]     every retail function that refers to SYMBOL (a function, global or vtable), by its
+# relocations: references, address, size, unit, symbol. UNIT keeps that unit's functions only. A name no relocation
+# carries is looked up as part of one instead: the symbols that contain it are listed.
+source "$(dirname "$0")/common.sh"
+s=${1:?usage: xref SYMBOL [UNIT]}
+x=$(xref_table)
+hits=$(mktemp); trap 'rm -f "$hits"' EXIT
+awk -F'\t' -v s="$s" '{ n = $4; sub(/[+-](0x)?[0-9a-f]+$/, "", n) } n == s { print $1 "\t" $2 }' "$x" > "$hits"
+if [ ! -s "$hits" ]; then
+  echo "no relocation names $s; symbols that contain it:"
+  awk -F'\t' -v s="$s" '{ n = $4; sub(/[+-](0x)?[0-9a-f]+$/, "", n) } index(n, s) { c[n]++ } END { for (n in c) printf "%5d  %s\n", c[n], n }' "$x" | sort -k2 | head -40
+  exit 1
+fi
+awk -F'\t' -v u="$2" '
+  FNR == NR { a[++n] = strtonum("0x" $2); o[n] = $1; next }
+  $2 ~ /^[0-9a-f]+$/ { lo = strtonum("0x" $2); hi = lo + $3; c = 0
+    for (i = 1; i <= n; i++) if (o[i] == $1 && a[i] >= lo && a[i] < hi) { c++; seen[i] = 1 }
+    if (c && (u == "" || $4 == u)) { printf "%4d  %-8s %6d  %-26s %s\n", c, $2, $3, $4, $7; f++ } }
+  END { for (i = 1; i <= n; i++) if (!(i in seen)) d++
+    printf "%d functions%s; %d references from data\n", f, u == "" ? "" : " in " u, d }' "$hits" "$FT"

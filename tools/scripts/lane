@@ -75,6 +75,15 @@ merge)
     git -C "$S" merge --no-edit main >/dev/null 2>&1 || { git -C "$S" status --short | grep -E '^(U.|.U|AA|DD)'
       die "merge conflicts in $S: resolve and commit there, then rerun"; }
   fi
+  # what the lane changed outside its own units: their source, header and float table, and their rows of flags.tsv
+  if [ -s "$S/build/lane-functions.tsv" ]; then
+    units=$(cut -f1 "$S/build/lane-functions.tsv" | sort -u)
+    own=$(for u in $units; do echo "src/$u"; echo "include/${u%.*}.h"; echo "config/uninit/${u%.*}.tsv"; done)
+    fl=$(git diff main "$br" -- config/flags.tsv | sed -nE 's/^[-+]([a-z]+\/[^\t]*)\t.*/\1/p' | sort -u | grep -vxF "$units")
+    [ -z "$fl" ] || die "the lane changed other units' rows of config/flags.tsv: $(echo $fl)"
+    ot=$(git diff --name-only main "$br" | grep -vxF "$own" | grep -vx config/flags.tsv)
+    [ -z "$ot" ] || { echo "== outside the lane's units (review these)"; echo "$ot"; }
+  fi
   echo "== build and check in the lane"
   (cd "$S" && make -s -j"$(nproc)" all) || die "lane build failed"
   (cd "$S" && tools/scripts/check) | tee "$S/build/check.txt" | tail -25

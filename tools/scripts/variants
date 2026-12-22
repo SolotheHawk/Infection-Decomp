@@ -1,5 +1,5 @@
 #!/bin/bash
-# variants UNIT SYMBOL [SPEC]     try several spellings of a parked function at once (SPEC, or standard input)
+# variants UNIT SYMBOL [SPEC]     try several spellings of a function at once (SPEC, or standard input)
 # e.g. variants source/effect2.cpp Draw__15ccBubbleElementFv <<'V'
 #      @@ swapped
 #      <<<<
@@ -8,33 +8,72 @@
 #      if ( b >= a )
 #      >>>>
 #      V
+# variants -d UNIT SYMBOL     the orders of the function's own local declarations: the debug info's, the reverse, and each
+#                             local moved first or last (24 at most). For a register difference, before permute.
 # Each variant is compiled from a scratch copy, parked bodies in, side by side: src/ and include/ are never touched.
 # The format is in tools/src/variants.c (several replacements per variant, header variants, at most 24).
-# Prints each variant's differing words, fewest first, then the source's own count.
+# Prints each variant's differing words, fewest first, then the source's own count. `breaks` names functions of the
+# unit that match now and don't in that variant, `also matches` the other way round.
+# A function that is already matched is compiled as the default build does (is a plainer spelling enough?); its text
+# must be unique in the unit, and no round is recorded.
 # The whole batch counts as one round of the stall limit (tools/src/stall.c); a stalled function is refused. A
 # match here is a candidate: put the spelling in the source, if it is source the original could have had.
 source "$(dirname "$0")/common.sh"
-u=${1:?usage: variants UNIT SYMBOL [SPEC]}; s=${2:?usage: variants UNIT SYMBOL [SPEC]}
+decls=; [ "$1" = -d ] && { decls=1; shift; }
+u=${1:?usage: variants [-d] UNIT SYMBOL [SPEC]}; s=${2:?usage: variants [-d] UNIT SYMBOL [SPEC]}
 [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
-grep -qE "^#ifdef NON_MATCHING // [0-9a-f]+ $s( |:|$)" "src/$u" || { echo "variants: $s is not parked in $u"; exit 2; }
-o=build/parked/${u%.*}.o
+grep -qE "^#ifdef NON_MATCHING // [0-9a-f]+ $s( |:|$)" "src/$u" && dir=parked || dir=obj
+o=build/$dir/${u%.*}.o
 make -s tools "$o" || exit 2
+if [ $dir = obj ]; then
+  tools/build/fcheck -u "$u" -s "$s" "$o" | grep -q "^[A-Z]* *$s\b" || { echo "variants: $u has no function $s"; exit 2; }
+fi
 tools/build/stall check "$s" || exit 3
 # the script's own files start with +, which no variant's name can
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
-cat "${3:-/dev/stdin}" > "$W/+spec" || exit 2
+# the declarations: the lines from the body's opening brace to the first blank one
+decl_spec() {
+  { tools/build/dwarf1 func iso/SLUS_202.67 "$s" | sed -nE 's/^ +[^/]*[ *]([A-Za-z_][A-Za-z0-9_]*)(\[[^;]*\])*;.*/@\1/p'; cat "src/$u"; } | awk -v s="$s" '
+    /^@/ && !src { want[++nw] = substr($0, 2); next }
+    { src = 1 }
+    /^#ifdef NON_MATCHING \/\/ / { x = $5; sub(/:$/, "", x); on = (x == s); next }
+    on && $0 == "{" { body = 1; next }
+    on && body && $0 == "" { exit }
+    on && body { if ($0 !~ /^    [A-Za-z_].*;/) exit; d[++n] = $0; t = $0; sub(/;.*/, "", t); sub(/ = .*/, "", t); gsub(/\[[^]]*\]/, "", t); sub(/.*[ *]/, "", t); name[n] = t }
+    function emit(label, o,   i, k) { k = ""; for (i = 1; i <= n; i++) k = k d[o[i]] "\n"
+      if (k in seen || made >= 24) return; seen[k] = 1; made++
+      printf "@@ %s\n<<<<\n%s====\n%s>>>>\n", label, old, k }
+    END { if (n < 2) exit 1
+      for (i = 1; i <= n; i++) old = old d[i] "\n"; seen[old] = 1
+      m = 0; for (j = 1; j <= nw; j++) for (i = 1; i <= n; i++) if (name[i] == want[j] && !(i in used)) { o[++m] = i; used[i] = 1 }
+      for (i = 1; i <= n; i++) if (!(i in used)) o[++m] = i
+      emit("debug-info", o)
+      for (i = 1; i <= n; i++) o[i] = n + 1 - i; emit("reverse", o)
+      for (j = 1; j <= n; j++) { m = 0; o[++m] = j; for (i = 1; i <= n; i++) if (i != j) o[++m] = i; emit("first-" name[j], o) }
+      for (j = 1; j <= n; j++) { m = 0; for (i = 1; i <= n; i++) if (i != j) o[++m] = i; o[++m] = j; emit("last-" name[j], o) } }'
+}
+if [ -n "$decls" ]; then
+  [ $dir = parked ] || { echo "variants: -d is for a parked function"; exit 2; }
+  decl_spec > "$W/+spec" || { echo "variants: $s has fewer than two locals declared at its start"; exit 2; }
+else cat "${3:-/dev/stdin}" > "$W/+spec" || exit 2; fi
 names=$(tools/build/variants "src/$u" "$s" "$W/+spec" "$W") || exit 2
 cmd=$(make -n -W "src/$u" "$o" | grep -m1 '^tools/bin/wibo '); cmd=${cmd% -o *}
+tools/build/fcheck -u "$u" "$o" | awk '$1 == "MATCH" { print $2 }' | sort > "$W/+match"
 export W u s cmd OD; export -f code_hash
 one() { # NAME: "words name note", and the code's hash
-  local n=$1 k w
+  local n=$1 k w x
   k=${cmd/ src\/$u/ $W/$n.cpp}; [ -d "$W/$n/include" ] && k=${k/ -Iinclude/ -I$W/$n/include -Iinclude}
   MWCIncludes=include eval "$k -o $W/$n.o" < /dev/null > "$W/$n.log" 2>&1 ||
     { printf '99999\t%s\tdoes not compile: %s\n' "$n" "$(grep -A3 -i 'error' "$W/$n.log" | tr -d '\r#' | tr '\n' ' ' | cut -c1-160)"; return; }
   w=$(tools/build/fcheck -u "$u" -s "$s" "$W/$n.o" | head -1)
+  # the other functions, by matched or not only: a stalled one's count stays withheld
+  tools/build/fcheck -u "$u" "$W/$n.o" | awk '$1 == "MATCH" { print $2 }' | sort > "$W/$n.match"
+  x=$(comm -23 "$W/+match" "$W/$n.match" | grep -vxF "$s" | awk 'NR <= 3 { r = r " " $0 } END { if (NR) print "  breaks " NR ":" r (NR > 3 ? " ..." : "") }'
+      comm -13 "$W/+match" "$W/$n.match" | grep -vxF "$s" | awk 'NR <= 3 { r = r " " $0 } END { if (NR) print "  also matches " NR ":" r (NR > 3 ? " ..." : "") }')
+  x=${x//$'\n'/}
   case $w in
-    MATCH*) printf '0\t%s\tMATCH\n' "$n" ;;
-    DIFF*) printf '%s\t%s\t%s\n' "$(awk '{ print $3 }' <<< "$w")" "$n" "${w#* *  }" ;;
+    MATCH*) printf '0\t%s\tMATCH%s\n' "$n" "$x" ;;
+    DIFF*) printf '%s\t%s\t%s%s\n' "$(awk '{ print $3 }' <<< "$w")" "$n" "${w#* *  }" "$x" ;;
     *) printf '99998\t%s\tsymbol not produced\n' "$n"; return ;;
   esac
   code_hash "$W/$n.o" "$s" > "$W/$n.hash"
@@ -47,7 +86,7 @@ awk -F'\t' '{ printf "%-5s  %-24s %s\n", $1 >= 99998 ? "-" : $1, $2, $3 }' "$W/+
 echo "source: $(tools/build/fcheck -u "$u" -s "$s" "$o" | head -1)"
 # one round for the batch, under the best variant's code: applying that one next costs no further round
 read -r best name _ < "$W/+all"
-if [ "$best" -gt 0 ] && [ "$best" -lt 99998 ]; then
+if [ $dir = parked ] && [ "$best" -gt 0 ] && [ "$best" -lt 99998 ]; then
   tools/build/stall batch "$s" "$best" "$(cat "$W/$name.hash")" || tools/build/stall check "$s"
 fi
 exit 0

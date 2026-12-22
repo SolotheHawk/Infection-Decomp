@@ -12,8 +12,8 @@ This file takes precedence over the skills' defaults. It describes current usage
 |---|---|
 | game | .hack//Infection Part 1, NTSC-U, `SLUS_202.67` (CyberConnect2 / Bandai, 2002) |
 | retail inputs | `iso/SLUS_202.67` (ELF; `main` section at 0x100000) and `iso/DATA/{GCMN,DEMO,DESKTOP,TOPPAGE}.PRG` |
-| overlays | Metrowerks `MWo3` files: the **whole file**, its 0x40-byte header included, loads at 0x400800; the first function follows the header |
-| size | 5,411 functions: 4,418 game + 49 merged inline copies (the targets, 2.78 MB), 936 SCE SDK, 8 MSL |
+| overlays | Metrowerks `MWo3` files: the **whole file**, its header included, loads at 0x400800; the header is 0x40 bytes, then 0x40 zero bytes, so the first function is at 0x400880 |
+| size | 5,411 functions: 4,418 game + 49 merged inline copies (the targets: 4,467, 2.78 MB), 936 SCE SDK, 8 Metrowerks library |
 | original tree | `D:\usr\RpgUS\prog\source\*.cpp` (game) and `...\prog\system\*.cpp` (engine), 198 code units |
 | reference sources | none survive: no original source, no SDK headers (`include/sdk/` is rebuilt from the debug info), no sibling code. The retail ELF's own symbols, debug info and relocations are the evidence |
 
@@ -34,9 +34,25 @@ The skills hold the method; this file holds the project's commands and rulings, 
 | `decomp-code-rules` | writing or reviewing any source; judging a byte-exact body | `rules` checks the [match] subset, `census` the locals; the reader test is a person's (or reviewer's) job |
 | `wall-identifier` | a function stalls below exact | `diff`'s last line names the class; `walls` lists every parked function by class |
 | `helper-recovery` | an argument loaded early, a stand-in helper, a value with no recorded local, a `MATCH-PENDING` body | restore the inline in its class's header, invented name marked (Toolchain, "An argument loaded early") |
-| `stall` | the stall limit, enforced by `diff`, `match` and `variants`: a function's round counts when its compiled code changes and, in a `match` of the whole unit, its own source did too; a `variants` batch is one round. Six rounds in a row that don't lower its differing-word count stall it (the lane's limit: `lane start --stall N` sets it in the slot's `build/stall.limit`, default 6; `lane start` also clears the slot's stall state, so each lane starts every function afresh). For a stalled function `diff` shows only the notice (exit 3), `match` only its best count, and `variants` refuses it: park it with its measured note (`walls UNIT` has today's count) and move on. A lower word count reopens it; so does a new lead, once per function: `tools/build/stall lead SYMBOL "<the lead>"`, logged in `build/stall-leads.tsv` for the lane's report. A lead comes from outside the function's own trial and error (a helper seen at other sites, a type or header fact, debug info not used before); another spelling never is one. Any further lead goes into the report: only the orchestrator runs `stall reopen`. Trials of a header's or a helper's shape go through `variants` too, on one function that needs it: a loop of whole-unit `match` runs doesn't count them. Trying variants of a stalled function by any other route breaks the limit. `tools/build/stall list` shows every tracked function; state is `build/stall.tsv`, per checkout |
 | `permute` | only a diagnosed register/schedule residue, after the source-shape checklist | `permute` row below; a candidate is re-applied to the real source and rechecked |
 | `orchestrator` | planning lanes, launching workers, merging | Lanes below |
+
+## The stall limit
+
+`diff`, `match` and `variants` enforce it; state is `build/stall.tsv`, per checkout, and `tools/build/stall list` shows
+every tracked function.
+- **A round** counts when the function's compiled code changes and, in a `match` of the whole unit, its own source did
+  too. A `variants` batch is one round, unless it improved the count.
+- **Stalled:** six rounds in a row that don't lower the differing-word count (the lane's limit: `lane start --stall N`
+  sets it, default 6, and clears the slot's stall state, so each lane starts every function afresh). `diff` then shows
+  only the notice (exit 3), `match` only the best count, and `variants` refuses the function.
+- **What to do:** park it with its measured note (`walls UNIT` has today's count) and move on. A lower count reopens it.
+- **A new lead** reopens it once per function: `tools/build/stall lead SYMBOL "<the lead>"`, logged in
+  `build/stall-leads.tsv` for the lane's report. A lead comes from outside the function's own trial and error (a
+  helper seen at other sites, a type or header fact, debug info not used before); another spelling never is one. Any
+  further lead goes into the report: only the orchestrator runs `stall reopen`.
+- Trials of a header's or a helper's shape go through `variants` too, on one function that needs it: a loop of
+  whole-unit `match` runs doesn't count them. Trying variants of a stalled function by any other route breaks the limit.
 
 ## Toolchain
 
@@ -46,18 +62,22 @@ The skills hold the method; this file holds the project's commands and rulings, 
   The build runs a patched copy, `build/mwcc/mwccps2.exe`, that `make` writes from the pinned one with
   `tools/src/mwpatch.c` and the tables in `config/uninit/` (below: the uninitialized byte; units in
   `config/helper-regs.tsv` use a second copy, `mwccps2-a0a1.exe`: the helpers' register record); it passes
-  `pin_check.sh build/mwcc` too. `uninit` runs the unpatched one.
-- **Flags:** `-c -g -lang c++ -Cpp_exceptions off -RTTI off -str readonly` plus the unit's optimization flags from `config/flags.tsv`:
-  - `source/` (game) units: `-O2`. `system/` (engine) units: `-O4,p` for the core library (libcc3d, syslayer,
-    ...), `-O2` for the I/O-style ones (cdvd, font, ringbuff, ...). Each row records its evidence.
-  - Rows marked `default` or `MIXED` aren't confirmed: the first match in the unit settles the flags; record the
-    evidence in the row. `-O2` and `-O1` have matched the same probes so far; `-opt noschedule` is not an option.
+  `pin_check.sh build/mwcc` too. `uninit` runs the unpatched one only to list a function's constants.
+- **Flags:** `-c -g -lang c++ -Cpp_exceptions off -RTTI off -str readonly -gccinc` (`-lang c` for `mwUtils_PS2.c`) plus the unit's optimization flags from `config/flags.tsv`:
+  - `source/` (game) units: `-O2,p`; every one with a loop has needed the `,p` (a `nop` at a loop-exit label that only
+    it emits). Exception: `water` (`-O3,p` or `-O4,p`: its two matched functions don't tell which). `system/` (engine)
+    units: `-O4,p` for the core library (libcc3d, syslayer, ...), `-O2,p` for the I/O-style ones (cdvd, ringbuff,
+    thread, ...). Each row records its evidence.
+  - `-inline auto` where a function exists out of line *and* inlined into its callers in the same unit (about one
+    written unit in four); add `level=N` when retail expands a chain of inlines deeper than plain `auto` does (3, 4
+    and 6 so far). `-inline level=3` alone: a unit whose only deep chain is the inline `std::vector` destructor.
+  - Rows marked `default` aren't confirmed, and a row whose only evidence is `delay 0/N` tells `-O2` from `-O4,p` and
+    nothing more: it says nothing of `,p` or `-inline`. Most units with no source yet are in that state. Settle the
+    flags with the unit's first bodies: `flags UNIT` compares the sets, `flags -w` records the choice with its
+    evidence. Run it again on a unit whose walls differ in calls or size: a wrong set looks like a wall. `-O2` and
+    `-O1` have matched the same probes so far; `-opt noschedule` is not an option.
   - `-str readonly`: retail never reaches a string literal gp-relative (small initializer arrays and 8-byte
     constants do sit in small data), so literals go to `.rodata`.
-  - Every game unit with a loop has needed `-O2,p` so far (a `nop` at a loop-exit label that only `,p`
-    emits): try it first. `-O2` engine units too (`ringbuff`). A unit whose function exists out of line *and*
-    inlined into its callers in the same unit needs `-inline auto` too (`party`, `spc`, `sdmng`, `gmsymbol`, ...:
-    seven units so far); try it when a call retail expands stays a call.
   - A global every retail access reaches absolutely (`lui`/`lw`), never gp-relative, is declared
     `__attribute__( ( section( ".data" ) ) )` (`volumeNum` in `mcard.h`).
   - `-g` doesn't change code; it gives every function its own section, as in retail.
@@ -99,9 +119,10 @@ The skills hold the method; this file holds the project's commands and rulings, 
     `config/helper-regs.tsv`, and the Makefile builds it with a compiler that starts that way. `helperregs UNIT`
     shows what the record changes. Never add a function or an expression to set it.
 - **SCE SDK libraries** (ee-gcc 2.9x): prebuilt library code, linked from the original bytes, not decompiled,
-  not counted. **MSL** (Metrowerks' C++ library: `std::vector` and friends): the same.
+  not counted. Metrowerks' own library (kind `msl`: `std::vector` and friends, and the double and 64-bit runtime helpers): the
+  same.
 - Disassembler: `tools/binutils/mips-ps2-decompals-objdump`. Downloaded toolchains live in `compilers/`,
-  `tools/bin/`, `tools/binutils/`, `tools/ghidra/` (Ghidra with its own JDK 25; never committed).
+  `tools/bin/`, `tools/binutils/`, `tools/permuter/`, `tools/ghidra/` (Ghidra with its own JDK 25); none is ever committed.
 
 ## Project adapter
 
@@ -110,18 +131,20 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 | verb | command |
 |---|---|
 | `build` | `make -j12` (every unit in `src/`, plus the tools); `tools/probe/pin_check.sh` confirms the compiler build |
-| `match <unit>` | `tools/scripts/match [-n] source/area01.cpp [-v] [-s SYMBOL]` (`-n`: the parked bodies too, built into `build/parked/`, never into the default objects; `make EXTRA=...` adds trial flags, and a change of them rebuilds every object; `census:` lines follow when a function's locals differ from retail's) |
-| `diff <function>` | `tools/scripts/diff [-n] [-a \| -c N] source/area01.cpp SYMBOL` (retail left, compiled right; `*` marks each word fcheck rejects, with its reason; only differing words with 3 rows of context unless `-a`; `-n` as for `match`; the last line names the wall's class in `wall-identifier`'s routing order: call set, control flow, size/frame, register/schedule) |
-| `variants <unit> <function>` | `tools/scripts/variants source/area01.cpp SYMBOL [SPEC]` (several spellings of a parked function at once, up to 24: compiled side by side from scratch copies, `src/` never touched, words listed fewest first; the whole batch is one stall round. SPEC, or standard input, is `@@ NAME` lines each followed by `<<<<` old text `====` new text `>>>>` replacements; `<<<< include/source/x.h` tries a header change. Use it instead of a script of your own) |
+| `match <unit>` | `tools/scripts/match [-n] source/area01.cpp [-v] [-s SYMBOL]` (lists each function that differs and counts the rest; `-n`: the parked bodies too, built into `build/parked/`, never into the default objects, with a parked function that matches listed, ready to unpark; `-s`: one function; `-v`: every function, with word tables; `make EXTRA=...` adds trial flags, and a change of them rebuilds every object; `census:` lines follow when a function's locals differ from retail's) |
+| `diff <function>` | `tools/scripts/diff [-n] [-r \| -p] [-a \| -c N] source/area01.cpp SYMBOL` (retail left, compiled right; `*` marks each word fcheck rejects, with its reason; only differing words with 3 rows of context unless `-a`; `-n` as for `match`. When the sizes differ the two sides are lined up by content first: `<` only in retail, `>` only compiled, `~` a branch that lands elsewhere; `-p` compares row by row anyway. **`-r` ignores register names**: what is left is structure. Look at it first on any wall of more than a few words: hundreds of differing words are often one or two misplaced loads and the renaming that follows; the last line names the wall's class in `wall-identifier`'s routing order: call set, control flow, size/frame, register/schedule) |
+| `variants <unit> <function>` | `tools/scripts/variants source/area01.cpp SYMBOL [SPEC]` (several spellings of a function at once, up to 24: compiled side by side from scratch copies, `src/` never touched, words listed fewest first, with the unit's other functions a variant breaks or makes match; the whole batch is one stall round. A matched function works too: is a plainer spelling enough? `variants -d UNIT SYMBOL` tries the orders of a parked function's local declarations: the debug info's, the reverse, each local first and last. SPEC, or standard input, is `@@ NAME` lines each followed by `<<<<` old text `====` new text `>>>>` replacements; `<<<< include/source/x.h` tries a header change. Use it instead of a script of your own) |
 | `disasm` | `tools/scripts/disasm [-c] SYMBOL [OVERLAY]` (`-c`: compact, half the size, for reading; each relocated word annotated `<- TYPE symbol`, overlays included; ends with every `@N` literal the function reaches decoded: strings, float constants, switch tables with cases as `func+0xOFF`; `tools/build/lit iso/SLUS_202.67 build/xref.tsv OVERLAY ADDR...` decodes any retail address) |
 | `decompile` | `tools/scripts/decompile SYMBOL...` (Ghidra 12.2 + ghidra-emotionengine-reloaded's R5900, `main` and every overlay, overlays labelled from `config/functions.tsv` and the ELF's symbols; a first draft only, see Repository hygiene; the first use of each image imports and analyzes it into `build/ghidra/`, several minutes; it prints a saved draft from `build/drafts/` when one exists, `-f` runs Ghidra anyway). `decompile -u [UNIT...]` drafts every function not yet matched into `build/drafts/<unit>/<symbol>.c`, unattended |
 | debug info | `tools/build/dwarf1 func iso/SLUS_202.67 SYMBOL` (signature, locals and their registers), `dwarf1 type iso/SLUS_202.67 NAME [--all]` (layout; `--all`: every unit's definition, for unit-private types), `dwarf1 var iso/SLUS_202.67 NAME` (a global or file static: type, address, every unit that records it) |
-| `xref` | retail relocations: `tools/binutils/mips-ps2-decompals-readelf -r -W iso/SLUS_202.67` (every call and data reference, by name) |
+| `xref` | `tools/scripts/xref SYMBOL [UNIT]` (every retail function that refers to a function, global or vtable, by its relocations; the whole table is `build/xref.tsv`: overlay, address, type, symbol) |
+| `put <unit>` | `tools/scripts/put source/area01.cpp [FILE]` (writes parked functions into a unit: `@@ SYMBOL [NOTE]` lines, each followed by the whole function; no body: only the park note changes. Nothing is written unless every section names a parked function) |
+| `flags <unit>` | `tools/scripts/flags source/area01.cpp [FLAGS...]` (the unit under each set of optimization flags this project uses: functions matched, functions lost, words differing; writes nothing). `flags -w UNIT "FLAGS" "EVIDENCE"` writes that unit's row of `config/flags.tsv` and no other: never edit the table with `sed` |
 | `class` | the class's header in `include/`; vtable: the `__vt__<n><Class>` symbol's `R_MIPS_32` relocations, in slot order |
 | start a unit | `tools/scripts/scaffold source/area01.cpp` (every function parked, with banner, declaration and original locals; a name the debug info lists twice in one scope (an inner block's, flattened) and a reference local are left as comments; a type from a header the unit lacks gets that header's `#include`; the parked build compiles) |
 | `unpark <unit> SYMBOL...` | `tools/scripts/unpark source/area01.cpp SYMBOL...` (moves matched functions out of `NON_MATCHING`, dropping park notes and register notes); `unpark -a [UNIT...]`: every parked function that now matches, except blocks marked `MATCH-PENDING`; each is confirmed in the default build and left parked if it matches only beside other parked bodies |
 | `census [OBJ...]` | `tools/scripts/census` (each compiled function's locals, every scope, against retail's debug info: `not in retail` is an invented local and makes the function MATCH-PENDING in `report` and `check`; `retail only` is a local the source lacks or names differently: advisory, fix it); `dwarf1` reads our objects too |
-| `check` | `tools/scripts/check` (every merge check in one short summary: headers, rule findings, census, parked-but-exact functions, parked bodies that don't compile, park notes missing or stale, data, gate, both numbers) |
+| `check` | `tools/scripts/check` (every merge check in one short summary: headers, vtable pointers, rule findings, census, parked-but-exact functions, parked bodies that don't compile, park notes missing or stale, the helper-regs table, data, gate, both numbers, `xcheck`; needs a committed tree) |
 | `walls` | `tools/scripts/walls [UNIT...]` (every parked function: words differing, `diff`'s class or `unwritten (empty body)`, the reason on its `#ifdef` line, and whether that note is missing or quotes a stale word count; grouped by class, into `build/walls.tsv`: for planning wall lanes) |
 | `clones [-m MIN%] [UNIT...]` | `tools/scripts/clones source/effect2.cpp` (each unmatched function whose code nearly repeats another function's, by shared runs of opcodes, matched relatives first: port that body; `open` relatives: write one, then port it. A lead, never evidence. For planning lanes and at the start of a new unit) |
 | `globals` | `tools/build/globals iso/SLUS_202.67 config/functions.tsv` (every global: the unit that defines it, inferred from the data layout, its declaration, address, evidence); `tools/scripts/declare-globals` puts the missing externs in those units' headers |
@@ -129,8 +152,8 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 | `data` | `tools/build/fcheck -q -d OBJ...` (each defined data object against retail's; globals defined twice) |
 | `report` | `tools/scripts/report` (both progress numbers; its byte count equals the gate's bytes from source, and a difference between them is a tool bug) |
 | `progress` | `tools/scripts/progress` (rewrites `docs/progress.svg`, the README's progress map, from `tools/src/progressmap.c`: every function a box sized by its bytes, grouped by unit; it stops if its totals differ from `report`'s; it also rewrites the README's figure blocks (`<!-- figures:begin NAME -->`) from `report`, `walls` and the data check; it states `GATE OK` only for a commit the gate passed, and runs the gate itself when that commit isn't the current one; run it after `check` passes on `main`) |
-| `lane` | `tools/scripts/lane start [--stall N] SLOT NAME UNIT...` (slot 1-3: branch from `main`, drafts linked, `build/lane-functions.tsv` and a summary of the lane's functions: address, symbol, size, state); `lane merge SLOT [--accept SYMBOL...]` (rebase onto `main`, else merge it; `make`, `check`, regression gate: a function matched on `main` that is not matched in the lane blocks the merge unless named in `--accept`; then fast-forward `main`, park the slot, delete the branch); `lane push` (scans the outgoing commits for local paths and symlinks, then pushes `main`). Run from the main checkout |
-| `rules [<files>]` | `tools/build/rules FILE...` |
+| `lane` | `tools/scripts/lane start [--stall N] SLOT NAME UNIT...` (slot 1-3: branch from `main`, drafts linked, `build/lane-functions.tsv` and a summary of the lane's functions: address, symbol, size, state); `lane merge SLOT [--accept SYMBOL...]` (rebase onto `main`, else merge it; refuse a change to another unit's row of `config/flags.tsv`, list the other files changed outside the lane's units; `make`, `check`, regression gate: a function matched on `main` that is not matched in the lane blocks the merge unless named in `--accept`; then fast-forward `main`, park the slot, delete the branch); `lane push` (scans the outgoing commits for local paths and symlinks, then pushes `main`). Run from the main checkout |
+| `rules [<files>]` | `tools/build/rules FILE...` (R1, R2, R4, R17, R18 as [match] findings, the rest as advisories; R13 is not checked here: `vptr` checks where each vtable pointer sits, not which virtuals the vtable lists) |
 | headers | `tools/scripts/headertest` (headers compile; sizes, layouts and mangled names against retail) |
 | `xcheck` | `tools/build/xcheck [-v] iso/SLUS_202.67 OBJ...` (an independent judge: shares no code with `fcheck`, reads the ELFs itself and decides from raw bytes; every compiled function must agree with retail, and `check` fails if its count differs from the byte-matched count; `UNVERIFIED` is a form it doesn't model, never a match) |
 | `vptr` | `tools/build/vptr [-v] iso/SLUS_202.67 HEADER...` (each class's vtable pointer against the offset retail's constructors and destructors store the vtable at; run over `include/` and `src/` by `check`, which fails on a misplaced one) |
@@ -158,9 +181,9 @@ vtable names). `fcheck -v` prints the word table.
 against `config/gate.sha1`. Each image is rebuilt from the compiled objects (fcheck applies their relocations with
 retail addresses), falling back to retail bytes where no source exists yet. Every function compiled by the default
 build must match, so unfinished work stays parked. Debug sections are evidence, not gated: layout changes are
-free except in units that embed `__LINE__`.
+free (they would matter only in a unit that embeds `__LINE__`; none written so far does).
 
-Blind spots, on top of the template's:
+Blind spots:
 - the image is rebuilt by fcheck, not by the original linker: link order and section placement aren't proven
   until a real link exists;
 - data is not yet placed into the image. `fcheck -d` (run by the gate) checks every named data object the
@@ -239,11 +262,12 @@ What the debug info can't tell, and how it was resolved:
    neutral initializer (`int cnt = 0;`, or the cast of the parameter it names) and a comment saying the debug info
    records it and nothing reads it; a specific guessed value (`n = maxX - 1`) is invention: MATCH-PENDING; the listed order is usually, not always, declaration order: try the reverse when the
    registers disagree), callers and callees through the relocations.
-3. Write the body inside its `NON_MATCHING` block; iterate with `match UNIT`/`diff`.
-4. When `match` reports `MATCH`: move the function out of the `#ifdef` (`unpark`), drop the scaffold's register
+3. Write the body inside its `NON_MATCHING` block; iterate with `match -n UNIT` and `diff -n` (`put`
+   writes several bodies at once).
+4. When `match -n` lists it as `MATCH`: move the function out of the `#ifdef` (`unpark`), drop the scaffold's register
    notes on the locals (`// v0`, `// sp+80`: working evidence, not source), commit, run `rules`, then finish the
    source (`matcher`, "Finish the source").
-5. When it stalls: classify it from `diff`'s last line (`wall-identifier`) and fix the earliest class that
+5. When it stops improving: `diff -n -r` for its structure, then classify it from `diff`'s last line (`wall-identifier`) and fix the earliest class that
    differs: call set, then control flow, then size/frame, then register/schedule. Look for a missing helper
    (`helper-recovery`) before anything else; `permute` only a register/schedule residue.
 6. Stop when the remaining difference is bounded by evidence: leave the body parked with its measured note
@@ -251,7 +275,7 @@ What the debug info can't tell, and how it was resolved:
    explained yet; an empty body is unwritten work, not a wall.
 7. A header change (a member retyped, a missing declaration) goes in the module's header; check with
    `headertest`, and run `build` (the change reaches every unit that includes it: inline context moves). Shared
-   headers belong to the orchestrator during parallel lanes. Most globals are already declared (in the defining
+   headers belong to the orchestrator during parallel lanes (Lanes). Most globals are already declared (in the defining
    module's header, placed by `declare-globals`); `build/globals-left.txt` lists the ones that aren't, and why.
 
 ## Data
@@ -264,16 +288,18 @@ layout), with retail's name and type; `fcheck -d` checks its bytes. Compiler-gen
 
 Lanes run in git worktrees at `Decomp-slots/slot{1,2,3}`, next to the main checkout, parked at `main` between lanes.
 Every lane runs on Sonnet (Haiku lanes are suspended by the user's ruling).
-One lane owns its units; shared headers stay with the orchestrator: a worker prompt names them and the worker reports
-a change it needs instead of making it. A lane starts only on the user's go-ahead. `tools/scripts/lane` starts a lane
+One lane owns its units: each one's source, its own module header and its `config/uninit/` table, and its row of `config/flags.tsv`
+(through `flags -w`). A module header that units outside the lane include is shared: the prompt says whether the lane owns it
+(then no match may drop) or the orchestrator does. Every other header stays with the orchestrator: the worker reports a
+change it needs instead of making it. A lane starts only on the user's go-ahead. `tools/scripts/lane` starts a lane
 (branch, drafts, function list) and merges it (rebase or merge of `main`, `check`, regression gate, fast-forward,
 slot parked, branch deleted).
 
 **Passes.** The orchestrator skill's passes apply to every lane.
 1. **Plain matching:** a unit with no source, or a unit's unwritten stubs. Every function gets written; work each one
    until it matches or the remaining difference is bounded by evidence (Workflow, step 6).
-2. **Helper recovery** (`helper-recovery`): after the plain pass merges, the same worker is resumed on the open
-   functions and the `MATCH-PENDING` ones. A cause shared by several walls (one missing helper) is worth a lane of its own.
+2. **Helper recovery** (`helper-recovery`): after the plain pass merges, and on the user's go-ahead like any lane start, the
+   same worker is resumed on the open functions and the `MATCH-PENDING` ones. A cause shared by several walls (one missing helper) is worth a lane of its own.
 3. **Structural pass**, if still stuck: types and ownership, function boundaries, control structure. Not permutation.
 4. **Finishing pass** (`matcher`, "Finish the source") on the lane's matched functions, in its own commit.
 
@@ -281,14 +307,15 @@ Stop when the worker reports no open structural lead. Parked functions (walls, `
 lanes for passes 2 to 4. A lane may run `permute` on a diagnosed register/schedule residue; `overnight` covers the
 rest without AI. A worker prompt holds the slot and branch, "read `AGENTS.md` first", the skill to start with, the
 goal and the lane's function list, what the other lanes and the orchestrator own, and the working rules; the checks
-run once, at merge. The lane's report is the two numbers and one line per open function.
+run once, at merge. A worker that runs something in the background waits for its completion notice, never with
+`tail --pid=$(pgrep -f ...)`: the pattern finds the waiting shell itself. The lane's report is the two numbers and one line per open function.
 
 ## Repository hygiene
 
 - `iso/`, `compilers/`, `tools/bin/`, `tools/binutils/`, `tools/ghidra/`, `tools/permuter/`, `build/`, `tools/build/`:
   never committed.
-- Worker worktrees symlink `iso`, `compilers`, `tools/bin`, `tools/binutils` and `tools/ghidra` to the main
-  checkout. Stage files by
+- Worker worktrees symlink `iso`, `compilers`, `tools/bin`, `tools/binutils`, `tools/permuter` and `tools/ghidra` to the
+  main checkout. Stage files by
   name (`git add src/... include/...`), never `git add -A tools` or `git add .`: a committed symlink, once merged,
   replaces the main checkout's real directory and deletes the downloaded toolchain.
 - Commit messages name the change: `match: ccLayer::Del`, `tools: ...`, `include: ...`.
@@ -297,7 +324,7 @@ run once, at merge. The lane's report is the two numbers and one line per open f
   evidence, kept current).
 - Generated output goes in `build/` (ignored); tool inputs in `config/`.
 - Matching work runs no test suites: comparing with retail is the verification. Tooling changes run that tool's
-  checks (`pin_check.sh`, `headertest`, the gate). Claim a match only from `match`'s `MATCH` line and `check`'s
+  checks (`pin_check.sh`, `headertest`, the gate). Claim a match only from `match`'s result and `check`'s
   `GATE OK`.
 - Running the game in an emulator is allowed when the static evidence (disassembly, debug info, relocations)
   can't settle a question, such as what a value holds at run time. It is a last resort, not a routine step.

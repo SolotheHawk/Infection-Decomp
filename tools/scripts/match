@@ -4,6 +4,8 @@
 # printed only when a function's locals differ from retail's debug info).
 #   -n   check the parked bodies too: the unit is compiled with NON_MATCHING into build/parked/, apart from
 #        the default object, so the default build never sees a stale object
+#   -v   every function, with fcheck's word tables. Without it, matching functions are only counted, except the ones
+#        still parked: those are listed, ready to unpark. -s shows its function either way
 source "$(dirname "$0")/common.sh"
 dir=obj
 [ "$1" = -n ] && { dir=parked; shift; }
@@ -18,6 +20,8 @@ tools/build/fcheck -u "$u" "$@" "$o" > "$F"; st=$?
 # whose own source didn't change since its last round isn't charged one
 case " $* " in *" -s "*) whole=;; *) whole=1;; esac
 hide=
+case " $* " in *" -v "*|*" -s "*) all=1;; *) all=;; esac
+parked=" $(sed -nE 's/^#ifdef NON_MATCHING \/\/ [0-9a-f]+ ([A-Za-z0-9_]+).*/\1/p' "src/$u" | tr '\n' ' ')"
 while IFS= read -r l; do
   set -- $l
   case "$1" in DIFF|MATCH|SKIP) hide=;; [0-9]*) [[ $l == ' '* ]] || hide=;; esac
@@ -25,7 +29,8 @@ while IFS= read -r l; do
   case "$1" in
     DIFF) stall_record "$o" "$2" "$3" ${whole:+"$(body_hash "$u" "$2")"} > /dev/null ||
             { l="STALL $2  best $(tools/build/stall best "$2") words; park it with its measured note (its count now: walls $u)"; hide=1; };;
-    MATCH) [ -f build/stall.tsv ] && grep -q "^$2	" build/stall.tsv && tools/build/stall clear "$2";;
+    MATCH) [ -f build/stall.tsv ] && grep -q "^$2	" build/stall.tsv && tools/build/stall clear "$2"
+           case "$parked" in *" $2 "*) [ $dir = parked ] && l="$l  (parked: unpark it)";; *) [ -n "$all" ] || continue;; esac;;
   esac
   printf '%s\n' "$l"
 done < "$F"
