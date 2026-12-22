@@ -3751,13 +3751,74 @@ void ccMenuCtrl::VirusMenu()
 ccMenuCtrl::ItemObjMenu
 ================
 */
-#ifdef NON_MATCHING // 00546fd0 ItemObjMenu__10ccMenuCtrlFv
 void ccMenuCtrl::ItemObjMenu()
 {
-    ccEntryParam *ent;                       // v0
-    // TODO
+    ccEntryParam *ent;
+
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        proccess++;
+        waitCount = 0;
+        break;
+    case 1:
+        if ( waitCount++ > 2 )
+        {
+            itemNum = -1;
+            trapNum = -1;
+            if ( cmndTarget )
+            {
+                ent = &( (ccEntryObj *)cmndTarget )->entParam;
+                itemNum = ent->param[1];
+                plw.pw->BreakSomething( 0 );
+            }
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 2:
+        waitCount++;
+        if ( waitCount >= 12 )
+        {
+            plw.pw->AttackCancel();
+            proccess++;
+        }
+        break;
+    case 3:
+        if ( cmndTarget )
+        {
+            cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
+        }
+        ccChangeCmndTarget( 0 );
+        ccCountItemObj( saveData );
+        if ( rand() % 3 == 0 )
+        {
+            waitCount = 0;
+            proccess++;
+        }
+        else
+        {
+            cmndTargetFix = 0;
+            CloseMenu();
+        }
+        break;
+    case 4:
+        if ( waitCount++ > 15 )
+        {
+            if ( still == 0 )
+            {
+                bgStatus = 1;
+                mode = 0;
+                ccSleepAllThread();
+                StillOn();
+            }
+            itemNum = AreaItem( itemNum, 3 );
+            ChangeMenu( 29 );
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
