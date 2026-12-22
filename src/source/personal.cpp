@@ -5824,13 +5824,13 @@ ccAI::ResurrectSPC
 #ifdef NON_MATCHING // 00596490 ResurrectSPC__4ccAIFv
 int ccAI::ResurrectSPC()
 {
-    ccCondition *cd;
-    ccSpcChar *tp;
-    ccSpcChar *op;
-    int iid;
-    int sid;
-    int nm;
     int i;
+    int nm;
+    int sid;
+    int iid;
+    ccSpcChar *op;
+    ccSpcChar *tp;
+    ccCondition *cd;
 
     if ( selfFlag )
     {
@@ -5847,44 +5847,48 @@ int ccAI::ResurrectSPC()
         if ( getPartyMenberID( i ) != SpcID( bodyPtr ) )
         {
             tp = (ccSpcChar *)getPartyMenberChar( i );
-            if ( tp && tp->condition.dead != 0 && tp->condition.dead != 5 && !CheckSolution( 0x50000, tp ) )
+            if ( tp )
             {
-                if ( sid == 1 )
+                cd = &tp->condition;
+                if ( tp->condition.dead != 0 && tp->condition.dead != 5 && !CheckSolution( 0x50000, tp ) )
                 {
-                    SysMsgFromMeToMe( 0x50000, tp, 30, 0, 0 );
-                    if ( firstTime )
+                    if ( sid == 1 )
                     {
-                        firstTime = 0;
-                    }
-                    return 1;
-                }
-                else if ( iid != -1 )
-                {
-                    if ( game->inBattle != 1 )
-                    {
-                        op = (ccSpcChar *)CheckSkillOtherSPC( 180 );
-                        if ( op && ( checkSkillOtherSPCFlag == -1 || ( rand() >> 3 ) & 1 ) )
+                        SysMsgFromMeToMe( 0x50000, tp, 30, 0, 0 );
+                        if ( firstTime )
                         {
-                            nm = tp->CheckSysMsgID();
-                            if ( checkSkillOtherSPCFlag != -1 )
-                            {
-                                nm |= 0xb0000;
-                            }
-                            else
-                            {
-                                nm |= 0x50000;
-                            }
-                            ccAISysMsgSendP( nm, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), op->CheckSysMsgID(), 0, 30,
-                                             checkSkillOtherSPCFlag, 0 );
-                            return 0;
+                            firstTime = 0;
                         }
+                        return 1;
                     }
-                    SysMsgFromMeToMe( 0xb0000, tp, 30, iid, 0 );
-                    if ( firstTime )
+                    else if ( iid != -1 )
                     {
-                        firstTime = 0;
+                        if ( game->inBattle != 1 )
+                        {
+                            op = (ccSpcChar *)CheckSkillOtherSPC( 180 );
+                            if ( op && ( checkSkillOtherSPCFlag == -1 || ( rand() >> 3 ) & 1 ) )
+                            {
+                                nm = tp->CheckSysMsgID();
+                                if ( checkSkillOtherSPCFlag != -1 )
+                                {
+                                    nm |= 0xb0000;
+                                }
+                                else
+                                {
+                                    nm |= 0x50000;
+                                }
+                                ccAISysMsgSendP( nm, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), op->CheckSysMsgID(), 0, 30,
+                                                 checkSkillOtherSPCFlag, 0 );
+                                return 0;
+                            }
+                        }
+                        SysMsgFromMeToMe( 0xb0000, tp, 30, iid, 0 );
+                        if ( firstTime )
+                        {
+                            firstTime = 0;
+                        }
+                        return 1;
                     }
-                    return 1;
                 }
             }
         }
@@ -5911,9 +5915,9 @@ inline int ccAI::IsHPUnderRate( ccChar *cp, float rate )
     }
     if ( cp->condition.dead != 0 && cp->condition.dead != 5 )
     {
-        result = 0;
+        return 0;
     }
-    else if ( (int)( rate * cp->maxHP / 100.0f ) > cp->HP )
+    if ( (int)( rate * cp->maxHP / 100.0f ) > cp->HP )
     {
         result = 1;
     }
@@ -5931,7 +5935,7 @@ int ccAI::HealSPC( ccChar *target, float rate )
     int i;
     int nm;
     int iid;
-    int result;
+    int result = 0;
     int mhp;
     ccSpcChar *tp;
     ccSpcChar *cp;
@@ -5990,10 +5994,15 @@ int ccAI::HealSPC( ccChar *target, float rate )
             }
         }
         SysMsgFromMeToMe( 0x20000, tp, 30, 0, 0 );
+        if ( firstTime )
+        {
+            firstTime = 0;
+        }
+        return 1;
     }
     else
     {
-        iid = SearchItemListByHeal( tp->maxHP - tp->HP );
+        iid = SearchItemListByHeal( tp->maxHP - tp->GetHP() );
         if ( iid == -1 )
         {
             return 0;
