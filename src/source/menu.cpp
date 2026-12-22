@@ -8055,7 +8055,6 @@ void ccMenuCtrl::SkillMenuT()
 ccMenuCtrl::TargetMenuT
 ================
 */
-#ifdef NON_MATCHING // 00569a00 TargetMenuT__10ccMenuCtrlFv OPEN: 8 of 201 words, register/schedule: i and em swap s1 and s2
 void ccMenuCtrl::TargetMenuT()
 {
     ccMenuList *ml;
@@ -8068,7 +8067,14 @@ void ccMenuCtrl::TargetMenuT()
 
     ml = &menuList[menu];
     str[0] = 0;
-    em = ccGetEvTable( 3 );
+    if ( saveData->parodyFlag )
+    {
+        em = evMsgTblM1p[3];
+    }
+    else
+    {
+        em = evMsgTblM1[3];
+    }
     ml->y = 0;
     for ( i = 0; i < 3; i++ )
     {
@@ -8120,7 +8126,6 @@ void ccMenuCtrl::TargetMenuT()
         break;
     }
 }
-#endif
 
 /*
 ================
