@@ -16,14 +16,14 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin measures -->
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **3,166 of 4,467 (70.88%)** | 1,458,256 (52.37%) |
-| byte-exact (including the matches above) | 3,166 | 1,458,256 (52.37%) |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **3,236 of 4,467 (72.44%)** | 1,533,912 (55.08%) |
+| byte-exact (including the matches above) | 3,236 | 1,533,912 (55.08%) |
 | byte-exact but held back (`MATCH-PENDING`, kept parked) | 27 | |
 
-- **Byte gate:** `GATE OK`, 1,458,256 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 1,533,912 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
-- **Data check:** all 1,166 data objects the build defines match retail's.
-- **Units:** 153 of 198 have source. The rest still come from the retail bytes.
+- **Data check:** all 1,202 data objects the build defines match retail's.
+- **Units:** 155 of 198 have source. The rest still come from the retail bytes.
 <!-- figures:end measures -->
 - **Independent check:** `tools/build/xcheck`, which shares no code with `fcheck`, reads the ELF files itself and agrees
   with it on every matched function.
@@ -133,7 +133,7 @@ The first table takes a row only when it settles the function's whole remaining 
 when that makes a function exact, or nearly, and breaks none. The source stays ordinary either way. The patched copy
 passes `pin_check.sh` like the original.
 <!-- figures:begin rest -->
-Today 104 matches rest on the first table, 13 on the second and four on the provisional ruling under
+Today 106 matches rest on the first table, 20 on the second and four on the provisional ruling under
 [Open questions](#open-questions); `tools/scripts/report` prints all three.
 <!-- figures:end rest -->
 
@@ -144,12 +144,12 @@ Today 104 matches rest on the first table, 13 on the second and four on the prov
   of its 49 merged inline copies unscheduled, but nothing shows the original source had the pragma. They are counted
   for now, marked `PROVISIONAL-PRAGMA` at the code; without them the count is 4 lower.
 <!-- figures:begin parked -->
-- **Parked work.** 341 functions are parked: 27 byte-exact but `MATCH-PENDING`, 243 written but not yet matching and
+- **Parked work.** 365 functions are parked: 27 byte-exact but `MATCH-PENDING`, 267 written but not yet matching and
   71 not yet written (66 in `menu.cpp`, four in `libcc3d.cpp`, one in `field.cpp`). `tools/scripts/walls` lists each with its class and reason.
-- **Order and registers.** In 132 of the 243 written ones the calls, branches and size already agree with retail; only
+- **Order and registers.** In 144 of the 267 written ones the calls, branches and size already agree with retail; only
   instruction order or register choice differs. Two causes are known: an inline helper of the original that isn't
   restored yet, and compiler state left over from earlier functions (above). The rest are open.
-- **Unwritten units.** 45 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
+- **Unwritten units.** 43 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
 <!-- figures:end parked -->
 
 ## How this is made
