@@ -3379,7 +3379,7 @@ inline void DUNGEON::ChangeDungeonClut( ccAnm *anm )
 DUNGEON::SetRoom
 ================
 */
-#ifdef NON_MATCHING // 005c1ca0 SetRoom__7DUNGEONFii OPEN: 53 of 1898 words, register/schedule: float-constant load order at the SetFog calls
+#ifdef NON_MATCHING // 005c1ca0 SetRoom__7DUNGEONFii OPEN: 53 of 1898 words, register/schedule: float-constant load order at the SetFog calls; the best uninit set leaves the operand order of the blocksize products (20 words)
 void DUNGEON::SetRoom( int lvl, int idx )
 {
     const float blocksize = 750.0f;
