@@ -3453,17 +3453,94 @@ void ccMenuCtrl::NorainuMenu()
 ccMenuCtrl::OtonainuMenu
 ================
 */
-#ifdef NON_MATCHING // 0054ac40 OtonainuMenu__10ccMenuCtrlFv
 void ccMenuCtrl::OtonainuMenu()
 {
-    int i;                                   // v0
-    ccEvMsgData *msg;                        // s1
-    ccCharBaseParam *base;                   // v0
-    ccPGuso *pg;                             // s6
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    ccEvMsgData *msg;
+    ccCharBaseParam *base;
+    ccPGuso *pg;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    pg = (ccPGuso *)cmndTarget;
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        if ( ccCheckTarget( cmndTarget ) == 0 )
+        {
+            CloseMenu();
+        }
+        else
+        {
+            ExtractChoices();
+            if ( firstTime )
+            {
+                base = cmndTarget->base;
+                if ( base->msg )
+                {
+                    cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
+                    msg = (ccEvMsgData *)base->msg;
+                    ccOpenTalk( msg, cmndTarget->base->name,
+                                ccCheckVoiceGrp( base->id ) );
+                }
+                ml->select = 0;
+            }
+            ml->select = 0;
+            talkNum = pg->msgNum;
+            proccess++;
+        }
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        if ( !cmndTarget )
+        {
+            ccEvVoiceStop();
+            CloseMenu();
+            ccMsg->Close();
+        }
+        if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            ccSeOn( 19 );
+            i = saveData->assignPADcancel;
+        }
+        else if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            ccSeOn( 18 );
+            i = saveData->assignPADok;
+        }
+        else
+        {
+            i = 0;
+        }
+        if ( i == saveData->assignPADcancel )
+        {
+            if ( ccCheckTarget( cmndTarget ) )
+            {
+                cmndTarget->EntryAffect( plw.pw, 0, 0, 0, 0 );
+            }
+            ccEvVoiceStop();
+            CloseMenu();
+            ccMsg->Close();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            if ( ml->select )
+            {
+                if ( still == 0 )
+                {
+                    ccSleepAllThread();
+                    StillOn();
+                }
+                ccChangeCmndTarget( 0 );
+            }
+            ccEvVoiceStop();
+            ChangeMenu();
+            ccMsg->Close();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
