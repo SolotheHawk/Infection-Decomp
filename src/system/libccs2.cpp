@@ -14,6 +14,12 @@
 #include "string.h"
 #include "math.h"
 
+// invented name: clears the last quadword of a DMA data block of the given size
+static inline void ccClearLastQword( void *data, unsigned int size )
+{
+    ( (u_long128 *)( (char *)data + ( size & ~15 ) ) )[-1] = 0;
+}
+
 /*
 ================
 ccSetHitData
@@ -471,14 +477,125 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
 ccStream::Decode_Mmat01
 ================
 */
-#ifdef NON_MATCHING // 0014b890 Decode_Mmat01__8ccStreamFP12ccModelChunkP11ccMmatChunkUsR14ccVertexMinMum
 void ccStream::Decode_Mmat01( ccModelChunk *, ccMmatChunk *mmat, unsigned short type, ccVertexMinMum &vmm )
 {
-    int i;                                   // s0
-    unsigned int size;                       // s1
-    // TODO
+    int i;
+    unsigned int size;
+
+    if ( type & 2 )
+    {
+        ccASSERT( 0 );
+    }
+    else
+    {
+        mmat->boneData = 0;
+        mmat->offsetTbl = 0;
+        mmat->bone2Id = 0;
+    }
+    mmat->stData = 0;
+    if ( !( type & 0x400 ) )
+    {
+        size = ccModelDmaST_GetUseSize( mmat->vertexNum );
+        mmat->stData = (ccModelDmaST *)ccMemalign( 128, size );
+        ccClearLastQword( mmat->stData, size );
+    }
+    mmat->colorData = 0;
+    if ( !( type & 0x200 ) )
+    {
+        size = ccModelDmaColor_GetUseSize( mmat->vertexNum );
+        mmat->colorData = (ccModelDmaColor *)ccMemalign( 128, size );
+        ccClearLastQword( mmat->colorData, size );
+    }
+    mmat->normalData = 0;
+    if ( !( type & 0x40 ) )
+    {
+        size = ccModelDmaNormal_GetUseSize( mmat->vertexNum );
+        mmat->normalData = (ccModelDmaNormal *)ccMemalign( 128, size );
+        ccClearLastQword( mmat->normalData, size );
+    }
+    if ( type & 2 )
+    {
+        mmat->dmaTagSize = ccModelDmaTag_GetUseSize( mmat->vertexNum, type );
+        mmat->dmaTagData = 0;
+        mmat->vertexData = 0;
+    }
+    else
+    {
+        size = ccModelDmaVertex_GetUseSize( mmat->vertexNum );
+        mmat->vertexData = (ccModelDmaVertex *)ccMemalign( 128, size );
+        ccClearLastQword( mmat->vertexData, size );
+        size = ccModelDmaTag_GetUseSize( mmat->vertexNum, type );
+        mmat->dmaTagSize = size;
+        mmat->dmaTagData = (_sceDmaTag *)ccMemalign( 128, size );
+        ccModelDmaTag_SetTag( mmat->dmaTagData, mmat->vertexNum, type );
+        ccModelDmaTag_SetVertex( mmat->dmaTagData, mmat->vertexNum, type, mmat->vertexData );
+        ccModelDmaTag_SetNormal( mmat->dmaTagData, mmat->vertexNum, type, mmat->normalData );
+        ccModelDmaTag_SetColor( mmat->dmaTagData, mmat->vertexNum, type, mmat->colorData );
+        ccModelDmaTag_SetST( mmat->dmaTagData, mmat->vertexNum, type, mmat->stData );
+        for ( i = 0; i < mmat->vertexNum; i++ )
+        {
+            mmat->vertexData[i].x = readBuff->ReadS16();
+            mmat->vertexData[i].y = readBuff->ReadS16();
+            mmat->vertexData[i].z = readBuff->ReadS16();
+            if ( vmm.minx > mmat->vertexData[i].x )
+            {
+                vmm.minx = mmat->vertexData[i].x;
+            }
+            else if ( vmm.maxx < mmat->vertexData[i].x )
+            {
+                vmm.maxx = mmat->vertexData[i].x;
+            }
+            if ( vmm.miny > mmat->vertexData[i].y )
+            {
+                vmm.miny = mmat->vertexData[i].y;
+            }
+            else if ( vmm.maxy < mmat->vertexData[i].y )
+            {
+                vmm.maxy = mmat->vertexData[i].y;
+            }
+            if ( vmm.minz > mmat->vertexData[i].z )
+            {
+                vmm.minz = mmat->vertexData[i].z;
+            }
+            else if ( vmm.maxz < mmat->vertexData[i].z )
+            {
+                vmm.maxz = mmat->vertexData[i].z;
+            }
+        }
+        readBuff->ReadPadding( 4 );
+    }
+    if ( !( type & 0x40 ) )
+    {
+        for ( i = 0; i < mmat->vertexNum; i++ )
+        {
+            ( (unsigned int *)mmat->normalData )[i] = readBuff->ReadU32();
+        }
+    }
+    if ( !( type & 0x200 ) )
+    {
+        if ( !( type & 1 ) )
+        {
+            for ( i = 0; i < mmat->vertexNum; i++ )
+            {
+                ( (unsigned int *)mmat->colorData )[i] = readBuff->ReadU32();
+            }
+        }
+        else
+        {
+            for ( i = 0; i < mmat->vertexNum; i++ )
+            {
+                readBuff->ReadU32();
+            }
+        }
+    }
+    if ( !( type & 0x400 ) )
+    {
+        for ( i = 0; i < mmat->vertexNum; i++ )
+        {
+            ( (unsigned int *)mmat->stData )[i] = readBuff->ReadU32();
+        }
+    }
 }
-#endif
 
 /*
 ================
