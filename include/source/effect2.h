@@ -1004,6 +1004,8 @@ public:
     virtual ~ccSoilUpheavalElement();
     virtual void Draw();
     ccSoilUpheavalElement( int type );
+    // invented name: the fragments, light and flash of the rock bursting from the ground
+    void _Burst();
 
     ccClump m_rock;                              // 0x190
 };

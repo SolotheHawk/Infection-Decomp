@@ -4774,25 +4774,102 @@ ccSoilUpheavalElement::ccSoilUpheavalElement( int type )
     SetFade( 0.0f, 1.0f, 8.0f );
 }
 
+// invented name: the rock's fragments, light and flash as it bursts from the ground (retail inlines it: its
+// rotation is no local of ccSoilUpheavalElement::Draw)
+inline void ccSoilUpheavalElement::_Burst()
+{
+    float r[4];
+
+    ccVu0ClearVector( r );
+    r[0] = DEG2RAD( -16384 );
+    r[2] = ccRandF( PI );
+    effUpheavalFragment( m_pos, r, 40.0f, 2, 0 );
+    effRadiateSomething2( m_pos, r, 45.0f, m_attr, 4 );
+    ccVu0ClearVector( r );
+    r[0] = DEG2RAD( -16384 );
+    effUpheavalFlash( m_pos, r, 40.0f, 6, 0 );
+}
+
 /*
 ================
 ccSoilUpheavalElement::Draw
 ================
 */
-#ifdef NON_MATCHING // 004fc7c0 Draw__21ccSoilUpheavalElementFv
 void ccSoilUpheavalElement::Draw()
 {
-    float spP[4];                            // sp+144
-    float speed[4];                          // sp+128
-    float offset[4];                         // sp+112
-    int cnt;                                 // s4
-    int WAIT;                                // s3
-    int STOP;                                // s2
-    int LIFTUP;                              // s1
-    ccClump *rock;                           // s0
-    // TODO
+    ccClump *rock;
+    int LIFTUP;
+    int STOP;
+    int WAIT;
+    int cnt;
+    float offset[4];
+    float speed[4];
+    float spP[4];
+
+    rock = &m_rock;
+    LIFTUP = 14;
+    STOP = 17;
+    WAIT = 27;
+    cnt = m_count++;
+    rock->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+    rock->SetTransparency( m_transparency );
+    rock->Draw();
+    sceVu0CopyVector( offset, m_offset );
+    sceVu0CopyVector( speed, m_speed );
+    if ( cnt == 0 )
+    {
+        offset[2] = -1170.0f;
+        speed[0] = 100.0f;
+    }
+    else if ( cnt < LIFTUP )
+    {
+        speed[0] += -1.1f;
+        offset[2] += speed[0];
+    }
+    else if ( cnt < STOP )
+    {
+        speed[0] = -0.5f * speed[0];
+        offset[2] += speed[0];
+    }
+    else if ( cnt < WAIT )
+    {
+        speed[0] = -10.0f;
+    }
+    else
+    {
+        offset[2] += speed[0];
+    }
+    sceVu0CopyVector( m_offset, offset );
+    sceVu0CopyVector( m_speed, speed );
+    ccTransPosW2P( spP, m_sp );
+    sceVu0AddVector( spP, spP, offset );
+    ccTransPosP2W( m_pos, spP );
+    switch ( m_proccess )
+    {
+    case 0:
+        if ( cnt < LIFTUP )
+        {
+            AnimateFade();
+        }
+        else
+        {
+            _Burst();
+            effSummonRingElement( m_sp, m_dirc, 202 );
+            SetFade( 1.0f, 0.0f, 10.0f );
+            m_proccess++;
+        }
+        break;
+    case 1:
+        if ( cnt > WAIT )
+        {
+            if ( AnimateFade() )
+            {
+                m_delFlag = 1;
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -4828,21 +4905,85 @@ ccTreeUpheavalElement::~ccTreeUpheavalElement()
 ccTreeUpheavalElement::Draw
 ================
 */
-#ifdef NON_MATCHING // 004fcee0 Draw__21ccTreeUpheavalElementFv
 void ccTreeUpheavalElement::Draw()
 {
-    float r[4];                              // sp+160
-    ccClump *tree;                           // s5
-    float spP[4];                            // sp+144
-    float speed[4];                          // sp+128
-    float offset[4];                         // sp+112
-    int cnt;                                 // s2
-    int WAIT;                                // s1
-    int STOP;                                // s4
-    int LIFTUP;                              // s0
-    // TODO
+    int LIFTUP;
+    int STOP;
+    int WAIT;
+    int cnt;
+    float offset[4];
+    float speed[4];
+    float spP[4];
+    ccClump *tree;
+    float r[4];
+
+    LIFTUP = 14;
+    STOP = 17;
+    WAIT = 27;
+    cnt = m_count++;
+    tree = &m_tree;
+    tree->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+    tree->SetTransparency( m_transparency );
+    tree->Draw();
+    sceVu0CopyVector( offset, m_offset );
+    sceVu0CopyVector( speed, m_speed );
+    if ( cnt == 0 )
+    {
+        offset[2] = -1170.0f;
+        speed[0] = 100.0f;
+    }
+    else if ( cnt < LIFTUP )
+    {
+        speed[0] += -1.1f;
+        offset[2] += speed[0];
+    }
+    else if ( cnt < STOP )
+    {
+        speed[0] = -0.5f * speed[0];
+        offset[2] += speed[0];
+    }
+    else if ( cnt < WAIT )
+    {
+        speed[0] = -10.0f;
+    }
+    else
+    {
+        offset[2] += speed[0];
+    }
+    sceVu0CopyVector( m_offset, offset );
+    sceVu0CopyVector( m_speed, speed );
+    ccTransPosW2P( spP, m_sp );
+    sceVu0AddVector( spP, spP, offset );
+    ccTransPosP2W( m_pos, spP );
+    switch ( m_proccess )
+    {
+    case 0:
+        if ( cnt < LIFTUP )
+        {
+            AnimateFade();
+        }
+        else
+        {
+            effUpheavalFragment( m_pos, r, 40.0f, 2, 2 );
+            effRadiateSomething2( m_pos, r, 45.0f, m_attr, 4 );
+            ccVu0ClearVector( r );
+            r[0] = DEG2RAD( -16384 );
+            effUpheavalFlash( m_pos, r, 40.0f, 6, 2 );
+            SetFade( 1.0f, 0.0f, 10.0f );
+            m_proccess++;
+        }
+        break;
+    case 1:
+        if ( cnt > WAIT )
+        {
+            if ( AnimateFade() )
+            {
+                m_delFlag = 1;
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
