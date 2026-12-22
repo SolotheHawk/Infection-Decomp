@@ -67,18 +67,258 @@ ccMessage::~ccMessage()
 ccMessage::Disp
 ================
 */
-#ifdef NON_MATCHING // 001a4730 Disp__9ccMessageFv
+#ifdef NON_MATCHING // 001a4730 Disp__9ccMessageFv OPEN: 13 of 648 words, register/schedule: exact with the helpers' register record (needs config/helper-regs.tsv)
 void ccMessage::Disp()
 {
-    int iy;                                  // s2
-    int ofs;                                 // a3
-    float y;                                 // $f21
-    float x;                                 // $f20
-    int i;                                   // s1
-    int line;                                // v0
-    int kf;                                  // s2
-    int wf;                                  // s1
-    // TODO
+    int wf;
+    int kf;
+    int i;
+    float x;
+    float y;
+    int iy;
+
+    wf = 0;
+    kf = 0;
+    x = dx;
+    y = dy;
+    window->SetLayer( layer );
+    switch ( mode )
+    {
+    case 8:
+        mode = 9;
+        break;
+
+    case 9:
+        Close();
+        break;
+    }
+    switch ( windowStatus )
+    {
+    case 0:
+        wf = 0;
+        break;
+
+    case 1:
+        wf = 1;
+        windowAlpha += 24;
+        if ( windowAlpha >= 128 )
+        {
+            windowAlpha = 128;
+            windowStatus = 2;
+        }
+        break;
+
+    case 2:
+        wf = 1;
+        break;
+
+    case 4:
+        wf = 1;
+        windowAlpha -= 28;
+        if ( windowAlpha <= 0 )
+        {
+            wf = 0;
+            windowAlpha = 0;
+            windowStatus = 0;
+        }
+        break;
+    }
+    switch ( kanjiStatus )
+    {
+    case 0:
+        kf = 0;
+        break;
+
+    case 1:
+        kf = 1;
+        kanjiAlpha += 24;
+        if ( kanjiAlpha >= 128 )
+        {
+            kanjiAlpha = 128;
+            kanjiStatus = 2;
+        }
+        break;
+
+    case 2:
+        kf = 1;
+        kanjiAlpha += 24;
+        if ( kanjiAlpha < 0 )
+        {
+            kanjiAlpha = 0;
+        }
+        else if ( kanjiAlpha >= 128 )
+        {
+            kanjiAlpha = 128;
+        }
+        break;
+
+    case 4:
+        kf = 1;
+        kanjiAlpha -= 28;
+        if ( kanjiAlpha <= 0 )
+        {
+            kf = 0;
+            kanjiAlpha = 0;
+            kanjiStatus = 0;
+        }
+        break;
+    }
+    if ( wf )
+    {
+        window->SetType( 1 );
+        window->SetAlpha( windowAlpha );
+        if ( type == 5 )
+        {
+            if ( msg.str[0] )
+            {
+                window->SetPos( x, y );
+                window->DispSquareName( 29, 3 );
+            }
+            else
+            {
+                window->SetPos( x, 8.0f + ( 16.0f + y ) );
+                window->DispSquare( 29, 3, 0 );
+            }
+        }
+        else
+        {
+            window->SetPos( x, y - 32.0f - ln * 20 );
+            window->DispSquare( 29, ln, 0 );
+        }
+    }
+    if ( kf )
+    {
+        if ( type == 5 )
+        {
+            if ( !( msg.emode & 0x100 ) )
+            {
+                if ( strLine >= 4 )
+                {
+                    strLine = 4;
+                }
+                else if ( strClm[strLine] < 0 )
+                {
+                    strCnt = 0;
+                    strLine++;
+                }
+                else
+                {
+                    strCnt++;
+                    if ( strCnt >= ( ( msg.emode & 0x200 ) ? 1 : 1 ) )
+                    {
+                        strCnt = 0;
+                        strClm[strLine]++;
+                        if ( strClm[strLine] >= sf[strLine] )
+                        {
+                            strClm[strLine] = sf[strLine];
+                            strLine++;
+                        }
+                    }
+                }
+            }
+            iy = strLine;
+            iy = iy < 4 ? iy : 3;
+            for ( i = 0; i <= iy; i++ )
+            {
+                if ( sf[i] && strClm[i] )
+                {
+                    kanji[i]->SetLayer( layer );
+                    if ( kanjiAlpha )
+                    {
+                        if ( msg.emode & 0x400 )
+                        {
+                            kanji[i]->SetKt( 0 );
+                        }
+                        else
+                        {
+                            kanji[i]->SetKt( 2 );
+                        }
+                        int ofs = 6;
+                        if ( i )
+                        {
+                            ofs = 14;
+                        }
+                        kanji[i]->SetPos( 28.0f + x, ofs + ( y + i * 21 ) );
+                        if ( cursol == 4 && select + 2 == i )
+                        {
+                            SetSpriteColor( kanji[i], 22 );
+                        }
+                        else
+                        {
+                            SetSpriteColor( kanji[i], 7 );
+                        }
+                        kanji[i]->SetAlpha( kanjiAlpha );
+                        kanji[i]->Disp( msg.str[i], strClm[i], 1.0f, 1.0f );
+                    }
+                }
+            }
+        }
+        else
+        {
+            iy = (int)y - 32 - ln * 20;
+            for ( i = 0; i < ln; i++ )
+            {
+                if ( sf[i] )
+                {
+                    kanji[i]->SetLayer( layer );
+                    if ( kanjiAlpha )
+                    {
+                        if ( msg.emode & 0x400 )
+                        {
+                            kanji[i]->SetKt( 0 );
+                            kanji[i]->SetPosInt( 256 - sf[i] * 4, iy + 12 + i * 21 );
+                        }
+                        else
+                        {
+                            kanji[i]->SetKt( 2 );
+                            kanji[i]->SetPosInt( 256 - ccKanjiStrWidth( msgStr[i], 2 ) / 2, iy + 12 + i * 21 );
+                        }
+                        SetSpriteColor( kanji[i], 7 );
+                        kanji[i]->SetAlpha( kanjiAlpha );
+                        kanji[i]->Disp( msg.str[i], -1, 1.0f, 1.0f );
+                    }
+                }
+            }
+        }
+    }
+    if ( cursol == 1 || cursol == 2 )
+    {
+        if ( type == 5 )
+        {
+            window->SetPos( 256.0f, 92.0f + y );
+        }
+        else
+        {
+            window->SetPos( 256.0f, y - 20.0f );
+        }
+        window->DispPageCursol( 0 );
+    }
+    else if ( cursol == 3 )
+    {
+        if ( windowAlpha )
+        {
+            if ( type == 5 )
+            {
+                window->SetPos( 256.0f, 108.0f + y );
+            }
+            else
+            {
+                window->SetPos( 256.0f, y - 4.0f );
+            }
+            window->DispPageCursol( 1 );
+        }
+    }
+    else if ( cursol == 4 )
+    {
+        SetSpriteColor( window, 7 );
+        window->SetAlpha( kanjiAlpha );
+        window->DispSelectCursol( 22.0f + x, 16.0f + y + ( select + 2 ) * 21, 26, select, kanjiAlpha, 3 );
+    }
+    else
+    {
+        window->InitCursol( 0 );
+    }
+    window->SendPacket();
 }
 #endif
 

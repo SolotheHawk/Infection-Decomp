@@ -117,6 +117,11 @@ public:
     void Disp( char *str, int c, float , float  );
     void Extract( char *str );
 
+    // invented name: retail loads the kanji before the value (ccMessage::Disp)
+    void SetKt( int t )
+    {
+        kt = t;
+    }
     ccBltData *biT;                              // 0xd0
     short kt;                                    // 0xd4
     short clm;                                   // 0xd6
