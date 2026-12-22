@@ -3147,40 +3147,228 @@ void ccAnm::InitAnmCtrlWork( ccAnmCtrl *c, ccAnmIndex *anmIndex )
     ResetAnmCtrlWork( wp );
 }
 
+// invented name: places a material's texture, from its chunk's crop
+static inline void ccSetMaterialUV( ccMaterial *material, int u, int v )
+{
+    material->u = u - material->chunk->cropU;
+    material->v = v - material->chunk->cropV;
+}
+
+// the scratchpad work areas of SetAnmCtrlWork (its lights' is SLightWork)
+struct S0
+{   // size 0xe0
+    sceVu0FVECTOR tr;
+    sceVu0FMATRIX m0;
+    sceVu0FMATRIX m1;
+    sceVu0FMATRIX m2;
+    float tp;
+};
+
+struct S1
+{   // size 0xc
+    float uf;
+    float vf;
+    unsigned short u;
+    unsigned short v;
+};
+
 /*
 ================
 ccAnm::SetAnmCtrlWork
 ================
 */
-#ifdef NON_MATCHING // 00150670 SetAnmCtrlWork__5ccAnmFP13ccAnmCtrlWorki
 void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
 {
-    ccAnmOmniLightCtrl *ctrl3;               // s1
-    ccOmniLight *light3;                     // s0
-    SLightWork *s3;                          // v0
-    ccAnmSpotLightCtrl *ctrl2;               // s1
-    ccSpotLight *light2;                     // s0
-    SLightWork *s2;                          // v0
-    ccAnmDirectLightCtrl *ctrl1;             // s1
-    ccDirectLight *light1;                   // s0
-    SLightWork *s1;                          // v0
-    ccAnmDistantLightCtrl *ctrl0;            // s1
-    ccDistantLight *light0;                  // s0
-    SLightWork *s0;                          // v0
-    int i;                                   // t0
-    ccMaterial *material;                    // a3
-    ccAnmModifyMat *mma;                     // a2
-    ccAnmMatCtrl *ctrl;                      // s3
-    S1 *s;                                   // v0
-    ccPart *part;                            // s0
-    ccEffObj *eff;                           // s0
-    ccObj *obj;                              // s0
-    // ccAnmObjCtrl *ctrl;                      // s1 (listed again: an inner block's local of the same name)
-    // S0 *s;                                   // v0 (listed again: an inner block's local of the same name)
-    char *work;                              // sp+92
-    // TODO
+    char *work;
+
+    work = (char *)( wp + 1 );
+    switch ( wp->ctrl->ccstag )
+    {
+    case 0x102:
+    {
+        ccPart *part;
+        ccEffObj *eff;
+        ccObj *obj;
+        ccAnmObjCtrl *ctrl;
+        S0 *s;
+
+        s = (S0 *)ccSys->spadAdrs;
+        ccSys->spadAdrs += ( sizeof( S0 ) + 15 ) & ~15;
+        ctrl = (ccAnmObjCtrl *)wp->ctrl;
+        ccAnmCtrlFVec3_Set( s->tr, work, time, ctrl->flag.trans );
+        ccAnmCtrlRot_Set( s->m2, work, time, ctrl->flag.rot );
+        ccAnmCtrlFVec3_Set( s->m1, work, time, ctrl->flag.scale );
+        ccAnmCtrlFloat_Set( s->tp, work, time, ctrl->flag.tp, 1.0f );
+        sceVu0MulMatrix( s->m0, s->m2, s->m1 );
+        sceVu0TransMatrix( s->m0, s->m0, s->tr );
+        switch ( wp->anmIndex->ccstag )
+        {
+        case 0x100:
+            obj = (ccObj *)wp->anmIndex->subst;
+            sceVu0CopyMatrix( obj->matrix, s->m0 );
+            obj->matCalcSW = 1;
+            obj->SetTransparency( s->tp );
+            break;
+        case 0xe00:
+            eff = (ccEffObj *)wp->anmIndex->subst;
+            if ( ( eff->partFlag & 1 ) && !eff->CheckAnimate() )
+            {
+                if ( 0.0f != s->tr[0] || 0.0f != s->tr[1] || 0.0f != s->tr[2] )
+                {
+                    eff->StartAnm();
+                }
+            }
+            else
+            {
+                if ( 0.0f == eff->localtp && 0.0f != s->tp )
+                {
+                    eff->StartAnm();
+                }
+            }
+            sceVu0CopyMatrix( eff->matrix, s->m0 );
+            eff->matCalcSW = 1;
+            ccSetEffTransparency( eff, s->tp );
+            eff->eff.scaleX = s->m1[0][0];
+            eff->eff.scaleY = s->m1[1][1];
+            break;
+        case 0xd00:
+            part = (ccPart *)wp->anmIndex->subst;
+            sceVu0CopyMatrix( part->matrix, s->m0 );
+            part->matCalcSW = 1;
+            break;
+        }
+        ccSys->spadAdrs = (unsigned int)s;
+        break;
+    }
+    case 0x202:
+    {
+        S1 *s;
+        ccAnmMatCtrl *ctrl;
+        ccAnmModifyMat *mma;
+        ccMaterial *material;
+        int i;
+
+        s = (S1 *)ccSys->spadAdrs;
+        ccSys->spadAdrs += ( sizeof( S1 ) + 15 ) & ~15;
+        ctrl = (ccAnmMatCtrl *)wp->ctrl;
+        ccAnmCtrlFloat_Set( s->uf, work, time, ctrl->flag.upos, 0.0f );
+        ccAnmCtrlFloat_Set( s->vf, work, time, ctrl->flag.vpos, 0.0f );
+        s->u = (int)( 4096.0f * s->uf );
+        s->v = (int)( 4096.0f * s->vf );
+        mma = (ccAnmModifyMat *)wp->anmIndex->subst;
+        for ( i = 0; i < mma->substNum; i++ )
+        {
+            material = mma->substTbl[i];
+            ccSetMaterialUV( material, s->u, s->v );
+        }
+        ccSys->spadAdrs = (unsigned int)s;
+        break;
+    }
+    case 0x603:
+    {
+        ccDistantLight *light0;
+        ccAnmDistantLightCtrl *ctrl0;
+        SLightWork *s0;
+
+        s0 = (SLightWork *)ccSys->spadAdrs;
+        ccSys->spadAdrs += ( sizeof( SLightWork ) + 15 ) & ~15;
+        light0 = (ccDistantLight *)wp->anmIndex->subst;
+        ctrl0 = (ccAnmDistantLightCtrl *)wp->ctrl;
+        ccAnmCtrlRot_Set( s0->rot, work, time, ctrl0->flag.rot );
+        ccAnmCtrlColor_Set( s0->color, work, time, ctrl0->flag.color );
+        ccAnmCtrlFloat_Set( s0->inten, work, time, ctrl0->flag.intensity, 1.0f );
+        sceVu0CopyMatrix( light0->ccCoord::matrix, s0->rot );
+        light0->matCalcSW = 1;
+        sceVu0CopyVector( light0->color, s0->color );
+        light0->intensity = s0->inten;
+        ccSys->spadAdrs = (unsigned int)s0;
+        break;
+    }
+    case 0x605:
+    {
+        ccDirectLight *light1;
+        ccAnmDirectLightCtrl *ctrl1;
+        SLightWork *s1;
+
+        s1 = (SLightWork *)ccSys->spadAdrs;
+        ccSys->spadAdrs += ( sizeof( SLightWork ) + 15 ) & ~15;
+        light1 = (ccDirectLight *)wp->anmIndex->subst;
+        ctrl1 = (ccAnmDirectLightCtrl *)wp->ctrl;
+        ccAnmCtrlFVec3_Set( s1->trans, work, time, ctrl1->flag.trans );
+        ccAnmCtrlRot_Set( s1->rot, work, time, ctrl1->flag.rot );
+        ccAnmCtrlColor_Set( s1->color, work, time, ctrl1->flag.color );
+        ccAnmCtrlFloat_Set( s1->inten, work, time, ctrl1->flag.intensity, 1.0f );
+        ccAnmCtrlFloat_Set( s1->fards, work, time, ctrl1->flag.farDownStart, 0.0f );
+        ccAnmCtrlFloat_Set( s1->farde, work, time, ctrl1->flag.farDownEnd, 0.0f );
+        ccAnmCtrlFloat_Set( s1->hotsp, work, time, ctrl1->flag.hotSpot, 0.0f );
+        ccAnmCtrlFloat_Set( s1->falof, work, time, ctrl1->flag.fallOff, 0.0f );
+        sceVu0TransMatrix( s1->rot, s1->rot, s1->trans );
+        sceVu0CopyMatrix( light1->ccCoord::matrix, s1->rot );
+        light1->matCalcSW = 1;
+        sceVu0CopyVector( light1->color, s1->color );
+        light1->intensity = s1->inten;
+        light1->farDownStart = s1->fards;
+        light1->farDownEnd = s1->farde;
+        light1->hotSpot = s1->hotsp;
+        ccSetDirectFallOff( light1, s1->falof );
+        ccSys->spadAdrs = (unsigned int)s1;
+        break;
+    }
+    case 0x607:
+    {
+        ccSpotLight *light2;
+        ccAnmSpotLightCtrl *ctrl2;
+        SLightWork *s2;
+
+        s2 = (SLightWork *)ccSys->spadAdrs;
+        ccSys->spadAdrs += ( sizeof( SLightWork ) + 15 ) & ~15;
+        light2 = (ccSpotLight *)wp->anmIndex->subst;
+        ctrl2 = (ccAnmSpotLightCtrl *)wp->ctrl;
+        ccAnmCtrlFVec3_Set( s2->trans, work, time, ctrl2->flag.trans );
+        ccAnmCtrlRot_Set( s2->rot, work, time, ctrl2->flag.rot );
+        ccAnmCtrlColor_Set( s2->color, work, time, ctrl2->flag.color );
+        ccAnmCtrlFloat_Set( s2->inten, work, time, ctrl2->flag.intensity, 1.0f );
+        ccAnmCtrlFloat_Set( s2->fards, work, time, ctrl2->flag.farDownStart, 0.0f );
+        ccAnmCtrlFloat_Set( s2->farde, work, time, ctrl2->flag.farDownEnd, 0.0f );
+        ccAnmCtrlFloat_Set( s2->hotsp, work, time, ctrl2->flag.hotSpot, 0.0f );
+        ccAnmCtrlFloat_Set( s2->falof, work, time, ctrl2->flag.fallOff, 0.0f );
+        sceVu0TransMatrix( s2->rot, s2->rot, s2->trans );
+        sceVu0CopyMatrix( light2->ccCoord::matrix, s2->rot );
+        light2->matCalcSW = 1;
+        sceVu0CopyVector( light2->color, s2->color );
+        light2->intensity = s2->inten;
+        light2->farDownStart = s2->fards;
+        light2->farDownEnd = s2->farde;
+        ccSetSpotHotSpot( light2, 3.14159265f * s2->hotsp / 180.0f / 2.0f );
+        ccSetSpotFallOff( light2, 3.14159265f * s2->falof / 180.0f / 2.0f );
+        ccSys->spadAdrs = (unsigned int)s2;
+        break;
+    }
+    case 0x609:
+    {
+        ccOmniLight *light3;
+        ccAnmOmniLightCtrl *ctrl3;
+        SLightWork *s3;
+
+        s3 = (SLightWork *)ccSys->spadAdrs;
+        ccSys->spadAdrs += ( sizeof( SLightWork ) + 15 ) & ~15;
+        light3 = (ccOmniLight *)wp->anmIndex->subst;
+        ctrl3 = (ccAnmOmniLightCtrl *)wp->ctrl;
+        ccAnmCtrlFVec3_Set( s3->trans, work, time, ctrl3->flag.trans );
+        ccAnmCtrlColor_Set( s3->color, work, time, ctrl3->flag.color );
+        ccAnmCtrlFloat_Set( s3->inten, work, time, ctrl3->flag.intensity, 1.0f );
+        ccAnmCtrlFloat_Set( s3->fards, work, time, ctrl3->flag.farDownStart, 0.0f );
+        ccAnmCtrlFloat_Set( s3->farde, work, time, ctrl3->flag.farDownEnd, 0.0f );
+        light3->SetTransMatrix( s3->trans );
+        sceVu0CopyVector( light3->color, s3->color );
+        light3->intensity = s3->inten;
+        light3->farDownStart = s3->fards;
+        light3->SetFarDownEnd( s3->farde );
+        ccSys->spadAdrs = (unsigned int)s3;
+        break;
+    }
+    }
 }
-#endif
 
 /*
 ================
