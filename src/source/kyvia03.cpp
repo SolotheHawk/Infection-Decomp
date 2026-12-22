@@ -680,7 +680,6 @@ void ccBossKyvia03::Think()
 ccBossKyvia03::SwitchActionPattern
 ================
 */
-#ifdef NON_MATCHING // 004c9d00 SwitchActionPattern__13ccBossKyvia03Fv OPEN: 52 of 277 words, size: one word longer than retail near the end, which shifts every later word
 void ccBossKyvia03::SwitchActionPattern()
 {
     SwitchDeadCheck();
@@ -752,7 +751,6 @@ void ccBossKyvia03::SwitchActionPattern()
         SlaveCore->kAtkFlg = 0;
     }
 }
-#endif
 
 /*
 ================

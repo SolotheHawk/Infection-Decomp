@@ -134,23 +134,18 @@ ccView::SetFrame
 */
 void ccView::SetFrame( float x, float y, float w, float h, float cx, float cy, float ax, float ay )
 {
-    float xs;
-    float ys;
-
     this->cx = cx;
     this->cy = cy;
     this->x = x;
     this->y = y;
     this->w = w;
     this->h = h;
-    xs = (float)ccSys->screenW / 512.0f;
-    x *= xs;
-    w *= xs;
-    cx *= xs;
-    ys = (float)ccSys->screenH / 384.0f;
-    y *= ys;
-    h *= ys;
-    cy *= ys;
+    x *= (float)ccSys->screenW / 512.0f;
+    w *= (float)ccSys->screenW / 512.0f;
+    cx *= (float)ccSys->screenW / 512.0f;
+    y *= (float)ccSys->screenH / 384.0f;
+    h *= (float)ccSys->screenH / 384.0f;
+    cy *= (float)ccSys->screenH / 384.0f;
     *(unsigned long *)&scissor = ccGsScissor( (unsigned long)( 0.5f + x ), (unsigned long)( 0.5f + x + w ) - 1,
         (unsigned long)( 0.5f + y ), (unsigned long)( 0.5f + y + h ) - 1 );
     x += 2048.0f - (float)( ccSys->screenW / 2 );
