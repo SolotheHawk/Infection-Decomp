@@ -3,6 +3,8 @@
 #include "source/menu.h"
 #include "source/mother.h"
 #include "system/syshelper.h"
+#include "source/calc.h"
+#include "source/pgbreed.h"
 #include "source/spc.h"
 #include "source/mcard.h"
 #include "source/player.h"
@@ -24,6 +26,8 @@
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
 #include "system/syshelper.h"
+#include "source/calc.h"
+#include "source/pgbreed.h"
 
 // pad bits (invented names, after the SCE pad's)
 #define PAD_L1      0x0004
@@ -64,6 +68,13 @@ static char **ccCheckMenuFaceName( int num );
 
 // invented name: the message's text fades in again (retail loads ccMsg before
 // the value)
+// invented name: opens a character's voiced talk (the voice group is looked up
+// before the name is read)
+static inline void ccOpenTalk( ccEvMsgData *msg, char *name, int voice )
+{
+    ccMsg->Open( msg, name, voice, 0 );
+}
+
 static inline void ccRestartMsgFade( ccMessage *m )
 {
     m->kanjiAlpha = -32;
@@ -3345,16 +3356,97 @@ void ccMenuCtrl::FoodMenu()
 ccMenuCtrl::NorainuMenu
 ================
 */
-#ifdef NON_MATCHING // 0054a680 NorainuMenu__10ccMenuCtrlFv
 void ccMenuCtrl::NorainuMenu()
 {
-    int i;                                   // v0
-    ccEvMsgData *msg;                        // s1
-    ccCharBaseParam *base;                   // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    ccEvMsgData *msg;
+    ccCharBaseParam *base;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        if ( ccCheckTarget( cmndTarget ) == 0 )
+        {
+            CloseMenu();
+        }
+        else
+        {
+            ExtractChoices();
+            if ( firstTime )
+            {
+                base = cmndTarget->base;
+                if ( base->msg )
+                {
+                    cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
+                    msg = (ccEvMsgData *)base->msg;
+                    ccOpenTalk( msg, cmndTarget->base->name,
+                                ccCheckVoiceGrp( cmndTarget->GetID() ) );
+                }
+                ml->select = 0;
+            }
+            talkNum = ccRand() & 3;
+            if ( talkNum > 2 )
+            {
+                talkNum = 0;
+            }
+            talkNum++;
+            talkNum = talkNum * 2 - 1;
+            proccess++;
+        }
+        break;
+    case 1:
+        Select( 0, 0, 0 );
+        if ( !cmndTarget )
+        {
+            CloseMenu();
+            ccMsg->Close();
+            ccEvVoiceStop();
+        }
+        if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            ccSeOn( 19 );
+            i = saveData->assignPADcancel;
+        }
+        else if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            ccSeOn( 18 );
+            i = saveData->assignPADok;
+        }
+        else
+        {
+            i = 0;
+        }
+        if ( i == saveData->assignPADcancel )
+        {
+            if ( ccCheckTarget( cmndTarget ) )
+            {
+                cmndTarget->EntryAffect( plw.pw, 0, 0, 0, 0 );
+            }
+            CloseMenu();
+            ccMsg->Close();
+            ccEvVoiceStop();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            if ( ml->select )
+            {
+                if ( still == 0 )
+                {
+                    ccSleepAllThread();
+                    StillOn();
+                }
+                ccChangeCmndTarget( 0 );
+            }
+            ChangeMenu();
+            ccMsg->Close();
+            ccEvVoiceStop();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
