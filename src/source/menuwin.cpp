@@ -1431,7 +1431,7 @@ ccFacePanel::ccFacePanel( ccLayer *layer )
     face->SetPrim( 2, 0 );
     face->SetLayer( layer );
     face->SetTex( "xwin_f00", "TEX_xwin_f18", 1 );
-    SetSpriteUV( face, 0, 0 );
+    face->SetUV( 0, 0 );
     win = new ccMenuWindow;
     win->SetPrim( 32, 0 );
     win->SetLayer( layer );

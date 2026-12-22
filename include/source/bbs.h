@@ -178,7 +178,7 @@ public:
 // invented name: the scroll mark's blinking arrow (retail expands it in both page drawers)
 static inline void DrawScrollMarkMask( ccMask *mask, float y )
 {
-    SetSpriteUV( mask, 0, 64 );
+    mask->SetUV( 0, 64 );
     mask->SetSrcSize( 16, 16 );
     mask->SetDrawSize( 16.0f, 16.0f );
     mask->SetPos( 240.0f, y );

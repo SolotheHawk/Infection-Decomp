@@ -3478,7 +3478,7 @@ void ccBossEffCinemaFade::Draw()
     {
         n = m_name;
         n->transp = m_texTransparency;
-        SetSpriteUV( n, 0, m_cinemaName->nameIndex * 20 );
+        n->SetUV( 0, m_cinemaName->nameIndex * 20 );
         n->SetDrawSizeInt( 256, 20 );
         n->SetSrcSize( 256, 20 );
         n->dx = 128.0f;

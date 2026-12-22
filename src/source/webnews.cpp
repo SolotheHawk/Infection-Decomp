@@ -240,7 +240,7 @@ void Web_control::WebDataSet()
     mask = new ccMask( 20, 0 );
     mask->SetLayer( Layer );
     mask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
-    SetSpriteUV( mask, 0, 55 );
+    mask->SetUV( 0, 55 );
     mask->SetSize( 9, 25 );
     for ( m = 0; m < htmlnumber; m++ )
     {
@@ -478,7 +478,7 @@ void Web_control::WriteList()
         }
         if ( Temphtml->flg == 0 )
         {
-            SetSpriteUV( mask, 0, 55 );
+            mask->SetUV( 0, 55 );
             mask->SetSize( 25, 9 );
             mask->SetPos( 12.0f, 7.0f + kh );
             mask->MakePacket( 0, 1 );
@@ -534,13 +534,13 @@ void Web_control::TimeAlphaCurDraw( int x, int y, int Modeflg, ccMask *MaskData 
     if ( Modeflg != 0 )
     {
         TempMask->color[0][1] = ( TempMask->color[0][1] & 0xff ) | ( (unsigned long)(int)( 48.0f + TmpAlpha ) << 32 ); // the alpha word
-        SetSpriteUV( TempMask, 0, 0 );
+        TempMask->SetUV( 0, 0 );
         TempMask->SetSize( 13, 10 );
     }
     else
     {
         TempMask->color[0][1] = ( TempMask->color[0][1] & 0xff ) | ( (unsigned long)(int)( 48.0f + TmpAlpha ) << 32 ); // the alpha word
-        SetSpriteUV( TempMask, 208, 0 );
+        TempMask->SetUV( 208, 0 );
         TempMask->SetSize( 14, 11 );
     }
     TempMask->dx = x;
@@ -572,7 +572,7 @@ void Web_control::SetLength()
     {
         Temp = scrsize.hi;
     }
-    SetSpriteUV( mask, 0, 23 );
+    mask->SetUV( 0, 23 );
     mask->SetSrcSize( 7, 7 );
     mask->SetDrawSize( scrsize.wid, Temp );
     x = laysize.wid - scrsize.wid - 1.0f;
@@ -648,7 +648,7 @@ void Web_control::SetWebLength()
     {
         Temp = scrweb.hi;
     }
-    SetSpriteUV( WebScrmask, 0, 23 );
+    WebScrmask->SetUV( 0, 23 );
     WebScrmask->SetSrcSize( 7, 7 );
     WebScrmask->SetDrawSize( scrweb.wid, Temp );
     x = scrweb.x - 1.0f;
@@ -774,7 +774,7 @@ Web_control::PreviwWeb
 */
 void Web_control::PreviwWeb()
 {
-    SetSpriteUV( WebMask, 0, Hi );
+    WebMask->SetUV( 0, Hi );
     WebMask->SetDrawSize( websize.wid - 23.0f, websize.hi );
     WebMask->SetSrcSize( (int)( websize.wid - 23.0f ), (int)websize.hi );
     WebMask->SetPos( 0.0f, 0.0f );

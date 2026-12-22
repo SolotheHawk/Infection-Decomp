@@ -956,7 +956,7 @@ void ccKanji::Disp( char *str, int c, float, float )
             {
                 SetDrawSize( afi, v );
                 SetSrcSize( afi - 1, v );
-                SetSpriteUV( this, aflp << 4, v * ( ( cn - 1 ) / x ) );
+                SetUV( aflp << 4, v * ( ( cn - 1 ) / x ) );
                 aflp += afi;
                 afi = 0;
             }
@@ -964,7 +964,7 @@ void ccKanji::Disp( char *str, int c, float, float )
             {
                 SetDrawSize( afi - 1, v );
                 SetSrcSize( afi, v );
-                SetSpriteUV( this, aflp << 4, v * ( ( cn - 1 ) / x ) );
+                SetUV( aflp << 4, v * ( ( cn - 1 ) / x ) );
                 aflp += afi;
                 afi = 0;
             }
@@ -974,7 +974,7 @@ void ccKanji::Disp( char *str, int c, float, float )
                 su = afi;
                 sy = v;
                 sv = v;
-                SetSpriteUV( this, aflp << 4, v * ( ( cn - 1 ) / x ) );
+                SetUV( aflp << 4, v * ( ( cn - 1 ) / x ) );
                 aflp += afi;
                 afi = 0;
             }

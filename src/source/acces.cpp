@@ -184,7 +184,7 @@ void Acces_control::SetData()
     ScrLayer->SetViewFrame( laysize.x, laysize.y, laysize.wid, laysize.hi );
     mask->SetLayer( layer );
     mask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
-    SetSpriteUV( mask, 208, 0 );
+    mask->SetUV( 208, 0 );
     mask->SetSize( 14, 11 );
     scrmask->SetLayer( ScrLayer );
     scrmask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
@@ -343,13 +343,13 @@ void Acces_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
     if ( Modeflg != 0 )
     {
         mask->SetAlpha( (int)( 48.0f + TmpAlpha ) );
-        SetSpriteUV( mask, 0, 0 );
+        mask->SetUV( 0, 0 );
         mask->SetSize( 13, 10 );
     }
     else
     {
         mask->SetAlpha( (int)( 48.0f + TmpAlpha ) );
-        SetSpriteUV( mask, 208, 0 );
+        mask->SetUV( 208, 0 );
         mask->SetSize( 14, 11 );
     }
     mask->SetPosInt( x, y );
@@ -526,7 +526,7 @@ void Acces_control::SetLength()
     {
         Temp = scrsize.hi;
     }
-    SetSpriteUV( scrmask, 0, 23 );
+    scrmask->SetUV( 0, 23 );
     scrmask->SetSrcSize( 7, 7 );
     scrmask->SetDrawSize( scrsize.wid, Temp );
     x = laysize.wid - scrsize.wid;
@@ -543,7 +543,7 @@ void Acces_control::SetLength()
     }
     scrmask->SetPos( x, y );
     scrmask->MakePacket( 0, 1 );
-    SetSpriteUV( scrmask, 0, 23 );
+    scrmask->SetUV( 0, 23 );
     scrmask->SetSrcSize( 7, 7 );
     scrmask->SetDrawSize( laysize.wid - 21.0f, 2.0f );
     scrmask->SetPos( 12.0f, 135.0f );

@@ -88,6 +88,13 @@ public:
         sy = h;
         sv = h;
     }
+    // invented name: the source corner (v in lines of 16)
+    void SetUV( int u, int v )
+    {
+        wu = u;
+        wv = v * 16;
+        wi = 1;
+    }
     // invented name: the layer the packets go to
     void SetLayer( ccLayer *l )
     {
@@ -157,13 +164,6 @@ inline void ccSprite::SetColor( int idx )
 
     color[0][0] = ( col & 0xff ) | ( ( col & 0xff00 ) << 24 );
     color[0][1] = ( color[0][1] & 0xffffffff00000000 ) | ( ( col & 0xff0000 ) >> 16 );
-}
-
-static inline void SetSpriteUV( ccSprite *s, int u, int v )
-{
-    s->wu = u;
-    s->wv = v * 16;
-    s->wi = 1;
 }
 
 // invented name: clears bits of the sprite's control word
