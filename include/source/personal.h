@@ -269,6 +269,38 @@ public:
     ccAISysMsg msgHistory[16];                   // 0x18c
     ccAIEntry * entry[5];                        // 0x30c
     ccAI * entryAI[5];                           // 0x320
+
+    // invented names: retail records no locals in the free functions that
+    // walk the entry table, so the walk was a member's
+    void DeleteEntry( int id )
+    {
+        int i;
+
+        for ( i = 0; i < 5; i++ )
+        {
+            if ( entry[i] && entry[i]->id == id )
+            {
+                entry[i]->id = -1;
+                entry[i] = 0;
+                entryAI[i] = 0;
+                entryNum--;
+                break;
+            }
+        }
+    }
+    ccChar *GetEntryChar( int id )
+    {
+        int i;
+
+        for ( i = 0; i < 5; i++ )
+        {
+            if ( entry[i] && entry[i]->id == id )
+            {
+                return entryAI[i]->bodyPtr;
+            }
+        }
+        return 0;
+    }
 };
 int ccAISysMsgReceiveTail( ccAIEntry *receiver, ccAISysMsg *message );
 int ccAISysMsgEntry( ccAI *a, ccAIEntry *p );

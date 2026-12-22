@@ -138,7 +138,7 @@ source/mwUtils_PS2.c	-O2	delay 0/3; mwLoadOverlay byte-exact at -O2 (probe SDK d
 source/opening.cpp	-O2	delay 0/31
 source/particle.cpp	-O2,p -inline auto	-O2,p: ccParticleGenerator::~ccParticleGenerator matches (loop-exit nops); -inline auto: retail expands the generator destructor into FreeParticleCtrl after its out-of-line copy
 source/party.cpp	-O2,p -inline auto	probe (CheckMemberID, DelMember: out-of-line and also inlined into checkPartyMenberNum, resignParty, which only -inline auto does; loop-exit nops need ,p)
-source/personal.cpp	-O2	delay 0/163
+source/personal.cpp	-O2,p -inline auto	unconfirmed
 source/pgbreed.cpp	-O2	delay 0/29
 source/pgrider.cpp	-O2	delay 0/17
 source/player.cpp	-O2	delay 0/33
