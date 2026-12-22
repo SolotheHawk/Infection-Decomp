@@ -1740,17 +1740,53 @@ void ccMenuCtrl::VibrationMenu()
 ccMenuCtrl::VibrationMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0053ed90 VibrationMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::VibrationMenuDisp()
 {
-    int i;                                   // s2
-    int n2;                                  // s1
-    int n1;                                  // v0
-    int n0;                                  // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    int n0 = 0;                 // recorded by the debug info; nothing reads it
+    int n1 = 0;                 // recorded by the debug info; nothing reads it
+    int n2;
+    int i;
+
+    ml = &menuList[menu];
+    n2 = ml->x;
+    SetSpritePos( menuWindow, 200.0f, 248.0f );
+    menuWindow->DispSquare( ml->x, ml->y, 0 );
+    menuKanji->SetClm( 16, 0, 0, 1 );
+    for ( i = 0; i < ml->y; i++ )
+    {
+        if ( ml->select == i )
+        {
+            menuWindow->DispSelectCursol( 200.0f, i * 20 + 264, n2, ml->select,
+                                          alpha, 3 );
+        }
+        if ( i == 0 )
+        {
+            if ( saveData->vibration )
+            {
+                SetSpriteColor( menuKanji, 6 );
+            }
+            else
+            {
+                SetSpriteColor( menuKanji, 7 );
+            }
+        }
+        else
+        {
+            if ( !saveData->vibration )
+            {
+                SetSpriteColor( menuKanji, 6 );
+            }
+            else
+            {
+                SetSpriteColor( menuKanji, 7 );
+            }
+        }
+        SetSpriteAlpha( menuKanji, kanjiAlpha );
+        SetSpritePos( menuKanji, 214.0f, i * 20 + 264 );
+        menuKanji->MakePacket( i, 1 );
+    }
 }
-#endif
 
 /*
 ================
@@ -1848,17 +1884,53 @@ void ccMenuCtrl::DataDrainDemoMenu()
 ccMenuCtrl::DataDrainDemoMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00540a50 DataDrainDemoMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::DataDrainDemoMenuDisp()
 {
-    int i;                                   // s2
-    int n2;                                  // s1
-    int n1;                                  // v0
-    int n0;                                  // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    int n0 = 0;                 // recorded by the debug info; nothing reads it
+    int n1 = 0;                 // recorded by the debug info; nothing reads it
+    int n2;
+    int i;
+
+    ml = &menuList[menu];
+    n2 = ml->x;
+    SetSpritePos( menuWindow, 200.0f, 248.0f );
+    menuWindow->DispSquare( ml->x, ml->y, 0 );
+    menuKanji->SetClm( 16, 0, 0, 1 );
+    for ( i = 0; i < ml->y; i++ )
+    {
+        if ( ml->select == i )
+        {
+            menuWindow->DispSelectCursol( 200.0f, i * 20 + 264, n2, ml->select,
+                                          alpha, 3 );
+        }
+        if ( i == 0 )
+        {
+            if ( saveData->drainDemo )
+            {
+                SetSpriteColor( menuKanji, 6 );
+            }
+            else
+            {
+                SetSpriteColor( menuKanji, 7 );
+            }
+        }
+        else
+        {
+            if ( !saveData->drainDemo )
+            {
+                SetSpriteColor( menuKanji, 6 );
+            }
+            else
+            {
+                SetSpriteColor( menuKanji, 7 );
+            }
+        }
+        SetSpriteAlpha( menuKanji, kanjiAlpha );
+        SetSpritePos( menuKanji, 214.0f, i * 20 + 264 );
+        menuKanji->MakePacket( i, 1 );
+    }
 }
-#endif
 
 /*
 ================
@@ -1880,17 +1952,53 @@ void ccMenuCtrl::VoiceMenu()
 ccMenuCtrl::VoiceMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00541010 VoiceMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::VoiceMenuDisp()
 {
-    int i;                                   // s2
-    int n2;                                  // s1
-    int n1;                                  // v0
-    int n0;                                  // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    int n0 = 0;                 // recorded by the debug info; nothing reads it
+    int n1 = 0;                 // recorded by the debug info; nothing reads it
+    int n2;
+    int i;
+
+    ml = &menuList[menu];
+    n2 = ml->x;
+    SetSpritePos( menuWindow, 200.0f, 248.0f );
+    menuWindow->DispSquare( ml->x, ml->y, 0 );
+    menuKanji->SetClm( 16, 0, 0, 1 );
+    for ( i = 0; i < ml->y; i++ )
+    {
+        if ( ml->select == i )
+        {
+            menuWindow->DispSelectCursol( 200.0f, i * 20 + 264, n2, ml->select,
+                                          alpha, 3 );
+        }
+        if ( i == 0 )
+        {
+            if ( saveData->voice == 1 )
+            {
+                SetSpriteColor( menuKanji, 6 );
+            }
+            else
+            {
+                SetSpriteColor( menuKanji, 7 );
+            }
+        }
+        else
+        {
+            if ( !saveData->voice )
+            {
+                SetSpriteColor( menuKanji, 6 );
+            }
+            else
+            {
+                SetSpriteColor( menuKanji, 7 );
+            }
+        }
+        SetSpriteAlpha( menuKanji, kanjiAlpha );
+        SetSpritePos( menuKanji, 214.0f, i * 20 + 264 );
+        menuKanji->MakePacket( i, 1 );
+    }
 }
-#endif
 
 /*
 ================
@@ -1912,17 +2020,53 @@ void ccMenuCtrl::StrwinMenu()
 ccMenuCtrl::StrwinMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 005415d0 StrwinMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::StrwinMenuDisp()
 {
-    int i;                                   // s2
-    int n2;                                  // s1
-    int n1;                                  // v0
-    int n0;                                  // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    int n0 = 0;                 // recorded by the debug info; nothing reads it
+    int n1 = 0;                 // recorded by the debug info; nothing reads it
+    int n2;
+    int i;
+
+    ml = &menuList[menu];
+    n2 = ml->x;
+    SetSpritePos( menuWindow, 200.0f, 248.0f );
+    menuWindow->DispSquare( ml->x, ml->y, 0 );
+    menuKanji->SetClm( 16, 0, 0, 1 );
+    for ( i = 0; i < ml->y; i++ )
+    {
+        if ( ml->select == i )
+        {
+            menuWindow->DispSelectCursol( 200.0f, i * 20 + 264, n2, ml->select,
+                                          alpha, 3 );
+        }
+        if ( i == 0 )
+        {
+            if ( saveData->strWinMode )
+            {
+                SetSpriteColor( menuKanji, 6 );
+            }
+            else
+            {
+                SetSpriteColor( menuKanji, 7 );
+            }
+        }
+        else
+        {
+            if ( !saveData->strWinMode )
+            {
+                SetSpriteColor( menuKanji, 6 );
+            }
+            else
+            {
+                SetSpriteColor( menuKanji, 7 );
+            }
+        }
+        SetSpriteAlpha( menuKanji, kanjiAlpha );
+        SetSpritePos( menuKanji, 214.0f, i * 20 + 264 );
+        menuKanji->MakePacket( i, 1 );
+    }
 }
-#endif
 
 /*
 ================
