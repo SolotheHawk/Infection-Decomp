@@ -5848,7 +5848,6 @@ void ccMenuCtrl::TimeIdolMenu()
 ccMenuCtrl::FountainMenu
 ================
 */
-#ifdef NON_MATCHING // 00548060 FountainMenu__10ccMenuCtrlFv OPEN: 5 of 240 words, register/schedule: cmndTargetFix = 0 in the select test's delay slot
 void ccMenuCtrl::FountainMenu()
 {
     int i;
@@ -5879,9 +5878,9 @@ void ccMenuCtrl::FountainMenu()
             ccEvVoiceStop();
             menuWindow->InitCursol( 1 );
             menuWindowPr->InitCursol( 1 );
-            cmndTargetFix = 0;
             if ( ml->select == 1 )
             {
+                cmndTargetFix = 0;
                 CloseMenu();
             }
             else
@@ -5901,7 +5900,6 @@ void ccMenuCtrl::FountainMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
