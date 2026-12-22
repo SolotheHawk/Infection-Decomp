@@ -77,62 +77,333 @@ void ccMenuWindow::DispSelectCursol( float x, float y, int w, int sn, int a, int
 ccMenuWindow::SetType
 ================
 */
-#ifdef NON_MATCHING // 001b8150 SetType__12ccMenuWindowFi
 void ccMenuWindow::SetType( int t )
 {
-    // TODO
+    switch ( t )
+    {
+    case 0:
+        SetSpriteSrcSize( this, 9, 16 );
+        SetSpriteDrawSize( this, 9.0f, 16.0f );
+        SetSpriteSource( this, 0, 32, 28 );
+        break;
+    case 2:
+        SetSpriteSrcSize( this, 16, 16 );
+        SetSpriteDrawSize( this, 16.0f, 16.0f );
+        SetSpriteSource( this, 0, 48, 16 );
+        break;
+    case 3:
+        SetSpriteSrcSize( this, 24, 24 );
+        SetSpriteDrawSize( this, 24.0f, 24.0f );
+        SetSpriteSource( this, 128, 64, 2 );
+        break;
+    case 1:
+    default:
+        SetSpriteSrcSize( this, 14, 16 );
+        SetSpriteDrawSize( this, 14.0f, 16.0f );
+        SetSpriteSource( this, 0, 0, 18 );
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccMenuWindow::DispLine
 ================
 */
-#ifdef NON_MATCHING // 001b8260 DispLine__12ccMenuWindowFiiPc
 void ccMenuWindow::DispLine( int cn, int len, char *str )
 {
-    int cnt;                                 // s1
-    float y;                                 // $f21
-    float x;                                 // $f20
-    int w;                                   // v0
-    char code;                               // v0
-    // TODO
+    float x;
+    float y;
+    int cnt;
+    int w;
+    char code;
+
+    x = dx;
+    y = dy;
+    switch ( cn )
+    {
+    case 0:
+        SetType( 0 );
+        dx -= 6.0f;
+        dy -= 8.0f;
+        MakePacket( 26, 1 );
+        MakePacket( 38, 1 );
+        cnt = 0;
+        if ( str )
+        {
+            for ( ;; )
+            {
+                if ( ( code = *str++ ) == 0 )
+                {
+                    break;
+                }
+                if ( code >= '0' && code <= '9' )
+                {
+                    MakePacket( code - 20, 1 );
+                }
+                else if ( code >= 'A' && code <= 'Z' )
+                {
+                    MakePacket( code - 'A', 1 );
+                }
+                else
+                {
+                    MakePacket( 38, 1 );
+                }
+                cnt++;
+            }
+        }
+        MakePacket( 38, 1 );
+        MakePacket( 27, 1 );
+        SetPos( x, y );
+        SetType( 1 );
+        break;
+    case 5:
+        SetSpriteSrcSize( this, 14, 16 );
+        SetSpriteSource( this, 176, 84, 4 );
+        SetDrawSizeInt( su, sv );
+        MakePacket( 1, 1 );
+        SetDrawSizeInt( su * (int)str, sv );
+        MakePacket( 2, 1 );
+        SetDrawSizeInt( su, sv );
+        MakePacket( 3, 1 );
+        SetPos( x, dy + sv );
+        SetDrawSizeInt( su, sv );
+        MakePacket( 4, 1 );
+        SetDrawSizeInt( su * (int)str, sv );
+        MakePacket( 5, 1 );
+        SetDrawSizeInt( su, sv );
+        MakePacket( 6, 1 );
+        SetPos( x, dy + sv );
+        SetType( 1 );
+        break;
+    case 6:
+        for ( ;; )
+        {
+            code = *str++;
+            if ( code == -1 )
+            {
+                break;
+            }
+            if ( code == 0 )
+            {
+                w = *str++;
+                dx += su * w;
+                continue;
+            }
+            if ( code >= 110 )
+            {
+                SetSpriteSource( this, 176, 68, 5 );
+                SetSpriteSrcSize( this, 14, 16 );
+            }
+            else if ( code >= 100 )
+            {
+                SetSpriteSource( this, 176, 48, 5 );
+                SetSpriteSrcSize( this, 14, 20 );
+            }
+            else
+            {
+                SetSpriteSource( this, 0, 0, 18 );
+                SetSpriteSrcSize( this, 14, 16 );
+            }
+            if ( code == 102 || code == 112 )
+            {
+                w = *str++;
+                SetDrawSizeInt( su * w, sv );
+            }
+            else if ( code == 6 )
+            {
+                w = *str++;
+                SetDrawSizeInt( su * w, sv );
+            }
+            else
+            {
+                SetDrawSizeInt( su, sv );
+            }
+            if ( code >= 110 )
+            {
+                code -= 110;
+            }
+            else if ( code >= 100 )
+            {
+                code -= 100;
+            }
+            MakePacket( code, 1 );
+        }
+        SetPos( x, y + sv );
+        SetType( 1 );
+        break;
+    case 1:
+        for ( ;; )
+        {
+            code = *str++;
+            if ( code == -1 )
+            {
+                break;
+            }
+            if ( code == 0 )
+            {
+                w = *str++;
+                dx += su * w;
+                continue;
+            }
+            if ( code == 6 )
+            {
+                w = *str++;
+                SetDrawSizeInt( su * w, sv );
+            }
+            else
+            {
+                SetDrawSizeInt( su, sv );
+            }
+            MakePacket( code, 1 );
+        }
+        SetPos( x, y + sv );
+        break;
+    case 2:
+        for ( ;; )
+        {
+            code = *str++;
+            if ( code == -1 )
+            {
+                break;
+            }
+            if ( code == 0 )
+            {
+                w = *str++;
+                dx += su * w;
+                continue;
+            }
+            if ( code == 7 )
+            {
+                w = *str++;
+                SetDrawSizeInt( su * w, sv );
+            }
+            else
+            {
+                SetDrawSizeInt( su, sv );
+            }
+            MakePacket( code, 1 );
+        }
+        SetPos( x, y + sv );
+        break;
+    case 3:
+        len = sv + ( len - 1 ) * 20;    // the column's height from here on
+        for ( ;; )
+        {
+            code = *str++;
+            if ( code == -1 )
+            {
+                break;
+            }
+            if ( code == 0 )
+            {
+                w = *str++;
+                dx += su * w;
+                continue;
+            }
+            if ( code == 1 )
+            {
+                w = *str++;
+                SetDrawSizeInt( su * w, len );
+            }
+            else
+            {
+                SetDrawSizeInt( su, len );
+            }
+            MakePacket( code, 1 );
+        }
+        dx = x;
+        dy = y + len;
+        break;
+    case 4:
+        for ( ;; )
+        {
+            code = *str++;
+            if ( code == -1 )
+            {
+                break;
+            }
+            if ( code == 0 )
+            {
+                w = *str++;
+                dx += su * w;
+                continue;
+            }
+            if ( code == 21 )
+            {
+                w = *str++;
+                SetDrawSizeInt( su * w, sv );
+            }
+            else
+            {
+                SetDrawSizeInt( su, sv );
+            }
+            MakePacket( code, 1 );
+        }
+        SetPos( x, y + sv );
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccMenuWindow::DispSquare
 ================
 */
-#ifdef NON_MATCHING // 001b8b70 DispSquare__12ccMenuWindowFiiPc
 void ccMenuWindow::DispSquare( int w, int h, char *str )
 {
-    char bc[5];                              // sp+120
-    char mc[5];                              // sp+112
-    char uc[5];                              // sp+104
-    float y;                                 // $f21
-    float x;                                 // $f20
-    // TODO
+    float x;
+    float y;
+
+    x = dx;
+    y = dy;
+    SetType( 1 );
+    char uc[5] = { 2, 6, 0, 3, -1 };
+    uc[2] = w;
+    DispLine( 1, 0, uc );
+    if ( h > 0 )
+    {
+        char mc[5] = { 8, 1, 0, 9, -1 };
+        mc[2] = w;
+        DispLine( 3, h, mc );
+    }
+    char bc[5] = { 4, 7, 0, 5, -1 };
+    bc[2] = w;
+    DispLine( 2, 0, bc );
+    if ( str )
+    {
+        SetSpritePos( this, x, y );
+        DispLine( 0, w, str );
+    }
 }
-#endif
 
 /*
 ================
 ccMenuWindow::DispSquareName
 ================
 */
-#ifdef NON_MATCHING // 001b8c90 DispSquareName__12ccMenuWindowFii
 void ccMenuWindow::DispSquareName( int w, int h )
 {
-    char bc[5];                              // sp+88
-    char mc[5];                              // sp+80
-    float y;                                 // $f21
-    float x;                                 // $f20
-    // TODO
+    float x;
+    float y;
+
+    x = dx;
+    y = dy;
+    SetType( 1 );
+    dy += 20.0f;
+    if ( h > 0 )
+    {
+        char mc[5] = { 8, 1, 0, 9, -1 };
+        mc[2] = w;
+        DispLine( 3, h + 1, mc );
+    }
+    char bc[5] = { 4, 7, 0, 5, -1 };
+    bc[2] = w;
+    DispLine( 2, 0, bc );
+    SetSpritePos( this, x, y );
+    // line type 5 takes the width where the others take the string
+    DispLine( 5, 0, (char *)w );
 }
-#endif
 
 /*
 ================
@@ -164,12 +435,28 @@ ccMenuWindow::DispSquareW2
 #ifdef NON_MATCHING // 001b9160 DispSquareW2__12ccMenuWindowFiiiPc
 void ccMenuWindow::DispSquareW2( int w0, int w1, int h, char *str )
 {
-    char bc[6];                              // sp+144
-    char mc[6];                              // sp+136
-    char uc[6];                              // sp+128
-    float y;                                 // sp+176
-    float x;                                 // sp+176
-    // TODO
+    float x;
+    float y;
+
+    x = dx;
+    y = dy;
+    DispSquare( w0 + w1 + 1, h, str );
+    SetSpritePos( this, x, y );
+    char uc[6] = { 0, 0, 10, 0, 0, -1 };
+    uc[1] = w0 + 1;
+    uc[4] = w1 + 1;
+    DispLine( 1, 0, uc );
+    if ( h > 0 )
+    {
+        char mc[6] = { 0, 0, 22, 0, 0, -1 };
+        mc[1] = w0 + 1;
+        mc[4] = w1 + 1;
+        DispLine( 3, h, mc );
+    }
+    char bc[6] = { 0, 0, 18, 0, 0, -1 };
+    bc[1] = w0 + 1;
+    bc[4] = w1 + 1;
+    DispLine( 2, 0, bc );
 }
 #endif
 
@@ -179,11 +466,16 @@ ccMenuWindow::DispSquareSB
 ================
 */
 #ifdef NON_MATCHING // 001b9360 DispSquareSB__12ccMenuWindowFiiiiiPc
-void ccMenuWindow::DispSquareSB( int w, int h, int n0, int n1, int , char *str )
+void ccMenuWindow::DispSquareSB( int w, int h, int n0, int n1, int, char *str )
 {
-    float y;                                 // sp+160
-    float x;                                 // sp+160
-    // TODO
+    float x;
+    float y;
+
+    x = dx;
+    y = dy;
+    DispSquare( w + 1, h, str );
+    SetSpritePos( this, x, y );
+    DispScrollBar( w + 1, h, n0, n1 );
 }
 #endif
 
@@ -210,9 +502,29 @@ ccMenuWindow::DispSlideBar
 #ifdef NON_MATCHING // 001b97f0 DispSlideBar__12ccMenuWindowFiii
 void ccMenuWindow::DispSlideBar( int w, int now, int m )
 {
-    float y;                                 // $f21
-    float x;                                 // $f20
-    // TODO
+    float x;
+    float y;
+
+    x = dx;
+    y = dy;
+    SetType( 1 );
+    SetSpriteDrawSizeInt( this, su, sv );
+    MakePacket( 11, 1 );
+    SetSpriteDrawSizeInt( this, su * w, sv );
+    MakePacket( 12, 1 );
+    SetSpriteDrawSizeInt( this, su, sv );
+    MakePacket( 13, 1 );
+    x += 6.0f;
+    SetSpritePos( this, x - 5.0f + ( now * ( su * w + 18 ) ) / m, y + 6.0f );
+    MakePacket( 29, 1 );
+    SetSpriteColor( this, 22 );
+    SetSpriteTexel( this, 84, 128 );
+    SetSpriteDrawSize( this, ( now * ( su * w + 18 ) ) / m, 8.0f );
+    SetSpriteSrcSize( this, 8, 8 );
+    SetSpritePos( this, x, y + 4.0f );
+    MakePacket( 0, 1 );
+    SetSpriteColor( this, 7 );
+    SetType( 1 );
 }
 #endif
 
@@ -224,10 +536,24 @@ ccMenuWindow::DispLineH
 #ifdef NON_MATCHING // 001b9a80 DispLineH__12ccMenuWindowFi
 void ccMenuWindow::DispLineH( int h )
 {
-    float len;                               // $f22
-    float y;                                 // $f21
-    float x;                                 // $f20
-    // TODO
+    float x;
+    float y;
+    float len;
+
+    x = dx;
+    y = dy;
+    SetType( 1 );
+    len = 14.0f * h;
+    SetSpriteDrawSize( this, 14.0f, 16.0f );
+    SetSpritePos( this, x, y );
+    MakePacket( 19, 1 );
+    SetSpriteDrawSize( this, len, 16.0f );
+    x += 14.0f;
+    SetSpritePos( this, x, y );
+    MakePacket( 21, 1 );
+    SetSpriteDrawSize( this, 14.0f, 16.0f );
+    SetSpritePos( this, x + len, y );
+    MakePacket( 20, 1 );
 }
 #endif
 
@@ -239,10 +565,24 @@ ccMenuWindow::DispLineV
 #ifdef NON_MATCHING // 001b9b90 DispLineV__12ccMenuWindowFi
 void ccMenuWindow::DispLineV( int v )
 {
-    float len;                               // $f22
-    float y;                                 // $f21
-    float x;                                 // $f20
-    // TODO
+    float x;
+    float y;
+    float len;
+
+    x = dx;
+    y = dy;
+    SetType( 1 );
+    len = v * 20;
+    SetSpriteDrawSize( this, 14.0f, 16.0f );
+    SetSpritePos( this, x, y );
+    MakePacket( 10, 1 );
+    SetSpriteDrawSize( this, 14.0f, len );
+    y += 16.0f;
+    SetSpritePos( this, x, y );
+    MakePacket( 22, 1 );
+    SetSpriteDrawSize( this, 14.0f, 16.0f );
+    SetSpritePos( this, x, y + len );
+    MakePacket( 18, 1 );
 }
 #endif
 
@@ -463,7 +803,6 @@ void ccNoiz::SetNoiz( int rn, int bs, int br )
 ccNoiz::Draw
 ================
 */
-#ifdef NON_MATCHING // 001bb690 Draw__6ccNoizFv
 void ccNoiz::Draw()
 {
     int col;
@@ -507,7 +846,6 @@ void ccNoiz::Draw()
     }
     ccLayer::active = saveLayer;
 }
-#endif
 
 /*
 ================

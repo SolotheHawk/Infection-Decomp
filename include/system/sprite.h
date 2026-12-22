@@ -36,6 +36,18 @@ public:
     // invented name: the packet's free end, the packet allocated in the layer's work memory on first use; 0
     // when there is none (retail inlines it in MakePacketStr and ccMask::SendPacketS)
     ccDma *GetPacket();
+    // invented names: the drawn size from ints and the place (ccMenuWindow's line drawing; retail takes no
+    // address of the members there, which the pointer forms below do)
+    void SetDrawSizeInt( int w, int h )
+    {
+        sx = w;
+        sy = h;
+    }
+    void SetPos( float x, float y )
+    {
+        dx = x;
+        dy = y;
+    }
 
     int flipFlag;                                // 0x00
     int ctrl;                                    // 0x04
