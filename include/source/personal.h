@@ -248,6 +248,9 @@ public:
     // invented name: inline accessor (ChatMessageSender loads the body before
     // the chat window it hands it to)
     ccChar *GetBody() { return bodyPtr; }
+    // invented name: inline accessor for a point of the navigation route
+    // (ActInTown forms the index before it is added to the object)
+    unsigned char GetRoutePoint( int n ) { return navi.route[n]; }
     // invented name: retail's inline arms-range test (ccFellow::CheckNote);
     // a distance of -1 means "use the stored target distance"
     unsigned char InArmsRange( float dist )

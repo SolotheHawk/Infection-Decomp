@@ -1230,17 +1230,551 @@ ccAI::ActInTown
 #ifdef NON_MATCHING // 0057f660 ActInTown__4ccAIFv
 int ccAI::ActInTown()
 {
-    int n;                                   // a0
-    ccDummyPosChunk *dp;                     // v0
-    int i;                                   // v0
-    // int n;                                   // v0 (listed again: an inner block's local of the same name)
-    float dt;                                // $f20
-    float dd;                                // sp+128
-    float tp[4];                             // sp+112
-    float mp[4];                             // sp+96
-    ccSpcChar *leaderPtr;                    // s1
-    ccSpcChar *bp;                           // s0
-    // TODO
+    int n;
+    ccDummyPosChunk *dp;
+    int i;
+    float dt;
+    float dd = 0.0f; // the debug info records it; nothing reads it
+    float mp[4];
+    float tp[4];
+    ccSpcChar *bp;
+    ccSpcChar *leaderPtr;
+
+    bp = (ccSpcChar *)bodyPtr;
+    sceVu0CopyVector( mp, bp->pos );
+    leaderPtr = (ccSpcChar *)getPartyMenberChar( 0 );
+    if ( bp->recallFlag && bp->partyFlag < 0 && bp->actNum != 12 && bp->actNum != 13 && bp->actNum != 14 )
+    {
+        bp->recallFlag = 0;
+        bp->partyFlag = 1;
+        actTypeOld = actType;
+        actType = 3;
+        actCnt = 0;
+        navi.finishFlag = 1;
+    }
+    if ( bp->partyFlag == -1 && bp->actNum != 12 && bp->actNum != 13 && bp->actNum != 14 )
+    {
+        bp->partyFlag = -2;
+        actTime = 0;
+        actTypeOld = actType;
+        actType = 2;
+        actCnt = 0;
+        navi.finishFlag = 1;
+        chatCmd = -1;
+        chatCmdFlag = 0;
+        if ( ccSpcRegistryNum() == 5 )
+        {
+            bp->moveFlag = 0;
+            bp->runFlag = 0;
+            actTypeOld = actType;
+            actType = 1;
+            actCnt = 0;
+            actTime = ( rand() >> 3 ) % 10 * 4 + 30;
+            ChatMessage( byebyeMessages[MessageIndex()], 0, 0, 0 );
+        }
+    }
+    if ( chatCmdFlag > 0 )
+    {
+        switch ( chatCmd )
+        {
+        case 9:
+            if ( actType != 3 && actType != 94 && actType != 97 )
+            {
+                navi.finishFlag = 1;
+                actType = 3;
+                ChangeMode( 1, 0 );
+            }
+            break;
+        case 12:
+            if ( actType )
+            {
+                navi.finishFlag = 1;
+                actType = 0;
+                ChangeMode( 1, 0 );
+            }
+            chatCmd = -1;
+            chatCmdFlag = 0;
+            break;
+        }
+    }
+    switch ( mode )
+    {
+    case 1:
+        switch ( actType )
+        {
+        case 0:
+            bp->moveFlag = 0;
+            bp->runFlag = 0;
+            actTime = ( rand() >> 3 ) % 10 * 30 + 30;
+            actTypeOld = actType;
+            actType = 99;
+            actCnt = 0;
+            break;
+        case 1:
+            if ( --actTime <= 0 )
+            {
+                bp->TransferOut();
+                actTypeOld = actType;
+                actType = 98;
+                actCnt = 0;
+            }
+            break;
+        case 2:
+            if ( navi.finishFlag )
+            {
+                TownNavigator( tp, mp, 1 );
+            }
+            if ( MoveP2P( mp, naviMapPtr[navi.route[navi.landmark]].pos, 1 ) < 50.0f )
+            {
+                navi.landmark++;
+                if ( navi.step <= navi.landmark )
+                {
+                    navi.finishFlag = 1;
+                    bp->moveFlag = 0;
+                    bp->runFlag = 0;
+                    actTypeOld = actType;
+                    actType = 1;
+                    actCnt = 0;
+                    actTime = ( rand() >> 3 ) % 10 * 4 + 30;
+                    ChatMessage( byebyeMessages[MessageIndex()], 0, 0, 0 );
+                }
+            }
+            if ( noMoveCnt > 200 )
+            {
+                noMoveCnt = 0;
+                navi.finishFlag = 1;
+            }
+            break;
+        case 3:
+            if ( ccCheckTarget( leaderPtr ) == 0 )
+            {
+                navi.finishFlag = 1;
+                actType = 0;
+            }
+            else if ( ( (ccSpcChar *)bodyPtr )->partyFlag != 1 )
+            {
+                navi.finishFlag = 1;
+                actType = 0;
+            }
+            else
+            {
+                if ( DistanceToTarget( leaderPtr ) <= 200.0f )
+                {
+                    navi.finishFlag = 1;
+                    lastMarker = navi.name;
+                    sceVu0CopyVector( tp, leaderPtr->pos );
+                    SetTargetPosDirc( tp );
+                    if ( leaderPtr->stopFlag )
+                    {
+                        bp->moveFlag = 0;
+                        bp->runFlag = 0;
+                    }
+                    actTime = 0;
+                    actTypeOld = actType;
+                    actType = 94;
+                    actCnt = 0;
+                    followSW = 1;
+                    if ( inviteFlag )
+                    {
+                        ChatMessageReencounter();
+                        inviteFlag = 0;
+                    }
+                }
+                else
+                {
+                    if ( navi.finishFlag )
+                    {
+                        sceVu0CopyVector( tp, leaderPtr->pos );
+                        TownNavigatorPos( mp, tp );
+                    }
+                    else
+                    {
+                        navi.GetDestination( tp );
+                        if ( MoveP2P( mp, tp, 1 ) < 150.0f )
+                        {
+                            if ( !navi.finishFlag )
+                            {
+                                navi.landmark++;
+                            }
+                            if ( navi.step <= navi.landmark )
+                            {
+                                navi.finishFlag = 1;
+                                lastMarker = navi.name;
+                                sceVu0CopyVector( tp, leaderPtr->pos );
+                                if ( GetRoutePoint( navi.step - 1 ) == ccNaviSearchNearLandmark( tp ) )
+                                {
+                                    if ( !( DistanceToTarget( leaderPtr ) <= 200.0f ) )
+                                    {
+                                        actTime = 0;
+                                        actTypeOld = actType;
+                                        actType = 94;
+                                        actCnt = 0;
+                                        followSW = 1;
+                                        if ( inviteFlag )
+                                        {
+                                            ChatMessageReencounter();
+                                            inviteFlag = 0;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    sceVu0CopyVector( tp, leaderPtr->pos );
+                                    TownNavigatorPos( mp, tp );
+                                }
+                            }
+                        }
+                    }
+                    if ( noMoveCnt > 200 )
+                    {
+                        navi.finishFlag = 1;
+                        noMoveCnt = 0;
+                    }
+                    navi.DispNaviRoute( bp->SpcListNum );
+                }
+            }
+            break;
+        case 4:
+            ccNaviGetLandmarkPos( tp, actDummy );
+            if ( MoveP2P( mp, tp, 1 ) < 50.0f )
+            {
+                bp->moveFlag = 0;
+                bp->runFlag = 0;
+                actTime = ( rand() >> 3 ) % 10 * 30 + 30;
+                actTypeOld = actType;
+                actType = 99;
+                actCnt = 0;
+            }
+            if ( noMoveCnt > 200 )
+            {
+                noMoveCnt = 0;
+                actDummy = ccNaviSearchNearLandmarkN( mp, 3 );
+            }
+            break;
+        case 5:
+            if ( navi.finishFlag )
+            {
+                noMoveCnt = 0;
+                TownNavigator( tp, mp, 2 );
+                if ( lastMarker != 2 )
+                {
+                    ChatMessage( gotoWeaponShopMessages[MessageIndex()], 0, 0, 0 );
+                }
+            }
+            goto walk;
+        case 6:
+            if ( navi.finishFlag )
+            {
+                noMoveCnt = 0;
+                TownNavigator( tp, mp, 3 );
+                if ( lastMarker != 3 )
+                {
+                    ChatMessage( gotoMagicShopMessages[MessageIndex()], 0, 0, 0 );
+                }
+            }
+            goto walk;
+        case 7:
+            if ( navi.finishFlag )
+            {
+                noMoveCnt = 0;
+                TownNavigator( tp, mp, 6 );
+                if ( lastMarker != 6 )
+                {
+                    ChatMessage( gotoRecordShopMessages[MessageIndex()], 0, 0, 0 );
+                }
+            }
+            goto walk;
+        case 8:
+            if ( navi.finishFlag )
+            {
+                noMoveCnt = 0;
+                TownNavigator( tp, mp, 4 );
+                if ( lastMarker != 4 )
+                {
+                    ChatMessage( gotoGoodsShopMessages[MessageIndex()], 0, 0, 0 );
+                }
+            }
+            goto walk;
+        case 9:
+            if ( navi.finishFlag )
+            {
+                noMoveCnt = 0;
+                TownNavigator( tp, mp, 5 );
+                if ( lastMarker != 5 )
+                {
+                    ChatMessage( gotoFairyShopMessages[MessageIndex()], 0, 0, 0 );
+                }
+            }
+            goto walk;
+        case 10:
+            if ( navi.finishFlag )
+            {
+                int n = ( rand() >> 3 ) % ( landMarkNum - 1 ) + 1;
+
+                ccNaviGetLandmarkPos( tp, n );
+                navi.RouteSearchByMap( mp, tp );
+                ChatMessage( gotoEtcMessages[MessageIndex()], 0, 0, 0 );
+                noMoveCnt = 0;
+            }
+            goto walk;
+        case 11:
+            if ( --actTime <= 0 )
+            {
+                actTime = 10;
+                actTypeOld = actType;
+                actType = 99;
+                actCnt = 0;
+            }
+            break;
+        case 12:
+            ccNaviGetLandmarkPos( tp, actDummy );
+            if ( MoveP2P( mp, tp, 1 ) < 50.0f )
+            {
+                bp->moveFlag = 0;
+                bp->runFlag = 0;
+                actTime = ( rand() >> 3 ) % 10 * 30 + 30;
+                actTypeOld = actType;
+                actType = 99;
+                actCnt = 0;
+            }
+            if ( noMoveCnt > 200 )
+            {
+                noMoveCnt = 0;
+                actDummy = ccNaviSearchNearLandmarkN( mp, 3 );
+            }
+            break;
+        case 20:
+        walk:
+            navi.GetDestination( tp );
+            if ( MoveP2P( mp, tp, 1 ) < 2.0f * ( (ccSpcParam *)bodyPtr->personality )->velocity )
+            {
+                if ( !navi.finishFlag )
+                {
+                    navi.landmark++;
+                }
+                if ( navi.step <= navi.landmark )
+                {
+                    navi.finishFlag = 1;
+                    lastMarker = navi.name;
+                    i = navi.name;
+                    if ( i )
+                    {
+                        dp = (ccDummyPosChunk *)worldman->roottown->ccs->GetChunk( naviPointNameTable[i] );
+                        SetTargetPosDirc( dp->pos );
+                    }
+                    bp->moveFlag = 0;
+                    bp->runFlag = 0;
+                    actTime = ( rand() >> 3 ) % 15 * 30 + 100;
+                    actTypeOld = actType;
+                    actType = 11;
+                    actCnt = 0;
+                }
+            }
+            navi.DispNaviRoute( bp->SpcListNum );
+            if ( noMoveCnt > 200 )
+            {
+                navi.finishFlag = 1;
+                noMoveCnt = 0;
+                actTypeOld = actType;
+                actType = 12;
+                actCnt = 0;
+                actDummy = ccNaviSearchNearLandmark( mp );
+            }
+            break;
+        case 94:
+            if ( ccCheckTarget( leaderPtr ) == 0 )
+            {
+                navi.finishFlag = 1;
+                actType = 0;
+            }
+            else if ( ( (ccSpcChar *)bodyPtr )->partyFlag != 1 )
+            {
+                navi.finishFlag = 1;
+                actType = 0;
+            }
+            else
+            {
+                FollowTargetTown( leaderPtr );
+                if ( DistanceToTarget( leaderPtr ) < 150.0f )
+                {
+                    if ( leaderPtr->stopFlag )
+                    {
+                        bp->moveFlag = 0;
+                        bp->runFlag = 0;
+                    }
+                    followSW = 0;
+                    navi.finishFlag = 1;
+                    noMoveCnt = 0;
+                    actTime = 0;
+                    actTypeOld = actType;
+                    actType = 97;
+                    actCnt = 0;
+                }
+                if ( noMoveCnt > 200 && !( DistanceToTarget( leaderPtr ) <= 500.0f ) )
+                {
+                    followSW = 0;
+                    navi.finishFlag = 1;
+                    noMoveCnt = 0;
+                    actTypeOld = actType;
+                    actType = 3;
+                    actCnt = 0;
+                }
+            }
+            break;
+        case 95:
+            bp->moveFlag = 0;
+            bp->runFlag = 0;
+            actTime = 100;
+            actTypeOld = actType;
+            actType = 96;
+            actCnt = 0;
+            break;
+        case 96:
+            if ( bp->actNum != 13 || --actTime <= 0 )
+            {
+                if ( distPl < 280.0f )
+                {
+                    actTypeOld = actType;
+                    actCnt = 0;
+                    if ( inviteFlag && bp->CheckAction( 1 ) )
+                    {
+                        ChatMessageReencounter();
+                        inviteFlag = 0;
+                        actTime = 0;
+                        actType = 94;
+                        followSW = 1;
+                    }
+                    else
+                    {
+                        actTime = 100;
+                        actType = 99;
+                        followSW = 0;
+                    }
+                }
+                else if ( inviteFlag )
+                {
+                    actTime = 0;
+                    actTypeOld = actType;
+                    actType = 3;
+                    actCnt = 0;
+                }
+                else
+                {
+                    actTime = 10;
+                    actTypeOld = actType;
+                    actType = 99;
+                    followSW = 0;
+                    actCnt = 0;
+                }
+            }
+            break;
+        case 97:
+            if ( ccCheckTarget( getPartyMenberChar( 0 ) ) == 0 )
+            {
+                navi.finishFlag = 1;
+                actType = 0;
+            }
+            else if ( ( (ccSpcChar *)bodyPtr )->partyFlag != 1 )
+            {
+                navi.finishFlag = 1;
+                actType = 0;
+            }
+            else
+            {
+                FollowPlayer();
+                if ( noMoveCnt > 200 && !( distPl <= 500.0f ) )
+                {
+                    followSW = 0;
+                    navi.finishFlag = 1;
+                    noMoveCnt = 0;
+                    actTypeOld = actType;
+                    actType = 3;
+                    actCnt = 0;
+                }
+            }
+            break;
+        case 98:
+            break;
+        case 99:
+            if ( --actTime <= 0 )
+            {
+                n = ( rand() >> 3 ) % 6 + 5;
+                if ( bodyPtr->base->id == 1 && n == 7 )
+                {
+                    actTime = 1;
+                }
+                else if ( actTypeOld == n )
+                {
+                    actTime = 1;
+                }
+                else
+                {
+                    actTime = 0;
+                    actTypeOld = actType;
+                    actType = n;
+                    actCnt = 0;
+                }
+            }
+            break;
+        case 100:
+            if ( bp->actNum == 2 )
+            {
+                actTime = 0;
+                actTypeOld = actType;
+                actType = 0;
+                actCnt = 0;
+            }
+            break;
+        case 101:
+            if ( actTypeOld == 97 || --actTime <= 0 )
+            {
+                actTime = 0;
+                actType = actTypeOld;
+                actCnt = 0;
+            }
+            break;
+        }
+        actCnt++;
+        sceVu0CopyVector( tp, bodyPtr->pos );
+        if ( ( (ccSpcChar *)bodyPtr )->moveFlag && !(int)( tp[0] - posOld[0] ) && !(int)( tp[1] - posOld[1] ) &&
+             noMoveCnt < 32767 )
+        {
+            noMoveCnt++;
+        }
+        sceVu0CopyVector( posOld, bodyPtr->pos );
+        break;
+    case 5:
+        dt = DistanceToTarget( getPartyMenberChar( 0 ) );
+        if ( !followSW && dt < 150.0f )
+        {
+            followSW = 1;
+        }
+        if ( followSW )
+        {
+            LeavePlayer();
+            if ( !( dt < 170.0f ) && ( (ccSpcChar *)bodyPtr )->CheckAction( 2 ) )
+            {
+                sceVu0CopyVector( mp, bodyPtr->dirc );
+                mp[2] = DEG2RAD( RAD2DEG( mp[2] ) + 0x8000 );
+                sceVu0CopyVector( bodyPtr->dirc, mp );
+                ( (ccSpcChar *)bodyPtr )->moveFlag = 0;
+                ( (ccSpcChar *)bodyPtr )->runFlag = 0;
+                followSW = 0;
+            }
+        }
+        else if ( !( dt <= 260.0f ) )
+        {
+            if ( bp->CheckAction( 0 ) )
+            {
+                bp->targetChar = 0;
+            }
+            targetPtr = 0;
+            targetFlag = 0;
+            ChangeMode( 1, 0 );
+        }
+        break;
+    }
+    return 0;
 }
 #endif
 
