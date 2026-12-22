@@ -1615,4 +1615,13 @@ static inline void ccSetObjFogSw( ccObj *obj, int sw )
     obj->fogSW = sw;
 }
 
+// invented name: another texture for an object that has a model
+static inline void ChangeObjTex( ccObj *obj, ccTexChunk *texChunk )
+{
+    if ( obj->model )
+    {
+        obj->model->ChangeTex( texChunk, (ccTexChunk *)0 );
+    }
+}
+
 #endif // LIBCC3D_H

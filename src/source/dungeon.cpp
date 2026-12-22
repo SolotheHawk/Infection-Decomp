@@ -3754,15 +3754,6 @@ static inline void SetCoordMatrix( ccCoord *coord, float (*mat)[4] )
     coord->matCalcSW = 1;
 }
 
-// invented name: gives an object's model another texture
-static inline void ChangeObjTex( ccObj *obj, ccTexChunk *texChunk )
-{
-    if ( obj->model )
-    {
-        obj->model->ChangeTex( texChunk, (ccTexChunk *)0 );
-    }
-}
-
 /*
 ================
 DUNGEON::SetWater

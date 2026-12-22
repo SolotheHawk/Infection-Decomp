@@ -808,15 +808,6 @@ void WORLD::SetRainEffect()
     }
 }
 
-// invented name: gives an object's model another texture
-static inline void ChangeObjTex( ccObj *obj, ccTexChunk *texChunk )
-{
-    if ( obj->model )
-    {
-        obj->model->ChangeTex( texChunk, (ccTexChunk *)0 );
-    }
-}
-
 // invented name: colours a field model's vertices from the light, through a
 // throwaway clump
 static inline void SetClumpColor( ccStream *ccs, char *name, float *ambient,
