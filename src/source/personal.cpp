@@ -5367,10 +5367,10 @@ ccAI::CheckHealSkillOtherSPC
 #ifdef NON_MATCHING // 005957b0 CheckHealSkillOtherSPC__4ccAIFi
 ccChar *ccAI::CheckHealSkillOtherSPC( int hp )
 {
-    int myID;
-    int i;
-    ccCondition *cd;
     ccSpcChar *tp;
+    ccCondition *cd;
+    int i;
+    int myID;
 
     checkHealSkillOtherSPCFlag = -1;
     if ( getPartyMenberNum() < 3 )
@@ -5456,37 +5456,37 @@ ccAI::CheckSolution
 #ifdef NON_MATCHING // 005959c0 CheckSolution__4ccAIFiP6ccChar
 int ccAI::CheckSolution( int n, ccChar *tp )
 {
-    int c;
-    int nm2;
     int nm;
+    int nm2;
+    int c;
 
-    nm = tp ? ( (ccSpcChar *)tp )->CheckSysMsgID() : 0;
+    c = tp ? ( (ccSpcChar *)tp )->CheckSysMsgID() : 0;
     switch ( n & 0xffff0000 )
     {
     case 0x20000:
     case 0x80000:
-        n = nm | 0x20000;
-        nm2 = nm | 0x80000;
+        nm = c | 0x20000;
+        nm2 = c | 0x80000;
         break;
     case 0x30000:
     case 0x90000:
-        n = nm | 0x30000;
-        nm2 = nm | 0x90000;
+        nm = c | 0x30000;
+        nm2 = c | 0x90000;
         break;
     case 0x40000:
     case 0xa0000:
-        n = nm | 0x40000;
-        nm2 = nm | 0xa0000;
+        nm = c | 0x40000;
+        nm2 = c | 0xa0000;
         break;
     case 0x50000:
     case 0xb0000:
-        n = nm | 0x50000;
-        nm2 = nm | 0xb0000;
+        nm = c | 0x50000;
+        nm2 = c | 0xb0000;
         break;
     default:
         return 0;
     }
-    if ( ccAISys->SearchHistoryMessage( n, 90 ) || ccAISys->GetMessageByName( n ) ||
+    if ( ccAISys->SearchHistoryMessage( nm, 90 ) || ccAISys->GetMessageByName( nm ) ||
          ccAISys->SearchHistoryMessage( nm2, 180 ) || ccAISys->GetMessageByName( nm2 ) )
     {
         return 1;
