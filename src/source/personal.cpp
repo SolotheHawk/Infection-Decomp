@@ -1649,19 +1649,19 @@ ccAI::CheckItemList2
 #ifdef NON_MATCHING // 00588560 CheckItemList2__4ccAIFi
 int ccAI::CheckItemList2( int itype )
 {
+    int i;
+    int sid;
+    int m;
+    int result;
     ccSkillParam *sp;
     ccItemParam *ip;
     ccItemList *il;
-    int result;
-    int sid;
-    int m;
-    int i;
 
     il = saveData->GetItemList( bodyPtr->base->id );
     result = 0;
     for ( i = 0; i < 40; i++ )
     {
-        if ( IsUsableItemCode( il[i].category << 16 ) && il[i].id != -1 && il[i].num )
+        if ( IsUsableItemCode( il[i].category << 16 ) && il[i].id != -1 )
         {
             m = ( il[i].category << 16 ) | il[i].id;
             ip = ccGetItemParam( m );
