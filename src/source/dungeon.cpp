@@ -4,6 +4,9 @@
 #include "source/evmng.h"
 #include "source/entctrl.h"
 #include "source/world_man.h"
+#include <string.h>
+#include "source/sdmng.h"
+#include "source/effect.h"
 #include "source/camera.h"
 #include "source/mcard.h"
 #include "system/sysdrawenv.h"
@@ -15,13 +18,42 @@
 DUNGEON::GetBanRoom
 ================
 */
-#ifdef NON_MATCHING // 005b61e0 GetBanRoom__7DUNGEONFP16BLOCKOBJECT_INFO
 void DUNGEON::GetBanRoom( BLOCKOBJECT_INFO *info )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    if ( !edit )
+    {
+        info->lvl = -1;
+        return;
+    }
+    for ( i = 0; i < edit->roomnum; i++ )
+    {
+        info->lvl = edit->roomname[i].floor;
+        info->roomNum = edit->roomname[i].index;
+        if ( saveData->CheckAreaBan( game->GetField(), game->GetDungeon(), info->lvl, info->roomNum ) )
+        {
+            if ( edit->roomname[i].next0 != 20 )
+            {
+                info->prevRoom = edit->roomname[i].next0;
+            }
+            if ( edit->roomname[i].next1 != 20 )
+            {
+                info->prevRoom = edit->roomname[i].next1;
+            }
+            if ( edit->roomname[i].next2 != 20 )
+            {
+                info->prevRoom = edit->roomname[i].next2;
+            }
+            if ( edit->roomname[i].next3 != 20 )
+            {
+                info->prevRoom = edit->roomname[i].next3;
+            }
+            return;
+        }
+    }
+    info->lvl = -1;
 }
-#endif
 
 /*
 ================
@@ -370,14 +402,68 @@ void DUNGEON::EntryBreakObjectMain( char *name, int gimID )
 DUNGEON::EntryBreakObject
 ================
 */
-#ifdef NON_MATCHING // 005bff10 EntryBreakObject__7DUNGEONFv
 void DUNGEON::EntryBreakObject()
 {
-    ROOMDATA *roomdata;                      // t1
-    int i;                                   // t0
-    // TODO
+    int i;
+    ROOMDATA *roomdata;
+    int gimID[4];
+
+    if ( type == 8 || type == 9 )
+    {
+        return;
+    }
+    if ( game->field == 14 )
+    {
+        return;
+    }
+    if ( edit )
+    {
+        roomdata = edit->roomname;
+        for ( i = 0; i < edit->roomnum; i++ )
+        {
+            if ( roomdata[i].eventFlag && level == roomdata[i].floor && game->GetBlock() == roomdata[i].index )
+            {
+                return;
+            }
+        }
+    }
+    switch ( type )
+    {
+    case 0:
+    case 4:
+        gimID[0] = 8;
+        gimID[1] = 10;
+        gimID[2] = 7;
+        gimID[3] = 12;
+        break;
+    case 1:
+    case 5:
+        gimID[0] = 8;
+        gimID[1] = 9;
+        gimID[2] = 7;
+        gimID[3] = 12;
+        break;
+    case 2:
+    case 6:
+        gimID[0] = 10;
+        gimID[1] = 9;
+        gimID[2] = 11;
+        gimID[3] = 12;
+        break;
+    case 3:
+    case 7:
+        gimID[0] = 13;
+        gimID[1] = 14;
+        gimID[2] = 11;
+        gimID[3] = 12;
+        break;
+    }
+    EntryBreakObjectMain( "OBJ_0pr2*", 0 );
+    EntryBreakObjectMain( "OBJ_0pr4*", gimID[0] );
+    EntryBreakObjectMain( "OBJ_0pr5*", gimID[1] );
+    EntryBreakObjectMain( "OBJ_0pr6*", gimID[2] );
+    EntryBreakObjectMain( "OBJ_0pr7*", gimID[3] );
 }
-#endif
 
 /*
 ================
@@ -477,20 +563,55 @@ void DUNGEON::SetClutList( char *add )
 DUNGEON::ChangeClut
 ================
 */
-#ifdef NON_MATCHING // 005c17b0 ChangeClut__7DUNGEONFP5ccEffPc
 void DUNGEON::ChangeClut( ccEff *eff, char *add )
 {
-    char clutname[128];                      // sp+128
-    char * clutlist1[1];                     // sp+268
-    char * clutlist0[1];                     // sp+264
-    char *clutlist;                          // s4
-    ccClutChunk *clutB;                      // v0
-    ccClutChunk *clutA;                      // v0
-    int num;                                 // s6
-    int i;                                   // s3
-    // TODO
+    int i;
+    int num;
+    char *clutlist;
+    ccClutChunk *clutA;
+    ccClutChunk *clutB;
+    char clutname[128];
+
+    if ( type == 8 || type == 9 )
+    {
+        return;
+    }
+    char *clutlist0[1] = { "CLT_sd100o11" };
+    char *clutlist1[1] = { "CLT_sd200o19" };
+    switch ( type )
+    {
+    case 0:
+        clutlist = clutlist0[0];
+        num = 1;
+        break;
+    case 1:
+        clutlist = clutlist1[0];
+        num = 1;
+        break;
+    default:
+        return;
+    }
+    for ( i = 0; i < num; i++ )
+    {
+        switch ( type )
+        {
+        case 0:
+        case 4:
+            clutlist = clutlist0[i];
+            break;
+        case 1:
+        case 5:
+            clutlist = clutlist1[i];
+            break;
+        }
+        strcpy( clutname, clutlist );
+        strcat( clutname, add );
+        clutA = (ccClutChunk *)ccs->GetChunkAdrsF( clutlist, 0 );
+        clutB = (ccClutChunk *)ccs->GetChunkAdrsF( clutname, 0 );
+        eff->ChangeClut( clutB, clutA );
+        clutlist++;
+    }
 }
-#endif
 
 /*
 ================
