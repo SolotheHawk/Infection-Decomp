@@ -5,6 +5,7 @@
 #include "system/system.h"
 #include "system/sysframe.h"
 #include "system/sysview.h"
+#include "system/libcc3d.h"
 #include "system/sysmemi.h"
 #include "sdk/libvu0.h"
 
@@ -1117,17 +1118,84 @@ void *ccMakePacketDrawBuffTrans( unsigned int tbp0, unsigned int tbw, unsigned i
     return pk;
 }
 
+// invented name, as sprite.cpp's: a texture's TEX0 with the CLUT's taken from its index, or def while the index
+// has no chunk
+static inline unsigned long ccGetTexClutTex0( ccTexChunk *tc, unsigned long def )
+{
+    return ( ccIndexChunk( tc->clutIndex )
+                 ? *(unsigned long *)&tc->tex0 | *(unsigned long *)&( (ccClutChunk *)ccIndexChunk( tc->clutIndex ) )->tex0
+                 : *(unsigned long *)&tc->tex0 )
+        | def;
+}
+
+// invented name: a buffer transfer's drawing colour and its sprite's two corners, over the view's window
+static inline void ccSetBuffTransUV( BuffTransGif0 *gif0, ccView *view )
+{
+    int wpos[4];
+
+    ccViewWindowPos( view, wpos );
+    *(unsigned long *)&gif0->rgbaq = 0x3f80000080808080UL;
+    gif0->rgbaqa = 1;
+    *(unsigned long *)&gif0->uv0 = SCE_GS_SET_UV( wpos[0], wpos[1] );
+    gif0->uv0a = 3;
+    *(unsigned long *)&gif0->xyz0 = 0;
+    gif0->xyz0a = 0xd;
+    *(unsigned long *)&gif0->uv1 = SCE_GS_SET_UV( wpos[2], wpos[3] );
+    gif0->uv1a = 3;
+}
+
 /*
 ================
 ccLayer::MakePacketDrawBuffTrans
 ================
 */
-#ifdef NON_MATCHING // 00108e30 MakePacketDrawBuffTrans__7ccLayerFP10ccTexChunk
 void ccLayer::MakePacketDrawBuffTrans( ccTexChunk *texChunk )
 {
-    sceGsTex0 tex0;                          // sp+136
-    BuffTransPacket *pk;                     // v0
-    // TODO
+    sceGsTex0 tex0;
+    BuffTransPacket *pk;
+
+    pk = (BuffTransPacket *)ccDrawPacket::GetCheckWork( sizeof( BuffTransPacket ), packetCtrl.useGrp->grpRoot,
+                                                        ccDrawPacket::checkSize );
+    if ( pk )
+    {
+        _sceDmaTag *tag = ccSetCntTag( &pk->d0.nextTag, 16 );
+
+        packetCtrl.AddPacketFront( &pk->d0.nextTag, tag );
+        _sceDmaTag *tail = ccSetFuncTag( &pk->df, (unsigned int)iFuncDrawBuffTrans, pk );
+
+        packetCtrl.AddPacketFront( &pk->df.dmaTag, tail );
+        pk->d0.nextTag.p[0] = 0;
+        pk->d0.nextTag.p[1] = 0;
+        pk->d0.vif0Tag[0] = 0;
+        pk->d0.vif0Tag[1] = 0;
+        pk->d0.vif0Tag[2] = 0x13000000;
+        pk->d0.vif0Tag[3] = 0x5100000f;
+        ( (unsigned long *)&pk->d0.vif0.gif0Tag )[1] = 0xeeeeeeeeeeeeeeeeUL;
+        ( (unsigned long *)&pk->d0.vif0.gif0Tag )[0] = SCE_GIF_SET_TAG( 1, 1, 1, SCE_GS_SET_PRIM( 6, 0, 1, 0, 0, 0,
+                                                                                                  1, 1, 0 ), 0, 14 );
+        *(unsigned long *)&tex0 = ccGetTexClutTex0( texChunk, 0 );
+        *(unsigned long *)&pk->d0.vif0.gif0.frame = SCE_GS_SET_FRAME( tex0.TBP0 / 32, tex0.TBW, tex0.PSM, 0 );
+        pk->d0.vif0.gif0.framea = 0x4d;
+        *(unsigned long *)&pk->d0.vif0.gif0.scissor = SCE_GS_SET_SCISSOR( 0, texChunk->w - 1, 0, texChunk->h - 1 );
+        pk->d0.vif0.gif0.scissora = 0x41;
+        *(unsigned long *)&pk->d0.vif0.gif0.xyoffset = 0;
+        pk->d0.vif0.gif0.xyoffseta = 0x19;
+        *(unsigned long *)&pk->d0.vif0.gif0.test = 0x30000;
+        pk->d0.vif0.gif0.testa = 0x48;
+        *(unsigned long *)&pk->d0.vif0.gif0.zbuf = ccSys->zbuf_1 | (unsigned long)1 << 32;
+        pk->d0.vif0.gif0.zbufa = 0x4f;
+        *(unsigned long *)&pk->d0.vif0.gif0.tex0 = SCE_GS_SET_TEX0( ccGetFrameBuffAdrs( 0 ), 8, ccSys->fbuffType,
+                                                                    9, 9, 0, 0, 0, 0, 0, 0, 0 );
+        pk->d0.vif0.gif0.tex0a = 7;
+        *(unsigned long *)&pk->d0.vif0.gif0.tex1 = 0;
+        pk->d0.vif0.gif0.tex1a = 0x15;
+        *(unsigned long *)&pk->d0.vif0.gif0.clamp = 5;
+        pk->d0.vif0.gif0.clampa = 9;
+        *(unsigned long *)&pk->d0.vif0.gif0.texflush = 0;
+        pk->d0.vif0.gif0.texflusha = 0x3f;
+        ccSetBuffTransUV( &pk->d0.vif0.gif0, view );
+        *(unsigned long *)&pk->d0.vif0.gif0.xyz1 = SCE_GS_SET_XYZ( texChunk->w << 4, texChunk->h << 4, 0 );
+        pk->d0.vif0.gif0.xyz1a = 5;
+    }
 }
-#endif
 
