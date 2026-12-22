@@ -1620,20 +1620,113 @@ int ccAI::CheckItemList( int itemID )
 
 /*
 ================
+IsUsableItemCode
+================
+*/
+// invented name: whether an item code's category is one of the six the party
+// can use (retail builds the code's upper half before it tests it)
+static inline int IsUsableItemCode( int code )
+{
+    switch ( code >> 16 )
+    {
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+/*
+================
 ccAI::CheckItemList2
 ================
 */
 #ifdef NON_MATCHING // 00588560 CheckItemList2__4ccAIFi
 int ccAI::CheckItemList2( int itype )
 {
-    ccSkillParam *sp;                        // v0
-    ccItemParam *ip;                         // v0
-    ccItemList *il;                          // v0
-    int result;                              // s2
-    int sid;                                 // s1
-    int m;                                   // v0
-    int i;                                   // s0
-    // TODO
+    ccSkillParam *sp;
+    ccItemParam *ip;
+    ccItemList *il;
+    int result;
+    int sid;
+    int m;
+    int i;
+
+    il = saveData->GetItemList( bodyPtr->base->id );
+    result = 0;
+    for ( i = 0; i < 40; i++ )
+    {
+        m = il[i].category << 16;
+        if ( IsUsableItemCode( m ) && il[i].id != -1 && il[i].num )
+        {
+            ip = ccGetItemParam( m | il[i].id );
+            sid = ip->skillID;
+            sp = sid != -1 ? ccGetSkillParam( sid ) : 0;
+            switch ( itype )
+            {
+            case 0:
+                if ( sid == 180 )
+                {
+                    result++;
+                }
+                break;
+            case 1:
+                if ( !il[i].category && ( il[i].id == 21 || il[i].id == 22 ) )
+                {
+                    result++;
+                }
+                break;
+            case 2:
+                if ( sp && sp->type & 0x40000 )
+                {
+                    result++;
+                }
+                break;
+            case 3:
+                if ( !il[i].category && ( il[i].id == 21 || il[i].id == 22 || il[i].id == 18 || il[i].id == 19 || il[i].id == 20 ) )
+                {
+                    result++;
+                }
+                break;
+            case 4:
+                if ( sid == 178 )
+                {
+                    result++;
+                }
+                break;
+            case 5:
+                if ( sid == 179 )
+                {
+                    result++;
+                }
+                break;
+            case 6:
+                if ( sp && sp->type & 0x10000 )
+                {
+                    result++;
+                }
+                break;
+            case 7:
+                if ( sp && sp->type & 0x20000 )
+                {
+                    result++;
+                }
+                break;
+            case 8:
+                if ( sp && sp->atk > 0 && sp->targetType & 0xe0 )
+                {
+                    result++;
+                }
+                break;
+            }
+        }
+    }
+    return result;
 }
 #endif
 
@@ -1676,11 +1769,25 @@ ccAI::SearchItemListBySkill
 #ifdef NON_MATCHING // 00588920 SearchItemListBySkill__4ccAIFi
 int ccAI::SearchItemListBySkill( int n )
 {
-    int result;                              // s3
-    int m;                                   // v0
-    int i;                                   // s0
-    ccItemList *il;                          // v0
-    // TODO
+    int result;
+    int m;
+    int i;
+    ccItemList *il;
+
+    il = saveData->GetItemList( bodyPtr->base->id );
+    for ( i = 0; i < 40; i++ )
+    {
+        m = il[i].category << 16;
+        if ( IsUsableItemCode( m ) && il[i].id != -1 && il[i].num )
+        {
+            result = m | il[i].id;
+            if ( ccGetItemParam( result )->skillID == n )
+            {
+                return result;
+            }
+        }
+    }
+    return -1;
 }
 #endif
 
@@ -1692,11 +1799,67 @@ ccAI::SearchItemListByHeal
 #ifdef NON_MATCHING // 00588a50 SearchItemListByHeal__4ccAIFi
 int ccAI::SearchItemListByHeal( int n )
 {
-    int result;                              // s2
-    int m;                                   // s1
-    int i;                                   // s0
-    ccItemList *il;                          // v0
-    // TODO
+    int result;
+    int m;
+    int i;
+    ccItemList *il;
+
+    il = saveData->GetItemList( bodyPtr->base->id );
+    result = -1;
+    for ( i = 0; i < 40; i++ )
+    {
+        m = il[i].category << 16;
+        if ( IsUsableItemCode( m ) && il[i].id != -1 && il[i].num )
+        {
+            m |= il[i].id;
+            if ( ccGetSkillParam( ccGetItemParam( m )->skillID )->type & 0x40000 )
+            {
+                switch ( ccGetItemParam( m )->skillID )
+                {
+                case 150:
+                case 153:
+                    if ( n <= 150 )
+                    {
+                        return m;
+                    }
+                    result = m;
+                    break;
+                case 151:
+                case 154:
+                    if ( n > 150 && n <= 400 )
+                    {
+                        return m;
+                    }
+                    result = m;
+                    break;
+                case 152:
+                case 155:
+                    if ( n > 800 )
+                    {
+                        return m;
+                    }
+                    result = m;
+                    break;
+                case 295:
+                    if ( n > 400 && n <= 800 )
+                    {
+                        return m;
+                    }
+                    result = m;
+                    break;
+                }
+            }
+            else if ( il[i].category == 10 && ( il[i].id == 21 || il[i].id == 22 ) )
+            {
+                if ( n > 800 )
+                {
+                    return m;
+                }
+                result = m;
+            }
+        }
+    }
+    return result;
 }
 #endif
 
@@ -1708,11 +1871,25 @@ ccAI::SearchItemListByBuff
 #ifdef NON_MATCHING // 00588d30 SearchItemListByBuff__4ccAIFv
 int ccAI::SearchItemListByBuff()
 {
-    int s;                                   // s1
-    int m;                                   // v0
-    int i;                                   // s0
-    ccItemList *il;                          // v0
-    // TODO
+    int s;
+    int m;
+    int i;
+    ccItemList *il;
+
+    il = saveData->GetItemList( bodyPtr->base->id );
+    for ( i = 0; i < 40; i++ )
+    {
+        m = il[i].category << 16;
+        if ( IsUsableItemCode( m ) && il[i].id != -1 && il[i].num )
+        {
+            s = ccGetItemParam( m | il[i].id )->skillID;
+            if ( ccGetSkillParam( s )->type & 0x10000 && s != 178 && s != 179 && s != 180 )
+            {
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -1724,10 +1901,23 @@ ccAI::SearchItemListByDebuff
 #ifdef NON_MATCHING // 00588e90 SearchItemListByDebuff__4ccAIFv
 int ccAI::SearchItemListByDebuff()
 {
-    int m;                                   // v0
-    int i;                                   // s0
-    ccItemList *il;                          // v0
-    // TODO
+    int m;
+    int i;
+    ccItemList *il;
+
+    il = saveData->GetItemList( bodyPtr->base->id );
+    for ( i = 0; i < 40; i++ )
+    {
+        m = il[i].category << 16;
+        if ( IsUsableItemCode( m ) && il[i].id != -1 && il[i].num )
+        {
+            if ( ccGetSkillParam( ccGetItemParam( m | il[i].id )->skillID )->type & 0x20000 )
+            {
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
 #endif
 
@@ -1739,10 +1929,23 @@ ccAI::SearchItemListByMagicAttack
 #ifdef NON_MATCHING // 00588fc0 SearchItemListByMagicAttack__4ccAIFv
 int ccAI::SearchItemListByMagicAttack()
 {
-    int m;                                   // v0
-    int i;                                   // s0
-    ccItemList *il;                          // v0
-    // TODO
+    int m;
+    int i;
+    ccItemList *il;
+
+    il = saveData->GetItemList( bodyPtr->base->id );
+    for ( i = 0; i < 40; i++ )
+    {
+        m = il[i].category << 16;
+        if ( IsUsableItemCode( m ) && il[i].id != -1 && il[i].num )
+        {
+            if ( ccSkillCheckType( ccGetSkillParam( ccGetItemParam( m | il[i].id )->skillID ) ) == 1 )
+            {
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
 #endif
 
