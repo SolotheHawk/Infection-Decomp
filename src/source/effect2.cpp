@@ -1459,13 +1459,32 @@ ccEffectElement *ccDarkUpheavalMngrElement::_Entry( int s )
 ccIceUpheavalMngrElement::ccIceUpheavalMngrElement
 ================
 */
-#ifdef NON_MATCHING // 004ee2a0 __ct__24ccIceUpheavalMngrElementFP7ccSkilli
 ccIceUpheavalMngrElement::ccIceUpheavalMngrElement( ccSkill *skillPtr, int level )
 {
-    int i;                                   // a0
-    // TODO
+    int i;
+
+    m_skillPtr = skillPtr;
+    m_attr = skillPtr->param->type & 0xfc;
+    m_level = level;
+    m_target = skillPtr->target;
+    sceVu0CopyVector( m_pos, skillPtr->tPos );
+    sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    for ( i = 0; i < 128; i++ )
+    {
+        m_elements[i].elm = 0;
+        m_elements[i].status = 0;
+    }
+    m_bigIce = 0;
+    switch ( level )
+    {
+    case 3:
+        _SetupLevel3();
+        break;
+    case 4:
+        _SetupLevel4();
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -1491,130 +1510,390 @@ ccIceUpheavalMngrElement::~ccIceUpheavalMngrElement()
 ccIceUpheavalMngrElement::Delete
 ================
 */
-#ifdef NON_MATCHING // 004ee710 Delete__24ccIceUpheavalMngrElementFv
 void ccIceUpheavalMngrElement::Delete()
 {
-    int i;                                   // s0
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    float s[4];                              // sp+80
-    ccEffect *eff;                           // v0
-    float v;                                 // $f20
-    float d[4];                              // sp+64
-    // TODO
+    float v;
+    float d[4];
+    float s[4];
+    ccEffect *eff;
+
+    v = 45.0f;
+    ccVu0ClearVector( s );
+    for ( int i = 0; i < 8; i++ )
+    {
+        d[1] = PI / 4.0f;
+        d[2] = ccRandF( PI );
+        s[0] = s[1] = s[2] = fabs( ccRandF( 2.0f ) ) + 1.0f;
+        eff = effRadiateSomething( m_pos, d, v, 8, 4 );
+        if ( eff )
+        {
+            sceVu0CopyVector( eff->scale, s );
+        }
+    }
+    for ( int i = 0; i < 24; i++ )
+    {
+        d[1] = DEG2RAD( -16384 );
+        d[2] = ccRandF( PI );
+        s[0] = s[1] = s[2] = fabs( ccRandF( 2.0f ) ) + 1.0f;
+        eff = effRadiateSomething2( m_pos, d, v, 8, 4 );
+        if ( eff )
+        {
+            sceVu0CopyVector( eff->scale, s );
+        }
+    }
+    for ( int i = 0; i < 5; i++ )
+    {
+        d[1] = PI / 4.0f;
+        d[2] = ccRandF( PI );
+        effSummonRingElement( m_pos, d, 161 );
+    }
+    m_delFlag = 1;
 }
-#endif
 
 /*
 ================
 ccIceUpheavalMngrElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004ee950 Main__24ccIceUpheavalMngrElementFv
 void ccIceUpheavalMngrElement::Main()
 {
-    // TODO
+    if ( ccSkillEntryCheck( m_skillPtr ) )
+    {
+        sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    }
+    switch ( m_level )
+    {
+    case 3:
+        _Level3();
+        break;
+    case 4:
+        _Level4();
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccIceUpheavalMngrElement::_Level3
 ================
 */
-#ifdef NON_MATCHING // 004ee9e0 _Level3__24ccIceUpheavalMngrElementFv
 void ccIceUpheavalMngrElement::_Level3()
 {
-    int count;                               // s0
-    int DAMAGE[2];                           // sp+136
-    int GENERATE[4];                         // sp+112
-    int i;                                   // s2
-    int allEnd;                              // s5
-    int scaleEnd;                            // v0
-    int fadeEnd;                             // v0
-    ccEffectElement *elm;                    // s1
-    ELEMENT_T *elements;                     // s0
-    // TODO
+    ELEMENT_T *elements;
+    ccEffectElement *elm;
+    int fadeEnd;
+    int scaleEnd;
+    int allEnd;
+    int i;
+
+    elements = m_elements;
+    allEnd = fadeEnd = 1;
+    for ( i = 0; i < 128; i++ )
+    {
+        if ( elements[i].status )
+        {
+            elm = elements[i].elm;
+            elm->Main();
+            fadeEnd = elm->AnimateFade();
+            scaleEnd = elm->AnimateScale();
+            if ( !fadeEnd || !scaleEnd )
+            {
+                allEnd = 0;
+            }
+        }
+    }
+    switch ( m_proccess )
+    {
+    case 0:
+        if ( m_count++ == 15 )
+        {
+            m_count = 0;
+            m_proccess++;
+        }
+        break;
+    case 1:
+    {
+        int GENERATE[4] = { 8, 16, 24, 32 };
+        int DAMAGE[2] = { 12, 24 };
+        int count;
+
+        count = m_count++;
+        if ( count == GENERATE[0] || count == GENERATE[1] || count == GENERATE[2] || count == GENERATE[3] )
+        {
+            if ( _Entry( 32, 11 ) == -1 )
+            {
+                m_proccess++;
+                m_count = 0;
+            }
+            ccSeOn3DNote( 0x38, m_tPos, 0x43 );
+            if ( checkCameraShakeRange( m_tPos ) )
+            {
+                cameraShake( 2, 2, 10, 2 );
+            }
+            ccMenu->menuNoiz->SetNoizBs( 20 );
+        }
+        if ( count == DAMAGE[0] || count == DAMAGE[1] )
+        {
+            if ( ccSkillEntryCheck( m_skillPtr ) )
+            {
+                ccSkillElementDamage( m_skillPtr );
+            }
+        }
+        break;
+    }
+    case 2:
+        if ( allEnd && m_count++ == 30 )
+        {
+            ccSeOn3DNote( 0x42, m_tPos, 0x30 );
+            ccSeOn3D( 0x23, m_tPos );
+            if ( checkCameraShakeRange( m_tPos ) )
+            {
+                cameraShake( 2, 2, 30, 0 );
+            }
+            if ( ccSkillEntryCheck( m_skillPtr ) )
+            {
+                ccSkillElementDamage( m_skillPtr );
+            }
+            Delete();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccIceUpheavalMngrElement::_Level4
 ================
 */
-#ifdef NON_MATCHING // 004eedb0 _Level4__24ccIceUpheavalMngrElementFv
 void ccIceUpheavalMngrElement::_Level4()
 {
-    ccParticleForceFieldParam *ff;           // s2
-    ccParticleGeneratorParam *gen;           // s1
-    ccParticleGenerator *gp;                 // v0
-    int i;                                   // s3
-    int count;                               // s2
-    int allEnd;                              // s7
-    int scaleEnd;                            // v0
-    int fadeEnd;                             // v0
-    ccEffectElement *elm;                    // s1
-    ELEMENT_T *elements;                     // s6
-    ccEffectElement *bigIce;                 // s0
-    // TODO
+    ccEffectElement *bigIce;
+    ELEMENT_T *elements;
+    ccEffectElement *elm;
+    int fadeEnd;
+    int scaleEnd;
+    int allEnd;
+    int count;
+    int i;
+
+    bigIce = m_bigIce;
+    elements = m_elements;
+    allEnd = fadeEnd = 1;
+    count = m_count++;
+    bigIce->Main();
+    for ( i = 0; i < 128; i++ )
+    {
+        if ( elements[i].status )
+        {
+            elm = elements[i].elm;
+            elm->Main();
+            fadeEnd = elm->AnimateFade();
+            scaleEnd = elm->AnimateScale();
+            if ( !fadeEnd || !scaleEnd )
+            {
+                allEnd = 0;
+            }
+        }
+    }
+    switch ( m_proccess )
+    {
+    case 0:
+        if ( count == 0 )
+        {
+            ccSeOn3D( 0xe3, m_tPos );
+        }
+        else if ( count == 15 )
+        {
+            ccParticleGeneratorParam *gen;
+            ccParticleForceFieldParam *ff;
+            ccParticleGenerator *gp;
+
+            gen = &effElementGeneratorTbl[10];
+            ff = &effElementFFTbl[18];
+            gp = new ccParticleGenerator( gen, ff, 0, 0, 0 );
+            ccSetGeneratorPos( gp, m_pos );
+            gp->pTexMod = 115;
+            startParticleGenerator( gp );
+            scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+            m_proccess++;
+            m_count = 0;
+        }
+        bigIce->AnimateFade();
+        break;
+    case 1:
+        scaleEnd = bigIce->AnimateScale();
+        if ( scaleEnd )
+        {
+            m_count = 0;
+            m_proccess++;
+        }
+        break;
+    case 2:
+        if ( ( count & 7 ) == 7 )
+        {
+            if ( _Entry( 128, 43 ) == -1 )
+            {
+                m_count = 0;
+                m_proccess++;
+            }
+            if ( count == 15 || count == 23 || count == 31 )
+            {
+                ccSeOn3DNote( 0x38, m_tPos, 0x43 );
+                if ( checkCameraShakeRange( m_tPos ) )
+                {
+                    cameraShake( 0, 2, 10, 0 );
+                }
+                if ( ccSkillEntryCheck( m_skillPtr ) )
+                {
+                    ccSkillElementDamage( m_skillPtr );
+                }
+            }
+        }
+        break;
+    case 3:
+        if ( allEnd && count == 15 )
+        {
+            ccSeOn3D( 0x23, m_tPos );
+            ccSeOn3DNote( 0x42, m_tPos, 0x30 );
+            if ( checkCameraShakeRange( m_tPos ) )
+            {
+                cameraShake( 2, 2, 10, 0 );
+            }
+            if ( ccSkillEntryCheck( m_skillPtr ) )
+            {
+                ccSkillElementDamage( m_skillPtr );
+            }
+            Delete();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccIceUpheavalMngrElement::_Entry
 ================
 */
-#ifdef NON_MATCHING // 004ef2c0 _Entry__24ccIceUpheavalMngrElementFii
 int ccIceUpheavalMngrElement::_Entry( int elmMax, int cnt )
 {
-    int i;                                   // a0
-    ELEMENT_T *elements;                     // a3
-    int index;                               // v0
-    // TODO
+    ELEMENT_T *elements;
+    int index;
+    int i;
+
+    index = -1;
+    elements = m_elements;
+    while ( cnt-- )
+    {
+        index = -1;
+        for ( i = 0; i < elmMax; i++ )
+        {
+            if ( !elements[i].status )
+            {
+                index = i;
+                break;
+            }
+        }
+        if ( index == -1 )
+        {
+            return -1;
+        }
+        elements[index].status = 1;
+    }
+    return index;
 }
-#endif
 
 /*
 ================
 ccIceUpheavalMngrElement::_SetupLevel3
 ================
 */
-#ifdef NON_MATCHING // 004ef360 _SetupLevel3__24ccIceUpheavalMngrElementFv
 void ccIceUpheavalMngrElement::_SetupLevel3()
 {
-    int i;                                   // s2
-    float es[4];                             // sp+96
-    float ss[4];                             // sp+80
-    ELEMENT_T *elements;                     // s1
-    ccEffectElement *elm;                    // s0
-    // TODO
+    ccEffectElement *elm;
+    ELEMENT_T *elements;
+    float ss[4];
+    float es[4];
+    int i;
+
+    elements = m_elements;
+    ccVu0ClearVector( ss );
+    ccVu0ClearVector( es );
+    es[0] = es[1] = 1.0f;
+    es[2] = 5.0f;
+    for ( i = 0; i < 32; i++ )
+    {
+        elm = new ccIceElement( 6 );
+        sceVu0CopyVector( elm->m_pos, m_pos );
+        elm->m_dirc[1] = fabs( ccRandF( PI ) );
+        elm->m_dirc[2] = ccRandF( PI );
+        elm->SetScaleAnm( ss, es, 8.0f );
+        elm->SetFade( 0.0f, 1.0f, 4.0f );
+        elements[i].elm = elm;
+        elements[i].status = 0;
+    }
 }
-#endif
 
 /*
 ================
 ccIceUpheavalMngrElement::_SetupLevel4
 ================
 */
-#ifdef NON_MATCHING // 004ef530 _SetupLevel4__24ccIceUpheavalMngrElementFv
 void ccIceUpheavalMngrElement::_SetupLevel4()
 {
-    int i;                                   // s2
-    ELEMENT_T *elements;                     // s1
-    ccEffectElement *elm;                    // s0
-    float accel[4];                          // sp+144
-    float spP[4];                            // sp+128
-    float posP[4];                           // sp+112
-    float zrad;                              // $f21
-    float yrad;                              // $f21
-    float r;                                 // $f20
-    float es[4];                             // sp+96
-    float ss[4];                             // sp+80
-    // TODO
+    float ss[4];
+    float es[4];
+    float r;
+    float yrad;
+    float zrad;
+    float posP[4];
+    float spP[4];
+    float accel[4];
+    ccEffectElement *elm;
+    ELEMENT_T *elements;
+    int i;
+
+    r = 300.0f;
+    ccTransPosW2P( posP, m_pos );
+    ccVu0ClearVector( ss );
+    ccVu0ClearVector( es );
+    ccVu0ClearVector( accel );
+    ss[0] = ss[1] = 3.0f;
+    ss[2] = 0.01f;
+    es[0] = es[1] = 3.0f;
+    es[2] = 10.0f;
+    accel[2] = 0.05f;
+    m_bigIce = new ccIceElement( 8 );
+    sceVu0CopyVector( m_bigIce->m_pos, m_pos );
+    m_bigIce->SetScaleAnm( ss, es, 15.0f );
+    sceVu0CopyVector( m_bigIce->m_scaleAccel, accel );
+    m_bigIce->SetFade( 0.0f, 1.0f, 15.0f );
+    elements = m_elements;
+    ccVu0ClearVector( ss );
+    ccVu0ClearVector( es );
+    es[0] = es[1] = 1.0f;
+    for ( i = 0; i < 128; i++ )
+    {
+        elm = new ccIceElement( 8 );
+        yrad = fabs( ccRandF( PI * 0.3f ) ) - 1.5707963705062866;
+        zrad = ccRandF( PI );
+        elm->m_dirc[1] = yrad;
+        elm->m_dirc[2] = zrad;
+        zrad += PI / 2.0f;
+        if ( zrad > PI )
+        {
+            zrad -= 2.0f * PI;
+        }
+        sceVu0CopyVector( spP, posP );
+        spP[0] += cosf( zrad ) * r;
+        spP[1] += sinf( zrad ) * r;
+        ccTransPosP2W( elm->m_pos, spP );
+        es[2] = 2.0f;
+        elm->SetScaleAnm( ss, es, 8.0f );
+        elm->SetFade( 0.0f, 1.0f, 4.0f );
+        elements[i].elm = elm;
+        elements[i].status = 0;
+    }
 }
-#endif
 
 /*
 ================
