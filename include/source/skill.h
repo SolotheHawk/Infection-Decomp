@@ -35,6 +35,11 @@ public:
     void ConvergenceSystem();
     void HealingSystem();
     void UpheavalSystem();
+    // invented name: the skill's damage on its target position (retail inlines it in effect2's elements)
+    inline void Damage();
+    // invented name: the skill's damage by an attacker on its target position, when it has no target character
+    // (retail inlines it: the tornado's levels)
+    inline void PosDamage( ccChar *attacker );
 
     int ID;                                      // 0x00
     ccSkill *next;                               // 0x04
@@ -119,5 +124,19 @@ extern ccSkill *nowSkillPtr;
 extern ccSkill *SkillEntryTop;
 extern ccSkill *SkillEntryTail;
 extern ccStream *xnote_ccs;
+
+inline void ccSkill::Damage()
+{
+    int sid = ID;
+
+    ccSkillDamage2( creator, target, tPos, tType, acFlag, sid );
+}
+
+inline void ccSkill::PosDamage( ccChar *attacker )
+{
+    int sid = ID;
+
+    ccSkillDamage( attacker, tPos, tType, sid );
+}
 
 #endif // SKILL_H

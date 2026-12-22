@@ -23,13 +23,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// invented name: places a particle generator (retail inlines it, working out the position argument before it
-// reads the generator)
-static inline void ccSetGeneratorPos( ccParticleGenerator *gp, float *pos )
-{
-    sceVu0CopyVector( gp->pos, pos );
-}
-
 // invented name: the point at time t of the cubic Bezier curve p0..p3, each taken to screen space first
 static inline void ccBezierPoint( float *out, float *p0, float *p1, float *p2, float *p3, float t )
 {
@@ -97,23 +90,6 @@ static inline void ccGetGroundPos( float *out, float *pos, float height )
     {
         sceVu0CopyVector( out, pos );
     }
-}
-
-// invented name: the skill's damage on its target position (retail inlines it)
-static inline void ccSkillElementDamage( ccSkill *skill )
-{
-    int ID = skill->ID;
-
-    ccSkillDamage2( skill->creator, skill->target, skill->tPos, skill->tType, skill->acFlag, ID );
-}
-
-// invented name: the skill's damage by an attacker on its target position, when it has no target character
-// (retail inlines it: the tornado's levels)
-static inline void ccSkillPosDamage( ccChar *attacker, ccSkill *skill )
-{
-    int ID = skill->ID;
-
-    ccSkillDamage( attacker, skill->tPos, skill->tType, ID );
 }
 
 // invented name: the tornado's smoke in the element of a skill's parameters (retail inlines it in the
@@ -1138,7 +1114,7 @@ void ccThunderFallElement::Main()
         gp = new ccParticleGenerator( gen, ff, ff++, 0, 0 );
         if ( gp )
         {
-            ccSetGeneratorPos( gp, m_tPos );
+            gp->SetPos( m_tPos );
             gp->pTexMod = 156;
             startParticleGenerator( gp );
         }
@@ -1438,7 +1414,7 @@ void ccConvergenceElement::Main()
                                 gp = new ccParticleGenerator( gen, ff, ff++, 0, 0 );
                                 if ( gp )
                                 {
-                                    ccSetGeneratorPos( gp, m_tPos );
+                                    gp->SetPos( m_tPos );
                                     gp->pTexMod = 156;
                                     startParticleGenerator( gp );
                                 }
@@ -1790,7 +1766,7 @@ void ccConvergenceElement::Shock4( float *_pos )
         gp = new ccParticleGenerator( gen, ff, ff++, 0, 0 );
         if ( gp )
         {
-            ccSetGeneratorPos( gp, m_tPos );
+            gp->SetPos( m_tPos );
             gp->pTexMod = 156;
             startParticleGenerator( gp );
         }
@@ -2060,7 +2036,7 @@ void ccDarkUpheavalMngrElement::Main()
     {
         if ( ccSkillEntryCheck( m_skillPtr ) )
         {
-            ccSkillElementDamage( m_skillPtr );
+            m_skillPtr->Damage();
         }
         ccSeOn3DNote( 0xab, m_tPos, 0x38 );
     }
@@ -2303,7 +2279,7 @@ void ccIceUpheavalMngrElement::_Level3()
         {
             if ( ccSkillEntryCheck( m_skillPtr ) )
             {
-                ccSkillElementDamage( m_skillPtr );
+                m_skillPtr->Damage();
             }
         }
         break;
@@ -2319,7 +2295,7 @@ void ccIceUpheavalMngrElement::_Level3()
             }
             if ( ccSkillEntryCheck( m_skillPtr ) )
             {
-                ccSkillElementDamage( m_skillPtr );
+                m_skillPtr->Damage();
             }
             Delete();
         }
@@ -2378,7 +2354,7 @@ void ccIceUpheavalMngrElement::_Level4()
             gen = &effElementGeneratorTbl[10];
             ff = &effElementFFTbl[18];
             gp = new ccParticleGenerator( gen, ff, 0, 0, 0 );
-            ccSetGeneratorPos( gp, m_pos );
+            gp->SetPos( m_pos );
             gp->pTexMod = 115;
             startParticleGenerator( gp );
             scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
@@ -2412,7 +2388,7 @@ void ccIceUpheavalMngrElement::_Level4()
                 }
                 if ( ccSkillEntryCheck( m_skillPtr ) )
                 {
-                    ccSkillElementDamage( m_skillPtr );
+                    m_skillPtr->Damage();
                 }
             }
         }
@@ -2428,7 +2404,7 @@ void ccIceUpheavalMngrElement::_Level4()
             }
             if ( ccSkillEntryCheck( m_skillPtr ) )
             {
-                ccSkillElementDamage( m_skillPtr );
+                m_skillPtr->Damage();
             }
             Delete();
         }
@@ -2687,7 +2663,7 @@ void ccTreeUpheavalMngrElement::_Level3()
     {
         if ( ccSkillEntryCheck( m_skillPtr ) )
         {
-            ccSkillElementDamage( m_skillPtr );
+            m_skillPtr->Damage();
         }
         ccSeOn3DNote( 0x38, m_tPos, 0x43 );
         if ( checkCameraShakeRange( m_tPos ) )
@@ -2813,7 +2789,7 @@ void ccTreeUpheavalMngrElement::_Level4()
         {
             if ( ccSkillEntryCheck( m_skillPtr ) )
             {
-                ccSkillElementDamage( m_skillPtr );
+                m_skillPtr->Damage();
             }
             ccSeOn3DNote( 0x38, m_tPos, 0x43 );
             if ( checkCameraShakeRange( m_tPos ) )
@@ -2939,7 +2915,7 @@ void ccTreeUpheavalMngrElement::_SetupLevel4()
     gen = &effElementGeneratorTbl[7];
     ff = &effElementFFTbl[15];
     gp = new ccParticleGenerator( gen, ff, 0, 0, 0 );
-    ccSetGeneratorPos( gp, gpos );
+    gp->SetPos( gpos );
     m_gpLeaf = gp;
     startParticleGenerator( gp );
     gp->SetPause( 1 );
@@ -3025,7 +3001,7 @@ void ccSoilUpheavalMngrElement::_Level3()
     {
         if ( ccSkillEntryCheck( m_skillPtr ) )
         {
-            ccSkillElementDamage( m_skillPtr );
+            m_skillPtr->Damage();
         }
         ccSeOn3DNote( 0x38, m_tPos, 0x43 );
         if ( checkCameraShakeRange( m_tPos ) )
@@ -3076,7 +3052,7 @@ void ccSoilUpheavalMngrElement::_Level4()
     {
         if ( ccSkillEntryCheck( m_skillPtr ) )
         {
-            ccSkillElementDamage( m_skillPtr );
+            m_skillPtr->Damage();
         }
         ccSeOn3DNote( 0x38, m_tPos, 0x43 );
         if ( checkCameraShakeRange( m_tPos ) )
@@ -3260,7 +3236,7 @@ void ccFireSummonElement::Main()
                     }
                     if ( i == 0 && ccSkillEntryCheck( m_skillPtr ) )
                     {
-                        ccSkillElementDamage( m_skillPtr );
+                        m_skillPtr->Damage();
                     }
                 }
                 elements->elm->Main();
@@ -3400,7 +3376,7 @@ void ccWaterSummonsElement::Level3()
     {
         if ( ccSkillEntryCheck( m_skillPtr ) )
         {
-            ccSkillElementDamage( m_skillPtr );
+            m_skillPtr->Damage();
         }
         m_delFlag = 1;
     }
@@ -3450,7 +3426,7 @@ void ccWaterSummonsElement::Level4()
                     }
                     if ( i == 0 && ccSkillEntryCheck( m_skillPtr ) )
                     {
-                        ccSkillElementDamage( m_skillPtr );
+                        m_skillPtr->Damage();
                     }
                 }
                 elm->Main();
@@ -3691,7 +3667,7 @@ void ccThunderSummonsElement::Main()
                         }
                         if ( i == 0 && ccSkillEntryCheck( m_skillPtr ) )
                         {
-                            ccSkillElementDamage( m_skillPtr );
+                            m_skillPtr->Damage();
                         }
                         allEnd = 0;
                     }
@@ -3769,7 +3745,7 @@ void ccThunderSummonsElement::Main()
                                     effThunderShock( thunder->m_ep, 0 );
                                     if ( ccSkillEntryCheck( m_skillPtr ) )
                                     {
-                                        ccSkillElementDamage( m_skillPtr );
+                                        m_skillPtr->Damage();
                                     }
                                 }
                                 if ( checkCameraShakeRange( thunder->m_ep ) )
@@ -4024,7 +4000,7 @@ void ccDarkSummonsElement::Main()
                 m_delFlag = 1;
                 if ( ccSkillEntryCheck( m_skillPtr ) )
                 {
-                    ccSkillElementDamage( m_skillPtr );
+                    m_skillPtr->Damage();
                 }
             }
         }
@@ -4072,7 +4048,7 @@ void ccDarkSummonsElement::Main()
                 m_delFlag = 1;
                 if ( ccSkillEntryCheck( m_skillPtr ) )
                 {
-                    ccSkillElementDamage( m_skillPtr );
+                    m_skillPtr->Damage();
                 }
             }
         }
@@ -4425,7 +4401,7 @@ void ccSoilSummonsElement::Main()
                     effRadiateSomething( elm->m_pos, elm->m_dirc, 45.0f, 4, 4 );
                     if ( i == 0 && ccSkillEntryCheck( m_skillPtr ) )
                     {
-                        ccSkillElementDamage( m_skillPtr );
+                        m_skillPtr->Damage();
                     }
                     ccSeOn3D( 65, elm->m_pos );
                     elm->m_delFlag = 1;
@@ -4495,7 +4471,7 @@ ccTreeSummonsElement::ccTreeSummonsElement( ccSkill *skillPtr, int level )
     gen = &effElementGeneratorTbl[7];
     ff = &effElementFFTbl[15];
     gp = new ccParticleGenerator( gen, ff, 0, 0, 0 );
-    ccSetGeneratorPos( gp, gpos );
+    gp->SetPos( gpos );
     m_gpLeaf = gp;
     startParticleGenerator( gp );
     m_needleTbl = 0;
@@ -4657,7 +4633,7 @@ void ccTreeSummonsElement::Main()
                     m_gpLeaf->SetPause( 1 );
                     if ( ccSkillEntryCheck( m_skillPtr ) )
                     {
-                        ccSkillElementDamage( m_skillPtr );
+                        m_skillPtr->Damage();
                     }
                 }
 
@@ -4790,7 +4766,7 @@ void ccTreeSummonsElement::Main()
                         effSkillBreakSE( elm->m_pos, 32 );
                         if ( i == 0 && ccSkillEntryCheck( m_skillPtr ) )
                         {
-                            ccSkillElementDamage( m_skillPtr );
+                            m_skillPtr->Damage();
                         }
                     }
                     allEnd = 0;
@@ -5025,7 +5001,7 @@ void ccGoblinSummonsElement::Main()
         {
             if ( ccSkillEntryCheck( m_skillPtr ) )
             {
-                ccSkillElementDamage( m_skillPtr );
+                m_skillPtr->Damage();
             }
             m_delFlag = 1;
         }
@@ -5102,7 +5078,7 @@ void ccGoblinSummonsElement::Main()
         {
             if ( ccSkillEntryCheck( m_skillPtr ) )
             {
-                ccSkillElementDamage( m_skillPtr );
+                m_skillPtr->Damage();
             }
             m_delFlag = 1;
         }
@@ -5483,7 +5459,7 @@ ccDarkBallElement::ccDarkBallElement()
     gen = &effElementGeneratorTbl[4];
     ff = &effElementFFTbl[11];
     m_gpConv = new ccParticleGenerator( gen, ++ff, ff, 0, 0 );
-    ccSetGeneratorPos( m_gpConv, m_pos );
+    m_gpConv->SetPos( m_pos );
     m_gpConv->SetDistSW( 0 );
     m_gpConv->gSyncFlag = 1;
     m_gpConv->SyncPos( m_pos );
@@ -5493,7 +5469,7 @@ ccDarkBallElement::ccDarkBallElement()
 
     gen = &effElementGeneratorTbl[5];
     m_gpStar = new ccParticleGenerator( gen, 0, 0, 0, 0 );
-    ccSetGeneratorPos( m_gpStar, m_pos );
+    m_gpStar->SetPos( m_pos );
     m_gpStar->SetDistSW( 0 );
     m_gpStar->pTexMod = texTbl[0];
     m_gpStar->gSyncFlag = 1;
@@ -5665,7 +5641,7 @@ ccStarElement::ccStarElement()
     gen = &effElementGeneratorTbl[8];
     ff = &effElementFFTbl[16];
     m_gpTail = new ccParticleGenerator( gen, ff, 0, 0, 0 );
-    ccSetGeneratorPos( m_gpTail, m_pos );
+    m_gpTail->SetPos( m_pos );
     m_gpTail->SyncPos( m_pos );
     startParticleGenerator( m_gpTail );
     m_gpTail->SetPause( 1 );
@@ -7258,7 +7234,7 @@ void ccTornadeElement::_Level3()
             }
             else
             {
-                ccSkillPosDamage( creator, m_skillPtr );
+                m_skillPtr->PosDamage( creator );
             }
         }
     }
@@ -7378,7 +7354,7 @@ void ccTornadeElement::_Level4()
             }
             else
             {
-                ccSkillPosDamage( creator, m_skillPtr );
+                m_skillPtr->PosDamage( creator );
             }
         }
     }
@@ -7494,7 +7470,7 @@ void effThunderShock( float *pos, int type )
     gen = &effElementGeneratorTbl[2];
     ff = &effElementFFTbl[8];
     gp = new ccParticleGenerator( gen, ff, ff++, 0, 0 );
-    ccSetGeneratorPos( gp, pos );
+    gp->SetPos( pos );
     gp->pTexMod = 11;
     startParticleGenerator( gp );
     eff = effExplode3( pos, spd, 1.0f, 2 );
