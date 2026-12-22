@@ -59,6 +59,8 @@ public:
         wv = v * 16;
         wi = w;
     }
+    // the member form of SetSpriteColor (defined below the class)
+    void SetColor( int idx );
     void SetPos( float x, float y )
     {
         dx = x;
@@ -109,6 +111,14 @@ static inline void SetSpriteRGB( ccSprite *s, unsigned long col )
 static inline void SetSpriteColor( ccSprite *s, int idx )
 {
     SetSpriteRGB( s, ccSpriteColorTable[idx] );
+}
+
+inline void ccSprite::SetColor( int idx )
+{
+    unsigned long col = ccSpriteColorTable[idx];
+
+    color[0][0] = ( col & 0xff ) | ( ( col & 0xff00 ) << 24 );
+    color[0][1] = ( color[0][1] & 0xffffffff00000000 ) | ( ( col & 0xff0000 ) >> 16 );
 }
 
 static inline void SetSpriteAlpha( ccSprite *s, int a )

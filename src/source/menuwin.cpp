@@ -544,7 +544,6 @@ void ccMenuWindow::DispScrollBar( int w, int h, int n, int m )
 ccMenuWindow::DispSlideBar
 ================
 */
-#ifdef NON_MATCHING // 001b97f0 DispSlideBar__12ccMenuWindowFiii
 void ccMenuWindow::DispSlideBar( int w, int now, int m )
 {
     float x;
@@ -559,19 +558,17 @@ void ccMenuWindow::DispSlideBar( int w, int now, int m )
     MakePacket( 12, 1 );
     SetDrawSizeInt( su, sv );
     MakePacket( 13, 1 );
-    x += 6.0f;
-    SetPos( x - 5.0f + ( now * ( su * w + 18 ) ) / m, y + 6.0f );
+    SetPos( ( x = 6.0f + x ) - 5.0f + ( now * ( su * w + 18 ) ) / m, y + 6.0f );
     MakePacket( 29, 1 );
-    SetSpriteColor( this, 22 );
-    SetSpriteTexel( this, 84, 128 );
+    SetColor( 22 );
+    SetSource( 84, 128, 1 );
     SetDrawSize( ( now * ( su * w + 18 ) ) / m, 8.0f );
-    SetSpriteSrcSize( this, 8, 8 );
+    SetSrcSize( 8, 8 );
     SetPos( x, y + 4.0f );
     MakePacket( 0, 1 );
-    SetSpriteColor( this, 7 );
+    SetColor( 7 );
     SetType( 1 );
 }
-#endif
 
 /*
 ================
