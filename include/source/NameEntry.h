@@ -10,12 +10,32 @@
 
 #include "source/evmng.h"
 
+#include <string.h>
+
+// MSL functions include/string.h doesn't declare yet (they belong there)
+extern "C"
+{
+char *strstr( const char *str, const char *key );
+char *strncpy( char *dst, const char *src, unsigned int n );
+}
+
 struct CUR_XY;
 class ccLayer;
 class ccKanji;
 struct ExtCutInData;
 class ccMenuWindow;
 class ccFacePanel;
+
+// invented name: the underscores the name fields are reset with, from the n-th place up to max, then the
+// terminator
+static inline void ccFillBlank( char *name, int n, int max )
+{
+    for ( ; n < max; n++ )
+    {
+        name[n] = '_';
+    }
+    name[n] = 0;
+}
 
 class NameEntry_Control
 {   // size 0x268
@@ -69,6 +89,46 @@ public:
     void SetKanji();
     int CheckName( char (*TmpName)[20], int NameAct );
     void SelName();
+
+    // invented name: the characters of a name field before its underscores
+    int NameLen( char *name )
+    {
+        int len = 0;
+        char *p = strstr( name, "_" );
+
+        if ( p )
+        {
+            len = strlen( p );
+        }
+        len = m_StrMaxNum - len;
+        return len;
+    }
+
+    // invented name: asks for the character list of the mode the cursor stands on
+    void ReserveMode()
+    {
+        switch ( m_NowMode )
+        {
+        case 0:
+            ReserveACT = 2;
+            break;
+        case 1:
+            ReserveACT = 4;
+            break;
+        case 2:
+            ReserveACT = 6;
+            break;
+        case 3:
+            ReserveACT = 8;
+            break;
+        case 4:
+            ReserveACT = 10;
+            break;
+        case 5:
+            break;
+        }
+        m_ALL_Lock = 1;
+    }
 
     short m_NowMode;                             // 0x00
     short m_TmpNowMode;                          // 0x02
