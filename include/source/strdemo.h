@@ -736,23 +736,8 @@ struct ccBufferShade_sc
 
 struct BossSkillName
 {   // size 0xc
-    // the name's sprite is made only on the screens that show the game
-    BossSkillName( BossSkillNameTbl *tbl )
-    {
-        if ( !game || game->status == 2 || game->status == 7 )
-        {
-            layer = 0;
-            mask = 0;
-        }
-        else
-        {
-            layer = new ccLayer( 101, 0 );
-            mask = new ccMask( 128, 0 );
-            mask->layer = layer;
-            mask->SetTex( tbl->ccsName, tbl->texName, 1 );
-            index = tbl->index;
-        }
-    }
+    // the sprite of one of bossSkillNameTbl's names
+    BossSkillName( int no );
     ~BossSkillName()
     {
         delete mask;

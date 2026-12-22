@@ -270,6 +270,26 @@ static inline ccStream *ccGetStreamCcs( char const *name )
     return ccs;
 }
 
+// the name's sprite is made only on the screens that show the game
+inline BossSkillName::BossSkillName( int no )
+{
+    BossSkillNameTbl *tbl = &bossSkillNameTbl[no];
+
+    if ( !game || game->status == 2 || game->status == 7 )
+    {
+        layer = 0;
+        mask = 0;
+    }
+    else
+    {
+        layer = new ccLayer( 101, 0 );
+        mask = new ccMask( 128, 0 );
+        mask->layer = layer;
+        mask->SetTex( tbl->ccsName, tbl->texName, 1 );
+        index = tbl->index;
+    }
+}
+
 // invented name: takes size bytes, rounded up to a quadword, off the
 // scratchpad stack
 static inline void *ccSpadAlloc( unsigned int size )
@@ -389,7 +409,7 @@ static inline void ccHitMarkStrNote( ccAnmNote *note, float *rot, ccLayer *layer
 ccEventObj::SetObj
 ================
 */
-#ifdef NON_MATCHING // 00184150 SetObj__10ccEventObjFUi
+#ifdef NON_MATCHING // 00184150 SetObj__10ccEventObjFUi OPEN: 12 of 50 words, register/schedule: retail loads the entry's number into v1, ours into v0 (the debug info has l_tbl in v0 while the code keeps it in s0; an inline search does not reproduce it)
 ccCoord *ccEventObj::SetObj( unsigned int eventNum )
 {
     ccEventObjTbl *l_tbl;
@@ -513,7 +533,7 @@ int ccGetStreamDemoMsg()
 Func_str8000
 ================
 */
-#ifdef NON_MATCHING // 00184460 Func_str8000__FP6ccTscb
+#ifdef NON_MATCHING // 00184460 Func_str8000__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str8000( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -594,7 +614,7 @@ static void Func_str8000( ccTscb *tscb )
 Func_str8800
 ================
 */
-#ifdef NON_MATCHING // 00185170 Func_str8800__FP6ccTscb
+#ifdef NON_MATCHING // 00185170 Func_str8800__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str8800( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -672,7 +692,7 @@ static void Func_str8800( ccTscb *tscb )
 Func_str9001sub
 ================
 */
-#ifdef NON_MATCHING // 00185e30 Func_str9001sub__FUiP15ccStrEffectCtrlP8ccStream
+#ifdef NON_MATCHING // 00185e30 Func_str9001sub__FUiP15ccStrEffectCtrlP8ccStream MATCH-PENDING: R17, pass-through helpers ccFramesLeft (byte exact)
 static void Func_str9001sub( unsigned int eventExNoteParam, ccStrEffectCtrl *ectrl, ccStream *ccs )
 {
     unsigned int tim;
@@ -722,7 +742,7 @@ static void Func_str9001sub( unsigned int eventExNoteParam, ccStrEffectCtrl *ect
 Func_str9001
 ================
 */
-#ifdef NON_MATCHING // 00186210 Func_str9001__FP6ccTscb
+#ifdef NON_MATCHING // 00186210 Func_str9001__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str9001( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -764,7 +784,7 @@ static void Func_str9001( ccTscb *tscb )
 Func_str9000
 ================
 */
-#ifdef NON_MATCHING // 00186af0 Func_str9000__FP6ccTscb
+#ifdef NON_MATCHING // 00186af0 Func_str9000__FP6ccTscb OPEN: 42 of 1015 words, control flow: retail lays BossSkillName's one zeroing block before the test of the game's status (a goto in the constructor does; no plain condition found), and float loads out of order; also R17 pass-through helpers
 static void Func_str9000( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -787,7 +807,7 @@ static void Func_str9000( ccTscb *tscb )
     fd = ectrl->fd;
     bs = ectrl->bs;
     br = ectrl->br;
-    ectrl->bsn = new BossSkillName( bossSkillNameTbl );
+    ectrl->bsn = new BossSkillName( 0 );
     while ( !tscb->param[1] )
     {
         while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
@@ -855,7 +875,7 @@ static void Func_str9000( ccTscb *tscb )
 Func_str7100
 ================
 */
-#ifdef NON_MATCHING // 00187ad0 Func_str7100__FP6ccTscb
+#ifdef NON_MATCHING // 00187ad0 Func_str7100__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str7100( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -927,7 +947,7 @@ static void Func_str7100( ccTscb *tscb )
 Func_str0001
 ================
 */
-#ifdef NON_MATCHING // 001885d0 Func_str0001__FP6ccTscb
+#ifdef NON_MATCHING // 001885d0 Func_str0001__FP6ccTscb OPEN: 23 of 850 words, register/schedule: the inlined ccBufferShade_sc::Exec has sd and i in each other's saved registers; also R17 pass-through helpers
 static void Func_str0001( ccTscb *tscb )
 {
     static float fogt[2] __attribute__( ( section( ".data" ) ) ) = { 7500.0f, 20000.0f };
@@ -1001,7 +1021,7 @@ static void Func_str0001( ccTscb *tscb )
 Func_str0150
 ================
 */
-#ifdef NON_MATCHING // 00189320 Func_str0150__FP6ccTscb
+#ifdef NON_MATCHING // 00189320 Func_str0150__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0150( ccTscb *tscb )
 {
     static char *fogObj0150[2] = { "OBJ_sfp7bac2", "" };
@@ -1054,7 +1074,7 @@ static void Func_str0150( ccTscb *tscb )
 Func_str0300
 ================
 */
-#ifdef NON_MATCHING // 00189e10 Func_str0300__FP6ccTscb
+#ifdef NON_MATCHING // 00189e10 Func_str0300__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0300( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1135,7 +1155,7 @@ static void Func_str0300( ccTscb *tscb )
 Func_str0240
 ================
 */
-#ifdef NON_MATCHING // 0018abb0 Func_str0240__FP6ccTscb
+#ifdef NON_MATCHING // 0018abb0 Func_str0240__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0240( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1199,7 +1219,7 @@ static void Func_str0240( ccTscb *tscb )
 Func_str0250
 ================
 */
-#ifdef NON_MATCHING // 0018b700 Func_str0250__FP6ccTscb
+#ifdef NON_MATCHING // 0018b700 Func_str0250__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0250( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1296,7 +1316,7 @@ static void Func_str0250( ccTscb *tscb )
 Func_str0570
 ================
 */
-#ifdef NON_MATCHING // 0018c780 Func_str0570__FP6ccTscb
+#ifdef NON_MATCHING // 0018c780 Func_str0570__FP6ccTscb OPEN: 27 of 1047 words, register/schedule: sd and i of the inlined ccBufferShade_sc::Exec swapped, and one float load order (uninit set 9 fixes that one); also R17 pass-through helpers
 static void Func_str0570( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1579,7 +1599,7 @@ void ccEffPart0580::Create( ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord
 Func_str0580
 ================
 */
-#ifdef NON_MATCHING // 0018e340 Func_str0580__FP6ccTscb
+#ifdef NON_MATCHING // 0018e340 Func_str0580__FP6ccTscb OPEN: 102 of 2136 words, register/schedule: evobj and part, and sd and i of the inlined Exec, in each other's saved registers; argument order of GetChunkAdrs (the result's constructor belongs in syshelper.h) and of ccEffPart0580::Create; one float load order; also R17 pass-through helpers
 static void Func_str0580( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1754,7 +1774,7 @@ static void Func_str0580( ccTscb *tscb )
 Func_str0581
 ================
 */
-#ifdef NON_MATCHING // 001904a0 Func_str0581__FP6ccTscb
+#ifdef NON_MATCHING // 001904a0 Func_str0581__FP6ccTscb OPEN: 30 of 1364 words, register/schedule: sd and i of the inlined ccBufferShade_sc::Exec swapped, one float load order, and the order of ccEffPart0580::Create's arguments; also R17 pass-through helpers
 static void Func_str0581( ccTscb *tscb )
 {
     static char *fogOffObj[4] = {
@@ -1907,7 +1927,7 @@ static void Func_str0581( ccTscb *tscb )
 Func_str0090
 ================
 */
-#ifdef NON_MATCHING // 001919f0 Func_str0090__FP6ccTscb
+#ifdef NON_MATCHING // 001919f0 Func_str0090__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0090( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1957,7 +1977,7 @@ static void Func_str0090( ccTscb *tscb )
 Func_str0301
 ================
 */
-#ifdef NON_MATCHING // 001923b0 Func_str0301__FP6ccTscb
+#ifdef NON_MATCHING // 001923b0 Func_str0301__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0301( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -2003,7 +2023,7 @@ static void Func_str0301( ccTscb *tscb )
 Func_str0350
 ================
 */
-#ifdef NON_MATCHING // 00192e80 Func_str0350__FP6ccTscb
+#ifdef NON_MATCHING // 00192e80 Func_str0350__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0350( ccTscb *tscb )
 {
     static char *fogOffObj[2] = { "OBJ_sfp7bac2", "" };
@@ -2049,7 +2069,7 @@ static void Func_str0350( ccTscb *tscb )
 Func_str0305
 ================
 */
-#ifdef NON_MATCHING // 001938d0 Func_str0305__FP6ccTscb
+#ifdef NON_MATCHING // 001938d0 Func_str0305__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0305( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -2108,7 +2128,7 @@ static void Func_str0305( ccTscb *tscb )
 Func_str0110
 ================
 */
-#ifdef NON_MATCHING // 00194410 Func_str0110__FP6ccTscb
+#ifdef NON_MATCHING // 00194410 Func_str0110__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0110( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -2187,7 +2207,7 @@ static void Func_str0110( ccTscb *tscb )
 Func_str0120
 ================
 */
-#ifdef NON_MATCHING // 001950b0 Func_str0120__FP6ccTscb
+#ifdef NON_MATCHING // 001950b0 Func_str0120__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0120( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -2294,7 +2314,7 @@ static void Func_str0120( ccTscb *tscb )
 Func_str0130
 ================
 */
-#ifdef NON_MATCHING // 001961c0 Func_str0130__FP6ccTscb
+#ifdef NON_MATCHING // 001961c0 Func_str0130__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0130( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -2344,7 +2364,7 @@ static void Func_str0130( ccTscb *tscb )
 Func_str0610
 ================
 */
-#ifdef NON_MATCHING // 00196c00 Func_str0610__FP6ccTscb
+#ifdef NON_MATCHING // 00196c00 Func_str0610__FP6ccTscb MATCH-PENDING: R17, pass-through helpers ccGetDemoStream, ccFramesLeft, ccBufferSampling_sc::Layer (byte exact)
 static void Func_str0610( ccTscb *tscb )
 {
     static char *fogObj0610[2] = { "OBJ_sfp7bac2", "" };
@@ -2435,7 +2455,7 @@ void ccEndStreamDemoThread()
 ccSetStreamDemoThread
 ================
 */
-#ifdef NON_MATCHING // 001979c0 ccSetStreamDemoThread__FP8ccStream
+#ifdef NON_MATCHING // 001979c0 ccSetStreamDemoThread__FP8ccStream OPEN: 21 of 121 words, size or frame: retail keeps the character tested in a1 and loads the table's name after the call; not closed
 void ccSetStreamDemoThread( ccStream *ccs )
 {
     demoFuncTbl *funcTbl;
