@@ -60,17 +60,54 @@ void WORLD::DrawSubObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
 WORLD::DrawLakeOnMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a2510 DrawLakeOnMiniMap__5WORLDFiiPiPi
+#ifdef NON_MATCHING // 005a2510 DrawLakeOnMiniMap__5WORLDFiiPiPi OPEN: 26 of 204 words, register/schedule: order of the x and y offset sums in the event-area loop, registers in the other branch
 void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
 {
-    int posofs[18];                          // sp+128
-    int circleY;                             // v0
-    int circleX;                             // v0
-    int i;                                   // s5
-    int y;                                   // s4
-    int x;                                   // s3
-    float pos[4];                            // sp+112
-    // TODO
+    float pos[4];
+    int x;
+    int y;
+    int i;
+    int circleX;
+    int circleY;
+    int posofs[18] = {
+        0, 0, -160, 0, 160, 0, 0, -160, 0, 160,
+        -160, -160, 160, -160, -160, 160, 160, 160,
+    };
+
+    SetSpriteTexel( minimap, 185, 13 );
+    SetSpriteSize( minimap, 18, 18 );
+    SetSpriteAlpha( minimap, 128 );
+    if ( worldman->fieldMapMode == 1 )
+    {
+        sceVu0CopyVector( pos, plw.pw->pos );
+        x = pos[0] / 300.0f;
+        y = pos[1] / 300.0f;
+        subx = x;
+        suby = 80 - y;
+        x = fobj2[water]->wp[0] / 300.0f;
+        x = 160 - x;
+        y = fobj2[water]->wp[1] / 300.0f;
+        for ( i = 0; i < 9; i++ )
+        {
+            circleY = y + suby - 9;
+            circleY += posofs[i * 2 + 1];
+            circleX = x + ( subx - 80 );
+            circleX = circleX - 9 + posofs[i * 2];
+            SetSpritePosInt( minimap, circleX, circleY );
+            SetSpriteCenter( minimap, 0.0f, 0.0f );
+            minimap->MakePacket( 0, 1 );
+        }
+    }
+    else
+    {
+        circleX = 79 - fobj2[water]->mx;
+        circleX = circleX >= 40 ? xpos[1] + ( circleX - 40 ) * 4 : xpos[0] + circleX * 4;
+        circleY = fobj2[water]->my;
+        circleY = circleY >= 40 ? ypos[1] + ( circleY - 40 ) * 4 : ypos[0] + circleY * 4;
+        SetSpritePosInt( minimap, circleX - subx - 9, circleY - suby - 9 );
+        SetSpriteCenter( minimap, 0.0f, 0.0f );
+        minimap->MakePacket( 0, 1 );
+    }
 }
 #endif
 
