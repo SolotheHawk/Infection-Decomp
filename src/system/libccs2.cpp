@@ -3070,20 +3070,82 @@ void ccAnm::ResetAnmCtrlWork( ccAnmCtrlWork *wp )
 ccAnm::InitAnmCtrlWork
 ================
 */
-#ifdef NON_MATCHING // 00150360 InitAnmCtrlWork__5ccAnmFP9ccAnmCtrlP10ccAnmIndex
 void ccAnm::InitAnmCtrlWork( ccAnmCtrl *c, ccAnmIndex *anmIndex )
 {
-    ccAnmCtrlWork *wp;                       // v0
-    ccAnmOmniLightCtrl *ctrl;                // v0
-    // ccAnmSpotLightCtrl *ctrl;                // v0 (listed again: an inner block's local of the same name)
-    // ccAnmDirectLightCtrl *ctrl;              // v0 (listed again: an inner block's local of the same name)
-    // ccAnmDistantLightCtrl *ctrl;             // v0 (listed again: an inner block's local of the same name)
-    // ccAnmMatCtrl *ctrl;                      // v0 (listed again: an inner block's local of the same name)
-    // ccAnmObjCtrl *ctrl;                      // v0 (listed again: an inner block's local of the same name)
-    unsigned int size;                       // s0
-    // TODO
+    ccAnmCtrlWork *wp;
+    unsigned int size;
+
+    size = sizeof( ccAnmCtrlWork );
+    switch ( c->ccstag )
+    {
+    case 0x102:
+    {
+        ccAnmObjCtrl *ctrl = (ccAnmObjCtrl *)c;
+        size += ccAnmCtrlFVec3_GetSize( ctrl->flag.trans );
+        size += ccAnmCtrlRot_GetSize( ctrl->flag.rot );
+        size += ccAnmCtrlFVec3_GetSize( ctrl->flag.scale );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.tp );
+        break;
+    }
+    case 0x202:
+    {
+        ccAnmMatCtrl *ctrl = (ccAnmMatCtrl *)c;
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.upos );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.vpos );
+        break;
+    }
+    case 0x603:
+    {
+        ccAnmDistantLightCtrl *ctrl = (ccAnmDistantLightCtrl *)c;
+        size += ccAnmCtrlRot_GetSize( ctrl->flag.rot );
+        size += ccAnmCtrlColor_GetSize( ctrl->flag.color );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.intensity );
+        break;
+    }
+    case 0x605:
+    {
+        ccAnmDirectLightCtrl *ctrl = (ccAnmDirectLightCtrl *)c;
+        size += ccAnmCtrlFVec3_GetSize( ctrl->flag.trans );
+        size += ccAnmCtrlRot_GetSize( ctrl->flag.rot );
+        size += ccAnmCtrlColor_GetSize( ctrl->flag.color );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.intensity );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.farDownStart );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.farDownEnd );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.hotSpot );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.fallOff );
+        break;
+    }
+    case 0x607:
+    {
+        ccAnmSpotLightCtrl *ctrl = (ccAnmSpotLightCtrl *)c;
+        size += ccAnmCtrlFVec3_GetSize( ctrl->flag.trans );
+        size += ccAnmCtrlRot_GetSize( ctrl->flag.rot );
+        size += ccAnmCtrlColor_GetSize( ctrl->flag.color );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.intensity );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.farDownStart );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.farDownEnd );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.hotSpot );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.fallOff );
+        break;
+    }
+    case 0x609:
+    {
+        ccAnmOmniLightCtrl *ctrl = (ccAnmOmniLightCtrl *)c;
+        size += ccAnmCtrlFVec3_GetSize( ctrl->flag.trans );
+        size += ccAnmCtrlColor_GetSize( ctrl->flag.color );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.intensity );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.farDownStart );
+        size += ccAnmCtrlFloat_GetSize( ctrl->flag.farDownEnd );
+        break;
+    }
+    }
+    wp = (ccAnmCtrlWork *)ccMalloc( size );
+    wp->next = workRoot;
+    workRoot = wp;
+    wp->ctrl = c;
+    wp->anmIndex = anmIndex;
+    ResetAnmCtrlWork( wp );
 }
-#endif
 
 /*
 ================
