@@ -27,10 +27,12 @@ static inline void ccInitRasterNoizeMenu( ccRasterNoizeMenuSDM *m, ccLayer *laye
 {
     for ( int i = 0; i < 8; i++ )
     {
-        m->noize[i].Init( layer );
-        m->noize[i].moveY = 0;
-        m->noize[i].offsY = 0;
-        m->noize[i].posY = 0;
+        ccRasterNoizeMenuSD *n = &m->noize[i];
+
+        n->Init( layer );
+        n->moveY = 0;
+        n->offsY = 0;
+        n->posY = 0;
     }
 }
 
@@ -44,15 +46,21 @@ static inline void ccSetTexRasterNoizeMenu( ccRasterNoizeMenuSDM *m )
 
 static inline void ccSetRandomRasterNoizeMenu( ccRasterNoizeMenuSDM *m )
 {
-    for ( int i = 0; i < 8; i++ )
-    {
-        int y = rand() % 50 + i * 48;
-        int h = rand() % 11 + 2;
+    int y;
+    int h;
+    int i;
+    ccRasterNoizeMenuSD *n;
 
-        m->noize[i].offsY = 0;
-        m->noize[i].posY = y;
-        m->noize[i].moveY = rand() % 32 - 16;
-        m->noize[i].SetYH( y, h );
+    for ( i = 0; i < 8; i++ )
+    {
+        y = rand() % 50;
+        y += i * 48;
+        h = rand() % 11 + 2;
+        n = &m->noize[i];
+        n->offsY = 0;
+        n->posY = y;
+        n->moveY = rand() % 32 - 16;
+        n->SetYH( y, h );
     }
 }
 

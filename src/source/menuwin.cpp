@@ -355,7 +355,7 @@ ccMenuList::ccMenuList()
 ccNoiz::ccNoiz
 ================
 */
-#ifdef NON_MATCHING // 001bb080 __ct__6ccNoizFv
+#ifdef NON_MATCHING // 001bb080 __ct__6ccNoizFv OPEN: 76 of 113 words, inline: retail runs the array constructor loop of new ccRasterNoizeMenuSDM, so ccRasterNoize needs an inline ccRasterNoize() {} in syslayer.h (74 words with it)
 ccNoiz::ccNoiz()
 {
     cntRn = 0;
@@ -389,7 +389,7 @@ ccNoiz::~ccNoiz()
 ccNoiz::SetNoizRn
 ================
 */
-#ifdef NON_MATCHING // 001bb2e0 SetNoizRn__6ccNoizFi
+#ifdef NON_MATCHING // 001bb2e0 SetNoizRn__6ccNoizFi OPEN: 4 of 73 words, register/schedule: the raster set and the band height take s3 and s1 swapped
 void ccNoiz::SetNoizRn( int rn )
 {
     if ( rn > 0 )
@@ -445,7 +445,7 @@ void ccNoiz::SetNoizBr( int br )
 ccNoiz::SetNoiz
 ================
 */
-#ifdef NON_MATCHING // 001bb4b0 SetNoiz__6ccNoizFiii
+#ifdef NON_MATCHING // 001bb4b0 SetNoiz__6ccNoizFiii OPEN: 15 of 119 words, register/schedule: as SetNoizRn, which it inlines
 void ccNoiz::SetNoiz( int rn, int bs, int br )
 {
     if ( rn || bs || br )
@@ -473,7 +473,8 @@ void ccNoiz::Draw()
     ccLayer::active = noizLayer;
     if ( cntRn )
     {
-        if ( --cntRn < 0 )
+        cntRn--;
+        if ( cntRn < 0 )
         {
             cntRn = 0;
         }
@@ -481,7 +482,8 @@ void ccNoiz::Draw()
     }
     if ( cntBs )
     {
-        if ( --cntBs < 0 )
+        cntBs--;
+        if ( cntBs < 0 )
         {
             cntBs = 0;
         }
@@ -496,7 +498,8 @@ void ccNoiz::Draw()
     }
     if ( cntBr )
     {
-        if ( --cntBr < 0 )
+        cntBr--;
+        if ( cntBr < 0 )
         {
             cntBr = 0;
         }
