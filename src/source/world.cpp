@@ -1043,22 +1043,156 @@ void WORLD::SetFood()
 WORLD::SetSpecialObj
 ================
 */
-#ifdef NON_MATCHING // 005aae90 SetSpecialObj__5WORLDFv
 void WORLD::SetSpecialObj()
 {
-    ccEntryParam param;                      // sp+208
-    float in1[4];                            // sp+192
-    float in0[4];                            // sp+176
-    float pos[4];                            // sp+160
-    ccCoord *coord;                          // s4
-    // ccSubstSearchResult result;              // sp+312
-    int idx;                                 // v0
-    int k;                                   // v0
-    int j;                                   // s3
-    int i;                                   // s2
-    // TODO
+    int i;
+    int j;
+    int k;
+    int idx;                                 // recorded; nothing reads it
+    ccSubstSearchResult result( 64 );
+    ccCoord *coord;
+    float pos[4];
+    float in0[4];
+    float in1[4];
+    ccEntryParam param;
+
+    worldman->GetDungeonMarkerPoint( in0, in1 );
+    ccEntryParamClear( &param );
+    sceVu0CopyVector( param.pos, in0 );
+    param.type = 1;
+    param.id = 21;
+    param.area = 1;
+    param.entRoot = -1;
+    param.areaNum = game->field;
+    param.land = 0;
+    switch ( worldman->eventAreaNumber )
+    {
+    case 28:
+    case 39:
+    case 40:
+    case 41:
+    case 42:
+    case 53:
+    case 54:
+    case 55:
+    case 56:
+    case 57:
+    case 78:
+    case 79:
+    case 80:
+    case 81:
+    case 82:
+    case 109:
+    case 110:
+    case 111:
+    case 112:
+    case 113:
+        break;
+    default:
+        g_entCtrl->entryObject( &param );
+        sceVu0CopyVector( param.pos, in1 );
+        g_entCtrl->entryObject( &param );
+        break;
+    }
+    for ( i = 0; i < KeyObjNum; i++ )
+    {
+        result.num = 0;
+        if ( fobj2[i]->anm )
+        {
+            fobj2[i]->anm->GetSubstAdrs( "OBJ_xgsymb*", &result );
+        }
+        else
+        {
+            fobj2[i]->clump->GetObjAdrsF( "OBJ_xgsymb*", 0, &result );
+        }
+        if ( result.num && fieldrand( 100 ) > 40 )
+        {
+            k = fieldrand( result.num );
+            coord = (ccCoord *)result.tbl[k].adrs;
+            coord->GetWorldPos( pos );
+            sceVu0AddVector( pos, pos, fobj2[i]->wp );
+            pos[3] = 1.0f;
+            ccEntryParamClear( &param );
+            sceVu0CopyVector( param.pos, pos );
+            param.type = 1;
+            param.id = 18;
+            param.area = 1;
+            param.entRoot = -1;
+            param.areaNum = game->field;
+            param.land = 0;
+            g_entCtrl->entryObject( &param );
+        }
+    }
+    for ( j = 0; j < 40; j++ )
+    {
+        for ( i = 0; i < 40; i++ )
+        {
+            result.num = 0;
+            if ( fobj[i][j] )
+            {
+                if ( fobj[i][j]->anm )
+                {
+                    fobj[i][j]->anm->GetSubstAdrs( "OBJ_xgsymb*", &result );
+                }
+                if ( result.num && fieldrand( 100 ) > 40 )
+                {
+                    k = fieldrand( result.num );
+                    coord = (ccCoord *)result.tbl[k].adrs;
+                    coord->GetWorldPos( pos );
+                    sceVu0AddVector( pos, pos, fobj[i][j]->wp );
+                    pos[3] = 1.0f;
+                    ccEntryParamClear( &param );
+                    sceVu0CopyVector( param.pos, pos );
+                    param.type = 1;
+                    param.id = 18;
+                    param.area = 1;
+                    param.entRoot = -1;
+                    param.areaNum = game->field;
+                    param.land = 0;
+                    g_entCtrl->entryObject( &param );
+                }
+            }
+        }
+    }
+    if ( worldman->GetFieldType() == 7 )
+    {
+        for ( j = 0; j < 40; j++ )
+        {
+            for ( i = 0; i < 40; i++ )
+            {
+                if ( fobj[i][j] )
+                {
+                    result.num = 0;
+                    if ( fobj[i][j]->anm )
+                    {
+                        fobj[i][j]->anm->GetSubstAdrs( "OBJ_roc1fire", &result );
+                    }
+                    if ( result.num )
+                    {
+                        coord = (ccCoord *)result.tbl[0].adrs;
+                        coord->GetWorldPos( pos );
+                        sceVu0AddVector( firePos[fireNum], pos, fobj[i][j]->wp );
+                        firePos[fireNum][3] = 1.0f;
+                        fireNum++;
+                    }
+                    result.num = 0;
+                    if ( fobj[i][j]->anm )
+                    {
+                        fobj[i][j]->anm->GetSubstAdrs( "OBJ_roc3fire", &result );
+                    }
+                    if ( result.num )
+                    {
+                        coord = (ccCoord *)result.tbl[0].adrs;
+                        coord->GetWorldPos( pos );
+                        sceVu0AddVector( firePos[fireNum], pos, fobj[i][j]->wp );
+                        firePos[fireNum][3] = 1.0f;
+                        fireNum++;
+                    }
+                }
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
