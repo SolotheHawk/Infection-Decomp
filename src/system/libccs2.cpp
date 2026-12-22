@@ -2,6 +2,8 @@
 
 #include "system/libccs2.h"
 #include "system/system.h"
+#include "system/libcc3d.h"
+#include "system/libhit.h"
 #include "system/sysmem.h"
 #include "system/syshelper.h"
 #include "system/anmctrl.h"
@@ -1265,34 +1267,166 @@ ccAnm::ccAnm()
     funcNoteProcess = funcDefaultNoteProcess;
 }
 
+// invented name: the PRIM register's blend bit of a model (libcc3d.cpp defines the same)
+#define CC_MODEL_BLEND      0x20
+
+// Copies of libcc3d.cpp's inline members: retail expands them here as well, so their bodies belong in
+// libcc3d.h
+inline void ccModel::SetHitMatrix( ccCoord *coord )
+{
+    if ( hit )
+    {
+        coord->SetLWMatrix();
+        sceVu0CopyMatrix( hit->rm, coord->lwMatrix );
+        sceVu0InversMatrix( hit->im, coord->lwMatrix );
+    }
+}
+
+inline void ccModel::HitEnable( int type )
+{
+    if ( hit )
+    {
+        hit->HitEnable( 0 );
+        hit->type = type;
+    }
+}
+
+inline void ccModel::SetBlendType( int type )
+{
+    *(unsigned long *)&alpha = alphaBlendTbl[type];
+    if ( type == 0 )
+    {
+        SetRenderState( S_ZWRITEENABLE, 1 );
+        flag &= ~CC_MODEL_BLEND;
+    }
+    else
+    {
+        SetRenderState( S_ZWRITEENABLE, 0 );
+        flag |= CC_MODEL_BLEND;
+    }
+}
+
+// invented name: gives an object's hit model the object's matrix
+static inline void ccSetObjHitMatrix( ccObj *obj )
+{
+    if ( obj->model )
+    {
+        obj->SetLWMatrix();
+        obj->model->SetHitMatrix( obj );
+    }
+}
+
+// invented name: sets the blend type of an object's model, if it has one
+static inline void ccSetObjBlendType( ccObj *obj, int type )
+{
+    if ( obj->model )
+    {
+        obj->model->SetBlendType( type );
+    }
+}
+
+// invented name: frees an animation's list of controller work areas
+static inline void ccFreeWorkList( ccAnmCtrlWork *now )
+{
+    ccAnmCtrlWork *next;
+
+    while ( now )
+    {
+        next = now->next;
+        ccFree( now );
+        now = next;
+    }
+}
+
 /*
 ================
 ccAnm::~ccAnm
 ================
 */
-#ifdef NON_MATCHING // 0014fcf0 __dt__5ccAnmFv
 ccAnm::~ccAnm()
 {
-    ccAnmClumpList *next;                    // s0
-    ccAnmClumpList *now;                     // v0
-    // TODO
+    ccAnmClumpList *next;
+    ccAnmClumpList *now;
+
+    if ( anmChunk )
+    {
+        HitDisable();
+    }
+    now = clumpListRoot;
+    while ( now )
+    {
+        next = now->next;
+        ccFree( now );
+        now = next;
+    }
+    if ( workRoot )
+    {
+        ccFreeWorkList( workRoot );
+        workRoot = 0;
+    }
+    if ( anmIndex )
+    {
+        DeleteAnmIndex();
+    }
+    if ( modifyMat )
+    {
+        ccFree( modifyMat );
+    }
+    if ( noteRoot )
+    {
+        noteRoot->DelAll();
+        noteRoot = 0;
+    }
 }
-#endif
 
 /*
 ================
 ccAnm::DeleteAnmIndex
 ================
 */
-#ifdef NON_MATCHING // 0014fe10 DeleteAnmIndex__5ccAnmFv
 void ccAnm::DeleteAnmIndex()
 {
-    unsigned int i;                          // s2
-    unsigned int l_indexNum;                 // s1
-    ccAnmIndex *l_anmIndex;                  // s0
-    // TODO
+    ccAnmIndex *l_anmIndex;
+    unsigned int l_indexNum;
+    unsigned int i;
+
+    l_anmIndex = anmIndex;
+    l_indexNum = anmChunk->indexNum;
+    for ( i = 0; i < l_indexNum; i++ )
+    {
+        if ( l_anmIndex[i].flag & 1 )
+        {
+            switch ( anmIndex[i].ccstag )
+            {
+            case 0x100:
+                delete (ccObj *)l_anmIndex[i].subst;
+                break;
+            case 0xd00:
+                delete (ccPart *)l_anmIndex[i].subst;
+                break;
+            case 0xe00:
+                delete (ccEffObj *)l_anmIndex[i].subst;
+                break;
+            case 0x500:
+                if ( l_anmIndex[i].subst )
+                {
+                    ::operator delete( l_anmIndex[i].subst );
+                }
+                break;
+            case 0x600:
+                delete (ccLight *)l_anmIndex[i].subst;
+                break;
+            case 0x800:
+                delete (ccModel *)l_anmIndex[i].subst;
+                break;
+            case 0x1900:
+                delete (ccMorpher *)l_anmIndex[i].subst;
+                break;
+            }
+        }
+    }
+    ccFree( anmIndex );
 }
-#endif
 
 /*
 ================
@@ -1440,80 +1574,146 @@ void ccAnm::SetLightEnv( ccAnmOption opt )
 ccAnm::GetSubstAdrs
 ================
 */
-#ifdef NON_MATCHING // 00151ce0 GetSubstAdrs__5ccAnmFPCcP19ccSubstSearchResult
 void ccAnm::GetSubstAdrs( char const *name, ccSubstSearchResult *result )
 {
-    int i;                                   // s0
-    ccSearchChunkName tmp;                   // sp+96
-    // TODO
+    int i;
+    ccSearchChunkName tmp;
+
+    ccSetSearchChunkName( tmp, name );
+    for ( i = 0; i < anmChunk->indexNum; i++ )
+    {
+        if ( ccMatchIndex( tmp, anmChunk->indexTbl[i].index ) )
+        {
+            result->SetTbl( anmIndex[i].subst, anmIndex[i].ccstag );
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccAnm::GetSubstAdrsF
 ================
 */
-#ifdef NON_MATCHING // 00151da0 GetSubstAdrsF__5ccAnmFPCcb
-void *ccAnm::GetSubstAdrsF( char const *name, bool  )
+void *ccAnm::GetSubstAdrsF( char const *name, bool f )
 {
-    int i;                                   // s0
-    ccSearchChunkName tmp;                   // sp+80
-    // TODO
+    int i;
+    ccSearchChunkName tmp;
+
+    ccSetSearchChunkName( tmp, name );
+    for ( i = 0; i < anmChunk->indexNum; i++ )
+    {
+        if ( ccMatchIndex( tmp, anmChunk->indexTbl[i].index ) )
+        {
+            return anmIndex[i].subst;
+        }
+    }
+    ccASSERT( f != 0 );
+    return 0;
 }
-#endif
 
 /*
 ================
 ccAnm::HitEnable
 ================
 */
-#ifdef NON_MATCHING // 00151e60 HitEnable__5ccAnmFv
 void ccAnm::HitEnable()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < anmChunk->indexNum; i++ )
+    {
+        switch ( anmIndex[i].ccstag )
+        {
+        case 0x800:
+            if ( ( (ccModel *)anmIndex[i].subst )->hit )
+            {
+                ( (ccModel *)anmIndex[i].subst )->hit->HitEnable( 0 );
+            }
+            break;
+        case 0x100:
+            if ( ( (ccObj *)anmIndex[i].subst )->model && ( (ccObj *)anmIndex[i].subst )->model->hit )
+            {
+                ( (ccObj *)anmIndex[i].subst )->model->hit->HitEnable( 0 );
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccAnm::HitEnable
 ================
 */
-#ifdef NON_MATCHING // 00151f30 HitEnable__5ccAnmFi
 void ccAnm::HitEnable( int type )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < anmChunk->indexNum; i++ )
+    {
+        switch ( anmIndex[i].ccstag )
+        {
+        case 0x800:
+            ( (ccModel *)anmIndex[i].subst )->HitEnable( type );
+            break;
+        case 0x100:
+            if ( ( (ccObj *)anmIndex[i].subst )->model )
+            {
+                ( (ccObj *)anmIndex[i].subst )->model->HitEnable( type );
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccAnm::HitDisable
 ================
 */
-#ifdef NON_MATCHING // 00152020 HitDisable__5ccAnmFv
 void ccAnm::HitDisable()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < anmChunk->indexNum; i++ )
+    {
+        switch ( anmIndex[i].ccstag )
+        {
+        case 0x800:
+            if ( ( (ccModel *)anmIndex[i].subst )->hit )
+            {
+                ( (ccModel *)anmIndex[i].subst )->hit->HitDisable();
+            }
+            break;
+        case 0x100:
+            if ( ( (ccObj *)anmIndex[i].subst )->model && ( (ccObj *)anmIndex[i].subst )->model->hit )
+            {
+                ( (ccObj *)anmIndex[i].subst )->model->hit->HitDisable();
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccAnm::SetHitMatrix
 ================
 */
-#ifdef NON_MATCHING // 001520f0 SetHitMatrix__5ccAnmFv
 void ccAnm::SetHitMatrix()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < anmChunk->indexNum; i++ )
+    {
+        switch ( anmIndex[i].ccstag )
+        {
+        case 0x100:
+            ccSetObjHitMatrix( (ccObj *)anmIndex[i].subst );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -1555,16 +1755,40 @@ int ccAnm::_AnimateForward( unsigned int addframe )
 ccAnm::_AnimateFrame
 ================
 */
-#ifdef NON_MATCHING // 00152400 _AnimateFrame__5ccAnmFUi
 int ccAnm::_AnimateFrame( unsigned int frame )
 {
-    ccAnmCtrlWork *now;                      // s2
-    void (*funcSave)(ccAnmNote *);           // s0
-    unsigned int f;                          // v0
-    unsigned int fn;                         // v0
-    // TODO
+    ccAnmCtrlWork *now;
+    void (*funcSave)(ccAnmNote *);
+    unsigned int f;
+    unsigned int fn;
+
+    if ( anmIndex == 0 )
+    {
+        return 0;
+    }
+    fn = ( frameNow << 8 ) + frameCnt;
+    if ( frame == fn )
+    {
+        noteRoot->DelAll();
+        noteRoot = 0;
+        return 0;
+    }
+    if ( frame < fn )
+    {
+        for ( now = workRoot; now; now = now->next )
+        {
+            ResetAnmCtrlWork( now );
+        }
+        frameNow = 0;
+        frameCnt = 0;
+        fn = 0;
+    }
+    funcSave = funcNoteProcess;
+    funcNoteProcess = 0;
+    f = _AnimateForward( frame - fn );
+    funcNoteProcess = funcSave;
+    return f;
 }
-#endif
 
 /*
 ================
@@ -1587,88 +1811,154 @@ void ccAnm::Draw()
 ccAnm::GetAmbient
 ================
 */
-#ifdef NON_MATCHING // 001528e0 GetAmbient__5ccAnmFPf
 void ccAnm::GetAmbient( float *amb )
 {
-    // TODO
+    amb[0] = (float)( anmChunk->ambient & 0xff ) / 255.0f;
+    amb[1] = (float)( ( anmChunk->ambient >> 8 ) & 0xff ) / 255.0f;
+    amb[2] = (float)( ( anmChunk->ambient >> 16 ) & 0xff ) / 255.0f;
 }
-#endif
 
 /*
 ================
 ccAnm::SetShadowSw
 ================
 */
-#ifdef NON_MATCHING // 001529e0 SetShadowSw__5ccAnmFi
 void ccAnm::SetShadowSw( int sw )
 {
-    int i;                                   // t1
-    // TODO
+    int i;
+
+    for ( i = 0; i < anmChunk->indexNum; i++ )
+    {
+        switch ( anmIndex[i].ccstag )
+        {
+        case 0x100:
+            ( (ccObj *)anmIndex[i].subst )->shadowSW = sw;
+            break;
+        }
+    }
 }
-#endif
+
+// invented name: the fog switch of an effect object's sprite (its place is ccEffObj, libcc3d.h)
+static inline void ccSetEffFog( ccEffObj *obj, int sw )
+{
+    obj->eff.SetFogSw( sw );
+}
 
 /*
 ================
 ccAnm::SetFogSw
 ================
 */
-#ifdef NON_MATCHING // 00152a60 SetFogSw__5ccAnmFi
 void ccAnm::SetFogSw( int sw )
 {
-    int i;                                   // t5
-    // TODO
+    int i;
+
+    for ( i = 0; i < anmChunk->indexNum; i++ )
+    {
+        switch ( anmIndex[i].ccstag )
+        {
+        case 0x100:
+            ( (ccObj *)anmIndex[i].subst )->fogSW = sw;
+            break;
+        case 0xe00:
+            ccSetEffFog( (ccEffObj *)anmIndex[i].subst, sw );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccAnm::SetRenderState
 ================
 */
-#ifdef NON_MATCHING // 00152b10 SetRenderState__5ccAnmF20CC_RENDER_STATE_TYPEi
 void ccAnm::SetRenderState( CC_RENDER_STATE_TYPE state, int value )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < anmChunk->indexNum; i++ )
+    {
+        switch ( anmIndex[i].ccstag )
+        {
+        case 0x100:
+            ( (ccObj *)anmIndex[i].subst )->SetRenderState( state, value );
+            break;
+        case 0xe00:
+            ( (ccEffObj *)anmIndex[i].subst )->SetRenderState( state, value );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccAnm::SetBlendType
 ================
 */
-#ifdef NON_MATCHING // 00152be0 SetBlendType__5ccAnmFUc
 void ccAnm::SetBlendType( unsigned char type )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < anmChunk->indexNum; i++ )
+    {
+        switch ( anmIndex[i].ccstag )
+        {
+        case 0x100:
+            ccSetObjBlendType( (ccObj *)anmIndex[i].subst, type );
+            break;
+        case 0xe00:
+            ( (ccEffObj *)anmIndex[i].subst )->eff.SetBlendType( type );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccAnm::ChangeClut
 ================
 */
-#ifdef NON_MATCHING // 00152d00 ChangeClut__5ccAnmFP11ccClutChunkP11ccClutChunk
 void ccAnm::ChangeClut( ccClutChunk *clut1, ccClutChunk *clut2 )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < anmChunk->indexNum; i++ )
+    {
+        switch ( anmIndex[i].ccstag )
+        {
+        case 0x100:
+            if ( ( (ccObj *)anmIndex[i].subst )->model )
+            {
+                ( (ccObj *)anmIndex[i].subst )->model->ChangeClut( clut1, clut2 );
+            }
+            break;
+        case 0xe00:
+            ( (ccEffObj *)anmIndex[i].subst )->ChangeClut( clut1, clut2 );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccAnm::SetUV
 ================
 */
-#ifdef NON_MATCHING // 00152de0 SetUV__5ccAnmFiiP15ccMaterialChunki
 void ccAnm::SetUV( int u, int v, ccMaterialChunk *check, int mask )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < anmChunk->indexNum; i++ )
+    {
+        switch ( anmIndex[i].ccstag )
+        {
+        case 0x100:
+            if ( ( (ccObj *)anmIndex[i].subst )->model )
+            {
+                ( (ccObj *)anmIndex[i].subst )->model->SetUV( u, v, check, mask );
+            }
+            break;
+        }
+    }
 }
-#endif
 
