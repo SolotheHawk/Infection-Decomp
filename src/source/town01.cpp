@@ -657,7 +657,7 @@ void ROOTTOWN01::DrawMap()
                     SetSpriteTexel( map[1], 164, 0 );
                     SetSpriteSrcSize( map[1], 54, 59 );
                     SetSpriteDrawSize( map[1], 54.0f, 59.0f );
-                    SetSpritePosInt( map[1], RT01ICONPOS[i].tmpx, RT01ICONPOS[i].tmpy );
+                    map[1]->SetPosInt( RT01ICONPOS[i].tmpx, RT01ICONPOS[i].tmpy );
                     SetSpriteCenter( map[1], 0.0f, 0.0f );
                     map[1]->SetAlpha( RT01ICONPOS[i].alpha );
                     if ( RT01ICONPOS[i].x > mapw / 2 )
@@ -673,7 +673,7 @@ void ROOTTOWN01::DrawMap()
                     SetSpriteTexel( map[1], RT01ICONPOS[i].u, RT01ICONPOS[i].v );
                     SetSpriteDrawSize( map[1], 25.0f, 24.0f );
                     SetSpriteSrcSize( map[1], 25, 24 );
-                    SetSpritePosInt( map[1], RT01ICONPOS[i].tmpx2, RT01ICONPOS[i].tmpy2 );
+                    map[1]->SetPosInt( RT01ICONPOS[i].tmpx2, RT01ICONPOS[i].tmpy2 );
                     SetSpriteCenter( map[1], 0.0f, 0.0f );
                     map[1]->SetAlpha( RT01ICONPOS[i].alpha );
                     map[1]->MakePacket( 0, 1 );

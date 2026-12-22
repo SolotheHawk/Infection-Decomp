@@ -772,7 +772,7 @@ void ccThStaffRollLine::Draw( char const *str )
             }
         }
     }
-    SetSpritePosInt( kanji, m_x, m_y );
+    kanji->SetPosInt( m_x, m_y );
     SetSpriteTransp( kanji, m_transparency );
     kanji->Disp( viewBuffer, -1, 1.0f, 1.0f );
     SetSpriteColor( kanji, 7 );

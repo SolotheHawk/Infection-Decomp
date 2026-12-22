@@ -533,7 +533,7 @@ void ROOTTOWN04::DrawMap()
                     SetSpriteTexel( map[1], 164, 0 );
                     SetSpriteSrcSize( map[1], 54, 59 );
                     SetSpriteDrawSize( map[1], 54.0f, 59.0f );
-                    SetSpritePosInt( map[1], RT04ICONPOS[i].tmpx, RT04ICONPOS[i].tmpy );
+                    map[1]->SetPosInt( RT04ICONPOS[i].tmpx, RT04ICONPOS[i].tmpy );
                     map[1]->SetAlpha( RT04ICONPOS[i].alpha );
                     if ( RT04ICONPOS[i].x > mapw / 2 )
                     {
@@ -548,7 +548,7 @@ void ROOTTOWN04::DrawMap()
                     SetSpriteTexel( map[1], RT04ICONPOS[i].u, RT04ICONPOS[i].v );
                     SetSpriteDrawSize( map[1], 25.0f, 24.0f );
                     SetSpriteSrcSize( map[1], 25, 24 );
-                    SetSpritePosInt( map[1], RT04ICONPOS[i].tmpx2, RT04ICONPOS[i].tmpy2 );
+                    map[1]->SetPosInt( RT04ICONPOS[i].tmpx2, RT04ICONPOS[i].tmpy2 );
                     map[1]->SetAlpha( RT04ICONPOS[i].alpha );
                     map[1]->MakePacket( 0, 1 );
                     RT04ICONPOS[i].alpha -= 4;

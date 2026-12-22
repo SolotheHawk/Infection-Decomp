@@ -382,7 +382,7 @@ void ccThBBSCtrl::DrawWritingMsgPage()
         SetSpriteUV( m_maskBbs, 512, pmsg->m_msgList->dateindex * 16 );
         SetSpriteSrcSize( m_maskBbs, 64, 16 );
         SetSpriteDrawSize( m_maskBbs, 64.0f, 16.0f );
-        SetSpritePosInt( m_maskBbs, dateX, 216 );
+        m_maskBbs->SetPosInt( dateX, 216 );
         m_maskBbs->MakePacket( 0, 1 );
     }
     m_MsgPage.m_sbLow.SetRange( 0, pmsg->m_msgList->maxLines + 3 );
@@ -390,7 +390,7 @@ void ccThBBSCtrl::DrawWritingMsgPage()
     SetSpriteUV( m_maskBbs, 256, 16 );
     SetSpriteSrcSize( m_maskBbs, 8, 5 );
     SetSpriteDrawSizeInt( m_maskBbs, 5, m_MsgPage.m_sbLow.m_bLength );
-    SetSpritePosInt( m_maskBbs, 472, m_MsgPage.m_sbLow.m_bPos + 225 );
+    m_maskBbs->SetPosInt( 472, m_MsgPage.m_sbLow.m_bPos + 225 );
     m_maskBbs->MakePacket( 0, 1 );
     nkanji = 0;
     for ( line = start; line < last; line++, my += 18 )
@@ -565,7 +565,7 @@ void ccThBBSCtrl::DrawThreadPage()
     SetSpriteUV( m_maskBbs, 256, 16 );
     SetSpriteSrcSize( m_maskBbs, 8, 5 );
     SetSpriteDrawSizeInt( m_maskBbs, 5, m_ThreadPage.m_sb.m_bLength );
-    SetSpritePosInt( m_maskBbs, 472, m_ThreadPage.m_sb.m_bPos + 62 );
+    m_maskBbs->SetPosInt( 472, m_ThreadPage.m_sb.m_bPos + 62 );
     m_maskBbs->MakePacket( 0, 1 );
     if ( m_thNum - maxLine > 0 )
     {
@@ -686,7 +686,7 @@ void ccThBBSCtrl::DrawMessagePage()
     SetSpriteUV( m_maskBbs, 256, 16 );
     SetSpriteSrcSize( m_maskBbs, 8, 5 );
     SetSpriteDrawSizeInt( m_maskBbs, 5, m_MsgPage.m_sbHigh.m_bLength );
-    SetSpritePosInt( m_maskBbs, 472, m_MsgPage.m_sbHigh.m_bPos + 62 );
+    m_maskBbs->SetPosInt( 472, m_MsgPage.m_sbHigh.m_bPos + 62 );
     m_maskBbs->MakePacket( 0, 1 );
     extraLines = m_MsgPage.thExtra;
     startLine = m_MsgPage.thStart;
@@ -723,7 +723,7 @@ void ccThBBSCtrl::DrawMessagePage()
         ty = my + 65;
         SetSpriteUV( m_maskBbs, 0, 16 );
         SetSpriteSize( m_maskBbs, 16, 16 );
-        SetSpritePosInt( m_maskBbs, 80, ty );
+        m_maskBbs->SetPosInt( 80, ty );
         m_maskBbs->MakePacket( 0, 1 );
         if ( extraLines == 0 && pth->BbsCheck() == 1 )
         {
@@ -780,7 +780,7 @@ void ccThBBSCtrl::DrawMessagePage()
         SetSpriteUV( m_maskBbs, 512, pmsg->m_msgList->dateindex * 16 );
         SetSpriteSrcSize( m_maskBbs, 64, 16 );
         SetSpriteDrawSize( m_maskBbs, 64.0f, 16.0f );
-        SetSpritePosInt( m_maskBbs, dateX, dateY );
+        m_maskBbs->SetPosInt( dateX, dateY );
         m_maskBbs->MakePacket( 0, 1 );
     }
     switch ( m_MsgPage.iDrawState )
@@ -905,7 +905,7 @@ void ccThBBSCtrl::ShowMessage()
     SetSpriteUV( m_maskBbs, 256, 16 );
     SetSpriteSrcSize( m_maskBbs, 8, 5 );
     SetSpriteDrawSizeInt( m_maskBbs, 5, m_MsgPage.m_sbLow.m_bLength );
-    SetSpritePosInt( m_maskBbs, 472, m_MsgPage.m_sbLow.m_bPos + 225 );
+    m_maskBbs->SetPosInt( 472, m_MsgPage.m_sbLow.m_bPos + 225 );
     m_maskBbs->MakePacket( 0, 1 );
     if ( pmsg->m_msgList->maxLines + 3 - m_MsgPage.msgLast > 0 )
     {
@@ -924,7 +924,7 @@ void ccThBBSCtrl::ShowMessage()
         SetSpriteUV( m_maskBbs, 512, pmsg->m_msgList->dateindex * 16 );
         SetSpriteSrcSize( m_maskBbs, 64, 16 );
         SetSpriteDrawSize( m_maskBbs, 64.0f, 16.0f );
-        SetSpritePosInt( m_maskBbs, strlen( pmsg->m_msgList->title ) * 8 + 54, 216 );
+        m_maskBbs->SetPosInt( strlen( pmsg->m_msgList->title ) * 8 + 54, 216 );
         m_maskBbs->MakePacket( 0, 1 );
     }
     my = 216;

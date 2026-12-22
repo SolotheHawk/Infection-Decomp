@@ -352,7 +352,7 @@ void Acces_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
         SetSpriteUV( mask, 208, 0 );
         SetSpriteSize( mask, 14, 11 );
     }
-    SetSpritePosInt( mask, x, y );
+    mask->SetPosInt( x, y );
     mask->MakePacket( 0, 1 );
     mask->SendPacket();
     mask->SetAlpha( 128 );
@@ -572,7 +572,7 @@ void Acces_control::WriteList()
         if ( listNO == n + MinMax )
         {
             strcat( colortitle, TempWall->title );
-            SetSpritePosInt( &kanji[n], 32, n * 17 + 3 );
+            kanji[n].SetPosInt( 32, n * 17 + 3 );
             kanji[n].Disp( colortitle, -1, 1.0f, 1.0f );
             csr = n * 17 + 7;
             kanji[WallNumber].SetPos( 18.0f, 165.0f );
@@ -582,7 +582,7 @@ void Acces_control::WriteList()
         }
         else
         {
-            SetSpritePosInt( &kanji[n], 32, n * 17 + 3 );
+            kanji[n].SetPosInt( 32, n * 17 + 3 );
             kanji[n].Disp( TempWall->title, -1, 1.0f, 1.0f );
         }
         n++;
