@@ -3747,13 +3747,6 @@ void DUNGEON::SetAnmObject( int lvl, int idx )
     }
 }
 
-// invented name: places a coordinate object by a matrix
-static inline void SetCoordMatrix( ccCoord *coord, float (*mat)[4] )
-{
-    sceVu0CopyMatrix( coord->matrix, mat );
-    coord->matCalcSW = 1;
-}
-
 /*
 ================
 DUNGEON::SetWater
@@ -3803,11 +3796,11 @@ void DUNGEON::SetWater( int lvl, int idx )
         water[2]->SetFogSw( 0 );
         obj = (ccObj *)water[2]->GetSubstAdrsF( waterObjName[type], 0 );
         obj->Duplicate( 0x2000 );
-        SetCoordMatrix( water[0], mat );
+        ccSetCoordMatrix( water[0], mat );
         water[0]->Animate();
-        SetCoordMatrix( water[1], mat );
+        ccSetCoordMatrix( water[1], mat );
         water[1]->Animate();
-        SetCoordMatrix( water[2], mat );
+        ccSetCoordMatrix( water[2], mat );
         water[2]->Animate();
     }
     result.num = 0;
@@ -4528,7 +4521,7 @@ void DUNGEON::SetDoor( int lvl, int idx )
             sceVu0CopyMatrix( m, coord->matrix );
             sceVu0RotMatrix( m, m, rot );
             sceVu0TransMatrix( m, m, p );
-            SetCoordMatrix( blockObject, m );
+            ccSetCoordMatrix( blockObject, m );
             blockObject->HitEnable( 1 );
             blockObject->SetHitMatrix( m );
         }
