@@ -23,10 +23,8 @@
 #include "system/font.h"
 #include "source/calc.h"
 #include "source/pgbreed.h"
-#include "source/spc.h"
 #include "source/mcard.h"
 #include "source/player.h"
-#include "source/pgbreed.h"
 #include "system/libcc3d.h"
 #include "source/message.h"
 #include "source/menuwin.h"
@@ -43,22 +41,6 @@
 #include "source/sndlib.h"
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
-#include "system/syshelper.h"
-#include "system/sysdrawenv.h"
-#include "source/msgtbl.h"
-#include "source/useitem.h"
-#include "source/uprollstr.h"
-#include "source/stream.h"
-#include "system/libccs2.h"
-#include "source/personal.h"
-#include "source/skill.h"
-#include "system/fade.h"
-#include "source/spc.h"
-#include "source/evmsg.h"
-#include "source/entctrl.h"
-#include "system/font.h"
-#include "source/calc.h"
-#include "source/pgbreed.h"
 
 // pad bits (invented names, after the SCE pad's)
 #define PAD_L1      0x0004
@@ -486,8 +468,7 @@ ccMenuCtrl::ccMenuCtrl()
 ccMenuCtrl::~ccMenuCtrl
 ================
 */
-#ifdef NON_MATCHING // 0051cc00 __dt__10ccMenuCtrlFv
-#ifdef NON_MATCHING // 0051cc00 __dt__10ccMenuCtrlFv OPEN: 169 of 178 words, call set: exact with ccDamUprStr::ResetAll declared static in uprollstr.h
+#ifdef NON_MATCHING // 0051cc00 __dt__10ccMenuCtrlFv OPEN: 169 of 178 words, call set: exact once uprollstr.h declares static void ResetAll() in ccDamUprStr
 ccMenuCtrl::~ccMenuCtrl()
 {
     // ccDamUprStr::ResetAll();  needs ResetAll declared static (uprollstr.h)
@@ -525,7 +506,6 @@ ccMenuCtrl::~ccMenuCtrl()
     delete menuWin;
     delete menuLayer;
 }
-#endif
 #endif
 
 /*
@@ -3432,7 +3412,7 @@ void ccMenuCtrl::PartyInMenu()
 ccMenuCtrl::PartyInMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00561b90 PartyInMenuDisp__10ccMenuCtrlFv OPEN: 1 of 208 words, register/schedule: operand order of saveData + i * 220 (spcParam[i])
+#ifdef NON_MATCHING // 00561b90 PartyInMenuDisp__10ccMenuCtrlFv OPEN: 105 of 208 words, register/schedule: 1 word beside its real callees (operand order of saveData + i * 220); the parked build inlines empty ones
 void ccMenuCtrl::PartyInMenuDisp()
 {
     ccMenuList *ml;
@@ -3528,7 +3508,7 @@ void ccMenuCtrl::PartyOutMenu()
 ccMenuCtrl::PartyDisbandMenu
 ================
 */
-#ifdef NON_MATCHING // 0053c340 PartyDisbandMenu__10ccMenuCtrlFv OPEN: 303 of 358 words, size/frame: exact once menumsg.h declares extern char *partyOutMenuInfo[]
+#ifdef NON_MATCHING // 0053c340 PartyDisbandMenu__10ccMenuCtrlFv OPEN: 299 of 358 words, size/frame: exact once menumsg.h declares extern char *partyOutMenuInfo[]
 void ccMenuCtrl::PartyDisbandMenu()
 {
     ccCharBaseParam *b;
@@ -5900,7 +5880,7 @@ void ccMenuCtrl::TimeIdolMenu()
 ccMenuCtrl::FountainMenu
 ================
 */
-#ifdef NON_MATCHING // 00548060 FountainMenu__10ccMenuCtrlFv OPEN: 5 of 240 words, register/schedule: retail puts cmndTargetFix = 0 in the delay slot of the select test
+#ifdef NON_MATCHING // 00548060 FountainMenu__10ccMenuCtrlFv OPEN: 107 of 240 words, register/schedule: 5 words beside its real callees (cmndTargetFix = 0 in the select test's delay slot); the parked build inlines empty ones
 void ccMenuCtrl::FountainMenu()
 {
     int i;
@@ -6774,7 +6754,7 @@ void ccMenuCtrl::SellMenu()
 ccMenuCtrl::SellMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00555ee0 SellMenuDisp__10ccMenuCtrlFv OPEN: 6 of 357 words, register/schedule: retail loads the unit string before the font (as LevelDisp)
+#ifdef NON_MATCHING // 00555ee0 SellMenuDisp__10ccMenuCtrlFv OPEN: 347 of 357 words, register/schedule: 6 words beside its real callees (the unit string loads before the font, as LevelDisp); the parked build inlines empty ones
 void ccMenuCtrl::SellMenuDisp()
 {
     ccMenuList *ml;
@@ -8119,7 +8099,7 @@ void ccMenuCtrl::SkillMenuT()
 ccMenuCtrl::TargetMenuT
 ================
 */
-#ifdef NON_MATCHING // 00569a00 TargetMenuT__10ccMenuCtrlFv OPEN: 8 of 201 words, register/schedule: i and em swap s1 and s2
+#ifdef NON_MATCHING // 00569a00 TargetMenuT__10ccMenuCtrlFv OPEN: 47 of 201 words, register/schedule: 8 words beside its real callees (i and em swap s1 and s2); the parked build inlines empty ones
 void ccMenuCtrl::TargetMenuT()
 {
     ccMenuList *ml;
