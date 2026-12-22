@@ -6,6 +6,7 @@
 #include "system/syshelper.h"
 #include "system/anmctrl.h"
 #include "system/sysview.h"
+#include "system/syspcm.h"
 #include "string.h"
 
 /*
@@ -205,19 +206,49 @@ void ccStream::Decode_BltGrp()
     }
 }
 
+// invented name: a box from its corners, with the centre between them
+static inline void ccSetBbox( ccBbox &bbox, const float &minX, const float &minY, const float &minZ,
+                              const float &maxX, const float &maxY, const float &maxZ )
+{
+    bbox.vertex[0][0] = minX;
+    bbox.vertex[1][0] = maxX;
+    bbox.vertex[0][1] = minY;
+    bbox.vertex[1][1] = maxY;
+    bbox.vertex[0][2] = minZ;
+    bbox.vertex[1][2] = maxZ;
+    bbox.vertex[1][3] = 1.0f;
+    bbox.vertex[0][3] = 1.0f;
+    bbox.center[0] = ( minX + maxX ) / 2.0f;
+    bbox.center[1] = ( minY + maxY ) / 2.0f;
+    bbox.center[2] = ( minZ + maxZ ) / 2.0f;
+    bbox.center[3] = 1.0f;
+}
+
 /*
 ================
 ccStream::Decode_Bbox
 ================
 */
-#ifdef NON_MATCHING // 0014a4c0 Decode_Bbox__8ccStreamFv
 void ccStream::Decode_Bbox()
 {
-    ccBboxChunk *chunk;                      // v0
-    CCSTRM_BBOX s[1];                        // sp+64
-    // TODO
+    ccBboxChunk *chunk;
+    CCSTRM_BBOX s[1];
+
+    readBuff->ReadStruct( s, sizeof( CCSTRM_BBOX ) );
+    ccChunkIndex *index = GetIndex( s->myID );
+    ccChunkIndex *modelIndex = GetIndex( s->modelID );
+    if ( index->chunk == 0 || index->chunk == CC_CHUNK_UNSET )
+    {
+        chunk = (ccBboxChunk *)ccMalloc( sizeof( ccBboxChunk ) );
+        index->chunk = chunk;
+        index->ccstag = 0xc00;
+        chunk->next = bboxChunkRoot;
+        bboxChunkRoot = chunk;
+        chunk->index = index;
+        chunk->modelIndex = modelIndex;
+        ccSetBbox( chunk->bbox, s->minX, s->minY, s->minZ, s->maxX, s->maxY, s->maxZ );
+    }
 }
-#endif
 
 /*
 ================
@@ -287,14 +318,35 @@ void ccStream::Decode_Model()
 ccStream::Decode_Anime
 ================
 */
-#ifdef NON_MATCHING // 0014c130 Decode_Anime__8ccStreamFv
+#ifdef NON_MATCHING // 0014c130 Decode_Anime__8ccStreamFv OPEN: 4 of 50 words, register: retail keeps data in a3 and the old list head in a2
 void ccStream::Decode_Anime()
 {
-    unsigned int *data;                      // a3
-    unsigned int frameMax;                   // s1
-    unsigned int size;                       // s0
-    ccAnmChunk *chunk;                       // v0
-    // TODO
+    unsigned int *data;
+    unsigned int size;
+    unsigned int frameMax;
+    ccAnmChunk *chunk;
+
+    ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
+    frameMax = readBuff->ReadU32();
+    size = readBuff->ReadU32();
+    chunk = (ccAnmChunk *)ccMalloc( sizeof( ccAnmChunk ) + size * 4 );
+    data = (unsigned int *)( chunk + 1 );
+    index->ccstag = 0x700;
+    index->chunk = chunk;
+    index->subst = 0;
+    chunk->next = anmChunkRoot;
+    anmChunkRoot = chunk;
+    chunk->index = index;
+    chunk->indexTbl = 0;
+    chunk->indexNum = 0;
+    chunk->parentTbl = 0;
+    chunk->flag = 0;
+    chunk->frameMax = frameMax;
+    chunk->size = size;
+    chunk->data = data;
+    chunk->stream = this;
+    chunk->ambient = 0x80000000;
+    MakeAnimeIndex( chunk );
 }
 #endif
 
@@ -303,15 +355,39 @@ void ccStream::Decode_Anime()
 ccStream::Decode_Clump
 ================
 */
-#ifdef NON_MATCHING // 0014c200 Decode_Clump__8ccStreamFv
 void ccStream::Decode_Clump()
 {
-    int i;                                   // s2
-    unsigned int objNum;                     // s1
-    ccClumpChunk *chunk;                     // s0
-    // TODO
+    ccClumpChunk *chunk;
+    unsigned int objNum;
+    int i;
+
+    ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
+    objNum = readBuff->ReadU16();
+    readBuff->ReadPadding( 4 );
+    chunk = (ccClumpChunk *)ccMalloc( sizeof( ccClumpChunk ) + objNum * 4 );
+    chunk->index = index;
+    chunk->parentTbl = 0;
+    chunk->objNum = objNum;
+    chunk->objIndexTbl = (ccChunkIndex **)( chunk + 1 );
+    chunk->shadowCheckFlag = 1;
+    for ( i = 0; i < objNum; i++ )
+    {
+        chunk->objIndexTbl[i] = GetIndex( readBuff->ReadU32() );
+    }
+    index->ccstag = 0x900;
+    index->chunk = chunk;
+    index->subst = 0;
+    if ( chunk->objIndexTbl[0]->ccstag == 0xe00 )
+    {
+        chunk->index->chunk = 0;
+        DelClumpChunk( chunk );
+    }
+    else
+    {
+        chunk->next = clumpChunkRoot;
+        clumpChunkRoot = chunk;
+    }
 }
-#endif
 
 /*
 ================
@@ -343,12 +419,45 @@ void ccStream::Decode_Particle()
 ccStream::Decode_Shadow
 ================
 */
-#ifdef NON_MATCHING // 0014c3e0 Decode_Shadow__8ccStreamFv
+#ifdef NON_MATCHING // 0014c3e0 Decode_Shadow__8ccStreamFv OPEN: 44 of 60 words, control flow: retail branches over the alloc block from the chunk-present path; ours inverts the test
 void ccStream::Decode_Shadow()
 {
-    ccShadowChunk *chunk;                    // v0
-    S s[1];                                  // sp+48
-    // TODO
+    ccShadowChunk *chunk;
+    struct S
+    {
+        CCSTRM_SHADOW shd;
+    };
+
+    S s[1];
+
+    readBuff->ReadStruct( &s->shd, sizeof( CCSTRM_SHADOW ) );
+    ccChunkIndex *index = GetIndex( s->shd.myID );
+    if ( s->shd.myID )
+    {
+        chunk = (ccShadowChunk *)index->chunk;
+        if ( chunk == 0 || chunk == CC_CHUNK_UNSET )
+        {
+            chunk = (ccShadowChunk *)ccMalloc( sizeof( ccShadowChunk ) );
+            chunk->index = index;
+            index->ccstag = 0x1800;
+            index->chunk = chunk;
+            chunk->pri = 0;
+        }
+    }
+    else
+    {
+        ccASSERT( layerChunkTbl );
+        chunk = layerChunkTbl->defaultShadowChunk;
+    }
+    chunk->buffx = s->shd.buffx;
+    chunk->buffy = s->shd.buffy;
+    chunk->buffw = s->shd.buffw;
+    chunk->buffh = s->shd.buffh;
+    chunk->zbuffx = s->shd.zbuffx;
+    chunk->zbuffy = s->shd.zbuffy;
+    chunk->multi = s->shd.multi;
+    chunk->shift = s->shd.shift;
+    chunk->length = s->shd.length;
 }
 #endif
 
@@ -414,72 +523,203 @@ void ccStream::Decode_Layer()
 ccStream::Decode_Obj2
 ================
 */
-#ifdef NON_MATCHING // 0014c8f0 Decode_Obj2__8ccStreamFv
 void ccStream::Decode_Obj2()
 {
-    ccObj2Chunk *chunk;                      // v0
-    // ccExtObjChunk *chunk;                    // v1 (listed again: an inner block's local of the same name)
-    // ccEffChunk *chunk;                       // v1 (listed again: an inner block's local of the same name)
-    // ccObjChunk *chunk;                       // v1 (listed again: an inner block's local of the same name)
-    unsigned int succession;                 // s0
-    // TODO
+    unsigned int succession;
+
+    ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
+    succession = readBuff->ReadU32();
+    ccChunkIndex *modifierIndex = GetIndexN( readBuff->ReadU32() );
+    ccChunkIndex *layerIndex = GetIndexN( readBuff->ReadU32() );
+    ccChunkIndex *slayerIndex = GetIndexN( readBuff->ReadU32() );
+    if ( index->ccstag == 0x100 )
+    {
+        ccObjChunk *chunk = (ccObjChunk *)index->chunk;
+
+        chunk->succession = succession;
+        chunk->modifierIndex = modifierIndex;
+        chunk->layerIndex = layerIndex;
+        chunk->slayerIndex = slayerIndex;
+    }
+    else if ( index->ccstag == 0xe00 )
+    {
+        ccEffChunk *chunk = (ccEffChunk *)index->chunk;
+
+        chunk->succession = succession;
+        chunk->layerIndex = layerIndex;
+    }
+    else if ( index->ccstag == 0xa00 )
+    {
+        ccExtObjChunk *chunk = (ccExtObjChunk *)index->chunk;
+
+        chunk->succession = succession;
+        chunk->modifierIndex = modifierIndex;
+        chunk->layerIndex = layerIndex;
+        chunk->slayerIndex = slayerIndex;
+    }
+    else
+    {
+        ccObj2Chunk *chunk = new ccObj2Chunk;
+
+        chunk->succession = succession;
+        chunk->modifierIndex = modifierIndex;
+        chunk->layerIndex = layerIndex;
+        chunk->slayerIndex = slayerIndex;
+        index->ccstag = 0x2000;
+        index->chunk = chunk;
+    }
 }
-#endif
 
 /*
 ================
 ccStream::Decode_Obj
 ================
 */
-#ifdef NON_MATCHING // 0014ca40 Decode_Obj__8ccStreamFv
 void ccStream::Decode_Obj()
 {
-    ccObjChunk *chunk;                       // v0
-    ccObj2Chunk *obj2chunk;                  // v0
-    ccChunkIndex *slayerIndex;               // s3
-    ccChunkIndex *layerIndex;                // s2
-    ccChunkIndex *modifierIndex;             // s1
-    unsigned int succession;                 // s0
-    ccChunkIndex *shadowIndex;               // v0
-    // TODO
+    ccChunkIndex *shadowIndex;
+    unsigned int succession;
+    ccChunkIndex *modifierIndex;
+    ccChunkIndex *layerIndex;
+    ccChunkIndex *slayerIndex;
+    ccObj2Chunk *obj2chunk;
+    ccObjChunk *chunk;
+
+    ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
+    ccChunkIndex *parentIndex = GetIndex( readBuff->ReadU32() );
+    ccChunkIndex *modelIndex = GetIndex( readBuff->ReadU32() );
+    shadowIndex = 0;
+    if ( version >= 0x96 )
+    {
+        shadowIndex = GetIndexN( readBuff->ReadU32() );
+    }
+    succession = 0;
+    modifierIndex = 0;
+    layerIndex = 0;
+    slayerIndex = 0;
+    if ( index->ccstag == 0x2000 )
+    {
+        obj2chunk = (ccObj2Chunk *)index->chunk;
+        succession = obj2chunk->succession;
+        modifierIndex = obj2chunk->modifierIndex;
+        layerIndex = obj2chunk->layerIndex;
+        slayerIndex = obj2chunk->slayerIndex;
+        delete obj2chunk;
+    }
+    chunk = (ccObjChunk *)ccMalloc( sizeof( ccObjChunk ) );
+    chunk->next = objChunkRoot;
+    objChunkRoot = chunk;
+    index->ccstag = 0x100;
+    index->chunk = chunk;
+    chunk->index = index;
+    chunk->succession = succession;
+    chunk->modifierIndex = modifierIndex;
+    chunk->layerIndex = layerIndex;
+    chunk->slayerIndex = slayerIndex;
+    chunk->parentIndex = parentIndex;
+    chunk->modelIndex = modelIndex;
+    chunk->shadowIndex = shadowIndex;
 }
-#endif
 
 /*
 ================
 ccStream::Decode_ExtObj
 ================
 */
-#ifdef NON_MATCHING // 0014cb80 Decode_ExtObj__8ccStreamFv
 void ccStream::Decode_ExtObj()
 {
-    ccExtObjChunk *chunk;                    // v0
-    ccObj2Chunk *obj2chunk;                  // v0
-    ccChunkIndex *slayerIndex;               // s3
-    ccChunkIndex *layerIndex;                // s2
-    ccChunkIndex *modifierIndex;             // s1
-    unsigned int succession;                 // s0
-    // TODO
+    unsigned int succession;
+    ccChunkIndex *modifierIndex;
+    ccChunkIndex *layerIndex;
+    ccChunkIndex *slayerIndex;
+    ccObj2Chunk *obj2chunk;
+    ccExtObjChunk *chunk;
+
+    ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
+    ccChunkIndex *parentIndex = GetIndex( readBuff->ReadU32() );
+    ccChunkIndex *objIndex = GetIndex( readBuff->ReadU32() );
+    succession = 0;
+    modifierIndex = 0;
+    layerIndex = 0;
+    slayerIndex = 0;
+    if ( index->ccstag == 0x2000 )
+    {
+        obj2chunk = (ccObj2Chunk *)index->chunk;
+        succession = obj2chunk->succession;
+        modifierIndex = obj2chunk->modifierIndex;
+        layerIndex = obj2chunk->layerIndex;
+        slayerIndex = obj2chunk->slayerIndex;
+        delete obj2chunk;
+    }
+    chunk = (ccExtObjChunk *)ccMalloc( sizeof( ccExtObjChunk ) );
+    chunk->next = extObjChunkRoot;
+    extObjChunkRoot = chunk;
+    index->ccstag = 0xa00;
+    index->chunk = chunk;
+    index->name[0] = 'E';
+    index->name[1] = 'X';
+    index->name[2] = 'T';
+    chunk->index = index;
+    chunk->succession = succession;
+    chunk->modifierIndex = modifierIndex;
+    chunk->layerIndex = layerIndex;
+    chunk->slayerIndex = slayerIndex;
+    chunk->parentIndex = parentIndex;
+    chunk->objIndex = objIndex;
 }
-#endif
 
 /*
 ================
 ccStream::Decode_Eff
 ================
 */
-#ifdef NON_MATCHING // 0014cca0 Decode_Eff__8ccStreamFv
 void ccStream::Decode_Eff()
 {
-    int i;                                   // s1
-    ccEffChunk *chunk;                       // s0
-    ccObj2Chunk *obj2chunk;                  // v0
-    ccChunkIndex *layerIndex;                // s6
-    unsigned int succession;                 // s7
-    CCSTRM_EFF s[1];                         // sp+160
-    // TODO
+    CCSTRM_EFF s[1];
+    unsigned int succession;
+    ccChunkIndex *layerIndex;
+    ccObj2Chunk *obj2chunk;
+    ccEffChunk *chunk;
+    int i;
+
+    readBuff->ReadStruct( s, sizeof( CCSTRM_EFF ) );
+    ccChunkIndex *index = GetIndex( s->myID );
+    ccChunkIndex *texIndex = GetIndex( s->texID );
+    succession = 0;
+    layerIndex = 0;
+    if ( index->ccstag == 0x2000 )
+    {
+        obj2chunk = (ccObj2Chunk *)index->chunk;
+        succession = obj2chunk->succession;
+        layerIndex = obj2chunk->layerIndex;
+        delete obj2chunk;
+    }
+    chunk = (ccEffChunk *)ccMalloc( sizeof( ccEffChunk ) + s->patNum * sizeof( ccEffUVPat ) );
+    chunk->next = effChunkRoot;
+    effChunkRoot = chunk;
+    index->ccstag = 0xe00;
+    index->chunk = chunk;
+    chunk->index = index;
+    chunk->succession = succession;
+    chunk->layerIndex = layerIndex;
+    chunk->texIndex = texIndex;
+    chunk->flag = s->flag;
+    chunk->zoffs = s->zoffs;
+    chunk->patNum = s->patNum;
+    chunk->x0 = s->x0;
+    chunk->x1 = s->x1;
+    chunk->y0 = s->y0;
+    chunk->y1 = s->y1;
+    chunk->wh = s->w + ( s->h << 16 );
+    chunk->pat = (ccEffUVPat *)( chunk + 1 );
+    for ( i = 0; i < s->patNum; i++ )
+    {
+        chunk->pat[i].u = readBuff->ReadU16();
+        chunk->pat[i].v = readBuff->ReadU16();
+        chunk->pat[i].transparency = readBuff->ReadU16();
+        readBuff->ReadPadding( 4 );
+    }
 }
-#endif
 
 /*
 ================
@@ -508,16 +748,32 @@ void ccStream::Decode_Hit()
 ccStream::Decode_Material
 ================
 */
-#ifdef NON_MATCHING // 0014d300 Decode_Material__8ccStreamFv
 void ccStream::Decode_Material()
 {
-    ccMaterialChunk *chunk;                  // v0
-    unsigned short cropV;                    // s1
-    unsigned short cropU;                    // s0
-    float transparency;                      // $f20
-    // TODO
+    ccMaterialChunk *chunk;
+    unsigned short cropU;
+    unsigned short cropV;
+    float transparency;
+
+    ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
+    ccChunkIndex *texIndex = GetIndex( readBuff->ReadU32() );
+    transparency = readBuff->ReadFloat();
+    cropU = readBuff->ReadU16();
+    cropV = readBuff->ReadU16();
+    if ( index->chunk == 0 || index->chunk == CC_CHUNK_UNSET )
+    {
+        chunk = (ccMaterialChunk *)ccMalloc( sizeof( ccMaterialChunk ) );
+        chunk->next = materialChunkRoot;
+        materialChunkRoot = chunk;
+        chunk->index = index;
+        chunk->texIndex = texIndex;
+        chunk->transparency = transparency;
+        chunk->cropU = cropU;
+        chunk->cropV = cropV;
+        index->ccstag = 0x200;
+        index->chunk = chunk;
+    }
 }
-#endif
 
 /*
 ================
@@ -659,19 +915,57 @@ void ccStream::Decode_Texture()
 }
 #endif
 
+// invented name: the PCM stream that is playing
+static inline ccPcmSound *ccGetActivePcm()
+{
+    return ccPcmSound::active;
+}
+
 /*
 ================
 ccStream::Decode_Pcm
 ================
 */
-#ifdef NON_MATCHING // 0014ddb0 Decode_Pcm__8ccStreamFv
+#ifdef NON_MATCHING // 0014ddb0 Decode_Pcm__8ccStreamFv OPEN: 5 of 72 words, schedule: retail has a nop before the adrs test and a shorter inner loop head
 void ccStream::Decode_Pcm()
 {
-    unsigned int *adrs;                      // s2
-    int j;                                   // s1
-    int i;                                   // s0
-    S s;                                     // sp+96
-    // TODO
+    unsigned int *adrs;
+    int i;
+    int j;
+    struct S
+    {
+        CCSTRM_PCM setPcm;
+    };
+
+    S s;
+
+    readBuff->ReadStruct( &s.setPcm, sizeof( CCSTRM_PCM ) );
+    state |= 0x80;
+    ccPcmSound *pcm = ccGetActivePcm();
+    if ( pcm )
+    {
+        pcm->NextData();
+        pcmTransStream = this;
+    }
+    for ( i = 0; i < s.setPcm.dataNum; i++ )
+    {
+        adrs = pcm ? (unsigned int *)pcm->GetWriteBlock() : 0;
+        if ( adrs )
+        {
+            for ( j = 0; j < s.setPcm.dataSize; j++ )
+            {
+                *adrs++ = readBuff->ReadU32();
+            }
+            pcm->SetWriteBlock();
+        }
+        else
+        {
+            for ( j = 0; j < s.setPcm.dataSize; j++ )
+            {
+                readBuff->ReadU32();
+            }
+        }
+    }
 }
 #endif
 
