@@ -3,6 +3,7 @@
 #include "source/effect2.h"
 #include "source/particle.h"
 #include "source/boss.h"
+#include "source/bosseff.h"
 #include "source/common.h"
 #include "source/player.h"
 #include "source/skill.h"
@@ -27,6 +28,18 @@ static inline void ccSetCoordMatrix( ccCoord *coord, float ( *mat )[4] )
 static inline void ccSetGeneratorPos( ccParticleGenerator *gp, float *pos )
 {
     sceVu0CopyVector( gp->pos, pos );
+}
+
+// invented name: an object of an animation, by name (retail evaluates the name before the ccAnm)
+static inline ccObj *ccGetAnmObj( ccAnm *anm, char const *name )
+{
+    return (ccObj *)anm->GetSubstAdrsF( name, 0 );
+}
+
+// invented name: switches an object's fog (retail inlines it, with the switch as its parameter)
+static inline void ccSetObjFogSw( ccObj *obj, int sw )
+{
+    obj->fogSW = sw;
 }
 
 static ccParticleGeneratorParam effElementGeneratorTbl[13] = {
@@ -1948,17 +1961,59 @@ void ccGoblinSummonsElement::_EntryElement( int n )
 ccMagicCircleElement::ccMagicCircleElement
 ================
 */
-#ifdef NON_MATCHING // 004f8400 __ct__20ccMagicCircleElementFi
 ccMagicCircleElement::ccMagicCircleElement( int attr )
 {
-    ccClutChunk *cltOld;                     // s0
-    char *name;                              // v0
-    ccClutChunk *clt;                        // s1
-    char * cltTbl[7];                        // sp+64
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccClutChunk *cltOld;
+    char *name;
+    ccClutChunk *clt;
+
+    ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
+    char *cltTbl[7] = { "CLT_x031c1", "CLT_x031c2", "CLT_x031c3", "CLT_x031c4", "CLT_x031c5", "CLT_x031c6", "CLT_x031" };
+
+    m_attr = attr & 0xfc;
+    m_cmpCircle = new ccClump( ccsc, "CMP_x031" );
+    // the switch reads m_attr, which is still the 0 the base constructor set: attr is never used
+    switch ( m_attr )
+    {
+    case 0x10:
+        name = cltTbl[0];
+        break;
+    case 0x40:
+        name = cltTbl[1];
+        break;
+    case 0x20:
+        name = cltTbl[2];
+        break;
+    case 0x80:
+        name = cltTbl[3];
+        break;
+    case 4:
+        name = cltTbl[5];
+        break;
+    default:
+        if ( m_attr == 8 )
+        {
+            name = 0;
+        }
+        else
+        {
+            name = cltTbl[4];
+        }
+        break;
+    }
+    if ( name )
+    {
+        clt = (ccClutChunk *)ccsc->GetChunk( name );
+        cltOld = (ccClutChunk *)ccsc->GetChunk( cltTbl[6] );
+        m_cmpCircle->Duplicate( 0x2000 );
+        m_cmpCircle->ChangeClut( clt, cltOld );
+    }
+    m_cmpCircle->SetFogSw( 0 );
+    m_fadeSpd = 0.0f;
+    m_fadeLimit = 1.0f;
+    m_scaleSpd = 0.0f;
+    m_scaleLimit = 1.0f;
 }
-#endif
 
 /*
 ================
@@ -3078,20 +3133,56 @@ void ccDarkBatElement::Draw()
 ccExplodeElement::ccExplodeElement
 ================
 */
-#ifdef NON_MATCHING // 004fd8d0 __ct__16ccExplodeElementFi
 ccExplodeElement::ccExplodeElement( int attr )
 {
-    int i;                                   // s3
-    char buff[32];                           // sp+144
-    char *c;                                 // s2
-    char * cltTbl[4];                        // sp+128
-    char * nameTbl[4];                       // sp+112
-    ccObj *obj;                              // s1
-    ccClutChunk *clut;                       // s4
-    ccStream *ccsc;                          // s0
-    // TODO
+    ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
+    ccClutChunk *clut;
+    ccObj *obj;
+    char *nameTbl[4] = { "OBJ_x048", "OBJ_x049", "OBJ_x050", "OBJ_x051" };
+    char *cltTbl[4] = { "CLT_x048", "CLT_x049", "CLT_x050", "CLT_x051" };
+    char *c;
+    char buff[32];
+    int i;
+
+    m_attr = attr;
+    m_anm = new ccAnm;
+    m_anm->SetAnm( ccsc, "ANM_x305", 0 );
+    m_scale[0] = m_scale[1] = m_scale[2] = 2.0f;
+    switch ( attr )
+    {
+    case 0x10:
+        c = "";
+        break;
+    case 8:
+        c = "c1";
+        break;
+    case 0x40:
+        c = "c2";
+        break;
+    case 0x20:
+        c = "c3";
+        break;
+    case 0x80:
+        c = "c4";
+        break;
+    case 4:
+        c = "c5";
+        break;
+    }
+    for ( i = 0; i < 4; i++ )
+    {
+        obj = ccGetAnmObj( m_anm, nameTbl[i] );
+        strcpy( buff, cltTbl[i] );
+        strcat( buff, c );
+        clut = (ccClutChunk *)ccsc->GetChunk( buff );
+        obj->Duplicate( 0x2000 );
+        if ( obj->model )
+        {
+            obj->model->ChangeClut( clut, (ccClutChunk *)0 );
+        }
+        ccSetObjFogSw( obj, 0 );
+    }
 }
-#endif
 
 /*
 ================
@@ -3134,17 +3225,53 @@ void ccExplodeElement::Draw()
 ccEnergyGrowElement::ccEnergyGrowElement
 ================
 */
-#ifdef NON_MATCHING // 004fde60 __ct__19ccEnergyGrowElementFPfPfPfPfi
+#ifdef NON_MATCHING // 004fde60 __ct__19ccEnergyGrowElementFPfPfPfPfi MATCH-PENDING: R17, exact only with the (unsigned int) cast on the table index; retail keeps type - 134 unfolded from the array offset, type -= 134 leaves 2 words (the result in s1, retail v0)
 ccEnergyGrowElement::ccEnergyGrowElement( float *gp, float *vp, float *rp, float *fp, int type )
 {
-    char * c[7];                             // sp+160
-    char *cltStr;                            // v0
-    ccClutChunk *clt;                        // s7
-    ccEffChunk *eff;                         // s2
-    ccStream *ccscPtcl;                      // s0
-    ENERGY_T *tbl;                           // s0
-    int n;                                   // s6
-    // TODO
+    int n;
+    ENERGY_T *tbl;
+    ccStream *ccscPtcl;
+    ccEffChunk *eff;
+    ccClutChunk *clt;
+    char *cltStr;
+
+    n = (int)gp[2];
+    tbl = new ENERGY_T[n];
+    memset( tbl, 0, n * sizeof( ENERGY_T ) );
+    m_tblNum = n;
+    m_energyTbl = tbl;
+    m_genV = (int)gp[0];
+    m_genA = (int)gp[1];
+    m_genRnd = gp[3];
+    m_movV = vp[0];
+    m_movA = vp[1];
+    m_movMax = vp[2];
+    m_movRnd = vp[3];
+    m_radius = rp[0];
+    m_radV = rp[1];
+    m_radMax = rp[2];
+    m_radRnd = rp[3];
+    m_fadeIn = fp[0];
+    m_noFade = fp[1];
+    m_fadeOut = fp[2];
+    m_fadeRnd = fp[3];
+    ccscPtcl = ccStream::GetCCSAdrs( "particle" );
+    eff = (ccEffChunk *)ccscPtcl->GetChunk( "EFF_x005" );
+    cltStr = 0;
+    if ( type >= 134 && type <= 140 )
+    {
+        char *c[7] = { "CLT_x005", "CLT_x005c1", "CLT_x005c2", "CLT_x005c3", "CLT_x005c4", "CLT_x005c5", "CLT_x005c6" };
+
+        cltStr = c[(unsigned int)(type - 134)];
+    }
+    if ( cltStr )
+    {
+        clt = (ccClutChunk *)ccscPtcl->GetChunk( cltStr );
+    }
+    m_energy.Init( eff, 1 );
+    m_energy.tex.clutChunk = clt;
+    m_energy.SetFogSw( 0 );
+    m_energy.scaleX = m_energy.scaleY = 5.0f;
 }
 #endif
 
