@@ -5,6 +5,10 @@
 #include "source/sdmng.h"
 #include "source/sndlib.h"
 #include "system/font.h"
+#include "system/sprite.h"
+#include "source/gamectrl.h"
+#include "source/party.h"
+#include "source/common.h"
 #include "system/system.h"
 #include <string.h>
 
@@ -695,43 +699,108 @@ void ccMessage::DispInfo( char *m0, char *m1, char *m2, char *m3 )
 ccChatMsg::ccChatMsg
 ================
 */
-#ifdef NON_MATCHING // 001a6160 __ct__9ccChatMsgFv
 ccChatMsg::ccChatMsg()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    window = new ccSprite;
+    window->SetPrim( 48, 0 );
+    window->SetSrcSize( 14, 16 );
+    window->SetSource( 0, 336, 4 );
+    window->SetAlpha( 96 );
+    for ( i = 0; i < 4; i++ )
+    {
+        chat[i] = ccInitKanji( 16, 0 );
+        cf[i] = 0;
+        chatChar[i] = 0;
+        scope[i][3] = 30;
+    }
+    layer = 0;
 }
-#endif
 
 /*
 ================
 ccChatMsg::~ccChatMsg
 ================
 */
-#ifdef NON_MATCHING // 001a6270 __dt__9ccChatMsgFv
 ccChatMsg::~ccChatMsg()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < 4; i++ )
+    {
+        delete chat[i];
+    }
+    delete window;
 }
-#endif
 
 /*
 ================
 ccChatMsg::Disp
 ================
 */
-#ifdef NON_MATCHING // 001a6320 Disp__9ccChatMsgFi
+#ifdef NON_MATCHING // 001a6320 Disp__9ccChatMsgFi OPEN: 1 of 217 words, register/schedule: the player compare has its operands swapped in the bne
 void ccChatMsg::Disp( int t )
 {
-    int a;                                   // s4
-    int col;                                 // v0
-    int i;                                   // s3
-    // int i;                                   // s1 (listed again: an inner block's local of the same name)
-    unsigned int df;                         // s0
-    float pos[4];                            // sp+144
-    int hv[4];                               // sp+128
-    // TODO
+    unsigned int df;
+    int hv[4];
+    float pos[4];
+
+    sceVu0CopyVector( pos, FZeroVector );
+    window->SetLayer( layer );
+    df = 0;
+    for ( int i = 0; i < 4; i++ )
+    {
+        if ( cf[i] > 0 && !t )
+        {
+            cf[i]--;
+        }
+        if ( cf[i] > 0 )
+        {
+            if ( ccCheckTarget( chatChar[i] ) )
+            {
+                pos[2] = 0.9f * chatChar[i]->base->height;
+                if ( ccCalcTagPosChar( chatChar[i], hv, pos, 0 ) )
+                {
+                    scope[i][0] = hv[0] - cn[i] / 3;
+                    scope[i][1] = hv[1] - 16;
+                    scope[i][2] = cn[i];
+                    df |= 1 << i;
+                }
+            }
+            else
+            {
+                cf[i] = 0;
+            }
+        }
+    }
+    CheckScope();
+    for ( int i = 0; i < 4; i++ )
+    {
+        if ( df & ( 1 << i ) )
+        {
+            int a;
+            int col;
+
+            col = 1;
+            if ( ccPartyManager.memberChar[0] == chatChar[i] )
+            {
+                col = 18;
+            }
+            a = 72;
+            if ( cf[i] < 10 )
+            {
+                a = cf[i] * 72 / 10;
+            }
+            DrawWindow( scope[i][0], scope[i][1], cn[i], col, a );
+            chat[i]->SetLayer( layer );
+            chat[i]->SetPosInt( scope[i][0], scope[i][1] );
+            SetSpriteColor( chat[i], 7 );
+            SetSpriteAlpha( chat[i], a * 128 / 72 );
+            chat[i]->Disp( data[i], -1, 1.0f, 1.0f );
+        }
+    }
+    window->SendPacket();
 }
 #endif
 
@@ -740,58 +809,135 @@ void ccChatMsg::Disp( int t )
 ccChatMsg::CheckScope
 ================
 */
-#ifdef NON_MATCHING // 001a6690 CheckScope__9ccChatMsgFv
 void ccChatMsg::CheckScope()
 {
-    int j;                                   // t4
-    int flg;                                 // t3
-    int y1;                                  // t2
-    int y2;                                  // t1
-    int y0;                                  // t0
-    int i;                                   // a3
-    int ymax;                                // a2
-    int ymin;                                // a1
-    // TODO
+    int ymin;
+    int ymax;
+    int i;
+    int y0;
+    int y2;
+    int y1;
+    int flg;
+    int j;
+
+    ymin = 9999;
+    ymax = -9999;
+    for ( i = 0; i < 4; i++ )
+    {
+        if ( cf[i] > 0 )
+        {
+            y0 = scope[i][1];
+            y2 = scope[i][3];
+            y1 = y0 + y2;
+            if ( y0 < ymax && ymin < y1 )
+            {
+                do
+                {
+                    flg = 0;
+                    for ( j = 0; j < i; j++ )
+                    {
+                        if ( cf[j] > 0 && i != j )
+                        {
+                            if ( scope[j][1] < y1 && y0 < scope[j][1] + scope[j][3] )
+                            {
+                                y1 = scope[j][1];
+                                y0 = y1 - y2;
+                                flg = 1;
+                                break;
+                            }
+                        }
+                    }
+                } while ( flg );
+                scope[i][1] = y0;
+            }
+            if ( y0 < ymin )
+            {
+                ymin = y0;
+            }
+            if ( ymax < y1 )
+            {
+                ymax = y1;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccChatMsg::OpenChat
 ================
 */
-#ifdef NON_MATCHING // 001a67c0 OpenChat__9ccChatMsgFP6ccCharPc
 int ccChatMsg::OpenChat( ccChar *c, char *m )
 {
-    int i;                                   // s0
-    // int i;                                   // v1 (listed again: an inner block's local of the same name)
-    int ret;                                 // v0
-    // TODO
+    int ret;
+
+    for ( int i = 0; i < 4; i++ )
+    {
+        if ( c == chatChar[i] )
+        {
+            cf[i] = 0;
+            break;
+        }
+    }
+    for ( int i = 0; i < 4; i++ )
+    {
+        if ( cf[i] == 0 )
+        {
+            strcpy( data[i], m );
+            cf[i] = 120;
+            cn[i] = ccKanjiStrWidth( m, 0 );
+            chatChar[i] = c;
+            break;
+        }
+    }
+    ret = -1;
+    return ret;
 }
-#endif
 
 /*
 ================
 ccChatMsg::CloseChat
 ================
 */
-#ifdef NON_MATCHING // 001a6900 CloseChat__9ccChatMsgFv
 void ccChatMsg::CloseChat()
 {
-    int i;                                   // a1
-    // TODO
+    int i;
+
+    for ( i = 0; i < 4; i++ )
+    {
+        cf[i] = 0;
+    }
 }
-#endif
 
 /*
 ================
 ccChatMsg::DrawWindow
 ================
 */
-#ifdef NON_MATCHING // 001a6940 DrawWindow__9ccChatMsgFiiiii
 void ccChatMsg::DrawWindow( int h, int v, int n, int col, int a )
 {
-    // TODO
+    SetSpriteColor( window, col );
+    SetSpriteAlpha( window, a );
+    window->SetDrawSize( 14.0f, 16.0f );
+    window->SetPos( h - 14, v - 8 );
+    window->MakePacket( 0, 1 );
+    window->SetDrawSize( n, 16.0f );
+    window->SetPos( h, v - 8 );
+    window->MakePacket( 1, 1 );
+    window->SetDrawSize( 14.0f, 16.0f );
+    window->SetPos( h + n, v - 8 );
+    window->MakePacket( 2, 1 );
+    window->SetDrawSize( 14.0f, 16.0f );
+    window->SetPos( h - 14, v + 8 );
+    window->MakePacket( 8, 1 );
+    window->SetDrawSize( n, 16.0f );
+    window->SetPos( h, v + 8 );
+    window->MakePacket( 9, 1 );
+    window->SetDrawSize( 14.0f, 16.0f );
+    window->SetPos( h + n, v + 8 );
+    window->MakePacket( 10, 1 );
+    window->SetDrawSize( 14.0f, 16.0f );
+    window->SetPos( h + n / 3, v + 24 );
+    window->MakePacket( 7, 1 );
 }
-#endif
 

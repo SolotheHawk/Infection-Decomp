@@ -79,6 +79,17 @@ public:
     {
         color[0][1] = ( color[0][1] & 0xff ) | ( (unsigned long)a << 32 );
     }
+    // invented name: the layer the packets go to
+    void SetLayer( ccLayer *l )
+    {
+        layer = l;
+    }
+    // invented name: the place from ints, converted as they are stored (ccChatMsg::Disp)
+    void SetPosInt( int x, int y )
+    {
+        dx = x;
+        dy = y;
+    }
     void SetPos( float x, float y )
     {
         dx = x;
