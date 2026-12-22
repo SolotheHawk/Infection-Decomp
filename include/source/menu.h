@@ -146,6 +146,9 @@ public:
     // invented name: locks the menu (retail loads the menu before the
     // constant)
     void Forbid() { forbid = 1; }
+    // invented name: draws a string into the menu's text sprite (retail loads
+    // the string before the sprite)
+    void ExtractKanji( char *str ) { menuKanji->Extract( str ); }
     void SetFountainCamera();
     // invented name: goes back to the menu that opened this one (defined in
     // menu.cpp)

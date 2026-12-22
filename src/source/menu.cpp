@@ -68,6 +68,18 @@ static inline void ccRestartMsgFade( ccMessage *m )
     m->kanjiAlpha = -32;
 }
 
+// invented names: the two-line help of the option menus (retail evaluates the
+// second line first, as the arguments of an inline function)
+static inline void ccOpenHelp( char *m0, char *m1 )
+{
+    ccMsg->OpenInfo( m0, m1, 0, 0, -1, -1 );
+}
+
+static inline void ccChangeHelp( char *m0, char *m1 )
+{
+    ccMsg->ChangeInfo( m0, m1, 0, 0, -1, -1 );
+}
+
 // invented name: the value under a list's cursor (retail forms the list's
 // address once)
 static inline short ccGetMenuData( ccMenuList *l )
@@ -2024,7 +2036,7 @@ void ccMenuCtrl::ControllerMenuDisp()
 ccMenuCtrl::VibrationMenu
 ================
 */
-#ifdef NON_MATCHING // 0053ea80 VibrationMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 0053ea80 VibrationMenu__10ccMenuCtrlFv OPEN: 153 of 194 words, size/frame: exact once menumsg.h declares vibrationMenuInfo unsized (retail loads it absolutely)
 void ccMenuCtrl::VibrationMenu()
 {
     int i;
@@ -2035,7 +2047,7 @@ void ccMenuCtrl::VibrationMenu()
     switch ( proccess )
     {
     case 0:
-        menuKanji->Extract( dialogOnOff );
+        ExtractKanji( dialogOnOff );
         ml->select = saveData->vibration ? 0 : 1;
         ml->x = 6;
         ml->y = 2;
@@ -2050,7 +2062,6 @@ void ccMenuCtrl::VibrationMenu()
         ccMsg->OpenInfo( str, 0, 0, 0, -1, -1 );
         exceptionDisp = 1;
         proccess++;
-        break;
     case 1:
         Select( 0, 0, 0 );
         if ( ccSys->pad[0].push & saveData->assignPADcancel )
@@ -2229,14 +2240,75 @@ void ccMenuCtrl::ResetMenu()
 ccMenuCtrl::DataDrainDemoMenu
 ================
 */
-#ifdef NON_MATCHING // 00540730 DataDrainDemoMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 00540730 DataDrainDemoMenu__10ccMenuCtrlFv OPEN: 156 of 198 words, size/frame: exact once menumsg.h declares datadrainDemoMenuInfo unsized (retail loads it absolutely)
 void ccMenuCtrl::DataDrainDemoMenu()
 {
-    int r;                                   // v1
-    int i;                                   // v0
-    // int r;                                   // a0 (listed again: an inner block's local of the same name)
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+    {
+        int r;
+
+        ExtractKanji( dialogOnOff );
+        ml->select = saveData->drainDemo ? 0 : 1;
+        ml->x = 6;
+        ml->y = 2;
+        r = 0;
+        if ( !saveData->drainDemo )
+        {
+            r = 1;
+        }
+        ccOpenHelp( ccKanjiStrSeparate( datadrainDemoMenuInfo[r], 0 ),
+                    ccKanjiStrSeparate( datadrainDemoMenuInfo[r], 1 ) );
+        exceptionDisp = 1;
+        proccess++;
+    }
+    case 1:
+        Select( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            ccSeOn( 19 );
+            i = saveData->assignPADcancel;
+        }
+        else if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            ccSeOn( 18 );
+            i = saveData->assignPADok;
+        }
+        else
+        {
+            i = 0;
+        }
+        if ( i == saveData->assignPADcancel )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            int r;
+
+            r = 0;
+            if ( ml->select == 0 )
+            {
+                saveData->drainDemo = 1;
+            }
+            else
+            {
+                saveData->drainDemo = 0;
+                r = 1;
+            }
+            ccChangeHelp( ccKanjiStrSeparate( datadrainDemoMenuInfo[r], 0 ),
+                          ccKanjiStrSeparate( datadrainDemoMenuInfo[r], 1 ) );
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+        }
+        break;
+    }
 }
 #endif
 
@@ -2298,13 +2370,71 @@ void ccMenuCtrl::DataDrainDemoMenuDisp()
 ccMenuCtrl::VoiceMenu
 ================
 */
-#ifdef NON_MATCHING // 00540d20 VoiceMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 00540d20 VoiceMenu__10ccMenuCtrlFv OPEN: 145 of 188 words, size/frame: exact once menumsg.h declares voiceMenuInfo unsized (retail loads it absolutely)
 void ccMenuCtrl::VoiceMenu()
 {
-    int i;                                   // v0
-    char *str;                               // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    char *str;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        ExtractKanji( dialogVoice );
+        ml->select = saveData->voice == 1 ? 0 : 1;
+        ml->x = 6;
+        ml->y = 2;
+        if ( saveData->voice == 1 )
+        {
+            str = ccKanjiStrSeparate( voiceMenuInfo[0], 0 );
+        }
+        else
+        {
+            str = ccKanjiStrSeparate( voiceMenuInfo[1], 0 );
+        }
+        ccMsg->OpenInfo( str, 0, 0, 0, -1, -1 );
+        exceptionDisp = 1;
+        proccess++;
+    case 1:
+        Select( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            ccSeOn( 19 );
+            i = saveData->assignPADcancel;
+        }
+        else if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            ccSeOn( 18 );
+            i = saveData->assignPADok;
+        }
+        else
+        {
+            i = 0;
+        }
+        if ( i == saveData->assignPADcancel )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            if ( ml->select == 0 )
+            {
+                saveData->voice = 1;
+                str = ccKanjiStrSeparate( voiceMenuInfo[0], 0 );
+            }
+            else
+            {
+                saveData->voice = 0;
+                str = ccKanjiStrSeparate( voiceMenuInfo[1], 0 );
+            }
+            ccMsg->ChangeInfo( str, 0, 0, 0, -1, -1 );
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+        }
+        break;
+    }
 }
 #endif
 
@@ -2366,13 +2496,71 @@ void ccMenuCtrl::VoiceMenuDisp()
 ccMenuCtrl::StrwinMenu
 ================
 */
-#ifdef NON_MATCHING // 005412e0 StrwinMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 005412e0 StrwinMenu__10ccMenuCtrlFv OPEN: 145 of 186 words, size/frame: exact once menumsg.h declares strwinMenuInfo unsized (retail loads it absolutely)
 void ccMenuCtrl::StrwinMenu()
 {
-    int i;                                   // v0
-    char *str;                               // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    char *str;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        ExtractKanji( dialogOnOff );
+        ml->select = saveData->strWinMode ? 0 : 1;
+        ml->x = 6;
+        ml->y = 2;
+        if ( saveData->strWinMode )
+        {
+            str = ccKanjiStrSeparate( strwinMenuInfo[0], 0 );
+        }
+        else
+        {
+            str = ccKanjiStrSeparate( strwinMenuInfo[1], 0 );
+        }
+        ccMsg->OpenInfo( str, 0, 0, 0, -1, -1 );
+        exceptionDisp = 1;
+        proccess++;
+    case 1:
+        Select( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            ccSeOn( 19 );
+            i = saveData->assignPADcancel;
+        }
+        else if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            ccSeOn( 18 );
+            i = saveData->assignPADok;
+        }
+        else
+        {
+            i = 0;
+        }
+        if ( i == saveData->assignPADcancel )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            if ( ml->select == 0 )
+            {
+                saveData->strWinMode = 1;
+                str = ccKanjiStrSeparate( strwinMenuInfo[0], 0 );
+            }
+            else
+            {
+                saveData->strWinMode = 0;
+                str = ccKanjiStrSeparate( strwinMenuInfo[1], 0 );
+            }
+            ccMsg->ChangeInfo( str, 0, 0, 0, -1, -1 );
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+        }
+        break;
+    }
 }
 #endif
 
