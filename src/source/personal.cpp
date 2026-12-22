@@ -9,6 +9,7 @@
 #include "system/system.h"
 #include "system/font.h"
 #include "source/calc.h"
+#include "source/enemy.h"
 #include "source/skill.h"
 #include "source/gamectrl.h"
 #include "source/party.h"
@@ -23,6 +24,49 @@
 
 struct S;
 struct SP;
+
+/*
+================
+SelectTalkRank
+================
+*/
+// invented name: which of a message's three columns to say (60%, 30%, 10%);
+// retail records no local for the draw or the choice
+static inline int SelectTalkRank()
+{
+    int m = ( rand() >> 3 ) % 100;
+
+    if ( m < 60 )
+    {
+        return 0;
+    }
+    if ( m < 90 )
+    {
+        return 1;
+    }
+    return 2;
+}
+
+/*
+================
+CountEnemySkill
+================
+*/
+// invented name: how many of the enemy's skills are of a type
+static inline int CountEnemySkill( ccEnemy *ep, int type )
+{
+    int i;
+    int c = 0;
+
+    for ( i = 0; i < ep->skillNum; i++ )
+    {
+        if ( ep->skillList[i].skiParam->type & type )
+        {
+            c++;
+        }
+    }
+    return c;
+}
 
 /*
 ================
@@ -1982,11 +2026,67 @@ ccAI::ChatMessageAttackTarget
 #ifdef NON_MATCHING // 0058d7b0 ChatMessageAttackTarget__4ccAIFP6ccChar
 int ccAI::ChatMessageAttackTarget( ccChar *tp )
 {
-    int a;                                   // s3
-    int n;                                   // s2
-    ccSpcChar *bp;                           // s1
-    int result;                              // s0
-    // TODO
+    int a;
+    int n;
+    ccSpcChar *bp;
+    int result = 0;
+
+    bp = (ccSpcChar *)bodyPtr;
+    if ( bp->partyFlag == 1 )
+    {
+        if ( tp && !( tp->base->type & 0xe0 ) )
+        {
+            return 0;
+        }
+        if ( tp && !( tp->base->type & 0xc0 ) )
+        {
+            n = bp->base->id;
+            a = tp->CheckCharAttribute( 0 );
+            if ( a != -1 && ( rand() >> 3 ) & 1 )
+            {
+                ChatMessageAttributeFollow( a );
+                result = 4;
+                return result;
+            }
+            if ( CountTargetInArea( 224, 1000.0f ) >= 6 &&
+                 ( n == 3 || n == 9 || n == 10 || n == 11 || n == 12 || n == 15 ) )
+            {
+                ChatMessageALotOfEnemy();
+                result = 5;
+                return result;
+            }
+            if ( CountEnemySkill( (ccEnemy *)tp, 0x20000 ) &&
+                 ( n == 2 || n == 5 || n == 6 || n == 9 || n == 13 || n == 14 || n == 17 ) )
+            {
+                ChatMessageConditionModifyEnemy();
+                result = 6;
+                return result;
+            }
+        }
+        if ( !tp && !( tp = targetPtr ) )
+        {
+            return 0;
+        }
+        if ( ( rand() >> 3 ) % 3 )
+        {
+            if ( tp->base->level - bp->base->level >= 3 )
+            {
+                ChatMessage( SelectMessage( timidMessages, ( rand() >> 3 ) % 3 ), 0, 0, 0 );
+                result = 1;
+            }
+            else if ( tp->base->level - bp->base->level < -2 )
+            {
+                ChatMessage( SelectMessage( bullMessages, ( rand() >> 3 ) % 3 ), 0, 0, 0 );
+                result = 2;
+            }
+            else
+            {
+                ChatMessage( SelectMessage( dashForEnemyMessages, ( rand() >> 3 ) % 3 ), 0, 0, 0 );
+                result = 3;
+            }
+        }
+    }
+    return result;
 }
 #endif
 
@@ -2498,7 +2598,82 @@ ccAI::ChatMessageChatCmdAccept
 #ifdef NON_MATCHING // 0058fb40 ChatMessageChatCmdAccept__4ccAIFi
 void ccAI::ChatMessageChatCmdAccept( int cmd )
 {
-    // TODO
+    switch ( cmd )
+    {
+    case 4:
+    case 10:
+        if ( ( (ccSpcChar *)bodyPtr )->partyFlag == 1 )
+        {
+            ChatMessage( chatCmdStandbyAcceptMessages[MessageIndex()], 0, 0, 0 );
+        }
+        break;
+    case 17:
+        if ( ( (ccSpcChar *)bodyPtr )->partyFlag == 1 )
+        {
+            ChatMessage( chatCmdDebuffAcceptMessages[MessageIndex()], 0, 0, 0 );
+        }
+        break;
+    case 18:
+        if ( ( (ccSpcChar *)bodyPtr )->partyFlag == 1 )
+        {
+            ChatMessage( chatCmdBuffAcceptMessages[MessageIndex()], 0, 0, 0 );
+        }
+        break;
+    case 0:
+    case 13:
+    case 14:
+        if ( ( (ccSpcChar *)bodyPtr )->partyFlag == 1 )
+        {
+            switch ( chatCmd )
+            {
+            case 0:
+                ChatMessage( chatCmdUseAllAttackSkillAcceptMessages[MessageIndex()][( rand() >> 3 ) % 3], 0, 0, 0 );
+                break;
+            case 13:
+                if ( ( rand() >> 3 ) & 7 )
+                {
+                    ChatMessage( chatCmdUsePhysicalSkillAcceptMessages[MessageIndex()], 0, 0, 0 );
+                }
+                break;
+            case 14:
+                if ( ( rand() >> 3 ) & 7 )
+                {
+                    ChatMessage( chatCmdUseMagicSkillAcceptMessages[MessageIndex()], 0, 0, 0 );
+                }
+                break;
+            }
+        }
+        break;
+    case 15:
+        if ( ( (ccSpcChar *)bodyPtr )->partyFlag == 1 )
+        {
+            ChatMessage( chatCmdNotUseSkillAcceptMessages[MessageIndex()], 0, 0, 0 );
+        }
+        break;
+    case 16:
+        ChatMessageHealPlzAccept();
+        break;
+    case 5:
+        ChatMessageSkillAccept();
+        break;
+    case 11:
+        ChatMessageAssignAccept();
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 12:
+    default:
+        if ( ( (ccSpcChar *)bodyPtr )->partyFlag == 1 && ( rand() >> 3 ) & 7 )
+        {
+            ChatMessage( SelectMessage( chatCmdAcceptMessages, SelectTalkRank() ), 0, 0, 0 );
+        }
+        break;
+    }
 }
 #endif
 
@@ -2981,9 +3156,19 @@ ccAI::ChatMessageOpenTreasureBox
 #ifdef NON_MATCHING // 00592210 ChatMessageOpenTreasureBox__4ccAIFv
 void ccAI::ChatMessageOpenTreasureBox()
 {
-    float r[4];                              // sp+64
-    ccSpcChar *bp;                           // s0
-    // TODO
+    float r[4];
+    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+
+    if ( bp->partyFlag == 1 && !( ( rand() >> 3 ) % 3 ) )
+    {
+        ChatMessage( openTreasureBoxMessages[MessageIndex()], 0, 0, 0 );
+        if ( bp->CheckAction( 1 ) )
+        {
+            sceVu0CopyVector( r, bp->dirc );
+            r[2] = DirectionOfTarget( getPartyMenberChar( 0 ) );
+            sceVu0CopyVector( bp->dirc, r );
+        }
+    }
 }
 #endif
 

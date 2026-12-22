@@ -142,6 +142,12 @@ public:
     int ActInTown();
     int UseItem( int iid, ccChar *target );
     int CheckTarget( ccChar *tp );
+    // invented name: the speaker's line from a three-column message table
+    // (retail works out the column before MessageIndex's body)
+    char *SelectMessage( char *(*tbl)[3], int rank )
+    {
+        return tbl[MessageIndex()][rank];
+    }
     void ChatMessageCanNot();
     void ChatMessageChatCmdAccept( int cmd );
     int ChatCommandDeBuffPlz();
