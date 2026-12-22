@@ -8118,7 +8118,7 @@ void ccAI::ChatMessageNeutral()
     {
         if ( bp->maxHP / 3 > bp->HP && !( CheckSkillMask() & 4 ) )
         {
-            if ( !ccAISys->GetMessageByType( 0x10000, sysMsg.id ) )
+            if ( !ccAISys->GetMessageByType( 0x10000, GetEntryID() ) )
             {
                 ccAISysMsgSendP( 0x10016, 0, sysMsg.GetID(), sysMsg.GetID(), 0, ( ( rand() >> 3 ) % 4 ) * 11, -1, bodyPtr );
             }
@@ -8504,7 +8504,7 @@ void ccAI::ChatMessageDamage( int dmg )
     max = bp->maxHP;
     if ( bp->HP - dmg < max / 3 && !( CheckSkillMask() & 4 ) )
     {
-        if ( !ccAISys->GetMessageByType( 0x10000, sysMsg.id ) )
+        if ( !ccAISys->GetMessageByType( 0x10000, GetEntryID() ) )
         {
             ccAISysMsgSendP( 0x10016, 0, sysMsg.GetID(), sysMsg.GetID(), 0, ( ( rand() >> 3 ) % 4 ) * 11, -1, bodyPtr );
         }

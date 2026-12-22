@@ -248,6 +248,9 @@ public:
     // invented name: inline accessor (ChatMessageSender loads the body before
     // the chat window it hands it to)
     ccChar *GetBody() { return bodyPtr; }
+    // invented name: the message entry's id as ccAISystem's lookups take it
+    // (both GetMessageByType callers load it unsigned)
+    unsigned short GetEntryID() { return sysMsg.id; }
     // invented name: inline accessor for a point of the navigation route
     // (ActInTown forms the index before it is added to the object)
     unsigned char GetRoutePoint( int n ) { return navi.route[n]; }
