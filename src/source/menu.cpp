@@ -7222,7 +7222,7 @@ void ccMenuCtrl::ItemDrawMenuDisp()
 ccMenuCtrl::GateMenu
 ================
 */
-#ifdef NON_MATCHING // 0055cbe0 GateMenu__10ccMenuCtrlFv OPEN: , register/schedule: the loop counters and the count swap v0/a1; EntryFlash's float order matches under uninit set 3,4,8
+#ifdef NON_MATCHING // 0055cbe0 GateMenu__10ccMenuCtrlFv OPEN: 334 of 387 words, register/schedule: EntryFlash's float order (uninit set 3,4,8 leaves 56 words, where the loop counter and the count swap registers)
 void ccMenuCtrl::GateMenu()
 {
     char *str;
@@ -7243,7 +7243,7 @@ void ccMenuCtrl::GateMenu()
         }
         ExtractChoices();
         y = 0;
-        for ( int i = 0; i < 64; i++ )
+        for ( i = 0; i < 64; i++ )
         {
             if ( ccGetGateOrderId( saveData, game->server, i ) >= 0 )
             {
@@ -7255,7 +7255,7 @@ void ccMenuCtrl::GateMenu()
             reverseHead |= 4;
         }
         y = 0;
-        for ( int i = 0; i < 20; i++ )
+        for ( i = 0; i < 20; i++ )
         {
             if ( ccGetGateRecord( saveData, game->server, i ) >= 0 )
             {
@@ -7267,7 +7267,7 @@ void ccMenuCtrl::GateMenu()
             reverseHead |= 8;
         }
         y = 0;
-        for ( int i = 0; i < 5; i++ )
+        for ( i = 0; i < 5; i++ )
         {
             if ( ( saveData->townMoveFlag & ( 1 << i ) ) && i != game->town )
             {
