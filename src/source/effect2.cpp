@@ -1,0 +1,3309 @@
+// effect2.cpp -- skill effect elements: the animated objects the skills and summons are built from
+
+#include "source/effect2.h"
+#include "source/boss.h"
+#include "source/common.h"
+#include "source/player.h"
+#include "source/skill.h"
+#include "system/libccs2.h"
+#include "source/calc.h"
+#include "source/sndlib.h"
+#include "source/world_man.h"
+#include "system/syslayer.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+// invented name: gives a coordinate a local matrix (retail inlines it, holding the coordinate across the copy)
+static inline void ccSetCoordMatrix( ccCoord *coord, float ( *mat )[4] )
+{
+    sceVu0CopyMatrix( coord->matrix, mat );
+    coord->matCalcSW = 1;
+}
+
+/*
+================
+ccElementShock
+================
+*/
+#ifdef NON_MATCHING // 004e8a20 ccElementShock__FPfi
+static void ccElementShock( float *_pos, int attr )
+{
+    float mat[4][4];                         // sp+96
+    float offset[4];                         // sp+80
+    float pos[4];                            // sp+64
+    int ringTex;                             // s0
+    float dirc[4];                           // sp+48
+    // TODO
+}
+#endif
+
+/*
+================
+ccEffectElementManager::ccEffectElementManager
+================
+*/
+ccEffectElementManager::ccEffectElementManager()
+{
+    int i;
+
+    for ( i = 0; i < 1024; i++ )
+    {
+        m_effTbl[i] = 0;
+    }
+}
+
+/*
+================
+ccEffectElementManager::~ccEffectElementManager
+================
+*/
+ccEffectElementManager::~ccEffectElementManager()
+{
+    ccEffectElement **eff;
+    int i;
+
+    eff = m_effTbl;
+    for ( i = 0; i < 1024; i++ )
+    {
+        if ( *eff )
+        {
+            delete *eff;
+        }
+        eff++;
+    }
+}
+
+/*
+================
+ccEffectElementManager::Main
+================
+*/
+#ifdef NON_MATCHING // 004e8da0 Main__22ccEffectElementManagerFv
+void ccEffectElementManager::Main()
+{
+    ccEffectElement *eff;
+    ccEffectElement **tbl;
+    int m;
+
+    worldman->SetActiveLayer( 3 );
+    tbl = m_effTbl;
+    for ( m = 0; m < 1024; m++ )
+    {
+        eff = *tbl;
+        if ( eff )
+        {
+            if ( !eff->m_delFlag )
+            {
+                eff->Main();
+            }
+            else
+            {
+                delete eff;
+                *tbl = 0;
+            }
+        }
+        tbl++;
+    }
+    worldman->SetActiveLayer( 0 );
+}
+#endif
+
+/*
+================
+ccAnimateObject::SetFade
+================
+*/
+void ccAnimateObject::SetFade( float st, float et, float time )
+{
+    if ( time <= 0.0f )
+    {
+        m_transparency = et;
+    }
+    else
+    {
+        m_startFade = st;
+        m_endFade = et;
+        m_fadeSpd = ( et - st ) / time;
+        m_transparency = st;
+        m_fadeFlag = 1;
+    }
+}
+
+/*
+================
+ccAnimateObject::AnimateFade
+================
+*/
+#ifdef NON_MATCHING // 004e8fc0 AnimateFade__15ccAnimateObjectFv
+int ccAnimateObject::AnimateFade()
+{
+    if ( !m_fadeFlag )
+    {
+        return 1;
+    }
+    m_transparency += m_fadeSpd;
+    if ( m_endFade < m_startFade )
+    {
+        if ( m_transparency < m_endFade )
+        {
+            m_transparency = m_endFade;
+            m_fadeFlag = 0;
+            return 1;
+        }
+    }
+    else if ( m_endFade < m_transparency )
+    {
+        m_transparency = m_endFade;
+        m_fadeFlag = 0;
+        return 1;
+    }
+    m_fadeSpd += m_fadeAccel;
+    return 0;
+}
+#endif
+
+/*
+================
+ccAnimateObject::SetScaleAnm
+================
+*/
+#ifdef NON_MATCHING // 004e9070 SetScaleAnm__15ccAnimateObjectFfff
+void ccAnimateObject::SetScaleAnm( float ss, float es, float time )
+{
+    float ve[4];
+    float vs[4];
+
+    vs[0] = vs[1] = vs[2] = ss;
+    vs[3] = 1.0f;
+    ve[0] = ve[1] = ve[2] = es;
+    ve[3] = 1.0f;
+    SetScaleAnm( vs, ve, time );
+}
+#endif
+
+/*
+================
+ccAnimateObject::SetScaleAnm
+================
+*/
+void ccAnimateObject::SetScaleAnm( float *ss, float *es, float time )
+{
+    int i;
+
+    if ( time <= 0.0f )
+    {
+        sceVu0CopyVector( m_scale, es );
+    }
+    else
+    {
+        sceVu0CopyVector( m_startScale, ss );
+        sceVu0CopyVector( m_endScale, es );
+        for ( i = 0; i < 3; i++ )
+        {
+            m_scaleSpd[i] = ( es[i] - ss[i] ) / time;
+        }
+        sceVu0CopyVector( m_scale, ss );
+        m_scaleFlag = 1;
+        ccVu0ClearVector( m_scaleAccel );
+    }
+}
+
+/*
+================
+ccAnimateObject::AnimateScale
+================
+*/
+#ifdef NON_MATCHING // 004e91c0 AnimateScale__15ccAnimateObjectFv
+int ccAnimateObject::AnimateScale()
+{
+    int i;
+    float *es;
+    float *ss;
+    float s[4];
+    int allEnd;
+
+    allEnd = 1;
+    if ( !m_scaleFlag )
+    {
+        return 1;
+    }
+    ss = m_startScale;
+    es = m_endScale;
+    sceVu0CopyVector( s, m_scale );
+    sceVu0AddVector( s, s, m_scaleSpd );
+    for ( i = 0; i < 3; i++ )
+    {
+        if ( es[i] <= ss[i] )
+        {
+            if ( s[i] <= es[i] )
+            {
+                s[i] = es[i];
+            }
+            else
+            {
+                allEnd = 0;
+            }
+        }
+        else if ( es[i] <= s[i] )
+        {
+            s[i] = es[i];
+        }
+        else
+        {
+            allEnd = 0;
+        }
+    }
+    if ( allEnd )
+    {
+        m_scaleFlag = 0;
+    }
+    sceVu0CopyVector( m_scale, s );
+    sceVu0AddVector( m_scaleSpd, m_scaleSpd, m_scaleAccel );
+    return 0;
+}
+#endif
+
+/*
+================
+ccAnimateObject::AnimateSpeed
+================
+*/
+#ifdef NON_MATCHING // 004e9340 AnimateSpeed__15ccAnimateObjectFv
+int ccAnimateObject::AnimateSpeed()
+{
+    int i;
+    float v[4];
+    float ev[4];
+    float sv[4];
+    int allEnd;
+
+    allEnd = 1;
+    if ( m_accelFlag )
+    {
+        sceVu0AddVector( m_speed, m_speed, m_accel );
+        sceVu0CopyVector( sv, m_startSpeed );
+        sceVu0CopyVector( ev, m_endSpeed );
+        sceVu0CopyVector( v, m_speed );
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( ev[i] <= sv[i] )
+            {
+                if ( v[i] <= ev[i] )
+                {
+                    v[i] = ev[i];
+                }
+                else
+                {
+                    allEnd = 0;
+                }
+            }
+            else if ( ev[i] <= v[i] )
+            {
+                v[i] = ev[i];
+            }
+            else
+            {
+                allEnd = 0;
+            }
+        }
+        sceVu0CopyVector( m_speed, v );
+        if ( allEnd )
+        {
+            m_accelFlag = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
+
+/*
+================
+ccAnimateObject::AnimatePos
+================
+*/
+#ifdef NON_MATCHING // 004e94a0 AnimatePos__15ccAnimateObjectFv
+int ccAnimateObject::AnimatePos()
+{
+    int i;
+    float posP[4];
+    float epP[4];
+    float spP[4];
+    int allEnd;
+
+    allEnd = 1;
+    if ( m_posFlag )
+    {
+        ccTransPosW2P( spP, m_sp );
+        ccTransPosW2P( epP, m_ep );
+        ccTransPosW2P( posP, m_pos );
+        sceVu0AddVector( posP, posP, m_speed );
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( epP[i] <= spP[i] )
+            {
+                if ( posP[i] <= epP[i] )
+                {
+                    posP[i] = epP[i];
+                }
+                else
+                {
+                    allEnd = 0;
+                }
+            }
+            else if ( epP[i] <= posP[i] )
+            {
+                posP[i] = epP[i];
+            }
+            else
+            {
+                allEnd = 0;
+            }
+        }
+        ccTransPosP2W( m_pos, posP );
+        if ( allEnd )
+        {
+            m_posFlag = 0;
+            return 1;
+        }
+    }
+    AnimateSpeed();
+    return 0;
+}
+#endif
+
+/*
+================
+ccFallElement::ccFallElement
+================
+*/
+#ifdef NON_MATCHING // 004e9610 __ct__13ccFallElementFP7ccSkillii
+ccFallElement::ccFallElement( ccSkill *skillPtr, int atr, int level )
+{
+    float d;                                 // sp+480
+    int i;                                   // s0
+    float targetDirc;                        // $f21
+    float tan;                               // $f20
+    float rad;                               // $f20
+    float drad;                              // sp+480
+    float mat[4][4];                         // sp+416
+    float offset[4];                         // sp+400
+    float epP[4];                            // sp+384
+    float spP[4];                            // sp+368
+    float ep[4];                             // sp+352
+    float sp[4];                             // sp+336
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    // float rad;                               // $f20 (listed again: an inner block's local of the same name)
+    // float mat[4][4];                         // sp+272 (listed again: an inner block's local of the same name)
+    float tposP[4];                          // sp+256
+    float tpos[4];                           // sp+240
+    // float offset[4];                         // sp+224 (listed again: an inner block's local of the same name)
+    // float spP[4];                            // sp+208 (listed again: an inner block's local of the same name)
+    // float sp[4];                             // sp+192 (listed again: an inner block's local of the same name)
+    // int i;                                   // s2 (listed again: an inner block's local of the same name)
+    float st[4];                             // sp+176
+    // int i;                                   // s2 (listed again: an inner block's local of the same name)
+    // float st[4];                             // sp+160 (listed again: an inner block's local of the same name)
+    // int i;                                   // s2 (listed again: an inner block's local of the same name)
+    // int i;                                   // s2 (listed again: an inner block's local of the same name)
+    ELEMENT_T *elements;                     // s1
+    int levelCount[4];                       // sp+144
+    // float tposP[4];                          // sp+128 (listed again: an inner block's local of the same name)
+    // float tpos[4];                           // sp+112 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+ccFallElement::~ccFallElement
+================
+*/
+ccFallElement::~ccFallElement()
+{
+    int i;
+
+    for ( i = 0; i < m_elmNum; i++ )
+    {
+        delete m_elements[i].elm;
+    }
+    delete[] m_elements;
+}
+
+/*
+================
+ccFallElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004ea300 Main__13ccFallElementFv
+void ccFallElement::Main()
+{
+    int ID;                                  // v0
+    int tType;                               // v0
+    float tPos[4];                           // sp+256
+    ccChar *creator;                         // v0
+    int DAMAGE[4];                           // sp+240
+    float velocity;                          // sp+272
+    float speed[4];                          // sp+224
+    int allEnd;                              // s4
+    float pos[4];                            // sp+208
+    float ep[4];                             // sp+192
+    float sp[4];                             // sp+176
+    float epP[4];                            // sp+160
+    float spP[4];                            // sp+144
+    float posP[4];                           // sp+128
+    int attr;                                // s3
+    int count;                               // s6
+    int tblNum;                              // s2
+    ccDrawElement *drawElm;                  // s1
+    ELEMENT_T *elements;                     // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccDrawElement::Main
+================
+*/
+void ccDrawElement::Main()
+{
+    if ( m_life >= 0 )
+    {
+        if ( m_life-- == 0 )
+        {
+            m_delFlag = 1;
+        }
+    }
+    Draw();
+}
+
+/*
+================
+ccFallElement::Shock
+================
+*/
+#ifdef NON_MATCHING // 004ea6c0 Shock__13ccFallElementFPf
+void ccFallElement::Shock( float *pos )
+{
+    int attr;                                // s0
+    float spd[4];                            // sp+80
+    float r[4];                              // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccThunderFallElement::ccThunderFallElement
+================
+*/
+#ifdef NON_MATCHING // 004ea890 __ct__20ccThunderFallElementFP7ccSkilli
+ccThunderFallElement::ccThunderFallElement( ccSkill *skillPtr, int level )
+{
+    int i;                                   // s1
+    float epP[4];                            // sp+256
+    float ep[4];                             // sp+240
+    float spP[4];                            // sp+224
+    float sp[4];                             // sp+208
+    float tposP[4];                          // sp+192
+    float tpos[4];                           // sp+176
+    float mat[4][4];                         // sp+112
+    float offset[4];                         // sp+96
+    int levelCount[4];                       // sp+80
+    ELEMENT_T *elements;                     // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThunderFallElement::~ccThunderFallElement
+================
+*/
+ccThunderFallElement::~ccThunderFallElement()
+{
+    int i;
+
+    for ( i = 0; i < m_elmNum; i++ )
+    {
+        delete m_elements[i].elm;
+    }
+    delete[] m_elements;
+}
+
+/*
+================
+ccThunderFallElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004eae10 Main__20ccThunderFallElementFv
+void ccThunderFallElement::Main()
+{
+    ccParticleGenerator *gp;                 // v0
+    ccParticleForceFieldParam *ff;           // s1
+    ccParticleGeneratorParam *gen;           // s0
+    int ID;                                  // v0
+    int tType;                               // v0
+    float tPos[4];                           // sp+128
+    ccChar *creator;                         // v0
+    int DAMAGE[4];                           // sp+112
+    int elmNum;                              // s3
+    int allEnd;                              // s2
+    int count;                               // s5
+    ccEffectElement *elm;                    // s1
+    ELEMENT_T *elements;                     // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThunderFallElement::Shock
+================
+*/
+#ifdef NON_MATCHING // 004eb0a0 Shock__20ccThunderFallElementFPf
+void ccThunderFallElement::Shock( float *pos )
+{
+    ccEffectElement *eff;                    // s0
+    float dirc[4];                           // sp+80
+    float spd[4];                            // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccConvergenceElement::ccConvergenceElement
+================
+*/
+#ifdef NON_MATCHING // 004eb250 __ct__20ccConvergenceElementFP7ccSkillii
+ccConvergenceElement::ccConvergenceElement( ccSkill *skillPtr, int attr, int level )
+{
+    ccDrawElement *elm;                      // s1
+    int i;                                   // s0
+    float v0[4];                             // sp+336
+    float dirc[4];                           // sp+320
+    float mat[4][4];                         // sp+256
+    float offset2[4];                        // sp+240
+    float tposP[4];                          // sp+224
+    float tpos[4];                           // sp+208
+    float offset[4];                         // sp+192
+    float epP[4];                            // sp+176
+    float ep[4];                             // sp+160
+    float spP[4];                            // sp+144
+    float sp[4];                             // sp+128
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    ELEMENT_T *elements;                     // s2
+    int levelCount[4];                       // sp+112
+    // TODO
+}
+#endif
+
+/*
+================
+ccConvergenceElement::~ccConvergenceElement
+================
+*/
+ccConvergenceElement::~ccConvergenceElement()
+{
+    int i;
+
+    for ( i = 0; i < m_elmNum; i++ )
+    {
+        delete m_elements[i].elm;
+    }
+    delete[] m_elements;
+}
+
+/*
+================
+ccConvergenceElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004ebc70 Main__20ccConvergenceElementFv
+void ccConvergenceElement::Main()
+{
+    float p[4];                              // sp+320
+    int i;                                   // s1
+    ELEMENT_T *elements;                     // s0
+    int ringTex;                             // s2
+    float v[4];                              // sp+304
+    int scaleEnd;                            // v0
+    int fadeEnd;                             // v0
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    int allClash;                            // s2
+    int allCrash;                            // v0
+    ccParticleGenerator *gp;                 // s2
+    ccParticleForceFieldParam *ff;           // s2
+    ccParticleGeneratorParam *gen;           // s7
+    // float v[4];                              // sp+288 (listed again: an inner block's local of the same name)
+    // int scaleEnd;                            // v0 (listed again: an inner block's local of the same name)
+    // int fadeEnd;                             // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    int generateSEOne;                       // s6
+    int elmNum;                              // s5
+    float dirc[4];                           // sp+272
+    int allEnd;                              // s2
+    float posP[4];                           // sp+256
+    float pos[4];                            // sp+240
+    float tposP[4];                          // sp+224
+    float tpos[4];                           // sp+208
+    float epP[4];                            // sp+192
+    float ep[4];                             // sp+176
+    float spP[4];                            // sp+160
+    float sp[4];                             // sp+144
+    ccDrawElement *elm;                      // v0
+    // ELEMENT_T *elements;                     // s0 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+ccConvergenceElement::MoveSE
+================
+*/
+#ifdef NON_MATCHING // 004ec850 MoveSE__20ccConvergenceElementFPf
+void ccConvergenceElement::MoveSE( float *pos )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccConvergenceElement::ShockSE
+================
+*/
+#ifdef NON_MATCHING // 004ec8c0 ShockSE__20ccConvergenceElementFv
+void ccConvergenceElement::ShockSE()
+{
+    float pos[4];                            // sp+32
+    // TODO
+}
+#endif
+
+/*
+================
+ccConvergenceElement::Shock3
+================
+*/
+#ifdef NON_MATCHING // 004ec9c0 Shock3__20ccConvergenceElementFPf
+void ccConvergenceElement::Shock3( float *_pos )
+{
+    float v;                                 // $f20
+    float r[4];                              // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccConvergenceElement::Shock4
+================
+*/
+#ifdef NON_MATCHING // 004ecad0 Shock4__20ccConvergenceElementFPf
+void ccConvergenceElement::Shock4( float *_pos )
+{
+    float s;                                 // $f21
+    float spd[4];                            // sp+176
+    ccEffectElement *eff;                    // s1
+    ccParticleGenerator *gp;                 // s1
+    ccParticleForceFieldParam *ff;           // s3
+    ccParticleGeneratorParam *gen;           // s1
+    // float s;                                 // $f21 (listed again: an inner block's local of the same name)
+    // float spd[4];                            // sp+160 (listed again: an inner block's local of the same name)
+    // ccEffectElement *eff;                    // s1 (listed again: an inner block's local of the same name)
+    // float s;                                 // $f20 (listed again: an inner block's local of the same name)
+    // float spd[4];                            // sp+144 (listed again: an inner block's local of the same name)
+    // ccEffectElement *eff;                    // s1 (listed again: an inner block's local of the same name)
+    // float s;                                 // $f21 (listed again: an inner block's local of the same name)
+    // float spd[4];                            // sp+128 (listed again: an inner block's local of the same name)
+    // ccEffectElement *eff;                    // s1 (listed again: an inner block's local of the same name)
+    // float s;                                 // $f20 (listed again: an inner block's local of the same name)
+    // float spd[4];                            // sp+112 (listed again: an inner block's local of the same name)
+    // ccEffectElement *eff;                    // s1 (listed again: an inner block's local of the same name)
+    float v;                                 // $f20
+    float r[4];                              // sp+96
+    // TODO
+}
+#endif
+
+/*
+================
+ccSummonsSystemElement::ccSummonsSystemElement
+================
+*/
+#ifdef NON_MATCHING // 004ed180 __ct__22ccSummonsSystemElementFP7ccSkillii
+ccSummonsSystemElement::ccSummonsSystemElement( ccSkill *skillPtr, int attr, int level )
+{
+    float fp[4];                             // sp+160
+    float rp[4];                             // sp+144
+    float vp[4];                             // sp+128
+    float gp[4];                             // sp+112
+    float tpos[4];                           // sp+96
+    int energyTex;                           // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSummonsSystemElement::~ccSummonsSystemElement
+================
+*/
+ccSummonsSystemElement::~ccSummonsSystemElement()
+{
+    if ( m_effSummon )
+    {
+        delete m_effSummon;
+    }
+}
+
+/*
+================
+ccSummonsSystemElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004ed840 Main__22ccSummonsSystemElementFv
+void ccSummonsSystemElement::Main()
+{
+    int scaleEnd;                            // v0
+    int fadeEnd;                             // a3
+    ccMagicCircleElement *eff;               // a2
+    // TODO
+}
+#endif
+
+/*
+================
+ccDarkUpheavalMngrElement::ccDarkUpheavalMngrElement
+================
+*/
+#ifdef NON_MATCHING // 004ed980 __ct__25ccDarkUpheavalMngrElementFP7ccSkilli
+ccDarkUpheavalMngrElement::ccDarkUpheavalMngrElement( ccSkill *skillPtr, int level )
+{
+    float epP[4];                            // sp+128
+    float ep[4];                             // sp+112
+    float tposP[4];                          // sp+96
+    float tpos[4];                           // sp+80
+    ccEffectElement *elm;                    // v0
+    int attr;                                // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccDarkUpheavalMngrElement::~ccDarkUpheavalMngrElement
+================
+*/
+ccDarkUpheavalMngrElement::~ccDarkUpheavalMngrElement()
+{
+}
+
+/*
+================
+ccDarkUpheavalMngrElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004edce0 Main__25ccDarkUpheavalMngrElementFv
+void ccDarkUpheavalMngrElement::Main()
+{
+    int s;                                   // v0
+    int level;                               // s1
+    int count;                               // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccDarkUpheavalMngrElement::_Entry
+================
+*/
+#ifdef NON_MATCHING // 004edfa0 _Entry__25ccDarkUpheavalMngrElementFi
+ccEffectElement *ccDarkUpheavalMngrElement::_Entry( int s )
+{
+    short pillarDegTbl[16];                  // sp+112
+    int sc;                                  // v0
+    float rr[4];                             // sp+96
+    float pp[4];                             // sp+80
+    float r;                                 // $f21
+    float d;                                 // $f20
+    ccEffectElement *elm;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccIceUpheavalMngrElement::ccIceUpheavalMngrElement
+================
+*/
+#ifdef NON_MATCHING // 004ee2a0 __ct__24ccIceUpheavalMngrElementFP7ccSkilli
+ccIceUpheavalMngrElement::ccIceUpheavalMngrElement( ccSkill *skillPtr, int level )
+{
+    int i;                                   // a0
+    // TODO
+}
+#endif
+
+/*
+================
+ccIceUpheavalMngrElement::~ccIceUpheavalMngrElement
+================
+*/
+ccIceUpheavalMngrElement::~ccIceUpheavalMngrElement()
+{
+    int i;
+
+    delete m_bigIce;
+    for ( i = 0; i < 128; i++ )
+    {
+        if ( m_elements[i].elm )
+        {
+            delete m_elements[i].elm;
+        }
+    }
+}
+
+/*
+================
+ccIceUpheavalMngrElement::Delete
+================
+*/
+#ifdef NON_MATCHING // 004ee710 Delete__24ccIceUpheavalMngrElementFv
+void ccIceUpheavalMngrElement::Delete()
+{
+    int i;                                   // s0
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    float s[4];                              // sp+80
+    ccEffect *eff;                           // v0
+    float v;                                 // $f20
+    float d[4];                              // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccIceUpheavalMngrElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004ee950 Main__24ccIceUpheavalMngrElementFv
+void ccIceUpheavalMngrElement::Main()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccIceUpheavalMngrElement::_Level3
+================
+*/
+#ifdef NON_MATCHING // 004ee9e0 _Level3__24ccIceUpheavalMngrElementFv
+void ccIceUpheavalMngrElement::_Level3()
+{
+    int count;                               // s0
+    int DAMAGE[2];                           // sp+136
+    int GENERATE[4];                         // sp+112
+    int i;                                   // s2
+    int allEnd;                              // s5
+    int scaleEnd;                            // v0
+    int fadeEnd;                             // v0
+    ccEffectElement *elm;                    // s1
+    ELEMENT_T *elements;                     // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccIceUpheavalMngrElement::_Level4
+================
+*/
+#ifdef NON_MATCHING // 004eedb0 _Level4__24ccIceUpheavalMngrElementFv
+void ccIceUpheavalMngrElement::_Level4()
+{
+    ccParticleForceFieldParam *ff;           // s2
+    ccParticleGeneratorParam *gen;           // s1
+    ccParticleGenerator *gp;                 // v0
+    int i;                                   // s3
+    int count;                               // s2
+    int allEnd;                              // s7
+    int scaleEnd;                            // v0
+    int fadeEnd;                             // v0
+    ccEffectElement *elm;                    // s1
+    ELEMENT_T *elements;                     // s6
+    ccEffectElement *bigIce;                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccIceUpheavalMngrElement::_Entry
+================
+*/
+#ifdef NON_MATCHING // 004ef2c0 _Entry__24ccIceUpheavalMngrElementFii
+int ccIceUpheavalMngrElement::_Entry( int elmMax, int cnt )
+{
+    int i;                                   // a0
+    ELEMENT_T *elements;                     // a3
+    int index;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccIceUpheavalMngrElement::_SetupLevel3
+================
+*/
+#ifdef NON_MATCHING // 004ef360 _SetupLevel3__24ccIceUpheavalMngrElementFv
+void ccIceUpheavalMngrElement::_SetupLevel3()
+{
+    int i;                                   // s2
+    float es[4];                             // sp+96
+    float ss[4];                             // sp+80
+    ELEMENT_T *elements;                     // s1
+    ccEffectElement *elm;                    // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccIceUpheavalMngrElement::_SetupLevel4
+================
+*/
+#ifdef NON_MATCHING // 004ef530 _SetupLevel4__24ccIceUpheavalMngrElementFv
+void ccIceUpheavalMngrElement::_SetupLevel4()
+{
+    int i;                                   // s2
+    ELEMENT_T *elements;                     // s1
+    ccEffectElement *elm;                    // s0
+    float accel[4];                          // sp+144
+    float spP[4];                            // sp+128
+    float posP[4];                           // sp+112
+    float zrad;                              // $f21
+    float yrad;                              // $f21
+    float r;                                 // $f20
+    float es[4];                             // sp+96
+    float ss[4];                             // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccTreeUpheavalMngrElement::ccTreeUpheavalMngrElement
+================
+*/
+#ifdef NON_MATCHING // 004ef920 __ct__25ccTreeUpheavalMngrElementFP7ccSkilli
+ccTreeUpheavalMngrElement::ccTreeUpheavalMngrElement( ccSkill *skillPtr, int level )
+{
+    float tposP[4];                          // sp+96
+    float tpos[4];                           // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccTreeUpheavalMngrElement::~ccTreeUpheavalMngrElement
+================
+*/
+ccTreeUpheavalMngrElement::~ccTreeUpheavalMngrElement()
+{
+    if ( m_gpLeaf )
+    {
+        m_gpLeaf->SetPause( 0 );
+        m_gpLeaf->ParticleKill();
+    }
+    if ( m_bigTree )
+    {
+        delete m_bigTree;
+    }
+    if ( m_anmRoots )
+    {
+        delete m_anmRoots;
+    }
+}
+
+/*
+================
+ccTreeUpheavalMngrElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004efd60 Main__25ccTreeUpheavalMngrElementFv
+void ccTreeUpheavalMngrElement::Main()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccTreeUpheavalMngrElement::_Level3
+================
+*/
+#ifdef NON_MATCHING // 004efde0 _Level3__25ccTreeUpheavalMngrElementFv
+void ccTreeUpheavalMngrElement::_Level3()
+{
+    ccEffectElement *elm;                    // v0
+    // ccEffectElement *elm;                    // v0 (listed again: an inner block's local of the same name)
+    // ccEffectElement *elm;                    // v0 (listed again: an inner block's local of the same name)
+    int s;                                   // v0
+    int count;                               // s0
+    int level;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccTreeUpheavalMngrElement::_Level4
+================
+*/
+#ifdef NON_MATCHING // 004f0030 _Level4__25ccTreeUpheavalMngrElementFv
+void ccTreeUpheavalMngrElement::_Level4()
+{
+    int scaleEnd;                            // v0
+    int fadeEnd;                             // v0
+    int s;                                   // v0
+    int count;                               // s1
+    int level;                               // v0
+    // int scaleEnd;                            // v0 (listed again: an inner block's local of the same name)
+    // int fadeEnd;                             // v0 (listed again: an inner block's local of the same name)
+    int moveEnd;                             // s1
+    float spP[4];                            // sp+160
+    int WAIT;                                // v0
+    int STOP;                                // v0
+    int LIFTUP;                              // v0
+    int cnt;                                 // s3
+    float t;                                 // sp+208
+    float dirc[4];                           // sp+144
+    float scale[4];                          // sp+128
+    float pos[4];                            // sp+112
+    float offset[4];                         // sp+96
+    ccAnm *roots;                            // s3
+    ccClump *bigTree;                        // s1
+    ccAnimateObject *animate;                // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccTreeUpheavalMngrElement::_EntryLevel4
+================
+*/
+#ifdef NON_MATCHING // 004f0740 _EntryLevel4__25ccTreeUpheavalMngrElementFi
+ccEffectElement *ccTreeUpheavalMngrElement::_EntryLevel4( int s )
+{
+    short pillarDegTbl[16];                  // sp+112
+    float rr[4];                             // sp+96
+    float pp[4];                             // sp+80
+    float r;                                 // $f21
+    float d;                                 // $f20
+    ccEffectElement *eff;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccTreeUpheavalMngrElement::_SetupLevel3
+================
+*/
+void ccTreeUpheavalMngrElement::_SetupLevel3()
+{
+    // TODO
+}
+
+/*
+================
+ccTreeUpheavalMngrElement::_SetupLevel4
+================
+*/
+#ifdef NON_MATCHING // 004f0a20 _SetupLevel4__25ccTreeUpheavalMngrElementFv
+void ccTreeUpheavalMngrElement::_SetupLevel4()
+{
+    ccParticleGenerator *gp;                 // s0
+    ccParticleForceFieldParam *ff;           // s1
+    ccParticleGeneratorParam *gen;           // s0
+    float gpos[4];                           // sp+80
+    ccAnimateObject *animate;                // s1
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSoilUpheavalMngrElement::~ccSoilUpheavalMngrElement
+================
+*/
+ccSoilUpheavalMngrElement::~ccSoilUpheavalMngrElement()
+{
+}
+
+/*
+================
+ccSoilUpheavalMngrElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004f0d30 Main__25ccSoilUpheavalMngrElementFv
+void ccSoilUpheavalMngrElement::Main()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccSoilUpheavalMngrElement::_Level3
+================
+*/
+#ifdef NON_MATCHING // 004f0db0 _Level3__25ccSoilUpheavalMngrElementFv
+void ccSoilUpheavalMngrElement::_Level3()
+{
+    ccEffectElement *elm;                    // v0
+    // ccEffectElement *elm;                    // v0 (listed again: an inner block's local of the same name)
+    // ccEffectElement *elm;                    // v0 (listed again: an inner block's local of the same name)
+    int s;                                   // v0
+    int count;                               // s0
+    int level;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSoilUpheavalMngrElement::_Level4
+================
+*/
+#ifdef NON_MATCHING // 004f1000 _Level4__25ccSoilUpheavalMngrElementFv
+void ccSoilUpheavalMngrElement::_Level4()
+{
+    int s;                                   // v0
+    int count;                               // s0
+    int level;                               // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSoilUpheavalMngrElement::_Entry
+================
+*/
+#ifdef NON_MATCHING // 004f1280 _Entry__25ccSoilUpheavalMngrElementFi
+ccEffectElement *ccSoilUpheavalMngrElement::_Entry( int s )
+{
+    short pillarDegTbl[16];                  // sp+112
+    float rr[4];                             // sp+96
+    float pp[4];                             // sp+80
+    float sc;                                // $f22
+    float r;                                 // $f21
+    float d;                                 // $f20
+    ccEffectElement *eff;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccFireSummonElement::ccFireSummonElement
+================
+*/
+#ifdef NON_MATCHING // 004f1570 __ct__19ccFireSummonElementFP7ccSkilli
+ccFireSummonElement::ccFireSummonElement( ccSkill *skillPtr, int level )
+{
+    float dirc[4];                           // sp+240
+    int i;                                   // s1
+    float tposP[4];                          // sp+224
+    float mat[4][4];                         // sp+160
+    float offset[4];                         // sp+144
+    float sp[4];                             // sp+128
+    float spP[4];                            // sp+112
+    int levelCount[4];                       // sp+96
+    float tpos[4];                           // sp+80
+    ccEffectElement *elm;                    // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccFireSummonElement::~ccFireSummonElement
+================
+*/
+ccFireSummonElement::~ccFireSummonElement()
+{
+    int i;
+
+    for ( i = 0; i < m_elmNum; i++ )
+    {
+        delete m_elements[i].elm;
+    }
+    if ( m_elmNum == 1 )
+    {
+        delete m_elements;
+    }
+    else
+    {
+        delete[] m_elements;
+    }
+}
+
+/*
+================
+ccFireSummonElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004f1b00 Main__19ccFireSummonElementFv
+void ccFireSummonElement::Main()
+{
+    int i;                                   // s1
+    int allEnd;                              // a0
+    ELEMENT_T *elements;                     // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccWaterSummonsElement::ccWaterSummonsElement
+================
+*/
+#ifdef NON_MATCHING // 004f1c70 __ct__21ccWaterSummonsElementFP7ccSkilli
+ccWaterSummonsElement::ccWaterSummonsElement( ccSkill *skillPtr, int level )
+{
+    float dirc[4];                           // sp+256
+    int i;                                   // s2
+    // float dirc[4];                           // sp+240 (listed again: an inner block's local of the same name)
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    ELEMENT_T *elements;                     // s1
+    ccEffectElement *elm;                    // s0
+    float mat[4][4];                         // sp+176
+    float offset[4];                         // sp+160
+    float spP[4];                            // sp+144
+    float sp[4];                             // sp+128
+    float tposP[4];                          // sp+112
+    float tpos[4];                           // sp+96
+    int levelCount[4];                       // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccWaterSummonsElement::~ccWaterSummonsElement
+================
+*/
+ccWaterSummonsElement::~ccWaterSummonsElement()
+{
+    if ( m_elements )
+    {
+        delete[] m_elements;
+    }
+    if ( m_iceFall )
+    {
+        delete m_iceFall;
+    }
+}
+
+/*
+================
+ccWaterSummonsElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004f2320 Main__21ccWaterSummonsElementFv
+void ccWaterSummonsElement::Main()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccWaterSummonsElement::Level3
+================
+*/
+#ifdef NON_MATCHING // 004f23a0 Level3__21ccWaterSummonsElementFv
+void ccWaterSummonsElement::Level3()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccWaterSummonsElement::Level4
+================
+*/
+#ifdef NON_MATCHING // 004f2430 Level4__21ccWaterSummonsElementFv
+void ccWaterSummonsElement::Level4()
+{
+    int i;                                   // s2
+    int level;                               // v0
+    int elmNum;                              // s1
+    float v;                                 // sp+96
+    float r[4];                              // sp+80
+    int allEnd;                              // a1
+    ELEMENT_T *elements;                     // s0
+    ccEffectElement *elm;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThunderSummonsElement::ccThunderSummonsElement
+================
+*/
+#ifdef NON_MATCHING // 004f25f0 __ct__23ccThunderSummonsElementFP7ccSkilli
+ccThunderSummonsElement::ccThunderSummonsElement( ccSkill *skillPtr, int level )
+{
+    float basePosP[4];                       // sp+160
+    float spP[4];                            // sp+144
+    float sp[4];                             // sp+128
+    float tposP[4];                          // sp+112
+    float tpos[4];                           // sp+96
+    int levelCount[4];                       // sp+80
+    ccStream *ccsc;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThunderSummonsElement::~ccThunderSummonsElement
+================
+*/
+ccThunderSummonsElement::~ccThunderSummonsElement()
+{
+}
+
+/*
+================
+ccThunderSummonsElement::_EntryThunder
+================
+*/
+#ifdef NON_MATCHING // 004f2a00 _EntryThunder__23ccThunderSummonsElementFi
+void ccThunderSummonsElement::_EntryThunder( int num )
+{
+    int n;                                   // v1
+    int i;                                   // s2
+    S_THUNDER_T *smallTbl;                   // s1
+    int index;                               // s0
+    float radius;                            // sp+256
+    ccThunderElement *eff;                   // v0
+    float mat[4][4];                         // sp+192
+    float offset[4];                         // sp+176
+    float epP[4];                            // sp+160
+    float spP[4];                            // sp+144
+    float ep[4];                             // sp+128
+    float sp[4];                             // sp+112
+    // TODO
+}
+#endif
+
+/*
+================
+ccThunderSummonsElement::_Init
+================
+*/
+#ifdef NON_MATCHING // 004f2d90 _Init__23ccThunderSummonsElementFv
+void ccThunderSummonsElement::_Init()
+{
+    float dirc[4];                           // sp+240
+    int i;                                   // s0
+    int levelCnt[4];                         // sp+224
+    // int i;                                   // s2 (listed again: an inner block's local of the same name)
+    float rot;                               // sp+256
+    float mat[4][4];                         // sp+160
+    float epP[4];                            // sp+144
+    float ep[4];                             // sp+128
+    float spP[4];                            // sp+112
+    float sp[4];                             // sp+96
+    float offset[4];                         // sp+80
+    THUNDER_T *thunder;                      // s1
+    ccThunderElement *eff;                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThunderSummonsElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004f30a0 Main__23ccThunderSummonsElementFv
+void ccThunderSummonsElement::Main()
+{
+    int i;                                   // s3
+    float v[4];                              // sp+96
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    S_THUNDER_T *stbl;                       // s1
+    int count;                               // a0
+    THUNDER_T *tbl;                          // s2
+    ccThunderElement *thunder;               // v0
+    float basePosP[4];                       // sp+80
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    // THUNDER_T *tbl;                          // s2 (listed again: an inner block's local of the same name)
+    // ccThunderElement *thunder;               // v0 (listed again: an inner block's local of the same name)
+    int shockOn;                             // v0
+    int allEnd;                              // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccDarkSummonsElement::ccDarkSummonsElement
+================
+*/
+#ifdef NON_MATCHING // 004f3510 __ct__20ccDarkSummonsElementFP7ccSkilli
+ccDarkSummonsElement::ccDarkSummonsElement( ccSkill *skillPtr, int level )
+{
+    int i;                                   // s1
+    float dirc[4];                           // sp+144
+    int ringNum;                             // s0
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    BALL_T *ball;                            // s0
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    ELEMENT_T *elements;                     // a0
+    float posP[4];                           // sp+128
+    float pos[4];                            // sp+112
+    float tposP[4];                          // sp+96
+    float tpos[4];                           // sp+80
+    ccStream *ccsc;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccDarkSummonsElement::~ccDarkSummonsElement
+================
+*/
+ccDarkSummonsElement::~ccDarkSummonsElement()
+{
+    delete m_darkBall;
+    if ( m_ballTbl )
+    {
+        delete[] m_ballTbl;
+    }
+    if ( m_elements )
+    {
+        delete[] m_elements;
+    }
+}
+
+/*
+================
+ccDarkSummonsElement::CalcSplinePoint
+================
+*/
+#ifdef NON_MATCHING // 004f3d80 CalcSplinePoint__20ccDarkSummonsElementFPQ220ccDarkSummonsElement6BALL_T
+void ccDarkSummonsElement::CalcSplinePoint( ccDarkSummonsElement::BALL_T * )
+{
+    float o;                                 // sp+96
+    float r;                                 // sp+96
+    int index;                               // s2
+    float radTbl[3];                         // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccDarkSummonsElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004f3f80 Main__20ccDarkSummonsElementFv
+void ccDarkSummonsElement::Main()
+{
+    float spd[4];                            // sp+192
+    ccEffectElement *eff;                    // s3
+    int i;                                   // s2
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    int bAllEnd;                             // v1
+    float nposP[4];                          // sp+176
+    int count;                               // v1
+    int deleteNum;                           // v0
+    ccLightBallElement *elm;                 // s1
+    float Btime;                             // $f20
+    BALL_T *tbl;                             // v0
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    float dirc[4];                           // sp+160
+    float epP[4];                            // sp+144
+    // float nposP[4];                          // sp+128 (listed again: an inner block's local of the same name)
+    float posP[4];                           // sp+112
+    float npos[4];                           // sp+96
+    int allEnd;                              // s2
+    // ccEffectElement *elm;                    // s1 (listed again: an inner block's local of the same name)
+    ELEMENT_T *elements;                     // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccDarkSummonsElement::EntryBall
+================
+*/
+#ifdef NON_MATCHING // 004f4710 EntryBall__20ccDarkSummonsElementFi
+void ccDarkSummonsElement::EntryBall( int num )
+{
+    float r;                                 // $f20
+    float tposP[4];                          // sp+192
+    float tpos[4];                           // sp+176
+    float posP[4];                           // sp+160
+    float dirc[4];                           // sp+144
+    float dist;                              // sp+208
+    ccEffectElement *elm;                    // s4
+    int i;                                   // a0
+    int n;                                   // s3
+    int create;                              // s2
+    BALL_T *ball;                            // s1
+    int index;                               // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccDarkSummonsElement::EntryBat
+================
+*/
+#ifdef NON_MATCHING // 004f4a20 EntryBat__20ccDarkSummonsElementFv
+void ccDarkSummonsElement::EntryBat()
+{
+    float tposP[4];                          // sp+224
+    float tpos[4];                           // sp+208
+    float posP[4];                           // sp+192
+    float dirc[4];                           // sp+176
+    float dist;                              // $f20
+    float mat[4][4];                         // sp+112
+    float offset[4];                         // sp+96
+    ccEffectElement *elm;                    // s2
+    int i;                                   // a0
+    ELEMENT_T *elements;                     // s1
+    int index;                               // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSoilSummonsElement::ccSoilSummonsElement
+================
+*/
+#ifdef NON_MATCHING // 004f4d10 __ct__20ccSoilSummonsElementFP7ccSkilli
+ccSoilSummonsElement::ccSoilSummonsElement( ccSkill *skillPtr, int level )
+{
+    int i;                                   // s2
+    int levelCount[4];                       // sp+272
+    float dirc[4];                           // sp+256
+    float basePos[4];                        // sp+240
+    float basePosP[4];                       // sp+224
+    float spP[4];                            // sp+208
+    float sp[4];                             // sp+192
+    float mat[4][4];                         // sp+128
+    float offset[4];                         // sp+112
+    float tposP[4];                          // sp+96
+    float tpos[4];                           // sp+80
+    ccEffectElement *elm;                    // s1
+    ELEMENT_T *elements;                     // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSoilSummonsElement::~ccSoilSummonsElement
+================
+*/
+ccSoilSummonsElement::~ccSoilSummonsElement()
+{
+    delete[] m_elements;
+}
+
+/*
+================
+ccSoilSummonsElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004f5390 Main__20ccSoilSummonsElementFv
+void ccSoilSummonsElement::Main()
+{
+    float pos[4];                            // sp+240
+    float spd[4];                            // sp+224
+    float radZ;                              // $f22
+    float radY;                              // $f21
+    float speed;                             // sp+256
+    int i;                                   // s3
+    int allEnd;                              // s2
+    int scaleEnd;                            // v0
+    int fadeEnd;                             // v0
+    float mat[4][4];                         // sp+160
+    float epP[4];                            // sp+144
+    float posP[4];                           // sp+128
+    float offset[4];                         // sp+112
+    ccDrawElement *elm;                      // s1
+    ELEMENT_T *elements;                     // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccTreeSummonsElement::ccTreeSummonsElement
+================
+*/
+#ifdef NON_MATCHING // 004f5850 __ct__20ccTreeSummonsElementFP7ccSkilli
+ccTreeSummonsElement::ccTreeSummonsElement( ccSkill *skillPtr, int level )
+{
+    int i;                                   // s1
+    float rot;                               // $f20
+    ROOTS_T *roots;                          // s0
+    // int i;                                   // s2 (listed again: an inner block's local of the same name)
+    ccEffectElement *elm;                    // s1
+    float cpP[4];                            // sp+320
+    float mat[4][4];                         // sp+256
+    float offset[4];                         // sp+240
+    float ep[4];                             // sp+224
+    float sp[4];                             // sp+208
+    float epP[4];                            // sp+192
+    float spP[4];                            // sp+176
+    NEEDLE_T *needle;                        // s0
+    float gpos[4];                           // sp+160
+    ccParticleForceFieldParam *ff;           // s1
+    ccParticleGeneratorParam *gen;           // s0
+    ccParticleGenerator *gp;                 // s0
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    int ringNum[4];                          // sp+144
+    float dirc[4];                           // sp+128
+    float tposP[4];                          // sp+112
+    float tpos[4];                           // sp+96
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccTreeSummonsElement::~ccTreeSummonsElement
+================
+*/
+ccTreeSummonsElement::~ccTreeSummonsElement()
+{
+    if ( m_needleTbl )
+    {
+        delete[] m_needleTbl;
+    }
+    delete m_cmpTree;
+    delete m_anmRoots;
+    m_gpLeaf->SetPause( 0 );
+    m_gpLeaf->ParticleKill();
+}
+
+/*
+================
+ccTreeSummonsElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004f6420 Main__20ccTreeSummonsElementFv
+void ccTreeSummonsElement::Main()
+{
+    float dirc[4];                           // sp+192
+    float radZ;                              // sp+288
+    float radY;                              // $f20
+    float npP[4];                            // sp+176
+    float np[4];                             // sp+160
+    float posP[4];                           // sp+144
+    int scaleEnd;                            // v0
+    int fadeEnd;                             // v0
+    int i;                                   // s3
+    ccEffectElement *elm;                    // s2
+    NEEDLE_T *needle;                        // s4
+    int allEnd;                              // v0
+    // int scaleEnd;                            // s4 (listed again: an inner block's local of the same name)
+    // int fadeEnd;                             // v0 (listed again: an inner block's local of the same name)
+    // int fadeEnd;                             // v0 (listed again: an inner block's local of the same name)
+    // int scaleEnd;                            // s4 (listed again: an inner block's local of the same name)
+    // int fadeEnd;                             // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s4 (listed again: an inner block's local of the same name)
+    float scale[4];                          // sp+128
+    ROOTS_T *rootsTbl;                       // s0
+    float transparency;                      // $f20
+    ccAnm *roots;                            // s3
+    ccClump *tree;                           // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccGoblinSummonsElement::ccGoblinSummonsElement
+================
+*/
+#ifdef NON_MATCHING // 004f7020 __ct__22ccGoblinSummonsElementFP7ccSkilli
+ccGoblinSummonsElement::ccGoblinSummonsElement( ccSkill *skillPtr, int level )
+{
+    int i;                                   // s4
+    ccParticleGenerator *gp;                 // s3
+    ccParticleForceFieldParam *ff;           // s2
+    ccParticleGeneratorParam *gen;           // s1
+    ELEMENT_T *elements;                     // s0
+    float d;                                 // sp+352
+    // int i;                                   // s1 (listed again: an inner block's local of the same name)
+    STAR_T *star;                            // s0
+    ccStarElement *elm;                      // v0
+    float mat[4][4];                         // sp+288
+    float epP[4];                            // sp+272
+    float ep[4];                             // sp+256
+    float spP[4];                            // sp+240
+    float sp[4];                             // sp+224
+    float offset[4];                         // sp+208
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    float dirc[4];                           // sp+192
+    int levelCount[4];                       // sp+176
+    float basePosP[4];                       // sp+160
+    float basePos[4];                        // sp+144
+    float tposP[4];                          // sp+128
+    float tpos[4];                           // sp+112
+    // TODO
+}
+#endif
+
+/*
+================
+ccGoblinSummonsElement::~ccGoblinSummonsElement
+================
+*/
+ccGoblinSummonsElement::~ccGoblinSummonsElement()
+{
+    int i;
+
+    if ( m_starTbl )
+    {
+        delete[] m_starTbl;
+    }
+    if ( m_elements )
+    {
+        for ( i = 0; i < 8; i++ )
+        {
+            m_elements[i].gp->SetPause( 0 );
+            m_elements[i].gp->ParticleKill();
+        }
+        delete[] m_elements;
+    }
+}
+
+/*
+================
+ccGoblinSummonsElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004f79e0 Main__22ccGoblinSummonsElementFv
+void ccGoblinSummonsElement::Main()
+{
+    ccEffectElement *eff;                    // s1
+    short tex;                               // v0
+    float dirc[4];                           // sp+208
+    float spd[4];                            // sp+192
+    int i;                                   // s4
+    float genPosP[4];                        // sp+176
+    ccSkill *skillPtr;                       // s3
+    float splineTime;                        // $f20
+    float posP[4];                           // sp+160
+    float npP[4];                            // sp+144
+    float np[4];                             // sp+128
+    ELEMENT_T *elements;                     // s2
+    float v[4];                              // sp+112
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    STAR_T *star;                            // s2
+    ccStarElement *elm;                      // v0
+    int allEnd;                              // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccGoblinSummonsElement::_EntryElement
+================
+*/
+#ifdef NON_MATCHING // 004f8070 _EntryElement__22ccGoblinSummonsElementFi
+void ccGoblinSummonsElement::_EntryElement( int n )
+{
+    ccStarElement *star;                     // s0
+    int i;                                   // a0
+    float epP[4];                            // sp+208
+    float tposP[4];                          // sp+192
+    float cpP[4];                            // sp+176
+    float gposP[4];                          // sp+160
+    float mat[4][4];                         // sp+96
+    float offset[4];                         // sp+80
+    ELEMENT_T *elm;                          // s1
+    int index;                               // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMagicCircleElement::ccMagicCircleElement
+================
+*/
+#ifdef NON_MATCHING // 004f8400 __ct__20ccMagicCircleElementFi
+ccMagicCircleElement::ccMagicCircleElement( int attr )
+{
+    ccClutChunk *cltOld;                     // s0
+    char *name;                              // v0
+    ccClutChunk *clt;                        // s1
+    char * cltTbl[7];                        // sp+64
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccMagicCircleElement::~ccMagicCircleElement
+================
+*/
+ccMagicCircleElement::~ccMagicCircleElement()
+{
+    delete m_cmpCircle;
+}
+
+/*
+================
+ccMagicCircleElement::Draw
+================
+*/
+#ifdef NON_MATCHING // 004f87d0 Draw__20ccMagicCircleElementFv
+void ccMagicCircleElement::Draw()
+{
+    float t;
+    float s;
+    ccClump *cmp;
+
+    cmp = m_cmpCircle;
+    cmp->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+    cmp->SetTransparency( m_transparency );
+    cmp->Draw();
+    if ( m_scaleSpd != 0.0f )
+    {
+        s = m_scale[0] + m_scaleSpd;
+        if ( m_scaleSpd > 0.0f )
+        {
+            if ( s >= m_scaleLimit )
+            {
+                m_scaleSpd = 0.0f;
+                m_status[1]++;
+                s = m_scaleLimit;
+            }
+        }
+        else if ( s <= m_scaleLimit )
+        {
+            m_scaleSpd = 0.0f;
+            m_status[1]++;
+            s = m_scaleLimit;
+        }
+        m_scale[0] = m_scale[1] = m_scale[2] = s;
+    }
+    if ( m_fadeSpd != 0.0f )
+    {
+        t = m_transparency + m_fadeSpd;
+        if ( m_fadeSpd > 0.0f )
+        {
+            if ( t >= m_fadeLimit )
+            {
+                m_fadeSpd = 0.0f;
+                m_status[0]++;
+                t = m_fadeLimit;
+            }
+        }
+        else if ( t <= m_fadeLimit )
+        {
+            m_fadeSpd = 0.0f;
+            m_status[0]++;
+            t = m_fadeLimit;
+        }
+        m_transparency = t;
+    }
+}
+#endif
+
+/*
+================
+ccLightBallElement::~ccLightBallElement
+================
+*/
+ccLightBallElement::~ccLightBallElement()
+{
+    if ( m_gpBall )
+    {
+        m_gpBall->SetPause( 0 );
+        m_gpBall->ParticleKill();
+    }
+}
+
+/*
+================
+ccLightBallElement::Init
+================
+*/
+#ifdef NON_MATCHING // 004f8a20 Init__18ccLightBallElementFPfs
+void ccLightBallElement::Init( float *pos, short attr )
+{
+    ccParticleForceFieldParam *ff;           // s3
+    ccParticleGeneratorParam *gen;           // s2
+    short tex;                               // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccDarkHandElement::ccDarkHandElement
+================
+*/
+#ifdef NON_MATCHING // 004f8b60 __ct__17ccDarkHandElementFv
+ccDarkHandElement::ccDarkHandElement()
+{
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccDarkHandElement::~ccDarkHandElement
+================
+*/
+ccDarkHandElement::~ccDarkHandElement()
+{
+    delete m_hand;
+}
+
+/*
+================
+ccDarkHandElement::Draw
+================
+*/
+#ifdef NON_MATCHING // 004f8de0 Draw__17ccDarkHandElementFv
+void ccDarkHandElement::Draw()
+{
+    ccAnm *hand;                             // s1
+    float spP[4];                            // sp+80
+    int WAIT;                                // v0
+    int STOP;                                // v0
+    int LIFTUP;                              // v0
+    float offset[4];                         // sp+64
+    int cnt;                                 // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccDarkBallElement::ccDarkBallElement
+================
+*/
+#ifdef NON_MATCHING // 004f9160 __ct__17ccDarkBallElementFv
+ccDarkBallElement::ccDarkBallElement()
+{
+    int texTbl[3];                           // sp+64
+    ccParticleForceFieldParam *ff;           // s1
+    ccParticleGeneratorParam *gen;           // s0
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccDarkBallElement::~ccDarkBallElement
+================
+*/
+ccDarkBallElement::~ccDarkBallElement()
+{
+    delete m_effDark;
+    m_gpConv->SetPause( 0 );
+    m_gpConv->ParticleKill();
+    m_gpStar->SetPause( 0 );
+    m_gpStar->ParticleKill();
+}
+
+/*
+================
+ccDarkBallElement::Draw
+================
+*/
+void ccDarkBallElement::Draw()
+{
+    ccEff *eff;
+
+    eff = m_effDark;
+    eff->scaleX = eff->scaleY = m_scale[0];
+    eff->Draw( m_pos, 0 );
+    if ( m_proccess++ == 0 )
+    {
+        m_gpStar->SetPause( 0 );
+    }
+}
+
+/*
+================
+ccFireElement::ccFireElement
+================
+*/
+#ifdef NON_MATCHING // 004f96f0 __ct__13ccFireElementFv
+ccFireElement::ccFireElement()
+{
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccFireElement::~ccFireElement
+================
+*/
+ccFireElement::~ccFireElement()
+{
+    delete m_anmFire;
+    delete m_cmpKasa;
+}
+
+/*
+================
+ccFireElement::Draw
+================
+*/
+#ifdef NON_MATCHING // 004f99e0 Draw__13ccFireElementFv
+void ccFireElement::Draw()
+{
+    float mat[4][4];
+    int anmEnd;
+    ccClump *kasa;
+    ccAnm *fire;
+
+    fire = m_anmFire;
+    kasa = m_cmpKasa;
+    sceVu0UnitMatrix( mat );
+    mat[0][0] = m_scale[0];
+    mat[1][1] = m_scale[1];
+    mat[2][2] = m_scale[2];
+    sceVu0RotMatrixY( mat, mat, m_kasaRot );
+    sceVu0RotMatrixZ( mat, mat, PI / 2.0f );
+    sceVu0RotMatrixX( mat, mat, m_dirc[0] );
+    sceVu0RotMatrixY( mat, mat, m_dirc[1] );
+    sceVu0RotMatrixZ( mat, mat, m_dirc[2] );
+    sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+    sceVu0TransMatrix( mat, mat, m_pos );
+    anmEnd = fire->AnimateForward();
+    ccSetCoordMatrix( fire, mat );
+    fire->SetLocalTp( m_transparency );
+    fire->Draw();
+    if ( anmEnd )
+    {
+        fire->SetAnm( fire->anmChunk, 0 );
+    }
+    ccSetCoordMatrix( kasa, mat );
+    kasa->SetTransparency( m_transparency );
+    kasa->Draw();
+    m_kasaRot += 0.10471976f;
+    if ( m_kasaRot > PI )
+    {
+        m_kasaRot -= 2.0f * PI;
+    }
+}
+#endif
+
+/*
+================
+ccNeedleElement::ccNeedleElement
+================
+*/
+#ifdef NON_MATCHING // 004f9be0 __ct__15ccNeedleElementFv
+ccNeedleElement::ccNeedleElement()
+{
+    char * nameTbl[4];                       // sp+64
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccNeedleElement::~ccNeedleElement
+================
+*/
+ccNeedleElement::~ccNeedleElement()
+{
+    delete m_needle;
+}
+
+/*
+================
+ccNeedleElement::Draw
+================
+*/
+void ccNeedleElement::Draw()
+{
+    ccClump *needle;
+
+    needle = m_needle;
+    needle->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+    needle->SetTransparency( m_transparency );
+    needle->Draw();
+}
+
+/*
+================
+ccStarElement::ccStarElement
+================
+*/
+#ifdef NON_MATCHING // 004f9ee0 __ct__13ccStarElementFv
+ccStarElement::ccStarElement()
+{
+    ccParticleForceFieldParam *ff;           // s1
+    ccParticleGeneratorParam *gen;           // s0
+    ccStream *ccsc;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccStarElement::~ccStarElement
+================
+*/
+ccStarElement::~ccStarElement()
+{
+    if ( ccCheckParticleGenerator( m_gpTail ) )
+    {
+        m_gpTail->SetPause( 0 );
+        m_gpTail->ParticleKill();
+    }
+}
+
+/*
+================
+ccStarElement::Draw
+================
+*/
+void ccStarElement::Draw()
+{
+    float rot;
+    ccEff *eff;
+
+    eff = &m_star;
+    eff->scaleX = eff->scaleY = m_scale[0];
+    eff->transparency = m_transparency;
+    eff->rotate = m_dirc[1];
+    eff->Draw( m_pos, 0 );
+    rot = m_dirc[1];
+    rot += 0.20943952f;
+    if ( rot > PI )
+    {
+        rot -= 2.0f * PI;
+    }
+    m_dirc[1] = rot;
+}
+
+/*
+================
+ccRockElement::ccRockElement
+================
+*/
+#ifdef NON_MATCHING // 004fa2c0 __ct__13ccRockElementFv
+ccRockElement::ccRockElement()
+{
+    char * nameTbl[4];                       // sp+80
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccRockElement::~ccRockElement
+================
+*/
+ccRockElement::~ccRockElement()
+{
+    delete m_cmpRock;
+}
+
+/*
+================
+ccRockElement::Draw
+================
+*/
+void ccRockElement::Draw()
+{
+    ccClump *cmp;
+
+    cmp = m_cmpRock;
+    cmp->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+    cmp->SetTransparency( m_transparency );
+    cmp->Draw();
+}
+
+/*
+================
+ccDarkElement::ccDarkElement
+================
+*/
+#ifdef NON_MATCHING // 004fa5b0 __ct__13ccDarkElementFv
+ccDarkElement::ccDarkElement()
+{
+    int i;                                   // s0
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccDarkElement::~ccDarkElement
+================
+*/
+ccDarkElement::~ccDarkElement()
+{
+    delete m_cmpDark;
+}
+
+/*
+================
+ccDarkElement::Draw
+================
+*/
+void ccDarkElement::Draw()
+{
+    int i;
+    ccClump *cmp;
+
+    cmp = m_cmpDark;
+    cmp->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+    cmp->SetTransparency( m_transparency );
+    cmp->Draw();
+    for ( i = 1; i < 3; i++ )
+    {
+        m_dirc[i] += 0.20943952f;
+        if ( m_dirc[i] > PI )
+        {
+            m_dirc[i] -= 2.0f * PI;
+        }
+    }
+}
+
+/*
+================
+ccThunderElement::ccThunderElement
+================
+*/
+#ifdef NON_MATCHING // 004fa940 __ct__16ccThunderElementFv
+ccThunderElement::ccThunderElement()
+{
+    CONNECTION_T *co;                        // v0
+    ccStream *ccscPtcl;                      // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThunderElement::~ccThunderElement
+================
+*/
+ccThunderElement::~ccThunderElement()
+{
+    delete m_bow;
+}
+
+/*
+================
+ccThunderElement::Draw
+================
+*/
+#ifdef NON_MATCHING // 004fabc0 Draw__16ccThunderElementFv
+void ccThunderElement::Draw()
+{
+    float t;                                 // $f1
+    int i;                                   // s4
+    float transparency;                      // $f20
+    int anmIndex;                            // s5
+    float tan;                               // $f21
+    float posP[4];                           // sp+256
+    float tposP[4];                          // sp+240
+    float epP[4];                            // sp+224
+    float spP[4];                            // sp+208
+    float dircZ;                             // $f23
+    float dist3D;                            // $f22
+    float dist;                              // $f21
+    float mat[4][4];                         // sp+144
+    float rotz;                              // $f21
+    float pv[4];                             // sp+128
+    // int i;                                   // s4 (listed again: an inner block's local of the same name)
+    ccClump *bow;                            // s3
+    CONNECTION_T *nco;                       // s2
+    CONNECTION_T *co;                        // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccIceElement::ccIceElement
+================
+*/
+#ifdef NON_MATCHING // 004faf90 __ct__12ccIceElementFi
+ccIceElement::ccIceElement( int type )
+{
+    char * nameTbl[9];                       // sp+80
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccIceElement::~ccIceElement
+================
+*/
+ccIceElement::~ccIceElement()
+{
+    delete m_cmpIce;
+}
+
+/*
+================
+ccIceElement::Draw
+================
+*/
+void ccIceElement::Draw()
+{
+    float mat[4][4];
+
+    sceVu0UnitMatrix( mat );
+    mat[0][0] = m_scale[0];
+    mat[1][1] = m_scale[1];
+    mat[2][2] = m_scale[2];
+    sceVu0RotMatrixX( mat, mat, m_dirc[0] );
+    sceVu0RotMatrixY( mat, mat, m_dirc[1] );
+    sceVu0RotMatrixZ( mat, mat, m_dirc[2] );
+    sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
+    sceVu0CopyVector( mat[3], m_pos );
+    ccSetCoordMatrix( m_cmpIce, mat );
+    m_cmpIce->SetTransparency( m_transparency );
+    m_cmpIce->Draw();
+}
+
+/*
+================
+ccRingElement::~ccRingElement
+================
+*/
+ccRingElement::~ccRingElement()
+{
+    delete EffCmp;
+}
+
+/*
+================
+ccRingElement::SetModel
+================
+*/
+#ifdef NON_MATCHING // 004fb3f0 SetModel__13ccRingElementFi
+void ccRingElement::SetModel( int Mode )
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccRingElement::ccRingElement
+================
+*/
+#ifdef NON_MATCHING // 004fbbe0 __ct__13ccRingElementFPfPfPfi
+ccRingElement::ccRingElement( float *VP, float *VR, float *VS, int Mode )
+{
+    ccClutChunk *old;                        // v0
+    ccClutChunk *tempChunk;                  // s0
+    int ClutFlg;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccRingElement::Draw
+================
+*/
+void ccRingElement::Draw()
+{
+    float t;
+
+    if ( !EnyFlg )
+    {
+        EffCmp->SetMatrix_PosRotXYZScale( Pos, Rot, Scale );
+    }
+    else
+    {
+        t = Transparency;
+        sceVu0AddVector( Scale, Scale, Spoint );
+        EffCmp->SetMatrix_PosRotXYZScale( Pos, Rot, Scale );
+        EffCmp->SetTransparency( t );
+        t -= Tpoint;
+        if ( t < 0.0f )
+        {
+            m_delFlag = 1;
+        }
+        Transparency = t;
+    }
+    EffCmp->Draw();
+}
+
+/*
+================
+ccFireBallElement::ccFireBallElement
+================
+*/
+#ifdef NON_MATCHING // 004fbfd0 __ct__17ccFireBallElementFv
+ccFireBallElement::ccFireBallElement()
+{
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccFireBallElement::~ccFireBallElement
+================
+*/
+ccFireBallElement::~ccFireBallElement()
+{
+    delete m_anmBall;
+}
+
+/*
+================
+ccFireBallElement::Draw
+================
+*/
+void ccFireBallElement::Draw()
+{
+    int anmEnd;
+    ccAnm *anm;
+
+    anm = m_anmBall;
+    anmEnd = anm->AnimateForward();
+    anm->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+    anm->SetLocalTp( m_transparency );
+    anm->Draw();
+    if ( anmEnd )
+    {
+        anm->SetAnm( anm->anmChunk, 0 );
+    }
+}
+
+/*
+================
+ccPlasmaBallElement::ccPlasmaBallElement
+================
+*/
+#ifdef NON_MATCHING // 004fc2d0 __ct__19ccPlasmaBallElementFv
+ccPlasmaBallElement::ccPlasmaBallElement()
+{
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccPlasmaBallElement::~ccPlasmaBallElement
+================
+*/
+ccPlasmaBallElement::~ccPlasmaBallElement()
+{
+    delete m_anmBall;
+}
+
+/*
+================
+ccPlasmaBallElement::Draw
+================
+*/
+void ccPlasmaBallElement::Draw()
+{
+    ccAnm *anm;
+
+    anm = m_anmBall;
+    anm->Animate();
+    anm->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+    anm->SetLocalTp( m_transparency );
+    anm->Draw();
+}
+
+/*
+================
+ccSoilUpheavalElement::ccSoilUpheavalElement
+================
+*/
+#ifdef NON_MATCHING // 004fc5a0 __ct__21ccSoilUpheavalElementFi
+ccSoilUpheavalElement::ccSoilUpheavalElement( int type )
+{
+    char * nameTbl[4];                       // sp+64
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSoilUpheavalElement::Draw
+================
+*/
+#ifdef NON_MATCHING // 004fc7c0 Draw__21ccSoilUpheavalElementFv
+void ccSoilUpheavalElement::Draw()
+{
+    float spP[4];                            // sp+144
+    float speed[4];                          // sp+128
+    float offset[4];                         // sp+112
+    int cnt;                                 // s4
+    int WAIT;                                // s3
+    int STOP;                                // s2
+    int LIFTUP;                              // s1
+    ccClump *rock;                           // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccTreeUpheavalElement::ccTreeUpheavalElement
+================
+*/
+#ifdef NON_MATCHING // 004fcc00 __ct__21ccTreeUpheavalElementFi
+ccTreeUpheavalElement::ccTreeUpheavalElement( int type )
+{
+    char * nameTbl[4];                       // sp+64
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccTreeUpheavalElement::~ccTreeUpheavalElement
+================
+*/
+ccTreeUpheavalElement::~ccTreeUpheavalElement()
+{
+}
+
+/*
+================
+ccTreeUpheavalElement::Draw
+================
+*/
+#ifdef NON_MATCHING // 004fcee0 Draw__21ccTreeUpheavalElementFv
+void ccTreeUpheavalElement::Draw()
+{
+    float r[4];                              // sp+160
+    ccClump *tree;                           // s5
+    float spP[4];                            // sp+144
+    float speed[4];                          // sp+128
+    float offset[4];                         // sp+112
+    int cnt;                                 // s2
+    int WAIT;                                // s1
+    int STOP;                                // s4
+    int LIFTUP;                              // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBlantchElement::ccBlantchElement
+================
+*/
+#ifdef NON_MATCHING // 004fd2e0 __ct__16ccBlantchElementFv
+ccBlantchElement::ccBlantchElement()
+{
+    char * name[4];                          // sp+80
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBlantchElement::~ccBlantchElement
+================
+*/
+ccBlantchElement::~ccBlantchElement()
+{
+    delete m_cmpTree;
+}
+
+/*
+================
+ccBlantchElement::Draw
+================
+*/
+void ccBlantchElement::Draw()
+{
+    ccClump *tree;
+
+    tree = m_cmpTree;
+    tree->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+    tree->SetTransparency( m_transparency );
+    tree->Draw();
+}
+
+/*
+================
+ccDarkBatElement::ccDarkBatElement
+================
+*/
+#ifdef NON_MATCHING // 004fd5e0 __ct__16ccDarkBatElementFv
+ccDarkBatElement::ccDarkBatElement()
+{
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccDarkBatElement::~ccDarkBatElement
+================
+*/
+ccDarkBatElement::~ccDarkBatElement()
+{
+    delete m_anmBat;
+}
+
+/*
+================
+ccDarkBatElement::Draw
+================
+*/
+void ccDarkBatElement::Draw()
+{
+    int anmEnd;
+    ccAnm *anm;
+
+    anm = m_anmBat;
+    anmEnd = anm->AnimateForward();
+    anm->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+    anm->SetLocalTp( m_transparency );
+    anm->Draw();
+    if ( anmEnd )
+    {
+        anm->SetAnm( anm->anmChunk, 0 );
+    }
+}
+
+/*
+================
+ccExplodeElement::ccExplodeElement
+================
+*/
+#ifdef NON_MATCHING // 004fd8d0 __ct__16ccExplodeElementFi
+ccExplodeElement::ccExplodeElement( int attr )
+{
+    int i;                                   // s3
+    char buff[32];                           // sp+144
+    char *c;                                 // s2
+    char * cltTbl[4];                        // sp+128
+    char * nameTbl[4];                       // sp+112
+    ccObj *obj;                              // s1
+    ccClutChunk *clut;                       // s4
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccExplodeElement::~ccExplodeElement
+================
+*/
+ccExplodeElement::~ccExplodeElement()
+{
+    delete m_anm;
+}
+
+/*
+================
+ccExplodeElement::Draw
+================
+*/
+#ifdef NON_MATCHING // 004fdcf0 Draw__16ccExplodeElementFv
+void ccExplodeElement::Draw()
+{
+    int anmEnd;
+    ccAnm *anm;
+
+    anm = m_anm;
+    anmEnd = anm->AnimateForward();
+    anm->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
+    anm->SetLocalTp( m_transparency );
+    anm->Draw();
+    AnimateFade();
+    AnimateScale();
+    ccTransPosW2P( m_pos, m_pos );
+    sceVu0AddVector( m_pos, m_pos, m_speed );
+    ccTransPosP2W( m_pos, m_pos );
+    if ( anmEnd )
+    {
+        m_delFlag = 1;
+    }
+}
+#endif
+
+/*
+================
+ccEnergyGrowElement::ccEnergyGrowElement
+================
+*/
+#ifdef NON_MATCHING // 004fde60 __ct__19ccEnergyGrowElementFPfPfPfPfi
+ccEnergyGrowElement::ccEnergyGrowElement( float *gp, float *vp, float *rp, float *fp, int type )
+{
+    char * c[7];                             // sp+160
+    char *cltStr;                            // v0
+    ccClutChunk *clt;                        // s7
+    ccEffChunk *eff;                         // s2
+    ccStream *ccscPtcl;                      // s0
+    ENERGY_T *tbl;                           // s0
+    int n;                                   // s6
+    // TODO
+}
+#endif
+
+/*
+================
+ccEnergyGrowElement::~ccEnergyGrowElement
+================
+*/
+ccEnergyGrowElement::~ccEnergyGrowElement()
+{
+    delete[] m_energyTbl;
+}
+
+/*
+================
+ccEnergyGrowElement::Draw
+================
+*/
+#ifdef NON_MATCHING // 004fe280 Draw__19ccEnergyGrowElementFv
+void ccEnergyGrowElement::Draw()
+{
+    float movV;                              // $f22
+    float movMax;                            // $f21
+    float movA;                              // $f20
+    int allend;                              // s3
+    float v;                                 // $f1
+    float t;                                 // $f2
+    int tblNum;                              // s2
+    ccEff *eff;                              // s1
+    ENERGY_T *tbl;                           // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEnergyGrowElement::_Entry
+================
+*/
+#ifdef NON_MATCHING // 004fe570 _Entry__19ccEnergyGrowElementFi
+void ccEnergyGrowElement::_Entry( int n )
+{
+    float fadeRnd;                           // $f24
+    int noFade;                              // s4
+    int fadeOut;                             // s3
+    int fadeIn;                              // s6
+    float rnd;                               // sp+288
+    float radRnd;                            // $f23
+    ENERGY_T *tbl;                           // s2
+    float movRnd;                            // $f22
+    float velocity;                          // $f21
+    float radius;                            // $f20
+    float mat[4][4];                         // sp+224
+    float offset[4];                         // sp+208
+    float pos[4];                            // sp+192
+    int tblNum;                              // s7
+    int index;                               // s1
+    int k;                                   // a0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBubbleElement::ccBubbleElement
+================
+*/
+#ifdef NON_MATCHING // 004fe960 __ct__15ccBubbleElementFv
+ccBubbleElement::ccBubbleElement()
+{
+    ccStream *ccsc;                          // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccBubbleElement::~ccBubbleElement
+================
+*/
+ccBubbleElement::~ccBubbleElement()
+{
+    delete m_bubble;
+}
+
+/*
+================
+ccBubbleElement::Draw
+================
+*/
+#ifdef NON_MATCHING // 004fecd0 Draw__15ccBubbleElementFv
+void ccBubbleElement::Draw()
+{
+    int scaleEnd;                            // v0
+    int fadeEnd;                             // v0
+    ccEff *eff;                              // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccFallElementGenerate
+================
+*/
+#ifdef NON_MATCHING // 004fef30 ccFallElementGenerate__FP7ccSkillii
+ccEffectElement *ccFallElementGenerate( ccSkill *skillPtr, int atr, int level )
+{
+    ccEffectElement *eff;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccTornadeElement::ccTornadeElement
+================
+*/
+#ifdef NON_MATCHING // 004ff0d0 __ct__16ccTornadeElementFP7ccSkilli
+ccTornadeElement::ccTornadeElement( ccSkill *skillPtr, int level )
+{
+    int i;                                   // s0
+    float radius;                            // $f21
+    float r;                                 // $f20
+    // TODO
+}
+#endif
+
+/*
+================
+ccTornadeElement::Main
+================
+*/
+#ifdef NON_MATCHING // 004ff3f0 Main__16ccTornadeElementFv
+void ccTornadeElement::Main()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccTornadeElement::_Level3
+================
+*/
+#ifdef NON_MATCHING // 004ff4a0 _Level3__16ccTornadeElementFv
+void ccTornadeElement::_Level3()
+{
+    float p[4];                              // sp+368
+    int sndcode[4];                          // sp+352
+    // float p[4];                              // sp+336 (listed again: an inner block's local of the same name)
+    ccChar *target;                          // s3
+    ccChar *creator;                         // s2
+    int index;                               // s1
+    float tPosP[4];                          // sp+320
+    float tPos[4];                           // sp+304
+    int count;                               // s0
+    int TC9;                                 // s6
+    int TC8;                                 // s7
+    int TC7;                                 // fp
+    int TC6;                                 // sp+256
+    int TC5;                                 // sp+240
+    int TC4;                                 // sp+224
+    int TC3;                                 // sp+208
+    int TC2;                                 // sp+192
+    int TC1;                                 // sp+176
+    int BLUR;                                // sp+160
+    int START_2[4];                          // sp+288
+    int START_1[4];                          // sp+272
+    // TODO
+}
+#endif
+
+/*
+================
+ccTornadeElement::_Level4
+================
+*/
+#ifdef NON_MATCHING // 004ff8b0 _Level4__16ccTornadeElementFv
+void ccTornadeElement::_Level4()
+{
+    float p[4];                              // sp+368
+    int sndcode[4];                          // sp+352
+    int level;                               // s5
+    // float p[4];                              // sp+336 (listed again: an inner block's local of the same name)
+    ccChar *creator;                         // v0
+    ccChar *target;                          // v0
+    int index;                               // s1
+    float tPosP[4];                          // sp+320
+    float tPos[4];                           // sp+304
+    int count;                               // s0
+    int TC9;                                 // s6
+    int TC8;                                 // s7
+    int TC7;                                 // fp
+    int TC6;                                 // sp+256
+    int TC5;                                 // sp+240
+    int TC4;                                 // sp+224
+    int TC3;                                 // sp+208
+    int TC2;                                 // sp+192
+    int TC1;                                 // sp+176
+    int BLUR;                                // sp+160
+    int START_2[4];                          // sp+288
+    int START_1[4];                          // sp+272
+    // TODO
+}
+#endif
+
+/*
+================
+ccConvergenceElementGenerate
+================
+*/
+#ifdef NON_MATCHING // 004ffd10 ccConvergenceElementGenerate__FP7ccSkillii
+ccEffectElement *ccConvergenceElementGenerate( ccSkill *skillPtr, int attr, int level )
+{
+    ccEffectElement *eff;                    // s0
+    // TODO
+}
+#endif
+
+/*
+================
+effSummonRingElement
+================
+*/
+#ifdef NON_MATCHING // 004ffe20 effSummonRingElement__FPfPfi
+void effSummonRingElement( float *pos, float *dirc, int type )
+{
+    ccRingElement *eff;                      // v0
+    float s[4];                              // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+effEnergyGrow
+================
+*/
+#ifdef NON_MATCHING // 004fff50 effEnergyGrow__FPfPfPfPfPfii
+ccEffectElement *effEnergyGrow( float *pos, float *gp, float *vp, float *rp, float *fp, int life, int type )
+{
+    ccEnergyGrowElement *eff;                // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effExplode3
+================
+*/
+#ifdef NON_MATCHING // 005000b0 effExplode3__FPfPffi
+ccEffectElement *effExplode3( float *pos, float *spd, float scale, int attr )
+{
+    int attrTbl[6];                          // sp+80
+    ccEffectElement *eff;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effThunderShock
+================
+*/
+#ifdef NON_MATCHING // 005002a0 effThunderShock__FPfi
+void effThunderShock( float *pos, int type )
+{
+    ccEffectElement *eff;                    // v0
+    ccParticleGenerator *gp;                 // s0
+    ccParticleForceFieldParam *ff;           // s2
+    ccParticleGeneratorParam *gen;           // s0
+    int ringTex;                             // v0
+    float dirc[4];                           // sp+80
+    float spd[4];                            // sp+64
+    // TODO
+}
+#endif
+
+/*
+================
+ccSummonsElementGenerate
+================
+*/
+#ifdef NON_MATCHING // 005006b0 ccSummonsElementGenerate__FP7ccSkillii
+ccEffectElement *ccSummonsElementGenerate( ccSkill *skillPtr, int attr, int level )
+{
+    float pos[4];                            // sp+80
+    ccSummonsSystemElement *eff;             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccUpheavalElementGenerate
+================
+*/
+#ifdef NON_MATCHING // 005007e0 ccUpheavalElementGenerate__FP7ccSkilli
+ccEffectElement *ccUpheavalElementGenerate( ccSkill *skillPtr, int level )
+{
+    ccEffectElement *eff;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccSkillTornadeElementsGenerate
+================
+*/
+#ifdef NON_MATCHING // 00500bd0 ccSkillTornadeElementsGenerate__FP7ccSkilli
+ccEffectElement *ccSkillTornadeElementsGenerate( ccSkill *skillPtr, int level )
+{
+    ccEffectElement *eff;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThunderBoltElement::~ccThunderBoltElement
+================
+*/
+ccThunderBoltElement::~ccThunderBoltElement()
+{
+    delete EffCmp;
+    delete[] m_thunderTbl;
+}
+
+/*
+================
+ccThunderBoltElement::ccThunderBoltElement
+================
+*/
+#ifdef NON_MATCHING // 00500dc0 __ct__20ccThunderBoltElementFPfifiP16ccEffThunderData
+ccThunderBoltElement::ccThunderBoltElement( float *vec, int SetTime, float Ran, int num, ccEffThunderData *dat )
+{
+    ccClutChunk *old;                        // v0
+    ccClutChunk *tempChunk;                  // s1
+    char *PlaStr;                            // v0
+    char *CmpStr;                            // s2
+    char *CLUTSTR;                           // s1
+    char *CLUT;                              // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThunderBoltElement::UnitPoint
+================
+*/
+#ifdef NON_MATCHING // 005012f0 UnitPoint__20ccThunderBoltElementFv
+void ccThunderBoltElement::UnitPoint()
+{
+    float mat[4][4];                         // sp+80
+    float B;                                 // $f20
+    int i;                                   // s2
+    THUNDER_T *tbl;                          // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccThunderBoltElement::SetBreakPoint
+================
+*/
+#ifdef NON_MATCHING // 005013f0 SetBreakPoint__20ccThunderBoltElementFv
+void ccThunderBoltElement::SetBreakPoint()
+{
+    THUNDER_T *tbl;                          // s0
+    int i;                                   // s2
+    // TODO
+}
+#endif
+
+/*
+================
+ccThunderBoltElement::Draw
+================
+*/
+#ifdef NON_MATCHING // 00501470 Draw__20ccThunderBoltElementFv
+void ccThunderBoltElement::Draw()
+{
+    ccParticleGenerator *gp2;                // s0
+    ccParticleGenerator *gp;                 // s0
+    int num;                                 // s7
+    int breakPointNum;                       // s4
+    float scale;                             // $f24
+    float TestMat[4][4];                     // sp+352
+    float ModelMat[4][4];                    // sp+288
+    float Mat[4][4];                         // sp+224
+    float Rot;                               // $f23
+    float XRot;                              // $f22
+    float range;                             // $f21
+    float ModelRange;                        // $f20
+    float NewPos[4];                         // sp+208
+    float tempSpotNew[4];                    // sp+192
+    float tempSpot[4];                       // sp+176
+    ccClump *thunder;                        // s3
+    THUNDER_T *tbl;                          // s2
+    int i;                                   // s6
+    int tempBre;                             // s1
+    // TODO
+}
+#endif
+
+/*
+================
+ccResistantShieldElement::~ccResistantShieldElement
+================
+*/
+ccResistantShieldElement::~ccResistantShieldElement()
+{
+    delete m_anmShield;
+}
+
+/*
+================
+ccResistantShieldElement::Main
+================
+*/
+#ifdef NON_MATCHING // 00501970 Main__24ccResistantShieldElementFv
+void ccResistantShieldElement::Main()
+{
+    float mat[4][4];                         // sp+80
+    float offset[4];                         // sp+64
+    float posP[4];                           // sp+48
+    int anmEnd;                              // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effResistantShield
+================
+*/
+#ifdef NON_MATCHING // 00501ab0 effResistantShield__FP6ccCharii
+ccEffectElement *effResistantShield( ccChar *ch, int type, int size )
+{
+    float s;                                 // $f1
+    // float s;                                 // $f20 (listed again: an inner block's local of the same name)
+    float scale[4];                          // sp+64
+    int charType;                            // v0
+    ccEffectElement *eff;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+effResistantShield
+================
+*/
+#ifdef NON_MATCHING // 00501cb0 effResistantShield__FP6ccChariPf
+ccEffectElement *effResistantShield( ccChar *ch, int type, float *scale )
+{
+    float dirc[4];                           // sp+144
+    float tposP[4];                          // sp+128
+    float posP[4];                           // sp+112
+    float pos[4];                            // sp+96
+    float offset[4];                         // sp+80
+    ccChar *tch;                             // v0
+    ccEffectElement *eff;                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEnergyGrowElement::Main
+================
+*/
+#ifdef NON_MATCHING // 00502240 Main__19ccEnergyGrowElementFv
+void ccEnergyGrowElement::Main()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccLightBallElement::Draw
+================
+*/
+void ccLightBallElement::Draw()
+{
+}
+
+/*
+================
+ccMoveElement::Main
+================
+*/
+void ccMoveElement::Main()
+{
+}
+

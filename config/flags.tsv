@@ -48,7 +48,7 @@ source/dfcomplete.cpp	-O2,p	delay 0/6
 source/dog.cpp	-O2,p	probe (every function matches; ccDog::effect needs ,p: its float constants are built with lui/ori+mtc1, -O2 loads them gp-relative)
 source/dungeon.cpp	-O2	delay 0/53
 source/effect.cpp	-O2,p -inline auto	probes: every loop-bearing function and the inlined helpers match at -O2,p -inline auto; plain -O2 leaves the loop-exit nop out
-source/effect2.cpp	-O2	delay 0/170
+source/effect2.cpp	-O2,p	probe: the loop-bearing constructors and __dt__22ccEffectElementManagerFv keep the nop at the loop-exit label that only ,p emits
 source/effect2.h	-O2	default
 source/enemy.cpp	-O2	delay 0/38
 source/enemy.h	-O2	default

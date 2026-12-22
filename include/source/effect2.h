@@ -11,6 +11,8 @@
 #include "sdk/sce.h"
 #include "source/effect.h"
 #include "system/libcc3d.h"
+#include "system/system.h"
+#include <string.h>
 
 class ccSkill;
 class ccChar;
@@ -119,8 +121,26 @@ public:
     float (*m_syncPos)[4];                       // 0x180
     float (*m_syncDirc)[4];                      // 0x184
 
+    ccEffectElement()
+    {
+        m_endFlag = 0;
+        m_delFlag = 0;
+        m_level = 1;
+        m_target = 0;
+        m_life = -1;
+        m_attr = 0;
+        m_count = 0;
+        m_proccess = 0;
+        memset( m_status, 0, sizeof( m_status ) );
+        m_syncPos = 0;
+        m_syncDirc = 0;
+        m_count = 0;
+        m_proccess = 0;
+        m_skillPtr = 0;
+        ccVu0ClearVector( m_accel );
+    }
     virtual void Main() = 0;
-    virtual ~ccEffectElement();
+    virtual ~ccEffectElement() {}
 };
 
 class ccThunderBoltElement : public ccEffectElement
@@ -179,8 +199,8 @@ class ccDrawElement : public ccEffectElement
 {   // size 0x190
 public:
     virtual void Main();
-    virtual ~ccDrawElement();
-
+    virtual ~ccDrawElement() {}
+    virtual void Draw() = 0;
 };
 
 class ccStarElement : public ccDrawElement
@@ -242,8 +262,17 @@ public:
 class ccMoveElement : public ccEffectElement
 {   // size 0x5a0
 public:
+    ccMoveElement()
+    {
+        int i;
+
+        for ( i = 0; i < 256; i++ )
+        {
+            m_drawElmTbl[i] = 0;
+        }
+    }
     virtual void Main();
-    virtual ~ccMoveElement();
+    virtual ~ccMoveElement() {}
 
     ccDrawElement * m_drawElmTbl[256];           // 0x190
     int m_elmNum;                                // 0x590
