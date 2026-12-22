@@ -3370,33 +3370,361 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
     }
 }
 
+// invented name: a table of the materials the animation modifies, one set of up to 16 for each, in one block
+static inline ccAnmModifyMatAll *ccNewModifyMatAll( short num )
+{
+    ccAnmModifyMatAll *mma;
+    unsigned int i;
+
+    mma = (ccAnmModifyMatAll *)ccMalloc( sizeof( ccAnmModifyMatAll ) + num * ( sizeof( ccAnmModifyMat ) + 64 ) );
+    mma->modifyMatNum = num;
+    mma->matNum = 0;
+    mma->substTbl = (ccMaterial **)&mma->modifyMatTbl[num];
+    for ( i = 0; i < num; i++ )
+    {
+        mma->modifyMatTbl[i].substTbl = &mma->substTbl[i * 16];
+        mma->modifyMatTbl[i].substNum = 0;
+    }
+    return mma;
+}
+
+// invented name: adds a material, once, to the set of the modified material that names it
+static inline void ccAddModifyMaterial( ccAnmModifyMatAll *mma, ccMaterial *material )
+{
+    int i;
+    int j;
+
+    for ( i = 0; i < mma->modifyMatNum; i++ )
+    {
+        if ( ccCmpChunkName( *mma->modifyMatTbl[i].name, material->chunk->index->name ) )
+        {
+            int num = mma->modifyMatTbl[i].substNum;
+            ccMaterial **tbl = mma->modifyMatTbl[i].substTbl;
+
+            for ( j = 0; j < num; j++ )
+            {
+                if ( tbl[j] == material )
+                {
+                    return;
+                }
+            }
+            tbl[mma->modifyMatTbl[i].substNum++] = material;
+            return;
+        }
+    }
+}
+
+// invented name: adds each of a model's materials to the modified materials of the animation
+static inline void ccAddModelMaterials( ccAnm *anm, ccModel *model )
+{
+    unsigned int i;
+
+    for ( i = 0; i < model->useMatNum; i++ )
+    {
+        ccAddModifyMaterial( anm->modifyMat, model->useMatTbl[i] );
+    }
+}
+
+// invented name: as ccAddModelMaterials, for the model an object has now
+static inline void ccAddObjMaterials( ccAnm *anm, ccObj *obj )
+{
+    unsigned int i;
+
+    for ( i = 0; i < obj->model->useMatNum; i++ )
+    {
+        ccAddModifyMaterial( anm->modifyMat, obj->model->useMatTbl[i] );
+    }
+}
+
+// invented names: ccPart's, ccMorpher's and ccCam's inline constructors, written out (their place is libcc3d.h)
+static inline ccPart *ccNewPart( ccPartChunk *chunk )
+{
+    ccPart *part = new ccPart;
+
+    if ( part )
+    {
+        part->Init( chunk );
+    }
+    return part;
+}
+
+static inline ccMorpher *ccNewMorpher()
+{
+    ccMorpher *morpher = new ccMorpher;
+
+    if ( morpher )
+    {
+        morpher->type = 1;
+        morpher->targetNum = 0;
+    }
+    return morpher;
+}
+
+static inline ccCam *ccNewCam( ccCamChunk *chunk )
+{
+    ccCam *cam = new ccCam;
+
+    if ( cam )
+    {
+        cam->Init( chunk );
+    }
+    return cam;
+}
+
+// invented name: gives a skinned model the objects its bones follow, those the animation has
+static inline void ccSetModelObjTbl( ccModel *model )
+{
+    ccModelChunk *chunk = (ccModelChunk *)model->index->chunk;
+    int i;
+
+    model->dupFlag |= 0x40;
+    model->objNum = chunk->objIndexNum;
+    model->objTbl = (ccCoord **)ccMalloc( model->objNum * sizeof( ccCoord * ) );
+    for ( i = 0; i < model->objNum; i++ )
+    {
+        ccAnmIndex *anmIndex = chunk->objIndexTbl[i]->anmIndex;
+
+        if ( anmIndex )
+        {
+            model->objTbl[i] = (ccCoord *)anmIndex->subst;
+        }
+        else
+        {
+            model->objTbl[i] = 0;
+        }
+    }
+}
+
 /*
 ================
 ccAnm::SetAnm
 ================
 */
-#ifdef NON_MATCHING // 00150f50 SetAnm__5ccAnmFP10ccAnmChunkUi
-void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int  )
+#ifdef NON_MATCHING // 00150f50 SetAnm__5ccAnmFP10ccAnmChunkUi OPEN: 339 of 838 words, size: needs the inline constructors of ccPart, ccMorpher and ccCam in libcc3d.h (with them 94 of 836, register assignment only)
+void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int )
 {
-    ccExtObjChunk *chunk;                    // a2
-    // ccObjChunk *chunk;                       // a2 (listed again: an inner block's local of the same name)
-    ccModelChunk *modelChunk;                // s1
-    ccModel * *modelTblP1;                   // s0
-    ccLight *light;                          // v0
-    ccModel * *modelTblP0;                   // fp
-    ccCoord *coord;                          // s0
-    ccAnmIndex *l_anmIndex;                  // sp+220
-    ccChunkIndex * *l_indexTbl;              // sp+216
-    ccAnmIndexTbl *l_anmIndexTbl;            // sp+192
-    unsigned int l_indexNum;                 // sp+176
-    ccChunkIndex *index;                     // v0
-    ccModel *model;                          // s6
-    ccObj *obj;                              // v0
-    ccAnmClumpList *cl;                      // sp+160
-    unsigned int j;                          // s0
-    unsigned int i;                          // s0
-    static ccModel * modelTbl[64];                  // 0x00382e60
-    // TODO
+    static ccModel *modelTbl[64];
+    unsigned int i;
+    unsigned int j;
+    ccAnmClumpList *cl;
+    ccObj *obj;
+    ccModel *model;
+    ccChunkIndex *index;
+    unsigned int l_indexNum;
+    ccAnmIndexTbl *l_anmIndexTbl;
+    ccChunkIndex **l_indexTbl;
+    ccAnmIndex *l_anmIndex;
+    ccCoord *coord;
+    ccModel **modelTblP0;
+    ccLight *light;
+    ccModel **modelTblP1;
+    ccModelChunk *modelChunk;
+
+    if ( anmIndex )
+    {
+        DeleteAnmIndex();
+    }
+    if ( workRoot )
+    {
+        ccFreeWorkList( workRoot );
+        workRoot = 0;
+    }
+    cam = 0;
+    reader.SetDataAdrs( l_anmChunk->data );
+    stream = l_anmChunk->stream;
+    stream->readBuff = &reader;
+    frameNow = 0;
+    frameCnt = 0;
+    anmChunk = l_anmChunk;
+    l_indexNum = l_anmChunk->indexNum;
+    l_anmIndexTbl = l_anmChunk->indexTbl;
+    l_indexTbl = (ccChunkIndex **)ccMalloc( l_indexNum * sizeof( ccChunkIndex * ) );
+    for ( i = 0; i < l_indexNum; i++ )
+    {
+        l_indexTbl[i] = ccGetExternalIndex( l_anmIndexTbl[i].index );
+    }
+    l_anmIndex = anmIndex = (ccAnmIndex *)ccMalloc( l_indexNum * sizeof( ccAnmIndex ) );
+    for ( i = 0; i < l_indexNum; i++ )
+    {
+        l_anmIndex[i].subst = 0;
+        l_anmIndex[i].flag = 1;
+        l_anmIndex[i].ccstag = l_indexTbl[i]->ccstag;
+        l_indexTbl[i]->anmIndex = &l_anmIndex[i];
+        if ( l_anmIndexTbl[i].ctrl )
+        {
+            InitAnmCtrlWork( l_anmIndexTbl[i].ctrl, &l_anmIndex[i] );
+        }
+    }
+    if ( modifyMat )
+    {
+        ccFree( modifyMat );
+        modifyMat = 0;
+    }
+    if ( l_anmChunk->matNum )
+    {
+        modifyMat = ccNewModifyMatAll( l_anmChunk->matNum );
+        for ( i = 0; i < l_indexNum; i++ )
+        {
+            index = l_anmIndexTbl[i].index;
+            if ( index->ccstag == 0x200 )
+            {
+                modifyMat->modifyMatTbl[modifyMat->matNum++].name = &index->name;
+            }
+        }
+    }
+    for ( cl = clumpListRoot; cl; cl = cl->next )
+    {
+        for ( i = 0; i < cl->clump->objNum; i++ )
+        {
+            coord = cl->clump->objTbl[i];
+            switch ( coord->ccstag )
+            {
+            case 0x100:
+                obj = (ccObj *)coord;
+                index = ccGetExternalIndex( obj->index );
+                obj->modifier = 0;
+                if ( index->anmIndex )
+                {
+                    index->anmIndex->subst = obj;
+                    index->anmIndex->flag = 6;
+                }
+                model = obj->model;
+                if ( model )
+                {
+                    if ( model->index->anmIndex )
+                    {
+                        model->index->anmIndex->subst = model;
+                        model->index->anmIndex->flag = 0;
+                    }
+                    if ( modifyMat )
+                    {
+                        ccAddModelMaterials( this, model );
+                    }
+                }
+                break;
+            case 0xe00:
+            case 0xd00:
+                ccASSERT( 0 );
+                break;
+            }
+        }
+    }
+    modelTblP0 = modelTbl;
+    j = 0;
+    for ( i = 0; i < l_indexNum; i++ )
+    {
+        if ( l_anmIndex[i].flag & 1 )
+        {
+            index = l_indexTbl[i];
+            switch ( index->ccstag )
+            {
+            case 0x100:
+                obj = new ccObj( (ccObjChunk *)index->chunk );
+                obj->index = l_anmIndexTbl[i].index;
+                l_anmIndex[i].subst = obj;
+                l_anmIndex[i].flag |= 6;
+                if ( obj->model )
+                {
+                    if ( obj->model->type & 6 )
+                    {
+                        *modelTblP0++ = obj->model;
+                    }
+                    if ( modifyMat )
+                    {
+                        ccAddObjMaterials( this, obj );
+                    }
+                }
+                break;
+            case 0xe00:
+                l_anmIndex[i].subst = new ccEffObj( (ccEffChunk *)index->chunk );
+                l_anmIndex[i].flag |= 6;
+                break;
+            case 0xd00:
+                l_anmIndex[i].subst = ccNewPart( (ccPartChunk *)index->chunk );
+                l_anmIndex[i].flag |= 2;
+                break;
+            case 0x800:
+                l_anmIndex[i].subst = new ccModel( (ccModelChunk *)index->chunk );
+                l_anmIndex[i].flag = 1;
+                break;
+            case 0x1900:
+                l_anmIndex[i].subst = ccNewMorpher();
+                l_anmIndex[i].flag = 1;
+                break;
+            case 0x500:
+                cam = ccNewCam( (ccCamChunk *)index->chunk );
+                l_anmIndex[i].subst = cam;
+                break;
+            case 0x600:
+                light = ccCreateLight( (ccLightChunk *)index->chunk );
+                light->parent = this;
+                l_anmIndex[i].subst = light;
+                if ( optFlag & 1 )
+                {
+                    ccDrawEnv::active->lightGrp.AddGrp( light );
+                }
+                else
+                {
+                    lightGrp.AddGrp( light );
+                }
+                break;
+            case 0x200:
+                l_anmIndex[i].subst = &modifyMat->modifyMatTbl[j];
+                j++;
+                break;
+            }
+        }
+    }
+    for ( modelTblP1 = modelTbl; modelTblP1 < modelTblP0; modelTblP1++ )
+    {
+        ccSetModelObjTbl( *modelTblP1 );
+    }
+    for ( i = 0; i < l_indexNum; i++ )
+    {
+        if ( l_anmIndex[i].flag & 2 )
+        {
+            if ( l_anmChunk->parentTbl[i] != -1 )
+            {
+                ( (ccCoord *)l_anmIndex[i].subst )->parent = (ccCoord *)l_anmIndex[l_anmChunk->parentTbl[i]].subst;
+            }
+            else
+            {
+                ( (ccCoord *)l_anmIndex[i].subst )->parent = this;
+            }
+        }
+    }
+    for ( i = 0; i < l_indexNum; i++ )
+    {
+        switch ( l_indexTbl[i]->ccstag )
+        {
+        case 0x100:
+            index = l_anmIndexTbl[i].index;
+            if ( index->ccstag == 0x100 )
+            {
+                ccObjChunk *chunk = (ccObjChunk *)index->chunk;
+
+                if ( chunk && chunk->modifierIndex )
+                {
+                    ( (ccObj *)l_anmIndex[i].subst )->modifier = (ccModifier *)chunk->modifierIndex->anmIndex->subst;
+                }
+            }
+            else
+            {
+                ccExtObjChunk *chunk = (ccExtObjChunk *)index->chunk;
+
+                if ( chunk && chunk->modifierIndex )
+                {
+                    ( (ccObj *)l_anmIndex[i].subst )->modifier = (ccModifier *)chunk->modifierIndex->anmIndex->subst;
+                }
+            }
+            break;
+        }
+    }
+    for ( i = 0; i < l_indexNum; i++ )
+    {
+        l_indexTbl[i]->anmIndex = 0;
+    }
+    ccFree( l_indexTbl );
 }
 #endif
 
