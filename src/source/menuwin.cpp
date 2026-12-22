@@ -413,22 +413,109 @@ void ccMenuWindow::DispSquareName( int w, int h )
 ccMenuWindow::DispSquareTag
 ================
 */
-#ifdef NON_MATCHING // 001b8d90 DispSquareTag__12ccMenuWindowFiiiii
 void ccMenuWindow::DispSquareTag( int w, int h, int n, int m, int sn )
 {
-    char bc[5];                              // sp+184
-    char mc[5];                              // sp+176
-    int i;                                   // a1
-    int id3;                                 // a0
-    int id2;                                 // v1
-    int id1;                                 // v0
-    char uc2[32];                            // sp+144
-    char uc1[32];                            // sp+112
-    float y;                                 // sp+192
-    float x;                                 // sp+192
-    // TODO
+    float x;                 // the debug info records x and y; nothing reads them
+    float y;
+    char uc1[32];
+    char uc2[32];
+    int id1;
+    int id2;
+    int id3;
+    int i;
+
+    SetType( 1 );
+    uc1[0] = 0;
+    uc1[1] = 1;
+    uc2[0] = 2;
+    id1 = 2;
+    id2 = 1;
+    id3 = 1;
+    for ( i = 0; i < m; i++ )
+    {
+        if ( i < n )
+        {
+            if ( i )
+            {
+                uc1[id1++] = 101;
+                uc2[id2++] = 6;
+                uc2[id2++] = 1;
+                id3++;
+            }
+            else
+            {
+                uc1[id1++] = 100;
+                uc2[id2++] = 6;
+                uc2[id2++] = 1;
+                id3++;
+            }
+        }
+        else if ( i == n )
+        {
+            if ( i )
+            {
+                uc1[id1++] = 101;
+                uc2[id2++] = 111;
+                id3++;
+            }
+            else
+            {
+                uc1[id1++] = 100;
+                uc2[id2++] = 111;
+                id3++;
+            }
+            uc1[id1++] = 102;
+            uc1[id1++] = sn;
+            uc2[id2++] = 112;
+            uc2[id2++] = sn;
+            id3 += sn;
+            if ( i != m - 1 )
+            {
+                uc1[id1++] = 103;
+                uc2[id2++] = 113;
+                id3++;
+            }
+            else
+            {
+                uc1[id1++] = 104;
+                uc2[id2++] = 113;
+                id3++;
+            }
+        }
+        else if ( i == m - 1 )
+        {
+            uc1[id1++] = 104;
+            uc2[id2++] = 6;
+            uc2[id2++] = 1;
+            id3++;
+        }
+        else if ( i < m - 1 )
+        {
+            uc1[id1++] = 103;
+            uc2[id2++] = 6;
+            uc2[id2++] = 1;
+            id3++;
+        }
+    }
+    uc1[id1] = -1;
+    uc2[id2++] = 6;
+    uc2[id2++] = w + 1 - id3;
+    uc2[id2++] = 3;
+    uc2[id2] = -1;
+    dy -= 20.0f;
+    DispLine( 6, 0, uc1 );
+    DispLine( 6, 0, uc2 );
+    SetDrawSize( 14.0f, 16.0f );
+    if ( h > 0 )
+    {
+        char mc[5] = { 8, 1, 0, 9, -1 };
+        mc[2] = w;
+        DispLine( 3, h, mc );
+    }
+    char bc[5] = { 4, 7, 0, 5, -1 };
+    bc[2] = w;
+    DispLine( 2, 0, bc );
 }
-#endif
 
 /*
 ================
