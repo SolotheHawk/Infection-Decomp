@@ -3224,25 +3224,75 @@ void ccFireSummonElement::Main()
 ccWaterSummonsElement::ccWaterSummonsElement
 ================
 */
-#ifdef NON_MATCHING // 004f1c70 __ct__21ccWaterSummonsElementFP7ccSkilli
 ccWaterSummonsElement::ccWaterSummonsElement( ccSkill *skillPtr, int level )
 {
-    float dirc[4];                           // sp+256
-    int i;                                   // s2
-    // float dirc[4];                           // sp+240 (listed again: an inner block's local of the same name)
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    ELEMENT_T *elements;                     // s1
-    ccEffectElement *elm;                    // s0
-    float mat[4][4];                         // sp+176
-    float offset[4];                         // sp+160
-    float spP[4];                            // sp+144
-    float sp[4];                             // sp+128
-    float tposP[4];                          // sp+112
-    float tpos[4];                           // sp+96
-    int levelCount[4];                       // sp+80
-    // TODO
+    int levelCount[4] = { 1, 2, 4, 16 };
+    float tpos[4];
+    float tposP[4];
+    float sp[4];
+    float spP[4];
+    float offset[4];
+    float mat[4][4];
+
+    sceVu0CopyVector( tpos, skillPtr->tPos );
+    ccTransPosW2P( tposP, tpos );
+    m_target = skillPtr->target;
+    m_skillPtr = skillPtr;
+    m_level = level;
+    m_elmNum = levelCount[level - 1];
+    m_elements = 0;
+    m_iceFall = 0;
+    sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    sceVu0CopyVector( spP, tposP );
+    spP[2] += 280.0f;
+    ccTransPosP2W( sp, spP );
+    sceVu0CopyVector( m_pos, sp );
+    sceVu0CopyVector( m_sp, sp );
+    if ( level == 3 )
+    {
+        int i;
+        float dirc[4];
+
+        m_iceFall = new ccFallElement( skillPtr, 8, 4 );
+        for ( i = 0; i < m_elmNum; i++ )
+        {
+            ccVu0ClearVector( dirc );
+            dirc[1] = ccRandF( PI );
+            dirc[2] = ccRandF( PI );
+            effSummonRingElement( sp, dirc, 161 );
+        }
+    }
+    else
+    {
+        ccEffectElement *elm;
+        ELEMENT_T *elements;
+        int i;
+        float dirc[4];
+
+        m_elements = new ELEMENT_T[m_elmNum];
+        elements = m_elements;
+        for ( i = 0; i < m_elmNum; i++ )
+        {
+            elm = &elements[i].elm;
+            ccVu0ClearVector( offset );
+            offset[0] = ccRandF( 500.0f ) + 100.0f;
+            sceVu0UnitMatrix( mat );
+            sceVu0RotMatrixY( mat, mat, ccRandF( PI ) );
+            sceVu0RotMatrixZ( mat, mat, ccRandF( PI ) );
+            sceVu0ApplyMatrix( offset, mat, offset );
+            sceVu0AddVector( offset, spP, offset );
+            ccTransPosP2W( offset, offset );
+            sceVu0CopyVector( elm->m_pos, offset );
+            sceVu0CopyVector( elm->m_sp, offset );
+            elm->SetScale( 10.0f );
+            elements[i].interval = i * 5 / 2 + 1;
+            ccVu0ClearVector( dirc );
+            dirc[1] = ccRandF( PI );
+            dirc[2] = ccRandF( PI );
+            effSummonRingElement( sp, dirc, 161 );
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -3266,44 +3316,98 @@ ccWaterSummonsElement::~ccWaterSummonsElement()
 ccWaterSummonsElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004f2320 Main__21ccWaterSummonsElementFv
 void ccWaterSummonsElement::Main()
 {
-    // TODO
+    if ( ccSkillEntryCheck( m_skillPtr ) )
+    {
+        sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    }
+    if ( m_level == 3 )
+    {
+        Level3();
+    }
+    else
+    {
+        Level4();
+    }
 }
-#endif
 
 /*
 ================
 ccWaterSummonsElement::Level3
 ================
 */
-#ifdef NON_MATCHING // 004f23a0 Level3__21ccWaterSummonsElementFv
 void ccWaterSummonsElement::Level3()
 {
-    // TODO
+    m_iceFall->Main();
+    if ( m_iceFall->m_delFlag )
+    {
+        if ( ccSkillEntryCheck( m_skillPtr ) )
+        {
+            ccSkillElementDamage( m_skillPtr );
+        }
+        m_delFlag = 1;
+    }
 }
-#endif
 
 /*
 ================
 ccWaterSummonsElement::Level4
 ================
 */
-#ifdef NON_MATCHING // 004f2430 Level4__21ccWaterSummonsElementFv
 void ccWaterSummonsElement::Level4()
 {
-    int i;                                   // s2
-    int level;                               // v0
-    int elmNum;                              // s1
-    float v;                                 // sp+96
-    float r[4];                              // sp+80
-    int allEnd;                              // a1
-    ELEMENT_T *elements;                     // s0
-    ccEffectElement *elm;                    // v0
-    // TODO
+    ccEffectElement *elm;
+    ELEMENT_T *elements;
+    int allEnd;
+    float r[4];
+    float v = 0.0f;    // the debug info records it and nothing reads it
+    int elmNum;
+    int level = 0;     // the debug info records it and nothing reads it
+    int i;
+
+    elements = m_elements;
+    allEnd = 1;
+    elmNum = m_elmNum;
+    for ( i = 0; i < elmNum; i++ )
+    {
+        elm = &elements->elm;
+        if ( !elm->m_delFlag )
+        {
+            if ( --elements->interval <= 0 )
+            {
+                if ( elements->interval == 0 )
+                {
+                    ccVu0ClearVector( r );
+                    r[0] = DEG2RAD( -16384 );
+                    r[2] = ccRandF( PI );
+                    effRadiateSomething2( elm->m_pos, r, 45.0f, 8, 10 );
+                    effSummonRingElement( elm->m_pos, r, 161 );
+                    if ( ( i & 3 ) == 0 )
+                    {
+                        ccSeOn3D( 35, m_tPos );
+                        ccSeOn3DNote( 66, m_tPos, 52 );
+                    }
+                    if ( i & 1 )
+                    {
+                        ccElementShock( elm->m_pos, 8 );
+                    }
+                    if ( i == 0 && ccSkillEntryCheck( m_skillPtr ) )
+                    {
+                        ccSkillElementDamage( m_skillPtr );
+                    }
+                }
+                elm->Main();
+            }
+            allEnd = 0;
+        }
+        elements++;
+    }
+    if ( allEnd )
+    {
+        m_delFlag = 1;
+    }
 }
-#endif
 
 /*
 ================
