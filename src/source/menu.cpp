@@ -132,6 +132,12 @@ static inline ccEvMsgData *ccGetEvTable( int n )
 
 // invented name: the confirm or cancel button, with its sound, if one was
 // pushed (cancel first)
+// invented name: a party character's saved parameters
+static inline ccSpcParam *ccGetSpcData( ccSaveData *save, int id )
+{
+    return &save->spcParam[id];
+}
+
 static inline int ccPushButton()
 {
     if ( ccSys->pad[0].push & saveData->assignPADcancel )
@@ -3388,7 +3394,6 @@ void ccMenuCtrl::PartyInMenu()
 ccMenuCtrl::PartyInMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00561b90 PartyInMenuDisp__10ccMenuCtrlFv OPEN: 1 of 208 words, register/schedule: operand order of saveData + i * 220
 void ccMenuCtrl::PartyInMenuDisp()
 {
     ccMenuList *ml;
@@ -3414,7 +3419,7 @@ void ccMenuCtrl::PartyInMenuDisp()
                 {
                     break;
                 }
-                ccKanjiStrcat( str, saveData->spcParam[i].base.name, 16 );
+                ccKanjiStrcat( str, ccGetSpcData( saveData, i )->base.name, 16 );
             }
             y++;
         }
@@ -3440,7 +3445,6 @@ void ccMenuCtrl::PartyInMenuDisp()
     menuWindow->SetAlpha( alpha );
     LevelDisp( 220.0f, 192.0f, faceNum, 1 );
 }
-#endif
 
 /*
 ================
