@@ -455,6 +455,11 @@ static inline void ccOpenHelp( char *m0, char *m1 )
     ccMsg->OpenInfo( m0, m1, 0, 0, -1, -1 );
 }
 
+static inline void ccOpenHelp( char *m0, char *m1, char *m2 )
+{
+    ccMsg->OpenInfo( m0, m1, m2, 0, -1, -1 );
+}
+
 static inline void ccDispHelp( char *m0, char *m1 )
 {
     ccMsg->DispInfo( m0, m1, 0, 0 );
@@ -11582,25 +11587,319 @@ void ccMenuCtrl::ItemDepositMenuDisp()
 ccMenuCtrl::ItemDrawMenu
 ================
 */
-#ifdef NON_MATCHING // 0055ac40 ItemDrawMenu__10ccMenuCtrlFv
 void ccMenuCtrl::ItemDrawMenu()
 {
-    char *strw;                              // s0
-    char strN[33];                           // sp+560
-    char str[41];                            // sp+512
-    int sn;                                  // v0
-    int mn;                                  // s0
-    int i;                                   // v0
-    int in;                                  // v0
-    // int i;                                   // s2 (listed again: an inner block's local of the same name)
-    int x;                                   // s1
-    ccItemList *il;                          // s1
-    ccMsgData m;                             // sp+480
-    ccItemList itlist[99];                   // sp+80
-    ccMenuList *ml;                          // s0
-    // TODO
+    char *strw;
+    ccItemList itlist[99];
+    ccMsgData m;
+    char str[41];
+    char strN[33];
+    int sn;
+    int mn;
+    int i;
+    int in;
+    int x;
+    ccItemList *il;
+    ccMenuList *ml;
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        exceptionDisp = 1;
+        menuStatus = 1;
+        bgStatus = 1;
+        ml->pageNum = 5;
+        if ( ml->page >= ml->pageNum )
+        {
+            ml->page = ml->pageNum - 1;
+        }
+        if ( ml->page < 0 )
+        {
+            ml->page = 0;
+        }
+        SetPlItemList( ml->page, itlist, 1 );
+        proccess++;
+        break;
+    case 1:
+        x = ml->page;
+        SelectScr( ml->pageNum, 0, 0 );
+        if ( x != ml->page )
+        {
+            kanjiAlpha = -24;
+        }
+        SetPlItemList( ml->page, itlist, 1 );
+        il = &itlist[ml->select];
+        reverseHead = 0;
+        for ( int i = ml->dy; i < ml->y + ml->dy; i++ )
+        {
+            if ( itlist[i].category >= 0 && itlist[i].id >= 0 &&
+                 itlist[i].num > 0 )
+            {
+                sn = saveData->GetItemNum( 0, itlist[i].category,
+                                             itlist[i].id );
+                if ( sn > 0 )
+                {
+                    if ( sn >= 99 )
+                    {
+                        reverseHead |= 1 << ( i - ml->dy );
+                    }
+                }
+                else if ( saveData->GetItemSlot( 0 ) < 0 )
+                {
+                    reverseHead |= 1 << ( i - ml->dy );
+                }
+            }
+        }
+        if ( ( ccSys->pad[0].push & 0x10 ) && il->category >= 0 &&
+             il->category < 10 )
+        {
+            ccSeOn( 18 );
+            itemNum = ( il->category << 16 ) | il->id;
+            ChangeMenu( 64 );
+        }
+        else
+        {
+            i = ccPushButton();
+            if ( i == saveData->assignPADcancel )
+            {
+                menuWindow->InitCursol( 1 );
+                menuWindowPr->InitCursol( 1 );
+                ccChangeCmndTarget( cmndTargetPrev );
+                ccWakeAllThread();
+                Disp();
+                ccBreathThread( 1 );
+                StillOff();
+                bgStatus = 3;
+                ReturnMenu();
+            }
+            else
+            {
+                if ( i == saveData->assignPADok )
+                {
+                    menuWindow->InitCursol( 1 );
+                    menuWindowPr->InitCursol( 1 );
+                    if ( il->id >= 0 && il->num > 0 )
+                    {
+                        if ( saveData->GetItemSlot( 0 ) < 0 &&
+                             saveData->GetItemNum( 0, il->category, il->id ) <=
+                                 0 )
+                        {
+                            menuStatus = 3;
+                            waitCount = 2;
+                            proccess = 10;
+                            break;
+                        }
+                        if ( saveData->GetItemNum( 0, il->category,
+                                                     il->id ) >= 99 )
+                        {
+                            menuStatus = 3;
+                            waitCount = 3;
+                            proccess = 10;
+                            break;
+                        }
+                        exceptionDisp = 2;
+                        waitCount = 1;
+                        proccess++;
+                    }
+                }
+                m.emode = 0x100;
+                ccSetItemHelp( &m, il->category, il->id );
+                ccMsg->DispMsg( &m, 0 );
+            }
+        }
+        break;
+    case 2:
+        SetPlItemList( ml->page, itlist, 0 );
+        il = &itlist[ml->select];
+        mn = il->num;
+        in = 99 - saveData->GetItemNum( 0, il->category, il->id );
+        if ( in < mn )
+        {
+            mn = in;
+        }
+        if ( ccSys->pad[0].repeat & PAD_UP )
+        {
+            if ( waitCount < mn )
+            {
+                ccSeOn( 17 );
+                waitCount++;
+            }
+            else
+            {
+                waitCount = mn;
+            }
+        }
+        else if ( ccSys->pad[0].repeat & PAD_DOWN )
+        {
+            if ( waitCount > 1 )
+            {
+                ccSeOn( 17 );
+                waitCount--;
+            }
+            else
+            {
+                waitCount = 1;
+            }
+        }
+        else if ( ccSys->pad[0].repeat & PAD_LEFT )
+        {
+            if ( waitCount < mn )
+            {
+                waitCount += 10;
+                ccSeOn( 17 );
+                if ( waitCount > mn )
+                {
+                    waitCount = mn;
+                }
+            }
+            else
+            {
+                waitCount = mn;
+            }
+        }
+        else if ( ccSys->pad[0].repeat & PAD_RIGHT )
+        {
+            if ( waitCount > 1 )
+            {
+                ccSeOn( 17 );
+                waitCount -= 10;
+                if ( waitCount <= 0 )
+                {
+                    waitCount = 1;
+                }
+            }
+            else
+            {
+                waitCount = 1;
+            }
+        }
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            exceptionDisp = 1;
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess = 1;
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            menuStatus = 3;
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess++;
+        }
+        m.emode = 0x100;
+        m.str[0] = 0;
+        m.str[1] = ccKanjiStrSeparate( itemDrawMenuHelp[0], 0 );
+        m.str[2] = ccKanjiStrSeparate( itemDrawMenuHelp[0], 1 );
+        m.str[3] = ccKanjiStrSeparate( itemDrawMenuHelp[0], 2 );
+        ccMsg->DispMsg( &m, 0 );
+        break;
+    case 3:
+        if ( menuStatus == 0 )
+        {
+            SetPlItemList( ml->page, itlist, 0 );
+            il = &itlist[ml->select];
+            strcpy( str, ccKanjiStrSeparate( itemDrawMenuHelp[1], 0 ) );
+            dec2sjis( waitCount, strN, 16, 0 );
+            strcat( str, strN );
+            strcat( str, " #G" );
+            strcat( str, ccGetItemName( il->category, il->id ) );
+            strcat( str, "#W." );
+            ccOpenHelp( str, 0 );
+            exceptionDisp = 0;
+            menuStatus = 1;
+            ml->disp = 11;
+            ml->sx = ml->x;
+            ml->sy = ml->y;
+            ml->x = 6;
+            ml->y = 2;
+            ml->index = ml->select;
+            ml->select = 0;
+            ExtractKanji( dialogDefault );
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            reverseHead = 0;
+            proccess++;
+        }
+        break;
+    case 4:
+        Select( 0, 0, 0 );
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            menuStatus = 3;
+            ccMsg->Close();
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess++;
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            ccMsg->Close();
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            if ( ml->select == 1 )
+            {
+                menuStatus = 3;
+                proccess++;
+            }
+            else
+            {
+                SetPlItemList( ml->page, itlist, 0 );
+                il = &itlist[ml->index];
+                saveData->AddItem( 0, il->category, il->id, waitCount );
+                saveData->DelPlItem( il->category, il->id, waitCount );
+                menuStatus = 3;
+                proccess++;
+            }
+        }
+        break;
+    case 5:
+        if ( menuStatus == 0 )
+        {
+            ml->select = ml->index;
+            ml->x = ml->sx;
+            ml->y = ml->sy;
+            ml->disp = 4;
+            exceptionDisp = 1;
+            menuStatus = 1;
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess = 1;
+        }
+        break;
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+        break;
+    case 10:
+        if ( menuStatus == 0 )
+        {
+            strw = itemDrawMenuHelp[waitCount];
+            ccOpenHelp( ccKanjiStrSeparate( strw, 0 ),
+                        ccKanjiStrSeparate( strw, 1 ),
+                        ccKanjiStrSeparate( strw, 2 ) );
+            proccess++;
+        }
+        break;
+    case 11:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 12:
+        if ( waitCount++ > 7 )
+        {
+            proccess = 0;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
