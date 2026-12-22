@@ -8291,7 +8291,6 @@ inline ccBossEffWaveShock::ccBossEffWaveShock( float *vp, float s )
 ccBossEffWaveShockCreate
 ================
 */
-#ifdef NON_MATCHING // 00478820 ccBossEffWaveShockCreate__FPfPff OPEN: 115 of 188 words, inline/call set: retail frame is 96 against 80 and calls 16 functions against 13 (the Eruption constructor exists out of line and inlined)
 int ccBossEffWaveShockCreate( float *pos, float *, float scale )
 {
     ccSeOn3DNote( 36, pos, 60 );
@@ -8299,7 +8298,6 @@ int ccBossEffWaveShockCreate( float *pos, float *, float scale )
     ccSeOn3DNote( 56, pos, 60 );
     return ccBossEffEntry( new ccBossEffWaveShock( pos, scale ) );
 }
-#endif
 
 /*
 ================
@@ -8629,7 +8627,7 @@ inline ccBossEffLightBallShock::ccBossEffLightBallShock( float *vp )
 ccBossEffLightBallShockCreate
 ================
 */
-#ifdef NON_MATCHING // 00479dc0 ccBossEffLightBallShockCreate__FPf OPEN: 142 of 184 words, inline/call set: retail frame is 128 against 96 (the AutoSamonRing constructor exists out of line and inlined)
+#ifdef NON_MATCHING // 00479dc0 ccBossEffLightBallShockCreate__FPf OPEN: 33 of 184 words, register/schedule: the local vectors of the constructor expanded here take other stack slots
 int ccBossEffLightBallShockCreate( float *pos )
 {
     return ccBossEffEntry( new ccBossEffLightBallShock( pos ) );

@@ -194,7 +194,7 @@ void ccLoadDisp::setupInit()
 ccLoadDisp::townSetup
 ================
 */
-#ifdef NON_MATCHING // 0019b620 townSetup__10ccLoadDispFv OPEN: 111 of 110 words, control flow: retail runs Init on the new ccKanji temporary and stores it after Init; the inline constructor here gives a larger frame
+#ifdef NON_MATCHING // 0019b620 townSetup__10ccLoadDispFv OPEN: 112 of 113 words, control flow: retail runs Init on the new ccKanji temporary and stores it after Init; the inline constructor here gives a larger frame
 void ccLoadDisp::townSetup()
 {
     int towntype;                            // v0
@@ -226,7 +226,7 @@ void ccLoadDisp::townSetup()
 ccLoadDisp::serverSetup
 ================
 */
-#ifdef NON_MATCHING // 0019b7b0 serverSetup__10ccLoadDispFv OPEN: 76 of 75 words, control flow: retail runs Init on the new ccKanji temporary and stores it after Init; the inline constructor here gives a larger frame
+#ifdef NON_MATCHING // 0019b7b0 serverSetup__10ccLoadDispFv OPEN: 76 of 76 words, control flow: retail runs Init on the new ccKanji temporary and stores it after Init; the inline constructor here gives a larger frame
 void ccLoadDisp::serverSetup()
 {
     int i;                                   // s0
@@ -253,7 +253,7 @@ void ccLoadDisp::serverSetup()
 ccLoadDisp::fieldSetup
 ================
 */
-#ifdef NON_MATCHING // 0019b8b0 fieldSetup__10ccLoadDispFv OPEN: 86 of 112 words, control flow: retail runs Init on the new ccKanji temporary and stores it after Init; the inline constructor here gives a larger frame
+#ifdef NON_MATCHING // 0019b8b0 fieldSetup__10ccLoadDispFv OPEN: 81 of 114 words, control flow: retail runs Init on the new ccKanji temporary and stores it after Init; the inline constructor here gives a larger frame
 void ccLoadDisp::fieldSetup()
 {
     char *strC;                              // s3
@@ -458,7 +458,7 @@ void ccLoadDispThDel( void * )
 ccLoadDispTh
 ================
 */
-#ifdef NON_MATCHING // 0019c290 ccLoadDispTh__FPv OPEN: 65 of 101 words, register/schedule and control flow: retail keeps ld in s1 across the first call and lays the wait loop out with its test at the bottom
+#ifdef NON_MATCHING // 0019c290 ccLoadDispTh__FPv OPEN: 11 of 101 words, register/schedule: retail keeps ld in s1 across the wait loop's calls, this build loads it again at each use
 void ccLoadDispTh( void *data )
 {
     int i;                                   // s1
