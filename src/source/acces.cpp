@@ -342,20 +342,20 @@ void Acces_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
     }
     if ( Modeflg != 0 )
     {
-        SetSpriteAlpha( mask, (int)( 48.0f + TmpAlpha ) );
+        mask->SetAlpha( (int)( 48.0f + TmpAlpha ) );
         SetSpriteUV( mask, 0, 0 );
         SetSpriteSize( mask, 13, 10 );
     }
     else
     {
-        SetSpriteAlpha( mask, (int)( 48.0f + TmpAlpha ) );
+        mask->SetAlpha( (int)( 48.0f + TmpAlpha ) );
         SetSpriteUV( mask, 208, 0 );
         SetSpriteSize( mask, 14, 11 );
     }
     SetSpritePosInt( mask, x, y );
     mask->MakePacket( 0, 1 );
     mask->SendPacket();
-    SetSpriteAlpha( mask, 128 );
+    mask->SetAlpha( 128 );
 }
 
 /*

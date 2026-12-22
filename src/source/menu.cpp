@@ -750,7 +750,7 @@ void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
     SetSpriteDrawSize( conIcon, 32.0f, 32.0f );
     SetSpriteSrcSize( conIcon, 32, 32 );
     SetSpriteColor( conIcon, 7 );
-    SetSpriteAlpha( conIcon, a );
+    conIcon->SetAlpha( a );
     n1 = 0;
     con = &cmnd->condition;
     bta = 0;
@@ -1002,14 +1002,14 @@ void ccMenuCtrl::LevelDisp( float x, float y, int cnum, int wf )
     b = &p->base;
     font->SetType( 1 );
     SetFontColor( font, 7 );
-    SetSpriteAlpha( font, alpha );
+    font->SetAlpha( alpha );
     font->ctrl |= 0x10;
     strcpy( str, statusMenuStr[0] );
     ccKanjiStrcat( str, ccKanjiStrSeparate( statusClassStr, p->job ), 16 );
     settingKanji[0]->Extract( str );
     settingKanji[0]->SetClm( 16, 0, 0, 1 );
     SetSpriteColor( settingKanji[0], 7 );
-    SetSpriteAlpha( settingKanji[0], kanjiAlpha );
+    settingKanji[0]->SetAlpha( kanjiAlpha );
     if ( wf )
     {
         SetSpritePos( menuWindow, x, y );
@@ -1104,7 +1104,7 @@ void ccMenuCtrl::SkillDisp( float x, float y, short *sklist )
     strcpy( str, statusMenuStr[2] );
     settingKanji[2]->Extract( str );
     SetSpriteColor( settingKanji[2], 17 );
-    SetSpriteAlpha( settingKanji[2], kanjiAlpha );
+    settingKanji[2]->SetAlpha( kanjiAlpha );
     settingKanji[2]->SetClm( 16, 0, 0, 1 );
     SetSpritePos( settingKanji[2], x, y );
     settingKanji[2]->MakePacket( 0, 1 );
@@ -1120,7 +1120,7 @@ void ccMenuCtrl::SkillDisp( float x, float y, short *sklist )
         {
             ccKanjiStrcat( str, ccGetSkillParam( sklist[i * 2] )->name, 16 );
             SetSpriteColor( settingKanji[ski], sklist[i * 2 + 1] );
-            SetSpriteAlpha( settingKanji[ski], kanjiAlpha );
+            settingKanji[ski]->SetAlpha( kanjiAlpha );
             SetSpritePos( settingKanji[ski], x + ( ski - 3 ) * 126,
                           y + ( kn % 8 ) * 17 );
             settingKanji[ski]->MakePacket( kn, 1 );
@@ -2845,18 +2845,18 @@ void ccMenuCtrl::ThrowItemMenuDisp()
         x = ml->x * 14 + 87;
         y = ( ml->select - ml->dy ) * 20 + 112;
         SetSpriteColor( menuWindowPr, 7 );
-        SetSpriteAlpha( menuWindowPr, alpha );
+        menuWindowPr->SetAlpha( alpha );
         SetSpritePosInt( menuWindowPr, x, y - 16 );
         menuWindowPr->DispSquareW2( 5, 2, 1, 0 );
         menuWindowPr->DispSelectCursol( x, y, 8, 0, alpha, 6 );
         menuKanjiPr->Extract( shopStr );
         menuKanjiPr->SetClm( 16, 0, 0, 1 );
         SetSpriteColor( menuKanjiPr, 7 );
-        SetSpriteAlpha( menuKanjiPr, alpha );
+        menuKanjiPr->SetAlpha( alpha );
         SetSpritePosInt( menuKanjiPr, x + 14, y );
         menuKanjiPr->MakePacket( 6, 1 );
         SetFontColor( font, 22 );
-        SetSpriteAlpha( font, alpha );
+        font->SetAlpha( alpha );
         SetSpritePosInt( font, x + 106, y );
         font->MakeNum( 0, 2, waitCount );
     }
@@ -3428,17 +3428,17 @@ void ccMenuCtrl::PartyInMenuDisp()
     }
     font->SetType( 2 );
     SetFontColor( font, 22 );
-    SetSpriteAlpha( font, alpha );
+    font->SetAlpha( alpha );
     spc = ccGetCharParam( faceNum );
     FacePanelDisp( 220.0f, 96.0f, alpha, 3, faceNum, spc->maxHP, spc->maxHP,
                    spc->maxSP, spc->maxSP, 0x80808080, 0 );
     font->SetType( 1 );
     SetFontColor( font, 7 );
-    SetSpriteAlpha( font, alpha );
+    font->SetAlpha( alpha );
     font->ctrl |= 0x10;
     menuWindow->SetType( 1 );
     SetSpriteColor( menuWindow, 7 );
-    SetSpriteAlpha( menuWindow, alpha );
+    menuWindow->SetAlpha( alpha );
     LevelDisp( 220.0f, 192.0f, faceNum, 1 );
 }
 #endif
@@ -3995,7 +3995,7 @@ void ccMenuCtrl::VibrationMenuDisp()
                 SetSpriteColor( menuKanji, 7 );
             }
         }
-        SetSpriteAlpha( menuKanji, kanjiAlpha );
+        menuKanji->SetAlpha( kanjiAlpha );
         SetSpritePos( menuKanji, 214.0f, i * 20 + 264 );
         menuKanji->MakePacket( i, 1 );
     }
@@ -4061,13 +4061,13 @@ void ccMenuCtrl::ScreenMenuDisp()
     ml = &menuList[menu];
     menuWindow->SetType( 1 );
     SetSpriteColor( menuWindow, 7 );
-    SetSpriteAlpha( menuWindow, alpha );
+    menuWindow->SetAlpha( alpha );
     SetSpritePos( menuWindow, 200.0f, 188.0f );
     menuWindow->DispSquare( 6, 2, 0 );
     SetFontColor( font, 7 );
     font->SetType( 1 );
     font->ctrl |= 0x10;
-    SetSpriteAlpha( font, alpha );
+    font->SetAlpha( alpha );
     SetSpritePos( font, 216.0f, 204.0f );
     font->MakePacketStr( "X :", 0 );
     font->MakeSignedNum( 3, ml->sx / 3 - 16 );
@@ -4086,7 +4086,7 @@ void ccMenuCtrl::ScreenMenuDisp()
     {
         a = alpha;
     }
-    SetSpriteAlpha( menuWindowA, a );
+    menuWindowA->SetAlpha( a );
     SetSpriteTexel( menuWindowA, 84, 129 );
     SetSpriteSrcSize( menuWindowA, 1, 1 );
     SetSpriteCenter( menuWindowA, 0.0f, 0.0f );
@@ -4451,7 +4451,7 @@ void ccMenuCtrl::DataDrainDemoMenuDisp()
                 SetSpriteColor( menuKanji, 7 );
             }
         }
-        SetSpriteAlpha( menuKanji, kanjiAlpha );
+        menuKanji->SetAlpha( kanjiAlpha );
         SetSpritePos( menuKanji, 214.0f, i * 20 + 264 );
         menuKanji->MakePacket( i, 1 );
     }
@@ -4575,7 +4575,7 @@ void ccMenuCtrl::VoiceMenuDisp()
                 SetSpriteColor( menuKanji, 7 );
             }
         }
-        SetSpriteAlpha( menuKanji, kanjiAlpha );
+        menuKanji->SetAlpha( kanjiAlpha );
         SetSpritePos( menuKanji, 214.0f, i * 20 + 264 );
         menuKanji->MakePacket( i, 1 );
     }
@@ -4699,7 +4699,7 @@ void ccMenuCtrl::StrwinMenuDisp()
                 SetSpriteColor( menuKanji, 7 );
             }
         }
-        SetSpriteAlpha( menuKanji, kanjiAlpha );
+        menuKanji->SetAlpha( kanjiAlpha );
         SetSpritePos( menuKanji, 214.0f, i * 20 + 264 );
         menuKanji->MakePacket( i, 1 );
     }
@@ -5306,11 +5306,11 @@ void ccMenuCtrl::ItemStatusMenuDisp()
         }
     }
     SetSpriteColor( menuWindow, 7 );
-    SetSpriteAlpha( menuWindow, alpha );
+    menuWindow->SetAlpha( alpha );
     SetSpritePos( menuWindow, 87.0f, 28.0f );
     menuWindow->DispTarget( ccKanjiStrlen( cmnd->base->name ), 0 );
     SetSpriteColor( nameKanji, 7 );
-    SetSpriteAlpha( nameKanji, alpha );
+    nameKanji->SetAlpha( alpha );
     SetSpritePos( nameKanji, 112.0f, 33.0f );
     nameKanji->MakePacket( fn + 2, 1 );
 }
@@ -6073,10 +6073,10 @@ void ccMenuCtrl::FountainMenuDisp2()
                     menuWindow->DispSelectCursol( 39.0f, dy * 20 + 112, 11,
                                                   ml->select, alpha, 3 );
                 }
-                SetSpriteAlpha( font, alpha );
+                font->SetAlpha( alpha );
                 SetSpritePos( font, 161.0f, dy * 20 + 114 );
                 font->MakeNum( 0, 3, il->num );
-                SetSpriteAlpha( menuKanji, alpha );
+                menuKanji->SetAlpha( alpha );
                 SetSpritePos( menuKanji, 53.0f, dy * 20 + 112 );
                 menuKanji->MakePacket( dy, 1 );
                 dy++;
@@ -6109,7 +6109,7 @@ void ccMenuCtrl::FountainMenuDisp3()
     }
     strN = ccKanjiStrSeparate( fountainNameStr, elv );
     SetSpriteColor( menuWindow, 7 );
-    SetSpriteAlpha( menuWindow, alpha );
+    menuWindow->SetAlpha( alpha );
     SetSpritePos( menuWindow, 35.0f, 96.0f );
     menuWindow->DispTarget( ccKanjiStrlen( strN ), 0 );
     str[0] = 0;
@@ -6117,7 +6117,7 @@ void ccMenuCtrl::FountainMenuDisp3()
     settingKanji[0]->Extract( str );
     settingKanji[0]->SetClm( 16, 0, 0, 1 );
     SetSpriteColor( settingKanji[0], 7 );
-    SetSpriteAlpha( settingKanji[0], alpha );
+    settingKanji[0]->SetAlpha( alpha );
     SetSpritePos( settingKanji[0], 60.0f, 101.0f );
     settingKanji[0]->MakePacket( 0, 1 );
 }
@@ -6401,7 +6401,7 @@ void ccMenuCtrl::InuMenuDisp()
     SetSpritePos( menuWindow, 336.0f, 36.0f );
     menuWindow->DispSquare( 9, 6, "STATUS" );
     SetSpriteColor( settingKanji[0], 7 );
-    SetSpriteAlpha( settingKanji[0], alpha );
+    settingKanji[0]->SetAlpha( alpha );
     settingKanji[0]->SetClm( 16, 0, 0, 1 );
     settingKanji[0]->Extract( breedingMenuStr );
     for ( i = 0; i < 6; i++ )
@@ -6412,7 +6412,7 @@ void ccMenuCtrl::InuMenuDisp()
     g = ccGetGrowth( saveData, game->town );
     font->SetType( 1 );
     SetFontColor( font, 7 );
-    SetSpriteAlpha( font, alpha );
+    font->SetAlpha( alpha );
     SetSpritePos( font, 434.0f, 52.0f );
     font->MakeSignedNum( 3, g->size );
     SetSpritePos( font, 434.0f, 72.0f );
@@ -6676,18 +6676,18 @@ void ccMenuCtrl::PresentMenuDisp()
         x = ml->x * 14 + 87;
         y = ( ml->select - ml->dy ) * 20 + 112;
         SetSpriteColor( menuWindowPr, 7 );
-        SetSpriteAlpha( menuWindowPr, alpha );
+        menuWindowPr->SetAlpha( alpha );
         SetSpritePosInt( menuWindowPr, x, y - 16 );
         menuWindowPr->DispSquareW2( 5, 2, 1, 0 );
         menuWindowPr->DispSelectCursol( x, y, 8, 0, alpha, 6 );
         menuKanjiPr->Extract( shopStr );
         menuKanjiPr->SetClm( 16, 0, 0, 1 );
         SetSpriteColor( menuKanjiPr, 7 );
-        SetSpriteAlpha( menuKanjiPr, alpha );
+        menuKanjiPr->SetAlpha( alpha );
         SetSpritePosInt( menuKanjiPr, x + 14, y );
         menuKanjiPr->MakePacket( 5, 1 );
         SetFontColor( font, 22 );
-        SetSpriteAlpha( font, alpha );
+        font->SetAlpha( alpha );
         SetSpritePosInt( font, x + 106, y );
         font->MakeNum( 0, 2, waitCount );
     }
@@ -6734,17 +6734,17 @@ void ccMenuCtrl::SellMenuDisp()
     SetItemList( 0, ml->page, itlist, 0 );
     il = &itlist[ml->select];
     SetSpriteColor( menuWindow, 7 );
-    SetSpriteAlpha( menuWindow, alpha );
+    menuWindow->SetAlpha( alpha );
     SetSpritePos( menuWindow, 39.0f, 282.0f );
     menuWindow->DispSquareW2( 3, 7, 1, 0 );
     menuKanjiPr->Extract( shopStr );
     menuKanjiPr->SetClm( 16, 0, 0, 1 );
     SetSpriteColor( menuKanjiPr, 7 );
-    SetSpriteAlpha( menuKanjiPr, alpha );
+    menuKanjiPr->SetAlpha( alpha );
     SetSpritePos( menuKanjiPr, 51.0f, 298.0f );
     menuKanjiPr->MakePacket( 0, 1 );
     SetFontColor( font, 7 );
-    SetSpriteAlpha( font, alpha );
+    font->SetAlpha( alpha );
     SetSpritePos( font, 107.0f, 298.0f );
     font->MakeNum( 0, 7, plw.pw->base->gold );
     font->MakePacketStr( "GP", 0 );
@@ -6757,7 +6757,7 @@ void ccMenuCtrl::SellMenuDisp()
         menuWindowPr->DispSelectCursol( n0, n1, 10, ml->select - ml->dy,
                                         alpha, 6 );
         SetFontColor( font, 22 );
-        SetSpriteAlpha( font, alpha );
+        font->SetAlpha( alpha );
         SetSpritePosInt( font, n0 + 8, n1 );
         pr = ccGetItemPrice( il->category, il->id ) / 2;
         pr = waitCount * pr;
@@ -6774,7 +6774,7 @@ void ccMenuCtrl::SellMenuDisp()
         SetSpritePosInt( menuKanjiPr, n0 + 28, n1 + 40 );
         menuKanjiPr->MakePacket( 1, 1 );
         SetFontColor( font, 7 );
-        SetSpriteAlpha( font, alpha );
+        font->SetAlpha( alpha );
         SetSpritePosInt( font, n0 + 134, n1 + 40 );
         font->MakeNum( 0, 2, il->num );
     }
@@ -6926,24 +6926,24 @@ void ccMenuCtrl::ItemDepositMenuDisp()
         x = ml->x * 14 + 87;
         y = ( ml->select - ml->dy ) * 20 + 112;
         SetSpriteColor( menuWindowPr, 7 );
-        SetSpriteAlpha( menuWindowPr, alpha );
+        menuWindowPr->SetAlpha( alpha );
         menuKanjiPr->Extract( shopStr );
         menuKanjiPr->SetClm( 16, 0, 0, 1 );
         SetSpriteColor( menuKanjiPr, 7 );
-        SetSpriteAlpha( menuKanjiPr, alpha );
+        menuKanjiPr->SetAlpha( alpha );
         SetSpritePosInt( menuWindowPr, x, y - 16 );
         menuWindowPr->DispSquareW2( 7, 2, 1, 0 );
         menuWindowPr->DispSelectCursol( x, y, 10, 0, alpha, 6 );
         SetSpritePosInt( menuKanjiPr, x + 12, y );
         menuKanjiPr->MakePacket( 2, 1 );
         SetFontColor( font, 22 );
-        SetSpriteAlpha( font, alpha );
+        font->SetAlpha( alpha );
         SetSpritePosInt( font, x + 136, y );
         font->MakeNum( 0, 2, waitCount );
         SetSpriteColor( menuWindowPr, 7 );
-        SetSpriteAlpha( menuWindowPr, alpha );
+        menuWindowPr->SetAlpha( alpha );
         SetFontColor( font, 7 );
-        SetSpriteAlpha( font, alpha );
+        font->SetAlpha( alpha );
         SetSpritePosInt( menuWindowPr, x, y + 32 );
         menuWindowPr->DispSquareW2( 7, 2, 0, 0 );
         SetSpritePosInt( menuKanjiPr, x + 12, y + 40 );
@@ -7238,7 +7238,7 @@ void ccMenuCtrl::GtListMenuDisp()
                                               alpha, 3 );
             }
             SetSpriteColor( settingKanji[dy], 7 );
-            SetSpriteAlpha( settingKanji[dy], alpha );
+            settingKanji[dy]->SetAlpha( alpha );
             strcpy( str, " " );
             strcat( str, ccGetServerName( game->server ) );
             info = worldman->GetEventAreaInfo( gateList[i] );
@@ -7249,7 +7249,7 @@ void ccMenuCtrl::GtListMenuDisp()
             strcat( str, " " );
             strcat( str, info->wordC );
             strcat( str, "                " );
-            SetSpriteAlpha( settingKanji[dy], alpha );
+            settingKanji[dy]->SetAlpha( alpha );
             SetSpritePos( settingKanji[dy], 67.0f, y );
             settingKanji[dy]->Disp( str, -1, 1.0f, 1.0f );
             settingKanjiSend[dy] = 0;
@@ -7257,7 +7257,7 @@ void ccMenuCtrl::GtListMenuDisp()
             {
                 menuWindow->SetType( 1 );
                 SetSpriteColor( menuWindow, 7 );
-                SetSpriteAlpha( menuWindow, alpha );
+                menuWindow->SetAlpha( alpha );
                 SetSpritePos( menuWindow, 53.0f, y );
                 menuWindow->MakePacket( 28, 1 );
             }
@@ -7346,7 +7346,7 @@ void ccMenuCtrl::GtRecordMenuDisp()
                 strcat( str, " " );
                 wp = worldman->GetWordParamPtr( wi % 1000 );
                 ccKanjiStrcat( str, wp->word, ccKanjiStrlen( wp->word ) );
-                SetSpriteAlpha( settingKanji[dy], alpha );
+                settingKanji[dy]->SetAlpha( alpha );
                 SetSpritePos( settingKanji[dy], 53.0f, dy * 20 + 112 );
                 settingKanji[dy]->Disp( str, -1, 1.0f, 1.0f );
                 settingKanjiSend[dy] = 0;
@@ -7404,7 +7404,7 @@ void ccMenuCtrl::GtTownMenuDisp()
             {
                 menuWindowPr->SetType( 1 );
                 SetSpriteColor( menuWindowPr, 7 );
-                SetSpriteAlpha( menuWindowPr, alpha );
+                menuWindowPr->SetAlpha( alpha );
                 SetSpritePos( menuWindowPr, 53.0f, i * 20 + 112 );
                 menuWindowPr->MakePacket( 28, 1 );
                 break;
@@ -7680,7 +7680,7 @@ void ccMenuCtrl::GtHackMenuDisp()
     menuKanji->Extract( gtHackStr );
     menuKanji->SetClm( 12, 0, 0, 1 );
     SetSpriteColor( menuKanji, 7 );
-    SetSpriteAlpha( menuKanji, alpha );
+    menuKanji->SetAlpha( alpha );
     SetSpritePos( menuKanji, 68.0f, 402.0f );
     menuKanji->MakePacket( 0, 1 );
     SetSpritePos( menuKanji, 180.0f, 402.0f );
@@ -7691,7 +7691,7 @@ void ccMenuCtrl::GtHackMenuDisp()
     menuKanji->MakePacket( 3, 1 );
     menuWindow->SetType( 2 );
     SetSpriteColor( menuWindow, 18 );
-    SetSpriteAlpha( menuWindow, alpha );
+    menuWindow->SetAlpha( alpha );
     SetSpritePos( menuWindow, 32.0f, 404.0f );
     menuWindow->MakePacket( 20, 1 );
     SetSpritePos( menuWindow, 50.0f, 404.0f );
@@ -7701,7 +7701,7 @@ void ccMenuCtrl::GtHackMenuDisp()
     SetSpritePos( menuWindow, 153.0f, 413.0f );
     menuWindow->MakePacket( 23, 1 );
     SetSpriteColor( menuWindow, 7 );
-    SetSpriteAlpha( menuWindow, alpha );
+    menuWindow->SetAlpha( alpha );
     SetSpritePos( menuWindow, 144.0f, 404.0f );
     menuWindow->MakePacket( 20, 1 );
     SetSpritePos( menuWindow, 162.0f, 404.0f );

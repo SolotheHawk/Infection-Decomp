@@ -350,7 +350,7 @@ void ccLoadDisp::allDisp( int sw )
             wakuMask->dy = 128.0f;
             wakuMask->cx = 0.0f;
             wakuMask->cy = 0.0f;
-            SetSpriteAlpha( wakuMask, alpha );
+            wakuMask->SetAlpha( alpha );
             wakuMask->MakePacket( 0, 1 );
 
             wakuMask->wu = 0;
@@ -364,7 +364,7 @@ void ccLoadDisp::allDisp( int sw )
             wakuMask->dy = 128.0f;
             wakuMask->cx = 0.0f;
             wakuMask->cy = 0.0f;
-            SetSpriteAlpha( wakuMask, alpha );
+            wakuMask->SetAlpha( alpha );
             wakuMask->MakePacket( 0, 1 );
             wakuMask->SendPacketS();
         }
@@ -380,12 +380,12 @@ ccLoadDisp::townDisp
 void ccLoadDisp::townDisp()
 {
     SetSpriteColor( kanji[0], 7 );
-    SetSpriteAlpha( kanji[0], alpha );
+    kanji[0]->SetAlpha( alpha );
     SetSpritePos( kanji[0], x1, y1 );
     kanji[0]->Disp( dest1, -1, 1.0f, 1.0f );
 
     SetSpriteColor( kanji[1], 7 );
-    SetSpriteAlpha( kanji[1], alpha );
+    kanji[1]->SetAlpha( alpha );
     SetSpritePos( kanji[1], x2, y2 );
     kanji[1]->Disp( dest2, -1, 1.0f, 1.0f );
 }
@@ -398,7 +398,7 @@ ccLoadDisp::fieldDisp
 void ccLoadDisp::fieldDisp()
 {
     SetSpriteColor( kanji[0], 7 );
-    SetSpriteAlpha( kanji[0], alpha );
+    kanji[0]->SetAlpha( alpha );
     SetSpritePos( kanji[0], x1, y1 );
     kanji[0]->Disp( dest1, -1, 1.0f, 1.0f );
 }
@@ -433,11 +433,11 @@ void ccLoadDisp::serverDisp()
         SetSpriteColor( kanji[4], 5 );
         break;
     }
-    SetSpriteAlpha( kanji[3], alpha );
+    kanji[3]->SetAlpha( alpha );
     SetSpritePos( kanji[3], sx, sy );
     kanji[3]->Disp( svname1, -1, 1.0f, 1.0f );
 
-    SetSpriteAlpha( kanji[4], alpha );
+    kanji[4]->SetAlpha( alpha );
     SetSpritePos( kanji[4], sx + 24.0f, sy );
     kanji[4]->Disp( svname2, -1, 1.0f, 1.0f );
 }

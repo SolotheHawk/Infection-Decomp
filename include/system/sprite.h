@@ -151,11 +151,6 @@ inline void ccSprite::SetColor( int idx )
     color[0][1] = ( color[0][1] & 0xffffffff00000000 ) | ( ( col & 0xff0000 ) >> 16 );
 }
 
-static inline void SetSpriteAlpha( ccSprite *s, int a )
-{
-    s->color[0][1] = ( s->color[0][1] & 0xff ) | ( (unsigned long)a << 32 );
-}
-
 static inline void SetSpritePos( ccSprite *s, float x, float y )
 {
     s->dx = x;

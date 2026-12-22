@@ -547,7 +547,7 @@ void Web_control::TimeAlphaCurDraw( int x, int y, int Modeflg, ccMask *MaskData 
     TempMask->dy = y;
     TempMask->MakePacket( 0, 1 );
     TempMask->SendPacket();
-    SetSpriteAlpha( TempMask, 128 );
+    TempMask->SetAlpha( 128 );
 }
 
 
