@@ -82,6 +82,10 @@ static float hitRot0240[7][4] = {
     { 0.0f, 30.0f, 180.0f, 0.0f }, { 0.0f, 30.0f, 0.0f, 0.0f },
     { 0.0f, 30.0f, 180.0f, 0.0f }
 };
+static float hitRot0120a[3][4] = {
+    { 0.0f, 30.0f, 180.0f, 0.0f }, { 0.0f, 30.0f, 0.0f, 0.0f },
+    { 0.0f, 30.0f, 180.0f, 0.0f }
+};
 static float hitRot0250[1][4] = { { 0.0f, 0.0f, 0.0f, 0.0f } };
 static float hitRot0301[1][4] = { { 0.0f, 30.0f, 180.0f, 0.0f } };
 
@@ -1749,17 +1753,102 @@ Func_str0120
 #ifdef NON_MATCHING // 001950b0 Func_str0120__FP6ccTscb
 static void Func_str0120( ccTscb *tscb )
 {
-    unsigned int eventExNoteParam;           // v0
-    ccAnmNote *eventExNote;                  // v0
-    int hitRotCntB;                          // s6
-    int hitRotCntA;                          // s7
-    ccBufferReverce_sc *br;                  // sp+160
-    ccBufferSampling_sc *bs;                 // s1
-    ccScFade_sc *fd;                         // s0
-    ccRasterNoizeSDM_sc *rn;                 // s5
-    ccStrEffectCtrl *ectrl;                  // v0
-    ccStream *ccs;                           // v0
-    // TODO
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    int hitRotCntA;
+    int hitRotCntB;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+
+    ccs = ccGetDemoStream( tscb );
+    if ( strEffLayer )
+    {
+        strEffLayer->view = ccs->defaultLayer->view;
+    }
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn;
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    hitRotCntA = 0;
+    hitRotCntB = 0;
+    while ( !tscb->param[1] && ( ccs->state & 0x40 ) )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 999:
+                fd->Fade( 9, 0xffffff, 0x80ffffff );
+                break;
+            case 899:
+                fd->Fade( 1, 0x80000000, 0x80000000 );
+                break;
+            case 800:
+                fd->Fade( 10, 0x80ffffff, 0xffffff );
+                break;
+            case 601:
+            case 602:
+            case 603:
+                ccHitMarkStrNote( eventExNote, hitRot0120a[hitRotCntA++],
+                                  strEffLayer );
+                break;
+            case 610:
+            case 611:
+            case 612:
+            case 613:
+            case 614:
+                ccHitMarkStrNote( eventExNote, hitRot0120a[hitRotCntB++],
+                                  strEffLayer );
+                bs->Reflex( 1.02f, 0x60808080 );
+                bs->SetExecTime( 2 );
+                bs->SetFadeOut( 10 );
+                break;
+            case 5:
+                bs->Reflex( 1.04f, 0x66808080 );
+                bs->SetExecTime( 24 );
+                bs->SetFadeOut( 32 );
+                break;
+            case 12:
+                ccs->defaultLayer->view->divZ = 500.0f;
+                rn->Stop();
+                break;
+            default:
+                switch ( eventExNoteParam % 10 )
+                {
+                case 1:
+                    rn->Start();
+                    break;
+                case 2:
+                    rn->Stop();
+                    break;
+                case 3:
+                    br->Start();
+                    break;
+                case 4:
+                    br->Stop();
+                    break;
+                case 5:
+                    bs->Reflex( 1.03f, 0x30808080 );
+                    break;
+                case 6:
+                    bs->Stop();
+                    break;
+                }
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    bs->Stop();
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
 }
 #endif
 
