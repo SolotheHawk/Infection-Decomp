@@ -5909,12 +5909,13 @@ inline int ccAI::IsHPUnderRate( ccChar *cp, float rate )
     {
         cp = bodyPtr;
     }
-    if ( !cp->condition.dead || cp->condition.dead == 5 )
+    if ( cp->condition.dead != 0 && cp->condition.dead != 5 )
     {
-        if ( cp->HP < (int)( rate * cp->maxHP / 100.0f ) )
-        {
-            result = 1;
-        }
+        result = 0;
+    }
+    else if ( (int)( rate * cp->maxHP / 100.0f ) > cp->HP )
+    {
+        result = 1;
     }
     return result;
 }
@@ -5951,7 +5952,7 @@ int ccAI::HealSPC( ccChar *target, float rate )
             if ( cp && cp->partyFlag > 0 )
             {
                 cd = &cp->condition;
-                if ( ( cp->condition.dead == 0 || cd->dead == 5 ) && IsHPUnderRate( cp, rate ) &&
+                if ( ( cp->condition.dead == 0 || cp->condition.dead == 5 ) && IsHPUnderRate( cp, rate ) &&
                      !CheckSolution( 0x20000, cp ) && cp->HP < mhp )
                 {
                     mhp = cp->HP;
