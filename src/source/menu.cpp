@@ -7857,20 +7857,190 @@ void ccMenuCtrl::OtonainuMenu()
 ccMenuCtrl::InuMenu
 ================
 */
-#ifdef NON_MATCHING // 0054b1d0 InuMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 0054b1d0 InuMenu__10ccMenuCtrlFv OPEN: 70 of 589 words, register/schedule: breedingMenuHelp needs [] in menumsg.h, EntryFade's float order (uninit flag 9), the important item loop's and talk locals' registers
 void ccMenuCtrl::InuMenu()
 {
-    ccPGuso *pg;                             // v1
-    int n;                                   // v1
-    char *imp;                               // v0
-    // ccPGuso *pg;                             // v0 (listed again: an inner block's local of the same name)
-    int i;                                   // v0
-    // ccPGuso *pg;                             // v0 (listed again: an inner block's local of the same name)
-    // ccPGuso *pg;                             // v0 (listed again: an inner block's local of the same name)
-    ccEvMsgData *msg;                        // s0
-    ccCharBaseParam *base;                   // v0
-    ccMenuList *ml;                          // s0
-    // TODO
+    int i;
+    ccEvMsgData *msg;
+    ccCharBaseParam *base;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        if ( ccCheckTarget( cmndTarget ) == 0 )
+        {
+            CloseMenu();
+        }
+        else
+        {
+            cmndTargetFix = 1;
+            ExtractChoices();
+            if ( firstTime )
+            {
+                ml->select = 0;
+                fade = menuFade->EntryFade( 10, 0, 0x80000000, 0.0f, 0.0f,
+                                            512.0f, 448.0f );
+                mapStatus = 3;
+                menuStatus = 3;
+                cursolOff = 1;
+                ccChangeCmndTarget( 0 );
+                proccess++;
+            }
+            else
+            {
+                proccess = 4;
+            }
+        }
+        break;
+    case 1:
+        if ( menuFade->CheckFade( fade ) == 0 )
+        {
+            cmndTargetPrev->EntryAffect( plw.pw, 11, 0, 0, 0 );
+            proccess++;
+        }
+        break;
+    case 2:
+        menuFade->ContinueFade( fade, 10, 0 );
+        proccess++;
+        break;
+    case 3:
+        if ( menuFade->CheckFade( fade ) == 0 )
+        {
+            menuFade->DeleteFade( fade );
+            ccChangeCmndTarget( cmndTargetPrev );
+            ccPGuso *pg = (ccPGuso *)cmndTarget;
+
+            base = pg->base;
+            if ( base->msg )
+            {
+                pg->EntryAffect( plw.pw, 14, 0, 0, 0 );
+                msg = (ccEvMsgData *)base->msg;
+                ccOpenTalk( msg, cmndTarget->base->name,
+                            ccCheckVoiceGrp( base->id ),
+                            ((ccPGuso *)cmndTarget)->msgNum );
+            }
+            proccess++;
+        }
+        break;
+    case 4:
+        exceptionDisp = 1;
+        menuStatus = 1;
+        proccess++;
+        {
+            ccPGuso *pg = (ccPGuso *)cmndTarget;
+
+            pg->foodMode = 0;
+        }
+        break;
+    case 5:
+        Select( 0, 0, 0 );
+        {
+        int push = ccPushButton();
+
+        if ( push == saveData->assignPADcancel )
+        {
+            ccEvVoiceStop();
+            ccMsg->Close();
+            menuStatus = 3;
+            proccess = 20;
+        }
+        else if ( push == saveData->assignPADok )
+        {
+            ccEvVoiceStop();
+            ccMsg->Close();
+            if ( ml->select == 0 )
+            {
+                cmndTarget->EntryAffect( plw.pw, 15, 0, 0, 0 );
+                talkNum = ((ccPGuso *)cmndTarget)->msgNum;
+            }
+            else
+            {
+                int n;
+                char *imp;
+
+                imp = saveData->impItemList;
+                n = 0;
+
+                for ( int i = 26; i < 42; i++ )
+                {
+                    if ( imp[i] > 0 )
+                    {
+                        n++;
+                        break;
+                    }
+                }
+                if ( n == 0 )
+                {
+                    menuStatus = 3;
+                    bgStatus = 1;
+                    if ( still == 0 )
+                    {
+                        ccSleepAllThread();
+                        StillOn();
+                    }
+                    ccChangeCmndTarget( 0 );
+                    proccess = 10;
+                    break;
+                }
+                ccPGuso *pg = (ccPGuso *)cmndTarget;
+
+                pg->foodMode = 1;
+                pg->chatFlag = 1;
+                ccChangeCmndTarget( 0 );
+            }
+            ChangeMenu();
+        }
+        }
+        break;
+    case 10:
+        if ( menuStatus == 0 )
+        {
+            ccOpenHelp( ccKanjiStrSeparate( breedingMenuHelp[0], 0 ), 0 );
+            proccess++;
+        }
+        break;
+    case 11:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            ccWakeAllThread();
+            Disp();
+            ccBreathThread( 1 );
+            StillOff();
+            ccChangeCmndTarget( cmndTargetPrev );
+            bgStatus = 3;
+            proccess = 4;
+        }
+        break;
+    case 20:
+        fade = menuFade->EntryFade( 10, 0, 0x80000000, 0.0f, 0.0f, 512.0f,
+                                    448.0f );
+        proccess++;
+        break;
+    case 21:
+        if ( menuFade->CheckFade( fade ) == 0 )
+        {
+            cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
+            proccess++;
+        }
+        break;
+    case 22:
+        menuFade->ContinueFade( fade, 10, 0 );
+        proccess++;
+        break;
+    case 23:
+        if ( menuFade->CheckFade( fade ) == 0 )
+        {
+            menuFade->DeleteFade( fade );
+            cmndTarget->EntryAffect( plw.pw, 0, 0, 0, 0 );
+            mapStatus = 1;
+            cursolOff = 0;
+            CloseMenu();
+        }
+        break;
+    }
 }
 #endif
 
