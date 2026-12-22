@@ -238,6 +238,9 @@ public:
     ccNavi navi;                                 // 0xf0
     ccAIEntry sysMsg;                            // 0x160
 
+    // invented name: inline accessor (ChatMessageSender loads the body before
+    // the chat window it hands it to)
+    ccChar *GetBody() { return bodyPtr; }
     // invented name: retail's inline arms-range test (ccFellow::CheckNote);
     // a distance of -1 means "use the stored target distance"
     unsigned char InArmsRange( float dist )
@@ -272,6 +275,20 @@ public:
 
     // invented names: retail records no locals in the free functions that
     // walk the entry table, so the walk was a member's
+    // the queued message of a kind (the name's upper half) for an entry
+    ccAISysMsg *GetMessageByType( int type, unsigned short receiver )
+    {
+        int i;
+
+        for ( i = 0; i < 16; i++ )
+        {
+            if ( msgBuff[i].state && ( msgBuff[i].name & 0xffff0000 ) == type && msgBuff[i].receiver == receiver )
+            {
+                return &msgBuff[i];
+            }
+        }
+        return 0;
+    }
     ccAISysMsg *GetFreeMessage()
     {
         int i;

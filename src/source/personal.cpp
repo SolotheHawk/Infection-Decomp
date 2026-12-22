@@ -748,7 +748,7 @@ void ccAI::ChatMessageSender()
     {
         if ( chatRequest )
         {
-            ccChat->OpenChat( bodyPtr, chatText );
+            ccChat->OpenChat( GetBody(), chatText );
             chatRequest = 0;
         }
         if ( arrivalChatCnt >= 0 )
@@ -1620,11 +1620,24 @@ int ccAISystem::DeleteDelayMessage( unsigned int n, unsigned short s, unsigned s
 
     for ( i = 0; i < 16; i++ )
     {
-        if ( msgBuff[i].state && msgBuff[i].name == n && ( s == 0xffff || msgBuff[i].sender == s ) && ( r == 0xffff || msgBuff[i].receiver == r ) )
+        if ( !msgBuff[i].state )
         {
-            msgBuff[i].state = 0;
-            num++;
+            continue;
         }
+        if ( msgBuff[i].name != n )
+        {
+            continue;
+        }
+        if ( s != 0xffff && msgBuff[i].sender != s )
+        {
+            continue;
+        }
+        if ( r != 0xffff && msgBuff[i].receiver != r )
+        {
+            continue;
+        }
+        msgBuff[i].state = 0;
+        num++;
     }
     return num;
 }
@@ -2319,8 +2332,29 @@ ccAI::ChatMessageEnteredTown
 #ifdef NON_MATCHING // 0058f810 ChatMessageEnteredTown__4ccAIFv
 void ccAI::ChatMessageEnteredTown()
 {
-    ccSpcChar *bp;                           // v0
-    // TODO
+    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+
+    if ( bp->partyFlag == 1 )
+    {
+        switch ( game->server )
+        {
+        case 0:
+            ChatMessage( arriveDeltaMessages[MessageIndex()], 0, 0, 0 );
+            break;
+        case 1:
+            ChatMessage( arriveThetaMessages[MessageIndex()], 0, 0, 0 );
+            break;
+        case 2:
+            ChatMessage( arriveLambdaMessages[MessageIndex()], 0, 0, 0 );
+            break;
+        case 3:
+            ChatMessage( arriveSigmaMessages[MessageIndex()], 0, 0, 0 );
+            break;
+        case 4:
+            ChatMessage( arriveOmegaMessages[MessageIndex()], 0, 0, 0 );
+            break;
+        }
+    }
 }
 #endif
 
@@ -2344,11 +2378,57 @@ ccAI::ChatMessageDamage
 #ifdef NON_MATCHING // 005901d0 ChatMessageDamage__4ccAIFi
 void ccAI::ChatMessageDamage( int dmg )
 {
-    int max;                                 // a2
-    int small;                               // v0
-    int fatal;                               // a1
-    ccSpcChar *bp;                           // s1
-    // TODO
+    int fatal;
+    int max;
+    int small;
+    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+
+    if ( ++dmgMsgCnt > 2 )
+    {
+        dmgMsgCnt = 0;
+    }
+    if ( bp->partyFlag == 1 && !dmgMsgCnt )
+    {
+        max = bp->maxHP;
+        fatal = max / 3;
+        small = max / 100;
+        if ( small <= 0 )
+        {
+            small = 1;
+        }
+        if ( dmg > fatal )
+        {
+            if ( ( rand() >> 3 ) & 1 )
+            {
+                ChatMessage( fatalDamagedMessages[MessageIndex()][( rand() >> 3 ) % 3], 0, 0, 0 );
+            }
+        }
+        else if ( dmg < small && max > 30 )
+        {
+            if ( ( rand() >> 3 ) & 1 )
+            {
+                ChatMessage( smallDamagedMessages[MessageIndex()][( rand() >> 3 ) % 3], 0, 0, 0 );
+            }
+        }
+        else if ( dmg > 9 )
+        {
+            if ( ( rand() >> 3 ) & 1 )
+            {
+                ChatMessage( damagedMessages[MessageIndex()][( rand() >> 3 ) % 3], 0, 0, 0 );
+            }
+        }
+    }
+    if ( bp->HP - dmg < bp->maxHP / 3 && !( CheckSkillMask() & 4 ) )
+    {
+        if ( !ccAISys->GetMessageByType( 0x10000, sysMsg.id ) )
+        {
+            ccAISysMsgSendP( 0x10016, 0, sysMsg.GetID(), sysMsg.GetID(), 0, ( ( rand() >> 3 ) % 4 ) * 11, -1, bodyPtr );
+        }
+    }
+    else if ( bp->HP - dmg > bp->HP / 2 || CheckSkillMask() & 4 )
+    {
+        ccAISysMsgDeleteDelay( 0x10016, sysMsg.GetID(), sysMsg.GetID() );
+    }
 }
 #endif
 
@@ -2360,12 +2440,75 @@ ccAI::ChatMessageAttack
 #ifdef NON_MATCHING // 00590790 ChatMessageAttack__4ccAIFP6ccCharii
 void ccAI::ChatMessageAttack( ccChar *tp, int dmg, int sid )
 {
-    int atr;                                 // s3
-    int max;                                 // a1
-    int small;                               // v0
-    int fatal;                               // a0
-    ccSpcChar *bp;                           // a0
-    // TODO
+    int atr;
+    int fatal;
+    int max;
+    int small;
+    ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+
+    if ( dmg < 0 )
+    {
+        return;
+    }
+    if ( ++atkMsgCnt > 2 )
+    {
+        atkMsgCnt = 0;
+    }
+    if ( bp->partyFlag != 1 )
+    {
+        return;
+    }
+    if ( sid > 1 && ( tp->base->type & 0xe0 ) )
+    {
+        atr = ccSkillAttributeCheck( sid );
+        if ( atr != -1 && atkMsgCnt >= 0 && dmg == 0 && tp->CheckCharAttribute( 0 ) == atr )
+        {
+            ChatMessageAttributeGuard( atr );
+            atkMsgCnt = -3;
+            return;
+        }
+    }
+    if ( !atkMsgCnt )
+    {
+        max = tp->maxHP;
+        fatal = max / 3;
+        small = max / 100;
+        if ( small <= 0 )
+        {
+            small = 1;
+        }
+        if ( dmg > fatal )
+        {
+            if ( ( rand() >> 3 ) & 1 )
+            {
+                ChatMessage( attackFatalHitMessages[MessageIndex()][( rand() >> 3 ) % 3], 0, 0, 0 );
+            }
+        }
+        else if ( dmg < small && max > 30 )
+        {
+            if ( tp->base->type & 0xc0 )
+            {
+                if ( !( ( rand() >> 3 ) & 3 ) )
+                {
+                    ChatMessage( attackSmallHitMessages[MessageIndex()][( rand() >> 3 ) % 3], 0, 0, 0 );
+                }
+            }
+            else
+            {
+                if ( ( rand() >> 3 ) & 1 )
+                {
+                    ChatMessage( attackSmallHitMessages[MessageIndex()][( rand() >> 3 ) % 3], 0, 0, 0 );
+                }
+            }
+        }
+        else
+        {
+            if ( ( rand() >> 3 ) & 1 )
+            {
+                ChatMessage( attackHitMessages[MessageIndex()][( rand() >> 3 ) % 3], 0, 0, 0 );
+            }
+        }
+    }
 }
 #endif
 
