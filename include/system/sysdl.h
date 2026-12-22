@@ -63,6 +63,10 @@ public:
     // libcc3d.cpp, sprite.cpp): a body here moves area01's EVENTAREA01 constructor (AGENTS.md, inline context)
     void AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag );
 
+    // invented name: empties the drawn group, makes it the one built next, and draws the other (retail inlines it
+    // in ccLayer::AddAll)
+    inline void SwapGrp();
+
     ccDrawPacketGrp *useGrp;                     // 0x00
     ccDrawPacketGrp *drawGrp;                    // 0x04
     ccDrawPacketGrp grp[2];                      // 0x08

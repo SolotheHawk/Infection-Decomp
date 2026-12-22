@@ -81,7 +81,7 @@ public:
     ~ccLayer();
     void OffFlipExcept();
     void OnFlipExcept();
-    void AddAll( _sceDmaTag *tag );
+    static void AddAll( _sceDmaTag *tag );
     void Del();
     void MakePacketDrawBuffTrans( ccTexChunk *texChunk );
     static ccLayer *active;

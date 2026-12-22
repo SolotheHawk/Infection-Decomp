@@ -565,17 +565,155 @@ void ccLayer::Refresh()
 
 /*
 ================
+ccDrawPacket::GetCheckWork
+================
+*/
+// invented name, as sysdl.cpp's: no out-of-line copy survives; the body belongs in sysdl.h
+inline void *ccDrawPacket::GetCheckWork( int size, ccDrawPacketTag * &grpRoot, int csize1 )
+{
+    ccDrawPacketTag *tag;
+    unsigned char *adrs;
+    int rest;
+
+    if ( !csize1 || csize1 < size )
+    {
+        return SearchFreeWork( size, grpRoot, csize1 );
+    }
+    if ( checkRoot != &grpRoot )
+    {
+        tag = (ccDrawPacketTag *)checkAdrs;
+        rest = csize1 - size;
+        size += sizeof( ccDrawPacketTag );
+        csize1 += sizeof( ccDrawPacketTag );
+        adrs = checkAdrs + size;
+        checkTag->size = checkAdrs - (unsigned char *)checkTag;
+        tag->size = csize1;
+        tag->grpRootPtr = &grpRoot;
+        tag->next = grpRoot;
+        grpRoot = tag;
+        if ( rest <= sizeof( ccDrawPacketTag ) * 2 )
+        {
+            checkSize = 0;
+        }
+        else
+        {
+            checkAdrs = adrs;
+            checkRoot = &grpRoot;
+            checkSize = rest - sizeof( ccDrawPacketTag );
+            checkTag = tag;
+        }
+        return tag + 1;
+    }
+    checkSize = csize1 - size;
+    adrs = checkAdrs;
+    checkAdrs = adrs + size;
+    return adrs;
+}
+
+/*
+================
+ccDrawPacketCtrl::AddPacketFront
+================
+*/
+// as fade.cpp, libcc3d.cpp and sprite.cpp define it (sysdl.h)
+inline void ccDrawPacketCtrl::AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag )
+{
+    _sceDmaTag *tag;
+
+    if ( useGrp->dtag0 )
+    {
+        tag = tailTag;
+        if ( ( 1 << ( tailTag->id >> 4 ) ) & 0x39 )
+        {
+            tag = tailTag + ( tailTag->qwc + 1 );
+        }
+        tag->next = useGrp->dtag0;
+        useGrp->dtag0 = headTag;
+    }
+    else
+    {
+        useGrp->dtag0 = headTag;
+        useGrp->dtag1 = tailTag;
+    }
+}
+
+/*
+================
+ccDrawPacketCtrl::SwapGrp
+================
+*/
+inline void ccDrawPacketCtrl::SwapGrp()
+{
+    ccDrawPacketTag *tag;
+
+    drawGrp->dtag0 = 0;
+    drawGrp->dtag1 = 0;
+    for ( tag = drawGrp->grpRoot; tag; tag = tag->next )
+    {
+        tag->grpRootPtr = 0;
+    }
+    drawGrp->grpRoot = 0;
+    useGrp = drawGrp;
+    drawGrp = drawGrp == &grp[0] ? &grp[1] : &grp[0];
+}
+
+// invented name: links a tag list in behind tag
+static inline void ccLinkPacketAfter( _sceDmaTag *tag, _sceDmaTag *headTag, _sceDmaTag *tailTag )
+{
+    if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )
+    {
+        tag += tag->qwc + 1;
+    }
+    if ( ( 1 << ( tailTag->id >> 4 ) ) & 0x39 )
+    {
+        tailTag += tailTag->qwc + 1;
+    }
+    tailTag->next = tag->next;
+    tag->next = headTag;
+}
+
+/*
+================
 ccLayer::AddAll
 ================
 */
-#ifdef NON_MATCHING // 00108570 AddAll__7ccLayerFP10_sceDmaTag
 void ccLayer::AddAll( _sceDmaTag *tag )
 {
-    ccLayer_Packet *pk;                      // v0
-    ccLayer *now;                            // v0
-    // TODO
+    ccLayer_Packet *pk;
+    ccLayer *now;
+
+    for ( now = root; now; now = now->next )
+    {
+        if ( now->sort.root )
+        {
+            now->sort.root->StoreDLNode( &now->packetCtrl );
+        }
+        if ( now->flipFlag == 0 )
+        {
+            pk = (ccLayer_Packet *)ccDrawPacket::GetCheckWork( sizeof( ccLayer_Packet ),
+                                                               now->packetCtrl.useGrp->grpRoot,
+                                                               ccDrawPacket::checkSize );
+            if ( pk )
+            {
+                *(u_long128 *)&pk->d0.nextTag = 0;
+                pk->d0.nextTag.id = 0x20;
+                pk->d0.nextTag.qwc = 2;
+                pk->d0.nextTag.p[0] = 0x11000000;
+                pk->d0.nextTag.p[1] = 0x50000002;
+                ( (unsigned long *)&pk->d0.gifTag )[1] = 14;
+                ( (unsigned long *)&pk->d0.gifTag )[0] = 0x1000000000008001UL;
+                pk->d0.g0.scissorAdrs = 0x40;
+                pk->d0.g0.scissor = now->view->scissor;
+                now->packetCtrl.AddPacketFront( &pk->d0.nextTag, &pk->d0.nextTag );
+            }
+            now->packetCtrl.SwapGrp();
+        }
+        if ( now->packetCtrl.drawGrp->dtag0 )
+        {
+            ccLinkPacketAfter( tag, now->packetCtrl.drawGrp->dtag0, now->packetCtrl.drawGrp->dtag1 );
+        }
+    }
 }
-#endif
 
 // invented names: hide or show every layer but the num in tbl once more
 static inline void IncFlipFlag( ccLayer *l )
