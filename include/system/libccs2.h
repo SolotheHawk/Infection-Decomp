@@ -584,4 +584,10 @@ static inline void SetAnmUV( ccAnm *a, float u, float v, int mask )
     a->SetUV( iu, iv, 0, mask );
 }
 
+// invented name: gives an effect another clut of its stream
+static inline void ccSetEffClut( ccEff *eff, ccStream *ccsc, char const *name )
+{
+    eff->tex.clutChunk = (ccClutChunk *)ccsc->GetChunk( name );
+}
+
 #endif // LIBCCS2_H

@@ -1827,18 +1827,6 @@ ccEnemyBreath::~ccEnemyBreath()
 
 /*
 ================
-ccSetEffClut
-================
-*/
-// invented name: gives the effect the named clut of the stream. In initBreath retail reads the effect pointer
-// before it calls GetChunkAdrsF, as the arguments of an inline function are
-static inline void ccSetEffClut( ccEff *eff, ccStream *ccsc, char *name )
-{
-    eff->tex.clutChunk = (ccClutChunk *)ccsc->GetChunk( name );
-}
-
-/*
-================
 ccEnemyBreath::initBreath
 ================
 */

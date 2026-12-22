@@ -48,11 +48,6 @@ ccSetEffClut
 Invented name: the palette assignment retail inlines for a sprite effect.
 ================
 */
-static inline void ccSetEffClut( ccEff *eff, ccStream *ccsc, char const *name )
-{
-    eff->tex.clutChunk = (ccClutChunk *)ccsc->GetChunk( name );
-}
-
 /*
 ================
 ccDupTable
