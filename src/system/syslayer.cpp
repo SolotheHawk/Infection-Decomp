@@ -409,6 +409,7 @@ void ccDLSort::Add( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag )
 }
 #endif
 
+#ifdef NON_MATCHING
 // stand-in: ccView's constructor and destructor, inline in retail (ccLayer::Init, ~ccLayer and InitCCSys expand
 // them); their bodies belong to ccView in sysview.h
 static inline void ccViewSetClipZ( ccView *view, float zn, float zf, float divz )
@@ -451,7 +452,8 @@ public:
         if ( ccView::root )
         {
             old = 0;
-            for ( now = ccView::root; now; now = now->next )
+            now = ccView::root;
+            do
             {
                 if ( this == now )
                 {
@@ -466,10 +468,12 @@ public:
                     break;
                 }
                 old = now;
-            }
+                now = now->next;
+            } while ( now );
         }
     }
 };
+#endif
 
 /*
 ================
@@ -480,6 +484,7 @@ ccDrawPacketCtrl::~ccDrawPacketCtrl
 inline ccDrawPacketCtrl::~ccDrawPacketCtrl()
 {
     ccDrawPacketTag *tag;
+    ccDrawPacketTag **queued;
 
     for ( tag = useGrp->grpRoot; tag; tag = tag->next )
     {
@@ -488,10 +493,11 @@ inline ccDrawPacketCtrl::~ccDrawPacketCtrl()
     tag = drawGrp->grpRoot;
     if ( tag )
     {
-        ccDrawPacket::delGrpTbl[ccDrawPacket::delGrpNum] = tag;
+        queued = &ccDrawPacket::delGrpTbl[ccDrawPacket::delGrpNum];
+        *queued = tag;
         for ( ; tag; tag = tag->next )
         {
-            tag->grpRootPtr = &ccDrawPacket::delGrpTbl[ccDrawPacket::delGrpNum];
+            tag->grpRootPtr = queued;
         }
         ccDrawPacket::delGrpNum++;
     }
@@ -502,7 +508,7 @@ inline ccDrawPacketCtrl::~ccDrawPacketCtrl()
 ccLayer::Init
 ================
 */
-#ifdef NON_MATCHING // 00108260 Init__7ccLayerFsP6ccView
+#ifdef NON_MATCHING // 00108260 Init__7ccLayerFsP6ccView OPEN: 28 of 89 words, size: needs ccView's inline constructor (sysview.h); the stand-in loads SetFrame's cx and h in the other order and lacks a move of the new view
 void ccLayer::Init( short pri, ccView *view )
 {
     if ( view )
@@ -528,7 +534,7 @@ void ccLayer::Init( short pri, ccView *view )
 ccLayer::~ccLayer
 ================
 */
-#ifdef NON_MATCHING // 001083d0 __dt__7ccLayerFv
+#ifdef NON_MATCHING // 001083d0 __dt__7ccLayerFv MATCH-PENDING: R1, ccViewObj stands in for ccView's inline destructor, which belongs in sysview.h
 ccLayer::~ccLayer()
 {
     Del();
