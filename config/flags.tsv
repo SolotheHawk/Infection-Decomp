@@ -46,7 +46,7 @@ source/desktop.cpp	-O2	probe (ccThDesktopDelete, ccAddRequestFileListDesktop, __
 source/desktopMode.cpp	-O2	delay 0/16
 source/dfcomplete.cpp	-O2,p	delay 0/6
 source/dog.cpp	-O2,p	probe (every function matches; ccDog::effect needs ,p: its float constants are built with lui/ori+mtc1, -O2 loads them gp-relative)
-source/dungeon.cpp	-O2	delay 0/53
+source/dungeon.cpp	-O2,p	SetCenter and the accessors match; -O4,p matches one of seven
 source/effect.cpp	-O2,p -inline auto	probes: every loop-bearing function and the inlined helpers match at -O2,p -inline auto; plain -O2 leaves the loop-exit nop out
 source/effect2.cpp	-O2,p -inline auto,level=4	probe: the loop-bearing constructors and __dt__22ccEffectElementManagerFv keep the nop at the loop-exit label that only ,p emits; ccExplodeElement::Draw expands AnimateFade, which the unit also defines out of line; level=3: retail expands the ccEffectElement constructor, with the ccAnimateObject constructor in it, into every element constructor (2 leaves a call); level=4: effThunderShock and ccUpheavalElementGenerate expand the effect manager constructor inside effSummonRingElement
 source/effect2.h	-O2	default
@@ -170,7 +170,7 @@ source/walltbl.cpp	-O2	default (__sinit_walltbl.cpp matches, but tells no flags 
 source/water.cpp	-O3,p	waterUVModifi, waterUVModifi2 (byte-exact with config/helper-regs.tsv; -O2,p is 170+ words off, -O4,p not told apart)
 source/wavetbl.cpp	-O2	default (__sinit_wavetbl.cpp matches, but tells no flags apart)
 source/webnews.cpp	-O2,p -inline level=3	-O2,p: the loop-exit nop of AddHtmlList; delay 0/21; level=3: retail expands the inline std::vector destructor chain (three dtors) into Web_control::~Web_control
-source/world.cpp	-O2	delay 0/40
+source/world.cpp	-O2,p	ShowMap, SetSmoke2d and the small ones match; -O4,p matches none
 source/world_man.cpp	-O2,p -inline auto	probe (Init: fieldrand out of line and inlined three times, which only -inline auto does; ccGetEventAreaInfo: -O2,p's nop at the loop-condition label)
 system/anmctrl.cpp	-O4,p	all 16 matched functions need -O4,p (delay slots filled as retail, loop test 'sltu at'): -O2/-O2,p leave delay slots as nop and differ in 15 of 17 GetSize words, -O3,p matches too; one flag set for the whole unit
 system/cdvd.cpp	-O2,p	probe (ccLoadModule, Read2: the loop-exit nops need ,p)

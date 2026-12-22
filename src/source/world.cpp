@@ -1,0 +1,830 @@
+// world.cpp -- TODO: one-line purpose
+
+#include "source/world.h"
+#include "source/fractal.h"
+#include "source/evmng.h"
+#include "source/entctrl.h"
+#include "source/world_man.h"
+#include "source/field.h"
+#include "source/fieldmesh.h"
+#include "system/libccs2.h"
+#include "system/syshelper.h"
+
+/*
+================
+WORLD::DrawKeyObjectOnMiniMap
+================
+*/
+#ifdef NON_MATCHING // 005a1b60 DrawKeyObjectOnMiniMap__5WORLDFiiPiPif
+void WORLD::DrawKeyObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, float rate )
+{
+    int circleY;                             // v0
+    int circleX;                             // v0
+    int i;                                   // s5
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::DrawSubObjectOnMiniMap
+================
+*/
+#ifdef NON_MATCHING // 005a1ff0 DrawSubObjectOnMiniMap__5WORLDFiiPiPif
+void WORLD::DrawSubObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, float rate )
+{
+    int circleY;                             // v0
+    int circleX;                             // v0
+    int j;                                   // s4
+    int i;                                   // sp+176
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::DrawLakeOnMiniMap
+================
+*/
+#ifdef NON_MATCHING // 005a2510 DrawLakeOnMiniMap__5WORLDFiiPiPi
+void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
+{
+    int posofs[18];                          // sp+128
+    int circleY;                             // v0
+    int circleX;                             // v0
+    int i;                                   // s5
+    int y;                                   // s4
+    int x;                                   // s3
+    float pos[4];                            // sp+112
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::DrawCircleOnMiniMap
+================
+*/
+#ifdef NON_MATCHING // 005a2840 DrawCircleOnMiniMap__5WORLDFiiPiPi
+void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
+{
+    ccEntryObj *temp;                        // s2
+    float pos[4];                            // sp+240
+    int posofs[18];                          // sp+160
+    int circleY;                             // v0
+    int circleX;                             // v0
+    int y;                                   // fp
+    int x;                                   // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::DrawDungeonOnMiniMap
+================
+*/
+#ifdef NON_MATCHING // 005a2c60 DrawDungeonOnMiniMap__5WORLDFiiPiPi
+void WORLD::DrawDungeonOnMiniMap( int subx, int suby, int *xpos, int *ypos )
+{
+    int posofs[18];                          // sp+192
+    int i;                                   // s1
+    int y;                                   // sp+160
+    int x;                                   // s6
+    float pos[4];                            // sp+176
+    int circleY;                             // v0
+    int circleX;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::DrawHeightOnMiniMap
+================
+*/
+#ifdef NON_MATCHING // 005a3170 DrawHeightOnMiniMap__5WORLDFiiPiPif
+void WORLD::DrawHeightOnMiniMap( int subx, int suby, int *xpos, int *ypos, float rate )
+{
+    float y;                                 // sp+160
+    float x;                                 // sp+160
+    float pos[4];                            // sp+144
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::DrawMiniMap
+================
+*/
+#ifdef NON_MATCHING // 005a3940 DrawMiniMap__5WORLDFv
+void WORLD::DrawMiniMap()
+{
+    int alpha;                               // s2
+    float pos[4];                            // sp+112
+    float direc[4];                          // sp+96
+    float y;                                 // sp+144
+    float x;                                 // sp+144
+    int suby;                                // s1
+    int subx;                                // s0
+    int ypos[2];                             // sp+136
+    int xpos[2];                             // sp+128
+    static float alpharate;                         // 0x00378d0c
+    static float r;                                 // 0x00378d04
+    // (MW's init guard for a function static: compiler-made)
+    // signed char init;                        // 0x00378d08 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::WORLD
+================
+*/
+WORLD::WORLD()
+{
+    WORDPARAM *w0 = worldman->GetWordParamPtr( 0, 0, worldman->A );
+    WORDPARAM *w1 = worldman->GetWordParamPtr( 0, 1, worldman->B );
+    WORDPARAM *w2 = worldman->GetWordParamPtr( 0, 2, worldman->C );
+    isHacked = 2;
+    snowfirst = 0;
+}
+
+/*
+================
+WORLD::~WORLD
+================
+*/
+WORLD::~WORLD()
+{
+    Quit();
+}
+
+/*
+================
+WORLD::Quit
+================
+*/
+#ifdef NON_MATCHING // 005a4050 Quit__5WORLDFv
+void WORLD::Quit()
+{
+    int j;                                   // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+CalcObjectVertexColor
+================
+*/
+#ifdef NON_MATCHING // 005a4560 CalcObjectVertexColor__FPfP8ccStreamP5ccObjP14ccDistantLight
+void CalcObjectVertexColor( float *amb, ccStream *, ccObj *obj, ccDistantLight *light )
+{
+    ccModelDmaVertex *vertexData;            // s4
+    ccModelDmaNormal *normalData;            // s3
+    ccModelDmaColor *colorData;              // s2
+    ccMmat *mmat;                            // s1
+    ccModel *model;                          // sp+160
+    float direc[4];                          // sp+208
+    float color[4];                          // sp+192
+    float n[4];                              // sp+176
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetRainEffect
+================
+*/
+#ifdef NON_MATCHING // 005a4840 SetRainEffect__5WORLDFv
+void WORLD::SetRainEffect()
+{
+    int j;                                   // v1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::Init
+================
+*/
+#ifdef NON_MATCHING // 005a4cd0 Init__5WORLDFv
+void WORLD::Init()
+{
+    ccTexChunk *texc;                        // v0
+    ccDistantLight *light;                   // s1
+    float ambient[4];                        // sp+176
+    char * aur_name[6];                      // sp+144
+    unsigned int fogcolor;                   // s0
+    int b;                                   // s2
+    int g;                                   // s1
+    int r;                                   // s0
+    ccObj *obj;                              // s0
+    float pos[4];                            // sp+128
+    float rot[4];                            // sp+112
+    int j;                                   // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetSmoke2d
+================
+*/
+void WORLD::SetSmoke2d( int i )
+{
+    smoke2d[i].x = fieldrand( 512 );
+    smoke2d[i].x = -smoke2d[i].x;
+    smoke2d[i].y = fieldrand( 384 );
+    smoke2d[i].speedX = fieldrand( 20 );
+    smoke2d[i].speedX += 20;
+    smoke2d[i].speedY = fieldrand( 20 );
+    smoke2d[i].speedY -= 10;
+}
+
+/*
+================
+WORLD::MakeHill
+================
+*/
+#ifdef NON_MATCHING // 005a6b00 MakeHill__5WORLDFi
+int WORLD::MakeHill( int size )
+{
+    int cnt;                                 // s2
+    FRACTAL2 *fractal;                       // v0
+    int j;                                   // s3
+    int i;                                   // s2
+    int y;                                   // s1
+    int x;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::Generate
+================
+*/
+#ifdef NON_MATCHING // 005a6da0 Generate__5WORLDFv
+void WORLD::Generate()
+{
+    ccTexChunk *texc;                        // v0
+    float h;                                 // sp+192
+    unsigned char *texp;                     // v0
+    ccTexChunk *tex;                         // v0
+    float flyPos[4];                         // sp+176
+    float dirc[4];                           // sp+160
+    int flag;                                // v0
+    float dist;                              // sp+192
+    float percent;                           // $f20
+    float ambient[4];                        // sp+144
+    float startPos[4];                       // sp+128
+    float pos[4];                            // sp+112
+    int large;                               // s4
+    int small;                               // s3
+    int cnt;                                 // v0
+    ccObj *obj;                              // s1
+    int size;                                // v0
+    int k;                                   // s3
+    int j;                                   // s2
+    int i;                                   // s1
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::DrawBG
+================
+*/
+#ifdef NON_MATCHING // 005a7ef0 DrawBG__5WORLDFv
+void WORLD::DrawBG()
+{
+    ccMaterial *mat;                         // v0
+    float rot[4];                            // sp+32
+    static float rot3[4];                           // 0x006588c0
+    static float v;                                 // 0x00378d14
+    static float rot2[4];                           // 0x006588b0
+    // (MW's init guard for a function static: compiler-made)
+    static float v2;                                // 0x00378d1c
+    // signed char init;                        // 0x00378d18 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::DrawObject
+================
+*/
+#ifdef NON_MATCHING // 005a8320 DrawObject__5WORLDFv
+void WORLD::DrawObject()
+{
+    int l;                                   // v0
+    int k;                                   // v0
+    int y;                                   // s3
+    int x;                                   // s2
+    int j;                                   // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::DrawMesh
+================
+*/
+#ifdef NON_MATCHING // 005a8570 DrawMesh__5WORLDFv
+void WORLD::DrawMesh()
+{
+    float lp[4];                             // sp+112
+    int l;                                   // v0
+    int k;                                   // v0
+    int y;                                   // s3
+    int x;                                   // s2
+    int j;                                   // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::DrawRain
+================
+*/
+#ifdef NON_MATCHING // 005a8860 DrawRain__5WORLDFv
+void WORLD::DrawRain()
+{
+    float r;                                 // $f1
+    float crot[4];                           // sp+272
+    float m[4][4];                           // sp+208
+    float tmp[4];                            // sp+192
+    float cpos[4];                           // sp+176
+    float wp[4];                             // sp+160
+    int i;                                   // s0
+    int y;                                   // v1
+    int x;                                   // s2
+    static int seflag;                              // 0x00378d3c
+    static int secnt;                               // 0x00378d34
+    static int tcnt2;                               // 0x00378d2c
+    static int tcnt;                                // 0x00378d24
+    // (MW's init guard for a function static: compiler-made)
+    // signed char init;                        // 0x00378d38 (listed again: an inner block's local of the same name)
+    // signed char init;                        // 0x00378d30 (listed again: an inner block's local of the same name)
+    // signed char init;                        // 0x00378d28 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::DrawSnow
+================
+*/
+#ifdef NON_MATCHING // 005a8f40 DrawSnow__5WORLDFv
+void WORLD::DrawSnow()
+{
+    int weather;                             // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::DrawEffect
+================
+*/
+#ifdef NON_MATCHING // 005a9070 DrawEffect__5WORLDFv
+void WORLD::DrawEffect()
+{
+    float lmat[4][4];                        // sp+112
+    float expSpd[4];                         // sp+96
+    float expPos[4];                         // sp+80
+    float camPos[4];                         // sp+64
+    float tmp[4];                            // sp+48
+    float dist;                              // sp+176
+    int weather;                             // s0
+    int i;                                   // s0
+    // (MW's init guard for a function static: compiler-made)
+    static int sleep;                               // 0x00378d44
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::Draw
+================
+*/
+#ifdef NON_MATCHING // 005a97b0 Draw__5WORLDFv
+void WORLD::Draw()
+{
+    char * dmynameM[7];                      // sp+448
+    char * dmynameI[7];                      // sp+416
+    char * dmynameD[4];                      // sp+400
+    char * dmynameC[4];                      // sp+384
+    char * dmynameB[4];                      // sp+368
+    char * dmynameA[4];                      // sp+352
+    char * dmynameH[7];                      // sp+320
+    char * dmynameG[7];                      // sp+288
+    char * dmynameK[7];                      // sp+256
+    char * dmynameP[7];                      // sp+224
+    float dist[6];                           // sp+192
+    ccObj *obj;                              // v0
+    ccMaterial *mat;                         // v0
+    float scale[4];                          // sp+176
+    float ppos[4];                           // sp+160
+    float tmp[4];                            // sp+144
+    float rot[4];                            // sp+128
+    float pos[4];                            // sp+112
+    float m[4][4];                           // sp+48
+    int i;                                   // s0
+    static float v;                                 // 0x00378d54
+    static float u;                                 // 0x00378d4c
+    // (MW's init guard for a function static: compiler-made)
+    // signed char init;                        // 0x00378d50 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetCenter
+================
+*/
+#ifdef NON_MATCHING // 005aa2b0 SetCenter__5WORLDFff OPEN: 51 of 71 words, size/frame: retail forms the address of field->mx and ->my (lui/ori/addu) after fptosi; ours uses the at-register form. A FIELD accessor returning int& gives the right size but takes the address before the call
+void WORLD::SetCenter( float x, float y )
+{
+    float addy;
+    float addx;
+    int i;
+    int j;
+
+    ofs_x = x;
+    ofs_y = y;
+    field->mx = (int)( x / 600.0f );
+    field->my = (int)( y / 600.0f );
+    for ( i = 0; i < 40; i++ )
+    {
+        for ( j = 0; j < 40; j++ )
+        {
+            chip[i][j]->RelocateMesh( i, j );
+        }
+    }
+}
+#endif
+
+/*
+================
+WORLD::AddCenter
+================
+*/
+void WORLD::AddCenter( float x, float y )
+{
+    float ls[4] = { 0.0f, 0.0f, 2000.0f, 0.0f };
+    float le[4] = { 0.0f, 0.0f, -100.0f, 0.0f };
+    int skip;                                // recorded; nothing reads it
+
+    ofs_x += x;
+    ofs_y += y;
+    field->flagx = 0;
+    field->flagy = 0;
+    if ( ofs_x > field->maxx )
+    {
+        ofs_x += field->minx - field->maxx;
+    }
+    else if ( ofs_x < field->minx )
+    {
+        ofs_x += field->maxx - field->minx;
+    }
+    if ( ofs_y > field->maxy )
+    {
+        ofs_y += field->miny - field->maxy;
+    }
+    else if ( ofs_y < field->miny )
+    {
+        ofs_y += field->maxy - field->miny;
+    }
+}
+
+/*
+================
+WORLD::GetHeight
+================
+*/
+#ifdef NON_MATCHING // 005aa520 GetHeight__5WORLDFff
+float WORLD::GetHeight( float xpos, float ypos )
+{
+    float z3;                                // $f7
+    float y3;                                // $f6
+    float x3;                                // $f5
+    float z2;                                // $f4
+    float y2;                                // $f3
+    float x2;                                // $f2
+    float z1;                                // $f1
+    float y1;                                // sp+336
+    float x1;                                // sp+336
+    float r;                                 // sp+336
+    float n[4];                              // sp+320
+    float ln[4];                             // sp+304
+    float le[4];                             // sp+288
+    float ls[4];                             // sp+272
+    float v[6][4];                           // sp+176
+    int my;                                  // s2
+    int mx;                                  // s1
+    float yofs;                              // $f21
+    float xofs;                              // $f20
+    float y;                                 // sp+336
+    float x;                                 // sp+336
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetFood
+================
+*/
+#ifdef NON_MATCHING // 005aa990 SetFood__5WORLDFv
+void WORLD::SetFood()
+{
+    int foodIndex[3];                        // sp+256
+    int foodNum;                             // s2
+    ccEntryParam param;                      // sp+144
+    float pos[4];                            // sp+128
+    ccCoord *coord;                          // s1
+    // ccSubstSearchResult result;              // sp+248
+    int k;                                   // v0
+    int j;                                   // s5
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetSpecialObj
+================
+*/
+#ifdef NON_MATCHING // 005aae90 SetSpecialObj__5WORLDFv
+void WORLD::SetSpecialObj()
+{
+    ccEntryParam param;                      // sp+208
+    float in1[4];                            // sp+192
+    float in0[4];                            // sp+176
+    float pos[4];                            // sp+160
+    ccCoord *coord;                          // s4
+    // ccSubstSearchResult result;              // sp+312
+    int idx;                                 // v0
+    int k;                                   // v0
+    int j;                                   // s3
+    int i;                                   // s2
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetMagicCircle
+================
+*/
+#ifdef NON_MATCHING // 005ab610 SetMagicCircle__5WORLDFv
+void WORLD::SetMagicCircle()
+{
+    float dist;                              // $f20
+    float pos[16][4];                        // sp+304
+    int circleNum;                           // s2
+    int circle[16];                          // sp+240
+    int cNum;                                // s4
+    ccEntryParam param;                      // sp+144
+    int cnt;                                 // s3
+    int h;                                   // v0
+    int w;                                   // v0
+    int m;                                   // s2
+    int l;                                   // s6
+    int k;                                   // s2
+    int j;                                   // s5
+    int i;                                   // s1
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetCover
+================
+*/
+#ifdef NON_MATCHING // 005aba50 SetCover__5WORLDFv
+void WORLD::SetCover()
+{
+    float z;                                 // $f20
+    int t;                                   // s4
+    int y;                                   // s3
+    int x;                                   // s2
+    float ypos;                              // sp+144
+    float xpos;                              // sp+144
+    FCOVER *fc;                              // v0
+    int err;                                 // v0
+    int j;                                   // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetDungeonEnter
+================
+*/
+#ifdef NON_MATCHING // 005abd20 SetDungeonEnter__5WORLDFiP13FOBJECT_TABLE
+void WORLD::SetDungeonEnter( int index, FOBJECT_TABLE *tbl )
+{
+    ccDummyPosRotChunk *dmy;                 // v0
+    float in1[4];                            // sp+176
+    float in0[4];                            // sp+160
+    float dist;                              // sp+192
+    float dpos[4];                           // sp+144
+    int y;                                   // s1
+    int x;                                   // s0
+    int i;                                   // s5
+    FOBJECT2 *fp;                            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetKeyObject
+================
+*/
+#ifdef NON_MATCHING // 005ac120 SetKeyObject__5WORLDFP13FOBJECT_TABLEi
+void WORLD::SetKeyObject( FOBJECT_TABLE *tbl, int loop )
+{
+    FOBJECT_INFO_TABLE *ptr;                 // s3
+    int idx;                                 // s7
+    int cnt;                                 // s2
+    int y;                                   // s1
+    int x;                                   // s0
+    int i;                                   // s6
+    FOBJECT2 *fp;                            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetSubObject
+================
+*/
+#ifdef NON_MATCHING // 005ac470 SetSubObject__5WORLDFP13FOBJECT_TABLEi
+void WORLD::SetSubObject( FOBJECT_TABLE *tbl, int loop )
+{
+    FOBJECT_INFO_TABLE *ptr;                 // s3
+    int idx;                                 // s7
+    int cnt;                                 // s2
+    int y;                                   // s1
+    int x;                                   // s0
+    int i;                                   // s6
+    FOBJECT2 *fp;                            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetLake
+================
+*/
+#ifdef NON_MATCHING // 005ac7e0 SetLake__5WORLDFP13FOBJECT_TABLE
+void WORLD::SetLake( FOBJECT_TABLE *tbl )
+{
+    FOBJECT_INFO_TABLE *ptr;                 // s3
+    int idx;                                 // s2
+    int cnt;                                 // v0
+    int y;                                   // s1
+    int x;                                   // s0
+    int j;                                   // a2
+    int i;                                   // a1
+    FOBJECT2 *fp;                            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetBaseObject
+================
+*/
+#ifdef NON_MATCHING // 005acbb0 SetBaseObject__5WORLDFP13FOBJECT_TABLEi
+void WORLD::SetBaseObject( FOBJECT_TABLE *tbl, int loop )
+{
+    FOBJECT_INFO_TABLE *ptr;                 // s3
+    int idx;                                 // s7
+    int cnt;                                 // s2
+    int y;                                   // s1
+    int x;                                   // s0
+    int i;                                   // s6
+    FOBJECT *fp;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetTreeObject
+================
+*/
+#ifdef NON_MATCHING // 005acf00 SetTreeObject__5WORLDFP13FOBJECT_TABLEi
+void WORLD::SetTreeObject( FOBJECT_TABLE *tbl, int loop )
+{
+    FOBJECT_INFO_TABLE *ptr;                 // s3
+    int idx;                                 // s7
+    int cnt;                                 // s2
+    int y;                                   // s1
+    int x;                                   // s0
+    int i;                                   // s6
+    FOBJECT *fp;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetTreeObject_B
+================
+*/
+#ifdef NON_MATCHING // 005ad250 SetTreeObject_B__5WORLDFP13FOBJECT_TABLEi
+void WORLD::SetTreeObject_B( FOBJECT_TABLE *tbl, int loop )
+{
+    FOBJECT_INFO_TABLE *ptr;                 // v0
+    int len;                                 // s3
+    int cnt;                                 // fp
+    int y;                                   // s2
+    int x;                                   // s1
+    int j;                                   // s0
+    int i;                                   // sp+176
+    FOBJECT *fp;                             // v0
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::SetHackFlag
+================
+*/
+void WORLD::SetHackFlag( int f )
+{
+    isHacked = f;
+}
+
+/*
+================
+WORLD::DrawSteam
+================
+*/
+#ifdef NON_MATCHING // 005ad600 DrawSteam__5WORLDFi
+void WORLD::DrawSteam( int flag )
+{
+    int y;                                   // v0
+    int x;                                   // s1
+    float pos2[4];                           // sp+64
+    int cnt;                                 // s2
+    int size;                                // s1
+    int i;                                   // s0
+    static int sleep;                               // 0x00378d64
+    static int num;                                 // 0x00378d6c
+    static int life;                                // 0x00378d5c
+    static float pos[4];                            // 0x00730580
+    static float step;                              // 0x00378d70
+    // (MW's init guard for a function static: compiler-made)
+    // signed char init;                        // 0x00378d68 (listed again: an inner block's local of the same name)
+    // signed char init;                        // 0x00378d60 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+WORLD::ShowMap
+================
+*/
+void WORLD::ShowMap()
+{
+    mapFlag = 1;
+}
+

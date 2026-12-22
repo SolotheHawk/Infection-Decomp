@@ -1,0 +1,1027 @@
+// dungeon.cpp -- TODO: one-line purpose
+
+#include "source/dungeon.h"
+#include "source/evmng.h"
+#include "source/entctrl.h"
+#include "source/world_man.h"
+#include "source/camera.h"
+#include "source/mcard.h"
+#include "system/sysdrawenv.h"
+#include "system/libccs2.h"
+#include "system/syshelper.h"
+
+/*
+================
+DUNGEON::GetBanRoom
+================
+*/
+#ifdef NON_MATCHING // 005b61e0 GetBanRoom__7DUNGEONFP16BLOCKOBJECT_INFO
+void DUNGEON::GetBanRoom( BLOCKOBJECT_INFO *info )
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+CheckBossEffect
+================
+*/
+#ifdef NON_MATCHING // 005b63a0 CheckBossEffect__Fv
+static int CheckBossEffect()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+GetEditDungeonPtr
+================
+*/
+EDITDUNGEON *GetEditDungeonPtr( int val )
+{
+    int i;
+
+    if ( val )
+    {
+        for ( i = 0; i < sizeof( EditDungeon ) / sizeof( EditDungeon[0] ); i++ )
+        {
+            if ( val == EditDungeon[i].evNumber )
+            {
+                return &EditDungeon[i];
+            }
+        }
+    }
+    return 0;
+}
+
+/*
+================
+ChooseRoomSize
+================
+*/
+static int ChooseRoomSize()
+{
+    unsigned int s = fieldrand( 100 );
+    int exit = 1;
+
+    if ( volumeNum == 1 && ( game->server == 0 || game->server == 1 ) )
+    {
+        if ( s < 20 )
+        {
+            exit = 0;
+        }
+        else if ( s < 50 )
+        {
+            exit = 2;
+        }
+    }
+    else
+    {
+        if ( s < 20 )
+        {
+            exit = 0;
+        }
+        else if ( s < 40 )
+        {
+            exit = 2;
+        }
+    }
+    return exit;
+}
+
+/*
+================
+FOOT::FOOT
+================
+*/
+#ifdef NON_MATCHING // 005b6840 __ct__4FOOTFiPA80_A80_8MAP_INFO
+FOOT::FOOT( int level, MAP_INFO (*RealMap)[80][80] )
+{
+    int s;                                   // v0
+    float blocksize;                         // sp+96
+    int exit;                                // v0
+    int roomsize;                            // s1
+    int door;                                // s0
+    int j;                                   // v1
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+FOOT::FOOT
+================
+*/
+#ifdef NON_MATCHING // 005b6ce0 __ct__4FOOTFiiiiiUcPA80_A80_8MAP_INFO
+FOOT::FOOT( int level, int n, int xpos, int ypos, int s, unsigned char d, MAP_INFO (*RealMap)[80][80] )
+{
+    float blocksize;                         // sp+128
+    int exit;                                // v0
+    int roomsize;                            // s2
+    int door;                                // s1
+    int j;                                   // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+FOOT::Move
+================
+*/
+#ifdef NON_MATCHING // 005b7330 Move__4FOOTFiiPA80_A80_8MAP_INFOii
+int FOOT::Move( int level, int d, MAP_INFO (*RealMap)[80][80], int flag, int  )
+{
+    int ofs;                                 // v0
+    int door;                                // t3
+    int loopsize;                            // t2
+    int roomsize;                            // t1
+    int j;                                   // v1
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+FOOT::CheckDirection
+================
+*/
+#ifdef NON_MATCHING // 005b78c0 CheckDirection__4FOOTFiPA80_A80_8MAP_INFO
+unsigned char FOOT::CheckDirection( int level, MAP_INFO (*RealMap)[80][80] )
+{
+    int d;                                   // t0
+    int door;                                // a3
+    int roomsize;                            // v1
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::DUNGEON
+================
+*/
+#ifdef NON_MATCHING // 005b7c00 __ct__7DUNGEONFi
+DUNGEON::DUNGEON( int c )
+{
+    ccTexChunk *texc;                        // v0
+    float rot[4];                            // sp+128
+    float color[4];                          // sp+112
+    int b;                                   // v0
+    int g;                                   // s2
+    int r;                                   // s1
+    float amb[4];                            // sp+96
+    int k;                                   // v1
+    int j;                                   // v0
+    int i;                                   // s1
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::~DUNGEON
+================
+*/
+#ifdef NON_MATCHING // 005b9d90 __dt__7DUNGEONFv
+DUNGEON::~DUNGEON()
+{
+    int j;                                   // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::MakeRoom
+================
+*/
+#ifdef NON_MATCHING // 005ba1d0 MakeRoom__7DUNGEONFiP4FOOTP9ROOM_INFOi
+void DUNGEON::MakeRoom( int idx, FOOT *foot, ROOM_INFO *info, int num )
+{
+    char name[128];                          // sp+352
+    char * symroom[10];                      // sp+304
+    // ccSubstSearchResult result4;             // sp+504
+    // ccSubstSearchResult result3;             // sp+496
+    // ccSubstSearchResult result2;             // sp+488
+    // ccSubstSearchResult result;              // sp+480
+    ccCoord *coord;                          // s0
+    float circlePos[4];                      // sp+288
+    float p[4];                              // sp+272
+    float rot[4];                            // sp+256
+    unsigned char direc;                     // a1
+    int exit;                                // s0
+    int r;                                   // sp+172
+    int k;                                   // fp
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::SetAllGim
+================
+*/
+#ifdef NON_MATCHING // 005bb340 SetAllGim__7DUNGEONFi
+void DUNGEON::SetAllGim( int idx )
+{
+    float ofs[4];                            // sp+240
+    // ccSubstSearchResult result4;             // sp+760
+    // ccSubstSearchResult result3;             // sp+752
+    // ccSubstSearchResult result2;             // sp+744
+    // ccSubstSearchResult result;              // sp+736
+    ccCoord *coord;                          // s3
+    float m[4][4];                           // sp+176
+    float dirc[4];                           // sp+160
+    float tmp2[4];                           // sp+144
+    float tmp[4];                            // sp+128
+    float circlePos[4];                      // sp+112
+    float p[4];                              // sp+96
+    float rot[4];                            // sp+80
+    int i;                                   // s2
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::MakeRoom
+================
+*/
+#ifdef NON_MATCHING // 005bcbb0 MakeRoom__7DUNGEONFP8ROOMDATAP9ROOM_INFOi
+void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
+{
+    ccCoord *coord;                          // s2
+    // ccCoord *coord;                          // s2 (listed again: an inner block's local of the same name)
+    char * symroom[10];                      // sp+352
+    // ccSubstSearchResult result3;             // sp+392
+    float blocksize;                         // sp+400
+    char name[128];                          // sp+224
+    float circlePos[4];                      // sp+208
+    float p[4];                              // sp+192
+    float rot[4];                            // sp+176
+    unsigned char direc;                     // a0
+    int ret;                                 // v0
+    int roomsize;                            // s2
+    int idx;                                 // v0
+    int exit;                                // v0
+    int r;                                   // s5
+    int k;                                   // s7
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::MakeRealMap
+================
+*/
+#ifdef NON_MATCHING // 005be020 MakeRealMap__7DUNGEONFv
+void DUNGEON::MakeRealMap()
+{
+    int roomsize;                            // t0
+    int door;                                // a3
+    int k;                                   // v0
+    int j;                                   // a1
+    int i;                                   // a2
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::SetIDOL
+================
+*/
+#ifdef NON_MATCHING // 005be750 SetIDOL__7DUNGEONFv
+void DUNGEON::SetIDOL()
+{
+    int id;                                  // a1
+    ROOMDATA *roomdata;                      // v0
+    float rot;                               // sp+156
+    ccEntryParam param;                      // sp+48
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::SetItemBox
+================
+*/
+#ifdef NON_MATCHING // 005beb30 SetItemBox__7DUNGEONFv
+void DUNGEON::SetItemBox()
+{
+    BLOCKOBJECT_INFO info;                   // sp+464
+    int paramTbl[53];                        // sp+240
+    float dmy[4];                            // sp+224
+    ccEntryParam param;                      // sp+128
+    int cnt;                                 // v0
+    int idx;                                 // v0
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::SetMagicCircle
+================
+*/
+#ifdef NON_MATCHING // 005bf590 SetMagicCircle__7DUNGEONFv
+void DUNGEON::SetMagicCircle()
+{
+    float dmy[4];                            // sp+160
+    ccEntryParam param;                      // sp+64
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::EntryBreakObjectMain
+================
+*/
+#ifdef NON_MATCHING // 005bfc40 EntryBreakObjectMain__7DUNGEONFPci
+void DUNGEON::EntryBreakObjectMain( char *name, int gimID )
+{
+    int breakID[4];                          // sp+224
+    ccEntryParam param;                      // sp+128
+    int idx;                                 // v0
+    // ccSubstSearchResult result;              // sp+248
+    float entryPos[4];                       // sp+112
+    ccCoord *coord;                          // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::EntryBreakObject
+================
+*/
+#ifdef NON_MATCHING // 005bff10 EntryBreakObject__7DUNGEONFv
+void DUNGEON::EntryBreakObject()
+{
+    ROOMDATA *roomdata;                      // t1
+    int i;                                   // t0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::MakeFloor
+================
+*/
+#ifdef NON_MATCHING // 005c0110 MakeFloor__7DUNGEONFv
+void DUNGEON::MakeFloor()
+{
+    int cnt;                                 // fp
+    FOOT * foot[15];                         // sp+160
+    unsigned char rDirec[4];                 // sp+236
+    unsigned char direc[4];                  // sp+232
+    int flag;                                // s6
+    int d;                                   // a0
+    int result;                              // v0
+    int roomNum;                             // s2
+    int k;                                   // s1
+    int j;                                   // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::Generate
+================
+*/
+#ifdef NON_MATCHING // 005c12a0 Generate__7DUNGEONFv
+void DUNGEON::Generate()
+{
+    int k;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::SetClutList
+================
+*/
+#ifdef NON_MATCHING // 005c1440 SetClutList__7DUNGEONFPc
+void DUNGEON::SetClutList( char *add )
+{
+    char clutname[128];                      // sp+1072
+    char * clutlist4[40];                    // sp+912
+    char * clutlist3[42];                    // sp+736
+    char * clutlist2[37];                    // sp+576
+    char * clutlist1[62];                    // sp+320
+    char * clutlist0[52];                    // sp+112
+    char *clutlist;                          // s2
+    int num;                                 // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::ChangeClut
+================
+*/
+#ifdef NON_MATCHING // 005c17b0 ChangeClut__7DUNGEONFP5ccEffPc
+void DUNGEON::ChangeClut( ccEff *eff, char *add )
+{
+    char clutname[128];                      // sp+128
+    char * clutlist1[1];                     // sp+268
+    char * clutlist0[1];                     // sp+264
+    char *clutlist;                          // s4
+    ccClutChunk *clutB;                      // v0
+    ccClutChunk *clutA;                      // v0
+    int num;                                 // s6
+    int i;                                   // s3
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::DeleteRoom
+================
+*/
+#ifdef NON_MATCHING // 005c1980 DeleteRoom__7DUNGEONFii
+void DUNGEON::DeleteRoom( int lvl, int idx )
+{
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::SetRoom
+================
+*/
+#ifdef NON_MATCHING // 005c1ca0 SetRoom__7DUNGEONFii
+void DUNGEON::SetRoom( int lvl, int idx )
+{
+    float blocksize;                         // sp+272
+    char * symroom[10];                      // sp+224
+    float rpos[4];                           // sp+208
+    float rot[4];                            // sp+192
+    float p[4];                              // sp+176
+    ROOMDATA *roomdata;                      // v0
+    float amb[4];                            // sp+160
+    float ambient[4];                        // sp+144
+    int ret;                                 // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::ClearRoom
+================
+*/
+void DUNGEON::ClearRoom()
+{
+    int i;
+    int j;
+
+    for ( i = 0; i < 10; i++ )
+    {
+        for ( j = 0; j < 15; j++ )
+        {
+            DeleteRoom( i, j );
+        }
+    }
+}
+
+/*
+================
+DUNGEON::SetAnmObject
+================
+*/
+#ifdef NON_MATCHING // 005c3ad0 SetAnmObject__7DUNGEONFii
+void DUNGEON::SetAnmObject( int lvl, int idx )
+{
+    char * anmName[4];                       // sp+304
+    char * serachName[4];                    // sp+288
+    ccCoord *coord;                          // s2
+    // ccSubstSearchResult result;              // sp+328
+    float m[4][4];                           // sp+224
+    float rot[4];                            // sp+208
+    float dmy[4];                            // sp+192
+    float p[4];                              // sp+176
+    int k;                                   // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::SetWater
+================
+*/
+#ifdef NON_MATCHING // 005c3f30 SetWater__7DUNGEONFii
+void DUNGEON::SetWater( int lvl, int idx )
+{
+    float firePos[4];                        // sp+272
+    char * waterObjName[10];                 // sp+224
+    char * waterAnmName[10];                 // sp+176
+    ccObj *obj;                              // s0
+    float mat[4][4];                         // sp+112
+    ccCoord *coord;                          // v0
+    // ccSubstSearchResult result;              // sp+296
+    float p[4];                              // sp+96
+    int i;                                   // s3
+    // TODO
+}
+#endif
+
+/*
+================
+ROOMLIGHT::~ROOMLIGHT
+================
+*/
+ROOMLIGHT::~ROOMLIGHT()
+{
+    use = 0;
+    delete eff;
+    delete eff2;
+    if ( light )
+    {
+        ccDelLight( light );
+    }
+    delete light;
+}
+
+/*
+================
+DUNGEON::SetLight
+================
+*/
+#ifdef NON_MATCHING // 005c4560 SetLight__7DUNGEONFii
+void DUNGEON::SetLight( int lvl, int idx )
+{
+    ccCoord *coord;                          // v0
+    // ccSubstSearchResult result;              // sp+816
+    unsigned int color;                      // v0
+    int cnt;                                 // s2
+    int j;                                   // v0
+    int i;                                   // s1
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::EntryObject
+================
+*/
+#ifdef NON_MATCHING // 005c6e80 EntryObject__7DUNGEONFP7ccCoordiiPci
+void DUNGEON::EntryObject( ccCoord *coord, int lvl, int idx, char *name, int num )
+{
+    float m[4][4];                           // sp+160
+    float rot[4];                            // sp+144
+    float p[4];                              // sp+128
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::SetObject
+================
+*/
+#ifdef NON_MATCHING // 005c70c0 SetObject__7DUNGEONFii
+void DUNGEON::SetObject( int lvl, int idx )
+{
+    ccCoord *coord;                          // s2
+    // ccSubstSearchResult result;              // sp+312
+    float m[4][4];                           // sp+240
+    float rot[4];                            // sp+224
+    float dmy[4];                            // sp+208
+    float p[4];                              // sp+192
+    int k;                                   // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::SetDoor
+================
+*/
+#ifdef NON_MATCHING // 005c7c30 SetDoor__7DUNGEONFii
+void DUNGEON::SetDoor( int lvl, int idx )
+{
+    int minB;                                // a0
+    int minA;                                // v1
+    float gDist[4];                          // sp+368
+    BLOCKOBJECT_INFO info;                   // sp+400
+    float doorPos[4][4];                     // sp+304
+    float nxtRoomPos[4];                     // sp+288
+    EDITDUNGEON *now;                        // v0
+    char * doorname[1];                      // sp+412
+    unsigned char flag;                      // v0
+    float m[4][4];                           // sp+224
+    float rot[4];                            // sp+208
+    float p[4];                              // sp+192
+    ccCoord *coord;                          // s6
+    // ccSubstSearchResult result;              // sp+392
+    int j;                                   // s4
+    int i;                                   // s3
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::CloseDoor2
+================
+*/
+void DUNGEON::CloseDoor2( int, int )
+{
+    stillOpenDoor = 0;
+    CloseStart = door[0]->anmChunk->frameMax;
+}
+
+/*
+================
+DUNGEON::OpenDoor
+================
+*/
+#ifdef NON_MATCHING // 005c8820 OpenDoor__7DUNGEONFii
+void DUNGEON::OpenDoor( int lvl, int idx )
+{
+    EDITDUNGEON *now;                        // v0
+    char * doorname[1];                      // sp+284
+    unsigned char flag;                      // v0
+    float m[4][4];                           // sp+208
+    float rot[4];                            // sp+192
+    float p[4];                              // sp+176
+    ccCoord *coord;                          // s6
+    // ccSubstSearchResult result;              // sp+272
+    int j;                                   // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::CloseDoor
+================
+*/
+#ifdef NON_MATCHING // 005c8f50 CloseDoor__7DUNGEONFii
+void DUNGEON::CloseDoor( int lvl, int idx )
+{
+    char * doorname[1];                      // sp+284
+    float m[4][4];                           // sp+208
+    float rot[4];                            // sp+192
+    float p[4];                              // sp+176
+    ccCoord *coord;                          // s6
+    // ccSubstSearchResult result;              // sp+272
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::RoomSelect
+================
+*/
+#ifdef NON_MATCHING // 005c95c0 RoomSelect__7DUNGEONFPfii
+void DUNGEON::RoomSelect( float *nxt, int floor, int block )
+{
+    float m[4][4];                           // sp+160
+    // ccSubstSearchResult result;              // sp+232
+    float rot[4];                            // sp+144
+    float lp[4];                             // sp+128
+    float dmy[4];                            // sp+112
+    float p[4];                              // sp+96
+    ccCoord *coord;                          // s3
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::GetNearDoorPosition
+================
+*/
+#ifdef NON_MATCHING // 005c9ba0 GetNearDoorPosition__7DUNGEONFPfPfii
+int DUNGEON::GetNearDoorPosition( float *nxt, float *now, int floor, int block )
+{
+    float dist;                              // $f20
+    // ccSubstSearchResult result;              // sp+168
+    float doorPos[4];                        // sp+144
+    float p[4];                              // sp+128
+    ccCoord *coord;                          // s2
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::GotoNextRoom
+================
+*/
+#ifdef NON_MATCHING // 005c9e10 GotoNextRoom__7DUNGEONFPfPf
+int DUNGEON::GotoNextRoom( float *nxt, float *now )
+{
+    ccDummyPosRotChunk *dmyPosRot;           // v0
+    float blocksize;                         // sp+208
+    unsigned char direc;                     // v0
+    unsigned char next;                      // v0
+    unsigned char here;                      // v0
+    int ret;                                 // v0
+    ROOMDATA *roomdata;                      // v0
+    ccCoord *coord;                          // s1
+    float dmy[4];                            // sp+192
+    float p[4];                              // sp+176
+    float rot[4];                            // sp+160
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::DrawMap
+================
+*/
+#ifdef NON_MATCHING // 005cc160 DrawMap__7DUNGEONFv
+void DUNGEON::DrawMap()
+{
+    ccEntryObj *temp;                        // s3
+    float d[4];                              // sp+160
+    int alpha;                               // s7
+    unsigned char *texp;                     // v0
+    ccTexChunk *tex;                         // v0
+    float p[4];                              // sp+144
+    int ty;                                  // v0
+    int tx;                                  // s2
+    int idol;                                // s6
+    int sy;                                  // s5
+    int sx;                                  // s1
+    int y;                                   // a3
+    int x;                                   // s0
+    int k;                                   // a0
+    int j;                                   // v1
+    int i;                                   // v0
+    static float alpharate;                         // 0x00378d80
+    static float r;                                 // 0x00378d78
+    // (MW's init guard for a function static: compiler-made)
+    // signed char init;                        // 0x00378d7c (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::MoveDoor
+================
+*/
+#ifdef NON_MATCHING // 005cd3d0 MoveDoor__7DUNGEONFi
+void DUNGEON::MoveDoor( int here )
+{
+    float n[4];                              // sp+96
+    ccObj *obj;                              // s1
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::MakeMiniMap
+================
+*/
+#ifdef NON_MATCHING // 005cd850 MakeMiniMap__7DUNGEONFi
+int DUNGEON::MakeMiniMap( int here )
+{
+    float n[4];                              // sp+224
+    float p3[4];                             // sp+208
+    float p2[4];                             // sp+192
+    float p[4];                              // sp+176
+    float length;                            // sp+240
+    float y;                                 // $f1
+    float x;                                 // $f20
+    int step;                                // s3
+    int sy;                                  // s2
+    int sx;                                  // s1
+    int ret;                                 // v0
+    int j;                                   // fp
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::DrawEff
+================
+*/
+#ifdef NON_MATCHING // 005cdee0 DrawEff__7DUNGEONFv
+void DUNGEON::DrawEff()
+{
+    int flag;                                // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::DrawWater
+================
+*/
+#ifdef NON_MATCHING // 005ce1c0 DrawWater__7DUNGEONFv
+void DUNGEON::DrawWater()
+{
+    static float u;                                 // 0x00378d88
+    // (MW's init guard for a function static: compiler-made)
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::DrawBG
+================
+*/
+#ifdef NON_MATCHING // 005ce3d0 DrawBG__7DUNGEONFi
+void DUNGEON::DrawBG( int here )
+{
+    ccMaterial *mat;                         // s0
+    float scale[4];                          // sp+96
+    float rot[4];                            // sp+80
+    float BGPos[4];                          // sp+64
+    static float rot2[4];                           // 0x00696c00
+    static float rot3[4];                           // 0x00696c10
+    static float v;                                 // 0x00378d90
+    // (MW's init guard for a function static: compiler-made)
+    static float v2;                                // 0x00378d98
+    // signed char init;                        // 0x00378d94 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::Draw
+================
+*/
+#ifdef NON_MATCHING // 005ce930 Draw__7DUNGEONFv
+void DUNGEON::Draw()
+{
+    unsigned int bgcol;                      // v0
+    unsigned char *texp;                     // v0
+    ccTexChunk *tex;                         // v0
+    int here;                                // s3
+    float postmp[4];                         // sp+224
+    int pos2d[4];                            // sp+208
+    float n[4];                              // sp+192
+    float p3[4];                             // sp+176
+    float p2[4];                             // sp+160
+    float p[4];                              // sp+144
+    float rot[4];                            // sp+128
+    int ret;                                 // v0
+    int yp;                                  // v0
+    int xp;                                  // v0
+    int k;                                   // v1
+    int j;                                   // v0
+    int i;                                   // s2
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::SetCenter
+================
+*/
+void DUNGEON::SetCenter( float x, float y )
+{
+    center[0] = x;
+    center[1] = y;
+}
+
+/*
+================
+DUNGEON::AddCenter
+================
+*/
+void DUNGEON::AddCenter( float x, float y )
+{
+    center[0] += x;
+    center[1] += y;
+}
+
+/*
+================
+DUNGEON::GetHeight
+================
+*/
+float DUNGEON::GetHeight( float, float )
+{
+    return 0.0f;
+}
+
+/*
+================
+DUNGEON::GetStartPosition
+================
+*/
+void DUNGEON::GetStartPosition( float *p )
+{
+    sceVu0CopyVector( p, startpos[0][0] );
+}
+
+/*
+================
+DUNGEON::GetRoom2DPos
+================
+*/
+#ifdef NON_MATCHING // 005cf080 GetRoom2DPos__7DUNGEONFPi
+void DUNGEON::GetRoom2DPos( int *pos2d )
+{
+    float tmp[4];                            // sp+48
+    int ret;                                 // v0
+    int size;                                // s0
+    int here;                                // v0
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::ShowMap
+================
+*/
+#ifdef NON_MATCHING // 005cf260 ShowMap__7DUNGEONFv
+int DUNGEON::ShowMap()
+{
+    unsigned char *texp;                     // v0
+    ccTexChunk *tex;                         // v0
+    int here;                                // s2
+    float n[4];                              // sp+160
+    float p3[4];                             // sp+144
+    float p2[4];                             // sp+128
+    float p[4];                              // sp+112
+    float rot[4];                            // sp+96
+    int k;                                   // a0
+    int j;                                   // v1
+    int i;                                   // v0
+    int now;                                 // s1
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::CheckEntryCircle
+================
+*/
+#ifdef NON_MATCHING // 005cf690 CheckEntryCircle__7DUNGEONFii
+int DUNGEON::CheckEntryCircle( int lvl, int idx )
+{
+    ROOMDATA *roomdata;                      // t0
+    int i;                                   // a3
+    // TODO
+}
+#endif
+
+/*
+================
+DUNGEON::CheckEntryItemBox
+================
+*/
+#ifdef NON_MATCHING // 005cf800 CheckEntryItemBox__7DUNGEONFii
+int DUNGEON::CheckEntryItemBox( int lvl, int idx )
+{
+    ROOMDATA *roomdata;                      // t0
+    int i;                                   // a3
+    // TODO
+}
+#endif
+
