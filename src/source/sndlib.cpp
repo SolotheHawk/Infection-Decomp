@@ -6,31 +6,60 @@
 #include "source/mother.h"
 #include "system/system.h"
 #include "system/font.h"
+#include "source/sndSYS.h"
+#include "source/sndtbl.h"
+#include "source/camera.h"
+#include "system/libccs.h"
+
+// the command ccBgmPlay and ccBgmStop leave for the sound thread
+static int bgmWavCmd;
+
+static void ccSndStreamBGM( int );
 
 /*
 ================
 ccSetMainVol
 ================
 */
-#ifdef NON_MATCHING // 001794b0 ccSetMainVol__Fi
 void ccSetMainVol( int vol )
 {
-    int mainVol;                             // v0
-    int volume;                              // v0
-    // TODO
+    int mainVol;
+    int volume;
+
+    mainVol = ccSnd->mainVol;
+    if ( mainVol != vol )
+    {
+        volume = vol * 0x3fff >> 8;
+        ccSnd->mainVol = vol;
+        ccSnd->sdRemote[0] = 1;
+        ccSnd->sdData[0] = volume;
+    }
 }
-#endif
 
 /*
 ================
 ccSetBgmVol
 ================
 */
-#ifdef NON_MATCHING // 001794f0 ccSetBgmVol__Fi
+#ifdef NON_MATCHING // 001794f0 ccSetBgmVol__Fi OPEN: 8 of 19 words, register/schedule: the clamped volume and ccSnd take each other's registers
 void ccSetBgmVol( int vol )
 {
-    int volume;                              // v1
-    // TODO
+    int volume;
+
+    volume = vol;
+    if ( vol < 0 )
+    {
+        volume = 0;
+    }
+    if ( vol > 256 )
+    {
+        volume = 256;
+    }
+    if ( vol != ccSnd->bgmVol )
+    {
+        ccSnd->bgmVol = volume;
+        ccSnd->changeBgmVol = 1;
+    }
 }
 #endif
 
@@ -39,11 +68,25 @@ void ccSetBgmVol( int vol )
 ccSetSeVol
 ================
 */
-#ifdef NON_MATCHING // 00179540 ccSetSeVol__Fi
+#ifdef NON_MATCHING // 00179540 ccSetSeVol__Fi OPEN: 8 of 19 words, register/schedule: as ccSetBgmVol
 void ccSetSeVol( int vol )
 {
-    int volume;                              // v1
-    // TODO
+    int volume;
+
+    volume = vol;
+    if ( vol < 0 )
+    {
+        volume = 0;
+    }
+    if ( vol > 256 )
+    {
+        volume = 256;
+    }
+    if ( vol != ccSnd->seVol )
+    {
+        ccSnd->seVol = volume;
+        ccSnd->changeSeVol = 1;
+    }
 }
 #endif
 
@@ -52,104 +95,244 @@ void ccSetSeVol( int vol )
 ccSetInputVol
 ================
 */
-#ifdef NON_MATCHING // 00179590 ccSetInputVol__Fi
 void ccSetInputVol( int vol )
 {
-    // TODO
+    sceSdRemote( 1, 0x8010, 0xf80, vol );
+    sceSdRemote( 1, 0x8010, 0x1080, vol );
 }
-#endif
 
 /*
 ================
 ccSetOutputMode
 ================
 */
-#ifdef NON_MATCHING // 001795f0 ccSetOutputMode__Fi
 void ccSetOutputMode( int mode )
 {
-    // TODO
+    if ( mode != ccSnd->outputMode )
+    {
+        // 0 or 1
+        if ( (unsigned int)mode < 2 )
+        {
+            ccSnd->outputMode = mode;
+            ccSnd->sdRemote[2] = 3;
+            ccSnd->sdData[2] = mode;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccSndChangeOption
 ================
 */
-#ifdef NON_MATCHING // 00179630 ccSndChangeOption__Fv
 void ccSndChangeOption()
 {
-    // TODO
+    if ( ccSnd->changeBgmVol )
+    {
+        if ( game->status == 5 )
+        {
+            switch ( game->area )
+            {
+            case 0:
+                if ( ccSnd->stageParam == 3 )
+                {
+                    if ( ccSnd->free[0] == 0 )
+                    {
+                        ccPortVolSet( 1, ccSnd->sqtbl[0].vol );
+                        ccPortVolSet( 3, ccSnd->sqtbl[2].vol );
+                    }
+                    else
+                    {
+                        ccPortVolSet( 2, ccSnd->sqtbl[1].vol );
+                        ccPortVolSet( 3, ccSnd->sqtbl[2].vol );
+                    }
+                }
+                else
+                {
+                    ccPortVolSet( 1, ccSnd->sqtbl[0].vol );
+                    ccPortVolSet( 2, ccSnd->sqtbl[1].vol );
+                    ccPortVolSet( 3, ccSnd->sqtbl[2].vol );
+                }
+                break;
+
+            case 1:
+            case 2:
+                if ( ccSnd->stageParam == 2 )
+                {
+                    if ( ccSnd->free[1] != 1 )
+                    {
+                        ccPortVolSet( 2, ccSnd->sqtbl[1].vol );
+                    }
+                    else
+                    {
+                        ccPortVolSet( 1, ccSnd->sqtbl[0].vol );
+                        ccPortVolSet( 2, ccSnd->sqtbl[1].vol );
+                    }
+                }
+                else
+                {
+                    switch ( ccSnd->playtype )
+                    {
+                    case 1:
+                    case 2:
+                        ccPortVolSet( 1, ccSnd->sqtbl[0].vol );
+                        ccPortVolSet( 2, ccSnd->sqtbl[1].vol );
+                        ccPortVolSet( 3, ccSnd->sqtbl[2].vol );
+                        break;
+
+                    default:
+                        ccPortVolSet( 1, ccSnd->sqtbl[0].vol );
+                        ccPortVolSet( 2, ccSnd->sqtbl[1].vol );
+                        ccPortVolSet( 3, ccSnd->sqtbl[2].vol );
+                        break;
+                    }
+                }
+                break;
+
+            default:
+                ccPortVolSet( 1, ccSnd->sqtbl[0].vol );
+                ccPortVolSet( 2, ccSnd->sqtbl[1].vol );
+                ccPortVolSet( 3, ccSnd->sqtbl[2].vol );
+                break;
+            }
+        }
+        else
+        {
+            ccPortVolSet( 1, ccSnd->sqtbl[0].vol );
+            ccPortVolSet( 2, ccSnd->sqtbl[1].vol );
+            ccPortVolSet( 3, ccSnd->sqtbl[2].vol );
+        }
+        ccSnd->changeBgmVol = 0;
+    }
+    if ( ccSnd->changeSeVol )
+    {
+        ccPortVolSet( 0, 256 );
+        ccSnd->changeSeVol = 0;
+    }
 }
-#endif
 
 /*
 ================
 ccSqPlay
 ================
 */
-#ifdef NON_MATCHING // 001798f0 ccSqPlay__Fi
 void ccSqPlay( int sqId )
 {
-    int midiport;                            // s1
-    int hdport;                              // v0
-    // TODO
+    int midiport;
+    int hdport;
+
+    if ( sqId < ccSnd->sqNum )
+    {
+        if ( sqStatus[sqId] == 1 || sqStatus[sqId] == 3 )
+        {
+            return;
+        }
+        hdport = ccSnd->sqtbl[sqId].hdPort;
+        midiport = ccSnd->sqtbl[sqId].midiPort;
+        hdSynPortVol[hdport] = ccSnd->sqtbl[sqId].vol;
+        ccPortVolSet( hdport, hdSynPortVol[hdport] );
+        ccSndCmd3( midiport + 272, 0 );
+        sqStatus[sqId] = 1;
+    }
 }
-#endif
 
 /*
 ================
 ccSqPlayVol
 ================
 */
-#ifdef NON_MATCHING // 001799b0 ccSqPlayVol__FiUs
 void ccSqPlayVol( int sqId, unsigned short vol )
 {
-    int midiport;                            // s0
-    int hdport;                              // v0
-    // TODO
+    int midiport;
+    int hdport;
+
+    if ( sqId < ccSnd->sqNum )
+    {
+        if ( sqStatus[sqId] == 1 || sqStatus[sqId] == 3 )
+        {
+            return;
+        }
+        hdport = ccSnd->sqtbl[sqId].hdPort;
+        midiport = ccSnd->sqtbl[sqId].midiPort;
+        if ( vol < 0 )
+        {
+            vol = 0;
+        }
+        if ( vol > ccSnd->sqtbl[sqId].vol )
+        {
+            vol = ccSnd->sqtbl[sqId].vol;
+        }
+        hdSynPortVol[hdport] = vol;
+        ccPortVolSet( hdport, hdSynPortVol[hdport] );
+        ccSndCmd3( midiport + 272, 0 );
+        sqStatus[sqId] = 1;
+    }
 }
-#endif
 
 /*
 ================
 ccSqStop
 ================
 */
-#ifdef NON_MATCHING // 00179aa0 ccSqStop__Fi
 void ccSqStop( int sqId )
 {
-    int midiport;                            // s0
-    // TODO
+    int midiport;
+
+    if ( sqId < ccSnd->sqNum )
+    {
+        midiport = ccSnd->sqtbl[sqId].midiPort;
+        if ( sqStatus[sqId] == 1 || sqStatus[sqId] == 3 )
+        {
+            ccSndCmd3( midiport + 32, 0 );
+            ccSnd->fade[midiport].fadeSw = 0;
+            sqStatus[sqId] = 0;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccSqFade
 ================
 */
-#ifdef NON_MATCHING // 00179b50 ccSqFade__FiUsiUc
 void ccSqFade( int sqId, unsigned short per, int t, unsigned char sw )
 {
-    int midiport;                            // a0
-    int hdport;                              // t0
-    int endVol;                              // a3
-    int nowVol;                              // t0
-    // TODO
+    int midiport;
+    int hdport;
+    int endVol;
+    int nowVol;
+
+    if ( sqId < ccSnd->sqNum )
+    {
+        hdport = ccSnd->sqtbl[sqId].hdPort;
+        midiport = ccSnd->sqtbl[sqId].midiPort;
+        ccSnd->fade[midiport].fadeSw = sw;
+        ccSnd->fade[midiport].time = t;
+        nowVol = hdSynPortVol[hdport] << 8;
+        endVol = ( ccSnd->sqtbl[sqId].vol * per ) & 0x1ff00;
+        ccSnd->fade[midiport].rate = ( nowVol - endVol ) / t;
+        ccSnd->fade[midiport].volume = nowVol;
+        ccSnd->fade[midiport].endVol = endVol >> 8;
+    }
 }
-#endif
 
 /*
 ================
 ccSeOn
 ================
 */
-#ifdef NON_MATCHING // 00179c10 ccSeOn__Fi
+#ifdef NON_MATCHING // 00179c10 ccSeOn__Fi MATCH-PENDING: R1, sceMSIn_PutMsg in sdk/libmsin.h must be declared ( ctx, int port, unsigned int msg ); the casts stand in for it
 void ccSeOn( int code )
 {
-    SETBL *se;                               // s0
-    // TODO
+    SETBL *se;
+
+    se = &seData[code];
+    if ( !sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+                          (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 ) )
+    {
+        sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+                        (unsigned char)( se->ch | 0x90 ) | ( se->note & 0x7f ) << 8 | ( se->velocity & 0x7f ) << 16 );
+    }
 }
 #endif
 
@@ -158,11 +341,26 @@ void ccSeOn( int code )
 ccSeOnNote
 ================
 */
-#ifdef NON_MATCHING // 00179cb0 ccSeOnNote__Fic
+#ifdef NON_MATCHING // 00179cb0 ccSeOnNote__Fic MATCH-PENDING: R1, sceMSIn_PutMsg in sdk/libmsin.h must be declared ( ctx, int port, unsigned int msg ); the casts stand in for it
 void ccSeOnNote( int code, char note )
 {
-    SETBL *se;                               // s0
-    // TODO
+    SETBL *se;
+
+    if ( note < 0 )
+    {
+        note = 0;
+    }
+    if ( note > 127 )
+    {
+        note = 127;
+    }
+    se = &seData[code];
+    if ( !sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+                          (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 ) )
+    {
+        sceMSIn_PutMsg( msinCtxPtr, (void *)se->port,
+                        (unsigned char)( se->ch | 0x90 ) | ( note & 0x7f ) << 8 | ( se->velocity & 0x7f ) << 16 );
+    }
 }
 #endif
 
@@ -269,14 +467,22 @@ static int calcPan( float *pos )
 ccSeOffLoop
 ================
 */
-#ifdef NON_MATCHING // 0017a620 ccSeOffLoop__Fii
 void ccSeOffLoop( int code, int id )
 {
-    SETBL *se;                               // v1
-    sceMSInHsMsg hsMsg;                      // sp+40
-    // TODO
+    SETBL *se;
+    sceMSInHsMsg hsMsg;
+
+    se = &seData[code];
+    hsMsg.d[0] = 0xfd;
+    hsMsg.d[1] = 0x10;
+    hsMsg.d[2] = se->ch;
+    hsMsg.d[3] = se->note;
+    hsMsg.d[4] = id;
+    hsMsg.d[5] = 0;
+    hsMsg.d[6] = 0;
+    sceMSIn_PutHsMsg( msinCtxPtr, se->port, &hsMsg );
+    ccSnd->loopID[id] = -1;
 }
-#endif
 
 /*
 ================
@@ -378,12 +584,28 @@ void ccSeSetParamInu( unsigned int param, ccChar *ch )
 ccPortVolSet
 ================
 */
-#ifdef NON_MATCHING // 0017ad70 ccPortVolSet__FiUs
+#ifdef NON_MATCHING // 0017ad70 ccPortVolSet__FiUs OPEN: 18 of 38 words, register/schedule: retail sign-extends the SE volume from 24 bits (dsll32/dsra32 8) and masks nothing after the BGM product
 void ccPortVolSet( int port, unsigned short vol )
 {
-    int volume;                              // v0
-    int portParam;                           // a2
-    // TODO
+    int volume;
+    int portParam;
+
+    portParam = port + 176;
+    switch ( port )
+    {
+    case 0:
+        vol = ccSnd->seVol;
+        break;
+
+    case 1:
+    case 2:
+    case 3:
+        volume = vol * ccSnd->bgmVol;
+        vol = volume >> 8;
+        break;
+    }
+    hdSynPortVol[port] = vol;
+    ccSndCmd( portParam, vol );
 }
 #endif
 
@@ -392,12 +614,16 @@ void ccPortVolSet( int port, unsigned short vol )
 ccAllSoundOff
 ================
 */
-#ifdef NON_MATCHING // 0017ae10 ccAllSoundOff__Fv
 void ccAllSoundOff()
 {
-    // TODO
+    if ( ccSnd->stageParam != 2 )
+    {
+        ccSnd->fade[0].fadeSw = 0;
+        ccSnd->fade[1].fadeSw = 0;
+        ccSnd->soundOffFlag = 1;
+        ccEvVoiceStop();
+    }
 }
-#endif
 
 /*
 ================
@@ -529,12 +755,26 @@ void bgmBreed()
 ccSndStreamSE
 ================
 */
-#ifdef NON_MATCHING // 0017caa0 ccSndStreamSE__FP9ccAnmNote
 void ccSndStreamSE( ccAnmNote *note )
 {
-    // TODO
+    if ( !ccSnd->moviePlayerFlag )
+    {
+        switch ( note->event )
+        {
+        case 1:
+        case 2:
+        case 3:
+            break;
+
+        case 4:
+            if ( ccSnd->strsndtbl.strbgm )
+            {
+                ccSndStreamBGM( note->param );
+            }
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -612,24 +852,29 @@ void skillVoicePlay()
 ccBgmPlay
 ================
 */
-#ifdef NON_MATCHING // 0017e680 ccBgmPlay__Fi
 void ccBgmPlay( int code )
 {
-    // TODO
+    if ( ccSnd->bgmWavFlag != 1 )
+    {
+        ccSnd->wavCode = code;
+        ccSnd->bgmWavFlag = 1;
+        bgmWavCmd = 0x8020;
+    }
 }
-#endif
 
 /*
 ================
 ccBgmStop
 ================
 */
-#ifdef NON_MATCHING // 0017e6b0 ccBgmStop__Fv
 void ccBgmStop()
 {
-    // TODO
+    if ( ccSnd->bgmWavFlag != 1 )
+    {
+        ccSnd->bgmWavFlag = 1;
+        bgmWavCmd = 288;
+    }
 }
-#endif
 
 /*
 ================
@@ -665,13 +910,20 @@ void ccEvVoiceRequest( int evNum, int mesNum )
 ccMesVoicePlay
 ================
 */
-#ifdef NON_MATCHING // 0017ec30 ccMesVoicePlay__Fv
 void ccMesVoicePlay()
 {
-    int i;                                   // a1
-    // TODO
+    int i;
+
+    ccSnd->evVoiceFlag = 1;
+    for ( i = 0; i < 2; i++ )
+    {
+        if ( ccSnd->voiceCmdBuf[i] == -1 )
+        {
+            ccSnd->voiceCmdBuf[i] = 0x80e0;
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -691,13 +943,20 @@ void evVoicePlay()
 ccEvVoiceStop
 ================
 */
-#ifdef NON_MATCHING // 0017ee40 ccEvVoiceStop__Fv
 void ccEvVoiceStop()
 {
-    int i;                                   // a1
-    // TODO
+    int i;
+
+    ccSnd->evVoiceFlag = 1;
+    for ( i = 0; i < 2; i++ )
+    {
+        if ( ccSnd->voiceCmdBuf[i] == -1 )
+        {
+            ccSnd->voiceCmdBuf[i] = 288;
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
