@@ -2613,22 +2613,151 @@ void ccMenuCtrl::ChatMenu1()
 ccMenuCtrl::ChatMenu2
 ================
 */
-#ifdef NON_MATCHING // 0052ba80 ChatMenu2__10ccMenuCtrlFv
 void ccMenuCtrl::ChatMenu2()
 {
-    ccSkillParam *skp;                       // s0
-    ccMsgData m;                             // sp+128
-    int i;                                   // v0
-    int x;                                   // s3
-    short *sl0;                              // v0
-    ccChar *cmnd;                            // v0
-    int y;                                   // a2
-    // int i;                                   // a1 (listed again: an inner block's local of the same name)
-    short sl[20];                            // sp+80
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    short sl[20];
+    ccSkillParam *skp;
+    ccMsgData m;
+    int i;
+    int x;
+    short *sl0;
+    ccChar *cmnd;
+    int y;
+
+    ml = &menuList[menu];
+    y = 0;
+    cmnd = 0;
+    for ( i = 1; i < 3; i++ )
+    {
+        cmnd = ccPartyManager.memberChar[i];
+        if ( cmnd )
+        {
+            if ( chatMember == y )
+            {
+                break;
+            }
+            y++;
+        }
+    }
+    switch ( proccess )
+    {
+    case 0:
+        if ( !cmnd )
+        {
+            ReturnMenu();
+        }
+        else
+        {
+            sl0 = ccGetSkillTable( saveData, cmnd->base->id );
+            y = 0;
+            for ( i = 0; i < 20; i++ )
+            {
+                if ( sl0[i] >= 0 )
+                {
+                    y++;
+                }
+            }
+            if ( y <= 0 )
+            {
+                ccOpenHelp( chatMenuWarn[0], 0 );
+                proccess = 11;
+            }
+            else
+            {
+                exceptionDisp = 1;
+                ml->pageNum = 5;
+                menuStatus = 1;
+                bgStatus = 1;
+                if ( ml->page >= ml->pageNum )
+                {
+                    ml->page = ml->pageNum - 1;
+                }
+                if ( ml->page < 0 )
+                {
+                    ml->page = 0;
+                }
+                SetSkillList( cmnd->base->id, ml->page, sl, 1 );
+                proccess++;
+            }
+        }
+        break;
+    case 1:
+    {
+        x = ml->page;
+        SelectScr( ml->pageNum, 0, 0 );
+        if ( x != ml->page )
+        {
+            kanjiAlpha = 0;
+        }
+        SetSkillList( cmnd->base->id, ml->page, sl, 1 );
+        int i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            ReturnMenu();
+            break;
+        }
+        if ( i == saveData->assignPADok )
+        {
+            if ( sl[ml->select] >= 0 )
+            {
+                if ( ccGetSkillParam( sl[ml->select] )->cost > cmnd->GetSP() )
+                {
+                    menuStatus = 3;
+                    waitCount = 1;
+                    proccess = 10;
+                }
+                else
+                {
+                    chatSkill = sl[ml->select];
+                    ChangeMenu( 73 );
+                    break;
+                }
+            }
+        }
+        m.emode = 256;
+        if ( sl[ml->select] >= 0 )
+        {
+            skp = ccGetSkillParam( sl[ml->select] );
+            m.str[0] = skp->name;
+            m.str[1] = ccKanjiStrSeparate( skp->str, 0 );
+            m.str[2] = ccKanjiStrSeparate( skp->str, 1 );
+            m.str[3] = ccKanjiStrSeparate( skp->str, 2 );
+        }
+        else
+        {
+            m.str[0] = 0;
+            m.str[1] = 0;
+            m.str[2] = 0;
+            m.str[3] = 0;
+        }
+        ccMsg->DispMsg( &m, 0 );
+        break;
+    }
+    case 10:
+        if ( menuStatus == 0 )
+        {
+            ccOpenHelp( ccKanjiStrSeparate( skillMenuHelp[waitCount], 0 ),
+                        0 );
+            proccess++;
+        }
+        break;
+    case 11:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 12:
+        if ( waitCount++ > 6 )
+        {
+            ReturnMenu();
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
