@@ -39,6 +39,7 @@
 #include "source/party.h"
 #include "source/world_man.h"
 #include "source/sndlib.h"
+#include "source/tradelst.h"
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
 
@@ -87,6 +88,12 @@ static void ccThControllerMenu( ccTscb *tscb );
 // invented names: open a voiced talk, or change to another (the arguments are
 // read before ccMsg)
 static inline void ccOpenTalk( ccEvMsgData *msg, char *name, int voice,
+                               int mode )
+{
+    ccMsg->Open( msg, name, voice, mode );
+}
+
+static inline void ccOpenTalk( ccMsgData *msg, char *name, int voice,
                                int mode )
 {
     ccMsg->Open( msg, name, voice, mode );
@@ -7960,24 +7967,203 @@ void ccMenuCtrl::BreedingMenuDisp()
 ccMenuCtrl::TalkMenu
 ================
 */
-#ifdef NON_MATCHING // 0054de30 TalkMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 0054de30 TalkMenu__10ccMenuCtrlFv OPEN: 3 of 572 words, register/schedule: the talk entry's load of the talk number comes before saveData
 void ccMenuCtrl::TalkMenu()
 {
-    int tn;                                  // a0
-    ccMsgData m;                             // sp+400
-    // ccMsgData m;                             // sp+368 (listed again: an inner block's local of the same name)
-    int i;                                   // v1
-    int mn;                                  // s3
-    int ln;                                  // s2
-    char strN[33];                           // sp+320
-    char str[3][62];                         // sp+128
-    ccItemList *il;                          // s1
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    int tf;                                  // v1
-    ccEvMsgData *msg;                        // s1
-    ccEvMsgData * *msgp;                     // v0
-    ccCharBaseParam *base;                   // v0
-    // TODO
+    ccItemList *il;
+    int tn;
+    int i;
+    int ln;
+    int mn;
+    char str[3][62];
+    char strN[33];
+    int tf;
+    ccEvMsgData *msg;
+    ccEvMsgData **msgp;
+    ccCharBaseParam *base;
+
+    switch ( proccess )
+    {
+    case 0:
+        if ( ccCheckTarget( cmndTarget ) )
+        {
+            base = cmndTarget->base;
+            if ( base->msg )
+            {
+                cmndTarget->EntryAffect( plw.pw, 15, 0, 0, 0 );
+                msgp = (ccEvMsgData **)base->msg;
+                if ( base->type & 4 )
+                {
+                    msg = msgp[saveData->talkNum[base->id]] + talkNum;
+                    ccOpenTalk( msg, cmndTarget->base->name, -31,
+                                base->id * 2 + 1 );
+                }
+                else if ( base->type & 8 )
+                {
+                    if ( base->id >= 66 && base->id < 80 )
+                    {
+                        if ( !talkTradeFlag )
+                        {
+                            tf = talkNum;
+                            talkNum = -1;
+                            for ( int i = 0; i < 3; i++ )
+                            {
+                                tf++;
+                                if ( tf > 2 )
+                                {
+                                    tf = 0;
+                                }
+                                if ( ccGetTradeSW( saveData, base->id - 66,
+                                                   tf ) )
+                                {
+                                    talkNum = tf;
+                                    break;
+                                }
+                            }
+                        }
+                        if ( talkNum >= 0 )
+                        {
+                            talkTradeFlag = 0;
+                            il = tpcTradeList[base->id - 66][talkNum];
+                            ln = 0;
+                            str[0][0] = 0;
+                            str[1][0] = 0;
+                            str[2][0] = 0;
+                            mn = 0;
+                            for ( i = 1; i < 3; i++ )
+                            {
+                                if ( il[i].category >= 0 )
+                                {
+                                    mn++;
+                                }
+                            }
+                            strcpy( str[ln],
+                                    ccKanjiStrSeparate( tpcTalkStr, 0 ) );
+                            dec2sjis( il[0].num, strN, 16, 0 );
+                            strcat( str[ln], strN );
+                            strcat( str[ln], " #G" );
+                            strcat( str[ln], ccGetItemName( il[0].category,
+                                                            il[0].id ) );
+                            strcat( str[ln],
+                                    ccKanjiStrSeparate( tpcTalkStr, 1 ) );
+                            ln++;
+                            dec2sjis( il[1].num, strN, 16, 0 );
+                            strcpy( str[ln], strN );
+                            strcat( str[ln], " #G" );
+                            strcat( str[ln], ccGetItemName( il[1].category,
+                                                            il[1].id ) );
+                            if ( mn == 1 )
+                            {
+                                strcat( str[ln], "#W." );
+                            }
+                            else
+                            {
+                                strcat( str[ln], "#W, " );
+                            }
+                            if ( mn >= 2 )
+                            {
+                                dec2sjis( il[2].num, strN, 16, 0 );
+                                strcat( str[ln], strN );
+                                strcat( str[ln], " #G" );
+                                strcat( str[ln],
+                                        ccGetItemName( il[2].category,
+                                                       il[2].id ) );
+                                if ( mn == 2 )
+                                {
+                                    strcat( str[ln], "#W." );
+                                }
+                                else
+                                {
+                                    strcat( str[ln], "#W," );
+                                }
+                                ln++;
+                            }
+                            if ( mn == 3 )
+                            {
+                                dec2sjis( il[3].num, strN, 16, 0 );
+                                strcpy( str[ln], strN );
+                                strcat( str[ln], " #G" );
+                                strcat( str[ln],
+                                        ccGetItemName( il[3].category,
+                                                       il[3].id ) );
+                                strcat( str[ln], "#W." );
+                            }
+                            ccMsgData m;
+
+                            m.emode = 0;
+                            m.str[0] = 0;
+                            m.str[1] = str[0];
+                            m.str[2] = str[1];
+                            m.str[3] = str[2];
+                            ccOpenTalk( &m, cmndTarget->base->name, -1, -1 );
+                        }
+                        else
+                        {
+                            ccMsgData m;
+
+                            m.emode = 0;
+                            m.str[0] = 0;
+                            m.str[1] =
+                                ccKanjiStrSeparate( tradeMenuHelp[6], 0 );
+                            m.str[2] =
+                                ccKanjiStrSeparate( tradeMenuHelp[6], 1 );
+                            m.str[3] =
+                                ccKanjiStrSeparate( tradeMenuHelp[6], 2 );
+                            ccOpenTalk( &m, cmndTarget->base->name, -1, -1 );
+                        }
+                    }
+                    else
+                    {
+                        tn = 1;
+                        if ( talkLoopCnt < 3 )
+                        {
+                            tn = talkNum;
+                            tn += ( saveData->talkNum[0] + 1 ) * 3;
+                            talkLoopCnt++;
+                            talkNum++;
+                            if ( talkNum > 2 )
+                            {
+                                talkNum = 0;
+                            }
+                        }
+                        msg = msgp[tn];
+                        ccOpenTalk( msg, cmndTarget->base->name, -1, -1 );
+                    }
+                }
+                else if ( base->type & 0x08001f00 )
+                {
+                    msg = msgp[game->server] + talkNum;
+                    ccOpenTalk( msg, cmndTarget->base->name, -1, -1 );
+                }
+                else
+                {
+                    msg = (ccEvMsgData *)msgp + talkNum;
+                    ccOpenTalk( msg, cmndTarget->base->name,
+                                ccCheckVoiceGrp( base->id ), talkNum );
+                }
+            }
+            else
+            {
+                ReturnMenu();
+            }
+        }
+        else
+        {
+            CloseMenu();
+        }
+        proccess++;
+        break;
+    case 1:
+        if ( ccCheckTarget( cmndTarget ) == 0 )
+        {
+            CloseMenu();
+        }
+        else if ( ccMsg->Check( 1 ) )
+        {
+            ReturnMenu();
+        }
+        break;
+    }
 }
 #endif
 
