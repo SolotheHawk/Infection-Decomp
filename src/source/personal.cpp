@@ -365,13 +365,166 @@ ccAI::ManualControl
 #ifdef NON_MATCHING // 00580ef0 ManualControl__4ccAIFv
 int ccAI::ManualControl()
 {
-    int rflag;                               // s2
-    float dd;                                // sp+112
-    float tp[4];                             // sp+96
-    float pos[4];                            // sp+80
-    float dirc[4];                           // sp+64
-    ccSpcChar *sp;                           // s0
-    // TODO
+    ccSpcChar *sp;
+    float dirc[4];
+    float pos[4];
+    float tp[4];
+    float dd = 0.0f; // the debug info records it; nothing reads it
+    int rflag;
+
+    sp = (ccSpcChar *)bodyPtr;
+    sceVu0CopyVector( dirc, sp->dirc );
+    sceVu0CopyVector( pos, sp->pos );
+    switch ( remoteCmd )
+    {
+    case 0:
+        sp->moveFlag = 0;
+        sp->runFlag = 0;
+        ccSetDirc( &dirc[2], DEG2RAD( gDeg ), gRotSp );
+        if ( sp->stopFlag & ( gDeg == RAD2DEG( dirc[2] ) ) )
+        {
+            remoteFlag = 0;
+        }
+        else
+        {
+            remoteFlag = 1;
+        }
+        sceVu0CopyVector( sp->dirc, dirc );
+        break;
+    case 1:
+    case 2:
+        if ( remoteCmd == 2 )
+        {
+            rflag = 0;
+        }
+        else
+        {
+            rflag = 1;
+        }
+        if ( gPoint == -1 )
+        {
+            if ( MoveP2P( pos, gPos, rflag ) < 50.0f )
+            {
+                sp->moveFlag = 0;
+                sp->runFlag = 0;
+                remoteCmd = 0;
+                remoteFlag = 1;
+                gDeg = RAD2DEG( dirc[2] );
+            }
+        }
+        else
+        {
+            if ( gPoint != -2 )
+            {
+                TownNavigatorPoint( gPos, pos, gPoint );
+                gPoint = -2;
+            }
+            navi.GetDestination( tp );
+            if ( MoveP2P( pos, tp, rflag ) < 50.0f )
+            {
+                if ( !navi.finishFlag )
+                {
+                    navi.landmark++;
+                }
+                if ( navi.step <= navi.landmark )
+                {
+                    navi.finishFlag = 1;
+                    lastMarker = navi.name;
+                    sp->moveFlag = 0;
+                    sp->runFlag = 0;
+                    remoteCmd = 0;
+                    remoteFlag = 1;
+                    gDeg = RAD2DEG( dirc[2] );
+                }
+            }
+        }
+        break;
+    case 3:
+        if ( sp->actNum == 2 )
+        {
+            remoteCmd = 0;
+            remoteFlag = 0;
+        }
+        else if ( sp->actNum == 14 )
+        {
+            sp->TransferIn();
+            remoteFlag = 1;
+        }
+        else
+        {
+            remoteFlag = 1;
+        }
+        break;
+    case 4:
+        if ( sp->actNum == 14 )
+        {
+            remoteCmd = 0;
+            remoteFlag = 0;
+        }
+        else if ( sp->actNum != 12 )
+        {
+            sp->TransferOut();
+            remoteFlag = 1;
+        }
+        else
+        {
+            remoteFlag = 1;
+        }
+        break;
+    case 5:
+        if ( sp->actNum != 14 )
+        {
+            if ( sp->actNum != 12 )
+            {
+                sp->TransferOut();
+                if ( sp->partyFlag == 1 )
+                {
+                    resignParty( sp->base->id );
+                }
+                else
+                {
+                    disbandSpc( sp->base->id );
+                }
+                sp->partyFlag = -2;
+                remoteFlag = 1;
+            }
+            else
+            {
+                remoteFlag = 1;
+            }
+        }
+        break;
+    case 6:
+        if ( sp->actNum != 14 )
+        {
+            sp->actNum = 14;
+            sp->actNumOld = -1;
+        }
+        sp->transparency = 0.0f;
+        sp->setTransparency = 0.0f;
+        sp->cloak = 0.0f;
+        remoteCmd = 0;
+        remoteFlag = 0;
+        break;
+    case 7:
+        if ( sp->actNum == 14 )
+        {
+            sp->actNum = 2;
+            sp->actNumOld = -1;
+            if ( sp->condition.dead == 0 || sp->condition.dead == 5 )
+            {
+                sp->bodyHit.HitEnable();
+            }
+        }
+        sp->transparency = 1.0f;
+        sp->setTransparency = 1.0f;
+        sp->cloak = 1.0f;
+        sp->dispSW = 1;
+        remoteCmd = 0;
+        remoteFlag = 0;
+        break;
+    }
+    return 0;
 }
 #endif
 
