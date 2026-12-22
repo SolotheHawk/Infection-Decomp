@@ -9,15 +9,16 @@
 # heap held there: left over from the functions compiled before it. Source that changes no instruction of its
 # own (PI or fPI, a literal or PI / 4, the function compiled just before) moves that leftover.
 #
-# This runs the compiler under gdb, writes the byte of each float constant of SYMBOL, and compares the result
-# with retail. The constants are numbered from 0 in the order the cost pass visits them.
+# The constants, numbered from 0 in the order the cost pass visits them, and what the byte held come from one run
+# of the unpatched compiler under gdb. Each set tried is then a compile with a patched compiler whose table holds
+# that one row (tools/src/mwpatch.c, as the build's), compared with retail.
 #   uninit UNIT SYMBOL         search for the set of constants that, flagged, makes the body match
 #   uninit UNIT SYMBOL SET     flag exactly SET (comma-separated numbers; - for none) and check
 #   uninit -l UNIT SYMBOL      list the constants, their values and what the byte holds in an unpatched build
 # Options: -w writes a set that matches into the unit's table, config/uninit/<unit>.tsv (the patched compiler's
 # input, tools/src/mwpatch.c), replacing the function's row; -j N runs N compiles at once (default: half the CPUs).
 # Needs gdb with hardware breakpoints. Work files: build/uninit/SYMBOL/.
-import concurrent.futures, difflib, itertools, os, re, struct, subprocess, sys, threading
+import concurrent.futures, difflib, itertools, os, re, shutil, struct, subprocess, sys, threading
 
 EARLY_RETURN = 0x4b94f8     # the cost pass's return for such a constant; ebx = the node
 FUNC_NAME = 0x435feb        # code generation of one function; eax = its mangled name
@@ -143,6 +144,30 @@ def main(argv):
             sys.exit('uninit: compile failed\n' + p.stdout + p.stderr)
         return log
 
+    mask = ['-m', helper_regs] if helper_regs else []
+
+    def build_set(state):
+        """the same with the patched compiler, its table holding this set alone: about four times as fast"""
+        obj, _, _ = files()
+        base = os.path.dirname(obj)
+        dll = base + '/LMGR326B.dll'
+        if not os.path.exists(dll):
+            shutil.copy('compilers/mwcps2-3.0.1-020123/LMGR326B.dll', dll)
+        flagged = ','.join(str(n) for n, i in enumerate(ids) if state[i])
+        with open(base + '/set.tsv', 'w') as f:
+            f.write('%s\t%s\n' % (sym, flagged) if flagged else '# none\n')
+        subprocess.run(['tools/build/mwpatch', *mask, 'compilers/mwcps2-3.0.1-020123/mwccps2.exe', base + '/cc.exe',
+                        base + '/set.tsv'], stdout=subprocess.DEVNULL, check=True)
+        if os.path.exists(obj):
+            os.remove(obj)
+        ours = list(command)
+        ours[1] = base + '/cc.exe'
+        ours[ours.index('-o') + 1] = obj
+        p = subprocess.run(ours, env=dict(os.environ, MWCIncludes='include'), stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True)
+        if not os.path.exists(obj):
+            sys.exit('uninit: compile failed\n' + p.stdout + p.stderr)
+
     def fcheck(*opts):
         obj = files()[0]
         p = subprocess.run(['tools/build/fcheck', *opts, '-u', unit, '-s', sym, obj], capture_output=True, text=True)
@@ -200,11 +225,11 @@ def main(argv):
         return {i: int(n in numbers) for n, i in enumerate(ids)}
 
     def measure(state):
-        build(state)
+        build_set(state)
         return score()
 
     def report(state):
-        build(state)
+        build_set(state)
         flagged = ','.join(str(n) for n, i in enumerate(ids) if state[i]) or '-'
         result = fcheck()[0]
         print('  flagged %s: %s' % (flagged, result))

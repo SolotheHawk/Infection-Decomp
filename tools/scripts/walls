@@ -8,6 +8,7 @@ source "$(dirname "$0")/common.sh"
 units=("$@")
 [ ${#units[@]} -gt 0 ] || mapfile -t units < <(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.CPP' --include='*.c' . | sed 's|^\./||' | sort)
 out=build/walls.tsv; : > "$out"
+JOBDIR=$(mktemp -d); trap 'rm -rf "$JOBDIR"' EXIT
 for u in "${units[@]}"; do
   o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}
   make -s tools "$o" >/dev/null 2>&1 || { printf '%s\t-\t-\tparked build fails\t\n' "$u" >> "$out"; continue; }
@@ -17,25 +18,34 @@ for u in "${units[@]}"; do
   # a body that still holds scaffold's `// TODO` is unwritten too, however much the members' own constructors
   # and destructors compile to
   todo=$(awk '/^#ifdef NON_MATCHING \/\/ /{ s = $5; sub(/:$/, "", s) } /^#endif/{ s = "" } s != "" && /^[ \t]*\/\/ TODO[ \t]*$/{ print s }' "src/$u")
+  # one line per parked function, classed below; the reason goes last, as it is free text
   grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | while read -r _ _ _ _ sym why; do
     sym=${sym%:}
-    w=$(echo "$fc" | awk -v s="$sym" '$2 == s { if ($1 == "MATCH") print "exact"; else { for (i = 3; i <= NF; i++) if ($(i+1) == "of") { print $i "/" $(i+2); break } } }')
-    [ -n "$w" ] || w="not compiled"
-    d=${w%/*}; t=${w#*/}
+    w=$(awk -v s="$sym" '$2 == s { if ($1 == "MATCH") print "exact"; else { for (i = 3; i <= NF; i++) if ($(i+1) == "of") { print $i "/" $(i+2); break } } }' <<< "$fc")
+    cls=
     if [ "$w" = exact ]; then cls="byte-exact"
-    elif [ "$(echo "$sz" | awk -F'\t' -v s="$sym" '$1 == s { print $2; exit }')" = 8 ] || grep -qxF "$sym" <<< "$todo"; then
-      cls="unwritten (empty body)"
-    else cls=$(STALL_OFF=1 tools/scripts/diff -n -c 0 "$u" "$sym" 2>/dev/null | sed -n 's/^class: //p' | sed 's/ (.*//'); fi
-    # the note: a written body needs a reason; a word count it quotes ("N words", "N of M words") must be today's
-    note=ok
-    if [ "$w" = "not compiled" ]; then note="wrong signature: symbol not produced"
-    elif [[ $cls != unwritten* && $cls != byte-exact ]]; then
-      if [ -z "$why" ]; then note="no reason"
-      elif [[ $why =~ ([0-9]+)(\ of\ [0-9]+)?\ words ]] && [ "${BASH_REMATCH[1]}" != "$d" ]; then note="stale: says ${BASH_REMATCH[1]}"; fi
-    fi
-    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "$w" "${cls:-?}" "$why" "$note" >> "$out"
-  done
+    elif [ "$(awk -F'\t' -v s="$sym" '$1 == s { print $2; exit }' <<< "$sz")" = 8 ] || grep -qxF "$sym" <<< "$todo"; then
+      cls="unwritten (empty body)"; fi
+    printf '%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "${w:-not compiled}" "${cls:--}" "$why"
+  done >> "$JOBDIR/jobs"
 done
+# diff's class for the written ones, which is where the time goes: side by side, on half the CPUs (lanes build
+# beside this), each result to its own file so the order stays the source's
+one() {
+  local u sym w cls why note=ok
+  IFS=$'\t' read -r u sym w cls why < <(sed -n "$1p" "$JOBDIR/jobs")
+  if [ "$cls" = - ]; then
+    cls=$(STALL_OFF=1 tools/scripts/diff -n -c 0 "$u" "$sym" 2>/dev/null | sed -n 's/^class: //p' | sed 's/ (.*//'); fi
+  # the note: a written body needs a reason; a word count it quotes ("N words", "N of M words") must be today's
+  if [ "$w" = "not compiled" ]; then note="wrong signature: symbol not produced"
+  elif [[ $cls != unwritten* && $cls != byte-exact ]]; then
+    if [ -z "$why" ]; then note="no reason"
+    elif [[ $why =~ ([0-9]+)(\ of\ [0-9]+)?\ words ]] && [ "${BASH_REMATCH[1]}" != "${w%/*}" ]; then note="stale: says ${BASH_REMATCH[1]}"; fi
+  fi
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "$w" "${cls:-?}" "$why" "$note" > "$JOBDIR/$(printf %06d "$1")"
+}
+export -f one; export JOBDIR
+[ -s "$JOBDIR/jobs" ] && seq "$(grep -c '' "$JOBDIR/jobs")" | xargs -P $(( ($(nproc) + 1) / 2 )) -I{} bash -c 'one {}' && cat "$JOBDIR"/[0-9]* >> "$out"
 awk -F'\t' '{ c[$4] = c[$4] sprintf("  %-28s %-48s %-9s %s\n", $1, $2, $3, substr($5, 1, 70)); n[$4]++ }
   END { for (k in c) { printf "%s  (%d)\n%s", k, n[k], c[k] } }' "$out"
 echo "walls: $(grep -c . "$out") parked functions ($out)"

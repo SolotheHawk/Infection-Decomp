@@ -32,7 +32,7 @@ cand=""
 for u in $(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.CPP' --include='*.c' . | sed 's|^\./||' | sort); do
   o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}
   make -s "$o" >/dev/null 2>&1 || { pfail="$pfail $u"; continue; }
-  parked=$(grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | grep -v MATCH-PENDING |
+  parked=$(grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | grep -vE 'MATCH-PENDING|matches only beside the parked bodies' |
            grep -oE '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' | awk '{print $NF}' | sort)
   hit=$(comm -12 <(echo "$parked") <(tools/build/fcheck -u "$u" "$o" | awk '/^MATCH/{print $2}' | sort))
   [ -n "$hit" ] && cand="$cand  $u: $(echo $hit)"$'\n'

@@ -1,22 +1,26 @@
 /*
  * stall -- the stall limit on a function's diff rounds
  *
- *   stall record SYMBOL WORDS HASH   one compile of SYMBOL: WORDS differing words, HASH of its compiled code
+ *   stall record SYMBOL WORDS HASH [BODY]   one compile of SYMBOL: WORDS differing words, HASH of its compiled
+ *                                    code, BODY a hash of its source
  *   stall check SYMBOL               exit 3 when SYMBOL is stalled
- *   stall lead SYMBOL REASON...      a new lead: reopen a stalled SYMBOL, the reason logged
+ *   stall best SYMBOL                the fewest words it reached (nothing if it isn't tracked)
+ *   stall lead SYMBOL REASON...      a new lead: reopen a stalled SYMBOL, the reason logged; once per function
+ *   stall reopen SYMBOL REASON...    the orchestrator's: reopen it again, logged as such
  *   stall clear SYMBOL               SYMBOL matches: forget it
  *   stall list                       every tracked function
  *
  * A round counts only when the compiled code changed (HASH differs from the last round), so re-running a diff
- * on the same body costs nothing. A round that lowers the word count resets the count; any other changed round
+ * on the same body costs nothing. With BODY given (a `match` of the whole unit) the function's own source must
+ * have changed too: another function's or a header's edit that moves its code is not its round. A round that lowers the word count resets the count; any other changed round
  * adds one. After the limit's number of such rounds in a row (STALL_LIMIT in the environment, else
  * build/stall.limit, which `lane start --stall N` writes, else 6) the function is stalled: `diff` stops showing it
  * and `match` marks it, until a new lead is logged with `stall lead`. The worker then parks the function with
  * its measured note and moves on.
  *
- * State: build/stall.tsv (symbol, best, rounds since best, last hash, leads used), per checkout; leads are
+ * State: build/stall.tsv (symbol, best, rounds since best, last hash, leads used, last body), per checkout; leads are
  * appended to build/stall-leads.tsv (symbol, words, reason) for the lane's report.
- * Exit: 0 normal, 3 stalled, 2 usage.
+ * Exit: 0 normal, 3 stalled (or a lead refused), 2 usage.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,7 +34,7 @@ typedef struct
 {
     char sym[512];
     int best, rounds, leads;
-    char hash[80];
+    char hash[80], body[80];
 } Row;
 
 static Row *g_rows;
@@ -49,7 +53,7 @@ static void Load( void )
     {
         Row r;
         memset( &r, 0, sizeof r );
-        if ( sscanf( line, "%511s\t%d\t%d\t%79s\t%d", r.sym, &r.best, &r.rounds, r.hash, &r.leads ) < 4 )
+        if ( sscanf( line, "%511s\t%d\t%d\t%79s\t%d\t%79s", r.sym, &r.best, &r.rounds, r.hash, &r.leads, r.body ) < 4 )
         {
             continue;
         }
@@ -77,8 +81,8 @@ static void Save( void )
     {
         if ( g_rows[i].sym[0] )
         {
-            fprintf( f, "%s\t%d\t%d\t%s\t%d\n", g_rows[i].sym, g_rows[i].best, g_rows[i].rounds, g_rows[i].hash,
-                     g_rows[i].leads );
+            fprintf( f, "%s\t%d\t%d\t%s\t%d\t%s\n", g_rows[i].sym, g_rows[i].best, g_rows[i].rounds, g_rows[i].hash,
+                     g_rows[i].leads, g_rows[i].body[0] ? g_rows[i].body : "-" );
         }
     }
     fclose( f );
@@ -141,9 +145,14 @@ static int Limit( void )
 static void Stalled( const Row *r )
 {
     printf( "STALL: %s has had %d changed rounds without going below %d words (limit %d).\n"
-            "Park it with its measured note and move on. Only a NEW lead (a helper, type or header found elsewhere)\n"
-            "reopens it: tools/build/stall lead %s \"<the lead>\"\n",
-            r->sym, r->rounds, r->best, Limit(), r->sym );
+            "Park it with its measured note and move on.\n", r->sym, r->rounds, r->best, Limit() );
+    if ( r->leads )
+    {
+        printf( "It was already reopened once: a further lead goes into the lane's report, for the orchestrator.\n" );
+        return;
+    }
+    printf( "Only a NEW lead (a helper, type, header or debug-info fact found outside its own trial and error; never\n"
+            "another spelling) reopens it, once: tools/build/stall lead %s \"<the lead>\"\n", r->sym );
 }
 
 int main( int argc, char **argv )
@@ -164,10 +173,11 @@ int main( int argc, char **argv )
     }
     if ( argc < 3 )
     {
-        fprintf( stderr, "usage: stall record SYMBOL WORDS HASH | check SYMBOL | lead SYMBOL REASON | clear SYMBOL | list\n" );
+        fprintf( stderr, "usage: stall record SYMBOL WORDS HASH [BODY] | check SYMBOL | best SYMBOL | lead SYMBOL REASON | "
+                         "reopen SYMBOL REASON | clear SYMBOL | list\n" );
         return 2;
     }
-    if ( !strcmp( cmd, "record" ) && argc == 5 )
+    if ( !strcmp( cmd, "record" ) && ( argc == 5 || argc == 6 ) )
     {
         int words = atoi( argv[3] );
         if ( words == 0 )
@@ -187,11 +197,15 @@ int main( int argc, char **argv )
                 r->best = words;
                 r->rounds = 0;
             }
-            else if ( r->rounds < Limit() )
+            else if ( r->rounds < Limit() && ( argc == 5 || strcmp( r->body, argv[5] ) ) )
             {
                 r->rounds++;
             }
             snprintf( r->hash, sizeof r->hash, "%s", argv[4] );
+            if ( argc == 6 )
+            {
+                snprintf( r->body, sizeof r->body, "%s", argv[5] );
+            }
             Save();
         }
         return r->rounds >= Limit() ? 3 : 0;
@@ -206,6 +220,14 @@ int main( int argc, char **argv )
         }
         return 0;
     }
+    if ( !strcmp( cmd, "best" ) )
+    {
+        if ( ( r = Find( argv[2], 0 ) ) )
+        {
+            printf( "%d\n", r->best );
+        }
+        return 0;
+    }
     if ( !strcmp( cmd, "clear" ) )
     {
         if ( ( r = Find( argv[2], 0 ) ) )
@@ -215,8 +237,9 @@ int main( int argc, char **argv )
         }
         return 0;
     }
-    if ( !strcmp( cmd, "lead" ) && argc >= 4 )
+    if ( ( !strcmp( cmd, "lead" ) || !strcmp( cmd, "reopen" ) ) && argc >= 4 )
     {
+        int again = !strcmp( cmd, "reopen" );
         FILE *f;
         int i;
         r = Find( argv[2], 0 );
@@ -225,12 +248,17 @@ int main( int argc, char **argv )
             printf( "%s is not stalled: no lead needed\n", argv[2] );
             return 0;
         }
+        if ( r->leads && !again )
+        {
+            printf( "%s was already reopened once: park it, and put the lead in the lane's report.\n", r->sym );
+            return 3;
+        }
         r->rounds = 0;
         r->leads++;
         Save();
         if ( ( f = fopen( LEADS, "a" ) ) )
         {
-            fprintf( f, "%s\t%d\t", r->sym, r->best );
+            fprintf( f, "%s\t%d\t%s", r->sym, r->best, again ? "(orchestrator) " : "" );
             for ( i = 3; i < argc; i++ )
             {
                 fprintf( f, "%s%s", i > 3 ? " " : "", argv[i] );
@@ -241,6 +269,7 @@ int main( int argc, char **argv )
         printf( "%s reopened for %d more rounds (lead logged in " LEADS ")\n", r->sym, Limit() );
         return 0;
     }
-    fprintf( stderr, "usage: stall record SYMBOL WORDS HASH | check SYMBOL | lead SYMBOL REASON | clear SYMBOL | list\n" );
+    fprintf( stderr, "usage: stall record SYMBOL WORDS HASH [BODY] | check SYMBOL | best SYMBOL | lead SYMBOL REASON | "
+                         "reopen SYMBOL REASON | clear SYMBOL | list\n" );
     return 2;
 }

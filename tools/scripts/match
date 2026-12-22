@@ -13,11 +13,18 @@ o=$(obj_of "$u"); o=${o/build\/obj\//build/$dir/}
 make -s tools "$o" || exit 2
 F=$(mktemp); trap 'rm -f "$F"' EXIT
 tools/build/fcheck -u "$u" "$@" "$o" > "$F"; st=$?
-# the stall limit (tools/src/stall.c): each differing function's round is recorded; a stalled one is marked
+# the stall limit (tools/src/stall.c): each differing function's round is recorded, and a stalled one's current
+# count (and -v's word table) withheld: only its best shows, unless this compile beat it. Without -s a function
+# whose own source didn't change since its last round isn't charged one
+case " $* " in *" -s "*) whole=;; *) whole=1;; esac
+hide=
 while IFS= read -r l; do
   set -- $l
+  case "$1" in DIFF|MATCH|SKIP) hide=;; [0-9]*) [[ $l == ' '* ]] || hide=;; esac
+  [ -n "$hide" ] && continue
   case "$1" in
-    DIFF) stall_record "$o" "$2" "$3" > /dev/null || l="$l  STALL: park it (tools/build/stall list)";;
+    DIFF) stall_record "$o" "$2" "$3" ${whole:+"$(body_hash "$u" "$2")"} > /dev/null ||
+            { l="STALL $2  best $(tools/build/stall best "$2") words; park it with its measured note (its count now: walls $u)"; hide=1; };;
     MATCH) [ -f build/stall.tsv ] && grep -q "^$2	" build/stall.tsv && tools/build/stall clear "$2";;
   esac
   printf '%s\n' "$l"
