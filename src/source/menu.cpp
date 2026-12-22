@@ -6,6 +6,7 @@
 #include <math.h>
 #include "source/mother.h"
 #include "system/syshelper.h"
+#include "source/useitem.h"
 #include "source/uprollstr.h"
 #include "source/stream.h"
 #include "system/libccs2.h"
@@ -41,6 +42,7 @@
 #include "source/gamectrl.h"
 #include "source/menumsg.h"
 #include "system/syshelper.h"
+#include "source/useitem.h"
 #include "source/uprollstr.h"
 #include "source/stream.h"
 #include "system/libccs2.h"
@@ -91,6 +93,7 @@ static ccMenuList menuList[89];
 
 static char **ccCheckMenuFaceName( int num );
 static void ccThStrParty( ccTscb *tscb );
+static void ccThEquipMenu( ccTscb *tscb );
 static void ccThControllerMenu( ccTscb *tscb );
 
 // invented name: the message's text fades in again (retail loads ccMsg before
@@ -2046,20 +2049,168 @@ void ccMenuCtrl::SetPlItemList( int ca, ccItemList *itlist, int flag )
 ccMenuCtrl::AddSpcItem
 ================
 */
-#ifdef NON_MATCHING // 00527950 AddSpcItem__10ccMenuCtrlFP6ccChariiii
 int ccMenuCtrl::AddSpcItem( ccChar *spc, int ca, int id, int num, int tf )
 {
-    ccEquipment *eq;                         // a0
-    int elv;                                 // s5
-    int numo;                                // a0
-    int ido;                                 // s6
-    int cao;                                 // s7
-    int i;                                   // s4
-    int sid;                                 // fp
-    int ret;                                 // sp+160
-    // TODO
+    ccEquipment *eq;
+    int elv;
+    int numo;
+    int cao;
+    int ido;
+    int i;
+    int sid;
+    int ret;
+
+    ret = 0;
+    sid = spc->base->id;
+    if ( ca == 12 )
+    {
+        for ( i = 0; i < num; i++ )
+        {
+            ccUseItemRequest( spc, spc, ( ca << 16 ) | ( id & 0xffff ), 0 );
+        }
+        return 2;
+    }
+    ido = cao = -1;
+    numo = 1;
+    if ( ca < 10 )
+    {
+        elv = -1;
+        if ( ca < 6 )
+        {
+            switch ( ( (ccSpcParam *)spc->personality )->job )
+            {
+            case 0:
+                if ( ca == 0 )
+                {
+                    elv = 0;
+                }
+                break;
+            case 1:
+                if ( ca == 1 )
+                {
+                    elv = 0;
+                }
+                break;
+            case 2:
+                if ( ca == 2 )
+                {
+                    elv = 0;
+                }
+                break;
+            case 3:
+                if ( ca == 3 )
+                {
+                    elv = 0;
+                }
+                break;
+            case 4:
+                if ( ca == 4 )
+                {
+                    elv = 0;
+                }
+                break;
+            case 5:
+                if ( ca == 5 )
+                {
+                    elv = 0;
+                }
+                break;
+            }
+        }
+        else
+        {
+            switch ( ( (ccSpcParam *)spc->personality )->job )
+            {
+            case 0:
+                elv = 2;
+                break;
+            case 1:
+            case 2:
+            case 3:
+                elv = 3;
+                break;
+            case 4:
+                elv = 2;
+                break;
+            case 5:
+                elv = numo;
+                break;
+            }
+        }
+        if ( elv >= ccGetEquipParam( ca, id )->level )
+        {
+            eq = &( (ccSpcParam *)spc->personality )->equipment;
+            switch ( ca )
+            {
+            case 6:
+                ido = eq->head;
+                break;
+            case 7:
+                ido = eq->body;
+                break;
+            case 8:
+                ido = eq->arm;
+                break;
+            case 9:
+                ido = eq->leg;
+                break;
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+                ido = eq->weapon;
+                break;
+            }
+            cao = ca;
+            elv = ccGetItemPrice( ca, id );
+            if ( ccGetItemPrice( ca, ido ) < elv )
+            {
+                ret = 1;
+                saveData->ChangeEquipment( sid, ca, id );
+                spc->CalcReal( 1 );
+                if ( tf )
+                {
+                    tscb = ccStartThread( (void (*)( void * ))ccThEquipMenu,
+                                          34, 2048 );
+                    tscb->SetParam( 0, 1 );
+                    tscb->SetParam( 1, ca );
+                    tscb->SetParam( 2, ccSpcManager.CheckSpc( sid ) );
+                    tscb->SetParam( 3, id );
+                    if ( tscb )
+                    {
+                        while ( tscb->GetParam( 0 ) )
+                        {
+                            Disp();
+                            ccBreathThread( 1 );
+                        }
+                        ccDeleteThread( tscb );
+                    }
+                }
+                num--;
+                if ( num <= 0 )
+                {
+                    ca = -1;
+                    id = -1;
+                }
+            }
+            else
+            {
+                ido = cao = -1;
+            }
+        }
+    }
+    if ( ca >= 0 && id >= 0 )
+    {
+        AddSpcItemSub( spc, ca, id, num );
+    }
+    if ( cao >= 0 && ido >= 0 )
+    {
+        AddSpcItemSub( spc, cao, ido, numo );
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
