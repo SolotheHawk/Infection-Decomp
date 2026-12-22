@@ -6883,7 +6883,10 @@ int ccAI::ReadSysMsg2()
     while ( sysMsg.msgNum )
     {
         m = &sysMsg.msgBuff[sysMsg.msgTop];
-        of = sysMsg.id;
+        if ( m->sender == sysMsg.id )
+        {
+            of = 1;
+        }
         sp = ccAISysMsgCheckEntryChar( m->sender );
         sysMsg.msgNum--;
         if ( sysMsg.msgTop == sysMsg.msgTail )
