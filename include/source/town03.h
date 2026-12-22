@@ -45,6 +45,7 @@ class AIRSHIP
 public:
     AIRSHIP( ccStream *ccs );
     void Move();
+    ~AIRSHIP() { delete ship[0]; }
 
     unsigned char isMove;                        // 0x00
     int turn;                                    // 0x04
