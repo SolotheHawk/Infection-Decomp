@@ -520,6 +520,7 @@ void Acces_control::SetLength()
     float x;
     float Temp;
     float T;
+    float h;
 
     T = (float)( WallNumber << 4 );
     Temp = scrsize.hi * ( (float)( Numremit << 4 ) / T );
@@ -531,7 +532,8 @@ void Acces_control::SetLength()
     SetSpriteSrcSize( scrmask, 7, 7 );
     SetSpriteDrawSize( scrmask, scrsize.wid, Temp );
     x = laysize.wid - scrsize.wid;
-    moveY = ( scrsize.hi - Temp ) / (float)( WallNumber - Numremit );
+    h = (float)( WallNumber - Numremit );
+    moveY = ( scrsize.hi - Temp ) / h;
     Len = scrsize.hi - Temp;
     if ( MinMax == WallNumber - Numremit )
     {
