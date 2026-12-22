@@ -6,6 +6,7 @@
 #include "source/mother.h"
 #include "source/sndlib.h"
 #include "system/syslayer.h"
+#include "system/sysview.h"
 #include "system/system.h"
 #include "system/sysmem.h"
 
@@ -372,7 +373,7 @@ void ccMenuWindow::DispSquare( int w, int h, char *str )
     DispLine( 2, 0, bc );
     if ( str )
     {
-        SetSpritePos( this, x, y );
+        SetPos( x, y );
         DispLine( 0, w, str );
     }
 }
@@ -400,7 +401,7 @@ void ccMenuWindow::DispSquareName( int w, int h )
     char bc[5] = { 4, 7, 0, 5, -1 };
     bc[2] = w;
     DispLine( 2, 0, bc );
-    SetSpritePos( this, x, y );
+    SetPos( x, y );
     // line type 5 takes the width where the others take the string
     DispLine( 5, 0, (char *)w );
 }
@@ -441,7 +442,7 @@ void ccMenuWindow::DispSquareW2( int w0, int w1, int h, char *str )
     x = dx;
     y = dy;
     DispSquare( w0 + w1 + 1, h, str );
-    SetSpritePos( this, x, y );
+    SetPos( x, y );
     char uc[6] = { 0, 0, 10, 0, 0, -1 };
     uc[1] = w0 + 1;
     uc[4] = w1 + 1;
@@ -474,7 +475,7 @@ void ccMenuWindow::DispSquareSB( int w, int h, int n0, int n1, int, char *str )
     x = dx;
     y = dy;
     DispSquare( w + 1, h, str );
-    SetSpritePos( this, x, y );
+    SetPos( x, y );
     DispScrollBar( w + 1, h, n0, n1 );
 }
 #endif
@@ -484,15 +485,59 @@ void ccMenuWindow::DispSquareSB( int w, int h, int n0, int n1, int, char *str )
 ccMenuWindow::DispScrollBar
 ================
 */
-#ifdef NON_MATCHING // 001b94d0 DispScrollBar__12ccMenuWindowFiiii
 void ccMenuWindow::DispScrollBar( int w, int h, int n, int m )
 {
-    float len;                               // $f22
-    float y;                                 // $f21
-    float x;                                 // $f20
-    // TODO
+    float x;
+    float y;
+    float len;
+
+    x = dx + ( w + 1 ) * su;
+    y = dy;
+    SetSpriteSrcSize( this, 8, 16 );
+    SetSpriteSource( this, 210, 0, 3 );
+    len = ( h - 1 ) * 20;
+    if ( len < 0.0f )
+    {
+        len = 0.0f;
+    }
+    SetDrawSize( 8.0f, 12.0f );
+    SetPos( x, y + 8.0f );
+    MakePacket( 3, 1 );
+    SetDrawSize( 8.0f, len );
+    SetPos( x, y + 20.0f );
+    MakePacket( 4, 1 );
+    SetDrawSize( 8.0f, 12.0f );
+    SetPos( x, y + 20.0f + len );
+    MakePacket( 5, 1 );
+    if ( h >= m )
+    {
+        SetDrawSize( 8.0f, 12.0f );
+        SetPos( x, y + 8.0f );
+        MakePacket( 0, 1 );
+        SetDrawSize( 8.0f, len + 0.5f );
+        SetPos( x, y + 20.0f );
+        MakePacket( 1, 1 );
+        SetDrawSize( 8.0f, 12.0f );
+        SetPos( x, y + 20.0f + len );
+        MakePacket( 2, 1 );
+    }
+    else
+    {
+        y += n * len / m;
+        len = h * len / m;
+        SetDrawSize( 8.0f, 12.0f );
+        SetPos( x, y + 8.0f );
+        MakePacket( 0, 1 );
+        SetDrawSize( 8.0f, len + 0.5f );
+        dx = x;
+        y = 20.0f + y;
+        dy = y;
+        MakePacket( 1, 1 );
+        SetDrawSize( 8.0f, 12.0f );
+        SetPos( x, y + len );
+        MakePacket( 2, 1 );
+    }
 }
-#endif
 
 /*
 ================
@@ -508,20 +553,20 @@ void ccMenuWindow::DispSlideBar( int w, int now, int m )
     x = dx;
     y = dy;
     SetType( 1 );
-    SetSpriteDrawSizeInt( this, su, sv );
+    SetDrawSizeInt( su, sv );
     MakePacket( 11, 1 );
-    SetSpriteDrawSizeInt( this, su * w, sv );
+    SetDrawSizeInt( su * w, sv );
     MakePacket( 12, 1 );
-    SetSpriteDrawSizeInt( this, su, sv );
+    SetDrawSizeInt( su, sv );
     MakePacket( 13, 1 );
     x += 6.0f;
-    SetSpritePos( this, x - 5.0f + ( now * ( su * w + 18 ) ) / m, y + 6.0f );
+    SetPos( x - 5.0f + ( now * ( su * w + 18 ) ) / m, y + 6.0f );
     MakePacket( 29, 1 );
     SetSpriteColor( this, 22 );
     SetSpriteTexel( this, 84, 128 );
-    SetSpriteDrawSize( this, ( now * ( su * w + 18 ) ) / m, 8.0f );
+    SetDrawSize( ( now * ( su * w + 18 ) ) / m, 8.0f );
     SetSpriteSrcSize( this, 8, 8 );
-    SetSpritePos( this, x, y + 4.0f );
+    SetPos( x, y + 4.0f );
     MakePacket( 0, 1 );
     SetSpriteColor( this, 7 );
     SetType( 1 );
@@ -533,7 +578,6 @@ void ccMenuWindow::DispSlideBar( int w, int now, int m )
 ccMenuWindow::DispLineH
 ================
 */
-#ifdef NON_MATCHING // 001b9a80 DispLineH__12ccMenuWindowFi
 void ccMenuWindow::DispLineH( int h )
 {
     float x;
@@ -544,25 +588,23 @@ void ccMenuWindow::DispLineH( int h )
     y = dy;
     SetType( 1 );
     len = 14.0f * h;
-    SetSpriteDrawSize( this, 14.0f, 16.0f );
-    SetSpritePos( this, x, y );
+    SetDrawSize( 14.0f, 16.0f );
+    SetPos( x, y );
     MakePacket( 19, 1 );
-    SetSpriteDrawSize( this, len, 16.0f );
-    x += 14.0f;
-    SetSpritePos( this, x, y );
+    SetDrawSize( len, 16.0f );
+    x = 14.0f + x;
+    SetPos( x, y );
     MakePacket( 21, 1 );
-    SetSpriteDrawSize( this, 14.0f, 16.0f );
-    SetSpritePos( this, x + len, y );
+    SetDrawSize( 14.0f, 16.0f );
+    SetPos( x + len, y );
     MakePacket( 20, 1 );
 }
-#endif
 
 /*
 ================
 ccMenuWindow::DispLineV
 ================
 */
-#ifdef NON_MATCHING // 001b9b90 DispLineV__12ccMenuWindowFi
 void ccMenuWindow::DispLineV( int v )
 {
     float x;
@@ -573,18 +615,18 @@ void ccMenuWindow::DispLineV( int v )
     y = dy;
     SetType( 1 );
     len = v * 20;
-    SetSpriteDrawSize( this, 14.0f, 16.0f );
-    SetSpritePos( this, x, y );
+    SetDrawSize( 14.0f, 16.0f );
+    SetPos( x, y );
     MakePacket( 10, 1 );
-    SetSpriteDrawSize( this, 14.0f, len );
-    y += 16.0f;
-    SetSpritePos( this, x, y );
+    SetDrawSize( 14.0f, len );
+    dx = x;
+    y = 16.0f + y;
+    dy = y;
     MakePacket( 22, 1 );
-    SetSpriteDrawSize( this, 14.0f, 16.0f );
-    SetSpritePos( this, x, y + len );
+    SetDrawSize( 14.0f, 16.0f );
+    SetPos( x, y + len );
     MakePacket( 18, 1 );
 }
-#endif
 
 /*
 ================
@@ -609,17 +651,80 @@ void ccMenuWindow::DispButton( int bn )
 ccMenuWindow::DispTarget
 ================
 */
-#ifdef NON_MATCHING // 001ba660 DispTarget__12ccMenuWindowFii
 void ccMenuWindow::DispTarget( int sn, int df )
 {
-    float ssx;                               // $f21
-    float y;                                 // $f21
-    float x;                                 // $f20
-    // float ssx;                               // $f21 (listed again: an inner block's local of the same name)
-    float mx;                                // $f20
-    // TODO
+    float x;
+    float y;
+    float ssx;
+    float mx;
+
+    if ( df == 0 )
+    {
+        SetSource( 0, 96, 6 );
+        SetSrcSize( 16, 24 );
+        SetDrawSize( 16.0f, 24.0f );
+        MakePacket( 0, 1 );
+        mx = 130.0f;
+        if ( sn )
+        {
+            SetDrawSize( 16.0f, 24.0f );
+            MakePacket( 3, 1 );
+            ssx = 8.0f * ( sn - 1 ) - 10.0f;
+            if ( ssx > 0.0f )
+            {
+                SetDrawSize( ssx, 24.0f );
+                MakePacket( 4, 1 );
+            }
+            SetDrawSize( 16.0f, 24.0f );
+            MakePacket( 5, 1 );
+            mx -= ssx + 32.0f;
+        }
+        if ( mx > 0.0f )
+        {
+            SetDrawSize( mx, 24.0f );
+            MakePacket( 1, 1 );
+        }
+        SetDrawSize( 16.0f, 24.0f );
+        MakePacket( 2, 1 );
+    }
+    else
+    {
+        x = dx;
+        y = dy;
+        SetSource( 64, 192, 2 );
+        SetSrcSize( 90, 44 );
+        SetDrawSize( 90.0f, 44.0f );
+        SetPos( x, y + 44.0f );
+        MakePacket( 1, 1 );
+        SetPos( x, y );
+        MakePacket( 0, 1 );
+        SetSource( 0, 96, 6 );
+        SetSrcSize( 16, 24 );
+        SetPos( x + 90.0f - 40.0f, y );
+        mx = 100.0f;
+        if ( sn )
+        {
+            ssx = 8.0f * ( sn - 1 ) - 4.0f;
+            if ( ssx > 0.0f )
+            {
+                SetDrawSize( ssx, 24.0f );
+                MakePacket( 4, 1 );
+                mx -= ssx;
+            }
+        }
+        SetDrawSize( 16.0f, 24.0f );
+        MakePacket( 5, 1 );
+        if ( mx > 0.0f )
+        {
+            SetDrawSize( mx, 24.0f );
+            MakePacket( 1, 1 );
+        }
+        SetSource( 40, 96, 1 );
+        SetSrcSize( 8, 24 );
+        SetDrawSize( 8.0f, 24.0f );
+        MakePacket( 0, 1 );
+    }
 }
-#endif
 
 /*
 ================
@@ -629,13 +734,89 @@ ccMenuWindow::DispPageCursol
 #ifdef NON_MATCHING // 001baa10 DispPageCursol__12ccMenuWindowFi
 void ccMenuWindow::DispPageCursol( int f )
 {
-    float y;                                 // $f23
-    float x;                                 // $f22
-    float yspd;                              // $f21
-    float xspd;                              // $f20
-    float cuy;                               // $f21
-    float cux;                               // $f20
-    // TODO
+    float x;
+    float y;
+    float yspd;
+    float xspd;
+    float cuy;
+    float cux;
+
+    SetType( 1 );
+    pageCursolAlpha += pageCursolAlphaCnt;
+    if ( pageCursolAlpha <= 0 )
+    {
+        if ( ccSys->GetFrameRate() == 2 )
+        {
+            pageCursolAlphaCnt = 16;
+        }
+        else
+        {
+            pageCursolAlphaCnt = 8;
+        }
+        pageCursolAlpha = 0;
+    }
+    else if ( pageCursolAlpha >= 128 )
+    {
+        if ( ccSys->GetFrameRate() == 2 )
+        {
+            pageCursolAlphaCnt = -8;
+        }
+        else
+        {
+            pageCursolAlphaCnt = -4;
+        }
+        pageCursolAlpha = 128;
+    }
+    if ( f == 0 )
+    {
+        xspd = 20.0f * pageCursolAlpha / 128.0f;
+        yspd = 6.0f * pageCursolAlpha / 128.0f;
+        SetType( 1 );
+        SetSpriteAlpha( this, pageCursolAlpha );
+        SetDrawSize( xspd, 20.0f );
+        SetPos( dx - xspd / 2.0f, dy + yspd );
+        MakePacket( 24, 1 );
+    }
+    else
+    {
+        SetType( 0 );
+        SetSpriteAlpha( this, pageCursolAlpha );
+        cux = 0.2f * pageCursolAlpha / 128.0f + 1.0;
+        cuy = 0.1f * pageCursolAlpha / 128.0f + 1.0;
+        x = dx;
+        y = dy;
+        SetPos( x, y );
+        SetSpriteCenter( this, -27.0f, -8.0f );
+        SetDrawSize( 9.0f, 16.0f );
+        ccScaleSprite( this, cux, cuy );
+        MakePacket( 26, 1 );
+        SetPos( x, y );
+        SetSpriteCenter( this, -18.0f, -8.0f );
+        SetDrawSize( 9.0f, 16.0f );
+        ccScaleSprite( this, cux, cuy );
+        MakePacket( 22, 1 );
+        SetPos( x, y );
+        SetSpriteCenter( this, -9.0f, -8.0f );
+        SetDrawSize( 9.0f, 16.0f );
+        ccScaleSprite( this, cux, cuy );
+        MakePacket( 0, 1 );
+        SetPos( x, y );
+        SetSpriteCenter( this, 0.0f, -8.0f );
+        SetDrawSize( 9.0f, 16.0f );
+        ccScaleSprite( this, cux, cuy );
+        MakePacket( 8, 1 );
+        SetPos( x, y );
+        SetSpriteCenter( this, 9.0f, -8.0f );
+        SetDrawSize( 9.0f, 16.0f );
+        ccScaleSprite( this, cux, cuy );
+        MakePacket( 19, 1 );
+        SetPos( x, y );
+        SetSpriteCenter( this, 18.0f, -8.0f );
+        SetDrawSize( 9.0f, 16.0f );
+        ccScaleSprite( this, cux, cuy );
+        MakePacket( 27, 1 );
+        SetSpriteCenter( this, 0.0f, 0.0f );
+    }
 }
 #endif
 

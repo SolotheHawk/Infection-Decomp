@@ -43,6 +43,22 @@ public:
         sx = w;
         sy = h;
     }
+    void SetDrawSize( float w, float h )
+    {
+        sx = w;
+        sy = h;
+    }
+    void SetSrcSize( int w, int h )
+    {
+        su = w;
+        sv = h;
+    }
+    void SetSource( int u, int v, int w )
+    {
+        wu = u * 16;
+        wv = v * 16;
+        wi = w;
+    }
     void SetPos( float x, float y )
     {
         dx = x;
