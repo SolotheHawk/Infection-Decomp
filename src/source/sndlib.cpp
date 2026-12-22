@@ -39,6 +39,89 @@ static VOICE_DATA *vdRequest;
 static int voiceFile;
 // the sound of the loop tobjSeLoopStart began
 static int looptest;
+// each party member's skill calls: the table and the file they are in
+static VOICE_DATA *voiceData[18] = {
+    voiceKiteTbl,
+    voiceMiaTbl,
+    voiceOrkaTbl,
+    voiceMerlawTbl,
+    voiceSunaTbl,
+    voiceUsagiTbl,
+    voiceValTbl,
+    voiceGettyouTbl,
+    voicePiroTbl,
+    voiceWaizTbl,
+    voiceElkuTbl,
+    voiceNatumeTbl,
+    voiceReichelTbl,
+    voiceGaruTbl,
+    voiceRyoukoTbl,
+    voiceBlackTbl,
+    voiceMistTbl,
+    voiceHerubaTbl,
+};
+static VOICE_DATA *voiceDataE[18] = {
+    voiceKiteTblE,
+    voiceMiaTblE,
+    voiceOrkaTblE,
+    voiceMerlawTblE,
+    voiceSunaTblE,
+    voiceUsagiTblE,
+    voiceValTblE,
+    voiceGettyouTblE,
+    voicePiroTblE,
+    voiceWaizTblE,
+    voiceElkuTblE,
+    voiceNatumeTblE,
+    voiceReichelTblE,
+    voiceGaruTblE,
+    voiceRyoukoTblE,
+    voiceBlackTblE,
+    voiceMistTblE,
+    voiceHerubaTblE,
+};
+static char *spcVoiceData[19] = {
+    "cdrom0:\\VOICE\\SPC00.BIN",
+    "cdrom0:\\VOICE\\SPC01.BIN",
+    "cdrom0:\\VOICE\\SPC02.BIN",
+    "cdrom0:\\VOICE\\SPC03.BIN",
+    "cdrom0:\\VOICE\\SPC04.BIN",
+    "cdrom0:\\VOICE\\SPC05.BIN",
+    "cdrom0:\\VOICE\\SPC06.BIN",
+    "cdrom0:\\VOICE\\SPC07.BIN",
+    "cdrom0:\\VOICE\\SPC08.BIN",
+    "cdrom0:\\VOICE\\SPC09.BIN",
+    "cdrom0:\\VOICE\\SPC10.BIN",
+    "cdrom0:\\VOICE\\SPC11.BIN",
+    "cdrom0:\\VOICE\\SPC12.BIN",
+    "cdrom0:\\VOICE\\SPC13.BIN",
+    "cdrom0:\\VOICE\\SPC14.BIN",
+    "cdrom0:\\VOICE\\SPC15.BIN",
+    "cdrom0:\\VOICE\\SPC16.BIN",
+    "cdrom0:\\VOICE\\SPC17.BIN",
+    0
+};
+static char *spcVoiceDataE[19] = {
+    "cdrom0:\\VOICE_E\\SPC00_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC01_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC02_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC03_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC04_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC05_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC06_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC07_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC08_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC09_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC10_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC11_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC12_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC13_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC14_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC15_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC16_E.BIN",
+    "cdrom0:\\VOICE_E\\SPC17_E.BIN",
+    0
+};
 // the volume of the sequence-less background stream: parameter and volumes
 // (left in the high half, right in the low)
 static int bgmParam[2][2] = {
@@ -1882,22 +1965,175 @@ int ccWordsPlay( int code, ccChar *cp )
     return 0;
 }
 
+// invented names: a queued skill call's speaker and skill (retail keeps both
+// across the string copy, and records no local for them)
+static inline int ccSelWordsChar( int n )
+{
+    return ccSnd->selWordsBuf[n].charType;
+}
+
+static inline int ccSelWordsSkill( int n )
+{
+    return ccSnd->selWordsBuf[n].skillID;
+}
+
 /*
 ================
 skillVoicePlay
 ================
 */
-#ifdef NON_MATCHING // 0017e350 skillVoicePlay__Fv
+#ifdef NON_MATCHING // 0017e350 skillVoicePlay__Fv OPEN: 5 of 204 words, register/schedule: the skill type flag takes a0 and a1 in each other's place and one addu has its operands swapped; MATCH-PENDING: census, chr and skill are recorded in ours and not in retail
 void skillVoicePlay()
 {
-    unsigned char skillType;                 // a1
-    int skillNum;                            // v1
-    VOICE_DATA *vdata;                       // s0
-    int selNum;                              // a3
-    char *openfile;                          // v0
-    int i;                                   // a2
-    int playFlag;                            // a1
-    // TODO
+    int playFlag;
+    int i;
+    char *openfile;
+    int selNum;
+    VOICE_DATA *vdata;
+    int skillNum;
+    unsigned char skillType;
+
+    playFlag = 0;
+    if ( !ccSnd->skillVoiceNum )
+    {
+        return;
+    }
+    for ( i = 0; i < 4; i++ )
+    {
+        if ( ccSnd->selWordsBuf[i].charType != -1 )
+        {
+            playFlag = 1;
+            selNum = i;
+            break;
+        }
+    }
+    if ( !playFlag )
+    {
+        return;
+    }
+    short chr = ccSelWordsChar( selNum );
+    short skill = ccSelWordsSkill( selNum );
+    if ( saveData->voice == 0 )
+    {
+        openfile = spcVoiceData[chr];
+    }
+    else
+    {
+        openfile = spcVoiceDataE[chr];
+    }
+    if ( !openfile )
+    {
+        return;
+    }
+    strcpy( vBank.fName, openfile );
+    if ( !saveData->voice )
+    {
+        vdata = voiceData[chr];
+    }
+    else
+    {
+        vdata = voiceDataE[chr];
+    }
+    skillType = ( ccGetSkillParam( skill )->type & 1 ) ? 0 : 1;
+    switch ( chr )
+    {
+    case 0:
+    case 7:
+    case 11:
+        if ( !skillType )
+        {
+            skillNum = skill - 6;
+        }
+        else
+        {
+            skillNum = skill - 123;
+        }
+        break;
+
+    case 1:
+    case 2:
+    case 3:
+    case 6:
+    case 12:
+        if ( !skillType )
+        {
+            skillNum = skill - 33;
+        }
+        else
+        {
+            skillNum = skill - 123;
+        }
+        break;
+
+    case 5:
+    case 13:
+        if ( !skillType )
+        {
+            skillNum = skill - 123;
+        }
+        else
+        {
+            skillNum = skill - 123;
+        }
+        break;
+
+    case 8:
+    case 14:
+        if ( !skillType )
+        {
+            skillNum = skill - 96;
+        }
+        else
+        {
+            skillNum = skill - 123;
+        }
+        break;
+
+    case 4:
+    case 15:
+        if ( !skillType )
+        {
+            skillNum = skill - 60;
+        }
+        else
+        {
+            skillNum = skill - 114;
+        }
+        break;
+
+    case 9:
+    case 10:
+    case 16:
+    case 17:
+        if ( !skillType )
+        {
+            skillNum = 0;
+        }
+        else
+        {
+            skillNum = skill - 150;
+        }
+        break;
+
+    default:
+        skillNum = skill - 6;
+        break;
+    }
+    vdata = &vdata[skillNum];
+    if ( vdata->ofs == -1 )
+    {
+        return;
+    }
+    vBank.ofs = vdata->ofs;
+    vBank.siz = vdata->siz;
+    vBank.vol = 0x6fff6fff;
+    sewordCmd( 0x80e0, (int)&vBank );
+    for ( i = 0; i < 4; i++ )
+    {
+        ccSnd->selWordsBuf[i].charType = -1;
+        ccSnd->selWordsBuf[i].skillID = -1;
+    }
+    ccSnd->skillVoiceNum = 0;
 }
 #endif
 
