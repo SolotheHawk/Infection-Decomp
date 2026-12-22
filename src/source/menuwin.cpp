@@ -433,7 +433,7 @@ void ccMenuWindow::DispSquareTag( int w, int h, int n, int m, int sn )
 ccMenuWindow::DispSquareW2
 ================
 */
-#ifdef NON_MATCHING // 001b9160 DispSquareW2__12ccMenuWindowFiiiPc
+#ifdef NON_MATCHING // 001b9160 DispSquareW2__12ccMenuWindowFiiiPc OPEN: 125 of 125 words, inline: retail expands DispSquare here; -inline auto does not take the body as written
 void ccMenuWindow::DispSquareW2( int w0, int w1, int h, char *str )
 {
     float x;
@@ -466,7 +466,7 @@ void ccMenuWindow::DispSquareW2( int w0, int w1, int h, char *str )
 ccMenuWindow::DispSquareSB
 ================
 */
-#ifdef NON_MATCHING // 001b9360 DispSquareSB__12ccMenuWindowFiiiiiPc
+#ifdef NON_MATCHING // 001b9360 DispSquareSB__12ccMenuWindowFiiiiiPc OPEN: 91 of 90 words, inline: retail expands DispSquare here; -inline auto does not take the body as written
 void ccMenuWindow::DispSquareSB( int w, int h, int n0, int n1, int, char *str )
 {
     float x;
