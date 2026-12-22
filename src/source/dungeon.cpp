@@ -548,6 +548,7 @@ void DUNGEON::SetIDOL()
     float rot;
     ROOMDATA *roomdata;
     int i;
+    int id;
 
     while ( 1 )
     {
@@ -607,7 +608,8 @@ void DUNGEON::SetIDOL()
             roomdata = GetRoomData( edit, gimPos[i].floor, gimPos[i].room );
             if ( roomdata->itemID )
             {
-                param.param[1] = ccGetItemEditCode( MakeItemEditText( roomdata->itemID ) );
+                id = roomdata->itemID;
+                param.param[1] = ccGetItemEditCode( MakeItemEditText( id ) );
             }
             gimIdx++;
         }
