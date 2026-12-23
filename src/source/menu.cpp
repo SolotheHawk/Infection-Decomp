@@ -1303,15 +1303,144 @@ void ccMenuCtrl::BeffDisp( float x, float y, ccCondition *cono, ccCondition *con
 ccMenuCtrl::BeffDisp
 ================
 */
-#ifdef NON_MATCHING // 005251f0 BeffDisp__10ccMenuCtrlFffP14ccBattleEffectP14ccBattleEffect
-void ccMenuCtrl::BeffDisp( float x, float y, ccBattleEffect *cono, ccBattleEffect *con )
+void ccMenuCtrl::BeffDisp( float x, float y, ccBattleEffect *cono,
+                           ccBattleEffect *con )
 {
-    int col;                                 // v0
-    int kn;                                  // s0
-    char str[177];                           // sp+96
-    // TODO
+    int col;
+    int kn;
+    char str[177];
+    x += 10.0f;
+    strcpy( str, statusMenuStr[3] );
+    SetSpriteColor( settingKanji[5], 17 );
+    settingKanji[5]->SetAlpha( kanjiAlpha );
+    settingKanji[5]->SetClm( 16, 0, 0, 1 );
+    settingKanji[5]->SetPos( x, y );
+    settingKanji[5]->MakePacket( 0, 1 );
+    y += 18.0f;
+    settingKanji[5]->SetClm( 16, 0, 0, 1 );
+    kn = 0;
+    if ( ( con && con->drainHP ) || cono->drainHP )
+    {
+        ccKanjiStrcat( str, ccKanjiStrSeparate( statusBeffStr[0], 3 ), 16 );
+        if ( cono->drainHP )
+        {
+            if ( !con || con->drainHP )
+            {
+                col = 7;
+            }
+            else
+            {
+                col = 23;
+            }
+        }
+        else
+        {
+            col = 20;
+        }
+        SetSpriteColor( settingKanji[5], col );
+        settingKanji[5]->SetAlpha( kanjiAlpha );
+        settingKanji[5]->SetPos( x + kn / 3 * 126, y + kn % 3 * 17 );
+        settingKanji[5]->MakePacket( kn + 1, 1 );
+        kn++;
+    }
+    if ( ( con && con->drainSP ) || cono->drainSP )
+    {
+        ccKanjiStrcat( str, ccKanjiStrSeparate( statusBeffStr[1], 3 ), 16 );
+        if ( cono->drainSP )
+        {
+            if ( !con || con->drainSP )
+            {
+                col = 7;
+            }
+            else
+            {
+                col = 23;
+            }
+        }
+        else
+        {
+            col = 20;
+        }
+        SetSpriteColor( settingKanji[5], col );
+        settingKanji[5]->SetAlpha( kanjiAlpha );
+        settingKanji[5]->SetPos( x + kn / 3 * 126, y + kn % 3 * 17 );
+        settingKanji[5]->MakePacket( kn + 1, 1 );
+        kn++;
+    }
+    if ( ( con && con->critical ) || cono->critical )
+    {
+        ccKanjiStrcat( str, ccKanjiStrSeparate( statusBeffStr[2], 3 ), 16 );
+        if ( cono->critical )
+        {
+            if ( !con || con->critical )
+            {
+                col = 7;
+            }
+            else
+            {
+                col = 23;
+            }
+        }
+        else
+        {
+            col = 20;
+        }
+        SetSpriteColor( settingKanji[5], col );
+        settingKanji[5]->SetAlpha( kanjiAlpha );
+        settingKanji[5]->SetPos( x + kn / 3 * 126, y + kn % 3 * 17 );
+        settingKanji[5]->MakePacket( kn + 1, 1 );
+        kn++;
+    }
+    if ( ( con && con->dying ) || cono->dying )
+    {
+        ccKanjiStrcat( str, ccKanjiStrSeparate( statusBeffStr[3], 3 ), 16 );
+        if ( cono->dying )
+        {
+            if ( !con || con->dying )
+            {
+                col = 7;
+            }
+            else
+            {
+                col = 23;
+            }
+        }
+        else
+        {
+            col = 20;
+        }
+        SetSpriteColor( settingKanji[5], col );
+        settingKanji[5]->SetAlpha( kanjiAlpha );
+        settingKanji[5]->SetPos( x + kn / 3 * 126, y + kn % 3 * 17 );
+        settingKanji[5]->MakePacket( kn + 1, 1 );
+        kn++;
+    }
+    if ( ( con && con->invincible ) || cono->invincible )
+    {
+        ccKanjiStrcat( str, ccKanjiStrSeparate( statusBeffStr[4], 3 ), 16 );
+        if ( cono->invincible )
+        {
+            if ( !con || con->invincible )
+            {
+                col = 7;
+            }
+            else
+            {
+                col = 23;
+            }
+        }
+        else
+        {
+            col = 20;
+        }
+        SetSpriteColor( settingKanji[5], col );
+        settingKanji[5]->SetAlpha( kanjiAlpha );
+        settingKanji[5]->SetPos( x + kn / 3 * 126, y + kn % 3 * 17 );
+        settingKanji[5]->MakePacket( kn + 1, 1 );
+        kn++;
+    }
+    settingKanji[5]->Extract( str );
 }
-#endif
 
 /*
 ================
