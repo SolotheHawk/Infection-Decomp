@@ -1000,72 +1000,6 @@ void ccDLSort::Add( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag )
 }
 #endif
 
-#ifdef NON_MATCHING
-// stand-in: ccView's constructor and destructor, inline in retail (ccLayer::Init, ~ccLayer and InitCCSys expand
-// them); their bodies belong to ccView in sysview.h
-static inline void ccViewSetClipZ( ccView *view, float zn, float zf, float divz )
-{
-    view->bboxClipMin[3] = zn;
-    view->clipMin[3] = zn;
-    view->bboxClipMax[3] = zf;
-    view->clipMax[3] = zf;
-    view->divZ = divz;
-}
-
-class ccViewObj : public ccView
-{
-public:
-    ccViewObj()
-    {
-        ccVu0ClearVector( clipMin );
-        ccVu0ClearVector( clipMax );
-        clipMax[0] = clipMax[1] = 4095.0f;
-        ccVu0ClearVector( bboxClipMin );
-        ccVu0ClearVector( bboxClipMax );
-        bboxClipMax[0] = bboxClipMax[1] = 4095.0f;
-        ccViewSetClipZ( this, 32.0f, 1048576.0f, 1000.0f );
-        ccViewSetClipZ( this, 8.0f, 1048576.0f, 1000.0f );
-        frot = 0.0f;
-        fcx = 0.0f;
-        fcy = 0.0f;
-        zmin = 1.0f;
-        zmax = 268435456.0f;
-        SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
-        next = ccView::root;
-        ccView::root = this;
-    }
-
-    ~ccViewObj()
-    {
-        ccView *now;
-        ccView *old;
-
-        if ( ccView::root )
-        {
-            old = 0;
-            now = ccView::root;
-            do
-            {
-                if ( this == now )
-                {
-                    if ( old )
-                    {
-                        old->next = now->next;
-                    }
-                    else
-                    {
-                        ccView::root = now->next;
-                    }
-                    break;
-                }
-                old = now;
-                now = now->next;
-            } while ( now );
-        }
-    }
-};
-#endif
-
 /*
 ================
 ccDrawPacketCtrl::~ccDrawPacketCtrl
@@ -1109,7 +1043,7 @@ void ccLayer::Init( short pri, ccView *view )
     }
     else
     {
-        this->view = new ccViewObj;
+        this->view = new ccView;
         viewFlag = 1;
     }
     priority = pri;
@@ -1135,7 +1069,7 @@ ccLayer::~ccLayer()
     }
     if ( viewFlag )
     {
-        delete (ccViewObj *)view;
+        delete view;
     }
 }
 #endif

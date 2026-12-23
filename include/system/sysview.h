@@ -9,6 +9,7 @@
 #define SYSVIEW_H
 
 #include "system/syslayer.h"
+#include "system/system.h"
 
 #include "sdk/sce.h"
 
@@ -37,6 +38,9 @@ static inline unsigned long ccGsScissor( unsigned long x0, unsigned long x1, uns
 class ccView
 {   // size 0x280
 public:
+    // inline in retail (ccLayer::Init, ~ccLayer and InitCCSys expand them)
+    ccView();
+    ~ccView();
     void ApplyLayerScreenMatrix( int *ivec, float *fvec );
     void GetWindowPos( int *pos );
     void SetView( ccCam const &cam, float (*mat)[4] );
@@ -82,6 +86,65 @@ public:
     float fcx;                                   // 0x270
     float fcy;                                   // 0x274
 };
+
+// invented name: the depth range of a view and of its bounding-box clip
+static inline void ccViewSetClipZ( ccView *view, float zn, float zf, float divz )
+{
+    view->bboxClipMin[3] = zn;
+    view->clipMin[3] = zn;
+    view->bboxClipMax[3] = zf;
+    view->clipMax[3] = zf;
+    view->divZ = divz;
+}
+
+inline ccView::ccView()
+{
+    ccVu0ClearVector( clipMin );
+    ccVu0ClearVector( clipMax );
+    clipMax[0] = clipMax[1] = 4095.0f;
+    ccVu0ClearVector( bboxClipMin );
+    ccVu0ClearVector( bboxClipMax );
+    bboxClipMax[0] = bboxClipMax[1] = 4095.0f;
+    ccViewSetClipZ( this, 32.0f, 1048576.0f, 1000.0f );
+    ccViewSetClipZ( this, 8.0f, 1048576.0f, 1000.0f );
+    frot = 0.0f;
+    fcx = 0.0f;
+    fcy = 0.0f;
+    zmin = 1.0f;
+    zmax = 268435456.0f;
+    SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    next = ccView::root;
+    ccView::root = this;
+}
+
+inline ccView::~ccView()
+{
+    ccView *now;
+    ccView *old;
+
+    if ( ccView::root )
+    {
+        old = 0;
+        now = ccView::root;
+        do
+        {
+            if ( this == now )
+            {
+                if ( old )
+                {
+                    old->next = now->next;
+                }
+                else
+                {
+                    ccView::root = now->next;
+                }
+                break;
+            }
+            old = now;
+            now = now->next;
+        } while ( now );
+    }
+}
 
 inline void ccLayer::SetViewFrame( float x, float y, float w, float h )
 {
