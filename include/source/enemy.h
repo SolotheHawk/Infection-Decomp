@@ -10,6 +10,7 @@
 
 #include "source/entctrl.h"
 #include "source/evmng.h"
+#include "source/gamectrl.h"
 
 class ccAnmNote;
 struct ccEntry;
@@ -64,6 +65,23 @@ public:
     void animEnemy();
     void initEnemy( ccEntry *ent );
     void setInterval();
+    // invented name: the hit mark for a blow from ch (retail loads ch before this)
+    void DispHitMark( ccChar *ch ) { ccHitMarkDisp( this, ch ); }
+    // invented name: whether the target can still be acted on (a skill
+    // of id 180 also takes a dead one)
+    unsigned char isValidTarget( ccChar *ltg )
+    {
+        unsigned char ret = ccCheckTarget( ltg );
+        if ( !ret )
+        {
+            return 0;
+        }
+        if ( skillId != 180 && ltg->condition.dead )
+        {
+            return 0;
+        }
+        return 1;
+    }
 
     ccEnemyParam eParam;                         // 0x1d0
     ccCharBaseParam *bParam;                     // 0x234
