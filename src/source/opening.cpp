@@ -174,30 +174,29 @@ int ccOpening_Control::LogoMain()
 ccOpening_Control::MOVEcount
 ================
 */
-#ifdef NON_MATCHING // 00404710 MOVEcount__17ccOpening_ControlFv
 void ccOpening_Control::MOVEcount()
 {
-    int time;
+    // the debug info records it and nothing in the code shows a use
+    int time = 0;
 
     switch ( m_MainAct )
     {
-    case 3:
     case 14:
-            m_DemoCount++;
-            if ( m_DemoCount == 2380 )
-            {
-                m_MainAct = 14;
-                ccEntryScreenFlash3( 20, 1, 1, 0x80000000 );
-            }
-            if ( m_DemoCount == 2400 )
-            {
-                m_MainAct = 15;
-                m_StartMode = 5;
-            }
+    case 3:
+        m_DemoCount++;
         break;
     }
+    if ( m_DemoCount == 2380 )
+    {
+        m_MainAct = 14;
+        ccEntryScreenFlash3( 20, 1, 1, 0x80000000 );
+    }
+    if ( m_DemoCount == 2400 )
+    {
+        m_MainAct = 15;
+        m_StartMode = 5;
+    }
 }
-#endif
 
 /*
 ================
@@ -230,7 +229,6 @@ void ccOpening_Control::AllTransparency()
 ccOpening_Control::AllDraw
 ================
 */
-#ifdef NON_MATCHING // 004059d0 AllDraw__17ccOpening_ControlFv
 void ccOpening_Control::AllDraw()
 {
     ccLayer::active = &sysLayer;
@@ -297,6 +295,9 @@ void ccOpening_Control::AllDraw()
     }
     switch ( m_MainAct )
     {
+    case 0:
+        break;
+
     case 4:
     case 5:
         m_A_BACK[3].Draw();
@@ -339,7 +340,6 @@ void ccOpening_Control::AllDraw()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -614,13 +614,12 @@ ccOpening_Control::~ccOpening_Control()
 ccOpening_Control::PlayOpeningStream
 ================
 */
-#ifdef NON_MATCHING // 004066b0 PlayOpeningStream__17ccOpening_ControlFv
 void ccOpening_Control::PlayOpeningStream()
 {
+    int MaxFlame;
     int fn;
     int FlashFlg;
     ccStream *ccs;
-    int MaxFlame;
     ccTscb *tsmStrm;
 
     tsmStrm = ccStartThread( (void (*)( void * ))ccThExecuteStream, 33, 0x1000 );
@@ -708,7 +707,6 @@ void ccOpening_Control::PlayOpeningStream()
     }
     ccDeleteThread( tsmStrm );
 }
-#endif
 
 /*
 ================
