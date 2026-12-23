@@ -7371,14 +7371,12 @@ static inline int ccCheckAddMember( int id )
 ccMenuCtrl::PartyInMenu
 ================
 */
-#ifdef NON_MATCHING // 0053a7a0 PartyInMenu__10ccMenuCtrlFv OPEN: 629 of 975 words, referent form: matches with partyInMenuInfo declared unsized ([]) in menumsg.h
 void ccMenuCtrl::PartyInMenu()
 {
-    ccMenuList *ml;                          // s1
-    int y;                                   // s2
-    int i;                                   // v0
-    char str[145];                           // sp+96
-
+    ccMenuList *ml;
+    int y;
+    int i;
+    char str[145];
     ml = &menuList[menu];
     switch ( proccess )
     {
@@ -7675,7 +7673,6 @@ void ccMenuCtrl::PartyInMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -12825,7 +12822,6 @@ void ccMenuCtrl::PresentMenuDisp()
 ccMenuCtrl::SellMenu
 ================
 */
-#ifdef NON_MATCHING // 005552f0 SellMenu__10ccMenuCtrlFv OPEN: 324 of 761 words, referent form: matches with sellMenuHelp declared unsized ([]) in menumsg.h
 void ccMenuCtrl::SellMenu()
 {
     ccMenuList *ml;
@@ -13073,7 +13069,6 @@ void ccMenuCtrl::SellMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -17032,7 +17027,6 @@ void ccMenuCtrl::PartyMenuT()
 ccMenuCtrl::PartyInMenuT
 ================
 */
-#ifdef NON_MATCHING // 00567660 PartyInMenuT__10ccMenuCtrlFv OPEN: 351 of 507 words, referent form: matches with partyInMenuInfo declared unsized ([]) in menumsg.h
 void ccMenuCtrl::PartyInMenuT()
 {
     char str[145];
@@ -17212,7 +17206,6 @@ void ccMenuCtrl::PartyInMenuT()
         break;
     }
 }
-#endif
 
 /*
 ================
