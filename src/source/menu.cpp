@@ -1502,16 +1502,124 @@ void ccMenuCtrl::LevelDisp( float x, float y, int cnum, int wf )
 ccMenuCtrl::ParameterDisp
 ================
 */
-#ifdef NON_MATCHING // 00523e50 ParameterDisp__10ccMenuCtrlFffP15ccBattleAbilityP15ccBattleAbilityP11ccAttributeP11ccAttributeP11ccToleranceP11ccTolerance
 void ccMenuCtrl::ParameterDisp( float x, float y, ccBattleAbility *btr, ccBattleAbility *bto, ccAttribute *atr, ccAttribute *ato, ccTolerance *tor, ccTolerance *too )
 {
-    char str[177];                           // sp+176
-    float yb;                                // $f20
-    float xb;                                // sp+368
-    int i;                                   // s5
-    // TODO
+    char str[177];
+    float yb;
+    float xb;
+    int i;
+    if ( bto == 0 )
+    {
+        bto = btr;
+    }
+    if ( ato == 0 )
+    {
+        ato = atr;
+    }
+    if ( too == 0 )
+    {
+        too = tor;
+    }
+    x = 10.0f + x;
+    yb = y + 18.0f;
+    strcpy( str, statusMenuStr[1] );
+    settingKanji[1]->Extract( str );
+    SetSpriteColor( settingKanji[1], 17 );
+    settingKanji[1]->SetAlpha( kanjiAlpha );
+    settingKanji[1]->SetClm( 16, 0, 0, 1 );
+    settingKanji[1]->SetPos( x, y );
+    settingKanji[1]->MakePacket( 0, 1 );
+    settingKanji[1]->SetPos( x + 46.0f + 80.0f, y );
+    settingKanji[1]->MakePacket( 1, 1 );
+    settingKanji[1]->SetPos( x + 46.0f + 80.0f + 46.0f + 84.0f, y );
+    settingKanji[1]->MakePacket( 6, 1 );
+    SetSpriteColor( settingKanji[1], 7 );
+    settingKanji[1]->SetAlpha( kanjiAlpha );
+    for ( i = 0; i < 4; i++ )
+    {
+        settingKanji[1]->SetPos( x - 1.0f, yb + 17.0f * i );
+        settingKanji[1]->MakePacket( i + 2, 1 );
+    }
+    x += 48.0f;
+    font->SetAlpha( alpha );
+    SetFontColor( font, ccGetParamColor( btr->pAtk, bto->pAtk ) );
+    font->SetPos( x, yb );
+    font->MakeSignedNum( 3, btr->pAtk / 10 );
+    SetFontColor( font, ccGetParamColor( btr->pDef, bto->pDef ) );
+    font->SetPos( x, yb + 17.0f );
+    font->MakeSignedNum( 3, btr->pDef / 10 );
+    SetFontColor( font, ccGetParamColor( btr->pHit, bto->pHit ) );
+    font->SetPos( x, yb + 34.0f );
+    font->MakeSignedNum( 3, btr->pHit / 10 );
+    SetFontColor( font, ccGetParamColor( btr->pEva, bto->pEva ) );
+    font->SetPos( x, yb + 51.0f );
+    font->MakeSignedNum( 3, btr->pEva / 10 );
+    x += 78.0f;
+    for ( i = 0; i < 4; i++ )
+    {
+        settingKanji[1]->SetPos( x - 1.0f, yb + 17.0f * i );
+        settingKanji[1]->MakePacket( i + 2, 1 );
+    }
+    x += 48.0f;
+    SetFontColor( font, ccGetParamColor( btr->mAtk, bto->mAtk ) );
+    font->SetPos( x, yb );
+    font->MakeSignedNum( 3, btr->mAtk / 10 );
+    SetFontColor( font, ccGetParamColor( btr->mDef, bto->mDef ) );
+    font->SetPos( x, yb + 17.0f );
+    font->MakeSignedNum( 3, btr->mDef / 10 );
+    SetFontColor( font, ccGetParamColor( btr->mHit, bto->mHit ) );
+    font->SetPos( x, yb + 34.0f );
+    font->MakeSignedNum( 3, btr->mHit / 10 );
+    SetFontColor( font, ccGetParamColor( btr->mEva, bto->mEva ) );
+    font->SetPos( x, yb + 51.0f );
+    font->MakeSignedNum( 3, btr->mEva / 10 );
+    x += 82.0f;
+    itemIcon->SetSource( 0, 320, 9 );
+    itemIcon->SetSize( 14, 16 );
+    itemIcon->SetPos( x, yb );
+    itemIcon->MakePacket( 0, 1 );
+    itemIcon->SetPos( x, yb + 17.0f );
+    itemIcon->MakePacket( 1, 1 );
+    itemIcon->SetPos( x, yb + 34.0f );
+    itemIcon->MakePacket( 2, 1 );
+    itemIcon->SetPos( x, yb + 51.0f );
+    itemIcon->MakePacket( 3, 1 );
+    x += 8.0f;
+    SetFontColor( font, ccGetParamColor( atr->soil, ato->soil ) );
+    font->SetPos( x, yb );
+    font->MakeSignedNum( 3, atr->soil / 10 );
+    SetFontColor( font, ccGetParamColor( atr->water, ato->water ) );
+    font->SetPos( x, yb + 17.0f );
+    font->MakeSignedNum( 3, atr->water / 10 );
+    SetFontColor( font, ccGetParamColor( atr->fire, ato->fire ) );
+    font->SetPos( x, yb + 34.0f );
+    font->MakeSignedNum( 3, atr->fire / 10 );
+    SetFontColor( font, ccGetParamColor( atr->wind, ato->wind ) );
+    font->SetPos( x, yb + 51.0f );
+    font->MakeSignedNum( 3, atr->wind / 10 );
+    x += 84.0f;
+    itemIcon->SetPos( x, yb );
+    itemIcon->MakePacket( 4, 1 );
+    itemIcon->SetPos( x, yb + 17.0f );
+    itemIcon->MakePacket( 5, 1 );
+    itemIcon->SetPos( x, yb + 34.0f );
+    itemIcon->MakePacket( 6, 1 );
+    itemIcon->SetPos( x, yb + 51.0f );
+    itemIcon->MakePacket( 7, 1 );
+    x += 8.0f;
+    SetFontColor( font, ccGetParamColor( atr->thunder, ato->thunder ) );
+    font->SetPos( x, yb );
+    font->MakeSignedNum( 3, atr->thunder / 10 );
+    SetFontColor( font, ccGetParamColor( atr->dark, ato->dark ) );
+    font->SetPos( x, yb + 17.0f );
+    font->MakeSignedNum( 3, atr->dark / 10 );
+    SetFontColor( font, ccGetParamColor( tor->spirit, too->spirit ) );
+    font->SetPos( x, yb + 34.0f );
+    font->MakeSignedNum( 3, tor->spirit / 10 );
+    SetFontColor( font, ccGetParamColor( tor->body, too->body ) );
+    font->SetPos( x, yb + 51.0f );
+    font->MakeSignedNum( 3, tor->body / 10 );
 }
-#endif
 
 /*
 ================
