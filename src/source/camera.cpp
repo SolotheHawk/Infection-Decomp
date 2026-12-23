@@ -78,7 +78,7 @@ static void avoidObstacle( float *np, float *tp, float *cp, CAMERA *cam );
 ccThCamera
 ================
 */
-#ifdef NON_MATCHING // 00160610 ccThCamera__FPv OPEN: 237 of 237 words, size/frame: null test order of the new expression, loop counter register
+#ifdef NON_MATCHING // 00160610 ccThCamera__FPv OPEN: 223 of 237 words, size/frame: loop counter register and the sfList stores
 void ccThCamera( void *data )
 {
     ccTscb *tsm = (ccTscb *)data;

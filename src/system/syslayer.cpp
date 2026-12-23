@@ -986,7 +986,7 @@ inline ccDrawPacketCtrl::~ccDrawPacketCtrl()
 ccLayer::Init
 ================
 */
-#ifdef NON_MATCHING // 00108260 Init__7ccLayerFsP6ccView OPEN: 28 of 89 words, size: needs ccView's inline constructor (sysview.h); the stand-in loads SetFrame's cx and h in the other order and lacks a move of the new view
+#ifdef NON_MATCHING // 00108260 Init__7ccLayerFsP6ccView OPEN: 28 of 89 words, size: the view constructor loads SetFrame's cx and h in the other order, and retail keeps the new view in v0 past the list link
 void ccLayer::Init( short pri, ccView *view )
 {
     if ( view )

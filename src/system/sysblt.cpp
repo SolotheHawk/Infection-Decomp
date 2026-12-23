@@ -212,7 +212,7 @@ static inline void ccLinkPacketAfter( _sceDmaTag *tag, _sceDmaTag *headTag, _sce
 ccBltData::MakePacketLoadDataSub
 ================
 */
-#ifdef NON_MATCHING // 001041b0 MakePacketLoadDataSub__9ccBltDataFP7ccLayerP10_sceDmaTag OPEN: 191 of 200 words, call set: GetCheckWork and AddPacketFront are inline in retail
+#ifdef NON_MATCHING // 001041b0 MakePacketLoadDataSub__9ccBltDataFP7ccLayerP10_sceDmaTag OPEN: 28 of 201 words, size: AddPacketFront steps past the tail tag from dl where retail reads it through its own pointer
 void ccBltData::MakePacketLoadDataSub( ccLayer *layer, _sceDmaTag *tag )
 {
     ccLoadImageDL *dl;
@@ -334,7 +334,7 @@ void ccBltGrp::AddBltInfo( ccBltData *blt )
 ccBltGrp::AddLoadImageDL
 ================
 */
-#ifdef NON_MATCHING // 001046f0 AddLoadImageDL__8ccBltGrpFP7ccLayer OPEN: 184 of 185 words, call set: GetCheckWork and AddPacketFront are inline in retail
+#ifdef NON_MATCHING // 001046f0 AddLoadImageDL__8ccBltGrpFP7ccLayer OPEN: 33 of 187 words, size: as MakePacketLoadDataSub, in AddPacketFront's tail tag
 void ccBltGrp::AddLoadImageDL( ccLayer *layer )
 {
     ccLoadImageDL *dl;

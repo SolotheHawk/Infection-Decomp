@@ -3799,7 +3799,7 @@ static inline void ccSetModelObjTbl( ccModel *model )
 ccAnm::SetAnm
 ================
 */
-#ifdef NON_MATCHING // 00150f50 SetAnm__5ccAnmFP10ccAnmChunkUi OPEN: 339 of 838 words, size: needs the inline constructors of ccPart, ccMorpher and ccCam in libcc3d.h (with them 94 of 836, register assignment only)
+#ifdef NON_MATCHING // 00150f50 SetAnm__5ccAnmFP10ccAnmChunkUi OPEN: 94 of 836 words, register: assignment only, no call or branch differs
 void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int )
 {
     static ccModel *modelTbl[64];

@@ -235,9 +235,7 @@ ccDrawPacketCtrl::ccDrawPacketCtrl()
 ccDrawPacketCtrl::GetWork
 ================
 */
-// open: retail computes (csize1 + 16) - (size + 16) unfolded and from registers; every spelling
-// tried either reloads tag->size or folds it to csize1 - size
-#ifdef NON_MATCHING // 00103eb0 GetWork__16ccDrawPacketCtrlFi OPEN: 23 of 47 words, order: retail loads checkAdrs and checkTag after the size arithmetic
+#ifdef NON_MATCHING // 00103eb0 GetWork__16ccDrawPacketCtrlFi OPEN: 6 of 47 words, register: the tag size and the block size swap v0 and v1, and grpRootPtr is stored one word early
 void *ccDrawPacketCtrl::GetWork( int size )
 {
     return ccDrawPacket::GetCheckWork( size, useGrp->grpRoot, ccDrawPacket::checkSize );
