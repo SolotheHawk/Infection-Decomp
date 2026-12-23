@@ -80,7 +80,7 @@ EVENTAREA03::EVENTAREA03()
         modelArray[i] = new STATICMODEL( ccs, &EA_MODELTABLE03[i] );
     }
     lgtAnm = new ccAnm;
-    lgtAnm->SetLightEnv( (ccAnmOption)1 );
+    lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
     lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se2_1_1a", 0 ), 0 );
     lgtAnm->GetSubst( eventarea03Light[0].lightName );
     if ( lgtAnm->anmIndex )

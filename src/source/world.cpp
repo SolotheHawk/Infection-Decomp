@@ -987,7 +987,7 @@ void WORLD::Init()
     }
     ccSetBGColor( ccSys, fogcolor & 0xffffff );
     lgtAnm = new ccAnm;
-    lgtAnm->SetLightEnv( (ccAnmOption)1 );
+    lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
     if ( isHacked == 2 )
     {
         lgtAnm->SetAnm( (ccAnmChunk *)bgccs->GetChunkAdrsF( BGTBL[fieldType].p[bgNum].anmname, 0 ), 0 );

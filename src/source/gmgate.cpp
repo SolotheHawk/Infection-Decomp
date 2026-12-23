@@ -97,13 +97,13 @@ ccChgate::ccChgate( ccEntry *ent )
     ccsc = ent->ccsc;
     clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_xmgtwav0", 0 ) );
     anm = new ccAnm;
-    anm->SetLightEnv( (ccAnmOption)1 );
+    anm->SetLightEnv( HT_ENV_GLOBAL );
     anm->ApplyClump( clump, ccsc );
     anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xmgtcir1", 0 ), 0 );
     anm->SetFogSw( 0 );
     clump1 = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_xmgtcir0", 0 ) );
     anm1 = new ccAnm;
-    anm1->SetLightEnv( (ccAnmOption)1 );
+    anm1->SetLightEnv( HT_ENV_GLOBAL );
     anm1->ApplyClump( clump1, ccsc );
     anm1->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xmgtcir2", 0 ), 0 );
     anm1->SetFogSw( 0 );

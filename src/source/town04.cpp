@@ -163,7 +163,7 @@ ROOTTOWN04::ROOTTOWN04()
     map[2]->SetLayer( worldman->mapLayer );
     map[2]->SetTex( "xallow0", "TEX_xallow0", 1 );
     lgtAnm = new ccAnm;
-    lgtAnm->SetLightEnv( (ccAnmOption)1 );
+    lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
     lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr4bac1a", 0 ), 0 );
     lgtAnm->GetSubst( town04Light[0].lightName );
     lgtAnm->Animate();

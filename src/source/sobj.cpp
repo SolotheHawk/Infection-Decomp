@@ -87,7 +87,7 @@ STATICOBJECT::STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info, int )
     if ( info->anmname )
     {
         anm = new ccAnm;
-        anm->SetLightEnv( (ccAnmOption)1 );
+        anm->SetLightEnv( HT_ENV_GLOBAL );
         anm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( info->anmname, 0 ), 0 );
     }
     else

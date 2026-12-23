@@ -197,7 +197,7 @@ void EVENTAREA02::ChangeBlock( int block )
         bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2cl2_1", 0 ) );
         bg[0]->SetFogSw( 0 );
         lgtAnm = new ccAnm;
-        lgtAnm->SetLightEnv( (ccAnmOption)1 );
+        lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
         lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_2bac1a", 0 ), 0 );
         lgtAnm->GetSubst( eventarea02Light[0].lightName );
         if ( lgtAnm->anmIndex )
@@ -252,7 +252,7 @@ void EVENTAREA02::ChangeBlock( int block )
         bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2bg1_2", 0 ) );
         bg[0]->SetFogSw( 0 );
         lgtAnm = new ccAnm;
-        lgtAnm->SetLightEnv( (ccAnmOption)1 );
+        lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
         lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_2bac2a", 0 ), 0 );
         lgtAnm->GetSubst( eventarea0202Light[0].lightName );
         if ( lgtAnm->anmIndex )

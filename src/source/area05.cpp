@@ -129,7 +129,7 @@ EVENTAREA05::EVENTAREA05()
         bg[i]->SetFogSw( 0 );
     }
     lgtAnm = new ccAnm;
-    lgtAnm->SetLightEnv( (ccAnmOption)1 );
+    lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
     lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se2_6a", 0 ), 0 );
     lgtAnm->GetSubst( eventarea05Light[0].lightName );
     if ( lgtAnm->anmIndex )

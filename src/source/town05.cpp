@@ -140,7 +140,7 @@ ROOTTOWN05::ROOTTOWN05()
     map[2]->SetLayer( worldman->mapLayer );
     map[2]->SetTex( "xallow0", "TEX_xallow0", 1 );
     lgtAnm = new ccAnm;
-    lgtAnm->SetLightEnv( (ccAnmOption)1 );
+    lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
     lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr5bac1a", 0 ), 0 );
     lgtAnm->GetSubst( town05Light[0].lightName );
     lgtAnm->Animate();

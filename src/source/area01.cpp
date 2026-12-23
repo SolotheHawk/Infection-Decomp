@@ -94,7 +94,7 @@ EVENTAREA01::EVENTAREA01()
     bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_1bg1", 0 ) );
     bg[0]->SetFogSw( 0 );
     lgtAnm = new ccAnm;
-    lgtAnm->SetLightEnv( (ccAnmOption)1 );
+    lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
     lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_1bac1a", 0 ), 0 );
     lgtAnm->GetSubst( eventarea01Light[0].lightName );
     if ( lgtAnm->anmIndex )

@@ -184,7 +184,7 @@ void EVENTAREA07::ChangeBlock( int block )
             bg[i]->SetFogSw( 0 );
         }
         lgtAnm = new ccAnm;
-        lgtAnm->SetLightEnv( (ccAnmOption)1 );
+        lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
         lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_7bg1a", 0 ), 0 );
         lgtAnm->GetSubst( eventarea07Light[0].lightName );
         if ( lgtAnm->anmIndex )
@@ -261,7 +261,7 @@ void EVENTAREA07::ChangeBlock( int block )
             modelArray[i] = new STATICMODEL( ccs, &EA_MODELTABLE0702[i] );
         }
         lgtAnm = new ccAnm;
-        lgtAnm->SetLightEnv( (ccAnmOption)1 );
+        lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
         lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_7bg2a", 0 ), 0 );
         lgtAnm->GetSubst( eventarea0702Light[0].lightName );
         if ( lgtAnm->anmIndex )
