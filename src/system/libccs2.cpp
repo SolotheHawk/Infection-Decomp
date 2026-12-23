@@ -1871,18 +1871,6 @@ static unsigned char clut256Tbl[256] =
     232, 233, 234, 235, 236, 237, 238, 239, 248, 249, 250, 251, 252, 253, 254, 255,
 };
 
-// invented: ccClutChunk's inline constructor, written out (its place is libcc3d.h)
-static inline ccClutChunk *ccNewClutChunk( ccChunkIndex *index, ccClutChunkDesc *desc )
-{
-    ccClutChunk *chunk = new ccClutChunk;
-
-    if ( chunk )
-    {
-        chunk->Init( index, desc );
-    }
-    return chunk;
-}
-
 /*
 ================
 ccStream::Decode_Clut
@@ -1960,7 +1948,7 @@ void ccStream::Decode_Clut()
     }
     else
     {
-        ccClutChunk *chunk = ccNewClutChunk( index, &s->desc );
+        ccClutChunk *chunk = new ccClutChunk( index, &s->desc );
 
         chunk->next = clutChunkRoot;
         clutChunkRoot = chunk;
@@ -3821,41 +3809,6 @@ static inline void ccAddObjMaterials( ccAnm *anm, ccObj *obj )
     }
 }
 
-// invented names: ccPart's, ccMorpher's and ccCam's inline constructors, written out (their place is libcc3d.h)
-static inline ccPart *ccNewPart( ccPartChunk *chunk )
-{
-    ccPart *part = new ccPart;
-
-    if ( part )
-    {
-        part->Init( chunk );
-    }
-    return part;
-}
-
-static inline ccMorpher *ccNewMorpher()
-{
-    ccMorpher *morpher = new ccMorpher;
-
-    if ( morpher )
-    {
-        morpher->type = 1;
-        morpher->targetNum = 0;
-    }
-    return morpher;
-}
-
-static inline ccCam *ccNewCam( ccCamChunk *chunk )
-{
-    ccCam *cam = new ccCam;
-
-    if ( cam )
-    {
-        cam->Init( chunk );
-    }
-    return cam;
-}
-
 // invented name: gives a skinned model the objects its bones follow, those the animation has
 static inline void ccSetModelObjTbl( ccModel *model )
 {
@@ -4025,7 +3978,7 @@ void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int )
                 l_anmIndex[i].flag |= 6;
                 break;
             case 0xd00:
-                l_anmIndex[i].subst = ccNewPart( (ccPartChunk *)index->chunk );
+                l_anmIndex[i].subst = new ccPart( (ccPartChunk *)index->chunk );
                 l_anmIndex[i].flag |= 2;
                 break;
             case 0x800:
@@ -4033,11 +3986,11 @@ void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int )
                 l_anmIndex[i].flag = 1;
                 break;
             case 0x1900:
-                l_anmIndex[i].subst = ccNewMorpher();
+                l_anmIndex[i].subst = new ccMorpher;
                 l_anmIndex[i].flag = 1;
                 break;
             case 0x500:
-                cam = ccNewCam( (ccCamChunk *)index->chunk );
+                cam = new ccCam( (ccCamChunk *)index->chunk );
                 l_anmIndex[i].subst = cam;
                 break;
             case 0x600:

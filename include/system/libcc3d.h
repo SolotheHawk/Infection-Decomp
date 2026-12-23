@@ -232,6 +232,9 @@ public:
     void SetMatrix_PosRotXYZDebug( float *pos, float *rot, float (*debugMat)[4] );
     void Init( ccCamChunk *chunk );
     void SetMatrix_PosTarget( float *pos, float *view );
+    // inline constructors: retail has no out-of-line copy
+    ccCam() {}
+    ccCam( ccCamChunk *chunk ) { Init( chunk ); }
     ~ccCam();
     void SetMatrix_PosRotXYZ( float *pos, float *rot );
 
@@ -390,6 +393,8 @@ public:
         }
         tex0.CBP = adrs;
     }
+    // inline constructor: retail has no out-of-line copy
+    ccClutChunk( ccChunkIndex *index, ccClutChunkDesc *desc ) { Init( index, desc ); }
     ~ccClutChunk();
     void SetBltData( ccClutChunkDesc *desc );
     void DelBltData();
@@ -903,6 +908,12 @@ struct ccMorphTarget
 class ccMorpher : public ccModifier
 {   // size 0x94
 public:
+    // inline constructor: retail has no out-of-line copy
+    ccMorpher()
+    {
+        type = 1;
+        targetNum = 0;
+    }
     virtual ~ccMorpher();
     virtual void Modify( ccDrawModelParam *param );
     void SetTargetNum( int num );
@@ -1177,6 +1188,7 @@ class ccPart : public ccCoord
 public:
     // inline constructors, as ccObj's
     ccPart() {}
+    ccPart( ccPartChunk *chunk ) { Init( chunk ); }
     ccPart( ccPartChunk *chunk, ccCoordChunk *own );
     void Init( ccPartChunk *chunk );
 
