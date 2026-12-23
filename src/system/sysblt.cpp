@@ -119,7 +119,7 @@ void ccBltData::Init( unsigned char type, unsigned char psm, unsigned short w, u
 ccDrawPacketCtrl::AddPacketFront
 ================
 */
-// as fade.cpp and libcc3d.cpp define it (sysdl.h)
+// sysdl.h
 inline void ccDrawPacketCtrl::AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag )
 {
     _sceDmaTag *tag;
@@ -127,9 +127,9 @@ inline void ccDrawPacketCtrl::AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *t
     if ( useGrp->dtag0 )
     {
         tag = tailTag;
-        if ( ( 1 << ( tailTag->id >> 4 ) ) & 0x39 )
+        if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )
         {
-            tag = tailTag + ( tailTag->qwc + 1 );
+            tag += tag->qwc + 1;
         }
         tag->next = useGrp->dtag0;
         useGrp->dtag0 = headTag;
@@ -156,7 +156,6 @@ void ccBltData::MakePacketLoadDataSub( ccLayer *layer, int num, _sceDmaTag *tag 
     }
 }
 
-#ifdef NON_MATCHING
 // invented names: one image's transfer packet, and a tag list linked in behind another
 static inline void ccSetLoadImageDL( ccLoadImageDL *dl, ccBltData *blt )
 {
@@ -205,14 +204,11 @@ static inline void ccLinkPacketAfter( _sceDmaTag *tag, _sceDmaTag *headTag, _sce
     tag->next = headTag;
 }
 
-#endif
-
 /*
 ================
 ccBltData::MakePacketLoadDataSub
 ================
 */
-#ifdef NON_MATCHING // 001041b0 MakePacketLoadDataSub__9ccBltDataFP7ccLayerP10_sceDmaTag OPEN: 28 of 201 words, size: AddPacketFront steps past the tail tag from dl where retail reads it through its own pointer
 void ccBltData::MakePacketLoadDataSub( ccLayer *layer, _sceDmaTag *tag )
 {
     ccLoadImageDL *dl;
@@ -233,7 +229,6 @@ void ccBltData::MakePacketLoadDataSub( ccLayer *layer, _sceDmaTag *tag )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -334,7 +329,6 @@ void ccBltGrp::AddBltInfo( ccBltData *blt )
 ccBltGrp::AddLoadImageDL
 ================
 */
-#ifdef NON_MATCHING // 001046f0 AddLoadImageDL__8ccBltGrpFP7ccLayer OPEN: 33 of 187 words, size: as MakePacketLoadDataSub, in AddPacketFront's tail tag
 void ccBltGrp::AddLoadImageDL( ccLayer *layer )
 {
     ccLoadImageDL *dl;
@@ -353,5 +347,4 @@ void ccBltGrp::AddLoadImageDL( ccLayer *layer )
         }
     }
 }
-#endif
 

@@ -141,9 +141,9 @@ inline void ccDrawPacketCtrl::AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *t
     if ( useGrp->dtag0 )
     {
         tag = tailTag;
-        if ( ( 1 << ( tailTag->id >> 4 ) ) & 0x39 )
+        if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )
         {
-            tag = tailTag + ( tailTag->qwc + 1 );
+            tag += tag->qwc + 1;
         }
         tag->next = useGrp->dtag0;
         useGrp->dtag0 = headTag;
