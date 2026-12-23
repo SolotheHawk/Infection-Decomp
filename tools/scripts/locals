@@ -1,0 +1,24 @@
+#!/bin/bash
+# locals UNIT SYMBOL     each local's register or stack slot, retail | compiled (both from the debug info)
+# e.g. locals source/menu.cpp StatusMenuDisp__10ccMenuCtrlFv
+# For a register difference: `*` marks a local that sits elsewhere, so a pair that swapped shows as two lines. A name
+# used twice (two loops' `int i`) is paired in listed order. `-` : not recorded on that side (census has the rulings).
+# The parked build is read for a parked function, else the default one.
+source "$(dirname "$0")/common.sh"
+u=${1:?usage: locals UNIT SYMBOL}; s=${2:?usage: locals UNIT SYMBOL}
+[ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
+grep -qE "^#ifdef NON_MATCHING // [0-9a-f]+ $s( |:|$)" "src/$u" && dir=parked || dir=obj
+o=build/$dir/${u%.*}.o
+make -s tools "$o" || exit 2
+list() { tools/build/dwarf1 func "$1" "$s" | sed -nE 's/^ +([^/]*[^ /]);? *; *\/\/ (.*)$/\1\t\2/p; s/^ +([^/;]*); +\/\/ (.*)$/\1\t\2/p'; }
+R=$(list iso/SLUS_202.67); C=$(list "$o")
+[ -n "$R$C" ] || { echo "locals: no locals recorded for $s"; exit 0; }
+awk -F'\t' '
+  function key(d,   t) { t = d; gsub(/\[[^]]*\]/, "", t); sub(/.*[ *&]/, "", t); return t }
+  $0 == "" { next }
+  FNR == NR { k = key($1) SUBSEP (++a[key($1)]); if (!(k in seen)) { seen[k] = 1; ord[++n] = k } decl[k] = $1; r[k] = $2; next }
+  { k = key($1) SUBSEP (++b[key($1)]); if (!(k in seen)) { seen[k] = 1; ord[++n] = k; decl[k] = $1 } c[k] = $2 }
+  END { printf "  %-40s %-10s %s\n", "local", "retail", "compiled"
+    for (i = 1; i <= n; i++) { k = ord[i]; x = k in r ? r[k] : "-"; y = k in c ? c[k] : "-"
+      d = (x != y); bad += d; printf "%s %-40s %-10s %s\n", d ? "*" : " ", decl[k], x, y }
+    printf "locals: %d of %d sit elsewhere or are on one side only\n", bad, n }' <(echo "$R") <(echo "$C")

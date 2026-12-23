@@ -1,0 +1,35 @@
+#!/bin/bash
+# declorders [-w] [-r ROUNDS] [UNIT...]     try the orders of every parked function's local declarations, unattended
+# MW hands out saved registers partly by declaration order, so a function whose operations are right can be one moved
+# declaration away. For each written parked function (of the units named, or all) whose class is register/schedule, runs
+# `variants -d`, and with -w writes the best order into src/ and tries again from there while the count falls (ROUNDS at
+# most, default 6). Without -w it only lists what one round would give.
+# Results: build/declorders.tsv (unit, symbol, words before, words after, orders applied), one line per function, as they
+# come; a rerun skips a function whose count is still the one it ended on. Matches are left for `unpark -a` to confirm.
+# Run it in a lane's slot or with no lane running; it is not a round of the stall limit (nobody reads the counts).
+# VARIANTS_JOBS=N caps the parallel compiles.
+source "$(dirname "$0")/common.sh"
+write=; rounds=6
+while :; do case $1 in -w) write=1; shift ;; -r) rounds=${2:?}; shift 2 ;; *) break ;; esac; done
+[ -n "$write" ] || rounds=1
+export STALL_LIMIT=1000000
+T=build/declorders.tsv; touch "$T"
+tools/scripts/walls "$@" > /dev/null || exit 2
+awk -F'\t' '$0 ~ /register\/schedule/ && $0 !~ /byte-exact|unwritten/' build/walls.tsv | cut -f1,2 | sort -u > build/declorders.list
+total=$(wc -l < build/declorders.list); i=0
+while IFS=$'\t' read -r u s; do
+  i=$((i + 1)); first=; now=; applied=
+  for ((k = 0; k < rounds; k++)); do
+    out=$(nice tools/scripts/variants -d "$u" "$s" < /dev/null 2>&1) || break
+    now=$(sed -nE 's/^source: DIFF +[^ ]+ +([0-9]+) of.*/\1/p' <<< "$out"); [ -n "$now" ] || break
+    [ -n "$first" ] || { first=$now; [ -z "$write" ] || ! grep -qP "^\Q$u\E\t\Q$s\E\t\d+\t$now\t" "$T" || { first=; break; }; }
+    read -r best name _ < <(grep -E '^[0-9]+ ' <<< "$out" | grep -v '  breaks ' | head -1)
+    [ -n "$best" ] && [ "$best" -lt "$now" ] || break
+    if [ -n "$write" ]; then nice tools/scripts/variants -w "$name" -d "$u" "$s" < /dev/null > /dev/null 2>&1 || break; fi
+    now=$best; applied="$applied $name"
+    [ "$best" -gt 0 ] || break
+  done
+  [ -n "$first" ] || continue
+  printf '%s\t%s\t%s\t%s\t%s\n' "$u" "$s" "$first" "$now" "${applied# }" >> "$T"
+  [ "$first" = "$now" ] || echo "$i/$total $u $s: $first -> $now ($(sed 's/^ //' <<< "$applied"))"
+done < build/declorders.list
