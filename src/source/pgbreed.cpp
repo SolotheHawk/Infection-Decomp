@@ -2965,53 +2965,195 @@ void ccPGuso::evoEff()
 ccPGuso::effect
 ================
 */
-#ifdef NON_MATCHING // 005102a0 effect__7ccPGusoFv
 void ccPGuso::effect()
 {
-    float m[4][4];                           // sp+80
-    float offset[4];                         // sp+64
-    float s[4];                              // sp+48
-    float p[4];                              // sp+32
-    ccObj *op;                               // v0
-    // TODO
+    ccObj *op;
+    float p[4];
+    float s[4];
+    float offset[4];
+    float m[4][4];
+
+    if ( transparency > 0.05f && grow.level >= 4 && evonum == 6 )
+    {
+        speed = 10.0f;
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrixZ( m, m, dirc[2] );
+        ccVu0ClearVector( offset );
+        offset[0] = 0.0f;
+        offset[1] = 200.0f;
+        offset[2] = 50.0f;
+        sceVu0ApplyMatrix( offset, m, offset );
+        op = (ccObj *)clump->GetObjAdrsF( "OBJ_t0 fl leg2", 0, 0 );
+        sceVu0CopyVector( p, pos );
+        p[0] += offset[0];
+        p[1] += offset[1];
+        p[2] += offset[2];
+        p[3] = 1.0f;
+        ccVu0ClearVector( s );
+        s[1] = 0.1f * ( 0.075f * ( -1.0f * speed ) * ( 10 - rand() % 5 ) );
+        sceVu0ApplyMatrix( s, m, s );
+        effSmoke( p, s, 3.0f, 10, 1, 512, 32 );
+        ccSeOn3D( 53, pos );
+    }
 }
-#endif
 
 /*
 ================
 ccPGuso::moveCam
 ================
 */
-#ifdef NON_MATCHING // 00510490 moveCam__7ccPGusoFv
 void ccPGuso::moveCam()
 {
-    // TODO
+    switch ( grow.level )
+    {
+    case 0:
+        ccSetDist( &camView[0], pos[0], 0.1f );
+        ccSetDist( &camView[1], pos[1], 0.1f );
+        ccSetDist( &camView[2], 50.0f + pos[2], 0.1f );
+        // falls through: the first stage then aims as the second does
+
+    case 1:
+        ccSetDist( &camView[0], pos[0] - 10.0f, 0.1f );
+        ccSetDist( &camView[1], pos[1], 0.1f );
+        ccSetDist( &camView[2], 50.0f + pos[2], 0.1f );
+        break;
+
+    case 2:
+    case 3:
+        ccSetDist( &camView[0], pos[0] - 20.0f, 0.1f );
+        ccSetDist( &camView[1], pos[1], 0.1f );
+        ccSetDist( &camView[2], 80.0f + pos[2], 0.1f );
+        break;
+    }
+    cameraSetView( camView, camID );
 }
-#endif
 
 /*
 ================
 ccPgAdultCheck
 ================
 */
-#ifdef NON_MATCHING // 00510650 ccPgAdultCheck__Fii
 int ccPgAdultCheck( int townNum, int pgType )
 {
-    int result;                              // v0
-    GROWTH_PARAM *gp;                        // v0
-    // TODO
+    int result = -1;
+    GROWTH_PARAM *gp;
+
+    if ( townNum == 0 )
+    {
+        return result;
+    }
+    if ( pgType > 2 )
+    {
+        return result;
+    }
+    gp = GetTownGrowth( saveData, townNum );
+    switch ( townNum )
+    {
+    case 1:
+        if ( gp->type[pgType] )
+        {
+            switch ( pgType )
+            {
+            case 0:
+                result = 145;
+                break;
+
+            case 1:
+                result = 146;
+                break;
+
+            case 2:
+                result = 147;
+                break;
+            }
+        }
+        else
+        {
+            return -1;
+        }
+        break;
+
+    case 2:
+        if ( gp->type[pgType] )
+        {
+            switch ( pgType )
+            {
+            case 0:
+                result = 145;
+                break;
+
+            case 1:
+                result = 148;
+                break;
+
+            case 2:
+                result = 149;
+                break;
+            }
+        }
+        else
+        {
+            return -1;
+        }
+        break;
+
+    case 3:
+        if ( gp->type[pgType] )
+        {
+            switch ( pgType )
+            {
+            case 0:
+                result = 145;
+                break;
+
+            case 1:
+                result = 150;
+                break;
+
+            case 2:
+                result = 151;
+                break;
+            }
+        }
+        else
+        {
+            return -1;
+        }
+        break;
+
+    case 4:
+        if ( gp->type[pgType] )
+        {
+            switch ( pgType )
+            {
+            case 0:
+                result = 145;
+                break;
+
+            case 1:
+                result = 152;
+                break;
+
+            case 2:
+                result = 153;
+                break;
+            }
+        }
+        else
+        {
+            return -1;
+        }
+        break;
+    }
+    return result - 145;
 }
-#endif
 
 /*
 ================
 ccPGuso::testDisp
 ================
 */
-#ifdef NON_MATCHING // 00510870 testDisp__7ccPGusoFv
 void ccPGuso::testDisp()
 {
-    // TODO
 }
-#endif
 
