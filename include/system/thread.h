@@ -21,6 +21,9 @@ public:
     // stream they run on takes another register)
     int GetParam( int n ) { return param[n]; }
     void GoThread( void (*func)(void *), int pri );
+    // invented names: a thread's two deletion handlers and their objects (menu.cpp, ccThBossEffect)
+    void SetDelete( void ( *f )( void * ), void *m ) { func = f; tmng = m; }
+    void SetDeleteI( void ( *f )( void * ), void *m ) { funcI = f; tmngI = m; }
 
     void (*entry)(void *);                       // 0x00
     short tid;                                   // 0x04

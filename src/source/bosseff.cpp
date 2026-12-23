@@ -205,7 +205,6 @@ void ccThBossEffectDelete( void *t )
 ccThBossEffect
 ================
 */
-#ifdef NON_MATCHING // 00461410 ccThBossEffect__FPv OPEN: 5 of 30 words, register/schedule: retail loads _g_bossEffManager into v1 before the func address and stores tmng last
 void ccThBossEffect( void *data )
 {
     ccTscb *tsm;
@@ -213,15 +212,13 @@ void ccThBossEffect( void *data )
     tsm = (ccTscb *)data;
     _g_bossEffManager = new ccBossEffManager;
     tsm->name = "BOSS EFFECT";
-    tsm->func = ccThBossEffectDelete;
-    tsm->tmng = _g_bossEffManager;
+    tsm->SetDelete( ccThBossEffectDelete, _g_bossEffManager );
     while ( 1 )
     {
         tsm->Breath( 1 );
         _g_bossEffManager->Draw();
     }
 }
-#endif
 
 /*
 ================

@@ -1360,7 +1360,7 @@ ccChar *ccBossKyvia04::KyviaRndTarget()
 
     Retake = 0;
     num = 0;
-    for ( pc = cmndPcRoot; pc; pc = pc->cmndLink )
+    for ( pc = cmndPcRoot; pc; pc = ccNextCmnd( pc ) )
     {
         num++;
     }
@@ -1384,7 +1384,7 @@ retry:
                 target = pc;
                 break;
             }
-            pc = pc->cmndLink;
+            pc = ccNextCmnd( pc );
         }
     }
     return target;

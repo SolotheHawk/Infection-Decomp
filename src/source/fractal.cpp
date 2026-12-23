@@ -226,7 +226,6 @@ void FIREFLY::Init( ccStream *c, char *name, char *name2, int l )
 FIREFLY::Init
 ================
 */
-#ifdef NON_MATCHING // 005b2900 Init__7FIREFLYFP8ccStreami OPEN: 130 of 485 words, register/schedule: the saved registers of this, i, the temporary and l are rotated
 void FIREFLY::Init( ccStream *c, int l )
 {
     float tp = 1.0f;
@@ -282,11 +281,9 @@ void FIREFLY::Init( ccStream *c, int l )
         pathZ1->SetKey( i, tp );
     }
     tp = pathY1->path[0].val;
-    i = pathY1->keyNum - 1;
-    pathY1->SetKey( i, tp );
+    pathY1->SetKey( pathY1->keyNum - 1, tp );
     tp = pathZ1->path[0].val;
-    i = pathZ1->keyNum - 1;
-    pathZ1->SetKey( i, tp );
+    pathZ1->SetKey( pathZ1->keyNum - 1, tp );
     pathX1->PreCalc();
     pathY1->PreCalc();
     pathZ1->PreCalc();
@@ -295,7 +292,6 @@ void FIREFLY::Init( ccStream *c, int l )
     step = 6;
     blurMax = 16;
 }
-#endif
 
 /*
 ================

@@ -15,12 +15,6 @@ static unsigned int iop_buf;
 ccCdInit
 ================
 */
-// open: 3 words (register order of the spindlctrl store: retail reloads ccCd into v1 before loading
-// the 1); also pending the SDK declarations above. Permuter: every exact state reaches ccCd early (a
-// copy, or an inline helper whose parameter is ccCd); a one-field inline setter for spindlctrl alone
-// matches, a three-field read-mode setter does not (retail reloads ccCd for each store): no
-// defensible helper found yet
-#ifdef NON_MATCHING // 00159620 ccCdInit__Fv OPEN: 3 of 156 words, order: retail loads ccCd before the constant 1
 void ccCdInit()
 {
     sceSifInitRpc( 0 );
@@ -37,9 +31,9 @@ void ccCdInit()
     sceCdMmode( SCECdDVD );
     sceFsReset();
     ccCd = new ccCdvd;
-    ccCd->cdMode.trycount = 0;
-    ccCd->cdMode.spindlctrl = SCECdSpinNom;
-    ccCd->cdMode.datapattern = SCECdSecS2048;
+    ccCd->SetTryCount( 0 );
+    ccCd->SetSpindle( SCECdSpinNom );
+    ccCd->SetDataPattern( SCECdSecS2048 );
     while ( !sceCdSearchFile( &ccCd->fpSound, "\\DATA\\SNDDATA.BIN;1" ) )
     {
     }
@@ -69,7 +63,6 @@ void ccCdInit()
     ccLoadModule( "libsd.irx", 0, 0 );
     ccLoadModule( "sdrdrv.irx", 0, 0 );
 }
-#endif
 
 /*
 ================

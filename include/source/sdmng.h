@@ -240,6 +240,8 @@ public:
     void AddSkill( int pid, int n );
     void CheckWriteBbs( int &t, int &m );
     // invented names: the read state of message m of thread t (retail expands the lookup where the bbs uses it)
+    // invented name: retail reads it through an accessor in ccSndBgmCtrl
+    char GetCrisis() { return crisis; }
     char GetBbsState( int t, int m )
     {
         return bbsList[t][m];

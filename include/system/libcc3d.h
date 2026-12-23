@@ -498,6 +498,8 @@ public:
     void GetDirc( float *d );
     // invented name: retail loads the light before the constant (WORLD_MAN::SleepDistantLight)
     void SetIntensity( float i ) { intensity = i; }
+    // invented name: retail loads the color's address before the vertex index (FIELD::CalcVertexColor)
+    float *GetColor() { return color; }
 
     float intensity;                             // 0xb0
     sceVu0FVECTOR color;                         // 0xc0
@@ -568,6 +570,8 @@ public:
     void SetRenderState( CC_RENDER_STATE_TYPE state, int value );
     // invented name: the fog bit of the sprite's PRIM (retail inlines it in ccClump::SetFogSw)
     void SetFogSw( unsigned short sw ) { prim = ( prim & ~CC_PRIM_FGE ) | ( (unsigned long)sw << 5 ); }
+    // invented name: the number of animation patterns (ccBubbleElement::Draw)
+    unsigned short GetPatNum() { return patNum; }
     void SetBlendType( int type );
     void Init( ccEffChunk *chunk, int fogSw );
     void ChangeClut( ccClutChunk *clutChunk, ccClutChunk *chunk );

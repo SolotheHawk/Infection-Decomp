@@ -1097,7 +1097,7 @@ int ccSkillDamage( ccChar *attacker, ccChar *target, ccSkillParam *skillParam, s
             ccSys->spadAdrs = (unsigned int)s;
             return 0;
         }
-        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        for ( ; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
             {
@@ -1191,7 +1191,6 @@ int ccSkillDamage( ccChar *attacker, float *tPos, int tType, int skillID )
 ccSkillDamage
 ================
 */
-#ifdef NON_MATCHING // 005743c0 ccSkillDamage__FP6ccCharPfiP12ccSkillParami OPEN: 11 of 160 words, register/schedule: cmnd takes tPos's saved register (s2) where retail gives it s3 and puts the cmnd->base temporary in tPos's s2
 int ccSkillDamage( ccChar *attacker, float *tPos, int tType, ccSkillParam *skillParam, int sid )
 {
     struct S
@@ -1242,7 +1241,7 @@ int ccSkillDamage( ccChar *attacker, float *tPos, int tType, ccSkillParam *skill
             ccSys->spadAdrs = (unsigned int)s;
             return 0;
         }
-        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        for ( ; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
             {
@@ -1267,7 +1266,6 @@ int ccSkillDamage( ccChar *attacker, float *tPos, int tType, ccSkillParam *skill
     ccSys->spadAdrs = (unsigned int)s;
     return result;
 }
-#endif
 
 /*
 ================
@@ -1337,7 +1335,7 @@ int ccSkillDamage2( ccChar *attacker, ccChar *target, float *tPos, int tType, cc
             ccSys->spadAdrs = (unsigned int)s;
             return 0;
         }
-        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        for ( ; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
             {
@@ -1473,7 +1471,7 @@ int ccSkillRecovery( ccChar *creator, ccChar *target, int id, int param )
             ccSys->spadAdrs = (unsigned int)s;
             return 0;
         }
-        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        for ( ; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
             {
@@ -1594,7 +1592,7 @@ int ccSkillRecovery( ccChar *creator, float *tPos, int id, int param )
             ccSys->spadAdrs = (unsigned int)s;
             return 0;
         }
-        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        for ( ; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
             {
@@ -1693,7 +1691,7 @@ int ccSkillHold( ccChar *attacker, ccChar *target, ccSkillParam *skillParam )
             ccSys->spadAdrs = (unsigned int)s;
             return 0;
         }
-        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        for ( ; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
             {
@@ -1776,7 +1774,7 @@ int ccSkillHold( ccChar *caster, float *tPos, int tType, ccSkillParam *skillPara
             ccSys->spadAdrs = (unsigned int)s;
             return 0;
         }
-        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        for ( ; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
             {
@@ -1802,7 +1800,7 @@ int ccSkillHold( ccChar *caster, float *tPos, int tType, ccSkillParam *skillPara
 ccSkillModifyCondition
 ================
 */
-#ifdef NON_MATCHING // 005756f0 ccSkillModifyCondition__FP6ccCharP6ccChariii OPEN: 22 of 213 words, register/schedule: cmnd and the cmnd->base temporary, tType and item take their saved registers the other way round (as in the tPos version)
+#ifdef NON_MATCHING // 005756f0 ccSkillModifyCondition__FP6ccCharP6ccChariii OPEN: 8 of 213 words, register: tType and successFlag take s5 and s6 the other way round
 int ccSkillModifyCondition( ccChar *caster, ccChar *target, int skillID, int item, int successFlag )
 {
     struct S
@@ -1840,7 +1838,7 @@ int ccSkillModifyCondition( ccChar *caster, ccChar *target, int skillID, int ite
             ccSys->spadAdrs = (unsigned int)s;
             return 0;
         }
-        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        for ( ; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
             {
@@ -1892,7 +1890,6 @@ int ccSkillModifyCondition( ccChar *caster, ccChar *target, int skillID, int ite
 ccSkillModifyCondition
 ================
 */
-#ifdef NON_MATCHING // 00575a50 ccSkillModifyCondition__FP6ccCharPfiiii OPEN: 14 of 166 words, register/schedule: cmnd and the cmnd->base temporary take s2/s3 the other way round (retail's temporary reuses tPos's register)
 int ccSkillModifyCondition( ccChar *caster, float *tPos, int tType, int skillID, int item, int successFlag )
 {
     struct S
@@ -1928,7 +1925,7 @@ int ccSkillModifyCondition( ccChar *caster, float *tPos, int tType, int skillID,
             ccSys->spadAdrs = (unsigned int)s;
             return 0;
         }
-        for ( ; cmnd; cmnd = cmnd->cmndLink )
+        for ( ; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
             {
@@ -1962,7 +1959,6 @@ int ccSkillModifyCondition( ccChar *caster, float *tPos, int tType, int skillID,
     ccSys->spadAdrs = (unsigned int)s;
     return result;
 }
-#endif
 
 /*
 ================

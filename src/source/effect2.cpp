@@ -7006,7 +7006,6 @@ ccBubbleElement::~ccBubbleElement()
 ccBubbleElement::Draw
 ================
 */
-#ifdef NON_MATCHING // 004fecd0 Draw__15ccBubbleElementFv OPEN: 2 of 149 words, register: the pattern-count comparison's result is in at where retail has v0
 void ccBubbleElement::Draw()
 {
     ccEff *eff;
@@ -7019,7 +7018,7 @@ void ccBubbleElement::Draw()
     eff->scaleY = m_scale[1];
     eff->Draw( m_pos, m_pat );
     m_pat++;
-    if ( eff->patNum <= m_pat )
+    if ( m_pat >= eff->GetPatNum() )
     {
         m_pat = 0;
     }
@@ -7043,7 +7042,6 @@ void ccBubbleElement::Draw()
         break;
     }
 }
-#endif
 
 /*
 ================

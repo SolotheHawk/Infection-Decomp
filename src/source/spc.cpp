@@ -1564,10 +1564,6 @@ void ccSPC::ClearReserveWeapon( int listNum )
 ccSPC::SetParty
 ================
 */
-// OPEN: 32 of 49 words, register/schedule: retail keeps i in a2, j in a3 and
-// the member id in t0; retail records n in v0 with no visible use. Tried every
-// declaration order, n holding the member id, swapped compare operands.
-#ifdef NON_MATCHING // 0059fe80 SetParty__5ccSPCFv OPEN: 32 of 49 words, register only: the loop counter in a2 (this build v1) and the ccPartyManager address in a1
 void ccSPC::SetParty()
 {
     int i;
@@ -1587,11 +1583,10 @@ void ccSPC::SetParty()
             }
             ccASSERT( 0 );
         found:
-            ccPartyManager.memberChar[i] = registry[j].charPtr;
+            ccSetPartyChar( i, registry[j].charPtr );
         }
     }
 }
-#endif
 
 /*
 ================

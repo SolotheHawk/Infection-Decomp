@@ -122,17 +122,6 @@ static inline short ccGetMaxSP( ccChar *ch )
 
 /*
 ================
-ccNextCmnd
-================
-*/
-// invented name: the next character of a command list
-static inline ccChar *ccNextCmnd( ccChar *ch )
-{
-    return ch->cmndLink;
-}
-
-/*
-================
 GetEnemySkillType
 ================
 */
@@ -4428,7 +4417,7 @@ ccChar *ccAI::SearchTargetNear( int mask, int mode )
     }
     if ( mask & 6 && cmndPcRoot )
     {
-        for ( cmnd = cmndPcRoot; cmnd; cmnd = cmnd->cmndLink )
+        for ( cmnd = cmndPcRoot; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( mask & cmnd->base->type && cmnd != bodyPtr && cmnd->condition.dead < 2 && ( (ccSpcChar *)cmnd )->partyFlag )
             {
@@ -4461,7 +4450,7 @@ ccChar *ccAI::SearchTargetNear( int mask, int mode )
     }
     if ( mask & 0xe0 && cmndEneRoot )
     {
-        for ( cmnd = cmndEneRoot; cmnd; cmnd = cmnd->cmndLink )
+        for ( cmnd = cmndEneRoot; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( mask & cmnd->base->type && cmnd != bodyPtr && cmnd->condition.dead < 2 )
             {
@@ -4530,7 +4519,7 @@ int ccAI::CountTargetInArea( int mask, float range )
     }
     if ( mask & 6 && cmndPcRoot )
     {
-        for ( cmnd = cmndPcRoot; cmnd; cmnd = cmnd->cmndLink )
+        for ( cmnd = cmndPcRoot; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( mask & cmnd->base->type && cmnd != bodyPtr && !cmnd->condition.dead )
             {
@@ -4638,7 +4627,7 @@ ccChar *ccAI::SearchDebuffUnusedEnemy( int skill )
     s->distm = -1.0f;
     if ( cmndEneRoot )
     {
-        for ( cmnd = cmndEneRoot; cmnd; cmnd = cmnd->cmndLink )
+        for ( cmnd = cmndEneRoot; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( cmnd->condition.dead < 2 )
             {
@@ -4694,7 +4683,7 @@ ccChar *ccAI::SearchBuffUnusedFellow( int skill )
     s->distm = -1.0f;
     if ( cmndPcRoot )
     {
-        for ( cmnd = cmndPcRoot; cmnd; cmnd = cmnd->cmndLink )
+        for ( cmnd = cmndPcRoot; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( !cmnd->condition.dead )
             {

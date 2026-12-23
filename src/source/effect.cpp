@@ -7387,7 +7387,7 @@ int checkEffAbilityColor( int ab )
 effDrainCtrl
 ================
 */
-#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii OPEN: 10 of 146 words, register/schedule: type, time, num land in s3, s2, s5 where retail has s5, s3, s2 (the parameter rotation of effSkillTornadeObjPos); local declaration orders tried
+#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii OPEN: 10 of 146 words, register/schedule: type, time, num land in s3, s2, s5 where retail has s5, s3, s2; a do-while macro around the target store and copy closes it, but the same macro breaks effSkillStart and effSkillStartEffect, so it is no original macro
 ccEffect *effDrainCtrl( ccChar *ap, ccChar *bp, int type, int time, int num )
 {
     ccEffect *eff;

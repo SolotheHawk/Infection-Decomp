@@ -381,7 +381,6 @@ void FIELD::CalcQuadVertexNormal()
 FIELD::CalcVertexColor
 ================
 */
-#ifdef NON_MATCHING // 005aed50 CalcVertexColor__5FIELDFPfP14ccDistantLight OPEN: 15 of 54 words, register/schedule: retail computes light->color before the vn index, not closed
 void FIELD::CalcVertexColor( float *ambient, ccDistantLight *light )
 {
     float direc[4];
@@ -392,11 +391,10 @@ void FIELD::CalcVertexColor( float *ambient, ccDistantLight *light )
     {
         for ( j = 0; j < 80; j++ )
         {
-            Lambert( direc, vn[i][j], color[i][j], ambient, light->color );
+            Lambert( direc, vn[i][j], color[i][j], ambient, light->GetColor() );
         }
     }
 }
-#endif
 
 /*
 ================

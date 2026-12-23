@@ -22,6 +22,7 @@ public:
     void fieldSetup();
     void townDisp();
     void allDisp( int sw );
+    void DrawBack();                             // invented name: inline, see loaddisp.cpp
     void setupInit();
     ~ccLoadDisp();
     void serverDisp();

@@ -32,6 +32,12 @@ static inline ccChar *ccGetPartyChar( int n )
     return ccPartyManager.memberChar[n];
 }
 
+// invented name: ccGetPartyChar's counterpart (ccSPC::SetParty)
+static inline void ccSetPartyChar( int n, ccChar *ch )
+{
+    ccPartyManager.memberChar[n] = ch;
+}
+
 int checkPartyMenberNum( int n );
 int getPartyMenberID( int n );
 int getPartyMenberNum();

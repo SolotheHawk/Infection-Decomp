@@ -367,15 +367,15 @@ ccChar *ccEntryGimCircle( ccEntry *ent )
 ccDestMagicCircle
 ================
 */
-#ifdef NON_MATCHING // 00455870 ccDestMagicCircle__FP10ccEntryObj OPEN: 1 word, addu operand order of the mcpart index: retail records no i, so the loop is an inline helper (deletePart, invented); it matches only when the helper is called through a fresh (ccMagicCircle *)obj instead of gw, a steering cast (AGENTS.md, inline context)
+#ifdef NON_MATCHING // 00455870 ccDestMagicCircle__FP10ccEntryObj MATCH-PENDING: R17, the test and the helper call go through a fresh cast of obj instead of gw only to fix the operand order of one addu
 static void ccDestMagicCircle( ccEntryObj *obj )
 {
     ccMagicCircle *gw;
 
     gw = (ccMagicCircle *)obj;
-    if ( gw->partFlag )
+    if ( ( (ccMagicCircle *)obj )->partFlag )
     {
-        gw->deletePart();
+        ( (ccMagicCircle *)obj )->deletePart();
         gw->partFlag = 0;
     }
 }

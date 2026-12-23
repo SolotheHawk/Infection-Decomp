@@ -1134,7 +1134,7 @@ void ccParticleGenerator::ParticleDelete()
 ccParticle::Setup
 ================
 */
-#ifdef NON_MATCHING // 001bf0f0 Setup__10ccParticleFP19ccParticleGeneratoriii OPEN: 10 of 504 words, register/schedule: retail loads pChar before color for the final transparency store
+#ifdef NON_MATCHING // 001bf0f0 Setup__10ccParticleFP19ccParticleGeneratoriii OPEN: 2 of 504 words, register: the final transparency store goes through a0 in retail, through the saved register of tex here
 void ccParticle::Setup( ccParticleGenerator *genPtr, int pTex, int patNum, int distCheck )
 {
     int texture;
@@ -1504,7 +1504,8 @@ retry:
     layer = 0;
     if ( style == 0 )
     {
-        ( (ccEff *)pChar )->transparency = (float)color / 2048.0f;
+        tex = (ccEff *)pChar;
+        tex->transparency = (float)color / 2048.0f;
     }
 }
 #endif

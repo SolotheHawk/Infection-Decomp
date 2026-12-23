@@ -708,15 +708,15 @@ void ccThStaffRollCtrl::_BGOnly()
 ccThStaffRollLine::ccThStaffRollLine
 ================
 */
-#ifdef NON_MATCHING // 00413860 __ct__17ccThStaffRollLineFv OPEN: 8 of 44 words, register/schedule or referent: with the inline ccKanji constructor retail stores sysLayer through a register loaded after the 3 constant, this build loads it first
+#ifdef NON_MATCHING // 00413860 __ct__17ccThStaffRollLineFv OPEN: 3 of 44 words, register/schedule: retail loads the address of sysLayer before it reads m_kanji again, this build after
 ccThStaffRollLine::ccThStaffRollLine()
 {
     m_x = 0;
     m_y = 0;
     m_linkRoot = 0;
     m_kanji = new ccKanji;
-    m_kanji->kt = 3;
-    m_kanji->layer = &sysLayer;
+    m_kanji->SetKt( 3 );
+    m_kanji->SetLayer( &sysLayer );
     m_setLayer = &sysLayer;
     Init();
     m_setCtrl = 0;

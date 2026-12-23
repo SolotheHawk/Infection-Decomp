@@ -1356,7 +1356,7 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
     while ( pc )
     {
         pcnum++;
-        pc = pc->cmndLink;
+        pc = ccNextCmnd( pc );
     }
     if ( pcnum == 1 && cmndPcRoot->condition.dead != 0 )
     {
@@ -1379,7 +1379,7 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
 
         dist0 = 1.17549435e-38f;
         ret = 0;
-        for ( pc = cmndPcRoot; pc; pc = pc->cmndLink )
+        for ( pc = cmndPcRoot; pc; pc = ccNextCmnd( pc ) )
         {
             cd = &pc->condition;
             if ( cd->dead == 0 )
@@ -1419,7 +1419,7 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
         {
             if ( tt->GetHP() <= 0 )
             {
-                tt = tt->cmndLink;
+                tt = ccNextCmnd( tt );
                 continue;
             }
             tba = &( (ccSpcParam *)tt->personality )->real.battleAbility;
@@ -1588,7 +1588,7 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
                     break;
                 }
             }
-            tt = tt->cmndLink;
+            tt = ccNextCmnd( tt );
         }
         ret = 0;
         if ( minChar )

@@ -4813,22 +4813,6 @@ inline void ccMenuCtrl::ChangeStatus( int n )
     }
 }
 
-// invented names: a thread's two deletion handlers and their objects
-static inline void ccSetThreadDelete( ccTscb *tscb, void ( *f )( void * ),
-                                      void *m )
-{
-    tscb->func = f;
-    tscb->tmng = m;
-}
-
-// invented name: a thread's delete function and its argument
-static inline void ccSetThreadDeleteI( ccTscb *tscb, void ( *f )( void * ),
-                                       void *m )
-{
-    tscb->funcI = f;
-    tscb->tmngI = m;
-}
-
 /*
 ================
 ccThMenu
@@ -4844,8 +4828,8 @@ void ccThMenu( void *data )
     tsmMenu->name = "MENU";
     tsmMenu->mask |= 2;
     ccMenu = new ccMenuCtrl;
-    ccSetThreadDelete( tsmMenu, ccThMenuDelete, ccMenu );
-    ccSetThreadDeleteI( tsmMenu, ccThMenuDeleteInstant, ccMenu );
+    tsmMenu->SetDelete( ccThMenuDelete, ccMenu );
+    tsmMenu->SetDeleteI( ccThMenuDeleteInstant, ccMenu );
     do
     {
         tsmMenu->Breath( 1 );
@@ -6476,7 +6460,7 @@ void ccMenuCtrl::ChatMenu2()
 ccMenuCtrl::ChatMenu3
 ================
 */
-#ifdef NON_MATCHING // 0052c0b0 ChatMenu3__10ccMenuCtrlFv OPEN: 50 of 652 words, register/schedule: the member loop's index, the list pointer, the order's member and the skill's registers
+#ifdef NON_MATCHING // 0052c0b0 ChatMenu3__10ccMenuCtrlFv OPEN: 35 of 652 words, register/schedule: the member loop's index, the list pointer, the order's member and the skill's registers
 void ccMenuCtrl::ChatMenu3()
 {
     ccMenuList *ml;                          // s0
@@ -6622,7 +6606,7 @@ void ccMenuCtrl::ChatMenu3()
                 cmndt = cmndObjRoot;
             }
             i = 0;
-            for ( ; cmndt; cmndt = cmndt->cmndLink )
+            for ( ; cmndt; cmndt = ccNextCmnd( cmndt ) )
             {
                 if ( cmndt != cmndTarget && !cmndt->condition.dead )
                 {
@@ -8622,7 +8606,7 @@ void ccMenuCtrl::TargetMenu()
 
                                 if ( ep->PPcount == 0 )
                                 {
-                                    cmnd = cmnd->cmndLink;
+                                    cmnd = ccNextCmnd( cmnd );
                                     continue;
                                 }
                             }
@@ -8633,7 +8617,7 @@ void ccMenuCtrl::TargetMenu()
 
                                 if ( ep->PPcount == 0 )
                                 {
-                                    cmnd = cmnd->cmndLink;
+                                    cmnd = ccNextCmnd( cmnd );
                                     continue;
                                 }
                             }
@@ -8653,7 +8637,7 @@ void ccMenuCtrl::TargetMenu()
                             }
                         }
                     }
-                    cmnd = cmnd->cmndLink;
+                    cmnd = ccNextCmnd( cmnd );
                 }
             }
             ccMsgData m;
@@ -8827,7 +8811,7 @@ static inline void ccCountDrain( ccSaveData *save )
 ccMenuCtrl::DataDrainMenu
 ================
 */
-#ifdef NON_MATCHING // 00532ae0 DataDrainMenu__10ccMenuCtrlFv OPEN: 637 of 2507 words, register/schedule: the fade id, stream number and thread pointers sit in other saved registers; two float loads order differently
+#ifdef NON_MATCHING // 00532ae0 DataDrainMenu__10ccMenuCtrlFv OPEN: 647 of 2507 words, register/schedule: the fade id, stream number and thread pointers sit in other saved registers; two float loads order differently
 void ccMenuCtrl::DataDrainMenu()
 {
     ccTscb *tsmEne;
@@ -9072,7 +9056,7 @@ void ccMenuCtrl::DataDrainMenu()
 
                         if ( !ep->PPcount )
                         {
-                            cmnd = cmnd->cmndLink;
+                            cmnd = ccNextCmnd( cmnd );
                             continue;
                         }
                     }
@@ -9082,7 +9066,7 @@ void ccMenuCtrl::DataDrainMenu()
 
                         if ( !ep->PPcount )
                         {
-                            cmnd = cmnd->cmndLink;
+                            cmnd = ccNextCmnd( cmnd );
                             continue;
                         }
                     }
@@ -9134,7 +9118,7 @@ void ccMenuCtrl::DataDrainMenu()
                         }
                     }
                 }
-                cmnd = cmnd->cmndLink;
+                cmnd = ccNextCmnd( cmnd );
             }
         }
         if ( !( cmndTarget->base->type & 0x80 ) )
@@ -16621,7 +16605,6 @@ static inline void ccSetDrainItem( ccMenuCtrl *mc, int ca, int id )
 ccMenuCtrl::FountainMenu3
 ================
 */
-#ifdef NON_MATCHING // 00548a00 FountainMenu3__10ccMenuCtrlFv OPEN: 5 of 1330 words, register/schedule: in the spring's table search retail keeps the found index in a1 and the table in a0, ours the reverse
 void ccMenuCtrl::FountainMenu3()
 {
     ccMenuList *ml;
@@ -16813,8 +16796,8 @@ void ccMenuCtrl::FountainMenu3()
         break;
     case 7:
     {
-        int in;
         short *fet;
+        int in;
         int elv;
 
         elv = game->server;
@@ -17093,7 +17076,6 @@ void ccMenuCtrl::FountainMenu3()
         SetFountainCamera();
     }
 }
-#endif
 
 /*
 ================

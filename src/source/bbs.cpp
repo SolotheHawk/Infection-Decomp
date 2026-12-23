@@ -1051,7 +1051,6 @@ void ccBBSThreadObj::CreateViewTbl()
 ccBBSThreadObj::BbsCheck
 ================
 */
-#ifdef NON_MATCHING // 004041f0 BbsCheck__14ccBBSThreadObjFv OPEN: 4 of 31 words, register/schedule: retail loads the message index, then the thread index, then saveData and sums thread offset + saveData before the message index; ours takes saveData in the other register
 int ccBBSThreadObj::BbsCheck()
 {
     ccBBSMsgObj * *tbl;
@@ -1060,14 +1059,13 @@ int ccBBSThreadObj::BbsCheck()
     tbl = m_msgTbl;
     for ( i = 0; i < m_maxVisibles; i++ )
     {
-        if ( saveData->GetBbsState( m_logicalindex, tbl[i]->m_logicalindex ) == 1 )
+        if ( saveData->GetBbsState( GetIndex(), tbl[i]->GetIndex() ) == 1 )
         {
             return 1;
         }
     }
     return 3;
 }
-#endif
 
 /*
 ================

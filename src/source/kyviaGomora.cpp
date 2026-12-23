@@ -1246,7 +1246,7 @@ void kyviaGomora::CheckCountAtkTime()
                 else
                 {
                     num = 0;
-                    for ( pc = cmndPcRoot; pc; pc = pc->cmndLink )
+                    for ( pc = cmndPcRoot; pc; pc = ccNextCmnd( pc ) )
                     {
                         num++;
                     }
@@ -1331,7 +1331,7 @@ ccChar *kyviaGomora::RndTarget()
 
     Retake = 0;
     num = 0;
-    for ( pc = cmndPcRoot; pc; pc = pc->cmndLink )
+    for ( pc = cmndPcRoot; pc; pc = ccNextCmnd( pc ) )
     {
         num++;
     }
@@ -1355,7 +1355,7 @@ retry:
                 target = pc;
                 break;
             }
-            pc = pc->cmndLink;
+            pc = ccNextCmnd( pc );
         }
     }
     return target;

@@ -20,6 +20,10 @@ public:
     int Read2( unsigned int lsn, unsigned int sectSize, void *buf );
     void StStart( unsigned int lsn );
     void StInit();
+    // invented names: the read mode's fields (retail loads ccCd before the spindle constant, ccCdInit)
+    void SetTryCount( unsigned char n ) { cdMode.trycount = n; }
+    void SetSpindle( unsigned char n ) { cdMode.spindlctrl = n; }
+    void SetDataPattern( unsigned char n ) { cdMode.datapattern = n; }
 
     sceCdRMode cdMode;                           // 0x00
     unsigned int sectNum;                        // 0x04

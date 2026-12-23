@@ -128,6 +128,12 @@ public:
     ccAnm *anm;                                  // 0xd4
 };
 
+// invented name: the next character of a command list (personal.cpp, skill.cpp)
+static inline ccChar *ccNextCmnd( ccChar *ch )
+{
+    return ch->cmndLink;
+}
+
 // invented name: the character's condition
 static inline ccCondition *ccGetCondition( ccChar *ch )
 {

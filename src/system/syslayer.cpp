@@ -537,12 +537,13 @@ static void iFuncBuffSampling0( bsPacket0 *pk0 )
 iFuncBuffSampling1
 ================
 */
-#ifdef NON_MATCHING // 00106d70 iFuncBuffSampling1__FP9bsPacket1 OPEN: 4 of 21 words, order: retail loads the texflush word before ccSys
+#ifdef NON_MATCHING // 00106d70 iFuncBuffSampling1__FP9bsPacket1 MATCH-PENDING: R17, ccGetSamplingBuffAdrs steps its own copy of n only to fix the order of the sum, and tbp holds the buffer number before the address
 static void iFuncBuffSampling1( bsPacket1 *pk1 )
 {
     unsigned long tbp;
 
-    tbp = ccGetSamplingBuffAdrs( *(int *)&pk1->bs1.texflush );
+    tbp = *(int *)&pk1->bs1.texflush;
+    tbp = ccGetSamplingBuffAdrs( tbp );
     *(unsigned long *)&pk1->bs1.tex0 = SCE_GS_SET_TEX0( tbp, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0 );
     *(unsigned long *)&pk1->bs2.frame1 = SCE_GS_SET_FRAME( tbp >> 5, 8, 0, 0 );
 }

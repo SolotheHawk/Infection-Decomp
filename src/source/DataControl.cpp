@@ -797,7 +797,7 @@ void Data_Control::SetLoadPar( ccSaveDataInfo *infoState, int no )
 Data_Control::Init
 ================
 */
-#ifdef NON_MATCHING // 00402e40 Init__12Data_ControlFv OPEN: 9 of 496 words, register: the shared constant 1 takes v0 and the save system pointer v1 in retail, the reverse compiled
+#ifdef NON_MATCHING // 00402e40 Init__12Data_ControlFv MATCH-PENDING: R17, the constant 1 goes through the loop counter n only to fix two registers; the m_Cur->SetTex calls use it plainly
 void Data_Control::Init()
 {
     int n;
@@ -805,11 +805,12 @@ void Data_Control::Init()
     m_CurXY.X = 0;
     m_CurXY.Y = 0;
     m_PrevFlg = 0;
-    m_StratProc = 1;
+    n = 1;
+    m_StratProc = n;
     m_LoadFlg = 0;
     m_CurNo = ccSavePort();
     m_DataNO = saveSys->fileNum;
-    m_Max = 1;
+    m_Max = n;
     m_Min = 0;
     m_dialog = 0;
     m_Pushflg = 0;

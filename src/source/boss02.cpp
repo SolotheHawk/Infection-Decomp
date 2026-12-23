@@ -2051,7 +2051,7 @@ ccChar *ccBoss02::RndTarget()
 
     Retake = 0;
     num = 0;
-    for ( pc = cmndPcRoot; pc; pc = pc->cmndLink )
+    for ( pc = cmndPcRoot; pc; pc = ccNextCmnd( pc ) )
     {
         num++;
     }
@@ -2075,7 +2075,7 @@ ccChar *ccBoss02::RndTarget()
                     target = pc;
                     break;
                 }
-                pc = pc->cmndLink;
+                pc = ccNextCmnd( pc );
             }
         }
         break;

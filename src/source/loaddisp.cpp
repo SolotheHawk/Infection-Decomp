@@ -455,15 +455,26 @@ void ccLoadDispThDel( void * )
 
 /*
 ================
+ccLoadDisp::DrawBack
+================
+*/
+// invented name: the background layer, as retail expands it in ccLoadDispTh (the object is loaded once)
+inline void ccLoadDisp::DrawBack()
+{
+    worldman->SetActiveLayer( 0 );
+    backAnm->Animate();
+    backAnm->Draw();
+}
+
+/*
+================
 ccLoadDispTh
 ================
 */
-#ifdef NON_MATCHING // 0019c290 ccLoadDispTh__FPv OPEN: 11 of 101 words, register/schedule: retail keeps ld in s1 across the wait loop's calls, this build loads it again at each use
 void ccLoadDispTh( void *data )
 {
-    int i;                                   // s1
-    ccTscb *tsm;                             // s0
-
+    int i;
+    ccTscb *tsm;
     tsm = (ccTscb *)data;
     tsm->name = "LOAD DISP";
     tsm->mask |= 2;
@@ -475,9 +486,7 @@ void ccLoadDispTh( void *data )
         ld->allDisp( 0 );
         if ( ccGetStreamCode() != 107 )
         {
-            worldman->SetActiveLayer( 0 );
-            ld->backAnm->Animate();
-            ld->backAnm->Draw();
+            ld->DrawBack();
         }
     }
     if ( ld->loadType < 2 )
@@ -498,7 +507,6 @@ void ccLoadDispTh( void *data )
     ld = 0;
     ccDeleteThread( tsm );
 }
-#endif
 
 /*
 ================

@@ -1184,7 +1184,6 @@ void ccSoundFadeOut()
 ccSndBgmCtrl
 ================
 */
-#ifdef NON_MATCHING // 0017b020 ccSndBgmCtrl__Fv OPEN: 40 of 677 words, register/schedule: registers ignored it is exact; retail keeps a0 reserved through the town and playtype cases and colors the expanded sequence volume first
 void ccSndBgmCtrl()
 {
     switch ( ccSnd->sqLoadParam )
@@ -1195,14 +1194,14 @@ void ccSndBgmCtrl()
         case 0:
             ccSnd->stageParam = 1;
             ccSnd->waterFlag = 0;
-            if ( saveData->crisis == 1 )
+            if ( saveData->GetCrisis() == 1 )
             {
                 ccSqPlay( 2 );
             }
             break;
 
         case 2:
-            if ( saveData->crisis == 1 )
+            if ( saveData->GetCrisis() == 1 )
             {
                 ccSqPlay( 2 );
             }
@@ -1281,7 +1280,6 @@ void ccSndBgmCtrl()
     }
     ccSnd->sqReadyFlag = 1;
 }
-#endif
 
 /*
 ================

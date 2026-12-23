@@ -1503,7 +1503,6 @@ void ccBoss03::OnThinkDataDrain()
 ccBoss03::OnThinkChase
 ================
 */
-#ifdef NON_MATCHING // 0048bd50 OnThinkChase__8ccBoss03Fv OPEN: 8 of 158 words, register/schedule: retail loads SetFade's first argument (m_fade at 136) before the two constants, this build after them
 void ccBoss03::OnThinkChase()
 {
     int cnt;
@@ -1514,7 +1513,7 @@ void ccBoss03::OnThinkChase()
     case 0:
         SpdUp( 150.0f, 150.0f );
         EraseCmndTarget();
-        m_animateChase.SetFade( transparency, 0.5f, 15.0f );
+        m_animateChase.SetFade( GetTransparency(), 0.5f, 15.0f );
         ccSeOn3D( 229, pos );
         actProccess++;
         break;
@@ -1561,7 +1560,6 @@ void ccBoss03::OnThinkChase()
         break;
     }
 }
-#endif
 
 /*
 ================

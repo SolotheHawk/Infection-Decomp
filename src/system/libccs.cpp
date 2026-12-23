@@ -1446,7 +1446,6 @@ ccStream::CompleteChunk
 #define CC_MODEL_SHARE_OBJ  0x06
 #define CC_MODEL_SHADOW     0x08
 
-#ifdef NON_MATCHING // 00147a60 CompleteChunk__8ccStreamFv OPEN: 19 of 305 words, register/schedule: retail keeps the model chunk in t1 and the clump's index table in t2 (ours swaps them), and the shift loop's parent value in v1 with the counter in a1 (ours a0 and a2)
 void ccStream::CompleteChunk()
 {
     ccModelChunk *model;
@@ -1475,8 +1474,7 @@ void ccStream::CompleteChunk()
     {
         if ( ccIndexChunk( bboxChunk->modelIndex ) )
         {
-            model = (ccModelChunk *)ccIndexChunk( bboxChunk->modelIndex );
-            model->bbox = bboxChunk->bbox;
+            ( (ccModelChunk *)ccIndexChunk( bboxChunk->modelIndex ) )->bbox = bboxChunk->bbox;
         }
         next = bboxChunk->next;
         bboxChunk->index->chunk = 0;
@@ -1539,7 +1537,7 @@ parentFound:
                                     for ( i = j; i < clumpChunk->objNum; i++ )
                                     {
                                         n = clumpChunk->parentTbl[ i + 1 ];
-                                        if ( n >= j )
+                                        if ( j <= n )
                                         {
                                             n--;
                                         }
@@ -1564,7 +1562,6 @@ parentFound:
     {
     }
 }
-#endif
 
 // invented names: the two passes that build the substitute objects of a stream's materials and lights
 // (retail inlines both into CompleteDecodeSetup, which records no locals)
