@@ -2,6 +2,8 @@
 
 #include "source/enemy.h"
 #include "source/calc.h"
+#include "source/hit.h"
+#include "system/libhit.h"
 #include "source/enesub.h"
 #include "source/gamectrl.h"
 #include "source/camera.h"
@@ -653,32 +655,175 @@ unsigned char ccEnemy::affectEnemy()
 ccEnemy::moveEnemy
 ================
 */
-#ifdef NON_MATCHING // 00433e80 moveEnemy__7ccEnemyFv
 void ccEnemy::moveEnemy()
 {
-    int i;                                   // s0
-    int cRateB;                              // s2
-    int cRateA;                              // s0
-    float lcs;                               // $f1
-    float lcd;                               // $f20
-    float lcc;                               // sp+208
-    float lf;                                // sp+208
-    float bp[4];                             // sp+176
-    float ap[4];                             // sp+160
-    float hp1[4];                            // sp+144
-    int retry;                               // s1
-    int result;                              // s0
-    float lposP[4];                          // sp+128
-    float lpos[4];                           // sp+112
-    float mvec[4];                           // sp+96
-    float mm;                                // $f21
-    float ss;                                // $f20
-    float ff;                                // sp+204
-    float overSpeed;                         // $f1
-    int correctRate;                         // v0
-    // TODO
+    int i;
+    int cRateA;
+    float lcs;
+    float lcd;
+    float lcc;
+    float lf;
+    float mvec[4];
+    float lpos[4];
+    float lposP[4];
+    float hp1[4];
+    float ap[4];
+    float bp[4];
+    int retry;
+    int result;
+    float mm;
+    float ss;
+    float ff;
+    float overSpeed;
+    int correctRate;
+    int cRateB;
+
+    cRateB = 128;
+    lcs = speed / 30.0f;
+    if ( lcs > 1.0f )
+    {
+        lcs = 0.6f + lcs;
+        bodyHit.radius *= lcs;
+        if ( bodyHit.radius > 600.0f )
+        {
+            bodyHit.radius = 600.0f;
+        }
+        cRateB = 32;
+    }
+    lcd = speed;
+    ff = mdirc[2];
+    for ( retry = 0; retry < 6; retry++ )
+    {
+        ccVu0ClearVector( mvec );
+        mvec[0] = lcd * sinf( ff );
+        mvec[1] = -( lcd * cosf( ff ) );
+        ccTransPosW2P( lposP, pos );
+        sceVu0AddVector( lposP, lposP, mvec );
+        lposP[3] = 1.0f;
+        ccTransPosP2W( lpos, lposP );
+        lpos[2] -= zoffs;
+        lf = ccLandHitCheck( lpos, 0x20000002 );
+        lpos[2] = lposP[2] = zoffs + lf;
+        sceVu0CopyVector( bodyHit.pos, lpos );
+        result = bodyHit.CollisionDetection();
+        if ( !result )
+        {
+            break;
+        }
+        sceVu0AddVector( lpos, mvec, bodyHit.offset );
+        sceVu0AddVector( lpos, lpos, pos );
+        lpos[3] = 1.0f;
+        mm = ccGetDirc( pos, lpos );
+        ccSetDirc( &ff, mm, cRateB );
+        lcc = 1.0f - 0.0005f * bParam->width;
+        lcd *= lcc;
+        if ( retry == 4 && bodyHit.radius > 200.0f )
+        {
+            bodyHit.radius = 200.0f;
+            ccSetDirc( &ff, mdirc[2], cRateB >> 1 );
+            lcd *= 2.0f;
+            cRateB >>= 2;
+        }
+        else
+        {
+            bodyHit.radius *= 0.9f;
+        }
+        if ( bParam->height >= 300.0f )
+        {
+            bodyHit.height *= 0.9f;
+        }
+    }
+    sceVu0CopyVector( hp1, lpos );
+    ccTransPosW2P( lposP, pos );
+    ccTransPosP2W( lpos, lposP );
+    sceVu0CopyVector( ap, lpos );
+    sceVu0CopyVector( bp, hp1 );
+    lf = bParam->height / 2.0f;
+    ap[2] += lf;
+    bp[2] += lf;
+    lf = ccHitCheckLM2( ap, bp, 0x40000002 );
+    if ( lf != -1.0f )
+    {
+        ccVu0ZeroVector( mvec );
+    }
+    else
+    {
+        sceVu0SubVector( mvec, hp1, lpos );
+    }
+    sceVu0AddVector( lpos, lpos, mvec );
+    sceVu0AddVector( lposP, lposP, mvec );
+    if ( retry )
+    {
+        if ( result > 1 )
+        {
+            ccSetDist( &speed, 0.0f, 0.1f );
+            sceVu0ScaleVector( mvec, mvec, 0.5f );
+            sceVu0SubVector( lpos, lpos, mvec );
+            sceVu0SubVector( lposP, lposP, mvec );
+        }
+        lf = ccGetDircChgF( ff, mm, cRateB );
+        ss = 0.1308997f * retry;
+        if ( lf < 0.0f )
+        {
+            ss *= -1.0f;
+        }
+        overSpeed = speed / maxSpd;
+        if ( overSpeed > 1.0f )
+        {
+            overSpeed = 1.0f;
+        }
+        ss *= overSpeed;
+        overSpeed = 1.0f + 0.05f * hitCnt;
+        ss *= overSpeed;
+        correctRate = ccCheckObjectSize( this );
+        switch ( correctRate )
+        {
+        case 4:
+            cRateA = cRateB >> 2;
+            break;
+        case 3:
+            cRateA = cRateB >> 1;
+            cRateB <<= 1;
+            break;
+        case 1:
+        default:
+            cRateA = cRateB << 2;
+            cRateB <<= 4;
+            break;
+        }
+        ss = ccPiLimit( mdirc[2] + ss );
+        if ( speed )
+        {
+            ccSetDirc( &mdirc[2], ff, cRateA );
+            ccSetDirc( &mdirc[2], ss, cRateB );
+        }
+    }
+    if ( !retry )
+    {
+        hitCnt = 0;
+        optFlag1 = ccRand() & 1;
+    }
+    else
+    {
+        hitCnt++;
+    }
+    if ( retry )
+    {
+        for ( i = 0; i < retry; i++ )
+        {
+            ccSetDist( &hitSpd, 0.8f, 0.06f );
+        }
+    }
+    else
+    {
+        ccSetDist( &hitSpd, 1.0f, 0.06f );
+    }
+    bodyHit.radius = bParam->width;
+    bodyHit.height = bParam->height / 2.0f;
+    sceVu0CopyVector( pos, lpos );
+    sceVu0CopyVector( posP, lposP );
+    sceVu0CopyVector( bodyHit.pos, pos );
 }
-#endif
 
 /*
 ================
