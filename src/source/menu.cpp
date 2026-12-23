@@ -3568,28 +3568,166 @@ void ccMenuCtrl::SkillMenu()
 ccMenuCtrl::SkillMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0052d180 SkillMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::SkillMenuDisp()
 {
-    int y;                                   // s6
-    int x;                                   // v0
-    int i;                                   // s2
-    int my;                                  // v0
-    char str[177];                           // sp+208
-    int ski;                                 // s1
-    int kn;                                  // s0
-    short sl[20];                            // sp+160
-    int df;                                  // v0
-    // int x;                                   // v0 (listed again: an inner block's local of the same name)
-    int n1;                                  // v0
-    int n0;                                  // v0
-    // int i;                                   // a1 (listed again: an inner block's local of the same name)
-    // int y;                                   // a0 (listed again: an inner block's local of the same name)
-    ccChar *cmnd;                            // v0
-    ccMenuList *ml;                          // s5
-    // TODO
+    int kn;
+    int y;
+    int x;
+    short sl[20];
+    char str[177];
+    int ski;
+    int df;
+    ccChar *cmnd;
+    ccMenuList *ml;
+    ml = &menuList[menu];
+    cmnd = 0;
+    if ( menu == 72 )
+    {
+        int y = 0;
+
+        for ( int i = 1; i < 3; i++ )
+        {
+            cmnd = ccPartyManager.memberChar[i];
+            if ( cmnd )
+            {
+                if ( chatMember == y )
+                {
+                    break;
+                }
+                y++;
+            }
+        }
+    }
+    else
+    {
+        cmnd = plw.pw;
+    }
+    menuWindow->SetType( 1 );
+    if ( exceptionDisp == 1 )
+    {
+        SetSpriteColor( menuWindow, 7 );
+        SetSpriteColor( menuKanji, 7 );
+        SetSpriteColor( settingKanji[0], 7 );
+        SetFontColor( font, 7 );
+    }
+    else
+    {
+        SetSpriteColor( menuWindow, 0 );
+        SetSpriteColor( menuKanji, 0 );
+        SetSpriteColor( settingKanji[0], 0 );
+        SetFontColor( font, 0 );
+    }
+    menuWindow->SetAlpha( alpha );
+    menuKanji->SetAlpha( kanjiAlpha );
+    settingKanji[0]->SetAlpha( kanjiAlpha );
+    font->SetAlpha( kanjiAlpha );
+    menuWindow->SetPos( 39.0f, 96.0f );
+    menuWindow->DispSquareTag( ml->x, ml->y, ml->page, ml->pageNum, 8 );
+    if ( ml->y < ml->my )
+    {
+        menuWindow->SetPos( 39.0f, 96.0f );
+        menuWindow->DispScrollBar( ml->x, ml->y, ml->dy, ml->my );
+    }
+    menuWindow->SetPos( 55.0f, 64.0f );
+    menuWindow->DispButton( 4 );
+    SetSpritePosXF( menuWindow, ( ml->x + 2 ) * 14 + 23, 64.0f );
+    menuWindow->DispButton( 6 );
+    menuWindow->SetCenter( 0.0f, 0.0f );
+    if ( kanjiAlpha > 0 )
+    {
+        menuKanji->SetClm( 16, 0, 0, 1 );
+        SetSpritePosXF( menuKanji, ( ml->page + 2 ) * 14 + 39, 84.0f );
+        menuKanji->MakePacket( 0, 1 );
+        menuKanji->Extract( ccKanjiStrSeparate( skillMenuTag, ml->page ) );
+    }
+    x = ml->x;
+    if ( ml->y < ml->my )
+    {
+        x--;
+    }
+    df = 3;
+    if ( exceptionDisp == 2 )
+    {
+        df = 2;
+    }
+    menuWindow->DispSelectCursol( 39.0f, ( ml->select - ml->dy ) * 20 + 112,
+                                  x, ml->select + ml->page * 20, alpha, df );
+    SetSkillList( cmnd->base->id, ml->page, sl, 0 );
+    if ( kanjiAlpha > 0 )
+    {
+        kn = 0;
+        ski = 0;
+        settingKanji[0]->SetClm( 16, 0, 0, 1 );
+        settingKanji[1]->SetClm( 16, 0, 0, 1 );
+        font->SetType( 1 );
+        str[0] = 0;
+        for ( int i = 0; i < 20; i++ )
+        {
+            if ( sl[i] >= 0 && ml->dy <= i )
+            {
+                ccKanjiStrcat( str, ccGetSkillParam( sl[i] )->name, 16 );
+                if ( game->GetArea() == 0 ||
+                     ccGetSkillParam( sl[i] )->cost > cmnd->GetSP() )
+                {
+                    reverseHead |= 1 << i;
+                }
+                else if ( ccCheckSkillUseful( sl[i] ) )
+                {
+                    reverseHead &= ~( 1 << i );
+                }
+                else
+                {
+                    reverseHead |= 1 << i;
+                    if ( menu == 72 && sl[i] != 180 )
+                    {
+                        if ( game->GetInBattle() )
+                        {
+                            reverseHead &= ~( 1 << i );
+                        }
+                        else if ( ml->page != 0 && ml->page != 1 &&
+                                  ml->page != 4 )
+                        {
+                            reverseHead &= ~( 1 << i );
+                        }
+                    }
+                }
+                if ( reverseHead & ( 1 << i ) )
+                {
+                    SetSpriteColor( settingKanji[ski], 0 );
+                    SetFontColor( font, 0 );
+                }
+                else
+                {
+                    SetSpriteColor( settingKanji[ski], 7 );
+                    SetFontColor( font, 7 );
+                }
+                settingKanji[ski]->SetAlpha( kanjiAlpha );
+                font->SetAlpha( kanjiAlpha );
+                y = ( ski * 8 + kn ) * 20 + 112;
+                settingKanji[ski]->SetPos( 53.0f, y );
+                settingKanji[ski]->MakePacket( kn, 1 );
+                font->SetPos( 221.0f, y );
+                font->MakeNum( 0, 3, ccGetSkillParam( sl[i] )->cost );
+                kn++;
+                if ( kn >= 8 )
+                {
+                    settingKanji[ski]->Extract( str );
+                    str[0] = 0;
+                    kn = 0;
+                    ski++;
+                }
+                if ( ski > 0 )
+                {
+                    break;
+                }
+            }
+        }
+        if ( kn )
+        {
+            settingKanji[ski]->Extract( str );
+        }
+    }
 }
-#endif
 
 /*
 ================
