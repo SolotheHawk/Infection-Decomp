@@ -3512,26 +3512,252 @@ void ccMenuCtrl::ChatMenu2()
 ccMenuCtrl::ChatMenu3
 ================
 */
-#ifdef NON_MATCHING // 0052c0b0 ChatMenu3__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 0052c0b0 ChatMenu3__10ccMenuCtrlFv OPEN: 50 of 652 words, register/schedule: the member loop's index, the list pointer, the order's member and the skill's registers
 void ccMenuCtrl::ChatMenu3()
 {
-    ccMsgData m;                             // sp+416
-    char *strc;                              // s0
-    float dist;                              // sp+448
-    float pos1[4];                           // sp+400
+    ccMenuList *ml;                          // s0
+    char str[177];                           // sp+112
+    ccChar * clist[16];                      // sp+304
+    float pos[4];                            // sp+368
     float pos0[4];                           // sp+384
+    float pos1[4];                           // sp+400
+    ccMsgData m;                             // sp+416
+    float dist;                              // sp+448
+    char *strc;                              // s0
     ccChar *cmndt;                           // v0
     ccSkillParam *spm;                       // s1
     ccCondition *con;                        // v0
-    float pos[4];                            // sp+368
-    ccChar * clist[16];                      // sp+304
     ccChar *cmndc;                           // v0
     ccChar *cmnd;                            // v0
     int y;                                   // s1
     int i;                                   // v0
-    char str[177];                           // sp+112
-    ccMenuList *ml;                          // s0
-    // TODO
+
+    ml = &menuList[menu];
+    y = 0;
+    cmnd = 0;
+    for ( i = 1; i < 3; i++ )
+    {
+        cmnd = ccPartyManager.memberChar[i];
+        if ( cmnd )
+        {
+            if ( chatMember == y )
+            {
+                break;
+            }
+            y++;
+        }
+    }
+    y = 0;
+    for ( i = 0; i < 16; i++ )
+    {
+        clist[i] = 0;
+    }
+    if ( chatSkill >= 0 && ( ccGetSkillParam( chatSkill )->targetType & 3 ) )
+    {
+        for ( i = 0; i < 3; i++ )
+        {
+            ccChar *cmndc = ccPartyManager.memberChar[i];
+            if ( cmndc )
+            {
+                con = &cmndc->condition;
+                if ( chatSkill == 180 )
+                {
+                    if ( con->dead == 0 || con->dead == 5 )
+                    {
+                        continue;
+                    }
+                }
+                else if ( con->dead )
+                {
+                    continue;
+                }
+                clist[y] = cmndc;
+                y++;
+            }
+        }
+    }
+    else
+    {
+        for ( cmndc = cmndSortRoot; cmndc; cmndc = cmndc->cmndSort )
+        {
+            if ( cmndc->cmndDist <= 2200.0f )
+            {
+                con = &cmndc->condition;
+                if ( ( cmndc->base->type & 0xe0 ) && !con->dead )
+                {
+                    sceVu0CopyVector( pos, cmndc->pos );
+                    if ( ccCheckCameraDeg( pos, 0x1400 ) )
+                    {
+                        clist[y] = cmndc;
+                        y++;
+                        if ( y >= 16 )
+                        {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    switch ( proccess )
+    {
+    case 0:
+        ml->disp = 4;
+        ml->select = 0;
+        ml->dy = 0;
+        ml->my = y;
+        ml->y = 0;
+        if ( ml->my <= 0 )
+        {
+            ccOpenHelp( targetMenuWarn, 0 );
+            proccess = 10;
+            break;
+        }
+        if ( ml->my > 8 )
+        {
+            ml->y = 8;
+        }
+        else
+        {
+            ml->y = ml->my;
+        }
+        ml->disp = 6;
+        menuStatus = 1;
+        bgStatus = 3;
+        proccess++;
+    case 1:
+        str[0] = 0;
+        for ( i = 0; i < 16; i++ )
+        {
+            if ( ml->dy <= i )
+            {
+                ccKanjiStrcat( str, clist[i]->base->name, 16 );
+            }
+            if ( i - ml->dy >= ml->y - 1 )
+            {
+                break;
+            }
+        }
+        menuKanji->Extract( str );
+        SelectScr( 0, 0, 0 );
+        ccChangeCmndTarget( clist[ml->select] );
+        spm = ccGetSkillParam( chatSkill );
+        if ( spm->type & 0x6000 )
+        {
+            sceVu0CopyVector( pos0, cmndTarget->posP );
+            if ( cmndTarget->base->type & 6 )
+            {
+                cmndt = cmndPcRoot;
+            }
+            else if ( cmndTarget->base->type & 0xe0 )
+            {
+                cmndt = cmndEneRoot;
+            }
+            else
+            {
+                cmndt = cmndObjRoot;
+            }
+            i = 0;
+            for ( ; cmndt; cmndt = cmndt->cmndLink )
+            {
+                if ( cmndt != cmndTarget && !cmndt->condition.dead )
+                {
+                    sceVu0CopyVector( pos1, cmndt->posP );
+                    sceVu0SubVector( pos1, pos1, pos0 );
+                    pos1[2] = 0.0f;
+                    pos1[3] = 1.0f;
+                    dist = sqrtf( sceVu0InnerProduct( pos1, pos1 ) );
+                    if ( dist <= spm->targetRange + cmndt->base->width )
+                    {
+                        subTarget[i] = cmndt;
+                        i++;
+                        if ( i >= 16 )
+                        {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            ccChangeCmndTarget( 0 );
+            bgStatus = 1;
+            ReturnMenu();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            str[0] = 0;
+            if ( cmnd )
+            {
+                ( (ccSpcChar *)cmnd )->RequestChatCmd( chatAction,
+                                                      clist[ml->select],
+                                                      chatSkill );
+                strcat( str, cmnd->base->name );
+            }
+            strcat( str, ccKanjiStrSeparate( chatActionStr[0], 0 ) );
+            switch ( chatAction )
+            {
+            case 11:
+                strcat( str, ccKanjiStrSeparate( chatActionStr[0], 1 ) );
+                strcat( str, clist[ml->select]->base->name );
+                strcat( str, ccKanjiStrSeparate( chatActionStr[0], 10 ) );
+                ccChat->OpenChat( plw.pw, str );
+                break;
+            case 5:
+                if ( clist[ml->select] != plw.pw )
+                {
+                    strcat( str, ccKanjiStrSeparate( chatActionStr[0], 4 ) );
+                    strcat( str, ccGetSkillParam( chatSkill )->name );
+                    strcat( str, ccKanjiStrSeparate( chatActionStr[0], 3 ) );
+                    if ( clist[ml->select] == cmnd )
+                    {
+                        strcat( str,
+                                ccKanjiStrSeparate( chatActionStr[0], 2 ) );
+                    }
+                    else
+                    {
+                        strcat( str, clist[ml->select]->base->name );
+                    }
+                    strcat( str, ccKanjiStrSeparate( chatActionStr[0], 10 ) );
+                }
+                else
+                {
+                    strcat( str, ccKanjiStrSeparate( chatActionStr[0], 4 ) );
+                    strcat( str, ccGetSkillParam( chatSkill )->name );
+                    strcat( str, ccKanjiStrSeparate( chatActionStr[0], 10 ) );
+                }
+                ccChat->OpenChat( plw.pw, str );
+                break;
+            }
+            ccChangeCmndTarget( 0 );
+            CloseMenu();
+        }
+        break;
+    case 10:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        break;
+    }
+    if ( proccess == 1 )
+    {
+        y = 12;
+        if ( chatSkill >= 0 )
+        {
+            y = 13;
+        }
+        strc = chatMenuHelp[y];
+        m.emode = 256;
+        m.str[0] = 0;
+        m.str[1] = ccKanjiStrSeparate( strc, 0 );
+        m.str[2] = ccKanjiStrSeparate( strc, 1 );
+        m.str[3] = ccKanjiStrSeparate( strc, 2 );
+        ccMsg->DispMsg( &m, 0 );
+    }
 }
 #endif
 
