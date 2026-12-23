@@ -579,13 +579,6 @@ static void ccThMenuDeleteInstant( void *m )
     }
 }
 
-// invented name: the size of a sprite's source in texels
-static inline void ccSetSpriteTexSize( ccSprite *s, int w, int h )
-{
-    s->su = w;
-    s->sv = h;
-}
-
 // invented name: the size a sprite is drawn at
 static inline void ccSetSpriteDrawSize( ccSprite *s, float w, float h )
 {
@@ -748,7 +741,7 @@ ccMenuCtrl::ccMenuCtrl()
     menuBg->SetTex( "xwin_bg", "TEX_xwin_bg0", 1 );
     menuBg->SetLayer( menuLayer );
     menuBg->SetSource( 0, 0, 1 );
-    ccSetSpriteTexSize( menuBg, 64, 64 );
+    menuBg->SetSrcSize( 64, 64 );
     ccSetSpriteDrawSize( menuBg, 128.0f, 224.0f );
     menuProtect = new ccSprite;
     menuProtect->SetPrim( 16, 0 );
@@ -1322,7 +1315,7 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     menuWindowPr->DispTarget( n0, 1 );
     hsx = x + 74.0f;
     menuWindowPr->SetSource( 68, 128, 2 );
-    ccSetSpriteTexSize( menuWindowPr, 8, 16 );
+    menuWindowPr->SetSrcSize( 8, 16 );
     ccSetSpriteDrawSize( menuWindowPr, 8.0f, 25.0f );
     menuWindowPr->ctrl |= 0x20;
     menuWindowPr->SetPos( hsx, y + 24.0f + 6.0f );
@@ -1343,14 +1336,14 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     menuWindowPr->MakePacket( 1, 1 );
     menuWindowPr->SetSource( 0, 128, 1 );
     ccSetSpriteDrawSize( menuWindowPr, 84.0f, 16.0f );
-    ccSetSpriteTexSize( menuWindowPr, 84, 16 );
+    menuWindowPr->SetSrcSize( 84, 16 );
     hsx = 6.0f + hsx;
     menuWindowPr->SetPos( hsx, y + 24.0f );
     menuWindowPr->MakePacket( 0, 1 );
     menuWindowPr->SetPos( hsx, y + 52.0f );
     menuWindowPr->MakePacket( 1, 1 );
     menuWindowPr->SetSource( 84, 128, 1 );
-    ccSetSpriteTexSize( menuWindowPr, 8, 8 );
+    menuWindowPr->SetSrcSize( 8, 8 );
     n0 = hp * 56 / mhp;
     ccSetSpriteDrawSize( menuWindowPr, n0, 8.0f );
     menuWindowPr->SetPos( hsx + 84.0f - 56.0f - 2.0f, y + 24.0f + 4.0f );
@@ -1419,7 +1412,7 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     SetSpriteRGB( menuFace[cnum], fcol + fcol2 );
     menuFace[cnum]->SetAlpha( a );
     menuFace[cnum]->SetPos( x, y );
-    ccSetSpriteTexSize( menuFace[cnum], 96, 96 );
+    menuFace[cnum]->SetSrcSize( 96, 96 );
     ccSetSpriteDrawSize( menuFace[cnum], 96.0f, 96.0f );
     menuFace[cnum]->MakePacket( 0, 1 );
 }
