@@ -859,6 +859,12 @@ static inline void ccSetSpriteSize( ccSprite *s, int w, int h )
     s->sv = h;
 }
 
+// invented name: the menu's noise at one strength in all three bands
+static inline void ccSetNoizAll( ccNoiz *noiz, int n )
+{
+    noiz->SetNoiz( n, n, n );
+}
+
 static int virusCol[6][4][3] = {
     { { 0, 192, 255 }, { 0, 128, 255 }, { 0, 160, 255 }, { 0, 160, 255 } },
     { { 0, 255, 32 }, { 0, 255, 128 }, { 0, 255, 64 }, { 0, 255, 96 } },
@@ -910,7 +916,7 @@ static inline void ccSetSpriteAlpha4( ccSprite *s, int a )
 ccMenuCtrl::Disp
 ================
 */
-#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 5159 of 5408 words, control flow: frame 0x20 smaller than retail, so saved registers and stack slots differ; a few store and load orders
+#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 4179 of 5410 words, register/schedule: the saved registers are permuted (this in s4, retail s0) and the frame is 0x10 smaller (a flag retail spills stays in a register); CtrlAll and DrawAll are passed a null object (two extra words) until uprollstr.h declares them static, which makes the sizes equal
 void ccMenuCtrl::Disp()
 {
     ccMenuList *ml;
@@ -982,7 +988,7 @@ void ccMenuCtrl::Disp()
         }
     }
     cmndt = 0;
-    if ( !ccCheckTarget( cmndTarget ) )
+    if ( ccCheckTarget( cmndTarget ) == 0 )
     {
         if ( ccCheckTarget( cmndTargetPrev ) == 1 )
         {
@@ -1058,7 +1064,7 @@ void ccMenuCtrl::Disp()
             n1 = 112;
             n2 = ml->x;
             menuWindow->SetPos( 39.0f, 96.0f );
-            if ( ml->y < ml->my )
+            if ( ml->my > ml->y )
             {
                 menuWindow->DispSquareSB( ml->x, ml->y, ml->dy, ml->my, 0,
                                           ccListTitle( ml ) );
@@ -1090,7 +1096,7 @@ void ccMenuCtrl::Disp()
                     n1 = 130;
                 }
             }
-            if ( ml->y < ml->my )
+            if ( ml->my > ml->y )
             {
                 menuWindow->DispSquareSB( ml->x, n0, ml->dy, ml->my, 0, 0 );
             }
@@ -1294,8 +1300,8 @@ void ccMenuCtrl::Disp()
             menuDrain->SetDrawSize( 112.0f, 32.0f );
             menuDrain->SetSrcSize( 112, 32 );
             menuDrain->SetCenter( -56.0f, -16.0f );
-            menuDrain->Scale( 1.0f + (float)cnt / 40.0f,
-                              1.0f + (float)cnt / 40.0f );
+            spd = 1.0f + (float)cnt / 40.0f;
+            menuDrain->Scale( spd, spd );
             menuDrain->SetPos( 416.0f, 280.0f );
             ccSetSpriteColor4( menuDrain, 7 );
             a = drainAlpha / 3;
@@ -1367,15 +1373,16 @@ void ccMenuCtrl::Disp()
     }
     if ( cmndt )
     {
-        if ( cmndt->base->type & 0x0f001f1f )
+        n0 = cmndt->base->type;
+        if ( n0 & 0x0f001f1f )
         {
             ccKanjiStrcat( nameStr, helpStr[0], 16 );
         }
-        else if ( cmndt->base->type & 0xe0 )
+        else if ( n0 & 0xe0 )
         {
             ccKanjiStrcat( nameStr, helpStr[1], 16 );
         }
-        else if ( cmndt->base->type & 0x30000 )
+        else if ( n0 & 0x30000 )
         {
             ccKanjiStrcat( nameStr, helpStr[3], 16 );
         }
@@ -1402,20 +1409,21 @@ void ccMenuCtrl::Disp()
     }
     if ( !game->area )
     {
-        ccKanjiStrcat( nameStr, saveData->spcParam[faceNum].base.name, 16 );
+        ccKanjiStrcat( nameStr, ccGetSpcData( saveData, faceNum )->base.name, 16 );
     }
     else
     {
         strDef = 0;
         if ( cmndt )
         {
-            pcnt = 0;
+            n0 = 0;
+            tbt = 0;
             tbtElm = 0;
             tat = 0;
             tatElm = 0;
             if ( cmndt->base->type & 0x60 )
             {
-                pcnt = ccGetEnemyParam( cmndt->base->id )->Exdefense;
+                n0 = ccGetEnemyParam( cmndt->base->id )->Exdefense;
                 tbt = (ccBattleAbility *)cmndt->personality;
                 tbtElm = &ccGetEnemyParam( cmndt->base->id )->elm.battleAbility;
                 tat = &( (ccEnemyParam *)cmndt->personality )->real.attribute;
@@ -1423,15 +1431,15 @@ void ccMenuCtrl::Disp()
             }
             else if ( cmndt->base->type & 0x80 )
             {
-                pcnt = ccGetBossParam( cmndt->base->id )->Exdefense;
+                n0 = ccGetBossParam( cmndt->base->id )->Exdefense;
                 tbt = (ccBattleAbility *)cmndt->personality;
                 tbtElm = &ccGetBossParam( cmndt->base->id )->elm.battleAbility;
                 tat = &( (ccEnemyParam *)cmndt->personality )->real.attribute;
                 tatElm = &ccGetBossParam( cmndt->base->id )->elm.attribute;
             }
-            if ( pcnt )
+            if ( n0 )
             {
-                if ( pcnt & 0x1 )
+                if ( n0 & 0x1 )
                 {
                     strDef = ccKanjiStrSeparate( kyviaStatusStr, 0 );
                     if ( tbt->pDef < tbtElm->pDef )
@@ -1439,7 +1447,7 @@ void ccMenuCtrl::Disp()
                         exDefX = 1;
                     }
                 }
-                else if ( pcnt & 0x2 )
+                else if ( n0 & 0x2 )
                 {
                     strDef = ccKanjiStrSeparate( kyviaStatusStr, 1 );
                     if ( tbt->mDef < tbtElm->mDef )
@@ -1447,7 +1455,7 @@ void ccMenuCtrl::Disp()
                         exDefX = 2;
                     }
                 }
-                else if ( pcnt & 0x4 )
+                else if ( n0 & 0x4 )
                 {
                     strDef = ccKanjiStrSeparate( kyviaStatusStr, 2 );
                     if ( tat->soil < tatElm->soil )
@@ -1455,7 +1463,7 @@ void ccMenuCtrl::Disp()
                         exDefX = 4;
                     }
                 }
-                else if ( pcnt & 0x8 )
+                else if ( n0 & 0x8 )
                 {
                     strDef = ccKanjiStrSeparate( kyviaStatusStr, 3 );
                     if ( tat->water < tatElm->water )
@@ -1463,7 +1471,7 @@ void ccMenuCtrl::Disp()
                         exDefX = 8;
                     }
                 }
-                else if ( pcnt & 0x10 )
+                else if ( n0 & 0x10 )
                 {
                     strDef = ccKanjiStrSeparate( kyviaStatusStr, 4 );
                     if ( tat->fire < tatElm->fire )
@@ -1471,7 +1479,7 @@ void ccMenuCtrl::Disp()
                         exDefX = 16;
                     }
                 }
-                else if ( pcnt & 0x20 )
+                else if ( n0 & 0x20 )
                 {
                     strDef = ccKanjiStrSeparate( kyviaStatusStr, 5 );
                     if ( tat->wind < tatElm->wind )
@@ -1479,7 +1487,7 @@ void ccMenuCtrl::Disp()
                         exDefX = 32;
                     }
                 }
-                else if ( pcnt & 0x40 )
+                else if ( n0 & 0x40 )
                 {
                     strDef = ccKanjiStrSeparate( kyviaStatusStr, 6 );
                     if ( tat->thunder < tatElm->thunder )
@@ -1487,7 +1495,7 @@ void ccMenuCtrl::Disp()
                         exDefX = 64;
                     }
                 }
-                else if ( pcnt & 0x80 )
+                else if ( n0 & 0x80 )
                 {
                     strDef = ccKanjiStrSeparate( kyviaStatusStr, 7 );
                     if ( tat->dark < tatElm->dark )
@@ -1508,14 +1516,15 @@ void ccMenuCtrl::Disp()
     {
         if ( cmndt == cmndTarget || cmndt == dummyTarget )
         {
-            if ( ( cmndt->base->type & 0x0fbfdfff ) && !cursolOff )
+            n0 = cmndt->base->type;
+            if ( ( n0 & 0x0fbfdfff ) && !cursolOff )
             {
-                tpc = cmndt->base->type & 0xe0;
+                tpc = n0 & 0xe0;
                 if ( tpc )
                 {
                     SetSpriteColor( targetCursol, 2 );
                 }
-                else if ( cmndt->base->type & 0x0f001f1f )
+                else if ( n0 & 0x0f001f1f )
                 {
                     SetSpriteColor( targetCursol, 17 );
                 }
@@ -1702,12 +1711,13 @@ void ccMenuCtrl::Disp()
         if ( CheckMenuType() == -1 && !plAttack && !ccSkillCheck( plw.pw )
              && !plw.pw->restraintSW )
         {
-            if ( cmndt->base->type & 0x6 )
+            n0 = cmndt->base->type;
+            if ( n0 & 0x6 )
             {
                 menuWindow->SetPos( 47.0f, 176.0f );
                 nameKanji->SetPos( 59.0f, 170.0f );
             }
-            else if ( cmndt->base->type & 0xe0 )
+            else if ( n0 & 0xe0 )
             {
                 menuWindow->SetPos( 47.0f, 156.0f );
                 nameKanji->SetPos( 59.0f, 150.0f );
@@ -1848,8 +1858,8 @@ void ccMenuCtrl::Disp()
         }
         else if ( cmndt->base->type & 0xe0 )
         {
-            i = cmndt->CheckCharAttribute( 0 );
-            if ( i >= 0 )
+            an = cmndt->CheckCharAttribute( 0 );
+            if ( an >= 0 )
             {
                 itemIcon->SetSource( 56, 336, 4 );
                 itemIcon->SetSrcSize( 18, 20 );
@@ -1857,7 +1867,7 @@ void ccMenuCtrl::Disp()
                 SetSpriteColor( itemIcon, 7 );
                 itemIcon->SetAlpha( targetAlpha );
                 itemIcon->SetPos( 37.0f, 122.0f );
-                itemIcon->MakePacket( i - 2, 1 );
+                itemIcon->MakePacket( an - 2, 1 );
             }
         }
         SetSpriteColor( menuWindow, 7 );
@@ -2092,7 +2102,8 @@ void ccMenuCtrl::Disp()
                     float posE[4];
                     sceVu0CopyVector( posE, FZeroVector );
                     posE[2] = 160.0f;
-                    if ( ccCalcTagPosChar( cmnd, hvE, posE, 1 ) == 1 )
+                    r = ccCalcTagPosChar( cmnd, hvE, posE, 1 );
+                    if ( r == 1 )
                     {
                         float pos[4];
                         sceVu0CopyVector( pos, cmnd->pos );
@@ -2136,17 +2147,15 @@ void ccMenuCtrl::Disp()
                         eneLife->SetPosInt( ( hvE[0] - 20 ),
                                          hvE[1] );
                         SetSpriteRGB( eneLife, 0x408020 );
-                        an = a * 4 / 5;
-                        eneLife->SetAlpha( an );
+                        eneLife->SetAlpha( a * 4 / 5 );
                         eneLife->MakePacket( 0, 1 );
                         if ( n0 != 50 )
                         {
                             eneLife->SetDrawSize( (float)( 50 - n0 ), 6.0f );
                             SetSpriteColor( eneLife, 18 );
-                            eneLife->SetAlpha( an );
+                            eneLife->SetAlpha( a * 4 / 5 );
                             eneLife->MakePacket( 0, 1 );
                         }
-                        pcnt = 0;
                         if ( cmnd->base->type & 0x60 )
                         {
                             pcnt = ( (ccEnemyParam *)cmnd->personality )
@@ -2183,12 +2192,15 @@ void ccMenuCtrl::Disp()
                     }
                     else
                     {
-                        float posP[4];
-                        sceVu0CopyVector( posP, plw.pw->posP );
-                        sceVu0CopyVector( posE, cmnd->posP );
-                        rot = ccGetDirc( posP, posE ) - activeCamPtr->rot[2];
-                        hvE[0] = (int)( 256.0f + -384.0f * sinf( rot ) );
-                        hvE[1] = (int)( 256.0f + -384.0f * cosf( rot ) );
+                        if ( r == 0 )
+                        {
+                            float posP[4];
+                            sceVu0CopyVector( posP, plw.pw->posP );
+                            sceVu0CopyVector( posE, cmnd->posP );
+                            rot = ccGetDirc( posP, posE ) - activeCamPtr->rot[2];
+                            hvE[0] = (int)( 256.0f + -384.0f * sinf( rot ) );
+                            hvE[1] = (int)( 256.0f + -384.0f * cosf( rot ) );
+                        }
                         if ( hvE[0] < 36 )
                         {
                             hvE[0] = 36;
@@ -2281,7 +2293,8 @@ void ccMenuCtrl::Disp()
         }
     }
     font = flyFont;
-    ccCtrlFlyFont( still ? 1 : 0 );
+    i = still ? 1 : 0;
+    ccCtrlFlyFont( i );
     if ( !still )
     {
         // retail passes no object: static, once uprollstr.h declares it so
@@ -2337,19 +2350,16 @@ void ccMenuCtrl::Disp()
                 }
                 eneLife->SetAlpha( a );
                 eneLife->SetSource( 0, 160, 1 );
-                eneLife->SetDrawSize( 144.0f, 32.0f );
-                eneLife->SetSrcSize( 144, 32 );
+                ccSetSpriteSize( eneLife, 144, 32 );
                 eneLife->SetCenter( -92.0f, -8.0f );
                 eneLife->Scale( 1.8f, 2.0f );
-                xo = 256.0f - xo;
-                eneLife->SetPos( xo, 176.0f );
+                eneLife->SetPos( 256.0f - xo, 176.0f );
                 eneLife->MakePacket( 0, 1 );
                 eneLife->SetSource( 144, 160, 2 );
-                eneLife->SetDrawSize( 48.0f, 32.0f );
-                eneLife->SetSrcSize( 48, 32 );
+                ccSetSpriteSize( eneLife, 48, 32 );
                 eneLife->SetCenter( 52.0f, -8.0f );
                 eneLife->Scale( 1.8f, 2.0f );
-                eneLife->SetPos( xo, 176.0f );
+                eneLife->SetPos( 256.0f - xo, 176.0f );
                 eneLife->MakePacket( i, 1 );
                 SetSpriteColor( eneLife, 7 );
                 eneLife->SetCenter( 0.0f, 0.0f );
@@ -2360,8 +2370,7 @@ void ccMenuCtrl::Disp()
             SetSpriteColor( eneLife, 2 );
             eneLife->SetAlpha( bc );
             eneLife->SetSource( 0, 160, 1 );
-            eneLife->SetDrawSize( 192.0f, 32.0f );
-            eneLife->SetSrcSize( 192, 32 );
+            ccSetSpriteSize( eneLife, 192, 32 );
             eneLife->SetCenter( -92.0f, -16.0f );
             eneLife->Scale( 1.0f, 1.0f );
             eneLife->SetPos( 128.0f - 256.0f * (float)battleCnt / 48.0f,
@@ -2454,7 +2463,8 @@ void ccMenuCtrl::Disp()
     menuMask->SendPacket();
     menuDrain->SendPacket();
     menuBg->SendPacket();
-    ccChat->Disp( still ? 1 : 0 );
+    i = still ? 1 : 0;
+    ccChat->Disp( i );
     flyFont->SendPacket();
     menuProtect->SendPacket();
     eneLife->SendPacket();
@@ -2471,9 +2481,8 @@ void ccMenuCtrl::Disp()
         {
             if ( !( ccSys->count & 0xf ) )
             {
-                n0 = rand() % 10 + 4;
-                n1 = rand() % 10 + 4;
-                menuNoiz->SetNoiz( n0, 255, n1 );
+                i = rand() % 10 + 4;
+                menuNoiz->SetNoiz( i, 255, rand() % 10 + 4 );
             }
         }
         else if ( pgRideFlag
@@ -2482,8 +2491,7 @@ void ccMenuCtrl::Disp()
         {
             if ( !( ccSys->count & 0x3f ) && !( rand() & 3 ) )
             {
-                n0 = rand() % 9 + 4;
-                menuNoiz->SetNoiz( n0, n0, n0 );
+                ccSetNoizAll( menuNoiz, rand() % 9 + 4 );
             }
         }
         else if ( menu != 66 && menu != 62 )
