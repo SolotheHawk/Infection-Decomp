@@ -111,6 +111,17 @@ static inline ccChar *ccGetTargetChar( ccChar *ch )
 
 /*
 ================
+ccGetSkillID
+================
+*/
+// invented name: the skill the character is using
+static inline short ccGetSkillID( ccChar *ch )
+{
+    return ch->skillID;
+}
+
+/*
+================
 ccNextCmnd
 ================
 */
@@ -3021,7 +3032,6 @@ cancel:
 ccAI::ChatCommand
 ================
 */
-#ifdef NON_MATCHING // 00583d60 ChatCommand__4ccAIFv OPEN: 6 of 392 words, register/schedule: the first condition pointer sits in a0 (retail v1), and case 5 compares the two skill ids with the operands swapped
 void ccAI::ChatCommand()
 {
     ccCondition *cp;
@@ -3044,8 +3054,8 @@ void ccAI::ChatCommand()
             goBackFlag = 0;
             if ( chatCmd == chatCmdNew )
             {
-                cp = &bodyPtr->condition;
-                if ( bodyPtr->condition.dead )
+                cp = ccGetCondition( bodyPtr );
+                if ( cp->dead )
                 {
                     if ( !( ( rand() >> 3 ) & 3 ) )
                     {
@@ -3113,12 +3123,11 @@ void ccAI::ChatCommand()
             }
             break;
         case 5:
-            if ( bodyPtr->skillID == chatCmdSkill && bodyPtr->targetChar == targetPtrCCmd )
+            if ( chatCmdSkill == ccGetSkillID( bodyPtr ) && bodyPtr->targetChar == targetPtrCCmd )
             {
                 goto reset;
             }
-            cp = &bodyPtr->condition;
-            if ( bodyPtr->condition.confusion || cp->charm )
+            if ( ccGetCondition( bodyPtr )->confusion || ccGetCondition( bodyPtr )->charm )
             {
                 goto reset;
             }
@@ -3198,7 +3207,6 @@ void ccAI::ChatCommand()
         battleFlag = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -4733,6 +4741,17 @@ static inline short *SkillListOf( ccSaveData *sd, int id )
 
 /*
 ================
+SkillInList
+================
+*/
+// invented name: the nth skill of a skill list
+static inline int SkillInList( short *sl, int n )
+{
+    return sl[n];
+}
+
+/*
+================
 ccAI::CheckSkillList
 ================
 */
@@ -4823,19 +4842,18 @@ int ccAI::CheckDebuffSkillListNum()
 ccAI::CheckHealHpSkill
 ================
 */
-#ifdef NON_MATCHING // 00587cd0 CheckHealHpSkill__4ccAIFv OPEN: 8 of 84 words, register/schedule: the skill list walk takes other registers
 int ccAI::CheckHealHpSkill()
 {
     int i;
+    int j = 0; // the debug info records it; nothing reads it
+    int sid;
     int chp;
     int result = 0;
     short *sl = SkillListOf( saveData, bodyPtr->base->id );
-    int sid;
-    int j = 0; // the debug info records it; nothing reads it
 
     for ( i = 0; i < 20; i++ )
     {
-        sid = sl[i];
+        sid = SkillInList( sl, i );
         if ( sid != -1 && ( sid == 150 || sid == 151 || sid == 152 || sid == 153 || sid == 154 || sid == 155 ) && ccSkillCostCheck( bodyPtr, sid ) )
         {
             switch ( sid )
@@ -4861,7 +4879,6 @@ int ccAI::CheckHealHpSkill()
     }
     return result;
 }
-#endif
 
 /*
 ================
@@ -5660,18 +5677,17 @@ void ccAI::ChangeMode( int n, int f )
 ccAI::CheckNeedHealing
 ================
 */
-#ifdef NON_MATCHING // 00589820 CheckNeedHealing__4ccAIFP6ccChari OPEN: 4 of 58 words, register/schedule: the heal limit (maxHP scaled by healRate) takes other registers
 int ccAI::CheckNeedHealing( ccChar *tp, int flag )
 {
-    ccCondition *cd;
-    int n;
     int result = 0;
+    int n;
+    ccCondition *cd;
 
     if ( !tp )
     {
         tp = bodyPtr;
     }
-    cd = &tp->condition;
+    cd = ccGetCondition( tp );
     if ( cd->dead != 0 && cd->dead != 5 )
     {
         return 0;
@@ -5682,8 +5698,7 @@ int ccAI::CheckNeedHealing( ccChar *tp, int flag )
     }
     else
     {
-        n = tp->maxHP;
-        n = spcAIParam[bodyPtr->base->id].healRate * n / 100;
+        n = spcAIParam[bodyPtr->GetID()].healRate * tp->maxHP / 100;
     }
     if ( tp->HP < n )
     {
@@ -5691,7 +5706,6 @@ int ccAI::CheckNeedHealing( ccChar *tp, int flag )
     }
     return result;
 }
-#endif
 
 /*
 ================
@@ -7319,19 +7333,18 @@ int ccAISysMsgDeleteDelay( unsigned int n, unsigned short s, unsigned short r )
 ccAI::ChatCommandExecute
 ================
 */
-#ifdef NON_MATCHING // 0058ce10 ChatCommandExecute__4ccAIFv OPEN: 74 of 615 words, register/schedule: this and tp take each other's saved register (retail s1 and s2)
 int ccAI::ChatCommandExecute()
 {
+    ccChar *tp;
     ccSpcChar *bp;
     ccCondition *cp;
-    ccChar *tp;
 
     if ( chatCmdFlag != 2 && chatCmdFlag != 1 )
     {
         return 0;
     }
     bp = (ccSpcChar *)bodyPtr;
-    cp = &bp->condition;
+    cp = ccGetCondition( bp );
     if ( bp->partyFlag != 1 )
     {
         return 0;
@@ -7372,8 +7385,8 @@ int ccAI::ChatCommandExecute()
         break;
     case 2:
     case 8:
-        tp = getPartyMenberChar( 0 )->targetChar;
-        if ( ccCheckTarget( tp ) && ( tp->base->type & 0xe0 ) && tp->condition.dead < 2 && targetPtr != tp )
+        tp = ccGetTargetChar( getPartyMenberChar( 0 ) );
+        if ( ccCheckTarget( tp ) && ( tp->GetBaseParam()->type & 0xe0 ) && tp->condition.dead < 2 && targetPtr != tp )
         {
             if ( bp->skillID == 1 )
             {
@@ -7505,7 +7518,6 @@ int ccAI::ChatCommandExecute()
     }
     return 1;
 }
-#endif
 
 /*
 ================
