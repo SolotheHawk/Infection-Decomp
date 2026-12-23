@@ -215,55 +215,6 @@ _sceDmaTag *ccDrawPacket::SearchFreeWork( int size, ccDrawPacketTag * &grpRoot, 
 
 /*
 ================
-ccDrawPacket::GetCheckWork
-
-invented name: no out-of-line copy survives
-================
-*/
-#ifdef NON_MATCHING // 00103eb0 (helper of GetWork)
-inline void *ccDrawPacket::GetCheckWork( int size, ccDrawPacketTag * &grpRoot, int csize1 )
-{
-    ccDrawPacketTag *tag;
-    unsigned char *adrs;
-    unsigned int rest;
-
-    if ( !csize1 || csize1 < size )
-    {
-        return SearchFreeWork( size, grpRoot, csize1 );
-    }
-    if ( checkRoot != &grpRoot )
-    {
-        size += sizeof( ccDrawPacketTag );
-        csize1 += sizeof( ccDrawPacketTag );
-        tag = (ccDrawPacketTag *)checkAdrs;
-        checkTag->size = checkAdrs - (unsigned char *)checkTag;
-        tag->size = csize1;
-        rest = csize1 - size;
-        tag->grpRootPtr = &grpRoot;
-        tag->next = grpRoot;
-        grpRoot = tag;
-        if ( rest <= sizeof( ccDrawPacketTag ) * 2 )
-        {
-            checkSize = 0;
-        }
-        else
-        {
-            checkAdrs = (unsigned char *)tag + size;
-            checkSize = rest - sizeof( ccDrawPacketTag );
-            checkRoot = &grpRoot;
-            checkTag = tag;
-        }
-        return tag + 1;
-    }
-    adrs = checkAdrs;
-    checkSize = csize1 - size;
-    checkAdrs += size;
-    return adrs;
-}
-#endif
-
-/*
-================
 ccDrawPacketCtrl::ccDrawPacketCtrl
 ================
 */

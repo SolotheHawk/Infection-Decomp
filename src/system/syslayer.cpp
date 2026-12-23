@@ -130,53 +130,6 @@ void ccRasterNoize::SetNoize( int max )
 
 /*
 ================
-ccDrawPacket::GetCheckWork
-================
-*/
-// invented name, as sysdl.cpp's: no out-of-line copy survives; the body belongs in sysdl.h
-inline void *ccDrawPacket::GetCheckWork( int size, ccDrawPacketTag * &grpRoot, int csize1 )
-{
-    ccDrawPacketTag *tag;
-    unsigned char *adrs;
-
-    if ( !csize1 || csize1 < size )
-    {
-        return SearchFreeWork( size, grpRoot, csize1 );
-    }
-    if ( checkRoot != &grpRoot )
-    {
-        tag = (ccDrawPacketTag *)checkAdrs;
-        int need = size + sizeof( ccDrawPacketTag );
-
-        csize1 += sizeof( ccDrawPacketTag );
-        adrs = checkAdrs + need;
-        checkTag->size = checkAdrs - (unsigned char *)checkTag;
-        tag->size = csize1;
-        csize1 -= need;
-        tag->grpRootPtr = &grpRoot;
-        tag->next = grpRoot;
-        grpRoot = tag;
-        if ( (unsigned int)csize1 <= sizeof( ccDrawPacketTag ) * 2 )
-        {
-            checkSize = 0;
-        }
-        else
-        {
-            checkAdrs = adrs;
-            checkSize = csize1 - sizeof( ccDrawPacketTag );
-            checkRoot = &grpRoot;
-            checkTag = tag;
-        }
-        return tag + 1;
-    }
-    checkSize = csize1 - size;
-    adrs = checkAdrs;
-    checkAdrs = adrs + size;
-    return adrs;
-}
-
-/*
-================
 ccDrawPacketCtrl::AddPacketFront
 ================
 */

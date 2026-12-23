@@ -13,6 +13,13 @@ struct _sceDmaTag;
 class ccDrawPacket;
 struct ccDrawPacketGrp;
 
+struct ccDrawPacketTag
+{   // size 0x10
+    ccDrawPacketTag *next;                       // 0x00
+    ccDrawPacketTag * *grpRootPtr;               // 0x04
+    unsigned int size;                           // 0x08
+} __attribute__( ( aligned( 8 ) ) ); // alignment from the retail layout
+
 class ccDrawPacket
 {   // size 0x10
 public:
@@ -20,7 +27,7 @@ public:
     static void UnifyFreeWorkAll();
     void Init( int size );
     static _sceDmaTag *SearchFreeWork( int size, ccDrawPacketTag * &grpRoot, int csize1 );
-    static void *GetCheckWork( int size, ccDrawPacketTag * &grpRoot, int csize1 );  // invented name (inline, sysdl.cpp)
+    static void *GetCheckWork( int size, ccDrawPacketTag * &grpRoot, int csize1 );  // invented name (inline, below)
     void UnifyFreeWork();   // invented name: merges neighbouring free tags (inline, sysdl.cpp)
     static void FreeTag( ccDrawPacketTag *tag, unsigned int size );  // invented name (inline, sysdl.cpp)
     static void ReleaseCheckWork( int size );  // invented name (inline, sysdl.cpp)
@@ -71,5 +78,48 @@ public:
     ccDrawPacketGrp *drawGrp;                    // 0x04
     ccDrawPacketGrp grp[2];                      // 0x08
 };
+
+// invented name: size bytes of packet work for the group whose tags hang off grpRoot, from the area checked last
+// when it has room (csize1: what is left there); no out-of-line copy survives
+inline void *ccDrawPacket::GetCheckWork( int size, ccDrawPacketTag * &grpRoot, int csize1 )
+{
+    ccDrawPacketTag *tag;
+    unsigned char *adrs;
+
+    if ( !csize1 || csize1 < size )
+    {
+        return SearchFreeWork( size, grpRoot, csize1 );
+    }
+    if ( checkRoot != &grpRoot )
+    {
+        tag = (ccDrawPacketTag *)checkAdrs;
+        int need = size + sizeof( ccDrawPacketTag );
+
+        csize1 += sizeof( ccDrawPacketTag );
+        adrs = checkAdrs + need;
+        checkTag->size = checkAdrs - (unsigned char *)checkTag;
+        tag->size = csize1;
+        csize1 -= need;
+        tag->grpRootPtr = &grpRoot;
+        tag->next = grpRoot;
+        grpRoot = tag;
+        if ( (unsigned int)csize1 <= sizeof( ccDrawPacketTag ) * 2 )
+        {
+            checkSize = 0;
+        }
+        else
+        {
+            checkAdrs = adrs;
+            checkSize = csize1 - sizeof( ccDrawPacketTag );
+            checkRoot = &grpRoot;
+            checkTag = tag;
+        }
+        return tag + 1;
+    }
+    checkSize = csize1 - size;
+    adrs = checkAdrs;
+    checkAdrs = adrs + size;
+    return adrs;
+}
 
 #endif // SYSDL_H

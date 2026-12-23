@@ -76,13 +76,6 @@ struct packet_line0
     unsigned long xyz1Adrs;                      // 0x38
 };
 
-struct ccDrawPacketTag
-{   // size 0x10
-    ccDrawPacketTag *next;                       // 0x00
-    ccDrawPacketTag * *grpRootPtr;               // 0x04
-    unsigned int size;                           // 0x08
-} __attribute__( ( aligned( 8 ) ) ); // alignment from the retail layout
-
 struct ccChunkIndex
 {   // size 0x40
     char *path;                                  // 0x00
