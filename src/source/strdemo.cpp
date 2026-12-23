@@ -910,7 +910,6 @@ static void Func_str7100( ccTscb *tscb )
 Func_str0001
 ================
 */
-#ifdef NON_MATCHING // 001885d0 Func_str0001__FP6ccTscb OPEN: 23 of 850 words, register/schedule: the inlined ccBufferShade_sc::Exec has sd and i in each other's saved registers
 static void Func_str0001( ccTscb *tscb )
 {
     static float fogt[2] __attribute__( ( section( ".data" ) ) ) = { 7500.0f, 20000.0f };
@@ -977,7 +976,6 @@ static void Func_str0001( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================
@@ -1271,7 +1269,6 @@ static void Func_str0250( ccTscb *tscb )
 Func_str0570
 ================
 */
-#ifdef NON_MATCHING // 0018c780 Func_str0570__FP6ccTscb OPEN: 27 of 1047 words, register/schedule: sd and i of the inlined ccBufferShade_sc::Exec swapped, and one float load order (uninit set 9 fixes that one)
 static void Func_str0570( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1368,7 +1365,6 @@ static void Func_str0570( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================
@@ -1729,7 +1725,6 @@ static void Func_str0580( ccTscb *tscb )
 Func_str0581
 ================
 */
-#ifdef NON_MATCHING // 001904a0 Func_str0581__FP6ccTscb OPEN: 27 of 1364 words, register/schedule: sd and i of the inlined ccBufferShade_sc::Exec swapped, and one float load order
 static void Func_str0581( ccTscb *tscb )
 {
     static char *fogOffObj[4] = {
@@ -1875,7 +1870,6 @@ static void Func_str0581( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================

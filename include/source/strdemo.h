@@ -707,25 +707,6 @@ struct ccBufferShade_sc
         flag = 2;
     }
     void Stop() { flag = 0; }
-    // draws the first flag buffers, their alpha stepping to alphaFadeEnd
-    void Exec()
-    {
-        int i;
-
-        if ( alphaFadeTime )
-        {
-            alpha = alphaFadeEnd + ( ( alphaFadeAdd * alphaFadeTime ) >> 16 );
-            for ( i = flag - 1; i >= 0; i-- )
-            {
-                bs[i].color = ( alpha << 24 ) + ( bs[i].color & 0xffffff );
-            }
-            alphaFadeTime--;
-        }
-        for ( i = flag - 1; i >= 0; i-- )
-        {
-            bs[i].MakePacket( layer );
-        }
-    }
 
     ccBufferSampling bs[4];                      // 0x00
     ccStream *ccs;                               // 0xe0
@@ -815,14 +796,34 @@ struct ccStrEffectCtrl
         delete bs;
         delete layer;
     }
-    // invented name: one frame of every effect
+    // invented name: one frame of every effect. The shade buffers have no step
+    // of their own: its first flag buffers are drawn here, their alpha
+    // stepping to alphaFadeEnd
     void Exec()
     {
+        ccBufferShade_sc *l_sd;
+        int i;
+
         bs->Exec();
         fd->Exec();
         rn->Exec();
         br->Exec();
-        sd->Exec();
+        l_sd = sd;
+        if ( l_sd->alphaFadeTime )
+        {
+            l_sd->alpha = l_sd->alphaFadeEnd +
+                          ( ( l_sd->alphaFadeAdd * l_sd->alphaFadeTime ) >> 16 );
+            for ( i = l_sd->flag - 1; i >= 0; i-- )
+            {
+                l_sd->bs[i].color = ( l_sd->alpha << 24 ) +
+                                    ( l_sd->bs[i].color & 0xffffff );
+            }
+            l_sd->alphaFadeTime--;
+        }
+        for ( i = l_sd->flag - 1; i >= 0; i-- )
+        {
+            l_sd->bs[i].MakePacket( l_sd->layer );
+        }
         if ( bsn )
         {
             bsn->Exec();
