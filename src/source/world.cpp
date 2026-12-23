@@ -2491,7 +2491,6 @@ float WORLD::GetHeight( float xpos, float ypos )
 WORLD::SetFood
 ================
 */
-#ifdef NON_MATCHING // 005aa990 SetFood__5WORLDFv OPEN: 18 of 319 words, register: retail keeps the random index k in v0, ours in v1, in both food loops
 void WORLD::SetFood()
 {
     int i;
@@ -2513,7 +2512,7 @@ void WORLD::SetFood()
         param.id = 20;
         param.area = 1;
         param.entRoot = -1;
-        param.areaNum = game->field;
+        param.areaNum = game->GetField();
         param.land = 0;
         g_entCtrl->entryObject( &param );
     }
@@ -2538,7 +2537,8 @@ void WORLD::SetFood()
             {
                 do
                 {
-                    k = ccRand() % result.num;
+                    k = ccRand();
+                    k %= result.num;
                 } while ( foodIndex[k] );
                 foodIndex[k] = 1;
                 coord = (ccCoord *)result.tbl[k].adrs;
@@ -2551,7 +2551,7 @@ void WORLD::SetFood()
                 param.id = worldman->GetFood();
                 param.area = 1;
                 param.entRoot = -1;
-                param.areaNum = game->field;
+                param.areaNum = game->GetField();
                 param.land = 0;
                 g_entCtrl->entryObject( &param );
                 foodNum--;
@@ -2583,7 +2583,8 @@ void WORLD::SetFood()
                     {
                         do
                         {
-                            k = ccRand() % result.num;
+                            k = ccRand();
+                            k %= result.num;
                         } while ( foodIndex[k] );
                         foodIndex[k] = 1;
                         coord = (ccCoord *)result.tbl[k].adrs;
@@ -2596,7 +2597,7 @@ void WORLD::SetFood()
                         param.id = worldman->GetFood();
                         param.area = 1;
                         param.entRoot = -1;
-                        param.areaNum = game->field;
+                        param.areaNum = game->GetField();
                         param.land = 0;
                         g_entCtrl->entryObject( &param );
                         foodNum--;
@@ -2606,7 +2607,6 @@ void WORLD::SetFood()
         }
     }
 }
-#endif
 
 /*
 ================
