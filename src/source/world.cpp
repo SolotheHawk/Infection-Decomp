@@ -2330,7 +2330,7 @@ void WORLD::Draw()
 WORLD::SetCenter
 ================
 */
-#ifdef NON_MATCHING // 005aa2b0 SetCenter__5WORLDFff OPEN: 51 of 71 words, size/frame: retail forms the address of field->mx and ->my (lui/ori/addu) after fptosi; ours uses the at-register form. A FIELD accessor returning int& gives the right size but takes the address before the call
+#ifdef NON_MATCHING // 005aa2b0 SetCenter__5WORLDFff MATCH-PENDING: R17, byte-exact only with field->mx and field->my used again after both are stored; retail records addx and addy, dead floats that such a use explains, but not what they held
 void WORLD::SetCenter( float x, float y )
 {
     int i;
@@ -2342,6 +2342,9 @@ void WORLD::SetCenter( float x, float y )
     ofs_y = y;
     field->mx = (int)( x / 600.0f );
     field->my = (int)( y / 600.0f );
+    // what the two locals held isn't known; retail's address form shows a second use of field->mx and my
+    addx = field->mx;
+    addy = field->my;
     for ( i = 0; i < 40; i++ )
     {
         for ( j = 0; j < 40; j++ )
