@@ -2125,12 +2125,23 @@ static inline ccPcmSound *ccGetActivePcm()
     return ccPcmSound::active;
 }
 
+// invented name: the block of the playing PCM stream to fill next, 0 when none is playing
+static inline unsigned int *ccGetPcmBlock( ccPcmSound *pcm )
+{
+    unsigned int *adrs = 0;
+
+    if ( pcm )
+    {
+        adrs = (unsigned int *)pcm->GetWriteBlock();
+    }
+    return adrs;
+}
+
 /*
 ================
 ccStream::Decode_Pcm
 ================
 */
-#ifdef NON_MATCHING // 0014ddb0 Decode_Pcm__8ccStreamFv OPEN: 5 of 72 words, schedule: retail has a nop before the adrs test and a shorter inner loop head
 void ccStream::Decode_Pcm()
 {
     unsigned int *adrs;
@@ -2153,7 +2164,7 @@ void ccStream::Decode_Pcm()
     }
     for ( i = 0; i < s.setPcm.dataNum; i++ )
     {
-        adrs = pcm ? (unsigned int *)pcm->GetWriteBlock() : 0;
+        adrs = ccGetPcmBlock( pcm );
         if ( adrs )
         {
             for ( j = 0; j < s.setPcm.dataSize; j++ )
@@ -2171,7 +2182,6 @@ void ccStream::Decode_Pcm()
         }
     }
 }
-#endif
 
 /*
 ================
