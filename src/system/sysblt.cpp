@@ -116,6 +116,33 @@ void ccBltData::Init( unsigned char type, unsigned char psm, unsigned short w, u
 
 /*
 ================
+ccDrawPacketCtrl::AddPacketFront
+================
+*/
+// as fade.cpp and libcc3d.cpp define it (sysdl.h)
+inline void ccDrawPacketCtrl::AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag )
+{
+    _sceDmaTag *tag;
+
+    if ( useGrp->dtag0 )
+    {
+        tag = tailTag;
+        if ( ( 1 << ( tailTag->id >> 4 ) ) & 0x39 )
+        {
+            tag = tailTag + ( tailTag->qwc + 1 );
+        }
+        tag->next = useGrp->dtag0;
+        useGrp->dtag0 = headTag;
+    }
+    else
+    {
+        useGrp->dtag0 = headTag;
+        useGrp->dtag1 = tailTag;
+    }
+}
+
+/*
+================
 ccBltData::MakePacketLoadDataSub
 ================
 */
@@ -186,9 +213,6 @@ ccBltData::MakePacketLoadDataSub
 ================
 */
 #ifdef NON_MATCHING // 001041b0 MakePacketLoadDataSub__9ccBltDataFP7ccLayerP10_sceDmaTag OPEN: 191 of 200 words, call set: GetCheckWork and AddPacketFront are inline in retail
-// Open: ccDrawPacket::GetCheckWork's body is only in sysdl.cpp (parked there, GetWork) and
-// AddPacketFront's in fade.cpp. With both copied here: 97 of 201 words (dl takes t0 for retail's t1,
-// and the tail tag is re-derived from dl in the layer link).
 void ccBltData::MakePacketLoadDataSub( ccLayer *layer, _sceDmaTag *tag )
 {
     ccLoadImageDL *dl;
@@ -311,7 +335,6 @@ ccBltGrp::AddLoadImageDL
 ================
 */
 #ifdef NON_MATCHING // 001046f0 AddLoadImageDL__8ccBltGrpFP7ccLayer OPEN: 184 of 185 words, call set: GetCheckWork and AddPacketFront are inline in retail
-// Open: as MakePacketLoadDataSub; with both bodies copied here: 135 of 185 words.
 void ccBltGrp::AddLoadImageDL( ccLayer *layer )
 {
     ccLoadImageDL *dl;
