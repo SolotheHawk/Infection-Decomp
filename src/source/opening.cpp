@@ -12,6 +12,7 @@
 #include "source/sdmng.h"
 #include "source/sndlib.h"
 #include "source/stream.h"
+#include "source/calc.h"
 #include "system/fade.h"
 #include "system/libccs2.h"
 #include "system/sprite.h"
@@ -203,26 +204,370 @@ void ccOpening_Control::MOVEcount()
 ccOpening_Control::AllAnimate
 ================
 */
-#ifdef NON_MATCHING // 004047e0 AllAnimate__17ccOpening_ControlFv
 void ccOpening_Control::AllAnimate()
 {
-    int Max;                                 // s2
-    int n;                                   // s1
-    // TODO
+    int n;
+    int Max = 0;
+
+    m_A_BACK[0].Animate();
+    m_A_BACK[1].Animate();
+    m_A_BACK[2].Animate();
+    m_A_APP[0].Animate();
+    m_A_APP[1].Animate();
+    m_A_APP[2].Animate();
+    m_A_ICO[0].Animate();
+    m_A_ICO[1].Animate();
+    m_A_ICO[2].Animate();
+    switch ( m_NowVol )
+    {
+    case 1:
+        if ( m_ParoFLG )
+        {
+            m_A_ICO[3].Animate();
+            m_A_APP[3].Animate();
+            Max = 4;
+        }
+        else
+        {
+            Max = 3;
+        }
+        break;
+
+    case 2:
+        m_A_ICO[3].Animate();
+        m_A_APP[3].Animate();
+        if ( m_ParoFLG )
+        {
+            m_A_ICO[4].Animate();
+            m_A_APP[4].Animate();
+            Max = 5;
+        }
+        else
+        {
+            Max = 4;
+        }
+        break;
+
+    case 3:
+        m_A_ICO[3].Animate();
+        m_A_APP[3].Animate();
+        if ( m_ParoFLG )
+        {
+            m_A_ICO[4].Animate();
+            m_A_APP[4].Animate();
+            Max = 5;
+        }
+        else
+        {
+            Max = 4;
+        }
+        break;
+
+    case 4:
+        m_A_ICO[3].Animate();
+        m_A_APP[3].Animate();
+        if ( m_ParoFLG )
+        {
+            m_A_ICO[4].Animate();
+            m_A_APP[4].Animate();
+            Max = 5;
+        }
+        else
+        {
+            Max = 4;
+        }
+        break;
+    }
+    switch ( m_MainAct )
+    {
+    case 3:
+        break;
+
+    case 4:
+    case 5:
+        m_Ne_SW = m_A_BACK[3].AnimateForward();
+        break;
+
+    case 7:
+        for ( n = 0; n < Max; n++ )
+        {
+            m_A_ICO_D[n].Animate();
+        }
+        for ( n = 0; n < Max; n++ )
+        {
+            m_A_APP_D[n].Animate();
+            m_APP_coord[n]->GetWorldPos( m_app_Dvec[n] );
+            m_A_APP[n].SetTransMatrix( m_app_Dvec[n] );
+        }
+        if ( m_DatAct == 0 )
+        {
+            if ( m_MainAct == 7 )
+            {
+                m_Dat_SW = m_A_WIN->AnimateForward();
+            }
+            m_A_BACK[3].Animate();
+        }
+        else if ( m_DatAct == 3 )
+        {
+            if ( m_MainAct == 7 )
+            {
+                m_A_WIN->Animate();
+            }
+            m_Dat_SW = m_A_BACK[3].AnimateForward();
+        }
+        break;
+
+    case 9:
+        for ( n = 0; n < Max; n++ )
+        {
+            m_A_ICO_D[n].Animate();
+        }
+        for ( n = 0; n < Max; n++ )
+        {
+            m_A_APP_D[n].Animate();
+            m_APP_coord[n]->GetWorldPos( m_app_Dvec[n] );
+            m_A_APP[n].SetTransMatrix( m_app_Dvec[n] );
+        }
+        if ( m_OptAct == 0 )
+        {
+            if ( m_MainAct == 9 )
+            {
+                m_OptSW = m_A_WIN->AnimateForward();
+            }
+            m_A_BACK[3].Animate();
+        }
+        else if ( m_OptAct == 4 )
+        {
+            if ( m_MainAct == 9 )
+            {
+                m_A_WIN->Animate();
+            }
+            m_OptSW = m_A_BACK[3].AnimateForward();
+        }
+        break;
+
+    case 11:
+        for ( n = 0; n < Max; n++ )
+        {
+            m_A_ICO_D[n].Animate();
+        }
+        for ( n = 0; n < Max; n++ )
+        {
+            m_A_APP_D[n].Animate();
+            m_APP_coord[n]->GetWorldPos( m_app_Dvec[n] );
+            m_A_APP[n].SetTransMatrix( m_app_Dvec[n] );
+        }
+        if ( m_NextAct == 0 )
+        {
+            if ( m_MainAct == 11 )
+            {
+                m_NextSW = m_A_WIN->AnimateForward();
+            }
+            m_A_BACK[3].Animate();
+        }
+        else if ( m_NextAct == 3 )
+        {
+            if ( m_MainAct == 11 )
+            {
+                m_A_WIN->Animate();
+            }
+            m_NextSW = m_A_BACK[3].AnimateForward();
+        }
+        break;
+
+    case 13:
+        m_Ne_SW = m_A_BACK[3].AnimateForward();
+        break;
+    }
+    m_Rot_ICO[1] -= 0.03f;
+    if ( m_Rot_ICO[1] > PI )
+    {
+        m_Rot_ICO[1] -= PI * 2.0f;
+    }
+    if ( m_Rot_ICO[1] < -PI )
+    {
+        m_Rot_ICO[1] += PI * 2.0f;
+    }
+    for ( n = 0; n < Max; n++ )
+    {
+        m_coord[n]->GetWorldPos( m_ico_Dvec[n] );
+        m_A_ICO[n].SetMatrix_PosRotXYZ( m_ico_Dvec[n], m_Rot_ICO );
+    }
 }
-#endif
 
 /*
 ================
 ccOpening_Control::AllTransparency
 ================
 */
-#ifdef NON_MATCHING // 00405420 AllTransparency__17ccOpening_ControlFv
 void ccOpening_Control::AllTransparency()
 {
-    // TODO
+    switch ( m_MainAct )
+    {
+    case 3:
+    case 5:
+        break;
+
+    case 7:
+        if ( !m_DatAct )
+        {
+            m_Transparency -= m_Alpha;
+            if ( m_Transparency < 0.0f )
+            {
+                m_Transparency = 0.0f;
+            }
+            m_Transparency_ico = m_Transparency;
+        }
+        else if ( m_Trans_Wait++ >= 30 && m_DatAct == 3 )
+        {
+            m_Transparency_ico += m_Alpha;
+            if ( m_Transparency_ico > 1.0f )
+            {
+                m_Transparency_ico = 1.0f;
+            }
+            m_Transparency += m_Alpha;
+            if ( m_Transparency > 1.0f )
+            {
+                m_Transparency = 1.0f;
+            }
+        }
+        m_A_ICO[0].localtp = m_Transparency_ico;
+        m_A_ICO[2].localtp = m_Transparency_ico;
+        m_A_APP[0].localtp = m_Transparency;
+        m_A_APP[2].localtp = m_Transparency;
+        break;
+
+    case 9:
+        if ( !m_OptAct )
+        {
+            m_Transparency -= m_Alpha;
+            if ( m_Transparency < 0.0f )
+            {
+                m_Transparency = 0.0f;
+            }
+            m_Transparency_ico = m_Transparency;
+        }
+        else if ( m_OptAct == 2 )
+        {
+            if ( dtMenu->CheckMenuType() == 1 )
+            {
+                m_Transparency_win += m_Alpha * 2.0f;
+                if ( m_Transparency_win > 1.0f )
+                {
+                    m_Transparency_win = 1.0f;
+                }
+            }
+            else
+            {
+                m_Transparency_win -= m_Alpha * 2.0f;
+                if ( m_Transparency_win < 0.0f )
+                {
+                    m_Transparency_win = 0.0f;
+                }
+            }
+        }
+        else if ( m_Trans_Wait++ >= 30 && m_OptAct == 4 )
+        {
+            m_Transparency_ico += m_Alpha;
+            if ( m_Transparency_ico > 1.0f )
+            {
+                m_Transparency_ico = 1.0f;
+            }
+            m_Transparency += m_Alpha;
+            if ( m_Transparency > 1.0f )
+            {
+                m_Transparency = 1.0f;
+            }
+            m_Transparency_win = 1.0f;
+        }
+        m_A_ICO[0].localtp = m_Transparency_ico;
+        m_A_ICO[1].localtp = m_Transparency_ico;
+        m_A_WIN->localtp = m_Transparency_win;
+        m_A_APP[0].localtp = m_Transparency;
+        m_A_APP[1].localtp = m_Transparency;
+        break;
+
+    case 11:
+        if ( !m_NextAct )
+        {
+            m_Transparency -= m_Alpha;
+            if ( m_Transparency < 0.0f )
+            {
+                m_Transparency = 0.0f;
+            }
+            m_Transparency_ico = m_Transparency;
+        }
+        else if ( m_Trans_Wait++ >= 30 && m_NextAct == 3 )
+        {
+            m_Transparency_ico += m_Alpha;
+            if ( m_Transparency_ico > 1.0f )
+            {
+                m_Transparency_ico = 1.0f;
+            }
+            m_Transparency += m_Alpha;
+            if ( m_Transparency > 1.0f )
+            {
+                m_Transparency = 1.0f;
+            }
+        }
+        m_A_ICO[0].localtp = m_Transparency_ico;
+        m_A_ICO[1].localtp = m_Transparency_ico;
+        m_A_ICO[2].localtp = m_Transparency_ico;
+        m_A_APP[0].localtp = m_Transparency;
+        m_A_APP[1].localtp = m_Transparency;
+        m_A_APP[2].localtp = m_Transparency;
+        break;
+    }
+    switch ( m_NowVol )
+    {
+    case 1:
+        if ( m_ParoFLG )
+        {
+            m_A_ICO[3].localtp = m_Transparency_ico;
+            m_A_APP[3].localtp = m_Transparency;
+        }
+        break;
+
+    case 2:
+        if ( m_MainAct != 11 )
+        {
+            m_A_ICO[3].localtp = m_Transparency_ico;
+            m_A_APP[3].localtp = m_Transparency;
+        }
+        if ( m_ParoFLG )
+        {
+            m_A_ICO[4].localtp = m_Transparency_ico;
+            m_A_APP[4].localtp = m_Transparency;
+        }
+        break;
+
+    case 3:
+        if ( m_MainAct != 11 )
+        {
+            m_A_ICO[3].localtp = m_Transparency_ico;
+            m_A_APP[3].localtp = m_Transparency;
+        }
+        if ( m_ParoFLG )
+        {
+            m_A_ICO[4].localtp = m_Transparency_ico;
+            m_A_APP[4].localtp = m_Transparency;
+        }
+        break;
+
+    case 4:
+        if ( m_MainAct != 11 )
+        {
+            m_A_ICO[3].localtp = m_Transparency_ico;
+            m_A_APP[3].localtp = m_Transparency;
+        }
+        if ( m_ParoFLG )
+        {
+            m_A_ICO[4].localtp = m_Transparency_ico;
+            m_A_APP[4].localtp = m_Transparency;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -453,12 +798,8 @@ void ccOpening_Control::SetVolCcs()
 ccOpening_Control::Init
 ================
 */
-#ifdef NON_MATCHING // 00405f50 Init__17ccOpening_ControlFv
 void ccOpening_Control::Init()
 {
-    float amb[4] = { 0.4f, 0.4f, 0.4f, 1.0f };
-    float tepos[4];
-
     m_ParoFLG = 0;
     m_Pushflg = 0;
     m_Pushcnt = 0;
@@ -519,6 +860,9 @@ void ccOpening_Control::Init()
     }
     ccVu0ClearVector( m_Rot_ICO );
     ccVu0ClearVector( testPOS );
+    float tepos[4];
+    float amb[4] = { 0.4f, 0.4f, 0.4f, 1.0f };
+
     ccVu0ClearVector( tepos );
     tepos[0] = -8500.0f;
     tepos[2] = 6500.0f;
@@ -527,7 +871,6 @@ void ccOpening_Control::Init()
     m_O_light->SetColor( 0xffffff, 1.0f );
     m_O_light->SetTransMatrix( tepos );
 }
-#endif
 
 /*
 ================
