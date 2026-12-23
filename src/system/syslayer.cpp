@@ -986,7 +986,7 @@ inline ccDrawPacketCtrl::~ccDrawPacketCtrl()
 ccLayer::Init
 ================
 */
-#ifdef NON_MATCHING // 00108260 Init__7ccLayerFsP6ccView OPEN: 28 of 89 words, size: the view constructor loads SetFrame's cx and h in the other order, and retail keeps the new view in v0 past the list link
+#ifdef NON_MATCHING // 00108260 Init__7ccLayerFsP6ccView OPEN: 11 of 89 words, order: retail keeps the new view in v0 past the list link; SetFrame's cx and h load order follows uninit flags 19,21 (7 words with them)
 void ccLayer::Init( short pri, ccView *view )
 {
     if ( view )
@@ -996,7 +996,8 @@ void ccLayer::Init( short pri, ccView *view )
     }
     else
     {
-        this->view = new ccView;
+        view = new ccView;
+        this->view = view;
         viewFlag = 1;
     }
     priority = pri;
