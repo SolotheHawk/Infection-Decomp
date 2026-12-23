@@ -60,6 +60,25 @@ static ccFileList flContMenu = { 5, "XCONTROL.CCS" };
 // a face sprite's ccs file and texture chunk, per character
 static int timeIdolItem[5];
 
+// the crystals of the hack menu: lit, flashing and dark objects
+static char *hackCrystalOn[16] = {
+    "OBJ_xdhon05", "OBJ_xdhon06", "OBJ_xdhon07", "OBJ_xdhon08",
+    "OBJ_xdhon09", "OBJ_xdhon10", "OBJ_xdhon11", "OBJ_xdhon12",
+    "OBJ_xdhon13", "OBJ_xdhon14", "OBJ_xdhon15", "OBJ_xdhon16",
+    "OBJ_xdhon01", "OBJ_xdhon02", "OBJ_xdhon03", "OBJ_xdhon04",
+};
+static char *hackCrystalOnF[16] = {
+    "OBJ_xdhon05f", "OBJ_xdhon06f", "OBJ_xdhon07f", "OBJ_xdhon08f",
+    "OBJ_xdhon09f", "OBJ_xdhon10f", "OBJ_xdhon11f", "OBJ_xdhon12f",
+    "OBJ_xdhon13f", "OBJ_xdhon14f", "OBJ_xdhon15f", "OBJ_xdhon16f",
+    "OBJ_xdhon01f", "OBJ_xdhon02f", "OBJ_xdhon03f", "OBJ_xdhon04f",
+};
+static char *hackCrystalOff[16] = {
+    "OBJ_xdhoff05", "OBJ_xdhoff06", "OBJ_xdhoff07", "OBJ_xdhoff08",
+    "OBJ_xdhoff09", "OBJ_xdhoff10", "OBJ_xdhoff11", "OBJ_xdhoff12",
+    "OBJ_xdhoff13", "OBJ_xdhoff14", "OBJ_xdhoff15", "OBJ_xdhoff16",
+    "OBJ_xdhoff01", "OBJ_xdhoff02", "OBJ_xdhoff03", "OBJ_xdhoff04",
+};
 static char *menuFaceCcsList[38] =
 {
     "xwin_f00", "TEX_xwin_f00",
@@ -16174,29 +16193,212 @@ ccHackMenu::ccHackMenu( ccStream *c )
 ccHackMenu::Draw
 ================
 */
-#ifdef NON_MATCHING // 00565510 Draw__10ccHackMenuFv
+#ifdef NON_MATCHING // 00565510 Draw__10ccHackMenuFv OPEN: 41 of 624 words, register/schedule: the crystal count, item count and button registers, and two argument loads in another order
 void ccHackMenu::Draw()
 {
-    int n;                                   // s1
-    int sc;                                  // v0
-    int alpha;                               // a1
-    int sn;                                  // v0
-    char str[4];                             // sp+220
-    int req;                                 // a0
-    int num1;                                // s3
-    int num0;                                // v0
-    int i;                                   // s2
-    int l;                                   // s1
-    int c;                                   // s5
-    int ix;                                  // v1
-    // int i;                                   // s2 (listed again: an inner block's local of the same name)
-    int s;                                   // s1
-    float m[4][4];                           // sp+144
-    ccObj *obj;                              // s1
-    float p2;                                // sp+224
-    int anm;                                 // v0
     EVENTAREA_INFO *info;                    // s0
-    // TODO
+    int anm;                                 // v0
+    float p2;                                // sp+224
+    ccObj *obj;                              // s1
+    float m[4][4];                           // sp+144
+    int s;                                   // s1
+    int ix;                                  // v1
+    int c;                                   // s5
+    int l;                                   // s1
+    int i;                                   // s2
+    int num0;                                // v0
+    int num1;                                // s3
+    int req;                                 // a0
+    char str[4];                             // sp+220
+    int sn;                                  // v0
+    int alpha;                               // a1
+    int sc;                                  // v0
+    int n;                                   // s1
+
+    info = worldman->GetEventAreaInfo();
+    ( ccLayer::active = layer )->view->SetView( *camAnm->cam, 0 );
+    anm = backAnm->AnimateForward();
+    backAnm->Draw();
+    if ( anm )
+    {
+        backAnm->SetAnm( ccs, "ANM_xdhback1", 0 );
+        backAnm->SetFogSw( 0 );
+    }
+    if ( crystal )
+    {
+        crystalAnm->Animate();
+        p2 = -PI / 2 * select + selectCnt * ( -PI / 2 ) / 10.0f;
+        if ( p2 > PI )
+        {
+            p2 = p2 - PI - PI;
+        }
+        else if ( p2 < -PI )
+        {
+            p2 = PI + ( PI + p2 );
+        }
+        obj = (ccObj *)crystalAnm->GetSubst( "OBJ_xdhroll" );
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrixZ( m, m, p2 );
+        sceVu0MulMatrix( obj->matrix, mat, m );
+        obj->matCalcSW = 1;
+        for ( s = 0; s < 4; s++ )
+        {
+            for ( i = 0; i < 4; i++ )
+            {
+                ix = i + s * 4;
+                if ( i >= info->protect[s * 2 + 1] )
+                {
+                    obj = (ccObj *)crystalAnm->GetSubst( hackCrystalOff[ix] );
+                    obj->dispSW = 0;
+                    obj = (ccObj *)crystalAnm->GetSubst( hackCrystalOn[ix] );
+                    obj->dispSW = 0;
+                    obj = (ccObj *)crystalAnm->GetSubst( hackCrystalOnF[ix] );
+                    obj->dispSW = 0;
+                }
+                else if ( i < setNum[s] )
+                {
+                    obj = (ccObj *)crystalAnm->GetSubst( hackCrystalOff[ix] );
+                    obj->dispSW = 0;
+                    obj = (ccObj *)crystalAnm->GetSubst( hackCrystalOn[ix] );
+                    obj->dispSW = 3;
+                    obj = (ccObj *)crystalAnm->GetSubst( hackCrystalOnF[ix] );
+                    obj->dispSW = 3;
+                }
+                else
+                {
+                    obj = (ccObj *)crystalAnm->GetSubst( hackCrystalOff[ix] );
+                    obj->dispSW = 3;
+                    obj = (ccObj *)crystalAnm->GetSubst( hackCrystalOn[ix] );
+                    obj->dispSW = 0;
+                    obj = (ccObj *)crystalAnm->GetSubst( hackCrystalOnF[ix] );
+                    obj->dispSW = 0;
+                }
+            }
+        }
+        crystalAnm->Draw();
+    }
+    if ( frame )
+    {
+        frameAnm->Animate();
+        frameAnm->Draw();
+    }
+    if ( complete )
+    {
+        compAnm->Animate();
+        compAnm->Draw();
+    }
+    switch ( fontStatus )
+    {
+    case 0:
+        fontAlpha = 0;
+        break;
+    case 1:
+        fontAlpha += 16;
+        if ( fontAlpha >= 128 )
+        {
+            fontAlpha = 128;
+            fontStatus = 2;
+        }
+        break;
+    case 2:
+        fontAlpha = 128;
+        break;
+    case 3:
+        fontAlpha -= 6;
+        if ( fontAlpha <= 0 )
+        {
+            fontAlpha = 0;
+            fontStatus = 0;
+        }
+        break;
+    }
+    if ( fontAlpha )
+    {
+        font->SetType( 2 );
+        for ( c = 0; c < 2; c++ )
+        {
+            for ( l = 0; l < 13; l++ )
+            {
+                i = c * 13 + l;
+                num1 = num0 = saveData->GetItemNum( 0, 15, i );
+                req = 0;
+                if ( info->protect[1] && info->protect[0] == i )
+                {
+                    req = info->protect[1];
+                    num1 = num0 - setNum[0];
+                }
+                else if ( info->protect[3] && info->protect[2] == i )
+                {
+                    req = info->protect[3];
+                    num1 = num0 - setNum[1];
+                }
+                else if ( info->protect[5] && info->protect[4] == i )
+                {
+                    req = info->protect[5];
+                    num1 = num0 - setNum[2];
+                }
+                else if ( info->protect[7] && info->protect[6] == i )
+                {
+                    req = info->protect[7];
+                    num1 = num0 - setNum[3];
+                }
+                if ( req )
+                {
+                    if ( req <= num0 )
+                    {
+                        SetFontColor( font, 22 );
+                    }
+                    else
+                    {
+                        SetFontColor( font, 18 );
+                    }
+                }
+                else
+                {
+                    SetFontColor( font, 17 );
+                }
+                font->SetAlpha( fontAlpha );
+                font->SetPos( 365.0f + 61.0f * c, 58.0f + 21.4f * l );
+                str[0] = c * 13 + 'A' + l;
+                str[1] = ' ';
+                str[2] = 0;
+                font->MakePacketStr( str, 0 );
+                font->MakeNum( 0, 2, num1 );
+            }
+        }
+        sn = select;
+        alpha = fontAlpha - ( fontAlpha >> 3 );
+        if ( selectCnt )
+        {
+            req = selectCnt;
+            if ( req < 0 )
+            {
+                req = -req;
+            }
+            if ( req < 5 )
+            {
+                alpha = alpha * ( 5 - req ) / 5;
+            }
+            else
+            {
+                alpha = alpha * ( req - 5 ) / 5;
+                sn = selectOld;
+            }
+        }
+        SetSpriteColor( hackMask, 7 );
+        hackMask->SetAlpha( alpha );
+        sc = info->protect[sn * 2 + 1];
+        if ( sc > 0 )
+        {
+            sc -= setNum[sn];
+            hackMask->SetPos( 180.0f, 272.0f );
+            hackMask->MakePacket( sc / 10 + 26, 1 );
+            hackMask->MakePacket( sc % 10 + 26, 1 );
+            hackMask->SetPos( 116.0f, 272.0f );
+            hackMask->MakePacket( info->protect[sn * 2], 1 );
+        }
+        hackMask->SendPacket();
+    }
 }
 #endif
 
