@@ -735,6 +735,17 @@ static inline EDITDUNGEON *FindEditDungeon( int area, int code )
 
 /*
 ================
+ccSetFogBGColor
+================
+*/
+// invented name: the background takes the fog's colour, without its alpha
+static inline void ccSetFogBGColor( unsigned int fog )
+{
+    ccSetBGColor( ccSys, fog & 0x00ffffff );
+}
+
+/*
+================
 DUNGEON::DUNGEON
 ================
 */
@@ -744,10 +755,6 @@ DUNGEON::DUNGEON( int c )
     int i;
     int j;
     int k;
-    int r;
-    int g;
-    int b;
-    ccTexChunk *texc;
 
     roomEnterFlag = 1;
     mapHideFlag = 0;
@@ -873,18 +880,18 @@ DUNGEON::DUNGEON( int c )
     {
         SetFogParam( dungeonFog_TEX_C2, dungeonFog_hacked_TEX_C2 );
     }
-    r = (int)fogParam[fogIndex * 9];
-    g = (int)fogParam[fogIndex * 9 + 1];
-    b = (int)fogParam[fogIndex * 9 + 2];
+    int r = (int)fogParam[fogIndex * 9];
+    int g = (int)fogParam[fogIndex * 9 + 1];
+    int b = (int)fogParam[fogIndex * 9 + 2];
     amb[0] = fogParam[fogIndex * 9 + 6] / 255.0f;
     amb[1] = fogParam[fogIndex * 9 + 7] / 255.0f;
     amb[2] = fogParam[fogIndex * 9 + 8] / 255.0f;
     fog = r | ( ( b << 16 ) | ( g << 8 ) );
     cc3d->SetFog( fogParam[fogIndex * 9 + 3], fogParam[fogIndex * 9 + 4], 0.0f, fogParam[fogIndex * 9 + 5], fog );
-    ccSetBGColor( ccSys, fog & 0x00ffffff );
+    ccSetFogBGColor( fog );
     cc3d->SetAmbient( amb );
     worldman->mapLayer = new ccLayer( 50, 0 );
-    worldman->mapLayer->view->SetFrame( 340.0f, 28.0f, 160.0f, 160.0f, 80.0f, 80.0f, 1.0f, 1.0f );
+    worldman->mapLayer->SetViewFrame( 340.0f, 28.0f, 160.0f, 160.0f );
     map1 = new ccMask( 50, 5 );
     map1->SetLayer( worldman->mapLayer );
     if ( worldman->texType == 1 )
@@ -918,10 +925,10 @@ DUNGEON::DUNGEON( int c )
     map3 = new ccMask( 50, 5 );
     map3->SetLayer( worldman->mapLayer );
     map3->SetTex( "xallow0", "TEX_xallow0", 1 );
-    for ( i = 0; i < 10; i++ )
+    for ( k = 0; k < 10; k++ )
     {
-        UpRoom[i] = 15;
-        DownRoom[i] = 15;
+        UpRoom[k] = 15;
+        DownRoom[k] = 15;
     }
     for ( i = 0; i < 10; i++ )
     {
@@ -959,6 +966,7 @@ DUNGEON::DUNGEON( int c )
     }
     float color[4] = { 0.7f, 0.7f, 0.7f, 0.7f };
     float rot[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+    ccTexChunk *texc;
 
     rot[0] = -0.8f;
     rot[1] = 0.0f;
@@ -1675,6 +1683,18 @@ static inline int GetBigRoomType( EDITDUNGEON *edit, int floor, int index )
 
 /*
 ================
+GetRoomType
+================
+*/
+// invented name: a number past the fifteen rooms of a floor is a data error
+static inline int GetRoomType( DUNGEON *d, int floor, int index )
+{
+    ccASSERT( index < 15 );
+    return GetBigRoomType( d->edit, floor, index );
+}
+
+/*
+================
 DUNGEON::MakeRoom
 ================
 */
@@ -1697,15 +1717,14 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
     ccSubstSearchResult result3( 64 );
     char *symroom[10] = { "ANM_sd1m0n90", "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd1m0n90",
         "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd4m0n80", "ANM_sd4m0n80" };
-    ccCoord *coord;
 
     if ( roomdata->floor != level )
     {
         return;
     }
     idx = roomdata->index;
-    ccASSERT( idx < 15 );
-    if ( !GetBigRoomType( edit, level, idx ) )
+    ret = GetRoomType( this, level, idx );
+    if ( !ret )
     {
         switch ( roomdata->size )
         {
@@ -1890,6 +1909,8 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
             {
                 if ( type != 8 && type != 9 )
                 {
+                    ccCoord *coord;
+
                     strcpy( name, "OBJ_0ppp" );
                     coord = (ccCoord *)room[level][idx]->GetSubstAdrsF( name, 0 );
                     coord->SetLWMatrix();
@@ -1915,6 +1936,8 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
             }
             if ( direc & 0x20 )
             {
+                ccCoord *coord;
+
                 strcpy( name, "OBJ_0ppp" );
                 coord = (ccCoord *)room[level][idx]->GetSubstAdrsF( name, 0 );
                 coord->SetLWMatrix();
@@ -4347,7 +4370,6 @@ static inline unsigned int GetFrameMax( ccAnm *anm )
 DUNGEON::SetDoor
 ================
 */
-#ifdef NON_MATCHING // 005c7c30 SetDoor__7DUNGEONFii OPEN: 14 of 755 words, register/schedule: the nearest-door pick keeps minA in v1 and minB in a0 and clears minA before the compare; ours the reverse
 void DUNGEON::SetDoor( int lvl, int idx )
 {
     int i;
@@ -4364,8 +4386,6 @@ void DUNGEON::SetDoor( int lvl, int idx )
     float doorPos[4][4];
     BLOCKOBJECT_INFO info;
     float gDist[4];
-    int minA;
-    int minB;
 
     lockNum = 0;
     lockOff = 0;
@@ -4505,10 +4525,28 @@ void DUNGEON::SetDoor( int lvl, int idx )
             {
                 gDist[3] = ccGetDist( nxtRoomPos, doorPos[3] );
             }
-            minA = gDist[0] < gDist[1] ? 0 : 1;
-            minB = gDist[2] < gDist[3] ? 2 : 3;
-            minA = gDist[minA] < gDist[minB] ? minA : minB;
-            coord = (ccCoord *)result.tbl[minA].adrs;
+            int minA = 0;
+            int minB;
+
+            if ( gDist[0] < gDist[1] )
+            {
+                int minA = 0;
+            int minB;
+
+            }
+            else
+            {
+                minA = 1;
+            }
+            if ( gDist[2] < gDist[3] )
+            {
+                minB = 2;
+            }
+            else
+            {
+                minB = 3;
+            }
+            coord = (ccCoord *)result.tbl[gDist[minA] < gDist[minB] ? minA : minB].adrs;
             p[0] = pos[lvl][idx][0];
             p[1] = pos[lvl][idx][1];
             p[2] = 0.0f;
@@ -4524,7 +4562,6 @@ void DUNGEON::SetDoor( int lvl, int idx )
         }
     }
 }
-#endif
 
 /*
 ================
