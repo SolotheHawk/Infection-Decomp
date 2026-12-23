@@ -1434,18 +1434,134 @@ void ccEnemy::setSkillRate()
 ccEnemy::checkSkillList
 ================
 */
-#ifdef NON_MATCHING // 004360d0 checkSkillList__7ccEnemyFv
 int ccEnemy::checkSkillList()
 {
-    int lsnum;                               // s6
-    int i;                                   // s4
-    ccChar *ltg;                             // s3
-    ccSkillParam *spp;                       // s2
-    int sid;                                 // s1
-    ccEnemySkill *lst;                       // s0
-    // TODO
+    ccEnemySkill *lst;
+    int sid;
+    ccSkillParam *spp;
+    ccChar *ltg;
+    int i;
+    int lsnum;
+
+    lsnum = 0;
+    for ( i = 0; i < skillNum; i++ )
+    {
+        lst = &skillList[i];
+        switch ( lst->atkId )
+        {
+        case 0:
+            sid = -1;
+            spp = lst->skiParam;
+            break;
+        case 1:
+            sid = -1;
+            spp = lst->skiParam;
+            break;
+        case 2:
+            sid = lst->skiId;
+            spp = ccGetSkillParam( sid );
+            break;
+        case 3:
+            sid = lst->skiId;
+            spp = ccGetSkillParam( sid );
+            break;
+        case 4:
+            sid = -1;
+            spp = lst->skiParam;
+            break;
+        case 5:
+            sid = -1;
+            spp = lst->skiParam;
+            break;
+        }
+        if ( sid == 180 )
+        {
+            lst->intFlag = 1;
+            ltg = ccSearchNearPerson( this, 96, 2, spp->triggerRange );
+            if ( ltg )
+            {
+                lst->rangeFlag = 1;
+            }
+            else
+            {
+                lst->rangeFlag = 0;
+            }
+        }
+        else if ( spp->type & 0x40000 )
+        {
+            lst->intFlag = 1;
+            ltg = selectSkillTarget( sid, spp );
+            if ( ltg )
+            {
+                lst->rangeFlag = 1;
+            }
+            else
+            {
+                lst->rangeFlag = 0;
+            }
+        }
+        else if ( spp->type & 0x20000 )
+        {
+            lst->intFlag = 0;
+            ltg = selectSkillTarget( sid, spp );
+            if ( ltg )
+            {
+                lst->rangeFlag = 1;
+            }
+            else
+            {
+                lst->rangeFlag = 0;
+            }
+        }
+        else if ( spp->type & 0x10000 )
+        {
+            lst->intFlag = 0;
+            ltg = selectSkillTarget( sid, spp );
+            if ( ltg )
+            {
+                lst->rangeFlag = 1;
+            }
+            else
+            {
+                lst->rangeFlag = 0;
+            }
+        }
+        else
+        {
+            lst->intFlag = 0;
+            ltg = targetPtr;
+            if ( ccSkillRangeCheck( spp, targetDist ) )
+            {
+                lst->rangeFlag = 1;
+            }
+            else
+            {
+                lst->rangeFlag = 0;
+            }
+        }
+        if ( ccSkillCostCheck( this, spp ) )
+        {
+            lst->costFlag = 1;
+        }
+        else
+        {
+            lst->costFlag = 0;
+        }
+        if ( lst->rangeFlag && lst->costFlag )
+        {
+            lst->atkFlag = 1;
+            lst->skiId = sid;
+            lst->skiParam = spp;
+            lst->skiTarget = ltg;
+            lsnum++;
+        }
+        else
+        {
+            lst->atkFlag = 0;
+        }
+    }
+    return lsnum;
 }
-#endif
 
 /*
 ================
