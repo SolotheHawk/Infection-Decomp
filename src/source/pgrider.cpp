@@ -45,9 +45,9 @@ ccCharBaseParam pcgsTbl =
 {
     "\x83v\x83`\x83O\x83\\\x82\xc9\x8f\xe6\x82\xc1\x82\xbd\x83J\x83" "C\x83g",
     "cdogbod0",
-    0x10000,
-    0x100,
+    0x1000000,
     0,
+    1,
     0,
     0,
     120.0f,
