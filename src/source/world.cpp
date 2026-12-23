@@ -1240,33 +1240,31 @@ retry:
 WORLD::Generate
 ================
 */
-#ifdef NON_MATCHING // 005a6da0 Generate__5WORLDFv OPEN: 558 of 1106 words, size differs: retail builds the first thunder prim mask in 64 bits (8 words, later rows shifted) and takes the address of flyPos[2] before fieldrand
 void WORLD::Generate()
 {
+    int i;
+    int j;
+    int k;
+    int size;
+    ccObj *obj;
+    int small;
+    int large;
     float pos[4] = { 24000.0f, 24000.0f, 0.0f, 1.0f };
     float startPos[4];
     float ambient[4];
+    float percent;
+    float dist;
+    int flag;
     float dirc[4];
     float flyPos[4];
-    float dist;
-    float h;
-    float percent;
-    ccTexChunk *texc;
     ccTexChunk *tex;
     unsigned char *texp;
-    ccObj *obj;
-    int flag;
-    int large;
-    int small;
-    int cnt;
-    int size;
-    int k;
-    int j;
-    int i;
+    float h;
+    ccTexChunk *texc;
 
     water = 0;
     field->MakeField( 0 );
-    if ( game->field )
+    if ( game->GetField() )
     {
         for ( j = -1; j < 2; j++ )
         {
@@ -1297,14 +1295,16 @@ void WORLD::Generate()
     }
     while ( large )
     {
-        if ( MakeHill( fieldrand( 10 ) + 20 ) == 1 )
+        size = fieldrand( 10 ) + 20;
+        if ( MakeHill( size ) == 1 )
         {
             large--;
         }
     }
     while ( small )
     {
-        if ( MakeHill( fieldrand( 10 ) + 10 ) == 1 )
+        size = fieldrand( 10 ) + 10;
+        if ( MakeHill( size ) == 1 )
         {
             small--;
         }
@@ -1425,7 +1425,7 @@ void WORLD::Generate()
         }
     }
     found:
-    if ( game->field )
+    if ( game->GetField() )
     {
         field->CalcWorldMeshPosition( startPos, 20, 20 );
     }
@@ -1444,13 +1444,13 @@ void WORLD::Generate()
     {
         thunder.cnt = 0;
         thunder.eff[0] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sfp8thu1", 0 ), 1 );
-        thunder.eff[0]->prim = thunder.eff[0]->prim & ~0x20u;
+        thunder.eff[0]->SetFogSw( 0 );
         thunder.eff[1] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sfp8thu2", 0 ), 1 );
-        thunder.eff[1]->prim = thunder.eff[1]->prim & ~0x20u;
+        thunder.eff[1]->SetFogSw( 0 );
         thunder.eff[2] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sfp8thu3", 0 ), 1 );
-        thunder.eff[2]->prim = thunder.eff[2]->prim & ~0x20u;
+        thunder.eff[2]->SetFogSw( 0 );
         thunder.eff[3] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sfp8thu4", 0 ), 1 );
-        thunder.eff[3]->prim = thunder.eff[3]->prim & ~0x20u;
+        thunder.eff[3]->SetFogSw( 0 );
     }
     if ( worldman->GetTime() == 2 || isHacked == 3 )
     {
@@ -1483,14 +1483,14 @@ void WORLD::Generate()
     {
         for ( i = 0; i < 15; i++ )
         {
-            cnt = fieldrand( 2000 ) - 1000;
-            dirc[0] = cnt / 1000.0f;
-            cnt = fieldrand( 2000 ) - 1000;
-            dirc[1] = cnt / 1000.0f;
-            cnt = fieldrand( 2000 ) - 1000;
-            dirc[2] = cnt / 1000.0f;
+            j = fieldrand( 2000 ) - 1000;
+            dirc[0] = j / 1000.0f;
+            j = fieldrand( 2000 ) - 1000;
+            dirc[1] = j / 1000.0f;
+            j = fieldrand( 2000 ) - 1000;
+            dirc[2] = j / 1000.0f;
             sceVu0CopyVector( flyPos, startPos );
-            flyPos[2] += fieldrand( 300 );
+            flyPos[2] = flyPos[2] + fieldrand( 300 );
             firefly2[i] = new FIREFLY2;
             firefly2[i]->Init( effccs, "EFF_sfzfir1" );
             firefly2[i]->SetDirc( dirc );
@@ -1539,7 +1539,6 @@ void WORLD::Generate()
         obj->Duplicate( 8192 );
     }
 }
-#endif
 
 // invented names: the two steps of the sky's texture scroll (WORLD::DrawBG). Retail converts both offsets and
 // promotes them before it tests the object's model, which takes two helpers
