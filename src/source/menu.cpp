@@ -10753,7 +10753,6 @@ static void ccEquipChangeMenuSub( int spcNum, ccCondition *con,
 ccMenuCtrl::EquipmentMenu
 ================
 */
-#ifdef NON_MATCHING // 00536f70 EquipmentMenu__10ccMenuCtrlFv OPEN: 253 of 1136 words, referent: exact once menumsg.h declares equipMenuWarn unsized (retail reaches it absolutely)
 void ccMenuCtrl::EquipmentMenu()
 {
     ccMenuList *ml;
@@ -11340,7 +11339,6 @@ void ccMenuCtrl::EquipmentMenu()
         ccSetHelpPos( ccMsg, 39.0f, 334.0f );
     }
 }
-#endif
 
 
 /*
