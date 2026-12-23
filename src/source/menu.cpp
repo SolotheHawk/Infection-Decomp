@@ -5912,12 +5912,13 @@ void ccMenuCtrl::ItemMenuDisp()
                         rh |= 1;
                         if ( il->category == 13 && il->id == 0 )
                         {
-                            for ( ccChar *c = cmndSortRoot; c; c = c->cmndSort )
+                            for ( ccChar *cmnd = cmndSortRoot; cmnd;
+                                  cmnd = cmnd->cmndSort )
                             {
-                                if ( c->cmndDist <= 7000.0f &&
-                                     ( c->base->type & 0x28000 ) )
+                                if ( cmnd->cmndDist <= 7000.0f &&
+                                     ( cmnd->base->type & 0x28000 ) )
                                 {
-                                    sceVu0CopyVector( pos, c->pos );
+                                    sceVu0CopyVector( pos, cmnd->pos );
                                     if ( ccCheckCameraDeg( pos, 0x1400 ) )
                                     {
                                         rh &= ~1;
