@@ -4,9 +4,15 @@
 # records that the source lacks is a merged or missing variable. Order and registers aren't compared.
 # Default: every object of the default build (matched functions only). Prints one line per difference and a
 # summary line; exit 1 if any.
+#   census -p [UNIT...]     the parked build of those units (all of them without one): a parked function listed here
+#                           has another body than retail's, so fix its variables before any register search
 source "$(dirname "$0")/common.sh"
 make -s tools || exit 2
-objs=("$@")
+if [ "$1" = -p ]; then
+  shift; [ $# -gt 0 ] || mapfile -t < <(cd src && ls */*.{cpp,CPP,c} 2>/dev/null) && [ $# -gt 0 ] || set -- "${MAPFILE[@]}"
+  objs=(); for u in "$@"; do [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }; objs+=("build/parked/${u%.*}.o"); done
+  make -s -j"$(nproc)" "${objs[@]}" > /dev/null || { echo "census: build failed"; exit 2; }
+else objs=("$@"); fi
 if [ ${#objs[@]} -eq 0 ]; then
   make -s -j"$(nproc)" all >/dev/null || { echo "census: build failed"; exit 2; }   # never stale objects
   mapfile -t objs < <(find build/obj -name '*.o' | sort)
