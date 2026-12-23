@@ -89,17 +89,6 @@ static inline int SelectTalkRank()
 
 /*
 ================
-ccGetCondition
-================
-*/
-// invented name: the character's condition
-static inline ccCondition *ccGetCondition( ccChar *ch )
-{
-    return &ch->condition;
-}
-
-/*
-================
 ccGetTargetChar
 ================
 */

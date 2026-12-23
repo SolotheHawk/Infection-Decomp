@@ -128,6 +128,12 @@ public:
     ccAnm *anm;                                  // 0xd4
 };
 
+// invented name: the character's condition
+static inline ccCondition *ccGetCondition( ccChar *ch )
+{
+    return &ch->condition;
+}
+
 struct ccStoreCondition
 {   // size 0x70
     ccCondition condition;                       // 0x00

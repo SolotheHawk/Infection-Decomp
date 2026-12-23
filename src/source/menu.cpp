@@ -6474,12 +6474,6 @@ void ccMenuCtrl::EquipmentMenu()
 }
 #endif
 
-// invented name: a character's condition
-static inline ccCondition *ccGetCondition( ccChar *c )
-{
-    return &c->condition;
-}
-
 static void ccEquipChangeMenuSub( int spcNum, ccCondition *con,
                                   ccCharParamElement *real, short *sklist,
                                   int ca, int sid );
