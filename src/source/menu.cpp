@@ -503,6 +503,13 @@ static inline void ccChangeHelp( char *m0, char *m1 )
     ccMsg->ChangeInfo( m0, m1, 0, 0, -1, -1 );
 }
 
+// invented name: where the event message's window goes
+static inline void ccSetHelpPos( ccMessage *m, float x, float y )
+{
+    m->dx = x;
+    m->dy = y;
+}
+
 // invented name: the value under a list's cursor (retail forms the list's
 // address once)
 static inline short ccGetMenuData( ccMenuList *l )
@@ -7732,45 +7739,604 @@ void ccMenuCtrl::StatusMenuDisp()
 }
 #endif
 
+static void ccEquipChangeMenuSub( int spcNum, ccCondition *con,
+                                  ccCharParamElement *real, short *sklist,
+                                  int ca, int sid );
+
 /*
 ================
 ccMenuCtrl::EquipmentMenu
 ================
 */
-#ifdef NON_MATCHING // 00536f70 EquipmentMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 00536f70 EquipmentMenu__10ccMenuCtrlFv OPEN: 253 of 1136 words, referent: exact once menumsg.h declares equipMenuWarn unsized (retail reaches it absolutely)
 void ccMenuCtrl::EquipmentMenu()
 {
-    ccMsgData m;                             // sp+512
-    ccCondition *cono;                       // v0
-    int y;                                   // v1
-    ccSkillParam *spm;                       // v0
-    char *str;                               // s2
-    int sid;                                 // s6
-    short sklist[20][2];                     // sp+432
-    ccCharParamElement real;                 // sp+400
-    ccCondition con;                         // sp+352
-    char *strw;                              // s1
-    ccEquipmentParam *eqp;                   // v0
-    int cf;                                  // s5
-    // ccEquipmentParam *eqp;                   // v0 (listed again: an inner block's local of the same name)
-    int id;                                  // v0
-    ccSpcParam *b;                           // v0
-    ccSpcChar *spc;                          // v0
-    int ln;                                  // sp+172
-    int elv;                                 // s7
-    int caw;                                 // fp
-    int ca;                                  // s2
-    ccItemList *il;                          // v0
-    int i;                                   // s1
-    int eid[40];                             // sp+192
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    int eid[40];
+    int i;
+    ccItemList *il;
+    int ca;
+    int caw;
+    int elv;
+    int ln;
+    ccSpcChar *spc;
+    ccSpcParam *b;
+    int cf;
+    char *strw;
+    ccCondition con;
+    ccCharParamElement real;
+    short sklist[20][2];
+    int sid;
+    char *str;
+    ccSkillParam *spm;
+    int y;
+    ccCondition *cono;
+    ccMsgData m;
+
+
+    ml = &menuList[menu];
+    il = saveData->GetItemList( equipSpcNum );
+    elv = 0;
+    ln = ccSpcManager.CheckSpc( equipSpcNum );
+    spc = ccSpcManager.registry[ln].charPtr;
+    b = ccGetSpcData( saveData, equipSpcNum );
+    switch ( b->job )
+    {
+    case 0:
+        caw = 0;
+        elv = 2;
+        break;
+    case 1:
+        caw = 1;
+        elv = 3;
+        break;
+    case 2:
+        caw = 2;
+        elv = 3;
+        break;
+    case 3:
+        caw = 3;
+        elv = 3;
+        break;
+    case 4:
+        caw = 4;
+        elv = 2;
+        break;
+    case 5:
+        caw = 5;
+        elv = 1;
+        break;
+    }
+    ca = ml->page == 0 ? caw : ml->page + 5;
+    sid = saveData->GetEquipmentNum( equipSpcNum, ca );
+    ml->my = 0;
+    for ( i = 0; i < 40; i++ )
+    {
+        eid[i] = -1;
+        if ( il->category == ca && il->id != sid &&
+             ccGetEquipParam( ca, il->id )->level <= elv )
+        {
+            eid[ml->my] = il->id;
+            ml->my++;
+        }
+        il++;
+    }
+    cf = 0;
+    switch ( proccess )
+    {
+    case 0:
+        exceptionDisp = 1;
+        if ( ml->my > 8 )
+        {
+            ml->y = 8;
+        }
+        else
+        {
+            ml->y = ml->my;
+        }
+        if ( firstTime )
+        {
+            ml->select = -1;
+            ml->index = 0;
+            ml->sx = 0;
+            ml->sy = 0;
+            ml->dy = 0;
+            firstTime = 0;
+        }
+        proccess++;
+        cf = 1;
+    case 1:
+    {
+        int x = ml->page;
+
+        if ( ccSys->pad[0].push & 8 )
+        {
+            ccSeOn( 17 );
+            ml->page++;
+            if ( ml->page > 4 )
+            {
+                ml->page = 0;
+            }
+            cf++;
+        }
+        else if ( ccSys->pad[0].push & 4 )
+        {
+            ccSeOn( 17 );
+            ml->page--;
+            if ( ml->page < 0 )
+            {
+                ml->page = 4;
+            }
+            cf++;
+        }
+        if ( ml->page == 0 )
+        {
+            ca = caw;
+        }
+        else
+        {
+            ca = ml->page + 5;
+        }
+        if ( x != ml->page )
+        {
+            ml->select = -1;
+            ml->index = 0;
+            ml->sx = 0;
+            ml->sy = 0;
+            ml->dy = 0;
+            sid = saveData->GetEquipmentNum( equipSpcNum, ca );
+            ml->my = 0;
+            il = saveData->GetItemList( equipSpcNum );
+            for ( i = 0; i < 40; i++ )
+            {
+                eid[i] = -1;
+                if ( il->category == ca && il->id != sid &&
+                     ccGetEquipParam( ca, il->id )->level <= elv )
+                {
+                    eid[ml->my] = il->id;
+                    ml->my++;
+                }
+                il++;
+            }
+            if ( ml->my > 8 )
+            {
+                ml->y = 8;
+            }
+            else
+            {
+                ml->y = ml->my;
+            }
+        }
+        switch ( ml->index )
+        {
+        case 0:
+            if ( ccSys->pad[0].repeat & 0x2000 )
+            {
+                ml->index = 2;
+                ml->sx = 1;
+                ml->sy = 0;
+                ccSeOn( 17 );
+                cf++;
+            }
+            else if ( ccSys->pad[0].repeat & 0x4000 )
+            {
+                if ( ml->my > 0 )
+                {
+                    ml->index = 1;
+                    ml->select = 0;
+                    ccSeOn( 17 );
+                }
+                else
+                {
+                    ml->index = 2;
+                    ml->sx = 0;
+                    ml->sy = 11;
+                    ccSeOn( 17 );
+                }
+                cf++;
+            }
+            break;
+        case 1:
+            if ( ccSys->pad[0].repeat & 0x2000 )
+            {
+                ml->index = 2;
+                ml->sx = 1;
+                ml->sy = 0;
+                ccSeOn( 17 );
+                cf++;
+            }
+            else if ( ml->select == 0 && ( ccSys->pad[0].repeat & 0x1000 ) )
+            {
+                ml->index = 0;
+                ml->select = -1;
+                ccSeOn( 17 );
+                cf++;
+            }
+            else if ( ml->select >= ml->my - 1 &&
+                      ( ccSys->pad[0].repeat & 0x4000 ) )
+            {
+                ml->index = 2;
+                ml->sx = 0;
+                ml->sy = 11;
+                ccSeOn( 17 );
+                cf++;
+            }
+            else
+            {
+                SelectScr( 0, 2, 0 );
+            }
+            break;
+        case 2:
+            if ( ml->sx > 0 && ml->sy < 8 )
+            {
+                if ( ccSys->pad[0].repeat & 0x2000 )
+                {
+                    ml->sx++;
+                    if ( ml->sx > 2 )
+                    {
+                        ml->sx = 2;
+                    }
+                    else
+                    {
+                        ccSeOn( 17 );
+                        cf++;
+                    }
+                }
+                else if ( ccSys->pad[0].repeat & 0x8000 )
+                {
+                    ml->sx--;
+                    ccSeOn( 17 );
+                    if ( ml->sx <= 0 )
+                    {
+                        if ( ml->my <= 0 || ml->select < 0 )
+                        {
+                            ml->index = 0;
+                            ml->select = -1;
+                        }
+                        else
+                        {
+                            ml->index = 1;
+                        }
+                    }
+                    cf++;
+                }
+                else if ( ccSys->pad[0].repeat & 0x1000 )
+                {
+                    ml->sy--;
+                    if ( ml->sy < 0 )
+                    {
+                        ml->sy = 0;
+                    }
+                    else
+                    {
+                        ccSeOn( 17 );
+                        cf++;
+                    }
+                }
+                else if ( ccSys->pad[0].repeat & 0x4000 )
+                {
+                    ccSeOn( 17 );
+                    ml->sy++;
+                    cf++;
+                }
+            }
+            else if ( ml->sx > 0 && ml->sy < 11 )
+            {
+                if ( ccSys->pad[0].repeat & 0x2000 )
+                {
+                    ml->sx++;
+                    if ( ml->sx > 2 )
+                    {
+                        ml->sx = 2;
+                    }
+                    else
+                    {
+                        ccSeOn( 17 );
+                        cf++;
+                    }
+                }
+                else if ( ccSys->pad[0].repeat & 0x8000 )
+                {
+                    ml->sx--;
+                    ccSeOn( 17 );
+                    if ( ml->sx <= 0 )
+                    {
+                        if ( ml->my <= 0 || ml->select < 0 )
+                        {
+                            ml->index = 0;
+                            ml->select = -1;
+                        }
+                        else
+                        {
+                            ml->index = 1;
+                        }
+                    }
+                    cf++;
+                }
+                else if ( ccSys->pad[0].repeat & 0x1000 )
+                {
+                    ccSeOn( 17 );
+                    ml->sy--;
+                    cf++;
+                }
+                else if ( ccSys->pad[0].repeat & 0x4000 )
+                {
+                    ccSeOn( 17 );
+                    ml->sy++;
+                    if ( ml->sy > 10 )
+                    {
+                        ml->sx++;
+                        ml->sy = 11;
+                    }
+                    cf++;
+                }
+            }
+            else if ( ml->sy >= 11 )
+            {
+                if ( ccSys->pad[0].repeat & 0x2000 )
+                {
+                    ml->sx++;
+                    if ( ml->sx > 3 )
+                    {
+                        ml->sx = 3;
+                    }
+                    else
+                    {
+                        ccSeOn( 17 );
+                        cf++;
+                    }
+                }
+                else if ( ccSys->pad[0].repeat & 0x8000 )
+                {
+                    ml->sx--;
+                    if ( ml->sx < 0 )
+                    {
+                        ml->sx = 0;
+                    }
+                    else
+                    {
+                        ccSeOn( 17 );
+                        cf++;
+                    }
+                }
+                else if ( ccSys->pad[0].repeat & 0x1000 )
+                {
+                    ccSeOn( 17 );
+                    ml->sy--;
+                    if ( ml->sy < 11 )
+                    {
+                        if ( ml->sx < 2 )
+                        {
+                            if ( ml->my > 0 )
+                            {
+                                ml->index = 1;
+                                ml->select = ml->my - 1;
+                            }
+                            else
+                            {
+                                ml->index = 0;
+                                ml->select = -1;
+                            }
+                        }
+                        else
+                        {
+                            ml->sx--;
+                            ml->sy = 10;
+                        }
+                    }
+                    cf++;
+                }
+                else if ( ccSys->pad[0].repeat & 0x4000 )
+                {
+                    ml->sy++;
+                    if ( ml->sy > 14 )
+                    {
+                        ml->sy = 14;
+                    }
+                    else
+                    {
+                        ccSeOn( 17 );
+                        cf++;
+                    }
+                }
+            }
+            break;
+        }
+        if ( ccSys->pad[0].push & saveData->assignPADcancel )
+        {
+            ccSeOn( 19 );
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        else if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            if ( ml->index == 1 )
+            {
+                if ( eid[ml->select] >= 0 )
+                {
+                    ccSeOn( 18 );
+                    if ( saveData->GetItemNum( equipSpcNum, ca, sid ) >= 99 )
+                    {
+                        menuStatus = 3;
+                        waitCount = 1;
+                        proccess = 10;
+                        break;
+                    }
+                    if ( saveData->GetItemSlot( equipSpcNum ) < 0 &&
+                         saveData->GetItemNum( equipSpcNum, ca, sid ) <= 0 &&
+                         saveData->GetItemNum( equipSpcNum, ca,
+                                               eid[ml->select] ) >= 2 )
+                    {
+                        menuStatus = 3;
+                        waitCount = 0;
+                        proccess = 10;
+                        break;
+                    }
+                    saveData->DelItem( equipSpcNum, ca, eid[ml->select], 1 );
+                    saveData->AddItem( equipSpcNum, ca, sid, 1 );
+                    saveData->ChangeEquipment( equipSpcNum, ca,
+                                               eid[ml->select] );
+                    spc->CalcReal( 1 );
+                    tscb = ccStartThread( (void (*)( void * ))ccThEquipMenu,
+                                          34, 2048 );
+                    tscb->SetParam( 0, 1 );
+                    tscb->SetParam( 1, ca );
+                    tscb->SetParam( 2, ln );
+                    tscb->SetParam( 3, eid[ml->select] );
+                    ml->index = 0;
+                    ml->select = -1;
+                    ml->dy = 0;
+                    sid = saveData->GetEquipmentNum( equipSpcNum, ca );
+                    cf++;
+                    proccess++;
+                }
+            }
+        }
+        else if ( ccSys->pad[0].push & 0x10 )
+        {
+            if ( ml->index == 0 )
+            {
+                itemNum = ( ca << 16 ) | sid;
+            }
+            else if ( ml->index == 1 )
+            {
+                itemNum = ( ca << 16 ) | eid[ml->select];
+            }
+            else
+            {
+                break;
+            }
+            ccMsg->Close();
+            ccSeOn( 18 );
+            ChangeMenu( 64 );
+        }
+        break;
+    }
+    case 2:
+        if ( tscb )
+        {
+            if ( !tscb->param[0] )
+            {
+                ccDeleteThread( tscb );
+                proccess--;
+            }
+        }
+        else
+        {
+            proccess--;
+        }
+    case 10:
+        if ( menuStatus == 0 )
+        {
+            exceptionDisp = 0;
+            strw = equipMenuWarn[waitCount];
+            ccOpenHelp( ccKanjiStrSeparate( strw, 0 ),
+                        ccKanjiStrSeparate( strw, 1 ),
+                        ccKanjiStrSeparate( strw, 2 ) );
+            proccess++;
+        }
+        break;
+    case 11:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            menuStatus = 1;
+            exceptionDisp = 1;
+            proccess = 0;
+        }
+        break;
+    }
+    if ( cf )
+    {
+        sid = ml->select < 0 ? sid : eid[ml->select];
+        ccEquipChangeMenuSub( equipSpcNum, &con, &real, (short *)sklist, ca,
+                              sid );
+        str = statusMenuHelp[ml->sx][ml->sy];
+        if ( ml->sx > 0 && ml->sy < 11 )
+        {
+            if ( ml->sy < 8 )
+            {
+                int id = sklist[( ml->sx - 1 ) * 8 + ml->sy][0];
+
+                if ( id >= 0 )
+                {
+                    spm = ccGetSkillParam( id );
+                    str = spm->str;
+                }
+            }
+            else if ( ml->sy < 11 )
+            {
+                y = ( ml->sx - 1 ) * 3 + ( ml->sy - 8 );
+                i = 0;
+                cono = ccGetCondition( spc );
+                if ( con.drainHP || cono->drainHP )
+                {
+                    if ( y == i )
+                    {
+                        str = statusBeffStr[0];
+                    }
+                    i++;
+                }
+                if ( con.drainSP || cono->drainSP )
+                {
+                    if ( y == i )
+                    {
+                        str = statusBeffStr[1];
+                    }
+                    i++;
+                }
+                if ( con.critical || cono->critical )
+                {
+                    if ( y == i )
+                    {
+                        str = statusBeffStr[2];
+                    }
+                    i++;
+                }
+                if ( con.dying || cono->dying )
+                {
+                    if ( y == i )
+                    {
+                        str = statusBeffStr[3];
+                    }
+                    i++;
+                }
+                if ( con.invincible || cono->invincible )
+                {
+                    if ( y == i )
+                    {
+                        str = statusBeffStr[4];
+                    }
+                }
+            }
+        }
+        else
+        {
+            if ( ml->index < 2 )
+            {
+                str = statusMenuHelp[4][ml->index];
+            }
+        }
+        m.emode = 256;
+        m.str[0] = 0;
+        if ( ml->sx > 0 && ml->sy < 11 )
+        {
+            m.str[1] = ccKanjiStrSeparate( str, 0 );
+            m.str[2] = ccKanjiStrSeparate( str, 1 );
+            m.str[3] = ccKanjiStrSeparate( str, 2 );
+        }
+        else
+        {
+            m.str[1] = ccKanjiStrSeparate( str, 0 );
+            m.str[2] = ccKanjiStrSeparate( str, 1 );
+            m.str[3] = 0;
+        }
+        ccMsg->Change( &m, 0, -1, -1 );
+        ccSetHelpPos( ccMsg, 39.0f, 334.0f );
+    }
 }
 #endif
 
-static void ccEquipChangeMenuSub( int spcNum, ccCondition *con,
-                                  ccCharParamElement *real, short *sklist,
-                                  int ca, int sid );
 
 /*
 ================
@@ -19037,13 +19603,6 @@ void ccMenuCtrl::GateMenuT()
         }
         break;
     }
-}
-
-// invented name: where the event message's window goes
-static inline void ccSetHelpPos( ccMessage *m, float x, float y )
-{
-    m->dx = x;
-    m->dy = y;
 }
 
 // invented names: an event message's three lines in the help window, opened
