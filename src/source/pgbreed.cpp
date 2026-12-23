@@ -1,12 +1,15 @@
 // pgbreed.cpp -- ccPGuso: the dungeon-town guso that grows from the food it is given
 
 #include "source/pgbreed.h"
+#include <math.h>
+#include <stdlib.h>
 #include "system/libcc3d.h"
 #include "system/system.h"
 #include "source/calc.h"
 #include "source/camera.h"
 #include "source/common.h"
 #include "source/entctrl.h"
+#include "source/hit.h"
 #include "source/filelib.h"
 #include "source/message.h"
 #include "source/mother.h"
@@ -331,6 +334,75 @@ static inline GROWTH_PARAM *GetTownGrowth( ccSaveData *data, int town )
 static inline void ccOpenChat( ccChar *c, char *m )
 {
     ccChat->OpenChat( c, m );
+}
+
+// invented name: whether each of the guso's values is close to the adult's
+// (retail computes all five differences first, then tests them)
+static inline void JudgeGrowth( short *judge, GROWTH_PARAM *adult,
+                                GROWTH_PARAM *now )
+{
+    short pure;
+    short iq;
+    short cruel;
+    short crooked;
+    short smell;
+
+    smell = adult->smell - now->smell;
+    crooked = adult->crooked - now->crooked;
+    cruel = adult->cruel - now->cruel;
+    iq = adult->iq - now->iq;
+    pure = adult->pure - now->pure;
+
+    if ( smell >= -7 && smell < 8 )
+    {
+        judge[0] = 1;
+    }
+    else
+    {
+        judge[0] = 0;
+    }
+    if ( crooked >= -7 && crooked < 8 )
+    {
+        judge[1] = 1;
+    }
+    else
+    {
+        judge[1] = 0;
+    }
+    if ( cruel >= -7 && cruel < 8 )
+    {
+        judge[2] = 1;
+    }
+    else
+    {
+        judge[2] = 0;
+    }
+    if ( iq >= -7 && iq < 8 )
+    {
+        judge[3] = 1;
+    }
+    else
+    {
+        judge[3] = 0;
+    }
+    if ( pure >= -7 && pure < 8 )
+    {
+        judge[4] = 1;
+    }
+    else
+    {
+        judge[4] = 0;
+    }
+}
+
+// invented name: the magnitude of a short
+static inline short ccAbsShort( short v )
+{
+    if ( v < 0 )
+    {
+        return -v;
+    }
+    return v;
 }
 
 static void ccDestPGuso( ccEntryObj *obj );
@@ -1020,42 +1092,276 @@ void ccPGuso::adultMain()
 ccPGuso::move
 ================
 */
-#ifdef NON_MATCHING // 0050bca0 move__7ccPGusoFv
 void ccPGuso::move()
 {
-    float tp[4];                             // sp+80
-    unsigned short deg1;                     // s2
-    unsigned short deg0;                     // s1
-    float deg;                               // $f21
-    float ds;                                // $f20
-    int i;                                   // a0
-    int randpos;                             // v1
-    ccDummyPosChunk *dmy;                    // v0
-    // TODO
+    float ds;
+    float deg;
+    unsigned short deg0;
+    unsigned short deg1;
+    float tp[4];
+    int randpos;
+    int i;
+    ccDummyPosChunk *dmy;
+
+    ds = ccGetDist3D( pos, nextPos );
+    deg = ccGetDirc( pos, nextPos );
+    deg0 = RAD2DEG( dirc[2] );
+    deg1 = RAD2DEG( deg );
+    deg0 += ccGetDircChg( deg0, deg1, 256 );
+    dirc[2] = DEG2RAD( deg0 );
+    if ( (unsigned short)( deg1 - deg0 + 4096 ) < 8192 )
+    {
+        if ( ds > 80.0f && posCnt < 121 )
+        {
+            if ( bodyHitFlag )
+            {
+                if ( bodyHitCnt < 40 )
+                {
+                    deg -= 0.5f;
+                }
+                else if ( bodyHitCnt < 100 && bodyHitCnt >= 60 )
+                {
+                    deg += 0.5f;
+                }
+                else if ( bodyHitCnt >= 120 )
+                {
+                    bodyHitCnt = 0;
+                }
+            }
+            if ( actNum == 3 )
+            {
+                pos[0] += 1.5f * sinf( deg );
+                pos[1] -= 1.5f * cosf( deg );
+            }
+            else
+            {
+                pos[0] += 12.0f * sinf( deg );
+                pos[1] -= 12.0f * cosf( deg );
+            }
+        }
+        else
+        {
+            randpos = rand() & 3;
+            if ( randpos == 0 || randpos == 3 )
+            {
+                actNum = 1;
+                actProcess = 0;
+                actCnt = 0;
+            }
+            else
+            {
+                for ( i = 0; i < randpos; i++ )
+                {
+                    markPos++;
+                    if ( *markPos == 0 )
+                    {
+                        markPos = markPosRes;
+                    }
+                }
+            }
+            dmy = (ccDummyPosChunk *)worldman->roottown->ccs->GetChunk( *markPos );
+            sceVu0CopyVector( nextPos, dmy->pos );
+            posCnt = 0;
+        }
+    }
+    ccTransPosW2M( tp, pos );
+    pos[2] = ccLandHitCheck( tp, 0x20000002 );
+    hitAttribute = checkHitResultAttlibute();
+    if ( posCnt == 120 )
+    {
+        ds = pos[0] - oldPos[0];
+        if ( ds > 50.0f || ds < -50.0f )
+        {
+            posCnt = 0;
+        }
+        ds = pos[1] - oldPos[1];
+        if ( ds > 50.0f || ds < -50.0f )
+        {
+            posCnt = 0;
+        }
+        ds = pos[2] - oldPos[2];
+        if ( ds > 50.0f || ds < -50.0f )
+        {
+            posCnt = 0;
+        }
+    }
+    if ( !posCnt )
+    {
+        sceVu0CopyVector( oldPos, pos );
+    }
+    posCnt++;
 }
-#endif
 
 /*
 ================
 ccPGuso::paramCalc
 ================
 */
-#ifdef NON_MATCHING // 0050c0f0 paramCalc__7ccPGusoFv
 void ccPGuso::paramCalc()
 {
-    char pgSize[4];                          // sp+92
-    int typeSel;                             // s2
-    short judge[6];                          // sp+80
-    int needFood;                            // s1
-    int i;                                   // v1
-    short tmp2;                              // a3
-    short tmp;                               // a2
-    short food[6];                           // sp+64
-    GROWTH_PARAM *gp;                        // s1
-    FOOD_PARAM *fp;                          // v0
-    // TODO
+    FOOD_PARAM *fp;
+    GROWTH_PARAM *gp;
+    short food[6];
+    short tmp;
+    short tmp2;
+    int i;
+    int needFood;
+    short judge[6];
+    int typeSel = 0;
+    char pgSize[4];
+
+    fp = &foodTbl[foodKind];
+    grow.size += fp->size * foodNum;
+    grow.smell += fp->smell * foodNum;
+    grow.crooked += fp->crooked * foodNum;
+    grow.cruel += fp->cruel * foodNum;
+    grow.iq += fp->iq * foodNum;
+    grow.pure += fp->pure * foodNum;
+    switch ( game->town )
+    {
+    case 0:
+        break;
+
+    case 1:
+        gp = &adultGusoParam[0];
+        for ( i = 0; i < 4; i++ )
+        {
+            pgSize[i] = pgSizeParam[0][i];
+        }
+        break;
+
+    case 2:
+        gp = &adultGusoParam[1];
+        for ( i = 0; i < 4; i++ )
+        {
+            pgSize[i] = pgSizeParam[1][i];
+        }
+        break;
+
+    case 3:
+        gp = &adultGusoParam[2];
+        for ( i = 0; i < 4; i++ )
+        {
+            pgSize[i] = pgSizeParam[2][i];
+        }
+        break;
+
+    case 4:
+        gp = &adultGusoParam[3];
+        for ( i = 0; i < 4; i++ )
+        {
+            pgSize[i] = pgSizeParam[3][i];
+        }
+        break;
+    }
+    gpSub[0] = gp->smell - grow.smell;
+    gpSub[1] = gp->crooked - grow.crooked;
+    gpSub[2] = gp->cruel - grow.cruel;
+    gpSub[3] = gp->iq - grow.iq;
+    gpSub[4] = gp->pure - grow.pure;
+    changeAnmPG( 0, dmylevel );
+    if ( grow.size >= pgSize[0] && grow.size < pgSize[1] )
+    {
+        if ( grow.level <= 0 )
+        {
+            evolevel = 1;
+            evonum = 0;
+            evocnt = 0;
+            actProcess = 2;
+        }
+    }
+    else if ( grow.size >= pgSize[1] && grow.size < pgSize[2] )
+    {
+        if ( grow.level < 2 )
+        {
+            evolevel = 2;
+            evonum = 0;
+            evocnt = 0;
+            actProcess = 2;
+        }
+    }
+    else if ( grow.size >= pgSize[2] && grow.size < pgSize[3] )
+    {
+        if ( grow.level < 3 )
+        {
+            evolevel = 3;
+            evonum = 0;
+            evocnt = 0;
+            actProcess = 2;
+        }
+    }
+    else if ( grow.size >= pgSize[3] )
+    {
+        JudgeGrowth( judge, gp, &grow );
+        judge[5] = 0;
+        for ( i = 0; i < 5; i++ )
+        {
+            judge[5] += judge[i];
+        }
+        if ( judge[5] == 5 )
+        {
+            adultType = 1;
+            adultSetup();
+        }
+        else
+        {
+            for ( i = 0; i < 5; i++ )
+            {
+                if ( gpSub[i] < -10 || gpSub[i] > 10 )
+                {
+                    typeSel++;
+                    break;
+                }
+            }
+            if ( typeSel )
+            {
+                adultType = 0;
+            }
+            else
+            {
+                adultType = 2;
+            }
+            adultSetup();
+        }
+        actProcess = 0;
+        actNum = 7;
+        evonum = 0;
+    }
+    food[0] = gp->smell - grow.smell;
+    food[1] = gp->crooked - grow.crooked;
+    food[2] = gp->cruel - grow.cruel;
+    food[3] = gp->iq - grow.iq;
+    food[4] = gp->pure - grow.pure;
+    tmp = ccAbsShort( food[0] );
+    needFood = 0;
+    for ( i = 0; i < 4; i++ )
+    {
+        tmp2 = ccAbsShort( food[i + 1] );
+        if ( tmp < tmp2 )
+        {
+            tmp = tmp2;
+            needFood = i + 1;
+        }
+    }
+    if ( tmp < 7 )
+    {
+        msgNum = 33;
+    }
+    else
+    {
+        msgNum = 3;
+        if ( food[needFood] < 0 )
+        {
+            msgNum += ( needFoodTbl2[needFood][rand() & 3] - 1 ) * 2;
+        }
+        else
+        {
+            msgNum += ( needFoodTbl1[needFood][rand() & 3] - 1 ) * 2;
+        }
+    }
+    grow.foodNum = msgNum;
+    *gSaveParam = grow;
 }
-#endif
 
 /*
 ================
