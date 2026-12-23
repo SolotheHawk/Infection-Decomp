@@ -430,12 +430,19 @@ void WORLD::DrawHeightOnMiniMap( int subx, int suby, int *xpos, int *ypos, float
 
 static char *mapmsg[2] = { "Overall Map", "Default Map" };
 
+// invented name: a length in map cells as dots of the mini map. The assertion, always true here, leaves no code of its
+// own: retail shows it by computing the length again at every call
+static inline int MapDots( int n, int unit )
+{
+    ccASSERT( unit );
+    return n * unit;
+}
+
 /*
 ================
 WORLD::DrawMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a3940 DrawMiniMap__5WORLDFv OPEN: 253 of 394 words, size/frame: retail recomputes subx * 2 and (suby - 80) * 2 at every call, ours keeps them in saved registers
 void WORLD::DrawMiniMap()
 {
     static float r = 0.0f;
@@ -468,8 +475,7 @@ void WORLD::DrawMiniMap()
         kanji->Disp( mapmsg[1], -1, 1.0f, 1.0f );
     }
     ccRotate( r, 0.31415927f );
-    alpha = 64.0f * cosf( r );
-    alpha += 80;
+    alpha = (int)( 64.0f * cosf( r ) ) + 80;
     if ( alpha > 128 )
     {
         alpha = 128;
@@ -501,11 +507,11 @@ void WORLD::DrawMiniMap()
     {
         ypos[0] = 240;
     }
-    DrawHeightOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos, alpharate );
+    DrawHeightOnMiniMap( MapDots( subx, 2 ), MapDots( suby - 80, 2 ), xpos, ypos, alpharate );
     if ( worldman->fieldMapMode == 0 )
     {
-        DrawKeyObjectOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos, alpharate );
-        DrawSubObjectOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos, alpharate );
+        DrawKeyObjectOnMiniMap( MapDots( subx, 2 ), MapDots( suby - 80, 2 ), xpos, ypos, alpharate );
+        DrawSubObjectOnMiniMap( MapDots( subx, 2 ), MapDots( suby - 80, 2 ), xpos, ypos, alpharate );
     }
     switch ( worldman->eventAreaNumber )
     {
@@ -531,16 +537,16 @@ void WORLD::DrawMiniMap()
     case 113:
         break;
     default:
-        DrawDungeonOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos );
+        DrawDungeonOnMiniMap( MapDots( subx, 2 ), MapDots( suby - 80, 2 ), xpos, ypos );
         break;
     }
     if ( ccCheckFountain() == 1 )
     {
-        DrawLakeOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos );
+        DrawLakeOnMiniMap( MapDots( subx, 2 ), MapDots( suby - 80, 2 ), xpos, ypos );
     }
     if ( mapFlag )
     {
-        DrawCircleOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos );
+        DrawCircleOnMiniMap( MapDots( subx, 2 ), MapDots( suby - 80, 2 ), xpos, ypos );
     }
     minimap2->SetTexel( 0, 80 );
     minimap2->SetSrcSize( 16, 16 );
@@ -563,7 +569,6 @@ void WORLD::DrawMiniMap()
     minimap->SendPacketS();
     worldman->SetActiveLayer( 1 );
 }
-#endif
 
 /*
 ================
@@ -1170,12 +1175,29 @@ void WORLD::SetSmoke2d( int i )
     smoke2d[i].speedY -= 10;
 }
 
+// invented name: a hill's corner, in the 40 by 40 mountain table's cells, and whether that place is free
+inline int WORLD::CheckHill( int x, int y, int size, int *cell )
+{
+    int half = size / 2;
+
+    cell[1] = y / 2 * 2 / 2;
+    cell[0] = x / 2 * 2 / 2;
+    return field->CheckMount( cell[0], cell[1], cell[0] + half, cell[1] + half );
+}
+
+// invented name: a height of a hill whose corner is put on the field's grid of unit. The assertion, always true here,
+// leaves no code of its own: retail shows it by computing the corner again at every call
+inline void WORLD::SetHillHeight( int i, int j, int x, int y, float z, int unit )
+{
+    ccASSERT( unit );
+    field->SetHeight( i + x / unit * unit, j + y / unit * unit, z );
+}
+
 /*
 ================
 WORLD::MakeHill
 ================
 */
-#ifdef NON_MATCHING // 005a6b00 MakeHill__5WORLDFi OPEN: 133 of 165 words, size/frame: retail recomputes x / 2 * 2 inside the fill loop instead of keeping it from the CheckMount arguments
 int WORLD::MakeHill( int size )
 {
     int x;
@@ -1184,37 +1206,34 @@ int WORLD::MakeHill( int size )
     int j;
     FRACTAL2 *fractal;
     int cnt;
+    int cell[2];
 
     cnt = 0;
     fractal = new FRACTAL2( size );
     fractal->Generate();
-    while ( 1 )
+retry:
+    x = fieldrand( 80 - size );
+    y = fieldrand( 80 - size );
+    if ( CheckHill( x, y, size, cell ) )
     {
-        x = fieldrand( 80 - size );
-        y = fieldrand( 80 - size );
-        if ( field->CheckMount( x / 2 * 2 / 2, y / 2 * 2 / 2,
-                                x / 2 * 2 / 2 + size / 2, y / 2 * 2 / 2 + size / 2 ) == 0 )
-        {
-            break;
-        }
         if ( ++cnt == 100 )
         {
             delete fractal;
             return 0;
         }
+        goto retry;
     }
     for ( i = 0; i < size; i++ )
     {
         for ( j = 0; j < size; j++ )
         {
-            field->SetHeight( i + x / 2 * 2, j + y / 2 * 2, fractal->getHeight( i, j ) );
-            field->mnt[x / 2 * 2 / 2 + i / 2][y / 2 * 2 / 2 + j / 2] = 1;
+            SetHillHeight( i, j, x, y, fractal->getHeight( i, j ), 2 );
+            field->mnt[i / 2 + cell[0]][j / 2 + cell[1]] = 1;
         }
     }
     delete fractal;
     return 1;
 }
-#endif
 
 /*
 ================
