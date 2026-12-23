@@ -57,7 +57,7 @@ extern char *targetMenuWarn;
 extern char *targetMenuDrainWarn;
 extern char *dataDrainWarn;
 extern char *statusClassStr;
-extern char *equipMenuWarn[2];
+extern char *equipMenuWarn[];
 extern char *partyInMenuInfo[];
 extern char *partyOutMenuInfo[];
 extern char *gateoutMenuInfo;
