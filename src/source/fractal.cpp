@@ -15,13 +15,12 @@
 NSPLINE::PreCalc
 ================
 */
-#ifdef NON_MATCHING // 005b1b60 PreCalc__7NSPLINEFv
 void NSPLINE::PreCalc()
 {
-    float r3;
     float r2;
-    float r1;
+    float r3;
     float r0;
+    float r1;
     float *localVal;
     int step;
     int i;
@@ -90,14 +89,12 @@ void NSPLINE::PreCalc()
     }
     delete[] localVal;
 }
-#endif
 
 /*
 ================
 FIREFLY::FIREFLY
 ================
 */
-#ifdef NON_MATCHING // 005b1ed0 __ct__7FIREFLYFv
 FIREFLY::FIREFLY()
 {
     int i;
@@ -108,7 +105,7 @@ FIREFLY::FIREFLY()
     pos[1] = 0.0f;
     pos[2] = 0.0f;
     anum = fieldrand( 100 );
-    ccs = 0;
+    eff = 0;
     for ( i = 0; i < 3; i++ )
     {
         spark[i] = 0;
@@ -123,7 +120,6 @@ FIREFLY::FIREFLY()
     sleep = step = 1;
     blurMax = 8;
 }
-#endif
 
 /*
 ================
@@ -311,8 +307,8 @@ FIREFLY::Move
 #ifdef NON_MATCHING // 005b30a0 Move__7FIREFLYFv
 void FIREFLY::Move()
 {
-    float vec[4];
     float lp[4];
+    float vec[4];
     float y;
     float x;
     float l;
@@ -428,7 +424,7 @@ void FIREFLY::Move()
                     spark[i]->Move();
                     if ( spark[i]->eff[0]->scaleX == 0.7f )
                     {
-                        sceVu0AddVector( spark[i]->base, pos, spark[i]->ofs );
+                        sceVu0AddVector( spark[i]->pos[0], pos, spark[i]->ofs );
                     }
                     if ( spark[i]->life == 0 )
                     {
@@ -534,13 +530,12 @@ float FRACTAL2::getHeight( int x, int y )
 FRACTAL2::InitNaturalSpline
 ================
 */
-#ifdef NON_MATCHING // 005b3d50 InitNaturalSpline__8FRACTAL2FP14tagNSPLINEDATA
 void FRACTAL2::InitNaturalSpline( tagNSPLINEDATA *data )
 {
-    float r3;
     float r2;
-    float r1;
+    float r3;
     float r0;
+    float r1;
     float *localVal;
     int step;
     int i;
@@ -609,20 +604,18 @@ void FRACTAL2::InitNaturalSpline( tagNSPLINEDATA *data )
     }
     delete[] localVal;
 }
-#endif
 
 /*
 ================
 FRACTAL2::Generate
 ================
 */
-#ifdef NON_MATCHING // 005b4070 Generate__8FRACTAL2Fv
 void FRACTAL2::Generate()
 {
-    float vv;
-    float *val;
-    int j;
     int i;
+    int j;
+    float *val;
+    float vv;
 
     val = new float[size * keyNum];
     vv = 100.0f;
@@ -642,7 +635,7 @@ void FRACTAL2::Generate()
         InitNaturalSpline( splineData );
         for ( i = 0; i < size; i++ )
         {
-            val[j * size + i] = GetValue();
+            val[j * size + i] = GetValue( splineData );
         }
     }
     for ( j = 0; j < size; j++ )
@@ -652,10 +645,10 @@ void FRACTAL2::Generate()
             splineData[i].val = val[i * size + j];
         }
         InitNaturalSpline( splineData );
-        CheckKey();
+        CheckKey( splineData );
         for ( i = 0; i < size; i++ )
         {
-            height[j * size + i] = GetValue();
+            height[j * size + i] = GetValue( splineData );
             if ( height[j * size + i] < 0.0f )
             {
                 if ( vv > height[j * size + i] )
@@ -668,7 +661,6 @@ void FRACTAL2::Generate()
     }
     delete[] val;
 }
-#endif
 
 /*
 ================
@@ -754,11 +746,10 @@ void FIREFLY2::SetBasePosition( float *b )
 FIREFLY2::SetBasePosition2
 ================
 */
-#ifdef NON_MATCHING // 005b4ba0 SetBasePosition2__8FIREFLY2FPf
 void FIREFLY2::SetBasePosition2( float *b )
 {
-    float m[4][4];
     float camDirc[4];
+    float m[4][4];
     int r;
 
     sceVu0CopyVector( base, b );
@@ -791,7 +782,6 @@ void FIREFLY2::SetBasePosition2( float *b )
     sceVu0AddVector( pos[0], pos[0], base );
     pos[0][3] = 1.0f;
 }
-#endif
 
 /*
 ================
@@ -871,8 +861,8 @@ FIREFLY2::Move
 #ifdef NON_MATCHING // 005b5050 Move__8FIREFLY2Fv
 void FIREFLY2::Move()
 {
-    float iVec[4];
     float lp[4];
+    float iVec[4];
     float y;
     float x;
     float l;
@@ -1048,8 +1038,8 @@ void FIREFLY2::Draw()
     float l;
     float y;
     float x;
-    float wp[4];
     float lp[4];
+    float wp[4];
     int i;
 
     if ( !isSpark && life < 100 )

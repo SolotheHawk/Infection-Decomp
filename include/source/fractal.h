@@ -85,9 +85,11 @@ public:
     float GetValue()
     {
         float t;
+        float t2;
+        float t3;
 
         end = 0;
-        nowFrame = nowFrame + 1.0f;
+        nowFrame += 1.0f;
         if ( nowFrame >= path[nowKey].frameno + path[nowKey].framespan )
         {
             nowKey++;
@@ -99,8 +101,10 @@ public:
             }
         }
         t = ( nowFrame - path[nowKey].frameno ) / path[nowKey].framespan;
-        return path[nowKey].d + ( t * t * t * path[nowKey].a +
-                                  t * t * path[nowKey].b + t * path[nowKey].c );
+        t2 = t * t;
+        t3 = t2 * t;
+        return path[nowKey].d + ( t3 * path[nowKey].a + t2 * path[nowKey].b +
+                                  t * path[nowKey].c );
     }
     void PreCalc();
 
@@ -157,24 +161,27 @@ public:
     FRACTAL2( int len );
     void InitNaturalSpline( tagNSPLINEDATA *data );
     // inline members (retail has no out-of-line copy); names invented
-    void CheckKey()
+    void CheckKey( tagNSPLINEDATA *data )
     {
-        if ( nowFrame >= splineData[nowKey].frameno + splineData[nowKey].framespan )
+        if ( nowFrame >= data[nowKey].frameno + data[nowKey].framespan )
         {
             nowKey++;
         }
     }
-    float GetValue()
+    float GetValue( tagNSPLINEDATA *data )
     {
         float t;
+        float t2;
+        float t3;
 
         nowFrame++;
-        CheckKey();
-        t = (float)( nowFrame - splineData[nowKey].frameno ) /
-            splineData[nowKey].framespan;
-        return splineData[nowKey].d +
-               ( t * t * t * splineData[nowKey].a +
-                 t * t * splineData[nowKey].b + t * splineData[nowKey].c );
+        CheckKey( data );
+        t = (float)( nowFrame - data[nowKey].frameno ) /
+            data[nowKey].framespan;
+        t2 = t * t;
+        t3 = t2 * t;
+        return data[nowKey].d + ( t3 * data[nowKey].a + t2 * data[nowKey].b +
+                                  t * data[nowKey].c );
     }
 
     int keyNum;                                  // 0x00
