@@ -188,6 +188,12 @@ static inline void ccCountUp( short *count, int max )
     }
 }
 
+// invented name: the trade talk's line in a round of the talk
+static inline int ccGetTalkTop( int n, int round )
+{
+    return n + ( round + 1 ) * 3;
+}
+
 // invented name: one more of a Puchiguso food has been used
 static inline void ccCountFood( ccSaveData *save, int id )
 {
@@ -18249,7 +18255,6 @@ void ccMenuCtrl::BreedingMenuDisp()
 ccMenuCtrl::TalkMenu
 ================
 */
-#ifdef NON_MATCHING // 0054de30 TalkMenu__10ccMenuCtrlFv OPEN: 3 of 572 words, register/schedule: the talk entry's load of the talk number comes before saveData
 void ccMenuCtrl::TalkMenu()
 {
     ccItemList *il;
@@ -18399,8 +18404,7 @@ void ccMenuCtrl::TalkMenu()
                         tn = 1;
                         if ( talkLoopCnt < 3 )
                         {
-                            tn = talkNum;
-                            tn += ( saveData->talkNum[0] + 1 ) * 3;
+                            tn = ccGetTalkTop( talkNum, saveData->talkNum[0] );
                             talkLoopCnt++;
                             talkNum++;
                             if ( talkNum > 2 )
@@ -18447,7 +18451,6 @@ void ccMenuCtrl::TalkMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
