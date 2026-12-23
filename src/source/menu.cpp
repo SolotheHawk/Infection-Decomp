@@ -10684,29 +10684,365 @@ void ccMenuCtrl::SellMenuDisp()
     }
 }
 
+// invented name: a price written out, up to the most money a character shows
+static inline void ccMakeGoldStr( int gold, char *str )
+{
+    if ( gold > 9999999 )
+    {
+        gold = 9999999;
+    }
+    dec2sjis( gold, str, 16, 0 );
+}
+
 /*
 ================
 ccMenuCtrl::BuyMenu
 ================
 */
-#ifdef NON_MATCHING // 00556480 BuyMenu__10ccMenuCtrlFv
 void ccMenuCtrl::BuyMenu()
 {
-    char *strw;                              // s0
-    int gold;                                // v0
-    char strN[33];                           // sp+192
-    char str[65];                            // sp+112
-    int mn;                                  // s0
-    // char *str;                               // s0 (listed again: an inner block's local of the same name)
-    int i;                                   // v0
-    // int i;                                   // v1 (listed again: an inner block's local of the same name)
-    int *il;                                 // s1
-    ccMsgData m;                             // sp+80
-    ccMenuList *mlPrev;                      // v1
-    ccMenuList *ml;                          // s0
-    // TODO
+    char *strw;
+    int gold;
+    int mn;
+    int i;
+    int *il;
+    ccMsgData m;
+    char str[65];
+    char strN[33];
+    ccMenuList *mlPrev;
+    ccMenuList *ml;
+    ml = &menuList[menu];
+    mlPrev = &menuList[ml->prev];
+    if ( mlPrev->index & 0x100 )
+    {
+        il = equipShopItemList[game->GetServer()];
+    }
+    else if ( mlPrev->index & 0x800 )
+    {
+        il = magicShopItemList[game->GetServer()];
+    }
+    else
+    {
+        il = itemShopItemList[game->GetServer()];
+    }
+    switch ( proccess )
+    {
+    case 0:
+        exceptionDisp = 1;
+        ml->disp = 4;
+        menuStatus = 1;
+        bgStatus = 1;
+        ml->x = 18;
+        ml->my = 0;
+        for ( int i = 0; i < 24; i++ )
+        {
+            if ( il[i] <= 0 )
+            {
+                break;
+            }
+            ml->my++;
+        }
+        ml->y = 8;
+        if ( ml->my > 8 )
+        {
+            if ( ml->dy > ml->my - 8 )
+            {
+                ml->dy = ml->my - 8;
+            }
+        }
+        else
+        {
+            ml->dy = 0;
+        }
+        if ( ml->select > ml->my - 1 )
+        {
+            ml->select = ml->my - 1;
+        }
+        proccess++;
+    case 1:
+        SelectScr( 0, 0, 0 );
+        il += ml->select;
+        if ( ( ccSys->pad[0].push & 0x10 ) && ( *il >> 16 ) >= 0 &&
+             ( *il >> 16 ) < 10 )
+        {
+            ccSeOn( 18 );
+            itemNum = *il;
+            ChangeMenu( 64 );
+        }
+        else
+        {
+            i = ccPushButton();
+            if ( i == saveData->assignPADcancel )
+            {
+                ccChangeCmndTarget( cmndTargetPrev );
+                ccWakeAllThread();
+                Disp();
+                ccBreathThread( 1 );
+                StillOff();
+                bgStatus = 3;
+                ReturnMenu();
+            }
+            else
+            {
+                if ( i == saveData->assignPADok && *il >= 0 )
+                {
+                    exceptionDisp = 2;
+                    if ( saveData->GetItemNum( 0, *il >> 16, *il & 0xffff ) >=
+                         99 )
+                    {
+                        waitCount = 0;
+                    }
+                    else
+                    {
+                        waitCount = 1;
+                    }
+                    menuWindow->InitCursol( 1 );
+                    menuWindowPr->InitCursol( 1 );
+                    proccess++;
+                }
+            }
+            m.emode = 0x100;
+            if ( *il >= 0 )
+            {
+                char *str = ccGetItemComment( *il >> 16, *il & 0xffff );
+
+                m.str[0] = ccGetItemName( *il >> 16, *il & 0xffff );
+                m.str[1] = ccKanjiStrSeparate( str, 0 );
+                m.str[2] = ccKanjiStrSeparate( str, 1 );
+                m.str[3] = ccKanjiStrSeparate( str, 2 );
+            }
+            else
+            {
+                m.str[0] = 0;
+                m.str[1] = 0;
+                m.str[2] = 0;
+                m.str[3] = 0;
+            }
+            ccMsg->DispMsg( &m, 0 );
+        }
+        break;
+    case 2:
+        il += ml->select;
+        mn = 99 - saveData->GetItemNum( 0, *il >> 16, *il & 0xffff );
+        if ( mn > 0 )
+        {
+            if ( ccSys->pad[0].repeat & PAD_UP )
+            {
+                waitCount++;
+                if ( waitCount > mn )
+                {
+                    waitCount = mn;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                }
+            }
+            else if ( ccSys->pad[0].repeat & PAD_DOWN )
+            {
+                waitCount--;
+                if ( waitCount <= 0 )
+                {
+                    waitCount = 1;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                }
+            }
+            else if ( ccSys->pad[0].repeat & PAD_LEFT )
+            {
+                if ( waitCount < mn )
+                {
+                    waitCount += 10;
+                    ccSeOn( 17 );
+                    if ( waitCount > mn )
+                    {
+                        waitCount = mn;
+                    }
+                }
+                else
+                {
+                    waitCount = mn;
+                }
+            }
+            else if ( ccSys->pad[0].repeat & PAD_RIGHT )
+            {
+                if ( waitCount > 1 )
+                {
+                    waitCount -= 10;
+                    ccSeOn( 17 );
+                    if ( waitCount <= 0 )
+                    {
+                        waitCount = 1;
+                    }
+                }
+                else
+                {
+                    waitCount = 1;
+                }
+            }
+        }
+        else
+        {
+            waitCount = 0;
+        }
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess = 0;
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            menuStatus = 3;
+            gold = plw.pw->base->gold;
+            if ( gold <
+                 waitCount * ccGetItemPrice( *il >> 16, *il & 0xffff ) )
+            {
+                temp[0] = 2;
+                proccess = 10;
+            }
+            else if ( saveData->GetItemSlot( 0 ) < 0 &&
+                      saveData->GetItemNum( 0, *il >> 16, *il & 0xffff ) <=
+                          0 )
+            {
+                temp[0] = 3;
+                proccess = 10;
+            }
+            else if ( mn <= 0 )
+            {
+                temp[0] = 4;
+                proccess = 10;
+            }
+            else
+            {
+                proccess++;
+            }
+        }
+        else
+        {
+            m.emode = 0x100;
+            m.str[0] = 0;
+            m.str[1] = ccKanjiStrSeparate( buyMenuHelp[0], 0 );
+            m.str[2] = ccKanjiStrSeparate( buyMenuHelp[0], 1 );
+            m.str[3] = ccKanjiStrSeparate( buyMenuHelp[0], 2 );
+            ccMsg->DispMsg( &m, 0 );
+        }
+        break;
+    case 3:
+        if ( menuStatus == 0 )
+        {
+            il += ml->select;
+            strcpy( str, ccKanjiStrSeparate( buyMenuHelp[1], 0 ) );
+            dec2sjis( waitCount, strN, 16, 0 );
+            strcat( str, strN );
+            strcat( str, " #G" );
+            strcat( str, ccGetItemName( *il >> 16, *il & 0xffff ) );
+            strcat( str, ccKanjiStrSeparate( buyMenuHelp[1], 1 ) );
+            ccMakeGoldStr( waitCount * ccGetItemPrice( *il >> 16,
+                                                       *il & 0xffff ),
+                           strN );
+            strcat( str, strN );
+            strcat( str, ccKanjiStrSeparate( buyMenuHelp[1], 2 ) );
+            ccOpenHelp( str, 0 );
+            exceptionDisp = 0;
+            menuStatus = 1;
+            ml->disp = 11;
+            ml->x = 6;
+            ml->y = 2;
+            ml->index = ml->select;
+            ml->select = 0;
+            ExtractKanji( dialogDefault );
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess++;
+        }
+        break;
+    case 4:
+        il += ml->index;
+        Select( 0, 0, 0 );
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            menuStatus = 3;
+            ccMsg->Close();
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess++;
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            ccMsg->Close();
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            if ( ml->select == 1 )
+            {
+                menuStatus = 3;
+                proccess++;
+            }
+            else
+            {
+                mn = plw.pw->base->gold;
+                ccSetGold( plw.pw,
+                           mn - waitCount * ccGetItemPrice( *il >> 16,
+                                                            *il & 0xffff ) );
+                saveData->AddItem( 0, *il >> 16, *il & 0xffff, waitCount );
+                menuStatus = 3;
+                proccess++;
+            }
+        }
+        break;
+    case 5:
+        if ( menuStatus == 0 )
+        {
+            ml->select = ml->index;
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess = 0;
+        }
+        break;
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+        break;
+    case 10:
+        if ( menuStatus == 0 )
+        {
+            if ( temp[0] == 2 )
+            {
+                ccOpenHelp( ccKanjiStrSeparate( buyMenuHelp[temp[0]], 0 ), 0 );
+            }
+            else
+            {
+                strw = buyMenuHelp[temp[0]];
+                ccOpenHelp( ccKanjiStrSeparate( strw, 0 ),
+                            ccKanjiStrSeparate( strw, 1 ),
+                            ccKanjiStrSeparate( strw, 2 ) );
+            }
+            proccess++;
+        }
+        break;
+    case 11:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 12:
+        if ( waitCount++ > 7 )
+        {
+            proccess = 0;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
