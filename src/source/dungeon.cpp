@@ -1409,11 +1409,12 @@ inline void DUNGEON::AddGimPos( float *p, float *dirc, int room, int kind )
 // invented name: the heading of a matrix's x axis, as a rotation vector
 static inline void GetMatrixDirc( float *dirc, float (*m)[4] )
 {
-    float mat[4][4];
     float v[4];
+    float mat[4][4];
     float angle;
 
     sceVu0CopyMatrix( mat, m );
+    ccVu0ZeroVector( v );
     v[0] = 1.0f;
     sceVu0ApplyMatrix( v, mat, v );
     angle = atan2f( v[1], v[0] );
@@ -1428,7 +1429,6 @@ static inline void GetMatrixDirc( float *dirc, float (*m)[4] )
 DUNGEON::SetAllGim
 ================
 */
-#ifdef NON_MATCHING // 005bb340 SetAllGim__7DUNGEONFi OPEN: 1489 of 1562 words, size/frame: ours holds idx*4, idx*16, &p[2] and &result.num in s4-s8 across the eight searches, retail recomputes them (frame 768, ours 848)
 void DUNGEON::SetAllGim( int idx )
 {
     int i;
@@ -1660,7 +1660,6 @@ void DUNGEON::SetAllGim( int idx )
         }
     }
 }
-#endif
 
 // invented name: the type of an edited dungeon's large room (type 16 and up) at a floor and room number, or 0
 static inline int GetBigRoomType( EDITDUNGEON *edit, int floor, int index )
