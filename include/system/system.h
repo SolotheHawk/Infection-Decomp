@@ -1010,4 +1010,20 @@ static inline void *ccSpadAlloc( unsigned int size )
     return (void *)top;
 }
 
+// ccModel's inline (libcc3d.h), here for alphaBlendTbl; retail expands it in libcc3d.cpp and libccs2.cpp
+inline void ccModel::SetBlendType( int type )
+{
+    *(unsigned long *)&alpha = alphaBlendTbl[type];
+    if ( type == 0 )
+    {
+        SetRenderState( S_ZWRITEENABLE, 1 );
+        flag &= ~CC_MODEL_BLEND;
+    }
+    else
+    {
+        SetRenderState( S_ZWRITEENABLE, 0 );
+        flag |= CC_MODEL_BLEND;
+    }
+}
+
 #endif // SYSTEM_H

@@ -10,6 +10,7 @@
 
 #include "sdk/sce.h"
 #include "system/sysblt.h"
+#include "system/libhit.h"
 
 struct ccChunkIndex;
 class ccBltGrpChunk;
@@ -1633,6 +1634,38 @@ static inline void ChangeObjTex( ccObj *obj, ccTexChunk *texChunk )
     if ( obj->model )
     {
         obj->model->ChangeTex( texChunk, (ccTexChunk *)0 );
+    }
+}
+
+// invented name: ccModel::flag's blend bit
+#define CC_MODEL_BLEND      0x20
+
+// ccModel's inlines, which retail expands in several units
+inline void ccModel::SetHitMatrix( float (*lwMatrix)[4] )
+{
+    if ( hit )
+    {
+        sceVu0CopyMatrix( hit->rm, lwMatrix );
+        sceVu0InversMatrix( hit->im, lwMatrix );
+    }
+}
+
+inline void ccModel::SetHitMatrix( ccCoord *coord )
+{
+    if ( hit )
+    {
+        coord->SetLWMatrix();
+        sceVu0CopyMatrix( hit->rm, coord->lwMatrix );
+        sceVu0InversMatrix( hit->im, coord->lwMatrix );
+    }
+}
+
+inline void ccModel::HitEnable( int type )
+{
+    if ( hit )
+    {
+        hit->HitEnable( 0 );
+        hit->type = type;
     }
 }
 

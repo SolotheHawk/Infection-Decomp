@@ -3193,45 +3193,6 @@ ccAnm::ccAnm()
     funcNoteProcess = funcDefaultNoteProcess;
 }
 
-// invented name: the PRIM register's blend bit of a model (libcc3d.cpp defines the same)
-#define CC_MODEL_BLEND      0x20
-
-// Copies of libcc3d.cpp's inline members: retail expands them here as well, so their bodies belong in
-// libcc3d.h
-inline void ccModel::SetHitMatrix( ccCoord *coord )
-{
-    if ( hit )
-    {
-        coord->SetLWMatrix();
-        sceVu0CopyMatrix( hit->rm, coord->lwMatrix );
-        sceVu0InversMatrix( hit->im, coord->lwMatrix );
-    }
-}
-
-inline void ccModel::HitEnable( int type )
-{
-    if ( hit )
-    {
-        hit->HitEnable( 0 );
-        hit->type = type;
-    }
-}
-
-inline void ccModel::SetBlendType( int type )
-{
-    *(unsigned long *)&alpha = alphaBlendTbl[type];
-    if ( type == 0 )
-    {
-        SetRenderState( S_ZWRITEENABLE, 1 );
-        flag &= ~CC_MODEL_BLEND;
-    }
-    else
-    {
-        SetRenderState( S_ZWRITEENABLE, 0 );
-        flag |= CC_MODEL_BLEND;
-    }
-}
-
 // invented name: gives an object's hit model the object's matrix
 static inline void ccSetObjHitMatrix( ccObj *obj )
 {

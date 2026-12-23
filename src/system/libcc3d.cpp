@@ -85,8 +85,7 @@ inline ccBltData::~ccBltData()
 #define CC_TEST_ALPHA_Z     0x100b
 #define CC_TEST_DEFAULT     0x50000
 
-// invented names: ccModel::flag's blend bit, ccModel::type's bits without a bounding box, and the dup bits
-#define CC_MODEL_BLEND      0x20
+// invented names: ccModel::type's bits without a bounding box, and the dup bits
 #define CC_MODEL_NOBBOX     0x06
 #define CC_DUP_BBOX         0x20
 #define CC_DUP_OBJTBL       0x40
@@ -214,35 +213,6 @@ inline void ccModel::ChangeTex( ccTexChunk *texChunk, ccMaterialChunk *check )
 
 /*
 ================
-ccModel::SetHitMatrix
-================
-*/
-inline void ccModel::SetHitMatrix( float (*lwMatrix)[4] )
-{
-    if ( hit )
-    {
-        sceVu0CopyMatrix( hit->rm, lwMatrix );
-        sceVu0InversMatrix( hit->im, lwMatrix );
-    }
-}
-
-/*
-================
-ccModel::SetHitMatrix
-================
-*/
-inline void ccModel::SetHitMatrix( ccCoord *coord )
-{
-    if ( hit )
-    {
-        coord->SetLWMatrix();
-        sceVu0CopyMatrix( hit->rm, coord->lwMatrix );
-        sceVu0InversMatrix( hit->im, coord->lwMatrix );
-    }
-}
-
-/*
-================
 ccMmat::ccMmat
 ================
 */
@@ -253,26 +223,6 @@ inline ccMmat::ccMmat()
 {
 }
 #pragma schedule reset
-
-/*
-================
-ccModel::SetBlendType
-================
-*/
-inline void ccModel::SetBlendType( int type )
-{
-    *(unsigned long *)&alpha = alphaBlendTbl[type];
-    if ( type == 0 )
-    {
-        SetRenderState( S_ZWRITEENABLE, 1 );
-        flag &= ~CC_MODEL_BLEND;
-    }
-    else
-    {
-        SetRenderState( S_ZWRITEENABLE, 0 );
-        flag |= CC_MODEL_BLEND;
-    }
-}
 
 /*
 ================
@@ -378,20 +328,6 @@ inline void ccModel::SetBoneObjTbl( ccCoord * *tbl, unsigned int num )
     {
         objTbl = tbl;
         objNum = num;
-    }
-}
-
-/*
-================
-ccModel::HitEnable
-================
-*/
-inline void ccModel::HitEnable( int type )
-{
-    if ( hit )
-    {
-        hit->HitEnable( 0 );
-        hit->type = type;
     }
 }
 

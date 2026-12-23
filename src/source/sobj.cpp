@@ -324,18 +324,6 @@ void STATICMODEL::DrawWithOutFog()
 STATICMODEL::SetPos
 ================
 */
-#ifdef NON_MATCHING // 005d03f0 SetPos__11STATICMODELFPf MATCH-PENDING: exact through the stand-in SetHitMatrixX
-// retail expands an inline ccModel helper that sets the hit matrices (it would belong in
-// libcc3d.h); SetHitMatrixX stands in for it
-inline void SetHitMatrixX( ccModel *m, float hm[4][4] )
-{
-    if ( m->hit )
-    {
-        sceVu0CopyMatrix( m->hit->rm, hm );
-        sceVu0InversMatrix( m->hit->im, hm );
-    }
-}
-
 void STATICMODEL::SetPos( float *p )
 {
     float hm[4][4];
@@ -345,10 +333,9 @@ void STATICMODEL::SetPos( float *p )
     {
         sceVu0UnitMatrix( hm );
         sceVu0TransMatrix( hm, hm, pos );
-        SetHitMatrixX( model, hm );
+        model->SetHitMatrix( hm );
     }
 }
-#endif
 
 /*
 ================
