@@ -122,6 +122,17 @@ static inline short ccGetSkillID( ccChar *ch )
 
 /*
 ================
+ccGetMaxSP
+================
+*/
+// invented name: the character's most skill points
+static inline short ccGetMaxSP( ccChar *ch )
+{
+    return ch->maxSP;
+}
+
+/*
+================
 ccNextCmnd
 ================
 */
@@ -6888,17 +6899,18 @@ retry:
 ccAISystem::SendMessage
 ================
 */
-#ifdef NON_MATCHING // 0058c0b0 SendMessage__10ccAISystemFP10ccAISysMsg OPEN: 9 of 239 words, register/schedule: the copy of the message takes other registers
+#ifdef NON_MATCHING // 0058c0b0 SendMessage__10ccAISystemFP10ccAISysMsg MATCH-PENDING: R17, the debug info records no local for the sender's id, which retail loads into a2 before the test of the time
 int ccAISystem::SendMessage( ccAISysMsg *m )
 {
     int i;
     int result = 0;
+    int id = m->sender;
 
-    if ( m->deliveryTime != time )
+    if ( m->deliveryTime != GetTime() )
     {
         return -1;
     }
-    if ( !GetEntryAI( m->sender ) )
+    if ( !GetEntryAI( id ) )
     {
         m->name = -1;
         m->state = 0;
@@ -9244,23 +9256,45 @@ int ccAI::BuffForUnusedFellow( int skillID )
 
 /*
 ================
+ccAI::CountAttackSkill
+================
+*/
+inline int ccAI::CountAttackSkill( int type )
+{
+    int c = 0;
+    int i;
+    int sid;
+    short *sl = SkillListOf( saveData, bodyPtr->base->id );
+
+    for ( i = 0; i < 20; i++ )
+    {
+        sid = SkillInList( sl, i );
+        if ( sid != -1 && ccSkillCheckType( sid ) == type && ccSkillCostCheck( bodyPtr, sid ) )
+        {
+            c++;
+        }
+    }
+    return c;
+}
+
+/*
+================
 ccAI::SelectAttackSkill
 ================
 */
-#ifdef NON_MATCHING // 005941f0 SelectAttackSkill__4ccAIFP6ccChar OPEN: 171 of 804 words, control flow: this, tp and rFlag take other saved registers; also the third recompute of the SP limit is folded, the last rFlag test is bgez (retail slti) and the firstTime test lacks andi
 int ccAI::SelectAttackSkill( ccChar *tp )
 {
-    int rFlag;
-    int i;
-    int sid;
     SP *sp;
     short *sl;
-    int result;
-    int beFlag;
     ccItemList *il;
+    int i;
     int j;
     int k;
+    int sid;
+    int result;
     int max;
+    int rFlag;
+    int beFlag;
 
     result = -1;
     rFlag = -1;
@@ -9270,35 +9304,16 @@ int ccAI::SelectAttackSkill( ccChar *tp )
     {
         return result;
     }
-    i = 0;
-    sl = SkillListOf( saveData, bodyPtr->base->id );
-    for ( max = 0; max < 20; max++ )
+    max = CountAttackSkill( 0 );
+    if ( !max )
     {
-        sid = sl[max];
-        if ( sid != -1 && ccSkillCheckType( sid ) == 0 && ccSkillCostCheck( bodyPtr, sid ) )
-        {
-            i++;
-        }
-    }
-    if ( !i )
-    {
-        i = 0;
-        sl = SkillListOf( saveData, bodyPtr->base->id );
-        for ( max = 0; max < 20; max++ )
-        {
-            sid = sl[max];
-            if ( sid != -1 && ccSkillCheckType( sid ) == 1 && ccSkillCostCheck( bodyPtr, sid ) )
-            {
-                i++;
-            }
-        }
-        if ( !i && !CheckItemList2( 8 ) )
+        max = CountAttackSkill( 1 );
+        if ( !max && !CheckItemList2( 8 ) )
         {
             return -1;
         }
     }
-    sp = (SP *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)sp + ( ( sizeof( SP ) + 15 ) & ~15 );
+    sp = (SP *)ccSpadAlloc( sizeof( SP ) );
     for ( i = 0; i < 4; i++ )
     {
         sp->sDmg[i] = 0;
@@ -9335,13 +9350,13 @@ int ccAI::SelectAttackSkill( ccChar *tp )
     {
         goto end;
     }
-    if ( sp->mSP < bodyPtr->maxSP * param->savingSP / 100 )
+    if ( sp->mSP < param->savingSP * ccGetMaxSP( bodyPtr ) / 100 )
     {
-        if ( sp->mSP < param->savingSP * bodyPtr->maxSP / 400 )
+        if ( sp->mSP < param->savingSP * ccGetMaxSP( bodyPtr ) / 400 )
         {
             goto items;
         }
-        sp->limSP = bodyPtr->maxSP * param->savingSP / 400;
+        sp->limSP = param->savingSP * ccGetMaxSP( bodyPtr ) / 400;
     }
     else
     {
@@ -9490,6 +9505,7 @@ items:
         if ( sp->agSkill == -1 && sp->agItem == -1 )
         {
             rFlag = ( rand() >> 3 ) % 3 + 1;
+            goto retry;
         }
         else
         {
@@ -9508,14 +9524,11 @@ items:
             goto done;
         }
     }
-    if ( rFlag != -1 )
+    else if ( rFlag != -1 )
     {
-        for ( ;; )
+    retry:
+        if ( sp->sSkill[rFlag] != -1 || sp->sItem[rFlag] != -1 )
         {
-            if ( sp->sSkill[rFlag] == -1 && sp->sItem[rFlag] == -1 )
-            {
-                break;
-            }
             if ( !sp->sSP[rFlag] )
             {
                 sp->sw = 2;
@@ -9532,14 +9545,16 @@ items:
             {
                 goto done;
             }
-            if ( --rFlag < 0 )
+            rFlag--;
+            if ( rFlag > -1 )
             {
-                result = -2;
-                goto done;
+                goto retry;
             }
+            result = -2;
+            goto done;
         }
     }
-    if ( !firstTime && sp->sDmg[0] <= 0 )
+    if ( GetFirstTime() == 0 && sp->sDmg[0] <= 0 )
     {
         result = -2;
     }
@@ -9575,7 +9590,6 @@ end:
     ccSys->spadAdrs = (unsigned int)sp;
     return result;
 }
-#endif
 
 /*
 ================

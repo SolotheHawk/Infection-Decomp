@@ -119,6 +119,10 @@ public:
     int TownNavigator( float *goal, float *start, int dest );
     int HealPlzBattleMode();
     int SelectAttackSkill( ccChar *tp );
+    // invented name: how many skills of a type (0 physical, 1 magic) it can use now
+    int CountAttackSkill( int type );
+    // invented name: inline accessor (SelectAttackSkill narrows the flag it returns)
+    unsigned char GetFirstTime() { return firstTime; }
     void ChatMessageConditionMinus();
     void ChatMessageLevelUp();
     void ChatMessageWaitPlz();
