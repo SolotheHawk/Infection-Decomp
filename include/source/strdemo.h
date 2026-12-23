@@ -612,8 +612,8 @@ struct ccStrPartGrp
 
 struct BossSkillNameTbl
 {   // size 0xc
-    char *ccsName;                               // 0x00
-    char *texName;                               // 0x04
+    const char *ccsName;                         // 0x00
+    const char *texName;                         // 0x04
     int index;                                   // 0x08
 };
 

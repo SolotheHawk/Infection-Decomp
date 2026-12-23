@@ -275,17 +275,22 @@ inline BossSkillName::BossSkillName( int no )
 {
     BossSkillNameTbl *tbl = &bossSkillNameTbl[no];
 
-    if ( !game || game->status == 2 || game->status == 7 )
+    if ( !game )
     {
+    none: // retail has this block once, and jumps back to it from the test below
         layer = 0;
         mask = 0;
+    }
+    else if ( game->status == 2 || game->status == 7 )
+    {
+        goto none;
     }
     else
     {
         layer = new ccLayer( 101, 0 );
         mask = new ccMask( 128, 0 );
-        mask->layer = layer;
-        mask->SetTex( tbl->ccsName, tbl->texName, 1 );
+        mask->SetLayer( layer );
+        mask->SetTex( (char *)tbl->ccsName, (char *)tbl->texName, 1 );
         index = tbl->index;
     }
 }
@@ -744,7 +749,6 @@ static void Func_str9001( ccTscb *tscb )
 Func_str9000
 ================
 */
-#ifdef NON_MATCHING // 00186af0 Func_str9000__FP6ccTscb OPEN: 42 of 1015 words, control flow: retail lays BossSkillName's one zeroing block before the test of the game's status (a goto in the constructor does; no plain condition found), its mask->layer store and SetTex arguments load in another order, and float loads are out of order
 static void Func_str9000( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -828,7 +832,6 @@ static void Func_str9000( ccTscb *tscb )
         tscb->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================
