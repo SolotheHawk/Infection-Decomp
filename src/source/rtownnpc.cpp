@@ -864,7 +864,7 @@ ccChar *ccEntryRtownPC( ccEntry *ent )
 ccRtownPC::ccRtownPC
 ================
 */
-#ifdef NON_MATCHING // 005067f0 __ct__9ccRtownPCFP7ccEntry
+#ifdef NON_MATCHING // 005067f0 __ct__9ccRtownPCFP7ccEntry OPEN: 9 of 945 words, register/schedule: retail stores thinkType = 0 after loading targetNum for the test (in the branch delay slot); ours stores it first. Statement orders, chained and accessor spellings do not move it
 ccRtownPC::ccRtownPC( ccEntry *ent )
 {
     int i;                                   // s0
@@ -1548,19 +1548,178 @@ int ccRtownPC::normalMode()
 ccRtownPC::eventMode
 ================
 */
-#ifdef NON_MATCHING // 00508760 eventMode__9ccRtownPCFv
 int ccRtownPC::eventMode()
 {
-    float tp[4];                             // sp+80
-    float lpos[4];                           // sp+64
-    unsigned short deg1;                     // v0
-    unsigned short deg0;                     // s0
-    float deg;                               // $f21
-    float ds;                                // $f20
-    float farDist;                           // sp+96
-    // TODO
+    float farDist;
+    float ds;
+    float deg;
+    unsigned short deg0;
+    unsigned short deg1;
+    float lpos[4];
+    float tp[4];
+    deg0 = RAD2DEG( dirc[2] );
+    switch ( evActNum )
+    {
+    default:
+        switch ( evActProcess )
+        {
+        case 0:
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[0] ), 0 );
+            evActProcess = 1;
+            bodyHit.HitEnable();
+            eventMng->entryNpcNum++;
+            ccEntryCmnd( this );
+            break;
+        case 1:
+            break;
+        }
+        break;
+    case -2:
+    case -1:
+        switch ( evActProcess )
+        {
+        case 0:
+            if ( evActNum == -2 )
+            {
+                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[1] ), 0 );
+                evActProcess = 1;
+                walkSpd = 3.5f;
+            }
+            else
+            {
+                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[2] ), 0 );
+                walkSpd = 10.5f;
+                evActProcess = 1;
+            }
+            break;
+        case 1:
+            ds = ccGetDist3D( pos, evNextPos );
+            deg = ccGetDirc( pos, evNextPos );
+            deg1 = RAD2DEG( deg );
+            deg0 += (unsigned short)ccGetDircChg( deg0, deg1, 64 );
+            dirc[2] = DEG2RAD( (short)deg0 );
+            pos[0] += walkSpd * sinf( deg );
+            pos[1] -= walkSpd * cosf( deg );
+            farDist = 80.0f;
+            if ( ds <= farDist )
+            {
+                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[0] ), 0 );
+                evActProcess = 2;
+            }
+            break;
+        case 2:
+            break;
+        }
+        break;
+    case 4:
+    case 5:
+        switch ( evActProcess )
+        {
+        case 0:
+            transrate = 1.0f;
+            bodyHit.HitDisable();
+            eventMng->entryNpcNum--;
+            ccDeleteCmnd( this );
+            effTransfer( this );
+            evActProcess++;
+            actCnt = 0;
+            break;
+        case 1:
+            transrate -= 0.02f;
+            if ( transrate < 0.0f )
+            {
+                transrate = 0.0f;
+            }
+            if ( actCnt++ > 140 )
+            {
+                if ( evActNum == 5 )
+                {
+                    return 1;
+                }
+                evActProcess++;
+            }
+            break;
+        }
+        break;
+    case 3:
+        switch ( evActProcess )
+        {
+        case 0:
+            transrate = 0.0f;
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[0] ), 0 );
+            evActProcess++;
+            break;
+        case 1:
+            transrate += 0.02f;
+            if ( transrate > 1.0f )
+            {
+                transrate = 1.0f;
+                evActProcess++;
+                actCnt = 0;
+            }
+            break;
+        case 2:
+            ccEntryCmnd( this );
+            bodyHit.HitEnable();
+            eventMng->entryNpcNum++;
+            break;
+        }
+        break;
+    case 6:
+        if ( !evActProcess )
+        {
+            bodyHit.HitDisable();
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[0] ), 0 );
+            transrate = 0.0f;
+        }
+        break;
+    case 7:
+        transrate = 1.0f;
+        evActNum = 2;
+        bodyHit.HitEnable();
+        break;
+    case -3:
+        switch ( entParam.id )
+        {
+        case 139:
+            switch ( evActProcess )
+            {
+            case 0:
+                transrate = 1.0f;
+                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[5] ), 0 );
+                evActProcess++;
+                break;
+            case 1:
+                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[6] ), 0 );
+                evActProcess++;
+            case 2:
+                ccSeOn( 79 );
+                effAfterDrain( this, 0 );
+                ccSeOn( 60 );
+                sceVu0CopyVector( lpos, pos );
+                effVirusCrystal( lpos );
+                effRemoveTrap( lpos, 103, 121 );
+                evActProcess++;
+                break;
+            case 3:
+                transrate -= 0.02f;
+                if ( transrate < 0.0f )
+                {
+                    transrate = 0.0f;
+                    evActProcess++;
+                    actCnt = 0;
+                }
+                break;
+            }
+            break;
+        }
+        break;
+    }
+    ccTransPosW2M( tp, pos );
+    pos[2] = ccLandHitCheck( tp, 0x20000002 );
+    hitAttribute = checkHitResultAttlibute();
+    return 0;
 }
-#endif
 
 /*
 ================
