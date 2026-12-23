@@ -25,6 +25,7 @@
 #include "source/spc.h"
 #include "source/sdmng.h"
 #include <math.h>
+#include <string.h>
 
 static void Influence( ccChar *p );
 
@@ -1282,16 +1283,157 @@ void ccPlayer::CameraPosSet()
 ccPlayer::GateHackingOut
 ================
 */
-#ifdef NON_MATCHING // 0059bc00 GateHackingOut__8ccPlayerFv
 void ccPlayer::GateHackingOut()
 {
-    float tt[4];                             // sp+96
-    // float tt[4];                             // sp+80 (listed again: an inner block's local of the same name)
-    ccStream *ccsp;                          // s1
-    char tempName[20];                       // sp+48
-    // TODO
+    switch ( progCtrlFlag )
+    {
+    case 0:
+    {
+        ccStream *ccsp;                          // s1
+        char tempName[20];                       // sp+48
+        float tt[4];                             // sp+80
+
+        ghoCam = new ccAnm;
+        strcpy( tempName, "x" );
+        strcat( tempName, ccGateHackOutCcsName() );
+        ccsp = ccStream::GetCCSAdrs( tempName );
+        strcpy( tempName, "ANM_str" );
+        strcat( tempName, ccGateHackOutCcsName() );
+        strcat( tempName, "0" );
+        ghoCam->SetAnm( (ccAnmChunk *)ccsp->GetChunk( tempName ), 0 );
+        ghoCamPosC = (ccObj *)ghoCam->GetSubst( "OBJ_marker_cam1" );
+        ghoCamPosV = (ccObj *)ghoCam->GetSubst( "OBJ_marker_target0" );
+        ghoCamPosM = (ccObj *)ghoCam->GetSubst( "OBJ_marker_man0" );
+        changeCamera( 3 );
+        ghoCam->Animate();
+        sceVu0ApplyMatrix( tt, ghoCamPosC->parent->matrix, ghoCamPosC->matrix[3] );
+        cameraSetPos( tt, camID );
+        sceVu0CopyVector( posCam, tt );
+        sceVu0ApplyMatrix( tt, ghoCamPosV->parent->matrix, ghoCamPosV->matrix[3] );
+        cameraSetView( tt, camID );
+        sceVu0CopyVector( posView, tt );
+        sceVu0ApplyMatrix( tt, ghoCamPosM->parent->matrix, ghoCamPosM->matrix[3] );
+        sceVu0CopyVector( pos, tt );
+        cameraParamChange( posCam, posView );
+        ghoCamArmsT = 0.0f;
+        cnt = 0;
+        speedRate = 1.0f;
+        cameraFlag = 1;
+        camOfsZ = 100.0f;
+        stopFlag = 1;
+        moveFlag = 0;
+        objHandL->dispSW = 0;
+        objHandR->dispSW = 0;
+        progCtrlFlag++;
+        break;
+    }
+    case 1:
+    {
+        float tt[4];                             // sp+96
+
+        if ( ghoCam->AnimateForward() )
+        {
+            progCtrlFlag = 7;
+            objHandL->dispSW = 3;
+            objHandR->dispSW = 3;
+        }
+        sceVu0ApplyMatrix( tt, ghoCamPosC->parent->matrix, ghoCamPosC->matrix[3] );
+        cameraSetPos( tt, camID );
+        sceVu0CopyVector( posCam, tt );
+        sceVu0ApplyMatrix( tt, ghoCamPosV->parent->matrix, ghoCamPosV->matrix[3] );
+        cameraSetView( tt, camID );
+        sceVu0CopyVector( posView, tt );
+        sceVu0ApplyMatrix( tt, ghoCamPosM->parent->matrix, ghoCamPosM->matrix[3] );
+        sceVu0CopyVector( pos, tt );
+        cameraParamChange( posCam, posView );
+        break;
+    }
+    case 2:
+        if ( cnt > 40 )
+        {
+            cnt = 0;
+            progCtrlFlag++;
+        }
+        else
+        {
+            cnt++;
+        }
+        break;
+    case 3:
+        if ( cnt > 110 )
+        {
+            progCtrlFlag++;
+        }
+        else
+        {
+            cnt++;
+        }
+        break;
+    case 4:
+        if ( speedRate == 1.0f )
+        {
+            progCtrlFlag++;
+            cnt = 0;
+        }
+        else
+        {
+            speedRate += ( 1.0f - speedRate ) / 7.5f;
+            if ( 1.0f - speedRate < 0.029296875f )
+            {
+                speedRate = 1.0f;
+            }
+        }
+        break;
+    case 5:
+        if ( camOfsZ == 120.0f )
+        {
+            progCtrlFlag++;
+            cnt = 0;
+        }
+        else
+        {
+            camOfsZ += 1.25f * ( 120.0f - camOfsZ );
+            if ( camOfsZ > 120.0f )
+            {
+                camOfsZ = 120.0f;
+            }
+        }
+        break;
+    case 6:
+        progCtrlFlag++;
+        cnt = 0;
+        break;
+    case 7:
+        if ( actNum == 23 && ghoCamArmsT >= 1.0f )
+        {
+            progCtrlFlag++;
+            cnt = 0;
+        }
+        else
+        {
+            cnt++;
+            ghoCamArmsT += 0.1f;
+            if ( ghoCamArmsT >= 1.0f )
+            {
+                ghoCamArmsT = 1.0f;
+            }
+        }
+        break;
+    case 8:
+        changeCamera( 1 );
+        cameraSetPos( posCam, camID );
+        cameraSetView( posView, camID );
+        cameraParamChange( posCam, posView );
+        SetActNum( 2 );
+        restraintSW = 0;
+        cameraFlag = 0;
+        progCtrlFlag = 0;
+        ghoFlag = 0;
+        delete ghoCam;
+        ghoCam = 0;
+        break;
+    }
 }
-#endif
 
 /*
 ================
