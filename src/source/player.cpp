@@ -337,17 +337,200 @@ ccPlayer::~ccPlayer()
 ccPlayer::Main
 ================
 */
-#ifdef NON_MATCHING // 00598310 Main__8ccPlayerFv
 void ccPlayer::Main()
 {
-    int n;                                   // v0
-    float pow;                               // $f1
-    float sp;                                // $f21
-    float ff;                                // $f20
-    float dc[4];                             // sp+48
-    // TODO
+    int n;
+    float pow;
+    float sp;
+    float ff;
+    float dc[4];
+    if ( ai->sysMsg.id == -1 )
+    {
+        ai->SysMsgEntry();
+    }
+    switch ( weaponChangeSW )
+    {
+    case 1:
+        EquipWeapon();
+        weaponChangeSW = -1;
+        break;
+    case -1:
+        DeleteWeaponCCS();
+        weaponChangeSW = 0;
+        break;
+    }
+    CalcReal( condition.dead );
+    ResultOfConditions();
+    if ( CheckLevelUp() && actNum != 14 )
+    {
+        effLevelUp( this );
+    }
+    if ( ai )
+    {
+        ai->levelCheck();
+    }
+    ccVu0ClearVector( movePos );
+    if ( actNum == 24 || actNum == 23 )
+    {
+        GateHackingOut();
+    }
+    else
+    {
+        if ( !ai->manualSW && worldman->GetTransMode() )
+        {
+            worldman->GetTransCenter( dc );
+            W2PPos( dc, dc );
+            sceVu0AddVector( posP, dc, diskOffset );
+            posP[3] = 1.0f;
+            P2WPos( pos, posP );
+        }
+        if ( condition.dead == 2 )
+        {
+            if ( cnt-- < 0 )
+            {
+                cnt = 0;
+                anmFlag = 1;
+                SetActNum( 10 );
+                SetActNumOld( 10 );
+                condition.dead = 3;
+                effOpenBox( pos );
+                effOpenBox( pos );
+            }
+        }
+        if ( checkPartyAnnihilation() )
+        {
+            moveFlag = 0;
+            runFlag = 0;
+        }
+        else if ( ai->manualSW || condition.charm || condition.confusion )
+        {
+            ai->Brains();
+            if ( condition.hold || condition.sleep || condition.paralysis )
+            {
+                moveFlag = 0;
+            }
+            if ( moveFlag )
+            {
+                if ( runFlag )
+                {
+                    pow = 100.0f;
+                }
+                else
+                {
+                    pow = 140.0f;
+                }
+            }
+            else
+            {
+                pow = 0.0f;
+            }
+            ff = dirc[2];
+            if ( !runFlag )
+            {
+                speedRate = pow / 140.0f;
+                sp = speedRate * ( condition.speedValue * tsp );
+            }
+            else
+            {
+                speedRate = pow / 100.0f;
+                sp = speedRate * ( condition.speedValue * speed );
+            }
+            nowSpeed = sp;
+            movePos[0] = sp * sinf( ff );
+            movePos[1] = -sp * cosf( ff );
+        }
+        else
+        {
+            if ( progCtrlFlag == 0 && ( condition.dead == 0 || condition.dead == 4 || condition.dead == 5 ) )
+            {
+                ControlMove();
+            }
+            ai->targetFlag = 0;
+            ai->ReadSysMsg2();
+        }
+        if ( progCtrlFlag == 0 )
+        {
+            n = HitCheck( movePos );
+            if ( ( n & 3 ) == 3 )
+            {
+                stressMeter += 2;
+                if ( stressMeter > 100 )
+                {
+                    stressMeter = 50;
+                    ccAISysMsgSend( 0x10004, -1, CheckSysMsgID(), 0xffff, 0, 0 );
+                }
+            }
+            else
+            {
+                stressMeter -= 8;
+                if ( stressMeter < 0 )
+                {
+                    stressMeter = 0;
+                }
+            }
+        }
+        pos[0] += movePos[0];
+        pos[1] += movePos[1];
+        CollisionTest();
+        hitAttribute = checkHitResultAttlibute();
+        MapLoopAdjustPos();
+    }
+    CameraPosCalc();
+    CameraPosSet();
+    AnimCtrl();
+    anm->SetMatrix_PosRotZYX( pos, dirc );
+    plw.attack = attack;
+    plw.pauseSW = pauseSW;
+    sceVu0CopyVector( plw.camPos, activeCamPtr->pos );
+    if ( lostHeadFlag )
+    {
+        setTransparency = transparency = 0.0f;
+    }
+    else
+    {
+        setTransparency = transparency = cloak;
+    }
+    if ( actNum == 24 || actNum == 23 )
+    {
+        objHandL->SetTransparency( ghoCamArmsT );
+        objHandR->SetTransparency( ghoCamArmsT );
+    }
+    if ( dispSW )
+    {
+        if ( Draw() )
+        {
+            if ( ( condition.dead == 0 || ( ghostFlag == 1 && condition.dead == 4 ) )
+                && actNum != 12 && actNum != 13 && actNum != 14 && actNum != 24 )
+            {
+                ArmsEffect();
+            }
+            else
+            {
+                ClearArmsEffect();
+            }
+        }
+        else
+        {
+            ClearArmsEffect();
+        }
+    }
+    if ( !ai->manualSW && worldman->GetTransMode() )
+    {
+        worldman->GetTransCenter( diskOffset );
+        sceVu0SubVector( diskOffset, pos, diskOffset );
+        diskOffset[3] = 1.0f;
+    }
+    condition.hold = 0;
+    if ( moveFlag )
+    {
+        stopCnt = 0;
+    }
+    else if ( stopCnt < 32767 )
+    {
+        stopCnt++;
+    }
+    cycle++;
 }
-#endif
 
 /*
 ================
