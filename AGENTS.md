@@ -78,6 +78,10 @@ every tracked function.
     `-O1` have matched the same probes so far; `-opt noschedule` is not an option.
   - `-str readonly`: retail never reaches a string literal gp-relative (small initializer arrays and 8-byte
     constants do sit in small data), so literals go to `.rodata`.
+  - **A string literal passed with a cast loads first.** `font->MakePacketStr( (char *)"GP", 0 )` loads the literal
+    before the object, the plain literal after it. The cast reproduces retail at every `MakePacketStr` call with a
+    literal in the project, the plain spelling breaks five functions: write the cast there. At another function's
+    calls, test it on all of that function's literal calls before using it for one.
   - A global every retail access reaches absolutely (`lui`/`lw`), never gp-relative, is declared
     `__attribute__( ( section( ".data" ) ) )` (`volumeNum` in `mcard.h`).
   - `-g` doesn't change code; it gives every function its own section, as in retail.

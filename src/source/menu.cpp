@@ -11515,7 +11515,7 @@ void ccMenuCtrl::OtonainuMenu()
 ccMenuCtrl::InuMenu
 ================
 */
-#ifdef NON_MATCHING // 0054b1d0 InuMenu__10ccMenuCtrlFv OPEN: 70 of 589 words, register/schedule: breedingMenuHelp needs [] in menumsg.h, EntryFade's float order (uninit flag 9), the important item loop's and talk locals' registers
+#ifdef NON_MATCHING // 0054b1d0 InuMenu__10ccMenuCtrlFv OPEN: 145 of 590 words, size/frame: one word long; EntryFade's float order (uninit flag 9) and the important item's address
 void ccMenuCtrl::InuMenu()
 {
     int i;
@@ -11749,7 +11749,7 @@ void ccMenuCtrl::InuMenuDisp()
 ccMenuCtrl::BreedingMenu
 ================
 */
-#ifdef NON_MATCHING // 0054bdd0 BreedingMenu__10ccMenuCtrlFv OPEN: 668 of 999 words, register/schedule: the loop counter and button registers; needs breedingMenuHelp declared unsized ([]) in menumsg.h
+#ifdef NON_MATCHING // 0054bdd0 BreedingMenu__10ccMenuCtrlFv OPEN: 37 of 999 words, register/schedule: the loop counter and button registers
 void ccMenuCtrl::BreedingMenu()
 {
     ccMenuList *ml;                          // s1
