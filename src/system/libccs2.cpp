@@ -1212,12 +1212,18 @@ void ccStream::Decode_Particle()
     }
 }
 
+// invented name: the shadow chunk of a record with no id of its own, the layer table's
+static inline ccShadowChunk *ccDefaultShadowChunk( ccLayerChunkTbl *tbl )
+{
+    ccASSERT( tbl );
+    return tbl->defaultShadowChunk;
+}
+
 /*
 ================
 ccStream::Decode_Shadow
 ================
 */
-#ifdef NON_MATCHING // 0014c3e0 Decode_Shadow__8ccStreamFv OPEN: 21 of 60 words, control flow: retail tests 0 then the unset mark and branches over an empty block to the alloc block, keeping index->chunk in a0 without a reload
 void ccStream::Decode_Shadow()
 {
     ccShadowChunk *chunk;
@@ -1232,7 +1238,11 @@ void ccStream::Decode_Shadow()
     ccChunkIndex *index = GetIndex( s->shd.myID );
     if ( s->shd.myID )
     {
-        if ( index->chunk == CC_CHUNK_UNSET || index->chunk == 0 )
+        if ( index->chunk != 0 && index->chunk != CC_CHUNK_UNSET )
+        {
+            chunk = (ccShadowChunk *)index->chunk;
+        }
+        else
         {
             chunk = (ccShadowChunk *)ccMalloc( sizeof( ccShadowChunk ) );
             chunk->index = index;
@@ -1240,15 +1250,10 @@ void ccStream::Decode_Shadow()
             index->chunk = chunk;
             chunk->pri = 0;
         }
-        else
-        {
-            chunk = (ccShadowChunk *)index->chunk;
-        }
     }
     else
     {
-        ccASSERT( layerChunkTbl );
-        chunk = layerChunkTbl->defaultShadowChunk;
+        chunk = ccDefaultShadowChunk( layerChunkTbl );
     }
     chunk->buffx = s->shd.buffx;
     chunk->buffy = s->shd.buffy;
@@ -1260,7 +1265,6 @@ void ccStream::Decode_Shadow()
     chunk->shift = s->shd.shift;
     chunk->length = s->shd.length;
 }
-#endif
 
 /*
 ================
