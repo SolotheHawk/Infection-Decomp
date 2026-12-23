@@ -18626,22 +18626,372 @@ void ccMenuCtrl::GateMenuT()
     }
 }
 
+// invented name: where the event message's window goes
+static inline void ccSetHelpPos( ccMessage *m, float x, float y )
+{
+    m->dx = x;
+    m->dy = y;
+}
+
+// invented names: an event message's three lines in the help window, opened
+// or changed, at the event's place on the screen
+static inline void ccOpenEvHelp( ccEvMsgData *m )
+{
+    ccOpenHelp( ccKanjiStrSeparate( m->str, 0 ),
+                ccKanjiStrSeparate( m->str, 1 ),
+                ccKanjiStrSeparate( m->str, 2 ) );
+    ccSetHelpPos( ccMsg, 39.0f, 444.0f );
+}
+
+static inline void ccChangeEvHelp( ccEvMsgData *m )
+{
+    ccChangeHelp( ccKanjiStrSeparate( m->str, 0 ),
+                  ccKanjiStrSeparate( m->str, 1 ),
+                  ccKanjiStrSeparate( m->str, 2 ) );
+    ccSetHelpPos( ccMsg, 39.0f, 444.0f );
+}
+
 /*
 ================
 ccMenuCtrl::GtNewMenuT
 ================
 */
-#ifdef NON_MATCHING // 00568350 GtNewMenuT__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 00568350 GtNewMenuT__10ccMenuCtrlFv OPEN: 200 of 1098 words, register/schedule: the message table's and the loop counter's saved registers trade places (s2, s3)
 void ccMenuCtrl::GtNewMenuT()
 {
-    ccSpcChar *spc;                          // v0
-    int my;                                  // s2
-    // int my;                                  // s2 (listed again: an inner block's local of the same name)
-    // int my;                                  // s2 (listed again: an inner block's local of the same name)
-    int i;                                   // s3
-    ccEvMsgData *em;                         // s2
-    ccMenuList *ml;                          // s1
-    // TODO
+    ccSpcChar *spc;
+    int i;
+    ccEvMsgData *em;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    em = ccGetEvTable( 2 );
+    switch ( proccess )
+    {
+    case 0:
+        ml->disp = 4;
+        exceptionDisp = 0;
+        menuStatus = 0;
+        bgStatus = 1;
+        temp[0] = 0;
+        temp[1] = 0;
+        temp[2] = 0;
+        temp[3] = 0;
+        temp[4] = 0;
+        temp[5] = 0;
+        menuStatus = 1;
+        exceptionDisp = 1;
+        ml->select = 0;
+        ml->index = 0;
+        ml->y = 8;
+        ml->dy = temp[3];
+        ml->my = 0;
+        for ( i = 0; i < 480; i++ )
+        {
+            if ( ccCheckWord( saveData, i ) &&
+                 !worldman->GetWordParamPart( i ) &&
+                 worldman->GetWordParamPtr( i ) )
+            {
+                ml->my++;
+            }
+        }
+        reverseHead = 254;
+        waitCount = 0;
+        ccOpenEvHelp( &em[35] );
+        ccEvVoiceRequest( 2, 35 );
+        proccess++;
+        break;
+    case 1:
+        if ( ccMsg->Check( 0 ) )
+        {
+            if ( waitCount++ > 3 )
+            {
+                proccess++;
+            }
+            else
+            {
+                ccChangeEvHelp( &em[waitCount + 35] );
+                ccEvVoiceRequest( 2, waitCount + 35 );
+            }
+        }
+        break;
+    case 2:
+        ccChangeEvHelp( &em[40] );
+        ccEvVoiceRequest( 2, 40 );
+        ml->my = 0;
+        for ( i = 0; i < 480; i++ )
+        {
+            if ( ccCheckWord( saveData, i ) &&
+                 ml->index == worldman->GetWordParamPart( i ) &&
+                 worldman->GetWordParamPtr( i ) )
+            {
+                if ( temp[ml->index] == i )
+                {
+                    ml->select = ml->my;
+                }
+                ml->my++;
+            }
+        }
+        proccess++;
+        break;
+    case 3:
+        SelectScr( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            if ( ml->select == 0 )
+            {
+                ccEvVoiceStop();
+                ccSeOn( 18 );
+                int my = 0;
+
+                for ( i = 0; i < 480; i++ )
+                {
+                    if ( ccCheckWord( saveData, i ) &&
+                         ml->index == worldman->GetWordParamPart( i ) &&
+                         worldman->GetWordParamPtr( i ) )
+                    {
+                        if ( my == ml->select )
+                        {
+                            temp[ml->index] = i;
+                            temp[ml->index + 3] = ml->dy;
+                            break;
+                        }
+                        my++;
+                    }
+                }
+                proccess++;
+            }
+            else
+            {
+                ccSeOn( 20 );
+            }
+        }
+        if ( ml->dy == 0 )
+        {
+            reverseHead = 254;
+        }
+        else
+        {
+            reverseHead = 255;
+        }
+        break;
+    case 4:
+        ccChangeEvHelp( &em[41] );
+        ccEvVoiceRequest( 2, 41 );
+        exceptionDisp = 2;
+        ml->index = 1;
+        ml->y = 8;
+        ml->dy = temp[4];
+        ml->my = 0;
+        ml->select = 0;
+        reverseHead = 254;
+        for ( i = 0; i < 480; i++ )
+        {
+            if ( ccCheckWord( saveData, i ) &&
+                 ml->index == worldman->GetWordParamPart( i ) &&
+                 worldman->GetWordParamPtr( i ) )
+            {
+                if ( temp[ml->index] == i )
+                {
+                    ml->select = ml->my;
+                }
+                ml->my++;
+            }
+        }
+        proccess++;
+        break;
+    case 5:
+        SelectScr( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            if ( ml->select == 0 )
+            {
+                ccEvVoiceStop();
+                ccSeOn( 18 );
+                int my = 0;
+
+                for ( i = 0; i < 480; i++ )
+                {
+                    if ( ccCheckWord( saveData, i ) &&
+                         ml->index == worldman->GetWordParamPart( i ) &&
+                         worldman->GetWordParamPtr( i ) )
+                    {
+                        if ( my == ml->select )
+                        {
+                            temp[ml->index] = i;
+                            temp[ml->index + 3] = ml->dy;
+                            break;
+                        }
+                        my++;
+                    }
+                }
+                proccess++;
+            }
+            else
+            {
+                ccSeOn( 20 );
+            }
+        }
+        if ( ml->dy == 0 )
+        {
+            reverseHead = 254;
+        }
+        else
+        {
+            reverseHead = 255;
+        }
+        break;
+    case 6:
+        ccChangeEvHelp( &em[42] );
+        ccEvVoiceRequest( 2, 42 );
+        exceptionDisp = 3;
+        ml->index = 2;
+        ml->y = 8;
+        ml->dy = temp[5];
+        ml->my = 0;
+        ml->select = 0;
+        reverseHead = 254;
+        for ( i = 0; i < 480; i++ )
+        {
+            if ( ccCheckWord( saveData, i ) &&
+                 ml->index == worldman->GetWordParamPart( i ) &&
+                 worldman->GetWordParamPtr( i ) )
+            {
+                if ( temp[ml->index] == i )
+                {
+                    ml->select = ml->my;
+                }
+                ml->my++;
+            }
+        }
+        proccess++;
+        break;
+    case 7:
+        SelectScr( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            if ( ml->select == 0 )
+            {
+                ccEvVoiceStop();
+                ccSeOn( 18 );
+                int my = 0;
+
+                for ( i = 0; i < 480; i++ )
+                {
+                    if ( ccCheckWord( saveData, i ) &&
+                         ml->index == worldman->GetWordParamPart( i ) &&
+                         worldman->GetWordParamPtr( i ) )
+                    {
+                        if ( my == ml->select )
+                        {
+                            temp[ml->index] = i;
+                            temp[ml->index + 3] = ml->dy;
+                            break;
+                        }
+                        my++;
+                    }
+                }
+                proccess++;
+            }
+            else
+            {
+                ccSeOn( 20 );
+            }
+        }
+        if ( ml->dy == 0 )
+        {
+            reverseHead = 254;
+        }
+        else
+        {
+            reverseHead = 255;
+        }
+        break;
+    case 8:
+        exceptionDisp = 4;
+        ml->y = 2;
+        ml->select = 0;
+        reverseHead = 2;
+        worldman->SimGenerateCode( temp[0], temp[1], temp[2] );
+        waitCount = 0;
+        ccChangeEvHelp( &em[43] );
+        ccEvVoiceRequest( 2, 43 );
+        proccess++;
+        break;
+    case 9:
+        if ( ccMsg->Check( 0 ) )
+        {
+            if ( waitCount++ > 11 )
+            {
+                proccess++;
+            }
+            else
+            {
+                ccChangeEvHelp( &em[waitCount + 43] );
+                ccEvVoiceRequest( 2, waitCount + 43 );
+            }
+        }
+        break;
+    case 10:
+        ccChangeEvHelp( &em[56] );
+        ccEvVoiceRequest( 2, 56 );
+        waitCount = 0;
+        proccess++;
+        break;
+    case 11:
+        if ( waitCount++ > 10 )
+        {
+            proccess++;
+        }
+        break;
+    case 12:
+        Select( 0, 0, 0 );
+        if ( ccSys->pad[0].push & saveData->assignPADok )
+        {
+            if ( ml->select == 0 )
+            {
+                ccEvVoiceStop();
+                ccSeOn( 18 );
+                proccess++;
+            }
+            else
+            {
+                ccSeOn( 20 );
+            }
+        }
+        break;
+    case 13:
+        ccMsg->Close();
+        worldman->SimGenerateCode( temp[0], temp[1], temp[2] );
+        waitCount = 0;
+        menuStatus = 3;
+        bgStatus = 3;
+        ccWakeAllThread();
+        Disp();
+        ccBreathThread( 1 );
+        StillOff();
+        proccess++;
+        break;
+    case 14:
+        waitCount++;
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( waitCount == i * 30 + 5 )
+            {
+                spc = (ccSpcChar *)ccPartyManager.memberChar[i];
+                if ( spc )
+                {
+                    spc->TransferOut();
+                }
+            }
+        }
+        if ( waitCount++ > 210 )
+        {
+            CloseMenu();
+            panelStatus = 3;
+        }
+        break;
+    }
 }
 #endif
 
