@@ -16,11 +16,11 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin measures -->
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **3,657 of 4,467 (81.87%)** | 1,967,952 (70.67%) |
-| byte-exact (including the matches above) | 3,657 | 1,967,952 (70.67%) |
-| byte-exact but held back (`MATCH-PENDING`, kept parked) | 35 | |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **3,671 of 4,467 (82.18%)** | 1,983,356 (71.22%) |
+| byte-exact (including the matches above) | 3,671 | 1,983,356 (71.22%) |
+| byte-exact but held back (`MATCH-PENDING`, kept parked) | 38 | |
 
-- **Byte gate:** `GATE OK`, 1,967,952 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 1,983,356 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
 - **Data check:** all 1,814 data objects the build defines match retail's.
 - **Units:** 165 of 198 have source. The rest still come from the retail bytes.
@@ -144,9 +144,9 @@ Today 129 matches rest on the first table, 27 on the second and four on the prov
   of its 49 merged inline copies unscheduled, but nothing shows the original source had the pragma. They are counted
   for now, marked `PROVISIONAL-PRAGMA` at the code; without them the count is 4 lower.
 <!-- figures:begin parked -->
-- **Parked work.** 294 functions are parked: 35 byte-exact but `MATCH-PENDING`, 254 written but not yet matching and
+- **Parked work.** 280 functions are parked: 38 byte-exact but `MATCH-PENDING`, 237 written but not yet matching and
   5 not yet written (four in `libcc3d.cpp`, one in `field.cpp`). `tools/scripts/walls` lists each with its class and reason.
-- **Order and registers.** In 143 of the 254 written ones the calls, branches and size already agree with retail; only
+- **Order and registers.** In 126 of the 237 written ones the calls, branches and size already agree with retail; only
   instruction order or register choice differs. Two causes are known: an inline helper of the original that isn't
   restored yet, and compiler state left over from earlier functions (above). The rest are open.
 - **Unwritten units.** 33 units have no source yet. `tools/scripts/scaffold UNIT` starts one.
