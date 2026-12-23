@@ -598,11 +598,13 @@ static inline short ccGetSamplingBuffAdrs( int n )
 iFuncBuffSampling0
 ================
 */
+#ifdef NON_MATCHING // 00106d20 iFuncBuffSampling0__FP9bsPacket0 MATCH-PENDING: R17, ccGetSamplingBuffAdrs steps its own copy of n only to fix the order of the sum
 static void iFuncBuffSampling0( bsPacket0 *pk0 )
 {
     *(unsigned long *)&pk0->bs0.tex0 = SCE_GS_SET_TEX0( ccGetSamplingBuffAdrs( *(int *)&pk0->bs0.texflush ), 8, 0, 9, 9,
                                                         0, 0, 0, 0, 0, 0, 0 );
 }
+#endif
 
 /*
 ================
