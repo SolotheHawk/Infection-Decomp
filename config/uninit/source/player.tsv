@@ -1,0 +1,4 @@
+# source/player.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+BreakSomething__8ccPlayerFP6ccChar	0
+SetTargetDirc__8ccPlayerFv	0

@@ -15,6 +15,12 @@
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 #include "system/libhit.h"
+#include "source/personal.h"
+#include "source/gamectrl.h"
+#include "source/calc.h"
+#include "source/effect.h"
+#include "source/sndlib.h"
+#include <math.h>
 
 /*
 ================
@@ -157,14 +163,43 @@ int ccPlayer::ControlMove()
 ccPlayer::PadLeverPower
 ================
 */
-#ifdef NON_MATCHING // 005992b0 PadLeverPower__8ccPlayerFf
 float ccPlayer::PadLeverPower( float p )
 {
-    short cd;                                // s0
-    short jd;                                // v1
-    // TODO
+    short cd;
+    short jd;
+    jd = (short)p;
+    if ( jd < 64 )
+    {
+        cd = 0;
+        targetCount = 0;
+    }
+    else if ( jd < 128 )
+    {
+        cd = ( jd - 64 ) * 3 / 2 + 32;
+        if ( targetCount < 4 )
+        {
+            targetCount++;
+            if ( cmndTarget )
+            {
+                cd = 0;
+            }
+        }
+    }
+    else if ( jd >= 128 )
+    {
+        // the top of the lever curve: slope 1 from 128
+        cd = ( jd - 128 ) + 128;
+        if ( targetCount < 4 )
+        {
+            targetCount++;
+            if ( cmndTarget )
+            {
+                cd = 0;
+            }
+        }
+    }
+    return cd;
 }
-#endif
 
 /*
 ================
@@ -201,28 +236,59 @@ void ccPlayer::AnimCtrl()
 ccPlayer::SetTargetDirc
 ================
 */
-#ifdef NON_MATCHING // 0059aa90 SetTargetDirc__8ccPlayerFv
 void ccPlayer::SetTargetDirc()
 {
-    float tp[4];                             // sp+32
-    // TODO
+    float tp[4];
+    if ( ccCheckTarget( targetChar ) && targetChar != this )
+    {
+        if ( targetChar->condition.dead == 0 )
+        {
+            sceVu0CopyVector( tp, targetChar->pos );
+            dircTg = atan2f( tp[0] - pos[0], -1.0f * ( tp[1] - pos[1] ) );
+            if ( checkCameraType() != 1 )
+            {
+                dirc[2] = dircTg;
+            }
+            if ( ai->manualSW == 1 )
+            {
+                ai->SetDircZ( RAD2DEG( dirc[2] ) );
+            }
+        }
+        else
+        {
+            targetChar = 0;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccPlayer::SetTargetDist
 ================
 */
-#ifdef NON_MATCHING // 0059ab80 SetTargetDist__8ccPlayerFv
 void ccPlayer::SetTargetDist()
 {
-    float bp[4];                             // sp+64
-    float ap[4];                             // sp+48
-    ccChar *tp;                              // v0
-    // TODO
+    float ap[4];
+    float bp[4];
+    ccChar *tp;
+    tp = targetChar;
+    if ( ccCheckTarget( tp ) )
+    {
+        if ( tp->condition.dead == 0 )
+        {
+            sceVu0CopyVector( ap, pos );
+            sceVu0CopyVector( bp, tp->pos );
+            sceVu0SubVector( ap, bp, ap );
+            ap[2] = 0.0f;
+            ap[3] = 1.0f;
+            distTg = (int)( sqrtf( sceVu0InnerProduct( ap, ap ) ) - tp->GetBaseParam()->width );
+        }
+        else
+        {
+            targetChar = 0;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -451,25 +517,58 @@ int ccTransPosFW2LW( float *lw, float *fw )
 ccPlayer::CameraPosCalc
 ================
 */
-#ifdef NON_MATCHING // 0059ba20 CameraPosCalc__8ccPlayerFv
 void ccPlayer::CameraPosCalc()
 {
-    float playerCamOffset;                   // sp+32
-    // TODO
+    float playerCamOffset;
+    if ( !cameraFlag )
+    {
+        playerCamOffset = 140.0f;
+        sceVu0CopyVector( posView, pos );
+        posView[2] += playerCamOffset;
+        posView[3] = 1.0f;
+        sceVu0CopyVector( posEye, pos );
+        posEye[2] += playerCamOffset;
+        posEye[3] = 1.0f;
+        angle[2] = dirc[2];
+    }
 }
-#endif
 
 /*
 ================
 ccPlayer::CameraPosSet
 ================
 */
-#ifdef NON_MATCHING // 0059bac0 CameraPosSet__8ccPlayerFv
 void ccPlayer::CameraPosSet()
 {
-    // TODO
+    if ( !cameraFlag )
+    {
+        switch ( activeCamPtr->type )
+        {
+        case 1:
+            cameraSetEyeLevel( posEye, angle );
+            if ( checkCameraID() == 1 )
+            {
+                lostHeadFlag = 1;
+                dirc[2] = angle[2];
+            }
+            else
+            {
+                lostHeadFlag = 0;
+            }
+            break;
+        case 2:
+            cameraSetManual( posView );
+            lostHeadFlag = 0;
+            break;
+        case 3:
+        default:
+            cameraSetManual( posView );
+            lostHeadFlag = 0;
+            break;
+        }
+    }
+    cameraSet();
 }
-#endif
 
 /*
 ================
@@ -509,12 +608,44 @@ void ccPlayer::ResultOfConditions()
 ccPlayer::CheckNote
 ================
 */
-#ifdef NON_MATCHING // 0059c300 CheckNote__8ccPlayerFP9ccAnmNote
 void ccPlayer::CheckNote( ccAnmNote *note )
 {
-    // TODO
+    switch ( note->event )
+    {
+    case 0x8001:
+    case 0x8002:
+    case 0x8003:
+    case 0x8004:
+        break;
+    case 0x8005:
+        if ( ccCheckTarget( targetChar ) && targetChar->condition.dead == 0 && targetChar->HP != 0 )
+        {
+            SetTargetDist();
+            if ( distTg <= 450.0f )
+            {
+                targetChar->EntryAffect( this, 1, CalcBattleDamage( targetChar, skillID, 1.0f, -1 ), skillID, 0 );
+            }
+            else
+            {
+                targetChar->EntryAffect( this, 1, -1, skillID, 0 );
+            }
+        }
+        break;
+    case 1:
+    case 2:
+        if ( dispSW )
+        {
+            ccSeSetParamSPC( note->param, this );
+        }
+        if ( actNum == 5 )
+        {
+            ccEffPawSmoke( this, speed );
+        }
+        break;
+    case 3:
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -531,16 +662,122 @@ void ccPlayerCheckNote( ccAnmNote *note )
 ccPlayer::Attack
 ================
 */
-#ifdef NON_MATCHING // 0059c580 Attack__8ccPlayerFP6ccChari
 int ccPlayer::Attack( ccChar *tp, int  )
 {
-    float dist;                              // $f20
-    int itemUse;                             // s1
-    int result;                              // s0
-    int n;                                   // v0
-    // TODO
+    int n;
+    int result;
+    int itemUse;
+    float dist;
+    result = 1;
+    itemUse = 0;
+    if ( skillID > 1 )
+    {
+        return result;
+    }
+    if ( cycle % 180 == 0 )
+    {
+        if ( condition.confusion == 0 && condition.charm == 0 )
+        {
+            if ( CheckAction( 6 ) || CheckAction( 7 ) )
+            {
+                if ( ai->CheckSkillMask() & 3 )
+                {
+                    result = ai->SelectAttackSkill( tp );
+                    if ( result < 0 )
+                    {
+                        result = 1;
+                    }
+                    else
+                    {
+                        if ( result == 2 )
+                        {
+                            itemUse = 1;
+                        }
+                        result = SelectAttackSkillResult;
+                    }
+                }
+            }
+        }
+    }
+    targetChar = tp;
+    dist = DistanceToTarget( targetChar );
+    if ( result == 1 )
+    {
+        if ( !CheckAction( 3 ) )
+        {
+            return 0;
+        }
+        if ( skillID == 1 )
+        {
+            if ( tp->condition.dead == 1 )
+            {
+                ccSkillRequest( this, targetChar, 0 );
+            }
+            return 1;
+        }
+        if ( tp->condition.dead == 1 )
+        {
+            return 0;
+        }
+        if ( moveFlag )
+        {
+            if ( dist - nowSpeed < 30.0f )
+            {
+                goto request;
+            }
+            return -1;
+        }
+        if ( ai->InArmsRange( dist ) == 0 )
+        {
+            return -1;
+        }
+    }
+    else if ( itemUse )
+    {
+        if ( !CheckAction( 7 ) )
+        {
+            return 0;
+        }
+        if ( !ccSkillRangeCheck( ccGetItemParam( result )->skillID, dist ) )
+        {
+            return -1;
+        }
+        if ( tp->condition.dead == 1 )
+        {
+            return 0;
+        }
+        n = ai->UseItem( result, tp ); // nothing reads it
+        goto counted;
+    }
+    else
+    {
+        if ( !CheckAction( 6 ) )
+        {
+            return 0;
+        }
+        if ( !ccSkillRangeCheck( result, dist ) )
+        {
+            return -1;
+        }
+        if ( tp->condition.dead == 1 )
+        {
+            return 0;
+        }
+    }
+request:
+    ccSkillRequest( this, targetChar, result );
+counted:
+    ai->atkTargetCnt++;
+    if ( itemUse )
+    {
+        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, ccGetItemParam( result )->skillID ), targetChar );
+    }
+    else if ( result != 1 )
+    {
+        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, result ), targetChar );
+    }
+    return 1;
 }
-#endif
 
 /*
 ================
@@ -573,24 +810,45 @@ void ccPlayer::DamageActuate( int dmg )
 ccPlayer::AttackCancel
 ================
 */
-#ifdef NON_MATCHING // 0059cad0 AttackCancel__8ccPlayerFv
 void ccPlayer::AttackCancel()
 {
-    // TODO
+    if ( actNum == 15 || actNum == 16 || actNum == 25 )
+    {
+        if ( actNum == 25 )
+        {
+            restraintSW = 0;
+        }
+        else
+        {
+            restraintSW = 1;
+        }
+        SetActNum( 0 );
+        SetActNumOld( -1 );
+        armsEffectSW = 0;
+        trajectorySW = 0;
+        moveFlag = 0;
+        runFlag = 0;
+    }
 }
-#endif
 
 /*
 ================
 ccPlayer::BreakSomething
 ================
 */
-#ifdef NON_MATCHING // 0059cbd0 BreakSomething__8ccPlayerFP6ccChar
 void ccPlayer::BreakSomething( ccChar *tp )
 {
-    // TODO
+    SetActNum( 25 );
+    SetActNumOld( -1 );
+    armsEffectSW = 0;
+    restraintSW = 1;
+    trajectorySW = 1;
+    moveFlag = 0;
+    runFlag = 0;
+    targetChar = tp;
+    SetTargetDirc();
+    SetArmsEffectColor( 1 );
 }
-#endif
 
 /*
 ================
