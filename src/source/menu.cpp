@@ -934,7 +934,7 @@ static inline void ccSetSpriteAlpha4( ccSprite *s, int a )
 ccMenuCtrl::Disp
 ================
 */
-#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 4179 of 5410 words, register/schedule: the saved registers are permuted (this in s4, retail s0) and the frame is 0x10 smaller (a flag retail spills stays in a register); CtrlAll and DrawAll are passed a null object (two extra words) until uprollstr.h declares them static, which makes the sizes equal
+#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 3509 of 5408 words, register/schedule: the saved registers are permuted (this in s4, retail s0) and a flag retail spills stays in a register
 void ccMenuCtrl::Disp()
 {
     ccMenuList *ml;
@@ -2316,10 +2316,10 @@ void ccMenuCtrl::Disp()
     if ( !still )
     {
         // retail passes no object: static, once uprollstr.h declares it so
-        ( (ccDamUprStr *)0 )->CtrlAll();
+        ccDamUprStr::CtrlAll();
         if ( !compulsionGameOver )
         {
-            ( (ccDamUprStr *)0 )->DrawAll();
+            ccDamUprStr::DrawAll();
         }
     }
     if ( game->inBattle && !forbid && !eventMng->status

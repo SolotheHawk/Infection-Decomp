@@ -67,9 +67,9 @@ public:
         return 0;
     }
     static void ResetAll();
-    void CtrlAll();
+    static void CtrlAll();
     static ccDamUprStr *AddStr( char const *str, int col, int ftype, ccChar *ch, float sx, float sy );
-    void DrawAll();
+    static void DrawAll();
     static ccList2 root;
 
     ccList2 list;                                // 0x00
