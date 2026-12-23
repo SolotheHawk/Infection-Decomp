@@ -17443,11 +17443,11 @@ void ccMenuCtrl::OtonainuMenu()
 ccMenuCtrl::InuMenu
 ================
 */
-#ifdef NON_MATCHING // 0054b1d0 InuMenu__10ccMenuCtrlFv OPEN: 145 of 590 words, size/frame: one word long; EntryFade's float order (uninit flag 9) and the important item's address
+#ifdef NON_MATCHING // 0054b1d0 InuMenu__10ccMenuCtrlFv OPEN: 139 of 590 words, register/schedule: with uninit set 9 (EntryFade's floats) 5 words are left, the food loop's index and pointer swapping a0 and a1
 void ccMenuCtrl::InuMenu()
 {
-    int i;
     ccEvMsgData *msg;
+    int i;
     ccCharBaseParam *base;
     ccMenuList *ml;
 
@@ -17503,9 +17503,9 @@ void ccMenuCtrl::InuMenu()
             {
                 pg->EntryAffect( plw.pw, 14, 0, 0, 0 );
                 msg = (ccEvMsgData *)base->msg;
+                i = ((ccPGuso *)cmndTarget)->msgNum;
                 ccOpenTalk( msg, cmndTarget->base->name,
-                            ccCheckVoiceGrp( base->id ),
-                            ((ccPGuso *)cmndTarget)->msgNum );
+                            ccCheckVoiceGrp( base->id ), i );
             }
             proccess++;
         }
