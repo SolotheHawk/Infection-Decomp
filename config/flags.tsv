@@ -144,7 +144,7 @@ source/pgrider.cpp	-O2,p -inline auto	-O2,p keeps 8 first bodies closest (243 wo
 source/player.cpp	-O2,p -inline auto	-O2,p keeps 15 first bodies exact (plain -O2 626 words, -O2,p 527 with -inline auto); auto: retail expands CollisionTest into MapLoopAdjustPos
 source/roottown.cpp	-O2,p	probe (~ROOTTOWN: the loop-exit nops need -O2,p)
 source/roottown.h	-O2	default
-source/rtownnpc.cpp	-O2	delay 0/15
+source/rtownnpc.cpp	-O2,p	-O2,p keeps 8 first bodies exact (plain -O2 956 words against 789, -O4,p keeps none); -inline: no difference yet
 source/savedata.cpp	-O2,p -inline auto	13 of 22 functions exact under -O2,p with or without -inline, 10 under -O2 (first bodies)
 source/sdmng.cpp	-O2,p -inline auto	probe: all 74 compiled functions match; -O2 without ,p fails 32 (loop-exit nops: CheckRightInfo, NewGame, InitSpcParam); without -inline auto 4 differ (ccGetItemName/Price(ccItemList*) inline the (int,int) forms, ccChangeEquipment inlines ccGetEquipmentNum, SetFountain inlines CheckFountain); -O4,p 0 match, -O1 26
 source/skill.cpp	-O2,p -inline auto	matched under -O2: ccSkillCostConsume, ccSkillCostCheck, ccSkillRangeCheck; -inline auto: retail expands ccSkillEntryCheck into ccSkillDamage(ccSkill*)
