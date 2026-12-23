@@ -3160,24 +3160,167 @@ void ccMenuCtrl::ChatMenu()
 }
 #endif
 
+// the tactic each row of the battle chat's order list sets
+static int btInChatAct[12] = { 0, 16, 17, 18, 15, 13, 14, 19, 7, 8, 9, 10 };
+
 /*
 ================
 ccMenuCtrl::ChatMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00529fa0 ChatMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::ChatMenuDisp()
 {
-    ccChar *cmnd;                            // v0
-    int mn;                                  // s1
-    // ccChar *cmnd;                            // v0 (listed again: an inner block's local of the same name)
-    int i;                                   // s3
-    int y;                                   // s2
-    char str[177];                           // sp+96
-    ccMenuList *ml;                          // s1
-    // TODO
+    ccChar *cmnd;
+    int mn;
+    int y;
+    char str[177];
+    ccMenuList *ml;
+    int i;
+    ml = &menuList[menu];
+    y = 0;
+    i = 0;
+    if ( kanjiAlpha <= 0 )
+    {
+        return;
+    }
+    switch ( exceptionDisp )
+    {
+    case 1:
+        menuKanji->Extract(
+            ccKanjiStrSeparate( chatMenuTag, ml->page + 1 ) );
+        switch ( ml->page )
+        {
+        case 0:
+            for ( i = 0; i < 2; i++ )
+            {
+                if ( reverseHead & ( 1 << i ) )
+                {
+                    SetSpriteColor( settingKanji[i], 0 );
+                }
+                else
+                {
+                    SetSpriteColor( settingKanji[i], 7 );
+                }
+                settingKanji[i]->SetAlpha( kanjiAlpha );
+                settingKanji[i]->SetPos( 53.0f, i * 20 + 112 );
+                settingKanji[i]->Disp(
+                    ccKanjiStrSeparate( chatMenuStr, i + 16 ), -1, 1.0f,
+                    1.0f );
+                settingKanjiSend[i] = 0;
+            }
+            break;
+        case 1:
+            for ( i = 1; i < 3; i++ )
+            {
+                cmnd = ccPartyManager.memberChar[i];
+                if ( cmnd )
+                {
+                    str[0] = 0;
+                    ccKanjiStrcat( str, cmnd->base->name, 16 );
+                    settingKanji[y]->Extract( str );
+                    if ( reverseHead & ( 1 << y ) )
+                    {
+                        SetSpriteColor( settingKanji[y], 0 );
+                    }
+                    else
+                    {
+                        SetSpriteColor( settingKanji[y], 7 );
+                    }
+                    settingKanji[y]->SetAlpha( kanjiAlpha );
+                    settingKanji[y]->SetClm( 16, 0, 0, 1 );
+                    settingKanji[y]->SetPos( 53.0f, y * 20 + 112 );
+                    settingKanji[y]->MakePacket( 0, 1 );
+                    y++;
+                }
+            }
+            break;
+        }
+        break;
+    case 2:
+        menuKanji->Extract( ccKanjiStrSeparate( chatMenuTag, ml->page ) );
+        switch ( ml->page )
+        {
+        case 0:
+            mn = 8;
+            if ( game->GetArea() != 2 ||
+                 ( game->GetArea() == 2 &&
+                   ( worldman->GetDungeonType() == 8 ||
+                     worldman->GetDungeonType() == 9 ) ) ||
+                 game->GetInBattle() ||
+                 !eventMng->CheckOperate( 14, 1 ) )
+            {
+                mn = 7;
+            }
+            for ( i = 0; i < mn; i++ )
+            {
+                if ( reverseHead & ( 1 << i ) )
+                {
+                    SetSpriteColor( settingKanji[y], 0 );
+                }
+                else
+                {
+                    SetSpriteColor( settingKanji[y], 7 );
+                }
+                settingKanji[y]->SetAlpha( kanjiAlpha );
+                settingKanji[y]->SetPos( 53.0f, y * 20 + 112 );
+                settingKanji[y]->Disp(
+                    ccKanjiStrSeparate( chatMenuStr, i ), -1, 1.0f, 1.0f );
+                settingKanjiSend[y] = 0;
+                y++;
+            }
+            break;
+        case 1:
+            for ( i = 8; i < 12; i++ )
+            {
+                if ( reverseHead & ( 1 << i ) )
+                {
+                    SetSpriteColor( settingKanji[y], 0 );
+                }
+                else if ( btInChatAct[i] == saveData->tactics )
+                {
+                    SetSpriteColor( settingKanji[y], 6 );
+                }
+                else
+                {
+                    SetSpriteColor( settingKanji[y], 7 );
+                }
+                settingKanji[y]->SetAlpha( kanjiAlpha );
+                settingKanji[y]->SetPos( 53.0f, y * 20 + 112 );
+                settingKanji[y]->Disp(
+                    ccKanjiStrSeparate( chatMenuStr, i ), -1, 1.0f, 1.0f );
+                settingKanjiSend[y] = 0;
+                y++;
+            }
+            break;
+        case 2:
+            for ( i = 1; i < 3; i++ )
+            {
+                cmnd = ccPartyManager.memberChar[i];
+                if ( cmnd )
+                {
+                    str[0] = 0;
+                    ccKanjiStrcat( str, cmnd->base->name, 16 );
+                    settingKanji[y]->Extract( str );
+                    if ( reverseHead & ( 1 << y ) )
+                    {
+                        SetSpriteColor( settingKanji[y], 0 );
+                    }
+                    else
+                    {
+                        SetSpriteColor( settingKanji[y], 7 );
+                    }
+                    settingKanji[y]->SetAlpha( kanjiAlpha );
+                    settingKanji[y]->SetClm( 16, 0, 0, 1 );
+                    settingKanji[y]->SetPos( 53.0f, y * 20 + 112 );
+                    settingKanji[y]->MakePacket( 0, 1 );
+                    y++;
+                }
+            }
+            break;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
