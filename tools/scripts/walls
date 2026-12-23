@@ -4,21 +4,37 @@
 # (unit, symbol, differing/total words, class, reason, note check) and prints it grouped by class, for planning
 # wall lanes. A written body whose #ifdef line gives no reason, or quotes a word count that is no longer true,
 # is listed at the end (`note`): park notes are evidence and go stale when headers move codegen.
+# walls -w [UNIT...]  also writes today's word count into each stale note (`N of M words` with those two letters is filled in
+#                     too) and prints the line: read its reason again, the count may have moved for a new cause.
+# diff's classes are kept in build/walls-cache/ by the object's bytes and the tools that judge it, so units that
+# didn't change cost nothing.
 source "$(dirname "$0")/common.sh"
+write=; [ "$1" = -w ] && { write=1; shift; }
 units=("$@")
 [ ${#units[@]} -gt 0 ] || mapfile -t units < <(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.CPP' --include='*.c' . | sed 's|^\./||' | sort)
-out=build/walls.tsv; : > "$out"
+out=build/walls.tsv
 JOBDIR=$(mktemp -d); trap 'rm -rf "$JOBDIR"' EXIT
-for u in "${units[@]}"; do
-  o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}
-  make -s tools "$o" >/dev/null 2>&1 || { printf '%s\t-\t-\tparked build fails\t\n' "$u" >> "$out"; continue; }
+CACHE=build/walls-cache; mkdir -p "$CACHE"
+half=$(( ($(nproc) + 1) / 2 ))   # lanes build beside this
+parked_of() { local o; o=$(obj_of "$1"); echo "${o/build\/obj\//build/parked/}"; }
+make -s tools || exit 2
+objs=(); for u in "${units[@]}"; do objs+=("$(parked_of "$u")"); done
+make -s -k -j"$half" "${objs[@]}" >/dev/null 2>&1
+STAMP=$(cat tools/scripts/{walls,diff,disasm,common.sh} tools/build/{fcheck,align} config/functions.tsv | md5sum | cut -c1-32)
+# one unit's rows: unit, symbol, words, class (- : not known yet), cache key, reason
+rows() {
+  local u=$1 o fc sz todo sym why w cls key
+  o=$(parked_of "$u")
+  make -s "$o" >/dev/null 2>&1 || { printf '%s\t-\t-\tparked build fails\t-\t\n' "$u"; return; }
+  key=$({ echo "$STAMP $u"; cat "$o"; } | md5sum | cut -c1-32)
+  [ -f "$CACHE/$key" ] && touch "$CACHE/$key"
   fc=$(tools/build/fcheck -u "$u" "$o")
   # each compiled function's size: a body still empty compiles to `jr ra; nop` (8 bytes)
   sz=$(sym_table "$o" | awk '$4 == "FUNC" { print $8 "\t" $3 }')
   # a body that still holds scaffold's `// TODO` is unwritten too, however much the members' own constructors
   # and destructors compile to
   todo=$(awk '/^#ifdef NON_MATCHING \/\/ /{ s = $5; sub(/:$/, "", s) } /^#endif/{ s = "" } s != "" && /^[ \t]*\/\/ TODO[ \t]*$/{ print s }' "src/$u")
-  # one line per parked function, classed below; the reason goes last, as it is free text
+  # one line per parked function; the reason goes last, as it is free text
   grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | while read -r _ _ _ _ sym why; do
     sym=${sym%:}
     w=$(awk -v s="$sym" '$2 == s { if ($1 == "MATCH") print "exact"; else { for (i = 3; i <= NF; i++) if ($(i+1) == "of") { print $i "/" $(i+2); break } } }' <<< "$fc")
@@ -26,27 +42,45 @@ for u in "${units[@]}"; do
     if grep -qxF "$sym" <<< "$todo"; then cls="unwritten (empty body)"
     elif [ "$w" = exact ]; then cls="byte-exact"
     elif [ "$(awk -F'\t' -v s="$sym" '$1 == s { print $2; exit }' <<< "$sz")" = 8 ]; then
-      cls="unwritten (empty body)"; fi
-    printf '%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "${w:-$([ "${cls#unwritten}" = "$cls" ] && echo "not compiled" || echo -)}" "${cls:--}" "$why"
-  done >> "$JOBDIR/jobs"
-done
+      cls="unwritten (empty body)"
+    elif [ -f "$CACHE/$key" ]; then cls=$(awk -F'\t' -v s="$sym" '$1 == s { print $2; exit }' "$CACHE/$key"); fi
+    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "${w:-$([ "${cls#unwritten}" = "$cls" ] && echo "not compiled" || echo -)}" "${cls:--}" "$key" "$why"
+  done
+}
+export -f rows obj_of sym_table parked_of; export JOBDIR CACHE STAMP ROOT
+i=0; for u in "${units[@]}"; do printf '%06d %s\n' $((i++)) "$u"; done |
+  xargs -P "$half" -L1 bash -c 'rows "$2" > "$JOBDIR/u$1"' _
+cat "$JOBDIR"/u[0-9]* > "$JOBDIR/jobs"
 # diff's class for the written ones, which is where the time goes: side by side, on half the CPUs (lanes build
 # beside this), each result to its own file so the order stays the source's
 one() {
-  local u sym w cls why note=ok
-  IFS=$'\t' read -r u sym w cls why < <(sed -n "$1p" "$JOBDIR/jobs")
+  local u sym w cls key why note=ok
+  IFS=$'\t' read -r u sym w cls key why < <(sed -n "$1p" "$JOBDIR/jobs")
   if [ "$cls" = - ]; then
-    cls=$(STALL_OFF=1 tools/scripts/diff -n -c 0 "$u" "$sym" 2>/dev/null | sed -n 's/^class: //p' | sed 's/ (.*//'); fi
+    cls=$(STALL_OFF=1 tools/scripts/diff -n -c 0 "$u" "$sym" 2>/dev/null | sed -n 's/^class: //p' | sed 's/ (.*//')
+    [ -z "$cls" ] || printf '%s\t%s\n' "$sym" "$cls" > "$JOBDIR/c$1.$key"; fi
   # the note: a written body needs a reason; a word count it quotes ("N words", "N of M words") must be today's
   if [ "$w" = "not compiled" ]; then note="wrong signature: symbol not produced"
   elif [[ $cls != unwritten* && $cls != byte-exact ]]; then
     if [ -z "$why" ]; then note="no reason"
-    elif [[ $why =~ ([0-9]+)(\ of\ [0-9]+)?\ words ]] && [ "${BASH_REMATCH[1]}" != "${w%/*}" ]; then note="stale: says ${BASH_REMATCH[1]}"; fi
+    elif [[ $why =~ ([0-9]+|N)(\ of\ ([0-9]+|M))?\ words ]] && [ "${BASH_REMATCH[1]}" != "${w%/*}" ]; then note="stale: says ${BASH_REMATCH[1]}"; fi
   fi
   printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "$w" "${cls:-?}" "$why" "$note" > "$JOBDIR/$(printf %06d "$1")"
 }
 export -f one; export JOBDIR
-[ -s "$JOBDIR/jobs" ] && seq "$(grep -c '' "$JOBDIR/jobs")" | xargs -P $(( ($(nproc) + 1) / 2 )) -I{} bash -c 'one {}' && cat "$JOBDIR"/[0-9]* >> "$out"
+[ -s "$JOBDIR/jobs" ] && seq "$(grep -c '' "$JOBDIR/jobs")" | xargs -P "$half" -I{} bash -c 'one {}'
+# written whole at the end: a reader beside this run never sees half a table
+cat "$JOBDIR"/[0-9]* > "$out.new" 2>/dev/null; mv "$out.new" "$out"
+for f in "$JOBDIR"/c*.*; do [ -e "$f" ] && cat "$f" >> "$CACHE/${f##*.}"; done
+find "$CACHE" -type f -mtime +14 -delete
+if [ -n "$write" ]; then
+  awk -F'\t' '$6 ~ /^stale/ { print $1 "\t" $2 "\t" $3 }' "$out" | while IFS=$'\t' read -r u sym w; do
+    S=$sym N=${w%/*} M=${w#*/} perl -i -pe '
+      if ( m{^#ifdef NON_MATCHING // [0-9a-f]+ \Q$ENV{S}\E(?![A-Za-z0-9_])} )
+      { s{(?:\d+|N)( of )(?:\d+|M)( words)}{$ENV{N}$1$ENV{M}$2} or s{(?:\d+|N)( words)}{$ENV{N}$1}; print STDERR "  note written: $_" }' "src/$u"
+  done
+  tools/scripts/walls "$@"; exit
+fi
 awk -F'\t' '{ c[$4] = c[$4] sprintf("  %-28s %-48s %-9s %s\n", $1, $2, $3, substr($5, 1, 70)); n[$4]++ }
   END { for (k in c) { printf "%s  (%d)\n%s", k, n[k], c[k] } }' "$out"
 echo "walls: $(grep -c . "$out") parked functions ($out)"

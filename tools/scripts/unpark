@@ -49,7 +49,7 @@ keep_if_default_matches() {
     if [ -z "$drop" ]; then
       echo "$u: not moved (unparking them breaks $(echo $bad)): $todo"; todo=; break
     fi
-    echo "$u: stays parked (matches only beside the other parked bodies): $(echo $drop)"
+    echo "$u: stays parked (differs from retail in the default build): $(echo $drop)"
     todo=$(comm -23 <(tr ' ' '\n' <<<"$todo" | sort) <(echo "$drop") | xargs)
   done
   if [ -n "$todo" ]; then

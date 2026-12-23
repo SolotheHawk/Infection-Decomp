@@ -87,6 +87,9 @@ merge)
   fi
   echo "== build and check in the lane"
   (cd "$S" && make -s -j"$(nproc)" all) || die "lane build failed"
+  # word counts in park notes that main's changes (or the lane's) moved
+  (cd "$S" && tools/scripts/walls -w 2>&1 | grep 'note written'
+   git diff --quiet || { git add -u src && git commit -qm "park notes: today's word counts"; })
   (cd "$S" && tools/scripts/check) | tee "$S/build/check.txt" | tail -25
   [ "${PIPESTATUS[0]}" = 0 ] || die "check failed in the lane: $S/build/check.txt; the gate lists the failing functions (cd $S && tools/scripts/gate)"
   # check lists these without failing; a merge needs them clear

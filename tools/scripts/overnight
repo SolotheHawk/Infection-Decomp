@@ -13,7 +13,7 @@
 # count changed since (the source was edited) or its search failed. The hours are shared among the walls left.
 # Results: build/permute/overnight.tsv (unit, symbol, words differing, base score, best score found, state).
 # A lower best score is a lead to translate into real source; 0 is a candidate, not a match. Each search's
-# output stays in build/permute/SYMBOL/ (output-<score>-<n>/diff.txt). Ctrl-C stops; the results so far remain.
+# output stays in build/permute/SYMBOL/ (output-<score>-<n>/diff.txt; the 40 best). Ctrl-C stops; the results so far remain.
 source "$(dirname "$0")/common.sh"
 prep_only=0 fresh=0 review=0
 while [ "${1:0:1}" = - ]; do
@@ -103,6 +103,8 @@ for q in "${queue[@]}"; do
   elif [ "$best" = 0 ]; then state="candidate"
   elif [ -n "$best" ] && [ "$best" -lt "$base" ]; then state="improved"
   else state="nothing"; fi
+  # the 40 best outputs are kept: a long search leaves thousands, half a gigabyte for one function
+  ls -d "$d"/output-* 2>/dev/null | sed -E 's/.*output-([0-9]+)-([0-9]+)$/\1 \2 &/' | sort -n -k1,1 -k2,2 | tail -n +41 | cut -d' ' -f3 | xargs -r rm -rf
   printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "$words" "${base:--}" "${best:--}" "$state" >>"$out"
   echo "      $state (base ${base:--}, best ${best:--}, exit $rc)"
 done

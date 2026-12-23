@@ -6,8 +6,15 @@
 source "$(dirname "$0")/common.sh"
 fail=0
 make -s tools || exit 2
+# the parts that don't depend on each other run side by side, each into its own file. Everything they compile is
+# built first, so none of them builds an object another is reading
+make -s -j"$(nproc)" all || { echo "build failed"; exit 1; }
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+rm -f build/walls.tsv; tools/scripts/walls > "$T/walls" 2>&1 & wp=$!
+tools/scripts/headertest > "$T/headertest" 2>&1 & hp=$!
+tools/scripts/census > "$T/census" 2>&1 & cp=$!
 
-ht=$(tools/scripts/headertest 2>&1)
+wait $hp; ht=$(cat "$T/headertest")
 echo "$ht" | grep -E '^(compile|declarations|layouts):' | sed 's/ (.*//'
 echo "$ht" | grep -q '^compile: exit 0' || fail=1
 # every declaration and layout, and at least one: "0 of 0" is a check that compared nothing
@@ -25,29 +32,23 @@ echo "rules: $nm [match] findings, $na advisory"
 echo "$r" | awk -F'\t' '$3=="match" { print "  " $1 "  " $2 "  " $4 "  " $5 }'
 
 # locals against retail's debug info: an invented one blocks the match, a missing one is listed
-cs=$(tools/scripts/census 2>&1)
+wait $cp; cs=$(cat "$T/census")
 echo "$cs" | tail -1
 echo "$cs" | grep '  not in retail:' | sed 's/^/  /'
 echo "  ($(echo "$cs" | grep -c '  retail only:') functions miss a local retail records: advisory, tools/scripts/census)"
 
+wait "$wp" || fail=1
 # parked functions that compile byte-exact now (not MATCH-PENDING-marked): candidates for `unpark -a`
-cand=""
-for u in $(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.CPP' --include='*.c' . | sed 's|^\./||' | sort); do
-  o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}
-  make -s "$o" >/dev/null 2>&1 || { pfail="$pfail $u"; continue; }
-  parked=$(grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | grep -vE 'MATCH-PENDING|matches only beside the parked bodies' |
-           grep -oE '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' | awk '{print $NF}' | sort)
-  hit=$(comm -12 <(echo "$parked") <(tools/build/fcheck -u "$u" "$o" | awk '/^MATCH/{print $2}' | sort))
-  [ -n "$hit" ] && cand="$cand  $u: $(echo $hit)"$'\n'
-done
-echo "parked but exact: $(printf '%s' "$cand" | grep -c .) units (unpark -a, after reading them)"
+pfail=$(awk -F'\t' '$4 == "parked build fails" { printf " %s", $1 }' build/walls.tsv)
+cand=$(awk -F'\t' '$3 == "exact" && $5 !~ /MATCH-PENDING|matches only beside the parked bodies/ { c[$1] = c[$1] " " $2 }
+  END { for (u in c) print "  " u ":" c[u] }' build/walls.tsv | sort)
+echo "parked but exact: $(grep -c . <<< "$cand") units (unpark -a, after reading them)"
 [ -z "$pfail" ] || echo "parked bodies that don't compile (match -n UNIT):$pfail"
-printf '%s' "$cand"
+[ -z "$cand" ] || echo "$cand"
 
 # park notes: a written wall needs a reason, and a word count it quotes must still be true
-tools/scripts/walls >/dev/null 2>&1
 nn=$(awk -F'\t' '$6 != "ok"' build/walls.tsv | grep -c .)
-echo "park notes: $nn missing or stale (tools/scripts/walls)"
+echo "park notes: $nn missing or stale (walls; `walls -w` writes the counts)"
 awk -F'\t' '$6 != "ok" { print "  " $1 "  " $2 "  " $6 }' build/walls.tsv
 
 # the units compiled with the runtime helpers' registers recorded: every row must still show it

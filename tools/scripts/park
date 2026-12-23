@@ -1,0 +1,32 @@
+#!/bin/bash
+# park UNIT SYMBOL NOTE [LINE]     put a written function back into a NON_MATCHING block, with its note (the reverse of unpark)
+# e.g. park source/audio.cpp Init__13Audio_controlFv "OPEN: N of M words, register/schedule: the loop counter"
+# `N of M words`, those two letters, is filled in with today's count. The function is found by its name; when the unit
+# defines several of that name, LINE is the line its definition starts on.
+source "$(dirname "$0")/common.sh"
+u=${1:?usage: park UNIT SYMBOL NOTE [LINE]}; s=${2:?usage: park UNIT SYMBOL NOTE [LINE]}
+note=${3:?usage: park UNIT SYMBOL NOTE [LINE]}; line=${4:-0}
+[ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
+case $note in "OPEN: "*|"MATCH-PENDING: "*) ;; *) echo "park: a note starts with OPEN: or MATCH-PENDING:"; exit 2 ;; esac
+row=$(awk -F'\t' -v s="$s" -v u="$u" '$7==s && ($4==u || $4=="?" || $4 ~ /\.h$/) { print $2 "\t" $6; exit }' "$FT")
+[ -n "$row" ] || { echo "park: $s not in config/functions.tsv for $u"; exit 2; }
+grep -qE "^#ifdef NON_MATCHING // [0-9a-f]+ $s( |:|$)" "src/$u" && { echo "park: $s is already parked (put changes its note)"; exit 2; }
+ADDR=${row%%$'\t'*} NAME=${row#*$'\t'} SYM=$s NOTE=$note LINE=$line perl -e '
+    my $file = $ARGV[0]; open my $f, "<", $file or die "$file: $!\n"; my @l = <$f>; close $f;
+    my ( $name ) = $ENV{NAME} =~ /(~?\w+)$/; my ( $cls ) = $ENV{SYM} =~ /__(\d+\w+?)F/; my ( @at, $in );
+    $cls = $cls && $cls =~ /^(\d+)(.*)/ ? substr( $2, 0, $1 ) : "";
+    $name = $cls if $ENV{SYM} =~ /^__ct__/; $name = "~$cls" if $ENV{SYM} =~ /^__dt__/;
+    my $want = $cls ne "" ? qr/\b\Q$cls\E::\Q$name\E\s*\(/ : qr/(?<![:\w])\Q$name\E\s*\(/;
+    for my $i ( 0 .. $#l )
+    {
+        $in = 1 if $l[$i] =~ /^#ifdef NON_MATCHING/; $in = 0 if $l[$i] =~ /^#endif/;
+        next if $in || $l[$i] !~ /^[A-Za-z_]/ || $l[$i] !~ $want || $l[$i] =~ /;\s*$/;
+        push @at, $i if !$ENV{LINE} || $ENV{LINE} == $i + 1;
+    }
+    die "park: $ENV{SYM}: no definition found in $file\n" if !@at;
+    die "park: $ENV{SYM}: several definitions, give the line: " . join( " ", map { $_ + 1 } @at ) . "\n" if @at > 1;
+    my $e = $at[0]; $e++ while $e < @l && $l[$e] !~ /^}\s*$/;
+    die "park: no closing brace\n" if $e == @l;
+    splice @l, $e + 1, 0, "#endif\n"; splice @l, $at[0], 0, "#ifdef NON_MATCHING // $ENV{ADDR} $ENV{SYM} $ENV{NOTE}\n";
+    open $f, ">", $file or die; print $f @l; close $f;' "src/$u" || exit 2
+tools/scripts/walls -w "$u" | grep -F "$s"

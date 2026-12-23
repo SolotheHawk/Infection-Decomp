@@ -17,6 +17,9 @@
 #   uninit -l UNIT SYMBOL      list the constants, their values and what the byte holds in an unpatched build
 # Options: -w writes a set that matches into the unit's table, config/uninit/<unit>.tsv (the patched compiler's
 # input, tools/src/mwpatch.c), replacing the function's row; -j N runs N compiles at once (default: half the CPUs).
+# The search compiles a slim copy of the unit where it can: the other functions' bodies blanked (all, or only the long
+# ones, which are never inlined), kept only if SYMBOL compiles to the same words as in the whole unit. The set found is
+# always judged, and written, from the whole unit.
 # Needs gdb with hardware breakpoints. Work files: build/uninit/SYMBOL/.
 import concurrent.futures, difflib, itertools, os, re, shutil, struct, subprocess, sys, threading
 
@@ -86,6 +89,26 @@ def write_row(unit, sym, flagged):
     print('  written: %s' % path)
 
 
+def slim(text, keep, longer):
+    """the source without the bodies of out-of-line member functions over `longer` lines (lines stay, blank);
+    KEEP, a function's name as the source spells it, stays"""
+    lines, out, i = text.split('\n'), [], 0
+    while i < len(lines):
+        line = lines[i]
+        if re.match(r'[A-Za-z_][^=;]*\w::~?\w+\(', line) and not line.rstrip().endswith(';') and keep not in line \
+                and not line.startswith(('static', 'inline', 'template')):
+            j = i
+            while j < len(lines) and lines[j].rstrip() != '}':
+                j += 1
+            if '{' in lines[i:j] and j - i > longer:
+                out += [l if l.startswith('#') else '' for l in lines[i:j + 1]]
+                i = j + 1
+                continue
+        out.append(line)
+        i += 1
+    return '\n'.join(out)
+
+
 def main(argv):
     listing = write = False
     jobs = max(1, (os.cpu_count() or 4) // 2)
@@ -147,7 +170,9 @@ def main(argv):
 
     mask = ['-m', helper_regs] if helper_regs else []
 
-    def build_set(state):
+    source = [None]             # the slim copy the search compiles, once one is proven
+
+    def build_set(state, whole=False):
         """the same with the patched compiler, its table holding this set alone: about four times as fast"""
         obj, _, _ = files()
         base = os.path.dirname(obj)
@@ -164,6 +189,8 @@ def main(argv):
         ours = list(command)
         ours[1] = base + '/cc.exe'
         ours[ours.index('-o') + 1] = obj
+        if source[0] and not whole:
+            ours[ours.index('-o') - 1] = source[0]
         p = subprocess.run(ours, env=dict(os.environ, MWCIncludes='include'), stdin=subprocess.DEVNULL,
                            capture_output=True, text=True)
         if not os.path.exists(obj):
@@ -230,7 +257,7 @@ def main(argv):
         return score()
 
     def report(state):
-        build_set(state)
+        build_set(state, whole=True)
         flagged = ','.join(str(n) for n, i in enumerate(ids) if state[i]) or '-'
         result = fcheck()[0]
         print('  flagged %s: %s' % (flagged, result))
@@ -266,6 +293,38 @@ def main(argv):
             trial[i] ^= 1
         return trial
 
+    def pick_source():
+        """the slimmest copy that compiles SYMBOL as the whole unit does, with no constant flagged and with all"""
+        probes = [state_of(set()), state_of(set(range(len(ids))))]
+        want = []
+        for state in probes:
+            build_set(state)
+            want.append(fcheck('-v'))
+        row = [l.split('\t') for l in open('config/functions.tsv') if l.rstrip('\n').split('\t')[6:7] == [sym]]
+        name = row[0][5].split('::')[-1] if row else ''
+        cls = re.match(r'__([cd]t)__(\d+)(\w+)', sym)
+        if cls:                         # a constructor or destructor: named after its class
+            name = ('~' if cls.group(1) == 'dt' else '') + cls.group(3)[:int(cls.group(2))]
+        if not name:
+            return
+        text = open('build/parked/src/' + unit, encoding='latin-1').read()
+        for longer in (0, 12, 40):
+            path = '%s/slim%d.cpp' % (work, longer)
+            with open(path, 'w', encoding='latin-1') as f:
+                f.write(slim(text, '::' + name + '(', longer))
+            source[0] = path
+            try:
+                same = True
+                for state, whole in zip(probes, want):
+                    build_set(state)
+                    same = same and fcheck('-v') == whole
+            except SystemExit:          # a body something else needs
+                same = False
+            if same:
+                return
+        source[0] = None
+
+    pick_source()
     best = None
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         for start in (state_of(set()), {i: int(held != 0) for i, _, held in consts}):
@@ -287,7 +346,12 @@ def main(argv):
                 best = (value, state)
             if not value:
                 break
-    return report(best[1])
+    status = report(best[1])
+    # the threads' compilers and objects: a few MB each
+    for d in os.listdir(work):
+        if d.isdigit():
+            shutil.rmtree(os.path.join(work, d))
+    return status
 
 
 if __name__ == 'uninit_gdb':

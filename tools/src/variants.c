@@ -11,8 +11,8 @@
  *      >>>>
  *
  * The old text must occur exactly once in SYMBOL's parked block (#ifdef NON_MATCHING // ADDR SYMBOL ... #endif) or,
- * if it isn't there, exactly once in the unit. `<<<< include/source/x.h` replaces in that header instead: its copy
- * goes to OUTDIR/NAME/include/, which the script puts before include/ on the search path. A replacement sees the
+ * if it isn't there, exactly once in the unit. `<<<< include/source/x.h` replaces in that header instead (up to 8
+ * of them in one variant): its copy goes to OUTDIR/NAME/include/, which the script puts before include/ on the search path. A replacement sees the
  * ones before it. Text matches exactly, indentation included.
  *
  * Writes OUTDIR/NAME.cpp and prints each NAME. Exit 2 with a message naming the variant when a text isn't found.
@@ -24,6 +24,7 @@
 #include <sys/stat.h>
 
 #define MAX_VARIANTS 24
+#define MAX_HEADERS 8     /* changed by one variant */
 
 static void Die( const char *name, const char *msg, const char *arg )
 {
@@ -139,9 +140,9 @@ static char *Part( char **p, const char *mark, const char *name )
 
 int main( int argc, char **argv )
 {
-    char *spec, *unit, *p, *text = NULL, *header = NULL;
-    char name[64] = "", hpath[512] = "", path[1024];
-    int count = 0;
+    char *spec, *unit, *p, *text = NULL, *header[MAX_HEADERS];
+    char name[64] = "", hpath[MAX_HEADERS][512], path[1024];
+    int count = 0, headers = 0, h;
 
     if ( argc != 5 )
     {
@@ -160,10 +161,10 @@ int main( int argc, char **argv )
             {
                 snprintf( path, sizeof path, "%s/%s.cpp", argv[4], name );
                 Spill( path, text );
-                if ( header )
+                for ( h = 0; h < headers; h++ )
                 {
-                    snprintf( path, sizeof path, "%s/%s/%s", argv[4], name, hpath );
-                    Spill( path, header );
+                    snprintf( path, sizeof path, "%s/%s/%s", argv[4], name, hpath[h] );
+                    Spill( path, header[h] );
                 }
                 printf( "%s\n", name );
             }
@@ -180,8 +181,7 @@ int main( int argc, char **argv )
                 Die( NULL, "a variant's name is letters, digits, _ . or -", NULL );
             }
             text = strdup( unit );
-            header = NULL;
-            hpath[0] = 0;
+            headers = 0;
         }
         else if ( !strncmp( p, "<<<<", 4 ) )
         {
@@ -203,13 +203,23 @@ int main( int argc, char **argv )
             }
             if ( file[0] )
             {
-                if ( strncmp( file, "include/", 8 ) || strstr( file, ".." ) || ( hpath[0] && strcmp( hpath, file ) ) )
+                if ( strncmp( file, "include/", 8 ) || strstr( file, ".." ) )
                 {
-                    Die( name, "one header under include/ per variant, not ", file );
+                    Die( name, "a header is a path under include/, not ", file );
                 }
-                strcpy( hpath, file );
-                header = header ? header : Slurp( file );
-                buf = &header;
+                for ( h = 0; h < headers && strcmp( hpath[h], file ); h++ )
+                {
+                }
+                if ( h == MAX_HEADERS )
+                {
+                    Die( name, "more than 8 headers in one variant", NULL );
+                }
+                if ( h == headers )
+                {
+                    strcpy( hpath[h], file );
+                    header[headers++] = Slurp( file );
+                }
+                buf = &header[h];
             }
             else if ( Block( text, argv[2], &lo, &hi ) )
             {
