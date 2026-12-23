@@ -1,3 +1,4 @@
 # source/dungeon.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
 # symbol	constants, numbered as `uninit` numbers them
 SetRoom__7DUNGEONFii	19,34,36,61,69,78
+__ct__7DUNGEONFi	9,11,12,13,14

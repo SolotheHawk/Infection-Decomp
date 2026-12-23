@@ -749,7 +749,6 @@ static inline void ccSetFogBGColor( unsigned int fog )
 DUNGEON::DUNGEON
 ================
 */
-#ifdef NON_MATCHING // 005b7c00 __ct__7DUNGEONFi OPEN: 24 of 2146 words, register/schedule: retail loads worldman before the float constants at ccView::SetFrame, and ccSys before the background colour is masked
 DUNGEON::DUNGEON( int c )
 {
     int i;
@@ -964,7 +963,7 @@ DUNGEON::DUNGEON( int c )
             memcpy( &roomdata[i], &edit->roomname[i], sizeof( ROOMDATA ) );
         }
     }
-    float color[4] = { 0.7f, 0.7f, 0.7f, 0.7f };
+    float color[4] = { 0.7f, 0.7f, 0.7f, 0.0f };
     float rot[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
     ccTexChunk *texc;
 
@@ -1094,7 +1093,6 @@ DUNGEON::DUNGEON( int c )
         objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
     }
 }
-#endif
 
 /*
 ================
