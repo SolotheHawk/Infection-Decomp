@@ -11352,28 +11352,26 @@ void ccMenuCtrl::EquipmentMenu()
 ccMenuCtrl::EquipmentMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00538130 EquipmentMenuDisp__10ccMenuCtrlFv MATCH-PENDING: R17, the value given to ca, which the debug info records and nothing reads, is a guess
 void ccMenuCtrl::EquipmentMenuDisp()
 {
-    ccMenuList *ml;                          // s1
-    char str[177];                           // sp+208
-    int eid[40];                             // sp+400
-    ccCondition con;                         // sp+560
-    ccCharParamElement real;                 // sp+608
-    short sklist[20][2];                     // sp+640
-    int n1;                                  // v0
-    int n0;                                  // sp+160
-    int x;                                   // s2
-    int y;                                   // s3
-    int my;                                  // s5
-    int id;                                  // fp
-    ccSpcChar *spc;                          // v0
-    ccSpcParam *b;                           // v0
-    int elv;                                 // s6
-    int caw;                                 // s2
-    int ca;                                  // v0
-    ccItemList *il;                          // v0
-
+    ccMenuList *ml;
+    char str[177];
+    int eid[40];
+    ccCondition con;
+    ccCharParamElement real;
+    short sklist[20][2];
+    int n1;
+    int n0;
+    int x;
+    int y;
+    int my;
+    int id;
+    ccSpcChar *spc;
+    ccSpcParam *b;
+    int elv;
+    int caw;
+    int ca;
+    ccItemList *il;
     ml = &menuList[menu];
     il = saveData->GetItemList( equipSpcNum );
     elv = 0;
@@ -11406,8 +11404,16 @@ void ccMenuCtrl::EquipmentMenuDisp()
         elv = 1;
         break;
     }
-    // the debug info records ca and nothing reads it
-    ca = ml->page == 0 ? 0 : ( caw = ml->page + 5 );
+    // EquipmentMenu's choice of the category, its value in ca not read here:
+    // the empty branch of the first arm is in retail
+    if ( ml->page == 0 )
+    {
+        ca = caw;
+    }
+    else
+    {
+        caw = ml->page + 5;
+    }
     id = saveData->GetEquipmentNum( equipSpcNum, caw );
     my = 0;
     for ( int i = 0; i < 40; i++ )
@@ -11560,7 +11566,6 @@ void ccMenuCtrl::EquipmentMenuDisp()
     menuWindow->SetPos( 488.0f, 224.0f );
     menuWindow->DispButton( 12 );
 }
-#endif
 
 /*
 ================
