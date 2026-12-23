@@ -3782,36 +3782,12 @@ static inline void ccAddObjMaterials( ccAnm *anm, ccObj *obj )
     }
 }
 
-// invented name: gives a skinned model the objects its bones follow, those the animation has
-static inline void ccSetModelObjTbl( ccModel *model )
-{
-    ccModelChunk *chunk = (ccModelChunk *)model->index->chunk;
-    int i;
-
-    model->dupFlag |= 0x40;
-    model->objNum = chunk->objIndexNum;
-    model->objTbl = (ccCoord **)ccMalloc( model->objNum * sizeof( ccCoord * ) );
-    for ( i = 0; i < model->objNum; i++ )
-    {
-        ccAnmIndex *anmIndex = chunk->objIndexTbl[i]->anmIndex;
-
-        if ( anmIndex )
-        {
-            model->objTbl[i] = (ccCoord *)anmIndex->subst;
-        }
-        else
-        {
-            model->objTbl[i] = 0;
-        }
-    }
-}
-
 /*
 ================
 ccAnm::SetAnm
 ================
 */
-#ifdef NON_MATCHING // 00150f50 SetAnm__5ccAnmFP10ccAnmChunkUi OPEN: 94 of 836 words, register: assignment only, no call or branch differs
+#ifdef NON_MATCHING // 00150f50 SetAnm__5ccAnmFP10ccAnmChunkUi OPEN: 86 of 836 words, register: assignment only, no call or branch differs; retail also keeps a record of j in s0
 void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int )
 {
     static ccModel *modelTbl[64];
@@ -3988,7 +3964,22 @@ void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int )
     }
     for ( modelTblP1 = modelTbl; modelTblP1 < modelTblP0; modelTblP1++ )
     {
-        ccSetModelObjTbl( *modelTblP1 );
+        model = *modelTblP1;
+        modelChunk = (ccModelChunk *)model->index->chunk;
+        model->dupFlag |= 0x40;
+        model->objNum = modelChunk->objIndexNum;
+        model->objTbl = (ccCoord **)ccMalloc( model->objNum * sizeof( ccCoord * ) );
+        for ( i = 0; i < model->objNum; i++ )
+        {
+            if ( modelChunk->objIndexTbl[i]->anmIndex )
+            {
+                model->objTbl[i] = (ccCoord *)modelChunk->objIndexTbl[i]->anmIndex->subst;
+            }
+            else
+            {
+                model->objTbl[i] = 0;
+            }
+        }
     }
     for ( i = 0; i < l_indexNum; i++ )
     {
