@@ -377,9 +377,12 @@ void FIREFLY::Move()
             if ( fieldrand( 100 ) > 40 )
             {
                 sceVu0Normalize( vec, vec );
-                vec[0] += (int)fieldrand( 100 ) / 100.0f - 0.5f;
-                vec[1] += (int)fieldrand( 100 ) / 100.0f - 0.5f;
-                vec[2] += (int)fieldrand( 100 ) / 100.0f - 0.5f;
+                r = fieldrand( 100 );
+                vec[0] += r / 100.0f - 0.5f;
+                r = fieldrand( 100 );
+                vec[1] += r / 100.0f - 0.5f;
+                r = fieldrand( 100 );
+                vec[2] += r / 100.0f - 0.5f;
                 if ( worldman->GetFieldType() == 9 )
                 {
                     spark[i]->Init( ccs, "EFF_sfzfir1", pos, vec );
@@ -396,7 +399,8 @@ void FIREFLY::Move()
             {
                 for ( j = 0; j < 3; j++ )
                 {
-                    vec[j] = (int)fieldrand( 200 ) / 100.0f - 1.0f;
+                    r = fieldrand( 200 );
+                    vec[j] = r / 100.0f - 1.0f;
                 }
                 if ( worldman->GetFieldType() == 9 )
                 {
@@ -696,7 +700,6 @@ FIREFLY2::FIREFLY2()
 FIREFLY2::~FIREFLY2
 ================
 */
-#ifdef NON_MATCHING // 005b4610 __dt__8FIREFLY2Fv
 FIREFLY2::~FIREFLY2()
 {
     int i;
@@ -707,7 +710,6 @@ FIREFLY2::~FIREFLY2()
         delete spark[i];
     }
 }
-#endif
 
 /*
 ================
@@ -721,13 +723,17 @@ void FIREFLY2::SetBasePosition( float *b )
     sceVu0CopyVector( base, b );
     if ( type == 0 )
     {
-        pos[0][0] = (int)fieldrand( 500 ) - 250;
-        pos[0][1] = (int)fieldrand( 500 ) - 250;
+        r = fieldrand( 500 );
+        pos[0][0] = r - 250;
+        r = fieldrand( 500 );
+        pos[0][1] = r - 250;
     }
     else
     {
-        pos[0][0] = (int)fieldrand( 3000 ) - 1500;
-        pos[0][1] = (int)fieldrand( 3000 ) - 1500;
+        r = fieldrand( 3000 );
+        pos[0][0] = r - 1500;
+        r = fieldrand( 3000 );
+        pos[0][1] = r - 1500;
     }
     sceVu0AddVector( pos[0], pos[0], base );
     pos[0][2] = fieldrand( 100 );
@@ -753,8 +759,10 @@ void FIREFLY2::SetBasePosition2( float *b )
     sceVu0CopyVector( base, b );
     if ( type == 0 )
     {
-        pos[0][0] = (int)fieldrand( 500 ) - 250;
-        pos[0][1] = (int)fieldrand( 500 ) - 250;
+        r = fieldrand( 500 );
+        pos[0][0] = r - 250;
+        r = fieldrand( 500 );
+        pos[0][1] = r - 250;
     }
     else
     {
@@ -767,9 +775,12 @@ void FIREFLY2::SetBasePosition2( float *b )
         {
             cameraGetRot( camDirc, 1 );
         }
-        pos[0][0] = (int)fieldrand( 3000 ) - 1500;
-        pos[0][1] = (int)fieldrand( 3000 ) - 1500;
-        pos[0][2] = (int)fieldrand( 300 );
+        r = fieldrand( 3000 );
+        pos[0][0] = r - 1500;
+        r = fieldrand( 3000 );
+        pos[0][1] = r - 1500;
+        r = fieldrand( 300 );
+        pos[0][2] = r;
         camDirc[0] = 0.0f;
         camDirc[1] = 0.0f;
         sceVu0UnitMatrix( m );
@@ -887,9 +898,12 @@ void FIREFLY2::Move()
             t = 0.0f;
             sceVu0CopyVector( lp, plw.pw->pos );
             SetBasePosition2( lp );
-            vec[0] = (int)( fieldrand( 2000 ) - 1000 ) / 1000.0f;
-            vec[1] = (int)( fieldrand( 2000 ) - 1000 ) / 1000.0f;
-            vec[2] = (int)( fieldrand( 2000 ) - 1000 ) / 1000.0f;
+            r = fieldrand( 2000 ) - 1000;
+            vec[0] = r / 1000.0f;
+            r = fieldrand( 2000 ) - 1000;
+            vec[1] = r / 1000.0f;
+            r = fieldrand( 2000 ) - 1000;
+            vec[2] = r / 1000.0f;
         }
         break;
     }
@@ -949,20 +963,24 @@ void FIREFLY2::Move()
             spark[i] = new FIREFLY2;
             if ( fieldrand( 100 ) > 60 )
             {
-                x = (int)fieldrand( 100 ) / 100.0f - 0.5f;
+                r = fieldrand( 100 );
+                x = r / 100.0f - 0.5f;
                 iVec[0] = -1.0f * vec[0];
                 iVec[1] = -1.0f * vec[1];
                 iVec[2] = -1.0f * vec[2];
                 iVec[0] += x;
-                iVec[1] += (int)fieldrand( 100 ) / 100.0f - 0.5f;
-                iVec[2] += (int)fieldrand( 100 ) / 100.0f - 0.5f;
+                r = fieldrand( 100 );
+                iVec[1] += r / 100.0f - 0.5f;
+                r = fieldrand( 100 );
+                iVec[2] += r / 100.0f - 0.5f;
                 spark[i]->Init( ccs, effname, pos[0], iVec );
             }
             else
             {
                 for ( j = 0; j < 3; j++ )
                 {
-                    iVec[j] = (int)fieldrand( 200 ) / 100.0f - 1.0f;
+                    r = fieldrand( 200 );
+                    iVec[j] = r / 100.0f - 1.0f;
                 }
                 spark[i]->Init( ccs, effname, pos[0], iVec,
                                 fieldrand( 5 ) + 5 );
@@ -1004,9 +1022,12 @@ void FIREFLY2::Move()
             else
             {
                 cnt = fieldrand( 60 ) + 60;
-                vec[0] = (int)( fieldrand( 2000 ) - 1000 ) / 1000.0f;
-                vec[1] = (int)( fieldrand( 2000 ) - 1000 ) / 1000.0f;
-                vec[2] = (int)( fieldrand( 2000 ) - 1000 ) / 1000.0f;
+                r = fieldrand( 2000 ) - 1000;
+                vec[0] = r / 1000.0f;
+                r = fieldrand( 2000 ) - 1000;
+                vec[1] = r / 1000.0f;
+                r = fieldrand( 2000 ) - 1000;
+                vec[2] = r / 1000.0f;
             }
         }
         if ( life == 0 )
