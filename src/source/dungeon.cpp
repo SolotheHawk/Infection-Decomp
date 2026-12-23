@@ -1692,6 +1692,12 @@ static inline int GetRoomType( DUNGEON *d, int floor, int index )
     return GetBigRoomType( d->edit, floor, index );
 }
 
+// invented name
+static inline int GetRoomIndex( ROOMDATA *roomdata )
+{
+    return roomdata->index;
+}
+
 /*
 ================
 DUNGEON::MakeRoom
@@ -1711,7 +1717,7 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
     float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float circlePos[4];
     char name[128];
-    const float blocksize = 750.0f;
+    float blocksize = 750.0f;
     float org[2];
     ccSubstSearchResult result3( 64 );
     char *symroom[10] = { "ANM_sd1m0n90", "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd1m0n90",
@@ -1721,7 +1727,7 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
     {
         return;
     }
-    idx = roomdata->index;
+    idx = GetRoomIndex( roomdata );
     ret = GetRoomType( this, level, idx );
     if ( !ret )
     {
@@ -1742,8 +1748,8 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
     {
         roomsize = 16;
     }
-    org[0] = blocksize * ( roomdata->x + roomsize / 2 );
-    org[1] = blocksize * ( roomdata->y + roomsize / 2 );
+    org[0] = ( roomdata->x + roomsize / 2 ) * blocksize;
+    org[1] = ( roomdata->y + roomsize / 2 ) * blocksize;
     direc = roomdata->dirc;
     for ( k = 0; k < num; k++ )
     {
@@ -1915,7 +1921,7 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
                     coord->SetLWMatrix();
                     coord->GetWorldPos( circlePos );
                     sceVu0CopyVector( startpos[0][level], circlePos );
-                    if ( rotate[level][idx] == 0.0f )
+                    if ( !rotate[level][idx] )
                     {
                         startpos[0][level][3] = 3.1415927f;
                     }
@@ -1942,7 +1948,7 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
                 coord->SetLWMatrix();
                 coord->GetWorldPos( circlePos );
                 sceVu0CopyVector( startpos[1][level], circlePos );
-                if ( rotate[level][idx] == 0.0f )
+                if ( !rotate[level][idx] )
                 {
                     startpos[1][level][3] = 3.1415927f;
                 }
