@@ -89,6 +89,28 @@ static inline int SelectTalkRank()
 
 /*
 ================
+ccGetCondition
+================
+*/
+// invented name: the character's condition
+static inline ccCondition *ccGetCondition( ccChar *ch )
+{
+    return &ch->condition;
+}
+
+/*
+================
+ccGetTargetChar
+================
+*/
+// invented name: the character it has targeted
+static inline ccChar *ccGetTargetChar( ccChar *ch )
+{
+    return ch->targetChar;
+}
+
+/*
+================
 ccNextCmnd
 ================
 */
@@ -324,18 +346,17 @@ done:
 ccAI::ActInField
 ================
 */
-#ifdef NON_MATCHING // 0057cd00 ActInField__4ccAIFv OPEN: 201 of 1262 words, register/schedule: this and cp swap s1/s2; walkRunCnt loads before the party member's id
 int ccAI::ActInField()
 {
-    float dt;
-    int n;
-    float mp[4];
-    ccCondition *cp;
-    ccSpcChar *bp;
     ccChar *tt;
+    ccSpcChar *bp;
+    ccCondition *cp;
+    float mp[4];
+    int n;
+    float dt;
 
-    bp = (ccSpcChar *)GetBody();
-    cp = &bp->condition;
+    bp = (ccSpcChar *)bodyPtr;
+    cp = ccGetCondition( bp );
     sceVu0CopyVector( mp, bp->pos );
     ChatCommandExecute();
     if ( cp->sleep || cp->hold || cp->paralysis )
@@ -387,7 +408,7 @@ int ccAI::ActInField()
                                     FollowPlayer();
                                 }
                                 if ( goBackFlag != -1 && !CountTargetInArea( 224, 3000.0f ) && plw.pw->moveFlag && bp->moveFlag &&
-                                     bp->walkRunCnt == checkPartyMenberNum( bp->base->id ) * 45 + 80 )
+                                     bp->walkRunCnt == checkPartyMenberNum( bp->GetID() ) * 45 + 80 )
                                 {
                                     ccAISysMsgDeleteDelay( 0x10014, sysMsg.GetID(), sysMsg.GetID() );
                                     ccAISysMsgSendP( 0x10014, -1, sysMsg.GetID(), sysMsg.GetID(), 0, ( rand() >> 3 ) % 4 * 11, -1, bodyPtr );
@@ -440,7 +461,7 @@ int ccAI::ActInField()
                             if ( !game->inBattle )
                             {
                                 if ( goBackFlag != -1 && !CountTargetInArea( 224, 3000.0f ) && plw.pw->moveFlag && bp->moveFlag &&
-                                     bp->walkRunCnt == checkPartyMenberNum( bp->base->id ) * 45 + 80 )
+                                     bp->walkRunCnt == checkPartyMenberNum( bp->GetID() ) * 45 + 80 )
                                 {
                                     ccAISysMsgDeleteDelay( 0x10014, sysMsg.GetID(), sysMsg.GetID() );
                                     ccAISysMsgSendP( 0x10014, -1, sysMsg.GetID(), sysMsg.GetID(), 0, ( rand() >> 3 ) % 4 * 11, -1, bodyPtr );
@@ -571,8 +592,8 @@ int ccAI::ActInField()
                 }
                 else if ( strategy == 1 )
                 {
-                    tt = getPartyMenberChar( 0 )->targetChar;
-                    if ( ccCheckTarget( tt ) && ( tt->base->type & 0xe0 ) && tt->condition.dead < 2 &&
+                    tt = ccGetTargetChar( getPartyMenberChar( 0 ) );
+                    if ( ccCheckTarget( tt ) && ( tt->GetBaseParam()->type & 0xe0 ) && tt->condition.dead < 2 &&
                          targetPtr != tt && bp->CheckAction( 0 ) )
                     {
                         bp->targetChar = 0;
@@ -726,25 +747,23 @@ int ccAI::ActInField()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::ActInDungeon
 ================
 */
-#ifdef NON_MATCHING // 0057e0c0 ActInDungeon__4ccAIFv OPEN: 266 of 1382 words, register/schedule: this, bp and cp rotate through s0-s2; walkRunCnt loads before the party member's id
 int ccAI::ActInDungeon()
 {
-    float dt;
-    int n;
-    float mp[4];
-    ccCondition *cp;
-    ccSpcChar *bp;
     ccChar *tt;
+    ccSpcChar *bp;
+    ccCondition *cp;
+    float mp[4];
+    int n;
+    float dt;
 
-    bp = (ccSpcChar *)GetBody();
-    cp = &bp->condition;
+    bp = (ccSpcChar *)bodyPtr;
+    cp = ccGetCondition( bp );
     sceVu0CopyVector( mp, bp->pos );
     ChatCommandExecute();
     if ( cp->sleep || cp->hold || cp->paralysis )
@@ -829,7 +848,7 @@ int ccAI::ActInDungeon()
                                 }
                             }
                             if ( goBackFlag != -1 && !CountTargetInArea( 224, 3000.0f ) && plw.pw->moveFlag && bp->moveFlag &&
-                                 bp->walkRunCnt == checkPartyMenberNum( bp->base->id ) * 45 + 80 )
+                                 bp->walkRunCnt == checkPartyMenberNum( bp->GetID() ) * 45 + 80 )
                             {
                                 ccAISysMsgDeleteDelay( 0x10014, sysMsg.GetID(), sysMsg.GetID() );
                                 ccAISysMsgSendP( 0x10014, -1, sysMsg.GetID(), sysMsg.GetID(), 0, ( rand() >> 3 ) % 4 * 11, -1, bp );
@@ -932,7 +951,7 @@ int ccAI::ActInDungeon()
                         if ( !game->inBattle )
                         {
                             if ( goBackFlag != -1 && !CountTargetInArea( 224, 3000.0f ) && plw.pw->moveFlag && bp->moveFlag &&
-                                 bp->walkRunCnt == checkPartyMenberNum( bp->base->id ) * 45 + 80 )
+                                 bp->walkRunCnt == checkPartyMenberNum( bp->GetID() ) * 45 + 80 )
                             {
                                 ccAISysMsgDeleteDelay( 0x10014, sysMsg.GetID(), sysMsg.GetID() );
                                 ccAISysMsgSendP( 0x10014, -1, sysMsg.GetID(), sysMsg.GetID(), 0, ( rand() >> 3 ) % 4 * 11, -1, bp );
@@ -1056,8 +1075,8 @@ int ccAI::ActInDungeon()
                 }
                 else if ( strategy == 1 )
                 {
-                    tt = getPartyMenberChar( 0 )->targetChar;
-                    if ( ccCheckTarget( tt ) && ( tt->base->type & 0xe0 ) && tt->condition.dead < 2 &&
+                    tt = ccGetTargetChar( getPartyMenberChar( 0 ) );
+                    if ( ccCheckTarget( tt ) && ( tt->GetBaseParam()->type & 0xe0 ) && tt->condition.dead < 2 &&
                          targetPtr != tt && bp->CheckAction( 0 ) )
                     {
                         bp->targetChar = 0;
@@ -1225,7 +1244,6 @@ int ccAI::ActInDungeon()
     }
     return 0;
 }
-#endif
 
 /*
 ================
