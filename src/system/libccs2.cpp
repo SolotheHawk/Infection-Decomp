@@ -1217,7 +1217,7 @@ void ccStream::Decode_Particle()
 ccStream::Decode_Shadow
 ================
 */
-#ifdef NON_MATCHING // 0014c3e0 Decode_Shadow__8ccStreamFv OPEN: 44 of 60 words, control flow: retail branches over the alloc block from the chunk-present path; ours inverts the test
+#ifdef NON_MATCHING // 0014c3e0 Decode_Shadow__8ccStreamFv OPEN: 21 of 60 words, control flow: retail tests 0 then the unset mark and branches over an empty block to the alloc block, keeping index->chunk in a0 without a reload
 void ccStream::Decode_Shadow()
 {
     ccShadowChunk *chunk;
@@ -1232,14 +1232,17 @@ void ccStream::Decode_Shadow()
     ccChunkIndex *index = GetIndex( s->shd.myID );
     if ( s->shd.myID )
     {
-        chunk = (ccShadowChunk *)index->chunk;
-        if ( chunk == 0 || chunk == CC_CHUNK_UNSET )
+        if ( index->chunk == CC_CHUNK_UNSET || index->chunk == 0 )
         {
             chunk = (ccShadowChunk *)ccMalloc( sizeof( ccShadowChunk ) );
             chunk->index = index;
             index->ccstag = 0x1800;
             index->chunk = chunk;
             chunk->pri = 0;
+        }
+        else
+        {
+            chunk = (ccShadowChunk *)index->chunk;
         }
     }
     else
