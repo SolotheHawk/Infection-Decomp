@@ -3699,6 +3699,12 @@ static inline int ccGetPartyNum()
     return ccPartyManager.num;
 }
 
+// invented name: a party character's saved parameters, from its personality
+static inline ccSpcParam *ccGetPersonalParam( ccSpcChar *c )
+{
+    return (ccSpcParam *)c->personality;
+}
+
 /*
 ================
 ccMenuCtrl::ChatMenu
@@ -3787,19 +3793,17 @@ void ccMenuCtrl::ChatMenu()
                 cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
                 if ( cmnd )
                 {
-                    ccSpcParam *sprm =
-                        (ccSpcParam *)cmnd->personality;
-                    chatEquip[i - 1] = sprm->equipment;
+                    chatEquip[i - 1] = ccGetPersonalParam( cmnd )->equipment;
                 }
             }
         }
         break;
     case 10:
     {
-        int x = ml->page;
+        i = ml->page;
 
         Select( 2, 0, 1 );
-        if ( x != ml->page )
+        if ( i != ml->page )
         {
             kanjiAlpha = -24;
         }
@@ -3828,18 +3832,14 @@ void ccMenuCtrl::ChatMenu()
         {
             for ( i = 1; i < 3; i++ )
             {
-                int y = chatEquipStatus[i - 1];
-
-                if ( y >= 0 )
+                if ( chatEquipStatus[i - 1] >= 0 )
                 {
                     cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
                     if ( cmnd )
                     {
-                        if ( y == 0 )
+                        if ( chatEquipStatus[i - 1] == 0 )
                         {
-                            ccSpcParam *sprm =
-                                (ccSpcParam *)cmnd->personality;
-                            ccEquipment *eq = &sprm->equipment;
+                            ccEquipment *eq = &ccGetPersonalParam( cmnd )->equipment;
 
                             if ( chatEquip[i - 1].weapon != eq->weapon ||
                                  chatEquip[i - 1].head != eq->head ||
@@ -3847,12 +3847,12 @@ void ccMenuCtrl::ChatMenu()
                                  chatEquip[i - 1].arm != eq->arm ||
                                  chatEquip[i - 1].leg != eq->leg )
                             {
-                                cmnd->ChangeEquipReport( y );
+                                cmnd->ChangeEquipReport( chatEquipStatus[i - 1] );
                             }
                         }
                         else
                         {
-                            cmnd->ChangeEquipReport( y );
+                            cmnd->ChangeEquipReport( chatEquipStatus[i - 1] );
                         }
                     }
                 }
@@ -3904,10 +3904,10 @@ void ccMenuCtrl::ChatMenu()
     }
     case 20:
     {
-        int x = ml->page;
+        i = ml->page;
 
         SelectScr( 3, 0, 0 );
-        if ( x != ml->page )
+        if ( i != ml->page )
         {
             kanjiAlpha = -24;
         }
@@ -3943,18 +3943,14 @@ void ccMenuCtrl::ChatMenu()
         {
             for ( i = 1; i < 3; i++ )
             {
-                int y = chatEquipStatus[i - 1];
-
-                if ( y >= 0 )
+                if ( chatEquipStatus[i - 1] >= 0 )
                 {
                     cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
                     if ( cmnd )
                     {
-                        if ( y == 0 )
+                        if ( chatEquipStatus[i - 1] == 0 )
                         {
-                            ccSpcParam *sprm =
-                                (ccSpcParam *)cmnd->personality;
-                            ccEquipment *eq = &sprm->equipment;
+                            ccEquipment *eq = &ccGetPersonalParam( cmnd )->equipment;
 
                             if ( chatEquip[i - 1].weapon != eq->weapon ||
                                  chatEquip[i - 1].head != eq->head ||
@@ -3962,12 +3958,12 @@ void ccMenuCtrl::ChatMenu()
                                  chatEquip[i - 1].arm != eq->arm ||
                                  chatEquip[i - 1].leg != eq->leg )
                             {
-                                cmnd->ChangeEquipReport( y );
+                                cmnd->ChangeEquipReport( chatEquipStatus[i - 1] );
                             }
                         }
                         else
                         {
-                            cmnd->ChangeEquipReport( y );
+                            cmnd->ChangeEquipReport( chatEquipStatus[i - 1] );
                         }
                     }
                 }
