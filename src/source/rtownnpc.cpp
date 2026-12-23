@@ -1,4 +1,4 @@
-// rtownnpc.cpp -- TODO: one-line purpose
+// rtownnpc.cpp -- the other characters who walk a root town, shop and chat
 
 #include "source/rtownnpc.h"
 #include "source/gamectrl.h"
@@ -1469,7 +1469,7 @@ int ccRtownPC::normalMode()
             case 2:
                 if ( eventMng->entryNpcNum < 10 )
                 {
-                    float ds;                // sp+64
+                    float ds;
 
                     ds = sqrtf( sceVu0InnerProduct( posP, posP ) );
                     if ( ds < farDist && ds > 4200.0f )

@@ -1,4 +1,4 @@
-// pgrider.cpp -- TODO: one-line purpose
+// pgrider.cpp -- the player's ride on a Grunty (the puccigusos)
 
 #include "source/pgrider.h"
 #include "source/camera.h"
@@ -462,7 +462,7 @@ int ccPucciguso::ControlMove()
     float dd;
     float pow;
     float pow2;
-    short xx = 0;                            // v0; recorded, nothing reads it
+    short xx = 0;                            // recorded, nothing reads it
     short yy;
     short jd;
     short cd;
@@ -857,7 +857,7 @@ ccPucciguso::DrawPG
 void ccPucciguso::DrawPG()
 {
     float rate;
-    short conCol = 0;                        // v0; recorded, nothing reads it
+    short conCol = 0;                        // recorded, nothing reads it
     int near;
     float limit = 0.05f;
     float amb[4];

@@ -1,4 +1,4 @@
-// player.cpp -- TODO: one-line purpose
+// player.cpp -- the player character: control, camera, battle reactions and the gate hacking
 
 #include "source/player.h"
 #include "source/pgrider.h"
@@ -546,7 +546,7 @@ int ccPlayer::ControlMove()
     float sp;
     float dd;
     float pow;
-    short xx = 0;                            // v0; recorded, nothing reads it
+    short xx = 0;                            // recorded, nothing reads it
     short yy;
     short jd;
     short cd;
@@ -1837,9 +1837,9 @@ void ccPlayer::GateHackingOut()
     {
     case 0:
     {
-        ccStream *ccsp;                          // s1
-        char tempName[20];                       // sp+48
-        float tt[4];                             // sp+80
+        ccStream *ccsp;
+        char tempName[20];
+        float tt[4];
 
         ghoCam = new ccAnm;
         strcpy( tempName, "x" );
@@ -1877,7 +1877,7 @@ void ccPlayer::GateHackingOut()
     }
     case 1:
     {
-        float tt[4];                             // sp+96
+        float tt[4];
 
         if ( ghoCam->AnimateForward() )
         {
