@@ -89,6 +89,17 @@ static inline int SelectTalkRank()
 
 /*
 ================
+ccNextCmnd
+================
+*/
+// invented name: the next character of a command list
+static inline ccChar *ccNextCmnd( ccChar *ch )
+{
+    return ch->cmndLink;
+}
+
+/*
+================
 CountEnemySkill
 ================
 */
@@ -9827,30 +9838,21 @@ ccChar *ccAI::CheckHealSkillOtherSPC( int hp )
 ccAI::CheckBossEntry
 ================
 */
-#ifdef NON_MATCHING // 00595940 CheckBossEntry__4ccAIFi OPEN: 7 of 32 words, control flow: the arms of the target-type choice are laid out the other way round and cmndEneRoot loads before it
 ccChar *ccAI::CheckBossEntry( int n )
 {
+    ccChar *cmndE;
     ccChar *result = 0;
+    ccEntryObj *ep;
     int targetType;
-    ccChar *cmndE = cmndEneRoot;
 
-    switch ( n )
-    {
-    default:
-        targetType = 0x80;
-        break;
-    case 0:
-        targetType = 0xc0;
-        break;
-    }
-    for ( ; cmndE; cmndE = cmndE->cmndLink )
+    targetType = n == 0 ? 0xc0 : 0x80;
+    for ( cmndE = cmndEneRoot; cmndE; cmndE = ccNextCmnd( cmndE ) )
     {
         if ( targetType & cmndE->base->type )
         {
             if ( !( cmndE->base->type & 0x80 ) )
             {
-                ccEntryObj *ep = (ccEntryObj *)cmndE;
-
+                ep = (ccEntryObj *)cmndE;
                 if ( ep->entParam.entRoot )
                 {
                     continue;
@@ -9862,7 +9864,6 @@ ccChar *ccAI::CheckBossEntry( int n )
     }
     return result;
 }
-#endif
 
 /*
 ================
