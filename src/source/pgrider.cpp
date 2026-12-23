@@ -21,6 +21,7 @@
 #include "system/sysdrawenv.h"
 #include "system/fade.h"
 #include <math.h>
+#include <stdlib.h>
 
 static void ccThPucciguso( ccTscb *tsm );
 static void ccThPuccigusoDelete( void * );
@@ -451,24 +452,100 @@ void ccPucciguso::Main()
 ccPucciguso::ControlMove
 ================
 */
-#ifdef NON_MATCHING // 005119c0 ControlMove__11ccPuccigusoFv
 int ccPucciguso::ControlMove()
 {
-    short deg;                               // s0
-    short cd;                                // v0
-    short jd;                                // s0
-    short yy;                                // v0
-    short xx;                                // v0
-    float pow2;                              // sp+96
-    float pow;                               // $f20
-    float dd;                                // sp+96
-    float sp;                                // $f22
-    float ff;                                // $f21
-    float rr;                                // $f21
-    float tp[4];                             // sp+80
-    // TODO
+    float tp[4];
+    float rr;
+    float ff;
+    float sp;
+    float dd;
+    float pow;
+    float pow2;
+    short xx = 0;                            // v0; recorded, nothing reads it
+    short yy;
+    short jd;
+    short cd;
+    short deg;
+    deg = RAD2DEG( fPI + dirc[2] ) - 0x8000;
+    pow = PadLeverPower( (unsigned int)ccSys->pad[0].powL );
+    pow2 = (unsigned int)ccSys->pad[0].powR;
+    if ( pauseSW == 1 )
+    {
+        pow = 0.0f;
+    }
+    nowSpeed = 0.0f;
+    if ( pow )
+    {
+        speedRate = pow / 255.0f;
+        moveFlag = 1;
+        if ( pow > 240.0f )
+        {
+            runFlag = 1;
+        }
+        else
+        {
+            runFlag = 0;
+        }
+        rr = ccSys->pad[0].dircL;
+        if ( activeCamPtr->resetFlag )
+        {
+            cd = abs( RAD2DEG( activeCamPtr->resetDirc ) - RAD2DEG( rr ) );
+            if ( cd < 2048 )
+            {
+                rr = PI;
+            }
+            else
+            {
+                activeCamPtr->resetFlag = 0;
+            }
+        }
+        jd = RAD2DEG( PI + rr );
+        cameraGetRot( tp, camID );
+        yy = dd = RAD2DEG( PI + tp[2] ) - 0x8000;
+        deg = yy - jd;
+        ff = DEG2RAD( deg );
+        if ( !runFlag )
+        {
+            speedRate = pow / 140.0f;
+            if ( speedRate > 1.3f )
+            {
+                speedRate = 1.3f;
+            }
+            sp = 6.2f * speedRate;
+        }
+        else
+        {
+            sp = speed * speedRate;
+        }
+        nowSpeed = sp;
+        movePos[0] = sp * sinf( ff );
+        movePos[1] = -sp * cosf( ff );
+        moveSpeed[0] += 0.08f * ( movePos[0] - moveSpeed[0] );
+        moveSpeed[1] += 0.08f * ( movePos[1] - moveSpeed[1] );
+        movePos[0] = moveSpeed[0];
+        movePos[1] = moveSpeed[1];
+    }
+    else
+    {
+        moveFlag = 0;
+        movePos[0] = 0.0f;
+        movePos[1] = 0.0f;
+        moveSpeed[0] += 0.125f * ( movePos[0] - moveSpeed[0] );
+        moveSpeed[1] += 0.125f * ( movePos[1] - moveSpeed[1] );
+        movePos[0] = moveSpeed[0];
+        movePos[1] = moveSpeed[1];
+        moveSpeed[2] = 0.0f;
+        if ( !( cycle & 3 ) && sqrtf( sceVu0InnerProduct( moveSpeed, moveSpeed ) ) > 10.0f )
+        {
+            PawSmoke( DEG2RAD( (short)( RAD2DEG( atan2( moveSpeed[1], moveSpeed[0] ) ) + 0x4000 ) ), 15 );
+        }
+    }
+    if ( checkCameraType() != 1 && pow )
+    {
+        dirc[2] = DEG2RAD( deg );
+    }
+    return 1;
 }
-#endif
 
 /*
 ================
