@@ -898,12 +898,12 @@ void FIREFLY2::Move()
             t = 0.0f;
             sceVu0CopyVector( lp, plw.pw->pos );
             SetBasePosition2( lp );
-            r = fieldrand( 2000 ) - 1000;
-            vec[0] = r / 1000.0f;
-            r = fieldrand( 2000 ) - 1000;
-            vec[1] = r / 1000.0f;
-            r = fieldrand( 2000 ) - 1000;
-            vec[2] = r / 1000.0f;
+            j = fieldrand( 2000 ) - 1000;
+            vec[0] = j / 1000.0f;
+            j = fieldrand( 2000 ) - 1000;
+            vec[1] = j / 1000.0f;
+            j = fieldrand( 2000 ) - 1000;
+            vec[2] = j / 1000.0f;
         }
         break;
     }
@@ -1022,12 +1022,12 @@ void FIREFLY2::Move()
             else
             {
                 cnt = fieldrand( 60 ) + 60;
-                r = fieldrand( 2000 ) - 1000;
-                vec[0] = r / 1000.0f;
-                r = fieldrand( 2000 ) - 1000;
-                vec[1] = r / 1000.0f;
-                r = fieldrand( 2000 ) - 1000;
-                vec[2] = r / 1000.0f;
+                j = fieldrand( 2000 ) - 1000;
+                vec[0] = j / 1000.0f;
+                j = fieldrand( 2000 ) - 1000;
+                vec[1] = j / 1000.0f;
+                j = fieldrand( 2000 ) - 1000;
+                vec[2] = j / 1000.0f;
             }
         }
         if ( life == 0 )
