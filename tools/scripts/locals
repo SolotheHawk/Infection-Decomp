@@ -20,5 +20,6 @@ awk -F'\t' '
   { k = key($1) SUBSEP (++b[key($1)]); if (!(k in seen)) { seen[k] = 1; ord[++n] = k; decl[k] = $1 } c[k] = $2 }
   END { printf "  %-40s %-10s %s\n", "local", "retail", "compiled"
     for (i = 1; i <= n; i++) { k = ord[i]; x = k in r ? r[k] : "-"; y = k in c ? c[k] : "-"
-      d = (x != y); bad += d; printf "%s %-40s %-10s %s\n", d ? "*" : " ", decl[k], x, y }
+      d = (x != y && !(x ~ /^0x/ && y ~ /^0x/));   # a static local: its address says nothing
+      bad += d; printf "%s %-40s %-10s %s\n", d ? "*" : " ", decl[k], x, y }
     printf "locals: %d of %d sit elsewhere or are on one side only\n", bad, n }' <(echo "$R") <(echo "$C")
