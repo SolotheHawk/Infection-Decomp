@@ -1050,8 +1050,9 @@ FIREFLY2::Draw
 void FIREFLY2::Draw()
 {
     float l;
-    float y;
-    float x;
+    // the debug info records y and x; nothing reads them
+    float y = 0.0f;
+    float x = 0.0f;
     float lp[4];
     float wp[4];
     int i;
