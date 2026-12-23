@@ -2859,33 +2859,106 @@ static void inuCheckNote( ccAnmNote *note )
 ccPGuso::burpEff
 ================
 */
-#ifdef NON_MATCHING // 0050ff30 burpEff__7ccPGusoFv
 void ccPGuso::burpEff()
 {
-    float burpSize;                          // $f20
-    float m[4][4];                           // sp+96
-    float offset[4];                         // sp+80
-    float s[4];                              // sp+64
-    float p[4];                              // sp+48
-    // TODO
+    float p[4];
+    float s[4];
+    float offset[4];
+    float m[4][4];
+    float burpSize;
+
+    sceVu0UnitMatrix( m );
+    sceVu0RotMatrixZ( m, m, dirc[2] );
+    ccVu0ClearVector( offset );
+    switch ( grow.level )
+    {
+    case 0:
+        offset[1] = -50.0f;
+        offset[2] = 45.0f;
+        burpSize = 1.0f;
+        break;
+
+    case 1:
+        offset[1] = -80.0f;
+        offset[2] = 55.0f;
+        burpSize = 1.2f;
+        break;
+
+    case 2:
+        offset[1] = -80.0f;
+        offset[2] = 65.0f;
+        burpSize = 2.0f;
+        break;
+
+    case 3:
+        offset[1] = -100.0f;
+        offset[2] = 85.0f;
+        burpSize = 2.5f;
+        break;
+    }
+    sceVu0CopyVector( p, pos );
+    sceVu0ApplyMatrix( offset, m, offset );
+    p[0] += offset[0];
+    p[1] += offset[1];
+    p[2] += offset[2];
+    p[3] = 1.0f;
+    ccVu0ClearVector( s );
+    s[1] = -2.0f;
+    s[2] = 0.5f;
+    sceVu0ApplyMatrix( s, m, s );
+    effSmoke( p, s, burpSize, 5, 114, 512, 32 );
 }
-#endif
 
 /*
 ================
 ccPGuso::evoEff
 ================
 */
-#ifdef NON_MATCHING // 005100e0 evoEff__7ccPGusoFv
 void ccPGuso::evoEff()
 {
-    float m[4][4];                           // sp+80
-    float offset[4];                         // sp+64
-    float s[4];                              // sp+48
-    float p[4];                              // sp+32
-    // TODO
+    float p[4];
+    float s[4];
+    float offset[4];
+    float m[4][4];
+
+    sceVu0UnitMatrix( m );
+    sceVu0RotMatrixZ( m, m, dirc[2] );
+    ccVu0ClearVector( offset );
+    switch ( grow.level )
+    {
+    case 0:
+        offset[1] = -100.0f;
+        offset[2] = 25.0f;
+        break;
+
+    case 1:
+        offset[1] = -100.0f;
+        offset[2] = 50.0f;
+        break;
+
+    case 2:
+        offset[1] = -120.0f;
+        offset[2] = 70.0f;
+        break;
+
+    case 3:
+        offset[1] = -170.0f;
+        offset[2] = 70.0f;
+        break;
+    }
+    offset[0] = ccRandF( 63.0f, 31.0f ) - 32.0f;
+    sceVu0CopyVector( p, pos );
+    sceVu0ApplyMatrix( offset, m, offset );
+    p[0] += offset[0];
+    p[1] += offset[1];
+    p[2] += offset[2];
+    p[3] = 1.0f;
+    ccVu0ClearVector( s );
+    s[1] = 0.5f;
+    s[2] = 3.0f;
+    sceVu0ApplyMatrix( s, m, s );
+    effSmoke( p, s, 4.0f, 10, 109, 512, 32 );
 }
-#endif
 
 /*
 ================
