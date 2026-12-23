@@ -9,11 +9,11 @@
 #define FRACTAL_H
 
 #include "sdk/sce.h"
+#include "source/mother.h"    // tagNSPLINEDATA
 
 class ccStream;
 class ccEff;
 class FIREFLY2;
-struct tagNSPLINEDATA;
 class NSPLINE;
 
 class FIREFLY2
@@ -54,6 +54,54 @@ public:
 class NSPLINE
 {   // size 0x18
 public:
+    // inline members (retail has no out-of-line copy); names invented
+    NSPLINE()
+    {
+        end = 0;
+        path = 0;
+        size = 100;
+        keyNum = 4;
+        nowFrame = 0;
+        nowKey = 0;
+    }
+    ~NSPLINE()
+    {
+        if ( path )
+        {
+            delete[] path;
+        }
+    }
+    void SetKey( int i, float val )
+    {
+        if ( i < keyNum )
+        {
+            if ( !path )
+            {
+                path = new tagNSPLINEDATA[keyNum];
+            }
+            path[i].val = val;
+        }
+    }
+    float GetValue()
+    {
+        float t;
+
+        end = 0;
+        nowFrame = nowFrame + 1.0f;
+        if ( nowFrame >= path[nowKey].frameno + path[nowKey].framespan )
+        {
+            nowKey++;
+            if ( nowKey >= keyNum )
+            {
+                nowKey = 0;
+                nowFrame = 0;
+                end = 1;
+            }
+        }
+        t = ( nowFrame - path[nowKey].frameno ) / path[nowKey].framespan;
+        return path[nowKey].d + ( t * t * t * path[nowKey].a +
+                                  t * t * path[nowKey].b + t * path[nowKey].c );
+    }
     void PreCalc();
 
     tagNSPLINEDATA *path;                        // 0x00
@@ -108,6 +156,26 @@ public:
     ~FRACTAL2();
     FRACTAL2( int len );
     void InitNaturalSpline( tagNSPLINEDATA *data );
+    // inline members (retail has no out-of-line copy); names invented
+    void CheckKey()
+    {
+        if ( nowFrame >= splineData[nowKey].frameno + splineData[nowKey].framespan )
+        {
+            nowKey++;
+        }
+    }
+    float GetValue()
+    {
+        float t;
+
+        nowFrame++;
+        CheckKey();
+        t = (float)( nowFrame - splineData[nowKey].frameno ) /
+            splineData[nowKey].framespan;
+        return splineData[nowKey].d +
+               ( t * t * t * splineData[nowKey].a +
+                 t * t * splineData[nowKey].b + t * splineData[nowKey].c );
+    }
 
     int keyNum;                                  // 0x00
     int nowFrame;                                // 0x04

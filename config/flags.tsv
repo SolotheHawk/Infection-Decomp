@@ -103,7 +103,7 @@ source/field.cpp	-O2,p -inline auto	probe (CheckArea, CheckMount: the loop-exit 
 source/fieldmesh.cpp	-O2,p	-O2,p: draw is 3 words off (11 at -O2) and SetMESH2 closer; the 4 matched functions hold at both; -O3 and up lose all four
 source/filelib.cpp	-O2	delay 0/14
 source/fobject.cpp	-O2,p	delay 0/13
-source/fractal.cpp	-O2	delay 0/23
+source/fractal.cpp	-O2,p -inline auto,level=8	__dt__8FIREFLY2Fv inlines itself eight levels deep; -O2,p matches the loop bodies -O2 misses
 source/gamectrl.cpp	-O2	delay 0/20
 source/gameover.cpp	-O2,p	delay 0/17
 source/gimmick.cpp	-O2	probe (ccGimmick ctor, ccGimmickAffect; no loop to tell ,p)
