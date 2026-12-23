@@ -263,8 +263,7 @@ inline ccStreamShadow::ccStreamShadow( ccShadowChunk *chunk, ccView *view ) : cc
 }
 
 
-// one byte: the debug info gives the enum size 1, and SetLightEnv sign-extends it from a byte (the values it
-// lists, 0x47494c01 and 0x47494c00, are those bytes read with the three that follow them)
+// one byte: the debug info gives the enum size 1, and SetLightEnv sign-extends it from a byte
 #pragma enumsalwaysint off
 enum ccAnmOption
 {

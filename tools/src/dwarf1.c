@@ -867,7 +867,14 @@ static void PrintAggregate( const Entry *t )
             int k = 0;
             p = a.val; end = a.val + a.len;
             while ( p < end && k < 1024 ) { items[k++] = p; p += 4 + strlen( (const char *)p + 4 ) + 1; }
-            while ( k-- ) printf( "    %s = %d,\n", (const char *)items[k] + 4, (int32_t)rd32( items[k] ) );
+            /* the value is written in the enum's own size; the rest of its four bytes is whatever was there */
+            uint32_t size = U32( t, AT_byte_size, 4 );
+            while ( k-- )
+            {
+                int32_t v = (int32_t)rd32( items[k] );
+                v = size == 1 ? (int8_t)v : size == 2 ? (int16_t)v : v;
+                printf( "    %s = %d,\n", (const char *)items[k] + 4, v );
+            }
         }
         printf( "}; // size 0x%x\n", U32( t, AT_byte_size, 0 ) );
         return;
