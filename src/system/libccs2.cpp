@@ -4050,12 +4050,10 @@ void ccAnm::SetAnm( ccStream *ccsc, char *name, unsigned int chgframe )
 ccAnm::SetLightEnv
 ================
 */
-#ifdef NON_MATCHING // 00151cb0 SetLightEnv__5ccAnmF11ccAnmOption OPEN: 9 of 9 words, size: retail sign-extends the option through a byte before masking it in
 void ccAnm::SetLightEnv( ccAnmOption opt )
 {
     optFlag = ( optFlag & ~1 ) | ( opt & 1 );
 }
-#endif
 
 /*
 ================

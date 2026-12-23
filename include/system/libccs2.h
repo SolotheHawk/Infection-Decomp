@@ -263,11 +263,15 @@ inline ccStreamShadow::ccStreamShadow( ccShadowChunk *chunk, ccView *view ) : cc
 }
 
 
+// one byte: the debug info gives the enum size 1, and SetLightEnv sign-extends it from a byte (the values it
+// lists, 0x47494c01 and 0x47494c00, are those bytes read with the three that follow them)
+#pragma enumsalwaysint off
 enum ccAnmOption
 {
-    HT_ENV_GLOBAL = 1195985921,
-    HT_ENV_LOCAL = 1195985920,
+    HT_ENV_GLOBAL = 1,
+    HT_ENV_LOCAL = 0,
 };
+#pragma enumsalwaysint reset
 
 class ccAnm : public ccCoord
 {   // size 0x110
