@@ -3681,30 +3681,413 @@ void ccMenuCtrl::SystemMenu()
     }
 }
 
+// the order each row of the town chat's list gives
+static int townChatAct[2] = { 9, 12 };
+// the tactic each row of the battle chat's order list sets
+static int btInChatAct[12] = { 0, 16, 17, 18, 15, 13, 14, 19, 7, 8, 9, 10 };
+
+// invented name: sets the party's battle tactic (retail loads the whole word
+// of the row's)
+static inline void ccSetTactics( ccSaveData *save, int n )
+{
+    save->tactics = n;
+}
+
+// invented name: the party's size (retail keeps the whole word)
+static inline int ccGetPartyNum()
+{
+    return ccPartyManager.num;
+}
+
 /*
 ================
 ccMenuCtrl::ChatMenu
 ================
 */
-#ifdef NON_MATCHING // 00528f20 ChatMenu__10ccMenuCtrlFv
 void ccMenuCtrl::ChatMenu()
 {
-    ccMsgData m;                             // sp+128
-    char *strH;                              // s0
-    int y;                                   // a1
-    ccEquipment *eq;                         // a3
-    // int y;                                   // a1 (listed again: an inner block's local of the same name)
-    // ccEquipment *eq;                         // a3 (listed again: an inner block's local of the same name)
-    ccSpcChar *cmnd;                         // v0
-    char str[64];                            // sp+64
-    int i;                                   // v0
-    ccMenuList *ml;                          // s0
-    // TODO
-}
-#endif
+    ccMenuList *ml;
+    char str[64];
+    ccMsgData m;
+    char *strH;
+    ccSpcChar *cmnd;
+    int i;
 
-// the tactic each row of the battle chat's order list sets
-static int btInChatAct[12] = { 0, 16, 17, 18, 15, 13, 14, 19, 7, 8, 9, 10 };
+    ml = &menuList[menu];
+    cmnd = 0;
+    switch ( proccess )
+    {
+    case 0:
+        cmndTargetFix = 1;
+        ccChangeCmndTarget( 0 );
+        bgStatus = 1;
+        if ( ( ml->y = ccGetPartyNum() ) < 2 )
+        {
+            menuStatus = 3;
+            ml->disp = 4;
+            ccOpenHelp( ccKanjiStrSeparate( partyMenuWarn[1], 0 ),
+                        ccKanjiStrSeparate( partyMenuWarn[1], 1 ) );
+            proccess = 50;
+            break;
+        }
+        if ( game->area == 0 )
+        {
+            menuStatus = 1;
+            ml->disp = 9;
+            ml->pageNum = 2;
+            ml->x = 12;
+            ml->y = 2;
+            ml->my = 2;
+            if ( ml->select > ml->my - 1 )
+            {
+                ml->select = ml->my - 1;
+            }
+            if ( ml->page > ml->pageNum - 1 )
+            {
+                ml->page = ml->pageNum - 1;
+            }
+            ml->dy = 0;
+            exceptionDisp = 1;
+            proccess = 10;
+        }
+        else
+        {
+            menuStatus = 1;
+            ml->disp = 9;
+            ml->pageNum = 3;
+            ml->x = 12;
+            if ( game->GetArea() != 2 ||
+                 ( game->GetArea() == 2 &&
+                   ( worldman->GetDungeonType() == 8 ||
+                     worldman->GetDungeonType() == 9 ) ) ||
+                 game->GetInBattle() || !eventMng->CheckOperate( 14, 1 ) )
+            {
+                ml->my = ml->y = 7;
+            }
+            else
+            {
+                ml->my = ml->y = 8;
+            }
+            if ( ml->select > ml->my - 1 )
+            {
+                ml->select = ml->my - 1;
+            }
+            if ( ml->page > ml->pageNum - 1 )
+            {
+                ml->page = ml->pageNum - 1;
+            }
+            exceptionDisp = 2;
+            proccess = 20;
+        }
+        if ( firstTime )
+        {
+            for ( i = 1; i < 3; i++ )
+            {
+                chatEquipStatus[i - 1] = -1;
+                cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                if ( cmnd )
+                {
+                    ccSpcParam *sprm =
+                        (ccSpcParam *)cmnd->personality;
+                    chatEquip[i - 1] = sprm->equipment;
+                }
+            }
+        }
+        break;
+    case 10:
+    {
+        int x = ml->page;
+
+        Select( 2, 0, 1 );
+        if ( x != ml->page )
+        {
+            kanjiAlpha = -24;
+        }
+        switch ( ml->page )
+        {
+        case 0:
+            ml->my = ml->y;
+            break;
+        case 1:
+            if ( ccGetPartyNum() < 3 )
+            {
+                ml->my = 1;
+            }
+            else
+            {
+                ml->my = 2;
+            }
+            if ( ml->select >= ml->my )
+            {
+                ml->select = ml->my - 1;
+            }
+            break;
+        }
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            for ( i = 1; i < 3; i++ )
+            {
+                int y = chatEquipStatus[i - 1];
+
+                if ( y >= 0 )
+                {
+                    cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    if ( cmnd )
+                    {
+                        if ( y == 0 )
+                        {
+                            ccSpcParam *sprm =
+                                (ccSpcParam *)cmnd->personality;
+                            ccEquipment *eq = &sprm->equipment;
+
+                            if ( chatEquip[i - 1].weapon != eq->weapon ||
+                                 chatEquip[i - 1].head != eq->head ||
+                                 chatEquip[i - 1].body != eq->body ||
+                                 chatEquip[i - 1].arm != eq->arm ||
+                                 chatEquip[i - 1].leg != eq->leg )
+                            {
+                                cmnd->ChangeEquipReport( y );
+                            }
+                        }
+                        else
+                        {
+                            cmnd->ChangeEquipReport( y );
+                        }
+                    }
+                }
+            }
+            CloseMenu();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            switch ( ml->page )
+            {
+            case 0:
+                for ( i = 1; i < 3; i++ )
+                {
+                    cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    if ( cmnd )
+                    {
+                        cmnd->RequestChatCmd( townChatAct[ml->select], 0, 0 );
+                    }
+                }
+                ccChat->OpenChat(
+                    plw.pw,
+                    ccKanjiStrSeparate( chatMenuStr, ml->select + 16 ) );
+                CloseMenu();
+                break;
+            case 1:
+            {
+                int y = 0;
+
+                for ( i = 1; i < 3; i++ )
+                {
+                    cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    if ( cmnd )
+                    {
+                        if ( y == ml->select )
+                        {
+                            chatMember = ml->select;
+                            menuList[71].select = 0;
+                            ChangeMenu( 71 );
+                            break;
+                        }
+                        y++;
+                    }
+                }
+                break;
+            }
+            }
+        }
+        break;
+    }
+    case 20:
+    {
+        int x = ml->page;
+
+        SelectScr( 3, 0, 0 );
+        if ( x != ml->page )
+        {
+            kanjiAlpha = -24;
+        }
+        switch ( ml->page )
+        {
+        case 0:
+            ml->my = ml->y;
+            break;
+        case 1:
+            ml->my = 4;
+            if ( ml->select >= ml->my )
+            {
+                ml->select = ml->my - 1;
+            }
+            break;
+        case 2:
+            if ( ccGetPartyNum() < 3 )
+            {
+                ml->my = 1;
+            }
+            else
+            {
+                ml->my = 2;
+            }
+            if ( ml->select >= ml->my )
+            {
+                ml->select = ml->my - 1;
+            }
+            break;
+        }
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            for ( i = 1; i < 3; i++ )
+            {
+                int y = chatEquipStatus[i - 1];
+
+                if ( y >= 0 )
+                {
+                    cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    if ( cmnd )
+                    {
+                        if ( y == 0 )
+                        {
+                            ccSpcParam *sprm =
+                                (ccSpcParam *)cmnd->personality;
+                            ccEquipment *eq = &sprm->equipment;
+
+                            if ( chatEquip[i - 1].weapon != eq->weapon ||
+                                 chatEquip[i - 1].head != eq->head ||
+                                 chatEquip[i - 1].body != eq->body ||
+                                 chatEquip[i - 1].arm != eq->arm ||
+                                 chatEquip[i - 1].leg != eq->leg )
+                            {
+                                cmnd->ChangeEquipReport( y );
+                            }
+                        }
+                        else
+                        {
+                            cmnd->ChangeEquipReport( y );
+                        }
+                    }
+                }
+            }
+            CloseMenu();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            switch ( ml->page )
+            {
+            case 0:
+                for ( i = 1; i < 3; i++ )
+                {
+                    cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    if ( cmnd )
+                    {
+                        cmnd->RequestChatCmd( btInChatAct[ml->select], 0, 0 );
+                    }
+                }
+                strcpy( str, ccKanjiStrSeparate( chatActionStr[0], 5 ) );
+                strcat( str,
+                        ccKanjiStrSeparate( chatMenuStr, ml->select ) );
+                ccChat->OpenChat( plw.pw, str );
+                CloseMenu();
+                break;
+            case 1:
+                if ( ml->select < 4 )
+                {
+                    for ( i = 1; i < 3; i++ )
+                    {
+                        cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                        if ( cmnd )
+                        {
+                            cmnd->RequestChatCmd( btInChatAct[8 + ml->select], 0, 0 );
+                        }
+                    }
+                    strcpy( str,
+                            ccKanjiStrSeparate( chatActionStr[0], 5 ) );
+                    strcat( str, ccKanjiStrSeparate( chatMenuStr,
+                                                     ml->select + 8 ) );
+                    strcat( str,
+                            ccKanjiStrSeparate( chatActionStr[0], 6 ) );
+                    ccChat->OpenChat( plw.pw, str );
+                    ccSetTactics( saveData, btInChatAct[8 + ml->select] );
+                    CloseMenu();
+                }
+                break;
+            case 2:
+            {
+                int y = 0;
+
+                for ( i = 1; i < 3; i++ )
+                {
+                    cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    if ( cmnd )
+                    {
+                        if ( y == ml->select )
+                        {
+                            chatMember = ml->select;
+                            menuList[71].select = 0;
+                            ChangeMenu( 71 );
+                            break;
+                        }
+                        y++;
+                    }
+                }
+                break;
+            }
+            }
+        }
+        break;
+    }
+    case 50:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            CloseMenu();
+        }
+        break;
+    }
+    if ( proccess < 50 )
+    {
+        i = 0;
+        switch ( exceptionDisp )
+        {
+        case 1:
+            switch ( ml->page )
+            {
+            case 0:
+                i = ml->select + 14;
+                break;
+            case 1:
+                i = 16;
+                break;
+            }
+            break;
+        case 2:
+            switch ( ml->page )
+            {
+            case 0:
+                i = ml->select;
+                break;
+            case 1:
+                i = ml->select + 8;
+                break;
+            case 2:
+                i = 16;
+                break;
+            }
+            break;
+        }
+        strH = chatMenuHelp[i];
+        m.emode = 256;
+        m.str[0] = 0;
+        m.str[1] = ccKanjiStrSeparate( strH, 0 );
+        m.str[2] = ccKanjiStrSeparate( strH, 1 );
+        m.str[3] = ccKanjiStrSeparate( strH, 2 );
+        ccMsg->DispMsg( &m, 0 );
+    }
+}
 
 // invented name: the party's battle tactic (retail loads it before the row's)
 static inline int ccGetTactics()
