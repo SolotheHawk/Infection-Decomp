@@ -17215,39 +17215,244 @@ void ccMenuCtrl::ItemDrawMenu()
     }
 }
 
+// invented name: the deposit's list, GetItemList's counterpart
+static inline ccItemList *ccGetPlItemList( ccSaveData *save )
+{
+    return save->plItemList;
+}
+
 /*
 ================
 ccMenuCtrl::ItemDrawMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0055b9f0 ItemDrawMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::ItemDrawMenuDisp()
 {
-    int y;                                   // s2
-    int x;                                   // s1
-    ccItemList *il;                          // s0
-    // int y;                                   // s6 (listed again: an inner block's local of the same name)
-    // int x;                                   // v0 (listed again: an inner block's local of the same name)
-    // ccItemList *il;                          // s3 (listed again: an inner block's local of the same name)
-    int i;                                   // s2
-    int my;                                  // v0
-    char str[177];                           // sp+544
-    int ski;                                 // s1
-    int kn;                                  // s0
-    ccItemList itlist[99];                   // sp+144
-    int df;                                  // v0
-    // int x;                                   // v0 (listed again: an inner block's local of the same name)
-    int n1;                                  // v0
-    int n0;                                  // v0
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    int ins;                                 // v1
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    // ccItemList *il;                          // v0 (listed again: an inner block's local of the same name)
-    int in;                                  // v1
-    ccMenuList *ml;                          // s5
-    // TODO
+    int my;
+    ccItemList itlist[99];
+    char str[177];
+    int kn;
+    int ski;
+    int i;
+    int df;
+    int n1;
+    int n0;
+    ccMenuList *ml;
+
+    ml = &menuList[menu];
+    font->SetType( 1 );
+    SetFontColor( font, 7 );
+    font->SetAlpha( alpha );
+    {
+        int ins = 0;
+        ccItemList *il = saveData->GetItemList( 0 );
+
+        for ( int i = 0; i < 40; i++ )
+        {
+            if ( il->category >= 0 && il->id >= 0 && il->num > 0 )
+            {
+                ins++;
+            }
+            il++;
+        }
+        font->SetPos( 87.0f, 56.0f );
+        font->MakeNum( 0, 2, ins );
+        font->MakePacketStr( (char *)"/", 0 );
+        font->MakeNum( 0, 2, 40 );
+    }
+    {
+        int in = 0;
+        ccItemList *il = ccGetPlItemList( saveData );
+
+        for ( int i = 0; i < 99; i++ )
+        {
+            if ( il->category >= 0 && il->id >= 0 && il->num > 0 )
+            {
+                in++;
+            }
+            il++;
+        }
+        font->SetPos( 159.0f, 56.0f );
+        font->MakeNum( 0, 2, in );
+        font->MakePacketStr( (char *)"/", 0 );
+        font->MakeNum( 0, 2, 99 );
+    }
+    if ( exceptionDisp == 1 )
+    {
+        SetSpriteColor( menuWindow, 7 );
+        SetSpriteColor( menuKanji, 7 );
+        SetSpriteColor( settingKanji[0], 7 );
+        SetSpriteColor( itemIcon, 7 );
+        SetFontColor( font, 7 );
+    }
+    else
+    {
+        SetSpriteColor( menuWindow, 0 );
+        SetSpriteColor( menuKanji, 0 );
+        SetSpriteColor( settingKanji[0], 0 );
+        SetSpriteColor( itemIcon, 0 );
+        SetFontColor( font, 0 );
+    }
+    menuWindow->SetAlpha( alpha );
+    menuKanji->SetAlpha( kanjiAlpha );
+    settingKanji[0]->SetAlpha( kanjiAlpha );
+    itemIcon->SetAlpha( kanjiAlpha );
+    font->SetAlpha( kanjiAlpha );
+    menuWindow->SetType( 1 );
+    itemIcon->SetSource( 0, 288, 9 );
+    itemIcon->SetSize( 14, 16 );
+    menuWindow->SetPos( 39.0f, 96.0f );
+    menuWindow->DispSquareTag( ml->x, ml->y, ml->page, ml->pageNum, 8 );
+    if ( ml->y < ml->my )
+    {
+        menuWindow->SetPos( 39.0f, 96.0f );
+        menuWindow->DispScrollBar( ml->x, ml->y, ml->dy, ml->my );
+    }
+    menuWindow->SetPos( 55.0f, 64.0f );
+    menuWindow->DispButton( 4 );
+    SetSpritePosXF( menuWindow, ( ml->x + 2 ) * 14 + 23, 64.0f );
+    menuWindow->DispButton( 6 );
+    menuWindow->SetCenter( 0.0f, 0.0f );
+    if ( kanjiAlpha > 0 )
+    {
+        menuKanji->SetClm( 16, 0, 0, 1 );
+        SetSpritePosXF( menuKanji, ( ml->page + 2 ) * 14 + 39, 84.0f );
+        menuKanji->MakePacket( 0, 1 );
+        menuKanji->Extract( ccKanjiStrSeparate( itemMenuTag, ml->page ) );
+    }
+    int x = ml->x;
+    if ( ml->y < ml->my )
+    {
+        x--;
+    }
+    df = 3;
+    if ( exceptionDisp == 2 )
+    {
+        df = 2;
+    }
+    menuWindow->DispSelectCursol( 39.0f, ( ml->select - ml->dy ) * 20 + 112,
+                                  x, ml->select + ml->page * 256, alpha, df );
+    SetPlItemList( ml->page, itlist, 0 );
+    if ( kanjiAlpha > 0 )
+    {
+        kn = 0;
+        ski = 0;
+        settingKanji[0]->SetClm( 16, 0, 0, 1 );
+        settingKanji[1]->SetClm( 16, 0, 0, 1 );
+        font->SetType( 1 );
+        str[0] = 0;
+        for ( i = 0; i < 99; i++ )
+        {
+            ccItemList *il = &itlist[i];
+            if ( il->category < 0 )
+            {
+                continue;
+            }
+            if ( ml->dy > i )
+            {
+                continue;
+            }
+            {
+                ccKanjiStrcat( str, ccGetItemName( il ), 16 );
+                int y = ( ski * 8 + kn ) * 20 + 112;
+                if ( exceptionDisp == 1 )
+                {
+                    if ( reverseHead & ( 1 << ( i - ml->dy ) ) )
+                    {
+                        SetSpriteColor( settingKanji[ski], 0 );
+                        SetSpriteColor( itemIcon, 0 );
+                        SetFontColor( font, 0 );
+                    }
+                    else
+                    {
+                        SetSpriteColor( settingKanji[ski], 7 );
+                        SetSpriteColor( itemIcon, 7 );
+                        SetFontColor( font, 7 );
+                    }
+                }
+                else
+                {
+                    if ( reverseHead & ( 1 << ( i - ml->dy ) ) )
+                    {
+                        SetSpriteColor( settingKanji[ski], 8 );
+                        SetSpriteColor( itemIcon, 8 );
+                        SetFontColor( font, 8 );
+                    }
+                    else
+                    {
+                        SetSpriteColor( settingKanji[ski], 0 );
+                        SetSpriteColor( itemIcon, 0 );
+                        SetFontColor( font, 0 );
+                    }
+                }
+                settingKanji[ski]->SetAlpha( kanjiAlpha );
+                itemIcon->SetAlpha( kanjiAlpha );
+                font->SetAlpha( kanjiAlpha );
+                itemIcon->SetPos( 51.0f, y - 2 );
+                itemIcon->MakePacket( ccGetItemIcon( il->category, il->id ),
+                                      1 );
+                settingKanji[ski]->SetPos( 67.0f, y );
+                settingKanji[ski]->MakePacket( kn, 1 );
+                font->SetPos( 235.0f, y );
+                font->MakeNum( 0, 2, il->num );
+                kn++;
+                if ( kn >= 8 )
+                {
+                    settingKanji[ski]->Extract( str );
+                    str[0] = 0;
+                    kn = 0;
+                    ski++;
+                }
+                if ( ski > 0 )
+                {
+                    break;
+                }
+            }
+        }
+        if ( kn )
+        {
+            settingKanji[ski]->Extract( str );
+        }
+    }
+    if ( exceptionDisp == 2 )
+    {
+        ccItemList *il = &itlist[ml->select];
+        int x = ml->x * 14 + 87;
+        int y = ( ml->select - ml->dy ) * 20 + 112;
+        SetSpriteColor( menuWindowPr, 7 );
+        menuWindowPr->SetAlpha( alpha );
+        menuKanjiPr->Extract( shopStr );
+        menuKanjiPr->SetClm( 16, 0, 0, 1 );
+        SetSpriteColor( menuKanjiPr, 7 );
+        menuKanjiPr->SetAlpha( alpha );
+        menuWindowPr->SetPosInt( x, y - 16 );
+        menuWindowPr->DispSquareW2( 7, 2, 1, 0 );
+        menuWindowPr->DispSelectCursol( x, y, 10, 0, alpha, 6 );
+        menuKanjiPr->SetPosInt( x + 12, y );
+        menuKanjiPr->MakePacket( 3, 1 );
+        SetFontColor( font, 22 );
+        font->SetAlpha( alpha );
+        font->SetPosInt( x + 136, y );
+        font->MakeNum( 0, 2, waitCount );
+        SetSpriteColor( menuWindowPr, 7 );
+        menuWindowPr->SetAlpha( alpha );
+        SetFontColor( font, 7 );
+        font->SetAlpha( alpha );
+        menuWindowPr->SetPosInt( x, y + 32 );
+        menuWindowPr->DispSquareW2( 7, 2, 0, 0 );
+        menuKanjiPr->SetPosInt( x + 12, y + 40 );
+        menuKanjiPr->MakePacket( 4, 1 );
+        font->SetPosInt( x + 136, y + 40 );
+        font->MakeNum( 0, 2, il->num );
+        menuWindowPr->SetPosInt( x, y + 64 );
+        menuWindowPr->DispSquareW2( 7, 2, 0, 0 );
+        menuKanjiPr->SetPosInt( x + 12, y + 72 );
+        menuKanjiPr->MakePacket( 1, 1 );
+        font->SetPosInt( x + 136, y + 72 );
+        font->MakeNum( 0, 2,
+                       saveData->GetItemNum( 0, il->category, il->id ) );
+    }
 }
-#endif
 
 /*
 ================
