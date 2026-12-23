@@ -537,23 +537,158 @@ void ccPlayer::Main()
 ccPlayer::ControlMove
 ================
 */
-#ifdef NON_MATCHING // 00598af0 ControlMove__8ccPlayerFv
 int ccPlayer::ControlMove()
 {
-    short deg;                               // s0
-    short cd;                                // v0
-    short jd;                                // s0
-    short yy;                                // v0
-    short xx;                                // v0
-    float pow;                               // $f21
-    float dd;                                // sp+80
-    float sp;                                // $f22
-    float ff;                                // $f20
-    float rr;                                // $f20
-    float tp[4];                             // sp+64
-    // TODO
+    float tp[4];
+    float rr;
+    float ff;
+    float sp;
+    float dd;
+    float pow;
+    short xx = 0;                            // v0; recorded, nothing reads it
+    short yy;
+    short jd;
+    short cd;
+    short deg;
+    if ( condition.hold || condition.sleep || condition.paralysis )
+    {
+        moveFlag = 0;
+        return 0;
+    }
+    deg = RAD2DEG( fPI + dirc[2] ) - 0x8000;
+    pow = PadLeverPower( (unsigned int)ccSys->pad[0].powL );
+    if ( inactiveSW == 1 )
+    {
+        pow = 0.0f;
+    }
+    nowSpeed = 0.0f;
+    switch ( ctrlType )
+    {
+    case 0:
+        speedRate = pow / 255.0f;
+        if ( skillID < 2 )
+        {
+            if ( skillID == 1 && attack == 1 )
+            {
+                break;
+            }
+            if ( skillID == 0 && ( pauseSW || restraintSW ) )
+            {
+                break;
+            }
+            if ( pow )
+            {
+                if ( skillStatus & 2 )
+                {
+                    ccSkillRequest( this, 0, 0 );
+                }
+                moveFlag = 1;
+                if ( pow > 230.0f )
+                {
+                    runFlag = 1;
+                }
+                else
+                {
+                    runFlag = 0;
+                }
+                rr = ccSys->pad[0].dircL;
+                if ( activeCamPtr->resetFlag )
+                {
+                    cd = RAD2DEG( activeCamPtr->resetDirc ) - RAD2DEG( rr );
+                    if ( cd > -2048 && cd < 2048 )
+                    {
+                        rr = PI;
+                    }
+                    else
+                    {
+                        activeCamPtr->resetFlag = 0;
+                    }
+                }
+                jd = RAD2DEG( PI + rr );
+                cameraGetRot( tp, camID );
+                yy = RAD2DEG( tp[2] );
+                deg = yy - jd;
+                ff = DEG2RAD( deg );
+                if ( !runFlag )
+                {
+                    speedRate = pow / 140.0f;
+                    if ( speedRate > 1.3f )
+                    {
+                        speedRate = 1.3f;
+                    }
+                    sp = speedRate * ( condition.speedValue * tsp );
+                }
+                else
+                {
+                    sp = speedRate * ( condition.speedValue * speed );
+                }
+                nowSpeed = sp;
+                movePos[0] = sp * sinf( ff );
+                movePos[1] = -sp * cosf( ff );
+            }
+            else
+            {
+                moveFlag = 0;
+            }
+        }
+        break;
+    case 1:
+        if ( skillID < 2 )
+        {
+            if ( skillID == 0 && ( pauseSW || restraintSW ) )
+            {
+                break;
+            }
+            if ( pow )
+            {
+                if ( skillStatus )
+                {
+                    skillStatus = 0;
+                    ccSkillRequest( this, 0, 0 );
+                }
+                moveFlag = 1;
+                rr = ccSys->pad[0].dircL;
+                dd = sinf( rr );
+                if ( fabs( dd ) < 0.4f )
+                {
+                    dd = 0.0f;
+                }
+                else if ( dd < 0.0f )
+                {
+                    dd = 5.0f * ( 0.4f + dd ) * pow;
+                }
+                else
+                {
+                    dd = 5.0f * ( dd - 0.4f ) * pow;
+                }
+                sp = pow * -cosf( rr );
+                speedRate = fabs( sp ) / 255.0;
+                deg += (short)dd;
+                ff = DEG2RAD( deg );
+                movePos[0] = condition.speedValue * speed * ( ( sp / 255.0f ) * sinf( ff ) );
+                movePos[1] = condition.speedValue * -speed * ( ( sp / 255.0f ) * cosf( ff ) );
+                pos[0] += condition.speedValue * speed * ( ( sp / 255.0f ) * sinf( ff ) );
+                pos[1] -= condition.speedValue * speed * ( ( sp / 255.0f ) * cosf( ff ) );
+            }
+            else
+            {
+                moveFlag = 0;
+            }
+        }
+        break;
+    default:
+        movePos[0] = condition.speedValue * -speed * ( pow * sinf( ccSys->pad[0].dircL ) );
+        movePos[1] = condition.speedValue * -speed * ( pow * cosf( ccSys->pad[0].dircL ) );
+        pos[0] -= condition.speedValue * speed * ( pow * sinf( ccSys->pad[0].dircL ) );
+        pos[1] -= condition.speedValue * speed * ( pow * cosf( ccSys->pad[0].dircL ) );
+        break;
+    }
+    if ( checkCameraType() != 1 && pow )
+    {
+        dirc[2] = DEG2RAD( deg );
+    }
+    return 1;
 }
-#endif
 
 /*
 ================
