@@ -355,14 +355,19 @@ public:
     // (retail loads them before the other arguments of the calls they feed)
     ccCoord *Coord() { return coord; }
     void *Param() { return tbl->param; }
-    // starts at the table's first object. The coordinate of an object
-    // without a name is left unset
+    // starts at the table's first object
     ccEventObj( ccStream *l_ccs, ccEventObjTbl *l_tbl )
+    {
+        ccs = l_ccs;
+        tbl = l_tbl;
+        SetCoord( l_tbl );
+    }
+    // invented name: takes the coordinate of the table's object.
+    // BUG: that of an object without a name is left unset
+    void SetCoord( ccEventObjTbl *l_tbl )
     {
         ccCoord *l_coord;
 
-        ccs = l_ccs;
-        tbl = l_tbl;
         if ( l_tbl->name )
         {
             l_coord = (ccCoord *)ccs->GetSubstAdrsF( l_tbl->name, 1 );
@@ -370,11 +375,6 @@ public:
         coord = l_coord;
     }
     ccCoord *SetObj( unsigned int eventNum );
-    // invented name: as the other effects' Create
-    static ccEventObj *Create( ccStream *l_ccs, ccEventObjTbl *l_tbl )
-    {
-        return new ccEventObj( l_ccs, l_tbl );
-    }
 
     ccStream *ccs;                               // 0x00
     ccCoord *coord;                              // 0x04

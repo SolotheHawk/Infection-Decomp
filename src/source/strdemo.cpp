@@ -382,7 +382,6 @@ static inline void ccHitMarkStrNote( ccAnmNote *note, float *rot, ccLayer *layer
 ccEventObj::SetObj
 ================
 */
-#ifdef NON_MATCHING // 00184150 SetObj__10ccEventObjFUi OPEN: 12 of 50 words, register/schedule: retail loads the entry's number into v1, ours into v0 (the debug info has l_tbl in v0 while the code keeps it in s0; an inline search does not reproduce it)
 ccCoord *ccEventObj::SetObj( unsigned int eventNum )
 {
     ccEventObjTbl *l_tbl;
@@ -408,19 +407,15 @@ ccCoord *ccEventObj::SetObj( unsigned int eventNum )
             {
                 goto found;
             }
-        } while ( l_tbl->eventNum < eventNum );
+        } while ( eventNum > l_tbl->eventNum );
     }
     return 0;
 
 found:
-    if ( l_tbl->name )
-    {
-        coord = (ccCoord *)ccs->GetSubstAdrsF( l_tbl->name, 1 );
-    }
+    SetCoord( l_tbl );
     tbl = l_tbl;
     return coord;
 }
-#endif
 
 /*
 ================
@@ -1584,7 +1579,7 @@ static void Func_str0580( ccTscb *tscb )
         }
     }
     ccs->defaultLayer->view->divZ = 2000.0f;
-    evobj = ccEventObj::Create( ccs, eventObjTbl_0580 );
+    evobj = new ccEventObj( ccs, eventObjTbl_0580 );
     part = new ccStrPartGrp;
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn;
@@ -1752,7 +1747,7 @@ static void Func_str0581( ccTscb *tscb )
     smeff = (ccEffChunk *)ccse->GetChunkAdrsF( "EFF_x001", 0 );
     ccs->drawEnv->SetFog( 30000.0f, 50000.0f, 0 );
     ccSetStreamFogSw( ccs, fogOffObj, 0 );
-    evobj = ccEventObj::Create( ccs, eventObjTbl_0581 );
+    evobj = new ccEventObj( ccs, eventObjTbl_0581 );
     part = new ccStrPartGrp;
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn;
