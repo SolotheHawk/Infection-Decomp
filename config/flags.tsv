@@ -50,7 +50,7 @@ source/dungeon.cpp	-O2,p -inline auto,level=3	SetLight inlines GetWorldPos and S
 source/effect.cpp	-O2,p -inline auto	probes: every loop-bearing function and the inlined helpers match at -O2,p -inline auto; plain -O2 leaves the loop-exit nop out
 source/effect2.cpp	-O2,p -inline auto,level=4	probe: the loop-bearing constructors and __dt__22ccEffectElementManagerFv keep the nop at the loop-exit label that only ,p emits; ccExplodeElement::Draw expands AnimateFade, which the unit also defines out of line; level=3: retail expands the ccEffectElement constructor, with the ccAnimateObject constructor in it, into every element constructor (2 leaves a call); level=4: effThunderShock and ccUpheavalElementGenerate expand the effect manager constructor inside effSummonRingElement
 source/effect2.h	-O2	default
-source/enemy.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p); ctor, setAct, initEnemyCCS match
+source/enemy.cpp	-O2,p -inline auto	actEscapeX and actEscape expand actFollow and actSlide (call actMove with their argument order); float constants built with lui/ori+mtc1, nop after mtc1 (,p)
 source/enemy.h	-O2	default
 source/enemy1.cpp	-O2,p	probe: entry, dest, constructor, think, exclusive, note match with -O2,p; the units float constants are built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enemy2.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p); -O2 loads them gp-relative

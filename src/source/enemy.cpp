@@ -15,6 +15,7 @@
 #include "source/effect2.h"
 #include "system/system.h"
 #include <math.h>
+#include <string.h>
 #include "sdk/libvu0.h"
 #include "source/spc.h"
 #include "system/libccs.h"
@@ -383,32 +384,33 @@ ccEnemy::checkCrisisRate
 */
 void ccEnemy::checkCrisisRate()
 {
-    if ( tParam->atkRangeA != 0.0f )
+    if ( tParam->atkRangeA == 0.0f )
     {
-        if ( eventMng->puppetShow )
+        return;
+    }
+    if ( eventMng->puppetShow )
+    {
+        crisisRate = 0.0f;
+    }
+    else
+    {
+        crisisRate = targetDist / tParam->atkRangeA;
+        if ( crisisRate > 1.0f )
+        {
+            crisisRate = 1.0f;
+        }
+        if ( crisisRate < 0.0f )
         {
             crisisRate = 0.0f;
         }
-        else
+        crisisRate = 1.0f - crisisRate;
+        if ( crisisRate < 0.1f )
         {
-            crisisRate = targetDist / tParam->atkRangeA;
-            if ( crisisRate > 1.0f )
-            {
-                crisisRate = 1.0f;
-            }
-            if ( crisisRate < 0.0f )
-            {
-                crisisRate = 0.0f;
-            }
-            crisisRate = 1.0f - crisisRate;
-            if ( crisisRate < 0.1f )
-            {
-                crisisRate = 0.1f;
-            }
-            if ( crisisRate > 1.0f )
-            {
-                crisisRate = 0.99f;
-            }
+            crisisRate = 0.1f;
+        }
+        if ( crisisRate > 1.0f )
+        {
+            crisisRate = 0.99f;
         }
     }
 }
@@ -677,13 +679,74 @@ ccEnemy::animEnemy
 #ifdef NON_MATCHING // 00434560 animEnemy__7ccEnemyFv
 void ccEnemy::animEnemy()
 {
-    short lact;                              // s1
-    float lcr;                               // $f2
-    unsigned short lspd;                     // s0
-    float lspf;                              // sp+128
-    char anmName2[30];                       // sp+96
-    char anmName1[30];                       // sp+64
-    // TODO
+    short lact;
+    float lcr;
+    unsigned short lspd;
+    float lspf;
+    char anmName2[30];
+    char anmName1[30];
+
+    if ( anmNumOld != anmNum )
+    {
+        strcpy( anmName1, anmTbl[anmNum] );
+        anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmName1 ), 0 );
+        if ( ccs2Flag )
+        {
+            ccGetNameBossAnm( anmName1, anmName2 );
+            anm2->SetAnm( (ccAnmChunk *)ccsc2->GetChunk( anmName2 ), 0 );
+        }
+    }
+    lspd = 256;
+    if ( tParam->anmSpd != 1.0f )
+    {
+        switch ( moveFlag )
+        {
+        case 0:
+            if ( !mycon->dead && actNum != 6 )
+            {
+                lspd = 256.0f * ( 1.0f + crisisRate );
+            }
+            break;
+        case 1:
+            lspd = tParam->anmSpd * ( 256.0f * ( speed / maxSpd ) );
+            break;
+        case 2:
+            lact = actNum;
+            actNum = 0;
+            selectTarget( 0 );
+            lcr = targetDist / 400.0f;
+            if ( lcr > 1.0f )
+            {
+                lcr = 1.0f;
+            }
+            if ( lcr < 0.0f )
+            {
+                lcr = 0.0f;
+            }
+            lcr = 1.0f - lcr;
+            lspd = 256.0f + 512.0f * lcr;
+            actNum = lact;
+            selectTarget();
+            break;
+        }
+    }
+    if ( lspd < 64 )
+    {
+        lspd = 64;
+    }
+    anm->frameSpd = lspd;
+    if ( ccs2Flag )
+    {
+        anm2->frameSpd = lspd;
+    }
+    frameNum = anm->frameNow;
+    anmFlag = anm->AnimateForward();
+    noteEnemy();
+    anmNumOld = anmNum;
+    if ( ccs2Flag )
+    {
+        anm2->Animate();
+    }
 }
 #endif
 
@@ -1616,15 +1679,56 @@ unsigned char ccEnemy::selectTarget()
 ccEnemy::actMove
 ================
 */
-#ifdef NON_MATCHING // 004371e0 actMove__7ccEnemyFfffffff
 void ccEnemy::actMove( float targetMd, float paramMd, float targetDd, float paramDd, float targetSpd, float paramSpd, float paramReduce )
 {
-    float radS;                              // $f1
-    float rad1;                              // sp+76
-    float rad0;                              // sp+80
-    // TODO
+    float radS;
+    float rad1;
+    float rad0;
+
+    if ( paramReduce )
+    {
+        rad0 = mdirc[2];
+        rad1 = rad0;
+        if ( paramMd < 0.0f )
+        {
+            ccSetRad( &rad1, targetMd, -0.3f );
+        }
+        else
+        {
+            ccSetRad( &rad1, targetMd, 0.3f );
+        }
+        radS = rad1 - rad0;
+        if ( radS > PI )
+        {
+            radS -= PI * 2;
+        }
+        if ( radS < -PI )
+        {
+            radS += PI * 2;
+        }
+        if ( radS < 0.0f )
+        {
+            radS = -radS;
+        }
+        targetSpd -= targetSpd * ( radS / ( PI * paramReduce ) );
+        if ( targetSpd < 0.0f )
+        {
+            targetSpd = 0.0f;
+        }
+    }
+    if ( paramSpd )
+    {
+        ccSetDist( &speed, targetSpd, paramSpd );
+    }
+    if ( paramMd )
+    {
+        ccSetRad( &mdirc[2], targetMd, paramMd );
+    }
+    if ( paramDd )
+    {
+        ccSetRad( &dirc[2], targetDd, paramDd );
+    }
 }
-#endif
 
 /*
 ================
@@ -1651,47 +1755,180 @@ void ccEnemy::actSlide( float tMd, float pMd, float tSpd, float pSpd, float pRed
 ccEnemy::actEscape
 ================
 */
-#ifdef NON_MATCHING // 004374a0 actEscape__7ccEnemyFv
 void ccEnemy::actEscape()
 {
-    float escReduce;                         // $f20
-    int escType;                             // s0
-    // TODO
+    float escReduce;
+    int escType;
+
+    if ( !raceId )
+    {
+        actEscapeX();
+    }
+    else
+    {
+        switch ( ccCheckObjectSize( this ) )
+        {
+        case 4:
+            escReduce = 1.0f;
+            break;
+        case 3:
+            escReduce = 0.8f;
+            break;
+        case 1:
+        default:
+            escReduce = 0.4f;
+            break;
+        }
+        if ( !actCnt )
+        {
+            optFlag0 = ccRand() & 1;
+            optFlag1 = ccRand() & 1;
+        }
+        switch ( optFlag0 )
+        {
+        case 0:
+            escType = 0;
+            break;
+        case 1:
+            switch ( optFlag1 )
+            {
+            case 0:
+                escType = 1;
+                break;
+            case 1:
+                escType = 2;
+                break;
+            }
+            break;
+        }
+        actEscape( escType, escReduce );
+    }
 }
-#endif
 
 /*
 ================
 ccEnemy::actEscape
 ================
 */
-#ifdef NON_MATCHING // 00437610 actEscape__7ccEnemyFif
 void ccEnemy::actEscape( int escType, float escReduce )
 {
-    float lp;                                // $f1
-    float escapeParam;                       // sp+64
-    float crisisRaise;                       // sp+64
-    float crisisSpeed;                       // $f21
-    float crisisDirc;                        // $f20
-    // TODO
+    float lp;
+    float escapeParam;
+    float crisisRaise;
+    float crisisDirc;
+    float crisisSpeed;
+
+    if ( tParam->atkRangeA < 100.0f )
+    {
+        crisisRate = 0.8f;
+    }
+    if ( !raceId )
+    {
+        actEscapeX();
+    }
+    else
+    {
+        if ( mycon->hold )
+        {
+            escReduce /= 1.5f;
+        }
+        escapeParam = 1.0f;
+        crisisRaise = 10.0f * crisisRate;
+        crisisRaise = escapeParam * ( crisisRaise * crisisRaise ) / 100.0f;
+        crisisSpeed = maxSpd + maxSpd * crisisRaise;
+        crisisDirc = ccPiLimit( PI + targetDirc );
+        if ( crisisRate < 0.4f )
+        {
+            lp = ccRandF( PI / 10 ) + PI * 0.4f * ( 1.0f - crisisRate );
+            if ( ( eneRand >> 1 ) & 1 )
+            {
+                lp *= -1.0f;
+            }
+        }
+        else if ( crisisRate < 0.8f )
+        {
+            lp = PI * 0.4f * crisisRate;
+            if ( !( ( eneRand >> 1 ) & 1 ) )
+            {
+                lp *= -1.0f;
+            }
+        }
+        else
+        {
+            lp = 0.0f;
+        }
+        crisisDirc = ccPiLimit( crisisDirc + lp );
+        switch ( escType )
+        {
+        default:
+        case 0:
+            actMove( crisisDirc, crisisRate / 5.0f * escReduce, crisisDirc, 0.1f * escReduce, crisisSpeed,
+                     crisisRate / 10.0f * escReduce, escReduce );
+            break;
+        case 1:
+            actMove( crisisDirc, crisisRate / 5.0f * escReduce, targetDirc, 0.05f * escReduce, crisisSpeed,
+                     crisisRate / 10.0f * escReduce, escReduce );
+            break;
+        case 2:
+            actSlide( crisisDirc, 0.05f * escReduce, crisisSpeed, crisisRate / 10.0f * escReduce, escReduce );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccEnemy::actEscapeX
 ================
 */
-#ifdef NON_MATCHING // 00437960 actEscapeX__7ccEnemyFv
 void ccEnemy::actEscapeX()
 {
-    float lp;                                // $f1
-    float escapeParam;                       // $f2
-    float crisisRaise;                       // sp+48
-    float crisisParam;                       // sp+48
-    float crisisSpeed;                       // $f20
-    float crisisDirc;                        // $f21
-    // TODO
+    float lp;
+    float escapeParam;
+    float crisisRaise;
+    float crisisParam;
+    float crisisSpeed;
+    float crisisDirc;
+
+    if ( actCnt > 60 )
+    {
+        if ( selectAttack() )
+        {
+            setAct( 6 );
+            actFollow( targetDirc, 0.3f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            setAct( 5 );
+        }
+        return;
+    }
+    escapeParam = 1.1f + ccRandF( 0.2f );
+    crisisRaise = 10.0f * crisisRate;
+    crisisParam = escapeParam * ( crisisRaise * crisisRaise ) / 100.0f;
+    crisisSpeed = maxSpd + maxSpd * crisisParam;
+    crisisDirc = ccPiLimit( PI + targetDirc );
+    if ( crisisRate < 0.4f )
+    {
+        lp = ccRandF( PI / 10 ) + PI * 0.4f * ( 1.0f - crisisRate );
+        if ( ( eneRand >> 1 ) & 1 )
+        {
+            lp *= -1.0f;
+        }
+    }
+    else if ( crisisRate < 0.8f )
+    {
+        lp = PI * 0.4f * crisisRate;
+        if ( !( ( eneRand >> 1 ) & 1 ) )
+        {
+            lp *= -1.0f;
+        }
+    }
+    else
+    {
+        lp = 0.0f;
+    }
+    crisisDirc = ccPiLimit( crisisDirc + lp );
+    actMove( crisisDirc, 0.2f, crisisDirc, 0.5f, crisisSpeed, crisisRate, 2.0f );
 }
-#endif
 
