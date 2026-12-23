@@ -189,11 +189,9 @@ public:
     }
     ~ROOMLIGHT();
     // invented names (defined in dungeon.cpp)
-    void SetLamp( ccCoord *coord, ccStream *stream, char const *name,
+    void SetLamp( ccStream *stream, ccCoord *coord, char *name,
         float x, float y, float z, unsigned int col );
-    void SetFlame( ccCoord *coord, ccStream *stream, char const *name,
-        float x, float y, float z );
-    void SetFlame2( ccCoord *coord, ccStream *stream, char const *name,
+    void SetFlame2( ccStream *stream, ccCoord *coord, char *name,
         float x, float y, float z );
     // invented name (defined in dungeon.cpp)
     void Draw();
