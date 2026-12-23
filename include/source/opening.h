@@ -9,6 +9,7 @@
 #define OPENING_H
 
 #include "sdk/sce.h"
+#include "system/system.h"    // ccSys, the pad
 
 class ccStream;
 class ccCoord;
@@ -57,6 +58,9 @@ public:
     void EndDataLoad();
     void SetNeutral();
     void PlayNewGame();
+    // invented name: true on a press of the button, and again as it repeats while
+    // held (retail expands it for both directions)
+    bool PadRepeat( int btn );
 
     ccStream *m_ccsc;                            // 0x00
     int m_Mask;                                  // 0x04
@@ -124,6 +128,32 @@ public:
     BootMem_Control *m_APP_BootMem;              // 0x23c
     NextDataLoad_Control *m_APP_NextDataLoad;    // 0x240
 };
+
+inline bool ccOpening_Control::PadRepeat( int btn )
+{
+    if ( ccSys->pad[0].push & btn )
+    {
+        m_Pushflg = 1;
+        return true;
+    }
+    if ( ccSys->pad[0].unpush & btn )
+    {
+        m_RepeatCount = 30;
+        m_Pushflg = 0;
+        return false;
+    }
+    if ( ccSys->pad[0].repeat & btn )
+    {
+        m_Pushcnt++;
+        if ( m_Pushcnt == m_RepeatCount )
+        {
+            m_RepeatCount = 9;
+            m_Pushcnt = 2;
+            return true;
+        }
+    }
+    return false;
+}
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 class ccSaveSys;

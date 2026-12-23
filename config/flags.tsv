@@ -135,7 +135,7 @@ source/message.cpp	-O2,p -inline auto	loop-exit nops (the ctor's); -inline auto:
 source/mother.cpp	-O2,p -inline auto	-O2,p: the request loop-exit nops need ,p; -inline auto: retail expands ccLoadOverlay into ccSetupDemo after its out-of-line copy
 source/mpeg.cpp	-O2,p -inline auto	voBufIsFull probe; startDisplay and WakeThread loops need ,p; videoDecFlush expands videoDecEndPut, which also exists out of line
 source/mwUtils_PS2.c	-O2	delay 0/3; mwLoadOverlay byte-exact at -O2 (probe SDK declarations); -O3 and up change mwInit and mwBload
-source/opening.cpp	-O2	delay 0/31
+source/opening.cpp	-O2,p	LogoMain/PlayOpeningStream loops: -O2,p matches one more function and 400 fewer differing words than -O2; -inline settings change nothing
 source/particle.cpp	-O2,p -inline auto	-O2,p: ccParticleGenerator::~ccParticleGenerator matches (loop-exit nops); -inline auto: retail expands the generator destructor into FreeParticleCtrl after its out-of-line copy
 source/party.cpp	-O2,p -inline auto	probe (CheckMemberID, DelMember: out-of-line and also inlined into checkPartyMenberNum, resignParty, which only -inline auto does; loop-exit nops need ,p)
 source/personal.cpp	-O2,p -inline auto,level=3	-O2,p: loop-exit nops; -inline auto: retail expands ChatMessage and MessageIndex into the message functions after their out-of-line copies; level=3: ResurrectSPC expands SysMsgFromMeToMe with ccAISysMsgSendP, the free-slot search and the time read inside it (level=2 leaves the last two out of line)
