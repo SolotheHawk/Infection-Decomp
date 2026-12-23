@@ -1,5 +1,6 @@
 # source/menu.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
 # symbol	constants, numbered as `uninit` numbers them
+BreedingMenuDisp__10ccMenuCtrlFv	2
 DataDrainDemoMenuDisp__10ccMenuCtrlFv	2
 FountainMenuDisp2__10ccMenuCtrlFv	2
 GateMenuT__10ccMenuCtrlFv	1,2,4

@@ -13264,24 +13264,225 @@ void ccMenuCtrl::BreedingMenu()
 ccMenuCtrl::BreedingMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0054cd70 BreedingMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::BreedingMenuDisp()
 {
-    FOOD_PARAM *f;                           // s1
-    GROWTH_PARAM *g;                         // v0
-    int df;                                  // v0
-    int y;                                   // s1
-    int x;                                   // v0
-    int dy;                                  // s3
-    int my;                                  // s2
-    int impi;                                // fp
-    char *imp;                               // v0
-    int i;                                   // s1
-    char str[177];                           // sp+160
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    char str[177];
+    int i;
+    char *imp;
+    int impi;
+    int my;
+    int dy;
+    int x;
+    int y;
+    int df;
+    GROWTH_PARAM *g;
+    FOOD_PARAM *f;
+
+    ml = &menuList[menu];
+    if ( exceptionDisp == 1 )
+    {
+        SetSpriteColor( menuWindow, 7 );
+        SetSpriteColor( menuKanji, 7 );
+        SetFontColor( font, 7 );
+    }
+    else
+    {
+        SetSpriteColor( menuWindow, 0 );
+        SetSpriteColor( menuKanji, 0 );
+        SetFontColor( font, 0 );
+    }
+    menuWindow->SetAlpha( alpha );
+    menuKanji->SetAlpha( alpha );
+    menuKanji->SetClm( 16, 0, 0, 1 );
+    font->SetAlpha( alpha );
+    font->SetType( 1 );
+    menuWindow->SetPos( 39.0f, 36.0f );
+    if ( ml->my > ml->y )
+    {
+        menuWindow->DispSquareSB( 11, ml->y, ml->dy, ml->my, 0,
+                                  ccListTitle( ml ) );
+    }
+    else
+    {
+        menuWindow->DispSquare( 11, ml->y, ccListTitle( ml ) );
+    }
+    str[0] = 0;
+    imp = saveData->impItemList;
+    my = 0;
+    dy = 0;
+    for ( i = 26; i < 42; i++ )
+    {
+        if ( imp[i] > 0 )
+        {
+            if ( my >= ml->dy )
+            {
+                ccKanjiStrcat( str, ccGetItemName( 15, i ), 16 );
+                if ( dy == ml->select - ml->dy )
+                {
+                    df = 3;
+                    if ( exceptionDisp == 2 )
+                    {
+                        df = 2;
+                    }
+                    menuWindow->DispSelectCursol( 39.0f, dy * 20 + 52, 11,
+                                                  dy, alpha, df );
+                    impi = i;
+                }
+                font->SetPos( 175.0f, dy * 20 + 52 );
+                font->MakeNum( 0, 3, imp[i] );
+                menuKanji->SetPos( 53.0f, dy * 20 + 52 );
+                menuKanji->MakePacket( dy, 1 );
+                dy++;
+                if ( dy >= 8 )
+                {
+                    break;
+                }
+            }
+            my++;
+        }
+    }
+    menuKanji->Extract( str );
+    SetSpriteColor( menuWindow, 7 );
+    menuWindow->SetAlpha( alpha );
+    menuWindow->SetPos( 336.0f, 36.0f );
+    menuWindow->DispSquare( 9, 6, "STATUS" );
+    SetSpriteColor( settingKanji[0], 7 );
+    settingKanji[0]->SetAlpha( alpha );
+    settingKanji[0]->SetClm( 16, 0, 0, 1 );
+    settingKanji[0]->Extract( breedingMenuStr );
+    for ( i = 0; i < 6; i++ )
+    {
+        settingKanji[0]->SetPos( 350.0f, i * 20 + 52 );
+        settingKanji[0]->MakePacket( i, 1 );
+    }
+    g = ccGetGrowth( saveData, game->server );
+    if ( exceptionDisp == 2 )
+    {
+        f = &foodTbl[impi - 26];
+        if ( f->size < 0 )
+        {
+            SetFontColor( font, 23 );
+        }
+        else if ( f->size > 0 )
+        {
+            SetFontColor( font, 20 );
+        }
+        else
+        {
+            SetFontColor( font, 7 );
+        }
+        font->SetAlpha( alpha );
+        font->SetPos( 434.0f, 52.0f );
+        font->MakeSignedNum( 3, f->size * waitCount + g->size );
+        if ( f->smell < 0 )
+        {
+            SetFontColor( font, 23 );
+        }
+        else if ( f->smell > 0 )
+        {
+            SetFontColor( font, 20 );
+        }
+        else
+        {
+            SetFontColor( font, 7 );
+        }
+        font->SetAlpha( alpha );
+        font->SetPos( 434.0f, 72.0f );
+        font->MakeSignedNum( 3, f->smell * waitCount + g->smell );
+        if ( f->crooked < 0 )
+        {
+            SetFontColor( font, 23 );
+        }
+        else if ( f->crooked > 0 )
+        {
+            SetFontColor( font, 20 );
+        }
+        else
+        {
+            SetFontColor( font, 7 );
+        }
+        font->SetAlpha( alpha );
+        font->SetPos( 434.0f, 92.0f );
+        font->MakeSignedNum( 3, f->crooked * waitCount + g->crooked );
+        if ( f->cruel < 0 )
+        {
+            SetFontColor( font, 23 );
+        }
+        else if ( f->cruel > 0 )
+        {
+            SetFontColor( font, 20 );
+        }
+        else
+        {
+            SetFontColor( font, 7 );
+        }
+        font->SetAlpha( alpha );
+        font->SetPos( 434.0f, 112.0f );
+        font->MakeSignedNum( 3, f->cruel * waitCount + g->cruel );
+        if ( f->iq < 0 )
+        {
+            SetFontColor( font, 23 );
+        }
+        else if ( f->iq > 0 )
+        {
+            SetFontColor( font, 20 );
+        }
+        else
+        {
+            SetFontColor( font, 7 );
+        }
+        font->SetAlpha( alpha );
+        font->SetPos( 434.0f, 132.0f );
+        font->MakeSignedNum( 3, f->iq * waitCount + g->iq );
+        if ( f->pure < 0 )
+        {
+            SetFontColor( font, 23 );
+        }
+        else if ( f->pure > 0 )
+        {
+            SetFontColor( font, 20 );
+        }
+        else
+        {
+            SetFontColor( font, 7 );
+        }
+        font->SetAlpha( alpha );
+        font->SetPos( 434.0f, 152.0f );
+        font->MakeSignedNum( 3, f->pure * waitCount + g->pure );
+    }
+    else
+    {
+        SetFontColor( font, 7 );
+        font->SetAlpha( alpha );
+        font->SetPos( 434.0f, 52.0f );
+        font->MakeSignedNum( 3, g->size );
+        font->SetPos( 434.0f, 72.0f );
+        font->MakeSignedNum( 3, g->smell );
+        font->SetPos( 434.0f, 92.0f );
+        font->MakeSignedNum( 3, g->crooked );
+        font->SetPos( 434.0f, 112.0f );
+        font->MakeSignedNum( 3, g->cruel );
+        font->SetPos( 434.0f, 132.0f );
+        font->MakeSignedNum( 3, g->iq );
+        font->SetPos( 434.0f, 152.0f );
+        font->MakeSignedNum( 3, g->pure );
+    }
+    if ( exceptionDisp == 2 )
+    {
+        y = ( ml->select - ml->dy ) * 20 + 54;
+        SetSpriteColor( menuWindowPr, 7 );
+        menuWindowPr->SetAlpha( alpha );
+        menuWindowPr->SetPos( 257.0f, y - 16 );
+        menuWindowPr->DispSquare( 2, 1, 0 );
+        menuWindowPr->DispSelectCursol( 257.0f, y, 2, ml->select - ml->dy,
+                                        alpha, 6 );
+        SetFontColor( font, 22 );
+        font->SetAlpha( alpha );
+        font->SetPos( 277.0f, y );
+        font->MakeNum( 0, 2, waitCount );
+    }
 }
-#endif
 
 /*
 ================
