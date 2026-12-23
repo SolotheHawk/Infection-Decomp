@@ -1639,15 +1639,196 @@ void ccPGuso::evoActPon1()
 ccPGuso::evoActPon2
 ================
 */
-#ifdef NON_MATCHING // 0050d5a0 evoActPon2__7ccPGusoFv
 void ccPGuso::evoActPon2()
 {
-    float ambs[4];                           // sp+64
-    float amb[4];                            // sp+48
-    ccAnm *anmNow;                           // s0
-    // TODO
+    ccAnm *anmNow;
+
+    switch ( evonum )
+    {
+    case 0:
+        SetBaseParam( ccGetNpcParam( 157 ) );
+        inuID = 157;
+        if ( grow.level < 2 )
+        {
+            anmTbl = pgAnmPtr[0];
+            changeAnmPG( 4, 0 );
+            evoflag = 1;
+            evonum = 10;
+        }
+        else
+        {
+            anmTbl = pgAnmPtr[2];
+            changeAnmPG( 4, 2 );
+            evonum++;
+        }
+        transrate[0] = transparency;
+        transrate[1] = 0.0f;
+        changeAnmPG( 4, 2 );
+        evocnt = 11;
+        ccVoiceRequest( -3, 37 );
+        break;
+
+    case 1:
+        if ( grow.level < 2 )
+        {
+            anmNow = anm;
+        }
+        else
+        {
+            anmNow = anmB;
+        }
+        if ( anmNow->frameNow >= 60 )
+        {
+            dmylevel = 3;
+            grow.level = 3;
+            changeAnmPG( 0, dmylevel );
+            scale[0] = pgScale = 1.2f;
+            scale[1] = pgScale;
+            scale[2] = pgScale;
+            *gSaveParam = grow;
+            evonum++;
+            evocnt = 0;
+        }
+        else
+        {
+            if ( anmNow->frameNow < 30 )
+            {
+                scale[1] += 0.01f;
+                scale[2] += 0.04f;
+            }
+            else
+            {
+                scale[1] += 0.01f;
+                scale[2] -= 0.02f;
+            }
+            if ( anmNow->frameNow > 30 && ( anmNow->frameNow % 2 ) )
+            {
+                evoEff();
+            }
+            if ( anmNow->frameNow == 30 )
+            {
+                effEvolvePG( this );
+            }
+        }
+        break;
+
+    case 2:
+        if ( evocnt++ > 90 )
+        {
+            actProcess = 3;
+            evonum++;
+        }
+        break;
+
+    case 10:
+        anmNow = anm;
+        if ( anmNow->frameNow >= 60 )
+        {
+            evonum = 20;
+            dmylevel = 3;
+            grow.level = 3;
+            changeAnmPG( 0, dmylevel );
+            scale[0] = pgScale = 1.2f;
+            scale[1] = pgScale;
+            scale[2] = pgScale;
+            *gSaveParam = grow;
+            evoflag = 0;
+            transrate[0] = 0.0f;
+            transrate[1] = 1.0f;
+            anmB->SetLocalTp( 1.0f );
+        }
+        else
+        {
+            if ( anmNow->frameNow < 30 )
+            {
+                scale[1] += 0.02f;
+                scale[2] += 0.05f;
+            }
+            else
+            {
+                scale[1] += 0.01f;
+                scale[2] -= 0.02f;
+            }
+            if ( anmNow->frameNow > 30 && ( anmNow->frameNow % 2 ) )
+            {
+                evoEff();
+            }
+            if ( anmNow->frameNow == 30 )
+            {
+                effEvolvePG( this );
+            }
+        }
+        break;
+
+    case 20:
+        evoflag = 0;
+        growthNum = 0;
+        actProcess = 3;
+        chatFlag = 1;
+        return;
+    }
+    if ( evoflag )
+    {
+        worldman->SetActiveLayer( 5 );
+        anm->Animate();
+        anm->SetMatrix_PosRotZYXScale( pos, dirc, scale );
+        anm->NoteProcess();
+        anmB->Animate();
+        anmB->SetMatrix_PosRotZYX( pos, dirc );
+        anmB->NoteProcess();
+        switch ( evonum )
+        {
+        case 0:
+            Draw();
+            break;
+
+        case 10:
+            if ( hitAttribute & 0x40000 )
+            {
+                float amb[4];
+                float ambs[4];
+
+                ccDrawEnv::active->GetAmbient( amb );
+                ambs[0] = amb[0];
+                ambs[1] = amb[1];
+                ambs[2] = amb[2];
+                ccDrawEnv::active->SetAmbient( ambs );
+                worldman->SleepDistantLight();
+                anm->localtp = transrate[0];
+                anm->Draw();
+                if ( !( evocnt % 5 ) )
+                {
+                    ccDrawEnv::active->SetShadowAlpha( transrate[1] );
+                    anmB->localtp = transrate[1];
+                    anmB->Draw();
+                }
+                worldman->AwakeDistantLight();
+                ccDrawEnv::active->SetAmbient( amb );
+            }
+            else
+            {
+                anm->localtp = transrate[0];
+                anm->Draw();
+                if ( !( evocnt % 5 ) )
+                {
+                    ccDrawEnv::active->SetShadowAlpha( transrate[1] );
+                    anmB->localtp = transrate[1];
+                    anmB->Draw();
+                }
+            }
+            evocnt++;
+            evocnt = (unsigned char)evocnt;
+            break;
+
+        case 2:
+        case 3:
+            anmB->localtp = transrate[1];
+            anmB->Draw();
+            break;
+        }
+        worldman->SetActiveLayer( 0 );
+    }
 }
-#endif
 
 /*
 ================
