@@ -1976,6 +1976,7 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
 DUNGEON::MakeRealMap
 ================
 */
+#ifdef NON_MATCHING // 005be020 MakeRealMap__7DUNGEONFv MATCH-PENDING: R17, byte-exact only with the dead store k = roomdata[i].dirc, which adds no instruction: it only moves registers (the debug info has k in v0)
 void DUNGEON::MakeRealMap()
 {
     int i;
@@ -2012,8 +2013,7 @@ void DUNGEON::MakeRealMap()
                 realmap[level][j + roomdata[i].x][k + roomdata[i].y].here = roomdata[i].index;
             }
         }
-        // NOTE: a dead store. Retail loads the byte into the inner index's register here and records k
-        // without one; the tests below read the byte again
+        // a stand-in: nothing reads it, and it only moves registers
         k = roomdata[i].dirc;
         if ( roomdata[i].dirc & 1 )
         {
@@ -2045,6 +2045,7 @@ void DUNGEON::MakeRealMap()
         }
     }
 }
+#endif
 
 // invented name: an edit data's item word (the attribute above, the three-digit number below) as the four
 // characters ccGetItemEditCode reads

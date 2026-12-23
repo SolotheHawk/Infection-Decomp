@@ -229,7 +229,7 @@ void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
                 else
                 {
                     temp->alpha = 128;
-                minimap->SetAlpha( 128 );
+                    minimap->SetAlpha( 128 );
                 }
                 minimap->MakePacket( 0, 1 );
             }
@@ -430,8 +430,8 @@ void WORLD::DrawHeightOnMiniMap( int subx, int suby, int *xpos, int *ypos, float
 
 static char *mapmsg[2] = { "Overall Map", "Default Map" };
 
-// invented name: a length in map cells as dots of the mini map. The assertion, always true here, leaves no code of its
-// own: retail shows it by computing the length again at every call
+// invented name: a length in map cells as dots of the mini map. The assertion, always true here, is a
+// stand-in: it only makes the compiler compute the length again at every call, as retail does
 static inline int MapDots( int n, int unit )
 {
     ccASSERT( unit );
@@ -443,6 +443,7 @@ static inline int MapDots( int n, int unit )
 WORLD::DrawMiniMap
 ================
 */
+#ifdef NON_MATCHING // 005a3940 DrawMiniMap__5WORLDFv MATCH-PENDING: R17, byte-exact only with an always-true ccASSERT in the helper MapDots; retail works subx * 2 and ( suby - 80 ) * 2 out again at every call, but nothing shows an assertion is why
 void WORLD::DrawMiniMap()
 {
     static float r = 0.0f;
@@ -569,6 +570,7 @@ void WORLD::DrawMiniMap()
     minimap->SendPacketS();
     worldman->SetActiveLayer( 1 );
 }
+#endif
 
 /*
 ================
@@ -1186,7 +1188,7 @@ inline int WORLD::CheckHill( int x, int y, int size, int *cell )
 }
 
 // invented name: a height of a hill whose corner is put on the field's grid of unit. The assertion, always true here,
-// leaves no code of its own: retail shows it by computing the corner again at every call
+// is a stand-in: it only makes the compiler compute the corner again at every call, as retail does
 inline void WORLD::SetHillHeight( int i, int j, int x, int y, float z, int unit )
 {
     ccASSERT( unit );
@@ -1198,6 +1200,7 @@ inline void WORLD::SetHillHeight( int i, int j, int x, int y, float z, int unit 
 WORLD::MakeHill
 ================
 */
+#ifdef NON_MATCHING // 005a6b00 MakeHill__5WORLDFi MATCH-PENDING: R17, byte-exact only with an always-true ccASSERT in the helper SetHillHeight; retail works the corner out again at every call, but nothing shows an assertion is why
 int WORLD::MakeHill( int size )
 {
     int x;
@@ -1234,6 +1237,7 @@ retry:
     delete fractal;
     return 1;
 }
+#endif
 
 /*
 ================
