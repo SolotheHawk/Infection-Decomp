@@ -4490,9 +4490,7 @@ void DUNGEON::SetDoor( int lvl, int idx )
 
             if ( gDist[0] < gDist[1] )
             {
-                int minA = 0;
-            int minB;
-
+                minA = 0;
             }
             else
             {
@@ -4863,16 +4861,29 @@ static inline void GetShiftedBlock( float *wpos )
     int row = (int)( y / blocksize );
 }
 
-// invented names: the save data's area bans, through helpers (retail loads the
-// dungeon number before saveData)
-static inline int CheckAreaBan( int field, int dungeon, int floor, int block )
+// invented names: the parts of the map cell a position is in
+static inline unsigned char GetMapHere( DUNGEON *d, float *now )
 {
-    return saveData->CheckAreaBan( field, dungeon, floor, block );
+    const float blocksize = 750.0f;
+    int x = (int)( now[0] / blocksize );
+    int y = (int)( now[1] / blocksize );
+    return d->realmap[d->level][x][y].here;
 }
 
-static inline void SetAreaBan( int field, int dungeon, int floor, int block )
+static inline unsigned char GetMapNext( DUNGEON *d, float *now )
 {
-    saveData->SetAreaBan( field, dungeon, floor, block );
+    const float blocksize = 750.0f;
+    int x = (int)( now[0] / blocksize );
+    int y = (int)( now[1] / blocksize );
+    return d->realmap[d->level][x][y].next;
+}
+
+static inline unsigned char GetMapDirc( DUNGEON *d, float *now )
+{
+    const float blocksize = 750.0f;
+    int x = (int)( now[0] / blocksize );
+    int y = (int)( now[1] / blocksize );
+    return d->realmap[d->level][x][y].d;
 }
 
 /*
@@ -4880,25 +4891,24 @@ static inline void SetAreaBan( int field, int dungeon, int floor, int block )
 DUNGEON::GotoNextRoom
 ================
 */
-#ifdef NON_MATCHING // 005c9e10 GotoNextRoom__7DUNGEONFPfPf OPEN: 2178 of 2260 words, size/frame: retail saves s7 and f22 and reads the map cell after all four conversions; ours works level*19200 out first, so later rows are shifted
 int DUNGEON::GotoNextRoom( float *nxt, float *now )
 {
     float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float dmy[4];
-    float blocksize = 750.0f;
     ccCoord *coord;
     ROOMDATA *roomdata;
     int ret;
     unsigned char here;
     unsigned char next;
     unsigned char direc;
+    float blocksize = 750.0f;
     ccDummyPosRotChunk *dmyPosRot;
 
     GetShiftedBlock( now );
-    here = realmap[level][(int)( now[0] / blocksize )][(int)( now[1] / blocksize )].here;
-    next = realmap[level][(int)( now[0] / blocksize )][(int)( now[1] / blocksize )].next;
-    direc = realmap[level][(int)( now[0] / blocksize )][(int)( now[1] / blocksize )].d;
+    here = GetMapHere( this, now );
+    next = GetMapNext( this, now );
+    direc = GetMapDirc( this, now );
     p[0] = pos[level][here][0];
     p[1] = pos[level][here][1];
     worldman->SetPrevRoom( p );
@@ -4933,10 +4943,11 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
     switch ( isEventArea )
     {
     case 23:
-        switch ( GetBigRoomType( edit, level, next ) )
+        ret = GetBigRoomType( edit, level, next );
+        switch ( ret )
         {
         case 25:
-                if ( CheckAreaBan( 23, game->dungeon, level, next ) )
+                if ( saveData->CheckAreaBan( 23, game->GetDungeon(), level, next ) )
                 {
                     SetRoom( level, here );
                     return -100;
@@ -4957,11 +4968,12 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
         }
         break;
     case 25:
-        switch ( GetBigRoomType( edit, level, next ) )
+        ret = GetBigRoomType( edit, level, next );
+        switch ( ret )
         {
         case 25:
         case 28:
-                if ( CheckAreaBan( 25, game->dungeon, level, next ) )
+                if ( saveData->CheckAreaBan( 25, game->GetDungeon(), level, next ) )
                 {
                     SetRoom( level, here );
                     return -100;
@@ -4982,10 +4994,11 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
         }
         break;
     case 48:
-        switch ( GetBigRoomType( edit, level, next ) )
+        ret = GetBigRoomType( edit, level, next );
+        switch ( ret )
         {
         case 29:
-                if ( CheckAreaBan( 48, game->dungeon, level, next ) )
+                if ( saveData->CheckAreaBan( 48, game->GetDungeon(), level, next ) )
                 {
                     SetRoom( level, here );
                     return -100;
@@ -5006,10 +5019,11 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
         }
         break;
     case 71:
-        switch ( GetBigRoomType( edit, level, next ) )
+        ret = GetBigRoomType( edit, level, next );
+        switch ( ret )
         {
         case 30:
-                if ( CheckAreaBan( 71, game->dungeon, level, next ) )
+                if ( saveData->CheckAreaBan( 71, game->GetDungeon(), level, next ) )
                 {
                     SetRoom( level, here );
                     return -100;
@@ -5030,10 +5044,11 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
         }
         break;
     case 77:
-        switch ( GetBigRoomType( edit, level, next ) )
+        ret = GetBigRoomType( edit, level, next );
+        switch ( ret )
         {
         case 31:
-                if ( CheckAreaBan( 77, game->dungeon, level, next ) )
+                if ( saveData->CheckAreaBan( 77, game->GetDungeon(), level, next ) )
                 {
                     SetRoom( level, here );
                     return -100;
@@ -5054,10 +5069,11 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
         }
         break;
     case 101:
-        switch ( GetBigRoomType( edit, level, next ) )
+        ret = GetBigRoomType( edit, level, next );
+        switch ( ret )
         {
         case 32:
-                if ( CheckAreaBan( 101, game->dungeon, level, next ) )
+                if ( saveData->CheckAreaBan( 101, game->GetDungeon(), level, next ) )
                 {
                     SetRoom( level, here );
                     return -100;
@@ -5078,10 +5094,11 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
         }
         break;
     case 16:
-        switch ( GetBigRoomType( edit, level, next ) )
+        ret = GetBigRoomType( edit, level, next );
+        switch ( ret )
         {
         case 26:
-                if ( CheckAreaBan( 108, game->dungeon, level, next ) )
+                if ( saveData->CheckAreaBan( 108, game->GetDungeon(), level, next ) )
                 {
                     SetRoom( level, here );
                     return -100;
@@ -5098,10 +5115,11 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
         }
         break;
     case 91:
-        switch ( GetBigRoomType( edit, level, next ) )
+        ret = GetBigRoomType( edit, level, next );
+        switch ( ret )
         {
         case 35:
-                if ( CheckAreaBan( 108, game->dungeon, level, next ) )
+                if ( saveData->CheckAreaBan( 108, game->GetDungeon(), level, next ) )
                 {
                     SetRoom( level, here );
                     return -100;
@@ -5126,16 +5144,17 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
     case 47:
     case 73:
     case 108:
-        switch ( GetBigRoomType( edit, level, next ) )
+        ret = GetBigRoomType( edit, level, next );
+        if ( ret )
         {
-                if ( CheckAreaBan( isEventArea, game->dungeon, level, next ) )
+                if ( saveData->CheckAreaBan( isEventArea, game->GetDungeon(), level, next ) )
                 {
                     SetRoom( level, here );
                     return -100;
                 }
                 if ( isEventArea == 66 )
                 {
-                    SetAreaBan( isEventArea, game->dungeon, level, next );
+                    saveData->SetAreaBan( isEventArea, game->GetDungeon(), level, next );
                 }
                 return -255;
         }
@@ -5216,7 +5235,6 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
     roomEnterFlag = 1;
     return next;
 }
-#endif
 
 static char *levelstr[10] = { "B 1", "B 2", "B 3", "B 4", "B 5", "B 6", "B 7", "B 8", "B 9", "B 10" };
 
