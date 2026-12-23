@@ -5696,44 +5696,341 @@ void ccMenuCtrl::ItemMenu()
     }
 }
 
+// invented name: ITEM_CODE of a list row's two parts
+static inline int ccMakeItemCode( int category, int id )
+{
+    return ITEM_CODE( category, id );
+}
+
 /*
 ================
 ccMenuCtrl::ItemMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0052e6c0 ItemMenuDisp__10ccMenuCtrlFv
 void ccMenuCtrl::ItemMenuDisp()
 {
-    int y;                                   // s2
-    int x;                                   // v0
-    int sid;                                 // v0
-    float pos[4];                            // sp+496
-    ccChar *cmnd;                            // v0
-    int useful;                              // v0
-    int rh;                                  // s2
-    ccItemList *il;                          // s1
-    int i;                                   // s6
-    int my;                                  // v0
-    char str[177];                           // sp+304
-    int ski;                                 // s0
-    int kn;                                  // s5
-    int df;                                  // v0
-    // int x;                                   // v0 (listed again: an inner block's local of the same name)
-    int n1;                                  // v0
-    int n0;                                  // v0
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    int ins;                                 // v1
-    // int i;                                   // v1 (listed again: an inner block's local of the same name)
-    // ccItemList *il;                          // v0 (listed again: an inner block's local of the same name)
-    int in;                                  // a0
-    ccItemList itlist[40];                   // sp+144
-    // int i;                                   // a1 (listed again: an inner block's local of the same name)
-    // int y;                                   // a0 (listed again: an inner block's local of the same name)
-    // ccChar *cmnd;                            // v0 (listed again: an inner block's local of the same name)
-    ccMenuList *ml;                          // s7
-    // TODO
+    int ski;
+    int y;
+    int sid;
+    ccChar *cmnd;
+    int useful;
+    ccItemList *il;
+    int i;
+    int my;
+    ccItemList itlist[40];
+    char str[177];
+    float pos[4];
+    int kn;
+    int df;
+    int n1;
+    int n0;
+    ccMenuList *ml;
+    int rh;
+
+    ml = &menuList[menu];
+    cmnd = 0;
+    if ( menu == 31 )
+    {
+        int y = 0;
+
+        for ( int i = 0; i < 3; i++ )
+        {
+            cmnd = ccPartyManager.memberChar[i];
+            if ( cmnd )
+            {
+                if ( y == temp[0] )
+                {
+                    break;
+                }
+                y++;
+            }
+        }
+    }
+    else
+    {
+        cmnd = plw.pw;
+    }
+    SetItemList( cmnd->base->id, ml->page, itlist, 0 );
+    font->SetType( 1 );
+    SetFontColor( font, 7 );
+    font->SetAlpha( alpha );
+    {
+        ccItemList *il;
+        {
+            int ins = 0;
+            il = saveData->GetItemList( cmnd->base->id );
+
+            for ( int i = 0; i < 40; i++ )
+            {
+                if ( il->category >= 0 && il->id >= 0 && il->num > 0 )
+                {
+                    ins++;
+                }
+                il++;
+            }
+            font->SetPos( 87.0f, 56.0f );
+            font->MakeNum( 0, 2, ins );
+            font->MakePacketStr( (char *)"/", 0 );
+            font->MakeNum( 0, 2, 40 );
+        }
+        if ( cmnd == plw.pw )
+        {
+            {
+                int in = 0;
+                il = saveData->plItemList;
+
+                for ( int i = 0; i < 99; i++ )
+                {
+                    if ( il->category >= 0 && il->id >= 0 && il->num > 0 )
+                    {
+                        in++;
+                    }
+                    il++;
+                }
+                font->SetPos( 159.0f, 56.0f );
+                font->MakeNum( 0, 2, in );
+                font->MakePacketStr( (char *)"/", 0 );
+                font->MakeNum( 0, 2, 99 );
+            }
+        }
+    }
+    if ( exceptionDisp == 1 )
+    {
+        SetSpriteColor( menuWindow, 7 );
+        SetSpriteColor( menuKanji, 7 );
+        SetSpriteColor( settingKanji[0], 7 );
+        SetSpriteColor( itemIcon, 7 );
+        SetFontColor( font, 7 );
+    }
+    else
+    {
+        SetSpriteColor( menuWindow, 0 );
+        SetSpriteColor( menuKanji, 0 );
+        SetSpriteColor( settingKanji[0], 0 );
+        SetSpriteColor( itemIcon, 0 );
+        SetFontColor( font, 0 );
+    }
+    menuWindow->SetAlpha( alpha );
+    menuKanji->SetAlpha( kanjiAlpha );
+    settingKanji[0]->SetAlpha( kanjiAlpha );
+    itemIcon->SetAlpha( kanjiAlpha );
+    font->SetAlpha( kanjiAlpha );
+    menuWindow->SetType( 1 );
+    itemIcon->SetSource( 0, 288, 9 );
+    itemIcon->SetSize( 14, 16 );
+    menuWindow->SetPos( 39.0f, 96.0f );
+    menuWindow->DispSquareTag( ml->x, ml->y, ml->page, ml->pageNum, 8 );
+    if ( ml->y < ml->my )
+    {
+        menuWindow->SetPos( 39.0f, 96.0f );
+        menuWindow->DispScrollBar( ml->x, ml->y, ml->dy, ml->my );
+    }
+    menuWindow->SetPos( 55.0f, 64.0f );
+    menuWindow->DispButton( 4 );
+    SetSpritePosXF( menuWindow, ( ml->x + 2 ) * 14 + 23, 64.0f );
+    menuWindow->DispButton( 6 );
+    menuWindow->SetCenter( 0.0f, 0.0f );
+    if ( kanjiAlpha > 0 )
+    {
+        menuKanji->SetClm( 16, 0, 0, 1 );
+        SetSpritePosXF( menuKanji, ( ml->page + 2 ) * 14 + 39, 84.0f );
+        menuKanji->MakePacket( 0, 1 );
+        menuKanji->Extract( ccKanjiStrSeparate( itemMenuTag, ml->page ) );
+    }
+    int x = ml->x;
+    if ( ml->y < ml->my )
+    {
+        x--;
+    }
+    df = 3;
+    if ( exceptionDisp == 2 )
+    {
+        df = 2;
+    }
+    menuWindow->DispSelectCursol( 39.0f, ( ml->select - ml->dy ) * 20 + 112,
+                                  x, ml->select + ml->page * 256, alpha, df );
+    if ( kanjiAlpha > 0 )
+    {
+        kn = 0;
+        ski = 0;
+        settingKanji[0]->SetClm( 16, 0, 0, 1 );
+        settingKanji[1]->SetClm( 16, 0, 0, 1 );
+        font->SetType( 1 );
+        str[0] = 0;
+        for ( i = 0; i < 40; i++ )
+        {
+            il = &itlist[i];
+            if ( il->category < 0 )
+            {
+                continue;
+            }
+            if ( ml->dy > i )
+            {
+                continue;
+            }
+            {
+                ccKanjiStrcat( str, ccGetItemName( il ), 16 );
+                if ( menu == 5 )
+                {
+                    rh = 0;
+                    useful = ccCheckItemUseful( il->category, il->id );
+                    if ( !useful )
+                    {
+                        rh |= 1;
+                    }
+                    else if ( game->area == 0 && il->category != 12 &&
+                              ( il->category != 15 || !useful ) )
+                    {
+                        rh |= 1;
+                    }
+                    else if ( useful == 2 )
+                    {
+                        rh &= ~1;
+                        if ( il->category == 13 && il->id == 1 )
+                        {
+                            if ( game->area != 2 )
+                            {
+                                rh |= 1;
+                            }
+                            else if ( worldman->GetDungeonType() == 8 ||
+                                      worldman->GetDungeonType() == 9 )
+                            {
+                                rh |= 1;
+                            }
+                            else if ( game->inBattle )
+                            {
+                                rh |= 1;
+                            }
+                            if ( !eventMng->CheckOperate( 14, 1 ) )
+                            {
+                                rh |= 1;
+                            }
+                        }
+                    }
+                    else if ( useful == 1 )
+                    {
+                        rh |= 1;
+                        if ( il->category == 13 && il->id == 0 )
+                        {
+                            for ( ccChar *c = cmndSortRoot; c; c = c->cmndSort )
+                            {
+                                if ( c->cmndDist <= 7000.0f &&
+                                     ( c->base->type & 0x28000 ) )
+                                {
+                                    sceVu0CopyVector( pos, c->pos );
+                                    if ( ccCheckCameraDeg( pos, 0x1400 ) )
+                                    {
+                                        rh &= ~1;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        else if ( il->category == 10 && il->id >= 18 )
+                        {
+                            rh &= ~1;
+                        }
+                        else
+                        {
+                            if ( ccCheckSkillUseful(
+                                     ccGetItemParam(
+                                         ccMakeItemCode( il->category, il->id ) )
+                                         ->skillID ) )
+                            {
+                                rh &= ~1;
+                            }
+                        }
+                    }
+                    if ( rh & 1 )
+                    {
+                        SetSpriteColor( settingKanji[ski], 0 );
+                        SetSpriteColor( itemIcon, 0 );
+                        SetFontColor( font, 0 );
+                    }
+                    else
+                    {
+                        SetSpriteColor( settingKanji[ski], 7 );
+                        SetSpriteColor( itemIcon, 7 );
+                        SetFontColor( font, 7 );
+                    }
+                    settingKanji[ski]->SetAlpha( kanjiAlpha );
+                    itemIcon->SetAlpha( kanjiAlpha );
+                    font->SetAlpha( kanjiAlpha );
+                }
+                else if ( menu == 55 || menu == 54 )
+                {
+                    if ( reverseHead & ( 1 << ( i - ml->dy ) ) )
+                    {
+                        if ( exceptionDisp == 1 )
+                        {
+                            SetSpriteColor( settingKanji[ski], 0 );
+                            SetSpriteColor( itemIcon, 0 );
+                            SetFontColor( font, 0 );
+                        }
+                        else
+                        {
+                            SetSpriteColor( settingKanji[ski], 8 );
+                            SetSpriteColor( itemIcon, 8 );
+                            SetFontColor( font, 8 );
+                        }
+                    }
+                    else
+                    {
+                        if ( exceptionDisp == 1 )
+                        {
+                            SetSpriteColor( settingKanji[ski], 7 );
+                            SetSpriteColor( itemIcon, 7 );
+                            SetFontColor( font, 7 );
+                        }
+                        else
+                        {
+                            SetSpriteColor( settingKanji[ski], 0 );
+                            SetSpriteColor( itemIcon, 0 );
+                            SetFontColor( font, 0 );
+                        }
+                    }
+                    settingKanji[ski]->SetAlpha( kanjiAlpha );
+                    itemIcon->SetAlpha( kanjiAlpha );
+                    font->SetAlpha( kanjiAlpha );
+                }
+                y = ( ski * 8 + kn ) * 20 + 112;
+                itemIcon->SetPos( 51.0f, y - 2 );
+                itemIcon->MakePacket( ccGetItemIcon( il->category, il->id ),
+                                      1 );
+                settingKanji[ski]->SetPos( 67.0f, y );
+                settingKanji[ski]->MakePacket( kn, 1 );
+                if ( menu == 51 )
+                {
+                    font->SetPos( 187.0f, y );
+                    font->MakeNum(
+                        0, 7, ccGetItemPrice( il->category, il->id ) / 2 );
+                    font->MakePacketStr( (char *)"GP", 0 );
+                }
+                else
+                {
+                    font->SetPos( 235.0f, y );
+                    font->MakeNum( 0, 2, il->num );
+                }
+                kn++;
+                if ( kn >= 8 )
+                {
+                    settingKanji[ski]->Extract( str );
+                    str[0] = 0;
+                    kn = 0;
+                    ski++;
+                }
+                if ( ski > 0 )
+                {
+                    break;
+                }
+            }
+        }
+        if ( kn )
+        {
+            settingKanji[ski]->Extract( str );
+        }
+    }
 }
-#endif
 
 /*
 ================
