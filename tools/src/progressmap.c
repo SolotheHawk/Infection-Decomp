@@ -244,26 +244,25 @@ int main( int argc, char **argv )
         Row key = { fn[i].unit, fn[i].sym, 0 }, *r = bsearch( &key, rows, nrows, sizeof( Row ), ByUnitSym );
         if ( !r && Region( fn[i].unit ) == 2 )
         {
-            r = bsearch( &key, bysym, nrows, sizeof( Row ), BySym );   // filed under a header in the debug info
-        }
-        fn[i].st = r && r->st ? r->st : 0;
-        if ( fn[i].st && Region( fn[i].unit ) == 2 )
-        {
-            /* a merged inline copy exists once per overlay that expands it: the matched row's own unit decides
-               which overlay's copy it stands for */
-            int j;
-            for ( j = 0; j < nfn; j++ )
+            /* filed under a header, or a merged inline copy, which exists once per overlay that expands it: this
+               overlay's copy is matched when a unit of the same overlay has a row for it */
+            int j, k;
+            for ( k = 0; k < nrows && !r; k++ )
             {
-                if ( !strcmp( fn[j].unit, r->unit ) )
+                if ( strcmp( bysym[k].sym, fn[i].sym ) )
                 {
-                    if ( strcmp( fn[j].ovl, fn[i].ovl ) )
-                    {
-                        fn[i].st = 0;
-                    }
-                    break;
+                    continue;
+                }
+                for ( j = 0; j < nfn && strcmp( fn[j].unit, bysym[k].unit ); j++ )
+                {
+                }
+                if ( j < nfn && !strcmp( fn[j].ovl, fn[i].ovl ) )
+                {
+                    r = &bysym[k];
                 }
             }
         }
+        fn[i].st = r && r->st ? r->st : 0;
         if ( !nun || strcmp( un[nun - 1].name, fn[i].unit ) )
         {
             snprintf( path, sizeof path, "%s/%s", argv[3], fn[i].unit );
