@@ -189,9 +189,10 @@ static inline void ccCountUp( short *count, int max )
 }
 
 // invented name: one more of a Puchiguso food has been used
-static inline void ccCountFood( int n, ccSaveData *save )
+static inline void ccCountFood( ccSaveData *save, int id )
 {
-    ccCountUp( &save->pucciFoodCount[n], 10000 );
+    id -= 26;
+    ccCountUp( &save->pucciFoodCount[id], 10000 );
 }
 
 // invented name: one of evmsg's tables, the parody mode's or the usual one
@@ -17182,7 +17183,6 @@ void ccMenuCtrl::FountainMenuDisp3()
 ccMenuCtrl::FoodMenu
 ================
 */
-#ifdef NON_MATCHING // 0054a420 FoodMenu__10ccMenuCtrlFv OPEN: 2 of 149 words, register/schedule: retail loads saveData before the index's -26
 void ccMenuCtrl::FoodMenu()
 {
     int gid;
@@ -17220,12 +17220,11 @@ void ccMenuCtrl::FoodMenu()
         {
             itemNum = 0xf001a;
         }
-        ccCountFood( (unsigned short)itemNum - 26, saveData );
+        ccCountFood( saveData, (unsigned short)itemNum );
         ChangeMenu( 29 );
         break;
     }
 }
-#endif
 
 /*
 ================
