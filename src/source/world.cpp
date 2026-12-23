@@ -688,57 +688,67 @@ void WORLD::Quit()
 
 /*
 ================
+ccGetLightColor
+================
+*/
+// invented name
+static inline float *ccGetLightColor( ccDistantLight *light )
+{
+    return light->color;
+}
+
+/*
+================
 CalcObjectVertexColor
 ================
 */
-#ifdef NON_MATCHING // 005a4560 CalcObjectVertexColor__FPfP8ccStreamP5ccObjP14ccDistantLight OPEN: 39 of 183 words, register/schedule: retail computes light->color (t0) before Lambert's other arguments, and one nop differs after the loop
 void CalcObjectVertexColor( float *amb, ccStream *, ccObj *obj, ccDistantLight *light )
 {
+    int i;
     float n[4];
     float color[4];
     float direc[4];
-    int i;
-    ccModelDmaVertex *vertexData;
-    ccModelDmaNormal *normalData;
-    ccModelDmaColor *colorData;
-    ccMmat *mmat;
     ccModel *model = obj->model;
+    ccMmat *mmat;
+    ccModelDmaColor *colorData;
+    ccModelDmaNormal *normalData;
+    ccModelDmaVertex *vertexData;
 
-    if ( model )
+    if ( !model )
     {
-        light->GetDirc( direc );
-        for ( mmat = model->mmat; mmat < model->mmat + model->mmatNum; mmat++ )
+        return;
+    }
+    light->GetDirc( direc );
+    for ( mmat = model->mmat; mmat < model->mmat + model->mmatNum; mmat++ )
+    {
+        colorData = mmat->colorData;
+        normalData = mmat->normalData;
+        vertexData = mmat->vertexData;
+        if ( !( model->type & 6 ) )
         {
-            colorData = mmat->colorData;
-            normalData = mmat->normalData;
-            vertexData = mmat->vertexData;
-            if ( !( model->type & 6 ) )
+            for ( i = 0; i < mmat->vertexNum; i++ )
             {
-                for ( i = 0; i < mmat->vertexNum; i++ )
+                n[0] = normalData->x / 64.0f;
+                n[1] = normalData->y / 64.0f;
+                n[2] = normalData->z / 64.0f;
+                if ( n[0] == 0.0f && n[1] == 0.0f && n[2] == 1.0f )
                 {
-                    n[0] = normalData->x / 64.0f;
-                    n[1] = normalData->y / 64.0f;
-                    n[2] = normalData->z / 64.0f;
-                    if ( n[0] == 0.0f && n[1] == 0.0f && n[2] == 1.0f )
-                    {
-                        color[0] = 0.0f;
-                    }
-                    color[0] = (unsigned int)colorData->r;
-                    color[1] = (unsigned int)colorData->g;
-                    color[2] = (unsigned int)colorData->b;
-                    Lambert( light->dirc, n, color, amb, light->color );
-                    colorData->r = (int)color[0];
-                    colorData->g = (int)color[1];
-                    colorData->b = (int)color[2];
-                    colorData++;
-                    normalData++;
-                    vertexData++;
+                    color[0] = 0.0f;
                 }
+                color[0] = (unsigned int)colorData->r;
+                color[1] = (unsigned int)colorData->g;
+                color[2] = (unsigned int)colorData->b;
+                Lambert( light->dirc, n, color, amb, ccGetLightColor( light ) );
+                colorData->r = (int)color[0];
+                colorData->g = (int)color[1];
+                colorData->b = (int)color[2];
+                colorData++;
+                normalData++;
+                vertexData++;
             }
         }
     }
 }
-#endif
 
 /*
 ================
@@ -1158,13 +1168,15 @@ WORLD::MakeHill
 #ifdef NON_MATCHING // 005a6b00 MakeHill__5WORLDFi OPEN: 133 of 165 words, size/frame: retail recomputes x / 2 * 2 inside the fill loop instead of keeping it from the CheckMount arguments
 int WORLD::MakeHill( int size )
 {
-    int cnt = 0;
-    FRACTAL2 *fractal = new FRACTAL2( size );
     int x;
     int y;
     int i;
     int j;
+    FRACTAL2 *fractal;
+    int cnt;
 
+    cnt = 0;
+    fractal = new FRACTAL2( size );
     fractal->Generate();
     while ( 1 )
     {
@@ -1655,10 +1667,28 @@ void WORLD::DrawObject()
 
 /*
 ================
+WrapCell
+================
+*/
+// invented name: the map repeats every 40 cells
+static inline int WrapCell( int n )
+{
+    if ( n >= 40 )
+    {
+        n -= 40;
+    }
+    else if ( n < 0 )
+    {
+        n += 40;
+    }
+    return n;
+}
+
+/*
+================
 WORLD::DrawMesh
 ================
 */
-#ifdef NON_MATCHING // 005a8570 DrawMesh__5WORLDFv OPEN: 9 of 188 words, register: fobj2[i] is kept in a2 in the first loop and the second loop holds k in v1, l in a0
 void WORLD::DrawMesh()
 {
     int i;
@@ -1682,49 +1712,15 @@ void WORLD::DrawMesh()
     {
         for ( j = y - 6; j < y + 6; j++ )
         {
-            k = i;
-            if ( i >= 40 )
-            {
-                k = i - 40;
-            }
-            else if ( i < 0 )
-            {
-                k = i + 40;
-            }
-            l = j;
-            if ( j >= 40 )
-            {
-                l = j - 40;
-            }
-            else if ( j < 0 )
-            {
-                l = j + 40;
-            }
-            chip[k][l]->draw();
+            chip[WrapCell( i )][WrapCell( j )]->draw();
         }
     }
     for ( i = x - 6; i < x + 6; i++ )
     {
         for ( j = y - 6; j < y + 6; j++ )
         {
-            k = i;
-            if ( i >= 40 )
-            {
-                k = i - 40;
-            }
-            else if ( i < 0 )
-            {
-                k = i + 40;
-            }
-            l = j;
-            if ( j >= 40 )
-            {
-                l = j - 40;
-            }
-            else if ( j < 0 )
-            {
-                l = j + 40;
-            }
+            k = WrapCell( i );
+            l = WrapCell( j );
             if ( fcover[chip[k][l]->mx][chip[k][l]->my] )
             {
                 sceVu0AddVector( lp, fcover[chip[k][l]->mx][chip[k][l]->my]->pos, chip[k][l]->wp );
@@ -1733,7 +1729,6 @@ void WORLD::DrawMesh()
         }
     }
 }
-#endif
 
 /*
 ================
@@ -2309,10 +2304,10 @@ WORLD::SetCenter
 #ifdef NON_MATCHING // 005aa2b0 SetCenter__5WORLDFff OPEN: 51 of 71 words, size/frame: retail forms the address of field->mx and ->my (lui/ori/addu) after fptosi; ours uses the at-register form. A FIELD accessor returning int& gives the right size but takes the address before the call
 void WORLD::SetCenter( float x, float y )
 {
-    float addy;
-    float addx;
     int i;
     int j;
+    float addx;
+    float addy;
 
     ofs_x = x;
     ofs_y = y;

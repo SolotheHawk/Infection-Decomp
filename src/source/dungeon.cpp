@@ -1955,14 +1955,14 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
 DUNGEON::MakeRealMap
 ================
 */
-#ifdef NON_MATCHING // 005be020 MakeRealMap__7DUNGEONFv OPEN: 73 of 459 words, register/schedule: retail keeps roomsize in t0, door in a3 and the inner index in t2; ours differ
+#ifdef NON_MATCHING // 005be020 MakeRealMap__7DUNGEONFv MATCH-PENDING: R17, byte-exact only with k = roomdata[i].dirc, which nothing reads; retail does load that byte into the inner index's register (t2) and records k without a register of its own, as this gives, but what read k isn't known
 void DUNGEON::MakeRealMap()
 {
     int i;
-    int door;
-    int roomsize;
     int j;
     int k;
+    int door;
+    int roomsize;
 
     for ( i = 0; i < 150; i++ )
     {
@@ -1992,6 +1992,7 @@ void DUNGEON::MakeRealMap()
                 realmap[level][j + roomdata[i].x][k + roomdata[i].y].here = roomdata[i].index;
             }
         }
+        k = roomdata[i].dirc;
         if ( roomdata[i].dirc & 1 )
         {
             realmap[level][roomdata[i].x + door][roomdata[i].y].d = 1;
