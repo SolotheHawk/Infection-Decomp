@@ -307,6 +307,32 @@ static ccFileList chibiFileList[4] =
 
 static ccPGuso *pgPtr;    // the guso whose motion note is being processed
 
+// invented names: an adult guso's motions and a town's markers (retail
+// computes the index on its own before the table, as a call does)
+static inline char **GetAdultAnmTbl( int type )
+{
+    return pgAnmPtrAdult[type];
+}
+
+static inline char **GetMarkPos( int town )
+{
+    return markPosTbl[town][0];
+}
+
+// invented name: a town's guso in the save data (retail reads the town, then
+// saveData, then indexes, as a call through a helper does)
+static inline GROWTH_PARAM *GetTownGrowth( ccSaveData *data, int town )
+{
+    return &data->growth[town];
+}
+
+// invented name: a character speaks in the chat (retail reads the message
+// before ccChat)
+static inline void ccOpenChat( ccChar *c, char *m )
+{
+    ccChat->OpenChat( c, m );
+}
+
 static void ccDestPGuso( ccEntryObj *obj );
 static void dogAction( ccChar *p );
 static void dogAction2( ccChar *p );
@@ -318,7 +344,6 @@ static void inuCheckNote( ccAnmNote *note );
 ccAddRequestFileListInu
 ================
 */
-#ifdef NON_MATCHING // 0050a460 ccAddRequestFileListInu__Fv
 void ccAddRequestFileListInu()
 {
     switch ( game->town )
@@ -351,20 +376,18 @@ void ccAddRequestFileListInu()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccRegisterInu
 ================
 */
-#ifdef NON_MATCHING // 0050a5c0 ccRegisterInu__Fv
 void ccRegisterInu()
 {
     int i;
     GROWTH_PARAM *gp;
 
-    gp = &saveData->growth[game->town];
+    gp = GetTownGrowth( saveData, game->GetTown() );
     switch ( game->town )
     {
     case 0:
@@ -559,14 +582,12 @@ void ccRegisterInu()
         break;
     }
 }
-#endif
 
 /*
 ================
 ccEntryChibiGuso
 ================
 */
-#ifdef NON_MATCHING // 0050abb0 ccEntryChibiGuso__FP7ccEntry
 ccChar *ccEntryChibiGuso( ccEntry *ent )
 {
     ccPGuso *inu;
@@ -574,14 +595,12 @@ ccChar *ccEntryChibiGuso( ccEntry *ent )
     inu = new ccPGuso( ent );
     return inu;
 }
-#endif
 
 /*
 ================
 ccPGuso::ccPGuso
 ================
 */
-#ifdef NON_MATCHING // 0050ac00 __ct__7ccPGusoFP7ccEntry
 ccPGuso::ccPGuso( ccEntry *ent )
 {
     ccDummyPosChunk *dmy;
@@ -592,7 +611,7 @@ ccPGuso::ccPGuso( ccEntry *ent )
     sceVu0CopyVector( pos, lep->pos );
     sceVu0CopyVector( dirc, lep->dirc );
     inuID = lep->id;
-    if ( inuID >= 154 )
+    if ( inuID > 153 )
     {
         affectFunc = dogAction;
     }
@@ -603,18 +622,18 @@ ccPGuso::ccPGuso( ccEntry *ent )
     SetBaseParam( ccGetNpcParam( inuID ) );
     sceVu0CopyVector( bodyHit.pos, pos );
     bodyHit.radius = 65.0f;
-    bodyHit.height = 120.0f;
+    bodyHit.height = 60.0f;
     bodyHit.type = 2;
     bodyHit.HitEnable();
-    gSaveParam = &saveData->growth[game->town];
+    gSaveParam = GetTownGrowth( saveData, game->GetTown() );
     grow = *gSaveParam;
-    if ( inuID >= 154 )
+    if ( inuID > 153 )
     {
         anmTbl = pgAnmPtr[grow.level];
     }
     else
     {
-        anmTbl = pgAnmPtrAdult[inuID - 145];
+        anmTbl = GetAdultAnmTbl( inuID - 145 );
     }
     ccsc = ent->ccsc;
     clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
@@ -632,9 +651,9 @@ ccPGuso::ccPGuso( ccEntry *ent )
     bodyHitFlag = 0;
     bodyHitCnt = 0;
     actCnt = 0;
-    if ( inuID >= 154 )
+    if ( inuID > 153 )
     {
-        markPos = markPosTbl[game->town - 1][0];
+        markPos = GetMarkPos( game->town - 1 );
         markPosRes = markPos;
         markPos++;
         dmy = (ccDummyPosChunk *)worldman->roottown->ccs->GetChunk( *markPos );
@@ -708,14 +727,12 @@ ccPGuso::ccPGuso( ccEntry *ent )
     gpSub[4] = adultGusoParam[0].pure - grow.pure;
     destFunc = ccDestPGuso;
 }
-#endif
 
 /*
 ================
 ccDestPGuso
 ================
 */
-#ifdef NON_MATCHING // 0050b350 ccDestPGuso__FP10ccEntryObj
 static void ccDestPGuso( ccEntryObj *obj )
 {
     ccPGuso *pg;
@@ -729,14 +746,12 @@ static void ccDestPGuso( ccEntryObj *obj )
         delete pg->clumpC;
     }
 }
-#endif
 
 /*
 ================
 ccPGuso::main
 ================
 */
-#ifdef NON_MATCHING // 0050b3c0 main__7ccPGusoFv
 unsigned char ccPGuso::main()
 {
     ccTransPosW2P( posP, pos );
@@ -858,6 +873,9 @@ unsigned char ccPGuso::main()
             cameraSetView( camView, camID );
             chatFlag = 1;
             break;
+
+        case 4:
+            break;
         }
         testDisp();
         break;
@@ -925,7 +943,7 @@ unsigned char ccPGuso::main()
             {
                 if ( !chatcnt && msgNum >= 3 )
                 {
-                    ccChat->OpenChat( this, pgChatTbl[( msgNum - 3 ) / 2] );
+                    ccOpenChat( this, pgChatTbl[( msgNum - 3 ) / 2] );
                 }
                 chatcnt++;
                 if ( chatcnt > 210 )
@@ -968,14 +986,12 @@ unsigned char ccPGuso::main()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccPGuso::adultMain
 ================
 */
-#ifdef NON_MATCHING // 0050bba0 adultMain__7ccPGusoFv
 void ccPGuso::adultMain()
 {
     sceVu0CopyVector( bodyHit.pos, pos );
@@ -998,7 +1014,6 @@ void ccPGuso::adultMain()
     Draw();
     worldman->SetActiveLayer( 0 );
 }
-#endif
 
 /*
 ================
@@ -1047,7 +1062,6 @@ void ccPGuso::paramCalc()
 ccPGuso::evoAct
 ================
 */
-#ifdef NON_MATCHING // 0050c8f0 evoAct__7ccPGusoFv
 void ccPGuso::evoAct()
 {
     switch ( evolevel )
@@ -1065,7 +1079,6 @@ void ccPGuso::evoAct()
         break;
     }
 }
-#endif
 
 /*
 ================
