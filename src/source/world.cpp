@@ -161,7 +161,7 @@ void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
         y = fobj2[water]->wp[1] / 300.0f;
         for ( i = 0; i < 9; i++ )
         {
-            SetLakeMarkPos( x + ( subx - 80 ), y + suby, &posofs[i * 2] );
+            SetMarkPos( x + ( subx - 80 ), y + suby, &posofs[i * 2] );
             minimap->SetCenter( 0.0f, 0.0f );
             minimap->MakePacket( 0, 1 );
         }
@@ -265,7 +265,6 @@ void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
 WORLD::DrawDungeonOnMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a2c60 DrawDungeonOnMiniMap__5WORLDFiiPiPi OPEN: 229 of 322 words, size/frame: retail keeps the loop y on the stack and suby in a saved register, ours spills suby
 void WORLD::DrawDungeonOnMiniMap( int subx, int suby, int *xpos, int *ypos )
 {
     int circleX;
@@ -288,27 +287,30 @@ void WORLD::DrawDungeonOnMiniMap( int subx, int suby, int *xpos, int *ypos )
         y = pos[1] / 300.0f;
         subx = x;
         suby = 80 - y;
-        x = 160 - dx[0] * 2;
+        x = dx[0] * 2;
+        x = 160 - x;
         y = dy[0] * 2;
         for ( i = 0; i < 9; i++ )
         {
             minimap->SetTexel( FP_DUNGEON.x, FP_DUNGEON.y );
             minimap->SetSize( FP_DUNGEON.w, FP_DUNGEON.h );
-            minimap->SetPosInt( ( circleX = x + ( subx - 80 ) ) - 9 + posofs[i * 2], ( circleY = y + suby ) - 9 + posofs[i * 2 + 1] );
+            SetMarkPos( x + ( subx - 80 ), y + suby, &posofs[i * 2] );
             minimap->SetCenter( 0.0f, 0.0f );
             minimap->SetAlpha( 128 );
             minimap->MakePacket( 0, 1 );
             minimap->SetTexel( 81, 65 );
             minimap->SetSize( 12, 15 );
-            minimap->SetPosInt( circleX - 6 + posofs[i * 2], circleY - 17 + posofs[i * 2 + 1] );
+            SetMarkFlagPos( x + ( subx - 80 ), y + suby, &posofs[i * 2] );
             minimap->SetCenter( 0.0f, 0.0f );
             minimap->MakePacket( 0, 1 );
         }
     }
     else
     {
-        circleX = MapCellPos( xpos, 79 - dx[0] );
-        circleY = MapCellPos( ypos, dy[0] );
+        circleX = 79 - dx[0];
+        circleY = dy[0];
+        circleX = MapCellPos( xpos, circleX );
+        circleY = MapCellPos( ypos, circleY );
         minimap->SetPosInt( circleX - subx - FP_DUNGEON.ofsx, circleY - suby - FP_DUNGEON.ofsy );
         minimap->SetCenter( 0.0f, 0.0f );
         minimap->SetAlpha( 128 );
@@ -321,7 +323,6 @@ void WORLD::DrawDungeonOnMiniMap( int subx, int suby, int *xpos, int *ypos )
         minimap->MakePacket( 0, 1 );
     }
 }
-#endif
 
 /*
 ================
