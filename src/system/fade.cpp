@@ -33,32 +33,6 @@ public:
 
 /*
 ================
-ccDrawPacketCtrl::AddPacketFront
-================
-*/
-inline void ccDrawPacketCtrl::AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag )
-{
-    _sceDmaTag *tag;
-
-    if ( useGrp->dtag0 )
-    {
-        tag = tailTag;
-        if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )
-        {
-            tag += tag->qwc + 1;
-        }
-        tag->next = useGrp->dtag0;
-        useGrp->dtag0 = headTag;
-    }
-    else
-    {
-        useGrp->dtag0 = headTag;
-        useGrp->dtag1 = tailTag;
-    }
-}
-
-/*
-================
 ccScFade::ccScFade
 ================
 */

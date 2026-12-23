@@ -8,6 +8,8 @@
 #ifndef SYSDL_H
 #define SYSDL_H
 
+#include "sdk/sce.h"
+
 struct ccDrawPacketTag;
 struct _sceDmaTag;
 class ccDrawPacket;
@@ -66,8 +68,7 @@ public:
     void AddPacketBack(_sceDmaTag *, _sceDmaTag *);
     // invented name, the mirror of AddPacketBack (merged copy at 0x108160): puts a tag list in front of the
     // group being built. A tag whose id is refe, ref, refs or call (mask 0x39) names its data elsewhere, so the
-    // link goes in the tag after its qwc of data. Inline, defined in each unit that uses it (fade.cpp,
-    // libcc3d.cpp, sprite.cpp): a body here moves area01's EVENTAREA01 constructor (AGENTS.md, inline context)
+    // link goes in the tag after its qwc of data
     void AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag );
 
     // invented name: empties the drawn group, makes it the one built next, and draws the other (retail inlines it
@@ -120,6 +121,27 @@ inline void *ccDrawPacket::GetCheckWork( int size, ccDrawPacketTag * &grpRoot, i
     adrs = checkAdrs;
     checkAdrs = adrs + size;
     return adrs;
+}
+
+inline void ccDrawPacketCtrl::AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag )
+{
+    _sceDmaTag *tag;
+
+    if ( useGrp->dtag0 )
+    {
+        tag = tailTag;
+        if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )
+        {
+            tag += tag->qwc + 1;
+        }
+        tag->next = useGrp->dtag0;
+        useGrp->dtag0 = headTag;
+    }
+    else
+    {
+        useGrp->dtag0 = headTag;
+        useGrp->dtag1 = tailTag;
+    }
 }
 
 #endif // SYSDL_H
