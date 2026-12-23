@@ -15651,14 +15651,13 @@ void ccMenuCtrl::PresentMenu()
             }
             fs = 0;
             voiceOfs = 0;
-            int sid = cmndTargetPrev->base->id;
-            if ( saveData->talkNum[sid] == 0 )
+            if ( saveData->talkNum[cmndTargetPrev->base->id] == 0 )
             {
-                m = spcMsgPresent10[sid];
+                m = spcMsgPresent10[cmndTargetPrev->base->id];
             }
             else
             {
-                m = spcMsgPresent11[sid];
+                m = spcMsgPresent11[cmndTargetPrev->base->id];
             }
             if ( price < 100 )
             {
