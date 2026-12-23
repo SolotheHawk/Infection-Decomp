@@ -2534,23 +2534,32 @@ void DUNGEON::SetMagicCircle()
     }
 }
 
+// invented name: finds the parts of a room by name. The rotation is read and dropped: retail's registers show a
+// second use of the element's address, which nothing in the debug info names
+static inline void SearchRoomObj( DUNGEON *d, int lvl, int idx, char *name, ccSubstSearchResult *result )
+{
+    float rot = d->rotate[lvl][idx];
+
+    d->room[lvl][idx]->GetSubstAdrs( name, result );
+}
+
 /*
 ================
 DUNGEON::EntryBreakObjectMain
 ================
 */
-#ifdef NON_MATCHING // 005bfc40 EntryBreakObjectMain__7DUNGEONFPci OPEN: 3 of 177 words, register/schedule: retail forms room[level] + this in v0 before idx*4 in v1, ours the reverse
+#ifdef NON_MATCHING // 005bfc40 EntryBreakObjectMain__7DUNGEONFPci MATCH-PENDING: R17, byte-exact only with a dead read of rotate[level][idx] in the helper; retail's other sites with these registers use the element's address twice, but what the second use was isn't known
 void DUNGEON::EntryBreakObjectMain( char *name, int gimID )
 {
-    float entryPos[4];
     int i;
+    ccCoord *coord;
+    float entryPos[4];
     ccSubstSearchResult result( 64 );
+    int idx;
     ccEntryParam param;
     int breakID[4];
-    ccCoord *coord;
-    int idx;
 
-    idx = game->block;
+    idx = game->GetBlock();
     result.num = 0;
     switch ( type )
     {
@@ -2583,7 +2592,7 @@ void DUNGEON::EntryBreakObjectMain( char *name, int gimID )
         breakID[3] = 12;
         break;
     }
-    room[level][idx]->GetSubstAdrs( name, &result );
+    SearchRoomObj( this, level, idx, name, &result );
     for ( i = 0; i < result.num; i++ )
     {
         coord = (ccCoord *)result.tbl[i].adrs;
@@ -2601,7 +2610,7 @@ void DUNGEON::EntryBreakObjectMain( char *name, int gimID )
         param.floor = level;
         param.block = idx;
         param.entRoot = 2;
-        param.areaNum = game->dungeon;
+        param.areaNum = game->GetDungeon();
         param.land = 0;
         g_entCtrl->entryObject( &param );
     }

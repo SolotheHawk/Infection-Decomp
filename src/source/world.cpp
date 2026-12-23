@@ -1542,6 +1542,15 @@ void WORLD::Generate()
 
 // invented names: the two steps of the sky's texture scroll (WORLD::DrawBG). Retail converts both offsets and
 // promotes them before it tests the object's model, which takes two helpers
+// invented name: ccFtoI12 as a 16-bit texture coordinate
+static inline unsigned short ccFtoUV( float f )
+{
+    int d;
+
+    ccVu0FtoI12Int( d, f );
+    return d;
+}
+
 static inline void ObjSetUV( ccObj *obj, int u, int v, int mask )
 {
     if ( obj->model )
@@ -1552,8 +1561,8 @@ static inline void ObjSetUV( ccObj *obj, int u, int v, int mask )
 
 static inline void SetObjUV( ccObj *obj, float u, float v, int mask )
 {
-    unsigned short cu = ccFtoI12( u );
-    unsigned short cv = ccFtoI12( v );
+    unsigned short cu = ccFtoUV( u );
+    unsigned short cv = ccFtoUV( v );
 
     ObjSetUV( obj, cu, cv, mask );
 }
@@ -1563,7 +1572,6 @@ static inline void SetObjUV( ccObj *obj, float u, float v, int mask )
 WORLD::DrawBG
 ================
 */
-#ifdef NON_MATCHING // 005a7ef0 DrawBG__5WORLDFv OPEN: 9 of 266 words, register: retail loads v into v1 and keeps the sky object in v0; ours loads v into a0 and the object in v1
 void WORLD::DrawBG()
 {
     static float v = 0.0f;
@@ -1629,7 +1637,6 @@ void WORLD::DrawBG()
     BG[3]->Draw();
     ccLayer::active = worldman->bgLayer[0];
 }
-#endif
 
 /*
 ================
