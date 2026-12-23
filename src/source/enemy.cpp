@@ -22,6 +22,15 @@
 #include "system/libccs2.h"
 #include "system/libcc3d.h"
 
+// dispEnemy's scratch block
+struct S
+{   // size 0x70
+    float m1[4][4];                              // 0x00
+    float v1[4];                                 // 0x40
+    float r1[4];                                 // 0x50
+    float p1[4];                                 // 0x60
+};
+
 static ccEnemy *ccEnemyNoteChar;
 
 // invented name: counts one more kill of enemy id in the save data, up to 99
@@ -676,19 +685,19 @@ void ccEnemy::moveEnemy()
 ccEnemy::animEnemy
 ================
 */
-#ifdef NON_MATCHING // 00434560 animEnemy__7ccEnemyFv
+#ifdef NON_MATCHING // 00434560 animEnemy__7ccEnemyFv MATCH-PENDING: R17, byte-exact only with a cast on strcpy's destination, which only makes its address load first
 void ccEnemy::animEnemy()
 {
+    unsigned short lspd;
     short lact;
     float lcr;
-    unsigned short lspd;
     float lspf;
-    char anmName2[30];
     char anmName1[30];
+    char anmName2[30];
 
     if ( anmNumOld != anmNum )
     {
-        strcpy( anmName1, anmTbl[anmNum] );
+        strcpy( (char *)anmName1, anmTbl[anmNum] );
         anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmName1 ), 0 );
         if ( ccs2Flag )
         {
@@ -701,14 +710,17 @@ void ccEnemy::animEnemy()
     {
         switch ( moveFlag )
         {
+        default:
         case 0:
             if ( !mycon->dead && actNum != 6 )
             {
-                lspd = 256.0f * ( 1.0f + crisisRate );
+                lspf = 1.0f + crisisRate;
+                lspd = 256.0f * lspf;
             }
             break;
         case 1:
-            lspd = tParam->anmSpd * ( 256.0f * ( speed / maxSpd ) );
+            lspf = speed / maxSpd;
+            lspd = tParam->anmSpd * ( 256.0f * lspf );
             break;
         case 2:
             lact = actNum;
@@ -766,16 +778,48 @@ void ccEnemy::noteEnemy()
 ccEnemy::dispEnemy
 ================
 */
-#ifdef NON_MATCHING // 004348b0 dispEnemy__7ccEnemyFv
 void ccEnemy::dispEnemy()
 {
-    float ltrans;                            // sp+128
-    S *s;                                    // v0
-    float lmat[4][4];                        // sp+64
-    float lofs[4];                           // sp+48
-    // TODO
+    float lofs[4];
+    float ltrans;
+    S *s;
+    float lmat[4][4];
+
+    sceVu0UnitMatrix( lmat );
+    sceVu0RotMatrixZ( lmat, lmat, DEG2RAD( -16384 ) );
+    ccVu0ClearVector( lofs );
+    lofs[0] = yoffs;
+    sceVu0ApplyMatrix( lofs, lmat, lofs );
+
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    sceVu0UnitMatrix( s->m1 );
+    sceVu0RotMatrix( s->m1, s->m1, dirc );
+    sceVu0CopyVector( s->v1, lofs );
+    sceVu0ApplyMatrix( s->v1, s->m1, s->v1 );
+    sceVu0CopyVector( s->p1, pos );
+    sceVu0AddVector( s->p1, s->v1, s->p1 );
+    s->p1[3] = 1.0f;
+    sceVu0TransMatrix( anm->matrix, s->m1, s->p1 );
+    anm->matCalcSW = 1;
+    if ( ccs2Flag )
+    {
+        sceVu0TransMatrix( anm2->matrix, s->m1, s->p1 );
+        anm2->matCalcSW = 1;
+    }
+    ccSys->spadAdrs = (unsigned int)s;
+    if ( ccs2Flag )
+    {
+        ltrans = ccGetCameraTransparency( pos, bParam->width, bParam->height, 7000.0f, 600.0f );
+        anm2->localtp = ltrans * setTransparency;
+    }
+    if ( ccs2Flag )
+    {
+        worldman->SetActiveLayer( 5 );
+        anm2->Draw();
+        worldman->SetActiveLayer( 0 );
+    }
+    Draw();
 }
-#endif
 
 /*
 ================
