@@ -11,6 +11,7 @@
 #include "source/sdmng.h"
 #include "source/menu.h"
 #include "source/filelib.h"
+#include "source/effect.h"
 #include "source/hit.h"
 #include "system/thread.h"
 #include "system/system.h"
@@ -578,7 +579,7 @@ float ccPucciguso::PadLeverPower( float p )
 ccPucciguso::AnimCtrl
 ================
 */
-#ifdef NON_MATCHING // 00511f80 AnimCtrl__11ccPuccigusoFv
+#ifdef NON_MATCHING // 00511f80 AnimCtrl__11ccPuccigusoFv OPEN: 17 of 248 words, register/schedule: a2 where ours uses a0 before the float conversions; exact once the unit has a row in config/helper-regs.tsv
 void ccPucciguso::AnimCtrl()
 {
     if ( actNum < 4 )
@@ -747,26 +748,106 @@ void ccPucciguso::CameraPosSet()
     cameraSet();
 }
 
+// invented name: brings a coordinate's matrix up to date and gives its
+// position (retail forms the position's address before the destination's)
+static inline float *ccWorldPos( ccCoord *coord )
+{
+    coord->SetLWMatrix();
+    return coord->lwMatrix[3];
+}
+
 /*
 ================
 ccPucciguso::PawSmoke
 ================
 */
-#ifdef NON_MATCHING // 00512670 PawSmoke__11ccPuccigusoFfi
 void ccPucciguso::PawSmoke( float d, int mask )
 {
-    float m[4][4];                           // sp+128
-    float hp[4];                             // sp+112
-    float s[4];                              // sp+96
-    float p[4];                              // sp+80
-    ccObj *op;                               // s0
-    float sc;                                // $f20
-    int ha;                                  // a0
-    int li;                                  // s0
-    int c;                                   // v0
-    // TODO
+    float p[4];
+    float s[4];
+    float hp[4];
+    float m[4][4];
+    ccObj *op;
+    float sc;
+    int ha;
+    int li;
+    int c;
+    sceVu0UnitMatrix( m );
+    sceVu0RotMatrixZ( m, m, d );
+    if ( mask & 1 )
+    {
+        op = (ccObj *)clumpPG->GetObjAdrsF( "OBJ_t0 fl leg2", 0, 0 );
+        sceVu0CopyVector( p, ccWorldPos( op ) );
+        p[3] = 1.0f;
+        ccVu0ClearVector( s );
+        s[1] = 0.1f * ( 0.075f * ( -1.0f * speed ) * ( 10 - rand() % 5 ) );
+        sceVu0ApplyMatrix( s, m, s );
+        sc = 3.0f;
+        li = 35;
+    }
+    if ( mask & 2 )
+    {
+        op = (ccObj *)clumpPG->GetObjAdrsF( "OBJ_t0 fr leg2", 0, 0 );
+        sceVu0CopyVector( p, ccWorldPos( op ) );
+        p[3] = 1.0f;
+        ccVu0ClearVector( s );
+        s[1] = 0.1f * ( 0.075f * ( -1.0f * speed ) * ( 10 - rand() % 5 ) );
+        sceVu0ApplyMatrix( s, m, s );
+        sc = 3.0f;
+        li = 35;
+    }
+    if ( mask & 4 )
+    {
+        op = (ccObj *)clumpPG->GetObjAdrsF( "OBJ_t0 rl leg2", 0, 0 );
+        sceVu0CopyVector( p, ccWorldPos( op ) );
+        p[3] = 1.0f;
+        ccVu0ClearVector( s );
+        s[1] = 0.1f * ( 0.075f * ( -1.0f * speed ) * ( 10 - rand() % 5 ) );
+        sceVu0ApplyMatrix( s, m, s );
+        sc = 3.0f;
+        li = 37;
+    }
+    if ( mask & 8 )
+    {
+        op = (ccObj *)clumpPG->GetObjAdrsF( "OBJ_t0 rr leg2", 0, 0 );
+        sceVu0CopyVector( p, ccWorldPos( op ) );
+        p[3] = 1.0f;
+        ccVu0ClearVector( s );
+        s[1] = 0.1f * ( 0.075f * ( -1.0f * speed ) * ( 10 - rand() % 5 ) );
+        sceVu0ApplyMatrix( s, m, s );
+        sc = 3.0f;
+        li = 37;
+    }
+    sceVu0CopyVector( hp, p );
+    ccLandHitCheck( hp, 0x20000000 );
+    ha = checkHitResultAttlibute() & 0xf0f0f0;
+    switch ( ha )
+    {
+    case 0x606060:
+    case 0x505050:
+    case 0x404040:
+    case 0xe0e0e0:
+    case 0xd0d0d0:
+    case 0xc0c0c0:
+    case 0x90b0c0:
+    case 0x7090a0:
+    case 0x507080:
+    case 0x405060:
+    case 0x304050:
+        c = 4;
+        break;
+    case 0x8080f0:
+    case 0x70c0e0:
+    case 0x60b0d0:
+    case 0xc0d000:
+    case 0xb0c000:
+        return;
+    default:
+        c = 133;
+        break;
+    }
+    effSmoke( p, s, sc, li, c, 512, 32 );
 }
-#endif
 
 /*
 ================
