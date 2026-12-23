@@ -18656,13 +18656,13 @@ static inline void ccChangeEvHelp( ccEvMsgData *m )
 ccMenuCtrl::GtNewMenuT
 ================
 */
-#ifdef NON_MATCHING // 00568350 GtNewMenuT__10ccMenuCtrlFv OPEN: 200 of 1098 words, register/schedule: the message table's and the loop counter's saved registers trade places (s2, s3)
+#ifdef NON_MATCHING // 00568350 GtNewMenuT__10ccMenuCtrlFv OPEN: 141 of 1098 words, register/schedule: the message table's and the loop counter's saved registers trade places (s2, s3)
 void ccMenuCtrl::GtNewMenuT()
 {
     ccSpcChar *spc;
-    int i;
     ccEvMsgData *em;
     ccMenuList *ml;
+    int i;
 
     ml = &menuList[menu];
     em = ccGetEvTable( 2 );
