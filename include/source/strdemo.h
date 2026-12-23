@@ -370,6 +370,11 @@ public:
         coord = l_coord;
     }
     ccCoord *SetObj( unsigned int eventNum );
+    // invented name: as the other effects' Create
+    static ccEventObj *Create( ccStream *l_ccs, ccEventObjTbl *l_tbl )
+    {
+        return new ccEventObj( l_ccs, l_tbl );
+    }
 
     ccStream *ccs;                               // 0x00
     ccCoord *coord;                              // 0x04
@@ -618,15 +623,10 @@ public:
     virtual int Ctrl();
     // invented name: gives a part one of the three rocks, at the rock's scale
     void SetRock( ccObjPart0580 *op, float *scale );
-    ccObjPartCreate0580( ccStrPartGrp *l_grp, ccObjChunk **l_chunk,
-                         ccCoord *l_coord, ccObjPartParam0580 *l_param );
     // invented name: starts a creator of rocks at a coordinate, as
     // ccEffPart0580::Create starts the effects
     static void Create( ccStrPartGrp *l_grp, ccObjChunk **l_chunk,
-                        ccCoord *l_coord, ccObjPartParam0580 *l_param )
-    {
-        new ccObjPartCreate0580( l_grp, l_chunk, l_coord, l_param );
-    }
+                        ccCoord *l_coord, ccObjPartParam0580 *l_param );
 
     ccStrPartGrp *grp;                           // 0x30
     ccObjChunk * *chunk;                         // 0x34
@@ -754,22 +754,25 @@ struct ccPartParam0580
     ccObjPartParam0580 *param1;                  // 0x04
 };
 
-// the constructor is inline, after the group it links itself into
-inline ccObjPartCreate0580::ccObjPartCreate0580(
+// inline, after the group and the parameters it reads
+inline void ccObjPartCreate0580::Create(
     ccStrPartGrp *l_grp, ccObjChunk **l_chunk, ccCoord *l_coord,
     ccObjPartParam0580 *l_param )
 {
-    grp = l_grp;
-    chunk = l_chunk;
-    coord = l_coord;
-    param = l_param;
-    l_grp->createrRoot.Add( &list );
-    time = 0;
-    birthCnt1 = 0;
-    birthCnt2 = 0;
-    birthNum1 = l_param->create.birthNum1;
-    birthNum2 = l_param->create.birthNum2;
-    timeEnd = l_param->create.timeEnd;
+    ccObjPartCreate0580 *pc;
+
+    pc = new ccObjPartCreate0580;
+    pc->grp = l_grp;
+    pc->chunk = l_chunk;
+    pc->coord = l_coord;
+    pc->param = l_param;
+    l_grp->createrRoot.Add( &pc->list );
+    pc->time = 0;
+    pc->birthCnt1 = 0;
+    pc->birthCnt2 = 0;
+    pc->birthNum1 = l_param->create.birthNum1;
+    pc->birthNum2 = l_param->create.birthNum2;
+    pc->timeEnd = l_param->create.timeEnd;
 }
 
 // the effects a streamed demo draws over its scene

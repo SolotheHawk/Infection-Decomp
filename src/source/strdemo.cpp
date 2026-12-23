@@ -1550,7 +1550,6 @@ void ccEffPart0580::Create( ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord
 Func_str0580
 ================
 */
-#ifdef NON_MATCHING // 0018e340 Func_str0580__FP6ccTscb OPEN: 96 of 2136 words, register/schedule: evobj and part, and sd and i of the inlined Exec, in each other's saved registers; a nop of retail's in the inlined ccObjPartCreate0580 constructor; one float load order
 static void Func_str0580( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -1585,7 +1584,7 @@ static void Func_str0580( ccTscb *tscb )
         }
     }
     ccs->defaultLayer->view->divZ = 2000.0f;
-    evobj = new ccEventObj( ccs, eventObjTbl_0580 );
+    evobj = ccEventObj::Create( ccs, eventObjTbl_0580 );
     part = new ccStrPartGrp;
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn;
@@ -1718,7 +1717,6 @@ static void Func_str0580( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
-#endif
 
 /*
 ================
@@ -1754,7 +1752,7 @@ static void Func_str0581( ccTscb *tscb )
     smeff = (ccEffChunk *)ccse->GetChunkAdrsF( "EFF_x001", 0 );
     ccs->drawEnv->SetFog( 30000.0f, 50000.0f, 0 );
     ccSetStreamFogSw( ccs, fogOffObj, 0 );
-    evobj = new ccEventObj( ccs, eventObjTbl_0581 );
+    evobj = ccEventObj::Create( ccs, eventObjTbl_0581 );
     part = new ccStrPartGrp;
     ectrl = new ccStrEffectCtrl( ccs );
     rn = ectrl->rn;
