@@ -5636,46 +5636,440 @@ void ccMenuCtrl::ThrowItemMenuDisp()
 ccMenuCtrl::TargetMenu
 ================
 */
-#ifdef NON_MATCHING // 00531af0 TargetMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 00531af0 TargetMenu__10ccMenuCtrlFv OPEN: 337 of 1017 words, size/frame: retail keeps two jumps after the OK branch that ours threads away (the rest shifts), and one distance compare loads the distance before the width
 void ccMenuCtrl::TargetMenu()
 {
-    int i;                                   // s0
-    ccItemList *il;                          // s0
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    int sp;                                  // v0
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    // int i;                                   // v0 (listed again: an inner block's local of the same name)
-    ccMsgData m;                             // sp+688
-    float dist;                              // sp+720
-    float pos1[4];                           // sp+672
-    ccBossParam *ep;                         // v0
-    // ccEnemyParam *ep;                        // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // s2 (listed again: an inner block's local of the same name)
-    float pos0[4];                           // sp+656
-    ccChar *cmndt;                           // v0
-    // ccBossParam *ep;                         // v0 (listed again: an inner block's local of the same name)
-    // ccEnemyParam *ep;                        // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // v0 (listed again: an inner block's local of the same name)
-    float pos[4];                            // sp+640
-    // int i;                                   // s5 (listed again: an inner block's local of the same name)
-    // int i;                                   // s5 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+624 (listed again: an inner block's local of the same name)
-    // ccItemList *il;                          // s3 (listed again: an inner block's local of the same name)
-    int cnum;                                // s2
-    int sid;                                 // s1
-    ccItemParam *ipm;                        // sp+188
-    ccSkillParam *spm;                       // s6
-    short sl[20];                            // sp+576
-    ccItemList itlist[40];                   // sp+416
-    float tr;                                // sp+720
-    int tt;                                  // s7
-    ccChar * cmndList[8];                    // sp+384
-    ccChar *cmnd;                            // v0
-    char str[177];                           // sp+192
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    ccMenuList *mlPrev;                      // fp
-    ccMenuList *ml;                          // s0
-    // TODO
+    ccMenuList *ml;
+    ccItemParam *ipm;
+    char str[177];
+    ccChar *cmndList[8];
+    ccItemList itlist[40];
+    short sl[20];
+    int tt;
+    float tr;
+    ccSkillParam *spm;
+    int sid;
+    int cnum;
+    ccItemList *il;
+    ccMenuList *mlPrev;
+
+    ml = &menuList[menu];
+    mlPrev = &menuList[ml->prev];
+    switch ( proccess )
+    {
+    case 0:
+        ml->select = 0;
+        for ( int i = 0; i < 16; i++ )
+        {
+            subTarget[i] = 0;
+        }
+        proccess++;
+    case 1:
+        str[0] = 0;
+        tt = 0;
+        spm = 0;
+        ipm = 0;
+        sid = -1;
+        cnum = 0;
+        switch ( ml->prev )
+        {
+        case 4:
+            SetSkillList( 0, mlPrev->page, sl, 0 );
+            sid = sl[mlPrev->select];
+            spm = ccGetSkillParam( sid );
+            break;
+        case 5:
+            SetItemList( 0, mlPrev->page, itlist, 0 );
+            il = &itlist[mlPrev->select];
+            ipm = ccGetItemParam( ITEM_CODE( il->category, il->id ) );
+            if ( il->category == 13 && il->id == 0 )
+            {
+                ccChar *cmnd;
+
+                cmnd = cmndSortRoot;
+                while ( cmnd )
+                {
+                    if ( cnum >= 8 )
+                    {
+                        break;
+                    }
+                    if ( cmnd->cmndDist <= 7000.0f )
+                    {
+                        if ( cmnd->base->type & 0x28000 )
+                        {
+                            float pos[4];
+
+                            sceVu0CopyVector( pos, cmnd->pos );
+                            if ( ccCheckCameraDeg( pos, 5120 ) )
+                            {
+                                ccKanjiStrcat( str, cmnd->GetName(), 16 );
+                                cmndList[cnum] = cmnd;
+                                cnum++;
+                            }
+                        }
+                    }
+                    cmnd = cmnd->cmndSort;
+                }
+                goto list;
+            }
+            else if ( il->category == 10 && il->id >= 18 )
+            {
+                for ( int i = 0; i < 3; i++ )
+                {
+                    ccChar *cmndt = ccPartyManager.memberChar[i];
+
+                    if ( cmndt && cmndt->condition.dead == 0 )
+                    {
+                        ccKanjiStrcat( str, cmndt->GetName(), 16 );
+                        cmndList[cnum] = cmndt;
+                        cnum++;
+                    }
+                }
+                goto list;
+            }
+            else
+            {
+                sid = ipm->skillID;
+                if ( sid >= 0 )
+                {
+                    spm = ccGetSkillParam( sid );
+                }
+            }
+            break;
+        }
+        if ( spm )
+        {
+            tt = spm->targetType;
+            tr = spm->triggerRange;
+            if ( tt & 3 )
+            {
+                for ( int i = 0; i < 3; i++ )
+                {
+                    ccChar *cmndt = ccPartyManager.memberChar[i];
+
+                    if ( cmndt )
+                    {
+                        if ( sid == 180 )
+                        {
+                            if ( cmndt->condition.dead == 0 ||
+                                 cmndt->condition.dead == 5 )
+                            {
+                                continue;
+                            }
+                        }
+                        else if ( cmndt->condition.dead != 0 )
+                        {
+                            continue;
+                        }
+                        ccKanjiStrcat( str, cmndt->GetName(), 16 );
+                        cmndList[cnum] = cmndt;
+                        cnum++;
+                    }
+                }
+            }
+            ccChar *cmnd;
+
+            cmnd = cmndSortRoot;
+            while ( cmnd )
+            {
+                if ( cnum >= 8 )
+                {
+                    break;
+                }
+                if ( cmnd->cmndDist <= tr + cmnd->base->width )
+                {
+                    if ( tt & cmnd->base->type )
+                    {
+                        if ( !( cmnd->base->type & 3 ) &&
+                             cmnd->condition.dead == 0 )
+                        {
+                            float pos[4];
+
+                            sceVu0CopyVector( pos, cmnd->pos );
+                            if ( ccCheckCameraDeg( pos, 5120 ) )
+                            {
+                                if ( sid == 2 || sid == 3 || sid == 4 ||
+                                     sid == 5 )
+                                {
+                                    if ( cmnd->base->type & 0x60 )
+                                    {
+                                        ccEnemyParam *ep =
+                                            (ccEnemyParam *)
+                                                cmnd->personality;
+
+                                        if ( ep->PPcount == 0 )
+                                        {
+                                            cmnd = cmnd->cmndSort;
+                                            continue;
+                                        }
+                                    }
+                                    else if ( cmnd->base->type & 0x80 )
+                                    {
+                                        ccBossParam *ep =
+                                            (ccBossParam *)
+                                                cmnd->personality;
+
+                                        if ( ep->PPcount == 0 )
+                                        {
+                                            cmnd = cmnd->cmndSort;
+                                            continue;
+                                        }
+                                    }
+                                }
+                                ccKanjiStrcat( str, cmnd->GetName(), 16 );
+                                cmndList[cnum] = cmnd;
+                                cnum++;
+                            }
+                        }
+                    }
+                }
+                cmnd = cmnd->cmndSort;
+            }
+        }
+    list:
+        ml->my = cnum;
+        if ( ml->my < 8 )
+        {
+            ml->y = ml->my;
+        }
+        else
+        {
+            ml->y = 8;
+        }
+        if ( tt != -1 && cnum == 0 )
+        {
+            ml->disp = 4;
+            if ( sid == 2 || sid == 3 || sid == 4 || sid == 5 )
+            {
+                ccOpenHelp( ccKanjiStrSeparate( targetMenuDrainWarn, 0 ),
+                            ccKanjiStrSeparate( targetMenuDrainWarn, 1 ) );
+            }
+            else
+            {
+                ccOpenHelp( targetMenuWarn, 0 );
+            }
+            proccess++;
+            break;
+        }
+        if ( sid == 2 || sid == 3 || sid == 4 || sid == 5 )
+        {
+            if ( drainStatus == 0 )
+            {
+                drainStatus = 1;
+            }
+        }
+        bgStatus = 3;
+        if ( tt != -1 )
+        {
+            ml->disp = 6;
+            menuKanji->Extract( str );
+            Select( 0, 0, 0 );
+            cmndTargetFix = 1;
+            ccChangeCmndTarget( cmndList[ml->select] );
+            if ( ( spm && ( spm->type & 0x6000 ) ) || sid == 3 || sid == 5 )
+            {
+                float pos0[4];
+                ccChar *cmndt;
+                ccChar *cmnd;
+
+                cmndt = ( spm->type & 0x2000 ) ? plw.pw : cmndTarget;
+                sceVu0CopyVector( pos0, cmndt->posP );
+                if ( cmndTarget->base->type & 6 )
+                {
+                    cmnd = cmndPcRoot;
+                }
+                else if ( cmndTarget->base->type & 0xe0 )
+                {
+                    cmnd = cmndEneRoot;
+                }
+                else
+                {
+                    cmnd = cmndObjRoot;
+                }
+                cnum = 0;
+                while ( cmnd )
+                {
+                    if ( cmnd != cmndTarget && cmnd->condition.dead == 0 )
+                    {
+                        float pos1[4];
+                        float dist;
+
+                        if ( sid == 3 || sid == 5 )
+                        {
+                            if ( cmnd->base->type & 0x60 )
+                            {
+                                ccEnemyParam *ep =
+                                    (ccEnemyParam *)cmnd->personality;
+
+                                if ( ep->PPcount == 0 )
+                                {
+                                    cmnd = cmnd->cmndLink;
+                                    continue;
+                                }
+                            }
+                            else if ( cmnd->base->type & 0x80 )
+                            {
+                                ccBossParam *ep =
+                                    (ccBossParam *)cmnd->personality;
+
+                                if ( ep->PPcount == 0 )
+                                {
+                                    cmnd = cmnd->cmndLink;
+                                    continue;
+                                }
+                            }
+                        }
+                        sceVu0CopyVector( pos1, cmnd->posP );
+                        sceVu0SubVector( pos1, pos1, pos0 );
+                        pos1[2] = 0.0f;
+                        pos1[3] = 1.0f;
+                        dist = sqrtf( sceVu0InnerProduct( pos1, pos1 ) );
+                        if ( dist <= spm->targetRange + cmnd->GetBaseParam()->width )
+                        {
+                            subTarget[cnum] = cmnd;
+                            cnum++;
+                            if ( cnum >= 16 )
+                            {
+                                break;
+                            }
+                        }
+                    }
+                    cmnd = cmnd->cmndLink;
+                }
+            }
+            ccMsgData m;
+
+            m.emode = 256;
+            switch ( ml->prev )
+            {
+            case 4:
+                strcpy( str, spm->name );
+                strcat( str, ccKanjiStrSeparate( targetMenuInfo, 1 ) );
+                m.str[0] = 0;
+                m.str[1] = ccKanjiStrSeparate( targetMenuInfo, 0 );
+                m.str[2] = str;
+                m.str[3] = 0;
+                ccMsg->DispMsg( &m, 0 );
+                break;
+            case 5:
+                strcpy( str, ipm->name );
+                strcat( str, ccKanjiStrSeparate( targetMenuInfo, 1 ) );
+                m.str[0] = 0;
+                m.str[1] = ccKanjiStrSeparate( targetMenuInfo, 0 );
+                m.str[2] = str;
+                m.str[3] = 0;
+                ccMsg->DispMsg( &m, 0 );
+                break;
+            }
+            int i = ccPushButton();
+            if ( i == saveData->assignPADcancel )
+            {
+                cmndTargetFix = 1;
+                ccChangeCmndTarget( 0 );
+                drainStatus = 3;
+                ReturnMenu();
+                break;
+            }
+            else if ( i == saveData->assignPADok )
+            {
+                drainStatus = 3;
+            }
+            else
+            {
+                break;
+            }
+        }
+        switch ( ml->prev )
+        {
+        case 4:
+            if ( sid == 2 || sid == 3 || sid == 4 || sid == 5 )
+            {
+                cmndTarget->EntryAffect( plw.pw, 13, 0, 0, 0 );
+                for ( int i = 0; i < 16; i++ )
+                {
+                    if ( subTarget[i] )
+                    {
+                        subTarget[i]->EntryAffect( plw.pw, 13, 0, 0, 0 );
+                    }
+                }
+                ccMenu->plAttack = 0;
+                int sp = plw.pw->SP - spm->cost;
+                if ( sp < 0 )
+                {
+                    sp = 0;
+                }
+                plw.pw->SP = sp;
+                itemNum = sid;
+                ChangeMenu( 66 );
+            }
+            else
+            {
+                menuStatus = 3;
+                panelStatus = 1;
+                ccSkillRequest( plw.pw, cmndTarget, sid );
+                if ( still )
+                {
+                    ccWakeAllThread();
+                    Disp();
+                    ccBreathThread( 1 );
+                    StillOff();
+                }
+                Disp();
+                ccBreathThread( 1 );
+                while ( ccSkillCheck( plw.pw ) >= 2 )
+                {
+                    Disp();
+                    ccBreathThread( 1 );
+                }
+                ccChangeCmndTarget( 0 );
+                for ( int i = 0; i < 6; i++ )
+                {
+                    Disp();
+                    ccBreathThread( 1 );
+                }
+                CloseMenu();
+            }
+            break;
+        case 5:
+            il = &itlist[mlPrev->select];
+            saveData->DelItem( 0, il->category, il->id, 1 );
+            menuStatus = 3;
+            ccUseItemRequest( plw.pw, cmndTarget,
+                              ( il->category << 16 ) | (unsigned short)il->id,
+                              0 );
+            panelStatus = 1;
+            if ( still )
+            {
+                ccWakeAllThread();
+                Disp();
+                ccBreathThread( 1 );
+                StillOff();
+            }
+            Disp();
+            ccBreathThread( 1 );
+            while ( ccSkillCheck( plw.pw ) >= 2 )
+            {
+                Disp();
+                ccBreathThread( 1 );
+            }
+            ccChangeCmndTarget( 0 );
+            for ( int i = 0; i < 6; i++ )
+            {
+                Disp();
+                ccBreathThread( 1 );
+            }
+            CloseMenu();
+            break;
+        }
+        break;
+    case 2:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        break;
+    }
 }
 #endif
 
