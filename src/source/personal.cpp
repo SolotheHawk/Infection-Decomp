@@ -133,18 +133,30 @@ static inline ccChar *ccNextCmnd( ccChar *ch )
 
 /*
 ================
+GetEnemySkillType
+================
+*/
+// invented name: the type bits of an enemy's nth skill
+static inline int GetEnemySkillType( ccEnemy *ep, int n )
+{
+    return ep->skillList[n].skiParam->type;
+}
+
+/*
+================
 CountEnemySkill
 ================
 */
-// invented name: how many of the enemy's skills are of a type
-static inline int CountEnemySkill( ccEnemy *ep, int type )
+// invented name: how many skills of a type the enemy has
+static inline int CountEnemySkill( ccChar *tp, int type )
 {
     int c = 0;
     int i;
+    ccEnemy *ep = (ccEnemy *)tp;
 
     for ( i = 0; i < ep->skillNum; i++ )
     {
-        if ( ep->skillList[i].skiParam->type & type )
+        if ( GetEnemySkillType( ep, i ) & type )
         {
             c++;
         }
@@ -7524,7 +7536,6 @@ int ccAI::ChatCommandExecute()
 ccAI::ChatMessageAttackTarget
 ================
 */
-#ifdef NON_MATCHING // 0058d7b0 ChatMessageAttackTarget__4ccAIFP6ccChar OPEN: 6 of 291 words, register/schedule: the skill count loop takes other registers (its counter in a1, retail v1)
 int ccAI::ChatMessageAttackTarget( ccChar *tp )
 {
     int result = 0;
@@ -7558,7 +7569,7 @@ int ccAI::ChatMessageAttackTarget( ccChar *tp )
                     return result;
                 }
             }
-            else if ( CountEnemySkill( (ccEnemy *)tp, 0x20000 ) &&
+            else if ( CountEnemySkill( tp, 0x20000 ) &&
                       ( n == 2 || n == 5 || n == 6 || n == 9 || n == 13 || n == 14 || n == 17 ) )
             {
                 ChatMessageConditionModifyEnemy();
@@ -7591,7 +7602,6 @@ int ccAI::ChatMessageAttackTarget( ccChar *tp )
     }
     return result;
 }
-#endif
 
 /*
 ================
@@ -8832,7 +8842,6 @@ void ccAI::ChatMessageGratsLevelUp( ccChar *tp )
 ccAI::ChatMessageWalkingTalk
 ================
 */
-#ifdef NON_MATCHING // 00592900 ChatMessageWalkingTalk__4ccAIFv OPEN: 7 of 103 words, register/schedule: the message table arguments load in another order
 void ccAI::ChatMessageWalkingTalk()
 {
     int i = 0;
@@ -8864,10 +8873,9 @@ void ccAI::ChatMessageWalkingTalk()
             tt = 0;
         talk:;
         }
-        ChatMessage( walkingTalkMessages[MessageIndex()][( rand() >> 3 ) % 3], getPartyMenberChar( tt )->base->name, 0, 0 );
+        ChatMessage( walkingTalkMessages[MessageIndex()][( rand() >> 3 ) % 3], getPartyMenberChar( tt )->GetName(), 0, 0 );
     }
 }
-#endif
 
 /*
 ================
@@ -9127,14 +9135,13 @@ int ccAI::CheckTargetConditionBySkill( ccChar *tp, int sid )
 ccAI::DebuffForUnusedEnemy
 ================
 */
-#ifdef NON_MATCHING // 005937d0 DebuffForUnusedEnemy__4ccAIFi OPEN: 4 of 322 words, register/schedule: retail loads ccAISys after the message name at both history searches
 int ccAI::DebuffForUnusedEnemy( int skillID )
 {
     int si = 0;
-    ccChar *p;
-    int m = 0; // the debug info records it; nothing reads it
-    int nm;
     int iid;
+    int nm;
+    int m;
+    ccChar *p;
 
     if ( CheckSkillList( skillID ) && ccSkillCostCheck( bodyPtr, skillID ) )
     {
@@ -9154,43 +9161,43 @@ int ccAI::DebuffForUnusedEnemy( int skillID )
         }
         if ( si == 1 )
         {
-            if ( ccAISys->SearchHistoryMessageP( 0x60000, skillID, 90, p ) ||
-                 ccAISys->GetMessageByPointer( 0x60000, skillID, p ) )
+            m = 0x60000;
+            if ( ccAISys->SearchHistoryMessageP( m, skillID, 90, p ) ||
+                 ccAISys->GetMessageByPointer( m, skillID, p ) )
             {
                 return 0;
             }
             nm = ( (ccSpcChar *)bodyPtr )->CheckSysMsgID();
-            ccAISysMsgSendP( 0x60000, -1, nm, nm, 0, 30, skillID, p );
+            ccAISysMsgSendP( m, -1, nm, nm, 0, 30, skillID, p );
         }
         else if ( si == 2 )
         {
-            if ( ccAISys->SearchHistoryMessageP( 0x70000, iid, 180, p ) ||
-                 ccAISys->GetMessageByPointer( 0x70000, iid, p ) )
+            m = 0x70000;
+            if ( ccAISys->SearchHistoryMessageP( m, iid, 180, p ) ||
+                 ccAISys->GetMessageByPointer( m, iid, p ) )
             {
                 return 0;
             }
             nm = ( (ccSpcChar *)bodyPtr )->CheckSysMsgID();
-            ccAISysMsgSendP( 0x70000, -1, nm, nm, 0, 30, iid, p );
+            ccAISysMsgSendP( m, -1, nm, nm, 0, 30, iid, p );
         }
         return 1;
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccAI::BuffForUnusedFellow
 ================
 */
-#ifdef NON_MATCHING // 00593ce0 BuffForUnusedFellow__4ccAIFi OPEN: 4 of 322 words, register/schedule: retail loads ccAISys after the message name at both history searches
 int ccAI::BuffForUnusedFellow( int skillID )
 {
     int si = 0;
-    ccChar *p;
-    int m = 0; // the debug info records it; nothing reads it
-    int nm;
     int iid;
+    int nm;
+    int m;
+    ccChar *p;
 
     if ( CheckSkillList( skillID ) && ccSkillCostCheck( bodyPtr, skillID ) )
     {
@@ -9210,29 +9217,30 @@ int ccAI::BuffForUnusedFellow( int skillID )
         }
         if ( si == 1 )
         {
-            if ( ccAISys->SearchHistoryMessageP( 0x60000, skillID, 90, p ) ||
-                 ccAISys->GetMessageByPointer( 0x60000, skillID, p ) )
+            m = 0x60000;
+            if ( ccAISys->SearchHistoryMessageP( m, skillID, 90, p ) ||
+                 ccAISys->GetMessageByPointer( m, skillID, p ) )
             {
                 return 0;
             }
             nm = ( (ccSpcChar *)bodyPtr )->CheckSysMsgID();
-            ccAISysMsgSendP( 0x60000, -1, nm, nm, 0, 30, skillID, p );
+            ccAISysMsgSendP( m, -1, nm, nm, 0, 30, skillID, p );
         }
         else if ( si == 2 )
         {
-            if ( ccAISys->SearchHistoryMessageP( 0x70000, iid, 180, p ) ||
-                 ccAISys->GetMessageByPointer( 0x70000, iid, p ) )
+            m = 0x70000;
+            if ( ccAISys->SearchHistoryMessageP( m, iid, 180, p ) ||
+                 ccAISys->GetMessageByPointer( m, iid, p ) )
             {
                 return 0;
             }
             nm = ( (ccSpcChar *)bodyPtr )->CheckSysMsgID();
-            ccAISysMsgSendP( 0x70000, -1, nm, nm, 0, 30, iid, p );
+            ccAISysMsgSendP( m, -1, nm, nm, 0, 30, iid, p );
         }
         return 1;
     }
     return 0;
 }
-#endif
 
 /*
 ================
