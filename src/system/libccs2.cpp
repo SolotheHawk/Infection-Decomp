@@ -2694,7 +2694,6 @@ void ccStream::DecodeF_Obj()
 ccStream::DecodeF_Camera
 ================
 */
-#ifdef NON_MATCHING // 0014ece0 DecodeF_Camera__8ccStreamFv OPEN: 5 of 132 words, schedule: retail stores cptr before it sets up the first vector copy
 void ccStream::DecodeF_Camera()
 {
     float pos[4];
@@ -2742,8 +2741,8 @@ void ccStream::DecodeF_Camera()
             {
                 cam->viewRange = readBuff->ReadFloat();
             }
-            cam->SetMatrix_PosRotXYZ( pos, rot );
             cptr = cam;
+            cam->SetMatrix_PosRotXYZ( pos, rot );
             sceVu0CopyVector( camPos, pos );
             sceVu0CopyVector( camRot, rot );
         }
@@ -2760,7 +2759,6 @@ void ccStream::DecodeF_Camera()
         readBuff->ReadFloat();
     }
 }
-#endif
 
 /*
 ================
