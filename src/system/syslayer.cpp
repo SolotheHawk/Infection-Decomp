@@ -1278,16 +1278,6 @@ void *ccMakePacketDrawBuffTrans( unsigned int tbp0, unsigned int tbw, unsigned i
     return pk;
 }
 
-// invented name, as sprite.cpp's: a texture's TEX0 with the CLUT's taken from its index, or def while the index
-// has no chunk
-static inline unsigned long ccGetTexClutTex0( ccTexChunk *tc, unsigned long def )
-{
-    return ( ccIndexChunk( tc->clutIndex )
-                 ? *(unsigned long *)&tc->tex0 | *(unsigned long *)&( (ccClutChunk *)ccIndexChunk( tc->clutIndex ) )->tex0
-                 : *(unsigned long *)&tc->tex0 )
-        | def;
-}
-
 // invented name: a buffer transfer's drawing colour and its sprite's two corners, over the view's window
 static inline void ccSetBuffTransUV( BuffTransGif0 *gif0, ccView *view )
 {
