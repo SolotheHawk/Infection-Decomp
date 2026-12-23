@@ -5759,40 +5759,228 @@ void ccMenuCtrl::EquipmentMenu()
 }
 #endif
 
+// invented name: a character's condition
+static inline ccCondition *ccGetCondition( ccChar *c )
+{
+    return &c->condition;
+}
+
+static void ccEquipChangeMenuSub( int spcNum, ccCondition *con,
+                                  ccCharParamElement *real, short *sklist,
+                                  int ca, int sid );
+
 /*
 ================
 ccMenuCtrl::EquipmentMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00538130 EquipmentMenuDisp__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 00538130 EquipmentMenuDisp__10ccMenuCtrlFv MATCH-PENDING: R17, the value given to ca, which the debug info records and nothing reads, is a guess
 void ccMenuCtrl::EquipmentMenuDisp()
 {
-    int sid;                                 // v0
-    short sklist[20][2];                     // sp+640
-    ccCharParamElement real;                 // sp+608
+    ccMenuList *ml;                          // s1
+    char str[177];                           // sp+208
+    int eid[40];                             // sp+400
     ccCondition con;                         // sp+560
-    int i;                                   // s4
-    int num;                                 // s3
-    ccEquipmentParam *eqp;                   // v0
+    ccCharParamElement real;                 // sp+608
+    short sklist[20][2];                     // sp+640
     int n1;                                  // v0
     int n0;                                  // sp+160
-    int y;                                   // s3
     int x;                                   // s2
-    // ccEquipmentParam *eqp;                   // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    int y;                                   // s3
     int my;                                  // s5
     int id;                                  // fp
-    ccSpcParam *b;                           // v0
     ccSpcChar *spc;                          // v0
-    int ln;                                  // v0
+    ccSpcParam *b;                           // v0
     int elv;                                 // s6
     int caw;                                 // s2
     int ca;                                  // v0
     ccItemList *il;                          // v0
-    int eid[40];                             // sp+400
-    char str[177];                           // sp+208
-    ccMenuList *ml;                          // s1
-    // TODO
+
+    ml = &menuList[menu];
+    il = saveData->GetItemList( equipSpcNum );
+    elv = 0;
+    spc = ccSpcManager.registry[ccSpcManager.CheckSpc( equipSpcNum )].charPtr;
+    b = ccGetSpcData( saveData, equipSpcNum );
+    switch ( b->job )
+    {
+    case 0:
+        caw = 0;
+        elv = 2;
+        break;
+    case 1:
+        caw = 1;
+        elv = 3;
+        break;
+    case 2:
+        caw = 2;
+        elv = 3;
+        break;
+    case 3:
+        caw = 3;
+        elv = 3;
+        break;
+    case 4:
+        caw = 4;
+        elv = 2;
+        break;
+    case 5:
+        caw = 5;
+        elv = 1;
+        break;
+    }
+    // the debug info records ca and nothing reads it
+    ca = ml->page == 0 ? 0 : ( caw = ml->page + 5 );
+    id = saveData->GetEquipmentNum( equipSpcNum, caw );
+    my = 0;
+    for ( int i = 0; i < 40; i++ )
+    {
+        eid[i] = -1;
+        if ( il->category == caw && il->id != id &&
+             ccGetEquipParam( caw, il->id )->level <= elv )
+        {
+            eid[my] = il->id;
+            my++;
+        }
+        il++;
+    }
+    SetSpriteColor( menuWindow, 7 );
+    menuWindow->SetAlpha( alpha );
+    menuWindow->SetPos( 39.0f, 16.0f );
+    menuWindow->DispSquare( 29, 16, 0 );
+    menuWindow->SetPos( 214.0f, 32.0f );
+    menuWindow->DispLineV( 10 );
+    menuWindow->SetPos( 46.0f, 260.0f );
+    menuWindow->DispLineH( 28 );
+    menuWindow->SetPos( 46.0f, 68.0f );
+    menuWindow->DispLineH( 10 );
+    menuWindow->SetPos( 228.0f, 182.0f );
+    menuWindow->DispLineH( 15 );
+    SetSpriteColor( itemIcon, 7 );
+    itemIcon->SetAlpha( alpha );
+    n0 = 40;
+    strcpy( str, equipChangeStr[ml->page] );
+    SetSpriteColor( settingKanji[6], 17 );
+    settingKanji[6]->SetAlpha( alpha );
+    settingKanji[6]->SetClm( 16, 0, 0, 1 );
+    settingKanji[6]->SetPos( 50.0f, 30.0f );
+    settingKanji[6]->MakePacket( 0, 1 );
+    settingKanji[6]->SetPos( 116.0f, 30.0f );
+    settingKanji[6]->MakePacket( 1, 1 );
+    settingKanji[6]->SetPos( 50.0f, 86.0f );
+    settingKanji[6]->MakePacket( 2, 1 );
+    settingKanji[6]->SetPos( 116.0f, 86.0f );
+    settingKanji[6]->MakePacket( 3, 1 );
+    SetSpriteColor( settingKanji[6], 7 );
+    settingKanji[6]->SetAlpha( alpha );
+    ccKanjiStrcat( str, ccGetEquipParam( caw, id )->name, 16 );
+    if ( ml->index == 0 )
+    {
+        menuWindow->DispSelectCursol( 40.0f, 50.0f, 10, ml->index * 100, alpha,
+                                      3 );
+    }
+    settingKanji[6]->SetPos( 66.0f, 50.0f );
+    settingKanji[6]->MakePacket( 4, 1 );
+    itemIcon->SetSource( 0, 288, 9 );
+    itemIcon->SetSize( 14, 16 );
+    itemIcon->SetPos( 50.0f, 48.0f );
+    itemIcon->MakePacket( ccGetItemIcon( caw, id ), 1 );
+    settingKanji[6]->Extract( str );
+    if ( ml->y < ml->my )
+    {
+        menuWindow->SetType( 1 );
+        menuWindow->SetPos( 50.0f, 90.0f );
+        menuWindow->DispScrollBar( 10, ml->y, ml->dy, ml->my );
+    }
+    SetSpriteColor( menuKanji, 7 );
+    menuKanji->SetAlpha( alpha );
+    menuKanji->SetClm( 16, 0, 0, 1 );
+    menuKanji->SetAlpha( alpha );
+    str[0] = 0;
+    int num = 0;
+    for ( int i = 0; i < my; i++ )
+    {
+        if ( i >= ml->dy )
+        {
+            ccKanjiStrcat( str, ccGetEquipParam( caw, eid[i] )->name, 16 );
+            if ( ml->index == 1 && num == ml->select - ml->dy )
+            {
+                menuWindow->DispSelectCursol( 40.0f, num * 19 + 106, 10,
+                                              ml->select + ml->index * 100,
+                                              alpha, 3 );
+            }
+            menuKanji->SetPos( 66.0f, num * 19 + 106 );
+            menuKanji->MakePacket( num, 1 );
+            itemIcon->SetAlpha( alpha );
+            itemIcon->SetPos( 50.0f, num * 19 + 104 );
+            itemIcon->MakePacket( ccGetItemIcon( caw, eid[i] ), 1 );
+            num++;
+        }
+        if ( num >= ml->y )
+        {
+            break;
+        }
+    }
+    menuKanji->Extract( str );
+    int sid = eid[ml->select];
+    if ( ml->select < 0 )
+    {
+        sid = id;
+    }
+    ccEquipChangeMenuSub( equipSpcNum, &con, &real, (short *)sklist, caw, sid );
+    font->SetType( 1 );
+    SetFontColor( font, 7 );
+    font->SetAlpha( alpha );
+    font->ctrl |= 0x10;
+    menuWindow->SetType( 1 );
+    SkillDisp( 220.0f, 30.0f, (short *)sklist );
+    x = 220;
+    y = 196;
+    BeffDisp( 220.0f, 196.0f, ccGetCondition( spc ), &con );
+    ParameterDisp( 40.0f, 270.0f, &real.battleAbility, &b->real.battleAbility,
+                   &real.attribute, &b->real.attribute, &real.tolerance,
+                   &b->real.tolerance );
+    if ( ml->index == 2 )
+    {
+        n1 = ml->sx;
+        if ( n1 > 0 && ml->sy < 8 )
+        {
+            x = ( n1 - 1 ) * 126 + 221;
+            y = ml->sy * 17 + 47;
+            n0 = 7;
+        }
+        else if ( n1 > 0 && ml->sy < 11 )
+        {
+            x = ( n1 - 1 ) * 126 + 221;
+            y = ( ml->sy - 8 ) * 17 + 213;
+            n0 = 7;
+        }
+        else if ( ml->sy >= 11 )
+        {
+            if ( n1 >= 2 )
+            {
+                x = ( n1 - 2 ) * 90 + 292;
+                y = ( ml->sy - 11 ) * 17 + 287;
+                n0 = 4;
+            }
+            else
+            {
+                x = n1 * 126 + 40;
+                y = ( ml->sy - 11 ) * 17 + 287;
+                n0 = 6;
+            }
+        }
+        menuWindow->DispSelectCursol( x, y, n0,
+                                      ml->index * 100 + n1 * 10 + ml->sy, alpha,
+                                      3 );
+    }
+    menuWindow->SetPos( 24.0f, 200.0f );
+    menuWindow->DispButton( 4 );
+    menuWindow->SetPos( 24.0f, 224.0f );
+    menuWindow->DispButton( 13 );
+    menuWindow->SetPos( 488.0f, 200.0f );
+    menuWindow->DispButton( 6 );
+    menuWindow->SetPos( 488.0f, 224.0f );
+    menuWindow->DispButton( 12 );
 }
 #endif
 
