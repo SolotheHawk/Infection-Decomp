@@ -194,6 +194,17 @@ static inline int ccGetTalkTop( int n, int round )
     return n + ( round + 1 ) * 3;
 }
 
+// invented names: the data hack viewer's thread and the game's setup mode
+static inline void ccStartHackView( ccTscb *t )
+{
+    t->param[0] = 1;
+}
+
+static inline void ccSetGtHackSetup( ccGame *g )
+{
+    g->setupMode = 1;
+}
+
 // invented name: one more of a Puchiguso food has been used
 static inline void ccCountFood( ccSaveData *save, int id )
 {
@@ -25656,17 +25667,15 @@ inline ccHackMenu::~ccHackMenu()
 ccMenuCtrl::GtHackMenu
 ================
 */
-#ifdef NON_MATCHING // 005661e0 GtHackMenu__10ccMenuCtrlFv OPEN: 129 of 690 words, register/schedule: the float constants' order (uninit set 3,9,13,14,17,18,21,22,25,26,29,30 leaves 31), info's register, the thread parameter store's load order
 void ccMenuCtrl::GtHackMenu()
 {
-    int i;                                   // s0
-    EVENTAREA_INFO *info;                    // s1
-    int bgcol;                               // s2
-    ccStream *ccs;                           // s0
-    ccHackMenu *hm;                          // v0
-    int d;                                   // s3
-    int r;                                   // v0
-
+    int i;
+    EVENTAREA_INFO *info;
+    int bgcol;
+    ccStream *ccs;
+    ccHackMenu *hm;
+    int d;
+    int r;
     switch ( proccess )
     {
     case 0:
@@ -25701,7 +25710,7 @@ void ccMenuCtrl::GtHackMenu()
     case 2:
         info = worldman->GetEventAreaInfo();
         tscb = ccStartThread( (void (*)( void * ))ccThGtHackMenu, 34, 2048 );
-        tscb->param[0] = 1;
+        ccStartHackView( tscb );
         fade = -1;
         waitCount = 0;
         while ( 1 )
@@ -25857,7 +25866,7 @@ void ccMenuCtrl::GtHackMenu()
             }
             ccSetProtectArea( saveData, info->code );
             ccSpcManager.DeleteNoPartyMember();
-            game->setupMode = 1;
+            ccSetGtHackSetup( game );
             ccSetGtHack();
             ccSndGateHack( 2 );
             ccCountArea( saveData );
@@ -25866,7 +25875,6 @@ void ccMenuCtrl::GtHackMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
