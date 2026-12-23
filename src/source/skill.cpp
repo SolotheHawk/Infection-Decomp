@@ -2665,18 +2665,18 @@ void ccSkill::RecoverySystem()
 ccSkill::TornadoSystem
 ================
 */
-#ifdef NON_MATCHING // 00577540 TornadoSystem__7ccSkillFv OPEN: 112 of 315 words, register/schedule: retail spills TC1 and BLUR (30 materialized by li each time, unfolded) and keeps TC2..TC9 in s8..s3; the TC1/BLUR initialization form and declaration order are unsettled
+#ifdef NON_MATCHING // 00577540 TornadoSystem__7ccSkillFv OPEN: 104 of 315 words, register/schedule: retail spills TC1 and BLUR (30 materialized by li each time, unfolded) and keeps TC2..TC9 in s8..s3; the TC1/BLUR initialization form and declaration order are unsettled
 void ccSkill::TornadoSystem()
 {
-    float offset[4];
     int TC9;
+    int TC2;
+    float offset[4];
     int TC8;
     int TC7;
     int TC6;
     int TC5;
     int TC4;
     int TC3;
-    int TC2;
     int TC1;
     int LAG;
     int BLUR;
@@ -3091,16 +3091,16 @@ void ccSkill::ConvergenceSystem()
 ccSkill::UpheavalSystem
 ================
 */
-#ifdef NON_MATCHING // 005787c0 UpheavalSystem__7ccSkillFv OPEN: 499 of 528 words (the diff is the same operations shifted), register/schedule: retail builds TE as daddiu 4, addu TS, addiu 30 and compares count against TC1 + 14 and TC2 + 14 with a li 14 + addu where the compiler emits addiu; same unfolded-constant shape as TornadoSystem
+#ifdef NON_MATCHING // 005787c0 UpheavalSystem__7ccSkillFv OPEN: 497 of 528 words (the diff is the same operations shifted), register/schedule: retail builds TE as daddiu 4, addu TS, addiu 30 and compares count against TC1 + 14 and TC2 + 14 with a li 14 + addu where the compiler emits addiu; same unfolded-constant shape as TornadoSystem
 void ccSkill::UpheavalSystem()
 {
+    int TC1;
     int s;
     int TE;
     int TS;
     int TC4;
     int TC3;
     int TC2;
-    int TC1;
     int START;
 
     START = 20;
@@ -3291,16 +3291,16 @@ void ccSkill::UpheavalSystem()
 ccSkill::SummonsSystem
 ================
 */
-#ifdef NON_MATCHING // 00579000 SummonsSystem__7ccSkillFv OPEN: 129 of 465 words, register/schedule: opcodes identical, retail colors this s0, DAMAGE s1, END s2, s/sp s3; ours rotates this to s3 (declaration orders tried)
+#ifdef NON_MATCHING // 00579000 SummonsSystem__7ccSkillFv OPEN: 117 of 465 words, register/schedule: opcodes identical, retail keeps s and sp in s3, ours in s0
 void ccSkill::SummonsSystem()
 {
+    int s;
     int START;
     int DAMAGE;
     int END;
     int sp;
     int FREE;
     float vp[4];
-    int s;
 
     DAMAGE = 52;
     END = 62;

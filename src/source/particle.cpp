@@ -365,25 +365,25 @@ void ccParticleExplode( float *pos, float *speed, float scale, int type )
 ccParticleForceField::Calc
 ================
 */
-#ifdef NON_MATCHING // 001bcde0 Calc__20ccParticleForceFieldFPv OPEN: 674 of 723 words, size/frame: retail keeps n[3] on the stack and reloads this->param after every call (frame 224); ours promotes n to registers and holds param in a saved register (frame 256)
+#ifdef NON_MATCHING // 001bcde0 Calc__20ccParticleForceFieldFPv OPEN: 668 of 723 words, size/frame: retail keeps n[3] on the stack and reloads this->param after every call (frame 224); ours promotes n to registers and holds param in a saved register (frame 256)
 int ccParticleForceField::Calc( void *p )
 {
-    float rr;
-    int nf;
     int ff;
-    int n[3];
-    int k;
-    int j;
-    int i;
-    short ss;
-    float f2;
-    float f1;
-    float mm[4][4];
-    float qq[4];
-    float nv[4];
-    float tt[4];
-    ccParticleGenerator *gp;
     ccParticle *p2;
+    ccParticleGenerator *gp;
+    float tt[4];
+    float nv[4];
+    float qq[4];
+    float mm[4][4];
+    float f1;
+    float f2;
+    short ss;
+    int i;
+    int j;
+    int k;
+    int n[3];
+    int nf;
+    float rr;
 
     p2 = (ccParticle *)p;
     gp = p2->gene;

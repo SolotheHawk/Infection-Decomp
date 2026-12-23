@@ -618,12 +618,11 @@ void ROOTTOWN03::DrawFloor()
 ROOTTOWN03::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 004288f0 DrawMap__10ROOTTOWN03Fv OPEN: 678 of 1014 words, register/schedule: same calls and branches; i, alpha and cy take other s-registers, the a2/a0 temporaries as in town01, and in the tmpy stores retail loads 36.0f before the icon y and this build after it
+#ifdef NON_MATCHING // 004288f0 DrawMap__10ROOTTOWN03Fv OPEN: 655 of 1014 words, register/schedule: same calls and branches; i, alpha and cy take other s-registers, the a2/a0 temporaries as in town01, and in the tmpy stores retail loads 36.0f before the icon y and this build after it
 void ROOTTOWN03::DrawMap()
 {
     float direc[4];
     float pos[4];
-    int i;
     int addy = 0;
     int cy = ( maph - 160 ) / 2;
     float x;
@@ -631,6 +630,7 @@ void ROOTTOWN03::DrawMap()
     int alpha;
     int coveralpha;
     static float r = 0.0f;
+    int i;
 
     if ( worldman->townMapMode != 1 )
     {

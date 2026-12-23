@@ -7120,16 +7120,16 @@ ccEffect *effSmokeSparks( float *p, float *r, float v, float s, int n )
 effSmokeLeaf
 ================
 */
-#ifdef NON_MATCHING // 001d6a70 effSmokeLeaf__FPfPfffi OPEN: 26 of 205 words, register/schedule: p, r, i, rn, eff land in s3, s2, s0, s4, s1 where retail has s1, s0, s3, s2, s4; declaration order permuted (24 orders, best 23 words)
+#ifdef NON_MATCHING // 001d6a70 effSmokeLeaf__FPfPfffi OPEN: 23 of 205 words, register/schedule: rn lands in s4 where retail has s2; no order of the declarations alone settles it
 ccEffect *effSmokeLeaf( float *p, float *r, float v, float s, int n )
 {
+    int i;
     ccParticleGenerator *gp;
     ccEffect *eff;
     ccEff *tex;
     float a[4];
     float m[4][4];
     int rn;
-    int i;
     float x;
 
     for ( i = 0; i < n; i++ )

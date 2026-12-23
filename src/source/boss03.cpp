@@ -552,19 +552,19 @@ void ccBoss03::CalcCamera()
 ccBoss03::SetupLaserShock
 ================
 */
-#ifdef NON_MATCHING // 00489920 SetupLaserShock__8ccBoss03Fv OPEN: 22 of 224 words, register/schedule: register allocation differs
+#ifdef NON_MATCHING // 00489920 SetupLaserShock__8ccBoss03Fv OPEN: 13 of 224 words, register/schedule: li lands in v0 (retail v1); retail records a local index that the source lacks
 void ccBoss03::SetupLaserShock()
 {
-    int li;
-    int i;
-    int len;
-    int index;
-    char *c;
-    ccChunkIndex *idx;
-    ccSubstSearchResult res( 64 );
-    ccBoss03LaserShock *shock;
-    ccBoss03Leaf *leaf;
     ccObj *obj;
+    ccBoss03Leaf *leaf;
+    ccBoss03LaserShock *shock;
+    ccSubstSearchResult res( 64 );
+    ccChunkIndex *idx;
+    char *c;
+    int index;
+    int len;
+    int i;
+    int li;
 
     leaf = (ccBoss03Leaf *)slaveCtrl[0];
     shock = m_laserShock;

@@ -934,9 +934,13 @@ static inline void ccSetSpriteAlpha4( ccSprite *s, int a )
 ccMenuCtrl::Disp
 ================
 */
-#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 3509 of 5408 words, register/schedule: the saved registers are permuted (this in s4, retail s0) and a flag retail spills stays in a register
+#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 3469 of 5408 words, register/schedule: the saved registers are permuted (this in s4, retail s0) and a flag retail spills stays in a register
 void ccMenuCtrl::Disp()
 {
+    int bc;
+    ccBattleAbility *tbtElm;
+    ccAttribute *tatElm;
+    unsigned long col0;
     ccMenuList *ml;
     int n0;
     int n1;
@@ -945,20 +949,16 @@ void ccMenuCtrl::Disp()
     ccChar *cmnd;
     ccChar *cmndt;
     char nameStr[177];
-    int bc;
     int sel;
     int cnt;
     int ero;
     int r;
     int g;
     int b;
-    unsigned long col0;
     unsigned long col1;
     char *strDef;
     ccBattleAbility *tbt;
-    ccBattleAbility *tbtElm;
     ccAttribute *tat;
-    ccAttribute *tatElm;
     float spd;
     int i;
     char str[8];
@@ -8827,15 +8827,15 @@ static inline void ccCountDrain( ccSaveData *save )
 ccMenuCtrl::DataDrainMenu
 ================
 */
-#ifdef NON_MATCHING // 00532ae0 DataDrainMenu__10ccMenuCtrlFv OPEN: 665 of 2507 words, register/schedule: the fade id, stream number and thread pointers sit in other saved registers; two float loads order differently
+#ifdef NON_MATCHING // 00532ae0 DataDrainMenu__10ccMenuCtrlFv OPEN: 637 of 2507 words, register/schedule: the fade id, stream number and thread pointers sit in other saved registers; two float loads order differently
 void ccMenuCtrl::DataDrainMenu()
 {
+    ccTscb *tsmEne;
     ccMenuList *ml;
     int fn;
     int r;
     int bgcol;
     int sn;
-    ccTscb *tsmEne;
     ccTscb *tsmStrm;
     ccStream *ccs;
     float fl;

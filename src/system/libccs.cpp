@@ -886,11 +886,11 @@ static void ConvALCNum_Camera( ccStreamReader *readPtr, unsigned char * &dataPtr
 ConvALCNum_ModelVertex
 ================
 */
-#ifdef NON_MATCHING // 00144b60 ConvALCNum_ModelVertex__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 17 of 101 words, register/schedule: key/offset registers swapped, i/j registers swapped
+#ifdef NON_MATCHING // 00144b60 ConvALCNum_ModelVertex__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 11 of 101 words, register/schedule: key/offset registers swapped, i/j registers swapped
 static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
-    unsigned int j;                          // s3
     unsigned int i;                          // s2
+    unsigned int j;                          // s3
     unsigned int groupNum;
     unsigned int vertexNum;
 

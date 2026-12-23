@@ -134,12 +134,12 @@ void ccThCameraDelete( void * )
 cameraInit
 ================
 */
-#ifdef NON_MATCHING // 00160a00 cameraInit__Fi OPEN: 75 of 166 words, size/frame: frame 80 vs 64, order of the dungeon/floor compares
+#ifdef NON_MATCHING // 00160a00 cameraInit__Fi OPEN: 66 of 166 words, size/frame: frame 80 vs 64, order of the dungeon/floor compares
 void cameraInit( int type )
 {
+    float dd;
     int allResetFlag;
     float df;
-    float dd;
     float t[4];
 
     allResetFlag = 1;
@@ -928,14 +928,14 @@ void cameraParamChange( float *view, float *pos )
 cameraShockAbsorber
 ================
 */
-#ifdef NON_MATCHING // 001629b0 cameraShockAbsorber__Fv OPEN: 103 of 200 words, size/frame: register allocation of p, t, r, c
+#ifdef NON_MATCHING // 001629b0 cameraShockAbsorber__Fv OPEN: 101 of 200 words, size/frame: register allocation of p, t, r, c
 void cameraShockAbsorber()
 {
+    int mp;
     int i;
     int p;
     int t;
     int c;
-    int mp;
     int d;
     int r;
     short os;

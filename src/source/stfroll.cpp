@@ -339,13 +339,13 @@ void ccThStaffRollCtrl::ChangePage( int n )
 ccThStaffRollCtrl::BuildPage
 ================
 */
-#ifdef NON_MATCHING // 00412d10 BuildPage__17ccThStaffRollCtrlFi OPEN: 54 of 78 words, register/schedule, size or frame: frame 80 against retail 64; the page loop keeps other values live
+#ifdef NON_MATCHING // 00412d10 BuildPage__17ccThStaffRollCtrlFi OPEN: 51 of 78 words, size/frame: frame 80 against retail 64; retail records lineIndex, dataNum, dataTbl, grp, tblNum and lineTbl, which the source lacks (locals): the body is not the original's yet
 void ccThStaffRollCtrl::BuildPage( int page )
 {
+    int num;
     int i;
     ccSRData *data;
     int lineNo;
-    int num;
     for ( i = 0; i < 19; i++ )
     {
         m_lineTbl[i].Init();

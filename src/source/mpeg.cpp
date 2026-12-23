@@ -104,9 +104,10 @@ static int defMain( void * )
 readMpeg
 ================
 */
-#ifdef NON_MATCHING // 00409fe0 readMpeg__FP8VideoDecP7ReadBufP7StrFile OPEN: 110 of 169 words, register/schedule: vd, rb and readrest land in s3/s2/s1 instead of s2/s1/s3
+#ifdef NON_MATCHING // 00409fe0 readMpeg__FP8VideoDecP7ReadBufP7StrFile OPEN: 105 of 169 words, register/schedule: writerest is kept in s0, retail has it in v0
 static int readMpeg( VideoDec *vd, ReadBuf *rb, StrFile *file )
 {
+    int readrest;                            // s3
     int isPaused = 0;                        // recorded in the debug info; nothing reads it
     unsigned int pushed = 0;                 // recorded in the debug info; nothing reads it
     unsigned int button_old = 0;             // recorded in the debug info; nothing reads it
@@ -114,7 +115,6 @@ static int readMpeg( VideoDec *vd, ReadBuf *rb, StrFile *file )
     int proceed;                             // s4
     int count;                               // s4
     int writerest;                           // s0
-    int readrest;                            // s3
     int getsize;                             // v0
     int putsize;                             // v0
     unsigned char *put_ptr;                  // sp+136
@@ -565,9 +565,10 @@ void endDisplay()
 videoCallback
 ================
 */
-#ifdef NON_MATCHING // 0040b010 videoCallback__FP7sceMpegP16sceMpegCbDataStrPv OPEN: 8 of 75 words, register/schedule: ps1/s0/s1 land in s3/s1/s0 instead of s0/s1/s3
+#ifdef NON_MATCHING // 0040b010 videoCallback__FP7sceMpegP16sceMpegCbDataStrPv OPEN: 7 of 75 words, register/schedule: retail keeps ps1 in s0 and s0 in v0, ours the reverse
 int videoCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
 {
+    int s0;                                  // v0
     int len;                                 // s0
     unsigned char *pd0;                      // sp+96
     unsigned char *pd1;                      // sp+100
@@ -576,7 +577,6 @@ int videoCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
     unsigned char *pd0Unc;                   // v0
     unsigned char *pd1Unc;                   // v0
     int s1;                                  // s1
-    int s0;                                  // v0
     unsigned char *ps1;                      // s0
     unsigned char *ps0;                      // v0
     ReadBuf *rb;                             // v0
@@ -910,13 +910,13 @@ int viBufReset( ViBuf *f )
 viBufBeginPut
 ================
 */
-#ifdef NON_MATCHING // 0040b9f0 viBufBeginPut__FP5ViBufPPUcPiPPUcPi OPEN: 21 of 67 words, register/schedule: retail computes (dmaStart + dmaN) << 11 first, before the free-block count
+#ifdef NON_MATCHING // 0040b9f0 viBufBeginPut__FP5ViBufPPUcPiPPUcPi OPEN: 14 of 67 words, register/schedule: retail computes (dmaStart + dmaN) << 11 first, before the free-block count
 void viBufBeginPut( ViBuf *f, unsigned char * *ptr0, int *len0, unsigned char * *ptr1, int *len1 )
 {
+    int es;                                  // v1
     int fn;                                  // v0
     int fs;                                  // v0
     int en;                                  // a0
-    int es;                                  // v1
 
     WaitSema( f->sema );
     fn = f->dmaStart + f->dmaN;
@@ -1055,15 +1055,15 @@ int viBufStopDMA( ViBuf *f )
 viBufRestartDMA
 ================
 */
-#ifdef NON_MATCHING // 0040bfa0 viBufRestartDMA__FP5ViBuf OPEN: 243 of 259 words, register/schedule, size or frame: retail keeps f in s1 and d3chcr | 0x100 in s6 across DIntr (frame 128 against 112); the locals take other registers
+#ifdef NON_MATCHING // 0040bfa0 viBufRestartDMA__FP5ViBuf OPEN: 239 of 259 words, register/schedule, size or frame: retail keeps f in s1 and d3chcr | 0x100 in s6 across DIntr (frame 128 against 112); the locals take other registers
 int viBufRestartDMA( ViBuf *f )
 {
+    unsigned int d4tadr_next;
     int bp;
     int fp;
     int ifc;
     unsigned int d4madr_next;
     unsigned int d4qwc_next;
-    unsigned int d4tadr_next;
     unsigned int d4chcr_next;
     int index;
     int index_next;

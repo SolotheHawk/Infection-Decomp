@@ -2039,15 +2039,15 @@ unsigned char ccBoss02::CheckRange( float *pos )
 ccBoss02::RndTarget
 ================
 */
-#ifdef NON_MATCHING // 00484540 RndTarget__8ccBoss02Fv OPEN: 21 of 77 words, register/schedule: retail walks cmndPcRoot in a1 in both loops (pc is recorded in v0, n in a0) and compiles the Retake test without the extra nop; compiled swaps a0/a1
+#ifdef NON_MATCHING // 00484540 RndTarget__8ccBoss02Fv OPEN: 15 of 77 words, register/schedule: retail walks cmndPcRoot in a1 in both loops (pc is recorded in v0, n in a0) and compiles the Retake test without the extra nop; compiled swaps a0/a1
 ccChar *ccBoss02::RndTarget()
 {
+    int n;
     ccChar *target;
     int Retake;
     int num;
     int CharFlg;
     ccChar *pc;
-    int n;
 
     Retake = 0;
     num = 0;

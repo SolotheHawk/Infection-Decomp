@@ -3050,17 +3050,17 @@ void ccBossKyvia04::HellE_Atk()
 ccBossKyvia04::Skill_Atk
 ================
 */
-#ifdef NON_MATCHING // 004dc170 Skill_Atk__13ccBossKyvia04Fv OPEN: 40 of 316 words, register/schedule: retail holds the divisor 7 of each abs( ccRand() % 7 ) in s0, loaded before the ccRand call (li s0,7) and divides by s0, ours loads it after the call into v1 (a plain form and RandMod/RandIndex helper forms all constant-fold it)
+#ifdef NON_MATCHING // 004dc170 Skill_Atk__13ccBossKyvia04Fv OPEN: 20 of 316 words, register/schedule: retail holds the divisor 7 of each abs( ccRand() % 7 ) in s0, loaded before the ccRand call (li s0,7) and divides by s0, ours loads it after the call into v1 (a plain form and RandMod/RandIndex helper forms all constant-fold it)
 void ccBossKyvia04::Skill_Atk()
 {
-    float Mat[4][4];
-    float rot;
-    float dmyPos[4];
-    float View[4];
-    ccParticleGenerator *gp;
-    ccDummyPosChunk *dmy;
-    float dummypos[4];
     float OffSetPos[4];
+    float dummypos[4];
+    ccDummyPosChunk *dmy;
+    ccParticleGenerator *gp;
+    float View[4];
+    float dmyPos[4];
+    float rot;
+    float Mat[4][4];
 
     switch ( actProccess )
     {
