@@ -151,4 +151,13 @@ static inline void DecFlipFlag( ccLayer *l )
     }
 }
 
+// invented name: one more reason to keep a layer hidden, up to 126
+static inline void IncFlipFlag( ccLayer *l )
+{
+    if ( ++l->flipFlag > 126 )
+    {
+        l->flipFlag = 126;
+    }
+}
+
 #endif // SYSLAYER_H

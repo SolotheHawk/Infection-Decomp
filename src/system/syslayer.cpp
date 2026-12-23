@@ -1082,15 +1082,6 @@ void ccLayer::AddAll( _sceDmaTag *tag )
     }
 }
 
-// invented names: hide or show every layer but the num in tbl once more
-static inline void IncFlipFlag( ccLayer *l )
-{
-    if ( ++l->flipFlag > 126 )
-    {
-        l->flipFlag = 126;
-    }
-}
-
 static inline void ccLayerOffFlipExcept( ccLayer **tbl, int num )
 {
     ccLayer *now;

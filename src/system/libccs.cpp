@@ -1942,15 +1942,6 @@ ccTscb *ccStream::PlayScene( unsigned int pri, void *func, unsigned int flag )
     return sceneTscb;
 }
 
-// invented names: step a layer's flip counter (up to 126 while decoding a frame, down to 0 after it)
-static inline void IncFlipFlag( ccLayer *l )
-{
-    if ( ++l->flipFlag > 126 )
-    {
-        l->flipFlag = 126;
-    }
-}
-
 static inline void IncLayerFlip( ccStreamDrawLayerList *list )
 {
     ccStreamDrawLayer *now;
