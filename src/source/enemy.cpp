@@ -719,24 +719,371 @@ void ccEnemy::dispEnemy()
 ccEnemy::defaultThink
 ================
 */
-#ifdef NON_MATCHING // 00434ac0 defaultThink__7ccEnemyFv
 void ccEnemy::defaultThink()
 {
-    // TODO
+    if ( tParam->atkRangeA != 0.0f && ( actCnt & 3 ) == 1 && actNum != 6 )
+    {
+        selectTarget( 0 );
+        if ( targetDist > tParam->atkRangeA )
+        {
+            selectTarget();
+        }
+    }
+    switch ( actNum )
+    {
+    case 0:
+        actCnt++;
+        if ( mycon->paralysis || mycon->sleep || ( mycon->hold && eventMng->puppetShow ) )
+        {
+            break;
+        }
+        if ( mycon->hold )
+        {
+            if ( damageCnt && !atkDellay && targetFlag && targetDist < tParam->atkRangeC && raceId )
+            {
+                setAct( 6 );
+            }
+        }
+        else if ( targetFlag )
+        {
+            if ( targetDist > tParam->atkRangeC )
+            {
+                if ( actCnt > 30 )
+                {
+                    setAct( 3 );
+                }
+            }
+            else if ( tParam->atkRangeA && targetDist < tParam->atkRangeA )
+            {
+                setAct( 1 );
+            }
+            else if ( !atkDellay )
+            {
+                setAct( 6 );
+            }
+        }
+        else if ( selectTarget() )
+        {
+            setAct( 3 );
+        }
+        else if ( ( actCnt & 63 ) == 63 && ( ccRand() & 1 ) )
+        {
+            setAct( 2 );
+        }
+        break;
+    case 1:
+        actCnt++;
+        if ( targetFlag )
+        {
+            if ( targetDist > tParam->atkRangeB && actCnt > 16 )
+            {
+                if ( !raceId )
+                {
+                    setAct( 6 );
+                }
+                else if ( !atkDellay || lifeRate < 0.5f || ( ccRand() & 1 ) )
+                {
+                    setAct( 6 );
+                }
+                else
+                {
+                    atkDellay >>= 1;
+                    setAct( 5 );
+                }
+            }
+            if ( actCnt > 240 || ( actCnt > 90 && hitCnt > 90 ) )
+            {
+                setAct( 6 );
+                if ( actNum == 6 )
+                {
+                    hitCnt = 0;
+                }
+            }
+            if ( !atkDellay && raceId && actCnt > 16 )
+            {
+                if ( !mycon->hold )
+                {
+                    if ( selectAttack() )
+                    {
+                        setAct( 6 );
+                    }
+                }
+                else if ( damageCnt )
+                {
+                    setAct( 6 );
+                }
+            }
+        }
+        else
+        {
+            setAct( 5 );
+        }
+        break;
+    case 2:
+        actCnt++;
+        if ( !(unsigned char)actCnt && ( ccRand() & 3 ) )
+        {
+            setAct( 5 );
+        }
+        if ( selectTarget() )
+        {
+            setAct( 3 );
+        }
+        break;
+    case 3:
+        actCnt++;
+        if ( targetFlag )
+        {
+            if ( targetDist < tParam->atkRangeB )
+            {
+                setAct( 5 );
+            }
+        }
+        else
+        {
+            setAct( 5 );
+        }
+        if ( actCnt > 240 && !( ccRand() & 7 ) )
+        {
+            setAct( 5 );
+        }
+        break;
+    case 4:
+        actCnt++;
+        if ( baseDist > tParam->territory )
+        {
+            if ( actCnt > 240 && !( actCnt & 31 ) && ( ccRand() & 1 ) )
+            {
+                setAct( 5 );
+            }
+        }
+        else
+        {
+            setAct( 5 );
+        }
+        break;
+    case 5:
+        actCnt++;
+        if ( speed < 1.0f )
+        {
+            speed = 0.0f;
+            setAct( 0 );
+        }
+        break;
+    case 6:
+        if ( !actCnt )
+        {
+            actionFlag = 0;
+        }
+        actCnt++;
+        if ( atkNum == 4 || atkNum == 5 )
+        {
+            if ( ccSkillRangeCheck( skillParam, targetDist ) )
+            {
+                targetPtr->EntryAffect( this, 5, 0, 0, 0 );
+            }
+        }
+        if ( actionFlag || actCnt > 240 )
+        {
+            setAct( 0 );
+            actionFlag = 0;
+            setInterval();
+        }
+        break;
+    case 7:
+        if ( !actCnt )
+        {
+            actionFlag = 0;
+        }
+        actCnt++;
+        damageCnt++;
+        if ( actionFlag )
+        {
+            if ( mycon->paralysis || mycon->sleep || ( mycon->hold && eventMng->puppetShow ) )
+            {
+                setAct( 0 );
+            }
+            else if ( tParam->atkRangeA != 0.0f )
+            {
+                if ( !raceId || lifeRate < 0.5f || !( ccRand() & 3 ) )
+                {
+                    selectTarget( ccRand() % 3 );
+                    setAct( 1 );
+                }
+                else
+                {
+                    setAct( 0 );
+                }
+            }
+            else if ( !atkDellay && selectTarget() )
+            {
+                setAct( 6 );
+            }
+            else
+            {
+                setAct( 0 );
+            }
+            actionFlag = 0;
+        }
+        else if ( actCnt > 240 )
+        {
+            setAct( 0 );
+        }
+        break;
+    case 8:
+    case 9:
+        actCnt++;
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccEnemy::interruptThink
 ================
 */
-#ifdef NON_MATCHING // 004353f0 interruptThink__7ccEnemyFv
 void ccEnemy::interruptThink()
 {
-    // TODO
+    if ( targetFlag && actNum != 6 && targetDist > tParam->viewRange )
+    {
+        clearTarget();
+        speed = 0.0f;
+        setAct( 0 );
+    }
+    if ( baseDist > tParam->area )
+    {
+        switch ( actNum )
+        {
+        case 0:
+            clearTarget();
+            setAct( 4 );
+            break;
+        case 1:
+        case 2:
+        case 3:
+            clearTarget();
+            setAct( 4 );
+            break;
+        }
+    }
+    if ( !madFlag )
+    {
+        if ( mycon->charm || mycon->confusion )
+        {
+            madFlag = 1;
+        }
+    }
+    else if ( !mycon->charm && !mycon->confusion )
+    {
+        madFlag = 0;
+        selectTarget();
+    }
+    if ( madFlag )
+    {
+        selectTarget();
+        if ( targetPtr == this )
+        {
+            if ( atkDellay > 0 )
+            {
+                atkDellay--;
+            }
+            if ( ( actNum == 1 || actNum == 3 ) && !atkDellay )
+            {
+                setAct( 6 );
+            }
+        }
+    }
+    if ( mycon->hold || mycon->paralysis || mycon->sleep )
+    {
+        speed = 0.0f;
+    }
+    if ( ( mycon->paralysis || mycon->sleep || ( mycon->hold && eventMng->puppetShow ) )
+         && actNum != 6 && actNum != 7 && actNum != 8 && actNum != 9 )
+    {
+        clearTarget();
+        setAct( 0 );
+    }
+    if ( affectFlag )
+    {
+        switch ( affectType )
+        {
+        case 1:
+            if ( HP > 0 )
+            {
+                if ( base->level > 30 )
+                {
+                    if ( !damageCnt && affectParam[0] > 0 && actNum != 6 && actNum != 7 )
+                    {
+                        setAct( 7 );
+                    }
+                }
+                else if ( affectParam[0] > 0 && actNum != 6 && actNum != 7 )
+                {
+                    setAct( 7 );
+                }
+            }
+            else
+            {
+                setAct( 8 );
+            }
+            break;
+        case 3:
+            if ( HP <= 0 )
+            {
+                setAct( 8 );
+            }
+            break;
+        case 7:
+        case 9:
+        case 4:
+        case 10:
+            break;
+        case 20:
+            if ( mycon->dead == 2 )
+            {
+                mycon->dead = 0;
+                setAct( 0 );
+            }
+            break;
+        case 0:
+            break;
+        }
+        affectFlag = 0;
+    }
+    if ( HP <= 0 && actNum < 8 )
+    {
+        setAct( 8 );
+    }
+    switch ( actNum )
+    {
+    case 8:
+        if ( !actCnt )
+        {
+            mycon->dead = 2;
+            ClearCondition( &eParam );
+            ClearConditionEffect();
+        }
+        if ( actCnt > 90 )
+        {
+            setAct( 9 );
+            ClearCondition( &eParam );
+            ClearConditionEffect();
+            deleteCmnd( 1 );
+            ccExpDistributor( base->level );
+            fadeFlag = 2;
+            fadeCnt = 30;
+            ccAddEnemyKillCount( saveData, eneId );
+            ccSetEnemyKillArea( saveData, eneId, game->server, worldman->A, worldman->B, worldman->C );
+        }
+        break;
+    case 9:
+        if ( actCnt > 30 )
+        {
+            mycon->dead = 3;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -750,6 +1097,7 @@ void ccEnemy::entryDrainEnemy()
     ccCondition *lc;
     int lid;
     ccEntryParam ep;
+    // recorded in the debug info; nothing in the bytes uses it
     ccEntry *ent;
 
     lid = ccGetDrainId( eneId );
