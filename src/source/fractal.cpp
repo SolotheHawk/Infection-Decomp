@@ -161,7 +161,6 @@ void FIREFLY::SetBasePosition( float *p )
 FIREFLY::Init
 ================
 */
-#ifdef NON_MATCHING // 005b21a0 Init__7FIREFLYFP8ccStreamPcPci
 void FIREFLY::Init( ccStream *c, char *name, char *name2, int l )
 {
     float scale = 0.6f;
@@ -175,11 +174,11 @@ void FIREFLY::Init( ccStream *c, char *name, char *name2, int l )
         blur[i] = new ccEff( ccs, name2, 1 );
         blur[i]->scaleX = scale;
         blur[i]->scaleY = scale;
-        blur[i]->prim &= ~CC_PRIM_FGE;
+        blur[i]->SetFogSw( 0 );
         scale -= 0.04f;
     }
     pathX1 = new NSPLINE;
-    pathX1->keyNum = 5;
+    pathX1->SetKeyNum( 5 );
     pathX1->size = l;
     if ( fieldrand( 100 ) > 50 )
     {
@@ -221,7 +220,6 @@ void FIREFLY::Init( ccStream *c, char *name, char *name2, int l )
     pathY1->PreCalc();
     pathZ1->PreCalc();
 }
-#endif
 
 /*
 ================
@@ -247,11 +245,11 @@ void FIREFLY::Init( ccStream *c, int l )
         blur[i] = new ccEff( ccs, "EFF_sfzdigi1", 1 );
         blur[i]->scaleX = scale;
         blur[i]->scaleY = scale;
-        blur[i]->prim &= ~CC_PRIM_FGE;
+        blur[i]->SetFogSw( 0 );
         tp -= 0.04f;
     }
     pathX1 = new NSPLINE;
-    pathX1->keyNum = 5;
+    pathX1->SetKeyNum( 5 );
     pathX1->size = l;
     if ( fieldrand( 100 ) > 50 )
     {
@@ -1032,7 +1030,6 @@ void FIREFLY2::Move()
 FIREFLY2::Draw
 ================
 */
-#ifdef NON_MATCHING // 005b5eb0 Draw__8FIREFLY2Fv
 void FIREFLY2::Draw()
 {
     float l;
@@ -1049,21 +1046,21 @@ void FIREFLY2::Draw()
     eff[0]->transparency = t;
     ccTransPosW2P( lp, pos[0] );
     l = sqrt( lp[0] * lp[0] + lp[1] * lp[1] );
-    if ( l <= 1000.0f )
+    if ( l > 1000.0f )
     {
-        ccTransPosP2W( wp, lp );
-        eff[0]->Draw( wp, anum );
-        if ( sparkNum )
+        return;
+    }
+    ccTransPosP2W( wp, lp );
+    eff[0]->Draw( wp, anum );
+    if ( sparkNum )
+    {
+        for ( i = 0; i < 3; i++ )
         {
-            for ( i = 0; i < 3; i++ )
+            if ( spark[i] )
             {
-                if ( spark[i] )
-                {
-                    spark[i]->Draw();
-                }
+                spark[i]->Draw();
             }
         }
     }
 }
-#endif
 

@@ -106,6 +106,7 @@ public:
         return path[nowKey].d + ( t3 * path[nowKey].a + t2 * path[nowKey].b +
                                   t * path[nowKey].c );
     }
+    void SetKeyNum( int n ) { keyNum = n; }
     void PreCalc();
 
     tagNSPLINEDATA *path;                        // 0x00
