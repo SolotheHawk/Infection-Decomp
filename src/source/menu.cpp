@@ -1293,17 +1293,137 @@ void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
 }
 #endif
 
+// invented name: a string put at the font's place (retail loads the string
+// before the font)
+static inline void ccMakeFontStr( ccFont *f, char *str )
+{
+    f->MakePacketStr( str, 0 );
+}
+
 /*
 ================
 ccMenuCtrl::FacePanelDisp
 ================
 */
-#ifdef NON_MATCHING // 00522eb0 FacePanelDisp__10ccMenuCtrlFffiiiiiiiii
+#ifdef NON_MATCHING // 00522eb0 FacePanelDisp__10ccMenuCtrlFffiiiiiiiii OPEN: 62 of 736 words, register/schedule: the alpha word and the width registers, and two loads in another order
 void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int hp, int mhp, int sp, int msp, int fcol, int fcol2 )
 {
     float hsx;                               // $f20
     int n0;                                  // v0
-    // TODO
+
+    SetSpriteColor( menuWindow, 7 );
+    menuWindow->SetAlpha( a );
+    SetSpriteRGB( menuWindowPr, fcol2 + 0x80808080 );
+    menuWindowPr->SetAlpha( a );
+    n0 = ccKanjiStrlen( saveData->spcParam[id].base.name );
+    SetSpriteColor( nameKanjiPr, 7 );
+    nameKanjiPr->SetAlpha( a );
+    nameKanjiPr->SetPos( x + 50.0f, y + 6.0f );
+    nameKanjiPr->MakePacket( cnum + 2, 1 );
+    menuWindowPr->SetPos( x, y );
+    menuWindowPr->DispTarget( n0, 1 );
+    hsx = x + 74.0f;
+    menuWindowPr->SetSource( 68, 128, 2 );
+    ccSetSpriteTexSize( menuWindowPr, 8, 16 );
+    ccSetSpriteDrawSize( menuWindowPr, 8.0f, 25.0f );
+    menuWindowPr->ctrl |= 0x20;
+    menuWindowPr->SetPos( hsx, y + 24.0f + 6.0f );
+    menuWindowPr->MakePacket( 1, 1 );
+    menuWindowPr->SetPos( hsx + 10.0f, y + 52.0f + 6.0f );
+    menuWindowPr->MakePacket( 1, 1 );
+    menuWindowPr->ctrl &= ~0x20;
+    ccSetSpriteDrawSize( menuWindowPr, 80.0f, 25.0f );
+    menuWindowPr->SetPos( hsx + 8.0f, y + 24.0f + 6.0f );
+    menuWindowPr->MakePacket( 0, 1 );
+    ccSetSpriteDrawSize( menuWindowPr, 60.0f, 25.0f );
+    menuWindowPr->SetPos( hsx + 10.0f + 8.0f, y + 52.0f + 6.0f );
+    menuWindowPr->MakePacket( 0, 1 );
+    ccSetSpriteDrawSize( menuWindowPr, 8.0f, 25.0f );
+    menuWindowPr->SetPos( hsx + 8.0f + 80.0f, y + 24.0f + 6.0f );
+    menuWindowPr->MakePacket( 1, 1 );
+    menuWindowPr->SetPos( hsx + 10.0f + 8.0f + 60.0f, y + 52.0f + 6.0f );
+    menuWindowPr->MakePacket( 1, 1 );
+    menuWindowPr->SetSource( 0, 128, 1 );
+    ccSetSpriteDrawSize( menuWindowPr, 84.0f, 16.0f );
+    ccSetSpriteTexSize( menuWindowPr, 84, 16 );
+    hsx = 6.0f + hsx;
+    menuWindowPr->SetPos( hsx, y + 24.0f );
+    menuWindowPr->MakePacket( 0, 1 );
+    menuWindowPr->SetPos( hsx, y + 52.0f );
+    menuWindowPr->MakePacket( 1, 1 );
+    menuWindowPr->SetSource( 84, 128, 1 );
+    ccSetSpriteTexSize( menuWindowPr, 8, 8 );
+    n0 = hp * 56 / mhp;
+    ccSetSpriteDrawSize( menuWindowPr, n0, 8.0f );
+    menuWindowPr->SetPos( hsx + 84.0f - 56.0f - 2.0f, y + 24.0f + 4.0f );
+    SetSpriteRGB( menuWindowPr, fcol2 + 0x80508030 );
+    menuWindowPr->SetAlpha( a );
+    menuWindowPr->MakePacket( 0, 1 );
+    if ( n0 < 56 )
+    {
+        ccSetSpriteDrawSize( menuWindowPr, 56 - n0, 8.0f );
+        SetSpriteColor( menuWindowPr, 18 );
+        menuWindowPr->SetAlpha( a );
+        menuWindowPr->MakePacket( 0, 1 );
+    }
+    n0 = sp * 56 / msp;
+    ccSetSpriteDrawSize( menuWindowPr, n0, 8.0f );
+    menuWindowPr->SetPos( hsx + 84.0f - 56.0f - 2.0f, y + 52.0f + 4.0f );
+    SetSpriteRGB( menuWindowPr, fcol2 + 0x80805030 );
+    menuWindowPr->SetAlpha( a );
+    menuWindowPr->MakePacket( 0, 1 );
+    if ( n0 < 56 )
+    {
+        ccSetSpriteDrawSize( menuWindowPr, 56 - n0, 8.0f );
+        SetSpriteColor( menuWindowPr, 18 );
+        menuWindowPr->SetAlpha( a );
+        menuWindowPr->MakePacket( 0, 1 );
+    }
+    SetSpriteColor( menuWindowPr, 7 );
+    font->SetType( 2 );
+    SetSpriteColor( font, ccGetNowMaxColor( hp, mhp ) );
+    font->SetAlpha( a );
+    if ( mhp > 999 )
+    {
+        n0 = 4;
+    }
+    else if ( mhp > 99 )
+    {
+        n0 = 3;
+    }
+    else
+    {
+        n0 = 2;
+    }
+    hsx = 16.0f + hsx;
+    font->SetPos( hsx - 10.0f * ( n0 - 2 ), y + 38.0f );
+    font->MakeNum( 0, n0, hp );
+    ccMakeFontStr( font, "/" );
+    font->MakeNum( 0, n0, mhp );
+    SetSpriteColor( font, ccGetNowMaxColor( sp, msp ) );
+    font->SetAlpha( a );
+    if ( msp > 999 )
+    {
+        n0 = 4;
+    }
+    else if ( msp > 99 )
+    {
+        n0 = 3;
+    }
+    else
+    {
+        n0 = 2;
+    }
+    font->SetPos( hsx - 10.0f * ( n0 - 2 ), y + 66.0f );
+    font->MakeNum( 0, n0, sp );
+    ccMakeFontStr( font, "/" );
+    font->MakeNum( 0, n0, msp );
+    SetSpriteRGB( menuFace[cnum], fcol + fcol2 );
+    menuFace[cnum]->SetAlpha( a );
+    menuFace[cnum]->SetPos( x, y );
+    ccSetSpriteTexSize( menuFace[cnum], 96, 96 );
+    ccSetSpriteDrawSize( menuFace[cnum], 96.0f, 96.0f );
+    menuFace[cnum]->MakePacket( 0, 1 );
 }
 #endif
 
