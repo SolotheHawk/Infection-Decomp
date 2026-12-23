@@ -48,7 +48,7 @@ echo "parked but exact: $(grep -c . <<< "$cand") units (unpark -a, after reading
 
 # park notes: a written wall needs a reason, and a word count it quotes must still be true
 nn=$(awk -F'\t' '$6 != "ok"' build/walls.tsv | grep -c .)
-echo "park notes: $nn missing or stale (walls; `walls -w` writes the counts)"
+echo "park notes: $nn missing or stale (tools/scripts/walls; -w writes the counts)"
 awk -F'\t' '$6 != "ok" { print "  " $1 "  " $2 "  " $6 }' build/walls.tsv
 
 # the units compiled with the runtime helpers' registers recorded: every row must still show it
