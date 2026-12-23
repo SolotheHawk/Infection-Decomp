@@ -2064,18 +2064,20 @@ static inline int MakeItemEditText( int item )
 // invented name: MakeItemEditText for an item box's flag (the attribute above, a byte-sized number below)
 static inline int MakeBoxItemEditText( int item )
 {
-    int h;
-    int t;
-    int o;
     int attr;
     int num;
+    int h;
+    int t;
 
     attr = item >> 16;
     num = item & 0xff;
-    h = ( num - num % 100 ) / 100 + '0';
-    t = ( num - num % 10 ) / 10 + '0';
-    o = ( item & 0xff ) % 10 + '0';
-    return ( attr << 24 ) | ( h << 16 ) | ( t << 8 ) | o;
+    h = num - num % 100;
+    h = h / 100 + '0';
+    t = num - num % 10;
+    t = t / 10 + '0';
+    num = item & 0xff;
+    num = num % 10 + '0';
+    return ( attr << 24 ) | ( h << 16 ) | ( t << 8 ) | num;
 }
 
 // invented name: takes the next place of one kind off the list: its index, or -1
@@ -2198,7 +2200,6 @@ void DUNGEON::SetIDOL()
 DUNGEON::SetItemBox
 ================
 */
-#ifdef NON_MATCHING // 005beb30 SetItemBox__7DUNGEONFv OPEN: 37 of 663 words, register/schedule: the constants 1 and 2 before the direction switch are colored a1/a0 in retail, v1/v0 ours, and the item-text digits follow
 void DUNGEON::SetItemBox()
 {
     int i;
@@ -2245,7 +2246,7 @@ void DUNGEON::SetItemBox()
         param.floor = gimPos[i].floor;
         param.block = gimPos[i].room;
         param.entRoot = -1;
-        param.areaNum = game->dungeon;
+        param.areaNum = game->GetDungeon();
         SetRoom( gimPos[i].floor, gimPos[i].room );
         g_entCtrl->entryObject( &param );
         DeleteRoom( gimPos[i].floor, gimPos[i].room );
@@ -2264,7 +2265,7 @@ void DUNGEON::SetItemBox()
             param.floor = edit->gimname[i].floor;
             param.block = edit->gimname[i].index;
             param.entRoot = 0;
-            param.areaNum = game->dungeon;
+            param.areaNum = game->GetDungeon();
             dmy[0] = dmy[1] = dmy[2] = dmy[3] = 0.0f;
             switch ( edit->gimname[i].direc )
             {
@@ -2393,7 +2394,6 @@ void DUNGEON::SetItemBox()
     }
     worldman->dungeonback = 0;
 }
-#endif
 
 /*
 ================
