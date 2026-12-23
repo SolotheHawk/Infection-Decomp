@@ -10867,9 +10867,7 @@ void ccMenuCtrl::EquipmentMenu()
         proccess++;
         cf = 1;
     case 1:
-    {
-        int x = ml->page;
-
+        i = ml->page;
         if ( ccSys->pad[0].push & 8 )
         {
             ccSeOn( 17 );
@@ -10898,7 +10896,7 @@ void ccMenuCtrl::EquipmentMenu()
         {
             ca = ml->page + 5;
         }
-        if ( x != ml->page )
+        if ( i != ml->page )
         {
             ml->select = -1;
             ml->index = 0;
@@ -11232,7 +11230,6 @@ void ccMenuCtrl::EquipmentMenu()
             ChangeMenu( 64 );
         }
         break;
-    }
     case 2:
         if ( tscb )
         {
