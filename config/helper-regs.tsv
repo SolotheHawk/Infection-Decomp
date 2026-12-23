@@ -7,6 +7,7 @@ source/audio.cpp	TimeAlphaCurDraw__13Audio_controlFiii
 source/bosseff.cpp	Draw__19ccBossEffIceMissileFv
 source/dungeon.cpp	DrawMap__7DUNGEONFv
 source/dungeon.cpp	MakeMiniMap__7DUNGEONFi
+source/dungeon.cpp	__ct__7DUNGEONFi
 source/enesub.cpp	ccFractionalRgba__FUiUif
 source/enesub.cpp	setAlphaPart__10ccPrimPartFf
 source/fellow.cpp	Action__8ccFellowFv
@@ -22,7 +23,9 @@ source/water.cpp	waterUVModifi2__FP5ccObjPff
 source/water.cpp	waterUVModifi__FP5ccObj
 source/world.cpp	DrawHeightOnMiniMap__5WORLDFiiPiPif
 source/world.cpp	DrawKeyObjectOnMiniMap__5WORLDFiiPiPif
+source/world.cpp	DrawMesh__5WORLDFv
 source/world.cpp	DrawSubObjectOnMiniMap__5WORLDFiiPiPif
+source/world.cpp	Generate__5WORLDFv
 source/world.cpp	GetHeight__5WORLDFff
 source/world.cpp	SetMagicCircle__5WORLDFv
 system/sprite.cpp	MakePacketStr__8ccSpriteFPci

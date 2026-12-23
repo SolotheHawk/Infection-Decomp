@@ -94,6 +94,14 @@ every tracked function.
     same order, different registers: live ranges or coloring; different extensions: types, casts, parameters;
     different block order, or a branch that lands in another block: control-flow shape; only relocation fields:
     symbol or address identity.
+  - **Retail works a value out again where ours keeps it (or the reverse).** Found with small probes of this compiler,
+    so leads, not proof: a `volatile` asm anywhere in a function ends common subexpressions for the whole function; a
+    `ccASSERT` ends them at its place; a value's register priority grows with the inline depth of its uses. Look for
+    the genuine helper that explains it (an asm helper the function should use, an accessor at each use, a plain
+    member read an existing accessor covers: `game->GetDungeon()`). An assertion or a dead read invented for this is
+    a stand-in: `MATCH-PENDING`.
+  - **`x = f(); x %= n;` isn't `x = f() % n;`**: the two take different registers. A recorded local nobody uses
+    (`int m`, `int ret`) is often the constant or call result the code repeats: give it that value first.
   - **An argument loaded early marks a missing inline helper.** When an argument's load comes out too late and
     nothing else differs, run `permute`: if its best state pre-loads that argument into a temporary the debug
     info doesn't record, the temporary is an inline helper's parameter (MW evaluates a helper's arguments before
