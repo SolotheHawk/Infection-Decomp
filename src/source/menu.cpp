@@ -4255,26 +4255,439 @@ void ccMenuCtrl::ChatMenuDisp()
 ccMenuCtrl::ChatMenu1
 ================
 */
-#ifdef NON_MATCHING // 0052a950 ChatMenu1__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 0052a950 ChatMenu1__10ccMenuCtrlFv OPEN: 272 of 1099 words, register/schedule: the list pointer and the member's saved registers trade places, with the loop index and counter
 void ccMenuCtrl::ChatMenu1()
 {
-    ccMsgData m;                             // sp+144
-    char *strc;                              // s0
-    ccChar *cmnd;                            // v0
-    // ccChar *cmnd;                            // v0 (listed again: an inner block's local of the same name)
-    // ccChar *cmnd;                            // v0 (listed again: an inner block's local of the same name)
-    // ccChar *cmnd;                            // v0 (listed again: an inner block's local of the same name)
-    int y;                                   // v0
-    int chk;                                 // v0
-    // int chk;                                 // v0 (listed again: an inner block's local of the same name)
-    // int chk;                                 // v0 (listed again: an inner block's local of the same name)
-    int pn;                                  // s2
-    // int y;                                   // a2 (listed again: an inner block's local of the same name)
-    // ccSpcChar *cmnd;                         // v0 (listed again: an inner block's local of the same name)
-    int i;                                   // v0
-    char str[64];                            // sp+80
-    ccMenuList *ml;                          // s1
-    // TODO
+    ccMenuList *ml;
+    char str[64];
+    ccMsgData m;
+    char *strc;
+    ccSpcChar *cmnd;
+    int y;
+    int pn;
+    int i;
+
+    ml = &menuList[menu];
+    cmnd = 0;
+    y = 0;
+    pn = -1;
+    for ( i = 1; i < 3; i++ )
+    {
+        cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+        if ( cmnd )
+        {
+            if ( chatMember == y )
+            {
+                pn = i - 1;
+                break;
+            }
+            y++;
+        }
+    }
+    switch ( proccess )
+    {
+    case 0:
+        if ( !cmnd )
+        {
+            ReturnMenu();
+            break;
+        }
+        ml->disp = 7;
+        menuStatus = 1;
+        str[0] = 0;
+        if ( game->area == 0 )
+        {
+            ccKanjiStrcat( str, ccKanjiStrSeparate( chatMenuStr, 18 ), 16 );
+            ml->y = 1;
+            if ( cmnd->CheckChangeEquip() )
+            {
+                reverseHead |= 1;
+            }
+        }
+        else if ( game->GetInBattle() )
+        {
+            ccKanjiStrcat( str, ccKanjiStrSeparate( chatMenuStr, 13 ), 16 );
+            ccKanjiStrcat( str, ccKanjiStrSeparate( chatMenuStr, 18 ), 16 );
+            ccKanjiStrcat( str, ccKanjiStrSeparate( chatMenuStr, 1 ), 16 );
+            ccKanjiStrcat( str, ccKanjiStrSeparate( chatMenuStr, 12 ), 16 );
+            ccKanjiStrcat( str, ccKanjiStrSeparate( chatMenuStr, 14 ), 16 );
+            ccKanjiStrcat( str, ccKanjiStrSeparate( chatMenuStr, 15 ), 16 );
+            ml->y = 6;
+            if ( cmnd->condition.dead )
+            {
+                reverseHead |= 13;
+            }
+            if ( cmnd->CheckChangeEquip() )
+            {
+                reverseHead |= 2;
+            }
+        }
+        else
+        {
+            ccKanjiStrcat( str, ccKanjiStrSeparate( chatMenuStr, 13 ), 16 );
+            ccKanjiStrcat( str, ccKanjiStrSeparate( chatMenuStr, 18 ), 16 );
+            ccKanjiStrcat( str, ccKanjiStrSeparate( chatMenuStr, 1 ), 16 );
+            ml->y = 3;
+            if ( cmnd->condition.dead )
+            {
+                reverseHead |= 5;
+            }
+            if ( cmnd->CheckChangeEquip() )
+            {
+                reverseHead |= 2;
+            }
+        }
+        menuKanji->Extract( str );
+        if ( ml->select >= ml->y )
+        {
+            ml->select = ml->y - 1;
+        }
+        if ( ml->select < 0 )
+        {
+            ml->select = 0;
+        }
+        proccess++;
+        break;
+    case 1:
+    {
+        Select( 0, 0, 0 );
+        int i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            ReturnMenu();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            if ( game->area == 0 )
+            {
+                if ( ml->select == 0 )
+                {
+                    int chk = cmnd->CheckChangeEquip();
+
+                    if ( pn >= 0 )
+                    {
+                        chatEquipStatus[pn] = chk;
+                    }
+                    if ( chk == 7 )
+                    {
+                        menuStatus = 3;
+                        waitCount = 1;
+                        proccess = 10;
+                        break;
+                    }
+                    if ( chk )
+                    {
+                        menuStatus = 3;
+                        waitCount = 2;
+                        proccess = 10;
+                        break;
+                    }
+                }
+            }
+            else if ( game->GetInBattle() )
+            {
+                if ( ml->select == 0 || ml->select == 2 || ml->select == 3 )
+                {
+                    if ( cmnd->condition.dead )
+                    {
+                        menuStatus = 3;
+                        waitCount = 0;
+                        proccess = 10;
+                        break;
+                    }
+                }
+                else if ( ml->select == 1 )
+                {
+                    int chk = cmnd->CheckChangeEquip();
+
+                    if ( pn >= 0 )
+                    {
+                        chatEquipStatus[pn] = chk;
+                    }
+                    if ( chk == 7 )
+                    {
+                        menuStatus = 3;
+                        waitCount = 1;
+                        proccess = 10;
+                        break;
+                    }
+                    if ( chk )
+                    {
+                        menuStatus = 3;
+                        waitCount = 2;
+                        proccess = 10;
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                if ( ml->select == 0 || ml->select == 2 )
+                {
+                    if ( cmnd->condition.dead )
+                    {
+                        menuStatus = 3;
+                        waitCount = 0;
+                        proccess = 10;
+                        break;
+                    }
+                }
+                else if ( ml->select == 1 )
+                {
+                    int chk = cmnd->CheckChangeEquip();
+
+                    if ( pn >= 0 )
+                    {
+                        chatEquipStatus[pn] = chk;
+                    }
+                    if ( chk == 7 )
+                    {
+                        menuStatus = 3;
+                        waitCount = 1;
+                        proccess = 10;
+                        break;
+                    }
+                    if ( chk )
+                    {
+                        menuStatus = 3;
+                        waitCount = 2;
+                        proccess = 10;
+                        break;
+                    }
+                }
+            }
+            if ( game->area == 0 )
+            {
+                chatAction = 20;
+            }
+            else if ( game->GetInBattle() )
+            {
+                switch ( ml->select )
+                {
+                case 0:
+                    chatAction = 5;
+                    break;
+                case 1:
+                    chatAction = 20;
+                    break;
+                case 2:
+                    chatAction = 16;
+                    break;
+                case 3:
+                    chatAction = 11;
+                    break;
+                case 4:
+                    chatAction = 3;
+                    break;
+                case 5:
+                    chatAction = 4;
+                    break;
+                }
+            }
+            else
+            {
+                switch ( ml->select )
+                {
+                case 0:
+                    chatAction = 5;
+                    break;
+                case 1:
+                    chatAction = 20;
+                    break;
+                case 2:
+                    chatAction = 16;
+                    break;
+                }
+            }
+            chatSkill = -1;
+            y = 0;
+            switch ( chatAction )
+            {
+            case 11:
+                menuList[73].select = 0;
+                menuList[73].dy = 0;
+                ChangeMenu( 73 );
+                break;
+        case 16:
+            {
+                str[0] = 0;    
+                for ( i = 1; i < 3; i++ )
+                {
+                    ccSpcChar *c = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    if ( c )
+                    {
+                        if ( chatMember == y )
+                        {
+                            c->RequestChatCmd( chatAction, 0, 0 );
+                            strcat( str, c->base->name );
+                            break;
+                        }
+                        y++;
+                    }
+                }
+                strcat( str, ccKanjiStrSeparate( chatActionStr[0], 0 ) );
+                strcat( str, ccKanjiStrSeparate( chatActionStr[0], 9 ) );
+                ccChat->OpenChat( plw.pw, str );
+                CloseMenu();
+                break;
+            }
+        case 3:
+            {
+                str[0] = 0;    
+                for ( i = 1; i < 3; i++ )
+                {
+                    ccSpcChar *c = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    if ( c )
+                    {
+                        if ( chatMember == y )
+                        {
+                            c->RequestChatCmd( chatAction, 0, 0 );
+                            strcat( str, c->base->name );
+                            break;
+                        }
+                        y++;
+                    }
+                }
+                strcat( str, ccKanjiStrSeparate( chatActionStr[0], 0 ) );
+                strcat( str, ccKanjiStrSeparate( chatActionStr[0], 7 ) );
+                ccChat->OpenChat( plw.pw, str );
+                CloseMenu();
+                break;
+            }
+        case 4:
+            {
+                str[0] = 0;    
+                for ( i = 1; i < 3; i++ )
+                {
+                    ccSpcChar *c = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    if ( c )
+                    {
+                        if ( chatMember == y )
+                        {
+                            c->RequestChatCmd( chatAction, 0, 0 );
+                            strcat( str, c->base->name );
+                            break;
+                        }
+                        y++;
+                    }
+                }
+                strcat( str, ccKanjiStrSeparate( chatActionStr[0], 0 ) );
+                strcat( str, ccKanjiStrSeparate( chatActionStr[0], 8 ) );
+                ccChat->OpenChat( plw.pw, str );
+                CloseMenu();
+                break;
+            }
+            case 5:
+                menuList[72].select = 0;
+                menuList[72].dy = 0;
+                ChangeMenu( 72 );
+                break;
+            case 20:
+            {
+                for ( i = 1; i < 3; i++ )
+                {
+                    ccSpcChar *c = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    if ( c )
+                    {
+                        if ( chatMember == y )
+                        {
+                            equipSpcNum = c->base->id;
+                            ChangeMenu( 63 );
+                            firstTime = 1;
+                            break;
+                        }
+                        y++;
+                    }
+                }
+                break;
+            }
+            }
+        }
+        y = 0;
+        if ( game->area == 0 )
+        {
+            y = 17;
+        }
+        else if ( game->GetInBattle() )
+        {
+            y += ml->select + 10;
+            switch ( ml->select )
+            {
+            case 0:
+                y = 13;
+                break;
+            case 1:
+                y = 17;
+                break;
+            case 2:
+                y = 18;
+                break;
+            case 3:
+                y = 12;
+                break;
+            case 4:
+                y = 10;
+                break;
+            case 5:
+                y = 11;
+                break;
+            }
+        }
+        else
+        {
+            switch ( ml->select )
+            {
+            case 0:
+                y = 13;
+                break;
+            case 1:
+                y = 17;
+                break;
+            case 2:
+                y = 18;
+                break;
+            }
+        }
+        strc = chatMenuHelp[y];
+        m.emode = 256;
+        m.str[0] = 0;
+        m.str[1] = ccKanjiStrSeparate( strc, 0 );
+        m.str[2] = ccKanjiStrSeparate( strc, 1 );
+        m.str[3] = ccKanjiStrSeparate( strc, 2 );
+        ccMsg->DispMsg( &m, 0 );
+        break;
+    }
+    case 10:
+        if ( menuStatus == 0 )
+        {
+            if ( waitCount == 0 )
+            {
+                ccOpenHelp( ccKanjiStrSeparate( deadInfo, 0 ), 0 );
+            }
+            else
+            {
+                ccOpenHelp(
+                    ccKanjiStrSeparate( chatMenuWarn[waitCount], 0 ),
+                    ccKanjiStrSeparate( chatMenuWarn[waitCount], 1 ) );
+            }
+            proccess++;
+        }
+        break;
+    case 11:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            waitCount = 0;
+            proccess++;
+        }
+        break;
+    case 12:
+        if ( waitCount++ > 6 )
+        {
+            proccess = 0;
+        }
+        break;
+    }
 }
 #endif
 
