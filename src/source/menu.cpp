@@ -1298,19 +1298,12 @@ void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
 }
 #endif
 
-// invented name: a string put at the font's place (retail loads the string
-// before the font)
-static inline void ccMakeFontStr( ccFont *f, char *str )
-{
-    f->MakePacketStr( str, 0 );
-}
-
 /*
 ================
 ccMenuCtrl::FacePanelDisp
 ================
 */
-#ifdef NON_MATCHING // 00522eb0 FacePanelDisp__10ccMenuCtrlFffiiiiiiiii OPEN: 62 of 736 words, register/schedule: the alpha word and the width registers, and two loads in another order
+#ifdef NON_MATCHING // 00522eb0 FacePanelDisp__10ccMenuCtrlFffiiiiiiiii OPEN: 56 of 736 words, register/schedule: the alpha word and the width registers, and two loads in another order
 void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int hp, int mhp, int sp, int msp, int fcol, int fcol2 )
 {
     float hsx;                               // $f20
@@ -1403,7 +1396,7 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     hsx = 16.0f + hsx;
     font->SetPos( hsx - 10.0f * ( n0 - 2 ), y + 38.0f );
     font->MakeNum( 0, n0, hp );
-    ccMakeFontStr( font, "/" );
+    font->MakePacketStr( (char *)"/", 0 );
     font->MakeNum( 0, n0, mhp );
     SetSpriteColor( font, ccGetNowMaxColor( sp, msp ) );
     font->SetAlpha( a );
@@ -1421,7 +1414,7 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     }
     font->SetPos( hsx - 10.0f * ( n0 - 2 ), y + 66.0f );
     font->MakeNum( 0, n0, sp );
-    ccMakeFontStr( font, "/" );
+    font->MakePacketStr( (char *)"/", 0 );
     font->MakeNum( 0, n0, msp );
     SetSpriteRGB( menuFace[cnum], fcol + fcol2 );
     menuFace[cnum]->SetAlpha( a );
