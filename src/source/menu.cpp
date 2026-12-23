@@ -57,8 +57,8 @@
 
 static ccFileList flGtHackMenu = { 5, "XDHHACK.CCS" };
 static ccFileList flContMenu = { 5, "XCONTROL.CCS" };
-// a face sprite's ccs file and texture chunk, per character
-static int timeIdolItem[5];
+// the items the time idol gives, by rank (category << 16 | id)
+static int timeIdolItem[5] = { 64, 0x90042, 0x80041, 0x70042, 0x60043 };
 
 // the crystals of the hack menu: lit, flashing and dark objects
 static char *hackCrystalOn[16] = {
@@ -79,6 +79,7 @@ static char *hackCrystalOff[16] = {
     "OBJ_xdhoff13", "OBJ_xdhoff14", "OBJ_xdhoff15", "OBJ_xdhoff16",
     "OBJ_xdhoff01", "OBJ_xdhoff02", "OBJ_xdhoff03", "OBJ_xdhoff04",
 };
+// a face sprite's ccs file and texture chunk, per character
 static char *menuFaceCcsList[38] =
 {
     "xwin_f00", "TEX_xwin_f00",
