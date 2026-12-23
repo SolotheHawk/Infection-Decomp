@@ -41,6 +41,16 @@ public:
     int P2WPos( float *wp, float *pp );
     void SetTargetDirc();
     void SetTargetDist();
+    // invented name: plays reaction motion act, which holds the player still
+    // (Influence; retail narrows the number it passes)
+    void SetDamageMotion( short act )
+    {
+        SetActNum( act );
+        restraintSW = 1;
+        stopFlag = 1;
+        moveFlag = 0;
+        trajectorySW = 0;
+    }
 
     unsigned char cameraFlag : 1;                // 0x200
     unsigned char inactiveSW : 1;                // 0x200

@@ -20,6 +20,7 @@
 #include "source/calc.h"
 #include "source/effect.h"
 #include "source/sndlib.h"
+#include "source/menu.h"
 #include <math.h>
 
 /*
@@ -295,16 +296,191 @@ void ccPlayer::SetTargetDist()
 Influence
 ================
 */
-#ifdef NON_MATCHING // 0059ac50 Influence__FP6ccChar
+#ifdef NON_MATCHING // 0059ac50 Influence__FP6ccChar OPEN: 179 of 443 words, register/schedule: hp/sp take an extension on the maxHP/maxSP stores retail omits, affectPerson loads after p at both ccHitMarkDisp calls, slti v1 for at, maxHP/maxSP read after hp/sp in case 13
 static void Influence( ccChar *p )
 {
-    float pos[4];                            // sp+112
-    short p0;                                // v0
-    short sp;                                // v0
     short hp;                                // v0
+    short sp;                                // v0
     ccCondition *cd;                         // v0
+    short p0;                                // v0
+    float pos[4];                            // sp+112
     ccPlayer *pw;                            // v0
-    // TODO
+
+    pw = (ccPlayer *)p;
+    hp = pw->HP;
+    sp = pw->SP;
+    sceVu0CopyVector( pos, pw->pos );
+    cd = &pw->condition;
+    p0 = pw->affectParam[0];
+    switch ( pw->affectType )
+    {
+    case 1:
+    case 3:
+        ccEntryFlyFontNew( 2, p0, pos, pw, 1.0f, 1.0f );
+        if ( p0 == -1 )
+        {
+            break;
+        }
+        ccHitMarkDisp( pw, pw->affectPerson );
+        pw->DamageActuate( p0 );
+        if ( pw->partyFlag != 0 && pw->actNum != 14 && ccMenu )
+        {
+            ccMenu->SetPanelBure( 0, 10 );
+        }
+        if ( pw->condition.dead != 0 )
+        {
+            break;
+        }
+        hp -= p0;
+        if ( hp < 0 )
+        {
+            hp = 0;
+        }
+        if ( hp <= 0 || pw->affectType == 1 )
+        {
+            if ( ccSkillCheck( pw ) == 1 )
+            {
+                ccSkillRequest( pw, 0, 0 );
+            }
+            if ( hp > 0 || ( hp == 0 && pw->base->exp >= 1000 ) )
+            {
+            survive:
+                if ( pw->actNum < 7 && pw->affectType == 1 )
+                {
+                    pw->SetDamageMotion( ( ( rand() >> 3 ) & 1 ) + 7 );
+                }
+            }
+            else if ( pw->noDeathFlag )
+            {
+                goto survive;
+            }
+            else
+            {
+                pw->SetActNum( 9 );
+                pw->restraintSW = 1;
+                pw->stopFlag = 1;
+                pw->moveFlag = 0;
+                pw->skillStatus = 0;
+                pw->skillID = 0;
+                pw->trajectorySW = 0;
+                pw->armsEffectSW = 0;
+                cd->dead = 2;
+                pw->cnt = 90;
+                pw->bodyHit.HitDisable();
+                pw->ClearCondition( (ccSpcParam *)pw->personality );
+                sp = 0;
+                pw->ClearConditionEffect();
+                ccAISysMsgSendP( 0x1000c, -1, pw->CheckSysMsgID(), 0xffff, 0, 30, -1, pw );
+            }
+        }
+        break;
+    case 2:
+    case 4:
+        ccEntryFlyFontNew( 3, p0, pos, pw, 1.0f, 1.0f );
+        if ( p0 == -1 )
+        {
+            break;
+        }
+        ccHitMarkDisp( pw, pw->affectPerson );
+        if ( pw->condition.dead == 0 )
+        {
+            sp -= p0;
+            if ( sp < 0 )
+            {
+                sp = 0;
+            }
+        }
+        break;
+    case 7:
+    case 9:
+        if ( pw->condition.dead != 0 )
+        {
+            p0 = -1;
+        }
+        ccEntryFlyFontNew( 20, p0, pos, pw, 1.0f, 1.0f );
+        if ( p0 == -1 )
+        {
+            break;
+        }
+        hp += p0;
+        if ( hp > pw->maxHP )
+        {
+            hp = pw->maxHP;
+        }
+        break;
+    case 8:
+    case 10:
+        if ( pw->condition.dead != 0 )
+        {
+            p0 = -1;
+        }
+        ccEntryFlyFontNew( 5, p0, pos, pw, 1.0f, 1.0f );
+        if ( p0 == -1 )
+        {
+            break;
+        }
+        sp += p0;
+        if ( sp > pw->maxSP )
+        {
+            sp = pw->maxSP;
+        }
+        break;
+    case 20:
+        if ( pw->condition.dead != 0 && pw->condition.dead != 5 )
+        {
+            if ( pw->actNum == 9 || pw->actNum == 10 )
+            {
+                pw->SetActNum( 2 );
+            }
+            pw->skillID = 0;
+            pw->skillStatus = 0;
+            cd->dead = 5;
+            pw->bodyHit.HitEnable();
+            pw->cnt = 0;
+            pw->cloak = 0.0f;
+        }
+        break;
+    case 13:
+        effAfterDrain( pw, 0 );
+        effDrainCtrl( pw->affectPerson, pw, 0, 5, 3 );
+        effDrainCtrl( pw->affectPerson, pw, 1, 5, 3 );
+        cd->poison = 5400;
+        cd->paralysis = 450;
+        pw->conditionNum = 1;
+        cd->sleep = 450;
+        cd->confusion = 300;
+        cd->charm = 300;
+        cd->speed = 900;
+        cd->speedValue = 0.5f;
+        cd->curse = 5400;
+        if ( hp > pw->maxHP / 2 )
+        {
+            hp = pw->maxHP / 2;
+        }
+        if ( sp > pw->maxSP / 2 )
+        {
+            sp = pw->maxSP / 2;
+        }
+        break;
+    case 0:
+        break;
+    }
+    if ( pw->noDeathFlag )
+    {
+        if ( pw->HP < hp )
+        {
+            pw->HP = hp;
+        }
+        if ( pw->SP < sp )
+        {
+            pw->SP = sp;
+        }
+    }
+    else
+    {
+        pw->HP = hp;
+        pw->SP = sp;
+    }
 }
 #endif
 
