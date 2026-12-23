@@ -467,6 +467,11 @@ static inline void ccDispHelp( char *m0, char *m1 )
     ccMsg->DispInfo( m0, m1, 0, 0 );
 }
 
+static inline void ccChangeHelp( char *m0, char *m1, char *m2 )
+{
+    ccMsg->ChangeInfo( m0, m1, m2, 0, -1, -1 );
+}
+
 static inline void ccChangeHelp( char *m0, char *m1 )
 {
     ccMsg->ChangeInfo( m0, m1, 0, 0, -1, -1 );
@@ -7025,19 +7030,337 @@ void ccMenuCtrl::PartyMenu()
     }
 }
 
+static void ccThPartyAdd( ccTscb *tscb );
+
+// invented name: whether the character has been called to the party
+static inline int ccCheckPartyCall( ccSaveData *save, int id )
+{
+    return save->partyMemberCall & ( 1 << id );
+}
+
+// invented name: whether the character can be added: met, and not in the party
+static inline int ccCheckAddMember( int id )
+{
+    int flag = 0;
+
+    if ( saveData->partyMemberFlag & ( 1 << id ) )
+    {
+        if ( ccPartyManager.CheckMemberID( id ) == -1 )
+        {
+            flag = 1;
+        }
+    }
+    return flag;
+}
+
 /*
 ================
 ccMenuCtrl::PartyInMenu
 ================
 */
-#ifdef NON_MATCHING // 0053a7a0 PartyInMenu__10ccMenuCtrlFv
+#ifdef NON_MATCHING // 0053a7a0 PartyInMenu__10ccMenuCtrlFv OPEN: 629 of 975 words, referent form: matches with partyInMenuInfo declared unsized ([]) in menumsg.h
 void ccMenuCtrl::PartyInMenu()
 {
+    ccMenuList *ml;                          // s1
     int y;                                   // s2
     int i;                                   // v0
     char str[145];                           // sp+96
-    ccMenuList *ml;                          // s1
-    // TODO
+
+    ml = &menuList[menu];
+    switch ( proccess )
+    {
+    case 0:
+        ml->disp = 4;
+        if ( ccPartyManager.num >= 3 )
+        {
+            ccOpenHelp( ccKanjiStrSeparate( partyMenuWarn[2], 0 ),
+                        ccKanjiStrSeparate( partyMenuWarn[2], 1 ),
+                        ccKanjiStrSeparate( partyMenuWarn[2], 2 ) );
+            proccess = 10;
+        }
+        else
+        {
+            ml->my = 0;
+            for ( i = 0; i < 18; i++ )
+            {
+                if ( ccCheckAddMember( i ) )
+                {
+                    ml->my++;
+                }
+            }
+            if ( ml->my == 0 )
+            {
+                ccOpenHelp( ccKanjiStrSeparate( partyMenuWarn[3], 0 ),
+                            ccKanjiStrSeparate( partyMenuWarn[3], 1 ) );
+                proccess = 10;
+            }
+            else
+            {
+                ml->index = 0;
+                ml->dy = 0;
+                proccess++;
+            }
+        }
+        break;
+    case 1:
+        ml->select = ml->index;
+        if ( ml->my > 8 )
+        {
+            ml->y = 8;
+        }
+        else
+        {
+            ml->y = ml->my;
+        }
+        ml->disp = 7;
+        exceptionDisp = menuStatus = panelStatus = 1;
+        proccess++;
+    case 2:
+        SelectScr( 0, 0, 0 );
+        y = 0;
+        for ( i = 0; i < 18; i++ )
+        {
+            if ( ccCheckAddMember( i ) )
+            {
+                if ( y >= ml->dy )
+                {
+                    if ( y - ml->dy > ml->y )
+                    {
+                        break;
+                    }
+                    if ( ml->select == y )
+                    {
+                        faceNum = i;
+                        break;
+                    }
+                }
+                y++;
+            }
+        }
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            panelStatus = 3;
+            ReturnMenu();
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            menuStatus = 3;
+            panelStatus = 3;
+            ml->index = ml->select;
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess++;
+        }
+        break;
+    case 3:
+        if ( menuStatus == 0 )
+        {
+            exceptionDisp = 0;
+            proccess++;
+        }
+        break;
+    case 4:
+        menuStatus = 1;
+        ml->disp = 11;
+        ml->x = 6;
+        ml->y = 2;
+        ml->select = 0;
+        ExtractKanji( dialogDefault );
+        strcpy( str, ccKanjiStrSeparate( partyInMenuInfo[0], 0 ) );
+        strcat( str, ccGetSpcData( saveData, faceNum )->base.name );
+        strcat( str, ccKanjiStrSeparate( partyInMenuInfo[0], 1 ) );
+        ccOpenHelp( str, 0 );
+        menuWindow->InitCursol( 1 );
+        menuWindowPr->InitCursol( 1 );
+        proccess++;
+        break;
+    case 5:
+        Select( 0, 0, 0 );
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
+        {
+            menuStatus = 3;
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            ccMsg->Close();
+            proccess++;
+        }
+        else if ( i == saveData->assignPADok )
+        {
+            menuStatus = 3;
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            ccMsg->Close();
+            if ( ml->select == 1 )
+            {
+                proccess++;
+            }
+            else
+            {
+                panelStatus = 3;
+                if ( !ccCheckPartyCall( saveData, faceNum ) )
+                {
+                    proccess = 20;
+                }
+                else if ( ccSpcManager.registryNum < 5 )
+                {
+                    proccess = 30;
+                }
+                else if ( ccSpcManager.CheckSpc( faceNum ) < 0 )
+                {
+                    proccess = 20;
+                }
+                else
+                {
+                    proccess = 30;
+                }
+            }
+        }
+        break;
+    case 6:
+        if ( menuStatus == 0 )
+        {
+            ml->x = 9;
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess = 1;
+        }
+        break;
+    case 10:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        break;
+    case 20:
+        if ( menuStatus == 0 )
+        {
+            ml->x = 9;
+            waitCount = 0;
+            ccOpenHelp( ccKanjiStrSeparate( partyInMenuInfo[1], 0 ),
+                        ccKanjiStrSeparate( partyInMenuInfo[1], 1 ) );
+            proccess++;
+        }
+        break;
+    case 21:
+        if ( waitCount++ > 40 )
+        {
+            if ( ccSpcManager.registryNum < 5 )
+            {
+                ccChangeHelp( ccKanjiStrSeparate( partyMenuWarn[4], 0 ),
+                              ccKanjiStrSeparate( partyMenuWarn[4], 1 ),
+                              ccKanjiStrSeparate( partyMenuWarn[4], 2 ) );
+            }
+            else
+            {
+                ccChangeHelp( ccKanjiStrSeparate( partyMenuWarn[4], 0 ),
+                              ccKanjiStrSeparate( partyMenuWarn[4], 1 ),
+                              ccKanjiStrSeparate( partyMenuWarn[4], 2 ) );
+            }
+            proccess++;
+        }
+        break;
+    case 22:
+        if ( ccMsg->Check( 0 ) )
+        {
+            ccMsg->Close();
+            menuWindow->InitCursol( 1 );
+            menuWindowPr->InitCursol( 1 );
+            proccess = 1;
+        }
+        break;
+    case 30:
+        if ( menuStatus == 0 )
+        {
+            ml->x = 9;
+            temp[0] = 0;
+            if ( ( i = ccSpcManager.CheckSpc( faceNum ) ) >= 0 &&
+                 ccSpcManager.registry[i].bootParam == 0 )
+            {
+                temp[0] = -1;
+            }
+            ccOpenHelp( ccKanjiStrSeparate( partyInMenuInfo[1], 0 ),
+                        ccKanjiStrSeparate( partyInMenuInfo[1], 1 ) );
+            waitCount = 0;
+            tscb = ccStartThread( (void (*)( void * ))ccThPartyAdd, 34, 4096 );
+            if ( tscb )
+            {
+                tscb->param[0] = 1;
+                tscb->SetParam( 1, faceNum );
+            }
+            proccess++;
+        }
+        break;
+    case 31:
+        if ( tscb )
+        {
+            if ( tscb->param[0] == 0 )
+            {
+                ccDeleteThread( tscb );
+                SetMenuFace( faceNum );
+                proccess++;
+            }
+            if ( waitCount < 40 )
+            {
+                waitCount++;
+            }
+        }
+        else
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        break;
+    case 32:
+        if ( waitCount == 40 )
+        {
+            ccMsg->Close();
+        }
+        else if ( waitCount > 50 )
+        {
+            if ( temp[0] == 0 )
+            {
+                if ( !saveData->talkNum[faceNum] )
+                {
+                    ccOpenTalk( spcMsgPartyIn10[faceNum],
+                                ccGetCharParam( faceNum )->base.name, -30,
+                                faceNum * 3 );
+                }
+                else
+                {
+                    ccOpenTalk( spcMsgPartyIn11[faceNum],
+                                ccGetCharParam( faceNum )->base.name, -30,
+                                faceNum * 3 );
+                }
+            }
+            else
+            {
+                if ( !saveData->talkNum[faceNum] )
+                {
+                    ccOpenTalk( spcMsgPartyIn20[faceNum],
+                                ccGetCharParam( faceNum )->base.name, -30,
+                                faceNum * 3 + 1 );
+                }
+                else
+                {
+                    ccOpenTalk( spcMsgPartyIn21[faceNum],
+                                ccGetCharParam( faceNum )->base.name, -30,
+                                faceNum * 3 + 1 );
+                }
+            }
+            proccess++;
+        }
+        waitCount++;
+        break;
+    case 33:
+        if ( ccMsg->Check( 1 ) )
+        {
+            CloseMenu();
+        }
+        break;
+    }
 }
 #endif
 
