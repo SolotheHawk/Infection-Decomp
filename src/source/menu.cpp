@@ -3163,6 +3163,12 @@ void ccMenuCtrl::ChatMenu()
 // the tactic each row of the battle chat's order list sets
 static int btInChatAct[12] = { 0, 16, 17, 18, 15, 13, 14, 19, 7, 8, 9, 10 };
 
+// invented name: the party's battle tactic (retail loads it before the row's)
+static inline int ccGetTactics()
+{
+    return saveData->tactics;
+}
+
 /*
 ================
 ccMenuCtrl::ChatMenuDisp
@@ -3276,7 +3282,7 @@ void ccMenuCtrl::ChatMenuDisp()
                 {
                     SetSpriteColor( settingKanji[y], 0 );
                 }
-                else if ( btInChatAct[i] == saveData->tactics )
+                else if ( btInChatAct[i] == ccGetTactics() )
                 {
                     SetSpriteColor( settingKanji[y], 6 );
                 }
