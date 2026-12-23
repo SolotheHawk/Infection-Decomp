@@ -5873,17 +5873,17 @@ void ccMenuCtrl::ChatMenuDisp()
 ccMenuCtrl::ChatMenu1
 ================
 */
-#ifdef NON_MATCHING // 0052a950 ChatMenu1__10ccMenuCtrlFv OPEN: 272 of 1099 words, register/schedule: the list pointer and the member's saved registers trade places, with the loop index and counter
+#ifdef NON_MATCHING // 0052a950 ChatMenu1__10ccMenuCtrlFv OPEN: 257 of 1099 words, register/schedule: the list pointer and the member's saved registers trade places, with the loop index and counter
 void ccMenuCtrl::ChatMenu1()
 {
     ccMenuList *ml;
     char str[64];
     ccMsgData m;
     char *strc;
-    ccSpcChar *cmnd;
     int y;
     int pn;
     int i;
+    ccSpcChar *cmnd;
 
     ml = &menuList[menu];
     cmnd = 0;
@@ -13153,14 +13153,14 @@ static void ccThControllerMenu( ccTscb *tscb )
 ccMenuCtrl::ControllerMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0053d550 ControllerMenuDisp__10ccMenuCtrlFv OPEN: 146 of 1356 words, register/schedule: retail loads the float constants of several SetPos pairs before the window pointer; no uninit set makes it exact
+#ifdef NON_MATCHING // 0053d550 ControllerMenuDisp__10ccMenuCtrlFv OPEN: 130 of 1356 words, register/schedule: retail loads the float constants of several SetPos pairs before the window pointer; no uninit set makes it exact
 void ccMenuCtrl::ControllerMenuDisp()
 {
+    ccMenuList *ml;
     int i;
     float y;
     float x;
     int sn;
-    ccMenuList *ml;
 
     ml = &menuList[menu];
     SetSpriteColor( menuWindow, 7 );
@@ -18755,9 +18755,10 @@ static inline int ccCheckPrice( int ca, int id, int price )
 ccMenuCtrl::TradeSubMenu
 ================
 */
-#ifdef NON_MATCHING // 0054f4b0 TradeSubMenu__10ccMenuCtrlFv OPEN: 178 of 2096 words, register/schedule: the list pointers, the trade flag and the loop counter sit in other registers (a1/a2, s1/s3)
+#ifdef NON_MATCHING // 0054f4b0 TradeSubMenu__10ccMenuCtrlFv OPEN: 140 of 2096 words, register/schedule: the list pointers, the trade flag and the loop counter sit in other registers (a1/a2, s1/s3)
 void ccMenuCtrl::TradeSubMenu()
 {
+    ccItemList *tsil;
     ccMenuList *ml;
     int i;
     short is[40];
@@ -18765,7 +18766,6 @@ void ccMenuCtrl::TradeSubMenu()
     int isn;
     int tsn;
     ccItemList *isil;
-    ccItemList *tsil;
     ccItemList *il;
     int tf;
 
@@ -21642,12 +21642,11 @@ static inline int ccGetSaveFile()
 ccMenuCtrl::RecordMenu
 ================
 */
-#ifdef NON_MATCHING // 00558260 RecordMenu__10ccMenuCtrlFv OPEN: 80 of 724 words, register/schedule: the result word, ml and the message strings' registers, the cursol store's load order
+#ifdef NON_MATCHING // 00558260 RecordMenu__10ccMenuCtrlFv OPEN: 72 of 724 words, register/schedule: the result word, ml and the message strings' registers, the cursol store's load order
 void ccMenuCtrl::RecordMenu()
 {
     ccMsgData m;                             // sp+112
     char *str3;                              // v0
-    char *str2;                              // s5
     char *str1;                              // s3
     char *str0;                              // s0
     char *str;                               // s4
@@ -21655,6 +21654,7 @@ void ccMenuCtrl::RecordMenu()
     int pn;                                  // v0
     int i;                                   // v0
     ccMenuList *ml;                          // s4
+    char *str2;                              // s5
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -25651,16 +25651,16 @@ inline ccHackMenu::~ccHackMenu()
 ccMenuCtrl::GtHackMenu
 ================
 */
-#ifdef NON_MATCHING // 005661e0 GtHackMenu__10ccMenuCtrlFv OPEN: 153 of 690 words, register/schedule: the float constants' order (uninit set 3,9,13,14,17,18,21,22,25,26,29,30 leaves 31), info's register, the thread parameter store's load order
+#ifdef NON_MATCHING // 005661e0 GtHackMenu__10ccMenuCtrlFv OPEN: 129 of 690 words, register/schedule: the float constants' order (uninit set 3,9,13,14,17,18,21,22,25,26,29,30 leaves 31), info's register, the thread parameter store's load order
 void ccMenuCtrl::GtHackMenu()
 {
-    int r;                                   // v0
-    int d;                                   // s3
-    ccHackMenu *hm;                          // v0
-    ccStream *ccs;                           // s0
-    int bgcol;                               // s2
-    EVENTAREA_INFO *info;                    // s1
     int i;                                   // s0
+    EVENTAREA_INFO *info;                    // s1
+    int bgcol;                               // s2
+    ccStream *ccs;                           // s0
+    ccHackMenu *hm;                          // v0
+    int d;                                   // s3
+    int r;                                   // v0
 
     switch ( proccess )
     {
