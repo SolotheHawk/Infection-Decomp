@@ -92,8 +92,16 @@ span=$(awk -v q="$name" '
     if (hits == 0) print "NONE"
   }' "$tmp/unit.i")
 case $span in NONE|"") echo "permute: no definition of $name in $u"; exit 2 ;; esac
-[ "$(echo "$span" | wc -l)" = 1 ] || echo "permute: several definitions of $name; using the first" >&2
-span=$(echo "$span" | head -1)
+# overloads: SYMBOL's is found by how many definitions of the name follow its parked block in the unit (inline ones
+# from headers all come before)
+hits=$(echo "$span" | wc -l)
+if [ "$hits" -gt 1 ]; then
+  after=$(awk -v s="$sym" -v n="$name" '/^#ifdef NON_MATCHING \/\/ / { x = $5; sub(/:$/, "", x); if (x == s) on = 1; else if (on) past = 1 }
+    on && /^#endif/ { past = 1 }
+    past && /^[A-Za-z_]/ && index($0, n "(") && $0 !~ /;[ \t\r]*$/ { k++ } END { print on ? k + 0 : "none" }' "src/$u")
+  [ "$after" != none ] && [ "$after" -lt "$hits" ] || { echo "permute: several definitions of $name and no parked block of $sym to tell which"; exit 2; }
+  span=$(echo "$span" | sed -n "$((hits - after))p")
+fi
 s0=${span% *}; s1=${span#* }
 head -n $((s0 - 1)) "$tmp/unit.i" > "$tmp/P.i"
 sed -n "${s0},${s1}p" "$tmp/unit.i" > "$tmp/fn.i"
@@ -420,7 +428,7 @@ if [ ! -s "$xv" ] || [ "$xv" -ot iso/SLUS_202.67 ]; then
     s != "" && $1 ~ /^[0-9a-f]+$/ && $3 ~ /^R_MIPS_/ { print s "\t" $1 "\t" $3 "\t" $5 "\t" $4 }' > "$xv.tmp" && mv "$xv.tmp" "$xv"
 fi
 gp=$(sym_table iso/SLUS_202.67 | awk '$8=="_gp"{print $2; exit}')
-tools/scripts/disasm "$sym" "$ovl" | grep -E '^ +[0-9a-f]+:' | sed -E 's/  <- .*$//' > "$tmp/dis.txt"
+tools/scripts/disasm "$sym" "$u" | grep -E '^ +[0-9a-f]+:' | sed -E 's/  <- .*$//' > "$tmp/dis.txt"
 awk -F'\t' -v o="$ovl" -v lo=$((16#$addr)) -v hi=$((16#$addr + size)) '$1 == o { v = strtonum("0x" $2); if (v >= lo && v < hi) print v "\t" $3 "\t" $4 "\t" $5 }' "$xv" > "$tmp/rel.txt"
 # anonymous literals the function reaches (@N: strings, float constants, switch tables): retail's bytes, the
 # size from the symbol table (the section index tells which overlay's @N it is)
