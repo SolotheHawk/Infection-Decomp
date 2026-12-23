@@ -86,8 +86,7 @@ void ccThCamera( void *data )
     int i;
 
     tsm->name = "CAMERA";
-    tcam.cptr = new ccCam;
-    tcam.cptr->Init( 0 );
+    tcam.cptr = new ccCam( 0 );
     changeCamera( 1 );
     camResetFlag = 0;
     camTypeLock = 0;
