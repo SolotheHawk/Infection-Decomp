@@ -2677,12 +2677,12 @@ void ccMenuCtrl::ExceptionDisp()
 ccMenuCtrl::ConditionIconDisp
 ================
 */
-#ifdef NON_MATCHING // 00522910 ConditionIconDisp__10ccMenuCtrlFP6ccCharffi OPEN: 124 of 357 words, register/schedule
+#ifdef NON_MATCHING // 00522910 ConditionIconDisp__10ccMenuCtrlFP6ccCharffi OPEN: 121 of 357 words, register/schedule
 void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
 {
+    ccCondition *con;
     int n0;
     int n1;
-    ccCondition *con;
     ccBattleAbility *bta;
     ccAttribute *atr;
     ccSpcParam *sprm;
@@ -4698,11 +4698,11 @@ int ccMenuCtrl::AddSpcItem( ccChar *spc, int ca, int id, int num, int tf )
 ccMenuCtrl::AddSpcItemSub
 ================
 */
-#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii OPEN: 146 of 210 words, size/frame: retail keeps the two gold clamps apart (likely nested inline setters; ours merges the constants)
+#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii OPEN: 143 of 210 words, size/frame: retail keeps the two gold clamps apart (likely nested inline setters; ours merges the constants)
 void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
 {
-    int vpr;
     int i;
+    int vpr;
     int vpn;
     int vp;
     ccItemList *il;
