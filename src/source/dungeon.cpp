@@ -3396,20 +3396,19 @@ inline void DUNGEON::ChangeDungeonClut( ccAnm *anm )
 DUNGEON::SetRoom
 ================
 */
-#ifdef NON_MATCHING // 005c1ca0 SetRoom__7DUNGEONFii OPEN: 53 of 1898 words, register/schedule: float-constant load order at the SetFog calls; the best uninit set leaves the operand order of the blocksize products (20 words)
 void DUNGEON::SetRoom( int lvl, int idx )
 {
-    const float blocksize = 750.0f;
+    int i;
+    int ret;
     float ambient[4];
     float amb[4] = { 0.2f, 0.2f, 0.2f, 1.0f };
+    ROOMDATA *roomdata;
     float p[4];
     float rot[4];
     float rpos[4];
     char *symroom[10] = { "ANM_sd1m0n90", "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd1m0n90",
         "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd4m0n80", "ANM_sd4m0n80" };
-    ROOMDATA *roomdata;
-    int ret;
-    int i;
+    float blocksize = 750.0f;
 
     stillOpenDoor = 0;
     CloseStart = 0;
@@ -3459,8 +3458,8 @@ void DUNGEON::SetRoom( int lvl, int idx )
         {
         case 25:
             roomdata = GetRoomData( edit, lvl, idx );
-            rpos[0] = blocksize * ( roomdata->x + 4 );
-            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[0] = ( roomdata->x + 4 ) * blocksize;
+            rpos[1] = ( roomdata->y + 4 ) * blocksize;
             rpos[2] = 0.0f;
             room[lvl][idx]->SetLightEnv( HT_ENV_GLOBAL );
             if ( worldman->eventAreaNumber == 23 )
@@ -3484,8 +3483,8 @@ void DUNGEON::SetRoom( int lvl, int idx )
             break;
         case 28:
             roomdata = GetRoomData( edit, lvl, idx );
-            rpos[0] = blocksize * ( roomdata->x + 4 );
-            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[0] = ( roomdata->x + 4 ) * blocksize;
+            rpos[1] = ( roomdata->y + 4 ) * blocksize;
             rpos[2] = 0.0f;
             room[lvl][idx]->SetLightEnv( HT_ENV_GLOBAL );
             room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se1_4_1a", 0 ), 0 );
@@ -3500,10 +3499,10 @@ void DUNGEON::SetRoom( int lvl, int idx )
             break;
         case 26:
             roomdata = GetRoomData( edit, lvl, idx );
-            rpos[0] = blocksize * ( roomdata->x + 8 );
-            rpos[1] = blocksize * ( roomdata->y + 8 );
-            rpos[0] = blocksize * ( roomdata->x + 4 );
-            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[0] = ( roomdata->x + 8 ) * blocksize;
+            rpos[1] = ( roomdata->y + 8 ) * blocksize;
+            rpos[0] = ( roomdata->x + 4 ) * blocksize;
+            rpos[1] = ( roomdata->y + 4 ) * blocksize;
             rpos[2] = 0.0f;
             room[lvl][idx]->SetLightEnv( HT_ENV_GLOBAL );
             room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se1_7sh2a", 0 ), 0 );
@@ -3514,8 +3513,8 @@ void DUNGEON::SetRoom( int lvl, int idx )
             break;
         case 29:
             roomdata = GetRoomData( edit, lvl, idx );
-            rpos[0] = blocksize * ( roomdata->x + 4 );
-            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[0] = ( roomdata->x + 4 ) * blocksize;
+            rpos[1] = ( roomdata->y + 4 ) * blocksize;
             rpos[2] = 0.0f;
             room[lvl][idx]->SetLightEnv( HT_ENV_GLOBAL );
             room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se2_2_1a", 0 ), 0 );
@@ -3530,8 +3529,8 @@ void DUNGEON::SetRoom( int lvl, int idx )
             break;
         case 30:
             roomdata = GetRoomData( edit, lvl, idx );
-            rpos[0] = blocksize * ( roomdata->x + 4 );
-            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[0] = ( roomdata->x + 4 ) * blocksize;
+            rpos[1] = ( roomdata->y + 4 ) * blocksize;
             rpos[2] = 0.0f;
             room[lvl][idx]->SetLightEnv( HT_ENV_GLOBAL );
             room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se3_1_1a", 0 ), 0 );
@@ -3546,8 +3545,8 @@ void DUNGEON::SetRoom( int lvl, int idx )
             break;
         case 31:
             roomdata = GetRoomData( edit, lvl, idx );
-            rpos[0] = blocksize * ( roomdata->x + 4 );
-            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[0] = ( roomdata->x + 4 ) * blocksize;
+            rpos[1] = ( roomdata->y + 4 ) * blocksize;
             rpos[2] = 0.0f;
             room[lvl][idx]->SetLightEnv( HT_ENV_GLOBAL );
             room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se3_3_1a", 0 ), 0 );
@@ -3562,8 +3561,8 @@ void DUNGEON::SetRoom( int lvl, int idx )
             break;
         case 32:
             roomdata = GetRoomData( edit, lvl, idx );
-            rpos[0] = blocksize * ( roomdata->x + 4 );
-            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[0] = ( roomdata->x + 4 ) * blocksize;
+            rpos[1] = ( roomdata->y + 4 ) * blocksize;
             rpos[2] = 0.0f;
             room[lvl][idx]->SetLightEnv( HT_ENV_GLOBAL );
             room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se4_2_1a", 0 ), 0 );
@@ -3589,8 +3588,8 @@ void DUNGEON::SetRoom( int lvl, int idx )
             break;
         case 33:
             roomdata = GetRoomData( edit, lvl, idx );
-            rpos[0] = blocksize * ( roomdata->x + 4 );
-            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[0] = ( roomdata->x + 4 ) * blocksize;
+            rpos[1] = ( roomdata->y + 4 ) * blocksize;
             rpos[2] = 0.0f;
             room[lvl][idx]->SetLightEnv( HT_ENV_GLOBAL );
             room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se4_6_1a", 0 ), 0 );
@@ -3605,8 +3604,8 @@ void DUNGEON::SetRoom( int lvl, int idx )
             break;
         case 35:
             roomdata = GetRoomData( edit, lvl, idx );
-            rpos[0] = blocksize * ( roomdata->x + 4 );
-            rpos[1] = blocksize * ( roomdata->y + 4 );
+            rpos[0] = ( roomdata->x + 4 ) * blocksize;
+            rpos[1] = ( roomdata->y + 4 ) * blocksize;
             rpos[2] = 0.0f;
             room[lvl][idx]->SetLightEnv( HT_ENV_GLOBAL );
             room[lvl][idx]->SetAnm( (ccAnmChunk *)spccs->GetChunkAdrsF( "ANM_se3_5_2a", 0 ), 0 );
@@ -3676,7 +3675,6 @@ void DUNGEON::SetRoom( int lvl, int idx )
         }
     }
 }
-#endif
 
 /*
 ================
