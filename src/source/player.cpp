@@ -21,7 +21,53 @@
 #include "source/effect.h"
 #include "source/sndlib.h"
 #include "source/menu.h"
+#include "source/evmng.h"
+#include "source/spc.h"
+#include "source/sdmng.h"
 #include <math.h>
+
+static void Influence( ccChar *p );
+
+float tsp = 3.1f;
+short DamActuTbl[3] = { 64, 128, 255 };
+int ghoFlag;
+ccAnm *ghoCam;
+ccObj *ghoCamPosM;
+ccObj *ghoCamPosC;
+ccObj *ghoCamPosV;
+float ghoCamArmsT;
+int dneFlag;
+int pgRideFlag;
+
+static char playerAnimTbl[26][21] =
+{
+    "ANM_ctu1nut0",
+    "ANM_ctu1nut1",
+    "ANM_ctu1nut2",
+    "ANM_ctu1nut3",
+    "ANM_ctu1nut4",
+    "ANM_ctu1run0",
+    "ANM_ctu1wal0",
+    "ANM_ctu1dmg0",
+    "ANM_ctu1dmg1",
+    "ANM_ctu1dwn0",
+    "ANM_ctu1dwn0",
+    "ANM_ctu1nut2",
+    "ANM_ctu1nut2",
+    "ANM_ctu1nut2",
+    "ANM_ctu1nut2",
+    "ANM_ctu1atc0",
+    "ANM_ctu1atc1",
+    "ANM_ctu1mag0",
+    "ANM_ctu1mag1",
+    "ANM_ctu1ski2",
+    "ANM_ctu1ski3",
+    "ANM_ctu1ski4",
+    "ANM_ctu1nut2",
+    "ANM_ctu1nut2",
+    "ANM_ctu1hac4b",
+    "ANM_ctu1atc0",
+};
 
 /*
 ================
@@ -82,16 +128,183 @@ void ccThPlayerDelete( void * )
 ccPlayer::ccPlayer
 ================
 */
-#ifdef NON_MATCHING // 00597910 __ct__8ccPlayerFi
 ccPlayer::ccPlayer( int listNum )
 {
-    ccAnmClumpList *clp;                     // s2
-    ccClutChunk *adrs1;                      // s1
-    ccClutChunk *adrs0;                      // s0
-    EVENTAREA_INFO *info;                    // v0
-    // TODO
+    EVENTAREA_INFO *info;
+    ccClutChunk *adrs0;
+    ccClutChunk *adrs1;
+    ccAnmClumpList *clp;
+    dneFlag = 0;
+    SetBaseParam( ccGetCharParam( 0 ) );
+    SpcListNum = listNum;
+    partyFlag = ccSpcManager.registry[SpcListNum].partyFlag;
+    id = ccSpcManager.registry[SpcListNum].id;
+    if ( partyFlag == 1 )
+    {
+        ccRestoreSpcCondition( this );
+    }
+    speed = GetSpcParam()->velocity;
+    cameraFlag = 0;
+    progCtrlFlag = 0;
+    ctrlType = 0;
+    angleL = 0.0f;
+    targetCount = 0;
+    actOneTwoCnt = 0;
+    stressMeter = 0;
+    ghoFlag = 0;
+    if ( HP == 0 )
+    {
+        SP = 0;
+        condition.dead = 4;
+        ghostFlag = 1;
+        cloak = 0.5f;
+    }
+    switch ( condition.dead )
+    {
+    case 5:
+        condition.dead = 0;
+        ghostFlag = 0;
+        break;
+    case 2:
+    case 3:
+    case 4:
+        condition.dead = 4;
+        ghostFlag = 1;
+        cloak = 0.5f;
+        break;
+    }
+    skillID = 0;
+    skillStatus = 0;
+    ccVu0ZeroVector( diskOffset );
+    sceVu0CopyVector( posP, FZeroPosition );
+    SetPos( StartPos[SpcListNum].pos );
+    SetDirc( StartPos[SpcListNum].dirc );
+    worldman->SetCenter( pos[0], pos[1] );
+    ccVu0ClearVector( angle );
+    ccVu0ClearVector( movePos );
+    if ( worldman->GetTransMode() )
+    {
+        worldman->GetTransCenter( diskOffset );
+        sceVu0SubVector( diskOffset, pos, diskOffset );
+        diskOffset[3] = 1.0f;
+    }
+    sceVu0CopyVector( bodyHit.pos, pos );
+    bodyHit.radius = GetSpcParam()->base.width;
+    bodyHit.height = 95.0f;
+    bodyHit.type = 7;
+    bodyHit.mask2 = 0x40000001;
+    bodyHit.HitDisable();
+    ccsc = ccSpcManager.registry[SpcListNum].body;
+    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_trall" ) );
+    anm = new ccAnm;
+    anm->ApplyClump( clump, ccsc );
+    ghoCam = 0;
+    if ( worldman->GetFieldType() == 4 && game->dungeon == 0 )
+    {
+        goto field;
+    }
+    switch ( game->area )
+    {
+    case 1:
+    field:
+        if ( game->areaPrev == 0 )
+        {
+            info = worldman->GetEventAreaInfo();
+            if ( ccCheckGtHack() && gateHackingOutID != -1 && volumeNum < 4 )
+            {
+                ghoFlag = 1;
+                SetActNum( 24 );
+                if ( condition.dead == 0 )
+                {
+                    bodyHit.HitEnable();
+                }
+            }
+            else
+            {
+                transferLag = 1;
+                SetActNum( 13 );
+            }
+        }
+        else if ( game->areaPrev == 2 )
+        {
+            SetActNum( 2 );
+            if ( condition.dead == 0 )
+            {
+                bodyHit.HitEnable();
+            }
+        }
+        else
+        {
+            SetActNum( 2 );
+            if ( condition.dead == 0 )
+            {
+                bodyHit.HitEnable();
+            }
+        }
+        break;
+    case 0:
+        transferLag = 1;
+        SetActNum( 13 );
+        break;
+    case 2:
+        if ( worldman->warpFlag )
+        {
+            SetActNum( 13 );
+            cameraSoftResetParam( RAD2DEG( dirc[2] ), 0x5e8, -1.0f );
+        }
+        else
+        {
+            SetActNum( 2 );
+            if ( condition.dead == 0 )
+            {
+                bodyHit.HitEnable();
+            }
+        }
+        break;
+    default:
+        SetActNum( 2 );
+        if ( condition.dead == 0 )
+        {
+            bodyHit.HitEnable();
+        }
+        break;
+    }
+    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( playerAnimTbl[actNum] ), 0 );
+    anm->SetNoteProcess( ccPlayerCheckNote );
+    objHandL = (ccObj *)clump->GetObjAdrsF( "OBJ_t0 l hand", 0, 0 );
+    objHandR = (ccObj *)clump->GetObjAdrsF( "OBJ_t0 r hand", 0, 0 );
+    EquipWeapon();
+    if ( !( CheckBootStatus() & 4 ) )
+    {
+        ccEntryCmnd( this );
+    }
+    affectFunc = Influence;
+    SetBootStatus( CheckBootStatus() );
+    if ( actNum != 2 )
+    {
+        restraintSW = 1;
+    }
+    installSW = saveData->plcol != 0;
+    if ( !installSW )
+    {
+        adrs0 = (ccClutChunk *)ccsc->GetChunk( "CLT_ctu1body" );
+        adrs1 = (ccClutChunk *)ccsc->GetChunk( "CLT_ctu1bodyc1" );
+        clp = anm->clumpListRoot;
+        while ( 1 )
+        {
+            clp->clump->Duplicate( 0x3800 );
+            clp->clump->ChangeClut( adrs1, adrs0 );
+            if ( clp->next )
+            {
+                clp = clp->next;
+            }
+            else
+            {
+                break;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================

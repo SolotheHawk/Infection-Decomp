@@ -41,6 +41,14 @@ public:
     int P2WPos( float *wp, float *pp );
     void SetTargetDirc();
     void SetTargetDist();
+    // invented name: the character's parameters as a party member's (the
+    // constructor reads the velocity and the width through it: retail loads
+    // this into v0 at both)
+    ccSpcParam *GetSpcParam() { return (ccSpcParam *)personality; }
+    // invented names: copy the start position and heading in (the constructor
+    // forms the source's address before the member it copies into)
+    void SetPos( float *p ) { sceVu0CopyVector( pos, p ); }
+    void SetDirc( float *p ) { sceVu0CopyVector( dirc, p ); }
     // invented name: plays reaction motion act, which holds the player still
     // (Influence; retail narrows the number it passes)
     void SetDamageMotion( short act )
