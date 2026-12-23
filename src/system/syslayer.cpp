@@ -1012,7 +1012,6 @@ void ccLayer::Init( short pri, ccView *view )
 ccLayer::~ccLayer
 ================
 */
-#ifdef NON_MATCHING // 001083d0 __dt__7ccLayerFv MATCH-PENDING: R1, ccViewObj stands in for ccView's inline destructor, which belongs in sysview.h
 ccLayer::~ccLayer()
 {
     Del();
@@ -1025,7 +1024,6 @@ ccLayer::~ccLayer()
         delete view;
     }
 }
-#endif
 
 /*
 ================
