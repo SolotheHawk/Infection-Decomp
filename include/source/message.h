@@ -107,4 +107,10 @@ extern ccMessage *ccMsg;          // message.cpp
 
 extern ccChatMsg *ccChat;
 
+// invented name: retail evaluates the message before it loads ccChat (pgbreed.cpp, rtownnpc.cpp)
+static inline void ccOpenChat( ccChar *c, char *m )
+{
+    ccChat->OpenChat( c, m );
+}
+
 #endif // MESSAGE_H

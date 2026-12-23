@@ -331,13 +331,6 @@ static inline GROWTH_PARAM *GetTownGrowth( ccSaveData *data, int town )
     return &data->growth[town];
 }
 
-// invented name: a character speaks in the chat (retail reads the message
-// before ccChat)
-static inline void ccOpenChat( ccChar *c, char *m )
-{
-    ccChat->OpenChat( c, m );
-}
-
 // invented name: whether each of the guso's values is close to the adult's
 // (retail computes all five differences first, then tests them)
 static inline void JudgeGrowth( short *judge, GROWTH_PARAM *adult,

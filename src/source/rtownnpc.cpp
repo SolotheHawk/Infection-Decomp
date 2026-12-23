@@ -26,12 +26,6 @@
 #include <math.h>
 #include <string.h>
 
-// invented name, as in pgbreed.cpp: retail evaluates the message before ccChat
-static inline void ccOpenChat( ccChar *c, char *m )
-{
-    ccChat->OpenChat( c, m );
-}
-
 // invented names: a weapon's row in the two name tables, by its item id
 static inline int ccRtpcWeaponNo( int id )
 {

@@ -720,8 +720,7 @@ float ccPlayer::PadLeverPower( float p )
     }
     else if ( jd >= 128 )
     {
-        // the top of the lever curve: slope 1 from 128
-        cd = ( jd - 128 ) + 128;
+        cd = (int)jd;                        // retail extends jd again here
         if ( targetCount < 4 )
         {
             targetCount++;

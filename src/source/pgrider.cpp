@@ -568,8 +568,7 @@ float ccPucciguso::PadLeverPower( float p )
     }
     else if ( jd >= 128 )
     {
-        // the top of the lever curve: slope 1 from 128
-        cd = ( jd - 128 ) + 128;
+        cd = (int)jd;                        // retail extends jd again here
     }
     return cd;
 }
@@ -579,7 +578,6 @@ float ccPucciguso::PadLeverPower( float p )
 ccPucciguso::AnimCtrl
 ================
 */
-#ifdef NON_MATCHING // 00511f80 AnimCtrl__11ccPuccigusoFv OPEN: 17 of 248 words, register/schedule: a2 where ours uses a0 before the float conversions; exact once the unit has a row in config/helper-regs.tsv
 void ccPucciguso::AnimCtrl()
 {
     if ( actNum < 4 )
@@ -663,7 +661,6 @@ void ccPucciguso::AnimCtrl()
     anmPG->NoteProcess();
     actNumOld = actNum;
 }
-#endif
 
 /*
 ================
