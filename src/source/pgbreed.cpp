@@ -1652,7 +1652,7 @@ void ccPGuso::evoActPon1()
             }
         }
         evocnt++;
-        evocnt = (unsigned char)evocnt;
+        evocnt = (unsigned char)evocnt;    // the count wraps at 256
         break;
 
     case 2:
@@ -1849,7 +1849,7 @@ void ccPGuso::evoActPon2()
                 }
             }
             evocnt++;
-            evocnt = (unsigned char)evocnt;
+            evocnt = (unsigned char)evocnt;    // the count wraps at 256
             break;
 
         case 2:
