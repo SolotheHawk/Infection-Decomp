@@ -417,6 +417,28 @@ static inline void CountInu( ccSaveData *data, int n )
     }
 }
 
+// invented name: places a character
+static inline void SetCharPos( ccChar *c, float *p )
+{
+    sceVu0CopyVector( c->pos, p );
+}
+
+// invented name: turns the player and the guso to each other
+static inline void FaceEachOther( ccPGuso *inu )
+{
+    float dirc[4];
+    float heading;
+
+    heading = ccGetDirc0( playerPos[inu->discNum], inuPos[inu->discNum] );
+    sceVu0CopyVector( dirc, plw.pw->dirc );
+    dirc[2] = heading;
+    sceVu0CopyVector( plw.pw->dirc, dirc );
+    heading = ccGetDirc0( inuPos[inu->discNum], playerPos[inu->discNum] );
+    sceVu0CopyVector( dirc, inu->dirc );
+    dirc[2] = heading;
+    sceVu0CopyVector( inu->dirc, dirc );
+}
+
 static void ccDestPGuso( ccEntryObj *obj );
 static void dogAction( ccChar *p );
 static void dogAction2( ccChar *p );
@@ -2466,35 +2488,204 @@ void ccSetChibiGuso()
 dogAction
 ================
 */
-#ifdef NON_MATCHING // 0050f390 dogAction__FP6ccChar
 static void dogAction( ccChar *p )
 {
-    ccPGuso *inu;                            // s0
-    // TODO
+    ccPGuso *inu;
+
+    inu = (ccPGuso *)p;
+    switch ( inu->affectType )
+    {
+    case 15:
+        if ( inu->actNum != 8 )
+        {
+            inu->actNum = 2;
+            inu->actProcess = 0;
+            if ( inu->grow.level == 4 )
+            {
+                inu->msgNum = 7;
+            }
+            else if ( inu->grow.size == 0 )
+            {
+                inu->msgNum = 2;
+            }
+            else
+            {
+                inu->msgNum = inu->grow.foodNum;
+            }
+            inu->chatFlag = 0;
+            ccChat->CloseChat();
+        }
+        break;
+
+    case 14:
+        if ( inu->actNum != 8 )
+        {
+            inu->actNum = 0;
+            inu->actProcess = 0;
+            inu->selFood = 0;
+            if ( inu->grow.level == 4 )
+            {
+                inu->msgNum = 0;
+            }
+            inu->chatFlag = 0;
+        }
+        break;
+
+    case 0:
+        if ( inu->actNum != 8 )
+        {
+            inu->actNum = 3;
+            inu->actProcess = 0;
+            ccChat->CloseChat();
+            inu->msgNum = 0;
+        }
+        break;
+
+    case 11:
+        if ( !inu->camFlag )
+        {
+            sceVu0CopyVector( inu->camPos, camPosDef[inu->discNum] );
+            sceVu0CopyVector( inu->camView, camViewDef[inu->discNum] );
+            changeCamera( 3 );
+            cameraSetPos( inu->camPos, camID );
+            cameraSetView( inu->camView, camID );
+            inu->camFlag = 1;
+            inu->actNum = 4;
+            sceVu0CopyVector( inu->pos, inuPos[inu->discNum] );
+            sceVu0CopyVector( inu->bodyHit.pos, inu->pos );
+            SetCharPos( plw.pw, playerPos[inu->discNum] );
+            FaceEachOther( inu );
+        }
+        else
+        {
+            changeCamera( 1 );
+            inu->camFlag = 0;
+            if ( inu->evonum == 7 && inu->grow.level == 4 )
+            {
+                inu->deleteCmnd( 1 );
+            }
+        }
+        break;
+
+    case 19:
+        if ( inu->actNum != 8 )
+        {
+            inu->actNum = 6;
+            inu->actProcess = 0;
+            inu->foodKind = inu->affectParam[0];
+            inu->foodNum = inu->affectParam[1];
+            inu->growthNum = 1;
+            inu->chatFlag = 0;
+            ccChat->CloseChat();
+            inu->chatcnt = 0;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 dogAction2
 ================
 */
-#ifdef NON_MATCHING // 0050f720 dogAction2__FP6ccChar
 static void dogAction2( ccChar *p )
 {
-    int randMsg9[4];                         // sp+160
-    int randMsg8[4];                         // sp+144
-    int randMsg7[4];                         // sp+128
-    int randMsg6[4];                         // sp+112
-    int randMsg5[4];                         // sp+96
-    int randMsg4[4];                         // sp+80
-    int randMsg3[4];                         // sp+64
-    int randMsg2[4];                         // sp+48
-    int randMsg0[4];                         // sp+32
-    ccPGuso *inu;                            // s0
-    // TODO
+    ccPGuso *inu;
+
+    inu = (ccPGuso *)p;
+    switch ( inu->affectType )
+    {
+    case 15:
+        switch ( inu->inuID )
+        {
+        case 145:
+        {
+            int randMsg0[4] = { 7, 9, 10, 12 };
+
+            inu->msgNum = randMsg0[ccRand() & 3];
+            break;
+        }
+
+        case 146:
+        {
+            int randMsg2[4] = { 7, 8, 9, 10 };
+
+            inu->msgNum = randMsg2[ccRand() & 3];
+            break;
+        }
+
+        case 147:
+        {
+            int randMsg3[4] = { 7, 8, 10, 12 };
+
+            inu->msgNum = randMsg3[ccRand() & 3];
+            break;
+        }
+
+        case 148:
+        {
+            int randMsg4[4] = { 7, 8, 9, 10 };
+
+            inu->msgNum = randMsg4[ccRand() & 3];
+            break;
+        }
+
+        case 149:
+        {
+            int randMsg5[4] = { 7, 8, 9, 10 };
+
+            inu->msgNum = randMsg5[ccRand() & 3];
+            break;
+        }
+
+        case 150:
+        {
+            int randMsg6[4] = { 7, 8, 9, 10 };
+
+            inu->msgNum = randMsg6[ccRand() & 3];
+            break;
+        }
+
+        case 151:
+        {
+            int randMsg7[4] = { 7, 8, 9, 10 };
+
+            inu->msgNum = randMsg7[ccRand() & 3];
+            break;
+        }
+
+        case 152:
+        {
+            int randMsg8[4] = { 7, 8, 9, 10 };
+
+            inu->msgNum = randMsg8[ccRand() & 3];
+            break;
+        }
+
+        case 153:
+        {
+            int randMsg9[4] = { 7, 8, 10, 14 };
+
+            inu->msgNum = randMsg9[ccRand() & 3];
+            break;
+        }
+
+        default:
+            inu->msgNum = 7;
+            break;
+        }
+        break;
+
+    case 14:
+        inu->msgNum = 7;
+        break;
+
+    case 0:
+    case 11:
+    case 19:
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -2523,12 +2714,23 @@ static void dogActionAdult( ccChar *p )
 inuCheckNote
 ================
 */
-#ifdef NON_MATCHING // 0050fec0 inuCheckNote__FP9ccAnmNote
 static void inuCheckNote( ccAnmNote *note )
 {
-    // TODO
+    switch ( note->event )
+    {
+    case 1:
+    case 2:
+        if ( note->param < 2 )
+        {
+            pgPtr->effect();
+        }
+        else
+        {
+            ccSeSetParamInu( note->param, pgPtr );
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
