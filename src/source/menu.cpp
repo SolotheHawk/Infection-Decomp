@@ -118,6 +118,7 @@ static inline void ccOpenTalk( ccEvMsgData *msg, char *name, int voice,
     ccMsg->Open( msg, name, voice, mode );
 }
 
+// invented name: the same, for a line with no event number
 static inline void ccOpenTalk( ccMsgData *msg, char *name, int voice,
                                int mode )
 {
@@ -130,7 +131,6 @@ static inline void ccChangeTalk( ccEvMsgData *msg, char *name, int voice,
     ccMsg->Change( msg, name, voice, mode );
 }
 
-// invented name: fills one entry of an item list
 // invented name: the next line of a talk table, numbered by its entry
 static inline void ccChangeLine( ccEvMsgData *em, int n )
 {
@@ -167,6 +167,7 @@ static inline int ccGetPrevMenu( ccMenuList *ml )
     return ml->prev;
 }
 
+// invented name: fills one entry of an item list
 static inline void ccSetItemData( ccItemList *il, int id, int category, int num )
 {
     il->category = category;
@@ -200,14 +201,14 @@ static inline ccEvMsgData *ccGetEvTable( int n )
     return evMsgTblM1[n];
 }
 
-// invented name: the confirm or cancel button, with its sound, if one was
-// pushed (cancel first)
 // invented name: a party character's saved parameters
 static inline ccSpcParam *ccGetSpcData( ccSaveData *save, int id )
 {
     return &save->spcParam[id];
 }
 
+// invented name: the confirm or cancel button, with its sound, if one was
+// pushed (cancel first)
 static inline int ccPushButton()
 {
     if ( ccSys->pad[0].push & saveData->assignPADcancel )
@@ -418,6 +419,7 @@ static inline short *ccGetGateOrder( short ( *tbl )[64], int server )
     return tbl[server];
 }
 
+// invented name: a skill's list of the saved skill tables
 static inline short *ccGetSkillTable( ccSaveData *save, int sid )
 {
     return save->skillList[sid];
@@ -451,6 +453,7 @@ static inline void ccSetMsgPos( ccMessage *msg, float x, float y )
     msg->dy = y;
 }
 
+// invented name: sets the saved camera type
 static inline void ccSetCamType( ccSaveData *save, int type )
 {
     save->camType = type;
@@ -479,6 +482,7 @@ static inline void ccOpenHelp( char *m0, char *m1 )
     ccMsg->OpenInfo( m0, m1, 0, 0, -1, -1 );
 }
 
+// invented names: the help with a third line, shown at once and changed
 static inline void ccOpenHelp( char *m0, char *m1, char *m2 )
 {
     ccMsg->OpenInfo( m0, m1, m2, 0, -1, -1 );
@@ -3100,6 +3104,7 @@ static inline void ccSetThreadDelete( ccTscb *tscb, void ( *f )( void * ),
     tscb->tmng = m;
 }
 
+// invented name: a thread's delete function and its argument
 static inline void ccSetThreadDeleteI( ccTscb *tscb, void ( *f )( void * ),
                                        void *m )
 {
@@ -9244,6 +9249,7 @@ static inline int ccCheckTrade( int type, int id )
     return saveData->CheckTradeCount( type, id );
 }
 
+// invented name: counts one more trade of an item
 static inline void ccAddTrade( int type, int id )
 {
     saveData->AddTradeCount( type, id );
@@ -15458,7 +15464,7 @@ void ccMenuCtrl::GtListMenu()
             proccess++;
         }
         {
-            ccEvMsgData m;                   // sp+384
+            ccEvMsgData m;
             m.emode = 256;
             m.name = 0;
             m.str = gateWordListMsg[gateList[ml->select]];
@@ -15468,9 +15474,9 @@ void ccMenuCtrl::GtListMenu()
     case 3:
         if ( menuStatus == 0 )
         {
-            EVENTAREA_INFO *info;            // s1
-            WORDPARAM *wp;                   // s0
-            char str[177];                   // sp+192
+            EVENTAREA_INFO *info;
+            WORDPARAM *wp;
+            char str[177];
 
             info = ccGetEventAreaInfo( gateList[ml->index] );
             temp[0] = worldman->GetWordParamID( info->wordA );
@@ -15772,8 +15778,8 @@ void ccMenuCtrl::GtRecordMenu()
     case 3:
         if ( menuStatus == 0 )
         {
-            WORDPARAM *wp;                   // s0
-            char str[177];                   // sp+192
+            WORDPARAM *wp;
+            char str[177];
 
             y = 0;
             for ( i = 0; i < 20; i++ )
