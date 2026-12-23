@@ -739,28 +739,576 @@ float ccPlayer::PadLeverPower( float p )
 ccPlayer::AnimCtrl
 ================
 */
-#ifdef NON_MATCHING // 005993c0 AnimCtrl__8ccPlayerFv
+#ifdef NON_MATCHING // 005993c0 AnimCtrl__8ccPlayerFv MATCH-PENDING: R17, a goto places the no-motion block after the skill case; no structured spelling found
 void ccPlayer::AnimCtrl()
 {
-    float t;                                 // sp+96
-    int endTime;                             // a0
-    int startTime;                           // s0
-    int waitTime;                            // v1
-    // float t;                                 // sp+96 (listed again: an inner block's local of the same name)
-    int exitTime;                            // v0
-    // int endTime;                             // a0 (listed again: an inner block's local of the same name)
-    // int startTime;                           // v0 (listed again: an inner block's local of the same name)
-    // int waitTime;                            // v1 (listed again: an inner block's local of the same name)
-    int FI_TIME;                             // v0
-    int FI_WAIT;                             // v0
-    // float t;                                 // $f20 (listed again: an inner block's local of the same name)
-    // int FI_TIME;                             // v0 (listed again: an inner block's local of the same name)
-    // float t;                                 // $f21 (listed again: an inner block's local of the same name)
-    int FO_TIME;                             // v0
-    // float t;                                 // $f21 (listed again: an inner block's local of the same name)
     int st;                                  // v0
     int mt;                                  // v1
-    // TODO
+
+    SetTargetDist();
+    if ( skillID == 1 && targetChar && ccCheckTarget( targetChar ) )
+    {
+        if ( condition.confusion == 0 && condition.charm == 0 && !( targetChar->base->type & 0xe0 ) )
+        {
+            ccSkillRequest( this, 0, 0 );
+        }
+        if ( condition.charm != 0 && !( targetChar->base->type & 0x700000f ) )
+        {
+            ccSkillRequest( this, 0, 0 );
+        }
+        if ( condition.confusion != 0 && !( targetChar->base->type & 0x70000ef ) )
+        {
+            ccSkillRequest( this, 0, 0 );
+        }
+    }
+    if ( pauseSW )
+    {
+        switch ( actNum )
+        {
+        case 5:
+        case 6:
+            if ( !game->area )
+            {
+                SetActNum( 2 );
+            }
+            else
+            {
+                SetActNum( 0 );
+            }
+            restraintSW = 0;
+            attack = 0;
+            stopFlag = 1;
+            moveFlag = 0;
+            runFlag = 0;
+            trajectorySW = 0;
+            break;
+        }
+    }
+    if ( skillStatus & 1 )
+    {
+        if ( skillID != 180 && ( !targetChar || ccCheckTarget( targetChar ) == 0 ) )
+        {
+            ccSkillRequest( this, 0, 0 );
+            attack = 0;
+        }
+        else
+        {
+            switch ( skillID )
+            {
+            case 1:
+                if ( actNum < 7 )
+                {
+                    skillStatus ^= 1;
+                    skillStatus |= 2;
+                    if ( attack == 1 )
+                    {
+                        SetActNum( 16 );
+                        attack = 2;
+                    }
+                    else
+                    {
+                        SetActNum( 15 );
+                        attack = 1;
+                    }
+                    atkAnmCnt = 0;
+                    anmFlag = 0;
+                    restraintSW = 1;
+                    trajectorySW = 1;
+                    moveFlag = 0;
+                    stopFlag = 1;
+                    runFlag = 0;
+                    SetTargetDirc();
+                    SetArmsEffectColor( skillID );
+                    ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, 1 ), targetChar );
+                }
+                break;
+            default:
+                mt = ccGetSkillParam( skillID )->type;
+                if ( mt & 0x100 )
+                {
+                    SetActNum( 17 );
+                }
+                else if ( mt & 0x200 )
+                {
+                    SetActNum( 18 );
+                }
+                else if ( mt & 0x400 )
+                {
+                    SetActNum( 19 );
+                }
+                else if ( mt & 0x800 )
+                {
+                    SetActNum( 20 );
+                }
+                else if ( mt & 0x1000 )
+                {
+                    SetActNum( 21 );
+                }
+                else
+                {
+                    goto noMotion;
+                }
+                skillStatus ^= 1;
+                skillStatus |= 2;
+                SetActNumOld( -1 );
+                atkAnmCnt = 0;
+                anmFlag = 0;
+                restraintSW = 1;
+                trajectorySW = 1;
+                moveFlag = 0;
+                stopFlag = 1;
+                runFlag = 0;
+                SetTargetDirc();
+                effSkillStart( this, skillID, ( skillStatus & 8 ) ? 1 : 0, 0 );
+                SetArmsEffectColor( skillID );
+                StartArmsEffect( skillID );
+                if ( !ai->manualSW && condition.charm == 0 && condition.confusion == 0 )
+                {
+                    st = ccSkillCheckType( skillID );
+                    if ( st == 0 || st == 1 )
+                    {
+                        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, skillID ), targetChar );
+                    }
+                }
+                break;
+            noMotion:
+                if ( actNumOld != 24 )
+                {
+                    SetActNum( 24 );
+                    anmFlag = 0;
+                    restraintSW = 1;
+                    trajectorySW = 0;
+                }
+                break;
+            }
+        }
+    }
+    else if ( skillStatus & 2 )
+    {
+        switch ( skillID )
+        {
+        case 1:
+            if ( condition.sleep == 0 && condition.paralysis == 0 )
+            {
+                if ( attack < 3 )
+                {
+                    if ( actNum == 0 || ( ( actNum == 15 || actNum == 16 ) && anmFlag ) )
+                    {
+                        ccSkillRequest( this, 0, 0 );
+                        actOneTwoCnt = 30;
+                    }
+                }
+                else if ( attack == 3 )
+                {
+                    if ( condition.dead )
+                    {
+                        ccSkillRequest( this, 0, 0 );
+                        attack = 0;
+                    }
+                    else if ( actNum < 5 && atkAnmCnt >= 50 )
+                    {
+                        attack = 4;
+                    }
+                }
+                else if ( attack == 4 )
+                {
+                    if ( actNum < 7 )
+                    {
+                        if ( !ai->InArmsRange( DistanceToTarget( targetChar ) ) )
+                        {
+                            ccSkillRequest( this, 0, 0 );
+                            attack = 0;
+                        }
+                        else
+                        {
+                            SetActNum( 15 );
+                            atkAnmCnt = 0;
+                            anmFlag = 0;
+                            restraintSW = 1;
+                            trajectorySW = 1;
+                            attack = 2;
+                            SetTargetDirc();
+                            ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, 1 ), targetChar );
+                        }
+                    }
+                }
+            }
+            break;
+        }
+    }
+    else if ( skillStatus == 0 )
+    {
+        switch ( skillID )
+        {
+        case 1:
+            skillID = 0;
+            restraintSW = 0;
+            trajectorySW = 0;
+            break;
+        }
+    }
+    if ( ( skillStatus & 2 ) && skillID == 1 )
+    {
+        atkAnmCnt++;
+    }
+    if ( checkCameraType() != 1 && !ai->manualSW && condition.hold == 0 && condition.sleep == 0 && condition.paralysis == 0 && condition.dead == 0 && actNum < 4 && game->inBattle != 1 )
+    {
+        if ( ++reactCnt > 450 )
+        {
+            reactCnt = rand() % 60;
+            switch ( actNum )
+            {
+            case 0:
+                SetActNum( 1 );
+                break;
+            case 2:
+                SetActNum( 3 );
+                break;
+            }
+        }
+    }
+    else
+    {
+        reactCnt = 0;
+    }
+    if ( anmFlag )
+    {
+        switch ( actNum )
+        {
+        case 19:
+        case 20:
+        case 21:
+            SettleMotion();
+            armsEffectSW = 0;
+            EndSkillMotion();
+            break;
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+            SettleMotion();
+            EndSkillMotion();
+            break;
+        case 24:
+            SetActNum( 23 );
+            break;
+        default:
+            SetActNum( 0 );
+            restraintSW = 0;
+            break;
+        case 12:
+            SetActNum( 14 );
+            restraintSW = 1;
+            moveFlag = 0;
+            trajectorySW = 0;
+            break;
+        case 13:
+            SetActNum( 2 );
+            SetActNumOld( 2 );
+            restraintSW = 0;
+            if ( !ai->manualSW )
+            {
+                ccEntryCmnd( this );
+            }
+            if ( condition.dead == 0 )
+            {
+                bodyHit.HitEnable();
+            }
+            break;
+        case 1:
+            SetActNum( 2 );
+            restraintSW = 0;
+            break;
+        case 3:
+            SetActNum( 4 );
+            restraintSW = 0;
+            break;
+        case 0:
+        case 2:
+        case 5:
+        case 9:
+        case 10:
+        case 11:
+            break;
+        }
+    }
+    if ( condition.dead == 3 || condition.dead == 4 )
+    {
+        switch ( actNum )
+        {
+        case 10:
+        {
+            int FO_TIME = 50;
+            float t;
+
+            if ( cnt < FO_TIME )
+            {
+                t = (float)( FO_TIME - cnt ) / (float)FO_TIME;
+                cnt++;
+            }
+            else if ( cnt >= FO_TIME )
+            {
+                anmFlag = 0;
+                SetActNum( 2 );
+                SetActNumOld( -1 );
+                restraintSW = 1;
+                moveFlag = 0;
+                trajectorySW = 0;
+                t = 0.0f;
+                condition.dead = 4;
+                cnt = 0;
+                if ( checkPartyAnnihilation() )
+                {
+                    dispSW = 0;
+                }
+            }
+            cloak = t;
+            break;
+        }
+        case 0:
+        case 2:
+        case 5:
+        case 6:
+            if ( condition.dead == 4 && ghostFlag == 0 )
+            {
+                int FI_TIME = 30;
+                float t;
+
+                if ( cnt < FI_TIME )
+                {
+                    t = 0.5f * ( (float)cnt / (float)FI_TIME );
+                    cnt++;
+                }
+                else if ( cnt >= FI_TIME )
+                {
+                    t = 0.5f;
+                    restraintSW = 0;
+                    cnt = 0;
+                    ghostFlag = 1;
+                    ClearArmsEffect();
+                }
+                cloak = t;
+            }
+            else
+            {
+                cloak = 0.5f;
+            }
+            break;
+        }
+    }
+    if ( condition.dead == 5 )
+    {
+        int FI_WAIT = 18;
+        int FI_TIME = 60;
+        float t;
+
+        if ( cnt < FI_WAIT )
+        {
+            t = 0.0f;
+            cnt++;
+        }
+        else if ( cnt < FI_WAIT + FI_TIME )
+        {
+            t = (float)cnt / (float)( FI_WAIT + FI_TIME );
+            cnt++;
+        }
+        else if ( cnt >= FI_WAIT + FI_TIME )
+        {
+            t = 1.0f;
+            restraintSW = 0;
+            cnt = 0;
+            ghostFlag = 0;
+            condition.dead = 0;
+            ClearArmsEffect();
+        }
+        cloak = t;
+    }
+    if ( stopFlag == 1 && moveFlag == 1 )
+    {
+        stopFlag = 0;
+        // the original asks for the run and then always for the walk
+        if ( restraintSW )
+        {
+            SetActNum( 5 );
+        }
+        SetActNum( 6 );
+    }
+    else if ( stopFlag == 0 && !moveFlag )
+    {
+        stopFlag = 1;
+        runFlag = 0;
+        if ( actNum == 6 || actNum == 5 )
+        {
+            if ( !game->area || ( ai && ai->manualSW ) || condition.dead == 4 )
+            {
+                SetActNum( 2 );
+            }
+            else
+            {
+                SetActNum( 0 );
+            }
+        }
+    }
+    if ( !stopFlag && moveFlag == 1 )
+    {
+        if ( runFlag == 1 && actNum == 6 )
+        {
+            SetActNum( 5 );
+        }
+        else if ( runFlag == 0 && actNum == 5 )
+        {
+            SetActNum( 6 );
+        }
+    }
+    if ( moveFlag )
+    {
+        walkRunCnt++;
+    }
+    else
+    {
+        walkRunCnt = 0;
+    }
+    if ( ai && ai->manualSW && actNum == 0 )
+    {
+        SetActNum( 1 );
+    }
+    if ( actNumOld != actNum )
+    {
+        anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( playerAnimTbl[actNum] ), 0 );
+    }
+    if ( actNum == 5 )
+    {
+        anm->frameSpd = 256.0f * ( 1.375f * speedRate * condition.speedValue );
+    }
+    else if ( actNum == 6 )
+    {
+        anm->frameSpd = 256.0f * ( 1.1f * speedRate * condition.speedValue );
+    }
+    else
+    {
+        anm->frameSpd = 256;
+    }
+    anmFlag = anm->AnimateForward();
+    switch ( actNum )
+    {
+    case 12:
+    {
+        int waitTime = 1;
+        int startTime = 21;
+        int endTime = 41;
+        int exitTime = 140;
+        float t = 0.0f;
+
+        if ( actCnt == waitTime )
+        {
+            effTransfer( this );
+            bodyHit.HitDisable();
+        }
+        else if ( actCnt > exitTime )
+        {
+            anmFlag = 1;
+        }
+        else if ( actCnt > startTime )
+        {
+            t = (float)( endTime - actCnt ) / (float)( endTime - startTime );
+            if ( t < 0.0f )
+            {
+                t = 0.0f;
+            }
+        }
+        if ( actCnt <= startTime )
+        {
+            cloak = 1.0f;
+        }
+        else
+        {
+            cloak = t;
+        }
+        break;
+    }
+    case 13:
+    {
+        int waitTime;
+        int startTime;
+        int endTime;
+        float t = 0.0f;
+
+        if ( worldman->warpFlag )
+        {
+            waitTime = 0;
+            startTime = 20;
+            endTime = 40;
+        }
+        else
+        {
+            waitTime = 30;
+            startTime = 50;
+            endTime = 70;
+        }
+        if ( actCnt == waitTime )
+        {
+            if ( worldman->warpFlag )
+            {
+                effWarpTransfer( this );
+            }
+            else
+            {
+                effTransfer( this );
+            }
+        }
+        else if ( actCnt > endTime )
+        {
+            anmFlag = 1;
+            if ( ghostFlag )
+            {
+                t = 0.5f;
+            }
+            else
+            {
+                t = 1.0f;
+            }
+        }
+        else if ( actCnt > startTime )
+        {
+            t = (float)( actCnt - startTime ) / (float)( endTime - startTime );
+            if ( !( t <= 1.0f ) )
+            {
+                t = 1.0f;
+            }
+            if ( ghostFlag )
+            {
+                t *= 0.5f;
+            }
+        }
+        if ( actCnt < startTime )
+        {
+            cloak = 0.0f;
+        }
+        else
+        {
+            cloak = t;
+        }
+        break;
+    }
+    }
+    SetActNumOld( actNum );
+    anm->NoteProcess();
+    if ( transferLag > 0 )
+    {
+        transferLag--;
+    }
+    else
+    {
+        actCnt++;
+    }
+    if ( actOneTwoCnt > 0 )
+    {
+        if ( --actOneTwoCnt <= 0 )
+        {
+            actOneTwoCnt = 0;
+            attack = 0;
+        }
+    }
 }
 #endif
 

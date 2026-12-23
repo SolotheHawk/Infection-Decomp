@@ -49,6 +49,24 @@ public:
     // forms the source's address before the member it copies into)
     void SetPos( float *p ) { sceVu0CopyVector( pos, p ); }
     void SetDirc( float *p ) { sceVu0CopyVector( dirc, p ); }
+    // invented names, after ccFellow's (AnimCtrl expands both at the end of a
+    // skill's motion): back to the walk or the stand, then free the player
+    void SettleMotion()
+    {
+        if ( moveFlag )
+        {
+            SetActNum( 5 );
+        }
+        if ( stopFlag )
+        {
+            SetActNum( 0 );
+        }
+    }
+    void EndSkillMotion()
+    {
+        restraintSW = 0;
+        trajectorySW = 0;
+    }
     // invented name: plays reaction motion act, which holds the player still
     // (Influence; retail narrows the number it passes)
     void SetDamageMotion( short act )
