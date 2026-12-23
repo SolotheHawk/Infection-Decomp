@@ -31,7 +31,17 @@
 // invented name: a map cell's place on the mini map, whose two halves of 40 cells each start at their own offset
 static inline int MapCellPos( int *ofs, int n )
 {
-    return n >= 40 ? ofs[1] + ( n - 40 ) * 4 : ofs[0] + n * 4;
+    int pos;
+
+    if ( n >= 40 )
+    {
+        pos = ofs[1] + ( n - 40 ) * 4;
+    }
+    else
+    {
+        pos = ofs[0] + n * 4;
+    }
+    return pos;
 }
 
 /*
@@ -123,7 +133,6 @@ void WORLD::DrawSubObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
 WORLD::DrawLakeOnMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a2510 DrawLakeOnMiniMap__5WORLDFiiPiPi OPEN: 16 of 204 words, register: event-area offsets and the other branch take other registers
 void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
 {
     float pos[4];
@@ -152,7 +161,7 @@ void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
         y = fobj2[water]->wp[1] / 300.0f;
         for ( i = 0; i < 9; i++ )
         {
-            minimap->SetPosInt( ( circleX = x + ( subx - 80 ) ) - 9 + posofs[i * 2], ( circleY = y + suby ) - 9 + posofs[i * 2 + 1] );
+            SetLakeMarkPos( x + ( subx - 80 ), y + suby, &posofs[i * 2] );
             minimap->SetCenter( 0.0f, 0.0f );
             minimap->MakePacket( 0, 1 );
         }
@@ -166,14 +175,12 @@ void WORLD::DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos )
         minimap->MakePacket( 0, 1 );
     }
 }
-#endif
 
 /*
 ================
 WORLD::DrawCircleOnMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a2840 DrawCircleOnMiniMap__5WORLDFiiPiPi OPEN: 64 of 261 words, register: the parameters and x, y, temp take other saved registers; one loop-label nop
 void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
 {
     int i;
@@ -204,7 +211,8 @@ void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
     {
         if ( worldman->fieldMapMode == 1 )
         {
-            x = 160 - temp->entParam.x * 2;
+            x = temp->entParam.x * 2;
+            x = 160 - x;
             y = temp->entParam.y * 2;
             for ( i = 0; i < 9; i++ )
             {
@@ -221,15 +229,17 @@ void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
                 else
                 {
                     temp->alpha = 128;
-                    minimap->SetAlpha( temp->alpha );
+                minimap->SetAlpha( 128 );
                 }
                 minimap->MakePacket( 0, 1 );
             }
         }
         else
         {
-            circleX = MapCellPos( xpos, 79 - temp->entParam.x );
-            circleY = MapCellPos( ypos, temp->entParam.y );
+            circleX = 79 - temp->entParam.x;
+            circleY = temp->entParam.y;
+            circleX = MapCellPos( xpos, circleX );
+            circleY = MapCellPos( ypos, circleY );
             minimap->SetPosInt( circleX - subx - 8, circleY - suby - 8 );
             minimap->SetCenter( 0.0f, 0.0f );
             if ( temp->destFlag )
@@ -243,13 +253,12 @@ void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
             else
             {
                 temp->alpha = 128;
-                minimap->SetAlpha( temp->alpha );
+                minimap->SetAlpha( 128 );
             }
             minimap->MakePacket( 0, 1 );
         }
     }
 }
-#endif
 
 /*
 ================

@@ -77,6 +77,8 @@ public:
     void DrawEffect();
     void DrawHeightOnMiniMap( int subx, int suby, int *xpos, int *ypos, float rate );
     void DrawLakeOnMiniMap( int subx, int suby, int *xpos, int *ypos );
+    // invented name: puts the 18 by 18 lake mark's centre on (x, y), moved by one of its nine event-area offsets
+    void SetLakeMarkPos( int x, int y, int *ofs ) { minimap->SetPosInt( x - 9 + ofs[0], y - 9 + ofs[1] ); }
     void SetRainEffect();
     void DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos );
 
