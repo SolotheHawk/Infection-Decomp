@@ -141,7 +141,7 @@ source/party.cpp	-O2,p -inline auto	probe (CheckMemberID, DelMember: out-of-line
 source/personal.cpp	-O2,p -inline auto,level=3	-O2,p: loop-exit nops; -inline auto: retail expands ChatMessage and MessageIndex into the message functions after their out-of-line copies; level=3: ResurrectSPC expands SysMsgFromMeToMe with ccAISysMsgSendP, the free-slot search and the time read inside it (level=2 leaves the last two out of line)
 source/pgbreed.cpp	-O2,p	data and switch bodies: -O2,p matches as many functions as -O2 and 300 fewer differing words; -inline settings change nothing
 source/pgrider.cpp	-O2	delay 0/17
-source/player.cpp	-O2	delay 0/33
+source/player.cpp	-O2,p -inline auto	-O2,p keeps 15 first bodies exact (plain -O2 626 words, -O2,p 527 with -inline auto); auto: retail expands CollisionTest into MapLoopAdjustPos
 source/roottown.cpp	-O2,p	probe (~ROOTTOWN: the loop-exit nops need -O2,p)
 source/roottown.h	-O2	default
 source/rtownnpc.cpp	-O2	delay 0/15
