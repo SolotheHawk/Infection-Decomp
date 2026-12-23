@@ -17215,12 +17215,6 @@ void ccMenuCtrl::ItemDrawMenu()
     }
 }
 
-// invented name: the deposit's list, GetItemList's counterpart
-static inline ccItemList *ccGetPlItemList( ccSaveData *save )
-{
-    return save->plItemList;
-}
-
 /*
 ================
 ccMenuCtrl::ItemDrawMenuDisp
@@ -17243,9 +17237,10 @@ void ccMenuCtrl::ItemDrawMenuDisp()
     font->SetType( 1 );
     SetFontColor( font, 7 );
     font->SetAlpha( alpha );
+    ccItemList *il;
     {
         int ins = 0;
-        ccItemList *il = saveData->GetItemList( 0 );
+        il = saveData->GetItemList( 0 );
 
         for ( int i = 0; i < 40; i++ )
         {
@@ -17262,7 +17257,7 @@ void ccMenuCtrl::ItemDrawMenuDisp()
     }
     {
         int in = 0;
-        ccItemList *il = ccGetPlItemList( saveData );
+        il = saveData->plItemList;
 
         for ( int i = 0; i < 99; i++ )
         {
