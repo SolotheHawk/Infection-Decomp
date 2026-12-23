@@ -579,13 +579,6 @@ static void ccThMenuDeleteInstant( void *m )
     }
 }
 
-// invented name: the size a sprite is drawn at
-static inline void ccSetSpriteDrawSize( ccSprite *s, float w, float h )
-{
-    s->sx = w;
-    s->sy = h;
-}
-
 // invented name: the chat window takes a sprite's texture (retail loads the
 // sprite before the chat window)
 static inline void ccSetChatWindowTex( ccSprite *m )
@@ -742,7 +735,7 @@ ccMenuCtrl::ccMenuCtrl()
     menuBg->SetLayer( menuLayer );
     menuBg->SetSource( 0, 0, 1 );
     menuBg->SetSrcSize( 64, 64 );
-    ccSetSpriteDrawSize( menuBg, 128.0f, 224.0f );
+    menuBg->SetDrawSize( 128.0f, 224.0f );
     menuProtect = new ccSprite;
     menuProtect->SetPrim( 16, 0 );
     menuProtect->SetTex( "xwin_vir", "TEX_xwin_vir", 1 );
@@ -1316,26 +1309,26 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     hsx = x + 74.0f;
     menuWindowPr->SetSource( 68, 128, 2 );
     menuWindowPr->SetSrcSize( 8, 16 );
-    ccSetSpriteDrawSize( menuWindowPr, 8.0f, 25.0f );
+    menuWindowPr->SetDrawSize( 8.0f, 25.0f );
     menuWindowPr->ctrl |= 0x20;
     menuWindowPr->SetPos( hsx, y + 24.0f + 6.0f );
     menuWindowPr->MakePacket( 1, 1 );
     menuWindowPr->SetPos( hsx + 10.0f, y + 52.0f + 6.0f );
     menuWindowPr->MakePacket( 1, 1 );
     menuWindowPr->ctrl &= ~0x20;
-    ccSetSpriteDrawSize( menuWindowPr, 80.0f, 25.0f );
+    menuWindowPr->SetDrawSize( 80.0f, 25.0f );
     menuWindowPr->SetPos( hsx + 8.0f, y + 24.0f + 6.0f );
     menuWindowPr->MakePacket( 0, 1 );
-    ccSetSpriteDrawSize( menuWindowPr, 60.0f, 25.0f );
+    menuWindowPr->SetDrawSize( 60.0f, 25.0f );
     menuWindowPr->SetPos( hsx + 10.0f + 8.0f, y + 52.0f + 6.0f );
     menuWindowPr->MakePacket( 0, 1 );
-    ccSetSpriteDrawSize( menuWindowPr, 8.0f, 25.0f );
+    menuWindowPr->SetDrawSize( 8.0f, 25.0f );
     menuWindowPr->SetPos( hsx + 8.0f + 80.0f, y + 24.0f + 6.0f );
     menuWindowPr->MakePacket( 1, 1 );
     menuWindowPr->SetPos( hsx + 10.0f + 8.0f + 60.0f, y + 52.0f + 6.0f );
     menuWindowPr->MakePacket( 1, 1 );
     menuWindowPr->SetSource( 0, 128, 1 );
-    ccSetSpriteDrawSize( menuWindowPr, 84.0f, 16.0f );
+    menuWindowPr->SetDrawSize( 84.0f, 16.0f );
     menuWindowPr->SetSrcSize( 84, 16 );
     hsx = 6.0f + hsx;
     menuWindowPr->SetPos( hsx, y + 24.0f );
@@ -1345,27 +1338,27 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     menuWindowPr->SetSource( 84, 128, 1 );
     menuWindowPr->SetSrcSize( 8, 8 );
     n0 = hp * 56 / mhp;
-    ccSetSpriteDrawSize( menuWindowPr, n0, 8.0f );
+    menuWindowPr->SetDrawSize( n0, 8.0f );
     menuWindowPr->SetPos( hsx + 84.0f - 56.0f - 2.0f, y + 24.0f + 4.0f );
     SetSpriteRGB( menuWindowPr, fcol2 + 0x80508030 );
     menuWindowPr->SetAlpha( a );
     menuWindowPr->MakePacket( 0, 1 );
     if ( n0 < 56 )
     {
-        ccSetSpriteDrawSize( menuWindowPr, 56 - n0, 8.0f );
+        menuWindowPr->SetDrawSize( 56 - n0, 8.0f );
         SetSpriteColor( menuWindowPr, 18 );
         menuWindowPr->SetAlpha( a );
         menuWindowPr->MakePacket( 0, 1 );
     }
     n0 = sp * 56 / msp;
-    ccSetSpriteDrawSize( menuWindowPr, n0, 8.0f );
+    menuWindowPr->SetDrawSize( n0, 8.0f );
     menuWindowPr->SetPos( hsx + 84.0f - 56.0f - 2.0f, y + 52.0f + 4.0f );
     SetSpriteRGB( menuWindowPr, fcol2 + 0x80805030 );
     menuWindowPr->SetAlpha( a );
     menuWindowPr->MakePacket( 0, 1 );
     if ( n0 < 56 )
     {
-        ccSetSpriteDrawSize( menuWindowPr, 56 - n0, 8.0f );
+        menuWindowPr->SetDrawSize( 56 - n0, 8.0f );
         SetSpriteColor( menuWindowPr, 18 );
         menuWindowPr->SetAlpha( a );
         menuWindowPr->MakePacket( 0, 1 );
@@ -1413,7 +1406,7 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     menuFace[cnum]->SetAlpha( a );
     menuFace[cnum]->SetPos( x, y );
     menuFace[cnum]->SetSrcSize( 96, 96 );
-    ccSetSpriteDrawSize( menuFace[cnum], 96.0f, 96.0f );
+    menuFace[cnum]->SetDrawSize( 96.0f, 96.0f );
     menuFace[cnum]->MakePacket( 0, 1 );
 }
 #endif
