@@ -328,15 +328,14 @@ FOOT::FOOT( int level, MAP_INFO (*RealMap)[80][80] )
 FOOT::FOOT
 ================
 */
-#ifdef NON_MATCHING // 005b6ce0 __ct__4FOOTFiiiiiUcPA80_A80_8MAP_INFO OPEN: 222 of 406 words, register/schedule: retail keeps i in s0, door in s1, roomsize in s2 and the map pointer in s3, ours differ; two extra nops in the exit switches
 FOOT::FOOT( int level, int n, int xpos, int ypos, int s, unsigned char d, MAP_INFO (*RealMap)[80][80] )
 {
-    const float blocksize = 750.0f;
     int i;
+    int j;
     int door;
     int roomsize;
     int exit;
-    int j;
+    float blocksize = 750.0f;
 
     x = xpos;
     y = ypos;
@@ -369,85 +368,82 @@ FOOT::FOOT( int level, int n, int xpos, int ypos, int s, unsigned char d, MAP_IN
     }
     pos[0] = blocksize * ( x + roomsize / 2 );
     pos[1] = blocksize * ( y + roomsize / 2 );
-    while ( 1 )
+retry:
+    exitNum = fieldrand( 4000 ) / 1000;
+    if ( !exitNum )
     {
-        exitNum = fieldrand( 4000 ) / 1000;
-        if ( !exitNum )
+        exitNum = 1;
+    }
+    for ( i = 0; i < 4; i++ )
+    {
+        exitSize[i] = 128;
+    }
+    i = exitNum;
+    while ( i != 0 )
+    {
+        switch ( fieldrand( 400 ) / 4 )
         {
-            exitNum = 1;
-        }
-        for ( i = 0; i < 4; i++ )
-        {
-            exitSize[i] = 128;
-        }
-        i = exitNum;
-        while ( i != 0 )
-        {
-            switch ( fieldrand( 400 ) / 4 )
+        case 0:
+            if ( !( direc & 1 ) )
             {
-            case 0:
-                if ( !( direc & 1 ) )
-                {
-                    direc |= 1;
-                    exit = ChooseRoomSize();
-                    exitSize[0] = exit;
-                    i--;
-                }
-                break;
-            case 1:
-                if ( !( direc & 2 ) )
-                {
-                    direc |= 2;
-                    exit = ChooseRoomSize();
-                    exitSize[1] = exit;
-                    i--;
-                }
-                break;
-            case 2:
-                if ( !( direc & 4 ) )
-                {
-                    direc |= 4;
-                    exit = ChooseRoomSize();
-                    exitSize[2] = exit;
-                    i--;
-                }
-                break;
-            case 3:
-                if ( !( direc & 8 ) )
-                {
-                    direc |= 8;
-                    exit = ChooseRoomSize();
-                    exitSize[3] = exit;
-                    i--;
-                }
-                break;
+                direc |= 1;
+                exit = ChooseRoomSize();
+                exitSize[0] = exit;
+                i--;
             }
+            break;
+        case 1:
+            if ( !( direc & 2 ) )
+            {
+                direc |= 2;
+                exit = ChooseRoomSize();
+                exitSize[1] = exit;
+                i--;
+            }
+            break;
+        case 2:
+            if ( !( direc & 4 ) )
+            {
+                direc |= 4;
+                exit = ChooseRoomSize();
+                exitSize[2] = exit;
+                i--;
+            }
+            break;
+        case 3:
+            if ( !( direc & 8 ) )
+            {
+                direc |= 8;
+                exit = ChooseRoomSize();
+                exitSize[3] = exit;
+                i--;
+            }
+            break;
         }
-        if ( direc & d )
+    }
+    if ( direc & d )
+    {
+        switch ( d )
         {
-            switch ( d )
-            {
-            case 1:
-                exitSize[0] = 128;
-                break;
-            case 2:
-                exitSize[1] = 128;
-                break;
-            case 4:
-                exitSize[2] = 128;
-                break;
-            case 8:
-                exitSize[3] = 128;
-                break;
-            }
-            direc -= d;
-            exitNum--;
-            if ( exitNum == 0 )
-            {
-                continue;
-            }
+        case 1:
+            exitSize[0] = 128;
+            break;
+        case 2:
+            exitSize[1] = 128;
+            break;
+        case 4:
+            exitSize[2] = 128;
+            break;
+        case 8:
+            exitSize[3] = 128;
+            break;
         }
-        break;
+        direc -= d;
+        exitNum--;
+        if ( exitNum == 0 )
+        {
+            goto retry;
+        }
     }
     if ( level == worldman->dungeonLevelNum - 1 )
     {
@@ -480,7 +476,6 @@ FOOT::FOOT( int level, int n, int xpos, int ypos, int s, unsigned char d, MAP_IN
         RealMap[level][x + roomsize - 1][y + door + 1].d = 8;
     }
 }
-#endif
 
 /*
 ================
@@ -2660,7 +2655,6 @@ void DUNGEON::EntryBreakObject()
 DUNGEON::MakeFloor
 ================
 */
-#ifdef NON_MATCHING // 005c0110 MakeFloor__7DUNGEONFv OPEN: 28 of 1123 words, register/schedule, size differs: registers of the volumeNum/server test, and a nop retail has after the new FOOT store
 void DUNGEON::MakeFloor()
 {
     int i;
@@ -2670,8 +2664,6 @@ void DUNGEON::MakeFloor()
     int result;
     int d;
     int flag = 1;
-    FOOT *foot[15];
-    int cnt;
 
     if ( isEventArea )
     {
@@ -2753,89 +2745,35 @@ void DUNGEON::MakeFloor()
                 break;
             }
         }
+        return;
     }
-    else
-    {
-        unsigned char direc[4] = { 1, 2, 4, 8 };
-        unsigned char rDirec[4] = { 2, 1, 8, 4 };
 
-    retry:
-        for ( i = 0; i < 80; i++ )
+    unsigned char direc[4] = { 1, 2, 4, 8 };
+    unsigned char rDirec[4] = { 2, 1, 8, 4 };
+    FOOT *foot[15];
+    int cnt;
+
+retry:
+    for ( i = 0; i < 80; i++ )
+    {
+        for ( j = 0; j < 80; j++ )
         {
-            for ( j = 0; j < 80; j++ )
-            {
-                realmap[level][i][j].d = 0;
-                realmap[level][i][j].next = 15;
-                realmap[level][i][j].here = 15;
-            }
+            realmap[level][i][j].d = 0;
+            realmap[level][i][j].next = 15;
+            realmap[level][i][j].here = 15;
         }
-        for ( i = 0; i < 15; i++ )
-        {
-            foot[i] = 0;
-        }
-        foot[roomNum] = new FOOT( level, realmap );
-        ccASSERT( foot[roomNum] );
-        cnt = 0;
-        while ( 1 )
-        {
-            cnt++;
-            if ( floorRoomNum * 2 < cnt )
-            {
-                for ( i = 0; i < 15; i++ )
-                {
-                    if ( foot[i] )
-                    {
-                        delete foot[i];
-                    }
-                }
-                roomNum = 0;
-                goto retry;
-            }
-            for ( i = 0; i < roomNum + 1; i++ )
-            {
-                if ( foot[i]->live == 1 )
-                {
-                    for ( j = 0; j < 4; j++ )
-                    {
-                        if ( foot[i]->exitSize[j] != 128 )
-                        {
-                            if ( !foot[i]->Move( level, j, realmap, 0, i ) )
-                            {
-                                foot[i]->exitSize[j] = 128;
-                                foot[i]->direc -= direc[j];
-                            }
-                        }
-                    }
-                    for ( j = 0; j < 4; j++ )
-                    {
-                        if ( foot[i]->exitSize[j] != 128 )
-                        {
-                            if ( foot[i]->Move( level, j, realmap, 1, i ) == 1 )
-                            {
-                                foot[i]->live = 0;
-                                roomNum++;
-                                foot[roomNum] = new FOOT( level, roomNum, foot[i]->nextX[j], foot[i]->nextY[j],
-                                    foot[i]->exitSize[j], rDirec[j], realmap );
-                                if ( roomNum == floorRoomNum - 1 )
-                                {
-                                    goto made;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    made:
-        cnt = 0;
-        for ( i = 0; i < floorRoomNum; i++ )
-        {
-            if ( foot[i]->exitNum == 1 )
-            {
-                cnt++;
-            }
-        }
-        if ( cnt < 2 )
+    }
+    for ( i = 0; i < 15; i++ )
+    {
+        foot[i] = 0;
+    }
+    foot[roomNum] = new FOOT( level, realmap );
+    ccASSERT( foot[roomNum] );
+    cnt = 0;
+    while ( 1 )
+    {
+        cnt++;
+        if ( floorRoomNum * 2 < cnt )
         {
             for ( i = 0; i < 15; i++ )
             {
@@ -2847,178 +2785,54 @@ void DUNGEON::MakeFloor()
             roomNum = 0;
             goto retry;
         }
-        UpRoom[level] = 0;
-        if ( level != worldman->dungeonLevelNum - 1 )
+        for ( i = 0; i < roomNum + 1; i++ )
         {
-            while ( flag )
+            if ( foot[i]->live == 1 )
             {
-                for ( i = 0; i < floorRoomNum; i++ )
+                for ( j = 0; j < 4; j++ )
                 {
-                    d = foot[i]->CheckDirection( level, realmap );
-                    if ( d == 1 || d == 2 || d == 4 || d == 8 )
+                    if ( foot[i]->exitSize[j] != 128 )
                     {
-                        if ( fieldrand( 100 ) > 90 )
+                        result = foot[i]->Move( level, j, realmap, 0, i );
+                        if ( !result )
                         {
-                            if ( UpRoom[level] != i )
-                            {
-                                DownRoom[level] = i;
-                                flag = 0;
-                            }
+                            foot[i]->exitSize[j] = 128;
+                            foot[i]->direc -= direc[j];
+                        }
+                    }
+                }
+                for ( j = 0; j < 4; j++ )
+                {
+                    if ( foot[i]->exitSize[j] != 128 )
+                    {
+                        result = foot[i]->Move( level, j, realmap, 1, i );
+                        if ( result == 1 )
+                        {
+                            foot[i]->live = 0;
+                            roomNum++;
+                            foot[roomNum] = new FOOT( level, roomNum, foot[i]->nextX[j], foot[i]->nextY[j],
+                                foot[i]->exitSize[j], rDirec[j], realmap );
+                        }
+                        if ( roomNum == floorRoomNum - 1 )
+                        {
+                            goto made;
                         }
                     }
                 }
             }
         }
-        for ( i = 0; i < floorRoomNum; i++ )
+    }
+made:
+    cnt = 0;
+    for ( i = 0; i < floorRoomNum; i++ )
+    {
+        if ( foot[i]->exitNum == 1 )
         {
-            if ( !foot[i]->size )
-            {
-                switch ( type )
-                {
-                case 0:
-                    MakeRoom( i, foot[i], sroom_infoA, 23 );
-                    break;
-                case 4:
-                    MakeRoom( i, foot[i], sroom_infoE0, 23 );
-                    break;
-                case 1:
-                    MakeRoom( i, foot[i], sroom_infoB, 23 );
-                    break;
-                case 5:
-                    MakeRoom( i, foot[i], sroom_infoE1, 23 );
-                    break;
-                case 2:
-                    MakeRoom( i, foot[i], sroom_infoC, 23 );
-                    break;
-                case 6:
-                    MakeRoom( i, foot[i], sroom_infoE2, 23 );
-                    break;
-                case 3:
-                    MakeRoom( i, foot[i], sroom_info4, 23 );
-                    break;
-                case 7:
-                    MakeRoom( i, foot[i], sroom_infoE4, 23 );
-                    break;
-                case 8:
-                    MakeRoom( i, foot[i], sroom_infoX, 23 );
-                    break;
-                case 9:
-                    MakeRoom( i, foot[i], sroom_infoX, 23 );
-                    break;
-                }
-            }
-            if ( foot[i]->size == 1 )
-            {
-                switch ( type )
-                {
-                case 0:
-                    MakeRoom( i, foot[i], mroom_infoA, 23 );
-                    break;
-                case 4:
-                    MakeRoom( i, foot[i], mroom_infoE0, 23 );
-                    break;
-                case 1:
-                    MakeRoom( i, foot[i], mroom_infoB, 23 );
-                    break;
-                case 5:
-                    MakeRoom( i, foot[i], mroom_infoE1, 23 );
-                    break;
-                case 2:
-                    MakeRoom( i, foot[i], mroom_infoC, 23 );
-                    break;
-                case 6:
-                    MakeRoom( i, foot[i], mroom_infoE2, 23 );
-                    break;
-                case 3:
-                    MakeRoom( i, foot[i], mroom_info4, 23 );
-                    break;
-                case 7:
-                    MakeRoom( i, foot[i], mroom_infoE4, 23 );
-                    break;
-                case 8:
-                    MakeRoom( i, foot[i], mroom_infoX, 23 );
-                    break;
-                case 9:
-                    MakeRoom( i, foot[i], mroom_infoX, 23 );
-                    break;
-                }
-            }
-            if ( foot[i]->size == 2 )
-            {
-                if ( volumeNum == 1 && ( game->server == 0 || game->server == 1 ) )
-                {
-                    switch ( type )
-                    {
-                    case 0:
-                        MakeRoom( i, foot[i], lroom_infoA, 23 );
-                        break;
-                    case 4:
-                        MakeRoom( i, foot[i], lroom_infoE0, 23 );
-                        break;
-                    case 1:
-                        MakeRoom( i, foot[i], lroom_infoB, 23 );
-                        break;
-                    case 5:
-                        MakeRoom( i, foot[i], lroom_infoE1, 23 );
-                        break;
-                    case 2:
-                        MakeRoom( i, foot[i], lroom_infoC, 23 );
-                        break;
-                    case 6:
-                        MakeRoom( i, foot[i], lroom_infoE2, 23 );
-                        break;
-                    case 3:
-                        MakeRoom( i, foot[i], lroom_info4, 23 );
-                        break;
-                    case 7:
-                        MakeRoom( i, foot[i], lroom_infoE4, 23 );
-                        break;
-                    case 8:
-                        MakeRoom( i, foot[i], lroom_infoX, 23 );
-                        break;
-                    case 9:
-                        MakeRoom( i, foot[i], lroom_infoX, 23 );
-                        break;
-                    }
-                }
-                else
-                {
-                    switch ( type )
-                    {
-                    case 0:
-                        MakeRoom( i, foot[i], lroom_infoA_2, 23 );
-                        break;
-                    case 4:
-                        MakeRoom( i, foot[i], lroom_infoE0, 23 );
-                        break;
-                    case 1:
-                        MakeRoom( i, foot[i], lroom_infoB_2, 23 );
-                        break;
-                    case 5:
-                        MakeRoom( i, foot[i], lroom_infoE1, 23 );
-                        break;
-                    case 2:
-                        MakeRoom( i, foot[i], lroom_infoC_2, 23 );
-                        break;
-                    case 6:
-                        MakeRoom( i, foot[i], lroom_infoE2, 23 );
-                        break;
-                    case 3:
-                        MakeRoom( i, foot[i], lroom_info4_2, 23 );
-                        break;
-                    case 7:
-                        MakeRoom( i, foot[i], lroom_infoE4, 23 );
-                        break;
-                    case 8:
-                        MakeRoom( i, foot[i], lroom_infoX, 23 );
-                        break;
-                    case 9:
-                        MakeRoom( i, foot[i], lroom_infoX, 23 );
-                        break;
-                    }
-                }
-            }
+            cnt++;
         }
+    }
+    if ( cnt < 2 )
+    {
         for ( i = 0; i < 15; i++ )
         {
             if ( foot[i] )
@@ -3026,9 +2840,189 @@ void DUNGEON::MakeFloor()
                 delete foot[i];
             }
         }
+        roomNum = 0;
+        goto retry;
+    }
+    UpRoom[level] = 0;
+    if ( level != worldman->dungeonLevelNum - 1 )
+    {
+        while ( flag )
+        {
+            for ( i = 0; i < floorRoomNum; i++ )
+            {
+                d = foot[i]->CheckDirection( level, realmap );
+                if ( d == 1 || d == 2 || d == 4 || d == 8 )
+                {
+                    if ( fieldrand( 100 ) > 90 )
+                    {
+                        if ( UpRoom[level] != i )
+                        {
+                            DownRoom[level] = i;
+                            flag = 0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for ( i = 0; i < floorRoomNum; i++ )
+    {
+        if ( !foot[i]->size )
+        {
+            switch ( type )
+            {
+            case 0:
+                MakeRoom( i, foot[i], sroom_infoA, 23 );
+                break;
+            case 4:
+                MakeRoom( i, foot[i], sroom_infoE0, 23 );
+                break;
+            case 1:
+                MakeRoom( i, foot[i], sroom_infoB, 23 );
+                break;
+            case 5:
+                MakeRoom( i, foot[i], sroom_infoE1, 23 );
+                break;
+            case 2:
+                MakeRoom( i, foot[i], sroom_infoC, 23 );
+                break;
+            case 6:
+                MakeRoom( i, foot[i], sroom_infoE2, 23 );
+                break;
+            case 3:
+                MakeRoom( i, foot[i], sroom_info4, 23 );
+                break;
+            case 7:
+                MakeRoom( i, foot[i], sroom_infoE4, 23 );
+                break;
+            case 8:
+                MakeRoom( i, foot[i], sroom_infoX, 23 );
+                break;
+            case 9:
+                MakeRoom( i, foot[i], sroom_infoX, 23 );
+                break;
+            }
+        }
+        if ( foot[i]->size == 1 )
+        {
+            switch ( type )
+            {
+            case 0:
+                MakeRoom( i, foot[i], mroom_infoA, 23 );
+                break;
+            case 4:
+                MakeRoom( i, foot[i], mroom_infoE0, 23 );
+                break;
+            case 1:
+                MakeRoom( i, foot[i], mroom_infoB, 23 );
+                break;
+            case 5:
+                MakeRoom( i, foot[i], mroom_infoE1, 23 );
+                break;
+            case 2:
+                MakeRoom( i, foot[i], mroom_infoC, 23 );
+                break;
+            case 6:
+                MakeRoom( i, foot[i], mroom_infoE2, 23 );
+                break;
+            case 3:
+                MakeRoom( i, foot[i], mroom_info4, 23 );
+                break;
+            case 7:
+                MakeRoom( i, foot[i], mroom_infoE4, 23 );
+                break;
+            case 8:
+                MakeRoom( i, foot[i], mroom_infoX, 23 );
+                break;
+            case 9:
+                MakeRoom( i, foot[i], mroom_infoX, 23 );
+                break;
+            }
+        }
+        if ( foot[i]->size == 2 )
+        {
+            if ( volumeNum == 1 && ( game->GetServer() == 0 || game->GetServer() == 1 ) )
+            {
+                switch ( type )
+                {
+                case 0:
+                    MakeRoom( i, foot[i], lroom_infoA, 23 );
+                    break;
+                case 4:
+                    MakeRoom( i, foot[i], lroom_infoE0, 23 );
+                    break;
+                case 1:
+                    MakeRoom( i, foot[i], lroom_infoB, 23 );
+                    break;
+                case 5:
+                    MakeRoom( i, foot[i], lroom_infoE1, 23 );
+                    break;
+                case 2:
+                    MakeRoom( i, foot[i], lroom_infoC, 23 );
+                    break;
+                case 6:
+                    MakeRoom( i, foot[i], lroom_infoE2, 23 );
+                    break;
+                case 3:
+                    MakeRoom( i, foot[i], lroom_info4, 23 );
+                    break;
+                case 7:
+                    MakeRoom( i, foot[i], lroom_infoE4, 23 );
+                    break;
+                case 8:
+                    MakeRoom( i, foot[i], lroom_infoX, 23 );
+                    break;
+                case 9:
+                    MakeRoom( i, foot[i], lroom_infoX, 23 );
+                    break;
+                }
+            }
+            else
+            {
+                switch ( type )
+                {
+                case 0:
+                    MakeRoom( i, foot[i], lroom_infoA_2, 23 );
+                    break;
+                case 4:
+                    MakeRoom( i, foot[i], lroom_infoE0, 23 );
+                    break;
+                case 1:
+                    MakeRoom( i, foot[i], lroom_infoB_2, 23 );
+                    break;
+                case 5:
+                    MakeRoom( i, foot[i], lroom_infoE1, 23 );
+                    break;
+                case 2:
+                    MakeRoom( i, foot[i], lroom_infoC_2, 23 );
+                    break;
+                case 6:
+                    MakeRoom( i, foot[i], lroom_infoE2, 23 );
+                    break;
+                case 3:
+                    MakeRoom( i, foot[i], lroom_info4_2, 23 );
+                    break;
+                case 7:
+                    MakeRoom( i, foot[i], lroom_infoE4, 23 );
+                    break;
+                case 8:
+                    MakeRoom( i, foot[i], lroom_infoX, 23 );
+                    break;
+                case 9:
+                    MakeRoom( i, foot[i], lroom_infoX, 23 );
+                    break;
+                }
+            }
+        }
+    }
+    for ( i = 0; i < 15; i++ )
+    {
+        if ( foot[i] )
+        {
+            delete foot[i];
+        }
     }
 }
-#endif
 
 /*
 ================
