@@ -3747,19 +3747,19 @@ void DUNGEON::SetAnmObject( int lvl, int idx )
 DUNGEON::SetWater
 ================
 */
-#ifdef NON_MATCHING // 005c3f30 SetWater__7DUNGEONFii OPEN: 74 of 354 words, register/schedule: retail loads the first subst's coordinate into a1 where ours uses v0 (two places), and ours has a nop after the SNOW constructor
 void DUNGEON::SetWater( int lvl, int idx )
 {
     int i;
     float p[4];
     ccSubstSearchResult result( 64 );
+    ccCoord *coord;
     float mat[4][4];
+    ccObj *obj;
     char *waterAnmName[10] = { "ANM_sd1af0_a", "ANM_sd2af0_a", "ANM_sd3af0_a", "ANM_sd5af0_a", "ANM_sd1af0_a",
         "ANM_sd2af0_a", "ANM_sd3af0_a", "ANM_sd5af0_a", "ANM_sd4af0_a", "ANM_sd4af0_a" };
     char *waterObjName[10] = { "OBJ_f_8s40_", "OBJ_f_8s40_", "OBJ_f_8s40_", "OBJ_f_8s40_", "OBJ_f_8s40_",
         "OBJ_f_8s40_", "OBJ_f_8s40_", "OBJ_f_8s40_", "OBJ_f_8s40_", "OBJ_f_8s40_" };
     float firePos[4];
-    ccObj *obj;
 
     for ( i = 0; i < 3; i++ )
     {
@@ -3773,7 +3773,8 @@ void DUNGEON::SetWater( int lvl, int idx )
     p[2] = 0.0f;
     if ( result.num )
     {
-        sceVu0CopyMatrix( mat, ( (ccCoord *)result.tbl[0].adrs )->matrix );
+        coord = (ccCoord *)result.tbl[0].adrs;
+        sceVu0CopyMatrix( mat, coord->matrix );
         sceVu0TransMatrix( mat, mat, p );
         water[0] = new ccAnm;
         water[0]->SetAnm( (ccAnmChunk *)ccs->GetChunk( waterAnmName[type] ), 0 );
@@ -3802,7 +3803,9 @@ void DUNGEON::SetWater( int lvl, int idx )
     room[lvl][idx]->GetSubstAdrs( "OBJ_o_magma*", &result );
     for ( i = 0; i < result.num; i++ )
     {
-        sceVu0CopyMatrix( mat, ( (ccCoord *)result.tbl[i].adrs )->matrix );
+        coord = (ccCoord *)result.tbl[i].adrs;
+        // the original's slip: the coordinate itself, not its matrix
+        sceVu0CopyMatrix( mat, (float ( * )[4])coord );
         sceVu0CopyVector( firePos, mat[3] );
         firePos[2] = -100.0f;
         fire[i] = new SNOW( ccs, firePos );
@@ -3816,7 +3819,6 @@ void DUNGEON::SetWater( int lvl, int idx )
         }
     }
 }
-#endif
 
 /*
 ================
