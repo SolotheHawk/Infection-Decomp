@@ -31,6 +31,11 @@ public:
     void CameraPosCalc();
     void CollisionTest();
     int ControlMove();
+    void CheckNote( class ccAnmNote *note ); // invented name: inline, see pgrider.cpp
+    // invented names: take over the rider's position and heading (the
+    // constructor loads the rider before it forms either address)
+    void SetStartPos( ccChar *c ) { sceVu0CopyVector( pos, c->pos ); }
+    void SetStartDirc( ccChar *c ) { sceVu0CopyVector( dirc, c->dirc ); }
 
     unsigned char pauseSW : 1;                   // 0xe0
     unsigned char inactiveSW : 1;                // 0xe0

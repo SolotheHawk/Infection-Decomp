@@ -1,0 +1,4 @@
+# source/pgrider.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+DrawPG__11ccPuccigusoFv	3
+ccPuccigusoExit__Fv	1,2,3
