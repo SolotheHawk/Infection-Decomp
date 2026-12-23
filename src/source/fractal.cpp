@@ -226,7 +226,7 @@ void FIREFLY::Init( ccStream *c, char *name, char *name2, int l )
 FIREFLY::Init
 ================
 */
-#ifdef NON_MATCHING // 005b2900 Init__7FIREFLYFP8ccStreami
+#ifdef NON_MATCHING // 005b2900 Init__7FIREFLYFP8ccStreami OPEN: 130 of 485 words, register/schedule: the saved registers of this, i, the temporary and l are rotated
 void FIREFLY::Init( ccStream *c, int l )
 {
     float tp = 1.0f;
@@ -302,7 +302,7 @@ void FIREFLY::Init( ccStream *c, int l )
 FIREFLY::Move
 ================
 */
-#ifdef NON_MATCHING // 005b30a0 Move__7FIREFLYFv
+#ifdef NON_MATCHING // 005b30a0 Move__7FIREFLYFv OPEN: 24 of 621 words, register/schedule: float registers in the random step of vec, and a2 where ours loads a0 (the helpers' register record closes part of it)
 void FIREFLY::Move()
 {
     float lp[4];
@@ -446,7 +446,6 @@ void FIREFLY::Move()
 FIREFLY::Draw
 ================
 */
-#ifdef NON_MATCHING // 005b3a60 Draw__7FIREFLYFv
 void FIREFLY::Draw()
 {
     int i;
@@ -489,7 +488,6 @@ void FIREFLY::Draw()
         }
     }
 }
-#endif
 
 /*
 ================
@@ -832,7 +830,6 @@ void FIREFLY2::Init( ccStream *c, char *name, float *p, float *d )
 FIREFLY2::Init
 ================
 */
-#ifdef NON_MATCHING // 005b4f00 Init__8FIREFLY2FP8ccStreamPcPfPfi
 void FIREFLY2::Init( ccStream *c, char *name, float *p, float *d, int l )
 {
     ofs[0] = ofs[1] = ofs[2] = 0.0f;
@@ -848,7 +845,6 @@ void FIREFLY2::Init( ccStream *c, char *name, float *p, float *d, int l )
     eff[0]->scaleY = 1.2f;
     strcpy( effname, name );
 }
-#endif
 
 /*
 ================
@@ -867,7 +863,7 @@ void FIREFLY2::SetDirc( float *v )
 FIREFLY2::Move
 ================
 */
-#ifdef NON_MATCHING // 005b5050 Move__8FIREFLY2Fv
+#ifdef NON_MATCHING // 005b5050 Move__8FIREFLY2Fv OPEN: 39 of 919 words, register/schedule: float register allocation only
 void FIREFLY2::Move()
 {
     float lp[4];
