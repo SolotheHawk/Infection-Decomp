@@ -47,6 +47,8 @@
 // pad bits (invented names, after the SCE pad's)
 #define PAD_L1      0x0004
 #define PAD_R1      0x0008
+#define PAD_TRIANGLE 0x0010
+#define PAD_SQUARE  0x0080
 #define PAD_UP      0x1000
 #define PAD_RIGHT   0x2000
 #define PAD_DOWN    0x4000
@@ -5442,27 +5444,436 @@ void ccMenuCtrl::StreamMenu()
 ccMenuCtrl::StatusMenu
 ================
 */
-#ifdef NON_MATCHING // 00535620 StatusMenu__10ccMenuCtrlFv
 void ccMenuCtrl::StatusMenu()
 {
-    ccMsgData m;                             // sp+96
-    ccCondition *con;                        // v0
-    int i;                                   // a0
-    ccSkillParam *spm;                       // v0
-    // int i;                                   // a3 (listed again: an inner block's local of the same name)
-    int cfn;                                 // a2
-    short *sl;                               // v0
-    char *str;                               // s1
-    // int i;                                   // a2 (listed again: an inner block's local of the same name)
-    int pn;                                  // v0
-    // int i;                                   // a2 (listed again: an inner block's local of the same name)
-    int y;                                   // v1
-    ccChar *cmnd;                            // v0
-    int cf;                                  // s3
-    ccMenuList *ml;                          // s2
-    // TODO
+    ccMenuList *ml;
+    int cf;
+    int y;
+    int pn;
+    char *str;
+    short *sl;
+    int cfn;
+    ccSkillParam *spm;
+    int i;
+    ccCondition *con;
+    ccMsgData m;
+    ccChar *cmnd;
+    ml = &menuList[menu];
+    cf = 0;
+    cmnd = 0;
+    y = 0;
+    for ( int i = 0; i < 3; i++ )
+    {
+        cmnd = ccPartyManager.memberChar[i];
+        if ( cmnd )
+        {
+            if ( y == ml->page )
+            {
+                break;
+            }
+            y++;
+        }
+    }
+    if ( !cmnd || y != ml->page )
+    {
+        ml->page = 0;
+        cmnd = plw.pw;
+    }
+    switch ( proccess )
+    {
+    case 0:
+        exceptionDisp = 1;
+        cf = 1;
+        proccess++;
+    case 1:
+        pn = ccPartyManager.num;
+        if ( pn > 1 )
+        {
+            if ( ccSys->pad[0].repeat & PAD_L1 )
+            {
+                ml->page--;
+                cf++;
+                ccSeOn( 17 );
+            }
+            else if ( ccSys->pad[0].repeat & PAD_R1 )
+            {
+                ml->page++;
+                cf++;
+                ccSeOn( 17 );
+            }
+            if ( ml->page < 0 )
+            {
+                ml->page = pn - 1;
+            }
+            else if ( ml->page >= pn )
+            {
+                ml->page = 0;
+            }
+            y = 0;
+            for ( int i = 0; i < 3; i++ )
+            {
+                cmnd = ccPartyManager.memberChar[i];
+                if ( cmnd )
+                {
+                    if ( y == ml->page )
+                    {
+                        break;
+                    }
+                    y++;
+                }
+            }
+        }
+        if ( ml->sx == 0 && ml->sy < 5 )
+        {
+            if ( ccSys->pad[0].repeat & PAD_RIGHT )
+            {
+                ccSeOn( 17 );
+                ml->sx++;
+                if ( ml->sy < 3 )
+                {
+                    ml->sy = 8;
+                }
+                else
+                {
+                    ml->sy += 6;
+                }
+                cf++;
+            }
+            else if ( ccSys->pad[0].repeat & PAD_UP )
+            {
+                ml->sy--;
+                if ( ml->sy < 0 )
+                {
+                    ml->sy = 0;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                    cf++;
+                }
+            }
+            else if ( ccSys->pad[0].repeat & PAD_DOWN )
+            {
+                ccSeOn( 17 );
+                ml->sy++;
+                if ( ml->sy > 4 )
+                {
+                    ml->sy = 11;
+                }
+                cf++;
+            }
+        }
+        else if ( ml->sx > 0 && ml->sy < 8 )
+        {
+            if ( ccSys->pad[0].repeat & PAD_RIGHT )
+            {
+                ml->sx++;
+                if ( ml->sx > 2 )
+                {
+                    ml->sx = 2;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                    cf++;
+                }
+            }
+            else if ( ccSys->pad[0].repeat & PAD_LEFT )
+            {
+                ml->sx--;
+                ccSeOn( 17 );
+                if ( ml->sx <= 0 )
+                {
+                    ml->sx = 0;
+                    ml->sy = 0;
+                }
+                cf++;
+            }
+            else if ( ccSys->pad[0].repeat & PAD_UP )
+            {
+                ml->sy--;
+                if ( ml->sy < 0 )
+                {
+                    ml->sy = 0;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                    cf++;
+                }
+            }
+            else if ( ccSys->pad[0].repeat & PAD_DOWN )
+            {
+                ccSeOn( 17 );
+                ml->sy++;
+                cf++;
+            }
+        }
+        else if ( ml->sx > 0 && ml->sy < 11 )
+        {
+            if ( ccSys->pad[0].repeat & PAD_RIGHT )
+            {
+                ml->sx++;
+                if ( ml->sx > 2 )
+                {
+                    ml->sx = 2;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                    cf++;
+                }
+            }
+            else if ( ccSys->pad[0].repeat & PAD_LEFT )
+            {
+                ccSeOn( 17 );
+                ml->sx--;
+                if ( ml->sx <= 0 )
+                {
+                    ml->sx = 0;
+                    ml->sy -= 6;
+                }
+                cf++;
+            }
+            else if ( ccSys->pad[0].repeat & PAD_UP )
+            {
+                ccSeOn( 17 );
+                ml->sy--;
+                cf++;
+            }
+            else if ( ccSys->pad[0].repeat & PAD_DOWN )
+            {
+                ccSeOn( 17 );
+                ml->sy++;
+                if ( ml->sy > 10 )
+                {
+                    ml->sx++;
+                    ml->sy = 11;
+                }
+                cf++;
+            }
+        }
+        else if ( ml->sy >= 11 )
+        {
+            if ( ccSys->pad[0].repeat & PAD_RIGHT )
+            {
+                ml->sx++;
+                if ( ml->sx > 3 )
+                {
+                    ml->sx = 3;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                    cf++;
+                }
+            }
+            else if ( ccSys->pad[0].repeat & PAD_LEFT )
+            {
+                ml->sx--;
+                if ( ml->sx < 0 )
+                {
+                    ml->sx = 0;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                    cf++;
+                }
+            }
+            else if ( ccSys->pad[0].repeat & PAD_UP )
+            {
+                ccSeOn( 17 );
+                ml->sy--;
+                if ( ml->sy < 11 )
+                {
+                    if ( ml->sx < 2 )
+                    {
+                        ml->sx = 0;
+                        ml->sy = 4;
+                    }
+                    else
+                    {
+                        ml->sx--;
+                        ml->sy = 10;
+                    }
+                }
+                cf++;
+            }
+            else if ( ccSys->pad[0].repeat & PAD_DOWN )
+            {
+                ml->sy++;
+                if ( ml->sy > 14 )
+                {
+                    ml->sy = 14;
+                }
+                else
+                {
+                    ccSeOn( 17 );
+                    cf++;
+                }
+            }
+        }
+        if ( ccPushCancel() )
+        {
+            ccMsg->Close();
+            ReturnMenu();
+        }
+        if ( ccSys->pad[0].push & PAD_TRIANGLE )
+        {
+            if ( ml->sx == 0 && ml->sy < 5 )
+            {
+                ccSeOn( 18 );
+                switch ( ml->sy )
+                {
+                case 0:
+                    switch ( ( (ccSpcParam *)cmnd->personality )->job )
+                    {
+                    case 0:
+                        itemNum = 0;
+                        break;
+                    case 1:
+                        itemNum = 0x10000;
+                        break;
+                    case 2:
+                        itemNum = 0x20000;
+                        break;
+                    case 3:
+                        itemNum = 0x30000;
+                        break;
+                    case 4:
+                        itemNum = 0x40000;
+                        break;
+                    case 5:
+                        itemNum = 0x50000;
+                        break;
+                    }
+                    itemNum |= ( (ccSpcParam *)cmnd->personality )->equipment.weapon;
+                    break;
+                case 1:
+                    itemNum = ( (ccSpcParam *)cmnd->personality )->equipment.head |
+                              0x60000;
+                    break;
+                case 2:
+                    itemNum = ( (ccSpcParam *)cmnd->personality )->equipment.body |
+                              0x70000;
+                    break;
+                case 3:
+                    itemNum = ( (ccSpcParam *)cmnd->personality )->equipment.arm |
+                              0x80000;
+                    break;
+                case 4:
+                    itemNum = ( (ccSpcParam *)cmnd->personality )->equipment.leg |
+                              0x90000;
+                    break;
+                }
+                ccMsg->Close();
+                ChangeMenu( 64 );
+                break;
+            }
+        }
+        else if ( ccSys->pad[0].push & PAD_SQUARE )
+        {
+            ccSeOn( 18 );
+            temp[0] = ml->page;
+            ccMsg->Close();
+            ChangeMenu( 31 );
+            break;
+        }
+        if ( cf )
+        {
+            str = statusMenuHelp[ml->sx][ml->sy];
+            if ( ml->sx > 0 && ml->sy < 11 )
+            {
+                if ( ml->sy < 8 )
+                {
+                    sl = ccGetSkillTable( saveData, cmnd->base->id );
+                    cf = -1;
+                    cfn = 0;
+                    for ( int i = 0; i < 20; i++ )
+                    {
+                        if ( sl[i] >= 0 )
+                        {
+                            if ( cfn == ( ml->sx - 1 ) * 8 + ml->sy )
+                            {
+                                cf = sl[i];
+                                break;
+                            }
+                            cfn++;
+                        }
+                    }
+                    if ( cf >= 0 )
+                    {
+                        spm = ccGetSkillParam( cf );
+                        str = spm->str;
+                    }
+                }
+                else if ( ml->sy < 11 )
+                {
+                    y = ml->sy - 8 + ( ml->sx - 1 ) * 3;
+                    i = 0;
+                    con = &cmnd->condition;
+                    if ( con->drainHP )
+                    {
+                        if ( y == i )
+                        {
+                            str = statusBeffStr[0];
+                        }
+                        i++;
+                    }
+                    if ( con->drainSP )
+                    {
+                        if ( y == i )
+                        {
+                            str = statusBeffStr[1];
+                        }
+                        i++;
+                    }
+                    if ( con->critical )
+                    {
+                        if ( y == i )
+                        {
+                            str = statusBeffStr[2];
+                        }
+                        i++;
+                    }
+                    if ( con->dying )
+                    {
+                        if ( y == i )
+                        {
+                            str = statusBeffStr[3];
+                        }
+                        i++;
+                    }
+                    if ( con->invincible )
+                    {
+                        if ( y == i )
+                        {
+                            str = statusBeffStr[4];
+                        }
+                    }
+                }
+            }
+            m.emode = 0x100;
+            m.str[0] = 0;
+            if ( ml->sx > 0 && ml->sy < 11 )
+            {
+                m.str[1] = ccKanjiStrSeparate( str, 0 );
+                m.str[2] = ccKanjiStrSeparate( str, 1 );
+                m.str[3] = ccKanjiStrSeparate( str, 2 );
+            }
+            else
+            {
+                m.str[1] = ccKanjiStrSeparate( str, 0 );
+                m.str[2] = ccKanjiStrSeparate( str, 1 );
+                m.str[3] = 0;
+            }
+            ccMsg->Change( &m, 0, -1, -1 );
+            ccSetMessagePos( ccMsg, 39.0f, 334.0f );
+        }
+        break;
+    }
 }
-#endif
 
 // invented name: the most skill points a character has
 static inline short ccGetMaxSP( ccChar *c )
