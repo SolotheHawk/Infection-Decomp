@@ -191,6 +191,7 @@ public:
     // invented names (defined in dungeon.cpp)
     void SetLamp( ccStream *stream, ccCoord *coord, char *name,
         float x, float y, float z, unsigned int col );
+    void SetOmni( float *wpos, unsigned int col );
     void SetFlame2( ccStream *stream, ccCoord *coord, char *name,
         float x, float y, float z );
     // invented name (defined in dungeon.cpp)

@@ -1972,7 +1972,6 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
 DUNGEON::MakeRealMap
 ================
 */
-#ifdef NON_MATCHING // 005be020 MakeRealMap__7DUNGEONFv MATCH-PENDING: R17, byte-exact only with k = roomdata[i].dirc, which nothing reads; retail does load that byte into the inner index's register (t2) and records k without a register of its own, as this gives, but what read k isn't known
 void DUNGEON::MakeRealMap()
 {
     int i;
@@ -2009,6 +2008,8 @@ void DUNGEON::MakeRealMap()
                 realmap[level][j + roomdata[i].x][k + roomdata[i].y].here = roomdata[i].index;
             }
         }
+        // NOTE: a dead store. Retail loads the byte into the inner index's register here and records k
+        // without one; the tests below read the byte again
         k = roomdata[i].dirc;
         if ( roomdata[i].dirc & 1 )
         {
@@ -2040,7 +2041,6 @@ void DUNGEON::MakeRealMap()
         }
     }
 }
-#endif
 
 // invented name: an edit data's item word (the attribute above, the three-digit number below) as the four
 // characters ccGetItemEditCode reads
@@ -3868,6 +3868,23 @@ static inline void SetFarDownStart( ccOmniLight *light, float start )
 
 /*
 ================
+ROOMLIGHT::SetOmni
+
+invented name: the light of a lamp
+================
+*/
+inline void ROOMLIGHT::SetOmni( float *wpos, unsigned int col )
+{
+    light = new ccOmniLight;
+    light->SetColor( col, 1.0f );
+    SetFarDownStart( light, 100.0f );
+    light->SetFarDownEnd( 250.0f );
+    light->SetTransMatrix( wpos );
+    ccAddLight( light );
+}
+
+/*
+================
 ROOMLIGHT::SetLamp
 
 invented name: puts a flame and its omni light at an offset from a room's
@@ -3891,12 +3908,7 @@ inline void ROOMLIGHT::SetLamp( ccStream *stream, ccCoord *coord,
     sceVu0AddVector( effPos, effPos, wpos );
     patNum = fieldrand( eff->patNum );
     use = 1;
-    light = new ccOmniLight;
-    light->SetColor( col, 1.0f );
-    SetFarDownStart( light, 100.0f );
-    light->SetFarDownEnd( 250.0f );
-    light->SetTransMatrix( wpos );
-    ccAddLight( light );
+    SetOmni( wpos, col );
 }
 
 /*
@@ -3928,7 +3940,6 @@ inline void ROOMLIGHT::SetFlame2( ccStream *stream, ccCoord *coord,
 DUNGEON::SetLight
 ================
 */
-#ifdef NON_MATCHING // 005c4560 SetLight__7DUNGEONFii OPEN: 2432 of 2629 words, size differs: retail works out i*8 once above the switch on the dungeon type; ours does it in each case, so later rows are shifted
 void DUNGEON::SetLight( int lvl, int idx )
 {
     int i = 0;
@@ -3954,7 +3965,8 @@ void DUNGEON::SetLight( int lvl, int idx )
         {
             return;
         }
-        // read by nothing: retail works out i * 8 here, above the switch, and records coord
+        // NOTE: a dead store. Retail works out i * 8 here, above the switch, and records coord without a
+        // register; each lamp then reads the table again
         coord = (ccCoord *)result.tbl[i].adrs;
         switch ( type )
         {
@@ -4095,7 +4107,6 @@ void DUNGEON::SetLight( int lvl, int idx )
         }
     }
 }
-#endif
 
 // invented name: gives a model the dungeon's replacement color tables (the field areas 8 and 9 only)
 inline void DUNGEON::ChangeDungeonClut( ccClump *clump )
