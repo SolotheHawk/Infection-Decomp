@@ -4817,7 +4817,6 @@ static inline void ccSetThreadDeleteI( ccTscb *tscb, void ( *f )( void * ),
 ccThMenu
 ================
 */
-#ifdef NON_MATCHING // 005280d0 ccThMenu__FPv OPEN: 4 of 463 words, register/schedule: the finished menu number sits in v1 where retail uses a1
 void ccThMenu( void *data )
 {
     int n;
@@ -4850,7 +4849,8 @@ void ccThMenu( void *data )
                 ccMenu->OpenMenu( n );
             }
         }
-        ccMenu->ChangeStatus( ccMenu->GetMenu() );
+        n = ccMenu->GetMenu();
+        ccMenu->ChangeStatus( n );
         switch ( ccMenu->GetMenu() )
         {
         case -1:
@@ -5119,7 +5119,6 @@ void ccThMenu( void *data )
         ccMenu->Disp();
     }
 }
-#endif
 
 /*
 ================
