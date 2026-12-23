@@ -2692,22 +2692,144 @@ static void dogAction2( ccChar *p )
 dogActionAdult
 ================
 */
-#ifdef NON_MATCHING // 0050f9d0 dogActionAdult__FP6ccChar
 static void dogActionAdult( ccChar *p )
 {
-    int randMsg9[4];                         // sp+192
-    int randMsg8[4];                         // sp+176
-    int randMsg7[4];                         // sp+160
-    int randMsg6[4];                         // sp+144
-    int randMsg5[4];                         // sp+128
-    int randMsg4[4];                         // sp+112
-    int randMsg3[4];                         // sp+96
-    int randMsg2[4];                         // sp+80
-    int randMsg0[4];                         // sp+64
-    ccPGuso *inu;                            // s0
-    // TODO
+    ccPGuso *inu;
+
+    inu = (ccPGuso *)p;
+    switch ( inu->affectType )
+    {
+    case 15:
+        if ( inu->actNum != 8 )
+        {
+            inu->actNum = 2;
+            inu->actProcess = 0;
+            switch ( inu->localID )
+            {
+            case 0:
+            {
+                int randMsg0[4] = { 7, 9, 10, 12 };
+
+                inu->msgNum = randMsg0[ccRand() & 3];
+                break;
+            }
+
+            case 1:
+            {
+                int randMsg2[4] = { 7, 8, 9, 10 };
+
+                inu->msgNum = randMsg2[ccRand() & 3];
+                break;
+            }
+
+            case 2:
+            {
+                int randMsg3[4] = { 7, 8, 10, 12 };
+
+                inu->msgNum = randMsg3[ccRand() & 3];
+                break;
+            }
+
+            case 3:
+            {
+                int randMsg4[4] = { 7, 8, 9, 10 };
+
+                inu->msgNum = randMsg4[ccRand() & 3];
+                break;
+            }
+
+            case 4:
+            {
+                int randMsg5[4] = { 7, 8, 9, 10 };
+
+                inu->msgNum = randMsg5[ccRand() & 3];
+                break;
+            }
+
+            case 5:
+            {
+                int randMsg6[4] = { 7, 8, 9, 10 };
+
+                inu->msgNum = randMsg6[ccRand() & 3];
+                break;
+            }
+
+            case 6:
+            {
+                int randMsg7[4] = { 7, 8, 9, 10 };
+
+                inu->msgNum = randMsg7[ccRand() & 3];
+                break;
+            }
+
+            case 7:
+            {
+                int randMsg8[4] = { 7, 8, 9, 10 };
+
+                inu->msgNum = randMsg8[ccRand() & 3];
+                break;
+            }
+
+            case 8:
+            {
+                int randMsg9[4] = { 7, 8, 10, 14 };
+
+                inu->msgNum = randMsg9[ccRand() & 3];
+                break;
+            }
+
+            default:
+                inu->msgNum = 7;
+                break;
+            }
+        }
+        break;
+
+    case 14:
+        if ( inu->actNum != 8 )
+        {
+            inu->actNum = 0;
+            inu->actProcess = 0;
+            inu->selFood = 0;
+            inu->msgNum = 7;
+        }
+        break;
+
+    case 0:
+        if ( inu->actNum != 8 )
+        {
+            inu->actNum = 3;
+            inu->actProcess = 0;
+        }
+        break;
+
+    case 11:
+        if ( !inu->camFlag )
+        {
+            sceVu0CopyVector( inu->camPos, camPosDef[inu->discNum] );
+            sceVu0CopyVector( inu->camView, camViewDef[inu->discNum] );
+            changeCamera( 3 );
+            cameraSetPos( inu->camPos, camID );
+            cameraSetView( inu->camView, camID );
+            inu->camFlag = 1;
+            inu->actNum = 4;
+            sceVu0CopyVector( inu->pos, inuPos[inu->discNum] );
+            sceVu0CopyVector( inu->bodyHit.pos, inu->pos );
+            SetCharPos( plw.pw, playerPos[inu->discNum] );
+            FaceEachOther( inu );
+        }
+        else
+        {
+            changeCamera( 1 );
+            inu->camFlag = 0;
+            if ( inu->evonum == 7 && inu->grow.level == 4 )
+            {
+                inu->deleteCmnd( 1 );
+            }
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
