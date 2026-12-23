@@ -11,6 +11,7 @@
 #include "source/entctrl.h"
 #include "source/evmng.h"
 #include "source/gamectrl.h"
+#include "source/skill.h"
 
 class ccAnmNote;
 struct ccEntry;
@@ -67,6 +68,8 @@ public:
     void setInterval();
     // invented name: the hit mark for a blow from ch (retail loads ch before this)
     void DispHitMark( ccChar *ch ) { ccHitMarkDisp( this, ch ); }
+    // invented name: the skill's blow on tg (retail loads tg before this)
+    void SkillDamage( ccChar *tg ) { ccSkillDamage( this, tg, skillParam, 0 ); }
     // invented name: whether the target can still be acted on (a skill
     // of id 180 also takes a dead one)
     unsigned char isValidTarget( ccChar *ltg )

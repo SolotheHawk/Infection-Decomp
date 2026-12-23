@@ -11,7 +11,11 @@
 #include "source/sndlib.h"
 #include "source/player.h"
 #include "source/skill.h"
+#include "source/effect.h"
 #include "source/effect2.h"
+#include "system/system.h"
+#include <math.h>
+#include "sdk/libvu0.h"
 #include "source/spc.h"
 #include "system/libccs.h"
 #include "system/libccs2.h"
@@ -688,12 +692,11 @@ void ccEnemy::animEnemy()
 ccEnemy::noteEnemy
 ================
 */
-#ifdef NON_MATCHING // 00434880 noteEnemy__7ccEnemyFv
 void ccEnemy::noteEnemy()
 {
-    // TODO
+    ccEnemyNoteChar = this;
+    anm->NoteProcess();
 }
-#endif
 
 /*
 ================
@@ -740,56 +743,94 @@ void ccEnemy::interruptThink()
 ccEnemy::entryDrainEnemy
 ================
 */
-#ifdef NON_MATCHING // 004359e0 entryDrainEnemy__7ccEnemyFv
 void ccEnemy::entryDrainEnemy()
 {
-    short dc;                                // v0
-    ccCondition *lc;                         // v0
-    int lid;                                 // s1
-    ccEntryParam ep;                         // sp+64
-    ccEntry *ent;                            // v0
-    ccChar *ch;                              // s0
-    // TODO
+    ccChar *ch;
+    short dc;
+    ccCondition *lc;
+    int lid;
+    ccEntryParam ep;
+    ccEntry *ent;
+
+    lid = ccGetDrainId( eneId );
+    ccEntryParamCopy( &ep, &entParam );
+    sceVu0CopyVector( ep.pos, pos );
+    sceVu0CopyVector( ep.dirc, dirc );
+    ep.type = 0;
+    ep.id = lid;
+    ch = g_entCtrl->entryObject( &ep, 1 );
+    ch->transparency = 1.0f;
+    ch->setTransparency = 1.0f;
+    fadeFlag = 0;
+    lc = &ch->condition;
+    lc->dead = 1;
+    dc = ccCheckDrainEnemy( lid ) ? 60 : 30;
+    ( (ccEnemy *)ch )->drainCnt = dc;
+    effAfterDrain( ch, -1 );
 }
-#endif
 
 /*
 ================
 ccEnemy::startSkill
 ================
 */
-#ifdef NON_MATCHING // 00435ac0 startSkill__7ccEnemyFv
 void ccEnemy::startSkill()
 {
-    // TODO
+    if ( atkNum != 0 && atkNum != 1 )
+    {
+        effSkillStart( this, skillParam, 0, 0 );
+        switch ( atkNum )
+        {
+        case 2:
+        case 3:
+            ccSkillRequest( this, skillTarget, skillId );
+            break;
+        case 4:
+        case 5:
+            ccSkillCostConsume( this, skillParam );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccEnemy::affectSkill
 ================
 */
-#ifdef NON_MATCHING // 00435b80 affectSkill__7ccEnemyFv
 void ccEnemy::affectSkill()
 {
-    // TODO
+    if ( isValidTarget( skillTarget ) != 0 && ccSkillRangeCheck( skillParam, targetDist ) )
+    {
+        SkillDamage( skillTarget );
+    }
 }
-#endif
 
 /*
 ================
 ccEnemy::clearSkillList
 ================
 */
-#ifdef NON_MATCHING // 00435c40 clearSkillList__7ccEnemyFv
 void ccEnemy::clearSkillList()
 {
-    int i;                                   // a1
-    ccEnemySkill *lst;                       // v0
-    // TODO
+    int i;
+    ccEnemySkill *lst;
+
+    for ( i = 0; i < 6; i++ )
+    {
+        lst = &skillList[i];
+        lst->atkFlag = 0;
+        lst->intFlag = 0;
+        lst->rangeFlag = 0;
+        lst->costFlag = 0;
+        lst->atkId = -1;
+        lst->skiId = -1;
+        lst->percentage = 0.0f;
+        lst->skiParam = 0;
+        lst->skiTarget = 0;
+    }
+    skillNum = 0;
 }
-#endif
 
 /*
 ================
@@ -799,14 +840,85 @@ ccEnemy::initSkillList
 #ifdef NON_MATCHING // 00435cf0 initSkillList__7ccEnemyFv
 void ccEnemy::initSkillList()
 {
-    ccSkillParam *spp;                       // v0
-    int sid;                                 // s2
-    ccEnemySkill *lst;                       // v0
-    int sflag;                               // a1
-    int aflag;                               // s1
-    char *lanm;                              // v0
-    int num;                                 // s0
-    // TODO
+    int num;
+    char *lanm;
+    int aflag;
+    int sflag;
+    ccEnemySkill *lst;
+    int sid;
+    ccSkillParam *spp;
+
+    skillNum = 0;
+    for ( num = 0; num < 6; num++ )
+    {
+        lanm = anmTbl[num];
+        aflag = *lanm ? 1 : 0;
+        switch ( num )
+        {
+        case 0:
+        case 1:
+        case 4:
+        case 5:
+            sid = -1;
+            switch ( num )
+            {
+            case 0:
+                spp = &sParam->atc0;
+                break;
+            case 1:
+                spp = &sParam->atc1;
+                break;
+            case 4:
+                spp = &sParam->ski0;
+                break;
+            case 5:
+                spp = &sParam->ski1;
+                break;
+            }
+            if ( spp->type == -1 )
+            {
+                sflag = 0;
+            }
+            else
+            {
+                sflag = 1;
+            }
+            break;
+        case 2:
+            sid = sParam->mag0;
+            spp = ccGetSkillParam( sid );
+            if ( !sid )
+            {
+                sflag = 0;
+            }
+            else
+            {
+                sflag = 1;
+            }
+            break;
+        case 3:
+            sid = sParam->mag1;
+            spp = ccGetSkillParam( sid );
+            if ( !sid )
+            {
+                sflag = 0;
+            }
+            else
+            {
+                sflag = 1;
+            }
+            break;
+        }
+        if ( aflag && sflag )
+        {
+            lst = &skillList[skillNum];
+            lst->atkId = num;
+            lst->skiId = sid;
+            lst->skiParam = spp;
+            skillNum++;
+        }
+    }
+    setSkillRate();
 }
 #endif
 
@@ -815,16 +927,52 @@ void ccEnemy::initSkillList()
 ccEnemy::setSkillRate
 ================
 */
-#ifdef NON_MATCHING // 00435ef0 setSkillRate__7ccEnemyFv
 void ccEnemy::setSkillRate()
 {
-    int i;                                   // v1
-    float ltotal;                            // sp+32
-    float lrate[6];                          // sp
-    ccEnemySkill *lst;                       // v0
-    // TODO
+    int i;
+    float ltotal;
+    float lrate[6];
+    ccEnemySkill *lst;
+
+    ltotal = 0.0f;
+    for ( i = 0; i < skillNum; i++ )
+    {
+        lrate[i] = 1.0f / (float)skillNum;
+        lst = &skillList[i];
+        switch ( lst->skiId )
+        {
+        case 156:
+        case 157:
+        case 158:
+        case 159:
+        case 160:
+        case 161:
+        case 162:
+            lrate[i] *= 1.3f;
+            break;
+        case 175:
+        case 176:
+        case 177:
+            lrate[i] *= 1.5f;
+            break;
+        case 150:
+        case 151:
+        case 152:
+        case 153:
+        case 154:
+        case 155:
+        case 180:
+            lrate[i] *= 0.0f;
+            break;
+        }
+        ltotal += lrate[i];
+    }
+    for ( i = 0; i < skillNum; i++ )
+    {
+        lst = &skillList[i];
+        lst->percentage = lrate[i] / ltotal;
+    }
 }
-#endif
 
 /*
 ================
@@ -849,74 +997,236 @@ int ccEnemy::checkSkillList()
 ccEnemy::checkSkillRange
 ================
 */
-#ifdef NON_MATCHING // 004365a0 checkSkillRange__7ccEnemyFP6ccCharf
 unsigned char ccEnemy::checkSkillRange( ccChar *ch, float range )
 {
-    unsigned char ret;                       // s0
-    S0 *s0;                                  // v0
-    // TODO
+    struct S0
+    {
+        float dist;
+        sceVu0FVECTOR pos0;
+        sceVu0FVECTOR pos1;
+    };
+    unsigned char ret;
+    S0 *s0;
+
+    ret = 0;
+    s0 = (S0 *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s0 + 1 );
+    sceVu0CopyVector( s0->pos0, posP );
+    if ( !ch->condition.dead )
+    {
+        if ( ch == this )
+        {
+            ret = 1;
+        }
+        else
+        {
+            sceVu0CopyVector( s0->pos1, ch->posP );
+            sceVu0SubVector( s0->pos1, s0->pos1, s0->pos0 );
+            s0->pos1[2] = 0.0f;
+            s0->pos1[3] = 1.0f;
+            s0->dist = sqrtf( sceVu0InnerProduct( s0->pos1, s0->pos1 ) );
+            if ( s0->dist < range )
+            {
+                ret = 1;
+            }
+        }
+    }
+    ccSys->spadAdrs = (unsigned int)s0;
+    return ret;
 }
-#endif
 
 /*
 ================
 ccEnemy::selectSkillTarget
 ================
 */
-#ifdef NON_MATCHING // 004366a0 selectSkillTarget__7ccEnemyFiP12ccSkillParam
 ccChar *ccEnemy::selectSkillTarget( int sid, ccSkillParam *spp )
 {
-    ccTolerance *tot;                        // v0
-    float perMin;                            // sp+112
-    float per;                               // $f1
-    ccChar *ret;                             // s0
-    ccChar *cmnd;                            // v0
-    // TODO
+    ccTolerance *tot;
+    float perMin;
+    float per;
+    ccChar *ret;
+    ccChar *cmnd;
+
+    ret = 0;
+    perMin = -1.0f;
+    if ( sid == -1 )
+    {
+        return 0;
+    }
+    if ( spp->type & 0x40000 )
+    {
+        for ( cmnd = cmndEneRoot; cmnd; cmnd = ccNextCmnd( cmnd ) )
+        {
+            if ( checkSkillRange( cmnd, spp->triggerRange ) )
+            {
+                per = ( (ccEnemy *)cmnd )->lifeRate;
+                if ( per < 0.5f && ( perMin > per || -1.0f == perMin ) )
+                {
+                    ret = cmnd;
+                    perMin = per;
+                }
+            }
+        }
+    }
+    else if ( spp->type & 0x10000 )
+    {
+        for ( cmnd = cmndEneRoot; cmnd; cmnd = ccNextCmnd( cmnd ) )
+        {
+            if ( checkSkillRange( cmnd, spp->triggerRange ) && !ccCheckTargetConditionBySkill( cmnd, sid ) )
+            {
+                return cmnd;
+            }
+        }
+    }
+    else if ( spp->type & 0x20000 )
+    {
+        for ( cmnd = cmndPcRoot; cmnd; cmnd = ccNextCmnd( cmnd ) )
+        {
+            if ( checkSkillRange( cmnd, spp->triggerRange ) && !ccCheckTargetConditionBySkill( cmnd, sid )
+                 && ccCheckConditionSkillSuccess( cmnd, sid ) )
+            {
+                if ( ( (ccSpcChar *)cmnd )->noDeathFlag )
+                {
+                    per = 2000.0f;
+                }
+                else
+                {
+                    tot = &( (ccSpcParam *)cmnd->personality )->real.tolerance;
+                    per = tot->body + tot->spirit;
+                }
+                if ( perMin > per || -1.0f == perMin )
+                {
+                    ret = cmnd;
+                    perMin = per;
+                }
+            }
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccEnemy::selectAttack
 ================
 */
-#ifdef NON_MATCHING // 00436940 selectAttack__7ccEnemyFv
 unsigned char ccEnemy::selectAttack()
 {
-    int lsi;                                 // v1
-    float lpt;                               // sp+64
-    float lsp[6];                            // sp+32
-    float lper;                              // $f1
-    int lsnum;                               // v0
-    int i;                                   // v0
-    ccEnemySkill *lst;                       // v0
-    // TODO
+    float lpt;
+    float lsp[6];
+    float lper;
+    int lsnum;
+    int i;
+    ccEnemySkill *lst;
+    int lsi;
+
+    if ( mycon->paralysis || mycon->sleep )
+    {
+        return 0;
+    }
+    lsnum = checkSkillList();
+    if ( mycon->charm || mycon->confusion )
+    {
+        lst = &skillList[0];
+        if ( lst->atkFlag )
+        {
+            skillId = -1;
+            skillParam = lst->skiParam;
+            skillTarget = targetPtr;
+            atkNum = anmNum = lst->atkId;
+        }
+        else
+        {
+            return 0;
+        }
+        return 1;
+    }
+    if ( !lsnum )
+    {
+        return 0;
+    }
+    for ( lsi = 0; lsi < skillNum; lsi++ )
+    {
+        lst = &skillList[lsi];
+        if ( lst->intFlag && lst->atkFlag )
+        {
+            skillId = lst->skiId;
+            skillParam = lst->skiParam;
+            skillTarget = lst->skiTarget;
+            atkNum = anmNum = lst->atkId;
+            return 1;
+        }
+    }
+    lpt = 0.0f;
+    for ( lsi = 0; lsi < skillNum; lsi++ )
+    {
+        lst = &skillList[lsi];
+        if ( lst->atkFlag )
+        {
+            lpt += lst->percentage;
+        }
+    }
+    for ( lsi = 0; lsi < skillNum; lsi++ )
+    {
+        lst = &skillList[lsi];
+        if ( lst->atkFlag )
+        {
+            lsp[lsi] = lst->percentage / lpt;
+        }
+        else
+        {
+            lsp[lsi] = 0.0f;
+        }
+    }
+    lper = 0.5f + ccRandF( 0.5f );
+    lpt = 0.0f;
+    for ( lsi = 0; lsi < skillNum; lsi++ )
+    {
+        if ( lsp[lsi] )
+        {
+            lpt += lsp[lsi];
+            if ( lper < lpt )
+            {
+                i = lsi;
+                goto found;
+            }
+        }
+    }
+    return 0;
+found:
+    lst = &skillList[i];
+    if ( lst->atkFlag )
+    {
+        skillId = lst->skiId;
+        skillParam = lst->skiParam;
+        skillTarget = lst->skiTarget;
+        atkNum = anmNum = lst->atkId;
+        return 1;
+    }
+    return 0;
 }
-#endif
 
 /*
 ================
 ccEnemy::setInterval
 ================
 */
-#ifdef NON_MATCHING // 00436c40 setInterval__7ccEnemyFv
 void ccEnemy::setInterval()
 {
-    // TODO
+    atkDellay = tParam->attackDelay + ccCheckActiveEnemy() * 8;
 }
-#endif
 
 /*
 ================
 ccEnemy::clearTarget
 ================
 */
-#ifdef NON_MATCHING // 00436c80 clearTarget__7ccEnemyFv
 void ccEnemy::clearTarget()
 {
-    // TODO
+    targetFlag = 0;
+    targetDirc = mdirc[2] = dirc[2];
 }
-#endif
 
 /*
 ================
@@ -948,12 +1258,10 @@ unsigned char ccEnemy::selectTarget( int lttype )
 ccEnemy::selectTarget
 ================
 */
-#ifdef NON_MATCHING // 004371b0 selectTarget__7ccEnemyFv
 unsigned char ccEnemy::selectTarget()
 {
-    // TODO
+    return selectTarget( tParam->targetType );
 }
-#endif
 
 /*
 ================
@@ -975,24 +1283,20 @@ void ccEnemy::actMove( float targetMd, float paramMd, float targetDd, float para
 ccEnemy::actFollow
 ================
 */
-#ifdef NON_MATCHING // 00437420 actFollow__7ccEnemyFfffff
 void ccEnemy::actFollow( float tMd, float pMd, float tSpd, float pSpd, float pRed )
 {
-    // TODO
+    actMove( tMd, pMd, tMd, pMd, tSpd, pSpd, pRed );
 }
-#endif
 
 /*
 ================
 ccEnemy::actSlide
 ================
 */
-#ifdef NON_MATCHING // 00437460 actSlide__7ccEnemyFfffff
 void ccEnemy::actSlide( float tMd, float pMd, float tSpd, float pSpd, float pRed )
 {
-    // TODO
+    actMove( dirc[2], pMd, tMd, pMd, tSpd, pSpd, pRed );
 }
-#endif
 
 /*
 ================
