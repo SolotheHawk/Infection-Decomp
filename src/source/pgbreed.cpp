@@ -2275,45 +2275,191 @@ void ccPGuso::adultSetup()
 ccPGuso::changeAnmPG
 ================
 */
-#ifdef NON_MATCHING // 0050eda0 changeAnmPG__7ccPGusoFii
 void ccPGuso::changeAnmPG( int anmNo, int level )
 {
-    // TODO
+    switch ( level )
+    {
+    case 0:
+    case 1:
+        anmTbl = pgAnmPtr[level];
+        anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[anmNo], 0 ), 0 );
+        break;
+
+    case 2:
+    case 3:
+        anmTbl = pgAnmPtr[level];
+        anmB->SetAnm( (ccAnmChunk *)ccscB->GetChunkAdrsF( anmTbl[anmNo], 0 ), 0 );
+        break;
+
+    case 4:
+        anmTbl = pgAnmPtrAdult[localID];
+        anmC->SetAnm( (ccAnmChunk *)ccscC->GetChunkAdrsF( anmTbl[anmNo], 0 ), 0 );
+        break;
+    }
+    anmNum = anmNo;
 }
-#endif
 
 /*
 ================
 setDog
 ================
 */
-#ifdef NON_MATCHING // 0050ef10 setDog__Fi
 static void setDog( int id )
 {
-    int inuID;                               // a0
-    float deg[4];                            // sp+128
-    int townNum;                             // v0
-    GROWTH_PARAM *gp;                        // v0
-    char * *markPos;                         // v1
-    ccDummyPosRotChunk *dmy;                 // s0
-    ccEntryParam ep;                         // sp+32
-    // TODO
+    ccEntryParam ep;
+    ccDummyPosRotChunk *dmy;
+    char **markPos;
+    GROWTH_PARAM *gp = 0;    // the debug info records it and nothing reads it
+    int townNum;
+    float deg[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    int inuID;
+
+    ccEntryParamClear( &ep );
+    ep.type = 2;
+    ep.id = id;
+    ep.area = 0;
+    ep.areaNum = game->town;
+    ep.floor = game->floor;
+    ep.block = game->block;
+    ep.entRoot = -1;
+    ep.param[0] = 0;
+    townNum = game->town;
+    if ( id > 153 )
+    {
+        townNum--;
+        markPos = markPosTbl[townNum][0];
+        dmy = (ccDummyPosRotChunk *)worldman->roottown->ccs->GetChunk( markPos[0] );
+        sceVu0CopyVector( ep.pos, dmy->pos );
+        sceVu0CopyVector( ep.dirc, deg );
+    }
+    else
+    {
+        townNum--;
+        markPos = markPosTbl[townNum][1];
+        if ( id > 145 )
+        {
+            inuID = id - 146;
+            if ( !( inuID % 2 ) )
+            {
+                markPos += 1;
+            }
+            else
+            {
+                markPos += 2;
+            }
+        }
+        dmy = (ccDummyPosRotChunk *)worldman->roottown->ccs->GetChunk( markPos[0] );
+        sceVu0CopyVector( ep.pos, dmy->pos );
+        sceVu0CopyVector( ep.dirc, dmy->rot );
+    }
+    g_entCtrl->entryObject( &ep );
 }
-#endif
 
 /*
 ================
 ccSetChibiGuso
 ================
 */
-#ifdef NON_MATCHING // 0050f0b0 ccSetChibiGuso__Fv
 void ccSetChibiGuso()
 {
-    int i;                                   // s0
-    GROWTH_PARAM *gp;                        // v0
-    // TODO
+    int i;
+    GROWTH_PARAM *gp;
+
+    if ( game->area != 0 )
+    {
+        return;
+    }
+    gp = GetTownGrowth( saveData, game->GetTown() );
+    if ( game->town > 0 )
+    {
+        for ( i = 0; i < 3; i++ )
+        {
+            if ( gp->type[i] != 0 )
+            {
+                switch ( i )
+                {
+                case 0:
+                    setDog( 145 );
+                    break;
+
+                case 1:
+                    switch ( game->town )
+                    {
+                    case 1:
+                        setDog( 146 );
+                        break;
+
+                    case 2:
+                        setDog( 148 );
+                        break;
+
+                    case 3:
+                        setDog( 150 );
+                        break;
+
+                    case 4:
+                        setDog( 152 );
+                        break;
+                    }
+                    break;
+
+                case 2:
+                    switch ( game->town )
+                    {
+                    case 1:
+                        setDog( 147 );
+                        break;
+
+                    case 2:
+                        setDog( 149 );
+                        break;
+
+                    case 3:
+                        setDog( 151 );
+                        break;
+
+                    case 4:
+                        setDog( 153 );
+                        break;
+                    }
+                    break;
+                }
+            }
+        }
+        if ( gp->level == 4 )
+        {
+            if ( gp->type[0] && gp->type[1] && gp->type[2] )
+            {
+                return;
+            }
+            gp->level = 0;
+            gp->size = 0;
+            gp->smell = 0;
+            gp->crooked = 0;
+            gp->cruel = 0;
+            gp->iq = 0;
+            gp->pure = 0;
+        }
+        switch ( gp->level )
+        {
+        case 0:
+            setDog( 154 );
+            break;
+
+        case 1:
+            setDog( 155 );
+            break;
+
+        case 2:
+            setDog( 156 );
+            break;
+
+        case 3:
+            setDog( 157 );
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
