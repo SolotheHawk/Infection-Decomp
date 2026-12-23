@@ -8,6 +8,7 @@
 #include "source/calc.h"
 #include "source/camera.h"
 #include "source/common.h"
+#include "source/effect.h"
 #include "source/entctrl.h"
 #include "source/hit.h"
 #include "source/filelib.h"
@@ -16,6 +17,7 @@
 #include "source/player.h"
 #include "source/roottown.h"
 #include "source/sdmng.h"
+#include "source/sndlib.h"
 #include "source/world_man.h"
 #include "system/libccs2.h"
 #include "system/libhit.h"
@@ -1391,26 +1393,244 @@ void ccPGuso::evoAct()
 ccPGuso::evoActChibi2
 ================
 */
-#ifdef NON_MATCHING // 0050c960 evoActChibi2__7ccPGusoFv
 void ccPGuso::evoActChibi2()
 {
-    // TODO
+    switch ( evonum )
+    {
+    case 0:
+        dmylevel = 1;
+        SetBaseParam( ccGetNpcParam( 155 ) );
+        inuID = 155;
+        changeAnmPG( 4, pgPtr->dmylevel );
+        evonum++;
+        ccVoiceRequest( -2, 37 );
+        break;
+
+    case 1:
+        if ( anm->frameNow >= 60 )
+        {
+            grow.level = dmylevel;
+            changeAnmPG( 0, dmylevel );
+            scale[0] = pgScale = 1.5f;
+            scale[1] = pgScale;
+            scale[2] = pgScale;
+            *gSaveParam = grow;
+            evonum++;
+            evocnt = 0;
+        }
+        else
+        {
+            if ( anm->frameNow < 30 )
+            {
+                scale[1] += 0.01f;
+                scale[2] += 0.04f;
+            }
+            else
+            {
+                scale[1] += 0.01f;
+                scale[2] -= 0.02f;
+            }
+            if ( anm->frameNow == 30 )
+            {
+                effEvolvePG( this );
+            }
+        }
+        break;
+
+    case 2:
+        if ( evocnt++ > 90 )
+        {
+            actProcess = 3;
+            evonum++;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccPGuso::evoActPon1
 ================
 */
-#ifdef NON_MATCHING // 0050cbb0 evoActPon1__7ccPGusoFv
+#ifdef NON_MATCHING // 0050cbb0 evoActPon1__7ccPGusoFv OPEN: 460 of 634 words, register/schedule: retail keeps deg in a saved register and computes deg - 512 again for each use, passing it to DEG2RAD without the extension; ours keeps the difference
 void ccPGuso::evoActPon1()
 {
-    float ambs[4];                           // sp+96
-    float amb[4];                            // sp+80
-    short deg;                               // s0
-    float pos1[4];                           // sp+64
-    // TODO
+    short deg;
+    float pos1[4];
+
+    switch ( evonum )
+    {
+    case 0:
+        SetBaseParam( ccGetNpcParam( 156 ) );
+        inuID = 156;
+        anmTbl = pgAnmPtr[0];
+        changeAnmPG( 4, 0 );
+        evonum++;
+        transrate[0] = transparency;
+        transrate[1] = 0.0f;
+        changeAnmPG( 4, 2 );
+        evocnt = 11;
+        evoflag = 1;
+        ccVoiceRequest( -3, 37 );
+        break;
+
+    case 1:
+        if ( anm->frameNow >= 60 )
+        {
+            evonum = 3;
+            dmylevel = 2;
+            grow.level = 2;
+            changeAnmPG( 0, dmylevel );
+            scale[0] = pgScale = 1.0f;
+            scale[1] = pgScale;
+            scale[2] = pgScale;
+            *gSaveParam = grow;
+            evocnt = 0;
+            transrate[0] = 0.0f;
+            transrate[1] = 1.0f;
+        }
+        else
+        {
+            if ( anm->frameNow < 30 )
+            {
+                scale[1] += 0.01f;
+                scale[2] += 0.02f;
+            }
+            else
+            {
+                scale[1] += 0.01f;
+                scale[2] -= 0.01f;
+            }
+            if ( anm->frameNow > 35 && !( anm->frameNow % 3 ) )
+            {
+                evoEff();
+            }
+            if ( anm->frameNow == 30 )
+            {
+                effEvolvePG( this );
+            }
+        }
+        break;
+
+    case 2:
+        if ( camdist > 220.0f )
+        {
+            camdist -= 2.0f;
+        }
+        deg = RAD2DEG( camdeg );
+        camdeg = DEG2RAD( deg - 512 );
+        pos1[0] = pos[0] + camdist * sin( camdeg );
+        pos1[1] = pos[1] - camdist * cos( camdeg );
+        pos1[2] = camPos[2];
+        pos1[3] = 1.0f;
+        cameraSetPos( pos1, camID );
+        if ( camView[2] < 140.0f )
+        {
+            camView[2] += 0.5f;
+        }
+        cameraSetView( camView, camID );
+        sceVu0CopyVector( camPos, pos1 );
+        font->SetType( 0 );
+        SetFontColor( font, 7 );
+        SetFontCell( font, 4.0f, 13.0f );
+        font->MakePacketStr( (char *)"DEG  :", 0 );
+        font->MakeNum( 4, 4, (short)( deg - 512 ) );
+        evocnt++;
+        if ( evocnt > 128 )
+        {
+            evonum++;
+            dmylevel = 2;
+            grow.level = 2;
+            changeAnmPG( 0, dmylevel );
+            scale[0] = pgScale = 1.0f;
+            scale[1] = pgScale;
+            scale[2] = pgScale;
+            *gSaveParam = grow;
+            evocnt = 0;
+        }
+        break;
+
+    case 3:
+        if ( evocnt++ > 90 )
+        {
+            evonum++;
+        }
+        break;
+
+    case 4:
+        ccSetDist( &camView[0], camViewDef[discNum][0], 0.1f );
+        ccSetDist( &camView[1], camViewDef[discNum][1], 0.1f );
+        ccSetDist( &camView[2], camViewDef[discNum][2], 0.1f );
+        cameraSetView( camView, camID );
+        ccSetDist( &camPos[0], camPosDef[discNum][0], 0.1f );
+        ccSetDist( &camPos[1], camPosDef[discNum][1], 0.1f );
+        ccSetDist( &camPos[2], camPosDef[discNum][2], 0.1f );
+        cameraSetPos( camPos, camID );
+        evoflag = 0;
+        growthNum = 0;
+        actProcess = 3;
+        chatFlag = 1;
+        break;
+    }
+    worldman->SetActiveLayer( 5 );
+    anm->Animate();
+    anm->SetMatrix_PosRotZYXScale( pos, dirc, scale );
+    anm->NoteProcess();
+    anmB->Animate();
+    anmB->SetMatrix_PosRotZYX( pos, dirc );
+    anmB->NoteProcess();
+    switch ( evonum )
+    {
+    case 0:
+        Draw();
+        break;
+
+    case 1:
+        if ( hitAttribute & 0x40000 )
+        {
+            float amb[4];
+            float ambs[4];
+
+            ccDrawEnv::active->GetAmbient( amb );
+            ambs[0] = amb[0];
+            ambs[1] = amb[1];
+            ambs[2] = amb[2];
+            ccDrawEnv::active->SetAmbient( ambs );
+            worldman->SleepDistantLight();
+            anm->localtp = transrate[0];
+            anm->Draw();
+            if ( !( evocnt % 5 ) )
+            {
+                ccDrawEnv::active->SetShadowAlpha( transrate[1] );
+                anmB->localtp = transrate[1];
+                anmB->Draw();
+            }
+            worldman->AwakeDistantLight();
+            ccDrawEnv::active->SetAmbient( amb );
+        }
+        else
+        {
+            anm->localtp = transrate[0];
+            anm->Draw();
+            if ( !( evocnt % 5 ) )
+            {
+                ccDrawEnv::active->SetShadowAlpha( transrate[1] );
+                anmB->localtp = transrate[1];
+                anmB->Draw();
+            }
+        }
+        evocnt++;
+        evocnt = (unsigned char)evocnt;
+        break;
+
+    case 2:
+    case 3:
+    case 4:
+        anmB->localtp = transrate[1];
+        anmB->Draw();
+        break;
+    }
+    worldman->SetActiveLayer( 0 );
 }
 #endif
 
