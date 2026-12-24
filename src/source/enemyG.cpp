@@ -1,4 +1,4 @@
-// enemyG.cpp -- TODO: one-line purpose
+// enemyG.cpp -- the enemies of class ccEnemyG, their gold variants included
 
 #include "source/enemyG.h"
 #include "source/sdmng.h"
@@ -1404,7 +1404,10 @@ void ccEnemyG::moveGold()
         }
         else
         {
-            actEscapeGold( goldParam[2] / 100.0f );
+            float lep;
+
+            lep = goldParam[2] / 100.0f;
+            actEscapeGold( lep );
         }
         break;
     case 4:
@@ -1508,6 +1511,8 @@ void ccEnemyG::actEscapeGold( float zoom )
     case 2:
     default:
         crisisDirc = ccPiLimit( PI + targetDirc );
+        // lp is never added to the direction, as ccEnemy::actEscape adds it: only the branches remain in
+        // the code
         if ( crisisRate < 0.3f )
         {
             lp = ccRandF( PI / 10 );

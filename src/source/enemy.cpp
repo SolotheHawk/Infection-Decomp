@@ -1,4 +1,4 @@
-// enemy.cpp -- TODO: one-line purpose
+// enemy.cpp -- the enemy base class: thinking, targeting, movement, skills and damage
 
 #include "source/enemy.h"
 #include "source/calc.h"
@@ -1974,7 +1974,7 @@ void ccEnemy::clearTarget()
 ccEnemy::selectTarget
 ================
 */
-#ifdef NON_MATCHING // 00436cb0 selectTarget__7ccEnemyFi
+#ifdef NON_MATCHING // 00436cb0 selectTarget__7ccEnemyFi OPEN: 23 of 319 words, register/schedule: pcnum and sw swap s2 and s0, the member base s0 sits in s3 where retail names it v0
 unsigned char ccEnemy::selectTarget( int lttype )
 {
     float fmin;
@@ -2075,7 +2075,8 @@ unsigned char ccEnemy::selectTarget( int lttype )
         min_index = -1;
         for ( index = 0; index < pcnum; index++ )
         {
-            fart = s0->s1[index].dist;
+            sw = &s0->s1[index];
+            fart = sw->dist;
             if ( fart && fart < fmin )
             {
                 fmin = fart;

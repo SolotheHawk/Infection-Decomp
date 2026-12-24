@@ -1,4 +1,4 @@
-// enemyL.cpp -- TODO: one-line purpose
+// enemyL.cpp -- the enemies of class ccEnemyL, the elg kinds with their lights and surface effects
 
 #include "source/enemyL.h"
 #include "system/system.h"
