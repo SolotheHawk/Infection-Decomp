@@ -172,7 +172,6 @@ int ccCheckSkillUseful( int sid )
     if ( sid > 0 )
     {
         ccSkillParam *sk = ccGetSkillParam( sid );
-
         ccChar *cmnd;
 
         if ( sk->targetType & 3 )
