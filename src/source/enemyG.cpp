@@ -804,12 +804,192 @@ void ccEnemyG::moveEGG()
 ccEnemyG::checkGold
 ================
 */
-#ifdef NON_MATCHING // 00447200 checkGold__8ccEnemyGFv
 void ccEnemyG::checkGold()
 {
-    // TODO
+    switch ( eneId )
+    {
+    case 131:
+    case 132:
+    case 140:
+    case 147:
+    case 154:
+        goldVolume = 1;
+        break;
+    case 133:
+    case 134:
+    case 141:
+    case 148:
+    case 155:
+        goldVolume = 2;
+        break;
+    case 135:
+    case 136:
+    case 142:
+    case 149:
+    case 156:
+        goldVolume = 3;
+        break;
+    case 137:
+    case 138:
+    case 143:
+    case 150:
+    case 157:
+        goldVolume = 4;
+        break;
+    }
+    switch ( eneType )
+    {
+    case 1:
+        switch ( eneId )
+        {
+        case 131:
+        case 133:
+        case 135:
+        case 137:
+            goldType = 1;
+            break;
+        case 132:
+        case 134:
+        case 136:
+        case 138:
+            goldType = 2;
+            break;
+        }
+        break;
+    case 2:
+        goldType = 3;
+        break;
+    case 3:
+        goldType = 4;
+        break;
+    case 4:
+        goldType = 5;
+        break;
+    }
+    switch ( goldVolume )
+    {
+    case 3:
+    case 4:
+        tParam->area = 50000.0f;
+        tParam->territory = 50000.0f;
+        tParam->viewRange = 50000.0f;
+        break;
+    }
+    switch ( goldVolume )
+    {
+    case 1:
+        goldParam[0] = 0;
+        goldParam[1] = 0;
+        goldParam[2] = 80;
+        goldParam[3] = 80;
+        break;
+    case 2:
+        switch ( goldType )
+        {
+        case 1:
+            goldParam[0] = 1;
+            goldParam[1] = 1;
+            goldParam[2] = 120;
+            goldParam[3] = 120;
+            break;
+        case 2:
+            goldParam[0] = 2;
+            goldParam[1] = 1;
+            goldParam[2] = 150;
+            goldParam[3] = 150;
+            break;
+        case 3:
+            goldParam[0] = 2;
+            goldParam[1] = 1;
+            goldParam[2] = 150;
+            goldParam[3] = 150;
+            break;
+        case 4:
+            goldParam[0] = 2;
+            goldParam[1] = 1;
+            goldParam[2] = 160;
+            goldParam[3] = 160;
+            break;
+        case 5:
+            goldParam[0] = 2;
+            goldParam[1] = 1;
+            goldParam[2] = 140;
+            goldParam[3] = 140;
+            break;
+        }
+        break;
+    case 3:
+        switch ( goldType )
+        {
+        case 1:
+            goldParam[0] = enePart & 1;
+            goldParam[1] = enePart & 1;
+            goldParam[2] = ccRandS() % 30 + 180;
+            goldParam[3] = ccRandS() % 20 + 180;
+            break;
+        case 2:
+            goldParam[0] = enePart % 3;
+            goldParam[1] = enePart & 1;
+            goldParam[2] = ccRandS() % 30 + 200;
+            goldParam[3] = ccRandS() % 20 + 200;
+            break;
+        case 3:
+            goldParam[0] = ( ccRandS() & 1 ) + 1;
+            goldParam[1] = ( enePart & 1 ) + 1;
+            goldParam[2] = ccRandS() % 30 + 160;
+            goldParam[3] = ccRandS() % 20 + 160;
+            break;
+        case 4:
+            goldParam[0] = ccRandS() % 3;
+            goldParam[1] = ( enePart & 1 ) + 1;
+            goldParam[2] = ccRandS() % 30 + 170;
+            goldParam[3] = ccRandS() % 20 + 170;
+            break;
+        case 5:
+            goldParam[0] = ( ccRandS() & 1 ) + 1;
+            goldParam[1] = ( enePart & 1 ) + 1;
+            goldParam[2] = ccRandS() % 30 + 170;
+            goldParam[3] = ccRandS() % 20 + 170;
+            break;
+        }
+        break;
+    case 4:
+        switch ( goldType )
+        {
+        case 1:
+            goldParam[0] = enePart & 1;
+            goldParam[1] = enePart & 1;
+            goldParam[2] = ccRandS() % 30 + 200;
+            goldParam[3] = ccRandS() % 20 + 210;
+            break;
+        case 2:
+            goldParam[0] = enePart % 3;
+            goldParam[1] = enePart & 1;
+            goldParam[2] = ccRandS() % 30 + 220;
+            goldParam[3] = ccRandS() % 20 + 230;
+            break;
+        case 3:
+            goldParam[0] = ( ccRandS() & 1 ) + 1;
+            goldParam[1] = ( enePart & 1 ) + 1;
+            goldParam[2] = ccRandS() % 30 + 180;
+            goldParam[3] = ccRandS() % 20 + 190;
+            break;
+        case 4:
+            goldParam[0] = ccRandS() % 3;
+            goldParam[1] = ( enePart & 1 ) + 1;
+            goldParam[2] = ccRandS() % 30 + 190;
+            goldParam[3] = ccRandS() % 20 + 200;
+            break;
+        case 5:
+            goldParam[0] = ( ccRandS() & 1 ) + 1;
+            goldParam[1] = ( enePart & 1 ) + 1;
+            goldParam[2] = ccRandS() % 30 + 190;
+            goldParam[3] = ccRandS() % 20 + 200;
+            break;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -871,35 +1051,268 @@ void ccEnemyG::thinkGold()
 ccEnemyG::moveGold
 ================
 */
-#ifdef NON_MATCHING // 00448520 moveGold__8ccEnemyGFv
 void ccEnemyG::moveGold()
 {
-    float lep;                               // sp+48
-    // float lep;                               // sp+48 (listed again: an inner block's local of the same name)
-    // float lep;                               // sp+48 (listed again: an inner block's local of the same name)
-    float lcr;                               // $f21
-    float ldg;                               // sp+48
-    // float lep;                               // $f20 (listed again: an inner block's local of the same name)
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.125f, 0.0f, 0.2f, 1.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 2 );
+        }
+        actFollow( targetDirc, 0.05f, 0.5f * maxSpd, 0.02f, 1.0f );
+        break;
+    case 3:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.0625f, maxSpd, 0.03f, 1.0f );
+        }
+        break;
+    case 1:
+        if ( mycon->hold )
+        {
+            float lep;
+            float ldg;
+            float lcr;
+
+            lep = goldParam[3] / 100.0f;
+            switch ( goldVolume )
+            {
+            default:
+            case 1:
+            case 2:
+                ldg = 2.5f;
+                if ( lep > ldg )
+                {
+                    lep = ldg;
+                }
+                break;
+            case 3:
+            case 4:
+                ldg = 2.5f;
+                lcr = targetDist / 500.0f;
+                if ( lcr < 1.0f )
+                {
+                    ldg += lcr * lcr / 30.0f / goldEscCnt;
+                }
+                else
+                {
+                    ldg -= lcr / 30.0f * goldEscCnt;
+                }
+                lcr = 1.0f - lcr;
+                if ( lcr < 0.7f )
+                {
+                    lcr = 0.7f;
+                }
+                crisisRate = lcr + ccRandF( 0.1f );
+                break;
+            }
+            lep -= ldg;
+            actEscapeGold( lep );
+        }
+        else
+        {
+            actEscapeGold( goldParam[2] / 100.0f );
+        }
+        break;
+    case 4:
+        actMove( baseDirc, 0.05f, mdirc[2], 0.2f, goldSpeed, goldAccel, 1.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.125f, 0.0f, 0.05f, 1.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+    {
+        float lep;
+
+        lep = goldParam[2] / 100.0f;
+        if ( lep > 1.6f )
+        {
+            lep = 1.6f;
+        }
+        lep -= 1.6f;
+        actEscapeGold( lep );
+        break;
+    }
+    case 7:
+        if ( mycon->paralysis || mycon->sleep || ( mycon->hold && eventMng->puppetShow ) )
+        {
+            ccSetDist( &speed, 0.0f, 0.5f );
+        }
+        else
+        {
+            switch ( goldVolume )
+            {
+            case 1:
+                ccSetDist( &speed, 0.0f, 0.5f );
+                break;
+            case 2:
+            default:
+                actEscapeGold( -0.8f );
+                break;
+            case 3:
+            case 4:
+            {
+                float lep;
+
+                lep = goldParam[3] / 100.0f;
+                if ( lep > 3.0f )
+                {
+                    lep = 3.0f;
+                }
+                lep -= 1.5f;
+                crisisRate = 0.8f;
+                actEscapeGold( lep );
+                if ( !actCnt && !goldDisHold )
+                {
+                    goldDisHold = 1;
+                }
+                break;
+            }
+            }
+        }
+        break;
+    case 8:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 9:
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyG::actEscapeGold
 ================
 */
-#ifdef NON_MATCHING // 00448b10 actEscapeGold__8ccEnemyGFf
+#ifdef NON_MATCHING // 00448b10 actEscapeGold__8ccEnemyGFf OPEN: 258 of 299 words, register/schedule: f21/f22 swapped between crisisRotate and crazyParam; case 1 loads targetDirc before PI (one word longer)
 void ccEnemyG::actEscapeGold( float zoom )
 {
-    float crisisAccel;                       // sp+48
-    float crisisSpeed;                       // sp+48
-    float crazyParam;                        // $f22
-    float crisisRotate;                      // $f21
-    float crisisDirc;                        // $f21
-    float lp;                                // sp+48
-    float lraise;                            // sp+48
-    // TODO
+    float crisisAccel;
+    float crisisSpeed;
+    float crazyParam;
+    float crisisRotate;
+    float crisisDirc;
+    float lp;
+    float lraise;
+
+    switch ( goldParam[0] )
+    {
+    case 0:
+        crisisDirc = ccPiLimit( PI + targetDirc );
+        crisisDirc += ccRandF( 0.3f * PI * ( 1.0f - crisisRate ) );
+        break;
+    case 1:
+        crisisDirc = ccPiLimit( PI + targetDirc );
+        crisisDirc += ccRandF( PI * ( 1.0f - crisisRate ), 0.1f * PI * ( 1.0f - crisisRate ) );
+        break;
+    case 2:
+    default:
+        crisisDirc = ccPiLimit( PI + targetDirc );
+        if ( crisisRate < 0.3f )
+        {
+            lp = ccRandF( PI / 10 );
+            if ( ( eneRand >> 1 ) & 1 )
+            {
+                lp *= -1.0f;
+            }
+        }
+        else if ( crisisRate < 0.7f )
+        {
+            lp = PI / 10;
+            if ( !( ( eneRand >> 1 ) & 1 ) )
+            {
+                lp *= -1.0f;
+            }
+        }
+        else
+        {
+            lp = 0.0f;
+        }
+        break;
+    }
+    if ( ( actCnt & 3 ) == 2 )
+    {
+        goldDirc = crisisDirc;
+    }
+    switch ( goldParam[1] )
+    {
+    case 0:
+        lp = ccRandF( 0.2f * ( 1.0f - crisisRate ) );
+        crisisRotate = lp + 0.5f * lp;
+        break;
+    case 1:
+    default:
+        crazyParam = 0.1f + ccRandF( 0.1f );
+        crisisRotate = crisisRate / 5.0f;
+        if ( targetDist < 1200.0f )
+        {
+            crisisRotate -= crazyParam + ccRandF( crazyParam * crisisRate );
+        }
+        else
+        {
+            crisisRotate -= 0.1f * crazyParam + ccRandF( crazyParam * crisisRate );
+        }
+        break;
+    }
+    if ( mycon->hold )
+    {
+        crisisRotate *= 0.25f;
+    }
+    if ( ( actCnt & 3 ) == 1 )
+    {
+        goldRotate = crisisRotate;
+    }
+    switch ( goldVolume )
+    {
+    case 1:
+        if ( zoom >= 0.0f )
+        {
+            crisisSpeed = maxSpd + zoom * ( maxSpd * crisisRate );
+        }
+        else
+        {
+            crisisSpeed = maxSpd + zoom * ( maxSpd * ( 1.1f - crisisRate ) );
+        }
+        break;
+    default:
+        lraise = 2.0f;
+        lp = 10.0f * crisisRate * lraise;
+        lp = lp * lp / 400.0f;
+        crisisSpeed = maxSpd + zoom * ( maxSpd * lp );
+        break;
+    }
+    goldSpeed = crisisSpeed;
+    switch ( goldVolume )
+    {
+    case 1:
+        crisisAccel = crisisRate / 10.0f;
+        break;
+    default:
+        lraise = 2.0f;
+        lp = 10.0f * crisisRate * lraise;
+        crisisAccel = lp * lp / 400.0f;
+        break;
+    }
+    goldAccel = crisisAccel;
+    actMove( goldDirc, goldRotate, mdirc[2], 0.2f, goldSpeed, goldAccel, 1.0f );
 }
 #endif
 
