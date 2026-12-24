@@ -2303,21 +2303,155 @@ BOOK::Disp05
 #ifdef NON_MATCHING // 00417170 Disp05__4BOOKFv
 void BOOK::Disp05()
 {
-    char time[128];                          // sp+736
-    char s4[128];                            // sp+608
-    char s3[128];                            // sp+480
-    char s2[128];                            // sp+352
-    char s1[128];                            // sp+224
-    char s0[128];                            // sp+96
-    int money;                               // s3
-    int sec;                                 // s2
-    int min;                                 // s1
-    int hour;                                // s0
-    int num;                                 // a1
-    int y;                                   // s2
-    int x;                                   // s1
-    int i;                                   // s0
-    // TODO
+    char s0[128];
+    char s1[128];
+    char s2[128];
+    char s3[128];
+    char s4[128];
+    char time[128];
+    int money = 0;
+    int sec;
+    int min;
+    int hour;
+    int num;
+    int y;
+    int x;
+    int i;
+
+    memset( s0, 0, sizeof( s0 ) );
+    memset( s1, 0, sizeof( s1 ) );
+    memset( s2, 0, sizeof( s2 ) );
+    memset( s3, 0, sizeof( s3 ) );
+    memset( s4, 0, sizeof( s4 ) );
+    memset( time, 0, sizeof( time ) );
+    x = ( BookOfs[type][1] + 2 ) * 14;
+    title->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTitle5 ) / 2 * 20 ) / 2, y = BookOfs[type][0] + 10 );
+    SetSpriteColor( title, 7 );
+    title->Disp( bookTitle5, -1, 1.0f, 1.0f );
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
+    y = BookOfs[type][0] + 50;
+    y += 40;
+    for ( i = 1; i < scrollInfo.pageIndexNum + 1; y += 20, i++ )
+    {
+        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
+        if ( sel == 1 && scrollInfo.allIndex == i - 1 + scrollInfo.pageTop )
+        {
+            now = scrollInfo.allIndex;
+            curX = x;
+            curY = y;
+        }
+        msg[i + 1]->SetPosInt( x, y );
+        SetSpriteColor( msg[i + 1], 7 );
+        if ( charData[scrollInfo.pageTop + i - 1].isFriend == -1 )
+        {
+            SetSpriteColor( msg[i + 1], 0 );
+        }
+        msg[i + 1]->Disp( charData[scrollInfo.pageTop + i - 1].name, -1, 1.0f, 1.0f );
+        msg[i + scrollInfo.pageIndexNum + 1]->SetPosInt( x + 154, y );
+        sprintf( s0, "%7d", charData[scrollInfo.pageTop + i - 1].present );
+        strcpy( s1, (char *)s0 );
+        strcat( s1, bookGP );
+        SetSpriteColor( msg[i + scrollInfo.pageIndexNum + 1], 7 );
+        if ( charData[scrollInfo.pageTop + i - 1].isFriend == -1 )
+        {
+            SetSpriteColor( msg[i + scrollInfo.pageIndexNum + 1], 0 );
+        }
+        msg[i + scrollInfo.pageIndexNum + 1]->SetKt( 1 );
+        msg[i + scrollInfo.pageIndexNum + 1]->Disp( s1, -1, 1.0f, 1.0f );
+        msg[i + scrollInfo.pageIndexNum + 1]->SetKt( 0 );
+    }
+    for ( i = 0; i < 17; i++ )
+    {
+        money += charData[i].present;
+    }
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
+    y = BookOfs[type][0] + 50;
+    if ( sel == 0 )
+    {
+        curX = x;
+        curY = y;
+    }
+    checkValue[0] = CheckBookLimit( 0, money );
+    msg[0]->SetPosInt( x, y );
+    if ( !countOver )
+    {
+        SetSpriteColor( msg[0], 7 );
+        SetSpriteColor( msg[1], 7 );
+    }
+    else
+    {
+        SetSpriteColor( msg[0], 18 );
+        SetSpriteColor( msg[1], 18 );
+    }
+    msg[0]->Disp( bookPresentTotal, -1, 1.0f, 1.0f );
+    sprintf( s0, "%9d%s", money, bookGP );
+    msg[1]->SetPosInt( x + 138, y );
+    msg[1]->SetKt( 1 );
+    msg[1]->Disp( s0, -1, 1.0f, 1.0f );
+    msg[1]->SetKt( 0 );
+    if ( helpDisp && sel == 0 )
+    {
+        if ( !countOver )
+        {
+            sprintf( s0, "%s%d%s%s", bookPresentTotal2, money, bookGP, "." );
+            strcpy( s1, (char *)s0 );
+            BookHelp50.str[1] = s1;
+            BookHelp50.str[2] = 0;
+            BookHelp50.str[3] = 0;
+            if ( !msgDispFlag )
+            {
+                ccMsg->DispMsg( &BookHelp50, 0 );
+            }
+        }
+        else if ( !wait )
+        {
+            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+            if ( !msgDispFlag )
+            {
+                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+            }
+        }
+    }
+    if ( helpDisp && sel != 0 )
+    {
+        sec = charData[now].partyTime;
+        hour = sec / 3600;
+        min = sec % 3600 / 60;
+        sec %= 60;
+        if ( sec == 60 )
+        {
+            min++;
+            sec = 0;
+        }
+        if ( min == 60 )
+        {
+            hour++;
+            min = 0;
+        }
+        memset( s0, 0, sizeof( s0 ) );
+        memset( s1, 0, sizeof( s1 ) );
+        memset( s2, 0, sizeof( s2 ) );
+        memset( s3, 0, sizeof( s3 ) );
+        memset( time, 0, sizeof( time ) );
+        sprintf( s0, "%s%d%s%s", bookPresent2, charData[now].present, bookGP, "." );
+        strcpy( s1, (char *)s0 );
+        sprintf( time, "%d:%.2d:%.2d", hour, min, sec );
+        sprintf( s0, "%s%s%s", bookPlayTime, time, bookTime );
+        strcpy( s2, (char *)s0 );
+        sprintf( s0, "%s%d%s", bookFriendly, charData[now].friendship, bookFriendly1 );
+        strcpy( s3, (char *)s0 );
+        BookHelp50.str[1] = s1;
+        BookHelp50.str[2] = s2;
+        BookHelp50.str[3] = s3;
+        if ( !msgDispFlag )
+        {
+            ccMsg->DispMsg( &BookHelp50, 0 );
+        }
+    }
+    y = BookOfs[type][0] + 70;
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34;
+    win->SetPosInt( x, y );
+    win->DispLineH( 13 );
 }
 #endif
 
