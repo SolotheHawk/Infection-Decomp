@@ -1,6 +1,8 @@
 // book.cpp -- TODO: one-line purpose
 
+#include <stdio.h>
 #include "source/book.h"
+#include "source/message.h"
 #include "source/tradelst.h"
 #include "source/spc.h"
 #include "source/common.h"
@@ -296,6 +298,90 @@ static inline ccItemList *ccGetSpcTradeList( ccSaveData *save, int n )
 static inline ccItemList *ccGetNpcTradeList( ccSaveData *save, int n )
 {
     return save->npcTradeList[n];
+}
+
+/*
+================
+BOOK::ItemEffect
+
+The screen flashes twice for a new item (invented name).
+================
+*/
+inline void BOOK::ItemEffect()
+{
+    ccScFade *fd = ccMenu->menuFade;
+
+    ccSeOn( 94 );
+    for ( int i = 0; i < 2; i++ )
+    {
+        fd->EntryFlash( 5, 0x80ffffff, 0.0f, 0.0f, 512.0f, 448.0f );
+        for ( int j = 0; j < 5; j++ )
+        {
+            Draw();
+            ccBreathThread( 1 );
+        }
+    }
+}
+
+/*
+================
+ccSetMsgPos
+
+Places the message window (invented name; retail loads ccMsg once).
+================
+*/
+static inline void ccSetMsgPos( ccMessage *msg, float x, float y )
+{
+    msg->dx = x;
+    msg->dy = y;
+}
+
+/*
+================
+BOOK::OpenMsg
+
+Shows a message and keeps the book drawn until it is closed (invented name).
+================
+*/
+inline void BOOK::OpenMsg( char *m0, char *m1, char *m2 )
+{
+    ccMsg->OpenInfo( m0, m1, m2, 0, -1, -1 );
+    ccSetMsgPos( ccMsg, 39.0f, 430.0f );
+    msgDispFlag = 1;
+    while ( !ccMsg->Check( 0 ) )
+    {
+        Draw();
+        ccBreathThread( 1 );
+    }
+    ccMsg->Close();
+    msgDispFlag = 0;
+}
+
+/*
+================
+BOOK::GetBook05Item
+
+The fifth book's items (invented name; retail expands it in GetBookItem).
+================
+*/
+inline void BOOK::GetBook05Item( BOOKITEM *itemtbl, int type, int sel, int num )
+{
+    char s1[128];
+    char s0[128];
+
+    memset( s1, 0, sizeof( s1 ) );
+    memset( s0, 0, sizeof( s0 ) );
+    if ( saveData->hyProccess[type][sel] < num )
+    {
+        ItemEffect();
+        sprintf( s1, "%s%d%s", BookItemMsg50.str[1], itemtbl->cnt, BookItemMsg50.str[2] );
+        OpenMsg( s1, "" );
+        OpenMsg( BookItemMsg5.str[1], BookItemMsg5.str[2] );
+        if ( BookAddItem( itemtbl ) == 1 )
+        {
+            saveData->hyProccess[type][sel] = num;
+        }
+    }
 }
 
 /*
@@ -883,11 +969,43 @@ BOOK::BookAddItem
 #ifdef NON_MATCHING // 0040d990 BookAddItem__4BOOKFP8BOOKITEM
 int BOOK::BookAddItem( BOOKITEM * )
 {
-    char str[128];                           // sp+160
-    char tmp[128];                           // sp+32
-    int flag;                                // v0
-    int num;                                 // v0
-    // TODO
+    char tmp[128];
+    char str[128];
+    int flag;
+    int num;
+
+    ccSeOn( 74 );
+    memset( str, 0, sizeof( str ) );
+    memset( tmp, 0, sizeof( tmp ) );
+    switch ( bookItemList[saveData->hyItem].category )
+    {
+    case 2:
+        sprintf( tmp, "%s%.2d", bookWallPaperAdd, bookItemList[saveData->hyItem].item );
+        strcpy( str, tmp );
+        OpenMsg( str, bookItemAddMsg );
+        num = bookItemList[saveData->hyItem].item - 1;
+        flag = 1 << num % 32;
+        saveData->dtWallpaperList[num / 32] |= flag;
+        break;
+    case 1:
+        sprintf( tmp, "%s%.2d", bookBgmAdd, bookItemList[saveData->hyItem].item );
+        strcpy( str, tmp );
+        OpenMsg( str, bookItemAddMsg );
+        num = bookItemList[saveData->hyItem].item - 1;
+        flag = 1 << num % 32;
+        saveData->dtBgmList[num / 32] |= flag;
+        break;
+    case 4:
+        sprintf( tmp, "%s%.2d", bookMovieAdd, bookItemList[saveData->hyItem].item );
+        strcpy( str, tmp );
+        OpenMsg( str, bookItemAddMsg, bookMovieNotice );
+        num = bookItemList[saveData->hyItem].item - 1;
+        flag = 1 << num % 32;
+        saveData->dtStrList[num / 32] |= flag;
+        break;
+    }
+    saveData->hyItem++;
+    return 1;
 }
 #endif
 
@@ -897,7 +1015,7 @@ BOOK::GetBook01Item
 ================
 */
 #ifdef NON_MATCHING // 0040ddd0 GetBook01Item__4BOOKFP8BOOKITEMiiii
-void BOOK::GetBook01Item( BOOKITEM *itemtbl, int type, int sel, int num, int  )
+void BOOK::GetBook01Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
     char s1[128];                            // sp+272
     char s0[128];                            // sp+144
@@ -914,11 +1032,47 @@ BOOK::GetBook02Item
 ================
 */
 #ifdef NON_MATCHING // 0040e220 GetBook02Item__4BOOKFP8BOOKITEMiiii
-void BOOK::GetBook02Item( BOOKITEM *itemtbl, int type, int sel, int num, int  )
+void BOOK::GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
-    char s1[128];                            // sp+272
-    char s0[128];                            // sp+144
-    // TODO
+    if ( saveData->hyProccess[type][sel] < num )
+    {
+        char s0[128];
+        char s1[128];
+
+        ItemEffect();
+        switch ( sel )
+        {
+        case 0:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, s0 );
+            strcpy( s0, BookItemMsg20.str[1] );
+            strcat( s0, s1 );
+            strcat( s0, BookItemMsg20.str[2] );
+            OpenMsg( s0, "" );
+            break;
+        case 1:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, s0 );
+            strcpy( s0, BookItemMsg21.str[1] );
+            strcat( s0, s1 );
+            strcat( s0, BookItemMsg21.str[2] );
+            OpenMsg( s0, BookItemMsg21.str[3] );
+            break;
+        case 2:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, s0 );
+            strcpy( s0, BookItemMsg22.str[1] );
+            strcat( s0, s1 );
+            strcat( s0, BookItemMsg22.str[2] );
+            OpenMsg( s0, BookItemMsg22.str[3] );
+            break;
+        }
+        OpenMsg( BookItemMsg2.str[1], BookItemMsg2.str[2] );
+        if ( BookAddItem( itemtbl ) == 1 )
+        {
+            saveData->hyProccess[type][sel] = num;
+        }
+    }
 }
 #endif
 
@@ -928,7 +1082,7 @@ BOOK::GetBook03Item
 ================
 */
 #ifdef NON_MATCHING // 0040e6f0 GetBook03Item__4BOOKFP8BOOKITEMiiii
-void BOOK::GetBook03Item( BOOKITEM *itemtbl, int type, int sel, int num, int  )
+void BOOK::GetBook03Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
     char s1[128];                            // sp+272
     char s0[128];                            // sp+144
@@ -942,7 +1096,7 @@ BOOK::GetBook04Item
 ================
 */
 #ifdef NON_MATCHING // 0040eca0 GetBook04Item__4BOOKFP8BOOKITEMiiii
-void BOOK::GetBook04Item( BOOKITEM *itemtbl, int type, int sel, int num, int  )
+void BOOK::GetBook04Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
     char s1[128];                            // sp+272
     char s0[128];                            // sp+144
@@ -956,7 +1110,7 @@ BOOK::GetBook06Item
 ================
 */
 #ifdef NON_MATCHING // 0040f100 GetBook06Item__4BOOKFP8BOOKITEMiiii
-void BOOK::GetBook06Item( BOOKITEM *itemtbl, int type, int sel, int num, int  )
+void BOOK::GetBook06Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
     char s1[128];                            // sp+272
     char s0[128];                            // sp+144
@@ -970,7 +1124,7 @@ BOOK::GetBook07Item
 ================
 */
 #ifdef NON_MATCHING // 0040f5d0 GetBook07Item__4BOOKFP8BOOKITEMiiii
-void BOOK::GetBook07Item( BOOKITEM *itemtbl, int type, int sel, int num, int  )
+void BOOK::GetBook07Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
     char s1[128];                            // sp+272
     char s0[128];                            // sp+144
@@ -984,7 +1138,7 @@ BOOK::GetBook08Item
 ================
 */
 #ifdef NON_MATCHING // 0040faa0 GetBook08Item__4BOOKFP8BOOKITEMiiii
-void BOOK::GetBook08Item( BOOKITEM *itemtbl, int type, int sel, int num, int  )
+void BOOK::GetBook08Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
     char s1[128];                            // sp+272
     char s0[128];                            // sp+144
@@ -997,13 +1151,46 @@ void BOOK::GetBook08Item( BOOKITEM *itemtbl, int type, int sel, int num, int  )
 BOOK::GetBookItem
 ================
 */
-#ifdef NON_MATCHING // 0040ffb0 GetBookItem__4BOOKFP8BOOKITEMiii
 void BOOK::GetBookItem( BOOKITEM *itemtbl, int value, int type, int sel )
 {
-    int n;                                   // s0
-    // TODO
+    int n;
+
+    for ( n = 1; itemtbl->cnt != -1; n++, itemtbl++ )
+    {
+        if ( value >= itemtbl->cnt )
+        {
+            helpDisp = 0;
+            switch ( type )
+            {
+            case 0:
+                GetBook01Item( itemtbl, value, type, sel, n );
+                break;
+            case 1:
+                GetBook02Item( itemtbl, value, type, sel, n );
+                break;
+            case 2:
+                GetBook03Item( itemtbl, value, type, sel, n );
+                break;
+            case 3:
+                GetBook04Item( itemtbl, value, type, sel, n );
+                break;
+            case 4:
+                GetBook05Item( itemtbl, type, sel, n );
+                break;
+            case 5:
+                GetBook06Item( itemtbl, value, type, sel, n );
+                break;
+            case 6:
+                GetBook07Item( itemtbl, value, type, sel, n );
+                break;
+            case 7:
+                GetBook08Item( itemtbl, value, type, sel, n );
+                break;
+            }
+        }
+        helpDisp = 1;
+    }
 }
-#endif
 
 /*
 ================

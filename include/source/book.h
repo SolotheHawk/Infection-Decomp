@@ -68,6 +68,11 @@ public:
     ~BOOK();
     // invented name: one frame of the book (retail expands it in ccThBook)
     void Ctrl();
+    // invented names: the flash for a new item, a message held until it is
+    // closed, and the fifth book's items (defined in book.cpp)
+    void ItemEffect();
+    void OpenMsg( char *m0, char *m1, char *m2 = 0 );
+    void GetBook05Item( BOOKITEM *itemtbl, int type, int sel, int num );
     int CheckBookLimit( int idx, int val );
     void CheckItemGet08();
     void CheckItemGet04();
@@ -84,14 +89,14 @@ public:
     void Disp02();
     void Disp03();
     void Disp01();
-    void GetBook08Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
-    void GetBook04Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
-    void GetBook07Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
-    void GetBook06Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
-    void GetBook01Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
+    void GetBook08Item( BOOKITEM *itemtbl, int , int type, int sel, int num );
+    void GetBook04Item( BOOKITEM *itemtbl, int , int type, int sel, int num );
+    void GetBook07Item( BOOKITEM *itemtbl, int , int type, int sel, int num );
+    void GetBook06Item( BOOKITEM *itemtbl, int , int type, int sel, int num );
+    void GetBook01Item( BOOKITEM *itemtbl, int , int type, int sel, int num );
     void Disp08();
-    void GetBook03Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
-    void GetBook02Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
+    void GetBook03Item( BOOKITEM *itemtbl, int , int type, int sel, int num );
+    void GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num );
     void CheckItemGet();
     // invented names: inline helpers of the list pages, defined in book.cpp
     void ScrollTo( int idx );
@@ -311,5 +316,30 @@ extern BOOKITEM Book81Item[11];
 extern BOOKITEM Book82Item[2];
 struct ccMsgData;
 extern ccMsgData BookHelp40;
+extern ccMsgData BookItemMsg1;
+extern ccMsgData BookItemMsg10;
+extern ccMsgData BookItemMsg11;
+extern ccMsgData BookItemMsg2;
+extern ccMsgData BookItemMsg20;
+extern ccMsgData BookItemMsg21;
+extern ccMsgData BookItemMsg22;
+extern ccMsgData BookItemMsg3;
+extern ccMsgData BookItemMsg30;
+extern ccMsgData BookItemMsg31;
+extern ccMsgData BookItemMsg4;
+extern ccMsgData BookItemMsg40;
+extern ccMsgData BookItemMsg5;
+extern ccMsgData BookItemMsg50;
+extern ccMsgData BookItemMsg6;
+extern ccMsgData BookItemMsg60;
+extern ccMsgData BookItemMsg61;
+extern ccMsgData BookItemMsg62;
+extern ccMsgData BookItemMsg7;
+extern ccMsgData BookItemMsg70;
+extern ccMsgData BookItemMsg71;
+extern ccMsgData BookItemMsg72;
+extern ccMsgData BookItemMsg8;
+extern ccMsgData BookItemMsg80;
+extern ccMsgData BookItemMsg81;
 
 #endif // BOOK_H
