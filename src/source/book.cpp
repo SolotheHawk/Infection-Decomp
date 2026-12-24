@@ -2402,6 +2402,67 @@ void BOOK::PadControl08()
 
 /*
 ================
+ccGetFoodCount
+
+The grandpa's food of an item number, the foods starting at item 26 (invented
+name).
+================
+*/
+static inline int ccGetFoodNum( int n )
+{
+    return saveData->pucciFoodCount[n];
+}
+
+static inline int ccFoodIndex( int id )
+{
+    return id - 26;
+}
+
+static inline int ccGetFoodCount( int id )
+{
+    return ccGetFoodNum( ccFoodIndex( id ) );
+}
+
+/*
+================
+ccGetInuTotal
+
+The most the book can show once every dog has been found (invented name).
+================
+*/
+static inline int ccGetInuTotal()
+{
+    for ( int i = 0; i < 9; i++ )
+    {
+        if ( !saveData->inuCount[i] )
+        {
+            return 0;
+        }
+    }
+    return 999999999;
+}
+
+/*
+================
+ccGetFoodTotal
+
+As ccGetInuTotal, over the grandpa's food (invented name).
+================
+*/
+static inline int ccGetFoodTotal()
+{
+    for ( int i = 0; i < 16; i++ )
+    {
+        if ( !saveData->pucciFoodCount[i] )
+        {
+            return 0;
+        }
+    }
+    return 999999999;
+}
+
+/*
+================
 BOOK::Disp02
 ================
 */
@@ -3220,16 +3281,224 @@ BOOK::Disp08
 #ifdef NON_MATCHING // 00419740 Disp08__4BOOKFv
 void BOOK::Disp08()
 {
-    ccNpcParam *inu;                         // v0
-    char s2[128];                            // sp+368
-    char s1[128];                            // sp+240
-    char s0[128];                            // sp+112
-    int foodTotal;                           // s5
-    int num;                                 // v0
-    int y;                                   // s2
-    int x;                                   // s1
-    int i;                                   // s0
-    // TODO
+    char s0[128];
+    char s1[128];
+    char s2[128];
+    ccNpcParam *inu;
+    int foodTotal;
+    int num;
+    int y;
+    int x;
+    int i;
+
+    memset( s0, 0, sizeof( s0 ) );
+    memset( s1, 0, sizeof( s1 ) );
+    memset( s2, 0, sizeof( s2 ) );
+    x = ( BookOfs[type][1] + 2 ) * 14;
+    title->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTitle8 ) / 2 * 20 ) / 2, y = BookOfs[type][0] + 10 );
+    SetSpriteColor( title, 7 );
+    title->Disp( bookTitle8, -1, 1.0f, 1.0f );
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
+    y = BookOfs[type][0] + 50;
+    switch ( isSubWinOpen )
+    {
+    case 0:
+        msg[0]->SetPosInt( x, y );
+        SetSpriteColor( msg[0], 7 );
+        msg[0]->Disp( bookPuchiList, -1, 1.0f, 1.0f );
+        if ( sel == 0 )
+        {
+            curX = x;
+            curY = y;
+            BookHelp80.str[2] = bookCharMsg2;
+            button->SetPos( 61.0f, 394.0f );
+            button->DispButton( 3 );
+            ccMsg->DispMsg( &BookHelp80, 0 );
+        }
+        msg[1]->SetPosInt( x, y + 20 );
+        SetSpriteColor( msg[1], 7 );
+        msg[1]->Disp( bookPuchiFoodList, -1, 1.0f, 1.0f );
+        if ( sel == 1 )
+        {
+            curX = x;
+            curY = y + 20;
+            BookHelp81.str[2] = bookCharMsg2;
+            button->SetPos( 61.0f, 394.0f );
+            button->DispButton( 3 );
+            ccMsg->DispMsg( &BookHelp81, 0 );
+        }
+        break;
+    case 1:
+        msg[20]->SetPosInt( x, y );
+        SetSpriteColor( msg[20], 7 );
+        msg[20]->Disp( bookPuchiList, -1, 1.0f, 1.0f );
+        msg[21]->SetPosInt( x, y + 20 );
+        SetSpriteColor( msg[21], 7 );
+        msg[21]->Disp( bookPuchiName, -1, 1.0f, 1.0f );
+        msg[22]->SetPosInt( x + 126, y + 20 );
+        SetSpriteColor( msg[22], 7 );
+        msg[22]->Disp( bookPuchiCnt, -1, 1.0f, 1.0f );
+        y += 40;
+        for ( i = 0; i < 9; y += 20, i++ )
+        {
+            inu = ccGetNpcParam( i + 145 );
+            num = saveData->inuCount[i];
+            msg[i]->SetPosInt( x, y );
+            SetSpriteColor( msg[i], 7 );
+            if ( num )
+            {
+                msg[i]->Disp( inu->base.name, -1, 1.0f, 1.0f );
+            }
+            else
+            {
+                SetSpriteColor( msg[i], 16 );
+                msg[i]->Disp( hiddenName, -1, 1.0f, 1.0f );
+            }
+            sprintf( s0, "%5d", num );
+            strcpy( s1, (char *)s0 );
+            SetSpriteColor( msg[i + 10], 7 );
+            if ( !num )
+            {
+                SetSpriteColor( msg[i + 10], 16 );
+            }
+            msg[i + 10]->SetPosInt( x + 182, y );
+            msg[i + 10]->SetKt( 1 );
+            msg[i + 10]->Disp( s1, -1, 1.0f, 1.0f );
+            msg[i + 10]->SetKt( 0 );
+        }
+        checkValue[0] = num = ccGetInuTotal();
+        BookHelp82.str[1] = bookBackMsg;
+        BookHelp82.str[2] = 0;
+        BookHelp82.str[3] = 0;
+        ccMsg->DispMsg( &BookHelp82, 0 );
+        button->SetPos( 61.0f, 372.0f );
+        button->DispButton( 0 );
+        break;
+    case 2:
+        foodTotal = 0;
+        for ( i = 0; i < 16; i++ )
+        {
+            foodTotal += saveData->pucciFoodCount[i];
+        }
+        y += 40;
+        for ( i = 0; i < scrollInfo.pageIndexNum; y += 20, i++ )
+        {
+            if ( sel != 0 && scrollInfo.allIndex == i + scrollInfo.pageTop )
+            {
+                curX = x;
+                curY = y;
+                now = scrollInfo.allIndex;
+            }
+            num = ccGetFoodCount( i + 26 + scrollInfo.pageTop );
+            msg[i]->SetPosInt( x, y );
+            SetSpriteColor( msg[i], 7 );
+            if ( !num )
+            {
+                SetSpriteColor( msg[i], 16 );
+            }
+            if ( !num )
+            {
+                msg[i]->Disp( hiddenName, -1, 1.0f, 1.0f );
+            }
+            else
+            {
+                msg[i]->Disp( gimmickTbl[i + 22 + scrollInfo.pageTop].param.base.name, -1, 1.0f, 1.0f );
+            }
+            sprintf( s0, "%5d", num );
+            strcpy( s1, (char *)s0 );
+            SetSpriteColor( msg[i + scrollInfo.pageIndexNum], 7 );
+            if ( !num )
+            {
+                SetSpriteColor( msg[i + scrollInfo.pageIndexNum], 16 );
+            }
+            strcat( s1, bookPuchiNum );
+            msg[i + scrollInfo.pageIndexNum]->SetPosInt( x + 154, y );
+            msg[i + scrollInfo.pageIndexNum]->SetKt( 1 );
+            msg[i + scrollInfo.pageIndexNum]->Disp( s1, -1, 1.0f, 1.0f );
+            msg[i + scrollInfo.pageIndexNum]->SetKt( 0 );
+        }
+        y = BookOfs[type][0] + 50;
+        checkValue[0] = CheckBookLimit( 0, foodTotal );
+        msg[33]->SetPosInt( x, y );
+        if ( !countOver )
+        {
+            SetSpriteColor( msg[33], 7 );
+        }
+        else
+        {
+            SetSpriteColor( msg[33], 18 );
+        }
+        msg[33]->Disp( puchiFoodTotal, -1, 1.0f, 1.0f );
+        sprintf( s0, "%6d", foodTotal );
+        strcpy( s1, (char *)s0 );
+        msg[34]->SetPosInt( x + 146, y );
+        if ( !countOver )
+        {
+            SetSpriteColor( msg[34], 7 );
+        }
+        else
+        {
+            SetSpriteColor( msg[34], 18 );
+        }
+        msg[34]->Disp( s1, -1, 1.0f, 1.0f );
+        if ( sel == 0 )
+        {
+            curX = x;
+            curY = y;
+        }
+        if ( helpDisp )
+        {
+            if ( sel == 0 )
+            {
+                if ( !countOver )
+                {
+                    sprintf( s0, "%d%s%s", foodTotal, bookPuchiNum, bookCnt2 );
+                    strcpy( s1, (char *)s0 );
+                    strcpy( s0, s1 );
+                    strcat( s0, puchiFoodTotal2 );
+                    BookHelp82.str[1] = s0;
+                    BookHelp82.str[2] = bookBackMsg;
+                    BookHelp82.str[3] = 0;
+                    button->SetPos( 61.0f, 396.0f );
+                    button->DispButton( 0 );
+                    if ( !msgDispFlag )
+                    {
+                        ccMsg->DispMsg( &BookHelp82, 0 );
+                    }
+                }
+                else if ( !wait )
+                {
+                    BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                    if ( !msgDispFlag )
+                    {
+                        ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                    }
+                }
+            }
+            else
+            {
+                num = ccGetFoodNum( now );
+                sprintf( s0, "%d%s", num, bookPuchiFoodNum );
+                strcpy( s0, gimmickTbl[now + 22].param.base.name );
+                strcat( s0, bookPuchiFood );
+                BookHelp82.str[1] = s0;
+                BookHelp82.str[2] = bookBackMsg;
+                BookHelp82.str[3] = 0;
+                button->SetPos( 61.0f, 396.0f );
+                button->DispButton( 0 );
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp82, 0 );
+                }
+            }
+        }
+        checkValue[1] = ccGetFoodTotal();
+        y = BookOfs[type][0] + 70;
+        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34;
+        win->SetPosInt( x, y );
+        win->DispLineH( 11 );
+        break;
+    }
 }
 #endif
 
