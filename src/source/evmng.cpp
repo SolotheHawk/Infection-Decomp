@@ -747,7 +747,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
 ccEvent::MenuBan
 ================
 */
-#ifdef NON_MATCHING // 001b2460 MenuBan__7ccEventFv
+#ifdef NON_MATCHING // 001b2460 MenuBan__7ccEventFv OPEN: 5 of 88 words, register/schedule: the menu and the constants swap registers; 0 words with SetForbid/SetTargetForbid/SetPanel/SetMap setters in menu.h
 void ccEvent::MenuBan()
 {
     int i;
@@ -789,7 +789,7 @@ void ccEvent::MenuBan()
 ccEvent::MenuClr
 ================
 */
-#ifdef NON_MATCHING // 001b25c0 MenuClr__7ccEventFv
+#ifdef NON_MATCHING // 001b25c0 MenuClr__7ccEventFv OPEN: 5 of 122 words, register/schedule: the menu and the constants swap registers; 0 words with SetForbid/SetTargetForbid/SetPanel/SetMap setters in menu.h
 void ccEvent::MenuClr()
 {
     int i;
@@ -1196,7 +1196,7 @@ int ccEvent::CheckAreaCode( short c0, short c1, short c2 )
 ccEvent::CheckOperate
 ================
 */
-#ifdef NON_MATCHING // 001b32f0 CheckOperate__7ccEventFii
+#ifdef NON_MATCHING // 001b32f0 CheckOperate__7ccEventFii OPEN: 5 of 56 words, register/schedule: the base parameters (a3) and the target (t0) swap registers
 int ccEvent::CheckOperate( int num, int flag )
 {
     int ret = 1;
@@ -1544,7 +1544,7 @@ void ccDisableThEvent()
 ccStartEvent
 ================
 */
-#ifdef NON_MATCHING // 001b5380 ccStartEvent__Fii
+#ifdef NON_MATCHING // 001b5380 ccStartEvent__Fii OPEN: 9 of 154 words, register/schedule: the save data and the loop counter swap registers; 0 words with ccSaveData::AddClearFlag and SetCrisis in sdmng.h
 void ccStartEvent( int vol, int sf )
 {
     int grp;
