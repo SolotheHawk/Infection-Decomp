@@ -105,6 +105,8 @@ public:
     int NextEnemy( int idx );
     int PrevEnemy( int idx );
     int NextMember( int idx );
+    int NextFood( int idx );
+    int PrevFood( int idx );
 
     int type;                                    // 0x00
     ccMask *bg;                                  // 0x04

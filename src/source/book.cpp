@@ -44,7 +44,7 @@ inline void BOOK::ScrollTo( int idx )
     {
         if ( scrollInfo.allIndex > idx )
         {
-            do
+            for ( ;; )
             {
                 if ( scrollInfo.pageIndex != 0 )
                 {
@@ -56,11 +56,15 @@ inline void BOOK::ScrollTo( int idx )
                     scrollInfo.allIndex--;
                     scrollInfo.pageTop--;
                 }
-            } while ( scrollInfo.allIndex != idx );
+                if ( scrollInfo.allIndex == idx )
+                {
+                    return;
+                }
+            }
         }
         else if ( scrollInfo.allIndex < idx )
         {
-            do
+            for ( ;; )
             {
                 if ( scrollInfo.pageIndex != scrollInfo.pageIndexNum - 1 )
                 {
@@ -72,7 +76,11 @@ inline void BOOK::ScrollTo( int idx )
                     scrollInfo.allIndex++;
                     scrollInfo.pageTop++;
                 }
-            } while ( scrollInfo.allIndex != idx );
+                if ( scrollInfo.allIndex == idx )
+                {
+                    return;
+                }
+            }
         }
     }
 }
@@ -115,11 +123,11 @@ inline int BOOK::PrevFriend( int idx )
     {
         return -1;
     }
-    for ( ; idx >= 0; idx-- )
+    for ( int i = idx; i >= 0; i-- )
     {
-        if ( charData[idx].isFriend > 0 )
+        if ( charData[i].isFriend > 0 )
         {
-            return idx;
+            return i;
         }
     }
     return -1;
@@ -138,11 +146,11 @@ inline int BOOK::NextEnemy( int idx )
     {
         return -1;
     }
-    for ( ; idx < 304; idx++ )
+    for ( int i = idx; i < 304; i++ )
     {
-        if ( enemyData[idx].killCnt > 0 )
+        if ( enemyData[i].killCnt > 0 )
         {
-            return idx;
+            return i;
         }
     }
     return -1;
@@ -161,11 +169,11 @@ inline int BOOK::PrevEnemy( int idx )
     {
         return -1;
     }
-    for ( ; idx >= 0; idx-- )
+    for ( int i = idx; i >= 0; i-- )
     {
-        if ( enemyData[idx].killCnt > 0 )
+        if ( enemyData[i].killCnt > 0 )
         {
-            return idx;
+            return i;
         }
     }
     return -1;
@@ -184,11 +192,57 @@ inline int BOOK::NextMember( int idx )
     {
         return -1;
     }
-    for ( ; idx < 17; idx++ )
+    for ( int i = idx; i < 17; i++ )
     {
-        if ( charData[idx].isFriend > 0 )
+        if ( charData[i].isFriend > 0 )
         {
-            return idx;
+            return i;
+        }
+    }
+    return -1;
+}
+
+/*
+================
+BOOK::NextFood
+
+As NextFriend, over the grandpa's food (invented name).
+================
+*/
+inline int BOOK::NextFood( int idx )
+{
+    if ( idx >= 16 )
+    {
+        return -1;
+    }
+    for ( int i = idx; i < 16; i++ )
+    {
+        if ( saveData->pucciFoodCount[i] > 0 )
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/*
+================
+BOOK::PrevFood
+
+(invented name)
+================
+*/
+inline int BOOK::PrevFood( int idx )
+{
+    if ( idx < 0 )
+    {
+        return -1;
+    }
+    for ( int i = idx; i >= 0; i-- )
+    {
+        if ( saveData->pucciFoodCount[i] > 0 )
+        {
+            return i;
         }
     }
     return -1;
@@ -1732,7 +1786,6 @@ void BOOK::CheckItemGet03()
 BOOK::PadControl03
 ================
 */
-#ifdef NON_MATCHING // 004111a0 PadControl03__4BOOKFv
 void BOOK::PadControl03()
 {
     int i;
@@ -1820,7 +1873,6 @@ void BOOK::PadControl03()
         keyWait = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -1947,7 +1999,6 @@ void BOOK::PadControl04()
 BOOK::PadControl05
 ================
 */
-#ifdef NON_MATCHING // 00412050 PadControl05__4BOOKFv
 void BOOK::PadControl05()
 {
     int i;
@@ -2028,7 +2079,6 @@ void BOOK::PadControl05()
         wait--;
     }
 }
-#endif
 
 /*
 ================
@@ -2176,13 +2226,183 @@ void BOOK::PadControl07()
 BOOK::PadControl08
 ================
 */
-#ifdef NON_MATCHING // 00412aa0 PadControl08__4BOOKFv
 void BOOK::PadControl08()
 {
-    int i;                                   // v0
-    // TODO
+    int i;
+
+    switch ( isSubWinOpen )
+    {
+    case 0:
+        if ( wait == 0 )
+        {
+            if ( ccSys->pad[0].push & PAD_DOWN )
+            {
+                if ( sel != 1 )
+                {
+                    ccSeOn( 17 );
+                    sel++;
+                }
+            }
+            else if ( ccSys->pad[0].push & PAD_UP )
+            {
+                if ( sel != 0 )
+                {
+                    ccSeOn( 17 );
+                    sel--;
+                }
+            }
+            if ( ccSys->pad[0].push & saveData->assignPADok )
+            {
+                if ( sel == 0 )
+                {
+                    ccSeOn( 16 );
+                    BookOfs[type][0] = 40;
+                    BookOfs[type][1] = 17;
+                    BookOfs[type][2] = 13;
+                    isSubWinOpen = 1;
+                    wait = 15;
+                }
+                else
+                {
+                    sel = 0;
+                    win->InitCursol( 0 );
+                    scrollInfo.pageIndexNum = 8;
+                    scrollInfo.allIndexNum = 16;
+                    scrollInfo.pageIndex = 0;
+                    scrollInfo.allIndex = 0;
+                    scrollInfo.pageTop = 0;
+                    ccSeOn( 16 );
+                    BookOfs[type][0] = 40;
+                    BookOfs[type][1] = 17;
+                    BookOfs[type][2] = 12;
+                    isSubWinOpen = 2;
+                    wait = 15;
+                }
+            }
+        }
+        else
+        {
+            wait--;
+        }
+        break;
+    case 1:
+        if ( wait == 0 )
+        {
+            if ( ccSys->pad[0].push & saveData->assignPADcancel )
+            {
+                sel = 0;
+                win->InitCursol( 0 );
+                ccSeOn( 19 );
+                BookOfs[type][0] = 80;
+                BookOfs[type][1] = 12;
+                BookOfs[type][2] = 4;
+                isSubWinOpen = 0;
+                cancelFlag = 1;
+                keyWait = 0;
+            }
+        }
+        else
+        {
+            wait--;
+        }
+        break;
+    case 2:
+        if ( wait == 0 )
+        {
+            if ( sel == 0 )
+            {
+                if ( ccSys->pad[0].push & saveData->assignPADcancel )
+                {
+                    sel = 0;
+                    win->InitCursol( 0 );
+                    ccSeOn( 19 );
+                    BookOfs[type][0] = 80;
+                    BookOfs[type][1] = 12;
+                    BookOfs[type][2] = 4;
+                    isSubWinOpen = 0;
+                    cancelFlag = 1;
+                    keyWait = 0;
+                }
+                else if ( ccSys->pad[0].repeat & PAD_DOWN )
+                {
+                    if ( sel != 1 )
+                    {
+                        keyWait = 2;
+                        ccSeOn( 17 );
+                        sel++;
+                        if ( sel == 1 )
+                        {
+                            i = NextFood( scrollInfo.allIndex );
+                            if ( i == -1 )
+                            {
+                                sel--;
+                            }
+                            else
+                            {
+                                ScrollTo( i );
+                            }
+                        }
+                    }
+                }
+                else if ( ccSys->pad[0].direct & PAD_UP )
+                {
+                    if ( sel != 0 )
+                    {
+                        keyWait = 2;
+                        ccSeOn( 17 );
+                        sel--;
+                    }
+                }
+            }
+            else
+            {
+                if ( ccSys->pad[0].push & saveData->assignPADcancel )
+                {
+                    sel = 1;
+                    ccSeOn( 19 );
+                    BookOfs[type][0] = 80;
+                    BookOfs[type][1] = 12;
+                    BookOfs[type][2] = 4;
+                    isSubWinOpen = 0;
+                    win->InitCursol( 0 );
+                    cancelFlag = 1;
+                    keyWait = 0;
+                }
+                else if ( ccSys->pad[0].repeat & PAD_DOWN )
+                {
+                    i = NextFood( scrollInfo.allIndex + 1 );
+                    keyWait = 2;
+                    ccSeOn( 17 );
+                    if ( i != -1 )
+                    {
+                        ScrollTo( i );
+                    }
+                }
+                else if ( ccSys->pad[0].repeat & PAD_UP )
+                {
+                    i = PrevFood( scrollInfo.allIndex - 1 );
+                    ccSeOn( 17 );
+                    if ( i != -1 )
+                    {
+                        ScrollTo( i );
+                        keyWait = 2;
+                    }
+                    else
+                    {
+                        keyWait = 2;
+                        ScrollTo( 0 );
+                        sel--;
+                    }
+                }
+            }
+        }
+        else
+        {
+            wait--;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
