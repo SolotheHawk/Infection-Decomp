@@ -1453,20 +1453,158 @@ BOOK::Disp01
 #ifdef NON_MATCHING // 00410410 Disp01__4BOOKFv
 void BOOK::Disp01()
 {
-    char str[128];                           // sp+896
-    char help[128];                          // sp+768
-    char time[128];                          // sp+640
-    char s3[128];                            // sp+512
-    char s2[128];                            // sp+384
-    char s1[128];                            // sp+256
-    char s0[128];                            // sp+128
-    int sec;                                 // s5
-    int min;                                 // s2
-    int hour;                                // s6
-    int num;                                 // v0
-    int y;                                   // s1
-    int x;                                   // s0
-    // TODO
+    char s0[128];
+    char s1[128];
+    char s2[128];
+    char s3[128];
+    char time[128];
+    char help[128];
+    char str[128];
+    int sec;
+    int min;
+    int hour;
+    int num;
+    int y;
+    int x;
+
+    memset( s0, 0, sizeof( s0 ) );
+    memset( s1, 0, sizeof( s1 ) );
+    memset( s2, 0, sizeof( s2 ) );
+    memset( s3, 0, sizeof( s3 ) );
+    memset( time, 0, sizeof( time ) );
+    memset( help, 0, sizeof( help ) );
+    memset( str, 0, sizeof( str ) );
+    x = ( BookOfs[type][1] + 2 ) * 14;
+    title->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTitle1 ) / 2 * 20 ) / 2, y = BookOfs[type][0] + 10 );
+    SetSpriteColor( title, 7 );
+    title->Disp( bookTitle1, -1, 1.0f, 1.0f );
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
+    y = BookOfs[type][0] + 50;
+    num = saveData->areaCount;
+    checkValue[0] = CheckBookLimit( 0, num );
+    msg[1]->SetPosInt( x, y );
+    if ( sel == 0 )
+    {
+        curX = x;
+        curY = y;
+    }
+    if ( !countOver )
+    {
+        SetSpriteColor( msg[1], 7 );
+    }
+    else
+    {
+        SetSpriteColor( msg[1], 18 );
+    }
+    msg[1]->Disp( bookAreaMsg, -1, 1.0f, 1.0f );
+    msg[2]->SetPosInt( x + ccKanjiStrWidth( bookAreaMsg, 0 ) + 14, y );
+    sprintf( s0, "%5d", num );
+    strcpy( s1, (char *)s0 );
+    msg[2]->SetKt( 1 );
+    if ( !countOver )
+    {
+        SetSpriteColor( msg[2], 7 );
+    }
+    else
+    {
+        SetSpriteColor( msg[2], 18 );
+    }
+    msg[2]->Disp( s1, -1, 1.0f, 1.0f );
+    msg[2]->SetKt( 0 );
+    if ( helpDisp && sel == 0 )
+    {
+        if ( !countOver )
+        {
+            sprintf( s0, "%d", num );
+            strcpy( s1, (char *)s0 );
+            strcat( s1, bookCnt0 );
+            strcpy( help, bookCnt1 );
+            strcat( help, s1 );
+            strcat( help, bookCnt2 );
+            BookHelp10.str[3] = help;
+            if ( !msgDispFlag )
+            {
+                ccMsg->DispMsg( &BookHelp10, 0 );
+            }
+        }
+        else if ( !wait )
+        {
+            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+            if ( !msgDispFlag )
+            {
+                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+            }
+        }
+    }
+    if ( sel == 1 )
+    {
+        curX = x;
+        curY = y + 20;
+    }
+    num = saveData->playTime / 60;
+    hour = num / 3600;
+    min = num % 3600 / 60;
+    sec = num % 3600 % 60;
+    if ( sec == 60 )
+    {
+        min++;
+        sec = 0;
+    }
+    if ( min == 60 )
+    {
+        hour++;
+        min = 0;
+    }
+    num = hour * 10000 + min * 100 + sec;
+    checkValue[1] = CheckBookLimit( 1, num );
+    msg[3]->SetPosInt( x, y + 20 );
+    if ( !countOver )
+    {
+        SetSpriteColor( msg[3], 7 );
+    }
+    else
+    {
+        SetSpriteColor( msg[3], 18 );
+    }
+    msg[3]->Disp( bookTimeMsg, -1, 1.0f, 1.0f );
+    sprintf( s0, "%3d:%.2d:%.2d", hour, min, sec );
+    strcpy( time, (char *)s0 );
+    sprintf( s0, "%d:%.2d:%.2d", hour, min, sec );
+    strcpy( s1, (char *)s0 );
+    msg[4]->SetPosInt( x + ccKanjiStrWidth( bookAreaMsg, 0 ) - 18, y + 20 );
+    msg[4]->SetKt( 1 );
+    if ( !countOver )
+    {
+        SetSpriteColor( msg[4], 7 );
+    }
+    else
+    {
+        SetSpriteColor( msg[4], 18 );
+    }
+    msg[4]->Disp( time, -1, 1.0f, 1.0f );
+    msg[4]->SetKt( 0 );
+    if ( helpDisp && sel == 1 )
+    {
+        if ( !countOver )
+        {
+            strcpy( help, bookCnt3 );
+            strcat( help, s1 );
+            strcat( help, "." );
+            BookHelp11.str[3] = help;
+            if ( !msgDispFlag )
+            {
+                ccMsg->DispMsg( &BookHelp11, 0 );
+            }
+        }
+        else if ( !wait )
+        {
+            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+            if ( !msgDispFlag )
+            {
+                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+            }
+        }
+    }
 }
 #endif
 
