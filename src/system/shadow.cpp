@@ -98,6 +98,28 @@ static inline void ccShadowCopyIVector( int *d, const int *s )
     d[3] = s[3];
 }
 
+// invented name: a shadow vertex as an integer vector with w = 1
+static inline void ccShadowGetVertex( int *d, const ccShadowVertWork *v )
+{
+    d[0] = v->vec.x;
+    d[1] = v->vec.y;
+    d[2] = v->vec.z;
+    d[3] = 1;
+}
+
+// invented name: the cross product of two 12-bit fixed-point integer vectors, with w = 1
+static inline void ccShadowCross12( int *d, const int *a, const int *b )
+{
+    long y = (long)a[2] * b[0] - (long)a[0] * b[2];
+    long z = (long)a[0] * b[1] - (long)a[1] * b[0];
+    long x = (long)a[1] * b[2] - (long)a[2] * b[1];
+
+    d[0] = x >> 12;
+    d[1] = y >> 12;
+    d[2] = z >> 12;
+    d[3] = 1;
+}
+
 static int SetShadowNormal2( Spad00 *s )
 {
     float f;
@@ -141,13 +163,69 @@ static int SetShadowNormal2( Spad00 *s )
 SetShadowWork2
 ================
 */
-#ifdef NON_MATCHING // 001403c0 SetShadowWork2__FP6Spad00iP12ccChunkIndex
 static void SetShadowWork2( Spad00 *s, int nNum, ccChunkIndex * )
 {
-    int i;                                   // v1
-    // TODO
+    int i;
+
+    ccShadowGetVertex( s->iv1, &s->vTbl[s->id1] );
+    ccShadowGetVertex( s->iv2, &s->vTbl[s->id2] );
+    ccShadowGetVertex( s->iv3, &s->vTbl[s->id3] );
+    s->iv2[0] = s->iv2[0] - s->iv1[0];
+    s->iv2[1] = s->iv2[1] - s->iv1[1];
+    s->iv2[2] = s->iv2[2] - s->iv1[2];
+    s->iv2[3] = s->iv2[3] - s->iv1[3];
+    s->iv3[0] = s->iv3[0] - s->iv1[0];
+    s->iv3[1] = s->iv3[1] - s->iv1[1];
+    s->iv3[2] = s->iv3[2] - s->iv1[2];
+    s->iv3[3] = s->iv3[3] - s->iv1[3];
+    for ( i = 0; i < s->wNum; i++ )
+    {
+        if ( s->wTbl[i].flag == 0 && s->id1 == s->wTbl[i].id2 && s->id2 == s->wTbl[i].id1 )
+        {
+            if ( nNum == s->wTbl[i].idn1 )
+            {
+                s->nf2++;
+                if ( i == s->wNum - 1 )
+                {
+                    s->wNum--;
+                }
+                else
+                {
+                    s->wNum--;
+                    s->wTbl[i] = s->wTbl[s->wNum];
+                }
+                return;
+            }
+            else
+            {
+                ccShadowCopyIVector( s->in1, s->inTbl[s->wTbl[i].idn1] );
+                if ( (long)s->in1[0] * s->iv3[0] + (long)s->in1[1] * s->iv3[1] + (long)s->in1[2] * s->iv3[2] < 0 )
+                {
+                    s->nf0++;
+                    ccShadowCross12( s->in1, s->in1, s->in );
+                    s->wTbl[i].idn2 = s->wTbl[i].idn1;
+                    s->wTbl[i].idn1 = nNum;
+                    return;
+                }
+                else
+                {
+                    s->nf1++;
+                    ccShadowCross12( s->in1, s->in, s->in1 );
+                    s->wTbl[i].idn2 = s->wTbl[i].idn1;
+                    s->wTbl[i].idn1 = nNum;
+                    return;
+                }
+            }
+            return;
+        }
+    }
+    s->wTbl[s->wNum].flag = 0;
+    s->wTbl[s->wNum].id1 = s->id1;
+    s->wTbl[s->wNum].id2 = s->id2;
+    s->wTbl[s->wNum].idn1 = nNum;
+    s->wTbl[s->wNum].idn2 = -1 - nNum;
+    s->wNum++;
 }
-#endif
 
 /*
 ================
