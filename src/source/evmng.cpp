@@ -1605,14 +1605,6 @@ static inline ccSpcChar *ccEvFindSpc( const short &code )
     return ch;
 }
 
-// invented name: opens the message's information window without showing it
-static inline void ccEvChangeInfoHidden( ccMessage *msg, char *s0, char *s1, char *s2, char *s3, int grp, int num )
-{
-    msg->ChangeInfo( s0, s1, s2, s3, grp, num );
-    msg->windowStatus = 0;
-    msg->windowAlpha = 0;
-}
-
 // invented name: turns a scripted turn's speed into the object's rotation speed
 // (1 stands for the default speed)
 static inline void ccEvSetObjRot( ccEntryObj *o, short deg, short spd )
@@ -2051,7 +2043,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         {
                             dtMenu->openReqNum = 7;
                         }
-                        ccEvChangeInfoHidden( ccMsg, str[0], str[1], str[2], 0, grp, eos->msg );
+                        ccMsg->ChangeInfoHidden( str[0], str[1], str[2], 0, grp, eos->msg );
                         ccBreathThread( 10 );
                         while ( ccMsg->Check( 0 ) == 0 )
                         {
@@ -2069,7 +2061,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         {
                             ccBreathThread( 1 );
                         }
-                        ccEvChangeInfoHidden( ccMsg, str[0], str[1], str[2], 0, grp, eos->msg );
+                        ccMsg->ChangeInfoHidden( str[0], str[1], str[2], 0, grp, eos->msg );
                         ccBreathThread( 10 );
                         while ( ccMsg->Check( 0 ) == 0 )
                         {
@@ -2089,7 +2081,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         ccMsg = new ccMessage;
                         ccMsg->layer = msgLayer;
                     }
-                    ccEvChangeInfoHidden( ccMsg, str[0], str[1], str[2], 0, grp, eos->msg );
+                    ccMsg->ChangeInfoHidden( str[0], str[1], str[2], 0, grp, eos->msg );
                     for ( i = 0; i < 10; i++ )
                     {
                         ccBreathThread( 1 );

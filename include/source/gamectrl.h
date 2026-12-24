@@ -8,8 +8,6 @@
 #ifndef GAMECTRL_H
 #define GAMECTRL_H
 
-#include "source/common.h"
-
 #include "sdk/sce.h"
 
 class ccChar;
@@ -69,13 +67,6 @@ void ccEntryCmnd( ccChar *cmnd );
 ccChar *ccSearchNearPerson( ccChar *ch, int type, int dcon, float lim );
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
-// invented name: how far from the player the character in a command list lies (retail loads it before the range
-// it is compared with: ccCheckTargetRange and ccCheckSkillUseful)
-static inline float ccGetCmndDist( ccChar *cmnd )
-{
-    return cmnd->cmndDist;
-}
-
 extern ccChar *cmndPcRoot;
 extern ccChar *cmndPcLast;
 extern ccChar *cmndEneRoot;

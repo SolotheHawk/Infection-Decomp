@@ -30,14 +30,6 @@
 
 #include <string.h>
 
-// invented name: opens the message's information window without showing it
-static inline void ccChangeInfoHidden( ccMessage *msg, char *s0, char *s1, char *s2, char *s3, int grp, int num )
-{
-    msg->ChangeInfo( s0, s1, s2, s3, grp, num );
-    msg->windowStatus = 0;
-    msg->windowAlpha = 0;
-}
-
 // invented name: a message's line by number, or 0 when it is empty
 static inline char *ccGetMsgLine( char *m, int n )
 {
@@ -48,12 +40,6 @@ static inline char *ccGetMsgLine( char *m, int n )
         line = 0;
     }
     return line;
-}
-
-// invented name: sets the menu's background state (retail loads the menu before the constant)
-static inline void ccSetBgStatus( ccMenuCtrl *menu, int s )
-{
-    menu->bgStatus = s;
 }
 
 // invented name: shows the menu for some frames
@@ -85,7 +71,7 @@ static inline void ccEpitaphOpen( char **str )
     char *m1 = ccGetMsgLine( *str, 1 );
     char *m2 = ccGetMsgLine( *str, 2 );
 
-    ccChangeInfoHidden( ccMsg, m0, m1, m2, 0, -1, -1 );
+    ccMsg->ChangeInfoHidden( m0, m1, m2, 0, -1, -1 );
 }
 
 static void ccEpitaphMsg( char **estr0, int mn );
@@ -196,7 +182,7 @@ int ccCheckSkillUseful( int sid )
             while ( cmnd )
             {
                 if ( ( sk->targetType & cmnd->GetType() )
-                     && ccGetCmndDist( cmnd ) <= sk->triggerRange + cmnd->base->width
+                     && cmnd->GetCmndDist() <= sk->triggerRange + cmnd->base->width
                      && cmnd->condition.dead == 0 )
                 {
                     float pos[4];
@@ -243,7 +229,6 @@ int ccCheckSkillUseful( int sid )
 ccUseItemRequest
 ================
 */
-#ifdef NON_MATCHING // 0057aa80 ccUseItemRequest__FP6ccCharP6ccCharii OPEN: 353 of 1623 words, referent: epitaphStr0X is reached absolutely, so menumsg.h must declare it unsized
 void ccUseItemRequest( ccChar *cp, ccChar *tp, int itemID, int pn )
 {
     int category;
@@ -326,323 +311,324 @@ void ccUseItemRequest( ccChar *cp, ccChar *tp, int itemID, int pn )
         switch ( id )
         {
         case 0:
-                bta->pAtk += 10;
-                if ( bta->pAtk > 999 )
-                {
-                    bta->pAtk = 999;
-                }
-                sn = 2;
-                un = 1;
-                break;
+            bta->pAtk += 10;
+            if ( bta->pAtk > 999 )
+            {
+                bta->pAtk = 999;
+            }
+            sn = 2;
+            un = 1;
+            break;
         case 1:
-                bta->pDef += 10;
-                if ( bta->pDef > 999 )
-                {
-                    bta->pDef = 999;
-                }
-                sn = 3;
-                un = 1;
-                break;
+            bta->pDef += 10;
+            if ( bta->pDef > 999 )
+            {
+                bta->pDef = 999;
+            }
+            sn = 3;
+            un = 1;
+            break;
         case 2:
-                bta->mAtk += 10;
-                if ( bta->mAtk > 999 )
-                {
-                    bta->mAtk = 999;
-                }
-                sn = 6;
-                un = 1;
-                break;
+            bta->mAtk += 10;
+            if ( bta->mAtk > 999 )
+            {
+                bta->mAtk = 999;
+            }
+            sn = 6;
+            un = 1;
+            break;
         case 3:
-                bta->mDef += 10;
-                if ( bta->mDef > 999 )
-                {
-                    bta->mDef = 999;
-                }
-                sn = 7;
-                un = 1;
-                break;
+            bta->mDef += 10;
+            if ( bta->mDef > 999 )
+            {
+                bta->mDef = 999;
+            }
+            sn = 7;
+            un = 1;
+            break;
         case 4:
-                bta->pHit += 10;
-                if ( bta->pHit > 999 )
-                {
-                    bta->pHit = 999;
-                }
-                sn = 4;
-                un = 1;
-                break;
+            bta->pHit += 10;
+            if ( bta->pHit > 999 )
+            {
+                bta->pHit = 999;
+            }
+            sn = 4;
+            un = 1;
+            break;
         case 5:
-                bta->pEva += 10;
-                if ( bta->pEva > 999 )
-                {
-                    bta->pEva = 999;
-                }
-                sn = 5;
-                un = 1;
-                break;
+            bta->pEva += 10;
+            if ( bta->pEva > 999 )
+            {
+                bta->pEva = 999;
+            }
+            sn = 5;
+            un = 1;
+            break;
         case 6:
-                atr->soil += 10;
-                if ( atr->soil > 999 )
-                {
-                    atr->soil = 999;
-                }
-                sn = 10;
-                un = 1;
-                break;
+            atr->soil += 10;
+            if ( atr->soil > 999 )
+            {
+                atr->soil = 999;
+            }
+            sn = 10;
+            un = 1;
+            break;
         case 7:
-                atr->water += 10;
-                if ( atr->water > 999 )
-                {
-                    atr->water = 999;
-                }
-                sn = 11;
-                un = 1;
-                break;
+            atr->water += 10;
+            if ( atr->water > 999 )
+            {
+                atr->water = 999;
+            }
+            sn = 11;
+            un = 1;
+            break;
         case 8:
-                atr->fire += 10;
-                if ( atr->fire > 999 )
-                {
-                    atr->fire = 999;
-                }
-                sn = 12;
-                un = 1;
-                break;
+            atr->fire += 10;
+            if ( atr->fire > 999 )
+            {
+                atr->fire = 999;
+            }
+            sn = 12;
+            un = 1;
+            break;
         case 9:
-                atr->wind += 10;
-                if ( atr->wind > 999 )
-                {
-                    atr->wind = 999;
-                }
-                sn = 13;
-                un = 1;
-                break;
+            atr->wind += 10;
+            if ( atr->wind > 999 )
+            {
+                atr->wind = 999;
+            }
+            sn = 13;
+            un = 1;
+            break;
         case 10:
-                atr->thunder += 10;
-                if ( atr->thunder > 999 )
-                {
-                    atr->thunder = 999;
-                }
-                sn = 14;
-                un = 1;
-                break;
+            atr->thunder += 10;
+            if ( atr->thunder > 999 )
+            {
+                atr->thunder = 999;
+            }
+            sn = 14;
+            un = 1;
+            break;
         case 11:
-                atr->dark += 10;
-                if ( atr->dark > 999 )
-                {
-                    atr->dark = 999;
-                }
-                sn = 15;
-                un = 1;
-                break;
+            atr->dark += 10;
+            if ( atr->dark > 999 )
+            {
+                atr->dark = 999;
+            }
+            sn = 15;
+            un = 1;
+            break;
         case 12:
-                bta->pAtk += 20;
-                if ( bta->pAtk > 999 )
-                {
-                    bta->pAtk = 999;
-                }
-                sn = 2;
-                un = 2;
-                break;
+            bta->pAtk += 20;
+            if ( bta->pAtk > 999 )
+            {
+                bta->pAtk = 999;
+            }
+            sn = 2;
+            un = 2;
+            break;
         case 13:
-                bta->pDef += 20;
-                if ( bta->pDef > 999 )
-                {
-                    bta->pDef = 999;
-                }
-                sn = 3;
-                un = 2;
-                break;
+            bta->pDef += 20;
+            if ( bta->pDef > 999 )
+            {
+                bta->pDef = 999;
+            }
+            sn = 3;
+            un = 2;
+            break;
         case 14:
-                bta->mAtk += 20;
-                if ( bta->mAtk > 999 )
-                {
-                    bta->mAtk = 999;
-                }
-                sn = 6;
-                un = 2;
-                break;
+            bta->mAtk += 20;
+            if ( bta->mAtk > 999 )
+            {
+                bta->mAtk = 999;
+            }
+            sn = 6;
+            un = 2;
+            break;
         case 15:
-                bta->mDef += 20;
-                if ( bta->mDef > 999 )
-                {
-                    bta->mDef = 999;
-                }
-                sn = 7;
-                un = 2;
-                break;
+            bta->mDef += 20;
+            if ( bta->mDef > 999 )
+            {
+                bta->mDef = 999;
+            }
+            sn = 7;
+            un = 2;
+            break;
         case 16:
-                bta->pHit += 20;
-                if ( bta->pHit > 999 )
-                {
-                    bta->pHit = 999;
-                }
-                sn = 4;
-                un = 2;
-                break;
+            bta->pHit += 20;
+            if ( bta->pHit > 999 )
+            {
+                bta->pHit = 999;
+            }
+            sn = 4;
+            un = 2;
+            break;
         case 17:
-                bta->pEva += 20;
-                if ( bta->pEva > 999 )
-                {
-                    bta->pEva = 999;
-                }
-                sn = 5;
-                un = 2;
-                break;
+            bta->pEva += 20;
+            if ( bta->pEva > 999 )
+            {
+                bta->pEva = 999;
+            }
+            sn = 5;
+            un = 2;
+            break;
         case 18:
-                atr->soil += 20;
-                if ( atr->soil > 999 )
-                {
-                    atr->soil = 999;
-                }
-                sn = 10;
-                un = 2;
-                break;
+            atr->soil += 20;
+            if ( atr->soil > 999 )
+            {
+                atr->soil = 999;
+            }
+            sn = 10;
+            un = 2;
+            break;
         case 19:
-                atr->water += 20;
-                if ( atr->water > 999 )
-                {
-                    atr->water = 999;
-                }
-                sn = 11;
-                un = 2;
-                break;
+            atr->water += 20;
+            if ( atr->water > 999 )
+            {
+                atr->water = 999;
+            }
+            sn = 11;
+            un = 2;
+            break;
         case 20:
-                atr->fire += 20;
-                if ( atr->fire > 999 )
-                {
-                    atr->fire = 999;
-                }
-                sn = 12;
-                un = 2;
-                break;
+            atr->fire += 20;
+            if ( atr->fire > 999 )
+            {
+                atr->fire = 999;
+            }
+            sn = 12;
+            un = 2;
+            break;
         case 21:
-                atr->wind += 20;
-                if ( atr->wind > 999 )
-                {
-                    atr->wind = 999;
-                }
-                sn = 13;
-                un = 2;
-                break;
+            atr->wind += 20;
+            if ( atr->wind > 999 )
+            {
+                atr->wind = 999;
+            }
+            sn = 13;
+            un = 2;
+            break;
         case 22:
-                atr->thunder += 20;
-                if ( atr->thunder > 999 )
-                {
-                    atr->thunder = 999;
-                }
-                sn = 14;
-                un = 2;
-                break;
+            atr->thunder += 20;
+            if ( atr->thunder > 999 )
+            {
+                atr->thunder = 999;
+            }
+            sn = 14;
+            un = 2;
+            break;
         case 23:
-                atr->dark += 20;
-                if ( atr->dark > 999 )
-                {
-                    atr->dark = 999;
-                }
-                sn = 15;
-                un = 2;
-                break;
+            atr->dark += 20;
+            if ( atr->dark > 999 )
+            {
+                atr->dark = 999;
+            }
+            sn = 15;
+            un = 2;
+            break;
         case 24:
-                bta->mAtk -= 10;
-                if ( bta->mAtk < 0 )
-                {
-                    bta->mAtk = 0;
-                }
-                sn = 6;
-                un = -1;
-                break;
+            bta->mAtk -= 10;
+            if ( bta->mAtk < 0 )
+            {
+                bta->mAtk = 0;
+            }
+            sn = 6;
+            un = -1;
+            break;
         case 25:
-                atr->water += 30;
-                if ( atr->water > 999 )
-                {
-                    atr->water = 999;
-                }
-                sn = 11;
-                un = 3;
-                break;
+            atr->water += 30;
+            if ( atr->water > 999 )
+            {
+                atr->water = 999;
+            }
+            sn = 11;
+            un = 3;
+            break;
         case 26:
-                bta->mHit += 10;
-                if ( bta->mHit > 999 )
-                {
-                    bta->mHit = 999;
-                }
-                sn = 8;
-                un = 1;
-                break;
+            bta->mHit += 10;
+            if ( bta->mHit > 999 )
+            {
+                bta->mHit = 999;
+            }
+            sn = 8;
+            un = 1;
+            break;
         case 27:
-                bta->mEva += 10;
-                if ( bta->mEva > 999 )
-                {
-                    bta->mEva = 999;
-                }
-                sn = 9;
-                un = 1;
-                break;
+            bta->mEva += 10;
+            if ( bta->mEva > 999 )
+            {
+                bta->mEva = 999;
+            }
+            sn = 9;
+            un = 1;
+            break;
         case 28:
-                bta->mHit += 20;
-                if ( bta->mHit > 999 )
-                {
-                    bta->mHit = 999;
-                }
-                sn = 8;
-                un = 2;
-                break;
+            bta->mHit += 20;
+            if ( bta->mHit > 999 )
+            {
+                bta->mHit = 999;
+            }
+            sn = 8;
+            un = 2;
+            break;
         case 29:
-                bta->mEva += 20;
-                if ( bta->mEva > 999 )
-                {
-                    bta->mEva = 999;
-                }
-                sn = 9;
-                un = 2;
-                break;
+            bta->mEva += 20;
+            if ( bta->mEva > 999 )
+            {
+                bta->mEva = 999;
+            }
+            sn = 9;
+            un = 2;
+            break;
         case 30:
-                spc->maxHP += 30;
-                sn = tp->HP;
-                sn += 30;
-                if ( sn > 9999 )
-                {
-                    sn = 9999;
-                }
-                tp->HP = sn;
-                sn = 16;
-                un = 30;
-                break;
+            // the new HP or SP goes through sn too: retail works it out in the register that holds sn
+            spc->maxHP += 30;
+            sn = tp->HP;
+            sn += 30;
+            if ( sn > 9999 )
+            {
+                sn = 9999;
+            }
+            tp->HP = sn;
+            sn = 16;
+            un = 30;
+            break;
         case 31:
-                spc->maxSP += 15;
-                sn = tp->SP;
-                sn += 15;
-                if ( sn > 999 )
-                {
-                    sn = 999;
-                }
-                tp->SP = sn;
-                sn = 17;
-                un = 15;
-                break;
+            spc->maxSP += 15;
+            sn = tp->SP;
+            sn += 15;
+            if ( sn > 999 )
+            {
+                sn = 999;
+            }
+            tp->SP = sn;
+            sn = 17;
+            un = 15;
+            break;
         case 32:
-                spc->maxHP += 10;
-                sn = tp->HP;
-                sn += 10;
-                if ( sn > 9999 )
-                {
-                    sn = 9999;
-                }
-                tp->HP = sn;
-                sn = 16;
-                un = 10;
-                break;
+            spc->maxHP += 10;
+            sn = tp->HP;
+            sn += 10;
+            if ( sn > 9999 )
+            {
+                sn = 9999;
+            }
+            tp->HP = sn;
+            sn = 16;
+            un = 10;
+            break;
         case 33:
-                spc->maxSP += 5;
-                sn = tp->SP;
-                sn += 5;
-                if ( sn > 999 )
-                {
-                    sn = 999;
-                }
-                tp->SP = sn;
-                sn = 17;
-                un = 5;
-                break;
+            spc->maxSP += 5;
+            sn = tp->SP;
+            sn += 5;
+            if ( sn > 999 )
+            {
+                sn = 999;
+            }
+            tp->SP = sn;
+            sn = 17;
+            un = 5;
+            break;
         }
         if ( cp == plw.pw && tp == plw.pw )
         {
@@ -664,7 +650,7 @@ void ccUseItemRequest( ccChar *cp, ccChar *tp, int itemID, int pn )
             }
             ccMsg->OpenInfo( str, 0, 0, 0, -1, -1 );
             ccMenu->SetPanelStatus( 3 );
-            ccSetBgStatus( ccMenu, 1 );
+            ccMenu->SetBgStatus( 1 );
             while ( !ccMsg->Check( 0 ) )
             {
                 ccMenu->Disp();
@@ -692,7 +678,7 @@ void ccUseItemRequest( ccChar *cp, ccChar *tp, int itemID, int pn )
             }
             ccOpenInfoLine( trapDischargeStr );
             ccMenu->SetPanelStatus( 3 );
-            ccSetBgStatus( ccMenu, 1 );
+            ccMenu->SetBgStatus( 1 );
             ccSleepAllThread();
             ccMenu->StillOn();
             while ( !ccMsg->Check( 0 ) )
@@ -927,7 +913,7 @@ void ccUseItemRequest( ccChar *cp, ccChar *tp, int itemID, int pn )
             booktsm->SetParam( 0, id - 273 );
             booktsm->SetParam( 1, 1 );
             ccChat->CloseChat();
-            ccSetBgStatus( ccMenu, 3 );
+            ccMenu->SetBgStatus( 3 );
             ccMenu->Disp();
             ccBreathThread( 1 );
             while ( booktsm->GetParam( 1 ) )
@@ -996,7 +982,6 @@ void ccUseItemRequest( ccChar *cp, ccChar *tp, int itemID, int pn )
         plw.pw->pauseSW = 0;
     }
 }
-#endif
 
 /*
 ================

@@ -94,6 +94,6 @@ extern char *tpcTalkStr;
 extern char *cheatHpStr;
 extern char *newMailStr;
 extern char *kyviaStatusStr;
-extern char *epitaphStr0X[1];
+extern char *epitaphStr0X[];                     // one string; retail reaches it absolutely, so no size here
 
 #endif // MENUMSG_H

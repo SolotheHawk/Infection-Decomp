@@ -84,6 +84,14 @@ public:
     // invented name: the skill points left (ccSkill::ConditionModifySystem reads them
     // before it looks up the skill's cost)
     short GetSP() { return SP; }
+    // invented names: how far from the player the character lies, for the command lists, and in which direction
+    // (retail loads the distance before the range it is compared with)
+    float GetCmndDist() { return cmndDist; }
+    void SetCmndDist( float dist, float dirc )
+    {
+        cmndDist = dist;
+        cmndDirc = dirc;
+    }
     // invented name: stores the skill points left (ccSkill's systems store the clamped cost
     // through it)
     void SetSP( int sp ) { SP = sp; }

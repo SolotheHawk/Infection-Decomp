@@ -55,6 +55,7 @@ public:
     // invented names: retail reads the three as inline accessors' results (WORLD_MAN::GoPrevRoom)
     int GetTown() { return town; }
     int GetField() { return field; }
+    int GetFieldPrev() { return fieldPrev; }     // invented name
     int GetDungeon() { return dungeon; }
     // invented name: inline accessor (WORLD_MAN::GO loads block before lastRoom and compares lastRoom first)
     int GetBlock() { return block; }

@@ -72,6 +72,13 @@ public:
     void Disp();
     void Change( ccMsgData *m, char *n, int grp, int msgnum );
     void ChangeInfo( char *m0, char *m1, char *m2, char *m3, int grp, int msgnum );
+    // invented name: opens the information window without showing it yet
+    void ChangeInfoHidden( char *m0, char *m1, char *m2, char *m3, int grp, int msgnum )
+    {
+        ChangeInfo( m0, m1, m2, m3, grp, msgnum );
+        windowStatus = 0;
+        windowAlpha = 0;
+    }
     void DispInfo( char *m0, char *m1, char *m2, char *m3 );
     void SetMsg( ccEvMsgData *m, char *n );
 

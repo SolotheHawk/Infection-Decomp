@@ -165,6 +165,7 @@ public:
     void SetTargetForbid( int f ) { targetForbid = f; }
     void SetPanelStatus( int s ) { panelStatus = s; }
     void SetMapStatus( int s ) { mapStatus = s; }
+    void SetBgStatus( int s ) { bgStatus = s; }
     // invented name: draws a string into the menu's text sprite (retail loads
     // the string before the sprite)
     void ExtractKanji( char *str ) { menuKanji->Extract( str ); }

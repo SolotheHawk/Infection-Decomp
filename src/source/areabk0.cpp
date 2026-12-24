@@ -135,7 +135,6 @@ static void SetFloatRockParam( FLOATROCK *rock )
 EVENTAREAB8::EVENTAREAB8
 ================
 */
-#ifdef NON_MATCHING // 00409f90 __ct__11EVENTAREAB8Fv OPEN: 4 of 1053 words, register/schedule: the game->fieldPrev test loads game into v0 for v1; matches with a ccGame::GetFieldPrev accessor in mother.h, compared as GetFieldPrev() == GetField()
 EVENTAREAB8::EVENTAREAB8()
 {
     int i;
@@ -277,7 +276,7 @@ EVENTAREAB8::EVENTAREAB8()
     case 9:
         cam = (ccCam *)discAnm->GetSubstAdrsF( "CAM_camera2_4", 0 );
         coord = (ccCoord *)discAnm->GetSubstAdrsF( "OBJ_dummy2_4", 0 );
-        if ( game->GetField() == game->fieldPrev )
+        if ( game->GetFieldPrev() == game->GetField() )
         {
             discAnm->_AnimateFrame( 0x1a300 );
             discAnm->Animate();
@@ -358,7 +357,6 @@ EVENTAREAB8::EVENTAREAB8()
         sceVu0CopyVector( discPrevPos, pos );
     }
 }
-#endif
 
 /*
 ================

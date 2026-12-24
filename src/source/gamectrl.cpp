@@ -104,13 +104,6 @@ static inline void ccRequestMenu( ccMenuCtrl *menu, int num, int mode )
     menu->firstTime = 1;
 }
 
-// invented name: stores where the character lies from the player, for the command lists
-static inline void SetCmndDist( ccChar *cmnd, float dist, float dirc )
-{
-    cmnd->cmndDist = dist;
-    cmnd->cmndDirc = dirc;
-}
-
 /*
 ================
 ccThGameCtrl
@@ -657,7 +650,7 @@ static void ccSortCmnd( ccChar *cmnd )
             s->pos[3] = 1.0f;
             s->dist = sqrtf( sceVu0InnerProduct( s->pos, s->pos ) );
             s->dirc = atan2f( s->pos[1], s->pos[0] );
-            SetCmndDist( cmnd, s->dist, s->dirc );
+            cmnd->SetCmndDist( s->dist, s->dirc );
             if ( s->dist <= 3000.0f )
             {
                 cmnds = cmndSortRoot;
@@ -921,11 +914,11 @@ static int ccCheckTargetRange( ccChar *cmnd )
                     rd = 150.0f;
                 }
             }
-            if ( ccGetCmndDist( cmnd ) <= 60.0f + plbase->width + base->width )
+            if ( cmnd->GetCmndDist() <= 60.0f + plbase->width + base->width )
             {
                 ret = 1;
             }
-            else if ( ccGetCmndDist( cmnd ) <= rd + plbase->width + base->width )
+            else if ( cmnd->GetCmndDist() <= rd + plbase->width + base->width )
             {
                 sceVu0CopyVector( dircPl, pl->dirc );
                 dirc = cmnd->cmndDirc - dircPl[2];
@@ -980,7 +973,7 @@ static int ccCheckTargetRange( ccChar *cmnd )
             {
                 rd = 300.0f;
             }
-            if ( ccGetCmndDist( cmnd ) <= rd + plbase->width + base->width )
+            if ( cmnd->GetCmndDist() <= rd + plbase->width + base->width )
             {
                 sceVu0CopyVector( dircPl, pl->dirc );
                 dirc = cmnd->cmndDirc - dircPl[2];
