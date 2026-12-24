@@ -2,6 +2,7 @@
 
 #include "source/enemyG.h"
 #include "source/sdmng.h"
+#include "source/gamectrl.h"
 #include "source/sndlib.h"
 #include "source/effect.h"
 #include "system/system.h"
@@ -260,6 +261,12 @@ static ccEnemyDustInfo egg1DustInfo[] =
     { 7, 6, 30, 0, 0, 50, 3.0f, 10.0f, { 70.0f, -180.0f, 0.0f, 1.0f } },
     { 7, 6, 30, 0, 50, 100, 3.0f, 10.0f, { -70.0f, -180.0f, 0.0f, 1.0f } },
 };
+
+// invented name: sets the distance within which the game counts as in battle (retail loads game before it)
+static inline void ccSetInBattleDist( ccGame *g, float dist )
+{
+    g->inBattleDist = dist;
+}
 
 /*
 ================
@@ -1038,13 +1045,288 @@ void ccEnemyG::setActGold( int act )
 ccEnemyG::thinkGold
 ================
 */
-#ifdef NON_MATCHING // 00447b20 thinkGold__8ccEnemyGFv
 void ccEnemyG::thinkGold()
 {
-    short dtime;                             // s0
-    // TODO
+    short dtime;
+
+    selectTarget( 0 );
+    if ( targetDist > tParam->atkRangeA )
+    {
+        selectTarget();
+    }
+    if ( mycon->sleep || mycon->confusion || mycon->charm || mycon->paralysis )
+    {
+        switch ( goldVolume )
+        {
+        case 1:
+            dtime = 0;
+            break;
+        case 2:
+            dtime = 2;
+            break;
+        case 3:
+            dtime = 3;
+            break;
+        case 4:
+            dtime = 4;
+            break;
+        }
+        if ( mycon->sleep > 0 )
+        {
+            mycon->sleep -= dtime;
+            if ( mycon->sleep < 0 )
+            {
+                mycon->sleep = 0;
+            }
+        }
+        if ( mycon->confusion > 0 )
+        {
+            mycon->confusion -= dtime;
+            if ( mycon->confusion < 0 )
+            {
+                mycon->confusion = 0;
+            }
+        }
+        if ( mycon->charm > 0 )
+        {
+            mycon->charm -= dtime;
+            if ( mycon->charm < 0 )
+            {
+                mycon->charm = 0;
+            }
+        }
+        if ( mycon->paralysis > 0 )
+        {
+            mycon->paralysis -= dtime;
+            if ( mycon->paralysis < 0 )
+            {
+                mycon->paralysis = 0;
+            }
+        }
+    }
+    switch ( goldDisHold )
+    {
+    case 0:
+        break;
+    case 1:
+        ccSetInBattleDist( game, -2.0f );
+        deleteCmnd( 0 );
+        goldDisHold = 2;
+        break;
+    case 2:
+        ccSetInBattleDist( game, 2200.0f );
+        if ( !cmndFlag )
+        {
+            ccEntryCmnd( this );
+        }
+        goldDisHold = 3;
+        break;
+    case 3:
+        goldDisHold = 0;
+        break;
+    }
+    if ( goldVolume > 1 )
+    {
+        if ( affectFlag && mycon->hold && !mycon->paralysis && !mycon->sleep && !eventMng->puppetShow )
+        {
+            switch ( affectType )
+            {
+            case 1:
+            case 3:
+                goldDisHold = 1;
+                break;
+            }
+        }
+        else if ( goldVolume > 2 )
+        {
+            if ( mycon->hold )
+            {
+                if ( !goldPreHold )
+                {
+                    if ( !goldEscCnt )
+                    {
+                        goldEscCnt = 1;
+                    }
+                    sceVu0CopyVector( goldEscPos, pos );
+                }
+                else
+                {
+                    if ( goldEscCnt )
+                    {
+                        goldEscCnt++;
+                    }
+                    ccTransPosFW2LW( goldEscPos, goldEscPos );
+                    if ( ccGetDist( pos, goldEscPos ) > 500.0f && !goldDisHold )
+                    {
+                        goldDisHold = 1;
+                    }
+                }
+            }
+            else if ( goldEscCnt )
+            {
+                goldEscCnt--;
+            }
+        }
+        else
+        {
+            if ( !mycon->hold && goldPreHold == 1 && !goldDisHold )
+            {
+                goldDisHold = 1;
+            }
+        }
+    }
+    goldPreHold = mycon->hold;
+    switch ( actNum )
+    {
+    case 0:
+        actCnt++;
+        if ( mycon->hold )
+        {
+            if ( !eventMng->puppetShow )
+            {
+                setActGold( 1 );
+            }
+        }
+        else if ( targetFlag )
+        {
+            if ( targetDist > tParam->atkRangeC )
+            {
+                setActGold( 3 );
+            }
+            else if ( targetDist < tParam->atkRangeA )
+            {
+                setActGold( 1 );
+            }
+            else if ( !atkDellay )
+            {
+                setActGold( 6 );
+            }
+            else
+            {
+                setActGold( 1 );
+            }
+        }
+        else if ( selectTarget() )
+        {
+            setActGold( 3 );
+        }
+        else if ( !( actCnt & 63 ) && ( ccRand() & 1 ) )
+        {
+            setActGold( 2 );
+        }
+        break;
+    case 1:
+        actCnt++;
+        if ( targetFlag )
+        {
+            if ( targetDist > tParam->atkRangeB && actCnt > 16 )
+            {
+                setActGold( 5 );
+            }
+        }
+        else
+        {
+            setActGold( 5 );
+        }
+        break;
+    case 2:
+        actCnt++;
+        if ( !( actCnt & 255 ) )
+        {
+            if ( ccRand() & 3 )
+            {
+                setActGold( 5 );
+            }
+        }
+        if ( selectTarget() )
+        {
+            setActGold( 3 );
+        }
+        break;
+    case 3:
+        actCnt++;
+        if ( targetFlag )
+        {
+            if ( targetDist < tParam->atkRangeB )
+            {
+                setActGold( 0 );
+            }
+        }
+        else
+        {
+            setActGold( 5 );
+        }
+        break;
+    case 4:
+        actCnt++;
+        if ( baseDist < tParam->territory )
+        {
+            setActGold( 5 );
+        }
+        break;
+    case 5:
+        actCnt++;
+        if ( speed < 1.0f )
+        {
+            speed = 0.0f;
+            setActGold( 0 );
+        }
+        if ( actCnt > 32 )
+        {
+            if ( !( ccRand() & 3 ) )
+            {
+                switch ( ccRand() & 3 )
+                {
+                case 0:
+                    setActGold( 3 );
+                    break;
+                case 1:
+                    setActGold( 1 );
+                    break;
+                case 2:
+                case 3:
+                    speed = 0.0f;
+                    setActGold( 0 );
+                    break;
+                }
+            }
+        }
+        break;
+    case 6:
+        if ( !actCnt )
+        {
+            actionFlag = 0;
+        }
+        actCnt++;
+        if ( actionFlag || actCnt > 300 )
+        {
+            setActGold( 0 );
+            actionFlag = 0;
+            setInterval();
+        }
+        if ( !targetFlag )
+        {
+            setActGold( 0 );
+        }
+        break;
+    case 7:
+        if ( !actCnt )
+        {
+            actionFlag = 0;
+        }
+        actCnt++;
+        if ( actionFlag )
+        {
+            setActGold( 0 );
+            actionFlag = 0;
+        }
+        break;
+    case 8:
+    case 9:
+        actCnt++;
+        break;
+    }
 }
-#endif
 
 /*
 ================
