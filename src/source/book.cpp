@@ -3047,23 +3047,23 @@ void BOOK::Disp03()
 BOOK::Disp04
 ================
 */
-#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 701 of 1656 words, size: retail compares SP with 10000 and does nothing with the result (this compiler drops an empty if), has one nop more in the item loop and loads saveData before scaling the index; also the title block as in Disp05
+#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 664 of 1656 words, size: retail compares SP with 10000 and does nothing with the result (this compiler drops an empty if), has one nop more in the item loop and loads saveData before scaling the index; also the title block as in Disp05
 void BOOK::Disp04()
 {
-    WORDPARAM *wordparam;
+    int i;
+    int x;
+    int y;
+    int num;
+    int id;
+    int category;
+    int enemyNum;
+    int killNum;
+    int hp;
+    int sp;
     char s0[128];
     char s1[128];
     char help[128];
-    int sp;
-    int hp;
-    int killNum;
-    int enemyNum;
-    int category;
-    int id;
-    int num;
-    int y;
-    int x;
-    int i;
+    WORDPARAM *wordparam;
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
