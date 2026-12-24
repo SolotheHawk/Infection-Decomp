@@ -109,7 +109,7 @@ source/gameover.cpp	-O2,p	delay 0/17
 source/gimmick.cpp	-O2	probe (ccGimmick ctor, ccGimmickAffect; no loop to tell ,p)
 source/gmbox.cpp	-O2,p	delay 0/9
 source/gmcircle.cpp	-O2,p	delay 0/8
-source/gmetc.cpp	-O2	delay 0/12
+source/gmetc.cpp	-O2,p -inline auto	probe: ,p for the loop-exit nops; -inline auto: ctrlGimRadiator expands setGimRadPos, which also exists out of line
 source/gmfood.cpp	-O2,p	delay 0/4
 source/gmgate.cpp	-O2,p	delay 0/8
 source/gmidol.cpp	-O2,p	delay 0/4

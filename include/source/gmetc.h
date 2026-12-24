@@ -30,6 +30,20 @@ public:
     void initFountain( ccEntry *ent );
     unsigned char ctrlFountain();
     unsigned char ctrlGimRadiator();
+    // invented name: takes a pending command and tells whether it is command 11 (retail inlines it in the
+    // fountain's states)
+    unsigned char CheckCommand()
+    {
+        if ( affectFlag )
+        {
+            affectFlag = 0;
+            if ( affectType == 11 )
+            {
+                return 1;
+            }
+        }
+        return 0;
+    }
 
     int effsw;                                   // 0x1e0
     unsigned char spiritFlag : 1;                // 0x1e4
@@ -54,6 +68,7 @@ public:
 class ccGimRadiator : public ccPrimRadiate
 {   // size 0xa0
 public:
+    ccGimRadiator( ccPrimRadInfo *inf, ccChar *chr ) : ccPrimRadiate( inf, chr ) {}
     virtual void ctrl();
 
 };
