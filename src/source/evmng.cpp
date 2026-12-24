@@ -11,6 +11,18 @@
 #include "source/namemsg.h"
 #include "source/mcard.h"
 #include "source/camera.h"
+#include "source/spc.h"
+#include "source/party.h"
+#include "source/entctrl.h"
+#include "source/menu.h"
+#include "source/menuwin.h"
+#include "source/gamectrl.h"
+#include "source/player.h"
+#include "source/personal.h"
+#include "source/common.h"
+#include "system/sysview.h"
+#include "system/thread.h"
+#include "system/sprite.h"
 
 int gtHackFlag;
 ccSprite *menuWin;
@@ -738,10 +750,37 @@ ccEvent::MenuBan
 #ifdef NON_MATCHING // 001b2460 MenuBan__7ccEventFv
 void ccEvent::MenuBan()
 {
-    ccSpcChar *ch;                           // v0
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    puppetShow = 1;
+    dneFlag = 1;
+    normalCamID = checkCameraID();
+    ccMenu->Forbid();
+    ccMenu->targetForbid = 1;
+    ccMenu->panelStatus = 0;
+    ccMenu->mapStatus = 0;
+    ccStoreSpcCondition();
+    for ( i = 0; i < 3; i++ )
+    {
+        ccSpcChar *ch = (ccSpcChar *)ccGetPartyChar( i );
+        if ( ch )
+        {
+            spcMode[i] = ch->ai->manualSW;
+            ch->ManualModeAI( 1 );
+            ch->ai->SetRemoteCmd( 0 );
+        }
+    }
+    ccSpcConditionEffectOFF();
+    for ( i = 0; i < 5; i++ )
+    {
+        ccSpcChar *ch = ccSpcManager.registry[i].charPtr;
+        if ( ch )
+        {
+            ccDeleteCmnd( ch );
+            ch->ClearCondition( (ccSpcParam *)ch->personality );
+            ch->transDist = 0;
+        }
+    }
 }
 #endif
 
@@ -753,10 +792,58 @@ ccEvent::MenuClr
 #ifdef NON_MATCHING // 001b25c0 MenuClr__7ccEventFv
 void ccEvent::MenuClr()
 {
-    ccSpcChar *ch;                           // v0
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    puppetShow = 0;
+    dneFlag = 0;
+    ccMenu->forbid = 0;
+    ccMenu->targetForbid = 0;
+    ccMenu->panelStatus = 1;
+    ccMenu->mapStatus = 1;
+    for ( i = 0; i < 5; i++ )
+    {
+        ccSpcChar *ch = ccSpcManager.registry[i].charPtr;
+        if ( ch )
+        {
+            if ( ch->actNum != 14 )
+            {
+                ccEntryCmnd( ch );
+            }
+            ccRestoreSpcCondition( ch );
+            ch->ConditionAdjustment();
+            ch->transDist = 1;
+            ch->skillID = 0;
+            ch->skillStatus = 0;
+        }
+    }
+    for ( i = 0; i < 3; i++ )
+    {
+        ccSpcChar *ch = (ccSpcChar *)ccGetPartyChar( i );
+        if ( ch )
+        {
+            if ( game->GetArea() == 0 )
+            {
+                if ( spcMode[i] )
+                {
+                    ch->ManualModeAI( 1 );
+                }
+                else
+                {
+                    ch->ai->manualSW = 0;
+                }
+                if ( i == 0 )
+                {
+                    ch->ai->manualSW = 0;
+                }
+            }
+            else
+            {
+                ch->ai->manualSW = 0;
+            }
+        }
+    }
+    ccSpcConditionEffectON();
+    menuClrWait = 2;
 }
 #endif
 
@@ -765,61 +852,176 @@ void ccEvent::MenuClr()
 ccEvent::DispInfo
 ================
 */
-#ifdef NON_MATCHING // 001b27b0 DispInfo__7ccEventFPcPcPc
 void ccEvent::DispInfo( char *str0, char *str1, char *str2 )
 {
-    ccLayer *msgLayer;                       // v0
-    int i;                                   // v0
-    // TODO
+    ccLayer *msgLayer;
+    int i;
+
+    i = eventMng->enablePhase;
+    if ( i >= 4 )
+    {
+        i = game->status;
+        if ( i == 2 || i == 3 )
+        {
+            while ( dtMenu->CheckMenuType() != -1 && dtMenu->CheckMenuType() != 7 )
+            {
+                ccBreathThread( 1 );
+            }
+            if ( dtMenu->menu == -1 )
+            {
+                dtMenu->openReqNum = 7;
+            }
+            ccMsg->ChangeInfo( str0, str1, str2, 0, -1, -1 );
+            ccBreathThread( 5 );
+            while ( !ccMsg->Check( 0 ) )
+            {
+                ccBreathThread( 1 );
+            }
+            ccMsg->Close();
+            dtMenu->SetExternFlag( 1 );
+        }
+        else
+        {
+            while ( ccMenu->CheckMenuType() != -1 )
+            {
+                ccBreathThread( 1 );
+            }
+            ccMsg->ChangeInfo( str0, str1, str2, 0, -1, -1 );
+            ccBreathThread( 5 );
+            while ( !ccMsg->Check( 0 ) )
+            {
+                ccBreathThread( 1 );
+            }
+            ccMsg->Close();
+        }
+        ccBreathThread( 10 );
+    }
+    else
+    {
+        msgLayer = new ccLayer( 242, 0 );
+        msgLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 6.0f / 7.0f );
+        ccInitMenuWindow( msgLayer );
+        ccMsg = new ccMessage;
+        ccMsg->layer = msgLayer;
+        ccMsg->ChangeInfo( str0, str1, str2, 0, -1, -1 );
+        for ( i = 0; i < 10; i++ )
+        {
+            ccBreathThread( 1 );
+            ccLayer::active = msgLayer;
+            ccMsg->Disp();
+            menuWin->Trans();
+        }
+        while ( !ccMsg->Check( 0 ) )
+        {
+            ccBreathThread( 1 );
+            ccLayer::active = msgLayer;
+            ccMsg->Disp();
+            menuWin->Trans();
+        }
+        for ( i = 0; i < 8; i++ )
+        {
+            ccBreathThread( 1 );
+            ccLayer::active = msgLayer;
+            ccMsg->Disp();
+            menuWin->Trans();
+        }
+        ccBreathThread( 2 );
+        delete ccMsg;
+        delete menuWin;
+        delete msgLayer;
+    }
 }
-#endif
 
 /*
 ================
 ccEvent::GetSpc
 ================
 */
-#ifdef NON_MATCHING // 001b2bb0 GetSpc__7ccEventFi
 ccSpcChar *ccEvent::GetSpc( int code )
 {
-    int i;                                   // a0
-    int n;                                   // v0
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    ccSpcChar *ch;                           // v0
-    // TODO
+    ccSpcChar *ch = 0;
+
+    if ( code >= 0 )
+    {
+        for ( int i = 0; i < 5; i++ )
+        {
+            if ( ccSpcManager.registry[i].id == code )
+            {
+                ch = ccSpcManager.registry[i].charPtr;
+                break;
+            }
+        }
+    }
+    else
+    {
+        int n = -code;
+        if ( ccPartyManager.memberID[n] >= 0 )
+        {
+            for ( int i = 0; i < 5; i++ )
+            {
+                if ( ccSpcManager.registry[i].id == ccPartyManager.memberID[n] )
+                {
+                    ch = ccSpcManager.registry[i].charPtr;
+                    break;
+                }
+            }
+        }
+    }
+    return ch;
 }
-#endif
 
 /*
 ================
 ccEvent::GetNpc
 ================
 */
-#ifdef NON_MATCHING // 001b2cc0 GetNpc__7ccEventFi
 ccEntryObj *ccEvent::GetNpc( int code )
 {
-    int i;                                   // a3
-    int t;                                   // a2
-    ccEntryObj *ret;                         // v0
-    ccEntryObj *ch;                          // a0
-    // TODO
+    ccEntryObj *ch = g_entCtrl->npcHead;
+    ccEntryObj *ret = 0;
+    int t;
+
+    if ( code == 29 || code == 158 )
+    {
+        t = 16;
+    }
+    else
+    {
+        t = 8;
+    }
+    for ( int i = 0; i < g_entCtrl->npcNum; i++ )
+    {
+        if ( ( ch->GetType() & t ) && code == ch->GetBaseParam()->id )
+        {
+            ret = ch;
+            break;
+        }
+        ch = ch->next;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccEvent::GetEnemy
 ================
 */
-#ifdef NON_MATCHING // 001b2d50 GetEnemy__7ccEventFi
 ccEntryObj *ccEvent::GetEnemy( int code )
 {
-    int i;                                   // a2
-    ccEntryObj *ret;                         // v0
-    ccEntryObj *ch;                          // a0
-    // TODO
+    ccEntryObj *ch = g_entCtrl->enHead;
+    ccEntryObj *ret = 0;
+
+    for ( int i = 0; i < g_entCtrl->enNum; i++ )
+    {
+        if ( ( ch->GetType() & 0x60 ) && code == ch->GetBaseParam()->id )
+        {
+            ret = ch;
+            break;
+        }
+        ch = ch->next;
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
