@@ -6,6 +6,15 @@
 #include "source/enesub.h"
 #include "source/calc.h"
 #include "system/libccs2.h"
+#include "system/sysmem.h"
+#include "system/sysdrawenv.h"
+#include "source/player.h"
+#include "source/skill.h"
+#include "source/evmng.h"
+#include "system/libccs.h"
+#include "sdk/libvu0.h"
+#include <math.h>
+#include <string.h>
 
 char elx1AnmTbl[11][30] =
 {
@@ -578,6 +587,34 @@ static ccEnemyBrInfo elBrInfo[] =
     { 0, 204, 0, 0, "OBJ_t0 head", "EFF_plane01", "" },
     { 0, 204, 0, 0, "OBJ_t0 head", "EFF_plane01", "" },
 };
+
+// the skills an elg of types 1 to 3 draws from
+static int elgSkillTbl[3][8] =
+{
+    { 196, 200, 204, 208, 260, 264, 268, 272 },
+    { 244, 248, 252, 256, 212, 216, 220, 224 },
+    { 228, 232, 236, 240, 276, 280, 284, 288 },
+};
+
+// invented name: a copy of the mmat's texture coordinates in a new block
+static inline ccModelDmaST *ccDupSTData( ccMmat *mmat )
+{
+    int size;
+    int num;
+    ccModelDmaST *src;
+    ccModelDmaST *p;
+
+    num = mmat->vertexNum;
+    src = mmat->stData;
+    size = num * 4;
+
+    p = (ccModelDmaST *)ccMalloc( size );
+    if ( p )
+    {
+        memcpy( p, src, size );
+    }
+    return p;
+}
 
 /*
 ================
@@ -1231,16 +1268,44 @@ void ccEnemyL::animTexture()
 ccEnemyL::setLight
 ================
 */
-#ifdef NON_MATCHING // 0044d6f0 setLight__8ccEnemyLFv
 void ccEnemyL::setLight()
 {
-    int i;                                   // s0
-    float lmat[4][4];                        // sp+96
-    float lpos[4];                           // sp+80
-    float lvec[4];                           // sp+64
-    // TODO
+    int i;
+    float lvec[4];
+    float lpos[4];
+    float lmat[4][4];
+
+    lgtDeg += ( ccRandS() & 0x7f ) + 1110;
+    for ( i = 0; i < 2; i++ )
+    {
+        sceVu0CopyVector( lvec, dirc );
+        sceVu0UnitMatrix( lmat );
+        sceVu0RotMatrix( lmat, lmat, lvec );
+        ccVu0ClearVector( lvec );
+        switch ( i )
+        {
+        case 0:
+            lvec[0] = 180.0f;
+            break;
+        case 1:
+            lvec[0] = -180.0f;
+            break;
+        }
+        sceVu0ApplyMatrix( lvec, lmat, lvec );
+        sceVu0CopyVector( lpos, bobj0->lwMatrix[3] );
+        lpos[0] += ccRandF( 30.0f, 10.0f );
+        lpos[1] += ccRandF( 30.0f, 10.0f );
+        lpos[2] += ccRandF( 10.0f, 5.0f );
+        ccTransPosFW2LW( lpos, lpos );
+        sceVu0AddVector( lpos, lpos, lvec );
+        lpos[3] = 1.0f;
+        lgt[i]->SetTransMatrix( lpos );
+        lgt[i]->intensity = 0.5f * ( 1.0f + sinf( DEG2RAD( lgtDeg ) ) );
+        lgt[i]->SetFarDownEnd( 1000.0f + 1000.0f * ( 1.0f + sinf( DEG2RAD( lgtDeg ) ) ) );
+        ccAddLight( lgt[i] );
+    }
+    lgtFlag = 1;
 }
-#endif
 
 /*
 ================
@@ -1269,33 +1334,146 @@ void ccEnemyL::delLight()
 ccEnemyL::setExtendSkill
 ================
 */
-#ifdef NON_MATCHING // 0044da30 setExtendSkill__8ccEnemyLFv
 void ccEnemyL::setExtendSkill()
 {
-    int i;                                   // s3
-    int lsid;                                // s2
-    ccSkillParam *lspp;                      // s1
-    ccEnemySkill *lst;                       // s0
-    // TODO
+    ccEnemySkill *lst;
+    ccSkillParam *lspp;
+    int lsid;
+    int i;
+
+    if ( actNum != 6 )
+    {
+        for ( i = 0; i < skillNum; i++ )
+        {
+            lst = &skillList[i];
+            switch ( lst->atkId )
+            {
+            case 2:
+            case 3:
+                switch ( elgType )
+                {
+                case 0:
+                    lsid = ccRand() % 304;
+                    if ( lsid < 0 )
+                    {
+                        lsid = -lsid;
+                    }
+                    if ( lsid < 150 )
+                    {
+                        lsid += 150;
+                    }
+                    if ( lsid > 294 )
+                    {
+                        lsid -= 9;
+                    }
+                    if ( lsid == 152 || lsid == 155 || ( lsid >= 163 && lsid < 193 && lsid != 177 ) )
+                    {
+                        lsid = ccRand() % 102;
+                        if ( lsid < 0 )
+                        {
+                            lsid = -lsid;
+                        }
+                        lsid += 193;
+                    }
+                    lspp = ccGetSkillParam( lsid );
+                    if ( lsid >= 193 && lspp->level == 1 )
+                    {
+                        lsid++;
+                    }
+                    break;
+                case 1:
+                case 2:
+                case 3:
+                    lsid = ccRand() % 8;
+                    if ( lsid < 0 )
+                    {
+                        lsid = -lsid;
+                    }
+                    lsid = elgSkillTbl[elgType - 1][lsid];
+                    lspp = ccGetSkillParam( lsid );
+                    break;
+                }
+                lst->skiId = lsid;
+                lst->skiParam = lspp;
+                setSkillRate();
+                break;
+            }
+        }
+        SP = 999;
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyL::initELG
 ================
 */
-#ifdef NON_MATCHING // 0044dc90 initELG__8ccEnemyLFv
 void ccEnemyL::initELG()
 {
-    int m1;                                  // s1
-    int m0;                                  // s0
-    int i;                                   // s0
-    ccClutChunk *clut;                       // v0
-    ccMaterialChunk *mater;                  // v0
-    // TODO
+    ccMaterialChunk *mater;
+    ccClutChunk *clut;
+    int i;
+    int m0;
+    int m1;
+
+    switch ( elgType )
+    {
+    case 0:
+        break;
+    case 1:
+    case 2:
+        bobj0 = (ccObj *)anm->GetSubst( "OBJ_elg1body" );
+        bobj1 = (ccObj *)anm->GetSubst( "OBJ_elg1body2" );
+        clump->Duplicate( 0x2008 );
+        stBuf0 = ccDupSTData( bobj0->model->mmat );
+        if ( elgType == 2 )
+        {
+            mater = (ccMaterialChunk *)ccsc->GetChunk( "MAT_clut2" );
+            clut = (ccClutChunk *)ccsc->GetChunk( "CLT_elg1bodyc1" );
+            clump->ChangeClut( clut, mater );
+        }
+        break;
+    case 3:
+        break;
+    }
+    switch ( elgType )
+    {
+    case 1:
+    case 2:
+        if ( eneType == 3 )
+        {
+            for ( i = 0; i < 2; i++ )
+            {
+                lgt[i] = new ccOmniLight;
+            }
+            switch ( elgType )
+            {
+            default:
+            case 1:
+                m1 = 0x80e0ff;
+                break;
+            case 2:
+                m1 = 0xff4040;
+                break;
+            }
+            for ( i = 0; i < 2; i++ )
+            {
+                lgt[i]->farDownStart = 0.0f;
+                lgt[i]->SetFarDownEnd( 1500.0f );
+                lgt[i]->SetColor( m1, 1.0f );
+            }
+        }
+        break;
+    }
+    m0 = sParam->mag0;
+    m1 = sParam->mag1;
+    sParam->mag0 = 1;
+    sParam->mag1 = 1;
+    initSkillList();
+    sParam->mag0 = m0;
+    sParam->mag1 = m1;
+    maxSP = 999;
 }
-#endif
 
 /*
 ================
