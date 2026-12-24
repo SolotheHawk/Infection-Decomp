@@ -47,7 +47,7 @@ struct ccShadowPacketList
 class ccShadowPacket
 {   // size 0x160
 public:
-    void SetShadowPacketAll();
+    static void SetShadowPacketAll();
     ccShadowPacket( ccShadowChunk *chunk, ccView *view );
     void AddPacket( int alpha, void *tag1, void *tag2 );
     void SetShadowPacket();
