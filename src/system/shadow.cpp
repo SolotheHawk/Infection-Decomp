@@ -371,10 +371,9 @@ static inline int ccShadowGetMulti( const ccShadowPacket *shd )
 }
 
 // invented name: the packet that draws the buffer num times over the screen
-static inline BuffTransShdPacket *ccShadowGetTransPacket( ccLayer &layer, int num )
+static inline void *ccShadowGetTransPacket( ccLayer &layer, int num )
 {
-    return (BuffTransShdPacket *)layer.packetCtrl.GetWork( sizeof( BuffTransShdPacket )
-                                                           + num * sizeof( BuffTransShdGif00_Sprite ) );
+    return layer.packetCtrl.GetWork( sizeof( BuffTransShdPacket ) + num * sizeof( BuffTransShdGif00_Sprite ) );
 }
 
 void ccShadowPacket::TransShadowTex( int flag )
@@ -397,7 +396,7 @@ void ccShadowPacket::TransShadowTex( int flag )
 
     num = ccShadowGetMulti( this );
     ctrl = shift;
-    pk = ccShadowGetTransPacket( layer, num );
+    pk = (BuffTransShdPacket *)ccShadowGetTransPacket( layer, num );
     if ( pk )
     {
         *(unsigned long *)pk = 0x20000000 + ( ( sizeof( BuffTransShdPacket ) + num * sizeof( BuffTransShdGif00_Sprite ) + 15 ) >> 4 ) - 1;
