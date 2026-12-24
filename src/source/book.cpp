@@ -2463,6 +2463,69 @@ static inline int ccGetFoodTotal()
 
 /*
 ================
+ccCountFriend
+
+The characters that have a page (invented name).
+================
+*/
+static inline int ccCountFriend( CHARINFO *c )
+{
+    int num = 0;
+
+    for ( int i = 0; i < 67; c++, i++ )
+    {
+        if ( c->isFriend != -1 )
+        {
+            num++;
+        }
+    }
+    return num;
+}
+
+/*
+================
+ccGetFriendTotal
+
+As ccGetInuTotal, over the friends list (invented name).
+================
+*/
+static inline int ccGetFriendTotal( CHARINFO *c )
+{
+    for ( int i = 0; i < 67; c++, i++ )
+    {
+        if ( c->isFriend == -1 )
+        {
+            return 0;
+        }
+    }
+    return 999999999;
+}
+
+/*
+================
+ccGetTradeTotal
+
+As ccGetInuTotal, over the trades with every friend (invented name).
+================
+*/
+static inline int ccGetTradeTotal( CHARINFO *c )
+{
+    if ( ccGetFriendTotal( c ) != 999999999 )
+    {
+        return 0;
+    }
+    for ( int i = 0; i < 67; c++, i++ )
+    {
+        if ( c->tradeNum <= 0 )
+        {
+            return 0;
+        }
+    }
+    return 999999999;
+}
+
+/*
+================
 BOOK::Disp02
 ================
 */
@@ -2670,16 +2733,250 @@ BOOK::Disp03
 #ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv
 void BOOK::Disp03()
 {
-    char help[128];                          // sp+368
-    char s1[128];                            // sp+240
-    char s0[128];                            // sp+112
-    int charNum;                             // v0
-    int tradeNum;                            // s5
-    int num;                                 // v0
-    int y;                                   // v0
-    int x;                                   // v0
-    int i;                                   // s0
-    // TODO
+    char s0[128];
+    char s1[128];
+    char help[128];
+    int charNum;
+    int tradeNum;
+    int num;
+    int y;
+    int x;
+    int i;
+
+    memset( s0, 0, sizeof( s0 ) );
+    memset( s1, 0, sizeof( s1 ) );
+    memset( help, 0, sizeof( help ) );
+    x = ( BookOfs[type][1] + 2 ) * 14;
+    title->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTitle3 ) / 2 * 20 ) / 2, y = BookOfs[type][0] + 10 );
+    SetSpriteColor( title, 7 );
+    title->Disp( bookTitle3, -1, 1.0f, 1.0f );
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
+    y = BookOfs[type][0] + 50;
+    if ( isSubWinOpen == 0 )
+    {
+        y += 60;
+        tradeNum = 0;
+        for ( i = 0; i < 67; i++ )
+        {
+            tradeNum += charData[i].tradeNum;
+        }
+        for ( i = 0; i < scrollInfo.pageIndexNum; y += 20, i++ )
+        {
+            msg[i]->SetPosInt( x, y );
+            SetSpriteColor( msg[i], 7 );
+            if ( charData[i + scrollInfo.pageTop].isFriend == -1 )
+            {
+                SetSpriteColor( msg[i], 16 );
+            }
+            if ( sel == 2 && scrollInfo.allIndex == i + scrollInfo.pageTop )
+            {
+                curX = x;
+                curY = y;
+            }
+            sprintf( s0, "     %s", charData[i + scrollInfo.pageTop].name );
+            strcpy( s1, (char *)s0 );
+            msg[i]->Disp( s1, -1, 1.0f, 1.0f );
+            msg[i + scrollInfo.pageIndexNum]->SetPosInt( x, y );
+            SetSpriteColor( msg[i + scrollInfo.pageIndexNum], 7 );
+            if ( charData[i + scrollInfo.pageTop].isFriend == -1 )
+            {
+                SetSpriteColor( msg[i + scrollInfo.pageIndexNum], 16 );
+            }
+            sprintf( s0, "%.2d:                       %2d", i + scrollInfo.pageTop + 1, charData[i + scrollInfo.pageTop].tradeNum );
+            strcpy( s1, (char *)s0 );
+            msg[i + scrollInfo.pageIndexNum]->SetKt( 1 );
+            msg[i + scrollInfo.pageIndexNum]->Disp( s1, -1, 1.0f, 1.0f );
+            msg[i + scrollInfo.pageIndexNum]->SetKt( 0 );
+        }
+        now = scrollInfo.allIndex;
+        charNum = ccCountFriend( charData );
+        checkValue[0] = CheckBookLimit( 0, charNum );
+        y = BookOfs[type][0] + 50;
+        if ( sel == 0 )
+        {
+            curX = x;
+            curY = y;
+        }
+        msg[scrollInfo.pageIndexNum * 2]->SetPosInt( x, y );
+        if ( !countOver )
+        {
+            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2], 7 );
+        }
+        else
+        {
+            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2], 18 );
+        }
+        msg[scrollInfo.pageIndexNum * 2]->Disp( bookCharList, -1, 1.0f, 1.0f );
+        msg[scrollInfo.pageIndexNum * 2 + 1]->SetPosInt( x + ccKanjiStrWidth( bookTradeTotal, 0 ), y );
+        if ( !countOver )
+        {
+            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 1], 7 );
+        }
+        else
+        {
+            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 1], 18 );
+        }
+        itoa( s0, charNum );
+        strcat( s0, "/67" );
+        msg[scrollInfo.pageIndexNum * 2 + 1]->SetKt( 1 );
+        strcpy( s1, (char *)s0 );
+        msg[scrollInfo.pageIndexNum * 2 + 1]->Disp( s1, -1, 1.0f, 1.0f );
+        msg[scrollInfo.pageIndexNum * 2 + 1]->SetKt( 0 );
+        if ( helpDisp && sel == 0 )
+        {
+            if ( !countOver )
+            {
+                sprintf( s0, "%s%d%s", bookCharMsg0, charNum, bookCharMsg1 );
+                strcpy( help, (char *)s0 );
+                BookHelp30.str[1] = help;
+                BookHelp30.str[2] = 0;
+                BookHelp30.str[3] = 0;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp30, 0 );
+                }
+            }
+            else if ( !wait )
+            {
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
+            }
+        }
+        if ( !countOver && volumeNum == 4 )
+        {
+            if ( ccGetFriendTotal( charData ) == 999999999 )
+            {
+                checkValue[2] = 999999999;
+            }
+        }
+        if ( sel == 1 )
+        {
+            curX = x;
+            curY = y + 20;
+        }
+        checkValue[1] = CheckBookLimit( 1, tradeNum );
+        if ( !countOver && volumeNum == 4 )
+        {
+            if ( ccGetTradeTotal( charData ) == 999999999 )
+            {
+                checkValue[3] = 999999999;
+            }
+        }
+        msg[scrollInfo.pageIndexNum * 2 + 2]->SetPosInt( x, y + 20 );
+        if ( !countOver )
+        {
+            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 2], 7 );
+        }
+        else
+        {
+            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 2], 18 );
+        }
+        msg[scrollInfo.pageIndexNum * 2 + 2]->Disp( bookTradeTotal, -1, 1.0f, 1.0f );
+        msg[scrollInfo.pageIndexNum * 2 + 3]->SetPosInt( x + ccKanjiStrWidth( bookTradeTotal, 0 ) + 24, y + 20 );
+        if ( !countOver )
+        {
+            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 3], 7 );
+        }
+        else
+        {
+            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 3], 18 );
+        }
+        sprintf( s0, "%4d", tradeNum );
+        msg[scrollInfo.pageIndexNum * 2 + 3]->SetKt( 1 );
+        strcpy( s1, (char *)s0 );
+        msg[scrollInfo.pageIndexNum * 2 + 3]->Disp( s1, -1, 1.0f, 1.0f );
+        msg[scrollInfo.pageIndexNum * 2 + 3]->SetKt( 0 );
+        if ( helpDisp && sel == 1 )
+        {
+            if ( !countOver )
+            {
+                sprintf( s0, "%s%d%s", bookTradeMsg0, tradeNum, bookTradeMsg1 );
+                strcpy( help, (char *)s0 );
+                BookHelp30.str[1] = help;
+                BookHelp30.str[2] = 0;
+                BookHelp30.str[3] = 0;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp30, 0 );
+                }
+            }
+            else if ( !wait )
+            {
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
+            }
+        }
+        num = charData[now].tradeNum;
+        if ( helpDisp && sel == 2 )
+        {
+            itoa_ns( s0, num );
+            strcpy( s1, (char *)s0 );
+            strcpy( help, bookTradeMsg2 );
+            strcat( help, s1 );
+            strcat( help, bookTradeMsg3 );
+            strcat( help, charData[now].name );
+            strcat( help, "." );
+            BookHelp30.str[1] = help;
+            BookHelp30.str[2] = bookCharMsg2;
+            BookHelp30.str[3] = 0;
+            if ( !msgDispFlag )
+            {
+                ccMsg->DispMsg( &BookHelp30, 0 );
+                button->SetPos( 61.0f, 396.0f );
+                button->DispButton( 3 );
+            }
+        }
+        y = BookOfs[type][0] + 90;
+        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34;
+        win->SetPosInt( x, y );
+        win->DispLineH( 13 );
+    }
+    else
+    {
+        msg[1]->SetPosInt( x, y );
+        SetSpriteColor( msg[1], 7 );
+        msg[1]->Disp( charData[now].name, -1, 1.0f, 1.0f );
+        if ( charData[now].isOnline > 0 )
+        {
+            msg[2]->SetPosInt( x + 196, y );
+            SetSpriteColor( msg[2], 2 );
+            msg[2]->Disp( bookOnLine, -1, 1.0f, 1.0f );
+        }
+        x = ( BookOfs[type][1] + 2 ) * 14;
+        msg[3]->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTradeItem ) / 2 * 14 ) / 2, y + 20 );
+        SetSpriteColor( msg[3], 17 );
+        msg[3]->Disp( bookTradeItem, -1, 1.0f, 1.0f );
+        y += 40;
+        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
+        for ( i = 0; i < 8; y += 20, i++ )
+        {
+            msg[4 + i]->SetPosInt( x, y );
+            SetSpriteColor( msg[4 + i], 7 );
+            if ( charData[now].item[i].id != -1 )
+            {
+                msg[4 + i]->Disp( ccGetItemName( &charData[now].item[i] ), -1, 1.0f, 1.0f );
+            }
+            msg[12 + i]->SetPosInt( x + 140, y );
+            SetSpriteColor( msg[12 + i], 7 );
+            if ( charData[now].item[i + 8].id == -1 )
+            {
+                continue;
+            }
+            msg[12 + i]->Disp( ccGetItemName( &charData[now].item[i + 8] ), -1, 1.0f, 1.0f );
+        }
+        BookHelp30.str[1] = bookBackMsg;
+        BookHelp30.str[2] = 0;
+        BookHelp30.str[3] = 0;
+        ccMsg->DispMsg( &BookHelp30, 0 );
+        button->SetPos( 61.0f, 372.0f );
+        button->DispButton( 0 );
+    }
 }
 #endif
 
