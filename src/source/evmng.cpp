@@ -39,12 +39,21 @@
 #include "source/entctrl.h"
 #include "source/dungeon.h"
 #include "source/roottown.h"
+#include "source/sndlib.h"
+#include "source/menumsg.h"
+#include "source/book.h"
+#include "source/skill.h"
+#include "source/filelib.h"
+#include "source/effect.h"
+#include "source/eventarea.h"
 #include "source/player.h"
 
 int gtHackFlag;
 ccSprite *menuWin;
 
 static void eventSub( int grp );
+static void ccThCameraExecute( ccTscb *tscb );
+static void ccThEvHold( ccTscb *tscb );
 static void ccEntryRandomNpc();
 static void ccRegisterRegularGimmick();
 static void ccRegisterRegularNpc();
@@ -1580,369 +1589,4423 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
 ccEvent::Execute
 ================
 */
-#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii
+#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii OPEN: 9119 of 9759 words, control flow: first full writing
+// declared here until stfroll.h has it (the desktop overlay's staff roll thread)
+void ccThStaffRoll( void *p );
+
 int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
 {
-    int t;                                   // a0
-    ccChar *ch;                              // v0
-    ccEvTarget *eos;                         // a1
-    // int t;                                   // a0 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    // ccEvTarget *eos;                         // a1 (listed again: an inner block's local of the same name)
-    ccEvSoundCtrl *snd;                      // v1
-    int flg;                                 // v0
-    NameEntry_Control *nameEntry;            // v0
-    // ccEvTown *eos;                           // v1 (listed again: an inner block's local of the same name)
-    // ccEvNum *eos;                            // v1 (listed again: an inner block's local of the same name)
-    ccEnemy *ene;                            // v0
-    // ccEvMenuReq *eos;                        // v1 (listed again: an inner block's local of the same name)
-    // ccEvExecFriendship *eos;                 // v1 (listed again: an inner block's local of the same name)
-    ccTscb *tscb;                            // s0
-    ccScFade *fd;                            // v0
-    // ccEvFade *eos;                           // v1 (listed again: an inner block's local of the same name)
-    int fn;                                  // v0
-    // ccScFade *fd;                            // v0 (listed again: an inner block's local of the same name)
-    // ccEvFade *eos;                           // v1 (listed again: an inner block's local of the same name)
-    int dn;                                  // v0
-    ccDummyPosRotChunk *dmy;                 // sp+232
-    // ccEvMarker2Pos *eos;                     // s0 (listed again: an inner block's local of the same name)
-    int tn;                                  // a0
-    // ccEvTalkNum *eos;                        // v1 (listed again: an inner block's local of the same name)
-    // ccEvAreaCodeAdd *eos;                    // v1 (listed again: an inner block's local of the same name)
-    int num;                                 // v0
-    // ccEvExecStatus *eos;                     // a1 (listed again: an inner block's local of the same name)
-    // int num;                                 // v0 (listed again: an inner block's local of the same name)
-    // ccEvExecStatus *eos;                     // a1 (listed again: an inner block's local of the same name)
-    // ccEvExecStatus *eos;                     // a0 (listed again: an inner block's local of the same name)
-    int j;                                   // s4
-    // int j;                                   // s4 (listed again: an inner block's local of the same name)
-    int i;                                   // s6
-    // int j;                                   // s4 (listed again: an inner block's local of the same name)
-    // int j;                                   // s4 (listed again: an inner block's local of the same name)
-    // int i;                                   // s6 (listed again: an inner block's local of the same name)
-    // int j;                                   // s4 (listed again: an inner block's local of the same name)
-    // int j;                                   // s4 (listed again: an inner block's local of the same name)
-    // int i;                                   // s6 (listed again: an inner block's local of the same name)
-    // int j;                                   // s3 (listed again: an inner block's local of the same name)
-    // int j;                                   // s3 (listed again: an inner block's local of the same name)
-    int col;                                 // sp+208
-    // int j;                                   // s4 (listed again: an inner block's local of the same name)
-    // int j;                                   // s4 (listed again: an inner block's local of the same name)
-    // int i;                                   // s6 (listed again: an inner block's local of the same name)
-    int cnt;                                 // s3
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    ccEvMsgData *sm;                         // s4
-    // ccEvPiroCol *eos;                        // s6 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    // ccEvSpcCol *eos;                         // s4 (listed again: an inner block's local of the same name)
-    // ccEvTarget *eos;                         // s0 (listed again: an inner block's local of the same name)
-    ccEvPoint *p;                            // v0
-    // int i;                                   // a1 (listed again: an inner block's local of the same name)
-    // ccEvPointNum *eos;                       // a0 (listed again: an inner block's local of the same name)
-    // ccEvRoom *eos;                           // v1 (listed again: an inner block's local of the same name)
-    // ccEvRoomBan *eos;                        // v1 (listed again: an inner block's local of the same name)
-    // ccEvRoomBan *eos;                        // v1 (listed again: an inner block's local of the same name)
-    // ccEvTown *eos;                           // v1 (listed again: an inner block's local of the same name)
-    EVENTAREA_INFO *info;                    // s0
-    WORDPARAM *c;                            // v0
-    WORDPARAM *b;                            // s0
-    WORDPARAM *a;                            // s4
-    // ccEvVirus *eos;                          // s3 (listed again: an inner block's local of the same name)
-    float pos[4];                            // sp+1296
-    // WORDPARAM *c;                            // v0 (listed again: an inner block's local of the same name)
-    // WORDPARAM *b;                            // s3 (listed again: an inner block's local of the same name)
-    // WORDPARAM *a;                            // s4 (listed again: an inner block's local of the same name)
-    // ccEvAreaCodeAdd *eos;                    // s0 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+1280 (listed again: an inner block's local of the same name)
-    // ccEvSetPos *eos;                         // s0 (listed again: an inner block's local of the same name)
-    // ccEvSetPoint *eos;                       // v1 (listed again: an inner block's local of the same name)
-    // ccEvOverlay *eos;                        // v1 (listed again: an inner block's local of the same name)
-    // ccEvFrameRate *eos;                      // v1 (listed again: an inner block's local of the same name)
-    // ccEvNum *eos;                            // v1 (listed again: an inner block's local of the same name)
-    // ccEvChangeReq *eos;                      // v1 (listed again: an inner block's local of the same name)
-    // ccEvScene *eos;                          // v1 (listed again: an inner block's local of the same name)
-    int dtid;                                // a1
-    char str1[8];                            // sp+1320
-    char str0[64];                           // sp+1216
-    // ccEvDtItem *eos;                         // s0 (listed again: an inner block's local of the same name)
-    // ccSpcParam *ch;                          // a2 (listed again: an inner block's local of the same name)
-    // ccEvAddGold *eos;                        // a1 (listed again: an inner block's local of the same name)
-    // ccEvAddItem *eos;                        // v1 (listed again: an inner block's local of the same name)
-    // ccEvAddItem *eos;                        // a0 (listed again: an inner block's local of the same name)
-    ccChar *spc;                             // v0
-    // ccEvAddItem *eos;                        // s0 (listed again: an inner block's local of the same name)
-    // EVENTAREA_INFO *info;                    // v0 (listed again: an inner block's local of the same name)
-    // ccEvAreaCodeAdd *eos;                    // s0 (listed again: an inner block's local of the same name)
-    // EVENTAREA_INFO *info;                    // v0 (listed again: an inner block's local of the same name)
-    // ccEvAreaCodeAdd *eos;                    // s0 (listed again: an inner block's local of the same name)
-    // char str0[64];                           // sp+1152 (listed again: an inner block's local of the same name)
-    // WORDPARAM *c;                            // s4 (listed again: an inner block's local of the same name)
-    // WORDPARAM *b;                            // s6 (listed again: an inner block's local of the same name)
-    // WORDPARAM *a;                            // sp+204 (listed again: an inner block's local of the same name)
-    // EVENTAREA_INFO *info;                    // s3 (listed again: an inner block's local of the same name)
-    // ccEvAreaCodeAdd *eos;                    // s0 (listed again: an inner block's local of the same name)
-    // WORDPARAM *c;                            // s3 (listed again: an inner block's local of the same name)
-    // WORDPARAM *b;                            // s4 (listed again: an inner block's local of the same name)
-    // WORDPARAM *a;                            // s6 (listed again: an inner block's local of the same name)
-    // EVENTAREA_INFO *info;                    // sp+200 (listed again: an inner block's local of the same name)
-    // ccEvAreaCodeAdd *eos;                    // s0 (listed again: an inner block's local of the same name)
-    int id;                                  // v0
-    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
-    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
-    // ccEvMember *eos;                         // a1 (listed again: an inner block's local of the same name)
-    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
-    // ccEvMember *eos;                         // a1 (listed again: an inner block's local of the same name)
-    // char *str1;                              // s3 (listed again: an inner block's local of the same name)
-    // char str0[64];                           // sp+1088 (listed again: an inner block's local of the same name)
-    // ccEvMember *eos;                         // s0 (listed again: an inner block's local of the same name)
-    // ccEvMember *eos;                         // a1 (listed again: an inner block's local of the same name)
-    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
-    // ccEvMember *eos;                         // s0 (listed again: an inner block's local of the same name)
-    // int t;                                   // a0 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    // ccEvAffect *eos;                         // s0 (listed again: an inner block's local of the same name)
-    // int t;                                   // a0 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    // ccEvAffect *eos;                         // s0 (listed again: an inner block's local of the same name)
-    float rot[4];                            // sp+1072
-    ccEvPos *ep;                             // v0
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // s0 (listed again: an inner block's local of the same name)
-    // ccEvPcPos *eos;                          // s4 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    // ccEvCondition *eos;                      // s0 (listed again: an inner block's local of the same name)
-    float dirc;                              // sp+1344
-    float post[4];                           // sp+1056
-    // float pos[4];                            // sp+1040 (listed again: an inner block's local of the same name)
-    // int t;                                   // v1 (listed again: an inner block's local of the same name)
-    ccChar *tch;                             // s4
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcRotChar *eos;                      // s0 (listed again: an inner block's local of the same name)
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcRot *eos;                          // s0 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+1024 (listed again: an inner block's local of the same name)
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcPosDirect *eos;                    // a0 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+1008 (listed again: an inner block's local of the same name)
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcPosDirect *eos;                    // s0 (listed again: an inner block's local of the same name)
-    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // a1 (listed again: an inner block's local of the same name)
-    // ccDummyPosRotChunk *dmy;                 // s3 (listed again: an inner block's local of the same name)
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcPos *eos;                          // v0 (listed again: an inner block's local of the same name)
-    float td;                                // $f20
-    float tp[4];                             // sp+992
-    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // v1 (listed again: an inner block's local of the same name)
-    // ccDummyPosRotChunk *dmy;                 // s3 (listed again: an inner block's local of the same name)
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcPos *eos;                          // s3 (listed again: an inner block's local of the same name)
-    // int p;                                   // v0 (listed again: an inner block's local of the same name)
-    ccEntryObj *lo;                          // s3
-    // float rot[4];                            // sp+976 (listed again: an inner block's local of the same name)
-    // float post[4];                           // sp+960 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+944 (listed again: an inner block's local of the same name)
-    // int t;                                   // v1 (listed again: an inner block's local of the same name)
-    // ccChar *tch;                             // s4 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcRotChar *eos;                      // s0 (listed again: an inner block's local of the same name)
-    // int p;                                   // v0 (listed again: an inner block's local of the same name)
-    // ccEntryObj *lo;                          // s3 (listed again: an inner block's local of the same name)
-    // float rot[4];                            // sp+928 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcRot *eos;                          // s0 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+912 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcPosDirect *eos;                    // s0 (listed again: an inner block's local of the same name)
-    // float rot[4];                            // sp+896 (listed again: an inner block's local of the same name)
-    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    // ccDummyPosRotChunk *dmy;                 // s3 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // s0 (listed again: an inner block's local of the same name)
-    // ccEvPcPos *eos;                          // s4 (listed again: an inner block's local of the same name)
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    int code;                                // v0
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // int code;                                // v0 (listed again: an inner block's local of the same name)
-    // int j;                                   // s0 (listed again: an inner block's local of the same name)
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcAct *eos;                          // s4 (listed again: an inner block's local of the same name)
-    // int code;                                // v0 (listed again: an inner block's local of the same name)
-    // int code;                                // v0 (listed again: an inner block's local of the same name)
-    // int j;                                   // a1 (listed again: an inner block's local of the same name)
-    // ccEvPcAct *eos;                          // v0 (listed again: an inner block's local of the same name)
-    float dist;                              // $f21
-    // float rot;                               // $f20 (listed again: an inner block's local of the same name)
-    // float post[4];                           // sp+880 (listed again: an inner block's local of the same name)
-    // int t;                                   // a0 (listed again: an inner block's local of the same name)
-    // ccChar *tch;                             // v0 (listed again: an inner block's local of the same name)
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcMoveChar *eos;                     // s4 (listed again: an inner block's local of the same name)
-    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    // ccDummyPosRotChunk *dmy;                 // v0 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+864 (listed again: an inner block's local of the same name)
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcMoveMarker *eos;                   // s4 (listed again: an inner block's local of the same name)
-    // float dist;                              // $f21 (listed again: an inner block's local of the same name)
-    // float rot;                               // $f20 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+848 (listed again: an inner block's local of the same name)
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcMoveRD *eos;                       // s4 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+832 (listed again: an inner block's local of the same name)
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcMovePos *eos;                      // s0 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+816 (listed again: an inner block's local of the same name)
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcMovePos *eos;                      // s0 (listed again: an inner block's local of the same name)
-    // int code;                                // v0 (listed again: an inner block's local of the same name)
-    // int code;                                // v0 (listed again: an inner block's local of the same name)
-    // int j;                                   // s6 (listed again: an inner block's local of the same name)
-    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcAct *eos;                          // s0 (listed again: an inner block's local of the same name)
-    // float dist;                              // $f21 (listed again: an inner block's local of the same name)
-    // float rot;                               // $f20 (listed again: an inner block's local of the same name)
-    // float post[4];                           // sp+800 (listed again: an inner block's local of the same name)
-    // int t;                                   // a0 (listed again: an inner block's local of the same name)
-    // ccChar *tch;                             // v0 (listed again: an inner block's local of the same name)
-    // ccRtownPC *ch;                           // s3 (listed again: an inner block's local of the same name)
-    // ccEvPcMoveChar *eos;                     // s0 (listed again: an inner block's local of the same name)
-    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    // ccDummyPosRotChunk *dmy;                 // v0 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+784 (listed again: an inner block's local of the same name)
-    // ccRtownPC *ch;                           // s0 (listed again: an inner block's local of the same name)
-    // ccEvPcMoveMarker *eos;                   // s3 (listed again: an inner block's local of the same name)
-    // float dist;                              // $f21 (listed again: an inner block's local of the same name)
-    // float rot;                               // $f20 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+768 (listed again: an inner block's local of the same name)
-    // ccRtownPC *ch;                           // s0 (listed again: an inner block's local of the same name)
-    // ccEvPcMoveRD *eos;                       // s3 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+752 (listed again: an inner block's local of the same name)
-    // ccRtownPC *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcMovePos *eos;                      // s0 (listed again: an inner block's local of the same name)
-    // ccRtownPC *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccMerchan *ch;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvPcAct *eos;                          // s0 (listed again: an inner block's local of the same name)
-    // int i;                                   // s3 (listed again: an inner block's local of the same name)
-    ccEntryObj *lobj;                        // s0
-    // int i;                                   // a1 (listed again: an inner block's local of the same name)
-    // ccEntryObj *lobj;                        // a0 (listed again: an inner block's local of the same name)
-    ccEntryParam param;                      // sp+656
-    // ccEvBossSmoke *eos;                      // s0 (listed again: an inner block's local of the same name)
-    // int t;                                   // v0 (listed again: an inner block's local of the same name)
-    // ccEvRadiator *eos;                       // s0 (listed again: an inner block's local of the same name)
-    // ccEntryParam param;                      // sp+560 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // s3 (listed again: an inner block's local of the same name)
-    // ccEvCamzInpChg *eos;                     // a0 (listed again: an inner block's local of the same name)
-    ccEvCamz *lzp;                           // v0
-    // ccEvCamzInpSet *eos;                     // s0 (listed again: an inner block's local of the same name)
-    float lvec[4];                           // sp+544
-    // ccEvCamz *lzp;                           // v1 (listed again: an inner block's local of the same name)
-    // ccEvCamzType *eos;                       // v1 (listed again: an inner block's local of the same name)
-    // ccEvCamz *lzp;                           // v0 (listed again: an inner block's local of the same name)
-    // ccEvCamzChg *eos;                        // s0 (listed again: an inner block's local of the same name)
-    // float lvec[4];                           // sp+528 (listed again: an inner block's local of the same name)
-    // ccEvCamz *lzp;                           // s3 (listed again: an inner block's local of the same name)
-    // ccEvCamzSet *eos;                        // s0 (listed again: an inner block's local of the same name)
-    // float lvec[4];                           // sp+512 (listed again: an inner block's local of the same name)
-    // ccEvCamz *lzp;                           // v1 (listed again: an inner block's local of the same name)
-    // int t;                                   // v0 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    // ccEvCamera *eos;                         // s0 (listed again: an inner block's local of the same name)
-    ccMsgData m;                             // sp+480
-    // ccEvMsgData *sm;                         // s0 (listed again: an inner block's local of the same name)
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    // ccMsgData m;                             // sp+448 (listed again: an inner block's local of the same name)
-    // ccEvMsgData *sm;                         // s0 (listed again: an inner block's local of the same name)
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    // ccMsgData m;                             // sp+416 (listed again: an inner block's local of the same name)
-    // ccEvMsgData *sm;                         // s0 (listed again: an inner block's local of the same name)
-    // ccEvCamChgCp *eos;                       // s0 (listed again: an inner block's local of the same name)
-    // ccEvCamChgCp *eos;                       // v1 (listed again: an inner block's local of the same name)
-    // ccEvCamSetCp *eos;                       // v1 (listed again: an inner block's local of the same name)
-    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // a1 (listed again: an inner block's local of the same name)
-    // ccDummyPosRotChunk *dmy;                 // v0 (listed again: an inner block's local of the same name)
-    // ccEvCamChgVpMarker *eos;                 // a0 (listed again: an inner block's local of the same name)
-    // ccEvCamChgVpChar *eos;                   // v1 (listed again: an inner block's local of the same name)
-    // int t;                                   // v0 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    // ccEvCamChgVpChar *eos;                   // s0 (listed again: an inner block's local of the same name)
-    // ccEvCamChgVpPos *eos;                    // v1 (listed again: an inner block's local of the same name)
-    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // a1 (listed again: an inner block's local of the same name)
-    // ccDummyPosRotChunk *dmy;                 // v0 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+400 (listed again: an inner block's local of the same name)
-    // ccEvCamSetVpMarker *eos;                 // a0 (listed again: an inner block's local of the same name)
-    // int t;                                   // v0 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+384 (listed again: an inner block's local of the same name)
-    // ccEvCamSetVpChar *eos;                   // s0 (listed again: an inner block's local of the same name)
-    // float pos[4];                            // sp+368 (listed again: an inner block's local of the same name)
-    // ccEvCamSetVpPos *eos;                    // v1 (listed again: an inner block's local of the same name)
-    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // a1 (listed again: an inner block's local of the same name)
-    // ccDummyPosRotChunk *dmy;                 // v0 (listed again: an inner block's local of the same name)
-    // ccEvCamSetVpMarker *eos;                 // a0 (listed again: an inner block's local of the same name)
-    // int t;                                   // v0 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    // ccEvCamSetVpChar *eos;                   // s0 (listed again: an inner block's local of the same name)
-    // int t;                                   // v0 (listed again: an inner block's local of the same name)
-    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
-    // ccEvCamSetVpChar *eos;                   // s0 (listed again: an inner block's local of the same name)
-    // ccEvCamSetVpPos *eos;                    // v1 (listed again: an inner block's local of the same name)
-    // ccEvNews *eos;                           // v1 (listed again: an inner block's local of the same name)
-    // ccEvNews *eos;                           // v1 (listed again: an inner block's local of the same name)
-    // ccEvMail *eos;                           // v1 (listed again: an inner block's local of the same name)
-    // ccEvMailMemSave *eos;                    // a2 (listed again: an inner block's local of the same name)
-    int vol;                                 // v0
-    // int vol;                                 // v0 (listed again: an inner block's local of the same name)
-    // ccEvMail *eos;                           // a1 (listed again: an inner block's local of the same name)
-    // ccEvMail *eos;                           // v1 (listed again: an inner block's local of the same name)
-    // ccEvBbs *eos;                            // v1 (listed again: an inner block's local of the same name)
-    // ccEvBbs *eos;                            // v1 (listed again: an inner block's local of the same name)
-    // ccEvBbs *eos;                            // v1 (listed again: an inner block's local of the same name)
-    // ccEvDtList *eos;                         // v1 (listed again: an inner block's local of the same name)
-    // ccEvDtList *eos;                         // v1 (listed again: an inner block's local of the same name)
-    // ccEvAreaCode *eos;                       // v0 (listed again: an inner block's local of the same name)
-    // ccEvAreaCode *eos;                       // v0 (listed again: an inner block's local of the same name)
-    // ccEvTarget *eos;                         // v0 (listed again: an inner block's local of the same name)
-    // ccEvTarget *eos;                         // v0 (listed again: an inner block's local of the same name)
-    // ccEvOperate *eos;                        // v1 (listed again: an inner block's local of the same name)
-    // ccEvOperate *eos;                        // v1 (listed again: an inner block's local of the same name)
-    // ccEvOperate *eos;                        // v1 (listed again: an inner block's local of the same name)
-    // ccEvOperate *eos;                        // v1 (listed again: an inner block's local of the same name)
-    // ccEntryObj *ch;                          // v0 (listed again: an inner block's local of the same name)
-    // ccEvTarget *eos;                         // s0 (listed again: an inner block's local of the same name)
-    // ccEvEntryMc *eos;                        // v0 (listed again: an inner block's local of the same name)
-    // ccEvEntry *eos;                          // v0 (listed again: an inner block's local of the same name)
-    // ccEvStream *eos;                         // s0 (listed again: an inner block's local of the same name)
-    ccLayer *msgLayer;                       // v0
-    // ccEvMsgData *sm;                         // s0 (listed again: an inner block's local of the same name)
-    // ccEvMessage *eos;                        // s4 (listed again: an inner block's local of the same name)
-    // ccLayer *msgLayer;                       // v0 (listed again: an inner block's local of the same name)
-    // ccEvMsgData *sm;                         // s0 (listed again: an inner block's local of the same name)
-    // ccEvMessage *eos;                        // s4 (listed again: an inner block's local of the same name)
-    // ccLayer *msgLayer;                       // v0 (listed again: an inner block's local of the same name)
-    int dmr;                                 // v0
-    int dmt;                                 // v0
-    // ccMsgData m;                             // sp+336 (listed again: an inner block's local of the same name)
-    // ccEvMsgData *sm;                         // s0 (listed again: an inner block's local of the same name)
-    // ccEvMessage *eos;                        // s4 (listed again: an inner block's local of the same name)
-    // ccEvWait *eos;                           // s0 (listed again: an inner block's local of the same name)
-    // ccEvFlagLocal *eos;                      // v1 (listed again: an inner block's local of the same name)
-    // ccEvFlagLocal *eos;                      // v1 (listed again: an inner block's local of the same name)
-    int ig;                                  // v0
-    // ccEvFlagGrp *eos;                        // v1 (listed again: an inner block's local of the same name)
-    int tag;                                 // v0
-    int fset;                                // sp+176
-    int ret;                                 // v0
-    // int i;                                   // v0 (listed again: an inner block's local of the same name)
-    // TODO
+    int ret;
+    int fset = 0;
+    int tag;
+
+    status = 1;
+    if ( lv > 0 )
+    {
+        fset = 1;
+    }
+    for ( ;; )
+    {
+        tag = *eot++;
+        if ( tag == 0 )
+        {
+            if ( fset )
+            {
+                saveData->eventFlag[grp] |= (long)1 << ev;
+            }
+            status = 0;
+            return 0;
+        }
+        switch ( tag )
+        {
+        case 1:
+        {
+            ccEvFlagGrp *eos = (ccEvFlagGrp *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                int ig = eos->grp;
+                if ( ig < 0 )
+                {
+                    ig = grp;
+                }
+                saveData->eventFlag[ig] |= (long)1 << 63;
+                if ( eos->grp == -2 )
+                {
+                    saveData->eventFlag[ig] |= (long)1 << 62;
+                }
+            }
+            break;
+        }
+        case 2:
+        {
+            ccEvFlagLocal *eos = (ccEvFlagLocal *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                int num = eos->num;
+                if ( num < 30 )
+                {
+                    if ( num < 0 )
+                    {
+                        for ( int i = 0; i < ev; i++ )
+                        {
+                            saveData->eventFlag[grp] |= (long)1 << i;
+                        }
+                    }
+                    else
+                    {
+                        saveData->eventFlag[grp] |= (long)1 << num;
+                    }
+                }
+                else
+                {
+                    ccASSERT( 0 );
+                }
+            }
+            break;
+        }
+        case 3:
+        {
+            ccEvFlagLocal *eos = (ccEvFlagLocal *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->eventFlag[grp] &= ~( (long)1 << eos->num );
+            }
+            break;
+        }
+        case 4:
+        {
+            if ( lv > 0 )
+            {
+                fset = 0;
+            }
+            break;
+        }
+        case 5:
+        {
+            ccEvWait *eos = (ccEvWait *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                for ( int i = 0; i <= eos->count; i++ )
+                {
+                    ccBreathThread( 1 );
+                }
+            }
+            break;
+        }
+        case 6:
+        {
+            ccEvMessage *eos = (ccEvMessage *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccEvMsgData *sm = &( saveData->parodyFlag ? evMsgTblp[grp / 50] : evMsgTbl[grp / 50] )[grp % 50][eos->msg];
+                ccMsgData m;
+                ccLayer *msgLayer;
+                if ( sm )
+                {
+                    m.emode = sm->emode;
+                    m.str[0] = 0;
+                    m.str[1] = ccKanjiStrSeparate( sm->str, 0 );
+                    m.str[2] = ccKanjiStrSeparate( sm->str, 1 );
+                    m.str[3] = ccKanjiStrSeparate( sm->str, 2 );
+                }
+                else
+                {
+                    m.emode = 0;
+                    m.str[0] = 0;
+                    m.str[1] = 0;
+                    m.str[2] = 0;
+                    m.str[3] = 0;
+                }
+                if ( eventMng->enablePhase < 4 )
+                {
+                    if ( sm )
+                    {
+                        msgLayer = new ccLayer( 242, 0 );
+                        msgLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 0.8571428f );
+                        ccInitMenuWindow( msgLayer );
+                        ccMsg = new ccMessage;
+                        ccMsg->layer = msgLayer;
+                    }
+                    ccMsg->Change( &m, sm->name, grp, eos->msg );
+                    int i;
+                    for ( i = 0; i < 10; i++ )
+                    {
+                        ccBreathThread( 1 );
+                        ccLayer::active = msgLayer;
+                        ccMsg->Disp();
+                        menuWin->Trans();
+                    }
+                    int check;
+                    while ( ( check = ccMsg->Check( 0 ) ) == 0 )
+                    {
+                        ccBreathThread( 1 );
+                        ccLayer::active = msgLayer;
+                        ccMsg->Disp();
+                        menuWin->Trans();
+                    }
+                    if ( ( m.emode & 0xff ) == 3 )
+                    {
+                        msgNum = eos->msg;
+                        msgSelect = check;
+                    }
+                    for ( i = 0; i < 15; i++ )
+                    {
+                        ccBreathThread( 1 );
+                        ccLayer::active = msgLayer;
+                        ccMsg->Disp();
+                        menuWin->Trans();
+                    }
+                    ccBreathThread( 2 );
+                    if ( sm )
+                    {
+                        delete ccMsg;
+                        delete menuWin;
+                        delete msgLayer;
+                    }
+                }
+                else
+                {
+                    if ( game->status == 2 || game->status == 3 )
+                    {
+                        for ( ;; )
+                        {
+                            int dmt = dtMenu->CheckMenuType();
+                            if ( dtMenu->openReqNum < 0 && ( dmt == -1 || dmt == 7 ) )
+                            {
+                                break;
+                            }
+                            ccBreathThread( 1 );
+                        }
+                        if ( dtMenu->menu == -1 )
+                        {
+                            dtMenu->openReqNum = 7;
+                        }
+                        ccMsg->Change( &m, sm->name, grp, eos->msg );
+                        ccBreathThread( 5 );
+                        while ( ccMsg->Check( 0 ) == 0 )
+                        {
+                            ccBreathThread( 1 );
+                        }
+                        if ( ( m.emode & 0xff ) == 0 )
+                        {
+                            dtMenu->externFlag = 1;
+                            ccBreathThread( 10 );
+                        }
+                    }
+                    else
+                    {
+                        while ( ccMenu->CheckMenuType() != -1 && ccMenu->CheckMenuType() != 62 )
+                        {
+                            ccBreathThread( 1 );
+                        }
+                        ccMsg->Change( &m, sm->name, grp, eos->msg );
+                        ccBreathThread( 5 );
+                        int check;
+                        while ( ( check = ccMsg->Check( 0 ) ) == 0 )
+                        {
+                            ccBreathThread( 1 );
+                        }
+                        if ( ( m.emode & 0xff ) == 3 )
+                        {
+                            msgNum = eos->msg;
+                            msgSelect = check;
+                            ccBreathThread( 10 );
+                        }
+                        else if ( ( m.emode & 0xff ) == 0 )
+                        {
+                            ccBreathThread( 10 );
+                        }
+                    }
+                    ccBreathThread( 1 );
+                }
+            }
+            break;
+        }
+        case 7:
+        {
+            if ( lv >= 2 )
+            {
+                msgNum = 0;
+                msgSelect = 0;
+            }
+            break;
+        }
+        case 8:
+        {
+            ccEvMessage *eos = (ccEvMessage *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccEvMsgData *sm = &( saveData->parodyFlag ? evMsgTblp[grp / 50] : evMsgTbl[grp / 50] )[grp % 50][eos->msg];
+                char *s0 = ccKanjiStrSeparate( sm->str, 0 );
+                if ( *s0 == 0 )
+                {
+                    s0 = 0;
+                }
+                char *s1 = ccKanjiStrSeparate( sm->str, 1 );
+                if ( *s1 == 0 )
+                {
+                    s1 = 0;
+                }
+                char *s2 = ccKanjiStrSeparate( sm->str, 2 );
+                if ( *s2 == 0 )
+                {
+                    s2 = 0;
+                }
+                ccLayer *msgLayer;
+                if ( eventMng->enablePhase < 4 )
+                {
+                    if ( sm )
+                    {
+                        msgLayer = new ccLayer( 242, 0 );
+                        msgLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 0.8571428f );
+                        ccInitMenuWindow( msgLayer );
+                        ccMsg = new ccMessage;
+                        ccMsg->layer = msgLayer;
+                    }
+                    ccMsg->ChangeInfo( s0, s1, s2, 0, grp, eos->msg );
+                    int i;
+                    for ( i = 0; i < 10; i++ )
+                    {
+                        ccBreathThread( 1 );
+                        ccLayer::active = msgLayer;
+                        ccMsg->Disp();
+                        menuWin->Trans();
+                    }
+                    while ( ccMsg->Check( 0 ) == 0 )
+                    {
+                        ccBreathThread( 1 );
+                        ccLayer::active = msgLayer;
+                        ccMsg->Disp();
+                        menuWin->Trans();
+                    }
+                    if ( sm )
+                    {
+                        for ( i = 0; i < 8; i++ )
+                        {
+                            ccBreathThread( 1 );
+                            ccLayer::active = msgLayer;
+                            ccMsg->Disp();
+                            menuWin->Trans();
+                        }
+                        ccBreathThread( 2 );
+                        delete ccMsg;
+                        delete menuWin;
+                        delete msgLayer;
+                    }
+                    else
+                    {
+                        ccBreathThread( 1 );
+                    }
+                }
+                else
+                {
+                    if ( game->status == 2 || game->status == 3 )
+                    {
+                        int dmt;
+                        while ( ( dmt = dtMenu->CheckMenuType() ) != -1 && dtMenu->CheckMenuType() != 7 )
+                        {
+                            ccBreathThread( 1 );
+                        }
+                        if ( dtMenu->menu == -1 )
+                        {
+                            dtMenu->openReqNum = 7;
+                        }
+                        ccMsg->ChangeInfo( s0, s1, s2, 0, grp, eos->msg );
+                        ccBreathThread( 5 );
+                        while ( ccMsg->Check( 0 ) == 0 )
+                        {
+                            ccBreathThread( 1 );
+                        }
+                        if ( ( sm->emode & 0xff ) == 0 )
+                        {
+                            ccMsg->Close();
+                            dtMenu->externFlag = 1;
+                        }
+                    }
+                    else
+                    {
+                        while ( ccMenu->CheckMenuType() != -1 )
+                        {
+                            ccBreathThread( 1 );
+                        }
+                        ccMsg->ChangeInfo( s0, s1, s2, 0, grp, eos->msg );
+                        ccBreathThread( 5 );
+                        while ( ccMsg->Check( 0 ) == 0 )
+                        {
+                            ccBreathThread( 1 );
+                        }
+                        ccMsg->Close();
+                    }
+                    ccBreathThread( 10 );
+                }
+            }
+            break;
+        }
+        case 9:
+        {
+            ccEvMessage *eos = (ccEvMessage *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccEvMsgData *sm = &( saveData->parodyFlag ? evMsgTblp[grp / 50] : evMsgTbl[grp / 50] )[grp % 50][eos->msg];
+                char *s0 = ccKanjiStrSeparate( sm->str, 0 );
+                if ( *s0 == 0 )
+                {
+                    s0 = 0;
+                }
+                char *s1 = ccKanjiStrSeparate( sm->str, 1 );
+                if ( *s1 == 0 )
+                {
+                    s1 = 0;
+                }
+                char *s2 = ccKanjiStrSeparate( sm->str, 2 );
+                if ( *s2 == 0 )
+                {
+                    s2 = 0;
+                }
+                ccLayer *msgLayer;
+                if ( eventMng->enablePhase < 4 )
+                {
+                    if ( sm )
+                    {
+                        msgLayer = new ccLayer( 242, 0 );
+                        msgLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 0.8571428f );
+                        ccInitMenuWindow( msgLayer );
+                        ccMsg = new ccMessage;
+                        ccMsg->layer = msgLayer;
+                    }
+                    ccMsg->ChangeInfo( s0, s1, s2, 0, grp, eos->msg );
+                    ccMsg->windowStatus = 0;
+                    ccMsg->windowAlpha = 0;
+                    int i;
+                    for ( i = 0; i < 10; i++ )
+                    {
+                        ccBreathThread( 1 );
+                        ccLayer::active = msgLayer;
+                        ccMsg->Disp();
+                        menuWin->Trans();
+                    }
+                    while ( ccMsg->Check( 0 ) == 0 )
+                    {
+                        ccBreathThread( 1 );
+                        ccLayer::active = msgLayer;
+                        ccMsg->Disp();
+                        menuWin->Trans();
+                    }
+                    if ( sm )
+                    {
+                        for ( i = 0; i < 8; i++ )
+                        {
+                            ccBreathThread( 1 );
+                            ccLayer::active = msgLayer;
+                            ccMsg->Disp();
+                            menuWin->Trans();
+                        }
+                        ccBreathThread( 2 );
+                        delete ccMsg;
+                        delete menuWin;
+                        delete msgLayer;
+                    }
+                    else
+                    {
+                        ccBreathThread( 1 );
+                    }
+                }
+                else
+                {
+                    if ( game->status == 2 || game->status == 3 )
+                    {
+                        int dmt;
+                        while ( ( dmt = dtMenu->CheckMenuType() ) != -1 && dtMenu->CheckMenuType() != 7 )
+                        {
+                            ccBreathThread( 1 );
+                        }
+                        if ( dtMenu->menu == -1 )
+                        {
+                            dtMenu->openReqNum = 7;
+                        }
+                        ccMsg->ChangeInfo( s0, s1, s2, 0, grp, eos->msg );
+                        ccMsg->windowStatus = 0;
+                        ccMsg->windowAlpha = 0;
+                        ccBreathThread( 10 );
+                        while ( ccMsg->Check( 0 ) == 0 )
+                        {
+                            ccBreathThread( 1 );
+                        }
+                        if ( ( sm->emode & 0xff ) == 0 )
+                        {
+                            ccMsg->Close();
+                            dtMenu->externFlag = 1;
+                        }
+                    }
+                    else
+                    {
+                        while ( ccMenu->CheckMenuType() != -1 )
+                        {
+                            ccBreathThread( 1 );
+                        }
+                        ccMsg->ChangeInfo( s0, s1, s2, 0, grp, eos->msg );
+                        ccMsg->windowStatus = 0;
+                        ccMsg->windowAlpha = 0;
+                        ccBreathThread( 10 );
+                        while ( ccMsg->Check( 0 ) == 0 )
+                        {
+                            ccBreathThread( 1 );
+                        }
+                        ccMsg->Close();
+                    }
+                    ccBreathThread( 10 );
+                }
+            }
+            break;
+        }
+        case 10:
+        {
+            ccEvStream *eos = (ccEvStream *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( game->status == 5 && game->area == game->areaPrev )
+                {
+                    switch ( game->area )
+                    {
+                    case 2:
+                        dungeonSel();
+                        ccSetFileListDungeonDel();
+                        break;
+                    case 1:
+                        fieldSel();
+                        ccSetFileListFieldDel();
+                        break;
+                    case 0:
+                        ccSetFileListTownDel();
+                        break;
+                    }
+                    ccFileExistCheck( 0 );
+                }
+                ccEventStream( eos->num, 1 );
+                if ( game->status == 5 && game->area == game->areaPrev )
+                {
+                    switch ( game->area )
+                    {
+                    case 2:
+                        dungeonSel();
+                        ccSetFileListDungeon();
+                        break;
+                    case 1:
+                        fieldSel();
+                        ccSetFileListField();
+                        break;
+                    case 0:
+                        ccSetFileListTown();
+                        break;
+                    }
+                    ccFileExistCheck( 0 );
+                }
+            }
+            break;
+        }
+        case 11:
+        {
+            ccEvEntry *eos = (ccEvEntry *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( AddEntry( eos ) == -1 )
+                {
+                    ccASSERT( 0 );
+                }
+            }
+            break;
+        }
+        case 12:
+        {
+            ccEvEntryMc *eos = (ccEvEntryMc *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( AddEntryMc( eos ) == -1 )
+                {
+                    ccASSERT( 0 );
+                }
+            }
+            break;
+        }
+        case 13:
+        {
+            ccEvTarget *eos = (ccEvTarget *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( eos->type == 2 )
+                {
+                    for ( int j = 0; j < 3; j++ )
+                    {
+                        if ( eos->code == ccPartyManager.memberID[j] )
+                        {
+                            ccPartyManager.DelMember( j );
+                            break;
+                        }
+                    }
+                    for ( int j = 0; j < 5; j++ )
+                    {
+                        if ( eos->code == ccSpcManager.registry[j].id )
+                        {
+                            ccSpcManager.DelSpc( j );
+                        }
+                    }
+                }
+                else if ( eos->type == 6 || eos->type == 5 )
+                {
+                    ccEntryObj *ene = GetEnemy( eos->code );
+                    if ( ene )
+                    {
+                        g_entCtrl->deleteEnemy( ene );
+                    }
+                }
+                else if ( eos->type == -1 )
+                {
+                    g_entCtrl->deleteAllObject();
+                }
+            }
+            break;
+        }
+        case 14:
+        {
+            ccEvOperate *eos = (ccEvOperate *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                AddOperate( eos->num, eos->except, 0 );
+            }
+            break;
+        }
+        case 15:
+        {
+            ccEvOperate *eos = (ccEvOperate *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                DelOperate( eos->num, eos->except, 0 );
+            }
+            break;
+        }
+        case 165:
+        {
+            ccEvOperate *eos = (ccEvOperate *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                AddOperate( eos->num, eos->except, 1 );
+            }
+            break;
+        }
+        case 166:
+        {
+            ccEvOperate *eos = (ccEvOperate *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                DelOperate( eos->num, eos->except, 1 );
+            }
+            break;
+        }
+        case 16:
+        {
+            ccEvTarget *eos = (ccEvTarget *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                AddTarget( eos );
+            }
+            break;
+        }
+        case 17:
+        {
+            ccEvTarget *eos = (ccEvTarget *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                DelTarget( eos );
+            }
+            break;
+        }
+        case 18:
+        {
+            if ( lv >= 2 )
+            {
+                MenuBan();
+            }
+            break;
+        }
+        case 19:
+        {
+            if ( lv >= 2 )
+            {
+                MenuClr();
+            }
+            break;
+        }
+        case 20:
+        {
+            ccEvAreaCode *eos = (ccEvAreaCode *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                AddAreaCode( eos );
+            }
+            break;
+        }
+        case 21:
+        {
+            ccEvAreaCode *eos = (ccEvAreaCode *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                DelAreaCode( eos );
+            }
+            break;
+        }
+        case 22:
+        {
+            ccEvCamSetVpPos *eos = (ccEvCamSetVpPos *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                cam.vpCtrl = 0;
+                cam.vpRate = 0.0f;
+                cam.vpTarget[0] = 10.0f * (float)eos->p0;
+                cam.vpTarget[1] = 10.0f * (float)eos->p1;
+                cam.vpTarget[2] = 10.0f * (float)eos->p2;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 23:
+        {
+            ccEvCamSetVpChar *eos = (ccEvCamSetVpChar *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                int t = 1 << eos->type;
+                ccChar *ch;
+                if ( t & 4 )
+                {
+                    ch = GetSpc( eos->code );
+                }
+                else if ( t & 0x18 )
+                {
+                    ch = (ccChar *)GetNpc( eos->code );
+                }
+                else if ( t & 0x60 )
+                {
+                    ch = (ccChar *)GetEnemy( eos->code );
+                }
+                else
+                {
+                    ch = ccCheckTargetTypeId( t, eos->code );
+                }
+                if ( ch == 0 )
+                {
+                    ch = ccPartyManager.memberChar[0];
+                }
+                cam.vpCtrl = 0;
+                cam.vpRate = 0.0f;
+                sceVu0CopyVector( cam.vpTarget, ch->pos );
+                cam.vpTarget[2] += 10.0f * (float)eos->height;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 24:
+        {
+            ccEvCamSetVpChar *eos = (ccEvCamSetVpChar *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                cam.vpCtrl = 1;
+                cam.vpRate = 0.0f;
+                cam.charType = eos->type;
+                cam.charID = eos->code;
+                cam.height = 10.0f * (float)eos->height;
+                int t = 1 << eos->type;
+                ccChar *ch;
+                if ( t & 4 )
+                {
+                    ch = GetSpc( eos->code );
+                }
+                else if ( t & 0x18 )
+                {
+                    ch = (ccChar *)GetNpc( eos->code );
+                }
+                else if ( t & 0x60 )
+                {
+                    ch = (ccChar *)GetEnemy( eos->code );
+                }
+                else
+                {
+                    ch = ccCheckTargetTypeId( t, eos->code );
+                }
+                if ( ch == 0 )
+                {
+                    ch = ccPartyManager.memberChar[0];
+                }
+                sceVu0CopyVector( cam.vpTarget, ch->pos );
+                cam.vpTarget[2] += 10.0f * (float)eos->height;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 25:
+        {
+            ccEvCamSetVpMarker *eos = (ccEvCamSetVpMarker *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                cam.vpCtrl = 0;
+                cam.vpRate = 0.0f;
+                switch ( game->area )
+                {
+                case 1:
+                case 2:
+                {
+                    for ( int i = 0; i < 16; i++ )
+                    {
+                        ccEvPos *ep = &evPos[i];
+                        if ( ep->posnum == eos->marker )
+                        {
+                            sceVu0CopyVector( cam.vpTarget, ep->pos );
+                            break;
+                        }
+                    }
+                    break;
+                }
+                case 0:
+                {
+                    ccDummyPosRotChunk *dmy = (ccDummyPosRotChunk *)worldman->roottown->ccs->GetChunk( markerEvTbl[eos->marker] );
+                    sceVu0CopyVector( cam.vpTarget, dmy->pos );
+                    break;
+                }
+                }
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 26:
+        {
+            ccEvCamSetVpPos *eos = (ccEvCamSetVpPos *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                cam.vpCtrl = 0;
+                cam.vpRate = 0.0f;
+                float pos[4];
+                pos[0] = 10.0f * (float)eos->p0;
+                pos[1] = 10.0f * (float)eos->p1;
+                pos[2] = 10.0f * (float)eos->p2;
+                sceVu0SubVector( pos, pos, cam.vpTarget );
+                pos[0] /= 2.0f;
+                pos[1] /= 2.0f;
+                pos[2] /= 2.0f;
+                sceVu0AddVector( cam.vpTarget, cam.vpTarget, pos );
+                cam.vpTarget[3] = 1.0f;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 27:
+        {
+            ccEvCamSetVpChar *eos = (ccEvCamSetVpChar *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                int t = 1 << eos->type;
+                ccChar *ch;
+                if ( t & 4 )
+                {
+                    ch = GetSpc( eos->code );
+                }
+                else if ( t & 0x18 )
+                {
+                    ch = (ccChar *)GetNpc( eos->code );
+                }
+                else if ( t & 0x60 )
+                {
+                    ch = (ccChar *)GetEnemy( eos->code );
+                }
+                else
+                {
+                    ch = ccCheckTargetTypeId( t, eos->code );
+                }
+                if ( ch == 0 )
+                {
+                    ch = ccPartyManager.memberChar[0];
+                }
+                cam.vpCtrl = 0;
+                cam.vpRate = 0.0f;
+                float pos[4];
+                sceVu0CopyVector( pos, ch->pos );
+                pos[2] += 10.0f * (float)eos->height;
+                sceVu0SubVector( pos, pos, cam.vpTarget );
+                pos[0] /= 2.0f;
+                pos[1] /= 2.0f;
+                pos[2] /= 2.0f;
+                sceVu0AddVector( cam.vpTarget, cam.vpTarget, pos );
+                cam.vpTarget[3] = 1.0f;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 28:
+        {
+            ccEvCamSetVpMarker *eos = (ccEvCamSetVpMarker *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                cam.vpCtrl = 0;
+                cam.vpRate = 0.0f;
+                float pos[4];
+                switch ( game->area )
+                {
+                case 1:
+                case 2:
+                {
+                    for ( int i = 0; i < 16; i++ )
+                    {
+                        ccEvPos *ep = &evPos[i];
+                        if ( ep->posnum == eos->marker )
+                        {
+                            sceVu0CopyVector( pos, ep->pos );
+                            break;
+                        }
+                    }
+                    break;
+                }
+                case 0:
+                {
+                    ccDummyPosRotChunk *dmy = (ccDummyPosRotChunk *)worldman->roottown->ccs->GetChunk( markerEvTbl[eos->marker] );
+                    sceVu0CopyVector( pos, dmy->pos );
+                    break;
+                }
+                }
+                sceVu0SubVector( pos, pos, cam.vpTarget );
+                pos[0] /= 2.0f;
+                pos[1] /= 2.0f;
+                pos[2] /= 2.0f;
+                sceVu0AddVector( cam.vpTarget, cam.vpTarget, pos );
+                cam.vpTarget[3] = 1.0f;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 29:
+        {
+            ccEvCamChgVpPos *eos = (ccEvCamChgVpPos *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                cam.vpCtrl = 0;
+                cam.vpRate = (float)eos->rate;
+                cam.vpTarget[0] = 10.0f * (float)eos->p0;
+                cam.vpTarget[1] = 10.0f * (float)eos->p1;
+                cam.vpTarget[2] = 10.0f * (float)eos->p2;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 30:
+        {
+            ccEvCamChgVpChar *eos = (ccEvCamChgVpChar *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                int t = 1 << eos->type;
+                ccChar *ch;
+                if ( t & 4 )
+                {
+                    ch = GetSpc( eos->code );
+                }
+                else if ( t & 0x18 )
+                {
+                    ch = (ccChar *)GetNpc( eos->code );
+                }
+                else if ( t & 0x60 )
+                {
+                    ch = (ccChar *)GetEnemy( eos->code );
+                }
+                else
+                {
+                    ch = ccCheckTargetTypeId( t, eos->code );
+                }
+                if ( ch == 0 )
+                {
+                    ch = ccPartyManager.memberChar[0];
+                }
+                cam.vpCtrl = 0;
+                cam.vpRate = (float)eos->rate;
+                sceVu0CopyVector( cam.vpTarget, ch->pos );
+                cam.vpTarget[2] += 10.0f * (float)eos->height;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 31:
+        {
+            ccEvCamChgVpChar *eos = (ccEvCamChgVpChar *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                cam.vpCtrl = 1;
+                cam.vpRate = (float)eos->rate;
+                cam.charType = eos->type;
+                cam.charID = eos->code;
+                cam.height = 10.0f * (float)eos->height;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 32:
+        {
+            ccEvCamChgVpMarker *eos = (ccEvCamChgVpMarker *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                cam.vpCtrl = 0;
+                cam.vpRate = (float)eos->rate;
+                switch ( game->area )
+                {
+                case 1:
+                case 2:
+                {
+                    for ( int i = 0; i < 16; i++ )
+                    {
+                        ccEvPos *ep = &evPos[i];
+                        if ( ep->posnum == eos->marker )
+                        {
+                            sceVu0CopyVector( cam.vpTarget, ep->pos );
+                            break;
+                        }
+                    }
+                    break;
+                }
+                case 0:
+                {
+                    ccDummyPosRotChunk *dmy = (ccDummyPosRotChunk *)worldman->roottown->ccs->GetChunk( markerEvTbl[eos->marker] );
+                    sceVu0CopyVector( cam.vpTarget, dmy->pos );
+                    break;
+                }
+                }
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 33:
+        {
+            ccEvCamSetCp *eos = (ccEvCamSetCp *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                cam.cpCtrl = 2;
+                cam.cpRate = 0.0f;
+                cam.rotTarget[0] = eos->rot[0];
+                cam.rotTarget[1] = eos->rot[1];
+                cam.distTarget = 10.0f * (float)eos->dist;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 34:
+        {
+            ccEvCamChgCp *eos = (ccEvCamChgCp *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                cam.cpCtrl = 2;
+                cam.cpRate = (float)eos->rate;
+                cam.rotTarget[0] = eos->rot[0];
+                cam.rotTarget[1] = eos->rot[1];
+                cam.distTarget = 10.0f * (float)eos->dist;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 35:
+        {
+            ccEvCamChgCp *eos = (ccEvCamChgCp *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                cam.cpCtrl = 3;
+                cam.cpRate = DEG2RAD( eos->rate );
+                cam.rotTarget[0] = eos->rot[0];
+                cam.rotTarget[1] = eos->rot[1];
+                cam.distTarget = 10.0f * (float)eos->dist;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 36:
+        {
+            if ( lv >= 2 )
+            {
+                cam.cpCtrl = 4;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 37:
+        {
+            if ( lv >= 2 )
+            {
+                ccEvMsgData *sm;
+                if ( camCtrlType == 0 )
+                {
+                    sm = &( saveData->parodyFlag ? evMsgTblp[grp / 50] : evMsgTbl[grp / 50] )[grp % 50][7];
+                }
+                else
+                {
+                    sm = &( saveData->parodyFlag ? evMsgTblp[grp / 50] : evMsgTbl[grp / 50] )[grp % 50][55];
+                }
+                ccMsgData m;
+                m.emode = sm->emode;
+                m.str[0] = 0;
+                m.str[1] = ccKanjiStrSeparate( sm->str, 0 );
+                m.str[2] = ccKanjiStrSeparate( sm->str, 1 );
+                m.str[3] = ccKanjiStrSeparate( sm->str, 2 );
+                if ( camCtrlType == 0 )
+                {
+                    ccMsg->Open( &m, sm->name, 3, 7 );
+                }
+                else
+                {
+                    ccMsg->Open( &m, sm->name, 3, 55 );
+                }
+                cam.cpCtrl = 5;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+                int i = 0;
+                while ( i < 150 )
+                {
+                    if ( camCtrlType == 0 )
+                    {
+                        if ( ccSys->pad[0].powR >= 32 )
+                        {
+                            i++;
+                        }
+                    }
+                    else if ( ccSys->pad[0].direct & 0xc )
+                    {
+                        i++;
+                    }
+                    ccBreathThread( 1 );
+                }
+                ccEvVoiceStop();
+                ccMsg->Close();
+            }
+            break;
+        }
+        case 38:
+        {
+            if ( lv >= 2 )
+            {
+                ccEvMsgData *sm;
+                if ( camCtrlType == 0 )
+                {
+                    sm = &( saveData->parodyFlag ? evMsgTblp[grp / 50] : evMsgTbl[grp / 50] )[grp % 50][9];
+                }
+                else
+                {
+                    sm = &( saveData->parodyFlag ? evMsgTblp[grp / 50] : evMsgTbl[grp / 50] )[grp % 50][56];
+                }
+                ccMsgData m;
+                m.emode = sm->emode;
+                m.str[0] = 0;
+                m.str[1] = ccKanjiStrSeparate( sm->str, 0 );
+                m.str[2] = ccKanjiStrSeparate( sm->str, 1 );
+                m.str[3] = ccKanjiStrSeparate( sm->str, 2 );
+                if ( camCtrlType == 0 )
+                {
+                    ccMsg->Open( &m, sm->name, 3, 9 );
+                }
+                else
+                {
+                    ccMsg->Open( &m, sm->name, 3, 56 );
+                }
+                cam.cpCtrl = 6;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+                int i = 0;
+                while ( i < 150 )
+                {
+                    if ( camCtrlType == 0 )
+                    {
+                        if ( ccSys->pad[0].direct & 0xa )
+                        {
+                            i++;
+                        }
+                    }
+                    else if ( ccSys->pad[0].powR >= 32 )
+                    {
+                        i++;
+                    }
+                    ccBreathThread( 1 );
+                }
+                ccEvVoiceStop();
+                ccMsg->Close();
+            }
+            break;
+        }
+        case 39:
+        {
+            if ( lv >= 2 )
+            {
+                ccEvMsgData *sm;
+                if ( camCtrlType == 0 )
+                {
+                    sm = &( saveData->parodyFlag ? evMsgTblp[grp / 50] : evMsgTbl[grp / 50] )[grp % 50][11];
+                }
+                else
+                {
+                    sm = &( saveData->parodyFlag ? evMsgTblp[grp / 50] : evMsgTbl[grp / 50] )[grp % 50][57];
+                }
+                ccMsgData m;
+                m.emode = sm->emode;
+                m.str[0] = 0;
+                m.str[1] = ccKanjiStrSeparate( sm->str, 0 );
+                m.str[2] = ccKanjiStrSeparate( sm->str, 1 );
+                m.str[3] = ccKanjiStrSeparate( sm->str, 2 );
+                if ( camCtrlType == 0 )
+                {
+                    ccMsg->Open( &m, sm->name, 3, 11 );
+                }
+                else
+                {
+                    ccMsg->Open( &m, sm->name, 3, 57 );
+                }
+                for ( ;; )
+                {
+                    int mask = 2;
+                    if ( camCtrlType == 0 )
+                    {
+                        mask = 4;
+                    }
+                    if ( ccSys->pad[0].push & mask )
+                    {
+                        break;
+                    }
+                    ccBreathThread( 1 );
+                }
+                cam.cpCtrl = 7;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+                ccBreathThread( 45 );
+                ccEvVoiceStop();
+                ccMsg->Close();
+            }
+            break;
+        }
+        case 48:
+        {
+            ccEvCamera *eos = (ccEvCamera *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                cam.vpCtrl = 1;
+                cam.vpRate = 0.0f;
+                cam.charType = eos->type;
+                cam.charID = eos->code;
+                cam.height = 10.0f * (float)eos->height;
+                int t = 1 << eos->type;
+                ccChar *ch;
+                if ( t & 4 )
+                {
+                    ch = GetSpc( eos->code );
+                }
+                else if ( t & 0x18 )
+                {
+                    ch = (ccChar *)GetNpc( eos->code );
+                }
+                else if ( t & 0x60 )
+                {
+                    ch = (ccChar *)GetEnemy( eos->code );
+                }
+                else
+                {
+                    ch = ccCheckTargetTypeId( t, eos->code );
+                }
+                if ( ch == 0 )
+                {
+                    ch = ccPartyManager.memberChar[0];
+                }
+                sceVu0CopyVector( cam.vpTarget, ch->pos );
+                cam.vpTarget[2] += 10.0f * (float)eos->height;
+                cam.cpCtrl = 2;
+                cam.cpRate = 0.0f;
+                cam.rotTarget[0] = eos->rot[0];
+                cam.rotTarget[1] = eos->rot[1];
+                cam.distTarget = 10.0f * (float)eos->dist;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 40:
+        {
+            ccEvCamzSet *eos = (ccEvCamzSet *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                float lvec[4];
+                ccEvCamz *lzp = &cam.zcam[0];
+                lzp->ctrlType = 8;
+                lzp->spdType = 0;
+                lzp->rate = 0.0f;
+                lzp->cnt = 0.0f;
+                lvec[0] = 10.0f * (float)eos->v0;
+                lvec[1] = 10.0f * (float)eos->v1;
+                lvec[2] = 10.0f * (float)eos->v2;
+                lvec[3] = 1.0f;
+                sceVu0CopyVector( lzp->target, lvec );
+                cam.vpCtrl = 8;
+                cam.vpRate = 0.0f;
+                sceVu0CopyVector( cam.vpTarget, lvec );
+                lzp = &cam.zcam[1];
+                lzp->ctrlType = 8;
+                lzp->spdType = 0;
+                lzp->rate = 0.0f;
+                lzp->cnt = 0.0f;
+                lvec[0] = 10.0f * (float)eos->c0;
+                lvec[1] = 10.0f * (float)eos->c1;
+                lvec[2] = 10.0f * (float)eos->c2;
+                lvec[3] = 1.0f;
+                sceVu0CopyVector( lzp->target, lvec );
+                cam.cpCtrl = 8;
+                cam.cpRate = 0.0f;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 41:
+        {
+            ccEvCamzChg *eos = (ccEvCamzChg *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                float lvec[4];
+                ccEvCamz *lzp = &cam.zcam[0];
+                lzp->ctrlType = 8;
+                lzp->rate = (float)eos->vpRate;
+                lzp->cnt = 0.0f;
+                lvec[0] = 10.0f * (float)eos->v0;
+                lvec[1] = 10.0f * (float)eos->v1;
+                lvec[2] = 10.0f * (float)eos->v2;
+                lvec[3] = 1.0f;
+                sceVu0CopyVector( lzp->target, lvec );
+                sceVu0CopyVector( lzp->start, cam.vp );
+                sceVu0CopyVector( lzp->now, cam.vp );
+                cam.vpCtrl = 8;
+                cam.vpRate = (float)eos->vpRate;
+                sceVu0CopyVector( cam.vpTarget, lvec );
+                lzp = &cam.zcam[1];
+                lzp->ctrlType = 8;
+                lzp->rate = (float)eos->cpRate;
+                lzp->cnt = 0.0f;
+                lvec[0] = 10.0f * (float)eos->c0;
+                lvec[1] = 10.0f * (float)eos->c1;
+                lvec[2] = 10.0f * (float)eos->c2;
+                lvec[3] = 1.0f;
+                sceVu0CopyVector( lzp->target, lvec );
+                sceVu0CopyVector( lzp->start, cam.cp );
+                sceVu0CopyVector( lzp->now, cam.cp );
+                cam.cpCtrl = 8;
+                cam.vpRate = (float)eos->cpRate;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 42:
+        {
+            ccEvCamzType *eos = (ccEvCamzType *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                cam.zcam[0].spdType = eos->vsType;
+                cam.zcam[1].spdType = eos->csType;
+            }
+            break;
+        }
+        case 43:
+        {
+            ccEvCamzInpSet *eos = (ccEvCamzInpSet *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( eos->num > 16 )
+                {
+                    eos->num = 16;
+                }
+                float lvec[4];
+                ccEvCamz *lzp = &cam.zcam[0];
+                lvec[0] = 10.0f * (float)eos->v0;
+                lvec[1] = 10.0f * (float)eos->v1;
+                lvec[2] = 10.0f * (float)eos->v2;
+                lvec[3] = 1.0f;
+                sceVu0CopyVector( lzp->inpPos[eos->num], lvec );
+                lzp = &cam.zcam[1];
+                lvec[0] = 10.0f * (float)eos->c0;
+                lvec[1] = 10.0f * (float)eos->c1;
+                lvec[2] = 10.0f * (float)eos->c2;
+                lvec[3] = 1.0f;
+                sceVu0CopyVector( lzp->inpPos[eos->num], lvec );
+            }
+            break;
+        }
+        case 44:
+        {
+            ccEvCamzInpChg *eos = (ccEvCamzInpChg *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( eos->num > 16 )
+                {
+                    eos->num = 16;
+                }
+                ccEvCamz *lzp = &cam.zcam[0];
+                lzp->ctrlType = 9;
+                lzp->inpNum = eos->num;
+                lzp->inpAlpha = (float)eos->alpha / 10.0f;
+                lzp->rate = (float)eos->vpRate;
+                lzp->cnt = 0.0f;
+                cam.vpCtrl = 9;
+                cam.vpRate = (float)eos->vpRate;
+                lzp = &cam.zcam[1];
+                lzp->ctrlType = 9;
+                lzp->inpNum = eos->num;
+                lzp->inpAlpha = (float)eos->alpha / 10.0f;
+                lzp->rate = (float)eos->cpRate;
+                lzp->cnt = 0.0f;
+                cam.cpCtrl = 9;
+                cam.vpRate = (float)eos->cpRate;
+                if ( camTscb == 0 )
+                {
+                    camTscb = ccStartThread( (void ( * )( void * ))ccThCameraExecute, 33, 2048 );
+                }
+            }
+            break;
+        }
+        case 45:
+        {
+            ccEvRadiator *eos = (ccEvRadiator *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccChar *ch = 0;
+                if ( eos->type )
+                {
+                    int t = 1 << eos->type;
+                    if ( t & 4 )
+                    {
+                        ch = GetSpc( eos->code );
+                    }
+                    else if ( t & 0x18 )
+                    {
+                        ch = (ccChar *)GetNpc( eos->code );
+                    }
+                    else if ( t & 0x60 )
+                    {
+                        ch = (ccChar *)GetEnemy( eos->code );
+                    }
+                    else
+                    {
+                        ch = ccCheckTargetTypeId( t, eos->code );
+                    }
+                }
+                ccEntryParam param;
+                ccEntryParamClear( &param );
+                param.pos[0] = 10.0f * (float)eos->px;
+                param.pos[1] = 10.0f * (float)eos->py;
+                param.pos[2] = 10.0f * (float)eos->pz;
+                param.dirc[0] = 0.0f;
+                param.dirc[1] = DEG2RAD( eos->dy );
+                param.dirc[2] = DEG2RAD( eos->dz );
+                param.type = 1;
+                param.id = 19;
+                param.area = game->area;
+                param.floor = game->floor;
+                param.block = game->block;
+                param.entRoot = 0;
+                param.param[2] = eos->rtype;
+                switch ( game->area )
+                {
+                case 2:
+                    param.areaNum = game->dungeon;
+                    break;
+                case 1:
+                    param.areaNum = game->field;
+                    break;
+                case 0:
+                    param.areaNum = game->town;
+                    break;
+                }
+                param.param[3] = (int)ch;
+                g_entCtrl->entryObject( &param, 1 );
+            }
+            break;
+        }
+        case 46:
+        {
+            ccEvBossSmoke *eos = (ccEvBossSmoke *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccEntryObj *lobj = g_entCtrl->gimHead;
+                for ( int i = 0; i < g_entCtrl->gimNum; i++ )
+                {
+                    if ( lobj->entParam.id == 19 )
+                    {
+                        goto found;
+                    }
+                    lobj = lobj->next;
+                }
+                ccEntryParam param;
+                ccEntryParamClear( &param );
+                param.pos[0] = 10.0f * (float)eos->px;
+                param.pos[1] = 10.0f * (float)eos->py;
+                param.pos[2] = 10.0f * (float)eos->pz;
+                param.dirc[0] = 0.0f;
+                param.dirc[1] = 0.0f;
+                param.dirc[2] = 0.0f;
+                param.type = 1;
+                param.id = 19;
+                param.area = 2;
+                param.floor = eos->floor;
+                param.block = eos->block;
+                param.entRoot = 0;
+                param.areaNum = game->dungeon;
+                g_entCtrl->entryObject( &param, 1 );
+            found:;
+            }
+            break;
+        }
+        case 47:
+        {
+            if ( lv >= 2 )
+            {
+                ccEntryObj *lobj = g_entCtrl->gimHead;
+                for ( int i = 0; i < g_entCtrl->gimNum; i++ )
+                {
+                    if ( lobj->entParam.id == 19 )
+                    {
+                        g_entCtrl->deleteGimmick( lobj );
+                    }
+                    lobj = lobj->next;
+                }
+            }
+            break;
+        }
+        case 49:
+        {
+            if ( lv >= 2 )
+            {
+                changeCamera( 1 );
+                camResetFlag = 0;
+                if ( camTscb )
+                {
+                    ccDeleteThread( camTscb );
+                    camTscb = 0;
+                }
+            }
+            break;
+        }
+        case 50:
+        {
+            if ( lv >= 2 )
+            {
+                changeCamera( normalCamID );
+                camResetFlag = 0;
+                cameraSoftReset();
+                if ( camTscb )
+                {
+                    ccDeleteThread( camTscb );
+                    camTscb = 0;
+                }
+            }
+            break;
+        }
+        case 51:
+        {
+            ccEvPcAct *eos = (ccEvPcAct *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( eos->code == 29 || eos->code == 158 )
+                {
+                    ccMerchan *ch = (ccMerchan *)GetNpc( eos->code );
+                    if ( ch )
+                    {
+                        ch->actNum = eos->param;
+                        ch->actProcess = 0;
+                    }
+                }
+                else
+                {
+                    ccRtownPC *ch = (ccRtownPC *)GetNpc( eos->code );
+                    if ( ch )
+                    {
+                        ch->evActNum = eos->param;
+                        ch->evActProcess = 0;
+                    }
+                }
+            }
+            break;
+        }
+        case 52:
+        {
+            ccEvPcMovePos *eos = (ccEvPcMovePos *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( eos->code != 29 && eos->code != 158 )
+                {
+                    ccRtownPC *ch = (ccRtownPC *)GetNpc( eos->code );
+                    if ( ch )
+                    {
+                        ch->evActNum = -1;
+                        ch->evActProcess = 0;
+                        float pos[4];
+                        pos[0] = 10.0f * (float)eos->p0;
+                pos[1] = 10.0f * (float)eos->p1;
+                pos[2] = 10.0f * (float)eos->p2;
+                pos[3] = 1.0f;
+                sceVu0CopyVector( ch->evNextPos, pos );
+                    }
+                }
+            }
+            break;
+        }
+        case 53:
+        {
+            ccEvPcMoveRD *eos = (ccEvPcMoveRD *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( eos->code != 29 && eos->code != 158 )
+                {
+                    ccRtownPC *ch = (ccRtownPC *)GetNpc( eos->code );
+                    if ( ch )
+                    {
+                        ch->evActNum = -1;
+                        ch->evActProcess = 0;
+                        float pos[4];
+                        sceVu0CopyVector( pos, ch->pos );
+                        float rot = DEG2RAD( eos->rot );
+                        float dist = 10.0f * (float)eos->dist;
+                        pos[0] += dist * sinf( rot );
+                        pos[1] -= dist * cosf( rot );
+                        sceVu0CopyVector( ch->evNextPos, pos );
+                    }
+                }
+            }
+            break;
+        }
+        case 54:
+        {
+            ccEvPcMoveMarker *eos = (ccEvPcMoveMarker *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( eos->code != 29 && eos->code != 158 )
+                {
+                    ccRtownPC *ch = (ccRtownPC *)GetNpc( eos->code );
+                    if ( ch )
+                    {
+                        ch->evActNum = -1;
+                        ch->evActProcess = 0;
+                        float pos[4];
+                        switch ( game->area )
+                {
+                case 1:
+                case 2:
+                {
+                    for ( int i = 0; i < 16; i++ )
+                    {
+                        ccEvPos *ep = &evPos[i];
+                        if ( ep->posnum == eos->marker )
+                        {
+                            sceVu0CopyVector( pos, ep->pos );
+                            break;
+                        }
+                    }
+                    break;
+                }
+                case 0:
+                {
+                    ccDummyPosRotChunk *dmy = (ccDummyPosRotChunk *)worldman->roottown->ccs->GetChunk( markerEvTbl[eos->marker] );
+                    sceVu0CopyVector( pos, dmy->pos );
+                    break;
+                }
+                }
+                        pos[3] = 1.0f;
+                        sceVu0CopyVector( ch->evNextPos, pos );
+                    }
+                }
+            }
+            break;
+        }
+        case 55:
+        {
+            ccEvPcMoveChar *eos = (ccEvPcMoveChar *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( eos->code != 29 && eos->code != 158 )
+                {
+                    ccRtownPC *ch = (ccRtownPC *)GetNpc( eos->code );
+                    if ( ch )
+                    {
+                        ch->evActNum = -1;
+                        ch->evActProcess = 0;
+                        int t = 1 << eos->typet;
+                        ccChar *tch = 0;
+                        if ( t & 4 )
+                        {
+                            tch = GetSpc( eos->codet );
+                        }
+                        else if ( t & 0x18 )
+                        {
+                            tch = (ccChar *)GetNpc( eos->codet );
+                        }
+                        else if ( t & 0x60 )
+                        {
+                            tch = (ccChar *)GetEnemy( eos->codet );
+                        }
+                        if ( tch )
+                        {
+                            float post[4];
+                            sceVu0CopyVector( post, tch->pos );
+                            float rot = DEG2RAD( eos->rot );
+                            float dist = 10.0f * (float)eos->dist;
+                            post[0] += dist * sinf( rot );
+                            post[1] -= dist * cosf( rot );
+                            sceVu0CopyVector( ch->evNextPos, post );
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 60:
+        {
+            ccEvPcAct *eos = (ccEvPcAct *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( eos->code < 0 )
+                {
+                    if ( eos->code == -3 )
+                    {
+                        for ( int i = 0; i < 3; i++ )
+                        {
+                            int code = ccPartyManager.memberID[i];
+                            if ( code >= 0 )
+                            {
+                                for ( int j = 0; j < 5; j++ )
+                                {
+                                    if ( code == ccSpcManager.registry[j].id )
+                                    {
+ccSpcChar *ch = ccSpcManager.registry[j].charPtr;
+                                        if ( ch )
+                                        {
+switch ( eos->param )
+                        {
+                        case 0:
+                        case 1:
+                            ch->ai->manualSW = 0;
+                            break;
+                        case 2:
+                        case 8:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 0 );
+                            break;
+                        case 3:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 3 );
+                            break;
+                        case 4:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 4 );
+                            break;
+                        case 5:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 5 );
+                            break;
+                        case 6:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 6 );
+                            break;
+                        case 7:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 7 );
+                            break;
+                        }
+                        if ( eos->param == 5 )
+                        {
+                            ch->noDeathFlag = 1;
+                        }
+                        else if ( eos->param == 8 || eos->param == 1 )
+                        {
+                            ch->noDeathFlag = 1;
+                            ccEntryCmnd( ch );
+                        }
+                        else
+                        {
+                            ch->noDeathFlag = 0;
+                        }
+                        }
+
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        int code = ccPartyManager.memberID[-eos->code];
+                            if ( code >= 0 )
+                            {
+                                for ( int j = 0; j < 5; j++ )
+                                {
+                                    if ( code == ccSpcManager.registry[j].id )
+                                    {
+ccSpcChar *ch = ccSpcManager.registry[j].charPtr;
+                                        if ( ch )
+                                        {
+switch ( eos->param )
+                        {
+                        case 0:
+                        case 1:
+                            ch->ai->manualSW = 0;
+                            break;
+                        case 2:
+                        case 8:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 0 );
+                            break;
+                        case 3:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 3 );
+                            break;
+                        case 4:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 4 );
+                            break;
+                        case 5:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 5 );
+                            break;
+                        case 6:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 6 );
+                            break;
+                        case 7:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 7 );
+                            break;
+                        }
+                        if ( eos->param == 5 )
+                        {
+                            ch->noDeathFlag = 1;
+                        }
+                        else if ( eos->param == 8 || eos->param == 1 )
+                        {
+                            ch->noDeathFlag = 1;
+                            ccEntryCmnd( ch );
+                        }
+                        else
+                        {
+                            ch->noDeathFlag = 0;
+                        }
+                        }
+
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    ccSpcChar *ch = 0;
+                    for ( int j = 0; j < 5; j++ )
+                    {
+                        if ( eos->code == ccSpcManager.registry[j].id )
+                        {
+                            ch = ccSpcManager.registry[j].charPtr;
+                            break;
+                        }
+                    }
+                    if ( ch )
+                    {
+switch ( eos->param )
+                        {
+                        case 0:
+                                                    ch->ai->manualSW = 0;
+                            break;
+                        case 1:
+                            if ( ch->base->id == 0 )
+                            {
+                                ch->ManualModeAI( 1 );
+                            }
+                            else
+                            {
+                                ch->ai->manualSW = 0;
+                            }
+                            break;
+                        case 2:
+                        case 8:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 0 );
+                            break;
+                        case 3:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 3 );
+                            break;
+                        case 4:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 4 );
+                            break;
+                        case 5:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 5 );
+                            break;
+                        case 6:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 6 );
+                            break;
+                        case 7:
+                            ch->ManualModeAI( 1 );
+                            ch->ai->SetRemoteCmd( 7 );
+                            break;
+                        }
+                        if ( eos->param == 5 )
+                        {
+                            ch->noDeathFlag = 1;
+                        }
+                        else if ( eos->param == 8 || eos->param == 1 )
+                        {
+                            ch->noDeathFlag = 1;
+                            ccEntryCmnd( ch );
+                        }
+                        else
+                        {
+                            ch->noDeathFlag = 0;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 61:
+        {
+            ccEvPcPosDirect *eos = (ccEvPcPosDirect *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccSpcChar *ch;
+                if ( eos->code < 0 )
+                {
+                    ch = (ccSpcChar *)ccPartyManager.memberChar[-eos->code];
+                }
+                else
+                {
+                    ch = GetSpc( eos->code );
+                }
+                if ( ch )
+                {
+                    ch->ManualModeAI( 1 );
+                    ch->ai->SetRemoteCmd( 1 );
+                    float pos[4];
+                    pos[0] = 10.0f * (float)eos->p0;
+                pos[1] = 10.0f * (float)eos->p1;
+                pos[2] = 10.0f * (float)eos->p2;
+                pos[3] = 1.0f;
+                ch->ai->SetGoalPos( pos, 0 );
+                }
+            }
+            break;
+        }
+        case 164:
+        {
+            ccEvPcPosDirect *eos = (ccEvPcPosDirect *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccSpcChar *ch;
+                if ( eos->code < 0 )
+                {
+                    ch = (ccSpcChar *)ccPartyManager.memberChar[-eos->code];
+                }
+                else
+                {
+                    ch = GetSpc( eos->code );
+                }
+                if ( ch )
+                {
+                    ch->ManualModeAI( 1 );
+                    ch->ai->SetRemoteCmd( 2 );
+                    float pos[4];
+                    pos[0] = 10.0f * (float)eos->p0;
+                pos[1] = 10.0f * (float)eos->p1;
+                pos[2] = 10.0f * (float)eos->p2;
+                pos[3] = 1.0f;
+                ch->ai->SetGoalPos( pos, 0 );
+                }
+            }
+            break;
+        }
+        case 62:
+        {
+            ccEvPcMoveRD *eos = (ccEvPcMoveRD *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccSpcChar *ch = 0;
+                for ( int j = 0; j < 5; j++ )
+                {
+                    if ( eos->code == ccSpcManager.registry[j].id )
+                    {
+                        ch = ccSpcManager.registry[j].charPtr;
+                        break;
+                    }
+                }
+                if ( ch )
+                {
+                    ch->ManualModeAI( 1 );
+                    ch->ai->SetRemoteCmd( 1 );
+                    float pos[4];
+                    sceVu0CopyVector( pos, ch->pos );
+                    float rot = DEG2RAD( eos->rot );
+                    float dist = 10.0f * (float)eos->dist;
+                    pos[0] += dist * sinf( rot );
+                    pos[1] -= dist * cosf( rot );
+                    ch->ai->SetGoalPos( pos, 0 );
+                }
+            }
+            break;
+        }
+        case 63:
+        {
+            ccEvPcMoveMarker *eos = (ccEvPcMoveMarker *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccSpcChar *ch = 0;
+                for ( int j = 0; j < 5; j++ )
+                {
+                    if ( eos->code == ccSpcManager.registry[j].id )
+                    {
+                        ch = ccSpcManager.registry[j].charPtr;
+                        break;
+                    }
+                }
+                if ( ch )
+                {
+                    ch->ManualModeAI( 1 );
+                    ch->ai->SetRemoteCmd( 1 );
+                    float pos[4];
+                    switch ( game->area )
+                    {
+                    case 1:
+                    case 2:
+                    {
+                        for ( int i = 0; i < 16; i++ )
+                        {
+                            ccEvPos *ep = &evPos[i];
+                            if ( ep->posnum == eos->marker )
+                            {
+                                sceVu0CopyVector( pos, ep->pos );
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                    case 0:
+                    {
+                        ccDummyPosRotChunk *dmy = (ccDummyPosRotChunk *)worldman->roottown->ccs->GetChunk( markerEvTbl[eos->marker] );
+                        sceVu0CopyVector( pos, dmy->pos );
+                        break;
+                    }
+                    }
+                    pos[3] = 1.0f;
+                    ch->ai->SetGoalPos( pos, 0 );
+                }
+            }
+            break;
+        }
+        case 64:
+        {
+            ccEvPcMoveChar *eos = (ccEvPcMoveChar *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccSpcChar *ch = 0;
+                for ( int j = 0; j < 5; j++ )
+                {
+                    if ( eos->code == ccSpcManager.registry[j].id )
+                    {
+                        ch = ccSpcManager.registry[j].charPtr;
+                        break;
+                    }
+                }
+                if ( ch )
+                {
+                    ch->ManualModeAI( 1 );
+                    ch->ai->SetRemoteCmd( 1 );
+                    int t = 1 << eos->typet;
+                    ccChar *tch = 0;
+                    if ( t & 4 )
+                    {
+                        tch = (ccChar *)GetSpc( eos->codet );
+                    }
+                    else if ( t & 0x18 )
+                    {
+                        tch = (ccChar *)GetNpc( eos->codet );
+                    }
+                    else if ( t & 0x60 )
+                    {
+                        tch = (ccChar *)GetEnemy( eos->codet );
+                    }
+                    if ( tch )
+                    {
+                        float post[4];
+                        sceVu0CopyVector( post, tch->pos );
+                        float rot = DEG2RAD( eos->rot );
+                        float dist = 10.0f * (float)eos->dist;
+                        post[0] += dist * sinf( rot );
+                        post[1] -= dist * cosf( rot );
+                        ch->ai->SetGoalPos( post, 0 );
+                    }
+                }
+            }
+            break;
+        }
+        case 65:
+        {
+            ccEvPcAct *eos = (ccEvPcAct *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( eos->code < 0 )
+                {
+                    if ( eos->code == -3 )
+                    {
+                        for ( int i = 0; i < 3; i++ )
+                        {
+                            int code = ccPartyManager.memberID[i];
+                            if ( code >= 0 )
+                            {
+                                for ( int j = 0; j < 5; j++ )
+                                {
+                                    if ( code == ccSpcManager.registry[j].id )
+                                    {
+ccSpcManager.registry[j].bootParam = eos->param;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        int code = ccPartyManager.memberID[-eos->code];
+                            if ( code >= 0 )
+                            {
+                                for ( int j = 0; j < 5; j++ )
+                                {
+                                    if ( code == ccSpcManager.registry[j].id )
+                                    {
+ccSpcManager.registry[j].bootParam = eos->param;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    for ( int j = 0; j < 5; j++ )
+                    {
+                        if ( eos->code == ccSpcManager.registry[j].id )
+                        {
+                            ccSpcManager.registry[j].bootParam = eos->param;
+                            break;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 66:
+        {
+            ccEvPcAct *eos = (ccEvPcAct *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( eos->code < 0 )
+                {
+                    if ( eos->code == -3 )
+                    {
+                        for ( int i = 0; i < 3; i++ )
+                        {
+                            int code = ccPartyManager.memberID[i];
+                            if ( code >= 0 )
+                            {
+                                for ( int j = 0; j < 5; j++ )
+                                {
+                                    if ( code == ccSpcManager.registry[j].id )
+                                    {
+if ( ccSpcManager.registry[j].charPtr )
+                                        {
+                                            if ( eos->param == 0 )
+                                            {
+                                                ccDeleteCmnd( ccSpcManager.registry[j].charPtr );
+                                            }
+                                            else
+                                            {
+                                                ccEntryCmnd( ccSpcManager.registry[j].charPtr );
+                                            }
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        int code = ccPartyManager.memberID[-eos->code];
+                            if ( code >= 0 )
+                            {
+                                for ( int j = 0; j < 5; j++ )
+                                {
+                                    if ( code == ccSpcManager.registry[j].id )
+                                    {
+if ( ccSpcManager.registry[j].charPtr )
+                                        {
+                                            if ( eos->param == 0 )
+                                            {
+                                                ccDeleteCmnd( ccSpcManager.registry[j].charPtr );
+                                            }
+                                            else
+                                            {
+                                                ccEntryCmnd( ccSpcManager.registry[j].charPtr );
+                                            }
+                                        }
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    for ( int j = 0; j < 5; j++ )
+                    {
+                        if ( eos->code == ccSpcManager.registry[j].id )
+                        {
+                            if ( ccSpcManager.registry[j].charPtr )
+                                        {
+                                            if ( eos->param == 0 )
+                                            {
+                                                ccDeleteCmnd( ccSpcManager.registry[j].charPtr );
+                                            }
+                                            else
+                                            {
+                                                ccEntryCmnd( ccSpcManager.registry[j].charPtr );
+                                            }
+                                        }
+                            break;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 56:
+        {
+            ccEvPcPos *eos = (ccEvPcPos *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccChar *ch = (ccChar *)GetNpc( eos->code );
+                if ( ch )
+                {
+                    switch ( game->area )
+                    {
+                    case 1:
+                    case 2:
+                    {
+                        for ( int i = 0; i < 16; i++ )
+                        {
+                            ccEvPos *ep = &evPos[i];
+                            if ( ep->posnum == eos->marker )
+                            {
+                                sceVu0CopyVector( ch->pos, ep->pos );
+                                float rot[4];
+                                rot[0] = 0.0f;
+                                rot[1] = 0.0f;
+                                rot[2] = ep->dirc;
+                                rot[3] = 1.0f;
+                                sceVu0CopyVector( ch->dirc, rot );
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                    case 0:
+                    {
+                        ccDummyPosRotChunk *dmy = (ccDummyPosRotChunk *)worldman->roottown->ccs->GetChunk( markerEvTbl[eos->marker] );
+                        sceVu0CopyVector( ch->pos, dmy->pos );
+                        sceVu0CopyVector( ch->dirc, dmy->rot );
+                        break;
+                    }
+                    }
+                }
+            }
+            break;
+        }
+        case 57:
+        {
+            ccEvPcPosDirect *eos = (ccEvPcPosDirect *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccChar *ch = (ccChar *)GetNpc( eos->code );
+                if ( ch )
+                {
+                    float pos[4];
+                    pos[0] = 10.0f * (float)eos->p0;
+                pos[1] = 10.0f * (float)eos->p1;
+                pos[2] = 10.0f * (float)eos->p2;
+                pos[3] = 1.0f;
+                sceVu0CopyVector( ch->pos, pos );
+                }
+            }
+            break;
+        }
+        case 58:
+        {
+            ccEvPcRot *eos = (ccEvPcRot *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccEntryObj *ch = GetNpc( eos->code );
+                if ( ch )
+                {
+                    float rot[4];
+                    rot[0] = 0.0f;
+                    rot[1] = 0.0f;
+                    rot[2] = DEG2RAD( eos->dirc );
+                    rot[3] = 1.0f;
+                    int chg = eos->chg;
+                    if ( chg == 0 )
+                    {
+                        sceVu0CopyVector( ch->dirc, rot );
+                    }
+                    else
+                    {
+                        if ( chg == 1 )
+                        {
+                            chg = 64;
+                        }
+                        ch->grotDeg = eos->dirc;
+                        ch->grotSpd = chg;
+                    }
+                }
+            }
+            break;
+        }
+        case 59:
+        {
+            ccEvPcRotChar *eos = (ccEvPcRotChar *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccEntryObj *ch = GetNpc( eos->code );
+                if ( ch )
+                {
+                    int t = 1 << eos->typet;
+                    ccChar *tch = 0;
+                    if ( t & 4 )
+                    {
+                        tch = (ccChar *)GetSpc( eos->codet );
+                    }
+                    else if ( t & 0x18 )
+                    {
+                        tch = (ccChar *)GetNpc( eos->codet );
+                    }
+                    else if ( t & 0x60 )
+                    {
+                        tch = (ccChar *)GetEnemy( eos->codet );
+                    }
+                    if ( tch )
+                    {
+                        float pos[4];
+                        float post[4];
+                        float rot[4];
+                        sceVu0CopyVector( pos, ch->pos );
+                        sceVu0CopyVector( post, tch->pos );
+                        rot[0] = 0.0f;
+                        rot[1] = 0.0f;
+                        rot[2] = ccGetDirc( pos, post );
+                        rot[3] = 1.0f;
+                        int chg = eos->chg;
+                        if ( chg == 0 )
+                        {
+                            sceVu0CopyVector( ch->dirc, rot );
+                        }
+                        else
+                        {
+                            if ( chg == 1 )
+                            {
+                                chg = 64;
+                            }
+                            ch->grotDeg = RAD2DEG( rot[2] );
+                            ch->grotSpd = chg;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 67:
+        {
+            ccEvPcPos *eos = (ccEvPcPos *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccSpcChar *ch;
+                if ( eos->code < 0 )
+                {
+                    ch = (ccSpcChar *)ccPartyManager.memberChar[-eos->code];
+                }
+                else
+                {
+                    ch = GetSpc( eos->code );
+                }
+                if ( ch )
+                {
+                    switch ( game->area )
+                    {
+                    case 1:
+                    case 2:
+                    {
+                        if ( eos->marker < 0 )
+                        {
+                            float pos[4];
+                            sceVu0CopyVector( pos, ch->pos );
+                            float dirc = ccGetDircPL( pos );
+                            pos[0] = -200.0f * sinf( dirc );
+                            pos[1] = 200.0f * cosf( dirc );
+                            ccTransPosP2W( pos, pos );
+                            sceVu0CopyVector( ch->pos, pos );
+                        }
+                        else
+                        {
+                            for ( int i = 0; i < 16; i++ )
+                            {
+                                ccEvPos *ep = &evPos[i];
+                                if ( ep->posnum == eos->marker )
+                                {
+                                    sceVu0CopyVector( ch->pos, ep->pos );
+                                    ch->ai->SetDircZ( RAD2DEG( ep->dirc ) );
+                                    break;
+                                }
+                            }
+                        }
+                        break;
+                    }
+                    case 0:
+                    {
+                        ccDummyPosRotChunk *dmy = (ccDummyPosRotChunk *)worldman->roottown->ccs->GetChunk( markerEvTbl[eos->marker] );
+                        sceVu0CopyVector( ch->pos, dmy->pos );
+                        ch->ai->SetDircZ( RAD2DEG( dmy->rot[2] ) );
+                        break;
+                    }
+                    }
+                }
+            }
+            break;
+        }
+        case 68:
+        {
+            ccEvPcPos *eos = (ccEvPcPos *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccSpcChar *ch;
+                if ( ccPartyManager.memberChar[1] == 0 || eos->code == ccPartyManager.memberChar[1]->base->id )
+                {
+                    ch = (ccSpcChar *)ccPartyManager.memberChar[2];
+                }
+                else
+                {
+                    ch = (ccSpcChar *)ccPartyManager.memberChar[1];
+                }
+                if ( ch && eos->code == ch->base->id )
+                {
+                    ch = 0;
+                }
+                if ( ch )
+                {
+                    switch ( game->area )
+                    {
+                    case 1:
+                    case 2:
+                    {
+                        for ( int i = 0; i < 16; i++ )
+                        {
+                            ccEvPos *ep = &evPos[i];
+                            if ( ep->posnum == eos->marker )
+                            {
+                                sceVu0CopyVector( ch->pos, ep->pos );
+                                ch->ai->SetDircZ( RAD2DEG( ep->dirc ) );
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                    case 0:
+                    {
+                        ccDummyPosRotChunk *dmy = (ccDummyPosRotChunk *)worldman->roottown->ccs->GetChunk( markerEvTbl[eos->marker] );
+                        sceVu0CopyVector( ch->pos, dmy->pos );
+                        ch->ai->SetDircZ( RAD2DEG( dmy->rot[2] ) );
+                        break;
+                    }
+                    }
+                }
+            }
+            break;
+        }
+        case 70:
+        {
+            ccEvPcPosDirect *eos = (ccEvPcPosDirect *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccSpcChar *ch;
+                if ( eos->code < 0 )
+                {
+                    ch = (ccSpcChar *)ccPartyManager.memberChar[-eos->code];
+                }
+                else
+                {
+                    ch = GetSpc( eos->code );
+                }
+                if ( ch )
+                {
+                    float pos[4];
+                    pos[0] = 10.0f * (float)eos->p0;
+                pos[1] = 10.0f * (float)eos->p1;
+                pos[2] = 10.0f * (float)eos->p2;
+                pos[3] = 1.0f;
+                sceVu0CopyVector( ch->pos, pos );
+                }
+            }
+            break;
+        }
+        case 69:
+        {
+            ccEvPcPosDirect *eos = (ccEvPcPosDirect *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccSpcChar *ch;
+                if ( ccPartyManager.memberChar[1] == 0 || eos->code == ccPartyManager.memberChar[1]->base->id )
+                {
+                    ch = (ccSpcChar *)ccPartyManager.memberChar[2];
+                }
+                else
+                {
+                    ch = (ccSpcChar *)ccPartyManager.memberChar[1];
+                }
+                if ( ch && eos->code == ch->base->id )
+                {
+                    ch = 0;
+                }
+                if ( ch )
+                {
+                    float pos[4];
+                    pos[0] = 10.0f * (float)eos->p0;
+                pos[1] = 10.0f * (float)eos->p1;
+                pos[2] = 10.0f * (float)eos->p2;
+                pos[3] = 1.0f;
+                sceVu0CopyVector( ch->pos, pos );
+                }
+            }
+            break;
+        }
+        case 71:
+        {
+            ccEvPcRot *eos = (ccEvPcRot *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccSpcChar *ch;
+                if ( eos->code < 0 )
+                {
+                    ch = (ccSpcChar *)ccPartyManager.memberChar[-eos->code];
+                }
+                else
+                {
+                    ch = GetSpc( eos->code );
+                }
+                if ( ch )
+                {
+                    int chg = eos->chg;
+                    if ( chg == 0 )
+                    {
+                        ch->ai->SetDircZ( eos->dirc );
+                    }
+                    else
+                    {
+                        if ( chg == 1 )
+                        {
+                            ch->ai->gRotSp = 64;
+                        }
+                        else
+                        {
+                            ch->ai->gRotSp = chg;
+                        }
+                        ch->ai->gDeg = eos->dirc;
+                    }
+                }
+            }
+            break;
+        }
+        case 72:
+        {
+            ccEvPcRotChar *eos = (ccEvPcRotChar *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccSpcChar *ch;
+                if ( eos->code < 0 )
+                {
+                    ch = (ccSpcChar *)ccPartyManager.memberChar[-eos->code];
+                }
+                else
+                {
+                    ch = GetSpc( eos->code );
+                }
+                if ( ch )
+                {
+                    int t = 1 << eos->typet;
+                    ccChar *tch = 0;
+                    if ( t & 4 )
+                    {
+                        tch = (ccChar *)GetSpc( eos->codet );
+                    }
+                    else if ( t & 0x18 )
+                    {
+                        tch = (ccChar *)GetNpc( eos->codet );
+                    }
+                    else if ( t & 0x60 )
+                    {
+                        tch = (ccChar *)GetEnemy( eos->codet );
+                    }
+                    if ( tch )
+                    {
+                        float pos[4];
+                        float post[4];
+                        sceVu0CopyVector( pos, ch->pos );
+                        sceVu0CopyVector( post, tch->pos );
+                        float dirc = ccGetDirc( pos, post );
+                        int chg = eos->chg;
+                        if ( chg == 0 )
+                        {
+                            ch->ai->SetDircZ( RAD2DEG( dirc ) );
+                        }
+                        else
+                        {
+                            if ( chg == 1 )
+                            {
+                                ch->ai->gRotSp = 64;
+                            }
+                            else
+                            {
+                                ch->ai->gRotSp = chg;
+                            }
+                            ch->ai->gDeg = RAD2DEG( dirc );
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 73:
+        {
+            ccEvCondition *eos = (ccEvCondition *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccSpcChar *ch = GetSpc( eos->code );
+                if ( ch )
+                {
+                    ccItemSkillCompel( ch, ch, eos->skill, 0 );
+                }
+            }
+            break;
+        }
+        case 74:
+        {
+            ccEvPcPos *eos = (ccEvPcPos *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccChar *ene = (ccChar *)GetEnemy( eos->code );
+                if ( ene )
+                {
+                    for ( int i = 0; i < 16; i++ )
+                    {
+                        ccEvPos *ep = &evPos[i];
+                        if ( ep->posnum == eos->marker )
+                        {
+                            sceVu0CopyVector( ene->pos, ep->pos );
+                            float rot[4];
+                            rot[0] = 0.0f;
+                            rot[1] = 0.0f;
+                            rot[2] = ep->dirc;
+                            rot[3] = 1.0f;
+                            sceVu0CopyVector( ene->dirc, rot );
+                            break;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 75:
+        {
+            ccEvAffect *eos = (ccEvAffect *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                int t = 1 << eos->type;
+                    ccChar *ch = 0;
+                    if ( t & 4 )
+                    {
+                        ch = (ccChar *)GetSpc( eos->code );
+                    }
+                    else if ( t & 0x18 )
+                    {
+                        ch = (ccChar *)GetNpc( eos->code );
+                    }
+                    else if ( t & 0x60 )
+                    {
+                        ch = (ccChar *)GetEnemy( eos->code );
+                    }
+                if ( ch )
+                {
+                    ch->affectMask |= 1 << eos->param;
+                }
+            }
+            break;
+        }
+        case 76:
+        {
+            ccEvAffect *eos = (ccEvAffect *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                int t = 1 << eos->type;
+                    ccChar *ch = 0;
+                    if ( t & 4 )
+                    {
+                        ch = (ccChar *)GetSpc( eos->code );
+                    }
+                    else if ( t & 0x18 )
+                    {
+                        ch = (ccChar *)GetNpc( eos->code );
+                    }
+                    else if ( t & 0x60 )
+                    {
+                        ch = (ccChar *)GetEnemy( eos->code );
+                    }
+                if ( ch )
+                {
+                    ch->affectMask &= ~( 1 << eos->param );
+                }
+            }
+            break;
+        }
+        case 77:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccPartyManager.AddMember( eos->code );
+                if ( enablePhase > 3 )
+                {
+                    ccMenu->SetMenuFace( eos->code );
+                }
+            }
+            break;
+        }
+        case 78:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                int id = eos->code;
+                if ( id < 0 )
+                {
+                    if ( id == -3 )
+                    {
+                        for ( int i = 0; i < 3; i++ )
+                        {
+                            ccPartyManager.DelMember( i );
+                        }
+                    }
+                    else
+                    {
+                        for ( int i = 0; i < 3; i++ )
+                        {
+                            if ( -id == i )
+                            {
+                                ccPartyManager.DelMember( i );
+                                break;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    for ( int i = 0; i < 3; i++ )
+                    {
+                        if ( id == ccPartyManager.memberID[i] )
+                        {
+                            ccPartyManager.DelMember( i );
+                            break;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 79:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->partyMemberFlag |= 1 << eos->code;
+                saveData->partyMemberExp |= 1 << eos->code;
+            }
+            break;
+        }
+        case 80:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( lv >= 2 )
+                {
+                    ccSeOn( 74 );
+                    char str0[64];
+                    strcpy( str0, "#Y" );
+                    char *str1 = ccKanjiStrSeparate( getItemMenuStr, 0 );
+                    strcat( str0, saveData->spcParam[eos->code].base.name );
+                    strcat( str0, ccKanjiStrSeparate( getItemMenuStr, 6 ) );
+                    DispInfo( str1, str0, 0 );
+                }
+                saveData->partyMemberFlag |= 1 << eos->code;
+                saveData->partyMemberExp |= 1 << eos->code;
+            }
+            break;
+        }
+        case 81:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->partyMemberCall |= 1 << eos->code;
+                if ( saveData->partyMemberCall & 0x80000000 )
+                {
+                    saveData->partyMemberCallStore |= 1 << eos->code;
+                }
+            }
+            break;
+        }
+        case 82:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( saveData->partyMemberCall & 0x80000000 )
+                {
+                    saveData->partyMemberCallStore |= 1 << eos->code;
+                }
+                else
+                {
+                    saveData->partyMemberCall |= 1 << eos->code;
+                }
+            }
+            break;
+        }
+        case 83:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->partyMemberCall &= ~( 1 << eos->code );
+                if ( saveData->partyMemberCall & 0x80000000 )
+                {
+                    saveData->partyMemberCallStore &= ~( 1 << eos->code );
+                }
+            }
+            break;
+        }
+        case 84:
+        {
+            if ( lv > 0 )
+            {
+                saveData->partyMemberCallStore = saveData->partyMemberCall;
+                saveData->partyMemberCall |= 0x80000000;
+                for ( int i = 0; i < 18; i++ )
+                {
+                    saveData->partyMemberCall &= ~( 1 << i );
+                }
+            }
+            break;
+        }
+        case 85:
+        {
+            if ( lv > 0 )
+            {
+                saveData->partyMemberCall = saveData->partyMemberCallStore;
+                saveData->partyMemberCallStore = 0;
+            }
+            break;
+        }
+        case 86:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->partyMemberExp |= 1 << eos->code;
+            }
+            break;
+        }
+        case 87:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->partyMemberExp &= ~( 1 << eos->code );
+            }
+            break;
+        }
+        case 88:
+        {
+            if ( lv >= 2 )
+            {
+                saveData->partyMemberSave = 0;
+                for ( int i = 0; i < 3; i++ )
+                {
+                    int id = ccPartyManager.memberID[i];
+                    if ( id >= 0 )
+                    {
+                        saveData->partyMemberSave |= 1 << id;
+                    }
+                }
+            }
+            break;
+        }
+        case 89:
+        {
+            ccEvAreaCodeAdd *eos = (ccEvAreaCodeAdd *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                EVENTAREA_INFO *info = worldman->GetEventAreaInfo( eos->code );
+                WORDPARAM *a = worldman->GetWordParamFromEvCode( eos->code, 0 );
+                WORDPARAM *b = worldman->GetWordParamFromEvCode( eos->code, 1 );
+                WORDPARAM *c = worldman->GetWordParamFromEvCode( eos->code, 2 );
+                saveData->SetGateList( info->server, eos->code );
+                saveData->wordList[a->ID / 32] |= 1 << ( a->ID % 32 );
+                saveData->wordList[b->ID / 32] |= 1 << ( b->ID % 32 );
+                saveData->wordList[c->ID / 32] |= 1 << ( c->ID % 32 );
+            }
+            break;
+        }
+        case 90:
+        {
+            ccEvAreaCodeAdd *eos = (ccEvAreaCodeAdd *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                EVENTAREA_INFO *info = worldman->GetEventAreaInfo( eos->code );
+                WORDPARAM *a = worldman->GetWordParamFromEvCode( eos->code, 0 );
+                WORDPARAM *b = worldman->GetWordParamFromEvCode( eos->code, 1 );
+                WORDPARAM *c = worldman->GetWordParamFromEvCode( eos->code, 2 );
+                if ( lv >= 2 )
+                {
+                    ccSeOn( 74 );
+                    char str0[64];
+                    strcpy( str0, "#B" );
+                    strcat( str0, ccKanjiStrSeparate( serverStr, info->server ) );
+                    strcat( str0, " " );
+                    strcat( str0, info->wordA );
+                    strcat( str0, " " );
+                    strcat( str0, info->wordB );
+                    strcat( str0, " " );
+                    strcat( str0, info->wordC );
+                    DispInfo( str0, ccKanjiStrSeparate( getItemMenuStr, 7 ), 0 );
+                }
+                saveData->SetGateList( info->server, eos->code );
+                saveData->wordList[a->ID / 32] |= 1 << ( a->ID % 32 );
+                saveData->wordList[b->ID / 32] |= 1 << ( b->ID % 32 );
+                saveData->wordList[c->ID / 32] |= 1 << ( c->ID % 32 );
+            }
+            break;
+        }
+        case 91:
+        {
+            ccEvAreaCodeAdd *eos = (ccEvAreaCodeAdd *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                EVENTAREA_INFO *info = worldman->GetEventAreaInfo( eos->code );
+                saveData->gateListMark[info->server][eos->code / 32] |= 1 << ( eos->code % 32 );
+            }
+            break;
+        }
+        case 92:
+        {
+            ccEvAreaCodeAdd *eos = (ccEvAreaCodeAdd *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                EVENTAREA_INFO *info = worldman->GetEventAreaInfo( eos->code );
+                saveData->gateListMark[info->server][eos->code / 32] &= ~( 1 << ( eos->code % 32 ) );
+            }
+            break;
+        }
+        case 93:
+        {
+            ccEvAddItem *eos = (ccEvAddItem *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                ccChar *spc;
+                if ( lv < 2 || eos->code == 0 || eos->category < 0 || eos->category > 9 || ( spc = (ccChar *)GetSpc( eos->code ) ) == 0 )
+                {
+                    saveData->AddItem( eos->code, eos->category, eos->id, eos->num );
+                }
+                else
+                {
+                    ccMenu->AddSpcItem( spc, eos->category, eos->id, eos->num, 0 );
+                }
+            }
+            break;
+        }
+        case 94:
+        {
+            ccEvAddItem *eos = (ccEvAddItem *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( lv < 2 )
+                {
+                    saveData->AddItem( eos->code, eos->category, eos->id, eos->num );
+                }
+                else
+                {
+                    ccMenu->itemNum = ( eos->category << 16 ) | eos->id;
+                    ccMenu->openReqNum = 29;
+                    ccMenu->mode = 0;
+                    ccMenu->firstTime = 1;
+                    ccBreathThread( eos->code );
+                    while ( ccMenu->CheckMenuType() != -1 )
+                    {
+                        ccBreathThread( 1 );
+                    }
+                    ccMenu->panelStatus = 3;
+                }
+            }
+            break;
+        }
+        case 95:
+        {
+            ccEvAddItem *eos = (ccEvAddItem *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->DelItem( eos->code, eos->category, eos->id, eos->num );
+            }
+            break;
+        }
+        case 96:
+        {
+            ccEvAddGold *eos = (ccEvAddGold *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                ccSpcParam *ch = &saveData->spcParam[eos->code];
+                ch->base.gold += eos->num;
+                if ( ch->base.gold > 9999999 )
+                {
+                    ch->base.gold = 9999999;
+                }
+                else if ( ch->base.gold < 0 )
+                {
+                    ch->base.gold = 0;
+                }
+            }
+            break;
+        }
+        case 167:
+        {
+            ccEvDtItem *eos = (ccEvDtItem *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( lv >= 2 )
+                {
+                    ccSeOn( 74 );
+                    char str0[64];
+                    char str1[8];
+                    str0[0] = 0;
+                    switch ( eos->type )
+                    {
+                    case 2:
+                        strcpy( str0, bookMovieAdd );
+                        break;
+                    case 1:
+                        strcpy( str0, bookBgmAdd );
+                        break;
+                    case 0:
+                        strcpy( str0, bookWallPaperAdd );
+                        break;
+                    }
+                    dec2sjis( eos->id, str1, 3, 0 );
+                    strcat( str0, str1 );
+                    strcat( str0, bookItemAddMsg );
+                    DispInfo( str0, 0, 0 );
+                }
+                int dtid = eos->id - 1;
+                if ( dtid < 0 )
+                {
+                    dtid = 0;
+                }
+                switch ( eos->type )
+                {
+                case 2:
+                    saveData->dtStrList[dtid / 32] |= 1 << ( dtid % 32 );
+                    break;
+                case 1:
+                    saveData->dtBgmList[dtid / 32] |= 1 << ( dtid % 32 );
+                    break;
+                case 0:
+                    saveData->dtWallpaperList[dtid / 32] |= 1 << ( dtid % 32 );
+                    break;
+                }
+            }
+            break;
+        }
+        case 97:
+        {
+            if ( lv >= 2 )
+            {
+                ccMenu->interNoiz = 2;
+            }
+            break;
+        }
+        case 98:
+        {
+            if ( lv >= 2 )
+            {
+                ccMenu->interNoiz = 1;
+            }
+            break;
+        }
+        case 99:
+        {
+            if ( lv >= 2 )
+            {
+                ccMenu->interNoiz = 3;
+            }
+            break;
+        }
+        case 100:
+        {
+            ccEvScene *eos = (ccEvScene *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                game->ChangeScene( eos->area, eos->town, eos->field, eos->dungeon, eos->floor, eos->block );
+            }
+            break;
+        }
+        case 101:
+        {
+            ccEvChangeReq *eos = (ccEvChangeReq *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( eos->num == 5 )
+                {
+                    game->ChangeRequest( 5, 8 );
+                    game->ChangeArea( 0, saveData->lastTown );
+                }
+                else
+                {
+                    game->ChangeRequest( eos->num, 7 );
+                }
+            }
+            break;
+        }
+        case 115:
+        {
+            ccEvNum *eos = (ccEvNum *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( eos->num == 0 )
+                {
+                    saveData->crisis = 0;
+                }
+                else
+                {
+                    saveData->crisis = 1;
+                }
+            }
+            break;
+        }
+        case 113:
+        {
+            ccEvFrameRate *eos = (ccEvFrameRate *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccSys->SetFrameRate( eos->rate );
+            }
+            break;
+        }
+        case 114:
+        {
+            ccEvOverlay *eos = (ccEvOverlay *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                switch ( eos->num )
+                {
+                case 3:
+                    ccLoadOverlay( 1, "cdrom0:\\DATA\\GCMN.PRG" );
+                    break;
+                case 2:
+                    ccLoadOverlay( 1, "cdrom0:\\DATA\\TOPPAGE.PRG" );
+                    break;
+                case 1:
+                    ccLoadOverlay( 1, "cdrom0:\\DATA\\DESKTOP.PRG" );
+                    break;
+                case 0:
+                    ccLoadOverlay( 1, "cdrom0:\\DATA\\DEMO.PRG" );
+                    break;
+                }
+            }
+            break;
+        }
+        case 102:
+        {
+            ccEvDtList *eos = (ccEvDtList *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( ( saveData->dtWallpaperList[eos->num / 32] & ( 1 << ( eos->num % 32 ) ) ) == 0 )
+                {
+                    saveData->dtWallpaperList[eos->num / 32] |= 1 << ( eos->num % 32 );
+                }
+            }
+            break;
+        }
+        case 103:
+        {
+            ccEvDtList *eos = (ccEvDtList *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( ( saveData->dtBgmList[eos->num / 32] & ( 1 << ( eos->num % 32 ) ) ) == 0 )
+                {
+                    saveData->dtBgmList[eos->num / 32] |= 1 << ( eos->num % 32 );
+                }
+            }
+            break;
+        }
+        case 104:
+        {
+            ccEvBbs *eos = (ccEvBbs *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( saveData->bbsList[eos->thread][eos->msg] == 0 )
+                {
+                    saveData->bbsList[eos->thread][eos->msg] = 1;
+                }
+            }
+            else if ( lv > 0 )
+            {
+                saveData->bbsList[eos->thread][eos->msg] = 3;
+            }
+            break;
+        }
+        case 105:
+        {
+            ccEvBbs *eos = (ccEvBbs *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->bbsList[eos->thread][eos->msg] = 0;
+            }
+            break;
+        }
+        case 106:
+        {
+            ccEvBbs *eos = (ccEvBbs *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( saveData->bbsList[eos->thread][eos->msg] == 0 )
+                {
+                    saveData->bbsList[eos->thread][eos->msg] = 7;
+                }
+            }
+            else if ( lv > 0 )
+            {
+                saveData->bbsList[eos->thread][eos->msg] = 3;
+            }
+            break;
+        }
+        case 107:
+        {
+            ccEvMail *eos = (ccEvMail *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( saveData->mailList[eos->msg] == 0 )
+                {
+                    saveData->NewMail( eos->msg );
+                }
+            }
+            else if ( lv > 0 )
+            {
+                saveData->ReadNewMail( eos->msg );
+            }
+            break;
+        }
+        case 108:
+        {
+            ccEvMail *eos = (ccEvMail *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( saveData->mailList[eos->msg] == 0 && saveData->clearFlag <= grp / 50 / 2 )
+                {
+                    saveData->NewMail( eos->msg );
+                }
+            }
+            else if ( lv > 0 )
+            {
+                if ( saveData->clearFlag <= grp / 50 / 2 )
+                    saveData->ReadNewMail( eos->msg );
+            }
+            break;
+        }
+        case 109:
+        {
+            ccEvMailMemSave *eos = (ccEvMailMemSave *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( saveData->mailList[eos->msg] == 0 && ( saveData->partyMemberSave & ( 1 << eos->code ) ) )
+                {
+                    saveData->NewMail( eos->msg );
+                }
+            }
+            else if ( lv > 0 )
+            {
+                if ( saveData->partyMemberSave & ( 1 << eos->code ) )
+                {
+                    saveData->ReadNewMail( eos->msg );
+                }
+            }
+            break;
+        }
+        case 110:
+        {
+            ccEvMail *eos = (ccEvMail *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->mailList[eos->msg] = 0;
+            }
+            break;
+        }
+        case 111:
+        {
+            ccEvNews *eos = (ccEvNews *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( saveData->webnewsList[eos->news] == 0 )
+                {
+                    saveData->webnewsList[eos->news] = 1;
+                }
+            }
+            break;
+        }
+        case 112:
+        {
+            ccEvNews *eos = (ccEvNews *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->webnewsList[eos->news] = 0;
+            }
+            break;
+        }
+        case 116:
+        {
+            ccEvSetPoint *eos = (ccEvSetPoint *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                SetEventPoint( eos->floor, eos->block, eos->evnum );
+            }
+            break;
+        }
+        case 117:
+        {
+            ccEvSetPos *eos = (ccEvSetPos *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                float pos[4];
+                pos[0] = 10.0f * (float)eos->pos[0];
+                pos[1] = 10.0f * (float)eos->pos[1];
+                pos[2] = 10.0f * (float)eos->pos[2];
+                pos[3] = 1.0f;
+                SetEventPos( eos->floor, eos->block, eos->posnum, DEG2RAD( eos->dirc ), pos );
+            }
+            break;
+        }
+        case 118:
+        {
+            ccEvAreaCodeAdd *eos = (ccEvAreaCodeAdd *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                switch ( eos->code )
+                {
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                    if ( game->area != 0 )
+                    {
+                        worldman->Quit();
+                    }
+                    worldman->eventAreaNumber = eos->code;
+                    break;
+                default:
+                {
+                    WORDPARAM *a = worldman->GetWordParamFromEvCode( eos->code, 0 );
+                    WORDPARAM *b = worldman->GetWordParamFromEvCode( eos->code, 1 );
+                    WORDPARAM *c = worldman->GetWordParamFromEvCode( eos->code, 2 );
+                    worldman->SimGenerateCode( a->ID, b->ID, c->ID );
+                    break;
+                }
+                }
+            }
+            break;
+        }
+        case 119:
+        {
+            if ( lv >= 2 )
+            {
+                ResetOperateSet();
+            }
+            break;
+        }
+        case 120:
+        {
+            if ( lv >= 2 )
+            {
+                ResetAreaCodeSet();
+            }
+            break;
+        }
+        case 121:
+        {
+            if ( lv >= 2 )
+            {
+                ccMenu->mapStatus = 1;
+            }
+            break;
+        }
+        case 122:
+        {
+            if ( lv >= 2 )
+            {
+                ccSeOn( 97 );
+                while ( worldman->ShowMap() == 0 )
+                {
+                    ccBreathThread( 1 );
+                }
+            }
+            break;
+        }
+        case 123:
+        {
+            if ( lv >= 2 )
+            {
+                ccSeOn( 228 );
+                float pos[4];
+                sceVu0CopyVector( pos, cmndTarget->pos );
+                effRemoveTrap( pos, -1, -1 );
+                ccBreathThread( 20 );
+                cmndTarget->EntryAffect( (ccChar *)plw.pw, 12, 0, 0, 0 );
+            }
+            break;
+        }
+        case 124:
+        {
+            ccEvAreaCodeAdd *eos = (ccEvAreaCodeAdd *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv < 2 )
+            {
+                if ( lv > 0 )
+                {
+                    WORDPARAM *a = worldman->GetWordParamFromEvCode( eos->code, 0 );
+                    WORDPARAM *b = worldman->GetWordParamFromEvCode( eos->code, 1 );
+                    WORDPARAM *c = worldman->GetWordParamFromEvCode( eos->code, 2 );
+                    worldman->SimGenerateCode( a->ID, b->ID, c->ID );
+                    EVENTAREA_INFO *info = worldman->GetEventAreaInfo( eos->code );
+                    saveData->protectArea[eos->code / 32] |= 1 << ( eos->code % 32 );
+                    if ( info->protect[1] )
+                    {
+                        saveData->DelItem( 0, 15, info->protect[0], info->protect[1] );
+                    }
+                    if ( info->protect[3] )
+                    {
+                        saveData->DelItem( 0, 15, info->protect[2], info->protect[3] );
+                    }
+                    if ( info->protect[5] )
+                    {
+                        saveData->DelItem( 0, 15, info->protect[4], info->protect[5] );
+                    }
+                    if ( info->protect[7] )
+                    {
+                        saveData->DelItem( 0, 15, info->protect[6], info->protect[7] );
+                    }
+                }
+            }
+            break;
+        }
+        case 125:
+        {
+            ccEvTown *eos = (ccEvTown *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->townMoveFlag |= 1 << eos->town;
+            }
+            break;
+        }
+        case 126:
+        {
+            if ( lv > 0 )
+            {
+                saveData->plcol = 1;
+                saveData->AddSkill( 0, 2 );
+            }
+            break;
+        }
+        case 127:
+        {
+            if ( lv >= 2 )
+            {
+                worldman->GoPrevRoom();
+            }
+            break;
+        }
+        case 128:
+        {
+            ccEvRoomBan *eos = (ccEvRoomBan *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->SetAreaBan( eos->field, eos->dungeon, eos->floor, eos->block );
+            }
+            break;
+        }
+        case 129:
+        {
+            ccEvRoomBan *eos = (ccEvRoomBan *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->ClearAreaBan( eos->field, eos->dungeon, eos->floor, eos->block );
+            }
+            break;
+        }
+        case 130:
+        {
+            ccEvRoom *eos = (ccEvRoom *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                worldman->RoomSelect( eos->floor, eos->block );
+            }
+            break;
+        }
+        case 131:
+        {
+            ccEvPointNum *eos = (ccEvPointNum *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                for ( int i = 0; i < 16; i++ )
+                {
+                    ccEvPoint *p = &evPoint[i];
+                    if ( p->evnum == eos->num )
+                    {
+                        worldman->RoomSelect( p->floor, p->block );
+                        break;
+                    }
+                }
+            }
+            break;
+        }
+        case 132:
+        {
+            ccEvTalkNum *eos = (ccEvTalkNum *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( holdTscb == 0 )
+                {
+                    holdTscb = ccStartThread( (void ( * )( void * ))ccThEvHold, 33, 2048 );
+                    if ( holdTscb )
+                    {
+                        holdTscb->param[0] = eos->code;
+                        holdTscb->param[1] = eos->num;
+                    }
+                }
+            }
+            break;
+        }
+        case 133:
+        {
+            if ( lv >= 2 )
+            {
+                if ( holdTscb )
+                {
+                    ccDeleteThread( holdTscb );
+                    holdTscb = 0;
+                }
+            }
+            break;
+        }
+        case 135:
+        {
+            ccEvSpcCol *eos = (ccEvSpcCol *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                for ( int i = 0; i < 5; i++ )
+                {
+                    if ( eos->code == ccSpcManager.registry[i].id )
+                    {
+                        ccSpcChar *ch = ccSpcManager.registry[i].charPtr;
+                        if ( ch )
+                        {
+                            ch->affectColorFix = 1;
+                            ch->affectColor = eos->r | ( eos->b << 16 ) | ( eos->g << 8 );
+                            ch->affectColorRate = (short)(float)eos->rate;
+                        }
+                        break;
+                    }
+                }
+            }
+            break;
+        }
+        case 136:
+        {
+            ccEvPiroCol *eos = (ccEvPiroCol *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                for ( int i = 0; i < 5; i++ )
+                {
+                    if ( eos->code == ccSpcManager.registry[i].id )
+                    {
+                        ccSpcChar *ch = ccSpcManager.registry[i].charPtr;
+                        if ( ch )
+                        {
+                            ch->affectColorFix = 0;
+                            ch->affectColor = 0;
+                            ch->affectColorRate = 0;
+                        }
+                        break;
+                    }
+                }
+            }
+            break;
+        }
+        case 137:
+        {
+            ccEvPiroCol *eos = (ccEvPiroCol *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccEvMsgData *sm = ( saveData->parodyFlag ? evMsgTblp[grp / 50] : evMsgTbl[grp / 50] )[grp % 50];
+                ccSpcChar *ch = 0;
+                for ( int i = 0; i < 5; i++ )
+                {
+                    if ( ccSpcManager.registry[i].id == 8 )
+                    {
+                        ch = ccSpcManager.registry[i].charPtr;
+                        break;
+                    }
+                }
+                if ( ch )
+                {
+                    int col;
+                    switch ( saveData->eventStatus[1] )
+                    {
+                    case 0:
+                    {
+                        ch->affectColorFix = 0;
+                        ch->affectColor = 0;
+                        ch->affectColorRate = 0;
+                        break;
+                    }
+                    case 1:
+                    {
+                        scFadeDef->EntryFlash( 8, 0x602080ff, 0.0f, 0.0f, 512.0f, 384.0f );
+                        ch->affectColorFix = 1;
+                        ch->affectColor = 0x2080ff;
+                        ch->affectColorRate = 65;
+                        ccBreathThread( 5 );
+                    }
+                    case 2:
+                    {
+                        ch->affectColorFix = 1;
+                        ch->affectColor = 0x2080ff;
+                        ch->affectColorRate = 65;
+                        break;
+                    }
+                    case 3:
+                    {
+                        ccSeOn( 74 );
+                        DispInfo( ccKanjiStrSeparate( sm[saveData->eventStatus[24]].str, 0 ), 0, 0 );
+                        scFadeDef->EntryFlash( 8, 0x608080ff, 0.0f, 0.0f, 512.0f, 384.0f );
+                        ch->affectColorFix = 1;
+                        ch->affectColor = 0x8080ff;
+                        ch->affectColorRate = 65;
+                        ccBreathThread( 5 );
+                    }
+                    case 4:
+                    {
+                        ch->affectColorFix = 1;
+                        ch->affectColor = 0x8080ff;
+                        ch->affectColorRate = 65;
+                        break;
+                    }
+                    case 5:
+                    {
+                        ccSeOn( 74 );
+                        DispInfo( ccKanjiStrSeparate( sm[saveData->eventStatus[24]].str, 0 ), 0, 0 );
+                        scFadeDef->EntryFlash( 8, 0x6000ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                        ch->affectColorFix = 1;
+                        ch->affectColor = 0x40c8ff;
+                        ch->affectColorRate = 65;
+                        ccBreathThread( 5 );
+                    }
+                    case 6:
+                    {
+                        ch->affectColorFix = 1;
+                        ch->affectColor = 0x40c8ff;
+                        ch->affectColorRate = 65;
+                        break;
+                    }
+                    case 7:
+                    {
+                        ccSeOn( 74 );
+                        DispInfo( ccKanjiStrSeparate( sm[saveData->eventStatus[24]].str, 0 ), 0, 0 );
+                        scFadeDef->EntryFlash( 8, 0x60ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                        int n = 1;
+                        for ( int i = 0; i < 13; i++ )
+                        {
+                            if ( i & 1 )
+                            {
+                                for ( int j = 0; j <= n; j++ )
+                                {
+                                    ch->affectColorFix = 1;
+                                    ch->affectColor = 0x2080ff;
+                                    ch->affectColorRate = (short)( 65.0f * (float)j / (float)n );
+                                    ccBreathThread( 1 );
+                                }
+                            }
+                            else
+                            {
+                                for ( int j = n; j >= 0; j-- )
+                                {
+                                    ch->affectColorFix = 1;
+                                    ch->affectColor = 0x2080ff;
+                                    ch->affectColorRate = (short)( 65.0f * (float)j / (float)n );
+                                    ccBreathThread( 1 );
+                                }
+                            }
+                            n++;
+                        }
+                        break;
+                    }
+                    case 8:
+                    {
+                        ch->affectColorFix = 1;
+                        ch->affectColor = 0x2080ff;
+                        ch->affectColorRate = 65;
+                        break;
+                    }
+                    case 9:
+                    {
+                        switch ( eos->code )
+                        {
+                        case 0:
+                        ccSeOn( 74 );
+                        DispInfo( ccKanjiStrSeparate( sm[saveData->eventStatus[24]].str, 0 ), 0, 0 );
+                        scFadeDef->EntryFlash( 8, 0x60ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                            break;
+                        case 1:
+                            col = 0x2080ff;
+                            break;
+                        case 2:
+                            col = 0x8080ff;
+                            break;
+                        case 3:
+                            col = 0x204070;
+                            break;
+                        case 4:
+                            col = 0xff;
+                            break;
+                        case 5:
+                        scFadeDef->EntryFlash( 20, 0x80ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                            ch->affectColorFix = 0;
+                            ch->affectColor = 0;
+                            ch->affectColorRate = 0;
+                            break;
+                        }
+                        if ( eos->code != 0 && eos->code != 5 )
+                        {
+                        scFadeDef->EntryFlash( 8, 0x60ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                            for ( int j = 6; j >= 0; j-- )
+                            {
+                                ch->affectColorFix = 1;
+                                ch->affectColor = col;
+                                ch->affectColorRate = (short)( 65.0f * (float)j / 6.0f );
+                                ccBreathThread( 1 );
+                            }
+                            for ( int j = 0; j < 7; j++ )
+                            {
+                                ch->affectColorFix = 1;
+                                ch->affectColor = col;
+                                ch->affectColorRate = (short)( 65.0f * (float)j / 6.0f );
+                                ccBreathThread( 1 );
+                            }
+                        }
+                        break;
+                    }
+                    case 10:
+                    {
+                        ch->affectColorFix = 0;
+                        ch->affectColor = 0;
+                        ch->affectColorRate = 0;
+                        break;
+                    }
+                    case 11:
+                    {
+                        scFadeDef->EntryFlash( 8, 0x60ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                        int n = 1;
+                        for ( int i = 0; i < 13; i++ )
+                        {
+                            if ( i & 1 )
+                            {
+                                for ( int j = 0; j <= n; j++ )
+                                {
+                                    ch->affectColorFix = 1;
+                                    ch->affectColor = 0x2080ff;
+                                    ch->affectColorRate = (short)( 65.0f * (float)j / (float)n );
+                                    ccBreathThread( 1 );
+                                }
+                            }
+                            else
+                            {
+                                for ( int j = n; j >= 0; j-- )
+                                {
+                                    ch->affectColorFix = 1;
+                                    ch->affectColor = 0x2080ff;
+                                    ch->affectColorRate = (short)( 65.0f * (float)j / (float)n );
+                                    ccBreathThread( 1 );
+                                }
+                            }
+                            n++;
+                        }
+                        ch->affectColorFix = 1;
+                        ch->affectColor = 0x2080ff;
+                        ch->affectColorRate = 65;
+                        break;
+                    }
+                    case 12:
+                    {
+                        scFadeDef->EntryFlash( 8, 0x60ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                        int n = 1;
+                        for ( int i = 0; i < 13; i++ )
+                        {
+                            if ( i & 1 )
+                            {
+                                for ( int j = 0; j <= n; j++ )
+                                {
+                                    ch->affectColorFix = 1;
+                                    ch->affectColor = 0x8080ff;
+                                    ch->affectColorRate = (short)( 65.0f * (float)j / (float)n );
+                                    ccBreathThread( 1 );
+                                }
+                            }
+                            else
+                            {
+                                for ( int j = n; j >= 0; j-- )
+                                {
+                                    ch->affectColorFix = 1;
+                                    ch->affectColor = 0x8080ff;
+                                    ch->affectColorRate = (short)( 65.0f * (float)j / (float)n );
+                                    ccBreathThread( 1 );
+                                }
+                            }
+                            n++;
+                        }
+                        ch->affectColorFix = 1;
+                        ch->affectColor = 0x8080ff;
+                        ch->affectColorRate = 65;
+                        break;
+                    }
+                    case 13:
+                    {
+                        scFadeDef->EntryFlash( 8, 0x60ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                        int n = 1;
+                        for ( int i = 0; i < 13; i++ )
+                        {
+                            if ( i & 1 )
+                            {
+                                for ( int j = 0; j <= n; j++ )
+                                {
+                                    ch->affectColorFix = 1;
+                                    ch->affectColor = 0x40c8ff;
+                                    ch->affectColorRate = (short)( 65.0f * (float)j / (float)n );
+                                    ccBreathThread( 1 );
+                                }
+                            }
+                            else
+                            {
+                                for ( int j = n; j >= 0; j-- )
+                                {
+                                    ch->affectColorFix = 1;
+                                    ch->affectColor = 0x40c8ff;
+                                    ch->affectColorRate = (short)( 65.0f * (float)j / (float)n );
+                                    ccBreathThread( 1 );
+                                }
+                            }
+                            n++;
+                        }
+                        ch->affectColorFix = 1;
+                        ch->affectColor = 0x40c8ff;
+                        ch->affectColorRate = 65;
+                        break;
+                    }
+                    }
+                }
+            }
+            break;
+        }
+        case 138:
+        {
+            ccEvExecStatus *eos = (ccEvExecStatus *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->eventStatus[eos->index] = eos->num;
+            }
+            break;
+        }
+        case 139:
+        {
+            ccEvExecStatus *eos = (ccEvExecStatus *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->eventStatus[eos->index] += eos->num;
+            }
+            break;
+        }
+        case 140:
+        {
+            ccEvExecStatus *eos = (ccEvExecStatus *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->eventStatus[eos->index] -= eos->num;
+            }
+            break;
+        }
+        case 141:
+        {
+            ccEvAreaCodeAdd *eos = (ccEvAreaCodeAdd *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->protectArea[eos->code / 32] |= 1 << ( eos->code % 32 );
+            }
+            break;
+        }
+        case 142:
+        {
+            ccEvTalkNum *eos = (ccEvTalkNum *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                int tn = eos->num;
+                if ( eos->code == 1 && saveData->parodyFlag )
+                {
+                    tn = 0;
+                }
+                saveData->talkNum[eos->code] = tn;
+            }
+            break;
+        }
+        case 143:
+        {
+            if ( lv >= 2 )
+            {
+                registNpcNum = 16;
+            }
+            break;
+        }
+        case 144:
+        {
+            ccEvPcPos *eos = (ccEvPcPos *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccDummyPosRotChunk *dmy;
+                switch ( game->area )
+                {
+                case 2:
+                    dmy = (ccDummyPosRotChunk *)worldman->dungeon[game->dungeon]->ccs->GetChunk( markerEvTbl[eos->code] );
+                    break;
+                case 1:
+                    if ( game->field == 0 )
+                    {
+                        ccASSERT( 0 );
+                    }
+                    else
+                    {
+                        dmy = (ccDummyPosRotChunk *)worldman->eventmap->ccs->GetChunk( markerEvTbl[eos->code] );
+                    }
+                    break;
+                case 0:
+                    dmy = (ccDummyPosRotChunk *)worldman->roottown->ccs->GetChunk( markerEvTbl[eos->code] );
+                    break;
+                }
+                SetEventPos( game->floor, game->block, eos->marker, dmy->rot[2], dmy->pos );
+            }
+            break;
+        }
+        case 145:
+        {
+            ccEvFade *eos = (ccEvFade *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                eventMng->fadeNum = ccMenu->menuFade->EntryFade( eos->cnt, 0, eos->alpha << 24, 0.0f, 0.0f, 512.0f, 448.0f );
+            }
+            break;
+        }
+        case 146:
+        {
+            ccEvFade *eos = (ccEvFade *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccMenu->menuFade->ContinueFade( eventMng->fadeNum, eos->cnt, eos->alpha << 24 );
+            }
+            break;
+        }
+        case 147:
+        {
+            if ( lv >= 2 )
+            {
+                game->pauseFlag = 1;
+                dtMenu->forbid = 1;
+                ccSleepAllThread();
+                ccTscb *tscb = ccStartThread( (void ( * )( void * ))ccThStaffRoll, 33, 2048 );
+                tscb->param[0] = 0;
+                while ( tscb->param[0] == 0 )
+                {
+                    ccBreathThread( 1 );
+                }
+                ccDeleteThread( tscb );
+                ccBreathThread( 30 );
+                game->pauseFlag = 0;
+                ccSys->SetFrameRate( 2 );
+                if ( saveData->parodyFlag == 0 )
+                {
+                    dtMenu->openReqNum = 8;
+                    ccBreathThread( 1 );
+                    while ( dtMenu->CheckMenuType() != -1 )
+                    {
+                        ccBreathThread( 1 );
+                    }
+                }
+                ccSndBgmCtrl();
+                ccBreathThread( 1 );
+                ccWakeAllThread();
+                dtMenu->forbid = 0;
+            }
+            break;
+        }
+        case 148:
+        {
+            if ( lv >= 2 )
+            {
+                if ( saveData->parodyFlag == 0 )
+                {
+                    saveData->clearFlag++;
+                }
+            }
+            break;
+        }
+        case 149:
+        {
+            ccEvExecFriendship *eos = (ccEvExecFriendship *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->AddFriendship( eos->code, eos->num );
+            }
+            break;
+        }
+        case 150:
+        {
+            ccEvMenuReq *eos = (ccEvMenuReq *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccMenu->openReqNum = eos->num;
+                ccMenu->mode = 1;
+                ccMenu->firstTime = 1;
+                ccBreathThread( 2 );
+                while ( ccMenu->CheckMenuType() != -1 )
+                {
+                    ccBreathThread( 1 );
+                }
+            }
+            break;
+        }
+        case 151:
+        {
+            if ( lv >= 2 )
+            {
+                ccSpcConditionEffectON();
+            }
+            break;
+        }
+        case 152:
+        {
+            if ( lv >= 2 )
+            {
+                ccSpcConditionEffectOFF();
+            }
+            break;
+        }
+        case 153:
+        {
+            if ( lv >= 2 )
+            {
+                ccMenu->panelStatus = 1;
+                ccMenu->targetForbid = 0;
+                cmndTargetFix = 1;
+                ( (ccEntryObj *)cmndTarget )->entParam.param[2] = 0;
+                while ( cmndTarget->condition.dead == 0 )
+                {
+                    ccBreathThread( 1 );
+                    if ( ccSkillCheck( (ccChar *)plw.pw ) == 0 )
+                    {
+                        if ( ccSys->pad[0].push & saveData->assignPADok )
+                        {
+                            ccSkillRequest( (ccChar *)plw.pw, cmndTarget, 1 );
+                            ccMenu->plAttack = 1;
+                        }
+                        else
+                        {
+                            ccMenu->plAttack = 0;
+                        }
+                    }
+                }
+                cmndTargetFix = 0;
+                ccMenu->plAttack = 0;
+                ccMenu->panelStatus = 3;
+                ccMenu->mapStatus = 3;
+            }
+            break;
+        }
+        case 154:
+        {
+            ccEvNum *eos = (ccEvNum *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                if ( eos->num == 0 )
+                {
+                    ccMenu->targetForbid = 0;
+                }
+                else
+                {
+                    ccMenu->targetForbid = 1;
+                }
+            }
+            break;
+        }
+        case 155:
+        {
+            ccEvNum *eos = (ccEvNum *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                saveData->lastTown = eos->num;
+            }
+            break;
+        }
+        case 156:
+        {
+            if ( lv >= 2 )
+            {
+                NameEntry_Control *nameEntry = new NameEntry_Control;
+                int flg = 0;
+                while ( flg == 0 )
+                {
+                    ccBreathThread( 1 );
+                    flg = nameEntry->Main();
+                }
+                ccBreathThread( 2 );
+                delete nameEntry;
+            }
+            break;
+        }
+        case 157:
+        {
+            if ( lv >= 2 )
+            {
+                ccMenu->forbid = 1;
+                ccMenu->targetForbid = 1;
+                ccMenu->panelStatus = 3;
+                ccMenu->mapStatus = 3;
+                while ( ccCheckGtHackAnm() )
+                {
+                    ccBreathThread( 1 );
+                }
+                ccMenu->forbid = 0;
+                ccMenu->targetForbid = 0;
+                ccMenu->panelStatus = 1;
+                ccMenu->mapStatus = 1;
+            }
+            break;
+        }
+        case 158:
+        {
+            if ( lv >= 2 )
+            {
+                worldman->dungeon[game->dungeon]->OpenDoor( game->floor, game->block );
+            }
+            break;
+        }
+        case 159:
+        {
+            if ( lv >= 2 )
+            {
+                worldman->dungeon[game->dungeon]->CloseDoor2( game->floor, game->block );
+            }
+            break;
+        }
+        case 160:
+        {
+            ccEvSoundCtrl *eos = (ccEvSoundCtrl *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                ccSndEvRequest( eos->cmd, eos->param0, eos->param1, eos->param2 );
+            }
+            break;
+        }
+        case 161:
+        {
+            ccEvTarget *eos = (ccEvTarget *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                int t = 1 << eos->type;
+                    ccChar *ch = 0;
+                    if ( t & 4 )
+                    {
+                        ch = (ccChar *)GetSpc( eos->code );
+                    }
+                    else if ( t & 0x18 )
+                    {
+                        ch = (ccChar *)GetNpc( eos->code );
+                    }
+                    else if ( t & 0x60 )
+                    {
+                        ch = (ccChar *)GetEnemy( eos->code );
+                    }
+                if ( ch )
+                {
+                    ch->transDist = 0;
+                }
+            }
+            break;
+        }
+        case 162:
+        {
+            ccEvTarget *eos = (ccEvTarget *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv >= 2 )
+            {
+                int t = 1 << eos->type;
+                    ccChar *ch = 0;
+                    if ( t & 4 )
+                    {
+                        ch = (ccChar *)GetSpc( eos->code );
+                    }
+                    else if ( t & 0x18 )
+                    {
+                        ch = (ccChar *)GetNpc( eos->code );
+                    }
+                    else if ( t & 0x60 )
+                    {
+                        ch = (ccChar *)GetEnemy( eos->code );
+                    }
+                if ( ch )
+                {
+                    ch->transDist = 1;
+                }
+            }
+            break;
+        }
+        case 163:
+        {
+            if ( lv >= 2 )
+            {
+                game->inBattleDist = -1.0f;
+                AddOperate( 14, 0, 0 );
+            }
+            break;
+        }
+        }
+    }
 }
 #endif
 
