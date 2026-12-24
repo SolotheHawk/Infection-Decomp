@@ -689,7 +689,6 @@ BOOK::BOOK( int t )
 BOOK::Draw
 ================
 */
-#ifdef NON_MATCHING // 0040cb80 Draw__4BOOKFv
 void BOOK::Draw()
 {
     int i;
@@ -757,13 +756,10 @@ void BOOK::Draw()
         }
         break;
     case 4:
-        if ( isSubWinOpen == 0 )
-        {
-            win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2, BookOfs[type][0] );
-            win->DispSelectCursol( curX - 14, curY, 16, sel + scrollInfo.allIndex, 128, 3 );
-            win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 252, BookOfs[type][0] + 76 );
-            win->DispScrollBar( 0, scrollInfo.pageIndexNum, scrollInfo.pageTop, scrollInfo.allIndexNum );
-        }
+        win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2, BookOfs[type][0] );
+        win->DispSelectCursol( curX - 14, curY, 16, sel + scrollInfo.allIndex, 128, 3 );
+        win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 252, BookOfs[type][0] + 76 );
+        win->DispScrollBar( 0, scrollInfo.pageIndexNum, scrollInfo.pageTop, scrollInfo.allIndexNum );
         break;
     case 5:
         win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2, BookOfs[type][0] );
@@ -799,7 +795,6 @@ void BOOK::Draw()
     bg->MakePacket( 0, 1 );
     bg->SendPacket();
 }
-#endif
 
 /*
 ================
