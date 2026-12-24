@@ -758,13 +758,14 @@ static ccChar *ccSelectTarget( int f )
                             {
                                 spc = (ccSpcChar *)cmnd;
                                 if ( spc->actNum == 12 || spc->actNum == 13 || spc->actNum == 14 )
-                            {
-                                cset = 0;
-                            }
+                                {
+                                    cset = 0;
+                                }
                             }
                         }
                         else if ( cia & 0xe0 )
                         {
+                            // retail has this empty branch; the store repeats the one above
                             cset = 1;
                         }
                         else if ( cia )
