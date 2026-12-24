@@ -1893,7 +1893,6 @@ void BOOK::CheckItemGet04()
 BOOK::PadControl04
 ================
 */
-#ifdef NON_MATCHING // 00411940 PadControl04__4BOOKFv
 void BOOK::PadControl04()
 {
     int i;
@@ -1945,7 +1944,6 @@ void BOOK::PadControl04()
                 {
                     if ( ccSys->pad[0].push & saveData->assignPADok )
                     {
-                        BookOfs[type][1] = 19;
                         ccSeOn( 16 );
                         isSubWinOpen = 1;
                         keyWait = 0;
@@ -1985,14 +1983,12 @@ void BOOK::PadControl04()
     }
     else if ( ccSys->pad[0].push & saveData->assignPADcancel )
     {
-        BookOfs[type][1] = 19;
         ccSeOn( 19 );
         cancelFlag = 1;
         isSubWinOpen = 0;
         keyWait = 0;
     }
 }
-#endif
 
 /*
 ================
