@@ -1,5 +1,6 @@
 // evmng.cpp -- TODO: one-line purpose
 
+#include <math.h>
 #include "source/evmng.h"
 #include "source/NameEntry.h"
 #include "source/mother.h"
@@ -1561,26 +1562,109 @@ void ccEvent::CamCtrl()
 ccEvent::CamzCtrl
 ================
 */
-#ifdef NON_MATCHING // 001b4780 CamzCtrl__7ccEventFv
 void ccEvent::CamzCtrl()
 {
-    S *s;                                    // v0
-    ccEvCamz *lzp;                           // s0
-    // TODO
+    struct S
+    {
+        float pos[4];
+        float view[4];
+    };
+    ccEvCamz *lzp;
+    S *s;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    lzp = &cam.zcam[0];
+    if ( lzp->rate )
+    {
+        CamzMovMain( lzp );
+    }
+    else
+    {
+        sceVu0CopyVector( lzp->now, lzp->target );
+    }
+    sceVu0CopyVector( s->view, lzp->now );
+    cameraSetView( s->view, camID );
+    sceVu0CopyVector( cam.vp, lzp->now );
+    lzp = &cam.zcam[1];
+    if ( lzp->rate )
+    {
+        CamzMovMain( lzp );
+    }
+    else
+    {
+        sceVu0CopyVector( lzp->now, lzp->target );
+    }
+    sceVu0CopyVector( s->pos, lzp->now );
+    cameraSetPos( s->pos, camID );
+    sceVu0CopyVector( cam.cp, lzp->now );
+    cameraGetRot( s->pos, camID );
+    cameraSetRot( s->pos, camID );
+    ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
 ccEvent::CamzMovMain
 ================
 */
-#ifdef NON_MATCHING // 001b48e0 CamzMovMain__7ccEventFP8ccEvCamz
+#ifdef NON_MATCHING // 001b48e0 CamzMovMain__7ccEventFP8ccEvCamz MATCH-PENDING: R17, byte-exact with a local `rate` the debug info does not record (retail keeps lzp->rate in f21 across the vector calls)
 void ccEvent::CamzMovMain( ccEvCamz *lzp )
 {
-    S *s;                                    // v0
-    float lper;                              // $f20
-    // TODO
+    struct S
+    {
+        float pos[4];
+    };
+    S *s;
+    float lper;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    if ( lzp->cnt < lzp->rate )
+    {
+        lzp->cnt += 1.0f;
+    }
+    const float rate = lzp->rate;
+    lper = lzp->cnt / rate;
+    switch ( lzp->spdType )
+    {
+    case 0:
+    case 1:
+    default:
+        sceVu0SubVector( s->pos, lzp->target, lzp->now );
+        s->pos[0] /= rate;
+        s->pos[1] /= rate;
+        s->pos[2] /= rate;
+        sceVu0AddVector( lzp->now, lzp->now, s->pos );
+        lzp->now[3] = 1.0f;
+        if ( lzp->spdType != 1 )
+        {
+            lzp->rate -= 1.0f;
+            if ( lzp->rate < 0.0f )
+            {
+                lzp->rate = 0.0f;
+            }
+        }
+        break;
+    case 2:
+        lper = sinf( PI * ( 0.5f * lper ) );
+        sceVu0SubVector( s->pos, lzp->target, lzp->start );
+        s->pos[0] *= lper;
+        s->pos[1] *= lper;
+        s->pos[2] *= lper;
+        sceVu0AddVector( lzp->now, lzp->start, s->pos );
+        lzp->now[3] = 1.0f;
+        break;
+    case 3:
+        sceVu0SubVector( s->pos, lzp->target, lzp->start );
+        s->pos[0] *= lper;
+        s->pos[1] *= lper;
+        s->pos[2] *= lper;
+        sceVu0AddVector( lzp->now, lzp->start, s->pos );
+        lzp->now[3] = 1.0f;
+        break;
+    }
+    ccSys->spadAdrs = (unsigned int)s;
 }
 #endif
 
