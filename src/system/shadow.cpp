@@ -85,11 +85,6 @@ static void TransFrameBuffer( ccLayer *layer, short tbp0, short tpsm, unsigned c
 static void FillTexBuffer( ccLayer *layer, short tbp0, short tpsm, unsigned char tw, unsigned char th,
                            unsigned int color, int alpha, unsigned int mask );
 
-/*
-================
-SetShadowNormal2
-================
-*/
 // invented name: the cross product of two integer vectors
 static inline void ccShadowCross( int *d, const int *a, const int *b )
 {
@@ -133,6 +128,11 @@ static inline void ccShadowCross12( int *d, const int *a, const int *b )
     d[3] = 1;
 }
 
+/*
+================
+SetShadowNormal2
+================
+*/
 static int SetShadowNormal2( Spad00 *s )
 {
     float f;
