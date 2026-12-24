@@ -66,7 +66,7 @@ source/enemyG.cpp	-O2	delay 0/15
 source/enemyH.cpp	-O2,p	probe: loop-exit nop in ccDestEnemyH and exclEHK; entry, dest, constructor, think, exclusive, note match with -O2,p; the units float constants are built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enemyI.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enemyK.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
-source/enemyL.cpp	-O2	delay 0/21
+source/enemyL.cpp	-O2,p -inline auto	family of enemy.cpp; lui/ori+mtc1 float constants (,p)
 source/enemyP.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enemyS.cpp	-O2,p	probe: entry, dest, constructor, think, exclusive, note match with -O2,p; the units float constants are built with lui/ori+mtc1 and a nop after mtc1 (,p)
 source/enemyT.cpp	-O2,p	float constants built with lui/ori+mtc1 and a nop after mtc1 (,p)
