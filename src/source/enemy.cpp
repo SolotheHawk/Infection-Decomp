@@ -1457,7 +1457,6 @@ void ccEnemy::clearSkillList()
 ccEnemy::initSkillList
 ================
 */
-#ifdef NON_MATCHING // 00435cf0 initSkillList__7ccEnemyFv
 void ccEnemy::initSkillList()
 {
     int num;
@@ -1472,7 +1471,14 @@ void ccEnemy::initSkillList()
     for ( num = 0; num < 6; num++ )
     {
         lanm = anmTbl[num];
-        aflag = *lanm ? 1 : 0;
+        if ( *lanm )
+        {
+            aflag = 1;
+        }
+        else
+        {
+            aflag = 0;
+        }
         switch ( num )
         {
         case 0:
@@ -1540,7 +1546,6 @@ void ccEnemy::initSkillList()
     }
     setSkillRate();
 }
-#endif
 
 /*
 ================
