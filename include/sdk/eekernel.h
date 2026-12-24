@@ -38,6 +38,12 @@ int DeleteThread( int threadId );
 int ResumeThread( int threadId );
 int RotateThreadReadyQueue( int priority );
 
+void iFlushCache( int operation );
+int AddIntcHandler( int cause, int ( *handler )( int ), int next );
+int EnableIntc( int cause );
+int iDisableDmac( int dmac_ch );
+int iEnableDmac( int dmac_ch );
+
 #ifdef __cplusplus
 }
 #endif

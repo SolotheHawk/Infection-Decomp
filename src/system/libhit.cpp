@@ -238,7 +238,7 @@ int ccCharHit::CollisionDetection()
         {
             if ( ccCharHitTail == this )
             {
-                goto models;
+                goto models; // retail skips the loop and its test here
             }
             pp = pp->next;
         }

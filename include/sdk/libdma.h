@@ -13,6 +13,8 @@ struct sceDmaChan;  // sdk/sce.h (layout from the retail debug info)
 struct sceDmaChan *sceDmaGetChan( int id );
 int sceDmaSend( struct sceDmaChan *d, void *tag );
 
+int sceDmaReset( int mode );
+
 #ifdef __cplusplus
 }
 #endif

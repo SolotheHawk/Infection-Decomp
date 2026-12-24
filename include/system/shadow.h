@@ -36,9 +36,6 @@ public:
     ccCoord *coord;                              // 0x40
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
 
-// sceVu0DivVector (libvu0), which sdk/libvu0.h does not declare
-extern "C" void sceVu0DivVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1, float q );
-
 // converts a 12-bit fixed-point vector to floats on VU0 (invented name: the engine's own macro isn't recorded).
 // Retail has `lqc2 $vf4; vitof12.xyzw $vf5, $vf4; sqc2 $vf5` once, in SetShadowNormal2; MWCC has no C spelling
 // of VU0's integer conversions

@@ -23,6 +23,18 @@ class ccPcmSound;
 class ccPcmSound
 {   // size 0x1c
 public:
+    // retail expands it in __sinit_system.cpp
+    ccPcmSound()
+    {
+        pcmBuff = 0;
+        pcmBuffCnt = 0;
+        pcmBuffWNum = 0;
+        pcmBuffRNum = 0;
+        pcmBuffCntNext = -1;
+        pcmSema = -1;
+        tscb = 0;
+        thPri = 5;
+    }
     void EndPlay();
     void NextData();
     void PlayThread( ccTscb *tsm );

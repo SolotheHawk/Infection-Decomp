@@ -15,40 +15,7 @@
 #include "sdk/sifdev.h"
 #include "sdk/sifrpc.h"
 #include "sdk/libsd.h"
-
-// SDK functions and linker labels no header declares yet
-extern "C"
-{
-int sceDevVif0Reset( void );
-int sceDevVu0Reset( void );
-void sceGsResetPath( void );
-int sceDmaReset( int mode );
-int AddIntcHandler( int cause, int ( *handler )( int ), int next );
-int EnableIntc( int cause );
-int iDisableDmac( int dmac_ch );
-int iEnableDmac( int dmac_ch );
-void iFlushCache( int operation );
-void sceGsSetHalfOffset( sceGsDrawEnv1 *draw, short centerx, short centery, short halfoff );
-void sceGsSwapDBuff( sceGsDBuff *db, int id );
-void sceGsSetDefDBuff( sceGsDBuff *db, short psm, short w, short h, short ztest, short zpsm, short clear );
-void sceGsResetGraph( short mode, short inter, short omode, short ffmode );
-}
-
-// the VU microprograms (the linker's labels)
-extern unsigned int mcVu0_Top[];
-extern unsigned int ccInitDL_dsmS[];
-extern unsigned int ccInitDL_dsmE[];
-
-// EE timer 0, DMA channel 1 (VIF1) and the GS privileged registers
-#define T0_COUNT    ( (volatile unsigned int *)0x10000000 )
-#define T0_MODE     ( (volatile unsigned int *)0x10000010 )
-#define D1_CHCR     ( (volatile unsigned int *)0x10009000 )
-#define D1_MADR     ( (volatile unsigned int *)0x10009010 )
-#define D1_QWC      ( (volatile unsigned int *)0x10009020 )
-#define D1_TADR     ( (volatile unsigned int *)0x10009030 )
-#define GS_DISPFB1  ( (volatile unsigned long *)0x12000070 )
-#define GS_DISPLAY1 ( (volatile unsigned long *)0x12000080 )
-
+#include "sdk/sce.h"
 
 float ccDefAmbientColor[4] = { 0.35f, 0.35f, 0.35f, 0.0f };
 float ccDefLightColor[4] = { 0.65f, 0.65f, 0.65f, 0.0f };
@@ -68,7 +35,7 @@ unsigned char dma1trans;
 unsigned int tick;
 static unsigned char padDeviceFlag;
 static short interMode;
-#ifdef NON_MATCHING // 00375100 __sinit_system.cpp OPEN: 58 of 59 words, inline/call set: ccPcmSound has no inline constructor in syspcm.h
+#ifdef NON_MATCHING // 00375100 __sinit_system.cpp OPEN: 58 of 59 words, inline/call set: matches when sysdl.cpp is compiled inside this unit, as in retail: the ccDrawPacketCtrl constructor is then expanded (AGENTS.md, compile units)
 ccLayer sysLayer;
 ccPcmSound sysPcmSound;
 #endif
@@ -226,7 +193,7 @@ static void VSyncCallBack()
 InitCCSys
 ================
 */
-#ifdef NON_MATCHING // 00109a10 InitCCSys__Fv OPEN: 758 of 758 words, inline/call set: retail expands inline constructors and members no header has (the menu classes, ccDrawEnv, ccLayer::Init/Add/Refresh)
+#ifdef NON_MATCHING // 00109a10 InitCCSys__Fv OPEN: 758 of 758 words, inline/call set: retail expands constructors and members of the files compiled inside this unit (ccLayer, ccDrawPacketCtrl, ccView, ccDrawEnv, the system menu; AGENTS.md, compile units)
 void InitCCSys()
 {
     sceDmaChan *dma0;
@@ -359,7 +326,7 @@ void ccSystem::Ctrl()
 ccRefrashDL
 ================
 */
-#ifdef NON_MATCHING // 0010a890 ccRefrashDL__Fv OPEN: 25 of 25 words, inline/call set: retail expands ccLayer::Refresh, which syslayer.h doesn't define inline
+#ifdef NON_MATCHING // 0010a890 ccRefrashDL__Fv OPEN: 25 of 25 words, inline/call set: matches when the twelve engine files retail compiled inside system.cpp are included in it: ccLayer::Refresh is then expanded (AGENTS.md, compile units)
 static void ccRefrashDL()
 {
     ccSys->RefrashDMA();

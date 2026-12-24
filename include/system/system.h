@@ -1054,4 +1054,9 @@ static inline unsigned long ccGetTexClutTex0( ccTexChunk *tc, unsigned long def 
         | def;
 }
 
+// the VU0 microprogram and the display list set-up's DMA chain (the linker's labels)
+extern unsigned int mcVu0_Top[];
+extern unsigned int ccInitDL_dsmS[];
+extern unsigned int ccInitDL_dsmE[];
+
 #endif // SYSTEM_H

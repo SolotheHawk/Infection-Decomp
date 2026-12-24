@@ -130,6 +130,17 @@ every tracked function.
     an earlier file of the run or a function the linker dropped, which no source shows: it goes into
     `config/helper-regs.tsv`, and the Makefile builds it with a compiler that starts that way. `helperregs UNIT`
     shows what the record changes. Never add a function or an expression to set it.
+- **Compile units: four of them hold other `.cpp` files.** Retail's debug info has one compile unit for each group
+  (`dwarf1 units`: a `unit` row, then the functions of every file in it), and `@N` literal numbers run on through
+  the group, where a file of its own starts near `@700`:
+  - `system/system.cpp` includes, in this order before its own code, sysmem, sysdebug, syshelper, syspad, sysframe,
+    sysdl, sysblt, sysview, sysdrawenv, sysaxis, syslayer and syspcm;
+  - `system/libcc3d.cpp` includes `shadow.cpp` after its own functions; `system/libccs.cpp` includes `anmctrl.cpp`
+    before `MakeAnimeIndex`; `source/gamectrl.cpp` includes `uprollstr.cpp` after its own functions.
+
+  Inside a group the compiler can expand any function defined earlier in it, and statics are shared (`_ccMalloc`,
+  `padDeviceFlag`). The build still compiles each file by itself, so in these files a call retail expands may only
+  need the group: don't write a stand-in helper or an inline copy for it (`sysmemi.h` is one).
 - **SCE SDK libraries** (ee-gcc 2.9x): prebuilt library code, linked from the original bytes, not decompiled,
   not counted. Metrowerks' own library (kind `msl`: `std::vector` and friends, and the double and 64-bit runtime helpers): the
   same.
