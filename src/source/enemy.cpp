@@ -33,6 +33,26 @@ struct S
     float p1[4];                                 // 0x60
 };
 
+// selectTarget's scratch blocks
+struct S1
+{   // size 0x10
+    float dist;                                  // 0x00
+    short hp;                                    // 0x04
+    short level;                                 // 0x06
+    short patk;                                  // 0x08
+    short pdef;                                  // 0x0a
+    short matk;                                  // 0x0c
+    short mdef;                                  // 0x0e
+};
+
+struct S0
+{   // size 0x90
+    float tp[4];                                 // 0x00
+    float ep[4];                                 // 0x10
+    float mp[4];                                 // 0x20
+    S1 s1[6];                                    // 0x30
+};
+
 static ccEnemy *ccEnemyNoteChar;
 
 // invented name: counts one more kill of enemy id in the save data, up to 99
@@ -1952,20 +1972,166 @@ ccEnemy::selectTarget
 #ifdef NON_MATCHING // 00436cb0 selectTarget__7ccEnemyFi
 unsigned char ccEnemy::selectTarget( int lttype )
 {
-    short art;                               // s7
-    short min;                               // a1
-    float fart;                              // sp+144
-    float fmin;                              // $f1
-    int alivenum;                            // v1
-    int min_index;                           // v0
-    int pcnum;                               // s2
-    int index;                               // s1
-    ccCondition *tcon;                       // v0
-    ccBattleAbility *tba;                    // v0
-    ccChar *tt;                              // v0
-    S1 *sw;                                  // s0
-    S0 *s0;                                  // v0
-    // TODO
+    float fmin;
+    short art;
+    short min;
+    float fart;
+    int alivenum;
+    int min_index;
+    int pcnum;
+    int index;
+    ccCondition *tcon;
+    ccBattleAbility *tba;
+    ccChar *tt;
+    S1 *sw;
+    S0 *s0;
+
+    tt = cmndPcRoot;
+    pcnum = 0;
+    alivenum = 0;
+    for ( ; tt; tt = ccNextCmnd( tt ) )
+    {
+        tcon = &tt->condition;
+        if ( !tcon->dead )
+        {
+            alivenum++;
+        }
+        pcnum++;
+    }
+    if ( pcnum > 6 )
+    {
+        pcnum = 6;
+    }
+    if ( ( !alivenum || !pcnum ) && !actNum )
+    {
+        targetFlag = 0;
+        targetDirc = mdirc[2] = dirc[2];
+        ClearCondition( &eParam );
+        ClearConditionEffect();
+        if ( !pgRideFlag )
+        {
+            actCnt = 1;
+        }
+        return 0;
+    }
+    if ( mycon->charm )
+    {
+        tt = ccSearchNearPerson( this, 96, 0, tParam->viewRange );
+        if ( tt )
+        {
+            targetFlag = 1;
+            targetPtr = tt;
+            return 1;
+        }
+    }
+    if ( mycon->confusion )
+    {
+        tt = ccSearchNearPerson( this, 99, 0, tParam->viewRange );
+        if ( tt )
+        {
+            targetFlag = 1;
+            targetPtr = tt;
+            return 1;
+        }
+    }
+
+    s0 = (S0 *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s0 + 1 );
+    sceVu0CopyVector( s0->mp, pos );
+    tt = cmndPcRoot;
+    for ( index = 0; index < pcnum; index++ )
+    {
+        sw = &s0->s1[index];
+        sceVu0CopyVector( s0->ep, tt->pos );
+        sw->dist = ccGetDist( s0->mp, s0->ep );
+        sw->hp = tt->HP;
+        if ( !tt->condition.dead && sw->dist < tParam->viewRange )
+        {
+            if ( ( (ccSpcChar *)tt )->noDeathFlag && pcnum != 1 )
+            {
+                sw->dist = 0.0f;
+            }
+            sw->level = tt->base->level;
+            tba = &( (ccSpcParam *)tt->personality )->real.battleAbility;
+            sw->patk = tba->pAtk;
+            sw->pdef = tba->pDef;
+            sw->matk = tba->mAtk;
+            sw->mdef = tba->mDef;
+        }
+        else
+        {
+            sw->dist = 0.0f;
+        }
+        tt = ccNextCmnd( tt );
+    }
+    if ( !lttype )
+    {
+        fmin = tParam->viewRange;
+        min_index = -1;
+        for ( index = 0; index < pcnum; index++ )
+        {
+            fart = s0->s1[index].dist;
+            if ( fart && fart < fmin )
+            {
+                fmin = fart;
+                min_index = index;
+            }
+        }
+    }
+    else
+    {
+        min = 32767;
+        min_index = -1;
+        for ( index = 0; index < pcnum; index++ )
+        {
+            sw = &s0->s1[index];
+            if ( sw->dist )
+            {
+                switch ( lttype )
+                {
+                case 0:
+                    break;
+                case 1:
+                    art = sw->hp;
+                    break;
+                case 2:
+                    art = sw->level;
+                    break;
+                }
+                if ( art < min )
+                {
+                    min = art;
+                    min_index = index;
+                }
+            }
+        }
+    }
+    if ( min_index < 0 )
+    {
+        tt = ccSearchNearPerson( this, 3, 0, tParam->viewRange );
+        if ( tt )
+        {
+            targetFlag = 1;
+            targetPtr = tt;
+        }
+    }
+    else
+    {
+        targetFlag = 1;
+        tt = cmndPcRoot;
+        for ( index = 0; index < min_index; index++ )
+        {
+            tt = ccNextCmnd( tt );
+        }
+        targetPtr = tt;
+    }
+    ccSys->spadAdrs = (unsigned int)s0;
+    if ( targetFlag )
+    {
+        checkEnemy();
+        return 1;
+    }
+    return 0;
 }
 #endif
 
