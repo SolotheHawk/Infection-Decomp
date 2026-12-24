@@ -1003,50 +1003,172 @@ void ccEnemyL::moveEL()
 ccEnemyL::moveEL2
 ================
 */
-#ifdef NON_MATCHING // 0044c010 moveEL2__8ccEnemyLFv
 void ccEnemyL::moveEL2()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 4 );
+        }
+        actFollow( targetDirc, 0.01f, 0.5f * maxSpd, 0.06f, 1.0f );
+        break;
+    case 3:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.03f, maxSpd, 0.02f, 1.5f );
+        }
+        break;
+    case 1:
+        actEscape( 1, 0.3f );
+        break;
+    case 4:
+        actFollow( baseDirc, 0.01f, 0.5f * maxSpd, 0.06f, 0.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        switch ( atkNum )
+        {
+        case 4:
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+            break;
+        case 5:
+        default:
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+            break;
+        }
+        break;
+    case 7:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        break;
+    case 9:
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyL::exclusive
 ================
 */
-#ifdef NON_MATCHING // 0044c300 exclusive__8ccEnemyLFv
 void ccEnemyL::exclusive()
 {
-    // TODO
+    if ( eneType == 3 )
+    {
+        dispELG();
+    }
+    if ( wc )
+    {
+        wc->ctrl( this );
+    }
+    if ( dc )
+    {
+        dc->ctrl( this, 0 );
+    }
+    switch ( eneType )
+    {
+    case 2:
+        exclELW();
+        break;
+    case 4:
+        exclELD();
+        break;
+    case 3:
+        exclELG();
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyL::exclELW
 ================
 */
-#ifdef NON_MATCHING // 0044c3e0 exclELW__8ccEnemyLFv
 void ccEnemyL::exclELW()
 {
-    ccEnemyBrParam *bp;                      // v0
-    // TODO
+    ccEnemyBrParam *bp;
+
+    if ( dispSW )
+    {
+        if ( br )
+        {
+            br->ctrlBreath();
+            if ( targetFlag && actNum == 6 && atkNum == 4 )
+            {
+                bp = &elBrParam[2];
+                br->setBreath( bp, this );
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyL::exclELD
 ================
 */
-#ifdef NON_MATCHING // 0044c480 exclELD__8ccEnemyLFv
 void ccEnemyL::exclELD()
 {
-    ccEnemyBrParam *bp;                      // s0
-    // TODO
+    ccEnemyBrParam *bp;
+
+    if ( dispSW )
+    {
+        if ( actNum == 6 && atkNum == 4 )
+        {
+            if ( actCnt < 190 )
+            {
+                ccSetDist( &yoffs, 300.0f, 0.04f );
+            }
+            else
+            {
+                ccSetDist( &yoffs, 0.0f, 0.1f );
+            }
+        }
+        else
+        {
+            ccSetDist( &yoffs, 0.0f, 0.1f );
+        }
+        if ( br )
+        {
+            br->ctrlBreath();
+            if ( targetFlag && actNum == 6 && ( atkNum == 4 || atkNum == 5 ) )
+            {
+                switch ( atkNum )
+                {
+                case 4:
+                    bp = &elBrParam[0];
+                    break;
+                case 5:
+                    bp = &elBrParam[1];
+                    break;
+                }
+                br->setBreath( bp, this );
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -1125,13 +1247,22 @@ void ccEnemyL::setLight()
 ccEnemyL::delLight
 ================
 */
-#ifdef NON_MATCHING // 0044d990 delLight__8ccEnemyLFv
 void ccEnemyL::delLight()
 {
-    int i;                                   // s1
-    // TODO
+    int i;
+
+    if ( lgtFlag )
+    {
+        for ( i = 0; i < 2; i++ )
+        {
+            if ( lgt[i] )
+            {
+                cc3d->lightGrp.DelGrp( lgt[i] );
+            }
+        }
+        lgtFlag = 0;
+    }
 }
-#endif
 
 /*
 ================
@@ -1195,12 +1326,27 @@ void ccEnemyL::dispELG()
 ccEnemyL::exclELG
 ================
 */
-#ifdef NON_MATCHING // 0044e360 exclELG__8ccEnemyLFv
 void ccEnemyL::exclELG()
 {
-    // TODO
+    if ( dispSW )
+    {
+        setExtendSkill();
+        switch ( elgType )
+        {
+        case 0:
+            break;
+        case 1:
+        case 2:
+            setLight();
+            animScale();
+            animColor();
+            animTexture();
+            break;
+        case 3:
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
