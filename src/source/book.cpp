@@ -26,6 +26,8 @@
 #include "source/mother.h"
 #include "system/libcc3d.h"
 #include "source/mcard.h"
+#include "source/menumsg.h"
+#include "source/world_man.h"
 
 // pad bits (invented names, after the SCE pad's)
 #define PAD_UP      0x1000
@@ -2526,6 +2528,46 @@ static inline int ccGetTradeTotal( CHARINFO *c )
 
 /*
 ================
+ccCountEnemy
+
+The enemies that have been slain at least once (invented name).
+================
+*/
+static inline int ccCountEnemy( ENEMYINFO *e )
+{
+    int num = 0;
+
+    for ( int i = 0; i < 303; e++, i++ )
+    {
+        if ( e->killCnt )
+        {
+            num++;
+        }
+    }
+    return num;
+}
+
+/*
+================
+ccGetEnemyTotal
+
+As ccGetInuTotal, over the enemy list (invented name).
+================
+*/
+static inline int ccGetEnemyTotal( ENEMYINFO *e )
+{
+    for ( int i = 0; i < 303; e++, i++ )
+    {
+        if ( !e->killCnt )
+        {
+            return 0;
+        }
+    }
+    return 999999999;
+}
+
+/*
+================
 BOOK::Disp02
 ================
 */
@@ -2798,23 +2840,23 @@ void BOOK::Disp03()
             curY = y;
         }
         msg[scrollInfo.pageIndexNum * 2]->SetPosInt( x, y );
-        if ( !countOver )
-        {
-            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2], 7 );
-        }
-        else
+        if ( countOver )
         {
             SetSpriteColor( msg[scrollInfo.pageIndexNum * 2], 18 );
         }
+        else
+        {
+            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2], 7 );
+        }
         msg[scrollInfo.pageIndexNum * 2]->Disp( bookCharList, -1, 1.0f, 1.0f );
         msg[scrollInfo.pageIndexNum * 2 + 1]->SetPosInt( x + ccKanjiStrWidth( bookTradeTotal, 0 ), y );
-        if ( !countOver )
+        if ( countOver )
         {
-            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 1], 7 );
+            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 1], 18 );
         }
         else
         {
-            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 1], 18 );
+            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 1], 7 );
         }
         itoa( s0, charNum );
         strcat( s0, "/67" );
@@ -2866,23 +2908,23 @@ void BOOK::Disp03()
             }
         }
         msg[scrollInfo.pageIndexNum * 2 + 2]->SetPosInt( x, y + 20 );
-        if ( !countOver )
-        {
-            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 2], 7 );
-        }
-        else
+        if ( countOver )
         {
             SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 2], 18 );
         }
+        else
+        {
+            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 2], 7 );
+        }
         msg[scrollInfo.pageIndexNum * 2 + 2]->Disp( bookTradeTotal, -1, 1.0f, 1.0f );
         msg[scrollInfo.pageIndexNum * 2 + 3]->SetPosInt( x + ccKanjiStrWidth( bookTradeTotal, 0 ) + 24, y + 20 );
-        if ( !countOver )
+        if ( countOver )
         {
-            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 3], 7 );
+            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 3], 18 );
         }
         else
         {
-            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 3], 18 );
+            SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 3], 7 );
         }
         sprintf( s0, "%4d", tradeNum );
         msg[scrollInfo.pageIndexNum * 2 + 3]->SetKt( 1 );
@@ -2988,22 +3030,282 @@ BOOK::Disp04
 #ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv
 void BOOK::Disp04()
 {
-    short *id;                               // v0
-    WORDPARAM *wordparam;                    // v0
-    char help[128];                          // sp+352
-    char s1[128];                            // sp+224
-    char s0[128];                            // sp+96
-    int sp;                                  // v0
-    int hp;                                  // s0
-    int killNum;                             // v0
-    int enemyNum;                            // v0
-    int category;                            // v0
-    // int id;                                  // v0 (listed again: an inner block's local of the same name)
-    int num;                                 // v0
-    int y;                                   // v0
-    int x;                                   // v0
-    int i;                                   // s0
-    // TODO
+    WORDPARAM *wordparam;
+    char s0[128];
+    char s1[128];
+    char help[128];
+    int sp;
+    int hp;
+    int killNum;
+    int enemyNum;
+    int category;
+    int id;
+    int num;
+    int y;
+    int x;
+    int i;
+
+    memset( s0, 0, sizeof( s0 ) );
+    memset( s1, 0, sizeof( s1 ) );
+    memset( help, 0, sizeof( help ) );
+    x = ( BookOfs[type][1] + 2 ) * 14;
+    title->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTitle4 ) / 2 * 20 ) / 2, y = BookOfs[type][0] + 10 );
+    SetSpriteColor( title, 7 );
+    title->Disp( bookTitle4, -1, 1.0f, 1.0f );
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
+    y = BookOfs[type][0] + 50;
+    y += 40;
+    if ( isSubWinOpen == 0 )
+    {
+        for ( i = 1; i < scrollInfo.pageIndexNum + 1; y += 20, i++ )
+        {
+            msg[i]->SetPosInt( x, y );
+            SetSpriteColor( msg[i], 7 );
+            if ( !enemyData[i + scrollInfo.pageTop - 1].killCnt )
+            {
+                SetSpriteColor( msg[i], 16 );
+            }
+            if ( sel == 1 && scrollInfo.allIndex == i - 1 + scrollInfo.pageTop )
+            {
+                curX = x;
+                curY = y;
+            }
+            sprintf( s0, "      %s", enemyData[i + scrollInfo.pageTop - 1].name );
+            msg[i]->Disp( s0, -1, 1.0f, 1.0f );
+            msg[i + scrollInfo.pageIndexNum]->SetPosInt( x, y );
+            SetSpriteColor( msg[i + scrollInfo.pageIndexNum], 7 );
+            if ( !enemyData[i + scrollInfo.pageTop - 1].killCnt )
+            {
+                SetSpriteColor( msg[i + scrollInfo.pageIndexNum], 16 );
+            }
+            sprintf( s0, "%.3d:                      %2d", i + scrollInfo.pageTop, enemyData[i + scrollInfo.pageTop - 1].killCnt );
+            strcpy( s1, (char *)s0 );
+            msg[i + scrollInfo.pageIndexNum]->SetKt( 1 );
+            msg[i + scrollInfo.pageIndexNum]->Disp( s1, -1, 1.0f, 1.0f );
+            msg[i + scrollInfo.pageIndexNum]->SetKt( 0 );
+        }
+        now = scrollInfo.allIndex;
+        killNum = ccCountEnemy( enemyData );
+        checkValue[0] = CheckBookLimit( 0, killNum );
+        y = BookOfs[type][0] + 50;
+        // retail asks for the total twice and uses only the second answer
+        enemyNum = ccGetEnemyTotal( enemyData );
+        checkValue[1] = ccGetEnemyTotal( enemyData );
+        msg[0]->SetPosInt( x, y );
+        if ( !countOver )
+        {
+            SetSpriteColor( msg[0], 7 );
+        }
+        else
+        {
+            SetSpriteColor( msg[0], 18 );
+        }
+        sprintf( s0, "%s       %4d/%d", bookEnemyList, killNum, 303 );
+        strcpy( s1, (char *)s0 );
+        msg[0]->SetKt( 1 );
+        msg[0]->Disp( s1, -1, 1.0f, 1.0f );
+        msg[0]->SetKt( 0 );
+        if ( sel == 0 )
+        {
+            curX = x;
+            curY = y;
+        }
+        if ( helpDisp && sel == 0 )
+        {
+            if ( !countOver )
+            {
+                sprintf( s0, "%s%d%s", bookEnemyListMsg0, killNum, bookEnemyListMsg1 );
+                strcpy( help, (char *)s0 );
+                BookHelp40.str[1] = help;
+                BookHelp40.str[2] = bookEnemyListMsg2;
+                BookHelp40.str[3] = 0;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp40, 0 );
+                }
+            }
+            else if ( !wait )
+            {
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
+            }
+        }
+        if ( helpDisp && sel )
+        {
+            itoa_ns( s0, enemyData[now].killCnt );
+            strcpy( s1, (char *)s0 );
+            strcpy( help, bookEnemySlainMsg0 );
+            strcat( help, enemyData[now].name );
+            strcat( help, " " );
+            strcat( help, s1 );
+            strcat( help, bookEnemySlainMsg1 );
+            BookHelp40.str[1] = help;
+            BookHelp40.str[2] = bookCharMsg2;
+            BookHelp40.str[3] = 0;
+            ccMsg->DispMsg( &BookHelp40, 0 );
+            button->SetPos( 61.0f, 396.0f );
+            button->DispButton( 3 );
+        }
+        y = BookOfs[type][0] + 70;
+        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34;
+        win->SetPosInt( x, y );
+        win->DispLineH( 13 );
+    }
+    else
+    {
+        msg[1]->SetPosInt( x + 42, y );
+        SetSpriteColor( msg[1], 7 );
+        strcpy( s0, bookEnemyName );
+        strcat( s0, enemyData[now].name );
+        msg[1]->Disp( s0, -1, 1.0f, 1.0f );
+        msg[2]->SetPosInt( x, y + 40 );
+        SetSpriteColor( msg[2], 7 );
+        msg[2]->Disp( bookEnemyData, -1, 1.0f, 1.0f );
+        msg[3]->SetPosInt( x, y + 60 );
+        SetSpriteColor( msg[3], 7 );
+        msg[3]->Disp( bookEnemyLevel, -1, 1.0f, 1.0f );
+        msg[4]->SetPosInt( x + 56, y + 60 );
+        SetSpriteColor( msg[4], 7 );
+        itoa( s0, enemyTbl[now].param.base.level );
+        strcpy( s1, (char *)s0 );
+        msg[4]->Disp( s1, -1, 1.0f, 1.0f );
+        msg[5]->SetPosInt( x, y + 80 );
+        SetSpriteColor( msg[5], 7 );
+        msg[5]->Disp( bookEnemyHP, -1, 1.0f, 1.0f );
+        msg[6]->SetPosInt( x + 56, y + 80 );
+        SetSpriteColor( msg[6], 7 );
+        hp = enemyTbl[now].param.maxHP;
+        if ( hp >= 10000 )
+        {
+            memset( s0, 0, sizeof( s0 ) );
+            hp %= 10000;
+            s0[0] = cheatHpStr[hp / 1000];
+            hp %= 1000;
+            s0[1] = cheatHpStr[hp / 100];
+            hp %= 100;
+            s0[2] = cheatHpStr[hp / 10];
+            hp %= 10;
+            s0[3] = cheatHpStr[hp];
+            s0[4] = 0;
+            strcpy( s1, (char *)s0 );
+        }
+        else
+        {
+            itoa( s0, hp );
+            strcpy( s1, (char *)s0 );
+        }
+        msg[6]->Disp( s1, -1, 1.0f, 1.0f );
+        msg[7]->SetPosInt( x, y + 100 );
+        SetSpriteColor( msg[7], 7 );
+        msg[7]->Disp( bookEnemySP, -1, 1.0f, 1.0f );
+        msg[8]->SetPosInt( x + 56, y + 100 );
+        SetSpriteColor( msg[8], 7 );
+        sp = enemyTbl[now].param.maxSP;
+        // retail compares SP against the cheat limit and does nothing with it
+        if ( sp < 10000 )
+        {
+        }
+        itoa( s0, sp );
+        itoa( s0, sp );
+        strcpy( s1, (char *)s0 );
+        msg[8]->Disp( s1, -1, 1.0f, 1.0f );
+        msg[9]->SetPosInt( x, y + 140 );
+        SetSpriteColor( msg[9], 7 );
+        msg[9]->Disp( bookEnemySKILL, -1, 1.0f, 1.0f );
+        msg[10]->SetPosInt( x, y + 160 );
+        SetSpriteColor( msg[10], 7 );
+        id = enemyTbl[now].skill.mag0;
+        if ( id )
+        {
+            msg[10]->Disp( skillTbl[id].name, -1, 1.0f, 1.0f );
+        }
+        else
+        {
+            msg[10]->Disp( bookNothing, -1, 1.0f, 1.0f );
+        }
+        msg[11]->SetPosInt( x, y + 180 );
+        SetSpriteColor( msg[11], 7 );
+        id = enemyTbl[now].skill.mag1;
+        if ( id )
+        {
+            msg[11]->Disp( skillTbl[id].name, -1, 1.0f, 1.0f );
+        }
+        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
+        y = BookOfs[type][0] + 50;
+        msg[12]->SetPosInt( x + 126, y + 40 );
+        SetSpriteColor( msg[12], 7 );
+        msg[12]->Disp( bookEnemyItem, -1, 1.0f, 1.0f );
+        y += 60;
+        for ( i = 0; i < 3; y += 20, i++ )
+        {
+            msg[13 + i]->SetPosInt( x + 126, y );
+            SetSpriteColor( msg[13 + i], 7 );
+            num = enemyTbl[now].param.item[i];
+            if ( num )
+            {
+                category = ( num & 0xffff0000 ) >> 16;
+                msg[13 + i]->Disp( ccGetItemName( category, num & 0xffff ), -1, 1.0f, 1.0f );
+            }
+            else if ( !i )
+            {
+                msg[13 + i]->Disp( bookNothing, -1, 1.0f, 1.0f );
+            }
+        }
+        y = BookOfs[type][0] + 70;
+        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34;
+        win->SetPosInt( x, y );
+        win->DispLineH( 14 );
+        y = BookOfs[type][0] + 170;
+        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34;
+        win->SetPosInt( x, y );
+        win->DispLineH( 6 );
+        y = BookOfs[type][0] + 77;
+        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 140;
+        win->SetPosInt( x, y );
+        win->DispLineV( 7 );
+        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 35;
+        y = BookOfs[type][0] + 250;
+        msg[16]->SetPosInt( x, y );
+        SetSpriteColor( msg[16], 18 );
+        if ( enemyTbl[now].param.maxPP == -1 )
+        {
+            msg[16]->Disp( bookEnemyWeak0, -1, 1.0f, 1.0f );
+        }
+        else if ( enemyTbl[now].param.pDefPP < enemyTbl[now].param.mDefPP )
+        {
+            msg[16]->Disp( bookEnemyWeak1, -1, 1.0f, 1.0f );
+        }
+        else
+        {
+            msg[16]->Disp( bookEnemyWeak2, -1, 1.0f, 1.0f );
+        }
+        BookHelp40.str[1] = bookEnemyEncountMsg0;
+        {
+            short *id = saveData->enemyKillArea[now];
+
+            strcpy( s0, "#B" );
+            strcat( s0, bookServer[id[0]] );
+            strcat( s0, " " );
+            wordparam = worldman->GetWordParamPtr( id[1] );
+            strcat( s0, wordparam->word );
+            strcat( s0, " " );
+            wordparam = worldman->GetWordParamPtr( id[2] );
+            strcat( s0, wordparam->word );
+            strcat( s0, " " );
+            wordparam = worldman->GetWordParamPtr( id[3] );
+            strcat( s0, wordparam->word );
+            strcat( s0, "#W" );
+        }
+        BookHelp40.str[1] = bookEnemyEncountMsg0;
+        BookHelp40.str[2] = s0;
+        BookHelp40.str[3] = bookBackMsg;
+        ccMsg->DispMsg( &BookHelp40, 0 );
+        button->SetPos( 71.0f, 416.0f );
+        button->DispButton( 0 );
+    }
 }
 #endif
 
