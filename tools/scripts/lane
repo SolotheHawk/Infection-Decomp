@@ -102,9 +102,12 @@ merge)
   [ -f "$S/build/report.tsv" ] || die "no report in the lane"
   awk -F'\t' -v acc="$accept" '
     FILENAME==ARGV[1] { if ($3 ~ /^MATCH/) base[$1 SUBSEP $2]=$3; next }
-    { lane[$1 SUBSEP $2]=$3 }
+    # an inline several objects emit is reported once, under the first unit: a unit new to the symbol
+    # with the same state has only taken over the row
+    { lane[$1 SUBSEP $2]=$3; if (!(($1 SUBSEP $2) in base)) moved[$2 SUBSEP $3]=1 }
     # matched -> anything else, or byte-exact (pending) -> not byte-exact
     END { for (k in base) if ((base[k]=="MATCH" && lane[k]!="MATCH") || lane[k] !~ /^MATCH/) { split(k, f, SUBSEP)
+            if (lane[k]=="" && ((f[2] SUBSEP base[k]) in moved)) continue
             if (index(acc, " " f[2] " ")) printf "accepted: %s %s now %s\n", f[1], f[2], (lane[k]==""?"missing":lane[k])
             else { printf "REGRESSION: %s %s now %s\n", f[1], f[2], (lane[k]==""?"missing":lane[k]); bad++ } }
           exit bad > 0 }' build/report.base.tsv "$S/build/report.tsv" || die "regression: fix it in the lane or name it with --accept"
