@@ -1,4 +1,4 @@
-// evmng.cpp -- TODO: one-line purpose
+// evmng.cpp -- the event system: scripted scenes, their conditions, and what they register
 
 #include <math.h>
 #include "source/evmng.h"
@@ -36,7 +36,6 @@
 #include "source/gmgate.h"
 #include "source/dog.h"
 #include "source/boss.h"
-#include "source/entctrl.h"
 #include "source/dungeon.h"
 #include "source/roottown.h"
 #include "source/sndlib.h"
@@ -46,7 +45,7 @@
 #include "source/filelib.h"
 #include "source/effect.h"
 #include "source/eventarea.h"
-#include "source/player.h"
+#include "source/stfroll.h"
 
 int gtHackFlag;
 ccSprite *menuWin;
@@ -1666,7 +1665,6 @@ static inline void ccEvSetAiDirc( ccAI *ai, float dirc, short spd )
 }
 
 // declared here until stfroll.h has it (the desktop overlay's staff roll thread)
-void ccThStaffRoll( void *p );
 
 int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
 {
@@ -6058,7 +6056,6 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
 ccEvent::MenuBan
 ================
 */
-#ifdef NON_MATCHING // 001b2460 MenuBan__7ccEventFv OPEN: 5 of 88 words, register/schedule: the menu and the constants swap registers; 0 words with SetForbid/SetTargetForbid/SetPanel/SetMap setters in menu.h
 void ccEvent::MenuBan()
 {
     int i;
@@ -6066,10 +6063,10 @@ void ccEvent::MenuBan()
     puppetShow = 1;
     dneFlag = 1;
     normalCamID = checkCameraID();
-    ccMenu->Forbid();
-    ccMenu->targetForbid = 1;
-    ccMenu->panelStatus = 0;
-    ccMenu->mapStatus = 0;
+    ccMenu->SetForbid( 1 );
+    ccMenu->SetTargetForbid( 1 );
+    ccMenu->SetPanelStatus( 0 );
+    ccMenu->SetMapStatus( 0 );
     ccStoreSpcCondition();
     for ( i = 0; i < 3; i++ )
     {
@@ -6093,24 +6090,22 @@ void ccEvent::MenuBan()
         }
     }
 }
-#endif
 
 /*
 ================
 ccEvent::MenuClr
 ================
 */
-#ifdef NON_MATCHING // 001b25c0 MenuClr__7ccEventFv OPEN: 5 of 122 words, register/schedule: the menu and the constants swap registers; 0 words with SetForbid/SetTargetForbid/SetPanel/SetMap setters in menu.h
 void ccEvent::MenuClr()
 {
     int i;
 
     puppetShow = 0;
     dneFlag = 0;
-    ccMenu->forbid = 0;
-    ccMenu->targetForbid = 0;
-    ccMenu->panelStatus = 1;
-    ccMenu->mapStatus = 1;
+    ccMenu->SetForbid( 0 );
+    ccMenu->SetTargetForbid( 0 );
+    ccMenu->SetPanelStatus( 1 );
+    ccMenu->SetMapStatus( 1 );
     for ( i = 0; i < 5; i++ )
     {
         ccSpcChar *ch = ccSpcManager.registry[i].charPtr;
@@ -6156,7 +6151,6 @@ void ccEvent::MenuClr()
     ccSpcConditionEffectON();
     menuClrWait = 2;
 }
-#endif
 
 /*
 ================
@@ -7127,12 +7121,20 @@ void ccEvent::CamzCtrl()
     ccSys->spadAdrs = (unsigned int)s;
 }
 
+// invented name: the step that takes the camera to its target in rate frames
+static inline void ccEvCamzStep( float *v, float *target, float *now, float rate )
+{
+    sceVu0SubVector( v, target, now );
+    v[0] /= rate;
+    v[1] /= rate;
+    v[2] /= rate;
+}
+
 /*
 ================
 ccEvent::CamzMovMain
 ================
 */
-#ifdef NON_MATCHING // 001b48e0 CamzMovMain__7ccEventFP8ccEvCamz MATCH-PENDING: R17, byte-exact with a local `rate` the debug info does not record (retail keeps lzp->rate in f21 across the vector calls)
 void ccEvent::CamzMovMain( ccEvCamz *lzp )
 {
     struct S
@@ -7148,17 +7150,13 @@ void ccEvent::CamzMovMain( ccEvCamz *lzp )
     {
         lzp->cnt += 1.0f;
     }
-    const float rate = lzp->rate;
-    lper = lzp->cnt / rate;
+    lper = lzp->cnt / lzp->rate;
     switch ( lzp->spdType )
     {
     case 0:
     case 1:
     default:
-        sceVu0SubVector( s->pos, lzp->target, lzp->now );
-        s->pos[0] /= rate;
-        s->pos[1] /= rate;
-        s->pos[2] /= rate;
+        ccEvCamzStep( s->pos, lzp->target, lzp->now, lzp->rate );
         sceVu0AddVector( lzp->now, lzp->now, s->pos );
         lzp->now[3] = 1.0f;
         if ( lzp->spdType != 1 )
@@ -7190,7 +7188,6 @@ void ccEvent::CamzMovMain( ccEvCamz *lzp )
     }
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
@@ -7243,7 +7240,7 @@ void ccEvent::CamzInpCtrl()
 ccEvent::CamzInpMain
 ================
 */
-#ifdef NON_MATCHING // 001b4c80 CamzInpMain__7ccEventFP8ccEvCamz MATCH-PENDING: R17, byte-exact with block locals p1/p2 the debug info does not record (retail keeps the two inpPos addresses in saved registers)
+#ifdef NON_MATCHING // 001b4c80 CamzInpMain__7ccEventFP8ccEvCamz MATCH-PENDING: R17, byte-exact with block locals p1/p2 the debug info does not record (retail keeps the two inpPos addresses in saved registers); a point accessor in the first branch and plain members in the last leave 9 words
 void ccEvent::CamzInpMain( ccEvCamz *lzp )
 {
     struct S
@@ -7483,7 +7480,6 @@ void ccDisableThEvent()
 ccStartEvent
 ================
 */
-#ifdef NON_MATCHING // 001b5380 ccStartEvent__Fii OPEN: 9 of 154 words, register/schedule: the save data and the loop counter swap registers; 0 words with ccSaveData::AddClearFlag and SetCrisis in sdmng.h
 void ccStartEvent( int vol, int sf )
 {
     int grp;
@@ -7491,7 +7487,7 @@ void ccStartEvent( int vol, int sf )
 
     for ( i = 1; i < vol; i++ )
     {
-        saveData->clearFlag++;
+        saveData->AddClearFlag();
     }
     grp = 0;
     if ( vol >= 2 )
@@ -7515,7 +7511,7 @@ void ccStartEvent( int vol, int sf )
     }
     if ( vol >= 3 )
     {
-        saveData->crisis = 1;
+        saveData->SetCrisis( 1 );
         for ( grp = 100; grp < 150; grp++ )
         {
             ccEventFlagSet( grp );
@@ -7554,7 +7550,6 @@ void ccStartEvent( int vol, int sf )
     }
     saveData->eventFlag[grp] |= (long)1 << 62;
 }
-#endif
 
 /*
 ================
@@ -7585,7 +7580,6 @@ void ccStartEventConvert()
 ccEventStream
 ================
 */
-#ifdef NON_MATCHING // 001b5670 ccEventStream__Fii OPEN: 154 of 252 words, register/schedule: the name is loaded after ccMsg and the float order needs uninit; 0 words with a ccEvMsgData::GetName accessor (sdmng.h) and the uninit set 7
 void ccEventStream( int num, int mf )
 {
     ccLayer *msgLayer;
@@ -7654,7 +7648,7 @@ void ccEventStream( int num, int mf )
                     m.str[1] = ccKanjiStrSeparate( smn->str, 0 );
                     m.str[2] = ccKanjiStrSeparate( smn->str, 1 );
                     m.str[3] = ccKanjiStrSeparate( smn->str, 2 );
-                    ccMsg->Change( &m, smn->name, -1, -1 );
+                    ccMsg->Change( &m, smn->GetName(), -1, -1 );
                 }
             }
             ccLayer::active = msgLayer;
@@ -7673,14 +7667,22 @@ void ccEventStream( int num, int mf )
     }
     ccSetBGColor( ccSys, bgcol & 0x00ffffff );
 }
-#endif
+
+// invented name: adds the frame just passed to the time spent with a party member
+inline void ccSaveData::AddPartyTime( int id )
+{
+    partyTime[id - 1] += ccSys->GetFrameRate();
+    if ( partyTime[id - 1] > PLAYTIME_MAX )
+    {
+        partyTime[id - 1] = PLAYTIME_MAX;
+    }
+}
 
 /*
 ================
 ccThEvent
 ================
 */
-#ifdef NON_MATCHING // 001b5a60 ccThEvent__FP6ccTscb OPEN: 269 of 293 words, size/frame: 0 words with ccSaveData::AddPartyTime (sdmng.h) and ccGame::GetStatus (mother.h)
 void ccThEvent( ccTscb *tscb )
 {
     int i;
@@ -7695,22 +7697,18 @@ void ccThEvent( ccTscb *tscb )
         eventMng->ResetOperateSet();
         eventMng->ResetAreaCodeSet();
         tscb->Breath( 1 );
-        if ( game->status == 5 && eventMng->enablePhase >= 4 && compulsionGameOver )
+        if ( game->GetStatus() == 5 && eventMng->enablePhase >= 4 && compulsionGameOver )
         {
             continue;
         }
-        if ( game->status == 5 && game->gameCntStop == 0 && eventMng->enablePhase >= 4 )
+        if ( game->GetStatus() == 5 && game->gameCntStop == 0 && eventMng->enablePhase >= 4 )
         {
             for ( i = 1; i < 3; i++ )
             {
                 id = ccPartyManager.memberID[i];
                 if ( id > 0 )
                 {
-                    saveData->partyTime[id - 1] += ccSys->GetFrameRate();
-                    if ( saveData->partyTime[id - 1] > PLAYTIME_MAX )
-                    {
-                        saveData->partyTime[id - 1] = PLAYTIME_MAX;
-                    }
+                    saveData->AddPartyTime( id );
                     if ( saveData->partyTime[id - 1] % 7560 == 0 )
                     {
                         saveData->AddFriendship( id, 1 );
@@ -7798,14 +7796,13 @@ void ccThEvent( ccTscb *tscb )
         }
     }
 }
-#endif
 
 /*
 ================
 eventSub
 ================
 */
-#ifdef NON_MATCHING // 001b5ef0 eventSub__Fi OPEN: 2 of 153 words, control flow: the end-of-script test is beq/b to the loop exit instead of bne/b
+#ifdef NON_MATCHING // 001b5ef0 eventSub__Fi OPEN: 2 of 153 words, control flow: the end-of-script test is beq/b to the loop exit instead of bne/b; else, negated test, inline end test, for and do loops leave it or make it worse
 static void eventSub( int grp )
 {
     int ev;
@@ -7866,7 +7863,7 @@ static void eventSub( int grp )
 ccEventFlagSet
 ================
 */
-#ifdef NON_MATCHING // 001b6160 ccEventFlagSet__Fi OPEN: 2 of 96 words, control flow: the end-of-script test is beq/b to the loop exit instead of bne/b
+#ifdef NON_MATCHING // 001b6160 ccEventFlagSet__Fi OPEN: 2 of 96 words, control flow: the end-of-script test is beq/b to the loop exit instead of bne/b; else, negated test, inline end test, for and do loops leave it or make it worse
 void ccEventFlagSet( int grp )
 {
     int ev;

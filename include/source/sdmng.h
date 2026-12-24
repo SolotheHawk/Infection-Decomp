@@ -241,6 +241,11 @@ public:
     void CheckWriteBbs( int &t, int &m );
     // invented name: retail reads it through an accessor in ccSndBgmCtrl
     char GetCrisis() { return crisis; }
+    // invented names: retail loads the save data before the values (ccStartEvent)
+    void SetCrisis( int c ) { crisis = c; }
+    void AddClearFlag() { clearFlag++; }
+    // invented name: adds a frame to the time spent with a party member (ccThEvent)
+    void AddPartyTime( int id );
     // invented names: the counters the book shows (retail keeps them in int registers of their own: BOOK's pages)
     int GetAreaCount() { return areaCount; }
     int GetCircleCount() { return circleCount; }
@@ -481,6 +486,9 @@ struct ccEvMsgData
     int emode;                                   // 0x00
     char *name;                                  // 0x04
     char *str;                                   // 0x08
+
+    // invented name: retail loads the name before the message object (ccEventStream)
+    char *GetName() { return name; }
 };
 int ccGetItemIcon( int category, int  );
 int ccGetItemEditCode( int code );

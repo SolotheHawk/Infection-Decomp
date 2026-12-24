@@ -48,6 +48,8 @@ public:
     }
     // invented name: retail reads area through an inline accessor (merchan setMerchant, dfcomplete ccDfComp::Init)
     int GetArea() { return area; }
+    // invented name: retail keeps the status in a register across ccThEvent's two tests
+    int GetStatus() { return status; }
     // invented name: inline accessor (ccThSpc reads inBattle as a word before narrowing it)
     int GetInBattle() { return inBattle; }
     // invented names: retail reads the three as inline accessors' results (WORLD_MAN::GoPrevRoom)

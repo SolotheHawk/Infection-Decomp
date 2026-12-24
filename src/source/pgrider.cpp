@@ -34,13 +34,6 @@ int pgDIN;
 
 static ccPucciguso *pcgs;
 
-// invented name: shows or closes the menu's party panel (retail loads the menu
-// before the constant at both calls)
-static inline void ccSetPanelStatus( ccMenuCtrl *menu, int status )
-{
-    menu->panelStatus = status;
-}
-
 ccCharBaseParam pcgsTbl =
 {
     "\x83v\x83`\x83O\x83\\\x82\xc9\x8f\xe6\x82\xc1\x82\xbd\x83J\x83" "C\x83g",
@@ -149,7 +142,7 @@ void ccPuccigusoStart( int num )
     if ( game->area == 1 && pgR == 0 )
     {
         ccMenu->Forbid();
-        ccSetPanelStatus( ccMenu, 3 );
+        ccMenu->SetPanelStatus( 3 );
         pgRideFlag = 1;
         pgR = 1;
         pgDIN = 0;
@@ -242,7 +235,7 @@ static void ccPuccigusoExit()
                 }
             }
             ccSpcWakeup();
-            ccSetPanelStatus( ccMenu, 1 );
+            ccMenu->SetPanelStatus( 1 );
             scFadeDef->ContinueFade( fd, 15, 0 );
             while ( scFadeDef->CheckFade( fd ) )
             {

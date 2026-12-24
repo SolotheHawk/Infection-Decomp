@@ -4764,12 +4764,6 @@ void DUNGEON::CloseDoor( int lvl, int idx )
     }
 }
 
-// invented name (menu.h is where it belongs)
-static inline void SetMapStatus( ccMenuCtrl *menu, int s )
-{
-    menu->mapStatus = s;
-}
-
 /*
 ================
 DUNGEON::RoomSelect
@@ -4788,7 +4782,7 @@ void DUNGEON::RoomSelect( float *nxt, int floor, int block )
 
     roomEnterFlag = 1;
     mapHideFlag = 2;
-    SetMapStatus( ccMenu, 3 );
+    ccMenu->SetMapStatus( 3 );
     p[0] = pos[floor][block][0];
     p[1] = pos[floor][block][1];
     p[2] = 0.0f;
@@ -4961,7 +4955,7 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
     if ( next == 15 && UpRoom[level] == here )
     {
         mapHideFlag = 1;
-        SetMapStatus( ccMenu, 3 );
+        ccMenu->SetMapStatus( 3 );
         if ( level )
         {
             sceVu0CopyVector( nxt, startpos[1][level - 1] );
@@ -4973,7 +4967,7 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
     if ( next == 15 && DownRoom[level] == here )
     {
         mapHideFlag = 1;
-        SetMapStatus( ccMenu, 3 );
+        ccMenu->SetMapStatus( 3 );
         if ( type == 8 || type == 9 )
         {
             return -1;
@@ -5341,7 +5335,7 @@ void DUNGEON::DrawMap()
             }
             if ( mapHideFlag != 2 && !eventMng->puppetShow )
             {
-                SetMapStatus( ccMenu, 1 );
+                ccMenu->SetMapStatus( 1 );
             }
             mapHideFlag = 0;
         }
