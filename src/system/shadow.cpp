@@ -3,6 +3,7 @@
 #include "system/shadow.h"
 #include "system/libccs.h"
 #include "system/sysframe.h"
+#include "system/sysview.h"
 #include "system/sysdl.h"
 #include "system/system.h"
 
@@ -38,6 +39,9 @@
     ( (unsigned long)( ate ) | ( (unsigned long)( atst ) << 1 ) | ( (unsigned long)( aref ) << 4 ) \
         | ( (unsigned long)( afail ) << 12 ) | ( (unsigned long)( date ) << 14 ) | ( (unsigned long)( datm ) << 15 ) \
         | ( (unsigned long)( zte ) << 16 ) | ( (unsigned long)( ztst ) << 17 ) )
+#define SCE_GS_SET_CLAMP( wms, wmt, minu, maxu, minv, maxv ) \
+    ( (unsigned long)( wms ) | ( (unsigned long)( wmt ) << 2 ) | ( (unsigned long)( minu ) << 4 ) \
+        | ( (unsigned long)( maxu ) << 14 ) | ( (unsigned long)( minv ) << 24 ) | ( (unsigned long)( maxv ) << 34 ) )
 #define SCE_GS_SET_RGBAQ( r, g, b, a, q ) \
     ( (unsigned long)( r ) | ( (unsigned long)( g ) << 8 ) | ( (unsigned long)( b ) << 16 ) \
         | ( (unsigned long)( a ) << 24 ) | ( (unsigned long)( q ) << 32 ) )
@@ -212,19 +216,80 @@ void ccShadowPacket::SetShadowGSReg( ccLayer *layer, short tbp0, short zbp0, sho
 TransFrameBuffer
 ================
 */
-#ifdef NON_MATCHING // 00141c80 TransFrameBuffer__FP7ccLayerssUcUcUiUi
-static void TransFrameBuffer( ccLayer *layer, short tbp0, short tpsm, unsigned char tw, unsigned char th, unsigned int flag, unsigned int mask )
+static void TransFrameBuffer( ccLayer *layer, short tbp0, short tpsm, unsigned char tw, unsigned char th,
+                              unsigned int flag, unsigned int mask )
 {
-    short h;                                 // v1
-    short sbw0;                              // s5
-    short spsm;                              // s4
-    short sbp0;                              // s3
-    int spos[4];                             // sp+192
-    int wpos[4];                             // sp+176
-    tfb_Packet *pk;                          // v0
-    // TODO
+    int wpos[4];
+    int spos[4];
+    short sbp0;
+    short spsm;
+    short sbw0;
+    short h;
+    tfb_Packet *pk;
+
+    pk = (tfb_Packet *)layer->packetCtrl.GetWork( sizeof( tfb_Packet ) + sizeof( tfb_Gif01 ) );
+    if ( pk )
+    {
+        *(unsigned long *)pk = 0x20000011;
+        layer->packetCtrl.AddPacketFront( (_sceDmaTag *)pk, (_sceDmaTag *)pk );
+        pk->nextTag.p[0] = 0;
+        pk->nextTag.p[1] = 0;
+        pk->vif0Tag[0] = 0;
+        pk->vif0Tag[1] = 0;
+        pk->vif0Tag[2] = 0x13000000;
+        pk->vif0Tag[3] = 0x51000010;
+        if ( !flag )
+        {
+            sbp0 = ccSys->fbuffAdrs[( ccSys->page + 1 ) & 1];
+            spsm = ccSys->fbuffType;
+        }
+        else
+        {
+            sbp0 = ccSys->zbuffAdrs;
+            spsm = ccSys->zbuffType;
+        }
+        sbw0 = ccSys->screenW < 64 ? 1 : ccSys->screenW / 64;
+        layer->view->GetScreenClip( spos );
+        layer->view->GetWindowPos( wpos );
+        short w = 1 << tw;
+        h = 1 << th;
+        short tbw0 = w < 64 ? 1 : w / 64;
+        ( (unsigned long *)&pk->gif0.g0Tag )[1] = 0xeeeeeeeeeeeeeeeeUL;
+        ( (unsigned long *)&pk->gif0.g0Tag )[0] =
+            SCE_GIF_SET_TAG( 15, 1, 1, SCE_GS_SET_PRIM( 6, 0, 1, 0, 0, 0, 1, 1, 0 ), 0, 1 );
+        *(unsigned long *)&pk->gif0.g0.frame = SCE_GS_SET_FRAME( tbp0 / 32, tbw0, tpsm, mask );
+        pk->gif0.g0.framea = 0x4d;
+        *(unsigned long *)&pk->gif0.g0.zbuf = SCE_GS_SET_ZBUF( 0, 0, 1 );
+        pk->gif0.g0.zbufa = 0x4f;
+        *(unsigned long *)&pk->gif0.g0.fba = 0;
+        pk->gif0.g0.fbaa = 0x4b;
+        *(unsigned long *)&pk->gif0.g0.xyoffset = 0;
+        pk->gif0.g0.xyoffseta = 0x19;
+        *(unsigned long *)&pk->gif0.g0.tex1 = 0;
+        pk->gif0.g0.tex1a = 0x15;
+        *(unsigned long *)&pk->gif0.g0.clamp = SCE_GS_SET_CLAMP( 1, 1, 0, 0, 0, 0 );
+        pk->gif0.g0.clampa = 9;
+        *(unsigned long *)&pk->gif0.g0.rgbaq = SCE_GS_SET_RGBAQ( 0x80, 0x80, 0x80, 0x80, 0x3f800000 );
+        pk->gif0.g0.rgbaqa = 1;
+        *(unsigned long *)&pk->gif0.g0.test = 0x30000;
+        pk->gif0.g0.testa = 0x48;
+        *(unsigned long *)&pk->gif0.g1[0].texflush = 0;
+        pk->gif0.g1[0].texflusha = 0x3f;
+        *(unsigned long *)&pk->gif0.g1[0].tex0 =
+            SCE_GS_SET_TEX0( sbp0, sbw0, spsm, 9, 9, 1, 0, 0, 0, 0, 0, 0 );
+        pk->gif0.g1[0].tex0a = 7;
+        *(unsigned long *)&pk->gif0.g1[0].scissor = SCE_GS_SET_SCISSOR( 0, w - 1, 0, h - 1 );
+        pk->gif0.g1[0].scissora = 0x41;
+        *(unsigned long *)&pk->gif0.g1[0].uv0 = SCE_GS_SET_UV( wpos[0], wpos[1] );
+        pk->gif0.g1[0].uv0a = 3;
+        *(unsigned long *)&pk->gif0.g1[0].xyz0 = 0;
+        pk->gif0.g1[0].xyz0a = 0xd;
+        *(unsigned long *)&pk->gif0.g1[0].uv1 = SCE_GS_SET_UV( wpos[2], wpos[3] );
+        pk->gif0.g1[0].uv1a = 3;
+        *(unsigned long *)&pk->gif0.g1[0].xyz1 = SCE_GS_SET_XYZ( w << 4, h << 4, 0 );
+        pk->gif0.g1[0].xyz1a = 5;
+    }
 }
-#endif
 
 /*
 ================
