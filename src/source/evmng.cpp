@@ -826,91 +826,145 @@ ccEntryObj *ccEvent::GetEnemy( int code )
 ccEvent::AddTarget
 ================
 */
-#ifdef NON_MATCHING // 001b2dc0 AddTarget__7ccEventFP10ccEvTarget
 int ccEvent::AddTarget( ccEvTarget *e )
 {
-    ccEvTarget *t;                           // v0
-    int i;                                   // a3
-    // ccEvTarget *t;                           // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // a3 (listed again: an inner block's local of the same name)
-    int ret;                                 // v0
-    // TODO
+    int ret = -1;
+
+    for ( int i = 0; i < 16; i++ )
+    {
+        ccEvTarget *t = &target[i];
+        if ( t->type == e->type && t->code == e->code )
+        {
+            return ret;
+        }
+    }
+    for ( int i = 0; i < 16; i++ )
+    {
+        ccEvTarget *t = &target[i];
+        if ( t->type == -1 )
+        {
+            t->type = e->type;
+            t->code = e->code;
+            ret = 0;
+            break;
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccEvent::DelTarget
 ================
 */
-#ifdef NON_MATCHING // 001b2e80 DelTarget__7ccEventFP10ccEvTarget
 void ccEvent::DelTarget( ccEvTarget *e )
 {
-    ccEvTarget *t;                           // v0
-    int i;                                   // a3
-    // TODO
+    for ( int i = 0; i < 16; i++ )
+    {
+        ccEvTarget *t = &target[i];
+        if ( t->type == e->type && t->code == e->code )
+        {
+            t->type = -1;
+            t->code = -1;
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccEvent::AddEntry
 ================
 */
-#ifdef NON_MATCHING // 001b2ef0 AddEntry__7ccEventFP9ccEvEntry
 int ccEvent::AddEntry( ccEvEntry *e )
 {
-    ccEvEntry *ent;                          // v0
-    int i;                                   // a3
-    int ret;                                 // v0
-    // TODO
+    int ret = -1;
+
+    for ( int i = 0; i < 16; i++ )
+    {
+        ccEvEntry *ent = &entry[i];
+        if ( ent->type == -1 )
+        {
+            ent->type = e->type;
+            ent->code = e->code;
+            ent->marker = e->marker;
+            ent->param = e->param;
+            ret = 0;
+            break;
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccEvent::AddEntryMc
 ================
 */
-#ifdef NON_MATCHING // 001b2f70 AddEntryMc__7ccEventFP11ccEvEntryMc
 int ccEvent::AddEntryMc( ccEvEntryMc *e )
 {
-    ccEvEntryMc *ent;                        // v0
-    int i;                                   // a3
-    int ret;                                 // v0
-    // TODO
+    int ret = -1;
+
+    for ( int i = 0; i < 16; i++ )
+    {
+        ccEvEntryMc *ent = &entryMc[i];
+        if ( ent->type == -1 )
+        {
+            ent->type = e->type;
+            ent->code = e->code;
+            ent->marker = e->marker;
+            ent->param = e->param;
+            ret = 0;
+            break;
+        }
+    }
+    return ret;
 }
-#endif
 
 /*
 ================
 ccEvent::AddAreaCode
 ================
 */
-#ifdef NON_MATCHING // 001b2ff0 AddAreaCode__7ccEventFP12ccEvAreaCode
 void ccEvent::AddAreaCode( ccEvAreaCode *e )
 {
-    ccEvAreaCode *ac;                        // v0
-    int i;                                   // a2
-    // ccEvAreaCode *ac;                        // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // a3 (listed again: an inner block's local of the same name)
-    // TODO
+    for ( int i = 0; i < 16; i++ )
+    {
+        ccEvAreaCode *ac = &areaCode[i];
+        if ( ac->code == e->code && ac->except == e->except )
+        {
+            return;
+        }
+    }
+    for ( int i = 0; i < 16; i++ )
+    {
+        ccEvAreaCode *ac = &areaCode[i];
+        if ( ac->code < 0 )
+        {
+            ac->code = e->code;
+            ac->except = e->except;
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccEvent::DelAreaCode
 ================
 */
-#ifdef NON_MATCHING // 001b30a0 DelAreaCode__7ccEventFP12ccEvAreaCode
 void ccEvent::DelAreaCode( ccEvAreaCode *e )
 {
-    ccEvAreaCode *ent;                       // v0
-    int i;                                   // t0
-    // TODO
+    for ( int i = 0; i < 16; i++ )
+    {
+        if ( areaCode[i].code == e->code && areaCode[i].except == e->except )
+        {
+            ccEvAreaCode *ent = &areaCode[i];
+            ent->code = -1;
+            ent->except = -1;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -943,11 +997,34 @@ ccEvent::CheckOperate
 #ifdef NON_MATCHING // 001b32f0 CheckOperate__7ccEventFii
 int ccEvent::CheckOperate( int num, int flag )
 {
-    ccEvTarget *t;                           // v0
-    int i;                                   // a2
-    ccCharBaseParam *b;                      // v0
-    int ret;                                 // v0
-    // TODO
+    int ret = 1;
+
+    if ( num >= 0 )
+    {
+        if ( flag == 0 && operateSet < 0 )
+        {
+            operateSet = num;
+        }
+        if ( operate != 0 && ( operate & ( 1 << num ) ) )
+        {
+            ret = 0;
+        }
+        if ( num == 9 && cmndTarget != 0 )
+        {
+            operateTarget = cmndTarget;
+            ccCharBaseParam *b = operateTarget->GetBaseParam();
+            for ( int i = 0; i < 16; i++ )
+            {
+                ccEvTarget *t = &target[i];
+                if ( ( b->type & ( 1 << t->type ) ) && b->id == t->code )
+                {
+                    ret = 0;
+                    break;
+                }
+            }
+        }
+    }
+    return ret;
 }
 #endif
 
@@ -956,60 +1033,117 @@ int ccEvent::CheckOperate( int num, int flag )
 ccEvent::AddOperate
 ================
 */
-#ifdef NON_MATCHING // 001b33d0 AddOperate__7ccEventFiii
 void ccEvent::AddOperate( int num, int except, int sf )
 {
-    int i;                                   // t1
-    // int i;                                   // v0 (listed again: an inner block's local of the same name)
-    int m1;                                  // a3
-    int m0;                                  // v0
-    // TODO
+    // retail truncates both bounds of the operation range to a signed byte
+    int m0 = (char)( sf ? 19 : 0 );
+    int m1 = (char)( sf ? 29 : 18 );
+
+    if ( except == 0 )
+    {
+        if ( num < 0 )
+        {
+            for ( int i = m0; i < m1; i++ )
+            {
+                operate |= 1 << i;
+            }
+        }
+        else
+        {
+            operate |= 1 << num;
+        }
+    }
+    else
+    {
+        for ( int i = m0; i < m1; i++ )
+        {
+            if ( num != i )
+            {
+                operate |= 1 << i;
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccEvent::DelOperate
 ================
 */
-#ifdef NON_MATCHING // 001b34a0 DelOperate__7ccEventFiii
 void ccEvent::DelOperate( int num, int except, int sf )
 {
-    int i;                                   // t1
-    // int i;                                   // v0 (listed again: an inner block's local of the same name)
-    int m1;                                  // a3
-    int m0;                                  // v0
-    // TODO
+    // retail truncates both bounds of the operation range to a signed byte
+    int m0 = (char)( sf ? 19 : 0 );
+    int m1 = (char)( sf ? 29 : 18 );
+
+    if ( except == 0 )
+    {
+        if ( num < 0 )
+        {
+            for ( int i = m0; i < m1; i++ )
+            {
+                operate &= ~( 1 << i );
+            }
+        }
+        else
+        {
+            operate &= ~( 1 << num );
+        }
+    }
+    else
+    {
+        for ( int i = m0; i < m1; i++ )
+        {
+            if ( num != i )
+            {
+                operate &= ~( 1 << i );
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccEvent::SetEventPos
 ================
 */
-#ifdef NON_MATCHING // 001b3590 SetEventPos__7ccEventFiiifPf
 void ccEvent::SetEventPos( int floor, int block, int posnum, float dirc, float *pos )
 {
-    ccEvPos *ep;                             // v0
-    int i;                                   // t1
-    // TODO
+    for ( int i = 0; i < 16; i++ )
+    {
+        ccEvPos *ep = &evPos[i];
+        if ( ep->posnum < 0 )
+        {
+            ep->floor = floor;
+            ep->block = block;
+            ep->posnum = posnum;
+            ep->dirc = dirc;
+            sceVu0CopyVector( ep->pos, pos );
+            ep->pos[3] = 1.0f;
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccEvent::SetEventPoint
 ================
 */
-#ifdef NON_MATCHING // 001b3620 SetEventPoint__7ccEventFiii
 void ccEvent::SetEventPoint( int floor, int block, int evnum )
 {
-    ccEvPoint *ep;                           // v0
-    int i;                                   // t0
-    // TODO
+    for ( int i = 0; i < 16; i++ )
+    {
+        ccEvPoint *ep = &evPoint[i];
+        if ( ep->evnum < 0 )
+        {
+            ep->floor = floor;
+            ep->block = block;
+            ep->evnum = evnum;
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
