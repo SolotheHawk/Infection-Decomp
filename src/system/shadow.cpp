@@ -8,6 +8,8 @@
 #include "system/system.h"
 #include "system/sysdrawenv.h"
 #include "system/libcc3d.h"
+#include "system/sysmem.h"
+#include "system/sysdebug.h"
 #include "sdk/libvu0.h"
 
 // the SDK's GIF tag and GS register packers (written from the SDK's documented interface: no SDK headers are
@@ -242,39 +244,266 @@ static void SetShadowWork2( Spad00 *s, int nNum, ccChunkIndex * )
 DecodeShadowModel
 ================
 */
-#ifdef NON_MATCHING // 00140920 DecodeShadowModel__FP11ccMmatChunkP12ccChunkIndexP14ccStreamReaderR14ccVertexMinMum
+struct ccShadowNormal
+{
+    float v[4];
+};
+
+#ifdef NON_MATCHING // 00140920 DecodeShadowModel__FP11ccMmatChunkP12ccChunkIndexP14ccStreamReaderR14ccVertexMinMum OPEN: 35 of 609 words, register/schedule: in the side-strip loop unum and sv1 trade registers (retail a3 and t1)
 int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *readBuff, ccVertexMinMum &vmm )
 {
-    sdsVif2 *sv2;                            // t0
-    ccShadowDmaSide *sd;                     // v0
-    sdsVif1 *sv1;                            // v0
-    int unum;                                // a3
-    sdsVif0 *sv0;                            // v0
-    sdpVif2 *v2;                             // t2
-    ccShadowDmaPoly *pd;                     // v0
-    sdpVif1 *v1;                             // v0
-    // int unum;                                // t1 (listed again: an inner block's local of the same name)
-    sdpVif0 *v0;                             // a2
-    float (*nd)[4];                          // a2
-    sdnVif0 *nv0;                            // v0
-    void *dp;                                // v0
-    int j;                                   // t0
-    int cnt;                                 // v0
-    int nid;                                 // s7
-    int id3;                                 // s6
-    int id2;                                 // s2
-    int id1;                                 // s1
-    short z;                                 // a0
-    short y;                                 // s6
-    short x;                                 // s7
-    u_long128 *data;                         // sp+172
-    int size;                                // v0
-    int pNum;                                // v0
-    int i;                                   // s3
-    Spad00 *s;                               // s0
-    int iNum;                                // s3
-    int vNum;                                // s1
-    // TODO
+    int vNum;
+    int iNum;
+    Spad00 *s;
+    sdpVif1 *v1;
+    int i;
+    int size;
+    u_long128 *data;
+    short x;
+    short y;
+    sdsVif0 *sv0;
+    short z;
+    int id1;
+    int id2;
+    int id3;
+    int nid;
+    int cnt;
+    int j;
+    void *dp;
+    sdnVif0 *nv0;
+    float (*nd)[4];
+    sdpVif0 *v0;
+    int pNum;
+
+
+    sdsVif1 *sv1;
+    ccShadowDmaSide *sd;
+    sdsVif2 *sv2;
+
+    mmat->vertexData = 0;
+    mmat->normalData = 0;
+    mmat->colorData = 0;
+    mmat->stData = 0;
+    mmat->offsetTbl = 0;
+    mmat->boneData = 0;
+    mmat->bone2Id = 0;
+    mmat->dmaTagData = 0;
+    vNum = readBuff->ReadS32();
+    iNum = readBuff->ReadS32();
+    if ( !vNum )
+    {
+        return 1;
+    }
+    s = new Spad00;
+    s->error = 0;
+    s->idmax = 0;
+    pNum = iNum / 3;
+    s->iNum = iNum;
+    s->vNum = vNum;
+    s->wNum = 0;
+    s->nNum = 0;
+    size = iNum * 32;
+    data = new u_long128[size / 16];
+    s->pTbl = new ccShadowPolyWork[pNum];
+    s->nTbl = new float[pNum][4];
+    s->vTbl = new ccShadowVertWork[vNum];
+    s->wTbl = new ccShadowWork[vNum * 3];
+    s->inTbl = new int[pNum][4];
+    for ( i = 0; i < s->vNum; i++ )
+    {
+        x = readBuff->ReadS16();
+        s->vTbl[i].vec.x = x;
+        y = readBuff->ReadS16();
+        s->vTbl[i].vec.y = y;
+        z = readBuff->ReadS16();
+        s->vTbl[i].vec.z = z;
+        if ( x < vmm.minx )
+        {
+            vmm.minx = x;
+        }
+        else if ( vmm.maxx < x )
+        {
+            vmm.maxx = x;
+        }
+        if ( y < vmm.miny )
+        {
+            vmm.miny = y;
+        }
+        else if ( vmm.maxy < y )
+        {
+            vmm.maxy = y;
+        }
+        if ( z < vmm.minz )
+        {
+            vmm.minz = z;
+        }
+        else if ( vmm.maxz < z )
+        {
+            vmm.maxz = z;
+        }
+    }
+    readBuff->ReadPadding( 4 );
+    s->nf0 = 0;
+    s->nf1 = 0;
+    s->nf2 = 0;
+    for ( cnt = 0; cnt < pNum; cnt++ )
+    {
+        id1 = readBuff->ReadS32();
+        id2 = readBuff->ReadS32();
+        id3 = readBuff->ReadS32();
+        ccShadowGetVertex( s->iv1, &s->vTbl[id1] );
+        ccShadowGetVertex( s->iv2, &s->vTbl[id2] );
+        ccShadowGetVertex( s->iv3, &s->vTbl[id3] );
+        nid = SetShadowNormal2( s );
+        s->pTbl[cnt].id1 = id1;
+        s->pTbl[cnt].id2 = id2;
+        s->pTbl[cnt].id3 = id3;
+        s->pTbl[cnt].nid = nid;
+        s->id1 = id1;
+        s->id2 = id2;
+        s->id3 = id3;
+        SetShadowWork2( s, nid, index );
+        s->id1 = id2;
+        s->id2 = id3;
+        s->id3 = id1;
+        SetShadowWork2( s, nid, index );
+        s->id1 = id3;
+        s->id2 = id1;
+        s->id3 = id2;
+        SetShadowWork2( s, nid, index );
+    }
+    delete[] s->inTbl;
+    if ( s->nf1 > s->nf0 )
+    {
+        s->error = 1;
+    }
+    if ( s->nNum > 494 )
+    {
+        s->error = 1;
+    }
+    if ( !s->wNum )
+    {
+        s->error = 1;
+    }
+    if ( s->error )
+    {
+        ccPrtChunkName( index );
+        delete[] data;
+        delete[] s->wTbl;
+        delete[] s->vTbl;
+        delete[] s->nTbl;
+        delete[] s->pTbl;
+        mmat->csBoneData = 0;
+        mmat->csBoneSize = 0;
+        delete s;
+        return 1;
+    }
+    delete[] data;
+    size = s->nNum * sizeof( *nd ) + sizeof( sdnVif0 );
+    size += sizeof( sdpVif0 ) + ( pNum + 23 ) / 24 * sizeof( sdpVif1 ) + pNum * sizeof( ccShadowDmaPoly ) +
+            ( pNum + 23 ) / 24 * sizeof( sdpVif2 );
+    size += sizeof( sdsVif0 ) + ( s->wNum + 23 ) / 24 * sizeof( sdsVif1 ) + s->wNum * sizeof( ccShadowDmaSide ) +
+            ( s->wNum + 23 ) / 24 * sizeof( sdsVif2 );
+    dp = ccMalloc( size );
+    mmat->csBoneData = dp;
+    mmat->csBoneSize = size;
+    mmat->dmaTagSize = s->nNum;
+    nv0 = (sdnVif0 *)dp;
+    nv0->vif[0] = 0;
+    nv0->vif[1] = 0;
+    nv0->vif[2] = 0;
+    nv0->vif[3] = s->nNum << 16 | 0x6c000212;
+    nd = (float (*)[4])( nv0 + 1 );
+    for ( cnt = 0; cnt < s->nNum; cnt++ )
+    {
+        *(ccShadowNormal *)nd[cnt] = *(ccShadowNormal *)s->nTbl[cnt];
+    }
+    v0 = (sdpVif0 *)&nd[cnt];
+    v0->vif[0] = 0x10000000;
+    v0->vif[1] = 0x17000000;
+    v0->vif[2] = 0x3000000;
+    v0->vif[3] = 0x20000c2;
+    v0->vif[4] = 0x30000000;
+    v0->vif[5] = 0;
+    v0->vif[6] = 0;
+    v0->vif[7] = 0;
+    v0->vif[8] = 0x3f800000;
+    v0->vif[9] = 0x20000000;
+    v0->vif[10] = 0x404000;
+    v0->vif[11] = 0x1000303;
+    v1 = (sdpVif1 *)( v0 + 1 );
+    for ( i = 0; i < pNum; )
+    {
+        int unum = pNum - i;
+        if ( unum > 24 )
+        {
+            unum = 24;
+        }
+        v1->vif[0] = 0x11000000;
+        v1->vif[1] = 0x6c01c000;
+        *(unsigned long *)&v1->vif[2] = unum | 0x5121c00000008000UL;
+        *(unsigned long *)&v1->vif[4] = 0x555ee;
+        v1->vif[6] = 0;
+        v1->vif[7] = unum * 3 << 16 | 0x7d008001;
+        ccShadowDmaPoly *pd = (ccShadowDmaPoly *)( v1 + 1 );
+        for ( j = 0; j < unum; j++, i++ )
+        {
+            pd->v1 = s->vTbl[s->pTbl[i].id1].vec;
+            pd->v2 = s->vTbl[s->pTbl[i].id2].vec;
+            pd->v3 = s->vTbl[s->pTbl[i].id3].vec;
+            pd->nid = s->pTbl[i].nid + 0x212;
+            pd->d1 = 0;
+            pd->d2 = 0;
+            pd++;
+        }
+        sdpVif2 *v2 = (sdpVif2 *)pd;
+        v2->vif[0] = 0x10000000;
+        v2->vif[1] = 0x14000000 | (int)mc_DrawShadow2 >> 3;
+        v2->vif[2] = 0;
+        v2->vif[3] = 0;
+        v1 = (sdpVif1 *)( v2 + 1 );
+    }
+    sv0 = (sdsVif0 *)v1;
+    sv0->vif[0] = 0x11000000;
+    sv0->vif[1] = 0x1000404;
+    sv0->vif[2] = 0x3000000;
+    sv0->vif[3] = 0x20000c2;
+    sv1 = (sdsVif1 *)( sv0 + 1 );
+    for ( i = 0; i < s->wNum; )
+    {
+        int unum = s->wNum - i;
+        if ( unum > 24 )
+        {
+            unum = 24;
+        }
+        sv1->vif[0] = 0x11000000;
+        sv1->vif[1] = 0x6c01c000;
+        *(unsigned long *)&sv1->vif[2] = unum | 0x6122400000008000UL;
+        *(unsigned long *)&sv1->vif[4] = 0x5555ee;
+        sv1->vif[6] = 0;
+        sv1->vif[7] = unum << 17 | 0x6d008001;
+        sd = (ccShadowDmaSide *)( sv1 + 1 );
+        for ( j = 0; j < unum; j++, i++ )
+        {
+            sd->v1 = s->vTbl[s->wTbl[i].id1].vec;
+            sd->v2 = s->vTbl[s->wTbl[i].id2].vec;
+            sd->idn1 = s->wTbl[i].idn1 + 0x212;
+            sd->idn2 = s->wTbl[i].idn2 + 0x212;
+            sd++;
+        }
+        sv2 = (sdsVif2 *)sd;
+        sv2->vif[0] = 0x10000000;
+        sv2->vif[1] = 0x14000000 | (int)mc_DrawShadow3 >> 3;
+        sv2->vif[2] = 0;
+        sv2->vif[3] = 0;
+        sv1 = (sdsVif1 *)( sv2 + 1 );
+    }
+    delete[] s->wTbl;
+    delete[] s->vTbl;
+    delete[] s->nTbl;
+    delete[] s->pTbl;
+    delete s;
+    return 0;
 }
 #endif
 
