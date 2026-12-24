@@ -36,6 +36,17 @@ public:
     ccCoord *coord;                              // 0x40
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
 
+// sceVu0DivVector (libvu0), which sdk/libvu0.h does not declare
+extern "C" void sceVu0DivVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1, float q );
+
+// converts a 12-bit fixed-point vector to floats on VU0 (invented name: the engine's own macro isn't recorded).
+// Retail has `lqc2 $vf4; vitof12.xyzw $vf5, $vf4; sqc2 $vf5` once, in SetShadowNormal2; MWCC has no C spelling
+// of VU0's integer conversions
+// RULE-EXCEPTION: R18, an original asm helper: its instructions are VU0 load, conversion and store (AGENTS.md,
+// R18 ruling)
+#define ccVu0ITOF12Vector( dst, src ) \
+    asm __volatile__( "lqc2 $vf4, 0(%1) \n vitof12.xyzw $vf5, $vf4 \n sqc2 $vf5, 0(%0)" : : "r"( dst ), "r"( src ) )
+
 struct ccShadowPacketList
 {   // size 0x10
     ccShadowPacketList *next;                    // 0x00

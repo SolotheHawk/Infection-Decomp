@@ -6,6 +6,7 @@
 #include "system/sysview.h"
 #include "system/sysdl.h"
 #include "system/system.h"
+#include "sdk/libvu0.h"
 
 // the SDK's GIF tag and GS register packers (written from the SDK's documented interface: no SDK headers are
 // available)
@@ -77,14 +78,63 @@ static void FillTexBuffer( ccLayer *layer, short tbp0, short tpsm, unsigned char
 SetShadowNormal2
 ================
 */
-#ifdef NON_MATCHING // 001400e0 SetShadowNormal2__FP6Spad00
+static inline void ccShadowCross( int *d, const int *a, const int *b )
+{
+    long x = (long)a[1] * b[2] - (long)a[2] * b[1];
+    long y = (long)a[2] * b[0] - (long)a[0] * b[2];
+    long z = (long)a[0] * b[1] - (long)a[1] * b[0];
+
+    d[0] = x;
+    d[1] = y;
+    d[2] = z;
+}
+
+// invented name: copies an integer vector
+static inline void ccShadowCopyIVector( int *d, const int *s )
+{
+    d[0] = s[0];
+    d[1] = s[1];
+    d[2] = s[2];
+    d[3] = s[3];
+}
+
 static int SetShadowNormal2( Spad00 *s )
 {
-    float f;                                 // sp+48
-    int i;                                   // s1
-    // TODO
+    float f;
+    int i;
+
+    s->iv2[0] = s->iv2[0] - s->iv1[0];
+    s->iv2[1] = s->iv2[1] - s->iv1[1];
+    s->iv2[2] = s->iv2[2] - s->iv1[2];
+    s->iv2[3] = s->iv2[3] - s->iv1[3];
+    s->iv3[0] = s->iv3[0] - s->iv1[0];
+    s->iv3[1] = s->iv3[1] - s->iv1[1];
+    s->iv3[2] = s->iv3[2] - s->iv1[2];
+    s->iv3[3] = s->iv3[3] - s->iv1[3];
+    s->in[0] = s->iv2[0] - s->iv3[0];
+    s->in[1] = s->iv2[1] - s->iv3[1];
+    s->in[2] = s->iv2[2] - s->iv3[2];
+    s->in[3] = s->iv2[3] - s->iv3[3];
+    ccShadowCross( s->in, s->in, s->iv3 );
+    s->in[3] = 1;
+    sceVu0ITOF0Vector( s->v1, s->in );
+    sceVu0Normalize( s->v1, s->v1 );
+    for ( i = 0; i < s->nNum; i++ )
+    {
+        sceVu0ITOF0Vector( s->v2, s->inTbl[i] );
+        sceVu0Normalize( s->v2, s->v2 );
+        f = sceVu0InnerProduct( s->v1, s->v2 );
+        if ( f > 0.99609375f )
+        {
+            return i;
+        }
+    }
+    ccShadowCopyIVector( s->inTbl[s->nNum], s->in );
+    ccVu0ITOF12Vector( s->n, s->in );
+    sceVu0DivVector( s->nTbl[s->nNum], s->n, 4096.0f );
+    s->nTbl[s->nNum][3] = 0;
+    return s->nNum++;
 }
-#endif
 
 /*
 ================
