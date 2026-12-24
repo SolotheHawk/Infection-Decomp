@@ -79,6 +79,8 @@ public:
     ccEvPos *GetEvPos( int n ) { return &evPos[n]; }
     void DelEntry( int n ) { entry[n].type = -1; }
     void DelEntryMc( int n ) { entryMc[n].type = -1; }
+    // invented name: retail loads the manager before the count (ccRegisterEventMng)
+    void AddRegistNpcNum( int n ) { registNpcNum += n; }
     // invented names: retail loads the manager once for each group of stores (ccThEvent)
     void ResetOperateSet()
     {

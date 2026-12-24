@@ -46,6 +46,10 @@ ccSprite *menuWin;
 
 static void eventSub( int grp );
 static void ccEntryRandomNpc();
+static void ccRegisterRegularGimmick();
+static void ccRegisterRegularNpc();
+static void ccRegisterDifficultyEnemy();
+static void ccRegisterRandomNpc( int entNum );
 
 static char *markerEvTbl[33] =
 {
@@ -2711,24 +2715,107 @@ static void ccEntryRandomNpc()
 ccRegisterEventMng
 ================
 */
-#ifdef NON_MATCHING // 001b6d70 ccRegisterEventMng__Fi
 void ccRegisterEventMng( int flag )
 {
-    int lid;                                 // v0
-    ccEvEntryMc *ent;                        // v0
-    int i;                                   // s0
-    // int lid;                                 // v0 (listed again: an inner block's local of the same name)
-    int sn;                                  // v0
-    int t;                                   // v1
-    // ccEvEntry *ent;                          // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // s0 (listed again: an inner block's local of the same name)
-    // int t;                                   // v0 (listed again: an inner block's local of the same name)
-    // ccEvEntry *ent;                          // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // a1 (listed again: an inner block's local of the same name)
-    int de;                                  // a0
-    // TODO
+    ccInitRegisterAll();
+    if ( flag )
+    {
+        ccRegisterRegularGimmick();
+    }
+    else
+    {
+        switch ( game->field )
+        {
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+            break;
+        default:
+        {
+            int de = 0;
+            for ( int i = 0; i < 16; i++ )
+            {
+                ccEvEntry *ent = eventMng->GetEntry( i );
+                if ( ent->type != -1 )
+                {
+                    int t = ent->type;
+                    // the original tests the type itself here, not its bit
+                    if ( t & 0x40 )
+                    {
+                        de = 1;
+                        break;
+                    }
+                }
+            }
+            if ( !de )
+            {
+                ccRegisterDifficultyEnemy();
+            }
+            break;
+        }
+        }
+        ccRegisterRegularGimmick();
+        ccRegisterRegularNpc();
+        for ( int i = 0; i < 16; i++ )
+        {
+            ccEvEntry *ent = eventMng->GetEntry( i );
+            if ( ent->type != -1 )
+            {
+                int t = 1 << ent->type;
+                if ( t & 7 )
+                {
+                    int sn = ccSpcManager.EntrySpc( ent->code );
+                    if ( sn >= 0 )
+                    {
+                        ccSpcManager.registry[sn].bootParam = ent->param;
+                    }
+                }
+                else if ( t & 0x60 )
+                {
+                    ccRegisterEnemyOne( ent->code );
+                }
+                else if ( t & 0x80 )
+                {
+                    ccSetFileListBoss( ent->code );
+                }
+                else if ( t & 0x18 )
+                {
+                    int lid = ent->code;
+                    ccRegisterNpc( lid );
+                    eventMng->registNpcNum++;
+                }
+            }
+        }
+        for ( int i = 0; i < 16; i++ )
+        {
+            ccEvEntryMc *ent = eventMng->GetEntryMc( i );
+            if ( ent->type != -1 )
+            {
+                if ( ent->type == 0 )
+                {
+                    ccRegisterEnemyOne( ent->code );
+                }
+                else if ( ent->type == 1 )
+                {
+                    int lid = ent->code;
+                    ccRegisterGimmick( lid );
+                }
+            }
+        }
+        eventMng->AddRegistNpcNum( ccSpcManager.registryNum );
+        ccRegisterRandomNpc( eventMng->registNpcNum );
+    }
 }
-#endif
 
 /*
 ================
