@@ -3215,15 +3215,6 @@ static inline void ccSetObjHitMatrix( ccObj *obj )
     }
 }
 
-// invented name: sets the blend type of an object's model, if it has one
-static inline void ccSetObjBlendType( ccObj *obj, int type )
-{
-    if ( obj->model )
-    {
-        obj->model->SetBlendType( type );
-    }
-}
-
 // invented name: frees an animation's list of controller work areas
 static inline void ccFreeWorkList( ccAnmCtrlWork *now )
 {

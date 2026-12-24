@@ -38,6 +38,8 @@ struct ccBattleEffect;
 struct ccAttribute;
 struct ccTolerance;
 
+void ccHitMarkDisp( ccChar *v, ccChar *p );
+
 class ccChar
 {   // size 0xe0
 public:
@@ -72,6 +74,9 @@ public:
     // invented names: inline accessors (the party AI's functions load through
     // them: ReadSysMsg, CureOtherSPC, ResurrectSPC)
     short GetMaxHP() { return maxHP; }
+    short GetMaxSP() { return maxSP; }
+    // invented name: a parameter of the blow or spell it takes (ccEnemy::affectEnemy)
+    short GetAffectParam( int n ) { return affectParam[n]; }
     char *GetName() { return base->name; }
     short GetID() { return base->id; }
     short GetLevel() { return base->level; }
@@ -81,6 +86,9 @@ public:
     // invented name: stores the skill points left (ccSkill's systems store the clamped cost
     // through it)
     void SetSP( int sp ) { SP = sp; }
+    // invented name: the hit mark for a blow from ch (retail loads ch before this: the bosses, ccEnemy and
+    // the player)
+    void DispHitMark( ccChar *ch ) { ccHitMarkDisp( this, ch ); }
     // invented name: the condition it shows (setConditionEffect loads it
     // before the constructor's other arguments)
     int GetConditionNum() { return conditionNum; }
@@ -173,7 +181,6 @@ void ccAddParamElement( ccCharParamElement *d, ccCharParamElement *s, int limMax
 ccSkillParam *ccGetSkillParam( int i );
 ccBossParamData *ccGetBossParam( int i );
 ccEquipmentParam *ccGetEquipParam( int i );
-void ccHitMarkDisp( ccChar *v, ccChar *p );
 void ccClearSpcCondition();
 void ccSetBeffToCondition( ccCondition *d, ccBattleEffect *s );
 void ccAddAttribute( ccAttribute *d, ccAttribute *s, int limMax, int limMin );

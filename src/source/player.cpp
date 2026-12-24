@@ -1375,16 +1375,14 @@ void ccPlayer::SetTargetDist()
 Influence
 ================
 */
-#ifdef NON_MATCHING // 0059ac50 Influence__FP6ccChar OPEN: 179 of 443 words, register/schedule: hp/sp take an extension on the maxHP/maxSP stores retail omits, affectPerson loads after p at both ccHitMarkDisp calls, slti v1 for at, maxHP/maxSP read after hp/sp in case 13
 static void Influence( ccChar *p )
 {
-    short hp;                                // v0
-    short sp;                                // v0
-    ccCondition *cd;                         // v0
-    short p0;                                // v0
-    float pos[4];                            // sp+112
-    ccPlayer *pw;                            // v0
-
+    short hp;
+    short sp;
+    ccCondition *cd;
+    short p0;
+    float pos[4];
+    ccPlayer *pw;
     pw = (ccPlayer *)p;
     hp = pw->HP;
     sp = pw->SP;
@@ -1400,7 +1398,7 @@ static void Influence( ccChar *p )
         {
             break;
         }
-        ccHitMarkDisp( pw, pw->affectPerson );
+        pw->DispHitMark( pw->affectPerson );
         pw->DamageActuate( p0 );
         if ( pw->partyFlag != 0 && pw->actNum != 14 && ccMenu )
         {
@@ -1421,7 +1419,7 @@ static void Influence( ccChar *p )
             {
                 ccSkillRequest( pw, 0, 0 );
             }
-            if ( hp > 0 || ( hp == 0 && pw->base->exp >= 1000 ) )
+            if ( hp > 0 || ( hp == 0 && pw->base->exp > 999 ) )
             {
             survive:
                 if ( pw->actNum < 7 && pw->affectType == 1 )
@@ -1460,7 +1458,7 @@ static void Influence( ccChar *p )
         {
             break;
         }
-        ccHitMarkDisp( pw, pw->affectPerson );
+        pw->DispHitMark( pw->affectPerson );
         if ( pw->condition.dead == 0 )
         {
             sp -= p0;
@@ -1482,9 +1480,9 @@ static void Influence( ccChar *p )
             break;
         }
         hp += p0;
-        if ( hp > pw->maxHP )
+        if ( hp > pw->GetMaxHP() )
         {
-            hp = pw->maxHP;
+            hp = pw->GetMaxHP();
         }
         break;
     case 8:
@@ -1499,9 +1497,9 @@ static void Influence( ccChar *p )
             break;
         }
         sp += p0;
-        if ( sp > pw->maxSP )
+        if ( sp > pw->GetMaxSP() )
         {
-            sp = pw->maxSP;
+            sp = pw->GetMaxSP();
         }
         break;
     case 20:
@@ -1532,13 +1530,13 @@ static void Influence( ccChar *p )
         cd->speed = 900;
         cd->speedValue = 0.5f;
         cd->curse = 5400;
-        if ( hp > pw->maxHP / 2 )
+        if ( hp > pw->GetMaxHP() / 2 )
         {
-            hp = pw->maxHP / 2;
+            hp = pw->GetMaxHP() / 2;
         }
-        if ( sp > pw->maxSP / 2 )
+        if ( sp > pw->GetMaxSP() / 2 )
         {
-            sp = pw->maxSP / 2;
+            sp = pw->GetMaxSP() / 2;
         }
         break;
     case 0:
@@ -1561,7 +1559,6 @@ static void Influence( ccChar *p )
         pw->SP = sp;
     }
 }
-#endif
 
 /*
 ================

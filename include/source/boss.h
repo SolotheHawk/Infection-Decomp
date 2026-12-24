@@ -186,9 +186,6 @@ public:
     void InitStageEffect();
     void InitBossEffect( int  );
     void InitCenterPos();
-    // invented name: the hit mark for a blow from ch (retail loads ch before
-    // this)
-    void _DispHitMark( ccChar *ch ) { ccHitMarkDisp( this, ch ); }
     // invented name: flies the number of a blow's damage up from the boss
     void _DispDamage( int num )
     {

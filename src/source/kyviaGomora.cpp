@@ -494,7 +494,7 @@ void kyviaGomora::Affect()
             _DispDamage( p0 );
             if ( p0 >= 0 )
             {
-                _DispHitMark( affectPerson );
+                DispHitMark( affectPerson );
                 if ( cheatHP )
                 {
                     hp -= p0 / 10;

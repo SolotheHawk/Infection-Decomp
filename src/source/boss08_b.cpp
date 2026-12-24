@@ -364,7 +364,7 @@ void ccBoss08_b::Affect()
             }
             else if ( p0 >= 0 )
             {
-                _DispHitMark( affectPerson );
+                DispHitMark( affectPerson );
                 hp -= p0;
                 if ( hp > 0 )
                 {

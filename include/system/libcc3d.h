@@ -483,6 +483,15 @@ struct ccAnmCtrl
     unsigned short ccstag;                       // 0x00
 };
 
+// invented name: sets the blend type of an object's model, if it has one
+static inline void ccSetObjBlendType( ccObj *obj, int type )
+{
+    if ( obj->model )
+    {
+        obj->model->SetBlendType( type );
+    }
+}
+
 class ccDistantLight : public ccLight
 {   // size 0xe0
 public:

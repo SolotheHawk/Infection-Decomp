@@ -544,7 +544,6 @@ void ccEnemy::routineEnemy()
 ccEnemy::affectEnemy
 ================
 */
-#ifdef NON_MATCHING // 00433a70 affectEnemy__7ccEnemyFv OPEN: 114 of 263 words, register/schedule: msp sign-extends; with a ccChar GetMaxSP() accessor in common.h and GetHP/GetMaxHP/GetSP it is 15 of 260, only mhp and afp swapped
 unsigned char ccEnemy::affectEnemy()
 {
     short nhp;
@@ -560,11 +559,11 @@ unsigned char ccEnemy::affectEnemy()
     ccBattleAbility *tbt;
     ccBattleAbility *tbtElm;
 
-    nhp = HP;
-    mhp = maxHP;
-    nsp = SP;
-    msp = maxSP;
-    afp = affectParam[0];
+    nhp = GetHP();
+    mhp = GetMaxHP();
+    nsp = GetSP();
+    msp = GetMaxSP();
+    afp = GetAffectParam( 0 );
     switch ( affectType )
     {
     case 13:
@@ -668,7 +667,6 @@ unsigned char ccEnemy::affectEnemy()
     }
     return 0;
 }
-#endif
 
 /*
 ================

@@ -2216,7 +2216,7 @@ void ccBoss08KillerEye::Affect()
                 _DispDamage( p0 );
                 if ( p0 >= 0 )
                 {
-                    _DispHitMark( affectPerson );
+                    DispHitMark( affectPerson );
                     if ( cheatHP )
                     {
                         hp -= (short)( p0 / 10 );

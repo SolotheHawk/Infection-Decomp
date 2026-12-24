@@ -2785,7 +2785,7 @@ void ccBoss05Brother::Affect()
         if ( !checkPartyAnnihilation() && !compulsionGameOver )
         {
             _DispDamage( affectParam[0] );
-            _DispHitMark( affectPerson );
+            DispHitMark( affectPerson );
         }
         break;
     case 5:

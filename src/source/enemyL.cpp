@@ -593,15 +593,6 @@ static ccEnemyBrInfo elBrInfo[] =
     ( (unsigned long)( a ) | ( (unsigned long)( b ) << 2 ) | ( (unsigned long)( c ) << 4 ) \
         | ( (unsigned long)( d ) << 6 ) | ( (unsigned long)( fix ) << 32 ) )
 
-// invented name: sets the blend type of an object's model, if it has one
-static inline void ccSetObjBlendType( ccObj *obj, int type )
-{
-    if ( obj->model )
-    {
-        obj->model->SetBlendType( type );
-    }
-}
-
 // the skills an elg of types 1 to 3 draws from
 static int elgSkillTbl[3][8] =
 {
@@ -1508,20 +1499,20 @@ void ccEnemyL::animTexture()
     switch ( actNum )
     {
     case 6:
-            lmod = bobj1->model;
-            lmat = lmod->mmat;
-            lvnum = lmat->vertexNum;
-            stData = lmat->stData;
-            for ( i = 0; i < lvnum; i++ )
-            {
-                ls = stData[i].s;
+        lmod = bobj1->model;
+        lmat = lmod->mmat;
+        lvnum = lmat->vertexNum;
+        stData = lmat->stData;
+        for ( i = 0; i < lvnum; i++ )
+        {
+            ls = stData[i].s;
             lf = 1.3f * ls;
-                if ( lf > 255.0f )
-                {
-                    lf -= 128.0f;
-                }
-                stData[i].s = lf;
+            if ( lf > 255.0f )
+            {
+                lf -= 128.0f;
             }
+            stData[i].s = lf;
+        }
         break;
     }
 }

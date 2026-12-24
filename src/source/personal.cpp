@@ -111,17 +111,6 @@ static inline short ccGetSkillID( ccChar *ch )
 
 /*
 ================
-ccGetMaxSP
-================
-*/
-// invented name: the character's most skill points
-static inline short ccGetMaxSP( ccChar *ch )
-{
-    return ch->maxSP;
-}
-
-/*
-================
 GetEnemySkillType
 ================
 */
@@ -9328,13 +9317,13 @@ int ccAI::SelectAttackSkill( ccChar *tp )
     {
         goto end;
     }
-    if ( sp->mSP < param->savingSP * ccGetMaxSP( bodyPtr ) / 100 )
+    if ( sp->mSP < param->savingSP * bodyPtr->GetMaxSP() / 100 )
     {
-        if ( sp->mSP < param->savingSP * ccGetMaxSP( bodyPtr ) / 400 )
+        if ( sp->mSP < param->savingSP * bodyPtr->GetMaxSP() / 400 )
         {
             goto items;
         }
-        sp->limSP = param->savingSP * ccGetMaxSP( bodyPtr ) / 400;
+        sp->limSP = param->savingSP * bodyPtr->GetMaxSP() / 400;
     }
     else
     {

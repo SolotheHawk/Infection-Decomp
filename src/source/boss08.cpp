@@ -420,7 +420,7 @@ void ccBoss08::Affect()
             if ( !checkPartyAnnihilation() && !compulsionGameOver )
             {
                 _DispDamage( p0 );
-                _DispHitMark( affectPerson );
+                DispHitMark( affectPerson );
                 hp -= p0;
                 if ( hp <= 0 )
                 {
@@ -1494,7 +1494,7 @@ void ccBoss08Seed::Affect()
             _DispDamage( p0 );
             if ( p0 >= 0 )
             {
-                _DispHitMark( affectPerson );
+                DispHitMark( affectPerson );
                 if ( cheatHP )
                 {
                     hp -= (short)( p0 / 10 );
