@@ -2105,10 +2105,6 @@ void BOOK::Disp02()
     {
         SetSpriteColor( msg[2], 18 );
     }
-    else
-    {
-        SetSpriteColor( msg[2], 7 );
-    }
     msg[2]->Disp( s1, -1, 1.0f, 1.0f );
     msg[2]->SetKt( 0 );
     if ( helpDisp && sel == 0 )
