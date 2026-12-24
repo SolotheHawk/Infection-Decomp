@@ -770,7 +770,7 @@ int BOOK::CheckBookLimit( int idx, int val )
 BOOK::BOOK
 ================
 */
-#ifdef NON_MATCHING // 0040c7b0 __ct__4BOOKFi
+#ifdef NON_MATCHING // 0040c7b0 __ct__4BOOKFi OPEN: 34 of 241 words, register/schedule: the enemy loop swaps two saved registers and the message loop base sits in another register; SetViewFrameDesktop with uninit 3,5,8 changes the size
 BOOK::BOOK( int t )
 {
     int i;
@@ -1506,7 +1506,7 @@ void BOOK::GetBookItem( BOOKITEM *itemtbl, int value, int type, int sel )
 BOOK::Disp01
 ================
 */
-#ifdef NON_MATCHING // 00410410 Disp01__4BOOKFv
+#ifdef NON_MATCHING // 00410410 Disp01__4BOOKFv OPEN: 72 of 647 words, register/schedule: retail takes the title y after the strlen call and type*12 from before it, ours takes y first
 void BOOK::Disp01()
 {
     char s0[128];
@@ -2571,7 +2571,7 @@ static inline int ccGetEnemyTotal( ENEMYINFO *e )
 BOOK::Disp02
 ================
 */
-#ifdef NON_MATCHING // 00413590 Disp02__4BOOKFv
+#ifdef NON_MATCHING // 00413590 Disp02__4BOOKFv OPEN: 113 of 813 words, register/schedule: retail takes the title y after the strlen call and type*12 from before it, ours takes y first; this and num sit in each other's saved registers
 void BOOK::Disp02()
 {
     char s0[128];
@@ -2772,7 +2772,7 @@ void BOOK::Disp02()
 BOOK::Disp03
 ================
 */
-#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv
+#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv OPEN: 939 of 1359 words, size: retail moves the trade-count x through a second register, keeps num in a saved register for itoa_ns and has one nop more at the friend-total loop end; also the title y as in Disp01
 void BOOK::Disp03()
 {
     char s0[128];
@@ -3027,7 +3027,7 @@ void BOOK::Disp03()
 BOOK::Disp04
 ================
 */
-#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv
+#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 691 of 1656 words, size: retail compares SP with 10000 and does nothing with the result (this compiler drops an empty if), has one nop more in the item loop and loads saveData before scaling the index; also the title y as in Disp01
 void BOOK::Disp04()
 {
     WORDPARAM *wordparam;
@@ -3314,7 +3314,7 @@ void BOOK::Disp04()
 BOOK::Disp05
 ================
 */
-#ifdef NON_MATCHING // 00417170 Disp05__4BOOKFv
+#ifdef NON_MATCHING // 00417170 Disp05__4BOOKFv OPEN: 87 of 770 words, register/schedule: retail takes the title y after the strlen call and type*12 from before it, ours takes y first; num is recorded and nothing uses it here
 void BOOK::Disp05()
 {
     char s0[128];
@@ -3474,7 +3474,7 @@ void BOOK::Disp05()
 BOOK::Disp06
 ================
 */
-#ifdef NON_MATCHING // 00417d80 Disp06__4BOOKFv
+#ifdef NON_MATCHING // 00417d80 Disp06__4BOOKFv OPEN: 115 of 823 words, register/schedule: retail takes the title y after the strlen call and type*12 from before it, ours takes y first; this and num sit in each other's saved registers (a short num gives 24 words, but the debug info says int)
 void BOOK::Disp06()
 {
     char s0[128];
@@ -3678,7 +3678,7 @@ void BOOK::Disp06()
 BOOK::Disp07
 ================
 */
-#ifdef NON_MATCHING // 00418a60 Disp07__4BOOKFv
+#ifdef NON_MATCHING // 00418a60 Disp07__4BOOKFv OPEN: 117 of 821 words, register/schedule: retail takes the title y after the strlen call and type*12 from before it, ours takes y first; this and num sit in each other's saved registers
 void BOOK::Disp07()
 {
     char s0[128];
@@ -3877,7 +3877,7 @@ void BOOK::Disp07()
 BOOK::Disp08
 ================
 */
-#ifdef NON_MATCHING // 00419740 Disp08__4BOOKFv
+#ifdef NON_MATCHING // 00419740 Disp08__4BOOKFv OPEN: 43 of 1108 words, register/schedule: the inu total loop swaps i and saveData, and retail loads saveData before subtracting the first food item number; also the title y as in Disp01
 void BOOK::Disp08()
 {
     char s0[128];
