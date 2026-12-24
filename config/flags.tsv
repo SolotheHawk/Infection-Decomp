@@ -101,7 +101,7 @@ source/fellow16.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
 source/fellow17.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
 source/field.cpp	-O2,p -inline auto	probe (CheckArea, CheckMount: the loop-exit nop needs -O2,p; Flat: SetHeight is inlined into it, which only -inline auto does)
 source/fieldmesh.cpp	-O2,p	-O2,p: draw is 3 words off (11 at -O2) and SetMESH2 closer; the 4 matched functions hold at both; -O3 and up lose all four
-source/filelib.cpp	-O2	delay 0/14
+source/filelib.cpp	-O2,p	9 functions match with ,p (-O2 matches 4)
 source/fobject.cpp	-O2,p	delay 0/13
 source/fractal.cpp	-O2,p -inline auto,level=8	__dt__8FIREFLY2Fv inlines itself eight levels deep; -O2,p matches the loop bodies -O2 misses
 source/gamectrl.cpp	-O2,p -inline auto	probe: ,p for the loop-exit nops; -inline auto: ccCtrlFlyFont expands ccCalcTagPos, which also exists out of line
