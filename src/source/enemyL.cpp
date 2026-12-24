@@ -588,6 +588,20 @@ static ccEnemyBrInfo elBrInfo[] =
     { 0, 204, 0, 0, "OBJ_t0 head", "EFF_plane01", "" },
 };
 
+// the SDK's GS ALPHA register value (libgraph)
+#define SCE_GS_SET_ALPHA( a, b, c, d, fix ) \
+    ( (unsigned long)( a ) | ( (unsigned long)( b ) << 2 ) | ( (unsigned long)( c ) << 4 ) \
+        | ( (unsigned long)( d ) << 6 ) | ( (unsigned long)( fix ) << 32 ) )
+
+// invented name: sets the blend type of an object's model, if it has one
+static inline void ccSetObjBlendType( ccObj *obj, int type )
+{
+    if ( obj->model )
+    {
+        obj->model->SetBlendType( type );
+    }
+}
+
 // the skills an elg of types 1 to 3 draws from
 static int elgSkillTbl[3][8] =
 {
@@ -1287,17 +1301,160 @@ void ccEnemyL::animScale()
 ccEnemyL::animColor
 ================
 */
-#ifdef NON_MATCHING // 0044caf0 animColor__8ccEnemyLFv
 void ccEnemyL::animColor()
 {
-    int lfix;                                // v0
-    unsigned long *llp;                      // s0
-    unsigned int *lip;                       // v1
-    float lf;                                // sp+64
-    ccModel *lmod;                           // v0
-    // TODO
+    int lfix;
+    unsigned long *llp;
+    unsigned int *lip;
+    float lf;             // recorded in the debug info (sp+64); nothing in the bytes reads it
+    ccModel *lmod;
+
+    lmod = bobj0->model;
+    lip = (unsigned int *)&lmod->dupFlag;
+    llp = (unsigned long *)( lip + 1 );
+    switch ( actNum )
+    {
+    default:
+        if ( lmod )
+        {
+            lmod->SetBlendType( 3 );
+        }
+        ccSetObjBlendType( bobj1, 3 );
+        break;
+    case 8:
+    case 9:
+        ccSetObjBlendType( bobj0, 1 );
+        ccSetObjBlendType( bobj1, 1 );
+        break;
+    case 6:
+        if ( !actCnt )
+        {
+            attackType = ccRand() & 3;
+        }
+        switch ( attackType )
+        {
+        case 0:
+            ccSetObjBlendType( bobj1, 1 );
+            break;
+        case 1:
+            ccSetObjBlendType( bobj1, 3 );
+            break;
+        case 2:
+            ccSetObjBlendType( bobj1, 2 );
+            break;
+        case 3:
+            *llp = SCE_GS_SET_ALPHA( 1, 0, 2, 1, 64 );
+            break;
+        }
+        break;
+    case 7:
+        if ( !actCnt )
+        {
+            damageDeg = 0;
+            damageNum = 0;
+            damageCnt = 0;
+        }
+        else
+        {
+            damageDeg += 1092;
+            damageCnt++;
+            switch ( damageNum )
+            {
+            case 0:
+                if ( damageDeg > 0x3fff )
+                {
+                    damageNum++;
+                    damageCnt = 0;
+                }
+                break;
+            case 1:
+                if ( damageDeg > 0x7fff )
+                {
+                    damageNum++;
+                    damageCnt = 0;
+                }
+                break;
+            case 2:
+                if ( damageDeg > 0xbfff )
+                {
+                    damageNum++;
+                    damageCnt = 0;
+                }
+                break;
+            case 3:
+                break;
+            }
+        }
+        switch ( damageNum )
+        {
+        case 0:
+            if ( !damageCnt )
+            {
+                damageBlink = ccRand() % 3 + 6;
+            }
+            if ( damageCnt % damageBlink < damageBlink / 2 )
+            {
+                lfix = 96.0f + 32.0f * sinf( DEG2RAD( damageDeg ) );
+                *llp = SCE_GS_SET_ALPHA( 1, 2, 2, 1, lfix );
+            }
+            else
+            {
+                lfix = 128.0f * ( 1.0f + cosf( DEG2RAD( damageDeg ) ) );
+                *llp = SCE_GS_SET_ALPHA( 1, 0, 2, 1, lfix );
+            }
+            break;
+        case 1:
+            if ( !damageCnt )
+            {
+                damageBlink = ccRand() % 3 + 6;
+            }
+            if ( damageCnt % damageBlink < damageBlink / 2 )
+            {
+                lfix = 64.0f + 64.0f * cosf( DEG2RAD( damageDeg ) );
+                *llp = SCE_GS_SET_ALPHA( 1, 2, 2, 1, lfix );
+            }
+            else
+            {
+                lfix = 128.0f * ( 1.0f + cosf( DEG2RAD( damageDeg ) ) );
+                *llp = SCE_GS_SET_ALPHA( 1, 0, 2, 1, lfix );
+            }
+            break;
+        case 2:
+            if ( !damageCnt )
+            {
+                damageBlink = ccRand() % 3 + 6;
+            }
+            if ( damageCnt % damageBlink < damageBlink / 2 )
+            {
+                lfix = 48.0f + 16.0f * sinf( DEG2RAD( damageDeg ) );
+                *llp = SCE_GS_SET_ALPHA( 0, 2, 2, 1, lfix );
+            }
+            else
+            {
+                lfix = 96.0f + 48.0f * sinf( DEG2RAD( damageDeg ) );
+                *llp = SCE_GS_SET_ALPHA( 1, 0, 2, 1, lfix );
+            }
+            break;
+        case 3:
+            if ( !damageCnt )
+            {
+                damageBlink = ccRand() % 3 + 6;
+            }
+            if ( damageCnt % damageBlink < damageBlink / 2 )
+            {
+                lfix = 96.0f + 64.0f * sinf( DEG2RAD( damageDeg ) );
+                *llp = SCE_GS_SET_ALPHA( 0, 2, 2, 1, lfix );
+            }
+            else
+            {
+                lfix = 96.0f + 48.0f * sinf( DEG2RAD( damageDeg ) );
+                *llp = SCE_GS_SET_ALPHA( 1, 0, 2, 1, lfix );
+            }
+            break;
+        }
+        break;
+    }
 }
-#endif
 
 /*
 ================
