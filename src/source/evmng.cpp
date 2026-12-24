@@ -28,6 +28,9 @@
 #include "source/strdemo.h"
 #include "source/stream.h"
 #include "source/calc.h"
+#include "source/rtownnpc.h"
+#include "source/pgbreed.h"
+#include "source/merchan.h"
 #include "source/player.h"
 
 int gtHackFlag;
@@ -2210,14 +2213,23 @@ void ccEntryEventMng()
 ccEntryRandomNpc
 ================
 */
-#ifdef NON_MATCHING // 001b6cf0 ccEntryRandomNpc__Fv
 static void ccEntryRandomNpc()
 {
-    int id;                                  // v0
-    int i;                                   // s0
-    // TODO
+    int id;
+    int i;
+
+    if ( game->area == 0 )
+    {
+        for ( i = 0; i < 16; i++ )
+        {
+            id = eventMng->registNpc[i];
+            if ( id != -1 )
+            {
+                ccSetRtownPC( id, i );
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -2248,20 +2260,71 @@ void ccRegisterEventMng( int flag )
 ccRegisterDifficultyEnemy
 ================
 */
-#ifdef NON_MATCHING // 001b7020 ccRegisterDifficultyEnemy__Fv
 static void ccRegisterDifficultyEnemy()
 {
-    int fl;                                  // v0
-    WORDPARAM *wp;                           // a0
-    // int fl;                                  // v0 (listed again: an inner block's local of the same name)
-    // WORDPARAM *wp;                           // a0 (listed again: an inner block's local of the same name)
-    EVENTAREA_INFO *info;                    // v0
-    int lrk;                                 // v0
-    int ltp;                                 // s0
-    int lsv;                                 // v0
-    // TODO
+    int lrk;
+    int ltp;
+    int lsv;
+
+    switch ( game->area )
+    {
+    case 0:
+        break;
+    case 1:
+    case 2:
+        if ( game->field > 0 )
+        {
+            EVENTAREA_INFO *info;
+            lsv = game->server;
+            ltp = 6;
+            info = worldman->GetEventAreaInfo();
+            lrk = info->enemy;
+            switch ( lrk )
+            {
+            case 255:
+            {
+                WORDPARAM *wp = worldman->wordparam;
+                lrk = wp->enemyOfs + ( 25 * ( wp->areaLevel - 1 ) + 10 );
+                break;
+            }
+            }
+            if ( lrk < 0 )
+            {
+                lrk = 0;
+            }
+            if ( game->area == 2 )
+            {
+                int fl = game->floor + 1;
+                if ( fl < 0 )
+                {
+                    fl = 0;
+                }
+                lrk += fl;
+            }
+        }
+        else
+        {
+            lsv = game->server;
+            ltp = worldman->GetFieldAttrb();
+            WORDPARAM *wp = worldman->wordparam;
+            lrk = wp->enemyOfs + ( 25 * ( wp->areaLevel - 1 ) + 10 );
+            if ( game->area == 2 )
+            {
+                int fl = game->floor + 1;
+                if ( fl < 0 )
+                {
+                    fl = 0;
+                }
+                lrk += fl;
+            }
+        }
+        eventMng->entServer = lsv;
+        eventMng->entWorldType = ltp;
+        eventMng->entWorldRank = lrk;
+        ccRegisterEnemyList( lsv, ltp, lrk );
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -2280,30 +2343,67 @@ static void ccRegisterRegularGimmick()
 ccRegisterRegularNpc
 ================
 */
-#ifdef NON_MATCHING // 001b7620 ccRegisterRegularNpc__Fv
 static void ccRegisterRegularNpc()
 {
-    // TODO
+    switch ( game->area )
+    {
+    case 0:
+        ccRegisterInu();
+        ccRegisterMerchant();
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccRegisterRandomNpc
 ================
 */
-#ifdef NON_MATCHING // 001b7660 ccRegisterRandomNpc__Fi
 static void ccRegisterRandomNpc( int entNum )
 {
-    int id;                                  // v1
-    int i;                                   // s1
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    char list[50];                           // sp+48
-    int m;                                   // s0
-    // int i;                                   // a2 (listed again: an inner block's local of the same name)
-    // TODO
+    int id;
+    char list[50];
+    int m;
+
+    if ( game->area == 0 )
+    {
+        for ( int i = 0; i < 16; i++ )
+        {
+            eventMng->SetRegistNpc( i, -1 );
+        }
+        m = 16 - entNum;
+        if ( m > 0 )
+        {
+            for ( int i = 0; i < 50; i++ )
+            {
+                list[i] = 0;
+            }
+            for ( int i = 0; i < m; i++ )
+            {
+                id = ccRand() % 50;
+                if ( id < 0 )
+                {
+                    id = -id;
+                }
+                for ( ;; )
+                {
+                    if ( !list[id] )
+                    {
+                        list[id] = 1;
+                        eventMng->SetRegistNpc( i, id + 30 );
+                        ccRegisterNpc( id + 30 );
+                        break;
+                    }
+                    id++;
+                    if ( id >= 50 )
+                    {
+                        id = 0;
+                    }
+                }
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================

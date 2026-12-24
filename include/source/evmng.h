@@ -71,6 +71,8 @@ public:
     void SetEnablePhase( int ph ) { enablePhase = ph; }
     // invented name: retail loads the manager again for it (ccThEvHold)
     int GetBossEntry() { return bossEntry; }
+    // invented name: retail loads the manager before the value (ccRegisterRandomNpc)
+    void SetRegistNpc( int n, int code ) { registNpc[n] = code; }
     // invented names: retail loads the manager once for each group of stores (ccThEvent)
     void ResetOperateSet()
     {
