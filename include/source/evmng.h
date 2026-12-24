@@ -67,6 +67,9 @@ public:
     void CamzInpCtrl();
     void DispInfo( char *str0, char *str1, char *str2 );
 
+    // invented name: retail writes the phase through the object's register (ccDisableThEvent)
+    void DisableEvent() { enablePhase = -1; }
+
     int actEvent;                                // 0x00
     int status;                                  // 0x04
     int bossEntry;                               // 0x08

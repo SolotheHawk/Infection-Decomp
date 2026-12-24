@@ -1,0 +1,1549 @@
+// evmng.cpp -- TODO: one-line purpose
+
+#include "source/evmng.h"
+#include "source/NameEntry.h"
+#include "source/mother.h"
+#include "system/libccs2.h"
+#include "source/message.h"
+#include "source/enemy.h"
+#include "system/system.h"
+#include "source/world_man.h"
+#include "source/namemsg.h"
+#include "source/mcard.h"
+#include "source/camera.h"
+
+int gtHackFlag;
+ccSprite *menuWin;
+
+/*
+================
+ccEvent::ccEvent
+================
+*/
+ccEvent::ccEvent()
+{
+    Init();
+}
+
+/*
+================
+ccEvent::Init
+================
+*/
+void ccEvent::Init()
+{
+    int i;
+
+    enablePhase = -1;
+    for ( i = 0; i < 16; i++ )
+    {
+        ccEvEntry *ent = &entry[i];
+        ent->type = -1;
+        ent->code = -1;
+        ent->marker = -1;
+    }
+    for ( i = 0; i < 16; i++ )
+    {
+        ccEvEntryMc *ent = &entryMc[i];
+        ent->type = -1;
+        ent->code = -1;
+        ent->marker = -1;
+    }
+    for ( i = 0; i < 16; i++ )
+    {
+        ccEvTarget *t = &target[i];
+        t->type = -1;
+        t->code = -1;
+    }
+    for ( i = 0; i < 16; i++ )
+    {
+        ccEvPos *ep = &evPos[i];
+        ep->floor = -1;
+        ep->block = -1;
+        ep->posnum = -1;
+    }
+    for ( i = 0; i < 16; i++ )
+    {
+        ccEvPoint *ep = &evPoint[i];
+        ep->floor = -1;
+        ep->block = -1;
+        ep->evnum = -1;
+    }
+    for ( i = 0; i < 16; i++ )
+    {
+        ccEvAreaCode *ea = &areaCode[i];
+        ea->code = -1;
+        ea->except = -1;
+    }
+    ClearCurrentOpen();
+    entryNpcNum = 0;
+    registNpcNum = 0;
+    operateSet = -1;
+    operate = 0;
+    operateTarget = 0;
+    areaCodeSet[0] = -1;
+    areaCodeSet[1] = -1;
+    areaCodeSet[2] = -1;
+    msgSelect = 0;
+    msgNum = 0;
+    crisis = 0;
+    fadeNum = -1;
+    puppetShow = 0;
+    actEvent = -1;
+    status = 0;
+    bossEntry = -1;
+    bossTscb = 0;
+    camTscb = 0;
+    holdTscb = 0;
+}
+
+/*
+================
+ccEvent::ClearCurrentOpen
+================
+*/
+void ccEvent::ClearCurrentOpen()
+{
+    currentOpen.phase.phase = -1;
+    currentOpen.phase.comp = -1;
+    currentOpen.status.status = -1;
+    currentOpen.scene.area = -1;
+    currentOpen.scene.town = -1;
+    currentOpen.scene.field = -1;
+    currentOpen.scene.dungeon = -1;
+    currentOpen.scene.floor = -1;
+    currentOpen.scene.block = -1;
+    currentOpen.flag.num = -1;
+    currentOpen.openStatus.index = -1;
+    currentOpen.openStatus.num = -1;
+    currentOpen.openStatus.comp = -1;
+    currentOpen.openStatusRangeFlag = 0;
+}
+
+/*
+================
+ccEvent::SetCurrentOpen
+================
+*/
+short *ccEvent::SetCurrentOpen( short *tbl )
+{
+    short *eot = tbl + 1;
+    short tag = *eot++;
+
+    switch ( tag )
+    {
+    case 3:
+    {
+        ccEvPhase *eos = (ccEvPhase *)eot;
+        eot = (short *)( eos + 1 );
+        currentOpen.phase.phase = eos->phase;
+        currentOpen.phase.comp = eos->comp;
+        break;
+    }
+    case 4:
+    {
+        ccEvGstatus *eos = (ccEvGstatus *)eot;
+        eot = (short *)( eos + 1 );
+        currentOpen.status.status = eos->status;
+        if ( eos->status != 5 )
+        {
+            currentOpen.scene.area = -1;
+            currentOpen.scene.town = -1;
+            currentOpen.scene.field = -1;
+            currentOpen.scene.dungeon = -1;
+            currentOpen.scene.floor = -1;
+            currentOpen.scene.block = -1;
+        }
+        break;
+    }
+    case 6:
+    {
+        ccEvScene *eos = (ccEvScene *)eot;
+        eot = (short *)( eos + 1 );
+        currentOpen.scene.area = eos->area;
+        currentOpen.scene.town = eos->town;
+        currentOpen.scene.field = eos->field;
+        currentOpen.scene.dungeon = eos->dungeon;
+        currentOpen.scene.floor = eos->floor;
+        currentOpen.scene.block = eos->block;
+        break;
+    }
+    case 7:
+    {
+        ccEvTown *eos = (ccEvTown *)eot;
+        eot = (short *)( eos + 1 );
+        currentOpen.scene.area = 0;
+        currentOpen.scene.town = eos->town;
+        currentOpen.scene.field = -1;
+        currentOpen.scene.dungeon = -1;
+        currentOpen.scene.floor = -1;
+        currentOpen.scene.block = -1;
+        break;
+    }
+    case 8:
+    {
+        ccEvField *eos = (ccEvField *)eot;
+        eot = (short *)( eos + 1 );
+        currentOpen.scene.area = 1;
+        currentOpen.scene.town = eos->town;
+        currentOpen.scene.field = eos->field;
+        currentOpen.scene.dungeon = -1;
+        currentOpen.scene.floor = -1;
+        currentOpen.scene.block = -1;
+        break;
+    }
+    case 9:
+    {
+        ccEvDungeon *eos = (ccEvDungeon *)eot;
+        eot = (short *)( eos + 1 );
+        currentOpen.scene.area = 2;
+        currentOpen.scene.town = eos->town;
+        currentOpen.scene.field = eos->field;
+        currentOpen.scene.dungeon = eos->dungeon;
+        currentOpen.scene.floor = -1;
+        currentOpen.scene.block = -1;
+        break;
+    }
+    case 2:
+    {
+        ccEvFlagLocal *eos = (ccEvFlagLocal *)eot;
+        eot = (short *)( eos + 1 );
+        currentOpen.flag.num = eos->num;
+        break;
+    }
+    case 5:
+    {
+        ccEvPointNum *eos = (ccEvPointNum *)eot;
+        eot = (short *)( eos + 1 );
+        for ( int i = 0; i < 16; i++ )
+        {
+            ccEvPoint *p = &evPoint[i];
+            if ( p->evnum == eos->num )
+            {
+                currentOpen.scene.floor = p->floor;
+                currentOpen.scene.block = p->block;
+                break;
+            }
+        }
+        break;
+    }
+    case 10:
+    {
+        ccEvOpenStatus *eos = (ccEvOpenStatus *)eot;
+        eot = (short *)( eos + 1 );
+        currentOpen.openStatus.index = eos->index;
+        currentOpen.openStatus.num = eos->num;
+        currentOpen.openStatus.comp = eos->comp;
+        currentOpen.openStatusRangeFlag = 0;
+        break;
+    }
+    case 11:
+    {
+        ccEvOpenStatus *eos = (ccEvOpenStatus *)eot;
+        eot = (short *)( eos + 1 );
+        currentOpen.openStatus.index = eos->index;
+        currentOpen.openStatus.num = eos->num;
+        currentOpen.openStatus.comp = eos->comp;
+        currentOpen.openStatusRangeFlag = 1;
+        break;
+    }
+    }
+    return eot;
+}
+
+/*
+================
+ccEvent::CheckCurrentOpen
+================
+*/
+#ifdef NON_MATCHING // 001a7120 CheckCurrentOpen__7ccEventFi
+int ccEvent::CheckCurrentOpen( int grp )
+{
+    int num;                                 // v0
+    ccEvScene *sc;                           // t0
+    int phase;                               // v0
+    int onum1;                               // a2
+    int onum0;                               // v1
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::CheckOpen
+================
+*/
+#ifdef NON_MATCHING // 001a7400 CheckOpen__7ccEventFRPsiii
+int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
+{
+    ccEvNumComp *eos;                        // a0
+    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
+    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
+    ccEnemyParam *ep;                        // v0
+    ccChar *ch;                              // v0
+    // ccEvTarget *eos;                         // v1 (listed again: an inner block's local of the same name)
+    // ccEvInput *eos;                          // v1 (listed again: an inner block's local of the same name)
+    int num;                                 // v0
+    // ccEvOpenFriendship *eos;                 // a1 (listed again: an inner block's local of the same name)
+    char *imp;                               // v0
+    // char *imp;                               // v0 (listed again: an inner block's local of the same name)
+    int ret;                                 // v1
+    ccItemList *il;                          // v0
+    // ccEvItem *eos;                           // v0 (listed again: an inner block's local of the same name)
+    ccEntryObj *lobj;                        // a2
+    // int ret;                                 // s2 (listed again: an inner block's local of the same name)
+    ccCharBaseParam *bp;                     // v0
+    int en;                                  // t1
+    // int num;                                 // a0 (listed again: an inner block's local of the same name)
+    // ccEntryObj *lobj;                        // v1 (listed again: an inner block's local of the same name)
+    // ccEvTarget *eos;                         // v0 (listed again: an inner block's local of the same name)
+    // ccCharBaseParam *bp;                     // v0 (listed again: an inner block's local of the same name)
+    // int en;                                  // t1 (listed again: an inner block's local of the same name)
+    // int num;                                 // a0 (listed again: an inner block's local of the same name)
+    // ccEntryObj *lobj;                        // v1 (listed again: an inner block's local of the same name)
+    // ccEvTarget *eos;                         // v0 (listed again: an inner block's local of the same name)
+    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
+    int id;                                  // v0
+    int i;                                   // a1
+    // ccEvMember *eos;                         // a0 (listed again: an inner block's local of the same name)
+    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
+    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
+    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
+    // ccEvNews *eos;                           // v1 (listed again: an inner block's local of the same name)
+    // ccEvMail *eos;                           // v1 (listed again: an inner block's local of the same name)
+    // ccEvMail *eos;                           // v1 (listed again: an inner block's local of the same name)
+    // ccEvMail *eos;                           // v1 (listed again: an inner block's local of the same name)
+    int msg;                                 // v0
+    // ccEvMail *eos;                           // v1 (listed again: an inner block's local of the same name)
+    // ccEvBbs *eos;                            // v1 (listed again: an inner block's local of the same name)
+    // ccEvSelect *eos;                         // a0 (listed again: an inner block's local of the same name)
+    float bounds;                            // $f1
+    float dist;                              // sp+240
+    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    ccDummyPosRotChunk *dmy;                 // v0
+    float posPl[4];                          // sp+224
+    float posP[4];                           // sp+208
+    float pos[4];                            // sp+192
+    // ccEvMarker *eos;                         // s2 (listed again: an inner block's local of the same name)
+    // ccEvOperate *eos;                        // v1 (listed again: an inner block's local of the same name)
+    // ccCharBaseParam *bp;                     // v0 (listed again: an inner block's local of the same name)
+    // ccEvTarget *eos;                         // s2 (listed again: an inner block's local of the same name)
+    WORDPARAM *c;                            // v0
+    WORDPARAM *b;                            // s6
+    WORDPARAM *a;                            // s7
+    EVENTAREA_INFO *info;                    // fp
+    // ccEvAreaCode *eos;                       // s2 (listed again: an inner block's local of the same name)
+    // int num;                                 // v0 (listed again: an inner block's local of the same name)
+    // ccEvOpenStatus *eos;                     // a0 (listed again: an inner block's local of the same name)
+    // int num;                                 // v0 (listed again: an inner block's local of the same name)
+    // ccEvOpenStatus *eos;                     // a1 (listed again: an inner block's local of the same name)
+    // ccEvRoom *eos;                           // v1 (listed again: an inner block's local of the same name)
+    // ccEvDungeon *eos;                        // v1 (listed again: an inner block's local of the same name)
+    // ccEvField *eos;                          // v1 (listed again: an inner block's local of the same name)
+    // ccEvTown *eos;                           // v1 (listed again: an inner block's local of the same name)
+    // ccEvScene *eos;                          // v1 (listed again: an inner block's local of the same name)
+    ccEvPoint *p;                            // v0
+    // ccEvPointNum *eos;                       // a0 (listed again: an inner block's local of the same name)
+    // ccEvGstatus *eos;                        // v1 (listed again: an inner block's local of the same name)
+    // ccEvPhase *eos;                          // a0 (listed again: an inner block's local of the same name)
+    // ccEvFlagLocal *eos;                      // v1 (listed again: an inner block's local of the same name)
+    // ccEvFlagGrp *eos;                        // v1 (listed again: an inner block's local of the same name)
+    int tag;                                 // v0
+    int onum1;                               // s1
+    int onum0;                               // s0
+    // int i;                                   // v0 (listed again: an inner block's local of the same name)
+    // int ret;                                 // sp+160 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::Execute
+================
+*/
+#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii
+int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
+{
+    int t;                                   // a0
+    ccChar *ch;                              // v0
+    ccEvTarget *eos;                         // a1
+    // int t;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    // ccEvTarget *eos;                         // a1 (listed again: an inner block's local of the same name)
+    ccEvSoundCtrl *snd;                      // v1
+    int flg;                                 // v0
+    NameEntry_Control *nameEntry;            // v0
+    // ccEvTown *eos;                           // v1 (listed again: an inner block's local of the same name)
+    // ccEvNum *eos;                            // v1 (listed again: an inner block's local of the same name)
+    ccEnemy *ene;                            // v0
+    // ccEvMenuReq *eos;                        // v1 (listed again: an inner block's local of the same name)
+    // ccEvExecFriendship *eos;                 // v1 (listed again: an inner block's local of the same name)
+    ccTscb *tscb;                            // s0
+    ccScFade *fd;                            // v0
+    // ccEvFade *eos;                           // v1 (listed again: an inner block's local of the same name)
+    int fn;                                  // v0
+    // ccScFade *fd;                            // v0 (listed again: an inner block's local of the same name)
+    // ccEvFade *eos;                           // v1 (listed again: an inner block's local of the same name)
+    int dn;                                  // v0
+    ccDummyPosRotChunk *dmy;                 // sp+232
+    // ccEvMarker2Pos *eos;                     // s0 (listed again: an inner block's local of the same name)
+    int tn;                                  // a0
+    // ccEvTalkNum *eos;                        // v1 (listed again: an inner block's local of the same name)
+    // ccEvAreaCodeAdd *eos;                    // v1 (listed again: an inner block's local of the same name)
+    int num;                                 // v0
+    // ccEvExecStatus *eos;                     // a1 (listed again: an inner block's local of the same name)
+    // int num;                                 // v0 (listed again: an inner block's local of the same name)
+    // ccEvExecStatus *eos;                     // a1 (listed again: an inner block's local of the same name)
+    // ccEvExecStatus *eos;                     // a0 (listed again: an inner block's local of the same name)
+    int j;                                   // s4
+    // int j;                                   // s4 (listed again: an inner block's local of the same name)
+    int i;                                   // s6
+    // int j;                                   // s4 (listed again: an inner block's local of the same name)
+    // int j;                                   // s4 (listed again: an inner block's local of the same name)
+    // int i;                                   // s6 (listed again: an inner block's local of the same name)
+    // int j;                                   // s4 (listed again: an inner block's local of the same name)
+    // int j;                                   // s4 (listed again: an inner block's local of the same name)
+    // int i;                                   // s6 (listed again: an inner block's local of the same name)
+    // int j;                                   // s3 (listed again: an inner block's local of the same name)
+    // int j;                                   // s3 (listed again: an inner block's local of the same name)
+    int col;                                 // sp+208
+    // int j;                                   // s4 (listed again: an inner block's local of the same name)
+    // int j;                                   // s4 (listed again: an inner block's local of the same name)
+    // int i;                                   // s6 (listed again: an inner block's local of the same name)
+    int cnt;                                 // s3
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    ccEvMsgData *sm;                         // s4
+    // ccEvPiroCol *eos;                        // s6 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    // ccEvSpcCol *eos;                         // s4 (listed again: an inner block's local of the same name)
+    // ccEvTarget *eos;                         // s0 (listed again: an inner block's local of the same name)
+    ccEvPoint *p;                            // v0
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    // ccEvPointNum *eos;                       // a0 (listed again: an inner block's local of the same name)
+    // ccEvRoom *eos;                           // v1 (listed again: an inner block's local of the same name)
+    // ccEvRoomBan *eos;                        // v1 (listed again: an inner block's local of the same name)
+    // ccEvRoomBan *eos;                        // v1 (listed again: an inner block's local of the same name)
+    // ccEvTown *eos;                           // v1 (listed again: an inner block's local of the same name)
+    EVENTAREA_INFO *info;                    // s0
+    WORDPARAM *c;                            // v0
+    WORDPARAM *b;                            // s0
+    WORDPARAM *a;                            // s4
+    // ccEvVirus *eos;                          // s3 (listed again: an inner block's local of the same name)
+    float pos[4];                            // sp+1296
+    // WORDPARAM *c;                            // v0 (listed again: an inner block's local of the same name)
+    // WORDPARAM *b;                            // s3 (listed again: an inner block's local of the same name)
+    // WORDPARAM *a;                            // s4 (listed again: an inner block's local of the same name)
+    // ccEvAreaCodeAdd *eos;                    // s0 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+1280 (listed again: an inner block's local of the same name)
+    // ccEvSetPos *eos;                         // s0 (listed again: an inner block's local of the same name)
+    // ccEvSetPoint *eos;                       // v1 (listed again: an inner block's local of the same name)
+    // ccEvOverlay *eos;                        // v1 (listed again: an inner block's local of the same name)
+    // ccEvFrameRate *eos;                      // v1 (listed again: an inner block's local of the same name)
+    // ccEvNum *eos;                            // v1 (listed again: an inner block's local of the same name)
+    // ccEvChangeReq *eos;                      // v1 (listed again: an inner block's local of the same name)
+    // ccEvScene *eos;                          // v1 (listed again: an inner block's local of the same name)
+    int dtid;                                // a1
+    char str1[8];                            // sp+1320
+    char str0[64];                           // sp+1216
+    // ccEvDtItem *eos;                         // s0 (listed again: an inner block's local of the same name)
+    // ccSpcParam *ch;                          // a2 (listed again: an inner block's local of the same name)
+    // ccEvAddGold *eos;                        // a1 (listed again: an inner block's local of the same name)
+    // ccEvAddItem *eos;                        // v1 (listed again: an inner block's local of the same name)
+    // ccEvAddItem *eos;                        // a0 (listed again: an inner block's local of the same name)
+    ccChar *spc;                             // v0
+    // ccEvAddItem *eos;                        // s0 (listed again: an inner block's local of the same name)
+    // EVENTAREA_INFO *info;                    // v0 (listed again: an inner block's local of the same name)
+    // ccEvAreaCodeAdd *eos;                    // s0 (listed again: an inner block's local of the same name)
+    // EVENTAREA_INFO *info;                    // v0 (listed again: an inner block's local of the same name)
+    // ccEvAreaCodeAdd *eos;                    // s0 (listed again: an inner block's local of the same name)
+    // char str0[64];                           // sp+1152 (listed again: an inner block's local of the same name)
+    // WORDPARAM *c;                            // s4 (listed again: an inner block's local of the same name)
+    // WORDPARAM *b;                            // s6 (listed again: an inner block's local of the same name)
+    // WORDPARAM *a;                            // sp+204 (listed again: an inner block's local of the same name)
+    // EVENTAREA_INFO *info;                    // s3 (listed again: an inner block's local of the same name)
+    // ccEvAreaCodeAdd *eos;                    // s0 (listed again: an inner block's local of the same name)
+    // WORDPARAM *c;                            // s3 (listed again: an inner block's local of the same name)
+    // WORDPARAM *b;                            // s4 (listed again: an inner block's local of the same name)
+    // WORDPARAM *a;                            // s6 (listed again: an inner block's local of the same name)
+    // EVENTAREA_INFO *info;                    // sp+200 (listed again: an inner block's local of the same name)
+    // ccEvAreaCodeAdd *eos;                    // s0 (listed again: an inner block's local of the same name)
+    int id;                                  // v0
+    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
+    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
+    // ccEvMember *eos;                         // a1 (listed again: an inner block's local of the same name)
+    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
+    // ccEvMember *eos;                         // a1 (listed again: an inner block's local of the same name)
+    // char *str1;                              // s3 (listed again: an inner block's local of the same name)
+    // char str0[64];                           // sp+1088 (listed again: an inner block's local of the same name)
+    // ccEvMember *eos;                         // s0 (listed again: an inner block's local of the same name)
+    // ccEvMember *eos;                         // a1 (listed again: an inner block's local of the same name)
+    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
+    // ccEvMember *eos;                         // s0 (listed again: an inner block's local of the same name)
+    // int t;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    // ccEvAffect *eos;                         // s0 (listed again: an inner block's local of the same name)
+    // int t;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    // ccEvAffect *eos;                         // s0 (listed again: an inner block's local of the same name)
+    float rot[4];                            // sp+1072
+    ccEvPos *ep;                             // v0
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // s0 (listed again: an inner block's local of the same name)
+    // ccEvPcPos *eos;                          // s4 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    // ccEvCondition *eos;                      // s0 (listed again: an inner block's local of the same name)
+    float dirc;                              // sp+1344
+    float post[4];                           // sp+1056
+    // float pos[4];                            // sp+1040 (listed again: an inner block's local of the same name)
+    // int t;                                   // v1 (listed again: an inner block's local of the same name)
+    ccChar *tch;                             // s4
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcRotChar *eos;                      // s0 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcRot *eos;                          // s0 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+1024 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcPosDirect *eos;                    // a0 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+1008 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcPosDirect *eos;                    // s0 (listed again: an inner block's local of the same name)
+    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    // ccDummyPosRotChunk *dmy;                 // s3 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcPos *eos;                          // v0 (listed again: an inner block's local of the same name)
+    float td;                                // $f20
+    float tp[4];                             // sp+992
+    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // v1 (listed again: an inner block's local of the same name)
+    // ccDummyPosRotChunk *dmy;                 // s3 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcPos *eos;                          // s3 (listed again: an inner block's local of the same name)
+    // int p;                                   // v0 (listed again: an inner block's local of the same name)
+    ccEntryObj *lo;                          // s3
+    // float rot[4];                            // sp+976 (listed again: an inner block's local of the same name)
+    // float post[4];                           // sp+960 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+944 (listed again: an inner block's local of the same name)
+    // int t;                                   // v1 (listed again: an inner block's local of the same name)
+    // ccChar *tch;                             // s4 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcRotChar *eos;                      // s0 (listed again: an inner block's local of the same name)
+    // int p;                                   // v0 (listed again: an inner block's local of the same name)
+    // ccEntryObj *lo;                          // s3 (listed again: an inner block's local of the same name)
+    // float rot[4];                            // sp+928 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcRot *eos;                          // s0 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+912 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcPosDirect *eos;                    // s0 (listed again: an inner block's local of the same name)
+    // float rot[4];                            // sp+896 (listed again: an inner block's local of the same name)
+    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccDummyPosRotChunk *dmy;                 // s3 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // s0 (listed again: an inner block's local of the same name)
+    // ccEvPcPos *eos;                          // s4 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    int code;                                // v0
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // int code;                                // v0 (listed again: an inner block's local of the same name)
+    // int j;                                   // s0 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcAct *eos;                          // s4 (listed again: an inner block's local of the same name)
+    // int code;                                // v0 (listed again: an inner block's local of the same name)
+    // int code;                                // v0 (listed again: an inner block's local of the same name)
+    // int j;                                   // a1 (listed again: an inner block's local of the same name)
+    // ccEvPcAct *eos;                          // v0 (listed again: an inner block's local of the same name)
+    float dist;                              // $f21
+    // float rot;                               // $f20 (listed again: an inner block's local of the same name)
+    // float post[4];                           // sp+880 (listed again: an inner block's local of the same name)
+    // int t;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccChar *tch;                             // v0 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcMoveChar *eos;                     // s4 (listed again: an inner block's local of the same name)
+    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccDummyPosRotChunk *dmy;                 // v0 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+864 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcMoveMarker *eos;                   // s4 (listed again: an inner block's local of the same name)
+    // float dist;                              // $f21 (listed again: an inner block's local of the same name)
+    // float rot;                               // $f20 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+848 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcMoveRD *eos;                       // s4 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+832 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcMovePos *eos;                      // s0 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+816 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcMovePos *eos;                      // s0 (listed again: an inner block's local of the same name)
+    // int code;                                // v0 (listed again: an inner block's local of the same name)
+    // int code;                                // v0 (listed again: an inner block's local of the same name)
+    // int j;                                   // s6 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcAct *eos;                          // s0 (listed again: an inner block's local of the same name)
+    // float dist;                              // $f21 (listed again: an inner block's local of the same name)
+    // float rot;                               // $f20 (listed again: an inner block's local of the same name)
+    // float post[4];                           // sp+800 (listed again: an inner block's local of the same name)
+    // int t;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccChar *tch;                             // v0 (listed again: an inner block's local of the same name)
+    // ccRtownPC *ch;                           // s3 (listed again: an inner block's local of the same name)
+    // ccEvPcMoveChar *eos;                     // s0 (listed again: an inner block's local of the same name)
+    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccDummyPosRotChunk *dmy;                 // v0 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+784 (listed again: an inner block's local of the same name)
+    // ccRtownPC *ch;                           // s0 (listed again: an inner block's local of the same name)
+    // ccEvPcMoveMarker *eos;                   // s3 (listed again: an inner block's local of the same name)
+    // float dist;                              // $f21 (listed again: an inner block's local of the same name)
+    // float rot;                               // $f20 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+768 (listed again: an inner block's local of the same name)
+    // ccRtownPC *ch;                           // s0 (listed again: an inner block's local of the same name)
+    // ccEvPcMoveRD *eos;                       // s3 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+752 (listed again: an inner block's local of the same name)
+    // ccRtownPC *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcMovePos *eos;                      // s0 (listed again: an inner block's local of the same name)
+    // ccRtownPC *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccMerchan *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvPcAct *eos;                          // s0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s3 (listed again: an inner block's local of the same name)
+    ccEntryObj *lobj;                        // s0
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    // ccEntryObj *lobj;                        // a0 (listed again: an inner block's local of the same name)
+    ccEntryParam param;                      // sp+656
+    // ccEvBossSmoke *eos;                      // s0 (listed again: an inner block's local of the same name)
+    // int t;                                   // v0 (listed again: an inner block's local of the same name)
+    // ccEvRadiator *eos;                       // s0 (listed again: an inner block's local of the same name)
+    // ccEntryParam param;                      // sp+560 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // s3 (listed again: an inner block's local of the same name)
+    // ccEvCamzInpChg *eos;                     // a0 (listed again: an inner block's local of the same name)
+    ccEvCamz *lzp;                           // v0
+    // ccEvCamzInpSet *eos;                     // s0 (listed again: an inner block's local of the same name)
+    float lvec[4];                           // sp+544
+    // ccEvCamz *lzp;                           // v1 (listed again: an inner block's local of the same name)
+    // ccEvCamzType *eos;                       // v1 (listed again: an inner block's local of the same name)
+    // ccEvCamz *lzp;                           // v0 (listed again: an inner block's local of the same name)
+    // ccEvCamzChg *eos;                        // s0 (listed again: an inner block's local of the same name)
+    // float lvec[4];                           // sp+528 (listed again: an inner block's local of the same name)
+    // ccEvCamz *lzp;                           // s3 (listed again: an inner block's local of the same name)
+    // ccEvCamzSet *eos;                        // s0 (listed again: an inner block's local of the same name)
+    // float lvec[4];                           // sp+512 (listed again: an inner block's local of the same name)
+    // ccEvCamz *lzp;                           // v1 (listed again: an inner block's local of the same name)
+    // int t;                                   // v0 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    // ccEvCamera *eos;                         // s0 (listed again: an inner block's local of the same name)
+    ccMsgData m;                             // sp+480
+    // ccEvMsgData *sm;                         // s0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    // ccMsgData m;                             // sp+448 (listed again: an inner block's local of the same name)
+    // ccEvMsgData *sm;                         // s0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    // ccMsgData m;                             // sp+416 (listed again: an inner block's local of the same name)
+    // ccEvMsgData *sm;                         // s0 (listed again: an inner block's local of the same name)
+    // ccEvCamChgCp *eos;                       // s0 (listed again: an inner block's local of the same name)
+    // ccEvCamChgCp *eos;                       // v1 (listed again: an inner block's local of the same name)
+    // ccEvCamSetCp *eos;                       // v1 (listed again: an inner block's local of the same name)
+    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    // ccDummyPosRotChunk *dmy;                 // v0 (listed again: an inner block's local of the same name)
+    // ccEvCamChgVpMarker *eos;                 // a0 (listed again: an inner block's local of the same name)
+    // ccEvCamChgVpChar *eos;                   // v1 (listed again: an inner block's local of the same name)
+    // int t;                                   // v0 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    // ccEvCamChgVpChar *eos;                   // s0 (listed again: an inner block's local of the same name)
+    // ccEvCamChgVpPos *eos;                    // v1 (listed again: an inner block's local of the same name)
+    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    // ccDummyPosRotChunk *dmy;                 // v0 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+400 (listed again: an inner block's local of the same name)
+    // ccEvCamSetVpMarker *eos;                 // a0 (listed again: an inner block's local of the same name)
+    // int t;                                   // v0 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+384 (listed again: an inner block's local of the same name)
+    // ccEvCamSetVpChar *eos;                   // s0 (listed again: an inner block's local of the same name)
+    // float pos[4];                            // sp+368 (listed again: an inner block's local of the same name)
+    // ccEvCamSetVpPos *eos;                    // v1 (listed again: an inner block's local of the same name)
+    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    // ccDummyPosRotChunk *dmy;                 // v0 (listed again: an inner block's local of the same name)
+    // ccEvCamSetVpMarker *eos;                 // a0 (listed again: an inner block's local of the same name)
+    // int t;                                   // v0 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    // ccEvCamSetVpChar *eos;                   // s0 (listed again: an inner block's local of the same name)
+    // int t;                                   // v0 (listed again: an inner block's local of the same name)
+    // ccChar *ch;                              // v0 (listed again: an inner block's local of the same name)
+    // ccEvCamSetVpChar *eos;                   // s0 (listed again: an inner block's local of the same name)
+    // ccEvCamSetVpPos *eos;                    // v1 (listed again: an inner block's local of the same name)
+    // ccEvNews *eos;                           // v1 (listed again: an inner block's local of the same name)
+    // ccEvNews *eos;                           // v1 (listed again: an inner block's local of the same name)
+    // ccEvMail *eos;                           // v1 (listed again: an inner block's local of the same name)
+    // ccEvMailMemSave *eos;                    // a2 (listed again: an inner block's local of the same name)
+    int vol;                                 // v0
+    // int vol;                                 // v0 (listed again: an inner block's local of the same name)
+    // ccEvMail *eos;                           // a1 (listed again: an inner block's local of the same name)
+    // ccEvMail *eos;                           // v1 (listed again: an inner block's local of the same name)
+    // ccEvBbs *eos;                            // v1 (listed again: an inner block's local of the same name)
+    // ccEvBbs *eos;                            // v1 (listed again: an inner block's local of the same name)
+    // ccEvBbs *eos;                            // v1 (listed again: an inner block's local of the same name)
+    // ccEvDtList *eos;                         // v1 (listed again: an inner block's local of the same name)
+    // ccEvDtList *eos;                         // v1 (listed again: an inner block's local of the same name)
+    // ccEvAreaCode *eos;                       // v0 (listed again: an inner block's local of the same name)
+    // ccEvAreaCode *eos;                       // v0 (listed again: an inner block's local of the same name)
+    // ccEvTarget *eos;                         // v0 (listed again: an inner block's local of the same name)
+    // ccEvTarget *eos;                         // v0 (listed again: an inner block's local of the same name)
+    // ccEvOperate *eos;                        // v1 (listed again: an inner block's local of the same name)
+    // ccEvOperate *eos;                        // v1 (listed again: an inner block's local of the same name)
+    // ccEvOperate *eos;                        // v1 (listed again: an inner block's local of the same name)
+    // ccEvOperate *eos;                        // v1 (listed again: an inner block's local of the same name)
+    // ccEntryObj *ch;                          // v0 (listed again: an inner block's local of the same name)
+    // ccEvTarget *eos;                         // s0 (listed again: an inner block's local of the same name)
+    // ccEvEntryMc *eos;                        // v0 (listed again: an inner block's local of the same name)
+    // ccEvEntry *eos;                          // v0 (listed again: an inner block's local of the same name)
+    // ccEvStream *eos;                         // s0 (listed again: an inner block's local of the same name)
+    ccLayer *msgLayer;                       // v0
+    // ccEvMsgData *sm;                         // s0 (listed again: an inner block's local of the same name)
+    // ccEvMessage *eos;                        // s4 (listed again: an inner block's local of the same name)
+    // ccLayer *msgLayer;                       // v0 (listed again: an inner block's local of the same name)
+    // ccEvMsgData *sm;                         // s0 (listed again: an inner block's local of the same name)
+    // ccEvMessage *eos;                        // s4 (listed again: an inner block's local of the same name)
+    // ccLayer *msgLayer;                       // v0 (listed again: an inner block's local of the same name)
+    int dmr;                                 // v0
+    int dmt;                                 // v0
+    // ccMsgData m;                             // sp+336 (listed again: an inner block's local of the same name)
+    // ccEvMsgData *sm;                         // s0 (listed again: an inner block's local of the same name)
+    // ccEvMessage *eos;                        // s4 (listed again: an inner block's local of the same name)
+    // ccEvWait *eos;                           // s0 (listed again: an inner block's local of the same name)
+    // ccEvFlagLocal *eos;                      // v1 (listed again: an inner block's local of the same name)
+    // ccEvFlagLocal *eos;                      // v1 (listed again: an inner block's local of the same name)
+    int ig;                                  // v0
+    // ccEvFlagGrp *eos;                        // v1 (listed again: an inner block's local of the same name)
+    int tag;                                 // v0
+    int fset;                                // sp+176
+    int ret;                                 // v0
+    // int i;                                   // v0 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::MenuBan
+================
+*/
+#ifdef NON_MATCHING // 001b2460 MenuBan__7ccEventFv
+void ccEvent::MenuBan()
+{
+    ccSpcChar *ch;                           // v0
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::MenuClr
+================
+*/
+#ifdef NON_MATCHING // 001b25c0 MenuClr__7ccEventFv
+void ccEvent::MenuClr()
+{
+    ccSpcChar *ch;                           // v0
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::DispInfo
+================
+*/
+#ifdef NON_MATCHING // 001b27b0 DispInfo__7ccEventFPcPcPc
+void ccEvent::DispInfo( char *str0, char *str1, char *str2 )
+{
+    ccLayer *msgLayer;                       // v0
+    int i;                                   // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::GetSpc
+================
+*/
+#ifdef NON_MATCHING // 001b2bb0 GetSpc__7ccEventFi
+ccSpcChar *ccEvent::GetSpc( int code )
+{
+    int i;                                   // a0
+    int n;                                   // v0
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    ccSpcChar *ch;                           // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::GetNpc
+================
+*/
+#ifdef NON_MATCHING // 001b2cc0 GetNpc__7ccEventFi
+ccEntryObj *ccEvent::GetNpc( int code )
+{
+    int i;                                   // a3
+    int t;                                   // a2
+    ccEntryObj *ret;                         // v0
+    ccEntryObj *ch;                          // a0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::GetEnemy
+================
+*/
+#ifdef NON_MATCHING // 001b2d50 GetEnemy__7ccEventFi
+ccEntryObj *ccEvent::GetEnemy( int code )
+{
+    int i;                                   // a2
+    ccEntryObj *ret;                         // v0
+    ccEntryObj *ch;                          // a0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::AddTarget
+================
+*/
+#ifdef NON_MATCHING // 001b2dc0 AddTarget__7ccEventFP10ccEvTarget
+int ccEvent::AddTarget( ccEvTarget *e )
+{
+    ccEvTarget *t;                           // v0
+    int i;                                   // a3
+    // ccEvTarget *t;                           // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // a3 (listed again: an inner block's local of the same name)
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::DelTarget
+================
+*/
+#ifdef NON_MATCHING // 001b2e80 DelTarget__7ccEventFP10ccEvTarget
+void ccEvent::DelTarget( ccEvTarget *e )
+{
+    ccEvTarget *t;                           // v0
+    int i;                                   // a3
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::AddEntry
+================
+*/
+#ifdef NON_MATCHING // 001b2ef0 AddEntry__7ccEventFP9ccEvEntry
+int ccEvent::AddEntry( ccEvEntry *e )
+{
+    ccEvEntry *ent;                          // v0
+    int i;                                   // a3
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::AddEntryMc
+================
+*/
+#ifdef NON_MATCHING // 001b2f70 AddEntryMc__7ccEventFP11ccEvEntryMc
+int ccEvent::AddEntryMc( ccEvEntryMc *e )
+{
+    ccEvEntryMc *ent;                        // v0
+    int i;                                   // a3
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::AddAreaCode
+================
+*/
+#ifdef NON_MATCHING // 001b2ff0 AddAreaCode__7ccEventFP12ccEvAreaCode
+void ccEvent::AddAreaCode( ccEvAreaCode *e )
+{
+    ccEvAreaCode *ac;                        // v0
+    int i;                                   // a2
+    // ccEvAreaCode *ac;                        // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // a3 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::DelAreaCode
+================
+*/
+#ifdef NON_MATCHING // 001b30a0 DelAreaCode__7ccEventFP12ccEvAreaCode
+void ccEvent::DelAreaCode( ccEvAreaCode *e )
+{
+    ccEvAreaCode *ent;                       // v0
+    int i;                                   // t0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::CheckAreaCode
+================
+*/
+#ifdef NON_MATCHING // 001b3100 CheckAreaCode__7ccEventFsss
+int ccEvent::CheckAreaCode( short c0, short c1, short c2 )
+{
+    WORDPARAM *c;                            // v0
+    WORDPARAM *b;                            // s5
+    WORDPARAM *a;                            // s6
+    EVENTAREA_INFO *info;                    // s7
+    int sv;                                  // t0
+    int cc;                                  // a3
+    int bc;                                  // a2
+    int ac;                                  // a0
+    ccEvAreaCode *t;                         // v0
+    int i;                                   // s0
+    int ret;                                 // fp
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::CheckOperate
+================
+*/
+#ifdef NON_MATCHING // 001b32f0 CheckOperate__7ccEventFii
+int ccEvent::CheckOperate( int num, int flag )
+{
+    ccEvTarget *t;                           // v0
+    int i;                                   // a2
+    ccCharBaseParam *b;                      // v0
+    int ret;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::AddOperate
+================
+*/
+#ifdef NON_MATCHING // 001b33d0 AddOperate__7ccEventFiii
+void ccEvent::AddOperate( int num, int except, int sf )
+{
+    int i;                                   // t1
+    // int i;                                   // v0 (listed again: an inner block's local of the same name)
+    int m1;                                  // a3
+    int m0;                                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::DelOperate
+================
+*/
+#ifdef NON_MATCHING // 001b34a0 DelOperate__7ccEventFiii
+void ccEvent::DelOperate( int num, int except, int sf )
+{
+    int i;                                   // t1
+    // int i;                                   // v0 (listed again: an inner block's local of the same name)
+    int m1;                                  // a3
+    int m0;                                  // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::SetEventPos
+================
+*/
+#ifdef NON_MATCHING // 001b3590 SetEventPos__7ccEventFiiifPf
+void ccEvent::SetEventPos( int floor, int block, int posnum, float dirc, float *pos )
+{
+    ccEvPos *ep;                             // v0
+    int i;                                   // t1
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::SetEventPoint
+================
+*/
+#ifdef NON_MATCHING // 001b3620 SetEventPoint__7ccEventFiii
+void ccEvent::SetEventPoint( int floor, int block, int evnum )
+{
+    ccEvPoint *ep;                           // v0
+    int i;                                   // t0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::CamCtrl
+================
+*/
+#ifdef NON_MATCHING // 001b3680 CamCtrl__7ccEventFv
+void ccEvent::CamCtrl()
+{
+    short dv;                                // s5
+    short r1;                                // s4
+    short r0;                                // s3
+    short tr1;                               // s2
+    float pow;                               // $f2
+    // float pow;                               // $f2 (listed again: an inner block's local of the same name)
+    short r;                                 // v0
+    // short pow;                               // s2 (listed again: an inner block's local of the same name)
+    float powUD;                             // $f20
+    // short pow;                               // s2 (listed again: an inner block's local of the same name)
+    // short r;                                 // v0 (listed again: an inner block's local of the same name)
+    // short pow;                               // s2 (listed again: an inner block's local of the same name)
+    // short pow;                               // s2 (listed again: an inner block's local of the same name)
+    // float r;                                 // $f1 (listed again: an inner block's local of the same name)
+    // float r;                                 // $f1 (listed again: an inner block's local of the same name)
+    int t;                                   // v0
+    ccChar *ch;                              // v0
+    S *s;                                    // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::CamzCtrl
+================
+*/
+#ifdef NON_MATCHING // 001b4780 CamzCtrl__7ccEventFv
+void ccEvent::CamzCtrl()
+{
+    S *s;                                    // v0
+    ccEvCamz *lzp;                           // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::CamzMovMain
+================
+*/
+#ifdef NON_MATCHING // 001b48e0 CamzMovMain__7ccEventFP8ccEvCamz
+void ccEvent::CamzMovMain( ccEvCamz *lzp )
+{
+    S *s;                                    // v0
+    float lper;                              // $f20
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::CamzInpCtrl
+================
+*/
+#ifdef NON_MATCHING // 001b4b20 CamzInpCtrl__7ccEventFv
+void ccEvent::CamzInpCtrl()
+{
+    S *s;                                    // v0
+    ccEvCamz *lzp;                           // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEvent::CamzInpMain
+================
+*/
+#ifdef NON_MATCHING // 001b4c80 CamzInpMain__7ccEventFP8ccEvCamz
+void ccEvent::CamzInpMain( ccEvCamz *lzp )
+{
+    S *s;                                    // v0
+    float i;                                 // sp+108
+    float f;                                 // sp+112
+    int lnum;                                // s0
+    float lper1;                             // $f20
+    float lper0;                             // sp+112
+    // TODO
+}
+#endif
+
+/*
+================
+ccThCameraExecute
+================
+*/
+static void ccThCameraExecute( ccTscb *tscb )
+{
+    tscb->name = "EV CAM EXEC";
+    changeCamera( 3 );
+    for ( ;; )
+    {
+        eventMng->CamCtrl();
+        tscb->Breath( 1 );
+    }
+}
+
+/*
+================
+ccThEvHold
+================
+*/
+#ifdef NON_MATCHING // 001b5040 ccThEvHold__FP6ccTscb
+static void ccThEvHold( ccTscb *tscb )
+{
+    ccChar *ch;                              // v0
+    ccTscb *bossTscb;                        // v0
+    float pos1[4];                           // sp+128
+    float pos0[4];                           // sp+112
+    ccCharBaseParam *bp;                     // v0
+    int i;                                   // s2
+    int num;                                 // s1
+    ccEntryObj *lobj;                        // s0
+    int id;                                  // v0
+    int cate;                                // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccStartThEvent
+================
+*/
+void ccStartThEvent()
+{
+    eventMng->registNpcNum = 0;
+    eventMng->Init();
+    ccClearGtHack();
+    for ( int grp = 0; grp < 450; grp++ )
+    {
+        if ( saveData->eventFlag[grp] & ( (long)1 << 63 ) )
+        {
+            saveData->eventFlag[grp] |= (long)1 << 62;
+        }
+    }
+}
+
+/*
+================
+ccEnableThEvent
+================
+*/
+void ccEnableThEvent( int lv )
+{
+    eventMng->enablePhase = lv;
+    switch ( lv )
+    {
+    case 0:
+        for ( ;; )
+        {
+            int ph = eventMng->enablePhase;
+            if ( ph == 1 || ph < 0 )
+            {
+                break;
+            }
+            ccBreathThread( 1 );
+        }
+        break;
+    case 2:
+        for ( ;; )
+        {
+            int ph = eventMng->enablePhase;
+            if ( ph == 3 || ph < 0 )
+            {
+                break;
+            }
+            ccBreathThread( 1 );
+        }
+        break;
+    }
+}
+
+/*
+================
+ccDisableThEvent
+================
+*/
+void ccDisableThEvent()
+{
+    eventMng->DisableEvent();
+}
+
+/*
+================
+ccStartEvent
+================
+*/
+#ifdef NON_MATCHING // 001b5380 ccStartEvent__Fii
+void ccStartEvent( int vol, int sf )
+{
+    int grp;
+    int i;
+
+    for ( i = 1; i < vol; i++ )
+    {
+        saveData->clearFlag++;
+    }
+    grp = 0;
+    if ( vol >= 2 )
+    {
+        for ( ; grp < 50; grp++ )
+        {
+            ccEventFlagSet( grp );
+        }
+        if ( sf == 0 )
+        {
+            saveData->eventFlag[62] |= (long)1 << 62;
+        }
+        else
+        {
+            for ( grp = 50; grp < 100; grp++ )
+            {
+                ccEventFlagSet( grp );
+            }
+        }
+        grp = 100;
+    }
+    if ( vol >= 3 )
+    {
+        saveData->crisis = 1;
+        for ( grp = 100; grp < 150; grp++ )
+        {
+            ccEventFlagSet( grp );
+        }
+        if ( sf == 0 )
+        {
+            saveData->eventFlag[163] |= (long)1 << 62;
+        }
+        else
+        {
+            for ( grp = 150; grp < 200; grp++ )
+            {
+                ccEventFlagSet( grp );
+            }
+        }
+        grp = 200;
+    }
+    if ( vol >= 4 )
+    {
+        for ( grp = 200; grp < 250; grp++ )
+        {
+            ccEventFlagSet( grp );
+        }
+        if ( sf == 0 )
+        {
+            saveData->eventFlag[263] |= (long)1 << 62;
+        }
+        else
+        {
+            for ( grp = 250; grp < 300; grp++ )
+            {
+                ccEventFlagSet( grp );
+            }
+        }
+        grp = 300;
+    }
+    saveData->eventFlag[grp] |= (long)1 << 62;
+}
+#endif
+
+/*
+================
+ccStartEventConvert
+================
+*/
+void ccStartEventConvert()
+{
+    int grp = 0;
+
+    switch ( volumeNum )
+    {
+    case 2:
+        grp = 100;
+        break;
+    case 3:
+        grp = 200;
+        break;
+    case 4:
+        grp = 300;
+        break;
+    }
+    saveData->eventFlag[grp] |= (long)1 << 62;
+}
+
+/*
+================
+ccEventStream
+================
+*/
+#ifdef NON_MATCHING // 001b5670 ccEventStream__Fii
+void ccEventStream( int num, int mf )
+{
+    ccEvMsgData *smn;                        // s2
+    int msg;                                 // v0
+    ccMsgData m;                             // sp+112
+    ccLayer *msgLayer;                       // v0
+    ccEvMsgData *sm;                         // s4
+    ccStream *ccs;                           // s4
+    ccTscb *tsmStrm;                         // v0
+    unsigned int bgcol;                      // s5
+    // TODO
+}
+#endif
+
+/*
+================
+ccThEvent
+================
+*/
+#ifdef NON_MATCHING // 001b5a60 ccThEvent__FP6ccTscb
+void ccThEvent( ccTscb *tscb )
+{
+    int m;                                   // s1
+    int grp;                                 // s0
+    int id;                                  // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+eventSub
+================
+*/
+#ifdef NON_MATCHING // 001b5ef0 eventSub__Fi
+static void eventSub( int grp )
+{
+    int ev;                                  // s0
+    short *eot;                              // sp+76
+    ccEvTbl *tbl;                            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEventFlagSet
+================
+*/
+#ifdef NON_MATCHING // 001b6160 ccEventFlagSet__Fi
+void ccEventFlagSet( int grp )
+{
+    int ev;                                  // s0
+    short *eot;                              // sp+60
+    ccEvTbl *tbl;                            // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryEventMng
+================
+*/
+#ifdef NON_MATCHING // 001b62e0 ccEntryEventMng__Fv
+void ccEntryEventMng()
+{
+    float posP[4];                           // sp+352
+    ccEntryParam param;                      // sp+256
+    int i;                                   // a0
+    ccEvPos *ep;                             // v0
+    ccEvEntryMc *ent;                        // v0
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    // float posP[4];                           // sp+240 (listed again: an inner block's local of the same name)
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
+    ccDummyPosRotChunk *dmy;                 // s2
+    ccChar *ch;                              // s1
+    ccTscb *tscb;                            // v0
+    // float posP[4];                           // sp+224 (listed again: an inner block's local of the same name)
+    // ccEntryParam param;                      // sp+128 (listed again: an inner block's local of the same name)
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
+    // float posP[4];                           // sp+112 (listed again: an inner block's local of the same name)
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
+    // ccDummyPosRotChunk *dmy;                 // s3 (listed again: an inner block's local of the same name)
+    // ccSpcChar *ch;                           // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    int t;                                   // a0
+    // ccEvEntry *ent;                          // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    float rot[4];                            // sp+96
+    float pos[4];                            // sp+80
+    // TODO
+}
+#endif
+
+/*
+================
+ccEntryRandomNpc
+================
+*/
+#ifdef NON_MATCHING // 001b6cf0 ccEntryRandomNpc__Fv
+static void ccEntryRandomNpc()
+{
+    int id;                                  // v0
+    int i;                                   // s0
+    // TODO
+}
+#endif
+
+/*
+================
+ccRegisterEventMng
+================
+*/
+#ifdef NON_MATCHING // 001b6d70 ccRegisterEventMng__Fi
+void ccRegisterEventMng( int flag )
+{
+    int lid;                                 // v0
+    ccEvEntryMc *ent;                        // v0
+    int i;                                   // s0
+    // int lid;                                 // v0 (listed again: an inner block's local of the same name)
+    int sn;                                  // v0
+    int t;                                   // v1
+    // ccEvEntry *ent;                          // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // s0 (listed again: an inner block's local of the same name)
+    // int t;                                   // v0 (listed again: an inner block's local of the same name)
+    // ccEvEntry *ent;                          // v0 (listed again: an inner block's local of the same name)
+    // int i;                                   // a1 (listed again: an inner block's local of the same name)
+    int de;                                  // a0
+    // TODO
+}
+#endif
+
+/*
+================
+ccRegisterDifficultyEnemy
+================
+*/
+#ifdef NON_MATCHING // 001b7020 ccRegisterDifficultyEnemy__Fv
+static void ccRegisterDifficultyEnemy()
+{
+    int fl;                                  // v0
+    WORDPARAM *wp;                           // a0
+    // int fl;                                  // v0 (listed again: an inner block's local of the same name)
+    // WORDPARAM *wp;                           // a0 (listed again: an inner block's local of the same name)
+    EVENTAREA_INFO *info;                    // v0
+    int lrk;                                 // v0
+    int ltp;                                 // s0
+    int lsv;                                 // v0
+    // TODO
+}
+#endif
+
+/*
+================
+ccRegisterRegularGimmick
+================
+*/
+#ifdef NON_MATCHING // 001b71b0 ccRegisterRegularGimmick__Fv
+static void ccRegisterRegularGimmick()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccRegisterRegularNpc
+================
+*/
+#ifdef NON_MATCHING // 001b7620 ccRegisterRegularNpc__Fv
+static void ccRegisterRegularNpc()
+{
+    // TODO
+}
+#endif
+
+/*
+================
+ccRegisterRandomNpc
+================
+*/
+#ifdef NON_MATCHING // 001b7660 ccRegisterRandomNpc__Fi
+static void ccRegisterRandomNpc( int entNum )
+{
+    int id;                                  // v1
+    int i;                                   // s1
+    // int i;                                   // a0 (listed again: an inner block's local of the same name)
+    char list[50];                           // sp+48
+    int m;                                   // s0
+    // int i;                                   // a2 (listed again: an inner block's local of the same name)
+    // TODO
+}
+#endif
+
+/*
+================
+ccClearGtHack
+================
+*/
+void ccClearGtHack()
+{
+    if ( !( game->GetArea() == 1
+            || ( game->GetArea() == 2 && ( worldman->GetDungeonType() == 8 || worldman->GetDungeonType() == 9 ) ) )
+         || game->areaPrev )
+    {
+        gtHackFlag = 0;
+    }
+}
+
+/*
+================
+ccSetGtHack
+================
+*/
+void ccSetGtHack()
+{
+    gtHackFlag = 1;
+}
+
+/*
+================
+ccCheckGtHack
+================
+*/
+int ccCheckGtHack()
+{
+    return gtHackFlag;
+}
+
+// __sinit_evmng.cpp: the compiler's static initializer for this unit's globals
+
