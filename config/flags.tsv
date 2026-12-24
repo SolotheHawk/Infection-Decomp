@@ -199,4 +199,4 @@ system/syspcm.cpp	-O4,p	delay 8/9; all ten functions match at -O4,p
 system/system.cpp	-O4,p	delay 12/13
 system/sysview.cpp	-O4,p	delay 8/8
 system/thread.cpp	-O2,p	probe (ccSleepThread, ccWakeAllThread: the loop-exit nops need ,p; -inline auto not needed)
-system/ungzip.cpp	-O2	delay 0/15
+system/ungzip.cpp	-O2,p -inline auto	7 functions match only with ,p (-O2 matches 4); -inline auto: flush_window expands updcrc, inflate_fixed and inflate_dynamic expand huft_free, each after its out-of-line copy

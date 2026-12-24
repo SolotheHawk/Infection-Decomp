@@ -8,7 +8,8 @@
 #ifndef UNGZIP_H
 #define UNGZIP_H
 
-class ccRingBufferTh;
+#include "system/ringbuff.h"
+
 class ccUngzip;
 
 class ccUngzip
@@ -40,6 +41,8 @@ public:
     int inflate_stored();
     int huft_free( ccUngzip::huft * );
     int inflate_dynamic();
+    // next byte of the input, reading the next block when the current one is used up (invented name)
+    unsigned char GetByte();
 
     ccRingBufferTh *rb;                          // 0x00
     ccRingBufferTh *wb;                          // 0x04
@@ -67,5 +70,16 @@ extern int dbits;
 extern unsigned int bb;
 extern unsigned int bk;
 extern unsigned int hufts;
+
+// newlib's stderr, as <stdio.h> reaches it: no SDK headers survive
+struct _reent
+{
+    int _errno;
+    void *_stdin;
+    void *_stdout;
+    void *_stderr;
+};
+extern struct _reent *_impure_ptr __attribute__( ( section( ".data" ) ) );
+extern "C" int fprintf( void *stream, const char *format, ... );
 
 #endif // UNGZIP_H
