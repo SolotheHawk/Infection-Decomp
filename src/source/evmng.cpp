@@ -1612,7 +1612,6 @@ static void ccThCameraExecute( ccTscb *tscb )
 ccThEvHold
 ================
 */
-#ifdef NON_MATCHING // 001b5040 ccThEvHold__FP6ccTscb
 static void ccThEvHold( ccTscb *tscb )
 {
     ccEntryObj *lobj;
@@ -1661,7 +1660,7 @@ static void ccThEvHold( ccTscb *tscb )
         case 7:
         {
             ccTscb *bossTscb = eventMng->bossTscb;
-            if ( id == eventMng->bossEntry && bossTscb && bossTscb->param[0] )
+            if ( id == eventMng->GetBossEntry() && bossTscb && bossTscb->param[0] )
             {
                 ccChar *ch = ccCheckTargetTypeId( 1 << cate, id );
                 ch->EntryAffect( 0, 5, 0, 0, 0 );
@@ -1676,7 +1675,6 @@ static void ccThEvHold( ccTscb *tscb )
         }
     }
 }
-#endif
 
 /*
 ================
