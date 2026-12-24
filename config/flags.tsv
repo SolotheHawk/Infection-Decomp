@@ -18,7 +18,7 @@ source/area05.cpp	-O2,p	probe: DrawBG/DrawFloor (loop-exit nop needs ,p)
 source/area06.cpp	-O2,p	probe: DrawBG/DrawFloor (loop-exit nop needs ,p)
 source/area07.cpp	-O2,p	probe: DrawBG/DrawFloor (loop-exit nop needs ,p)
 source/areab0.cpp	-O2,p	probe: DrawBG/DrawFloor/DrawObj (loop-exit nop needs ,p)
-source/areabk0.cpp	-O2	delay 0/12
+source/areabk0.cpp	-O2,p	probe: DrawFloor, DrawObj, DrawRock (loop-exit nop needs ,p)
 source/audio.cpp	-O2,p -inline level=3	-O2,p: loop nop; level=3: retail expands the inline std::vector destructor chain (three dtors) into Audio_control::~Audio_control
 source/bbs.cpp	-O2,p	probe: ccBBSThreadObj ctor (the loop-exit nop needs ,p); ccScrollBar::Init
 source/book.cpp	-O2,p -inline level=3	loop-exit nops in the list pages; the item messages expand two inline levels deep
