@@ -470,7 +470,7 @@ int ccEvent::CheckCurrentOpen( int grp )
 ccEvent::CheckOpen
 ================
 */
-#ifdef NON_MATCHING // 001a7400 CheckOpen__7ccEventFRPsiii OPEN: 234 of 1606 words, register/schedule: eos pointers, loop counters and item locals take other registers; retail masks ccCheckActiveObject to 8 bits, ours does not
+#ifdef NON_MATCHING // 001a7400 CheckOpen__7ccEventFRPsiii OPEN: 288 of 1606 words, register/schedule: eos pointers, loop counters and item locals take other registers; retail masks ccCheckActiveObject to 8 bits, ours does not; 234 words with ccSaveData event flag, member, news and friendship accessors and ccGame::GetFloor
 int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
 {
     int ret = 0;
@@ -505,7 +505,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( saveData->GetEventFlag( eos->grp ) & ( (long)1 << 62 ) )
+                    if ( saveData->eventFlag[eos->grp] & ( (long)1 << 62 ) )
                     {
                         onum1++;
                     }
@@ -522,7 +522,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( saveData->CheckEventFlag( grp, eos->num ) )
+                    if ( saveData->eventFlag[grp] & ( (long)1 << eos->num ) )
                     {
                         onum1++;
                     }
@@ -575,7 +575,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                         ccEvPoint *p = &evPoint[i];
                         if ( p->evnum == eos->num )
                         {
-                            if ( p->floor == game->GetFloor() && p->block == game->GetBlock() )
+                            if ( p->floor == game->floor && p->block == game->GetBlock() )
                             {
                                 onum1++;
                             }
@@ -596,7 +596,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 {
                     onum0++;
                     if ( eos->area == game->GetArea() && eos->town == game->GetTown() && eos->field == game->GetField()
-                         && eos->dungeon == game->GetDungeon() && eos->floor == game->GetFloor() && eos->block == game->GetBlock() )
+                         && eos->dungeon == game->GetDungeon() && eos->floor == game->floor && eos->block == game->GetBlock() )
                     {
                         onum1++;
                     }
@@ -664,7 +664,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( eos->floor == game->GetFloor() && eos->block == game->GetBlock() )
+                    if ( eos->floor == game->floor && eos->block == game->GetBlock() )
                     {
                         onum1++;
                     }
@@ -1019,7 +1019,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( saveData->GetWebnewsList( eos->news ) == 3 )
+                    if ( saveData->webnewsList[eos->news] == 3 )
                     {
                         onum1++;
                     }
@@ -1129,7 +1129,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( saveData->CheckMemberCall( eos->code ) )
+                    if ( saveData->partyMemberCall & ( 1 << eos->code ) )
                     {
                         onum1++;
                     }
@@ -1432,7 +1432,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    int num = saveData->GetFriendship( eos->code );
+                    int num = saveData->spcParam[eos->code].friendship;
                     switch ( eos->comp )
                     {
                     case 0:
@@ -1523,7 +1523,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( saveData->CheckMemberSave( eos->code ) )
+                    if ( saveData->partyMemberSave & ( 1 << eos->code ) )
                     {
                         onum1++;
                     }
