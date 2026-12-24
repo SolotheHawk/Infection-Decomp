@@ -966,7 +966,6 @@ void BOOK::PadControl()
 BOOK::BookAddItem
 ================
 */
-#ifdef NON_MATCHING // 0040d990 BookAddItem__4BOOKFP8BOOKITEM
 int BOOK::BookAddItem( BOOKITEM * )
 {
     char tmp[128];
@@ -981,7 +980,7 @@ int BOOK::BookAddItem( BOOKITEM * )
     {
     case 2:
         sprintf( tmp, "%s%.2d", bookWallPaperAdd, bookItemList[saveData->hyItem].item );
-        strcpy( str, tmp );
+        strcpy( str, (char *)tmp );
         OpenMsg( str, bookItemAddMsg );
         num = bookItemList[saveData->hyItem].item - 1;
         flag = 1 << num % 32;
@@ -989,7 +988,7 @@ int BOOK::BookAddItem( BOOKITEM * )
         break;
     case 1:
         sprintf( tmp, "%s%.2d", bookBgmAdd, bookItemList[saveData->hyItem].item );
-        strcpy( str, tmp );
+        strcpy( str, (char *)tmp );
         OpenMsg( str, bookItemAddMsg );
         num = bookItemList[saveData->hyItem].item - 1;
         flag = 1 << num % 32;
@@ -997,7 +996,7 @@ int BOOK::BookAddItem( BOOKITEM * )
         break;
     case 4:
         sprintf( tmp, "%s%.2d", bookMovieAdd, bookItemList[saveData->hyItem].item );
-        strcpy( str, tmp );
+        strcpy( str, (char *)tmp );
         OpenMsg( str, bookItemAddMsg, bookMovieNotice );
         num = bookItemList[saveData->hyItem].item - 1;
         flag = 1 << num % 32;
@@ -1007,31 +1006,58 @@ int BOOK::BookAddItem( BOOKITEM * )
     saveData->hyItem++;
     return 1;
 }
-#endif
 
 /*
 ================
 BOOK::GetBook01Item
 ================
 */
-#ifdef NON_MATCHING // 0040ddd0 GetBook01Item__4BOOKFP8BOOKITEMiiii
 void BOOK::GetBook01Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
-    char s1[128];                            // sp+272
-    char s0[128];                            // sp+144
-    int sec;                                 // v0
-    int min;                                 // v0
-    int hour;                                // v0
-    // TODO
+    char s0[128];
+    char s1[128];
+    int sec;
+    int min;
+    int hour;
+
+    if ( saveData->hyProccess[type][sel] < num )
+    {
+        ItemEffect();
+        switch ( sel )
+        {
+        case 0:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, (char *)s0 );
+            strcpy( s0, BookItemMsg10.str[1] );
+            strcat( s0, s1 );
+            strcat( s0, BookItemMsg10.str[2] );
+            OpenMsg( s0, "" );
+            break;
+        case 1:
+            hour = itemtbl->cnt / 10000;
+            min = itemtbl->cnt % 10000 / 100;
+            sec = itemtbl->cnt % 10000 % 100;
+            sprintf( s0, "%d:%.2d:%.2d", hour, min, sec );
+            strcpy( s1, (char *)s0 );
+            strcpy( s0, BookItemMsg11.str[1] );
+            strcat( s0, s1 );
+            strcat( s0, BookItemMsg11.str[2] );
+            OpenMsg( s0, "" );
+            break;
+        }
+        OpenMsg( BookItemMsg1.str[1], BookItemMsg1.str[2] );
+        if ( BookAddItem( itemtbl ) == 1 )
+        {
+            saveData->hyProccess[type][sel] = num;
+        }
+    }
 }
-#endif
 
 /*
 ================
 BOOK::GetBook02Item
 ================
 */
-#ifdef NON_MATCHING // 0040e220 GetBook02Item__4BOOKFP8BOOKITEMiiii
 void BOOK::GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
     if ( saveData->hyProccess[type][sel] < num )
@@ -1044,7 +1070,7 @@ void BOOK::GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
         {
         case 0:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, s0 );
+            strcpy( s1, (char *)s0 );
             strcpy( s0, BookItemMsg20.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg20.str[2] );
@@ -1052,7 +1078,7 @@ void BOOK::GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             break;
         case 1:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, s0 );
+            strcpy( s1, (char *)s0 );
             strcpy( s0, BookItemMsg21.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg21.str[2] );
@@ -1060,7 +1086,7 @@ void BOOK::GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             break;
         case 2:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, s0 );
+            strcpy( s1, (char *)s0 );
             strcpy( s0, BookItemMsg22.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg22.str[2] );
@@ -1074,7 +1100,6 @@ void BOOK::GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
         }
     }
 }
-#endif
 
 /*
 ================
@@ -1109,14 +1134,48 @@ void BOOK::GetBook04Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 BOOK::GetBook06Item
 ================
 */
-#ifdef NON_MATCHING // 0040f100 GetBook06Item__4BOOKFP8BOOKITEMiiii
 void BOOK::GetBook06Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
-    char s1[128];                            // sp+272
-    char s0[128];                            // sp+144
-    // TODO
+    char s0[128];
+    char s1[128];
+
+    if ( saveData->hyProccess[type][sel] < num )
+    {
+        ItemEffect();
+        switch ( sel )
+        {
+        case 0:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, (char *)s0 );
+            strcpy( s0, BookItemMsg60.str[1] );
+            strcat( s0, s1 );
+            strcat( s0, BookItemMsg60.str[2] );
+            OpenMsg( s0, "" );
+            break;
+        case 1:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, (char *)s0 );
+            strcpy( s0, BookItemMsg61.str[1] );
+            strcat( s0, s1 );
+            strcat( s0, BookItemMsg61.str[2] );
+            OpenMsg( s0, BookItemMsg61.str[3] );
+            break;
+        case 2:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, (char *)s0 );
+            strcpy( s0, BookItemMsg62.str[1] );
+            strcat( s0, s1 );
+            strcat( s0, BookItemMsg62.str[2] );
+            OpenMsg( s0, "" );
+            break;
+        }
+        OpenMsg( BookItemMsg6.str[1], BookItemMsg6.str[2] );
+        if ( BookAddItem( itemtbl ) == 1 )
+        {
+            saveData->hyProccess[type][sel] = num;
+        }
+    }
 }
-#endif
 
 /*
 ================
