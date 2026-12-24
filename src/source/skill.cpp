@@ -1795,12 +1795,17 @@ int ccSkillHold( ccChar *caster, float *tPos, int tType, ccSkillParam *skillPara
     return result;
 }
 
+// invented name: whether the character is of one of the given types (0x7 party, 0x60 enemy, 0x80 boss)
+static inline int ccCheckCharType( ccChar *ch, int type )
+{
+    return type & ch->base->type;
+}
+
 /*
 ================
 ccSkillModifyCondition
 ================
 */
-#ifdef NON_MATCHING // 005756f0 ccSkillModifyCondition__FP6ccCharP6ccChariii OPEN: 8 of 213 words, register: tType and successFlag take s5 and s6 the other way round
 int ccSkillModifyCondition( ccChar *caster, ccChar *target, int skillID, int item, int successFlag )
 {
     struct S
@@ -1840,7 +1845,7 @@ int ccSkillModifyCondition( ccChar *caster, ccChar *target, int skillID, int ite
         }
         for ( ; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
-            if ( ( tType & cmnd->base->type ) && cmnd->condition.dead == 0 )
+            if ( ccCheckCharType( cmnd, tType ) && cmnd->condition.dead == 0 )
             {
                 sceVu0CopyVector( s->pos1, cmnd->posP );
                 sceVu0SubVector( s->pos1, s->pos1, s->pos0 );
@@ -1883,7 +1888,6 @@ int ccSkillModifyCondition( ccChar *caster, ccChar *target, int skillID, int ite
     ccSys->spadAdrs = (unsigned int)s;
     return result;
 }
-#endif
 
 /*
 ================

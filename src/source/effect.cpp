@@ -5197,7 +5197,7 @@ ccEffect *effUpheavalFragment( sceVu0FVECTOR p, sceVu0FVECTOR r, float v, int n,
             sceVu0CopyVector( eff->pos, p );
             if ( atr == 2 )
             {
-                tex = (ccEff *)eff->effPtr;
+                tex = eff->GetEff();
                 tex->patNum = p2;
                 tex->rotate = DEG2RAD( ( rand() >> 3 ) & 0xf800 );
             }
@@ -5608,7 +5608,7 @@ ccEffect *effSmmonsFragment( sceVu0FVECTOR p, sceVu0FVECTOR r, float v, int num,
             }
             if ( atr == 32 )
             {
-                tex = (ccEff *)eff->effPtr;
+                tex = eff->GetEff();
                 tex->rotate = DEG2RAD( ( rand() >> 3 ) & 0xf800 );
             }
             switch ( atr & 0xfc )
@@ -6757,7 +6757,7 @@ void effSkillTornadeObjectPos( float *tpos, float *v, int atr, int level )
         eff->lifeTime = 30;
         eff->level = level;
         eff->param = atr;
-        sceVu0CopyVector( eff->speed, v );
+        eff->SetSpeed( v );
         sceVu0CopyVector( eff->posT, tpos );
     }
 }
@@ -6777,7 +6777,7 @@ void effSkillTornadeObjectPos( float *tpos, float *offset, float *v, int atr, in
         eff->lifeTime = 30;
         eff->level = level;
         eff->param = atr;
-        sceVu0CopyVector( eff->speed, v );
+        eff->SetSpeed( v );
         sceVu0CopyVector( eff->posT, tpos );
         sceVu0CopyVector( eff->offset, offset );
     }
@@ -6788,7 +6788,7 @@ void effSkillTornadeObjectPos( float *tpos, float *offset, float *v, int atr, in
 effSkillTornadeObjPos
 ================
 */
-#ifdef NON_MATCHING // 001d57b0 effSkillTornadeObjPos__FPfPfPfi OPEN: 10 of 217 words, register/schedule: params land in s7,s8,s2,s1 (tpos,offset,v,atr) where retail has s8,s2,s1,s7; same rotation as the Fragment family
+#ifdef NON_MATCHING // 001d57b0 effSkillTornadeObjPos__FPfPfPfi OPEN: 4 of 217 words, register/schedule: params land in s7,s8,s2,s1 (tpos,offset,v,atr) where retail has s8,s2,s1,s7; same rotation as the Fragment family
 void effSkillTornadeObjPos( float *tpos, float *offset, float *v, int atr )
 {
     ccEffect *eff;
@@ -6824,14 +6824,14 @@ void effSkillTornadeObjPos( float *tpos, float *offset, float *v, int atr )
     if ( eff )
     {
         eff->lifeTime = 35;
-        sceVu0CopyVector( eff->speed, v );
+        eff->SetSpeed( v );
         sceVu0CopyVector( eff->posT, tpos );
         eff->velocity = 0.1f * ( v[3] * (float)( ( rn & 0xff0 ) % 7 + 1 ) );
         eff->rotSpeed[2] = rn & 0xf000;
         sceVu0ScaleVector( eff->scale, oneVector, s );
         if ( atr & 0x30 )
         {
-            tex = (ccEff *)eff->effPtr;
+            tex = eff->GetEff();
             eff->texAnmPat = p1;
             tex->rotate = DEG2RAD( ( rand() >> 3 ) & 0xf100 );
         }
@@ -6981,7 +6981,7 @@ void effSkillChargeObj( ccChar *tp, float r, int atr, int *sw, int wait )
         sp[2] += 50.0f;
         if ( atr & 0x20 )
         {
-            tex = (ccEff *)eff->effPtr;
+            tex = eff->GetEff();
             tex->rotate = DEG2RAD( ( rand() >> 3 ) & 0xf800 );
         }
         if ( atr & 0x80 )
@@ -7120,7 +7120,7 @@ ccEffect *effSmokeSparks( float *p, float *r, float v, float s, int n )
 effSmokeLeaf
 ================
 */
-#ifdef NON_MATCHING // 001d6a70 effSmokeLeaf__FPfPfffi OPEN: 23 of 205 words, register/schedule: rn lands in s4 where retail has s2; no order of the declarations alone settles it
+#ifdef NON_MATCHING // 001d6a70 effSmokeLeaf__FPfPfffi OPEN: 12 of 205 words, register/schedule: rn lands in s4 where retail has s2; no order of the declarations alone settles it
 ccEffect *effSmokeLeaf( float *p, float *r, float v, float s, int n )
 {
     int i;
@@ -7156,7 +7156,7 @@ ccEffect *effSmokeLeaf( float *p, float *r, float v, float s, int n )
             x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
             sceVu0ScaleVector( eff->speed, a, v * x );
             eff->velocity = v * x;
-            tex = (ccEff *)eff->effPtr;
+            tex = eff->GetEff();
             tex->rotate = DEG2RAD( ( rand() >> 3 ) & 0xf100 );
             tex->SetFogSw( 1 );
             gp = new ccParticleGenerator( &particleGeneratorTbl[85], 0, 0, 0, 0 );
@@ -7387,7 +7387,7 @@ int checkEffAbilityColor( int ab )
 effDrainCtrl
 ================
 */
-#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii OPEN: 10 of 146 words, register/schedule: type, time, num land in s3, s2, s5 where retail has s5, s3, s2; a do-while macro around the target store and copy closes it, but the same macro breaks effSkillStart and effSkillStartEffect, so it is no original macro
+#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii OPEN: 10 of 146 words, register/schedule: type, time, num land in s3, s2, s5 where retail has s5, s3, s2; a do-while macro around the target store and copy closes it, but the same macro breaks effSkillStart and effSkillStartEffect, so it is no original macro; an inline function setting the target leaves the 10 words
 ccEffect *effDrainCtrl( ccChar *ap, ccChar *bp, int type, int time, int num )
 {
     ccEffect *eff;

@@ -490,7 +490,6 @@ void ccSound::sdCommand()
 ccSndCmd
 ================
 */
-#ifdef NON_MATCHING // 00181a60 ccSndCmd__Fii OPEN: 31 of 112 words, register/schedule: command takes v0 here and a2 in retail (the temporaries shift down one register)
 int ccSndCmd( int command, int data )
 {
     int rsize;
@@ -507,8 +506,8 @@ int ccSndCmd( int command, int data )
         return -1;
     }
     ccSnd->rpcCmd = 1;
-    if ( (unsigned int)( command - 0x40 ) < 2 || command == 0x8090 || command == 0x80c0
-        || (unsigned int)( command - 0xb0 ) < 4 || command == 0x110 || command == 0x111 )
+    if ( command == 0x40 || command == 0x41 || command == 0x8090 || command == 0x80c0
+        || command == 0xb0 || command == 0xb1 || command == 0xb2 || command == 0xb3 || command == 0x110 || command == 0x111 )
     {
         mode = 1;
     }
@@ -550,7 +549,6 @@ int ccSndCmd( int command, int data )
     ccSnd->rpcCmd = 0;
     return sbuff[0];
 }
-#endif
 
 /*
 ================

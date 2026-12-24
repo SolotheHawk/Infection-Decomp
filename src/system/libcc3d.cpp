@@ -3958,16 +3958,36 @@ static void ccSetFogBlendColor( float &fog, unsigned int &fogCol, float zz, int 
 }
 #endif
 
+// invented names: the DMA tag setters, and the material's texture offset (u and v read as one word)
+static inline void ccSetDmaTag( _sceDmaTag *tag, int id, int qwc, void *next )
+{
+    *(u_long128 *)tag = 0;
+    tag->id = id;
+    tag->qwc = qwc;
+    tag->next = (_sceDmaTag *)next;
+}
+
+static inline void ccSetDmaTag( _sceDmaTag *tag, int id, int qwc )
+{
+    *(u_long128 *)tag = 0;
+    tag->id = id;
+    tag->qwc = qwc;
+}
+
+static inline unsigned int ccGetMaterialUV( ccMaterial *mat )
+{
+    return mat ? *(unsigned int *)&mat->u : 0;
+}
+
+
 /*
 ================
 ccSetModelPacket
 ================
 */
-#ifdef NON_MATCHING // 0013e130 ccSetModelPacket__FP16ccDrawModelParam OPEN: 10 of 135 words, register/schedule: retail hoists the loads of the call tag fields and the d1 address above the first tag store; uv (the u/v word at ccMaterial+0x14, read as one word) is an invented local
 _sceDmaTag *ccSetModelPacket( ccDrawModelParam *param )
 {
-    ccModel_ModelPacket *pk;                 // v0
-
+    ccModel_ModelPacket *pk;
     if ( !param->dmaTagData )
     {
         param->dmaTagData = (_sceDmaTag *)param->layer->packetCtrl.GetWork(
@@ -3985,15 +4005,10 @@ _sceDmaTag *ccSetModelPacket( ccDrawModelParam *param )
     pk = (ccModel_ModelPacket *)param->layer->packetCtrl.GetWork( sizeof( ccModel_ModelPacket ) );
     if ( pk )
     {
-        unsigned int uv = param->mmat->material ? *(unsigned int *)&param->mmat->material->u : 0;
+        unsigned int uv = ccGetMaterialUV( param->mmat->material );
 
-        *(u_long128 *)&pk->d0.callTag = 0;
-        pk->d0.callTag.id = 0x50;
-        pk->d0.callTag.qwc = 2;
-        pk->d0.callTag.next = param->dmaTagData;
-        *(u_long128 *)&pk->d1.nextTag = 0;
-        pk->d1.nextTag.id = 0x20;
-        pk->d1.nextTag.qwc = 0;
+        ccSetDmaTag( &pk->d0.callTag, 0x50, 2, param->dmaTagData );
+        ccSetDmaTag( &pk->d1.nextTag, 0x20, 0 );
         ccLinkPacketAfter( &pk->d1.nextTag, &pk->d1.nextTag, &pk->d0.callTag );
         pk->d0.vif0[0] = 0x11000000;
         pk->d0.vif0[1] = 0x05000000;
@@ -4006,7 +4021,6 @@ _sceDmaTag *ccSetModelPacket( ccDrawModelParam *param )
     }
     return &pk->d0.callTag;
 }
-#endif
 
 /*
 ================
@@ -4484,22 +4498,26 @@ void ccClump::Draw()
     }
 }
 
+// invented name: absolute value (the pivot search of sceVu0InversMatrix2)
+static inline float ccAbsFloat( float x )
+{
+    return x < 0.0f ? -x : x;
+}
+
 /*
 ================
 sceVu0InversMatrix2
 ================
 */
-#ifdef NON_MATCHING // 0013f580 sceVu0InversMatrix2__FPA4_fPA4_f OPEN: 7 of 183 words, register/schedule: in the pivot search retail holds |m1[c][rowMax]| in $f1 and |m1[c][r]| in $f0; this build has them the other way round
 void sceVu0InversMatrix2( float (*m0)[4], float (*m2)[4] )
 {
-    float m1[4][4];                          // sp+96
-    unsigned int r;                          // a0
-    unsigned int c;                          // s1
-    unsigned int cc;                         // t0
-    unsigned int rowMax;                     // s2
-    unsigned int row;                        // a2
-    float tmp;                               // $f1
-
+    float m1[4][4];
+    unsigned int r;
+    unsigned int c;
+    unsigned int cc;
+    unsigned int rowMax;
+    unsigned int row;
+    float tmp;
     sceVu0CopyMatrix( m1, m2 );
     sceVu0UnitMatrix( m0 );
     for ( c = 0; c < 4; c++ )
@@ -4507,12 +4525,7 @@ void sceVu0InversMatrix2( float (*m0)[4], float (*m2)[4] )
         rowMax = c;
         for ( r = c + 1; r < 4; r++ )
         {
-            tmp = m1[c][rowMax];
-            if ( tmp < 0.0f )
-            {
-                tmp = -tmp;
-            }
-            if ( ( m1[c][r] < 0.0f ? -m1[c][r] : m1[c][r] ) > tmp )
+            if ( ccAbsFloat( m1[c][r] ) > ccAbsFloat( m1[c][rowMax] ) )
             {
                 rowMax = r;
             }
@@ -4550,7 +4563,6 @@ void sceVu0InversMatrix2( float (*m0)[4], float (*m2)[4] )
         }
     }
 }
-#endif
 
 
 /*

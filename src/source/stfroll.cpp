@@ -642,7 +642,7 @@ void ccThStaffRollCtrl::_End()
 ccThStaffRollCtrl::_BGOnly
 ================
 */
-#ifdef NON_MATCHING // 00413690 _BGOnly__17ccThStaffRollCtrlFv OPEN: 2 of 116 words, register/schedule: retail loads m_pageNum before m_pageIndex in the last-page test (m_pageIndex == m_pageNum - 1), this build loads m_pageIndex first
+#ifdef NON_MATCHING // 00413690 _BGOnly__17ccThStaffRollCtrlFv OPEN: 2 of 116 words, register/schedule: retail loads m_pageNum before m_pageIndex in the last-page test (m_pageIndex == m_pageNum - 1), this build loads m_pageIndex first; a GetPageNum() accessor closes it, but every other use of m_pageNum matches with or without one
 void ccThStaffRollCtrl::_BGOnly()
 {
     ccMask *maskBG;
@@ -703,12 +703,18 @@ void ccThStaffRollCtrl::_BGOnly()
 }
 #endif
 
+// stand-in: only the load order in the constructor argues for it
+static inline ccLayer *GetSysLayer()
+{
+    return &sysLayer;
+}
+
 /*
 ================
 ccThStaffRollLine::ccThStaffRollLine
 ================
 */
-#ifdef NON_MATCHING // 00413860 __ct__17ccThStaffRollLineFv OPEN: 3 of 44 words, register/schedule: retail loads the address of sysLayer before it reads m_kanji again, this build after
+#ifdef NON_MATCHING // 00413860 __ct__17ccThStaffRollLineFv MATCH-PENDING: R17, exact only with GetSysLayer, a pass-through nothing but the load order argues for; with &sysLayer passed directly retail loads the address before it reads m_kanji again (3 of 44 words)
 ccThStaffRollLine::ccThStaffRollLine()
 {
     m_x = 0;
@@ -716,8 +722,8 @@ ccThStaffRollLine::ccThStaffRollLine()
     m_linkRoot = 0;
     m_kanji = new ccKanji;
     m_kanji->SetKt( 3 );
-    m_kanji->SetLayer( &sysLayer );
-    m_setLayer = &sysLayer;
+    m_kanji->SetLayer( GetSysLayer() );
+    m_setLayer = GetSysLayer();
     Init();
     m_setCtrl = 0;
     m_lineIndex = 0;

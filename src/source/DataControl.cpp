@@ -919,7 +919,6 @@ void Data_Control::Delete()
 Data_Control::CurRepeat
 ================
 */
-#ifdef NON_MATCHING // 00403710 CurRepeat__12Data_ControlFUi OPEN: 1 of 54 words, register: the operands of the and with key are exchanged
 unsigned char Data_Control::CurRepeat( unsigned int key )
 {
     if ( ccSys->pad[0].push & key )
@@ -935,7 +934,7 @@ unsigned char Data_Control::CurRepeat( unsigned int key )
     }
     if ( ccSys->pad[0].repeat & key )
     {
-        if ( key & ( saveData->assignPADcancel | saveData->assignPADok ) )
+        if ( ( saveData->assignPADcancel & key ) | ( saveData->assignPADok & key ) )
         {
             return 0;
         }
@@ -949,7 +948,6 @@ unsigned char Data_Control::CurRepeat( unsigned int key )
     }
     return 0;
 }
-#endif
 
 /*
 ================

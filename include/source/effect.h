@@ -16,6 +16,7 @@ class ccEffect;
 class ccLayer;
 class ccEffect2;
 struct ccSkillParam;
+class ccEff;
 
 class ccEffect
 {   // size 0xc0
@@ -26,6 +27,9 @@ public:
     void FadeIn( int fadeInTime, int tt );
     void FadeOut( int fadeOutTime, int tt );
     void Main();
+    // invented names: the effect as a ccEff, and its speed vector
+    ccEff *GetEff() { return (ccEff *)effPtr; }
+    void SetSpeed( float *p ) { sceVu0CopyVector( speed, p ); }
 
     sceVu0FVECTOR pos;                           // 0x00
     sceVu0FVECTOR offset;                        // 0x10

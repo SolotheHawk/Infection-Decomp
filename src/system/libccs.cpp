@@ -1393,15 +1393,14 @@ ccStream::CompleteChunkAdrs
 */
 // invented name: turns a stored chunk-index reference (a tagged number) into the index's address
 // (retail inlines it in both loops of CompleteChunkAdrs)
-static inline void CompleteIndexRef( ccStream *ccs, ccChunkIndex **ref )
+static inline void CompleteIndexRef( ccStream *ccs, unsigned int *ref )
 {
-    if ( (unsigned int)*ref & 1 )
+    if ( *ref & 1 )
     {
-        *ref = &ccs->chunkIndex[ (unsigned int)*ref >> 2 ];
+        *ref = (unsigned int)&ccs->chunkIndex[ *ref >> 2 ];
     }
 }
 
-#ifdef NON_MATCHING // 00147940 CompleteChunkAdrs__8ccStreamFv OPEN: 2 of 72 words, register/schedule: retail holds &mmat->materialIndex in t4 across the test (addiu t4,t0,8 in the delay slot, sw 0(t4)); ours folds it into sw 8(t0)
 void ccStream::CompleteChunkAdrs()
 {
     ccChunkIndex *index;
@@ -1423,10 +1422,10 @@ void ccStream::CompleteChunkAdrs()
                     for ( mmat = ( (ccModelChunk *)chunk )->mmat;
                           mmat < ( (ccModelChunk *)chunk )->mmat + ( (ccModelChunk *)chunk )->mmatNum; mmat++ )
                     {
-                        CompleteIndexRef( this, &mmat->materialIndex );
+                        CompleteIndexRef( this, (unsigned int *)&mmat->materialIndex );
                         for ( j = 0; j < mmat->boneNum; j++ )
                         {
-                            CompleteIndexRef( this, &mmat->boneData[ j ] );
+                            CompleteIndexRef( this, (unsigned int *)&mmat->boneData[ j ] );
                         }
                     }
                 }
@@ -1435,7 +1434,6 @@ void ccStream::CompleteChunkAdrs()
         }
     }
 }
-#endif
 
 /*
 ================

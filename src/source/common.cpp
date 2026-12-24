@@ -78,7 +78,7 @@ void ccChar::EntryAffect( ccChar *ch, short t, short p0, short p1, short p2 )
 {
     if ( ccCheckTarget( this ) != 0 )
     {
-        if ( ( base->type & 0xe0 ) && affectType == 13 )
+        if ( ( GetType() & 0xe0 ) && affectType == 13 )
         {
             return;
         }
@@ -378,7 +378,7 @@ void ccChar::CalcReal( int flag )
     ccCharParamElement *real;
     ccEquipmentParam *eq;
 
-    if ( base->type & 0x7 )
+    if ( GetType() & 0x7 )
     {
         ccSpcParam *b;
 
@@ -408,7 +408,7 @@ void ccChar::CalcReal( int flag )
         ConditionBattleEffect();
         ccAddParamElement( &b->real, &b->temp, 999, -999 );
     }
-    else if ( base->type & 0x60 )
+    else if ( GetType() & 0x60 )
     {
         ccEnemyParamData *dt;
         ccEnemyParam *b;
@@ -436,7 +436,7 @@ void ccChar::CalcReal( int flag )
             }
         }
     }
-    else if ( base->type & 0x80 )
+    else if ( GetType() & 0x80 )
     {
         dt = ccGetBossParam( base->id );
         b = (ccBossParam *)personality;
@@ -492,7 +492,7 @@ void ccChar::ConditionTimeCount()
     ccCharParamElement *temp;
     ccCharParamElement *time;
 
-    t = base->type & 0x7;
+    t = GetType() & 0x7;
     if ( t )
     {
         ccSpcParam *b;
@@ -501,7 +501,7 @@ void ccChar::ConditionTimeCount()
         temp = &b->temp;
         time = &b->time;
     }
-    else if ( base->type & 0x60 )
+    else if ( GetType() & 0x60 )
     {
         ccEnemyParam *b;
 
@@ -509,7 +509,7 @@ void ccChar::ConditionTimeCount()
         temp = &b->temp;
         time = &b->time;
     }
-    else if ( base->type & 0x80 )
+    else if ( GetType() & 0x80 )
     {
         b = (ccBossParam *)personality;
         temp = &b->temp;
@@ -878,7 +878,7 @@ void ccChar::ConditionBattleEffect()
     condition.critical = 0;
     condition.dying = 0;
     condition.invincible = 0;
-    if ( base->type & 0x7 )
+    if ( GetType() & 0x7 )
     {
         eq = &( (ccSpcParam *)personality )->equipment;
         eqp = ccGetEquipHeadParam( eq->head );
@@ -913,14 +913,14 @@ void ccChar::ConditionBattleEffect()
         }
         ccSetBeffToCondition( &condition, &eqp->beff );
     }
-    else if ( base->type & 0x60 )
+    else if ( GetType() & 0x60 )
     {
         ccEnemyParamData *dt;
 
         dt = ccGetEnemyParam( base->id );
         ccSetBeffToCondition( &condition, &dt->beff );
     }
-    else if ( base->type & 0x80 )
+    else if ( GetType() & 0x80 )
     {
         ccBossParamData *dt;
 
@@ -1246,7 +1246,7 @@ int ccChar::CalcBattleDamage( ccChar *t, int s, float mag, int h )
 ccChar::CalcBattleDamage
 ================
 */
-#ifdef NON_MATCHING // 0056d910 CalcBattleDamage__6ccCharFP6ccCharP12ccSkillParamfi OPEN: 1626 of 2064 words, register/schedule: retail sign-extends the short attribute sums (dsll32/dsra32, 12 sites), orders the first two sh stores differently, places the 10000 clamp later and assigns other spill slots
+#ifdef NON_MATCHING // 0056d910 CalcBattleDamage__6ccCharFP6ccCharP12ccSkillParamfi OPEN: 1627 of 2064 words, register/schedule: retail sign-extends the short attribute sums (dsll32/dsra32, 12 sites), orders the first two sh stores differently, places the 10000 clamp later and assigns other spill slots
 int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
 {
     int dmg;
@@ -1314,7 +1314,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
     }
     rec = 0;
     sat = &sk->attribute;
-    charType = base->type;
+    charType = GetType();
     if ( charType & 0x7 )
     {
         ccSpcParam *b;
@@ -2248,7 +2248,7 @@ void ccChar::DispConditionEffect()
         }
         return;
     }
-    if ( base->type & 0x4 )
+    if ( GetType() & 0x4 )
     {
         if ( ccSpcConditionEffectSW() == 0 || ( base->id == 0 && checkCameraType() == 1 ) )
         {
@@ -2330,13 +2330,13 @@ void ccChar::DispConditionEffect()
             }
         }
     }
-    if ( base->type & 0x7 )
+    if ( GetType() & 0x7 )
     {
         spcP = (ccSpcParam *)personality;
         temp = &spcP->temp;
         time = &spcP->time;
     }
-    else if ( base->type & 0x60 )
+    else if ( GetType() & 0x60 )
     {
         ccEnemyParam *enemyP;
 
@@ -2344,7 +2344,7 @@ void ccChar::DispConditionEffect()
         temp = &enemyP->temp;
         time = &enemyP->time;
     }
-    else if ( base->type & 0x80 )
+    else if ( GetType() & 0x80 )
     {
         enemyP = (ccBossParam *)personality;
         temp = &enemyP->temp;
@@ -2738,22 +2738,21 @@ void ccChar::ClearConditionEffect()
 ccChar::CheckCharAttribute
 ================
 */
-#ifdef NON_MATCHING // 005701d0 CheckCharAttribute__6ccCharFi OPEN: 8 of 135 words, register/schedule: retail keeps the base pointer in a0 and the type in v1 (mine swaps them)
 int ccChar::CheckCharAttribute( int flag )
 {
     ccAttribute *att;
     int mn;
     int an;
 
-    if ( base->type & 0x4 )
+    if ( GetType() & 0x4 )
     {
         att = &ccGetCharParam( base->id )->elm.attribute;
     }
-    else if ( base->type & 0x60 )
+    else if ( GetType() & 0x60 )
     {
         att = &ccGetEnemyParam( base->id )->elm.attribute;
     }
-    else if ( base->type & 0x80 )
+    else if ( GetType() & 0x80 )
     {
         att = &ccGetBossParam( base->id )->elm.attribute;
     }
@@ -2837,7 +2836,6 @@ int ccChar::CheckCharAttribute( int flag )
     }
     return an;
 }
-#endif
 
 /*
 ================
@@ -3628,7 +3626,7 @@ ccCheckConditionSkillSuccess (a rolled tolerance check).
 */
 static inline void ToleranceRoll( int tol, int &ret )
 {
-    if ( tol > 999 )
+    if ( tol >= 1000 )
     {
         ret = 0;
     }
@@ -3643,7 +3641,7 @@ static inline void ToleranceRoll( int tol, int &ret )
 ccCheckConditionSkillSuccess
 ================
 */
-#ifdef NON_MATCHING // 00571830 ccCheckConditionSkillSuccess__FP6ccChari OPEN: 28 of 116 words, register/schedule: retail keeps t live so tot lands in s2 and the range tests branch on at (sltiu at), mine uses v0 and s0; ToleranceRoll is an invented stand-in helper
+#ifdef NON_MATCHING // 00571830 ccCheckConditionSkillSuccess__FP6ccChari OPEN: 7 of 116 words, register/schedule: tot takes s0 where retail has s2, and the first tolerance s2 where retail has s0; retail also records a local ccSkillParam *sk this body lacks; ToleranceRoll is an invented stand-in helper
 int ccCheckConditionSkillSuccess( ccChar *t, int s )
 {
     ccTolerance *tot;
@@ -3672,11 +3670,12 @@ int ccCheckConditionSkillSuccess( ccChar *t, int s )
     {
         return 0;
     }
-    if ( (unsigned int)( s - 156 ) < 3 || (unsigned int)( s - 163 ) < 3 || (unsigned int)( s - 169 ) < 5 || s == 174 )
+    if ( s == 156 || s == 157 || s == 158 || s == 163 || s == 164 || s == 165
+         || s == 169 || s == 170 || s == 171 || s == 172 || s == 173 || s == 174 )
     {
         ToleranceRoll( tot->body, ret );
     }
-    if ( (unsigned int)( s - 159 ) < 4 || (unsigned int)( s - 166 ) < 2 || s == 168 )
+    if ( s == 159 || s == 160 || s == 161 || s == 162 || s == 166 || s == 167 || s == 168 )
     {
         ToleranceRoll( tot->spirit, ret );
     }

@@ -1487,7 +1487,7 @@ void ccEnemyG::moveGold()
 ccEnemyG::actEscapeGold
 ================
 */
-#ifdef NON_MATCHING // 00448b10 actEscapeGold__8ccEnemyGFf OPEN: 258 of 299 words, register/schedule: f21/f22 swapped between crisisRotate and crazyParam; case 1 loads targetDirc before PI (one word longer)
+#ifdef NON_MATCHING // 00448b10 actEscapeGold__8ccEnemyGFf OPEN: 11 of 298 words, register: f21/f22 swapped between crisisRotate and crazyParam
 void ccEnemyG::actEscapeGold( float zoom )
 {
     float crisisAccel;
@@ -1501,16 +1501,16 @@ void ccEnemyG::actEscapeGold( float zoom )
     switch ( goldParam[0] )
     {
     case 0:
-        crisisDirc = ccPiLimit( PI + targetDirc );
+        crisisDirc = ccPiLimit( fPI + targetDirc );
         crisisDirc += ccRandF( 0.3f * PI * ( 1.0f - crisisRate ) );
         break;
     case 1:
-        crisisDirc = ccPiLimit( PI + targetDirc );
+        crisisDirc = ccPiLimit( fPI + targetDirc );
         crisisDirc += ccRandF( PI * ( 1.0f - crisisRate ), 0.1f * PI * ( 1.0f - crisisRate ) );
         break;
     case 2:
     default:
-        crisisDirc = ccPiLimit( PI + targetDirc );
+        crisisDirc = ccPiLimit( fPI + targetDirc );
         // lp is never added to the direction, as ccEnemy::actEscape adds it: only the branches remain in
         // the code
         if ( crisisRate < 0.3f )
