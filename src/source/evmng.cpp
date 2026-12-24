@@ -1589,7 +1589,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
 ccEvent::Execute
 ================
 */
-#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii OPEN: 8996 of 9677 words, control flow: first full writing
+#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii OPEN: 8954 of 9677 words, control flow: every case written, but the code is shorter than retail, so most words only shifted; cases 6, 37 to 39 load sm->name before ccMsg (ccEvMsgData has no accessor); 8, 9 hold their strings elsewhere; 102 to 112 read saveData in another order (ccSaveData accessors); 45, 68 to 71 differ in argument order or branches; cases from 72 on are not compared one by one; the stack frame is 48 bytes short
 // invented name: the registered party character with that code (the code is
 // read again on every turn of the loop)
 static inline ccSpcChar *ccEvFindSpc( const short &code )
@@ -3333,6 +3333,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 param.block = game->block;
                 param.entRoot = 0;
                 param.param[2] = eos->rtype;
+                param.param[3] = (int)ch;
                 switch ( game->area )
                 {
                 case 0:
@@ -3345,7 +3346,6 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     param.areaNum = game->dungeon;
                     break;
                 }
-                param.param[3] = (int)ch;
                 g_entCtrl->entryObject( &param );
             }
             break;
@@ -3672,7 +3672,7 @@ switch ( eos->param )
                 }
                 else if ( eos->code == -3 )
                 {
-                    for ( int i = 0; i < 3; i++ )
+                    for ( i = 0; i < 3; i++ )
                     {
                         int code = ccPartyManager.memberID[i];
                         if ( code >= 0 )
@@ -3986,7 +3986,7 @@ switch ( eos->param )
                 }
                 else if ( eos->code == -3 )
                 {
-                    for ( int i = 0; i < 3; i++ )
+                    for ( i = 0; i < 3; i++ )
                     {
                         int code = ccPartyManager.memberID[i];
                         if ( code >= 0 )
@@ -4023,8 +4023,8 @@ ccSpcManager.registry[j].bootParam = eos->param;
         case 66:
         {
             ccEvPcAct *eos = (ccEvPcAct *)eot;
-            int j;
             ccSpcChar *ch;
+            int j;
             eot = (short *)( eos + 1 );
             if ( lv >= 2 )
             {
@@ -4052,9 +4052,10 @@ ccSpcManager.registry[j].bootParam = eos->param;
                 }
                 else if ( eos->code == -3 )
                 {
-                    for ( int i = 0; i < 3; i++ )
+                    for ( i = 0; i < 3; i++ )
                     {
                         int code = ccPartyManager.memberID[i];
+                        ccSpcChar *ch;
                         if ( code >= 0 )
                         {
                             for ( j = 0; j < 5; j++ )
@@ -4082,6 +4083,7 @@ ch = ccSpcManager.registry[j].charPtr;
                 else
                 {
                     int code = ccPartyManager.memberID[-eos->code];
+                    ccSpcChar *ch;
                         if ( code >= 0 )
                         {
                             for ( j = 0; j < 5; j++ )
@@ -4186,13 +4188,13 @@ ch = ccSpcManager.registry[j].charPtr;
                     rot[2] = DEG2RAD( eos->dirc );
                     rot[3] = 1.0f;
                     int p = eos->chg;
-                    if ( p == 0 )
+                    if ( p != 0 )
                     {
-                        sceVu0CopyVector( ch->dirc, rot );
+                        ccEvSetObjRot( lo, eos->dirc, p );
                     }
                     else
                     {
-                        ccEvSetObjRot( lo, eos->dirc, p );
+                        sceVu0CopyVector( ch->dirc, rot );
                     }
                 }
             }
@@ -4234,13 +4236,13 @@ ch = ccSpcManager.registry[j].charPtr;
                         rot[2] = ccGetDirc( pos, post );
                         rot[3] = 1.0f;
                         int p = eos->chg;
-                        if ( p == 0 )
+                        if ( p != 0 )
                         {
-                            sceVu0CopyVector( ch->dirc, rot );
+                            ccEvSetObjDirc( lo, rot[2], p );
                         }
                         else
                         {
-                            ccEvSetObjDirc( lo, rot[2], p );
+                            sceVu0CopyVector( ch->dirc, rot );
                         }
                     }
                 }
@@ -4312,16 +4314,16 @@ ch = ccSpcManager.registry[j].charPtr;
             eot = (short *)( eos + 1 );
             if ( lv >= 2 )
             {
-                ccSpcChar *ch;
-                if ( ccPartyManager.memberChar[1] == 0 || eos->code == ccPartyManager.memberChar[1]->base->id )
+                ccSpcChar *ch = (ccSpcChar *)ccPartyManager.memberChar[1];
+                if ( ch == 0 )
                 {
                     ch = (ccSpcChar *)ccPartyManager.memberChar[2];
                 }
-                else
+                else if ( eos->code == ch->GetBaseParam()->id )
                 {
-                    ch = (ccSpcChar *)ccPartyManager.memberChar[1];
+                    ch = (ccSpcChar *)ccPartyManager.memberChar[2];
                 }
-                if ( ch && eos->code == ch->base->id )
+                if ( ch && eos->code == ch->GetBaseParam()->id )
                 {
                     ch = 0;
                 }
@@ -4389,16 +4391,16 @@ ch = ccSpcManager.registry[j].charPtr;
             eot = (short *)( eos + 1 );
             if ( lv >= 2 )
             {
-                ccSpcChar *ch;
-                if ( ccPartyManager.memberChar[1] == 0 || eos->code == ccPartyManager.memberChar[1]->base->id )
+                ccSpcChar *ch = (ccSpcChar *)ccPartyManager.memberChar[1];
+                if ( ch == 0 )
                 {
                     ch = (ccSpcChar *)ccPartyManager.memberChar[2];
                 }
-                else
+                else if ( eos->code == ch->GetBaseParam()->id )
                 {
-                    ch = (ccSpcChar *)ccPartyManager.memberChar[1];
+                    ch = (ccSpcChar *)ccPartyManager.memberChar[2];
                 }
-                if ( ch && eos->code == ch->base->id )
+                if ( ch && eos->code == ch->GetBaseParam()->id )
                 {
                     ch = 0;
                 }
@@ -4431,13 +4433,13 @@ ch = ccSpcManager.registry[j].charPtr;
                 }
                 if ( ch )
                 {
-                    if ( eos->chg == 0 )
+                    if ( eos->chg != 0 )
                     {
-                        ch->ai->SetDircZ( eos->dirc );
+                        ccEvSetAiRot( ch->ai, eos->dirc, eos->chg );
                     }
                     else
                     {
-                        ccEvSetAiRot( ch->ai, eos->dirc, eos->chg );
+                        ch->ai->SetDircZ( eos->dirc );
                     }
                 }
             }
@@ -4481,13 +4483,13 @@ ch = ccSpcManager.registry[j].charPtr;
                         sceVu0CopyVector( pos, ch->pos );
                         sceVu0CopyVector( post, tch->pos );
                         float dirc = ccGetDirc( pos, post );
-                        if ( eos->chg == 0 )
+                        if ( eos->chg != 0 )
                         {
-                            ch->ai->SetDircZ( RAD2DEG( dirc ) );
+                            ccEvSetAiDirc( ch->ai, dirc, eos->chg );
                         }
                         else
                         {
-                            ccEvSetAiDirc( ch->ai, dirc, eos->chg );
+                            ch->ai->SetDircZ( RAD2DEG( dirc ) );
                         }
                     }
                 }
