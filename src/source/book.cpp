@@ -1,4 +1,5 @@
-// book.cpp -- TODO: one-line purpose
+// book.cpp -- the book screens (class BOOK): the lists of characters, enemies,
+// items and records, and their rewards
 
 #include <stdio.h>
 #include "source/book.h"
