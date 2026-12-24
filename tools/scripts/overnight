@@ -9,16 +9,68 @@
 #                         and the devices that are never source (R17): temp (new_var), comma ((0, x)), mask
 #                         (& 0xFFFF...), block (if (1)). A device can still point at a lead (a temp at an argument
 #                         loaded early: a helper parameter), but it is not itself a fix.
+# overnight -c            clean up only (every run also does it at its end; see tidy below)
 # A rerun resumes: a wall already searched keeps its row and its outputs and is skipped, unless its differing-word
 # count changed since (the source was edited) or its search failed. The hours are shared among the walls left.
 # Results: build/permute/overnight.tsv (unit, symbol, words differing, base score, best score found, state).
 # A lower best score is a lead to translate into real source; 0 is a candidate, not a match. Each search's
 # output stays in build/permute/SYMBOL/ (output-<score>-<n>/diff.txt; the 40 best). Ctrl-C stops; the results so far remain.
+# Cleaning up removes what no review reads: the folders of functions no longer parked and of searches that found
+# nothing, permute's scratch files, and source.c below an open function's three best outputs. Every diff.txt of an
+# open function stays, and so does the folder of a search that failed (its log says why).
 source "$(dirname "$0")/common.sh"
-prep_only=0 fresh=0 review=0
+prep_only=0 fresh=0 review=0 clean=0
 while [ "${1:0:1}" = - ]; do
-  case $1 in -p) prep_only=1 ;; -f) fresh=1 ;; -r) review=1 ;; *) echo "usage: overnight [-p] [-f] [-r] [HOURS]"; exit 2 ;; esac; shift
+  case $1 in -p) prep_only=1 ;; -f) fresh=1 ;; -r) review=1 ;; -c) clean=1 ;; *) echo "usage: overnight [-p] [-f] [-r] [-c] [HOURS]"; exit 2 ;; esac; shift
 done
+# an output folder's names, best score first
+outputs() { ls -d "$1"/output-* 2>/dev/null | sed -E 's/.*output-([0-9]+)-([0-9]+)$/\1 \2 &/' | sort -n -k1,1 -k2,2 | cut -d' ' -f3; }
+# trim DIR: one search's folder. The 40 best outputs are kept (a long search leaves thousands, half a gigabyte for
+# one function), and the full source of the best three
+trim() {
+  rm -rf -- "$1/.tmp"
+  outputs "$1" | tail -n +41 | xargs -r rm -rf --
+  outputs "$1" | tail -n +4 | sed 's,$,/source.c,' | xargs -r rm -f --
+}
+# tidy [-q]: every folder trimmed, then the ones no longer needed removed. -q: trim only (the parked list isn't
+# refreshed). Only folders `permute` made (compile.sh and settings.toml) are touched, and none is removed unless
+# `walls` has just listed the parked functions
+tidy() {
+  local d sym before after gone=0
+  [ -d build/permute ] || return 0
+  before=$(du -sm build/permute | cut -f1)
+  for d in build/permute/*/; do d=${d%/}; [ -f "$d/compile.sh" ] && [ -f "$d/settings.toml" ] && trim "$d"; done
+  if [ "$1" != -q ]; then
+    if tools/scripts/walls >/dev/null && [ -s build/walls.tsv ]; then
+      declare -A open=() none=()
+      while IFS= read -r sym; do open["$sym"]=1; done < <(awk -F'\t' '!/^#/ && $2 != "" { print $2 }' build/walls.tsv)
+      [ -f build/permute/overnight.tsv ] &&
+        while IFS= read -r sym; do none["$sym"]=1; done < <(awk -F'\t' '$6 == "nothing" { print $2 }' build/permute/overnight.tsv)
+      if [ ${#open[@]} -gt 0 ]; then
+        for d in build/permute/*/; do
+          d=${d%/}; sym=${d##*/}
+          [ -f "$d/compile.sh" ] && [ -f "$d/settings.toml" ] || continue
+          if [ -z "${open["$sym"]}" ] || { [ -n "${none["$sym"]}" ] && [ -z "$(outputs "$d")" ]; }; then
+            rm -rf -- "$d" "build/permute/$sym.prepare.log"; gone=$((gone + 1))
+          else rm -f -- "build/permute/$sym.prepare.log"; fi       # prepared: its log says nothing
+        done
+        for d in build/permute/*.prepare.log; do
+          [ -f "$d" ] || continue; sym=${d##*/}; sym=${sym%.prepare.log}
+          [ -n "${open["$sym"]}" ] || rm -f -- "$d"
+        done
+      fi
+    else echo "clean-up: the parked functions can't be listed, so no folder is removed"; fi
+  fi
+  after=$(du -sm build/permute | cut -f1)
+  echo "clean-up: build/permute $before MB -> $after MB, $gone folders removed"
+}
+if [ $clean = 1 ]; then
+  # a search in this checkout (a lane's, in its slot, is no concern here)
+  for p in $(pgrep -f permuter-shim); do
+    [ "$(readlink "/proc/$p/cwd")" = "$ROOT" ] && { echo "a permuter search is running here: clean up when it has ended"; exit 2; }
+  done
+  tidy; exit 0
+fi
 if [ $review = 1 ]; then
   out=build/permute/overnight.tsv
   [ -f "$out" ] || { echo "no $out (run overnight first)"; exit 2; }
@@ -86,10 +138,11 @@ if [ $prep_only = 0 ]; then
   { printf '#unit\tsymbol\twords\tbase\tbest\tstate\n'; [ ${#kept[@]} -gt 0 ] && printf '%s\n' "${kept[@]}"; } > "$out.new"
   mv "$out.new" "$out"
 fi
-[ $prep_only = 1 ] || [ "$n" = 0 ] && exit 0
+[ $prep_only = 1 ] && exit 0
+[ "$n" = 0 ] && { tidy; exit 0; }
 secs=$((hours * 3600 / n))
 pid=
-trap '[ -n "$pid" ] && kill -TERM "$pid" 2>/dev/null; echo; echo "stopped: $out"; exit 130' INT TERM
+trap '[ -n "$pid" ] && { kill -TERM "$pid"; wait "$pid"; } 2>/dev/null; echo; tidy -q; echo "stopped: $out"; exit 130' INT TERM
 i=0
 for q in "${queue[@]}"; do
   read -r u sym words <<<"$q"; i=$((i + 1)); d=build/permute/$sym
@@ -103,11 +156,11 @@ for q in "${queue[@]}"; do
   elif [ "$best" = 0 ]; then state="candidate"
   elif [ -n "$best" ] && [ "$best" -lt "$base" ]; then state="improved"
   else state="nothing"; fi
-  # the 40 best outputs are kept: a long search leaves thousands, half a gigabyte for one function
-  ls -d "$d"/output-* 2>/dev/null | sed -E 's/.*output-([0-9]+)-([0-9]+)$/\1 \2 &/' | sort -n -k1,1 -k2,2 | tail -n +41 | cut -d' ' -f3 | xargs -r rm -rf
+  trim "$d"
   printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "$words" "${base:--}" "${best:--}" "$state" >>"$out"
   echo "      $state (base ${base:--}, best ${best:--}, exit $rc)"
 done
 echo "overnight: done"
+tidy
 awk -F'\t' '!/^#/ { c[$6]++ } END { for (k in c) printf "  %-14s %d\n", k, c[k] }' "$out"
 echo "results: $out"
