@@ -10,6 +10,10 @@
 
 #include "source/enemy.h"
 #include "sdk/sce.h"
+#include "sdk/libvu0.h"
+#include "system/libccs.h"
+#include "system/libcc3d.h"
+#include "system/libccs2.h"
 
 struct ccEntry;
 class ccAnmNote;
@@ -43,6 +47,15 @@ public:
     void exclELD();
     void exclELG();
     void moveEL();
+    // invented name: poses the elg with its scale, raised by the scale's offset
+    void SetScaleMatrix()
+    {
+        float lpos[4];
+
+        sceVu0CopyVector( lpos, pos );
+        lpos[2] += scaleOfs;
+        anm->SetMatrix_PosRotZYXScale( lpos, dirc, scale );
+    }
 
     ccEnemyWeaponCtrl *wc;                       // 0x340
     ccEnemyDustCtrl *dc;                         // 0x344

@@ -1212,16 +1212,75 @@ void ccEnemyL::exclELD()
 ccEnemyL::animScale
 ================
 */
-#ifdef NON_MATCHING // 0044c600 animScale__8ccEnemyLFv
 void ccEnemyL::animScale()
 {
-    float lzm;                               // sp+112
-    float lcv;                               // sp+112
-    float scale1[4];                         // sp+96
-    float scale0[4];                         // sp+80
-    // TODO
+    float lzm;
+    float lcv;
+    float scale0[4];
+    float scale1[4];
+
+    scale0[0] = scale0[1] = scale0[2] = scale0[3] = 1.0f;
+    sceVu0CopyVector( scale1, scale0 );
+    lzm = 0.12f;
+    scaleDeg[0] += 1092;
+    lcv = lzm * ( ( 1.0 + cos( DEG2RAD( scaleDeg[0] ) ) ) / 2.0 );
+    scale0[0] = 1.0f + lcv;
+    scaleDeg[1] += 1092;
+    lcv = lzm * ( ( 1.0 + sin( DEG2RAD( scaleDeg[1] ) ) ) / 2.0 );
+    scale0[1] = 1.0f + lcv;
+    scaleDeg[2] += 728;
+    lcv = lzm * ( ( 1.0 - sin( DEG2RAD( scaleDeg[2] ) ) ) / 2.0 );
+    scale0[2] = 1.0f + lcv;
+    scaleOfs = lcv;
+    switch ( actNum )
+    {
+    case 6:
+        switch ( atkNum )
+        {
+        case 0:
+        case 1:
+            if ( !actCnt )
+            {
+                springCnt = 6.0f;
+                springZoom = 0.1f / springCnt;
+                springDec = springCnt / 30.0f;
+            }
+            break;
+        case 2:
+        case 3:
+            if ( !actCnt )
+            {
+                springCnt = 12.0f;
+                springZoom = 0.15f / springCnt;
+                springDec = springCnt / 120.0f;
+            }
+            break;
+        }
+        break;
+    case 7:
+        if ( !actCnt )
+        {
+            springCnt = 12.0f;
+            springZoom = 0.1f / springCnt;
+            springDec = springCnt / 40.0f;
+        }
+        break;
+    }
+    if ( springCnt < 0.01f )
+    {
+        springCnt = 0.0f;
+    }
+    if ( springCnt )
+    {
+        springCnt -= springDec;
+        scale1[0] = 1.0f + springZoom * springCnt * sinf( PI / 2 + PI * 2 * springCnt );
+        scale1[1] = 1.0f + springZoom * springCnt * cosf( PI / 2 + PI * 2 * springCnt );
+        scale1[2] = 1.0f + springZoom * springCnt * sinf( PI * 2 * springCnt );
+    }
+    scale[0] = scale0[0] * scale1[0];
+    scale[1] = scale0[1] * scale1[1];
+    scale[2] = scale0[2] * scale1[2];
 }
-#endif
 
 /*
 ================
@@ -1245,23 +1304,70 @@ void ccEnemyL::animColor()
 ccEnemyL::animTexture
 ================
 */
-#ifdef NON_MATCHING // 0044d310 animTexture__8ccEnemyLFv
 void ccEnemyL::animTexture()
 {
-    float lft;                               // $f21
-    float lfs;                               // $f20
-    short lt;                                // s5
-    int i;                                   // s4
-    unsigned short ls;                       // s3
-    float lf;                                // $f20
-    ccModelDmaST *stData;                    // s1
-    int lvnum;                               // s2
-    ccMaterial *lm;                          // v0
-    ccMmat *lmat;                            // s1
-    ccModel *lmod;                           // v1
-    // TODO
+    ccModel *lmod;
+    ccMmat *lmat;
+    ccMaterial *lm;
+    int lvnum;
+    ccModelDmaST *stData;
+    float lf;
+    unsigned short ls;
+    int i;
+    short lt;
+    float lfs;
+    float lft;
+
+    lmod = bobj0->model;
+    lmat = lmod->mmat;
+    lm = lmat->material;
+    surfaceDeg += 512;
+    lf = lm->u;
+    lf += 16.0f + 16.0f * ( 1.0f + sinf( DEG2RAD( surfaceDeg ) ) );
+    lm->u = lf;
+    lm->u &= 0xfff;
+    lvnum = lmat->vertexNum;
+    stData = lmat->stData;
+    for ( i = 0; i < lvnum; i++ )
+    {
+        ls = stBuf0[i].s;
+        lt = stBuf0[i].t;
+        lfs = PI * 2 * ( ( 256.0f - ls ) / 128.0f );
+        lfs = sinf( lfs );
+        lft = PI * ( ( 256.0f - lt ) / 128.0f );
+        lft = sinf( lft );
+        lf = 8.0f * lfs * lft * ( 1.2f * sinf( DEG2RAD( surfaceDeg ) ) );
+        lf *= ls;
+        if ( lf >= 255.0f )
+        {
+            lf -= 255.0f;
+        }
+        if ( lf < 0.0f )
+        {
+            lf += 255.0f;
+        }
+        stData[i].s = lf;
+    }
+    switch ( actNum )
+    {
+    case 6:
+            lmod = bobj1->model;
+            lmat = lmod->mmat;
+            lvnum = lmat->vertexNum;
+            stData = lmat->stData;
+            for ( i = 0; i < lvnum; i++ )
+            {
+                ls = stData[i].s;
+            lf = 1.3f * ls;
+                if ( lf > 255.0f )
+                {
+                    lf -= 128.0f;
+                }
+                stData[i].s = lf;
+            }
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -1480,24 +1586,94 @@ void ccEnemyL::initELG()
 ccEnemyL::moveELG
 ================
 */
-#ifdef NON_MATCHING // 0044df80 moveELG__8ccEnemyLFv
 void ccEnemyL::moveELG()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.02f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 4 );
+        }
+        actFollow( targetDirc, 0.01f, 0.5f * maxSpd, 0.06f, 1.0f );
+        break;
+    case 3:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.02f, maxSpd, 0.02f, 1.5f );
+        }
+        break;
+    case 1:
+        actEscape( 1, 0.3f );
+        break;
+    case 4:
+        actFollow( baseDirc, 0.02f, 0.5f * maxSpd, 0.06f, 0.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.02f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        actFollow( targetDirc, 0.04f, 0.0f, 0.3f, 0.0f );
+        break;
+    case 7:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        break;
+    case 9:
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyL::dispELG
 ================
 */
-#ifdef NON_MATCHING // 0044e210 dispELG__8ccEnemyLFv
 void ccEnemyL::dispELG()
 {
-    // TODO
+    if ( plDist > 7000.0f )
+    {
+        dispSW = 0;
+    }
+    else
+    {
+        dispSW = 1;
+        switch ( elgType )
+        {
+        case 0:
+            anm->SetMatrix_PosRotZYX( pos, dirc );
+            Draw();
+            break;
+        case 1:
+        case 2:
+            SetScaleMatrix();
+            Draw();
+            break;
+        case 3:
+            anm->SetMatrix_PosRotZYX( pos, dirc );
+            Draw();
+            break;
+        }
+    }
 }
-#endif
 
 /*
 ================
