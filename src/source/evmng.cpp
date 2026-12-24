@@ -15,6 +15,7 @@
 #include "source/spc.h"
 #include "source/party.h"
 #include "source/entctrl.h"
+#include "source/enesub.h"
 #include "source/menu.h"
 #include "source/menuwin.h"
 #include "source/gamectrl.h"
@@ -1673,30 +1674,135 @@ void ccEvent::CamzMovMain( ccEvCamz *lzp )
 ccEvent::CamzInpCtrl
 ================
 */
-#ifdef NON_MATCHING // 001b4b20 CamzInpCtrl__7ccEventFv
 void ccEvent::CamzInpCtrl()
 {
-    S *s;                                    // v0
-    ccEvCamz *lzp;                           // s0
-    // TODO
+    struct S
+    {
+        float pos[4];
+        float view[4];
+    };
+    ccEvCamz *lzp;
+    S *s;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    lzp = &cam.zcam[0];
+    if ( lzp->rate )
+    {
+        CamzInpMain( lzp );
+    }
+    else
+    {
+        sceVu0CopyVector( lzp->now, lzp->target );
+    }
+    sceVu0CopyVector( s->view, lzp->now );
+    cameraSetView( s->view, camID );
+    sceVu0CopyVector( cam.vp, lzp->now );
+    lzp = &cam.zcam[1];
+    if ( lzp->rate )
+    {
+        CamzInpMain( lzp );
+    }
+    else
+    {
+        sceVu0CopyVector( lzp->now, lzp->target );
+    }
+    sceVu0CopyVector( s->pos, lzp->now );
+    cameraSetPos( s->pos, camID );
+    sceVu0CopyVector( cam.cp, lzp->now );
+    cameraGetRot( s->pos, camID );
+    cameraSetRot( s->pos, camID );
+    ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
 ccEvent::CamzInpMain
 ================
 */
-#ifdef NON_MATCHING // 001b4c80 CamzInpMain__7ccEventFP8ccEvCamz
+#ifdef NON_MATCHING // 001b4c80 CamzInpMain__7ccEventFP8ccEvCamz MATCH-PENDING: R17, byte-exact with block locals p1/p2 the debug info does not record (retail keeps the two inpPos addresses in saved registers)
 void ccEvent::CamzInpMain( ccEvCamz *lzp )
 {
-    S *s;                                    // v0
-    float i;                                 // sp+108
-    float f;                                 // sp+112
-    int lnum;                                // s0
-    float lper1;                             // $f20
-    float lper0;                             // sp+112
-    // TODO
+    struct S
+    {
+        float p0[4];
+        float p1[4];
+        float p2[4];
+        float p3[4];
+    };
+    int lnum;
+    S *s;
+    float i;
+    float f;
+    float lper1;
+    float lper0;
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    if ( lzp->cnt < lzp->rate )
+    {
+        lzp->cnt += 1.0f;
+    }
+    lper0 = lzp->cnt / lzp->rate;
+    lper1 = (float)( lzp->inpNum - 1 ) * lper0;
+    f = modff( lper1, &i );
+    lnum = (int)i;
+    switch ( lzp->spdType )
+    {
+    case 4:
+        lnum--;
+        if ( lnum < 0 )
+        {
+            lnum = 0;
+        }
+        if ( lzp->inpNum - 4 < lnum )
+        {
+            lnum = lzp->inpNum - 4;
+        }
+        i = (float)lnum;
+        lper1 -= i;
+        lper1 /= 3.0f;
+        eneSplineB( lzp->now, lzp->inpPos[lnum], lzp->inpPos[lnum + 1], lzp->inpPos[lnum + 2], lzp->inpPos[lnum + 3], lper1 );
+        break;
+    case 5:
+    default:
+        if ( lnum - 1 < 0 )
+        {
+            float *p1 = lzp->inpPos[1];
+            float *p2 = lzp->inpPos[2];
+            sceVu0SubVector( s->p0, p1, p2 );
+            sceVu0AddVector( s->p0, s->p0, p1 );
+            sceVu0CopyVector( s->p1, lzp->inpPos[0] );
+            sceVu0CopyVector( s->p2, p1 );
+            sceVu0CopyVector( s->p3, p2 );
+        }
+        else if ( lzp->inpNum - 4 < lnum - 1 )
+        {
+            i = 1.0f + (float)( lnum - 1 );
+            lper1 -= i;
+            sceVu0CopyVector( s->p0, lzp->inpPos[lnum - 1] );
+            float *p2;
+            float *p1;
+            p1 = lzp->inpPos[lnum];
+            sceVu0CopyVector( s->p1, p1 );
+            p2 = lzp->inpPos[lnum + 1];
+            sceVu0CopyVector( s->p2, p2 );
+            sceVu0SubVector( s->p3, p1, p2 );
+            sceVu0AddVector( s->p3, s->p3, p2 );
+        }
+        else
+        {
+            i = 1.0f + (float)( lnum - 1 );
+            lper1 -= i;
+            sceVu0CopyVector( s->p0, lzp->inpPos[lnum - 1] );
+            sceVu0CopyVector( s->p1, lzp->inpPos[lnum] );
+            sceVu0CopyVector( s->p2, lzp->inpPos[lnum + 1] );
+            sceVu0CopyVector( s->p3, lzp->inpPos[lnum + 2] );
+        }
+        eneSplineH( lzp->now, s->p0, s->p1, s->p2, s->p3, lper1, lzp->inpAlpha );
+        break;
+    }
+    ccSys->spadAdrs = (unsigned int)s;
 }
 #endif
 
