@@ -98,6 +98,8 @@ public:
     void GetBook03Item( BOOKITEM *itemtbl, int , int type, int sel, int num );
     void GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num );
     void CheckItemGet();
+    // invented name: places the page's title (defined in book.cpp)
+    int SetTitlePos( int t, char *&s );
     // invented names: inline helpers of the list pages, defined in book.cpp
     void ScrollTo( int idx );
     int NextFriend( int idx );

@@ -239,9 +239,21 @@ public:
     void AddItem( int pid, int ca, int iid, int n );
     void AddSkill( int pid, int n );
     void CheckWriteBbs( int &t, int &m );
-    // invented names: the read state of message m of thread t (retail expands the lookup where the bbs uses it)
     // invented name: retail reads it through an accessor in ccSndBgmCtrl
     char GetCrisis() { return crisis; }
+    // invented names: the counters the book shows (retail keeps them in int registers of their own: BOOK's pages)
+    int GetAreaCount() { return areaCount; }
+    int GetCircleCount() { return circleCount; }
+    int GetCircleCompleteFieldCount() { return circleCompleteFieldCount; }
+    int GetCircleCompleteDungeonCount() { return circleCompleteDungeonCount; }
+    int GetItemBoxCount() { return itemBoxCount; }
+    int GetItemObjCount() { return itemObjCount; }
+    int GetItemIdolCount() { return itemIdolCount; }
+    int GetSymbolCount() { return symbolCount; }
+    int GetFountainCount( int n ) { return fountainCount[n]; }
+    int GetInuCount( int n ) { return inuCount[n]; }
+    int GetFoodCount( int n ) { return pucciFoodCount[n]; }
+    // invented names: the read state of message m of thread t (retail expands the lookup where the bbs uses it)
     char GetBbsState( int t, int m )
     {
         return bbsList[t][m];

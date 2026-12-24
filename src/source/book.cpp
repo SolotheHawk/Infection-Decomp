@@ -36,6 +36,20 @@
 
 /*
 ================
+ccCopyStr
+
+Copies a finished string (invented name; retail loads the source before the
+destination wherever the pages copy their work buffer, as an inline's
+arguments do).
+================
+*/
+static inline void ccCopyStr( char *d, char *s )
+{
+    strcpy( d, s );
+}
+
+/*
+================
 BOOK::ScrollTo
 
 Scrolls the list until entry idx is the current one (invented name).
@@ -1051,7 +1065,7 @@ int BOOK::BookAddItem( BOOKITEM * )
     {
     case 2:
         sprintf( tmp, "%s%.2d", bookWallPaperAdd, bookItemList[saveData->hyItem].item );
-        strcpy( str, (char *)tmp );
+        ccCopyStr( str, tmp );
         ccOpenInfo( str, bookItemAddMsg );
         HoldMsg();
         num = bookItemList[saveData->hyItem].item - 1;
@@ -1060,7 +1074,7 @@ int BOOK::BookAddItem( BOOKITEM * )
         break;
     case 1:
         sprintf( tmp, "%s%.2d", bookBgmAdd, bookItemList[saveData->hyItem].item );
-        strcpy( str, (char *)tmp );
+        ccCopyStr( str, tmp );
         ccOpenInfo( str, bookItemAddMsg );
         HoldMsg();
         num = bookItemList[saveData->hyItem].item - 1;
@@ -1069,7 +1083,7 @@ int BOOK::BookAddItem( BOOKITEM * )
         break;
     case 4:
         sprintf( tmp, "%s%.2d", bookMovieAdd, bookItemList[saveData->hyItem].item );
-        strcpy( str, (char *)tmp );
+        ccCopyStr( str, tmp );
         ccOpenInfo( str, bookItemAddMsg, bookMovieNotice );
         HoldMsg();
         num = bookItemList[saveData->hyItem].item - 1;
@@ -1101,7 +1115,7 @@ void BOOK::GetBook01Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
         {
         case 0:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcpy( s0, BookItemMsg10.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg10.str[2] );
@@ -1113,7 +1127,7 @@ void BOOK::GetBook01Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             min = itemtbl->cnt % 10000 / 100;
             sec = itemtbl->cnt % 10000 % 100;
             sprintf( s0, "%d:%.2d:%.2d", hour, min, sec );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcpy( s0, BookItemMsg11.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg11.str[2] );
@@ -1147,7 +1161,7 @@ void BOOK::GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
         {
         case 0:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcpy( s0, BookItemMsg20.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg20.str[2] );
@@ -1156,7 +1170,7 @@ void BOOK::GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             break;
         case 1:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcpy( s0, BookItemMsg21.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg21.str[2] );
@@ -1165,7 +1179,7 @@ void BOOK::GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             break;
         case 2:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcpy( s0, BookItemMsg22.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg22.str[2] );
@@ -1199,7 +1213,7 @@ void BOOK::GetBook03Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
         {
         case 0:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             if ( itemtbl->cnt == 999999999 )
             {
                 ccOpenInfo( BookItemMsg31_comp.str[1], "" );
@@ -1215,13 +1229,13 @@ void BOOK::GetBook03Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             break;
         case 3:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             ccOpenInfo( BookItemMsg31_comp.str[1], "" );
             HoldMsg();
             break;
         case 1:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcpy( s0, BookItemMsg30.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg30.str[2] );
@@ -1230,7 +1244,7 @@ void BOOK::GetBook03Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             break;
         case 2:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             ccOpenInfo( BookItemMsg30_comp.str[1], "" );
             HoldMsg();
             break;
@@ -1261,7 +1275,7 @@ void BOOK::GetBook04Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
         {
         case 0:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             if ( itemtbl->cnt == 999999999 )
             {
                 ccOpenInfo( BookItemMsg40_comp.str[1], "" );
@@ -1308,7 +1322,7 @@ void BOOK::GetBook06Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
         {
         case 0:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcpy( s0, BookItemMsg60.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg60.str[2] );
@@ -1317,7 +1331,7 @@ void BOOK::GetBook06Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             break;
         case 1:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcpy( s0, BookItemMsg61.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg61.str[2] );
@@ -1326,7 +1340,7 @@ void BOOK::GetBook06Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             break;
         case 2:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcpy( s0, BookItemMsg62.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg62.str[2] );
@@ -1360,7 +1374,7 @@ void BOOK::GetBook07Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
         {
         case 0:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcpy( s0, BookItemMsg70.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg70.str[2] );
@@ -1369,7 +1383,7 @@ void BOOK::GetBook07Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             break;
         case 1:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcpy( s0, BookItemMsg71.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg71.str[2] );
@@ -1378,7 +1392,7 @@ void BOOK::GetBook07Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             break;
         case 2:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcpy( s0, BookItemMsg72.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg72.str[2] );
@@ -1416,7 +1430,7 @@ void BOOK::GetBook08Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             break;
         case 1:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             if ( itemtbl->cnt == 999999999 )
             {
                 ccOpenInfo( BookItemMsg81_comp.str[1], BookItemMsg81_comp.str[2] );
@@ -1432,7 +1446,7 @@ void BOOK::GetBook08Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             break;
         case 2:
             itoa_ns( s0, itemtbl->cnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             if ( itemtbl->cnt == 999999999 )
             {
                 ccOpenInfo( BookItemMsg81_comp.str[1], BookItemMsg81_comp.str[2] );
@@ -1504,10 +1518,27 @@ void BOOK::GetBookItem( BOOKITEM *itemtbl, int value, int type, int sel )
 
 /*
 ================
+BOOK::SetTitlePos
+
+Centres the title over book t's window and returns the line it is on
+(invented name).
+================
+*/
+inline int BOOK::SetTitlePos( int t, char *&s )
+{
+    int x = ( BookOfs[t][1] + 2 ) * 14;
+    x = ( 512 - x ) / 2 + ( x - strlen( s ) / 2 * 20 ) / 2;
+    int y = BookOfs[t][0] + 10;
+    title->SetPosInt( x, y );
+    return y;
+}
+
+/*
+================
 BOOK::Disp01
 ================
 */
-#ifdef NON_MATCHING // 00410410 Disp01__4BOOKFv OPEN: 72 of 647 words, register/schedule: retail takes the title y after the strlen call and type*12 from before it, ours takes y first
+#ifdef NON_MATCHING // 00410410 Disp01__4BOOKFv OPEN: 17 of 647 words, register/schedule: the title's y and min take each other's saved registers (s1, s2)
 void BOOK::Disp01()
 {
     char s0[128];
@@ -1517,12 +1548,12 @@ void BOOK::Disp01()
     char time[128];
     char help[128];
     char str[128];
-    int sec;
-    int min;
-    int hour;
-    int num;
-    int y;
     int x;
+    int y;
+    int num;
+    int hour;
+    int min;
+    int sec;
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
@@ -1531,13 +1562,12 @@ void BOOK::Disp01()
     memset( time, 0, sizeof( time ) );
     memset( help, 0, sizeof( help ) );
     memset( str, 0, sizeof( str ) );
-    x = ( BookOfs[type][1] + 2 ) * 14;
-    title->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTitle1 ) / 2 * 20 ) / 2, y = BookOfs[type][0] + 10 );
+    y = SetTitlePos( type, bookTitle1 );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle1, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
     y = BookOfs[type][0] + 50;
-    num = saveData->areaCount;
+    num = saveData->GetAreaCount();
     checkValue[0] = CheckBookLimit( 0, num );
     msg[1]->SetPosInt( x, y );
     if ( sel == 0 )
@@ -1556,7 +1586,7 @@ void BOOK::Disp01()
     msg[1]->Disp( bookAreaMsg, -1, 1.0f, 1.0f );
     msg[2]->SetPosInt( x + ccKanjiStrWidth( bookAreaMsg, 0 ) + 14, y );
     sprintf( s0, "%5d", num );
-    strcpy( s1, (char *)s0 );
+    ccCopyStr( s1, s0 );
     msg[2]->SetKt( 1 );
     if ( !countOver )
     {
@@ -1573,7 +1603,7 @@ void BOOK::Disp01()
         if ( !countOver )
         {
             sprintf( s0, "%d", num );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcat( s1, bookCnt0 );
             strcpy( help, bookCnt1 );
             strcat( help, s1 );
@@ -1625,9 +1655,9 @@ void BOOK::Disp01()
     }
     msg[3]->Disp( bookTimeMsg, -1, 1.0f, 1.0f );
     sprintf( s0, "%3d:%.2d:%.2d", hour, min, sec );
-    strcpy( time, (char *)s0 );
+    ccCopyStr( time, s0 );
     sprintf( s0, "%d:%.2d:%.2d", hour, min, sec );
-    strcpy( s1, (char *)s0 );
+    ccCopyStr( s1, s0 );
     msg[4]->SetPosInt( x + ccKanjiStrWidth( bookAreaMsg, 0 ) - 18, y + 20 );
     msg[4]->SetKt( 1 );
     if ( !countOver )
@@ -1647,7 +1677,7 @@ void BOOK::Disp01()
             strcpy( help, bookCnt3 );
             strcat( help, s1 );
             strcat( help, "." );
-            BookHelp11.str[3] = help;
+            BookHelp11.str[2] = help;
             if ( !msgDispFlag )
             {
                 ccMsg->DispMsg( &BookHelp11, 0 );
@@ -2411,19 +2441,14 @@ The grandpa's food of an item number, the foods starting at item 26 (invented
 name).
 ================
 */
-static inline int ccGetFoodNum( int n )
-{
-    return saveData->pucciFoodCount[n];
-}
-
 static inline int ccFoodIndex( int id )
 {
     return id - 26;
 }
 
-static inline int ccGetFoodCount( int id )
+static inline int ccGetFoodCount( ccSaveData *save, int id )
 {
-    return ccGetFoodNum( ccFoodIndex( id ) );
+    return save->GetFoodCount( ccFoodIndex( id ) );
 }
 
 /*
@@ -2437,7 +2462,7 @@ static inline int ccGetInuTotal()
 {
     for ( int i = 0; i < 9; i++ )
     {
-        if ( !saveData->inuCount[i] )
+        if ( !saveData->GetInuCount( i ) )
         {
             return 0;
         }
@@ -2456,7 +2481,7 @@ static inline int ccGetFoodTotal()
 {
     for ( int i = 0; i < 16; i++ )
     {
-        if ( !saveData->pucciFoodCount[i] )
+        if ( !saveData->GetFoodCount( i ) )
         {
             return 0;
         }
@@ -2572,7 +2597,6 @@ static inline int ccGetEnemyTotal( ENEMYINFO *e )
 BOOK::Disp02
 ================
 */
-#ifdef NON_MATCHING // 00413590 Disp02__4BOOKFv OPEN: 113 of 813 words, register/schedule: retail takes the title y after the strlen call and type*12 from before it, ours takes y first; this and num sit in each other's saved registers
 void BOOK::Disp02()
 {
     char s0[128];
@@ -2587,8 +2611,7 @@ void BOOK::Disp02()
     memset( s1, 0, sizeof( s1 ) );
     memset( help, 0, sizeof( help ) );
     memset( str, 0, sizeof( str ) );
-    x = ( BookOfs[type][1] + 2 ) * 14;
-    title->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTitle2 ) / 2 * 20 ) / 2, y = BookOfs[type][0] + 10 );
+    y = SetTitlePos( type, bookTitle2 );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle2, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -2598,7 +2621,7 @@ void BOOK::Disp02()
         curX = x;
         curY = y;
     }
-    num = saveData->circleCount;
+    num = saveData->GetCircleCount();
     checkValue[0] = CheckBookLimit( 0, num );
     msg[1]->SetPosInt( x, y );
     if ( countOver )
@@ -2620,7 +2643,7 @@ void BOOK::Disp02()
         SetSpriteColor( msg[1], 7 );
     }
     sprintf( s0, "%5d", num );
-    strcpy( s1, (char *)s0 );
+    ccCopyStr( s1, s0 );
     msg[2]->SetKt( 1 );
     if ( countOver )
     {
@@ -2633,7 +2656,7 @@ void BOOK::Disp02()
         if ( !countOver )
         {
             sprintf( s0, "%d", num );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcat( s1, bookCnt0 );
             strcpy( help, bookCnt1 );
             strcat( help, s1 );
@@ -2658,7 +2681,7 @@ void BOOK::Disp02()
         curX = x;
         curY = y + 20;
     }
-    num = saveData->circleCompleteFieldCount;
+    num = saveData->GetCircleCompleteFieldCount();
     checkValue[1] = CheckBookLimit( 1, num );
     msg[3]->SetPosInt( x, y + 20 );
     if ( countOver )
@@ -2672,7 +2695,7 @@ void BOOK::Disp02()
     msg[3]->Disp( bookMagicCircleAllOpenMsg, -1, 1.0f, 1.0f );
     msg[4]->SetPosInt( x + ccKanjiStrWidth( bookMagicCircleAllOpenMsg2, 0 ) + 28, y + 20 );
     sprintf( s0, "%5d", num );
-    strcpy( s1, (char *)s0 );
+    ccCopyStr( s1, s0 );
     msg[4]->SetKt( 1 );
     if ( countOver )
     {
@@ -2689,7 +2712,7 @@ void BOOK::Disp02()
         if ( !countOver )
         {
             sprintf( s0, "%d", num );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcat( s1, bookCnt0 );
             strcpy( help, bookCnt1 );
             strcat( help, s1 );
@@ -2714,7 +2737,7 @@ void BOOK::Disp02()
         curX = x;
         curY = y + 40;
     }
-    num = saveData->circleCompleteDungeonCount;
+    num = saveData->GetCircleCompleteDungeonCount();
     checkValue[2] = CheckBookLimit( 2, num );
     msg[5]->SetPosInt( x, y + 40 );
     if ( countOver )
@@ -2728,7 +2751,7 @@ void BOOK::Disp02()
     msg[5]->Disp( bookMagicCircleAllOpenMsg2, -1, 1.0f, 1.0f );
     msg[6]->SetPosInt( x + ccKanjiStrWidth( bookMagicCircleAllOpenMsg2, 0 ) + 28, y + 40 );
     sprintf( s0, "%5d", num );
-    strcpy( s1, (char *)s0 );
+    ccCopyStr( s1, s0 );
     msg[6]->SetKt( 1 );
     if ( countOver )
     {
@@ -2745,7 +2768,7 @@ void BOOK::Disp02()
         if ( !countOver )
         {
             sprintf( s0, "%d", num );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcat( s1, bookCnt0 );
             strcpy( help, bookCnt1 );
             strcat( help, s1 );
@@ -2766,14 +2789,13 @@ void BOOK::Disp02()
         }
     }
 }
-#endif
 
 /*
 ================
 BOOK::Disp03
 ================
 */
-#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv OPEN: 939 of 1359 words, size: retail moves the trade-count x through a second register, keeps num in a saved register for itoa_ns and has one nop more at the friend-total loop end; also the title y as in Disp01
+#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv OPEN: 923 of 1359 words, size: retail moves the trade-count x through a second register, keeps num in a saved register for itoa_ns and has one nop more at the friend-total loop end; also the title block as in Disp05
 void BOOK::Disp03()
 {
     char s0[128];
@@ -2789,8 +2811,7 @@ void BOOK::Disp03()
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
     memset( help, 0, sizeof( help ) );
-    x = ( BookOfs[type][1] + 2 ) * 14;
-    title->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTitle3 ) / 2 * 20 ) / 2, y = BookOfs[type][0] + 10 );
+    y = SetTitlePos( type, bookTitle3 );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle3, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -2817,7 +2838,7 @@ void BOOK::Disp03()
                 curY = y;
             }
             sprintf( s0, "     %s", charData[i + scrollInfo.pageTop].name );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             msg[i]->Disp( s1, -1, 1.0f, 1.0f );
             msg[i + scrollInfo.pageIndexNum]->SetPosInt( x, y );
             SetSpriteColor( msg[i + scrollInfo.pageIndexNum], 7 );
@@ -2826,7 +2847,7 @@ void BOOK::Disp03()
                 SetSpriteColor( msg[i + scrollInfo.pageIndexNum], 16 );
             }
             sprintf( s0, "%.2d:                       %2d", i + scrollInfo.pageTop + 1, charData[i + scrollInfo.pageTop].tradeNum );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             msg[i + scrollInfo.pageIndexNum]->SetKt( 1 );
             msg[i + scrollInfo.pageIndexNum]->Disp( s1, -1, 1.0f, 1.0f );
             msg[i + scrollInfo.pageIndexNum]->SetKt( 0 );
@@ -2862,7 +2883,7 @@ void BOOK::Disp03()
         itoa( s0, charNum );
         strcat( s0, "/67" );
         msg[scrollInfo.pageIndexNum * 2 + 1]->SetKt( 1 );
-        strcpy( s1, (char *)s0 );
+        ccCopyStr( s1, s0 );
         msg[scrollInfo.pageIndexNum * 2 + 1]->Disp( s1, -1, 1.0f, 1.0f );
         msg[scrollInfo.pageIndexNum * 2 + 1]->SetKt( 0 );
         if ( helpDisp && sel == 0 )
@@ -2870,7 +2891,7 @@ void BOOK::Disp03()
             if ( !countOver )
             {
                 sprintf( s0, "%s%d%s", bookCharMsg0, charNum, bookCharMsg1 );
-                strcpy( help, (char *)s0 );
+                ccCopyStr( help, s0 );
                 BookHelp30.str[1] = help;
                 BookHelp30.str[2] = 0;
                 BookHelp30.str[3] = 0;
@@ -2929,7 +2950,7 @@ void BOOK::Disp03()
         }
         sprintf( s0, "%4d", tradeNum );
         msg[scrollInfo.pageIndexNum * 2 + 3]->SetKt( 1 );
-        strcpy( s1, (char *)s0 );
+        ccCopyStr( s1, s0 );
         msg[scrollInfo.pageIndexNum * 2 + 3]->Disp( s1, -1, 1.0f, 1.0f );
         msg[scrollInfo.pageIndexNum * 2 + 3]->SetKt( 0 );
         if ( helpDisp && sel == 1 )
@@ -2937,7 +2958,7 @@ void BOOK::Disp03()
             if ( !countOver )
             {
                 sprintf( s0, "%s%d%s", bookTradeMsg0, tradeNum, bookTradeMsg1 );
-                strcpy( help, (char *)s0 );
+                ccCopyStr( help, s0 );
                 BookHelp30.str[1] = help;
                 BookHelp30.str[2] = 0;
                 BookHelp30.str[3] = 0;
@@ -2959,7 +2980,7 @@ void BOOK::Disp03()
         if ( helpDisp && sel == 2 )
         {
             itoa_ns( s0, num );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcpy( help, bookTradeMsg2 );
             strcat( help, s1 );
             strcat( help, bookTradeMsg3 );
@@ -2975,9 +2996,7 @@ void BOOK::Disp03()
                 button->DispButton( 3 );
             }
         }
-        y = BookOfs[type][0] + 90;
-        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34;
-        win->SetPosInt( x, y );
+        win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34, BookOfs[type][0] + 90 );
         win->DispLineH( 13 );
     }
     else
@@ -3028,7 +3047,7 @@ void BOOK::Disp03()
 BOOK::Disp04
 ================
 */
-#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 691 of 1656 words, size: retail compares SP with 10000 and does nothing with the result (this compiler drops an empty if), has one nop more in the item loop and loads saveData before scaling the index; also the title y as in Disp01
+#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 701 of 1656 words, size: retail compares SP with 10000 and does nothing with the result (this compiler drops an empty if), has one nop more in the item loop and loads saveData before scaling the index; also the title block as in Disp05
 void BOOK::Disp04()
 {
     WORDPARAM *wordparam;
@@ -3049,8 +3068,7 @@ void BOOK::Disp04()
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
     memset( help, 0, sizeof( help ) );
-    x = ( BookOfs[type][1] + 2 ) * 14;
-    title->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTitle4 ) / 2 * 20 ) / 2, y = BookOfs[type][0] + 10 );
+    y = SetTitlePos( type, bookTitle4 );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle4, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -3080,7 +3098,7 @@ void BOOK::Disp04()
                 SetSpriteColor( msg[i + scrollInfo.pageIndexNum], 16 );
             }
             sprintf( s0, "%.3d:                      %2d", i + scrollInfo.pageTop, enemyData[i + scrollInfo.pageTop - 1].killCnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             msg[i + scrollInfo.pageIndexNum]->SetKt( 1 );
             msg[i + scrollInfo.pageIndexNum]->Disp( s1, -1, 1.0f, 1.0f );
             msg[i + scrollInfo.pageIndexNum]->SetKt( 0 );
@@ -3102,7 +3120,7 @@ void BOOK::Disp04()
             SetSpriteColor( msg[0], 18 );
         }
         sprintf( s0, "%s       %4d/%d", bookEnemyList, killNum, 303 );
-        strcpy( s1, (char *)s0 );
+        ccCopyStr( s1, s0 );
         msg[0]->SetKt( 1 );
         msg[0]->Disp( s1, -1, 1.0f, 1.0f );
         msg[0]->SetKt( 0 );
@@ -3116,7 +3134,7 @@ void BOOK::Disp04()
             if ( !countOver )
             {
                 sprintf( s0, "%s%d%s", bookEnemyListMsg0, killNum, bookEnemyListMsg1 );
-                strcpy( help, (char *)s0 );
+                ccCopyStr( help, s0 );
                 BookHelp40.str[1] = help;
                 BookHelp40.str[2] = bookEnemyListMsg2;
                 BookHelp40.str[3] = 0;
@@ -3137,7 +3155,7 @@ void BOOK::Disp04()
         if ( helpDisp && sel )
         {
             itoa_ns( s0, enemyData[now].killCnt );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcpy( help, bookEnemySlainMsg0 );
             strcat( help, enemyData[now].name );
             strcat( help, " " );
@@ -3150,9 +3168,7 @@ void BOOK::Disp04()
             button->SetPos( 61.0f, 396.0f );
             button->DispButton( 3 );
         }
-        y = BookOfs[type][0] + 70;
-        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34;
-        win->SetPosInt( x, y );
+        win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34, BookOfs[type][0] + 70 );
         win->DispLineH( 13 );
     }
     else
@@ -3171,7 +3187,7 @@ void BOOK::Disp04()
         msg[4]->SetPosInt( x + 56, y + 60 );
         SetSpriteColor( msg[4], 7 );
         itoa( s0, enemyTbl[now].param.base.level );
-        strcpy( s1, (char *)s0 );
+        ccCopyStr( s1, s0 );
         msg[4]->Disp( s1, -1, 1.0f, 1.0f );
         msg[5]->SetPosInt( x, y + 80 );
         SetSpriteColor( msg[5], 7 );
@@ -3191,12 +3207,12 @@ void BOOK::Disp04()
             hp %= 10;
             s0[3] = cheatHpStr[hp];
             s0[4] = 0;
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
         }
         else
         {
             itoa( s0, hp );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
         }
         msg[6]->Disp( s1, -1, 1.0f, 1.0f );
         msg[7]->SetPosInt( x, y + 100 );
@@ -3211,7 +3227,7 @@ void BOOK::Disp04()
         }
         itoa( s0, sp );
         itoa( s0, sp );
-        strcpy( s1, (char *)s0 );
+        ccCopyStr( s1, s0 );
         msg[8]->Disp( s1, -1, 1.0f, 1.0f );
         msg[9]->SetPosInt( x, y + 140 );
         SetSpriteColor( msg[9], 7 );
@@ -3255,17 +3271,11 @@ void BOOK::Disp04()
                 msg[13 + i]->Disp( bookNothing, -1, 1.0f, 1.0f );
             }
         }
-        y = BookOfs[type][0] + 70;
-        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34;
-        win->SetPosInt( x, y );
+        win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34, BookOfs[type][0] + 70 );
         win->DispLineH( 14 );
-        y = BookOfs[type][0] + 170;
-        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34;
-        win->SetPosInt( x, y );
+        win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34, BookOfs[type][0] + 170 );
         win->DispLineH( 6 );
-        y = BookOfs[type][0] + 77;
-        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 140;
-        win->SetPosInt( x, y );
+        win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 140, BookOfs[type][0] + 77 );
         win->DispLineV( 7 );
         x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 35;
         y = BookOfs[type][0] + 250;
@@ -3315,7 +3325,7 @@ void BOOK::Disp04()
 BOOK::Disp05
 ================
 */
-#ifdef NON_MATCHING // 00417170 Disp05__4BOOKFv OPEN: 87 of 770 words, register/schedule: retail takes the title y after the strlen call and type*12 from before it, ours takes y first; num is recorded and nothing uses it here
+#ifdef NON_MATCHING // 00417170 Disp05__4BOOKFv OPEN: 26 of 770 words, register/schedule: the title's x and y sit in the page's own x and y (s1, s2) in retail, in the helper's here; money and y trade s3 and s2; four additions of i take their operands the other way round
 void BOOK::Disp05()
 {
     char s0[128];
@@ -3324,14 +3334,14 @@ void BOOK::Disp05()
     char s3[128];
     char s4[128];
     char time[128];
-    int money = 0;
-    int sec;
-    int min;
-    int hour;
-    int num;
-    int y;
-    int x;
     int i;
+    int x;
+    int y;
+    int num;
+    int hour;
+    int min;
+    int sec;
+    int money = 0;
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
@@ -3339,8 +3349,7 @@ void BOOK::Disp05()
     memset( s3, 0, sizeof( s3 ) );
     memset( s4, 0, sizeof( s4 ) );
     memset( time, 0, sizeof( time ) );
-    x = ( BookOfs[type][1] + 2 ) * 14;
-    title->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTitle5 ) / 2 * 20 ) / 2, y = BookOfs[type][0] + 10 );
+    y = SetTitlePos( type, bookTitle5 );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle5, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -3364,7 +3373,7 @@ void BOOK::Disp05()
         msg[i + 1]->Disp( charData[scrollInfo.pageTop + i - 1].name, -1, 1.0f, 1.0f );
         msg[i + scrollInfo.pageIndexNum + 1]->SetPosInt( x + 154, y );
         sprintf( s0, "%7d", charData[scrollInfo.pageTop + i - 1].present );
-        strcpy( s1, (char *)s0 );
+        ccCopyStr( s1, s0 );
         strcat( s1, bookGP );
         SetSpriteColor( msg[i + scrollInfo.pageIndexNum + 1], 7 );
         if ( charData[scrollInfo.pageTop + i - 1].isFriend == -1 )
@@ -3409,7 +3418,7 @@ void BOOK::Disp05()
         if ( !countOver )
         {
             sprintf( s0, "%s%d%s%s", bookPresentTotal2, money, bookGP, "." );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             BookHelp50.str[1] = s1;
             BookHelp50.str[2] = 0;
             BookHelp50.str[3] = 0;
@@ -3429,10 +3438,10 @@ void BOOK::Disp05()
     }
     if ( helpDisp && sel != 0 )
     {
-        sec = charData[now].partyTime;
-        hour = sec / 3600;
-        min = sec % 3600 / 60;
-        sec %= 60;
+        num = charData[now].partyTime;
+        hour = num / 3600;
+        min = num % 3600 / 60;
+        sec = num % 3600 % 60;
         if ( sec == 60 )
         {
             min++;
@@ -3449,12 +3458,12 @@ void BOOK::Disp05()
         memset( s3, 0, sizeof( s3 ) );
         memset( time, 0, sizeof( time ) );
         sprintf( s0, "%s%d%s%s", bookPresent2, charData[now].present, bookGP, "." );
-        strcpy( s1, (char *)s0 );
+        ccCopyStr( s1, s0 );
         sprintf( time, "%d:%.2d:%.2d", hour, min, sec );
         sprintf( s0, "%s%s%s", bookPlayTime, time, bookTime );
-        strcpy( s2, (char *)s0 );
+        ccCopyStr( s2, s0 );
         sprintf( s0, "%s%d%s", bookFriendly, charData[now].friendship, bookFriendly1 );
-        strcpy( s3, (char *)s0 );
+        ccCopyStr( s3, s0 );
         BookHelp50.str[1] = s1;
         BookHelp50.str[2] = s2;
         BookHelp50.str[3] = s3;
@@ -3463,9 +3472,7 @@ void BOOK::Disp05()
             ccMsg->DispMsg( &BookHelp50, 0 );
         }
     }
-    y = BookOfs[type][0] + 70;
-    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34;
-    win->SetPosInt( x, y );
+    win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34, BookOfs[type][0] + 70 );
     win->DispLineH( 13 );
 }
 #endif
@@ -3475,7 +3482,6 @@ void BOOK::Disp05()
 BOOK::Disp06
 ================
 */
-#ifdef NON_MATCHING // 00417d80 Disp06__4BOOKFv OPEN: 115 of 823 words, register/schedule: retail takes the title y after the strlen call and type*12 from before it, ours takes y first; this and num sit in each other's saved registers (a short num gives 24 words, but the debug info says int)
 void BOOK::Disp06()
 {
     char s0[128];
@@ -3488,8 +3494,7 @@ void BOOK::Disp06()
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
     memset( help, 0, sizeof( help ) );
-    x = ( BookOfs[type][1] + 2 ) * 14;
-    title->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTitle6 ) / 2 * 20 ) / 2, y = BookOfs[type][0] + 10 );
+    y = SetTitlePos( type, bookTitle6 );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle6, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -3500,7 +3505,7 @@ void BOOK::Disp06()
         curX = x;
         curY = y;
     }
-    num = saveData->itemBoxCount;
+    num = saveData->GetItemBoxCount();
     checkValue[0] = CheckBookLimit( 0, num );
     if ( countOver )
     {
@@ -3521,7 +3526,7 @@ void BOOK::Disp06()
         SetSpriteColor( msg[2], 7 );
     }
     sprintf( s0, "%5d", num );
-    strcpy( s1, (char *)s0 );
+    ccCopyStr( s1, s0 );
     msg[2]->SetKt( 1 );
     if ( countOver )
     {
@@ -3538,7 +3543,7 @@ void BOOK::Disp06()
         if ( !countOver )
         {
             sprintf( s0, "%d", num );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcat( s1, bookCnt0 );
             strcpy( help, bookCnt1 );
             strcat( help, s1 );
@@ -3563,7 +3568,7 @@ void BOOK::Disp06()
         curX = x;
         curY = y + 20;
     }
-    num = saveData->itemObjCount;
+    num = saveData->GetItemObjCount();
     checkValue[1] = CheckBookLimit( 1, num );
     msg[3]->SetPosInt( x, y + 20 );
     if ( countOver )
@@ -3576,7 +3581,7 @@ void BOOK::Disp06()
     }
     msg[3]->Disp( bookBreakCnt, -1, 1.0f, 1.0f );
     sprintf( s0, "%5d", num );
-    strcpy( s1, (char *)s0 );
+    ccCopyStr( s1, s0 );
     msg[4]->SetKt( 1 );
     msg[4]->SetPosInt( x + 250, y + 20 );
     SetSpriteColor( msg[4], 7 );
@@ -3595,7 +3600,7 @@ void BOOK::Disp06()
         if ( !countOver )
         {
             sprintf( s0, "%d", num );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcat( s1, bookCnt0 );
             strcpy( help, bookCnt1 );
             strcat( help, s1 );
@@ -3620,7 +3625,7 @@ void BOOK::Disp06()
         curX = x;
         curY = y + 40;
     }
-    num = saveData->itemIdolCount;
+    num = saveData->GetItemIdolCount();
     checkValue[2] = CheckBookLimit( 2, num );
     msg[5]->SetPosInt( x, y + 40 );
     if ( countOver )
@@ -3633,7 +3638,7 @@ void BOOK::Disp06()
     }
     msg[5]->Disp( bookIdolCnt, -1, 1.0f, 1.0f );
     sprintf( s0, "%5d", num );
-    strcpy( s1, (char *)s0 );
+    ccCopyStr( s1, s0 );
     msg[6]->SetKt( 1 );
     msg[6]->SetPosInt( x + 250, y + 40 );
     if ( countOver )
@@ -3651,7 +3656,7 @@ void BOOK::Disp06()
         if ( !countOver )
         {
             sprintf( s0, "%d", num );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcat( s1, bookCnt0 );
             strcpy( help, bookCnt1 );
             strcat( help, s1 );
@@ -3672,14 +3677,12 @@ void BOOK::Disp06()
         }
     }
 }
-#endif
 
 /*
 ================
 BOOK::Disp07
 ================
 */
-#ifdef NON_MATCHING // 00418a60 Disp07__4BOOKFv OPEN: 117 of 821 words, register/schedule: retail takes the title y after the strlen call and type*12 from before it, ours takes y first; this and num sit in each other's saved registers
 void BOOK::Disp07()
 {
     char s0[128];
@@ -3692,8 +3695,7 @@ void BOOK::Disp07()
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
     memset( help, 0, sizeof( help ) );
-    x = ( BookOfs[type][1] + 2 ) * 14;
-    title->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTitle7 ) / 2 * 20 ) / 2, y = BookOfs[type][0] + 10 );
+    y = SetTitlePos( type, bookTitle7 );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle7, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -3706,7 +3708,7 @@ void BOOK::Disp07()
         curX = x;
         curY = y + 20;
     }
-    num = saveData->fountainCount[0];
+    num = saveData->GetFountainCount( 0 );
     checkValue[0] = CheckBookLimit( 0, num );
     msg[1]->SetPosInt( x, y + 20 );
     if ( countOver )
@@ -3728,7 +3730,7 @@ void BOOK::Disp07()
         SetSpriteColor( msg[2], 7 );
     }
     sprintf( s0, "%5d", num );
-    strcpy( s1, (char *)s0 );
+    ccCopyStr( s1, s0 );
     msg[2]->SetPosInt( x + 182, y + 20 );
     msg[2]->SetKt( 1 );
     msg[2]->Disp( s1, -1, 1.0f, 1.0f );
@@ -3738,7 +3740,7 @@ void BOOK::Disp07()
         if ( !countOver )
         {
             sprintf( s0, "%d", num );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcat( s1, bookCnt0 );
             strcpy( help, bookEncountMsg );
             strcat( help, s1 );
@@ -3763,7 +3765,7 @@ void BOOK::Disp07()
         curX = x;
         curY = y + 40;
     }
-    num = saveData->fountainCount[1];
+    num = saveData->GetFountainCount( 1 );
     checkValue[1] = CheckBookLimit( 1, num );
     msg[3]->SetPosInt( x, y + 40 );
     if ( countOver )
@@ -3776,7 +3778,7 @@ void BOOK::Disp07()
     }
     msg[3]->Disp( bookGranpa, -1, 1.0f, 1.0f );
     sprintf( s0, "%5d", num );
-    strcpy( s1, (char *)s0 );
+    ccCopyStr( s1, s0 );
     msg[4]->SetPosInt( x + 182, y + 40 );
     msg[4]->SetKt( 1 );
     if ( countOver )
@@ -3794,7 +3796,7 @@ void BOOK::Disp07()
         if ( !countOver )
         {
             sprintf( s0, "%d", num );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcat( s1, bookCnt0 );
             strcpy( help, bookEncountMsg );
             strcat( help, s1 );
@@ -3819,7 +3821,7 @@ void BOOK::Disp07()
         curX = x;
         curY = y + 80;
     }
-    num = saveData->symbolCount;
+    num = saveData->GetSymbolCount();
     checkValue[2] = CheckBookLimit( 2, num );
     msg[5]->SetPosInt( x, y + 80 );
     if ( countOver )
@@ -3832,7 +3834,7 @@ void BOOK::Disp07()
     }
     msg[5]->Disp( bookSymbl, -1, 1.0f, 1.0f );
     sprintf( s0, "%5d", num );
-    strcpy( s1, (char *)s0 );
+    ccCopyStr( s1, s0 );
     msg[6]->SetPosInt( x + 182, y + 80 );
     msg[6]->SetKt( 1 );
     if ( countOver )
@@ -3850,11 +3852,11 @@ void BOOK::Disp07()
         if ( !countOver )
         {
             sprintf( s0, "%d", num );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             strcat( s1, bookCnt0 );
-            strcpy( help, bookEncountMsg );
+            strcpy( help, bookCnt1 );
             strcat( help, s1 );
-            strcat( help, bookEncountMsg2 );
+            strcat( help, bookCnt2 );
             BookHelp72.str[3] = help;
             if ( !msgDispFlag )
             {
@@ -3871,31 +3873,29 @@ void BOOK::Disp07()
         }
     }
 }
-#endif
 
 /*
 ================
 BOOK::Disp08
 ================
 */
-#ifdef NON_MATCHING // 00419740 Disp08__4BOOKFv OPEN: 43 of 1108 words, register/schedule: the inu total loop swaps i and saveData, and retail loads saveData before subtracting the first food item number; also the title y as in Disp01
+#ifdef NON_MATCHING // 00419740 Disp08__4BOOKFv OPEN: 5 of 1108 words, register/schedule: the title's x sits in the page's own x (s1) in retail, in the helper's (s0) here; passing x by reference gives the registers but moves every x + N
 void BOOK::Disp08()
 {
     char s0[128];
     char s1[128];
     char s2[128];
-    ccNpcParam *inu;
-    int foodTotal;
-    int num;
-    int y;
-    int x;
     int i;
+    int x;
+    int y;
+    int num;
+    int foodTotal;
+    ccNpcParam *inu;
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
     memset( s2, 0, sizeof( s2 ) );
-    x = ( BookOfs[type][1] + 2 ) * 14;
-    title->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTitle8 ) / 2 * 20 ) / 2, y = BookOfs[type][0] + 10 );
+    y = SetTitlePos( type, bookTitle8 );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle8, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -3942,7 +3942,7 @@ void BOOK::Disp08()
         for ( i = 0; i < 9; y += 20, i++ )
         {
             inu = ccGetNpcParam( i + 145 );
-            num = saveData->inuCount[i];
+            num = saveData->GetInuCount( i );
             msg[i]->SetPosInt( x, y );
             SetSpriteColor( msg[i], 7 );
             if ( num )
@@ -3955,7 +3955,7 @@ void BOOK::Disp08()
                 msg[i]->Disp( hiddenName, -1, 1.0f, 1.0f );
             }
             sprintf( s0, "%5d", num );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             SetSpriteColor( msg[i + 10], 7 );
             if ( !num )
             {
@@ -3989,7 +3989,7 @@ void BOOK::Disp08()
                 curY = y;
                 now = scrollInfo.allIndex;
             }
-            num = ccGetFoodCount( i + 26 + scrollInfo.pageTop );
+            num = ccGetFoodCount( saveData, i + 26 + scrollInfo.pageTop );
             msg[i]->SetPosInt( x, y );
             SetSpriteColor( msg[i], 7 );
             if ( !num )
@@ -4005,7 +4005,7 @@ void BOOK::Disp08()
                 msg[i]->Disp( gimmickTbl[i + 22 + scrollInfo.pageTop].param.base.name, -1, 1.0f, 1.0f );
             }
             sprintf( s0, "%5d", num );
-            strcpy( s1, (char *)s0 );
+            ccCopyStr( s1, s0 );
             SetSpriteColor( msg[i + scrollInfo.pageIndexNum], 7 );
             if ( !num )
             {
@@ -4030,7 +4030,7 @@ void BOOK::Disp08()
         }
         msg[33]->Disp( puchiFoodTotal, -1, 1.0f, 1.0f );
         sprintf( s0, "%6d", foodTotal );
-        strcpy( s1, (char *)s0 );
+        ccCopyStr( s1, s0 );
         msg[34]->SetPosInt( x + 146, y );
         if ( !countOver )
         {
@@ -4053,7 +4053,7 @@ void BOOK::Disp08()
                 if ( !countOver )
                 {
                     sprintf( s0, "%d%s%s", foodTotal, bookPuchiNum, bookCnt2 );
-                    strcpy( s1, (char *)s0 );
+                    ccCopyStr( s1, s0 );
                     strcpy( s0, s1 );
                     strcat( s0, puchiFoodTotal2 );
                     BookHelp82.str[1] = s0;
@@ -4077,7 +4077,7 @@ void BOOK::Disp08()
             }
             else
             {
-                num = ccGetFoodNum( now );
+                num = saveData->GetFoodCount( now );
                 sprintf( s0, "%d%s", num, bookPuchiFoodNum );
                 strcpy( s0, gimmickTbl[now + 22].param.base.name );
                 strcat( s0, bookPuchiFood );
@@ -4093,9 +4093,7 @@ void BOOK::Disp08()
             }
         }
         checkValue[1] = ccGetFoodTotal();
-        y = BookOfs[type][0] + 70;
-        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34;
-        win->SetPosInt( x, y );
+        win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34, BookOfs[type][0] + 70 );
         win->DispLineH( 11 );
         break;
     }
