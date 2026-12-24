@@ -5,6 +5,7 @@
 #include "system/libcc3d.h"
 #include "source/enesub.h"
 #include "source/calc.h"
+#include "system/libccs2.h"
 
 char elx1AnmTbl[11][30] =
 {
@@ -825,36 +826,177 @@ ccEnemyL::ccEnemyL( ccEntry *ent )
 ccEnemyL::think
 ================
 */
-#ifdef NON_MATCHING // 0044bac0 think__8ccEnemyLFv
 void ccEnemyL::think()
 {
-    // TODO
+    defaultThink();
 }
-#endif
 
 /*
 ================
 ccEnemyL::action
 ================
 */
-#ifdef NON_MATCHING // 0044bae0 action__8ccEnemyLFv
 void ccEnemyL::action()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        if ( !actCnt )
+        {
+            anmNum = 6;
+        }
+        break;
+    case 2:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        break;
+    case 3:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        break;
+    case 1:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        break;
+    case 4:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        break;
+    case 6:
+        if ( !actCnt )
+        {
+            atkCnt = 0;
+        }
+        else
+        {
+            atkCnt++;
+            if ( anmFlag )
+            {
+                actionFlag = 1;
+            }
+        }
+        break;
+    case 7:
+        if ( !actCnt )
+        {
+            anmNum = ( ccRand() & 1 ) + 8;
+        }
+        if ( anmFlag )
+        {
+            actionFlag = 1;
+        }
+        break;
+    case 8:
+        if ( !actCnt )
+        {
+            anmNum = 10;
+            speed = 0.0f;
+        }
+        break;
+    case 9:
+        break;
+    }
+    switch ( eneType )
+    {
+    case 4:
+    case 2:
+        moveEL2();
+        break;
+    case 0:
+    case 1:
+    default:
+        moveEL();
+        break;
+    case 3:
+        moveELG();
+        break;
+    }
+    if ( anmNum == 7 )
+    {
+        moveFlag = 1;
+    }
+    else
+    {
+        moveFlag = 0;
+    }
+    if ( eneType == 3 )
+    {
+        dispSW = 0;
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyL::moveEL
 ================
 */
-#ifdef NON_MATCHING // 0044bd60 moveEL__8ccEnemyLFv
 void ccEnemyL::moveEL()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 2 );
+        }
+        actFollow( targetDirc, 0.02f, 0.5f * maxSpd, 0.03f, 1.0f );
+        ccSetRad( &dirc[2], mdirc[2], 0.05f );
+        break;
+    case 3:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.03f, maxSpd, 0.02f, 1.0f );
+        }
+        break;
+    case 1:
+        actEscape();
+        break;
+    case 4:
+        actFollow( baseDirc, 0.03f, 0.6f * maxSpd, 0.3f, 1.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        break;
+    case 7:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        break;
+    case 9:
+        break;
+    }
 }
-#endif
 
 /*
 ================
@@ -1065,10 +1207,21 @@ void ccEnemyL::exclELG()
 ccEnemyL::note
 ================
 */
-#ifdef NON_MATCHING // 0044e410 note__8ccEnemyLFP9ccAnmNote
 void ccEnemyL::note( ccAnmNote *note )
 {
-    // TODO
+    if ( wc )
+    {
+        wc->note( this, note );
+    }
+    switch ( note->event )
+    {
+    case 1:
+    case 2:
+        if ( dc )
+        {
+            dc->ctrl( this, 1 );
+        }
+        break;
+    }
 }
-#endif
 

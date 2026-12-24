@@ -1,0 +1,5 @@
+# source/enemyL.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+# source/enemyL.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+moveEL__8ccEnemyLFv	2,3,4,9,11,19,28,29,31,33
