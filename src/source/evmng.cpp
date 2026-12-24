@@ -302,6 +302,33 @@ short *ccEvent::SetCurrentOpen( short *tbl )
     return eot;
 }
 
+// invented name: counts the phase condition that holds; retail loads the phase
+// once, before the comparison switch (CheckOpen)
+static inline void ccEvCompPhase( int phase, ccEvPhase *eos, int &onum1 )
+{
+    switch ( eos->comp )
+    {
+    case 0:
+        if ( phase == eos->phase )
+        {
+            onum1++;
+        }
+        break;
+    case 1:
+        if ( phase >= eos->phase )
+        {
+            onum1++;
+        }
+        break;
+    case 2:
+        if ( phase <= eos->phase )
+        {
+            onum1++;
+        }
+        break;
+    }
+}
+
 /*
 ================
 ccEvent::CheckCurrentOpen
@@ -443,88 +470,1108 @@ int ccEvent::CheckCurrentOpen( int grp )
 ccEvent::CheckOpen
 ================
 */
-#ifdef NON_MATCHING // 001a7400 CheckOpen__7ccEventFRPsiii
+#ifdef NON_MATCHING // 001a7400 CheckOpen__7ccEventFRPsiii OPEN: 234 of 1606 words, register/schedule: eos pointers, loop counters and item locals take other registers; retail masks ccCheckActiveObject to 8 bits, ours does not
 int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
 {
-    ccEvNumComp *eos;                        // a0
-    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
-    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
-    ccEnemyParam *ep;                        // v0
-    ccChar *ch;                              // v0
-    // ccEvTarget *eos;                         // v1 (listed again: an inner block's local of the same name)
-    // ccEvInput *eos;                          // v1 (listed again: an inner block's local of the same name)
-    int num;                                 // v0
-    // ccEvOpenFriendship *eos;                 // a1 (listed again: an inner block's local of the same name)
-    char *imp;                               // v0
-    // char *imp;                               // v0 (listed again: an inner block's local of the same name)
-    int ret;                                 // v1
-    ccItemList *il;                          // v0
-    // ccEvItem *eos;                           // v0 (listed again: an inner block's local of the same name)
-    ccEntryObj *lobj;                        // a2
-    // int ret;                                 // s2 (listed again: an inner block's local of the same name)
-    ccCharBaseParam *bp;                     // v0
-    int en;                                  // t1
-    // int num;                                 // a0 (listed again: an inner block's local of the same name)
-    // ccEntryObj *lobj;                        // v1 (listed again: an inner block's local of the same name)
-    // ccEvTarget *eos;                         // v0 (listed again: an inner block's local of the same name)
-    // ccCharBaseParam *bp;                     // v0 (listed again: an inner block's local of the same name)
-    // int en;                                  // t1 (listed again: an inner block's local of the same name)
-    // int num;                                 // a0 (listed again: an inner block's local of the same name)
-    // ccEntryObj *lobj;                        // v1 (listed again: an inner block's local of the same name)
-    // ccEvTarget *eos;                         // v0 (listed again: an inner block's local of the same name)
-    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
-    int id;                                  // v0
-    int i;                                   // a1
-    // ccEvMember *eos;                         // a0 (listed again: an inner block's local of the same name)
-    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
-    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
-    // ccEvMember *eos;                         // v1 (listed again: an inner block's local of the same name)
-    // ccEvNews *eos;                           // v1 (listed again: an inner block's local of the same name)
-    // ccEvMail *eos;                           // v1 (listed again: an inner block's local of the same name)
-    // ccEvMail *eos;                           // v1 (listed again: an inner block's local of the same name)
-    // ccEvMail *eos;                           // v1 (listed again: an inner block's local of the same name)
-    int msg;                                 // v0
-    // ccEvMail *eos;                           // v1 (listed again: an inner block's local of the same name)
-    // ccEvBbs *eos;                            // v1 (listed again: an inner block's local of the same name)
-    // ccEvSelect *eos;                         // a0 (listed again: an inner block's local of the same name)
-    float bounds;                            // $f1
-    float dist;                              // sp+240
-    // ccEvPos *ep;                             // v0 (listed again: an inner block's local of the same name)
-    // int i;                                   // a0 (listed again: an inner block's local of the same name)
-    ccDummyPosRotChunk *dmy;                 // v0
-    float posPl[4];                          // sp+224
-    float posP[4];                           // sp+208
-    float pos[4];                            // sp+192
-    // ccEvMarker *eos;                         // s2 (listed again: an inner block's local of the same name)
-    // ccEvOperate *eos;                        // v1 (listed again: an inner block's local of the same name)
-    // ccCharBaseParam *bp;                     // v0 (listed again: an inner block's local of the same name)
-    // ccEvTarget *eos;                         // s2 (listed again: an inner block's local of the same name)
-    WORDPARAM *c;                            // v0
-    WORDPARAM *b;                            // s6
-    WORDPARAM *a;                            // s7
-    EVENTAREA_INFO *info;                    // fp
-    // ccEvAreaCode *eos;                       // s2 (listed again: an inner block's local of the same name)
-    // int num;                                 // v0 (listed again: an inner block's local of the same name)
-    // ccEvOpenStatus *eos;                     // a0 (listed again: an inner block's local of the same name)
-    // int num;                                 // v0 (listed again: an inner block's local of the same name)
-    // ccEvOpenStatus *eos;                     // a1 (listed again: an inner block's local of the same name)
-    // ccEvRoom *eos;                           // v1 (listed again: an inner block's local of the same name)
-    // ccEvDungeon *eos;                        // v1 (listed again: an inner block's local of the same name)
-    // ccEvField *eos;                          // v1 (listed again: an inner block's local of the same name)
-    // ccEvTown *eos;                           // v1 (listed again: an inner block's local of the same name)
-    // ccEvScene *eos;                          // v1 (listed again: an inner block's local of the same name)
-    ccEvPoint *p;                            // v0
-    // ccEvPointNum *eos;                       // a0 (listed again: an inner block's local of the same name)
-    // ccEvGstatus *eos;                        // v1 (listed again: an inner block's local of the same name)
-    // ccEvPhase *eos;                          // a0 (listed again: an inner block's local of the same name)
-    // ccEvFlagLocal *eos;                      // v1 (listed again: an inner block's local of the same name)
-    // ccEvFlagGrp *eos;                        // v1 (listed again: an inner block's local of the same name)
-    int tag;                                 // v0
-    int onum1;                               // s1
-    int onum0;                               // s0
-    // int i;                                   // v0 (listed again: an inner block's local of the same name)
-    // int ret;                                 // sp+160 (listed again: an inner block's local of the same name)
-    // TODO
+    int ret = 0;
+    int i;
+    int onum0 = 0;
+    int onum1 = 0;
+    int tag;
+
+    if ( ev >= 0 && lv > 0 )
+    {
+        onum0++;
+        if ( CheckCurrentOpen( grp ) == 1 )
+        {
+            onum1++;
+        }
+    }
+    for ( ;; )
+    {
+        tag = *eot++;
+        if ( tag == 0 )
+        {
+            break;
+        }
+        switch ( tag )
+        {
+        case 1:
+        {
+            ccEvFlagGrp *eos = (ccEvFlagGrp *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( saveData->GetEventFlag( eos->grp ) & ( (long)1 << 62 ) )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 2:
+        {
+            ccEvFlagLocal *eos = (ccEvFlagLocal *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( saveData->CheckEventFlag( grp, eos->num ) )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 3:
+        {
+            ccEvPhase *eos = (ccEvPhase *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    ccEvCompPhase( eventMng->enablePhase, eos, onum1 );
+                }
+            }
+            break;
+        }
+        case 4:
+        {
+            ccEvGstatus *eos = (ccEvGstatus *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( game->status == eos->status )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 5:
+        {
+            ccEvPointNum *eos = (ccEvPointNum *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    for ( i = 0; i < 16; i++ )
+                    {
+                        ccEvPoint *p = &evPoint[i];
+                        if ( p->evnum == eos->num )
+                        {
+                            if ( p->floor == game->GetFloor() && p->block == game->GetBlock() )
+                            {
+                                onum1++;
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 6:
+        {
+            ccEvScene *eos = (ccEvScene *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( eos->area == game->GetArea() && eos->town == game->GetTown() && eos->field == game->GetField()
+                         && eos->dungeon == game->GetDungeon() && eos->floor == game->GetFloor() && eos->block == game->GetBlock() )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 7:
+        {
+            ccEvTown *eos = (ccEvTown *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( game->area == 0 && eos->town == game->GetTown() )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 8:
+        {
+            ccEvField *eos = (ccEvField *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( game->area == 1 && eos->town == game->GetTown() && eos->field == game->GetField() )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 9:
+        {
+            ccEvDungeon *eos = (ccEvDungeon *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( game->area == 2 && eos->town == game->GetTown() && eos->field == game->GetField() && eos->dungeon == game->GetDungeon() )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 40:
+        {
+            ccEvRoom *eos = (ccEvRoom *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( eos->floor == game->GetFloor() && eos->block == game->GetBlock() )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 10:
+        {
+            ccEvOpenStatus *eos = (ccEvOpenStatus *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    int num = saveData->GetEventStatus( eos->index );
+                    switch ( eos->comp )
+                    {
+                    case 0:
+                        if ( num == eos->num )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    case 1:
+                        if ( num >= eos->num )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    case 2:
+                        if ( num <= eos->num )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    }
+                }
+            }
+            break;
+        }
+        case 11:
+        {
+            ccEvOpenStatus *eos = (ccEvOpenStatus *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    int num = saveData->GetEventStatus( eos->index );
+                    if ( num >= eos->num && num <= eos->comp )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 12:
+        {
+            ccEvAreaCode *eos = (ccEvAreaCode *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    EVENTAREA_INFO *info = worldman->GetEventAreaInfo( eos->code );
+                    WORDPARAM *a = worldman->GetWordParamFromEvCode( eos->code, 0 );
+                    WORDPARAM *b = worldman->GetWordParamFromEvCode( eos->code, 1 );
+                    WORDPARAM *c = worldman->GetWordParamFromEvCode( eos->code, 2 );
+                    if ( areaCodeSet[0] >= 0 && areaCodeSet[1] >= 0 && areaCodeSet[2] >= 0 )
+                    {
+                        if ( info->server == game->GetServer() )
+                        {
+                            if ( areaCodeSet[0] == a->ID && areaCodeSet[1] == b->ID && areaCodeSet[2] == c->ID )
+                            {
+                                if ( eos->except == 0 )
+                                {
+                                    onum1++;
+                                }
+                            }
+                            else
+                            {
+                                if ( eos->except == 1 )
+                                {
+                                    onum1++;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            if ( eos->except == 1 )
+                            {
+                                onum1++;
+                            }
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 13:
+        {
+            ccEvTarget *eos = (ccEvTarget *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( operateSet == 9 )
+                    {
+                        if ( ccCheckTarget( operateTarget ) )
+                        {
+                            ccCharBaseParam *bp = operateTarget->GetBaseParam();
+                            if ( ( bp->type & ( 1 << eos->type ) ) && bp->id == eos->code )
+                            {
+                                onum1++;
+                            }
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 14:
+        {
+            ccEvOperate *eos = (ccEvOperate *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( eos->except == 0 )
+                    {
+                        if ( eos->num == -1 )
+                        {
+                            if ( !( operate & ( 1 << operateSet ) ) )
+                            {
+                                onum1++;
+                            }
+                        }
+                        else
+                        {
+                            if ( eos->num == operateSet )
+                            {
+                                onum1++;
+                            }
+                        }
+                    }
+                    else if ( eos->except == 1 )
+                    {
+                        if ( eos->num == -1 )
+                        {
+                            if ( operate & ( 1 << operateSet ) )
+                            {
+                                onum1++;
+                            }
+                        }
+                        else
+                        {
+                            if ( operateSet != -1 && eos->num != operateSet )
+                            {
+                                onum1++;
+                            }
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 15:
+        {
+            ccEvMarker *eos = (ccEvMarker *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    float pos[4];
+                    float posP[4];
+                    float posPl[4];
+                    float dist;
+                    float bounds;
+                    switch ( game->area )
+                    {
+                    case 0:
+                    {
+                        ccDummyPosRotChunk *dmy = (ccDummyPosRotChunk *)worldman->roottown->ccs->GetChunk( markerEvTbl[eos->marker] );
+                        sceVu0CopyVector( pos, dmy->pos );
+                        break;
+                    }
+                    case 1:
+                    case 2:
+                    {
+                        for ( int i = 0; i < 16; i++ )
+                        {
+                            ccEvPos *ep = &evPos[i];
+                            if ( ep->posnum == eos->marker )
+                            {
+                                sceVu0CopyVector( pos, ep->pos );
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                    }
+                    ccTransPosW2P( posP, pos );
+                    sceVu0CopyVector( posPl, plw.pw->posP );
+                    dist = ccGetDist( posP, posPl );
+                    bounds = 10.0f * (float)eos->bounds;
+                    switch ( eos->comp )
+                    {
+                    case 0:
+                        if ( dist == bounds )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    case 2:
+                        if ( bounds >= dist )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    case 1:
+                        if ( bounds <= dist )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    }
+                }
+            }
+            break;
+        }
+        case 16:
+        {
+            ccEvSelect *eos = (ccEvSelect *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( msgNum == eos->num && msgSelect == eos->select )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 17:
+        {
+            ccEvBbs *eos = (ccEvBbs *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( saveData->GetBbsState( eos->thread, eos->msg ) == 3 )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 18:
+        {
+            ccEvMail *eos = (ccEvMail *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    int msg = saveData->GetMailState( eos->msg );
+                    if ( msg != 4 && msg != 5 && msg != 6 )
+                    {
+                        break;
+                    }
+                    onum1++;
+                }
+            }
+            break;
+        }
+        case 19:
+        {
+            ccEvMail *eos = (ccEvMail *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( saveData->GetMailState( eos->msg ) == 4 )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 20:
+        {
+            ccEvMail *eos = (ccEvMail *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( saveData->GetMailState( eos->msg ) == 5 )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 21:
+        {
+            ccEvMail *eos = (ccEvMail *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( saveData->GetMailState( eos->msg ) == 6 )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 22:
+        {
+            ccEvNews *eos = (ccEvNews *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( saveData->GetWebnewsList( eos->news ) == 3 )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 23:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( eos->code == -1 )
+                    {
+                        if ( ccPartyManager.num >= 2 )
+                        {
+                            onum1++;
+                        }
+                    }
+                    else
+                    {
+                        if ( ccPartyManager.CheckMemberID( eos->code ) != -1 )
+                        {
+                            onum1++;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 24:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( eos->code == -1 )
+                    {
+                        if ( ccPartyManager.num < 2 )
+                        {
+                            onum1++;
+                        }
+                    }
+                    else
+                    {
+                        if ( ccPartyManager.CheckMemberID( eos->code ) == -1 )
+                        {
+                            onum1++;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 25:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( ccPartyManager.num == 2 && ccPartyManager.CheckMemberID( eos->code ) != -1 )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 26:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    for ( int i = 1; i < 3; i++ )
+                    {
+                        int id = ccPartyManager.memberID[i];
+                        if ( id != -1 && id != eos->code )
+                        {
+                            onum1++;
+                            break;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 27:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( saveData->CheckMemberCall( eos->code ) )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 28:
+        {
+            ccEvTarget *eos = (ccEvTarget *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    ccEntryObj *lobj = 0;
+                    int num = 0;
+                    switch ( eos->type )
+                    {
+                    case 2:
+                        for ( i = 0; i < 5; i++ )
+                        {
+                            if ( eos->code == ccSpcManager.GetID( i ) )
+                            {
+                                onum1++;
+                                break;
+                            }
+                        }
+                        break;
+                    case 6:
+                    case 5:
+                        lobj = g_entCtrl->enHead;
+                        num = g_entCtrl->enNum;
+                        break;
+                    case 20:
+                        lobj = g_entCtrl->gimHead;
+                        num = g_entCtrl->gimNum;
+                        break;
+                    case 7:
+                        if ( bossEntry == eos->code && bossTscb && bossTscb->param[0] == 0 )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    }
+                    if ( eos->type != 2 && eos->type != 7 )
+                    {
+                        int en = 0;
+                        if ( num )
+                        {
+                            for ( i = 0; i < num; i++ )
+                            {
+                                ccCharBaseParam *bp = lobj->GetBaseParam();
+                                if ( ( bp->type & ( 1 << eos->type ) ) && bp->id == eos->code )
+                                {
+                                    en++;
+                                    break;
+                                }
+                                lobj = lobj->next;
+                            }
+                        }
+                        if ( en )
+                        {
+                            onum1++;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 29:
+        {
+            ccEvTarget *eos = (ccEvTarget *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    ccEntryObj *lobj = 0;
+                    int num = 0;
+                    switch ( eos->type )
+                    {
+                    case 6:
+                    case 5:
+                        lobj = g_entCtrl->enHead;
+                        num = g_entCtrl->enNum;
+                        break;
+                    case 20:
+                        lobj = g_entCtrl->gimHead;
+                        num = g_entCtrl->gimNum;
+                        break;
+                    case 7:
+                        if ( bossEntry == eos->code && bossTscb && bossTscb->param[0] != 0 )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    }
+                    if ( eos->type != 7 )
+                    {
+                        int en = 0;
+                        if ( num )
+                        {
+                            for ( i = 0; i < num; i++ )
+                            {
+                                ccCharBaseParam *bp = lobj->GetBaseParam();
+                                if ( ( bp->type & ( 1 << eos->type ) ) && bp->id == eos->code )
+                                {
+                                    en++;
+                                    break;
+                                }
+                                lobj = lobj->next;
+                            }
+                        }
+                        if ( !en )
+                        {
+                            onum1++;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 30:
+        {
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    int ret = 0;
+                    if ( !ccCheckActiveObject() )
+                    {
+                        ret++;
+                    }
+                    if ( !ret )
+                    {
+                        ccEntryObj *lobj = g_entCtrl->gimHead;
+                        for ( i = 0; i < g_entCtrl->gimNum; i++ )
+                        {
+                            if ( lobj->objFlag && ( lobj->GetType() & 0x100000 ) && lobj->cmndFlag != 1 )
+                            {
+                                ret++;
+                                break;
+                            }
+                            lobj = lobj->next;
+                        }
+                    }
+                    if ( !ret )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 31:
+        {
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( g_entCtrl->enNum == 0 && g_entCtrl->mcNum == 0 )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 32:
+        {
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( ccMenu->CheckMenuType() == -1 )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 33:
+        {
+            ccEvItem *eos = (ccEvItem *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    int ret = 0;
+                    ccItemList *il;
+                    if ( eos->num == 0 && ( eos->comp == 2 || eos->comp == 0 ) )
+                    {
+                        il = saveData->GetItemList( eos->code );
+                        for ( i = 0; i < 40; i++ )
+                        {
+                            if ( il->category == eos->category && il->id == eos->id )
+                            {
+                                ret++;
+                                break;
+                            }
+                            il++;
+                        }
+                        if ( !eos->code && !ret )
+                        {
+                            char *imp = saveData->impItemList;
+                            if ( eos->category == 15 && imp[eos->id] > 0 )
+                            {
+                                break;
+                            }
+                        }
+                        if ( !ret )
+                        {
+                            onum1++;
+                        }
+                    }
+                    else
+                    {
+                        il = saveData->GetItemList( eos->code );
+                        for ( i = 0; i < 40; i++ )
+                        {
+                            if ( il->category == eos->category && il->id == eos->id )
+                            {
+                                switch ( eos->comp )
+                                {
+                                case 0:
+                                    if ( il->num == eos->num )
+                                    {
+                                        ret++;
+                                    }
+                                    break;
+                                case 1:
+                                    if ( il->num >= eos->num )
+                                    {
+                                        ret++;
+                                    }
+                                    break;
+                                case 2:
+                                    if ( il->num <= eos->num )
+                                    {
+                                        ret++;
+                                    }
+                                    break;
+                                }
+                                break;
+                            }
+                            il++;
+                        }
+                        if ( !eos->code && !ret )
+                        {
+                            char *imp = saveData->impItemList;
+                            if ( eos->category == 15 && imp[eos->id] > 0 )
+                            {
+                                switch ( eos->comp )
+                                {
+                                case 0:
+                                    if ( eos->num == imp[eos->id] )
+                                    {
+                                        ret++;
+                                    }
+                                    break;
+                                case 1:
+                                    if ( imp[eos->id] >= eos->num )
+                                    {
+                                        ret++;
+                                    }
+                                    break;
+                                case 2:
+                                    if ( imp[eos->id] <= eos->num )
+                                    {
+                                        ret++;
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                        if ( ret )
+                        {
+                            onum1++;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 34:
+        {
+            ccEvOpenFriendship *eos = (ccEvOpenFriendship *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    int num = saveData->GetFriendship( eos->code );
+                    switch ( eos->comp )
+                    {
+                    case 0:
+                        if ( num == eos->num )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    case 1:
+                        if ( num >= eos->num )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    case 2:
+                        if ( num <= eos->num )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    }
+                }
+            }
+            break;
+        }
+        case 35:
+        {
+            ccEvInput *eos = (ccEvInput *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( ccSys->pad[0].push & eos->pad )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 36:
+        {
+            ccEvTarget *eos = (ccEvTarget *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    ccChar *ch = GetEnemy( eos->code );
+                    if ( ch )
+                    {
+                        ccEnemyParam *ep = (ccEnemyParam *)ch->personality;
+                        if ( ep->PPcount )
+                        {
+                            onum1++;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 37:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( saveData->CheckPartyMember( eos->code ) )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 38:
+        {
+            ccEvMember *eos = (ccEvMember *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    if ( saveData->CheckMemberSave( eos->code ) )
+                    {
+                        onum1++;
+                    }
+                }
+            }
+            break;
+        }
+        case 39:
+        {
+            ccEvNumComp *eos = (ccEvNumComp *)eot;
+            eot = (short *)( eos + 1 );
+            if ( lv > 0 )
+            {
+                if ( onum0 == onum1 )
+                {
+                    onum0++;
+                    switch ( eos->comp )
+                    {
+                    case 0:
+                        if ( volumeNum == eos->num )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    case 1:
+                        if ( volumeNum >= eos->num )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    case 2:
+                        if ( volumeNum <= eos->num )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    }
+                }
+            }
+            break;
+        }
+        }
+    }
+    if ( onum0 == onum1 )
+    {
+        ret = 1;
+    }
+    return ret;
 }
 #endif
 
