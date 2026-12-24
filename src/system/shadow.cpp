@@ -6,6 +6,8 @@
 #include "system/sysview.h"
 #include "system/sysdl.h"
 #include "system/system.h"
+#include "system/sysdrawenv.h"
+#include "system/libcc3d.h"
 #include "sdk/libvu0.h"
 
 // the SDK's GIF tag and GS register packers (written from the SDK's documented interface: no SDK headers are
@@ -50,6 +52,14 @@
 #define SCE_GS_SET_RGBAQ( r, g, b, a, q ) \
     ( (unsigned long)( r ) | ( (unsigned long)( g ) << 8 ) | ( (unsigned long)( b ) << 16 ) \
         | ( (unsigned long)( a ) << 24 ) | ( (unsigned long)( q ) << 32 ) )
+
+// invented name: the DMA tag setter (libcc3d.cpp's helper)
+static inline void ccSetDmaTag( _sceDmaTag *tag, int id, int qwc )
+{
+    *(u_long128 *)tag = 0;
+    tag->id = id;
+    tag->qwc = qwc;
+}
 
 // invented name: links a tag list in behind tag (syslayer.cpp's helper)
 static inline void ccLinkPacketAfter( _sceDmaTag *tag, _sceDmaTag *headTag, _sceDmaTag *tailTag )
@@ -268,26 +278,200 @@ int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *r
 }
 #endif
 
+// invented name: a DMA tag that sends the size bytes at data by reference
+static inline void ccShadowSetRefTag( _sceDmaTag *tag, void *data, unsigned int size )
+{
+    *(u_long128 *)tag = 0;
+    tag->id = 0x30;
+    tag->qwc = size >> 4;
+    tag->next = (_sceDmaTag *)data;
+}
+
 /*
 ================
 ccShadowModel::Draw
 ================
 */
-#ifdef NON_MATCHING // 001412b0 Draw__13ccShadowModelFP16ccDrawModelParam
+#ifdef NON_MATCHING // 001412b0 Draw__13ccShadowModelFP16ccDrawModelParam OPEN: 170 of 428 words, register/schedule: same instructions; s and param trade saved registers (retail s3 and s5)
 void ccShadowModel::Draw( ccDrawModelParam *param )
 {
-    shdTransPacket *pk;                      // v0
-    ccLayer *layer;                          // v0
-    float f;                                 // sp+128
-    float nc;                                // sp+128
-    float h;                                 // $f21
-    float w;                                 // $f20
-    int bf;                                  // v0
-    ccView *view;                            // v0
-    Spad01 *s;                               // v0
-    int alpha;                               // s1
-    ccShadowPacket *shd;                     // v0
-    // TODO
+    int alpha;
+    Spad01 *s;
+    ccShadowPacket *shd;
+    shdTransPacket *pk;
+    float w;
+    float nc;
+    ccLayer *layer;
+    ccView *view;
+    float h;
+    int bf = 0; // the debug info records it; nothing reads it
+    float f;
+
+    shd = ccDrawEnv::active->shadowPacket;
+    if ( !shd )
+    {
+        return;
+    }
+    if ( !shd->type )
+    {
+        return;
+    }
+    if ( !mmat->csBoneSize )
+    {
+        return;
+    }
+    alpha = ccDrawEnv::active->shadowAlpha;
+    if ( alpha <= 0 )
+    {
+        return;
+    }
+    if ( alpha > 128 )
+    {
+        alpha = 128;
+    }
+    s = (Spad01 *)ccSpadAlloc( sizeof( Spad01 ) );
+    sceVu0UnitMatrix( s->m0 );
+    f = 1.0f / vertexScale;
+    s->m0[0][0] = s->m0[1][1] = s->m0[2][2] = f;
+    sceVu0InversMatrix( s->m1, *param->local_world );
+    s->m1[3][0] = s->m1[3][1] = s->m1[3][2] = 0;
+    sceVu0CopyVector( s->sv, ccDrawEnv::active->shadowVector );
+    sceVu0ApplyMatrix( s->ln, s->m1, s->sv );
+    sceVu0MulMatrix( s->m1, s->m1, s->m0 );
+    sceVu0ApplyMatrix( s->sv, s->m1, s->sv );
+    if ( shd->type == 3 )
+    {
+        ccVu0ClearVector( s->sv );
+    }
+    else
+    {
+        sceVu0ScaleVector( s->sv, s->sv, ccDrawEnv::active->shadowLength );
+    }
+    s->sv[3] = 0;
+    view = shd->layer.view;
+    sceVu0MulMatrix( s->ls, view->world_screen, *param->local_world );
+    sceVu0CopyVector( s->bbox[0], bbox->vertex[0] );
+    sceVu0CopyVector( s->bbox[1], bbox->vertex[1] );
+    sceVu0ScaleVector( s->bbox[2], s->ln, ccDrawEnv::active->shadowLength );
+    if ( _ccCheckBoundingBoxEx( s->bbox, view, s->ls, (int)mc0_CheckBoundingBoxShadow >> 3 ) )
+    {
+        sceVu0UnitMatrix( s->m0 );
+        s->m0[0][0] = s->m0[1][1] = s->m0[2][2] = vertexScale;
+        sceVu0MulMatrix( s->ls, s->ls, s->m0 );
+        view->GetScreenClip( s->spos );
+        w = (short)( 1 << shd->buffTw );
+        h = (short)( 1 << shd->buffTh );
+        sceVu0UnitMatrix( s->m0 );
+        sceVu0UnitMatrix( s->m1 );
+        s->m0[3][0] = -s->spos[0];
+        s->m0[3][1] = -s->spos[1];
+        s->m1[0][0] = w / ( s->spos[2] - s->spos[0] );
+        s->m1[1][1] = h / ( s->spos[3] - s->spos[1] );
+        s->m1[3][0] = ( 4096.0f - w ) / 2.0f;
+        s->m1[3][1] = ( 4096.0f - h ) / 2.0f;
+        sceVu0MulMatrix( s->m0, s->m1, s->m0 );
+        sceVu0MulMatrix( s->ls, s->m0, s->ls );
+        sceVu0CopyMatrix( s->lc, s->ls );
+        sceVu0UnitMatrix( s->cs );
+        nc = view->bboxClipMin[3];
+        if ( nc < 8.0f )
+        {
+            nc = 8.0f;
+        }
+        s->clipXY[0] = 0.5f * ( 4096.0f - w );
+        s->clipXY[1] = 0.5f * ( 4096.0f - h );
+        s->clipXY[2] = 0.5f * ( 4096.0f + w );
+        s->clipXY[3] = 0.5f * ( 4096.0f + h );
+        s->clipZ[0] = 0;
+        s->clipZ[1] = 0;
+        s->clipZ[2] = nc;
+        s->clipZ[3] = 1.0f;
+        sceVu0MulMatrix( s->m1, s->m0, view->view_screen );
+        sceVu0ApplyMatrix( s->clipZ, s->m1, s->clipZ );
+        s->shd = shd;
+        switch ( shd->type )
+        {
+        case 1:
+            s->color0 = 0x80000001;
+            s->color1 = 0x80000001;
+            s->alpha0 = alphaBlendTbl[1];
+            s->alpha1 = alphaBlendTbl[2];
+            break;
+        case 2:
+            s->color0 = 0x80000040;
+            s->color1 = 0x80004000;
+            s->alpha0 = alphaBlendTbl[1];
+            s->alpha1 = alphaBlendTbl[1];
+            break;
+        case 3:
+            s->color0 = 0x800000ff;
+            s->color1 = 0x80000000;
+            s->alpha0 = alphaBlendTbl[0];
+            s->alpha1 = alphaBlendTbl[1];
+            break;
+        }
+        sceVu0OuterProduct( s->n, ( *param->local_world )[0], ( *param->local_world )[1] );
+        if ( sceVu0InnerProduct( s->n, ( *param->local_world )[2] ) < 0.0f )
+        {
+            s->color2 = s->color0;
+            s->color0 = s->color1;
+            s->color1 = s->color2;
+            s->alpha2 = s->alpha0;
+            s->alpha0 = s->alpha1;
+            s->alpha1 = s->alpha2;
+        }
+        layer = &shd->layer;
+        pk = (shdTransPacket *)layer->packetCtrl.GetWork( sizeof( shdTransPacket ) );
+        if ( pk )
+        {
+            ccSetDmaTag( &pk->d0.dmaTag, 0x10, 19 );
+            pk->d0.dmaTag.p[0] = 0x13000000;
+            pk->d0.dmaTag.p[1] = 0x5000000;
+            pk->d0.vifTag0[0] = 0x1000404;
+            pk->d0.vifTag0[1] = 0;
+            pk->d0.vifTag0[2] = 0;
+            pk->d0.vifTag0[3] = 0x6c114184;
+            pk->d0.up.clipXY0[0] = -1.0f * s->clipXY[0];
+            pk->d0.up.clipXY0[1] = -1.0f * s->clipXY[1];
+            pk->d0.up.clipXY0[2] = 0;
+            pk->d0.up.clipXY0[3] = -1.0f;
+            pk->d0.up.clipXY1[0] = s->clipXY[2];
+            pk->d0.up.clipXY1[1] = s->clipXY[3];
+            pk->d0.up.clipXY1[2] = 0;
+            pk->d0.up.clipXY1[3] = 1.0f;
+            sceVu0CopyVector( pk->d0.up.clipZ, s->clipZ );
+            pk->d0.up.clipMin[0] = 0;
+            pk->d0.up.clipMin[1] = 0;
+            pk->d0.up.clipMin[2] = 0;
+            pk->d0.up.clipMin[3] = view->bboxClipMin[3];
+            pk->d0.up.clipMax[0] = 4095.75f;
+            pk->d0.up.clipMax[1] = 4095.75f;
+            pk->d0.up.clipMax[2] = 0;
+            pk->d0.up.clipMax[3] = view->bboxClipMax[3];
+            sceVu0CopyMatrix( pk->d0.up.local_screen, s->ls );
+            pk->d0.up.gtag0[0] =
+                SCE_GIF_SET_TAG( 2, 1, 1, SCE_GS_SET_PRIM( 5, 0, 0, 0, 1, 0, 0, 1, 0 ), 0, 1 );
+            pk->d0.up.gtag0[1] = 0xeeeeeeeeeeeeeeeeUL;
+            pk->d0.up.gtag1[0] = SCE_GIF_SET_TAG( (int)mmat->dmaTagSize, 0, 0, 0, 0, 1 );
+            pk->d0.up.gtag1[1] = 5;
+            pk->d0.up.color0 = s->color0;
+            pk->d0.up.color1 = s->color1;
+            pk->d0.up.color0a = pk->d0.up.color1a = 1;
+            pk->d0.up.alpha0 = s->alpha0;
+            pk->d0.up.alpha1 = s->alpha1;
+            pk->d0.up.alpha0a = pk->d0.up.alpha1a = 0x43;
+            sceVu0CopyVector( pk->d0.up.lightNormal, s->ln );
+            sceVu0CopyVector( pk->d0.up.shadowVector, s->sv );
+            pk->d0.vifTag1[0] = 0x14000000 | (int)mc_DrawShadow1 >> 3;
+            pk->d0.vifTag1[1] = 0;
+            pk->d0.vifTag1[2] = 0;
+            pk->d0.vifTag1[3] = 0;
+            ccShadowSetRefTag( &pk->d1.dmaTag, mmat->csBoneData, mmat->csBoneSize );
+            ccSetDmaTag( &pk->d2.dmaTag, 0x20, 0 );
+            shd->AddPacket( alpha, pk, &pk->d2.dmaTag );
+        }
+    }
+    ccSys->spadAdrs = (unsigned int)s;
 }
 #endif
 

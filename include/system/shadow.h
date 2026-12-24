@@ -47,6 +47,10 @@ extern "C" void sceVu0DivVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1, float q );
 #define ccVu0ITOF12Vector( dst, src ) \
     asm __volatile__( "lqc2 $vf4, 0(%1) \n vitof12.xyzw $vf5, $vf4 \n sqc2 $vf5, 0(%0)" : : "r"( dst ), "r"( src ) )
 
+// the VU0 microprogram that checks a shadow's bounding box and the VU1 one that draws it (libcc3d's labels)
+extern "C" void mc0_CheckBoundingBoxShadow( void );
+extern "C" void mc_DrawShadow1( void );
+
 struct ccShadowPacketList
 {   // size 0x10
     ccShadowPacketList *next;                    // 0x00
