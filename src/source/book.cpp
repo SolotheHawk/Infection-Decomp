@@ -1766,13 +1766,11 @@ void BOOK::Disp08()
 ccThBookDelete
 ================
 */
-#ifdef NON_MATCHING // 0041a890 ccThBookDelete__FPv
 void ccThBookDelete( void * )
 {
     delete book;
     book = 0;
 }
-#endif
 
 /*
 ================
