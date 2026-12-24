@@ -1,6 +1,22 @@
 // book.cpp -- TODO: one-line purpose
 
 #include "source/book.h"
+#include "source/tradelst.h"
+#include "source/spc.h"
+#include "source/common.h"
+#include <string.h>
+#include "source/evmng.h"
+#include "system/libccs2.h"
+#include "system/thread.h"
+#include "system/sysview.h"
+#include "system/syslayer.h"
+#include "system/font.h"
+#include "system/sprite.h"
+#include "system/fade.h"
+#include "source/stream.h"
+#include "source/entctrl.h"
+#include "source/menuwin.h"
+#include "source/menu.h"
 #include "source/sndlib.h"
 #include "source/sdmng.h"
 #include "system/system.h"
@@ -178,23 +194,241 @@ inline int BOOK::NextMember( int idx )
 
 /*
 ================
+BOOK::~BOOK
+================
+*/
+inline BOOK::~BOOK()
+{
+    delete win;
+    delete button;
+    delete buttonLayer;
+    delete bg;
+    for ( int i = 0; i < 140; i++ )
+    {
+        delete msg[i];
+    }
+    delete title;
+}
+
+/*
+================
+BOOK::Ctrl
+
+One frame of the book (invented name).
+================
+*/
+inline void BOOK::Ctrl()
+{
+    Draw();
+    CheckItemGet();
+    if ( cancelFlag == 0 )
+    {
+        PadControl();
+    }
+    else if ( ccSys->pad[0].push & saveData->assignPADcancel )
+    {
+        cancelFlag = 1;
+    }
+    else
+    {
+        cancelFlag = 0;
+    }
+}
+
+/*
+================
+SetEnemyInfo
+
+The name and kill count of each enemy the list shows (invented name).
+================
+*/
+static inline void SetEnemyInfo( ENEMYINFO *enemyinfo )
+{
+    int i;
+
+    for ( i = 0; i < 303; enemyinfo++, i++ )
+    {
+        strcpy( enemyinfo->name, enemyTbl[i].param.base.name );
+        enemyinfo->killCnt = saveData->enemyKillCount[i];
+        if ( enemyinfo->killCnt == 0 )
+        {
+            strcpy( enemyinfo->name, hiddenName );
+        }
+    }
+}
+
+/*
+================
+ccCheckNpcEntry
+
+Whether the npc id is in the area (invented name).
+================
+*/
+static inline int ccCheckNpcEntry( int id )
+{
+    int i;
+    ccEntryObj *npc = g_entCtrl->npcHead;
+
+    for ( i = 0; i < g_entCtrl->npcNum; i++ )
+    {
+        if ( npc->entParam.id == id )
+        {
+            return 1;
+        }
+        npc = npc->next;
+    }
+    return 0;
+}
+
+/*
+================
+ccGetSpcTradeList, ccGetNpcTradeList
+
+The items a character has given in trade (invented names; retail loads the
+save data before the index).
+================
+*/
+static inline ccItemList *ccGetSpcTradeList( ccSaveData *save, int n )
+{
+    return save->spcTradeList[n];
+}
+
+static inline ccItemList *ccGetNpcTradeList( ccSaveData *save, int n )
+{
+    return save->npcTradeList[n];
+}
+
+/*
+================
 SetCharInfo
 ================
 */
-#ifdef NON_MATCHING // 0040bcd0 SetCharInfo__FP8CHARINFO
 static void SetCharInfo( CHARINFO *charinfo )
 {
-    int iln;                                 // s2
-    // int iln;                                 // s2 (listed again: an inner block's local of the same name)
-    // int iln;                                 // s5 (listed again: an inner block's local of the same name)
-    int j;                                   // s4
-    int i;                                   // s3
-    ccItemList *list;                        // v0
-    ccNpcParam *npc;                         // v0
-    ccSpcParam *spc;                         // s2
-    // TODO
+    ccSpcParam *spc;
+    ccNpcParam *npc;
+    ccItemList *list;
+    int i;
+    int j;
+
+    for ( i = 1; i < 18; charinfo++, i++ )
+    {
+        spc = ccGetCharParam( i );
+        strcpy( charinfo->name, spc->base.name );
+        charinfo->tradeNum = saveData->CheckTradeCount( 4, i );
+        if ( charinfo->tradeNum == -1 )
+        {
+            charinfo->tradeNum = 0;
+        }
+        if ( charinfo->tradeNum > 9999 )
+        {
+            charinfo->tradeNum = 9999;
+        }
+        charinfo->isOnline = ccSpcManager.CheckSpc( i );
+        charinfo->isFriend = saveData->partyMemberFlag & ( 1 << i );
+        if ( charinfo->isFriend == 0 || charinfo->isFriend == -1 )
+        {
+            charinfo->tradeNum = 0;
+            charinfo->isFriend = -1;
+            strcpy( charinfo->name, hiddenName );
+        }
+        list = ccGetSpcTradeList( saveData, i - 1 );
+        int iln = 0;
+        for ( j = 0; j < 16; j++ )
+        {
+            charinfo->item[j].id = -1;
+            charinfo->item[j].category = -1;
+            charinfo->item[j].num = -1;
+            if ( list[j].category >= 0 && list[j].id >= 0 )
+            {
+                memcpy( &charinfo->item[iln], &list[j], sizeof( ccItemList ) );
+                iln++;
+            }
+        }
+        charinfo->partyTime = saveData->partyTime[i - 1] / 60;
+        charinfo->present = saveData->spcPresent[i - 1];
+        charinfo->friendship = spc->friendship;
+    }
+    for ( i = 0; i < 36; charinfo++, i++ )
+    {
+        npc = ccGetNpcParam( i + 30 );
+        strcpy( charinfo->name, npc->base.name );
+        charinfo->tradeNum = saveData->CheckTradeCount( 8, i + 30 );
+        charinfo->isOnline = ccCheckNpcEntry( i + 30 );
+        charinfo->isFriend = charinfo->tradeNum;
+        if ( charinfo->isFriend == 0 )
+        {
+            charinfo->isFriend = 1;
+        }
+        else if ( charinfo->isFriend == -1 )
+        {
+            charinfo->tradeNum = 0;
+            charinfo->isFriend = -1;
+            strcpy( charinfo->name, hiddenName );
+        }
+        if ( charinfo->tradeNum > 9999 )
+        {
+            charinfo->tradeNum = 9999;
+        }
+        list = ccGetNpcTradeList( saveData, i );
+        int iln = 0;
+        for ( j = 0; j < 16; j++ )
+        {
+            charinfo->item[j].id = -1;
+            charinfo->item[j].category = -1;
+            charinfo->item[j].num = -1;
+            if ( list[j].category >= 0 && list[j].id >= 0 )
+            {
+                memcpy( &charinfo->item[iln], &list[j], sizeof( ccItemList ) );
+                iln++;
+            }
+        }
+        charinfo->partyTime = 0;
+        charinfo->present = 0;
+        charinfo->friendship = 0;
+    }
+    for ( i = 0; i < 14; charinfo++, i++ )
+    {
+        npc = ccGetNpcParam( i + 66 );
+        strcpy( charinfo->name, npc->base.name );
+        charinfo->tradeNum = saveData->CheckTradeCount( 8, i + 66 );
+        charinfo->isOnline = ccCheckNpcEntry( i + 66 );
+        charinfo->isFriend = charinfo->tradeNum;
+        list = tpcTradeList[i][0];
+        if ( charinfo->isFriend == 0 )
+        {
+            charinfo->isFriend = 1;
+        }
+        else if ( charinfo->isFriend == -1 )
+        {
+            charinfo->tradeNum = 0;
+            charinfo->isFriend = -1;
+            strcpy( charinfo->name, hiddenName );
+        }
+        if ( charinfo->tradeNum > 9999 )
+        {
+            charinfo->tradeNum = 9999;
+        }
+        for ( j = 0; j < 16; j++ )
+        {
+            charinfo->item[j].id = -1;
+            charinfo->item[j].category = -1;
+            charinfo->item[j].num = -1;
+        }
+        int iln = 0;
+        for ( j = 0; j < 3; j++ )
+        {
+            if ( saveData->tpcTradeListSW[i][j] )
+            {
+                memcpy( &charinfo->item[iln], &list[j * 4], sizeof( ccItemList ) );
+                iln++;
+            }
+        }
+        charinfo->partyTime = 0;
+        charinfo->present = 0;
+        charinfo->friendship = 0;
+    }
 }
-#endif
 
 /*
 ================
@@ -383,8 +617,70 @@ BOOK::BOOK
 #ifdef NON_MATCHING // 0040c7b0 __ct__4BOOKFi
 BOOK::BOOK( int t )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    type = t;
+    exit = 0;
+    msgDispFlag = 0;
+    sel = 0;
+    scrollTop = 0;
+    isSubWinOpen = 0;
+    wait = 15;
+    helpDisp = 1;
+    keyWait = 0;
+    cancelFlag = 0;
+    bg = new ccMask( 10, 10 );
+    bg->SetLayer( ccMenu->menuLayer );
+    bg->SetTex( "str8800e", "TEX_x800bac1", 1 );
+    win = new ccMenuWindow;
+    win->SetPrim( 256, 0 );
+    win->SetLayer( ccMenu->menuLayer );
+    win->SetType( 1 );
+    buttonLayer = new ccLayer( 243, 0 );
+    buttonLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f,
+                                 6.0f / 7.0f );
+    button = new ccMenuWindow;
+    button->SetPrim( 256, 0 );
+    button->SetLayer( buttonLayer );
+    button->SetType( 1 );
+    title = ccInitKanji( 32, 2 );
+    title->ctrl |= 0x10;
+    title->SetLayer( ccMenu->menuLayer );
+    for ( i = 0; i < 140; i++ )
+    {
+        msg[i] = ccInitKanji( 16, 0 );
+        msg[i]->ctrl |= 0x10;
+        msg[i]->SetLayer( ccMenu->menuLayer );
+    }
+    SetCharInfo( charData );
+    SetEnemyInfo( enemyData );
+    switch ( type )
+    {
+    case 2:
+        selMax = 2;
+        scrollInfo.pageIndexNum = 7;
+        scrollInfo.allIndexNum = 67;
+        scrollInfo.pageIndex = 0;
+        scrollInfo.allIndex = 0;
+        scrollInfo.pageTop = 0;
+        break;
+    case 3:
+        selMax = 1;
+        scrollInfo.pageIndexNum = 9;
+        scrollInfo.allIndexNum = 303;
+        scrollInfo.pageIndex = 0;
+        scrollInfo.allIndex = 0;
+        scrollInfo.pageTop = 0;
+        break;
+    case 4:
+        selMax = 1;
+        scrollInfo.pageIndexNum = 9;
+        scrollInfo.allIndexNum = 17;
+        scrollInfo.pageIndex = 0;
+        scrollInfo.allIndex = 0;
+        scrollInfo.pageTop = 0;
+        break;
+    }
 }
 #endif
 
@@ -396,8 +692,112 @@ BOOK::Draw
 #ifdef NON_MATCHING // 0040cb80 Draw__4BOOKFv
 void BOOK::Draw()
 {
-    int i;                                   // v1
-    // TODO
+    int i;
+
+    for ( i = 0; i < 4; i++ )
+    {
+        checkValue[i] = 0;
+    }
+    switch ( type )
+    {
+    case 0:
+        Disp01();
+        break;
+    case 1:
+        Disp02();
+        break;
+    case 2:
+        Disp03();
+        break;
+    case 3:
+        Disp04();
+        break;
+    case 4:
+        Disp05();
+        break;
+    case 5:
+        Disp06();
+        break;
+    case 6:
+        Disp07();
+        break;
+    case 7:
+        Disp08();
+        break;
+    }
+    win->SetAlpha( 128 );
+    win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2, BookOfs[type][0] );
+    win->DispSquare( BookOfs[type][1], BookOfs[type][2], 0 );
+    switch ( type )
+    {
+    case 0:
+        win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2, BookOfs[type][0] );
+        win->DispSelectCursol( curX - 14, curY, 16, sel, 128, 3 );
+        break;
+    case 1:
+        win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2, BookOfs[type][0] );
+        win->DispSelectCursol( curX - 14, curY, 19, sel, 128, 3 );
+        break;
+    case 2:
+        if ( isSubWinOpen == 0 )
+        {
+            win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2, BookOfs[type][0] );
+            win->DispSelectCursol( curX - 14, curY, 16, sel + scrollInfo.allIndex, 128, 3 );
+            win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 252, BookOfs[type][0] + 96 );
+            win->DispScrollBar( 0, scrollInfo.pageIndexNum, scrollInfo.pageTop, scrollInfo.allIndexNum );
+        }
+        break;
+    case 3:
+        if ( isSubWinOpen == 0 )
+        {
+            win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2, BookOfs[type][0] );
+            win->DispSelectCursol( curX - 14, curY, 16, sel + scrollInfo.allIndex, 128, 3 );
+            win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 252, BookOfs[type][0] + 76 );
+            win->DispScrollBar( 0, scrollInfo.pageIndexNum, scrollInfo.pageTop, scrollInfo.allIndexNum );
+        }
+        break;
+    case 4:
+        if ( isSubWinOpen == 0 )
+        {
+            win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2, BookOfs[type][0] );
+            win->DispSelectCursol( curX - 14, curY, 16, sel + scrollInfo.allIndex, 128, 3 );
+            win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 252, BookOfs[type][0] + 76 );
+            win->DispScrollBar( 0, scrollInfo.pageIndexNum, scrollInfo.pageTop, scrollInfo.allIndexNum );
+        }
+        break;
+    case 5:
+        win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2, BookOfs[type][0] );
+        win->DispSelectCursol( curX - 14, curY, 21, sel, 128, 3 );
+        break;
+    case 6:
+        win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2, BookOfs[type][0] );
+        win->DispSelectCursol( curX - 14, curY, 16, sel, 128, 3 );
+        break;
+    case 7:
+        if ( isSubWinOpen == 0 )
+        {
+            win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2, BookOfs[type][0] );
+            win->DispSelectCursol( curX - 14, curY, 10, sel, 128, 3 );
+        }
+        if ( isSubWinOpen == 2 )
+        {
+            win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2, BookOfs[type][0] );
+            win->DispSelectCursol( curX - 14, curY, 14, sel + scrollInfo.allIndex, 128, 3 );
+            win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 224, BookOfs[type][0] + 76 );
+            win->DispScrollBar( 0, scrollInfo.pageIndexNum, scrollInfo.pageTop, scrollInfo.allIndexNum );
+        }
+        break;
+    }
+    win->SendPacket();
+    button->SendPacket();
+    menuWin->Trans();
+    bg->SetUV( 0, 0 );
+    bg->SetSrcSize( 256, 256 );
+    bg->SetDrawSize( 512.0f, 512.0f );
+    bg->SetPos( 0.0f, -16.0f );
+    bg->SetAlpha( 128 );
+    bg->MakePacket( 0, 1 );
+    bg->SendPacket();
 }
 #endif
 
@@ -800,7 +1200,7 @@ void BOOK::PadControl03()
                 {
                     if ( ccSys->pad[0].push & saveData->assignPADok )
                     {
-                        BookOfs[type * 3] = 19;
+                        BookOfs[type][1] = 19;
                         ccSeOn( 16 );
                         isSubWinOpen = 1;
                         keyWait = 0;
@@ -840,7 +1240,7 @@ void BOOK::PadControl03()
     }
     else if ( ccSys->pad[0].push & saveData->assignPADcancel )
     {
-        BookOfs[type * 3] = 19;
+        BookOfs[type][1] = 19;
         ccSeOn( 19 );
         cancelFlag = 1;
         isSubWinOpen = 0;
@@ -920,7 +1320,7 @@ void BOOK::PadControl04()
                 {
                     if ( ccSys->pad[0].push & saveData->assignPADok )
                     {
-                        BookOfs[type * 3] = 19;
+                        BookOfs[type][1] = 19;
                         ccSeOn( 16 );
                         isSubWinOpen = 1;
                         keyWait = 0;
@@ -960,7 +1360,7 @@ void BOOK::PadControl04()
     }
     else if ( ccSys->pad[0].push & saveData->assignPADcancel )
     {
-        BookOfs[type * 3] = 19;
+        BookOfs[type][1] = 19;
         ccSeOn( 19 );
         cancelFlag = 1;
         isSubWinOpen = 0;
@@ -1369,7 +1769,8 @@ ccThBookDelete
 #ifdef NON_MATCHING // 0041a890 ccThBookDelete__FPv
 void ccThBookDelete( void * )
 {
-    // TODO
+    delete book;
+    book = 0;
 }
 #endif
 
@@ -1381,18 +1782,78 @@ ccThBook
 #ifdef NON_MATCHING // 0041a990 ccThBook__FPv
 void ccThBook( void *data )
 {
-    ccMaterial *mat;                         // v0
-    ccStream *ccsc;                          // s4
-    ccClutChunk *clut;                       // v0
-    char * clutname[8];                      // sp+112
-    ccStream *ccs;                           // s4
-    ccTscb *tsmStrm;                         // v0
-    int bgcol;                               // s0
-    int fn;                                  // s2
-    ccScFade *fd;                            // v0
-    int streamNum;                           // s4
-    ccTscb *tsm;                             // s3
-    // TODO
+    ccTscb *tsm = (ccTscb *)data;
+    int streamNum;
+    ccScFade *fd;
+    int fn;
+    int bgcol;
+    ccTscb *tsmStrm;
+    ccStream *ccs;
+    ccStream *ccsc;
+    ccClutChunk *clut;
+    ccMaterial *mat;
+
+    tsm->name = (char *)"BOOK";
+    tsm->SetDelete( ccThBookDelete, 0 );
+    tsm->Breath( 1 );
+    streamNum = tsm->param[0] + 112;
+    fd = ccMenu->menuFade;
+    fn = fd->EntryFade( 12, 0, 0x80000000, 0.0f, 0.0f, 512.0f, 448.0f );
+    while ( fd->CheckFade( fn ) )
+    {
+        ccBreathThread( 1 );
+    }
+    ccMenu->StillOff();
+    tsm->param[1] = 2;
+    bgcol = ccSys->bgColor;
+    ccSetBGColor( ccSys, 0 );
+    ccBreathThread( 2 );
+    fd->DeleteFade( fn );
+    tsmStrm = ccStartThread( (void (*)( void * ))ccThExecuteStream, 65, 2048 );
+    tsmStrm->param[0] = streamNum;
+    ccBreathThread( 2 );
+    while ( !( ccs = ccGetStreamAdrs() ) )
+    {
+        ccBreathThread( 1 );
+    }
+    while ( !( ccs->state & 8 ) )
+    {
+        ccBreathThread( 1 );
+    }
+    if ( tsm->param[0] > 0 )
+    {
+        char *clutname[8] = {
+            "CLT_x800bac1",   "CLT_x800bac1c1", "CLT_x800bac1c2", "CLT_x800bac1c3",
+            "CLT_x800bac1c4", "CLT_x800bac1c8", "CLT_x800bac1c6", "CLT_x800bac1c7",
+        };
+
+        ccsc = ccStream::GetCCSAdrs( "str8800e" );
+        clut = (ccClutChunk *)ccsc->GetChunkAdrsF( clutname[tsm->param[0]], 0 );
+        mat = (ccMaterial *)ccsc->GetSubstAdrsF( "MAT_clut", 0 );
+        mat->tex.clutChunk = clut;
+    }
+    while ( tsmStrm->param[0] != -1 )
+    {
+        ccBreathThread( 1 );
+    }
+    fd->EntryFlash( 12, 0x80608080, 0.0f, 0.0f, 512.0f, 448.0f );
+    ccDeleteThread( tsmStrm );
+    ccSetBGColor( ccSys, bgcol & 0xffffff );
+    tsm->param[1] = 1;
+    ccMenu->StillOn();
+    book = new BOOK( tsm->param[0] );
+    ccSeOn( 98 );
+    while ( book->exit == 0 )
+    {
+        tsm->Breath( 1 );
+        book->Ctrl();
+    }
+    ccSeOn( 19 );
+    tsm->param[1] = 0;
+    for ( ;; )
+    {
+        tsm->Breath( 1 );
+    }
 }
 #endif
 
