@@ -42,6 +42,10 @@
 #define SCE_GS_SET_CLAMP( wms, wmt, minu, maxu, minv, maxv ) \
     ( (unsigned long)( wms ) | ( (unsigned long)( wmt ) << 2 ) | ( (unsigned long)( minu ) << 4 ) \
         | ( (unsigned long)( maxu ) << 14 ) | ( (unsigned long)( minv ) << 24 ) | ( (unsigned long)( maxv ) << 34 ) )
+#define SCE_GS_SET_TEX1( lcm, mxl, mmag, mmin, mtba, l, k ) \
+    ( (unsigned long)( lcm ) | ( (unsigned long)( mxl ) << 2 ) | ( (unsigned long)( mmag ) << 5 ) \
+        | ( (unsigned long)( mmin ) << 6 ) | ( (unsigned long)( mtba ) << 9 ) | ( (unsigned long)( l ) << 19 ) \
+        | ( (unsigned long)( k ) << 32 ) )
 #define SCE_GS_SET_RGBAQ( r, g, b, a, q ) \
     ( (unsigned long)( r ) | ( (unsigned long)( g ) << 8 ) | ( (unsigned long)( b ) << 16 ) \
         | ( (unsigned long)( a ) << 24 ) | ( (unsigned long)( q ) << 32 ) )
@@ -356,25 +360,113 @@ static void FillTexBuffer( ccLayer *layer, short tbp0, short tpsm, unsigned char
 ccShadowPacket::TransShadowTex
 ================
 */
-#ifdef NON_MATCHING // 00142360 TransShadowTex__14ccShadowPacketFi
+// invented name: how many times the buffer is drawn over the screen
+static inline int ccShadowGetMulti( const ccShadowPacket *shd )
+{
+    if ( shd->type < 2 )
+    {
+        return shd->multi;
+    }
+    return 1;
+}
+
+// invented name: the packet that draws the buffer num times over the screen
+static inline BuffTransShdPacket *ccShadowGetTransPacket( ccLayer &layer, int num )
+{
+    return (BuffTransShdPacket *)layer.packetCtrl.GetWork( sizeof( BuffTransShdPacket )
+                                                           + num * sizeof( BuffTransShdGif00_Sprite ) );
+}
+
 void ccShadowPacket::TransShadowTex( int flag )
 {
-    int zurey;                               // t2
-    int zurex;                               // s4
-    int i;                                   // t1
-    int spos[4];                             // sp+208
-    short tbw0;                              // s6
-    short tbp0;                              // s7
-    short th;                                // fp
-    short tw;                                // sp+176
-    short h;                                 // sp+160
-    short w;                                 // v0
-    BuffTransShdPacket *pk;                  // v0
-    int ctrl;                                // s0
-    static int zureTbl[10][2];                      // 0x002fb130
-    // TODO
+    static int zureTbl[10][2] = { { 0, 0 },   { 16, 16 },  { -16, -16 }, { 0, 14 },  { -14, -8 },
+                                  { 14, -8 }, { 16, 16 },  { -16, 16 },  { 16, -16 }, { -16, -16 } };
+    int ctrl;
+    BuffTransShdPacket *pk;
+    short w;
+    short h;
+    short tw;
+    short th;
+    short tbp0;
+    short tbw0;
+    int spos[4];
+    int i;
+    int zurex;
+    int zurey;
+    int num;
+
+    num = ccShadowGetMulti( this );
+    ctrl = shift;
+    pk = ccShadowGetTransPacket( layer, num );
+    if ( pk )
+    {
+        *(unsigned long *)pk = 0x20000000 + ( ( sizeof( BuffTransShdPacket ) + num * sizeof( BuffTransShdGif00_Sprite ) + 15 ) >> 4 ) - 1;
+        layer.packetCtrl.AddPacketFront( (_sceDmaTag *)pk, (_sceDmaTag *)pk );
+        pk->nextTag.p[0] = 0;
+        pk->nextTag.p[1] = 0;
+        pk->vif0Tag[0] = 0;
+        pk->vif0Tag[1] = 0;
+        pk->vif0Tag[2] = 0x13000000;
+        pk->vif0Tag[3] = 0x51000000 | ( ( sizeof( BuffTransShdPacket ) + num * sizeof( BuffTransShdGif00_Sprite ) - 32 ) >> 4 );
+        w = 1 << buffTw;
+        h = 1 << buffTh;
+        tw = buffTw;
+        th = buffTh;
+        tbw0 = w < 64 ? 1 : w >> 6;
+        tbp0 = buffAdrs;
+        layer.view->GetScreenClip( spos );
+        ( (unsigned long *)&pk->gif0.f1Tag )[0] =
+            SCE_GIF_SET_TAG( ( sizeof( BuffTransShdPacket ) + num * sizeof( BuffTransShdGif00_Sprite ) - 48 ) >> 4, 1, 1, SCE_GS_SET_PRIM( 6, 0, 1, 0, 1, 0, 1, 0, 0 ), 0, 1 );
+        ( (unsigned long *)&pk->gif0.f1Tag )[1] = 0xeeeeeeeeeeeeeeeeUL;
+        pk->gif0.f1.texflusha = 0x3f;
+        pk->gif0.f1.texaa = 0x3b;
+        pk->gif0.f1.tex0a = 6;
+        pk->gif0.f1.tex1a = 0x14;
+        pk->gif0.f1.testa = 0x47;
+        pk->gif0.f1.zbufa = 0x4e;
+        pk->gif0.f1.alphaa = 0x42;
+        pk->gif0.f1.rgbaqa = 1;
+        *(unsigned long *)&pk->gif0.f1.texflush = 0;
+        *(unsigned long *)&pk->gif0.f1.texa = SCE_GS_SET_TEXA( alpha, 1, 0 );
+        if ( type == 2 || type == 3 )
+        {
+            *(unsigned long *)&pk->gif0.f1.tex0 =
+                SCE_GS_SET_TEX0( tbp0, tbw0, 1, tw, th, 1, 0, 0, 0, 0, 0, 0 );
+            *(unsigned long *)&pk->gif0.f1.rgbaq = SCE_GS_SET_RGBAQ( 0x80, 0x80, 0x80, 0x80, 0x3f800000 );
+        }
+        else if ( !flag )
+        {
+            *(unsigned long *)&pk->gif0.f1.tex0 =
+                SCE_GS_SET_TEX0( tbp0, tbw0, 1, tw, th, 1, 0, 0, 0, 0, 0, 0 );
+            *(unsigned long *)&pk->gif0.f1.rgbaq = SCE_GS_SET_RGBAQ( 0, 0, 0, 0x80, 0x3f800000 );
+        }
+        else
+        {
+            *(unsigned long *)&pk->gif0.f1.tex0 =
+                SCE_GS_SET_TEX0( tbp0, tbw0, 0, tw, th, 1, 0, 0, 0, 0, 0, 0 );
+            *(unsigned long *)&pk->gif0.f1.rgbaq = SCE_GS_SET_RGBAQ( 0, 0, 0, alpha, 0x3f800000 );
+        }
+        *(unsigned long *)&pk->gif0.f1.tex1 = SCE_GS_SET_TEX1( 0, 0, 1, 0, 0, 0, 0 );
+        *(unsigned long *)&pk->gif0.f1.test = 0x30000;
+        *(unsigned long *)&pk->gif0.f1.zbuf = SCE_GS_SET_ZBUF( 0, 0, 1 );
+        *(unsigned long *)&pk->gif0.f1.alpha = alphaBlendTbl[0];
+        for ( i = 0; i < num; i++ )
+        {
+            pk->gif0.f1.sp[i].clampa = 8;
+            pk->gif0.f1.sp[i].uv0a = 3;
+            pk->gif0.f1.sp[i].xyz0a = 0xd;
+            pk->gif0.f1.sp[i].uv1a = 3;
+            pk->gif0.f1.sp[i].xyz1a = 5;
+            zurex = ( ctrl * zureTbl[num * ( num - 1 ) / 2 + i][0] ) >> 4;
+            zurey = ( ctrl * zureTbl[num * ( num - 1 ) / 2 + i][1] ) >> 4;
+            *(unsigned long *)&pk->gif0.f1.sp[i].clamp = SCE_GS_SET_CLAMP( 1, 1, 0, 0, 0, 0 );
+            *(unsigned long *)&pk->gif0.f1.sp[i].xyz0 = SCE_GS_SET_XYZ( spos[0] + zurex, spos[1] + zurex, 0 );
+            *(unsigned long *)&pk->gif0.f1.sp[i].xyz1 = SCE_GS_SET_XYZ( spos[2] + zurey, spos[3] + zurey, 0 );
+            *(unsigned long *)&pk->gif0.f1.sp[i].uv0 = 0;
+            *(unsigned long *)&pk->gif0.f1.sp[i].uv1 = SCE_GS_SET_UV( w << 4, h << 4 );
+        }
+    }
 }
-#endif
 
 /*
 ================
