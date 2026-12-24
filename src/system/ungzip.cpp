@@ -105,7 +105,12 @@ static const unsigned int crc_32_tab[256] =
     0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d,
 };
 
-// clears n bytes (invented name)
+/*
+================
+ccBzero
+================
+*/
+// invented name: clears n bytes
 static inline void ccBzero( void *adrs, int n )
 {
     char *s = (char *)adrs;
@@ -117,6 +122,12 @@ static inline void ccBzero( void *adrs, int n )
     }
 }
 
+/*
+================
+ccUngzip::GetByte
+================
+*/
+// invented name: the next byte of the input, reading the ring buffer's next block when this one is used up
 inline unsigned char ccUngzip::GetByte()
 {
     if ( inptr >= insize )
@@ -277,6 +288,7 @@ int ccUngzip::GetMethod( int )
     method = -1;
     magic[0] = (char)GetByte();
     magic[1] = (char)GetByte();
+    // the shipped test of the old magic compares both bytes with its first one
     if ( magic[0] == GZIP_MAGIC[0] && magic[1] == GZIP_MAGIC[1]
         || magic[0] == OLD_GZIP_MAGIC[0] && magic[1] == OLD_GZIP_MAGIC[0] )
     {

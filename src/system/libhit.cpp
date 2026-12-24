@@ -1,13 +1,11 @@
 // libhit.cpp -- collision of lines and spheres with the hit models, and between characters
 
 #include "system/libhit.h"
+#include "system/shadow.h" // sceVu0DivVector
 #include "system/libccs2.h"
 #include "system/system.h"
 #include "sdk/libvu0.h"
 #include <math.h>
-
-// the SDK's division of a vector by a scalar (include/sdk/libvu0.h doesn't declare it yet)
-extern "C" void sceVu0DivVector( sceVu0FVECTOR v0, sceVu0FVECTOR v1, float q );
 
 static void prepareHitLine( HIT_LINE *line, float *sp, float *ep, unsigned int mask, ccModelHit *mhit );
 static void prepareHitSphere( HIT_SPHERE *q, float *cp, float radius, unsigned int mask, ccModelHit *mhit );

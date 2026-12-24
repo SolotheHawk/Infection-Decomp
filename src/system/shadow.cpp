@@ -1,4 +1,4 @@
-// shadow.cpp -- TODO: one-line purpose
+// shadow.cpp -- the shadow models' data, their VU1 packets, and the drawing of the shadow buffer
 
 #include "system/shadow.h"
 #include "system/libccs.h"
@@ -90,6 +90,7 @@ static void FillTexBuffer( ccLayer *layer, short tbp0, short tpsm, unsigned char
 SetShadowNormal2
 ================
 */
+// invented name: the cross product of two integer vectors
 static inline void ccShadowCross( int *d, const int *a, const int *b )
 {
     long x = (long)a[1] * b[2] - (long)a[2] * b[1];
@@ -137,6 +138,7 @@ static int SetShadowNormal2( Spad00 *s )
     float f;
     int i;
 
+    // written out, not -=, which loads the operands in the other order
     s->iv2[0] = s->iv2[0] - s->iv1[0];
     s->iv2[1] = s->iv2[1] - s->iv1[1];
     s->iv2[2] = s->iv2[2] - s->iv1[2];
