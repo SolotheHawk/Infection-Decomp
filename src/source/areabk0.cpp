@@ -17,7 +17,7 @@
 
 LIGHT_INFO eventareaB8Light[1] =
 {
-    { 0, "LGT_se1_6dis1a" },
+    { 0, "LGT_se1_6lig1" },
 };
 
 STATIC_MODEL_INFO EA_MODELTABLEB8[1] =
