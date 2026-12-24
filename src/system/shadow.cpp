@@ -239,15 +239,17 @@ static void SetShadowWork2( Spad00 *s, int nNum, ccChunkIndex * )
     s->wNum++;
 }
 
+// invented name: a shadow normal, copied whole (retail loads the four floats and then stores them)
+struct ccShadowNormal
+{
+    float v[4];
+};
+
 /*
 ================
 DecodeShadowModel
 ================
 */
-struct ccShadowNormal
-{
-    float v[4];
-};
 
 #ifdef NON_MATCHING // 00140920 DecodeShadowModel__FP11ccMmatChunkP12ccChunkIndexP14ccStreamReaderR14ccVertexMinMum OPEN: 35 of 609 words, register/schedule: in the side-strip loop unum and sv1 trade registers (retail a3 and t1)
 int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *readBuff, ccVertexMinMum &vmm )
@@ -255,13 +257,12 @@ int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *r
     int vNum;
     int iNum;
     Spad00 *s;
-    sdpVif1 *v1;
     int i;
+    int pNum;
     int size;
     u_long128 *data;
     short x;
     short y;
-    sdsVif0 *sv0;
     short z;
     int id1;
     int id2;
@@ -273,9 +274,8 @@ int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *r
     sdnVif0 *nv0;
     float (*nd)[4];
     sdpVif0 *v0;
-    int pNum;
-
-
+    sdpVif1 *v1;
+    sdsVif0 *sv0;
     sdsVif1 *sv1;
     ccShadowDmaSide *sd;
     sdsVif2 *sv2;
