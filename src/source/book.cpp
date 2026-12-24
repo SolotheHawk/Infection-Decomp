@@ -1777,14 +1777,13 @@ void ccThBookDelete( void * )
 ccThBook
 ================
 */
-#ifdef NON_MATCHING // 0041a990 ccThBook__FPv
 void ccThBook( void *data )
 {
-    ccTscb *tsm = (ccTscb *)data;
-    int streamNum;
+    int bgcol;
     ccScFade *fd;
     int fn;
-    int bgcol;
+    ccTscb *tsm = (ccTscb *)data;
+    int streamNum;
     ccTscb *tsmStrm;
     ccStream *ccs;
     ccStream *ccsc;
@@ -1830,8 +1829,12 @@ void ccThBook( void *data )
         mat = (ccMaterial *)ccsc->GetSubstAdrsF( "MAT_clut", 0 );
         mat->tex.clutChunk = clut;
     }
-    while ( tsmStrm->param[0] != -1 )
+    for ( ;; )
     {
+        if ( tsmStrm->GetParam( 0 ) == -1 )
+        {
+            break;
+        }
         ccBreathThread( 1 );
     }
     fd->EntryFlash( 12, 0x80608080, 0.0f, 0.0f, 512.0f, 448.0f );
@@ -1839,7 +1842,7 @@ void ccThBook( void *data )
     ccSetBGColor( ccSys, bgcol & 0xffffff );
     tsm->param[1] = 1;
     ccMenu->StillOn();
-    book = new BOOK( tsm->param[0] );
+    book = new BOOK( tsm->GetParam( 0 ) );
     ccSeOn( 98 );
     while ( book->exit == 0 )
     {
@@ -1853,5 +1856,4 @@ void ccThBook( void *data )
         tsm->Breath( 1 );
     }
 }
-#endif
 

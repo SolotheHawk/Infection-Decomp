@@ -64,6 +64,10 @@ public:
     void PadControl05();
     void PadControl04();
     BOOK( int t );
+    // invented inline: retail expands it in ccThBookDelete
+    ~BOOK();
+    // invented name: one frame of the book (retail expands it in ccThBook)
+    void Ctrl();
     int CheckBookLimit( int idx, int val );
     void CheckItemGet08();
     void CheckItemGet04();
@@ -282,7 +286,8 @@ extern int book08CountLimit[3];
 extern char *bookServer[5];
 extern char *countStopMsg[3];
 extern BOOKITEMDATA bookItemList[189];
-extern int BookOfs[24];
+// the window of each book: top, width and height in characters
+extern int BookOfs[8][3];
 extern BOOKITEM Book10Item[22];
 extern BOOKITEM Book11Item[12];
 extern BOOKITEM Book20Item[21];
