@@ -22,7 +22,7 @@
 source "$(dirname "$0")/common.sh"
 u=${1:?usage: permute UNIT SYMBOL}
 sym=${2:?usage: permute UNIT SYMBOL}
-case $u in *.cpp) ;; *) echo "permute: $u is not a C++ unit (a C unit can be permuted directly)"; exit 2 ;; esac
+case $u in *.cpp|*.CPP) ;; *) echo "permute: $u is not a C++ unit (a C unit can be permuted directly)"; exit 2 ;; esac
 [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
 row=$(awk -F'\t' -v s="$sym" -v u="$u" '$7==s && $4==u' "$FT" | head -1)
 [ -n "$row" ] || { echo "permute: $sym is not a function of $u"; exit 2; }
@@ -98,7 +98,7 @@ hits=$(echo "$span" | wc -l)
 if [ "$hits" -gt 1 ]; then
   after=$(awk -v s="$sym" -v n="$name" '/^#ifdef NON_MATCHING \/\/ / { x = $5; sub(/:$/, "", x); if (x == s) on = 1; else if (on) past = 1 }
     on && /^#endif/ { past = 1 }
-    past && /^[A-Za-z_]/ && index($0, n "(") && $0 !~ /;[ \t\r]*$/ { k++ } END { print on ? k + 0 : "none" }' "src/$u")
+    past && /^[A-Za-z_]/ && (i = index($0, n "(")) && (i == 1 || substr($0, i - 1, 1) !~ /[A-Za-z0-9_:~]/) && $0 !~ /;[ \t\r]*$/ { k++ } END { print on ? k + 0 : "none" }' "src/$u")
   [ "$after" != none ] && [ "$after" -lt "$hits" ] || { echo "permute: several definitions of $name and no parked block of $sym to tell which"; exit 2; }
   span=$(echo "$span" | sed -n "$((hits - after))p")
 fi
@@ -141,8 +141,24 @@ fi
 # C++ the parser cannot read, spelled as identifiers: A::b, new A( ... ) and delete x, each an alias for pycparser
 # that compile.sh defines back (-Dpermuter_scope_A_b=A::b). The aliased text is the same tokens, only
 # the permuter sees the alias. (new A[n], placement new and casts to C++ types are not handled.)
+# Two more forms: a local object with constructor arguments, T x( 64 );, becomes T permuter_obj_x; (compile.sh defines
+# it back, and x itself is declared to the parser as a global), and sizeof( T ) before + - * & an identifier, as
+# pycparser takes the operator for a cast's unary one.
 body=${fn#"$decl"}
 defs=()
+objs=""   # "TYPE NAME" of each local with constructor arguments
+while read -r t x args; do
+  [ -n "$x" ] || continue
+  case " return else delete new goto case typedef asm " in *" $t "*) continue ;; esac
+  objs+="$t $x"$'\n'; defs+=( "-Dpermuter_obj_$x=$x$args" )
+done < <(printf '%s' "$body" | sed -nE 's/^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*)[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)(\([^;{}]*\))[[:space:]]*;[[:space:]]*$/\1 \2 \3/p')
+body=$(printf '%s' "$body" | sed -E '/^[[:space:]]*(return|else|delete|new|goto|case|typedef|asm)[[:space:]]/! s/^([[:space:]]*[A-Za-z_][A-Za-z0-9_]*)[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)\([^;{}]*\)[[:space:]]*;[[:space:]]*$/\1 permuter_obj_\2;/')
+while read -r c; do
+  [ -n "$c" ] && defs+=( "-Dpermuter_sizeof_$c=sizeof( $c )" )
+done < <(printf '%s' "$body" | grep -oE '\bsizeof[[:space:]]*\([[:space:]]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\)[[:space:]]*[-+*&]' | sed -E 's/^sizeof[[:space:]]*\([[:space:]]*([A-Za-z0-9_]+).*/\1/' | sort -u)
+body=$(printf '%s' "$body" | sed -E 's/\bsizeof[[:space:]]*\([[:space:]]*([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*\)([[:space:]]*[-+*&])/permuter_sizeof_\1\2/g')
+# inline assembly: adjacent strings are joined by pycparser, and MW's assembler wants a blank after the line end
+printf '%s' "$body" | grep -q '\basm\b' && body=$(printf '%s' "$body" | sed -E 's/\\n"[[:space:]]+"/\\n /g')
 while read -r q; do
   [ -n "$q" ] || continue
   a=${q%%::*}; b=${q#*::}
@@ -153,7 +169,7 @@ while read -r c; do
   [ -n "$c" ] || continue
   defs+=( "-Dpermuter_new_$c=new $c" )
 done < <(printf '%s' "$body" | grep -oE '\bnew[[:space:]]+[A-Za-z_][A-Za-z0-9_]*' | sed -E 's/^new[[:space:]]+//' | sort -u)
-body=$(printf '%s' "$body" | sed -E 's/\bnew[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)/permuter_new_\1/g; s/\bdelete\[\][[:space:]]*([^;]+);/permuter_delete_array( \1 );/g; s/\bdelete[[:space:]]+([^;]+);/permuter_delete( \1 );/g')
+body=$(printf '%s' "$body" | sed -E 's/\bnew[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)/permuter_new_\1/g; s/\bdelete[[:space:]]*\[[[:space:]]*\][[:space:]]*([^;]+);/permuter_delete_array( \1 );/g; s/\bdelete[[:space:]]+([^;]+);/permuter_delete( \1 );/g')
 printf '%s' "$body" | grep -q permuter_delete_array && defs+=( '-Dpermuter_delete_array(x)=delete[] x' )
 printf '%s' "$body" | grep -qE 'permuter_delete\(' && defs+=( '-Dpermuter_delete(x)=delete x' )
 fn=$decl$body
@@ -196,7 +212,7 @@ hdr_sig() { # CLASS NAME -> "RET (*NAME)( PARAMS )" from the class declaration i
     inb {
       line = $0
       if (depth == 1 && match(line, "(^|[^A-Za-z0-9_])" m " *\\(")) {
-        d = line; sub(/^(public|private|protected): */, "", d); sub(/^(virtual|static|inline) +/, "", d); sub(/^(virtual|static|inline) +/, "", d)
+        d = line; sub(/^[ \t]+/, "", d); sub(/^(public|private|protected): */, "", d); sub(/^(virtual|static|inline) +/, "", d); sub(/^(virtual|static|inline) +/, "", d)
         sub(/ *\{.*$/, "", d); sub(/ *;$/, "", d); sub(/\) *const$/, ")", d)
         if (match(d, "^(.*[^A-Za-z0-9_])" m " *\\((.*)\\)$")) {
           pre = substr(d, 1, index(d, m "(") - 1); if (pre == "") pre = substr(d, 1, index(d, m " (") - 1)
@@ -229,6 +245,9 @@ method_sig() { # CLASSCHAIN NAME -> a member function pointer declaration "RET (
 }
 cls=""; clschain=""
 if [[ $sym =~ ^(.+)__([0-9]+)([A-Za-z_].*)$ ]]; then cls=${BASH_REMATCH[3]:0:${BASH_REMATCH[2]}}; clschain=$(chain "$cls"); fi
+# the unit's text outside every brace but extern "C"'s: declarations only, no class member
+awk '{ l = $0; if (l ~ /extern[ \t]+"C"/) { sub(/\{/, "", l); if (l != $0) c++ }
+       gsub(/"([^"\\]|\\.)*"/, "", l); if (d == 0) print; d += gsub(/\{/, "", l) - gsub(/\}/, "", l); if (d < 0) { d = 0; c-- } }' "$tmp/P.i" > "$tmp/P0.i"
 decls=""   # extern declarations, in order
 tq=""      # type names to define
 # the type names in a declaration: not the declared name, nor a function's parameter names
@@ -236,6 +255,8 @@ typenames() {
   printf '%s\n' "$1" | sed -E 's/^(extern|static) +//; s/\(\*[A-Za-z_0-9]+\)/(*)/g' |
     awk '{
       line = $0
+      # a callback parameter: every name in the line (one that is no type is never defined)
+      if (line ~ /\(\*\)/) { print line; next }
       # a function: return type, then each parameter without its name
       if (match(line, /[A-Za-z_0-9]+ *\(/) && line !~ /^[^(]*\(\*\)/ ) {
         pre = substr(line, 1, RSTART - 1); rest = substr(line, RSTART + RLENGTH); sub(/\).*$/, "", rest)
@@ -251,8 +272,9 @@ addtypes() { tq+=$(printf '%s\n' "$1" | grep -oE '[A-Za-z_][A-Za-z0-9_]*' | grep
 addvar() { decls+="$1"$'\n'; tq+=$(typenames "$1")$'\n'; }
 isdeclared() { grep -qxF -- "$1" <<<"$declared_names"; }
 declared_names=""
-# 1. data members of the class and its bases that the body names
+# 1. data members of the class and its bases that the body names, and `this`
 if [ -n "$cls" ]; then
+  grep -qx this <<<"$used" && { addvar "extern $cls *this;"; declared_names+="this"$'\n'; }
   while read -r fd; do
     [ -n "$fd" ] || continue
     n=$(printf '%s' "$fd" | awk '{ n = $0; if (match(n, /\(\*[A-Za-z_0-9]+\)/)) n = substr(n, RSTART + 2, RLENGTH - 3); else { sub(/\[.*$/, "", n); sub(/^.*[^A-Za-z0-9_]/, "", n) } print n }')
@@ -260,6 +282,10 @@ if [ -n "$cls" ]; then
     addvar "extern $fd;"; declared_names+="$n"$'\n'
   done < <(fields "$cls")
 fi
+while read -r t x; do
+  [ -n "$x" ] || continue
+  addvar "extern $t $x;"; declared_names+="$x"$'\n'
+done <<<"$objs"
 # 2. member functions the body calls unqualified, and the classes' static members
 for f in $used; do
   case $f in permuter_*|if|while|for|switch|sizeof|return) continue ;; esac
@@ -283,8 +309,14 @@ for f in $used; do
   v=$(tools/build/dwarf1 var $DW "$f" 2>/dev/null | sed -n 1p)
   case $v in ""|"dwarf1:"*) ;; *)
     v=$(printf '%s' "$v" | sed -E 's/^static +//; s/;  +\/\/.*$//')
-    addvar "extern $v;"; declared_names+="$f"$'\n' ;;
+    addvar "extern $v;"; declared_names+="$f"$'\n'; continue ;;
   esac
+  # what the debug info doesn't settle (a C library function, an overload, an array of unknown size): the unit's own
+  # one-line declaration, if it is C
+  { grep -qxF "$f" <<<"$declared" || [ -n "$(dtype "$f")" ]; } && continue   # a type
+  v=$(grep -E "^(extern |static |const )*[A-Za-z_][A-Za-z0-9_ ]*[ *]$f *(\\(|\\[|;|=)" "$tmp/P0.i" | grep -vE '^(return|typedef|else|goto|delete|class|struct|union|enum)\b|::|&|<' |
+    sed -E 's/__attribute__ *\( *\(.*\) *\) *;/;/; s/ = .*;$/;/; s/^((extern|static|const|inline) +)*//; s/ *;.*$//' | grep -vE '[{}"]' | head -1)
+  case $v in ""|*=*) ;; *) addvar "extern $v;"; declared_names+="$f"$'\n' ;; esac
 done
 # 3. enumerators
 enums=$(grep -oE 'enum[^{;]*\{[^}]*\}' "$tmp/P.i" | sed -E 's/^[^{]*\{//; s/\}$//' | tr ',' '\n' | sed -E 's/^[[:space:]]*//; s/[[:space:]]*=.*$//; s/[[:space:]]*$//' | grep -E '^[A-Za-z_][A-Za-z0-9_]*$' | sort -u)
@@ -292,7 +324,7 @@ for e in $(comm -12 <(printf '%s\n' "$enums") <(printf '%s\n' "$used")); do
   grep -qxF "$e" <<<"$declared_names" || decls+="extern int $e;"$'\n'
 done
 # 4. the adapter's own aliases: typed where the debug info or the headers say
-for a in $(printf '%s' "$fn" | grep -oE '\bpermuter_(new|scope|delete)[A-Za-z0-9_]*' | sort -u); do
+for a in $(printf '%s' "$fn" | grep -oE '\bpermuter_(new|scope|delete|sizeof)[A-Za-z0-9_]*' | sort -u); do
   call=0; printf '%s' "$fn" | grep -qE "\b$a[[:space:]]*\(" && call=1
   case $a in
     permuter_new_*) c=${a#permuter_new_}; addtypes "$c"; decls+="extern $c *$a();"$'\n' ;;
@@ -337,6 +369,8 @@ while [ $level -lt 2 ] && [ -n "$(printf '%s' "$tq" | tr -d '\n ')" ]; do
       seen+="$t "
       d=$(grep -E "^typedef [^;]* $t(\[[^]]*\])*;\$" "$tmp/typedefs.txt" | head -1)
       tdefs+="$d"$'\n'; addtypes "$(printf '%s' "$d" | sed -E 's/^typedef//')"
+    elif fp=$(grep -m1 -E "^typedef [^;]*\\( *\\* *$t *\\)" "$tmp/typedefs.txt"); then
+      seen+="$t "; tdefs+="$fp"$'\n'; addtypes "$(printf '%s' "$fp" | sed -E 's/^typedef//')"
     elif grep -qxF "$t" <<<"$declared"; then
       seen+="$t "; tdefs+="typedef int $t;"$'\n'
     fi
@@ -353,6 +387,8 @@ for pass in 1 2 3 4; do
       seen+="$t "; d=$(grep -E "^typedef [^;]* $t(\[[^]]*\])*;\$" "$tmp/typedefs.txt" | head -1)
       tdefs+="$d"$'\n'; addtypes "$(printf '%s' "$d" | sed -E 's/^typedef//')"
     elif [ -n "$(dtype "$t")" ]; then seen+="$t "; tdefs+="typedef struct $t $t;"$'\n'
+    elif fp=$(grep -m1 -E "^typedef [^;]*\\( *\\* *$t *\\)" "$tmp/typedefs.txt"); then
+      seen+="$t "; tdefs+="$fp"$'\n'; addtypes "$(printf '%s' "$fp" | sed -E 's/^typedef//')"
     elif grep -qxF "$t" <<<"$declared"; then seen+="$t "; tdefs+="typedef int $t;"$'\n'
     fi
   done
@@ -377,9 +413,12 @@ pretend=$(printf '%s%s%s' "$tdefs" "$sdefs" "$decls" | awk 'NF && !(($0 ~ /^(typ
   # a reference parameter in a declaration: a pointer to the parser, which only reads the declarations
   sed -E '/^extern .*\(/ s/[[:space:]]*&[[:space:]]*/ */g')
 [ "$isctor" = 1 ] && pretend=$(printf '%s\ntypedef int permuter_ctor;' "$pretend")
-printf '%s' "$fn" | grep -qE '\bbool\b' && pretend=$(printf '%s\ntypedef int bool;' "$pretend")
+printf '%s %s' "$fn" "$pretend" | grep -qE '\bbool\b' && pretend=$(printf 'typedef int bool;\n%s' "$pretend")
 
 # PERM_IGNORE text is parenthesis-counted by the permuter, and PERM_ in it would start a macro
+# one inside a string or a character literal goes in as an octal escape: the same bytes to the compiler
+# (not in inline assembly, whose text is not unescaped so)
+perl -pi -e 'next if /\basm\b/; s/("(?:[^"\\\n]|\\.)*"|\x27(?:[^\x27\\\n]|\\.)*\x27)/my $s = $1; $s =~ s,\(,\\050,g; $s =~ s,\),\\051,g; $s/ge' "$tmp/P.i"
 pre=$(cat "$tmp/P.i")
 [ "$(printf '%s' "$pre" | tr -cd '(' | wc -c)" = "$(printf '%s' "$pre" | tr -cd ')' | wc -c)" ] ||
   { echo "permute: unbalanced parentheses in the unit's preprocessed text (a string literal?): PERM_IGNORE cannot carry it"; exit 2; }
@@ -533,6 +572,8 @@ END {
   print ".size " sym ", . - " sym
   for (L = 1; L <= nl; L++) {
     nb = length(lh[L]) / 2
+    # an uninitialized one (.bss) has no bytes in the retail image
+    if (nb == 0) { s = "lit_" substr(ln[L], 2); print ".bss\n.align 3\n.globl " s "\n.type " s ",@object\n" s ":\n\t.space\t4\n.size " s ", 4"; lit[ln[L]] = 1; continue }
     print ".section .rodata\n.align 3\n.globl lit_" substr(ln[L], 2) "\n.type lit_" substr(ln[L], 2) ",@object\nlit_" substr(ln[L], 2) ":"; lit[ln[L]] = 1
     for (k = 0; k < nb; ) {
       p = lv[L] + k

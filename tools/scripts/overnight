@@ -122,15 +122,26 @@ if [ $fresh = 0 ] && [ -f "$out" ]; then
 fi
 # register/schedule residues only, fewest differing words first; not the walls `uninit` has proven to be the
 # compiler's uninitialized byte (their park note names it), which no source change settles
-queue=() skipped=0 kept=()
+queue=() skipped=0 kept=() todo=()
 while IFS=$'\t' read -r u sym words; do
   r=${done_row["$u $sym"]}
   if [ -n "$r" ] && [ "${r%%$'\t'*}" = "$words" ]; then kept+=("${r#*$'\t'}"); continue; fi
   [ $prep_only = 1 ] && [ -n "$r" ] && echo "  changed since its search: $u $sym"
-  if tools/scripts/permute "$u" "$sym" >"build/permute/$sym.prepare.log" 2>&1; then queue+=("$u $sym $words")
-  else skipped=$((skipped + 1)); echo "  cannot prepare: $u $sym (build/permute/$sym.prepare.log)"; fi
+  todo+=("$u $sym $words")
 done < <(awk -F'\t' '$4 ~ /^register\/schedule/ && $5 !~ /MATCH-PENDING|`uninit`/ { split($3, w, "/"); print w[1] "\t" $1 "\t" $2 "\t" $3 }' \
          build/walls.tsv | sort -n | cut -f2-)
+# prepared side by side, on half the CPUs
+if [ ${#todo[@]} -gt 0 ]; then
+  make -s tools build/mwcc/mwccps2.exe build/mwcc/mwccps2-a0a1.exe || exit 1
+  printf '%s\n' "${todo[@]}" | xargs -P "$(( ($(nproc) + 1) / 2 ))" -L1 bash -c '
+    l=build/permute/$2.prepare.log
+    tools/scripts/permute "$1" "$2" > "$l" 2>&1 || echo "permute: cannot prepare" >> "$l"' _
+fi
+for q in "${todo[@]}"; do
+  read -r u sym words <<<"$q"
+  if [ "$(tail -1 "build/permute/$sym.prepare.log")" != "permute: cannot prepare" ]; then queue+=("$q")
+  else skipped=$((skipped + 1)); echo "  cannot prepare: $u $sym (build/permute/$sym.prepare.log)"; fi
+done
 n=${#queue[@]}
 echo "overnight: $n functions to search, ${#kept[@]} already searched (kept), $skipped cannot be prepared"
 # the table holds the kept rows (walls since matched or changed drop out); new rows are appended as they finish

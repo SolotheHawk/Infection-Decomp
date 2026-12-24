@@ -8,8 +8,8 @@
 #      if ( b >= a )
 #      >>>>
 #      V
-# variants -d UNIT SYMBOL     the orders of the function's own local declarations: the debug info's, the reverse, and each
-#                             local moved first or last (24 at most). For a register difference, before permute.
+# variants -d UNIT SYMBOL     the orders of the function's own local declarations: the debug info's, both reversed, the source's
+#                             with only its non-arrays reversed, and each local moved first or last (24 at most). For a register difference, before permute.
 # variants -w NAME [-d] UNIT SYMBOL [SPEC]     write that one variant into src/ (refused if it doesn't compile or breaks a match;
 #                             a variant that changes a header is refused too: edit the header)
 # Each variant is compiled from a scratch copy, parked bodies in, side by side: only -w touches src/.
@@ -52,6 +52,13 @@ decl_spec() {
       for (i = 1; i <= n; i++) if (!(i in used)) o[++m] = i
       emit("debug-info", o)
       for (i = 1; i <= n; i++) o[i] = n + 1 - i; emit("reverse", o)
+      # the arrays stay, the rest swap ends (arrays take stack slots, the rest registers);
+      # and the debug-info order from its end
+      m = 0; for (i = 1; i <= n; i++) if (d[i] !~ /\[/) r[++m] = i
+      for (i = 1; i <= n; i++) o[i] = d[i] ~ /\[/ ? i : r[m--]; emit("reverse-scalars", o)
+      m = 0; delete used; for (j = nw; j >= 1; j--) for (i = 1; i <= n; i++) if (name[i] == want[j] && !(i in used)) { o[++m] = i; used[i] = 1 }
+      for (i = 1; i <= n; i++) if (!(i in used)) o[++m] = i
+      emit("debug-reverse", o)
       for (j = 1; j <= n; j++) { m = 0; o[++m] = j; for (i = 1; i <= n; i++) if (i != j) o[++m] = i; emit("first-" name[j], o) }
       for (j = 1; j <= n; j++) { m = 0; for (i = 1; i <= n; i++) if (i != j) o[++m] = i; o[++m] = j; emit("last-" name[j], o) } }'
 }
