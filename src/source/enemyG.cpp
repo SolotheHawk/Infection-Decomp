@@ -1,6 +1,9 @@
 // enemyG.cpp -- TODO: one-line purpose
 
 #include "source/enemyG.h"
+#include "source/sdmng.h"
+#include "source/sndlib.h"
+#include "source/effect.h"
 #include "system/system.h"
 #include "system/libcc3d.h"
 #include "source/enesub.h"
@@ -503,41 +506,298 @@ void ccEnemyG::think()
 ccEnemyG::action
 ================
 */
-#ifdef NON_MATCHING // 004467e0 action__8ccEnemyGFv
 void ccEnemyG::action()
 {
-    // TODO
+    switch ( actNum )
+    {
+    case 0:
+        if ( !actCnt )
+        {
+            anmNum = 6;
+        }
+        break;
+    case 2:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        break;
+    case 3:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        break;
+    case 1:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        break;
+    case 4:
+        if ( !actCnt )
+        {
+            anmNum = 7;
+        }
+        break;
+    case 6:
+        if ( !actCnt )
+        {
+            atkCnt = 0;
+        }
+        else
+        {
+            atkCnt++;
+            if ( anmFlag )
+            {
+                actionFlag = 1;
+            }
+        }
+        break;
+    case 7:
+        if ( !actCnt )
+        {
+            anmNum = ( ccRand() & 1 ) + 8;
+        }
+        if ( anmFlag )
+        {
+            actionFlag = 1;
+        }
+        break;
+    case 8:
+        if ( !actCnt )
+        {
+            anmNum = 10;
+        }
+        break;
+    case 9:
+        break;
+    }
+    if ( goldFlag )
+    {
+        moveGold();
+        if ( anmNum == 7 )
+        {
+            moveFlag = 1;
+        }
+        else if ( actNum == 6 )
+        {
+            moveFlag = 2;
+        }
+        else
+        {
+            moveFlag = 0;
+        }
+    }
+    else
+    {
+        switch ( eneType )
+        {
+        case 5:
+        case 6:
+            moveEGG();
+            break;
+        default:
+            moveEG();
+            break;
+        }
+        if ( anmNum == 7 )
+        {
+            moveFlag = 1;
+        }
+        else
+        {
+            moveFlag = 0;
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyG::moveEG
 ================
 */
-#ifdef NON_MATCHING // 00446aa0 moveEG__8ccEnemyGFv
 void ccEnemyG::moveEG()
 {
-    int ldirc;                               // a1
-    int *ldircP;                             // a2
-    // TODO
+    int ldirc;
+    int *ldircP;
+
+    ldircP = (int *)&targetDirc;
+    ldirc = *ldircP;
+    *ldircP = ldirc & 0xffe00000;
+    switch ( actNum )
+    {
+    case 0:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.125f, 0.0f, 0.0f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 2 );
+        }
+        actFollow( targetDirc, 0.05f, 0.5f * maxSpd, 0.02f, 1.0f );
+        break;
+    case 3:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.0625f, maxSpd, 0.03f, 1.0f );
+        }
+        break;
+    case 1:
+        actEscape();
+        break;
+    case 4:
+        actFollow( baseDirc, 0.04f, 0.5f * maxSpd, 0.03f, 1.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.125f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.125f, 0.0f, 0.08f, 0.0f );
+        }
+        break;
+    case 7:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 9:
+        break;
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyG::moveEGG
 ================
 */
-#ifdef NON_MATCHING // 00446d50 moveEGG__8ccEnemyGFv
 void ccEnemyG::moveEGG()
 {
-    float dd;                                // sp+64
-    float ls;                                // $f20
-    int le;                                  // s0
-    // TODO
+    float dd;
+    float ls;
+    int le;
+
+    switch ( actNum )
+    {
+    case 0:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.08f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 2:
+        if ( !( actCnt & 15 ) )
+        {
+            ccSetRadDisperse( &targetDirc, PI / 2 );
+        }
+        switch ( eneType )
+        {
+        default:
+        case 5:
+            actFollow( targetDirc, 0.02f, 0.5f * maxSpd, 0.03f, 0.8f );
+            break;
+        case 6:
+            actFollow( targetDirc, 0.01f, 0.5f * maxSpd, 0.03f, 0.6f );
+            break;
+        }
+        break;
+    case 3:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.0625f, maxSpd, 0.3f, 1.0f );
+        }
+        break;
+    case 1:
+        if ( !actCnt )
+        {
+            optFlag0 = ccRand() & 1;
+        }
+        switch ( eneType )
+        {
+        case 5:
+            if ( !optFlag0 )
+            {
+                le = 0;
+            }
+            else
+            {
+                le = 2;
+            }
+            ls = 0.8f;
+            break;
+        case 6:
+            if ( !optFlag0 )
+            {
+                le = 0;
+            }
+            else
+            {
+                le = 1;
+            }
+            ls = 0.7f;
+            break;
+        }
+        actEscape( le, ls );
+        break;
+    case 4:
+        actFollow( baseDirc, 0.04f, 0.6f * maxSpd, 0.3f, 1.0f );
+        break;
+    case 5:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.05f, 0.0f, 0.3f, 0.0f );
+        }
+        else
+        {
+            ccSetDist( &speed, 0.0f, 0.3f );
+        }
+        break;
+    case 6:
+        if ( targetFlag )
+        {
+            actFollow( targetDirc, 0.05f, 0.0f, 0.3f, 0.0f );
+        }
+        break;
+    case 7:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 8:
+        ccSetDist( &speed, 0.0f, 0.5f );
+        break;
+    case 9:
+        break;
+    }
+    if ( moveFlag == 1 )
+    {
+        dd = fabs( ccPiLimit( mdirc[2] - dirc[2] ) );
+        if ( dd > PI / 4 )
+        {
+            dd = 0.1f * ( dd / ( 0.45f * PI ) );
+            ccSetRad( &dirc[2], mdirc[2], dd );
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -556,13 +816,42 @@ void ccEnemyG::checkGold()
 ccEnemyG::setActGold
 ================
 */
-#ifdef NON_MATCHING // 00447a60 setActGold__8ccEnemyGFi
 void ccEnemyG::setActGold( int act )
 {
-    short actNumOld;                         // s0
-    // TODO
+    short actNumOld;
+
+    actNumOld = actNum;
+    switch ( act )
+    {
+    case 6:
+        if ( selectAttack() )
+        {
+            actNum = 6;
+        }
+        else
+        {
+            actNum = 0;
+        }
+        break;
+    case 1:
+        if ( eventMng->puppetShow )
+        {
+            actNum = 0;
+        }
+        else
+        {
+            actNum = 1;
+        }
+        break;
+    default:
+        actNum = act;
+        break;
+    }
+    if ( actNum != actNumOld )
+    {
+        actCnt = 0;
+    }
 }
-#endif
 
 /*
 ================
@@ -619,26 +908,98 @@ void ccEnemyG::actEscapeGold( float zoom )
 ccEnemyG::exclusive
 ================
 */
-#ifdef NON_MATCHING // 00448fc0 exclusive__8ccEnemyGFv
 void ccEnemyG::exclusive()
 {
-    int lbr;                                 // a0
-    float lsc;                               // $f20
-    float spdper;                            // $f1
-    float lpos[4];                           // sp+48
-    // TODO
+    int lbr;
+    float lsc;
+    float spdper;
+    float lpos[4];
+
+    if ( wc )
+    {
+        wc->ctrl( this );
+    }
+    if ( dc )
+    {
+        dc->ctrl( this, 0 );
+    }
+    if ( goldFlag )
+    {
+        if ( anmNum == 7 )
+        {
+            spdper = speed / tParam->maxSpd;
+            if ( spdper < 0.5f )
+            {
+                lbr = 5;
+                lsc = 2.0f;
+            }
+            else if ( spdper < 0.8f )
+            {
+                lbr = 3;
+                lsc = 3.0f;
+            }
+            else if ( spdper <= 1.0f )
+            {
+                if ( !( actCnt & 15 ) && !( ccRand() & 7 ) )
+                {
+                    ccSeOn3D( 161, pos );
+                }
+                lbr = 2;
+                lsc = 4.0f;
+            }
+            else
+            {
+                if ( !( actCnt & 15 ) && !( ccRand() & 3 ) )
+                {
+                    switch ( ccRand() & 3 )
+                    {
+                    case 0:
+                        ccSeOn3D( 161, pos );
+                        break;
+                    case 1:
+                        ccSeOn3D( 160, pos );
+                        break;
+                    case 2:
+                        ccSeOn3D( 60, pos );
+                        break;
+                    case 3:
+                        ccSeOn3D( 177, pos );
+                        break;
+                    }
+                }
+                lbr = 1;
+                lsc = 5.0f;
+            }
+            if ( !( actCnt % lbr ) )
+            {
+                sceVu0CopyVector( lpos, pos );
+                ccTransPosFW2LW( lpos, lpos );
+                ccEnemyEffDust( lpos, 1, lsc, 6, eneSmoke );
+            }
+        }
+    }
 }
-#endif
 
 /*
 ================
 ccEnemyG::note
 ================
 */
-#ifdef NON_MATCHING // 00449240 note__8ccEnemyGFP9ccAnmNote
 void ccEnemyG::note( ccAnmNote *note )
 {
-    // TODO
+    if ( wc )
+    {
+        wc->note( this, note );
+    }
+    switch ( note->event )
+    {
+    case 1:
+    case 2:
+        if ( dc )
+        {
+            dc->ctrl( this, 1 );
+        }
+        break;
+    }
 }
-#endif
 
