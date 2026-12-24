@@ -23,9 +23,12 @@
 #include "system/sysview.h"
 #include "system/thread.h"
 #include "system/sprite.h"
+#include "source/sdmng.h"
 
 int gtHackFlag;
 ccSprite *menuWin;
+
+static void eventSub( int grp );
 
 /*
 ================
@@ -268,16 +271,134 @@ short *ccEvent::SetCurrentOpen( short *tbl )
 ccEvent::CheckCurrentOpen
 ================
 */
-#ifdef NON_MATCHING // 001a7120 CheckCurrentOpen__7ccEventFi
+#ifdef NON_MATCHING // 001a7120 CheckCurrentOpen__7ccEventFi OPEN: 38 of 181 words, register/schedule: the member value (a3) and the game or save pointer (t0) swap registers
 int ccEvent::CheckCurrentOpen( int grp )
 {
-    int num;                                 // v0
-    ccEvScene *sc;                           // t0
-    int phase;                               // v0
-    int onum1;                               // a2
-    int onum0;                               // v1
-    int ret;                                 // v0
-    // TODO
+    int ret = 0;
+    int onum0 = 0;
+    int onum1 = 0;
+    int phase;
+    ccEvScene *sc;
+    int num;
+
+    if ( currentOpen.phase.phase >= 0 )
+    {
+        onum0++;
+        phase = eventMng->enablePhase;
+        switch ( currentOpen.phase.comp )
+        {
+        case 0:
+            if ( phase == currentOpen.phase.phase )
+            {
+                onum1++;
+            }
+            break;
+        case 1:
+            if ( phase >= currentOpen.phase.phase )
+            {
+                onum1++;
+            }
+            break;
+        case 2:
+            if ( phase <= currentOpen.phase.phase )
+            {
+                onum1++;
+            }
+            break;
+        }
+        if ( onum0 != onum1 )
+        {
+            return 0;
+        }
+    }
+    if ( currentOpen.status.status >= 0 )
+    {
+        onum0++;
+        if ( game->status == currentOpen.status.status )
+        {
+            onum1++;
+        }
+        if ( onum0 != onum1 )
+        {
+            return 0;
+        }
+    }
+    if ( currentOpen.scene.area >= 0 )
+    {
+        onum0++;
+        sc = &currentOpen.scene;
+        if ( sc->area == game->area && ( sc->town < 0 || sc->town == game->town )
+             && ( sc->field < 0 || sc->field == game->field ) && ( sc->dungeon < 0 || sc->dungeon == game->dungeon )
+             && ( sc->floor < 0 || sc->floor == game->floor ) && ( sc->block < 0 || sc->block == game->block ) )
+        {
+            onum1++;
+        }
+        if ( onum0 != onum1 )
+        {
+            return 0;
+        }
+    }
+    if ( currentOpen.flag.num >= 0 )
+    {
+        onum0++;
+        if ( saveData->eventFlag[grp] & ( (long)1 << currentOpen.flag.num ) )
+        {
+            onum1++;
+        }
+        if ( onum0 != onum1 )
+        {
+            return 0;
+        }
+    }
+    if ( currentOpen.openStatus.index >= 0 )
+    {
+        onum0++;
+        num = saveData->eventStatus[currentOpen.openStatus.index];
+        if ( !currentOpen.openStatusRangeFlag )
+        {
+            switch ( currentOpen.openStatus.comp )
+            {
+            case 0:
+                if ( num == currentOpen.openStatus.num )
+                {
+                    onum1++;
+                }
+                break;
+            case 1:
+                if ( num >= currentOpen.openStatus.num )
+                {
+                    onum1++;
+                }
+                break;
+            case 2:
+                if ( num <= currentOpen.openStatus.num )
+                {
+                    onum1++;
+                }
+                break;
+            }
+            if ( onum0 != onum1 )
+            {
+                return 0;
+            }
+        }
+        else
+        {
+            if ( num >= currentOpen.openStatus.num && num <= currentOpen.openStatus.comp )
+            {
+                onum1++;
+            }
+            if ( onum0 != onum1 )
+            {
+                return 0;
+            }
+        }
+    }
+    if ( onum0 == onum1 )
+    {
+        ret = 1;
+    }
+    return ret;
 }
 #endif
 
@@ -1536,7 +1657,7 @@ ccDisableThEvent
 */
 void ccDisableThEvent()
 {
-    eventMng->DisableEvent();
+    eventMng->SetEnablePhase( -1 );
 }
 
 /*
@@ -1666,14 +1787,123 @@ void ccEventStream( int num, int mf )
 ccThEvent
 ================
 */
-#ifdef NON_MATCHING // 001b5a60 ccThEvent__FP6ccTscb
+#ifdef NON_MATCHING // 001b5a60 ccThEvent__FP6ccTscb OPEN: 269 of 293 words, size/frame: 0 words with ccSaveData::AddPartyTime (sdmng.h) and ccGame::GetStatus (mother.h)
 void ccThEvent( ccTscb *tscb )
 {
-    int m;                                   // s1
-    int grp;                                 // s0
-    int id;                                  // v0
-    int i;                                   // s0
-    // TODO
+    int i;
+    int id;
+    int grp;
+    int m;
+
+    tscb->name = "EVENT";
+    tscb->mask |= 3;
+    for ( ;; )
+    {
+        eventMng->ResetOperateSet();
+        eventMng->ResetAreaCodeSet();
+        tscb->Breath( 1 );
+        if ( game->status == 5 && eventMng->enablePhase >= 4 && compulsionGameOver )
+        {
+            continue;
+        }
+        if ( game->status == 5 && game->gameCntStop == 0 && eventMng->enablePhase >= 4 )
+        {
+            for ( i = 1; i < 3; i++ )
+            {
+                id = ccPartyManager.memberID[i];
+                if ( id > 0 )
+                {
+                    saveData->partyTime[id - 1] += ccSys->GetFrameRate();
+                    if ( saveData->partyTime[id - 1] > PLAYTIME_MAX )
+                    {
+                        saveData->partyTime[id - 1] = PLAYTIME_MAX;
+                    }
+                    if ( saveData->partyTime[id - 1] % 7560 == 0 )
+                    {
+                        saveData->AddFriendship( id, 1 );
+                    }
+                }
+            }
+        }
+        if ( eventMng->enablePhase >= 0 )
+        {
+            eventMng->actEvent = -1;
+            if ( volumeNum == 1 )
+            {
+                for ( grp = 0; grp < 50; grp++ )
+                {
+                    eventSub( grp );
+                }
+            }
+            for ( grp = 50; grp < 100; grp++ )
+            {
+                eventSub( grp );
+            }
+            for ( grp = 150; grp < 200; grp++ )
+            {
+                eventSub( grp );
+            }
+            for ( grp = 250; grp < 300; grp++ )
+            {
+                eventSub( grp );
+            }
+            for ( grp = 350; grp < 400; grp++ )
+            {
+                eventSub( grp );
+            }
+            if ( !saveData->parodyFlag )
+            {
+                m = 1;
+                if ( ( saveData->eventFlag[100] & ( (long)1 << 62 ) ) && !( saveData->eventFlag[101] & ( (long)1 << 62 ) ) )
+                {
+                    m = 0;
+                }
+                else if ( ( saveData->eventFlag[200] & ( (long)1 << 62 ) )
+                          && !( saveData->eventFlag[203] & ( (long)1 << 62 ) ) )
+                {
+                    m = 0;
+                }
+                if ( ( saveData->eventFlag[203] & ( (long)1 << 62 ) ) && !( saveData->eventFlag[308] & ( (long)1 << 62 ) ) )
+                {
+                    m = 2;
+                }
+                if ( m )
+                {
+                    for ( grp = 400; grp < 500; grp++ )
+                    {
+                        if ( grp < 407 || grp >= 411 || m != 2 )
+                        {
+                            eventSub( grp );
+                        }
+                    }
+                }
+            }
+            switch ( eventMng->enablePhase )
+            {
+            case 0:
+                eventMng->enablePhase = 1;
+                while ( eventMng->enablePhase == 1 )
+                {
+                    tscb->Breath( 1 );
+                }
+                break;
+            case 2:
+                eventMng->enablePhase = 3;
+                while ( eventMng->enablePhase == 3 )
+                {
+                    tscb->Breath( 1 );
+                }
+                break;
+            case 4:
+                if ( worldman->hackFlag == 3 && ccMenu )
+                {
+                    ccMenu->interNoiz = 1;
+                }
+                eventMng->SetEnablePhase( 5 );
+                break;
+            }
+        }
+    }
 }
 #endif
 
@@ -1682,13 +1912,59 @@ void ccThEvent( ccTscb *tscb )
 eventSub
 ================
 */
-#ifdef NON_MATCHING // 001b5ef0 eventSub__Fi
+#ifdef NON_MATCHING // 001b5ef0 eventSub__Fi OPEN: 2 of 153 words, control flow: the end-of-script test is beq/b to the loop exit instead of bne/b
 static void eventSub( int grp )
 {
-    int ev;                                  // s0
-    short *eot;                              // sp+76
-    ccEvTbl *tbl;                            // v0
-    // TODO
+    int ev;
+    short *eot;
+    ccEvTbl *tbl;
+
+    if ( saveData->eventFlag[grp] & ( (long)1 << 62 ) )
+    {
+        return;
+    }
+    if ( saveData->eventFlag[grp] & ( (long)1 << 63 ) )
+    {
+        return;
+    }
+    tbl = eventTbl[grp / 50];
+    eot = tbl[grp % 50].tbl;
+    if ( !eot )
+    {
+        return;
+    }
+    if ( !eventMng->CheckOpen( eot, grp, -1, 2 ) )
+    {
+        return;
+    }
+    eventMng->ClearCurrentOpen();
+    for ( ev = 0; ev < 62; ev++ )
+    {
+        if ( *eot == -1 )
+        {
+            break;
+        }
+        while ( *eot == -2 )
+        {
+            eot = eventMng->SetCurrentOpen( eot );
+        }
+        if ( !( saveData->eventFlag[grp] & ( (long)1 << ev ) ) )
+        {
+            if ( eventMng->CheckOpen( eot, grp, ev, 2 ) )
+            {
+                eventMng->Execute( eot, grp, ev, 2 );
+            }
+            else
+            {
+                eventMng->Execute( eot, grp, ev, 0 );
+            }
+        }
+        else
+        {
+            eventMng->CheckOpen( eot, grp, ev, 0 );
+            eventMng->Execute( eot, grp, ev, 0 );
+        }
+    }
 }
 #endif
 
@@ -1697,13 +1973,41 @@ static void eventSub( int grp )
 ccEventFlagSet
 ================
 */
-#ifdef NON_MATCHING // 001b6160 ccEventFlagSet__Fi
+#ifdef NON_MATCHING // 001b6160 ccEventFlagSet__Fi OPEN: 2 of 96 words, control flow: the end-of-script test is beq/b to the loop exit instead of bne/b
 void ccEventFlagSet( int grp )
 {
-    int ev;                                  // s0
-    short *eot;                              // sp+60
-    ccEvTbl *tbl;                            // v0
-    // TODO
+    int ev;
+    short *eot;
+    ccEvTbl *tbl;
+
+    if ( saveData->eventFlag[grp] & ( (long)1 << 62 ) )
+    {
+        return;
+    }
+    if ( saveData->eventFlag[grp] & ( (long)1 << 63 ) )
+    {
+        return;
+    }
+    tbl = eventTbl[grp / 50];
+    eot = tbl[grp % 50].tbl;
+    if ( !eot )
+    {
+        return;
+    }
+    eventMng->CheckOpen( eot, grp, -1, 0 );
+    for ( ev = 0; ev < 62; ev++ )
+    {
+        if ( *eot == -1 )
+        {
+            break;
+        }
+        while ( *eot == -2 )
+        {
+            eot = eventMng->SetCurrentOpen( eot );
+        }
+        eventMng->CheckOpen( eot, grp, ev, 0 );
+        eventMng->Execute( eot, grp, ev, 1 );
+    }
 }
 #endif
 

@@ -67,8 +67,20 @@ public:
     void CamzInpCtrl();
     void DispInfo( char *str0, char *str1, char *str2 );
 
-    // invented name: retail writes the phase through the object's register (ccDisableThEvent)
-    void DisableEvent() { enablePhase = -1; }
+    // invented name: retail loads the manager before a constant phase (ccDisableThEvent, ccThEvent)
+    void SetEnablePhase( int ph ) { enablePhase = ph; }
+    // invented names: retail loads the manager once for each group of stores (ccThEvent)
+    void ResetOperateSet()
+    {
+        operateSet = -1;
+        operateTarget = 0;
+    }
+    void ResetAreaCodeSet()
+    {
+        areaCodeSet[0] = -1;
+        areaCodeSet[1] = -1;
+        areaCodeSet[2] = -1;
+    }
 
     int actEvent;                                // 0x00
     int status;                                  // 0x04

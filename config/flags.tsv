@@ -79,7 +79,7 @@ source/enesub.h	-O2	default
 source/entctrl.cpp	-O2,p -inline auto,level=4	delay 0/49; ,p: loop-exit nop in ccCheckActiveObject; -inline auto: ccCheckDrainEnemy and ccGetDrainId expand ccGetEnemyRace after its out-of-line copy; level=4: ccRegisterEnemyOne expands ccGetDrainId, which expands ccGetEnemyRace and ccCheckMiddleBoss
 source/entctrl.h	-O2	default
 source/eventarea.h	-O2	default
-source/evmng.cpp	-O2,p	trial
+source/evmng.cpp	-O2,p -inline auto	eventSub expands ClearCurrentOpen, which also exists out of line
 source/fellow.cpp	-O2,p	trial: loop-exit nop
 source/fellow.h	-O2	default
 source/fellow01.cpp	-O2,p	probe (ccThFellowNN: the loop-exit nop needs -O2,p)
