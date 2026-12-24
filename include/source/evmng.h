@@ -73,6 +73,12 @@ public:
     int GetBossEntry() { return bossEntry; }
     // invented name: retail loads the manager before the value (ccRegisterRandomNpc)
     void SetRegistNpc( int n, int code ) { registNpc[n] = code; }
+    // invented names: retail loads the manager before the index (ccEntryEventMng)
+    ccEvEntry *GetEntry( int n ) { return &entry[n]; }
+    ccEvEntryMc *GetEntryMc( int n ) { return &entryMc[n]; }
+    ccEvPos *GetEvPos( int n ) { return &evPos[n]; }
+    void DelEntry( int n ) { entry[n].type = -1; }
+    void DelEntryMc( int n ) { entryMc[n].type = -1; }
     // invented names: retail loads the manager once for each group of stores (ccThEvent)
     void ResetOperateSet()
     {
