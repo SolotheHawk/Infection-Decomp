@@ -89,6 +89,13 @@ public:
     void GetBook03Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
     void GetBook02Item( BOOKITEM *itemtbl, int type, int sel, int num, int  );
     void CheckItemGet();
+    // invented names: inline helpers of the list pages, defined in book.cpp
+    void ScrollTo( int idx );
+    int NextFriend( int idx );
+    int PrevFriend( int idx );
+    int NextEnemy( int idx );
+    int PrevEnemy( int idx );
+    int NextMember( int idx );
 
     int type;                                    // 0x00
     ccMask *bg;                                  // 0x04

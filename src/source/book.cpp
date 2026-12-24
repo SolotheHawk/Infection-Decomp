@@ -7,10 +7,174 @@
 #include "system/syspad.h"
 #include "source/mother.h"
 #include "system/libcc3d.h"
+#include "source/mcard.h"
 
 // pad bits (invented names, after the SCE pad's)
 #define PAD_UP      0x1000
 #define PAD_DOWN    0x4000
+
+/*
+================
+BOOK::ScrollTo
+
+Scrolls the list until entry idx is the current one (invented name).
+================
+*/
+inline void BOOK::ScrollTo( int idx )
+{
+    if ( scrollInfo.allIndex != idx )
+    {
+        if ( scrollInfo.allIndex > idx )
+        {
+            do
+            {
+                if ( scrollInfo.pageIndex != 0 )
+                {
+                    scrollInfo.pageIndex--;
+                    scrollInfo.allIndex--;
+                }
+                else if ( scrollInfo.allIndex != 0 )
+                {
+                    scrollInfo.allIndex--;
+                    scrollInfo.pageTop--;
+                }
+            } while ( scrollInfo.allIndex != idx );
+        }
+        else if ( scrollInfo.allIndex < idx )
+        {
+            do
+            {
+                if ( scrollInfo.pageIndex != scrollInfo.pageIndexNum - 1 )
+                {
+                    scrollInfo.pageIndex++;
+                    scrollInfo.allIndex++;
+                }
+                else if ( scrollInfo.allIndexNum - 1 != scrollInfo.allIndex )
+                {
+                    scrollInfo.allIndex++;
+                    scrollInfo.pageTop++;
+                }
+            } while ( scrollInfo.allIndex != idx );
+        }
+    }
+}
+
+/*
+================
+BOOK::NextFriend
+
+The next entry from idx that the list shows, or -1 (invented name).
+================
+*/
+inline int BOOK::NextFriend( int idx )
+{
+    int i;
+
+    if ( idx >= 67 )
+    {
+        return -1;
+    }
+    for ( i = idx; i < 67; i++ )
+    {
+        if ( charData[i].isFriend > 0 )
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+/*
+================
+BOOK::PrevFriend
+
+The previous entry from idx that the list shows, or -1 (invented name).
+================
+*/
+inline int BOOK::PrevFriend( int idx )
+{
+    if ( idx < 0 )
+    {
+        return -1;
+    }
+    for ( ; idx >= 0; idx-- )
+    {
+        if ( charData[idx].isFriend > 0 )
+        {
+            return idx;
+        }
+    }
+    return -1;
+}
+
+/*
+================
+BOOK::NextEnemy
+
+The next entry from idx that the list shows, or -1 (invented name).
+================
+*/
+inline int BOOK::NextEnemy( int idx )
+{
+    if ( idx >= 304 )
+    {
+        return -1;
+    }
+    for ( ; idx < 304; idx++ )
+    {
+        if ( enemyData[idx].killCnt > 0 )
+        {
+            return idx;
+        }
+    }
+    return -1;
+}
+
+/*
+================
+BOOK::PrevEnemy
+
+The previous entry from idx that the list shows, or -1 (invented name).
+================
+*/
+inline int BOOK::PrevEnemy( int idx )
+{
+    if ( idx < 0 )
+    {
+        return -1;
+    }
+    for ( ; idx >= 0; idx-- )
+    {
+        if ( enemyData[idx].killCnt > 0 )
+        {
+            return idx;
+        }
+    }
+    return -1;
+}
+
+/*
+================
+BOOK::NextMember
+
+The next entry from idx that the list shows, or -1 (invented name).
+================
+*/
+inline int BOOK::NextMember( int idx )
+{
+    if ( idx >= 18 )
+    {
+        return -1;
+    }
+    for ( ; idx < 17; idx++ )
+    {
+        if ( charData[idx].isFriend > 0 )
+        {
+            return idx;
+        }
+    }
+    return -1;
+}
 
 /*
 ================
@@ -37,41 +201,179 @@ static void SetCharInfo( CHARINFO *charinfo )
 itoa
 ================
 */
-#ifdef NON_MATCHING // 0040c270 itoa__FPci
 static void itoa( char *s0, int num )
 {
-    int i;                                   // a2
-    int flag;                                // v1
-    // TODO
+    int flag;
+    int i;
+
+    flag = 0;
+    i = 0;
+    s0[i] = num / 1000 + '0';
+    if ( s0[i] != '0' )
+    {
+        flag = 1;
+        i++;
+    }
+    else
+    {
+        s0[i] = ' ';
+        i++;
+    }
+    s0[i] = num % 1000 / 100 + '0';
+    if ( flag == 1 )
+    {
+        i++;
+    }
+    else if ( s0[i] != '0' )
+    {
+        flag = 1;
+        i++;
+    }
+    else
+    {
+        s0[i] = ' ';
+        i++;
+    }
+    s0[i] = num % 1000 % 100 / 10 + '0';
+    if ( flag == 1 )
+    {
+        i++;
+    }
+    else if ( s0[i] != '0' )
+    {
+        i++;
+    }
+    else
+    {
+        s0[i] = ' ';
+        i++;
+    }
+    s0[i] = num % 1000 % 100 % 10 + '0';
+    i++;
+    s0[i] = '\0';
 }
-#endif
 
 /*
 ================
 itoa_ns
 ================
 */
-#ifdef NON_MATCHING // 0040c410 itoa_ns__FPci
 static void itoa_ns( char *s0, int num )
 {
-    int i;                                   // a2
-    int flag;                                // v1
-    // TODO
+    int flag;
+    int i;
+
+    flag = 0;
+    i = 0;
+    s0[i] = num / 1000 + '0';
+    if ( s0[i] != '0' )
+    {
+        flag = 1;
+        i++;
+    }
+    s0[i] = num % 1000 / 100 + '0';
+    if ( flag == 1 )
+    {
+        i++;
+    }
+    else if ( s0[i] != '0' )
+    {
+        flag = 1;
+        i++;
+    }
+    s0[i] = num % 1000 % 100 / 10 + '0';
+    if ( flag == 1 )
+    {
+        i++;
+    }
+    else if ( s0[i] != '0' )
+    {
+        i++;
+    }
+    s0[i] = num % 1000 % 100 % 10 + '0';
+    i++;
+    s0[i] = '\0';
 }
-#endif
 
 /*
 ================
 BOOK::CheckBookLimit
 ================
 */
-#ifdef NON_MATCHING // 0040c570 CheckBookLimit__4BOOKFii
 int BOOK::CheckBookLimit( int idx, int val )
 {
-    int vol;                                 // v0
-    // TODO
+    int vol;
+
+    countOver = 0;
+    vol = volumeNum;
+    if ( vol == 0 )
+    {
+        vol = 1;
+    }
+    if ( vol - 1 != 4 )
+    {
+        switch ( type )
+        {
+        case 0:
+            if ( book01CountLimit[idx + ( vol - 1 ) * 2] < val )
+            {
+                countOver = 1;
+                return book01CountLimit[idx + ( vol - 1 ) * 2];
+            }
+            break;
+        case 1:
+            if ( book02CountLimit[idx + ( vol - 1 ) * 3] < val )
+            {
+                countOver = 1;
+                return book02CountLimit[idx + ( vol - 1 ) * 3];
+            }
+            break;
+        case 2:
+            if ( book03CountLimit[idx + ( vol - 1 ) * 2] < val )
+            {
+                countOver = 1;
+                return book03CountLimit[idx + ( vol - 1 ) * 2];
+            }
+            break;
+        case 3:
+            if ( book04CountLimit[( vol - 1 ) + idx] < val )
+            {
+                countOver = 1;
+                return book04CountLimit[( vol - 1 ) + idx];
+            }
+            break;
+        case 4:
+            if ( book05CountLimit[( vol - 1 ) + idx] < val )
+            {
+                countOver = 1;
+                return book05CountLimit[( vol - 1 ) + idx];
+            }
+            break;
+        case 5:
+            if ( book06CountLimit[idx + ( vol - 1 ) * 3] < val )
+            {
+                countOver = 1;
+                return book06CountLimit[idx + ( vol - 1 ) * 3];
+            }
+            break;
+        case 6:
+            if ( book07CountLimit[idx + ( vol - 1 ) * 3] < val )
+            {
+                countOver = 1;
+                return book07CountLimit[idx + ( vol - 1 ) * 3];
+            }
+            break;
+        case 7:
+            if ( book08CountLimit[( vol - 1 ) + idx] < val )
+            {
+                countOver = 1;
+                return book08CountLimit[( vol - 1 ) + idx];
+            }
+            break;
+        }
+    }
+    return val;
 }
-#endif
 
 /*
 ================
@@ -460,8 +762,90 @@ BOOK::PadControl03
 #ifdef NON_MATCHING // 004111a0 PadControl03__4BOOKFv
 void BOOK::PadControl03()
 {
-    int i;                                   // v0
-    // TODO
+    int i;
+
+    if ( isSubWinOpen == 0 )
+    {
+        if ( wait == 0 )
+        {
+            if ( msgDispFlag == 0 )
+            {
+                if ( sel != selMax )
+                {
+                    if ( ccSys->pad[0].push & PAD_DOWN )
+                    {
+                        if ( sel != selMax )
+                        {
+                            keyWait = 2;
+                            ccSeOn( 17 );
+                            sel++;
+                            if ( sel == 2 )
+                            {
+                                i = NextFriend( scrollInfo.allIndex );
+                                ScrollTo( i );
+                            }
+                        }
+                    }
+                    else if ( ccSys->pad[0].push & PAD_UP )
+                    {
+                        if ( sel != 0 )
+                        {
+                            keyWait = 2;
+                            ccSeOn( 17 );
+                            sel--;
+                        }
+                    }
+                }
+                else
+                {
+                    if ( ccSys->pad[0].push & saveData->assignPADok )
+                    {
+                        BookOfs[type * 3] = 19;
+                        ccSeOn( 16 );
+                        isSubWinOpen = 1;
+                        keyWait = 0;
+                    }
+                    if ( ccSys->pad[0].repeat & PAD_DOWN )
+                    {
+                        i = NextFriend( scrollInfo.allIndex + 1 );
+                        keyWait = 2;
+                        ccSeOn( 17 );
+                        if ( i != -1 )
+                        {
+                            ScrollTo( i );
+                        }
+                    }
+                    else if ( ccSys->pad[0].repeat & PAD_UP )
+                    {
+                        i = PrevFriend( scrollInfo.allIndex - 1 );
+                        ccSeOn( 17 );
+                        if ( i != -1 )
+                        {
+                            ScrollTo( i );
+                            keyWait = 2;
+                        }
+                        else
+                        {
+                            ScrollTo( 0 );
+                            sel--;
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            wait--;
+        }
+    }
+    else if ( ccSys->pad[0].push & saveData->assignPADcancel )
+    {
+        BookOfs[type * 3] = 19;
+        ccSeOn( 19 );
+        cancelFlag = 1;
+        isSubWinOpen = 0;
+        keyWait = 0;
+    }
 }
 #endif
 
@@ -487,8 +871,101 @@ BOOK::PadControl04
 #ifdef NON_MATCHING // 00411940 PadControl04__4BOOKFv
 void BOOK::PadControl04()
 {
-    int i;                                   // v0
-    // TODO
+    int i;
+
+    if ( isSubWinOpen == 0 )
+    {
+        if ( wait == 0 )
+        {
+            if ( msgDispFlag == 0 )
+            {
+                if ( sel != selMax )
+                {
+                    if ( keyWait != 0 )
+                    {
+                        keyWait--;
+                    }
+                    else if ( ccSys->pad[0].direct & PAD_DOWN )
+                    {
+                        if ( sel != selMax )
+                        {
+                            keyWait = 2;
+                            ccSeOn( 17 );
+                            sel++;
+                            if ( sel == 1 )
+                            {
+                                i = NextEnemy( scrollInfo.allIndex );
+                                if ( i == -1 )
+                                {
+                                    sel--;
+                                }
+                                else
+                                {
+                                    ScrollTo( i );
+                                }
+                            }
+                        }
+                    }
+                    else if ( ccSys->pad[0].direct & PAD_UP )
+                    {
+                        if ( sel != 0 )
+                        {
+                            keyWait = 2;
+                            ccSeOn( 17 );
+                            sel--;
+                        }
+                    }
+                }
+                else
+                {
+                    if ( ccSys->pad[0].push & saveData->assignPADok )
+                    {
+                        BookOfs[type * 3] = 19;
+                        ccSeOn( 16 );
+                        isSubWinOpen = 1;
+                        keyWait = 0;
+                    }
+                    if ( ccSys->pad[0].repeat & PAD_DOWN )
+                    {
+                        i = NextEnemy( scrollInfo.allIndex + 1 );
+                        keyWait = 2;
+                        ccSeOn( 17 );
+                        if ( i != -1 )
+                        {
+                            ScrollTo( i );
+                        }
+                    }
+                    else if ( ccSys->pad[0].repeat & PAD_UP )
+                    {
+                        i = PrevEnemy( scrollInfo.allIndex - 1 );
+                        ccSeOn( 17 );
+                        if ( i != -1 )
+                        {
+                            ScrollTo( i );
+                            keyWait = 2;
+                        }
+                        else
+                        {
+                            ScrollTo( 0 );
+                            sel--;
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            wait--;
+        }
+    }
+    else if ( ccSys->pad[0].push & saveData->assignPADcancel )
+    {
+        BookOfs[type * 3] = 19;
+        ccSeOn( 19 );
+        cancelFlag = 1;
+        isSubWinOpen = 0;
+        keyWait = 0;
+    }
 }
 #endif
 
@@ -500,8 +977,83 @@ BOOK::PadControl05
 #ifdef NON_MATCHING // 00412050 PadControl05__4BOOKFv
 void BOOK::PadControl05()
 {
-    int i;                                   // v0
-    // TODO
+    int i;
+
+    if ( wait == 0 )
+    {
+        if ( msgDispFlag == 0 )
+        {
+            if ( sel != selMax )
+            {
+                if ( keyWait != 0 )
+                {
+                    keyWait--;
+                }
+                else if ( ccSys->pad[0].direct & PAD_DOWN )
+                {
+                    if ( sel != selMax )
+                    {
+                        keyWait = 2;
+                        ccSeOn( 17 );
+                        sel++;
+                        if ( sel == 1 )
+                        {
+                            i = NextMember( scrollInfo.allIndex );
+                            if ( i == -1 )
+                            {
+                                sel--;
+                            }
+                            else
+                            {
+                                ScrollTo( i );
+                            }
+                        }
+                    }
+                }
+                else if ( ccSys->pad[0].direct & PAD_UP )
+                {
+                    if ( sel != 0 )
+                    {
+                        keyWait = 2;
+                        ccSeOn( 17 );
+                        sel--;
+                    }
+                }
+            }
+            else
+            {
+                if ( ccSys->pad[0].repeat & PAD_DOWN )
+                {
+                    i = NextMember( scrollInfo.allIndex + 1 );
+                    keyWait = 2;
+                    ccSeOn( 17 );
+                    if ( i != -1 )
+                    {
+                        ScrollTo( i );
+                    }
+                }
+                else if ( ccSys->pad[0].repeat & PAD_UP )
+                {
+                    i = PrevFriend( scrollInfo.allIndex - 1 );
+                    ccSeOn( 17 );
+                    if ( i != -1 )
+                    {
+                        ScrollTo( i );
+                        keyWait = 2;
+                    }
+                    else
+                    {
+                        ScrollTo( 0 );
+                        sel--;
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        wait--;
+    }
 }
 #endif
 
