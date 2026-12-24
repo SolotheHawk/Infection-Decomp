@@ -165,7 +165,7 @@ source/town04.cpp	-O2,p	probe: DrawFloor (loop-exit nop needs ,p)
 source/town05.cpp	-O2,p	probe: DrawFloor (loop-exit nop needs ,p)
 source/uprollstr.cpp	-O2,p	probe (ccUprollStr::Ctrl, AddStr, ccDamUprStr::ResetAll, DrawAll, AddStr match; without ,p 5 of 7 differ by the loop-exit nops; -inline auto not needed)
 source/uprollstr.h	-O2	default
-source/useitem.cpp	-O2	delay 0/4
+source/useitem.cpp	-O2,p	probe: ccEpitaphMsg (loop-exit nops need ,p)
 source/walltbl.cpp	-O2	default (__sinit_walltbl.cpp matches, but tells no flags apart)
 source/water.cpp	-O3,p	waterUVModifi, waterUVModifi2 (byte-exact with config/helper-regs.tsv; -O2,p is 170+ words off, -O4,p not told apart)
 source/wavetbl.cpp	-O2	default (__sinit_wavetbl.cpp matches, but tells no flags apart)
