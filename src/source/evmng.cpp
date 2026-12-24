@@ -24,6 +24,11 @@
 #include "system/thread.h"
 #include "system/sprite.h"
 #include "source/sdmng.h"
+#include "source/strmsg.h"
+#include "source/strdemo.h"
+#include "source/stream.h"
+#include "source/calc.h"
+#include "source/player.h"
 
 int gtHackFlag;
 ccSprite *menuWin;
@@ -1294,21 +1299,49 @@ void ccEvent::DelAreaCode( ccEvAreaCode *e )
 ccEvent::CheckAreaCode
 ================
 */
-#ifdef NON_MATCHING // 001b3100 CheckAreaCode__7ccEventFsss
+#ifdef NON_MATCHING // 001b3100 CheckAreaCode__7ccEventFsss OPEN: 12 of 123 words, register/schedule: the four word codes take a0, a2, a3, t0 in another order
 int ccEvent::CheckAreaCode( short c0, short c1, short c2 )
 {
-    WORDPARAM *c;                            // v0
-    WORDPARAM *b;                            // s5
-    WORDPARAM *a;                            // s6
-    EVENTAREA_INFO *info;                    // s7
-    int sv;                                  // t0
-    int cc;                                  // a3
-    int bc;                                  // a2
-    int ac;                                  // a0
-    ccEvAreaCode *t;                         // v0
-    int i;                                   // s0
-    int ret;                                 // fp
-    // TODO
+    int ret;
+
+    areaCodeSet[0] = c0;
+    areaCodeSet[1] = c1;
+    areaCodeSet[2] = c2;
+    ret = 1;
+    for ( int i = 0; i < 16; i++ )
+    {
+        ccEvAreaCode *t = &areaCode[i];
+        int sv = -1;
+        int cc = -1;
+        int bc = -1;
+        int ac = -1;
+        if ( t->code >= 0 )
+        {
+            EVENTAREA_INFO *info = worldman->GetEventAreaInfo( t->code );
+            WORDPARAM *a = worldman->GetWordParamFromEvCode( t->code, 0 );
+            WORDPARAM *b = worldman->GetWordParamFromEvCode( t->code, 1 );
+            WORDPARAM *c = worldman->GetWordParamFromEvCode( t->code, 2 );
+            ac = a->ID;
+            bc = b->ID;
+            cc = c->ID;
+            sv = info->server;
+        }
+        if ( t->except == 0 )
+        {
+            if ( ac == c0 && bc == c1 && cc == c2 && sv == game->server )
+            {
+                ret = 0;
+            }
+        }
+        else if ( t->except == 1 )
+        {
+            if ( ac != c0 || bc != c1 || cc != c2 || sv != game->server )
+            {
+                ret = 0;
+            }
+        }
+    }
+    return ret;
 }
 #endif
 
@@ -1582,17 +1615,66 @@ ccThEvHold
 #ifdef NON_MATCHING // 001b5040 ccThEvHold__FP6ccTscb
 static void ccThEvHold( ccTscb *tscb )
 {
-    ccChar *ch;                              // v0
-    ccTscb *bossTscb;                        // v0
-    float pos1[4];                           // sp+128
-    float pos0[4];                           // sp+112
-    ccCharBaseParam *bp;                     // v0
-    int i;                                   // s2
-    int num;                                 // s1
-    ccEntryObj *lobj;                        // s0
-    int id;                                  // v0
-    int cate;                                // v0
-    // TODO
+    ccEntryObj *lobj;
+    int num;
+    int i;
+    int cate;
+    int id;
+
+    tscb->name = "EVENT HOLD";
+    cate = tscb->param[0];
+    id = tscb->param[1];
+    for ( ;; )
+    {
+        tscb->Breath( 1 );
+        switch ( cate )
+        {
+        case 5:
+        case 6:
+            lobj = g_entCtrl->enHead;
+            num = g_entCtrl->enNum;
+            if ( num )
+            {
+                for ( i = 0; i < num; i++ )
+                {
+                    ccCharBaseParam *bp = lobj->GetBaseParam();
+                    if ( ( bp->type & ( 1 << cate ) ) && bp->id == id )
+                    {
+                        lobj->EntryAffect( 0, 5, 0, 0, 0 );
+                        if ( id == 130 )
+                        {
+                            float pos0[4];
+                            float pos1[4];
+                            sceVu0CopyVector( pos0, plw.pw->pos );
+                            sceVu0CopyVector( pos1, lobj->pos );
+                            pos0[2] = ccGetDirc( pos1, pos0 );
+                            pos0[0] = 0.0f;
+                            pos0[1] = 0.0f;
+                            pos0[3] = 1.0f;
+                            sceVu0CopyVector( lobj->dirc, pos0 );
+                        }
+                    }
+                    lobj = lobj->next;
+                }
+            }
+            break;
+        case 7:
+        {
+            ccTscb *bossTscb = eventMng->bossTscb;
+            if ( id == eventMng->bossEntry && bossTscb && bossTscb->param[0] )
+            {
+                ccChar *ch = ccCheckTargetTypeId( 1 << cate, id );
+                ch->EntryAffect( 0, 5, 0, 0, 0 );
+            }
+            break;
+        }
+        default:
+            for ( ;; )
+            {
+                tscb->Breath( 1 );
+            }
+        }
+    }
 }
 #endif
 
@@ -1767,18 +1849,93 @@ void ccStartEventConvert()
 ccEventStream
 ================
 */
-#ifdef NON_MATCHING // 001b5670 ccEventStream__Fii
+#ifdef NON_MATCHING // 001b5670 ccEventStream__Fii OPEN: 154 of 252 words, register/schedule: the name is loaded after ccMsg and the float order needs uninit; 0 words with a ccEvMsgData::GetName accessor (sdmng.h) and the uninit set 7
 void ccEventStream( int num, int mf )
 {
-    ccEvMsgData *smn;                        // s2
-    int msg;                                 // v0
-    ccMsgData m;                             // sp+112
-    ccLayer *msgLayer;                       // v0
-    ccEvMsgData *sm;                         // s4
-    ccStream *ccs;                           // s4
-    ccTscb *tsmStrm;                         // v0
-    unsigned int bgcol;                      // s5
-    // TODO
+    ccLayer *msgLayer;
+    ccEvMsgData *sm;
+    ccStream *ccs;
+    ccTscb *tsmStrm;
+    unsigned int bgcol;
+
+    bgcol = ccSys->bgColor;
+    ccSetBGColor( ccSys, 0 );
+    tsmStrm = ccStartThread( (void ( * )( void * ))ccThExecuteStream, 33, 4096 );
+    tsmStrm->param[0] = num;
+    while ( !( ccs = ccGetStreamAdrs() ) )
+    {
+        ccBreathThread( 1 );
+    }
+    while ( !( ccs->state & 8 ) )
+    {
+        ccBreathThread( 1 );
+    }
+    sm = 0;
+    if ( mf )
+    {
+        if ( saveData->parodyFlag )
+        {
+            sm = evStrMsgTblp[num];
+        }
+        else
+        {
+            sm = evStrMsgTbl[num];
+        }
+    }
+    if ( sm )
+    {
+        msgLayer = new ccLayer( 242, 0 );
+        msgLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 6.0f / 7.0f );
+        ccInitMenuWindow( msgLayer );
+        ccMsg = new ccMessage;
+        ccMsg->layer = msgLayer;
+    }
+    for ( ;; )
+    {
+        if ( tsmStrm->param[0] == -1 )
+        {
+            if ( sm )
+            {
+                ccMsg->Close();
+            }
+            break;
+        }
+        if ( sm )
+        {
+            int msg = ccGetStreamDemoMsg();
+            if ( msg == -1 )
+            {
+                ccMsg->Close();
+            }
+            else if ( msg != -2 )
+            {
+                ccEvMsgData *smn = &sm[msg];
+                if ( saveData->strWinMode || ( smn->emode & 0x800 ) )
+                {
+                    ccMsgData m;
+                    m.emode = 512;
+                    m.str[0] = 0;
+                    m.str[1] = ccKanjiStrSeparate( smn->str, 0 );
+                    m.str[2] = ccKanjiStrSeparate( smn->str, 1 );
+                    m.str[3] = ccKanjiStrSeparate( smn->str, 2 );
+                    ccMsg->Change( &m, smn->name, -1, -1 );
+                }
+            }
+            ccLayer::active = msgLayer;
+            ccMsg->Disp();
+            menuWin->Trans();
+        }
+        ccBreathThread( 1 );
+    }
+    ccDeleteThread( tsmStrm );
+    if ( sm )
+    {
+        ccBreathThread( 3 );
+        delete ccMsg;
+        delete menuWin;
+        delete msgLayer;
+    }
+    ccSetBGColor( ccSys, bgcol & 0x00ffffff );
 }
 #endif
 

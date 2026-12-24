@@ -69,6 +69,8 @@ public:
 
     // invented name: retail loads the manager before a constant phase (ccDisableThEvent, ccThEvent)
     void SetEnablePhase( int ph ) { enablePhase = ph; }
+    // invented name: retail loads the manager again for it (ccThEvHold)
+    int GetBossEntry() { return bossEntry; }
     // invented names: retail loads the manager once for each group of stores (ccThEvent)
     void ResetOperateSet()
     {
