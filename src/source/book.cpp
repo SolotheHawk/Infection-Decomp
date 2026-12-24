@@ -338,14 +338,26 @@ static inline void ccSetMsgPos( ccMessage *msg, float x, float y )
 
 /*
 ================
-BOOK::OpenMsg
+ccOpenInfo
 
-Shows a message and keeps the book drawn until it is closed (invented name).
+A message with no name (invented name; retail loads the lines before ccMsg).
 ================
 */
-inline void BOOK::OpenMsg( char *m0, char *m1, char *m2 )
+static inline void ccOpenInfo( char *m0, char *m1, char *m2 = 0 )
 {
     ccMsg->OpenInfo( m0, m1, m2, 0, -1, -1 );
+}
+
+/*
+================
+BOOK::HoldMsg
+
+Places the message window and keeps the book drawn until it is closed
+(invented name).
+================
+*/
+inline void BOOK::HoldMsg()
+{
     ccSetMsgPos( ccMsg, 39.0f, 430.0f );
     msgDispFlag = 1;
     while ( !ccMsg->Check( 0 ) )
@@ -375,8 +387,10 @@ inline void BOOK::GetBook05Item( BOOKITEM *itemtbl, int type, int sel, int num )
     {
         ItemEffect();
         sprintf( s1, "%s%d%s", BookItemMsg50.str[1], itemtbl->cnt, BookItemMsg50.str[2] );
-        OpenMsg( s1, "" );
-        OpenMsg( BookItemMsg5.str[1], BookItemMsg5.str[2] );
+        ccOpenInfo( s1, "" );
+        HoldMsg();
+        ccOpenInfo( BookItemMsg5.str[1], BookItemMsg5.str[2] );
+        HoldMsg();
         if ( BookAddItem( itemtbl ) == 1 )
         {
             saveData->hyProccess[type][sel] = num;
@@ -981,7 +995,8 @@ int BOOK::BookAddItem( BOOKITEM * )
     case 2:
         sprintf( tmp, "%s%.2d", bookWallPaperAdd, bookItemList[saveData->hyItem].item );
         strcpy( str, (char *)tmp );
-        OpenMsg( str, bookItemAddMsg );
+        ccOpenInfo( str, bookItemAddMsg );
+        HoldMsg();
         num = bookItemList[saveData->hyItem].item - 1;
         flag = 1 << num % 32;
         saveData->dtWallpaperList[num / 32] |= flag;
@@ -989,7 +1004,8 @@ int BOOK::BookAddItem( BOOKITEM * )
     case 1:
         sprintf( tmp, "%s%.2d", bookBgmAdd, bookItemList[saveData->hyItem].item );
         strcpy( str, (char *)tmp );
-        OpenMsg( str, bookItemAddMsg );
+        ccOpenInfo( str, bookItemAddMsg );
+        HoldMsg();
         num = bookItemList[saveData->hyItem].item - 1;
         flag = 1 << num % 32;
         saveData->dtBgmList[num / 32] |= flag;
@@ -997,7 +1013,8 @@ int BOOK::BookAddItem( BOOKITEM * )
     case 4:
         sprintf( tmp, "%s%.2d", bookMovieAdd, bookItemList[saveData->hyItem].item );
         strcpy( str, (char *)tmp );
-        OpenMsg( str, bookItemAddMsg, bookMovieNotice );
+        ccOpenInfo( str, bookItemAddMsg, bookMovieNotice );
+        HoldMsg();
         num = bookItemList[saveData->hyItem].item - 1;
         flag = 1 << num % 32;
         saveData->dtStrList[num / 32] |= flag;
@@ -1031,7 +1048,8 @@ void BOOK::GetBook01Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             strcpy( s0, BookItemMsg10.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg10.str[2] );
-            OpenMsg( s0, "" );
+            ccOpenInfo( s0, "" );
+            HoldMsg();
             break;
         case 1:
             hour = itemtbl->cnt / 10000;
@@ -1042,10 +1060,12 @@ void BOOK::GetBook01Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             strcpy( s0, BookItemMsg11.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg11.str[2] );
-            OpenMsg( s0, "" );
+            ccOpenInfo( s0, "" );
+            HoldMsg();
             break;
         }
-        OpenMsg( BookItemMsg1.str[1], BookItemMsg1.str[2] );
+        ccOpenInfo( BookItemMsg1.str[1], BookItemMsg1.str[2] );
+        HoldMsg();
         if ( BookAddItem( itemtbl ) == 1 )
         {
             saveData->hyProccess[type][sel] = num;
@@ -1074,7 +1094,8 @@ void BOOK::GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             strcpy( s0, BookItemMsg20.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg20.str[2] );
-            OpenMsg( s0, "" );
+            ccOpenInfo( s0, "" );
+            HoldMsg();
             break;
         case 1:
             itoa_ns( s0, itemtbl->cnt );
@@ -1082,7 +1103,8 @@ void BOOK::GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             strcpy( s0, BookItemMsg21.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg21.str[2] );
-            OpenMsg( s0, BookItemMsg21.str[3] );
+            ccOpenInfo( s0, BookItemMsg21.str[3] );
+            HoldMsg();
             break;
         case 2:
             itoa_ns( s0, itemtbl->cnt );
@@ -1090,10 +1112,12 @@ void BOOK::GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             strcpy( s0, BookItemMsg22.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg22.str[2] );
-            OpenMsg( s0, BookItemMsg22.str[3] );
+            ccOpenInfo( s0, BookItemMsg22.str[3] );
+            HoldMsg();
             break;
         }
-        OpenMsg( BookItemMsg2.str[1], BookItemMsg2.str[2] );
+        ccOpenInfo( BookItemMsg2.str[1], BookItemMsg2.str[2] );
+        HoldMsg();
         if ( BookAddItem( itemtbl ) == 1 )
         {
             saveData->hyProccess[type][sel] = num;
@@ -1106,28 +1130,109 @@ void BOOK::GetBook02Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 BOOK::GetBook03Item
 ================
 */
-#ifdef NON_MATCHING // 0040e6f0 GetBook03Item__4BOOKFP8BOOKITEMiiii
 void BOOK::GetBook03Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
-    char s1[128];                            // sp+272
-    char s0[128];                            // sp+144
-    // TODO
+    char s0[128];
+    char s1[128];
+
+    if ( saveData->hyProccess[type][sel] < num )
+    {
+        ItemEffect();
+        switch ( sel )
+        {
+        case 0:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, (char *)s0 );
+            if ( itemtbl->cnt == 999999999 )
+            {
+                ccOpenInfo( BookItemMsg31_comp.str[1], "" );
+            }
+            else
+            {
+                strcpy( s0, BookItemMsg31.str[1] );
+                strcat( s0, s1 );
+                strcat( s0, BookItemMsg31.str[2] );
+                ccOpenInfo( s0, "" );
+            }
+            HoldMsg();
+            break;
+        case 3:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, (char *)s0 );
+            ccOpenInfo( BookItemMsg31_comp.str[1], "" );
+            HoldMsg();
+            break;
+        case 1:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, (char *)s0 );
+            strcpy( s0, BookItemMsg30.str[1] );
+            strcat( s0, s1 );
+            strcat( s0, BookItemMsg30.str[2] );
+            ccOpenInfo( s0, "" );
+            HoldMsg();
+            break;
+        case 2:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, (char *)s0 );
+            ccOpenInfo( BookItemMsg30_comp.str[1], "" );
+            HoldMsg();
+            break;
+        }
+        ccOpenInfo( BookItemMsg3.str[1], BookItemMsg3.str[2] );
+        HoldMsg();
+        if ( BookAddItem( itemtbl ) == 1 )
+        {
+            saveData->hyProccess[type][sel] = num;
+        }
+    }
 }
-#endif
 
 /*
 ================
 BOOK::GetBook04Item
 ================
 */
-#ifdef NON_MATCHING // 0040eca0 GetBook04Item__4BOOKFP8BOOKITEMiiii
 void BOOK::GetBook04Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
-    char s1[128];                            // sp+272
-    char s0[128];                            // sp+144
-    // TODO
+    char s0[128];
+    char s1[128];
+
+    if ( saveData->hyProccess[type][sel] < num )
+    {
+        ItemEffect();
+        switch ( sel )
+        {
+        case 0:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, (char *)s0 );
+            if ( itemtbl->cnt == 999999999 )
+            {
+                ccOpenInfo( BookItemMsg40_comp.str[1], "" );
+            }
+            else
+            {
+                strcpy( s0, BookItemMsg40.str[1] );
+                strcat( s0, s1 );
+                strcat( s0, BookItemMsg40.str[2] );
+                ccOpenInfo( s0, "" );
+            }
+            HoldMsg();
+            ccOpenInfo( BookItemMsg4.str[1], BookItemMsg4.str[2] );
+            HoldMsg();
+            break;
+        case 1:
+            ccOpenInfo( BookItemMsg40_comp.str[1], "" );
+            HoldMsg();
+            ccOpenInfo( BookItemMsg4.str[1], BookItemMsg4.str[2] );
+            HoldMsg();
+            break;
+        }
+        if ( BookAddItem( itemtbl ) == 1 )
+        {
+            saveData->hyProccess[type][sel] = num;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -1150,7 +1255,8 @@ void BOOK::GetBook06Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             strcpy( s0, BookItemMsg60.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg60.str[2] );
-            OpenMsg( s0, "" );
+            ccOpenInfo( s0, "" );
+            HoldMsg();
             break;
         case 1:
             itoa_ns( s0, itemtbl->cnt );
@@ -1158,7 +1264,8 @@ void BOOK::GetBook06Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             strcpy( s0, BookItemMsg61.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg61.str[2] );
-            OpenMsg( s0, BookItemMsg61.str[3] );
+            ccOpenInfo( s0, BookItemMsg61.str[3] );
+            HoldMsg();
             break;
         case 2:
             itoa_ns( s0, itemtbl->cnt );
@@ -1166,10 +1273,12 @@ void BOOK::GetBook06Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
             strcpy( s0, BookItemMsg62.str[1] );
             strcat( s0, s1 );
             strcat( s0, BookItemMsg62.str[2] );
-            OpenMsg( s0, "" );
+            ccOpenInfo( s0, "" );
+            HoldMsg();
             break;
         }
-        OpenMsg( BookItemMsg6.str[1], BookItemMsg6.str[2] );
+        ccOpenInfo( BookItemMsg6.str[1], BookItemMsg6.str[2] );
+        HoldMsg();
         if ( BookAddItem( itemtbl ) == 1 )
         {
             saveData->hyProccess[type][sel] = num;
@@ -1182,28 +1291,113 @@ void BOOK::GetBook06Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 BOOK::GetBook07Item
 ================
 */
-#ifdef NON_MATCHING // 0040f5d0 GetBook07Item__4BOOKFP8BOOKITEMiiii
 void BOOK::GetBook07Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
-    char s1[128];                            // sp+272
-    char s0[128];                            // sp+144
-    // TODO
+    char s0[128];
+    char s1[128];
+
+    if ( saveData->hyProccess[type][sel] < num )
+    {
+        ItemEffect();
+        switch ( sel )
+        {
+        case 0:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, (char *)s0 );
+            strcpy( s0, BookItemMsg70.str[1] );
+            strcat( s0, s1 );
+            strcat( s0, BookItemMsg70.str[2] );
+            ccOpenInfo( s0, "" );
+            HoldMsg();
+            break;
+        case 1:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, (char *)s0 );
+            strcpy( s0, BookItemMsg71.str[1] );
+            strcat( s0, s1 );
+            strcat( s0, BookItemMsg71.str[2] );
+            ccOpenInfo( s0, "" );
+            HoldMsg();
+            break;
+        case 2:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, (char *)s0 );
+            strcpy( s0, BookItemMsg72.str[1] );
+            strcat( s0, s1 );
+            strcat( s0, BookItemMsg72.str[2] );
+            ccOpenInfo( s0, "" );
+            HoldMsg();
+            break;
+        }
+        ccOpenInfo( BookItemMsg7.str[1], BookItemMsg7.str[2] );
+        HoldMsg();
+        if ( BookAddItem( itemtbl ) == 1 )
+        {
+            saveData->hyProccess[type][sel] = num;
+        }
+    }
 }
-#endif
 
 /*
 ================
 BOOK::GetBook08Item
 ================
 */
-#ifdef NON_MATCHING // 0040faa0 GetBook08Item__4BOOKFP8BOOKITEMiiii
 void BOOK::GetBook08Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
-    char s1[128];                            // sp+272
-    char s0[128];                            // sp+144
-    // TODO
+    char s0[128];
+    char s1[128];
+
+    if ( saveData->hyProccess[type][sel] < num )
+    {
+        ItemEffect();
+        switch ( sel )
+        {
+        case 0:
+            ccOpenInfo( BookItemMsg80.str[1], BookItemMsg80.str[2], BookItemMsg80.str[3] );
+            HoldMsg();
+            break;
+        case 1:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, (char *)s0 );
+            if ( itemtbl->cnt == 999999999 )
+            {
+                ccOpenInfo( BookItemMsg81_comp.str[1], BookItemMsg81_comp.str[2] );
+            }
+            else
+            {
+                strcpy( s0, BookItemMsg81.str[1] );
+                strcat( s0, s1 );
+                strcat( s0, BookItemMsg81.str[2] );
+                ccOpenInfo( s0, "" );
+            }
+            HoldMsg();
+            break;
+        case 2:
+            itoa_ns( s0, itemtbl->cnt );
+            strcpy( s1, (char *)s0 );
+            if ( itemtbl->cnt == 999999999 )
+            {
+                ccOpenInfo( BookItemMsg81_comp.str[1], BookItemMsg81_comp.str[2] );
+            }
+            else
+            {
+                strcpy( s0, BookItemMsg81.str[1] );
+                strcat( s0, s1 );
+                strcat( s0, BookItemMsg81.str[2] );
+                ccOpenInfo( s0, "" );
+            }
+            HoldMsg();
+            break;
+        }
+        ccOpenInfo( BookItemMsg8.str[1], BookItemMsg8.str[2] );
+        HoldMsg();
+        if ( BookAddItem( itemtbl ) == 1 )
+        {
+            saveData->hyProccess[type][sel] = num;
+        }
+    }
 }
-#endif
 
 /*
 ================

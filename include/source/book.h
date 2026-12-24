@@ -68,10 +68,10 @@ public:
     ~BOOK();
     // invented name: one frame of the book (retail expands it in ccThBook)
     void Ctrl();
-    // invented names: the flash for a new item, a message held until it is
-    // closed, and the fifth book's items (defined in book.cpp)
+    // invented names: the flash for a new item, the message held until it
+    // is closed, and the fifth book's items (defined in book.cpp)
     void ItemEffect();
-    void OpenMsg( char *m0, char *m1, char *m2 = 0 );
+    void HoldMsg();
     void GetBook05Item( BOOKITEM *itemtbl, int type, int sel, int num );
     int CheckBookLimit( int idx, int val );
     void CheckItemGet08();
@@ -325,9 +325,12 @@ extern ccMsgData BookItemMsg21;
 extern ccMsgData BookItemMsg22;
 extern ccMsgData BookItemMsg3;
 extern ccMsgData BookItemMsg30;
+extern ccMsgData BookItemMsg30_comp;
 extern ccMsgData BookItemMsg31;
+extern ccMsgData BookItemMsg31_comp;
 extern ccMsgData BookItemMsg4;
 extern ccMsgData BookItemMsg40;
+extern ccMsgData BookItemMsg40_comp;
 extern ccMsgData BookItemMsg5;
 extern ccMsgData BookItemMsg50;
 extern ccMsgData BookItemMsg6;
@@ -341,5 +344,6 @@ extern ccMsgData BookItemMsg72;
 extern ccMsgData BookItemMsg8;
 extern ccMsgData BookItemMsg80;
 extern ccMsgData BookItemMsg81;
+extern ccMsgData BookItemMsg81_comp;
 
 #endif // BOOK_H
