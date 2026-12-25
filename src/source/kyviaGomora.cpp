@@ -900,7 +900,7 @@ void kyviaGomora::Main()
 kyviaGomora::Move
 ================
 */
-#ifdef NON_MATCHING // 004e5920 Move__11kyviaGomoraFv OPEN: 11 of 83 words, register/schedule: retail loads hitVec[2] directly and reads the four copied floats through one pointer register; ccCopyVector4 gives the load-four-store-four order, but sp offsets and a pointer for hitVec[2]
+#ifdef NON_MATCHING // 004e5920 Move__11kyviaGomoraFv OPEN: 11 of 83 words, register/schedule: retail loads hitVec[2] directly and reads the four copied floats through one pointer register; ccCopyVector4 gives the load-four-store-four order, but sp offsets and a pointer for hitVec[2]; `lines`: retail has the copy on one line
 // invented name: copies four floats through registers, as boss.cpp's helper of this name does
 static inline void ccCopyVector4( float *d, const float *s )
 {

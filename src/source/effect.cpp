@@ -3537,7 +3537,7 @@ ccEffect *effHitRing( float *pos, float *rot )
 effHitPhoton
 ================
 */
-#ifdef NON_MATCHING // 001cc550 effHitPhoton__FPfPf OPEN: 10 of 52 words, register/schedule: pos, rot and eff sit in other saved registers; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`
+#ifdef NON_MATCHING // 001cc550 effHitPhoton__FPfPf OPEN: 10 of 52 words, register/schedule: pos, rot and eff sit in other saved registers; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`; `lines`: the same statements on both sides
 ccEffect *effHitPhoton( float *pos, float *rot )
 {
     ccEffect *eff;                           // v0
@@ -4575,7 +4575,7 @@ ccEffect *effProtect( ccChar *target, int sw, int size )
 effVirusCrystal
 ================
 */
-#ifdef NON_MATCHING // 001cf420 effVirusCrystal__FPf OPEN: 9 of 71 words, register/schedule: pos and eff swap s0 and s1; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`
+#ifdef NON_MATCHING // 001cf420 effVirusCrystal__FPf OPEN: 9 of 71 words, register/schedule: pos and eff swap s0 and s1; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`; `lines`: the same statements on both sides
 ccEffect *effVirusCrystal( float *pos )
 {
     ccEffect *eff;
@@ -5051,7 +5051,7 @@ int effStatueOfGod( float *p, int *sw )
 effEvolvePG
 ================
 */
-#ifdef NON_MATCHING // 001d0f00 effEvolvePG__FP6ccChar OPEN: 9 of 49 words, register/schedule: tp and eff swap s0 and s1; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`
+#ifdef NON_MATCHING // 001d0f00 effEvolvePG__FP6ccChar OPEN: 9 of 49 words, register/schedule: tp and eff swap s0 and s1; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`; `lines`: the same statements on both sides
 ccEffect *effEvolvePG( ccChar *tp )
 {
     ccEffect *eff;
@@ -7563,7 +7563,7 @@ void effSkillBreakSE( float *pos, int attr )
 effSBLockon
 ================
 */
-#ifdef NON_MATCHING // 001d8190 effSBLockon__FPf OPEN: 8 of 47 words, register/schedule: p and eff swap s0 and s1; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`
+#ifdef NON_MATCHING // 001d8190 effSBLockon__FPf OPEN: 8 of 47 words, register/schedule: p and eff swap s0 and s1; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`; `lines`: the same statements on both sides
 ccEffect *effSBLockon( float *p )
 {
     ccEffect *eff;

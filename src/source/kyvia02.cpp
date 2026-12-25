@@ -77,7 +77,7 @@ void ccThKyvia02( ccTscb *tscb )
 ccBossKyvia02::ccBossKyvia02
 ================
 */
-#ifdef NON_MATCHING // 004bf790 __ct__13ccBossKyvia02Fi OPEN: 9 of 503 words, register/schedule: float constant load order and li before the camera at ZrotControlFlg; exact with an inline ccBossCam::SetZrotControl( 1 ) in bosscam.h and `uninit` set 10
+#ifdef NON_MATCHING // 004bf790 __ct__13ccBossKyvia02Fi OPEN: 9 of 503 words, register/schedule: float constant load order and li before the camera at ZrotControlFlg; exact with an inline ccBossCam::SetZrotControl( 1 ) in bosscam.h and `uninit` set 10; `lines`: the same statements on both sides
 ccBossKyvia02::ccBossKyvia02( int kLv )
 {
     int n;
