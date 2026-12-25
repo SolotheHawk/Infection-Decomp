@@ -1995,7 +1995,6 @@ _ccBossSkillDamage
 */
 static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam );
 
-#ifdef NON_MATCHING // 0045f470 _ccBossSkillDamage__FP6ccBossPfP12ccSkillParam OPEN: 2 of 194 words, register/schedule: retail masks rType with 0x2000 before loading range, ours loads range first
 static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam )
 {
     struct S
@@ -2019,9 +2018,8 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
         ccSys->spadAdrs = (unsigned int)s;
         return 0;
     }
-    rType = skillParam->type;
-    halfDmgFlag = rType & 0x8000;
-    rType &= 0x2000;
+    halfDmgFlag = skillParam->type & 0x8000;
+    rType = skillParam->type & 0x2000;
     range = skillParam->targetRange;
     if ( rType )
     {
@@ -2076,7 +2074,6 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
     ccSys->spadAdrs = (unsigned int)s;
     return result;
 }
-#endif
 
 /*
 ================
