@@ -7240,7 +7240,7 @@ void ccEvent::CamzInpCtrl()
 ccEvent::CamzInpMain
 ================
 */
-#ifdef NON_MATCHING // 001b4c80 CamzInpMain__7ccEventFP8ccEvCamz MATCH-PENDING: R17, byte-exact with block locals p1/p2 the debug info does not record (retail keeps the two inpPos addresses in saved registers); a point accessor in the first branch and plain members in the last leave 9 words
+#ifdef NON_MATCHING // 001b4c80 CamzInpMain__7ccEventFP8ccEvCamz MATCH-PENDING: R17, byte-exact with block locals p1/p2 the debug info does not record (retail keeps the two inpPos addresses in saved registers); a point accessor in the first branch and plain members in the last leave 9 words; helpers for the mirrored end point or for a whole end segment leave 127
 void ccEvent::CamzInpMain( ccEvCamz *lzp )
 {
     struct S
