@@ -6,6 +6,8 @@
 #include "source/world_man.h"
 #include "source/calc.h"
 #include "source/player.h"
+#include "source/camera.h"
+#include "source/evmng.h"
 #include "system/system.h"
 #include "system/sysdrawenv.h"
 #include "system/sysview.h"
@@ -151,35 +153,180 @@ LENSFLARE::~LENSFLARE()
 LENSFLARE::Draw
 ================
 */
-#ifdef NON_MATCHING // 00503360 Draw__9LENSFLAREFP8ccStreamPci
 void LENSFLARE::Draw( ccStream *flare, char *target, int flag )
 {
-    float dist[6];                           // sp+240
-    float targetPos[4];                      // sp+224
-    float viewPos[4];                        // sp+208
-    float m[4][4];                           // sp+144
-    ccDummyPosChunk *dmy;                    // v0
-    float lpos[4];                           // sp+128
-    float crot[4];                           // sp+112
-    float cpos[4];                           // sp+96
-    int i;                                   // s2
-    // TODO
+    int i;
+    float cpos[4];
+    float crot[4];
+    float lpos[4];
+    ccDummyPosChunk *dmy;
+    float m[4][4];
+    float viewPos[4];
+    float targetPos[4];
+    float dist[6] = { 0.2f, 0.3f, 0.5f, 0.55f, 0.75f, 0.8f };
+
+    if ( eventMng->puppetShow == 1 )
+    {
+        return;
+    }
+    cameraGetPos( cpos, camID );
+    if ( ccCheckCameraDeg( cpos, 12288 ) != 0 || !flag )
+    {
+        dmy = (ccDummyPosChunk *)flare->GetChunkAdrsF( target, 0 );
+        if ( !flag && ccCheckCameraDeg( dmy->pos, 12288 ) == 0 )
+        {
+            return;
+        }
+        for ( i = 0; i < 6; i++ )
+        {
+        sceVu0CopyVector( lpos, dmy->pos );
+        if ( flag )
+        {
+            ccTransPosP2W( lpos, lpos );
+        }
+        cameraGetPos( cpos, camID );
+        if ( checkCameraType() == 1 )
+        {
+            cameraGetRot2( crot, 1 );
+        }
+        else
+        {
+            cameraGetRot( crot, 1 );
+        }
+        cameraGetView( viewPos, camID );
+        viewPos[0] = 0.0f;
+        viewPos[1] = -2500.0f;
+        viewPos[2] = 0.0f;
+        sceVu0UnitMatrix( m );
+        sceVu0RotMatrix( m, m, crot );
+        sceVu0ApplyMatrix( viewPos, m, viewPos );
+        sceVu0AddVector( viewPos, viewPos, cpos );
+        viewPos[2] += 500.0f;
+        sceVu0SubVector( targetPos, lpos, viewPos );
+        targetPos[0] *= -0.2f;
+        targetPos[1] *= -0.2f;
+        targetPos[2] = 0.0f;
+        sceVu0AddVector( targetPos, targetPos, viewPos );
+        targetPos[2] = -200.0f;
+        sceVu0SubVector( cpos, targetPos, lpos );
+        sceVu0ScaleVector( cpos, cpos, dist[i] );
+        sceVu0AddVector( cpos, cpos, lpos );
+        if ( flag )
+        {
+            ccTransPosW2P( lpos, cpos );
+            ccTransPosP2W( cpos, lpos );
+        }
+        eff[i]->Draw( cpos, 0 );
+        }
+    }
 }
-#endif
 
 /*
 ================
 SNOW::SNOW
 ================
 */
-#ifdef NON_MATCHING // 00503650 __ct__4SNOWFP8ccStreami
 SNOW::SNOW( ccStream *ccs, int tp )
 {
-    float r;                                 // $f20
-    int rd;                                  // s0
-    // TODO
+    float r;
+    int rd;
+
+    type = tp;
+    switch ( type )
+    {
+    case 0:
+        range = 50.0f;
+        speed = 2.0f;
+        break;
+    case 1:
+        // the original sets them twice
+        range = 360.0f;
+        speed = 9.6f;
+        range = 200.0f;
+        speed = 4.0f;
+        break;
+    case 2:
+    case 3:
+        range = 15.0f;
+        speed = 1.0f;
+        cnt = fieldrand( 10 ) + 3;
+        life = fieldrand( 50 ) + 10;
+        break;
+    }
+    if ( type == 0 || type == 1 )
+    {
+        r = fieldrand( 100 );
+        if ( worldman->GetFieldType() == 5 )
+        {
+            if ( r < 25.0f )
+            {
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfg8sno1", 0 ), 1 );
+            }
+            else if ( r < 50.0f )
+            {
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfg8sno2", 0 ), 1 );
+            }
+            else if ( r < 75.0f )
+            {
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfg8sno3", 0 ), 1 );
+            }
+            else
+            {
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfg8sno4", 0 ), 1 );
+            }
+        }
+        else
+        {
+            if ( r < 25.0f )
+            {
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfh8sno1", 0 ), 1 );
+            }
+            else if ( r < 50.0f )
+            {
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfh8sno2", 0 ), 1 );
+            }
+            else if ( r < 75.0f )
+            {
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfh8sno3", 0 ), 1 );
+            }
+            else
+            {
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfh8sno4", 0 ), 1 );
+            }
+        }
+        calcPos( pos, direc, range, speed );
+        rd = fieldrand( 800 );
+        // the original's misplaced parenthesis: the comparison is GetHeight's y
+        if ( worldman->GetHeight( pos[0], pos[1] != -500.0f ) )
+        {
+            pos[2] = rd + worldman->GetHeight( pos[0], pos[1] );
+        }
+        else
+        {
+            pos[2] = rd;
+        }
+        if ( type == 1 )
+        {
+            rd = fieldrand( 40 );
+            direc[2] = -( rd + 10 );
+        }
+    }
+    else
+    {
+        if ( type == 3 )
+        {
+            eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_o_spark_s0_", 0 ), 1 );
+        }
+        else
+        {
+            eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfa8fir1", 0 ), 1 );
+        }
+        eff->scaleX = 0.5f;
+        eff->scaleY = 0.5f;
+        calcPos2( pos, direc, range, speed );
+    }
+    eff->SetFogSw( 0 );
 }
-#endif
 
 /*
 ================
@@ -216,15 +363,101 @@ SNOW::~SNOW()
 SNOW::Move
 ================
 */
-#ifdef NON_MATCHING // 00503e80 Move__4SNOWFv
 void SNOW::Move()
 {
-    float lp[4];                             // sp+48
-    float r;                                 // $f2
-    int rd;                                  // v0
-    // TODO
+    float lp[4];
+    float r;
+    int rd;
+
+    sceVu0AddVector( pos, pos, direc );
+    pos[3] = 1.0f;
+    if ( type != 3 )
+    {
+        ccTransPosW2P( lp, pos );
+    }
+    if ( type != 3 )
+    {
+        if ( lp[0] > 1300.0f )
+        {
+            lp[0] -= 2600.0f;
+            ccTransPosP2W( pos, lp );
+        }
+        if ( lp[0] < -1300.0f )
+        {
+            lp[0] += 2600.0f;
+            ccTransPosP2W( pos, lp );
+        }
+        if ( lp[1] > 1300.0f )
+        {
+            lp[1] -= 2600.0f;
+            ccTransPosP2W( pos, lp );
+        }
+        if ( lp[1] < -1300.0f )
+        {
+            lp[1] += 2600.0f;
+            ccTransPosP2W( pos, lp );
+        }
+    }
+    if ( type != 3 )
+    {
+        ccTransPosP2W( eff->pos, lp );
+    }
+    else
+    {
+        sceVu0CopyVector( eff->pos, pos );
+    }
+    if ( type == 0 || type == 1 )
+    {
+        if ( pos[2] < 0.0f )
+        {
+            calcPos( pos, direc, range, speed );
+            if ( type == 1 )
+            {
+                rd = fieldrand( 40 );
+                direc[2] = -( rd + 10 );
+            }
+        }
+    }
+    else
+    {
+        life--;
+        cnt--;
+        if ( cnt == 0 )
+        {
+            cnt = fieldrand( 10 ) + 3;
+            r = fieldrand( (int)range );
+            r = ( r - range / 2.0f ) / 10.0f;
+            direc[0] = r;
+            r = fieldrand( (int)range );
+            r = ( r - range / 2.0f ) / 10.0f;
+            direc[1] = r;
+        }
+        if ( life == 0 )
+        {
+            if ( type == 3 )
+            {
+                calcPos3( basePos, pos, direc, range, speed );
+            }
+            else
+            {
+                calcPos2( pos, direc, range, speed );
+            }
+            if ( type != 3 )
+            {
+                ccTransPosW2P( lp, pos );
+            }
+            if ( type != 3 )
+            {
+                ccTransPosP2W( eff->pos, lp );
+            }
+            else
+            {
+                sceVu0CopyVector( eff->pos, pos );
+            }
+            life = fieldrand( 60 ) + 20;
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -268,6 +501,18 @@ CLOUD::~CLOUD()
     delete eff;
 }
 
+#ifdef NON_MATCHING
+// degrees to radians through a 16-bit angle, as anmctrl.cpp's (invented name: retail inlines it; its
+// short leaves no debug-info entry)
+static inline float DegToRad( float deg )
+{
+    volatile short t;
+
+    t = (short)( deg * ( 32768.0f / 180.0f ) );
+    return t * ( PI / 32768.0f );
+}
+#endif
+
 /*
 ================
 CLOUD::SetPos
@@ -276,9 +521,77 @@ CLOUD::SetPos
 #ifdef NON_MATCHING // 00504400 SetPos__5CLOUDFv
 void CLOUD::SetPos()
 {
-    float ppos[4];                           // sp+48
-    int p;                                   // s1
-    // TODO
+    float ppos[4];
+    int p;
+
+    eff->scaleX = 2.0f;
+    eff->scaleY = 2.0f;
+    switch ( type )
+    {
+    case 0:
+        sceVu0CopyVector( ppos, plw.pw->pos );
+        eff->transparency = 0.8f;
+        p = fieldrand( 5000 );
+        pos[0] = ( p - 2500 ) + ppos[0];
+        p = fieldrand( 5000 );
+        pos[1] = ( p - 2500 ) + ppos[1];
+        p = fieldrand( 400 );
+        pos[2] = ( p - 200 ) + ppos[2];
+        speed = fieldrand( 15 ) + 5;
+        rot = (int)fieldrand( 360 );
+        break;
+    case 1:
+        p = fieldrand( 25000 );
+        pos[0] = p - 12500;
+        p = fieldrand( 25000 );
+        pos[1] = p - 12500;
+        p = fieldrand( 300 );
+        pos[2] = -800 - p;
+        speed = fieldrand( 100 );
+        speed += 100;
+        rot = (int)fieldrand( 360 );
+        break;
+    case 2:
+        eff->scaleX = 0.5f;
+        eff->scaleY = 0.5f;
+        p = fieldrand( 15000 );
+        pos[0] = p - 7500;
+        p = fieldrand( 15000 );
+        pos[1] = p - 7500;
+        pos[2] = 0.0f;
+        speed = fieldrand( 20 );
+        speed += 60;
+        rot = (int)fieldrand( 360 );
+        break;
+    case 3:
+        sceVu0CopyVector( ppos, plw.pw->pos );
+        eff->transparency = 0.8f;
+        p = fieldrand( 1000 );
+        if ( fieldrand( 100 ) > 50 )
+        {
+            pos[0] = ppos[0] + ( p + 500 );
+        }
+        else
+        {
+            pos[0] = ppos[0] - ( p + 500 );
+        }
+        p = fieldrand( 1000 );
+        if ( fieldrand( 100 ) > 50 )
+        {
+            pos[1] = ppos[1] + ( p + 500 );
+        }
+        else
+        {
+            pos[1] = ppos[1] - ( p + 500 );
+        }
+        p = fieldrand( 400 );
+        pos[2] = ( p - 200 ) + ppos[2];
+        speed = fieldrand( 15 ) + 20;
+        rot = (int)fieldrand( 360 );
+        break;
+    }
+    eff->rotate = DegToRad( rot );
+    patNum = fieldrand( eff->patNum );
 }
 #endif
 
@@ -317,15 +630,6 @@ CLOUD::Move
 ================
 */
 #ifdef NON_MATCHING // 00504a10 Move__5CLOUDFv MATCH-PENDING: byte-exact only with DegToRad's short volatile (R17): retail sends the converted angle through a stack slot (sh/lh 62(sp)); the same short round trip as calc.cpp RAD2DEG/DEG2RAD and anmctrl ccAnmCtrlRot_SetCtrl
-// degrees to radians through a 16-bit angle, as anmctrl.cpp's (invented name: retail inlines it; its
-// short leaves no debug-info entry)
-static inline float DegToRad( float deg )
-{
-    volatile short t;
-
-    t = (short)( deg * ( 32768.0f / 180.0f ) );
-    return t * ( PI / 32768.0f );
-}
 
 void CLOUD::Move()
 {
