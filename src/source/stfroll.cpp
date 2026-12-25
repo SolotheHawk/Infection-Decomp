@@ -284,14 +284,29 @@ void ccThStaffRollCtrl::ChangeStatus( int s )
     m_proccess = 0;
 }
 
+// invented name: sets the frame of a layer's view (retail loads the frame last to first, the layer last)
+static inline void setLayerFrame( ccLayer *layer, float x, float y, float w, float h, float cx, float cy, float ax, float ay )
+{
+    layer->view->SetFrame( x, y, w, h, cx, cy, ax, ay );
+}
+
+// invented name: gives a full-screen mask its texture
+static inline void setMaskTex( ccMask *mask, char *ccs, char *chunk )
+{
+    mask->SetTex( ccs, chunk, 1 );
+}
+
 /*
 ================
 ccThStaffRollCtrl::ChangePage
 ================
 */
-#ifdef NON_MATCHING // 00412b70 ChangePage__17ccThStaffRollCtrlFi OPEN: 12 of 104 words, register/schedule: retail loads the call arguments last to first and the object last (SetFrame's floats, then m_layer->view; SetTex's bgName and ccs name, then m_maskBG), this build loads the object first
 void ccThStaffRollCtrl::ChangePage( int n )
 {
+    char *bgName;
+    ccSRDataGrp *grp;
+    int pn;
+
     m_scale = 0;
     m_rot = 0;
     m_abgr = 0xc0808080;
@@ -309,19 +324,22 @@ void ccThStaffRollCtrl::ChangePage( int n )
         m_ax = 5.0f;
         m_ay = 5.0f;
     }
-    m_layer->view->SetFrame( 0, 0, m_w, m_h, m_cx, m_cy, m_ax, m_ay );
+    setLayerFrame( m_layer, 0, 0, m_w, m_h, m_cx, m_cy, m_ax, m_ay );
     m_layer->view->SetLayerCenter( m_cx, m_cy );
     m_transparency = 0;
-    if ( m_pageNum <= n )
+    pn = m_pageNum;
+    if ( pn <= n )
     {
         m_exit = 1;
     }
     else
     {
-        m_maskBG->SetTex( SR_CCS_NAME, g_srDataGrp[n].bgName, 1 );
+        bgName = g_srDataGrp[n].bgName;
+        setMaskTex( m_maskBG, SR_CCS_NAME, bgName );
         m_bgTransparency = 0;
         m_pageIndex = n;
-        if ( g_srDataGrp[n].data )
+        grp = &g_srDataGrp[n];
+        if ( grp->data )
         {
             ChangeStatus( 0 );
             BuildPage( n );
@@ -332,7 +350,6 @@ void ccThStaffRollCtrl::ChangePage( int n )
         }
     }
 }
-#endif
 
 /*
 ================
