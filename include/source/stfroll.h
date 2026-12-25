@@ -39,6 +39,8 @@ public:
     void StopChar( int n );
     void Build();
     ~ccThStaffRollLine();
+    // invented name: the layer the line and its kanji draw on, the system layer for none (stfroll.cpp)
+    void SetLayer( ccLayer *layer );
     ccThStaffRollLine();
     void DrawBackShadow( ccMask * );
     void ClearLink();
@@ -98,8 +100,6 @@ public:
     void ChangePage( int n );
     // invented name: retail loads the page count before the page index it is compared with (Main, _BGOnly)
     int GetPageNum() { return m_pageNum; }
-    // invented name: the layer its lines draw on (stfroll.cpp)
-    ccLayer *GetLayer();
 
     ccThStaffRollLine m_lineTbl[19];             // 0x00
     ccKanji *m_kDataTbl;                         // 0x134c

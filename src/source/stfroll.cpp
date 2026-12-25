@@ -144,14 +144,19 @@ void ccThStaffRoll( void *data )
     }
 }
 
-// invented name: the layer its lines draw on, the system layer when there is none
-inline ccLayer *ccThStaffRollCtrl::GetLayer()
+/*
+================
+ccThStaffRollLine::SetLayer
+================
+*/
+inline void ccThStaffRollLine::SetLayer( ccLayer *layer )
 {
-    if ( m_layer == 0 )
+    if ( layer == 0 )
     {
-        return &sysLayer;
+        layer = &sysLayer;
     }
-    return m_layer;
+    m_kanji->SetLayer( layer );
+    m_setLayer = layer;
 }
 
 /*
@@ -159,7 +164,6 @@ inline ccLayer *ccThStaffRollCtrl::GetLayer()
 ccThStaffRollCtrl::ccThStaffRollCtrl
 ================
 */
-#ifdef NON_MATCHING // 004126d0 __ct__17ccThStaffRollCtrlFv OPEN: 3 of 188 words, register/schedule: retail stores the lines' layer into the kanji before the line's m_setLayer; lines: same statements
 ccThStaffRollCtrl::ccThStaffRollCtrl()
 {
     ccSRDataGrp *grp;
@@ -174,7 +178,7 @@ ccThStaffRollCtrl::ccThStaffRollCtrl()
     m_layer->SetViewFrame( 0, 0, 512.0f, 384.0f );
     for ( i = 0; i < 19; i++ )
     {
-        lineTbl->m_kanji->SetLayer( lineTbl->m_setLayer = GetLayer() );
+        lineTbl->SetLayer( m_layer );
         lineTbl->m_setCtrl = this;
         lineTbl->m_lineIndex = i;
         x = -262;
@@ -213,7 +217,6 @@ ccThStaffRollCtrl::ccThStaffRollCtrl()
     }
     m_stopTimeRate = SR_RND_FADEIN_TIME / 44;
 }
-#endif
 
 /*
 ================
@@ -692,18 +695,11 @@ void ccThStaffRollCtrl::_BGOnly()
     m_bgTransparency = t;
 }
 
-// stand-in: only the load order in the constructor argues for it
-static inline ccLayer *GetSysLayer()
-{
-    return &sysLayer;
-}
-
 /*
 ================
 ccThStaffRollLine::ccThStaffRollLine
 ================
 */
-#ifdef NON_MATCHING // 00413860 __ct__17ccThStaffRollLineFv MATCH-PENDING: R17, exact only with GetSysLayer, a pass-through nothing but the load order argues for; with &sysLayer passed directly retail loads the address before it reads m_kanji again (3 of 44 words)
 ccThStaffRollLine::ccThStaffRollLine()
 {
     m_x = 0;
@@ -711,14 +707,12 @@ ccThStaffRollLine::ccThStaffRollLine()
     m_linkRoot = 0;
     m_kanji = new ccKanji;
     m_kanji->SetKt( 3 );
-    m_kanji->SetLayer( GetSysLayer() );
-    m_setLayer = GetSysLayer();
+    SetLayer( 0 );
     Init();
     m_setCtrl = 0;
     m_lineIndex = 0;
     m_backShadowAlpha = 0;
 }
-#endif
 
 /*
 ================
