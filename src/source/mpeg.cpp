@@ -853,16 +853,30 @@ int strFileRead( StrFile *file, void *buff, int size )
     return count;
 }
 
+// invented name: writes one tag of the source chain
+static inline void setTag( QWORD *q, void *addr, unsigned int id, int qwc )
+{
+    q->l[0] = (unsigned long)(unsigned int)addr << 32 | (unsigned long)id << 28 | qwc;
+}
+
+// invented name: the ring block a DMA address lies in (the address past the tags' last one is block 0)
+static inline int dmaIndex( ViBuf *f, unsigned int madr )
+{
+    if ( madr == ( (unsigned int)f->tag + ( f->n + 1 ) * 16 & 0x0fffffff ) )
+    {
+        return 0;
+    }
+    return ( madr - (unsigned int)f->data ) >> 11;
+}
+
 /*
 ================
 viBufReset
 ================
 */
-#ifdef NON_MATCHING // 0040b840 viBufReset__FP5ViBuf OPEN: 20 of 106 words, register/schedule: the tag stores compute the address after the value in retail
 int viBufReset( ViBuf *f )
 {
-    int i;                                   // v0
-
+    int i;
     f->dmaStart = 0;
     f->dmaN = 0;
     f->readBytes = 0;
@@ -878,9 +892,9 @@ int viBufReset( ViBuf *f )
     }
     for ( i = 0; i < f->n; i++ )
     {
-        ( (QWORD *)f->tag )[i].l[0] = ( (unsigned long)( ( (unsigned int)f->data + i * 2048 ) & 0x0fffffff ) << 32 ) | 0x30000080;
+        setTag( (QWORD *)( f->tag + i ), (void *)( ( (unsigned int)f->data + i * 2048 ) & 0x0fffffff ), 3, 128 );
     }
-    ( (QWORD *)f->tag )[i].l[0] = ( (unsigned long)( (unsigned int)f->tag & 0x0fffffff ) << 32 ) | 0x20000000;
+    setTag( &( (QWORD *)f->tag )[i], (void *)( (unsigned int)f->tag & 0x0fffffff ), 2, 0 );
     *D4_QWC = 0;
     *D4_MADR = (unsigned int)f->data & 0x0fffffff;
     *D4_TADR = (unsigned int)f->tag & 0x0fffffff;
@@ -891,26 +905,23 @@ int viBufReset( ViBuf *f )
     EIntr();
     return 1;
 }
-#endif
 
 /*
 ================
 viBufBeginPut
 ================
 */
-#ifdef NON_MATCHING // 0040b9f0 viBufBeginPut__FP5ViBufPPUcPiPPUcPi OPEN: 14 of 67 words, register/schedule: retail computes (dmaStart + dmaN) << 11 first, before the free-block count
 void viBufBeginPut( ViBuf *f, unsigned char * *ptr0, int *len0, unsigned char * *ptr1, int *len1 )
 {
-    int es;                                  // v1
-    int fn;                                  // v0
-    int fs;                                  // v0
-    int en;                                  // a0
-
+    int es;
+    int fn;
+    int fs;
+    int en;
     WaitSema( f->sema );
-    fn = f->dmaStart + f->dmaN;
+    fn = ( f->dmaStart + f->dmaN ) << 11;
     fs = ( f->n - 2 - f->dmaN ) << 11;
+    es = ( fn + f->readBytes ) % f->buffSize;
     en = fs - f->readBytes;
-    es = ( ( fn << 11 ) + f->readBytes ) % f->buffSize;
     if ( f->buffSize - es >= en )
     {
         *ptr0 = (unsigned char *)f->data + es;
@@ -927,14 +938,13 @@ void viBufBeginPut( ViBuf *f, unsigned char * *ptr0, int *len0, unsigned char * 
     }
     SignalSema( f->sema );
 }
-#endif
 
 /*
 ================
 viBufAddDMA
 ================
 */
-#ifdef NON_MATCHING // 0040bb00 viBufAddDMA__FP5ViBuf OPEN: 35 of 200 words, register/schedule: the tag stores compute the address after the value in retail; i and the loop temporaries land in a3/a2 instead of a2/a3
+#ifdef NON_MATCHING // 0040bb00 viBufAddDMA__FP5ViBuf OPEN: 3 of 200 words, register/schedule: the result of the inlined dmaIndex is in v0, retail has v1
 int viBufAddDMA( ViBuf *f )
 {
     int read_n;                              // v0
@@ -958,15 +968,7 @@ int viBufAddDMA( ViBuf *f )
     DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
     EIntr();
     d4chcr = *D4_CHCR;
-    read_start = *D4_MADR;
-    if ( read_start == (int)( (unsigned int)f->tag + ( f->n + 1 ) * 16 & 0x0fffffff ) )
-    {
-        read_start = 0;
-    }
-    else
-    {
-        read_start = ( (unsigned int)read_start - (unsigned int)f->data ) >> 11;
-    }
+    read_start = dmaIndex( f, *D4_MADR );
     consume = ( read_start + f->n - f->dmaStart ) % f->n;
     f->dmaStart = ( f->dmaStart + consume ) % f->n;
     f->dmaN -= consume;
@@ -976,13 +978,13 @@ int viBufAddDMA( ViBuf *f )
     if ( read_n > 0 )
     {
         last = ( f->n + ( f->dmaStart + f->dmaN - 1 ) ) % f->n;
-        ( (QWORD *)f->tag )[last].l[0] = (unsigned long)( (unsigned int)f->data + last * 2048 ) << 32 | 0x30000080;
+        setTag( (QWORD *)( f->tag + last ), (void *)( (unsigned int)f->data + last * 2048 ), 3, 128 );
         isNewData = 1;
     }
     for ( i = 0; i < read_n; i++ )
     {
         id = i == read_n - 1 ? 0 : 3;
-        ( (QWORD *)f->tag )[index].l[0] = (unsigned long)( (unsigned int)f->data + index * 2048 ) << 32 | (unsigned long)id << 28 | 0x80;
+        setTag( (QWORD *)( f->tag + index ), (void *)( (unsigned int)f->data + index * 2048 ), id, 128 );
         index = ( index + 1 ) % f->n;
     }
     f->dmaN += read_n;
