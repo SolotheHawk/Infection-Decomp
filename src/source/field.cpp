@@ -357,32 +357,31 @@ void FIELD::GetColor( float *n, int x, int y )
 FIELD::CalcQuadVertexNormal
 ================
 */
-#ifdef NON_MATCHING // 005aea20 CalcQuadVertexNormal__5FIELDFv OPEN: 198 of 202 words, inline/call set: body approximated (neighbour wrap and the average are not recovered from the disassembly)
 void FIELD::CalcQuadVertexNormal()
 {
-    float tmp[4];
-    float n[4];
-    int j;
     int i;
-    for ( i = 0; i < 80; i++ )
+    int j;
+    float n[4];
+    float tmp[4];
+
+    for ( j = 0; j < 80; j++ )
     {
-        for ( j = 0; j < 80; j++ )
+        for ( i = 0; i < 80; i++ )
         {
-            sceVu0AddVector( n, quad[j][i].face[0], quad[j][i].face[1] );
-            sceVu0CopyVector( tmp, quad[( j + 79 ) % 80][( i + 79 ) % 80].face[0] );
+            sceVu0AddVector( n, quad[i][j].face[0], quad[i][j].face[1] );
+            sceVu0CopyVector( tmp, GetQuad( i - 1, j - 1 )->face[0] );
             sceVu0AddVector( n, n, tmp );
-            sceVu0CopyVector( tmp, quad[( j + 79 ) % 80][( i + 79 ) % 80].face[1] );
+            sceVu0CopyVector( tmp, GetQuad( i - 1, j - 1 )->face[1] );
             sceVu0AddVector( n, n, tmp );
-            sceVu0CopyVector( tmp, quad[( j + 79 ) % 80][i].face[1] );
+            sceVu0CopyVector( tmp, GetQuad( i - 1, j )->face[1] );
             sceVu0AddVector( n, n, tmp );
-            sceVu0CopyVector( tmp, quad[( j + 1 ) % 80][( i + 79 ) % 80].face[0] );
+            sceVu0CopyVector( tmp, GetQuad( i + 1, j - 1 )->face[0] );
             sceVu0AddVector( n, n, tmp );
-            sceVu0ScaleVector( n, n, 1.0f / 6.0f );
-            sceVu0Normalize( vn[j][i], n );
+            sceVu0DivVector( n, n, 6.0f );
+            sceVu0Normalize( vn[i][j], n );
         }
     }
 }
-#endif
 
 /*
 ================

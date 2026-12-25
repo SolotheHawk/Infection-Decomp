@@ -36,6 +36,28 @@ public:
     void GetColor( float *n, int x, int y );
     void Hide( int x, int y, int w, int h );
     void CalcVertexColor( float *ambient, ccDistantLight *light );
+    // invented name: the quad at a wrapping grid position (CalcQuadVertexNormal expands the same wrap for each
+    // of its four neighbours)
+    tagQUAD *GetQuad( int x, int y )
+    {
+        if ( x >= 80 )
+        {
+            x -= 80;
+        }
+        if ( x < 0 )
+        {
+            x += 80;
+        }
+        if ( y >= 80 )
+        {
+            y -= 80;
+        }
+        if ( y < 0 )
+        {
+            y += 80;
+        }
+        return &quad[x][y];
+    }
 
     tagQUAD quad[80][80];                        // 0x00
     float vn[80][80][4];                         // 0x96000
