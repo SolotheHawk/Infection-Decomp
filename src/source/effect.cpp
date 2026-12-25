@@ -122,6 +122,13 @@ static inline float *CharPosPtr( ccChar *c )
     return c->pos;
 }
 
+// invented name: copies where a character stands (retail forms the destination before it reaches the
+// character, as a helper's arguments are)
+static inline void CopyCharPos( float *d, ccChar *c )
+{
+    sceVu0CopyVector( d, c->pos );
+}
+
 // invented name: the crush effects' shared tail, a generator of the given table entry started at p (retail inlines it in effCrush*, effOpenTrapBox)
 static inline void effCrushDust( float *p, int idx )
 {
@@ -3530,7 +3537,7 @@ ccEffect *effHitRing( float *pos, float *rot )
 effHitPhoton
 ================
 */
-#ifdef NON_MATCHING // 001cc550 effHitPhoton__FPfPf OPEN: 10 of 52 words, register/schedule: register names differ
+#ifdef NON_MATCHING // 001cc550 effHitPhoton__FPfPf OPEN: 10 of 52 words, register/schedule: pos, rot and eff sit in other saved registers; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`
 ccEffect *effHitPhoton( float *pos, float *rot )
 {
     ccEffect *eff;                           // v0
@@ -3605,7 +3612,7 @@ ccEffect *effAttributeGuard( ccChar *target, ccChar *attacker )
     if ( eff )
     {
         eff->targetPtr = target;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         sceVu0CopyVector( pos, target->pos );
         pos[2] = pos[2] + 0.5f * target->base->height;
         ccVu0ZeroVector( rot );
@@ -3660,7 +3667,7 @@ ccEffect *effAttributeCritical( ccChar *target )
     if ( eff )
     {
         eff->targetPtr = target;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         ccVu0ZeroVector( pos );
         pos[2] = 0.5f * target->base->height;
         sceVu0CopyVector( eff->offset, pos );
@@ -3920,7 +3927,7 @@ ccEffect *effAfterDrain( ccChar *target, int size )
     {
         sceVu0CopyVector( eff->pos, target->pos );
         eff->targetPtr = target;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
     }
     return eff;
 }
@@ -4130,7 +4137,7 @@ ccEffect *effLevelUp( ccChar *t )
     if ( eff )
     {
         eff->targetPtr = t;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         eff->lifeTime = 80;
         eff->velocity = 10.0f;
         eff->temp[0].i = 0;
@@ -4162,7 +4169,7 @@ ccEffect *effTransferRing( ccChar *t, float offZ )
         p[2] = DEG2RAD( rand() & 0x3f00 );
         sceVu0CopyVector( eff->rot, p );
         eff->targetPtr = t;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
     }
     return eff;
 }
@@ -4181,7 +4188,7 @@ ccEffect *effTransfer( ccChar *t )
     if ( eff )
     {
         eff->targetPtr = t;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         eff->lifeTime = 12;
         eff->temp[0].f = 20.0f + t->base->height;
         sceVu0CopyVector( p, t->pos );
@@ -4204,7 +4211,7 @@ ccEffect *effWarpTransfer( ccChar *t )
     if ( eff )
     {
         eff->targetPtr = t;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         eff->lifeTime = 2;
         eff->temp[0].f = 20.0f + t->base->height;
         sceVu0CopyVector( p, t->pos );
@@ -4433,7 +4440,7 @@ ccEffect *effResurrect( ccChar *tp )
     {
         eff->lifeTime = 120;
         eff->targetPtr = tp;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         eff->temp[0].f = 0.5f * tp->base->height;
         gp = new ccParticleGenerator( &particleGeneratorTbl[61], 0, 0, 0, 0 );
         ccVu0ZeroVector( pos );
@@ -4461,7 +4468,7 @@ ccEffect *effCure( ccChar *tp )
     {
         eff->lifeTime = 120;
         eff->targetPtr = tp;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         eff->temp[0].f = 0.5f * tp->base->height;
         gp = new ccParticleGenerator( &particleGeneratorTbl[107], 0, 0, 0, 0 );
         ccVu0ZeroVector( pos );
@@ -4489,7 +4496,7 @@ ccEffect *effSanity( ccChar *tp )
     {
         eff->lifeTime = 120;
         eff->targetPtr = tp;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         eff->temp[0].f = 0.5f * tp->base->height;
         gp = new ccParticleGenerator( &particleGeneratorTbl[108], 0, 0, 0, 0 );
         ccVu0ZeroVector( pos );
@@ -4553,7 +4560,7 @@ ccEffect *effProtect( ccChar *target, int sw, int size )
     {
         sceVu0CopyVector( eff->pos, target->pos );
         eff->targetPtr = target;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         eff->posPtr = &target->pos;
         if ( sw )
         {
@@ -4568,7 +4575,7 @@ ccEffect *effProtect( ccChar *target, int sw, int size )
 effVirusCrystal
 ================
 */
-#ifdef NON_MATCHING // 001cf420 effVirusCrystal__FPf OPEN: 9 of 71 words, register/schedule: pos and eff land in s1 and s0 (retail s0 and s1)
+#ifdef NON_MATCHING // 001cf420 effVirusCrystal__FPf OPEN: 9 of 71 words, register/schedule: pos and eff swap s0 and s1; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`
 ccEffect *effVirusCrystal( float *pos )
 {
     ccEffect *eff;
@@ -5044,7 +5051,7 @@ int effStatueOfGod( float *p, int *sw )
 effEvolvePG
 ================
 */
-#ifdef NON_MATCHING // 001d0f00 effEvolvePG__FP6ccChar OPEN: 9 of 49 words, register/schedule: tp and eff land in s1, s0 (retail s0, s1)
+#ifdef NON_MATCHING // 001d0f00 effEvolvePG__FP6ccChar OPEN: 9 of 49 words, register/schedule: tp and eff swap s0 and s1; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`
 ccEffect *effEvolvePG( ccChar *tp )
 {
     ccEffect *eff;
@@ -5054,7 +5061,7 @@ ccEffect *effEvolvePG( ccChar *tp )
     {
         eff->lifeTime = 120;
         eff->targetPtr = tp;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
     }
     return eff;
 }
@@ -6096,7 +6103,7 @@ ccEffect *effSkillStart( ccChar *tp, ccSkillParam *skp, int item, int sw )
         eff->flags = ccSkillCheckType( skp );
         sceVu0CopyVector( eff->offset, pos );
         eff->targetPtr = tp;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
     }
     if ( item == 0 )
     {
@@ -6189,7 +6196,7 @@ ccEffect *effSkillStartEffect( ccChar *tp, int atr, int sw )
         eff->flags = 1;
         sceVu0CopyVector( eff->offset, pos );
         eff->targetPtr = tp;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
     }
     effSkillExecForceRing2( tp, atr, sw );
     effSkillExecForceRing( tp, atr, sw );
@@ -6906,7 +6913,7 @@ ccEffect *effSkillChargeObject( ccChar *tp, int atr, int lvl )
     {
         eff->lifeTime = 200;
         eff->targetPtr = tp;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         eff->param = atr;
         eff->level = lvl;
         eff->temp[0].i = 0;
@@ -7004,7 +7011,7 @@ void effSkillChargeObj( ccChar *tp, float r, int atr, int *sw, int wait )
         eff->velocity = v;
         eff->speed[2] = effIV;
         eff->targetPtr = tp;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         sceVu0ScaleVector( eff->scale, oneVector, sc );
         eff->temp[0].i = (int)sw;
         eff->temp[1].i = wait;
@@ -7276,7 +7283,7 @@ ccEffect *effAbilityUp( ccChar *tp, int ab )
     if ( eff )
     {
         eff->targetPtr = tp;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         eff->param = ab;
         gp = new ccParticleGenerator( &particleGeneratorTbl[212], 0, 0, 0, 0 );
         gp->SyncPos( CharPosPtr( tp ) );
@@ -7295,7 +7302,7 @@ ccEffect *effAbilityUp( ccChar *tp, int ab )
     {
         eff->lifeTime = -1;
         eff->targetPtr = tp;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         eff->param = ab;
     }
     return eff;
@@ -7328,7 +7335,7 @@ ccEffect *effAbilityDown( ccChar *tp, int ab )
     {
         eff->lifeTime = -1;
         eff->targetPtr = tp;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         eff->param = ab;
     }
     return eff;
@@ -7398,7 +7405,7 @@ ccEffect *effDrainCtrl( ccChar *ap, ccChar *bp, int type, int time, int num )
         eff->lifeTime = (int)(float)time;
         eff->flags = num;
         eff->targetPtr = ap;
-        sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+        CopyCharPos( eff->posT, eff->targetPtr );
         eff->temp[0].i = (int)bp;
         eff->temp[1].f = (float)num / (float)time;
     }
@@ -7469,7 +7476,7 @@ ccEffect *effDrain( ccChar *ap, ccChar *bp, int type, int num )
         {
             eff->lifeTime = 240;
             eff->targetPtr = ap;
-            sceVu0CopyVector( eff->posT, eff->targetPtr->pos );
+            CopyCharPos( eff->posT, eff->targetPtr );
             sceVu0CopyVector( av, ap->pos );
             av[2] += 0.5f * ap->base->height;
             sceVu0CopyVector( bv, bp->pos );
@@ -7556,7 +7563,7 @@ void effSkillBreakSE( float *pos, int attr )
 effSBLockon
 ================
 */
-#ifdef NON_MATCHING // 001d8190 effSBLockon__FPf OPEN: 8 of 47 words, register/schedule: p lands in s1 and eff in s0 where retail has s0 and s1 (effSBLockonMark and effSBStackNum, the same shape plus a SetRenderState call, match)
+#ifdef NON_MATCHING // 001d8190 effSBLockon__FPf OPEN: 8 of 47 words, register/schedule: p and eff swap s0 and s1; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`
 ccEffect *effSBLockon( float *p )
 {
     ccEffect *eff;
