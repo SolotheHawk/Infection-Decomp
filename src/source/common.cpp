@@ -3685,12 +3685,59 @@ int ccCheckConditionSkillSuccess( ccChar *t, int s )
     return ret;
 }
 
+// invented name: adds two tolerance deltas, clamped to 0-999 (retail negates
+// both before the first add and passes them as shorts)
+static inline void ccAddToleranceValue( ccTolerance *t, short body, short spirit )
+{
+    t->spirit += spirit;
+    if ( t->spirit > 999 )
+    {
+        t->spirit = 999;
+    }
+    else if ( t->spirit < 0 )
+    {
+        t->spirit = 0;
+    }
+    t->body += body;
+    if ( t->body > 999 )
+    {
+        t->body = 999;
+    }
+    else if ( t->body < 0 )
+    {
+        t->body = 0;
+    }
+}
+
+// invented name: adds lv steps of a level's tolerance gains, clamped to 0-999
+// (retail files the whole of it under the caller's one line)
+static inline void ccAddToleranceRate( ccTolerance *t, ccTolerance *d, int lv )
+{
+    t->spirit += d->spirit * lv;
+    if ( t->spirit > 999 )
+    {
+        t->spirit = 999;
+    }
+    else if ( t->spirit < 0 )
+    {
+        t->spirit = 0;
+    }
+    t->body += d->body * lv;
+    if ( t->body > 999 )
+    {
+        t->body = 999;
+    }
+    else if ( t->body < 0 )
+    {
+        t->body = 0;
+    }
+}
+
 /*
 ================
 ccSetLevelParam
 ================
 */
-#ifdef NON_MATCHING // 00571a00 ccSetLevelParam__FP10ccSpcParami OPEN: 85 of 231 words, size/frame: the level-down tolerance subtraction is open-coded here; retail negates both deltas before either add, and the 4-word size difference shifts every later word
 void ccSetLevelParam( ccSpcParam *p, int lvs )
 {
     ccCharParamElement *elm;
@@ -3708,24 +3755,7 @@ void ccSetLevelParam( ccSpcParam *p, int lvs )
     {
         ccMulBattleAbility( &elm->battleAbility, &tbl->battleAbility, lv );
         ccMulAttribute( &elm->attribute, &tbl->attribute, lv );
-        elm->tolerance.spirit += tbl->tolerance.spirit * lv;
-        if ( elm->tolerance.spirit > 999 )
-        {
-            elm->tolerance.spirit = 999;
-        }
-        else if ( elm->tolerance.spirit < 0 )
-        {
-            elm->tolerance.spirit = 0;
-        }
-        elm->tolerance.body += tbl->tolerance.body * lv;
-        if ( elm->tolerance.body > 999 )
-        {
-            elm->tolerance.body = 999;
-        }
-        else if ( elm->tolerance.body < 0 )
-        {
-            elm->tolerance.body = 0;
-        }
+        ccAddToleranceRate( &elm->tolerance, &tbl->tolerance, lv );
         p->maxHP += tbl->maxHP * lv;
         p->maxSP += tbl->maxSP * lv;
     }
@@ -3757,24 +3787,7 @@ void ccSetLevelParam( ccSpcParam *p, int lvs )
             atr.thunder = -tbl->attribute.thunder;
             atr.dark = -tbl->attribute.dark;
             ccAddAttribute( &elm->attribute, &atr, 999, 0 );
-            elm->tolerance.spirit += -tbl->tolerance.spirit;
-            if ( elm->tolerance.spirit > 999 )
-            {
-                elm->tolerance.spirit = 999;
-            }
-            else if ( elm->tolerance.spirit < 0 )
-            {
-                elm->tolerance.spirit = 0;
-            }
-            elm->tolerance.body += -tbl->tolerance.body;
-            if ( elm->tolerance.body > 999 )
-            {
-                elm->tolerance.body = 999;
-            }
-            else if ( elm->tolerance.body < 0 )
-            {
-                elm->tolerance.body = 0;
-            }
+            ccAddToleranceValue( &elm->tolerance, -tbl->tolerance.body, -tbl->tolerance.spirit );
             p->maxHP -= tbl->maxHP;
             p->maxSP -= tbl->maxSP;
         }
@@ -3797,5 +3810,4 @@ void ccSetLevelParam( ccSpcParam *p, int lvs )
     }
     p->base.level = lvs;
 }
-#endif
 
