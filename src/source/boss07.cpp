@@ -803,7 +803,7 @@ void ccBoss07::OnThinkWave()
 {
     float v[4];
     unsigned int frameNow;
-    int aws = 0; // the debug info records it; nothing reads it
+    int aws;
 
     switch ( actProccess )
     {
@@ -832,7 +832,7 @@ void ccBoss07::OnThinkWave()
             {
                 bossCam->QuakeCam( v );
             }
-            anmw->AnimateForward();
+            aws = anmw->AnimateForward();
             anmw->SetMatrix_PosRotZYX( pos, dirc );
             worldman->SetActiveLayer( 3 );
             anmw->Draw();
