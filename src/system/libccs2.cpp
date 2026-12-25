@@ -2460,56 +2460,53 @@ void ccStream::DecodeF_Pcm()
     }
 }
 
-// invented names: the next value of a frame's record, which the stream leaves out when the record's flag bit
-// is set (the value is then not used); a texture coordinate in 4096ths
-static inline float ccReadAnmValue( ccStream *ccs, unsigned int flag, unsigned int omit )
-{
-    float value;
-
-    if ( !( flag & omit ) )
-    {
-        value = ccs->readBuff->ReadFloat();
-    }
-    return value;
-}
-
-static inline unsigned short ccFixUV( float value )
-{
-    return (int)( 4096.0f * value );
-}
-
 /*
 ================
 ccStream::DecodeF_Material
 ================
 */
-#ifdef NON_MATCHING // 0014e5b0 DecodeF_Material__8ccStreamFv OPEN: 8 of 76 words, register/schedule: retail keeps myID in s1 and flag & 2 in s0, ours the reverse; lines: same statements
 void ccStream::DecodeF_Material()
 {
+    // invented type: the debug info leaves out a local the compiler keeps in registers whole; retail's register order
+    // shows the coordinates were one, as in the material's case of SetAnmCtrlWork (S1)
+    struct S
+    {
+        float uf;
+        float vf;
+        unsigned short u;
+        unsigned short v;
+    };
+
     ccAnmModifyMat *mma;
     ccMaterial *material;
     unsigned int myID;
     unsigned int flag;
     int i;
+    S s[1];
 
     myID = readBuff->ReadU32();
     flag = readBuff->ReadU32();
-    float u = ccReadAnmValue( this, flag, 2 );
-    float v = ccReadAnmValue( this, flag, 2 );
-    unsigned short su = ccFixUV( u );
-    unsigned short sv = ccFixUV( v );
+    if ( !( flag & 2 ) )
+    {
+        s->uf = readBuff->ReadFloat();
+    }
+    if ( !( flag & 2 ) )
+    {
+        s->vf = readBuff->ReadFloat();
+    }
+    s->u = (int)( 4096.0f * s->uf );
+    s->v = (int)( 4096.0f * s->vf );
     mma = (ccAnmModifyMat *)GetAnmSubst( myID );
     if ( mma )
     {
         for ( i = 0; i < mma->substNum; i++ )
         {
             material = mma->substTbl[i];
-            material->u = su - material->chunk->cropU;
-            material->v = sv - material->chunk->cropV;
+            material->u = s->u - material->chunk->cropU;
+            material->v = s->v - material->chunk->cropV;
         }
     }
 }
-#endif
 
 /*
 ================
@@ -4207,7 +4204,7 @@ void ccAnm::NoteProcess()
 ccAnm::_AnimateForward
 ================
 */
-#ifdef NON_MATCHING // 00152270 _AnimateForward__5ccAnmFUi OPEN: 16 of 98 words, register/schedule: retail keeps fnow in s0 and flg in s2 (ours s2 and s0) and stores frameCnt before the fnow test; lines: retail files the frameCnt shift and the test under two lines
+#ifdef NON_MATCHING // 00152270 _AnimateForward__5ccAnmFUi OPEN: 14 of 98 words, register/schedule: retail keeps fnow itself in s0 and flg in s2 (ours s2 and s0, fnow replaced by the loaded value: the debug info says v0), so the second loop has now in s0 (ours s1); another variable for the call result, a switch and every declaration order give the same
 int ccAnm::_AnimateForward( unsigned int addframe )
 {
     ccAnmCtrlWork *now;
@@ -4219,7 +4216,7 @@ int ccAnm::_AnimateForward( unsigned int addframe )
     noteRoot->DelAll();
     noteRoot = 0;
     fnow = frameNow;
-    fdec = addframe + ( ( frameNow << 8 ) + frameCnt );
+    fdec = addframe + ( ( fnow << 8 ) + frameCnt );
     fmax = ( anmChunk->frameMax - 1 ) << 8;
     flg = 0;
     if ( fdec > fmax )
@@ -4237,9 +4234,9 @@ int ccAnm::_AnimateForward( unsigned int addframe )
     }
     stream->readBuff = &reader;
     frameCnt = fdec & 0xff;
-    if ( fnow != ( fdec >>= 8 ) )
+    frameNow = fdec >>= 8;
+    if ( fnow != fdec )
     {
-        frameNow = fdec;
         stream->anm = this;
         stream->anmIndex = anmIndex;
         flg = 0;
