@@ -2147,11 +2147,9 @@ void ccStream::InitScene( ccLayer *layer, ccDrawEnv *drawEnv )
     }
     for ( j = 0; j < l_chunkIndexNum; j++ )
     {
-        if ( l_chunkIndexTbl[ j ].ccstag != 0x0900 )
+        switch ( l_chunkIndexTbl[ j ].ccstag )
         {
-            continue;
-        }
-        {
+        case 0x0900:
             clump = (ccClump *)l_anmIndex[ j ].subst;
             for ( i = 0; i < clump->objNum; i++ )
             {
@@ -2216,6 +2214,7 @@ void ccStream::InitScene( ccLayer *layer, ccDrawEnv *drawEnv )
                 }
                 ccAddDrawObj( layerList, objLayer, drawObj );
             }
+            break;
         }
     }
     drawLayerList = layerList;
