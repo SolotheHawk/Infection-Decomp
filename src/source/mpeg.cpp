@@ -1140,15 +1140,19 @@ static inline int isInRange( int pos, int start, int len, int size )
 viBufModifyPts
 ================
 */
-#ifdef NON_MATCHING // 0040c3b0 viBufModifyPts__FP5ViBufP9TimeStamp OPEN: 12 of 89 words, register/schedule: ts->len, ts->pos and new_ts->pos load into different temporaries
+// invented name: the smaller of two counts
+static inline int ccMinInt( int a, int b )
+{
+    return a < b ? a : b;
+}
+
 int viBufModifyPts( ViBuf *f, TimeStamp *new_ts )
 {
-    TimeStamp *ts;                           // v1
-    int rd;                                  // a2
-    int datasize;                            // a3
-    int loop;                                // t0
-    int len;                                 // v0
-
+    int rd;
+    int datasize;
+    int loop;
+    int len;
+    TimeStamp *ts;
     rd = ( f->n_ts + ( f->wt_ts - f->count_ts ) ) % f->n_ts;
     datasize = f->n << 11;
     loop = 1;
@@ -1161,10 +1165,9 @@ int viBufModifyPts( ViBuf *f, TimeStamp *new_ts )
             {
                 break;
             }
-            if ( ( ts->pos + datasize - new_ts->pos ) % datasize < new_ts->len )
+            if ( isInRange( ts->pos, new_ts->pos, new_ts->len, datasize ) )
             {
-                len = ts->len;
-                len = len < new_ts->pos + new_ts->len - ts->pos ? len : new_ts->pos + new_ts->len - ts->pos;
+                len = ccMinInt( ts->len, new_ts->pos + new_ts->len - ts->pos );
                 ts->pos = ( ts->pos + len ) % datasize;
                 ts->len -= len;
                 if ( ts->len == 0 )
@@ -1188,7 +1191,6 @@ int viBufModifyPts( ViBuf *f, TimeStamp *new_ts )
     }
     return 0;
 }
-#endif
 
 /*
 ================
