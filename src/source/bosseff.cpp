@@ -5878,18 +5878,19 @@ void ccBossEffStarDustFlash::_Concentrate( ccBossEffStarDustFlash::STAR_T *star 
 ccBossEffStarDustFlash::_Birst
 ================
 */
-#ifdef NON_MATCHING // 00471600 _Birst__22ccBossEffStarDustFlashFv OPEN: 26 of 38 words, size: retail loads scFadeDef gp-relative after the float argument setup; compiled loads it later (an uninit set of 3 reduces it to 4 of 37 words, size still differs)
 void ccBossEffStarDustFlash::_Birst()
 {
+    ccEff *eff;
+
     if ( m_actCount++ == 15 )
     {
         ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
         m_actProccess++;
     }
-    m_energy.scaleX = m_energy.scaleY = m_eScale;
-    m_energy.Draw( m_cp, 0 );
+    eff = &m_energy;
+    eff->scaleX = eff->scaleY = m_eScale;
+    eff->Draw( m_cp, 0 );
 }
-#endif
 
 /*
 ================
