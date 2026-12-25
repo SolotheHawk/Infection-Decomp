@@ -9109,7 +9109,8 @@ void ccMenuCtrl::DataDrainMenu()
                             drainItemCnt++;
                             drainItem[i + 1] = ed->item[0];
                         }
-                        if ( ++i >= 16 )
+                        i++;
+                        if ( i >= 16 )
                         {
                             break;
                         }
@@ -9183,7 +9184,9 @@ void ccMenuCtrl::DataDrainMenu()
         break;
     case 10:
     {
-        ml->index = dataDrainErosionTbl[saveData->erosion / 25][rand() % 16];
+        int i = saveData->erosion;
+
+        ml->index = dataDrainErosionTbl[i / 25][rand() % 16];
         ml->page = 0;
 
         int rnd;
@@ -9570,7 +9573,8 @@ void ccMenuCtrl::DataDrainMenu()
             break;
         case 23:
         {
-            exp = plw.pw->GetBaseParam()->exp - 200;
+            exp = plw.pw->GetBaseParam()->exp;
+            exp -= 200;
 
             if ( exp < 0 )
             {
@@ -9591,7 +9595,8 @@ void ccMenuCtrl::DataDrainMenu()
         }
         case 24:
         {
-            exp = plw.pw->GetBaseParam()->exp - 400;
+            exp = plw.pw->GetBaseParam()->exp;
+            exp -= 400;
 
             if ( exp < 0 )
             {
@@ -9612,7 +9617,8 @@ void ccMenuCtrl::DataDrainMenu()
         }
         case 25:
         {
-            exp = plw.pw->GetBaseParam()->exp - 600;
+            exp = plw.pw->GetBaseParam()->exp;
+            exp -= 600;
 
             if ( exp < 0 )
             {
@@ -9633,7 +9639,8 @@ void ccMenuCtrl::DataDrainMenu()
         }
         case 26:
         {
-            exp = plw.pw->GetBaseParam()->exp - 800;
+            exp = plw.pw->GetBaseParam()->exp;
+            exp -= 800;
 
             if ( exp < 0 )
             {
@@ -9654,7 +9661,8 @@ void ccMenuCtrl::DataDrainMenu()
         }
         case 27:
         {
-            exp = plw.pw->GetBaseParam()->exp - 1000;
+            exp = plw.pw->GetBaseParam()->exp;
+            exp -= 1000;
 
             if ( exp < 0 )
             {
@@ -9680,7 +9688,8 @@ void ccMenuCtrl::DataDrainMenu()
 
                 if ( c && !c->condition.dead )
                 {
-                    c->SP = c->HP = 1;
+                    c->HP = 1;
+                    c->SP = 1;
                     effSkillStartEffect( c, 0, 1 );
                 }
             }
@@ -9710,14 +9719,16 @@ void ccMenuCtrl::DataDrainMenu()
             {
                 for ( int i = 0; i < 40; i++ )
                 {
-                    if ( il[i].category >= 0 && il[i].id >= 0
-                         && il[i].category != 15 )
+                    if ( il[i].category >= 0 && il[i].id >= 0 )
                     {
-                        trapNum = ccGetItemCode( &il[i] );
-                        il[i].id = -1;
-                        il[i].category = -1;
-                        il[i].num = 0;
-                        break;
+                        if ( il[i].category != 15 )
+                        {
+                            trapNum = ccGetItemCode( &il[i] );
+                            il[i].id = -1;
+                            il[i].category = -1;
+                            il[i].num = 0;
+                            break;
+                        }
                     }
                 }
             }
