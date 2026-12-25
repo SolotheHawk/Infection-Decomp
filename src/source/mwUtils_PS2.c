@@ -23,7 +23,7 @@ mwBload
 */
 // parked: retail stores argp[0] through the address it passes
 // (addiu a2,sp,80; sb v0,0(a2)), this stores sp-relative first (the same in mpeg.cpp)
-#ifdef NON_MATCHING // 001001c0 mwBload OPEN: 2 words, retail stores argp[0] through the address register it passes to sceDevctl; any pointer cast on the store (*(unsigned char *)argp = 16) reproduces it, a no-op cast on an unsigned char[16] and so a steering cast until a source reason is found
+#ifdef NON_MATCHING // 001001c0 mwBload OPEN: 2 of 64 words, register/schedule: retail stores argp[0] through the address register it passes to sceDevctl; only a pointer cast on the store reproduces it (a steering cast). `lines`: the store is a statement of its own, as written
 int mwBload( char *pFilePath, void *pAddress )
 {
     int rfd;

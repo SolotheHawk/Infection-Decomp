@@ -4646,7 +4646,7 @@ inline void ccModel::SendUseMaterials( ccLayer *layer, _sceDmaTag *tag )
 ccModel::Draw
 ================
 */
-#ifdef NON_MATCHING // 0013eab0 Draw__7ccModelFP16ccDrawModelParam OPEN: 6 of 471 words, register/schedule: in the second expansion of SendUseMaterials retail holds the layer in s2 and the material in s3, the other way round here
+#ifdef NON_MATCHING // 0013eab0 Draw__7ccModelFP16ccDrawModelParam OPEN: 6 of 471 words, register/schedule: l_mmat and nowMat swap s2 and s3 (no declaration order moves it); `lines`: the statement order before the loop is retail's
 void ccModel::Draw( ccDrawModelParam *param )
 {
     int bf;
@@ -4711,10 +4711,10 @@ void ccModel::Draw( ccDrawModelParam *param )
         DrawBoneType( param );
         return;
     }
-    l_mmatNum = mmatNum;
     nmdl = 0;
-    l_mmat = mmat;
     smdl = 0;
+    l_mmatNum = mmatNum;
+    l_mmat = mmat;
     for ( i = 0; i < l_mmatNum; i++, l_mmat++ )
     {
         nowMat = l_mmat->material;

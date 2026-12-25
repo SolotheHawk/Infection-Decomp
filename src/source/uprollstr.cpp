@@ -397,7 +397,7 @@ ccDamUprStr *ccDamUprStr::AddStr( char const *str, int col, int ftype, ccChar *c
 ccConditionIconNum
 ================
 */
-#ifdef NON_MATCHING // 0051bcb0 ccConditionIconNum__FP6ccChar OPEN: 4 of 265 words, register/schedule: in case 6 retail loads speedValue into $f1 and the 1.0f constant into $f0, this build the reverse
+#ifdef NON_MATCHING // 0051bcb0 ccConditionIconNum__FP6ccChar OPEN: 4 of 265 words, register/schedule: in case 6 retail loads speedValue into $f1 and the 1.0f constant into $f0, ours the reverse; `uninit` finds no set, `lines` shows the same statements
 int ccConditionIconNum( ccChar *cmnd )
 {
     int n0;

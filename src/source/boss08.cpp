@@ -865,7 +865,7 @@ void ccBoss08::WaveFuncCB( ccAnm *anm, float *pos )
 ccBoss08::OnThinkWave
 ================
 */
-#ifdef NON_MATCHING // 004a8050 OnThinkWave__8ccBoss08Fv OPEN: 6 of 331 words, register/schedule: retail forms &m_jumpData.sp in v0, not at
+#ifdef NON_MATCHING // 004a8050 OnThinkWave__8ccBoss08Fv OPEN: 6 of 331 words, register/schedule: retail forms &m_jumpData.sp in v0, not at (the copy as a helper of the struct, the struct pointer or the array does not move it); `lines` shows the same statements
 void ccBoss08::OnThinkWave()
 {
     dirc[2] = moveDirc;

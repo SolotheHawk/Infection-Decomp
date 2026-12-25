@@ -937,7 +937,7 @@ void ccMask::SendPacketS()
 ccMask::MakePacketS
 ================
 */
-#ifdef NON_MATCHING // 0015c690 MakePacketS__6ccMaskFii OPEN: 5 of 156 words, register/schedule: the second sprite's pointer takes v0 in retail while the TEX0 copies go through v1
+#ifdef NON_MATCHING // 0015c690 MakePacketS__6ccMaskFii OPEN: 5 of 156 words, register/schedule: in the inlined CopyTex retail holds msp in v0 and the TEX words in v1, ours the reverse (a static copy helper gives the same); `lines` shows the same statements
 void ccMask::MakePacketS( int code, int t )
 {
     msp->CopyTex( this );
