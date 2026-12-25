@@ -901,12 +901,10 @@ static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &da
 
     ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
 
-    groupNum = readPtr->GetU32();
-    ccAnmPutU32( dataPtr, groupNum );
+    groupNum = ccAnmPutU32( dataPtr, readPtr->GetU32() );
     for ( i = 0; i < groupNum; i++ )
     {
-        vertexNum = readPtr->GetU32();
-        ccAnmPutU32( dataPtr, vertexNum );
+        vertexNum = ccAnmPutU32( dataPtr, readPtr->GetU32() );
         for ( j = 0; j < vertexNum; j++ )
         {
             ccAnmPutU16( dataPtr, readPtr->GetU16() );
@@ -933,7 +931,7 @@ static void ConvALCNum_FsetMatCtrl( ccStreamReader *readPtr, unsigned char * &da
 
     i = ccAnmFindCntIndex( tbl, num, ( readPtr->ReadU32() << 2 ) + 1 );
 
-    count = readPtr->ReadU32();
+    count = readPtr->GetU32();
     ctrl = (ccAnmMatCtrl *)operator new( 16 );
     ctrl->ccstag = 0x0202;
     *(unsigned int *)&ctrl->flag = count;
