@@ -2866,7 +2866,6 @@ void ccBossKyvia04::ThunderboltAtk()
 ccBossKyvia04::BIGMegidFlame
 ================
 */
-#ifdef NON_MATCHING // 004db940 BIGMegidFlame__13ccBossKyvia04Fv OPEN: 269 of 304 words as built (11 of 303 with uninit set 0,3, not tabled as it is not exact; without it the float-load order shifts the body by a nop), register/schedule: ccPartyManager.memberChar[0] is loaded before SlaveCore for ccBossSkillDamage, and the Blur compare writes sltu into at where ours uses v1
 void ccBossKyvia04::BIGMegidFlame()
 {
     unsigned int abgr;
@@ -2935,12 +2934,12 @@ void ccBossKyvia04::BIGMegidFlame()
             sceVu0CopyVector( gp->pos, GpPos );
             gp->distSW = 0;
             startParticleGenerator( gp );
-            ccBossSkillDamage( SlaveCore, ccPartyManager.memberChar[0], 55 );
+            ccBossSkillDamage( SlaveCore, ccGetPartyChar( 0 ), 55 );
         }
         break;
     case 3:
         abgr = bossBlur->m_abgr;
-        if ( !( DefaultARGB < abgr ) && anmStatus )
+        if ( abgr <= DefaultARGB && anmStatus )
         {
             ccSetBossBlurScale( bossBlur, 1.0f );
             ccSetBossBlurColor( bossBlur, DefaultARGB );
@@ -2961,7 +2960,6 @@ void ccBossKyvia04::BIGMegidFlame()
         break;
     }
 }
-#endif
 
 /*
 ================
