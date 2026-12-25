@@ -3351,38 +3351,44 @@ void ccBossEffCinemaFade::SetupSkillName( CINEMASKILLNAME_T *c )
     }
 }
 
+// invented name: the skill's caption entry, 0 when there is none to show (retail files the whole lookup
+// under one line of CinemaOn)
+static inline CINEMASKILLNAME_T *ccGetCinemaSkillName( int skillID )
+{
+    CINEMASKILLNAME_T *c;
+
+    if ( skillID < 0 || skillID >= 61 )
+    {
+        return 0;
+    }
+    c = &_g_cinemaSkillName[skillID];
+    if ( game->field >= 9 && game->field <= 12 )
+    {
+        return c;
+    }
+    if ( c->ccsName == 0 || c->texName == 0 )
+    {
+        return 0;
+    }
+    return c;
+}
+
 /*
 ================
 ccBossEffCinemaFade::CinemaOn
 ================
 */
-#ifdef NON_MATCHING // 0046a9b0 CinemaOn__19ccBossEffCinemaFadeFi OPEN: 27 of 47 words, control flow: the compare chain of the mode test lays out its branches differently (retail slti into v1, compiled into at)
 void ccBossEffCinemaFade::CinemaOn( int skillID )
 {
     CINEMASKILLNAME_T *c;
 
-    if ( skillID < 0 || skillID > 60 )
-    {
-        c = 0;
-    }
-    else
-    {
-        c = &_g_cinemaSkillName[skillID];
-        if ( game->field < 9 || game->field > 12 )
-        {
-            if ( c->ccsName == 0 || c->texName == 0 )
-            {
-                c = 0;
-            }
-        }
-    }
+    c = ccGetCinemaSkillName( skillID );
     if ( c )
     {
         SetupSkillName( c );
     }
     CineMode = 2;
 }
-#endif
 
 /*
 ================
