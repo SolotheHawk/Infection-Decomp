@@ -182,7 +182,7 @@ void BreakMirror::SetData()
 BreakMirror::Mbreak
 ================
 */
-#ifdef NON_MATCHING // 005163d0 Mbreak__11BreakMirrorFv OPEN: 6 of 359 words, register/extension: retail masks check with andi 0xff before testing it at i == 59
+#ifdef NON_MATCHING // 005163d0 Mbreak__11BreakMirrorFv OPEN: 6 of 359 words, register/extension: retail masks check with andi 0xff before testing it at i == 59 (only a redundant mask reproduces it, a steering cast); nesting, == 0, Flg[i], an assignment in the switch and a helper do not
 // a redundant "check & 0xff" in that test reproduces retail exactly, and is steering, not source
 void BreakMirror::Mbreak()
 {

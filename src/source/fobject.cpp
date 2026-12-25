@@ -190,7 +190,7 @@ FOBJECT2::~FOBJECT2()
 FOBJECT2::SetPosition2
 ================
 */
-#ifdef NON_MATCHING // 005b1160 SetPosition2__8FOBJECT2FiiiiP5FIELDP8ccStreamPcPc OPEN: 5 words, the inner loop counter takes a1 where retail has a3 (AGENTS.md, inline context); reversed declarations: 9 words, while loops: same 5; permuter: no better state in 2 minutes
+#ifdef NON_MATCHING // 005b1160 SetPosition2__8FOBJECT2FiiiiP5FIELDP8ccStreamPcPc OPEN: 5 of 162 words, register/schedule: the inner loop counter takes a1 where retail has a3 (AGENTS.md, inline context); `lines` shows the same statements
 void FOBJECT2::SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs, char *name, char *anmname )
 {
     int i;

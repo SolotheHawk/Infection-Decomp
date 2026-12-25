@@ -80,7 +80,7 @@ void ccThKyvia03( ccTscb *tscb )
 ccBossKyvia03::ccBossKyvia03
 ================
 */
-#ifdef NON_MATCHING // 004c7de0 __ct__13ccBossKyvia03Fi OPEN: 15 of 503 words, register/schedule: kLv takes s1 and the loop counter s2 in retail (here the reverse)
+#ifdef NON_MATCHING // 004c7de0 __ct__13ccBossKyvia03Fi OPEN: 15 of 503 words, register/schedule: kLv and i swap s1 and s2 (6 words); the rest is li before the camera at ZrotControlFlg (gone with an inline ccBossCam::SetZrotControl( 1 ) in bosscam.h) and the float load order (`uninit` set 10 once the setter is there); `lines` shows the same statements
 ccBossKyvia03::ccBossKyvia03( int kLv )
 {
     int n;

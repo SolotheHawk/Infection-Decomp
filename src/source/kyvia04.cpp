@@ -92,7 +92,7 @@ void ccThKyvia04( ccTscb *tscb )
 ccBossKyvia04::ccBossKyvia04
 ================
 */
-#ifdef NON_MATCHING // 004d0d90 __ct__13ccBossKyvia04Fi OPEN: 10 of 722 words, register/schedule: kLv takes s1 and the loop counter s2 in retail (here the reverse); ZrotControlFlg li order
+#ifdef NON_MATCHING // 004d0d90 __ct__13ccBossKyvia04Fi OPEN: 10 of 722 words, register/schedule: kLv and i swap s1 and s2 (6 words); the rest is li before the camera at ZrotControlFlg (gone with an inline ccBossCam::SetZrotControl( 1 ) in bosscam.h); `lines` shows the same statements
 ccBossKyvia04::ccBossKyvia04( int kLv )
 {
     int n;
@@ -1583,7 +1583,7 @@ int ccBossKyvia04::KyviaMagicalBallDamage( float *pos, int atkFlg )
 ccBossKyvia04::Kyvia_HellE_Damage
 ================
 */
-#ifdef NON_MATCHING // 004d5c00 Kyvia_HellE_Damage__13ccBossKyvia04FP6ccChar OPEN: 6 of 90 words, register/schedule: retail holds the clamped Damage in a0 (move a0,v0 after dptoli) where ours keeps v0; the permuter reaches 0 only through the dead store actProccess = ( Damage = 5 ), a fakematch
+#ifdef NON_MATCHING // 004d5c00 Kyvia_HellE_Damage__13ccBossKyvia04FP6ccChar OPEN: 6 of 90 words, register/schedule: retail holds the clamped Damage in a0 (move a0,v0 after dptoli) where ours keeps v0; the permuter reaches 0 only through a dead store to Damage (a fakematch); a clamp helper and ternaries do not. `lines`: retail has the if/else and the clamp each on one line
 void ccBossKyvia04::Kyvia_HellE_Damage( ccChar *target )
 {
     int i;

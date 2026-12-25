@@ -625,7 +625,7 @@ void ccFellow::Influence()
 ccFellow::Action
 ================
 */
-#ifdef NON_MATCHING // 0041c670 Action__8ccFellowFv OPEN: 10 of 1753 words, register only: in case 12 retail keeps actCnt in v0, waitTime in v1 and endTime in a0 (v1, a0 and a1 here)
+#ifdef NON_MATCHING // 0041c670 Action__8ccFellowFv OPEN: 10 of 1753 words, register only: in case 12 retail keeps actCnt in v0, waitTime in v1 and endTime in a0 (v1, a0 and a1 here). `lines`: retail sets waitTime and endTime on one line; the declaration orders do not move it
 void ccFellow::Action()
 {
     int st;

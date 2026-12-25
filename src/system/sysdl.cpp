@@ -234,7 +234,7 @@ ccDrawPacketCtrl::ccDrawPacketCtrl()
 ccDrawPacketCtrl::GetWork
 ================
 */
-#ifdef NON_MATCHING // 00103eb0 GetWork__16ccDrawPacketCtrlFi OPEN: 6 of 47 words, register: the tag size and the block size swap v0 and v1, and grpRootPtr is stored one word early
+#ifdef NON_MATCHING // 00103eb0 GetWork__16ccDrawPacketCtrlFi OPEN: 6 of 47 words, register: the tag size and the block size swap v0 and v1, and grpRootPtr is stored one word early; `lines`: one return statement, as written, so the difference is in the inline GetCheckWork
 void *ccDrawPacketCtrl::GetWork( int size )
 {
     return ccDrawPacket::GetCheckWork( size, useGrp->grpRoot, ccDrawPacket::checkSize );
