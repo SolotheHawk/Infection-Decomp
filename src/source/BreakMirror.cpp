@@ -176,7 +176,7 @@ void BreakMirror::SetData()
 BreakMirror::Mbreak
 ================
 */
-#ifdef NON_MATCHING // 005163d0 Mbreak__11BreakMirrorFv OPEN: 6 of 359 words, register/extension: retail masks check with andi 0xff before testing it at i == 59 (only a redundant mask reproduces it, a steering cast); nesting, == 0, Flg[i], an assignment in the switch and a helper do not; `lines`: retail loads check on one line and tests it on the next, as written (an `if` in place of the switch is 24 words)
+#ifdef NON_MATCHING // 005163d0 Mbreak__11BreakMirrorFv OPEN: 6 of 359 words, register/extension: retail masks check with andi 0xff before testing it against zero at i == 59. Comparisons against a nonzero constant (check != 1, != true) produce the mask (2 words, the constant differs); every test against zero (!, == 0, false, enum, const, bool casts, int helpers), nesting, Flg[i], an assignment in the switch do not; `lines`: retail loads check on one line and tests it on the next, as written (an `if` in place of the switch is 24 words)
 // a redundant "check & 0xff" in that test reproduces retail exactly, and is steering, not source
 void BreakMirror::Mbreak()
 {
