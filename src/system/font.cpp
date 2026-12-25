@@ -1252,7 +1252,6 @@ int ccKanjiStrlen( char *m )
 ccKanjiStrWidth
 ================
 */
-#ifdef NON_MATCHING // 0015f2a0 ccKanjiStrWidth__FPci OPEN: 36 of 368 words, register/schedule: the extended code digit tests are unsigned in retail (sltiu on code & 0xff, the index in the same register), signed here
 int ccKanjiStrWidth( char *m, int kt )
 {
     unsigned int code;
@@ -1368,7 +1367,7 @@ int ccKanjiStrWidth( char *m, int kt )
                     }
                     else if ( m[1] >= 'A' && m[1] <= 'Z' )
                     {
-                        i += 8 - englishFontOfsS[( code & 0xff ) - 'A' + 105];
+                        i += 8 - englishFontOfsS[(unsigned char)code - 'A' + 105];
                     }
                 }
                 else if ( kt == 3 )
@@ -1383,7 +1382,7 @@ int ccKanjiStrWidth( char *m, int kt )
                     }
                     else if ( m[1] >= 'A' && m[1] <= 'Z' )
                     {
-                        i += 12 - englishFontOfsL[( code & 0xff ) - 'A' + 105];
+                        i += 12 - englishFontOfsL[(unsigned char)code - 'A' + 105];
                     }
                 }
                 m += 2;
@@ -1412,7 +1411,6 @@ int ccKanjiStrWidth( char *m, int kt )
     }
     return i;
 }
-#endif
 
 /*
 ================
