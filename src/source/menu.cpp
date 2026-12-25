@@ -17425,11 +17425,10 @@ void ccMenuCtrl::OtonainuMenu()
 ccMenuCtrl::InuMenu
 ================
 */
-#ifdef NON_MATCHING // 0054b1d0 InuMenu__10ccMenuCtrlFv OPEN: 139 of 590 words, register/schedule: with uninit set 9 (EntryFade's floats) 5 words are left, the food loop's index and pointer swapping a0 and a1
+#ifdef NON_MATCHING // 0054b1d0 InuMenu__10ccMenuCtrlFv OPEN: 152 of 590 words, register/schedule: EntryFade float order (uninit set 9 leaves 19 words), base and msgNum saved registers trade places, food loop index and pointer a0 a1
 void ccMenuCtrl::InuMenu()
 {
     ccEvMsgData *msg;
-    int i;
     ccCharBaseParam *base;
     ccMenuList *ml;
 
@@ -17485,9 +17484,9 @@ void ccMenuCtrl::InuMenu()
             {
                 pg->EntryAffect( plw.pw, 14, 0, 0, 0 );
                 msg = (ccEvMsgData *)base->msg;
-                i = ((ccPGuso *)cmndTarget)->msgNum;
                 ccOpenTalk( msg, cmndTarget->base->name,
-                            ccCheckVoiceGrp( base->id ), i );
+                            ccCheckVoiceGrp( base->id ),
+                            ((ccPGuso *)cmndTarget)->msgNum );
             }
             proccess++;
         }
@@ -17505,23 +17504,25 @@ void ccMenuCtrl::InuMenu()
     case 5:
         Select( 0, 0, 0 );
         {
-        int push = ccPushButton();
+        int i = ccPushButton();
 
-        if ( push == saveData->assignPADcancel )
+        if ( i == saveData->assignPADcancel )
         {
             ccEvVoiceStop();
             ccMsg->Close();
             menuStatus = 3;
             proccess = 20;
         }
-        else if ( push == saveData->assignPADok )
+        else if ( i == saveData->assignPADok )
         {
             ccEvVoiceStop();
             ccMsg->Close();
             if ( ml->select == 0 )
             {
                 cmndTarget->EntryAffect( plw.pw, 15, 0, 0, 0 );
-                talkNum = ((ccPGuso *)cmndTarget)->msgNum;
+                ccPGuso *pg = (ccPGuso *)cmndTarget;
+
+                talkNum = pg->msgNum;
             }
             else
             {
@@ -17531,7 +17532,7 @@ void ccMenuCtrl::InuMenu()
                 imp = saveData->impItemList;
                 n = 0;
 
-                for ( int i = 26; i < 42; i++ )
+                for ( i = 26; i < 42; i++ )
                 {
                     if ( imp[i] > 0 )
                     {
