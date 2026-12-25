@@ -28,6 +28,12 @@ static int g_matchFindings;
    as advisory); set to 0 to revoke the ruling, which makes every such function MATCH-PENDING */
 #define PROVISIONAL_PRAGMA 1
 
+/* AGENTS.md, "PROVISIONAL-VOLATILE ruling": 1 counts the functions a PROVISIONAL-VOLATILE marker names, over a function
+   of a .cpp with a local `volatile short` (one advisory for each name); set to 0 to revoke the ruling, which makes
+   every one of them MATCH-PENDING */
+#define PROVISIONAL_VOLATILE 1
+
+
 /* a top-level type definition; hash: of its body's text (spaces dropped), to tell a copied type (the same
    body) from a unit-private one (S: one name, a different layout in each unit) */
 typedef struct { char name[128]; char file[512]; int line; unsigned long hash; } TypeDef;
@@ -38,6 +44,18 @@ static void Finding( const char *file, int line, const char *fn, const char *tie
 {
     printf( "%s:%d\t%s\t%s\t%s\t%s\n", file, line, fn[0] ? fn : "-", tier, rule, text );
     if ( !strcmp( tier, "match" ) ) g_matchFindings++;
+}
+
+/* one finding for each function a PROVISIONAL-VOLATILE marker names: `<marker>: A, B::c (AGENTS.md; ...)` */
+static void VolatileFindings( const char *path, int ln, const char *names )
+{
+    char list[1024], *n, *save;
+    snprintf( list, sizeof list, "%s", names );
+    list[strcspn( list, "(" )] = 0;
+    for ( n = strtok_r( list, ", \t", &save ); n; n = strtok_r( NULL, ", \t", &save ) )
+        Finding( path, ln, n, PROVISIONAL_VOLATILE ? "advisory" : "match", "R17",
+                 PROVISIONAL_VOLATILE ? "provisional: counted under the PROVISIONAL-VOLATILE ruling"
+                                      : "volatile short (the PROVISIONAL-VOLATILE ruling is revoked)" );
 }
 
 /* the text after a control statement's parenthesized head (`for ( a; b; c )`), or s if it has none */
@@ -293,6 +311,8 @@ static void CheckFile( const char *path )
     int bodyOf = -1, bodyDepth = 0;   /* the type definition whose body is being hashed, and its depth */
     char pendingName[256] = "";
     int recentBanner = 0;
+    int volLine = -100;                                   /* the last PROVISIONAL-VOLATILE marker, and its names */
+    char volNames[1024] = "";
     int markLine = -100, schedOff = 0, schedMarked = 0;   /* the last PROVISIONAL-PRAGMA marker, and the region */
     int r18Line = -100;
 
@@ -314,6 +334,10 @@ static void CheckFile( const char *path )
             if ( b == raw && !strncmp( b, "// invented name", 16 ) ) bannerSeen = 1;
         }
         if ( strstr( raw, "RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA" ) ) markLine = ln;
+        {
+            const char *mark = "RULE-EXCEPTION: R17, PROVISIONAL-VOLATILE:", *m = strstr( raw, mark );
+            if ( m ) { volLine = ln; snprintf( volNames, sizeof volNames, "%s", m + strlen( mark ) ); }
+        }
         if ( strstr( raw, "RULE-EXCEPTION: R18" ) ) r18Line = ln;
         snprintf( line, sizeof line, "%s", raw );
         Strip( line, &inBlock, comment, sizeof comment );
@@ -415,7 +439,12 @@ static void CheckFile( const char *path )
         }
 
         /* R17: fake code */
-        if ( depth > 0 && Token( s, "volatile" ) && !strstr( comment, "volatile:" ) )
+        if ( depth > 0 && isSource && !strncmp( s, "volatile short ", 15 ) && ln - volLine <= 10 )
+        {
+            VolatileFindings( path, ln, volNames );
+            volLine = -100;                               /* one marker, one local */
+        }
+        else if ( depth > 0 && Token( s, "volatile" ) && !strstr( comment, "volatile:" ) )
             Finding( path, ln, fn, "match", "R17", "volatile without a // volatile: <evidence> note" );
         if ( depth > 0 && !strcmp( s, ";" ) )
             Finding( path, ln, fn, "match", "R17", "bare ; statement" );

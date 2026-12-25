@@ -143,6 +143,11 @@ Today 149 matches rest on the first table, 28 on the second and four on the prov
   `ccMmat()`, `~ccCam`, in `libcc3d.cpp`) are byte-exact only with `#pragma schedule off` around them. Retail left 44
   of its 49 merged inline copies unscheduled, but nothing shows the original source had the pragma. They are counted
   for now, marked `PROVISIONAL-PRAGMA` at the code; without them the count is 4 lower.
+- **16-bit angles (provisional).** Five more (`RAD2DEG`, `DEG2RAD`, `ccAnmCtrlRot_SetCtrl`, `CLOUD::SetPos` and
+  `CLOUD::Move`) are byte-exact only with a `volatile short` that holds the angle. Retail stores that value to the stack
+  and reloads it, but nothing shows the original source had the word. They are counted for now, marked
+  `PROVISIONAL-VOLATILE` at the code, and will be looked at again before the project calls itself finished; without them
+  the count is 5 lower.
 <!-- figures:begin parked -->
 - **Parked work.** 306 functions are parked: 45 byte-exact but `MATCH-PENDING`, 256 written but not yet matching and
   5 not yet written (four in `libcc3d.cpp`, one in `field.cpp`). `tools/scripts/walls` lists each with its class and reason.

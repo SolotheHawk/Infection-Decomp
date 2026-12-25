@@ -740,32 +740,32 @@ float ccGetCameraTransparency( float *pos, float lw, float lh, float farDist, fl
 RAD2DEG
 ================
 */
-#ifdef NON_MATCHING // 001dab50 RAD2DEG__Ff MATCH-PENDING: byte-exact only with result volatile (R17): retail stores the short to 30(sp) and reloads it; the same short round trip as DEG2RAD and anmctrl ccAnmCtrlRot_SetCtrl
+// RULE-EXCEPTION: R17, PROVISIONAL-VOLATILE: RAD2DEG (AGENTS.md; may be revoked)
+// retail sends the 16-bit angle through a stack slot (sh/lh); only volatile gives that
 short RAD2DEG( float r )
 {
-    float t;
     volatile short result;
+    float t;
 
     t = 32768.0f * ( PI + r ) / PI - 32768.0f;
     result = (int)t;
     return result;
 }
-#endif
 
 /*
 ================
 DEG2RAD
 ================
 */
-#ifdef NON_MATCHING // 001dabb0 DEG2RAD__Fs MATCH-PENDING: byte-exact only with t volatile (R17): retail stores the short copy to 14(sp) and reloads it; the same short round trip as RAD2DEG and anmctrl ccAnmCtrlRot_SetCtrl
+// RULE-EXCEPTION: R17, PROVISIONAL-VOLATILE: DEG2RAD (AGENTS.md; may be revoked)
+// retail sends the 16-bit angle through a stack slot (sh/lh); only volatile gives that
 float DEG2RAD( short d )
 {
-    float result;
     volatile short t;
+    float result;
 
     t = d;
     result = PI * t / 32768.0f;
     return result;
 }
-#endif
 

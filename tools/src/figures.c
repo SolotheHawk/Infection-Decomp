@@ -3,7 +3,7 @@
  *   figures README FUNCTIONS.TSV REPORT.TSV WALLS.TSV SRCDIR DATA_OBJECTS PENDING_PARKED UNINIT HELPER PROVISIONAL
  *
  * UNINIT, HELPER, PROVISIONAL: `report`'s counts of matches that rest on config/uninit/, on config/helper-regs.tsv and
- * on the provisional pragma ruling.
+ * on the provisional rulings.
  * A block is the text between `<!-- figures:begin NAME -->` and `<!-- figures:end NAME -->`; the markers stay.
  * Blocks: measures (the table and the gate/data/units bullets), rest (the matches that rest on a table or a
  * provisional ruling), parked (the parked-work and unwritten-units bullets). Totals count game and inline functions of the function table, as report does. */
@@ -97,7 +97,7 @@ int main(int argc, char **argv) {
         "- **Unwritten units.** %d units have no source yet. `tools/scripts/scaffold UNIT` starts one.\n",
         wtot, pp, walls, unw, no ? " (" : "", lst, no ? ")" : "", order, walls, nunit - withsrc);
     char rs[1024];
-    snprintf(rs, sizeof rs, "Today %s matches rest on the first table, %s on the second and %s on the provisional ruling under\n"
+    snprintf(rs, sizeof rs, "Today %s matches rest on the first table, %s on the second and %s on the provisional rulings under\n"
         "[Open questions](#open-questions); `tools/scripts/report` prints all three.\n", argv[8], argv[9], word(atoi(argv[10])));
 
     char *rm = rd(argv[1], &n); char *out = malloc(n + 16384); out[0] = 0;

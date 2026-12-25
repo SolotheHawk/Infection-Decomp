@@ -491,9 +491,10 @@ CLOUD::~CLOUD()
     delete eff;
 }
 
-#ifdef NON_MATCHING
 // degrees to radians through a 16-bit angle, as anmctrl.cpp's (invented name: retail inlines it; its
 // short leaves no debug-info entry)
+// RULE-EXCEPTION: R17, PROVISIONAL-VOLATILE: CLOUD::SetPos, CLOUD::Move (AGENTS.md; may be revoked)
+// retail sends the 16-bit angle through a stack slot (sh/lh); only volatile gives that
 static inline float DegToRad( float deg )
 {
     volatile short t;
@@ -501,14 +502,12 @@ static inline float DegToRad( float deg )
     t = (short)( deg * ( 32768.0f / 180.0f ) );
     return t * ( PI / 32768.0f );
 }
-#endif
 
 /*
 ================
 CLOUD::SetPos
 ================
 */
-#ifdef NON_MATCHING // 00504400 SetPos__5CLOUDFv MATCH-PENDING: byte-exact only with DegToRad's short volatile (R17): the same short round trip as CLOUD::Move (sh/lh 78(sp))
 void CLOUD::SetPos()
 {
     float ppos[4];
@@ -583,7 +582,6 @@ void CLOUD::SetPos()
     eff->rotate = DegToRad( rot );
     patNum = fieldrand( eff->patNum );
 }
-#endif
 
 /*
 ================
@@ -619,7 +617,6 @@ void CLOUD::Init( ccStream *ccs, int t )
 CLOUD::Move
 ================
 */
-#ifdef NON_MATCHING // 00504a10 Move__5CLOUDFv MATCH-PENDING: byte-exact only with DegToRad's short volatile (R17): retail sends the converted angle through a stack slot (sh/lh 62(sp)); the same short round trip as calc.cpp RAD2DEG/DEG2RAD and anmctrl ccAnmCtrlRot_SetCtrl
 void CLOUD::Move()
 {
     float l;
@@ -676,7 +673,6 @@ void CLOUD::Move()
         break;
     }
 }
-#endif
 
 /*
 ================

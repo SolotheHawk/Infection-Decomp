@@ -710,17 +710,13 @@ void ccAnmCtrlRot_Set( float (*m0)[4], char * &work, unsigned int time, unsigned
 
 /*
 ================
-ccAnmCtrlRot_SetCtrl
-================
-*/
-#ifdef NON_MATCHING // 001470c0 ccAnmCtrlRot_SetCtrl__FP14ccStreamReaderRPUcUiUi MATCH-PENDING: byte-exact only with DegToRad's short volatile (R17): retail sends each of the six converted angles through its own stack slot (sh/lh 404..414(sp)); the same short round trip as calc.cpp RAD2DEG/DEG2RAD
-/*
-================
 DegToRad
 ================
 */
 // degrees to radians through a 16-bit angle (invented name: retail inlines it; its short leaves no
 // debug-info entry)
+// RULE-EXCEPTION: R17, PROVISIONAL-VOLATILE: ccAnmCtrlRot_SetCtrl (AGENTS.md; may be revoked)
+// retail sends the 16-bit angle through a stack slot (sh/lh); only volatile gives that
 static inline float DegToRad( float deg )
 {
     volatile short t;
@@ -729,6 +725,11 @@ static inline float DegToRad( float deg )
     return t * ( PI / 32768.0f );
 }
 
+/*
+================
+ccAnmCtrlRot_SetCtrl
+================
+*/
 void *ccAnmCtrlRot_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag, unsigned int frameMax )
 {
     unsigned int i;
@@ -805,5 +806,4 @@ void *ccAnmCtrlRot_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, u
     }
     return 0;
 }
-#endif
 
