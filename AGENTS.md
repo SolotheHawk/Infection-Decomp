@@ -304,8 +304,9 @@ What the debug info can't tell, and how it was resolved:
    array it promotes to registers: so a value retail computes with no local to hold it usually lives in an inline
    helper, and a local retail does record was used. When that use left no trace in the bytes, declare it with a
    neutral initializer (`int cnt = 0;`, or the cast of the parameter it names) and a comment saying the debug info
-   records it and nothing reads it; a specific guessed value (`n = maxX - 1`) is invention: MATCH-PENDING; the listed order is usually, not always, declaration order: try the reverse when the
-   registers disagree), callers and callees through the relocations.
+   records it and nothing reads it; a specific guessed value (`n = maxX - 1`) is invention: MATCH-PENDING; the listing runs from
+   the last declared to the first, so declare them in its reverse; a local recorded in `v0` while the code keeps it in a
+   saved register was set from an inline function's result), callers and callees through the relocations.
 3. Write the body inside its `NON_MATCHING` block; iterate with `match -n UNIT` and `diff -n` (`put`
    writes several bodies at once).
 4. When `match -n` lists it as `MATCH`: move the function out of the `#ifdef` (`unpark`), drop the scaffold's register
