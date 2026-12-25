@@ -17554,7 +17554,7 @@ void ccMenuCtrl::InuMenu()
                 imp = saveData->impItemList;
                 n = 0;
 
-                for ( i = 26; i < 42; i++ )
+                for ( int i = 26; i < 42; i++ )
                 {
                     if ( imp[i] > 0 )
                     {
