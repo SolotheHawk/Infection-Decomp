@@ -33,6 +33,7 @@ public:
     void Init( int size );
     static _sceDmaTag *SearchFreeWork( int size, ccDrawPacketTag * &grpRoot, int csize1 );
     static void *GetCheckWork( int size, ccDrawPacketTag * &grpRoot, int csize1 );  // invented name (inline, below)
+    static void *MakeCheckTag( int size, ccDrawPacketTag * &grpRoot, int csize1 );  // invented name (inline, below)
     void UnifyFreeWork();   // invented name: merges neighbouring free tags (inline, sysdl.cpp)
     static void FreeTag( ccDrawPacketTag *tag, unsigned int size );  // invented name (inline, sysdl.cpp)
     static void ReleaseCheckWork( int size );  // invented name (inline, sysdl.cpp)
@@ -83,11 +84,41 @@ public:
     ccDrawPacketGrp grp[2];                      // 0x08
 };
 
+// invented name: size bytes behind a new tag for the group, which becomes the area checked last. Its own function: the
+// caller's size isn't changed (ccRasterNoize::MakePacket works its sum out again for SearchFreeWork)
+inline void *ccDrawPacket::MakeCheckTag( int size, ccDrawPacketTag * &grpRoot, int csize1 )
+{
+    ccDrawPacketTag *tag;
+    unsigned char *adrs;
+
+    tag = (ccDrawPacketTag *)checkAdrs;
+    checkTag->size = checkAdrs - (unsigned char *)checkTag;
+    csize1 += sizeof( ccDrawPacketTag );
+    tag->size = csize1;
+    tag->grpRootPtr = &grpRoot;
+    tag->next = grpRoot;
+    grpRoot = tag;
+    size += 16;
+    adrs = (unsigned char *)tag + size;
+    csize1 -= size;
+    if ( (unsigned int)csize1 <= sizeof( ccDrawPacketTag ) * 2 )
+    {
+        checkSize = 0;
+    }
+    else
+    {
+        checkAdrs = adrs;
+        checkSize = csize1 - sizeof( ccDrawPacketTag );
+        checkRoot = &grpRoot;
+        checkTag = tag;
+    }
+    return tag + 1;
+}
+
 // invented name: size bytes of packet work for the group whose tags hang off grpRoot, from the area checked last
 // when it has room (csize1: what is left there); no out-of-line copy survives
 inline void *ccDrawPacket::GetCheckWork( int size, ccDrawPacketTag * &grpRoot, int csize1 )
 {
-    ccDrawPacketTag *tag;
     unsigned char *adrs;
 
     if ( !csize1 || csize1 < size )
@@ -96,28 +127,7 @@ inline void *ccDrawPacket::GetCheckWork( int size, ccDrawPacketTag * &grpRoot, i
     }
     if ( checkRoot != &grpRoot )
     {
-        tag = (ccDrawPacketTag *)checkAdrs;
-        checkTag->size = checkAdrs - (unsigned char *)checkTag;
-        csize1 += sizeof( ccDrawPacketTag );
-        tag->size = csize1;
-        tag->grpRootPtr = &grpRoot;
-        tag->next = grpRoot;
-        grpRoot = tag;
-        size += 16;
-        adrs = (unsigned char *)tag + size;
-        csize1 -= size;
-        if ( (unsigned int)csize1 <= sizeof( ccDrawPacketTag ) * 2 )
-        {
-            checkSize = 0;
-        }
-        else
-        {
-            checkAdrs = adrs;
-            checkSize = csize1 - sizeof( ccDrawPacketTag );
-            checkRoot = &grpRoot;
-            checkTag = tag;
-        }
-        return tag + 1;
+        return MakeCheckTag( size, grpRoot, csize1 );
     }
     checkSize = csize1 - size;
     adrs = checkAdrs;

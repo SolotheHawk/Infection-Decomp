@@ -197,7 +197,6 @@ static inline _sceDmaTag *ccSetFuncTag( ccDmaFuncTag *df, unsigned int func, voi
 ccRasterNoize::MakePacket
 ================
 */
-#ifdef NON_MATCHING // 001063d0 MakePacket__13ccRasterNoizeFv OPEN: 52 of 287 words, register: retail keeps pk0 in s2 and the address of wpos[1] in s3, ours the reverse; retail works the sum for SearchFreeWork out again. Statements, locals and calls agree; ruled out: declaration order, wrappers of GetCheckWork, its block size in a local of its own (45 words, but breaks ccDrawPacketCtrl::GetWork)
 void ccRasterNoize::MakePacket()
 {
     struct packet_line0
@@ -297,7 +296,6 @@ void ccRasterNoize::MakePacket()
         ccMakePacketDrawBuffTrans( tbp0, 8, tpsm, 512, 32, wpos, layer );
     }
 }
-#endif
 
 /*
 ================
