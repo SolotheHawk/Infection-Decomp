@@ -153,27 +153,28 @@ float ccRandF( float sc, float abs )
 
 /*
 ================
-ccRandS
-================
-*/
-#ifdef NON_MATCHING // 001d9c10 ccRandS__Fv MATCH-PENDING: byte-exact only with the (long) cast on the shifted-down half (retail sign-extends the sra result with dsll32/dsra32 0); no reason for that widening is known, and retail records no local for the 16-bit value (an inline's parameter here)
-/*
-================
 Rot16
 ================
 */
 // rotates a 16-bit value left by 2 (invented name: retail inlines it into ccRandS)
 static inline long Rot16( int v )
 {
-    return v << 2 | (long)( v >> 14 );
+    long hi = v << 2;
+    long lo = v >> 14;
+
+    return hi | lo;
 }
 
+/*
+================
+ccRandS
+================
+*/
 short ccRandS()
 {
     lastRnd = Rot16( ( ( lastRnd ^ 0x1100 ) - 25939 ) & 0xffff );
     return lastRnd;
 }
-#endif
 
 /*
 ================
