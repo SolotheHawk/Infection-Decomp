@@ -1972,22 +1972,21 @@ void ccEnemy::clearTarget()
 ccEnemy::selectTarget
 ================
 */
-#ifdef NON_MATCHING // 00436cb0 selectTarget__7ccEnemyFi OPEN: 23 of 319 words, register/schedule: pcnum and sw swap s2 and s0, the member base s0 sits in s3 where retail names it v0
 unsigned char ccEnemy::selectTarget( int lttype )
 {
-    float fmin;
-    short art;
-    short min;
-    float fart;
-    int alivenum;
-    int min_index;
-    int pcnum;
-    int index;
-    ccCondition *tcon;
-    ccBattleAbility *tba;
-    ccChar *tt;
-    S1 *sw;
     S0 *s0;
+    S1 *sw;
+    ccChar *tt;
+    ccBattleAbility *tba;
+    ccCondition *tcon;
+    int index;
+    int pcnum;
+    int min_index;
+    int alivenum;
+    float fmin;
+    float fart;
+    short min;
+    short art;
 
     tt = cmndPcRoot;
     pcnum = 0;
@@ -2038,8 +2037,7 @@ unsigned char ccEnemy::selectTarget( int lttype )
         }
     }
 
-    s0 = (S0 *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s0 + 1 );
+    s0 = (S0 *)ccSpadAlloc( sizeof( S0 ) );
     sceVu0CopyVector( s0->mp, pos );
     tt = cmndPcRoot;
     for ( index = 0; index < pcnum; index++ )
@@ -2137,7 +2135,6 @@ unsigned char ccEnemy::selectTarget( int lttype )
     }
     return 0;
 }
-#endif
 
 /*
 ================
