@@ -130,7 +130,7 @@ source/mailtbl.cpp	-O2,p	unrolled: __sinit copies ReMail into MailTbl one entry 
 source/mailtblp.cpp	-O2,p	unrolled: __sinit copies ReMail into MailTbl one entry at a time (-O2 loops); both __sinit match
 source/mcard.cpp	-O2,p	loop-head alignment nops in the card wait loops (Format, getInfo, DataWrite)
 source/menu.cpp	-O2,p -inline auto	CloseMenu and CloseMenuDisp expand the out-of-line StillOff; loops need ,p
-source/menuwin.cpp	-O2,p -inline auto,level=2	loop-exit nops; SetNoiz expands SetNoizRn, Bs and Br after their out-of-line copies, two levels deep (level=1 loses one)
+source/menuwin.cpp	-O2,p -inline auto,level=4	SetNoiz expands SetNoizRn down to ccSetRandomNoize, four levels
 source/merchan.cpp	-O2,p	all 9 compiled functions match; plain -O2 loses setMerchant's loop exit nop
 source/message.cpp	-O2,p -inline auto	loop-exit nops (the ctor's); -inline auto: Check expands Close
 source/mother.cpp	-O2,p -inline auto	-O2,p: the request loop-exit nops need ,p; -inline auto: retail expands ccLoadOverlay into ccSetupDemo after its out-of-line copy

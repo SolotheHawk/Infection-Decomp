@@ -1302,7 +1302,6 @@ ccNoiz::~ccNoiz()
 ccNoiz::SetNoizRn
 ================
 */
-#ifdef NON_MATCHING // 001bb2e0 SetNoizRn__6ccNoizFi OPEN: 4 of 73 words, register/schedule: the raster set and the band height take s3 and s1 swapped. `lines`: the same statements on both sides (a header variant of ccSetRandomRasterNoizeMenu does not move it)
 void ccNoiz::SetNoizRn( int rn )
 {
     if ( rn > 0 )
@@ -1315,7 +1314,6 @@ void ccNoiz::SetNoizRn( int rn )
         cntRn = 0;
     }
 }
-#endif
 
 /*
 ================
@@ -1358,7 +1356,6 @@ void ccNoiz::SetNoizBr( int br )
 ccNoiz::SetNoiz
 ================
 */
-#ifdef NON_MATCHING // 001bb4b0 SetNoiz__6ccNoizFiii OPEN: 15 of 119 words, register/schedule: as SetNoizRn, which it inlines. `lines`: the same statements on both sides
 void ccNoiz::SetNoiz( int rn, int bs, int br )
 {
     if ( rn || bs || br )
@@ -1369,7 +1366,6 @@ void ccNoiz::SetNoiz( int rn, int bs, int br )
     SetNoizBs( bs );
     SetNoizBr( br );
 }
-#endif
 
 /*
 ================

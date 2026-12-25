@@ -44,23 +44,28 @@ static inline void ccSetTexRasterNoizeMenu( ccRasterNoizeMenuSDM *m )
     }
 }
 
+// invented name: places one band of the menu's raster noise with a random drift; ccNoiz::SetNoizRn's registers
+// show the raster set and the band height pass through a second inline level
+static inline void ccSetRandomNoize( ccRasterNoizeMenuSD *n, int y, int h )
+{
+    n->offsY = 0;
+    n->posY = y;
+    n->moveY = rand() % 32 - 16;
+    n->SetYH( y, h );
+}
+
 static inline void ccSetRandomRasterNoizeMenu( ccRasterNoizeMenuSDM *m )
 {
     int y;
     int h;
     int i;
-    ccRasterNoizeMenuSD *n;
 
     for ( i = 0; i < 8; i++ )
     {
         y = rand() % 50;
         y += i * 48;
         h = rand() % 11 + 2;
-        n = &m->noize[i];
-        n->offsY = 0;
-        n->posY = y;
-        n->moveY = rand() % 32 - 16;
-        n->SetYH( y, h );
+        ccSetRandomNoize( &m->noize[i], y, h );
     }
 }
 
