@@ -874,6 +874,15 @@ static inline void setD4Chcr( unsigned int val )
     EIntr();
 }
 
+// invented name: whether pos lies outside [0, len) (an inline function would leave a bool in the code)
+#define isOutOfRange( pos, len ) ( !( 0 <= ( pos ) && ( pos ) < ( len ) ) )
+
+// invented name: the physical address the DMA controller takes
+static inline unsigned int DmaAddr( void *p )
+{
+    return (unsigned int)p & 0x0fffffff;
+}
+
 // invented name: the ring block a DMA address lies in (the address past the tags' last one is block 0)
 static inline int dmaIndex( ViBuf *f, unsigned int madr )
 {
@@ -909,10 +918,10 @@ int viBufReset( ViBuf *f )
     {
         setTag( (QWORD *)( f->tag + i ), (void *)( ( (unsigned int)f->data + i * 2048 ) & 0x0fffffff ), 3, 128 );
     }
-    setTag( &( (QWORD *)f->tag )[i], (void *)( (unsigned int)f->tag & 0x0fffffff ), 2, 0 );
+    setTag( &( (QWORD *)f->tag )[i], (void *)DmaAddr( f->tag ), 2, 0 );
     *D4_QWC = 0;
-    *D4_MADR = (unsigned int)f->data & 0x0fffffff;
-    *D4_TADR = (unsigned int)f->tag & 0x0fffffff;
+    *D4_MADR = DmaAddr( f->data );
+    *D4_TADR = DmaAddr( f->tag );
     setD4Chcr( 5 );
     return 1;
 }
@@ -1038,7 +1047,6 @@ int viBufStopDMA( ViBuf *f )
 viBufRestartDMA
 ================
 */
-#ifdef NON_MATCHING // 0040bfa0 viBufRestartDMA__FP5ViBuf OPEN: 195 of 259 words, register/schedule: retail keeps f in s1 and d4tadr_next in s0 (ours swapped, and the rest follows); the two index range tests compare with slt/bnez where ours uses bltz
 int viBufRestartDMA( ViBuf *f )
 {
     unsigned int d4tadr_next;
@@ -1064,11 +1072,10 @@ int viBufRestartDMA( ViBuf *f )
     {
         d4qwc_next = ( (unsigned int)f->data - d4madr_next ) >> 4;
         d4madr_next += f->n * 2048;
-        d4tadr_next = (unsigned int)f->tag & 0x0fffffff;
+        d4tadr_next = DmaAddr( f->tag );
         id = f->env.d4madr == (unsigned int)f->data || f->env.d4madr == (unsigned int)f->data + f->n * 2048 ? 0 : 3;
         d4chcr_next = ( f->env.d4chcr & 0x0fffffff | (unsigned int)id << 28 ) | 0x100;
-        index = ( f->n - f->dmaStart ) % f->n;
-        if ( index < 0 || index >= f->dmaN )
+        if ( isOutOfRange( ( f->n - f->dmaStart ) % f->n, f->dmaN ) )
         {
             f->dmaStart = f->n - 1;
             f->dmaN++;
@@ -1080,13 +1087,12 @@ int viBufRestartDMA( ViBuf *f )
         index_next = dmaIndex( f, d4madr_next );
         if ( index != index_next )
         {
-            d4tadr_next = (unsigned int)( f->tag + index ) & 0x0fffffff;
+            d4tadr_next = DmaAddr( f->tag + index );
             d4qwc_next = ( (unsigned int)f->data + index * 2048 - d4madr_next ) >> 4;
             id = (unsigned int)f->data + ( f->env.d4madr - (unsigned int)f->data ) % ( f->n * 2048 )
                 == (unsigned int)f->data + ( ( f->dmaStart + f->dmaN ) % f->n ) * 2048 ? 0 : 3;
             d4chcr_next = ( f->env.d4chcr & 0x0fffffff | (unsigned int)id << 28 ) | 0x100;
-            index = ( index_next + f->n - f->dmaStart ) % f->n;
-            if ( index < 0 || index >= f->dmaN )
+            if ( isOutOfRange( ( index_next + f->n - f->dmaStart ) % f->n, f->dmaN ) )
             {
                 f->dmaStart = index_next;
                 f->dmaN++;
@@ -1101,11 +1107,11 @@ int viBufRestartDMA( ViBuf *f )
     }
     if ( f->dmaN )
     {
-        while ( *IPU_CTRL & 0x80000000 )
+        while ( (int)*IPU_CTRL < 0 )
         {
         }
         *IPU_CMD = bp;
-        while ( *IPU_CTRL & 0x80000000 )
+        while ( (int)*IPU_CTRL < 0 )
         {
         }
     }
@@ -1121,7 +1127,6 @@ int viBufRestartDMA( ViBuf *f )
     SignalSema( f->sema );
     return 1;
 }
-#endif
 
 // invented name: whether pos lies in the len bytes from start of a ring of size bytes
 static inline int isInRange( int pos, int start, int len, int size )
