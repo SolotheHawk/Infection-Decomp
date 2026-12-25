@@ -4845,7 +4845,7 @@ ccBossEffRockTower::~ccBossEffRockTower()
 ccBossEffRockTower::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046ea20 Draw__18ccBossEffRockTowerFv OPEN: 70 of 170 words, size: retail has one extra "andi v1,s1,1" and a nop after the effRadiateSomething2 call in case 1 (everything after it shifts by two words)
+#ifdef NON_MATCHING // 0046ea20 Draw__18ccBossEffRockTowerFv OPEN: 70 of 170 words, size: retail has andi v1,s1,1 (tblNum) and a nop after the effRadiateSomething2 call, on two lines of their own, with no branch or use (an empty if or switch is removed by our compiler); everything after shifts by two words; lines: the two retail-only rows are those
 void ccBossEffRockTower::Draw()
 {
     TOWER_T *tbl;
@@ -4895,7 +4895,8 @@ void ccBossEffRockTower::Draw()
             bAllEnd = 0;
             break;
         case 2:
-            t = tbl->transparency - 1.0f / 15.0f;
+            t = tbl->transparency;
+            t -= 1.0f / 15.0f;
             if ( t < 0.0f )
             {
                 t = 0.0f;
@@ -6706,7 +6707,7 @@ ccBossEffWave::~ccBossEffWave()
 ccBossEffWave::Draw
 ================
 */
-#ifdef NON_MATCHING // 00473a30 Draw__13ccBossEffWaveFv OPEN: 6 of 46 words, register/schedule: retail keeps anmEnd in s0 and the SetTransMatrix target in s1, compiled has them swapped
+#ifdef NON_MATCHING // 00473a30 Draw__13ccBossEffWaveFv OPEN: 6 of 46 words, register/schedule: anmEnd and the SetTransMatrix target swapped between s0 and s1; exact if ccAnm::AnimateForward (libccs2.h) is written with an if and two returns
 void ccBossEffWave::Draw()
 {
     int anmEnd;
