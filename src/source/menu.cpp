@@ -5868,7 +5868,6 @@ void ccMenuCtrl::ChatMenuDisp()
 ccMenuCtrl::ChatMenu1
 ================
 */
-#ifdef NON_MATCHING // 0052a950 ChatMenu1__10ccMenuCtrlFv OPEN: 257 of 1099 words, register/schedule: the list pointer and the member's saved registers trade places, with the loop index and counter
 void ccMenuCtrl::ChatMenu1()
 {
     ccMenuList *ml;
@@ -5889,7 +5888,7 @@ void ccMenuCtrl::ChatMenu1()
         cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
         if ( cmnd )
         {
-            if ( chatMember == y )
+            if ( y == chatMember )
             {
                 pn = i - 1;
                 break;
@@ -5963,8 +5962,8 @@ void ccMenuCtrl::ChatMenu1()
         break;
     case 1:
     {
-        Select( 0, 0, 0 );
-        int i = ccPushButton();
+        Select( 0, 0, 1 );
+        i = ccPushButton();
         if ( i == saveData->assignPADcancel )
         {
             ReturnMenu();
@@ -6113,7 +6112,7 @@ void ccMenuCtrl::ChatMenu1()
                 }
             }
             chatSkill = -1;
-            y = 0;
+            int y = 0;
             switch ( chatAction )
             {
             case 11:
@@ -6121,18 +6120,18 @@ void ccMenuCtrl::ChatMenu1()
                 menuList[73].dy = 0;
                 ChangeMenu( 73 );
                 break;
-        case 16:
+            case 16:
             {
-                str[0] = 0;    
+                str[0] = 0;
                 for ( i = 1; i < 3; i++ )
                 {
-                    ccSpcChar *c = (ccSpcChar *)ccPartyManager.memberChar[i];
-                    if ( c )
+                    ccChar *cmnd = ccGetPartyChar( i );
+                    if ( cmnd )
                     {
                         if ( chatMember == y )
                         {
-                            c->RequestChatCmd( chatAction, 0, 0 );
-                            strcat( str, c->base->name );
+                            ((ccSpcChar *)cmnd)->RequestChatCmd( chatAction, 0, 0 );
+                            strcat( str, cmnd->base->name );
                             break;
                         }
                         y++;
@@ -6144,18 +6143,18 @@ void ccMenuCtrl::ChatMenu1()
                 CloseMenu();
                 break;
             }
-        case 3:
+            case 3:
             {
-                str[0] = 0;    
+                str[0] = 0;
                 for ( i = 1; i < 3; i++ )
                 {
-                    ccSpcChar *c = (ccSpcChar *)ccPartyManager.memberChar[i];
-                    if ( c )
+                    ccChar *cmnd = ccGetPartyChar( i );
+                    if ( cmnd )
                     {
                         if ( chatMember == y )
                         {
-                            c->RequestChatCmd( chatAction, 0, 0 );
-                            strcat( str, c->base->name );
+                            ((ccSpcChar *)cmnd)->RequestChatCmd( chatAction, 0, 0 );
+                            strcat( str, cmnd->base->name );
                             break;
                         }
                         y++;
@@ -6167,18 +6166,18 @@ void ccMenuCtrl::ChatMenu1()
                 CloseMenu();
                 break;
             }
-        case 4:
+            case 4:
             {
-                str[0] = 0;    
+                str[0] = 0;
                 for ( i = 1; i < 3; i++ )
                 {
-                    ccSpcChar *c = (ccSpcChar *)ccPartyManager.memberChar[i];
-                    if ( c )
+                    ccChar *cmnd = ccGetPartyChar( i );
+                    if ( cmnd )
                     {
                         if ( chatMember == y )
                         {
-                            c->RequestChatCmd( chatAction, 0, 0 );
-                            strcat( str, c->base->name );
+                            ((ccSpcChar *)cmnd)->RequestChatCmd( chatAction, 0, 0 );
+                            strcat( str, cmnd->base->name );
                             break;
                         }
                         y++;
@@ -6199,12 +6198,12 @@ void ccMenuCtrl::ChatMenu1()
             {
                 for ( i = 1; i < 3; i++ )
                 {
-                    ccSpcChar *c = (ccSpcChar *)ccPartyManager.memberChar[i];
-                    if ( c )
+                    ccChar *cmnd = ccGetPartyChar( i );
+                    if ( cmnd )
                     {
                         if ( chatMember == y )
                         {
-                            equipSpcNum = c->base->id;
+                            equipSpcNum = cmnd->base->id;
                             ChangeMenu( 63 );
                             firstTime = 1;
                             break;
@@ -6216,33 +6215,33 @@ void ccMenuCtrl::ChatMenu1()
             }
             }
         }
-        y = 0;
+        i = 0;
         if ( game->area == 0 )
         {
-            y = 17;
+            i = 17;
         }
         else if ( game->GetInBattle() )
         {
-            y += ml->select + 10;
+            i += ml->select + 10;
             switch ( ml->select )
             {
             case 0:
-                y = 13;
+                i = 13;
                 break;
             case 1:
-                y = 17;
+                i = 17;
                 break;
             case 2:
-                y = 18;
+                i = 18;
                 break;
             case 3:
-                y = 12;
+                i = 12;
                 break;
             case 4:
-                y = 10;
+                i = 10;
                 break;
             case 5:
-                y = 11;
+                i = 11;
                 break;
             }
         }
@@ -6251,17 +6250,17 @@ void ccMenuCtrl::ChatMenu1()
             switch ( ml->select )
             {
             case 0:
-                y = 13;
+                i = 13;
                 break;
             case 1:
-                y = 17;
+                i = 17;
                 break;
             case 2:
-                y = 18;
+                i = 18;
                 break;
             }
         }
-        strc = chatMenuHelp[y];
+        strc = chatMenuHelp[i];
         m.emode = 256;
         m.str[0] = 0;
         m.str[1] = ccKanjiStrSeparate( strc, 0 );
@@ -6302,7 +6301,6 @@ void ccMenuCtrl::ChatMenu1()
         break;
     }
 }
-#endif
 
 /*
 ================
