@@ -511,18 +511,15 @@ void ccBossCam::SetTransfer()
 ccBossCam::CheckMoveCamera
 ================
 */
-#ifdef NON_MATCHING // 00460c80 CheckMoveCamera__9ccBossCamFv MATCH-PENDING: byte-exact only with a dead store to cou (the debug info records cou, so it had a use; without it the bytes match but the census loses cou); FLG = count & 0xffff narrows the load to lhu
 int ccBossCam::CheckMoveCamera()
 {
-    short cou;
+    short cou = 0;  // the debug info records it; nothing reads it
     int FLG;
 
     FLG = 0xffff;
-    cou = count;
     FLG &= count;
     return FLG;
 }
-#endif
 
 /*
 ================
