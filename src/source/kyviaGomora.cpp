@@ -900,7 +900,21 @@ void kyviaGomora::Main()
 kyviaGomora::Move
 ================
 */
-#ifdef NON_MATCHING // 004e5920 Move__11kyviaGomoraFv OPEN: 14 of 83 words, register/schedule: retail copies hitVec into bodyHit.pos as four loads through one pointer register then four stores; ours interleaves each load with its store and reaches hitVec[2] through its own pointer
+#ifdef NON_MATCHING // 004e5920 Move__11kyviaGomoraFv OPEN: 11 of 83 words, register/schedule: retail loads hitVec[2] directly and reads the four copied floats through one pointer register; ccCopyVector4 gives the load-four-store-four order, but sp offsets and a pointer for hitVec[2]
+// invented name: copies four floats through registers, as boss.cpp's helper of this name does
+static inline void ccCopyVector4( float *d, const float *s )
+{
+    float x = s[0];
+    float y = s[1];
+    float z = s[2];
+    float w = s[3];
+
+    d[0] = x;
+    d[1] = y;
+    d[2] = z;
+    d[3] = w;
+}
+
 void kyviaGomora::Move()
 {
     float hitVec[4];
@@ -917,10 +931,7 @@ void kyviaGomora::Move()
     ccTransPosP2W( pos, posP );
     sceVu0CopyVector( hitVec, pos );
     hitVec[2] = hitVec[2] - 100.0f;
-    bodyHit.pos[0] = hitVec[0];
-    bodyHit.pos[1] = hitVec[1];
-    bodyHit.pos[2] = hitVec[2];
-    bodyHit.pos[3] = hitVec[3];
+    ccCopyVector4( bodyHit.pos, hitVec );
     if ( bodyHit.CollisionDetection() )
     {
         sceVu0AddVector( pos, pos, bodyHit.offset );
