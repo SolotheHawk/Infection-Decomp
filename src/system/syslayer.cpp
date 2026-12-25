@@ -197,7 +197,7 @@ static inline _sceDmaTag *ccSetFuncTag( ccDmaFuncTag *df, unsigned int func, voi
 ccRasterNoize::MakePacket
 ================
 */
-#ifdef NON_MATCHING // 001063d0 MakePacket__13ccRasterNoizeFv OPEN: 204 of 290 words, register: schedule and allocation of the packet constants and loop counters; retail keeps size1 apart (census)
+#ifdef NON_MATCHING // 001063d0 MakePacket__13ccRasterNoizeFv OPEN: 197 of 290 words, register: schedule and allocation of the packet constants and loop counters; retail keeps size1 apart (census)
 void ccRasterNoize::MakePacket()
 {
     struct packet_line0
@@ -244,9 +244,9 @@ void ccRasterNoize::MakePacket()
     int wpos[4];
     int spos[4];
     packet_p0 *pk0;
-    unsigned int sizel0;
     unsigned int size1;
     unsigned int size0;
+    unsigned int sizel0;
 
     sizel0 = h * sizeof( packet_line0 );
     size0 = sizel0 + sizeof( packet_p0 );

@@ -5071,9 +5071,9 @@ void ccModel::DrawBoneType( ccDrawModelParam *param )
     else
     {
         dp[4].ul64[0] = ( test1 & ~(unsigned long)0x70000 ) | 0x30000;
-        dp[4].ul64[1] = 0x47;
+        dp[4].ul64[1] = 0x47;    // TEST_1
         dp[5].ul64[0] = ccSys->zbuf_1 | ( 1UL << 32 );
-        dp[5].ul64[1] = 0x4e;
+        dp[5].ul64[1] = 0x4e;    // ZBUF_1
         dp += 6;
     }
     dp[0].ul64[0] = param->alpha;
