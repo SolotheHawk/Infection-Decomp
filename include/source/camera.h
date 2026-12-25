@@ -82,6 +82,8 @@ public:
     unsigned int moveY;                          // 0x54
     unsigned int offsY;                          // 0x58
     unsigned int posY;                           // 0x5c
+    // empty, so that new ccRasterNoizeMenuSDM runs the array's constructor loop, as retail does
+    ccRasterNoizeMenuSD() {}
 };
 
 struct ccEvOpenStatus
@@ -98,6 +100,19 @@ struct ccEvGstatus
 
 struct ccRasterNoizeMenuSDM
 {   // size 0x300
+    // invented: ccNoiz's constructor sets the eight bands up before it stores the set's address
+    ccRasterNoizeMenuSDM( ccLayer *layer )
+    {
+        for ( int i = 0; i < 8; i++ )
+        {
+            ccRasterNoizeMenuSD *n = &noize[i];
+
+            n->Init( layer );
+            n->moveY = 0;
+            n->offsY = 0;
+            n->posY = 0;
+        }
+    }
     ccRasterNoizeMenuSD noize[8];                // 0x00
 };
 

@@ -1251,7 +1251,6 @@ ccMenuList::ccMenuList()
 ccNoiz::ccNoiz
 ================
 */
-#ifdef NON_MATCHING // 001bb080 __ct__6ccNoizFv OPEN: 76 of 113 words, inline: retail runs the array constructor loop of new ccRasterNoizeMenuSDM, so ccRasterNoize needs an inline ccRasterNoize() {} in syslayer.h (74 words with it)
 ccNoiz::ccNoiz()
 {
     cntRn = 0;
@@ -1259,13 +1258,11 @@ ccNoiz::ccNoiz()
     cntBsRem = 0;
     cntBr = 0;
     noizLayer = new ccLayer( 241, sysLayer.view );
-    raster = new ccRasterNoizeMenuSDM;
-    ccInitRasterNoizeMenu( raster, noizLayer );
+    raster = new ccRasterNoizeMenuSDM( noizLayer );
     ccSetTexRasterNoizeMenu( raster );
     bsample = new ccBufferSampling;
     breverse = new ccBufferReverce;
 }
-#endif
 
 /*
 ================

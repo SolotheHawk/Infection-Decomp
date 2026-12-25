@@ -22,20 +22,7 @@ class ccMenuWindow;
 class ccKanji;
 
 // invented names: what ccNoiz's constructor and SetNoizRn do to all eight raster bands (retail expands them
-// there and in Draw, holding the set's address and the layer once)
-static inline void ccInitRasterNoizeMenu( ccRasterNoizeMenuSDM *m, ccLayer *layer )
-{
-    for ( int i = 0; i < 8; i++ )
-    {
-        ccRasterNoizeMenuSD *n = &m->noize[i];
-
-        n->Init( layer );
-        n->moveY = 0;
-        n->offsY = 0;
-        n->posY = 0;
-    }
-}
-
+// there and in Draw, holding the set's address once)
 static inline void ccSetTexRasterNoizeMenu( ccRasterNoizeMenuSDM *m )
 {
     for ( int i = 0; i < 8; i++ )
