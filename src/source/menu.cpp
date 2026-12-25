@@ -8332,6 +8332,7 @@ void ccMenuCtrl::TargetMenu()
     ccMenuList *ml;
     ccItemParam *ipm;
     char str[177];
+    ccChar *cmnd;
     ccChar *cmndList[8];
     ccItemList itlist[40];
     short sl[20];
@@ -8374,8 +8375,6 @@ void ccMenuCtrl::TargetMenu()
             ipm = ccGetItemParam( ITEM_CODE( il->category, il->id ) );
             if ( il->category == 13 && il->id == 0 )
             {
-                ccChar *cmnd;
-
                 cmnd = cmndSortRoot;
                 while ( cmnd )
                 {
@@ -8406,12 +8405,12 @@ void ccMenuCtrl::TargetMenu()
             {
                 for ( int i = 0; i < 3; i++ )
                 {
-                    ccChar *cmndt = ccPartyManager.memberChar[i];
+                    cmnd = ccGetPartyChar( i );
 
-                    if ( cmndt && cmndt->condition.dead == 0 )
+                    if ( cmnd && cmnd->condition.dead == 0 )
                     {
-                        ccKanjiStrcat( str, cmndt->GetName(), 16 );
-                        cmndList[cnum] = cmndt;
+                        ccKanjiStrcat( str, cmnd->GetName(), 16 );
+                        cmndList[cnum] = cmnd;
                         cnum++;
                     }
                 }
@@ -8435,30 +8434,28 @@ void ccMenuCtrl::TargetMenu()
             {
                 for ( int i = 0; i < 3; i++ )
                 {
-                    ccChar *cmndt = ccPartyManager.memberChar[i];
+                    cmnd = ccGetPartyChar( i );
 
-                    if ( cmndt )
+                    if ( cmnd )
                     {
                         if ( sid == 180 )
                         {
-                            if ( cmndt->condition.dead == 0 ||
-                                 cmndt->condition.dead == 5 )
+                            if ( cmnd->condition.dead == 0 ||
+                                 cmnd->condition.dead == 5 )
                             {
                                 continue;
                             }
                         }
-                        else if ( cmndt->condition.dead != 0 )
+                        else if ( cmnd->condition.dead != 0 )
                         {
                             continue;
                         }
-                        ccKanjiStrcat( str, cmndt->GetName(), 16 );
-                        cmndList[cnum] = cmndt;
+                        ccKanjiStrcat( str, cmnd->GetName(), 16 );
+                        cmndList[cnum] = cmnd;
                         cnum++;
                     }
                 }
             }
-            ccChar *cmnd;
-
             cmnd = cmndSortRoot;
             while ( cmnd )
             {
@@ -8466,7 +8463,7 @@ void ccMenuCtrl::TargetMenu()
                 {
                     break;
                 }
-                if ( cmnd->cmndDist <= tr + cmnd->base->width )
+                if ( cmnd->GetCmndDist() <= tr + cmnd->GetBaseParam()->width )
                 {
                     if ( tt & cmnd->base->type )
                     {
@@ -8560,9 +8557,15 @@ void ccMenuCtrl::TargetMenu()
             {
                 float pos0[4];
                 ccChar *cmndt;
-                ccChar *cmnd;
 
-                cmndt = ( spm->type & 0x2000 ) ? plw.pw : cmndTarget;
+                if ( spm->type & 0x2000 )
+                {
+                    cmndt = plw.pw;
+                }
+                else
+                {
+                    cmndt = cmndTarget;
+                }
                 sceVu0CopyVector( pos0, cmndt->posP );
                 if ( cmndTarget->base->type & 6 )
                 {
