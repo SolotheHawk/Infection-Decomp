@@ -78,7 +78,7 @@ static void avoidObstacle( float *np, float *tp, float *cp, CAMERA *cam );
 ccThCamera
 ================
 */
-#ifdef NON_MATCHING // 00160610 ccThCamera__FPv OPEN: 223 of 237 words, size/frame: loop counter register and the sfList stores
+#ifdef NON_MATCHING // 00160610 ccThCamera__FPv OPEN: 223 of 237 words, size/frame: retail has both camera copies on one source line (pos by lq into ecam, by four floats into bcam; a chained assignment calls operator= out of line here) and the new ccCam result goes through v0; loop counter register
 void ccThCamera( void *data )
 {
     ccTscb *tsm = (ccTscb *)data;
