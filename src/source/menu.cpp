@@ -18535,12 +18535,19 @@ void ccMenuCtrl::TradeMenu()
                 if ( i < 3 )
                 {
                     il = &tsil[i * 4];
-                    if ( il->category >= 0 && il->category != 15
-                         && il->id >= 0
-                         && ccGetTradeSW( saveData, base->id - 66, i ) )
+                    if ( il->category >= 0 )
                     {
-                        ts[tsn] = i;
-                        tsn++;
+                        if ( il->category != 15 )
+                        {
+                            if ( il->id >= 0 )
+                            {
+                                if ( ccGetTradeSW( saveData, base->id - 66, i ) )
+                                {
+                                    ts[tsn] = i;
+                                    tsn++;
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -18640,13 +18647,18 @@ void ccMenuCtrl::TradeMenu()
         {
             il = &tsil[ts[temp[4]]];
         }
-        if ( ( ccSys->pad[0].push & 0x10 ) && il->category >= 0
-             && il->category < 10 )
+        if ( ( ccSys->pad[0].push & 0x10 ) )
         {
-            ccSeOn( 18 );
-            itemNum = ( il->category << 16 ) | il->id;
-            ChangeMenu( 64 );
-            break;
+            if ( il->category >= 0 )
+            {
+                if ( il->category < 10 )
+                {
+                    ccSeOn( 18 );
+                    itemNum = ( il->category << 16 ) | il->id;
+                    ChangeMenu( 64 );
+                    break;
+                }
+            }
         }
         i = ccPushButton();
         if ( i == saveData->assignPADcancel )
@@ -21760,9 +21772,12 @@ void ccMenuCtrl::RecordMenu()
         }
         break;
     case 7:
-        if ( waitCount == 0 && saveSys->result == 1 )
+        if ( waitCount == 0 )
         {
-            proccess = 4;
+            if ( saveSys->result == 1 )
+            {
+                proccess = 4;
+            }
         }
         break;
     case 100:
@@ -21796,12 +21811,15 @@ void ccMenuCtrl::RecordMenu()
     {
         pn = saveSys->result;
         pns = pn & 0xfff;
-        if ( pns == 0 && proccess != 1 )
+        if ( pns == 0 )
         {
-            saveSys->NextProccess( 0 );
-            menuStatus = 3;
-            waitCount = 10;
-            proccess = 1;
+            if ( proccess != 1 )
+            {
+                saveSys->NextProccess( 0 );
+                menuStatus = 3;
+                waitCount = 10;
+                proccess = 1;
+            }
         }
         if ( pns == 2 )
         {
@@ -21847,11 +21865,14 @@ void ccMenuCtrl::RecordMenu()
                 menuStatus = 3;
                 waitCount = 10;
             }
-            if ( waitCount == 0 && ccPushOK() )
+            if ( waitCount == 0 )
             {
-                saveSys->NextProccess( 0 );
-                waitCount = 10;
-                ccMsg->cursol = 0;
+                if ( ccPushOK() )
+                {
+                    saveSys->NextProccess( 0 );
+                    waitCount = 10;
+                    ccMsg->cursol = 0;
+                }
             }
         }
         if ( pn & 0x8000 )
@@ -23047,10 +23068,13 @@ void ccMenuCtrl::GateMenu()
     {
     case 0:
         cmndTargetFix = 1;
-        if ( firstTime && ccCheckTarget( cmndTarget ) )
+        if ( firstTime )
         {
-            cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
-            menuFade->EntryFlash( 8, 0x3040c0c0, 0.0f, 0.0f, 512.0f, 448.0f );
+            if ( ccCheckTarget( cmndTarget ) )
+            {
+                cmndTarget->EntryAffect( plw.pw, 11, 0, 0, 0 );
+                menuFade->EntryFlash( 8, 0x3040c0c0, 0.0f, 0.0f, 512.0f, 448.0f );
+            }
         }
         ExtractChoices();
         y = 0;
@@ -23080,9 +23104,12 @@ void ccMenuCtrl::GateMenu()
         y = 0;
         for ( i = 0; i < 5; i++ )
         {
-            if ( ( saveData->townMoveFlag & ( 1 << i ) ) && i != game->town )
+            if ( ( saveData->townMoveFlag & ( 1 << i ) ) )
             {
-                y++;
+                if ( i != game->town )
+                {
+                    y++;
+                }
             }
         }
         if ( y == 0 )
