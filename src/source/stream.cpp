@@ -7,6 +7,8 @@
 #include "source/strdemo.h"
 #include "source/strtbl.h"
 #include "source/strtblp.h"
+#include "sdk/libcdvd.h"
+#include "sdk/sce.h"
 #include "system/cdvd.h"
 #include "system/sysmem.h"
 #include "system/syspcm.h"
@@ -144,21 +146,102 @@ static void ccReadThread( ccTscb *tsm )
 ccStreamLoadPlay::ReadThread
 ================
 */
-#ifdef NON_MATCHING // 00198330 ReadThread__16ccStreamLoadPlayFP6ccTscb
 void ccStreamLoadPlay::ReadThread( ccTscb *tsm )
 {
-    unsigned int rsize;                      // v0
-    char *radrs;                             // sp+124
-    ccStreamReader *rp;                      // s0
-    unsigned int lsn;                        // s5
-    unsigned int sect;                       // v0
-    int filesize;                            // v0
-    char *readBuff;                          // v0
-    int rest;                                // v0
-    int loopNum;                             // v0
-    // TODO
+    unsigned int rsize;
+    char *radrs;
+    ccStreamReader *rp;
+    unsigned int lsn;
+    unsigned int sect;
+    int rest;
+
+    while ( readNum < ccsNum )
+    {
+        tsm->mask &= ~4;
+        if ( ccsTbl[readNum].flag & 1 )
+        {
+            ccsTbl[readNum].flag |= 0x20;
+            while ( ccsTbl[readNum].flag & 0x20 )
+            {
+                tsm->Breath( 1 );
+            }
+        }
+        tsm->mask |= 4;
+        if ( ccsTbl[readNum].type == -2 )
+        {
+            readNum++;
+            continue;
+        }
+        if ( !saveData->parodyFlag )
+        {
+            if ( !saveData->voice )
+            {
+                lsn = ccCd->fpStream[sd->type].lsn + ( binOfs + 2047 ) / 2048;
+            }
+            else
+            {
+                lsn = ccCd->fpStreamP[sd->type].lsn + ( binOfs + 2047 ) / 2048;
+            }
+        }
+        else
+        {
+            lsn = ccCd->fpStreamP[sd->type].lsn + ( binOfs + 2047 ) / 2048;
+        }
+        lsn += ( ccsTbl[readNum].ofs + 2047 ) / 2048;
+        ccCd->StStart( lsn );
+        if ( ccsTbl[readNum].gzip )
+        {
+            rp = &reader2;
+        }
+        else
+        {
+            rp = &reader;
+        }
+        rest = ccsTbl[readNum].size;
+        fileSize[readNum] = rest;
+        while ( rest )
+        {
+            if ( rp->CheckCancelWriteBlock() )
+            {
+                break;
+            }
+            rsize = rp->CheckWriteBlock( &radrs );
+            if ( rsize )
+            {
+                ccASSERT( blocksize == rsize );
+                rsize = rsize < rest ? rsize : rest;
+                sect = ( rsize + 2047 ) / 2048;
+                if ( !testFlag )
+                {
+                    ccCd->Read2( lsn, sect, radrs );
+                }
+                else
+                {
+                    ccCd->ReadSt( sect, radrs );
+                }
+                rp->SetWriteBlock( rsize );
+                rest -= rsize;
+            }
+        }
+        rp->EndWriteBlock();
+        readNum++;
+        if ( testFlag )
+        {
+            sceCdStStop();
+        }
+    }
+    if ( testFlag )
+    {
+        sceCdStStop();
+    }
+    tsm->mask &= ~4;
+    rp->EndWriteBlock();
+    tsm->param[1] = 1;
+    while ( 1 )
+    {
+        tsm->Breath( 1 );
+    }
 }
-#endif
 
 /*
 ================
@@ -175,14 +258,35 @@ static void ccGzipThread( ccTscb *tsm )
 ccStreamLoadPlay::GzipDecodeThread
 ================
 */
-#ifdef NON_MATCHING // 00198700 GzipDecodeThread__16ccStreamLoadPlayFP6ccTscb
 void ccStreamLoadPlay::GzipDecodeThread( ccTscb *tsm )
 {
-    int rest;                                // v0
-    int rnum;                                // s0
-    // TODO
+    int rest;
+    int rnum;
+
+    rnum = 0;
+    ungzip.SetBuffer( &reader2, &reader );
+    while ( rnum < ccsNum )
+    {
+        if ( ccsTbl[rnum].type == -2 )
+        {
+            rnum++;
+            continue;
+        }
+        if ( !ccsTbl[rnum].gzip )
+        {
+            rnum++;
+            continue;
+        }
+        while ( !( rest = fileSize[rnum] ) )
+        {
+            tsm->Breath( 1 );
+        }
+        ungzip.Decode( rest );
+        rnum++;
+    }
+    ccDeleteThread( tsm );
+    tsm->Breath( 1 );
 }
-#endif
 
 /*
 ================
@@ -316,22 +420,71 @@ void ccStreamLoadPlay::searchPreLoad()
 ccLoadStreamOnMemReadTh
 ================
 */
-#ifdef NON_MATCHING // 00199770 ccLoadStreamOnMemReadTh__FP6ccTscb
 static void ccLoadStreamOnMemReadTh( ccTscb *tsm )
 {
-    unsigned int rsize;                      // v0
-    char *radrs;                             // sp+124
-    unsigned int blocksize;                  // v0
-    unsigned int rest;                       // s0
-    unsigned int lsn;                        // v0
-    unsigned int sect;                       // v0
-    ccRingBufferTh *rp;                      // v0
-    int *param;                              // v0
-    STREAMDATA *sdata;                       // s0
-    ccStreamLoadOnmTbl *onm;                 // v0
-    // TODO
+    unsigned int rsize;
+    char *radrs;
+    unsigned int rest;
+    unsigned int lsn;
+    unsigned int sect;
+    ccRingBufferTh *rp;
+    int *param;
+    STREAMDATA *sdata;
+    ccStreamLoadOnmTbl *onm;
+    unsigned int blocksize;
+
+    onm = (ccStreamLoadOnmTbl *)tsm->GetParam( 0 );
+    sdata = onm->sd;
+    param = onm->param;
+    if ( sdata->gzip )
+    {
+        rp = onm->rb0;
+    }
+    else
+    {
+        rp = onm->rb1;
+    }
+    tsm->mask |= 4;
+    tsm->name = "StreamRead";
+    blocksize = rp->blockSize;
+    if ( !saveData->parodyFlag )
+    {
+        if ( !saveData->voice )
+        {
+            lsn = ccCd->fpStream[strPtr->sd->type].lsn + ( *param + 2047 ) / 2048;
+        }
+        else
+        {
+            lsn = ccCd->fpStreamP[strPtr->sd->type].lsn + ( *param + 2047 ) / 2048;
+        }
+    }
+    else
+    {
+        lsn = ccCd->fpStreamP[strPtr->sd->type].lsn + ( *param + 2047 ) / 2048;
+    }
+    lsn += ( sdata->ofs + 2047 ) / 2048;
+    ccCd->StStart( lsn );
+    rest = sdata->size;
+    while ( rest )
+    {
+        rsize = rp->CheckWriteBlock( &radrs );
+        if ( rsize )
+        {
+            ccASSERT( blocksize == rsize );
+            sect = rsize < rest ? rsize : rest;
+            ccCd->ReadSt( ( sect + 2047 ) / 2048, radrs );
+            rp->SetWriteBlock( sect );
+            rest -= sect;
+        }
+    }
+    rp->EndWriteBlock();
+    sceCdStStop();
+    onm->rend = 1;
+    while ( 1 )
+    {
+        tsm->Breath( 1 );
+    }
 }
-#endif
 
 /*
 ================
