@@ -11,6 +11,15 @@ This repository holds no game data. To build or check anything you need your own
 ![Progress](docs/progress.svg)
 
 <!-- figures:begin status -->
+| state | functions |
+|---|---|
+| **matched** | **4,157 of 4,466 (93.08%)**, 81.92% of the code bytes |
+| byte-exact, but held back by the code rules | 35 |
+| written, not matching yet | 226 |
+| not written yet | 48 (11 of 198 source files are still missing) |
+
+The game's executable and its four overlays, rebuilt with the matched code in place, are identical to retail's, and
+so are all 2,178 data objects defined so far.
 <!-- figures:end status -->
 
 The total covers the game's own code. Sony's SDK and Metrowerks' runtime library are vendor code and aren't
@@ -29,15 +38,16 @@ Two things about the count are worth knowing:
   had compiled earlier, which no source can express. The build uses a patched copy that sets that state from tables in
   `config/`, one row per affected function or unit, and the source stays ordinary.
 - **A few matches are provisional.** They need a `#pragma` or a `volatile` that fits the retail code, but that nothing
-  proves the original had. They are marked in the source and will be reviewed before the project is called complete.
+  proves the original had. They are marked in the source and may still be withdrawn.
 
 <!-- figures:begin rest -->
+Today 155 matches rest on `config/uninit/`, 28 on `config/helper-regs.tsv`, and nine are provisional.
 <!-- figures:end rest -->
 
 ## Setup
 
-You need Linux on x86-64 with `bash`, GNU `make`, `gcc`, `perl` and GNU `awk`. Put these in place; all of them are
-git-ignored and must never be committed:
+You need Linux on x86-64 with `bash`, GNU `make`, `gcc`, `perl` and GNU `awk` (`python3` and `gdb` only for optional tools).
+Put these in place; all of them are git-ignored and must never be committed:
 
 | item | where it goes |
 |---|---|

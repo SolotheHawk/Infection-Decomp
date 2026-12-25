@@ -78,8 +78,8 @@ int main(int argc, char **argv) {
         "| byte-exact, but held back by the code rules | %ld |\n"
         "| written, not matching yet | %ld |\n"
         "| not written yet | %ld (%d of %d source files are still missing) |\n\n"
-        "The game's executable and its four overlays, rebuilt with the matched code in place, are identical to retail's, and\n"
-        "so are all %s data objects defined so far.\n",
+        "With the matched code in place and retail's own bytes everywhere else, the rebuilt executable and its four overlays\n"
+        "are identical to retail's. So are all %s data objects defined so far.\n",
         b, a, 100.0 * ok / total, 100.0 * okb / bytes, pend + pp, walls, none, nunit - withsrc, nunit, g);
     snprintf(rs, sizeof rs, "Today %s matches rest on `config/uninit/`, %s on `config/helper-regs.tsv`, and %s are provisional.\n",
         argv[8], argv[9], word(atoi(argv[10])));
