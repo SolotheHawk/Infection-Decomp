@@ -3693,33 +3693,9 @@ int ccCheckConditionSkillSuccess( ccChar *t, int s )
     return ret;
 }
 
-// invented name: adds two tolerance deltas, clamped to 0-999 (retail negates
-// both before the first add and passes them as shorts)
-static inline void ccAddToleranceValue( ccTolerance *t, short body, short spirit )
-{
-    t->spirit += spirit;
-    if ( t->spirit > 999 )
-    {
-        t->spirit = 999;
-    }
-    else if ( t->spirit < 0 )
-    {
-        t->spirit = 0;
-    }
-    t->body += body;
-    if ( t->body > 999 )
-    {
-        t->body = 999;
-    }
-    else if ( t->body < 0 )
-    {
-        t->body = 0;
-    }
-}
-
-// invented name: adds lv steps of a level's tolerance gains, clamped to 0-999
-// (retail files the whole of it under the caller's one line)
-static inline void ccAddToleranceRate( ccTolerance *t, ccTolerance *d, int lv )
+// invented name, after ccMulAttribute: adds lv steps of a level's tolerance gains, clamped to 0-999 (retail has no
+// out-of-line copy and files the whole of it under the caller's one line)
+static inline void ccMulTolerance( ccTolerance *t, ccTolerance *d, int lv )
 {
     t->spirit += d->spirit * lv;
     if ( t->spirit > 999 )
@@ -3755,6 +3731,7 @@ void ccSetLevelParam( ccSpcParam *p, int lvs )
     ccCharBaseParam *base;
     ccBattleAbility ba;
     ccAttribute atr;
+    ccTolerance tol;
 
     elm = &p->elm;
     tbl = &LevelUpParamTbl[p->base.id];
@@ -3763,7 +3740,7 @@ void ccSetLevelParam( ccSpcParam *p, int lvs )
     {
         ccMulBattleAbility( &elm->battleAbility, &tbl->battleAbility, lv );
         ccMulAttribute( &elm->attribute, &tbl->attribute, lv );
-        ccAddToleranceRate( &elm->tolerance, &tbl->tolerance, lv );
+        ccMulTolerance( &elm->tolerance, &tbl->tolerance, lv );
         p->maxHP += tbl->maxHP * lv;
         p->maxSP += tbl->maxSP * lv;
     }
@@ -3795,7 +3772,9 @@ void ccSetLevelParam( ccSpcParam *p, int lvs )
             atr.thunder = -tbl->attribute.thunder;
             atr.dark = -tbl->attribute.dark;
             ccAddAttribute( &elm->attribute, &atr, 999, 0 );
-            ccAddToleranceValue( &elm->tolerance, -tbl->tolerance.body, -tbl->tolerance.spirit );
+            tol.spirit = -tbl->tolerance.spirit;
+            tol.body = -tbl->tolerance.body;
+            ccAddTolerance( &elm->tolerance, &tol, 999, 0 );
             p->maxHP -= tbl->maxHP;
             p->maxSP -= tbl->maxSP;
         }
