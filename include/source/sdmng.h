@@ -434,7 +434,6 @@ public:
     long GetEventFlag( int n ) { return eventFlag[n]; }
     long CheckEventFlag( int g, int n ) { return eventFlag[g] & ( (long)1 << n ); }
     void ClearEventFlag( int g, int n ) { eventFlag[g] &= ~( (long)1 << n ); }
-    int CheckStrList( int n ) { return dtStrList[n / 32] & ( 1 << ( n % 32 ) ); }
     int CheckBgmList( int n ) { return dtBgmList[n / 32] & ( 1 << ( n % 32 ) ); }
     void SetEventFlag( int g, int n ) { eventFlag[g] |= (long)1 << n; }
     void AddStrList( int n ) { dtStrList[n / 32] |= 1 << ( n % 32 ); }

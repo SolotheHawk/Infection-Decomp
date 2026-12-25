@@ -1588,7 +1588,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
 ccEvent::Execute
 ================
 */
-#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii OPEN: 8954 of 9677 words, control flow: every case written, but the code is shorter than retail, so most words only shifted; cases 6, 37 to 39 load sm->name before ccMsg (ccEvMsgData has no accessor); 8, 9 hold their strings elsewhere; 102 to 112 read saveData in another order (ccSaveData accessors); 45, 68 to 71 differ in argument order or branches; cases from 72 on are not compared one by one; the stack frame is 48 bytes short
+#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii OPEN: 6319 of 9681 words, control flow: every case written, but the code is shorter than retail, so most words only shifted; cases 6, 37 to 39 load sm->name before ccMsg (ccEvMsgData has no accessor); 8, 9 hold their strings elsewhere; 102 to 112 read saveData in another order (ccSaveData accessors); 45, 68 to 71 differ in argument order or branches; cases from 72 on are not compared one by one; the stack frame is 48 bytes short
 // invented name: the registered party character with that code (the code is
 // read again on every turn of the loop)
 static inline ccSpcChar *ccEvFindSpc( const short &code )
