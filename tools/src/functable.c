@@ -216,8 +216,9 @@ int main( int argc, char **argv )
         }
         if ( !u && ( s[12] >> 4 ) == 13 )
         {
-            /* MW-merged inline copy (nested-class ctor/dtor): game code, owning unit not recorded */
-            printf( "%s\t%08x\t%u\t?\tinline\t%s\t%s\n", g_ovl[ovl], addr, sz, sym, sym );
+            /* MW-merged inline copy: owning unit not recorded. Game code, except the members of Metrowerks' own
+               std classes (exception, logic_error, length_error), which are its library's */
+            printf( "%s\t%08x\t%u\t?\t%s\t%s\t%s\n", g_ovl[ovl], addr, sz, strstr( sym, "Q23std" ) ? "msl" : "inline", sym, sym );
             rows++;
             continue;
         }

@@ -1077,7 +1077,7 @@ gcmn	00409510	156	source/areab0.cpp	game	DrawFloor	DrawFloor__11EVENTAREAB0Fv
 gcmn	004d2750	1064	source/kyvia04.cpp	game	DeadKyviaCam	DeadKyviaCam__13ccBossKyvia04Fv
 main	00139330	544	system/libcc3d.cpp	game	CheckRange	CheckRange__13ccDirectLightFP14ccLightSetInfoPf
 main	0011be00	24	sdk	sdk	sceSifSetSysCmdBuffer	sceSifSetSysCmdBuffer
-main	0010db90	168	?	inline	__dt__Q23std11logic_errorFv	__dt__Q23std11logic_errorFv
+main	0010db90	168	?	msl	__dt__Q23std11logic_errorFv	__dt__Q23std11logic_errorFv
 main	00161700	236	source/camera.cpp	game	cameraGetRot2	cameraGetRot2__FPfi
 main	00134be8	76	sdk	sdk	strupr	strupr
 main	00178250	156	source/sdmng.cpp	game	SetGateRecord	SetGateRecord__10ccSaveDataFii
@@ -1789,7 +1789,7 @@ main	00103a60	172	system/sysframe.cpp	game	ccGetPageAdrs	ccGetPageAdrs__FUcss
 main	001a0ef0	212	source/world_man.cpp	game	SetCenter	SetCenter__9WORLD_MANFff
 gcmn	004596a0	632	source/gmidol.cpp	game	__ct	__ct__9ccGimIdolFP7ccEntry
 gcmn	0056bfd0	2412	source/common.cpp	game	ConditionTimeCount	ConditionTimeCount__6ccCharFv
-main	0010ba30	12	?	inline	what__Q23std9exceptionCFv	what__Q23std9exceptionCFv
+main	0010ba30	12	?	msl	what__Q23std9exceptionCFv	what__Q23std9exceptionCFv
 gcmn	004602a0	1676	source/bosscam.cpp	game	Pad_Control	Pad_Control__9ccBossCamFv
 toppage	004008e0	216	source/toppage.cpp	game	ccThToppage	ccThToppage__FPv
 main	001ccec0	392	source/effect.cpp	game	effFlareRing	effFlareRing__FPfi
@@ -1968,7 +1968,7 @@ main	001328e8	76	sdk	sdk	__malloc_unlock	__malloc_unlock
 gcmn	00424060	8	source/roottown.h	game	DrawFloor	DrawFloor__8ROOTTOWNFv
 gcmn	004458f0	32	source/enemyF.cpp	game	think	think__8ccEnemyFFv
 main	00143810	84	system/libccs.cpp	game	__dt	__dt__14ccStreamReaderFv
-main	0010dad0	184	?	inline	__dt__Q23std12length_errorFv	__dt__Q23std12length_errorFv
+main	0010dad0	184	?	msl	__dt__Q23std12length_errorFv	__dt__Q23std12length_errorFv
 desktop	0041b4e0	56	source/NameEntry.cpp	game	SetKigou	SetKigou__17NameEntry_ControlFv
 gcmn	004424c0	32	source/enemyB.cpp	game	think	think__8ccEnemyBFv
 main	00137e30	120	system/libcc3d.cpp	game	LockBlt	LockBlt__13ccBltGrpChunkFv
@@ -4876,7 +4876,7 @@ desktop	00412e50	960	source/stfroll.cpp	game	_Random	_Random__17ccThStaffRollCtr
 main	00119ae0	16	sdk	sdk	KSeg0	KSeg0
 main	001b3100	492	source/evmng.cpp	game	CheckAreaCode	CheckAreaCode__7ccEventFsss
 gcmn	004d2480	720	source/kyvia04.cpp	game	DeadKyviaVoice	DeadKyviaVoice__13ccBossKyvia04Fv
-main	0010b9e0	76	?	inline	__dt__Q23std9exceptionFv	__dt__Q23std9exceptionFv
+main	0010b9e0	76	?	msl	__dt__Q23std9exceptionFv	__dt__Q23std9exceptionFv
 gcmn	005826b0	632	source/personal.cpp	game	FollowTargetTown	FollowTargetTown__4ccAIFP6ccChar
 gcmn	004b2990	384	source/boss08_c.cpp	game	OnMagicCamera	OnMagicCamera__10ccBoss08_cFPfPfPfi
 gcmn	00426c30	2236	source/town03.cpp	game	Move	Move__7AIRSHIPFv
