@@ -538,7 +538,7 @@ void ccSaveSys::BootCheckProccess()
 ccSaveSys::MainProccess
 ================
 */
-#ifdef NON_MATCHING // 00171c20 MainProccess__9ccSaveSysFv OPEN: 164 words, 2 short (SaveSys buffer in a3, retail s3 then move; second idle test colors differently); also control flow: branch 39 of 240 lands in another block (retail +0x234c)
+#ifdef NON_MATCHING // 00171c20 MainProccess__9ccSaveSysFv OPEN: 15 of 2267 words, register/schedule: in the second idle test proccess, result and the masked message id sit in t0, a0, a1 (retail a0, a1, t0)
 void ccSaveSys::MainProccess()
 {
     int chk;                                 // v0
@@ -615,6 +615,7 @@ void ccSaveSys::MainProccess()
                                 break;
                             }
                             proccess = SAVESYS_WAIT;
+                            return;
                         }
                         else
                         {
@@ -658,6 +659,7 @@ void ccSaveSys::MainProccess()
                                 break;
                             }
                             proccess = SAVESYS_WAIT;
+                            return;
                         }
                         else
                         {
@@ -1005,8 +1007,7 @@ void ccSaveSys::MainProccess()
                     info->clearFlag = saveData->clearFlag;
                     info->parodyFlag = saveData->parodyFlag;
                     info->sum = sum0;
-                    info = saveSys->info;
-                    if ( ccMc->SaveSys( port, 0, info,
+                    if ( ccMc->SaveSys( port, 0, info = saveSys->info,
                                         sizeof( saveSys->info ) )
                         == MCERR_WRITE )
                     {
@@ -1052,10 +1053,9 @@ void ccSaveSys::MainProccess()
                     else
                     {
                         InitInfo();
-                        info = saveSys->info;
                         // SaveSys is checked for the read error here, not the
                         // write error
-                        if ( ccMc->SaveSys( port, 0, info,
+                        if ( ccMc->SaveSys( port, 0, info = saveSys->info,
                                             sizeof( saveSys->info ) )
                             == MCERR_READ )
                         {
