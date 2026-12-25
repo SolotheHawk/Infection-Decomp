@@ -164,6 +164,22 @@ static inline void ccSetGold( ccChar *c, int gold )
     c->base->gold = gold;
 }
 
+// invented name: a character's money, ccSetGold's counterpart
+static inline int ccGetGold( ccChar *c )
+{
+    return c->base->gold;
+}
+
+// invented name: sets a character's money, under ten million
+static inline void ccSetGoldLimit( ccChar *c, int gold )
+{
+    if ( gold >= 10000000 )
+    {
+        gold = 9999999;
+    }
+    c->base->gold = gold;
+}
+
 // invented name: the list's menu to go back to
 static inline int ccGetPrevMenu( ccMenuList *ml )
 {
@@ -4725,18 +4741,18 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
         if ( !game->area )
         {
             vpn = in + num - 99;
-            pr = spc->base->gold + pr * vpn / 2;
+            pr = ccGetGold( spc ) + pr * vpn / 2;
             if ( pr > 9999999 )
             {
                 pr = 9999999;
             }
-            ccSetGold( spc, pr );
+            ccSetGoldLimit( spc, pr );
         }
     }
     else if ( saveData->GetItemSlot( sid ) < 0
               && saveData->GetItemNum( sid, ca, id ) <= 0 )
     {
-        il = saveData->itemList[sid];
+        il = saveData->GetItemList( sid );
         vpr = pr;
         if ( spc->base->id == 1 && ca == 14 && id == 10 )
         {
@@ -4768,18 +4784,18 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
         }
         else
         {
-            il = &saveData->itemList[sid][vpn];
+            il = &saveData->GetItemList( sid )[vpn];
             vpn = il->num;
             saveData->DelItem( sid, il->category, il->id, vpn );
         }
         if ( !game->area )
         {
-            pr = spc->base->gold + vpr * vpn / 2;
+            pr = ccGetGold( spc ) + vpr * vpn / 2;
             if ( pr >= 10000000 )
             {
                 pr = 9999999;
             }
-            ccSetGold( spc, pr );
+            ccSetGoldLimit( spc, pr );
         }
     }
     saveData->AddItem( sid, ca, id, num );
