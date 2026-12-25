@@ -49,12 +49,12 @@ static int readMpeg( VideoDec *vd, ReadBuf *rb, StrFile *file );
 ccDecodeMpeg
 ================
 */
-#ifdef NON_MATCHING // 00409df0 ccDecodeMpeg__FPcUi OPEN: 2 of 107 words, register/schedule: retail forms the address of argp before storing its first byte; lines: our argp store and sceDevctl share retail's lines
+#ifdef NON_MATCHING // 00409df0 ccDecodeMpeg__FPcUi MATCH-PENDING: R17, byte-exact only with a cast on the argp[0] store (retail stores through the address register it passes to sceDevctl, as mwBload does); argp[0], *argp and inline helpers leave 2 words
 int ccDecodeMpeg( char *name, unsigned int flag )
 {
     unsigned char argp[16];                  // sp+64
 
-    argp[0] = 16;
+    *(unsigned char *)argp = 16;
     sceDevctl( "cdrom0:", 0x4382, argp, 1, 0, 0 );
     ccSys->zbuffSw = 0;
     ccSys->SetScreenMode( 640, 448, 2 );

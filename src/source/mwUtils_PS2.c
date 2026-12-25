@@ -21,9 +21,7 @@ void mwInit( void )
 mwBload
 ================
 */
-// parked: retail stores argp[0] through the address it passes
-// (addiu a2,sp,80; sb v0,0(a2)), this stores sp-relative first (the same in mpeg.cpp)
-#ifdef NON_MATCHING // 001001c0 mwBload OPEN: 2 of 64 words, register/schedule: retail stores argp[0] through the address register it passes to sceDevctl; only a pointer cast on the store reproduces it (a steering cast). `lines`: the store is a statement of its own, as written
+#ifdef NON_MATCHING // 001001c0 mwBload MATCH-PENDING: R17, byte-exact only with a cast on the argp[0] store, which makes it go through the address register passed to sceDevctl (the same in mpeg.cpp's ccDecodeMpeg); argp[0], *argp and inline helpers leave 2 words
 int mwBload( char *pFilePath, void *pAddress )
 {
     int rfd;
@@ -42,7 +40,7 @@ int mwBload( char *pFilePath, void *pAddress )
     if ( size > 0 )
     {
         size2 = size;
-        argp[0] = 16;
+        *(unsigned char *)argp = 16;
         sceDevctl( "cdrom0:", 0x4382, argp, 1, 0, 0 );
         size = sceRead( rfd, pAddress, size );
         if ( size >= 0 && size != size2 )
