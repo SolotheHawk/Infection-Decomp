@@ -1909,7 +1909,6 @@ ccChar *ccSpcGetCharPtr( int n )
 inviteSpc
 ================
 */
-#ifdef NON_MATCHING
 // invented name: loads a newly entered character's body and equipment
 inline void ccSPC::LoadSpc( int listNum, int spcID )
 {
@@ -1923,9 +1922,7 @@ inline void ccSPC::LoadSpc( int listNum, int spcID )
     ChangeBoots( listNum, ccGetCharParam( rp->id )->equipment.leg );
     ChangeWeapon( listNum, ccGetCharParam( rp->id )->equipment.weapon );
 }
-#endif
 
-#ifdef NON_MATCHING // 005a08e0 inviteSpc__Fi OPEN: 331 of 412 words, inline/call set: matches only beside the parked bodies (it expands parked spc.cpp functions inline, which the default build calls: 13 calls against retail's 22)
 ccChar *inviteSpc( int spcID )
 {
     int listNum;
@@ -1993,7 +1990,6 @@ ccChar *inviteSpc( int spcID )
     }
     return sw;
 }
-#endif
 
 /*
 ================
