@@ -230,7 +230,6 @@ DecodeShadowModel
 ================
 */
 
-#ifdef NON_MATCHING // 00140920 DecodeShadowModel__FP11ccMmatChunkP12ccChunkIndexP14ccStreamReaderR14ccVertexMinMum OPEN: 35 of 609 words, register/schedule: in the side-strip loop unum and sv1 trade registers (retail a3 and t1)
 int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *readBuff, ccVertexMinMum &vmm )
 {
     int vNum;
@@ -253,11 +252,9 @@ int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *r
     sdnVif0 *nv0;
     float (*nd)[4];
     sdpVif0 *v0;
-    sdpVif1 *v1;
-    sdsVif0 *sv0;
-    sdsVif1 *sv1;
-    ccShadowDmaSide *sd;
-    sdsVif2 *sv2;
+
+
+
 
     mmat->vertexData = 0;
     mmat->normalData = 0;
@@ -325,7 +322,7 @@ int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *r
     s->nf0 = 0;
     s->nf1 = 0;
     s->nf2 = 0;
-    for ( cnt = 0; cnt < pNum; cnt++ )
+    for ( i = 0; i < pNum; i++ )
     {
         id1 = readBuff->ReadS32();
         id2 = readBuff->ReadS32();
@@ -334,10 +331,10 @@ int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *r
         ccShadowGetVertex( s->iv2, &s->vTbl[id2] );
         ccShadowGetVertex( s->iv3, &s->vTbl[id3] );
         nid = SetShadowNormal2( s );
-        s->pTbl[cnt].id1 = id1;
-        s->pTbl[cnt].id2 = id2;
-        s->pTbl[cnt].id3 = id3;
-        s->pTbl[cnt].nid = nid;
+        s->pTbl[i].id1 = id1;
+        s->pTbl[i].id2 = id2;
+        s->pTbl[i].id3 = id3;
+        s->pTbl[i].nid = nid;
         s->id1 = id1;
         s->id2 = id2;
         s->id3 = id3;
@@ -379,10 +376,10 @@ int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *r
     }
     delete[] data;
     size = s->nNum * sizeof( *nd ) + sizeof( sdnVif0 );
-    size += sizeof( sdpVif0 ) + ( pNum + 23 ) / 24 * sizeof( sdpVif1 ) + pNum * sizeof( ccShadowDmaPoly ) +
-            ( pNum + 23 ) / 24 * sizeof( sdpVif2 );
-    size += sizeof( sdsVif0 ) + ( s->wNum + 23 ) / 24 * sizeof( sdsVif1 ) + s->wNum * sizeof( ccShadowDmaSide ) +
-            ( s->wNum + 23 ) / 24 * sizeof( sdsVif2 );
+    cnt = ( pNum + 23 ) / 24;
+    size += sizeof( sdpVif0 ) + cnt * sizeof( sdpVif1 ) + pNum * sizeof( ccShadowDmaPoly ) + cnt * sizeof( sdpVif2 );
+    cnt = ( s->wNum + 23 ) / 24;
+    size += sizeof( sdsVif0 ) + cnt * sizeof( sdsVif1 ) + s->wNum * sizeof( ccShadowDmaSide ) + cnt * sizeof( sdsVif2 );
     dp = ccMalloc( size );
     mmat->csBoneData = dp;
     mmat->csBoneSize = size;
@@ -410,7 +407,7 @@ int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *r
     v0->vif[9] = 0x20000000;
     v0->vif[10] = 0x404000;
     v0->vif[11] = 0x1000303;
-    v1 = (sdpVif1 *)( v0 + 1 );
+    dp = v0 + 1;
     for ( i = 0; i < pNum; )
     {
         int unum = pNum - i;
@@ -418,6 +415,7 @@ int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *r
         {
             unum = 24;
         }
+        sdpVif1 *v1 = (sdpVif1 *)dp;
         v1->vif[0] = 0x11000000;
         v1->vif[1] = 0x6c01c000;
         *(unsigned long *)&v1->vif[2] = unum | 0x5121c00000008000UL;
@@ -440,14 +438,14 @@ int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *r
         v2->vif[1] = 0x14000000 | (int)mc_DrawShadow2 >> 3;
         v2->vif[2] = 0;
         v2->vif[3] = 0;
-        v1 = (sdpVif1 *)( v2 + 1 );
+        dp = v2 + 1;
     }
-    sv0 = (sdsVif0 *)v1;
+    sdsVif0 *sv0 = (sdsVif0 *)dp;
     sv0->vif[0] = 0x11000000;
     sv0->vif[1] = 0x1000404;
     sv0->vif[2] = 0x3000000;
     sv0->vif[3] = 0x20000c2;
-    sv1 = (sdsVif1 *)( sv0 + 1 );
+    dp = sv0 + 1;
     for ( i = 0; i < s->wNum; )
     {
         int unum = s->wNum - i;
@@ -455,13 +453,14 @@ int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *r
         {
             unum = 24;
         }
+        sdsVif1 *sv1 = (sdsVif1 *)dp;
         sv1->vif[0] = 0x11000000;
         sv1->vif[1] = 0x6c01c000;
         *(unsigned long *)&sv1->vif[2] = unum | 0x6122400000008000UL;
         *(unsigned long *)&sv1->vif[4] = 0x5555ee;
         sv1->vif[6] = 0;
         sv1->vif[7] = unum << 17 | 0x6d008001;
-        sd = (ccShadowDmaSide *)( sv1 + 1 );
+        ccShadowDmaSide *sd = (ccShadowDmaSide *)( sv1 + 1 );
         for ( j = 0; j < unum; j++, i++ )
         {
             sd->v1 = s->vTbl[s->wTbl[i].id1].vec;
@@ -470,12 +469,12 @@ int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *r
             sd->idn2 = s->wTbl[i].idn2 + 0x212;
             sd++;
         }
-        sv2 = (sdsVif2 *)sd;
+        sdsVif2 *sv2 = (sdsVif2 *)sd;
         sv2->vif[0] = 0x10000000;
         sv2->vif[1] = 0x14000000 | (int)mc_DrawShadow3 >> 3;
         sv2->vif[2] = 0;
         sv2->vif[3] = 0;
-        sv1 = (sdsVif1 *)( sv2 + 1 );
+        dp = sv2 + 1;
     }
     delete[] s->wTbl;
     delete[] s->vTbl;
@@ -484,7 +483,6 @@ int DecodeShadowModel( ccMmatChunk *mmat, ccChunkIndex *index, ccStreamReader *r
     delete s;
     return 0;
 }
-#endif
 
 // invented name: a DMA tag that sends the size bytes at data by reference
 static inline void ccShadowSetRefTag( _sceDmaTag *tag, void *data, unsigned int size )
