@@ -10,6 +10,7 @@
 #include "source/evmng.h"
 #include "source/mother.h"
 #include "source/opening.h"
+#include "source/mcard.h"
 #include "source/namemsg.h"
 #include "source/sdmng.h"
 #include "source/sndlib.h"
@@ -369,13 +370,152 @@ void Desktop_control::SetWall()
 Desktop_control::SetStream
 ================
 */
-#ifdef NON_MATCHING // 004015c0 SetStream__15Desktop_controlFP8ccStream
 void Desktop_control::SetStream( ccStream *ccsc1 )
 {
-    int n;                                   // s0
-    // TODO
+    int n;
+
+    ccsc = ccsc1;
+    Back = new ccAnm[5];
+    Icon = new ccAnm[12];
+    Logo = new ccAnm;
+    Opening = new ccAnm;
+    Webnews = new ccAnm;
+    Acces = new ccAnm;
+    Audio = new ccAnm;
+    Data = new ccAnm[4];
+    Mailview = new ccAnm[2];
+    BackBar = new ccAnm;
+    Title = new ccAnm;
+    NewIcon = new ccAnm;
+    PageTitle_IN = new ccAnm;
+    PageTitle_OUT = new ccAnm;
+    mask = new ccMask( 64, 0 );
+    backlayer = new ccLayer( 126, 0 );
+    kanjilayer = new ccLayer( 127, 0 );
+    ccLayer::active = backlayer;
+    IconPos[0][0] = -13500.0f;
+    IconPos[0][1] = 8300.0f;
+    IconPos[0][2] = 90000.0f;
+    IconPos[0][3] = 1.0f;
+    IconPos[1][0] = -13500.0f;
+    IconPos[1][1] = 5300.0f;
+    IconPos[1][2] = 90000.0f;
+    IconPos[1][3] = 1.0f;
+    NewIcon->SetAnm( ccsc, "ANM_xddnew0", 0 );
+    NewIcon->Animate();
+    BackBar->SetAnm( ccsc, "ANM_xddback1", 0 );
+    BackBar->Animate();
+    BackAnm[0] = "ANM_xddcamer";
+    BackAnm[1] = "ANM_xddback0";
+    BackAnm[2] = "ANM_xddtunne";
+    BackAnm[3] = "ANM_xddwave0";
+    BackAnm[4] = "ANM_xddrainb";
+    Back[0].SetAnm( ccsc, BackAnm[0], 0 );
+    Back[0].Animate();
+    Back[1].SetAnm( ccsc, BackAnm[1], 0 );
+    Back[1].Animate();
+    Back[2].SetAnm( ccsc, BackAnm[2], 0 );
+    Back[3].SetAnm( ccsc, BackAnm[3], 0 );
+    Back[4].SetAnm( ccsc, BackAnm[4], 0 );
+    OpenAnm[0] = "ANM_xddesk01";
+    Opening->SetAnm( ccsc, OpenAnm[0], 0 );
+    IconAnm[0] = "ANM_xddroll1";
+    IconAnm[1] = "ANM_xddroll2";
+    IconAnm[2] = "ANM_xddroll3";
+    IconAnm[3] = "ANM_xddroll4";
+    IconAnm[4] = "ANM_xddroll5";
+    IconAnm[5] = "ANM_xddroll6";
+    IconAnm_ON[0] = "ANM_xddsele1";
+    IconAnm_ON[1] = "ANM_xddsele2";
+    IconAnm_ON[2] = "ANM_xddsele3";
+    IconAnm_ON[3] = "ANM_xddsele4";
+    IconAnm_ON[4] = "ANM_xddsele5";
+    IconAnm_ON[5] = "ANM_xddsele6";
+    for ( n = 0; n < 6; n++ )
+    {
+        Icon[n].SetAnm( ccsc, IconAnm[n], 0 );
+        ( Icon + 6 )[n].SetAnm( ccsc, IconAnm_ON[n], 0 );
+    }
+    PageTitleAnm_L_O[0] = "ANM_xddl_ou1";
+    PageTitleAnm_L_O[1] = "ANM_xddl_ou2";
+    PageTitleAnm_L_O[2] = "ANM_xddl_ou3";
+    PageTitleAnm_L_O[3] = "ANM_xddl_ou4";
+    PageTitleAnm_L_O[4] = "ANM_xddl_ou5";
+    PageTitleAnm_L_O[5] = "ANM_xddl_ou6";
+    PageTitleAnm_R_O[0] = "ANM_xddr_ou1";
+    PageTitleAnm_R_O[1] = "ANM_xddr_ou2";
+    PageTitleAnm_R_O[2] = "ANM_xddr_ou3";
+    PageTitleAnm_R_O[3] = "ANM_xddr_ou4";
+    PageTitleAnm_R_O[4] = "ANM_xddr_ou5";
+    PageTitleAnm_R_O[5] = "ANM_xddr_ou6";
+    PageTitleAnm_L_I[0] = "ANM_xddl_in1";
+    PageTitleAnm_L_I[1] = "ANM_xddl_in2";
+    PageTitleAnm_L_I[2] = "ANM_xddl_in3";
+    PageTitleAnm_L_I[3] = "ANM_xddl_in4";
+    PageTitleAnm_L_I[4] = "ANM_xddl_in5";
+    PageTitleAnm_L_I[5] = "ANM_xddl_in6";
+    PageTitleAnm_R_I[0] = "ANM_xddr_in1";
+    PageTitleAnm_R_I[1] = "ANM_xddr_in2";
+    PageTitleAnm_R_I[2] = "ANM_xddr_in3";
+    PageTitleAnm_R_I[3] = "ANM_xddr_in4";
+    PageTitleAnm_R_I[4] = "ANM_xddr_in5";
+    PageTitleAnm_R_I[5] = "ANM_xddr_in6";
+    PageTitle_IN->SetAnm( ccsc, PageTitleAnm_R_I[0], 0 );
+    PageTitle_OUT->SetAnm( ccsc, PageTitleAnm_L_O[0], 0 );
+    LogoAnm[0] = "ANM_xddlogo1";
+    LogoAnm[1] = "ANM_xddlogo2";
+    LogoAnm[2] = "ANM_xddlogo3";
+    LogoAnm[3] = "ANM_xddlogo4";
+    LogoAnm[4] = "ANM_xddlogo5";
+    LogoAnm[5] = "ANM_xddlogo6";
+    Logo->SetAnm( ccsc, LogoAnm[0], 0 );
+    TitleLogo[0] = "ANM_xddfade1";
+    TitleLogo[1] = "ANM_xddfade2";
+    TitleLogo[2] = "ANM_xddfade3";
+    TitleLogo[3] = "ANM_xddfade4";
+    TitleLogo[4] = "ANM_xddfade5";
+    TitleLogo[5] = "ANM_xddfade6";
+    Title->SetAnm( ccsc, TitleLogo[0], 0 );
+    MailviewAnm[0] = "ANM_xddpage2";
+    MailviewAnm[1] = "ANM_xddphot0";
+    for ( n = 0; n < 2; n++ )
+    {
+        Mailview[n].SetAnm( ccsc, MailviewAnm[n], 0 );
+    }
+    switch ( volumeNum )
+    {
+    case 0:
+    case 1:
+        WebnewsAnm = "ANM_xddpage3_1";
+        break;
+    case 2:
+        WebnewsAnm = "ANM_xddpage3_2";
+        break;
+    case 3:
+        WebnewsAnm = "ANM_xddpage3_3";
+        break;
+    case 4:
+        WebnewsAnm = "ANM_xddpage3_4";
+        break;
+    }
+    Webnews->SetAnm( ccsc, WebnewsAnm, 0 );
+    AccesAnm = "ANM_xddpage4";
+    Acces->SetAnm( ccsc, AccesAnm, 0 );
+    AudioAnm = "ANM_xddpage5";
+    Audio->SetAnm( ccsc, AudioAnm, 0 );
+    DataAnm[0] = "ANM_xddpage6";
+    DataAnm[1] = "ANM_xddsel60";
+    DataAnm[2] = "ANM_xddsel61";
+    DataAnm[3] = "ANM_xddsel62";
+    for ( n = 0; n < 4; n++ )
+    {
+        Data[n].SetAnm( ccsc, DataAnm[n], 0 );
+    }
+    mask->SetLayer( kanjilayer );
+    mask->SetTex( "xddesk01", "TEX_xddcurs1", 1 );
+    mask->SetUV( 0, 0 );
+    mask->SetSize( 12, 9 );
 }
-#endif
 
 /*
 ================
