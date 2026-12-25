@@ -3882,18 +3882,16 @@ static void ccSetFogBlendColor( float &fog, unsigned int &fogCol, float zz, int 
 ccSetFogBlendColor
 ================
 */
-#ifdef NON_MATCHING // 0013df20 ccSetFogBlendColor__FRfRUifi OPEN: 67 of 131 words, control flow: retail extracts the fog colour bytes (r0, g0, b0) into registers before the first conversion and branches around the final br = fr with the 100.0f load duplicated in both arms; this build folds the byte extractions into their uses
 static void ccSetFogBlendColor( float &fog, unsigned int &fogCol, float zz, int flag )
 {
-    int b0;                                  // s0
-    int g0;                                  // s2
-    int r0;                                  // v1
-    float br;                                // $f20
-    float fr;                                // $f21
-    float tr;                                // $f22
-    float nz;                                // sp+112
-    float fz;                                // sp+112
-
+    int b0;
+    int g0;
+    int r0;
+    float br;
+    float fr;
+    float tr;
+    float nz;
+    float fz;
     if ( flag )
     {
         fog = ( 100.0f - ccDrawEnv::active->blendRate ) * 2.55f;
@@ -3918,19 +3916,16 @@ static void ccSetFogBlendColor( float &fog, unsigned int &fogCol, float zz, int 
         fr = ( zz - nz ) * ( ccDrawEnv::active->farRate + ccDrawEnv::active->nearRate ) / ( fz - nz );
     }
     tr = 1.0f / ( br + fr );
-    b0 = ( ccDrawEnv::active->fogColor >> 16 ) & 0xff;
     g0 = ( ccDrawEnv::active->fogColor >> 8 ) & 0xff;
     r0 = ccDrawEnv::active->fogColor & 0xff;
-    fogCol = (int)( tr * ( br * (int)( ccDrawEnv::active->blendColor & 0xff ) + fr * r0 ) ) +
-             ( (int)( tr * ( br * (int)( ( ccDrawEnv::active->blendColor >> 8 ) & 0xff ) + fr * g0 ) ) << 8 ) +
-             ( (int)( tr * ( br * (int)( ( ccDrawEnv::active->blendColor >> 16 ) & 0xff ) + fr * b0 ) ) << 16 );
-    if ( br <= fr )
-    {
-        br = fr;
-    }
+    b0 = ( ccDrawEnv::active->fogColor >> 16 ) & 0xff;
+    r0 = (int)( tr * ( br * (int)( ccDrawEnv::active->blendColor & 0xff ) + fr * r0 ) );
+    g0 = (int)( tr * ( br * (int)( ( ccDrawEnv::active->blendColor >> 8 ) & 0xff ) + fr * g0 ) );
+    b0 = (int)( tr * ( br * (int)( ( ccDrawEnv::active->blendColor >> 16 ) & 0xff ) + fr * b0 ) );
+    fogCol = r0 + ( g0 << 8 ) + ( b0 << 16 );
+    br = br > fr ? br : fr;
     fog = ( 100.0f - br ) * 2.55f;
 }
-#endif
 
 // invented names: the DMA tag setters, and the material's texture offset (u and v read as one word)
 static inline void ccSetDmaTag( _sceDmaTag *tag, int id, int qwc, void *next )
