@@ -1994,7 +1994,6 @@ static inline void DrawStreamScene( ccStream *stream )
 ccStream::PlaySceneMain
 ================
 */
-#ifdef NON_MATCHING // 001494c0 PlaySceneMain__8ccStreamFP6ccTscbPvUi OPEN: 24 of 155 words, control flow: retail tests flag & 4 twice (beqz to the Breath( 2 ) block, then bnez back to the loop head, 2 words more than ours); everything before it matches
 void ccStream::PlaySceneMain( ccTscb *tscb, void *func, unsigned int flag )
 {
     if ( state & 0x80 )
@@ -2034,9 +2033,13 @@ void ccStream::PlaySceneMain( ccTscb *tscb, void *func, unsigned int flag )
             ResetScene();
             continue;
         }
+        // the original tests the loop flag twice, on two of its lines
         if ( flag & 0x4 )
         {
-            continue;
+            if ( flag & 0x4 )
+            {
+                continue;
+            }
         }
         tscb->Breath( 2 );
         break;
@@ -2044,7 +2047,6 @@ void ccStream::PlaySceneMain( ccTscb *tscb, void *func, unsigned int flag )
     DelSceneObject();
     state |= 0x20;
 }
-#endif
 
 /*
 ================
