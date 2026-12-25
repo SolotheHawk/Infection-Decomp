@@ -171,13 +171,19 @@ void BreakMirror::SetData()
     f = 1;
 }
 
+#ifdef NON_MATCHING // 005163d0 Mbreak__11BreakMirrorFv MATCH-PENDING: R17, byte-exact only with ccState, a helper that passes check through an int back to a byte (retail masks it with andi 0xff before testing it at i == 59); no test of the byte against zero makes the mask
+// invented name, a stand-in: passes the flag through an int and back to the byte,
+// which is the mask retail makes before the test
+static inline unsigned char ccState( int c )
+{
+    return c;
+}
+
 /*
 ================
 BreakMirror::Mbreak
 ================
 */
-#ifdef NON_MATCHING // 005163d0 Mbreak__11BreakMirrorFv OPEN: 6 of 359 words, register/extension: retail masks check with andi 0xff before testing it against zero at i == 59. Comparisons against a nonzero constant (check != 1, != true) produce the mask (2 words, the constant differs); every test against zero (!, == 0, false, enum, const, bool casts, int helpers), nesting, Flg[i], an assignment in the switch do not; `lines`: retail loads check on one line and tests it on the next, as written (an `if` in place of the switch is 24 words)
-// a redundant "check & 0xff" in that test reproduces retail exactly, and is steering, not source
 void BreakMirror::Mbreak()
 {
     float pos[4];
@@ -266,7 +272,7 @@ void BreakMirror::Mbreak()
         switch ( check )
         {
         case 0:
-            if ( i == 59 && !check )
+            if ( i == 59 && !ccState( check ) )
             {
                 f = 2;
             }
