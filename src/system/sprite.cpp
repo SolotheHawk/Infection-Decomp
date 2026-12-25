@@ -850,7 +850,6 @@ void ccSprite::Trans()
 ccSprite::SetTex
 ================
 */
-#ifdef NON_MATCHING // 0015c2f0 SetTex__8ccSpriteFPcPci OPEN: 30 of 110 words, register and load order in the inlined TEX0 helper
 void ccSprite::SetTex( char *ccs, char *chunk, int tr )
 {
     ccClutChunk *cc;
@@ -865,7 +864,7 @@ void ccSprite::SetTex( char *ccs, char *chunk, int tr )
         cc = (ccClutChunk *)ccIndexChunk( tc->clutIndex );
         if ( cc )
         {
-            *(unsigned long *)&tex0 = ccGetTexClutTex0( tc, *(unsigned long *)&cc->tex0 );
+            *(unsigned long *)&tex0 = ccGetTexClutTex0( tc, ccGetClutTex0( cc ) );
             tex1 = tc->tex1;
         }
         else
@@ -885,7 +884,6 @@ void ccSprite::SetTex( char *ccs, char *chunk, int tr )
         clutChunk = cc;
     }
 }
-#endif
 
 /*
 ================

@@ -1049,13 +1049,22 @@ static inline int ccFtoI0( float f )
     return d;
 }
 
-// invented name: a texture's TEX0 with the CLUT's taken from its index, or def while the index has no chunk
+// invented name: a CLUT's own share of TEX0. ccSprite::SetTex loads it ahead of the texture's, as a call returning it
+// does; a plain member read loads after
+static inline unsigned long ccGetClutTex0( ccClutChunk *clut )
+{
+    return *(unsigned long *)&clut->tex0;
+}
+
+// invented name: a texture's TEX0 with that of the CLUT its index names, when there is one, and def's bits
 static inline unsigned long ccGetTexClutTex0( ccTexChunk *tc, unsigned long def )
 {
-    return ( ccIndexChunk( tc->clutIndex )
-                 ? *(unsigned long *)&tc->tex0 | *(unsigned long *)&( (ccClutChunk *)ccIndexChunk( tc->clutIndex ) )->tex0
-                 : *(unsigned long *)&tc->tex0 )
-        | def;
+    unsigned long tex0;
+
+    tex0 = ccIndexChunk( tc->clutIndex )
+               ? *(unsigned long *)&tc->tex0 | ccGetClutTex0( (ccClutChunk *)ccIndexChunk( tc->clutIndex ) )
+               : *(unsigned long *)&tc->tex0;
+    return tex0 | def;
 }
 
 // the VU0 microprogram and the display list set-up's DMA chain (the linker's labels)
