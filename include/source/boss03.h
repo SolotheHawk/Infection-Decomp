@@ -159,6 +159,14 @@ public:
     virtual void Think();
     virtual void Slave();
     void OnExitLeaf();
+    // invented name: tells the boss that a leaf has left, unless it is in its epitaph
+    void _NotifyLeafExit()
+    {
+        if ( !CheckEpitaph() )
+        {
+            OnExitLeaf();
+        }
+    }
     void OnThinkEpitaphWave();
     void SetupLeafObjPtr();
     void OnThinkLaser();
@@ -204,6 +212,8 @@ public:
     void _EntryLeaves( int on );
     // invented name: orders every leaf that has dropped and is still in play
     void _OrderDroppedLeaves( int on );
+    // invented name: the twelve leaves
+    ccBoss03Leaf *GetLeaves() { return (ccBoss03Leaf *)slaveCtrl[0]; }
     // invented name: counts the leaves that have dropped
     int _CountDroppedLeaves( ccBoss03Leaf *slv );
 

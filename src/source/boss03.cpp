@@ -29,12 +29,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// invented name: a boss slave seen as a leaf
-static inline ccBoss03Leaf *AsLeaf( ccBoss *b )
-{
-    return (ccBoss03Leaf *)b;
-}
-
 /*
 ================
 ccThBoss03Delete
@@ -112,7 +106,7 @@ inline void ccBoss03::_ClearLeafHold()
     ccBoss03Leaf *slv;
     int i;
 
-    slv = (ccBoss03Leaf *)slaveCtrl[0];
+    slv = GetLeaves();
     for ( i = 0; i < 12; i++ )
     {
         slv->condition.hold = 0;
@@ -155,7 +149,7 @@ inline int ccBoss03::_EntryLeaf( int on )
     int id;
 
     id = -1;
-    slv = (ccBoss03Leaf *)slaveCtrl[0];
+    slv = GetLeaves();
     for ( i = 0; i < slaveNum[0]; i++ )
     {
         if ( !slv->m_bDrop )
@@ -185,7 +179,7 @@ inline void ccBoss03::_EntryLeaves( int on )
 
     for ( n = 0; n < 12; n++ )
     {
-        slv = (ccBoss03Leaf *)slaveCtrl[0];
+        slv = GetLeaves();
         for ( i = 0; i < slaveNum[0]; i++ )
         {
             if ( !slv->m_bDrop )
@@ -262,7 +256,7 @@ inline void ccBoss03::_OrderDroppedLeaves( int on )
     ccBoss03Leaf *slv;
     int i;
 
-    slv = (ccBoss03Leaf *)slaveCtrl[0];
+    slv = GetLeaves();
     for ( i = 0; i < 12; i++ )
     {
         if ( slv->m_bDrop && !slv->CheckExit() )
@@ -395,7 +389,7 @@ ccBoss03::~ccBoss03()
 {
     delete anm;
     delete m_anmw;
-    delete[] (ccBoss03Leaf *)slaveCtrl[0];
+    delete[] GetLeaves();
 }
 
 /*
@@ -1298,7 +1292,7 @@ void ccBoss03::OnExitLeaf()
     int i;
     ccBoss03Leaf *leaf;
 
-    leaf = (ccBoss03Leaf *)slaveCtrl[0];
+    leaf = GetLeaves();
     act = CheckActNum();
     if ( act == 27 || act == 28 )
     {
@@ -1312,7 +1306,7 @@ void ccBoss03::OnExitLeaf()
         }
         leaf++;
     }
-    leaf = (ccBoss03Leaf *)slaveCtrl[0];
+    leaf = GetLeaves();
     for ( i = 0; i < 12; i++ )
     {
         leaf->m_bDrop = 0;
@@ -1371,7 +1365,7 @@ void ccBoss03::OnThinkNeutral()
     }
     else if ( m_breserveLaser )
     {
-        if ( _CountDroppedLeaves( (ccBoss03Leaf *)slaveCtrl[0] ) == 0 )
+        if ( _CountDroppedLeaves( GetLeaves() ) == 0 )
         {
             if ( m_bHighDrive && m_laserCount > 0 )
             {
@@ -1395,7 +1389,7 @@ void ccBoss03::OnThinkNeutral()
     }
     else if ( m_bReserveLeafDrop )
     {
-        if ( _CountDroppedLeaves( (ccBoss03Leaf *)slaveCtrl[0] ) == 12 )
+        if ( _CountDroppedLeaves( GetLeaves() ) == 12 )
         {
             if ( GetPP() > GetMaxPP() >> 2 )
             {
@@ -2379,7 +2373,6 @@ void ccBoss03::OnThinkRise()
 ccBoss03::OnThinkFall
 ================
 */
-#ifdef NON_MATCHING // 0048e3d0 OnThinkFall__8ccBoss03Fv MATCH-PENDING: R17, exact only through AsLeaf, a cast-only helper used at this one site while the same cast elsewhere stays plain (a steering device); without it 5 words open
 void ccBoss03::OnThinkFall()
 {
     int i;
@@ -2410,7 +2403,7 @@ void ccBoss03::OnThinkFall()
         UnlockPlayer();
         EntryCmndTarget();
         pos[2] = 0;
-        leaf = AsLeaf( slaveCtrl[0] );
+        leaf = GetLeaves();
         if ( _CountDroppedLeaves( leaf ) == 12 )
         {
             for ( i = 0; i < 12; i++ )
@@ -2427,7 +2420,6 @@ void ccBoss03::OnThinkFall()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -2990,19 +2982,13 @@ void ccBoss03Leaf::OnThinkDestroy()
 ccBoss03Leaf::OnExit
 ================
 */
-#ifdef NON_MATCHING // 004903f0 OnExit__12ccBoss03LeafFv MATCH-PENDING: R17, local m is not in retail (an inline helper's parameter holds master)
 void ccBoss03Leaf::OnExit()
 {
     exit = 1;
-    ccBoss *m = master;
-    if ( !m->CheckEpitaph() )
-    {
-        ( (ccBoss03 *)m )->OnExitLeaf();
-    }
+    ( (ccBoss03 *)master )->_NotifyLeafExit();
     ccDeleteCmnd( this );
     m_bPrepareExplode = 0;
 }
-#endif
 
 /*
 ================
@@ -3296,28 +3282,16 @@ ccBoss03LaserShock::~ccBoss03LaserShock()
 ccBoss03LaserShock::Init
 ================
 */
-#ifdef NON_MATCHING // 004913a0 Init__18ccBoss03LaserShockFP5ccObjP5ccObji MATCH-PENDING: R17, local ob is not in retail (an inline helper's parameter holds the object)
 void ccBoss03LaserShock::Init( ccObj *o, ccObj *l, int idx )
 {
     m_index = idx;
     obj = o;
     leaf = l;
     transparency = 1.0f;
-    ccObj *ob = obj;
-    if ( ob->parent == 0 )
-    {
-        sceVu0CopyMatrix( ob->lwMatrix, ob->matrix );
-        ob->matCalcSW = 0;
-    }
-    else
-    {
-        ob->_SetLWMatrix();
-    }
-    sceVu0CopyVector( basePos, ob->lwMatrix[3] );
+    obj->GetWorldPos( basePos );
     m_bDraw = 0;
     m_actCount = 0;
 }
-#endif
 
 /*
 ================
