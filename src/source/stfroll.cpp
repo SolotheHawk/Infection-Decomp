@@ -37,7 +37,7 @@ static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer,
 ccTransCode2Name
 ================
 */
-#ifdef NON_MATCHING // 00412410 ccTransCode2Name__FPUcPUci OPEN: 76 of 86 words, register/schedule, size or frame: retail recomputes bufferSize & -2 in each copy loop's test, this build keeps it in a register from the outer test
+#ifdef NON_MATCHING // 00412410 ccTransCode2Name__FPUcPUci OPEN: 76 of 86 words, register/schedule and size: retail recomputes bufferSize & -2 in each copy loop's test, ours carries the outer test's value into the loops; lines: retail writes the declarations of each copy and each post-increment copy on one line
 static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer, int bufferSize )
 {
     int writeIndex;
@@ -54,8 +54,8 @@ static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer,
         {
             if ( inBuffer[i + 1] == '0' )
             {
-                char *playerName = saveData->plName;
                 int readIndex = 0;
+                char *playerName = saveData->plName;
 
                 for ( ;; )
                 {
@@ -63,16 +63,14 @@ static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer,
                     {
                         break;
                     }
-                    outBuffer[writeIndex] = playerName[readIndex];
-                    readIndex++;
-                    writeIndex++;
+                    outBuffer[writeIndex++] = playerName[readIndex++];
                 }
                 i++;
             }
             else if ( inBuffer[i + 1] == '1' )
             {
-                char *playerRealName = saveData->plRealName;
                 int readIndex = 0;
+                char *playerRealName = saveData->plRealName;
 
                 for ( ;; )
                 {
@@ -80,22 +78,18 @@ static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer,
                     {
                         break;
                     }
-                    outBuffer[writeIndex] = playerRealName[readIndex];
-                    readIndex++;
-                    writeIndex++;
+                    outBuffer[writeIndex++] = playerRealName[readIndex++];
                 }
                 i++;
             }
             else
             {
-                outBuffer[writeIndex] = inBuffer[i];
-                writeIndex++;
+                outBuffer[writeIndex++] = inBuffer[i];
             }
         }
         else
         {
-            outBuffer[writeIndex] = inBuffer[i];
-            writeIndex++;
+            outBuffer[writeIndex++] = inBuffer[i];
         }
     }
 }
