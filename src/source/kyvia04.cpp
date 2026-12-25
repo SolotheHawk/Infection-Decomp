@@ -3050,10 +3050,23 @@ void ccBossKyvia04::HellE_Atk()
 
 /*
 ================
+ccKyviaRndSkill
+================
+*/
+// invented name: one of the seven skills at random (retail loads the count
+// before it calls ccRand, as ExecPatternIndex of boss08_c.cpp does with its num)
+static inline int ccKyviaRndSkill()
+{
+    int num = 7;
+
+    return Skill_KYVIA_VARIOUS[abs( ccRand() % num )];
+}
+
+/*
+================
 ccBossKyvia04::Skill_Atk
 ================
 */
-#ifdef NON_MATCHING // 004dc170 Skill_Atk__13ccBossKyvia04Fv OPEN: 20 of 316 words, register/schedule: retail holds the divisor 7 of each abs( ccRand() % 7 ) in s0, loaded before the ccRand call (li s0,7) and divides by s0, ours loads it after the call into v1 (a plain form and RandMod/RandIndex helper forms all constant-fold it)
 void ccBossKyvia04::Skill_Atk()
 {
     float OffSetPos[4];
@@ -3098,27 +3111,27 @@ void ccBossKyvia04::Skill_Atk()
         if ( actCount == 3 )
         {
             targetChar = KyviaRndTarget();
-            ccItemSkillRequest( SlaveCore, targetChar, Skill_KYVIA_VARIOUS[abs( ccRand() % 7 )], 0 );
+            ccItemSkillRequest( SlaveCore, targetChar, ccKyviaRndSkill(), 0 );
         }
         if ( actCount == 10 )
         {
             targetChar = KyviaRndTarget();
-            ccItemSkillRequest( SlaveCore, targetChar, Skill_KYVIA_VARIOUS[abs( ccRand() % 7 )], 0 );
+            ccItemSkillRequest( SlaveCore, targetChar, ccKyviaRndSkill(), 0 );
         }
         if ( actCount == 20 )
         {
             targetChar = KyviaRndTarget();
-            ccItemSkillRequest( SlaveCore, targetChar, Skill_KYVIA_VARIOUS[abs( ccRand() % 7 )], 0 );
+            ccItemSkillRequest( SlaveCore, targetChar, ccKyviaRndSkill(), 0 );
         }
         if ( actCount == 40 )
         {
             targetChar = KyviaRndTarget();
-            ccItemSkillRequest( SlaveCore, targetChar, Skill_KYVIA_VARIOUS[abs( ccRand() % 7 )], 0 );
+            ccItemSkillRequest( SlaveCore, targetChar, ccKyviaRndSkill(), 0 );
         }
         if ( actCount == 50 )
         {
             targetChar = KyviaRndTarget();
-            ccItemSkillRequest( SlaveCore, targetChar, Skill_KYVIA_VARIOUS[abs( ccRand() % 7 )], 0 );
+            ccItemSkillRequest( SlaveCore, targetChar, ccKyviaRndSkill(), 0 );
         }
         if ( anmStatus )
         {
@@ -3133,7 +3146,6 @@ void ccBossKyvia04::Skill_Atk()
         break;
     }
 }
-#endif
 
 /*
 ================
