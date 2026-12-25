@@ -211,7 +211,7 @@ void ccThBossEffect( void *data )
 
     tsm = (ccTscb *)data;
     _g_bossEffManager = new ccBossEffManager;
-    tsm->name = "BOSS EFFECT";
+    tsm->SetName( "BOSS EFFECT" );
     tsm->SetDelete( ccThBossEffectDelete, _g_bossEffManager );
     while ( 1 )
     {

@@ -109,7 +109,7 @@ void ccThGameCtrl( ccTscb *tsm )
     cmndNum = 0;
     startCnt = 0;
     pow = 0;
-    tsm->name = "GAME CTRL";
+    tsm->SetName( "GAME CTRL" );
     ccInitFlyFont();
     ccInitRecoveryReq();
     worldman->townMapMode = ccGetMapMode( saveData, 0 );

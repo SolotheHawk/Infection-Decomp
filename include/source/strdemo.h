@@ -847,4 +847,5 @@ void ccEndStreamDemoThread();
 void ccInitStreamDemoThread();
 int ccGetStreamDemoMsg();
 
+extern int eventMsg;
 #endif // STRDEMO_H

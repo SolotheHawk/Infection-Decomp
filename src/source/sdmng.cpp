@@ -236,7 +236,7 @@ ccThSaveSys
 */
 static void ccThSaveSys( ccTscb *tscb )
 {
-    tscb->name = "SAVE SYS";
+    tscb->SetName( "SAVE SYS" );
     while ( 1 )
     {
         tscb->Breath( 1 );

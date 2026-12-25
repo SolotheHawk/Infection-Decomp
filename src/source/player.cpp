@@ -81,7 +81,7 @@ void ccThPlayer( void *data )
     ccPlayer *pw;
     ccTscb *tsm;
     tsm = (ccTscb *)data;
-    tsm->name = "PLAYER";
+    tsm->SetName( "PLAYER" );
     tsm->SetDelete( ccThPlayerDelete, 0 );
     pw = (ccPlayer *)tsm->GetParam( 0 );
     cmd = tsm->GetParam( 1 ); // the command ccPlayerStart passed; nothing reads it

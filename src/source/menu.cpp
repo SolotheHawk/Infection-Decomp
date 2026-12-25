@@ -4825,7 +4825,7 @@ void ccThMenu( void *data )
     ccTscb *tsmMenu;
 
     tsmMenu = (ccTscb *)data;
-    tsmMenu->name = "MENU";
+    tsmMenu->SetName( "MENU" );
     tsmMenu->mask |= 2;
     ccMenu = new ccMenuCtrl;
     tsmMenu->SetDelete( ccThMenuDelete, ccMenu );
@@ -11567,7 +11567,7 @@ ccThEquipMenu
 static void ccThEquipMenu( ccTscb *tscb )
 {
     tscb->mask |= 2;
-    tscb->name = "EQUIP CHANGE";
+    tscb->SetName( "EQUIP CHANGE" );
     ccSpcManager.ChangeEquip( tscb->GetParam( 1 ), tscb->GetParam( 2 ),
                               tscb->GetParam( 3 ) );
     tscb->param[0] = 0;
@@ -12587,7 +12587,7 @@ static void ccThPartyAdd( ccTscb *tscb )
     int id;
 
     tscb->mask |= 0x12;
-    tscb->name = "PARTY ADD";
+    tscb->SetName( "PARTY ADD" );
     id = ccPartyManager.AddMember( tscb->GetParam( 1 ) );
     ccSleepNoSleepThread( 3, 0 );
     tscb->param[0] = 0;
@@ -13136,7 +13136,7 @@ ccThControllerMenu
 static void ccThControllerMenu( ccTscb *tscb )
 {
     tscb->mask |= 2;
-    tscb->name = "CONTROLLER LOAD";
+    tscb->SetName( "CONTROLLER LOAD" );
     ccLoadFLAddOne( &flContMenu );
     tscb->param[0] = 0;
     for ( ;; )
@@ -25619,7 +25619,7 @@ ccThGtHackMenu
 static void ccThGtHackMenu( ccTscb *tscb )
 {
     tscb->mask |= 2;
-    tscb->name = "GATE HACK";
+    tscb->SetName( "GATE HACK" );
     ccLoadFLAddOne( &flGtHackMenu );
     tscb->param[0] = 0;
     for ( ;; )
@@ -27266,7 +27266,7 @@ static void ccThStrParty( ccTscb *tscb )
         wk->anm[i] = 0;
     }
     tscb->mask |= 2;
-    tscb->name = "STR PARTY";
+    tscb->SetName( "STR PARTY" );
     tscb->func = ccThStrPartyDelete;
     tscb->tmng = wk;
     strFlag = tscb->param[1];

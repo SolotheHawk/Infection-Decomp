@@ -37,7 +37,7 @@ void ccThDfComp( ccTscb *tscb )
     int flg;
 
     flg = 1;
-    tscb->name = "DF_COMP";
+    tscb->SetName( "DF_COMP" );
     dfcomp = new ccDfComp;
     tscb->func = ccThDfCompDelete;
     tscb->tmng = dfcomp;

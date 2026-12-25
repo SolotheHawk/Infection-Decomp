@@ -145,7 +145,7 @@ void ccThBoss06( ccTscb *tscb )
 {
     ccBoss06 *bs;
 
-    tscb->name = "BOSS06";
+    tscb->SetName( "BOSS06" );
     bs = new ccBoss06;
     tscb->func = ccThBoss06Delete;
     tscb->tmng = bs;

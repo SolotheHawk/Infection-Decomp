@@ -463,7 +463,7 @@ void Acces_control::ccThWallLoad( void *tscbtemp )
     ccTscb *tsm;
 
     tsm = (ccTscb *)tscbtemp;
-    tsm->name = "WALL LOAD";
+    tsm->SetName( "WALL LOAD" );
     ccLoadFLAddOne( (ccFileList *)tsm->param[1] );
     tsm->param[0] = 1;
     for ( ;; )

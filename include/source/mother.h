@@ -498,7 +498,7 @@ extern WaveData Wave[];          // wavetbl.cpp
 extern unsigned char ResetOpFlg;  // mother.cpp
 class WORLD_MAN;
 extern WORLD_MAN *worldman;      // mother.cpp
-extern ccStreamLoadPlay *strPtr;  // mother.cpp
+extern ccStreamLoadPlay *strPtr;  // stream.cpp
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern void *overlay_tbl[2];

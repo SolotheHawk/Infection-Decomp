@@ -733,7 +733,7 @@ void Web_control::LoadHtml( ccTscb *tscb )
     ccTscb *tsm;
 
     tsm = tscb;
-    tsm->name = "PAGE LOAD";
+    tsm->SetName( "PAGE LOAD" );
     ccLoadFLAddOne( (ccFileList *)tsm->param[1] );
     tsm->param[0] = 1;
     for ( ;; )

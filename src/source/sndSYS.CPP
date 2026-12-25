@@ -164,7 +164,7 @@ void ccSoundMain( void *data )
     int iopMSINBuffAddr;
 
     tsm = (ccTscb *)data;
-    tsm->name = "SOUND";
+    tsm->SetName( "SOUND" );
     tsm->mask |= 3;
     snd = new ccSound();
     ccSnd = snd;
@@ -1069,7 +1069,7 @@ void ccSoundRpc( void *data )
     int i;
 
     tsm = (ccTscb *)data;
-    tsm->name = "SND_RPC";
+    tsm->SetName( "SND_RPC" );
     tsm->mask |= 3;
     sqStFlag = 0;
     voiceStFlag = 0;

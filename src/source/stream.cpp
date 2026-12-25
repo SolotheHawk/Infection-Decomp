@@ -21,10 +21,6 @@
 ccStreamLoadPlay *strPtr;
 static int streamEndFlag;
 
-// invented name: names a thread (retail loads the thread before the name, as ccTscb::SetParam's callers do
-// their value: a setter's two arguments)
-inline void SetThreadName( ccTscb *tsm, char *name ) { tsm->name = name; }
-
 static void ccLoadStreamOnMemDelete( ccStreamLoadOnmTbl *onm );
 static void ccLoadStreamOnMemReadTh( ccTscb *tsm );
 static void ccLoadStreamOnMemGzipTh( ccTscb *tsm );
@@ -591,14 +587,14 @@ void ccStreamLoadPlay::RequestStrPlay( int param )
     saveLayer = ccLayer::active;
     saveDrawEnv = ccDrawEnv::active;
     tsm0 = ccStartThread( (void ( * )( void * ))ccReadThread, pri + 2, 2048 );
-    SetThreadName( tsm0, "Read" );
+    tsm0->SetName( "Read" );
     tsm0->SetParam( 0, (int)this );
     tsm0->SetParam( 1, 0 );
     tsm2 = ccStartThread( (void ( * )( void * ))ccGzipThread, pri + 3, 0x10000 );
-    SetThreadName( tsm2, "Gzip" );
+    tsm2->SetName( "Gzip" );
     tsm2->SetParam( 0, (int)this );
     tsm1 = ccStartThread( (void ( * )( void * ))ccDecodeThread, pri + 4, 4096 );
-    SetThreadName( tsm1, "Decode" );
+    tsm1->SetName( "Decode" );
     tsm1->SetParam( 0, (int)this );
     tsm1->SetParam( 1, 0 );
     WaitEnd();
@@ -702,7 +698,7 @@ static void ccLoadStreamOnMemReadTh( ccTscb *tsm )
         rp = onm->rb1;
     }
     tsm->mask |= 4;
-    tsm->name = "StreamRead";
+    tsm->SetName( "StreamRead" );
     blocksize = rp->blockSize;
     if ( !saveData->parodyFlag )
     {
@@ -754,7 +750,7 @@ static void ccLoadStreamOnMemGzipTh( ccTscb *tsm )
 
     onm = (ccStreamLoadOnmTbl *)tsm->GetParam( 0 );
     tsm->mask |= 4;
-    tsm->name = "StreamGzip";
+    tsm->SetName( "StreamGzip" );
     onm->ungzip->Decode( 0 );
     onm->gend = 1;
     while ( 1 )
@@ -1039,14 +1035,14 @@ void ccStreamLoadPlay::RequestStrPlayGH( int nowArea, int afterArea )
     saveLayer = ccLayer::active;
     saveDrawEnv = ccDrawEnv::active;
     tsm0 = ccStartThread( (void ( * )( void * ))ccReadThread, pri + 2, 2048 );
-    SetThreadName( tsm0, "Read" );
+    tsm0->SetName( "Read" );
     tsm0->SetParam( 0, (int)this );
     tsm0->SetParam( 1, 0 );
     tsm2 = ccStartThread( (void ( * )( void * ))ccGzipThread, pri + 3, 0x10000 );
-    SetThreadName( tsm2, "Gzip" );
+    tsm2->SetName( "Gzip" );
     tsm2->SetParam( 0, (int)this );
     tsm1 = ccStartThread( (void ( * )( void * ))ccDecodeThread, pri + 4, 4096 );
-    SetThreadName( tsm1, "Decode" );
+    tsm1->SetName( "Decode" );
     tsm1->SetParam( 0, (int)this );
     tsm1->SetParam( 1, 0 );
     WaitEnd();

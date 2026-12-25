@@ -65,7 +65,7 @@ void ccThGameOver( ccTscb *tscb )
     int br;
     ccGameOverNoise *GOnoiz;
 
-    tscb->name = "GAME OVER";
+    tscb->SetName( "GAME OVER" );
     tscb->mask |= 3;
     GOnoiz = new ccGameOverNoise;
     tscb->func = ccThGameOverDelete;

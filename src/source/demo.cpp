@@ -85,7 +85,7 @@ void ccThDemo( void *data )
     ccOpening_Control *open;
 
     tsm = (ccTscb *)data;
-    tsm->name = "DEMO";
+    tsm->SetName( "DEMO" );
     ccSqStop( 0 );
     open = new ccOpening_Control;
     open->SetVolCcs();

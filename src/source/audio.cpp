@@ -719,7 +719,7 @@ static void BgmRead( void *data )
     ccTscb *tsm;
 
     tsm = (ccTscb *)data;
-    tsm->name = "LOAD_BGM";
+    tsm->SetName( "LOAD_BGM" );
     ccSndChangeData( (WaveData *)tsm->param[0], tsm->GetParam( 2 ) );
     tsm->param[1] = 1;
     for ( ;; )

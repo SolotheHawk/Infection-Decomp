@@ -584,7 +584,7 @@ void ccPadThread( ccTscb *tscb )
     ccPad *pad0;
     ccPad *pad1;
 
-    tscb->name = "PAD";
+    tscb->SetName( "PAD" );
     tscb->mask |= 3;
     pad0 = &ccSys->pad[0];
     pad1 = &ccSys->pad[1];

@@ -44,7 +44,7 @@ void ccThFellow12( void *data )
 
     tsm = (ccTscb *)data;
     cmd = tsm->param[0];
-    tsm->name = "SPC_12";
+    tsm->SetName( "SPC_12" );
     tsm->func = ccThFellow12Delete;
     tsm->tmng = 0;
     fw->tptr = tsm;

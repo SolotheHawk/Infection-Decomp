@@ -56,7 +56,7 @@ void ccThToppage( void *data )
     ccTscb *tsm;
 
     tsm = (ccTscb *)data;
-    tsm->name = "TOPPAGE";
+    tsm->SetName( "TOPPAGE" );
     ccLayer::active = &sysLayer;
     tc = new ccThToppageCtrl;
     tsm->func = ccThToppageDelete;

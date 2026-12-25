@@ -85,7 +85,7 @@ void ccThCamera( void *data )
     int area = 0; // the debug info records it; nothing reads it
     int i;
 
-    tsm->name = "CAMERA";
+    tsm->SetName( "CAMERA" );
     tcam.cptr = new ccCam( 0 );
     changeCamera( 1 );
     camResetFlag = 0;

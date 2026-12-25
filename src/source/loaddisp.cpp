@@ -476,7 +476,7 @@ void ccLoadDispTh( void *data )
     int i;
     ccTscb *tsm;
     tsm = (ccTscb *)data;
-    tsm->name = "LOAD DISP";
+    tsm->SetName( "LOAD DISP" );
     tsm->mask |= 2;
     tsm->func = ccLoadDispThDel;
     tsm->tmng = 0;

@@ -66,7 +66,7 @@ void ccThParticle( void *data )
     if ( strFlag != 0 )
     {
         particleSystemStr = pcp;
-        tsm->name = "PARTICLE(STR)";
+        tsm->SetName( "PARTICLE(STR)" );
         tsm->func = ccThParticleStrDelete;
         tsm->tmng = 0;
         particleThreadStrFlag = 1;
@@ -74,7 +74,7 @@ void ccThParticle( void *data )
     else
     {
         particleSystem = pcp;
-        tsm->name = "PARTICLE";
+        tsm->SetName( "PARTICLE" );
         tsm->func = ccThParticleDelete;
         tsm->tmng = 0;
     }

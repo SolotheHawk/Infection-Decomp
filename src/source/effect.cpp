@@ -236,7 +236,7 @@ void ccThEffect( void *data )
     }
     elmMngr = ccEffectElementManager::m_instance;
     effc = new ccEffectCtrl( 0 );
-    tsm->name = "EFFECT";
+    tsm->SetName( "EFFECT" );
     tsm->func = ccThEffectDelete;
     tsm->tmng = 0;
     for ( ;; )
@@ -273,7 +273,7 @@ void ccThEffectStr( void *data )
 
     tsm = (ccTscb *)data;
     effcStr = new ccEffectCtrl( 1 );
-    tsm->name = "EFFECT(STR)";
+    tsm->SetName( "EFFECT(STR)" );
     tsm->func = ccThEffectStrDelete;
     tsm->tmng = 0;
     for ( ;; )

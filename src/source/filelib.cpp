@@ -530,7 +530,7 @@ void FileReadTh( ccTscb *tsm )
     ccRingBufferTh *rp;
 
     tsm->mask |= 6;
-    tsm->name = "File Read";
+    tsm->SetName( "File Read" );
     while ( 1 )
     {
         while ( !( rest = tsm->GetParam( 1 ) ) )
@@ -566,7 +566,7 @@ void UngzipTh( ccTscb *tsm )
 {
     ccUngzip *ungzip;
 
-    tsm->name = "File Ungzip";
+    tsm->SetName( "File Ungzip" );
     tsm->mask |= 6;
     while ( 1 )
     {
@@ -621,7 +621,7 @@ static void ccFileListLoad( void *data )
     int gzip;
 
     tsm = (ccTscb *)data;
-    tsm->name = "FILE_LOAD";
+    tsm->SetName( "FILE_LOAD" );
     tsm->mask |= 0x16;
 
     for ( i = 0; i < sceneFileListNum; i++ )

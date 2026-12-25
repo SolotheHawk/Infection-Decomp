@@ -40,7 +40,7 @@ void ccThSkill( void *data )
     ccSkill *np;
 
     tsm = (ccTscb *)data;
-    tsm->name = "SKILL";
+    tsm->SetName( "SKILL" );
     tsm->func = ccThSkillDelete;
     tsm->tmng = 0;
     SkillEntryTop = 0;

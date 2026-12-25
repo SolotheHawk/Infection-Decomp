@@ -463,7 +463,7 @@ void ccThMother( void *data )
     ccTscb *evTscb;
 
     tsm = (ccTscb *)data;
-    tsm->name = "MOTHER";
+    tsm->SetName( "MOTHER" );
     tsm->mask |= 3;
     tsm->func = ccThMotherDelete;
     tsm->tmng = 0;
@@ -607,7 +607,7 @@ static void ccThLoadOverlay( ccTscb *tsm )
 
     num = tsm->param[0] - 1;
     fn = (char *)tsm->param[1];
-    tsm->name = "Overlay";
+    tsm->SetName( "Overlay" );
     tsm->mask |= 4;
     do
     {
@@ -975,7 +975,7 @@ ccThExecuteStream
 */
 void ccThExecuteStream( ccTscb *tscb )
 {
-    tscb->name = "EXECUTE STREAM";
+    tscb->SetName( "EXECUTE STREAM" );
     if ( tscb->param[0] == 107 )
     {
         ccRequestLoadStreamGateHack( tscb->param[0], game->GetTown(), game->GetField() );

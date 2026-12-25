@@ -56,7 +56,7 @@ void ccThDesktop( void *data )
 
     DESKTOP_FLG = 1;
     tsm = (ccTscb *)data;
-    tsm->name = "DESKTOP";
+    tsm->SetName( "DESKTOP" );
     ccsc = ccStream::GetCCSAdrs( "xddesk01" );
     desk = new Desktop_control;
     tsm->func = ccThDesktopDelete;

@@ -2560,7 +2560,7 @@ void ccThEntryCtrl( void *data )
     ccEntryCtrl *entc;
     ccTscb *tsm;
     tsm = (ccTscb *)data;
-    tsm->name = "ENTRY";
+    tsm->SetName( "ENTRY" );
     tsm->mask |= 0x10;
     entc = new ccEntryCtrl;
     g_entCtrl = entc;
@@ -2731,7 +2731,7 @@ void ccThDrainEnemy( void *data )
     wk = new ccDispDrainEnemy;
     wk->eflag = 0;
     tsm->mask |= 2;
-    tsm->name = "DISP ENEMY";
+    tsm->SetName( "DISP ENEMY" );
     tsm->func = ccThDrainEnemyDelete;
     tsm->tmng = wk;
     pos[0] = 0.0f;

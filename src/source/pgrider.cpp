@@ -95,7 +95,7 @@ static void ccThPucciguso( ccTscb *tsm )
 {
     int cnt;
     int num;
-    tsm->name = "PUCCIGUSO";
+    tsm->SetName( "PUCCIGUSO" );
     tsm->SetDelete( ccThPuccigusoDelete, 0 );
     num = tsm->GetParam( 0 );
     pcgs = new ccPucciguso( num );

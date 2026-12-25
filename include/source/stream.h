@@ -127,7 +127,6 @@ short ccGetStreamNum();
 ccStream *ccGetStreamAdrs();
 
 extern unsigned char DESKTOP_FLG;  // stream.cpp
-extern int eventMsg;               // strdemo.cpp
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern ccLayer *strEffLayer;

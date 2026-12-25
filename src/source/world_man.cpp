@@ -3824,7 +3824,7 @@ void ccThFieldDisp( void *data )
 {
     ccTscb *tsm = (ccTscb *)data;
 
-    tsm->name = "WORLD";
+    tsm->SetName( "WORLD" );
     tsm->func = ccThFieldDispDelete;
     tsm->tmng = 0;
     tsm->Breath( 1 );

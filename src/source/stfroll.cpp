@@ -132,7 +132,7 @@ void ccThStaffRoll( void *data )
     SR_CCS_NAME = ccsNameTbl[volumeNum - 1];
     ccLoadFLAddOne( &stfRollFileList[volumeNum - 1] );
     sr = new ccThStaffRollCtrl;
-    tsm->name = "STAFF ROLL";
+    tsm->SetName( "STAFF ROLL" );
     tsm->func = ccThStaffRollDelete;
     tsm->tmng = sr;
     ccBgmPlay( 1 );

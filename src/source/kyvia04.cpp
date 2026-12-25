@@ -70,7 +70,7 @@ void ccThKyvia04( ccTscb *tscb )
 {
     ccBossKyvia04 *bs;
 
-    tscb->name = "Kyvia04";
+    tscb->SetName( "Kyvia04" );
     bs = new ccBossKyvia04( 4 );
     tscb->func = ccThKyvia04Delete;
     tscb->tmng = bs;

@@ -7328,7 +7328,7 @@ ccThCameraExecute
 */
 static void ccThCameraExecute( ccTscb *tscb )
 {
-    tscb->name = "EV CAM EXEC";
+    tscb->SetName( "EV CAM EXEC" );
     changeCamera( 3 );
     for ( ;; )
     {
@@ -7350,7 +7350,7 @@ static void ccThEvHold( ccTscb *tscb )
     int cate;
     int id;
 
-    tscb->name = "EVENT HOLD";
+    tscb->SetName( "EVENT HOLD" );
     cate = tscb->param[0];
     id = tscb->param[1];
     for ( ;; )
@@ -7685,7 +7685,7 @@ void ccThEvent( ccTscb *tscb )
     int grp;
     int m;
 
-    tscb->name = "EVENT";
+    tscb->SetName( "EVENT" );
     tscb->mask |= 3;
     for ( ;; )
     {

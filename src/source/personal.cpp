@@ -7154,7 +7154,7 @@ void ccThAISystem( void *data )
 {
     ccTscb *tsm = (ccTscb *)data;
 
-    tsm->name = "AI_SYSTEM";
+    tsm->SetName( "AI_SYSTEM" );
     tsm->func = ccThAISystemDelete;
     tsm->tmng = 0;
     ccAISys = new ccAISystem;
