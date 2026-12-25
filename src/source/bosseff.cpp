@@ -6238,7 +6238,6 @@ ccBossEffEnergyGrow::~ccBossEffEnergyGrow()
 ccBossEffEnergyGrow::Draw
 ================
 */
-#ifdef NON_MATCHING // 004724e0 Draw__19ccBossEffEnergyGrowFv OPEN: 34 of 185 words, register/schedule: retail keeps the fade value t in $f2 with the 1.0f constant in $f1 and loads t before the constant; ours puts the constant in $f2 and t in $f0/$f1
 void ccBossEffEnergyGrow::Draw()
 {
     int i;
@@ -6273,7 +6272,8 @@ void ccBossEffEnergyGrow::Draw()
         switch ( tbl->status )
         {
         case 1:
-            t = tbl->transparency + 1.0f / tbl->fadeIn;
+            t = tbl->transparency;
+            t += 1.0f / tbl->fadeIn;
             if ( t > 1.0f )
             {
                 t = 1.0f;
@@ -6282,7 +6282,8 @@ void ccBossEffEnergyGrow::Draw()
             tbl->transparency = t;
             break;
         case 2:
-            t = tbl->noFade - 1.0f;
+            t = tbl->noFade;
+            t -= 1.0f;
             if ( t < 0.0f )
             {
                 t = 0.0f;
@@ -6291,7 +6292,8 @@ void ccBossEffEnergyGrow::Draw()
             tbl->noFade = t;
             break;
         case 3:
-            t = tbl->transparency - 1.0f / tbl->fadeOut;
+            t = tbl->transparency;
+            t -= 1.0f / tbl->fadeOut;
             if ( t < 0.0f )
             {
                 t = 0.0f;
@@ -6310,9 +6312,9 @@ void ccBossEffEnergyGrow::Draw()
     {
         m_genV += m_genA;
     }
-    if ( m_genRnd != 0.0f )
+    if ( m_genRnd )
     {
-        m_genV = (int)( m_genV * ccRandF( 1.0f ) );
+        m_genV = (int)( m_genV * ccRandF( 1.0f, m_genRnd ) );
     }
     if ( m_genV < 0 )
     {
@@ -6331,7 +6333,6 @@ void ccBossEffEnergyGrow::Draw()
         m_bEnabled = 0;
     }
 }
-#endif
 
 /*
 ================
