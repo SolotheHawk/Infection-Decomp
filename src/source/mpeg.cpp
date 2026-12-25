@@ -859,6 +859,25 @@ static inline void setTag( QWORD *q, void *addr, unsigned int id, int qwc )
     q->l[0] = (unsigned long)(unsigned int)addr << 32 | (unsigned long)id << 28 | qwc;
 }
 
+// invented names: write a DMA channel's CHCR with the controller held, so the write can't race a transfer
+static inline void setD3Chcr( unsigned int val )
+{
+    DIntr();
+    DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
+    *D3_CHCR = val;
+    DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
+    EIntr();
+}
+
+static inline void setD4Chcr( unsigned int val )
+{
+    DIntr();
+    DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
+    *D4_CHCR = val;
+    DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
+    EIntr();
+}
+
 // invented name: the ring block a DMA address lies in (the address past the tags' last one is block 0)
 static inline int dmaIndex( ViBuf *f, unsigned int madr )
 {
@@ -898,11 +917,7 @@ int viBufReset( ViBuf *f )
     *D4_QWC = 0;
     *D4_MADR = (unsigned int)f->data & 0x0fffffff;
     *D4_TADR = (unsigned int)f->tag & 0x0fffffff;
-    DIntr();
-    DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
-    *D4_CHCR = 5;
-    DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
-    EIntr();
+    setD4Chcr( 5 );
     return 1;
 }
 
@@ -962,11 +977,7 @@ int viBufAddDMA( ViBuf *f )
     {
         return 0;
     }
-    DIntr();
-    DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
-    *D4_CHCR = 5;
-    DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
-    EIntr();
+    setD4Chcr( 5 );
     d4chcr = *D4_CHCR;
     read_start = dmaIndex( f, *D4_MADR );
     consume = ( read_start + f->n - f->dmaStart ) % f->n;
@@ -994,11 +1005,7 @@ int viBufAddDMA( ViBuf *f )
         {
             d4chcr = d4chcr & 0x0fffffff | 0x30000000;
         }
-        DIntr();
-        DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
-        *D4_CHCR = d4chcr | 0x100;
-        DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
-        EIntr();
+        setD4Chcr( d4chcr | 0x100 );
     }
     SignalSema( f->sema );
     return 1;
@@ -1014,11 +1021,7 @@ int viBufStopDMA( ViBuf *f )
 {
     WaitSema( f->sema );
     f->isActive = 0;
-    DIntr();
-    DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
-    *D4_CHCR = 5;
-    DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
-    EIntr();
+    setD4Chcr( 5 );
     f->env.d4madr = *D4_MADR;
     f->env.d4tadr = *D4_TADR;
     f->env.d4qwc = *D4_QWC;
@@ -1026,11 +1029,7 @@ int viBufStopDMA( ViBuf *f )
     while ( *IPU_CTRL & 0xf0 )
     {
     }
-    DIntr();
-    DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
-    *D3_CHCR = 0;
-    DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
-    EIntr();
+    setD3Chcr( 0 );
     f->env.d3madr = *D3_MADR;
     f->env.d3qwc = *D3_QWC;
     f->env.d3chcr = *D3_CHCR;
@@ -1045,7 +1044,7 @@ int viBufStopDMA( ViBuf *f )
 viBufRestartDMA
 ================
 */
-#ifdef NON_MATCHING // 0040bfa0 viBufRestartDMA__FP5ViBuf OPEN: 239 of 259 words, register/schedule, size or frame: retail keeps f in s1 and d3chcr | 0x100 in s6 across DIntr (frame 128 against 112); the locals take other registers
+#ifdef NON_MATCHING // 0040bfa0 viBufRestartDMA__FP5ViBuf OPEN: 195 of 259 words, register/schedule: retail keeps f in s1 and d4tadr_next in s0 (ours swapped, and the rest follows); the two index range tests compare with slt/bnez where ours uses bltz
 int viBufRestartDMA( ViBuf *f )
 {
     unsigned int d4tadr_next;
@@ -1063,7 +1062,7 @@ int viBufRestartDMA( ViBuf *f )
     fp = ( f->env.ipubp >> 16 ) & 3;
     ifc = ( f->env.ipubp >> 8 ) & 0xf;
     d4madr_next = f->env.d4madr - ( fp + ifc ) * 16;
-    d4qwc_next = f->env.d4qwc + fp + ifc;
+    d4qwc_next = f->env.d4qwc + ( fp + ifc );
     d4tadr_next = f->env.d4tadr;
     d4chcr_next = f->env.d4chcr | 0x100;
     WaitSema( f->sema );
@@ -1072,14 +1071,7 @@ int viBufRestartDMA( ViBuf *f )
         d4qwc_next = ( (unsigned int)f->data - d4madr_next ) >> 4;
         d4madr_next += f->n * 2048;
         d4tadr_next = (unsigned int)f->tag & 0x0fffffff;
-        if ( f->env.d4madr == (unsigned int)f->data || f->env.d4madr == (unsigned int)f->data + f->n * 2048 )
-        {
-            id = 0;
-        }
-        else
-        {
-            id = 3;
-        }
+        id = f->env.d4madr == (unsigned int)f->data || f->env.d4madr == (unsigned int)f->data + f->n * 2048 ? 0 : 3;
         d4chcr_next = ( f->env.d4chcr & 0x0fffffff | (unsigned int)id << 28 ) | 0x100;
         index = ( f->n - f->dmaStart ) % f->n;
         if ( index < 0 || index >= f->dmaN )
@@ -1090,35 +1082,14 @@ int viBufRestartDMA( ViBuf *f )
     }
     else
     {
-        if ( f->env.d4madr == ( (unsigned int)f->tag + ( f->n + 1 ) * 16 & 0x0fffffff ) )
-        {
-            index = 0;
-        }
-        else
-        {
-            index = ( f->env.d4madr - (unsigned int)f->data ) >> 11;
-        }
-        if ( d4madr_next == ( (unsigned int)f->tag + ( f->n + 1 ) * 16 & 0x0fffffff ) )
-        {
-            index_next = 0;
-        }
-        else
-        {
-            index_next = ( d4madr_next - (unsigned int)f->data ) >> 11;
-        }
+        index = dmaIndex( f, f->env.d4madr );
+        index_next = dmaIndex( f, d4madr_next );
         if ( index != index_next )
         {
-            d4tadr_next = ( (unsigned int)f->tag + index * 16 ) & 0x0fffffff;
+            d4tadr_next = (unsigned int)( f->tag + index ) & 0x0fffffff;
             d4qwc_next = ( (unsigned int)f->data + index * 2048 - d4madr_next ) >> 4;
-            if ( (unsigned int)f->data + ( f->env.d4madr - (unsigned int)f->data ) % ( f->n * 2048 ) ==
-                 (unsigned int)f->data + ( ( f->dmaStart + f->dmaN ) % f->n ) * 2048 )
-            {
-                id = 0;
-            }
-            else
-            {
-                id = 3;
-            }
+            id = (unsigned int)f->data + ( f->env.d4madr - (unsigned int)f->data ) % ( f->n * 2048 )
+                == (unsigned int)f->data + ( ( f->dmaStart + f->dmaN ) % f->n ) * 2048 ? 0 : 3;
             d4chcr_next = ( f->env.d4chcr & 0x0fffffff | (unsigned int)id << 28 ) | 0x100;
             index = ( index_next + f->n - f->dmaStart ) % f->n;
             if ( index < 0 || index >= f->dmaN )
@@ -1132,32 +1103,24 @@ int viBufRestartDMA( ViBuf *f )
     {
         *D3_MADR = f->env.d3madr;
         *D3_QWC = f->env.d3qwc;
-        DIntr();
-        DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
-        *D3_CHCR = f->env.d3chcr | 0x100;
-        DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
-        EIntr();
+        setD3Chcr( f->env.d3chcr | 0x100 );
     }
     if ( f->dmaN )
     {
         while ( *IPU_CTRL & 0x80000000 )
         {
         }
-        do
+        *IPU_CMD = bp;
+        while ( *IPU_CTRL & 0x80000000 )
         {
-            *IPU_CMD = bp;
-        } while ( *IPU_CTRL & 0x80000000 );
+        }
     }
     *D4_MADR = d4madr_next;
     *D4_TADR = d4tadr_next;
     *D4_QWC = d4qwc_next;
     if ( f->dmaN )
     {
-        DIntr();
-        DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
-        *D4_CHCR = d4chcr_next;
-        DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
-        EIntr();
+        setD4Chcr( d4chcr_next );
     }
     *IPU_CTRL = f->env.ipuctrl;
     f->isActive = 1;
@@ -1353,11 +1316,7 @@ videoDecDelete
 */
 int videoDecDelete( VideoDec *vd )
 {
-    DIntr();
-    DPUT_D_ENABLEW( DGET_D_ENABLER() | 0x10000 );
-    *D4_CHCR = 5;
-    DPUT_D_ENABLEW( DGET_D_ENABLER() & 0xfffeffff );
-    EIntr();
+    setD4Chcr( 5 );
     *D4_QWC = 0;
     *D4_MADR = 0;
     *D4_TADR = 0;
