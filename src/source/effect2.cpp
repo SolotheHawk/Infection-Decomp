@@ -4566,7 +4566,7 @@ ccTreeSummonsElement::~ccTreeSummonsElement()
 ccTreeSummonsElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004f6420 Main__20ccTreeSummonsElementFv OPEN: 583 of 772 words, register: this and the roots table pointer take s0 and s1 the other way round, and level 3's last AnimateFade result is not preset to 1
+#ifdef NON_MATCHING // 004f6420 Main__20ccTreeSummonsElementFv OPEN: 583 of 772 words, register: needle, the roots table and allEnd sit in other saved registers, and level 3's last AnimateFade result is not preset to 1
 void ccTreeSummonsElement::Main()
 {
     ROOTS_T *rootsTbl;
@@ -4707,7 +4707,8 @@ void ccTreeSummonsElement::Main()
             roots->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
             roots->SetLocalTp( transparency );
             roots->Draw();
-            allEnd = 1;
+            // R36, the original's quirk: allEnd is never set to 1 (retail clears it in the loop but has no other store);
+            // it takes over a register that holds a non-zero address
             for ( i = 0; i < 32; i++ )
             {
                 elm = &needle[i].elm;
