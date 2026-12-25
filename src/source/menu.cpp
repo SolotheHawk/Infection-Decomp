@@ -950,7 +950,7 @@ static inline void ccSetSpriteAlpha4( ccSprite *s, int a )
 ccMenuCtrl::Disp
 ================
 */
-#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 3393 of 5408 words, register/schedule: the saved registers are permuted (this in s4, retail s0) and a flag retail spills stays in a register; lines: 4 statements only retail, 6 only ours, some still split or merged
+#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 3382 of 5408 words, register/schedule: the saved registers are permuted (this in s4, retail s0) and a flag retail spills stays in a register; lines: statements split as retail's lines; the S rows left are conditions over two lines
 void ccMenuCtrl::Disp()
 {
     int bc;
@@ -2713,7 +2713,7 @@ void ccMenuCtrl::ExceptionDisp()
 ccMenuCtrl::ConditionIconDisp
 ================
 */
-#ifdef NON_MATCHING // 00522910 ConditionIconDisp__10ccMenuCtrlFP6ccCharffi OPEN: 121 of 357 words, register/schedule; this and the condition pointer swap (s0, s5); lines: same statements
+#ifdef NON_MATCHING // 00522910 ConditionIconDisp__10ccMenuCtrlFP6ccCharffi OPEN: 121 of 357 words, register/schedule: this and the condition pointer swap (s0, s5); lines: one S row, the `& 7` test, a load retail gives the line before; no statement of ours to split
 void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
 {
     ccCondition *con;
@@ -4734,7 +4734,7 @@ int ccMenuCtrl::AddSpcItem( ccChar *spc, int ca, int id, int num, int tf )
 ccMenuCtrl::AddSpcItemSub
 ================
 */
-#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii OPEN: 109 of 210 words, size/frame: retail keeps the two gold clamps apart (likely nested inline setters; ours merges the constants); lines: retail writes both clamps and the store of the second branch on one line
+#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii OPEN: 123 of 210 words, size/frame: pr and vpr sit in each other's saved register, and the second clamp builds its constants in other registers; lines: retail writes each clamp and its store on the lines of a setter call
 void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
 {
     int i;
@@ -8837,7 +8837,7 @@ static inline void ccCountDrain( ccSaveData *save )
 ccMenuCtrl::DataDrainMenu
 ================
 */
-#ifdef NON_MATCHING // 00532ae0 DataDrainMenu__10ccMenuCtrlFv OPEN: 719 of 2507 words, register/schedule: the fade id, stream number and thread pointers sit in other saved registers; two float loads order differently; lines: 1 statement only retail, 5 only ours
+#ifdef NON_MATCHING // 00532ae0 DataDrainMenu__10ccMenuCtrlFv OPEN: 646 of 2507 words, register/schedule: the fade id, stream number and thread pointers sit in other saved registers; two float loads order differently; lines: same statements; the S row is a two-line condition, the only-ours rows are `else if` lines retail files under the brace
 void ccMenuCtrl::DataDrainMenu()
 {
     ccTscb *tsmEne;
@@ -17460,7 +17460,7 @@ void ccMenuCtrl::OtonainuMenu()
 ccMenuCtrl::InuMenu
 ================
 */
-#ifdef NON_MATCHING // 0054b1d0 InuMenu__10ccMenuCtrlFv OPEN: 152 of 590 words, register/schedule: EntryFade float order (uninit set 9 leaves 19 words), base and msgNum saved registers trade places, food loop index and pointer a0 a1; lines: same statements
+#ifdef NON_MATCHING // 0054b1d0 InuMenu__10ccMenuCtrlFv OPEN: 139 of 590 words, register/schedule: EntryFade float order (uninit set 9 leaves 5 words: the food loop's index and pointer in a0/a1); lines: same statements; the S row is ccOpenTalk's call written over two lines
 void ccMenuCtrl::InuMenu()
 {
     ccEvMsgData *msg;
@@ -17695,7 +17695,7 @@ void ccMenuCtrl::InuMenuDisp()
 ccMenuCtrl::BreedingMenu
 ================
 */
-#ifdef NON_MATCHING // 0054bdd0 BreedingMenu__10ccMenuCtrlFv OPEN: 54 of 999 words, register/schedule: the loop counter and button registers; lines: same statements
+#ifdef NON_MATCHING // 0054bdd0 BreedingMenu__10ccMenuCtrlFv OPEN: 54 of 999 words, register/schedule: the loop counter, `my` and the button result registers (a block-local button variable gets 36 words but moves it out of retail's a2); lines: same statements
 void ccMenuCtrl::BreedingMenu()
 {
     ccMenuList *ml;                          // s1
@@ -18804,7 +18804,7 @@ static inline int ccCheckPrice( int ca, int id, int price )
 ccMenuCtrl::TradeSubMenu
 ================
 */
-#ifdef NON_MATCHING // 0054f4b0 TradeSubMenu__10ccMenuCtrlFv OPEN: 136 of 2096 words, register/schedule: the list pointers, the trade flag and the loop counter sit in other registers (a1/a2, s1/s3); lines: 1 statement only retail
+#ifdef NON_MATCHING // 0054f4b0 TradeSubMenu__10ccMenuCtrlFv OPEN: 65 of 2096 words, register/schedule: the list pointers, the trade flag and the loop counter sit in other registers (a1/a2, s1/s3); lines: same statements; the S row is the AddSpcItem condition over two lines
 void ccMenuCtrl::TradeSubMenu()
 {
     ccItemList *tsil;
@@ -19678,7 +19678,7 @@ void ccMenuCtrl::TradeSubMenu()
 ccMenuCtrl::TradeMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00551570 TradeMenuDisp__10ccMenuCtrlFv OPEN: 368 of 2520 words, register/schedule: the menu and the item pointer sit in each other's saved register; the two character names load after the string address in retail order; lines: 5 statements only ours
+#ifdef NON_MATCHING // 00551570 TradeMenuDisp__10ccMenuCtrlFv OPEN: 364 of 2520 words, register/schedule: the menu and the item pointer sit in each other's saved register; the two character names load after the string address in retail order; lines: same statements; only-ours rows are `else if` and `}` lines retail files together
 void ccMenuCtrl::TradeMenuDisp()
 {
     ccMenuList *ml;
@@ -23132,7 +23132,7 @@ void ccMenuCtrl::ItemDrawMenuDisp()
 ccMenuCtrl::GateMenu
 ================
 */
-#ifdef NON_MATCHING // 0055cbe0 GateMenu__10ccMenuCtrlFv OPEN: 334 of 387 words, register/schedule: EntryFlash's float order (uninit set 3,4,8 leaves 56 words, where the loop counter and the count swap registers); lines: same statements
+#ifdef NON_MATCHING // 0055cbe0 GateMenu__10ccMenuCtrlFv OPEN: 334 of 387 words, register/schedule: EntryFlash's float order (uninit set 3,4,8 leaves 56 words, where the loop counter and the count swap registers; a counter per loop gives 32 but retail records one); lines: same statements
 void ccMenuCtrl::GateMenu()
 {
     char *str;
