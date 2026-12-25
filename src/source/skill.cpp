@@ -869,34 +869,47 @@ void ccSkill::NoteEventAffect( unsigned int a )
     }
 }
 
+// invented name: a note's sound, only for a party character
+static inline void ccSkillNoteSe( ccChar *ch, unsigned int code )
+{
+    if ( ch->base->type & 7 )
+    {
+        ccSeSetParamSPC( code, ch );
+    }
+}
+
+// invented name: retail expands the whole switch on the caller's one line, with
+// the skill loaded before it as an argument
+static inline void ccSkillNoteEvent( ccAnmNote *note, ccSkill *sp )
+{
+    int atr = ccGetSkillParam( sp->ID )->type & 0xfc;
+
+    switch ( note->event )
+    {
+    case 0x8002:
+        effPhysicalSkillHitShockWave( sp->tPos, atr );
+        break;
+    case 0x8003:
+        break;
+    case 0x8005:
+        sp->NoteEventAffect( note->param );
+        break;
+    case 1:
+    case 2:
+        ccSkillNoteSe( sp->creator, note->param );
+        break;
+    }
+}
+
 /*
 ================
 ccSkillCheckNote
 ================
 */
-#ifdef NON_MATCHING // 00573a10 ccSkillCheckNote__FP9ccAnmNote OPEN: 53 of 55 words, register/schedule: retail loads nowSkillPtr and ccGetSkillParam(ID)->type&0xfc before the switch
 void ccSkillCheckNote( ccAnmNote *note )
 {
-    switch ( note->event )
-    {
-    case 0x8002:
-        effPhysicalSkillHitShockWave( nowSkillPtr->tPos, ccGetSkillParam( nowSkillPtr->ID )->type & 0xfc );
-        break;
-    case 0x8003:
-        break;
-    case 0x8005:
-        nowSkillPtr->NoteEventAffect( note->param );
-        break;
-    case 1:
-    case 2:
-        if ( nowSkillPtr->creator->base->type & 7 )
-        {
-            ccSeSetParamSPC( note->param, nowSkillPtr->creator );
-        }
-        break;
-    }
+    ccSkillNoteEvent( note, nowSkillPtr );
 }
-#endif
 
 /*
 ================
