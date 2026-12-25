@@ -47,18 +47,18 @@ public:
     void SetBuffBase( short adrs ) { bitbltbuf.DBP = bitbltbuf.SBP = adrs; }
     // invented names: send the image (or num images from this one) unless it is locked (retail inlines both
     // in ccBltGrpChunk::MakePacketLoadData, num read before the lock bit)
-    void SendUnlocked( ccLayer *layer )
+    void SendUnlocked( ccLayer *layer, _sceDmaTag *tag = 0 )
     {
         if ( ~flag & CC_BLT_LOCK )
         {
-            MakePacketLoadDataSub( layer, 0 );
+            MakePacketLoadDataSub( layer, tag );
         }
     }
-    void SendUnlocked( ccLayer *layer, int num )
+    void SendUnlocked( ccLayer *layer, int num, _sceDmaTag *tag = 0 )
     {
         if ( ~flag & CC_BLT_LOCK )
         {
-            MakePacketLoadDataSub( layer, num, 0 );
+            MakePacketLoadDataSub( layer, num, tag );
         }
     }
 

@@ -4206,28 +4206,24 @@ int _ccCheckBoundingBoxEx( float (*vec)[4], ccView *view, float (*localScreen)[4
 ccModel::Draw
 ================
 */
-#ifdef NON_MATCHING // 0013eab0 Draw__7ccModelFP16ccDrawModelParam OPEN: 391 of 478 words, register/schedule: structure matches (the packet linking, material loops and microcode choice are in place) but the callee-saved registers differ (retail: param s5, this s6, nmdl s0, smdl s1) and 14 words are referent: retail's VU symbol relocations (mc0_CheckBoundingBox, mc_DrawTri*) carry their VU addresses; the parked _ccCheckBoundingBoxEx stub is expanded here
+#ifdef NON_MATCHING // 0013eab0 Draw__7ccModelFP16ccDrawModelParam OPEN: 6 of 471 words, register/schedule: in the second expansion of SendUseMaterials retail holds the layer in s2 and the material in s3, the other way round here
 // invented name: sends the images of the materials the model uses along with the packet tag (retail inlines it
 // twice in ccModel::Draw)
 inline void ccModel::SendUseMaterials( ccLayer *layer, _sceDmaTag *tag )
 {
+    ccMaterial *mat;
     int i;
 
     for ( i = 0; i < useMatNum; i++ )
     {
-        if ( useMatTbl[i]->tex.texChunk && useMatTbl[i]->tex.texChunk->bltData )
+        mat = useMatTbl[i];
+        if ( mat->tex.texChunk && mat->tex.texChunk->bltData )
         {
-            if ( ~useMatTbl[i]->tex.texChunk->bltData->flag & CC_BLT_LOCK )
-            {
-                useMatTbl[i]->tex.texChunk->bltData->MakePacketLoadDataSub( layer, useMatTbl[i]->tex.texChunk->mipmap + 1, tag );
-            }
+            mat->tex.texChunk->bltData->SendUnlocked( layer, mat->tex.texChunk->mipmap + 1, tag );
         }
-        if ( useMatTbl[i]->tex.clutChunk && useMatTbl[i]->tex.clutChunk->bltData )
+        if ( mat->tex.clutChunk && mat->tex.clutChunk->bltData )
         {
-            if ( ~useMatTbl[i]->tex.clutChunk->bltData->flag & CC_BLT_LOCK )
-            {
-                useMatTbl[i]->tex.clutChunk->bltData->MakePacketLoadDataSub( layer, tag );
-            }
+            mat->tex.clutChunk->bltData->SendUnlocked( layer, tag );
         }
     }
 }
@@ -4324,7 +4320,7 @@ void ccModel::Draw( ccDrawModelParam *param )
             param->modifier->Modify( param );
         }
         if ( param->t < CC_TP_OPAQUE || ( param->flag & CC_MODEL_BLEND ) ||
-             ( nowMat->tex.texChunk && ( nowMat->tex.texChunk->flag & 8 ) ) )
+             ( nowMat->tex.texChunk ? nowMat->tex.texChunk->flag & 8 : 0 ) )
         {
             if ( smdl == 0 )
             {
@@ -4380,7 +4376,7 @@ void ccModel::Draw( ccDrawModelParam *param )
     if ( nmdl )
     {
         SendUseMaterials( param->layer, &nmdl->d0.nextTag );
-        param->layer->packetCtrl.AddPacketFront( &nmdl->d0.nextTag, &nmdl->d1.nextTag );
+        param->layer->AddPacketFront( &nmdl->d0.nextTag, &nmdl->d1.nextTag );
     }
 }
 #endif
