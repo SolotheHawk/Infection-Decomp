@@ -41,9 +41,8 @@
 // ccDma callbacks use it to patch a buffered frame into their packet as it is sent
 static inline short ccGetFrameBuffAdrs( int n )
 {
-    int i = ( ccSys->page + 1 + n ) & 1;
-
-    return ccSys->fbuffAdrs[i];
+    n = ( ccSys->page + 1 + n ) & 1;
+    return ccSys->fbuffAdrs[n];
 }
 
 // invented names: a length in layer units as screen units, by the view's layer_screen scale
@@ -497,41 +496,30 @@ void ccBufferSampling::SetShade( int _psm, int fx, int fy, int _tw, int _th, flo
     texuse = 1;
 }
 
-// invented name: the frame buffer a sampling pass reads, from the pass's number
-static inline short ccGetSamplingBuffAdrs( int n )
-{
-    return ccGetFrameBuffAdrs( ++n );
-}
-
 /*
 ================
 iFuncBuffSampling0
 ================
 */
-#ifdef NON_MATCHING // 00106d20 iFuncBuffSampling0__FP9bsPacket0 MATCH-PENDING: R17, ccGetSamplingBuffAdrs steps its own copy of n only to fix the order of the sum
 static void iFuncBuffSampling0( bsPacket0 *pk0 )
 {
-    *(unsigned long *)&pk0->bs0.tex0 = SCE_GS_SET_TEX0( ccGetSamplingBuffAdrs( *(int *)&pk0->bs0.texflush ), 8, 0, 9, 9,
+    *(unsigned long *)&pk0->bs0.tex0 = SCE_GS_SET_TEX0( ccGetFrameBuffAdrs( *(int *)&pk0->bs0.texflush + 1 ), 8, 0, 9, 9,
                                                         0, 0, 0, 0, 0, 0, 0 );
 }
-#endif
 
 /*
 ================
 iFuncBuffSampling1
 ================
 */
-#ifdef NON_MATCHING // 00106d70 iFuncBuffSampling1__FP9bsPacket1 MATCH-PENDING: R17, ccGetSamplingBuffAdrs steps its own copy of n only to fix the order of the sum, and tbp holds the buffer number before the address
 static void iFuncBuffSampling1( bsPacket1 *pk1 )
 {
     unsigned long tbp;
 
-    tbp = *(int *)&pk1->bs1.texflush;
-    tbp = ccGetSamplingBuffAdrs( tbp );
+    tbp = ccGetFrameBuffAdrs( *(int *)&pk1->bs1.texflush + 1 );
     *(unsigned long *)&pk1->bs1.tex0 = SCE_GS_SET_TEX0( tbp, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0 );
     *(unsigned long *)&pk1->bs2.frame1 = SCE_GS_SET_FRAME( tbp >> 5, 8, 0, 0 );
 }
-#endif
 
 // invented name: ccView::GetScreenClip( float * ) as retail expands it here; the body belongs in sysview.h
 static inline void ccViewScreenClipF( ccView *view, float *pos )
