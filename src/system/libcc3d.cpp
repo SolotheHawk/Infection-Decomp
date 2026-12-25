@@ -2767,7 +2767,7 @@ static inline int ccGetRWVertex( ccDrawModelParam *param, ccModelDmaVertex *&v0,
 ccMorpher::Modify
 ================
 */
-#ifdef NON_MATCHING // 0013af10 Modify__9ccMorpherFP16ccDrawModelParam OPEN: 167 of 222 words, register/schedule: the same instructions but for the registers; retail keeps the rescaling loop to t9 and s3 and saves one register fewer, and ors the weight halves in the other order
+#ifdef NON_MATCHING // 0013af10 Modify__9ccMorpherFP16ccDrawModelParam OPEN: 165 of 222 words, register/schedule: the same instructions but for the registers; retail keeps the rescaling loop to t9 and s3 and saves one register fewer, and ors the weight halves in the other order
 void ccMorpher::Modify( ccDrawModelParam *param )
 {
     struct S
@@ -2775,12 +2775,12 @@ void ccMorpher::Modify( ccDrawModelParam *param )
         ttbl tbl[16];
     };
 
+    ccModelChunk *modelChunk;
     int i;
     int num;
     int vnum;
     ccMorphTarget *tbl;
     ccModel *targetModel;
-    ccModelChunk *modelChunk;
     float l_scale;
     float frate;
     unsigned int l_mmatNum;
