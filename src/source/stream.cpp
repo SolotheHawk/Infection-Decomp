@@ -12,6 +12,7 @@
 #include <string.h>
 #include "sdk/libcdvd.h"
 #include "sdk/sce.h"
+#include "sdk/eekernel.h"
 #include "system/cdvd.h"
 #include "system/sysmem.h"
 #include "system/syspcm.h"
@@ -898,35 +899,183 @@ void ccStreamLoadPlay::ccLoadStreamOnMem( STREAMDATA *sd, int *param )
 ccRequestLoadStreamGateHack
 ================
 */
-#ifdef NON_MATCHING // 00199f00 ccRequestLoadStreamGateHack__Fiii
 void ccRequestLoadStreamGateHack( int code, int nowArea, int afterArea )
 {
-    STREAMDATA *sdata;                       // s3
-    // TODO
+    STREAMDATA *sdata;
+
+    ccPcmSound::active->Open();
+    strPtr = 0;
+    if ( !saveData->voice )
+    {
+        sdata = streamTbl[code];
+    }
+    else
+    {
+        sdata = streamTblE[code];
+    }
+    ccSnd->strSeInit( code );
+    strPtr = new ccStreamLoadPlay;
+    strPtr->sd = sdata;
+    streamEndFlag = 1;
+    strPtr->testFlag = 1;
+    ccCd->StInit();
+    ccSndStreamCtrl( code, sdata, 0 );
+    strPtr->RequestStrPlayGH( nowArea, afterArea );
+    ccSndStreamCtrl( code, sdata, 1 );
+    ccSnd->strSeEnd();
+    ccPcmSound::active->Close();
+    delete strPtr;
+    strPtr = 0;
 }
-#endif
 
 /*
 ================
 ccStreamLoadPlay::RequestStrPlayGH
 ================
 */
-#ifdef NON_MATCHING // 0019a0e0 RequestStrPlayGH__16ccStreamLoadPlayFii
 void ccStreamLoadPlay::RequestStrPlayGH( int nowArea, int afterArea )
 {
-    ccDrawEnv *saveDrawEnv;                  // s2
-    ccLayer *saveLayer;                      // s1
-    ccTscb *tsm01;                           // s2
-    ccGateHackOut *outTbl;                   // v1
-    int offset;                              // v1
-    STREAMDATA *data;                        // s1
-    STREAMDATA *afterEventArea;              // v0
-    STREAMDATA *nowtown;                     // v0
-    STREAMDATA *strtbl;                      // v0
-    int i;                                   // s1
-    // TODO
+    ccLayer *saveLayer;
+    STREAMDATA *data;
+    ccDrawEnv *saveDrawEnv;
+    ccTscb *tsm01;
+    ccGateHackOut *outTbl;
+    int offset;
+    STREAMDATA *afterEventArea;
+    STREAMDATA *nowtown;
+    STREAMDATA *strtbl;
+    int i;
+
+    flag = 1;
+    adrs = ccMemalignB( 128, 0x20000 );
+    adrs2 = ccMemalignB( 128, 0x20000 );
+    reader.SetStreamBuffer( adrs, 0x8000, 4, ccCheckReadBlock, 0 );
+    reader2.SetStreamBuffer( adrs2, 0x8000, 4, ccCheckReadBlock, 0 );
+    if ( nowArea < 0 )
+    {
+        nowArea = 0;
+    }
+    if ( !saveData->voice )
+    {
+        strtbl = str7000TblPre;
+    }
+    else
+    {
+        strtbl = str7000TblPreE;
+    }
+    ccsPreRead[0] = *strtbl;
+    if ( !saveData->crisis )
+    {
+        if ( !saveData->voice )
+        {
+            nowtown = &str7000TblTown[nowArea * 2];
+        }
+        else
+        {
+            nowtown = &str7000TblTownE[nowArea * 2];
+        }
+    }
+    else
+    {
+        if ( !saveData->voice )
+        {
+            nowtown = &str7000TblTownC[nowArea * 2];
+        }
+        else
+        {
+            nowtown = &str7000TblTownCE[nowArea * 2];
+        }
+    }
+    ccsPreRead[1] = nowtown[0];
+    strPtr->gateHackTown = 1;
+    AddTbl( &nowtown[1] );
+    if ( !saveData->voice )
+    {
+        afterEventArea = str7000TblAfter;
+    }
+    else
+    {
+        afterEventArea = str7000TblAfterE;
+    }
+    outTbl = str7000Out;
+    while ( 1 )
+    {
+        if ( outTbl->areaNum < 0 )
+        {
+            offset = 0;
+            break;
+        }
+        if ( outTbl->areaNum == afterArea )
+        {
+            offset = outTbl->tblNum * 2;
+            break;
+        }
+        outTbl++;
+    }
+    afterEventArea += offset;
+    ccsPreRead[2] = afterEventArea[0];
+    ccsPreRead[3].name = 0;
+    tsm01 = ccCheckThreadMoving( GetThreadId() );
+    tsm01->mask |= 0x10;
+    data = ccsPreRead;
+    binOfs = sd->ofs;
+    for ( ; data->name; data++ )
+    {
+        ccLoadStreamOnMem( data, (int *)&binOfs );
+    }
+    searchPreLoad();
+    tsm01->mask &= ~0x10;
+    for ( strtbl = sd + 1; strtbl->name; strtbl++ )
+    {
+        AddTbl( strtbl );
+    }
+    AddTbl( &afterEventArea[1] );
+    saveLayer = ccLayer::active;
+    saveDrawEnv = ccDrawEnv::active;
+    tsm0 = ccStartThread( (void ( * )( void * ))ccReadThread, pri + 2, 2048 );
+    SetThreadName( tsm0, "Read" );
+    tsm0->SetParam( 0, (int)this );
+    tsm0->SetParam( 1, 0 );
+    tsm2 = ccStartThread( (void ( * )( void * ))ccGzipThread, pri + 3, 0x10000 );
+    SetThreadName( tsm2, "Gzip" );
+    tsm2->SetParam( 0, (int)this );
+    tsm1 = ccStartThread( (void ( * )( void * ))ccDecodeThread, pri + 4, 4096 );
+    SetThreadName( tsm1, "Decode" );
+    tsm1->SetParam( 0, (int)this );
+    tsm1->SetParam( 1, 0 );
+    WaitEnd();
+    while ( !tsm1->GetParam( 1 ) )
+    {
+        ccBreathThread( 1 );
+    }
+    ccLayer::active = saveLayer;
+    ccDrawEnv::active = saveDrawEnv;
+    for ( i = 0; i < ccsNum; i++ )
+    {
+        if ( ccsTbl[i].type == -1 )
+        {
+            delete ccsTbl[i].adrs;
+        }
+    }
+    for ( i = 0; i < onmNum; i++ )
+    {
+        if ( onmTbl[i] )
+        {
+            ccLoadStreamOnMemDelete( onmTbl[i] );
+            delete onmTbl[i];
+            onmTbl[i] = 0;
+        }
+    }
+    do
+    {
+        ccBreathThread( 1 );
+    } while ( !tsm0->GetParam( 1 ) || !tsm1->GetParam( 1 ) );
+    if ( testFlag )
+    {
+        sceCdStStop();
+    }
+    streamEndFlag = 0;
 }
-#endif
 
 /*
 ================

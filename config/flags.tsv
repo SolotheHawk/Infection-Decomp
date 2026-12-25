@@ -156,7 +156,7 @@ source/sobj.cpp	-O2,p	delay 0/11
 source/spc.cpp	-O2,p -inline auto	probe: 60 functions match; without -inline auto 5 differ (EntrySpc, ChangeWeapon, ChangeWeaponOldNewCcs, disbandSpc, ccSpcMessagePresentOtherFellow); without ,p 11 differ (HitCheck, CheckSpc, ccSpcSleep, ...)
 source/stfroll.cpp	-O2,p -inline auto	probe (ClearLink: the loop-exit nop needs -O2,p; ChangeStatus exists out of line and inlined into ChangePage)
 source/strdemo.cpp	-O2,p -inline auto,level=6	matched: the demo effect parts, ccEffPart0580::Create and, byte exact while parked, 17 of the demo functions (-O2,p; -inline auto expands the controller's inline chain; level=6: ccStrEffectCtrl::Exec reaches five levels deep and retail expands it)
-source/stream.cpp	-O2,p	17 functions match against 16 at -O2: the loop-exit nop of the constructor
+source/stream.cpp	-O2,p -inline auto	constructor's loop-exit nop (,p); RequestStrPlayGH expands searchPreLoad, defined before it, while RequestStrPlay, defined earlier, calls it
 source/tobj.cpp	-O2,p	delay 0/11
 source/toppage.cpp	-O2,p -inline auto	probe (_SetCommand is out of line and inlined into _Normal, Init into _BBS: only -inline auto does; loop-exit nop in ccThToppage needs ,p)
 source/town01.cpp	-O2,p	probe: DrawFloor (loop-exit nop needs ,p)
