@@ -749,7 +749,7 @@ static void Func_str9001( ccTscb *tscb )
 Func_str9000
 ================
 */
-#ifdef NON_MATCHING // 00186af0 Func_str9000__FP6ccTscb MATCH-PENDING: R17, byte-exact only with a goto into BossSkillName's zeroing block, a label that only places the block; one plain condition leaves 10 of 1015 words
+#ifdef NON_MATCHING // 00186af0 Func_str9000__FP6ccTscb MATCH-PENDING: R17, byte-exact only with a goto into BossSkillName's zeroing block, a label that only places the block; one plain condition leaves 10 of 1015 words, and screen-test helpers and a switch more
 static void Func_str9000( ccTscb *tscb )
 {
     ccStream *ccs;
