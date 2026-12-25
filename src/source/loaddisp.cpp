@@ -255,7 +255,6 @@ void ccLoadDisp::fieldSetup()
 ccLoadDisp::allDisp
 ================
 */
-#ifdef NON_MATCHING // 0019ba50 allDisp__10ccLoadDispFi OPEN: 86 of 160 words, register/schedule and size: retail keeps wakuMask in a0 across the sprite stores, and its else branch is 12 words shorter
 void ccLoadDisp::allDisp( int sw )
 {
     switch ( sw )
@@ -298,38 +297,25 @@ void ccLoadDisp::allDisp( int sw )
     {
         if ( ccGetStreamCode() != 107 )
         {
-            wakuMask->wu = 0;
-            wakuMask->wv = 0;
-            wakuMask->wi = 1;
-            wakuMask->sx = 256.0f;
-            wakuMask->sy = 128.0f;
-            wakuMask->su = 256;
-            wakuMask->sv = 128;
-            wakuMask->dx = 56.0f;
-            wakuMask->dy = 128.0f;
-            wakuMask->cx = 0.0f;
-            wakuMask->cy = 0.0f;
+            wakuMask->SetUV( 0, 0 );
+            wakuMask->SetDrawSize( 256.0f, 128.0f );
+            wakuMask->SetSrcSize( 256, 128 );
+            wakuMask->SetPos( 56.0f, 128.0f );
+            wakuMask->SetCenter( 0.0f, 0.0f );
             wakuMask->SetAlpha( alpha );
             wakuMask->MakePacket( 0, 1 );
 
-            wakuMask->wu = 0;
-            wakuMask->wv = 2048;
-            wakuMask->wi = 1;
-            wakuMask->sx = 144.0f;
-            wakuMask->sy = 128.0f;
-            wakuMask->su = 144;
-            wakuMask->sv = 128;
-            wakuMask->dx = 312.0f;
-            wakuMask->dy = 128.0f;
-            wakuMask->cx = 0.0f;
-            wakuMask->cy = 0.0f;
+            wakuMask->SetUV( 0, 128 );
+            wakuMask->SetDrawSize( 144.0f, 128.0f );
+            wakuMask->SetSrcSize( 144, 128 );
+            wakuMask->SetPos( 312.0f, 128.0f );
+            wakuMask->SetCenter( 0.0f, 0.0f );
             wakuMask->SetAlpha( alpha );
             wakuMask->MakePacket( 0, 1 );
             wakuMask->SendPacketS();
         }
     }
 }
-#endif
 
 /*
 ================
