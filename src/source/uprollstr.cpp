@@ -116,7 +116,7 @@ void ccUprollStr::AddStr( char const *str, int fontColor, int fontType, float _s
 ccUprollStr::Draw
 ================
 */
-#ifdef NON_MATCHING // 0051b320 Draw__11ccUprollStrFv OPEN: class register/schedule or referent (same calls, branches, size, frame), 45 of 130 words: retail names the font, colour and position arguments in other registers (a2/a3 colour temporaries, the font pointer loaded in s4 before the line offset) and stores dx before dy after the fptosi call; a position helper fixes the order but loses a saved register
+#ifdef NON_MATCHING // 0051b320 Draw__11ccUprollStrFv OPEN: 15 of 130 words, register/schedule: colour temporaries in a0/a1 for a2/a3, and ly is updated before the font and its height are loaded (retail after)
 void ccUprollStr::Draw()
 {
     int lnum;
@@ -141,9 +141,7 @@ void ccUprollStr::Draw()
             ScaleFont( font, sx, sy );
             font->ctrl |= 0x10;
             SetFontColor( font, now->color );
-            ly -= now->ly;
-            font->dx = ( lx + now->lx ) >> 4;
-            font->dy = ( ly >> 4 ) - (int)font->sy;
+            font->SetPosInt( ( lx + now->lx ) >> 4, ( ( ly -= now->ly ) >> 4 ) - (int)font->sy );
             SetFontAlpha( font, now->alpha );
             font->MakePacketStr( now->str, 0 );
             now--;
