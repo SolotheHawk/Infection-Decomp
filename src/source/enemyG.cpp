@@ -1487,13 +1487,12 @@ void ccEnemyG::moveGold()
 ccEnemyG::actEscapeGold
 ================
 */
-#ifdef NON_MATCHING // 00448b10 actEscapeGold__8ccEnemyGFf OPEN: 11 of 298 words, register: f21/f22 swapped between crisisRotate and crazyParam
 void ccEnemyG::actEscapeGold( float zoom )
 {
+    float crisisRotate;
     float crisisAccel;
     float crisisSpeed;
     float crazyParam;
-    float crisisRotate;
     float crisisDirc;
     float lp;
     float lraise;
@@ -1601,7 +1600,6 @@ void ccEnemyG::actEscapeGold( float zoom )
     goldAccel = crisisAccel;
     actMove( goldDirc, goldRotate, mdirc[2], 0.2f, goldSpeed, goldAccel, 1.0f );
 }
-#endif
 
 /*
 ================

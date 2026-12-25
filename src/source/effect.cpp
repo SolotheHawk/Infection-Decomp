@@ -7120,16 +7120,15 @@ ccEffect *effSmokeSparks( float *p, float *r, float v, float s, int n )
 effSmokeLeaf
 ================
 */
-#ifdef NON_MATCHING // 001d6a70 effSmokeLeaf__FPfPfffi OPEN: 12 of 205 words, register/schedule: rn lands in s4 where retail has s2; no order of the declarations alone settles it
 ccEffect *effSmokeLeaf( float *p, float *r, float v, float s, int n )
 {
-    int i;
     ccParticleGenerator *gp;
     ccEffect *eff;
     ccEff *tex;
     float a[4];
     float m[4][4];
     int rn;
+    int i;
     float x;
 
     for ( i = 0; i < n; i++ )
@@ -7167,7 +7166,6 @@ ccEffect *effSmokeLeaf( float *p, float *r, float v, float s, int n )
     }
     return eff;
 }
-#endif
 
 /*
 ================
