@@ -1623,7 +1623,6 @@ void ccEntryCtrl::entryEnemyObject( ccEntryObj *obj )
 ccEntryCtrl::entryCircleObject
 ================
 */
-#ifdef NON_MATCHING // 00430360 entryCircleObject__11ccEntryCtrlFP10ccEntryObj OPEN: 7 of 114 words, control flow: the two-case switch on ccRand() & 1 tests case 1 first in retail, then branches on zero; no case order reproduces it
 void ccEntryCtrl::entryCircleObject( ccEntryObj *obj )
 {
     ccEntryParam ep;
@@ -1651,11 +1650,12 @@ void ccEntryCtrl::entryCircleObject( ccEntryObj *obj )
         case 1:
             switch ( ccRand() & 1 )
             {
-            case 1:
-                lid = 1;
-                break;
             case 0:
                 lid = 0;
+                break;
+            case 1:
+            default:
+                lid = 1;
                 break;
             }
             break;
@@ -1690,7 +1690,6 @@ void ccEntryCtrl::entryCircleObject( ccEntryObj *obj )
         entryObject( &ep, lnum );
     }
 }
-#endif
 
 /*
 ================
