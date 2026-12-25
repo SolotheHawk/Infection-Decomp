@@ -25,6 +25,7 @@ public:
     void DrawBack();                             // invented name: inline, see loaddisp.cpp
     void setupInit();
     ~ccLoadDisp();
+    ccLoadDisp();                                // invented: inline, see loaddisp.cpp
     void serverDisp();
     void fieldDisp();
     void townSetup();

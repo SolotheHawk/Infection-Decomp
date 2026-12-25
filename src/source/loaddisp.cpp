@@ -67,106 +67,86 @@ ccLoadDisp::~ccLoadDisp()
 ccLoadDispInit
 ================
 */
-#ifdef NON_MATCHING // 0019ad70 ccLoadDispInit__Fv OPEN: 472 of 505 words, control flow (branches 44/52) and frame 80 vs 48: retail expands the object block four times, this unit has one shared helper
-// invented name: the layer each loading object gets (the four start-up branches share this block in retail)
-static inline ccLayer *NewLoadLayer()
+// invented name: the loading object and everything it owns (retail expands it in each start-up branch)
+inline ccLoadDisp::ccLoadDisp()
 {
-    ccLayer *l = new ccLayer;
-    if ( l )
-    {
-        l->Init( 0xff, 0 );
-    }
-    return l;
-}
-
-// invented name: the loading object and everything it owns, built by every start-up branch
-static inline ccLoadDisp *NewLoadDispObj()
-{
-    ccLoadDisp *p = new ccLoadDisp;
-    if ( p )
-    {
-        p->loadLayer = NewLoadLayer();
-        p->backLayer = NewLoadLayer();
-        p->back = ccStream::GetCCSAdrs( "xdl_load" );
-        p->backAnm = new ccAnm;
-        // GetChunkAdrsF returns the base chunk type; retail passes it to SetAnm unchanged (no typed accessor in the headers)
-        p->backAnm->SetAnm( (ccAnmChunk *)p->back->GetChunkAdrsF( "ANM_xdl_lod1", 0 ), 0 );
-        p->backAnm->SetFogSw( 0 );
-        p->alpha = 0;
-        p->loadDispFlag = 1;
-    }
-    return p;
+    loadLayer = new ccLayer( 0xff, 0 );
+    backLayer = new ccLayer( 0xff, 0 );
+    back = ccStream::GetCCSAdrs( "xdl_load" );
+    backAnm = new ccAnm;
+    // GetChunkAdrsF returns the base chunk type; retail passes it to SetAnm unchanged
+    backAnm->SetAnm( (ccAnmChunk *)back->GetChunkAdrsF( "ANM_xdl_lod1", 0 ), 0 );
+    backAnm->SetFogSw( 0 );
+    alpha = 0;
+    loadDispFlag = 1;
 }
 
 ccTscb *ccLoadDispInit()
 {
-    if ( game == 0 )
+    if ( game != 0 )
     {
-        return 0;
-    }
-    if ( game->area == 2 )
-    {
-        if ( game->areaPrev == 0 && worldman->GetFieldType() == 4 && game->dungeon == 0 )
+        switch ( game->area )
         {
-            if ( strPtr != 0 )
-            {
-                return 0;
-            }
-            ld = NewLoadDispObj();
-            ld->loadType = 1;
+        case 0:
+            ld = new ccLoadDisp;
+            ld->loadType = 0;
             ld->setupInit();
-            ld->fieldSetup();
+            ld->townSetup();
             ld->serverSetup();
-        }
-        else
-        {
-            ld = NewLoadDispObj();
-            ld->loadType = 2;
-        }
-    }
-    else if ( game->area == 1 )
-    {
-        if ( game->areaPrev == 0 )
-        {
-            if ( strPtr != 0 )
+            break;
+        case 1:
+            if ( game->areaPrev == 0 )
+            {
+                if ( strPtr != 0 )
+                {
+                    return 0;
+                }
+                if ( game->field == 8 )
+                {
+                    return 0;
+                }
+                ld = new ccLoadDisp;
+                ld->loadType = 1;
+                ld->setupInit();
+                ld->fieldSetup();
+                ld->serverSetup();
+            }
+            else if ( game->areaPrev == 2 )
+            {
+                ld = new ccLoadDisp;
+                ld->loadType = 2;
+            }
+            else
             {
                 return 0;
             }
-            if ( game->field == 8 )
+            break;
+        case 2:
+            if ( game->areaPrev == 0 && worldman->GetFieldType() == 4 && game->dungeon == 0 )
             {
-                return 0;
+                if ( strPtr != 0 )
+                {
+                    return 0;
+                }
+                ld = new ccLoadDisp;
+                ld->loadType = 1;
+                ld->setupInit();
+                ld->fieldSetup();
+                ld->serverSetup();
             }
-            ld = NewLoadDispObj();
-            ld->loadType = 1;
-            ld->setupInit();
-            ld->fieldSetup();
-            ld->serverSetup();
-        }
-        else
-        {
-            if ( game->areaPrev != 2 )
+            else
             {
-                return 0;
+                ld = new ccLoadDisp;
+                ld->loadType = 2;
             }
-            ld = NewLoadDispObj();
-            ld->loadType = 2;
-        }
-    }
-    else
-    {
-        if ( game->area != 0 )
-        {
+            break;
+        default:
             return 0;
         }
-        ld = NewLoadDispObj();
-        ld->loadType = 0;
-        ld->setupInit();
-        ld->townSetup();
-        ld->serverSetup();
+        return ccStartThread( ccLoadDispTh, 0x11, 0x1000 );
     }
-    return ccStartThread( ccLoadDispTh, 0x11, 0x1000 );
+    return 0;
 }
-#endif
 
 /*
 ================
