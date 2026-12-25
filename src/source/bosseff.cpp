@@ -3405,7 +3405,6 @@ void ccBossEffCinemaFade::CinemaOff()
 ccBossEffCinemaFade::Init
 ================
 */
-#ifdef NON_MATCHING // 0046aa80 Init__19ccBossEffCinemaFadeFP13CinemaDataSet OPEN: 9 of 102 words, register/schedule: retail copies 1.0f into f19 and loads it before the constants of SetViewFrame's size (the unpatched build and uninit sets do not fix it); lines: same statements
 void ccBossEffCinemaFade::Init( CinemaDataSet * )
 {
     int i;
@@ -3430,7 +3429,6 @@ void ccBossEffCinemaFade::Init( CinemaDataSet * )
     NowCinemaData.BotY = (float)-CinemaHight;
     m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
