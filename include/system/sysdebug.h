@@ -16,6 +16,19 @@ class ccSysMenuItem
 public:
     static unsigned int resetEvent;
 
+    // the items have no out-of-line constructors: InitCCSys expands them in ccSystem's
+    ccSysMenuItem() { Init(); }
+    // invented name: an item at no place, with no event and no name of its own
+    void Init()
+    {
+        x = 0;
+        y = 0;
+        event = 0;
+        status = 0;
+        next = 0;
+        name = "----";
+    }
+
     ccSysMenuItem *next;                         // 0x00
     char *name;                                  // 0x04
     short x;                                     // 0x08
@@ -29,6 +42,14 @@ public:
 class ccSysMenuItemSel : public ccSysMenuItem
 {   // size 0x24
 public:
+    ccSysMenuItemSel()
+    {
+        Init();
+        sw = 0;
+        swnum = 0;
+        swmes = 0;
+        func = 0;
+    }
     virtual int MenuFunc();
 
     char * *swmes;                               // 0x18
@@ -40,6 +61,7 @@ public:
 class ccSysMenuItemPush : public ccSysMenuItem
 {   // size 0x1c
 public:
+    ccSysMenuItemPush() { Init(); }
     virtual int MenuFunc();
 
     void *func;                                  // 0x18
@@ -48,6 +70,15 @@ public:
 class ccSysMenu : public ccSysMenuItem
 {   // size 0x24
 public:
+    ccSysMenu() { Init(); }
+    // invented name: an item with no items under it
+    void Init()
+    {
+        ccSysMenuItem::Init();
+        root = 0;
+        activeItem = 0;
+        itemMax = 0;
+    }
     virtual int MenuFunc();
 
     ccSysMenuItem *root;                         // 0x18
@@ -58,6 +89,11 @@ public:
 class ccSysMenuItemOnOff : public ccSysMenuItem
 {   // size 0x1c
 public:
+    ccSysMenuItemOnOff()
+    {
+        Init();
+        sw = 0;
+    }
     virtual int MenuFunc();
 
     unsigned char sw;                            // 0x18
@@ -66,6 +102,11 @@ public:
 class ccSysSubMenu : public ccSysMenu
 {   // size 0x28
 public:
+    ccSysSubMenu()
+    {
+        Init();
+        flag = 0;
+    }
     virtual int MenuFunc();
 
     unsigned char flag;                          // 0x24

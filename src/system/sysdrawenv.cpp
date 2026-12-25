@@ -84,8 +84,7 @@ void ccDrawEnv::SetLightColor( float *c1, float *c2, float *c3, float *ambient )
     };
     S *s;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0CopyVector( s->c1, c1 );
     sceVu0CopyVector( s->c2, c2 );
     sceVu0CopyVector( s->c3, c3 );

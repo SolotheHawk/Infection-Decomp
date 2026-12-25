@@ -246,9 +246,7 @@ void InitCCSys()
     dma0 = sceDmaGetChan( 0 );
     dma0->chcr.TTE = 1;
     sceDmaSend( dma0, mcVu0_Top );
-    ccDrawPacket *dl = new ccDrawPacket;
-    dl->Init( 0x300000 );
-    ccSys->sysPacket = dl;
+    ccSys->sysPacket = new ccDrawPacket( 0x300000 );
     sysLayer.Init( 0, 0 );
     ccLayer::active = &sysLayer;
     ccSys->debugLayer.Init( 32766, 0 );

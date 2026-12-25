@@ -25,6 +25,9 @@ struct ccDrawPacketTag
 class ccDrawPacket
 {   // size 0x10
 public:
+    ccDrawPacket() {}
+    // retail expands the call of Init into InitCCSys's `new` (no local holds the packet)
+    ccDrawPacket( int size ) { Init( size ); }
     ccDrawPacketTag *GetFreeWork( int size, ccDrawPacketTag * & );
     static void UnifyFreeWorkAll();
     void Init( int size );

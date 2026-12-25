@@ -183,6 +183,6 @@ system/main.cpp	-O2	main byte-exact at -O2 with the pending shared declarations
 system/oakdebug.cpp	-O2	default: both functions are an empty jr ra, which every level emits; unconfirmed
 system/ringbuff.cpp	-O2,p	ResetBuffer: the loop-exit nop needs -O2,p
 system/sprite.cpp	-O2,p -inline auto	-inline auto: ~ccMask expands ~ccSprite and MakePacketS expands CopyTex and MakePacket after their out-of-line copies
-system/system.cpp	-O4,p -inline auto	delay 12/13; SetScreenModeMain expands SwapDoubleBuffer, which also has an out-of-line copy
+system/system.cpp	-O4,p -inline auto,level=6	test
 system/thread.cpp	-O2,p	probe (ccSleepThread, ccWakeAllThread: the loop-exit nops need ,p; -inline auto not needed)
 system/ungzip.cpp	-O2,p -inline auto	7 functions match only with ,p (-O2 matches 4); -inline auto: flush_window expands updcrc, inflate_fixed and inflate_dynamic expand huft_free, each after its out-of-line copy

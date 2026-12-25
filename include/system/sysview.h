@@ -49,6 +49,10 @@ public:
     void SetLayerCenter( float _fcx, float _fcy );
     void SetAspect( float _ax, float _ay );
     void SetFrame( float x, float y, float w, float h, float cx, float cy, float ax, float ay );
+    // invented name: everything a new view is set to; the constructor only
+    // calls it (retail keeps the new view's address apart from the one the
+    // members are stored through, as after such a call)
+    void Init();
     static ccView *root;
 
     ccView *next;                                // 0x00
@@ -98,6 +102,11 @@ static inline void ccViewSetClipZ( ccView *view, float zn, float zf, float divz 
 }
 
 inline ccView::ccView()
+{
+    Init();
+}
+
+inline void ccView::Init()
 {
     ccVu0ClearVector( clipMin );
     ccVu0ClearVector( clipMax );
