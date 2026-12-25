@@ -1,6 +1,7 @@
 # units compiled with a0 and a1 already recorded as the runtime helpers' argument registers (AGENTS.md,
 # HELPER-REGS ruling; tools/src/mwpatch.c -m), one row per function that shows it: `helperregs` checks them
 # unit	symbol
+source/BreakMirror.cpp	SetData__11BreakMirrorFv
 source/NameEntry.cpp	DrawCur__17NameEntry_ControlFv
 source/acces.cpp	TimeAlphaCurDraw__13Acces_controlFiii
 source/audio.cpp	TimeAlphaCurDraw__13Audio_controlFiii

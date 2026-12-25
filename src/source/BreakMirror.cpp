@@ -124,7 +124,6 @@ BreakMirror::~BreakMirror()
 BreakMirror::SetData
 ================
 */
-#ifdef NON_MATCHING // 00516080 SetData__11BreakMirrorFv OPEN: 2 of 210 words, register/schedule: a2 where this build takes a0 before the float-to-int call; exact with the helpers register record (helperregs: needs a row in config/helper-regs.tsv)
 void BreakMirror::SetData()
 {
     float SubV0;
@@ -171,7 +170,6 @@ void BreakMirror::SetData()
     }
     f = 1;
 }
-#endif
 
 /*
 ================
