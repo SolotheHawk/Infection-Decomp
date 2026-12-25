@@ -68,8 +68,9 @@ static inline short ccPageHeight( int psm, int h )
     return ph;
 }
 
-// invented name: the number of GS pages a buffer of the pixel format takes
-static inline int ccPageNum( int psm, int w, int h )
+// invented name: the number of GS pages a buffer of the pixel format takes. The format is a reference: retail loads it
+// after the width and the height, where a value parameter is loaded with them
+static inline int ccPageNum( unsigned char &psm, int w, int h )
 {
     short pw = ( w + 63 ) / 64;
     short ph = ccPageHeight( psm, h );
@@ -534,16 +535,28 @@ void ccSystem::SetScreenMode( unsigned short w, unsigned short h, unsigned int h
 ccSystem::SetScreenModeMain
 ================
 */
-#ifdef NON_MATCHING // 0010ad40 SetScreenModeMain__8ccSystemFv OPEN: 532 of 569 words, control flow: the buffer-address running sum (retail stores zbuffAdrs after the depth buffer's size is worked out, so w/64 is reused), interMode's sign extension and the inlined SwapDoubleBuffer's env choice
+#ifdef NON_MATCHING // 0010ad40 SetScreenModeMain__8ccSystemFv OPEN: 545 of 569 words, control flow: statements, locals, calls and registers agree; retail lacks one last cleanup of the compiler: ternaries keep the dead copy of their second value, six delay slots stay empty, no nop follows the clearing loop. An `if` that ends the function with a return in it switches the cleanup off (as in ccDLSort::Add) and leaves only its own branch, but retail's end has no branch; ruled out: empty ifs, inline helpers with returns, loop forms
+// invented name: moves the start of the free frame buffer up to adrs (retail files all of it under one line of
+// SetScreenModeMain)
+static inline void ccSetFreeTop( ccFrameBuffer &fb, int adrs )
+{
+    ccASSERT( fb.page.size == 0 );
+    int end = fb.free.adrs + fb.free.size;
+    ccASSERT( end >= adrs );
+    fb.free.size = end - adrs;
+    fb.free.adrs = adrs;
+    fb.page.adrs = adrs;
+}
+
 void ccSystem::SetScreenModeMain()
 {
     sceGsLoadImage gs_limage;
-    int tailAdrs;
-    int i;
-    unsigned int *clearBuff;
-    int adrs;
-    unsigned short fh;
     int hf;
+    unsigned short fh;
+    int adrs;
+    unsigned int *clearBuff;
+    int i;
+    int tailAdrs;
 
     hf = changeScreen_hf;
     if ( changeScreen_h <= 256 )
@@ -557,21 +570,23 @@ void ccSystem::SetScreenModeMain()
     displayH = fh;
     if ( hf )
     {
-        fh /= 2;
         screenH /= 2;
+        fh /= 2;
     }
     screenAspect = 1.3333334f * screenH / screenW;
 
+    adrs = ccPageNum( fbuffType, screenW, screenH ) * 32;
     fbuffAdrs[0] = 0;
-    fbuffAdrs[1] = ccPageNum( fbuffType, screenW, screenH ) * 32;
-    sbuffAdrs = ( zbuffAdrs = ccPageNum( fbuffType, screenW, fh ) * 64 ) + ( zbuffSw ? ccPageNum( fbuffType, screenW, fh ) * 32 : 0 );
-    buffEndAdrs = adrs = sbuffAdrs + ( sbuffSw ? ccPageNum( sbuffType, screenW, fh ) * 32 : 0 );
-
-    ccASSERT( frameBuffer.page.size == 0 );
-    ccASSERT( frameBuffer.free.adrs + frameBuffer.free.size >= adrs );
-    frameBuffer.free.size = frameBuffer.free.adrs + frameBuffer.free.size - adrs;
-    frameBuffer.free.adrs = adrs;
-    frameBuffer.page.adrs = adrs;
+    fbuffAdrs[1] = adrs;
+    adrs = ccPageNum( fbuffType, screenW, fh ) * 64;
+    i = zbuffSw ? ccPageNum( fbuffType, screenW, fh ) * 32 : 0;
+    zbuffAdrs = adrs;
+    adrs += i;
+    i = sbuffSw ? ccPageNum( sbuffType, screenW, fh ) * 32 : 0;
+    sbuffAdrs = adrs;
+    adrs += i;
+    buffEndAdrs = adrs;
+    ccSetFreeTop( frameBuffer, adrs );
 
     if ( changeScreen_h <= 256 )
     {
@@ -585,7 +600,7 @@ void ccSystem::SetScreenModeMain()
     {
         sceGsResetGraph( 0, interMode = 1, 2, 1 );
     }
-    sceGsSetDefDBuff( &db, fbuffType, screenW, screenH, zbuffSw ? 3 : 0, zbuffType, 1 );
+    sceGsSetDefDBuff( &db, fbuffType, screenW, screenH, zbuffSw == 0 ? 0 : 3, zbuffType, 1 );
     if ( !hf )
     {
         db.disp[0].dispfb.FBP = fbuffAdrs[1] >> 5;
