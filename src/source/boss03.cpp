@@ -552,12 +552,11 @@ void ccBoss03::CalcCamera()
 ccBoss03::SetupLaserShock
 ================
 */
-#ifdef NON_MATCHING // 00489920 SetupLaserShock__8ccBoss03Fv OPEN: 13 of 224 words, register/schedule: li lands in v0 (retail v1); retail records a local index that the source lacks
 void ccBoss03::SetupLaserShock()
 {
     ccObj *obj;
-    ccBoss03Leaf *leaf;
-    ccBoss03LaserShock *shock;
+    ccBoss03Leaf *leaf = (ccBoss03Leaf *)slaveCtrl[0];
+    ccBoss03LaserShock *shock = m_laserShock;
     ccSubstSearchResult res( 64 );
     ccChunkIndex *idx;
     char *c;
@@ -565,9 +564,6 @@ void ccBoss03::SetupLaserShock()
     int len;
     int i;
     int li;
-
-    leaf = (ccBoss03Leaf *)slaveCtrl[0];
-    shock = m_laserShock;
     if ( actNum != 25 )
     {
         return;
@@ -581,73 +577,65 @@ void ccBoss03::SetupLaserShock()
         c = &idx->name[len - 2];
         if ( c[0] == '0' && c[1] == '0' )
         {
-            li = 0;
+            index = 0;
         }
         else if ( c[0] == '0' && c[1] == '5' )
         {
-            li = 1;
+            index = 1;
         }
         else if ( c[0] == '1' && c[1] == '0' )
         {
-            li = 2;
+            index = 2;
         }
         else if ( c[0] == '1' && c[1] == '5' )
         {
-            li = 3;
+            index = 3;
         }
         else if ( c[0] == '2' && c[1] == '0' )
         {
-            li = 4;
+            index = 4;
         }
         else if ( c[0] == '2' && c[1] == '5' )
         {
-            li = 5;
+            index = 5;
         }
         else if ( c[0] == '3' && c[1] == '0' )
         {
-            li = 6;
+            index = 6;
         }
         else if ( c[0] == '3' && c[1] == '5' )
         {
-            li = 7;
+            index = 7;
         }
         else if ( c[0] == '4' && c[1] == '0' )
         {
-            li = 8;
+            index = 8;
         }
         else if ( c[0] == '4' && c[1] == '5' )
         {
-            li = 9;
+            index = 9;
         }
         else if ( c[0] == '5' && c[1] == '0' )
         {
-            li = 10;
+            index = 10;
         }
         else if ( c[0] == '5' && c[1] == '5' )
         {
-            li = 11;
+            index = 11;
         }
         else
         {
-            li = -1;
+            index = -1;
         }
-        if ( li != -1 )
+        if ( index != -1 )
         {
-            if ( li & 1 )
-            {
-                index = li - 1;
-            }
-            else
-            {
-                index = li + 1;
-            }
-            shock[li].Init( obj, leaf[index].m_objLeaf, li );
+            li = index & 1;
+            shock[index].Init( obj, leaf[li ? index - 1 : index + 1].m_objLeaf, index );
         }
     }
     m_shockIdx = 0;
 
 }
-#endif
 
 /*
 ================
