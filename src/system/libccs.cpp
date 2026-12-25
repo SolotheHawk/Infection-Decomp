@@ -785,7 +785,7 @@ static inline void ccAnmPutU16( unsigned char *&dst, unsigned short v )
 ConvALCNum_Obj
 ================
 */
-#ifdef NON_MATCHING // 00144730 ConvALCNum_Obj__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 9 of 147 words, register/schedule: key/offset registers a2/a0 swapped, flag copy order
+#ifdef NON_MATCHING // 00144730 ConvALCNum_Obj__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 9 of 147 words, register/schedule: in the inlined key search retail holds the key in a2 and the table offset in a0 (ours swapped) and copies the flag after testing bit 1; lines: same statements
 static void ConvALCNum_Obj( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     unsigned int flag;
@@ -844,7 +844,7 @@ static void ConvALCNum_Obj( ccStreamReader *readPtr, unsigned char * &dataPtr, c
 ConvALCNum_Camera
 ================
 */
-#ifdef NON_MATCHING // 00144980 ConvALCNum_Camera__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 9 of 120 words, register/schedule: key/offset registers a2/a0 swapped, flag copy order
+#ifdef NON_MATCHING // 00144980 ConvALCNum_Camera__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 9 of 120 words, register/schedule: in the inlined key search retail holds the key in a2 and the table offset in a0 (ours swapped) and copies the flag after testing bit 1; lines: same statements
 static void ConvALCNum_Camera( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     unsigned int flag;
@@ -891,7 +891,7 @@ static void ConvALCNum_Camera( ccStreamReader *readPtr, unsigned char * &dataPtr
 ConvALCNum_ModelVertex
 ================
 */
-#ifdef NON_MATCHING // 00144b60 ConvALCNum_ModelVertex__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 11 of 101 words, register/schedule: key/offset registers swapped, i/j registers swapped
+#ifdef NON_MATCHING // 00144b60 ConvALCNum_ModelVertex__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 11 of 101 words, register/schedule: the key search registers as in ConvALCNum_Obj, and retail keeps i in s4 and the group count in s5 (ours swapped); lines: three one-line statements of retail are two of ours
 static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     unsigned int i;                          // s2
@@ -924,7 +924,7 @@ static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &da
 ConvALCNum_FsetMatCtrl
 ================
 */
-#ifdef NON_MATCHING // 00144d00 ConvALCNum_FsetMatCtrl__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUiUi OPEN: 16 of 97 words, register/schedule: retail keeps the table index in s4 and the second ReadU32 in s5 (ours swapped); the key sits in a1 and the scan pointer in a0 (ours a0, a1); count is an invented local (MATCH-PENDING if exact)
+#ifdef NON_MATCHING // 00144d00 ConvALCNum_FsetMatCtrl__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUiUi OPEN: 16 of 97 words, register/schedule: retail keeps the table index in s4 and the second ReadU32 in s5 (ours swapped), the key in a1 and the offset in a0 (ours a0, a1); count is an invented local (MATCH-PENDING if exact)
 static void ConvALCNum_FsetMatCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
 {
     ccAnmMatCtrl *ctrl;                      // s3
@@ -1163,7 +1163,7 @@ static inline void ccAnmConvMatFlags( ccStreamReader *readPtr, unsigned char * &
 ccAnmChunk::ConvLCNum2ALCNum
 ================
 */
-#ifdef NON_MATCHING // 00144e90 ConvLCNum2ALCNum__10ccAnmChunkFP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUiUs OPEN: 1046 of 1194 words, inline/call set: retail expands the key search inside each ctrl case and calls ConvALCNum_Camera; ours calls ccAnmFindCntIndex there and expands Camera; the key/offset registers a2/a0 swap at every search site; 0xff01 stores frame before the cursor bump
+#ifdef NON_MATCHING // 00144e90 ConvLCNum2ALCNum__10ccAnmChunkFP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUiUs OPEN: 626 of 1196 words, register/schedule and size: the inlined key searches swap key and offset registers as in ConvALCNum_Obj and the light frame copies are 2 words longer; 0xff01 loads the cursor after the constant 1; lines: ccASSERT on two retail lines
 void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned short  )
 {
     unsigned int frame;                      // v0
@@ -1261,7 +1261,7 @@ void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dat
 ccStream::MakeAnimeIndex
 ================
 */
-#ifdef NON_MATCHING // 001474b0 MakeAnimeIndex__8ccStreamFP10ccAnmChunk OPEN: 16 of 132 words (measured with ConvLCNum2ALCNum kept out of line), register/schedule: retail starts the three index loops' strides as sll zero (ours move zero), holds the index table in s0 and the loop limit in s2 (ours s2, t8), and builds the resize in a1
+#ifdef NON_MATCHING // 001474b0 MakeAnimeIndex__8ccStreamFP10ccAnmChunk OPEN: 14 of 132 words, register/schedule: retail starts the strides of the two outer loops as sll zero (ours move zero), holds the index table in s0 and the loop limit in s2 (ours s2, t8); lines: same statements
 void ccStream::MakeAnimeIndex( ccAnmChunk *anmChunk )
 {
     ccCoordChunk *coord;                     // t6
