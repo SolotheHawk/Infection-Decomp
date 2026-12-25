@@ -21,6 +21,13 @@ struct S
     ccDrawModelParam param;
 };
 
+// invented name: sets a billboard effect's transparency (retail inlines it: the effect is loaded ahead
+// of a constant value)
+static inline void ccSetEffTransparency( ccEff *e, float t )
+{
+    e->transparency = t;
+}
+
 /*
 ================
 calcPos
@@ -464,23 +471,21 @@ void SNOW::Move()
 SNOW::Draw
 ================
 */
-#ifdef NON_MATCHING // 005042f0 Draw__4SNOWFv
 void SNOW::Draw()
 {
     if ( type == 2 || type == 3 )
     {
         if ( life < 32 )
         {
-            eff->transparency = life / 100.0f;
+            ccSetEffTransparency( eff, life / 100.0f );
         }
         else
         {
-            eff->transparency = 1.0f;
+            ccSetEffTransparency( eff, 1.0f );
         }
     }
     eff->Draw( 0 );
 }
-#endif
 
 /*
 ================
@@ -518,7 +523,7 @@ static inline float DegToRad( float deg )
 CLOUD::SetPos
 ================
 */
-#ifdef NON_MATCHING // 00504400 SetPos__5CLOUDFv
+#ifdef NON_MATCHING // 00504400 SetPos__5CLOUDFv MATCH-PENDING: byte-exact only with DegToRad's short volatile (R17): the same short round trip as CLOUD::Move (sh/lh 78(sp))
 void CLOUD::SetPos()
 {
     float ppos[4];
@@ -530,7 +535,7 @@ void CLOUD::SetPos()
     {
     case 0:
         sceVu0CopyVector( ppos, plw.pw->pos );
-        eff->transparency = 0.8f;
+        ccSetEffTransparency( eff, 0.8f );
         p = fieldrand( 5000 );
         pos[0] = ( p - 2500 ) + ppos[0];
         p = fieldrand( 5000 );
@@ -565,7 +570,7 @@ void CLOUD::SetPos()
         break;
     case 3:
         sceVu0CopyVector( ppos, plw.pw->pos );
-        eff->transparency = 0.8f;
+        ccSetEffTransparency( eff, 0.8f );
         p = fieldrand( 1000 );
         if ( fieldrand( 100 ) > 50 )
         {
@@ -630,7 +635,6 @@ CLOUD::Move
 ================
 */
 #ifdef NON_MATCHING // 00504a10 Move__5CLOUDFv MATCH-PENDING: byte-exact only with DegToRad's short volatile (R17): retail sends the converted angle through a stack slot (sh/lh 62(sp)); the same short round trip as calc.cpp RAD2DEG/DEG2RAD and anmctrl ccAnmCtrlRot_SetCtrl
-
 void CLOUD::Move()
 {
     float l;
