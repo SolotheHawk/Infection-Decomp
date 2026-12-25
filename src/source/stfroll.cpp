@@ -1036,7 +1036,7 @@ static inline float ccHalfAlpha( float a )
 {
     return 0.5f * a;
 }
-#ifdef NON_MATCHING // 00414210 DrawBackShadow__17ccThStaffRollLineFP6ccMask MATCH-PENDING: R17, exact only through ccHalfAlpha, a one-site 0.5f * a helper nothing else in the unit uses (a steering device); without it 2 words open
+#ifdef NON_MATCHING // 00414210 DrawBackShadow__17ccThStaffRollLineFP6ccMask MATCH-PENDING: R17, exact only through ccHalfAlpha, a one-site 0.5f * a helper nothing else in the unit uses (a steering device); a member accessor or a (float) cast on m_backShadowAlpha is exact too and has no other evidence; without any, 2 words open (load order of the member and 0.5f, not the uninitialized byte); lines: same statements
 void ccThStaffRollLine::DrawBackShadow( ccMask * )
 {
     float t;
