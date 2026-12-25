@@ -16,11 +16,11 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin measures -->
 | measure | functions | code bytes |
 |---|---|---|
-| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **4,114 of 4,467 (92.10%)** | 2,238,264 (80.38%) |
-| byte-exact (including the matches above) | 4,114 | 2,238,264 (80.38%) |
-| byte-exact but held back (`MATCH-PENDING`, kept parked) | 45 | |
+| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **4,119 of 4,467 (92.21%)** | 2,241,268 (80.49%) |
+| byte-exact (including the matches above) | 4,119 | 2,241,268 (80.49%) |
+| byte-exact but held back (`MATCH-PENDING`, kept parked) | 40 | |
 
-- **Byte gate:** `GATE OK`, 2,238,264 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
+- **Byte gate:** `GATE OK`, 2,241,268 bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from
   the compiled objects, hash to `config/gate.sha1`.
 - **Data check:** all 2,177 data objects the build defines match retail's.
 - **Units:** 187 of 198 have source. The rest still come from the retail bytes.
@@ -133,7 +133,7 @@ The first table takes a row only when it settles the function's whole remaining 
 when that makes a function exact, or nearly, and breaks none. The source stays ordinary either way. The patched copy
 passes `pin_check.sh` like the original.
 <!-- figures:begin rest -->
-Today 149 matches rest on the first table, 28 on the second and four on the provisional ruling under
+Today 149 matches rest on the first table, 28 on the second and nine on the provisional rulings under
 [Open questions](#open-questions); `tools/scripts/report` prints all three.
 <!-- figures:end rest -->
 
@@ -149,7 +149,7 @@ Today 149 matches rest on the first table, 28 on the second and four on the prov
   `PROVISIONAL-VOLATILE` at the code, and will be looked at again before the project calls itself finished; without them
   the count is 5 lower.
 <!-- figures:begin parked -->
-- **Parked work.** 306 functions are parked: 45 byte-exact but `MATCH-PENDING`, 256 written but not yet matching and
+- **Parked work.** 301 functions are parked: 40 byte-exact but `MATCH-PENDING`, 256 written but not yet matching and
   5 not yet written (four in `libcc3d.cpp`, one in `field.cpp`). `tools/scripts/walls` lists each with its class and reason.
 - **Order and registers.** In 136 of the 256 written ones the calls, branches and size already agree with retail; only
   instruction order or register choice differs. Two causes are known: an inline helper of the original that isn't
