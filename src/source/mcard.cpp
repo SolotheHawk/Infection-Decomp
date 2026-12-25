@@ -284,15 +284,80 @@ int ccMcard::DataWrite( int portNum, int slot, int fileNum, void *buf, int size 
 ccMcard::SaveSys
 ================
 */
-#ifdef NON_MATCHING // 001664b0 SaveSys__7ccMcardFiiPvi
+#ifdef NON_MATCHING // 001664b0 SaveSys__7ccMcardFiiPvi OPEN: 4 of 166 words, register/schedule: at strcpy/strcat( path, mcDirName[...] ) retail forms a0 before loading the name into a1; DataWrite's other string calls match
 int ccMcard::SaveSys( int portNum, int slot, void *buf, int size )
 {
-    char openFile[64];                       // sp+112
-    int errCode;                             // s0
-    int result;                              // sp+188
-    int fd;                                  // sp+184
-    int ret;                                 // s3
-    // TODO
+    char openFile[64];
+    int errCode;
+    int fd;
+    int result;
+    int ret;
+
+    errCode = 0;
+    strcpy( openFile, mcDirName[volumeNum - 1] );
+    strcat( openFile, mcDirName[volumeNum - 1] );
+    ret = sceMcOpen( portNum, slot, openFile, 0x203 );
+    if ( !ret )
+    {
+        while ( !sceMcSync( 1, 0, &fd ) )
+        {
+            ccBreathThread( 1 );
+        }
+        if ( fd >= 0 )
+        {
+            sceMcWrite( fd, buf, size );
+            sceMcFlush( fd );
+            while ( !sceMcSync( 1, 0, &result ) )
+            {
+                ccBreathThread( 1 );
+            }
+            if ( result < 0 )
+            {
+                errorCheck( 1, result );
+                errCode = -1;
+            }
+            else
+            {
+                ret = sceMcClose( fd );
+                if ( !ret )
+                {
+                    while ( !sceMcSync( 1, 0, &result ) )
+                    {
+                        ccBreathThread( 1 );
+                    }
+                    if ( result < 0 )
+                    {
+                        errorCheck( 5, result );
+                        errCode = -1;
+                    }
+                }
+                else
+                {
+                    errorCheck( 4, ret );
+                    errCode = -1;
+                }
+            }
+        }
+        else
+        {
+            errorCheck( 3, fd );
+            errCode = -1;
+        }
+    }
+    else
+    {
+        while ( !sceMcSync( 1, 0, &result ) )
+        {
+            ccBreathThread( 1 );
+        }
+        errorCheck( 2, ret );
+        errCode = -1;
+    }
+    if ( errCode == -1 )
+    {
+        return MCERR_WRITE;
+    }
+    return MCERR_OK;
 }
 #endif
 
@@ -301,15 +366,84 @@ int ccMcard::SaveSys( int portNum, int slot, void *buf, int size )
 ccMcard::DataRead
 ================
 */
-#ifdef NON_MATCHING // 00166750 DataRead__7ccMcardFiiiPvii
+#ifdef NON_MATCHING // 00166750 DataRead__7ccMcardFiiiPvii OPEN: 2 of 173 words, register/schedule: at strcpy/strcat( path, mcDirName[...] ) retail forms a0 before loading the name into a1; DataWrite's other string calls match
 int ccMcard::DataRead( int portNum, int slot, int fileNum, void *buf, int size, int vol )
 {
-    char openFile[64];                       // sp+128
-    int errCode;                             // s0
-    int result;                              // sp+204
-    int fd;                                  // sp+200
-    int ret;                                 // s2
-    // TODO
+    char openFile[64];
+    int errCode;
+    int fd;
+    int result;
+    int ret;
+
+    errCode = 0;
+    if ( fileNum > 12 )
+    {
+        return -1;
+    }
+    strcpy( openFile, mcDirName[vol - 1] );
+    strcat( openFile, "/" );
+    strcat( openFile, mcFname[fileNum + 1] );
+    ret = sceMcOpen( portNum, slot, openFile, 3 );
+    if ( !ret )
+    {
+        while ( !sceMcSync( 1, 0, &fd ) )
+        {
+            ccBreathThread( 1 );
+        }
+        if ( fd >= 0 )
+        {
+            sceMcRead( fd, buf, size );
+            while ( !sceMcSync( 1, 0, &result ) )
+            {
+                ccBreathThread( 1 );
+            }
+            if ( result < 0 )
+            {
+                errorCheck( 0, result );
+                errCode = -1;
+            }
+            else
+            {
+                ret = sceMcClose( fd );
+                if ( !ret )
+                {
+                    while ( !sceMcSync( 1, 0, &result ) )
+                    {
+                        ccBreathThread( 1 );
+                    }
+                    if ( result < 0 )
+                    {
+                        errorCheck( 5, result );
+                        errCode = -1;
+                    }
+                }
+                else
+                {
+                    errorCheck( 4, ret );
+                    errCode = -1;
+                }
+            }
+        }
+        else
+        {
+            errorCheck( 3, fd );
+            errCode = -1;
+        }
+    }
+    else
+    {
+        while ( !sceMcSync( 1, 0, &result ) )
+        {
+            ccBreathThread( 1 );
+        }
+        errorCheck( 2, ret );
+        errCode = -1;
+    }
+    if ( errCode == -1 )
+    {
+        return MCERR_READ;
+    }
+    return MCERR_OK;
 }
 #endif
 
@@ -318,15 +452,75 @@ int ccMcard::DataRead( int portNum, int slot, int fileNum, void *buf, int size, 
 ccMcard::ReadSys
 ================
 */
-#ifdef NON_MATCHING // 00166a10 ReadSys__7ccMcardFiiPvii
+#ifdef NON_MATCHING // 00166a10 ReadSys__7ccMcardFiiPvii OPEN: 4 of 144 words, register/schedule: at strcpy/strcat( path, mcDirName[...] ) retail forms a0 before loading the name into a1; DataWrite's other string calls match
 int ccMcard::ReadSys( int portNum, int slot, void *buf, int size, int vol )
 {
-    char openFile[64];                       // sp+128
-    int errCode;                             // s0
-    int result;                              // sp+204
-    int fd;                                  // sp+200
-    int ret;                                 // v0
-    // TODO
+    char openFile[64];
+    int errCode;
+    int fd;
+    int result;
+    int ret;
+
+    errCode = 0;
+    strcpy( openFile, mcDirName[vol - 1] );
+    strcat( openFile, mcDirName[vol - 1] );
+    ret = sceMcOpen( portNum, slot, openFile, 1 );
+    if ( !ret )
+    {
+        while ( !sceMcSync( 1, 0, &fd ) )
+        {
+            ccBreathThread( 1 );
+        }
+        if ( fd >= 0 )
+        {
+            sceMcRead( fd, buf, size );
+            while ( !sceMcSync( 1, 0, &result ) )
+            {
+                ccBreathThread( 1 );
+            }
+            if ( result < 0 )
+            {
+                errorCheck( 0, result );
+                errCode = -1;
+            }
+            else
+            {
+                ret = sceMcClose( fd );
+                if ( !ret )
+                {
+                    while ( !sceMcSync( 1, 0, &result ) )
+                    {
+                        ccBreathThread( 1 );
+                    }
+                    if ( result < 0 )
+                    {
+                        errorCheck( 5, result );
+                        errCode = -1;
+                    }
+                }
+                else
+                {
+                    errorCheck( 4, ret );
+                    errCode = -1;
+                }
+            }
+        }
+        else
+        {
+            errorCheck( 3, fd );
+            errCode = -1;
+        }
+    }
+    else
+    {
+        errorCheck( 2, ret );
+        errCode = -1;
+    }
+    if ( errCode == -1 )
+    {
+        return MCERR_READ;
+    }
+    return MCERR_OK;
 }
 #endif
 
@@ -335,21 +529,161 @@ int ccMcard::ReadSys( int portNum, int slot, void *buf, int size, int vol )
 ccMcard::CheckPort
 ================
 */
-#ifdef NON_MATCHING // 00166c50 CheckPort__7ccMcardFii
+#ifdef NON_MATCHING // 00166c50 CheckPort__7ccMcardFii OPEN: 2 of 327 words, register/schedule: at strcpy/strcat( path, mcDirName[...] ) retail forms a0 before loading the name into a1; DataWrite's other string calls match
 int ccMcard::CheckPort( int portNum, int slot )
 {
-    int totalC;                              // v0
-    int totalB;                              // v0
-    int totalA;                              // s4
-    int total;                               // a0
-    int ret;                                 // v0
-    char openname[128];                      // sp+112
-    int result;                              // sp+248
-    char *entryName;                         // s4
-    int i;                                   // s3
-    int dirNum;                              // v0
-    MC_INFO *info;                           // s2
-    // TODO
+    MC_INFO *info;
+    int dirNum;
+    int i;
+    char *entryName;
+    int result;
+    char openname[128];
+    int ret;
+    int total;
+    int totalA;
+    int totalB;
+    int totalC;
+
+    result = getInfo( portNum, slot );
+    if ( result < -10 )
+    {
+        return MCPORT_NOCARD;
+    }
+    info = &port[portNum];
+    switch ( info->type )
+    {
+    case 0:
+        return MCPORT_NOCARD;
+    case 2:
+        break;
+    default:
+        return MCPORT_BADTYPE;
+    }
+    switch ( info->format )
+    {
+    case 0:
+        return MCPORT_NOFORMAT;
+    case 1:
+        break;
+    }
+    while ( 1 )
+    {
+        if ( !sceMcGetDir( portNum, slot, "/BASLUS-?????DOTHACK", 0, 8, dirTbl ) )
+        {
+            while ( !sceMcSync( 1, 0, &ret ) )
+            {
+                ccBreathThread( 1 );
+            }
+            break;
+        }
+        while ( !sceMcSync( 1, 0, &ret ) )
+        {
+            ccBreathThread( 1 );
+        }
+    }
+    dirNum = ret;
+    if ( dirNum > 0 )
+    {
+        entryName = mcDirName[volumeNum - 1];
+        for ( i = 0; i < dirNum; i++ )
+        {
+            if ( !strcmp( (char *)dirTbl[i].EntryName, entryName + 1 ) )
+            {
+                totalA = 0;
+                strcpy( openname, mcDirName[volumeNum - 1] );
+                while ( 1 )
+                {
+                    if ( !sceMcChdir( portNum, slot, openname, 0 ) )
+                    {
+                        while ( !sceMcSync( 1, 0, &result ) )
+                        {
+                            ccBreathThread( 1 );
+                        }
+                        if ( result < 0 )
+                        {
+                            switch ( result )
+                            {
+                            case -2:
+                                return MCPORT_NOFORMAT;
+                            default:
+                                if ( result < -10 )
+                                {
+                                    return MCPORT_NOCARD;
+                                }
+                                break;
+                            }
+                        }
+                        while ( 1 )
+                        {
+                            if ( !sceMcGetDir( portNum, slot, "*", 0, 24, dirTbl ) )
+                            {
+                                while ( !sceMcSync( 1, 0, &result ) )
+                                {
+                                    ccBreathThread( 1 );
+                                }
+                                if ( result < 0 )
+                                {
+                                    switch ( result )
+                                    {
+                                    case -2:
+                                        return MCPORT_NOFORMAT;
+                                    default:
+                                        if ( result < -10 )
+                                        {
+                                            return MCPORT_NOCARD;
+                                        }
+                                        break;
+                                    }
+                                }
+                                for ( i = 0; i < result; i++ )
+                                {
+                                    totalA += ( dirTbl[i].FileSizeByte + 1023 ) / 1024;
+                                }
+                                totalB = ( result - 1 ) / 2;
+                                totalC = 2;
+                                total = totalA + totalB + totalC;
+                                if ( total == 685 )
+                                {
+                                    return -1;
+                                }
+                                if ( info->free < 685 - total )
+                                {
+                                    return MCPORT_FULL;
+                                }
+                                return -1;
+                            }
+                            while ( !sceMcSync( 1, 0, &result ) )
+                            {
+                                ccBreathThread( 1 );
+                            }
+                        }
+                    }
+                    while ( !sceMcSync( 1, 0, &result ) )
+                    {
+                        ccBreathThread( 1 );
+                    }
+                }
+            }
+        }
+        if ( info->free < 685 )
+        {
+            return MCPORT_FULL;
+        }
+        return MCPORT_NODIR;
+    }
+    if ( dirNum < -10 )
+    {
+        return MCPORT_NOCARD;
+    }
+    if ( dirNum == -2 )
+    {
+        return MCPORT_NOFORMAT;
+    }
+    if ( info->free < 685 )
+    {
+        return MCPORT_FULL;
+    }
+    return MCPORT_NODIR;
 }
 #endif
 
