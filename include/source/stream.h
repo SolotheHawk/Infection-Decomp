@@ -35,6 +35,24 @@ public:
     void GzipDecodeThread( ccTscb *tsm );
     void WaitEnd();
     ccStreamLoadPlay();
+    // invented name: appends a stream to the load table and keeps an empty entry after it
+    void AddTbl( STREAMDATA *data )
+    {
+        ccsTbl[ccsNum].adrs = 0;
+        ccsTbl[ccsNum].name = data->name;
+        ccsTbl[ccsNum].type = data->type;
+        ccsTbl[ccsNum].flag = data->flag;
+        ccsTbl[ccsNum].gzip = data->gzip;
+        ccsTbl[ccsNum].ofs = data->ofs;
+        ccsTbl[ccsNum].size = data->size;
+        ccsNum++;
+        ccsTbl[ccsNum].name = 0;
+        ccsTbl[ccsNum].type = 0;
+        ccsTbl[ccsNum].flag = 0;
+        ccsTbl[ccsNum].gzip = 0;
+        ccsTbl[ccsNum].ofs = 0;
+        ccsTbl[ccsNum].size = 0;
+    }
     // invented name: every entry of the table has been read and decoded
     int IsEnd() { return ( readNum == ccsNum && decodeNum == ccsNum ) ? 1 : 0; }
     // inline: retail has no copy of it

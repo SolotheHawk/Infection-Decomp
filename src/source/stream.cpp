@@ -2,6 +2,7 @@
 
 #include "source/stream.h"
 #include "source/effect.h"
+#include "source/particle.h"
 #include "source/sdmng.h"
 #include "source/sndSYS.h"
 #include "source/sndlib.h"
@@ -19,9 +20,16 @@
 ccStreamLoadPlay *strPtr;
 static int streamEndFlag;
 
+// invented name: names a thread (retail loads the thread before the name, as ccTscb::SetParam's callers do
+// their value: a setter's two arguments)
+inline void SetThreadName( ccTscb *tsm, char *name ) { tsm->name = name; }
+
 static void ccLoadStreamOnMemDelete( ccStreamLoadOnmTbl *onm );
 static void ccLoadStreamOnMemReadTh( ccTscb *tsm );
 static void ccLoadStreamOnMemGzipTh( ccTscb *tsm );
+static void ccReadThread( ccTscb *tsm );
+static void ccGzipThread( ccTscb *tsm );
+static void ccDecodeThread( ccTscb *tsm );
 
 /*
 ================
@@ -362,6 +370,7 @@ void ccStreamLoadPlay::DecodeThread( ccTscb *tsm )
     ccStream *ccsadrs;
     char name[32];
     unsigned int sceneFlag;
+    ccTscb *t;
     int onmem;
 
     tsm->mask |= 0x10;
@@ -415,7 +424,7 @@ void ccStreamLoadPlay::DecodeThread( ccTscb *tsm )
         }
         sceneFlag = ( !ccsTbl[decodeNum].type || decodeNum + 1 >= ccsNum ) ? 0 : 4;
         ccsTbl[decodeNum].adrs->InitScene( &sysLayer, 0 );
-        ccsTbl[decodeNum].adrs->PlayScene( pri + 1, 0, sceneFlag );
+        t = ccsTbl[decodeNum].adrs->PlayScene( pri + 1, 0, sceneFlag );
         ccSetStreamDemoThread( ccsTbl[decodeNum].adrs );
         sceneNum = decodeNum;
         exitScene = 0;
@@ -529,18 +538,104 @@ ccStreamLoadPlay *ccStreamInit( int code )
 ccStreamLoadPlay::RequestStrPlay
 ================
 */
-#ifdef NON_MATCHING // 00198fc0 RequestStrPlay__16ccStreamLoadPlayFi
 void ccStreamLoadPlay::RequestStrPlay( int param )
 {
-    ccDrawEnv *saveDrawEnv;                  // s4
-    ccLayer *saveLayer;                      // s3
-    ccTscb *effTscb2;                        // s2
-    ccTscb *effTscb1;                        // s1
-    STREAMDATA *strtbl;                      // v0
-    int i;                                   // s1
-    // TODO
+    int i;
+    STREAMDATA *strtbl;
+    ccTscb *effTscb1;
+    ccTscb *effTscb2;
+    ccLayer *saveLayer;
+    ccDrawEnv *saveDrawEnv;
+
+    skip = param;
+    flag = 1;
+    adrs = ccMemalignB( 128, 0x20000 );
+    adrs2 = ccMemalignB( 128, 0x20000 );
+    reader.SetStreamBuffer( adrs, 0x8000, 4, ccCheckReadBlock, 0 );
+    reader2.SetStreamBuffer( adrs2, 0x8000, 4, ccCheckReadBlock, 0 );
+    searchPreLoad();
+    strtbl = sd + 1;
+    while ( strtbl->name )
+    {
+        if ( strtbl->flag == 2 )
+        {
+            strtbl += skip;
+            AddTbl( strtbl );
+            strtbl++;
+            while ( strtbl->flag == 4 )
+            {
+                strtbl++;
+            }
+        }
+        else if ( strtbl->flag != 16 )
+        {
+            AddTbl( strtbl );
+            strtbl++;
+        }
+        else
+        {
+            strtbl++;
+        }
+    }
+    strEffLayer = new ccLayer( 20, sysLayer.view );
+    effTscb1 = ccStartThread( ccThEffectStr, 80, 4096 );
+    effTscb2 = ccStartThread( ccThParticle, 98, 2048 );
+    effTscb2->SetParam( 0, 1 );
+    saveLayer = ccLayer::active;
+    saveDrawEnv = ccDrawEnv::active;
+    tsm0 = ccStartThread( (void ( * )( void * ))ccReadThread, pri + 2, 2048 );
+    SetThreadName( tsm0, "Read" );
+    tsm0->SetParam( 0, (int)this );
+    tsm0->SetParam( 1, 0 );
+    tsm2 = ccStartThread( (void ( * )( void * ))ccGzipThread, pri + 3, 0x10000 );
+    SetThreadName( tsm2, "Gzip" );
+    tsm2->SetParam( 0, (int)this );
+    tsm1 = ccStartThread( (void ( * )( void * ))ccDecodeThread, pri + 4, 4096 );
+    SetThreadName( tsm1, "Decode" );
+    tsm1->SetParam( 0, (int)this );
+    tsm1->SetParam( 1, 0 );
+    WaitEnd();
+    if ( effTscb1 )
+    {
+        ccDeleteThread( effTscb1 );
+    }
+    if ( effTscb2 )
+    {
+        ccDeleteThread( effTscb2 );
+    }
+    while ( !tsm1->GetParam( 1 ) )
+    {
+        ccBreathThread( 1 );
+    }
+    ccLayer::active = saveLayer;
+    ccDrawEnv::active = saveDrawEnv;
+    for ( i = 0; i < ccsNum; i++ )
+    {
+        if ( ccsTbl[i].type == -1 )
+        {
+            delete ccsTbl[i].adrs;
+        }
+    }
+    for ( i = 0; i < onmNum; i++ )
+    {
+        if ( onmTbl[i] )
+        {
+            ccLoadStreamOnMemDelete( onmTbl[i] );
+            delete onmTbl[i];
+            onmTbl[i] = 0;
+        }
+    }
+    do
+    {
+        ccBreathThread( 1 );
+    } while ( !tsm0->GetParam( 1 ) || !tsm1->GetParam( 1 ) );
+    if ( strEffLayer )
+    {
+        delete strEffLayer;
+        strEffLayer = 0;
+    }
+    streamEndFlag = 0;
 }
-#endif
 
 /*
 ================
