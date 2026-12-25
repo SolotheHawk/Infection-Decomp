@@ -513,7 +513,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( saveData->eventFlag[eos->grp] & ( (long)1 << 62 ) )
+                    if ( saveData->GetEventFlag( eos->grp ) & ( (long)1 << 62 ) )
                     {
                         onum1++;
                     }
@@ -530,7 +530,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( saveData->eventFlag[grp] & ( (long)1 << eos->num ) )
+                    if ( saveData->GetEventFlag( grp ) & ( (long)1 << eos->num ) )
                     {
                         onum1++;
                     }
@@ -583,7 +583,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                         ccEvPoint *p = &evPoint[i];
                         if ( p->evnum == eos->num )
                         {
-                            if ( p->floor == game->floor && p->block == game->GetBlock() )
+                            if ( p->floor == game->GetFloor() && p->block == game->GetBlock() )
                             {
                                 onum1++;
                             }
@@ -604,7 +604,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 {
                     onum0++;
                     if ( eos->area == game->GetArea() && eos->town == game->GetTown() && eos->field == game->GetField()
-                         && eos->dungeon == game->GetDungeon() && eos->floor == game->floor && eos->block == game->GetBlock() )
+                         && eos->dungeon == game->GetDungeon() && eos->floor == game->GetFloor() && eos->block == game->GetBlock() )
                     {
                         onum1++;
                     }
@@ -672,7 +672,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( eos->floor == game->floor && eos->block == game->GetBlock() )
+                    if ( eos->floor == game->GetFloor() && eos->block == game->GetBlock() )
                     {
                         onum1++;
                     }
@@ -1027,7 +1027,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( saveData->webnewsList[eos->news] == 3 )
+                    if ( saveData->GetWebnewsList( eos->news ) == 3 )
                     {
                         onum1++;
                     }
@@ -1137,7 +1137,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( saveData->partyMemberCall & ( 1 << eos->code ) )
+                    if ( saveData->CheckMemberCall( eos->code ) )
                     {
                         onum1++;
                     }
@@ -1440,7 +1440,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    int num = saveData->spcParam[eos->code].friendship;
+                    int num = saveData->GetFriendship( eos->code );
                     switch ( eos->comp )
                     {
                     case 0:
@@ -1531,7 +1531,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( saveData->partyMemberSave & ( 1 << eos->code ) )
+                    if ( saveData->CheckMemberSave( eos->code ) )
                     {
                         onum1++;
                     }
