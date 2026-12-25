@@ -224,6 +224,9 @@ public:
     float m_fPrevRise;                           // 0x526d8
     int m_laserFlash;                            // 0x526dc
     unsigned int m_growInterval;                 // 0x526e0
+    // invented name: counts the wait between two steps of the growing animation down and tells whether it was over
+    // (PreDrawAnm: retail makes the test a 0 or 1 value before it branches, as an inline function returning one does)
+    int IsGrowTime() { return m_growInterval-- == 0 ? 1 : 0; }
     int m_bEpitaph;                              // 0x526e4
     int m_camID;                                 // 0x526e8
     int m_shockIdx;                              // 0x526ec

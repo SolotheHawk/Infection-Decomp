@@ -1204,13 +1204,12 @@ void ccBoss03::OnFireEnd()
 ccBoss03::PreDrawAnm
 ================
 */
-#ifdef NON_MATCHING // 0048b0e0 PreDrawAnm__8ccBoss03Fv OPEN: 206 of 228 words, size: retail materializes m_growInterval-- == 0 as a boolean (li v0,1; movn v0,zero,v1) before the branch; the 4-word difference shifts the rest
 void ccBoss03::PreDrawAnm()
 {
     switch ( actNum )
     {
     case 26:
-        if ( m_growInterval-- == 0 )
+        if ( IsGrowTime() )
         {
             anmStatus = anm->AnimateForward();
             m_growInterval = 3;
@@ -1224,23 +1223,26 @@ void ccBoss03::PreDrawAnm()
             anmStatus = anm->AnimateForward();
             anm->SetMatrix_PosRotZYX( pos, dirc );
         }
-        if ( actProccess == 2 && anm->frameNow >= 100 )
+        if ( actProccess == 2 )
         {
-            int cnt;
-            int i;
             ccBoss03LaserShock *shock;
+            int i;
+            int cnt;
 
-            cnt = ( anm->frameNow - 100 ) / 15 * 2;
-            if ( cnt > 11 )
-            {
-                cnt = 11;
-            }
             shock = m_laserShock;
-            for ( i = 0; i <= cnt; i++ )
+            if ( anm->frameNow >= 100 )
             {
-                shock->SetDirc( dirc );
-                shock->Draw();
-                shock++;
+                cnt = ( anm->frameNow - 100 ) / 15 * 2;
+                if ( cnt > 11 )
+                {
+                    cnt = 11;
+                }
+                for ( i = 0; i < cnt + 1; i++ )
+                {
+                    shock->SetDirc( dirc );
+                    shock->Draw();
+                    shock++;
+                }
             }
         }
         break;
@@ -1283,7 +1285,6 @@ void ccBoss03::PreDrawAnm()
         }
     }
 }
-#endif
 
 
 /*
