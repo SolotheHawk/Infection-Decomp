@@ -198,18 +198,28 @@ static void VSyncCallBack()
     ccExitHandler();
 }
 
+// invented name: registers and enables every handler of a list that a cause of
+// 0 ends (retail walks a pointer, and records no local for it)
+static inline void ccSetIntcHandlers( INTCList *list )
+{
+    for ( ; list->cause; list++ )
+    {
+        AddIntcHandler( list->cause, list->handler, -1 );
+        EnableIntc( list->cause );
+    }
+}
+
 /*
 ================
 InitCCSys
 ================
 */
-#ifdef NON_MATCHING // 00109a10 InitCCSys__Fv OPEN: 757 of 758 words, inline/call set: retail expands constructors and members of the files compiled inside this unit (ccLayer, ccDrawPacketCtrl, ccView, ccDrawEnv, the system menu; AGENTS.md, compile units)
 void InitCCSys()
 {
+    unsigned int *data;
     sceDmaChan *dma0;
     sceGsLoadImage gs_limage;
     int i;
-    unsigned int *data;
 
     sceDevVif0Reset();
     sceDevVu0Reset();
@@ -232,11 +242,7 @@ void InitCCSys()
     }
     ccFree( data );
     AddDmacHandler( 1, (int ( * )( int ))DmacVIF1, 0 );
-    for ( i = 0; IntcList[i].cause; i++ )
-    {
-        AddIntcHandler( IntcList[i].cause, IntcList[i].handler, -1 );
-        EnableIntc( IntcList[i].cause );
-    }
+    ccSetIntcHandlers( IntcList );
     ccSys = new ccSystem;
     ccSys->Init();
     *T0_MODE = 131;
@@ -259,7 +265,6 @@ void InitCCSys()
     cc3d = new ccDrawEnv;
     ccDrawEnv::active = cc3d;
 }
-#endif
 
 /*
 ================
